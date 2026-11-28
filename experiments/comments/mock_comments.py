@@ -117,6 +117,8 @@ CSS = """<style>
 .cv-rquick img{display:block;width:40px;height:40px;object-fit:contain;}
 .cv-rbox [data-rstk] img{width:64px;height:64px;cursor:pointer;}
 .cv-me{display:flex;align-items:center;gap:7px;margin:0 0 10px;}
+.comments .cv-fss{margin:20px 0 0;padding:12px;background:#F3F4F6;border-radius:8px;font-size:14px;line-height:20px;font-weight:700;color:#111;text-align:center;word-break:keep-all;}
+.comments .cv-fss a,.comments .cv-fss a:visited{color:#1D4ED8 !important;text-decoration:none;}
 .comments .cv-myprof,.comments .cv-myprof:visited{margin-left:auto;padding:5px 11px;border-radius:8px;background:#fff;border:1px solid #111;color:#111 !important;font-size:13px;line-height:19px;font-weight:700;text-decoration:none;}
 .cv-page .comments .cv-rlist .cv-text{margin:6px 0 0;}
 .cv-page .comments .cv-rlist .cv-stk,.cv-page .comments .cv-rlist .cv-stock,.cv-page .comments .cv-pop,.cv-page .comments .cv-hidden{margin-left:0;}
@@ -676,6 +678,14 @@ def guard():
             f'border-radius:8px;font-size:13px;line-height:19px;color:#6B7280;word-break:keep-all;">{ico}<span>{esc(GUARD)}</span></p>')
 
 
+FSS_URL = "https://www.fss.or.kr/fss/main/sub1Unfair.do?menuNo=200080"   # 금융감독원 불공정거래 신고(11-28 사용자)
+
+
+def fss_band():
+    """댓글 목록 아래 신고 안내 띠 — 연한 회색 · 가운데 한 줄 `불법 주식 리딩방 금융감독원 신고 국번 없이 1332`. 앞부분 = 금융감독원 불공정거래 신고 쪽(새 창)."""
+    return ('<p class="cv-fss"><a href="' + FSS_URL + '" target="_blank" rel="noopener">불법 주식 리딩방 금융감독원 신고</a> 국번 없이 1332</p>')
+
+
 def note():
     return dk.excl_note("회원이 쓴 의견이며 Newfact의 의견이 아닙니다. 투자 권유가 아니고, 판단과 책임은 읽는 분에게 있습니다.", margin="14px 0 0")   # 왕관 글 = AI 문장은 뺌(11-27 사용자)
 
@@ -733,7 +743,7 @@ def thread_page(member, as_page=False):
                  f'<div class="cv-foot">{reacts(who + rtext, member)}</div>'
                  f'{menu_box(f"r{k}", who == ME) if member and who != "owner" else ""}</li>')
     inner = (f'<div class="comments is-open cc-page">{post}'
-             f'<div class="cv-count">답글 {rcount(name + title)}</div>{box}{guard()}<ol class="cv-list cv-rlist">{rows}</ol>{note()}</div>')
+             f'<div class="cv-count">답글 {rcount(name + title)}</div>{box}{guard()}<ol class="cv-list cv-rlist">{rows}</ol>{fss_band()}{note()}</div>')
     if as_page:   # 11-28 사용자: 위 줄도 디자인 규칙대로 = 테마 고정 제목 줄(뒤로 · 제목 · 공유), 따로 그린 네모 버튼 줄은 안 씀
         return f'<div class="cv-page">{inner}</div>'
     return f'<div class="cv-full cv-page" data-win="thread">{top}<div class="cv-full-body">{inner}</div></div>'
@@ -1478,9 +1488,9 @@ def comment_page(cmts, total, back, kind, member=True, tags=None, more_html=None
     heads = {"issue": (ISSUE_BASE, issue_head), "forecast": (FORECAST_BASE, forecast_head)}   # 원래 페이지 머리 그대로(틀은 git 에 없음 — 없는 PC 는 아래 예전 시안으로)
     if kind in heads and os.path.exists(heads[kind][0]):
         return (heads[kind][1]() + f'<div data-design="2" style="font-family:var(--report-font);">{mark}{TAIL}'
-                f'{PAGE_CSS}<div class="comments is-open cc-page{" cc-after-card" if kind in CARD_TOP else ""}"><div class="cc-page-h">댓글 <span class="cc-n">{total}</span></div>{guard()}<ol class="cv-list">{rows}</ol>{more}</div></div>')
+                f'{PAGE_CSS}<div class="comments is-open cc-page{" cc-after-card" if kind in CARD_TOP else ""}"><div class="cc-page-h">댓글 <span class="cc-n">{total}</span></div>{guard()}<ol class="cv-list">{rows}</ol>{more}{fss_band()}</div></div>')
     return (f'<div data-design="2" style="font-family:var(--report-font);">{mark}{TAIL}{top(kind)}'
-            f'{PAGE_CSS}<div class="comments is-open cc-page{" cc-after-card" if kind in CARD_TOP else ""}"><div class="cc-page-h">댓글 <span class="cc-n">{total}</span></div>{guard()}<ol class="cv-list">{rows}</ol>{more}</div></div>')
+            f'{PAGE_CSS}<div class="comments is-open cc-page{" cc-after-card" if kind in CARD_TOP else ""}"><div class="cc-page-h">댓글 <span class="cc-n">{total}</span></div>{guard()}<ol class="cv-list">{rows}</ol>{more}{fss_band()}</div></div>')
 
 
 def build_cc(name, base, cmts, total, page_link="", page=None, member=True, first=False, thread=False, demo="", tags=None, more_html=None):
