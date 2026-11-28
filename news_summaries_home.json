@@ -27,126 +27,6 @@
   "n_src": 900,
   "retry": true
  },
- "b2f5f8ade58f": {
-  "lines": [
-   "크라우드스트라이크의 인수 협상 보도에 따른 즈스케일러 주가 18% 급등",
-   "크라우드스트라이크 주가 8% 하락 및 시가총액 2350억 달러 기록",
-   "올해 13% 하락한 즈스케일러 시가총액 약 320억 달러 기록"
-  ],
-  "tags": [
-   null,
-   null,
-   null
-  ],
-  "model": "gemini-3.5-flash-lite",
-  "at": "2026-11-20T21:46:30.756926+00:00",
-  "n_src": 900
- },
- "997da43c4e8d": {
-  "lines": [
-   "통화정책과 금리 방향에 대한 연방준비제도 인사들의 상반된 발언",
-   "인플레이션 대응을 위한 금리 인상 필요성에 대부분 동의",
-   "더 공격적인 금리 인상을 고려하는 크리스토퍼 월러와 알베르토 무살렘"
-  ],
-  "tags": [
-   {
-    "scope": "market",
-    "tickers": [],
-    "sector": null,
-    "issue": "RATES_FED",
-    "dir": "uncertain",
-    "stage": "talk"
-   },
-   {
-    "scope": "market",
-    "tickers": [],
-    "sector": null,
-    "issue": "RATES_FED",
-    "dir": "positive",
-    "stage": "talk"
-   },
-   {
-    "scope": "market",
-    "tickers": [],
-    "sector": null,
-    "issue": "RATES_FED",
-    "dir": "positive",
-    "stage": "talk"
-   }
-  ],
-  "model": "gemini-3.5-flash-lite",
-  "at": "2026-11-20T21:46:30.756926+00:00",
-  "n_src": 900
- },
- "1eb7507f8cbe": {
-  "lines": [
-   "애슬레타 신임 최고경영자로 애슐리 케크터 선임",
-   "올드 네이비의 반등 조짐과 혼조세를 보인 회계 3분기 실적 발표",
-   "실적 발표 후 11% 이상 상승한 갭 주가"
-  ],
-  "tags": [
-   null,
-   null,
-   null
-  ],
-  "model": "gemini-3.5-flash-lite",
-  "at": "2026-11-20T21:46:30.756926+00:00",
-  "n_src": 900
- },
- "dc970c88db82": {
-  "lines": [
-   "엔비디아 주가 14% 하락",
-   "시가총액 2조 6000억 달러 감소",
-   "시가총액 순위 3위 기록",
-   "AMD 향후 12개월 수익의 29배로 평가"
-  ],
-  "tags": [
-   {
-    "scope": "stock",
-    "tickers": [
-     "NVDA"
-    ],
-    "sector": "SMH",
-    "issue": "MARKET_STRUCTURE",
-    "dir": "neutral",
-    "stage": "done",
-    "price": true
-   },
-   {
-    "scope": "stock",
-    "tickers": [
-     "NVDA"
-    ],
-    "sector": "SMH",
-    "issue": "MARKET_STRUCTURE",
-    "dir": "neutral",
-    "stage": "done",
-    "price": true
-   },
-   {
-    "scope": "stock",
-    "tickers": [
-     "NVDA"
-    ],
-    "sector": "SMH",
-    "issue": "MARKET_STRUCTURE",
-    "dir": "neutral",
-    "stage": "done",
-    "price": true
-   },
-   {
-    "scope": "sector",
-    "tickers": [],
-    "sector": "SMH",
-    "issue": "MARKET_STRUCTURE",
-    "dir": "neutral",
-    "stage": "done"
-   }
-  ],
-  "model": "gemini-3.5-flash-lite",
-  "at": "2026-11-20T21:46:32.351536+00:00",
-  "n_src": 900
- },
  "d276313a8c39": {
   "lines": [
    "하워드 러트닉 상무장관에 대한 도널드 트럼프 대통령의 신임 유지"
@@ -158,128 +38,6 @@
   "at": "2026-11-21T12:46:46.399011+00:00",
   "n_src": 900,
   "retry": true
- },
- "3505a492be43": {
-  "lines": [
-   "미국 기업의 해외 데이터센터 건설 금지 및 세금 부과 방침 발표",
-   "등록 유권자의 64% 데이터센터 반대"
-  ],
-  "tags": [
-   {
-    "scope": "market",
-    "tickers": [],
-    "sector": null,
-    "issue": "REGULATION",
-    "dir": "negative",
-    "stage": "talk"
-   },
-   {
-    "scope": "market",
-    "tickers": [],
-    "sector": null,
-    "issue": "REAL_ESTATE",
-    "dir": "negative",
-    "stage": "done"
-   }
-  ],
-  "model": "gemini-3.5-flash-lite",
-  "at": "2026-11-20T21:46:32.351536+00:00",
-  "n_src": 900
- },
- "8ad9e3b91cae": {
-  "lines": [],
-  "tags": [],
-  "model": "gemini-3.5-flash-lite",
-  "at": "2026-11-20T21:46:33.899008+00:00",
-  "n_src": 361
- },
- "ca0b6701fd38": {
-  "lines": [
-   "S&P 500의 8000선 돌파 확률 6%",
-   "S&P 500 8000선 돌파 확률 10월 13일 72%",
-   "나스닥 종합지수 연간 상승분 반납"
-  ],
-  "tags": [
-   {
-    "scope": "market",
-    "tickers": [],
-    "sector": null,
-    "issue": "MARKET_STRUCTURE",
-    "dir": "neutral",
-    "stage": "done",
-    "price": true
-   },
-   {
-    "scope": "market",
-    "tickers": [],
-    "sector": null,
-    "issue": "MARKET_STRUCTURE",
-    "dir": "neutral",
-    "stage": "done",
-    "price": true
-   },
-   {
-    "scope": "market",
-    "tickers": [],
-    "sector": null,
-    "issue": "MARKET_STRUCTURE",
-    "dir": "neutral",
-    "stage": "done",
-    "price": true
-   }
-  ],
-  "model": "gemini-3.5-flash-lite",
-  "at": "2026-11-20T21:46:33.899008+00:00",
-  "n_src": 900
- },
- "62d012cbeab2": {
-  "lines": [
-   "엔비디아 전 CEO 젠슨 황 상원 은행위원회 공개 청문회 증언 합의",
-   "젠슨 황 12월 1일 하원 3개 위원회 비공개 인터뷰 예정"
-  ],
-  "tags": [
-   {
-    "scope": "stock",
-    "tickers": [
-     "NVDA"
-    ],
-    "sector": "SMH",
-    "issue": "REGULATION",
-    "dir": "negative",
-    "stage": "talk"
-   },
-   {
-    "scope": "stock",
-    "tickers": [
-     "NVDA"
-    ],
-    "sector": "SMH",
-    "issue": "REGULATION",
-    "dir": "negative",
-    "stage": "talk"
-   }
-  ],
-  "model": "gemini-3.5-flash-lite",
-  "at": "2026-11-20T21:46:33.899008+00:00",
-  "n_src": 900
- },
- "e666e121eea3": {
-  "lines": [
-   "반도체 ETF 하락 베팅 옵션 거래 체결"
-  ],
-  "tags": [
-   {
-    "scope": "sector",
-    "tickers": [],
-    "sector": "SMH",
-    "issue": "MARKET_STRUCTURE",
-    "dir": "negative",
-    "stage": "done"
-   }
-  ],
-  "model": "gemini-3.5-flash-lite",
-  "at": "2026-11-20T21:46:35.117050+00:00",
-  "n_src": 900
  },
  "3116f89aeeaf": {
   "lines": [
@@ -294,24 +52,6 @@
   "at": "2026-11-21T12:46:46.399011+00:00",
   "n_src": 900,
   "retry": true
- },
- "8cc845a80444": {
-  "lines": [
-   "2026년 커리어 전망 불만족 직장인 비율 21% 기록"
-  ],
-  "tags": [
-   {
-    "scope": "market",
-    "tickers": [],
-    "sector": null,
-    "issue": "GROWTH_JOBS",
-    "dir": "negative",
-    "stage": "done"
-   }
-  ],
-  "model": "gemini-3.5-flash-lite",
-  "at": "2026-11-20T21:46:35.117050+00:00",
-  "n_src": 900
  },
  "77255295200c": {
   "lines": [
@@ -3639,7 +3379,8 @@
  },
  "6c48b6b88eca": {
   "lines": [
-   "젠슨 황의 복귀로 인한 일시적 AI 랠리 발생"
+   "젠슨 황의 복귀에 따른 일시적 인공지능 주가 상승",
+   "지속적인 시장 변동성 발생"
   ],
   "tags": [
    {
@@ -3649,13 +3390,23 @@
     ],
     "sector": "SMH",
     "issue": "MARKET_STRUCTURE",
-    "dir": "positive",
+    "dir": "neutral",
+    "stage": "done",
+    "price": true
+   },
+   {
+    "scope": "market",
+    "tickers": [],
+    "sector": null,
+    "issue": "MARKET_STRUCTURE",
+    "dir": "negative",
     "stage": "done"
    }
   ],
   "model": "gemini-3.5-flash-lite",
-  "at": "2026-11-27T21:46:23.109133+00:00",
-  "n_src": 360
+  "at": "2026-11-28T12:46:23.193982+00:00",
+  "n_src": 360,
+  "retry": true
  },
  "1a6172d83cec": {
   "lines": [
@@ -3761,14 +3512,22 @@
  },
  "f3a4333dccd4": {
   "lines": [
-   "엔비디아의 더 트레이터스 우승 상금 24만 6300달러 획득"
+   "NBC 방송의 프로그램 '더 트레이터스: 뉴 블러드' 결선에서 셰인 비티가 상금 24만6300달러 획득"
   ],
   "tags": [
-   null
+   {
+    "scope": "sector",
+    "tickers": [],
+    "sector": "XLC",
+    "issue": "CORP_EVENT",
+    "dir": "neutral",
+    "stage": "done"
+   }
   ],
   "model": "gemini-3.5-flash-lite",
-  "at": "2026-11-27T21:46:24.759348+00:00",
-  "n_src": 900
+  "at": "2026-11-28T12:46:23.806875+00:00",
+  "n_src": 900,
+  "retry": true
  },
  "c94df6fa2ace": {
   "lines": [
@@ -3822,6 +3581,60 @@
   ],
   "model": "gemini-3.5-flash-lite",
   "at": "2026-11-27T21:46:26.084375+00:00",
+  "n_src": 900
+ },
+ "89a758bd0c0f": {
+  "lines": [
+   "사우디아라비아의 경제 다각화 전략 지출 기조 전환",
+   "후티 반군의 민간 및 에너지 기반시설 공격 지속"
+  ],
+  "tags": [
+   {
+    "scope": "sector",
+    "tickers": [],
+    "sector": "XLE",
+    "issue": "OIL_ENERGY",
+    "dir": "neutral",
+    "stage": "done"
+   },
+   {
+    "scope": "sector",
+    "tickers": [],
+    "sector": "XLE",
+    "issue": "GEOPOLITICS",
+    "dir": "negative",
+    "stage": "done"
+   }
+  ],
+  "model": "gemini-3.5-flash-lite",
+  "at": "2026-11-28T12:46:23.193982+00:00",
+  "n_src": 900
+ },
+ "80bfbe6f5c07": {
+  "lines": [
+   "단고테 정유소 기업공개 추진 및 470억 달러 규모 기업가치 평가 (예상)",
+   "라고스 증권거래소 12월 1일 상장 예정"
+  ],
+  "tags": [
+   {
+    "scope": "sector",
+    "tickers": [],
+    "sector": "XLE",
+    "issue": "CORP_EVENT",
+    "dir": "positive",
+    "stage": "talk"
+   },
+   {
+    "scope": "sector",
+    "tickers": [],
+    "sector": "XLE",
+    "issue": "CORP_EVENT",
+    "dir": "neutral",
+    "stage": "talk"
+   }
+  ],
+  "model": "gemini-3.5-flash-lite",
+  "at": "2026-11-28T12:46:23.193982+00:00",
   "n_src": 900
  }
 }

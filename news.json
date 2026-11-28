@@ -1,6 +1,86 @@
 {
-  "updated_at": "2026-11-27 21:46:26 UTC",
+  "updated_at": "2026-11-28 12:46:23 UTC",
   "items": [
+    {
+      "title": "Saudi Arabia shifts Vision 2030 spending amid economic and security pressure",
+      "source": "CNBC",
+      "link": "https://www.cnbc.com/2026/11/28/saudi-arabia-vision-2030-spending.html",
+      "published": "2026-11-28 06:00:01",
+      "title_ko": "사우디아라비아, 경제 및 안보 압박 속 비전 2030 지출 조정",
+      "summary_ko": "경제장관 파이살 알이브라힘, 비용 효율적 지출로의 전환 언급",
+      "lines": [
+        "사우디아라비아의 경제 다각화 전략 지출 기조 전환",
+        "후티 반군의 민간 및 에너지 기반시설 공격 지속"
+      ]
+    },
+    {
+      "title": "Africa’s richest man is taking his mega-refinery public in a blockbuster IPO",
+      "source": "CNBC",
+      "link": "https://www.cnbc.com/2026/11/28/dangote-refinery-oil-ipo-nigeria-africa-energy.html",
+      "published": "2026-11-28 06:00:01",
+      "title_ko": "아프리카 최고의 부자, 대형 정유공장 기업공개 추진",
+      "summary_ko": "기업공개로 기업 가치 약 470억 달러 평가 전망",
+      "lines": [
+        "단고테 정유소 기업공개 추진 및 470억 달러 규모 기업가치 평가 (예상)",
+        "라고스 증권거래소 12월 1일 상장 예정"
+      ]
+    },
+    {
+      "title": "미국 홀리데이 시즌 소매 판매 전망",
+      "title_ko": "미국 홀리데이 시즌 소매 판매 전망",
+      "summary_ko": "올해 홀리데이 시즌 소매 판매는 높은 차입 비용과 가스 가격 압박에도 불구하고 4퍼센트를 넘는 성장이 예상됨",
+      "source": "폭스",
+      "link": "https://www.youtube.com/watch?v=iaAHdELGsLg",
+      "published": "2026-11-28 03:30:17",
+      "kind": "media",
+      "tag": "경기 · 고용 · 소비",
+      "direction": "positive",
+      "n_channels": 2,
+      "lines": [
+        "홀리데이 시즌 소매 판매 증가율 4퍼센트 이상 예상 및 사상 처음 1조 달러 도달",
+        "스키니 펫츠 데나 텔시 발언 : 불안정성 속에서도 소비자들이 새로운 상품을 적극적으로 구매하는 탄력적인 모습을 보임"
+      ]
+    },
+    {
+      "title": "연준 금리 정책과 경기 전망",
+      "title_ko": "연준 금리 정책과 경기 전망",
+      "summary_ko": "연준의 금리 인상 가능성과 긴축적 환경이 시장에 부담을 줄 수 있음",
+      "source": "폭스",
+      "link": "https://www.youtube.com/watch?v=Xbff4NIKyeI",
+      "published": "2026-11-28 00:30:30",
+      "kind": "media",
+      "tag": "금리 · 연준",
+      "direction": "negative",
+      "n_channels": 3,
+      "lines": [
+        "인프라스트럭처 캐피털 어드바이저 제이 햇필드 발언 : 연준의 금리 인상이 하이퍼스케일러 투자와 소형주에 부담을 줄 것으로 봄",
+        "소형주 중 40퍼센트 이상이 수익을 내지 못하고 부채에 의존함"
+      ]
+    },
+    {
+      "title": "Inflation has shoppers hunting for value. That bodes well for Black Friday",
+      "source": "CNBC",
+      "link": "https://www.cnbc.com/2026/11/27/black-friday-2026-inflation-value-deals.html",
+      "published": "2026-11-27 22:00:57",
+      "title_ko": "인플레이션으로 쇼핑객들이 가성비를 찾고 있다, 블랙프라이데이에 청신호",
+      "summary_ko": "소비자들이 거시경제적 역풍에 직면해 있음에도 불구하고 소매업체들은 블랙프라이데이를 비롯한 연말 쇼핑 시즌의 탄탄한 지출을 예상",
+      "lines": [
+        "10월 소비자물가지수 0.4% 상승 (예상)",
+        "10월 개인소비지출 물가지수 전년 대비 3.8% 상승 (예상)"
+      ]
+    },
+    {
+      "title": "Jensen Huang's return did little to ease AI jitters. We used the weakness to buy",
+      "source": "CNBC",
+      "link": "https://www.cnbc.com/investingclub/2026/11/27/jensen-huangs-return-did-little-to-ease-ai-jitters-we-bought-on-weakness.html",
+      "published": "2026-11-27 18:46:20",
+      "title_ko": "젠슨 황의 복귀에도 AI 불안감 해소 미흡, 약세를 매수 기회로 활용",
+      "summary_ko": "지속되는 시장 변동성 속에서 현금을 투입할 추가 기회 확보",
+      "lines": [
+        "젠슨 황의 복귀에 따른 일시적 인공지능 주가 상승",
+        "지속적인 시장 변동성 발생"
+      ]
+    },
     {
       "title": "SpaceX shares jump over 4% amid tech rally and after Musk says he will expand on Trump Account share donations",
       "source": "CNBC",
@@ -27,15 +107,21 @@
       ]
     },
     {
-      "title": "AI shopping agents are having a moment, but Amazon and a growing number of sites threaten to stunt their growth",
-      "source": "CNBC",
-      "link": "https://www.cnbc.com/2026/11/27/ai-shopping-agents-retailer-blocks.html",
-      "published": "2026-11-27 16:43:14",
-      "title_ko": "AI 쇼핑 에이전트의 부상, 그러나 아마존과 여러 사이트들의 견제 직면",
-      "summary_ko": "오픈AI, 메타, 구글 등의 AI 쇼핑 에이전트가 아마존 등 소매업체에서 난관에 봉착",
+      "title": "AI 인프라 투자 및 수요 전망",
+      "title_ko": "AI 인프라 투자 및 수요 전망",
+      "summary_ko": "AI 관련 기조 수요는 시장의 우려보다 훨씬 크며 현재의 조정은 장기 성장의 초기 국면임",
+      "source": "블룸버그",
+      "link": "https://www.youtube.com/watch?v=XS1vAnjn-nI",
+      "published": "2026-11-27 18:18:05",
+      "kind": "media",
+      "tag": "AI 투자 · 반도체 수요",
+      "direction": "positive",
+      "n_channels": 3,
       "lines": [
-        "메타·오픈아이·구글의 인공지능 쇼핑 에이전트 출시",
-        "아마존 등의 차단으로 인한 오토존 상품 주문 취소 발생"
+        "웨드부시 댄 아이브스 발언 : 향후 12~18개월 내 실적 추정치 10~15% 상향 예상",
+        "웨드부시 댄 아이브스 발언 : 내년으로 이어지는 자본적 지출과 800~1000개의 데이터센터 구축 진행",
+        "텍사스 등을 포함해 데이터센터의 75%가 이미 허가 완료",
+        "마이크로소프트 애저 수요 전분기 대비 40% 가속화"
       ]
     },
     {
@@ -64,22 +150,6 @@
       ]
     },
     {
-      "title": "블랙프라이데이 온라인 지출 전망",
-      "title_ko": "블랙프라이데이 온라인 지출 전망",
-      "summary_ko": "블랙프라이데이 온라인 지출이 전년 대비 9% 이상 증가할 것으로 예상됨",
-      "source": "CNBC",
-      "link": "https://www.youtube.com/watch?v=IsSns2lS3uw",
-      "published": "2026-11-27 15:10:47",
-      "kind": "media",
-      "tag": "경기 · 고용 · 소비",
-      "direction": "positive",
-      "n_channels": 2,
-      "lines": [
-        "블랙프라이데이 미국 온라인 지출 예상액 약 129억 달러 (발언자 예상)",
-        "전년 대비 9% 이상 증가 기록 예상 (발언자 예상)"
-      ]
-    },
-    {
       "title": "German software firm SAP is reportedly cutting at least 10,000 jobs in AI push",
       "source": "CNBC",
       "link": "https://www.cnbc.com/2026/11/27/sap-job-cuts-ai-restructuring.html",
@@ -89,31 +159,6 @@
       "lines": [
         "독일 소프트웨어 기업 SAP의 인공지능 사업 재편에 따른 1만 개 일자리 감축 검토",
         "SAP 사이버 보안 공격 발생 및 고객 데이터 무단 접근 증거 미발견"
-      ]
-    },
-    {
-      "title": "Nvidia's billion-dollar board bet: Who's protected as lawsuits mount?",
-      "source": "CNBC",
-      "link": "https://www.cnbc.com/2026/11/25/nvidias-billion-dollar-board-bet-whos-protected-as-lawsuits-mount.html",
-      "published": "2026-11-27 14:47:33",
-      "title_ko": "엔비디아의 수십억 달러 이사회 도박: 소송이 쏟아지는 가운데 누가 보호받는가?",
-      "summary_ko": "이사들이 회사의 적절한 감독 소홀 혐의로 주주 소송 피고인 상태",
-      "lines": [
-        "엔비디아 이사진 대상 주주 소송 및 당국 조사 진행",
-        "캘리포니아주 법무부의 엔비디아 투자자 오인 정보 제공 여부 조사 착수"
-      ]
-    },
-    {
-      "title": "EU leaders fail to break $1.7 trillion budget deadlock as political pressure mounts",
-      "source": "CNBC",
-      "link": "https://www.cnbc.com/2026/11/27/eu-budget-2028-2034-deadlock.html",
-      "published": "2026-11-27 14:12:55",
-      "title_ko": "EU 지도자들, 정치적 압박 고조 속 1조 7,000억 달러 예산안 합의 불발",
-      "summary_ko": "EU 지도자들이 예산안 교착 상태를 해소하지 못한 가운데 12월에 협상 재개 예정",
-      "lines": [
-        "유럽연합 예산안 타협 결렬",
-        "예산 협상 12월 재개 예정",
-        "1조 7,300억 달러 규모의 예산안 편성"
       ]
     }
   ]
