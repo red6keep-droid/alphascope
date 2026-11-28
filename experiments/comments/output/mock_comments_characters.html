@@ -2082,17 +2082,20 @@ html.as-lock, html.as-lock body { overflow: hidden; }
 .cv-pmeta{margin:4px 0 0;color:#7A7A7A;}
 .cv-ptext{margin:18px 0 0;font-size:16px;line-height:26px;color:#333;white-space:pre-wrap;word-break:keep-all;overflow-wrap:anywhere;}
 .cv-big-react{display:flex;justify-content:center;gap:10px;margin:20px 0 0;padding:0 0 20px;border-bottom:1px solid #E2E8F0;}   /* 글 화면 좋아요 · 싫어요 = 가운데 외곽선 상자 둘(11-28 사용자, 네이버 글 화면 참고) */
-.cv-big-react .cv-react{justify-content:center;gap:8px;min-width:112px;padding:10px 20px;border:1px solid #E2E8F0;border-radius:10px;font-size:16px;line-height:24px;}
-.cv-big-react .cv-react svg{width:22px;height:22px;}
+.cv-big-react .cv-react{justify-content:center;gap:6px;min-width:80px;padding:5px 14px;border:1px solid #E2E8F0;border-radius:8px;font-size:14px;line-height:20px;}   /* 30% 작게(11-28): 폭 112 → 80 · 높이 46 → 32 */
+.cv-big-react .cv-react svg{width:16px;height:16px;}
 .cv-rbox{padding:8px 12px;border:1px solid #111;border-radius:8px;}
 .cv-rbox .cm-input{border:0 !important;padding:4px 0 !important;min-height:110px;}
 .cv-rquick{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;margin:6px -4px 0;padding:8px 0 0;border-top:1px solid #E2E8F0;}
 .cv-rquick::-webkit-scrollbar{display:none;}
 .cv-rquick button{flex:none;margin:0;padding:2px;background:none;border:0;cursor:pointer;}
+.cv-rquick .cv-rmore{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;width:48px;font:inherit;font-size:11px;line-height:14px;color:#6B7280;}
+.cv-rquick .cv-rmore svg{width:20px;height:20px;}
+.cv-rpick{margin:8px 0 0;}
 .cv-rquick img{display:block;width:40px;height:40px;object-fit:contain;}
 .cv-rbox [data-rstk] img{width:64px;height:64px;cursor:pointer;}
 .cv-me{display:flex;align-items:center;gap:7px;margin:0 0 10px;}
-.cv-myprof{margin-left:auto;padding:5px 11px;border-radius:8px;background:#fff;border:1px solid #111;color:#111;font-size:13px;line-height:19px;font-weight:700;text-decoration:none;}
+.comments .cv-myprof,.comments .cv-myprof:visited{margin-left:auto;padding:5px 11px;border-radius:8px;background:#fff;border:1px solid #111;color:#111 !important;font-size:13px;line-height:19px;font-weight:700;text-decoration:none;}
 .cv-page .comments .cv-rlist .cv-text{margin:6px 0 0;}
 .cv-page .comments .cv-rlist .cv-stk,.cv-page .comments .cv-rlist .cv-stock,.cv-page .comments .cv-pop,.cv-page .comments .cv-hidden{margin-left:0;}
 .cv-rtime{margin:6px 0 0;color:#7A7A7A;}
@@ -2211,10 +2214,11 @@ html.as-lock, html.as-lock body { overflow: hidden; }
 .cv-stock-name b{display:block;font-size:16px;line-height:24px;font-weight:700;color:#111;}
 .cv-stock-name span{display:block;font-size:13px;line-height:19px;color:#6B7280;}
 .cv-stock-px{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap;}
-.cv-stock-px b{display:block;font-size:16px;line-height:24px;font-weight:700;color:#111;}
+.comments a.cv-stock,.comments a.cv-stock:visited,.comments a.cv-char-av{color:#111 !important;}   /* 본문 안 테마 링크 색(파랑) 막기 */
+.cv-stock-px b{display:block;font-size:15px;line-height:22px;font-weight:700;color:#111;}
 .cv-stock-px span{display:flex;align-items:center;justify-content:flex-end;gap:2px;font-size:14px;line-height:20px;font-weight:700;}
 .cv-stock svg.cv-spark{display:block;width:100%;height:48px;margin:8px 0 0;}
-.cv-stock-note{margin:6px 0 0;font-size:13px;line-height:19px;color:#6B7280;}
+.cv-stock-note{margin:6px 0 0;font-family:var(--num);font-size:12px;line-height:18px;color:#7A7A7A;text-align:right;}   /* `11.18 종가` = 날짜와 같은 12 · 오른쪽(11-28) */
 /* 화면 전체 창 — 글쓰기 · 프로필 설정 · 내 프로필. 위 줄 = 닫기 네모 32 · 제목 · (오른쪽) 끝내기 버튼 */
 .cv-full{position:fixed;left:0;right:0;top:0;bottom:0;z-index:1000;display:flex;flex-direction:column;background:#fff;}
 .cv-full[hidden]{display:none;}

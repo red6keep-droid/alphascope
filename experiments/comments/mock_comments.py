@@ -104,17 +104,20 @@ CSS = """<style>
 .cv-pmeta{margin:4px 0 0;color:#7A7A7A;}
 .cv-ptext{margin:18px 0 0;font-size:16px;line-height:26px;color:#333;white-space:pre-wrap;word-break:keep-all;overflow-wrap:anywhere;}
 .cv-big-react{display:flex;justify-content:center;gap:10px;margin:20px 0 0;padding:0 0 20px;border-bottom:1px solid #E2E8F0;}   /* 글 화면 좋아요 · 싫어요 = 가운데 외곽선 상자 둘(11-28 사용자, 네이버 글 화면 참고) */
-.cv-big-react .cv-react{justify-content:center;gap:8px;min-width:112px;padding:10px 20px;border:1px solid #E2E8F0;border-radius:10px;font-size:16px;line-height:24px;}
-.cv-big-react .cv-react svg{width:22px;height:22px;}
+.cv-big-react .cv-react{justify-content:center;gap:6px;min-width:80px;padding:5px 14px;border:1px solid #E2E8F0;border-radius:8px;font-size:14px;line-height:20px;}   /* 30% 작게(11-28): 폭 112 → 80 · 높이 46 → 32 */
+.cv-big-react .cv-react svg{width:16px;height:16px;}
 .cv-rbox{padding:8px 12px;border:1px solid #111;border-radius:8px;}
 .cv-rbox .cm-input{border:0 !important;padding:4px 0 !important;min-height:110px;}
 .cv-rquick{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;margin:6px -4px 0;padding:8px 0 0;border-top:1px solid #E2E8F0;}
 .cv-rquick::-webkit-scrollbar{display:none;}
 .cv-rquick button{flex:none;margin:0;padding:2px;background:none;border:0;cursor:pointer;}
+.cv-rquick .cv-rmore{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;width:48px;font:inherit;font-size:11px;line-height:14px;color:#6B7280;}
+.cv-rquick .cv-rmore svg{width:20px;height:20px;}
+.cv-rpick{margin:8px 0 0;}
 .cv-rquick img{display:block;width:40px;height:40px;object-fit:contain;}
 .cv-rbox [data-rstk] img{width:64px;height:64px;cursor:pointer;}
 .cv-me{display:flex;align-items:center;gap:7px;margin:0 0 10px;}
-.cv-myprof{margin-left:auto;padding:5px 11px;border-radius:8px;background:#fff;border:1px solid #111;color:#111;font-size:13px;line-height:19px;font-weight:700;text-decoration:none;}
+.comments .cv-myprof,.comments .cv-myprof:visited{margin-left:auto;padding:5px 11px;border-radius:8px;background:#fff;border:1px solid #111;color:#111 !important;font-size:13px;line-height:19px;font-weight:700;text-decoration:none;}
 .cv-page .comments .cv-rlist .cv-text{margin:6px 0 0;}
 .cv-page .comments .cv-rlist .cv-stk,.cv-page .comments .cv-rlist .cv-stock,.cv-page .comments .cv-pop,.cv-page .comments .cv-hidden{margin-left:0;}
 .cv-rtime{margin:6px 0 0;color:#7A7A7A;}
@@ -233,10 +236,11 @@ CSS = """<style>
 .cv-stock-name b{display:block;font-size:16px;line-height:24px;font-weight:700;color:#111;}
 .cv-stock-name span{display:block;font-size:13px;line-height:19px;color:#6B7280;}
 .cv-stock-px{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap;}
-.cv-stock-px b{display:block;font-size:16px;line-height:24px;font-weight:700;color:#111;}
+.comments a.cv-stock,.comments a.cv-stock:visited,.comments a.cv-char-av{color:#111 !important;}   /* 본문 안 테마 링크 색(파랑) 막기 */
+.cv-stock-px b{display:block;font-size:15px;line-height:22px;font-weight:700;color:#111;}
 .cv-stock-px span{display:flex;align-items:center;justify-content:flex-end;gap:2px;font-size:14px;line-height:20px;font-weight:700;}
 .cv-stock svg.cv-spark{display:block;width:100%;height:48px;margin:8px 0 0;}
-.cv-stock-note{margin:6px 0 0;font-size:13px;line-height:19px;color:#6B7280;}
+.cv-stock-note{margin:6px 0 0;font-family:var(--num);font-size:12px;line-height:18px;color:#7A7A7A;text-align:right;}   /* `11.18 종가` = 날짜와 같은 12 · 오른쪽(11-28) */
 /* 화면 전체 창 — 글쓰기 · 프로필 설정 · 내 프로필. 위 줄 = 닫기 네모 32 · 제목 · (오른쪽) 끝내기 버튼 */
 .cv-full{position:fixed;left:0;right:0;top:0;bottom:0;z-index:1000;display:flex;flex-direction:column;background:#fff;}
 .cv-full[hidden]{display:none;}
@@ -632,7 +636,7 @@ def stock_card(sym, tag="a"):
             f'<span class="cv-stock-name"><b>{esc(name)}</b><span>{esc(sub)}</span></span>'
             f'<span class="cv-stock-px"><b>{px}</b><span style="color:{ink};">{dk.tri_span(up, 14)}{chg.lstrip("+-")}</span></span></span>'
             # 작은 선 그래프는 뺌(11-28 사용자: 선만 있어 이상하다) — 이름 · 값 · 등락 · 기준일만
-            f'<span class="cv-stock-note" style="display:block;">11.18 종가 기준</span></{tag}>')
+            f'<span class="cv-stock-note" style="display:block;">11.27 종가</span></{tag}>')
 
 
 def extras(key):
@@ -702,16 +706,18 @@ def thread_page(member, as_page=False):
     top = (f'<div class="cv-bar cv-tbar"><a class="cv-bar-x" href="{back}" aria-label="댓글 목록으로">{BACK}</a>'
            f'<a class="cv-tbar-t" href="#" aria-label="11.18 증시 시황 글로 가기">11.18 증시 시황{GO}</a>'
            f'<button class="cv-bar-x" type="button" aria-label="공유" data-share>{SHARE}</button></div>')
-    post = (f'{head(name, when, "p", member, date=False)}{menu_box("p", False) if member else ""}'
-            f'<h1 class="cv-ptitle">{esc(title)}</h1><div class="cv-pmeta">{when}</div>'
+    post = (f'{head(name, when, "p", member)}{menu_box("p", False) if member else ""}'   # 날짜 = 이름 줄 오른쪽 점 세 개 옆(목록과 같은 규칙, 11-28 사용자)
+            f'<h1 class="cv-ptitle">{esc(title)}</h1>'
             f'<p class="cv-ptext">{rich(text)}</p>{extras(title)}'
             f'<div class="cv-big-react">{reacts(name + title, member)}</div>')
     if member:
         me = f'<div class="cv-me">{avatar(ME)}<span class="cm-name">{ME}</span><a class="cv-myprof" href="mock_comments_profile.html">내 프로필</a></div>'
         box = (me + '<button class="cv-fake" type="button" data-open-rform>의견을 남겨 보세요</button>'
                '<div data-rform hidden><form class="cm-form cv-rbox" onsubmit="return false"><div class="cv-stk-row" data-rstk></div>'
-               '<textarea class="cm-input" data-ta maxlength="2000" rows="5" placeholder="다른 사람을 헐뜯거나 거짓 정보 · 연락처 · 오픈채팅 주소를 쓰면 가려지거나 지워질 수 있습니다." aria-label="답글 쓰기"></textarea>'
-               + '<div class="cv-rquick">' + "".join(f'<button type="button" data-rq="{k}" aria-label="스티커 넣기"><img src="stickers/c_{k}.webp" alt="" width="40" height="40"></button>' for k in RQUICK) + '</div>'
+               '<textarea class="cm-input" data-ta maxlength="2000" rows="5" placeholder="다른 회원을 비방 · 조롱하거나 사실과 다른 정보, 분쟁의 소지가 있는 글은 운영 원칙에 따라 등록이 제한되거나 삭제될 수 있으니 유의해 주세요." aria-label="답글 쓰기"></textarea>'
+               + '<div class="cv-rquick">' + "".join(f'<button type="button" data-rq="{k}" aria-label="스티커 넣기"><img src="stickers/c_{k}.webp" alt="" width="40" height="40"></button>' for k in RQUICK)
+               + f'<button type="button" class="cv-rmore" data-rmore aria-label="스티커 더 보기">{SMILE}<span>더 보기</span></button></div>'
+               + '<div class="cv-panel is-stk cv-rpick" data-rpick hidden>' + sticker_picker("rq") + '</div>'
                '<div class="cm-foot"><div class="cm-count-row"><span class="cm-count" data-count>0 / 2000</span><span class="cm-left">오늘 남은 댓글 28개</span></div>'
                '<div class="cm-foot-btns"><button class="cm-submit" type="submit" data-send disabled>등록</button></div></div>'
                '<div class="cv-err" data-err hidden>오픈채팅 · 텔레그램 주소와 연락처는 올릴 수 없습니다. 지우고 다시 등록해 주세요.</div></form></div>')
@@ -723,8 +729,8 @@ def thread_page(member, as_page=False):
         if not who:
             rows += hidden_row()
             continue
-        rows += (f'<li class="cv-item">{head(who, rwhen, f"r{k}", member, date=False, mine=who == ME)}<p class="cv-text">{rich(rtext)}</p>{extras(rtext)}'
-                 f'<div class="cv-rtime">{rwhen}</div><div class="cv-foot">{reacts(who + rtext, member)}</div>'
+        rows += (f'<li class="cv-item">{head(who, rwhen, f"r{k}", member, mine=who == ME)}<p class="cv-text">{rich(rtext)}</p>{extras(rtext)}'
+                 f'<div class="cv-foot">{reacts(who + rtext, member)}</div>'
                  f'{menu_box(f"r{k}", who == ME) if member and who != "owner" else ""}</li>')
     inner = (f'<div class="comments is-open cc-page">{post}'
              f'<div class="cv-count">답글 {rcount(name + title)}</div>{box}{guard()}<ol class="cv-list cv-rlist">{rows}</ol>{note()}</div>')
@@ -748,6 +754,15 @@ def bar(title, ok="", ok_attr="", close_href=""):
             + (f'<button class="cv-bar-ok" type="button" {ok_attr} disabled>{ok}</button>' if ok else "") + "</div>")
 
 
+def sticker_picker(attr):
+    """스티커 고르기 판 — 탭(상승이 · 하락이 · 분석이 · 같이) + 4칸 격자. attr = 누르면 붙는 곳(stk = 댓글 쓰기 창, rq = 답글 칸)."""
+    tabs = "".join(f'<button class="cv-stk-tab" type="button" role="tab" data-stab="{i}" aria-selected="{str(i == 0).lower()}">{n}</button>' for i, (n, _) in enumerate(STICKERS))
+    grids = "".join(f'<div class="cv-stk-grid" data-sgrid="{i}"{"" if i == 0 else " hidden"}>'
+                    + "".join(f'<button class="cv-stk-pick" type="button" data-{attr}="{k}" aria-label="{n} 스티커 넣기"><img src="stickers/c_{k}.webp" alt="" width="62" height="62"></button>' for k in ks)
+                    + "</div>" for i, (n, ks) in enumerate(STICKERS))
+    return f'<div class="cv-stk-tabs" role="tablist">{tabs}</div>{grids}'
+
+
 def write_full(left):
     """글쓰기 — 화면 전체. 제목 · 스티커 · 종목 붙이기 · 내용."""
     tabs = "".join(f'<button class="cv-stk-tab" type="button" role="tab" data-stab="{i}" aria-selected="{str(i == 0).lower()}">{n}</button>' for i, (n, _) in enumerate(STICKERS))
@@ -764,7 +779,7 @@ def write_full(left):
             f'<div class="cv-attach" data-att="sym" hidden><div data-att-body></div><button class="cv-attach-x" type="button" aria-label="종목 빼기" data-att-x>{X_ICON}</button></div>'
             '<div class="cv-edbox"><div class="cv-stk-row" data-stk-top></div>'
             '<div class="cv-ed" data-wta contenteditable="true" role="textbox" aria-multiline="true" aria-label="내용" '
-            'data-ph="다른 사람을 헐뜯거나 거짓 정보 · 연락처 · 오픈채팅 주소를 쓰면 가려지거나 지워질 수 있습니다."></div>'
+            'data-ph="다른 회원을 비방 · 조롱하거나 사실과 다른 정보, 분쟁의 소지가 있는 글은 운영 원칙에 따라 등록이 제한되거나 삭제될 수 있으니 유의해 주세요."></div>'
             '<div class="cv-stk-row" data-stk-bot></div></div>'
             f'<div class="cv-frow"><span data-wcount>0 / 2000</span><span>오늘 남은 댓글 {left}개</span></div>'
             '<p class="cv-err" data-werr hidden>오픈채팅 · 텔레그램 주소와 연락처는 올릴 수 없습니다. 지우고 다시 등록해 주세요.</p>'
@@ -852,7 +867,8 @@ qa('.rp-cancel').forEach(function(b){b.addEventListener('click',function(){b.clo
 qa('[data-report-send]').forEach(function(b){b.addEventListener('click',function(){if(!q('[data-pick].is-on',b.closest('.cv-pop'))){say('신고하는 이유를 골라 주세요.');return;}b.closest('.cv-pop').innerHTML='<p class=\\"cv-done\\">신고를 받았습니다. 같은 댓글에 신고가 3번 쌓이면 자동으로 가리고 운영자가 확인합니다.</p>';});});
 var of=q('[data-open-rform]');if(of)of.addEventListener('click',function(){of.style.display='none';q('[data-rform]').hidden=false;q('[data-ta]').focus();});
 var ta=q('[data-ta]'),send=q('[data-send]'),err=q('[data-err]');
-qa('[data-rq]').forEach(function(b){b.addEventListener('click',function(){var row=q('[data-rstk]');if(qa('img',row).length>=__STK_MAX__){say('스티커는 __STK_MAX__개까지 넣을 수 있습니다.');return;}var im=document.createElement('img');im.src='stickers/c_'+b.getAttribute('data-rq')+'.webp';im.alt='';im.title='누르면 빠집니다';im.addEventListener('click',function(){im.remove();});row.appendChild(im);});});
+var rm=q('[data-rmore]');if(rm)rm.addEventListener('click',function(){var pk=q('[data-rpick]');pk.hidden=!pk.hidden;});
+qa('[data-rq]').forEach(function(b){b.addEventListener('click',function(){var pk=q('[data-rpick]');if(pk)pk.hidden=true;var row=q('[data-rstk]');if(qa('img',row).length>=__STK_MAX__){say('스티커는 __STK_MAX__개까지 넣을 수 있습니다.');return;}var im=document.createElement('img');im.src='stickers/c_'+b.getAttribute('data-rq')+'.webp';im.alt='';im.title='누르면 빠집니다';im.addEventListener('click',function(){im.remove();});row.appendChild(im);});});
 if(ta){ta.addEventListener('input',function(){q('[data-count]').textContent=ta.value.length+' / 2000';send.disabled=!ta.value.trim();err.hidden=true;});
 send.addEventListener('click',function(){if(BAD.test(ta.value)){err.hidden=false;return;}alert('목업: 등록하면 답글 맨 아래에 바로 붙습니다.');});}
 qa('[data-go]').forEach(function(b){b.addEventListener('click',function(){qa('[data-win]').forEach(function(w){w.hidden=true;});openWin(b.getAttribute('data-go'));if(b.getAttribute('data-go')==='pset')roll();});});
