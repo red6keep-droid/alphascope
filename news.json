@@ -1,6 +1,79 @@
 {
-  "updated_at": "2026-11-28 12:46:23 UTC",
+  "updated_at": "2026-11-28 21:46:21 UTC",
   "items": [
+    {
+      "title": "추수감사절 온라인 쇼핑 기록 경신",
+      "title_ko": "추수감사절 온라인 쇼핑 기록 경신",
+      "summary_ko": "추수감사절 온라인 쇼핑 지출이 사상 최고치를 기록하며 강력한 소비 흐름을 보여주었",
+      "source": "블룸버그",
+      "link": "https://www.youtube.com/watch?v=dZKohph6YYs",
+      "published": "2026-11-28 16:15:28",
+      "kind": "media",
+      "tag": "경기 · 고용 · 소비",
+      "direction": "positive",
+      "n_channels": 1,
+      "lines": [
+        "어도비 디지털 인사이츠 발표 : 추수감사절 온라인 쇼핑객 지출 97억 달러 기록",
+        "어도비 디지털 인사이츠 발표 : 전년 대비 온라인 지출 약 13% 증가",
+        "블룸버그 인텔리전스 시니어 리테일 애널리스트 발언 : 소비자들은 여전히 최고의 가치와 쇼핑 장소를 찾고 있으며 홀리데이 매출은",
+        "블룸버그 인텔리전스 시니어 리테일 애널리스트 발언 : AI 트래픽이 이번 홀리데이 시즌에 매우 중요한 역할을 (발언자 추정)"
+      ]
+    },
+    {
+      "title": "The Iran war could shatter rising expectations of surplus oil supply in coming months",
+      "source": "CNBC",
+      "link": "https://www.cnbc.com/2026/11/28/oil-price-iran-war-strait-hormuz-surplus.html",
+      "published": "2026-11-28 14:34:51",
+      "title_ko": "이란 전쟁, 다가오는 달들의 원유 공급 과잉에 대한 상승 기대감 산산조각 낼 수 있어",
+      "summary_ko": "중동 수출 회복으로 전쟁 발발 이후 처음으로 공급 과잉이 발생할 것으로 예상되면서 11월 유가 하락",
+      "lines": [
+        "11월 브렌트유 선물 가격 약 20% 하락",
+        "서부텍사스산원유 약 21% 하락",
+        "금요일 브렌트유 배럴당 95.44달러 마감",
+        "서부텍사스산원유 배럴당 83.08달러 마감"
+      ]
+    },
+    {
+      "title": "AI data center boom strains construction labor across the U.S.",
+      "source": "CNBC",
+      "link": "https://www.cnbc.com/2026/11/28/ai-data-center-construction-worker-shortage-texas.html",
+      "published": "2026-11-28 14:00:01",
+      "title_ko": "인공지능 데이터 센터 붐, 미국 전역의 건설 노동력 압박",
+      "summary_ko": "CNBC가 텍사스주 아빌린을 방문해 인공지능 데이터 센터 건설 붐이 지역 경제에 미치는 긍정적 및 부정적 영향 조사",
+      "lines": [
+        "미국 인공지능 데이터센터 건설 현장의 숙련 노동자 부족 심화",
+        "도널드 트럼프 대통령의 해외 데이터센터 건설 미국기업 상대 세금 부과 발언"
+      ]
+    },
+    {
+      "title": "미국 홀리데이 쇼핑 시즌 매출 증가 전망",
+      "title_ko": "미국 홀리데이 쇼핑 시즌 매출 증가 전망",
+      "summary_ko": "물가 상승과 비용 부담에도 불구하고 고용 안정과 임금 상승으로 인해 홀리데이 시즌 매출이 증가할 것으로 예상됨",
+      "source": "블룸버그",
+      "link": "https://www.youtube.com/watch?v=3htnjaptiEk",
+      "published": "2026-11-28 13:04:14",
+      "kind": "media",
+      "tag": "경기 · 고용 · 소비",
+      "direction": "positive",
+      "n_channels": 2,
+      "lines": [
+        "블룸버그 인텔리전스 발표 : 미국 홀리데이 매출 전년 대비 증가 예상",
+        "블룸버그 인텔리전스 Poonam Goyal 발언 : 홀리데이 시즌 매출은 저~중 자릿수 성장 예상",
+        "온라인 쇼핑 매출이 인스토어 매출보다 최대 4배 앞설 것으로 예상"
+      ]
+    },
+    {
+      "title": "The doctor, the patient and the smartwatch: What physicians think of the third voice at your appointment",
+      "source": "CNBC",
+      "link": "https://www.cnbc.com/make-it/2026/11/28/wearable-health-trackers-doctors.html",
+      "published": "2026-11-28 13:00:02",
+      "title_ko": "의사와 환자 그리고 스마트워치: 의사들이 진료실의 세 번째 목소리에 대해 생각하는 것",
+      "summary_ko": "의사들, 스마트워치 및 피트니스 트래커 건강 데이터가 연례 건강검진의 일부로 자리 잡고 있다고 언급",
+      "lines": [
+        "미국인들의 건강 데이터 수집을 위한 스마트워치 및 피트니스 트래커 사용 증가",
+        "뉴욕시 내과 의사 린다 E. 테퍼의 환자가 애플워치 덕분에 목숨을 건진 사례 발생"
+      ]
+    },
     {
       "title": "Saudi Arabia shifts Vision 2030 spending amid economic and security pressure",
       "source": "CNBC",
@@ -23,38 +96,6 @@
       "lines": [
         "단고테 정유소 기업공개 추진 및 470억 달러 규모 기업가치 평가 (예상)",
         "라고스 증권거래소 12월 1일 상장 예정"
-      ]
-    },
-    {
-      "title": "미국 홀리데이 시즌 소매 판매 전망",
-      "title_ko": "미국 홀리데이 시즌 소매 판매 전망",
-      "summary_ko": "올해 홀리데이 시즌 소매 판매는 높은 차입 비용과 가스 가격 압박에도 불구하고 4퍼센트를 넘는 성장이 예상됨",
-      "source": "폭스",
-      "link": "https://www.youtube.com/watch?v=iaAHdELGsLg",
-      "published": "2026-11-28 03:30:17",
-      "kind": "media",
-      "tag": "경기 · 고용 · 소비",
-      "direction": "positive",
-      "n_channels": 2,
-      "lines": [
-        "홀리데이 시즌 소매 판매 증가율 4퍼센트 이상 예상 및 사상 처음 1조 달러 도달",
-        "스키니 펫츠 데나 텔시 발언 : 불안정성 속에서도 소비자들이 새로운 상품을 적극적으로 구매하는 탄력적인 모습을 보임"
-      ]
-    },
-    {
-      "title": "연준 금리 정책과 경기 전망",
-      "title_ko": "연준 금리 정책과 경기 전망",
-      "summary_ko": "연준의 금리 인상 가능성과 긴축적 환경이 시장에 부담을 줄 수 있음",
-      "source": "폭스",
-      "link": "https://www.youtube.com/watch?v=Xbff4NIKyeI",
-      "published": "2026-11-28 00:30:30",
-      "kind": "media",
-      "tag": "금리 · 연준",
-      "direction": "negative",
-      "n_channels": 3,
-      "lines": [
-        "인프라스트럭처 캐피털 어드바이저 제이 햇필드 발언 : 연준의 금리 인상이 하이퍼스케일러 투자와 소형주에 부담을 줄 것으로 봄",
-        "소형주 중 40퍼센트 이상이 수익을 내지 못하고 부채에 의존함"
       ]
     },
     {
@@ -91,74 +132,6 @@
       "lines": [
         "일론 머스크의 스페이스엑스 주식 기부 계획 발표",
         "블루오션 ATS 시간외 거래에서 스페이스엑스 7% 이상 급등"
-      ]
-    },
-    {
-      "title": "Budget airline Norse Atlantic files for bankruptcy in Europe after failing to secure funding",
-      "source": "CNBC",
-      "link": "https://www.cnbc.com/2026/11/27/norse-atlantic-bankruptcy-fuel-costs.html",
-      "published": "2026-11-27 18:20:32",
-      "title_ko": "유럽 저가 항공사 노스 아틀란틱, 자금 조달 실패로 파산 신청",
-      "summary_ko": "솟구치는 연료비로 운영에 타격을 입은 후 자금 조달에 실패했다고 밝히며 금요일 파산 신청",
-      "lines": [
-        "노스 아틀란틱, 자금 조달 실패로 유럽에서 파산 신청",
-        "연중 연료 비용 상승으로 인한 노스 아틀란틱 운영 차질",
-        "수요일 수요일 노스 아틀란틱 주가 85% 하락 마감"
-      ]
-    },
-    {
-      "title": "AI 인프라 투자 및 수요 전망",
-      "title_ko": "AI 인프라 투자 및 수요 전망",
-      "summary_ko": "AI 관련 기조 수요는 시장의 우려보다 훨씬 크며 현재의 조정은 장기 성장의 초기 국면임",
-      "source": "블룸버그",
-      "link": "https://www.youtube.com/watch?v=XS1vAnjn-nI",
-      "published": "2026-11-27 18:18:05",
-      "kind": "media",
-      "tag": "AI 투자 · 반도체 수요",
-      "direction": "positive",
-      "n_channels": 3,
-      "lines": [
-        "웨드부시 댄 아이브스 발언 : 향후 12~18개월 내 실적 추정치 10~15% 상향 예상",
-        "웨드부시 댄 아이브스 발언 : 내년으로 이어지는 자본적 지출과 800~1000개의 데이터센터 구축 진행",
-        "텍사스 등을 포함해 데이터센터의 75%가 이미 허가 완료",
-        "마이크로소프트 애저 수요 전분기 대비 40% 가속화"
-      ]
-    },
-    {
-      "title": "It’s not just you: Durable goods are getting less reliable, from sputtering cars to glitching smart TVs",
-      "source": "CNBC",
-      "link": "https://www.cnbc.com/make-it/2026/11/27/durable-goods-reliability-cars-appliances-tvs.html",
-      "published": "2026-11-27 16:08:10",
-      "title_ko": "자동차 결함부터 스마트 TV 오류까지, 내구성 떨어지는 내구재",
-      "summary_ko": "가격 상승에도 불구하고 광범위한 소비재의 신뢰성과 내구성이 저하되는 추세",
-      "lines": [
-        "2월 12일 기준 3년 차 자동차 모델 100대당 204건의 문제 발생",
-        "10월 29일 기준 식기세척기 100대당 92건의 문제 기록",
-        "10월 29일 기준 드럼세탁기 100대당 91건의 문제 보고"
-      ]
-    },
-    {
-      "title": "Trump demands probe into 'record setting error' after third-quarter GDP data gets massive revision higher",
-      "source": "CNBC",
-      "link": "https://www.cnbc.com/2026/11/26/trump-gdp-revision-investigation.html",
-      "published": "2026-11-27 15:52:00",
-      "title_ko": "트럼프, 3분기 GDP 데이터 대폭 상향 수정 이후 '기록적 오류' 조사 요구",
-      "summary_ko": "도널드 트럼프 대통령이 즉각적인 조사를 요구",
-      "lines": [
-        "미국 3분기 실질 GDP 성장률 4.3%로 상향 수정 (예상)",
-        "트럼프 대통령 GDP 수정치 오류 조사 요구"
-      ]
-    },
-    {
-      "title": "German software firm SAP is reportedly cutting at least 10,000 jobs in AI push",
-      "source": "CNBC",
-      "link": "https://www.cnbc.com/2026/11/27/sap-job-cuts-ai-restructuring.html",
-      "published": "2026-11-27 14:52:40",
-      "title_ko": "독일 소프트웨어 대기업 SAP, AI 추진 속에서 최소 1만 명 감원 검토 중인 것으로 알려져",
-      "summary_ko": "SAP가 소프트웨어 사업을 AI 중심으로 재편하는 과정에서 1만 명의 감원을 고려 중인 것으로 보도",
-      "lines": [
-        "독일 소프트웨어 기업 SAP의 인공지능 사업 재편에 따른 1만 개 일자리 감축 검토",
-        "SAP 사이버 보안 공격 발생 및 고객 데이터 무단 접근 증거 미발견"
       ]
     }
   ]

@@ -27,100 +27,6 @@
   "n_src": 900,
   "retry": true
  },
- "d276313a8c39": {
-  "lines": [
-   "하워드 러트닉 상무장관에 대한 도널드 트럼프 대통령의 신임 유지"
-  ],
-  "tags": [
-   null
-  ],
-  "model": "gemini-3.5-flash-lite",
-  "at": "2026-11-21T12:46:46.399011+00:00",
-  "n_src": 900,
-  "retry": true
- },
- "3116f89aeeaf": {
-  "lines": [
-   "도널드 트럼프 대통령과 시진핑 주석의 중국 회담",
-   "스콧 베센트 재무장관의 중국 관료 면담"
-  ],
-  "tags": [
-   null,
-   null
-  ],
-  "model": "gemini-3.5-flash-lite",
-  "at": "2026-11-21T12:46:46.399011+00:00",
-  "n_src": 900,
-  "retry": true
- },
- "77255295200c": {
-  "lines": [
-   "아메리칸항공의 마지막 퍼스트클래스 운항 종료",
-   "미국 항공사들의 대형 비즈니스클래스 객실 확대"
-  ],
-  "tags": [
-   {
-    "scope": "sector",
-    "tickers": [],
-    "sector": "XLY",
-    "issue": "CORP_EVENT",
-    "dir": "neutral",
-    "stage": "done"
-   },
-   {
-    "scope": "sector",
-    "tickers": [],
-    "sector": "XLY",
-    "issue": "CORP_EVENT",
-    "dir": "positive",
-    "stage": "done"
-   }
-  ],
-  "model": "gemini-3.5-flash-lite",
-  "at": "2026-11-21T12:46:43.328320+00:00",
-  "n_src": 900
- },
- "ef625298acf3": {
-  "lines": [
-   "나스닥종합지수의 연간 상승분 소멸",
-   "나스닥100지수의 장중 약세장 진입"
-  ],
-  "tags": [
-   {
-    "scope": "market",
-    "tickers": [],
-    "sector": null,
-    "issue": "MARKET_STRUCTURE",
-    "dir": "neutral",
-    "stage": "done",
-    "price": true
-   },
-   {
-    "scope": "market",
-    "tickers": [],
-    "sector": null,
-    "issue": "MARKET_STRUCTURE",
-    "dir": "negative",
-    "stage": "done"
-   }
-  ],
-  "model": "gemini-3.5-flash-lite",
-  "at": "2026-11-21T12:46:43.328320+00:00",
-  "n_src": 900
- },
- "e0907b24b566": {
-  "lines": [
-   "중국 선전에서 미중러 정상의 3자 회동 개최",
-   "중국 시진핑 주석과 러시아 푸틴 대통령의 회동"
-  ],
-  "tags": [
-   null,
-   null
-  ],
-  "model": "gemini-3.5-flash-lite",
-  "at": "2026-11-21T12:46:43.328320+00:00",
-  "n_src": 900
- },
  "6c1ec217033b": {
   "lines": [
    "유럽 천연가스 재고 10년 만에 최저 수준으로 겨울 시작",
@@ -148,24 +54,6 @@
   "at": "2026-11-21T21:46:34.139628+00:00",
   "n_src": 900,
   "retry": true
- },
- "52351803aa21": {
-  "lines": [
-   "프랑스 및 스웨덴 유통업체 매장의 냉동 설비 사이버 공격 피해"
-  ],
-  "tags": [
-   {
-    "scope": "sector",
-    "tickers": [],
-    "sector": "XLY",
-    "issue": "CORP_EVENT",
-    "dir": "negative",
-    "stage": "done"
-   }
-  ],
-  "model": "gemini-3.5-flash-lite",
-  "at": "2026-11-21T12:46:45.261891+00:00",
-  "n_src": 900
  },
  "a7d3acf250eb": {
   "lines": [
@@ -3635,6 +3523,167 @@
   ],
   "model": "gemini-3.5-flash-lite",
   "at": "2026-11-28T12:46:23.193982+00:00",
+  "n_src": 900
+ },
+ "ea9e26ff630f": {
+  "lines": [
+   "월드 리버티 파이낸셜 토큰 WLFI 가치 50% 이상 하락"
+  ],
+  "tags": [
+   null
+  ],
+  "model": "gemini-3.5-flash-lite",
+  "at": "2026-11-28T21:46:19.158643+00:00",
+  "n_src": 900
+ },
+ "f2cda471bb40": {
+  "lines": [
+   "대학 직원 니컬러스 융 공공대출탕감 프로그램 납부 횟수 축소 겪음"
+  ],
+  "tags": [
+   {
+    "scope": "sector",
+    "tickers": [],
+    "sector": "XLF",
+    "issue": "REGULATION",
+    "dir": "negative",
+    "stage": "done"
+   }
+  ],
+  "model": "gemini-3.5-flash-lite",
+  "at": "2026-11-28T21:46:19.158643+00:00",
+  "n_src": 900
+ },
+ "a83f2825b8c0": {
+  "lines": [
+   "11월 브렌트유 선물 가격 약 20% 하락",
+   "서부텍사스산원유 약 21% 하락",
+   "금요일 브렌트유 배럴당 95.44달러 마감",
+   "서부텍사스산원유 배럴당 83.08달러 마감"
+  ],
+  "tags": [
+   {
+    "scope": "sector",
+    "tickers": [],
+    "sector": "XLE",
+    "issue": "MARKET_STRUCTURE",
+    "dir": "neutral",
+    "stage": "done",
+    "price": true
+   },
+   {
+    "scope": "sector",
+    "tickers": [],
+    "sector": "XLE",
+    "issue": "MARKET_STRUCTURE",
+    "dir": "neutral",
+    "stage": "done",
+    "price": true
+   },
+   {
+    "scope": "sector",
+    "tickers": [],
+    "sector": "XLE",
+    "issue": "OIL_ENERGY",
+    "dir": "neutral",
+    "stage": "done"
+   },
+   {
+    "scope": "sector",
+    "tickers": [],
+    "sector": "XLE",
+    "issue": "OIL_ENERGY",
+    "dir": "neutral",
+    "stage": "done"
+   }
+  ],
+  "model": "gemini-3.5-flash-lite",
+  "at": "2026-11-28T21:46:19.158643+00:00",
+  "n_src": 900
+ },
+ "e4566371f24b": {
+  "lines": [
+   "미국 중부사령부의 이란 해군 항모 타격 주장 부인"
+  ],
+  "tags": [
+   {
+    "scope": "market",
+    "tickers": [],
+    "sector": null,
+    "issue": "GEOPOLITICS",
+    "dir": "neutral",
+    "stage": "done"
+   }
+  ],
+  "model": "gemini-3.5-flash-lite",
+  "at": "2026-11-28T21:46:20.303481+00:00",
+  "n_src": 900
+ },
+ "4313ae38c2bc": {
+  "lines": [
+   "미국 인공지능 데이터센터 건설 현장의 숙련 노동자 부족 심화",
+   "도널드 트럼프 대통령의 해외 데이터센터 건설 미국기업 상대 세금 부과 발언"
+  ],
+  "tags": [
+   {
+    "scope": "sector",
+    "tickers": [],
+    "sector": "XLK",
+    "issue": "GROWTH_JOBS",
+    "dir": "negative",
+    "stage": "done"
+   },
+   {
+    "scope": "sector",
+    "tickers": [],
+    "sector": "XLK",
+    "issue": "REGULATION",
+    "dir": "negative",
+    "stage": "talk"
+   }
+  ],
+  "model": "gemini-3.5-flash-lite",
+  "at": "2026-11-28T21:46:20.303481+00:00",
+  "n_src": 900
+ },
+ "c9111fc0a90f": {
+  "lines": [
+   "오리건주 대법원의 버크셔 해서웨이 자회사 파시코프 관련 산불 배상 소송 심리 확대"
+  ],
+  "tags": [
+   null
+  ],
+  "model": "gemini-3.5-flash-lite",
+  "at": "2026-11-28T21:46:20.303481+00:00",
+  "n_src": 900
+ },
+ "57fa648df9e3": {
+  "lines": [
+   "미국인들의 건강 데이터 수집을 위한 스마트워치 및 피트니스 트래커 사용 증가",
+   "뉴욕시 내과 의사 린다 E. 테퍼의 환자가 애플워치 덕분에 목숨을 건진 사례 발생"
+  ],
+  "tags": [
+   {
+    "scope": "sector",
+    "tickers": [],
+    "sector": "XLV",
+    "issue": "MARKET_STRUCTURE",
+    "dir": "positive",
+    "stage": "done"
+   },
+   {
+    "scope": "stock",
+    "tickers": [
+     "AAPL"
+    ],
+    "sector": "XLK",
+    "issue": "MARKET_STRUCTURE",
+    "dir": "positive",
+    "stage": "done"
+   }
+  ],
+  "model": "gemini-3.5-flash-lite",
+  "at": "2026-11-28T21:46:21.206340+00:00",
   "n_src": 900
  }
 }
