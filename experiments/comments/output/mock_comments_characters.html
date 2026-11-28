@@ -2065,6 +2065,16 @@ html.as-lock, html.as-lock body { overflow: hidden; }
 .comments .cv-react svg{width:18px;height:18px;}   /* 아이콘 20 → 18(10% 작게, 11-28) */
 /* 누른 상태 = 좋아요 부드러운 빨강 #ED8E87 · 싫어요 부드러운 파랑 #82B1F0 채움 + 숫자 같은 색 굵게(dk.CHART_UP · CHART_DN, 11-27 사용자). 소매 선만 흰색 */
 .comments .cv-react.is-on span{font-weight:700;}
+/* 좋아요 · 싫어요 누를 때(11-28 사용자: 네이버처럼 탁) — 엄지 튀어 오름 · 둘레 퍼짐 · 숫자가 아래에서 올라옴 */
+.comments .cv-react{position:relative;}
+.comments .cv-react svg{transform-origin:50% 70%;}
+.comments .cv-react.is-pop svg{animation:cvPop .45s cubic-bezier(.3,1.6,.5,1);}
+@keyframes cvPop{0%{transform:scale(1) rotate(0)}35%{transform:scale(1.45) rotate(-14deg)}70%{transform:scale(.92) rotate(4deg)}100%{transform:scale(1) rotate(0)}}
+.comments .cv-react.is-pop::after{content:"";position:absolute;left:var(--cx,9px);top:50%;width:6px;height:6px;margin:-3px 0 0 -3px;border-radius:50%;box-shadow:0 -12px 0 #F87171,10px -7px 0 #FBBF24,12px 5px 0 #F87171,0 12px 0 #FBBF24,-12px 5px 0 #F87171,-10px -7px 0 #FBBF24;opacity:0;animation:cvBurst .5s ease-out;}
+@keyframes cvBurst{0%{opacity:1;transform:scale(.3)}100%{opacity:0;transform:scale(1.4)}}
+.comments .cv-react.is-pop span{display:inline-block;animation:cvCount .35s ease-out;}
+@keyframes cvCount{0%{transform:translateY(70%);opacity:0}100%{transform:translateY(0);opacity:1}}
+@media (prefers-reduced-motion:reduce){.comments .cv-react.is-pop svg,.comments .cv-react.is-pop span,.comments .cv-react.is-pop::after{animation:none;}}
 .comments .cv-react[data-react="up"].is-on{color:#ED8E87;}
 .comments .cv-react[data-react="up"].is-on svg{fill:#ED8E87;stroke:#ED8E87;}
 .comments .cv-react[data-react="down"].is-on{color:#82B1F0;}
@@ -2086,12 +2096,18 @@ html.as-lock, html.as-lock body { overflow: hidden; }
 .cv-big-react .cv-react svg{width:16px;height:16px;}
 .cv-rbox{padding:8px 12px;border:1px solid #111;border-radius:8px;}
 .cv-rbox .cm-input{border:0 !important;padding:4px 0 !important;min-height:110px;}
-.cv-rquick{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;margin:6px -4px 0;padding:8px 0 0;border-top:1px solid #E2E8F0;}
+.cv-rbar{display:flex;align-items:center;gap:6px;margin:6px 0 0;padding:8px 0 0;border-top:1px solid #E2E8F0;}
+.cv-rquick{flex:1;min-width:0;display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;}
+.cv-rquick[hidden],.cv-rtabs[hidden]{display:none;}
+.cv-rtabs{flex:1;min-width:0;display:flex;gap:14px;overflow-x:auto;scrollbar-width:none;}
+.cv-rtabs .cv-stk-tab{flex:none;}
+.cv-rpick{margin:8px 0 0;}
+.cv-rpick[hidden]{display:none;}
 .cv-rquick::-webkit-scrollbar{display:none;}
 .cv-rquick button{flex:none;margin:0;padding:2px;background:none;border:0;cursor:pointer;}
-.cv-rquick .cv-rmore{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;width:48px;font:inherit;font-size:11px;line-height:14px;color:#6B7280;}
-.cv-rquick .cv-rmore svg{width:20px;height:20px;}
-.cv-rpick{margin:8px 0 0;}
+.cv-rmore{flex:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;width:48px;margin:0;padding:2px 0;background:none;border:0;border-left:1px solid #E2E8F0;font:inherit;font-size:11px;line-height:14px;color:#6B7280;cursor:pointer;}
+.cv-rmore svg{width:20px;height:20px;}
+.cv-rmore[aria-expanded="true"]{color:#111;}
 .cv-rquick img{display:block;width:40px;height:40px;object-fit:contain;}
 .cv-rbox [data-rstk] img{width:64px;height:64px;cursor:pointer;}
 .cv-me{display:flex;align-items:center;gap:7px;margin:0 0 10px;}

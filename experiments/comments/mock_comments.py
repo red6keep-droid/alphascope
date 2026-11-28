@@ -87,6 +87,16 @@ CSS = """<style>
 .comments .cv-react svg{width:18px;height:18px;}   /* 아이콘 20 → 18(10% 작게, 11-28) */
 /* 누른 상태 = 좋아요 부드러운 빨강 #ED8E87 · 싫어요 부드러운 파랑 #82B1F0 채움 + 숫자 같은 색 굵게(dk.CHART_UP · CHART_DN, 11-27 사용자). 소매 선만 흰색 */
 .comments .cv-react.is-on span{font-weight:700;}
+/* 좋아요 · 싫어요 누를 때(11-28 사용자: 네이버처럼 탁) — 엄지 튀어 오름 · 둘레 퍼짐 · 숫자가 아래에서 올라옴 */
+.comments .cv-react{position:relative;}
+.comments .cv-react svg{transform-origin:50% 70%;}
+.comments .cv-react.is-pop svg{animation:cvPop .45s cubic-bezier(.3,1.6,.5,1);}
+@keyframes cvPop{0%{transform:scale(1) rotate(0)}35%{transform:scale(1.45) rotate(-14deg)}70%{transform:scale(.92) rotate(4deg)}100%{transform:scale(1) rotate(0)}}
+.comments .cv-react.is-pop::after{content:"";position:absolute;left:var(--cx,9px);top:50%;width:6px;height:6px;margin:-3px 0 0 -3px;border-radius:50%;box-shadow:0 -12px 0 #F87171,10px -7px 0 #FBBF24,12px 5px 0 #F87171,0 12px 0 #FBBF24,-12px 5px 0 #F87171,-10px -7px 0 #FBBF24;opacity:0;animation:cvBurst .5s ease-out;}
+@keyframes cvBurst{0%{opacity:1;transform:scale(.3)}100%{opacity:0;transform:scale(1.4)}}
+.comments .cv-react.is-pop span{display:inline-block;animation:cvCount .35s ease-out;}
+@keyframes cvCount{0%{transform:translateY(70%);opacity:0}100%{transform:translateY(0);opacity:1}}
+@media (prefers-reduced-motion:reduce){.comments .cv-react.is-pop svg,.comments .cv-react.is-pop span,.comments .cv-react.is-pop::after{animation:none;}}
 .comments .cv-react[data-react="up"].is-on{color:#ED8E87;}
 .comments .cv-react[data-react="up"].is-on svg{fill:#ED8E87;stroke:#ED8E87;}
 .comments .cv-react[data-react="down"].is-on{color:#82B1F0;}
@@ -108,12 +118,18 @@ CSS = """<style>
 .cv-big-react .cv-react svg{width:16px;height:16px;}
 .cv-rbox{padding:8px 12px;border:1px solid #111;border-radius:8px;}
 .cv-rbox .cm-input{border:0 !important;padding:4px 0 !important;min-height:110px;}
-.cv-rquick{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;margin:6px -4px 0;padding:8px 0 0;border-top:1px solid #E2E8F0;}
+.cv-rbar{display:flex;align-items:center;gap:6px;margin:6px 0 0;padding:8px 0 0;border-top:1px solid #E2E8F0;}
+.cv-rquick{flex:1;min-width:0;display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;}
+.cv-rquick[hidden],.cv-rtabs[hidden]{display:none;}
+.cv-rtabs{flex:1;min-width:0;display:flex;gap:14px;overflow-x:auto;scrollbar-width:none;}
+.cv-rtabs .cv-stk-tab{flex:none;}
+.cv-rpick{margin:8px 0 0;}
+.cv-rpick[hidden]{display:none;}
 .cv-rquick::-webkit-scrollbar{display:none;}
 .cv-rquick button{flex:none;margin:0;padding:2px;background:none;border:0;cursor:pointer;}
-.cv-rquick .cv-rmore{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;width:48px;font:inherit;font-size:11px;line-height:14px;color:#6B7280;}
-.cv-rquick .cv-rmore svg{width:20px;height:20px;}
-.cv-rpick{margin:8px 0 0;}
+.cv-rmore{flex:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;width:48px;margin:0;padding:2px 0;background:none;border:0;border-left:1px solid #E2E8F0;font:inherit;font-size:11px;line-height:14px;color:#6B7280;cursor:pointer;}
+.cv-rmore svg{width:20px;height:20px;}
+.cv-rmore[aria-expanded="true"]{color:#111;}
 .cv-rquick img{display:block;width:40px;height:40px;object-fit:contain;}
 .cv-rbox [data-rstk] img{width:64px;height:64px;cursor:pointer;}
 .cv-me{display:flex;align-items:center;gap:7px;margin:0 0 10px;}
@@ -490,7 +506,7 @@ STICKERS = [   # (탭 이름, [컷 …]) 그림 여섯 장(course/sheet_to_webp.
                 "mid_question", "mid_clap", "mid_proof", "mid_peace", "mid_hourglass", "mid_thanks",
                 "mid_travel", "mid_workout", "mid_sleep", "mid_music", "mid_eat", "mid_photo", "mid_map", "mid_stretch",
                 "mid_think", "mid_caution", "mid_explain"]),
-    ("같이", ["pair_gym", "pair_game", "pair_trip", "pair_race", "pair_study", "pair_wonder", "pair_play", "pair_cheer"]),
+    ("함께", ["pair_gym", "pair_game", "pair_trip", "pair_race", "pair_study", "pair_wonder", "pair_play", "pair_cheer"]),
 ]
 # 스티커 크기 고르기(11-28) — 그림은 모두 같은 칸(320 정사각)인데 캐릭터 혼자 있는 컷은 몸이 칸을 꽉 채워 크게,
 # 소품이 많은 컷은 작게 보인다. 컷마다 캐릭터 몸 색 넓이를 재서 같은 캐릭터 가운데값보다 큰 컷만 줄인다
@@ -541,6 +557,7 @@ REACT_LEFT = 2     # 목업: 오늘 28번 누른 상태로 시작 — 세 번째
 NICK_A = ["느긋한", "꾸준한", "침착한", "용감한", "성실한", "든든한", "신중한", "씩씩한"]
 NICK_B = ["개미", "장기투자자", "배당수집가", "분할매수러", "차트탐험가", "적립왕", "가계부장", "공부벌레"]
 X_ICON = f'<svg viewBox="0 0 16 16" {_SVG} stroke-width="2"><path d="M3 3l10 10M13 3 3 13"/></svg>'
+MORE_GRID = f'<svg viewBox="0 0 16 16" {_SVG} stroke-width="1"><rect x="2" y="2" width="5" height="5" rx="1"/><rect x="9" y="2" width="5" height="5" rx="1"/><rect x="2" y="9" width="5" height="5" rx="1"/><rect x="9" y="9" width="5" height="5" rx="1"/></svg>'   # 스티커 더 보기 = 1px 선 네 칸(11-28)
 SMILE = f'<svg viewBox="0 0 16 16" {_SVG} stroke-width="1.6"><circle cx="8" cy="8" r="6"/><path d="M5.5 9.5c.6 1 1.5 1.5 2.5 1.5s1.9-.5 2.5-1.5M6 6.3v.2M10 6.3v.2"/></svg>'
 CHART = f'<svg viewBox="0 0 16 16" {_SVG} stroke-width="1.6"><path d="M2 11.5l4-4 3 3 5-6"/><path d="M10.5 4.5H14v3.5"/></svg>'
 ROLL = f'<svg viewBox="0 0 16 16" {_SVG} stroke-width="1.6"><path d="M13 8a5 5 0 1 1-1.5-3.6M13 2.5v3h-3"/></svg>'
@@ -635,10 +652,10 @@ def stock_card(sym, tag="a"):
     step = 300 / (len(pts) - 1)
     path = " ".join(f"{round(i * step)},{y + 4}" for i, y in enumerate(pts))
     return (f'<{tag} class="cv-stock"{" href=" + chr(34) + "#" + chr(34) if tag == "a" else ""}><span class="cv-stock-top">{dk.name_logo(sym + ".KS" if sym.isdigit() else sym, name, 32)}'
-            f'<span class="cv-stock-name"><b>{esc(name)}</b><span>{esc(sub)}</span></span>'
+            f'<span class="cv-stock-name"><b>{esc(name)}</b><span>{esc(sub.split(" · ")[-1])} · 11.27 종가</span></span>'
             f'<span class="cv-stock-px"><b>{px}</b><span style="color:{ink};">{dk.tri_span(up, 14)}{chg.lstrip("+-")}</span></span></span>'
-            # 작은 선 그래프는 뺌(11-28 사용자: 선만 있어 이상하다) — 이름 · 값 · 등락 · 기준일만
-            f'<span class="cv-stock-note" style="display:block;">11.27 종가</span></{tag}>')
+            # 작은 선 그래프 · 종목 번호는 뺌(11-28 사용자) — 이름 아래 `코스피 · 11.27 종가` 한 줄
+            f'</{tag}>')
 
 
 def extras(key):
@@ -725,9 +742,14 @@ def thread_page(member, as_page=False):
         box = (me + '<button class="cv-fake" type="button" data-open-rform>의견을 남겨 보세요</button>'
                '<div data-rform hidden><form class="cm-form cv-rbox" onsubmit="return false"><div class="cv-stk-row" data-rstk></div>'
                '<textarea class="cm-input" data-ta maxlength="2000" rows="5" placeholder="다른 회원을 비방 · 조롱하거나 사실과 다른 정보, 분쟁의 소지가 있는 글은 운영 원칙에 따라 등록이 제한되거나 삭제될 수 있으니 유의해 주세요." aria-label="답글 쓰기"></textarea>'
-               + '<div class="cv-rquick">' + "".join(f'<button type="button" data-rq="{k}" aria-label="스티커 넣기"><img src="stickers/c_{k}.webp" alt="" width="40" height="40"></button>' for k in RQUICK)
-               + f'<button type="button" class="cv-rmore" data-rmore aria-label="스티커 더 보기">{SMILE}<span>더 보기</span></button></div>'
-               + '<div class="cv-panel is-stk cv-rpick" data-rpick hidden>' + sticker_picker("rq") + '</div>'
+               # 스티커 줄(11-28 사용자): 왼쪽 = 자주 쓴 스티커(최근 쓴 순 · 계정에 저장) ↔ 더 보기를 누르면 같은 줄이 탭(상승이 · 하락이 · 분석이 · 함께)으로 바뀜,
+               # 오른쪽 끝 고정 = 더 보기 / 닫기(1px 선 아이콘). 판은 그 아래, 고르면 닫히고 그 스티커가 자주 쓴 줄 맨 앞으로
+               + '<div class="cv-rbar"><div class="cv-rquick" data-rquick>' + "".join(f'<button type="button" data-rq="{k}" aria-label="스티커 넣기"><img src="stickers/c_{k}.webp" alt="" width="40" height="40"></button>' for k in RQUICK) + '</div>'
+               + '<div class="cv-rtabs" data-rtabs hidden>' + "".join(f'<button class="cv-stk-tab" type="button" role="tab" data-rtab="{i}" aria-selected="{str(i == 0).lower()}">{n}</button>' for i, (n, _) in enumerate(STICKERS)) + '</div>'
+               + f'<button type="button" class="cv-rmore" data-rmore aria-expanded="false">{MORE_GRID}<span>더 보기</span></button></div>'
+               + '<div class="cv-rpick" data-rpick hidden>' + "".join(f'<div class="cv-stk-grid" data-rgrid="{i}"{"" if i == 0 else " hidden"}>'
+                   + "".join(f'<button class="cv-stk-pick" type="button" data-rq="{k}" aria-label="{n} 스티커 넣기"><img src="stickers/c_{k}.webp" alt="" width="62" height="62"></button>' for k in ks)
+                   + '</div>' for i, (n, ks) in enumerate(STICKERS)) + '</div>'
                '<div class="cm-foot"><div class="cm-count-row"><span class="cm-count" data-count>0 / 2000</span><span class="cm-left">오늘 남은 댓글 28개</span></div>'
                '<div class="cm-foot-btns"><button class="cm-submit" type="submit" data-send disabled>등록</button></div></div>'
                '<div class="cv-err" data-err hidden>오픈채팅 · 텔레그램 주소와 연락처는 올릴 수 없습니다. 지우고 다시 등록해 주세요.</div></form></div>')
@@ -867,7 +889,7 @@ qa('[data-share]').forEach(function(b){b.addEventListener('click',function(){if(
 qa('[data-react]').forEach(function(b){if(b.hasAttribute('data-need-login'))return;b.addEventListener('click',function(){var on=!b.classList.contains('is-on'),n=q('span',b);
 if(on){if(RLEFT<=0){say('좋아요 · 싫어요는 하루 30번까지 누를 수 있습니다. 내일 다시 눌러 주세요.');return;}RLEFT--;}
 qa('[data-react]',b.parentNode).forEach(function(x){if(x.classList.contains('is-on')){x.classList.remove('is-on');q('span',x).textContent=+q('span',x).textContent-1;}});
-if(on){b.classList.add('is-on');n.textContent=+n.textContent+1;}});});
+if(on){b.classList.add('is-on');n.textContent=+n.textContent+1;var sv=q('svg',b);if(sv)b.style.setProperty('--cx',(sv.offsetLeft+sv.offsetWidth/2)+'px');b.classList.remove('is-pop');void b.offsetWidth;b.classList.add('is-pop');setTimeout(function(){b.classList.remove('is-pop');},600);}});});
 var lg=q('[data-login-go]');if(lg)lg.addEventListener('click',function(){alert('목업: 여기서 구글 로그인 창이 뜹니다.');});
 if(fab)fab.addEventListener('click',function(){openWin(fab.hasAttribute('data-guest')?'login':fab.hasAttribute('data-first')?'pask':'write');});
 qa('[data-menu]').forEach(function(b){if(b.hasAttribute('data-need-login'))return;b.addEventListener('click',function(){var x=q('[data-menu-box="'+b.getAttribute('data-menu')+'"]');if(x)x.hidden=!x.hidden;});});
@@ -877,8 +899,12 @@ qa('.rp-cancel').forEach(function(b){b.addEventListener('click',function(){b.clo
 qa('[data-report-send]').forEach(function(b){b.addEventListener('click',function(){if(!q('[data-pick].is-on',b.closest('.cv-pop'))){say('신고하는 이유를 골라 주세요.');return;}b.closest('.cv-pop').innerHTML='<p class=\\"cv-done\\">신고를 받았습니다. 같은 댓글에 신고가 3번 쌓이면 자동으로 가리고 운영자가 확인합니다.</p>';});});
 var of=q('[data-open-rform]');if(of)of.addEventListener('click',function(){of.style.display='none';q('[data-rform]').hidden=false;q('[data-ta]').focus();});
 var ta=q('[data-ta]'),send=q('[data-send]'),err=q('[data-err]');
-var rm=q('[data-rmore]');if(rm)rm.addEventListener('click',function(){var pk=q('[data-rpick]');pk.hidden=!pk.hidden;});
-qa('[data-rq]').forEach(function(b){b.addEventListener('click',function(){var pk=q('[data-rpick]');if(pk)pk.hidden=true;var row=q('[data-rstk]');if(qa('img',row).length>=__STK_MAX__){say('스티커는 __STK_MAX__개까지 넣을 수 있습니다.');return;}var im=document.createElement('img');im.src='stickers/c_'+b.getAttribute('data-rq')+'.webp';im.alt='';im.title='누르면 빠집니다';im.addEventListener('click',function(){im.remove();});row.appendChild(im);});});
+var rm=q('[data-rmore]');function rOpen(v){q('[data-rpick]').hidden=!v;q('[data-rquick]').hidden=v;q('[data-rtabs]').hidden=!v;rm.setAttribute('aria-expanded',String(v));q('span',rm).textContent=v?'닫기':'더 보기';}
+if(rm)rm.addEventListener('click',function(){rOpen(rm.getAttribute('aria-expanded')!=='true');});
+qa('[data-rtab]').forEach(function(t){t.addEventListener('click',function(){var i=t.getAttribute('data-rtab');qa('[data-rtab]').forEach(function(x){x.setAttribute('aria-selected',String(x===t));});qa('[data-rgrid]').forEach(function(g){g.hidden=g.getAttribute('data-rgrid')!==i;});});});
+function rRecent(k){var qk=q('[data-rquick]'),old=q('[data-rq="'+k+'"]',qk);if(old)qk.removeChild(old);var b=document.createElement('button');b.type='button';b.setAttribute('data-rq',k);b.setAttribute('aria-label','스티커 넣기');b.innerHTML='<img src="stickers/c_'+k+'.webp" alt="" width="40" height="40">';b.addEventListener('click',rPick);qk.insertBefore(b,qk.firstChild);while(qa('[data-rq]',qk).length>8)qk.removeChild(qk.lastChild);}
+function rPick(){var k=this.getAttribute('data-rq');if(rm&&rm.getAttribute('aria-expanded')==='true')rOpen(false);rRecent(k);var row=q('[data-rstk]');if(qa('img',row).length>=__STK_MAX__){say('스티커는 __STK_MAX__개까지 넣을 수 있습니다.');return;}var im=document.createElement('img');im.src='stickers/c_'+k+'.webp';im.alt='';im.title='누르면 빠집니다';im.addEventListener('click',function(){im.remove();});row.appendChild(im);}
+qa('[data-rq]').forEach(function(b){b.addEventListener('click',rPick);});
 if(ta){ta.addEventListener('input',function(){q('[data-count]').textContent=ta.value.length+' / 2000';send.disabled=!ta.value.trim();err.hidden=true;});
 send.addEventListener('click',function(){if(BAD.test(ta.value)){err.hidden=false;return;}alert('목업: 등록하면 답글 맨 아래에 바로 붙습니다.');});}
 qa('[data-go]').forEach(function(b){b.addEventListener('click',function(){qa('[data-win]').forEach(function(w){w.hidden=true;});openWin(b.getAttribute('data-go'));if(b.getAttribute('data-go')==='pset')roll();});});
