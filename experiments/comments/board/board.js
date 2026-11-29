@@ -447,7 +447,11 @@
     if (!auth().user()) { ME = null; return Promise.resolve(null); }
     return api('GET', '/v1/me' + (key ? '?key=' + encodeURIComponent(key) : '')).then(function (j) { ME = j; ME.reacts = ME.reacts || {}; ME.left = ME.left || { writes: 30, reacts: 30 }; return ME; }, function () { ME = null; return null; });
   }
-  function isMine(it) { return !!(ME && it && !it.hidden && !it.deleted && (it.owner ? ME.owner : (ME.nick && it.nick === ME.nick))); }
+  function isMine(it) {   // 서버가 준 그 자리 내 글 id(ME.mine)가 먼저 — 없을 때만 별명으로
+    if (!ME || !it || it.hidden || it.deleted) return false;
+    if (ME.mine) return ME.mine.indexOf(it.id) >= 0 || (it.owner && ME.owner);
+    return !!(it.owner ? ME.owner : (ME.nick && it.nick === ME.nick));
+  }
   function meUrl() { return PAGE + (PAGE.indexOf('?') >= 0 ? '&' : '?') + 'me=1'; }
   function fail(e) {
     if (e && e.status === 401) { openWin('login'); return; }
@@ -704,7 +708,7 @@
       p.then(function (j) {
         w.remove();
         if (edit) { var it = Object.assign({}, edit, j.item || {}, { edited: (j.item && j.item.edited) || Date.now() }); if (VIEW && VIEW.changed) VIEW.changed(it); say('수정했습니다.', 'ok'); }
-        else { if (ME && ME.left) ME.left.writes = Math.max(0, ME.left.writes - 1); if (VIEW && VIEW.added) VIEW.added(j.item); say('등록했습니다.', 'ok'); }
+        else { if (ME && ME.left) ME.left.writes = Math.max(0, ME.left.writes - 1); if (ME && ME.mine && j.item) ME.mine.unshift(j.item.id); if (VIEW && VIEW.added) VIEW.added(j.item); say('등록했습니다.', 'ok'); }
       }, function (e) { busy = false; ws.disabled = false; if (e.code === 'link') { we.textContent = e.message; we.hidden = false; } else fail(e); });
     });
   }
@@ -862,7 +866,7 @@
       (ed ? api('PUT', '/v1/item', { item: ed.it.id, text: text }) : api('POST', '/v1/reply', { post: post.id, text: text })).then(function (j) {
         busy = false;
         if (ed) { var it = Object.assign({}, ed.it, j.item || {}, { text: text, edited: (j.item && j.item.edited) || Date.now() }); edit = null; onDone('edit', it); say('수정했습니다.', 'ok'); }
-        else { if (ME && ME.left) ME.left.writes = Math.max(0, ME.left.writes - 1); clear(); onDone('add', j.item); say('등록했습니다.', 'ok'); }
+        else { if (ME && ME.left) ME.left.writes = Math.max(0, ME.left.writes - 1); if (ME && ME.mine && j.item) ME.mine.unshift(j.item.id); clear(); onDone('add', j.item); say('등록했습니다.', 'ok'); }
       }, function (e) { busy = false; send.disabled = false; if (e.code === 'link') { err.textContent = e.message; err.hidden = false; } else fail(e); });
     });
     return {

@@ -253,6 +253,9 @@ await T("파일에 그림 실림", "f07", async () => { tick(); const x = (await
 await T("날짜 글 자리", 201, async () => { tick(); return st(await post("alice", { key: "market-kr-2026-11-27", title: "오늘 시황" })); });
 await T("이틀째 날짜 글 → 날짜 목록 최신이 앞", "2026-11-28,2026-11-27", async () => { tick(); await post("alice", { key: "market-kr-2026-11-28", title: "다음 날" }); return (await file("v1/market-kr/days.json")).body.days.map((d) => d.date).join(","); });
 await T("틀린 날짜 꼴", 400, async () => { tick(); return st(await post("alice", { key: "market-kr-1126", title: "x" })); });
+await T("그 자리 내 글 id", true, async () => { const x = (await post("alice", { key: "stock-orcl", title: "내 것" })).body.item; return (await call("GET", "/v1/me?key=stock-orcl", { uid: "alice" })).body.mine.includes(x.id); });
+await T("남의 자리 내 글 id 없음", 0, async () => (await call("GET", "/v1/me?key=stock-orcl", { uid: "bob" })).body.mine.length);
+await T("내 글 목록에 본문", true, async () => typeof (await call("GET", "/v1/me/items", { uid: "alice" })).body.items[0].text === "string");
 await T("내 글 목록에 좋아요 수", true, async () => "up" in (await call("GET", "/v1/me/items", { uid: "alice" })).body.items[0]);
 
 let fail = 0, last = "";

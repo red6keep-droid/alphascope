@@ -425,12 +425,14 @@ async function me(env, uid, now, key) {
     keyOk(key);
     const rows = (await env.DB.prepare("SELECT r.item, r.v FROM reacts r JOIN items i ON i.id = r.item WHERE r.uid = ? AND i.key = ?").bind(uid, key).all()).results;
     out.reacts = Object.fromEntries(rows.map((r) => [r.item, r.v]));
+    // 그 자리의 내 글 · 답글 id — 화면이 `수정 · 삭제` 메뉴를 별명이 아닌 id 로 고른다(별명을 바꿔도 맞음)
+    out.mine = (await env.DB.prepare("SELECT id FROM items WHERE uid = ? AND key = ? AND deleted = 0 ORDER BY created DESC LIMIT 500").bind(uid, key).all()).results.map((r) => r.id);
   }
   return out;
 }
 async function myItems(env, uid, before) {
   const rows = (await env.DB.prepare(
-    "SELECT id, key, title, replies, up, down, edited, created, where_label FROM items WHERE uid = ? AND kind = 'post' AND deleted = 0 AND created < ? ORDER BY created DESC LIMIT 20"
+    "SELECT id, key, title, text, replies, up, down, edited, created, where_label FROM items WHERE uid = ? AND kind = 'post' AND deleted = 0 AND created < ? ORDER BY created DESC LIMIT 20"
   ).bind(uid, before || 9e15).all()).results;
   return { items: rows };
 }
