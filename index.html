@@ -11,6 +11,7 @@
       <meta content='600' property='og:image:height'/>
     </b:if>
     <b:include data='blog' name='all-head-content'/>
+    <b:if cond='data:view.url contains &quot;/p/comment.html&quot;'><meta content='noindex' name='robots'/></b:if>
     <!-- 공유 썸네일: 본문에 그림이 없는 페이지는 공통 로고. 그림이 있으면 Blogger 가 첫 그림을 og:image 로 단다(주식 공부 = 본문 맨 앞 숨은 썸네일 data-share-img) -->
     <b:if cond='!data:view.featuredImage and !data:view.isMultipleItems'>
       <meta content='https://cdn.jsdelivr.net/gh/red6keep-droid/alphascope@gh-pages/images/share/share_logo.png' property='og:image'/>
@@ -4776,7 +4777,7 @@ body, body * { word-break: normal !important; overflow-wrap: break-word !importa
           try { if (location.hash === '#ops') { flag('as-admin', true); history.replaceState(null, '', location.pathname + location.search); } } catch (e) {}
           function showRow() { if (row) row.hidden = !flag('as-admin'); }
           showRow();
-          var fb = null, au = null, user = null, readyP = null, pop = null, from = null;
+          var fb = null, au = null, user = null, readyP = null, pop = null, from = null, hear = [];
           var ICON = pic ? pic.innerHTML : '';
           function gProvider(fb) { var p = new fb.auth.GoogleAuthProvider(); p.setCustomParameters({ prompt: 'select_account' }); return p; }   /* 매번 계정 고르는 창 — 계정이 둘 이상이면 마지막 계정으로 바로 들어가던 것 */
           function load(src) { return new Promise(function (ok, no) { var s = document.createElement('script'); s.src = src; s.async = true; s.onload = ok; s.onerror = no; document.head.appendChild(s); }); }
@@ -4805,6 +4806,7 @@ body, body * { word-break: normal !important; overflow-wrap: break-word !importa
             showRow();
             if (btn && pic) { pic.innerHTML = ''; if (user) { pic.appendChild(face(user)); nm.textContent = user.uid === CFG.owner ? 'Newfact 운영자' : (user.displayName || '내 계정'); btn.setAttribute('aria-label', '내 계정'); } else { pic.innerHTML = ICON; nm.textContent = '로그인'; btn.setAttribute('aria-label', '로그인'); } }
             if (pop && !pop.hidden) paint();
+            hear.forEach(function (cb) { try { cb(user); } catch (e) {} });
           }
           /* 운영 현황 — 토큰을 POST(form) 로 Worker 에 */
           function goOps() {
@@ -4867,6 +4869,24 @@ body, body * { word-break: normal !important; overflow-wrap: break-word !importa
             if (!au) ready().then(function () { if (!pop.hidden) paint(); }, function () {});
           }
           if (btn) btn.addEventListener('click', function () { from = btn; open(); });
+          /* 댓글(board.js)에 로그인을 빌려준다 — Firebase 앱 · 로그인 상태는 이 한 곳(2026-11-29). 메뉴에서 로그인 · 로그아웃해도 댓글이 따라 바뀐다 */
+          window.NFAuth = {
+            ready: ready,
+            user: function () { return user; },
+            login: function () { return ready().then(function () { return au.signInWithPopup(gProvider(fb)); }).then(function (r) { setUser(r.user); return r.user; }); },
+            token: function (force) { return user ? user.getIdToken(!!force) : Promise.reject({ status: 401 }); },
+            onChange: function (cb) { hear.push(cb); }
+          };
+          /* 새 댓글(board.js · board.css = board.newfact.app/ui) — 모두에게 여는 날 BOARD_ALL = true. 그 전엔 주소 끝 ?board=1 로 켠 기기만(?board=0 끔) */
+          (function () {
+            var BOARD_ALL = false;
+            try { var m = /[?&]board=([01])/.exec(location.search); if (m) flag('nf-board', m[1] === '1'); } catch (e) {}
+            if (!BOARD_ALL && !flag('nf-board')) return;
+            window.NF_BOARD_ON = true;
+            var UI = 'https://board.newfact.app/ui/';
+            var l = document.createElement('link'); l.rel = 'stylesheet'; l.href = UI + 'board.css'; document.head.appendChild(l);
+            load(UI + 'board.js').catch(function () {});
+          })();
           /* 로그인해 둔 기기 · 관리자 표시가 있으면 미리 불러 사진 · 상태를 맞춘다 (방문자는 표시가 없어 불러오지 않는다) */
           if (flag('as-signed') || flag('as-admin')) ready().catch(function () {});
           /* 메뉴 `운영 현황` 줄 — 로그인돼 있으면 바로, 아니면 계정 창(로그인 버튼) */
@@ -5325,6 +5345,7 @@ body, body * { word-break: normal !important; overflow-wrap: break-word !importa
 
         var box = document.querySelector('.comments[data-post-id]');
         if (!box) return;
+        if (window.NF_BOARD_ON) { box.hidden = true; return; }   /* 새 댓글(board.js)을 켠 기기 — 옛 칸은 그리지 않는다 */
         var MOCK = window.PV_COMMENTS_MOCK || null;
         if (!MOCK && !CFG.projectId) { box.hidden = true; return; }   /* 설정 전에는 댓글 영역을 두지 않는다 */
         var postId = box.getAttribute('data-post-id');

@@ -30,6 +30,9 @@ def load_mock():
 def css(m):
     raw = m.CSS + m.CC_CSS + m.PAGE_CSS   # stk_css() 는 CSS 안에 이미 들어 있다
     raw = re.sub(r"</?style>", "", raw)
+    extra = os.path.join(OUT, "board-extra.css")   # 목업이 페이지 안 <style> 로 둔 두 줄(board.js 쪽에서 씀)
+    if os.path.exists(extra):
+        raw += "\n" + open(extra, encoding="utf-8").read()
     return "/* Newfact 댓글 — experiments/comments/build_board.py 가 목업 CSS 에서 뽑은 파일. 손으로 고치지 말 것 */\n" + raw.strip() + "\n"
 
 
