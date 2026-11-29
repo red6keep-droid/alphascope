@@ -144,6 +144,8 @@ CSS = """<style>
 .comments .cv-fss,.cv-fss{margin:16px 0 0;padding:12px;background:#F3F4F6;border-radius:8px;font-size:14px;line-height:20px;font-weight:400;color:#111;text-align:center;word-break:keep-all;}   /* TOP 버튼 아래 · 굵게 뺌(11-29) */
 .comments .cv-fss a,.comments .cv-fss a:visited,.cv-fss a,.cv-fss a:visited{color:#7C3AED !important;font-weight:400;text-decoration:none;}   /* 보라 · 보통 굵기(11-29, 옛 파랑 굵게) */
 .comments .cv-list>li:last-child{border-bottom:1px solid #E2E8F0;}   /* 맨 마지막 댓글 아래 구분선(11-29) */
+.post-nav:has(+ .cv-fss){border-bottom:0 !important;}   /* 신고 띠 위 구분선 없음(11-29) */
+.cv-fss-go{display:inline-flex;margin:0 0 0 2px;color:#9AA4B2;vertical-align:-1px;}.cv-fss-go svg{width:12px;height:12px;}
 .comments .cv-myprof,.comments .cv-myprof:visited{margin-left:auto;padding:5px 11px;border-radius:8px;background:#fff;border:1px solid #111;color:#111 !important;font-size:13px;line-height:19px;font-weight:700;text-decoration:none;}
 .cv-page .comments .cv-rlist .cv-text{margin:6px 0 0 31px;}   /* 답글도 댓글 목록처럼 캐릭터 자리(31) 비움(11-29) */
 .cv-page .comments .cv-rlist .cv-stk,.cv-page .comments .cv-rlist .cv-stock{margin-left:31px;}
@@ -767,7 +769,7 @@ FSS_URL = "https://www.fss.or.kr/fss/main/sub1Unfair.do?menuNo=200080"   # 금�
 
 def fss_band():
     """댓글 목록 아래 신고 안내 띠 — 연한 회색 · 가운데 한 줄 `불법 주식 리딩방 금융감독원 신고 국번 없이 1332`. 앞부분 = 금융감독원 불공정거래 신고 쪽(새 창)."""
-    return ('<p class="cv-fss"><a href="' + FSS_URL + '" target="_blank" rel="noopener">불법 주식 리딩방 금융감독원 신고</a> 국번 없이 1332</p>')
+    return ('<p class="cv-fss"><a href="' + FSS_URL + '" target="_blank" rel="noopener">불법 주식 리딩방 금융감독원 신고<span class="cv-fss-go">' + dk.LINK_ICON + '</span></a> 국번 없이 1332</p>')   # 끝 = 바깥 링크 표시(11-29)
 
 
 def note():
