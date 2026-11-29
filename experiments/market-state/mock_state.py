@@ -174,6 +174,13 @@ BR = "\u2029"   # 근거 줄 값 · 뜻 안 줄바꿈 표시 — 카드를 다 �
 NB0, NB1 = "\ue000", "\ue001"   # 이 사이 글자는 한 줄로 — `큰 하락` 이 `큰 하 / 락` 으로 끊기지 않게
 
 
+def flow(items):
+    """뜻 줄 낱개를 ` · ` 로 잇되 낱개 안에서는 끊지 않는다 — 칸이 넓으면 한 줄에 이어 쓰고, 좁으면 낱개 사이에서만 줄을 바꾼다.
+    ` ·` 는 앞 낱개에 붙여 줄 첫머리에 오지 않게."""
+    items = [x for x in items if x]
+    return " ".join(f"{NB0}{x}{' ·' if k < len(items) - 1 else ''}{NB1}" for k, x in enumerate(items))
+
+
 def finish(html):
     return html.replace(BR, "<br>").replace(NB0, '<span style="white-space:nowrap;">').replace(NB1, "</span>")
 
@@ -314,16 +321,16 @@ def outside_card(mk, m, cr, wr, sec):
     fval = fword.replace("아시아 함께 하락", f"아시아{BR}함께 하락")
     fl = lambda ks: " · ".join(f"{k} {fd[k] * 100:.1f}%".replace("-", "−") for k in ks)   # noqa: E731
     lines = [("row", f"{'' if mk == 'us' else '미국 '}신용 (회사채 · 하이일드 금리차)", cword,
-              f"회사채 60일 {b60:+.2f}%p{BR}하이일드 대리 60일 {h60 * 100:+.1f}%{BR}(2007년 뒤 날 중 아래 {cr['hpct'] * 100:.0f}%)".replace("-", "−")),
-             ("row", "해외 증시 (52주 고점 대비)", fval, BR.join(fl(p) for p in (("닛케이", "항셍"), ("상하이", "대만"), ("독일", "유로 50"))))]
+              flow([f"회사채 60일 {b60:+.2f}%p".replace("-", "−"), f"하이일드 대리 60일 {h60 * 100:+.1f}%".replace("-", "−")]) + f" {NB0}(2007년 뒤 날 중 아래 {cr['hpct'] * 100:.0f}%){NB1}"),
+             ("row", "해외 증시 (52주 고점 대비)", fval, flow([fl((k,)) for k in ("닛케이", "항셍", "상하이", "대만")]) + BR + flow([fl((k,)) for k in ("독일", "유로 50")]))]   # 아시아 | 유럽 사이만 줄바꿈
     if mk == "us":
         down = [k for k, v in sorted(sec.items(), key=lambda kv: kv[1]) if v < -0.10]
-        lines.append(("row", "업종 (52주 고점 대비 −10% 아래)", f"9개 중{BR}{len(down)}개", BR.join(" · ".join(f"{k} {sec[k] * 100:.1f}%".replace("-", "−") for k in down[i:i + 2]) for i in range(0, len(down), 2))))
+        lines.append(("row", "업종 (52주 고점 대비 −10% 아래)", f"9개 중{BR}{len(down)}개", flow([f"{k} {sec[k] * 100:.1f}%".replace("-", "−") for k in down])))
     hi = max(wr) >= 0.8
     lines.append(("row", "전쟁 · 정책 걱정 (지난 5년과 견줌)", "높음" if hi else "보통",
-                  f"지정학 위험 지수 {wr[0] * 100:.0f}%{BR}경제정책 불확실성 지수 {wr[1] * 100:.0f}%{BR}지난 5년 날 중 몇 %보다 높은지{BR}80% 넘으면 높음"))
+                  flow([f"지정학 위험 지수 {wr[0] * 100:.0f}%", f"경제정책 불확실성 지수 {wr[1] * 100:.0f}%"]) + BR + flow(["지난 5년 날 중 몇 %보다 높은지", "80% 넘으면 높음"])))
     if mk == "kr":
-        lines.append(("row", "돈의 흐름", "수급 탭", f"증시에서 돈이 빠져나가나?{BR}카드로 이어집니다"))
+        lines.append(("row", "돈의 흐름", "수급 탭", f"{NB0}증시에서 돈이 빠져나가나?{NB1} 카드로 이어집니다"))
     tip = ("하락이 길어질지를 가른 것은 지난 기록에서 신용이었습니다\n"
            "· 나머지(해외 증시 · 업종 · 걱정) : 판정에 쓰지 않고 지금 값만 싣습니다")
     return finish(val_col(small_rows(M._qc("세계 증시 동향은?", f"신용 {cword}\n{fword}", "neutral", "#111", lines, tip=tip, opened=False))))
