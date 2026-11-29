@@ -428,7 +428,8 @@ CSS = """<style>
 .rl-h:first-of-type{margin-top:8px;}
 .rl-page .cv-rules li{font-size:16px;line-height:26px;}
 .rl-page .cv-rules li::before{margin-top:11px;}
-.rl-page .cv-rules-sub{margin:4px 0 0;}
+.rl-page ul.cv-rules{padding-left:5px;}   /* 테마 .post-body ul 20 → 5 = 블릿 왼쪽 15 좁게(11-29 사용자, 운영 원칙 페이지만) */
+.rl-page .cv-rules-sub{margin:4px 0 0 12px;}   /* 회색 안내 왼쪽 = 블릿 세로선(5 + li 안쪽 7 = 12, 11-29 사용자) */
 .rl-page .rl-tel a{color:#7C3AED;text-decoration:none;}
 .cv-rules-sub a{color:#6B7280;text-decoration:underline;text-underline-offset:3px;}
 </style>"""
