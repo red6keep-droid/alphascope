@@ -138,9 +138,18 @@ def market(sym, shift_foreign):
         runs.append(run)
     cur_run = runs[-1] if (runs and cur != "상승" and runs[-1][-1] == c.index[-1]) else None
     past = [float(dd_all[r].min()) for r in runs if r is not cur_run]
+    recs = []   # (깊이, 바닥, 회복한 날) — 지난 큰 하락마다
+    for r in runs:
+        if r is cur_run:
+            continue
+        t = dd_all[r].idxmin()
+        pk_v = c[:t].max()
+        after = c[t:]
+        hit = after[after >= pk_v]
+        recs.append((float(dd_all[t]), t, hit.index[0] if len(hit) else None))
     mdd = float(dd_all[cur_run].min()) if cur_run else None
     rank = (1 + sum(x < mdd for x in past)) if mdd is not None else None
-    return dict(c=c, pos=pos, cur=cur, entry=entry, entry_days=entry_days, low=low, mdd=mdd, rank=rank, n_runs=len(past) + (1 if cur_run else 0), start=start, peak_day=pk_day, depth=depth, run_below=run, last_below=last_below,
+    return dict(recs=recs, c=c, pos=pos, cur=cur, entry=entry, entry_days=entry_days, low=low, mdd=mdd, rank=rank, n_runs=len(past) + (1 if cur_run else 0), start=start, peak_day=pk_day, depth=depth, run_below=run, last_below=last_below,
                 deep_day=deep_day, deep=deep, line=line, to_line=line / c.iloc[-1] - 1,
                 days_below_recent=days_below_recent, low_day=low_day, fdd=fdd, asof=c.index[-1])
 
@@ -301,6 +310,24 @@ def distance_bar(m):
                           dot_col=None if big else "#000000")   # 흔한 범위(검정 칸) 안이면 점 = 검정 테두리
 
 
+def months_between(a, b):
+    n = (b.year - a.year) * 12 + b.month - a.month - (1 if b.day < a.day else 0)
+    y, mo = divmod(max(n, 1), 12)
+    return (f"{y}년 " if y else "") + (f"{mo}개월" if mo else "")
+
+
+def rec_note(m):
+    """지난 비슷하게 깊은 하락(이번 최대 낙폭을 10% 단위로 내린 선보다 깊었던 것)이 바닥에서 앞 고점을 다시 넘기까지 걸린 기간 — 가장 짧게 ~ 가장 길게.
+    사례가 적어 평균을 내지 않는다(n번 중 범위로만)."""
+    thr = int(m["mdd"] * 10) / 10   # −48.5% → −40%
+    done = [(d, t, h) for d, t, h in m["recs"] if d <= thr and h is not None]
+    if not done:
+        return []
+    spans = sorted((h - t, months_between(t, h)) for d, t, h in done)
+    rng = spans[0][1] if len(spans) == 1 else f"{spans[0][1].strip()} ~ {spans[-1][1].strip()}"
+    return [f"{thr * 100:.0f}% 넘게 빠진 지난 {len(done)}번은 바닥에서 고점 회복까지 {rng}".replace("-", "−")]
+
+
 def where_sentence(m, mk):
     nm = "S&P 500은" if mk == "us" else "코스피는"
     s = f"{nm} 가장 높았던 {md(m['peak_day'])}보다 {pct(m['depth'])}입니다. "
@@ -332,7 +359,7 @@ def main_card(mk, m, cr):
     # 큰 하락 선(고점보다 10% 낮은 값)과의 거리 — 흔한 범위면 `지금에서 몇 % 더 내리면 큰 하락`, 큰 하락 안이면 `선보다 몇 % 아래`
     if m["cur"] == "상승":
         need = m["line"] / m["c"].iloc[-1] - 1
-        lines.append(("row", "큰 하락까지 남은 거리", pct(need), flow([f"{m['line']:,.0f} 아래로 사흘 마감하면 큰 하락", f"{m['line']:,.0f} = 고점보다 10% 낮은 값"])))
+        lines.append(("row", "큰 하락까지 남은 폭", pct(need), flow([f"{m['line']:,.0f} 아래로 사흘 마감하면 큰 하락", f"{m['line']:,.0f} = 고점보다 10% 낮은 값"])))
     else:
         below = m["c"].iloc[-1] / m["line"] - 1
         lines.append(("row", "큰 하락 선보다", pct(below), flow([f"{md(m['entry'])}부터 {m['entry_days']}거래일째 아래", f"{m['line']:,.0f} = 고점보다 10% 낮은 값"])))
@@ -340,12 +367,12 @@ def main_card(mk, m, cr):
         where = "가장 깊음" if m["rank"] == 1 else f"{m['rank']}번째로 깊음"
         lines.append(("row", "이번 하락의 최대 낙폭", pct(m["mdd"]),
                       flow([f"{md(m['low_day'])} {m['low']:,.0f}", f"지금은 그보다 {pct(m['c'].iloc[-1] / m['low'] - 1)}",
-                            f"{since}년부터 {m['n_runs']}번 중 {where}"])))
+                            f"{since}년부터 {m['n_runs']}번 중 {where}"] + rec_note(m))))
         if mk == "us":
             on = cr["b60"] >= 0.20
             lines.append(("row", "길게 간 하락의 조건", "해당" if on else "해당 안 함",
                           flow(["회사채 금리차가 60일 새 0.20%p 넘게 벌어짐", f"지금 {cr['b60']:+.2f}%p".replace("-", "−"), "이 조건에서 시작한 하락 8번 중 4번이 길었고, 아닌 13번은 길지 않았습니다"])))
-    lines.append((f"비교 대상은 {BASE_N[mk]}입니다.", "note"))
+    lines.append((f'<span style="display:block;font-size:13px;line-height:19px;color:{dk.NOTE};">비교 대상은 {esc(BASE_N[mk])}입니다.</span>', "html"))
     big = m["cur"] != "상승"
     tip = ("지금 하락이 흔한 범위인지 큰 하락인지를, 고점에서 떨어진 거리로 잽니다\n"
            "· 흔한 범위 : 가장 높았던 종가에서 10% 안\n"
