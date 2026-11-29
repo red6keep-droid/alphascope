@@ -1206,7 +1206,6 @@ a[data-stock]:active, a[data-stock].is-pressed { background-color: #EDE9FE !impo
 
 .reports { display: flex; flex-direction: column; gap: 16px; }
 body.label-view .reports .section-title { margin-left: 10px; }   /* 글 목록 머리 제목 왼쪽 +10 */
-.dated-list .post-card-snippet { padding-left: 15px; }   /* 미국 · 한국 증시 리포트 목록 카드 안 요약 = 왼쪽 15 */
 
 .post-grid {
   display: grid;
@@ -4704,7 +4703,11 @@ body, body * { word-break: normal !important; overflow-wrap: break-word !importa
               tt = day + ' ' + tt.replace(/\s*(\d{4})년\s*\d{1,2}월\s*\d{1,2}일\s*/, ' ').trim();
             }
             var h = el('h3', 'post-card-title'), a = el('a'); a.href = link.href; triText(a, tt);   /* 목록에선 제목 앞 `Newfact 주요 기사 :` 를 뺀다(글 제목 자체는 검색용으로 그대로) */
-            var sn = el('div', 'post-card-snippet'); triText(sn, ((e.summary || {}).$t || '').replace(/[^{}]*\{[^{}]*\}/g, ' ').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/\s+/g, ' ').trim().replace(/^\d{2}\.\d{2}\s*(기사|종가|미국 종가|한국 종가)\s*/, ''));   /* 요약 피드에 본문 <style> 글자(body:has(…){…})가 섞여 나오던 것 · 맨 앞 `11.29 기사` 날짜 줄도 뺌 */
+            var sn = el('div', 'post-card-snippet'), st = ;
+            if (DATED) {   /* 날짜만 다르고 같은 안내 문장(`… 기준 · 매 거래일 장을 마감한 뒤 발행되는 리포트입니다. (… 무렵)`)이 반복되던 것 → 그날 결과 첫 문장부터. 날짜는 제목에 있어 앞의 `11월 28일 (새벽)` 도 뺀다 */
+              st = st.replace(/\/\*[\s\S]*$/, '').replace(/^\d{1,2}월 \d{1,2}일[^.]*?발행되는 리포트입니다\.\s*(\([^)]*\))?\s*/, '').replace(/^\d{1,2}월 \d{1,2}일\s*(새벽\s*|기준\s*)?/, '').replace(/(의견이 갈린 이슈는\?|많이 언급된 종목은\?)[\s\S]*$/, '').trim();
+            }
+            triText(sn, st); triText(sn, ((e.summary || {}).$t || '').replace(/[^{}]*\{[^{}]*\}/g, ' ').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/\s+/g, ' ').trim().replace(/^\d{2}\.\d{2}\s*(기사|종가|미국 종가|한국 종가)\s*/, ''));   /* 요약 피드에 본문 <style> 글자(body:has(…){…})가 섞여 나오던 것 · 맨 앞 `11.29 기사` 날짜 줄도 뺌 */
             h.appendChild(a); if (!DATED) body.appendChild(meta); body.appendChild(h); body.appendChild(sn); art.appendChild(body);
             return art;
           }
