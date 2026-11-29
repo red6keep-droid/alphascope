@@ -416,9 +416,11 @@ body.pr-flat .pr-sticky { border-bottom: 0; }   /* 제목 줄 바로 아래가 �
 .as-star { display: inline-flex; flex: none; align-items: center; justify-content: center; width: 22px; height: 22px; margin: 0 0 0 5px; position: relative; top: 1px; vertical-align: middle; padding: 0; border: 0; background: none; cursor: pointer; color: #9CA3AF; -webkit-tap-highlight-color: transparent; }   /* 종목 제목 옆 관심 종목 ☆ 22 · 이름과 5 · 아래선 = 글자 아래선 — 담기면 채운 노랑 */
 .as-star svg { width: 22px; height: 22px; display: block; }
 .as-star[aria-pressed="true"] { color: #F5B400; }
-.as-toast { position: fixed; left: 50%; transform: translateX(-50%); bottom: 24px; z-index: 60; display: flex; gap: 14px; align-items: center; padding: 12px 16px; background: #111; color: #fff; border-radius: 10px; font-size: 15px; line-height: 22px; box-shadow: 0 6px 20px rgba(0,0,0,.2); white-space: nowrap; }
-.as-toast a { color: #FCD34D; font-weight: 700; text-decoration: none; }
-@media (max-width: 900px) { .as-toast { bottom: calc(85px + env(safe-area-inset-bottom)); } }   /* 하단 메뉴 위 */
+.as-toast { position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); z-index: 60; display: flex; gap: 14px; align-items: center; justify-content: center; width: max-content; max-width: calc(100% - 64px); box-sizing: border-box; padding: 18px 27px; background: #fff; color: #111; border: 3px solid #111; border-radius: 999px; font-size: 16px; line-height: 24px; font-weight: 700; text-align: center; word-break: keep-all; box-shadow: 0 8px 24px rgba(0,0,0,.18); animation: asToastIn .45s ease-out; }   /* 알림창(토스트) = 화면 가운데 · 알약형 · 흰 바탕 · 3px 외곽선 · 굵은 16 · 좌우로 흔들리며 나타남 (디자인 가이드라인 11절) */
+.as-toast a { color: #7C3AED; font-weight: 700; text-decoration: none; white-space: nowrap; }   /* 안쪽 페이지 링크 = 보라(10절) */
+.as-toast.is-out { animation: asToastOut .2s ease-in forwards; }
+@keyframes asToastIn { 0% { opacity: 0; transform: translate(-50%, -50%); } 15% { opacity: 1; } 30% { transform: translate(calc(-50% - 8px), -50%); } 45% { transform: translate(calc(-50% + 8px), -50%); } 60% { transform: translate(calc(-50% - 5px), -50%); } 75% { transform: translate(calc(-50% + 5px), -50%); } 100% { opacity: 1; transform: translate(-50%, -50%); } }
+@keyframes asToastOut { from { opacity: 1; } to { opacity: 0; } }
 .post-nav-top.is-short { visibility: hidden; }   /* 페이지가 화면 2배보다 짧으면 숨김 — 자리는 남긴다 */
 .post-nav-top { gap: 6px; }   /* 화살표는 원형 외곽선 22px 안 */
 .post-nav .post-nav-top { margin-right: 10px; }   /* 오른쪽 끝에서 10px 안쪽 */

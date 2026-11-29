@@ -4085,7 +4085,7 @@ function newsStrip(box, track, dotBox) {
         function draw() { var on = has(); sb.setAttribute('aria-pressed', String(on)); sb.setAttribute('aria-label', on ? '관심 종목에서 빼기' : '관심 종목에 담기');
           sb.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="' + P + '" fill="' + (on ? 'currentColor' : 'none') + '" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>'; }
         function toast(msg, link) { var o = document.querySelector('.as-toast'); if (o) o.remove(); var d = document.createElement('div'); d.className = 'as-toast';
-          d.innerHTML = '<span>' + msg + '</span>' + (link ? '<a href="/p/stock-lists.html?m=' + wk.m + '#tab-%EA%B4%80%EC%8B%AC">관심 목록 보기</a>' : ''); document.body.appendChild(d); setTimeout(function () { d.remove(); }, 3000); }
+          d.innerHTML = '<span>' + msg + '</span>' + (link ? '<a href="/p/stock-lists.html?m=' + wk.m + '#tab-%EA%B4%80%EC%8B%AC">관심 목록 보기</a>' : ''); document.body.appendChild(d); setTimeout(function () { d.classList.add('is-out'); setTimeout(function () { d.remove(); }, 200); }, 2500); }
         sb.addEventListener('click', function (e) {
           e.preventDefault(); e.stopPropagation();
           var a = load().filter(function (x) { return x && !(x.m === wk.m && x.t === wk.t); }), on = has();
