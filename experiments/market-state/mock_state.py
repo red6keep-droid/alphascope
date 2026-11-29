@@ -313,12 +313,13 @@ def main_card(mk, m, cr):
                                 [(nm, list(c.values), dk.CHART_MAIN, "solid"), ("고점보다 10% 아래 선", list(line.values), dk.CHART_CMP, "guide")],
                                 lambda v: f"{v:,.0f}", scroll_px=SCROLL_PX), "html"))
     lines.append(("지난 기록 : " + REC[mk][m["cur"]], "note"))
-    # 두 시장 같은 줄 — `큰 하락 선`(고점보다 10% 낮은 값)과 지금의 거리. 큰 하락 안이면 아래에 `큰 하락 안에서 지금은` 한 줄을 더한다
-    gap = abs(m["c"].iloc[-1] / m["line"] - 1) * 100
+    # 큰 하락 선(고점보다 10% 낮은 값)과의 거리 — 흔한 범위면 `지금에서 몇 % 더 내리면 큰 하락`, 큰 하락 안이면 `선보다 몇 % 아래`
     if m["cur"] == "상승":
-        lines.append(("row", "큰 하락 선까지", f"{gap:.1f}% 위", flow([f"{m['line']:,.0f} 아래로 사흘 이어서 마감하면 {NB0}큰 하락{NB1}", f"{m['line']:,.0f} = 고점보다 10% 낮은 값"])))
+        need = m["line"] / m["c"].iloc[-1] - 1
+        lines.append(("row", "큰 하락까지 남은 거리", pct(need), flow([f"지금보다 {pct(need)} 내린 {m['line']:,.0f} 아래로 사흘 이어서 마감하면 {NB0}큰 하락{NB1}", f"{m['line']:,.0f} = 고점보다 10% 낮은 값"])))
     else:
-        lines.append(("row", "큰 하락 선까지", f"{gap:.1f}% 아래", flow([f"{md(m['entry'])}부터 {m['entry_days']}거래일째 {m['line']:,.0f} 아래", f"{m['line']:,.0f} = 고점보다 10% 낮은 값"])))
+        below = m["c"].iloc[-1] / m["line"] - 1
+        lines.append(("row", "큰 하락 선보다", pct(below), flow([f"{m['line']:,.0f} 아래로 {md(m['entry'])}부터 {m['entry_days']}거래일째", f"{m['line']:,.0f} = 고점보다 10% 낮은 값"])))
         lo = f"{m['low']:,.0f}"
         note = {"하락": [f"{md(m['low_day'])}에 가장 낮은 값 {lo}을 새로 씀", "20거래일 동안 새로 쓰지 않으면 멈춤"],
                 "소강": [f"가장 낮은 값 {lo}({md(m['low_day'])}) 뒤 20거래일 넘게 새로 쓰지 않음", "가장 낮은 값보다 10% 넘게 오르면 되오르는 중"],
