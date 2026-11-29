@@ -1640,23 +1640,28 @@ def _part_row(q, state, ink, noline=False):
 
 
 def kr_trade_charts(r):
-    """분위기 카드 `거래대금 · 외국인` 묶음 그래프 — ① 최근 20거래일 거래대금 선(유가증권 · 코스닥, 조 원) ② 최근 10거래일 외국인 순매수 막대(유가증권 · 코스닥, 조 원).
-    자료 = flows.json 일별(analyze_kr market.heat · foreign 의 series · kosdaq_series). 모자라면 []."""
+    """분위기 카드 `거래대금 · 외국인` 묶음 그래프 — ① 최근 20거래일 거래대금 선(코스피 · 코스닥, 조 원) + 가장 많았던 날 한 줄
+    ② 최근 10거래일 외국인 순매수 막대(코스피 · 코스닥, 조 원). 코스피 = 유가증권시장. 자료 = flows.json 일별(analyze_kr market.heat · foreign). 모자라면 []."""
     mk = r.get("market") or {}
     h, f = mk.get("heat") or {}, mk.get("foreign") or {}
     out = []
     tv, tq = (h.get("series60") or h.get("series") or [])[-20:], {x["day"]: x["v"] for x in (h.get("kosdaq_series") or [])}
     if len(tv) >= 10:
         days = [x["day"] for x in tv]
-        out.append((_dk.trend_card(f"최근 {len(tv)}거래일 거래대금 (조 원)", _dk.month_ticks(days, every=1),
-                                   [("유가증권", [x["v"] / 1e4 for x in tv], _dk.CHART_MAIN, "solid")]
+        n = len(days)
+        lab = [f"{int(d[5:7])}/{int(d[8:10])}" if (n - 1 - k) % 5 == 0 else "" for k, d in enumerate(days)]   # 5거래일마다 날짜 · 마지막 날은 늘
+        out.append((_dk.trend_card(f"최근 {n}거래일 거래대금 (조 원)", lab,
+                                   [("코스피", [x["v"] / 1e4 for x in tv], _dk.CHART_MAIN, "solid")]
                                    + ([("코스닥", [tq[d] / 1e4 if d in tq else None for d in days], _dk.CHART_SERIES[1], "solid")] if tq else []),
                                    lambda v: f"{v:.1f}", ends_only=True), "html"))
+        top = max(tv, key=lambda x: x["v"])
+        avg = sum(x["v"] for x in tv) / n
+        out.append((f"{n}거래일 중 코스피 거래대금이 가장 많았던 날은 {_md(top['day'])}({top['v'] / 1e4:.1f}조 원)로, {n}거래일 평균({avg / 1e4:.1f}조 원)의 {top['v'] / avg:.1f}배였습니다.", "note"))
     fs, fq = (f.get("series") or [])[-10:], {x["day"]: x["v"] for x in (f.get("kosdaq_series") or [])}
     if len(fs) >= 5:
         groups = [(f"{int(x['day'][5:7])}/{int(x['day'][8:10])}", [x["v"] / 1e4] + ([fq.get(x["day"], 0) / 1e4] if fq else [])) for x in fs]
         out.append((C.chart_card(f"최근 {len(fs)}거래일 외국인 순매수 (조 원)", groups, [C.sign_bg, C.gray][:2 if fq else 1], [C.sign_fg, C.sign_fg][:2 if fq else 1],
-                                 [("유가증권 순매수", C.PASTEL_UP), ("유가증권 순매도", C.PASTEL_DN)] + ([("코스닥", C.GRAY_BAR)] if fq else []), fmt=lambda v: _s(v, 2, ""), keep_legend=True), "html"))
+                                 [("코스피 순매수", C.PASTEL_UP), ("코스피 순매도", C.PASTEL_DN)] + ([("코스닥", C.GRAY_BAR)] if fq else []), fmt=lambda v: _s(v, 2, ""), keep_legend=True), "html"))
     return out
 
 
@@ -1748,7 +1753,7 @@ def mood_card(r):
         if rec:
             rec = [rec[0] + ("bold",)] + small(rec[1:])
         if trd:   # 거래대금 · 외국인 — 하루 값 줄 대신 날마다 바뀐 흐름 그래프 둘
-            trd = [trd[0]] + kr_trade_charts(r) if kr_trade_charts(r) else trd
+            trd = [trd[0][:3] + ("코스피 · 코스닥 · 하루",) + trd[0][4:]] + kr_trade_charts(r) if kr_trade_charts(r) else trd   # 유가증권 = 코스피(유가증권시장) — 리포트 다른 곳과 같은 말로
         g = MS.mood_group(ms)   # [2년 그래프, 머리 줄, 근거 줄…]
         big = [g[1][:4] + ("bold",), first]
         if hi > lo:
