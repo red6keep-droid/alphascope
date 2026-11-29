@@ -107,7 +107,7 @@ def market(sym, shift_foreign):
     days_below_recent = int(below.iloc[-30:].sum())
     # 하락 안의 최저가
     low_day = None
-    if depth < -0.10:
+    if cur != "상승":
         seg = c[c.index >= start - pd.Timedelta(days=400)]
         seg = seg[seg.index >= (below[~below].index[-1] if (~below).any() else seg.index[0])]
         low_day = seg.idxmin()
@@ -121,7 +121,13 @@ def market(sym, shift_foreign):
     dd = (c / peak - 1).iloc[-60:]
     deep_day, deep = dd.idxmin(), dd.min()
     line = peak.iloc[-1] * 0.9
-    return dict(c=c, pos=pos, cur=cur, start=start, peak_day=pk_day, depth=depth, run_below=run, last_below=last_below,
+    k = i   # 큰 하락에 들어간 날 = 지금까지 이어진 `상승 아님` 자리의 첫날(사흘 규칙)
+    while k > 0 and pos.iloc[k] != "상승" and pos.iloc[k - 1] != "상승":
+        k -= 1
+    entry = pos.index[k] if cur != "상승" else None
+    entry_days = (i - k + 1) if cur != "상승" else 0
+    low = float(c[low_day]) if low_day is not None else None
+    return dict(c=c, pos=pos, cur=cur, entry=entry, entry_days=entry_days, low=low, start=start, peak_day=pk_day, depth=depth, run_below=run, last_below=last_below,
                 deep_day=deep_day, deep=deep, line=line, to_line=line / c.iloc[-1] - 1,
                 days_below_recent=days_below_recent, low_day=low_day, fdd=fdd, asof=c.index[-1])
 
@@ -307,10 +313,17 @@ def main_card(mk, m, cr):
                                 [(nm, list(c.values), dk.CHART_MAIN, "solid"), ("고점보다 10% 아래 선", list(line.values), dk.CHART_CMP, "guide")],
                                 lambda v: f"{v:,.0f}", scroll_px=SCROLL_PX), "html"))
     lines.append(("지난 기록 : " + REC[mk][m["cur"]], "note"))
+    # 두 시장 같은 줄 — `큰 하락 선`(고점보다 10% 낮은 값)과 지금의 거리. 큰 하락 안이면 아래에 `큰 하락 안에서 지금은` 한 줄을 더한다
+    gap = abs(m["c"].iloc[-1] / m["line"] - 1) * 100
     if m["cur"] == "상승":
-        lines.append(("row", "큰 하락까지 남은 거리", pct(m["to_line"]), f"{m['line']:,.0f} 아래로 사흘 이어서 마감하면 {NB0}큰 하락{NB1}{BR}{m['line']:,.0f} = 고점보다 10% 낮은 값"))
+        lines.append(("row", "큰 하락 선까지", f"{gap:.1f}% 위", flow([f"{m['line']:,.0f} 아래로 사흘 이어서 마감하면 {NB0}큰 하락{NB1}", f"{m['line']:,.0f} = 고점보다 10% 낮은 값"])))
     else:
-        lines.append(("row", "큰 하락 안에서 지금은", SUB[m["cur"]], flow(["빠지는 중 = 20거래일 안에 가장 낮은 값을 새로 씀", "멈춤 = 새로 쓰지 않음", "되오르는 중 = 가장 낮은 값보다 10% 넘게 위"])))
+        lines.append(("row", "큰 하락 선까지", f"{gap:.1f}% 아래", flow([f"{md(m['entry'])}부터 {m['entry_days']}거래일째 {m['line']:,.0f} 아래", f"{m['line']:,.0f} = 고점보다 10% 낮은 값"])))
+        lo = f"{m['low']:,.0f}"
+        note = {"하락": [f"{md(m['low_day'])}에 가장 낮은 값 {lo}을 새로 씀", "20거래일 동안 새로 쓰지 않으면 멈춤"],
+                "소강": [f"가장 낮은 값 {lo}({md(m['low_day'])}) 뒤 20거래일 넘게 새로 쓰지 않음", "가장 낮은 값보다 10% 넘게 오르면 되오르는 중"],
+                "반등": [f"가장 낮은 값 {lo}({md(m['low_day'])})보다 {(m['c'].iloc[-1] / m['low'] - 1) * 100:.1f}% 위", "가장 낮은 값을 다시 쓰면 빠지는 중"]}[m["cur"]]
+        lines.append(("row", "큰 하락 안에서 지금은", SUB[m["cur"]], flow(note)))
         if mk == "us":
             on = cr["b60"] >= 0.20
             lines.append(("row", "길게 간 하락의 조건", "해당" if on else "해당 안 함",
