@@ -128,7 +128,7 @@ await T("취소", "0/0", async () => { const r = (await react("alice", P1.id, nu
 await T("누른 적 없는데 취소", 409, async () => st(await react("alice", P1.id, null)));
 await T("목록 파일 숫자 맞음", "0/0", async () => { const x = (await file("v1/stock-nvda/b/0.json")).body.items.find((i) => i.id === P1.id); return `${x.up}/${x.down}`; });
 await T("이상한 값", 400, async () => st(await react("alice", P1.id, "love")));
-await T("내 정보에 내 표", "up", async () => { await react("bob", P1.id, "up"); return (await call("GET", "/v1/me?key=stock-nvda", { uid: "bob" })).body.reacts[P1.id]; });
+await T("내 정보에 내 표", "up", async () => { await react("dan", P1.id, "up"); return (await call("GET", "/v1/me?key=stock-nvda", { uid: "dan" })).body.reacts[P1.id]; });
 await T("오늘 30번까지 · 31번째 막힘(취소는 안 돌려줌)", "429", async () => {
   await nick("gus", "거스");
   for (let i = 0; i < 15; i++) { await react("gus", P1.id, "up"); await react("gus", P1.id, "down"); }   // 30번 씀
@@ -253,6 +253,8 @@ await T("파일에 그림 실림", "f07", async () => { tick(); const x = (await
 await T("날짜 글 자리", 201, async () => { tick(); return st(await post("alice", { key: "market-kr-2026-11-27", title: "오늘 시황" })); });
 await T("이틀째 날짜 글 → 날짜 목록 최신이 앞", "2026-11-28,2026-11-27", async () => { tick(); await post("alice", { key: "market-kr-2026-11-28", title: "다음 날" }); return (await file("v1/market-kr/days.json")).body.days.map((d) => d.date).join(","); });
 await T("틀린 날짜 꼴", 400, async () => { tick(); return st(await post("alice", { key: "market-kr-1126", title: "x" })); });
+await T("내 글에 좋아요 막힘", 400, async () => { const x = (await post("alice", { key: "stock-ibm", title: "셀프" })).body.item; return st(await call("POST", "/v1/react", { uid: "alice", body: { item: x.id, v: "up" } })); });
+await T("내 답글 목록 = 어느 글 제목", "셀프 글", async () => { const x = (await post("bob", { key: "stock-ibm", title: "셀프 글" })).body.item; await call("POST", "/v1/reply", { uid: "alice", body: { post: x.id, text: "답" } }); return (await call("GET", "/v1/me/items?kind=reply", { uid: "alice" })).body.items[0].post_title; });
 await T("그 자리 내 글 id", true, async () => { const x = (await post("alice", { key: "stock-orcl", title: "내 것" })).body.item; return (await call("GET", "/v1/me?key=stock-orcl", { uid: "alice" })).body.mine.includes(x.id); });
 await T("남의 자리 내 글 id 없음", 0, async () => (await call("GET", "/v1/me?key=stock-orcl", { uid: "bob" })).body.mine.length);
 await T("내 글 목록에 본문", true, async () => typeof (await call("GET", "/v1/me/items", { uid: "alice" })).body.items[0].text === "string");

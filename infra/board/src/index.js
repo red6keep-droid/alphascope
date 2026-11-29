@@ -264,6 +264,7 @@ async function react(env, uid, now, b) {
   const item = await env.DB.prepare("SELECT * FROM items WHERE id = ?").bind(idOk(b.item)).first();
   if (!item || item.deleted) fail(404, "gone", "없는 글입니다.");
   const v = b.v === null ? null : (b.v === "up" || b.v === "down" ? b.v : fail(400, "v", "좋아요 · 싫어요만 됩니다."));
+  if (v && item.uid === uid) fail(400, "self", "내 글에는 좋아요 · 싫어요를 누를 수 없습니다.");   // 11-29 사용자
   notStopped(await userRow(env, uid), now);
   const old = await env.DB.prepare("SELECT v FROM reacts WHERE item = ? AND uid = ?").bind(item.id, uid).first();
   const was = old ? old.v : null;
@@ -430,7 +431,15 @@ async function me(env, uid, now, key) {
   }
   return out;
 }
-async function myItems(env, uid, before) {
+// 내 프로필: kind = post(내가 쓴 글) · reply(내가 단 답글 — 어느 글에 달았는지 제목 · 그 글 id 같이, 11-29 사용자)
+async function myItems(env, uid, before, kind) {
+  if (kind === "reply") {
+    const rows = (await env.DB.prepare(
+      `SELECT i.id, i.key, i.parent, i.text, i.up, i.down, i.edited, i.created, p.title AS post_title, p.where_label, p.deleted AS post_deleted
+       FROM items i JOIN items p ON p.id = i.parent WHERE i.uid = ? AND i.kind = 'reply' AND i.deleted = 0 AND i.created < ? ORDER BY i.created DESC LIMIT 20`
+    ).bind(uid, before || 9e15).all()).results;
+    return { items: rows.map((r) => (r.post_deleted ? { ...r, post_title: null } : r)) };
+  }
   const rows = (await env.DB.prepare(
     "SELECT id, key, title, text, replies, up, down, edited, created, where_label FROM items WHERE uid = ? AND kind = 'post' AND deleted = 0 AND created < ? ORDER BY created DESC LIMIT 20"
   ).bind(uid, before || 9e15).all()).results;
@@ -522,7 +531,7 @@ async function route(req, env) {
 
   const uid = await whoami(req, env);
   if (req.method === "GET" && path === "/v1/me") return json(await me(env, uid, now, url.searchParams.get("key")));
-  if (req.method === "GET" && path === "/v1/me/items") return json(await myItems(env, uid, Number(url.searchParams.get("before")) || 0));
+  if (req.method === "GET" && path === "/v1/me/items") return json(await myItems(env, uid, Number(url.searchParams.get("before")) || 0, url.searchParams.get("kind")));
   if (req.method === "PUT" && path === "/v1/profile") return json(await setProfile(env, uid, now, await body(req)));
   if (req.method === "POST" && path === "/v1/post") return json(await createPost(env, uid, now, await body(req)), 201);
   if (req.method === "POST" && path === "/v1/reply") return json(await createReply(env, uid, now, await body(req)), 201);
