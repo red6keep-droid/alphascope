@@ -2131,8 +2131,8 @@ body, body * { word-break: normal !important; overflow-wrap: break-word !importa
 .cv-page .cv-post-menu{margin-left:0;}
 .cv-page .cm-submit{background:#fff;border:1px solid #111;color:#111;}   /* 검은 바탕 버튼 금지(목록 버튼만) */
 /* 하루 상한 안내 — 화면 아래 잠깐 뜨는 검은 띠 */
-.cv-toast{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);z-index:1100;width:max-content;max-width:calc(100% - 64px);box-sizing:border-box;margin:0;word-break:keep-all;padding:18px 27px;border-radius:8px;background:#fff;border:3px solid #111;color:#111;font-size:16px;line-height:24px;font-weight:700;text-align:center;box-shadow:0 8px 24px rgba(0,0,0,.18);}
-/* 알림창 움직임(11-29 시안) — 가운데 자리(translate -50%) 를 keyframes 안에서 같이 쓴다 */
+.cv-toast{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);z-index:1100;width:max-content;max-width:calc(100% - 64px);box-sizing:border-box;margin:0;word-break:keep-all;padding:18px 27px;border-radius:999px;background:#fff;border:3px solid #111;color:#111;font-size:16px;line-height:24px;font-weight:700;text-align:center;box-shadow:0 8px 24px rgba(0,0,0,.18);}
+/* 알림창 = 알약형(양 끝 완전 둥글게) · 움직임 C 좌우로 흔들림 고름(11-29) — 시안 — 가운데 자리(translate -50%) 를 keyframes 안에서 같이 쓴다 */
 @keyframes tA{from{opacity:0;transform:translate(-50%,-50%) scale(.9);}to{opacity:1;transform:translate(-50%,-50%) scale(1);}}
 @keyframes tB{from{opacity:0;transform:translate(-50%,calc(-50% + 16px));}to{opacity:1;transform:translate(-50%,-50%);}}
 @keyframes tC{0%{opacity:0;transform:translate(-50%,-50%);}15%{opacity:1;}30%{transform:translate(calc(-50% - 8px),-50%);}45%{transform:translate(calc(-50% + 8px),-50%);}60%{transform:translate(calc(-50% - 5px),-50%);}75%{transform:translate(calc(-50% + 5px),-50%);}100%{opacity:1;transform:translate(-50%,-50%);}}
