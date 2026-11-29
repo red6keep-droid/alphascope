@@ -138,10 +138,11 @@ CSS = """<style>
 .comments .cv-fss{margin:20px 0 0;padding:12px;background:#F3F4F6;border-radius:8px;font-size:14px;line-height:20px;font-weight:700;color:#111;text-align:center;word-break:keep-all;}
 .comments .cv-fss a,.comments .cv-fss a:visited{color:#1D4ED8 !important;text-decoration:none;}
 .comments .cv-myprof,.comments .cv-myprof:visited{margin-left:auto;padding:5px 11px;border-radius:8px;background:#fff;border:1px solid #111;color:#111 !important;font-size:13px;line-height:19px;font-weight:700;text-decoration:none;}
-.cv-page .comments .cv-rlist .cv-text{margin:6px 0 0;}
-.cv-page .comments .cv-rlist .cv-stk,.cv-page .comments .cv-rlist .cv-stock,.cv-page .comments .cv-pop,.cv-page .comments .cv-hidden{margin-left:0;}
+.cv-page .comments .cv-rlist .cv-text{margin:6px 0 0 31px;}   /* 답글도 댓글 목록처럼 캐릭터 자리(31) 비움(11-29) */
+.cv-page .comments .cv-rlist .cv-stk,.cv-page .comments .cv-rlist .cv-stock{margin-left:31px;}
+.cv-page .comments .cv-pop,.cv-page .comments .cv-hidden{margin-left:0;}
 .cv-rtime{margin:6px 0 0;color:#7A7A7A;}
-.cv-page .comments .cv-rlist .cv-foot{margin:4px 0 0;}
+.cv-page .comments .cv-rlist .cv-foot{margin:4px 0 0 31px;}
 .cv-page .cv-post-menu{margin-left:0;}
 .cv-page .cm-submit{background:#fff;border:1px solid #111;color:#111;}   /* 검은 바탕 버튼 금지(목록 버튼만) */
 /* 하루 상한 안내 — 화면 아래 잠깐 뜨는 검은 띠 */
@@ -797,7 +798,7 @@ def thread_page(member, as_page=False):
                  f'<div class="cv-foot">{reacts(who + rtext, member)}</div>'
                  f'{menu_box(f"r{k}", who == ME) if member and who != "owner" else ""}</li>')
     inner = (f'<div class="comments is-open cc-page">{post}'
-             f'<div class="cv-count">답글 {rcount(name + title)}</div>{box}{guard()}<ol class="cv-list cv-rlist">{rows}</ol>{fss_band()}{note()}</div>')
+             f'<div class="cv-count">답글 {rcount(name + title)}</div>{box}{guard()}<ol class="cv-list cv-rlist">{rows}</ol>{fss_band()}</div>')   # 맨 아래 `회원이 쓴 의견이며 …` 안내 뺌(11-29)
     if as_page:   # 11-28 사용자: 위 줄도 디자인 규칙대로 = 테마 고정 제목 줄(뒤로 · 제목 · 공유), 따로 그린 네모 버튼 줄은 안 씀
         return f'<div class="cv-page">{inner}</div>'
     return f'<div class="cv-full cv-page" data-win="thread">{top}<div class="cv-full-body">{inner}</div></div>'
