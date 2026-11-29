@@ -200,6 +200,7 @@ CSS = """<style>
 .cv-tdlg.tdv-mid{justify-content:center;padding-left:40px;padding-right:40px;}.cv-tdlg.tdv-mid .tc,.cv-tdlg.tdv-mid .tc:has(img){width:80px;margin:0 8px 0 -9px;}   /* 묶음 가운데는 몸 기준 — 그림 칸 빈 곳 · 상승이 왼쪽 당김 없앰, 그림 속 투명 9 만큼 당김(up_tablet 80, 몸 ~ 글자 17) */
 .cv-tdlg.tdv-mid .tt{flex:0 0 auto;width:max-content;text-align:left;}   /* 두 줄을 직접 나눠 글자 덩어리 폭 = 긴 줄 → 캐릭터 + 문장 묶음이 카드 정가운데(11-29) */   /* 시안 배치 2 — 캐릭터 · 문장 묶음을 가운데 */
 .cv-tdlg.tbA .cv-tyes,.cv-tdlg.tbB .cv-tyes{padding:11px 14px 11px 15px;border-width:1px;}   /* 1px 꼴 · 왼쪽 +1(`기` 오른쪽 빈 곳 맞춤) */
+.cv-tdlg.tdv-mid.tdv-rdel .tc,.cv-tdlg.tdv-mid.tdv-rdel .tc:has(img){margin-right:16px;}   /* 답글 지우기 창 = 캐릭터 ~ 글 8 → 16(11-29 사용자 +8) */
 .cv-tdlg.tbB .cv-tno{background:#F3F4F6;border-color:#F3F4F6;}   /* 버튼 줄 = 캐릭터 · 문장 아래 창 전체 폭(작은 폰 360 에서 넘침 막기) */
 .cv-tbtns{display:flex;gap:8px;margin:12px 0 0;}
 .cv-tbtns button{flex:1;margin:0;padding:11px 14px;border-radius:8px;background:#fff;font:inherit;font-size:15px;line-height:22px;cursor:pointer;white-space:nowrap;}   /* 버튼 높이 46 — 누르기 쉽게(11-29) */
@@ -1006,7 +1007,7 @@ def rules_dlg(k, wrap=False, maxw=""):
 RDEL_IMG = '<span class="tc"><img src="stickers/c_mid_caution.webp" alt="" data-k="mid_caution" width="80" height="80" style="width:80px;height:80px;"></span>'
 RDEL_BODY = ('<span class="tt">작성 중인 답글을<br>지울까요?</span><span class="cv-tbtns"><button class="cv-tno" type="button" data-win-close>아니요</button>'
              '<button class="cv-yes cv-tyes" type="button" data-rdel-go>지우기</button></span>')
-RDEL_DLG = ('<div class="cv-tdlg-wrap" data-win="rdel" hidden><div class="cv-toast cv-tdlg tdv-mid tbA is-in ta-c" role="dialog" aria-modal="true" aria-label="답글 지우기">'
+RDEL_DLG = ('<div class="cv-tdlg-wrap" data-win="rdel" hidden><div class="cv-toast cv-tdlg tdv-mid tdv-rdel tbA is-in ta-c" role="dialog" aria-modal="true" aria-label="답글 지우기">'
             + RDEL_IMG + RDEL_BODY + '</div></div>')
 
 
@@ -1218,7 +1219,7 @@ def toast_gallery():
                  + "".join(f'<div class="tg-w"><small>{w}</small>{rules_dlg("mid_gavel", maxw=w - 64)}</div>' for w in (390, 360))
                  + '</section>')
     rdel_sec = ('<section class="tg-item"><div class="tg-h"><b>안내 · 버튼</b><span>답글 쓰다 취소 — 쓴 글이 있을 때만 · 분석이 주의 (11-29 새로)</span></div>'
-                + "".join(f'<div class="tg-w"><small>{w}</small><div class="cv-toast cv-tdlg tdv-mid tbA" style="max-width:{w - 64}px;">{RDEL_IMG}{RDEL_BODY.replace(" data-win-close", "").replace(" data-rdel-go", "")}</div></div>' for w in (390, 360))
+                + "".join(f'<div class="tg-w"><small>{w}</small><div class="cv-toast cv-tdlg tdv-mid tdv-rdel tbA" style="max-width:{w - 64}px;">{RDEL_IMG}{RDEL_BODY.replace(" data-win-close", "").replace(" data-rdel-go", "")}</div></div>' for w in (390, 360))
                 + '</section>')
     login_sec = ('<section class="tg-item"><div class="tg-h"><b>안내 · 버튼</b><span>로그인 — 배치 2 · 버튼 A 확정 (누를 때까지 떠 있음)</span></div>' + dl + '</section>')
     page = ('<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
