@@ -166,6 +166,81 @@ await T("별명 바꾸면 지난 글도 새 별명", "새밥", async () => {
 });
 await T("내가 쓴 글 목록", true, async () => (await call("GET", "/v1/me/items", { uid: "fay" })).body.items.length === 20);
 
+// ── 수정(11-29) ─────────────────────────────
+group = "수정";
+const edit = (uid, item, over = {}, now) => call("PUT", "/v1/item", { uid, body: { item, ...over }, now });
+let E, ER;
+await T("내 글 고치기", 200, async () => { E = (await post("alice", { key: "stock-msft", title: "처음 제목", text: "처음 내용" })).body.item; return st(await edit("alice", E.id, { title: "고친 제목", text: "고친 내용" })); });
+await T("파일에 새 내용 + 수정 시각", "고친 제목/고친 내용/true", async () => { const x = (await file(`v1/stock-msft/t/${E.id}.json`)).body.post; return `${x.title}/${x.text}/${x.edited > 0}`; });
+await T("목록 파일에도 수정 시각", true, async () => (await file("v1/stock-msft/index.json")).body.items[0].edited > 0);
+await T("남의 글 고치기", 403, async () => st(await edit("bob", E.id, { title: "x", text: "x" })));
+await T("20초 안에 또 고치기", 429, async () => { const n = tick(); await edit("alice", E.id, { title: "둘째", text: "둘째" }, n); return st(await edit("alice", E.id, { title: "셋째", text: "셋째" }, n + 5e3)); });
+await T("고칠 때도 주소 막힘", 400, async () => st(await edit("alice", E.id, { title: "t", text: "t.me/x" })));
+await T("제목 빈 칸으로 고치기", 400, async () => st(await edit("alice", E.id, { title: "", text: "x" })));
+await T("바뀐 것 없으면 저장 안 함", true, async () => (await edit("alice", E.id, { title: "둘째", text: "둘째" })).body.same);
+await T("고쳐도 하루 수에 안 셈", "same", async () => { const a = (await call("GET", "/v1/me", { uid: "alice" })).body.left.writes; await edit("alice", E.id, { title: "넷째", text: "넷째" }); const b = (await call("GET", "/v1/me", { uid: "alice" })).body.left.writes; return a === b ? "same" : `${a}→${b}`; });
+await T("종목을 안 보내면 붙인 종목 그대로", "MSFT", async () => { await edit("alice", E.id, { title: "다섯", text: "다섯", sym: "MSFT" }); await edit("alice", E.id, { title: "여섯", text: "여섯" }); return (await file(`v1/stock-msft/t/${E.id}.json`)).body.post.sym; });
+await T("운영 · 이전 판 보관(고친 횟수만큼)", 5, async () => (await call("POST", "/v1/admin/item", { admin: true, body: { item: E.id } })).body.edits.length);
+await T("이전 판 첫째 = 처음 내용", "처음 제목/처음 내용", async () => { const e = (await call("POST", "/v1/admin/item", { admin: true, body: { item: E.id } })).body.edits[0]; return `${e.title}/${e.text}`; });
+await T("내 답글 고치기", "200/고친 답글/true", async () => { ER = (await call("POST", "/v1/reply", { uid: "bob", body: { post: E.id, text: "처음 답글" } })).body.item; const r = await edit("bob", ER.id, { text: "고친 답글" }); const x = (await file(`v1/stock-msft/t/${E.id}.json`)).body.replies[0]; return `${r.status}/${x.text}/${x.edited > 0}`; });
+await T("가려진 글 고치기", 403, async () => {
+  const h = (await post("alice", { key: "stock-msft", title: "가릴 것" })).body.item;
+  for (const u of ["bob", "dan", "eve"]) await call("POST", "/v1/report", { uid: u, body: { item: h.id, why: "etc" } });
+  return st(await edit("alice", h.id, { title: "바꿔치기", text: "바꿔치기" }));
+});
+await T("지운 글 고치기", 404, async () => { const d = (await post("alice", { key: "stock-msft", title: "지울 것" })).body.item; await call("DELETE", "/v1/item", { uid: "alice", body: { item: d.id } }); return st(await edit("alice", d.id, { title: "t", text: "t" })); });
+
+// ── 욕설 자동 가림(11-29) ───────────────────────
+group = "욕설";
+const say = async (text) => (await post("eve", { key: "stock-amd", text })).body.item.text;
+await T("욕설 → ○○○", "○○○ 진짜", async () => say("씨발 진짜"));
+await T("사이에 숫자 · 띄어쓰기", "이게 ○○○", async () => say("이게 시 1 발"));
+await T("시발점은 그대로", "시발점입니다", async () => say("시발점입니다"));
+await T("등신대는 그대로", "등신대 세움", async () => say("등신대 세움"));
+await T("'미친 상승'은 그대로", "미친 상승", async () => say("미친 상승"));
+await T("영어 대문자", "○○○ up", async () => say("FUCK up"));
+await T("제목도 가림", "○○○ 같은 장", async () => (await post("eve", { key: "stock-amd", title: "개새끼 같은 장" })).body.item.title);
+await T("고칠 때도 가림", "○○○", async () => { const x = (await post("eve", { key: "stock-amd", text: "보통" })).body.item; return (await edit("eve", x.id, { title: "t", text: "병신" })).body.item.text; });
+await T("별명에 욕설", 409, async () => st(await nick("ivan", "병신맨")));
+
+// ── 제재 단계(11-29) ───────────────────────────
+group = "제재";
+const ban = (body) => call("POST", "/v1/admin/ban", { admin: true, body: { uid: "jay", ...body } });
+await T("경고 → 경고 수 1 · 글은 됨", "1/201", async () => { await nick("jay", "제이"); const w = (await ban({ level: "warn" })).body.warns; return `${w}/${st(await post("jay"))}`; });
+await T("7일 정지 → 글 막힘", 403, async () => { await ban({ level: "days", days: 7 }); return st(await post("jay")); });
+await T("정지 중 반응 막힘", 403, async () => st(await call("POST", "/v1/react", { uid: "jay", body: { item: E.id, v: "up" } })));
+await T("정지 중 고치기 막힘", 403, async () => st(await edit("jay", E.id, { title: "t", text: "t" })));
+await T("정지 문구에 끝나는 날", true, async () => /까지 이용이 정지/.test((await post("jay")).body.message));
+await T("내 정보에 정지 끝 · 경고", "true/1", async () => { const r = (await call("GET", "/v1/me", { uid: "jay" })).body; return `${r.suspended_until > 0}/${r.warns}`; });
+await T("8일 뒤 → 다시 됨", 201, async () => st(await call("POST", "/v1/post", { uid: "jay", body: { key: "stock-nvda", title: "t", text: "t" }, now: tick(8 * DAY) })));
+await T("영구 정지 → 막힘", 403, async () => { await ban({ level: "perm" }); return st(await post("jay")); });
+await T("풀기 → 다시 됨", 201, async () => { await ban({ level: "off" }); return st(await post("jay")); });
+await T("이상한 단계", 400, async () => st(await ban({ level: "forever" })));
+
+// ── 탈퇴(11-29) ───────────────────────────────
+group = "탈퇴";
+let KX, KY, KZ;
+await T("탈퇴 → 남은 파일 0", "true/0", async () => {
+  await nick("kim", "킴킴");
+  KX = (await post("kim", { key: "stock-aapl", title: "답글 달린 글" })).body.item;
+  await call("POST", "/v1/reply", { uid: "alice", body: { post: KX.id, text: "남의 답글" } });
+  KY = (await post("kim", { key: "stock-aapl", title: "답글 없는 글" })).body.item;
+  KZ = (await post("alice", { key: "stock-aapl", title: "남의 글" })).body.item;
+  await call("POST", "/v1/reply", { uid: "kim", body: { post: KZ.id, text: "내 답글" } });
+  await edit("kim", KY.id, { title: "고친 것", text: "고친 것" });
+  const r = (await call("DELETE", "/v1/me", { uid: "kim" })).body; return `${r.left}/${r.pending}`;
+});
+await T("답글 달린 내 글 = 삭제됨 · 남의 답글은 남음", "true/남의 답글", async () => { const t = (await file(`v1/stock-aapl/t/${KX.id}.json`)).body; return `${t.post.deleted}/${t.replies[0].text}`; });
+await T("답글 없는 내 글 = 목록에서 빠짐", false, async () => (await file("v1/stock-aapl/index.json")).body.items.some((x) => x.id === KY.id));
+await T("남의 글에 단 내 답글 지워짐 · 답글 수 0", "0/0", async () => { const t = (await file(`v1/stock-aapl/t/${KZ.id}.json`)).body; return `${t.replies.length}/${t.post.replies}`; });
+await T("자리 글 수 = 남의 글만", 1, async () => (await file("v1/stock-aapl/index.json")).body.posts);
+await T("파일에 내 별명 · 글 없음", false, async () => { const a = JSON.stringify((await file("v1/stock-aapl/index.json")).body) + JSON.stringify((await file(`v1/stock-aapl/t/${KZ.id}.json`)).body); return a.includes("킴킴") || a.includes("내 답글"); });
+await T("이전 판도 지워짐", 0, async () => (await call("POST", "/v1/admin/item", { admin: true, body: { item: KY.id } })).body.edits.length);
+await T("내 정보 별명 없음", null, async () => (await call("GET", "/v1/me", { uid: "kim" })).body.nick);
+await T("그 별명 남이 쓸 수 있음", 200, async () => st(await nick("lee", "킴킴")));
+await T("정지된 사람은 탈퇴 뒤에도 정지", 403, async () => { await call("DELETE", "/v1/me", { uid: "carl" }); await nick("carl", "칼칼"); return st(await post("carl")); });
+await T("운영자 계정 탈퇴 막힘", 400, async () => st(await call("DELETE", "/v1/me", { uid: OWNER })));
+
 // 결과 표
 let fail = 0, last = "";
 for (const r of rows) {

@@ -416,6 +416,20 @@ CSS = """<style>
 .cv-rules li{display:flex;align-items:flex-start;gap:7px;margin:0 0 11px;padding-left:7px;font-size:19px;line-height:28px;color:#333;}
 .cv-rules li::before{content:"";flex:none;width:3px;height:3px;margin-top:12px;border-radius:50%;background:#111;}
 .cv-rules-sub{margin:15px 0 0;font-size:13px;line-height:19px;color:#6B7280;}
+.comments .cv-edited{margin-left:4px;font-family:var(--report-font);}   /* 수정됨 = 날짜와 같은 크기 · 색(11-29) */
+.comments .cv-pop-mine{display:flex;gap:8px;}
+.cv-redit textarea{display:block;width:100%;box-sizing:border-box;min-height:96px;margin:6px 0 0;padding:10px 12px;border:1px solid #E2E8F0;border-radius:8px;font:inherit;font-size:16px;line-height:24px;color:#333;resize:vertical;}
+.cv-redit .cm-foot-btns{display:flex;justify-content:flex-end;gap:8px;margin:8px 0 0;}
+.cv-redit .cm-cancel{margin:0;padding:8px 20px;background:#fff;border:1px solid #E2E8F0;border-radius:8px;font:inherit;font-size:16px;line-height:24px;color:#6B7280;cursor:pointer;}
+.cv-redit .cm-submit{margin:0;padding:8px 20px;background:#fff;border:1px solid #111;border-radius:8px;font:inherit;font-size:16px;line-height:24px;font-weight:700;color:#111;cursor:pointer;}
+.cv-rules-link{margin:12px 0 0;font-size:13px;line-height:19px;}
+.cv-rules-link a{color:#6B7280;text-decoration:none;}
+.rl-h{margin:28px 0 8px;font-size:17px;line-height:25px;font-weight:700;color:#111;}
+.rl-h:first-of-type{margin-top:8px;}
+.rl-page .cv-rules li{font-size:16px;line-height:26px;}
+.rl-page .cv-rules li::before{margin-top:11px;}
+.rl-page .cv-rules-sub{margin:4px 0 0;}
+.rl-page .rl-tel a{color:#7C3AED;text-decoration:none;}
 .cv-rules-sub a{color:#6B7280;text-decoration:underline;text-underline-offset:3px;}
 </style>"""
 
@@ -618,13 +632,15 @@ CSS = CSS.replace("</style>", stk_css() + "</style>", 1)
 TITLES = {   # 목업 목록에 보이는 이름
     "mock_comments_member.html": "댓글 보기 — 로그인 뒤 · 점 세 개 = 신고 (시황 글에서)",
     "mock_comments_guest.html": "댓글 보기 — 로그인 전 · 연필 = 로그인 창 (시황 글에서)",
-    "mock_comments_thread.html": "댓글 글 화면 · 답글 · 스티커 붙은 모습 (로그인 뒤)",
+    "mock_comments_thread.html": "댓글 글 화면 · 답글 · 스티커 붙은 모습 · 내 답글 수정 (로그인 뒤)",
     "mock_comments_thread-guest.html": "댓글 글 화면 (로그인 전)",
     "mock_comments_first.html": "댓글 처음 쓸 때 · 프로필 만들기 · 운영 원칙",
     "mock_comments_write.html": "글쓰기 — 처음 들어왔을 때(빈 화면)",
     "mock_comments_write-filled.html": "글쓰기 — 글 · 스티커 · 종목을 넣은 모습",
     "mock_comments_toasts.html": "알림창(토스트) 모음 — 문장 줄바꿈 보기",
     "mock_comments_write-notitle.html": "글쓰기 — 제목 없이 등록하기를 눌러 보기(알림창)",
+    "mock_comments_write-edit.html": "글 수정 — 내 글 점 세 개 → 수정 (글쓰기 화면 그대로)",
+    "mock_comments_rules.html": "토론 운영 원칙 페이지",
     "mock_comments_profile.html": "댓글 내 프로필",
     "mock_comments_characters.html": "Newfact 캐릭터 소개 — 10명 · 보는 칸 · 쓴 글 (댓글의 왕관 · 이름을 누르면 여기로)",
 }
@@ -666,18 +682,20 @@ def avatar_tag(name):
     return f'<a class="cv-char-av" href="{CHAR_PAGE}#{name}" aria-label="{esc(name)} 소개">{avatar(name)}</a>' if name in CHAR else avatar(name)
 
 
-def head(name, when, key, member, date=True, mine=False):
-    """이름 줄 — 사진 · 이름 · (오른쪽) 날짜 · 점 세 개(신고, 내 글은 삭제). 로그인 전에는 점 세 개가 로그인 창을 연다."""
+def head(name, when, key, member, date=True, mine=False, edited=False):
+    """이름 줄 — 사진 · 이름 · (오른쪽) 날짜 · 점 세 개(신고, 내 글은 수정 · 삭제). 로그인 전에는 점 세 개가 로그인 창을 연다.
+    edited = 고친 글 → 날짜 옆 작은 회색 `수정됨`(11-29 사용자: 글 · 답글 수정 됨)."""
     owner = name == "owner"
-    menu = "" if owner else (f'<button class="cv-menu" type="button" aria-label="{"삭제" if mine else "신고"}" data-menu="{key}"'
+    menu = "" if owner else (f'<button class="cv-menu" type="button" aria-label="{"수정 · 삭제" if mine else "신고"}" data-menu="{key}"'
                              f'{"" if member else " data-need-login"}>{DOTS}</button>')
     return (f'<div class="cv-head">{avatar_tag(name)}{name_tag(name)}'
-            + (f'<span class="cm-date">{when}</span>' if date else '<span class="cm-date"></span>') + f'{menu}</div>')
+            + (f'<span class="cm-date">{when}{"<span class=cv-edited>수정됨</span>" if edited else ""}</span>' if date else '<span class="cm-date"></span>') + f'{menu}</div>')
 
 
 def menu_box(key, mine):
     if mine:
-        return f'<div class="cv-pop" data-menu-box="{key}" hidden><button class="cm-btn" type="button">삭제</button></div>'
+        return (f'<div class="cv-pop cv-pop-mine" data-menu-box="{key}" hidden><button class="cm-btn" type="button" data-edit="{key}">수정</button>'
+                '<button class="cm-btn" type="button">삭제</button></div>')   # 내 글 = 수정 · 삭제(11-29 사용자)
     # 신고 = 시안 C 확정(11-28 사용자): 이유 고르기 없음 — 안내 한 줄 + 취소 · 신고하기. 이유 칩(REASONS)은 쓰지 않는다
     return (f'<div class="cv-pop rp rp-c" data-menu-box="{key}" hidden><div class="cv-pop-h">{SIREN}이 댓글을 신고할까요?</div>'
             '<p class="rp-note">신고가 3번 쌓이면 자동으로 가려지고, 운영자가 확인합니다.</p>'
@@ -842,7 +860,7 @@ def thread_page(member, as_page=False):
         if not who:
             rows += hidden_row()
             continue
-        rows += (f'<li class="cv-item">{head(who, rwhen, f"r{k}", member, mine=who == ME)}<p class="cv-text">{rich(rtext)}</p>{extras(rtext)}'
+        rows += (f'<li class="cv-item">{head(who, rwhen, f"r{k}", member, mine=who == ME, edited=who == ME)}<p class="cv-text">{rich(rtext)}</p>{extras(rtext)}'
                  f'<div class="cv-foot">{reacts(who + rtext, member)}</div>'
                  f'{menu_box(f"r{k}", who == ME) if member and who != "owner" else ""}</li>')
     inner = (f'<div class="comments is-open cc-page">{post}'
@@ -910,6 +928,7 @@ def write_full(left):
             f'<div class="cv-tools cv-wtools"><button class="cv-tool" type="button" data-tool="sym">{CHART}종목 붙이기</button>'   # 스티커 버튼은 글 칸 안 스티커 줄 `더보기` 로(11-29)
             f'<span class="cv-wmeta">오늘 남은 댓글 {left}개<i aria-hidden="true"></i><span data-wcount>0 / 2000</span></span></div>'   # 같은 줄 오른쪽 = 오늘 남은 댓글 | 글자 수(11-29)
             '<p class="cv-err" data-werr hidden>오픈채팅 · 텔레그램 주소와 연락처는 올릴 수 없습니다. 지우고 다시 등록해 주세요.</p>'
+            '<p class="cv-rules-link"><a href="mock_comments_rules.html">운영 원칙</a></p>'   # 작은 회색 링크 하나(11-29 운영원칙 페이지 연결 세 곳 중 하나)
             f'<div class="cv-panel" data-panel="sym" hidden><input class="cv-in" data-symq placeholder="종목 이름 · 코드" aria-label="종목 찾기" style="margin:0 0 4px;">{syms}'
             '<p class="cv-hint" data-symnone hidden>찾는 종목이 없습니다.</p></div>'
             f'{cards}</div></div>')
@@ -946,7 +965,7 @@ def windows(member, first):
                     '<ul class="cv-rules"><li>다른 사람 · 회사를 사칭하거나 헐뜯는 글</li><li>거짓 정보 · 시세를 움직이려는 글</li>'
                     '<li>욕설 · 혐오 표현</li><li>광고 · 리딩방 권유 · 오픈채팅과 연락처</li></ul>'
                     '위 글은 올릴 수 없습니다. 신고가 3번 쌓이면 자동으로 가려지고, 되풀이하면 글쓰기가 정지됩니다.'
-                    '<p class="cv-rules-sub">사안에 따라 법적 책임이 따를 수 있습니다. <a href="#">자세한 운영 원칙 보기</a></p>'
+                    '<p class="cv-rules-sub">사안에 따라 법적 책임이 따를 수 있습니다. <a href="mock_comments_rules.html">자세한 운영 원칙 보기</a></p>'
                     '<div class="cv-btns"><button class="cv-yes" type="button" data-go="pset">확인</button></div>')
         out += ask + rules + profile_set()
     else:
@@ -992,6 +1011,10 @@ if(fab)fab.addEventListener('click',function(){openWin(fab.hasAttribute('data-gu
 qa('[data-menu]').forEach(function(b){if(b.hasAttribute('data-need-login'))return;b.addEventListener('click',function(){var x=q('[data-menu-box="'+b.getAttribute('data-menu')+'"]');if(x)x.hidden=!x.hidden;});});
 qa('[data-pick]').forEach(function(b){b.addEventListener('click',function(){var box=b.closest('.cv-pop');qa('[data-pick]',box).forEach(function(x){x.classList.remove('is-on');});b.classList.add('is-on');});});
 qa('[data-report-go]').forEach(function(b){b.addEventListener('click',function(){b.closest('.cv-pop').innerHTML='<p class=\\"cv-done\\">신고를 받았습니다. 같은 댓글에 신고가 3번 쌓이면 자동으로 가리고 운영자가 확인합니다.</p>';});});
+qa('[data-edit]').forEach(function(b){b.addEventListener('click',function(){var li=b.closest('.cv-item'),p=q('.cv-text',li);b.closest('.cv-pop').hidden=true;if(!p||q('.cv-redit',li))return;   /* 답글 수정 = 그 자리 칸(11-29) */
+var f=document.createElement('div');f.className='cv-redit';var t=document.createElement('textarea');t.maxLength=2000;t.value=p.textContent;f.appendChild(t);var bs=document.createElement('div');bs.className='cm-foot-btns';bs.innerHTML='<button class="cm-cancel" type="button">취소</button><button class="cm-submit" type="button">수정</button>';f.appendChild(bs);p.hidden=true;p.parentNode.insertBefore(f,p.nextSibling);t.focus();
+q('.cm-cancel',f).addEventListener('click',function(){f.remove();p.hidden=false;});
+q('.cm-submit',f).addEventListener('click',function(){var v=t.value.trim();if(!v){say('내용을 입력해 주세요.');return;}if(BAD.test(v)){say('오픈채팅 · 텔레그램 주소와 연락처는 올릴 수 없습니다.');return;}var keep=qa('img',p);p.textContent=v;keep.forEach(function(x){p.appendChild(x);});f.remove();p.hidden=false;var d=q('.cm-date',li);if(d&&!q('.cv-edited',d)){var e=document.createElement('span');e.className='cv-edited';e.textContent='수정됨';d.appendChild(e);}say('수정했습니다.','ok');});});});
 qa('.rp-cancel').forEach(function(b){b.addEventListener('click',function(){b.closest('.cv-pop').hidden=true;});});
 qa('[data-report-send]').forEach(function(b){b.addEventListener('click',function(){if(!q('[data-pick].is-on',b.closest('.cv-pop'))){say('신고하는 이유를 골라 주세요.');return;}b.closest('.cv-pop').innerHTML='<p class=\\"cv-done\\">신고를 받았습니다. 같은 댓글에 신고가 3번 쌓이면 자동으로 가리고 운영자가 확인합니다.</p>';});});
 var of=q('[data-open-rform]');if(of)of.addEventListener('click',function(){of.style.display='none';q('[data-rform]').hidden=false;q('[data-ta]').focus();});
@@ -1058,8 +1081,8 @@ if(wa){var chk=window.cvChk=function(){var t=wtext();q('[data-wcount]').textCont
 window.noGuide=noGuide;function noGuide(){var w=q('[data-win="write"]');if(w.classList.contains('is-typed'))return;w.classList.add('is-typed');wt.setAttribute('placeholder','');}   /* 칸을 누르면(입력 전) 제목 · 글 칸 안내 둘 다 지움(다시 비워도 안 나옴, 11-29) */
 wt.addEventListener('focus',noGuide);wa.addEventListener('focus',noGuide);wa.addEventListener('pointerdown',noGuide);   /* 누르는 순간(입력 전) 안내 지움(11-29) */
 wt.addEventListener('input',function(){noGuide();chk();});wa.addEventListener('input',function(){noGuide();chk();});wa.addEventListener('paste',function(e){e.preventDefault();document.execCommand('insertText',false,(e.clipboardData||window.clipboardData).getData('text'));});
-ws.addEventListener('click',function(){if(!wt.value.trim()){say('제목을 입력해 주세요.');wt.focus();return;}if(!wtext().trim()){say('내용을 입력해 주세요.');wa.focus();return;}if(BAD.test(wt.value+' '+wa.textContent)){we.textContent='오픈채팅 · 텔레그램 주소와 연락처는 올릴 수 없습니다. 지우고 다시 등록해 주세요.';we.hidden=false;return;}var w=q('[data-win="write"]');var cx=q('[data-win-close]',w);if(cx)cx.click();say('등록했습니다.','ok');   /* 등록 = 글쓰기 닫고 · 앞에 캐릭터(상승이 폰 들고 웃는 컷 up_buy, 11-29) 알림창(11-29, 옛 브라우저 경고창) */});}
-var demo=document.body.getAttribute('data-demo');if(demo==='write-notitle'){openWin('write');wa.textContent='외국인이 많이 샀다던데 내일도 이어질지 궁금합니다 ';wrange=null;putStk('mid_question');wa.blur();chk();}if(demo==='write'){openWin('write');}if(demo==='write-filled'){openWin('write');wt.value='하이닉스 오늘 왜 이렇게 올랐나요';attach('sym',q('template[data-card="000660"]').innerHTML);wa.textContent='외국인이 많이 샀다던데 내일도 이어질지 궁금합니다 ';wrange=null;putStk('up_surprised');putStk('mid_question');wa.blur();chk();}
+ws.addEventListener('click',function(){if(!wt.value.trim()){say('제목을 입력해 주세요.');wt.focus();return;}if(!wtext().trim()){say('내용을 입력해 주세요.');wa.focus();return;}if(BAD.test(wt.value+' '+wa.textContent)){we.textContent='오픈채팅 · 텔레그램 주소와 연락처는 올릴 수 없습니다. 지우고 다시 등록해 주세요.';we.hidden=false;return;}var w=q('[data-win="write"]');var cx=q('[data-win-close]',w);if(cx)cx.click();say(window.CV_EDIT?'수정했습니다.':'등록했습니다.','ok');   /* 등록 = 글쓰기 닫고 · 앞에 캐릭터(상승이 폰 들고 웃는 컷 up_buy, 11-29) 알림창(11-29, 옛 브라우저 경고창) */});}
+var demo=document.body.getAttribute('data-demo');if(demo==='write-notitle'){openWin('write');wa.textContent='외국인이 많이 샀다던데 내일도 이어질지 궁금합니다 ';wrange=null;putStk('mid_question');wa.blur();chk();}if(demo==='write'){openWin('write');}if(demo==='write-edit'){window.CV_EDIT=1;var ww=q('[data-win="write"]');q('.cv-bar-t',ww).textContent='글 수정';ws.textContent='수정하기';q('.cv-where',ww).textContent='11.18 증시 시황에 쓴 댓글';q('.cv-wmeta',ww).innerHTML='<span data-wcount>0 / 2000</span>';openWin('write');noGuide();wt.value='미국 물가 발표는 언제 반영되나요?';wa.textContent='내일 미국 물가 발표가 있던데 한국 장에는 모레 반영되는 건가요? ';wrange=null;putStk('up_wonder');wa.blur();chk();}   /* 글 수정 = 글쓰기 화면 그대로 · 제목 `글 수정` · 버튼 `수정하기` · 오늘 남은 댓글 뺌(수정은 하루 수에 안 셈, 11-29) */if(demo==='write-filled'){openWin('write');wt.value='하이닉스 오늘 왜 이렇게 올랐나요';attach('sym',q('template[data-card="000660"]').innerHTML);wa.textContent='외국인이 많이 샀다던데 내일도 이어질지 궁금합니다 ';wrange=null;putStk('up_surprised');putStk('mid_question');wa.blur();chk();}
 })();</script>"""
 
 
@@ -1764,6 +1787,79 @@ def build_chars(name):
     write_out(name, p)
 
 
+# ── 토론 운영 원칙 페이지(11-29) ──────────────────────────────────────────────
+# 네이버 증권 종목토론방 운영원칙을 견주어 우리 규칙(Worker infra/board · 기획 댓글-토론방-기획.md)대로 씀.
+# 연결 = 처음 쓸 때 운영 원칙 창 · 글쓰기 창 작은 회색 링크 · 가림 · 정지 알림. 토론 화면에 안내 상자는 두지 않는다(헌법 제12조).
+# 문의 메일 주소는 공개 저장소에 두지 않는다(헌법 제11조) — 블로그 고정 페이지로 옮길 때 넣는다.
+# 면책(투자 판단 책임) 문장은 블로그 공통 푸터에 있으므로 여기 넣지 않는다.
+RULES = [
+    ("글과 답글", [
+        "구글로 로그인하고 별명을 정하면 쓸 수 있습니다.",
+        "글과 답글은 합쳐서 하루 30개, 좋아요 · 싫어요는 하루 30번까지입니다. 한국 시간 자정에 다시 채워집니다. 글을 올린 뒤 20초 안에는 다음 글을 올릴 수 없습니다.",
+        "좋아요 · 싫어요는 글마다 한 번 누를 수 있고, 내 글에도 누를 수 있습니다.",
+        "내 글과 답글은 언제든 고칠 수 있습니다. 고친 글은 날짜 옆에 ‘수정됨’이 붙습니다.",
+        "고치기 전 내용은 신고를 확인할 때 쓰려고 운영자만 볼 수 있게 보관합니다. 신고로 가려진 글은 확인이 끝날 때까지 고칠 수 없습니다.",
+        "지운 글은 되살릴 수 없습니다. 답글이 달린 글을 지우면 ‘삭제된 글입니다’로 남습니다.",
+        "탈퇴하면 쓴 글과 답글이 모두 지워집니다.",
+        "욕설은 ○○○로 바뀌어 올라갑니다.",
+        "인터넷 주소, 오픈채팅 · 텔레그램 주소, 전화번호는 올릴 수 없습니다.",
+    ], None),
+    ("올릴 수 없는 글", [
+        "특정 종목을 홍보하거나 리딩방 · 유료 투자 상담으로 이끄는 글",
+        "토론과 상관없는 광고",
+        "같은 글을 잇달아 올리거나 여러 곳에 똑같이 올리는 글",
+        "뉴스 기사를 그대로 옮긴 글",
+        "다른 사람이나 회사를 사칭하거나 헐뜯는 글, 남의 개인정보를 담은 글",
+        "거짓 정보로 시세를 움직이려는 글",
+    ], "위 글은 알리지 않고 지울 수 있습니다. 뉴스 기사를 그대로 옮긴 글은 언론사가 저작권을 이유로 게시 중단을 요청할 수 있습니다. "
+       "거짓 정보로 시세를 움직이는 일은 자본시장과 금융투자업에 관한 법률 제176조 · 제178조에 따라 처벌받을 수 있습니다."),
+    ("프로필", [
+        "별명은 한글 · 영문 · 숫자 2~12자이고, 다른 회원과 겹칠 수 없습니다. 30일에 한 번 바꿀 수 있습니다.",
+        "운영자로 보이는 별명과 욕설이 든 별명은 쓸 수 없습니다.",
+        "소개는 100자까지 쓸 수 있고, 언제든 고칠 수 있습니다.",
+        "댓글에는 구글 이름과 사진 대신 별명과 고른 그림이 보입니다.",
+    ], None),
+    ("신고와 가림", [
+        "글 오른쪽 점 세 개를 누르면 신고할 수 있습니다.",
+        "신고가 3번 쌓인 글은 자동으로 가려지고, 운영자가 확인한 뒤 되살리거나 지웁니다.",
+    ], None),
+    ("권리 침해 신고", [
+        "내 명예를 훼손하거나 나를 사칭한 글, 내 글을 허락 없이 옮긴 글은 글 주소와 이유를 적어 Newfact 문의 메일로 보내 주세요.",
+        "받은 글은 정보통신망 이용촉진 및 정보보호 등에 관한 법률 제44조의2에 따라 최대 30일 동안 가려 두고 확인합니다.",
+    ], None),
+    ("이용 제한", [
+        "운영 원칙을 어기면 횟수와 정도에 따라 경고, 7일 정지, 영구 정지 순서로 이용이 제한됩니다.",
+        "정도가 심하면 횟수와 상관없이 바로 정지될 수 있습니다.",
+        "정지된 동안에는 글 · 답글 쓰기, 고치기, 좋아요 · 싫어요를 할 수 없습니다. 읽기는 그대로 됩니다.",
+        "탈퇴했다가 다시 가입해도 정지는 풀리지 않습니다.",
+    ], None),
+]
+RULES_TEL = [("금융감독원 불공정거래 신고", FSS_URL, "국번 없이 1332"),
+             ("한국거래소 불공정거래 신고", "https://www.krx.co.kr", "1577-3360")]
+
+
+def rules_page():
+    secs = ""
+    for h, items, sub in RULES:
+        secs += (f'<h2 class="rl-h">{esc(h)}</h2><ul class="cv-rules">' + "".join(f"<li>{esc(t)}</li>" for t in items) + "</ul>"
+                 + (f'<p class="cv-rules-sub">{esc(sub)}</p>' if sub else ""))
+    tel = "".join(f'<li class="rl-tel"><a href="{u}" target="_blank" rel="noopener">{esc(n)}</a>&nbsp;{esc(t)}</li>' for n, u, t in RULES_TEL)
+    secs += f'<h2 class="rl-h">불공정 거래가 의심될 때</h2><ul class="cv-rules">{tel}</ul>'
+    mark = '<span data-title-back="mock_comments_write.html" data-title-back-label="돌아가기" hidden></span>'
+    return f'<div data-design="2" class="rl-page" style="font-family:var(--report-font);">{mark}{secs}</div>'
+
+
+def build_rules(name):
+    p = open(BASE, encoding="utf-8").read()
+    p = re.sub(r'(<h3 class="post-title">)[^<]*(</h3>)', lambda m: m.group(1) + "토론 운영 원칙" + m.group(2), p, count=1)
+    op = '<div class="post-body entry-content">'
+    a = p.index(op) + len(op)
+    e = p.index('</div><div class="post-share-buttons', a)
+    p = p[:a] + CSS + rules_page() + p[e:]
+    p = re.sub(r"<title>[^<]*</title>", f"<title>{TITLES[name]} — 목업</title>", p, count=1)
+    write_out(name, p)
+
+
 def main():
     os.makedirs(os.path.join(OUT, "stickers"), exist_ok=True)
     for _, ks in STICKERS:   # 스티커 줄에 든 컷만 course/chars 에서 사본 · 차트 읽기 캐릭터 9컷(11-28 추가)은 chart-talk/chars 에서
@@ -1779,6 +1875,8 @@ def main():
     build("mock_comments_write.html", demo="write")   # 처음 들어왔을 때 = 전부 빈칸(11-29)
     build("mock_comments_write-filled.html", demo="write-filled")   # 글 · 스티커 · 종목을 넣은 모습
     build("mock_comments_write-notitle.html", demo="write-notitle")   # 제목 없이 등록하기 누른 뒤(11-29)
+    build("mock_comments_write-edit.html", demo="write-edit")   # 내 글 수정(11-29)
+    build_rules("mock_comments_rules.html")   # 운영 원칙 페이지(11-29)
     toast_gallery()   # 알림창 모음(11-29)
     build("mock_comments_profile.html", demo="profile")
     build_chars("mock_comments_characters.html")

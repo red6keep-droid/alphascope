@@ -16,10 +16,14 @@
 | `POST /v1/react` `{item, v: 'up'│'down'│null}` | 좋아요 · 싫어요 · 바꾸기 · 취소 |
 | `POST /v1/report` `{item, why: ad│abuse│privacy│false│etc}` | 신고(3명이면 바로 가림) |
 | `DELETE /v1/item` `{item}` | 내 글 · 답글 지우기(주인은 모두) |
+| `PUT /v1/item` `{item, text, title?(글만), sym?}` | 내 글 · 답글 고치기(이전 판 보관 · 가려진 글 X · 같은 글 20초 간격 · 하루 수 안 셈) → 파일에 `edited` |
+| `DELETE /v1/me` | 탈퇴 = 내 글 · 답글 · 별명 · 표 기록 지움(제재는 남김). `pending` > 0 이면 `POST /v1/me/drain` 을 0 될 때까지 |
 | `GET /v1/me?key=` | 별명 · 남은 수 · 그 자리 내 표 |
 | `GET /v1/me/items?before=` | 내가 쓴 글 20개씩 |
 | `PUT /v1/profile` `{nick?, intro?}` | 별명(2~12자 · 30일 · 겹침 금지) · 소개 100자 |
-| `/v1/admin/new?since=` · `hidden` · `reply` · `remove` · `hide` · `restore` · `ban` · `import` | 운영(ADMIN_KEY) — 댓글 봇 · 운영 콘솔 |
+| `/v1/admin/new?since=` · `hidden` · `reply` · `remove` · `hide` · `restore` · `ban` · `item` · `flush` · `import` | 운영(ADMIN_KEY) — 댓글 봇 · 운영 콘솔. `ban {uid, level: warn│days│perm│off, days?}` = 경고 · 기간 정지(기본 7일) · 영구 · 풀기, `item {item}` = 지금 판 · 이전 판 · 신고 시각 |
+
+욕설은 막지 않고 `○○○` 로 바꿔 싣는다(`src/words.js`, 별명은 거절).
 
 열쇠 = `stock-{티커 소문자}` · `p-{고정 페이지 주소 이름}` · `post-{글 주소 이름}` · `market-kr` · `market-us` · `kr-report` (Blogger 글 번호 쓰지 않음 — 앱 대비).
 오류 = `{error: 코드, message: 독자에게 보일 문장}` + 상태 번호(400 · 401 · 403 · 404 · 409 · 429).
@@ -27,7 +31,7 @@
 ## 시험
 
 ```sh
-cd infra/board && sh test/run.sh     # 로컬 D1 · R2 로 88경우(2026-11-22 전부 맞음)
+cd infra/board && sh test/run.sh     # 로컬 D1 · R2 로 133경우(2026-11-29 전부 맞음)
 ```
 
 ## 처음 만들기 (red6 계정)
@@ -35,6 +39,7 @@ cd infra/board && sh test/run.sh     # 로컬 D1 · R2 로 88경우(2026-11-22 �
 ```sh
 npx wrangler d1 create newfact-board                 # 나온 id → wrangler.toml database_id
 npx wrangler d1 execute newfact-board --remote --file schema.sql
+# 이미 schema.sql 을 건 D1 이면 대신: --file migrations/2026-11-29-edit-sanction.sql
 npx wrangler r2 bucket create newfact-board
 npx wrangler secret put ADMIN_KEY                    # 32자 넘는 무작위 값 — 댓글 봇 · 운영 콘솔 비밀값에도
 npx wrangler deploy                                  # api.newfact.app 연결(custom_domain)

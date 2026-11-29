@@ -20,7 +20,8 @@ CREATE TABLE IF NOT EXISTS items (
   down      INTEGER NOT NULL DEFAULT 0,
   replies   INTEGER NOT NULL DEFAULT 0,
   hidden    INTEGER NOT NULL DEFAULT 0, -- 신고 3명 · 운영자
-  deleted   INTEGER NOT NULL DEFAULT 0
+  deleted   INTEGER NOT NULL DEFAULT 0,
+  edited    INTEGER                     -- 마지막으로 고친 때(ms) — 화면 `수정됨`
 );
 CREATE INDEX IF NOT EXISTS items_key_seq ON items (key, seq) WHERE kind = 'post';
 CREATE INDEX IF NOT EXISTS items_parent ON items (parent) WHERE kind = 'reply';
@@ -61,10 +62,29 @@ CREATE TABLE IF NOT EXISTS users (
   rday    INTEGER NOT NULL DEFAULT 0,
   rn      INTEGER NOT NULL DEFAULT 0,   -- 그날 좋아요 · 싫어요 수(30)
   last    INTEGER NOT NULL DEFAULT 0,   -- 마지막 글 ms(20초 간격)
-  banned  INTEGER NOT NULL DEFAULT 0
+  banned  INTEGER NOT NULL DEFAULT 0,   -- 영구 정지
+  ban_until INTEGER NOT NULL DEFAULT 0, -- 기간 정지 끝(ms)
+  warns   INTEGER NOT NULL DEFAULT 0    -- 경고 수
 );
 
 CREATE TABLE IF NOT EXISTS nicks (
   nick TEXT PRIMARY KEY,                -- 대소문자 구분 없이 겹침 금지 → 소문자로 저장
   uid  TEXT NOT NULL
+);
+
+-- 고치기 전 판(2026-11-29) — 운영자만 본다. 신고 · 임시조치 확인은 신고 때 판으로. 탈퇴하면 지운다
+CREATE TABLE IF NOT EXISTS post_edits (
+  item  TEXT NOT NULL,
+  title TEXT,
+  text  TEXT NOT NULL,
+  sym   TEXT,
+  at    INTEGER NOT NULL,               -- 이 판이 바뀐 때(ms) = 이 판은 그 전까지 보였음
+  PRIMARY KEY (item, at)
+);
+
+-- 다시 만들 글 파일(탈퇴로 여러 글이 한꺼번에 바뀔 때) — 나눠서 비운다
+CREATE TABLE IF NOT EXISTS stale (
+  post TEXT PRIMARY KEY,
+  key  TEXT NOT NULL,
+  seq  INTEGER
 );

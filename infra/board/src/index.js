@@ -7,6 +7,10 @@
 // 로그인 = Firebase ID 토큰(Authorization: Bearer). 쿠키를 쓰지 않아 앱에서도 같다.
 // 규칙(Firestore 새 판 73경우를 옮김): 별명 · 제목 40 · 내용 2,000 · 20초 · 하루 글 30 · 반응 30(한국 자정) · 링크 · 연락처 막기 ·
 //   한 사람 한 표 · 신고 한 번(3명이면 바로 가림) · 쓰기 정지.
+// 11-29 더함(운영원칙): 글 · 답글 수정(이전 판 보관 · 가려진 글은 못 고침) · 욕설 ○○○ · 제재 단계(경고 · 기간 정지 · 영구) ·
+//   탈퇴 = 내 글 · 답글 모두 지움(파일은 stale 표로 나눠 다시 만듦).
+
+import { mask, hasBad } from "./words.js";
 
 const enc = new TextEncoder();
 const DAY = 86400e3;
@@ -101,7 +105,7 @@ function str(v, name, min, max) {
 }
 function clean(s) {
   if (BLOCK_RE.test(s)) fail(400, "link", "오픈채팅 · 텔레그램 주소와 연락처, 인터넷 주소는 올릴 수 없습니다.");
-  return s;
+  return mask(s);   // 욕설은 막지 않고 ○○○ 로 바꿔 싣는다
 }
 const keyOk = (k) => (typeof k === "string" && KEY_RE.test(k) ? k : fail(400, "key", "쓸 수 없는 자리입니다."));
 const idOk = (v) => (typeof v === "string" && ID_RE.test(v) ? v : fail(400, "id", "없는 글입니다."));
@@ -115,11 +119,18 @@ async function body(req) {
 async function userRow(env, uid) {
   return (await env.DB.prepare("SELECT * FROM users WHERE uid = ?").bind(uid).first()) || null;
 }
+const kstDate = (ms) => { const d = new Date(ms + KST); return `${d.getUTCMonth() + 1}월 ${d.getUTCDate()}일`; };
+// 제재: banned = 영구 정지 · ban_until = 기간 정지 끝(ms) · warns = 경고 수(셈만, 막지 않음)
+function notStopped(u, now) {
+  if (!u) return;
+  if (u.banned) fail(403, "banned", "운영원칙 위반으로 이용이 정지된 계정입니다.");
+  if (u.ban_until > now) fail(403, "suspended", `운영원칙 위반으로 ${kstDate(u.ban_until)}까지 이용이 정지되었습니다.`);
+}
 async function needWriter(env, uid, now, owner) {
   const u = await userRow(env, uid);
   if (owner) return u;
   if (!u || !u.nick) fail(403, "nick", "별명을 먼저 정해 주세요.");
-  if (u.banned) fail(403, "banned", "글쓰기가 정지된 계정입니다.");
+  notStopped(u, now);
   if (u.last && now - u.last < GAP_MS) fail(429, "fast", "20초 뒤에 다시 써 주세요.");
   if (u.day === kstDay(now) && u.n >= LIMIT_WRITES) fail(429, "daily", `하루 ${LIMIT_WRITES}개까지 쓸 수 있습니다.`);
   return u;
@@ -130,7 +141,7 @@ async function bumpWrites(env, uid, now, owner) {
   const d = kstDay(now);
   const r = await env.DB.prepare(
     `UPDATE users SET n = CASE WHEN day = ?1 THEN n + 1 ELSE 1 END, day = ?1, last = ?2
-     WHERE uid = ?3 AND banned = 0 AND nick IS NOT NULL AND last <= ?4 AND (day <> ?1 OR n < ?5)`
+     WHERE uid = ?3 AND banned = 0 AND ban_until <= ?2 AND nick IS NOT NULL AND last <= ?4 AND (day <> ?1 OR n < ?5)`
   ).bind(d, now, uid, now - GAP_MS, LIMIT_WRITES).run();
   if (!r.meta.changes) fail(429, "daily", "잠시 뒤에 다시 써 주세요.");
 }
@@ -145,6 +156,7 @@ function view(row, owner) {
     id: row.id, nick: row.uid === owner ? OWNER_NICK : (row.nick || "회원"), owner: row.uid === owner || undefined,
     text: row.text, created: row.created, up: row.up, down: row.down,
   };
+  if (row.edited) v.edited = row.edited;   // 화면 = 날짜 옆 작은 회색 `수정됨`
   if (row.kind === "post") Object.assign(v, { seq: row.seq, title: row.title, replies: row.replies });
   if (row.sym) v.sym = row.sym;
   if (row.where_url) v.where = { url: row.where_url, label: row.where_label || "" };
@@ -238,8 +250,7 @@ async function react(env, uid, now, b) {
   const item = await env.DB.prepare("SELECT * FROM items WHERE id = ?").bind(idOk(b.item)).first();
   if (!item || item.deleted) fail(404, "gone", "없는 글입니다.");
   const v = b.v === null ? null : (b.v === "up" || b.v === "down" ? b.v : fail(400, "v", "좋아요 · 싫어요만 됩니다."));
-  const u = await userRow(env, uid);
-  if (u && u.banned) fail(403, "banned", "정지된 계정입니다.");
+  notStopped(await userRow(env, uid), now);
   const old = await env.DB.prepare("SELECT v FROM reacts WHERE item = ? AND uid = ?").bind(item.id, uid).first();
   const was = old ? old.v : null;
   if (was === v) fail(409, "same", v ? "이미 눌렀습니다." : "누른 적이 없습니다.");
@@ -247,8 +258,8 @@ async function react(env, uid, now, b) {
     const d = kstDay(now);
     await env.DB.prepare("INSERT INTO users (uid) VALUES (?) ON CONFLICT(uid) DO NOTHING").bind(uid).run();
     const r = await env.DB.prepare(
-      "UPDATE users SET rn = CASE WHEN rday = ?1 THEN rn + 1 ELSE 1 END, rday = ?1 WHERE uid = ?2 AND banned = 0 AND (rday <> ?1 OR rn < ?3)"
-    ).bind(d, uid, LIMIT_REACTS).run();
+      "UPDATE users SET rn = CASE WHEN rday = ?1 THEN rn + 1 ELSE 1 END, rday = ?1 WHERE uid = ?2 AND banned = 0 AND ban_until <= ?4 AND (rday <> ?1 OR rn < ?3)"
+    ).bind(d, uid, LIMIT_REACTS, now).run();
     if (!r.meta.changes) fail(429, "daily", `좋아요 · 싫어요는 하루 ${LIMIT_REACTS}번까지입니다.`);
   }
   const du = (v === "up" ? 1 : 0) - (was === "up" ? 1 : 0);
@@ -280,6 +291,70 @@ async function report(env, uid, now, b) {
   return { item: item.id, reported: true, hidden };
 }
 
+// 수정(11-29): 내 글 · 답글만. 고치기 전 판은 post_edits 에 남긴다(운영자만 봄) —
+// 신고 · 임시조치 · 시세조종 확인은 신고 때 판으로 본다. 가려진 글은 운영자 확인이 끝날 때까지 못 고친다.
+// 횟수 · 기간 제한 없음 · 하루 30개 셈에 안 넣음. 같은 글을 20초 안에 또 고치는 것만 막는다(파일 다시 만들기 몰림 방지).
+async function editItem(env, uid, now, b) {
+  const item = await env.DB.prepare("SELECT * FROM items WHERE id = ?").bind(idOk(b.item)).first();
+  if (!item || item.deleted) fail(404, "gone", "없는 글입니다.");
+  if (item.uid !== uid) fail(403, "not-mine", "내 글만 고칠 수 있습니다.");
+  if (item.hidden) fail(403, "hidden", "가려진 글은 운영자 확인이 끝난 뒤 고칠 수 있습니다.");
+  if (uid !== env.OWNER_UID) notStopped(await userRow(env, uid), now);
+  if (item.edited && now - item.edited < GAP_MS) fail(429, "fast", "20초 뒤에 다시 고쳐 주세요.");
+  const isPost = item.kind === "post";
+  const text = clean(str(b.text, isPost ? "내용" : "답글", 1, 2000));
+  const title = isPost ? clean(str(b.title, "제목", 1, 40)) : null;
+  const sym = b.sym === undefined ? item.sym : (b.sym == null || b.sym === "" ? null : (SYM_RE.test(b.sym) ? b.sym : fail(400, "sym", "종목 코드가 틀렸습니다.")));
+  if (text === item.text && title === item.title && sym === item.sym) {
+    return { item: view(await env.DB.prepare(`${SEL} WHERE i.id = ?`).bind(item.id).first(), env.OWNER_UID), same: true };
+  }
+  const [, r] = await env.DB.batch([
+    env.DB.prepare("INSERT INTO post_edits (item, title, text, sym, at) VALUES (?, ?, ?, ?, ?)").bind(item.id, item.title, item.text, item.sym, now),
+    env.DB.prepare("UPDATE items SET title = ?, text = ?, sym = ?, edited = ? WHERE id = ? AND deleted = 0 AND hidden = 0").bind(title, text, sym, now, item.id),
+  ]);
+  if (!r.meta.changes) fail(409, "changed", "그사이 글이 가려지거나 지워졌습니다.");
+  await refresh(env, await postOf(env, item));
+  return { item: view(await env.DB.prepare(`${SEL} WHERE i.id = ?`).bind(item.id).first(), env.OWNER_UID) };
+}
+
+// 탈퇴(운영원칙 1-4, 11-29): 내 글 · 답글을 모두 지운다(답글 달린 글은 '삭제된 글입니다' 로 남아 남의 답글을 지킨다).
+// 별명 · 소개 · 이전 판 · 내 표 기록도 지운다. 제재 · 하루 수는 남긴다(다시 가입해 정지를 피하지 못하게).
+// 고칠 파일이 많으면 stale 표에 적고 DRAIN 개씩 — 남은 수를 돌려주면 앱 · 테마가 0 이 될 때까지 다시 부른다.
+const DRAIN = 60;
+async function leave(env, uid) {
+  if (uid === env.OWNER_UID) fail(400, "owner", "운영자 계정은 탈퇴할 수 없습니다.");
+  await env.DB.batch([
+    env.DB.prepare(`INSERT OR IGNORE INTO stale (post, key, seq)
+      SELECT DISTINCT p.id, p.key, p.seq FROM items i JOIN items p ON p.id = CASE WHEN i.kind = 'post' THEN i.id ELSE i.parent END
+      WHERE i.uid = ?1 AND i.deleted = 0`).bind(uid),
+    env.DB.prepare(`UPDATE items SET replies = MAX(0, replies - (SELECT COUNT(*) FROM items r WHERE r.parent = items.id AND r.kind = 'reply' AND r.uid = ?1 AND r.deleted = 0))
+      WHERE id IN (SELECT parent FROM items WHERE uid = ?1 AND kind = 'reply' AND deleted = 0)`).bind(uid),
+    env.DB.prepare(`UPDATE places SET posts = MAX(0, posts - (SELECT COUNT(*) FROM items WHERE items.key = places.key AND uid = ?1 AND kind = 'post' AND deleted = 0))
+      WHERE key IN (SELECT key FROM items WHERE uid = ?1 AND kind = 'post' AND deleted = 0)`).bind(uid),
+    env.DB.prepare("DELETE FROM post_edits WHERE item IN (SELECT id FROM items WHERE uid = ?)").bind(uid),
+    env.DB.prepare("UPDATE items SET deleted = 1, text = '', title = NULL, sym = NULL WHERE uid = ? AND deleted = 0").bind(uid),
+    env.DB.prepare("DELETE FROM reacts WHERE uid = ?").bind(uid),
+    env.DB.prepare("DELETE FROM nicks WHERE uid = ?").bind(uid),
+    env.DB.prepare("UPDATE users SET nick = NULL, intro = '', nick_at = NULL WHERE uid = ?").bind(uid),
+  ]);
+  return { left: true, pending: await drain(env, DRAIN) };
+}
+// stale 표의 글 파일을 다시 만든다 — 같은 자리 목록 · 같은 묶음은 한 번만
+async function drain(env, max) {
+  const rows = (await env.DB.prepare("SELECT post, key, seq FROM stale LIMIT ?").bind(max).all()).results;
+  if (!rows.length) return 0;
+  const keys = new Set(), chunks = new Map();
+  for (const r of rows) {
+    keys.add(r.key);
+    chunks.set(`${r.key}|${Math.floor((r.seq - 1) / CHUNK)}`, r);
+    await writeThread(env, r.key, r.post);
+  }
+  for (const k of keys) await writeIndex(env, k);
+  for (const r of chunks.values()) await writeChunk(env, r.key, r.seq);
+  await env.DB.batch(rows.map((r) => env.DB.prepare("DELETE FROM stale WHERE post = ?").bind(r.post)));
+  return (await env.DB.prepare("SELECT COUNT(*) AS n FROM stale").first()).n;
+}
+
 async function removeItem(env, uid, b, admin) {
   const item = await env.DB.prepare("SELECT * FROM items WHERE id = ?").bind(idOk(b.item)).first();
   if (!item || item.deleted) fail(404, "gone", "없는 글입니다.");
@@ -299,7 +374,7 @@ async function setProfile(env, uid, now, b) {
   if (b.nick !== undefined && b.nick !== u.nick) {
     nick = typeof b.nick === "string" ? b.nick.trim() : "";
     if (!NICK_RE.test(nick)) fail(400, "nick", "별명은 한글 · 영문 · 숫자 2~12자입니다.");
-    if (RESERVED.includes(nick.toLowerCase())) fail(409, "taken", "쓸 수 없는 별명입니다.");
+    if (RESERVED.includes(nick.toLowerCase()) || hasBad(nick)) fail(409, "taken", "쓸 수 없는 별명입니다.");
     if (u.nick_at && now - u.nick_at < NICK_DAYS * DAY) fail(429, "nick-wait", `별명은 ${NICK_DAYS}일에 한 번 바꿀 수 있습니다.`);
     const taken = await env.DB.prepare("SELECT uid FROM nicks WHERE nick = ?").bind(nick.toLowerCase()).first();
     if (taken && taken.uid !== uid) fail(409, "taken", "이미 쓰는 분이 있는 별명입니다.");
@@ -327,7 +402,7 @@ async function me(env, uid, now, key) {
   const d = kstDay(now);
   const out = {
     uid, nick: uid === env.OWNER_UID ? OWNER_NICK : (u.nick || null), intro: u.intro || "", owner: uid === env.OWNER_UID || undefined,
-    banned: !!u.banned, nick_change_at: u.nick_at ? u.nick_at + NICK_DAYS * DAY : null,
+    banned: !!u.banned, suspended_until: u.ban_until > now ? u.ban_until : null, warns: u.warns || 0, nick_change_at: u.nick_at ? u.nick_at + NICK_DAYS * DAY : null,
     left: { writes: u.day === d ? Math.max(0, LIMIT_WRITES - u.n) : LIMIT_WRITES, reacts: u.rday === d ? Math.max(0, LIMIT_REACTS - u.rn) : LIMIT_REACTS },
   };
   if (key) {
@@ -369,11 +444,29 @@ async function admin(env, req, path, now) {
     await refresh(env, await postOf(env, item));
     return { item: item.id, hidden: !!h };
   }
+  // 제재 단계(운영원칙 3-2): warn = 경고 1회 · days = 기간 정지(기본 7일) · perm = 영구 정지 · off = 풀기. 옛 {on} 도 받는다
   if (path === "/v1/admin/ban") {
     if (typeof b.uid !== "string" || !b.uid) fail(400, "uid", "uid 가 없습니다.");
-    await env.DB.prepare("INSERT INTO users (uid, banned) VALUES (?1, ?2) ON CONFLICT(uid) DO UPDATE SET banned = ?2").bind(b.uid, b.on ? 1 : 0).run();
-    return { uid: b.uid, banned: !!b.on };
+    const level = b.level || (b.on ? "perm" : b.on === false ? "off" : "");
+    const days = Math.max(1, Math.min(365, Number(b.days) || 7));
+    const sets = { warn: "warns = warns + 1", days: `ban_until = ${now + days * DAY}`, perm: "banned = 1", off: "banned = 0, ban_until = 0" }[level];
+    if (!sets) fail(400, "level", "level = warn · days · perm · off");
+    await env.DB.batch([
+      env.DB.prepare("INSERT INTO users (uid) VALUES (?) ON CONFLICT(uid) DO NOTHING").bind(b.uid),
+      env.DB.prepare(`UPDATE users SET ${sets} WHERE uid = ?`).bind(b.uid),
+    ]);
+    const u = await userRow(env, b.uid);
+    return { uid: b.uid, banned: !!u.banned, suspended_until: u.ban_until > now ? u.ban_until : null, warns: u.warns };
   }
+  // 글 하나 자세히(운영 콘솔): 지금 판 · 이전 판들 · 신고(시각) — 신고 때 판 = 신고 시각 뒤 첫 이전 판, 없으면 지금 판
+  if (path === "/v1/admin/item") {
+    const id = idOk(b.item);
+    const item = await env.DB.prepare(`${SEL} WHERE i.id = ?`).bind(id).first() || fail(404, "gone", "없는 글입니다.");
+    const edits = (await env.DB.prepare("SELECT title, text, sym, at FROM post_edits WHERE item = ? ORDER BY at").bind(id).all()).results;
+    const reports = (await env.DB.prepare("SELECT uid, why, created FROM reports WHERE item = ? ORDER BY created").bind(id).all()).results;
+    return { item, edits, reports };
+  }
+  if (path === "/v1/admin/flush") return { pending: await drain(env, DRAIN) };
   // 옛 댓글 옮기기(Firestore → D1) — 제목이 없던 옛 글은 내용 앞 40자를 제목으로
   if (path === "/v1/admin/import") {
     const key = keyOk(b.key);
@@ -418,6 +511,9 @@ async function route(req, env) {
   if (req.method === "POST" && path === "/v1/react") return json(await react(env, uid, now, await body(req)));
   if (req.method === "POST" && path === "/v1/report") return json(await report(env, uid, now, await body(req)));
   if (req.method === "DELETE" && path === "/v1/item") return json(await removeItem(env, uid, await body(req), false));
+  if (req.method === "PUT" && path === "/v1/item") return json(await editItem(env, uid, now, await body(req)));
+  if (req.method === "DELETE" && path === "/v1/me") return json(await leave(env, uid));
+  if (req.method === "POST" && path === "/v1/me/drain") return json({ pending: await drain(env, DRAIN) });
   return fail(404, "none", "없는 주소입니다.");
 }
 
