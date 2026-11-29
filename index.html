@@ -1250,7 +1250,7 @@ body.label-view .reports .section-title { margin-left: 10px; }   /* 글 목록 �
   letter-spacing: -.3px;
   color: var(--ink);
 }
-.post-card-title a:hover { color: var(--accent); }
+.post-card-title a:hover, .post-card-title a:active, .post-card-title a:focus-visible { color: #6D28D9; }   /* 목록 카드 제목 누를 때 = 보라(VIOLET) — 옛 빨강 accent */
 .post-card-snippet, .post-card-snippet p { margin: 0; font-size: 16px; line-height: 1.7; color: var(--gray-500); }
 /* 목록 카드 요약: 테마 JS가 홈 카드와 같은 2줄 요약(.report-columns)으로 바꾼다. 바꾸기 전 · 실패 시 블로거 기본 요약은 2줄에서 자른다 */
 .post-card-snippet:not(.report-columns) { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
@@ -1861,8 +1861,9 @@ html.as-lock, html.as-lock body { overflow: hidden; }
 .as-dn { color: var(--down, #1A73E8); }
 /* 증감 삼각형 = 옆 숫자의 80% 정수 px · 위로 1 */
 .as-tri { position: relative; top: -1px; font-size: 13px; }               /* 문장 16 → 13 */
-.post-card-title .as-tri { font-size: 14px; }   /* 목록 카드 제목 17 → 14 */
-@media (max-width: 680px) { .post-card-title .as-tri { font-size: 11px; } }   /* 폰 제목 14 → 11 */
+.post-card-snippet .as-tri { font-size: 11px; }   /* 목록 요약 16 — ▲ 글리프는 글자 크기의 0.82 높이, 숫자는 0.73 이라 글자 크기 80%(13)면 눈으로 91%. 눈으로 숫자 높이의 80% = 11 */
+.post-card-title .as-tri { font-size: 12px; }   /* 목록 카드 제목 17 → 눈으로 80% = 12 */
+@media (max-width: 680px) { .post-card-title .as-tri { font-size: 10px; } }   /* 폰 제목 14 → 10 */
 .as-grid .as-tri { font-size: 12px; }                                    /* 기간별 등락 15 → 12 */
 .as-bot .as-say .as-tri, .as-bot .as-msg .as-tri { font-size: 12px; }   /* 질문하기 문장 15 → 12 */
 .as-bot .as-grid .as-tri { font-size: 10px; }                            /* 질문하기 기간별 등락 13 → 10 */
