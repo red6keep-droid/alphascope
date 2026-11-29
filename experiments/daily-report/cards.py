@@ -228,12 +228,13 @@ def _ref_marks(ref, pos):
             f'<span style="position:absolute;left:{p:.2f}%;top:-4px;z-index:1;width:2px;height:14px;margin-left:-1px;background:{REF_TICK};"></span>')
 
 
-def range_gauge(low, high, pos_pct, pct_from_high, fmt, tip, title, legend, near_text, marks=None, ref=None):
+def range_gauge(low, high, pos_pct, pct_from_high, fmt, tip, title, legend, near_text, marks=None, ref=None, ends_text=None):
     """1년 범위 막대 — 얇은 막대(최저~최고, 지금까지 연한 파랑) + 지금 위치 점 · 꼬리 · 말풍선(최고 대비 %). 제목 줄은 카드 밖, 막대는 흰 카드.
     fmt = 값 표기 함수. 질문 카드 lines 의 ("html") 항목으로 넣는다.
     tip 이 비면 ? 없음. 최고가가 며칠 전인지는 싣지 않는다.
     marks = [(글자, 위치 %)] — 막대 위 파란 세로 눈금 + 최저 · 최고 아래 줄 글자.
-    ref = (글자, 위치 %) — 비교 시점(5거래일 전) 회색 눈금 + 지금까지 연한 증감 색 구간 + 아래 줄 작은 회색 글자."""
+    ref = (글자, 위치 %) — 비교 시점(5거래일 전) 회색 눈금 + 지금까지 연한 증감 색 구간 + 아래 줄 작은 회색 글자.
+    ends_text = (왼쪽 글자, 오른쪽 글자) — 양 끝 글자를 `최저 · 최고` 대신 (시장 상태판 `고점` · `−25%`, 2026-11-29)."""
     pos = max(0.0, min(100.0, pos_pct))
     near = pct_from_high > -0.5
     text = near_text if near else f"{pct_from_high:.1f}%".replace("-", "−")
@@ -250,7 +251,7 @@ def range_gauge(low, high, pos_pct, pct_from_high, fmt, tip, title, legend, near
     gauge = (f'<span data-range-gauge="1" aria-label="{aria}" style="position:relative;display:block;height:{GAUGE_H}px;">'
              f'{_gauge_tip(pos, text, col, dot, BUBBLE_W_STRONG)}{bar}</span>')
     ends = (f'<span style="display:flex;justify-content:space-between;gap:12px;margin-top:6px;font-size:{dk.TINY};line-height:20px;color:{NOTE};">'
-            f'<span style="white-space:nowrap;">최저 {fmt(low)}</span><span style="white-space:nowrap;">최고 {fmt(high)}</span></span>')
+            f'<span style="white-space:nowrap;">{esc(ends_text[0]) if ends_text else "최저 " + fmt(low)}</span><span style="white-space:nowrap;">{esc(ends_text[1]) if ends_text else "최고 " + fmt(high)}</span></span>')
     # 눈금 글자 = 막대 아래 줄. 가까운 눈금(14% 안)은 한 덩어리 `20일 평균 7,658 · 50일 평균 7,679` (target_gauge 와 같게), 그래도 글자가 겹치면 다음 줄로
     groups = []
     for t, p in sorted(((t, p) for t, p in (marks or []) if t), key=lambda x: x[1]):   # 글자 없는 눈금은 막대 위 선만

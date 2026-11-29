@@ -167,6 +167,26 @@ REC = {   # 지난 기록 한 문장 — 사흘 규칙으로 센 값(results/cyc
 }
 
 
+SCROLL_PX = 640   # 2년 일별 그래프 그림 폭 — 폰에서 넘겨 보기
+SMALL_FS, SMALL_LH, SMALL_NOTE_FS, SMALL_NOTE_LH = 15, 23, 13, 19   # 업계상황 탭 근거 줄 글자(가이드라인 7-1 · tech_signals TABLE_FS · TABLE_LH · WHY_FS)
+
+
+def small_line(text):
+    """작은 글자 문장 한 줄 — 업계상황 탭 근거 줄 글자 15/23."""
+    return f'<span style="display:block;font-size:{SMALL_FS}px;line-height:{SMALL_LH}px;color:#111;">{dk.tint(esc(text))}</span>'
+
+
+def small_rows(html):
+    """질문 카드(cards.question_card) 근거 줄 글자를 업계상황 탭 크기로 — 이름 · 값 18/30 → 15/23 · 뜻 14/20 → 13/19.
+    목업에서만 바꿔 끼움 — 발행 때는 question_card 에 같은 선택지를 넣는다."""
+    import re
+    html = re.sub(r'(<li style="list-style:none;margin:[^"]*?border-top:[^"]*?)font-size:' + re.escape(dk.EMPH_Q) + ';line-height:' + re.escape(dk.LH_EMPH_Q) + ';',
+                  rf'\1font-size:{SMALL_FS}px;line-height:{SMALL_LH}px;', html)
+    html = html.replace(f'<span style="display:block;margin-top:2px;font-size:{dk.TINY};line-height:20px;',
+                        f'<span style="display:block;margin-top:2px;font-size:{SMALL_NOTE_FS}px;line-height:{SMALL_NOTE_LH}px;')
+    return html.replace(f'<span style="font-size:{dk.TINY};color:{dk.NOTE};">(', f'<span style="font-size:{SMALL_NOTE_FS}px;color:{dk.NOTE};">(')   # 이름 옆 괄호 뜻
+
+
 def pct(v, d=1):
     return f"{v * 100:+.{d}f}%".replace("-", "−")
 
@@ -180,34 +200,24 @@ def answer_word(m):
 
 
 def distance_bar(m):
-    """고점에서 얼마나 내려와 있나 — 0 ~ −25% 눈금, −10% 선에서 흔한 범위 | 큰 하락."""
-    d = min(abs(m["depth"]) * 100, 25)
-    x = round(d / 25 * 100, 1)
-    over = abs(m["depth"]) * 100 > 25
-    lab = f"지금 {pct(m['depth'])}" + (" →" if over else "")
-    side = "right:0;" if x > 70 else f"left:{x}%;transform:translateX(-50%);" if x > 12 else "left:0;"
-    return ('<div style="margin:4px 0 2px;">'
-            f'<div style="position:relative;height:22px;"><span style="position:absolute;{side}top:0;white-space:nowrap;font-size:14px;line-height:20px;font-weight:700;color:#111;">{lab}</span></div>'
-            '<div style="position:relative;height:12px;border-radius:6px;overflow:hidden;background:#E2E8F0;">'
-            '<span style="position:absolute;left:40%;right:0;top:0;bottom:0;background:#BFDBFE;"></span></div>'
-            f'<div style="position:relative;height:0;"><span style="position:absolute;left:calc({x}% - 8px);top:-14px;width:16px;height:16px;box-sizing:border-box;border-radius:50%;background:#fff;border:4px solid #111;"></span></div>'
-            f'<div style="position:relative;height:40px;margin-top:6px;font-size:13px;line-height:18px;color:{dk.NOTE};">'
-            '<span style="position:absolute;left:0;top:0;">고점</span>'
-            '<span style="position:absolute;left:40%;top:0;transform:translateX(-50%);">−10%</span>'
-            '<span style="position:absolute;right:0;top:0;">−25%</span>'
-            '<span style="position:absolute;left:0;width:40%;top:20px;text-align:center;color:#334155;font-weight:600;">흔한 범위</span>'
-            '<span style="position:absolute;left:40%;right:0;top:20px;text-align:center;color:#1D4ED8;font-weight:600;">큰 하락</span></div></div>')
+    """고점에서 얼마나 내려와 있나 — 공용 가로 막대 + 말풍선(가이드라인 9절, cards.range_gauge).
+    왼쪽 = 고점 · 오른쪽 = −25%(더 깊으면 10% 단위로 넓힘), 파란 눈금 = −10%(흔한 범위 | 큰 하락). 말풍선 · 점 = 파랑(내림)."""
+    d = m["depth"] * 100
+    far = 25 if d > -25 else int(np.ceil(-d / 10) * 10)
+    pos = min(-d / far * 100, 100)
+    return M.C.range_gauge(0, -far, pos, d, lambda v: f"{v:.0f}%", "", "고점에서 내려온 거리", "", "고점",
+                           marks=[("−10%", 10 / far * 100)], ends_text=("고점", f"−{far}%"))
 
 
 def where_sentence(m, mk):
     nm = "S&P 500은" if mk == "us" else "코스피는"
-    s = f"{nm} 가장 높았던 {md(m['peak_day'])}보다 {abs(m['depth']) * 100:.1f}% 낮습니다. "
+    s = f"{nm} 가장 높았던 {md(m['peak_day'])}보다 {pct(m['depth'])}입니다. "
     if m["cur"] == "상승":
-        s += "고점에서 10% 안쪽으로 내려오는 것은 흔한 범위입니다."
+        s += "고점에서 −10% 안쪽으로 내려온 것은 흔한 범위입니다."
         if m["deep"] < m["depth"] - 0.02:
-            s += f" {md(m['deep_day'])}에는 {abs(m['deep']) * 100:.1f}% 아래까지 내려갔다가 돌아왔습니다."
+            s += f" {md(m['deep_day'])}에는 {pct(m['deep'])}까지 내려왔다가 돌아왔습니다."
     else:
-        s += "고점에서 10% 넘게 내려온 큰 하락입니다."
+        s += "고점에서 −10% 넘게 내려온 것은 큰 하락입니다."
         if m["cur"] == "하락" and m["low_day"] is not None:
             s += f" {md(m['low_day'])}에 가장 낮은 값을 새로 써, 아직 빠지는 중입니다."
         elif m["cur"] == "소강":
@@ -222,13 +232,13 @@ def main_card(mk, m, cr):
     lines = [(where_sentence(m, mk), "plain"), (distance_bar(m), "html")]
     c = m["c"].iloc[-504:]
     line = (m["c"].cummax() * 0.9).reindex(c.index)
-    lab = [f"{d.year % 100:02d}.{d.month:02d}" if (k > 60 and d.month != c.index[k - 1].month and d.month % 3 == 1) else "" for k, d in enumerate(c.index)]
+    lab = [f"{d.year % 100:02d}.{d.month:02d}" if (20 < k < len(c) - 30 and d.month != c.index[k - 1].month and d.month % 2 == 1) else "" for k, d in enumerate(c.index)]   # 두 달마다 — 넘겨 보기 폭(SCROLL_PX)에서 겹치지 않게 · 끝 30거래일 안 이름은 오른쪽 끝에 붙어 앞 이름과 겹쳐 뺌
     lines.append((dk.trend_card(f"최근 2년 {nm} · 고점보다 10% 아래 선", lab,
                                 [(nm, list(c.values), dk.CHART_MAIN, "solid"), ("고점보다 10% 아래 선", list(line.values), dk.CHART_CMP, "guide")],
-                                lambda v: f"{v:,.0f}"), "html"))
-    lines.append(("지난 기록 : " + REC[mk][m["cur"]], "plain"))
+                                lambda v: f"{v:,.0f}", scroll_px=SCROLL_PX), "html"))
+    lines.append((small_line("지난 기록 : " + REC[mk][m["cur"]]), "html"))
     if m["cur"] == "상승":
-        lines.append(("row", "큰 하락으로 보는 선", f"{m['line']:,.0f}", f"고점보다 10% 아래 · 지금보다 {abs(m['to_line']) * 100:.1f}% 아래 · 종가가 사흘 이어서 밑돌 때"))
+        lines.append(("row", "큰 하락까지 남은 거리", pct(m["to_line"]), f"{m['line']:,.0f} 아래로 사흘 이어서 마감하면 큰 하락 · {m['line']:,.0f} = 고점보다 10% 낮은 값"))
     else:
         lines.append(("row", "큰 하락 안에서 지금은", SUB[m["cur"]], "빠지는 중 = 20거래일 안에 가장 낮은 값을 새로 씀 · 멈춤 = 새로 쓰지 않음 · 되오르는 중 = 가장 낮은 값보다 10% 넘게 위"))
         if mk == "us":
@@ -240,7 +250,11 @@ def main_card(mk, m, cr):
     tip = ("지금 하락이 흔한 범위인지 큰 하락인지를, 고점에서 떨어진 거리로 잽니다\n"
            "· 흔한 범위 = 가장 높았던 종가에서 10% 안 · 큰 하락 = 10% 넘게 아래(사흘 이어서)\n"
            "· 오르는 중 · 내리는 중을 말하지 않습니다. 지금 서 있는 곳과, 지난 같은 곳에서 여섯 달 뒤가 어땠는지를 보여 줍니다")
-    return M._qc("고점에서 얼마나 내려왔나?", answer_word(m), "negative" if big else "neutral", dk.DOWN if big else "#111", lines, tip=tip, opened=True)
+    col = dk.DOWN if big else "#111"
+    ans = (f'<span style="display:inline-block;text-align:right;">'
+           f'<span style="display:block;white-space:nowrap;color:{dk.DOWN if m["depth"] < 0 else col};">{esc(pct(m["depth"]))}</span>'
+           f'<span style="display:block;white-space:nowrap;font-size:{dk.TINY};line-height:{dk.LH_TINY};color:{col};">{esc(zone(m))}</span></span>')
+    return M.C.question_card("고점에서 얼마나 내려왔나?", ans, "negative" if big else "neutral", col, lines, tip=tip, opened=True)
 
 
 def outside_card(mk, m, cr, wr, sec):
@@ -252,7 +266,7 @@ def outside_card(mk, m, cr, wr, sec):
     eu = [k for k in ("독일", "유로 50") if fd[k] < -0.10]
     n_down = sum(v < -0.10 for v in fd.values())
     fword = "아시아 함께 하락" if len(asia) >= 3 and not eu else f"{n_down}곳 하락" if n_down else "평온"
-    lines = [("하락이 길어질지를 가른 것은 지난 기록에서 신용이었습니다. 나머지는 지금 값만 싣습니다.", "plain"),
+    lines = [(dk.guide("판정에 쓰는 것", "하락이 길어질지를 가른 것은 지난 기록에서 신용이었습니다. 나머지는 지금 값만 싣습니다.", line=False, in_card=True), "html"),
              ("row", f"{'' if mk == 'us' else '미국 '}신용 (회사채 · 하이일드 금리차)", cword,
               f"회사채 60일 {b60:+.2f}%p · 하이일드 대리 60일 {h60 * 100:+.1f}% (2007년 뒤 아래 {cr['hpct'] * 100:.0f}%)".replace("-", "−")),
              ("row", "해외 증시 (52주 고점 대비)", fword, " · ".join(f"{k} {v * 100:.1f}%".replace("-", "−") for k, v in fd.items()))]
@@ -262,7 +276,7 @@ def outside_card(mk, m, cr, wr, sec):
     lines.append(("row", "전쟁 · 정책 걱정 (지난 5년 중)", f"{wr[0] * 100:.0f} · {wr[1] * 100:.0f} 분위", "지정학 위험 지수 · 경제정책 불확실성 지수, 높음 = 80 분위 넘음"))
     if mk == "kr":
         lines.append(("row", "돈의 흐름", "증시에서 돈이 빠져나가나?", "한국 증시 리포트 수급 탭 카드로 이어집니다"))
-    return M._qc("바깥 사정은?", f"신용 {cword} · {fword}", "neutral", "#111", lines, opened=False)
+    return small_rows(M._qc("바깥 사정은?", f"신용 {cword}\n{fword}", "neutral", "#111", lines, opened=False))
 
 
 def change_rows():
