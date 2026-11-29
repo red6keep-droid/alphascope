@@ -81,7 +81,7 @@
     q = norm(q);
     if (!q) return [];
     var hit = rows.filter(function (r) {
-      return r._n.indexOf(q) >= 0 || r._k.some(function (k, i) { return i > 0 && k.indexOf(q) === 0; });
+      return (r.x === 2 ? r._n.indexOf(q) === 0 : r._n.indexOf(q) >= 0) || r._k.some(function (k, i) { return i > 0 && k.indexOf(q) === 0; });   // 고정 페이지 · 강좌 = 제목 첫머리 · 별명만(긴 제목 중간 글자에 걸리지 않게)
     });
     return hit.sort(function (a, b) {
       var pa = a._n.indexOf(q) === 0 ? 0 : 1, pb = b._n.indexOf(q) === 0 ? 0 : 1;
@@ -112,6 +112,7 @@
         items = suggest(rows, q);
         if (!items.length) { close(); return; }
         box.innerHTML = items.map(function (r, i) {
+          if (r.x === 2) return '<li role="option" data-i="' + i + '">' + PAGE_ICON + '<span class="as-sg-n">' + esc(r.n) + '</span><span class="as-sg-t">' + esc(r.k) + '</span></li>';   // 고정 페이지 · 강좌 글
           return '<li role="option" data-i="' + i + '">' + logoOf(r.lg, r.t, r.m, r.n, 'as-sg-lg') + '<span class="as-sg-n">' + esc(r.n) + '</span><span class="as-sg-t">'
             + (r.m === 'us' ? '미국' : '한국') + ' · ' + esc(r.t) + '</span></li>';
         }).join('');
@@ -144,7 +145,7 @@
     var f = norm(q), got = [];
     rows.slice().sort(function (a, b) { return b._n.length - a._n.length; }).forEach(function (r) {
       var key = r._n.length >= 2 && f.indexOf(r._n) >= 0
-        || r.x && r._k.some(function (k, i) { return i > 0 && k.length >= 3 && f.indexOf(k) >= 0; });   // ETF = 티커 · 별명도 (SPY 주가 · 코덱스200), 세 글자 이상만
+        || r.x && r._k.some(function (k, i) { return i > 0 && k.length >= (r.x === 1 ? 3 : 2) && f.indexOf(k) >= 0; });   // ETF = 티커 · 별명(세 글자 이상), 고정 페이지 · 강좌 = 별명(두 글자 이상, 관세 · 이란 · 과열)
       if (key && got.indexOf(r) < 0 && !got.some(function (g) { return g._n.indexOf(r._n) >= 0; })) got.push(r);
     });
     return got;
@@ -240,6 +241,7 @@
   var GO_ICON = '<svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 3.5H4a1.5 1.5 0 0 0-1.5 1.5v7A1.5 1.5 0 0 0 4 13.5h7a1.5 1.5 0 0 0 1.5-1.5V9.5"/><path d="M9.5 2.5h4v4"/><path d="M13.5 2.5 8 8"/></svg>';   // 페이지 이동 아이콘 = dk.OUT_ICON
   var LOGO_BASE = 'https://cdn.jsdelivr.net/gh/red6keep-droid/alphascope@gh-pages/images/logos/', LOGO_VER = '2';
   var BADGE_BG = ['#2F6F68', '#5B6B3A', '#86683A'];
+  var PAGE_ICON = '<span class="as-sg-lg as-sg-pg" aria-hidden="true"><svg viewBox="0 0 12 12"><path d="M3 2.5h6M3 6h6M3 9.5h4"/></svg></span>';   // 고정 페이지 줄 앞 = 회색 원 기본형
   function logoOf(lg, key, m, name, cls) {   // cls = 'as-logo'(카드 28) · 'as-sg-lg'(미리보기 20)
     if (lg) return '<img class="' + cls + '" src="' + LOGO_BASE + esc(lg) + '?v=' + LOGO_VER + '" alt="" loading="lazy">';
     var sum = 0;
@@ -629,7 +631,7 @@
             var hit = pageMatches(rows, q);
             if (hit.length && input.value.trim() === q) {
               out.querySelector('.as-answer').innerHTML = hit.map(function (r) {
-                return outBtn(r.n + ' 주가', r.u, (r.m === 'us' ? '미국' : '한국') + ' · ' + r.t);
+                return r.x === 2 ? outBtn(r.n, r.u, r.k) : outBtn(r.n + ' 주가', r.u, (r.m === 'us' ? '미국' : '한국') + ' · ' + r.t);
               }).join('');
             }
           }, function () {});
