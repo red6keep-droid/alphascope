@@ -399,6 +399,11 @@ CSS = """<style>
 .cv-reroll{display:inline-flex;align-items:center;gap:4px;margin:0;padding:3px 10px;background:#fff;border:1px solid #E2E8F0;border-radius:16px;font:inherit;font-size:14px;line-height:20px;font-weight:400;color:#111;cursor:pointer;}
 .cv-reroll svg{width:14px;height:14px;}
 .cv-hint{margin:6px 0 0;font-size:14px;line-height:20px;color:#6B7280;}
+.cv-hint.cv-hint-i{display:flex;align-items:flex-start;gap:4px;margin:6px 0 0 13px;font-size:13px;line-height:19px;color:#6B7280;word-break:keep-all;}   /* 프로필 설정 안내 = 입력 글자 세로선 13 · 느낌표 · 13/19(dk.excl_note 꼴, 11-29) */
+.cv-hint-i .ic{flex:none;display:flex;align-items:center;height:19px;}
+.cv-hint.cv-hint-i.is-bad{color:#B91C1C;}
+.cv-hint-i .tx{word-break:keep-all !important;overflow-wrap:normal !important;}   /* 단어 중간 줄바꿈 막기 */
+.cv-hint-end{margin:20px 0 0;padding:14px 0 0;border-top:1px solid #E2E8F0;}.cv-hint-end .cv-hint-i{margin-top:0;}
 .cv-hint.is-bad{color:#B91C1C;}
 .cv-big-av{display:block;width:72px;height:72px;margin:8px auto 0;border-radius:50%;overflow:hidden;}
 .cv-big-av img{display:block;width:100%;height:100%;}
@@ -958,11 +963,11 @@ def profile_set():
             f'<div class="cv-big-av"><img data-pav src="{ava_src("a01")}" alt="" width="72" height="72"></div>'
             f'<div class="cv-lab">별명<button class="cv-reroll" type="button" data-reroll>{ROLL}추천</button><small data-pcount>0 / 12</small></div>'
             '<input class="cv-in" data-pnick maxlength="12" placeholder="별명 2~12자" aria-label="별명">'
-            '<p class="cv-hint" data-phint>추천 별명입니다. 바꿔 쓰셔도 됩니다.</p>'
+            f'<p class="cv-hint cv-hint-i" data-phint><span class="ic">{dk.EXCL_ICON}</span><span class="tx">추천 별명입니다. 바꿔 쓰셔도 됩니다.</span></p>'   # 별명 글자 세로선(13) · 느낌표 · 안내 회색 13/19(11-29)
             '<div class="cv-lab">소개<small data-icount>0 / 100</small></div>'
             '<textarea class="cv-in" data-pintro maxlength="100" placeholder="소개를 적어 주세요. 비워 두셔도 됩니다." aria-label="소개" style="min-height:104px;"></textarea>'
             + ava_picker("a01") +
-            '<p class="cv-hint">댓글에는 구글 이름과 사진 대신 별명과 고른 그림이 보입니다. 별명은 30일에 한 번 바꿀 수 있습니다.</p>'
+            f'<div class="cv-hint-end"><p class="cv-hint cv-hint-i"><span class="ic">{dk.EXCL_ICON}</span><span class="tx">댓글에는 구글 이름과 사진 대신 별명과 고른 그림이 보입니다. 별명은 30일에 한 번 바꿀 수 있습니다.</span></p></div>'   # 위 구분선 · 같은 세로선 · 느낌표(11-29)
             '</div></div>')
 
 
@@ -1111,13 +1116,14 @@ qa('[data-ava]').forEach(function(b){b.addEventListener('click',function(){qa('[
 qa('[data-sym]').forEach(function(b){b.addEventListener('click',function(){attach('sym',q('template[data-card="'+b.getAttribute('data-sym')+'"]').innerHTML);});});
 qa('[data-att-x]').forEach(function(b){b.addEventListener('click',function(){b.closest('[data-att]').hidden=true;if(window.cvChk)cvChk();});});
 var A=__NICK_A__,B=__NICK_B__,pn=q('[data-pnick]'),pd=q('[data-pdone]'),ph=q('[data-phint]'),pi=q('[data-pintro]');
+function phSet(t,bad){if(!ph)return;ph.className='cv-hint cv-hint-i'+(bad?' is-bad':'');q('.tx',ph).textContent=t;}
 function pchk(){var v=pn.value.trim();q('[data-pcount]').textContent=v.length+' / 12';pd.disabled=v.length<2;}
-function roll(){if(!pn)return;pn.value=A[Math.floor(Math.random()*A.length)]+B[Math.floor(Math.random()*B.length)];ph.className='cv-hint';ph.textContent='추천 별명입니다. 바꿔 쓰셔도 됩니다.';pchk();}
-if(pn){pn.addEventListener('input',function(){ph.className='cv-hint';ph.textContent='2~12자로 적어 주세요.';pchk();});q('[data-reroll]').addEventListener('click',roll);
+function roll(){if(!pn)return;pn.value=A[Math.floor(Math.random()*A.length)]+B[Math.floor(Math.random()*B.length)];phSet('추천 별명입니다. 바꿔 쓰셔도 됩니다.');pchk();}
+if(pn){pn.addEventListener('input',function(){phSet('2~12자로 적어 주세요.');pchk();});q('[data-reroll]').addEventListener('click',roll);
 pi.addEventListener('input',function(){q('[data-icount]').textContent=pi.value.length+' / 100';});
 pd.addEventListener('click',function(){var v=pn.value.trim();
-if(/운영자|관리자|뉴팩트|newfact/i.test(v)){ph.className='cv-hint is-bad';ph.textContent='운영자로 보일 수 있는 별명은 쓸 수 없습니다.';return;}
-if(v==='장기보유'){ph.className='cv-hint is-bad';ph.textContent='이미 쓰는 분이 있는 별명입니다.';return;}
+if(/운영자|관리자|뉴팩트|newfact/i.test(v)){phSet('운영자로 보일 수 있는 별명은 쓸 수 없습니다.',1);return;}
+if(v==='장기보유'){phSet('이미 쓰는 분이 있는 별명입니다.',1);return;}
 location.href='mock_comments_profile.html';});}
 var wt=q('[data-wtitle]'),wa=q('[data-wta]'),ws=q('[data-wsend]'),we=q('[data-werr]'),wte=q('[data-wterr]');
 function wtext(){var o='';wa.childNodes.forEach(function f(n){if(n.nodeType===3)o+=n.nodeValue;else if(n.tagName==='BR')o+='\\n';else{if(n.tagName==='DIV'&&o)o+='\\n';n.childNodes.forEach(f);}});function tk(row){return qa('img',row).map(function(x){return '[:'+x.getAttribute('data-k')+':]';}).join('');}return tk(stop)+o+tk(sbot);}

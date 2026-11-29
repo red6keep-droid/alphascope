@@ -2393,6 +2393,11 @@ body, body * { word-break: normal !important; overflow-wrap: break-word !importa
 .cv-reroll{display:inline-flex;align-items:center;gap:4px;margin:0;padding:3px 10px;background:#fff;border:1px solid #E2E8F0;border-radius:16px;font:inherit;font-size:14px;line-height:20px;font-weight:400;color:#111;cursor:pointer;}
 .cv-reroll svg{width:14px;height:14px;}
 .cv-hint{margin:6px 0 0;font-size:14px;line-height:20px;color:#6B7280;}
+.cv-hint.cv-hint-i{display:flex;align-items:flex-start;gap:4px;margin:6px 0 0 13px;font-size:13px;line-height:19px;color:#6B7280;word-break:keep-all;}   /* 프로필 설정 안내 = 입력 글자 세로선 13 · 느낌표 · 13/19(dk.excl_note 꼴, 11-29) */
+.cv-hint-i .ic{flex:none;display:flex;align-items:center;height:19px;}
+.cv-hint.cv-hint-i.is-bad{color:#B91C1C;}
+.cv-hint-i .tx{word-break:keep-all !important;overflow-wrap:normal !important;}   /* 단어 중간 줄바꿈 막기 */
+.cv-hint-end{margin:20px 0 0;padding:14px 0 0;border-top:1px solid #E2E8F0;}.cv-hint-end .cv-hint-i{margin-top:0;}
 .cv-hint.is-bad{color:#B91C1C;}
 .cv-big-av{display:block;width:72px;height:72px;margin:8px auto 0;border-radius:50%;overflow:hidden;}
 .cv-big-av img{display:block;width:100%;height:100%;}
