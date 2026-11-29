@@ -754,6 +754,34 @@ def _part_row(q, state, ink, noline=False):
     return ("row", name, val, note) + (("noline",) if noline else ())
 
 
+def _mood_merged(a, prev, m, ms, line_col):
+    """합친 분위기 카드의 줄 — ① 짧은 첫 문단(답의 바탕) ② 오늘(평소 하루 크기 그래프 · 머리 줄) ③ 최근 몇 주(최근 흐름 · 20 · 50일 평균 · 기술주 · 소형주 · 변동성 지수)
+    ④ 큰 흐름(2년 그래프 · 흔한 범위 / 큰 하락 · 남은 폭 또는 깊이 · 회복). 묶음 안 긴 문장은 싣지 않는다."""
+    where = "위" if m["above_ma200"] else "아래"
+    txt = "S&P 500은 가장 높았던 " + MS.md(ms["peak_day"]) + "보다 " + MS.pct(ms["depth"]) + "이고, 200일 평균 가격보다 " + where + "에 있습니다."
+    first = '<span data-no-tri="1">' + dk.tint(C.esc(txt)) + "</span>"
+    lines = [(first, "rich")]
+    sep = lambda h: (f'<span data-mood-sep="1" style="display:block;border-top:1px solid {line_col};margin-top:-6px;padding-top:{MOOD_CHART_GAP}px;">{h}</span>', "html")  # noqa: E731
+    nm = sx.normal_card(a, parts=True)
+    if nm:   # ② 오늘
+        charts = [x[0] for x in nm[4] if isinstance(x, tuple) and len(x) == 2 and x[1] == "html"]
+        lines += [(h, "html") for h in charts[:1]]
+        lines.append(_part_row(nm[0], nm[1], nm[3], noline=bool(charts)))
+    fl = flow_card(a, parts=True)
+    if fl:   # ③ 최근 몇 주
+        lines.append(_part_row(fl[0], fl[1], fl[3]))
+        lines += [x + ("tight",) for x in fl[4] if isinstance(x, tuple) and x and x[0] == "row"]
+    for p in (rs_card(a, prev, parts=True), vix_card(a, parts=True)):
+        if p:
+            q = p[0] if p[0] != "시장은 얼마나 긴장했나?" else "변동성 지수 (VIX)"
+            nm_, note = PART_NAME.get(p[0], (q, ""))
+            row = _part_row(p[0], p[1], p[3])
+            lines.append(row if p[0] != "시장은 얼마나 긴장했나?" else ("row", "변동성 지수 (VIX)", row[2], "5거래일 전 대비 · 35 넘으면 시장 충격"))
+    g = MS.mood_group(ms)   # ④ 큰 흐름
+    lines += [sep(g[0][0])] + g[1:]
+    return lines
+
+
 def mood_card(a, prev):
     """미국 증시 분위기는? — 종목 페이지와 같은 질문 · 같은 답(상승 추세 · 단기 조정 · 조정장 · 불안 국면, analyze.market_mood).
     안에 옛 카드 셋을 묶음으로: `오늘 움직임은 평소와 달랐나?` · `지금 시장 흐름은?` · `기술주 · 소형주는 시장보다 셌나?` — 각 묶음 머리에 옛 질문 · 답 · 툴팁 그대로."""
@@ -770,9 +798,13 @@ def mood_card(a, prev):
         first += f" 변동성 지수(VIX)가 {m['vix']:.1f}로 {m['vix_high']:.0f}을 넘었습니다."
     lines = [(first, "plain")]
     ms = MS.live("us", m.get("last"), a.get("as_of")) if MS.merged() else None   # 큰 흐름(고점에서 얼마나 내려왔나)을 이 카드 안으로 — 시험 중
-    if ms:
-        lines = [(MS.mood_sentence(ms, m["above_ma200"]), "rich")] + MS.mood_parts(ms)   # 1년 가격 범위 막대 대신 2년 그래프 · 근거 줄(같은 고점 거리를 두 번 싣지 않는다)
-    elif m.get("low_1y") is not None and m.get("high_1y", 0) > m["low_1y"]:   # 1년 범위 막대 + 200일 평균 눈금 (: 종목 페이지 `가격 범위 (1년)` 막대 · 목표가 막대 눈금처럼)
+    if ms:   # 합친 꼴 — 짧은 첫 문단 → 많이 바뀌는 것부터: 오늘 → 최근 몇 주 → 큰 흐름(몇 달). 긴 설명 문장 · VIX 1년 막대 · 기준 안내는 뺐다(선별표 0-7)
+        return MS.marks(C.question_card("미국 증시 분위기는?", m["regime"], theme, ink, _mood_merged(a, prev, m, ms, line_col), tip=dk.with_src(
+            "미국 시장 전체(S&P 500)가 오르는 흐름인지, 쉬어 가는지, 흔들리는지 — 오늘 · 최근 몇 주 · 큰 흐름 순서로\n"
+            f"· 나누는 법 : 고점에서 {abs(m['pullback']):.0f}% 안이면 상승 추세, {abs(m['pullback']):.0f}~{abs(m['correction']):.0f}% 아래면 단기 조정, "
+            f"{abs(m['correction']):.0f}% 넘게 빠지거나 200일 평균 아래면 조정장, 변동성 지수 {m['vix_high']:.0f} 이상이면 불안 국면\n"
+            "· 큰 흐름 : 1990년부터 거래일 셋 중 둘이 있던 고점 −10% 안이 흔한 범위, 그 아래로 사흘 이어서 마감하면 큰 하락", SRC_PRICE)))
+    if m.get("low_1y") is not None and m.get("high_1y", 0) > m["low_1y"]:   # 1년 범위 막대 + 200일 평균 눈금 (: 종목 페이지 `가격 범위 (1년)` 막대 · 목표가 막대 눈금처럼)
         lo, hi = m["low_1y"], m["high_1y"]
         at = lambda v: (v - lo) / (hi - lo) * 100  # noqa: E731
         f0 = lambda v: f"{v:,.0f}"  # noqa: E731

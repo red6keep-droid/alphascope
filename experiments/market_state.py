@@ -277,6 +277,27 @@ def mood_parts(m):
     return [(f'<span data-no-tri="1" style="display:block;">{chart(m)}</span>', "html")] + out + [(f'<span style="display:block;font-size:13px;line-height:19px;color:{dk.NOTE};">비교 대상은 {SINCE[m["mk"]]}년부터의 전체 거래일({m["n_days"]:,}일)입니다.</span>', "html")]
 
 
+def mood_head(m):
+    """분위기 카드 맨 위 짧은 문단 — 카드 답(상승 추세 · 단기 조정 · 조정장)의 바탕인 고점 거리 · 200일 평균만. 자세한 것은 아래 묶음(오늘 → 최근 → 큰 흐름)."""
+    return m["depth"]
+
+
+def mood_group(m):
+    """분위기 카드 `큰 흐름` 묶음 — 2년 그래프 · 머리 줄(흔한 범위 / 큰 하락) · 근거 줄. 비교 대상은 마지막 근거 줄 뜻 끝에 붙인다(따로 떨어진 줄 없이)."""
+    L = f"{m['line_pct'] * 100:.0f}%"
+    col = dk.DOWN if m["big"] else "#111"
+    head = ("row", "큰 흐름", f'<span style="color:{col};">{"큰 하락" if m["big"] else "흔한 범위"}</span>',
+            f"{SINCE[m['mk']]}년부터 거래일 {_share_word(m['share'])}이 고점에서 {L} 안쪽", "noline")
+    out = []
+    for x in rows(m):
+        v = x[2]
+        out.append(x[:2] + (f'<span data-no-tri="1" style="color:{dk.DOWN if v.startswith("−") else "#111"};">{v.replace(BR, "<br>")}</span>' if v[:1] in "−+" else v,) + x[3:])
+    if out:
+        last = out[-1]
+        out[-1] = last[:3] + (f"{last[3]}{BR}비교 대상 : {SINCE[m['mk']]}년부터 전체 거래일({m['n_days']:,}일)",) + last[4:]
+    return [(f'<span data-no-tri="1" style="display:block;">{chart(m)}</span>', "html"), head] + out
+
+
 def marks(html):
     """줄 안 표시를 HTML 로 · 첫 문단(분위기 카드에 합친 문장) 증감 숫자 굵게 뺌(색만, 시장 상태판 규칙)."""
     html = html.replace(BR, "<br>").replace(NB0, '<span style="white-space:nowrap;">').replace(NB1, "</span>")
