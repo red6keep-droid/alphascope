@@ -4271,5 +4271,31 @@
   "dir": "flat",
   "reserve": true,
   "ai_suspect": false
+ },
+ "7_시장-지수/주가_전광판/주가_전광판_직접01.jpg": {
+  "nation": "미국",
+  "where": "",
+  "people": "",
+  "text": "",
+  "note": "미국 사무실 · S&P 500 모니터 · 서양인 얼굴 · AI 생성으로 보임 · 사용자 직접",
+  "off": false,
+  "cat": "전광판",
+  "check": "",
+  "dir": "up",
+  "reserve": false,
+  "ai_suspect": true
+ },
+ "8_사건-분류/암호화폐/암호화폐_직접01.jpg": {
+  "nation": "공통",
+  "where": "",
+  "people": "",
+  "text": "",
+  "note": "손 위 비트코인 동전 · 빛 그래프 · 얼굴 흐림 · AI 생성으로 보임 · 사용자 직접",
+  "off": false,
+  "cat": "암호화폐",
+  "check": "",
+  "dir": "",
+  "reserve": false,
+  "ai_suspect": true
  }
 }

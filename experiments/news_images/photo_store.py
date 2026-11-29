@@ -91,6 +91,8 @@ def build():
     tp = os.path.join(os.path.dirname(SRC), "글자.json")   # photo_text.py — 사진 속 읽히는 외국 글자(없으면 빈 칸)
     texts = {k: v["text"] for k, v in json.load(open(tp, encoding="utf-8")).items()} if os.path.exists(tp) else {}
     rows = list(csv.DictReader(open(os.path.join(SRC, "출처.csv"), encoding="utf-8-sig")))
+    # 11-29 사진마다 분류 하나 · 나라 표지(photo_nation.json, 사용자 검수) — 같이 쓰는 사진(업종 · 사건 · 시장 화면)만 있다. off = 뺀 사진(올리지 않음)
+    nat = json.load(open(os.path.join(HERE, "photo_nation.json"), encoding="utf-8"))
     out, seen, size = [], set(), 0
     for r in rows:
         rel = r["file"]
@@ -98,6 +100,9 @@ def build():
         if not os.path.exists(f) or rel in seen:
             continue
         seen.add(rel)
+        n = nat.get(rel) or {}
+        if n.get("off"):
+            continue
         i = pid(rel)
         dst = os.path.join(CACHE, i + ".webp")
         if os.path.exists(dst) and os.path.getmtime(dst) >= os.path.getmtime(f):
@@ -117,6 +122,11 @@ def build():
             "title": r["title"][:120],
             "crop": "일부 자름" in (r.get("note") or ""),
             "text": texts.get("완료/" + rel, []),   # 미리 잘라 저장한 사진 = 출처 줄 끝에 `· 일부 자름`
+            "cat": n.get("cat") or "",          # 사진 분류 하나(categories.py) — 비면 폴더 이름(회사 · 인물 · 기관 · 시장 = 대상 자신)
+            "nation": n.get("nation") or "",    # 공통 · 한국 · 미국 · 그 밖 · 불분명 — 비면 대상 자신이라 나라 따지지 않음
+            "reserve": bool(n.get("reserve")),  # 예비 = 같은 분류 · 나라 사진이 없을 때만
+            "dir": n.get("dir") or "",          # 시세 화면의 방향(up · down · flat) — 글 방향과 반대면 쓰지 않음
+            "ai": bool(n.get("ai_suspect")),    # AI 생성 = 출처 줄 `AI 생성 이미지`(운영지침 4-6)
         })
     # AI 생성 이미지(11-28 사용자 — 코스피 · 코스닥 기사가 많아 실제 사진이 모자람): AI_코스피/상승 · 하락 · 보합.
     # 출처 줄 = `AI 생성 이미지`(운영지침 4-6 생성 이미지 표시), 저작자 · 조건 없음. 방향은 글 direction 으로 고른다(photo_pick).
