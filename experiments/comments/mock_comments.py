@@ -426,7 +426,9 @@ CSS = """<style>
 .comments .cv-mine-foot .cv-react,.comments .cv-mine-foot .cv-reply{display:inline-flex;align-items:center;gap:6px;margin:0;padding:0;font-size:13px;line-height:20px;font-weight:400;color:#333;cursor:inherit;}   /* 셋 다 같은 높이 · 같은 글자 = 숫자 한 줄 */
 .comments .cv-mine-foot svg{flex:none;display:block;width:18px;height:18px;}
 .comments .cv-mine-foot .cv-reply svg{width:22px;height:22px;margin:0 -2px;stroke-width:1.28;}   /* 말풍선 18 → 20 → 22(11-29 사용자 +10% 두 번) · 좌우 −2 로 숫자 간격 그대로 · 선 굵기 = 엄지와 같은 실제 1.28px(엄지 1.7 × 18/24) */
-.cv-prof-intro{margin:8px 0 0;font-size:16px;line-height:26px;color:#333;}
+.cv-prof-intro{margin:2px 0 0;font-size:16px;line-height:24px;color:#333;}   /* 별명 바로 아래 붙임(11-29) */
+.cv-prof-nm{flex:1;min-width:0;}
+.cv-bar-ok.cv-bar-edit{box-sizing:border-box;height:36px;padding:7px 12px;border-color:#B5BAC0;}   /* 프로필 편집 = 제목 줄 오른쪽 · 뒤로 버튼과 같은 높이 36(11-29) */
 .cv-edit{flex:none;display:block;box-sizing:border-box;margin:0;padding:6px 12px;background:#fff;border:1px solid #B5BAC0;border-radius:8px;font:inherit;font-size:14px;line-height:20px;font-weight:700;color:#111;text-align:center;cursor:pointer;}
 .cv-mine-h{margin:28px 0 0;padding:0 0 8px;border-bottom:1px solid #E2E8F0;font-size:16px;line-height:24px;font-weight:700;color:#111;}
 .cv-mine{display:block;padding:16px 0;border-bottom:1px solid #E2E8F0;color:inherit;text-decoration:none;}
@@ -1033,12 +1035,13 @@ def profile_page(intro="적립식으로 모으는 3년 차입니다."):
                 f'<span class="cv-reply">{BUBBLE2}<span>{n}</span></span></div>')
     rows = "".join(f'<a class="cv-mine" href="mock_comments_thread.html"><span class="cv-mine-top"><small class="cv-mine-where">{esc(w)}</small><small class="cv-mine-when">{esc(d)}</small></span>'
                    f'<b>{esc(t)}</b><span class="cv-mine-text">{esc(x)}</span>{stat(t, n)}</a>' for w, d, t, x, n in mine)
-    return (f'<div class="cv-full comments" data-win="profile">{bar("내 프로필", close_href="mock_comments_member.html", back=True)}<div class="cv-full-body">'
-            f'<div class="cv-prof-box"><div class="cv-prof"><div class="cv-big-av"><img src="{ava_src(ME_AVA)}" alt="" width="56" height="56"></div><div class="cv-prof-name">{ME}</div>'
-            '<button class="cv-edit" type="button" data-pedit>프로필 편집</button></div>'
+    # 11-29 사용자: `프로필 편집` = 위 제목 줄 오른쪽(뒤로 버튼과 같은 높이 36) · 소개 = 별명 바로 아래 · `내 프로필은 나만 볼 수 있습니다.` 뺌
+    top = bar("내 프로필", "프로필 편집", "data-pedit", close_href="mock_comments_member.html", back=True).replace('<button class="cv-bar-ok"', '<button class="cv-bar-ok cv-bar-edit"', 1)
+    return (f'<div class="cv-full comments" data-win="profile">{top}<div class="cv-full-body">'
+            f'<div class="cv-prof-box"><div class="cv-prof"><div class="cv-big-av"><img src="{ava_src(ME_AVA)}" alt="" width="56" height="56"></div>'
+            f'<div class="cv-prof-nm"><div class="cv-prof-name">{ME}</div>'
             + (f'<p class="cv-prof-intro">{esc(intro)}</p>' if intro else "")
-            + f'</div>{rows}'   # 소개 아래 구분선 · `내가 쓴 글 n` 머리 뺌(11-29 사용자)
-            + dk.excl_note("내 프로필은 나만 볼 수 있습니다.", margin="14px 0 0") + '</div></div>')
+            + f'</div></div></div>{rows}</div></div>')
 
 
 JS = """<script>(function(){
