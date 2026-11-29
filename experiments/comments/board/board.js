@@ -639,7 +639,7 @@
     var toast = toastEl;
     toast.innerHTML = '';
     var tt = D.createElement('span'); tt.className = 'tt'; tt.textContent = t; toast.appendChild(tt);
-    k = k === 'ok' ? 'up_buy' : k === 'info' ? 'mid_clap' : 'down_noear';
+    k = k === 'ok' ? 'up_buy' : k === 'info' ? 'mid_clap' : k === 'no' ? 'down_shrug' : 'down_noear';   // no = 안 됨 설명(하락이 어깨 으쓱, 11-30)
     var tc = D.createElement('span'); tc.className = 'tc';
     var im = D.createElement('img'), px = TOAST_PX[k] || 80;
     im.src = IMG + 'stickers/c_' + k + '.webp'; im.alt = ''; im.setAttribute('data-k', k); im.width = px; im.height = px; im.style.width = im.style.height = px + 'px';
@@ -1094,7 +1094,7 @@
   D.addEventListener('click', function (e) { qa('.cv-pop-mine').forEach(function (m) { if (!m.contains(e.target)) m.hidden = true; }); });
   // 좋아요 · 싫어요 — 누른 것을 다시 누르면 취소 · 다른 쪽을 누르면 바꿈. 하루 30번(취소는 돌려주지 않음)
   function react(b, id, it) {
-    if (it && isMine(it)) { say('내 글에는 좋아요 · 싫어요를 누를 수 없습니다.', 'info'); return; }   // 서버도 막는다(400 self) — 부르지 않고 바로 안내
+    if (it && isMine(it)) { say('내 글에는 좋아요 · 싫어요를 누를 수 없습니다.', 'no'); return; }   // 서버도 막는다(400 self) — 부르지 않고 바로 안내
     var dir = b.getAttribute('data-react'), was = (ME.reacts || {})[id] || null, v = was === dir ? null : dir;
     if (v && ME.left && ME.left.reacts <= 0) { say(REACT_MSG, 'info'); return; }
     var wrap = b.parentNode, btn = function (d) { return q('[data-react="' + d + '"]', wrap); };

@@ -1111,7 +1111,7 @@ qa('[data-win]').forEach(function(w){w.addEventListener('click',function(e){if((
 document.addEventListener('keydown',function(e){if(e.key==='Escape')qa('[data-win]:not([data-win="profile"])').forEach(function(w){w.hidden=true;});});
 qa('[data-need-login]').forEach(function(b){b.addEventListener('click',function(){openWin('login');});});
 var RLEFT=__RLEFT__,toast=document.createElement('div');toast.className='cv-toast';toast.hidden=true;document.body.appendChild(toast);
-function say(t,k){toast.innerHTML='';var tt=document.createElement('span');tt.className='tt';tt.textContent=t;toast.appendChild(tt);k=k==='ok'?'up_buy':k==='info'?'mid_clap':'down_noear';   /* 알림창 캐릭터: 성공 = 상승이 폰 들고 웃음 · 안내(한도) = 분석이 날개 모음 · 실수(기본) = 하락이 눈 찡그림(11-29) */
+function say(t,k){toast.innerHTML='';var tt=document.createElement('span');tt.className='tt';tt.textContent=t;toast.appendChild(tt);k=k==='ok'?'up_buy':k==='info'?'mid_clap':k==='no'?'down_shrug':'down_noear';   /* 알림창 캐릭터: 성공 = 상승이 폰 들고 웃음 · 안내(한도) = 분석이 날개 모음 · 안 됨 설명(no) = 하락이 어깨 으쓱(11-30) · 실수(기본) = 하락이 눈 찡그림(11-29) */
 if(k){var tc=document.createElement('span');tc.className='tc';var im=document.createElement('img');im.src='stickers/c_'+k+'.webp';im.alt='';im.setAttribute('data-k',k);var px=(__TOAST_PX__)[k]||80;im.width=px;im.height=px;im.style.width=im.style.height=px+'px';tc.appendChild(im);toast.insertBefore(tc,toast.firstChild);}toast.className='cv-toast '+(window.TOAST_ANIM||'ta-c');toast.hidden=false;if(tt.offsetHeight>26)toast.classList.add('is-multi');if(tt.offsetHeight>70)toast.classList.add('is-multi3');void toast.offsetWidth;toast.classList.add('is-in');clearTimeout(say.t);clearTimeout(say.u);say.t=setTimeout(function(){toast.classList.remove('is-in');toast.classList.add('is-out');say.u=setTimeout(function(){toast.hidden=true;},200);},2500);}
 qa('[data-share]').forEach(function(b){b.addEventListener('click',function(){if(navigator.share){navigator.share({title:document.title,url:location.href}).catch(function(){});}else{say('주소를 복사했습니다.','ok');}});});
 qa('[data-react]').forEach(function(b){if(b.hasAttribute('data-need-login'))return;b.addEventListener('click',function(){var on=!b.classList.contains('is-on'),n=q('span',b);
@@ -1200,7 +1200,7 @@ function pchk(){var v=pn.value.trim();q('[data-pcount]').textContent=v.length+' 
 function roll(){if(!pn)return;pn.value=A[Math.floor(Math.random()*A.length)]+B[Math.floor(Math.random()*B.length)];phSet('추천 별명입니다. 바꿔 쓰셔도 됩니다.');pchk();}
 if(pn){pn.addEventListener('input',function(){phSet('2~12자로 적어 주세요.');pchk();});q('[data-reroll]').addEventListener('click',roll);
 pi.addEventListener('input',function(){q('[data-icount]').textContent=pi.value.length+' / 100';});
-pd.addEventListener('click',function(){var v=pn.value.trim();if(document.body.getAttribute('data-demo')==='pset-locked'){if(v!==__ME__){pn.value=__ME__;pchk();phSet('별명은 30일에 한 번 바꿀 수 있습니다. 12.21부터 바꿀 수 있어요.',1);return;}var w0=q('[data-win="pset"]'),a0=q('.is-on[data-ava]',w0),ch=(pi.value!==(w0.getAttribute('data-i0')||''))||(a0&&a0.getAttribute('data-ava'))!==w0.getAttribute('data-a0');w0.hidden=true;say(ch?'별명은 그대로 두고 소개 · 그림만 바꿨습니다.':'별명은 12.21부터 바꿀 수 있어 그대로 두었습니다.','info');return;}   /* 두 번째 완료 = 소개 · 그림만 저장하고 앞 화면으로 */
+pd.addEventListener('click',function(){var v=pn.value.trim();if(document.body.getAttribute('data-demo')==='pset-locked'){if(v!==__ME__){pn.value=__ME__;pchk();phSet('별명은 30일에 한 번 바꿀 수 있습니다. 12.21부터 바꿀 수 있어요.',1);return;}var w0=q('[data-win="pset"]'),a0=q('.is-on[data-ava]',w0),ch=(pi.value!==(w0.getAttribute('data-i0')||''))||(a0&&a0.getAttribute('data-ava'))!==w0.getAttribute('data-a0');w0.hidden=true;say(ch?'별명은 그대로 두고 소개 · 그림만 바꿨습니다.':'별명은 12.21부터 바꿀 수 있어 그대로 두었습니다.','no');return;}   /* 두 번째 완료 = 소개 · 그림만 저장하고 앞 화면으로 */
 if(/운영자|관리자|뉴팩트|newfact/i.test(v)){phSet('운영자로 보일 수 있는 별명은 쓸 수 없습니다.',1);return;}
 if(v==='장기보유'){phSet('이미 쓰는 분이 있는 별명입니다.',1);return;}
 location.href='mock_comments_profile.html';});}
@@ -1227,9 +1227,9 @@ TOASTS = [
     ("실수", "", "신고하는 이유를 골라 주세요.", "신고 — 이유 고르기(시안 C 확정으로 지금은 안 뜸)"),
     ("안내", "info", f"스티커는 {STK_MAX}개까지 넣을 수 있습니다.", "스티커 넣기"),
     ("안내", "info", "좋아요 · 싫어요는 하루 30번까지 누를 수 있습니다. 내일 다시 눌러 주세요.", "좋아요 · 싫어요"),
-    ("안내", "info", "내 글에는 좋아요 · 싫어요를 누를 수 없습니다.", "내 글 좋아요 · 싫어요 (11-29 밤)"),
-    ("안내", "info", "별명은 12.21부터 바꿀 수 있어 그대로 두었습니다.", "프로필 설정 — 별명 30일 안 · 다른 것은 안 바꾸고 완료 → 이전 화면 (11-30 사용자: `저장했습니다` 대신 설명)"),
-    ("안내", "info", "별명은 그대로 두고 소개 · 그림만 바꿨습니다.", "프로필 설정 — 별명 30일 안 · 소개나 그림을 바꾸고 완료 → 이전 화면"),
+    ("안내", "no", "내 글에는 좋아요 · 싫어요를 누를 수 없습니다.", "내 글 좋아요 · 싫어요 (11-29 밤)"),
+    ("안내", "no", "별명은 12.21부터 바꿀 수 있어 그대로 두었습니다.", "프로필 설정 — 별명 30일 안 · 다른 것은 안 바꾸고 완료 → 이전 화면 (11-30 사용자: `저장했습니다` 대신 설명)"),
+    ("안내", "no", "별명은 그대로 두고 소개 · 그림만 바꿨습니다.", "프로필 설정 — 별명 30일 안 · 소개나 그림을 바꾸고 완료 → 이전 화면"),
     ("성공", "theme-link", "관심 종목에 담았습니다", "블로그 ☆ 담기 — 상승이 폰 · 줄 바꿔 보라 `관심 목록 보기` + 화살표 · 누를 때까지 떠 있음 (11-29 확정)"),
     ("성공", "theme", "관심 종목에서 뺐습니다", "블로그 종목 페이지 ☆ (테마 — 캐릭터는 이 목업에만)"),
     ("안내", "theme", "관심 종목은 100개까지 담을 수 있습니다", "블로그 종목 페이지 ☆ (테마 — 캐릭터는 이 목업에만)"),
@@ -1243,7 +1243,7 @@ TOAST_THEME_CHAR = {"관심 종목에 담았습니다": "up_buy", "관심 종목
 
 def toast_gallery():
     px = {k: round(80 * (100 - p) / 100) for p, ks in STK_SHRINK.items() for k in ks}
-    who = {"ok": "up_buy", "info": "mid_clap", "": "down_noear"}
+    who = {"ok": "up_buy", "info": "mid_clap", "no": "down_shrug", "": "down_noear"}   # no = 안 됨 설명(11-30 사용자: 하락이)
     css = "\n".join(l for l in CSS.split("\n") if l.startswith((".cv-toast", "@keyframes t", ".cv-tbtns", ".cv-tdlg", ".cv-trules")))   # 알림창 CSS 전부(11-29)
     rows = ""
     for kind, k, msg, where in TOASTS:
