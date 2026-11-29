@@ -383,7 +383,7 @@ def render(post, market, lists=None, issues=(), forecasts=(), photo_html=""):
     body.append(f'<h2 data-headline="1" style="margin:0 0 18px;padding:25px 0 0 {dk.ALIGN_PX}px;font-size:26px;line-height:38px;font-weight:700;color:#111;word-break:keep-all;">'
                 f'<span style="display:block;font-size:26px;line-height:38px;">{SR.emph(dk.esc(post["title"]), False)}</span></h2>')   # 폰 테마가 h2 에 20/26 !important — 크기는 안쪽 span 이 갖는다
     # 제목 아래 라벨(분야 `기업 사건` · 방향 `긍정적`) 뺌. 제목 아래 = 18 로 요약 상자와 띄움
-    if photo_html:   # 자료 사진(운영지침 4-6) — 제목 바로 아래 · 요약 상자와 26 (news_images/photo_pick.figure)
+    if photo_html:   # 자료 사진(운영지침 4-6) — 제목 바로 아래 · 요약 상자와 8 (news_images/photo_pick.figure)
         body.append(photo_html)
     summary = (post.get("summary") or "").strip() or _first_sentence(post.get("body"))
     body.append(f'<div style="background:{th["card"]};border-radius:10px;padding:{23 - dk.VP}px 19px;margin:0 0 26px;">'

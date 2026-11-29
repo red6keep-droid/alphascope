@@ -259,7 +259,7 @@ def pick(post, stocks=()):
 
 
 def figure(pick, logo_html=None):
-    """제목 아래 사진 칸(운영지침 4-6): 높이 200 · 모서리 10 · 출처 줄 11/16 #9CA3AF 오른쪽 · 요약 상자와 26.
+    """제목 아래 사진 칸(운영지침 4-6): 높이 200 · 모서리 10 · 출처 줄 11/16 #9CA3AF 오른쪽 · 요약 상자와 8(11-29 사용자 26 → 8).
     logo_html = 이름표 로고 그리는 함수(design_kit.ticker_logo) — 이름표가 있을 때만."""
     if not pick:
         return ""
@@ -273,7 +273,7 @@ def figure(pick, logo_html=None):
     a = 'style="color:inherit;text-decoration:none;"'
     pos = "object-position:center 30%;" if p["h"] > p["w"] * 0.8 else ""   # 세로에 가까운 사진 = 위쪽 1/3 기준으로 잘라 얼굴 · 간판이 남게
     if p.get("ai"):   # 생성 이미지 = 출처 줄에 `AI 생성 이미지`만(운영지침 4-6)
-        return (f'<figure data-news-photo="{p["id"]}" style="margin:0 0 26px;"><div style="position:relative;">'
+        return (f'<figure data-news-photo="{p["id"]}" style="margin:0 0 8px;"><div style="position:relative;">'
                 f'<img src="{p["url"]}" alt="AI 생성 이미지: {_h.escape(p["title"])}" width="{p["w"]}" height="{p["h"]}" loading="eager" '
                 f'style="display:block;width:100%;height:200px;object-fit:cover;{pos}border-radius:10px;">{chip}</div>'
                 f'<figcaption style="margin:6px 0 0;font-size:11px;line-height:16px;color:#9CA3AF;text-align:right;">AI 생성 이미지</figcaption></figure>')
@@ -284,7 +284,7 @@ def figure(pick, logo_html=None):
                f' · <a href="{_h.escape(p["license_url"])}" {a} rel="nofollow noopener" target="_blank">{_h.escape(p["license"])}</a>'
                + (" · 일부 자름" if p.get("crop") else ""))
     what = re.sub(r"^(File:|flickr: )", "", p.get("title") or "").rsplit(".", 1)[0] if (p.get("title") or "").startswith("File:") else re.sub(r"^flickr: ", "", p.get("title") or "")
-    return (f'<figure data-news-photo="{p["id"]}" style="margin:0 0 26px;"><div style="position:relative;">'
+    return (f'<figure data-news-photo="{p["id"]}" style="margin:0 0 8px;"><div style="position:relative;">'
             f'<img src="{p["url"]}" alt="자료 사진: {_h.escape(what)}" width="{p["w"]}" height="{p["h"]}" loading="eager" '
             f'style="display:block;width:100%;height:200px;object-fit:cover;{pos}border-radius:10px;">{chip}</div>'
             f'<figcaption style="margin:6px 0 0;font-size:11px;line-height:16px;color:#9CA3AF;text-align:right;">{cap}</figcaption></figure>')
