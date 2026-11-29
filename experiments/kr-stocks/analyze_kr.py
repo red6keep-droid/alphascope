@@ -408,7 +408,8 @@ def flows(flow_data, bench_bars):
         rank20 = sum(1 for v in past20 if v <= cum20) / len(past20) * 100 if past20 else None
         out["foreign"] = {"day": fk[-1]["day"], "today": today, "z": today / sd if sd else None, "sigma": sd, "cum20": cum20, "ytd": ytd, "streak": streak,
                           "streak_sign": sign, "cum20_pct_rank": rank20, "series": fk[-FLOW_WINDOW * 3:],
-                          "kosdaq_today": fq[-1]["v"] if fq and fq[-1]["day"] == fk[-1]["day"] else None}
+                          "kosdaq_today": fq[-1]["v"] if fq and fq[-1]["day"] == fk[-1]["day"] else None,
+                          "kosdaq_series": fq[-FLOW_WINDOW * 3:]}   # 코스닥 외국인 일별 — 분위기 카드 일별 막대
     inv = flow_data.get("investor_m") or {}
     if inv.get("foreign"):
         out["investor_m"] = {k: v[-12:] for k, v in inv.items()}
@@ -454,7 +455,8 @@ def flows(flow_data, bench_bars):
                        "pct_rank_1y": sum(1 for x in tv[-252:] if x["v"] <= tv[-1]["v"]) / min(252, len(tv)) * 100,
                        "kosdaq_turnover": (d.get("turnover_kosdaq") or [{}])[-1].get("v"), "kosdaq_volume": (d.get("volume_kosdaq") or [{}])[-1].get("v"),
                        "avg20": avg20, "avg_1y": sum(x["v"] for x in tv[-252:]) / min(252, len(tv)), "series60": tv[-60:],   # 60거래일 선 + 1년 평균 (2026-11-05 M72)
-                       "kosdaq_avg20": (lambda kq: sum(x["v"] for x in kq[-21:-1]) / 20 if len(kq) > 21 else None)(d.get("turnover_kosdaq") or [])}   # 오늘 vs 20일 평균 가로 막대 (M73)
+                       "kosdaq_avg20": (lambda kq: sum(x["v"] for x in kq[-21:-1]) / 20 if len(kq) > 21 else None)(d.get("turnover_kosdaq") or []),
+                       "kosdaq_series": (d.get("turnover_kosdaq") or [])[-60:]}   # 코스닥 거래대금 일별 — 분위기 카드 선 그래프   # 오늘 vs 20일 평균 가로 막대 (M73)
     mc = d.get("mcap_kospi") or []
     if mc:
         vals = [x["v"] for x in mc[-252:]]

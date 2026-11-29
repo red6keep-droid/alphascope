@@ -79,6 +79,8 @@ def question_card(title, state, theme, color, lines, tip="", fold=True, opened=F
         if kind == "row":   # 근거 줄 18px · 행간 30 — 질문 · 대답과 같게, 설명 문장은 19 그대로
             _, name, value, note = item[:4]
             flags = set(item[4:])
+            r_fs, r_lh, n_fs, n_lh = ("15px", "23px", "13px", "19px") if (row_small or "small" in flags) else (dk.EMPH_Q, dk.LH_EMPH_Q, dk.TINY, "20px")   # small = 이 줄만 업계상황 탭 글자
+            nm_w = "font-weight:700;" if "bold" in flags else ""   # bold = 묶음 제목 줄(오늘 움직임 · 최근 흐름 · 큰 흐름)
             bd_line = "transparent" if flags & {"noline", "tight"} else bd_row   # noline = 가로 막대 바로 아래 줄 — 위 구분선 없이 1px 투명 테두리로 여백만 (가이드라인 9절, 2026-11-07 분위기 카드)
             # tight = 묶음 안 수치 줄 — 선 없이 위아래 4
             # gap = 둘째 묶음부터의 머리 줄 — 위 여백 ROW_GROUP_GAP 을 더해 묶음 사이를 벌린다
@@ -91,11 +93,11 @@ def question_card(title, state, theme, color, lines, tip="", fold=True, opened=F
             if note and fits:
                 return (f'<li style="list-style:none;margin:{mt} 0 0;padding:{pad};border-top:1px solid {bd_line};font-size:{r_fs};line-height:{r_lh};">'
                         f'<span style="display:flex;justify-content:space-between;align-items:center;gap:12px;">'
-                        f'<span style="flex:none;white-space:nowrap;color:#111;">{nm} <span style="font-size:{n_fs};color:{NOTE};">({dk.tint(esc(note))})</span></span>'
+                        f'<span style="flex:none;white-space:nowrap;color:#111;"><span style="{nm_w}">{nm}</span> <span style="font-size:{n_fs};color:{NOTE};">({dk.tint(esc(note))})</span></span>'
                         f'<span style="{v_flex}text-align:right;font-weight:{dk.STATE_VAL_W};white-space:nowrap;">{val}</span></span></li>')
             return (f'<li style="list-style:none;margin:{mt} 0 0;padding:{pad};border-top:1px solid {bd_line};font-size:{r_fs};line-height:{r_lh};">'
                     f'<span style="display:flex;justify-content:space-between;align-items:center;gap:12px;">'
-                    f'<span style="flex:1 1 auto;min-width:0;color:#111;"><span style="white-space:nowrap;">{nm}</span>{nt}</span>'
+                    f'<span style="flex:1 1 auto;min-width:0;color:#111;"><span style="white-space:nowrap;{nm_w}">{nm}</span>{nt}</span>'
                     f'<span style="{v_flex}text-align:right;font-weight:{dk.STATE_VAL_W};word-break:keep-all;">{val}</span></span></li>')
         if kind == "html":
             return f'<li style="list-style:none;margin:6px 0 12px;">{text}</li>'

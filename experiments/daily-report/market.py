@@ -769,21 +769,21 @@ def _mood_merged(a, prev, m, ms, line_col, first):
         q, st, _th, ik, ls, _tp = nm
         lines += [x for x in ls if is_sent(x)]
         lines += [x for x in ls if is_html(x)]
-        lines.append(_part_row(q, st, ik, noline=bool(lines) and lines[-1][1] == "html"))
-        lines += [x for x in ls if not is_sent(x) and not is_html(x)]
-    def group(p):   # 묶음 = (그래프) → 머리 줄 → 문장 · 수치 줄 — 원래 카드와 같은 꼴
+        lines.append(_part_row(q, st, ik, noline=bool(lines) and lines[-1][1] == "html") + ("bold",))   # 세 묶음 제목(오늘 · 최근 · 큰 흐름) = 굵게
+        lines += [x + ("small",) if isinstance(x, tuple) and x and x[0] == "row" else x for x in ls if not is_sent(x) and not is_html(x)]   # 묶음 안 수치 줄 = 업계상황 탭 글자
+    def group(p, main=False):   # 묶음 = (그래프) → 머리 줄 → 문장 · 수치 줄 — 원래 카드와 같은 꼴
         q, st, _th, ik, ls, _tp = p
         if q == "시장은 얼마나 긴장했나?":   # 변동성 지수 그래프는 머리 줄 위로
             charts = [x for x in ls if is_html(x)]
             lines.extend([sep(h) for h, _k in charts[:1]] + charts[1:])
             ls = [x for x in ls if x not in charts]
-        lines.append(_part_row(q, st, ik, noline=bool(lines) and lines[-1][1] == "html"))
-        lines.extend(ls)
+        lines.append(_part_row(q, st, ik, noline=bool(lines) and lines[-1][1] == "html") + (("bold",) if main else ()))
+        lines.extend([x + ("small",) if main and isinstance(x, tuple) and x and x[0] == "row" else x for x in ls])
     fl = flow_card(a, parts=True)
     if fl:   # ② 최근 흐름
-        group(fl)
+        group(fl, main=True)
     g = MS.mood_group(ms)   # ③ 큰 흐름 — [2년 그래프, 머리 줄, 근거 줄…]
-    lines += [g[1][:4], (first, "plain")]
+    lines += [g[1][:4] + ("bold",), (first, "plain")]
     if m.get("low_1y") is not None and m.get("high_1y", 0) > m["low_1y"]:   # 가격 범위 (1년) — 원래 첫 문단 바로 아래 막대
         lo, hi = m["low_1y"], m["high_1y"]
         at = lambda v: (v - lo) / (hi - lo) * 100  # noqa: E731
@@ -791,7 +791,7 @@ def _mood_merged(a, prev, m, ms, line_col, first):
         legend = "최고가 대비" + ("" if hd is None else " (오늘)" if hd <= 0 else f" ({hd}거래일 전)")
         lines.append((C.range_gauge(lo, hi, at(m["last"]), m["pct_from_high"], lambda v: f"{v:,.0f}", "", "가격 범위 (1년)", legend, "최고가 근처",
                                     marks=[("", at(m["ma200"]))]), "html"))
-    lines += [(MS.mood_big_sentence(ms), "rich"), g[0]] + g[2:]
+    lines += [(MS.mood_big_sentence(ms), "rich"), g[0]] + [x + ("small",) for x in g[2:]]
     for p in (vix_card(a, parts=True), rs_card(a, prev, parts=True)):   # ④ 변동성 지수 → ⑤ 기술주 · 소형주(맨 끝)
         if p:
             group(p)

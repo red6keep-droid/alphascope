@@ -1639,6 +1639,27 @@ def _part_row(q, state, ink, noline=False):
     return ("row", name, val, note) + (("noline",) if noline else ())
 
 
+def kr_trade_charts(r):
+    """분위기 카드 `거래대금 · 외국인` 묶음 그래프 — ① 최근 20거래일 거래대금 선(유가증권 · 코스닥, 조 원) ② 최근 10거래일 외국인 순매수 막대(유가증권 · 코스닥, 조 원).
+    자료 = flows.json 일별(analyze_kr market.heat · foreign 의 series · kosdaq_series). 모자라면 []."""
+    mk = r.get("market") or {}
+    h, f = mk.get("heat") or {}, mk.get("foreign") or {}
+    out = []
+    tv, tq = (h.get("series60") or h.get("series") or [])[-20:], {x["day"]: x["v"] for x in (h.get("kosdaq_series") or [])}
+    if len(tv) >= 10:
+        days = [x["day"] for x in tv]
+        out.append((_dk.trend_card(f"최근 {len(tv)}거래일 거래대금 (조 원)", _dk.month_ticks(days, every=1),
+                                   [("유가증권", [x["v"] / 1e4 for x in tv], _dk.CHART_MAIN, "solid")]
+                                   + ([("코스닥", [tq[d] / 1e4 if d in tq else None for d in days], _dk.CHART_SERIES[1], "solid")] if tq else []),
+                                   lambda v: f"{v:.1f}", ends_only=True), "html"))
+    fs, fq = (f.get("series") or [])[-10:], {x["day"]: x["v"] for x in (f.get("kosdaq_series") or [])}
+    if len(fs) >= 5:
+        groups = [(f"{int(x['day'][5:7])}/{int(x['day'][8:10])}", [x["v"] / 1e4] + ([fq.get(x["day"], 0) / 1e4] if fq else [])) for x in fs]
+        out.append((C.chart_card(f"최근 {len(fs)}거래일 외국인 순매수 (조 원)", groups, [C.sign_bg, C.gray][:2 if fq else 1], [C.sign_fg, C.sign_fg][:2 if fq else 1],
+                                 [("유가증권 순매수", C.PASTEL_UP), ("유가증권 순매도", C.PASTEL_DN)] + ([("코스닥", C.GRAY_BAR)] if fq else []), fmt=lambda v: _s(v, 2, ""), keep_legend=True), "html"))
+    return out
+
+
 def mood_card(r):
     """P448 한국 증시 분위기는? — 미국 `미국 증시 분위기는?` 과 같은 규칙(1년 고점 · 200일 평균, nvda config 기준값), 값은 코스피 지수.
     변동성 지수(VKOSPI)는 모으지 않아 `불안 국면` 은 없다. 안에 묶음 넷: 최근 흐름 · 오늘 움직임(옛 `평소와 달랐나?`) · 코스닥 · 대형주(옛 종목 탭 카드) · 거래대금(시장 탭 카드에서)."""
@@ -1719,18 +1740,23 @@ def mood_card(r):
         rec, tod, trd = lines[i_rec:i_tod], lines[i_tod:i_trd], lines[i_trd:]
         is_html = lambda x: isinstance(x, tuple) and len(x) == 2 and x[1] == "html"  # noqa: E731
         is_sent = lambda x: isinstance(x, tuple) and len(x) == 2 and x[1] in ("plain", "rich")  # noqa: E731
+        small = lambda xs: [x + ("small",) if isinstance(x, tuple) and x and x[0] == "row" else x for x in xs]  # noqa: E731 — 묶음 안 수치 줄 = 업계상황 탭 글자
         today = []
         if tod:
             head, rest = tod[0], tod[1:]
-            today = [x for x in rest if is_sent(x)] + [x for x in rest if is_html(x)] + [head[:4] + ("noline",)] + [x for x in rest if not is_sent(x) and not is_html(x)]
+            today = [x for x in rest if is_sent(x)] + [x for x in rest if is_html(x)] + [head[:4] + ("noline", "bold")] + small([x for x in rest if not is_sent(x) and not is_html(x)])
+        if rec:
+            rec = [rec[0] + ("bold",)] + small(rec[1:])
+        if trd:   # 거래대금 · 외국인 — 하루 값 줄 대신 날마다 바뀐 흐름 그래프 둘
+            trd = [trd[0]] + kr_trade_charts(r) if kr_trade_charts(r) else trd
         g = MS.mood_group(ms)   # [2년 그래프, 머리 줄, 근거 줄…]
-        big = [g[1][:4], first]
+        big = [g[1][:4] + ("bold",), first]
         if hi > lo:
             at = lambda v: (v - lo) / (hi - lo) * 100  # noqa: E731
             hd = len(yr) - 1 - max(range(len(yr)), key=lambda i: yr[i])
             legend = "최고가 대비" + (" (오늘)" if hd <= 0 else f" ({hd}거래일 전)")
             big.append((C.range_gauge(lo, hi, at(c[-1]), round(ph, 2), lambda v: f"{v:,.0f}", "", "가격 범위 (1년)", legend, "최고가 근처", marks=[("", at(ma))]), "html"))
-        big += [(MS.mood_big_sentence(ms), "rich"), g[0]] + g[2:]
+        big += [(MS.mood_big_sentence(ms), "rich"), g[0]] + small(g[2:])
         lines = today + rec + big + trd
     pb, cr = abs(NC.REGIME_PULLBACK_PCT), abs(NC.REGIME_CORRECTION_PCT)
     tip = ("한국 시장 전체(코스피)가 오르는 흐름인지, 쉬어 가는지, 흔들리는지. 미국 증시 리포트 `미국 증시 분위기는?` 과 같은 기준\n"
