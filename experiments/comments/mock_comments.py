@@ -58,6 +58,7 @@ CSS = """<style>
 .cv-char{display:inline-flex;align-items:center;gap:3px;color:#111;text-decoration:none;}
 .cv-char .cv-crown{flex:none;}
 .cv-char-av{display:flex;flex:none;color:inherit;}
+.cv-ch-end{margin:30px 0 0;padding:14px 0 0;border-top:1px solid #E2E8F0;}   /* 마지막 캐릭터 아래 구분선 · 그 아래 신고 안내(11-29) */
 .cv-ch-top{margin:0 0 6px;font-size:16px;line-height:26px;color:#333;word-break:keep-all;}
 .cv-ch{padding:0;margin:30px 0 0;border-top:0;scroll-margin-top:70px;}   /* 구분선 없이 맨 위 문단 ~ 첫 캐릭터 · 캐릭터 사이 30(11-29) */
 .cv-ch:target{background:#FFFBEA;margin:30px -16px 0;padding:12px 16px;border-radius:12px;}
@@ -65,7 +66,7 @@ CSS = """<style>
 .cv-ch-name b{display:inline-flex;align-items:center;gap:4px;font-size:19px;line-height:28px;color:#111;}
 .cv-ch-name small{display:block;font-size:14px;line-height:20px;color:#6B7280;}
 .cv-ch-sees{display:inline-block;margin:0 0 8px;padding:3px 10px;border-radius:6px;background:#F1F5F9;font-size:14px;line-height:20px;font-weight:700;color:#333;}
-.cv-ch p{margin:8px 0 0;font-size:16px;line-height:26px;color:#333;word-break:keep-all;}
+.cv-ch p{margin:8px 0 0 68px;font-size:16px;line-height:26px;color:#333;word-break:keep-all;}
 .cv-ch-h{margin:12px 0 0;font-size:14px;line-height:20px;font-weight:700;color:#111;}
 .cv-ch-post{display:block;padding:8px 0 0;color:inherit;text-decoration:none;}
 .cv-ch-post small{display:block;font-size:13px;line-height:19px;color:#6B7280;}
@@ -1781,14 +1782,15 @@ def chars_page():
         posts = "".join(f'<a class="cv-ch-post" href="{where.get(w, "mock_comments_thread.html")}"><small>{esc(w)}</small><b>{esc(t)}</b></a>'
                         for w, t in CHAR_POSTS.get(name, []))
         secs += (f'<section class="cv-ch" id="{name}"><div class="cv-prof"><div class="cv-big-av"><img src="{ava_src(ava)}" alt="" width="56" height="56"></div>'
-                 f'<div class="cv-ch-name"><b>{esc(name)}{CROWN_BIG}</b><small>{esc(animal)}</small></div></div>'
+                 f'<div class="cv-ch-name"><b>{esc(name)}{CROWN_BIG}</b></div></div>'   # 동물 · 종류 글자 뺌(11-29)
                  f'<p>{esc(CHAR_DESC.get(name, intro))}</p></section>')   # 라벨 · 쓴 글 뺌, 소개 문장 하나(11-29)
     mark = '<span data-title-back="mock_comments_member.html" data-title-back-label="돌아가기" hidden></span>'
     return (f'<div data-design="2" style="font-family:var(--report-font);">{mark}'
             f'<p class="cv-ch-top">댓글에서 이름 옆에 {CROWN_IN} 왕관이 붙은 열 명은 Newfact 캐릭터예요. '
             '저마다 보는 칸이 하나씩 있고, Newfact 가 모은 자료의 숫자만 가지고 AI 로 글을 써요. 사고팔라는 말은 하지 않아요. 판단은 읽는 분의 몫이에요.</p>'
             f'<div class="comments is-open cc-page">{secs}</div>'
-            + dk.excl_note("캐릭터 글은 회원이 신고할 수 있고, 신고가 3번 쌓이면 다른 글과 똑같이 가려집니다.", margin="14px 0 0") + '</div>')
+            + '<div class="cv-ch-end">' + dk.excl_note("캐릭터 글은 회원이 신고할 수 있고, 신고가 3번 쌓이면 다른 글과 똑같이 가려집니다.", margin="0") + '</div>'   # 이음이 아래 구분선 → 그 아래 안내(11-29)
+            + '<style>.post-shell .post-nav,.post-shell.ends-text .post-nav{border-bottom:0 !important;}</style></div>')   # 이 화면 TOP 줄 아래 구분선 없음
 
 
 def build_chars(name):
