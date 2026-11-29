@@ -6064,11 +6064,11 @@ qa('[data-win]').forEach(function(w){w.addEventListener('click',function(e){if((
 document.addEventListener('keydown',function(e){if(e.key==='Escape')qa('[data-win]:not([data-win="profile"])').forEach(function(w){w.hidden=true;});});
 qa('[data-need-login]').forEach(function(b){b.addEventListener('click',function(){openWin('login');});});
 var RLEFT=2,toast=document.createElement('div');toast.className='cv-toast';toast.hidden=true;document.body.appendChild(toast);
-function say(t,k){toast.textContent=t;k=k==='ok'?'up_buy':'down_noear';   /* 알림창 캐릭터: 성공 = 상승이 폰 들고 웃음 · 실수(기본) = 하락이 눈 찡그림(11-29) */
+function say(t,k){toast.textContent=t;k=k==='ok'?'up_buy':k==='info'?'mid_clap':'down_noear';   /* 알림창 캐릭터: 성공 = 상승이 폰 들고 웃음 · 안내(한도) = 분석이 날개 모음 · 실수(기본) = 하락이 눈 찡그림(11-29) */
 if(k){var im=document.createElement('img');im.src='stickers/c_'+k+'.webp';im.alt='';im.width=36;im.height=36;toast.insertBefore(im,toast.firstChild);}toast.className='cv-toast '+(window.TOAST_ANIM||'ta-c');toast.hidden=false;void toast.offsetWidth;toast.classList.add('is-in');clearTimeout(say.t);clearTimeout(say.u);say.t=setTimeout(function(){toast.classList.remove('is-in');toast.classList.add('is-out');say.u=setTimeout(function(){toast.hidden=true;},200);},2500);}
 qa('[data-share]').forEach(function(b){b.addEventListener('click',function(){if(navigator.share){navigator.share({title:document.title,url:location.href}).catch(function(){});}else{say('주소를 복사했습니다.','ok');}});});
 qa('[data-react]').forEach(function(b){if(b.hasAttribute('data-need-login'))return;b.addEventListener('click',function(){var on=!b.classList.contains('is-on'),n=q('span',b);
-if(on){if(RLEFT<=0){say('좋아요 · 싫어요는 하루 30번까지 누를 수 있습니다. 내일 다시 눌러 주세요.');return;}RLEFT--;}
+if(on){if(RLEFT<=0){say('좋아요 · 싫어요는 하루 30번까지 누를 수 있습니다. 내일 다시 눌러 주세요.','info');return;}RLEFT--;}
 qa('[data-react]',b.parentNode).forEach(function(x){if(x.classList.contains('is-on')){x.classList.remove('is-on');q('span',x).textContent=+q('span',x).textContent-1;}});
 if(on){b.classList.add('is-on');n.textContent=+n.textContent+1;var sv=q('svg',b);if(sv)b.style.setProperty('--cx',(sv.offsetLeft+sv.offsetWidth/2)+'px');b.classList.remove('is-pop');void b.offsetWidth;b.classList.add('is-pop');setTimeout(function(){b.classList.remove('is-pop');},600);}});});
 var lg=q('[data-login-go]');if(lg)lg.addEventListener('click',function(){alert('목업: 여기서 구글 로그인 창이 뜹니다.');});
@@ -6084,7 +6084,7 @@ var rm=q('[data-rmore]');function rOpen(v){q('[data-rpick]').hidden=!v;q('[data-
 if(rm)rm.addEventListener('click',function(){rOpen(rm.getAttribute('aria-expanded')!=='true');});
 qa('[data-rtab]').forEach(function(t){t.addEventListener('click',function(){var i=t.getAttribute('data-rtab');qa('[data-rtab]').forEach(function(x){x.setAttribute('aria-selected',String(x===t));});qa('[data-rgrid]').forEach(function(g){g.hidden=g.getAttribute('data-rgrid')!==i;});});});
 function rRecent(k){var qk=q('[data-rquick]'),old=q('[data-rq="'+k+'"]',qk);if(old)qk.removeChild(old);var b=document.createElement('button');b.type='button';b.setAttribute('data-rq',k);b.setAttribute('aria-label','스티커 넣기');b.innerHTML='<img src="stickers/c_'+k+'.webp" alt="" width="40" height="40">';b.addEventListener('click',rPick);qk.insertBefore(b,qk.firstChild);while(qa('[data-rq]',qk).length>8)qk.removeChild(qk.lastChild);}
-function rPick(){var k=this.getAttribute('data-rq');if(rm&&rm.getAttribute('aria-expanded')==='true')rOpen(false);rRecent(k);var row=q('[data-rstk]');if(qa('img',row).length>=3){say('스티커는 3개까지 넣을 수 있습니다.');return;}var im=document.createElement('img');im.src='stickers/c_'+k+'.webp';im.alt='';im.title='누르면 빠집니다';im.addEventListener('click',function(){im.remove();});row.appendChild(im);}
+function rPick(){var k=this.getAttribute('data-rq');if(rm&&rm.getAttribute('aria-expanded')==='true')rOpen(false);rRecent(k);var row=q('[data-rstk]');if(qa('img',row).length>=3){say('스티커는 3개까지 넣을 수 있습니다.','info');return;}var im=document.createElement('img');im.src='stickers/c_'+k+'.webp';im.alt='';im.title='누르면 빠집니다';im.addEventListener('click',function(){im.remove();});row.appendChild(im);}
 qa('[data-rq]').forEach(function(b){b.addEventListener('click',rPick);});
 if(ta){ta.addEventListener('input',function(){q('[data-count]').textContent=ta.value.length+' / 2000';send.disabled=!ta.value.trim();err.hidden=true;});
 send.addEventListener('click',function(){if(BAD.test(ta.value)){err.hidden=false;return;}say('등록했습니다.','ok');});}
@@ -6101,7 +6101,7 @@ if(wm)wm.addEventListener('click',function(){wOpen(wm.getAttribute('aria-expande
 function wRecent(k){var qk=q('[data-wquick]');if(!qk)return;var old=q('[data-wq="'+k+'"]',qk);if(old)qk.removeChild(old);var b=document.createElement('button');b.type='button';b.setAttribute('data-wq',k);b.setAttribute('aria-label','스티커 넣기');b.innerHTML='<img src="stickers/c_'+k+'.webp" alt="" width="40" height="40">';b.addEventListener('click',wq);qk.insertBefore(b,qk.firstChild);while(qa('[data-wq]',qk).length>8)qk.removeChild(qk.lastChild);}
 function wq(){putStk(this.getAttribute('data-wq'));}
 qa('[data-wq]').forEach(function(b){b.addEventListener('click',wq);});
-function putStk(k){wOpen(false);if(qa('img',stop).length+qa('img',sbot).length>=3){say('스티커는 3개까지 넣을 수 있습니다.');return;}wRecent(k);
+function putStk(k){wOpen(false);if(qa('img',stop).length+qa('img',sbot).length>=3){say('스티커는 3개까지 넣을 수 있습니다.','info');return;}wRecent(k);
 var im=document.createElement('img');im.className='cv-stk-in';im.src='stickers/c_'+k+'.webp';im.alt='';im.width=80;im.height=80;im.setAttribute('data-k',k);im.title='누르면 빠집니다';
 var before='x';if(wrange){var r=document.createRange();r.selectNodeContents(wed);r.setEnd(wrange.startContainer,wrange.startOffset);before=r.toString();}
 ((!before.trim()&&wed.textContent.trim())?stop:sbot).appendChild(im);
