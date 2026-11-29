@@ -176,20 +176,27 @@ NB0, NB1 = "\ue000", "\ue001"   # 이 사이 글자는 한 줄로 — `큰 하�
 
 FW0, FW1, FI0, FI1, FP0 = "\ue002", "\ue003", "\ue004", "\ue005", "\ue006"   # flow 묶음 · 낱개 표시 — finish 가 HTML 로 바꾼다
 SEP_W = 14   # 낱개 앞 구분 점 칸 폭
+ITEM = f"display:inline-block;position:relative;vertical-align:top;box-sizing:border-box;max-width:100%;padding-left:{SEP_W}px;"   # 낱개 = 한 덩어리, 한 줄보다 길 때만 안에서 줄바꿈(둘째 줄도 점 칸만큼 들여 첫 글자 선에 맞음)
 
 
 def flow(items):
     """뜻 줄 낱개를 점(·)으로 잇되 낱개 안에서는 끊지 않는다 — 칸이 넓으면 한 줄에 이어 쓰고, 좁으면 낱개 사이에서만 줄을 바꾼다.
     점은 낱개 앞에 붙이고 묶음을 왼쪽으로 SEP_W 만큼 당겨 잘라, 줄 첫머리 점은 가려진다 — 줄 끝 · 줄 첫머리에 점이 남지 않는다.
     `(`로 시작하는 낱개는 앞 낱개의 풀이라 점 없이 붙인다."""
-    items = [x for x in items if x]
-    return FW0 + "".join((FP0 if x.startswith("(") else FI0) + x + FI1 for x in items) + FW1
+    items = [x for x in items if x]   # (글, False) = 점 없이 앞 낱개에 이어 붙임
+    out = ""
+    for x in items:
+        if isinstance(x, tuple):
+            out += FP0 + x[0] + FI1
+        else:
+            out += (FP0 if x.startswith("(") else FI0) + x + FI1
+    return FW0 + out + FW1
 
 
 def finish(html):
     html = (html.replace(FW0, f'<span style="display:block;overflow:hidden;"><span style="display:block;margin-left:-{SEP_W}px;">').replace(FW1, "</span></span>")
-            .replace(FI0, f'<span style="display:inline-block;white-space:nowrap;"><span aria-hidden="true" style="display:inline-block;width:{SEP_W}px;text-align:center;">·</span>')
-            .replace(FP0, f'<span style="display:inline-block;white-space:nowrap;"><span aria-hidden="true" style="display:inline-block;width:{SEP_W}px;"></span>').replace(FI1, "</span>\u200b"))
+            .replace(FI0, f'<span style="{ITEM}"><span aria-hidden="true" style="position:absolute;left:0;top:0;width:{SEP_W}px;text-align:center;">·</span>')
+            .replace(FP0, f'<span style="{ITEM}">').replace(FI1, "</span>"))
     return _finish0(html)
 
 
@@ -303,11 +310,11 @@ def main_card(mk, m, cr):
     if m["cur"] == "상승":
         lines.append(("row", "큰 하락까지 남은 거리", pct(m["to_line"]), f"{m['line']:,.0f} 아래로 사흘 이어서 마감하면 {NB0}큰 하락{NB1}{BR}{m['line']:,.0f} = 고점보다 10% 낮은 값"))
     else:
-        lines.append(("row", "큰 하락 안에서 지금은", SUB[m["cur"]], "빠지는 중 = 20거래일 안에 가장 낮은 값을 새로 씀 · 멈춤 = 새로 쓰지 않음 · 되오르는 중 = 가장 낮은 값보다 10% 넘게 위"))
+        lines.append(("row", "큰 하락 안에서 지금은", SUB[m["cur"]], flow(["빠지는 중 = 20거래일 안에 가장 낮은 값을 새로 씀", "멈춤 = 새로 쓰지 않음", "되오르는 중 = 가장 낮은 값보다 10% 넘게 위"])))
         if mk == "us":
             on = cr["b60"] >= 0.20
             lines.append(("row", "길게 간 하락의 조건", "해당" if on else "해당 안 함",
-                          f"회사채 금리차가 60일 새 0.20%p 넘게 벌어짐 · 지금 {cr['b60']:+.2f}%p · 이 조건에서 시작한 하락 8번 중 4번이 길었고, 아닌 13번은 길지 않았습니다".replace("-", "−")))
+                          flow(["회사채 금리차가 60일 새 0.20%p 넘게 벌어짐", f"지금 {cr['b60']:+.2f}%p".replace("-", "−"), "이 조건에서 시작한 하락 8번 중 4번이 길었고, 아닌 13번은 길지 않았습니다"])))
     lines.append((f"비교 대상은 {BASE_N[mk]}입니다.", "note"))
     big = m["cur"] != "상승"
     tip = ("지금 하락이 흔한 범위인지 큰 하락인지를, 고점에서 떨어진 거리로 잽니다\n"
@@ -342,7 +349,7 @@ def outside_card(mk, m, cr, wr, sec):
     lines.append(("row", "전쟁 · 정책 걱정 (지난 5년과 견줌)", "높음" if hi else "보통",
                   flow([f"지정학 위험 지수 {wr[0] * 100:.0f}%", f"경제정책 불확실성 지수 {wr[1] * 100:.0f}%"]) + flow(["지난 5년 날 중 몇 %보다 높은지", "80% 넘으면 높음"])))
     if mk == "kr":
-        lines.append(("row", "돈의 흐름", "수급 탭", f"{NB0}증시에서 돈이 빠져나가나?{NB1} 카드로 이어집니다"))
+        lines.append(("row", "돈의 흐름", "수급 탭", flow(["증시에서 돈이 빠져나가나?", ("카드로 이어집니다", False)])))
     tip = ("하락이 길어질지를 가른 것은 지난 기록에서 신용이었습니다\n"
            "· 나머지(해외 증시 · 업종 · 걱정) : 판정에 쓰지 않고 지금 값만 싣습니다")
     return finish(val_col(small_rows(M._qc("세계 증시 동향은?", f"신용 {cword}\n{fword}", "neutral", "#111", lines, tip=tip, opened=False))))
