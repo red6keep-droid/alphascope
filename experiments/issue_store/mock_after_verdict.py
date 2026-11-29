@@ -1,8 +1,6 @@
 """목업 — 증시 전망 판정 뒤 기록 (개선 6-24, 비공개 기획/사이트-개선-방안.md).
 
-판정이 난 실제 전망 페이지(발행본 그대로)에 `판정 뒤` 를 넣는 두 꼴:
-  A안 = 타임라인 맨 위에 `판정 뒤 n거래일` 줄 (날마다 이어짐, 20거래일까지)
-  B안 = 따로 된 카드 `판정 뒤엔 어떻게 됐나?`
+판정이 난 실제 전망 페이지(발행본 그대로)의 타임라인 맨 위에 `판정 뒤 n거래일` 줄 (날마다 이어짐, 20거래일까지 — 11-29 사용자 A안 확정, 따로 된 카드 B안은 뺌).
 값 = 대상 지수 실제 일봉(yfinance), 비교 대상 = 같은 지수 1990년부터 전체 거래일의 같은 길이(n거래일) 움직임 가운데 절반.
 → output/mock_after_verdict.html. 읽기만 · AI 0.
     python experiments/issue_store/mock_after_verdict.py [--url 전망 페이지] [--sym ^GSPC] [--name "S&P 500"] [--day 2026-11-24]
@@ -98,19 +96,13 @@ def main():
         if len(re.sub(r"<[^>]+>", "", tl_a[x:y])) > 3000 and "fc-day" in tl_a[x:y]:
             sect = tl_a[x:y]
             break
-    # ---- B안: 따로 된 카드
-    import cards as C
-    lines = [(say, "plain")] + [("row", f"{md(d)} ({j + 1}거래일)", sgn(v), "") for j, (d, v) in enumerate(m["after"])]
-    lines.append((f"{a.name} 판정일 {md(a.day)} 종가 {m['close0']:,.2f} 기준 · 비교 = {m['since']}년부터 전체 거래일 {n}거래일 움직임", "note"))
-    card_b = '<div data-cards="1" data-grid="cards" style="margin:0 0 8px;">' + C.question_card("판정 뒤엔 어떻게 됐나?", f"{n}거래일 {'▲' if last_v > 0 else '▼'}{abs(last_v):.1f}%", "neutral", "#111", lines) + "</div>"
     lab = lambda nm, w: (f'<div style="margin:26px 0 8px;font-size:16px;line-height:24px;color:#111;"><b style="color:#7C3AED;">{nm}</b>'  # noqa: E731
                          f'<span style="color:#6B7280;"> — {w}</span></div>')
     page = (dk.muted(f"판정이 나면 전망 기록이 멈춥니다. 판정 뒤 20거래일까지 대상({a.name})이 어떻게 움직였는지를 같은 기준으로 이어 쌓는 안입니다. "
                      f"바탕 = 발행된 전망 페이지({a.url.rsplit('/', 1)[-1]}, {md(a.day)} 맞음) · 값은 실제 일봉, 지금 {n}거래일까지.")
-            + lab("A안 (추천)", "타임라인 맨 위에 `판정 뒤 n거래일` 줄 — 날마다 이 줄이 바뀌고 20거래일에 멈춤. 머리 날짜도 함께 움직임") + (sect or "")
-            + lab("B안", "따로 된 카드 — 날마다 줄이 하나씩 늘어남(20줄까지)") + card_b)
+            + lab("확정 (11-29 A안)", "타임라인 맨 위에 `판정 뒤 n거래일` 줄 — 날마다 이 줄이 바뀌고 20거래일에 멈춤. 머리 날짜도 함께 움직임") + (sect or ""))
     out = os.path.join(HERE, "output", "mock_after_verdict.html")
-    print(dk.write_mock(page, out, "증시 전망 판정 뒤 기록 시안"), f"· {n}거래일 {last_v:+.2f}% · 비교 {m['lo']:+.2f} ~ {m['hi']:+.2f}")
+    print(dk.write_mock(page, out, "증시 전망 판정 뒤 기록"), f"· {n}거래일 {last_v:+.2f}% · 비교 {m['lo']:+.2f} ~ {m['hi']:+.2f}")
 
 
 if __name__ == "__main__":

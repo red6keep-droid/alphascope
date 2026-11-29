@@ -118,7 +118,6 @@ PLAN = [   # (기능 이름, 남은 일 — 한 줄, 파일 패턴 "폴더/파�
     ("뉴스 글 자료 사진 (제목 아래 사진 · 규칙대로 자동 고르기)", "목업 확인(글 17편 모음 · 글 전체) → 발행기 publish_news.py 에 붙이기 → 사진 없는 글 하루 기록 (비공개 기획/자료-사진-이어가기.md)", ["news-posts/mock_news_photo_all.html", "news-posts/mock_news_photo_post*"]),
     ("검색 고침 확인 (ETF · 고정 페이지 · 강좌 · 지수 즉답 · 한국 왜 · 날짜 — 예시 줄을 누르면 검색 창이 열림)", "테마 붙여넣기 → 블로그 검색 창에서 같은 검색어로 확인 (비공개 기획/사이트-개선-방안.md 6-15)", ["site-search/mock_search_check.html"]),
     ("엔비디아 리포트 대조군 이름 시안 (`일반적인 날` → A 이름 · 기간 · 날 수 / B 같은 기간 전체 거래일)", "A · B 고르기 → render_html 두 카드 근거 줄 (비공개 기획/사이트-개선-방안.md 6-49)", ["nvda-report/mock_control_name.html"]),
-    ("증시 전망 판정 뒤 기록 시안 (A 타임라인 맨 위 `판정 뒤 n거래일` 줄 / B 따로 된 카드, S&P 500 반등 전망 실제 값)", "A · B 고르기 → 기록 대장 · 한도 표 → hypo_pages · 기록 (비공개 기획/사이트-개선-방안.md 6-24)", ["issue_store/mock_after_verdict.html"]),
     ("검색 `왜 떨어졌어` · 질문하기", "질문하기 버튼 꺼 둠 — 켤지 사용자 결정", ["site-search/mock_why_demo*"]),
 ]
 PLAN_NOMOCK = [   # 목업 파일이 이 PC 에 없는 발행 예정 기능 — 줄만 보인다
@@ -143,6 +142,7 @@ LIVE = [
     ("Hot Issue", ["issue_store/mock_issue_watch.html", "issue_store/mock_issue_watch-tariff.html", "issue_store/mock_issue_watch-export.html"]),   # 이란 · 관세 · 수출 통제 (6-11 시안 11-27)
     ("증시 전망", ["issue_store/mock_forecast-list-eh.html", "issue_store/mock_forecast-2.html", "issue_store/mock_forecast-nvda-2026q3.html",
                 "issue_store/mock_real_forecast-nvda-2026q3.html", "issue_store/mock_real_forecast-list.html", "issue_store/mock_real_forecast-2026-007.html", "issue_store/mock_real_forecast-2026-008.html", "issue_store/mock_real_forecast-2.html"]),   # mock_real_ = 상태 저장소 실제 판정 기록으로 그린 것 (2026-11-22 모든 날짜 줄 확인용)
+    ("증시 전망 판정 뒤 기록 (타임라인 맨 위 `판정 뒤 n거래일` 줄 · 11-29 A안 확정)", ["issue_store/mock_after_verdict.html"]),   # 코드 적용 전 — 적용 뒤에도 대표
     ("주식 제대로 알기", ["course/mock_study_list.html", "course/mock_입문-*.html", "course/mock_착각-*.html"]),   # 목록 + 나온 편 전부 · 입문 12편 발행 11-22
     ("검색", ["site-search/mock_search.html"]),
     ("Newfact 소개 · 안내 페이지 (소개 · 개인정보처리방침 · 문의)", ["site-pages/mock_about.html", "site-pages/mock_privacy.html", "site-pages/mock_contact.html"]),   # 11-27 소개 다시 정리 발행
