@@ -88,11 +88,20 @@ def arrow(v, digits=2, unit="%"):
     return f'<span style="color:{col};font-weight:700;white-space:nowrap;">{tri}&nbsp;{abs(v):.{digits}f}{unit}</span>'
 
 
-EMPH_TRI = 14   # 강조 카드 답 앞 ▲ · ▼ — 답 글자 18 의 80% = 14.4 → 14
+# 삼각형 크기 = 눈으로 옆 숫자 높이의 80%. ▲ 글리프 높이는 글자 크기의 0.82, 숫자는 0.73 이라 글자 크기의 80% 로 만들면 눈으로 91% 였다(실측)
+# → 글자 크기 × 0.714 (= 0.8 × 0.727 ÷ 0.815). 16 → 11 · 18 → 13 · 19 → 14 · 22 → 16.
+TRI_RATIO = 0.714
+
+
+def tri_px(px):
+    return round(px * TRI_RATIO)
+
+
+EMPH_TRI = tri_px(18)   # 강조 카드 답 앞 ▲ · ▼ — 답 글자 18 → 13
 _EMPH_TRI_RE = re.compile(r"(^|>)([▲▼])( ?)")   # 뒤 띄어쓰기 = 줄바꿈 없는 칸
 
 
-PRICE_TRI = 15   # 가격 카드 머리 줄 등락 `▲ 2.36%` 의 ▲ · ▼ — 가격 글자 19 의 80% = 15.2 → 15
+PRICE_TRI = tri_px(19)   # 가격 카드 머리 줄 등락 `▲ 2.36%` 의 ▲ · ▼ — 가격 글자 19 → 14
 
 
 def emph_tri(html, px=None, every=False):
@@ -801,7 +810,7 @@ SENT_ATTR = 'data-emph-sent="1"'   # 강조 카드 문장 줄 표시 (render_htm
 
 
 # ---------------------------------------------------------------- 증감 = 삼각형
-# 증감 색(빨강 · 파랑)으로 칠한 부호 숫자 `+1.23%` · `−0.5%p` · `+5bp` · `+1,300억` → `▲ 1.23%` · `▼ 0.5%p`. 삼각형 = 그 자리 글자의 80% 정수 px · 위로 1 (회원 목업 updown · emph_tri 와 같은 꼴).
+# 증감 색(빨강 · 파랑)으로 칠한 부호 숫자 `+1.23%` · `−0.5%p` · `+5bp` · `+1,300억` → `▲ 1.23%` · `▼ 0.5%p`. 삼각형 = 눈으로 그 자리 숫자 높이의 80%(tri_px = 글자 × 0.714) · 위로 1 (회원 목업 updown · emph_tri 와 같은 꼴).
 # 그래프(세로 막대 · 선 · 가로 막대 말풍선 · SVG)는 그대로 + · −. 범위(`−0.6 ~ +0.6%`) · 기준(`+3%p 넘으면`)은 증감이 아니라 그대로. 0 은 부호 없이.
 _UP_COLS = {"#d93025", "#f44336"}
 _DN_COLS = {"#1a73e8", "#2196f3"}
@@ -816,7 +825,7 @@ BODY_PX = 19   # 테마 본문 글자 (dk.BODY) — 글자 크기를 안 정한 
 
 
 def tri_span(up, px):
-    return f'<span data-tri="1" style="font-size:{round(px * 0.8)}px;vertical-align:1px;margin-right:2px;">{"▲" if up else "▼"}</span>'
+    return f'<span data-tri="1" style="font-size:{tri_px(px)}px;vertical-align:1px;margin-right:2px;">{"▲" if up else "▼"}</span>'
 
 
 def _tri_sub(text, px, paint=False, bold=False):

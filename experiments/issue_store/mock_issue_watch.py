@@ -970,7 +970,7 @@ def _day_pop(pid, day, evs):
 
 
 TL_MORE_STEP = H.MORE_STEP   # 더 보기 한 번에 10일 — 증시 전망 `지난 경과 더 보기` 와 같은 버튼 · 같은 개수
-TL_TRI_PX = 12   # News Timeline 날짜 줄 ▲ · ▼ = 13 에서 1 작게
+TL_TRI_PX = 10   # News Timeline 날짜 줄 ▲ · ▼ = 13 에서 1 작게
 TL_BOTTOM = 5   # 타임라인 아래 더 띄움
 TL_TITLE_MORE = 3   # `News Timeline` 제목 ~ 첫 날짜 = 쪽 라벨 줄 ~ 다음 날짜(아래 10 + 날짜 사이 15 + 위 10 = 35)보다 3 넓게 = 38 — 옛 11 + 10 = 21
 TL_TITLE_BELOW = 2 * (12 - dk.VP) + H.TL_DAY_GAP + TL_TITLE_MORE

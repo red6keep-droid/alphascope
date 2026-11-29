@@ -131,7 +131,7 @@ def pct_html(v, px=15, bold=True):
         return f'<span style="color:{dk.MUTED};">—</span>'
     col = dk.UP if v > 0 else dk.DOWN if v < 0 else dk.MUTED
     tri = "▲" if v > 0 else "▼" if v < 0 else ""
-    t = f'<span style="font-size:{round(px * 0.8)}px;vertical-align:1px;margin-right:2px;">{tri}</span>' if tri else ""
+    t = f'<span style="font-size:{dk.tri_px(px)}px;vertical-align:1px;margin-right:2px;">{tri}</span>' if tri else ""
     return f'<span style="color:{col};white-space:nowrap;{"font-weight:700;" if bold else ""}">{t}{abs(v):.2f}%</span>'
 
 

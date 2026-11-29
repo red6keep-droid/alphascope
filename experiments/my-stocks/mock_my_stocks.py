@@ -60,7 +60,7 @@ def updown(v, text, px, tri=True):
     삼각형 = 숫자 글자의 80% · 위로 1 (가이드라인 1절 크기표 `dk.emph_tri` 와 같은 규칙). text 는 부호 없는 절댓값 글자."""
     col = dk.UP if v > 0 else dk.DOWN if v < 0 else dk.MUTED
     tri = ("▲" if v > 0 else "▼" if v < 0 else "") if tri else ""   # tri=False = 금액(원) — 삼각형 없이 색만
-    t = f'<span data-tri="1" style="font-size:{round(px * 0.8)}px;vertical-align:1px;margin-right:2px;">{tri}</span>' if tri else ""
+    t = f'<span data-tri="1" style="font-size:{dk.tri_px(px)}px;vertical-align:1px;margin-right:2px;">{tri}</span>' if tri else ""
     return f'<span style="color:{col};white-space:nowrap;">{t}{text if "<" in text else esc(text)}</span>'
 
 

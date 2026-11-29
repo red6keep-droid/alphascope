@@ -1859,14 +1859,14 @@ html.as-lock, html.as-lock body { overflow: hidden; }
 .as-say b, .as-v, .as-grid b, .as-bars b { font-family: var(--num); }
 .as-up { color: var(--up, #E53E3E); }
 .as-dn { color: var(--down, #1A73E8); }
-/* 증감 삼각형 = 옆 숫자의 80% 정수 px · 위로 1 */
-.as-tri { position: relative; top: -1px; font-size: 13px; }               /* 문장 16 → 13 */
-.post-card-snippet .as-tri { font-size: 11px; }   /* 목록 요약 16 — ▲ 글리프는 글자 크기의 0.82 높이, 숫자는 0.73 이라 글자 크기 80%(13)면 눈으로 91%. 눈으로 숫자 높이의 80% = 11 */
+/* 증감 삼각형 = 눈으로 옆 숫자 높이의 80% — ▲ 글리프가 숫자보다 커서 글자 크기 × 0.714 · 위로 1 */
+.as-tri { position: relative; top: -1px; font-size: 11px; }               /* 문장 16 → 11 (눈으로 숫자 높이의 80% = 글자 × 0.714, dk.TRI_RATIO) */
+.post-card-snippet .as-tri { font-size: 11px; }   /* 목록 요약 16 → 11 */
 .post-card-title .as-tri { font-size: 12px; }   /* 목록 카드 제목 17 → 눈으로 80% = 12 */
 @media (max-width: 680px) { .post-card-title .as-tri { font-size: 10px; } }   /* 폰 제목 14 → 10 */
-.as-grid .as-tri { font-size: 12px; }                                    /* 기간별 등락 15 → 12 */
-.as-bot .as-say .as-tri, .as-bot .as-msg .as-tri { font-size: 12px; }   /* 질문하기 문장 15 → 12 */
-.as-bot .as-grid .as-tri { font-size: 10px; }                            /* 질문하기 기간별 등락 13 → 10 */
+.as-grid .as-tri { font-size: 11px; }                                    /* 기간별 등락 15 → 11 */
+.as-bot .as-say .as-tri, .as-bot .as-msg .as-tri { font-size: 11px; }   /* 질문하기 문장 15 → 11 */
+.as-bot .as-grid .as-tri { font-size: 9px; }                             /* 질문하기 기간별 등락 13 → 9 */
 .as-sec { border-top: 1px solid var(--border, #F0F0F0); margin-top: 10px; padding-top: 10px; }
 .as-sec.as-first { border-top: 0; margin-top: 0; padding-top: 0; }   /* 검색한 내용이 카드 첫 칸 — 머리 바로 아래 (2026-11-10) */
 .as-sec h4 { display: flex; align-items: center; gap: 6px; margin: 0 0 8px; font-size: 15px; line-height: 22px; color: #111; font-weight: 700; }   /* 증시 전망 팝업 소제목과 같은 글씨 15/22 */
