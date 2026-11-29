@@ -11,6 +11,7 @@
 """
 import html as _h
 import os
+import re
 import sys
 
 import numpy as np
@@ -33,7 +34,7 @@ LINE = {"us": 0.10, "kr": 0.20}   # 큰 하락으로 보는 선 — 거래일 �
 CONFIRM = 3   # 선을 사흘 이어서 넘어야 범위를 바꾼다
 ASIA = {"^N225": "일본", "^HSI": "홍콩", "000001.SS": "중국", "^TWII": "대만"}
 SCROLL_PX = 720   # 2년 일별 그래프 그림 폭 — 폰에서 넘겨 보기
-VAL_W = 96   # 근거 줄 오른쪽 값 칸 폭 — 왼쪽 글이 값 칸으로 들어오지 않게
+VAL_W = 84   # 근거 줄 오른쪽 값 칸 폭 — 왼쪽 글이 값 칸으로 들어오지 않게
 BR, NB0, NB1 = " ", "", ""   # 줄바꿈 · 한 줄로 묶기 표시 — 카드를 다 그린 뒤 HTML 로 바꾼다(esc 를 지나도 남는 글자)
 
 
@@ -55,6 +56,10 @@ def finish(html):
     if i >= 0:
         j = html.find("</ul>", i)
         html = html[:i] + html[i:j].replace("font-weight:700;", "") + html[j:]
+    # 근거 줄 = 업계상황 탭 글자(가이드라인 7-1): 이름 · 값 18/30 → 15/23 · 뜻 14/20 → 13/19
+    html = re.sub(r'(<li style="list-style:none;margin:[^"]*?border-top:[^"]*?)font-size:' + re.escape(dk.EMPH_Q) + ';line-height:' + re.escape(dk.LH_EMPH_Q) + ';',
+                  r'\1font-size:15px;line-height:23px;', html)
+    html = html.replace(f'<span style="display:block;margin-top:2px;font-size:{dk.TINY};line-height:20px;', '<span style="display:block;margin-top:2px;font-size:13px;line-height:19px;')
     return html.replace('<span style="flex:none;text-align:right;font-weight:', f'<span style="flex:0 0 {VAL_W}px;text-align:right;font-weight:')
 
 
@@ -128,7 +133,7 @@ def sentences(m):
         s += f" {md(m['low_day'])} 최대 낙폭 {pct(m['mdd'])}보다 10% 넘게 올라와, 되오르는 중입니다."
     down = [k for k, v in (m.get("asia") or {}).items() if v < -0.10]
     if len(down) >= 3:
-        s += f" {' · '.join(down)} 증시도 고점보다 {int(min(abs(m['asia'][k]) for k in down) * 100 // 5 * 5)}% 넘게 내려와 있습니다."
+        s += f" {' · '.join(down)} 증시도 고점보다 −{int(min(abs(m['asia'][k]) for k in down) * 100 // 5 * 5)}% 넘게 내려와 있습니다."
     return s
 
 
