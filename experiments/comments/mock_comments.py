@@ -146,8 +146,8 @@ CSS = """<style>
 .cv-page .cv-post-menu{margin-left:0;}
 .cv-page .cm-submit{background:#fff;border:1px solid #111;color:#111;}   /* 검은 바탕 버튼 금지(목록 버튼만) */
 /* 하루 상한 안내 — 화면 아래 잠깐 뜨는 검은 띠 */
-.cv-toast{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);z-index:1100;width:max-content;max-width:calc(100% - 64px);box-sizing:border-box;margin:0;word-break:keep-all;padding:18px 27px;border-radius:999px;background:#fff;border:3px solid #111;color:#111;font-size:16px;line-height:24px;font-weight:700;text-align:center;box-shadow:0 8px 24px rgba(0,0,0,.18);}
-/* 알림창 = 알약형(양 끝 완전 둥글게) · 움직임 C 좌우로 흔들림 확정(11-29) — A · B · D 는 쓰지 않음(되돌릴 때 대비로 남김) — 가운데 자리(translate -50%) 를 keyframes 안에서 같이 쓴다 */
+.cv-toast{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);z-index:1100;width:max-content;max-width:calc(100% - 64px);box-sizing:border-box;margin:0;word-break:keep-all;padding:18px 27px;border-radius:12px;background:#fff;border:3px solid #111;color:#111;font-size:16px;line-height:24px;font-weight:700;text-align:center;box-shadow:0 8px 24px rgba(0,0,0,.18);}
+/* 알림창 = 모서리 12(알약형 999 에서 바꿈) · 움직임 C 좌우로 흔들림 확정(11-29) — A · B · D 는 쓰지 않음(되돌릴 때 대비로 남김) — 가운데 자리(translate -50%) 를 keyframes 안에서 같이 쓴다 */
 @keyframes tA{from{opacity:0;transform:translate(-50%,-50%) scale(.9);}to{opacity:1;transform:translate(-50%,-50%) scale(1);}}
 @keyframes tB{from{opacity:0;transform:translate(-50%,calc(-50% + 16px));}to{opacity:1;transform:translate(-50%,-50%);}}
 @keyframes tC{0%{opacity:0;transform:translate(-50%,-50%);}15%{opacity:1;}30%{transform:translate(calc(-50% - 8px),-50%);}45%{transform:translate(calc(-50% + 8px),-50%);}60%{transform:translate(calc(-50% - 5px),-50%);}75%{transform:translate(calc(-50% + 5px),-50%);}100%{opacity:1;transform:translate(-50%,-50%);}}
@@ -161,7 +161,7 @@ CSS = """<style>
 .cv-toast .tc{flex:none;display:flex;align-items:center;justify-content:center;width:80px;height:80px;margin:0 10px 0 0;}   /* 캐릭터 자리 = 80 네모 하나로 같게 → 캐릭터 있는 알림창 높이 모두 같음(11-29) */
 .cv-toast .tc img{display:block;margin:0;object-fit:contain;}   /* 캐릭터 크기 = 댓글 글 속 스티커와 같음(80, 몸이 꽉 찬 컷 72 · 68) */
 .cv-toast .tc img[data-k="down_noear"]{transform:translateY(-10px);}   /* 그림 칸 위 29% 가 비어 아래로 처져 보임 → 10 올려 가운데 */
-.cv-toast:has(.tc){display:flex;align-items:center;padding:20px 27px 20px 20px;}   /* 캐릭터 위아래 여백 20(11-29) */
+.cv-toast:has(.tc){display:flex;align-items:center;padding:10px 27px 10px 20px;}   /* 캐릭터 위아래 여백 20 → 10(11-29) */
 .cv-toast .tt{text-align:center;}
 .cv-toast.is-multi .tt{text-align:left;}   /* 세 줄 이상 = 왼쪽 정렬(11-29) */
 .cv-toast .tt a{margin-left:10px;color:#7C3AED;font-weight:700;text-decoration:none;white-space:nowrap;}
