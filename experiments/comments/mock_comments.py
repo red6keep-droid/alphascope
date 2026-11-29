@@ -158,8 +158,13 @@ CSS = """<style>
 .cv-tdemo{margin:24px 0 0;padding:12px;border:1px dashed #CBD5E1;border-radius:8px;}.cv-tdemo p{margin:0 0 8px;font-size:13px;line-height:19px;color:#6B7280;}.cv-tdemo div{display:flex;flex-wrap:wrap;gap:6px;}
 .cv-tdemo button{margin:0;padding:6px 12px;background:#fff;border:1px solid #E2E8F0;border-radius:8px;font:inherit;font-size:14px;line-height:20px;color:#111;cursor:pointer;}.cv-tdemo button.is-on{border-color:#111;font-weight:700;}   /* 알림창 = 화면 가운데 · 글자만큼 폭 · 흰 바탕 · 2px 외곽선 · 굵게(11-29 사용자: 검은 알림창 대신) */
 .cv-toast[hidden]{display:none;}
-.cv-toast img{display:inline-block;margin:0 10px 0 0;vertical-align:middle;object-fit:contain;}   /* 알림창 앞 캐릭터 = 댓글 글 속 스티커와 같은 크기(80, 몸이 꽉 찬 컷은 STK_SHRINK 대로 72 · 68, 11-29) */
-.cv-toast:has(img){display:flex;align-items:center;padding-top:6px;padding-bottom:6px;padding-left:20px;}
+.cv-toast .tc{flex:none;display:flex;align-items:center;justify-content:center;width:80px;height:80px;margin:0 10px 0 0;}   /* 캐릭터 자리 = 80 네모 하나로 같게 → 캐릭터 있는 알림창 높이 모두 같음(11-29) */
+.cv-toast .tc img{display:block;margin:0;object-fit:contain;}   /* 캐릭터 크기 = 댓글 글 속 스티커와 같음(80, 몸이 꽉 찬 컷 72 · 68) */
+.cv-toast .tc img[data-k="down_noear"]{transform:translateY(-10px);}   /* 그림 칸 위 29% 가 비어 아래로 처져 보임 → 10 올려 가운데 */
+.cv-toast:has(.tc){display:flex;align-items:center;padding:20px 27px 20px 20px;}   /* 캐릭터 위아래 여백 20(11-29) */
+.cv-toast .tt{text-align:center;}
+.cv-toast.is-multi .tt{text-align:left;}   /* 세 줄 이상 = 왼쪽 정렬(11-29) */
+.cv-toast .tt a{margin-left:10px;color:#7C3AED;font-weight:700;text-decoration:none;white-space:nowrap;}
 .comments .cv-text{margin:4px 0 0;font-size:16px;line-height:26px;color:#333;white-space:pre-wrap;word-break:keep-all;overflow-wrap:anywhere;}
 .comments .cv-main .cv-text{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;}
 .comments .cv-hidden{margin:0;font-size:14px;line-height:20px;color:#94A3B8;}   /* P620 아바타 원 옆 한 줄 */
@@ -930,8 +935,8 @@ qa('[data-win]').forEach(function(w){w.addEventListener('click',function(e){if((
 document.addEventListener('keydown',function(e){if(e.key==='Escape')qa('[data-win]:not([data-win="profile"])').forEach(function(w){w.hidden=true;});});
 qa('[data-need-login]').forEach(function(b){b.addEventListener('click',function(){openWin('login');});});
 var RLEFT=__RLEFT__,toast=document.createElement('div');toast.className='cv-toast';toast.hidden=true;document.body.appendChild(toast);
-function say(t,k){toast.textContent=t;k=k==='ok'?'up_buy':k==='info'?'mid_clap':'down_noear';   /* 알림창 캐릭터: 성공 = 상승이 폰 들고 웃음 · 안내(한도) = 분석이 날개 모음 · 실수(기본) = 하락이 눈 찡그림(11-29) */
-if(k){var im=document.createElement('img');im.src='stickers/c_'+k+'.webp';im.alt='';var px=(__TOAST_PX__)[k]||80;im.width=px;im.height=px;im.style.width=im.style.height=px+'px';toast.insertBefore(im,toast.firstChild);}toast.className='cv-toast '+(window.TOAST_ANIM||'ta-c');toast.hidden=false;void toast.offsetWidth;toast.classList.add('is-in');clearTimeout(say.t);clearTimeout(say.u);say.t=setTimeout(function(){toast.classList.remove('is-in');toast.classList.add('is-out');say.u=setTimeout(function(){toast.hidden=true;},200);},2500);}
+function say(t,k){toast.innerHTML='';var tt=document.createElement('span');tt.className='tt';tt.textContent=t;toast.appendChild(tt);k=k==='ok'?'up_buy':k==='info'?'mid_clap':'down_noear';   /* 알림창 캐릭터: 성공 = 상승이 폰 들고 웃음 · 안내(한도) = 분석이 날개 모음 · 실수(기본) = 하락이 눈 찡그림(11-29) */
+if(k){var tc=document.createElement('span');tc.className='tc';var im=document.createElement('img');im.src='stickers/c_'+k+'.webp';im.alt='';im.setAttribute('data-k',k);var px=(__TOAST_PX__)[k]||80;im.width=px;im.height=px;im.style.width=im.style.height=px+'px';tc.appendChild(im);toast.insertBefore(tc,toast.firstChild);}toast.className='cv-toast '+(window.TOAST_ANIM||'ta-c');toast.hidden=false;if(tt.offsetHeight>50)toast.classList.add('is-multi');void toast.offsetWidth;toast.classList.add('is-in');clearTimeout(say.t);clearTimeout(say.u);say.t=setTimeout(function(){toast.classList.remove('is-in');toast.classList.add('is-out');say.u=setTimeout(function(){toast.hidden=true;},200);},2500);}
 qa('[data-share]').forEach(function(b){b.addEventListener('click',function(){if(navigator.share){navigator.share({title:document.title,url:location.href}).catch(function(){});}else{say('주소를 복사했습니다.','ok');}});});
 qa('[data-react]').forEach(function(b){if(b.hasAttribute('data-need-login'))return;b.addEventListener('click',function(){var on=!b.classList.contains('is-on'),n=q('span',b);
 if(on){if(RLEFT<=0){say('좋아요 · 싫어요는 하루 30번까지 누를 수 있습니다. 내일 다시 눌러 주세요.','info');return;}RLEFT--;}
@@ -1019,27 +1024,30 @@ TOASTS = [
     ("실수", "", "신고하는 이유를 골라 주세요.", "신고 — 이유 고르기(시안 C 확정으로 지금은 안 뜸)"),
     ("안내", "info", f"스티커는 {STK_MAX}개까지 넣을 수 있습니다.", "스티커 넣기"),
     ("안내", "info", "좋아요 · 싫어요는 하루 30번까지 누를 수 있습니다. 내일 다시 눌러 주세요.", "좋아요 · 싫어요"),
-    ("성공", "theme-link", "관심 종목에 담았습니다", "블로그 종목 페이지 ☆ (테마, 캐릭터 없음)"),
-    ("성공", "theme", "관심 종목에서 뺐습니다", "블로그 종목 페이지 ☆ (테마, 캐릭터 없음)"),
-    ("안내", "theme", "관심 종목은 100개까지 담을 수 있습니다", "블로그 종목 페이지 ☆ (테마, 캐릭터 없음)"),
-    ("실수", "theme", "이 브라우저에서는 저장할 수 없습니다", "블로그 종목 페이지 ☆ (테마, 캐릭터 없음)"),
+    ("성공", "theme-link", "관심 종목에 담았습니다", "블로그 종목 페이지 ☆ (테마 — 캐릭터는 이 목업에만)"),
+    ("성공", "theme", "관심 종목에서 뺐습니다", "블로그 종목 페이지 ☆ (테마 — 캐릭터는 이 목업에만)"),
+    ("안내", "theme", "관심 종목은 100개까지 담을 수 있습니다", "블로그 종목 페이지 ☆ (테마 — 캐릭터는 이 목업에만)"),
+    ("실수", "theme", "이 브라우저에서는 저장할 수 없습니다", "블로그 종목 페이지 ☆ (테마 — 캐릭터는 이 목업에만)"),
 ]
+
+
+TOAST_THEME_CHAR = {"관심 종목에 담았습니다": "up_buy", "관심 종목에서 뺐습니다": "down_noear", "관심 종목은 100개까지 담을 수 있습니다": "mid_clap", "이 브라우저에서는 저장할 수 없습니다": "down_noear"}   # 11-29 사용자
 
 
 def toast_gallery():
     px = {k: round(80 * (100 - p) / 100) for p, ks in STK_SHRINK.items() for k in ks}
     who = {"ok": "up_buy", "info": "mid_clap", "": "down_noear"}
-    css = re.search(r"\.cv-toast\{.*?\n\.cv-toast\.is-out\{[^}]*\}", CSS, re.S).group(0)
-    css += "\n" + re.search(r"\.cv-toast img\{[^}]*\}", CSS).group(0) + "\n" + re.search(r"\.cv-toast:has\(img\)\{[^}]*\}", CSS).group(0)
+    css = "\n".join(l for l in CSS.split("\n") if l.startswith((".cv-toast", "@keyframes t")))   # 알림창 CSS 전부(11-29)
     rows = ""
     for kind, k, msg, where in TOASTS:
         if k.startswith("theme"):
-            inner = f'<span>{esc(msg)}</span>' + ('<a href="#" style="color:#7C3AED;font-weight:700;text-decoration:none;white-space:nowrap;">관심 목록 보기</a>' if k == "theme-link" else "")
-            cls = "cv-toast tg-theme"
+            c = TOAST_THEME_CHAR[msg]
+            link = '<a href="#">관심 목록 보기</a>' if k == "theme-link" else ""
         else:
-            c = who[k]
-            inner = f'<img src="stickers/c_{c}.webp" alt="" width="{px.get(c, 80)}" height="{px.get(c, 80)}" style="width:{px.get(c, 80)}px;height:{px.get(c, 80)}px;">{esc(msg)}'
-            cls = "cv-toast"
+            c, link = who[k], ""
+        inner = (f'<span class="tc"><img src="stickers/c_{c}.webp" alt="" data-k="{c}" width="{px.get(c, 80)}" height="{px.get(c, 80)}" style="width:{px.get(c, 80)}px;height:{px.get(c, 80)}px;"></span>'
+                 f'<span class="tt">{esc(msg)}{link}</span>')
+        cls = "cv-toast"
         rows += (f'<section class="tg-item"><div class="tg-h"><b>{kind}</b><span>{esc(where)}</span></div>'
                  + "".join(f'<div class="tg-w"><small>{w}</small><div class="{cls}" style="max-width:{w - 64}px;">{inner}</div></div>' for w in (390, 360))
                  + '</section>')
@@ -1050,8 +1058,8 @@ def toast_gallery():
             '.tg-h{display:flex;gap:8px;align-items:baseline;padding:0 14px 6px;font-size:13px;line-height:19px;color:#6B7280;}.tg-h b{color:#111;}'
             '.tg-w{padding:8px 0 14px;text-align:center;}.tg-w small{display:block;margin:0 0 6px;font-size:11px;line-height:14px;color:#94A3B8;}'
             + css + '\n.tg-w .cv-toast{position:static !important;transform:none !important;animation:none !important;margin:0 auto !important;}'
-            '.tg-w .cv-toast.tg-theme{display:flex;gap:14px;align-items:center;justify-content:center;}'
-            '</style></head><body><h1>알림창 모음</h1><p class="tg-sub">문장마다 아이폰 폭 390 · 작은 폰 폭 360 에서 실제 최대 폭(화면 − 64)으로 그림. 아래 넷은 블로그 관심 종목 알림(테마) 지금 모습.</p>'
+            
+            '</style></head><body><script>addEventListener("load",function(){document.querySelectorAll(".cv-toast").forEach(function(t){var x=t.querySelector(".tt");if(x&&x.offsetHeight>50)t.classList.add("is-multi");});});</script><h1>알림창 모음</h1><p class="tg-sub">문장마다 아이폰 폭 390 · 작은 폰 폭 360 에서 실제 최대 폭(화면 − 64)으로 그림. 아래 넷은 블로그 관심 종목 알림(테마) — 캐릭터는 아직 이 목업에만.</p>'
             + rows + '</body></html>')
     write_out("mock_comments_toasts.html", page)
 
