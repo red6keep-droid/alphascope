@@ -4,7 +4,11 @@
      1) 글 끝 댓글 카드 — 최신 3개 · 3초마다 넘김 · 손대면 5초 멈춤 · 점 · 24시간 안 NEW · 0개 = 안내 카드. 버튼 줄 `댓글 n` = 댓글 보기로.
      2) 댓글 보기 = /p/comment.html?k=열쇠 — 제목 줄 `… 댓글 보기` · `댓글 n` · 최신 먼저 5개 → 10개씩 더 보기 → 접기.
         날마다 새 글(시황 · 한국 증시 리포트)은 그날 댓글이 끝나면 `11.26 증시 시황 댓글 보기` 로 지난날을 이어 본다(days.json).
-     3) 글 화면 = /p/comment.html?k=열쇠&c=글id — 글 · 좋아요 · 싫어요(보기만) · `답글 n` · 답글들. 로그인 전 모습(쓰기 · 누르기는 hooks 로 나중에).
+     3) 글 화면 = /p/comment.html?k=열쇠&c=글id — 글 · 좋아요 · 싫어요 · `답글 n` · 답글 칸 · 답글들.
+     4) 로그인 · 쓰기 — 글쓰기 · 글 수정(화면 전체) · 답글 · 답글 수정 · 지우기 · 신고(이유 없음) · 좋아요 · 싫어요(하루 30) ·
+        처음 쓸 때(프로필 만들기 → 운영 원칙 → 프로필 설정) · 내 프로필 = /p/comment.html?me=1.
+        로그인 = window.NFAuth(테마가 줌: ready · user · login · token · onChange) 가 있으면 그것, 없으면 같은 Firebase 방식으로 여기서.
+        쓰기 = api.newfact.app(window.NF_BOARD_API) · Bearer ID 토큰 · 401 이면 새 토큰으로 한 번 더 · 서버 message 를 알림창으로.
    주소 인자(댓글 보기): k = 열쇠 · c = 글 id · t = 제목 줄 글자(온 글이 넣어 줌) · u = 돌아갈 글 주소(같은 사이트 경로).
    /p/comment.html 고정 페이지 본문 = <div id="nf-board-page" data-nf-board="page"></div> (없으면 글 본문 전체에 그린다) · k 가 없으면 홈(/)으로.
 
@@ -42,8 +46,7 @@
   var hooks = {
     top: function (ctx) { return null; },          // 댓글 보기 맨 위(종목 60일 그래프 · 코스피 하루 그래프 · 배너 · Hot Issue 머리) → {html|node, card:true(외곽선 카드 · 그래프 · 그림이면)}
     stockCard: function (sym, tag) { return ''; },  // 글에 붙은 종목 카드 HTML(값 = 우리 종가 파일)
-    needLogin: function (el) {},                    // 로그인 전 점 세 개 · 좋아요 · 답글 칸 · 연필을 눌렀을 때
-    write: null                                     // 연필(글쓰기) — 없으면 needLogin
+    stockSearch: null                               // 글쓰기 `종목 붙이기` 찾기(q) → [{sym, name, sub, logo}] — 없으면 버튼을 그리지 않는다
   };
   if (W.NF_BOARD_HOOKS) Object.keys(W.NF_BOARD_HOOKS).forEach(function (k) { hooks[k] = W.NF_BOARD_HOOKS[k]; });   // 테마 · 시험 페이지가 미리 넣어 둔 것
 
@@ -247,8 +250,12 @@
   }
   function nameOf(it) { return it.owner ? 'Newfact' : (it.nick || '회원'); }
   function head(it) {
-    var menu = it.owner ? '' : '<button class="cv-menu" type="button" aria-label="신고" data-need-login>' + DOTS + '</button>';
-    return '<div class="cv-head">' + avatar(it) + '<span class="cm-name">' + esc(nameOf(it)) + '</span>'
+    var mine = isMine(it), menu = '';
+    if (!it.owner || mine) menu = ME ? '<button class="cv-menu" type="button" aria-label="' + (mine ? '수정 · 삭제' : '신고') + '" data-menu="' + it.id + '">' + DOTS + '</button>'
+      : '<button class="cv-menu" type="button" aria-label="신고" data-need-login>' + DOTS + '</button>';
+    var who = mine && !it.owner ? '<a class="cv-me-av" href="' + esc(meUrl()) + '" aria-label="내 프로필">' + avatar(it) + '</a><a class="cm-name cv-me-link" href="' + esc(meUrl()) + '" aria-label="내 프로필">' + esc(nameOf(it)) + '</a>'
+      : avatar(it) + '<span class="cm-name">' + esc(nameOf(it)) + '</span>';   // 내 이름 · 그림 = 내 프로필로
+    return '<div class="cv-head">' + who
       + '<span class="cm-date">' + when(it.created) + (it.edited ? '<span class="cv-edited">수정됨</span>' : '') + '</span>' + menu + '</div>';
   }
   // 글 → HTML: 스티커는 문장 줄에 넣지 않는다 — 글자 앞 것 = 위 줄, 나머지 = 아래 줄
@@ -263,24 +270,24 @@
   }
   function plain(text) { return String(text || '').replace(STK_RE, ' ').trim(); }
   function reacts(it) {
-    var up = it.up || 0, dn = it.down || 0;
-    return '<button class="cv-react" type="button" data-react="up" data-need-login aria-label="좋아요 ' + up + '">' + UP_ICON + '<span>' + up + '</span></button>'
-      + '<button class="cv-react" type="button" data-react="down" data-need-login aria-label="싫어요 ' + dn + '">' + DOWN_ICON + '<span>' + dn + '</span></button>';
+    var up = it.up || 0, dn = it.down || 0, v = ME && ME.reacts ? ME.reacts[it.id] : null, a = ME ? '' : ' data-need-login';
+    return '<button class="cv-react' + (v === 'up' ? ' is-on' : '') + '" type="button" data-react="up" data-item="' + it.id + '"' + a + ' aria-label="좋아요 ' + up + '">' + UP_ICON + '<span>' + up + '</span></button>'
+      + '<button class="cv-react' + (v === 'down' ? ' is-on' : '') + '" type="button" data-react="down" data-item="' + it.id + '"' + a + ' aria-label="싫어요 ' + dn + '">' + DOWN_ICON + '<span>' + dn + '</span></button>';
   }
   function replyLink(n, link) { return '<a class="cv-reply' + (n ? ' has' : '') + '" href="' + esc(link) + '" aria-label="답글 ' + n + '개 · 답글 쓰기">' + BUBBLE + '<span>' + n + '</span></a>'; }
   function goneRow(it, link) {   // 신고 3번 = 가림 · 지운 글(답글이 있어 자리만 남은 것)
-    if (it.hidden) return '<li class="cv-item"><div class="cv-head"><span class="cm-avatar is-hidden">' + SIREN + '</span><span class="cv-hidden">신고가 쌓여 가려진 댓글입니다.</span></div></li>';
+    if (it.hidden) return '<li class="cv-item" data-id="' + it.id + '"><div class="cv-head"><span class="cm-avatar is-hidden">' + SIREN + '</span><span class="cv-hidden">신고가 쌓여 가려진 댓글입니다.</span></div></li>';
     var n = it.replies || 0;
-    return '<li class="cv-item"><div class="cv-head"><span class="cm-avatar is-hidden"></span><span class="cv-hidden">삭제된 댓글입니다.</span></div>'
+    return '<li class="cv-item" data-id="' + it.id + '"><div class="cv-head"><span class="cm-avatar is-hidden"></span><span class="cv-hidden">삭제된 댓글입니다.</span></div>'
       + (n && link ? '<div class="cv-foot">' + replyLink(n, link) + '</div>' : '') + '</li>';
   }
   function stock(sym, tag) { return sym ? (hooks.stockCard(sym, tag) || '') : ''; }
   function item(it, link) {
     if (it.hidden || it.deleted) return goneRow(it, link);
     var n = it.replies || 0;
-    return '<li class="cv-item">' + head(it)
+    return '<li class="cv-item" data-id="' + it.id + '">' + head(it)
       + '<a class="cv-main" href="' + esc(link) + '"><div class="cv-title">' + esc(it.title || '') + '</div><p class="cv-text">' + rich(it.text) + '</p>' + stock(it.sym, 'span') + '</a>'
-      + '<div class="cv-foot">' + reacts(it) + replyLink(n, link) + '</div></li>';
+      + '<div class="cv-foot">' + reacts(it) + replyLink(n, link) + '</div>' + menuBox(it) + '</li>';
   }
   function guard() {
     return '<p class="cv-guard" style="display:flex;gap:6px;align-items:flex-start;margin:14px 0 14px;padding:10px 12px;background:#F3F4F6;border:0;'
@@ -376,11 +383,564 @@
   }
   function moveFss() {   // 신고 띠 = 테마 목록 · TOP 줄 아래로(목업 write_out)
     var band = q('[data-nf-page] .cv-fss'), nav = q('.post-nav');
-    if (band && nav) nav.parentNode.insertBefore(band, nav.nextSibling);
+    if (!band || !nav) return;
+    qa('.cv-fss[data-nf-moved]').forEach(function (x) { x.parentNode.removeChild(x); });   // 다시 그릴 때 옛 띠는 뺀다
+    band.setAttribute('data-nf-moved', ''); nav.parentNode.insertBefore(band, nav.nextSibling);
+  }
+
+  // ================================================================ 로그인 · 쓰기
+  // ---------------------------------------------------------------- 로그인 다리 — 테마가 window.NFAuth 를 주면 그것, 없으면 같은 방식으로 여기서(같은 SDK · 설정은 테마의 앱 또는 NF_BOARD_FB)
+  var fbAuth = (function () {
+    var SDK = 'https://www.gstatic.com/firebasejs/10.14.1/';
+    var CFG = W.NF_BOARD_FB || null;   // Firebase 웹 설정(공개 값) — 저장소에 적지 않는다: 테마가 window.NF_BOARD_FB 로 주거나 이미 띄운 앱(firebase.apps[0])을 쓴다
+    var fb = null, au = null, user = null, readyP = null, subs = [];
+    function load(src) { return new Promise(function (ok, no) { var s = D.createElement('script'); s.src = src; s.async = true; s.onload = ok; s.onerror = no; D.head.appendChild(s); }); }
+    function ready() {
+      if (readyP) return readyP;
+      readyP = (W.firebase && W.firebase.auth ? Promise.resolve() : (W.firebase ? Promise.resolve() : load(SDK + 'firebase-app-compat.js')).then(function () { return load(SDK + 'firebase-auth-compat.js'); }))
+        .then(function () {
+          fb = W.firebase;
+          if (!fb.apps.length) { if (!CFG) throw httpErr(0, 'config', '로그인 설정 없음'); fb.initializeApp(CFG); }
+          au = fb.auth(); au.languageCode = 'ko';
+          return new Promise(function (ok) {
+            var first = true;
+            au.onAuthStateChanged(function (u) { user = u || null; flag('as-signed', !!user); subs.forEach(function (cb) { cb(user); }); if (first) { first = false; ok(); } });
+          });
+        });
+      readyP.catch(function () { readyP = null; });
+      return readyP;
+    }
+    return {
+      ready: ready,
+      user: function () { return user; },
+      login: function () {
+        return ready().then(function () { var p = new fb.auth.GoogleAuthProvider(); p.setCustomParameters({ prompt: 'select_account' }); return au.signInWithPopup(p); })
+          .then(function (r) { user = r.user; return user; });
+      },
+      token: function (force) { return user ? user.getIdToken(!!force) : Promise.reject(httpErr(401, 'login', '로그인이 필요합니다.')); },
+      onChange: function (cb) { subs.push(cb); }
+    };
+  })();
+  function auth() { return W.NFAuth || fbAuth; }
+  function flag(k, v) { try { if (v === undefined) return localStorage.getItem(k) === '1'; if (v) localStorage.setItem(k, '1'); else localStorage.removeItem(k); } catch (e) {} return false; }
+  function httpErr(status, code, msg) { var e = new Error(msg); e.status = status; e.code = code; return e; }
+
+  // ---------------------------------------------------------------- 쓰기 API (api.newfact.app · Bearer ID 토큰 · 401 이면 새 토큰으로 한 번 더)
+  var API = String(W.NF_BOARD_API || 'https://api.newfact.app').replace(/\/$/, '');
+  function api(method, path, body, again) {
+    return auth().token(!!again).then(function (tok) {
+      var o = { method: method, credentials: 'omit', headers: { Authorization: 'Bearer ' + tok } };
+      if (body) { o.headers['Content-Type'] = 'application/json'; o.body = JSON.stringify(body); }
+      return fetch(API + path, o);
+    }).then(function (r) {
+      return r.text().then(function (t) {
+        var j = {}; try { j = t ? JSON.parse(t) : {}; } catch (e) {}
+        if (r.status === 401 && !again) return api(method, path, body, true);
+        if (!r.ok) throw httpErr(r.status, j.error || '', j.message || '잠시 뒤 다시 시도해 주세요.');
+        return j;
+      });
+    });
+  }
+  // 상태 — ME = /v1/me 결과(별명 · 그림 · 남은 수 · 이 자리에서 내가 누른 표). 로그인 전 = null
+  var ME = null, VIEW = null;
+  function loadMe(key) {
+    if (!auth().user()) { ME = null; return Promise.resolve(null); }
+    return api('GET', '/v1/me' + (key ? '?key=' + encodeURIComponent(key) : '')).then(function (j) { ME = j; ME.reacts = ME.reacts || {}; ME.left = ME.left || { writes: 30, reacts: 30 }; return ME; }, function () { ME = null; return null; });
+  }
+  function isMine(it) { return !!(ME && it && !it.hidden && !it.deleted && (it.owner ? ME.owner : (ME.nick && it.nick === ME.nick))); }
+  function meUrl() { return PAGE + (PAGE.indexOf('?') >= 0 ? '&' : '?') + 'me=1'; }
+  function fail(e) {
+    if (e && e.status === 401) { openWin('login'); return; }
+    if (e && e.code === 'nick') { openWin('pask'); return; }
+    say((e && e.status && e.message) || '잠시 뒤 다시 시도해 주세요.');
+  }
+
+  // ---------------------------------------------------------------- 알림창(토스트) — 목업 say(): 성공 = 상승이 · 안내 = 분석이 · 실수 = 하락이
+  var TOAST_PX = { up_buy: 68, mid_clap: 68 }, toastEl = null;
+  function say(t, k) {
+    if (!toastEl) { toastEl = D.createElement('div'); toastEl.className = 'cv-toast'; toastEl.hidden = true; D.body.appendChild(toastEl); }
+    var toast = toastEl;
+    toast.innerHTML = '';
+    var tt = D.createElement('span'); tt.className = 'tt'; tt.textContent = t; toast.appendChild(tt);
+    k = k === 'ok' ? 'up_buy' : k === 'info' ? 'mid_clap' : 'down_noear';
+    var tc = D.createElement('span'); tc.className = 'tc';
+    var im = D.createElement('img'), px = TOAST_PX[k] || 80;
+    im.src = IMG + 'stickers/c_' + k + '.webp'; im.alt = ''; im.setAttribute('data-k', k); im.width = px; im.height = px; im.style.width = im.style.height = px + 'px';
+    tc.appendChild(im); toast.insertBefore(tc, toast.firstChild);
+    toast.className = 'cv-toast ta-c'; toast.hidden = false;
+    if (tt.offsetHeight > 26) toast.classList.add('is-multi');
+    if (tt.offsetHeight > 70) toast.classList.add('is-multi3');
+    void toast.offsetWidth; toast.classList.add('is-in');
+    clearTimeout(say.t); clearTimeout(say.u);
+    say.t = setTimeout(function () { toast.classList.remove('is-in'); toast.classList.add('is-out'); say.u = setTimeout(function () { toast.hidden = true; }, 200); }, 2500);
+  }
+
+  // ---------------------------------------------------------------- 그림 · 아이콘 (쓰기)
+  var X_ICON = '<svg viewBox="0 0 16 16" ' + SV + ' stroke-width="2"><path d="M3 3l10 10M13 3 3 13"/></svg>';
+  var SMILE = '<svg viewBox="0 0 16 16" ' + SV + ' stroke-width="1.6"><circle cx="8" cy="8" r="6"/><path d="M5.5 9.5c.6 1 1.5 1.5 2.5 1.5s1.9-.5 2.5-1.5M6 6.3v.2M10 6.3v.2"/></svg>';
+  var CHART = '<svg viewBox="0 0 16 16" ' + SV + ' stroke-width="1.6"><path d="M2 11.5l4-4 3 3 5-6"/><path d="M10.5 4.5H14v3.5"/></svg>';
+  var ROLL = '<svg viewBox="0 0 16 16" ' + SV + ' stroke-width="1.6"><path d="M13 8a5 5 0 1 1-1.5-3.6M13 2.5v3h-3"/></svg>';
+  var GEAR = '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/></svg>';
+  var PR_BACK = '<svg viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 3.5L5.5 8 10 12.5"/></svg>';
+  var ICO = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">';
+  var PEN = ICO + '<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg>';
+  var BIN = ICO + '<path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6M14 11v6"/></svg>';
+  var EXCL = '<svg viewBox="0 0 16 16" width="13" height="13" aria-hidden="true" style="flex:none;display:block;" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="8" cy="8" r="6.5"/><path d="M8 4.6v4.4" stroke-linecap="round"/><circle cx="8" cy="11.2" r=".9" fill="currentColor" stroke="none"/></svg>';
+  var PH = '다른 회원을 비방 · 조롱하거나 사실과 다른 정보, 분쟁의 소지가 있는 글은 운영 원칙에 따라 등록이 제한되거나 삭제될 수 있으니 유의해 주세요.';
+  var BAD = /open\.kakao|t\.me\/|telegram|band\.us|텔레그램|오픈채팅|01[016789][- ]?\d{3,4}[- ]?\d{4}/i;   // = 목업 BAD(먼저 막는 것 — 서버도 막는다)
+  var BAD_MSG = '오픈채팅 · 텔레그램 주소와 연락처는 올릴 수 없습니다. 지우고 다시 등록해 주세요.';
+  var STK_MAX = 3, REACT_MSG = '좋아요 · 싫어요는 하루 30번까지 누를 수 있습니다. 내일 다시 눌러 주세요.';
+  var STICKERS = [
+    ['상승이', ['up_hello', 'up_middle', 'up_byebye', 'up_flip', 'up_panic', 'up_throw', 'up_box', 'up_flat', 'up_chicken', 'up_night', 'up_pray', 'up_treadmill', 'up_recheck', 'up_flowers', 'up_laptop', 'up_search', 'up_book', 'up_coffee', 'up_walk', 'up_news', 'up_tablet', 'up_ponder', 'up_surprised', 'up_cry', 'up_sweat', 'up_regret', 'up_relief', 'up_wait', 'up_wonder', 'up_buy']],
+    ['하락이', ['down_hello', 'down_middle', 'down_byebye', 'down_hammock', 'down_nap', 'down_extinguish', 'down_airport', 'down_piggy', 'down_noear', 'down_shrug', 'down_spa', 'down_thumb', 'down_frown', 'down_float', 'down_bye', 'down_happy', 'down_calm', 'down_grumpy', 'down_sulky']],
+    ['분석이', ['mid_hello', 'mid_middle', 'mid_byebye', 'mid_whistle', 'mid_balance', 'mid_chalk', 'mid_egg', 'mid_measure', 'mid_gavel', 'mid_question', 'mid_clap', 'mid_proof', 'mid_peace', 'mid_hourglass', 'mid_thanks', 'mid_travel', 'mid_workout', 'mid_sleep', 'mid_music', 'mid_eat', 'mid_photo', 'mid_map', 'mid_stretch', 'mid_think', 'mid_caution', 'mid_explain']],
+    ['함께', ['pair_gym', 'pair_game', 'pair_trip', 'pair_race', 'pair_study', 'pair_wonder', 'pair_play', 'pair_cheer']]
+  ];
+  var RQUICK = ['up_hello', 'down_hello', 'mid_hello', 'up_surprised', 'down_happy', 'mid_thanks', 'mid_clap', 'up_cry'];
+  var NICK_A = ['느긋한', '꾸준한', '침착한', '용감한', '성실한', '든든한', '신중한', '씩씩한'], NICK_B = ['개미', '장기투자자', '배당수집가', '분할매수러', '차트탐험가', '적립왕', '가계부장', '공부벌레'];
+  var AVA_TABS = [['동물', 'a'], ['히어로', 'p'], ['음식', 'f'], ['식물', 'g']];
+  // 자주 쓴 스티커 줄 = 최근 쓴 순(이 기기에 저장) — 없으면 기본 줄
+  function recent() { try { var a = JSON.parse(localStorage.getItem('nf-stk-recent') || 'null'); if (Array.isArray(a) && a.length) return a.filter(function (k) { return /^[a-z]+_[a-z]+$/.test(k); }).slice(0, 8); } catch (e) {} return RQUICK.slice(); }
+  function pushRecent(k) { var a = recent().filter(function (x) { return x !== k; }); a.unshift(k); try { localStorage.setItem('nf-stk-recent', JSON.stringify(a.slice(0, 8))); } catch (e) {} }
+  function quickBtn(attr, k) { return '<button type="button" data-' + attr + '="' + k + '" aria-label="스티커 넣기"><img src="' + IMG + 'stickers/c_' + k + '.webp" alt="" width="40" height="40"></button>'; }
+  function stkTabs(attr) { return STICKERS.map(function (s, i) { return '<button class="cv-stk-tab" type="button" role="tab" data-' + attr + '="' + i + '" aria-selected="' + (i === 0) + '">' + s[0] + '</button>'; }).join(''); }
+  function stkGrids(gattr, battr) {
+    return STICKERS.map(function (s, i) {
+      return '<div class="cv-stk-grid" data-' + gattr + '="' + i + '"' + (i ? ' hidden' : '') + '>' + s[1].map(function (k) {
+        return '<button class="cv-stk-pick" type="button" data-' + battr + '="' + k + '" aria-label="' + s[0] + ' 스티커 넣기"><img src="' + IMG + 'stickers/c_' + k + '.webp" alt="" width="62" height="62"></button>';
+      }).join('') + '</div>';
+    }).join('');
+  }
+  function splitStk(text) {   // 글 → 위 줄 스티커 · 글자 · 아래 줄 스티커(rich 와 같은 규칙)
+    text = String(text || '');
+    var lead = /^(?:\s*\[:[a-z]+_[a-z]+:\])+/.exec(text), toks = function (s) { var o = [], m, re = /\[:([a-z]+_[a-z]+):\]/g; while ((m = re.exec(s))) o.push(m[1]); return o; };
+    var rest = lead ? text.slice(lead[0].length) : text;
+    return { top: lead ? toks(lead[0]) : [], body: rest.replace(/\[:[a-z]+_[a-z]+:\]/g, ' ').replace(/[ \t]{2,}/g, ' ').trim(), bot: toks(rest) };
+  }
+  function tokens(row) { return qa('img', row).map(function (x) { return '[:' + x.getAttribute('data-k') + ':]'; }).join(''); }
+  function stkEl(k, cls) { var im = D.createElement('img'); if (cls) im.className = cls; im.src = IMG + 'stickers/c_' + k + '.webp'; im.alt = ''; im.setAttribute('data-k', k); if (cls) { im.width = 80; im.height = 80; } im.title = '누르면 위로 · 아래로 · 삭제'; return im; }
+  // 스티커 작은 메뉴 — 위로(글 위 줄) · 아래로(글 아래 줄) · 삭제
+  var smenu = null;
+  function closeMenu() { if (smenu) { smenu.remove(); smenu = null; } qa('.cv-stk-row img.is-sel').forEach(function (x) { x.classList.remove('is-sel'); }); }
+  function stkMenu(im, box, top, bot, after) {
+    closeMenu(); im.classList.add('is-sel');
+    smenu = D.createElement('div'); smenu.className = 'cv-stk-menu';
+    smenu.innerHTML = (im.parentNode === top ? '<button type="button" data-m="dn">↓ 아래로</button>' : '<button type="button" data-m="up">↑ 위로</button>') + '<button type="button" class="is-del" data-m="x">삭제</button>';
+    var r = im.getBoundingClientRect(), b = box.getBoundingClientRect();
+    smenu.style.left = (r.left - b.left) + 'px'; smenu.style.top = (r.bottom - b.top + 6) + 'px';
+    box.appendChild(smenu);
+    smenu.addEventListener('click', function (e) { var m = e.target.getAttribute('data-m'); if (!m) return; e.stopPropagation(); if (m === 'x') im.remove(); else (m === 'up' ? top : bot).appendChild(im); closeMenu(); if (after) after(); });
+  }
+  D.addEventListener('click', function (e) { if (smenu && !smenu.contains(e.target)) closeMenu(); });
+
+  // ---------------------------------------------------------------- 창 — 로그인 · 프로필 만들기 · 운영 원칙 · 답글 지우기 (알림창 꼴, 누를 때까지 떠 있음)
+  function dlgImg(k) { return '<span class="tc"><img src="' + IMG + 'stickers/c_' + k + '.webp" alt="" data-k="' + k + '" width="80" height="80" style="width:80px;height:80px;"></span>'; }
+  function dlg(id, label, k, text, no, yes, yesAttr, extra) {
+    return '<div class="cv-tdlg-wrap" data-win="' + id + '" hidden><div class="cv-toast cv-tdlg tdv-mid ' + (extra || '') + 'tbA is-in ta-c" role="dialog" aria-modal="true" aria-label="' + label + '">'
+      + dlgImg(k) + '<span class="tt">' + text + '</span><span class="cv-tbtns"><button class="cv-tno" type="button" data-win-close>' + no + '</button>'
+      + '<button class="cv-yes cv-tyes" type="button" ' + yesAttr + '>' + yes + '</button></span></div></div>';
+  }
+  var RULES_URL = W.NF_BOARD_RULES_URL || '/p/board-rules.html';
+  var WINS = {
+    login: function () { return dlg('login', '로그인', 'up_tablet', '로그인이 필요한<br>서비스입니다.', '아니요', '로그인하기', 'data-login-go'); },
+    pask: function () { return dlg('pask', '프로필 만들기', 'up_tablet', '댓글을 쓰려면<br>별명이 필요합니다.', '나중에 하기', '지금 만들기', 'data-go-rules'); },
+    rdel: function () { return dlg('rdel', '답글 지우기', 'mid_caution', '작성 중인 답글을<br>지울까요?', '아니요', '지우기', 'data-rdel-go', 'tdv-rdel '); },
+    rules: function () {   // 운영 원칙 = 분석이 재판관(mid_gavel) · 그림 속 투명 2 · 2 · 위로 9
+      return '<div class="cv-tdlg-wrap" data-win="rules" hidden><div class="cv-toast cv-tdlg tdv-mid tbA cv-trules is-in ta-c" role="dialog" aria-label="운영 원칙">'
+        + '<span class="tc" style="width:80px;height:80px;margin:0 15px 0 -2px;"><img src="' + IMG + 'stickers/c_mid_gavel.webp" alt="" data-k="mid_gavel" width="80" height="80" style="width:80px;height:80px;transform:translateY(-9px);"></span>'
+        + '<span class="tt">운영 원칙을<br>지켜 주세요.</span>'
+        + '<div class="cv-tbody"><ul><li>다른 사람이나 회사를 사칭하거나 비방하는 글</li><li>거짓 정보로 시세를 움직이려는 글</li><li>욕설 · 혐오 표현</li><li>광고 · 리딩방 권유 · 오픈채팅과 연락처</li></ul>'
+        + '<p>위 글은 올릴 수 없습니다. 신고가 3번 쌓이면 자동으로 가려지고, 되풀이하면 글쓰기가 정지됩니다.</p>'
+        + '<p class="cv-tsub">사안에 따라 법적 책임이 따를 수 있습니다. <a href="' + esc(RULES_URL) + '">자세한 운영 원칙 보기</a></p></div>'
+        + '<span class="cv-tbtns"><button class="cv-yes cv-tyes" type="button" data-go-pset>확인</button></span></div></div>';
+    }
+  };
+  var after = { login: null };   // 로그인 · 별명을 마친 뒤 이어서 할 일(글쓰기 · 답글 칸)
+  function win(id) {
+    var w = q('[data-win="' + id + '"]');
+    if (!w && WINS[id]) { D.body.appendChild(html(WINS[id]())); w = q('[data-win="' + id + '"]'); wireWin(w); }
+    return w;
+  }
+  function wireWin(w) {
+    w.addEventListener('click', function (e) {
+      if ((e.target === w && !w.classList.contains('cv-full')) || e.target.closest('[data-win-close]')) { w.hidden = true; if (w.getAttribute('data-win') === 'write' || w.getAttribute('data-win') === 'pset') w.remove(); }
+    });
+  }
+  function openWin(id) {
+    var w = win(id); if (!w) return;
+    if (id === 'login') { var a = auth(); if (a.ready) a.ready().catch(function () {}); }   // 폰 브라우저가 팝업을 막지 않게 도구를 미리 불러 둔다
+    w.hidden = false;
+  }
+  function closeWins() { qa('[data-win]').forEach(function (w) { if (w.getAttribute('data-win') !== 'profile') { w.hidden = true; if (/^(write|pset)$/.test(w.getAttribute('data-win'))) w.remove(); } }); }
+  D.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeWins(); });
+  D.addEventListener('click', function (e) {
+    var t = e.target.closest ? e.target : null; if (!t) return;
+    if (t.closest('[data-login-go]')) {
+      var b = t.closest('[data-login-go]'); b.disabled = true;
+      auth().login().then(function () { win('login').hidden = true; return signedIn(); }, function (er) {
+        var m = String((er && (er.code || er.message)) || '');
+        if (/popup-blocked/.test(m)) say('로그인 창이 열리지 않았어요. 브라우저의 팝업 차단을 잠시 풀고 다시 눌러 주세요.');
+        else if (!/popup-closed|cancelled-popup/.test(m)) say('로그인하지 못했어요. 잠시 뒤에 다시 시도해 주세요.');
+      }).then(function () { b.disabled = false; });
+    } else if (t.closest('[data-go-rules]')) { win('pask').hidden = true; openWin('rules'); }
+    else if (t.closest('[data-go-pset]')) { win('rules').hidden = true; openPset(true); }
+  });
+  // 로그인한 뒤 — 내 정보를 읽고 화면을 회원 모습으로 다시 그린다. 별명이 없으면 프로필 만들기
+  function signedIn() {
+    return loadMe(VIEW && VIEW.key).then(function () {
+      if (VIEW) VIEW.render();
+      var go = after.login; after.login = null;
+      if (ME && !ME.nick && !ME.owner) { after.nick = go; openWin('pask'); }
+      else if (go) go();
+    });
+  }
+  // 회원만 하는 일 — 로그인 전 = 로그인 창, 별명 전 = 프로필 만들기
+  function needMember(go, nick) {
+    if (!ME) { after.login = go; openWin('login'); return false; }
+    if (nick && !ME.nick && !ME.owner) { after.nick = go; openWin('pask'); return false; }
+    return true;
+  }
+
+  // ---------------------------------------------------------------- 글쓰기 · 글 수정 (화면 전체)
+  function openWrite(ctx, edit) {
+    closeWins();
+    var left = ME && ME.left ? ME.left.writes : 30;
+    var hasSym = !!hooks.stockSearch;
+    var where = edit ? (ctx.title ? ctx.title + '에 쓴 댓글' : '') : (ctx.title ? ctx.title + '에 쓰는 댓글' : '');
+    D.body.appendChild(html('<div class="cv-full" data-win="write"><div class="cv-bar cv-bar-b"><button class="cv-bar-x cv-bar-back" type="button" aria-label="뒤로" data-win-close>' + PR_BACK + '</button>'
+      + '<div class="cv-bar-t">' + (edit ? '글 수정' : '글쓰기') + '</div><button class="cv-bar-ok" type="button" data-wsend>' + (edit ? '수정하기' : '등록하기') + '</button></div><div class="cv-full-body">'
+      + (where ? '<p class="cv-where">' + esc(where) + '</p>' : '')
+      + '<input class="cv-in cv-title-in" data-wtitle maxlength="40" placeholder="제목을 입력해 주세요" aria-label="제목"><p class="cv-err cv-terr" data-wterr hidden></p>'
+      + '<div class="cv-edbox"><div class="cv-stk-row" data-stk-top></div><div class="cv-ed" data-wta contenteditable="true" role="textbox" aria-multiline="true" aria-label="내용" data-ph="' + PH + '"></div><div class="cv-stk-row" data-stk-bot></div>'
+      + '<div class="cv-rbar cv-wbar"><div class="cv-rquick" data-wquick>' + recent().map(function (k) { return quickBtn('wq', k); }).join('') + '</div>'
+      + '<div class="cv-rtabs" data-wtabs hidden role="tablist">' + stkTabs('stab') + '</div>'
+      + '<button class="cv-wmore" type="button" data-wmore aria-expanded="false">' + SMILE + '<span>더보기</span></button></div>'
+      + '<div class="cv-rpick" data-wpick hidden>' + stkGrids('sgrid', 'stk') + '</div></div>'
+      + '<div class="cv-attach" data-att="sym" hidden><div data-att-body></div><button class="cv-attach-x" type="button" aria-label="종목 삭제" data-att-x>' + X_ICON + '</button></div>'
+      + '<div class="cv-tools cv-wtools">' + (hasSym ? '<button class="cv-tool" type="button" data-tool="sym">' + CHART + '종목 붙이기</button>' : '<span></span>')
+      + '<span class="cv-wmeta">' + (edit ? '' : '오늘 남은 댓글 ' + left + '개<i aria-hidden="true"></i>') + '<span data-wcount>0 / 2000</span></span></div>'
+      + '<p class="cv-err" data-werr hidden>' + BAD_MSG + '</p>'
+      + (hasSym ? '<div class="cv-panel" data-panel="sym" hidden><input class="cv-in" data-symq placeholder="종목 이름 · 코드" aria-label="종목 찾기" style="margin:0 0 4px;"><div data-symlist></div><p class="cv-hint" data-symnone hidden>찾는 종목이 없습니다.</p></div>' : '')
+      + '</div></div>'));
+    var w = q('[data-win="write"]'); wireWin(w);
+    var wt = q('[data-wtitle]', w), wa = q('[data-wta]', w), ws = q('[data-wsend]', w), we = q('[data-werr]', w), wte = q('[data-wterr]', w);
+    var stop = q('[data-stk-top]', w), sbot = q('[data-stk-bot]', w), box = q('.cv-edbox', w), wm = q('[data-wmore]', w), wrange = null, sym = edit ? edit.sym || null : null;
+    function keep() { var s = W.getSelection(); if (s.rangeCount && wa.contains(s.getRangeAt(0).startContainer)) wrange = s.getRangeAt(0).cloneRange(); }
+    ['keyup', 'mouseup', 'input', 'focus'].forEach(function (e) { wa.addEventListener(e, keep); });
+    D.addEventListener('selectionchange', keep);
+    function wtext() {
+      var o = '';
+      wa.childNodes.forEach(function f(n) { if (n.nodeType === 3) o += n.nodeValue; else if (n.tagName === 'BR') o += '\n'; else { if (n.tagName === 'DIV' && o) o += '\n'; n.childNodes.forEach(f); } });
+      return tokens(stop) + o + tokens(sbot);
+    }
+    function chk() {
+      q('[data-wcount]', w).textContent = wtext().length + ' / 2000'; we.hidden = true;
+      if (wt.value.length >= 40) { wte.textContent = '제목은 40자까지 쓸 수 있습니다.'; wte.hidden = false; } else wte.hidden = true;
+    }
+    function noGuide() { if (w.classList.contains('is-typed')) return; w.classList.add('is-typed'); wt.setAttribute('placeholder', ''); }
+    function wOpen(v) { q('[data-wpick]', w).hidden = !v; q('[data-wquick]', w).hidden = v; q('[data-wtabs]', w).hidden = !v; wm.setAttribute('aria-expanded', String(v)); q('span', wm).textContent = v ? '닫기' : '더보기'; }
+    function putStk(k) {
+      wOpen(false); noGuide();
+      if (qa('img', stop).length + qa('img', sbot).length >= STK_MAX) { say('스티커는 ' + STK_MAX + '개까지 넣을 수 있습니다.', 'info'); return; }
+      pushRecent(k);
+      var qk = q('[data-wquick]', w), old = q('[data-wq="' + k + '"]', qk); if (old) qk.removeChild(old);   // 자주 쓴 줄 맨 앞으로
+      qk.insertBefore(html(quickBtn('wq', k)), qk.firstChild); while (qa('[data-wq]', qk).length > 8) qk.removeChild(qk.lastChild);
+      var im = stkEl(k, 'cv-stk-in');
+      var before = 'x';
+      if (wrange) { var r = D.createRange(); r.selectNodeContents(wa); r.setEnd(wrange.startContainer, wrange.startOffset); before = r.toString(); }
+      ((!wa.textContent.trim() || !before.trim()) ? stop : sbot).appendChild(im);   // 글이 없거나 커서가 글 맨 앞이면 위 줄
+      im.addEventListener('click', function (e) { e.stopPropagation(); stkMenu(im, box, stop, sbot, chk); });
+      chk();
+    }
+    function attach(s) {
+      sym = s; var a = q('[data-att="sym"]', w);
+      q('[data-att-body]', a).innerHTML = s ? (hooks.stockCard(s, 'div') || '') : '';
+      a.hidden = !s;
+      var p = q('[data-panel]', w); if (p) p.hidden = true;
+      var tb = q('[data-tool]', w); if (tb) tb.classList.remove('is-on');
+    }
+    wm.addEventListener('click', function () { wOpen(wm.getAttribute('aria-expanded') !== 'true'); });
+    w.addEventListener('click', function (e) {
+      var b;
+      if ((b = e.target.closest('[data-wq],[data-stk]'))) { putStk(b.getAttribute('data-wq') || b.getAttribute('data-stk')); }
+      else if ((b = e.target.closest('[data-stab]'))) { var i = b.getAttribute('data-stab'); qa('[data-stab]', w).forEach(function (x) { x.setAttribute('aria-selected', String(x === b)); }); qa('[data-sgrid]', w).forEach(function (g) { g.hidden = g.getAttribute('data-sgrid') !== i; }); }
+      else if ((b = e.target.closest('[data-tool]'))) { var p = q('[data-panel]', w); p.hidden = !p.hidden; b.classList.toggle('is-on', !p.hidden); if (!p.hidden) findSym(''); }
+      else if ((b = e.target.closest('[data-sym]'))) { attach(b.getAttribute('data-sym')); }
+      else if (e.target.closest('[data-att-x]')) { attach(null); }
+    });
+    qa('[data-stk]', w).forEach(function (b) { b.addEventListener('mousedown', function (e) { e.preventDefault(); }); });
+    function findSym(v) {
+      Promise.resolve(hooks.stockSearch(v)).then(function (rows) {
+        rows = rows || [];
+        q('[data-symlist]', w).innerHTML = rows.map(function (r) {
+          return '<button class="cv-sym-row" type="button" data-sym="' + esc(r.sym) + '">' + (r.logo ? '<img src="' + esc(r.logo) + '" alt="" width="24" height="24" loading="lazy" style="display:inline-block;flex:none;width:24px;height:24px;border-radius:50%;margin-right:8px;background:#fff;object-fit:cover;outline:1px solid #E2E8F0;outline-offset:-1px;">' : '')
+            + esc(r.name) + '<small>' + esc(r.sub || '') + '</small></button>';
+        }).join('');
+        q('[data-symnone]', w).hidden = rows.length > 0;
+      });
+    }
+    var sq = q('[data-symq]', w); if (sq) sq.addEventListener('input', function () { findSym(sq.value.trim()); });
+    wt.addEventListener('focus', noGuide); wa.addEventListener('focus', noGuide); wa.addEventListener('pointerdown', noGuide);
+    wt.addEventListener('input', function () { noGuide(); chk(); }); wa.addEventListener('input', function () { noGuide(); chk(); });
+    wa.addEventListener('paste', function (e) { e.preventDefault(); D.execCommand('insertText', false, (e.clipboardData || W.clipboardData).getData('text')); });
+    if (edit) {   // 글 수정 = 지금 제목 · 글 · 스티커 · 종목을 채운 채로
+      noGuide(); wt.value = edit.title || '';
+      var sp = splitStk(edit.text); wa.textContent = sp.body;
+      sp.top.forEach(function (k) { var im = stkEl(k, 'cv-stk-in'); im.addEventListener('click', function (e) { e.stopPropagation(); stkMenu(im, box, stop, sbot, chk); }); stop.appendChild(im); });
+      sp.bot.forEach(function (k) { var im = stkEl(k, 'cv-stk-in'); im.addEventListener('click', function (e) { e.stopPropagation(); stkMenu(im, box, stop, sbot, chk); }); sbot.appendChild(im); });
+      if (sym) attach(sym);
+      chk();
+    }
+    var busy = false;
+    ws.addEventListener('click', function () {
+      if (busy) return;
+      if (!wt.value.trim()) { say('제목을 입력해 주세요.'); wt.focus(); return; }
+      if (!wtext().trim()) { say('내용을 입력해 주세요.'); wa.focus(); return; }
+      if (BAD.test(wt.value + ' ' + wa.textContent)) { we.textContent = BAD_MSG; we.hidden = false; return; }
+      busy = true; ws.disabled = true;
+      var body = { title: wt.value.trim(), text: wtext().trim() };
+      var p = edit ? api('PUT', '/v1/item', { item: edit.id, title: body.title, text: body.text, sym: sym })
+        : api('POST', '/v1/post', Object.assign({ key: ctx.key }, body, sym ? { sym: sym } : {}, ctx.where ? { where: ctx.where } : {}));
+      p.then(function (j) {
+        w.remove();
+        if (edit) { var it = Object.assign({}, edit, j.item || {}, { edited: (j.item && j.item.edited) || Date.now() }); if (VIEW && VIEW.changed) VIEW.changed(it); say('수정했습니다.', 'ok'); }
+        else { if (ME && ME.left) ME.left.writes = Math.max(0, ME.left.writes - 1); if (VIEW && VIEW.added) VIEW.added(j.item); say('등록했습니다.', 'ok'); }
+      }, function (e) { busy = false; ws.disabled = false; if (e.code === 'link') { we.textContent = e.message; we.hidden = false; } else fail(e); });
+    });
+  }
+
+  // ---------------------------------------------------------------- 프로필 설정 (처음 = 추천 별명 · 나중 = 지금 값)
+  function openPset(first) {
+    closeWins();
+    var cur = (ME && ME.ava && AVA_RE.test(ME.ava)) ? ME.ava : 'a01';
+    var grids = AVA_TABS.map(function (t) {
+      var on = t[1] === cur.charAt(0);
+      return '<div class="cv-ava-grid" data-agrid="' + t[1] + '"' + (on ? '' : ' hidden') + '>' + [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].map(function (i) {
+        var id = t[1] + pad(i);
+        return '<button class="cv-ava-pick' + (id === cur ? ' is-on' : '') + '" type="button" data-ava="' + id + '" aria-label="' + t[0] + ' 그림 ' + i + '"><img src="' + IMG + 'avatars/' + id + '.webp" alt="" width="48" height="48"></button>';
+      }).join('') + '</div>';
+    }).join('');
+    D.body.appendChild(html('<div class="cv-full" data-win="pset"><div class="cv-bar cv-bar-b"><button class="cv-bar-x cv-bar-back" type="button" aria-label="뒤로" data-win-close>' + PR_BACK + '</button>'
+      + '<div class="cv-bar-t">프로필 설정</div><button class="cv-bar-ok" type="button" data-pdone>완료</button></div><div class="cv-full-body">'
+      + '<div class="cv-big-av"><img data-pav src="' + IMG + 'avatars/' + cur + '.webp" alt="" width="72" height="72"></div>'
+      + '<div class="cv-lab">별명<button class="cv-reroll" type="button" data-reroll>' + ROLL + '추천</button><small data-pcount>0 / 12</small></div>'
+      + '<input class="cv-in" data-pnick maxlength="12" placeholder="별명 2~12자" aria-label="별명">'
+      + '<p class="cv-hint cv-hint-i" data-phint><span class="ic">' + EXCL + '</span><span class="tx">추천 별명입니다. 바꿔 쓰셔도 됩니다.</span></p>'
+      + '<div class="cv-lab">소개<small data-icount>0 / 100</small></div>'
+      + '<textarea class="cv-in" data-pintro maxlength="100" placeholder="소개를 적어 주세요. 비워 두셔도 됩니다." aria-label="소개" style="min-height:104px;"></textarea>'
+      + '<div class="cv-lab">프로필 그림</div><div class="cv-stk-tabs cv-ava-tabs" role="tablist">' + AVA_TABS.map(function (t) { return '<button class="cv-stk-tab" type="button" role="tab" data-atab="' + t[1] + '" aria-selected="' + (t[1] === cur.charAt(0)) + '">' + t[0] + '</button>'; }).join('') + '</div>' + grids
+      + '<div class="cv-hint-end"><p class="cv-hint cv-hint-i"><span class="ic">' + EXCL + '</span><span class="tx">댓글에는 구글 이름과 사진 대신 별명과 고른 그림이 보입니다. 별명은 30일에 한 번 바꿀 수 있습니다.</span></p></div>'
+      + '</div></div>'));
+    var w = q('[data-win="pset"]'); wireWin(w);
+    var pn = q('[data-pnick]', w), pd = q('[data-pdone]', w), ph = q('[data-phint]', w), pi = q('[data-pintro]', w), ava = cur;
+    function phSet(t, bad) { ph.hidden = false; ph.className = 'cv-hint cv-hint-i' + (bad ? ' is-bad' : ''); q('.tx', ph).textContent = t; }
+    function pchk() { q('[data-pcount]', w).textContent = pn.value.trim().length + ' / 12'; pd.disabled = pn.value.trim().length < 2; }
+    function roll() { pn.value = NICK_A[Math.floor(Math.random() * NICK_A.length)] + NICK_B[Math.floor(Math.random() * NICK_B.length)]; phSet('추천 별명입니다. 바꿔 쓰셔도 됩니다.'); pchk(); }
+    pn.addEventListener('input', function () { phSet('2~12자로 적어 주세요.'); pchk(); });
+    pi.addEventListener('input', function () { q('[data-icount]', w).textContent = pi.value.length + ' / 100'; });
+    q('[data-reroll]', w).addEventListener('click', roll);
+    w.addEventListener('click', function (e) {
+      var b;
+      if ((b = e.target.closest('[data-atab]'))) { var p = b.getAttribute('data-atab'); qa('[data-atab]', w).forEach(function (x) { x.setAttribute('aria-selected', String(x === b)); }); qa('[data-agrid]', w).forEach(function (g) { g.hidden = g.getAttribute('data-agrid') !== p; }); }
+      else if ((b = e.target.closest('[data-ava]'))) { ava = b.getAttribute('data-ava'); qa('[data-ava]', w).forEach(function (x) { x.classList.toggle('is-on', x === b); }); q('[data-pav]', w).src = IMG + 'avatars/' + ava + '.webp'; }
+    });
+    if (ME && ME.nick && !first) { pn.value = ME.nick; ph.hidden = true; pi.value = ME.intro || ''; pchk(); pi.dispatchEvent(new Event('input')); }
+    else roll();
+    pd.addEventListener('click', function () {
+      var v = pn.value.trim(); if (v.length < 2) return;
+      pd.disabled = true;
+      var body = { intro: pi.value.trim(), ava: ava }; if (!ME || v !== ME.nick) body.nick = v;
+      api('PUT', '/v1/profile', body).then(function (j) {
+        var keep = ME ? { reacts: ME.reacts } : {}; ME = Object.assign(j, keep); ME.reacts = ME.reacts || {};
+        w.remove();
+        if (VIEW) VIEW.render();
+        var go = after.nick; after.nick = null; if (go) go();
+      }, function (e) { pd.disabled = false; if (e.status && e.status < 500 && e.status !== 401) phSet(e.message, true); else fail(e); });
+    });
+  }
+
+  // ---------------------------------------------------------------- 내 프로필 (/p/comment.html?me=1 · 본인만)
+  function renderProfile(root) {
+    setTitle('내 프로필', '');
+    root.setAttribute('data-nf-page', '');
+    VIEW = { key: '', render: function () { draw(); } };
+    function back(e) { if (W.asTitleBack) W.asTitleBack(e, '/'); }
+    var box = D.createElement('div'); D.body.appendChild(box);   // 화면 전체 창 = 본문 밖(본문 링크 색이 버튼에 묻지 않게, 목업과 같음)
+    root = box;
+    function draw() {
+      if (!ME) { root.innerHTML = ''; after.login = null; openWin('login'); return; }
+      var av = ME.owner ? '' : '<div class="cv-big-av"><img src="' + IMG + 'avatars/' + avaOf({ ava: ME.ava, nick: ME.nick }) + '.webp" alt="" width="56" height="56"></div>';
+      root.innerHTML = '<div class="cv-full comments" data-win="profile"><div class="cv-bar cv-bar-b"><a class="cv-bar-x cv-bar-back" href="/" aria-label="뒤로" data-back>' + PR_BACK + '</a>'
+        + '<div class="cv-bar-t">내 프로필</div><button class="cv-bar-ok cv-bar-edit" type="button" data-pedit>프로필 편집</button></div><div class="cv-full-body">'
+        + '<div class="cv-prof-box"><div class="cv-prof">' + av + '<div class="cv-prof-nm"><div class="cv-prof-name">' + esc(ME.nick || '') + '</div>'
+        + (ME.intro ? '<p class="cv-prof-intro">' + esc(ME.intro) + '</p>' : '') + '</div></div></div><div data-mine></div><div data-more></div></div></div>';
+      q('[data-back]', root).addEventListener('click', back);
+      q('[data-pedit]', root).addEventListener('click', function () { openPset(false); });
+      var list = q('[data-mine]', root), more = q('[data-more]', root), before = 0, done = false, busy = false;
+      function page() {
+        if (done || busy) return; busy = true;
+        api('GET', '/v1/me/items' + (before ? '?before=' + before : '')).then(function (j) {
+          var its = j.items || [];
+          list.appendChild(html(its.map(function (it) {
+            var whereL = it.where_label || dayTitle(it.key) || '';
+            return '<a class="cv-mine" href="' + esc(pageUrl({ k: it.key, c: it.id, t: whereL })) + '"><span class="cv-mine-top"><small class="cv-mine-where">' + esc(whereL) + '</small><small class="cv-mine-when">' + when(it.created) + '</small></span>'
+              + '<b>' + esc(it.title || '') + '</b>' + (it.text ? '<span class="cv-mine-text">' + esc(plain(it.text)) + '</span>' : '')
+              + '<div class="cv-mine-foot"><span class="cv-react">' + UP_ICON + '<span>' + (it.up || 0) + '</span></span><span class="cv-react">' + DOWN_ICON + '<span>' + (it.down || 0) + '</span></span>'
+              + '<span class="cv-reply">' + BUBBLE + '<span>' + (it.replies || 0) + '</span></span></div></a>';
+          }).join('')));
+          if (its.length) before = its[its.length - 1].created;
+          done = its.length < 20; busy = false;
+        }, function (e) { busy = false; done = true; fail(e); });
+      }
+      page();
+      if (W.IntersectionObserver) new IntersectionObserver(function (es) { if (es[0].isIntersecting) page(); }).observe(more);   // 20개씩 — 끝에 닿으면 다음
+    }
+    draw();
+  }
+
+  // ---------------------------------------------------------------- 답글 칸 (글 화면 · 회원)
+  function replyBox(left) {
+    return '<button class="cv-fake" type="button" data-open-rform>답글을 남겨 보세요</button>'
+      + '<div data-rform hidden><form class="cm-form cv-rbox" onsubmit="return false"><div class="cv-stk-row" data-rstk></div>'
+      + '<textarea class="cm-input" data-ta maxlength="2000" rows="5" data-ph="' + PH + '" placeholder="' + PH + '" aria-label="답글 쓰기"></textarea><div class="cv-stk-row" data-rstk-bot></div>'
+      + '<div class="cv-rbar cv-wbar"><div class="cv-rquick" data-rquick>' + recent().map(function (k) { return quickBtn('rq', k); }).join('') + '</div>'
+      + '<div class="cv-rtabs" data-rtabs hidden>' + stkTabs('rtab') + '</div>'
+      + '<button type="button" class="cv-wmore" data-rmore aria-expanded="false">' + SMILE + '<span>더보기</span></button></div>'
+      + '<div class="cv-rpick" data-rpick hidden>' + stkGrids('rgrid', 'rq') + '</div>'
+      + '<div class="cm-foot"><div class="cm-count-row"><span class="cm-count" data-count>0 / 2000</span><span class="cm-left">오늘 남은 댓글 ' + left + '개</span></div>'
+      + '<div class="cm-foot-btns"><button class="cm-cancel" type="button" data-rcancel>취소</button><button class="cm-submit" type="submit" data-send disabled>등록</button></div></div>'
+      + '<div class="cv-err" data-err hidden>' + BAD_MSG + '</div></form></div>';
+  }
+  // 답글 칸 움직임 — 스티커(자주 쓴 줄 · 더보기 판) · 취소(쓴 것이 있으면 한 번 묻기) · 등록 · 내 답글 고치기(칸을 그 답글 자리로 옮겨 씀)
+  function wireReply(root, post, onDone) {
+    var f = q('[data-rform]', root); if (!f) return;
+    var of = q('[data-open-rform]', root), ta = q('[data-ta]', f), send = q('[data-send]', f), err = q('[data-err]', f), rm = q('[data-rmore]', f);
+    var rt = q('[data-rstk]', f), rb = q('[data-rstk-bot]', f), box = q('.cv-rbox', f), edit = null;
+    function rOpen(v) { q('[data-rpick]', f).hidden = !v; q('[data-rquick]', f).hidden = v; q('[data-rtabs]', f).hidden = !v; rm.setAttribute('aria-expanded', String(v)); q('span', rm).textContent = v ? '닫기' : '더보기'; }
+    function cnt() { q('[data-count]', f).textContent = ta.value.length + ' / 2000'; send.disabled = !ta.value.trim() && !qa('img', rt).length && !qa('img', rb).length && !edit; err.hidden = true; }
+    function has() { return !!(ta.value.trim() || qa('img', rt).length || qa('img', rb).length); }
+    function clear() { f.hidden = true; of.style.display = ''; ta.value = ''; ta.setAttribute('placeholder', ta.getAttribute('data-ph')); qa('img', rt).concat(qa('img', rb)).forEach(function (x) { x.remove(); }); rOpen(false); cnt(); }
+    function addStk(k, row) { var im = stkEl(k); im.addEventListener('click', function (e) { e.stopPropagation(); stkMenu(im, box, rt, rb, cnt); }); row.appendChild(im); }
+    function endEdit() { if (!edit) return; edit.p.hidden = false; of.parentNode.insertBefore(f, of.nextSibling); q('[data-send]', f).textContent = '등록'; var lf = q('.cm-left', f); if (lf) lf.hidden = false; edit = null; clear(); }
+    of.addEventListener('click', function () {
+      if (!needMember(function () { var o = q('[data-open-rform]'); if (o) o.click(); }, true)) return;
+      endEdit(); of.style.display = 'none'; f.hidden = false; ta.focus();
+    });
+    rm.addEventListener('click', function () { rOpen(rm.getAttribute('aria-expanded') !== 'true'); });
+    f.addEventListener('click', function (e) {
+      var b;
+      if ((b = e.target.closest('[data-rq]'))) {
+        var k = b.getAttribute('data-rq');
+        if (rm.getAttribute('aria-expanded') === 'true') rOpen(false);
+        ta.setAttribute('placeholder', '');
+        if (qa('img', rt).length + qa('img', rb).length >= STK_MAX) { say('스티커는 ' + STK_MAX + '개까지 넣을 수 있습니다.', 'info'); return; }
+        pushRecent(k);
+        var qk = q('[data-rquick]', f), old = q('[data-rq="' + k + '"]', qk); if (old) qk.removeChild(old);
+        qk.insertBefore(html(quickBtn('rq', k)), qk.firstChild); while (qa('[data-rq]', qk).length > 8) qk.removeChild(qk.lastChild);
+        addStk(k, (!ta.value.trim() || ta.selectionStart === 0) ? rt : rb);   // 글이 없거나 커서가 맨 앞이면 위 줄
+        cnt();
+      } else if ((b = e.target.closest('[data-rtab]'))) {
+        var i = b.getAttribute('data-rtab'); qa('[data-rtab]', f).forEach(function (x) { x.setAttribute('aria-selected', String(x === b)); }); qa('[data-rgrid]', f).forEach(function (g) { g.hidden = g.getAttribute('data-rgrid') !== i; });
+      } else if (e.target.closest('[data-rcancel]')) {
+        if (edit) { endEdit(); return; }
+        if (has()) { openWin('rdel'); return; }
+        clear();
+      }
+    });
+    win('rdel');
+    var rdg = q('[data-win="rdel"] [data-rdel-go]');
+    rdg.onclick = function () { win('rdel').hidden = true; clear(); };
+    ta.addEventListener('input', function () { ta.setAttribute('placeholder', ''); cnt(); });
+    var busy = false;
+    send.addEventListener('click', function () {
+      if (busy) return;
+      var text = (tokens(rt) + ta.value.trim() + tokens(rb)).trim();
+      if (!text) { say('내용을 입력해 주세요.'); return; }
+      if (BAD.test(ta.value)) { err.hidden = false; return; }
+      busy = true; send.disabled = true;
+      var ed = edit;
+      (ed ? api('PUT', '/v1/item', { item: ed.it.id, text: text }) : api('POST', '/v1/reply', { post: post.id, text: text })).then(function (j) {
+        busy = false;
+        if (ed) { var it = Object.assign({}, ed.it, j.item || {}, { text: text, edited: (j.item && j.item.edited) || Date.now() }); edit = null; onDone('edit', it); say('수정했습니다.', 'ok'); }
+        else { if (ME && ME.left) ME.left.writes = Math.max(0, ME.left.writes - 1); clear(); onDone('add', j.item); say('등록했습니다.', 'ok'); }
+      }, function (e) { busy = false; send.disabled = false; if (e.code === 'link') { err.textContent = e.message; err.hidden = false; } else fail(e); });
+    });
+    return {
+      edit: function (li, it) {   // 내 답글 수정 — 칸을 그 답글 자리로
+        endEdit();
+        var p = q('.cv-text', li); if (!p) return;
+        edit = { p: p, it: it };
+        of.style.display = ''; p.hidden = true; p.parentNode.insertBefore(f, p.nextSibling); f.hidden = false;
+        var sp = splitStk(it.text); ta.value = sp.body; ta.setAttribute('placeholder', '');
+        sp.top.forEach(function (k) { addStk(k, rt); }); sp.bot.forEach(function (k) { addStk(k, rb); });
+        q('[data-count]', f).textContent = ta.value.length + ' / 2000'; send.textContent = '수정'; send.disabled = false;
+        var lf = q('.cm-left', f); if (lf) lf.hidden = true;   // 수정은 하루 수에 안 셈
+        ta.focus();
+      }
+    };
+  }
+
+  // ---------------------------------------------------------------- 점 세 개 · 좋아요 · 신고 · 지우기 (화면 안 어디서나 같은 처리)
+  function menuBox(it) {
+    if (!ME || it.owner && !ME.owner) return '';
+    if (isMine(it)) return '<div class="cv-pop cv-pop-mine" data-menu-box="' + it.id + '" hidden><button class="cm-btn" type="button" data-edit="' + it.id + '">' + PEN + '수정</button>'
+      + '<button class="cm-btn is-del" type="button" data-del="' + it.id + '">' + BIN + '삭제</button></div>';
+    if (it.owner) return '';
+    return '<div class="cv-pop rp rp-c" data-menu-box="' + it.id + '" hidden><div class="cv-pop-h">' + SIREN + '이 댓글을 신고할까요?</div>'
+      + '<p class="rp-note">신고가 3번 쌓이면 자동으로 가려지고, 운영자가 확인합니다.</p>'
+      + '<div class="rp-btns"><button class="cm-btn rp-cancel" type="button">취소</button><button class="cm-btn" type="button" data-report-go="' + it.id + '">신고하기</button></div></div>';
+  }
+  function wireActions(root, find, onEdit, onDel) {
+    root.addEventListener('click', function (e) {
+      var b = e.target.closest('button'); if (!b || !root.contains(b)) return;
+      if (b.hasAttribute('data-need-login')) { e.preventDefault(); openWin('login'); return; }
+      var id;
+      if ((id = b.getAttribute('data-menu'))) {
+        var x = q('[data-menu-box="' + id + '"]', root); if (!x) return;
+        var open = x.hidden;
+        qa('.cv-pop-mine', root).forEach(function (m) { m.hidden = true; });
+        if (x.classList.contains('cv-pop-mine')) { e.stopPropagation(); if (open) { x.style.top = (b.offsetTop + b.offsetHeight + 4) + 'px'; x.hidden = false; } return; }
+        x.hidden = !x.hidden;
+      } else if (b.classList.contains('rp-cancel')) { b.closest('.cv-pop').hidden = true; }
+      else if ((id = b.getAttribute('data-report-go'))) {
+        b.disabled = true;
+        api('POST', '/v1/report', { item: id }).then(function () { b.closest('.cv-pop').innerHTML = '<p class="cv-done">신고를 받았습니다. 같은 댓글에 신고가 3번 쌓이면 자동으로 가리고 운영자가 확인합니다.</p>'; },
+          function (er) { b.disabled = false; fail(er); });
+      } else if ((id = b.getAttribute('data-edit'))) { e.stopPropagation(); b.closest('.cv-pop').hidden = true; var it = find(id); if (it) onEdit(it, b.closest('.cv-item')); }
+      else if ((id = b.getAttribute('data-del'))) {
+        e.stopPropagation(); b.closest('.cv-pop').hidden = true;
+        api('DELETE', '/v1/item', { item: id }).then(function () { onDel(id); }, fail);
+      } else if ((id = b.getAttribute('data-item')) && b.hasAttribute('data-react')) react(b, id, find(id));
+    });
+  }
+  D.addEventListener('click', function (e) { qa('.cv-pop-mine').forEach(function (m) { if (!m.contains(e.target)) m.hidden = true; }); });
+  // 좋아요 · 싫어요 — 누른 것을 다시 누르면 취소 · 다른 쪽을 누르면 바꿈. 하루 30번(취소는 돌려주지 않음)
+  function react(b, id, it) {
+    var dir = b.getAttribute('data-react'), was = (ME.reacts || {})[id] || null, v = was === dir ? null : dir;
+    if (v && ME.left && ME.left.reacts <= 0) { say(REACT_MSG, 'info'); return; }
+    var wrap = b.parentNode, btn = function (d) { return q('[data-react="' + d + '"]', wrap); };
+    var cnt = function (d) { return +q('span', btn(d)).textContent; }, setCnt = function (d, n) { q('span', btn(d)).textContent = n; btn(d).setAttribute('aria-label', (d === 'up' ? '좋아요 ' : '싫어요 ') + n); };
+    var before = { up: cnt('up'), down: cnt('down') };
+    if (was) { btn(was).classList.remove('is-on'); setCnt(was, Math.max(0, cnt(was) - 1)); }
+    if (v) {
+      b.classList.add('is-on'); setCnt(v, cnt(v) + 1);
+      var sv = q('svg', b); if (sv) b.style.setProperty('--cx', (sv.offsetLeft + sv.offsetWidth / 2) + 'px');
+      b.classList.remove('is-pop'); void b.offsetWidth; b.classList.add('is-pop'); setTimeout(function () { b.classList.remove('is-pop'); }, 600);
+    }
+    api('POST', '/v1/react', { item: id, v: v }).then(function (j) {
+      ME.reacts[id] = v; if (!v) delete ME.reacts[id];
+      if (v && ME.left) ME.left.reacts = Math.max(0, ME.left.reacts - 1);
+      if (typeof j.up === 'number') { setCnt('up', j.up); setCnt('down', j.down); }
+      if (it) { it.up = cnt('up'); it.down = cnt('down'); }
+    }, function (er) {
+      ['up', 'down'].forEach(function (d) { setCnt(d, before[d]); btn(d).classList.toggle('is-on', d === was); });
+      if (er.status === 429 && er.code === 'daily') { if (ME.left) ME.left.reacts = 0; say(REACT_MSG, 'info'); } else fail(er);
+    });
   }
 
   // ---------------------------------------------------------------- 2) 댓글 보기
   function renderList(root, ctx) {
+    var host = D.createElement('div'); root.textContent = ''; root.appendChild(host);   // 다시 그릴 때(로그인 뒤) 이벤트가 겹치지 않게 새 칸
     var groups = [{ key: ctx.key, label: '', feed: new Feed(ctx.key) }];
     var dm = DAY_RE.exec(ctx.key);
     var daysP = dm ? getJSON('v1/' + dm[1] + '/days.json').catch(function () { return null; }) : Promise.resolve(null);
@@ -395,13 +955,15 @@
         });
       }
       var card = topv && topv.card;
-      root.innerHTML = '<div data-design="2" style="font-family:var(--report-font);"><div data-nf-top></div>'
+      host.innerHTML = '<div data-design="2" style="font-family:var(--report-font);"><div data-nf-top></div>'
         + '<div class="comments is-open cc-page' + (card ? ' cc-after-card' : '') + '"><div class="cc-page-h">댓글 <span class="cc-n">' + f.total + '</span></div>'
         + guard() + '<ol class="cv-list"></ol>'
         + '<button type="button" data-cmore style="' + FOLD_BTN + 'width:100%;"><span></span> ' + ACC_CHEV + '</button>' + fss() + '</div></div>';
-      if (topv) { var slot = q('[data-nf-top]', root); if (topv.node) slot.appendChild(topv.node); else if (topv.html) slot.innerHTML = topv.html; }
-      var list = q('.cv-list', root), btn = q('[data-cmore]', root), gi = 0, shown = 0, first = 0, busy = false;
+      if (topv) { var slot = q('[data-nf-top]', host); if (topv.node) slot.appendChild(topv.node); else if (topv.html) slot.innerHTML = topv.html; }
+      var list = q('.cv-list', host), btn = q('[data-cmore]', host), nEl = q('.cc-n', host), gi = 0, shown = 0, first = 0, busy = false, extra = 0;
       var link = function (g, it) { return pageUrl({ k: g.key, c: it.id, t: g.key === ctx.key ? ctx.title : g.label, u: g.key === ctx.key ? ctx.src : '' }); };
+      var groupOf = function (id) { for (var i = 0; i < groups.length; i++) if (groups[i].feed.ids[id]) return groups[i]; return groups[0]; };
+      var find = function (id) { var g = groupOf(id); return g.feed.items.filter(function (x) { return x.id === id; })[0]; };
       function add(n) {
         var g = groups[gi], its = g.feed.items.slice(shown, shown + n);
         list.appendChild(html(its.map(function (it) { return item(it, link(g, it)); }).join('')));
@@ -437,59 +999,118 @@
           btn.scrollIntoView({ block: 'center' });
         }
       });
-      if (!q('.cv-fab')) {
-        var fab = D.createElement('button');
-        fab.className = 'cv-fab'; fab.type = 'button'; fab.setAttribute('aria-label', '글쓰기'); fab.setAttribute('data-guest', ''); fab.innerHTML = PENCIL;
-        fab.addEventListener('click', function () { (hooks.write || hooks.needLogin)(fab, ctx); });
-        D.body.appendChild(fab);
-      }
+      // 쓰기 · 고치기 · 지우기 뒤 = 읽기 파일(1분 캐시)을 기다리지 않고 화면을 바로 고친다
+      VIEW.added = function (it) {
+        var g = groups[0]; g.feed.add([it]); g.feed.total++;
+        nEl.textContent = g.feed.total;
+        list.insertBefore(html(item(it, link(g, it))), list.firstChild);
+        if (gi === 0) shown++; first++;
+        label();
+      };
+      VIEW.changed = function (it) {
+        var g = groupOf(it.id), old = find(it.id); if (old) Object.assign(old, it);
+        var li = q('li[data-id="' + it.id + '"]', list); if (li) li.parentNode.replaceChild(html(item(old || it, link(g, it))), li);
+      };
+      wireActions(host, find, function (it) {
+        var g = groupOf(it.id);
+        openWrite({ key: g.key, title: g.key === ctx.key ? ctx.title : g.label }, it);
+      }, function (id) {
+        var g = groupOf(id), it = find(id), li = q('li[data-id="' + id + '"]', list);
+        if (g === groups[0]) { g.feed.total = Math.max(0, g.feed.total - 1); nEl.textContent = g.feed.total; }
+        if (it && it.replies) { it.deleted = true; if (li) li.parentNode.replaceChild(html(goneRow(it, link(g, it))), li); }
+        else if (li) li.parentNode.removeChild(li);
+      });
+      var old = q('.cv-fab'); if (old) old.parentNode.removeChild(old);
+      var fab = D.createElement('button');
+      fab.className = 'cv-fab'; fab.type = 'button'; fab.setAttribute('aria-label', '글쓰기'); if (!ME) fab.setAttribute('data-guest', ''); fab.innerHTML = PENCIL;
+      fab.addEventListener('click', function () { var go = function () { openWrite(ctx); }; if (needMember(go, true)) go(); });
+      D.body.appendChild(fab);
       moveFss();
-    }).catch(function () { root.innerHTML = '<div class="comments is-open cc-page">' + status('댓글을 불러오지 못했습니다.') + '</div>'; });
+    }).catch(function () { host.innerHTML = '<div class="comments is-open cc-page">' + status('댓글을 불러오지 못했습니다.') + '</div>'; });
   }
 
-  // ---------------------------------------------------------------- 3) 글 화면 (로그인 전 모습)
+  // ---------------------------------------------------------------- 3) 글 화면
   function renderThread(root, ctx) {
     getJSON('v1/' + ctx.key + '/t/' + ctx.c + '.json').then(function (j) {
       if (!j || !j.post) { root.innerHTML = '<div class="comments is-open cc-page">' + status('지워졌거나 없는 댓글입니다.') + '</div>'; return; }
-      var p = j.post, reps = j.replies || [], n = p.replies != null ? p.replies : reps.length;
-      var top = (p.hidden || p.deleted) ? '<ol class="cv-list">' + goneRow(p, '') + '</ol>'
-        : head(p) + '<h1 class="cv-ptitle">' + esc(p.title || '') + '</h1><p class="cv-ptext">' + rich(p.text) + '</p>' + stock(p.sym, 'a')
-          + '<div class="cv-big-react">' + reacts(p) + '</div>';
-      var rows = reps.map(function (r) {
-        if (r.hidden || r.deleted) return goneRow(r, '');
-        return '<li class="cv-item">' + head(r) + '<p class="cv-text">' + rich(r.text) + '</p>' + stock(r.sym, 'a') + '<div class="cv-foot">' + reacts(r) + '</div></li>';
-      }).join('');
-      root.innerHTML = '<div data-design="2" style="font-family:var(--report-font);"><div class="cv-page"><div class="comments is-open cc-page">' + top
-        + '<div class="cv-count">답글 ' + n + '</div><button class="cv-fake" type="button" data-need-login>답글을 쓰려면 로그인해 주세요</button>'
-        + guard() + '<ol class="cv-list cv-rlist">' + rows + '</ol>' + fss() + '</div></div></div>';
-      moveFss();
+      var p = j.post, reps = (j.replies || []).slice();
+      if (VIEW.thread && VIEW.thread.post.id === p.id) { p = VIEW.thread.post; reps = VIEW.thread.replies; }   // 다시 그릴 때 = 고친 것 그대로
+      VIEW.thread = { post: p, replies: reps };
+      var find = function (id) { return id === p.id ? p : reps.filter(function (r) { return r.id === id; })[0]; };
+      function draw() {
+        var host = D.createElement('div'); root.textContent = ''; root.appendChild(host);
+        var n = p.replies != null ? p.replies : reps.length;
+        var top = (p.hidden || p.deleted) ? '<ol class="cv-list">' + goneRow(p, '') + '</ol>'
+          : head(p) + menuBox(p) + '<h1 class="cv-ptitle">' + esc(p.title || '') + '</h1><p class="cv-ptext">' + rich(p.text) + '</p>' + stock(p.sym, 'a')
+            + '<div class="cv-big-react">' + reacts(p) + '</div>';
+        var rows = reps.map(function (r) {
+          if (r.hidden || r.deleted) return goneRow(r, '');
+          return '<li class="cv-item" data-id="' + r.id + '">' + head(r) + '<p class="cv-text">' + rich(r.text) + '</p>' + stock(r.sym, 'a') + '<div class="cv-foot">' + reacts(r) + '</div>' + menuBox(r) + '</li>';
+        }).join('');
+        var me = ME && ME.nick ? '<div class="cv-me"><a class="cv-me-av" href="' + esc(meUrl()) + '" aria-label="내 프로필">' + avatar({ ava: ME.ava, nick: ME.nick, owner: ME.owner }) + '</a>'
+          + '<a class="cm-name cv-me-link" href="' + esc(meUrl()) + '" aria-label="내 프로필">' + esc(ME.nick) + '</a><button class="cv-me-set" type="button" data-go="pset" aria-label="프로필 편집">' + GEAR + '</button></div>' : '';
+        var box = ME ? me + replyBox(ME.left ? ME.left.writes : 30) : '<button class="cv-fake" type="button" data-need-login>답글을 쓰려면 로그인해 주세요</button>';
+        host.innerHTML = '<div data-design="2" style="font-family:var(--report-font);"><div class="cv-page"><div class="comments is-open cc-page" style="position:relative;">' + top
+          + '<div class="cv-count">답글 ' + n + '</div>' + box
+          + guard() + '<ol class="cv-list cv-rlist">' + rows + '</ol>' + fss() + '</div></div></div>';
+        var rbox = ME ? wireReply(host, p, function (kind, it) {
+          if (kind === 'add') { reps.push(it); p.replies = (p.replies || 0) + 1; }
+          else { var o = find(it.id); if (o) Object.assign(o, it); }
+          draw();
+        }) : null;
+        wireActions(host, find, function (it, li) {
+          if (it === p) openWrite(ctx, p); else if (rbox) rbox.edit(li, it);
+        }, function (id) {
+          if (id === p.id) { p = Object.assign({ id: p.id, deleted: true, replies: p.replies, created: p.created }); VIEW.thread.post = p; }
+          else { reps = reps.filter(function (r) { return r.id !== id; }); VIEW.thread.replies = reps; p.replies = Math.max(0, (p.replies || 1) - 1); }
+          draw();
+        });
+        var set = q('[data-go="pset"]', host); if (set) set.addEventListener('click', function () { openPset(false); });
+        moveFss();
+      }
+      VIEW.changed = function (it) { if (it.id === p.id) Object.assign(p, it); draw(); };
+      VIEW.redraw = draw;
+      draw();
     }).catch(function () { root.innerHTML = '<div class="comments is-open cc-page">' + status('댓글을 불러오지 못했습니다.') + '</div>'; });
+  }
+
+  // 로그인해 둔 기기(표시 as-signed) · 테마가 로그인을 줄 때만 로그인 도구를 깨운다 — 처음 온 방문자는 요청 0
+  function boot(key, then) {
+    var a = auth();
+    if (!W.NFAuth && !flag('as-signed')) { then(); return; }
+    Promise.resolve(a.ready ? a.ready() : null).then(function () { return loadMe(key); }).catch(function () {}).then(function () {
+      if (a.onChange) a.onChange(function (u) {   // 테마 메뉴에서 로그인 · 로그아웃해도 맞춘다
+        if (!u && ME) { ME = null; if (VIEW) VIEW.render(); }
+        else if (u && !ME) signedIn();
+      });
+      then();
+    });
   }
 
   function renderPage(root) {
     var sp = new URLSearchParams(location.search), key = sp.get('k') || '';
+    if (sp.get('me')) { boot('', function () { renderProfile(root); }); return; }
     if (!key) { location.replace('/'); return; }   // 열쇠 없이 들어오면 홈으로
     if (!KEY_RE.test(key)) { root.innerHTML = '<div class="comments is-open cc-page">' + status('지워졌거나 없는 댓글입니다.') + '</div>'; return; }
     var c = sp.get('c') || '', t = DAY_RE.test(key) ? dayTitle(key) : (sp.get('t') || '').slice(0, 80) || (/^stock-/.test(key) ? key.slice(6).toUpperCase() : '');
-    var ctx = { key: key, c: /^[a-z0-9]{8,24}$/.test(c) ? c : '', title: t, src: safePath(sp.get('u')) || backOf(key) };
+    var u = safePath(sp.get('u'));
+    var ctx = { key: key, c: /^[a-z0-9]{8,24}$/.test(c) ? c : '', title: t, src: u || backOf(key) };
+    if (u) ctx.where = { url: 'https://www.newfact.app' + u, label: t.slice(0, 40) };   // 어느 글에서 썼는지(글에서 왔을 때만)
     root.setAttribute('data-nf-page', '');
-    var listUrl = pageUrl({ k: key, t: sp.get('t') || '', u: safePath(sp.get('u')) });
+    var listUrl = pageUrl({ k: key, t: sp.get('t') || '', u: u });
     function chrome() {
       if (ctx.c) { setTitle(t || '댓글', '댓글'); setBack(root, listUrl, '댓글 보기로'); }
       else { setTitle(t || '댓글 보기', t ? '댓글 보기' : ''); setBack(root, ctx.src, '돌아가기'); }
     }
     chrome();
     W.addEventListener('load', function () { setTimeout(chrome, 300); });
-    if (ctx.c) renderThread(root, ctx); else renderList(root, ctx);
+    VIEW = { key: key, render: function () { if (ctx.c) renderThread(root, ctx); else renderList(root, ctx); } };
+    boot(key, VIEW.render);
   }
 
   // ---------------------------------------------------------------- 시작
   function start() {
     if (W.NF_BOARD_OFF) return;
-    D.addEventListener('click', function (e) {
-      var b = e.target.closest && e.target.closest('[data-nf-page] [data-need-login], [data-nf-cards] [data-need-login]');
-      if (b) { e.preventDefault(); hooks.needLogin(b); }
-    });
     var mark = q('#nf-board-page') || q('[data-nf-board="page"]');
     if (mark || location.pathname === '/p/comment.html') { renderPage(mark || q('.post-body')); return; }
     if (q('.post-body [data-no-share], .post-body [data-nf-board-off]')) return;   // 본인 · 운영자만 보는 화면 · 댓글을 끈 화면
@@ -497,6 +1118,6 @@
     if (key) renderCards(key);
   }
 
-  W.NFBoard = { keyOf: keyOf, hooks: hooks, titleOf: titleOf, pageUrl: pageUrl, version: '2026-11-29' };
+  W.NFBoard = { keyOf: keyOf, hooks: hooks, titleOf: titleOf, pageUrl: pageUrl, say: say, version: '2026-11-29' };
   if (D.readyState === 'loading') D.addEventListener('DOMContentLoaded', start); else start();
 })();

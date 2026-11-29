@@ -58,6 +58,8 @@ def post(c, key, seq):
         return {"id": pid, "hidden": True, "replies": 0, "created": ms(when), "seq": seq}, []
     up, down = M.counts(name + title)
     p = {"id": pid, **who(name), "text": text, "created": ms(when), "up": up, "down": down, "seq": seq, "title": title, "replies": M.rcount(name + title)}
+    if "sym" in M.EXTRA.get(title, {}):
+        p["sym"] = M.EXTRA[title]["sym"]
     reps = []
     for k, (rw, rwhen, rtext) in enumerate(replies):
         rid = iid(pid, str(k))
@@ -113,7 +115,12 @@ HARNESS = """<script>(function(){
 var sp=new URLSearchParams(location.search),keep=[];
 if(sp.get('fixture')){window.NF_BOARD_DATA='/comments-board/output/fixtures/';keep.push('fixture=1');}
 if(sp.get('mocknow')){var T=Date.UTC(2026,10,27,6,40);Date.now=function(){return T;};keep.push('mocknow=1');}
-if(sp.get('banner')){keep.push('banner=1');window.NF_BOARD_HOOKS={top:function(c){return c.kind==='story'?{html:__BANNER__,card:true}:null;}};}
+var H=window.NF_BOARD_HOOKS={};
+if(sp.get('banner')){keep.push('banner=1');H.top=function(c){return c.kind==='story'?{html:__BANNER__,card:true}:null;};}
+if(sp.get('fixture')||sp.get('fakeapi')){var SK=__STOCKS__;   /* 종목 카드 · 종목 붙이기 = 목업 예시 값(실제는 테마가 hooks 로 줌) */
+H.stockCard=function(s,tag){var c=SK[s];return c?c[tag]||c.a:'';};
+H.stockSearch=function(v){v=(v||'').toLowerCase();return Object.keys(SK).filter(function(k){return !v||k.toLowerCase().indexOf(v)>=0||SK[k].name.toLowerCase().indexOf(v)>=0;}).map(function(k){return {sym:k,name:SK[k].name,sub:SK[k].sub,logo:SK[k].logo};});};}
+if(sp.get('fakeapi')){keep.push('fakeapi='+sp.get('fakeapi'));document.write('<script src="fakeapi.js"><\\/script>');}
 window.NF_BOARD_IMG='/comments/output/';
 window.NF_BOARD_PAGE_URL='board_comment.html'+(keep.length?'?'+keep.join('&'):'');
 if(sp.get('key'))window.NF_BOARD_KEY=sp.get('key');
@@ -134,11 +141,21 @@ def page(name, title, body=None, h3="댓글"):
         p = p[:a] + body + p[e:]
     h = p.lower().find("</head>")
     banner = json.dumps(M.top("story").replace("../../", "/"), ensure_ascii=False).replace("</", "<\\/")
-    p = p[:h] + HARNESS.replace("__BANNER__", banner) + HEAD + p[h:]
+    p = p[:h] + HARNESS.replace("__BANNER__", banner).replace("__STOCKS__", stocks_json()) + HEAD + p[h:]
     open(os.path.join(OUT, name), "w", encoding="utf-8").write(p)
     print(f"[board-test] {name}")
 
 
+def stocks_json():
+    out = {}
+    for k, v in M.STOCKS.items():
+        a = M.stock_card(k, "a")
+        logo = re.search(r'src="([^"]+)"', a).group(1)
+        out[k] = {"a": a, "span": M.stock_card(k, "span"), "div": M.stock_card(k, "div"), "name": v[0], "sub": v[1], "logo": logo}
+    return json.dumps(out, ensure_ascii=False).replace("</", "<\\/")
+
+
+TID = iid("p-fx-thread", "1", M.THREAD[2])
 LINKS = [
     ("글 끝 카드 — 실제 자료 (증시 전망 엔비디아, 댓글 1개)", "board_post.html?key=p-forecast-nvda-2026q3"),
     ("글 끝 카드 — 실제 자료 · 댓글 0", "board_post.html?key=p-fx-nothing"),
@@ -147,7 +164,13 @@ LINKS = [
     ("댓글 보기 — 실제 자료", "board_comment.html?k=p-forecast-nvda-2026q3&t=" + "엔비디아 실적 전망"),
     ("댓글 보기 — 37개 · 5 → 10개씩 더 보기 → 접기 · 가려진 글 · 삭제된 글", "board_comment.html?k=p-fx-many&t=더 보기 시험&fixture=1"),
     ("댓글 보기 — 시황 지난날 이어 보기 (목업 `오늘 20개`)", "board_comment.html?k=market-kr-2026-11-27&fixture=1&banner=1"),
-    ("글 화면 — 로그인 전 (목업 `댓글 글 화면 로그인 전`)", "board_comment.html?k=p-fx-thread&c=" + iid("p-fx-thread", "1", M.THREAD[2]) + "&t=11.27 증시 시황&fixture=1"),
+    ("글 화면 — 로그인 전 (목업 `댓글 글 화면 로그인 전`)", "board_comment.html?k=p-fx-thread&c=" + TID + "&t=11.27 증시 시황&fixture=1"),
+    ("쓰기 시험 · 회원 — 댓글 보기 (연필 = 글쓰기 · 점 세 개 · 좋아요 남은 2번)", "board_comment.html?k=market-kr-2026-11-27&fixture=1&banner=1&fakeapi=member&reset=1&u=/2026/11/1127.html"),
+    ("쓰기 시험 · 회원 — 글 화면 (답글 칸 · 내 답글 수정 · 지우기 · 신고)", "board_comment.html?k=p-fx-thread&c=" + TID + "&t=11.27 증시 시황&fixture=1&fakeapi=member&reset=1"),
+    ("쓰기 시험 · 처음 쓰는 회원 — 연필 → 프로필 만들기 → 운영 원칙 → 프로필 설정", "board_comment.html?k=market-kr-2026-11-27&fixture=1&fakeapi=first&reset=1"),
+    ("쓰기 시험 · 로그인 전 — 연필 · 좋아요 = 로그인 창", "board_comment.html?k=market-kr-2026-11-27&fixture=1&fakeapi=guest&reset=1"),
+    ("쓰기 시험 · 정지된 계정 — 쓰면 서버 문장", "board_comment.html?k=p-fx-thread&c=" + TID + "&t=11.27 증시 시황&fixture=1&fakeapi=banned&reset=1"),
+    ("내 프로필 (회원)", "board_comment.html?me=1&fakeapi=member&reset=1"),
 ]
 
 
@@ -159,11 +182,11 @@ def index_page():
 
 
 def links():
-    for f in ("board.js", "board.css", "board-extra.css"):
+    for f in ("board.js", "board.css", "board-extra.css", "fakeapi.js"):
         dst = os.path.join(OUT, f)
         if os.path.islink(dst) or os.path.exists(dst):
             os.remove(dst)
-        os.symlink(os.path.join("..", "..", "comments", "board", f), dst)
+        os.symlink(os.path.join("..", "..", "comments", "board", *(["test"] if f == "fakeapi.js" else []), f), dst)
 
 
 def main():

@@ -1,0 +1,108 @@
+/* 시험 페이지 전용 — 가짜 로그인(window.NFAuth) + 가짜 쓰기 API(api.newfact.app 로 가는 fetch 만 가로챔).
+   ?fakeapi=member(별명 있음) | first(로그인 · 별명 없음) | guest(로그인 전 → 로그인하면 별명 없음) | banned(정지된 계정)
+   상태는 이 탭(sessionStorage)에만 — ?fakeapi=…&reset=1 이면 처음부터. board.js 의 실제 코드 길은 그대로 쓴다. */
+(function () {
+  'use strict';
+  var sp = new URLSearchParams(location.search), mode = sp.get('fakeapi');
+  if (!mode) return;
+  var SK = 'nf-fakeapi-' + mode, st = null;
+  if (!sp.get('reset')) { try { st = JSON.parse(sessionStorage.getItem(SK)); } catch (e) {} }
+  if (!st) {
+    var named = mode === 'member' || mode === 'banned';
+    st = {
+      signed: mode !== 'guest',
+      me: { uid: 'u-me', nick: named ? '주린이탈출' : null, ava: named ? 'a12' : null, intro: named ? '적립식으로 모으는 3년 차입니다.' : '' },
+      reacts: {}, reported: {}, left: { writes: 28, reacts: 2 }, mine: [], nicks: { '장기보유': 1 }, seq: 9000
+    };
+    if (named) st.mine = [   // 내가 쓴 글 예시 = 목업 내 프로필 셋(서버 /v1/me/items 꼴 — text 없음)
+      { id: 'mine00000001', key: 'market-kr-2026-11-18', title: '미국 물가 발표는 언제 반영되나요?', replies: 2, up: 175, down: 481, created: Date.UTC(2026, 10, 18, 8, 40), where_label: '한국 증시 시황' },
+      { id: 'mine00000002', key: 'post-study-3', title: '분할 매수는 몇 번으로 나누는 게 좋을까요?', replies: 5, up: 322, down: 140, created: Date.UTC(2026, 10, 16, 12, 5), where_label: '주식 공부 3편' },
+      { id: 'mine00000003', key: 'p-forecast-list', title: '연말 전망에서 환율 가정이 궁금합니다', replies: 0, up: 208, down: 655, created: Date.UTC(2026, 10, 14, 0, 12), where_label: '증시 전망' }
+    ];
+  }
+  function save() { try { sessionStorage.setItem(SK, JSON.stringify(st)); } catch (e) {} }
+  save();
+  var subs = [], USER = { uid: 'u-me', displayName: '시험 계정' };
+  window.NFAuth = {
+    ready: function () { return Promise.resolve(); },
+    user: function () { return st.signed ? USER : null; },
+    login: function () { st.signed = true; save(); subs.forEach(function (cb) { cb(USER); }); return Promise.resolve(USER); },
+    token: function () { return st.signed ? Promise.resolve('fake-token') : Promise.reject(Object.assign(new Error('login'), { status: 401 })); },
+    onChange: function (cb) { subs.push(cb); }
+  };
+  var BLOCK = /(open\.kakao|kakao\.com\/o\/|t\.me\/|telegram|band\.us|https?:\/\/|www\.|01[016789][-. ]?[0-9]{3,4}[-. ]?[0-9]{4})/i;
+  var real = window.fetch.bind(window);
+  window.fetch = function (url, opt) {
+    url = String(url);
+    if (url.indexOf('https://api.newfact.app/') !== 0) return real(url, opt);
+    return new Promise(function (r) { setTimeout(r, 120); }).then(function () { return handle(url, opt || {}); });
+  };
+  function res(status, j) { return new Response(JSON.stringify(j), { status: status, headers: { 'Content-Type': 'application/json' } }); }
+  function no(status, code, msg) { return res(status, { error: code, message: msg }); }
+  function id() { var s = ''; for (var i = 0; i < 12; i++) s += 'abcdefghijklmnopqrstuvwxyz0123456789'.charAt(Math.floor(Math.random() * 36)); return s; }
+  function meOut() { return { uid: 'u-me', nick: st.me.nick, intro: st.me.intro, ava: st.me.ava, banned: mode === 'banned', suspended_until: null, warns: 0, left: st.left, reacts: st.reacts }; }
+  function check(s, name, max) {
+    if (typeof s !== 'string' || !s.trim() || s.trim().length > max) return no(400, 'length', name + ' 은(는) 1~' + max + '자입니다.');
+    if ((s.match(/\[:[a-z]+_[a-z]+:\]/g) || []).length > 3) return no(400, 'stickers', '스티커는 3개까지 넣을 수 있습니다.');
+    if (BLOCK.test(s)) return no(400, 'link', '오픈채팅 · 텔레그램 주소와 연락처, 인터넷 주소는 올릴 수 없습니다.');
+    return null;
+  }
+  function writer() {
+    if (mode === 'banned') return no(403, 'banned', '운영원칙 위반으로 이용이 정지된 계정입니다.');
+    if (!st.me.nick) return no(403, 'nick', '별명을 먼저 정해 주세요.');
+    if (st.left.writes <= 0) return no(429, 'daily', '하루 30개까지 쓸 수 있습니다.');
+    return null;
+  }
+  function handle(url, o) {
+    if ((o.headers || {}).Authorization !== 'Bearer fake-token' || !st.signed) return no(401, 'login', '로그인이 필요합니다.');
+    var u = new URL(url), path = u.pathname, m = o.method || 'GET', b = {};
+    try { b = o.body ? JSON.parse(o.body) : {}; } catch (e) {}
+    var e, it, now = Date.now();
+    if (m === 'GET' && path === '/v1/me') return res(200, meOut());
+    if (m === 'GET' && path === '/v1/me/items') { var bf = +u.searchParams.get('before') || 9e15; return res(200, { items: st.mine.filter(function (x) { return x.created < bf; }).slice(0, 20) }); }
+    if (m === 'PUT' && path === '/v1/profile') {
+      if (b.nick !== undefined) {
+        if (!/^[가-힣A-Za-z0-9]{2,12}$/.test(b.nick || '')) return no(400, 'nick', '별명은 한글 · 영문 · 숫자 2~12자입니다.');
+        if (/운영자|관리자|뉴팩트|newfact|admin/i.test(b.nick)) return no(409, 'taken', '쓸 수 없는 별명입니다.');
+        if (st.nicks[b.nick]) return no(409, 'taken', '이미 쓰는 분이 있는 별명입니다.');
+        st.me.nick = b.nick;
+      }
+      if (b.intro !== undefined) st.me.intro = b.intro;
+      if (b.ava !== undefined) st.me.ava = b.ava;
+      save(); return res(200, meOut());
+    }
+    if (m === 'POST' && path === '/v1/post') {
+      if ((e = check(b.title, '제목', 40) || check(b.text, '내용', 2000) || writer())) return e;
+      it = { id: id(), nick: st.me.nick, ava: st.me.ava || undefined, text: b.text.trim(), created: now, up: 0, down: 0, seq: st.seq++, title: b.title.trim(), replies: 0 };
+      if (b.sym) it.sym = b.sym;
+      if (b.where) it.where = b.where;
+      st.left.writes--; st.mine.unshift({ id: it.id, key: b.key, title: it.title, replies: 0, up: 0, down: 0, created: now, where_label: b.where ? b.where.label : '' });
+      save(); return res(201, { item: it });
+    }
+    if (m === 'POST' && path === '/v1/reply') {
+      if ((e = check(b.text, '답글', 2000) || writer())) return e;
+      st.left.writes--; save();
+      return res(201, { item: { id: id(), nick: st.me.nick, ava: st.me.ava || undefined, text: b.text.trim(), created: now, up: 0, down: 0 } });
+    }
+    if (m === 'POST' && path === '/v1/react') {
+      if (mode === 'banned') return no(403, 'banned', '운영원칙 위반으로 이용이 정지된 계정입니다.');
+      var was = st.reacts[b.item] || null;
+      if (was === b.v) return no(409, 'same', b.v ? '이미 눌렀습니다.' : '누른 적이 없습니다.');
+      if (b.v) { if (st.left.reacts <= 0) return no(429, 'daily', '좋아요 · 싫어요는 하루 30번까지입니다.'); st.left.reacts--; st.reacts[b.item] = b.v; }
+      else delete st.reacts[b.item];
+      save(); return res(200, { item: b.item, v: b.v });   // 가짜는 수를 모른다 — 화면이 직접 센다
+    }
+    if (m === 'POST' && path === '/v1/report') {
+      if (st.reported[b.item]) return no(409, 'same', '이미 신고했습니다.');
+      st.reported[b.item] = 1; save(); return res(200, { item: b.item, reported: true, hidden: false });
+    }
+    if (m === 'DELETE' && path === '/v1/item') { st.mine = st.mine.filter(function (x) { return x.id !== b.item; }); save(); return res(200, { item: b.item, deleted: true }); }
+    if (m === 'PUT' && path === '/v1/item') {
+      if ((e = check(b.text, '내용', 2000) || (b.title !== undefined ? check(b.title, '제목', 40) : null))) return e;
+      if (mode === 'banned') return no(403, 'banned', '운영원칙 위반으로 이용이 정지된 계정입니다.');
+      var out = { id: b.item, text: b.text.trim(), edited: now }; if (b.title !== undefined) out.title = b.title.trim(); if (b.sym !== undefined) out.sym = b.sym || undefined;
+      return res(200, { item: out });
+    }
+    return no(404, 'none', '없는 주소입니다.');
+  }
+})();
