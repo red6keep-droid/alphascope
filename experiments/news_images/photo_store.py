@@ -161,6 +161,12 @@ def main():
         print(f"[자료 사진] 출처 줄 없음 {len(orphan)}장 — 올리지 않음: {orphan[:5]}")
     if len(items) > 20000:
         raise SystemExit("[자료 사진] 배포당 2만 개 한도 — R2 로 옮길 때")
+    # 배포는 전체 교체 — 다른 컴퓨터의 옛 사진 폴더로 돌리면 올린 사진이 지워진다(11-30). 커밋된 목록보다 크게 줄면 멈춤
+    if os.path.exists(INDEX) and "--force" not in sys.argv:
+        prev = len(json.load(open(INDEX, encoding="utf-8"))["photos"])
+        if len(items) < prev - 30:
+            raise SystemExit(f"[자료 사진] 지금 목록 {prev}장 → 이 컴퓨터 사진 {len(items)}장 — 사진 폴더가 옛것 같아 멈춤"
+                             " (~/Desktop/Newfact-그림-검수 를 최신으로 복사하거나, 일부러 줄인 것이면 --force)")
     json.dump({"base": BASE_URL, "width": WIDTH, "photos": items}, open(INDEX, "w", encoding="utf-8"),
               ensure_ascii=False, separators=(",", ":"))
     print(f"[자료 사진] {len(items)}장 · {size / 1048576:.1f}MB · 목록 {os.path.getsize(INDEX) / 1024:.0f}KB")

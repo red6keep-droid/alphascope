@@ -4189,5 +4189,415 @@
  "4_정부-기관/미국_증권거래위원회/미국_증권거래위원회_02.jpg": {
   "off": true,
   "note": "SEC 아님 — 시애틀 HomeStreet Bank 본사 · 11-29 뺌(특정 회사 · 기관 글자)"
+ },
+ "3_업종/은행/은행_직접01.jpg": {
+  "nation": "공통",
+  "where": "",
+  "people": "",
+  "text": "",
+  "note": "직접 받기 은행 03번",
+  "off": false,
+  "cat": "은행",
+  "check": ""
+ },
+ "3_업종/은행/은행_직접02.jpg": {
+  "nation": "미국",
+  "where": "",
+  "people": "",
+  "text": "",
+  "note": "직접 받기 은행 04번",
+  "off": false,
+  "cat": "은행",
+  "check": ""
+ },
+ "3_업종/은행/은행_직접03.jpg": {
+  "nation": "공통",
+  "where": "",
+  "people": "",
+  "text": "",
+  "note": "직접 받기 은행 06번",
+  "off": false,
+  "cat": "은행",
+  "check": ""
+ },
+ "3_업종/은행/은행_직접04.jpg": {
+  "nation": "공통",
+  "where": "",
+  "people": "",
+  "text": "",
+  "note": "직접 받기 은행 07번",
+  "off": false,
+  "cat": "은행",
+  "check": ""
+ },
+ "3_업종/은행/은행_직접05.jpg": {
+  "nation": "미국",
+  "where": "",
+  "people": "",
+  "text": "",
+  "note": "직접 받기 은행 08번",
+  "off": false,
+  "cat": "은행",
+  "check": ""
+ },
+ "3_업종/은행/은행_직접06.jpg": {
+  "nation": "미국",
+  "where": "",
+  "people": "",
+  "text": "",
+  "note": "직접 받기 은행 09번",
+  "off": false,
+  "cat": "은행",
+  "check": ""
+ },
+ "8_사건-분류/환율/환율_직접01.jpg": {
+  "nation": "미국",
+  "where": "",
+  "people": "",
+  "text": "",
+  "note": "직접 받기 환율 01번",
+  "off": false,
+  "cat": "환율",
+  "check": ""
+ },
+ "3_업종/로봇_·_기계/로봇_직접01.jpg": {
+  "nation": "공통",
+  "where": "",
+  "people": "",
+  "text": "",
+  "note": "직접 받기 기계 01번",
+  "off": false,
+  "cat": "기계",
+  "check": ""
+ },
+ "3_업종/로봇_·_기계/로봇_직접02.jpg": {
+  "nation": "공통",
+  "where": "",
+  "people": "",
+  "text": "",
+  "note": "직접 받기 기계 02번",
+  "off": false,
+  "cat": "기계",
+  "check": ""
+ },
+ "3_업종/로봇_·_기계/로봇_직접03.jpg": {
+  "nation": "공통",
+  "where": "",
+  "people": "",
+  "text": "",
+  "note": "직접 받기 기계 05번",
+  "off": false,
+  "cat": "기계",
+  "check": ""
+ },
+ "3_업종/로봇_·_기계/로봇_직접04.jpg": {
+  "nation": "공통",
+  "where": "",
+  "people": "",
+  "text": "",
+  "note": "직접 받기 기계 07번",
+  "off": false,
+  "cat": "기계",
+  "check": ""
+ },
+ "3_업종/증권_·_투자/증권_직접01.jpg": {
+  "nation": "공통",
+  "where": "",
+  "people": "",
+  "text": "",
+  "note": "직접 받기 증권 01번",
+  "off": false,
+  "cat": "증권",
+  "check": ""
+ },
+ "3_업종/증권_·_투자/증권_직접02.jpg": {
+  "nation": "미국",
+  "where": "",
+  "people": "",
+  "text": "",
+  "note": "직접 받기 증권 04번",
+  "off": false,
+  "cat": "증권",
+  "check": ""
+ },
+ "3_업종/증권_·_투자/증권_직접03.jpg": {
+  "nation": "미국",
+  "where": "",
+  "people": "",
+  "text": "",
+  "note": "직접 받기 증권 05번",
+  "off": false,
+  "cat": "증권",
+  "check": ""
+ },
+ "3_업종/증권_·_투자/증권_직접04.jpg": {
+  "nation": "공통",
+  "where": "",
+  "people": "",
+  "text": "",
+  "note": "직접 받기 증권 09번",
+  "off": false,
+  "cat": "증권",
+  "check": ""
+ },
+ "3_업종/증권_·_투자/증권_직접05.jpg": {
+  "nation": "공통",
+  "where": "",
+  "people": "",
+  "text": "",
+  "note": "직접 받기 증권 10번",
+  "off": false,
+  "cat": "증권",
+  "check": ""
+ },
+ "3_업종/보험/보험_직접01.jpg": {
+  "nation": "공통",
+  "where": "",
+  "people": "",
+  "text": "",
+  "note": "직접 받기 보험 03번",
+  "off": false,
+  "cat": "보험",
+  "check": ""
+ },
+ "3_업종/보험/보험_직접02.jpg": {
+  "nation": "공통",
+  "where": "",
+  "people": "",
+  "text": "",
+  "note": "직접 받기 보험 04번",
+  "off": false,
+  "cat": "보험",
+  "check": ""
+ },
+ "3_업종/보험/보험_직접03.jpg": {
+  "nation": "공통",
+  "where": "",
+  "people": "",
+  "text": "",
+  "note": "직접 받기 보험 06번",
+  "off": false,
+  "cat": "보험",
+  "check": ""
+ },
+ "3_업종/보험/보험_직접04.jpg": {
+  "nation": "공통",
+  "where": "",
+  "people": "",
+  "text": "",
+  "note": "직접 받기 보험 07번",
+  "off": false,
+  "cat": "보험",
+  "check": ""
+ },
+ "3_업종/보험/보험_직접05.jpg": {
+  "nation": "공통",
+  "where": "",
+  "people": "",
+  "text": "",
+  "note": "직접 받기 보험 10번",
+  "off": false,
+  "cat": "보험",
+  "check": ""
+ },
+ "3_업종/보험/보험_직접06.jpg": {
+  "nation": "공통",
+  "where": "",
+  "people": "",
+  "text": "",
+  "note": "직접 받기 보험 13번",
+  "off": false,
+  "cat": "보험",
+  "check": ""
+ },
+ "3_업종/온라인_쇼핑_·_배송/온라인_쇼핑_직접01.jpg": {
+  "nation": "공통",
+  "where": "",
+  "people": "",
+  "text": "",
+  "note": "직접 받기 물류 06번",
+  "off": false,
+  "cat": "물류",
+  "check": ""
+ },
+ "3_업종/온라인_쇼핑_·_배송/온라인_쇼핑_직접02.jpg": {
+  "nation": "공통",
+  "where": "",
+  "people": "",
+  "text": "",
+  "note": "직접 받기 물류 07번",
+  "off": false,
+  "cat": "물류",
+  "check": ""
+ },
+ "3_업종/온라인_쇼핑_·_배송/온라인_쇼핑_직접03.jpg": {
+  "nation": "공통",
+  "where": "",
+  "people": "",
+  "text": "",
+  "note": "직접 받기 물류 10번",
+  "off": false,
+  "cat": "물류",
+  "check": ""
+ },
+ "3_업종/온라인_쇼핑_·_배송/온라인_쇼핑_직접04.jpg": {
+  "nation": "공통",
+  "where": "",
+  "people": "",
+  "text": "",
+  "note": "직접 받기 물류 16번",
+  "off": false,
+  "cat": "물류",
+  "check": ""
+ },
+ "3_업종/게임_·_엔터테인먼트/게임_직접01.jpg": {
+  "nation": "공통",
+  "where": "",
+  "people": "",
+  "text": "",
+  "note": "직접 받기 게임 01번",
+  "off": false,
+  "cat": "게임",
+  "check": ""
+ },
+ "3_업종/게임_·_엔터테인먼트/게임_직접02.jpg": {
+  "nation": "공통",
+  "where": "",
+  "people": "",
+  "text": "",
+  "note": "직접 받기 게임 02번",
+  "off": false,
+  "cat": "게임",
+  "check": ""
+ },
+ "3_업종/게임_·_엔터테인먼트/게임_직접03.jpg": {
+  "nation": "공통",
+  "where": "",
+  "people": "",
+  "text": "",
+  "note": "직접 받기 게임 06번",
+  "off": false,
+  "cat": "게임",
+  "check": ""
+ },
+ "8_사건-분류/파업_·_노동/파업_직접01.jpg": {
+  "nation": "한국",
+  "where": "",
+  "people": "",
+  "text": "",
+  "note": "직접 받기 파업 01번",
+  "off": false,
+  "cat": "파업",
+  "check": ""
+ },
+ "8_사건-분류/파업_·_노동/파업_직접02.jpg": {
+  "nation": "한국",
+  "where": "",
+  "people": "",
+  "text": "",
+  "note": "직접 받기 파업 02번",
+  "off": false,
+  "cat": "파업",
+  "check": ""
+ },
+ "3_업종/항공/항공_직접01.jpg": {
+  "nation": "공통",
+  "where": "",
+  "people": "",
+  "text": "",
+  "note": "직접 받기 항공 01번",
+  "off": false,
+  "cat": "항공",
+  "check": ""
+ },
+ "3_업종/항공/항공_직접02.jpg": {
+  "nation": "공통",
+  "where": "",
+  "people": "",
+  "text": "",
+  "note": "직접 받기 항공 04번",
+  "off": false,
+  "cat": "항공",
+  "check": ""
+ },
+ "3_업종/항공/항공_직접03.jpg": {
+  "nation": "공통",
+  "where": "",
+  "people": "",
+  "text": "",
+  "note": "직접 받기 항공 05번",
+  "off": false,
+  "cat": "항공",
+  "check": ""
+ },
+ "3_업종/항공/항공_직접04.jpg": {
+  "nation": "공통",
+  "where": "",
+  "people": "",
+  "text": "",
+  "note": "직접 받기 항공 06번",
+  "off": false,
+  "cat": "항공",
+  "check": ""
+ },
+ "3_업종/항공/항공_직접05.jpg": {
+  "nation": "공통",
+  "where": "",
+  "people": "",
+  "text": "",
+  "note": "직접 받기 항공 07번",
+  "off": false,
+  "cat": "항공",
+  "check": ""
+ },
+ "3_업종/식품_·_음료/식품_직접01.jpg": {
+  "nation": "공통",
+  "where": "",
+  "people": "",
+  "text": "",
+  "note": "직접 받기 식품 01번",
+  "off": false,
+  "cat": "식품",
+  "check": ""
+ },
+ "3_업종/식품_·_음료/식품_직접02.jpg": {
+  "nation": "공통",
+  "where": "",
+  "people": "",
+  "text": "",
+  "note": "직접 받기 식품 02번",
+  "off": false,
+  "cat": "식품",
+  "check": ""
+ },
+ "3_업종/식품_·_음료/식품_직접03.jpg": {
+  "nation": "공통",
+  "where": "",
+  "people": "",
+  "text": "",
+  "note": "직접 받기 식품 06번",
+  "off": false,
+  "cat": "식품",
+  "check": ""
+ },
+ "3_업종/유통_·_대형마트/유통_직접01.jpg": {
+  "nation": "공통",
+  "where": "",
+  "people": "",
+  "text": "",
+  "note": "직접 받기 유통 01번",
+  "off": false,
+  "cat": "유통",
+  "check": ""
+ },
+ "3_업종/유통_·_대형마트/유통_직접02.jpg": {
+  "nation": "공통",
+  "where": "",
+  "people": "",
+  "text": "",
+  "note": "직접 받기 유통 02번",
+  "off": false,
+  "cat": "유통",
+  "check": ""
  }
 }
