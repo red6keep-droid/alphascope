@@ -858,10 +858,12 @@ def build_body(input_data, report, cover_url=None, analysis=None, output_dir=Non
     grid = lambda h: cards.cards_grid(h) if h else ""  # noqa: E731
     idx_cards = sx.shock_card(a) + mk.index_cards(a, prev)   # `오늘 움직임은 평소와 달랐나?` 는 `미국 증시 분위기는?` 안으로   # 오늘 탭 카드는 모두 닫힌 채로
     parts.append(dk.section(TAB_TODAY, grid(idx_cards), tab=TAB_TODAY))   # 탭 이름과 같은 제목은 테마가 숨긴다 — `주요 지수` 제목 삭제, 지수 표 · 그래프는 탭 머리로
+    cards.SMALL_ROWS = MS.merged()   # 종목 · 업종 · 시장 환경 카드 근거 줄 = 업계상황 탭 글자(15/23 · 13/19) — 시안 스위치와 함께
     move = mk.move_cards(a, prev)
     if move:
         parts.append(dk.section("종목 · 업종", grid(move), tab=TAB_TODAY))
     base = mk.base_cards(a, input_data.get("macro") or {}, input_data.get("cftc"))
+    cards.SMALL_ROWS = False
     if base:
         parts.append(dk.section("시장 환경", grid(base), tab=TAB_TODAY))   # 옛 `시장 바탕`
     spx = indices.get("sp500") or {}

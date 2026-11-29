@@ -61,11 +61,15 @@ ROW_TIGHT_PAD = 4    # 묶음 안 수치 줄 위아래 (선 없음)
 ROW_GROUP_GAP = 16   # 묶음 머리 줄 위 여백 — 묶음 사이
 
 
-def question_card(title, state, theme, color, lines, tip="", fold=True, opened=False, row_small=False, val_w=0, sent_bold=True):
+SMALL_ROWS = False   # True 동안 만드는 질문 카드 = 근거 줄을 업계상황 탭 글자로(리포트가 구획마다 켜고 끈다)
+
+
+def question_card(title, state, theme, color, lines, tip="", fold=True, opened=False, row_small=None, val_w=0, sent_bold=True):
     """질문 카드 — 첫 줄 질문 · 오른쪽 답(상태), 펼치면 쉬운 말 · 근거 줄 · 그래프.
     lines 항목: (글, "plain") 쉬운 말 · ("row", 이름, 값, 뜻) 근거 줄 · (html, "html") 그래프 · (글, "note") 안내 · 글 = 점 글머리표.
     row_small = 근거 줄을 업계상황 탭 글자로(이름 · 값 15/23 · 뜻 13/19, 가이드라인 7-1) · val_w = 값 칸 고정 폭(px, 왼쪽 글이 값 칸으로 들어오지 않게)
     · sent_bold = 펼친 문장의 증감 숫자 굵게(끄면 색만 — 시장 상태판)."""
+    row_small = SMALL_ROWS if row_small is None else row_small
     r_fs, r_lh, n_fs, n_lh = ("15px", "23px", "13px", "19px") if row_small else (dk.EMPH_Q, dk.LH_EMPH_Q, dk.TINY, "20px")
     v_flex = f"flex:0 0 {val_w}px;" if val_w else "flex:none;"
     bg, bd = CARD_DIR[theme]
