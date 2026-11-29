@@ -145,7 +145,7 @@ CSS = """<style>
 .cv-page .cv-post-menu{margin-left:0;}
 .cv-page .cm-submit{background:#fff;border:1px solid #111;color:#111;}   /* 검은 바탕 버튼 금지(목록 버튼만) */
 /* 하루 상한 안내 — 화면 아래 잠깐 뜨는 검은 띠 */
-.cv-toast{position:fixed;left:16px;right:16px;bottom:24px;z-index:1100;max-width:400px;margin:0 auto;padding:11px 15px;border-radius:8px;background:#fff;border:2px solid #111;color:#111;font-size:14px;line-height:20px;font-weight:700;text-align:center;box-shadow:0 4px 12px rgba(0,0,0,.08);}   /* 알림창 = 흰 바탕 · 2px 외곽선 · 굵게(11-29 사용자: 검은 알림창 대신) */
+.cv-toast{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);z-index:1100;width:max-content;max-width:calc(100% - 64px);box-sizing:border-box;margin:0;word-break:keep-all;padding:11px 15px;border-radius:8px;background:#fff;border:2px solid #111;color:#111;font-size:14px;line-height:20px;font-weight:700;text-align:center;box-shadow:0 4px 12px rgba(0,0,0,.08);}   /* 알림창 = 화면 가운데 · 글자만큼 폭 · 흰 바탕 · 2px 외곽선 · 굵게(11-29 사용자: 검은 알림창 대신) */
 .cv-toast[hidden]{display:none;}
 .comments .cv-text{margin:4px 0 0;font-size:16px;line-height:26px;color:#333;white-space:pre-wrap;word-break:keep-all;overflow-wrap:anywhere;}
 .comments .cv-main .cv-text{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;}
@@ -282,9 +282,9 @@ CSS = """<style>
 [data-win="write"] .cv-attach{margin:10px 0 0;}
 [data-win="write"] .cv-bar-ok{padding-right:13px;}   /* `기` 오른쪽 빈 곳 1px — 획 기준 좌우 15.4 맞춤(11-29 실측) */
 .cv-wbar{margin:6px 0 4px;}
-.cv-wmore{flex:none;display:inline-flex;align-items:center;gap:4px;margin:0;padding:0 0 0 8px;background:none;border:0;border-left:1px solid #E2E8F0;font:inherit;font-size:13px;line-height:19px;color:#6B7280;cursor:pointer;white-space:nowrap;}   /* 더보기 = 오늘 남은 댓글 13/19 */
-.cv-wmore svg{width:16px;height:16px;}
-.cv-wmore.is-on{color:#111;}
+.cv-wmore{flex:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;width:52px;margin:0;padding:2px 0;background:none;border:0;border-left:1px solid #E2E8F0;font:inherit;font-size:13px;line-height:19px;color:#6B7280;cursor:pointer;white-space:nowrap;}   /* 더보기 = 오늘 남은 댓글 13/19 */
+.cv-wmore svg{width:20px;height:20px;}
+.cv-wmore[aria-expanded="true"]{color:#111;}   /* 웃는 얼굴 위 · 더보기 아래 두 줄(11-29) */
 .cv-bar-b{gap:12px;}
 .cv-bar-x.cv-bar-back{width:36px;height:36px;}   /* = 테마 .pr-back */
 .cv-bar-x.cv-bar-back svg{width:20px;height:20px;}
@@ -822,7 +822,6 @@ def write_full(left):
     grids = "".join(f'<div class="cv-stk-grid" data-sgrid="{i}"{"" if i == 0 else " hidden"}>'
                     + "".join(f'<button class="cv-stk-pick" type="button" data-stk="{k}" aria-label="{n} 스티커 넣기"><img src="stickers/c_{k}.webp" alt="" width="62" height="62"></button>' for k in ks)
                     + "</div>" for i, (n, ks) in enumerate(STICKERS))
-    rows = f'<div class="cv-stk-tabs" role="tablist">{tabs}</div>{grids}'
     syms = "".join(f'<button class="cv-sym-row" type="button" data-sym="{k}">{dk.name_logo(k + ".KS" if k.isdigit() else k, v[0], 24)}{esc(v[0])}<small>{esc(v[1])}</small></button>' for k, v in STOCKS.items())
     cards = "".join(f'<template data-card="{k}">{stock_card(k, "div")}</template>' for k in STOCKS)
     # 11-28 사용자: 제목 `댓글 쓰기`(11-29 → `글쓰기`) · 스티커 · 종목 붙이기는 안 쓰는 사람도 있으니 글 아래로 · 내용 칸 안내 = 지켜 달라는 말
@@ -834,10 +833,12 @@ def write_full(left):
             '<div class="cv-ed" data-wta contenteditable="true" role="textbox" aria-multiline="true" aria-label="내용" '
             'data-ph="다른 회원을 비방 · 조롱하거나 사실과 다른 정보, 분쟁의 소지가 있는 글은 운영 원칙에 따라 등록이 제한되거나 삭제될 수 있으니 유의해 주세요."></div>'
             '<div class="cv-stk-row" data-stk-bot></div>'
-            # 답글 칸과 같은 스티커 한 줄(11-29 사용자) — 오른쪽 끝 = 웃는 얼굴 + `더보기`(13, 오늘 남은 댓글 크기) → 스티커 판
-            + '<div class="cv-rbar cv-wbar"><div class="cv-rquick">' + "".join(f'<button type="button" data-wq="{k}" aria-label="스티커 넣기"><img src="stickers/c_{k}.webp" alt="" width="40" height="40"></button>' for k in RQUICK) + '</div>'
-            + f'<button class="cv-wmore" type="button" data-tool="stk">{SMILE}<span>더보기</span></button></div></div>'
-            f'<div class="cv-panel is-stk" data-panel="stk" hidden>{rows}</div>'   # 스티커 판 = 글 칸 바로 아래
+            # 답글 칸과 같은 방식(11-29): 글 칸 안 스티커 줄 = 자주 쓴 스티커 ↔ 더보기를 누르면 같은 줄이 탭(상승이 · 하락이 · 분석이 · 함께),
+            # 오른쪽 끝 고정 = 웃는 얼굴 위 · `더보기` 아래(13) / 열리면 `닫기`, 판(격자)은 글 칸 안 그 아래. 고르면 닫히고 자주 쓴 줄 맨 앞으로
+            + '<div class="cv-rbar cv-wbar"><div class="cv-rquick" data-wquick>' + "".join(f'<button type="button" data-wq="{k}" aria-label="스티커 넣기"><img src="stickers/c_{k}.webp" alt="" width="40" height="40"></button>' for k in RQUICK) + '</div>'
+            + f'<div class="cv-rtabs" data-wtabs hidden role="tablist">{tabs}</div>'
+            + f'<button class="cv-wmore" type="button" data-wmore aria-expanded="false">{SMILE}<span>더보기</span></button></div>'
+            + f'<div class="cv-rpick" data-wpick hidden>{grids}</div></div>'
             f'<div class="cv-attach" data-att="sym" hidden><div data-att-body></div><button class="cv-attach-x" type="button" aria-label="종목 삭제" data-att-x>{X_ICON}</button></div>'   # 붙인 종목 = 종목 붙이기 버튼 바로 위(11-29)
             f'<div class="cv-tools"><button class="cv-tool" type="button" data-tool="sym">{CHART}종목 붙이기</button></div>'   # 스티커 버튼은 글 칸 안 스티커 줄 `더보기` 로(11-29)
             f'<div class="cv-frow"><span data-wcount>0 / 2000</span><span class="cv-left">오늘 남은 댓글 {left}개</span></div>'   # 글자 수 줄 = 버튼 아래(11-29)
@@ -939,8 +940,12 @@ function keep(){var s=window.getSelection();if(s.rangeCount&&wed.contains(s.getR
 if(wed){['keyup','mouseup','input','focus'].forEach(function(e){wed.addEventListener(e,keep);});document.addEventListener('selectionchange',keep);}
 /* 스티커는 문장 줄에 넣지 않는다 — 글자 칸 위 줄 · 아래 줄에만. 커서가 글 맨 앞이면 위 줄, 아니면 아래 줄. 합쳐서 __STK_MAX__개. 누르면 빠진다 */
 var stop=q('[data-stk-top]'),sbot=q('[data-stk-bot]');
-qa('[data-wq]').forEach(function(b){b.addEventListener('click',function(){putStk(b.getAttribute('data-wq'));});});
-function putStk(k){if(qa('img',stop).length+qa('img',sbot).length>=__STK_MAX__){say('스티커는 __STK_MAX__개까지 넣을 수 있습니다.');return;}
+var wm=q('[data-wmore]');function wOpen(v){if(!wm)return;q('[data-wpick]').hidden=!v;q('[data-wquick]').hidden=v;q('[data-wtabs]').hidden=!v;wm.setAttribute('aria-expanded',String(v));q('span',wm).textContent=v?'닫기':'더보기';}
+if(wm)wm.addEventListener('click',function(){wOpen(wm.getAttribute('aria-expanded')!=='true');});
+function wRecent(k){var qk=q('[data-wquick]');if(!qk)return;var old=q('[data-wq="'+k+'"]',qk);if(old)qk.removeChild(old);var b=document.createElement('button');b.type='button';b.setAttribute('data-wq',k);b.setAttribute('aria-label','스티커 넣기');b.innerHTML='<img src="stickers/c_'+k+'.webp" alt="" width="40" height="40">';b.addEventListener('click',wq);qk.insertBefore(b,qk.firstChild);while(qa('[data-wq]',qk).length>8)qk.removeChild(qk.lastChild);}
+function wq(){putStk(this.getAttribute('data-wq'));}
+qa('[data-wq]').forEach(function(b){b.addEventListener('click',wq);});
+function putStk(k){wOpen(false);if(qa('img',stop).length+qa('img',sbot).length>=__STK_MAX__){say('스티커는 __STK_MAX__개까지 넣을 수 있습니다.');return;}wRecent(k);
 var im=document.createElement('img');im.className='cv-stk-in';im.src='stickers/c_'+k+'.webp';im.alt='';im.width=80;im.height=80;im.setAttribute('data-k',k);im.title='누르면 빠집니다';
 var before='x';if(wrange){var r=document.createRange();r.selectNodeContents(wed);r.setEnd(wrange.startContainer,wrange.startOffset);before=r.toString();}
 ((!before.trim()&&wed.textContent.trim())?stop:sbot).appendChild(im);
