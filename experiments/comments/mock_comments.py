@@ -582,6 +582,7 @@ TITLES = {   # 목업 목록에 보이는 이름
     "mock_comments_first.html": "댓글 처음 쓸 때 · 프로필 만들기 · 운영 원칙",
     "mock_comments_write.html": "글쓰기 — 처음 들어왔을 때(빈 화면)",
     "mock_comments_write-filled.html": "글쓰기 — 글 · 스티커 · 종목을 넣은 모습",
+    "mock_comments_toasts.html": "알림창(토스트) 모음 — 문장 줄바꿈 보기",
     "mock_comments_write-notitle.html": "글쓰기 — 제목 없이 등록하기를 눌러 보기(알림창)",
     "mock_comments_profile.html": "댓글 내 프로필",
     "mock_comments_characters.html": "Newfact 캐릭터 소개 — 10명 · 보는 칸 · 쓴 글 (댓글의 왕관 · 이름을 누르면 여기로)",
@@ -1005,6 +1006,54 @@ wt.addEventListener('input',function(){noGuide();chk();});wa.addEventListener('i
 ws.addEventListener('click',function(){if(!wt.value.trim()){say('제목을 입력해 주세요.');wt.focus();return;}if(!wtext().trim()){say('내용을 입력해 주세요.');wa.focus();return;}if(BAD.test(wt.value+' '+wa.textContent)){we.textContent='오픈채팅 · 텔레그램 주소와 연락처는 올릴 수 없습니다. 지우고 다시 등록해 주세요.';we.hidden=false;return;}var w=q('[data-win="write"]');var cx=q('[data-win-close]',w);if(cx)cx.click();say('등록했습니다.','ok');   /* 등록 = 글쓰기 닫고 · 앞에 캐릭터(상승이 폰 들고 웃는 컷 up_buy, 11-29) 알림창(11-29, 옛 브라우저 경고창) */});}
 var demo=document.body.getAttribute('data-demo');if(demo==='write-notitle'){openWin('write');wa.textContent='외국인이 많이 샀다던데 내일도 이어질지 궁금합니다 ';wrange=null;putStk('mid_question');wa.blur();chk();}if(demo==='write'){openWin('write');}if(demo==='write-filled'){openWin('write');wt.value='하이닉스 오늘 왜 이렇게 올랐나요';attach('sym',q('template[data-card="000660"]').innerHTML);wa.textContent='외국인이 많이 샀다던데 내일도 이어질지 궁금합니다 ';wrange=null;putStk('up_surprised');putStk('mid_question');wa.blur();chk();}
 })();</script>"""
+
+
+# ── 알림창(토스트) 모음 ──────────────────────────────────────────────────────
+# 11-29 사용자: 문장이 길어 줄바꿈을 고치려고 알림창을 한 화면에 모아 봄. 문장마다 아이폰 폭(390) · 작은 폰 폭(360)에서
+# 실제와 같은 최대 폭(화면 − 64)으로 그린다. 블로그(테마 관심 종목) 알림은 지금 모습 그대로(캐릭터 없음 · 마침표 없음).
+TOASTS = [
+    ("성공", "ok", "등록했습니다.", "글쓰기 · 답글 등록"),
+    ("성공", "ok", "주소를 복사했습니다.", "공유 → 링크 복사"),
+    ("실수", "", "제목을 입력해 주세요.", "글쓰기 — 제목 없이 등록"),
+    ("실수", "", "내용을 입력해 주세요.", "글쓰기 — 내용 없이 등록"),
+    ("실수", "", "신고하는 이유를 골라 주세요.", "신고 — 이유 고르기(시안 C 확정으로 지금은 안 뜸)"),
+    ("안내", "info", f"스티커는 {STK_MAX}개까지 넣을 수 있습니다.", "스티커 넣기"),
+    ("안내", "info", "좋아요 · 싫어요는 하루 30번까지 누를 수 있습니다. 내일 다시 눌러 주세요.", "좋아요 · 싫어요"),
+    ("성공", "theme-link", "관심 종목에 담았습니다", "블로그 종목 페이지 ☆ (테마, 캐릭터 없음)"),
+    ("성공", "theme", "관심 종목에서 뺐습니다", "블로그 종목 페이지 ☆ (테마, 캐릭터 없음)"),
+    ("안내", "theme", "관심 종목은 100개까지 담을 수 있습니다", "블로그 종목 페이지 ☆ (테마, 캐릭터 없음)"),
+    ("실수", "theme", "이 브라우저에서는 저장할 수 없습니다", "블로그 종목 페이지 ☆ (테마, 캐릭터 없음)"),
+]
+
+
+def toast_gallery():
+    px = {k: round(80 * (100 - p) / 100) for p, ks in STK_SHRINK.items() for k in ks}
+    who = {"ok": "up_buy", "info": "mid_clap", "": "down_noear"}
+    css = re.search(r"\.cv-toast\{.*?\n\.cv-toast\.is-out\{[^}]*\}", CSS, re.S).group(0)
+    css += "\n" + re.search(r"\.cv-toast img\{[^}]*\}", CSS).group(0) + "\n" + re.search(r"\.cv-toast:has\(img\)\{[^}]*\}", CSS).group(0)
+    rows = ""
+    for kind, k, msg, where in TOASTS:
+        if k.startswith("theme"):
+            inner = f'<span>{esc(msg)}</span>' + ('<a href="#" style="color:#7C3AED;font-weight:700;text-decoration:none;white-space:nowrap;">관심 목록 보기</a>' if k == "theme-link" else "")
+            cls = "cv-toast tg-theme"
+        else:
+            c = who[k]
+            inner = f'<img src="stickers/c_{c}.webp" alt="" width="{px.get(c, 80)}" height="{px.get(c, 80)}" style="width:{px.get(c, 80)}px;height:{px.get(c, 80)}px;">{esc(msg)}'
+            cls = "cv-toast"
+        rows += (f'<section class="tg-item"><div class="tg-h"><b>{kind}</b><span>{esc(where)}</span></div>'
+                 + "".join(f'<div class="tg-w"><small>{w}</small><div class="{cls}" style="max-width:{w - 64}px;">{inner}</div></div>' for w in (390, 360))
+                 + '</section>')
+    page = ('<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
+            '<title>알림창 모음</title><style>body{margin:0;padding:20px 16px 80px;background:#F8FAFC;font-family:-apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;color:#111;}'
+            'h1{margin:0 0 4px;font-size:22px;line-height:30px;}p.tg-sub{margin:0 0 20px;font-size:13px;line-height:19px;color:#6B7280;}'
+            '.tg-item{margin:0 0 14px;padding:14px 0 6px;background:#fff;border:1px solid #E2E8F0;border-radius:12px;}'
+            '.tg-h{display:flex;gap:8px;align-items:baseline;padding:0 14px 6px;font-size:13px;line-height:19px;color:#6B7280;}.tg-h b{color:#111;}'
+            '.tg-w{padding:8px 0 14px;text-align:center;}.tg-w small{display:block;margin:0 0 6px;font-size:11px;line-height:14px;color:#94A3B8;}'
+            + css + '\n.tg-w .cv-toast{position:static !important;transform:none !important;animation:none !important;margin:0 auto !important;}'
+            '.tg-w .cv-toast.tg-theme{display:flex;gap:14px;align-items:center;justify-content:center;}'
+            '</style></head><body><h1>알림창 모음</h1><p class="tg-sub">문장마다 아이폰 폭 390 · 작은 폰 폭 360 에서 실제 최대 폭(화면 − 64)으로 그림. 아래 넷은 블로그 관심 종목 알림(테마) 지금 모습.</p>'
+            + rows + '</body></html>')
+    write_out("mock_comments_toasts.html", page)
 
 
 KEY_RE = re.compile(r"(apiKey:\s*')[^']*(')")   # 목업은 로그인 · Firestore 를 안 쓴다 — 테마에 든 Firebase 웹 키 값은 비워서 쓴다
@@ -1657,6 +1706,7 @@ def main():
     build("mock_comments_write.html", demo="write")   # 처음 들어왔을 때 = 전부 빈칸(11-29)
     build("mock_comments_write-filled.html", demo="write-filled")   # 글 · 스티커 · 종목을 넣은 모습
     build("mock_comments_write-notitle.html", demo="write-notitle")   # 제목 없이 등록하기 누른 뒤(11-29)
+    toast_gallery()   # 알림창 모음(11-29)
     build("mock_comments_profile.html", demo="profile")
     build_chars("mock_comments_characters.html")
     build_cc("mock_comments_cards.html", STOCK_BASE, STOCK_CMTS, STOCK_TOTAL, "mock_comments_page-stock.html")
