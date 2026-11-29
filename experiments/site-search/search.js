@@ -360,7 +360,7 @@
         .filter(function (x) { return x[1]; }).map(function (x) { return row(x[0], esc(x[1])); }).join('');
     },
     news: function (s) {
-      if (!s.news || !s.news.length) return '<p class="as-note">' + (s.m === 'kr' ? '한국 종목 소식은 종목 페이지 방송 · 뉴스 칸에 모아 둡니다.' : '최근 모은 소식이 없습니다.') + '</p>';
+      if (!s.news || !s.news.length) return '<p class="as-note">' + '최근 모은 소식이 없습니다.' + '</p>';
       return '<ul class="as-news">' + s.news.map(function (n) { return '<li><span>' + md(n[0]) + '</span>' + esc(n[1]) + ' <small>' + esc(n[2]) + '</small></li>'; }).join('') + '</ul>';
     },
   };
@@ -442,6 +442,7 @@
       out += '<p class="as-say">' + w[1] + '(' + md(f) + ' ~ ' + md(p.d) + ') 사이에 ' + (down ? '하락' : '상승') + ' 쪽으로 꼽힌 기사 · 애널리스트 변경이 없습니다.</p>';
     }
     if (other.length) out += '<p class="as-note">같은 기간 ' + (down ? '좋은' : '나쁜') + ' 소식도 ' + other.length + '건 있었습니다.</p>';
+    if (W.nf && W.nf > f) out += '<p class="as-note">기사는 ' + md(W.nf) + '부터 모은 것만 봤습니다.</p>';   // 한국 = 최근 실행분 기사만 — 그 앞 기간을 `없음` 으로 말하지 않게
     out += (mine.length || anTxt || open.length ? '<p class="as-note">기사 · 애널리스트에서 모은 것입니다. 원인을 판단한 것은 아닙니다.</p>' : '') + '</div>';   // 빈 칸엔 안내를 붙이지 않는다
     // ③ 시장 · 업종도 같이 움직였나 — 화면 순서는 `무엇이 이유로 꼽혔나?` 다음 (2026-11-12 제안 순서)
     var cmpHtml = '';

@@ -236,9 +236,87 @@ def us_stocks(today, state_dir=None):
     return stocks
 
 
+
+# ---------------------------------------------------------------- 한국 종목 `왜` · 소식 (6-53)
+# 재료 = 종목 페이지와 같은 것 — gh-pages kr-facts.json(사건 기사, 최근 실행분) · 증권사 텔레그램 목표가 기록(broker_tg.json) · 일봉. 새 수집 · AI 0.
+# kr-facts 는 최근 실행분만 담아 오래된 기사는 없다 → `nf`(기사를 모은 첫날)를 같이 넣어 화면이 그 앞 기간을 `없음`으로 말하지 않게 한다.
+KR_FACTS_URL = "https://cdn.jsdelivr.net/gh/red6keep-droid/alphascope@gh-pages/kr-facts.json"
+_KRF = None
+
+
+def kr_facts():
+    """{종목 코드: [[KST 날짜, 사건 이름, '보도 n곳', 방향]]}, 기사 첫날. 사흘보다 오래됐거나 못 받으면 ({}, None)."""
+    global _KRF
+    if _KRF is not None:
+        return _KRF
+    _KRF = ({}, None)
+    try:
+        import urllib.request
+        with urllib.request.urlopen(KR_FACTS_URL, timeout=20) as r:
+            d = json.loads(r.read().decode("utf-8"))
+        if (date.today() - date.fromisoformat(d["day"])).days > 3:
+            print(f"[search] 한국 사건 기사가 오래됨({d['day']}) — 한국 `왜` · 소식 칸 비움")
+            return _KRF
+        by, first = {}, None
+        for doc in d.get("facts") or []:
+            for e in doc.get("events") or []:
+                try:
+                    at = datetime.fromisoformat(str(e.get("at") or "").replace("Z", "+00:00"))
+                except ValueError:
+                    continue
+                day = (at + timedelta(hours=9)).date().isoformat() if at.tzinfo else at.date().isoformat()
+                first = min(first or day, day)
+                for x in e.get("stocks") or []:
+                    c = str(x.get("code") or "")
+                    if c:
+                        by.setdefault(c, []).append([day, e.get("event") or "", f"보도 {e.get('sourceCount')}곳" if e.get("sourceCount") else "", e.get("dir") or "neutral"])
+        for v in by.values():
+            v.sort(key=lambda r: r[0], reverse=True)
+        _KRF = (by, first)
+        print(f"[search] 한국 사건 기사 {d['day']} — 종목 {len(by)} · {first}부터")
+    except Exception as e:  # noqa: BLE001 — 덤이라 색인을 막지 않는다
+        print(f"[search] 한국 사건 기사 못 읽음: {str(e)[:120]}")
+    return _KRF
+
+
+def kr_why(code, bars, broker):
+    by, first = kr_facts()
+    ev = by.get(code) or []
+    out = {"sd": _sd60(bars)}
+    for k, d in (("bad", "negative"), ("good", "positive"), ("open", "neutral")):
+        rows = [[r[0], r[1], r[2], 3] for r in ev if r[3] == d]
+        if rows:
+            out[k] = rows[:WHY_KEEP]
+    if first:
+        out["nf"] = first
+    day = bars[-1]["day"]
+    lo = (date.fromisoformat(day) - timedelta(days=WHY_DAYS)).isoformat()
+    an = []
+    for r in broker:
+        at = str(r.get("at") or "")[:10]
+        if not (lo <= at <= day):
+            continue
+        if r.get("pt_action") == "Lowers":
+            an.append([at, "down"])
+        elif r.get("pt_action") == "Raises":
+            an.append([at, "up"])
+        if r.get("action") == "down":
+            an.append([at, "cut"])
+    if an:
+        out["an"] = sorted(an)
+    return out, [[r[0], r[1], r[2]] for r in ev[:3]]
+
+
 def kr_stocks(today):
     kr_snap = load(os.path.join(EXP, "kr-stocks", "data", "snapshot.json"))
     kr_x = load(os.path.join(EXP, "kr-stocks", "data", "extra.json"))
+    try:
+        sys.path.insert(0, os.path.join(EXP, "broker-research"))
+        import collect_tg as TG
+        tg = TG.load() if os.path.exists(TG.OUT) else {}
+    except Exception as e:  # noqa: BLE001
+        print(f"[search] 증권사 목표가 기록 못 읽음: {str(e)[:120]}")
+        TG, tg = None, {}
     stocks = []
     for sym, name, slug, sector, _groups in UK.CANDIDATES:
         bars = kr_snap["bars"].get(sym)
@@ -250,7 +328,9 @@ def kr_stocks(today):
         s = {"s": sym, "n": name, "m": "kr", "sec": sector, "u": f"{BLOG}/p/{slug}.html",
              "a": aliases(sym, name, [eng] if eng else ()),
              "p": price_block(bars), "t": tech_block(bars, "kr"), "cap": kr_snap["caps"].get(sym),
-             "rev": rev_block(kr_x["revenue"]["series"].get(sym)), "ne": next_earn(kr_x["earnings"].get(sym), today), "news": []}
+             "rev": rev_block(kr_x["revenue"]["series"].get(sym)), "ne": next_earn(kr_x["earnings"].get(sym), today)}
+        broker = TG.for_code(code, bars[-1].get("close"), days=WHY_DAYS, data=tg) if TG and tg else []
+        s["why"], s["news"] = kr_why(code, bars, broker)
         s.update(eps_block(kr_x["stocks"].get(sym, {})))
         s["lg"] = logo_file(sym)
         if co:
