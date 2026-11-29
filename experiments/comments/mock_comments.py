@@ -426,7 +426,7 @@ CSS = """<style>
 .cv-rules-link{margin:12px 0 0;font-size:13px;line-height:19px;}
 .cv-rules-link a{color:#6B7280;text-decoration:none;}
 .rl-h{margin:28px 0 8px;font-size:17px;line-height:25px;font-weight:700;color:#111;}
-.rl-h:first-of-type{margin-top:8px;}
+.rl-h:first-of-type{margin-top:28px;}   /* 맨 위 제목 줄 아래 ~ `글과 답글` 8 → 28(+20, 11-29 사용자) */
 .rl-page .cv-rules li{font-size:16px;line-height:26px;}
 .rl-page .cv-rules li::before{margin-top:11px;}
 .rl-page ul.cv-rules{padding-left:5px;}   /* 테마 .post-body ul 20 → 5 = 블릿 왼쪽 15 좁게(11-29 사용자, 운영 원칙 페이지만) */
@@ -1863,7 +1863,8 @@ def rules_page():
     tel = "".join(f'<li class="rl-tel"><a href="{u}" target="_blank" rel="noopener">{esc(n)}</a>&nbsp;{esc(t)}</li>' for n, u, t in RULES_TEL)
     secs += f'<h2 class="rl-h">불공정 거래가 의심될 때</h2><ul class="cv-rules">{tel}</ul>'
     mark = '<span data-title-back="mock_comments_write.html" data-title-back-label="돌아가기" hidden></span>'
-    return f'<div data-design="2" class="rl-page" style="font-family:var(--report-font);">{mark}{secs}</div>'
+    return (f'<div data-design="2" class="rl-page" style="font-family:var(--report-font);">{mark}{secs}'
+            '<style>.post-shell .post-nav,.post-shell.ends-text .post-nav{border-bottom:0 !important;}</style></div>')   # TOP 줄 아래 구분선 없음(11-29 사용자)
 
 
 def build_rules(name):
