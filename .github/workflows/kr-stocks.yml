@@ -340,6 +340,22 @@ jobs:
         continue-on-error: true
         run: python experiments/daily-report/home_card.py --card kr-report --body experiments/kr-market-report/output/report_body.html --meta experiments/kr-market-report/output/post_meta.json --out deploy-home/cards/kr-report.json --intraday "^KS11"   # 하루 그래프 5분봉 (2026-11-14)
 
+      # 홈 카드 올리기 전 검사 (check_card.py) — 특별한 날(단축 장 · 늦은 개장)에 하루 그래프가 어긋났으면 그래프를 빼고 옛 그림으로, Slack 알림. 문제 없으면 조용히
+      - name: Check home card (kr)
+        id: card_check
+        if: hashFiles('deploy-home/cards/kr-report.json') != ''
+        continue-on-error: true
+        run: python experiments/daily-report/check_card.py --card deploy-home/cards/kr-report.json --market kr
+      - name: Notify home card check
+        if: steps.card_check.outcome == 'failure'
+        env:
+          SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
+          MSG: ${{ steps.card_check.outputs.msg }}
+        run: |
+          [ -z "$SLACK_WEBHOOK_URL" ] && exit 0
+          python3 -c "import json,os;print(json.dumps({'text':'⚠️ [홈 카드 검사] 한국 증시 카드 — '+os.environ.get('MSG','')+'\n🔗 https://github.com/${{ github.repository }}/actions/runs/${{ github.run_id }}'},ensure_ascii=False))" > /tmp/card_msg.json
+          curl -sS -X POST -H 'Content-type: application/json' --data @/tmp/card_msg.json "$SLACK_WEBHOOK_URL" || true
+
       # 블로그 검색 즉답 색인 — 한국. 이 실행의 snapshot · extra 만 읽는다, AI 0.
       # 아래 kr.json 푸시에 얹는다 — gh-pages 쓰기 추가 없음. 실패 · 종목 부족이면 파일을 안 만들고 전날 것이 남는다
       - name: Search index (search/kr.json)

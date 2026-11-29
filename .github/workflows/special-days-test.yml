@@ -11,6 +11,7 @@ on:
       - experiments/market_calendar.py
       - experiments/design_kit.py
       - experiments/daily-report/intraday.py
+      - experiments/daily-report/check_card.py
       - experiments/kr-stocks/universe_kr.py
       - experiments/kr-stocks/wait_close.py
       - experiments/kr-stocks/collect_kr_live.py

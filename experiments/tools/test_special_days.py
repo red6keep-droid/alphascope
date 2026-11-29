@@ -7,7 +7,8 @@
 2. 라이브러리 ↔ 우리 표 대조 — 아는 차이(KNOWN_DIFFS) 말고 새 차이가 생기면 실패(표에 더하거나 고칠 때)
 3. 우리 표에 앞날이 남아 있나 — 해마다 다음 해 휴장일을 더했나
 4. 홈 하루 그래프(intraday.shape) — 가짜 5분봉으로 단축 장 · 수능일 · 새해 첫날 · 앞 봉 빠짐 · 개장 전 봉
-5. 달력을 쓰는 곳 — 시황 묶음 여는 시각 · 한국 마감 기다리기 · 장중 시세 · 전망 거래일 · 한국 옵션 만기 · 운영 현황 장날
+5. 홈 카드 올리기 전 검사(check_card) — 11-28 깨진 카드를 잡고 고친 카드는 통과
+6. 달력을 쓰는 곳 — 시황 묶음 여는 시각 · 한국 마감 기다리기 · 장중 시세 · 전망 거래일 · 한국 옵션 만기 · 운영 현황 장날
 
 새 특별한 날 때문에 무언가 깨졌으면, 고치는 커밋에서 그날을 아래 표에 한 줄 더한다 — 같은 실수가 다시 들어오지 않게.
 """
@@ -156,9 +157,30 @@ def t_intraday():
     ok(not ID.day_ok(D("2026-11-26"), D("2026-11-27"), False), "한국: 전날 봉은 받지 않음")
 
 
-# ── 5. 달력을 쓰는 곳 ──
+# ── 5. 홈 카드 올리기 전 검사 ──
+def t_check_card():
+    print("5. 홈 카드 올리기 전 검사")
+    import check_card as CC
+    import intraday as ID
+    ts = bars("us", "2026-11-27", "09:30", "12:55")
+    cs = [7240 + i for i in range(len(ts))]
+    good = ID.shape("^GSPC", dt.date(2026, 11, 27), ts, cs, 7182.78, 7297.49, 7304.1, 7200.0, True)
+    old_m = [i * 5 for i in range(len(ts))] + [210]   # 11-28 에 실제로 나간 모양 — 210분에서 끝
+    broken = dict(good, m=old_m)
+    g, d, note = CC.problems({"date": "2026.11.28", "intraday": broken}, "us")
+    ok(any("210분" in x for x in g), f"11-28 깨진 카드를 잡음: {g}")
+    ok("단축 장" in note, f"알림에 그날 장 설명: {note}")
+    g, d, _ = CC.problems({"date": "2026.11.28", "intraday": good}, "us")
+    ok(not g and not d, f"고친 카드는 통과 {g + d}")
+    g, d, _ = CC.problems({"date": "2026.12.01", "intraday": good}, "us")
+    ok(any("기대 날짜" in x for x in g), "화요일 카드에 금요일 그래프 = 날짜 어긋남")
+    g, d, _ = CC.problems({"date": "2026.12.31", "intraday": None}, "kr")
+    ok(any("휴장" in x for x in d), "한국 카드가 휴장일 날짜 = 알림")
+
+
+# ── 6. 달력을 쓰는 곳 ──
 def t_users():
-    print("5. 달력을 쓰는 곳")
+    print("6. 달력을 쓰는 곳")
     K, D = MC.KST, dt.date
     import build_briefing as B
     ok(B.kr_open_time(D(2026, 11, 19)) == "10:00", "시황 묶음: 수능일 10:00 개장")
@@ -188,7 +210,7 @@ def t_users():
 
 if __name__ == "__main__":
     print(f"라이브러리 {'있음' if HAS_LIB else '없음 — 라이브러리로만 아는 날은 건너뜀'}")
-    for t in (t_calendar, t_tables, t_intraday, t_users):
+    for t in (t_calendar, t_tables, t_intraday, t_check_card, t_users):
         try:
             t()
         except Exception as e:  # noqa: BLE001  — 불러오기 실패도 실패로 센다
