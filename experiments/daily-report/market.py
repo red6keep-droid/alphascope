@@ -755,30 +755,30 @@ def _part_row(q, state, ink, noline=False):
 
 
 def _mood_merged(a, prev, m, ms, line_col):
-    """합친 분위기 카드의 줄 — ① 짧은 첫 문단(답의 바탕) ② 오늘(평소 하루 크기 그래프 · 머리 줄) ③ 최근 몇 주(최근 흐름 · 20 · 50일 평균 · 기술주 · 소형주 · 변동성 지수)
-    ④ 큰 흐름(2년 그래프 · 흔한 범위 / 큰 하락 · 남은 폭 또는 깊이 · 회복). 묶음 안 긴 문장은 싣지 않는다."""
+    """합친 분위기 카드의 줄 — 원래 있던 그래프 · 설명 문장 · 근거 줄은 모두 그대로, 순서만 많이 바뀌는 것부터:
+    ① 짧은 첫 문단(답의 바탕) ② 오늘(평소 하루 크기) ③ 최근 몇 주(최근 흐름 · 기술주 · 소형주 · 변동성 지수) ④ 큰 흐름(1년 가격 범위 · 흔한 범위 문장 · 2년 그래프 · 남은 폭)."""
     where = "위" if m["above_ma200"] else "아래"
     txt = "S&P 500은 가장 높았던 " + MS.md(ms["peak_day"]) + "보다 " + MS.pct(ms["depth"]) + "이고, 200일 평균 가격보다 " + where + "에 있습니다."
-    first = '<span data-no-tri="1">' + dk.tint(C.esc(txt)) + "</span>"
-    lines = [(first, "rich")]
+    lines = [('<span data-no-tri="1">' + dk.tint(C.esc(txt)) + "</span>", "rich")]
     sep = lambda h: (f'<span data-mood-sep="1" style="display:block;border-top:1px solid {line_col};margin-top:-6px;padding-top:{MOOD_CHART_GAP}px;">{h}</span>', "html")  # noqa: E731
-    nm = sx.normal_card(a, parts=True)
-    if nm:   # ② 오늘
-        charts = [x[0] for x in nm[4] if isinstance(x, tuple) and len(x) == 2 and x[1] == "html"]
-        lines += [(h, "html") for h in charts[:1]]
-        lines.append(_part_row(nm[0], nm[1], nm[3], noline=bool(charts)))
-    fl = flow_card(a, parts=True)
-    if fl:   # ③ 최근 몇 주
-        lines.append(_part_row(fl[0], fl[1], fl[3]))
-        lines += [x + ("tight",) for x in fl[4] if isinstance(x, tuple) and x and x[0] == "row"]
-    for p in (rs_card(a, prev, parts=True), vix_card(a, parts=True)):
-        if p:
-            q = p[0] if p[0] != "시장은 얼마나 긴장했나?" else "변동성 지수 (VIX)"
-            nm_, note = PART_NAME.get(p[0], (q, ""))
-            row = _part_row(p[0], p[1], p[3])
-            lines.append(row if p[0] != "시장은 얼마나 긴장했나?" else ("row", "변동성 지수 (VIX)", row[2], "5거래일 전 대비 · 35 넘으면 시장 충격"))
-    g = MS.mood_group(ms)   # ④ 큰 흐름
-    lines += [sep(g[0][0])] + g[1:]
+    parts = [x for x in (sx.normal_card(a, parts=True), flow_card(a, parts=True), rs_card(a, prev, parts=True), vix_card(a, parts=True)) if x]
+    for k, (q, st, _th, ik, ls, _tp) in enumerate(parts):   # 묶음 = (그래프) → 머리 줄 → 그 묶음의 문장 · 그래프 · 수치 줄 — 원래 카드와 같은 꼴
+        if q in ("평소와 달랐나?", "시장은 얼마나 긴장했나?"):   # 그래프를 머리 줄 위로
+            charts = [x for x in ls if isinstance(x, tuple) and len(x) == 2 and x[1] == "html"]
+            lines += ([sep(h) for h, _k in charts[:1]] if k else [(h, "html") for h, _k in charts[:1]]) + charts[1:]   # 첫 묶음 그래프는 첫 문단 바로 아래라 선 없이
+            ls = [x for x in ls if x not in charts]
+        lines.append(_part_row(q, st, ik, noline=(lines[-1][1] == "html")))
+        lines += ls
+    # ④ 큰 흐름 — 1년 가격 범위 막대(원래 첫 문단 아래) → 흔한 범위 문장 → 2년 그래프 → 머리 줄 → 근거 줄
+    if m.get("low_1y") is not None and m.get("high_1y", 0) > m["low_1y"]:
+        lo, hi = m["low_1y"], m["high_1y"]
+        at = lambda v: (v - lo) / (hi - lo) * 100  # noqa: E731
+        hd = m.get("high_days")
+        legend = "최고가 대비" + ("" if hd is None else " (오늘)" if hd <= 0 else f" ({hd}거래일 전)")
+        lines.append(sep(C.range_gauge(lo, hi, at(m["last"]), m["pct_from_high"], lambda v: f"{v:,.0f}", "", "가격 범위 (1년)", legend, "최고가 근처",
+                                       marks=[("", at(m["ma200"]))])))
+    g = MS.mood_group(ms)   # [2년 그래프, 머리 줄, 근거 줄…] — 다른 묶음처럼 (그래프) → 머리 줄 → 문장 → 그래프 · 수치 줄
+    lines += [g[1] if lines[-1][1] == "html" else g[1][:4], (MS.mood_big_sentence(ms), "rich"), g[0]] + g[2:]
     return lines
 
 

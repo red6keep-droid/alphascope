@@ -282,12 +282,18 @@ def mood_head(m):
     return m["depth"]
 
 
+def mood_big_sentence(m):
+    """분위기 카드 `큰 흐름` 묶음 문장 — 기준선의 이유 · 흔한 범위 / 큰 하락 · (큰 하락이면) 단계 · 아시아. 첫 문장(고점 거리)은 카드 맨 위에 있어 뺀다."""
+    s = sentences(m).partition("입니다. ")[2]
+    return f'<span data-no-tri="1">{dk.tint(esc(s))}</span>'
+
+
 def mood_group(m):
     """분위기 카드 `큰 흐름` 묶음 — 2년 그래프 · 머리 줄(흔한 범위 / 큰 하락) · 근거 줄. 비교 대상은 마지막 근거 줄 뜻 끝에 붙인다(따로 떨어진 줄 없이)."""
     L = f"{m['line_pct'] * 100:.0f}%"
     col = dk.DOWN if m["big"] else "#111"
     head = ("row", "큰 흐름", f'<span style="color:{col};">{"큰 하락" if m["big"] else "흔한 범위"}</span>',
-            f"{SINCE[m['mk']]}년부터 거래일 {_share_word(m['share'])}이 고점에서 {L} 안쪽", "noline")
+            f"{NM[m['mk']]} · 가장 높았던 날 대비", "noline")
     out = []
     for x in rows(m):
         v = x[2]
