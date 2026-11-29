@@ -1805,6 +1805,8 @@ html.as-lock, html.as-lock body { overflow: hidden; }
 .as-logo-b { display: inline-block; line-height: 28px; text-align: center; color: #fff; font-size: 12px; font-weight: 700; outline: 0; overflow: hidden; white-space: nowrap; }
 .as-sg-lg { flex: none; width: 20px; height: 20px; margin-right: -2px; border-radius: 50%; background: #fff; object-fit: cover; outline: 1px solid #E2E8F0; outline-offset: -1px; }   /* 미리보기 줄 앞 로고 20 · 이름과 8(줄 사이 10 − 2) */
 .as-sg-lg.as-logo-b { line-height: 20px; font-size: 10px; }
+.as-sg-lg.as-sg-pg { display: inline-flex; align-items: center; justify-content: center; background: #F1F5F9; }
+.as-sg-pg svg { width: 12px; height: 12px; fill: none; stroke: #6B7280; stroke-width: 1.5; stroke-linecap: round; }   /* 고정 페이지 · 강좌 글 = 회색 원 + 줄 셋 (아이콘 기본형) */
 .as-day { margin-left: auto; color: #6B7280; font-size: 13px; }
 .as-say { margin: 4px 0 8px; font-size: 16px; line-height: 27px; }
 .as-say b, .as-v, .as-grid b, .as-bars b { font-family: var(--num); }
@@ -2132,7 +2134,7 @@ body, body * { word-break: normal !important; overflow-wrap: break-word !importa
 .cv-page .cm-submit{background:#fff;border:1px solid #111;color:#111;}   /* 검은 바탕 버튼 금지(목록 버튼만) */
 /* 하루 상한 안내 — 화면 아래 잠깐 뜨는 검은 띠 */
 .cv-toast{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);z-index:1100;width:max-content;max-width:calc(100% - 64px);box-sizing:border-box;margin:0;word-break:keep-all;padding:18px 27px;border-radius:999px;background:#fff;border:3px solid #111;color:#111;font-size:16px;line-height:24px;font-weight:700;text-align:center;box-shadow:0 8px 24px rgba(0,0,0,.18);}
-/* 알림창 = 알약형(양 끝 완전 둥글게) · 움직임 C 좌우로 흔들림 고름(11-29) — 시안 — 가운데 자리(translate -50%) 를 keyframes 안에서 같이 쓴다 */
+/* 알림창 = 알약형(양 끝 완전 둥글게) · 움직임 C 좌우로 흔들림 확정(11-29) — A · B · D 는 쓰지 않음(되돌릴 때 대비로 남김) — 가운데 자리(translate -50%) 를 keyframes 안에서 같이 쓴다 */
 @keyframes tA{from{opacity:0;transform:translate(-50%,-50%) scale(.9);}to{opacity:1;transform:translate(-50%,-50%) scale(1);}}
 @keyframes tB{from{opacity:0;transform:translate(-50%,calc(-50% + 16px));}to{opacity:1;transform:translate(-50%,-50%);}}
 @keyframes tC{0%{opacity:0;transform:translate(-50%,-50%);}15%{opacity:1;}30%{transform:translate(calc(-50% - 8px),-50%);}45%{transform:translate(calc(-50% + 8px),-50%);}60%{transform:translate(calc(-50% - 5px),-50%);}75%{transform:translate(calc(-50% + 5px),-50%);}100%{opacity:1;transform:translate(-50%,-50%);}}
