@@ -3,12 +3,16 @@
     python experiments/comments/build_board.py
 
 - 목업 = 실제 화면이 같은 값을 쓰게 하려고 CSS 는 손으로 옮기지 않는다. 목업 CSS 를 고치면 이 스크립트를 다시 돌린다.
-- board.js 는 손으로 쓴 파일(같은 폴더). 둘 다 img.newfact.app/board/ 로 올린다(experiments/img_store.py SOURCES).
+- board.js 는 손으로 쓴 파일(같은 폴더). `--deploy` = 둘 다 R2 `newfact-board` 의 ui/ 로 올림 → https://board.newfact.app/ui/board.js
+  (브라우저 5분 · Cloudflare 캐시 규칙 `board 캐시` 가 원본 머리말을 따름. img.newfact.app 는 도메인 브라우저 캐시 4시간이 덮어써서 안 씀)
+- 스티커 · 프로필 그림 = img.newfact.app/board/stickers · avatars (experiments/img_store.py).
 - 테마는 다 만든 뒤 마지막에 이 두 파일을 불러오는 줄만 넣는다(기획 댓글-토론방-기획.md 8절 5번).
 """
 import importlib.util
 import os
 import re
+import subprocess
+import sys
 import warnings
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -35,6 +39,23 @@ def main():
     c = css(m)
     open(os.path.join(OUT, "board.css"), "w", encoding="utf-8").write(c)
     print(f"[board] board.css {len(c.encode()) // 1024}KB")
+    if "--deploy" in sys.argv:
+        deploy()
+
+
+def deploy():
+    infra = os.path.join(HERE, "..", "..", "infra", "board")   # wrangler.toml(red6 계정) 자리에서 돌린다
+    for name, ctype in (("board.css", "text/css; charset=utf-8"), ("board.js", "application/javascript; charset=utf-8")):
+        f = os.path.join(OUT, name)
+        if not os.path.exists(f):
+            print(f"[board] {name} 없음 — 건너뜀")
+            continue
+        cmd = ["npx", "wrangler", "r2", "object", "put", f"newfact-board/ui/{name}", "--remote", "--file", f,
+               "--content-type", ctype, "--cache-control", "public, max-age=300"]
+        r = subprocess.run(cmd, cwd=infra, capture_output=True, text=True)
+        if r.returncode:
+            raise SystemExit(f"[board] {name} 올리기 실패\n{r.stderr[-800:]}")
+        print(f"[board] 올림 → https://board.newfact.app/ui/{name}")
 
 
 if __name__ == "__main__":
