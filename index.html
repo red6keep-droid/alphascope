@@ -793,10 +793,10 @@ body[data-home-mkt="kr"] #news-list .news-sum { display: -webkit-box; -webkit-bo
 .footer-logo path[fill='white'] { fill: var(--bg); }   /* e · a 속 구멍 = 푸터 바탕색 */
 .footer-title { display: none; }   /* 푸터 가운데 Newfact 로고 = 모든 화면에서 뺌 */
 .footer-lead .fl-short { display: none; }   /* 상세 화면 = 핵심 한 문장(권유 안 함 · 판단과 책임)만, 긴 문단(자료 · AI · 로고)은 홈에 */
-body.item-view .footer-lead .fl-full { display: none; }
-body.item-view .footer-lead .fl-short { display: inline; }
-body.item-view .footer-copy { display: none; }   /* 상세 화면은 저작권 줄 삭제 */
-body.item-view .footer-disclaimer { margin-bottom: 0; }   /* 저작권 줄 위 11 도 함께 — 줄 19 + 11 = 30 만큼 푸터가 짧아진다 */
+body.no-dashboard .footer-lead .fl-full, body.item-view .footer-lead .fl-full { display: none; }
+body.no-dashboard .footer-lead .fl-short, body.item-view .footer-lead .fl-short { display: inline; }
+body.no-dashboard .footer-copy, body.item-view .footer-copy { display: none; }   /* 상세 화면은 저작권 줄 삭제 */
+body.no-dashboard .footer-disclaimer, body.item-view .footer-disclaimer { margin-bottom: 0; }   /* 저작권 줄 위 11 도 함께 — 줄 19 + 11 = 30 만큼 푸터가 짧아진다 */
 .footer-copy {
   margin: 0;
   font-family: var(--num);
@@ -815,7 +815,7 @@ body.item-view .footer-disclaimer { margin-bottom: 0; }   /* 저작권 줄 위 1
 .footer-links a { display: inline-block; padding: 6px 6px; color: #6B7280; text-decoration: none; -webkit-tap-highlight-color: transparent; }
 .footer-links a:active { opacity: .55; }
 .footer-links a.fl-privacy { color: #6B7280; font-weight: 400; }   /* 굵게 · 검정 → 보통 · 회색. 저작권(#9CA3AF)보다 한 단계 진하게 */
-body.item-view .footer-row { display: none; }   /* 상세 화면 = 저작권 · 개인정보처리방침 줄 없이 한 문단만 */
+body.no-dashboard .footer-row, body.item-view .footer-row { display: none; }   /* 상세 화면 = 저작권 · 개인정보처리방침 줄 없이 한 문단만 */
 
 /* ==========================================================================
    홈 카드 — 회색 바탕 #F3F4F6 위 흰 카드,
@@ -1205,6 +1205,7 @@ a[data-stock]:active, a[data-stock].is-pressed { background-color: #EDE9FE !impo
    ========================================================================== */
 
 .reports { display: flex; flex-direction: column; gap: 16px; }
+body.label-view .reports .section-title { margin-left: 10px; }   /* 글 목록 머리 제목 왼쪽 +10 */
 
 .post-grid {
   display: grid;
@@ -1236,7 +1237,7 @@ a[data-stock]:active, a[data-stock].is-pressed { background-color: #EDE9FE !impo
 
 .post-card-body { display: flex; flex-direction: column; gap: 8px; padding: 18px 20px 20px; }
 .post-card-meta {
-  display: flex; align-items: center; justify-content: flex-end; gap: 8px;   /* 날짜 = 오른쪽 */
+  display: flex; align-items: center; gap: 8px;
   font-family: var(--num);
   font-size: 14px;
   color: var(--gray-400);
@@ -1641,7 +1642,7 @@ body.item-view .post-bottom, body.item-view .post-footer { margin: 0; padding: 0
 .post-shell > [data-related].is-moved > div:first-child { font-size: 14px !important; line-height: 20px !important; padding-bottom: 8px !important; color: #6B7280 !important; }   /* 제목 = 푸터 제목과 같은 14/20 굵게 */
 .post-shell > [data-related].is-moved > a { font-size: 14px !important; line-height: 20px !important; padding-top: 9px !important; padding-bottom: 9px !important; }   /* 줄 = 14/20 · 위아래 9 (옛 16/26 · 12) — 이미 게시된 글의 인라인 값을 덮는다 */
 body.item-view .main-content { padding-bottom: 0; }   /* 글 끝 → 푸터 제목 76 → 38 = 본문 아래 40 → 0 · 푸터 위 36 → 38. 홈 · 목록은 그대로 */
-body.item-view .site-footer { padding-top: 19px; }   /* 38 → 19 */   /* 제목 = 아래 줄 글씨(16)와 같은 크기 · 굵게 — 게시된 글 인라인 값을 덮는다 */
+body.no-dashboard .site-footer, body.item-view .site-footer { padding-top: 19px; }   /* 38 → 19 */   /* 제목 = 아래 줄 글씨(16)와 같은 크기 · 굵게 — 게시된 글 인라인 값을 덮는다 */
 /* 공식 접기 버튼 (가이드 10-6) — 31px 네모 · 모서리 7 · 화살표 18 · 왼쪽 4 */
 .fold-box { display: inline-flex; flex: none; align-items: center; justify-content: center; width: 31px; height: 31px; box-sizing: border-box; margin-left: 4px; border: 1px solid #E2E8F0; border-radius: 7px; background: #fff; color: #111; }
 .comments-toggle .fold-box { border: 0; }   /* 댓글 열기 화살표는 테두리 없이 */
@@ -1860,6 +1861,8 @@ html.as-lock, html.as-lock body { overflow: hidden; }
 .as-dn { color: var(--down, #1A73E8); }
 /* 증감 삼각형 = 옆 숫자의 80% 정수 px · 위로 1 */
 .as-tri { position: relative; top: -1px; font-size: 13px; }               /* 문장 16 → 13 */
+.post-card-title .as-tri { font-size: 14px; }   /* 목록 카드 제목 17 → 14 */
+@media (max-width: 680px) { .post-card-title .as-tri { font-size: 11px; } }   /* 폰 제목 14 → 11 */
 .as-grid .as-tri { font-size: 12px; }                                    /* 기간별 등락 15 → 12 */
 .as-bot .as-say .as-tri, .as-bot .as-msg .as-tri { font-size: 12px; }   /* 질문하기 문장 15 → 12 */
 .as-bot .as-grid .as-tri { font-size: 10px; }                            /* 질문하기 기간별 등락 13 → 10 */
@@ -4680,14 +4683,22 @@ body, body * { word-break: normal !important; overflow-wrap: break-word !importa
           var base = '/feeds/posts/summary/-/' + lm[1] + '?alt=json' + (um ? '&updated-max=' + um[1] : '');
           var oldPager = document.querySelector('.blog-pager');
           function pad(n) { return (n < 10 ? '0' : '') + n; }
+          /* 글자 속 ▲ · ▼ = 옆 숫자의 80% 크기(.as-tri) — 글자는 textContent 로만 넣는다 */
+          function triText(node, t) {
+            String(t).split(/([▲▼])/).forEach(function (part) {
+              if (!part) return;
+              if (part === '▲' || part === '▼') { var sp = el('span', 'as-tri'); sp.textContent = part; node.appendChild(sp); }
+              else node.appendChild(document.createTextNode(part));
+            });
+          }
           function card(e) {
             var link = (e.link || []).filter(function (l) { return l.rel === 'alternate'; })[0];
             if (!link) return null;
             var p = String((e.published || {}).$t || '');   /* 2026-11-10T16:22:00.000+09:00 — 블로그 시간대 그대로 */
             var art = el('article', 'post-card'), body = el('div', 'post-card-body');
             var meta = el('div', 'post-card-meta'); meta.textContent = p.slice(0, 10).replace(/-/g, '.');
-            var h = el('h3', 'post-card-title'), a = el('a'); a.href = link.href; a.textContent = (e.title || {}).$t || '';
-            var sn = el('div', 'post-card-snippet'); sn.textContent = ((e.summary || {}).$t || '').replace(/[^{}]*\{[^{}]*\}/g, ' ').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/\s+/g, ' ').trim().replace(/^\d{2}\.\d{2}\s*(기사|종가|미국 종가|한국 종가)\s*/, '');   /* 요약 피드에 본문 <style> 글자(body:has(…){…})가 섞여 나오던 것 · 맨 앞 `11.29 기사` 날짜 줄도 뺌 */
+            var h = el('h3', 'post-card-title'), a = el('a'); a.href = link.href; triText(a, ((e.title || {}).$t || '').replace(/^Newfact 주요 기사\s*:\s*/, ''));   /* 목록에선 제목 앞 `Newfact 주요 기사 :` 를 뺀다(글 제목 자체는 검색용으로 그대로) */
+            var sn = el('div', 'post-card-snippet'); triText(sn, ((e.summary || {}).$t || '').replace(/[^{}]*\{[^{}]*\}/g, ' ').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/\s+/g, ' ').trim().replace(/^\d{2}\.\d{2}\s*(기사|종가|미국 종가|한국 종가)\s*/, ''));   /* 요약 피드에 본문 <style> 글자(body:has(…){…})가 섞여 나오던 것 · 맨 앞 `11.29 기사` 날짜 줄도 뺌 */
             h.appendChild(a); body.appendChild(meta); body.appendChild(h); body.appendChild(sn); art.appendChild(body);
             return art;
           }
@@ -4705,16 +4716,18 @@ body, body * { word-break: normal !important; overflow-wrap: break-word !importa
                 return load(need - es.length, got.concat(es));
               });
           }
-          var more = el('a', 'blog-pager-older-link'); more.textContent = '글 더 보기';
+          var NOUN = { 'Newfact 뉴스': '뉴스', '증시 시황': '시황', '인물 발언': '발언' }, noun = NOUN[decodeURIComponent(lm[1])] || '리포트';
+          function moreText() { var left = isFinite(total) ? Math.min(PAGE, total - (next - 1)) : PAGE; return noun + ' ' + left + '개 더 보기'; }
+          var more = el('a', 'blog-pager-older-link'); more.textContent = moreText();
           more.href = (oldPager && oldPager.querySelector('a') || {}).href || location.pathname;
           var pager = el('div', 'blog-pager'); pager.appendChild(more);
-          function sync() { pager.hidden = next > total; pager.style.display = pager.hidden ? 'none' : ''; }
+          function sync() { pager.hidden = next > total; pager.style.display = pager.hidden ? 'none' : ''; more.textContent = moreText(); }
           more.addEventListener('click', function (ev) {
             ev.preventDefault();
             if (busy) return; busy = true; more.textContent = '불러오는 중…';
             load(PAGE).then(function (es) { es.forEach(function (e) { var c = card(e); if (c) grid.appendChild(c); }); })
               .catch(function () {})
-              .then(function () { busy = false; more.textContent = '글 더 보기'; sync(); });
+              .then(function () { busy = false; sync(); });
           });
           load(PAGE).then(function (es) {
             var cards = es.map(card).filter(Boolean);
@@ -6357,7 +6370,7 @@ body, body * { word-break: normal !important; overflow-wrap: break-word !importa
       (function () {
         'use strict';
         /* 목록 화면 맨 아래 '더 많은 게시물'(블로그 언어가 영어라 More posts)은 한국어로 */
-        [].slice.call(document.querySelectorAll('.blog-pager-older-link')).forEach(function (a) { a.textContent = '글 더 보기'; });
+        [].slice.call(document.querySelectorAll('.blog-pager-older-link')).forEach(function (a) { if (!/개 더 보기$/.test(a.textContent)) a.textContent = '더 보기'; });   /* 피드로 다시 그린 목록은 `뉴스 10개 더 보기` 꼴을 그대로 둔다 */
         /* 목록 버튼이 갈 곳을 본문이 정할 때 —
            본문의 [data-list-url] 이 있으면 그 주소로. 고정 페이지는 라벨이 없어 테마 기본값(데일리 목록)으로 가던 것을 바로잡는다 */
         var lu = document.querySelector('.post-body [data-list-url]');
