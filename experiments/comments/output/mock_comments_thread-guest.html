@@ -2267,7 +2267,12 @@ body, body * { word-break: normal !important; overflow-wrap: break-word !importa
 [data-win="write"] .cv-frow{font-size:13px;line-height:19px;}   /* 글자 수 · 오늘 남은 댓글 = 종목 카드 `코스피 · 11.27 종가` 13/19(11-29) */
 [data-win="write"] .cv-attach{margin:10px 0 0;}
 [data-win="write"] .cv-bar-ok{padding-right:13px;}   /* `기` 오른쪽 빈 곳 1px — 획 기준 좌우 15.4 맞춤(11-29 실측) */
-.cv-wbar{margin:6px 0 4px;}
+.cv-wbar{margin:6px -12px 4px;padding:8px 12px 0;}   /* 위 선 = 글 칸 양 끝까지(11-29) */
+[data-wtabs]{align-self:flex-end;}
+[data-wpick]{margin:0 -12px;padding:0 12px;border-top:1px solid #E2E8F0;}   /* 탭 아래 가로선 = 글 칸 양 끝까지(11-29) */
+.cv-wtools{flex-direction:row !important;align-items:center !important;justify-content:space-between;}
+.cv-wmeta{display:inline-flex;align-items:center;font-family:var(--num);font-size:13px;line-height:19px;color:#7A7A7A;white-space:nowrap;}
+.cv-wmeta i{display:inline-block;width:1px;height:12px;margin:0 8px;background:#E2E8F0;}
 .cv-wmore{flex:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;width:52px;margin:0;padding:2px 0;background:none;border:0;border-left:1px solid #E2E8F0;font:inherit;font-size:13px;line-height:19px;color:#6B7280;cursor:pointer;white-space:nowrap;}   /* 더보기 = 오늘 남은 댓글 13/19 */
 .cv-wmore svg{width:20px;height:20px;}
 .cv-wmore[aria-expanded="true"]{color:#111;}   /* 웃는 얼굴 위 · 더보기 아래 두 줄(11-29) */

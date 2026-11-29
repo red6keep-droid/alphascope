@@ -281,7 +281,12 @@ CSS = """<style>
 [data-win="write"] .cv-frow{font-size:13px;line-height:19px;}   /* 글자 수 · 오늘 남은 댓글 = 종목 카드 `코스피 · 11.27 종가` 13/19(11-29) */
 [data-win="write"] .cv-attach{margin:10px 0 0;}
 [data-win="write"] .cv-bar-ok{padding-right:13px;}   /* `기` 오른쪽 빈 곳 1px — 획 기준 좌우 15.4 맞춤(11-29 실측) */
-.cv-wbar{margin:6px 0 4px;}
+.cv-wbar{margin:6px -12px 4px;padding:8px 12px 0;}   /* 위 선 = 글 칸 양 끝까지(11-29) */
+[data-wtabs]{align-self:flex-end;}
+[data-wpick]{margin:0 -12px;padding:0 12px;border-top:1px solid #E2E8F0;}   /* 탭 아래 가로선 = 글 칸 양 끝까지(11-29) */
+.cv-wtools{flex-direction:row !important;align-items:center !important;justify-content:space-between;}
+.cv-wmeta{display:inline-flex;align-items:center;font-family:var(--num);font-size:13px;line-height:19px;color:#7A7A7A;white-space:nowrap;}
+.cv-wmeta i{display:inline-block;width:1px;height:12px;margin:0 8px;background:#E2E8F0;}
 .cv-wmore{flex:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;width:52px;margin:0;padding:2px 0;background:none;border:0;border-left:1px solid #E2E8F0;font:inherit;font-size:13px;line-height:19px;color:#6B7280;cursor:pointer;white-space:nowrap;}   /* 더보기 = 오늘 남은 댓글 13/19 */
 .cv-wmore svg{width:20px;height:20px;}
 .cv-wmore[aria-expanded="true"]{color:#111;}   /* 웃는 얼굴 위 · 더보기 아래 두 줄(11-29) */
@@ -840,8 +845,8 @@ def write_full(left):
             + f'<button class="cv-wmore" type="button" data-wmore aria-expanded="false">{SMILE}<span>더보기</span></button></div>'
             + f'<div class="cv-rpick" data-wpick hidden>{grids}</div></div>'
             f'<div class="cv-attach" data-att="sym" hidden><div data-att-body></div><button class="cv-attach-x" type="button" aria-label="종목 삭제" data-att-x>{X_ICON}</button></div>'   # 붙인 종목 = 종목 붙이기 버튼 바로 위(11-29)
-            f'<div class="cv-tools"><button class="cv-tool" type="button" data-tool="sym">{CHART}종목 붙이기</button></div>'   # 스티커 버튼은 글 칸 안 스티커 줄 `더보기` 로(11-29)
-            f'<div class="cv-frow"><span data-wcount>0 / 2000</span><span class="cv-left">오늘 남은 댓글 {left}개</span></div>'   # 글자 수 줄 = 버튼 아래(11-29)
+            f'<div class="cv-tools cv-wtools"><button class="cv-tool" type="button" data-tool="sym">{CHART}종목 붙이기</button>'   # 스티커 버튼은 글 칸 안 스티커 줄 `더보기` 로(11-29)
+            f'<span class="cv-wmeta">오늘 남은 댓글 {left}개<i aria-hidden="true"></i><span data-wcount>0 / 2000</span></span></div>'   # 같은 줄 오른쪽 = 오늘 남은 댓글 | 글자 수(11-29)
             '<p class="cv-err" data-werr hidden>오픈채팅 · 텔레그램 주소와 연락처는 올릴 수 없습니다. 지우고 다시 등록해 주세요.</p>'
             f'<div class="cv-panel" data-panel="sym" hidden><input class="cv-in" data-symq placeholder="종목 이름 · 코드" aria-label="종목 찾기" style="margin:0 0 4px;">{syms}'
             '<p class="cv-hint" data-symnone hidden>찾는 종목이 없습니다.</p></div>'
