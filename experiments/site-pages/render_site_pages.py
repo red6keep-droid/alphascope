@@ -1,4 +1,4 @@
-"""사이트 기본 페이지 3개 — 소개(/p/about.html) · 개인정보처리방침(/p/privacy.html) · 문의(/p/contact.html).
+"""사이트 기본 페이지 — 소개(/p/about.html) · 개인정보처리방침(/p/privacy.html) · 문의(/p/contact.html) · 토론 운영 원칙(/p/board-rules.html, 11-29).
 애드센스 신청 전 필수 페이지.
 
     .venv/bin/python experiments/site-pages/render_site_pages.py            # output/mock_about.html · mock_privacy.html · mock_contact.html
@@ -269,7 +269,33 @@ def contact():
     )
 
 
-PAGES = [("about", "Newfact 소개", about), ("privacy", "개인정보처리방침", privacy), ("contact", "문의", contact)]
+# ── 토론 운영 원칙(2026-11-29 확정) ──────────────────────────────────────
+# 글 = comments/board_rules.py 한 곳(목업과 같이 씀). 모양 = 확정 목업 `토론 운영 원칙 페이지`(comments/mock_comments_rules.html) 값 그대로 —
+# 테마에 목업 CSS(.cv-rules · .rl-h)가 없으므로 글 안 style 로. 제목 = 테마 h2(폰 20/26) · 위 28 아래 8 · 점 줄 16/26 · 점 3px · 목록 왼쪽 5 + 7 ·
+# 회색 안내 13/19 왼쪽 12(점 세로선) · 신고처 링크 보라 · TOP 줄 아래 구분선 없음.
+def board_rules():
+    sys.path.insert(0, os.path.join(HERE, "..", "comments"))
+    from board_rules import RULES, RULES_TEL  # noqa: E402
+    esc = html.escape
+    H2 = "margin:28px 0 8px !important;padding:0 !important;border:0 !important;font-weight:700;color:#111;"   # 글자 = 테마 .post-body h2(폰 20/26) — 확정 목업도 테마 값으로 보였음
+    UL_ = "margin:0;padding:0 0 0 5px;list-style:none;"
+    LI = "display:flex;align-items:flex-start;gap:7px;margin:0 0 11px;padding-left:7px;font-size:16px;line-height:26px;color:#333;list-style:none;"
+    DOT = '<span style="flex:none;width:3px;height:3px;margin-top:11px;border-radius:50%;background:#111;"></span>'
+    SUB = "margin:4px 0 0 12px;font-size:13px;line-height:19px;color:#6B7280;"
+    li = lambda t: f'<li style="{LI}">{DOT}<span style="flex:1;min-width:0;">{t}</span></li>'
+    out = ""
+    for h, items, sub in RULES:
+        out += (f'<h2 style="{H2}">{esc(h)}</h2><ul style="{UL_}">'
+                + "".join(li(esc(t).replace("{mail}", mail())) for t in items) + "</ul>"
+                + (f'<p style="{SUB}">{esc(sub)}</p>' if sub else ""))
+    tel = "".join(li(f'<a href="{u}" target="_blank" rel="noopener" style="color:#7C3AED;text-decoration:none;margin-right:7px;">{esc(n)}</a>&nbsp;{esc(t)}') for n, u, t in RULES_TEL)
+    out += f'<h2 style="{H2}">불공정 거래가 의심될 때</h2><ul style="{UL_}">{tel}</ul>'
+    return ('<div data-design="2" style="font-family:var(--report-font);">' + out
+            + '<style>.post-shell .post-nav,.post-shell.ends-text .post-nav{border-bottom:0 !important;}</style></div>')
+
+
+PAGES = [("about", "Newfact 소개", about), ("privacy", "개인정보처리방침", privacy), ("contact", "문의", contact),
+         ("board-rules", "토론 운영 원칙", board_rules)]   # 주소 /p/board-rules.html
 
 
 def publish(dry=False):

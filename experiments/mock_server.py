@@ -113,8 +113,8 @@ PLAN = [   # (기능 이름, 남은 일 — 한 줄, 파일 패턴 "폴더/파�
     ("회원 `내 종목`", "목업 3화면 → Firebase 규칙 게시 · 댓글 저장 확인이 먼저 → 고정 페이지 · 10명 열기", ["my-stocks/*"]),
     ("댓글 보기 화면 — 확정 (Newfact 기사 · 한국 증시 리포트 KOSPI 한 줄 · Hot Issue · 증시 전망 · 시황 배너 · 종목 글 아래 카드 · 카드 1개 · 댓글 0 · 종목 댓글 보기 · 시황 지난날 이어 보기 · 신고 · 로그인 전 · 글쓰기 빈 화면 · 제목 없이 등록 알림창)", "11-28 사용자 확정(글쓰기 빈 화면 · 알림창은 11-29)(증시 전망 · 시황 · 종목 카드 · 카드 1개 · 댓글 0 · 종목 댓글 보기 · 시황 지난날 이어 보기 · 신고 · 로그인 전은 11-28 오후). 블로그 적용 = 토론 저장소 Cloudflare 적용 뒤 테마 JS (기획 댓글-토론방-기획.md 0-0절)",
      ["comments/mock_comments_page-article.html", "comments/mock_comments_page-report.html", "comments/mock_comments_page-issue.html", "comments/mock_comments_page-forecast.html", "comments/mock_comments_page.html", "comments/mock_comments_cards.html", "comments/mock_comments_card-one.html", "comments/mock_comments_cards-empty.html", "comments/mock_comments_page-stock.html", "comments/mock_comments_page-days-many.html", "comments/mock_comments_member.html", "comments/mock_comments_guest.html", "comments/mock_comments_write.html", "comments/mock_comments_write-notitle.html"], "확정"),
-    ("토론 운영 원칙 · 글 수정 (운영 원칙 페이지 · 내 글 점 세 개 = 수정 · 삭제 · 수정됨 표시 · 글 수정 화면 · 답글은 그 자리에서)", "목업 확인 → 서버(Worker) 이미 고침 · 시험 133건 맞음(배포는 Cloudflare 적용 때) → 테마 JS (기획 댓글-토론방-기획.md 수정 절)",
-     ["comments/mock_comments_rules.html", "comments/mock_comments_write-edit.html", "comments/mock_comments_thread.html"]),
+    ("글 수정 (내 글 점 세 개 = 수정 · 삭제 · 수정됨 표시 · 글 수정 화면 · 답글은 그 자리에서)", "목업 확인 → 서버(Worker) 이미 고침 · 시험 133건 맞음(배포는 Cloudflare 적용 때) → 테마 JS (기획 댓글-토론방-기획.md 수정 절)",
+     ["comments/mock_comments_write-edit.html", "comments/mock_comments_thread.html"]),
     ("댓글 다듬기 (신고 · 가려진 댓글 · 하루 30개 · 날짜를 넘어 이어지는 시황 댓글 · 별명 · 캐릭터 10명 왕관 · 캐릭터 소개 페이지)", "목업 확인(캐릭터 이름 · 왕관 모양 · 소개 페이지) → 토론 저장소 Cloudflare 적용 → 테마 JS · 캐릭터 글 넣기 (기획 댓글-토론방-기획.md · 댓글-캐릭터-기획.md)", ["comments/mock_comments_*"]),
     ("모의투자 (가상의 10억 원 · 종가 체결 · 세금까지 실전처럼 · 순위는 100명부터)", "목업 확인 → 댓글 저장 확인 · 별명 → Cloudflare D1 · R2 · Worker → 정산 코드 (2026-11-21 기획 모의투자-기획.md, 결정 전부 확정)", ["mock-invest/mock_invest-*"]),
     ("종목별 토론방 (종목 페이지 맨 끝 탭) · 보류", "2026-11-21 사용자: 종목마다 토론방은 미룸 → 댓글 다듬기 먼저. 한 종목에 댓글이 꾸준히 달리면 다시", ["stock-board/mock_board_*"], "보류"),
@@ -128,6 +128,7 @@ PLAN_NOMOCK = [   # 목업 파일이 이 PC 에 없는 발행 예정 기능 — 
 # 블로그에 있는 기능 — 대표 목업만.
 # 종목 100여 개 · 지난 시안 · 게시용 본문은 표에 안 적어 자동으로 `쓰지 않는 목업` (주소로는 그대로 열림).
 LIVE = [
+    ("토론 운영 원칙 (/p/board-rules.html)", ["comments/mock_comments_rules.html"]),   # 11-29 확정 · 발행(site-pages/render_site_pages.py board-rules)
     ("시장 상태판 (미국 · 한국 증시 리포트 오늘 탭 끝 `큰 흐름` — 고점에서 얼마나 내려왔나)", ["market-state/mock_state_detail.html"]),   # 11-29 확정 — A 만(선별표 = 비공개 거시-흐름-지도 0-7) · 발행 설계 승인
     ("홈 (미국 · 한국)", ["home-split/mock_menu_home_kr.html", "home-split/mock_menu_home_us.html", "home-split/mock_menu_item_kr.html"]),   # 11-27 새 헤더 · 전체 메뉴 · 푸터 확정 — 홈 둘 + 상세 페이지 푸터(삼성전자). 옛 mock_home_* 은 이 화면들의 재료(여정 테스트도 씀)
     ("증시 시황 글", ["market-commentary/mock_story.html", "market-commentary/mock_story_us.html"]),
