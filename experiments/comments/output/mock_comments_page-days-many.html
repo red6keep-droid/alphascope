@@ -2181,7 +2181,11 @@ body, body * { word-break: normal !important; overflow-wrap: break-word !importa
 .cv-tdlg-wrap{position:fixed;inset:0;z-index:1090;}   /* 버튼 있는 알림창 = 누를 때까지 떠 있음 · 바깥을 누르면 닫힘(11-29) */
 .cv-tdlg-wrap[hidden]{display:none;}
 .cv-tdlg.cv-toast{text-align:left;padding:35px 47px 35px 40px;}   /* 로그인 창 = 위아래 30 → 35(창 10 크게) · 좌우 +20(11-29) */
-.cv-tdlg .tc,.cv-tdlg .tt{position:relative;top:-5px;}   /* 캐릭터 · 문장 묶음 5 위로(11-29) */
+.cv-tdlg .tc,.cv-tdlg .tt{position:relative;top:-5px;}
+.cv-trules .cv-tbody{flex:0 0 100%;margin:14px 0 0;font-size:14px;line-height:20px;font-weight:400;color:#333;text-align:left;word-break:keep-all;}   /* 운영 원칙 창 본문 = 창 전체 폭 · 보통 굵기(11-29) */
+.cv-trules .cv-tbody ul{margin:0;padding:0 0 0 18px;}.cv-trules .cv-tbody li{margin:2px 0 0;}
+.cv-trules .cv-tbody p{margin:10px 0 0;}.cv-trules .cv-tbody .cv-tsub{margin-top:6px;font-size:13px;line-height:19px;color:#6B7280;}
+.cv-trules .cv-tbody a{color:#7C3AED;text-decoration:none;}   /* 캐릭터 · 문장 묶음 5 위로(11-29) */
 .cv-tdlg.cv-toast{flex-wrap:wrap;}
 .cv-tdlg .tt{flex:1 1 0;min-width:0;}   /* 문장은 캐릭터 옆에 남고 길면 줄바꿈 */
 .cv-tdlg .cv-tbtns{flex:0 0 100%;margin-top:16px;}

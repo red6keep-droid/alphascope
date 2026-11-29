@@ -187,7 +187,11 @@ CSS = """<style>
 .cv-tdlg-wrap{position:fixed;inset:0;z-index:1090;}   /* 버튼 있는 알림창 = 누를 때까지 떠 있음 · 바깥을 누르면 닫힘(11-29) */
 .cv-tdlg-wrap[hidden]{display:none;}
 .cv-tdlg.cv-toast{text-align:left;padding:35px 47px 35px 40px;}   /* 로그인 창 = 위아래 30 → 35(창 10 크게) · 좌우 +20(11-29) */
-.cv-tdlg .tc,.cv-tdlg .tt{position:relative;top:-5px;}   /* 캐릭터 · 문장 묶음 5 위로(11-29) */
+.cv-tdlg .tc,.cv-tdlg .tt{position:relative;top:-5px;}
+.cv-trules .cv-tbody{flex:0 0 100%;margin:14px 0 0;font-size:14px;line-height:20px;font-weight:400;color:#333;text-align:left;word-break:keep-all;}   /* 운영 원칙 창 본문 = 창 전체 폭 · 보통 굵기(11-29) */
+.cv-trules .cv-tbody ul{margin:0;padding:0 0 0 18px;}.cv-trules .cv-tbody li{margin:2px 0 0;}
+.cv-trules .cv-tbody p{margin:10px 0 0;}.cv-trules .cv-tbody .cv-tsub{margin-top:6px;font-size:13px;line-height:19px;color:#6B7280;}
+.cv-trules .cv-tbody a{color:#7C3AED;text-decoration:none;}   /* 캐릭터 · 문장 묶음 5 위로(11-29) */
 .cv-tdlg.cv-toast{flex-wrap:wrap;}
 .cv-tdlg .tt{flex:1 1 0;min-width:0;}   /* 문장은 캐릭터 옆에 남고 길면 줄바꿈 */
 .cv-tdlg .cv-tbtns{flex:0 0 100%;margin-top:16px;}
@@ -961,6 +965,23 @@ def profile_set():
             '</div></div>')
 
 
+# 운영 원칙 창(알림창 꼴, 11-29) — 위: 캐릭터 + `운영 원칙을 / 지켜 주세요.` · 가운데: 창 전체 폭 금지 글 넷 · 안내 · 아래: 확인 하나
+RULES_CHAR = {"mid_whistle": (2, 2, -2), "mid_gavel": (2, 2, -9)}   # 그림 속 투명 왼쪽 · 오른쪽 · 위로 올림(그림 칸 위 빈 곳)
+
+
+def rules_dlg(k, wrap=False, maxw=""):
+    tl, tr, up = RULES_CHAR[k]
+    im = (f'<span class="tc" style="width:80px;height:80px;margin:0 {17 - tr}px 0 -{tl}px;"><img src="stickers/c_{k}.webp" alt="" data-k="{k}" width="80" height="80" '
+          f'style="width:80px;height:80px;transform:translateY({up}px);"></span>')
+    box = (f'<div class="cv-toast cv-tdlg tdv-mid tbA cv-trules{" is-in ta-c" if wrap else ""}" role="dialog" aria-label="운영 원칙"{f" style={chr(34)}max-width:{maxw}px;{chr(34)}" if maxw else ""}>{im}'
+           '<span class="tt">운영 원칙을<br>지켜 주세요.</span>'
+           '<div class="cv-tbody"><ul><li>다른 사람 · 회사를 사칭하거나 헐뜯는 글</li><li>거짓 정보 · 시세를 움직이려는 글</li><li>욕설 · 혐오 표현</li><li>광고 · 리딩방 권유 · 오픈채팅과 연락처</li></ul>'
+           '<p>위 글은 올릴 수 없습니다. 신고가 3번 쌓이면 자동으로 가려지고, 되풀이하면 글쓰기가 정지됩니다.</p>'
+           '<p class="cv-tsub">사안에 따라 법적 책임이 따를 수 있습니다. <a href="mock_comments_rules.html">자세한 운영 원칙 보기</a></p></div>'
+           '<span class="cv-tbtns"><button class="cv-yes cv-tyes" type="button" data-go="pset">확인</button></span></div>')
+    return f'<div class="cv-tdlg-wrap" data-win="rules" hidden>{box}</div>' if wrap else box
+
+
 def windows(member, first):
     # 11-29 사용자: 로그인 창 = 알림창(토스트) 꼴 + 캐릭터(상승이 태블릿 up_tablet 확정) + 버튼 둘, 누를 때까지 떠 있음(바깥을 눌러도 닫힘)
     login = ('<div class="cv-tdlg-wrap" data-win="login" hidden><div class="cv-toast cv-tdlg tdv-mid tbA is-in ta-c" role="dialog" aria-modal="true" aria-label="로그인">'
@@ -976,12 +997,7 @@ def windows(member, first):
                '<span class="tc"><img src="stickers/c_up_tablet.webp" alt="" data-k="up_tablet" width="80" height="80" style="width:80px;height:80px;"></span>'
                '<span class="tt">댓글을 쓰려면<br>별명이 필요합니다.</span><span class="cv-tbtns"><button class="cv-tno" type="button" data-win-close>나중에 하기</button>'
                '<button class="cv-yes cv-tyes" type="button" data-go="rules">지금 만들기</button></span></div></div>')
-        rules = win("rules", "운영 원칙을 지켜 주세요",
-                    '<ul class="cv-rules"><li>다른 사람 · 회사를 사칭하거나 헐뜯는 글</li><li>거짓 정보 · 시세를 움직이려는 글</li>'
-                    '<li>욕설 · 혐오 표현</li><li>광고 · 리딩방 권유 · 오픈채팅과 연락처</li></ul>'
-                    '위 글은 올릴 수 없습니다. 신고가 3번 쌓이면 자동으로 가려지고, 되풀이하면 글쓰기가 정지됩니다.'
-                    '<p class="cv-rules-sub">사안에 따라 법적 책임이 따를 수 있습니다. <a href="mock_comments_rules.html">자세한 운영 원칙 보기</a></p>'
-                    '<div class="cv-btns"><button class="cv-yes" type="button" data-go="pset">확인</button></div>')
+        rules = rules_dlg("mid_whistle", wrap=True)   # 11-29 운영 원칙 창 = 알림창 꼴, 캐릭터 시안 A 심판(호루라기) · B 재판관(의사봉) — 알림창 모음 맨 위
         out += ask + rules + profile_set()
     else:
         out += profile_set()   # 톱니(프로필 편집)로 여는 프로필 설정(11-29)
@@ -1138,7 +1154,7 @@ TOAST_THEME_CHAR = {"관심 종목에 담았습니다": "up_buy", "관심 종목
 def toast_gallery():
     px = {k: round(80 * (100 - p) / 100) for p, ks in STK_SHRINK.items() for k in ks}
     who = {"ok": "up_buy", "info": "mid_clap", "": "down_noear"}
-    css = "\n".join(l for l in CSS.split("\n") if l.startswith((".cv-toast", "@keyframes t", ".cv-tbtns", ".cv-tdlg")))   # 알림창 CSS 전부(11-29)
+    css = "\n".join(l for l in CSS.split("\n") if l.startswith((".cv-toast", "@keyframes t", ".cv-tbtns", ".cv-tdlg", ".cv-trules")))   # 알림창 CSS 전부(11-29)
     rows = ""
     for kind, k, msg, where in TOASTS:
         if k.startswith("theme"):
@@ -1159,6 +1175,9 @@ def toast_gallery():
     for w in (390, 360):   # 확정 = 배치 2(캐릭터 · 문장 묶음 가운데) + 버튼 A(로그인하기 1px 진하게) (11-29)
         dl += (f'<div class="tg-w"><small>{w}</small><div class="cv-toast cv-tdlg tdv-mid tbA" style="max-width:{w - 64}px;">{cimg}'
                '<span class="tt">로그인이 필요한<br>서비스입니다.</span><span class="cv-tbtns"><button class="cv-tno" type="button">아니요</button><button class="cv-tyes" type="button">로그인하기</button></span></div></div>')
+    rules_sec = ('<section class="tg-item"><div class="tg-h"><b>시안</b><span>운영 원칙 창 캐릭터 (처음 쓸 때 2단계)</span></div>'
+                 + "".join(f'<div class="tg-w"><small>{lab} · 390</small>{rules_dlg(k, maxw=326)}</div>' for lab, k in (("A안 — 분석이 심판(호루라기)", "mid_whistle"), ("B안 — 분석이 재판관(의사봉)", "mid_gavel")))
+                 + '</section>')
     login_sec = ('<section class="tg-item"><div class="tg-h"><b>안내 · 버튼</b><span>로그인 — 배치 2 · 버튼 A 확정 (누를 때까지 떠 있음)</span></div>' + dl + '</section>')
     page = ('<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
             '<title>알림창 모음</title><style>body{margin:0;padding:20px 16px 80px;background:#F8FAFC;font-family:-apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;color:#111;}'
@@ -1169,7 +1188,7 @@ def toast_gallery():
             + css + '\n.tg-w .cv-toast{position:static !important;transform:none !important;animation:none !important;margin:0 auto !important;}.tg-w .tt a.tg-go{display:flex;align-items:center;gap:2px;margin:4px 0 0;}.tg-w .tt a.tg-go svg{flex:none;}.tg-w .tt a.tg-btn{display:block;margin:12px 0 0;padding:10px 13px;border:2px solid #111;border-radius:8px;background:#fff;color:#111;font-size:15px;line-height:22px;text-align:center;}'
             
             '</style></head><body><script>addEventListener("load",function(){document.querySelectorAll(".cv-toast").forEach(function(t){var x=t.querySelector(".tt");if(x&&x.offsetHeight>26)t.classList.add("is-multi");if(x&&x.offsetHeight>70)t.classList.add("is-multi3");});});</script><h1>알림창 모음</h1><p class="tg-sub">문장마다 아이폰 폭 390 · 작은 폰 폭 360 에서 실제 최대 폭(화면 − 64)으로 그림. 아래 넷은 블로그 관심 종목 알림(테마) — 캐릭터는 아직 이 목업에만.</p>'
-            + login_sec + rows + '</body></html>')   # 로그인 시안 = 맨 위(11-29)
+            + rules_sec + login_sec + rows + '</body></html>')   # 로그인 시안 = 맨 위(11-29)
     write_out("mock_comments_toasts.html", page)
 
 
