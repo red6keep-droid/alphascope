@@ -288,8 +288,8 @@ CSS = """<style>
 .cv-wtools{flex-direction:row !important;align-items:center !important;justify-content:space-between;}
 .cv-wmeta{display:inline-flex;align-items:center;font-family:var(--num);font-size:13px;line-height:19px;color:#7A7A7A;white-space:nowrap;}
 .cv-wmeta i{display:inline-block;width:1px;height:12px;margin:0 8px;background:#E2E8F0;}
-.cv-wmore{flex:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;width:auto;margin:0;padding:2px 0 2px 10px;background:none;border:0;border-left:1px solid #E2E8F0;font:inherit;font-size:13px;line-height:19px;color:#6B7280;cursor:pointer;white-space:nowrap;}   /* 더보기 = 오늘 남은 댓글 13/19 */
-.cv-wmore svg{width:20px;height:20px;}
+.cv-wmore{flex:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;width:45px;box-sizing:border-box;margin:0;padding:2px 0 2px 10px;background:none;border:0;border-left:1px solid #E2E8F0;font:inherit;font-size:13px;line-height:19px;color:#6B7280;cursor:pointer;white-space:nowrap;}   /* 더보기 = 오늘 남은 댓글 13/19 */
+.cv-wmore svg{width:20px;height:20px;}   /* 폭 45 = `더보기` 기준, `닫기` 도 같은 폭(11-29) */
 .cv-wmore[aria-expanded="true"]{color:#111;}   /* 웃는 얼굴 위 · 더보기 아래 두 줄(11-29) */
 .cv-bar-b{gap:12px;}
 .cv-bar-x.cv-bar-back{width:36px;height:36px;}   /* = 테마 .pr-back */
