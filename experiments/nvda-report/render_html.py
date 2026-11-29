@@ -643,7 +643,7 @@ def year_range_in(y, money, tip, high_days=None):
 # 최신 값 13px 굵게 · 나머지 12px 보통(세로 눈금 숫자와 같게) · 두 선 중 위에 있는 쪽 숫자는 위, 아래 쪽은 아래 · 비교 선을 먼저 그려 이 종목 선이 위.
 # 최신 가로축 이름 = 이 종목 색 + 글자 위 3px 강조점.
 LINE_W, LINE_W2, DOT_R, DOT_SW, LAST_R, LAST_SW = 2, 1, 3, 2, 5, 4   # 정수 px
-LINE_H, LINE_STEP, LINE_GRAY = 212, 46, _dk.CHART_CMP   # 230 → 212: 그림 칸 130 = dk.trend_card 와 같게 (2026-11-14 그래프 통일) · 비교 선 = 그래프 색 표 ③ 회색 점선
+LINE_H, LINE_STEP, LINE_GRAY = 212, 46, _dk.CHART_CMP_LINE   # 230 → 212: 그림 칸 130 = dk.trend_card 와 같게 (2026-11-14 그래프 통일) · 비교 선 = 그래프 색 표 ③ 회색 점선
 LINE_THIS = _dk.CHART_MAIN   # 선 그래프 이 종목 선 = 그래프 색 표 ② 주황
 LINE_FIT_W = 250   # 360px 폰에서 그래프 칸 폭(실측 250~257) — 점들이 이 안에 들어가면 넘겨 보기 없이 카드 폭에 고르게 편다
 
@@ -665,6 +665,7 @@ def _nice_ticks(lo, hi, n=4):
 def line_chart(labels, series, fmt, unit=""):
     """선 그래프 흰 카드 — labels 오래된 것 → 최신, series = [(이름, 값 목록(None 허용), 색, 점선?)] 첫째 = 이 종목, 둘째 = 비교(회색 점선)."""
     n = len(labels)
+    series = [(nm, xs, _dk.CHART_CMP_LINE if (dash and col == _dk.CHART_CMP) else col, dash) for nm, xs, col, dash in series]   # 비교선 = 진한 회색(가이드라인 9절)
     vals = [v for _, xs, _, _ in series for v in xs if v is not None]
     if not vals or n < 2:
         return ""

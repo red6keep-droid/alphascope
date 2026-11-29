@@ -200,7 +200,6 @@ def blue_minus(html):
 SMALL_FS, SMALL_LH, SMALL_NOTE_FS, SMALL_NOTE_LH = 15, 23, 13, 19   # 업계상황 탭 근거 줄 글자(가이드라인 7-1 · tech_signals TABLE_FS · TABLE_LH · WHY_FS)
 
 
-GUIDE_LINE = "#94A3B8"   # 2년 그래프 `고점보다 10% 아래 선` — 공용 비교선 #CBD5E1 이 보다 진하게(목업에서만)
 VAL_W = 92   # 근거 줄 오른쪽 값 칸 폭 — 줄마다 같은 세로선에서 시작 · 왼쪽 뜻 글이 값 칸으로 들어오지 않게
 
 
@@ -276,7 +275,7 @@ def main_card(mk, m, cr):
     line = (m["c"].cummax() * 0.9).reindex(c.index)
     lab = [f"{d.year % 100:02d}.{d.month:02d}" if (0.08 * len(c) < k < 0.92 * len(c) and d.month != c.index[k - 1].month and d.month % 2 == 1) else "" for k, d in enumerate(c.index)]   # 두 달마다 — 넘겨 보기 폭(SCROLL_PX)에서 겹치지 않게 · 양 끝 8% 안 이름은 끝에 붙어(왼쪽 · 오른쪽 정렬) 옆 이름과 겹쳐 뺌
     lines.append((dk.trend_card(f"최근 2년 {nm} · 고점보다 10% 아래 선", lab,
-                                [(nm, list(c.values), dk.CHART_MAIN, "solid"), ("고점보다 10% 아래 선", list(line.values), GUIDE_LINE, "guide")],
+                                [(nm, list(c.values), dk.CHART_MAIN, "solid"), ("고점보다 10% 아래 선", list(line.values), dk.CHART_CMP, "guide")],
                                 lambda v: f"{v:,.0f}", scroll_px=SCROLL_PX), "html"))
     lines.append(("지난 기록 : " + REC[mk][m["cur"]], "note"))
     if m["cur"] == "상승":

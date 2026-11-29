@@ -2124,6 +2124,7 @@ def tv_chart_fold(symbol, tz, key):
 CHART_UP, CHART_DN = "#ED8E87", "#82B1F0"   # ① 증감 값(부호가 뜻: 등락률 · 순매수 · 전달 대비 증감) — 오름 빨강 · 내림 파랑
 CHART_MAIN = "#F59E0B"   # (옛 #F5B971). 5% 더(#E9960A)는 취소 ② 주인공 수준 값(부호 없는 크기: PER · 금리 · 환율 · 거래대금 · 비중) — 주황
 CHART_CMP = "#CBD5E1"   # ③ 비교 대상 · ④ 기준선 — 회색 (선이면 점선)
+CHART_CMP_LINE = "#94A3B8"   # 선 그래프의 비교선 · 기준선 — 막대 · 칸의 비교 회색(CHART_CMP)보다 진하게. trend_card · R.line_chart 가 CHART_CMP 를 받으면 이 색으로 바꿔 긋는다
 CHART_SERIES = (CHART_MAIN, "#14B8A6", "#A78BFA")   #: 주황을 진하게 했으니 청록 · 보라도 같이 진하게 (옛 #5FBFAF · #BFA2E8). 5% 더는 취소   # ⑤ 여러 계열(외국인 · 기관 · 개인처럼 나란히) — 주황 · 청록 · 연보라. 회색 · 빨강 · 파랑과 헷갈리지 않게
 CHART_MAIN_TEXT = "#D97706"   # 주황 글자(최신 가로축 이름 등) — 선 · 면 주황보다 한 단계 진하게, 흰 바탕에서 읽히게
 
@@ -2173,6 +2174,7 @@ def trend_card(title, labels, series, fmt, legend_note="", height=TREND_H, bare=
     axis = "".join(f'<span style="position:absolute;right:0;top:{y(t) - 9:.0f}px;white-space:nowrap;font-size:12px;line-height:18px;color:{NOTE};">{esc(tf(t))}</span>' for t in ticks)
     dashed = lambda kind: False   # noqa: E731 — 점선 폐지: 비교 대상 · 기준선도 실선 1. kind "dash" 는 이제 '비교 대상' 뜻만
     cmp = lambda kind: kind in ("dash", "stepdash", "thin", "guide")   # noqa: E731 — guide = 기준선(끝 값 없음 · 범례 이름 그대로, 2026-11-15 증시 전망 비교 그래프) — 비교 대상인지(끝 값 · 점 없음 · 범례 `비교 대상 :`). thin = 얇은 실선 비교
+    series = [(nm, xs, CHART_CMP_LINE if (cmp(kind) and col == CHART_CMP) else col, kind) for nm, xs, col, kind in series]   # 비교선 · 기준선 = 진한 회색(가이드라인 9절)
 
     def path_d(pts, X, kind):
         d = f"M{X(pts[0][0]):.1f},{y(pts[0][1]):.1f}"
