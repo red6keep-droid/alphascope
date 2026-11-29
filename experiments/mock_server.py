@@ -467,7 +467,9 @@ def index_page(mode="main"):
         order = lambda dct: sorted(dct, key=lambda i: -max(W(x) for x in dct[i]))   # 최근에 고친 기능이 위로
         if plan or (mode == "main" and PLAN_NOMOCK):
             parts.append('<h2 class="zone">발행 예정</h2>')
-            for n, i in enumerate(order(plan)):
+            tag_of = lambda i: PLAN[i][3] if len(PLAN[i]) > 3 else "미확정"
+            rank = {"미확정": 0, "보류": 1, "확정": 2}   # 첫 화면 = 확인용 — 미확정 위 · 확정 맨 아래(11-29), 같은 칸 안은 최근 고친 순
+            for n, i in enumerate(sorted(order(plan), key=lambda i: rank.get(tag_of(i), 0))):
                 parts += block(PLAN[i][0], PLAN[i][1], plan[i], mode == "main" and n == 0, tag=PLAN[i][3] if len(PLAN[i]) > 3 else "미확정")
             if mode == "main":
                 for name, todo in PLAN_NOMOCK:
