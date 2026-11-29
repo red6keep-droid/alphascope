@@ -128,6 +128,7 @@ PLAN_NOMOCK = [   # 목업 파일이 이 PC 에 없는 발행 예정 기능 — 
 # 종목 100여 개 · 지난 시안 · 게시용 본문은 표에 안 적어 자동으로 `쓰지 않는 목업` (주소로는 그대로 열림).
 LIVE = [
     ("글 목록 화면 (지난 기록 페이지 — 미국 · 한국 증시 리포트 · 증시 시황 · Newfact 뉴스 · 인물 발언) — 11-29 확정", ["list-pages/mock_list_*"]),
+    ("Newfact 캐릭터 소개 (캐릭터 10명 · 히어로 그림) — 11-27 확정", ["comments/mock_comments_characters.html"]),   # 기획 댓글-캐릭터-기획.md 4번 확정 · 블로그 적용 = 토론 저장소 Cloudflare 적용 뒤
     ("토론 운영 원칙 (/p/board-rules.html)", ["comments/mock_comments_rules.html"]),   # 11-29 확정 · 발행(site-pages/render_site_pages.py board-rules)
     ("뉴스 글 자료 사진 (제목 아래 사진 · 규칙대로 자동 고르기) — 11-29 확정", ["news-posts/mock_news_photo_all.html", "news-posts/mock_news_photo_post*"]),   # 발행기 publish_news.py 에 붙임 d92483bc
     ("시장 상태판 (미국 · 한국 증시 리포트 오늘 탭 끝 `큰 흐름` — 고점에서 얼마나 내려왔나)", ["market-state/mock_state_detail.html"]),   # 11-29 확정 — A 만(선별표 = 비공개 거시-흐름-지도 0-7) · 발행 설계 승인
