@@ -145,7 +145,7 @@ CSS = """<style>
 .cv-page .cv-post-menu{margin-left:0;}
 .cv-page .cm-submit{background:#fff;border:1px solid #111;color:#111;}   /* 검은 바탕 버튼 금지(목록 버튼만) */
 /* 하루 상한 안내 — 화면 아래 잠깐 뜨는 검은 띠 */
-.cv-toast{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);z-index:1100;width:max-content;max-width:calc(100% - 64px);box-sizing:border-box;margin:0;word-break:keep-all;padding:12px 18px;border-radius:8px;background:#fff;border:2px solid #111;color:#111;font-size:16px;line-height:24px;font-weight:700;text-align:center;box-shadow:0 4px 12px rgba(0,0,0,.08);}   /* 알림창 = 화면 가운데 · 글자만큼 폭 · 흰 바탕 · 2px 외곽선 · 굵게(11-29 사용자: 검은 알림창 대신) */
+.cv-toast{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);z-index:1100;width:max-content;max-width:calc(100% - 64px);box-sizing:border-box;margin:0;word-break:keep-all;padding:18px 27px;border-radius:8px;background:#fff;border:2px solid #111;color:#111;font-size:16px;line-height:24px;font-weight:700;text-align:center;box-shadow:0 4px 12px rgba(0,0,0,.08);}   /* 알림창 = 화면 가운데 · 글자만큼 폭 · 흰 바탕 · 2px 외곽선 · 굵게(11-29 사용자: 검은 알림창 대신) */
 .cv-toast[hidden]{display:none;}
 .comments .cv-text{margin:4px 0 0;font-size:16px;line-height:26px;color:#333;white-space:pre-wrap;word-break:keep-all;overflow-wrap:anywhere;}
 .comments .cv-main .cv-text{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;}
@@ -271,7 +271,7 @@ CSS = """<style>
 .cv-bar-ok{flex:none;margin:0;padding:6px 14px;background:#fff;border:1px solid #111;color:#111;border-radius:8px;font:inherit;font-size:14px;line-height:20px;font-weight:700;cursor:pointer;}
 .cv-bar-ok[disabled]{opacity:.4;cursor:default;}
 .cv-full-body{flex:1;overflow-y:auto;padding:16px 16px 40px;max-width:720px;width:100%;margin:0 auto;box-sizing:border-box;}
-.cv-where{margin:0 0 12px;font-size:14px;line-height:20px;color:#6B7280;}
+.cv-where{margin:0 0 12px;padding-left:5px;font-size:14px;line-height:20px;color:#6B7280;}
 .cv-full input.cv-in,.cv-full textarea.cv-in{display:block;width:100%;box-sizing:border-box;margin:0;padding:11px 12px;background:#fff;border:1px solid #E2E8F0;border-radius:8px;font:inherit;font-size:16px;line-height:26px;color:#333;}
 .cv-full input.cv-in:focus,.cv-full textarea.cv-in:focus{outline:none;border-color:#111;}
 .cv-full ::placeholder{color:#94A3B8;font-weight:400;}
@@ -281,13 +281,14 @@ CSS = """<style>
 [data-win="write"] .cv-frow{font-size:13px;line-height:19px;}   /* 글자 수 · 오늘 남은 댓글 = 종목 카드 `코스피 · 11.27 종가` 13/19(11-29) */
 [data-win="write"] .cv-attach{margin:10px 0 0;}
 [data-win="write"] .cv-bar-ok{padding-right:13px;}   /* `기` 오른쪽 빈 곳 1px — 획 기준 좌우 15.4 맞춤(11-29 실측) */
-.cv-wbar{margin:6px -12px 4px;padding:8px 12px 0;}   /* 위 선 = 글 칸 양 끝까지(11-29) */
-[data-wtabs]{align-self:flex-end;}
-[data-wpick]{margin:0 -12px;padding:0 12px;border-top:1px solid #E2E8F0;}   /* 탭 아래 가로선 = 글 칸 양 끝까지(11-29) */
+.cv-wbar{margin:6px -12px 0;padding:8px 8px 4px 12px;}   /* 오른쪽 8 = 더보기 · 닫기 오른쪽 여백 좁게(11-29) */
+.cv-wbar:has([data-wtabs]:not([hidden])){padding-bottom:0;}   /* 위 선 = 글 칸 양 끝까지(11-29) */
+[data-wtabs]{align-self:flex-end;position:relative;z-index:1;}   /* 선택 밑줄 2px 이 탭 아래 가로선 위에 겹치게 */
+[data-wpick]{margin:-1px -12px 0;padding:0 12px;border-top:1px solid #E2E8F0;}   /* 탭 아래 가로선 = 글 칸 양 끝까지(11-29) */
 .cv-wtools{flex-direction:row !important;align-items:center !important;justify-content:space-between;}
 .cv-wmeta{display:inline-flex;align-items:center;font-family:var(--num);font-size:13px;line-height:19px;color:#7A7A7A;white-space:nowrap;}
 .cv-wmeta i{display:inline-block;width:1px;height:12px;margin:0 8px;background:#E2E8F0;}
-.cv-wmore{flex:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;width:52px;margin:0;padding:2px 0;background:none;border:0;border-left:1px solid #E2E8F0;font:inherit;font-size:13px;line-height:19px;color:#6B7280;cursor:pointer;white-space:nowrap;}   /* 더보기 = 오늘 남은 댓글 13/19 */
+.cv-wmore{flex:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;width:auto;margin:0;padding:2px 0 2px 10px;background:none;border:0;border-left:1px solid #E2E8F0;font:inherit;font-size:13px;line-height:19px;color:#6B7280;cursor:pointer;white-space:nowrap;}   /* 더보기 = 오늘 남은 댓글 13/19 */
 .cv-wmore svg{width:20px;height:20px;}
 .cv-wmore[aria-expanded="true"]{color:#111;}   /* 웃는 얼굴 위 · 더보기 아래 두 줄(11-29) */
 .cv-bar-b{gap:12px;}
