@@ -1,0 +1,487 @@
+/* Newfact 댓글 — experiments/comments/build_board.py 가 목업 CSS 에서 뽑은 파일. 손으로 고치지 말 것 */
+.comments .cv-list{list-style:none;margin:0;padding:0;}
+.comments .cv-item{padding:18px 0;border-top:1px solid #E2E8F0;}
+.comments .cv-list > .cv-item:first-child{border-top:0;}
+.comments .cv-day{padding:14px 0 0;border-top:1px solid #E2E8F0;font-size:14px;line-height:20px;color:#6B7280;}
+.comments .cv-day a{display:inline-flex;align-items:center;gap:4px;color:#6B7280;text-decoration:none;}
+.comments .cv-day svg{width:14px;height:14px;}
+.comments .cv-list > .cv-day:first-child{border-top:0;}
+.comments .cv-day + .cv-item{border-top:0;padding-top:10px;}
+.comments .cv-head{display:flex;align-items:center;gap:7px;min-height:32px;}
+.comments .cv-head .cm-avatar{flex:none;}
+.comments .cv-head .cm-name{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+/* 캐릭터 = 이름 + 왕관(금색 하나, 빨강 · 파랑 X), 이름 · 그림 = 소개 페이지 링크 */
+.cv-char{display:inline-flex;align-items:center;gap:3px;color:#111;text-decoration:none;}
+.cv-char .cv-crown{flex:none;}
+.cv-char-av{display:flex;flex:none;color:inherit;}
+.cv-ch-end{margin:30px 0 0;padding:14px 0 0;border-top:1px solid #E2E8F0;}   /* 마지막 캐릭터 아래 구분선 · 그 아래 신고 안내(11-29) */
+.cv-ch-top{margin:0 0 6px;font-size:16px;line-height:26px;color:#333;word-break:keep-all;}
+.cv-ch{padding:0;margin:30px 0 0;border-top:0;scroll-margin-top:70px;}   /* 구분선 없이 맨 위 문단 ~ 첫 캐릭터 · 캐릭터 사이 30(11-29) */
+.cv-ch:target{background:#FFFBEA;margin:30px -16px 0;padding:12px 16px;border-radius:12px;}
+.cv-ch-name{flex:1;min-width:0;}
+.cv-ch-name b{display:inline-flex;align-items:center;gap:4px;font-size:19px;line-height:28px;color:#111;}
+.cv-ch-name small{display:block;font-size:14px;line-height:20px;color:#6B7280;}
+.cv-ch-sees{display:inline-block;margin:0 0 8px;padding:3px 10px;border-radius:6px;background:#F1F5F9;font-size:14px;line-height:20px;font-weight:700;color:#333;}
+.cv-ch p{margin:-3px 0 0 68px;font-size:16px;line-height:26px;color:#333;word-break:keep-all;}
+.cv-ch-h{margin:12px 0 0;font-size:14px;line-height:20px;font-weight:700;color:#111;}
+.cv-ch-post{display:block;padding:8px 0 0;color:inherit;text-decoration:none;}
+.cv-ch-post small{display:block;font-size:13px;line-height:19px;color:#6B7280;}
+.cv-ch-post b{display:block;font-size:15px;line-height:22px;font-weight:700;color:#111;}
+/* P614 숫자 = Inter: 토론 칸 · 화면 전체 창 글꼴 = 테마 --report-font('AS Num' 맨 앞) · 숫자만 있는 자리 = --num */
+.comments,.cv-full,.cv-page{font-family:var(--report-font);}
+/* P615 날짜 = 가장 작은 글씨 13/19 */
+.comments .cm-date,.cv-pmeta,.cv-rtime{font-family:var(--num);font-size:12px;line-height:18px;font-variant-numeric:normal;}   /* 날짜 · 시각 = 12, 고정폭 숫자 끔(Inter 고정폭은 1 에 받침이 붙어 블로그 숫자와 달라 보임, 11-28 사용자) */
+.comments .cv-react span,.comments .cv-reply span,.cm-count,.cv-lab small,.cv-frow{font-family:var(--num);}
+.cv-mine small{font-size:13px;line-height:19px;}
+.comments .cv-head .cm-date{margin-left:auto;}
+.comments .cv-menu{flex:none;display:flex;align-items:center;justify-content:center;width:32px;height:32px;margin:0 -8px 0 0;padding:0;background:none;border:0;color:#6B7280;cursor:pointer;-webkit-tap-highlight-color:transparent;}
+.comments .cv-main{display:block;margin:2px 0 0 31px;color:inherit;text-decoration:none;}
+.comments .cv-title{font-size:16px;line-height:24px;font-weight:700;color:#111;word-break:keep-all;overflow-wrap:anywhere;}
+/* 목록 한 칸 = 네이버 토론 목록 느낌: 어디 글인지 꼬리표 → 이름 줄 → 큰 제목 → 내용 3줄 → 좋아요 · 싫어요 · 답글 */
+.comments .cv-tag{display:inline-block;margin:0 0 10px;padding:4px 10px;border-radius:6px;background:#F1F5F9;font-size:14px;line-height:20px;font-weight:700;color:#333;}
+.comments .cv-list .cv-main .cv-title{margin:4px 0 0;font-size:16px;line-height:24px;}   /* 종목 카드 이름과 같은 16/24 굵게 */
+.comments .cv-list .cv-main .cv-text{margin:6px 0 0;color:#6B7280;}
+.comments .cv-foot{gap:16px;}
+.comments .cv-react{display:inline-flex;align-items:center;gap:6px;margin:0;padding:4px 0;background:none;border:0;font:inherit;font-size:13px;line-height:20px;color:#333;font-variant-numeric:normal;cursor:pointer;-webkit-tap-highlight-color:transparent;}
+.comments .cv-react svg{width:18px;height:18px;}   /* 아이콘 20 → 18(10% 작게, 11-28) */
+/* 누른 상태 = 좋아요 부드러운 빨강 #EB6F65 · 싫어요 부드러운 파랑 #609CEE(11-29 5% 진하게 → 채도 5% → 다시 채도 10% 더 · 5% 더 진하게, 옛 #ED8E87 · #82B1F0 = 그래프 색과 같았음) 채움 + 숫자 같은 색 굵게(dk.CHART_UP · CHART_DN, 11-27 사용자). 소매 선만 흰색 */
+.comments .cv-react.is-on span{font-weight:700;}
+/* 좋아요 · 싫어요 누를 때(11-28 사용자: 네이버처럼 탁) — 엄지 튀어 오름 · 둘레 퍼짐 · 숫자가 아래에서 올라옴 */
+.comments .cv-react{position:relative;}
+.comments .cv-react svg{transform-origin:50% 70%;}
+.comments .cv-react.is-pop svg{animation:cvPop .45s cubic-bezier(.3,1.6,.5,1);}
+@keyframes cvPop{0%{transform:scale(1) rotate(0)}35%{transform:scale(1.45) rotate(-14deg)}70%{transform:scale(.92) rotate(4deg)}100%{transform:scale(1) rotate(0)}}
+.comments .cv-react.is-pop::after{content:"";position:absolute;left:var(--cx,9px);top:50%;width:6px;height:6px;margin:-3px 0 0 -3px;border-radius:50%;box-shadow:0 -12px 0 #F87171,10px -7px 0 #FBBF24,12px 5px 0 #F87171,0 12px 0 #FBBF24,-12px 5px 0 #F87171,-10px -7px 0 #FBBF24;opacity:0;animation:cvBurst .5s ease-out;}
+@keyframes cvBurst{0%{opacity:1;transform:scale(.3)}100%{opacity:0;transform:scale(1.4)}}
+.comments .cv-react.is-pop span{display:inline-block;animation:cvCount .35s ease-out;}
+.comments .cv-react[data-react="down"].is-pop::after{border-radius:0 50% 50% 50%;box-shadow:0 -12px 0 #609CEE,10px -7px 0 #BFDBFE,12px 5px 0 #609CEE,0 12px 0 #BFDBFE,-12px 5px 0 #609CEE,-10px -7px 0 #BFDBFE;animation:cvDrop .55s ease-out;}   /* 싫어요 = 파란 물방울(11-29) */
+@keyframes cvDrop{0%{opacity:1;transform:rotate(45deg) scale(.3)}100%{opacity:0;transform:translateY(5px) rotate(45deg) scale(1.35)}}
+@keyframes cvCount{0%{transform:translateY(70%);opacity:0}100%{transform:translateY(0);opacity:1}}
+@media (prefers-reduced-motion:reduce){.comments .cv-react.is-pop svg,.comments .cv-react.is-pop span,.comments .cv-react.is-pop::after{animation:none;}}
+.comments .cv-react[data-react="up"].is-on{color:#EB6F65;}
+.comments .cv-react[data-react="up"].is-on svg{fill:#EB6F65;stroke:#EB6F65;}
+.comments .cv-react[data-react="down"].is-on{color:#609CEE;}
+.comments .cv-react[data-react="down"].is-on svg{fill:#609CEE;stroke:#609CEE;}
+/* 캐릭터 그림 = 그림 속 색 원 가장자리(위쪽 0.5px 틈)가 보이지 않게 살짝 키워 원 틀로 자른다 */
+.comments .cm-avatar img,.cv-big-av img{transform:scale(1.06);}
+.comments .cv-react.is-on svg path:last-child{stroke:#fff;}
+/* 글 화면 = 새 페이지 */
+.cv-tbar{justify-content:space-between;}
+.cv-tbar-t{flex:1;min-width:0;display:flex;align-items:center;justify-content:center;gap:2px;font-size:16px;line-height:24px;font-weight:700;color:#111;text-decoration:none;}
+.cv-tbar-t svg{width:16px;height:16px;}
+.cv-page .comments{margin:0;padding:0;border:0;}
+.cv-page .cv-head .cm-date:empty{flex:1;}
+.cv-ptitle{margin:14px 0 0;font-size:22px;line-height:32px;font-weight:700;color:#111;word-break:keep-all;overflow-wrap:anywhere;}
+.cv-pmeta{margin:4px 0 0;color:#7A7A7A;}
+.cv-ptext{margin:18px 0 0;font-size:18px;line-height:30px;color:#333;white-space:pre-wrap;word-break:keep-all;overflow-wrap:anywhere;}
+.cv-big-react{display:flex;justify-content:center;gap:10px;margin:20px 0 0;padding:0 0 20px;border-bottom:1px solid #E2E8F0;}   /* 글 화면 좋아요 · 싫어요 = 가운데 외곽선 상자 둘(11-28 사용자, 네이버 글 화면 참고) */
+.cv-big-react .cv-react{justify-content:center;gap:6px;min-width:80px;padding:10px 14px;border:1px solid #E2E8F0;border-radius:8px;font-size:14px;line-height:20px;}   /* 30% 작게(11-28): 폭 112 → 80 · 높이 46 → 32 → 42(11-29 세로만 +10) */
+.cv-big-react .cv-react svg{width:16px;height:16px;}
+.cv-rbox{padding:8px 12px;border:1px solid #111;border-radius:8px;}
+.cv-rbox .cm-input{border:0 !important;padding:4px 0 !important;min-height:110px;}
+.cv-rbar{display:flex;align-items:center;gap:6px;margin:6px 0 0;padding:8px 0 0;border-top:1px solid #E2E8F0;}
+.cv-rquick{flex:1;min-width:0;display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;}
+.cv-rquick[hidden],.cv-rtabs[hidden]{display:none;}
+.cv-rtabs{flex:1;min-width:0;display:flex;gap:14px;overflow-x:auto;scrollbar-width:none;}
+.cv-rtabs .cv-stk-tab{flex:none;}
+.cv-rpick{margin:8px 0 0;}
+.cv-rpick[hidden]{display:none;}
+.cv-rquick::-webkit-scrollbar{display:none;}
+.cv-rquick button{flex:none;margin:0;padding:2px;background:none;border:0;cursor:pointer;}
+.cv-rmore{flex:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;width:48px;margin:0;padding:2px 0;background:none;border:0;border-left:1px solid #E2E8F0;font:inherit;font-size:11px;line-height:14px;color:#6B7280;cursor:pointer;}
+.cv-rmore svg{width:20px;height:20px;}
+.cv-rmore[aria-expanded="true"]{color:#111;}
+.cv-rquick img{display:block;width:40px;height:40px;object-fit:contain;}
+.cv-rbox [data-rstk] img,.cv-rbox [data-rstk-bot] img{width:64px;height:64px;cursor:pointer;}
+.cv-rbox{position:relative;}
+[data-rtabs]{align-self:flex-end;position:relative;z-index:1;}
+[data-rpick]{margin:-1px -12px 0 !important;padding:0 12px;border-top:1px solid #E2E8F0;}   /* 답글 칸 탭 아래 가로선 = 글쓰기와 같음(11-29) */
+.cv-wbar:has([data-rtabs]:not([hidden])){padding-bottom:0;}
+.cv-me{display:flex;align-items:center;gap:7px;margin:0 0 10px;}
+.comments .cv-fss,.cv-fss{margin:16px 0 0;padding:12px;background:#F3F4F6;border-radius:8px;font-size:14px;line-height:20px;font-weight:400;color:#111;text-align:center;word-break:keep-all;}   /* TOP 버튼 아래 · 굵게 뺌(11-29) */
+.comments .cv-fss a,.comments .cv-fss a:visited,.cv-fss a,.cv-fss a:visited{color:#7C3AED !important;font-weight:400;text-decoration:none;}   /* 보라 · 보통 굵기(11-29, 옛 파랑 굵게) */
+.comments .cv-list>li:last-child{border-bottom:1px solid #E2E8F0;}   /* 맨 마지막 댓글 아래 구분선(11-29) */
+.post-nav:has(+ .cv-fss){border-bottom:0 !important;margin-top:20px !important;padding-bottom:0 !important;}   /* 신고 띠 위 구분선 없음 · TOP 위 40 → 20 (11-29) */
+.post-nav + .cv-fss{margin-top:8px !important;}   /* TOP 아래 ~ 신고 띠 28 → 8 */
+.cv-fss-go{display:inline-flex;margin:0 0 0 2px;color:#9AA4B2;vertical-align:-1px;}.cv-fss-go svg{width:12px;height:12px;}
+.comments a.cv-me-link,.comments a.cv-me-link:visited{color:inherit !important;text-decoration:none;}
+.comments a.cv-me-av{display:inline-flex;text-decoration:none;}
+.comments .cv-me .cm-name{font-weight:700;}   /* 내 계정 이름 굵게(11-29) */
+.comments .cv-me-set{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;margin:0 0 0 -3px;padding:0;background:none;border:0;color:#6B7280;cursor:pointer;}
+.comments .cv-me-set svg{width:14px;height:14px;}
+.comments .cv-myprof,.comments .cv-myprof:visited{margin-left:auto;padding:5px 11px;border-radius:8px;background:#fff;border:1px solid #111;color:#111 !important;font-size:13px;line-height:19px;font-weight:700;text-decoration:none;}
+.cv-page .comments .cv-rlist .cv-text{margin:6px 0 0 31px;}   /* 답글도 댓글 목록처럼 캐릭터 자리(31) 비움(11-29) */
+.cv-page .comments .cv-rlist .cv-stk,.cv-page .comments .cv-rlist .cv-stock{margin-left:31px;}
+.cv-page .comments .cv-pop,.cv-page .comments .cv-hidden{margin-left:0;}
+.cv-rtime{margin:6px 0 0;color:#7A7A7A;}
+.cv-page .comments .cv-rlist .cv-foot{margin:4px 0 0 31px;}
+.cv-page .cv-post-menu{margin-left:0;}
+.cv-page .cm-submit{background:#fff;border:1px solid #111;color:#111;}   /* 검은 바탕 버튼 금지(목록 버튼만) */
+.cv-page .cm-cancel{margin:0;padding:8px 20px;background:#fff;border:1px solid #E2E8F0;border-radius:8px;font:inherit;font-size:16px;line-height:24px;font-weight:400;color:#6B7280;cursor:pointer;}   /* 취소 = 약하게(알림창 아니요와 같은 꼴, 11-29) */
+/* 하루 상한 안내 — 화면 아래 잠깐 뜨는 검은 띠 */
+.cv-toast{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);z-index:1100;width:max-content;max-width:calc(100% - 64px);box-sizing:border-box;margin:0;word-break:keep-all;padding:18px 27px;border-radius:24px;background:#fff;border:3px solid #111;color:#111;font-size:16px;line-height:24px;font-weight:700;text-align:center;box-shadow:0 8px 24px rgba(0,0,0,.18);}
+/* 알림창 = 모서리 24(알약형 999 → 12 → 24) · 움직임 C 좌우로 흔들림 확정(11-29) — A · B · D 는 쓰지 않음(되돌릴 때 대비로 남김) — 가운데 자리(translate -50%) 를 keyframes 안에서 같이 쓴다 */
+@keyframes tA{from{opacity:0;transform:translate(-50%,-50%) scale(.9);}to{opacity:1;transform:translate(-50%,-50%) scale(1);}}
+@keyframes tB{from{opacity:0;transform:translate(-50%,calc(-50% + 16px));}to{opacity:1;transform:translate(-50%,-50%);}}
+@keyframes tC{0%{opacity:0;transform:translate(-50%,-50%);}15%{opacity:1;}30%{transform:translate(calc(-50% - 8px),-50%);}45%{transform:translate(calc(-50% + 8px),-50%);}60%{transform:translate(calc(-50% - 5px),-50%);}75%{transform:translate(calc(-50% + 5px),-50%);}100%{opacity:1;transform:translate(-50%,-50%);}}
+@keyframes tD{0%{opacity:0;transform:translate(-50%,-50%) scale(.7);}60%{opacity:1;transform:translate(-50%,-50%) scale(1.06);}80%{transform:translate(-50%,-50%) scale(.97);}100%{transform:translate(-50%,-50%) scale(1);}}
+@keyframes tOut{from{opacity:1;}to{opacity:0;}}
+.cv-toast.is-in.ta-a{animation:tA .2s ease-out;}.cv-toast.is-in.ta-b{animation:tB .25s ease-out;}.cv-toast.is-in.ta-c{animation:tC .45s ease-out;}.cv-toast.is-in.ta-d{animation:tD .4s ease-out;}
+.cv-toast.is-out{animation:tOut .2s ease-in forwards;}
+.cv-tdemo{margin:24px 0 0;padding:12px;border:1px dashed #CBD5E1;border-radius:8px;}.cv-tdemo p{margin:0 0 8px;font-size:13px;line-height:19px;color:#6B7280;}.cv-tdemo div{display:flex;flex-wrap:wrap;gap:6px;}
+.cv-tdemo button{margin:0;padding:6px 12px;background:#fff;border:1px solid #E2E8F0;border-radius:8px;font:inherit;font-size:14px;line-height:20px;color:#111;cursor:pointer;}.cv-tdemo button.is-on{border-color:#111;font-weight:700;}   /* 알림창 = 화면 가운데 · 글자만큼 폭 · 흰 바탕 · 2px 외곽선 · 굵게(11-29 사용자: 검은 알림창 대신) */
+.cv-toast[hidden]{display:none;}
+.cv-toast .tc{flex:none;display:flex;align-items:center;justify-content:center;width:80px;height:80px;margin:0 10px 0 0;}   /* 캐릭터 자리 = 80 네모 하나로 같게 → 캐릭터 있는 알림창 높이 모두 같음(11-29) */
+.cv-toast .tc img{display:block;margin:0;object-fit:contain;}   /* 캐릭터 크기 = 댓글 글 속 스티커와 같음(80, 몸이 꽉 찬 컷 72 · 68) */
+.cv-toast .tc img[data-k="down_noear"]{transform:translateY(-10px);}   /* 그림 칸 위 29% 가 비어 아래로 처져 보임 → 10 올려 가운데 */
+.cv-toast:has(.tc){display:flex;align-items:center;padding:10px 27px 10px 20px;}   /* 캐릭터 위아래 여백 20 → 10(11-29) */
+.cv-toast .tt{text-align:center;}
+.cv-toast.is-multi .tt{text-align:left;}
+.cv-toast.is-multi3:has(.tc){padding-top:17px;padding-bottom:18px;}   /* 세 줄 이상 알림창 = 세로 +15(11-29, 좋아요 30번 안내) */   /* 두 줄 이상 = 왼쪽 정렬(11-29) */
+.cv-toast .tc:has(img[data-k="up_buy"]){margin-left:-16px;}   /* 상승이 왼쪽 빈 곳 반으로(테두리 안 ~ 몸 33 → 17), 오른쪽 그대로(11-29) */
+.cv-toast .tc:has(img[data-k="mid_clap"]){margin-left:-14px;}   /* 분석이 왼쪽 28 → 14 · 하락이는 그대로 */
+.cv-tdlg-wrap{position:fixed;inset:0;z-index:1090;}   /* 버튼 있는 알림창 = 누를 때까지 떠 있음 · 바깥을 누르면 닫힘(11-29) */
+.cv-tdlg-wrap[hidden]{display:none;}
+.cv-tdlg.cv-toast{text-align:left;padding:35px 47px 35px 40px;}   /* 로그인 창 = 위아래 30 → 35(창 10 크게) · 좌우 +20(11-29) */
+.cv-tdlg .tc,.cv-tdlg .tt{position:relative;top:-5px;}
+.cv-trules .cv-tbody{flex:0 0 100%;margin:14px 0 0;font-size:14px;line-height:20px;font-weight:400;color:#333;text-align:left;word-break:keep-all;}   /* 운영 원칙 창 본문 = 창 전체 폭 · 보통 굵기(11-29) */
+.cv-trules .cv-tbody ul{margin:0;padding:0;list-style:none;}.cv-trules .cv-tbody li{display:flex;align-items:flex-start;gap:7px;margin:2px 0 0;}
+.cv-trules .cv-tbody li::before{content:'';flex:none;width:2px;height:2px;margin-top:9px;border-radius:50%;background:currentColor;}   /* 글머리표 = 블로그 점(dk.dot_li 14px 글 2px · 첫 줄 가운데) — 테마가 ul 점을 지워 안 보이던 것(11-29 사용자) */
+.cv-trules .cv-tbody p{margin:10px 0 0;}.cv-trules .cv-tbody .cv-tsub{margin-top:6px;font-size:13px;line-height:19px;color:#6B7280;}
+.cv-trules .cv-tbody a{color:#7C3AED;text-decoration:none;}   /* 캐릭터 · 문장 묶음 5 위로(11-29) */
+.cv-tdlg.cv-toast{flex-wrap:wrap;}
+.cv-tdlg .tt{flex:1 1 0;min-width:0;}   /* 문장은 캐릭터 옆에 남고 길면 줄바꿈 */
+.cv-tdlg .cv-tbtns{flex:0 0 100%;margin-top:16px;}
+.cv-tdlg.tdv-one{padding-left:20px;padding-right:20px;}.cv-tdlg.tdv-one .tt{white-space:nowrap;}   /* 시안 배치 1 — 좌우 20 으로 390 에서 한 줄 */
+.cv-tdlg.tdv-mid{justify-content:center;padding-left:40px;padding-right:40px;}.cv-tdlg.tdv-mid .tc,.cv-tdlg.tdv-mid .tc:has(img){width:80px;margin:0 8px 0 -9px;}   /* 묶음 가운데는 몸 기준 — 그림 칸 빈 곳 · 상승이 왼쪽 당김 없앰, 그림 속 투명 9 만큼 당김(up_tablet 80, 몸 ~ 글자 17) */
+.cv-tdlg.tdv-mid .tt{flex:0 0 auto;width:max-content;text-align:left;}   /* 두 줄을 직접 나눠 글자 덩어리 폭 = 긴 줄 → 캐릭터 + 문장 묶음이 카드 정가운데(11-29) */   /* 시안 배치 2 — 캐릭터 · 문장 묶음을 가운데 */
+.cv-tdlg.tbA .cv-tyes,.cv-tdlg.tbB .cv-tyes{padding:11px 14px 11px 15px;border-width:1px;}   /* 1px 꼴 · 왼쪽 +1(`기` 오른쪽 빈 곳 맞춤) */
+.cv-tdlg.tdv-mid.tdv-rdel .tc,.cv-tdlg.tdv-mid.tdv-rdel .tc:has(img){margin-right:16px;}   /* 답글 지우기 창 = 캐릭터 ~ 글 8 → 16(11-29 사용자 +8) */
+.cv-tdlg.tbB .cv-tno{background:#F3F4F6;border-color:#F3F4F6;}   /* 버튼 줄 = 캐릭터 · 문장 아래 창 전체 폭(작은 폰 360 에서 넘침 막기) */
+.cv-tbtns{display:flex;gap:8px;margin:12px 0 0;}
+.cv-tbtns button{flex:1;margin:0;padding:11px 14px;border-radius:8px;background:#fff;font:inherit;font-size:15px;line-height:22px;cursor:pointer;white-space:nowrap;}   /* 버튼 높이 46 — 누르기 쉽게(11-29) */
+.cv-tbtns .cv-tno{border:1px solid #E2E8F0;color:#6B7280;font-weight:400;}   /* 아니요 = 약하게 */
+.cv-tbtns .cv-tyes{padding:10px 13px 10px 14px;border:2px solid #111;color:#111;font-weight:700;}   /* 왼쪽 +1 = `기` 오른쪽 빈 곳 1px 맞춤(11-29 실측 좌 24.3 · 우 25.3) */   /* 실행 = 진하게(2px · 굵게) */
+.cv-tbtns button:focus:not(:focus-visible){outline:none;}   /* 열릴 때 자동 포커스의 파란 테두리 숨김(키보드로 옮길 때만 보임) */
+.cv-toast .tt a{margin-left:10px;color:#7C3AED;font-weight:700;text-decoration:none;white-space:nowrap;}
+.comments .cv-text{margin:4px 0 0;font-size:16px;line-height:26px;color:#333;white-space:pre-wrap;word-break:keep-all;overflow-wrap:anywhere;}
+.comments .cv-main .cv-text{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;}
+.comments .cv-hidden{margin:0;font-size:14px;line-height:20px;color:#94A3B8;}   /* P620 아바타 원 옆 한 줄 */
+.comments .cm-avatar.is-hidden{background:#CBD5E1;color:#fff;}
+.comments .cm-avatar.is-hidden svg{width:14px;height:14px;display:block;}
+.comments .cv-foot{display:flex;align-items:center;margin:8px 0 0 31px;}
+.comments .cv-reply{display:inline-flex;align-items:center;gap:6px;padding:4px 8px 4px 0;color:#333;text-decoration:none;font-size:13px;line-height:20px;font-weight:700;font-variant-numeric:normal;-webkit-tap-highlight-color:transparent;}
+.comments .cv-reply.has{color:#333;}
+.comments .cv-reply svg{width:18px;height:18px;}
+.comments .cv-reply span,.comments .cv-react span{font-weight:400;}
+.comments .cv-pop{margin:6px 0 0;padding:12px;border:0;border-radius:8px;background:#F3F4F6;}   /* 연한 회색 바탕 · 외곽선 없음(기준 상자와 같은 회색) · 왼쪽 31(아바타 자리 비움) → 0 = 본문 폭 꽉(11-28 사용자) */
+/* 신고 상자 = 왼쪽 칸(제목 → 그 아래 신고하기) · 오른쪽 칸(이유 칩). 칩은 제목 칸을 넘지 않고 오른쪽 칸 안에서 줄바꿈 */
+.comments .cv-pop:has(.cv-chips){display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:auto 1fr;column-gap:12px;row-gap:10px;align-items:start;}
+.comments .cv-pop:has(.cv-chips) .cv-pop-h{grid-column:1;grid-row:1;display:flex;align-items:center;gap:4px;white-space:nowrap;padding:6px 0 0;}   /* 왼쪽 여백 = 상자 안쪽 12 하나(오른쪽과 같게, 11-28) */
+.comments .cv-pop-h svg{flex:none;width:16px;height:16px;}
+.comments .cv-pop:has(.cv-chips) .cv-chips{grid-column:2;grid-row:1 / span 2;margin:0 0 0 10px;justify-content:flex-start;}
+.comments .cv-pop:has(.cv-chips) [data-report-send]{grid-column:1;grid-row:2;align-self:start;justify-self:start;margin:0;padding:6px 14px;background:#fff;border:1px solid #888;border-radius:8px;color:#111;font:inherit;font-size:14px;line-height:20px;font-weight:700;cursor:pointer;}
+.comments .cv-pop:has(.cv-chips) [data-report-send]:hover{border-color:#111;}   /* 늘 진한 테두리 · 진한 글자(흐리게 하지 않음) — 이유 없이 누르면 안내 띠 */
+.comments .cv-pop .cv-done{grid-column:1 / -1;}
+/* 신고 상자 시안(11-28) — 이유 두 줄 고정: 1줄 개인정보 · 거짓 정보 · 시세 조종 의심 / 2줄 리딩방 · 광고 · 욕설 · 비방 · 기타.
+   A = 제목 → 이유 두 줄 → 신고하기(아래) · B = 제목 줄 오른쪽에 신고하기 → 이유 두 줄 */
+.comments .cv-pop.rp{display:block;}
+.comments .rp .rp-head{display:flex;align-items:center;justify-content:space-between;gap:8px;}
+.comments .rp .cv-pop-h{display:flex;align-items:center;gap:4px;white-space:nowrap;}
+.comments .rp-row{display:flex;flex-wrap:wrap;gap:6px;}
+.comments .rp-chips{margin:10px 0 0;}
+.comments .rp-row + .rp-row{margin-top:6px;}
+.comments .rp [data-report-send]{margin:0;padding:6px 14px;background:#fff;border:1px solid #888;border-radius:8px;color:#111;font:inherit;font-size:14px;line-height:20px;font-weight:700;cursor:pointer;}
+.comments .cv-pop.rp-a{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:12px;row-gap:10px;align-items:start;}
+.comments .rp-a .cv-pop-h{grid-column:1;grid-row:1;padding:6px 0 0;}
+.comments .rp-a [data-report-send]{grid-column:1;grid-row:2;justify-self:start;}
+.comments .rp-a .rp-chips{grid-column:2;grid-row:1 / span 2;margin:0;}
+.comments .rp-note{margin:6px 0 0;font-size:14px;line-height:20px;color:#6B7280;}
+.comments .rp-btns{display:flex;justify-content:flex-end;gap:8px;margin:12px 0 0;}
+.comments .rp [data-report-go]{margin:0;padding:6px 14px;background:#fff;border:1px solid #111;border-radius:8px;color:#111;font:inherit;font-size:14px;line-height:20px;font-weight:700;cursor:pointer;}
+.comments .rp .rp-cancel{margin:0;padding:6px 14px;background:#fff;border:1px solid #B5BAC0;border-radius:8px;color:#6B7280;font:inherit;font-size:14px;line-height:20px;font-weight:700;cursor:pointer;}
+.comments .cv-pop[hidden]{display:none;}
+.comments .cv-pop-h{font-size:14px;line-height:20px;font-weight:700;color:#111;}
+.comments .cv-chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 12px;}
+.comments .cv-chip{padding:5px 12px;border:1px solid #E2E8F0;border-radius:16px;background:#fff;font:inherit;font-size:14px;line-height:22px;color:#6B7280;cursor:pointer;-webkit-tap-highlight-color:transparent;}
+.comments .cv-chip.is-on{border-color:#111;color:#111;font-weight:700;}
+.comments .cv-done{margin:0;font-size:14px;line-height:20px;color:#6B7280;}
+/* 안내 상자 — 주의 색(노랑 안내 상자 dk.notice 와 같은 바탕 · 테두리), 느낌표 아이콘 + 14/20 */
+.comments .cv-guard{display:flex;align-items:flex-start;gap:6px;margin:14px 0 4px;padding:9px 11px;background:#FFF8E1;border:1px solid #F9E6B5;border-radius:8px;font-size:13px;line-height:19px;color:#333;word-break:keep-all;}   /* P619 = 자료 늦음 상자(dk.report_stamp late)와 같은 꼴 */
+.comments .cv-guard svg{flex:none;width:14px;height:14px;margin-top:2px;color:currentColor;}
+/* 이전 댓글 더 보기 · 로그인 버튼 = 페이지 이동 버튼(R.out_btn)의 글자 14/20 굵게 · 안쪽 8 12 · 높이 38. 아이콘 없음 */
+.comments .cm-more,.comments .cm-login{padding:8px 12px;font-size:14px;line-height:20px;}
+/* 글 화면 */
+.comments .cv-back{display:inline-flex;align-items:center;gap:6px;margin:14px 0 6px;padding:6px 0;color:#111;text-decoration:none;font-size:14px;line-height:20px;font-weight:700;}
+.comments .cv-back svg{width:16px;height:16px;}
+.comments .cv-post{padding:8px 0 18px;border-bottom:1px solid #E2E8F0;}
+.comments .cv-post .cv-title{margin:8px 0 0;font-size:19px;line-height:28px;}
+.comments .cv-post .cv-text{margin:14px 0 0;}
+.comments .cv-post .cv-pop{margin-left:0;}
+.comments .cv-count{margin:18px 0 10px;font-size:16px;line-height:24px;font-weight:700;color:#111;}
+.comments .cv-fake{display:block;width:100%;box-sizing:border-box;margin:0;padding:11px 12px;background:#fff;border:1px solid #CBD5E1;border-radius:8px;font:inherit;font-size:16px;line-height:26px;color:#94A3B8;text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent;}
+.comments .cv-rlist .cv-item{padding:14px 0;}
+.comments .cv-rlist .cv-text{margin:4px 0 0 31px;}
+.comments [data-rform][hidden]{display:none;}
+.comments .cm-left{font-size:14px;line-height:20px;color:#7A7A7A;}
+.comments .cm-count-row{display:flex;align-items:center;gap:10px;}
+/* 쓰기 동그란 버튼 — 화면 오른쪽 아래 고정. 기본 버튼 꼴 */
+.cv-fab{position:fixed;right:16px;bottom:84px;z-index:900;display:flex;align-items:center;justify-content:center;width:56px;height:56px;padding:0;border:1px solid #111;border-radius:50%;background:#fff;color:#111;box-shadow:0 2px 10px rgba(0,0,0,.16);cursor:pointer;-webkit-tap-highlight-color:transparent;}
+.cv-fab[hidden]{display:none;}
+.cv-fab svg{width:24px;height:24px;}
+/* 창 — 테마 팝업(.rt-pop*) 틀 그대로, 짧은 창 폭 400 */
+.cv-win .rt-pop-box{max-width:400px;}
+.cv-win::before{content:"";position:fixed;left:0;right:0;top:-100px;bottom:-100px;background:rgba(15,23,42,.45);}
+/* 제목 아래 선 = 테마 .rt-pop-head::after 하나(우리 border-bottom 을 겹쳐 두 줄이던 것 뺌, 11-28) */
+.cv-win .cv-win-body{padding:26px 20px 20px;font-size:18px;line-height:26px;color:#333;word-break:keep-all;overflow-y:auto;}
+.cv-btns{display:flex;justify-content:flex-end;gap:8px;margin:24px 0 0;}   /* 창 안 버튼(11-28 사용자) = 오른쪽에 작게 · 15/22 · 안쪽 6 16 — 창 폭을 나눠 꽉 채우지 않음 */
+.cv-btns button{flex:none;margin:0;padding:6px 16px;border-radius:8px;font:inherit;font-size:15px;line-height:22px;font-weight:700;cursor:pointer;-webkit-tap-highlight-color:transparent;}
+.cv-no{background:#fff;border:1px solid #B5BAC0;color:#6B7280;}   /* 물러서는 버튼 = 회색 글자 · 회색 테두리(앞으로 가는 버튼 검정과 대비) */
+.cv-yes{background:#fff;border:1px solid #111;color:#111;}
+.cv-write input,.cv-write textarea{display:block;width:100%;box-sizing:border-box;margin:0;padding:11px 12px;background:#fff;border:1px solid #E2E8F0;border-radius:8px;font:inherit;font-size:16px;line-height:26px;color:#333;}
+.cv-write input{margin:0 0 8px;font-weight:700;color:#111;}
+.cv-write textarea{min-height:128px;resize:none;}
+.cv-write input:focus,.cv-write textarea:focus{outline:none;border-color:#111;}
+.cv-write ::placeholder{color:#94A3B8;font-weight:400;}
+.cv-write .cv-row{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:8px 0 0;font-size:14px;line-height:20px;color:#7A7A7A;}
+.cv-write .cv-send{margin:0;padding:8px 24px;background:#fff;border:1px solid #111;color:#111;border-radius:8px;font:inherit;font-size:16px;line-height:24px;font-weight:700;cursor:pointer;}
+.cv-write .cv-send[disabled]{opacity:.4;cursor:default;}
+.cv-err{margin:8px 0 0;font-size:14px;line-height:20px;color:#B91C1C;}
+.cv-err[hidden],.cv-nick[hidden],[data-wform][hidden]{display:none;}
+.cv-nick-p{margin:0 0 12px;font-size:16px;line-height:26px;color:#333;}
+.cv-nick-row{display:flex;gap:6px;}
+.cv-write .cv-nick-row input{margin:0;font-weight:400;}
+.cv-nick-msg{margin:8px 0 0;font-size:14px;line-height:20px;color:#B91C1C;}
+.cv-nick-msg[hidden]{display:none;}
+/* 스티커(우리 캐릭터) · 종목 카드 — 글 · 답글 안 */
+.comments .cv-stk{display:block;width:96px;height:96px;margin:8px 0 0;object-fit:contain;}
+.comments .cv-rlist .cv-stk{margin-left:31px;}
+/* 문장 속 스티커 — 글자 줄 안에 그림. 줄 높이는 그림만큼 늘어난다 */
+.cv-stk-in{display:inline-block;width:80px;height:80px;margin:2px 2px;vertical-align:bottom;object-fit:contain;}
+/* 스티커 줄 — 문장 줄과 따로 한 줄(글 위 · 글 아래). 비면 안 보임 */
+.cv-stk-row{display:block;line-height:0;}
+.cv-stk-row:empty{display:none;}
+/* 글쓰기 내용 상자 = 위 스티커 줄 → 글자 칸 → 아래 스티커 줄. 테두리는 상자가 갖는다. 스티커를 누르면 빠진다 */
+.cv-full .cv-edbox{padding:6px 12px;border:1px solid #E2E8F0;border-radius:8px;}
+.cv-full .cv-edbox:focus-within{border-color:#111;}
+.cv-full .cv-edbox .cv-ed{min-height:220px;padding:5px 0;border:0;border-radius:0;}
+.cv-edbox .cv-stk-row img{cursor:pointer;}
+.cv-stock{display:block;margin:10px 0 0;padding:12px;border:1px solid #E2E8F0;border-radius:10px;background:#fff;color:inherit;text-decoration:none;}
+.comments .cv-rlist .cv-stock{margin-left:31px;}
+.cv-stock-top{display:flex;align-items:center;gap:0;}
+.cv-stock-name{min-width:0;flex:1;}
+.cv-stock-name b{display:block;font-size:16px;line-height:24px;font-weight:700;color:#111;}
+.cv-stock-name span{display:block;font-size:13px;line-height:19px;color:#6B7280;}
+.cv-stock-px{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap;}
+.comments a.cv-stock,.comments a.cv-stock:visited,.comments a.cv-char-av{color:#111 !important;}   /* 본문 안 테마 링크 색(파랑) 막기 */
+.cv-stock-px b{display:block;font-size:15px;line-height:22px;font-weight:700;color:#111;}
+.cv-stock-px span{display:flex;align-items:center;justify-content:flex-end;gap:2px;font-size:14px;line-height:20px;font-weight:700;}
+.cv-stock svg.cv-spark{display:block;width:100%;height:48px;margin:8px 0 0;}
+.cv-stock-note{margin:6px 0 0;font-family:var(--num);font-size:12px;line-height:18px;color:#7A7A7A;text-align:right;}   /* `11.18 종가` = 날짜와 같은 12 · 오른쪽(11-28) */
+/* 화면 전체 창 — 글쓰기 · 프로필 설정 · 내 프로필. 위 줄 = 닫기 네모 32 · 제목 · (오른쪽) 끝내기 버튼 */
+.cv-full{position:fixed;left:0;right:0;top:0;bottom:0;z-index:1000;display:flex;flex-direction:column;background:#fff;}
+.cv-full[hidden]{display:none;}
+.cv-bar{flex:none;display:flex;align-items:center;gap:10px;min-height:56px;padding:0 16px;border-bottom:1px solid #E2E8F0;}
+.cv-bar-x{flex:none;display:flex;align-items:center;justify-content:center;width:32px;height:32px;padding:0;border:1px solid #E2E8F0;border-radius:8px;background:#fff;color:#111;cursor:pointer;text-decoration:none;}
+.cv-bar-x svg{width:14px;height:14px;}
+.cv-bar-t{flex:1;min-width:0;font-size:19px;line-height:28px;font-weight:700;color:#111;}
+.cv-bar-ok{flex:none;margin:0;padding:6px 14px;background:#fff;border:1px solid #111;color:#111;border-radius:8px;font:inherit;font-size:14px;line-height:20px;font-weight:700;cursor:pointer;}
+.cv-bar-ok[disabled]{opacity:.4;cursor:default;}
+.cv-full-body{flex:1;overflow-y:auto;padding:16px 16px 40px;max-width:720px;width:100%;margin:0 auto;box-sizing:border-box;}
+.cv-where{margin:0 0 12px;padding-left:5px;font-size:14px;line-height:20px;color:#6B7280;}
+.cv-full input.cv-in,.cv-full textarea.cv-in{display:block;width:100%;box-sizing:border-box;margin:0;padding:11px 12px;background:#fff;border:1px solid #E2E8F0;border-radius:8px;font:inherit;font-size:16px;line-height:26px;color:#333;}
+.cv-full input.cv-in:focus,.cv-full textarea.cv-in:focus{outline:none;border-color:#111;}
+.cv-full ::placeholder{color:#94A3B8;font-weight:400;}
+.cv-full input.cv-title-in{font-weight:700;color:#111;margin-bottom:5px;}   /* 제목 ~ 글 칸 5(11-29) */
+.cv-full textarea.cv-in{min-height:180px;resize:none;}
+.cv-tools{display:flex;flex-direction:column;align-items:flex-start;gap:6px;margin:16px 0 8px;}   /* 글 아래(11-28) · 종목 붙이기 위 · 스티커 아래 두 줄(11-29) */
+[data-win="write"] .cv-frow{font-size:13px;line-height:19px;}   /* 글자 수 · 오늘 남은 댓글 = 종목 카드 `코스피 · 11.27 종가` 13/19(11-29) */
+[data-win="write"] .cv-attach{margin:10px 0 0;}
+[data-win="write"] .cv-bar-ok{padding-right:13px;}   /* `기` 오른쪽 빈 곳 1px — 획 기준 좌우 15.4 맞춤(11-29 실측) */
+.cv-wbar{margin:6px -12px 0;padding:8px 8px 4px 12px;}   /* 오른쪽 8 = 더보기 · 닫기 오른쪽 여백 좁게(11-29) */
+.cv-wbar:has([data-wtabs]:not([hidden])){padding-bottom:0;}   /* 위 선 = 글 칸 양 끝까지(11-29) */
+[data-wtabs]{align-self:flex-end;position:relative;z-index:1;}   /* 선택 밑줄 2px 이 탭 아래 가로선 위에 겹치게 */
+[data-wpick]{margin:-1px -12px 0;padding:0 12px;border-top:1px solid #E2E8F0;}   /* 탭 아래 가로선 = 글 칸 양 끝까지(11-29) */
+.cv-wtools{flex-direction:row !important;align-items:center !important;justify-content:space-between;}
+.cv-wmeta{display:inline-flex;align-items:center;font-family:var(--num);font-size:13px;line-height:19px;color:#7A7A7A;white-space:nowrap;}
+.cv-wmeta i{display:inline-block;width:1px;height:12px;margin:0 8px;background:#E2E8F0;}
+.cv-wmore{flex:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;width:45px;box-sizing:border-box;margin:0;padding:2px 0 2px 10px;background:none;border:0;border-left:1px solid #E2E8F0;font:inherit;font-size:13px;line-height:19px;color:#6B7280;cursor:pointer;white-space:nowrap;}   /* 더보기 = 오늘 남은 댓글 13/19 */
+.cv-wmore svg{width:20px;height:20px;}   /* 폭 45 = `더보기` 기준, `닫기` 도 같은 폭(11-29) */
+.cv-wmore[aria-expanded="true"]{color:#111;}   /* 웃는 얼굴 위 · 더보기 아래 두 줄(11-29) */
+.cv-bar-b{gap:12px;}
+.cv-bar-x.cv-bar-back{width:36px;height:36px;}   /* = 테마 .pr-back */
+.cv-bar-x.cv-bar-back svg{width:20px;height:20px;}
+.cv-full .cv-terr{margin:0 0 6px;}
+.cv-stk-menu{position:absolute;z-index:5;display:flex;gap:4px;padding:4px;background:#fff;border:1px solid #E2E8F0;border-radius:8px;box-shadow:0 2px 8px rgba(15,23,42,.12);}
+.cv-stk-menu button{margin:0;padding:4px 10px;background:#fff;border:1px solid #E2E8F0;border-radius:6px;font:inherit;font-size:14px;line-height:20px;font-weight:700;color:#111;cursor:pointer;}
+.cv-stk-menu button.is-del{color:#B91C1C;}
+.cv-edbox{position:relative;}
+.cv-stk-row img.is-sel{outline:2px solid #111;outline-offset:2px;border-radius:8px;}
+.cv-tool{display:inline-flex;align-items:center;gap:6px;margin:0;padding:6px 12px;background:#fff;border:1px solid #E2E8F0;border-radius:8px;font:inherit;font-size:14px;line-height:20px;font-weight:700;color:#111;cursor:pointer;-webkit-tap-highlight-color:transparent;}
+.cv-tool.is-on{border-color:#111;}
+.cv-tool svg{width:16px;height:16px;}
+.cv-panel{margin:0 0 8px;padding:12px;border:1px solid #E2E8F0;border-radius:10px;background:#F8FAFC;}
+.cv-panel[hidden]{display:none;}
+/* 스티커 칸 — 흰 바탕 · 줄 없음 · 캐릭터 탭(테마 .tab 과 같은 밑줄 탭). 누르면 글쓴 자리에 바로 들어가고 칸은 열린 채(여러 개 연속) */
+.cv-panel.is-stk{padding:0;border:0;border-radius:0;background:#fff;}
+.cv-stk-tabs{display:flex;border-bottom:1px solid #E2E8F0;}
+.cv-ava-tabs{padding-left:13px;}   /* 프로필 그림 탭 첫 글자 = 별명 입력 글자 · 느낌표 세로선(11-29), 아래 선은 칸 끝까지 */
+.cv-stk-tab{display:flex;flex-direction:column;margin:0;padding:8px 14px 0;background:none;border:0;font:inherit;font-size:16px;line-height:24px;font-weight:400;color:#6B7280;cursor:pointer;-webkit-tap-highlight-color:transparent;}
+.cv-stk-tab:first-child{padding-left:0;}
+.cv-stk-tab::after{content:"";display:block;height:2px;margin-top:8px;background:transparent;}
+.cv-stk-tab[aria-selected="true"]{font-weight:700;color:#111;}
+.cv-stk-tab[aria-selected="true"]::after{background:#111;}
+.cv-stk-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;max-height:296px;overflow-y:auto;padding:8px 0;}
+.cv-stk-grid[hidden]{display:none;}
+.cv-stk-pick{display:flex;align-items:center;justify-content:center;height:72px;padding:4px;border:0;border-radius:8px;background:#fff;cursor:pointer;-webkit-tap-highlight-color:transparent;}
+.cv-stk-pick:active{background:#F1F5F9;}
+.cv-stk-pick img{display:block;width:62px;height:62px;object-fit:contain;}
+/* 내용 칸 = 글자와 스티커가 섞이는 칸 */
+.cv-full .cv-ed{min-height:180px;padding:11px 12px;border:1px solid #E2E8F0;border-radius:8px;font-size:16px;line-height:26px;color:#333;white-space:pre-wrap;word-break:keep-all;overflow-wrap:break-word;}
+.cv-full .cv-ed:focus{outline:none;border-color:#111;}
+.cv-full .cv-ed:empty::before{content:attr(data-ph);color:#94A3B8;}
+.is-typed .cv-ed:empty::before{content:none;}
+.cv-sym-row{display:flex;align-items:center;width:100%;margin:0;padding:9px 0;background:none;border:0;border-top:1px solid #E2E8F0;font:inherit;font-size:16px;line-height:24px;color:#111;text-align:left;cursor:pointer;}
+.cv-sym-row:first-of-type{border-top:0;}
+.cv-sym-row small{margin-left:auto;font-size:14px;color:#6B7280;}
+.cv-attach{position:relative;margin:0 0 8px;}
+.cv-attach[hidden]{display:none;}
+.cv-attach .cv-stk{width:96px;height:96px;margin:0;}
+.cv-attach .cv-stock{margin:0;}
+.cv-attach-x{position:absolute;top:-8px;right:-8px;display:flex;align-items:center;justify-content:center;width:24px;height:24px;padding:0;border:1px solid #E2E8F0;border-radius:50%;background:#fff;color:#111;cursor:pointer;}
+.cv-attach-x svg{width:10px;height:10px;}
+.cv-frow{display:flex;align-items:center;justify-content:space-between;margin:8px 0 0;font-size:14px;line-height:20px;color:#7A7A7A;}
+/* 프로필 */
+.cv-lab{display:flex;align-items:center;gap:8px;margin:20px 0 8px;font-size:16px;line-height:24px;font-weight:700;color:#111;}
+.cv-lab small{margin-left:auto;font-size:14px;font-weight:400;color:#7A7A7A;font-variant-numeric:tabular-nums;}
+.cv-reroll{display:inline-flex;align-items:center;gap:4px;margin:0;padding:3px 10px;background:#fff;border:1px solid #E2E8F0;border-radius:16px;font:inherit;font-size:14px;line-height:20px;font-weight:400;color:#111;cursor:pointer;}
+.cv-reroll svg{width:14px;height:14px;}
+.cv-hint{margin:6px 0 0;font-size:14px;line-height:20px;color:#6B7280;}
+.cv-hint.cv-hint-i{display:flex;align-items:flex-start;gap:4px;margin:6px 0 0 13px;font-size:13px;line-height:19px;color:#6B7280;word-break:keep-all;}   /* 프로필 설정 안내 = 입력 글자 세로선 13 · 느낌표 · 13/19(dk.excl_note 꼴, 11-29) */
+.cv-hint-i .ic{flex:none;display:flex;align-items:center;height:19px;}
+.cv-hint.cv-hint-i.is-bad{color:#B91C1C;}
+.cv-hint-i .tx{word-break:keep-all !important;overflow-wrap:normal !important;}   /* 단어 중간 줄바꿈 막기 */
+.cv-hint-end{margin:20px 0 0;padding:14px 0 0;border-top:1px solid #E2E8F0;}.cv-hint-end .cv-hint-i{margin-top:0;}
+.cv-hint.is-bad{color:#B91C1C;}
+.cv-big-av{display:block;width:72px;height:72px;margin:8px auto 0;border-radius:50%;overflow:hidden;}
+.cv-big-av img{display:block;width:100%;height:100%;}
+/* 프로필 그림 고르기 — 스티커 칸과 같은 밑줄 탭(동물 · 일반) · 4 × 3 · 원 48 · 고른 그림 = 검은 테두리 2 */
+.cv-ava-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;padding:12px 0 0;}
+.cv-ava-grid[hidden]{display:none;}
+.cv-ava-pick{display:flex;align-items:center;justify-content:center;height:56px;margin:0;padding:0;border:0;background:none;cursor:pointer;-webkit-tap-highlight-color:transparent;}
+.cv-ava-pick img{display:block;width:48px;height:48px;border-radius:50%;box-sizing:border-box;border:2px solid transparent;}
+.cv-ava-pick.is-on img{border-color:#111;}
+.cv-prof{display:flex;align-items:center;gap:12px;}
+.cv-prof-name{flex:1;min-width:0;font-size:19px;line-height:28px;font-weight:700;color:#111;}
+.cv-prof .cv-big-av{flex:none;width:56px;height:56px;margin:0;}
+.cv-prof-box{padding:10px 0 18px;border-bottom:1px solid #E2E8F0;}   /* 캐릭터 위 16 → 26(+10, 11-29 사용자) · 프로필 ~ 내 글 사이 구분선(11-29 사용자) */
+.cv-mine-top{display:flex;align-items:baseline;justify-content:space-between;gap:12px;}   /* 어느 글 왼쪽 · 쓴 날짜 시각 오른쪽(11-29 사용자) */
+.cv-mine-top small{display:block;}
+.cv-mine-top small.cv-mine-where{display:inline-block;padding:2px 8px;border-radius:6px;background:#F3F4F6;font-size:12px;line-height:18px;color:#4B5563;}   /* 어느 글 = 라벨(외곽선 없는 회색 면, 11-29) */.cv-mine-when{flex:none;font-family:var(--num);font-size:12px;line-height:18px;}
+.cv-mine-text{display:-webkit-box;margin:4px 0 0;font-size:16px;line-height:26px;color:#333;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;word-break:keep-all;overflow-wrap:anywhere;}   /* 쓴 글 두 줄까지 · 넘으면 … */
+.comments .cv-mine-foot{display:flex;align-items:center;gap:16px;margin:18px 0 0;}   /* 쓴 글 ~ 반응 줄 8 → 18(+10, 11-29) · 반응 줄 = 왼쪽 세로 기준선(들임 없음) */
+.comments .cv-mine-foot .cv-react,.comments .cv-mine-foot .cv-reply{display:inline-flex;align-items:center;gap:6px;margin:0;padding:0;font-size:13px;line-height:20px;font-weight:400;color:#333;cursor:inherit;}   /* 셋 다 같은 높이 · 같은 글자 = 숫자 한 줄 */
+.comments .cv-mine-foot svg{flex:none;display:block;width:18px;height:18px;}
+.comments svg.cv-bub,.cc-foot svg.cv-bub{width:22px;height:22px;margin:0 -2px;stroke-width:1.28;}   /* 댓글 화면 말풍선 전부 = 엄지 18 옆 22(그림이 칸의 77% 라 +2 단계) · 좌우 −2 로 숫자 간격 그대로 · 선 = 엄지와 같은 실제 1.28px (11-29 사용자: 내 프로필 것을 일괄) */
+.cv-prof-intro{margin:2px 0 0;font-size:16px;line-height:24px;color:#333;}   /* 별명 바로 아래 붙임(11-29) */
+.cv-prof-nm{flex:1;min-width:0;}
+.cv-bar-ok.cv-bar-edit{box-sizing:border-box;height:36px;padding:7px 12px;border-color:#B5BAC0;}   /* 프로필 편집 = 제목 줄 오른쪽 · 뒤로 버튼과 같은 높이 36(11-29) */
+.cv-edit{flex:none;display:block;box-sizing:border-box;margin:0;padding:6px 12px;background:#fff;border:1px solid #B5BAC0;border-radius:8px;font:inherit;font-size:14px;line-height:20px;font-weight:700;color:#111;text-align:center;cursor:pointer;}
+.cv-mine-h{margin:28px 0 0;padding:0 0 8px;border-bottom:1px solid #E2E8F0;font-size:16px;line-height:24px;font-weight:700;color:#111;}
+.cv-mine{display:block;padding:16px 0;border-bottom:1px solid #E2E8F0;color:inherit;text-decoration:none;}
+.cv-mine small{display:block;color:#6B7280;}
+.cv-mine b{display:block;margin:7px 0 0;font-size:16px;line-height:24px;font-weight:700;color:#111;}
+.cv-rules{margin:0;padding:0;list-style:none;}
+.cv-rules li{display:flex;align-items:flex-start;gap:7px;margin:0 0 11px;padding-left:7px;font-size:19px;line-height:28px;color:#333;}
+.cv-rules li::before{content:"";flex:none;width:3px;height:3px;margin-top:12px;border-radius:50%;background:#111;}
+.cv-rules-sub{margin:15px 0 0;font-size:13px;line-height:19px;color:#6B7280;}
+.comments .cv-edited{margin-left:4px;font-family:var(--report-font);}   /* 수정됨 = 날짜와 같은 크기 · 색(11-29) */
+.comments .cv-item:has(.cv-pop-mine){position:relative;}
+.comments .cv-pop.cv-pop-mine{position:absolute;right:0;z-index:6;display:flex;flex-direction:column;min-width:112px;margin:0;padding:4px 0;background:#fff;border:1px solid #111;border-radius:8px;box-shadow:0 2px 8px rgba(15,23,42,.12);}   /* 테두리 진하게 #111 = 답글 쓰기 칸과 같은 선(11-29 사용자) · 내 글 점 세 개 = 오른쪽 드롭다운(아래로 밀어 펼치지 않음, 11-29 사용자) */
+.comments .cv-pop.cv-pop-mine[hidden]{display:none;}
+.comments .cv-pop-mine .cm-btn{display:flex;align-items:center;gap:8px;width:100%;margin:0;padding:12px 16px;background:none;border:0;border-radius:0;font:inherit;font-size:16px;line-height:24px;font-weight:400;color:#111;text-align:left;cursor:pointer;}
+.comments .cv-pop-mine .cm-btn + .cm-btn{border-top:1px solid #E2E8F0;}
+.comments .cv-pop-mine .cm-btn.is-del{color:#B91C1C;}
+.comments .cv-pop-mine .cm-btn svg{flex:none;width:18px;height:18px;}   /* 앞 아이콘 = 연필 · 휴지통, 글자색 그대로(11-29 사용자) */
+.cv-redit textarea{display:block;width:100%;box-sizing:border-box;min-height:96px;margin:6px 0 0;padding:10px 12px;border:1px solid #E2E8F0;border-radius:8px;font:inherit;font-size:16px;line-height:24px;color:#333;resize:vertical;}
+.cv-redit .cm-foot-btns{display:flex;justify-content:flex-end;gap:8px;margin:8px 0 0;}
+.cv-redit .cm-cancel{margin:0;padding:8px 20px;background:#fff;border:1px solid #E2E8F0;border-radius:8px;font:inherit;font-size:16px;line-height:24px;color:#6B7280;cursor:pointer;}
+.cv-redit .cm-submit{margin:0;padding:8px 20px;background:#fff;border:1px solid #111;border-radius:8px;font:inherit;font-size:16px;line-height:24px;font-weight:700;color:#111;cursor:pointer;}
+.cv-rules-link{margin:12px 0 0;font-size:13px;line-height:19px;}
+.cv-rules-link a{color:#6B7280;text-decoration:none;}
+.rl-h{margin:28px 0 8px;font-size:20px;line-height:26px;font-weight:700;color:#111;}   /* 폰에선 테마 .post-body h2 20/26 이 덮음 — 그 값으로 맞춰 적음(발행 페이지와 같게) */
+.rl-h:first-of-type{margin-top:28px;}   /* 맨 위 제목 줄 아래 ~ `글과 답글` 8 → 28(+20, 11-29 사용자) */
+.rl-page .cv-rules li{font-size:16px;line-height:26px;}
+.rl-page .cv-rules li::before{margin-top:11px;}
+.rl-page ul.cv-rules{padding-left:5px;}   /* 테마 .post-body ul 20 → 5 = 블릿 왼쪽 15 좁게(11-29 사용자, 운영 원칙 페이지만) */
+.rl-page .cv-rules-sub{margin:4px 0 0 12px;}   /* 회색 안내 왼쪽 = 블릿 세로선(5 + li 안쪽 7 = 12, 11-29 사용자) */
+.rl-page .rl-tel a{color:#7C3AED;text-decoration:none;}
+.cv-rules-sub a{color:#6B7280;text-decoration:underline;text-underline-offset:3px;}
+/* 스티커 크기 고르기 — 몸이 크게 든 컷만 10 · 15% 작게(STK_SHRINK) */
+.comments .cv-stk[src$="c_up_walk.webp"],.comments .cv-stk[src$="c_down_shrug.webp"],.comments .cv-stk[src$="c_down_thumb.webp"],.comments .cv-stk[src$="c_down_grumpy.webp"],.comments .cv-stk[src$="c_down_frown.webp"],.comments .cv-stk[src$="c_down_sulky.webp"],.comments .cv-stk[src$="c_mid_caution.webp"],.comments .cv-stk[src$="c_mid_eat.webp"],.comments .cv-stk[src$="c_mid_workout.webp"],.comments .cv-stk[src$="c_mid_music.webp"],.comments .cv-stk[src$="c_mid_photo.webp"]{width:86px;height:86px;}
+.cv-stk-in[src$="c_up_walk.webp"],.cv-stk-in[src$="c_down_shrug.webp"],.cv-stk-in[src$="c_down_thumb.webp"],.cv-stk-in[src$="c_down_grumpy.webp"],.cv-stk-in[src$="c_down_frown.webp"],.cv-stk-in[src$="c_down_sulky.webp"],.cv-stk-in[src$="c_mid_caution.webp"],.cv-stk-in[src$="c_mid_eat.webp"],.cv-stk-in[src$="c_mid_workout.webp"],.cv-stk-in[src$="c_mid_music.webp"],.cv-stk-in[src$="c_mid_photo.webp"]{width:72px;height:72px;}
+.cv-stk-pick img[src$="c_up_walk.webp"],.cv-stk-pick img[src$="c_down_shrug.webp"],.cv-stk-pick img[src$="c_down_thumb.webp"],.cv-stk-pick img[src$="c_down_grumpy.webp"],.cv-stk-pick img[src$="c_down_frown.webp"],.cv-stk-pick img[src$="c_down_sulky.webp"],.cv-stk-pick img[src$="c_mid_caution.webp"],.cv-stk-pick img[src$="c_mid_eat.webp"],.cv-stk-pick img[src$="c_mid_workout.webp"],.cv-stk-pick img[src$="c_mid_music.webp"],.cv-stk-pick img[src$="c_mid_photo.webp"]{width:56px;height:56px;}
+.cc-stk[src$="c_up_walk.webp"],.cc-stk[src$="c_down_shrug.webp"],.cc-stk[src$="c_down_thumb.webp"],.cc-stk[src$="c_down_grumpy.webp"],.cc-stk[src$="c_down_frown.webp"],.cc-stk[src$="c_down_sulky.webp"],.cc-stk[src$="c_mid_caution.webp"],.cc-stk[src$="c_mid_eat.webp"],.cc-stk[src$="c_mid_workout.webp"],.cc-stk[src$="c_mid_music.webp"],.cc-stk[src$="c_mid_photo.webp"]{width:50px;height:50px;}
+.comments .cv-stk[src$="c_up_sweat.webp"],.comments .cv-stk[src$="c_up_panic.webp"],.comments .cv-stk[src$="c_up_buy.webp"],.comments .cv-stk[src$="c_up_chicken.webp"],.comments .cv-stk[src$="c_up_surprised.webp"],.comments .cv-stk[src$="c_down_calm.webp"],.comments .cv-stk[src$="c_down_happy.webp"],.comments .cv-stk[src$="c_mid_thanks.webp"],.comments .cv-stk[src$="c_mid_explain.webp"],.comments .cv-stk[src$="c_mid_think.webp"],.comments .cv-stk[src$="c_mid_clap.webp"],.comments .cv-stk[src$="c_mid_stretch.webp"]{width:82px;height:82px;}
+.cv-stk-in[src$="c_up_sweat.webp"],.cv-stk-in[src$="c_up_panic.webp"],.cv-stk-in[src$="c_up_buy.webp"],.cv-stk-in[src$="c_up_chicken.webp"],.cv-stk-in[src$="c_up_surprised.webp"],.cv-stk-in[src$="c_down_calm.webp"],.cv-stk-in[src$="c_down_happy.webp"],.cv-stk-in[src$="c_mid_thanks.webp"],.cv-stk-in[src$="c_mid_explain.webp"],.cv-stk-in[src$="c_mid_think.webp"],.cv-stk-in[src$="c_mid_clap.webp"],.cv-stk-in[src$="c_mid_stretch.webp"]{width:68px;height:68px;}
+.cv-stk-pick img[src$="c_up_sweat.webp"],.cv-stk-pick img[src$="c_up_panic.webp"],.cv-stk-pick img[src$="c_up_buy.webp"],.cv-stk-pick img[src$="c_up_chicken.webp"],.cv-stk-pick img[src$="c_up_surprised.webp"],.cv-stk-pick img[src$="c_down_calm.webp"],.cv-stk-pick img[src$="c_down_happy.webp"],.cv-stk-pick img[src$="c_mid_thanks.webp"],.cv-stk-pick img[src$="c_mid_explain.webp"],.cv-stk-pick img[src$="c_mid_think.webp"],.cv-stk-pick img[src$="c_mid_clap.webp"],.cv-stk-pick img[src$="c_mid_stretch.webp"]{width:53px;height:53px;}
+.cc-stk[src$="c_up_sweat.webp"],.cc-stk[src$="c_up_panic.webp"],.cc-stk[src$="c_up_buy.webp"],.cc-stk[src$="c_up_chicken.webp"],.cc-stk[src$="c_up_surprised.webp"],.cc-stk[src$="c_down_calm.webp"],.cc-stk[src$="c_down_happy.webp"],.cc-stk[src$="c_mid_thanks.webp"],.cc-stk[src$="c_mid_explain.webp"],.cc-stk[src$="c_mid_think.webp"],.cc-stk[src$="c_mid_clap.webp"],.cc-stk[src$="c_mid_stretch.webp"]{width:48px;height:48px;}
+.comments .cv-stk[src$="c_up_sweat.webp"],.comments .cv-stk[src$="c_up_panic.webp"],.comments .cv-stk[src$="c_up_buy.webp"],.comments .cv-stk[src$="c_up_chicken.webp"],.comments .cv-stk[src$="c_up_surprised.webp"],.comments .cv-stk[src$="c_down_calm.webp"],.comments .cv-stk[src$="c_down_happy.webp"],.comments .cv-stk[src$="c_mid_thanks.webp"],.comments .cv-stk[src$="c_mid_explain.webp"],.comments .cv-stk[src$="c_mid_think.webp"],.comments .cv-stk[src$="c_mid_clap.webp"],.comments .cv-stk[src$="c_mid_stretch.webp"],.comments .cv-stk[src$="c_up_walk.webp"],.comments .cv-stk[src$="c_down_shrug.webp"],.comments .cv-stk[src$="c_down_thumb.webp"],.comments .cv-stk[src$="c_down_grumpy.webp"],.comments .cv-stk[src$="c_down_frown.webp"],.comments .cv-stk[src$="c_down_sulky.webp"],.comments .cv-stk[src$="c_mid_caution.webp"],.comments .cv-stk[src$="c_mid_eat.webp"],.comments .cv-stk[src$="c_mid_workout.webp"],.comments .cv-stk[src$="c_mid_music.webp"],.comments .cv-stk[src$="c_mid_photo.webp"]{margin-top:13px;}
+.cv-stk-in[src$="c_up_sweat.webp"],.cv-stk-in[src$="c_up_panic.webp"],.cv-stk-in[src$="c_up_buy.webp"],.cv-stk-in[src$="c_up_chicken.webp"],.cv-stk-in[src$="c_up_surprised.webp"],.cv-stk-in[src$="c_down_calm.webp"],.cv-stk-in[src$="c_down_happy.webp"],.cv-stk-in[src$="c_mid_thanks.webp"],.cv-stk-in[src$="c_mid_explain.webp"],.cv-stk-in[src$="c_mid_think.webp"],.cv-stk-in[src$="c_mid_clap.webp"],.cv-stk-in[src$="c_mid_stretch.webp"],.cv-stk-in[src$="c_up_walk.webp"],.cv-stk-in[src$="c_down_shrug.webp"],.cv-stk-in[src$="c_down_thumb.webp"],.cv-stk-in[src$="c_down_grumpy.webp"],.cv-stk-in[src$="c_down_frown.webp"],.cv-stk-in[src$="c_down_sulky.webp"],.cv-stk-in[src$="c_mid_caution.webp"],.cv-stk-in[src$="c_mid_eat.webp"],.cv-stk-in[src$="c_mid_workout.webp"],.cv-stk-in[src$="c_mid_music.webp"],.cv-stk-in[src$="c_mid_photo.webp"]{margin-top:7px;}
+
+/* 글 아래 댓글 카드 — 흰 상자 · 모서리 12 · 옅은 그림자. 2개 이상이면 좌우로 밀기(옆 카드 끝이 살짝 보임) */
+.cc-track{display:flex;gap:10px;margin:14px -16px 0;padding:2px 16px 6px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;-webkit-overflow-scrolling:touch;}
+.cc-track::-webkit-scrollbar{display:none;}
+.cc-card{flex:0 0 calc(100% - 36px);box-sizing:border-box;min-width:0;padding:14px 16px 12px;border:1px solid #E2E8F0;border-radius:12px;background:#fff;box-shadow:0 1px 6px rgba(15,23,42,.06);color:inherit;text-decoration:none;scroll-snap-align:center;-webkit-tap-highlight-color:transparent;}
+.cc-one .cc-card{flex-basis:100%;}
+.cc-head{display:flex;align-items:center;gap:7px;min-height:24px;}
+.cc-head .cm-name{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:14px;line-height:20px;}
+.cc-date{margin-left:auto;flex:none;font-family:var(--num);font-size:12px;line-height:18px;color:#7A7A7A;font-variant-numeric:normal;}
+.cc-title{margin:8px 0 0;font-size:16px;line-height:24px;font-weight:700;color:#111;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.cc-new{display:inline-block;margin:0 5px 0 0;padding:0 5px;border-radius:4px;background:#DD0000;color:#fff;font-family:var(--num);font-size:11px;line-height:17px;font-weight:700;vertical-align:2px;}
+.cc-text{margin:4px 0 0;font-size:14px;line-height:22px;color:#6B7280;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.cc-foot{display:flex;align-items:center;gap:16px;margin:12px 0 0;font-family:var(--num);font-size:13px;line-height:20px;color:#333;font-variant-numeric:normal;}
+.cc-foot span{display:inline-flex;align-items:center;gap:6px;}
+.cc-foot svg{width:18px;height:18px;}
+.cc-row{display:flex;align-items:center;gap:10px;}
+.cc-body{flex:1;min-width:0;}
+.cc-stk{flex:none;width:56px;height:56px;margin:6px 0 0;object-fit:contain;}
+.cc-dots{display:flex;justify-content:center;gap:6px;margin:10px 0 0;}
+.cc-dot{width:6px;height:6px;padding:0;border:0;border-radius:50%;background:#CBD5E1;cursor:pointer;}
+.cc-dot.is-on{background:#333;}
+/* 점 아래 `댓글 더 보기` = 페이지 이동 버튼 꼴(흰 바탕 · 회색 테두리 · 14/20 굵게) */
+.cc-more{display:block;margin:14px 0 0;padding:8px 12px;border:1px solid #B5BAC0;border-radius:8px;background:#fff;font-size:14px;line-height:20px;font-weight:700;color:#111;text-align:center;text-decoration:none;}
+/* 댓글 화면 — 종목 그래프 */
+.cc-chart{margin:0 0 8px;}
+/* 그래프 위 가격 머리 — 코드 · 시장 13 회색 → 이름 19 굵게 → 종가 30 굵게 → 전날 대비 16 증감 색 → 날짜 13 회색 */
+.cc-px{margin:0 0 7px;padding-left:6px;font-family:var(--num);color:#111;}
+.cc-px-one{font-size:19px;line-height:28px;font-weight:700;font-variant-numeric:tabular-nums;}
+.cc-px-one b{font-family:var(--report-font);}
+.cc-px-one > span{margin:0 4px;}
+.cc-px-one .cc-px-c{font-size:17px;}
+.cc-px-one .cc-px-big{font-size:28px;line-height:36px;font-weight:700;}   /* 종목 가격 = 크게 */
+.cc-px-one .cc-px-big small{margin-left:1px;font-family:var(--report-font);font-size:19px;font-weight:700;}
+.cc-days{display:flex;justify-content:space-between;padding:0 10px 6px;font-family:var(--num);font-size:13px;line-height:19px;color:#6B7280;font-variant-numeric:tabular-nums;}   /* 그래프 안 아래 날짜 = 가장 작은 글씨 */   /* 등락 = 종가보다 2 작게 */
+.cc-banner{display:block;width:100%;height:auto;margin:0;border-radius:8px;}   /* 아래 여백은 cc-after-card 20 하나로(11-28) */
+.cc-px-sub{font-size:13px;line-height:19px;color:#6B7280;}
+.cc-px-name{margin:2px 0 0;font-family:var(--report-font);font-size:19px;line-height:28px;font-weight:700;}
+.cc-px-now{margin:2px 0 0;font-size:30px;line-height:38px;font-weight:700;font-variant-numeric:tabular-nums;}
+.cc-px-now small{margin-left:2px;font-family:var(--report-font);font-size:19px;font-weight:700;}
+.cc-px-chg{font-size:16px;line-height:24px;font-weight:700;font-variant-numeric:tabular-nums;}
+.cc-px-day{margin:6px 0 0;font-size:13px;line-height:19px;color:#6B7280;font-variant-numeric:tabular-nums;}
+.cc-page .cc-page-h{margin:18px 0 0;padding-left:6px;font-size:16px;line-height:24px;font-weight:700;color:#111;}
+
+/* 댓글 보기 화면 공통 기준(11-28) = Newfact 기사 댓글 보기에서 다듬은 값. 종목 · 리포트 · 시황 · Hot Issue · 증시 전망 · 기사 모두 같다 */
+.cc-page .cc-page-h{margin-top:4px;}                     /* `댓글 n` 위 18 → 9 → 4 */
+.cc-page .cc-page-h .cc-n{font-weight:400;}              /* 숫자는 굵게 빼기 */
+.cc-page .cv-guard{margin:5px 0 9px !important;background:none !important;border:1px solid #E2E8F0 !important;}   /* 위 14 → 7 → 5 · 아래(첫 댓글까지) 14 → 9 · 회색 면 빼고 회색 외곽선만 */
+.cc-page .cv-list .cv-main .cv-title{margin-top:1px;}    /* 이름 줄 ~ 제목 4 → 3 → 1 */
+.cc-page .cv-list .cv-main .cv-text{margin-top:4px;line-height:24px;color:#454C55;}   /* 제목 아래 6 → 4 · 행간 26 → 25 → 24(16px 글자 = 짝수 행간, 11-28) · 글자 #6B7280 → #606773 → #565D68 → #4D545E → #454C55(10%씩 네 번 진하게) */
+.cc-page [data-cmore]{margin:8px 0 0;}
+.cc-page [data-cmore].is-open .acc-chev{transform:rotate(180deg);}
+/* 종목 댓글 보기 맨 위(11-28) — 가격 28 → 26 → 22 → 20(오후 사용자), 전날 대비 17 그대로 */
+.cc-px-one .cc-px-big{font-size:20px;line-height:28px;}
+/* `댓글 n` 바로 위가 외곽선 있는 카드 · 그래프 · 배너 그림인 화면(종목 · 리포트 · Hot Issue · 증시 전망 · 시황) = 위 끝 ~ `댓글 n` 20 (11-28, 시황 11-28).
+   기사(사진)만 예외 = 공통값 4. 위 카드의 아래 여백은 0 으로 두고 이 20 하나로 잰다 */
+.cc-page.cc-after-card{margin-top:0;}
+.cc-page.cc-after-card .cc-page-h{margin-top:20px;}
