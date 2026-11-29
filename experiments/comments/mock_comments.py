@@ -425,7 +425,7 @@ CSS = """<style>
 .comments .cv-mine-foot{display:flex;align-items:center;gap:16px;margin:18px 0 0;}   /* 쓴 글 ~ 반응 줄 8 → 18(+10, 11-29) · 반응 줄 = 왼쪽 세로 기준선(들임 없음) */
 .comments .cv-mine-foot .cv-react,.comments .cv-mine-foot .cv-reply{display:inline-flex;align-items:center;gap:6px;margin:0;padding:0;font-size:13px;line-height:20px;font-weight:400;color:#333;cursor:inherit;}   /* 셋 다 같은 높이 · 같은 글자 = 숫자 한 줄 */
 .comments .cv-mine-foot svg{flex:none;display:block;width:18px;height:18px;}
-.comments .cv-mine-foot .cv-reply svg{width:22px;height:22px;margin:0 -2px;stroke-width:1.28;}   /* 말풍선 18 → 20 → 22(11-29 사용자 +10% 두 번) · 좌우 −2 로 숫자 간격 그대로 · 선 굵기 = 엄지와 같은 실제 1.28px(엄지 1.7 × 18/24) */
+.comments .cv-mine-foot .cv-reply svg{width:22px;height:22px;margin:0 -2px;stroke-width:1.28;position:relative;top:-1px;}   /* 말풍선 18 → 20 → 22(11-29 사용자 +10% 두 번) · 좌우 −2 로 숫자 간격 그대로 · 선 굵기 = 엄지와 같은 실제 1.28px · 1 위로(11-29 사용자)(엄지 1.7 × 18/24) */
 .cv-prof-intro{margin:2px 0 0;font-size:16px;line-height:24px;color:#333;}   /* 별명 바로 아래 붙임(11-29) */
 .cv-prof-nm{flex:1;min-width:0;}
 .cv-bar-ok.cv-bar-edit{box-sizing:border-box;height:36px;padding:7px 12px;border-color:#B5BAC0;}   /* 프로필 편집 = 제목 줄 오른쪽 · 뒤로 버튼과 같은 높이 36(11-29) */
