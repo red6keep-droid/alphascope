@@ -675,7 +675,7 @@
   ];
   var RQUICK = ['up_hello', 'down_hello', 'mid_hello', 'up_surprised', 'down_happy', 'mid_thanks', 'mid_clap', 'up_cry'];
   var NICK_A = ['느긋한', '꾸준한', '침착한', '용감한', '성실한', '든든한', '신중한', '씩씩한'], NICK_B = ['개미', '장기투자자', '배당수집가', '분할매수러', '차트탐험가', '적립왕', '가계부장', '공부벌레'];
-  var AVA_TABS = [['동물', 'a'], ['히어로', 'p'], ['음식', 'f'], ['식물', 'g']];
+  var AVA_TABS = [['히어로', 'p'], ['동물', 'a'], ['식물', 'g'], ['음식', 'f']];   // 탭 순서 = 목업(11-29 밤)
   // 자주 쓴 스티커 줄 = 최근 쓴 순(이 기기에 저장) — 없으면 기본 줄
   function recent() { try { var a = JSON.parse(localStorage.getItem('nf-stk-recent') || 'null'); if (Array.isArray(a) && a.length) return a.filter(function (k) { return /^[a-z]+_[a-z]+$/.test(k); }).slice(0, 8); } catch (e) {} return RQUICK.slice(); }
   function pushRecent(k) { var a = recent().filter(function (x) { return x !== k; }); a.unshift(k); try { localStorage.setItem('nf-stk-recent', JSON.stringify(a.slice(0, 8))); } catch (e) {} }
@@ -694,6 +694,7 @@
     var rest = lead ? text.slice(lead[0].length) : text;
     return { top: lead ? toks(lead[0]) : [], body: rest.replace(/\[:[a-z]+_[a-z]+:\]/g, ' ').replace(/[ \t]{2,}/g, ' ').trim(), bot: toks(rest) };
   }
+  function blank(t) { return !String(t || '').replace(/[\s\u00a0\u200b-\u200d\u2060\ufeff]/g, ''); }   // 폰 입력기가 남기는 빈 줄 · 보이지 않는 칸도 빈 것으로
   function tokens(row) { return qa('img', row).map(function (x) { return '[:' + x.getAttribute('data-k') + ':]'; }).join(''); }
   function stkEl(k, cls) { var im = D.createElement('img'); if (cls) im.className = cls; im.src = IMG + 'stickers/c_' + k + '.webp'; im.alt = ''; im.setAttribute('data-k', k); if (cls) { im.width = 80; im.height = 80; } im.title = '누르면 위로 · 아래로 · 삭제'; return im; }
   // 스티커 작은 메뉴 — 위로(글 위 줄) · 아래로(글 아래 줄) · 삭제
@@ -824,8 +825,8 @@
       qk.insertBefore(html(quickBtn('wq', k)), qk.firstChild); while (qa('[data-wq]', qk).length > 8) qk.removeChild(qk.lastChild);
       var im = stkEl(k, 'cv-stk-in');
       var before = 'x';
-      if (wrange) { var r = D.createRange(); r.selectNodeContents(wa); r.setEnd(wrange.startContainer, wrange.startOffset); before = r.toString(); }
-      ((!wa.textContent.trim() || !before.trim()) ? stop : sbot).appendChild(im);   // 글이 없거나 커서가 글 맨 앞이면 위 줄
+      if (wrange && wa.contains(wrange.startContainer)) { try { var r = D.createRange(); r.selectNodeContents(wa); r.setEnd(wrange.startContainer, wrange.startOffset); before = r.toString(); } catch (e) {} }
+      (!blank(wa.textContent) && !blank(before) ? sbot : stop).appendChild(im);   // 글이 없거나(빈 줄 · <br> · 보이지 않는 칸만 있어도) 커서가 글 맨 앞이면 위 줄
       im.addEventListener('click', function (e) { e.stopPropagation(); stkMenu(im, box, stop, sbot, chk); });
       chk();
     }
@@ -1014,7 +1015,7 @@
         pushRecent(k);
         var qk = q('[data-rquick]', f), old = q('[data-rq="' + k + '"]', qk); if (old) qk.removeChild(old);
         qk.insertBefore(html(quickBtn('rq', k)), qk.firstChild); while (qa('[data-rq]', qk).length > 8) qk.removeChild(qk.lastChild);
-        addStk(k, (!ta.value.trim() || ta.selectionStart === 0) ? rt : rb);   // 글이 없거나 커서가 맨 앞이면 위 줄
+        addStk(k, (blank(ta.value) || blank(ta.value.slice(0, ta.selectionStart || 0))) ? rt : rb);   // 글이 없거나 커서 앞이 비었으면 위 줄
         cnt();
       } else if ((b = e.target.closest('[data-rtab]'))) {
         var i = b.getAttribute('data-rtab'); qa('[data-rtab]', f).forEach(function (x) { x.setAttribute('aria-selected', String(x === b)); }); qa('[data-rgrid]', f).forEach(function (g) { g.hidden = g.getAttribute('data-rgrid') !== i; });
@@ -1093,6 +1094,7 @@
   D.addEventListener('click', function (e) { qa('.cv-pop-mine').forEach(function (m) { if (!m.contains(e.target)) m.hidden = true; }); });
   // 좋아요 · 싫어요 — 누른 것을 다시 누르면 취소 · 다른 쪽을 누르면 바꿈. 하루 30번(취소는 돌려주지 않음)
   function react(b, id, it) {
+    if (it && isMine(it)) { say('내 글에는 좋아요 · 싫어요를 누를 수 없습니다.', 'info'); return; }   // 서버도 막는다(400 self) — 부르지 않고 바로 안내
     var dir = b.getAttribute('data-react'), was = (ME.reacts || {})[id] || null, v = was === dir ? null : dir;
     if (v && ME.left && ME.left.reacts <= 0) { say(REACT_MSG, 'info'); return; }
     var wrap = b.parentNode, btn = function (d) { return q('[data-react="' + d + '"]', wrap); };

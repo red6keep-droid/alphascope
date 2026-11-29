@@ -461,6 +461,17 @@ CSS = """<style>
 .rl-page .cv-rules-sub{margin:4px 0 0 12px;}   /* 회색 안내 왼쪽 = 블릿 세로선(5 + li 안쪽 7 = 12, 11-29 사용자) */
 .rl-page .rl-tel a{color:#7C3AED;text-decoration:none;}
 .cv-rules-sub a{color:#6B7280;text-decoration:underline;text-underline-offset:3px;}
+/* 11-29 밤 실제 시험 뒤 — 내 프로필 글 · 댓글 탭 · 빈 칸 안내 · 불러오는 중 */
+.cv-prof-tabs{margin:20px 0 0;}
+.cv-mine-ptitle{display:block;margin:7px 0 0;font-size:14px;line-height:20px;color:#6B7280;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}   /* 내 댓글 = 어느 글에 단 것인지 원래 글 제목(회색 한 줄) */
+.cv-mine-r .cv-mine-text{margin-top:4px;}
+.cv-empty{display:block;margin:4px 0 0;}   /* 빈 칸 안내 = 확정된 댓글 0 카드(손 흔드는 하락이)와 같은 꼴 */
+[data-ppanel] .cv-empty{margin:24px 0 0;}
+.cv-loading{display:flex;justify-content:center;padding:56px 0;}   /* 불러오는 중 = 블로그 이동 표시(#nav-veil)와 같은 흰 원 + 로고 + 도는 줄, 화면을 덮지 않고 제목 줄 아래 */
+.cv-loading span{position:relative;display:flex;align-items:center;justify-content:center;width:56px;height:56px;border-radius:50%;background:#fff;box-shadow:0 2px 10px rgba(0,0,0,.14),0 0 0 1px rgba(0,0,0,.04);}
+.cv-loading span::after{content:"";position:absolute;inset:-4px;border-radius:50%;border:3px solid transparent;border-top-color:#DD0000;border-right-color:#111;animation:cvSpin .9s linear infinite;}
+.cv-loading svg{display:block;width:30px;height:28px;}
+@keyframes cvSpin{to{transform:rotate(360deg);}}
 </style>"""
 
 LOGO = ('<svg viewBox="0 0 313 286" width="14" height="13" aria-hidden="true"><path d="M313 134L164.968 286H35L189.03 134H313Z" fill="#DD0000"/>'
@@ -487,7 +498,7 @@ REASONS = ("리딩방 · 광고", "욕설 · 비방", "개인정보", "거짓 �
 ME = "주린이탈출"
 # 프로필 그림 24종 — cut_avatars.py 가 output/avatars/ 에 자른다.
 # 처음엔 회원마다 자동 배정(목록이 한 그림으로 도배되지 않게) · 내 프로필에서 바꾼다. 서버엔 번호만(a01 · p07).
-AVA_TABS = [("동물", "a"), ("히어로", "p"), ("음식", "f"), ("식물", "g")]   # 음식 f01~f12 · 식물 g01~g12(11-29 사용자 그림, cut_avatars.py)
+AVA_TABS = [("히어로", "p"), ("동물", "a"), ("식물", "g"), ("음식", "f")]   # 탭 순서 히어로 · 동물 · 식물 · 음식(11-29 밤 사용자) · 음식 f01~f12 · 식물 g01~g12(11-29 사용자 그림, cut_avatars.py)
 ME_AVA = "a12"   # 목업: 나 = 오리
 # 캐릭터 10명 — 자기 이름으로 쓰고 이름 옆 왕관으로 회원과 갈린다. 이름 · 그림 · 왕관을 누르면 소개 페이지의 그 캐릭터 자리로.
 # (이름, 그림, 종류(히어로 판), 보는 것 한 줄, 소개, 흐름 자리). 그림은 캐릭터 몫으로 예약 — 회원 자동 배정에서 뺀다.
@@ -674,6 +685,11 @@ TITLES = {   # 목업 목록에 보이는 이름
     "mock_comments_rules.html": "토론 운영 원칙 페이지",
     "mock_comments_profile.html": "댓글 내 프로필",
     "mock_comments_profile-nointro.html": "댓글 내 프로필 · 소개를 비워 둔 사람",
+    "mock_comments_profile-replies.html": "댓글 내 프로필 · 댓글 탭 (내가 단 댓글 · 원래 글 제목)",
+    "mock_comments_profile-empty.html": "댓글 내 프로필 · 쓴 글 · 댓글이 없을 때 안내",
+    "mock_comments_pset-locked.html": "프로필 설정 — 별명을 30일 안에 또 바꾸려 할 때(안내 · 별명 되돌림)",
+    "mock_comments_loading.html": "댓글 화면 불러오는 중 (도는 표시)",
+    "mock_comments_page-empty.html": "댓글 화면 — 댓글 0 안내 (증시 전망에서 댓글 버튼)",
     "mock_comments_characters.html": "Newfact 캐릭터 소개 — 10명 · 어떤 캐릭터인지 (댓글의 왕관 · 이름을 누르면 여기로)",
 }
 STK_MAX = 3   # 댓글 하나에 스티커 3개까지(처음 · 끝 합쳐서) — 넘겨 누르면 안내 띠, 서버도 4개부터 거절
@@ -837,6 +853,18 @@ FSS_URL = "https://www.fss.or.kr/fss/main/sub1Unfair.do?menuNo=200080"   # 금�
 def fss_band():
     """댓글 목록 아래 신고 안내 띠 — 연한 회색 · 가운데 한 줄 `불법 주식 리딩방 금융감독원 신고 국번 없이 1332`. 앞부분 = 금융감독원 불공정거래 신고 쪽(새 창)."""
     return ('<p class="cv-fss"><a href="' + FSS_URL + '" target="_blank" rel="noopener">불법 주식 리딩방 금융감독원 신고<span class="cv-fss-go">' + dk.LINK_ICON + '</span></a> 국번 없이 1332</p>')   # 끝 = 바깥 링크 표시(11-29)
+
+
+def empty_guide(title, sub):
+    """빈 칸 안내 — 확정된 댓글 0 카드(EMPTY_CARD, 손 흔드는 하락이)와 같은 꼴. 링크 아님(글쓰기는 연필로, 저절로 열지 않음)."""
+    return (f'<div class="cc-card cc-empty cv-empty"><div class="cc-row" style="justify-content:center;">'
+            f'<img class="cc-stk" src="stickers/c_down_happy.webp" alt="" width="56" height="56" style="margin:0;">'
+            f'<div class="cc-body" style="flex:0 1 auto;"><div class="cc-title" style="margin:0;white-space:normal;font-weight:400;">{title}</div>'
+            f'<p class="cc-text" style="margin-top:2px;white-space:normal;">{sub}</p></div></div></div>')
+
+
+LOADING = ('<div class="cv-loading" role="status" aria-label="불러오는 중"><span><svg viewBox="0 0 126 116" aria-hidden="true">'
+           '<path d="M66.228 0H115.534L51.9111 59.1757H0L66.228 0Z" fill="#111"/><path d="M126 53.9424L66.4091 115.131H14.0898L76.0954 53.9424H126Z" fill="#DD0000"/></svg></span></div>')   # 블로그 이동 표시(#nav-veil)의 흰 원 + 로고 + 도는 줄
 
 
 def note():
@@ -1033,7 +1061,12 @@ def windows(member, first):
     return out
 
 
-def profile_page(intro="적립식으로 모으는 3년 차입니다."):
+MY_REPLIES = [("11.18 증시 시황", "11.18 18:02", "미국 물가 발표는 언제 반영되나요?", "발표 날 밤에 야간 선물 움직임도 같이 보면 좋겠네요[:mid_thanks:]", 3),
+              ("SK하이닉스", "11.27 15:40", "사흘 하락 뒤 오늘 크게 상승했네요", "저도 수급 탭에서 외국인 순매수 확인했습니다. 사흘 만에 돌아섰네요.", 0),
+              ("한국 증시 리포트", "11.20 17:11", None, "업종별 등락 표가 있어서 보기 편했습니다.", 1)]   # 내 댓글 예시 — 원래 글 제목이 None = 지워진 글
+
+
+def profile_page(intro="적립식으로 모으는 3년 차입니다.", tab="post", empty=False):
     """내 프로필 — 그림 왼쪽 · 별명 · (오른쪽) 작은 `프로필 편집` 한 줄 → 소개(없으면 줄째 없음) → 내가 쓴 글(어느 글에 썼는지 · 제목 · 좋아요 · 싫어요 · 답글 수). 본인만 본다.
     11-29 사용자: 닫기 X → 뒤로 가기 · 그림을 별명 왼쪽 · 편집 버튼은 넓은 줄 대신 별명 줄 오른쪽(소개가 없어도 자리가 그대로) · 내 글 반응 전부."""
     mine = [("한국 증시 시황", "11.18 17:40", "미국 물가 발표는 언제 반영되나요?", "내일 미국 물가 발표가 있던데 한국 장에는 모레 반영되는 건가요? 시차 때문에 늘 헷갈립니다.", 2),
@@ -1045,6 +1078,19 @@ def profile_page(intro="적립식으로 모으는 3년 차입니다."):
                 f'<span class="cv-reply">{BUBBLE2}<span>{n}</span></span></div>')
     rows = "".join(f'<a class="cv-mine" href="mock_comments_thread.html"><span class="cv-mine-top"><small class="cv-mine-where">{esc(w)}</small><small class="cv-mine-when">{esc(d)}</small></span>'
                    f'<b>{esc(t)}</b><span class="cv-mine-text">{esc(x)}</span>{stat(t, n)}</a>' for w, d, t, x, n in mine)
+    # 11-29 밤 사용자: 탭 `글` · `댓글` — 댓글 줄 = 어느 글 라벨 · 날짜 → 원래 글 제목(회색, 지워졌으면 `삭제된 글`) → 내 댓글 두 줄 → 좋아요 · 싫어요(답글 수 없음)
+    def rstat(x):
+        up, down = counts(ME + x)
+        return f'<div class="cv-mine-foot"><span class="cv-react">{UP_ICON}<span>{up}</span></span><span class="cv-react">{DOWN_ICON}<span>{down}</span></span></div>'
+    rrows = "".join(f'<a class="cv-mine cv-mine-r" href="mock_comments_thread.html"><span class="cv-mine-top"><small class="cv-mine-where">{esc(w)}</small><small class="cv-mine-when">{esc(d)}</small></span>'
+                    f'<span class="cv-mine-ptitle">{esc(t) if t else "삭제된 글"}</span><span class="cv-mine-text">{esc(STK_TOKEN.sub(" ", x).strip())}</span>{rstat(x)}</a>' for w, d, t, x, n in MY_REPLIES)
+    if empty:
+        rows = empty_guide("아직 쓴 글이 없습니다", "궁금한 것을 가볍게 남겨 보세요")
+        rrows = empty_guide("아직 쓴 댓글이 없습니다", "다른 회원의 글에 한마디 남겨 보세요")
+    tabs = ('<div class="cv-stk-tabs cv-prof-tabs" role="tablist">' + "".join(
+        f'<button class="cv-stk-tab" type="button" role="tab" data-ptab="{k}" aria-selected="{str(k == tab).lower()}">{n}</button>' for k, n in (("post", "글"), ("reply", "댓글"))) + '</div>')
+    rows = (tabs + f'<div data-ppanel="post"{"" if tab == "post" else " hidden"}>{rows}</div>'
+            + f'<div data-ppanel="reply"{"" if tab == "reply" else " hidden"}>{rrows}</div>')
     # 11-29 사용자: `프로필 편집` = 위 제목 줄 오른쪽(뒤로 버튼과 같은 높이 36) · 소개 = 별명 바로 아래 · `내 프로필은 나만 볼 수 있습니다.` 뺌
     top = bar("내 프로필", "프로필 편집", "data-pedit", close_href="mock_comments_member.html", back=True).replace('<button class="cv-bar-ok"', '<button class="cv-bar-ok cv-bar-edit"', 1)
     return (f'<div class="cv-full comments" data-win="profile">{top}<div class="cv-full-body">'
@@ -1154,7 +1200,7 @@ function pchk(){var v=pn.value.trim();q('[data-pcount]').textContent=v.length+' 
 function roll(){if(!pn)return;pn.value=A[Math.floor(Math.random()*A.length)]+B[Math.floor(Math.random()*B.length)];phSet('추천 별명입니다. 바꿔 쓰셔도 됩니다.');pchk();}
 if(pn){pn.addEventListener('input',function(){phSet('2~12자로 적어 주세요.');pchk();});q('[data-reroll]').addEventListener('click',roll);
 pi.addEventListener('input',function(){q('[data-icount]').textContent=pi.value.length+' / 100';});
-pd.addEventListener('click',function(){var v=pn.value.trim();
+pd.addEventListener('click',function(){var v=pn.value.trim();if(document.body.getAttribute('data-demo')==='pset-locked'){if(v!==__ME__){pn.value=__ME__;pchk();phSet('별명은 30일에 한 번 바꿀 수 있습니다. 12.21부터 바꿀 수 있어요.',1);return;}q('[data-win="pset"]').hidden=true;say('저장했습니다.','ok');return;}   /* 두 번째 완료 = 소개 · 그림만 저장하고 앞 화면으로 */
 if(/운영자|관리자|뉴팩트|newfact/i.test(v)){phSet('운영자로 보일 수 있는 별명은 쓸 수 없습니다.',1);return;}
 if(v==='장기보유'){phSet('이미 쓰는 분이 있는 별명입니다.',1);return;}
 location.href='mock_comments_profile.html';});}
@@ -1165,7 +1211,8 @@ window.noGuide=noGuide;function noGuide(){var w=q('[data-win="write"]');if(w.cla
 wt.addEventListener('focus',noGuide);wa.addEventListener('focus',noGuide);wa.addEventListener('pointerdown',noGuide);   /* 누르는 순간(입력 전) 안내 지움(11-29) */
 wt.addEventListener('input',function(){noGuide();chk();});wa.addEventListener('input',function(){noGuide();chk();});wa.addEventListener('paste',function(e){e.preventDefault();document.execCommand('insertText',false,(e.clipboardData||window.clipboardData).getData('text'));});
 ws.addEventListener('click',function(){if(!wt.value.trim()){say('제목을 입력해 주세요.');wt.focus();return;}if(!wtext().trim()){say('내용을 입력해 주세요.');wa.focus();return;}if(BAD.test(wt.value+' '+wa.textContent)){we.textContent='오픈채팅 · 텔레그램 주소와 연락처는 올릴 수 없습니다. 지우고 다시 등록해 주세요.';we.hidden=false;return;}var w=q('[data-win="write"]');var cx=q('[data-win-close]',w);if(cx)cx.click();say(window.CV_EDIT?'수정했습니다.':'등록했습니다.','ok');   /* 등록 = 글쓰기 닫고 · 앞에 캐릭터(상승이 폰 들고 웃는 컷 up_buy, 11-29) 알림창(11-29, 옛 브라우저 경고창) */});}
-var demo=document.body.getAttribute('data-demo');if(demo==='first'){openWin('pask');}if(demo==='write-notitle'){openWin('write');wa.textContent='외국인이 많이 샀다던데 내일도 이어질지 궁금합니다 ';wrange=null;putStk('mid_question');wa.blur();chk();}if(demo==='write'){openWin('write');}if(demo==='write-edit'){window.CV_EDIT=1;var ww=q('[data-win="write"]');q('.cv-bar-t',ww).textContent='글 수정';ws.textContent='수정하기';q('.cv-where',ww).textContent='11.18 증시 시황에 쓴 댓글';q('.cv-wmeta',ww).innerHTML='<span data-wcount>0 / 2000</span>';openWin('write');noGuide();wt.value='미국 물가 발표는 언제 반영되나요?';wa.textContent='내일 미국 물가 발표가 있던데 한국 장에는 모레 반영되는 건가요? ';wrange=null;putStk('up_wonder');wa.blur();chk();}   /* 글 수정 = 글쓰기 화면 그대로 · 제목 `글 수정` · 버튼 `수정하기` · 오늘 남은 댓글 뺌(수정은 하루 수에 안 셈, 11-29) */if(demo==='write-filled'){openWin('write');wt.value='하이닉스 오늘 왜 이렇게 올랐나요';attach('sym',q('template[data-card="000660"]').innerHTML);wa.textContent='외국인이 많이 샀다던데 내일도 이어질지 궁금합니다 ';wrange=null;putStk('up_surprised');putStk('mid_question');wa.blur();chk();}
+qa('[data-ptab]').forEach(function(t){t.addEventListener('click',function(){var k=t.getAttribute('data-ptab');qa('[data-ptab]').forEach(function(x){x.setAttribute('aria-selected',String(x===t));});qa('[data-ppanel]').forEach(function(p){p.hidden=p.getAttribute('data-ppanel')!==k;});});});   /* 내 프로필 글 · 댓글 탭(11-29 밤) */
+var demo=document.body.getAttribute('data-demo');if(demo==='pset-locked'){var ps0=q('[data-win="pset"]');if(ps0)document.body.appendChild(ps0);openWin('pset');pn.value=__ME__;pchk();phSet('별명은 30일에 한 번 바꿀 수 있습니다. 12.21부터 바꿀 수 있어요.',1);}   /* 별명을 30일 안에 또 바꾸려 할 때 = 안내 + 별명 칸은 지금 별명으로 되돌림(11-29 밤) */if(demo==='first'){openWin('pask');}if(demo==='write-notitle'){openWin('write');wa.textContent='외국인이 많이 샀다던데 내일도 이어질지 궁금합니다 ';wrange=null;putStk('mid_question');wa.blur();chk();}if(demo==='write'){openWin('write');}if(demo==='write-edit'){window.CV_EDIT=1;var ww=q('[data-win="write"]');q('.cv-bar-t',ww).textContent='글 수정';ws.textContent='수정하기';q('.cv-where',ww).textContent='11.18 증시 시황에 쓴 댓글';q('.cv-wmeta',ww).innerHTML='<span data-wcount>0 / 2000</span>';openWin('write');noGuide();wt.value='미국 물가 발표는 언제 반영되나요?';wa.textContent='내일 미국 물가 발표가 있던데 한국 장에는 모레 반영되는 건가요? ';wrange=null;putStk('up_wonder');wa.blur();chk();}   /* 글 수정 = 글쓰기 화면 그대로 · 제목 `글 수정` · 버튼 `수정하기` · 오늘 남은 댓글 뺌(수정은 하루 수에 안 셈, 11-29) */if(demo==='write-filled'){openWin('write');wt.value='하이닉스 오늘 왜 이렇게 올랐나요';attach('sym',q('template[data-card="000660"]').innerHTML);wa.textContent='외국인이 많이 샀다던데 내일도 이어질지 궁금합니다 ';wrange=null;putStk('up_surprised');putStk('mid_question');wa.blur();chk();}
 })();</script>"""
 
 
@@ -1180,6 +1227,8 @@ TOASTS = [
     ("실수", "", "신고하는 이유를 골라 주세요.", "신고 — 이유 고르기(시안 C 확정으로 지금은 안 뜸)"),
     ("안내", "info", f"스티커는 {STK_MAX}개까지 넣을 수 있습니다.", "스티커 넣기"),
     ("안내", "info", "좋아요 · 싫어요는 하루 30번까지 누를 수 있습니다. 내일 다시 눌러 주세요.", "좋아요 · 싫어요"),
+    ("안내", "info", "내 글에는 좋아요 · 싫어요를 누를 수 없습니다.", "내 글 좋아요 · 싫어요 (11-29 밤)"),
+    ("성공", "ok", "저장했습니다.", "프로필 설정 — 별명은 그대로 · 소개 · 그림만 저장 (11-29 밤)"),
     ("성공", "theme-link", "관심 종목에 담았습니다", "블로그 ☆ 담기 — 상승이 폰 · 줄 바꿔 보라 `관심 목록 보기` + 화살표 · 누를 때까지 떠 있음 (11-29 확정)"),
     ("성공", "theme", "관심 종목에서 뺐습니다", "블로그 종목 페이지 ☆ (테마 — 캐릭터는 이 목업에만)"),
     ("안내", "theme", "관심 종목은 100개까지 담을 수 있습니다", "블로그 종목 페이지 ☆ (테마 — 캐릭터는 이 목업에만)"),
@@ -1788,7 +1837,7 @@ def forecast_head():
 CARD_TOP = {"stock", "report", "issue", "forecast", "story"}   # 맨 위가 외곽선 카드 · 그래프 · 배너 그림인 댓글 보기(시황 11-28 추가)
 
 
-def comment_page(cmts, total, back, kind, member=True, tags=None, more_html=None):
+def comment_page(cmts, total, back, kind, member=True, tags=None, more_html=None, loading=False):
     """댓글 화면 본문 — 봉차트(종목 = 그 종목, 시황 = 코스피) → `댓글 n` → 안내 → 목록 → 더 보기. 쓰기 = 오른쪽 아래 연필.
     제목 줄은 따로 그리지 않는다 — 글의 h3.post-title 을 테마가 고정 제목 줄(뒤로 · 로고 + 제목 · 공유)로 만든다(디자인 가이드 2절 1)."""
     link = "mock_comments_thread.html" if member else "mock_comments_thread-guest.html"
@@ -1798,15 +1847,18 @@ def comment_page(cmts, total, back, kind, member=True, tags=None, more_html=None
         more = more_html
     mark = (f'<span data-title-back="{back}" data-title-back-label="돌아가기" hidden></span>'
             + ('<span data-kr-code="000660" hidden></span>' if kind == "stock" else ""))
+    if loading:   # 11-29 밤: 불러오는 동안 = 제목 줄 아래 도는 표시 하나(맨 위 · 목록 자리 비움)
+        return f'<div data-design="2" style="font-family:var(--report-font);">{mark}{TAIL}{LOADING}</div>'
+    lst = f'<ol class="cv-list">{rows}</ol>' if cmts else empty_guide("첫 댓글을 남겨 보세요", "가볍게 한마디도 좋아요")   # 11-29 밤: 댓글 0 = 안내(글쓰기는 연필로, 저절로 열지 않음)
     heads = {"issue": (ISSUE_BASE, issue_head), "forecast": (FORECAST_BASE, forecast_head)}   # 원래 페이지 머리 그대로(틀은 git 에 없음 — 없는 PC 는 아래 예전 시안으로)
     if kind in heads and os.path.exists(heads[kind][0]):
         return (heads[kind][1]() + f'<div data-design="2" style="font-family:var(--report-font);">{mark}{TAIL}'
-                f'{PAGE_CSS}<div class="comments is-open cc-page{" cc-after-card" if kind in CARD_TOP else ""}"><div class="cc-page-h">댓글 <span class="cc-n">{total}</span></div>{guard()}<ol class="cv-list">{rows}</ol>{more}{fss_band()}</div></div>')
+                f'{PAGE_CSS}<div class="comments is-open cc-page{" cc-after-card" if kind in CARD_TOP else ""}"><div class="cc-page-h">댓글 <span class="cc-n">{total}</span></div>{guard()}{lst}{more}{fss_band()}</div></div>')
     return (f'<div data-design="2" style="font-family:var(--report-font);">{mark}{TAIL}{top(kind)}'
-            f'{PAGE_CSS}<div class="comments is-open cc-page{" cc-after-card" if kind in CARD_TOP else ""}"><div class="cc-page-h">댓글 <span class="cc-n">{total}</span></div>{guard()}<ol class="cv-list">{rows}</ol>{more}{fss_band()}</div></div>')
+            f'{PAGE_CSS}<div class="comments is-open cc-page{" cc-after-card" if kind in CARD_TOP else ""}"><div class="cc-page-h">댓글 <span class="cc-n">{total}</span></div>{guard()}{lst}{more}{fss_band()}</div></div>')
 
 
-def build_cc(name, base, cmts, total, page_link="", page=None, member=True, first=False, thread=False, demo="", tags=None, more_html=None):
+def build_cc(name, base, cmts, total, page_link="", page=None, member=True, first=False, thread=False, demo="", tags=None, more_html=None, loading=False):
     """page=None → 글 끝에 카드 칸 · page=(제목, 돌아갈 곳, 종목?) → 그 글 틀에 본문만 댓글 화면으로 바꾼 새 페이지."""
     if not os.path.exists(base):   # 종목 페이지 틀(kr-stocks/output)이 없는 PC = 시황 글 틀로(제목 줄 로고만 빠진다)
         print(f"[댓글] {os.path.basename(base)} 없음 → 시황 글 틀로 그림")
@@ -1823,13 +1875,14 @@ def build_cc(name, base, cmts, total, page_link="", page=None, member=True, firs
             body = (f'<div data-design="2" style="font-family:var(--report-font);"><span data-title-back="{page_link}" data-title-back-label="댓글 보기로" hidden></span>'
                     + TAIL.replace("'댓글 보기'", "'댓글'") + PAGE_CSS + thread_page(member, as_page=True) + '</div>')
         else:
-            body = comment_page(cmts, total, back, kind, member, tags, more_html)
+            body = comment_page(cmts, total, back, kind, member, tags, more_html, loading)
         p = p[:a] + CSS + CC_CSS + body + p[e:]
         fab = "" if thread else (f'<button class="cv-fab" type="button" aria-label="글쓰기"{"" if member else " data-guest"}{" data-first" if first else ""}>{PENCIL}</button>')
         if demo:
             p = re.sub(r"<body", f'<body data-demo="{demo}"', p, count=1)
         p = p.replace("</body>", fab + windows(member, first)
-                      + (profile_page() if demo == "profile" else profile_page("") if demo == "profile-nointro" else "") + js + "</body>", 1)
+                      + (profile_page() if demo == "profile" else profile_page("") if demo == "profile-nointro" else profile_page(tab="reply") if demo == "profile-replies"
+                         else profile_page(empty=True) if demo == "profile-empty" else "") + js + "</body>", 1)
     else:
         nav = '<p class="post-nav">'
         i = p.index(nav) + len(nav)
@@ -1941,7 +1994,10 @@ def main():
     build_rules("mock_comments_rules.html")   # 운영 원칙 페이지(11-29)
     toast_gallery()   # 알림창 모음(11-29)
     build("mock_comments_profile.html", demo="profile")
-    build("mock_comments_profile-nointro.html", demo="profile-nointro")   # 소개를 비워 둔 사람(11-29 사용자 물음)
+    build("mock_comments_profile-nointro.html", demo="profile-nointro")
+    build("mock_comments_profile-replies.html", demo="profile-replies")   # 11-29 밤 — 내 프로필 댓글 탭
+    build("mock_comments_profile-empty.html", demo="profile-empty")   # 11-29 밤 — 쓴 것이 없을 때
+    build("mock_comments_pset-locked.html", demo="pset-locked")   # 11-29 밤 — 별명 30일 안내   # 소개를 비워 둔 사람(11-29 사용자 물음)
     build_chars("mock_comments_characters.html")
     build_cc("mock_comments_cards.html", STOCK_BASE, STOCK_CMTS, STOCK_TOTAL, "mock_comments_page-stock.html")
     build_cc("mock_comments_card-one.html", BASE, [ONE_CMT], 1, "mock_comments_page.html")
@@ -1969,6 +2025,10 @@ def main():
              page=("Hot Issue", "../../issue_store/output/mock_issue_nvidia_ceo_public.html", "issue"))
     build_cc("mock_comments_page-forecast.html", BASE, FORECAST_CMTS, FORECAST_TOTAL, "mock_comments_page-forecast.html",
              page=("증시 전망", "../../issue_store/output/mock_real_forecast-nvda-2026q3.html", "forecast"))
+    build_cc("mock_comments_page-empty.html", BASE, [], 0, "mock_comments_page-empty.html",   # 11-29 밤 — 댓글 0
+             page=("증시 전망", "mock_comments_card-one.html", "forecast"))
+    build_cc("mock_comments_loading.html", BASE, [], 0, "mock_comments_loading.html",   # 11-29 밤 — 불러오는 중
+             page=("11.27 증시 시황", "mock_comments_card-one.html", "story"), loading=True)
     build_cc("mock_comments_page-article.html", BASE, ARTICLE_CMTS, ARTICLE_TOTAL, "mock_comments_page-article.html",
              page=("Newfact 기사", "../../news-posts/output/mock_news_photo_5.html", "article"))
 

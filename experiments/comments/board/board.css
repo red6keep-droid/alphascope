@@ -417,6 +417,17 @@
 .rl-page .cv-rules-sub{margin:4px 0 0 12px;}   /* 회색 안내 왼쪽 = 블릿 세로선(5 + li 안쪽 7 = 12, 11-29 사용자) */
 .rl-page .rl-tel a{color:#7C3AED;text-decoration:none;}
 .cv-rules-sub a{color:#6B7280;text-decoration:underline;text-underline-offset:3px;}
+/* 11-29 밤 실제 시험 뒤 — 내 프로필 글 · 댓글 탭 · 빈 칸 안내 · 불러오는 중 */
+.cv-prof-tabs{margin:20px 0 0;}
+.cv-mine-ptitle{display:block;margin:7px 0 0;font-size:14px;line-height:20px;color:#6B7280;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}   /* 내 댓글 = 어느 글에 단 것인지 원래 글 제목(회색 한 줄) */
+.cv-mine-r .cv-mine-text{margin-top:4px;}
+.cv-empty{display:block;margin:4px 0 0;}   /* 빈 칸 안내 = 확정된 댓글 0 카드(손 흔드는 하락이)와 같은 꼴 */
+[data-ppanel] .cv-empty{margin:24px 0 0;}
+.cv-loading{display:flex;justify-content:center;padding:56px 0;}   /* 불러오는 중 = 블로그 이동 표시(#nav-veil)와 같은 흰 원 + 로고 + 도는 줄, 화면을 덮지 않고 제목 줄 아래 */
+.cv-loading span{position:relative;display:flex;align-items:center;justify-content:center;width:56px;height:56px;border-radius:50%;background:#fff;box-shadow:0 2px 10px rgba(0,0,0,.14),0 0 0 1px rgba(0,0,0,.04);}
+.cv-loading span::after{content:"";position:absolute;inset:-4px;border-radius:50%;border:3px solid transparent;border-top-color:#DD0000;border-right-color:#111;animation:cvSpin .9s linear infinite;}
+.cv-loading svg{display:block;width:30px;height:28px;}
+@keyframes cvSpin{to{transform:rotate(360deg);}}
 /* 스티커 크기 고르기 — 몸이 크게 든 컷만 10 · 15% 작게(STK_SHRINK) */
 .comments .cv-stk[src$="c_up_walk.webp"],.comments .cv-stk[src$="c_down_shrug.webp"],.comments .cv-stk[src$="c_down_thumb.webp"],.comments .cv-stk[src$="c_down_grumpy.webp"],.comments .cv-stk[src$="c_down_frown.webp"],.comments .cv-stk[src$="c_down_sulky.webp"],.comments .cv-stk[src$="c_mid_caution.webp"],.comments .cv-stk[src$="c_mid_eat.webp"],.comments .cv-stk[src$="c_mid_workout.webp"],.comments .cv-stk[src$="c_mid_music.webp"],.comments .cv-stk[src$="c_mid_photo.webp"]{width:86px;height:86px;}
 .cv-stk-in[src$="c_up_walk.webp"],.cv-stk-in[src$="c_down_shrug.webp"],.cv-stk-in[src$="c_down_thumb.webp"],.cv-stk-in[src$="c_down_grumpy.webp"],.cv-stk-in[src$="c_down_frown.webp"],.cv-stk-in[src$="c_down_sulky.webp"],.cv-stk-in[src$="c_mid_caution.webp"],.cv-stk-in[src$="c_mid_eat.webp"],.cv-stk-in[src$="c_mid_workout.webp"],.cv-stk-in[src$="c_mid_music.webp"],.cv-stk-in[src$="c_mid_photo.webp"]{width:72px;height:72px;}
