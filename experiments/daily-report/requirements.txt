@@ -9,3 +9,4 @@ huggingface_hub>=0.24.0
 matplotlib>=3.8     # S&P 500 가격 그래프 PNG (chart_spx.py, 2026-10-18)
 google-cloud-firestore>=2.16.0   # 뉴스 구획 방송 줄 (experiments/media_feed.py, 2026-10-25)
 beautifulsoup4>=4.12   # 홈 카드 재료 구획 뽑기 (home_card.py, 2026-11-05 H31)
+exchange_calendars>=4.13,<5   # 공용 장 달력 (experiments/market_calendar.py) — 휴장 · 단축 장 · 늦은 개장, 없으면 우리 표만으로

@@ -30,21 +30,14 @@ import urllib.request
 from zoneinfo import ZoneInfo
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "kr-stocks"))
-from universe_kr import EXAM_DAYS  # noqa: E402  수능일 목록(해마다 한 줄) — 장 시각 원본 하나
+import market_calendar as MC  # noqa: E402  장 시각 원본 = 공용 장 달력 (universe_kr 가 experiments/ 를 sys.path 에 넣는다)
+import universe_kr  # noqa: E402,F401
 
 
 def kr_open_time(d):
-    """한국장 여는 시각 — 수능일 · 새해 첫 거래일은 10:00, 그 밖 09:00.
-    새해 첫 거래일 = 1월 2일부터 첫 평일(1월 1일 휴장). 1월 초 다른 휴장일은 없다고 본다."""
-    if d.isoformat() in EXAM_DAYS:
-        return "10:00"
-    if d.month == 1 and d.day >= 2 and d.weekday() < 5:
-        first = datetime.date(d.year, 1, 2)
-        while first.weekday() >= 5:
-            first += datetime.timedelta(days=1)
-        if d == first:
-            return "10:00"
-    return "09:00"
+    """한국장 여는 시각 — 공용 장 달력(수능일 · 새해 첫 거래일 10:00, 그 밖 09:00). 휴장이면 09:00(부르는 쪽이 거래일만 넘긴다)."""
+    s = MC.session("kr", d)
+    return f"{s.open:%H:%M}" if s else "09:00"
 
 V = 1
 KST = ZoneInfo("Asia/Seoul")

@@ -108,21 +108,20 @@ def kr_stocks():
 
 
 def kst_partial_day(now=None):
-    """한국 장이 아직 안 끝났으면 오늘(KST) 날짜 — 그날 한국 봉은 장중 값이라 감지 · 판정에 쓰지 않는다. 끝났거나 주말이면 None.
-    nvda-report 13:00 KST 실행이 한국 장중이다 (2026-11-12). 마감 15:30 + 지연 여유 → 16:00, 수능일은 장이 한 시간 늦게 끝나 17:00."""
+    """한국 장이 아직 안 끝났으면 오늘(KST) 날짜 — 그날 한국 봉은 장중 값이라 감지 · 판정에 쓰지 않는다. 끝났거나 휴장이면 None.
+    nvda-report 13:00 KST 실행이 한국 장중이다 (2026-11-12). 마감(공용 장 달력, 수능일 16:30) + 지연 여유 30분."""
     now = now or dt.datetime.now(dt.timezone(dt.timedelta(hours=9)))
-    if now.weekday() >= 5:
-        return None
-    day = now.date().isoformat()
-    close_h = 16
     try:
-        sys.path.insert(0, os.path.join(_EXP, "kr-stocks"))
-        import universe_kr
-        if day in universe_kr.EXAM_DAYS:
-            close_h = 17
-    except Exception:  # noqa: BLE001
-        pass
-    return day if now.hour < close_h else None
+        sys.path.insert(0, _EXP)
+        import market_calendar as MC
+        s = MC.session("kr", now.date())
+        if s is None:
+            return None
+        return now.date().isoformat() if now < s.close + dt.timedelta(minutes=30) else None
+    except Exception:  # noqa: BLE001  — 달력을 못 읽으면 옛 규칙(평일 16:00)
+        if now.weekday() >= 5:
+            return None
+        return now.date().isoformat() if now.hour < 16 else None
 
 
 def josa(word, pair=("이", "가")):
@@ -138,12 +137,10 @@ def _md(iso):
 
 
 def _future_tdays(day, n, kr=False):
-    """day 다음 n 번째 거래일 — 미국 = 연방 공휴일 제외 근사, 한국 = 주말만 뺀 근사(공휴일 달력 없음). 날짜 표시 · 만료일용, 판정은 실제 시세 날짜로 한다."""
-    import pandas as pd
-    from pandas.tseries.holiday import USFederalHolidayCalendar
-    from pandas.tseries.offsets import BDay, CustomBusinessDay
-    off = BDay() if kr else CustomBusinessDay(calendar=USFederalHolidayCalendar())
-    return (pd.Timestamp(day) + n * off).date().isoformat()
+    """day 다음 n 번째 거래일 — 공용 장 달력(미국 NYSE · 한국 KRX 휴장 반영). 날짜 표시 · 만료일용, 판정은 실제 시세 날짜로 한다."""
+    sys.path.insert(0, _EXP)
+    import market_calendar as MC
+    return MC.add_sessions("kr" if kr else "us", day, n)
 
 
 def _long_history(syms):

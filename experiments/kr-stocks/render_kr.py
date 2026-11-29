@@ -1438,12 +1438,14 @@ def us_calendar():
 
 
 def kr_opex(start, end):
-    """국내 주식 옵션 · 선물 만기 — 매달 둘째 목요일 (휴장이면 앞당겨지는 날은 반영하지 않는다)."""
+    """국내 주식 옵션 · 선물 만기 — 매달 둘째 목요일, 휴장이면 그 앞 거래일(공용 장 달력)."""
+    import market_calendar as MC   # universe_kr 가 experiments/ 를 sys.path 에 넣는다
     d0, d1 = datetime.date.fromisoformat(start), datetime.date.fromisoformat(end)
     out, y, m = [], d0.year, d0.month
     while (y, m) <= (d1.year, d1.month):
         first = datetime.date(y, m, 1)
         thu = first + datetime.timedelta(days=(3 - first.weekday()) % 7 + 7)
+        thu = datetime.date.fromisoformat(MC.on_or_before("kr", thu))
         if d0 <= thu <= d1:
             out.append({"day": thu.isoformat(), "kind": "KR_OPEX", "label": KR_OPEX_LABEL})
         y, m = (y + 1, 1) if m == 12 else (y, m + 1)

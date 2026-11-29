@@ -2056,9 +2056,11 @@ def intraday_chart_fold(code, bars_url, precision=0):
 
 
 # 한국 정규장(서울 평일 09:00~15:30) 판정 — 장중 차트 버튼을 그 시간에만 보인다.
-# 보는 사람 브라우저에서 1분마다 다시 판정. 휴장일은 KRX 공지 기준(연말 폐장일 포함) — 해마다 다음 해 날짜를 더한다. 수능 · 새해 첫날처럼 늦게 여는 날은 따로 두지 않았다.
-KR_HOLIDAYS = ["2026-12-25", "2026-12-31", "2027-01-01", "2027-02-08", "2027-02-09", "2027-03-01", "2027-05-05", "2027-05-13", "2027-08-16",
-               "2027-09-14", "2027-09-15", "2027-09-16", "2027-10-04", "2027-10-11", "2027-12-27", "2027-12-31"]
+# 보는 사람 브라우저에서 1분마다 다시 판정. 휴장일 = market_calendar.KR_HOLIDAYS(KRX 공지, 해마다 그 파일에 더한다). 수능 · 새해 첫날처럼 늦게 여는 날은 따로 두지 않았다.
+import sys as _sys  # noqa: E402
+if os.path.dirname(os.path.abspath(__file__)) not in _sys.path:   # 파일 경로로 불러도 옆 파일 market_calendar 를 찾게
+    _sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from market_calendar import KR_HOLIDAYS  # noqa: E402  휴장 표 원본 = market_calendar 하나
 _KR_LIVE_JS = ('function o(){var p={};try{new Intl.DateTimeFormat("en-US",{timeZone:"Asia/Seoul",year:"numeric",month:"2-digit",day:"2-digit",'
                'weekday:"short",hour:"2-digit",minute:"2-digit",hourCycle:"h23"}).formatToParts(new Date()).forEach(function(x){p[x.type]=x.value;});}catch(e){return false;}'
                'var k=p.year+"-"+p.month+"-"+p.day;if(p.weekday=="Sat"||p.weekday=="Sun"||' + json.dumps(KR_HOLIDAYS) + '.indexOf(k)>=0)return false;'
@@ -2082,10 +2084,8 @@ if(window.LightweightCharts)load();else{var s=document.createElement("script");s
 
 
 # 미국 정규장(뉴욕 평일 09:30~16:00, 단축일 13:00) 판정 — 장중 차트 버튼 · 안내 문구를 그 시간에만 보인다.
-# 페이지는 하루 한 번 만들어지므로 보는 사람 브라우저에서 1분마다 다시 판정한다. 휴장일 · 단축일은 NYSE 공지 기준 — 해마다 다음 해 날짜를 더한다.
-US_HOLIDAYS = ["2026-11-26", "2026-12-25", "2027-01-01", "2027-01-18", "2027-02-15", "2027-03-26", "2027-05-31", "2027-06-18", "2027-07-05",
-               "2027-09-06", "2027-11-25", "2027-12-24"]
-US_HALF_DAYS = ["2026-11-27", "2026-12-24", "2027-11-26"]
+# 페이지는 하루 한 번 만들어지므로 보는 사람 브라우저에서 1분마다 다시 판정한다. 휴장일 · 단축일 = market_calendar 표(NYSE 공지, 해마다 그 파일에 더한다).
+from market_calendar import US_HOLIDAYS, US_HALF_DAYS  # noqa: E402  휴장 · 단축 장 표 원본 = market_calendar 하나
 _US_LIVE_JS = ('function o(){var p={};try{new Intl.DateTimeFormat("en-US",{timeZone:"America/New_York",year:"numeric",month:"2-digit",day:"2-digit",'
                'weekday:"short",hour:"2-digit",minute:"2-digit",hourCycle:"h23"}).formatToParts(new Date()).forEach(function(x){p[x.type]=x.value;});}catch(e){return false;}'
                'var k=p.year+"-"+p.month+"-"+p.day;if(p.weekday=="Sat"||p.weekday=="Sun"||' + json.dumps(US_HOLIDAYS) + '.indexOf(k)>=0)return false;'

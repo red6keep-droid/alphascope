@@ -20,6 +20,7 @@ import yfinance as yf
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import universe_kr as U  # noqa: E402
+import market_calendar as MC  # noqa: E402  universe_kr 가 experiments/ 를 sys.path 에 넣는다
 
 KST = ZoneInfo("Asia/Seoul")
 OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "output", "home", "live.json")
@@ -29,11 +30,9 @@ INDEX_SYMS = ["^KS11"]   # 한국 증시 리포트 코스피 봉차트 아래 `�
 
 
 def session(now):
-    """open · closed — 정규장 안인가. 수능일은 마감 16:30."""
-    day = now.strftime("%Y-%m-%d")
-    close = "16:30" if day in U.EXAM_DAYS else U.MARKET_CLOSE
-    hhmm = now.strftime("%H:%M")
-    return "open" if U.MARKET_OPEN <= hhmm < close else "closed"
+    """open · closed — 정규장 안인가. 여는 · 닫는 시각 = 공용 장 달력(수능일 10:00 ~ 16:30 · 새해 첫 거래일 10:00 · 휴장 = closed)."""
+    s = MC.session("kr", now.date())
+    return "open" if s and s.open <= now.astimezone(MC.KST) < s.close else "closed"
 
 
 def fetch(syms):

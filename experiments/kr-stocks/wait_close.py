@@ -21,7 +21,8 @@ import urllib.parse
 import urllib.request
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from universe_kr import EXAM_DAYS, MARKET_CLOSE  # noqa: E402
+from universe_kr import MARKET_CLOSE  # noqa: E402
+import market_calendar as MC  # noqa: E402  universe_kr 가 experiments/ 를 sys.path 에 넣는다
 
 KST = dt.timezone(dt.timedelta(hours=9))
 SYMS = ("005930.KS", "000660.KS", "^KS11")   # 삼성전자 · SK하이닉스 · 코스피
@@ -38,7 +39,10 @@ def last_trade(sym):
 
 
 def close_time(day):
-    hh, mm = (16, 30) if day.isoformat() in EXAM_DAYS else map(int, MARKET_CLOSE.split(":"))   # 수능일은 한 시간 늦게 닫는다
+    s = MC.session("kr", day)   # 마감 = 공용 장 달력(수능일 16:30). 휴장이면 정규 마감 — 휴장 게시는 뒤 단계(fresh.txt)가 막는다
+    if s:
+        return s.close
+    hh, mm = map(int, MARKET_CLOSE.split(":"))
     return dt.datetime(day.year, day.month, day.day, hh, mm, tzinfo=KST)
 
 

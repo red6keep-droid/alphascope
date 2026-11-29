@@ -54,8 +54,11 @@ PEER_GROUP_N = 20
 NEW_PAGES_PER_RUN = 10     # 블로거 새 페이지 하루 상한 (운영지침 2-2)
 SWAP_DAYS = 5
 # 수능일 — 장이 한 시간 늦게 열고 닫는다(10:00~16:30). kr-stocks.yml 의 when 잡이 16:10 예약을 건너뛰고 17:10 예약을 돌린다.
-# 장중 지연 시세(collect_kr_live.py)도 이 날은 마감을 16:30 으로 본다. 매년 11월 셋째 목요일 — 해마다 한 줄 추가
-EXAM_DAYS = ["2026-11-19", "2027-11-18"]
+# 장중 지연 시세(collect_kr_live.py)도 이 날은 마감을 16:30 으로 본다. 표 원본 = experiments/market_calendar.KR_EXAM_DAYS(해마다 거기 한 줄)
+import sys as _sys, os as _os  # noqa: E401,E402
+if _os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))) not in _sys.path:   # 뒤에 붙여 다른 폴더 같은 이름 파일을 가리지 않게
+    _sys.path.append(_os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))))
+from market_calendar import KR_EXAM_DAYS as EXAM_DAYS  # noqa: E402
 MARKET_OPEN, MARKET_CLOSE = "09:00", "15:30"   # 정규장 (KST). 새해 첫 거래일은 10:00 개장이지만 마감은 그대로
 # 업종 자금 카드 — 종목 → (업종 ETF, 업종 이름). 미국 `○○ 업계 자금 흐름은?` 와 같은 규칙.
 # ETF 가 없는 업종(통신 · 전력)은 카드 없음. 순위는 이 ETF 들끼리
