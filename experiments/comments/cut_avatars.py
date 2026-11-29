@@ -3,7 +3,7 @@
   avatars_src/sheet_animal.webp  → output/avatars/a01~a12.webp  (동물)
   avatars_src/sheet_people.webp  → output/avatars/p01~p12.webp  (히어로)
   avatars_src/hero_p03_p11.png   → p03 닌자 · p11 해적으로 덮어씀(왕관 있는 공주 · 왕 대신, 11-29)
-  avatars_src/sheet_food.webp    → output/avatars/f01~f12.webp  (먹거리 — 주먹밥 · 식빵 · 만두 · 아보카도 · 딸기 · 포도 · 푸딩 · 도넛 · 고구마 · 버섯 · 브로콜리 · 우유, 11-29)
+  avatars_src/sheet_food.webp    → output/avatars/f01~f12.webp  (음식 — 주먹밥 · 식빵 · 만두 · 아보카도 · 딸기 · 포도 · 푸딩 · 도넛 · 고구마 · 버섯 · 브로콜리 · 우유, 11-29)
 
 순서 = 왼쪽 위부터 줄마다 왼쪽 → 오른쪽. 원 지름은 가로 폭으로 잡는다(귀 · 뿔 · 왕관이 원 위로 나온 그림이 있어 세로 폭은 믿지 않음).
 (수정 모음 P631).
