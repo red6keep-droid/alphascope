@@ -8,7 +8,7 @@
     python experiments/stock-lists/publish_stock_lists_page.py --lists /tmp/qd   # 간단 종목 실행(quick-data.yml)이 목록 파일을 만든 뒤 — 고치기만(새 페이지 X)
 
 Blogger 쓰기 = 간단 종목 실행마다 이 페이지 고치기 최대 1번(새 글 · 새 페이지 만들기 0). 종목 분석 게시기(stock-radar/publish_pages.publish)를 그대로 쓴다(해시가 같으면 건너뜀).
-검색: 탭 목록은 스크립트로만 그려 HTML 에 종목 링크가 없다 → 탭 밖 맨 아래 `전체 종목 · 업종별`(all_links) 정적 링크로 검색 로봇이 종목 페이지를 찾는다. 설정(robots · noindex)은 바꾸지 않는다.
+검색: 탭 목록은 스크립트로만 그려 HTML 에 종목 링크가 없다. 탭 밖 맨 아래 `전체 종목 · 업종별`(all_links) 정적 링크는 독자 화면에 업종 탭과 겹쳐 꺼 둠(SHOW_ALL_LINKS) — 종목 페이지는 사이트맵으로 찾는다.
 """
 import argparse
 import os
@@ -92,6 +92,7 @@ ALL_CSS = ("<style>.sl-all{margin:28px 0 8px;padding:16px 0 0;border-top:1px sol
            ".sl-all details{display:inline;}.sl-all summary{display:inline;cursor:pointer;color:#6B7280;font-size:14px;list-style:none;}"
            ".sl-all summary::-webkit-details-marker{display:none;}.sl-all details[open] summary{display:none;}"
            "</style>")
+SHOW_ALL_LINKS = False   # 맨 아래 `전체 종목 · 업종별` 묶음 — 꺼 둠(업종 탭과 같은 내용이 탭 밖에 길게 붙음). 켜면 다시 붙는다
 SHOW = 5   # 업종마다 처음 보이는 종목 수 — 나머지는 접기(상한으로 버리지 않음, 링크는 접힌 채로도 HTML 에 있다)
 
 
@@ -186,7 +187,7 @@ def load_lists(folder):
 def mock():
     """로컬 목업 — 실제 스크립트 그대로, 목록 파일은 output/lists/<시장>/_lists.json(build_lists.py --out output/lists)."""
     import design_kit as dk
-    links = all_links(load_lists(os.path.join(OUT, "lists")))
+    links = all_links(load_lists(os.path.join(OUT, "lists"))) if SHOW_ALL_LINKS else ""
     for m in ("us", "kr"):
         b = body(local="lists/", links=links.replace("location.search", f"'?m={m}'")).replace("location.pathname+location.search+", f"location.pathname+'?m={m}'+")
         path = dk.write_mock(b, os.path.join(OUT, f"mock_stock-lists-live-{m}.html"), TITLE)
@@ -202,7 +203,7 @@ def main():
     os.makedirs(OUT, exist_ok=True)
     if a.mock:
         return mock()
-    links = all_links(load_lists(a.lists or os.path.join(OUT, "lists")))
+    links = all_links(load_lists(a.lists or os.path.join(OUT, "lists"))) if SHOW_ALL_LINKS else ""
     open(BODY, "w", encoding="utf-8").write(body(links=links))
     import publish_pages as PP
     import universe as U
