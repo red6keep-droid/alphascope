@@ -408,12 +408,12 @@ def _daily_render():
     return mod
 
 
-def _prev_run_kst():
-    """`N`(새 뉴스) 기준 = 지난 발행 시각(전 평일 16:10 KST) — 한국 리포트는 지난 글 상태를 따로 두지 않아 시각으로 정한다."""
-    now = datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=9)))
-    d = now - datetime.timedelta(days=1)
-    while d.weekday() >= 5:
-        d -= datetime.timedelta(days=1)
+def _prev_run_kst(now=None):
+    """`N`(새 뉴스) 기준 = 지난 발행 시각(전 거래일 16:10 KST) — 한국 리포트는 지난 글 상태를 따로 두지 않아 시각으로 정한다."""
+    now = now or datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=9)))
+    import market_calendar as MC   # render_kr 가 experiments/ 를 sys.path 에 둔다
+    p = datetime.date.fromisoformat(MC.prev_session("kr", now.date()))   # 전 거래일 — 휴장(성탄 · 연휴) 건너뜀
+    d = now.replace(year=p.year, month=p.month, day=p.day)
     t = d.replace(hour=16, minute=10, second=0, microsecond=0).astimezone(datetime.timezone.utc)
     return {"links": set(), "at": t.strftime("%Y-%m-%dT%H:%M")}
 

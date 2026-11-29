@@ -19,6 +19,10 @@ on:
       - experiments/market-commentary/build_briefing.py
       - experiments/issue_store/forecast_register.py
       - experiments/ops-dashboard/ontime.py
+      - experiments/ops-dashboard/build_ops.py
+      - experiments/people-radar/prices.py
+      - experiments/kr-market-report/main.py
+      - experiments/issue_store/kr_why.py
       - experiments/tools/test_special_days.py
       - experiments/daily-report/requirements.txt
       - experiments/nvda-report/requirements.txt

@@ -30,6 +30,7 @@ ROOT = os.path.dirname(os.path.dirname(HERE))
 sys.path.insert(0, HERE)
 sys.path.insert(0, os.path.dirname(HERE))
 import design_kit as dk  # noqa: E402
+import market_calendar as MC  # noqa: E402  장날 (이 실행엔 라이브러리가 없어 우리 표 + 평일 규칙)
 import mock_ops as M  # noqa: E402  — 같은 도우미(ok · warn · idle · over · white_card · chart_top · head_row)
 import ontime  # noqa: E402  — 발행 시간 페이지 (/ontime)
 
@@ -157,26 +158,23 @@ def md(t):
 
 
 def biz_hours_since(t, now):
-    """주말(KST 토 · 일)을 뺀 지난 시간 — 평일에만 바뀌는 파일을 주말에 늦음으로 보지 않게."""
+    """미국 리포트가 나오는 KST 날(전날이 미국 장날 = 화 ~ 토, 미국 휴장 다음 날 빼고)의 시간만 센 지난 시간 — 주말 · 미국 휴장 뒤를 늦음으로 보지 않게."""
     h, cur = 0.0, t.astimezone(KST)
     end = now.astimezone(KST)
     while cur < end:
         nxt = min(end, (cur + dt.timedelta(hours=1)).replace(minute=0, second=0, microsecond=0))
-        if cur.weekday() < 5:
+        if MC.is_session("us", cur.date() - dt.timedelta(days=1)):
             h += (nxt - cur).total_seconds() / 3600
         cur = nxt
     return h
 
 
 def last_kr_day(now):
-    """오늘 16:40 이 지났으면 오늘, 아니면 그 전 평일 (공휴일은 모른다)."""
+    """오늘이 한국 장날이고 16:40 이 지났으면 오늘, 아니면 그 전 거래일 (공용 장 달력 — 휴장 건너뜀)."""
     d = now.astimezone(KST)
-    if d.weekday() < 5 and (d.hour, d.minute) >= (16, 40):
+    if MC.is_session("kr", d.date()) and (d.hour, d.minute) >= (16, 40):
         return d.date()
-    d -= dt.timedelta(days=1)
-    while d.weekday() >= 5:
-        d -= dt.timedelta(days=1)
-    return d.date()
+    return dt.date.fromisoformat(MC.prev_session("kr", d.date()))
 
 
 # ---------------------------------------------------------------- 자료 읽기 (실패해도 계속 — 칸에 `읽지 못함`)

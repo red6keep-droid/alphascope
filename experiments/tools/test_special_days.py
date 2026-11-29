@@ -9,6 +9,7 @@
 4. 홈 하루 그래프(intraday.shape) — 가짜 5분봉으로 단축 장 · 수능일 · 새해 첫날 · 앞 봉 빠짐 · 개장 전 봉
 5. 홈 카드 올리기 전 검사(check_card) — 11-28 깨진 카드를 잡고 고친 카드는 통과
 6. 달력을 쓰는 곳 — 시황 묶음 여는 시각 · 한국 마감 기다리기 · 장중 시세 · 전망 거래일 · 한국 옵션 만기 · 운영 현황 장날
+7. 11-29 점검에서 고친 곳 — 시황 아침 편 한국장 시작 줄 · 인물 발언 반응일 · 한국 리포트 N 기준 · 전망 한국 근거 마감 · 운영 현황 늦음
 
 새 특별한 날 때문에 무언가 깨졌으면, 고치는 커밋에서 그날을 아래 표에 한 줄 더한다 — 같은 실수가 다시 들어오지 않게.
 """
@@ -19,7 +20,7 @@ import sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 EXP = os.path.dirname(HERE)
 for p in (EXP, os.path.join(EXP, "daily-report"), os.path.join(EXP, "kr-stocks"), os.path.join(EXP, "market-commentary"),
-          os.path.join(EXP, "issue_store"), os.path.join(EXP, "ops-dashboard")):
+          os.path.join(EXP, "issue_store"), os.path.join(EXP, "ops-dashboard"), os.path.join(EXP, "people-radar")):
     if p not in sys.path:
         sys.path.append(p)
 sys.stdout.reconfigure(encoding="utf-8", errors="replace")
@@ -208,9 +209,48 @@ def t_users():
     ok(not OT._kr_day(D(2026, 12, 31)) and OT._kr_day(D(2026, 12, 30)), "운영 현황: 한국 장날 (연말 폐장)")
 
 
+# ── 7. 11-29 점검에서 고친 곳 ──
+def t_audit_1129():
+    print("7. 11-29 점검에서 고친 곳")
+    K, U = MC.KST, dt.timezone.utc
+    import build_briefing as B
+    data = {"trade_date": "2026-12-24", "indices": [], "sectors": [{"name": "반도체", "cp": 1.2}], "stocks": []}
+    am = B.build_am("2026-12-25", {}, data=data, hypo={}, news=[])
+    ok(not [x for x in am["next_session"]["items"] if x.get("kind") == "open"], "시황 아침 편: 한국 휴장 평일(12-25)엔 한국장 시작 줄 없음")
+    am = B.build_am("2026-12-24", {}, data=dict(data, trade_date="2026-12-23"), hypo={}, news=[])
+    ok([x for x in am["next_session"]["items"] if x.get("kind") == "open"], "시황 아침 편: 한국 장날(12-24)엔 한국장 시작 줄 있음")
+
+    import prices as P
+    real = P.trading_days
+    P.trading_days = lambda: ["2026-11-25", "2026-11-27", "2026-11-30"]
+    ok(P.effective_day("2026-11-27T17:00:00Z") == "2026-11-27", "인물 발언: 단축 장 12:00(뉴욕) 발언 = 그날 반응")
+    ok(P.effective_day("2026-11-27T19:00:00Z") == "2026-11-30", "인물 발언: 단축 장 14:00(뉴욕) 발언 = 다음 거래일 반응 (13:00 마감 뒤)")
+    ok(P.effective_day("2026-11-26T15:00:00Z") == "2026-11-27", "인물 발언: 추수감사절 발언 = 다음 거래일")
+    P.trading_days = lambda: ["2026-11-24", "2026-11-25"]
+    ok(P.effective_day("2026-11-25T22:00:00Z") == "2026-11-27", "인물 발언: 달력 끝 뒤 대기 = 휴장 건너뛴 다음 거래일")
+    P.trading_days = real
+
+    import importlib.util
+    spec = importlib.util.spec_from_file_location("kr_report_main", os.path.join(EXP, "kr-market-report", "main.py"))
+    KM = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(KM)
+    ok(KM._prev_run_kst(dt.datetime(2026, 12, 28, 15, 50, tzinfo=K))["at"] == "2026-12-24T07:10", "한국 리포트 N: 성탄 다음 월요일 → 기준 = 12-24 발행")
+    ok(KM._prev_run_kst(dt.datetime(2027, 1, 4, 15, 50, tzinfo=K))["at"] == "2026-12-30T07:10", "한국 리포트 N: 새해 첫 거래일 → 기준 = 12-30 발행")
+
+    import kr_why as KW
+    ok(KW._utc_bound("2026-11-19") == "2026-11-19T07:30", "전망 한국 근거: 수능일 마감 16:30")
+    ok(KW._utc_bound("2026-11-27") == "2026-11-27T06:30", "전망 한국 근거: 보통 날 마감 15:30")
+
+    import build_ops as BO
+    ok(BO.last_kr_day(dt.datetime(2026, 12, 31, 18, 0, tzinfo=K)) == dt.date(2026, 12, 30), "운영 현황: 연말 폐장일 저녁의 마지막 한국 장 = 12-30")
+    ok(BO.last_kr_day(dt.datetime(2026, 12, 28, 10, 0, tzinfo=K)) == dt.date(2026, 12, 24), "운영 현황: 성탄 다음 월요일 아침 = 12-24")
+    h = BO.biz_hours_since(dt.datetime(2026, 11, 26, 7, 0, tzinfo=K), dt.datetime(2026, 11, 28, 6, 0, tzinfo=K))
+    ok(h <= 30, f"운영 현황: 추수감사절 뒤 미국 리포트 파일을 늦음으로 안 봄 ({h:.0f}시간 ≤ 30)")
+
+
 if __name__ == "__main__":
     print(f"라이브러리 {'있음' if HAS_LIB else '없음 — 라이브러리로만 아는 날은 건너뜀'}")
-    for t in (t_calendar, t_tables, t_intraday, t_check_card, t_users):
+    for t in (t_calendar, t_tables, t_intraday, t_check_card, t_users, t_audit_1129):
         try:
             t()
         except Exception as e:  # noqa: BLE001  — 불러오기 실패도 실패로 센다

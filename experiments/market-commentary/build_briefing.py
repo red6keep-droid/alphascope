@@ -165,7 +165,7 @@ def build_am(day_kst, report_input, data=None, hypo=None, news=None):
     calendar = (report_input or {}).get("calendar")
     # 관전 포인트 후보 맨 앞 = 한국장 시작 줄(Q16): 지난밤 가장 크게 움직인 업종 · 대형주. 숫자는 close 와 같다
     nxt = _event_rows(calendar, day_kst)
-    if session == "open" and d.weekday() < 5:   # 토요일 am 은 한국장이 쉰다 → 장 시작 줄 없음
+    if session == "open" and MC.is_session("kr", d):   # 한국장이 쉬는 날(토요일 · 성탄 · 연말 폐장 · 새해 첫날 등)은 장 시작 줄 없음
         pct = lambda x: f"{x:+.2f}%".replace("-", "−")
         top_s = max((x for x in sectors if x["chg_pct"] is not None), key=lambda x: abs(x["chg_pct"]), default=None)
         top_m = next((m for m in movers if m["chg_pct"] is not None), None)

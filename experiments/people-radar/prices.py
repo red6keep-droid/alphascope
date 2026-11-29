@@ -10,9 +10,13 @@ import datetime
 import json
 import os
 import statistics
+import sys
 import zoneinfo
 
 import config
+
+sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+import market_calendar as MC  # noqa: E402  그날 마감 시각 · 다음 거래일
 
 PRICES_PATH = os.path.join(config.DATA_DIR, "prices.json")
 PERIOD = "6mo"
@@ -86,16 +90,14 @@ def effective_day(utc_iso):
     if not days:
         return None
     dt = datetime.datetime.strptime(utc_iso, "%Y-%m-%dT%H:%M:%SZ").replace(tzinfo=datetime.timezone.utc).astimezone(ET)
-    d = dt.date() if dt.hour < 16 else dt.date() + datetime.timedelta(days=1)
+    s = MC.session("us", dt.date())   # 그날 장이 열렸고 마감(단축 장 13:00) 전 발언이면 그날, 아니면 다음 날부터
+    d = dt.date() if (s and dt < s.close) else dt.date() + datetime.timedelta(days=1)
     d = d.isoformat()
     nxt = [x for x in days if x >= d]
     if nxt:
         return nxt[0]
-    # 달력 끝(오늘 · 앞으로) — 다음 평일을 D 로 두고 pending
-    dd = datetime.date.fromisoformat(d)
-    while dd.weekday() >= 5:
-        dd += datetime.timedelta(days=1)
-    return dd.isoformat()
+    # 달력 끝(오늘 · 앞으로) — 장 달력의 다음 거래일을 D 로 두고 pending (휴장 · 주말 건너뜀)
+    return MC.on_or_after("us", d)
 
 
 def reaction(symbol, day):

@@ -157,6 +157,12 @@ def on_or_before(market, day) -> str:
     return d.isoformat() if is_session(market, d) else prev_session(market, d)
 
 
+def on_or_after(market, day) -> str:
+    """day 가 거래일이면 그날, 아니면 그 뒤 첫 거래일."""
+    d = _d(day)
+    return d.isoformat() if is_session(market, d) else add_sessions(market, d, 1)
+
+
 def specials(market, start, days=60):
     """start 부터 days 일 안의 특별한 날 — [(날짜, "휴장" · "단축 장 09:30 ~ 13:00" · …)]. 주말은 뺀다."""
     out, d0 = [], _d(start)

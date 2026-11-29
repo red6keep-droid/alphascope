@@ -101,7 +101,16 @@ def target(fc):
 
 def _utc_bound(day):
     """그날 한국 장 마감(KST) → UTC 'YYYY-MM-DDTHH:MM' (방송 published_at 과 비교)."""
-    t = dt.datetime.fromisoformat(f"{day}T{CLOSE}").replace(tzinfo=KST).astimezone(dt.timezone.utc)
+    close = CLOSE
+    try:
+        sys.path.insert(0, _EXP)
+        import market_calendar as MC
+        s = MC.session("kr", day)
+        if s:
+            close = f"{s.close:%H:%M}"   # 수능일 16:30
+    except Exception:  # noqa: BLE001
+        pass
+    t = dt.datetime.fromisoformat(f"{day}T{close}").replace(tzinfo=KST).astimezone(dt.timezone.utc)
     return t.strftime("%Y-%m-%dT%H:%M")
 
 
