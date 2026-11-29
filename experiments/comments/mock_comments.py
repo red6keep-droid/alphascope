@@ -1111,7 +1111,7 @@ qa('[data-win]').forEach(function(w){w.addEventListener('click',function(e){if((
 document.addEventListener('keydown',function(e){if(e.key==='Escape')qa('[data-win]:not([data-win="profile"])').forEach(function(w){w.hidden=true;});});
 qa('[data-need-login]').forEach(function(b){b.addEventListener('click',function(){openWin('login');});});
 var RLEFT=__RLEFT__,toast=document.createElement('div');toast.className='cv-toast';toast.hidden=true;document.body.appendChild(toast);
-function say(t,k){toast.innerHTML='';var tt=document.createElement('span');tt.className='tt';tt.textContent=t;toast.appendChild(tt);k=k==='ok'?'up_buy':k==='info'?'mid_clap':k==='no'?'down_shrug':'down_noear';   /* 알림창 캐릭터: 성공 = 상승이 폰 들고 웃음 · 안내(한도) = 분석이 날개 모음 · 안 됨 설명(no) = 하락이 어깨 으쓱(11-30) · 실수(기본) = 하락이 눈 찡그림(11-29) */
+function say(t,k){toast.innerHTML='';var tt=document.createElement('span');tt.className='tt';tt.textContent=t;toast.appendChild(tt);k=k==='ok'?'up_buy':k==='info'?'mid_clap':k==='no'?'down_noear':'down_noear';   /* 알림창 캐릭터: 성공 = 상승이 폰 들고 웃음 · 안내(한도) = 분석이 날개 모음 · 안 됨 설명(no) = 하락이 눈 찡그림(11-30 사용자 정정, 실수와 같은 컷) · 실수(기본) = 하락이 눈 찡그림(11-29) */
 if(k){var tc=document.createElement('span');tc.className='tc';var im=document.createElement('img');im.src='stickers/c_'+k+'.webp';im.alt='';im.setAttribute('data-k',k);var px=(__TOAST_PX__)[k]||80;im.width=px;im.height=px;im.style.width=im.style.height=px+'px';tc.appendChild(im);toast.insertBefore(tc,toast.firstChild);}toast.className='cv-toast '+(window.TOAST_ANIM||'ta-c');toast.hidden=false;if(tt.offsetHeight>26)toast.classList.add('is-multi');if(tt.offsetHeight>70)toast.classList.add('is-multi3');void toast.offsetWidth;toast.classList.add('is-in');clearTimeout(say.t);clearTimeout(say.u);say.t=setTimeout(function(){toast.classList.remove('is-in');toast.classList.add('is-out');say.u=setTimeout(function(){toast.hidden=true;},200);},2500);}
 qa('[data-share]').forEach(function(b){b.addEventListener('click',function(){if(navigator.share){navigator.share({title:document.title,url:location.href}).catch(function(){});}else{say('주소를 복사했습니다.','ok');}});});
 qa('[data-react]').forEach(function(b){if(b.hasAttribute('data-need-login'))return;b.addEventListener('click',function(){var on=!b.classList.contains('is-on'),n=q('span',b);
@@ -1243,7 +1243,7 @@ TOAST_THEME_CHAR = {"관심 종목에 담았습니다": "up_buy", "관심 종목
 
 def toast_gallery():
     px = {k: round(80 * (100 - p) / 100) for p, ks in STK_SHRINK.items() for k in ks}
-    who = {"ok": "up_buy", "info": "mid_clap", "no": "down_shrug", "": "down_noear"}   # no = 안 됨 설명(11-30 사용자: 하락이)
+    who = {"ok": "up_buy", "info": "mid_clap", "no": "down_noear", "": "down_noear"}   # no = 안 됨 설명 = 찡그린 하락이(11-30 사용자 정정)
     css = "\n".join(l for l in CSS.split("\n") if l.startswith((".cv-toast", "@keyframes t", ".cv-tbtns", ".cv-tdlg", ".cv-trules")))   # 알림창 CSS 전부(11-29)
     rows = ""
     for kind, k, msg, where in TOASTS:

@@ -639,7 +639,7 @@
     var toast = toastEl;
     toast.innerHTML = '';
     var tt = D.createElement('span'); tt.className = 'tt'; tt.textContent = t; toast.appendChild(tt);
-    k = k === 'ok' ? 'up_buy' : k === 'info' ? 'mid_clap' : k === 'no' ? 'down_shrug' : 'down_noear';   // no = 안 됨 설명(하락이 어깨 으쓱, 11-30)
+    k = k === 'ok' ? 'up_buy' : k === 'info' ? 'mid_clap' : k === 'no' ? 'down_noear' : 'down_noear';   // no = 안 됨 설명 = 찡그린 하락이(11-30 사용자 정정)
     var tc = D.createElement('span'); tc.className = 'tc';
     var im = D.createElement('img'), px = TOAST_PX[k] || 80;
     im.src = IMG + 'stickers/c_' + k + '.webp'; im.alt = ''; im.setAttribute('data-k', k); im.width = px; im.height = px; im.style.width = im.style.height = px + 'px';
