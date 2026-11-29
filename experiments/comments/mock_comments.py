@@ -247,7 +247,7 @@ CSS = """<style>
 /* 글쓰기 내용 상자 = 위 스티커 줄 → 글자 칸 → 아래 스티커 줄. 테두리는 상자가 갖는다. 스티커를 누르면 빠진다 */
 .cv-full .cv-edbox{padding:6px 12px;border:1px solid #E2E8F0;border-radius:8px;}
 .cv-full .cv-edbox:focus-within{border-color:#111;}
-.cv-full .cv-edbox .cv-ed{min-height:140px;padding:5px 0;border:0;border-radius:0;}
+.cv-full .cv-edbox .cv-ed{min-height:220px;padding:5px 0;border:0;border-radius:0;}
 .cv-edbox .cv-stk-row img{cursor:pointer;}
 .cv-stock{display:block;margin:10px 0 0;padding:12px;border:1px solid #E2E8F0;border-radius:10px;background:#fff;color:inherit;text-decoration:none;}
 .comments .cv-rlist .cv-stock{margin-left:31px;}
@@ -280,6 +280,11 @@ CSS = """<style>
 .cv-tools{display:flex;flex-direction:column;align-items:flex-start;gap:6px;margin:16px 0 8px;}   /* 글 아래(11-28) · 종목 붙이기 위 · 스티커 아래 두 줄(11-29) */
 [data-win="write"] .cv-frow{font-size:13px;line-height:19px;}   /* 글자 수 · 오늘 남은 댓글 = 종목 카드 `코스피 · 11.27 종가` 13/19(11-29) */
 [data-win="write"] .cv-attach{margin:10px 0 0;}
+[data-win="write"] .cv-bar-ok{padding-right:13px;}   /* `기` 오른쪽 빈 곳 1px — 획 기준 좌우 15.4 맞춤(11-29 실측) */
+.cv-wbar{margin:6px 0 4px;}
+.cv-wmore{flex:none;display:inline-flex;align-items:center;gap:4px;margin:0;padding:0 0 0 8px;background:none;border:0;border-left:1px solid #E2E8F0;font:inherit;font-size:13px;line-height:19px;color:#6B7280;cursor:pointer;white-space:nowrap;}   /* 더보기 = 오늘 남은 댓글 13/19 */
+.cv-wmore svg{width:16px;height:16px;}
+.cv-wmore.is-on{color:#111;}
 .cv-bar-b{gap:12px;}
 .cv-bar-x.cv-bar-back{width:36px;height:36px;}   /* = 테마 .pr-back */
 .cv-bar-x.cv-bar-back svg{width:20px;height:20px;}
@@ -799,7 +804,7 @@ def bar(title, ok="", ok_attr="", close_href="", back=False):
         x = (f'<a class="cv-bar-x" href="{close_href}" aria-label="닫기">{X_ICON}</a>' if close_href
          else f'<button class="cv-bar-x" type="button" aria-label="닫기" data-win-close>{X_ICON}</button>')
     return (f'<div class="cv-bar{" cv-bar-b" if back else ""}">{x}<div class="cv-bar-t">{esc(title)}</div>'
-            + (f'<button class="cv-bar-ok" type="button" {ok_attr} disabled>{ok}</button>' if ok else "") + "</div>")
+            + (f'<button class="cv-bar-ok" type="button" {ok_attr}{"" if back else " disabled"}>{ok}</button>' if ok else "") + "</div>")   # 글쓰기(back) = 처음부터 진하게(11-29)
 
 
 def sticker_picker(attr):
@@ -828,13 +833,15 @@ def write_full(left):
             '<div class="cv-edbox"><div class="cv-stk-row" data-stk-top></div>'
             '<div class="cv-ed" data-wta contenteditable="true" role="textbox" aria-multiline="true" aria-label="내용" '
             'data-ph="다른 회원을 비방 · 조롱하거나 사실과 다른 정보, 분쟁의 소지가 있는 글은 운영 원칙에 따라 등록이 제한되거나 삭제될 수 있으니 유의해 주세요."></div>'
-            '<div class="cv-stk-row" data-stk-bot></div></div>'
+            '<div class="cv-stk-row" data-stk-bot></div>'
+            # 답글 칸과 같은 스티커 한 줄(11-29 사용자) — 오른쪽 끝 = 웃는 얼굴 + `더보기`(13, 오늘 남은 댓글 크기) → 스티커 판
+            + '<div class="cv-rbar cv-wbar"><div class="cv-rquick">' + "".join(f'<button type="button" data-wq="{k}" aria-label="스티커 넣기"><img src="stickers/c_{k}.webp" alt="" width="40" height="40"></button>' for k in RQUICK) + '</div>'
+            + f'<button class="cv-wmore" type="button" data-tool="stk">{SMILE}<span>더보기</span></button></div></div>'
+            f'<div class="cv-panel is-stk" data-panel="stk" hidden>{rows}</div>'   # 스티커 판 = 글 칸 바로 아래
             f'<div class="cv-attach" data-att="sym" hidden><div data-att-body></div><button class="cv-attach-x" type="button" aria-label="종목 삭제" data-att-x>{X_ICON}</button></div>'   # 붙인 종목 = 종목 붙이기 버튼 바로 위(11-29)
-            f'<div class="cv-tools"><button class="cv-tool" type="button" data-tool="sym">{CHART}종목 붙이기</button>'   # 종목 붙이기 = 스티커 위(11-29)
-            f'<button class="cv-tool" type="button" data-tool="stk">{SMILE}스티커</button></div>'
+            f'<div class="cv-tools"><button class="cv-tool" type="button" data-tool="sym">{CHART}종목 붙이기</button></div>'   # 스티커 버튼은 글 칸 안 스티커 줄 `더보기` 로(11-29)
             f'<div class="cv-frow"><span data-wcount>0 / 2000</span><span class="cv-left">오늘 남은 댓글 {left}개</span></div>'   # 글자 수 줄 = 버튼 아래(11-29)
             '<p class="cv-err" data-werr hidden>오픈채팅 · 텔레그램 주소와 연락처는 올릴 수 없습니다. 지우고 다시 등록해 주세요.</p>'
-            f'<div class="cv-panel is-stk" data-panel="stk" hidden>{rows}</div>'
             f'<div class="cv-panel" data-panel="sym" hidden><input class="cv-in" data-symq placeholder="종목 이름 · 코드" aria-label="종목 찾기" style="margin:0 0 4px;">{syms}'
             '<p class="cv-hint" data-symnone hidden>찾는 종목이 없습니다.</p></div>'
             f'{cards}</div></div>')
@@ -932,6 +939,7 @@ function keep(){var s=window.getSelection();if(s.rangeCount&&wed.contains(s.getR
 if(wed){['keyup','mouseup','input','focus'].forEach(function(e){wed.addEventListener(e,keep);});document.addEventListener('selectionchange',keep);}
 /* 스티커는 문장 줄에 넣지 않는다 — 글자 칸 위 줄 · 아래 줄에만. 커서가 글 맨 앞이면 위 줄, 아니면 아래 줄. 합쳐서 __STK_MAX__개. 누르면 빠진다 */
 var stop=q('[data-stk-top]'),sbot=q('[data-stk-bot]');
+qa('[data-wq]').forEach(function(b){b.addEventListener('click',function(){putStk(b.getAttribute('data-wq'));});});
 function putStk(k){if(qa('img',stop).length+qa('img',sbot).length>=__STK_MAX__){say('스티커는 __STK_MAX__개까지 넣을 수 있습니다.');return;}
 var im=document.createElement('img');im.className='cv-stk-in';im.src='stickers/c_'+k+'.webp';im.alt='';im.width=80;im.height=80;im.setAttribute('data-k',k);im.title='누르면 빠집니다';
 var before='x';if(wrange){var r=document.createRange();r.selectNodeContents(wed);r.setEnd(wrange.startContainer,wrange.startOffset);before=r.toString();}
@@ -964,9 +972,9 @@ if(v==='장기보유'){ph.className='cv-hint is-bad';ph.textContent='이미 쓰�
 location.href='mock_comments_profile.html';});}
 var wt=q('[data-wtitle]'),wa=q('[data-wta]'),ws=q('[data-wsend]'),we=q('[data-werr]'),wte=q('[data-wterr]');
 function wtext(){var o='';wa.childNodes.forEach(function f(n){if(n.nodeType===3)o+=n.nodeValue;else if(n.tagName==='BR')o+='\\n';else{if(n.tagName==='DIV'&&o)o+='\\n';n.childNodes.forEach(f);}});function tk(row){return qa('img',row).map(function(x){return '[:'+x.getAttribute('data-k')+':]';}).join('');}return tk(stop)+o+tk(sbot);}
-if(wa){var chk=window.cvChk=function(){var t=wtext();q('[data-wcount]').textContent=t.length+' / 2000';ws.disabled=!t.trim();we.hidden=true;if(wt.value.length>=40){wte.textContent='제목은 40자까지 쓸 수 있습니다.';wte.hidden=false;}else if(wt.value.trim()||wte.textContent!=='제목을 입력해 주세요.'){wte.hidden=true;}};
+if(wa){var chk=window.cvChk=function(){var t=wtext();q('[data-wcount]').textContent=t.length+' / 2000';we.hidden=true;if(wt.value.length>=40){wte.textContent='제목은 40자까지 쓸 수 있습니다.';wte.hidden=false;}else if(wt.value.trim()||wte.textContent!=='제목을 입력해 주세요.'){wte.hidden=true;}};
 wt.addEventListener('input',chk);wa.addEventListener('input',chk);wa.addEventListener('paste',function(e){e.preventDefault();document.execCommand('insertText',false,(e.clipboardData||window.clipboardData).getData('text'));});
-ws.addEventListener('click',function(){if(!wt.value.trim()){wte.textContent='제목을 입력해 주세요.';wte.hidden=false;wt.focus();return;}if(BAD.test(wt.value+' '+wa.textContent)){we.hidden=false;return;}alert('목업: 등록하면 목록 맨 위에 바로 붙습니다.');});}
+ws.addEventListener('click',function(){if(!wt.value.trim()){wte.textContent='제목을 입력해 주세요.';wte.hidden=false;wt.focus();return;}if(!wtext().trim()){we.textContent='내용을 입력해 주세요.';we.hidden=false;wa.focus();return;}if(BAD.test(wt.value+' '+wa.textContent)){we.textContent='오픈채팅 · 텔레그램 주소와 연락처는 올릴 수 없습니다. 지우고 다시 등록해 주세요.';we.hidden=false;return;}alert('목업: 등록하면 목록 맨 위에 바로 붙습니다.');});}
 var demo=document.body.getAttribute('data-demo');if(demo==='write-notitle'){openWin('write');wa.textContent='외국인이 많이 샀다던데 내일도 이어질지 궁금합니다 ';wrange=null;putStk('mid_question');wa.blur();chk();ws.click();wt.blur();}if(demo==='write'){openWin('write');}if(demo==='write-filled'){openWin('write');wt.value='하이닉스 오늘 왜 이렇게 올랐나요';attach('sym',q('template[data-card="000660"]').innerHTML);wa.textContent='외국인이 많이 샀다던데 내일도 이어질지 궁금합니다 ';wrange=null;putStk('up_surprised');putStk('mid_question');wa.blur();chk();}
 })();</script>"""
 

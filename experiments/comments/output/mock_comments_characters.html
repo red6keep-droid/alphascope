@@ -2233,7 +2233,7 @@ body, body * { word-break: normal !important; overflow-wrap: break-word !importa
 /* 글쓰기 내용 상자 = 위 스티커 줄 → 글자 칸 → 아래 스티커 줄. 테두리는 상자가 갖는다. 스티커를 누르면 빠진다 */
 .cv-full .cv-edbox{padding:6px 12px;border:1px solid #E2E8F0;border-radius:8px;}
 .cv-full .cv-edbox:focus-within{border-color:#111;}
-.cv-full .cv-edbox .cv-ed{min-height:140px;padding:5px 0;border:0;border-radius:0;}
+.cv-full .cv-edbox .cv-ed{min-height:220px;padding:5px 0;border:0;border-radius:0;}
 .cv-edbox .cv-stk-row img{cursor:pointer;}
 .cv-stock{display:block;margin:10px 0 0;padding:12px;border:1px solid #E2E8F0;border-radius:10px;background:#fff;color:inherit;text-decoration:none;}
 .comments .cv-rlist .cv-stock{margin-left:31px;}
@@ -2266,6 +2266,11 @@ body, body * { word-break: normal !important; overflow-wrap: break-word !importa
 .cv-tools{display:flex;flex-direction:column;align-items:flex-start;gap:6px;margin:16px 0 8px;}   /* 글 아래(11-28) · 종목 붙이기 위 · 스티커 아래 두 줄(11-29) */
 [data-win="write"] .cv-frow{font-size:13px;line-height:19px;}   /* 글자 수 · 오늘 남은 댓글 = 종목 카드 `코스피 · 11.27 종가` 13/19(11-29) */
 [data-win="write"] .cv-attach{margin:10px 0 0;}
+[data-win="write"] .cv-bar-ok{padding-right:13px;}   /* `기` 오른쪽 빈 곳 1px — 획 기준 좌우 15.4 맞춤(11-29 실측) */
+.cv-wbar{margin:6px 0 4px;}
+.cv-wmore{flex:none;display:inline-flex;align-items:center;gap:4px;margin:0;padding:0 0 0 8px;background:none;border:0;border-left:1px solid #E2E8F0;font:inherit;font-size:13px;line-height:19px;color:#6B7280;cursor:pointer;white-space:nowrap;}   /* 더보기 = 오늘 남은 댓글 13/19 */
+.cv-wmore svg{width:16px;height:16px;}
+.cv-wmore.is-on{color:#111;}
 .cv-bar-b{gap:12px;}
 .cv-bar-x.cv-bar-back{width:36px;height:36px;}   /* = 테마 .pr-back */
 .cv-bar-x.cv-bar-back svg{width:20px;height:20px;}
