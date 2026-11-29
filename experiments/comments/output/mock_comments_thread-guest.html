@@ -2251,7 +2251,7 @@ html.as-lock, html.as-lock body { overflow: hidden; }
 .cv-full input.cv-in,.cv-full textarea.cv-in{display:block;width:100%;box-sizing:border-box;margin:0;padding:11px 12px;background:#fff;border:1px solid #E2E8F0;border-radius:8px;font:inherit;font-size:16px;line-height:26px;color:#333;}
 .cv-full input.cv-in:focus,.cv-full textarea.cv-in:focus{outline:none;border-color:#111;}
 .cv-full ::placeholder{color:#94A3B8;font-weight:400;}
-.cv-full input.cv-title-in{font-weight:700;color:#111;}
+.cv-full input.cv-title-in{font-weight:700;color:#111;margin-bottom:5px;}   /* 제목 ~ 글 칸 5(11-29) */
 .cv-full textarea.cv-in{min-height:180px;resize:none;}
 .cv-tools{display:flex;gap:6px;margin:16px 0 8px;}   /* 글 아래(11-28) */
 .cv-stk-menu{position:absolute;z-index:5;display:flex;gap:4px;padding:4px;background:#fff;border:1px solid #E2E8F0;border-radius:8px;box-shadow:0 2px 8px rgba(15,23,42,.12);}
@@ -6012,13 +6012,13 @@ function putStk(k){if(qa('img',stop).length+qa('img',sbot).length>=3){say('스�
 var im=document.createElement('img');im.className='cv-stk-in';im.src='stickers/c_'+k+'.webp';im.alt='';im.width=80;im.height=80;im.setAttribute('data-k',k);im.title='누르면 빠집니다';
 var before='x';if(wrange){var r=document.createRange();r.selectNodeContents(wed);r.setEnd(wrange.startContainer,wrange.startOffset);before=r.toString();}
 ((!before.trim()&&wed.textContent.trim())?stop:sbot).appendChild(im);
-im.title='누르면 위로 · 아래로 · 빼기';im.addEventListener('click',function(e){e.stopPropagation();stkMenu(im);});
+im.title='누르면 위로 · 아래로 · 삭제';im.addEventListener('click',function(e){e.stopPropagation();stkMenu(im);});
 qa('[data-panel]').forEach(function(p){p.hidden=true;});qa('[data-tool]').forEach(function(x){x.classList.remove('is-on');});   /* 넣으면 스티커 판 닫기(11-28) */
 if(window.cvChk)cvChk();}
 /* 스티커를 누르면 작은 메뉴 — 위로(글 위 줄) · 아래로(글 아래 줄) · 빼기 (11-28 사용자: 한 번 더 누르면 바로 빠지던 것) */
 var smenu=null;function closeMenu(){if(smenu){smenu.remove();smenu=null;}qa('.cv-stk-row img.is-sel').forEach(function(x){x.classList.remove('is-sel');});}
 function stkMenu(im){closeMenu();im.classList.add('is-sel');var box=im.closest('.cv-edbox');smenu=document.createElement('div');smenu.className='cv-stk-menu';
-var top=im.parentNode===stop;smenu.innerHTML=(top?'<button type="button" data-m="dn">↓ 아래로</button>':'<button type="button" data-m="up">↑ 위로</button>')+'<button type="button" class="is-del" data-m="x">빼기</button>';
+var top=im.parentNode===stop;smenu.innerHTML=(top?'<button type="button" data-m="dn">↓ 아래로</button>':'<button type="button" data-m="up">↑ 위로</button>')+'<button type="button" class="is-del" data-m="x">삭제</button>';
 var r=im.getBoundingClientRect(),b=box.getBoundingClientRect();smenu.style.left=(r.left-b.left)+'px';smenu.style.top=(r.bottom-b.top+6)+'px';box.appendChild(smenu);
 smenu.addEventListener('click',function(e){var m=e.target.getAttribute('data-m');if(!m)return;e.stopPropagation();if(m==='x')im.remove();else (m==='up'?stop:sbot).appendChild(im);closeMenu();if(window.cvChk)cvChk();});}
 document.addEventListener('click',function(e){if(smenu&&!smenu.contains(e.target))closeMenu();});
