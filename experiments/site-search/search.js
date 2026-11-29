@@ -143,7 +143,9 @@
   function pageMatches(rows, q) {
     var f = norm(q), got = [];
     rows.slice().sort(function (a, b) { return b._n.length - a._n.length; }).forEach(function (r) {
-      if (r._n.length >= 2 && f.indexOf(r._n) >= 0 && !got.some(function (g) { return g._n.indexOf(r._n) >= 0; })) got.push(r);
+      var key = r._n.length >= 2 && f.indexOf(r._n) >= 0
+        || r.x && r._k.some(function (k, i) { return i > 0 && k.length >= 3 && f.indexOf(k) >= 0; });   // ETF = 티커 · 별명도 (SPY 주가 · 코덱스200), 세 글자 이상만
+      if (key && got.indexOf(r) < 0 && !got.some(function (g) { return g._n.indexOf(r._n) >= 0; })) got.push(r);
     });
     return got;
   }
@@ -579,7 +581,7 @@
     if (!term) return;
     relatedPosts(term, 3).then(function (rows) {
       if (!rows.length) return;
-      box.innerHTML = '<h4>‘' + esc(term) + '’이 나온 글</h4>' + rows.map(function (r) { return outBtn(r.t, r.u, r.d.replace(/-/g, '.')); }).join('')
+      box.innerHTML = '<h4>‘' + esc(term) + '’' + josa(term, '이', '가') + ' 나온 글</h4>' + rows.map(function (r) { return outBtn(r.t, r.u, r.d.replace(/-/g, '.')); }).join('')
         + '<h4 class="as-h-next">함께 보는 페이지</h4>' + fixed;
     }, function () {});
   }

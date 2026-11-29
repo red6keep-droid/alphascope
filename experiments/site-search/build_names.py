@@ -19,6 +19,7 @@ EXP = os.path.dirname(HERE)
 sys.path[:0] = [EXP, os.path.join(EXP, "stock-radar"), os.path.join(EXP, "kr-stocks")]
 import universe as U  # noqa: E402
 import universe_kr as K  # noqa: E402
+import etf_universe as E  # noqa: E402
 
 BLOG = "https://www.newfact.app"
 try:
@@ -68,6 +69,15 @@ def build(ref, shells, caps, logos=None):
             if lg:
                 row["lg"] = lg
             out.append(row)
+    for sym, name, _tracks, alias in E.US + E.KR:   # ETF 페이지(미국 · 한국) — 이름 · 티커(코드) · 별명으로 찾아 그 페이지로. x = ETF 표시(질문 속 티커도 찾는다)
+        m = "kr" if sym.endswith((".KS", ".KQ")) else "us"
+        row = {"n": name, "t": E.key(sym), "m": m, "u": E.page_url(sym), "x": 1}
+        if alias:
+            row["a"] = list(alias)
+        lg = (logos.get(sym.upper()) or {}).get("file")
+        if lg:
+            row["lg"] = lg
+        out.append(row)
     return out
 
 
@@ -88,7 +98,7 @@ def main():
     json.dump({"built": datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="minutes"), "stocks": rows},
               open(a.out, "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
     print(f"[names] 종목 {len(rows)}개(미국 {sum(r['m'] == 'us' for r in rows)} · 한국 {sum(r['m'] == 'kr' for r in rows)}) · "
-          f"전용 페이지 {sum(1 for r in rows if '/p/stock.html?s=' not in r['u'])} · 로고 {sum(1 for r in rows if r.get('lg'))} · {os.path.getsize(a.out) / 1024:.0f}KB → {a.out}")
+          f"ETF {sum(1 for r in rows if r.get('x'))} · 전용 페이지 {sum(1 for r in rows if '/p/stock.html?s=' not in r['u'])} · 로고 {sum(1 for r in rows if r.get('lg'))} · {os.path.getsize(a.out) / 1024:.0f}KB → {a.out}")
 
 
 if __name__ == "__main__":
