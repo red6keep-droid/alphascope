@@ -300,7 +300,7 @@ def comment_page():
     return '<div id="nf-board-page" data-nf-board="page"></div>'
 
 
-BOARD_ON = False   # 댓글 새 화면을 블로그에 여는 날 True — 그 전엔 /p/comment.html 을 만들지 않는다(빈 페이지가 먼저 보이지 않게)
+BOARD_ON = True    # 11-29 밤 만듦 — 테마가 검색 제외(noindex) · 새 댓글은 ?board=1 로 켠 기기만(모두에게 여는 날 = 테마 BOARD_ALL)
 PAGES = [("about", "Newfact 소개", about), ("privacy", "개인정보처리방침", privacy), ("contact", "문의", contact),
          ("board-rules", "토론 운영 원칙", board_rules)]   # 주소 /p/board-rules.html
 if BOARD_ON:
