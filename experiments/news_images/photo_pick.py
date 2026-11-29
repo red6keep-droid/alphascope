@@ -282,8 +282,9 @@ def figure(pick, logo_html=None):
                 f'<img src="{p["url"]}" alt="자료 사진" width="{p["w"]}" height="{p["h"]}" loading="eager" '
                 f'style="display:block;width:100%;height:200px;object-fit:cover;{pos}border-radius:10px;">{chip}</div>'
                 f'<figcaption style="margin:6px 0 0;font-size:11px;line-height:16px;color:#9CA3AF;text-align:right;">자료 사진 · '
-                f'<a href="{_h.escape(p["source"] or p["license_url"])}" {a} rel="nofollow noopener" target="_blank">{_h.escape(site)}</a></figcaption></figure>')
-    cap = (f'자료 사진 · <a href="{_h.escape(p["source"])}" {a} rel="nofollow noopener" target="_blank">{_h.escape(p["artist"])}</a>'
+                f'<a href="{_h.escape(p["license_url"] or p["source"])}" {a} rel="nofollow noopener" target="_blank">{_h.escape(site)}</a></figcaption></figure>')
+    free = p["license"] in ("Unsplash License", "Pixabay License")   # 출처 표시 의무 없는 사이트 = 링크도 약관 페이지로(11-29 사용자). CC 는 원본 링크가 조건이라 그대로
+    cap = (f'자료 사진 · <a href="{_h.escape(p["license_url"] if free else p["source"])}" {a} rel="nofollow noopener" target="_blank">{_h.escape(p["artist"])}</a>'
            f' · <a href="{_h.escape(p["license_url"])}" {a} rel="nofollow noopener" target="_blank">{_h.escape(p["license"])}</a>'
            + (" · 일부 자름" if p.get("crop") else ""))
     what = re.sub(r"^(File:|flickr: )", "", p.get("title") or "").rsplit(".", 1)[0] if (p.get("title") or "").startswith("File:") else re.sub(r"^flickr: ", "", p.get("title") or "")
