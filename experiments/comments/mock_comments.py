@@ -462,11 +462,11 @@ CSS = """<style>
 .rl-page .rl-tel a{color:#7C3AED;text-decoration:none;}
 .cv-rules-sub a{color:#6B7280;text-decoration:underline;text-underline-offset:3px;}
 /* 11-29 밤 실제 시험 뒤 — 내 프로필 글 · 댓글 탭 · 빈 칸 안내 · 불러오는 중 */
-.cv-prof-tabs{margin:20px 0 0;}
+.cv-prof-tabs{margin:20px 0 0;padding-left:13px;}   /* 탭 들여쓰기 = 프로필 그림 탭(.cv-ava-tabs)과 같게(11-30 사용자) */
 .cv-mine-ptitle{display:block;margin:7px 0 0;font-size:14px;line-height:20px;color:#6B7280;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}   /* 내 댓글 = 어느 글에 단 것인지 원래 글 제목(회색 한 줄) */
 .cv-mine-r .cv-mine-text{margin-top:4px;}
 .cv-empty{display:block;margin:4px 0 0;}   /* 빈 칸 안내 = 확정된 댓글 0 카드(손 흔드는 하락이)와 같은 꼴 */
-[data-ppanel] .cv-empty{margin:24px 0 0;}
+[data-ppanel] .cv-empty{margin:24px 0 0;border:0;box-shadow:none;}   /* 내 프로필 빈 칸 안내 = 카드 외곽선 · 그림자 없음(11-30 사용자) */
 .cv-loading{display:flex;justify-content:center;padding:56px 0;}   /* 불러오는 중 = 블로그 이동 표시(#nav-veil)와 같은 흰 원 + 로고 + 도는 줄, 화면을 덮지 않고 제목 줄 아래 */
 .cv-loading span{position:relative;display:flex;align-items:center;justify-content:center;width:56px;height:56px;border-radius:50%;background:#fff;box-shadow:0 2px 10px rgba(0,0,0,.14),0 0 0 1px rgba(0,0,0,.04);}
 .cv-loading span::after{content:"";position:absolute;inset:-4px;border-radius:50%;border:3px solid transparent;border-top-color:#DD0000;border-right-color:#111;animation:cvSpin .9s linear infinite;}
@@ -1088,7 +1088,7 @@ def profile_page(intro="적립식으로 모으는 3년 차입니다.", tab="post
         rows = empty_guide("아직 쓴 글이 없습니다", "궁금한 것을 가볍게 남겨 보세요")
         rrows = empty_guide("아직 쓴 댓글이 없습니다", "다른 회원의 글에 한마디 남겨 보세요")
     tabs = ('<div class="cv-stk-tabs cv-prof-tabs" role="tablist">' + "".join(
-        f'<button class="cv-stk-tab" type="button" role="tab" data-ptab="{k}" aria-selected="{str(k == tab).lower()}">{n}</button>' for k, n in (("post", "글"), ("reply", "댓글"))) + '</div>')
+        f'<button class="cv-stk-tab" type="button" role="tab" data-ptab="{k}" aria-selected="{str(k == tab).lower()}">{n}</button>' for k, n in (("post", "내가 쓴 글"), ("reply", "댓글"))) + '</div>')
     rows = (tabs + f'<div data-ppanel="post"{"" if tab == "post" else " hidden"}>{rows}</div>'
             + f'<div data-ppanel="reply"{"" if tab == "reply" else " hidden"}>{rrows}</div>')
     # 11-29 사용자: `프로필 편집` = 위 제목 줄 오른쪽(뒤로 버튼과 같은 높이 36) · 소개 = 별명 바로 아래 · `내 프로필은 나만 볼 수 있습니다.` 뺌
