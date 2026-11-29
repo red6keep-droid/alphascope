@@ -117,7 +117,6 @@ PLAN = [   # (기능 이름, 남은 일 — 한 줄, 파일 패턴 "폴더/파�
      ["comments/mock_comments_first.html", "comments/mock_comments_profile.html", "comments/mock_comments_profile-nointro.html"]),
     ("댓글 다듬기 (신고 · 가려진 댓글 · 하루 30개 · 날짜를 넘어 이어지는 시황 댓글 · 별명 · 캐릭터 10명 왕관 · 캐릭터 소개 페이지)", "목업 확인(캐릭터 이름 · 왕관 모양 · 소개 페이지) → 토론 저장소 Cloudflare 적용 → 테마 JS · 캐릭터 글 넣기 (기획 댓글-토론방-기획.md · 댓글-캐릭터-기획.md)", ["comments/mock_comments_*"]),
     ("모의투자 (가상의 10억 원 · 종가 체결 · 세금까지 실전처럼 · 순위는 100명부터)", "목업 확인 → 댓글 저장 확인 · 별명 → Cloudflare D1 · R2 · Worker → 정산 코드 (2026-11-21 기획 모의투자-기획.md, 결정 전부 확정)", ["mock-invest/mock_invest-*"]),
-    ("종목별 토론방 (종목 페이지 맨 끝 탭) · 보류", "2026-11-21 사용자: 종목마다 토론방은 미룸 → 댓글 다듬기 먼저. 한 종목에 댓글이 꾸준히 달리면 다시", ["stock-board/mock_board_*"], "보류"),
     ("검색 고침 확인 (ETF · 고정 페이지 · 강좌 · 지수 즉답 · 한국 왜 · 날짜 — 예시 줄을 누르면 검색 창이 열림)", "테마 붙여넣기 → 블로그 검색 창에서 같은 검색어로 확인 (비공개 기획/사이트-개선-방안.md 6-15)", ["site-search/mock_search_check.html"]),
     ("엔비디아 리포트 대조군 이름 시안 (`일반적인 날` → A 이름 · 기간 · 날 수 / B 같은 기간 전체 거래일)", "A · B 고르기 → render_html 두 카드 근거 줄 (비공개 기획/사이트-개선-방안.md 6-49)", ["nvda-report/mock_control_name.html"]),
     ("검색 `왜 떨어졌어` · 질문하기", "질문하기 버튼 꺼 둠 — 켤지 사용자 결정", ["site-search/mock_why_demo*"]),
