@@ -4703,12 +4703,16 @@ body, body * { word-break: normal !important; overflow-wrap: break-word !importa
               tt = day + ' ' + tt.replace(/\s*(\d{4})년\s*\d{1,2}월\s*\d{1,2}일\s*/, ' ').trim();
             }
             var h = el('h3', 'post-card-title'), a = el('a'); a.href = link.href; triText(a, tt);   /* 목록에선 제목 앞 `Newfact 주요 기사 :` 를 뺀다(글 제목 자체는 검색용으로 그대로) */
-            var sn = el('div', 'post-card-snippet'), st = ;
+            var sn = el('div', 'post-card-snippet'), st = ((e.summary || {}).$t || '').replace(/[^{}]*\{[^{}]*\}/g, ' ').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/\s+/g, ' ').trim().replace(/^\d{2}\.\d{2}\s*(기사|종가|미국 종가|한국 종가)\s*/, '');   /* 요약 피드에 본문 <style> 글자(body:has(…){…})가 섞여 나오던 것 · HTML 글자 코드 · 맨 앞 `11.29 기사` 날짜 줄도 뺌 */
             if (DATED) {   /* 날짜만 다르고 같은 안내 문장(`… 기준 · 매 거래일 장을 마감한 뒤 발행되는 리포트입니다. (… 무렵)`)이 반복되던 것 → 그날 결과 첫 문장부터. 날짜는 제목에 있어 앞의 `11월 28일 (새벽)` 도 뺀다 */
-              st = st.replace(/\/\*[\s\S]*$/, '').replace(/^\d{1,2}월 \d{1,2}일[^.]*?발행되는 리포트입니다\.\s*(\([^)]*\))?\s*/, '').replace(/^\d{1,2}월 \d{1,2}일\s*(새벽\s*|기준\s*)?/, '').replace(/(의견이 갈린 이슈는\?|많이 언급된 종목은\?)[\s\S]*$/, '').trim();
+              st = st.replace(/\/\*[\s\S]*$/, '').replace(/^\d{1,2}월 \d{1,2}일[^.]*?발행되는 리포트입니다\.\s*(\([^)]*\))?\s*/, '').replace(/^\d{1,2}월 \d{1,2}일\s*(새벽\s*|기준\s*)?/, '').replace(/(의견이 갈린 이슈는\?|많이 언급된 종목은\?|인물들이 많이 말한 이슈는\?)[\s\S]*$/, '').trim();
             }
-            triText(sn, st); triText(sn, ((e.summary || {}).$t || '').replace(/[^{}]*\{[^{}]*\}/g, ' ').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/\s+/g, ' ').trim().replace(/^\d{2}\.\d{2}\s*(기사|종가|미국 종가|한국 종가)\s*/, ''));   /* 요약 피드에 본문 <style> 글자(body:has(…){…})가 섞여 나오던 것 · 맨 앞 `11.29 기사` 날짜 줄도 뺌 */
-            h.appendChild(a); if (!DATED) body.appendChild(meta); body.appendChild(h); body.appendChild(sn); art.appendChild(body);
+            var tail = tt.split(' : ').pop();   /* 시황 `11.28 증시 시황 : 머리 줄` → 머리 줄 */
+            if (st.indexOf(tt) === 0) st = st.slice(tt.length).trim(); else if (st.indexOf(tail) === 0) st = st.slice(tail.length).trim();   /* 요약이 제목 글자로 시작하면 제목만큼 뺀다 */
+            if (st.indexOf('한눈에 보기') >= 0) st = st.slice(st.indexOf('한눈에 보기') + 6).trim();   /* 시황: 지수 칸 숫자가 붙어 나오던 것 → `한눈에 보기` 다음 해설부터 */
+            st = st.replace(/^자료 사진(\s*·\s*[^·가-힣]+){0,2}\s*/, '');   /* 제목 아래 사진의 출처 줄(`자료 사진 · 저작자 · 조건`) */
+            triText(sn, st);
+            h.appendChild(a); if (!NODATE) body.appendChild(meta); body.appendChild(h); body.appendChild(sn); art.appendChild(body);
             return art;
           }
           /* need 편을 다 받을 때까지(피드가 덜 주면 이어서) — 끝이면 total 을 맞춘다 */
@@ -4728,6 +4732,7 @@ body, body * { word-break: normal !important; overflow-wrap: break-word !importa
           var NOUN = { 'Newfact 뉴스': '뉴스', '증시 시황': '시황', '인물 발언': '발언' }, noun = NOUN[decodeURIComponent(lm[1])] || '리포트';
           var DATED = /^(데일리 브리핑|한국 증시 리포트|인물 발언)$/.test(decodeURIComponent(lm[1]));
           if (DATED) grid.classList.add('dated-list');
+          var NODATE = DATED || decodeURIComponent(lm[1]) === '증시 시황';   /* 제목에 날짜가 있는 목록(증시 시황 `11.28 증시 시황 : …`)도 위 작은 날짜 줄 없음 */
           function moreText() { var left = isFinite(total) ? Math.min(PAGE, total - (next - 1)) : PAGE; return noun + ' ' + left + '개 더 보기'; }
           var more = el('a', 'blog-pager-older-link'); more.textContent = moreText();
           more.href = (oldPager && oldPager.querySelector('a') || {}).href || location.pathname;

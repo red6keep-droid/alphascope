@@ -102,6 +102,7 @@ ARCHIVE_SEED = [
 # 발행 여부는 블로그 실제 페이지(www.newfact.app 글자 · 피드)와 origin/main 코드로 확인해 옮긴다 — 발행된 기능은 LIVE 로, 대표가 아닌 지난 시안은 표에서 빼 휴지통으로.
 # 11-26 대조: 업계상황 탭 · Newfact 뉴스(글 · 홈 카드 · 사실) · 종목 새 카드 넷 · 회사 소개 안내 줄 · 늦은 날 상자 · 푸터 링크 = 블로그에 있음 → 발행 예정에서 뺌.
 PLAN = [   # (기능 이름, 남은 일 — 한 줄, 파일 패턴 "폴더/파일")
+    ("글 목록 화면 (지난 기록 페이지 — 미국 · 한국 증시 리포트 · 증시 시황 · Newfact 뉴스 · 인물 발언)", "목업 확인(지금 블로그 피드 + 고친 테마) → 테마 붙여 넣기 → 블로그 확인", ["list-pages/mock_list_*"]),
     ("시장 상태판 합친 시안 — 미국 · 한국 증시 분위기 카드 안으로 (따로 된 `큰 흐름` 구획 없음, 숫자는 목업 자료 날짜 기준)", "사용자 확인 → 확정이면 MS_MERGED 기본 켬 → 첫 발행 확인 → 이 줄 지움(리포트 목업은 보관 중인 목업으로)", ["daily-report/daily_mock.html", "kr-market-report/kr_report_mock.html"]),   # 11-29 발행 붙임 d20e48ea
     ("개성 있는 아이 찾기 게임 — 평범의 범위 · 설정으로 나온 답 · 그림 확인", "기준 설정(80% · 20일 간격)에서 나온 그룹 후보를 여덟 명씩 그림으로 확인 · 길잡이 = 비공개 doc/기획/종목-그래프-패턴-분류-목적.md", ["stock-character/mock_*.html"]),
     ("주식마을 3D (날씨 도시 · 마을 · 행성 시안)", "날씨 도시 판 모델링 · 연출 다듬기(물에 잠김 · 남은 날씨 7가지) → 방향 확정 뒤 휴대폰 발열 줄이기 5가지 · 날씨 기준 정하기 · Blogger 모듈 스크립트 시험 (흰 도시 · 3D 시험 1판은 11-24 사용자 삭제)", ["fantasy-world/mock_city_weather.html", "fantasy-world/mock_village_flat.html", "fantasy-world/mock_village_polish.html", "fantasy-world/mock_village_3d_v2.html"]),
