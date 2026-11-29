@@ -4699,7 +4699,7 @@ body, body * { word-break: normal !important; overflow-wrap: break-word !importa
             var art = el('article', 'post-card'), body = el('div', 'post-card-body');
             var meta = el('div', 'post-card-meta'); meta.textContent = p.slice(0, 10).replace(/-/g, '.');
             var tt = ((e.title || {}).$t || '').replace(/^Newfact 주요 기사\s*:\s*/, '');
-            if (DATED) {   /* 미국 · 한국 증시 리포트 목록 = 날짜가 제목 맨 앞(`2026년 11월 28일 미국 증시 리포트`), 위 작은 날짜 줄 없음 */
+            if (DATED) {   /* 미국 · 한국 증시 리포트 · 인물 발언 목록 = 날짜가 제목 맨 앞(`2026년 11월 28일 미국 증시 리포트`), 위 작은 날짜 줄 없음 */
               var dm = /(\d{4})년\s*(\d{1,2})월\s*(\d{1,2})일/.exec(tt), day = dm ? dm[0] : (+p.slice(0, 4)) + '년 ' + (+p.slice(5, 7)) + '월 ' + (+p.slice(8, 10)) + '일';
               tt = day + ' ' + tt.replace(/\s*(\d{4})년\s*\d{1,2}월\s*\d{1,2}일\s*/, ' ').trim();
             }
@@ -4723,7 +4723,7 @@ body, body * { word-break: normal !important; overflow-wrap: break-word !importa
               });
           }
           var NOUN = { 'Newfact 뉴스': '뉴스', '증시 시황': '시황', '인물 발언': '발언' }, noun = NOUN[decodeURIComponent(lm[1])] || '리포트';
-          var DATED = /^(데일리 브리핑|한국 증시 리포트)$/.test(decodeURIComponent(lm[1]));
+          var DATED = /^(데일리 브리핑|한국 증시 리포트|인물 발언)$/.test(decodeURIComponent(lm[1]));
           if (DATED) grid.classList.add('dated-list');
           function moreText() { var left = isFinite(total) ? Math.min(PAGE, total - (next - 1)) : PAGE; return noun + ' ' + left + '개 더 보기'; }
           var more = el('a', 'blog-pager-older-link'); more.textContent = moreText();
