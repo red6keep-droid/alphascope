@@ -146,8 +146,8 @@ CSS = """<style>
 .cv-page .cv-post-menu{margin-left:0;}
 .cv-page .cm-submit{background:#fff;border:1px solid #111;color:#111;}   /* 검은 바탕 버튼 금지(목록 버튼만) */
 /* 하루 상한 안내 — 화면 아래 잠깐 뜨는 검은 띠 */
-.cv-toast{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);z-index:1100;width:max-content;max-width:calc(100% - 64px);box-sizing:border-box;margin:0;word-break:keep-all;padding:18px 27px;border-radius:12px;background:#fff;border:3px solid #111;color:#111;font-size:16px;line-height:24px;font-weight:700;text-align:center;box-shadow:0 8px 24px rgba(0,0,0,.18);}
-/* 알림창 = 모서리 12(알약형 999 에서 바꿈) · 움직임 C 좌우로 흔들림 확정(11-29) — A · B · D 는 쓰지 않음(되돌릴 때 대비로 남김) — 가운데 자리(translate -50%) 를 keyframes 안에서 같이 쓴다 */
+.cv-toast{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);z-index:1100;width:max-content;max-width:calc(100% - 64px);box-sizing:border-box;margin:0;word-break:keep-all;padding:18px 27px;border-radius:24px;background:#fff;border:3px solid #111;color:#111;font-size:16px;line-height:24px;font-weight:700;text-align:center;box-shadow:0 8px 24px rgba(0,0,0,.18);}
+/* 알림창 = 모서리 24(알약형 999 → 12 → 24) · 움직임 C 좌우로 흔들림 확정(11-29) — A · B · D 는 쓰지 않음(되돌릴 때 대비로 남김) — 가운데 자리(translate -50%) 를 keyframes 안에서 같이 쓴다 */
 @keyframes tA{from{opacity:0;transform:translate(-50%,-50%) scale(.9);}to{opacity:1;transform:translate(-50%,-50%) scale(1);}}
 @keyframes tB{from{opacity:0;transform:translate(-50%,calc(-50% + 16px));}to{opacity:1;transform:translate(-50%,-50%);}}
 @keyframes tC{0%{opacity:0;transform:translate(-50%,-50%);}15%{opacity:1;}30%{transform:translate(calc(-50% - 8px),-50%);}45%{transform:translate(calc(-50% + 8px),-50%);}60%{transform:translate(calc(-50% - 5px),-50%);}75%{transform:translate(calc(-50% + 5px),-50%);}100%{opacity:1;transform:translate(-50%,-50%);}}
@@ -163,7 +163,8 @@ CSS = """<style>
 .cv-toast .tc img[data-k="down_noear"]{transform:translateY(-10px);}   /* 그림 칸 위 29% 가 비어 아래로 처져 보임 → 10 올려 가운데 */
 .cv-toast:has(.tc){display:flex;align-items:center;padding:10px 27px 10px 20px;}   /* 캐릭터 위아래 여백 20 → 10(11-29) */
 .cv-toast .tt{text-align:center;}
-.cv-toast.is-multi .tt{text-align:left;}   /* 세 줄 이상 = 왼쪽 정렬(11-29) */
+.cv-toast.is-multi .tt{text-align:left;}   /* 두 줄 이상 = 왼쪽 정렬(11-29) */
+.cv-toast .tc:has(img[data-k="up_buy"]),.cv-toast .tc:has(img[data-k="mid_clap"]){width:68px;margin-right:5px;}   /* 상승이 · 분석이(68) 오른쪽 빈 곳 반으로(23 → 12 · 18 → 7), 하락이는 그대로(11-29) */
 .cv-toast .tt a{margin-left:10px;color:#7C3AED;font-weight:700;text-decoration:none;white-space:nowrap;}
 .comments .cv-text{margin:4px 0 0;font-size:16px;line-height:26px;color:#333;white-space:pre-wrap;word-break:keep-all;overflow-wrap:anywhere;}
 .comments .cv-main .cv-text{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;}
@@ -936,7 +937,7 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape')qa('[data-wi
 qa('[data-need-login]').forEach(function(b){b.addEventListener('click',function(){openWin('login');});});
 var RLEFT=__RLEFT__,toast=document.createElement('div');toast.className='cv-toast';toast.hidden=true;document.body.appendChild(toast);
 function say(t,k){toast.innerHTML='';var tt=document.createElement('span');tt.className='tt';tt.textContent=t;toast.appendChild(tt);k=k==='ok'?'up_buy':k==='info'?'mid_clap':'down_noear';   /* 알림창 캐릭터: 성공 = 상승이 폰 들고 웃음 · 안내(한도) = 분석이 날개 모음 · 실수(기본) = 하락이 눈 찡그림(11-29) */
-if(k){var tc=document.createElement('span');tc.className='tc';var im=document.createElement('img');im.src='stickers/c_'+k+'.webp';im.alt='';im.setAttribute('data-k',k);var px=(__TOAST_PX__)[k]||80;im.width=px;im.height=px;im.style.width=im.style.height=px+'px';tc.appendChild(im);toast.insertBefore(tc,toast.firstChild);}toast.className='cv-toast '+(window.TOAST_ANIM||'ta-c');toast.hidden=false;if(tt.offsetHeight>50)toast.classList.add('is-multi');void toast.offsetWidth;toast.classList.add('is-in');clearTimeout(say.t);clearTimeout(say.u);say.t=setTimeout(function(){toast.classList.remove('is-in');toast.classList.add('is-out');say.u=setTimeout(function(){toast.hidden=true;},200);},2500);}
+if(k){var tc=document.createElement('span');tc.className='tc';var im=document.createElement('img');im.src='stickers/c_'+k+'.webp';im.alt='';im.setAttribute('data-k',k);var px=(__TOAST_PX__)[k]||80;im.width=px;im.height=px;im.style.width=im.style.height=px+'px';tc.appendChild(im);toast.insertBefore(tc,toast.firstChild);}toast.className='cv-toast '+(window.TOAST_ANIM||'ta-c');toast.hidden=false;if(tt.offsetHeight>26)toast.classList.add('is-multi');void toast.offsetWidth;toast.classList.add('is-in');clearTimeout(say.t);clearTimeout(say.u);say.t=setTimeout(function(){toast.classList.remove('is-in');toast.classList.add('is-out');say.u=setTimeout(function(){toast.hidden=true;},200);},2500);}
 qa('[data-share]').forEach(function(b){b.addEventListener('click',function(){if(navigator.share){navigator.share({title:document.title,url:location.href}).catch(function(){});}else{say('주소를 복사했습니다.','ok');}});});
 qa('[data-react]').forEach(function(b){if(b.hasAttribute('data-need-login'))return;b.addEventListener('click',function(){var on=!b.classList.contains('is-on'),n=q('span',b);
 if(on){if(RLEFT<=0){say('좋아요 · 싫어요는 하루 30번까지 누를 수 있습니다. 내일 다시 눌러 주세요.','info');return;}RLEFT--;}
@@ -1059,7 +1060,7 @@ def toast_gallery():
             '.tg-w{padding:8px 0 14px;text-align:center;}.tg-w small{display:block;margin:0 0 6px;font-size:11px;line-height:14px;color:#94A3B8;}'
             + css + '\n.tg-w .cv-toast{position:static !important;transform:none !important;animation:none !important;margin:0 auto !important;}'
             
-            '</style></head><body><script>addEventListener("load",function(){document.querySelectorAll(".cv-toast").forEach(function(t){var x=t.querySelector(".tt");if(x&&x.offsetHeight>50)t.classList.add("is-multi");});});</script><h1>알림창 모음</h1><p class="tg-sub">문장마다 아이폰 폭 390 · 작은 폰 폭 360 에서 실제 최대 폭(화면 − 64)으로 그림. 아래 넷은 블로그 관심 종목 알림(테마) — 캐릭터는 아직 이 목업에만.</p>'
+            '</style></head><body><script>addEventListener("load",function(){document.querySelectorAll(".cv-toast").forEach(function(t){var x=t.querySelector(".tt");if(x&&x.offsetHeight>26)t.classList.add("is-multi");});});</script><h1>알림창 모음</h1><p class="tg-sub">문장마다 아이폰 폭 390 · 작은 폰 폭 360 에서 실제 최대 폭(화면 − 64)으로 그림. 아래 넷은 블로그 관심 종목 알림(테마) — 캐릭터는 아직 이 목업에만.</p>'
             + rows + '</body></html>')
     write_out("mock_comments_toasts.html", page)
 
