@@ -2348,7 +2348,7 @@ def _zone_gauge(x, zone, names, bubble, aria, ends=None, last=False, weight=400)
     """세 칸 막대 + 말풍선. x = 말풍선 위치 %(0~100), zone = 색을 진하게 할 칸(0 · 1 · 2),
     names = [(칸 이름, 폭 %)] 셋. 칸 바탕색은 파랑 · 검정 · 빨강 — zone 칸은 20% 밝게, 나머지 60% 밝게. 말풍선 · zone 칸 이름은 zone 칸 색.
     점 · 꼬리 = 막대 끝에서 GAUGE_INSET 안쪽까지, 말풍선 = 카드 안에 멈추고 꼬리만 그 안에서 움직인다."""
-    colors = [_dk.lighten(b, 0.2 if k == zone else 0.6) for k, b in enumerate(RANGE_BASE)]
+    colors = [(_dk.GAUGE_BLACK if b == "#000000" else _dk.lighten(b, 0.2)) if k == zone else _dk.lighten(b, 0.6) for k, b in enumerate(RANGE_BASE)]   # 검정 지금 칸 = GAUGE_BLACK(가이드라인 9절)
     col = colors[zone]
     x = max(0.0, min(100.0, x))
     w = _bubble_w(bubble)
@@ -3149,7 +3149,7 @@ def target_gauge(cells, close, m0=None, m2=None, wrap=True):
     m0 = m0 or (lambda v: f"${v:,.0f}")   # noqa: E731 — 금액 표기: 미국 달러 기본, 한국은 원화를 넘긴다
     m2 = m2 or (lambda v: f"${v:,.2f}")   # noqa: E731
     pos = lambda v: (v - lo) / (hi - lo) * 100   # noqa: E731
-    fill, rest = _dk.lighten("#000000", 0.2), _dk.lighten("#000000", 0.6)   # 최저 쪽 블랙이 종가까지 채워 가고, 나머지(~최고)는 회색
+    fill, rest = _dk.GAUGE_BLACK, _dk.lighten("#000000", 0.6)   # 최저 쪽 블랙이 종가까지 채워 가고, 나머지(~최고)는 회색
     tip_col = "#000000"
     if mean is not None and close != mean:   # 종가가 목표가 평균보다 아래면 말풍선 · 채운 막대 = 파랑, 위면 빨강
         tip_col = DOWN if close < mean else UP

@@ -239,7 +239,7 @@ def answer_word(m):
 def distance_bar(m):
     """고점에서 얼마나 내려와 있나 — 칸 막대 + 말풍선(가이드라인 9절, 한 달 범위 막대 꼴 cards.zone_gauge).
     오른쪽 = 고점(오름 = 오른쪽) · 왼쪽 = −25%(더 깊으면 10% 단위로 넓힘). 칸 둘 = 큰 하락(파랑) | 흔한 범위(검정) — 지금 칸 20% 밝게, 다른 칸 60%(회색).
-    말풍선 · 점 = 내림 값이라 파랑."""
+    말풍선 = 내림 값이라 파랑, 점 = 들어 있는 칸 색(흔한 범위 = 검정 테두리)."""
     d = m["depth"] * 100
     far = 25 if d > -25 else int(np.ceil(-d / 10) * 10)
     x = max(0.0, (far + d) / far * 100)
@@ -247,7 +247,8 @@ def distance_bar(m):
     w_big = round((far - 10) / far * 100, 1)
     return M.C.zone_gauge(x, 0 if big else 1, [("큰 하락", w_big), ("흔한 범위", round(100 - w_big, 1))], pct(m["depth"]),
                           f"고점에서 {pct(m['depth'])}, {zone(m)}", title="고점에서 내려온 거리", ends=(f"−{far}%", "고점"),
-                          bases=[dk.DOWN, "#000000"], tip_col=dk.DOWN if d < 0 else None)
+                          bases=[dk.DOWN, "#000000"], tip_col=dk.DOWN if d < 0 else None,
+                          dot_col=None if big else "#000000")   # 흔한 범위(검정 칸) 안이면 점 = 검정 테두리
 
 
 def where_sentence(m, mk):

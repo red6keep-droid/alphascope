@@ -287,14 +287,15 @@ def range_gauge(low, high, pos_pct, pct_from_high, fmt, tip, title, legend, near
 RANGE_BASE = [dk.DOWN, "#000000", dk.UP]   # 칸 바탕: 하락 파랑 · 범위 검정 · 상승 빨강 — 엔비디아 RANGE_BASE 와 같다
 
 
-def zone_gauge(x, zone, names, bubble, aria, title="", ends=None, bases=None, tip_col=None, weight=400):
+def zone_gauge(x, zone, names, bubble, aria, title="", ends=None, bases=None, tip_col=None, dot_col=None, weight=400):
     """칸 막대 + 말풍선 — 엔비디아 _zone_gauge 의 사본(가이드라인 9절 `가로 막대 + 말풍선`, 한 달 범위 · 12개월 모멘텀 꼴).
     x = 말풍선 위치 %, zone = 진하게 할 칸 번호, names = [(칸 이름, 폭 %)]. 칸 바탕 = bases(기본 파랑 · 검정 · 빨강) — zone 칸 20% 밝게, 나머지 60%.
-    zone 칸 이름만 굵게 그 색. 말풍선 · 점 = zone 칸 색, tip_col 을 주면 그 색(시장 상태판: 내림 값 = 파랑).
+    zone 칸 이름만 굵게 그 색. 말풍선 · 점 = zone 칸 색, tip_col 을 주면 그 색(시장 상태판: 내림 값 = 파랑), dot_col 을 주면 점 테두리만 그 색.
     ends = (왼쪽, 오른쪽) 막대 바로 위 양 끝 눈금 — 말풍선이 그쪽 끝이면 숨긴다. title 이 있으면 카드 밖 `※ 제목`."""
     bases = bases or RANGE_BASE[:len(names)]
-    colors = [dk.lighten(b, 0.2 if k == zone else 0.6) for k, b in enumerate(bases)]
+    colors = [(dk.GAUGE_BLACK if b == "#000000" else dk.lighten(b, 0.2)) if k == zone else dk.lighten(b, 0.6) for k, b in enumerate(bases)]   # 검정 지금 칸 = GAUGE_BLACK
     col, dot = (dk.lighten(tip_col, 0.2), tip_col) if tip_col else (colors[zone], bases[zone])
+    dot = dot_col or dot
     x = max(0.0, min(100.0, x))
     segs = "".join(f'<span style="flex:0 0 calc({wd}% - 2px);height:6px;border-radius:3px;background:{colors[i]};"></span>' for i, (_, wd) in enumerate(names))
     end_i = len(names) - 1
