@@ -189,7 +189,8 @@ CSS = """<style>
 .cv-tdlg.cv-toast{text-align:left;padding:35px 47px 35px 40px;}   /* 로그인 창 = 위아래 30 → 35(창 10 크게) · 좌우 +20(11-29) */
 .cv-tdlg .tc,.cv-tdlg .tt{position:relative;top:-5px;}
 .cv-trules .cv-tbody{flex:0 0 100%;margin:14px 0 0;font-size:14px;line-height:20px;font-weight:400;color:#333;text-align:left;word-break:keep-all;}   /* 운영 원칙 창 본문 = 창 전체 폭 · 보통 굵기(11-29) */
-.cv-trules .cv-tbody ul{margin:0;padding:0 0 0 18px;}.cv-trules .cv-tbody li{margin:2px 0 0;}
+.cv-trules .cv-tbody ul{margin:0;padding:0;list-style:none;}.cv-trules .cv-tbody li{display:flex;align-items:flex-start;gap:7px;margin:2px 0 0;}
+.cv-trules .cv-tbody li::before{content:'';flex:none;width:2px;height:2px;margin-top:9px;border-radius:50%;background:currentColor;}   /* 글머리표 = 블로그 점(dk.dot_li 14px 글 2px · 첫 줄 가운데) — 테마가 ul 점을 지워 안 보이던 것(11-29 사용자) */
 .cv-trules .cv-tbody p{margin:10px 0 0;}.cv-trules .cv-tbody .cv-tsub{margin-top:6px;font-size:13px;line-height:19px;color:#6B7280;}
 .cv-trules .cv-tbody a{color:#7C3AED;text-decoration:none;}   /* 캐릭터 · 문장 묶음 5 위로(11-29) */
 .cv-tdlg.cv-toast{flex-wrap:wrap;}
@@ -975,7 +976,7 @@ def rules_dlg(k, wrap=False, maxw=""):
           f'style="width:80px;height:80px;transform:translateY({up}px);"></span>')
     box = (f'<div class="cv-toast cv-tdlg tdv-mid tbA cv-trules{" is-in ta-c" if wrap else ""}" role="dialog" aria-label="운영 원칙"{f" style={chr(34)}max-width:{maxw}px;{chr(34)}" if maxw else ""}>{im}'
            '<span class="tt">운영 원칙을<br>지켜 주세요.</span>'
-           '<div class="cv-tbody"><ul><li>다른 사람 · 회사를 사칭하거나 헐뜯는 글</li><li>거짓 정보 · 시세를 움직이려는 글</li><li>욕설 · 혐오 표현</li><li>광고 · 리딩방 권유 · 오픈채팅과 연락처</li></ul>'
+           '<div class="cv-tbody"><ul><li>다른 사람이나 회사를 사칭하거나 비방하는 글</li><li>거짓 정보로 시세를 움직이려는 글</li><li>욕설 · 혐오 표현</li><li>광고 · 리딩방 권유 · 오픈채팅과 연락처</li></ul>'
            '<p>위 글은 올릴 수 없습니다. 신고가 3번 쌓이면 자동으로 가려지고, 되풀이하면 글쓰기가 정지됩니다.</p>'
            '<p class="cv-tsub">사안에 따라 법적 책임이 따를 수 있습니다. <a href="mock_comments_rules.html">자세한 운영 원칙 보기</a></p></div>'
            '<span class="cv-tbtns"><button class="cv-yes cv-tyes" type="button" data-go="pset">확인</button></span></div>')

@@ -2183,7 +2183,8 @@ body, body * { word-break: normal !important; overflow-wrap: break-word !importa
 .cv-tdlg.cv-toast{text-align:left;padding:35px 47px 35px 40px;}   /* 로그인 창 = 위아래 30 → 35(창 10 크게) · 좌우 +20(11-29) */
 .cv-tdlg .tc,.cv-tdlg .tt{position:relative;top:-5px;}
 .cv-trules .cv-tbody{flex:0 0 100%;margin:14px 0 0;font-size:14px;line-height:20px;font-weight:400;color:#333;text-align:left;word-break:keep-all;}   /* 운영 원칙 창 본문 = 창 전체 폭 · 보통 굵기(11-29) */
-.cv-trules .cv-tbody ul{margin:0;padding:0 0 0 18px;}.cv-trules .cv-tbody li{margin:2px 0 0;}
+.cv-trules .cv-tbody ul{margin:0;padding:0;list-style:none;}.cv-trules .cv-tbody li{display:flex;align-items:flex-start;gap:7px;margin:2px 0 0;}
+.cv-trules .cv-tbody li::before{content:'';flex:none;width:2px;height:2px;margin-top:9px;border-radius:50%;background:currentColor;}   /* 글머리표 = 블로그 점(dk.dot_li 14px 글 2px · 첫 줄 가운데) — 테마가 ul 점을 지워 안 보이던 것(11-29 사용자) */
 .cv-trules .cv-tbody p{margin:10px 0 0;}.cv-trules .cv-tbody .cv-tsub{margin-top:6px;font-size:13px;line-height:19px;color:#6B7280;}
 .cv-trules .cv-tbody a{color:#7C3AED;text-decoration:none;}   /* 캐릭터 · 문장 묶음 5 위로(11-29) */
 .cv-tdlg.cv-toast{flex-wrap:wrap;}
