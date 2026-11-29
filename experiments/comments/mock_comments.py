@@ -141,8 +141,9 @@ CSS = """<style>
 [data-rpick]{margin:-1px -12px 0 !important;padding:0 12px;border-top:1px solid #E2E8F0;}   /* 답글 칸 탭 아래 가로선 = 글쓰기와 같음(11-29) */
 .cv-wbar:has([data-rtabs]:not([hidden])){padding-bottom:0;}
 .cv-me{display:flex;align-items:center;gap:7px;margin:0 0 10px;}
-.comments .cv-fss{margin:20px 0 0;padding:12px;background:#F3F4F6;border-radius:8px;font-size:14px;line-height:20px;font-weight:700;color:#111;text-align:center;word-break:keep-all;}
-.comments .cv-fss a,.comments .cv-fss a:visited{color:#1D4ED8 !important;text-decoration:none;}
+.comments .cv-fss,.cv-fss{margin:16px 0 0;padding:12px;background:#F3F4F6;border-radius:8px;font-size:14px;line-height:20px;font-weight:400;color:#111;text-align:center;word-break:keep-all;}   /* TOP 버튼 아래 · 굵게 뺌(11-29) */
+.comments .cv-fss a,.comments .cv-fss a:visited,.cv-fss a,.cv-fss a:visited{color:#7C3AED !important;font-weight:400;text-decoration:none;}   /* 보라 · 보통 굵기(11-29, 옛 파랑 굵게) */
+.comments .cv-list>li:last-child{border-bottom:1px solid #E2E8F0;}   /* 맨 마지막 댓글 아래 구분선(11-29) */
 .comments .cv-myprof,.comments .cv-myprof:visited{margin-left:auto;padding:5px 11px;border-radius:8px;background:#fff;border:1px solid #111;color:#111 !important;font-size:13px;line-height:19px;font-weight:700;text-decoration:none;}
 .cv-page .comments .cv-rlist .cv-text{margin:6px 0 0 31px;}   /* 답글도 댓글 목록처럼 캐릭터 자리(31) 비움(11-29) */
 .cv-page .comments .cv-rlist .cv-stk,.cv-page .comments .cv-rlist .cv-stock{margin-left:31px;}
@@ -1108,6 +1109,12 @@ KEY_RE = re.compile(r"(apiKey:\s*')[^']*(')")   # 목업은 로그인 · Firesto
 
 
 def write_out(name, page):
+    m = re.search(r'<p class="cv-fss">.*?</p>', page)   # 신고 띠 = 테마 목록 · TOP 버튼 줄 아래로(11-29)
+    if m and '<p class="post-nav">' in page:
+        band = m.group(0)
+        page = page.replace(band, "", 1)
+        i = page.find("</p>", page.find('<p class="post-nav">')) + 4
+        page = page[:i] + band + page[i:]
     open(os.path.join(OUT, name), "w", encoding="utf-8").write(KEY_RE.sub(r"\1\2", page))
     print(f"[댓글] {name}")
 
