@@ -968,7 +968,7 @@ def write_full(left):
 
 def profile_set():
     """프로필 설정 — 별명(추천 별명 다시 뽑기) · 소개. 사진은 받지 않고 그림 24종(동물 · 일반 탭)에서 고른다."""
-    return (f'<div class="cv-full" data-win="pset" hidden>{bar("프로필 설정", "완료", "data-pdone")}<div class="cv-full-body">'
+    return (f'<div class="cv-full" data-win="pset" hidden>{bar("프로필 설정", "완료", "data-pdone", back=True)}<div class="cv-full-body">'
             f'<div class="cv-big-av"><img data-pav src="{ava_src("a01")}" alt="" width="72" height="72"></div>'
             f'<div class="cv-lab">별명<button class="cv-reroll" type="button" data-reroll>{ROLL}추천</button><small data-pcount>0 / 12</small></div>'
             '<input class="cv-in" data-pnick maxlength="12" placeholder="별명 2~12자" aria-label="별명">'
