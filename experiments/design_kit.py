@@ -914,7 +914,7 @@ def fix_colons(html):
                 t = _tri_in_text(t, top[2], bool(top[1]), sent)   # 증감 색 숫자 → 삼각형, 그래프 안은 그대로
             if not svg:   # ▲ · ▼ 와 뒤 말은 한 덩어리로 줄바꿈 — 삼각형 뒤 띄어쓰기 = 줄바꿈 없는 칸
                 t = _TRI_GAP.sub(lambda m: m.group(1) + "\u00a0", t)
-                if tri_end and t.startswith(" "):
+                if tri_end and t.startswith(" ") and t.strip():   # 뒤에 글이 있을 때만 — 빈칸뿐인 글자 노드(카드 머리 끝 띄어쓰기)를 붙는 칸으로 바꾸면 빈 줄이 하나 생긴다(경제 지표 카드 아래가 벌어짐)
                     t = "\u00a0" + t[1:]
                 if t.strip():
                     tri_end = bool(_TRI_END.search(t))
