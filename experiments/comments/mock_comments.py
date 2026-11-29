@@ -419,11 +419,12 @@ CSS = """<style>
 .cv-rules-sub{margin:15px 0 0;font-size:13px;line-height:19px;color:#6B7280;}
 .comments .cv-edited{margin-left:4px;font-family:var(--report-font);}   /* 수정됨 = 날짜와 같은 크기 · 색(11-29) */
 .comments .cv-item:has(.cv-pop-mine){position:relative;}
-.comments .cv-pop.cv-pop-mine{position:absolute;right:0;z-index:6;display:flex;flex-direction:column;min-width:112px;margin:0;padding:4px 0;background:#fff;border:1px solid #E2E8F0;border-radius:8px;box-shadow:0 2px 8px rgba(15,23,42,.12);}   /* 내 글 점 세 개 = 오른쪽 드롭다운(아래로 밀어 펼치지 않음, 11-29 사용자) */
+.comments .cv-pop.cv-pop-mine{position:absolute;right:0;z-index:6;display:flex;flex-direction:column;min-width:112px;margin:0;padding:4px 0;background:#fff;border:1px solid #111;border-radius:8px;box-shadow:0 2px 8px rgba(15,23,42,.12);}   /* 테두리 진하게 #111 = 답글 쓰기 칸과 같은 선(11-29 사용자) · 내 글 점 세 개 = 오른쪽 드롭다운(아래로 밀어 펼치지 않음, 11-29 사용자) */
 .comments .cv-pop.cv-pop-mine[hidden]{display:none;}
-.comments .cv-pop-mine .cm-btn{display:block;width:100%;margin:0;padding:12px 16px;background:none;border:0;border-radius:0;font:inherit;font-size:16px;line-height:24px;font-weight:400;color:#111;text-align:left;cursor:pointer;}
+.comments .cv-pop-mine .cm-btn{display:flex;align-items:center;gap:8px;width:100%;margin:0;padding:12px 16px;background:none;border:0;border-radius:0;font:inherit;font-size:16px;line-height:24px;font-weight:400;color:#111;text-align:left;cursor:pointer;}
 .comments .cv-pop-mine .cm-btn + .cm-btn{border-top:1px solid #E2E8F0;}
 .comments .cv-pop-mine .cm-btn.is-del{color:#B91C1C;}
+.comments .cv-pop-mine .cm-btn svg{flex:none;width:18px;height:18px;}   /* 앞 아이콘 = 연필 · 휴지통, 글자색 그대로(11-29 사용자) */
 .cv-redit textarea{display:block;width:100%;box-sizing:border-box;min-height:96px;margin:6px 0 0;padding:10px 12px;border:1px solid #E2E8F0;border-radius:8px;font:inherit;font-size:16px;line-height:24px;color:#333;resize:vertical;}
 .cv-redit .cm-foot-btns{display:flex;justify-content:flex-end;gap:8px;margin:8px 0 0;}
 .cv-redit .cm-cancel{margin:0;padding:8px 20px;background:#fff;border:1px solid #E2E8F0;border-radius:8px;font:inherit;font-size:16px;line-height:24px;color:#6B7280;cursor:pointer;}
@@ -699,10 +700,15 @@ def head(name, when, key, member, date=True, mine=False, edited=False):
             + (f'<span class="cm-date">{when}{"<span class=cv-edited>수정됨</span>" if edited else ""}</span>' if date else '<span class="cm-date"></span>') + f'{menu}</div>')
 
 
+_ICO = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'
+PEN = _ICO + '<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg>'   # 수정 = 연필
+BIN = _ICO + '<path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6M14 11v6"/></svg>'   # 삭제 = 휴지통(목업 목록 휴지통과 같은 꼴)
+
+
 def menu_box(key, mine):
     if mine:
-        return (f'<div class="cv-pop cv-pop-mine" data-menu-box="{key}" hidden><button class="cm-btn" type="button" data-edit="{key}">수정</button>'
-                '<button class="cm-btn is-del" type="button">삭제</button></div>')   # 내 글 = 수정 · 삭제(11-29 사용자)
+        return (f'<div class="cv-pop cv-pop-mine" data-menu-box="{key}" hidden><button class="cm-btn" type="button" data-edit="{key}">{PEN}수정</button>'
+                f'<button class="cm-btn is-del" type="button">{BIN}삭제</button></div>')   # 내 글 = 수정 · 삭제(11-29 사용자)
     # 신고 = 시안 C 확정(11-28 사용자): 이유 고르기 없음 — 안내 한 줄 + 취소 · 신고하기. 이유 칩(REASONS)은 쓰지 않는다
     return (f'<div class="cv-pop rp rp-c" data-menu-box="{key}" hidden><div class="cv-pop-h">{SIREN}이 댓글을 신고할까요?</div>'
             '<p class="rp-note">신고가 3번 쌓이면 자동으로 가려지고, 운영자가 확인합니다.</p>'
