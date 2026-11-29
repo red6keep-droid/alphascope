@@ -69,16 +69,6 @@
   "cat": "데이터센터",
   "check": ""
  },
- "3_업종/건설_·_부동산/건설_·_부동산_03.jpg": {
-  "nation": "한국",
-  "where": "",
-  "people": "없음",
-  "text": "en",
-  "note": "인왕산 아이파크",
-  "off": false,
-  "cat": "부동산",
-  "check": ""
- },
  "3_업종/건설_·_부동산/건설_·_부동산_04.jpg": {
   "nation": "한국",
   "where": "",
@@ -544,8 +534,8 @@
   "where": "",
   "people": "멀리 · 뒷모습",
   "text": "ko",
-  "note": "라면 박람회 · 진라면",
-  "off": false,
+  "note": "라면 박람회 · 진라면 · 11-29 뺌(특정 회사 · 기관 글자)",
+  "off": true,
   "cat": "식품",
   "check": ""
  },
@@ -774,8 +764,8 @@
   "where": "",
   "people": "없음",
   "text": "en",
-  "note": "홈플러스 동대문",
-  "off": false,
+  "note": "홈플러스 동대문 · 11-29 뺌(특정 회사 · 기관 글자)",
+  "off": true,
   "cat": "대형마트",
   "check": ""
  },
@@ -784,8 +774,8 @@
   "where": "",
   "people": "없음",
   "text": "en",
-  "note": "홈플러스 센텀",
-  "off": false,
+  "note": "홈플러스 센텀 · 11-29 뺌(특정 회사 · 기관 글자)",
+  "off": true,
   "cat": "대형마트",
   "check": ""
  },
@@ -825,16 +815,6 @@
   "people": "없음",
   "text": "ko",
   "note": "한국 마트 보드게임 · 한글",
-  "off": false,
-  "cat": "대형마트",
-  "check": ""
- },
- "3_업종/유통_·_대형마트/유통_·_대형마트_71.jpg": {
-  "nation": "한국",
-  "where": "",
-  "people": "없음",
-  "text": "en",
-  "note": "코스트코 상봉",
   "off": false,
   "cat": "대형마트",
   "check": ""
@@ -929,26 +909,6 @@
   "cat": "가스",
   "check": ""
  },
- "3_업종/은행/은행_01.jpg": {
-  "nation": "한국",
-  "where": "",
-  "people": "멀리 · 뒷모습",
-  "text": "ko",
-  "note": "하나은행 · 뒷모습",
-  "off": false,
-  "cat": "은행",
-  "check": ""
- },
- "3_업종/은행/은행_02.jpg": {
-  "nation": "미국",
-  "where": "",
-  "people": "멀리 · 뒷모습",
-  "text": "ko",
-  "note": "뉴욕 씨티은행 · 미국 거리(한글 간판)",
-  "off": false,
-  "cat": "은행",
-  "check": ""
- },
  "3_업종/은행/은행_04.jpg": {
   "nation": "미국",
   "where": "",
@@ -1004,8 +964,8 @@
   "where": "",
   "people": "없음",
   "text": "ko",
-  "note": "조흥은행 본점",
-  "off": false,
+  "note": "조흥은행 본점 · 11-29 뺌(특정 기관 · 정류장)",
+  "off": true,
   "cat": "은행",
   "check": ""
  },
@@ -1014,8 +974,8 @@
   "where": "",
   "people": "없음",
   "text": "ko",
-  "note": "우리은행 본점",
-  "off": false,
+  "note": "우리은행 본점 · 11-29 뺌(특정 기관 · 정류장)",
+  "off": true,
   "cat": "은행",
   "check": ""
  },
@@ -1064,8 +1024,8 @@
   "where": "",
   "people": "없음",
   "text": "ko",
-  "note": "서울적십자병원",
-  "off": false,
+  "note": "서울적십자병원 · 11-29 뺌(특정 기관 · 정류장)",
+  "off": true,
   "cat": "병원",
   "check": ""
  },
@@ -1829,16 +1789,6 @@
   "cat": "항공",
   "check": ""
  },
- "3_업종/항공/항공_09.jpg": {
-  "nation": "한국",
-  "where": "",
-  "people": "없음",
-  "text": "en",
-  "note": "대한항공 여객기",
-  "off": false,
-  "cat": "항공",
-  "check": ""
- },
  "3_업종/항공/항공_15.jpg": {
   "nation": "미국",
   "where": "",
@@ -2364,8 +2314,8 @@
   "where": "",
   "people": "없음",
   "text": "en",
-  "note": "브루클린 저축은행 글자",
-  "off": false,
+  "note": "브루클린 저축은행 글자 · 11-29 뺌(특정 회사 · 기관 글자)",
+  "off": true,
   "cat": "은행",
   "check": ""
  },
@@ -3579,26 +3529,6 @@
   "cat": "석유",
   "check": ""
  },
- "8_사건-분류/석유/석유_07.jpg": {
-  "nation": "한국",
-  "where": "",
-  "people": "",
-  "text": "",
-  "note": "SK 주유소(한글 간판) · 11-29 새 후보",
-  "off": false,
-  "cat": "석유",
-  "check": ""
- },
- "8_사건-분류/석유/석유_09.jpg": {
-  "nation": "한국",
-  "where": "",
-  "people": "",
-  "text": "",
-  "note": "S-OIL 주유소 · 11-29 새 후보",
-  "off": false,
-  "cat": "석유",
-  "check": ""
- },
  "8_사건-분류/석유/석유_flickr01.jpg": {
   "nation": "한국",
   "where": "",
@@ -4034,8 +3964,8 @@
   "where": "",
   "people": "",
   "text": "",
-  "note": "정부세종청사 거리 · 11-29 밤 새 후보",
-  "off": false,
+  "note": "정부세종청사 거리 · 11-29 밤 새 후보 · 11-29 뺌(특정 기관 · 정류장)",
+  "off": true,
   "cat": "정부세종청사",
   "check": "확인"
  },
@@ -4267,5 +4197,17 @@
   "dir": "",
   "reserve": false,
   "ai_suspect": true
+ },
+ "4_정부-기관/정부세종청사/정부세종청사_02.jpg": {
+  "off": true,
+  "note": "세종 BRT 정류장 · 11-29 뺌(특정 기관 · 정류장)"
+ },
+ "4_정부-기관/미국_증권거래위원회/미국_증권거래위원회_01.jpg": {
+  "off": true,
+  "note": "SEC 아님 — 시애틀 HomeStreet Bank 본사 · 11-29 뺌(특정 회사 · 기관 글자)"
+ },
+ "4_정부-기관/미국_증권거래위원회/미국_증권거래위원회_02.jpg": {
+  "off": true,
+  "note": "SEC 아님 — 시애틀 HomeStreet Bank 본사 · 11-29 뺌(특정 회사 · 기관 글자)"
  }
 }
