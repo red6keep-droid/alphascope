@@ -760,7 +760,7 @@ def sec_drawdown(s):
 
 def related(s):
     """함께 보는 리포트 (가이드라인 10-5 4) — HTML 링크라 검색엔진이 따라간다."""
-    links = [("미국 시가총액 상위 10개 종목 주가", U.STOCKS_URL), _dk.REPORT_LINKS["us"]]   # 엔비디아 고정 링크 정리 — 엔비디아도 일반 종목, 그 자리 = 미국 증시 리포트
+    links = [("미국 종목 모아보기", U.STOCKS_URL), _dk.REPORT_LINKS["us"]]   # 엔비디아 고정 링크 정리 — 엔비디아도 일반 종목, 그 자리 = 미국 증시 리포트
     if s.get("sym") in U.SAME_CO_KR:   # 같은 회사 한국 상장 주식 — 맨 앞
         label, slug = U.SAME_CO_KR[s["sym"]]
         links.insert(0, (f"{label} 주가", f"{U.BLOG}/p/{slug}.html"))

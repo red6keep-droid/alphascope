@@ -880,7 +880,7 @@ def sec_states(s):
 
 def related(s=None, links=None):
     """함께 보는 페이지 — links 를 주면 그 목록으로 (한국 증시 리포트가 자기 자신을 빼고 쓴다)."""
-    links = list(links) if links else [("한국 증시 리포트", U.REPORT_URL), ("한국 시가총액 상위 10개 종목 주가", U.STOCKS_URL), ("미국 시가총액 상위 10개 종목 주가", U.US_LIST_URL)]
+    links = list(links) if links else [("한국 증시 리포트", U.REPORT_URL), ("한국 종목 모아보기", U.STOCKS_URL), ("미국 종목 모아보기", U.US_LIST_URL)]
     if s and s["sym"] in U.SAME_CO_US:   # 같은 회사 미국 상장 주식 — 맨 앞
         t, label = U.SAME_CO_US[s["sym"]]
         url = USU.any_page_url(t)
