@@ -2154,6 +2154,14 @@ body, body * { word-break: normal !important; overflow-wrap: break-word !importa
 .cv-toast.is-multi .tt{text-align:left;}   /* 두 줄 이상 = 왼쪽 정렬(11-29) */
 .cv-toast .tc:has(img[data-k="up_buy"]){margin-left:-16px;}   /* 상승이 왼쪽 빈 곳 반으로(테두리 안 ~ 몸 33 → 17), 오른쪽 그대로(11-29) */
 .cv-toast .tc:has(img[data-k="mid_clap"]){margin-left:-14px;}   /* 분석이 왼쪽 28 → 14 · 하락이는 그대로 */
+.cv-tdlg-wrap{position:fixed;inset:0;z-index:1090;}   /* 버튼 있는 알림창 = 누를 때까지 떠 있음 · 바깥을 누르면 닫힘(11-29) */
+.cv-tdlg-wrap[hidden]{display:none;}
+.cv-tdlg.cv-toast{text-align:left;}
+.cv-tbtns{display:flex;gap:8px;margin:10px 0 0;}
+.cv-tbtns button{margin:0;padding:6px 12px;border-radius:8px;background:#fff;font:inherit;font-size:14px;line-height:20px;font-weight:700;cursor:pointer;}
+.cv-tbtns .cv-tno{border:1px solid #E2E8F0;color:#6B7280;}
+.cv-tbtns .cv-tyes{border:1px solid #111;color:#111;}
+.cv-tbtns button:focus:not(:focus-visible){outline:none;}   /* 열릴 때 자동 포커스의 파란 테두리 숨김(키보드로 옮길 때만 보임) */
 .cv-toast .tt a{margin-left:10px;color:#7C3AED;font-weight:700;text-decoration:none;white-space:nowrap;}
 .comments .cv-text{margin:4px 0 0;font-size:16px;line-height:26px;color:#333;white-space:pre-wrap;word-break:keep-all;overflow-wrap:anywhere;}
 .comments .cv-main .cv-text{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;}
