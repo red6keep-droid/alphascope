@@ -2085,6 +2085,8 @@ body, body * { word-break: normal !important; overflow-wrap: break-word !importa
 .comments .cv-react.is-pop::after{content:"";position:absolute;left:var(--cx,9px);top:50%;width:6px;height:6px;margin:-3px 0 0 -3px;border-radius:50%;box-shadow:0 -12px 0 #F87171,10px -7px 0 #FBBF24,12px 5px 0 #F87171,0 12px 0 #FBBF24,-12px 5px 0 #F87171,-10px -7px 0 #FBBF24;opacity:0;animation:cvBurst .5s ease-out;}
 @keyframes cvBurst{0%{opacity:1;transform:scale(.3)}100%{opacity:0;transform:scale(1.4)}}
 .comments .cv-react.is-pop span{display:inline-block;animation:cvCount .35s ease-out;}
+.comments .cv-react[data-react="down"].is-pop::after{border-radius:0 50% 50% 50%;box-shadow:0 -12px 0 #82B1F0,10px -7px 0 #BFDBFE,12px 5px 0 #82B1F0,0 12px 0 #BFDBFE,-12px 5px 0 #82B1F0,-10px -7px 0 #BFDBFE;animation:cvDrop .55s ease-out;}   /* 싫어요 = 파란 물방울(11-29) */
+@keyframes cvDrop{0%{opacity:1;transform:rotate(45deg) scale(.3)}100%{opacity:0;transform:translateY(5px) rotate(45deg) scale(1.35)}}
 @keyframes cvCount{0%{transform:translateY(70%);opacity:0}100%{transform:translateY(0);opacity:1}}
 @media (prefers-reduced-motion:reduce){.comments .cv-react.is-pop svg,.comments .cv-react.is-pop span,.comments .cv-react.is-pop::after{animation:none;}}
 .comments .cv-react[data-react="up"].is-on{color:#ED8E87;}
@@ -2102,7 +2104,7 @@ body, body * { word-break: normal !important; overflow-wrap: break-word !importa
 .cv-page .cv-head .cm-date:empty{flex:1;}
 .cv-ptitle{margin:14px 0 0;font-size:22px;line-height:32px;font-weight:700;color:#111;word-break:keep-all;overflow-wrap:anywhere;}
 .cv-pmeta{margin:4px 0 0;color:#7A7A7A;}
-.cv-ptext{margin:18px 0 0;font-size:16px;line-height:26px;color:#333;white-space:pre-wrap;word-break:keep-all;overflow-wrap:anywhere;}
+.cv-ptext{margin:18px 0 0;font-size:16px;line-height:24px;color:#454C55;white-space:pre-wrap;word-break:keep-all;overflow-wrap:anywhere;}
 .cv-big-react{display:flex;justify-content:center;gap:10px;margin:20px 0 0;padding:0 0 20px;border-bottom:1px solid #E2E8F0;}   /* 글 화면 좋아요 · 싫어요 = 가운데 외곽선 상자 둘(11-28 사용자, 네이버 글 화면 참고) */
 .cv-big-react .cv-react{justify-content:center;gap:6px;min-width:80px;padding:5px 14px;border:1px solid #E2E8F0;border-radius:8px;font-size:14px;line-height:20px;}   /* 30% 작게(11-28): 폭 112 → 80 · 높이 46 → 32 */
 .cv-big-react .cv-react svg{width:16px;height:16px;}
@@ -2121,7 +2123,11 @@ body, body * { word-break: normal !important; overflow-wrap: break-word !importa
 .cv-rmore svg{width:20px;height:20px;}
 .cv-rmore[aria-expanded="true"]{color:#111;}
 .cv-rquick img{display:block;width:40px;height:40px;object-fit:contain;}
-.cv-rbox [data-rstk] img{width:64px;height:64px;cursor:pointer;}
+.cv-rbox [data-rstk] img,.cv-rbox [data-rstk-bot] img{width:64px;height:64px;cursor:pointer;}
+.cv-rbox{position:relative;}
+[data-rtabs]{align-self:flex-end;position:relative;z-index:1;}
+[data-rpick]{margin:-1px -12px 0 !important;padding:0 12px;border-top:1px solid #E2E8F0;}   /* 답글 칸 탭 아래 가로선 = 글쓰기와 같음(11-29) */
+.cv-wbar:has([data-rtabs]:not([hidden])){padding-bottom:0;}
 .cv-me{display:flex;align-items:center;gap:7px;margin:0 0 10px;}
 .comments .cv-fss{margin:20px 0 0;padding:12px;background:#F3F4F6;border-radius:8px;font-size:14px;line-height:20px;font-weight:700;color:#111;text-align:center;word-break:keep-all;}
 .comments .cv-fss a,.comments .cv-fss a:visited{color:#1D4ED8 !important;text-decoration:none;}

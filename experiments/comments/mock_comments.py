@@ -97,6 +97,8 @@ CSS = """<style>
 .comments .cv-react.is-pop::after{content:"";position:absolute;left:var(--cx,9px);top:50%;width:6px;height:6px;margin:-3px 0 0 -3px;border-radius:50%;box-shadow:0 -12px 0 #F87171,10px -7px 0 #FBBF24,12px 5px 0 #F87171,0 12px 0 #FBBF24,-12px 5px 0 #F87171,-10px -7px 0 #FBBF24;opacity:0;animation:cvBurst .5s ease-out;}
 @keyframes cvBurst{0%{opacity:1;transform:scale(.3)}100%{opacity:0;transform:scale(1.4)}}
 .comments .cv-react.is-pop span{display:inline-block;animation:cvCount .35s ease-out;}
+.comments .cv-react[data-react="down"].is-pop::after{border-radius:0 50% 50% 50%;box-shadow:0 -12px 0 #82B1F0,10px -7px 0 #BFDBFE,12px 5px 0 #82B1F0,0 12px 0 #BFDBFE,-12px 5px 0 #82B1F0,-10px -7px 0 #BFDBFE;animation:cvDrop .55s ease-out;}   /* 싫어요 = 파란 물방울(11-29) */
+@keyframes cvDrop{0%{opacity:1;transform:rotate(45deg) scale(.3)}100%{opacity:0;transform:translateY(5px) rotate(45deg) scale(1.35)}}
 @keyframes cvCount{0%{transform:translateY(70%);opacity:0}100%{transform:translateY(0);opacity:1}}
 @media (prefers-reduced-motion:reduce){.comments .cv-react.is-pop svg,.comments .cv-react.is-pop span,.comments .cv-react.is-pop::after{animation:none;}}
 .comments .cv-react[data-react="up"].is-on{color:#ED8E87;}
@@ -114,7 +116,7 @@ CSS = """<style>
 .cv-page .cv-head .cm-date:empty{flex:1;}
 .cv-ptitle{margin:14px 0 0;font-size:22px;line-height:32px;font-weight:700;color:#111;word-break:keep-all;overflow-wrap:anywhere;}
 .cv-pmeta{margin:4px 0 0;color:#7A7A7A;}
-.cv-ptext{margin:18px 0 0;font-size:16px;line-height:26px;color:#333;white-space:pre-wrap;word-break:keep-all;overflow-wrap:anywhere;}
+.cv-ptext{margin:18px 0 0;font-size:16px;line-height:24px;color:#454C55;white-space:pre-wrap;word-break:keep-all;overflow-wrap:anywhere;}
 .cv-big-react{display:flex;justify-content:center;gap:10px;margin:20px 0 0;padding:0 0 20px;border-bottom:1px solid #E2E8F0;}   /* 글 화면 좋아요 · 싫어요 = 가운데 외곽선 상자 둘(11-28 사용자, 네이버 글 화면 참고) */
 .cv-big-react .cv-react{justify-content:center;gap:6px;min-width:80px;padding:5px 14px;border:1px solid #E2E8F0;border-radius:8px;font-size:14px;line-height:20px;}   /* 30% 작게(11-28): 폭 112 → 80 · 높이 46 → 32 */
 .cv-big-react .cv-react svg{width:16px;height:16px;}
@@ -133,7 +135,11 @@ CSS = """<style>
 .cv-rmore svg{width:20px;height:20px;}
 .cv-rmore[aria-expanded="true"]{color:#111;}
 .cv-rquick img{display:block;width:40px;height:40px;object-fit:contain;}
-.cv-rbox [data-rstk] img{width:64px;height:64px;cursor:pointer;}
+.cv-rbox [data-rstk] img,.cv-rbox [data-rstk-bot] img{width:64px;height:64px;cursor:pointer;}
+.cv-rbox{position:relative;}
+[data-rtabs]{align-self:flex-end;position:relative;z-index:1;}
+[data-rpick]{margin:-1px -12px 0 !important;padding:0 12px;border-top:1px solid #E2E8F0;}   /* 답글 칸 탭 아래 가로선 = 글쓰기와 같음(11-29) */
+.cv-wbar:has([data-rtabs]:not([hidden])){padding-bottom:0;}
 .cv-me{display:flex;align-items:center;gap:7px;margin:0 0 10px;}
 .comments .cv-fss{margin:20px 0 0;padding:12px;background:#F3F4F6;border-radius:8px;font-size:14px;line-height:20px;font-weight:700;color:#111;text-align:center;word-break:keep-all;}
 .comments .cv-fss a,.comments .cv-fss a:visited{color:#1D4ED8 !important;text-decoration:none;}
@@ -798,14 +804,14 @@ def thread_page(member, as_page=False):
             f'<div class="cv-big-react">{reacts(name + title, member)}</div>')
     if member:
         me = f'<div class="cv-me">{avatar(ME)}<span class="cm-name">{ME}</span><a class="cv-myprof" href="mock_comments_profile.html">내 프로필</a></div>'
-        box = (me + '<button class="cv-fake" type="button" data-open-rform>의견을 남겨 보세요</button>'
+        box = (me + '<button class="cv-fake" type="button" data-open-rform>답글을 남겨 보세요</button>'
                '<div data-rform hidden><form class="cm-form cv-rbox" onsubmit="return false"><div class="cv-stk-row" data-rstk></div>'
-               '<textarea class="cm-input" data-ta maxlength="2000" rows="5" placeholder="다른 회원을 비방 · 조롱하거나 사실과 다른 정보, 분쟁의 소지가 있는 글은 운영 원칙에 따라 등록이 제한되거나 삭제될 수 있으니 유의해 주세요." aria-label="답글 쓰기"></textarea>'
+               '<textarea class="cm-input" data-ta maxlength="2000" rows="5" placeholder="다른 회원을 비방 · 조롱하거나 사실과 다른 정보, 분쟁의 소지가 있는 글은 운영 원칙에 따라 등록이 제한되거나 삭제될 수 있으니 유의해 주세요." aria-label="답글 쓰기"></textarea><div class="cv-stk-row" data-rstk-bot></div>'
                # 스티커 줄(11-28 사용자): 왼쪽 = 자주 쓴 스티커(최근 쓴 순 · 계정에 저장) ↔ 더 보기를 누르면 같은 줄이 탭(상승이 · 하락이 · 분석이 · 함께)으로 바뀜,
                # 오른쪽 끝 고정 = 더 보기 / 닫기(1px 선 아이콘). 판은 그 아래, 고르면 닫히고 그 스티커가 자주 쓴 줄 맨 앞으로
-               + '<div class="cv-rbar"><div class="cv-rquick" data-rquick>' + "".join(f'<button type="button" data-rq="{k}" aria-label="스티커 넣기"><img src="stickers/c_{k}.webp" alt="" width="40" height="40"></button>' for k in RQUICK) + '</div>'
+               + '<div class="cv-rbar cv-wbar"><div class="cv-rquick" data-rquick>' + "".join(f'<button type="button" data-rq="{k}" aria-label="스티커 넣기"><img src="stickers/c_{k}.webp" alt="" width="40" height="40"></button>' for k in RQUICK) + '</div>'
                + '<div class="cv-rtabs" data-rtabs hidden>' + "".join(f'<button class="cv-stk-tab" type="button" role="tab" data-rtab="{i}" aria-selected="{str(i == 0).lower()}">{n}</button>' for i, (n, _) in enumerate(STICKERS)) + '</div>'
-               + f'<button type="button" class="cv-rmore" data-rmore aria-expanded="false">{MORE_GRID}<span>더 보기</span></button></div>'
+               + f'<button type="button" class="cv-wmore" data-rmore aria-expanded="false">{SMILE}<span>더보기</span></button></div>'   # 글쓰기와 같은 더보기(11-29)
                + '<div class="cv-rpick" data-rpick hidden>' + "".join(f'<div class="cv-stk-grid" data-rgrid="{i}"{"" if i == 0 else " hidden"}>'
                    + "".join(f'<button class="cv-stk-pick" type="button" data-rq="{k}" aria-label="{n} 스티커 넣기"><img src="stickers/c_{k}.webp" alt="" width="62" height="62"></button>' for k in ks)
                    + '</div>' for i, (n, ks) in enumerate(STICKERS)) + '</div>'
@@ -971,13 +977,17 @@ qa('.rp-cancel').forEach(function(b){b.addEventListener('click',function(){b.clo
 qa('[data-report-send]').forEach(function(b){b.addEventListener('click',function(){if(!q('[data-pick].is-on',b.closest('.cv-pop'))){say('신고하는 이유를 골라 주세요.');return;}b.closest('.cv-pop').innerHTML='<p class=\\"cv-done\\">신고를 받았습니다. 같은 댓글에 신고가 3번 쌓이면 자동으로 가리고 운영자가 확인합니다.</p>';});});
 var of=q('[data-open-rform]');if(of)of.addEventListener('click',function(){of.style.display='none';q('[data-rform]').hidden=false;q('[data-ta]').focus();});
 var ta=q('[data-ta]'),send=q('[data-send]'),err=q('[data-err]');
-var rm=q('[data-rmore]');function rOpen(v){q('[data-rpick]').hidden=!v;q('[data-rquick]').hidden=v;q('[data-rtabs]').hidden=!v;rm.setAttribute('aria-expanded',String(v));q('span',rm).textContent=v?'닫기':'더 보기';}
+var rm=q('[data-rmore]');function rOpen(v){q('[data-rpick]').hidden=!v;q('[data-rquick]').hidden=v;q('[data-rtabs]').hidden=!v;rm.setAttribute('aria-expanded',String(v));q('span',rm).textContent=v?'닫기':'더보기';}
 if(rm)rm.addEventListener('click',function(){rOpen(rm.getAttribute('aria-expanded')!=='true');});
 qa('[data-rtab]').forEach(function(t){t.addEventListener('click',function(){var i=t.getAttribute('data-rtab');qa('[data-rtab]').forEach(function(x){x.setAttribute('aria-selected',String(x===t));});qa('[data-rgrid]').forEach(function(g){g.hidden=g.getAttribute('data-rgrid')!==i;});});});
 function rRecent(k){var qk=q('[data-rquick]'),old=q('[data-rq="'+k+'"]',qk);if(old)qk.removeChild(old);var b=document.createElement('button');b.type='button';b.setAttribute('data-rq',k);b.setAttribute('aria-label','스티커 넣기');b.innerHTML='<img src="stickers/c_'+k+'.webp" alt="" width="40" height="40">';b.addEventListener('click',rPick);qk.insertBefore(b,qk.firstChild);while(qa('[data-rq]',qk).length>8)qk.removeChild(qk.lastChild);}
-function rPick(){var k=this.getAttribute('data-rq');if(rm&&rm.getAttribute('aria-expanded')==='true')rOpen(false);rRecent(k);var row=q('[data-rstk]');if(qa('img',row).length>=__STK_MAX__){say('스티커는 __STK_MAX__개까지 넣을 수 있습니다.','info');return;}var im=document.createElement('img');im.src='stickers/c_'+k+'.webp';im.alt='';im.title='누르면 빠집니다';im.addEventListener('click',function(){im.remove();});row.appendChild(im);}
+function rPick(){var k=this.getAttribute('data-rq');if(rm&&rm.getAttribute('aria-expanded')==='true')rOpen(false);rRecent(k);var rt=q('[data-rstk]'),rb=q('[data-rstk-bot]');if(ta)ta.setAttribute('placeholder','');if(qa('img',rt).length+qa('img',rb).length>=__STK_MAX__){say('스티커는 __STK_MAX__개까지 넣을 수 있습니다.','info');return;}var im=document.createElement('img');im.src='stickers/c_'+k+'.webp';im.alt='';im.setAttribute('data-k',k);im.title='누르면 위로 · 아래로 · 삭제';im.addEventListener('click',function(e){e.stopPropagation();rMenu(im);});((ta&&ta.selectionStart===0&&ta.value.trim())?rt:rb).appendChild(im);}
+var rmenu=null;function rClose(){if(rmenu){rmenu.remove();rmenu=null;}qa('.cv-rbox .cv-stk-row img.is-sel').forEach(function(x){x.classList.remove('is-sel');});}   /* 답글 칸 스티커 메뉴 = 글쓰기와 같음(위로 · 아래로 · 삭제, 11-29) */
+function rMenu(im){rClose();im.classList.add('is-sel');var box=im.closest('.cv-rbox'),rt=q('[data-rstk]'),rb=q('[data-rstk-bot]');rmenu=document.createElement('div');rmenu.className='cv-stk-menu';rmenu.innerHTML=(im.parentNode===rt?'<button type="button" data-m="dn">↓ 아래로</button>':'<button type="button" data-m="up">↑ 위로</button>')+'<button type="button" class="is-del" data-m="x">삭제</button>';var r=im.getBoundingClientRect(),b=box.getBoundingClientRect();rmenu.style.left=(r.left-b.left)+'px';rmenu.style.top=(r.bottom-b.top+6)+'px';box.appendChild(rmenu);rmenu.addEventListener('click',function(e){var m=e.target.getAttribute('data-m');if(!m)return;e.stopPropagation();if(m==='x')im.remove();else (m==='up'?rt:rb).appendChild(im);rClose();});}
+document.addEventListener('click',function(e){if(rmenu&&!rmenu.contains(e.target))rClose();});
 qa('[data-rq]').forEach(function(b){b.addEventListener('click',rPick);});
-if(ta){ta.addEventListener('input',function(){q('[data-count]').textContent=ta.value.length+' / 2000';send.disabled=!ta.value.trim();err.hidden=true;});
+if(ta){ta.addEventListener('focus',function(){ta.setAttribute('placeholder','');});   /* 누르면 안내 지움 = 글쓰기와 같음(11-29) */
+ta.addEventListener('input',function(){q('[data-count]').textContent=ta.value.length+' / 2000';send.disabled=!ta.value.trim();err.hidden=true;});
 send.addEventListener('click',function(){if(BAD.test(ta.value)){err.hidden=false;return;}say('등록했습니다.','ok');});}
 qa('[data-go]').forEach(function(b){b.addEventListener('click',function(){qa('[data-win]').forEach(function(w){w.hidden=true;});openWin(b.getAttribute('data-go'));if(b.getAttribute('data-go')==='pset')roll();});});
 qa('[data-tool]').forEach(function(b){b.addEventListener('click',function(){var k=b.getAttribute('data-tool');qa('[data-panel]').forEach(function(p){p.hidden=p.getAttribute('data-panel')!==k||!p.hidden;});qa('[data-tool]').forEach(function(x){x.classList.toggle('is-on',x===b&&!q('[data-panel="'+k+'"]').hidden);});});});
