@@ -439,18 +439,18 @@
     var anTxt = down ? [cnt('down') ? '목표가 낮춤 ' + cnt('down') + '곳' : '', cnt('cut') ? '의견 낮춤 ' + cnt('cut') + '곳' : ''] : [cnt('up') ? '목표가 높임 ' + cnt('up') + '곳' : ''];
     anTxt = anTxt.filter(Boolean).join(' · ');
     var line = function (r) { return '<li><span>' + md(r[0]) + '</span>' + esc(r[1]) + (r[2] ? ' <small>' + esc(r[2]) + '</small>' : '') + (r[3] === 2 ? ' <em class="as-lv">업종</em>' : '') + '</li>'; };
-    out += '<div class="as-sec"><h4>' + ico('news') + '무엇이 이유로 꼽혔나? <small>(' + w[1] + ')</small></h4>';
-    if (mine.length || anTxt || open.length) {
+    var found = mine.length || anTxt || open.length, partial = W.nf && W.nf > f; var sec = found || !partial || other.length;   // partial = 한국 기사는 최근 실행분만 — 그 앞 기간을 `없음` 으로 말하지 않는다
+    if (sec) out += '<div class="as-sec"><h4>' + ico('news') + '무엇이 이유로 꼽혔나? <small>(' + w[1] + ')</small></h4>';
+    if (found) {
       out += '<ul class="as-news">' + mine.slice(0, 3).map(line).join('')
         + (anTxt ? '<li><span>' + md(an[an.length - 1][0]) + '</span>애널리스트 ' + anTxt + '</li>' : '')
         + open.slice(0, 1).map(function (r) { return line(r).replace('<li>', '<li><em class="as-open">향방미정</em> '); }).join('') + '</ul>';
       if (mine.length > 3) out += '<p class="as-note">' + (down ? '하락' : '상승') + ' 쪽 기사 ' + (mine.length - 3) + '건 더는 종목 페이지에 있습니다.</p>';
-    } else {
+    } else if (!partial) {
       out += '<p class="as-say">' + w[1] + '(' + dayOf(f, s) + ' ~ ' + dayOf(p.d, s) + ') 사이에 ' + (down ? '하락' : '상승') + ' 쪽으로 꼽힌 기사 · 애널리스트 변경이 없습니다.</p>';
     }
     if (other.length) out += '<p class="as-note">같은 기간 ' + (down ? '좋은' : '나쁜') + ' 소식도 ' + other.length + '건 있었습니다.</p>';
-    if (W.nf && W.nf > f) out += '<p class="as-note">기사는 ' + md(W.nf) + '부터 모은 것만 봤습니다.</p>';   // 한국 = 최근 실행분 기사만 — 그 앞 기간을 `없음` 으로 말하지 않게
-    out += (mine.length || anTxt || open.length ? '<p class="as-note">기사 · 애널리스트에서 모은 것입니다. 원인을 판단한 것은 아닙니다.</p>' : '') + '</div>';   // 빈 칸엔 안내를 붙이지 않는다
+    if (sec) out += (mine.length || anTxt || open.length ? '<p class="as-note">기사 · 애널리스트에서 모은 것입니다. 원인을 판단한 것은 아닙니다.</p>' : '') + '</div>';   // 빈 칸엔 안내를 붙이지 않는다
     // ③ 시장 · 업종도 같이 움직였나 — 화면 순서는 `무엇이 이유로 꼽혔나?` 다음 (2026-11-12 제안 순서)
     var cmpHtml = '';
     if (peers.length && me != null) {
