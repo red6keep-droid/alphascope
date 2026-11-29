@@ -284,6 +284,36 @@ def range_gauge(low, high, pos_pct, pct_from_high, fmt, tip, title, legend, near
     return f'<span style="display:block;margin:0 0 {dk.CHART_TITLE_GAP}px;">{head}</span>{card}'
 
 
+RANGE_BASE = [dk.DOWN, "#000000", dk.UP]   # 칸 바탕: 하락 파랑 · 범위 검정 · 상승 빨강 — 엔비디아 RANGE_BASE 와 같다
+
+
+def zone_gauge(x, zone, names, bubble, aria, title="", ends=None, bases=None, tip_col=None, weight=400):
+    """칸 막대 + 말풍선 — 엔비디아 _zone_gauge 의 사본(가이드라인 9절 `가로 막대 + 말풍선`, 한 달 범위 · 12개월 모멘텀 꼴).
+    x = 말풍선 위치 %, zone = 진하게 할 칸 번호, names = [(칸 이름, 폭 %)]. 칸 바탕 = bases(기본 파랑 · 검정 · 빨강) — zone 칸 20% 밝게, 나머지 60%.
+    zone 칸 이름만 굵게 그 색. 말풍선 · 점 = zone 칸 색, tip_col 을 주면 그 색(시장 상태판: 내림 값 = 파랑).
+    ends = (왼쪽, 오른쪽) 막대 바로 위 양 끝 눈금 — 말풍선이 그쪽 끝이면 숨긴다. title 이 있으면 카드 밖 `※ 제목`."""
+    bases = bases or RANGE_BASE[:len(names)]
+    colors = [dk.lighten(b, 0.2 if k == zone else 0.6) for k, b in enumerate(bases)]
+    col, dot = (dk.lighten(tip_col, 0.2), tip_col) if tip_col else (colors[zone], bases[zone])
+    x = max(0.0, min(100.0, x))
+    segs = "".join(f'<span style="flex:0 0 calc({wd}% - 2px);height:6px;border-radius:3px;background:{colors[i]};"></span>' for i, (_, wd) in enumerate(names))
+    end_i = len(names) - 1
+    labs = "".join(f'<span style="flex:0 0 {wd}%;text-align:{"left" if i == 0 else "right" if i == end_i else "center"};font-size:{dk.TINY};line-height:20px;white-space:nowrap;'
+                   f'color:{colors[i] if i == zone else NOTE};font-weight:{700 if i == zone else 400};">{esc(nm)}</span>' for i, (nm, wd) in enumerate(names))
+    end_html = ""
+    if ends:
+        lt, rt = ("" if x < 20 else ends[0]), ("" if x > 80 else ends[1])
+        st = f"position:absolute;bottom:10px;font-size:{dk.TINY};line-height:20px;color:{NOTE};white-space:nowrap;"
+        end_html = f'<span style="{st}left:0;">{esc(lt)}</span><span style="{st}right:0;">{esc(rt)}</span>'
+    gauge = (f'<span data-range-gauge="1" aria-label="{esc(aria)}" style="display:block;">'
+             f'<span style="position:relative;display:block;height:{GAUGE_H}px;">{end_html}{_gauge_tip(x, bubble, col, dot, weight)}'
+             f'<span style="position:absolute;left:0;right:0;bottom:0;display:flex;justify-content:space-between;">{segs}</span></span>'
+             f'<span style="display:flex;margin-top:6px;">{labs}</span></span>')
+    card = f'<span style="{dk.MULTI}margin:0 {dk.CHART_CARD_X}px;"><span style="display:block;padding:{dk.SEP_GAP - dk.VP - 1}px 12px {12 - 3}px;">{gauge}</span></span>'
+    head = f'<span style="display:block;margin:0 0 {dk.CHART_TITLE_GAP}px;"><span style="font-weight:700;color:#111;font-size:{dk.NAME};">{dk.CHART_MARK}{esc(title)}</span></span>' if title else ""
+    return head + card
+
+
 # ── 질문 카드 안 줄 목록 · 더 보기 (미국 증시 리포트 P400 · P411 · P417 — 한국 증시 리포트 공용, 2026-11-08) ──
 
 # 종목 · 업종 카드 안 줄 목록 = 흰 상자 없이 구분선만 · 글자 = `지수 기술지표의 방향은?` 표 글자(15/23 · 보조 13/19)

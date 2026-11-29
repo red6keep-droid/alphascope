@@ -32,7 +32,7 @@ NAME = {"상승": "상승", "하락": "하락", "안정": "소강", "회복": "�
 STEPS = ["상승", "하락", "소강", "반등"]
 BASE = {"us": "1990년부터 전체 거래일", "kr": "1997년부터 전체 거래일"}
 BASE_N = {"us": "1990년부터의 전체 거래일(9,169일)", "kr": "1997년부터의 전체 거래일(7,237일)"}   # 뒤 여섯 달이 있는 날 — 자료 11-27
-CONFIRM = 3   # 10% 선을 사흘 이어서 넘어야 자리를 바꾼다(11-28 사용자 A안)
+CONFIRM = 3   # 10% 선을 사흘 이어서 넘어야 자리를 바꾼다
 STEP_NOTE = {"상승": "최고점에서 10% 안", "하락": "사흘 넘게 10% 아래 · 새 최저가", "소강": "새 최저가 없이 20거래일", "반등": "최저가보다 10% 넘게 위"}
 FOREIGN = {"^N225": "닛케이", "^HSI": "항셍", "000001.SS": "상하이", "^TWII": "대만", "^GDAXI": "독일", "^STOXX50E": "유로 50"}
 SECTORS = {"XLK": "기술", "XLE": "에너지", "XLI": "산업재", "XLF": "금융", "XLV": "헬스케어", "XLY": "임의소비재", "XLP": "필수소비재", "XLU": "유틸리티", "XLB": "소재"}
@@ -167,7 +167,7 @@ REC = {   # 지난 기록 한 문장 — 사흘 규칙으로 센 값(results/cyc
 }
 
 
-SCROLL_PX = 720   # 2년 일별 그래프 그림 폭 — 폰에서 넘겨 보기 · 두 달마다 이름 사이 약 60px(11-29 640 → 720, 끝 날짜 겹침)
+SCROLL_PX = 720   # 2년 일별 그래프 그림 폭 — 폰에서 넘겨 보기 · 두 달마다 이름 사이 약 60px
 BR = "\u2029"   # 근거 줄 값 · 뜻 안 줄바꿈 표시 — 카드를 다 그린 뒤 <br> 로 바꾼다(esc 를 지나도 남는 글자)
 
 
@@ -179,7 +179,7 @@ def finish(html):
 
 
 def no_bold_sentence(html):
-    """첫 문장의 증감 숫자 굵게(bold_pct)를 뺀다 — 11-29 사용자 `−6.7% 볼드 빼줘`. 색(파랑)은 그대로."""
+    """첫 문장의 증감 숫자 굵게(bold_pct)를 뺀다 — 색(파랑)은 그대로."""
     import re
     i = html.find(dk.SENT_ATTR)
     if i < 0:
@@ -189,7 +189,7 @@ def no_bold_sentence(html):
 
 
 def blue_minus(html):
-    """막대 아래 `−10%` · `−25%` 글자 = 내림 파랑(가이드라인 4절 증감 색) — 11-29 사용자."""
+    """막대 아래 `−10%` · `−25%` 글자 = 내림 파랑(가이드라인 4절 증감 색)."""
     import re
 
     def f(m):
@@ -198,6 +198,15 @@ def blue_minus(html):
         return f'<span style="{st};color:{dk.DOWN};">{m.group(2)}</span>'.replace(";;", ";")
     return re.sub(r'<span style="([^"]*)">(−\d+%)</span>', f, html)
 SMALL_FS, SMALL_LH, SMALL_NOTE_FS, SMALL_NOTE_LH = 15, 23, 13, 19   # 업계상황 탭 근거 줄 글자(가이드라인 7-1 · tech_signals TABLE_FS · TABLE_LH · WHY_FS)
+
+
+GUIDE_LINE = "#94A3B8"   # 2년 그래프 `고점보다 10% 아래 선` — 공용 비교선 #CBD5E1 이 보다 진하게(목업에서만)
+VAL_W = 92   # 근거 줄 오른쪽 값 칸 폭 — 줄마다 같은 세로선에서 시작 · 왼쪽 뜻 글이 값 칸으로 들어오지 않게
+
+
+def val_col(html):
+    """근거 줄 값 칸을 고정 폭으로 — 왼쪽 이름 · 뜻 칸의 오른쪽 끝이 모든 줄에서 같은 세로선."""
+    return html.replace('<span style="flex:none;text-align:right;font-weight:', f'<span style="flex:0 0 {VAL_W}px;text-align:right;font-weight:')
 
 
 def small_line(text):
@@ -229,13 +238,17 @@ def answer_word(m):
 
 
 def distance_bar(m):
-    """고점에서 얼마나 내려와 있나 — 공용 가로 막대 + 말풍선(가이드라인 9절, cards.range_gauge).
-    왼쪽 = 고점 · 오른쪽 = −25%(더 깊으면 10% 단위로 넓힘), 파란 눈금 = −10%(흔한 범위 | 큰 하락). 말풍선 · 점 = 파랑(내림)."""
+    """고점에서 얼마나 내려와 있나 — 칸 막대 + 말풍선(가이드라인 9절, 한 달 범위 막대 꼴 cards.zone_gauge).
+    오른쪽 = 고점(오름 = 오른쪽) · 왼쪽 = −25%(더 깊으면 10% 단위로 넓힘). 칸 둘 = 큰 하락(파랑) | 흔한 범위(검정) — 지금 칸 20% 밝게, 다른 칸 60%(회색).
+    말풍선 · 점 = 내림 값이라 파랑."""
     d = m["depth"] * 100
     far = 25 if d > -25 else int(np.ceil(-d / 10) * 10)
-    pos = min(-d / far * 100, 100)
-    return M.C.range_gauge(0, -far, pos, d, lambda v: f"{v:.0f}%", "", "고점에서 내려온 거리", "", "고점",
-                           marks=[("−10%", 10 / far * 100)], ends_text=("고점", f"−{far}%")).replace("\n", "")
+    x = max(0.0, (far + d) / far * 100)
+    big = m["cur"] != "상승"
+    w_big = round((far - 10) / far * 100, 1)
+    return M.C.zone_gauge(x, 0 if big else 1, [("큰 하락", w_big), ("흔한 범위", round(100 - w_big, 1))], pct(m["depth"]),
+                          f"고점에서 {pct(m['depth'])}, {zone(m)}", title="고점에서 내려온 거리", ends=(f"−{far}%", "고점"),
+                          bases=[dk.DOWN, "#000000"], tip_col=dk.DOWN if d < 0 else None)
 
 
 def where_sentence(m, mk):
@@ -261,11 +274,11 @@ def main_card(mk, m, cr):
     lines = [(where_sentence(m, mk), "plain"), (blue_minus(distance_bar(m)), "html")]
     c = m["c"].iloc[-504:]
     line = (m["c"].cummax() * 0.9).reindex(c.index)
-    lab = [f"{d.year % 100:02d}.{d.month:02d}" if (20 < k < len(c) - 30 and d.month != c.index[k - 1].month and d.month % 2 == 1) else "" for k, d in enumerate(c.index)]   # 두 달마다 — 넘겨 보기 폭(SCROLL_PX)에서 겹치지 않게 · 끝 30거래일 안 이름은 오른쪽 끝에 붙어 앞 이름과 겹쳐 뺌
+    lab = [f"{d.year % 100:02d}.{d.month:02d}" if (0.08 * len(c) < k < 0.92 * len(c) and d.month != c.index[k - 1].month and d.month % 2 == 1) else "" for k, d in enumerate(c.index)]   # 두 달마다 — 넘겨 보기 폭(SCROLL_PX)에서 겹치지 않게 · 양 끝 8% 안 이름은 끝에 붙어(왼쪽 · 오른쪽 정렬) 옆 이름과 겹쳐 뺌
     lines.append((dk.trend_card(f"최근 2년 {nm} · 고점보다 10% 아래 선", lab,
-                                [(nm, list(c.values), dk.CHART_MAIN, "solid"), ("고점보다 10% 아래 선", list(line.values), dk.CHART_CMP, "guide")],
+                                [(nm, list(c.values), dk.CHART_MAIN, "solid"), ("고점보다 10% 아래 선", list(line.values), GUIDE_LINE, "guide")],
                                 lambda v: f"{v:,.0f}", scroll_px=SCROLL_PX), "html"))
-    lines.append((small_line("지난 기록 : " + REC[mk][m["cur"]]), "html"))
+    lines.append(("지난 기록 : " + REC[mk][m["cur"]], "note"))
     if m["cur"] == "상승":
         lines.append(("row", "큰 하락까지 남은 거리", pct(m["to_line"]), f"{m['line']:,.0f} 아래로 사흘 이어서 마감하면 {NB0}큰 하락{NB1}{BR}{m['line']:,.0f} = 고점보다 10% 낮은 값"))
     else:
@@ -299,19 +312,19 @@ def outside_card(mk, m, cr, wr, sec):
     fval = fword.replace("함께 하락", f"함께{BR}하락")
     fl = lambda ks: " · ".join(f"{k} {fd[k] * 100:.1f}%".replace("-", "−") for k in ks)   # noqa: E731
     lines = [("row", f"{'' if mk == 'us' else '미국 '}신용 (회사채 · 하이일드 금리차)", cword,
-              f"회사채 60일 {b60:+.2f}%p{BR}하이일드 대리 60일 {h60 * 100:+.1f}% (2007년 뒤 아래 {cr['hpct'] * 100:.0f}%)".replace("-", "−")),
-             ("row", "해외 증시 (52주 고점 대비)", fval, fl(("닛케이", "항셍", "상하이", "대만")) + BR + fl(("독일", "유로 50")))]
+              f"회사채 60일 {b60:+.2f}%p{BR}하이일드 대리 60일 {h60 * 100:+.1f}%{BR}(2007년 뒤 날 중 아래 {cr['hpct'] * 100:.0f}%)".replace("-", "−")),
+             ("row", "해외 증시 (52주 고점 대비)", fval, BR.join(fl(p) for p in (("닛케이", "항셍"), ("상하이", "대만"), ("독일", "유로 50"))))]
     if mk == "us":
         down = [k for k, v in sorted(sec.items(), key=lambda kv: kv[1]) if v < -0.10]
-        lines.append(("row", "업종 (52주 고점 대비 −10% 아래)", f"9개 중{BR}{len(down)}개", " · ".join(f"{k} {sec[k] * 100:.1f}%".replace("-", "−") for k in down)))
+        lines.append(("row", "업종 (52주 고점 대비 −10% 아래)", f"9개 중{BR}{len(down)}개", BR.join(" · ".join(f"{k} {sec[k] * 100:.1f}%".replace("-", "−") for k in down[i:i + 2]) for i in range(0, len(down), 2))))
     hi = max(wr) >= 0.8
     lines.append(("row", "전쟁 · 정책 걱정 (지난 5년과 견줌)", "높음" if hi else "보통",
-                  f"지정학 위험 지수는 지난 5년 날의 {wr[0] * 100:.0f}%보다, 경제정책 불확실성 지수는 {wr[1] * 100:.0f}%보다 높음{BR}높음 = 지난 5년 날의 80%보다 높을 때"))
+                  f"지정학 위험 지수 {wr[0] * 100:.0f}%{BR}경제정책 불확실성 지수 {wr[1] * 100:.0f}%{BR}지난 5년 날 중 몇 %보다 높은지{BR}80% 넘으면 높음"))
     if mk == "kr":
-        lines.append(("row", "돈의 흐름", "증시에서 돈이 빠져나가나?", "한국 증시 리포트 수급 탭 카드로 이어집니다"))
+        lines.append(("row", "돈의 흐름", "수급 탭", f"증시에서 돈이 빠져나가나?{BR}카드로 이어집니다"))
     tip = ("하락이 길어질지를 가른 것은 지난 기록에서 신용이었습니다\n"
            "· 나머지(해외 증시 · 업종 · 걱정) : 판정에 쓰지 않고 지금 값만 싣습니다")
-    return finish(small_rows(M._qc("세계 증시 동향은?", f"신용 {cword}\n{fword}", "neutral", "#111", lines, tip=tip, opened=False)))
+    return finish(val_col(small_rows(M._qc("세계 증시 동향은?", f"신용 {cword}\n{fword}", "neutral", "#111", lines, tip=tip, opened=False))))
 
 
 def change_rows():

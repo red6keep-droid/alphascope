@@ -2157,7 +2157,7 @@ def trend_card(title, labels, series, fmt, legend_note="", height=TREND_H, bare=
     첫 계열이 주인공. 점선 계열은 범례에서 `비교 대상 : 이름`.
     · 점이 24개 이하(월별 · 분기) = **점마다 동그라미 · 숫자 · 이름**, 한 칸 46px 로 넓게 그리고 넘치면 넘겨 보기(처음엔 최신 쪽) — 엔비디아 line_chart 와 같은 읽기 (M76: "해당 월에 동그라미 · 12개월이 다 보여야").
     · 그보다 많으면(60거래일 · 1년 일별) 카드 폭에 다 넣고 숫자는 끝 값만, 가로축은 달 바뀌는 자리만.
-    · scroll_px = 촘촘한 선을 그 폭(px)으로 그리고 넘치면 넘겨 보기(처음엔 최신 쪽) — 2년 일별처럼 가로축 이름이 겹칠 때 (시장 상태판, 2026-11-29)."""
+    · scroll_px = 촘촘한 선을 그 폭(px)으로 그리고 넘치면 넘겨 보기(처음엔 최신 쪽) — 2년 일별처럼 가로축 이름이 겹칠 때 (시장 상태판)."""
     n = len(labels)
     vals = [v for _, xs, _, _ in series for v in xs if v is not None]
     if n < 2 or not vals:
