@@ -34,6 +34,8 @@ sys.path.insert(0, os.path.join(BASE, ".."))
 sys.path.insert(0, os.path.join(BASE, "..", "daily-report"))
 sys.path.insert(0, os.path.join(BASE, "..", "market-commentary"))
 import news_render as NR  # noqa: E402
+sys.path.insert(0, os.path.join(BASE, "..", "news_images"))
+import photo_pick as PP  # noqa: E402   자료 사진(운영지침 4-6, 11-29 사용자 목업 확정) — 사진 목록 photo_index.json · 사진 = photo.newfact.app
 
 KST = datetime.timezone(datetime.timedelta(hours=9))
 OUT = os.path.join(BASE, "output", "publish")
@@ -172,9 +174,15 @@ def check(post):
 
 def draw(post, lists, themes, issues, forecasts, now):
     market = NR.same_day(post, lists, closes_of, closed_through(now), now_kst=now, themes=themes)
-    stored, html, meta = NR.render(post, market, lists, issues, forecasts)
+    try:   # 사진 고르기가 실패해도 글은 사진 없이 낸다(빠진 자료는 빼고 발행)
+        pick = PP.pick(post, NR.match_stocks(post, lists))
+    except Exception as e:   # noqa: BLE001
+        print(f"[자료 사진] 고르기 실패 — 사진 없이: {post.get('slug')} {e}")
+        pick = None
+    stored, html, meta = NR.render(post, market, lists, issues, forecasts, photo_html=PP.figure(pick, NR.dk.ticker_logo) if pick else "")
     rows = [{"t": x["ticker"], "chg": x["chg_pct"], "vs": x.get("vs"), "base": x.get("base")} for x in market.get("stocks") or []]
-    return stored, html, {**meta, "us_basis": market.get("us_basis"), "rows": rows}
+    photo = {"id": pick["photo"]["id"], "kind": pick["kind"], "why": pick["why"]} if pick else None   # 사진 없음 = None → records.jsonl 로 하루 몇 편인지 센다
+    return stored, html, {**meta, "us_basis": market.get("us_basis"), "rows": rows, "photo": photo}
 
 
 def record(kind, post, meta, extra=None):
@@ -182,7 +190,7 @@ def record(kind, post, meta, extra=None):
     os.makedirs(OUT, exist_ok=True)
     row = {"kind": kind, "at": kst_now().isoformat(timespec="seconds"), "postId": post.get("id"), "slug": post.get("slug"),
            "date": post.get("date"), "cat": post.get("cat"), "direction": post.get("direction"),
-           "basis": meta.get("basis"), "us_basis": meta.get("us_basis"), "stocks": meta.get("rows"), **(extra or {})}
+           "basis": meta.get("basis"), "us_basis": meta.get("us_basis"), "stocks": meta.get("rows"), "photo": meta.get("photo"), **(extra or {})}
     with open(os.path.join(OUT, "records.jsonl"), "a", encoding="utf-8") as f:
         f.write(json.dumps(row, ensure_ascii=False) + "\n")
 
