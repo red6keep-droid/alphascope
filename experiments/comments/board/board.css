@@ -490,3 +490,5 @@
 /* 글 끝 카드 칸 = 버튼 줄(`댓글 n` · 목록 · TOP) 아래 구분선 없이 · 카드 위 11 */
 .post-shell .post-nav:has(+ [data-nf-cards]){border-bottom:0 !important;padding-bottom:0 !important;}
 [data-nf-cards] .cc-track{margin-top:11px;}
+/* 시황 댓글 보기 맨 위 배너 = 제목 줄 구분선 · 아래 여백 없이, 흰 바탕을 좌우 14 화면 끝까지(목업 top('story') 의 글 안 style) */
+body:has(.cc-banner) .pr-sticky{border-bottom:0;margin-bottom:0;box-shadow:-14px 0 0 var(--surface,#fff),14px 0 0 var(--surface,#fff);}

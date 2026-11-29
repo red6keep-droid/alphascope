@@ -115,11 +115,6 @@ HARNESS = """<script>(function(){
 var sp=new URLSearchParams(location.search),keep=[];
 if(sp.get('fixture')){window.NF_BOARD_DATA='/comments-board/output/fixtures/';keep.push('fixture=1');}
 if(sp.get('mocknow')){var T=Date.UTC(2026,10,27,6,40);Date.now=function(){return T;};keep.push('mocknow=1');}
-var H=window.NF_BOARD_HOOKS={};
-if(sp.get('banner')){keep.push('banner=1');H.top=function(c){return c.kind==='story'?{html:__BANNER__,card:true}:null;};}
-if(sp.get('fixture')||sp.get('fakeapi')){var SK=__STOCKS__;   /* 종목 카드 · 종목 붙이기 = 목업 예시 값(실제는 테마가 hooks 로 줌) */
-H.stockCard=function(s,tag){var c=SK[s];return c?c[tag]||c.a:'';};
-H.stockSearch=function(v){v=(v||'').toLowerCase();return Object.keys(SK).filter(function(k){return !v||k.toLowerCase().indexOf(v)>=0||SK[k].name.toLowerCase().indexOf(v)>=0;}).map(function(k){return {sym:k,name:SK[k].name,sub:SK[k].sub,logo:SK[k].logo};});};}
 if(sp.get('fakeapi')){keep.push('fakeapi='+sp.get('fakeapi'));document.write('<script src="fakeapi.js"><\\/script>');}
 window.NF_BOARD_IMG='/comments/output/';
 window.NF_BOARD_PAGE_URL='board_comment.html'+(keep.length?'?'+keep.join('&'):'');
@@ -140,21 +135,12 @@ def page(name, title, body=None, h3="댓글"):
         e = p.index('</div><div class="post-share-buttons', a)
         p = p[:a] + body + p[e:]
     h = p.lower().find("</head>")
-    banner = json.dumps(M.top("story").replace("../../", "/"), ensure_ascii=False).replace("</", "<\\/")
-    p = p[:h] + HARNESS.replace("__BANNER__", banner).replace("__STOCKS__", stocks_json()) + HEAD + p[h:]
+    p = p[:h] + HARNESS + HEAD + p[h:]
     open(os.path.join(OUT, name), "w", encoding="utf-8").write(p)
     print(f"[board-test] {name}")
 
 
-def stocks_json():
-    out = {}
-    for k, v in M.STOCKS.items():
-        a = M.stock_card(k, "a")
-        logo = re.search(r'src="([^"]+)"', a).group(1)
-        out[k] = {"a": a, "span": M.stock_card(k, "span"), "div": M.stock_card(k, "div"), "name": v[0], "sub": v[1], "logo": logo}
-    return json.dumps(out, ensure_ascii=False).replace("</", "<\\/")
-
-
+BANNER = "https://cdn.jsdelivr.net/gh/red6keep-droid/alphascope@gh-pages/images/commentary-2026-11-27-pm-1b6e65f2.webp"
 TID = iid("p-fx-thread", "1", M.THREAD[2])
 LINKS = [
     ("글 끝 카드 — 실제 자료 (증시 전망 엔비디아, 댓글 1개)", "board_post.html?key=p-forecast-nvda-2026q3"),
@@ -163,9 +149,15 @@ LINKS = [
     ("글 끝 카드 1장 — 시험 자료 (목업 `카드 1개`)", "board_post.html?key=p-fx-one&fixture=1&mocknow=1"),
     ("댓글 보기 — 실제 자료", "board_comment.html?k=p-forecast-nvda-2026q3&t=" + "엔비디아 실적 전망"),
     ("댓글 보기 — 37개 · 5 → 10개씩 더 보기 → 접기 · 가려진 글 · 삭제된 글", "board_comment.html?k=p-fx-many&t=더 보기 시험&fixture=1"),
-    ("댓글 보기 — 시황 지난날 이어 보기 (목업 `오늘 20개`)", "board_comment.html?k=market-kr-2026-11-27&fixture=1&banner=1"),
+    ("댓글 보기 — 시황 지난날 이어 보기 (목업 `오늘 20개`)", "board_comment.html?k=market-kr-2026-11-27&fixture=1&i=" + BANNER),
     ("글 화면 — 로그인 전 (목업 `댓글 글 화면 로그인 전`)", "board_comment.html?k=p-fx-thread&c=" + TID + "&t=11.27 증시 시황&fixture=1"),
-    ("쓰기 시험 · 회원 — 댓글 보기 (연필 = 글쓰기 · 점 세 개 · 좋아요 남은 2번)", "board_comment.html?k=market-kr-2026-11-27&fixture=1&banner=1&fakeapi=member&reset=1&u=/2026/11/1127.html"),
+    ("맨 위 · 실제 자료 — 엔비디아 댓글 보기 (60거래일 종가 그래프)", "board_comment.html?k=stock-nvda&t=엔비디아"),
+    ("맨 위 · 실제 자료 — SK하이닉스 댓글 보기", "board_comment.html?k=stock-000660&t=SK하이닉스"),
+    ("맨 위 · 실제 자료 — 한국 증시 리포트 11.27 (코스피 한 줄 + 하루 그래프)", "board_comment.html?k=kr-report-2026-11-27"),
+    ("맨 위 · 실제 자료 — 한국 증시 리포트 11.20 (지난날 = 코스피 한 줄만)", "board_comment.html?k=kr-report-2026-11-20"),
+    ("맨 위 · 실제 자료 — 11.27 증시 시황 (배너)", "board_comment.html?k=market-kr-2026-11-27&i=" + BANNER),
+    ("맨 위 · 실제 자료 — 증시 전망 (큰 제목만)", "board_comment.html?k=p-forecast-nvda-2026q3&t=증시 전망&h=엔비디아 실적 뒤 반도체는?"),
+    ("쓰기 시험 · 회원 — 댓글 보기 (연필 = 글쓰기 · 점 세 개 · 좋아요 남은 2번)", "board_comment.html?k=market-kr-2026-11-27&fixture=1&fakeapi=member&reset=1&u=/2026/11/1127.html"),
     ("쓰기 시험 · 회원 — 글 화면 (답글 칸 · 내 답글 수정 · 지우기 · 신고)", "board_comment.html?k=p-fx-thread&c=" + TID + "&t=11.27 증시 시황&fixture=1&fakeapi=member&reset=1"),
     ("쓰기 시험 · 처음 쓰는 회원 — 연필 → 프로필 만들기 → 운영 원칙 → 프로필 설정", "board_comment.html?k=market-kr-2026-11-27&fixture=1&fakeapi=first&reset=1"),
     ("쓰기 시험 · 로그인 전 — 연필 · 좋아요 = 로그인 창", "board_comment.html?k=market-kr-2026-11-27&fixture=1&fakeapi=guest&reset=1"),
