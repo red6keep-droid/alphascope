@@ -127,7 +127,20 @@ def market(sym, shift_foreign):
     entry = pos.index[k] if cur != "상승" else None
     entry_days = (i - k + 1) if cur != "상승" else 0
     low = float(c[low_day]) if low_day is not None else None
-    return dict(c=c, pos=pos, cur=cur, entry=entry, entry_days=entry_days, low=low, start=start, peak_day=pk_day, depth=depth, run_below=run, last_below=last_below,
+    dd_all = c / c.cummax() - 1
+    runs, run = [], []
+    for d_, p_ in pos.items():
+        if p_ != "상승":
+            run.append(d_)
+        elif run:
+            runs.append(run); run = []
+    if run:
+        runs.append(run)
+    cur_run = runs[-1] if (runs and cur != "상승" and runs[-1][-1] == c.index[-1]) else None
+    past = [float(dd_all[r].min()) for r in runs if r is not cur_run]
+    mdd = float(dd_all[cur_run].min()) if cur_run else None
+    rank = (1 + sum(x < mdd for x in past)) if mdd is not None else None
+    return dict(c=c, pos=pos, cur=cur, entry=entry, entry_days=entry_days, low=low, mdd=mdd, rank=rank, n_runs=len(past) + (1 if cur_run else 0), start=start, peak_day=pk_day, depth=depth, run_below=run, last_below=last_below,
                 deep_day=deep_day, deep=deep, line=line, to_line=line / c.iloc[-1] - 1,
                 days_below_recent=days_below_recent, low_day=low_day, fdd=fdd, asof=c.index[-1])
 
@@ -235,11 +248,14 @@ SMALL_FS, SMALL_LH, SMALL_NOTE_FS, SMALL_NOTE_LH = 15, 23, 13, 19   # 업계상�
 VAL_W = 72   # 근거 줄 오른쪽 값 칸 폭 — 줄마다 같은 세로선에서 시작 · 왼쪽 뜻 글이 값 칸으로 들어오지 않게
 
 
-def val_col(html):
+VAL_W_MAIN = 80   # 첫 카드 근거 줄 값 칸(18px 값 `−48.5%` · `해당 안 함`)
+
+
+def val_col(html, w=None):
     """근거 줄 값 칸을 고정 폭으로 — 왼쪽 이름 · 뜻 칸의 오른쪽 끝이 모든 줄에서 같은 세로선."""
     html = html.replace('<span style="display:flex;justify-content:space-between;align-items:center;gap:12px;"><span style="flex:1 1 auto;min-width:0;color:#111;">',
                         '<span style="display:flex;justify-content:space-between;align-items:center;gap:8px;"><span style="flex:1 1 auto;min-width:0;color:#111;">')   # 이름 · 뜻 칸 ~ 값 칸 8
-    return html.replace('<span style="flex:none;text-align:right;font-weight:', f'<span style="flex:0 0 {VAL_W}px;text-align:right;font-weight:')
+    return html.replace('<span style="flex:none;text-align:right;font-weight:', f'<span style="flex:0 0 {w or VAL_W}px;text-align:right;font-weight:')
 
 
 def small_line(text):
@@ -294,12 +310,12 @@ def where_sentence(m, mk):
             s += f" {md(m['deep_day'])}에는 {pct(m['deep'])}까지 내려왔다가 돌아왔습니다."
     else:
         s += "고점에서 −10% 넘게 내려온 것은 큰 하락입니다."
-        if m["cur"] == "하락" and m["low_day"] is not None:
-            s += f" {md(m['low_day'])}에 가장 낮은 값을 새로 써, 아직 빠지는 중입니다."
+        if m["cur"] == "하락":
+            s += f" {md(m['low_day'])}에 최대 낙폭을 새로 써, 아직 빠지는 중입니다."
         elif m["cur"] == "소강":
-            s += " 20거래일 넘게 가장 낮은 값을 새로 쓰지 않아, 멈춘 상태입니다."
+            s += f" {md(m['low_day'])} 최대 낙폭 뒤 한 달 가까이 더 빠지지 않아, 멈춘 상태입니다."
         elif m["cur"] == "반등":
-            s += " 가장 낮았던 값보다 10% 넘게 올라와, 되오르는 중입니다."
+            s += f" {md(m['low_day'])} 최대 낙폭보다 10% 넘게 올라와, 되오르는 중입니다."
     return s
 
 
@@ -316,15 +332,15 @@ def main_card(mk, m, cr):
     # 큰 하락 선(고점보다 10% 낮은 값)과의 거리 — 흔한 범위면 `지금에서 몇 % 더 내리면 큰 하락`, 큰 하락 안이면 `선보다 몇 % 아래`
     if m["cur"] == "상승":
         need = m["line"] / m["c"].iloc[-1] - 1
-        lines.append(("row", "큰 하락까지 남은 거리", pct(need), flow([f"지금보다 {pct(need)} 내린 {m['line']:,.0f} 아래로 사흘 이어서 마감하면 {NB0}큰 하락{NB1}", f"{m['line']:,.0f} = 고점보다 10% 낮은 값"])))
+        lines.append(("row", "큰 하락까지 남은 거리", pct(need), flow([f"{m['line']:,.0f} 아래로 사흘 마감하면 큰 하락", f"{m['line']:,.0f} = 고점보다 10% 낮은 값"])))
     else:
         below = m["c"].iloc[-1] / m["line"] - 1
-        lines.append(("row", "큰 하락 선보다", pct(below), flow([f"{m['line']:,.0f} 아래로 {md(m['entry'])}부터 {m['entry_days']}거래일째", f"{m['line']:,.0f} = 고점보다 10% 낮은 값"])))
-        lo = f"{m['low']:,.0f}"
-        note = {"하락": [f"{md(m['low_day'])}에 가장 낮은 값 {lo}을 새로 씀", "20거래일 동안 새로 쓰지 않으면 멈춤"],
-                "소강": [f"가장 낮은 값 {lo}({md(m['low_day'])}) 뒤 20거래일 넘게 새로 쓰지 않음", "가장 낮은 값보다 10% 넘게 오르면 되오르는 중"],
-                "반등": [f"가장 낮은 값 {lo}({md(m['low_day'])})보다 {(m['c'].iloc[-1] / m['low'] - 1) * 100:.1f}% 위", "가장 낮은 값을 다시 쓰면 빠지는 중"]}[m["cur"]]
-        lines.append(("row", "큰 하락 안에서 지금은", SUB[m["cur"]], flow(note)))
+        lines.append(("row", "큰 하락 선보다", pct(below), flow([f"{md(m['entry'])}부터 {m['entry_days']}거래일째 아래", f"{m['line']:,.0f} = 고점보다 10% 낮은 값"])))
+        since = m["c"].index[0].year
+        where = "가장 깊음" if m["rank"] == 1 else f"{m['rank']}번째로 깊음"
+        lines.append(("row", "이번 하락의 최대 낙폭", pct(m["mdd"]),
+                      flow([f"{md(m['low_day'])} {m['low']:,.0f}", f"지금은 그보다 {pct(m['c'].iloc[-1] / m['low'] - 1)}",
+                            f"{since}년부터 {m['n_runs']}번 중 {where}"])))
         if mk == "us":
             on = cr["b60"] >= 0.20
             lines.append(("row", "길게 간 하락의 조건", "해당" if on else "해당 안 함",
@@ -334,12 +350,13 @@ def main_card(mk, m, cr):
     tip = ("지금 하락이 흔한 범위인지 큰 하락인지를, 고점에서 떨어진 거리로 잽니다\n"
            "· 흔한 범위 : 가장 높았던 종가에서 10% 안\n"
            "· 큰 하락 : 10% 넘게 아래로 사흘 이어서 마감\n"
+           "· 큰 하락 안의 말 : 20거래일 안에 최대 낙폭을 새로 쓰면 빠지는 중, 새로 쓰지 않으면 멈춤, 최대 낙폭보다 10% 넘게 오르면 되오르는 중\n"
            "· 기간 : 몇 달에 걸친 큰 흐름이고, 하루 · 한 주 오르내림은 다루지 않습니다")
     col = dk.DOWN if big else "#111"
     ans = (f'<span style="display:inline-block;text-align:right;">'
            f'<span style="display:block;white-space:nowrap;color:{dk.DOWN if m["depth"] < 0 else col};">{esc(pct(m["depth"]))}</span>'
            f'<span style="display:block;white-space:nowrap;font-size:{dk.TINY};line-height:{dk.LH_TINY};color:{col};">{esc(zone(m))}</span></span>')
-    return finish(no_bold_sentence(M.C.question_card("고점에서 얼마나 내려왔나?", ans, "negative" if big else "neutral", col, lines, tip=tip, opened=True)))
+    return finish(val_col(no_bold_sentence(M.C.question_card("고점에서 얼마나 내려왔나?", ans, "negative" if big else "neutral", col, lines, tip=tip, opened=True)), VAL_W_MAIN))
 
 
 def money_kr():
