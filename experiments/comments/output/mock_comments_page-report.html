@@ -6117,7 +6117,7 @@ if(wm)wm.addEventListener('click',function(){wOpen(wm.getAttribute('aria-expande
 function wRecent(k){var qk=q('[data-wquick]');if(!qk)return;var old=q('[data-wq="'+k+'"]',qk);if(old)qk.removeChild(old);var b=document.createElement('button');b.type='button';b.setAttribute('data-wq',k);b.setAttribute('aria-label','스티커 넣기');b.innerHTML='<img src="stickers/c_'+k+'.webp" alt="" width="40" height="40">';b.addEventListener('click',wq);qk.insertBefore(b,qk.firstChild);while(qa('[data-wq]',qk).length>8)qk.removeChild(qk.lastChild);}
 function wq(){putStk(this.getAttribute('data-wq'));}
 qa('[data-wq]').forEach(function(b){b.addEventListener('click',wq);});
-function putStk(k){wOpen(false);if(qa('img',stop).length+qa('img',sbot).length>=3){say('스티커는 3개까지 넣을 수 있습니다.','info');return;}wRecent(k);
+function putStk(k){wOpen(false);if(window.noGuide)noGuide();   /* 스티커를 넣어도 안내 지움(11-29) */if(qa('img',stop).length+qa('img',sbot).length>=3){say('스티커는 3개까지 넣을 수 있습니다.','info');return;}wRecent(k);
 var im=document.createElement('img');im.className='cv-stk-in';im.src='stickers/c_'+k+'.webp';im.alt='';im.width=80;im.height=80;im.setAttribute('data-k',k);im.title='누르면 빠집니다';
 var before='x';if(wrange){var r=document.createRange();r.selectNodeContents(wed);r.setEnd(wrange.startContainer,wrange.startOffset);before=r.toString();}
 ((!before.trim()&&wed.textContent.trim())?stop:sbot).appendChild(im);
@@ -6150,7 +6150,7 @@ location.href='mock_comments_profile.html';});}
 var wt=q('[data-wtitle]'),wa=q('[data-wta]'),ws=q('[data-wsend]'),we=q('[data-werr]'),wte=q('[data-wterr]');
 function wtext(){var o='';wa.childNodes.forEach(function f(n){if(n.nodeType===3)o+=n.nodeValue;else if(n.tagName==='BR')o+='\n';else{if(n.tagName==='DIV'&&o)o+='\n';n.childNodes.forEach(f);}});function tk(row){return qa('img',row).map(function(x){return '[:'+x.getAttribute('data-k')+':]';}).join('');}return tk(stop)+o+tk(sbot);}
 if(wa){var chk=window.cvChk=function(){var t=wtext();q('[data-wcount]').textContent=t.length+' / 2000';we.hidden=true;if(wt.value.length>=40){wte.textContent='제목은 40자까지 쓸 수 있습니다.';wte.hidden=false;}else{wte.hidden=true;}};
-function noGuide(){var w=q('[data-win="write"]');if(w.classList.contains('is-typed'))return;w.classList.add('is-typed');wt.setAttribute('placeholder','');}   /* 칸을 누르면(입력 전) 제목 · 글 칸 안내 둘 다 지움(다시 비워도 안 나옴, 11-29) */
+window.noGuide=noGuide;function noGuide(){var w=q('[data-win="write"]');if(w.classList.contains('is-typed'))return;w.classList.add('is-typed');wt.setAttribute('placeholder','');}   /* 칸을 누르면(입력 전) 제목 · 글 칸 안내 둘 다 지움(다시 비워도 안 나옴, 11-29) */
 wt.addEventListener('focus',noGuide);wa.addEventListener('focus',noGuide);wa.addEventListener('pointerdown',noGuide);   /* 누르는 순간(입력 전) 안내 지움(11-29) */
 wt.addEventListener('input',function(){noGuide();chk();});wa.addEventListener('input',function(){noGuide();chk();});wa.addEventListener('paste',function(e){e.preventDefault();document.execCommand('insertText',false,(e.clipboardData||window.clipboardData).getData('text'));});
 ws.addEventListener('click',function(){if(!wt.value.trim()){say('제목을 입력해 주세요.');wt.focus();return;}if(!wtext().trim()){say('내용을 입력해 주세요.');wa.focus();return;}if(BAD.test(wt.value+' '+wa.textContent)){we.textContent='오픈채팅 · 텔레그램 주소와 연락처는 올릴 수 없습니다. 지우고 다시 등록해 주세요.';we.hidden=false;return;}var w=q('[data-win="write"]');var cx=q('[data-win-close]',w);if(cx)cx.click();say('등록했습니다.','ok');   /* 등록 = 글쓰기 닫고 · 앞에 캐릭터(상승이 폰 들고 웃는 컷 up_buy, 11-29) 알림창(11-29, 옛 브라우저 경고창) */});}
