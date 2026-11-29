@@ -147,6 +147,8 @@ CSS = """<style>
 .post-nav:has(+ .cv-fss){border-bottom:0 !important;margin-top:20px !important;padding-bottom:0 !important;}   /* 신고 띠 위 구분선 없음 · TOP 위 40 → 20 (11-29) */
 .post-nav + .cv-fss{margin-top:8px !important;}   /* TOP 아래 ~ 신고 띠 28 → 8 */
 .cv-fss-go{display:inline-flex;margin:0 0 0 2px;color:#9AA4B2;vertical-align:-1px;}.cv-fss-go svg{width:12px;height:12px;}
+.comments a.cv-me-link,.comments a.cv-me-link:visited{color:inherit !important;text-decoration:none;}
+.comments a.cv-me-av{display:inline-flex;text-decoration:none;}
 .comments .cv-myprof,.comments .cv-myprof:visited{margin-left:auto;padding:5px 11px;border-radius:8px;background:#fff;border:1px solid #111;color:#111 !important;font-size:13px;line-height:19px;font-weight:700;text-decoration:none;}
 .cv-page .comments .cv-rlist .cv-text{margin:6px 0 0 31px;}   /* 답글도 댓글 목록처럼 캐릭터 자리(31) 비움(11-29) */
 .cv-page .comments .cv-rlist .cv-stk,.cv-page .comments .cv-rlist .cv-stock{margin-left:31px;}
@@ -650,10 +652,14 @@ def name_tag(name):
         return '<span class="cm-name">Newfact</span>'
     if name in CHAR:
         return f'<a class="cm-name cv-char" href="{CHAR_PAGE}#{name}" aria-label="{esc(name)} — Newfact 캐릭터 소개">{esc(name)}{CROWN_NAME}</a>'
+    if name == ME:   # 내 이름 = 내 프로필로(11-29)
+        return f'<a class="cm-name cv-me-link" href="mock_comments_profile.html" aria-label="내 프로필">{esc(name)}</a>'
     return f'<span class="cm-name">{esc(name)}</span>'
 
 
 def avatar_tag(name):
+    if name == ME:   # 내 캐릭터 = 내 프로필로(11-29)
+        return f'<a class="cv-me-av" href="mock_comments_profile.html" aria-label="내 프로필">{avatar(name)}</a>'
     return f'<a class="cv-char-av" href="{CHAR_PAGE}#{name}" aria-label="{esc(name)} 소개">{avatar(name)}</a>' if name in CHAR else avatar(name)
 
 
@@ -810,7 +816,7 @@ def thread_page(member, as_page=False):
             f'<p class="cv-ptext">{rich(text)}</p>{extras(title)}'
             f'<div class="cv-big-react">{reacts(name + title, member)}</div>')
     if member:
-        me = f'<div class="cv-me">{avatar(ME)}<span class="cm-name">{ME}</span><a class="cv-myprof" href="mock_comments_profile.html">내 프로필</a></div>'
+        me = f'<div class="cv-me">{avatar_tag(ME)}{name_tag(ME)}</div>'   # `내 프로필` 버튼 뺌 — 내 캐릭터 · 이름을 누르면 내 프로필(11-29)
         box = (me + '<button class="cv-fake" type="button" data-open-rform>답글을 남겨 보세요</button>'
                '<div data-rform hidden><form class="cm-form cv-rbox" onsubmit="return false"><div class="cv-stk-row" data-rstk></div>'
                '<textarea class="cm-input" data-ta maxlength="2000" rows="5" data-ph="다른 회원을 비방 · 조롱하거나 사실과 다른 정보, 분쟁의 소지가 있는 글은 운영 원칙에 따라 등록이 제한되거나 삭제될 수 있으니 유의해 주세요." placeholder="다른 회원을 비방 · 조롱하거나 사실과 다른 정보, 분쟁의 소지가 있는 글은 운영 원칙에 따라 등록이 제한되거나 삭제될 수 있으니 유의해 주세요." aria-label="답글 쓰기"></textarea><div class="cv-stk-row" data-rstk-bot></div>'
