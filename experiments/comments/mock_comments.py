@@ -560,9 +560,9 @@ TITLES = {   # 목업 목록에 보이는 이름
     "mock_comments_thread.html": "댓글 글 화면 · 답글 · 스티커 붙은 모습 (로그인 뒤)",
     "mock_comments_thread-guest.html": "댓글 글 화면 (로그인 전)",
     "mock_comments_first.html": "댓글 처음 쓸 때 · 프로필 만들기 · 운영 원칙",
-    "mock_comments_write.html": "댓글 쓰기 — 처음 들어왔을 때(빈 화면)",
-    "mock_comments_write-filled.html": "댓글 쓰기 — 글 · 스티커 · 종목을 넣은 모습",
-    "mock_comments_write-notitle.html": "댓글 쓰기 — 제목 없이 등록하기를 눌렀을 때",
+    "mock_comments_write.html": "글쓰기 — 처음 들어왔을 때(빈 화면)",
+    "mock_comments_write-filled.html": "글쓰기 — 글 · 스티커 · 종목을 넣은 모습",
+    "mock_comments_write-notitle.html": "글쓰기 — 제목 없이 등록하기를 눌렀을 때",
     "mock_comments_profile.html": "댓글 내 프로필",
     "mock_comments_characters.html": "Newfact 캐릭터 소개 — 10명 · 보는 칸 · 쓴 글 (댓글의 왕관 · 이름을 누르면 여기로)",
 }
@@ -825,8 +825,8 @@ def write_full(left):
     rows = f'<div class="cv-stk-tabs" role="tablist">{tabs}</div>{grids}'
     syms = "".join(f'<button class="cv-sym-row" type="button" data-sym="{k}">{dk.name_logo(k + ".KS" if k.isdigit() else k, v[0], 24)}{esc(v[0])}<small>{esc(v[1])}</small></button>' for k, v in STOCKS.items())
     cards = "".join(f'<template data-card="{k}">{stock_card(k, "div")}</template>' for k in STOCKS)
-    # 11-28 사용자: 제목 `댓글 쓰기` · 스티커 · 종목 붙이기는 안 쓰는 사람도 있으니 글 아래로 · 내용 칸 안내 = 지켜 달라는 말
-    return (f'<div class="cv-full" data-win="write" hidden>{bar("댓글 쓰기", "등록하기", "data-wsend", back=True)}<div class="cv-full-body">'
+    # 11-28 사용자: 제목 `댓글 쓰기`(11-29 → `글쓰기`) · 스티커 · 종목 붙이기는 안 쓰는 사람도 있으니 글 아래로 · 내용 칸 안내 = 지켜 달라는 말
+    return (f'<div class="cv-full" data-win="write" hidden>{bar("글쓰기", "등록하기", "data-wsend", back=True)}<div class="cv-full-body">'
             '<p class="cv-where">11.27 증시 시황에 쓰는 댓글</p>'
             '<input class="cv-in cv-title-in" data-wtitle maxlength="40" placeholder="제목을 입력해 주세요" aria-label="제목">'
             '<p class="cv-err cv-terr" data-wterr hidden>제목을 입력해 주세요.</p>'
@@ -1563,7 +1563,7 @@ def build_cc(name, base, cmts, total, page_link="", page=None, member=True, firs
         else:
             body = comment_page(cmts, total, back, kind, member, tags, more_html)
         p = p[:a] + CSS + CC_CSS + body + p[e:]
-        fab = "" if thread else (f'<button class="cv-fab" type="button" aria-label="댓글 쓰기"{"" if member else " data-guest"}{" data-first" if first else ""}>{PENCIL}</button>')
+        fab = "" if thread else (f'<button class="cv-fab" type="button" aria-label="글쓰기"{"" if member else " data-guest"}{" data-first" if first else ""}>{PENCIL}</button>')
         if demo:
             p = re.sub(r"<body", f'<body data-demo="{demo}"', p, count=1)
         p = p.replace("</body>", fab + windows(member, first)
