@@ -34,9 +34,10 @@ POS = ["상승", "하락", "안정", "회복"]
 rng = np.random.default_rng(20261128)
 
 
-def positions(c, vix, confirm=1):
+def positions(c, vix, confirm=1, line=0.10):
     """confirm = 10% 선을 며칠 이어서 넘어야 자리를 바꾸나(들어갈 때 · 나올 때 같게). 1 = 검증 V8 그대로(하루),
-    3 = 상태판 규칙(11-28 사용자 A안 — 하루짜리 출렁임에 자리가 바뀌지 않게)."""
+    3 = 상태판 규칙(하루짜리 출렁임에 자리가 바뀌지 않게). line = 고점에서 얼마나 아래를 선으로 보나(기본 0.10 = 검증 V8 그대로,
+    상태판은 시장마다 `거래일 셋 중 둘이 그 안에 있는 선` — 코스피 0.20)."""
     v = c.values
     vx = vix.reindex(c.index).ffill(limit=5).values
     out = np.empty(len(v), dtype=object)
@@ -45,7 +46,7 @@ def positions(c, vix, confirm=1):
     low = low_i = None
     for i, x in enumerate(v):
         peak = max(peak, x)
-        under = x < peak * 0.9
+        under = x < peak * (1 - line)
         if under != below:
             cnt += 1
             if cnt >= confirm:
