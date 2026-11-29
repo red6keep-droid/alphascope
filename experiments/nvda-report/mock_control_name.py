@@ -40,9 +40,9 @@ def _head(t):
 def main():
     wrap = '<div data-cards="1" data-grid="cards" style="margin:0 0 8px;">{}</div>'
     oh = {"active": ["rsi80"], "values": {"rsi80": 82.6, "ma200_40": 31.0, "ret20_25": 18.0}, "stats": ST}
-    heat = R._state_card("과열 신호는?", "1개 조건 해당", "neutral", R.MUTED, R.overheat_lines(oh), "", tip=R.overheat_rule(oh))
+    heat = R._state_card("과열 신호는?", "1개 조건 해당", "neutral", R.MUTED, R.overheat_lines(oh), "", tip=R.overheat_rule(oh), below_notes=True)   # 근거 뜻 = 이름 아래 작은 회색 줄(업계상황 카드와 같게)
     bb = {"pctb": 1.08, "lower": 171.0, "upper": 196.0, "ma20": 183.5, "close": 198.4, "state": "상단 도달", "days": 1, "stats": ST}
-    boll = R._state_card("한 달간 변화 범위는?", R.BOLL_STATE_KO.get(bb["state"], "범위 안"), "neutral", R.MUTED, R.bollinger_lines(bb), "", tip=R.bollinger_rule(bb), fold=False)
+    boll = R._state_card("한 달간 변화 범위는?", R.BOLL_STATE_KO.get(bb["state"], "범위 안"), "neutral", R.MUTED, R.bollinger_lines(bb), "", tip=R.bollinger_rule(bb), fold=False, below_notes=True)
     h0, ha, hb = variants(heat)
     b0, ba, bbb = variants(boll)
     body = (dk.muted(f"엔비디아 리포트 두 카드의 근거 줄 `20일 뒤 오른 비율` · `60일 뒤 오른 비율` 오른쪽 비교 말입니다. 비교 대상은 엔비디아 {Y0}년 ~ {ST['to'][:4]}년 전체 거래일 {DAYS:,}일입니다. "

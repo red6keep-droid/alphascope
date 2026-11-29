@@ -546,7 +546,7 @@ def sec_states(s):
     # `애널리스트 · 방송 의견은?` 은 `의견` 탭으로 옮겼다
     oh = s.get("overheat")
     if oh and oh["active"]:
-        out += R._state_card("과열 신호는?", f"{len(oh['active'])}개 조건 해당", "neutral", R.MUTED, R.overheat_lines(oh), "", tip=R.overheat_rule(oh))
+        out += R._state_card("과열 신호는?", f"{len(oh['active'])}개 조건 해당", "neutral", R.MUTED, R.overheat_lines(oh), "", tip=R.overheat_rule(oh), below_notes=True)
     return f'<div data-cards="1" data-grid="cards" style="margin:0 0 8px;">{out}</div>' if out else ""
 
 

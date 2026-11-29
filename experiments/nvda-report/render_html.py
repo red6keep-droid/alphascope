@@ -2545,10 +2545,10 @@ def sec_state_cards(a):
     bb = a.get("bollinger")
     if bb and bb.get("lower") is not None:   # 매일
         theme, col = BOLL_THEME.get(bb["state"], ("neutral", MUTED))
-        out += _state_card("한 달간 변화 범위는?", BOLL_STATE_KO.get(bb["state"], "범위 안"), theme, col, bollinger_lines(bb), "", tip=bollinger_rule(bb), fold=True)
+        out += _state_card("한 달간 변화 범위는?", BOLL_STATE_KO.get(bb["state"], "범위 안"), theme, col, bollinger_lines(bb), "", tip=bollinger_rule(bb), fold=True, below_notes=True)
     oh = a.get("overheat")
     if oh and oh.get("active"):   # 과열 조건 하나라도 해당하는 날만 — 노랑(불확실) 테마, 상태 = 해당 조건 수
-        out += _state_card("과열 신호는?", f"{len(oh['active'])}개 조건 해당", "neutral", MUTED, overheat_lines(oh), "", tip=overheat_rule(oh))   # 노랑 → 회색 (2026-10-17 W7)
+        out += _state_card("과열 신호는?", f"{len(oh['active'])}개 조건 해당", "neutral", MUTED, overheat_lines(oh), "", tip=overheat_rule(oh), below_notes=True)   # 노랑 → 회색 (2026-10-17 W7)
     return f'<div data-cards="1" data-grid="cards" style="margin:0 0 8px;">{out}</div>' if out else ""   # 데스크톱에서 2열
 
 
