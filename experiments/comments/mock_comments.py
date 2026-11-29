@@ -164,7 +164,8 @@ CSS = """<style>
 .cv-toast:has(.tc){display:flex;align-items:center;padding:10px 27px 10px 20px;}   /* 캐릭터 위아래 여백 20 → 10(11-29) */
 .cv-toast .tt{text-align:center;}
 .cv-toast.is-multi .tt{text-align:left;}   /* 두 줄 이상 = 왼쪽 정렬(11-29) */
-.cv-toast .tc:has(img[data-k="up_buy"]),.cv-toast .tc:has(img[data-k="mid_clap"]){width:68px;margin-right:5px;}   /* 상승이 · 분석이(68) 오른쪽 빈 곳 반으로(23 → 12 · 18 → 7), 하락이는 그대로(11-29) */
+.cv-toast .tc:has(img[data-k="up_buy"]){margin-left:-16px;}   /* 상승이 왼쪽 빈 곳 반으로(테두리 안 ~ 몸 33 → 17), 오른쪽 그대로(11-29) */
+.cv-toast .tc:has(img[data-k="mid_clap"]){margin-left:-14px;}   /* 분석이 왼쪽 28 → 14 · 하락이는 그대로 */
 .cv-toast .tt a{margin-left:10px;color:#7C3AED;font-weight:700;text-decoration:none;white-space:nowrap;}
 .comments .cv-text{margin:4px 0 0;font-size:16px;line-height:26px;color:#333;white-space:pre-wrap;word-break:keep-all;overflow-wrap:anywhere;}
 .comments .cv-main .cv-text{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;}
