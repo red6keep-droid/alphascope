@@ -145,7 +145,7 @@ CSS = """<style>
 .cv-page .cv-post-menu{margin-left:0;}
 .cv-page .cm-submit{background:#fff;border:1px solid #111;color:#111;}   /* 검은 바탕 버튼 금지(목록 버튼만) */
 /* 하루 상한 안내 — 화면 아래 잠깐 뜨는 검은 띠 */
-.cv-toast{position:fixed;left:16px;right:16px;bottom:24px;z-index:1100;max-width:400px;margin:0 auto;padding:12px 16px;border-radius:8px;background:#111;color:#fff;font-size:14px;line-height:20px;text-align:center;}
+.cv-toast{position:fixed;left:16px;right:16px;bottom:24px;z-index:1100;max-width:400px;margin:0 auto;padding:11px 15px;border-radius:8px;background:#fff;border:2px solid #111;color:#111;font-size:14px;line-height:20px;font-weight:700;text-align:center;box-shadow:0 4px 12px rgba(0,0,0,.08);}   /* 알림창 = 흰 바탕 · 2px 외곽선 · 굵게(11-29 사용자: 검은 알림창 대신) */
 .cv-toast[hidden]{display:none;}
 .comments .cv-text{margin:4px 0 0;font-size:16px;line-height:26px;color:#333;white-space:pre-wrap;word-break:keep-all;overflow-wrap:anywhere;}
 .comments .cv-main .cv-text{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;}
@@ -829,7 +829,7 @@ def write_full(left):
     return (f'<div class="cv-full" data-win="write" hidden>{bar("글쓰기", "등록하기", "data-wsend", back=True)}<div class="cv-full-body">'
             '<p class="cv-where">11.27 증시 시황에 쓰는 댓글</p>'
             '<input class="cv-in cv-title-in" data-wtitle maxlength="40" placeholder="제목을 입력해 주세요" aria-label="제목">'
-            '<p class="cv-err cv-terr" data-wterr hidden>제목을 입력해 주세요.</p>'
+            '<p class="cv-err cv-terr" data-wterr hidden></p>'   # 40자 찼을 때만
             '<div class="cv-edbox"><div class="cv-stk-row" data-stk-top></div>'
             '<div class="cv-ed" data-wta contenteditable="true" role="textbox" aria-multiline="true" aria-label="내용" '
             'data-ph="다른 회원을 비방 · 조롱하거나 사실과 다른 정보, 분쟁의 소지가 있는 글은 운영 원칙에 따라 등록이 제한되거나 삭제될 수 있으니 유의해 주세요."></div>'
@@ -972,10 +972,10 @@ if(v==='장기보유'){ph.className='cv-hint is-bad';ph.textContent='이미 쓰�
 location.href='mock_comments_profile.html';});}
 var wt=q('[data-wtitle]'),wa=q('[data-wta]'),ws=q('[data-wsend]'),we=q('[data-werr]'),wte=q('[data-wterr]');
 function wtext(){var o='';wa.childNodes.forEach(function f(n){if(n.nodeType===3)o+=n.nodeValue;else if(n.tagName==='BR')o+='\\n';else{if(n.tagName==='DIV'&&o)o+='\\n';n.childNodes.forEach(f);}});function tk(row){return qa('img',row).map(function(x){return '[:'+x.getAttribute('data-k')+':]';}).join('');}return tk(stop)+o+tk(sbot);}
-if(wa){var chk=window.cvChk=function(){var t=wtext();q('[data-wcount]').textContent=t.length+' / 2000';we.hidden=true;if(wt.value.length>=40){wte.textContent='제목은 40자까지 쓸 수 있습니다.';wte.hidden=false;}else if(wt.value.trim()||wte.textContent!=='제목을 입력해 주세요.'){wte.hidden=true;}};
+if(wa){var chk=window.cvChk=function(){var t=wtext();q('[data-wcount]').textContent=t.length+' / 2000';we.hidden=true;if(wt.value.length>=40){wte.textContent='제목은 40자까지 쓸 수 있습니다.';wte.hidden=false;}else{wte.hidden=true;}};
 wt.addEventListener('input',chk);wa.addEventListener('input',chk);wa.addEventListener('paste',function(e){e.preventDefault();document.execCommand('insertText',false,(e.clipboardData||window.clipboardData).getData('text'));});
-ws.addEventListener('click',function(){if(!wt.value.trim()){wte.textContent='제목을 입력해 주세요.';wte.hidden=false;wt.focus();return;}if(!wtext().trim()){we.textContent='내용을 입력해 주세요.';we.hidden=false;wa.focus();return;}if(BAD.test(wt.value+' '+wa.textContent)){we.textContent='오픈채팅 · 텔레그램 주소와 연락처는 올릴 수 없습니다. 지우고 다시 등록해 주세요.';we.hidden=false;return;}alert('목업: 등록하면 목록 맨 위에 바로 붙습니다.');});}
-var demo=document.body.getAttribute('data-demo');if(demo==='write-notitle'){openWin('write');wa.textContent='외국인이 많이 샀다던데 내일도 이어질지 궁금합니다 ';wrange=null;putStk('mid_question');wa.blur();chk();ws.click();wt.blur();}if(demo==='write'){openWin('write');}if(demo==='write-filled'){openWin('write');wt.value='하이닉스 오늘 왜 이렇게 올랐나요';attach('sym',q('template[data-card="000660"]').innerHTML);wa.textContent='외국인이 많이 샀다던데 내일도 이어질지 궁금합니다 ';wrange=null;putStk('up_surprised');putStk('mid_question');wa.blur();chk();}
+ws.addEventListener('click',function(){if(!wt.value.trim()){say('제목을 입력해 주세요.');wt.focus();return;}if(!wtext().trim()){say('내용을 입력해 주세요.');wa.focus();return;}if(BAD.test(wt.value+' '+wa.textContent)){we.textContent='오픈채팅 · 텔레그램 주소와 연락처는 올릴 수 없습니다. 지우고 다시 등록해 주세요.';we.hidden=false;return;}alert('목업: 등록하면 목록 맨 위에 바로 붙습니다.');});}
+var demo=document.body.getAttribute('data-demo');if(demo==='write-notitle'){openWin('write');wa.textContent='외국인이 많이 샀다던데 내일도 이어질지 궁금합니다 ';wrange=null;putStk('mid_question');wa.blur();chk();ws.click();wt.blur();clearTimeout(say.t);}if(demo==='write'){openWin('write');}if(demo==='write-filled'){openWin('write');wt.value='하이닉스 오늘 왜 이렇게 올랐나요';attach('sym',q('template[data-card="000660"]').innerHTML);wa.textContent='외국인이 많이 샀다던데 내일도 이어질지 궁금합니다 ';wrange=null;putStk('up_surprised');putStk('mid_question');wa.blur();chk();}
 })();</script>"""
 
 
