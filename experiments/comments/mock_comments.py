@@ -1079,6 +1079,15 @@ def toast_gallery():
     for w in (390, 360):   # 확정 = 배치 2(캐릭터 · 문장 묶음 가운데) + 버튼 A(로그인하기 1px 진하게) (11-29)
         dl += (f'<div class="tg-w"><small>{w}</small><div class="cv-toast cv-tdlg tdv-mid tbA" style="max-width:{w - 64}px;">{cimg}'
                '<span class="tt">로그인이 필요한<br>서비스입니다.</span><span class="cv-tbtns"><button class="cv-tno" type="button">아니요</button><button class="cv-tyes" type="button">로그인하기</button></span></div></div>')
+    # 11-29 로그인 창 캐릭터 시안 — 지금(상승이 폰) · A 상승이 태블릿 · B 하락이 귀 펼쳐 점프. 묶음 가운데는 몸 기준(그림 속 투명 좌우 빼고), 캐릭터 ~ 글자 몸 기준 17
+    alts = [("지금 — 상승이 폰", "up_buy", 68, 7, 7, 0), ("A안 — 상승이 태블릿", "up_tablet", 80, 9, 9, 0), ("B안 — 하락이 귀 펼쳐 점프", "down_float", 80, 2, 2, -8)]
+    sec2 = ""
+    for lab, k, sz, tl, tr, up in alts:
+        im2 = (f'<span class="tc" style="width:{sz}px;height:80px;margin:0 {17 - tr}px 0 -{tl}px;"><img src="stickers/c_{k}.webp" alt="" width="{sz}" height="{sz}" '
+               f'style="width:{sz}px;height:{sz}px;{f"transform:translateY({up}px);" if up else ""}"></span>')
+        sec2 += (f'<div class="tg-w"><small>{lab} · 390</small><div class="cv-toast cv-tdlg tdv-mid tbA" style="max-width:326px;">{im2}'
+                 '<span class="tt">로그인이 필요한<br>서비스입니다.</span><span class="cv-tbtns"><button class="cv-tno" type="button">아니요</button><button class="cv-tyes" type="button">로그인하기</button></span></div></div>')
+    sec2 = '<section class="tg-item"><div class="tg-h"><b>시안</b><span>로그인 창 캐릭터 — 캐릭터만 바꿈</span></div>' + sec2 + '</section>'
     login_sec = ('<section class="tg-item"><div class="tg-h"><b>안내 · 버튼</b><span>로그인 — 배치 2 · 버튼 A 확정 (누를 때까지 떠 있음)</span></div>' + dl + '</section>')
     page = ('<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
             '<title>알림창 모음</title><style>body{margin:0;padding:20px 16px 80px;background:#F8FAFC;font-family:-apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;color:#111;}'
@@ -1089,7 +1098,7 @@ def toast_gallery():
             + css + '\n.tg-w .cv-toast{position:static !important;transform:none !important;animation:none !important;margin:0 auto !important;}.tg-w .tt a.tg-go{display:flex;align-items:center;gap:2px;margin:4px 0 0;}.tg-w .tt a.tg-go svg{flex:none;}.tg-w .tt a.tg-btn{display:block;margin:12px 0 0;padding:10px 13px;border:2px solid #111;border-radius:8px;background:#fff;color:#111;font-size:15px;line-height:22px;text-align:center;}'
             
             '</style></head><body><script>addEventListener("load",function(){document.querySelectorAll(".cv-toast").forEach(function(t){var x=t.querySelector(".tt");if(x&&x.offsetHeight>26)t.classList.add("is-multi");});});</script><h1>알림창 모음</h1><p class="tg-sub">문장마다 아이폰 폭 390 · 작은 폰 폭 360 에서 실제 최대 폭(화면 − 64)으로 그림. 아래 넷은 블로그 관심 종목 알림(테마) — 캐릭터는 아직 이 목업에만.</p>'
-            + login_sec + rows + '</body></html>')   # 로그인 시안 = 맨 위(11-29)
+            + sec2 + login_sec + rows + '</body></html>')   # 로그인 시안 = 맨 위(11-29)
     write_out("mock_comments_toasts.html", page)
 
 
