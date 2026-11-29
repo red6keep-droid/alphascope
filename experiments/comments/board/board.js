@@ -835,7 +835,7 @@
       var qk = q('[data-wquick]', w), old = q('[data-wq="' + k + '"]', qk); if (old) qk.removeChild(old);   // 자주 쓴 줄 맨 앞으로
       qk.insertBefore(html(quickBtn('wq', k)), qk.firstChild); while (qa('[data-wq]', qk).length > 8) qk.removeChild(qk.lastChild);
       var im = stkEl(k, 'cv-stk-in');
-      stop.appendChild(im);   // 넣는 스티커 = 늘 위 줄(11-30 사용자: 글 · 커서와 상관없이). 아래로는 스티커를 눌러 옮긴다
+      (blank(wa.textContent) ? stop : sbot).appendChild(im);   // 빈 칸 = 위 줄 · 글을 쓰는 중 = 글 끝 아래 줄(커서와 상관없이, 11-30 사용자). 왼쪽 정렬 · 눌러서 위 · 아래로 옮김
       im.addEventListener('click', function (e) { e.stopPropagation(); stkMenu(im, box, stop, sbot, chk); });
       chk();
     }
@@ -1073,7 +1073,7 @@
         pushRecent(k);
         var qk = q('[data-rquick]', f), old = q('[data-rq="' + k + '"]', qk); if (old) qk.removeChild(old);
         qk.insertBefore(html(quickBtn('rq', k)), qk.firstChild); while (qa('[data-rq]', qk).length > 8) qk.removeChild(qk.lastChild);
-        addStk(k, rt);   // 넣는 스티커 = 늘 위 줄(11-30 사용자). 아래로는 스티커를 눌러 옮긴다
+        addStk(k, blank(ta.value) ? rt : rb);   // 빈 칸 = 위 줄 · 글을 쓰는 중 = 아래 줄(커서와 상관없이, 11-30 사용자)
         cnt();
       } else if ((b = e.target.closest('[data-rtab]'))) {
         var i = b.getAttribute('data-rtab'); qa('[data-rtab]', f).forEach(function (x) { x.setAttribute('aria-selected', String(x === b)); }); qa('[data-rgrid]', f).forEach(function (g) { g.hidden = g.getAttribute('data-rgrid') !== i; });
