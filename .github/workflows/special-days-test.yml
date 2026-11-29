@@ -1,0 +1,49 @@
+name: 특별한 날 시험
+
+# 휴장 · 단축 장 · 늦은 개장 날에 일정을 계산하는 코드가 맞게 도는지 (experiments/tools/test_special_days.py, 네트워크 없음).
+# - 그 코드나 장 달력을 고친 커밋이 main 에 들어오면 바로
+# - 주 1회(월 09:00 KST) — 라이브러리 새 판이 우리 표와 다른 날을 알게 됐나 · 우리 표에 다음 해 날짜가 남았나
+# 실패하면 Slack 알림. 쓰기 없음(Blogger · gh-pages · 상태 브랜치 0) · AI 0.
+on:
+  push:
+    branches: [main]
+    paths:
+      - experiments/market_calendar.py
+      - experiments/design_kit.py
+      - experiments/daily-report/intraday.py
+      - experiments/kr-stocks/universe_kr.py
+      - experiments/kr-stocks/wait_close.py
+      - experiments/kr-stocks/collect_kr_live.py
+      - experiments/kr-stocks/render_kr.py
+      - experiments/market-commentary/build_briefing.py
+      - experiments/issue_store/forecast_register.py
+      - experiments/ops-dashboard/ontime.py
+      - experiments/tools/test_special_days.py
+      - experiments/daily-report/requirements.txt
+      - experiments/nvda-report/requirements.txt
+      - .github/workflows/special-days-test.yml
+  schedule:
+    - cron: '0 0 * * 1'   # 월 00:00 UTC = 09:00 KST
+  workflow_dispatch:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - name: Install dependencies
+        # 한국 종목 실행과 같은 두 목록 — 시험이 그 실행의 파일들을 불러온다
+        run: pip install -r experiments/nvda-report/requirements.txt -r experiments/daily-report/requirements.txt
+      - name: 특별한 날 시험
+        run: python experiments/tools/test_special_days.py
+      - name: Notify failure
+        if: failure()
+        env:
+          SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
+        run: |
+          [ -z "$SLACK_WEBHOOK_URL" ] && exit 0
+          curl -sS -X POST -H 'Content-type: application/json' --data "{\"text\":\"⚠️ [특별한 날 시험] 실패 — 휴장 · 단축 장 · 늦은 개장 날 계산이 어긋남(또는 장 달력 표 손볼 때)\n🔗 https://github.com/${{ github.repository }}/actions/runs/${{ github.run_id }}\"}" "$SLACK_WEBHOOK_URL" || true

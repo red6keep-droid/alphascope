@@ -44,23 +44,22 @@ START = dt.date(2026, 11, 1)    # 기록 시작
 GRACE_MIN = 10                  # 기준 시각 10분 뒤까지 정시 (`무렵`)
 GRID_DAYS = 7                   # `최근` 표 날짜 칸 수 — 폰 폭. 지난 날 전부는 `원인` 탭 목록 · 누적 그래프에
 
-US_HOL = set(dk.US_HOLIDAYS)
-KR_HOL = set(dk.KR_HOLIDAYS)
+import market_calendar as MC  # noqa: E402  장날 = 공용 장 달력 (이 실행엔 라이브러리가 없어 우리 표 + 평일 규칙)
 
 
 def _us_day(d):
     """KST d 아침 미국 자료 = 전날(미국 날짜)이 미국 장날 — KST 화~토, 미국 휴장 다음 날 빼고."""
     p = d - dt.timedelta(days=1)
-    return p.weekday() < 5 and p.isoformat() not in US_HOL
+    return MC.is_session("us", p)
 
 
 def _us_am_day(d):
     """미국 시황 아침 편 — 실제로 나온 날(11-21 토 · 11-23 월)에 맞춰 월~토."""
-    return d.weekday() < 6 and (d - dt.timedelta(days=1 if d.weekday() else 3)).isoformat() not in US_HOL
+    return d.weekday() < 6 and MC.is_session("us", d - dt.timedelta(days=1 if d.weekday() else 3))
 
 
 def _kr_day(d):
-    return d.weekday() < 5 and d.isoformat() not in KR_HOL
+    return MC.is_session("kr", d)
 
 
 def _every(d):
