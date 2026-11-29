@@ -74,7 +74,7 @@ LABELS = {
     "news-posts": "Newfact 주요 기사",   # 뉴스 수집기 글 → 블로그 새 글 · 한국 기사 제목 묶음
     "stock-title": "종목 제목 줄",   # 제목 꼬리 13/19 · 공유 버튼 = 회색 기준 상자 오른쪽
     "stock-links": "종목 이름 링크",   # 문장 속 종목 이름 → 상세 페이지 링크 모양 시안
-    "market-state": "시장 상태판",   # 지금 시장은 어디쯤 — 자리(상승 · 하락 · 소강 · 반등) · 신용 · 해외 (거시 검증 뒤, 11-28)
+    "market-state": "시장 상태판",   # 고점에서 얼마나 내려왔나 — 흔한 범위 · 큰 하락 (거시 검증 뒤)
 }
 RECENT_N = 12
 STOCK_DIRS = ("kr-stocks", "stock-radar", "stock-etf")   # 폴더 이름 대신 종목 이름을 보이는 폴더
@@ -106,7 +106,6 @@ PLAN = [   # (기능 이름, 남은 일 — 한 줄, 파일 패턴 "폴더/파�
     ("주식마을 3D (날씨 도시 · 마을 · 행성 시안)", "날씨 도시 판 모델링 · 연출 다듬기(물에 잠김 · 남은 날씨 7가지) → 방향 확정 뒤 휴대폰 발열 줄이기 5가지 · 날씨 기준 정하기 · Blogger 모듈 스크립트 시험 (흰 도시 · 3D 시험 1판은 11-24 사용자 삭제)", ["fantasy-world/mock_city_weather.html", "fantasy-world/mock_village_flat.html", "fantasy-world/mock_village_polish.html", "fantasy-world/mock_village_3d_v2.html"]),
     ("시장 지도 (업종 · 종목 네모 칸 지도, 손가락 확대 · 축소 · 전체 화면, 미국 · 한국 따로)", "목업 확인(사용자 판단) → 어디에 둘지 · 색 기준 정하기 → 한국 시가총액을 목록 파일에 채우기", ["market-map/mock_market_map_*"]),
     ("시장 전망 지도(가칭) — 미국 (투자회사 S&P 500 연말 목표 · 작년 전망과 지금)", "목업 확인 → 며칠 그림자 실행(구글 뉴스 제목만 · AI 0) → 기록 records/outlooks · 고정 페이지. 한국 = 수집기 요청 25절 답 대기", ["market-outlook/mock_outlook_us*"]),
-    ("시장 상태판 — 지금 어디쯤? (증시 리포트 안 그날 움직임 뒤 큰 흐름 자리 · 홈은 자리가 바뀐 날만 오늘 달라진 것 한 줄, 미국 · 한국 따로)", "정할 것 셋 확정(사흘 규칙 · 신용 둘 다 · 리포트 안) → 발행 설계(정기 실행 · 기록 records/market · 한도 표) 승인 대기 (비공개 doc/기획/거시-흐름-지도.md 0-6)", ["market-state/mock_state_*"]),
     ("오늘 달라진 것 (홈 맨 위 카드 · 증시 리포트 첫 구획, 미국 · 한국 따로)", "목업 배치 확인(사용자 판단) → 며칠 계산만 돌려 줄 다듬기 → 테마 · 리포트에 붙이기", ["today-changes/mock_today_*"]),
     ("종목 이슈 (종목 페이지 가격 카드 아래 Hot Issue)", "목업 확인 → 뉴스 양으로 자동 열고 닫는 코드 (블로그에 아직 없음)", ["issue_store/mock_stock_issue*"]),
     ("회원 `내 종목`", "목업 3화면 → Firebase 규칙 게시 · 댓글 저장 확인이 먼저 → 고정 페이지 · 10명 열기", ["my-stocks/*"]),
@@ -123,6 +122,7 @@ PLAN_NOMOCK = [   # 목업 파일이 이 PC 에 없는 발행 예정 기능 — 
 # 블로그에 있는 기능 — 대표 목업만.
 # 종목 100여 개 · 지난 시안 · 게시용 본문은 표에 안 적어 자동으로 `쓰지 않는 목업` (주소로는 그대로 열림).
 LIVE = [
+    ("시장 상태판 (미국 · 한국 증시 리포트 오늘 탭 끝 `큰 흐름` — 고점에서 얼마나 내려왔나)", ["market-state/mock_state_detail.html"]),   # 11-29 확정 — A 만(선별표 = 비공개 거시-흐름-지도 0-7) · 발행 설계 승인
     ("홈 (미국 · 한국)", ["home-split/mock_menu_home_kr.html", "home-split/mock_menu_home_us.html", "home-split/mock_menu_item_kr.html"]),   # 11-27 새 헤더 · 전체 메뉴 · 푸터 확정 — 홈 둘 + 상세 페이지 푸터(삼성전자). 옛 mock_home_* 은 이 화면들의 재료(여정 테스트도 씀)
     ("증시 시황 글", ["market-commentary/mock_story.html", "market-commentary/mock_story_us.html"]),
     ("문장 속 종목 이름 링크", ["stock-links/mock_stock_links.html"]),   # 모든 종목 이름 → 상세 페이지 (검은 굵게 · 연한 회색 점선), 1 ~ 4단계 · 테마 반영
