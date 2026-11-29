@@ -256,8 +256,8 @@ def card(m):
 
 
 def merged():
-    """분위기 카드에 합친 꼴인가 — 시험 중(목업만 MS_MERGED=1). 확정되면 기본을 켠다."""
-    return os.environ.get("MS_MERGED") == "1"
+    """증시 리포트 새 꼴(분위기 카드 안 큰 흐름 · 차트 읽기 · 굵은 묶음 제목 · 작은 근거 줄 등)인가 — 기본 켬(확정). MS_MERGED=0 이면 옛 꼴."""
+    return os.environ.get("MS_MERGED", "1") != "0"
 
 
 def mood_sentence(m, above_ma):
