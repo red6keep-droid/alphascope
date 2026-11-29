@@ -835,9 +835,7 @@
       var qk = q('[data-wquick]', w), old = q('[data-wq="' + k + '"]', qk); if (old) qk.removeChild(old);   // 자주 쓴 줄 맨 앞으로
       qk.insertBefore(html(quickBtn('wq', k)), qk.firstChild); while (qa('[data-wq]', qk).length > 8) qk.removeChild(qk.lastChild);
       var im = stkEl(k, 'cv-stk-in');
-      var before = 'x';
-      if (wrange && wa.contains(wrange.startContainer)) { try { var r = D.createRange(); r.selectNodeContents(wa); r.setEnd(wrange.startContainer, wrange.startOffset); before = r.toString(); } catch (e) {} }
-      (!blank(wa.textContent) && !blank(before) ? sbot : stop).appendChild(im);   // 글이 없거나(빈 줄 · <br> · 보이지 않는 칸만 있어도) 커서가 글 맨 앞이면 위 줄
+      stop.appendChild(im);   // 넣는 스티커 = 늘 위 줄(11-30 사용자: 글 · 커서와 상관없이). 아래로는 스티커를 눌러 옮긴다
       im.addEventListener('click', function (e) { e.stopPropagation(); stkMenu(im, box, stop, sbot, chk); });
       chk();
     }
@@ -1075,7 +1073,7 @@
         pushRecent(k);
         var qk = q('[data-rquick]', f), old = q('[data-rq="' + k + '"]', qk); if (old) qk.removeChild(old);
         qk.insertBefore(html(quickBtn('rq', k)), qk.firstChild); while (qa('[data-rq]', qk).length > 8) qk.removeChild(qk.lastChild);
-        addStk(k, (blank(ta.value) || blank(ta.value.slice(0, ta.selectionStart || 0))) ? rt : rb);   // 글이 없거나 커서 앞이 비었으면 위 줄
+        addStk(k, rt);   // 넣는 스티커 = 늘 위 줄(11-30 사용자). 아래로는 스티커를 눌러 옮긴다
         cnt();
       } else if ((b = e.target.closest('[data-rtab]'))) {
         var i = b.getAttribute('data-rtab'); qa('[data-rtab]', f).forEach(function (x) { x.setAttribute('aria-selected', String(x === b)); }); qa('[data-rgrid]', f).forEach(function (g) { g.hidden = g.getAttribute('data-rgrid') !== i; });
