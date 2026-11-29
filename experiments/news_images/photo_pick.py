@@ -69,6 +69,7 @@ KR_BRAND = r"KOREA|SEOUL|BUSAN|HANA|SAMSUNG|HYUNDAI|\bLG\b|OLG|\bSK\b|\bKIA\b|I 
 FOREIGN = r"Tokyo|Tokio|Japan|NYSE|Nasdaq|Wall Street|New York|Shanghai|Hong Kong"   # 나라 표지 없는 시장 폴더 사진 중 한국 기사에서 뺄 외국 거래소(제목 기준)
 BORROW = {"증권": {"kr": ["여의도"]}}   # 분류 사진이 그 나라에 없을 때 빌릴 대상 폴더(한국 증권사 → 여의도)
 HANGUL = "가-힣A-Za-z0-9"
+NO_CREDIT = ("Unsplash License", "Pixabay License", "퍼블릭 도메인", "CC0", "")   # 표시 의무 없는 이용 조건(11-29 사용자: 의무 없으면 표시 안 함)
 
 _DATA = {}
 
@@ -276,17 +277,12 @@ def figure(pick, logo_html=None):
                 f'<img src="{p["url"]}" alt="AI 생성 이미지: {_h.escape(p["title"])}" width="{p["w"]}" height="{p["h"]}" loading="eager" '
                 f'style="display:block;width:100%;height:200px;object-fit:cover;{pos}border-radius:10px;">{chip}</div>'
                 f'<figcaption style="margin:6px 0 0;font-size:11px;line-height:16px;color:#9CA3AF;text-align:right;">AI 생성 이미지</figcaption></figure>')
-    if not p["artist"]:   # Unsplash · Pixabay = 출처 표시 의무 없음 → 사이트 이름만(11-29 사용자)
-        site = p["license"].replace(" License", "")
-        return (f'<figure data-news-photo="{p["id"]}" style="margin:0 0 26px;"><div style="position:relative;">'
-                f'<img src="{p["url"]}" alt="자료 사진" width="{p["w"]}" height="{p["h"]}" loading="eager" '
-                f'style="display:block;width:100%;height:200px;object-fit:cover;{pos}border-radius:10px;">{chip}</div>'
-                f'<figcaption style="margin:6px 0 0;font-size:11px;line-height:16px;color:#9CA3AF;text-align:right;">자료 사진 · '
-                f'<a href="{_h.escape(p["license_url"] or p["source"])}" {a} rel="nofollow noopener" target="_blank">{_h.escape(site)}</a></figcaption></figure>')
-    free = p["license"] in ("Unsplash License", "Pixabay License")   # 출처 표시 의무 없는 사이트 = 링크도 약관 페이지로(11-29 사용자). CC 는 원본 링크가 조건이라 그대로
-    cap = (f'자료 사진 · <a href="{_h.escape(p["license_url"] if free else p["source"])}" {a} rel="nofollow noopener" target="_blank">{_h.escape(p["artist"])}</a>'
-           f' · <a href="{_h.escape(p["license_url"])}" {a} rel="nofollow noopener" target="_blank">{_h.escape(p["license"])}</a>'
-           + (" · 일부 자름" if p.get("crop") else ""))
+    if p["license"] in NO_CREDIT:   # 출처 표시 의무 없는 사진 = 저작자 · 이용 조건 · 링크 없이 `자료 사진` 만(11-29 사용자). `자료 사진` = 그 사건 현장 사진 아님 표시라 남긴다
+        cap = "자료 사진" + (" · 일부 자름" if p.get("crop") else "")
+    else:   # CC BY · BY-SA = 저작자 → 원본 · 이용 조건 → 조건 글 링크가 이용 조건 / 공공누리 1유형 = 출처 표시 조건
+        cap = (f'자료 사진 · <a href="{_h.escape(p["source"])}" {a} rel="nofollow noopener" target="_blank">{_h.escape(p["artist"])}</a>'
+               f' · <a href="{_h.escape(p["license_url"])}" {a} rel="nofollow noopener" target="_blank">{_h.escape(p["license"])}</a>'
+               + (" · 일부 자름" if p.get("crop") else ""))
     what = re.sub(r"^(File:|flickr: )", "", p.get("title") or "").rsplit(".", 1)[0] if (p.get("title") or "").startswith("File:") else re.sub(r"^flickr: ", "", p.get("title") or "")
     return (f'<figure data-news-photo="{p["id"]}" style="margin:0 0 26px;"><div style="position:relative;">'
             f'<img src="{p["url"]}" alt="자료 사진: {_h.escape(what)}" width="{p["w"]}" height="{p["h"]}" loading="eager" '
