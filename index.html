@@ -1860,7 +1860,11 @@ html.as-lock, html.as-lock body { overflow: hidden; }
 .as-up { color: var(--up, #E53E3E); }
 .as-dn { color: var(--down, #1A73E8); }
 /* 증감 삼각형 = 눈으로 옆 숫자 높이의 80% — ▲ 글리프가 숫자보다 커서 글자 크기 × 0.714 · 위로 1 */
-.as-tri { position: relative; top: -1px; font-size: 11px; }               /* 문장 16 → 11 (눈으로 숫자 높이의 80% = 글자 × 0.714, dk.TRI_RATIO) */
+.as-tri { position: relative; top: -1px; font-size: 11px; }
+.cell-price small .as-tri { font-size: 10px; }                      /* 홈 · 목록 종목 줄 등락 14 → 10 */
+.home-cards .cell-price small .as-tri { font-size: 12px; }          /* 홈 카드 종목 등락 17 → 12 */
+@media (max-width: 680px) { .home-cards .cell-price small .as-tri { font-size: 11px; } }   /* 폰 16 → 11 */
+.day-chg .as-tri { font-size: 10px; }                               /* 홈 하루 그래프 머리 줄 14 → 10 */               /* 문장 16 → 11 (눈으로 숫자 높이의 80% = 글자 × 0.714, dk.TRI_RATIO) */
 .post-card-snippet .as-tri { font-size: 11px; }   /* 목록 요약 16 → 11 */
 .post-card-title .as-tri { font-size: 12px; }   /* 목록 카드 제목 17 → 눈으로 80% = 12 */
 @media (max-width: 680px) { .post-card-title .as-tri { font-size: 10px; } }   /* 폰 제목 14 → 10 */
@@ -3767,7 +3771,7 @@ body, body * { word-break: normal !important; overflow-wrap: break-word !importa
         function feedPrice(r) {
           var cpv = cpOf(r), cp = cpv == null ? 0 : cpv;   /* 장중 가격 토글이 켜져 있으면 live.json 값 (2026-11-05) */
           var pr = el('span', 'cell-price ' + signClass(cp) + (liveRow(r) && liveOpen() ? ' live' : ''), isKR(r) ? fmt(pOf(r), 0) + '원' : '$' + fmt(r.p));
-          if (cpv != null) pr.appendChild(el('small', null, arrow(cp) + fmt(Math.abs(cp)) + '%'));
+          if (cpv != null) { var sm = el('small', null, fmt(Math.abs(cp)) + '%'), tr = el('span', 'as-tri', arrow(cp)); sm.insertBefore(tr, sm.firstChild); pr.appendChild(sm); }   /* 삼각형 = 눈으로 숫자 높이의 80%(.as-tri) */
           return pr;
         }
         function feedEmpty(body, cols, text) {
@@ -4489,7 +4493,7 @@ body, body * { word-break: normal !important; overflow-wrap: break-word !importa
           box.className = 'day-chart';
           box.setAttribute('role', 'img');
           box.setAttribute('aria-label', (d.sym === '^KS11' ? '코스피' : 'S&P 500') + ' 하루 그래프: 종가 ' + money(close) + ', 전날보다 ' + pct + (ch < 0 ? ' 하락' : ch > 0 ? ' 상승' : ''));
-          box.innerHTML = svg + '<div class="day-head" style="color:' + col + ';"><span class="day-chg">' + tri + pct + '</span><span class="day-num">' + money(close) + '</span></div>' +
+          box.innerHTML = svg + '<div class="day-head" style="color:' + col + ';"><span class="day-chg">' + (tri ? '<span class="as-tri">' + tri + '</span>' : '') + pct + '</span><span class="day-num">' + money(close) + '</span></div>' +
             mark(top, '최고', UP, d.h) + mark(bot, '최저', DN, d.l);
           im.hidden = true;
           im.parentNode.insertBefore(box, im);
