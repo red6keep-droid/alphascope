@@ -102,7 +102,6 @@ ARCHIVE_SEED = [
 # 발행 여부는 블로그 실제 페이지(www.newfact.app 글자 · 피드)와 origin/main 코드로 확인해 옮긴다 — 발행된 기능은 LIVE 로, 대표가 아닌 지난 시안은 표에서 빼 휴지통으로.
 # 11-26 대조: 업계상황 탭 · Newfact 뉴스(글 · 홈 카드 · 사실) · 종목 새 카드 넷 · 회사 소개 안내 줄 · 늦은 날 상자 · 푸터 링크 = 블로그에 있음 → 발행 예정에서 뺌.
 PLAN = [   # (기능 이름, 남은 일 — 한 줄, 파일 패턴 "폴더/파일")
-    ("시장 상태판 합친 시안 — 미국 · 한국 증시 분위기 카드 안으로 (따로 된 `큰 흐름` 구획 없음, 숫자는 목업 자료 날짜 기준)", "사용자 확인 → 확정이면 MS_MERGED 기본 켬 → 첫 발행 확인 → 이 줄 지움(리포트 목업은 보관 중인 목업으로)", ["daily-report/daily_mock.html", "kr-market-report/kr_report_mock.html"]),   # 11-29 발행 붙임 d20e48ea
     ("개성 있는 아이 찾기 게임 — 평범의 범위 · 설정으로 나온 답 · 그림 확인", "기준 설정(80% · 20일 간격)에서 나온 그룹 후보를 여덟 명씩 그림으로 확인 · 길잡이 = 비공개 doc/기획/종목-그래프-패턴-분류-목적.md", ["stock-character/mock_*.html"]),
     ("주식마을 3D (날씨 도시 · 마을 · 행성 시안)", "날씨 도시 판 모델링 · 연출 다듬기(물에 잠김 · 남은 날씨 7가지) → 방향 확정 뒤 휴대폰 발열 줄이기 5가지 · 날씨 기준 정하기 · Blogger 모듈 스크립트 시험 (흰 도시 · 3D 시험 1판은 11-24 사용자 삭제)", ["fantasy-world/mock_city_weather.html", "fantasy-world/mock_village_flat.html", "fantasy-world/mock_village_polish.html", "fantasy-world/mock_village_3d_v2.html"]),
     ("시장 지도 (업종 · 종목 네모 칸 지도, 손가락 확대 · 축소 · 전체 화면, 미국 · 한국 따로)", "목업 확인(사용자 판단) → 어디에 둘지 · 색 기준 정하기 → 한국 시가총액을 목록 파일에 채우기", ["market-map/mock_market_map_*"]),
@@ -117,7 +116,6 @@ PLAN = [   # (기능 이름, 남은 일 — 한 줄, 파일 패턴 "폴더/파�
     ("댓글 다듬기 (신고 · 가려진 댓글 · 하루 30개 · 날짜를 넘어 이어지는 시황 댓글 · 별명 · 캐릭터 10명 왕관 · 캐릭터 소개 페이지)", "목업 확인(캐릭터 이름 · 왕관 모양 · 소개 페이지) → 토론 저장소 Cloudflare 적용 → 테마 JS · 캐릭터 글 넣기 (기획 댓글-토론방-기획.md · 댓글-캐릭터-기획.md)", ["comments/mock_comments_*"]),
     ("모의투자 (가상의 10억 원 · 종가 체결 · 세금까지 실전처럼 · 순위는 100명부터)", "목업 확인 → 댓글 저장 확인 · 별명 → Cloudflare D1 · R2 · Worker → 정산 코드 (2026-11-21 기획 모의투자-기획.md, 결정 전부 확정)", ["mock-invest/mock_invest-*"]),
     ("종목별 토론방 (종목 페이지 맨 끝 탭) · 보류", "2026-11-21 사용자: 종목마다 토론방은 미룸 → 댓글 다듬기 먼저. 한 종목에 댓글이 꾸준히 달리면 다시", ["stock-board/mock_board_*"], "보류"),
-    ("뉴스 글 자료 사진 (제목 아래 사진 · 규칙대로 자동 고르기)", "목업 확인(글 17편 모음 · 글 전체) → 발행기 publish_news.py 에 붙이기 → 사진 없는 글 하루 기록 (비공개 기획/자료-사진-이어가기.md)", ["news-posts/mock_news_photo_all.html", "news-posts/mock_news_photo_post*"]),
     ("검색 고침 확인 (ETF · 고정 페이지 · 강좌 · 지수 즉답 · 한국 왜 · 날짜 — 예시 줄을 누르면 검색 창이 열림)", "테마 붙여넣기 → 블로그 검색 창에서 같은 검색어로 확인 (비공개 기획/사이트-개선-방안.md 6-15)", ["site-search/mock_search_check.html"]),
     ("엔비디아 리포트 대조군 이름 시안 (`일반적인 날` → A 이름 · 기간 · 날 수 / B 같은 기간 전체 거래일)", "A · B 고르기 → render_html 두 카드 근거 줄 (비공개 기획/사이트-개선-방안.md 6-49)", ["nvda-report/mock_control_name.html"]),
     ("검색 `왜 떨어졌어` · 질문하기", "질문하기 버튼 꺼 둠 — 켤지 사용자 결정", ["site-search/mock_why_demo*"]),
@@ -129,6 +127,7 @@ PLAN_NOMOCK = [   # 목업 파일이 이 PC 에 없는 발행 예정 기능 — 
 LIVE = [
     ("글 목록 화면 (지난 기록 페이지 — 미국 · 한국 증시 리포트 · 증시 시황 · Newfact 뉴스 · 인물 발언) — 11-29 확정", ["list-pages/mock_list_*"]),
     ("토론 운영 원칙 (/p/board-rules.html)", ["comments/mock_comments_rules.html"]),   # 11-29 확정 · 발행(site-pages/render_site_pages.py board-rules)
+    ("뉴스 글 자료 사진 (제목 아래 사진 · 규칙대로 자동 고르기) — 11-29 확정", ["news-posts/mock_news_photo_all.html", "news-posts/mock_news_photo_post*"]),   # 발행기 publish_news.py 에 붙임 d92483bc
     ("시장 상태판 (미국 · 한국 증시 리포트 오늘 탭 끝 `큰 흐름` — 고점에서 얼마나 내려왔나)", ["market-state/mock_state_detail.html"]),   # 11-29 확정 — A 만(선별표 = 비공개 거시-흐름-지도 0-7) · 발행 설계 승인
     ("홈 (미국 · 한국)", ["home-split/mock_menu_home_kr.html", "home-split/mock_menu_home_us.html", "home-split/mock_menu_item_kr.html"]),   # 11-27 새 헤더 · 전체 메뉴 · 푸터 확정 — 홈 둘 + 상세 페이지 푸터(삼성전자). 옛 mock_home_* 은 이 화면들의 재료(여정 테스트도 씀)
     ("증시 시황 글", ["market-commentary/mock_story.html", "market-commentary/mock_story_us.html"]),
@@ -141,7 +140,7 @@ LIVE = [
     ("간단 종목 (종목을 누르면 나오는 페이지)", ["stock-quick/mock_qpage_UBER.html", "stock-quick/mock_qpage_011200.html", "stock-quick/mock_qpage_late_UBER.html"]),   # late = 늦은 날 기준일 상자(11-21 발행)
     ("업계상황 탭 (한국 · 미국 종목 — 사업 묶음 · 함께 볼 지표)", ["stock-quick/mock_industry_tab_kr.html", "stock-quick/mock_industry_tab_us.html"]),   # 11-25 main · 다시 = stock-quick/mock_industry_tab.py · mock_industry_tab_us.py · 이어가기 = 비공개 doc/기획/업종-묶음-이어가기.md
     ("Newfact 뉴스 (글 · 한국 홈 `오늘의 Newfact` · 리포트 뉴스 사실)", ["news-posts/mock_news_post.html", "news-posts/mock_news_post_5.html", "news-posts/mock_news_home_kr.html", "news-posts/mock_news_facts.html"]),   # 11-25 발행(피드 `Newfact 뉴스` 라벨 확인 11-26) · 표본 글 20여 개는 휴지통
-    ("미국 증시 리포트", ["daily-report/daily_mock.html"]), ("한국 증시 리포트", ["kr-market-report/kr_report_mock.html", "kr-market-report/mock_money_flow.html"]),
+    ("미국 증시 리포트", ["daily-report/daily_mock.html"]), ("한국 증시 리포트", ["kr-market-report/kr_report_mock.html", "kr-market-report/mock_money_flow.html"]),   # 11-29 시장 상태판 합친 꼴 확정(MS_MERGED 기본 켬)
     ("주요 인물 발언", ["people-radar/radar_mock.html"]), ("테마", ["theme-monitor/mock_theme-ai-capex.html"]),
     ("Hot Issue", ["issue_store/mock_issue_watch.html", "issue_store/mock_issue_watch-tariff.html", "issue_store/mock_issue_watch-export.html"]),   # 이란 · 관세 · 수출 통제 (6-11 시안 11-27)
     ("증시 전망", ["issue_store/mock_forecast-list-eh.html", "issue_store/mock_forecast-2.html", "issue_store/mock_forecast-nvda-2026q3.html",
