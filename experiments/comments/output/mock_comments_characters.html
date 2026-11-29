@@ -2131,7 +2131,17 @@ body, body * { word-break: normal !important; overflow-wrap: break-word !importa
 .cv-page .cv-post-menu{margin-left:0;}
 .cv-page .cm-submit{background:#fff;border:1px solid #111;color:#111;}   /* 검은 바탕 버튼 금지(목록 버튼만) */
 /* 하루 상한 안내 — 화면 아래 잠깐 뜨는 검은 띠 */
-.cv-toast{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);z-index:1100;width:max-content;max-width:calc(100% - 64px);box-sizing:border-box;margin:0;word-break:keep-all;padding:18px 27px;border-radius:8px;background:#fff;border:2px solid #111;color:#111;font-size:16px;line-height:24px;font-weight:700;text-align:center;box-shadow:0 4px 12px rgba(0,0,0,.08);}   /* 알림창 = 화면 가운데 · 글자만큼 폭 · 흰 바탕 · 2px 외곽선 · 굵게(11-29 사용자: 검은 알림창 대신) */
+.cv-toast{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);z-index:1100;width:max-content;max-width:calc(100% - 64px);box-sizing:border-box;margin:0;word-break:keep-all;padding:18px 27px;border-radius:8px;background:#fff;border:3px solid #111;color:#111;font-size:16px;line-height:24px;font-weight:700;text-align:center;box-shadow:0 8px 24px rgba(0,0,0,.18);}
+/* 알림창 움직임(11-29 시안) — 가운데 자리(translate -50%) 를 keyframes 안에서 같이 쓴다 */
+@keyframes tA{from{opacity:0;transform:translate(-50%,-50%) scale(.9);}to{opacity:1;transform:translate(-50%,-50%) scale(1);}}
+@keyframes tB{from{opacity:0;transform:translate(-50%,calc(-50% + 16px));}to{opacity:1;transform:translate(-50%,-50%);}}
+@keyframes tC{0%{opacity:0;transform:translate(-50%,-50%);}15%{opacity:1;}30%{transform:translate(calc(-50% - 8px),-50%);}45%{transform:translate(calc(-50% + 8px),-50%);}60%{transform:translate(calc(-50% - 5px),-50%);}75%{transform:translate(calc(-50% + 5px),-50%);}100%{opacity:1;transform:translate(-50%,-50%);}}
+@keyframes tD{0%{opacity:0;transform:translate(-50%,-50%) scale(.7);}60%{opacity:1;transform:translate(-50%,-50%) scale(1.06);}80%{transform:translate(-50%,-50%) scale(.97);}100%{transform:translate(-50%,-50%) scale(1);}}
+@keyframes tOut{from{opacity:1;}to{opacity:0;}}
+.cv-toast.is-in.ta-a{animation:tA .2s ease-out;}.cv-toast.is-in.ta-b{animation:tB .25s ease-out;}.cv-toast.is-in.ta-c{animation:tC .45s ease-out;}.cv-toast.is-in.ta-d{animation:tD .4s ease-out;}
+.cv-toast.is-out{animation:tOut .2s ease-in forwards;}
+.cv-tdemo{margin:24px 0 0;padding:12px;border:1px dashed #CBD5E1;border-radius:8px;}.cv-tdemo p{margin:0 0 8px;font-size:13px;line-height:19px;color:#6B7280;}.cv-tdemo div{display:flex;flex-wrap:wrap;gap:6px;}
+.cv-tdemo button{margin:0;padding:6px 12px;background:#fff;border:1px solid #E2E8F0;border-radius:8px;font:inherit;font-size:14px;line-height:20px;color:#111;cursor:pointer;}.cv-tdemo button.is-on{border-color:#111;font-weight:700;}   /* 알림창 = 화면 가운데 · 글자만큼 폭 · 흰 바탕 · 2px 외곽선 · 굵게(11-29 사용자: 검은 알림창 대신) */
 .cv-toast[hidden]{display:none;}
 .comments .cv-text{margin:4px 0 0;font-size:16px;line-height:26px;color:#333;white-space:pre-wrap;word-break:keep-all;overflow-wrap:anywhere;}
 .comments .cv-main .cv-text{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;}
