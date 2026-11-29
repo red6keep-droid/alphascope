@@ -17,7 +17,8 @@
   mock_comments_thread.html         글 화면 — 로그인 뒤
   mock_comments_thread-guest.html   글 화면 — 로그인 전
   mock_comments_first.html          처음 쓸 때 — 연필 버튼 → 프로필 만들기 창 → 운영 원칙 창 → 프로필 설정(추천 별명 · 소개)
-  mock_comments_write.html          글쓰기 — 화면 전체(제목 · 스티커 · 종목 붙이기 · 내용), 예시로 채운 채 열림
+  mock_comments_write.html          글쓰기 — 처음 들어왔을 때(전부 빈칸)
+  mock_comments_write-filled.html   글쓰기 — 글 · 스티커 · 종목을 넣은 모습
   mock_comments_write-notitle.html  글쓰기 — 제목 비운 채 등록하기를 누른 뒤(제목 칸 아래 빨간 안내)
   mock_comments_profile.html        내 프로필 — 별명 · 소개 · 내가 쓴 글
 스티커 = 주식 공부 캐릭터 컷(course/chars/c_*.webp → output/stickers/ 사본). 종목 카드 값은 예시.
@@ -277,8 +278,11 @@ CSS = """<style>
 .cv-full input.cv-title-in{font-weight:700;color:#111;margin-bottom:5px;}   /* 제목 ~ 글 칸 5(11-29) */
 .cv-full textarea.cv-in{min-height:180px;resize:none;}
 .cv-tools{display:flex;flex-direction:column;align-items:flex-start;gap:6px;margin:16px 0 8px;}   /* 글 아래(11-28) · 종목 붙이기 위 · 스티커 아래 두 줄(11-29) */
-.cv-frow .cv-left{font-size:13px;line-height:19px;}   /* = 종목 카드 `코스피 · 11.27 종가`(11-29) */
-.cv-full p.cv-guard.cv-guard{margin:0 0 12px !important;background:none !important;border:1px solid #E2E8F0 !important;}   /* 댓글 보기 안내 상자와 같은 꼴 */
+[data-win="write"] .cv-frow{font-size:13px;line-height:19px;}   /* 글자 수 · 오늘 남은 댓글 = 종목 카드 `코스피 · 11.27 종가` 13/19(11-29) */
+[data-win="write"] .cv-attach{margin:10px 0 0;}
+.cv-bar-b{gap:12px;}
+.cv-bar-x.cv-bar-back{width:36px;height:36px;}   /* = 테마 .pr-back */
+.cv-bar-x.cv-bar-back svg{width:20px;height:20px;}
 .cv-full .cv-terr{margin:0 0 6px;}
 .cv-stk-menu{position:absolute;z-index:5;display:flex;gap:4px;padding:4px;background:#fff;border:1px solid #E2E8F0;border-radius:8px;box-shadow:0 2px 8px rgba(15,23,42,.12);}
 .cv-stk-menu button{margin:0;padding:4px 10px;background:#fff;border:1px solid #E2E8F0;border-radius:6px;font:inherit;font-size:14px;line-height:20px;font-weight:700;color:#111;cursor:pointer;}
@@ -551,8 +555,9 @@ TITLES = {   # 목업 목록에 보이는 이름
     "mock_comments_thread.html": "댓글 글 화면 · 답글 · 스티커 붙은 모습 (로그인 뒤)",
     "mock_comments_thread-guest.html": "댓글 글 화면 (로그인 전)",
     "mock_comments_first.html": "댓글 처음 쓸 때 · 프로필 만들기 · 운영 원칙",
-    "mock_comments_write.html": "댓글 글쓰기 · 스티커 고르기 · 종목 붙이기",
-    "mock_comments_write-notitle.html": "댓글 글쓰기 — 제목 없이 등록하기를 눌렀을 때",
+    "mock_comments_write.html": "댓글 쓰기 — 처음 들어왔을 때(빈 화면)",
+    "mock_comments_write-filled.html": "댓글 쓰기 — 글 · 스티커 · 종목을 넣은 모습",
+    "mock_comments_write-notitle.html": "댓글 쓰기 — 제목 없이 등록하기를 눌렀을 때",
     "mock_comments_profile.html": "댓글 내 프로필",
     "mock_comments_characters.html": "Newfact 캐릭터 소개 — 10명 · 보는 칸 · 쓴 글 (댓글의 왕관 · 이름을 누르면 여기로)",
 }
@@ -783,11 +788,17 @@ def win(wid, title, body, cls=""):
             f'<div class="cv-win-body">{body}</div></div></div>')
 
 
-def bar(title, ok="", ok_attr="", close_href=""):
-    """화면 전체 창 위 줄 — 닫기 네모 · 제목 · 끝내기 버튼."""
-    x = (f'<a class="cv-bar-x" href="{close_href}" aria-label="닫기">{X_ICON}</a>' if close_href
+PR_BACK = '<svg viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 3.5L5.5 8 10 12.5"/></svg>'   # 테마 .pr-back 화살표 그대로
+
+
+def bar(title, ok="", ok_attr="", close_href="", back=False):
+    """화면 전체 창 위 줄 — 닫기 네모 · 제목 · 끝내기 버튼. back = 테마 뒤로 가기 버튼(.pr-back 36 네모 · 화살표 20, 11-29 댓글 쓰기)."""
+    if back:
+        x = f'<button class="cv-bar-x cv-bar-back" type="button" aria-label="뒤로" data-win-close>{PR_BACK}</button>'
+    else:
+        x = (f'<a class="cv-bar-x" href="{close_href}" aria-label="닫기">{X_ICON}</a>' if close_href
          else f'<button class="cv-bar-x" type="button" aria-label="닫기" data-win-close>{X_ICON}</button>')
-    return (f'<div class="cv-bar">{x}<div class="cv-bar-t">{esc(title)}</div>'
+    return (f'<div class="cv-bar{" cv-bar-b" if back else ""}">{x}<div class="cv-bar-t">{esc(title)}</div>'
             + (f'<button class="cv-bar-ok" type="button" {ok_attr} disabled>{ok}</button>' if ok else "") + "</div>")
 
 
@@ -810,20 +821,19 @@ def write_full(left):
     syms = "".join(f'<button class="cv-sym-row" type="button" data-sym="{k}">{dk.name_logo(k + ".KS" if k.isdigit() else k, v[0], 24)}{esc(v[0])}<small>{esc(v[1])}</small></button>' for k, v in STOCKS.items())
     cards = "".join(f'<template data-card="{k}">{stock_card(k, "div")}</template>' for k in STOCKS)
     # 11-28 사용자: 제목 `댓글 쓰기` · 스티커 · 종목 붙이기는 안 쓰는 사람도 있으니 글 아래로 · 내용 칸 안내 = 지켜 달라는 말
-    return (f'<div class="cv-full" data-win="write" hidden>{bar("댓글 쓰기", "등록하기", "data-wsend")}<div class="cv-full-body">'
+    return (f'<div class="cv-full" data-win="write" hidden>{bar("댓글 쓰기", "등록하기", "data-wsend", back=True)}<div class="cv-full-body">'
             '<p class="cv-where">11.27 증시 시황에 쓰는 댓글</p>'
-            f'{guard()}'   # 댓글 보기와 같은 안내 상자(11-29)
-            '<input class="cv-in cv-title-in" data-wtitle maxlength="40" placeholder="제목을 입력해 주세요 (40자까지)" aria-label="제목">'
+            '<input class="cv-in cv-title-in" data-wtitle maxlength="40" placeholder="제목을 입력해 주세요" aria-label="제목">'
             '<p class="cv-err cv-terr" data-wterr hidden>제목을 입력해 주세요.</p>'
-            f'<div class="cv-attach" data-att="sym" hidden><div data-att-body></div><button class="cv-attach-x" type="button" aria-label="종목 삭제" data-att-x>{X_ICON}</button></div>'
             '<div class="cv-edbox"><div class="cv-stk-row" data-stk-top></div>'
             '<div class="cv-ed" data-wta contenteditable="true" role="textbox" aria-multiline="true" aria-label="내용" '
             'data-ph="다른 회원을 비방 · 조롱하거나 사실과 다른 정보, 분쟁의 소지가 있는 글은 운영 원칙에 따라 등록이 제한되거나 삭제될 수 있으니 유의해 주세요."></div>'
             '<div class="cv-stk-row" data-stk-bot></div></div>'
-            f'<div class="cv-frow"><span data-wcount>0 / 2000</span><span class="cv-left">오늘 남은 댓글 {left}개</span></div>'
-            '<p class="cv-err" data-werr hidden>오픈채팅 · 텔레그램 주소와 연락처는 올릴 수 없습니다. 지우고 다시 등록해 주세요.</p>'
+            f'<div class="cv-attach" data-att="sym" hidden><div data-att-body></div><button class="cv-attach-x" type="button" aria-label="종목 삭제" data-att-x>{X_ICON}</button></div>'   # 붙인 종목 = 종목 붙이기 버튼 바로 위(11-29)
             f'<div class="cv-tools"><button class="cv-tool" type="button" data-tool="sym">{CHART}종목 붙이기</button>'   # 종목 붙이기 = 스티커 위(11-29)
             f'<button class="cv-tool" type="button" data-tool="stk">{SMILE}스티커</button></div>'
+            f'<div class="cv-frow"><span data-wcount>0 / 2000</span><span class="cv-left">오늘 남은 댓글 {left}개</span></div>'   # 글자 수 줄 = 버튼 아래(11-29)
+            '<p class="cv-err" data-werr hidden>오픈채팅 · 텔레그램 주소와 연락처는 올릴 수 없습니다. 지우고 다시 등록해 주세요.</p>'
             f'<div class="cv-panel is-stk" data-panel="stk" hidden>{rows}</div>'
             f'<div class="cv-panel" data-panel="sym" hidden><input class="cv-in" data-symq placeholder="종목 이름 · 코드" aria-label="종목 찾기" style="margin:0 0 4px;">{syms}'
             '<p class="cv-hint" data-symnone hidden>찾는 종목이 없습니다.</p></div>'
@@ -954,10 +964,10 @@ if(v==='장기보유'){ph.className='cv-hint is-bad';ph.textContent='이미 쓰�
 location.href='mock_comments_profile.html';});}
 var wt=q('[data-wtitle]'),wa=q('[data-wta]'),ws=q('[data-wsend]'),we=q('[data-werr]'),wte=q('[data-wterr]');
 function wtext(){var o='';wa.childNodes.forEach(function f(n){if(n.nodeType===3)o+=n.nodeValue;else if(n.tagName==='BR')o+='\\n';else{if(n.tagName==='DIV'&&o)o+='\\n';n.childNodes.forEach(f);}});function tk(row){return qa('img',row).map(function(x){return '[:'+x.getAttribute('data-k')+':]';}).join('');}return tk(stop)+o+tk(sbot);}
-if(wa){var chk=window.cvChk=function(){var t=wtext();q('[data-wcount]').textContent=t.length+' / 2000';ws.disabled=!t.trim();we.hidden=true;if(wt.value.trim())wte.hidden=true;};
+if(wa){var chk=window.cvChk=function(){var t=wtext();q('[data-wcount]').textContent=t.length+' / 2000';ws.disabled=!t.trim();we.hidden=true;if(wt.value.length>=40){wte.textContent='제목은 40자까지 쓸 수 있습니다.';wte.hidden=false;}else if(wt.value.trim()||wte.textContent!=='제목을 입력해 주세요.'){wte.hidden=true;}};
 wt.addEventListener('input',chk);wa.addEventListener('input',chk);wa.addEventListener('paste',function(e){e.preventDefault();document.execCommand('insertText',false,(e.clipboardData||window.clipboardData).getData('text'));});
-ws.addEventListener('click',function(){if(!wt.value.trim()){wte.hidden=false;wt.focus();return;}if(BAD.test(wt.value+' '+wa.textContent)){we.hidden=false;return;}alert('목업: 등록하면 목록 맨 위에 바로 붙습니다.');});}
-var demo=document.body.getAttribute('data-demo');if(demo==='write-notitle'){openWin('write');wa.textContent='외국인이 많이 샀다던데 내일도 이어질지 궁금합니다 ';wrange=null;putStk('mid_question');wa.blur();chk();ws.click();wt.blur();}if(demo==='write'){openWin('write');wt.value='하이닉스 오늘 왜 이렇게 올랐나요';attach('sym',q('template[data-card="000660"]').innerHTML);wa.textContent='외국인이 많이 샀다던데 내일도 이어질지 궁금합니다 ';wrange=null;putStk('up_surprised');putStk('mid_question');wa.blur();chk();}
+ws.addEventListener('click',function(){if(!wt.value.trim()){wte.textContent='제목을 입력해 주세요.';wte.hidden=false;wt.focus();return;}if(BAD.test(wt.value+' '+wa.textContent)){we.hidden=false;return;}alert('목업: 등록하면 목록 맨 위에 바로 붙습니다.');});}
+var demo=document.body.getAttribute('data-demo');if(demo==='write-notitle'){openWin('write');wa.textContent='외국인이 많이 샀다던데 내일도 이어질지 궁금합니다 ';wrange=null;putStk('mid_question');wa.blur();chk();ws.click();wt.blur();}if(demo==='write'){openWin('write');}if(demo==='write-filled'){openWin('write');wt.value='하이닉스 오늘 왜 이렇게 올랐나요';attach('sym',q('template[data-card="000660"]').innerHTML);wa.textContent='외국인이 많이 샀다던데 내일도 이어질지 궁금합니다 ';wrange=null;putStk('up_surprised');putStk('mid_question');wa.blur();chk();}
 })();</script>"""
 
 
@@ -1608,7 +1618,8 @@ def main():
     build("mock_comments_thread.html", thread=True)
     build("mock_comments_thread-guest.html", member=False, thread=True)
     build("mock_comments_first.html", first=True)
-    build("mock_comments_write.html", demo="write")
+    build("mock_comments_write.html", demo="write")   # 처음 들어왔을 때 = 전부 빈칸(11-29)
+    build("mock_comments_write-filled.html", demo="write-filled")   # 글 · 스티커 · 종목을 넣은 모습
     build("mock_comments_write-notitle.html", demo="write-notitle")   # 제목 없이 등록하기 누른 뒤(11-29)
     build("mock_comments_profile.html", demo="profile")
     build_chars("mock_comments_characters.html")
