@@ -1140,7 +1140,7 @@ def _cmp_line(title, items, cmp_name, fmt, name=None):
                                                             (cmp_name, [c for _, _, c in items], _dk.CHART_CMP, "dash")], fmt)
 
 
-def _monthly_card(title, state, color, lines, sec_html, opened=False, charts_arg=(), drop_sec_charts=False, tip=True):
+def _monthly_card(title, state, color, lines, sec_html, opened=False, charts_arg=(), drop_sec_charts=False, tip=True, note_pad=0):
     """기존 카드(render_kr.sec_*)를 질문 카드 안 모양으로 —
     수치 줄은 색 바탕 위 구분선 줄(위 외국인 · 금리 카드의 줄과 같은 글자), 그래프는 제목 밖 · 흰 카드. 툴팁은 그대로."""
     if not sec_html or "<div data-cards" not in sec_html:
@@ -1157,6 +1157,12 @@ def _monthly_card(title, state, color, lines, sec_html, opened=False, charts_arg
     rows = (rows.replace(pad + R.MULTI_SEP, f"padding:10px 0;{rl}border-top:1px solid {bd_row};")
                 .replace(pad + '"', f'padding:10px 0;{rl}border-top:1px solid {bd_row};"')
                 .replace(f"color:#111;font-weight:700;font-size:{_dk.NAME};", "color:#111;font-weight:400;"))   # 줄 이름 = 질문 카드 줄과 같게(보통 굵기 · 카드 글자)
+    if MS.merged():   # 시안 — 값 칸 세로 가운데(다른 근거 줄과 같게) · 업계상황 탭 글자 · note_pad = 왼쪽 글 칸 오른쪽 여백(값과 붙어 보이던 것)
+        rows = (rows.replace("align-items:flex-start;", "align-items:center;")
+                    .replace(rl, "font-size:15px;line-height:23px;")
+                    .replace(f"margin-top:2px;font-size:{_dk.TINY};line-height:20px;", "margin-top:2px;font-size:13px;line-height:19px;"))
+        if note_pad:
+            rows = rows.replace('<span style="flex:1 1 auto;min-width:0;', f'<span style="flex:1 1 auto;min-width:0;padding-right:{note_pad}px;')
     # 순서 = 질문 → 답 → 설명 문장 → 그래프 → 보조 수치 줄
     out = list(lines) + [(c, "html") for c in charts_extra] + ([] if drop_sec_charts else [(_chart_white(c), "html") for c in charts])
     out += [(f'<span style="display:block;">{rows}</span>', "html")] if rows.strip() else []
@@ -1187,6 +1193,8 @@ def investors_card(m):
     if m.get("investor_share"):
         lines.append((RK.share_sentence(m["investor_share"]), "plain"))   # 거래 비중 — 지난달보다 누가 높아지고 낮아졌나 (M56)
     state = f"{_mo(mo)} " + ((" · ".join(buyers) + " 순매수") if buyers else "모두 순매도")   # 답에 달 이름 (M43)
+    if MS.merged() and len(buyers) >= 2:   # 시안 — 두 줄: `10월 기관` / `개인 순매수`(줄을 바꾸는 자리의 · 는 뺀다)
+        state = f"{_mo(mo)} " + " · ".join(buyers[:-1]) + "\n" + f"{buyers[-1]} 순매수"
     return _monthly_card("지난달 기관 · 개인은?", state, (_dir(1 if buyers else -1)), lines, RK.sec_investors(m), tip=False)
 
 
@@ -1333,7 +1341,7 @@ def household_card(m):
     byq = {x["q"]: x["v"] for x in sur.get("series_all") or sur["series"]}   # 앞 4분기의 1년 전 값까지 (M77)
     items = [(_dk.q_axis(x["q"]), x["v"] / 1e4, (byq.get(f"{int(x['q'][:4]) - 1}{x['q'][4:]}") or 0) / 1e4 or None) for x in sur["series"][-8:]]   # 비교 = 1년 전 같은 분기 (M52)
     charts.insert(0, _cmp_line("최근 8분기 가구당 월평균 흑자액 (만 원)", items, "1년 전 같은 분기", lambda v: f"{v:,.0f}", name="흑자액"))
-    return _monthly_card("개인은 살 돈이 있나?", state, (_dir(sur["yoy"])), lines, RK.sec_household(m), charts_arg=charts, tip=False)
+    return _monthly_card("개인은 살 돈이 있나?", state, (_dir(sur["yoy"])), lines, RK.sec_household(m), charts_arg=charts, tip=False, note_pad=15)
 
 
 def money_card(m):
