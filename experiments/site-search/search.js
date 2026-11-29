@@ -521,10 +521,9 @@
     if (stocks.length) {
       stocks.forEach(function (s) { html += card(s, c, compact, doc); });
     } else if (c.market) {
-      html += '<div class="as-empty">지수 · 환율 · 금리는 홈의 시장 칸과 <a href="' + BLOG + '/search/label/데일리%20브리핑">데일리 리포트</a>에서 매일 정리합니다.</div>';
+      html += '<div class="as-empty">지수 · 환율 · 금리는 홈의 시장 칸과 <a href="' + LINKS.us[1] + '">미국 증시 리포트</a> · <a href="' + LINKS.kr[1] + '">한국 증시 리포트</a>에서 매일 정리합니다.</div>';
     } else {
-      html += '<div class="as-empty">질문에서 Newfact가 다루는 종목을 찾지 못했습니다. 미국 주요 ' + doc.stocks.filter(function (s) { return s.m === 'us'; }).length
-        + '종목 · 한국 주요 ' + doc.stocks.filter(function (s) { return s.m === 'kr'; }).length + '종목의 주가 · 등락 · 실적 · EPS · 기술 지표 · 회사 정보를 답할 수 있어요.'
+      html += '<div class="as-empty">질문에서 종목 이름을 찾지 못했습니다. 미국 · 한국 종목은 이름이나 티커(코드)로 찾으면 종목 페이지로 안내하고, 주요 종목은 주가 · 등락 · 실적 · EPS · 기술 지표 · 회사 정보를 바로 답합니다.'
         // 선정 기준 — stock-radar/universe.py · kr-stocks/universe_kr.py
         + '<p class="as-basis"><span aria-hidden="true">ⓘ</span>주요 종목 = 미국은 S&amp;P 500 시가총액 상위 · 섹터 대표 · 이슈 종목, 한국은 시가총액 상위 · 반도체 · 2차전지 · 바이오 · 방산 테마 대표 종목입니다.</p></div>';
     }
@@ -557,8 +556,8 @@
   var LINKS = {
     us: ['미국 증시 리포트', BLOG + '/search/label/%EB%8D%B0%EC%9D%BC%EB%A6%AC%20%EB%B8%8C%EB%A6%AC%ED%95%91'],
     kr: ['한국 증시 리포트', BLOG + '/search/label/%ED%95%9C%EA%B5%AD%20%EC%A6%9D%EC%8B%9C%20%EB%A6%AC%ED%8F%AC%ED%8A%B8'],
-    us_top: ['미국 시가총액 상위 10개 종목 주가', BLOG + '/p/stock-lists.html?m=us#tab-%EC%8B%9C%EA%B0%80%EC%B4%9D%EC%95%A1'],
-    kr_top: ['한국 시가총액 상위 10개 종목 주가', BLOG + '/p/stock-lists.html?m=kr#tab-%EC%8B%9C%EA%B0%80%EC%B4%9D%EC%95%A1'],
+    us_top: ['미국 종목 모아보기', BLOG + '/p/stock-lists.html?m=us#tab-%EC%8B%9C%EA%B0%80%EC%B4%9D%EC%95%A1'],
+    kr_top: ['한국 종목 모아보기', BLOG + '/p/stock-lists.html?m=kr#tab-%EC%8B%9C%EA%B0%80%EC%B4%9D%EC%95%A1'],
   };
   var OUT_ICON = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3.5L10.5 8 6 12.5"/></svg>';
   function outBtn(name, url, sub) {
