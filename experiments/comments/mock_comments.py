@@ -173,7 +173,7 @@ CSS = """<style>
 .cv-tdlg .tt{flex:1 1 0;min-width:0;}   /* 문장은 캐릭터 옆에 남고 길면 줄바꿈 */
 .cv-tdlg .cv-tbtns{flex:0 0 100%;margin-top:16px;}
 .cv-tdlg.tdv-one{padding-left:20px;padding-right:20px;}.cv-tdlg.tdv-one .tt{white-space:nowrap;}   /* 시안 배치 1 — 좌우 20 으로 390 에서 한 줄 */
-.cv-tdlg.tdv-mid{justify-content:center;padding-left:40px;padding-right:40px;}.cv-tdlg.tdv-mid .tc,.cv-tdlg.tdv-mid .tc:has(img){width:68px;margin:0 10px 0 -7px;}   /* 묶음 가운데는 몸 기준 — 그림 칸 빈 곳 · 상승이 왼쪽 당김 없앰, 그림 속 투명 7 만큼 당김 */
+.cv-tdlg.tdv-mid{justify-content:center;padding-left:40px;padding-right:40px;}.cv-tdlg.tdv-mid .tc,.cv-tdlg.tdv-mid .tc:has(img){width:80px;margin:0 8px 0 -9px;}   /* 묶음 가운데는 몸 기준 — 그림 칸 빈 곳 · 상승이 왼쪽 당김 없앰, 그림 속 투명 9 만큼 당김(up_tablet 80, 몸 ~ 글자 17) */
 .cv-tdlg.tdv-mid .tt{flex:0 0 auto;width:max-content;text-align:left;}   /* 두 줄을 직접 나눠 글자 덩어리 폭 = 긴 줄 → 캐릭터 + 문장 묶음이 카드 정가운데(11-29) */   /* 시안 배치 2 — 캐릭터 · 문장 묶음을 가운데 */
 .cv-tdlg.tbA .cv-tyes,.cv-tdlg.tbB .cv-tyes{padding:11px 14px 11px 15px;border-width:1px;}   /* 1px 꼴 · 왼쪽 +1(`기` 오른쪽 빈 곳 맞춤) */
 .cv-tdlg.tbB .cv-tno{background:#F3F4F6;border-color:#F3F4F6;}   /* 버튼 줄 = 캐릭터 · 문장 아래 창 전체 폭(작은 폰 360 에서 넘침 막기) */
@@ -907,9 +907,9 @@ def profile_set():
 
 
 def windows(member, first):
-    # 11-29 사용자: 로그인 창 = 알림창(토스트) 꼴 + 캐릭터(상승이 폰 컷) + 버튼 둘, 누를 때까지 떠 있음(바깥을 눌러도 닫힘)
+    # 11-29 사용자: 로그인 창 = 알림창(토스트) 꼴 + 캐릭터(상승이 태블릿 up_tablet 확정) + 버튼 둘, 누를 때까지 떠 있음(바깥을 눌러도 닫힘)
     login = ('<div class="cv-tdlg-wrap" data-win="login" hidden><div class="cv-toast cv-tdlg tdv-mid tbA is-in ta-c" role="dialog" aria-modal="true" aria-label="로그인">'
-             '<span class="tc"><img src="stickers/c_up_buy.webp" alt="" data-k="up_buy" width="68" height="68" style="width:68px;height:68px;"></span>'
+             '<span class="tc"><img src="stickers/c_up_tablet.webp" alt="" data-k="up_tablet" width="80" height="80" style="width:80px;height:80px;"></span>'
              '<span class="tt">로그인이 필요한<br>서비스입니다.</span><span class="cv-tbtns"><button class="cv-tno" type="button" data-win-close>아니요</button>'
              '<button class="cv-yes cv-tyes" type="button" data-login-go>로그인하기</button></span></div></div>')
     if not member:
@@ -1074,20 +1074,11 @@ def toast_gallery():
                  + '</section>')
     # 11-29 버튼 있는 알림창(로그인) 시안 — 모음 맨 위. 배치 1 = 한 줄(390 에서 `로그인이 필요한 서비스입니다.` 한 줄 · 좌우 20) · 배치 2 = 캐릭터 + 문장 묶음을 가운데
     # × 버튼 A = 로그인하기 1px 진하게(굵게) · B = 아니요 회색 면 + 로그인하기 1px
-    cimg = '<span class="tc"><img src="stickers/c_up_buy.webp" alt="" data-k="up_buy" width="68" height="68" style="width:68px;height:68px;"></span>'
+    cimg = '<span class="tc"><img src="stickers/c_up_tablet.webp" alt="" data-k="up_tablet" width="80" height="80" style="width:80px;height:80px;"></span>'
     dl = ""
     for w in (390, 360):   # 확정 = 배치 2(캐릭터 · 문장 묶음 가운데) + 버튼 A(로그인하기 1px 진하게) (11-29)
         dl += (f'<div class="tg-w"><small>{w}</small><div class="cv-toast cv-tdlg tdv-mid tbA" style="max-width:{w - 64}px;">{cimg}'
                '<span class="tt">로그인이 필요한<br>서비스입니다.</span><span class="cv-tbtns"><button class="cv-tno" type="button">아니요</button><button class="cv-tyes" type="button">로그인하기</button></span></div></div>')
-    # 11-29 로그인 창 캐릭터 시안 — 지금(상승이 폰) · A 상승이 태블릿 · B 하락이 귀 펼쳐 점프. 묶음 가운데는 몸 기준(그림 속 투명 좌우 빼고), 캐릭터 ~ 글자 몸 기준 17
-    alts = [("지금 — 상승이 폰", "up_buy", 68, 7, 7, 0), ("A안 — 상승이 태블릿", "up_tablet", 80, 9, 9, 0), ("B안 — 하락이 귀 펼쳐 점프", "down_float", 80, 2, 2, -8)]
-    sec2 = ""
-    for lab, k, sz, tl, tr, up in alts:
-        im2 = (f'<span class="tc" style="width:{sz}px;height:80px;margin:0 {17 - tr}px 0 -{tl}px;"><img src="stickers/c_{k}.webp" alt="" width="{sz}" height="{sz}" '
-               f'style="width:{sz}px;height:{sz}px;{f"transform:translateY({up}px);" if up else ""}"></span>')
-        sec2 += (f'<div class="tg-w"><small>{lab} · 390</small><div class="cv-toast cv-tdlg tdv-mid tbA" style="max-width:326px;">{im2}'
-                 '<span class="tt">로그인이 필요한<br>서비스입니다.</span><span class="cv-tbtns"><button class="cv-tno" type="button">아니요</button><button class="cv-tyes" type="button">로그인하기</button></span></div></div>')
-    sec2 = '<section class="tg-item"><div class="tg-h"><b>시안</b><span>로그인 창 캐릭터 — 캐릭터만 바꿈</span></div>' + sec2 + '</section>'
     login_sec = ('<section class="tg-item"><div class="tg-h"><b>안내 · 버튼</b><span>로그인 — 배치 2 · 버튼 A 확정 (누를 때까지 떠 있음)</span></div>' + dl + '</section>')
     page = ('<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
             '<title>알림창 모음</title><style>body{margin:0;padding:20px 16px 80px;background:#F8FAFC;font-family:-apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;color:#111;}'
@@ -1098,7 +1089,7 @@ def toast_gallery():
             + css + '\n.tg-w .cv-toast{position:static !important;transform:none !important;animation:none !important;margin:0 auto !important;}.tg-w .tt a.tg-go{display:flex;align-items:center;gap:2px;margin:4px 0 0;}.tg-w .tt a.tg-go svg{flex:none;}.tg-w .tt a.tg-btn{display:block;margin:12px 0 0;padding:10px 13px;border:2px solid #111;border-radius:8px;background:#fff;color:#111;font-size:15px;line-height:22px;text-align:center;}'
             
             '</style></head><body><script>addEventListener("load",function(){document.querySelectorAll(".cv-toast").forEach(function(t){var x=t.querySelector(".tt");if(x&&x.offsetHeight>26)t.classList.add("is-multi");});});</script><h1>알림창 모음</h1><p class="tg-sub">문장마다 아이폰 폭 390 · 작은 폰 폭 360 에서 실제 최대 폭(화면 − 64)으로 그림. 아래 넷은 블로그 관심 종목 알림(테마) — 캐릭터는 아직 이 목업에만.</p>'
-            + sec2 + login_sec + rows + '</body></html>')   # 로그인 시안 = 맨 위(11-29)
+            + login_sec + rows + '</body></html>')   # 로그인 시안 = 맨 위(11-29)
     write_out("mock_comments_toasts.html", page)
 
 
