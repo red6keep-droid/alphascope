@@ -755,7 +755,10 @@ def sector_card(r):
     big = max(ranked, key=lambda x: abs(x["ret_1d"]))
     # 툴팁 없음 — 카드와 겹침
     # 옛 `어느 업종이 움직였나?` · 흰 상자 → 구분선 줄 15/13 · 막대 바탕 흰색 9px — 미국 P405 · P400 · P411 (2026-11-08)
-    return _qc("업종의 움직임은?", f"{big['theme']} {_s(big['ret_1d'])}", *_dir(big["ret_1d"]), [(first, "plain"), (C.rows_block(rows, _dir(big["ret_1d"])[0]), "html")])
+    th = _dir(big["ret_1d"])[0]
+    if MS.merged() and len(rows) > 3:   # 시안 — 세 업종만 보이고 넷째부터 `업종 n개 더 보기`(미국 업종 카드와 같은 버튼)
+        return C.end_fix(_qc("업종의 움직임은?", f"{big['theme']} {_s(big['ret_1d'])}", *_dir(big["ret_1d"]), [(first, "plain"), (C.rows_fold(rows, 3, f"업종 {len(rows) - 3}개 더 보기", th), "html")]))
+    return _qc("업종의 움직임은?", f"{big['theme']} {_s(big['ret_1d'])}", *_dir(big["ret_1d"]), [(first, "plain"), (C.rows_block(rows, th), "html")])
 
 
 def _breadth_bits(r):
@@ -1826,6 +1829,14 @@ SHARE_IMG = ('<img data-share-img="1" src="https://cdn.jsdelivr.net/gh/red6keep-
              'alt="" width="1200" height="600" hidden style="display:none">')   # 본문 맨 앞 숨은 공통 로고 — Blogger 대표 이미지(목록 썸네일 · og:image)가 표 속 회사 로고가 되지 않게
 
 
+def _small(fn, r):
+    C.SMALL_ROWS = MS.merged()
+    try:
+        return fn(r)
+    finally:
+        C.SMALL_ROWS = False
+
+
 def body(r):
     parts = [
         _dk.WRAP_OPEN,
@@ -1840,8 +1851,8 @@ def body(r):
         MS.section("kr", r["idx"][U.BENCH]["close"], r["day"], tab=TAB_TODAY),   # 오늘 탭 맨 끝 = 큰 흐름(고점에서 얼마나 내려왔나), 못 받으면 빈 칸   # `평소와 달랐나?` 는 분위기 카드 안으로 (P448) · 기술지표 카드 (P449)
         news_section(),   # 뉴스 탭 = 오늘 바로 다음 (미국과 같은 자리, M81)
         _dk.section(TAB_STOCKS, C.cards_grid(group_section(r) + sector_card(r) + mega_card(r) + (mega_sample(r) if MOCK_SAMPLE else "") + notable_card(r)), tab=TAB_STOCKS),   # 미국 종목 카드처럼 질문 카드 6개, 테마가 먼저 (M46 · M84)
-        flow_tab(r),
-        market_tab(r),
+        _small(flow_tab, r),   # 수급 · 시장 탭 카드 근거 줄 = 업계상황 탭 글자(시안 스위치와 함께)
+        _small(market_tab, r),
         _dk.section(TAB_CAL, C.cards_grid(cal_card(r) + earn_card(r)), tab=TAB_CAL),
         RK.related(links=[("한국 종목 모아보기", U.STOCKS_URL), ("미국 증시 리포트", DAILY_URL), ("미국 종목 모아보기", U.US_LIST_URL),
                            ("주요 인물 발언 전체 보기", people_section.ALL_URL)]),   # 인물 발언 전체 목록도 함께 보는 페이지에
