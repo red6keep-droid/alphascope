@@ -1656,11 +1656,13 @@ def mood_card(r):
     where = "1년 최고가 근처" if ph > -0.5 else f"1년 최고가보다 {abs(ph):.1f}% 아래"
     lines = [(f"1년 고점과 200일 평균으로 보면 코스피는 {where}이고, 200일 평균 가격보다 {'위' if c[-1] >= ma else '아래'}에 있습니다.", "plain")]
     ms = MS.live("kr", r["idx"][U.BENCH]["close"], r["day"]) if MS.merged() else None   # 큰 흐름(고점에서 얼마나 내려왔나)을 이 카드 안으로 — 시험 중
-    if ms:
-        lines = [(MS.mood_sentence(ms, c[-1] >= ma), "rich")] + MS.mood_parts(ms)   # 1년 가격 범위 막대 대신 2년 그래프 · 근거 줄
+    first = lines[0]
+    if ms:   # 합친 꼴 — 묶음을 모은 뒤 끝에서 순서만 바꾼다(오늘 → 최근 흐름 → 큰 흐름 → 거래대금 · 외국인)
+        lines = []
     # 묶음 셋 = 머리 줄(이름 · 답) 위에만 선, 묶음 안 수치 줄은 선 없이 촘촘히(tight), 둘째 묶음부터 위 여백(gap)
     # ① 최근 흐름 — 1년 범위 막대 · 20 · 50일 평균 가격 대비
     fl = kospi_flow(r)
+    i_rec = len(lines)
     if fl:
         lines.append(_part_row(fl[0], fl[1], fl[3]))
     if hi > lo and not ms:
@@ -1673,6 +1675,7 @@ def mood_card(r):
     # ② 오늘 움직임 — 그래프 · 문장 하나 · 코스피 · 코스닥(평소 배수) · 5거래일 코스피 대비(옛 `코스닥 · 대형주` 묶음)
     nm = normal_card(r, parts=True)
     keys = [x for x in r["idx"] if r["idx"][x].get("normal")]
+    i_tod = len(lines)
     if nm and keys:
         lines.append(_part_row(nm[0], nm[1], nm[3]) + ("gap",))
         lines += [x for x in nm[4] if isinstance(x, tuple) and len(x) == 2 and x[1] == "html"]
@@ -1697,6 +1700,7 @@ def mood_card(r):
         if t5 is not None:
             lines.append(("row", "시총 상위 10개 − 코스피", _dk.arrow(round(t5, 2), 2, "%p"), "5거래일", "tight"))
     # ③ 거래대금 · 외국인 — 금액은 줄에 한 번만
+    i_trd = len(lines)
     ht = heat_card(r["market"], parts=True) if (r["market"] or {}).get("heat") else None
     f = (r.get("market") or {}).get("foreign")
     has_f = bool(f and f.get("today") is not None)
@@ -1710,6 +1714,23 @@ def mood_card(r):
             lines.append(("row", "외국인 유가증권", _flow(f["today"], 0, "억"), "", "tight"))   # 날짜는 머리 줄 `하루` 와 리포트 날짜가 말한다
             if f.get("kosdaq_today") is not None:
                 lines.append(("row", "외국인 코스닥", _flow(f["kosdaq_today"], 0, "억"), "", "tight"))
+    if ms:   # 오늘(문장 맨 위 → 그래프 → 머리 줄 → 줄) → 최근 흐름 → 큰 흐름(머리 줄 → 1년 고점 · 200일 문장 → 가격 범위 1년 → 흔한 범위 문장 → 2년 그래프 → 근거 줄) → 거래대금 · 외국인
+        rec, tod, trd = lines[i_rec:i_tod], lines[i_tod:i_trd], lines[i_trd:]
+        is_html = lambda x: isinstance(x, tuple) and len(x) == 2 and x[1] == "html"  # noqa: E731
+        is_sent = lambda x: isinstance(x, tuple) and len(x) == 2 and x[1] in ("plain", "rich")  # noqa: E731
+        today = []
+        if tod:
+            head, rest = tod[0], tod[1:]
+            today = [x for x in rest if is_sent(x)] + [x for x in rest if is_html(x)] + [head[:4] + ("noline",)] + [x for x in rest if not is_sent(x) and not is_html(x)]
+        g = MS.mood_group(ms)   # [2년 그래프, 머리 줄, 근거 줄…]
+        big = [g[1][:4], first]
+        if hi > lo:
+            at = lambda v: (v - lo) / (hi - lo) * 100  # noqa: E731
+            hd = len(yr) - 1 - max(range(len(yr)), key=lambda i: yr[i])
+            legend = "최고가 대비" + (" (오늘)" if hd <= 0 else f" ({hd}거래일 전)")
+            big.append((C.range_gauge(lo, hi, at(c[-1]), round(ph, 2), lambda v: f"{v:,.0f}", "", "가격 범위 (1년)", legend, "최고가 근처", marks=[("", at(ma))]), "html"))
+        big += [(MS.mood_big_sentence(ms), "rich"), g[0]] + g[2:]
+        lines = today + rec + big + trd
     pb, cr = abs(NC.REGIME_PULLBACK_PCT), abs(NC.REGIME_CORRECTION_PCT)
     tip = ("한국 시장 전체(코스피)가 오르는 흐름인지, 쉬어 가는지, 흔들리는지. 미국 증시 리포트 `미국 증시 분위기는?` 과 같은 기준\n"
            f"· 오늘 {regime} : 코스피가 {where}, 200일 평균보다 {'위' if c[-1] >= ma else '아래'}\n"
