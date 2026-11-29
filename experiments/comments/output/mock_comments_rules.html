@@ -2411,8 +2411,10 @@ body, body * { word-break: normal !important; overflow-wrap: break-word !importa
 .cv-prof{display:flex;align-items:center;gap:12px;}
 .cv-prof-name{flex:1;min-width:0;font-size:19px;line-height:28px;font-weight:700;color:#111;}
 .cv-prof .cv-big-av{flex:none;width:56px;height:56px;margin:0;}
+.cv-prof:has(+ .cv-prof-intro){margin-bottom:0;}
+.cv-mine-foot{padding:6px 0 0;}
 .cv-prof-intro{margin:8px 0 14px;font-size:16px;line-height:26px;color:#333;}
-.cv-edit{display:block;width:100%;box-sizing:border-box;margin:0;padding:8px 12px;background:#fff;border:1px solid #B5BAC0;border-radius:8px;font:inherit;font-size:14px;line-height:20px;font-weight:700;color:#111;text-align:center;cursor:pointer;}
+.cv-edit{flex:none;display:block;box-sizing:border-box;margin:0;padding:6px 12px;background:#fff;border:1px solid #B5BAC0;border-radius:8px;font:inherit;font-size:14px;line-height:20px;font-weight:700;color:#111;text-align:center;cursor:pointer;}
 .cv-mine-h{margin:28px 0 0;padding:0 0 8px;border-bottom:1px solid #E2E8F0;font-size:16px;line-height:24px;font-weight:700;color:#111;}
 .cv-mine{display:block;padding:14px 0;border-bottom:1px solid #E2E8F0;color:inherit;text-decoration:none;}
 .cv-mine small{display:block;color:#6B7280;}

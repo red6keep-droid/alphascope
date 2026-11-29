@@ -114,7 +114,7 @@ PLAN = [   # (기능 이름, 남은 일 — 한 줄, 파일 패턴 "폴더/파�
     ("글 수정 (내 글 점 세 개 = 수정 · 삭제 · 수정됨 표시 · 글 수정 화면 · 답글은 그 자리에서)", "목업 확인 → 서버(Worker) 이미 고침 · 시험 133건 맞음(배포는 Cloudflare 적용 때) → 테마 JS (기획 댓글-토론방-기획.md 수정 절)",
      ["comments/mock_comments_write-edit.html", "comments/mock_comments_thread.html"]),
     ("프로필 (처음 쓸 때 프로필 만들기 · 운영 원칙 창 · 프로필 설정 · 내 프로필)", "사용자가 다시 고침 → 확정 (1단계 별명 창만 알림창 꼴, 2단계 운영 원칙 · 3단계 프로필 설정 · 내 프로필은 옛 꼴)",
-     ["comments/mock_comments_first.html", "comments/mock_comments_profile.html"]),
+     ["comments/mock_comments_first.html", "comments/mock_comments_profile.html", "comments/mock_comments_profile-nointro.html"]),
     ("댓글 다듬기 (신고 · 가려진 댓글 · 하루 30개 · 날짜를 넘어 이어지는 시황 댓글 · 별명 · 캐릭터 10명 왕관 · 캐릭터 소개 페이지)", "목업 확인(캐릭터 이름 · 왕관 모양 · 소개 페이지) → 토론 저장소 Cloudflare 적용 → 테마 JS · 캐릭터 글 넣기 (기획 댓글-토론방-기획.md · 댓글-캐릭터-기획.md)", ["comments/mock_comments_*"]),
     ("모의투자 (가상의 10억 원 · 종가 체결 · 세금까지 실전처럼 · 순위는 100명부터)", "목업 확인 → 댓글 저장 확인 · 별명 → Cloudflare D1 · R2 · Worker → 정산 코드 (2026-11-21 기획 모의투자-기획.md, 결정 전부 확정)", ["mock-invest/mock_invest-*"]),
     ("종목별 토론방 (종목 페이지 맨 끝 탭) · 보류", "2026-11-21 사용자: 종목마다 토론방은 미룸 → 댓글 다듬기 먼저. 한 종목에 댓글이 꾸준히 달리면 다시", ["stock-board/mock_board_*"], "보류"),

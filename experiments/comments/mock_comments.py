@@ -417,8 +417,10 @@ CSS = """<style>
 .cv-prof{display:flex;align-items:center;gap:12px;}
 .cv-prof-name{flex:1;min-width:0;font-size:19px;line-height:28px;font-weight:700;color:#111;}
 .cv-prof .cv-big-av{flex:none;width:56px;height:56px;margin:0;}
+.cv-prof:has(+ .cv-prof-intro){margin-bottom:0;}
+.cv-mine-foot{padding:6px 0 0;}
 .cv-prof-intro{margin:8px 0 14px;font-size:16px;line-height:26px;color:#333;}
-.cv-edit{display:block;width:100%;box-sizing:border-box;margin:0;padding:8px 12px;background:#fff;border:1px solid #B5BAC0;border-radius:8px;font:inherit;font-size:14px;line-height:20px;font-weight:700;color:#111;text-align:center;cursor:pointer;}
+.cv-edit{flex:none;display:block;box-sizing:border-box;margin:0;padding:6px 12px;background:#fff;border:1px solid #B5BAC0;border-radius:8px;font:inherit;font-size:14px;line-height:20px;font-weight:700;color:#111;text-align:center;cursor:pointer;}
 .cv-mine-h{margin:28px 0 0;padding:0 0 8px;border-bottom:1px solid #E2E8F0;font-size:16px;line-height:24px;font-weight:700;color:#111;}
 .cv-mine{display:block;padding:14px 0;border-bottom:1px solid #E2E8F0;color:inherit;text-decoration:none;}
 .cv-mine small{display:block;color:#6B7280;}
@@ -660,6 +662,7 @@ TITLES = {   # 목업 목록에 보이는 이름
     "mock_comments_write-edit.html": "글 수정 — 내 글 점 세 개 → 수정 (글쓰기 화면 그대로)",
     "mock_comments_rules.html": "토론 운영 원칙 페이지",
     "mock_comments_profile.html": "댓글 내 프로필",
+    "mock_comments_profile-nointro.html": "댓글 내 프로필 · 소개를 비워 둔 사람",
     "mock_comments_characters.html": "Newfact 캐릭터 소개 — 10명 · 어떤 캐릭터인지 (댓글의 왕관 · 이름을 누르면 여기로)",
 }
 STK_MAX = 3   # 댓글 하나에 스티커 3개까지(처음 · 끝 합쳐서) — 넘겨 누르면 안내 띠, 서버도 4개부터 거절
@@ -907,7 +910,8 @@ PR_BACK = '<svg viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="curre
 def bar(title, ok="", ok_attr="", close_href="", back=False):
     """화면 전체 창 위 줄 — 닫기 네모 · 제목 · 끝내기 버튼. back = 테마 뒤로 가기 버튼(.pr-back 36 네모 · 화살표 20, 11-29 댓글 쓰기)."""
     if back:
-        x = f'<button class="cv-bar-x cv-bar-back" type="button" aria-label="뒤로" data-win-close>{PR_BACK}</button>'
+        x = (f'<a class="cv-bar-x cv-bar-back" href="{close_href}" aria-label="뒤로">{PR_BACK}</a>' if close_href   # 내 프로필 = 뒤로 가기(11-29 사용자)
+             else f'<button class="cv-bar-x cv-bar-back" type="button" aria-label="뒤로" data-win-close>{PR_BACK}</button>')
     else:
         x = (f'<a class="cv-bar-x" href="{close_href}" aria-label="닫기">{X_ICON}</a>' if close_href
          else f'<button class="cv-bar-x" type="button" aria-label="닫기" data-win-close>{X_ICON}</button>')
@@ -1010,18 +1014,22 @@ def windows(member, first):
     return out
 
 
-def profile_page():
-    """내 프로필 — 별명 · 소개 · 프로필 편집 · 내가 쓴 글(어느 글에 썼는지 · 제목 · 답글 수). 본인만 본다."""
+def profile_page(intro="적립식으로 모으는 3년 차입니다."):
+    """내 프로필 — 그림 왼쪽 · 별명 · (오른쪽) 작은 `프로필 편집` 한 줄 → 소개(없으면 줄째 없음) → 내가 쓴 글(어느 글에 썼는지 · 제목 · 좋아요 · 싫어요 · 답글 수). 본인만 본다.
+    11-29 사용자: 닫기 X → 뒤로 가기 · 그림을 별명 왼쪽 · 편집 버튼은 넓은 줄 대신 별명 줄 오른쪽(소개가 없어도 자리가 그대로) · 내 글 반응 전부."""
     mine = [("한국 증시 시황 · 11.18 17:40", "미국 물가 발표는 언제 반영되나요?", 2),
             ("주식 공부 3편 · 11.16 21:05", "분할 매수는 몇 번으로 나누는 게 좋을까요?", 5),
             ("증시 전망 · 11.14 09:12", "연말 전망에서 환율 가정이 궁금합니다", 0)]
-    rows = "".join(f'<a class="cv-mine" href="mock_comments_thread.html"><small>{esc(w)}</small><b>{esc(t)}</b>'
-                   f'<span class="cv-reply{" has" if n else ""}">{BUBBLE}<span>{n}</span></span></a>' for w, t, n in mine)
-    return (f'<div class="cv-full comments" data-win="profile">{bar("내 프로필", close_href="mock_comments_member.html")}<div class="cv-full-body">'
-            f'<div class="cv-prof"><div class="cv-prof-name">{ME}</div><div class="cv-big-av"><img src="{ava_src(ME_AVA)}" alt="" width="56" height="56"></div></div>'
-            '<p class="cv-prof-intro">적립식으로 모으는 3년 차입니다.</p>'
-            '<button class="cv-edit" type="button">프로필 편집</button>'
-            f'<div class="cv-mine-h">내가 쓴 글 {len(mine)}</div>{rows}'
+    def stat(t, n):
+        up, down = counts(ME + t)
+        return (f'<div class="cv-foot cv-mine-foot"><span class="cv-react">{UP_ICON}<span>{up}</span></span><span class="cv-react">{DOWN_ICON}<span>{down}</span></span>'
+                f'<span class="cv-reply{" has" if n else ""}">{BUBBLE}<span>{n}</span></span></div>')
+    rows = "".join(f'<a class="cv-mine" href="mock_comments_thread.html"><small>{esc(w)}</small><b>{esc(t)}</b>{stat(t, n)}</a>' for w, t, n in mine)
+    return (f'<div class="cv-full comments" data-win="profile">{bar("내 프로필", close_href="mock_comments_member.html", back=True)}<div class="cv-full-body">'
+            f'<div class="cv-prof"><div class="cv-big-av"><img src="{ava_src(ME_AVA)}" alt="" width="56" height="56"></div><div class="cv-prof-name">{ME}</div>'
+            '<button class="cv-edit" type="button" data-pedit>프로필 편집</button></div>'
+            + (f'<p class="cv-prof-intro">{esc(intro)}</p>' if intro else "")
+            + f'<div class="cv-mine-h">내가 쓴 글 {len(mine)}</div>{rows}'
             + dk.excl_note("내 프로필은 나만 볼 수 있습니다.", margin="14px 0 0") + '</div></div>')
 
 
@@ -1081,6 +1089,7 @@ qa('[data-rq]').forEach(function(b){b.addEventListener('click',rPick);});
 if(ta){ta.addEventListener('input',function(){ta.setAttribute('placeholder','');});   /* 답글 칸 = `답글을 남겨 보세요` 를 누르면 안내가 보이고, 쓰기 시작하거나 스티커를 넣으면 지움(11-29) */
 ta.addEventListener('input',function(){q('[data-count]').textContent=ta.value.length+' / 2000';send.disabled=!ta.value.trim()&&!REDIT;err.hidden=true;});
 send.addEventListener('click',function(){if(REDIT){rEditSave();return;}if(BAD.test(ta.value)){err.hidden=false;return;}say('등록했습니다.','ok');});}
+var pe=q('[data-pedit]');if(pe)pe.addEventListener('click',function(){var ps=q('[data-win="pset"]');if(ps)document.body.appendChild(ps);openWin('pset');var n=q('[data-pnick]'),it=q('[data-pintro]'),pi=q('.cv-prof-intro');if(n){n.value=__ME__;n.dispatchEvent(new Event('input'));}if(it){it.value=pi?pi.textContent:'';it.dispatchEvent(new Event('input'));}var h=q('[data-phint]');if(h)h.hidden=true;});   /* 프로필 편집 = 지금 별명 · 소개를 채운 프로필 설정 창(11-29) */
 qa('[data-go]').forEach(function(b){b.addEventListener('click',function(){qa('[data-win]').forEach(function(w){w.hidden=true;});openWin(b.getAttribute('data-go'));if(b.getAttribute('data-go')==='pset')roll();});});
 qa('[data-tool]').forEach(function(b){b.addEventListener('click',function(){var k=b.getAttribute('data-tool');qa('[data-panel]').forEach(function(p){p.hidden=p.getAttribute('data-panel')!==k||!p.hidden;});qa('[data-tool]').forEach(function(x){x.classList.toggle('is-on',x===b&&!q('[data-panel="'+k+'"]').hidden);});});});
 function attach(kind,html){var a=q('[data-att="'+kind+'"]');q('[data-att-body]',a).innerHTML=html;a.hidden=false;qa('[data-panel]').forEach(function(p){p.hidden=true;});qa('[data-tool]').forEach(function(x){x.classList.remove('is-on');});if(window.cvChk)cvChk();}
@@ -1776,7 +1785,7 @@ def build_cc(name, base, cmts, total, page_link="", page=None, member=True, firs
         print(f"[댓글] {os.path.basename(base)} 없음 → 시황 글 틀로 그림")
         base = BASE
     p = open(base, encoding="utf-8").read()
-    js = JS.replace("__NICK_A__", json.dumps(NICK_A, ensure_ascii=False)).replace("__NICK_B__", json.dumps(NICK_B, ensure_ascii=False)).replace("__RLEFT__", str(REACT_LEFT)).replace("__TOAST_PX__", json.dumps({k: round(80 * (100 - p) / 100) for p, ks in STK_SHRINK.items() for k in ks})).replace("__STK_MAX__", str(STK_MAX))
+    js = JS.replace("__NICK_A__", json.dumps(NICK_A, ensure_ascii=False)).replace("__NICK_B__", json.dumps(NICK_B, ensure_ascii=False)).replace("__RLEFT__", str(REACT_LEFT)).replace("__TOAST_PX__", json.dumps({k: round(80 * (100 - p) / 100) for p, ks in STK_SHRINK.items() for k in ks})).replace("__STK_MAX__", str(STK_MAX)).replace("__ME__", json.dumps(ME, ensure_ascii=False))
     if page:
         title, back, kind = page
         p = re.sub(r'(<h3 class="post-title">)[^<]*(</h3>)', lambda m: m.group(1) + esc(title) + m.group(2), p, count=1)
@@ -1793,7 +1802,7 @@ def build_cc(name, base, cmts, total, page_link="", page=None, member=True, firs
         if demo:
             p = re.sub(r"<body", f'<body data-demo="{demo}"', p, count=1)
         p = p.replace("</body>", fab + windows(member, first)
-                      + (profile_page() if demo == "profile" else "") + js + "</body>", 1)
+                      + (profile_page() if demo == "profile" else profile_page("") if demo == "profile-nointro" else "") + js + "</body>", 1)
     else:
         nav = '<p class="post-nav">'
         i = p.index(nav) + len(nav)
@@ -1905,6 +1914,7 @@ def main():
     build_rules("mock_comments_rules.html")   # 운영 원칙 페이지(11-29)
     toast_gallery()   # 알림창 모음(11-29)
     build("mock_comments_profile.html", demo="profile")
+    build("mock_comments_profile-nointro.html", demo="profile-nointro")   # 소개를 비워 둔 사람(11-29 사용자 물음)
     build_chars("mock_comments_characters.html")
     build_cc("mock_comments_cards.html", STOCK_BASE, STOCK_CMTS, STOCK_TOTAL, "mock_comments_page-stock.html")
     build_cc("mock_comments_card-one.html", BASE, [ONE_CMT], 1, "mock_comments_page.html")
