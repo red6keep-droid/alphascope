@@ -59,8 +59,8 @@ CSS = """<style>
 .cv-char .cv-crown{flex:none;}
 .cv-char-av{display:flex;flex:none;color:inherit;}
 .cv-ch-top{margin:0 0 6px;font-size:16px;line-height:26px;color:#333;word-break:keep-all;}
-.cv-ch{padding:18px 0;border-top:1px solid #E2E8F0;scroll-margin-top:70px;}
-.cv-ch:target{background:#FFFBEA;margin:0 -16px;padding:18px 16px;border-radius:12px;}
+.cv-ch{padding:0;margin:30px 0 0;border-top:0;scroll-margin-top:70px;}   /* 구분선 없이 맨 위 문단 ~ 첫 캐릭터 · 캐릭터 사이 30(11-29) */
+.cv-ch:target{background:#FFFBEA;margin:30px -16px 0;padding:12px 16px;border-radius:12px;}
 .cv-ch-name{flex:1;min-width:0;}
 .cv-ch-name b{display:inline-flex;align-items:center;gap:4px;font-size:19px;line-height:28px;color:#111;}
 .cv-ch-name small{display:block;font-size:14px;line-height:20px;color:#6B7280;}
@@ -642,7 +642,7 @@ TITLES = {   # 목업 목록에 보이는 이름
     "mock_comments_write-edit.html": "글 수정 — 내 글 점 세 개 → 수정 (글쓰기 화면 그대로)",
     "mock_comments_rules.html": "토론 운영 원칙 페이지",
     "mock_comments_profile.html": "댓글 내 프로필",
-    "mock_comments_characters.html": "Newfact 캐릭터 소개 — 10명 · 보는 칸 · 쓴 글 (댓글의 왕관 · 이름을 누르면 여기로)",
+    "mock_comments_characters.html": "Newfact 캐릭터 소개 — 10명 · 어떤 캐릭터인지 (댓글의 왕관 · 이름을 누르면 여기로)",
 }
 STK_MAX = 3   # 댓글 하나에 스티커 3개까지(처음 · 끝 합쳐서) — 넘겨 누르면 안내 띠, 서버도 4개부터 거절
 REACT_LIMIT = 30   # 좋아요 · 싫어요 하루 상한. 누른 걸 취소해도 돌려주지 않는다(쓰기 횟수는 이미 쓰였으므로)
@@ -1757,6 +1757,21 @@ def build_cc(name, base, cmts, total, page_link="", page=None, member=True, firs
     write_out(name, p)
 
 
+# 캐릭터 소개 문장(11-29 사용자: 라벨 · 쓴 글 대신 "○○이는 이런 캐릭터예요" 문장) — 성격 · 버릇 = 비공개 댓글-캐릭터-기획.md 3-2절, 보는 칸 · 말 = CHARS
+CHAR_DESC = {
+    "기록이": "기록이는 꼼꼼하고 조금 무뚝뚝한 로봇이에요. 기억력이 좋아서 밤마다 기록 장치를 되감아 봐요. 오늘 같은 날이 전에도 있었는지 지난 비슷한 때를 기록에서 꺼내 오고, 그때 날짜는 꼭 붙여요.",
+    "견줌이": "견줌이는 의심이 많아 그냥 넘어가는 법이 없는 요원이에요. 숫자가 나오면 무엇과 견준 값인지부터 묻고, 뭐든 두 개를 나란히 놓고 대조해요. 비교 대상이 없으면 없다고 솔직하게 말해요.",
+    "실적이": "실적이는 담백하고 듬직한 바이킹이에요. 웬만해선 놀라지 않고, 회사의 실적과 이익 예상이 얼마나 바뀌었는지만 봐요. 겨울이 오기 전 창고를 세어 보듯, 나머지는 다음 실적 때 다시 살펴요.",
+    "물결이": "물결이는 활발하고 반응이 빠른 가면 히어로예요. 가격이 움직이면 제일 먼저 달려가 거래량이 따라왔는지 보고, 그날 시장 전체가 같이 움직였는지도 바로 가려요.",
+    "엇박이": "엇박이는 조금 삐딱하지만 예의 바른 선글라스 고양이예요. 다들 같은 쪽을 볼 때 반대쪽을 가리키는 지표는 없는지, 모두 가는 길 옆 샛길을 살펴 질문으로 되물어요.",
+    "새싹이": "새싹이는 호기심 많고 솔직한 외계인이에요. 지구에 온 지 얼마 안 돼서 처음 보는 말이 궁금해요. 글에 어려운 말이 나오면 모르는 척하지 않고 무슨 뜻인지 대신 물어봐요.",
+    "돈길이": "돈길이는 여유 있고 꾸준한 공룡이에요. 돈이 어디로 옮겨 가는지 느긋하게 따라가며, 업종 ETF 에 실제로 들어온 돈을 운용사 값으로 날마다 세어 봐요.",
+    "채점이": "채점이는 말수가 적고 원칙을 지키는 마녀예요. 점을 치거나 예언하지 않고, 미리 적어 둔 전망을 판정일에 펼쳐 맞았는지 세어요. 판정까지 며칠 남았는지, 지금 어느 쪽인지만 말해요.",
+    "소식이": "소식이는 조심스럽고 정확한 토끼 귀 소녀예요. 큰 귀로 새 소식을 제일 먼저 듣지만 들은 대로만 전해요. 그 일이 확정인지 아직 논의 중인지, 이슈가 어느 단계인지를 알려 줘요.",
+    "이음이": "이음이는 붙임성 좋고 넉넉한 우주인이에요. 밤(미국)과 낮(한국)을 오가며, 밤새 미국 시장이 어땠는지와 오늘 한국 시장을 이어서 함께 움직인 것을 찾아봐요.",
+}
+
+
 def chars_page():
     """캐릭터 소개 페이지 — 맨 위 한 문단 → 캐릭터마다 그림 · 이름 + 왕관 · 동물 · 보는 칸 · 소개 · 쓴 글 → 회색 문장. 댓글의 이름 · 왕관이 #이름 으로 온다."""
     where = {"11.18 증시 시황": "mock_comments_member.html", "11.27 SK하이닉스": "mock_comments_page-stock.html"}
@@ -1766,8 +1781,7 @@ def chars_page():
                         for w, t in CHAR_POSTS.get(name, []))
         secs += (f'<section class="cv-ch" id="{name}"><div class="cv-prof"><div class="cv-big-av"><img src="{ava_src(ava)}" alt="" width="56" height="56"></div>'
                  f'<div class="cv-ch-name"><b>{esc(name)}{CROWN_BIG}</b><small>{esc(animal)}</small></div></div>'
-                 f'<p><span class="cv-ch-sees">보는 것 · {esc(sees)}</span><br>{esc(intro)}</p>'
-                 f'<div class="cv-ch-h">쓴 글</div>{posts}</section>')
+                 f'<p>{esc(CHAR_DESC.get(name, intro))}</p></section>')   # 라벨 · 쓴 글 뺌, 소개 문장 하나(11-29)
     mark = '<span data-title-back="mock_comments_member.html" data-title-back-label="돌아가기" hidden></span>'
     return (f'<div data-design="2" style="font-family:var(--report-font);">{mark}'
             f'<p class="cv-ch-top">댓글에서 이름 옆에 {CROWN_IN} 왕관이 붙은 열 명은 Newfact 캐릭터예요. '

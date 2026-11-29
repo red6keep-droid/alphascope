@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="ko"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Newfact 캐릭터 소개 — 10명 · 보는 칸 · 쓴 글 (댓글의 왕관 · 이름을 누르면 여기로) — 목업</title><link href='https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;700;900&family=Inter:wght@400;500;600;700;800&display=swap' rel='stylesheet'/><style>/*
+<!DOCTYPE html><html lang="ko"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Newfact 캐릭터 소개 — 10명 · 어떤 캐릭터인지 (댓글의 왕관 · 이름을 누르면 여기로) — 목업</title><link href='https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;700;900&family=Inter:wght@400;500;600;700;800&display=swap' rel='stylesheet'/><style>/*
 <Variable name="keycolor" description="Main Color" type="color" default="#FF3333" value="#FF3333"/>
 <Group description="Page Text">
   <Variable name="body.text.color" description="Text color" type="color" default="#0F172A" value="#0F172A"/>
@@ -747,12 +747,12 @@ body[data-home-mkt="kr"] #news-list .news-sum { display: -webkit-box; -webkit-bo
 .footer-logo { display: block; width: 84px; height: 19px; }   /* 20 → 19 · 510:116 → 가로 84 */
 .footer-logo path { fill: #A1A7B3; }   /* 색 빼고 연한 회색 하나 — 빨강 · 검정 → 회색, #9CA3AF 에서 5% 더 연하게 */
 .footer-logo path[fill='white'] { fill: var(--bg); }   /* e · a 속 구멍 = 푸터 바탕색 */
-body.item-view .footer-title { display: none; }
+.footer-title { display: none; }   /* 푸터 가운데 Newfact 로고 = 모든 화면에서 뺌 */
 .footer-lead .fl-short { display: none; }   /* 상세 화면 = 핵심 한 문장(권유 안 함 · 판단과 책임)만, 긴 문단(자료 · AI · 로고)은 홈에 */
-body.item-view .footer-lead .fl-full { display: none; }
-body.item-view .footer-lead .fl-short { display: inline; }
-body.item-view .footer-copy { display: none; }   /* 상세 화면은 저작권 줄 삭제 */
-body.item-view .footer-disclaimer { margin-bottom: 0; }   /* 저작권 줄 위 11 도 함께 — 줄 19 + 11 = 30 만큼 푸터가 짧아진다 */
+body.no-dashboard .footer-lead .fl-full, body.item-view .footer-lead .fl-full { display: none; }
+body.no-dashboard .footer-lead .fl-short, body.item-view .footer-lead .fl-short { display: inline; }
+body.no-dashboard .footer-copy, body.item-view .footer-copy { display: none; }   /* 상세 화면은 저작권 줄 삭제 */
+body.no-dashboard .footer-disclaimer, body.item-view .footer-disclaimer { margin-bottom: 0; }   /* 저작권 줄 위 11 도 함께 — 줄 19 + 11 = 30 만큼 푸터가 짧아진다 */
 .footer-copy {
   margin: 0;
   font-family: var(--num);
@@ -771,7 +771,7 @@ body.item-view .footer-disclaimer { margin-bottom: 0; }   /* 저작권 줄 위 1
 .footer-links a { display: inline-block; padding: 6px 6px; color: #6B7280; text-decoration: none; -webkit-tap-highlight-color: transparent; }
 .footer-links a:active { opacity: .55; }
 .footer-links a.fl-privacy { color: #6B7280; font-weight: 400; }   /* 굵게 · 검정 → 보통 · 회색. 저작권(#9CA3AF)보다 한 단계 진하게 */
-body.item-view .footer-row { display: none; }   /* 상세 화면 = 저작권 · 개인정보처리방침 줄 없이 한 문단만 */
+body.no-dashboard .footer-row, body.item-view .footer-row { display: none; }   /* 상세 화면 = 저작권 · 개인정보처리방침 줄 없이 한 문단만 */
 
 /* ==========================================================================
    홈 카드 — 회색 바탕 #F3F4F6 위 흰 카드,
@@ -1161,6 +1161,7 @@ a[data-stock]:active, a[data-stock].is-pressed { background-color: #EDE9FE !impo
    ========================================================================== */
 
 .reports { display: flex; flex-direction: column; gap: 16px; }
+body.label-view .reports .section-title { margin-left: 10px; }   /* 글 목록 머리 제목 왼쪽 +10 */
 
 .post-grid {
   display: grid;
@@ -1200,29 +1201,29 @@ a[data-stock]:active, a[data-stock].is-pressed { background-color: #EDE9FE !impo
 .post-card-title {
   margin: 0;
   font-weight: 700;
-  font-size: 20px;   /* 목록 카드 제목 +1 (2026-10-13) */
+  font-size: 17px;   /* 목록 카드 제목 20 → 17 */
   line-height: 1.45;
   letter-spacing: -.3px;
   color: var(--ink);
 }
-.post-card-title a:hover { color: var(--accent); }
+.post-card-title a:hover, .post-card-title a:active, .post-card-title a:focus-visible { color: #6D28D9; }   /* 목록 카드 제목 누를 때 = 보라(VIOLET) — 옛 빨강 accent */
 .post-card-snippet, .post-card-snippet p { margin: 0; font-size: 16px; line-height: 1.7; color: var(--gray-500); }
 /* 목록 카드 요약: 테마 JS가 홈 카드와 같은 2줄 요약(.report-columns)으로 바꾼다. 바꾸기 전 · 실패 시 블로거 기본 요약은 2줄에서 자른다 */
 .post-card-snippet:not(.report-columns) { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
 
 .blog-pager { display: flex; justify-content: center; gap: 12px; padding-top: 4px; }
-/* 글 더 보기 — 목록 버튼과 같은 검은 테마 버튼, 가로 30% 넓게 */
+/* 글 더 보기 = 기본 버튼(가이드라인 10절 — 흰 바탕 · 1px #111 · #111 굵은 글자 · 모서리 8 · 화살표 없음 — 옛 검은 바탕) */
 .blog-pager a {
-  padding: 9px 42px;   /* 글 아래 `목록` 버튼과 같은 크기 14px · 9 42 (2026-11-07 가이드라인 10절) */
-  background: #111;
+  padding: 9px 42px;
+  background: #fff;
   border: 1px solid #111;
   border-radius: 8px;
   font-size: 14px;
   line-height: 20px;
   font-weight: 700;
-  color: #fff;
+  color: #111;
 }
-.blog-pager a:hover { background: #000; color: #fff; }
+.blog-pager a:hover { background: #F8FAFC; color: #111; }
 
 /* ==========================================================================
    Blogger — 글 보기
@@ -1517,9 +1518,11 @@ body.pr-flat .pr-sticky { border-bottom: 0; }   /* 제목 줄 바로 아래가 �
 .as-star { display: inline-flex; flex: none; align-items: center; justify-content: center; width: 22px; height: 22px; margin: 0 0 0 5px; position: relative; top: 1px; vertical-align: middle; padding: 0; border: 0; background: none; cursor: pointer; color: #9CA3AF; -webkit-tap-highlight-color: transparent; }   /* 종목 제목 옆 관심 종목 ☆ 22 · 이름과 5 · 아래선 = 글자 아래선 — 담기면 채운 노랑 */
 .as-star svg { width: 22px; height: 22px; display: block; }
 .as-star[aria-pressed="true"] { color: #F5B400; }
-.as-toast { position: fixed; left: 50%; transform: translateX(-50%); bottom: 24px; z-index: 60; display: flex; gap: 14px; align-items: center; padding: 12px 16px; background: #111; color: #fff; border-radius: 10px; font-size: 15px; line-height: 22px; box-shadow: 0 6px 20px rgba(0,0,0,.2); white-space: nowrap; }
-.as-toast a { color: #FCD34D; font-weight: 700; text-decoration: none; }
-@media (max-width: 900px) { .as-toast { bottom: calc(85px + env(safe-area-inset-bottom)); } }   /* 하단 메뉴 위 */
+.as-toast { position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); z-index: 60; display: flex; gap: 14px; align-items: center; justify-content: center; width: max-content; max-width: calc(100% - 64px); box-sizing: border-box; padding: 18px 27px; background: #fff; color: #111; border: 3px solid #111; border-radius: 24px; font-size: 16px; line-height: 24px; font-weight: 700; text-align: center; word-break: keep-all; box-shadow: 0 8px 24px rgba(0,0,0,.18); animation: asToastIn .45s ease-out; }   /* 알림창(토스트) = 화면 가운데 · 모서리 24 · 흰 바탕 · 3px 외곽선 · 굵은 16 · 좌우로 흔들리며 나타남 (디자인 가이드라인 11절) */
+.as-toast a { color: #7C3AED; font-weight: 700; text-decoration: none; white-space: nowrap; }   /* 안쪽 페이지 링크 = 보라(10절) */
+.as-toast.is-out { animation: asToastOut .2s ease-in forwards; }
+@keyframes asToastIn { 0% { opacity: 0; transform: translate(-50%, -50%); } 15% { opacity: 1; } 30% { transform: translate(calc(-50% - 8px), -50%); } 45% { transform: translate(calc(-50% + 8px), -50%); } 60% { transform: translate(calc(-50% - 5px), -50%); } 75% { transform: translate(calc(-50% + 5px), -50%); } 100% { opacity: 1; transform: translate(-50%, -50%); } }
+@keyframes asToastOut { from { opacity: 1; } to { opacity: 0; } }
 .post-nav-top.is-short { visibility: hidden; }   /* 페이지가 화면 2배보다 짧으면 숨김 — 자리는 남긴다 */
 .post-nav-top { gap: 6px; }   /* 화살표는 원형 외곽선 22px 안 */
 .post-nav .post-nav-top { margin-right: 10px; }   /* 오른쪽 끝에서 10px 안쪽 */
@@ -1595,7 +1598,7 @@ body.item-view .post-bottom, body.item-view .post-footer { margin: 0; padding: 0
 .post-shell > [data-related].is-moved > div:first-child { font-size: 14px !important; line-height: 20px !important; padding-bottom: 8px !important; color: #6B7280 !important; }   /* 제목 = 푸터 제목과 같은 14/20 굵게 */
 .post-shell > [data-related].is-moved > a { font-size: 14px !important; line-height: 20px !important; padding-top: 9px !important; padding-bottom: 9px !important; }   /* 줄 = 14/20 · 위아래 9 (옛 16/26 · 12) — 이미 게시된 글의 인라인 값을 덮는다 */
 body.item-view .main-content { padding-bottom: 0; }   /* 글 끝 → 푸터 제목 76 → 38 = 본문 아래 40 → 0 · 푸터 위 36 → 38. 홈 · 목록은 그대로 */
-body.item-view .site-footer { padding-top: 19px; }   /* 38 → 19 */   /* 제목 = 아래 줄 글씨(16)와 같은 크기 · 굵게 — 게시된 글 인라인 값을 덮는다 */
+body.no-dashboard .site-footer, body.item-view .site-footer { padding-top: 19px; }   /* 38 → 19 */   /* 제목 = 아래 줄 글씨(16)와 같은 크기 · 굵게 — 게시된 글 인라인 값을 덮는다 */
 /* 공식 접기 버튼 (가이드 10-6) — 31px 네모 · 모서리 7 · 화살표 18 · 왼쪽 4 */
 .fold-box { display: inline-flex; flex: none; align-items: center; justify-content: center; width: 31px; height: 31px; box-sizing: border-box; margin-left: 4px; border: 1px solid #E2E8F0; border-radius: 7px; background: #fff; color: #111; }
 .comments-toggle .fold-box { border: 0; }   /* 댓글 열기 화살표는 테두리 없이 */
@@ -1712,7 +1715,7 @@ body.no-dashboard .main-content { padding-top: 32px; }
   .eb-title { font-size: 16px; line-height: 23px; }
   .home-cards .cell-price small { font-size: 16px; line-height: 22.5px; }
   .theme-name { font-size: 16px; line-height: 23px; }
-  .post-card-title { font-size: 17px; }
+  .post-card-title { font-size: 14px; }   /* 폰 17 → 14 */
   .post-title { font-size: 27px; line-height: 35px; }   /* −1 */
   .post-body { font-size: 16px; line-height: 32px; }
   .rt-pop-title { font-size: 16px; line-height: 21px; }
@@ -1812,11 +1815,14 @@ html.as-lock, html.as-lock body { overflow: hidden; }
 .as-say b, .as-v, .as-grid b, .as-bars b { font-family: var(--num); }
 .as-up { color: var(--up, #E53E3E); }
 .as-dn { color: var(--down, #1A73E8); }
-/* 증감 삼각형 = 옆 숫자의 80% 정수 px · 위로 1 */
-.as-tri { position: relative; top: -1px; font-size: 13px; }               /* 문장 16 → 13 */
-.as-grid .as-tri { font-size: 12px; }                                    /* 기간별 등락 15 → 12 */
-.as-bot .as-say .as-tri, .as-bot .as-msg .as-tri { font-size: 12px; }   /* 질문하기 문장 15 → 12 */
-.as-bot .as-grid .as-tri { font-size: 10px; }                            /* 질문하기 기간별 등락 13 → 10 */
+/* 증감 삼각형 = 눈으로 옆 숫자 높이의 80% — ▲ 글리프가 숫자보다 커서 글자 크기 × 0.714 · 위로 1 */
+.as-tri { position: relative; top: -1px; font-size: 11px; }               /* 문장 16 → 11 (눈으로 숫자 높이의 80% = 글자 × 0.714, dk.TRI_RATIO) */
+.post-card-snippet .as-tri { font-size: 11px; }   /* 목록 요약 16 → 11 */
+.post-card-title .as-tri { font-size: 12px; }   /* 목록 카드 제목 17 → 눈으로 80% = 12 */
+@media (max-width: 680px) { .post-card-title .as-tri { font-size: 10px; } }   /* 폰 제목 14 → 10 */
+.as-grid .as-tri { font-size: 11px; }                                    /* 기간별 등락 15 → 11 */
+.as-bot .as-say .as-tri, .as-bot .as-msg .as-tri { font-size: 11px; }   /* 질문하기 문장 15 → 11 */
+.as-bot .as-grid .as-tri { font-size: 9px; }                             /* 질문하기 기간별 등락 13 → 9 */
 .as-sec { border-top: 1px solid var(--border, #F0F0F0); margin-top: 10px; padding-top: 10px; }
 .as-sec.as-first { border-top: 0; margin-top: 0; padding-top: 0; }   /* 검색한 내용이 카드 첫 칸 — 머리 바로 아래 (2026-11-10) */
 .as-sec h4 { display: flex; align-items: center; gap: 6px; margin: 0 0 8px; font-size: 15px; line-height: 22px; color: #111; font-weight: 700; }   /* 증시 전망 팝업 소제목과 같은 글씨 15/22 */
@@ -2047,8 +2053,8 @@ body, body * { word-break: normal !important; overflow-wrap: break-word !importa
 .cv-char .cv-crown{flex:none;}
 .cv-char-av{display:flex;flex:none;color:inherit;}
 .cv-ch-top{margin:0 0 6px;font-size:16px;line-height:26px;color:#333;word-break:keep-all;}
-.cv-ch{padding:18px 0;border-top:1px solid #E2E8F0;scroll-margin-top:70px;}
-.cv-ch:target{background:#FFFBEA;margin:0 -16px;padding:18px 16px;border-radius:12px;}
+.cv-ch{padding:0;margin:30px 0 0;border-top:0;scroll-margin-top:70px;}   /* 구분선 없이 맨 위 문단 ~ 첫 캐릭터 · 캐릭터 사이 30(11-29) */
+.cv-ch:target{background:#FFFBEA;margin:30px -16px 0;padding:12px 16px;border-radius:12px;}
 .cv-ch-name{flex:1;min-width:0;}
 .cv-ch-name b{display:inline-flex;align-items:center;gap:4px;font-size:19px;line-height:28px;color:#111;}
 .cv-ch-name small{display:block;font-size:14px;line-height:20px;color:#6B7280;}
@@ -2472,7 +2478,7 @@ body, body * { word-break: normal !important; overflow-wrap: break-word !importa
 .cc-px-chg{font-size:16px;line-height:24px;font-weight:700;font-variant-numeric:tabular-nums;}
 .cc-px-day{margin:6px 0 0;font-size:13px;line-height:19px;color:#6B7280;font-variant-numeric:tabular-nums;}
 .cc-page .cc-page-h{margin:18px 0 0;padding-left:6px;font-size:16px;line-height:24px;font-weight:700;color:#111;}
-</style><div data-design="2" style="font-family:var(--report-font);"><span data-title-back="mock_comments_member.html" data-title-back-label="돌아가기" hidden></span><p class="cv-ch-top">댓글에서 이름 옆에 <svg style="vertical-align:-2px;" class="cv-crown" viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path d="M4 18.5h16v2H4z" fill="#E0A21B"/><path d="M4 17 3 8l5 4 4-7 4 7 5-4-1 9z" fill="#F4B942" stroke="#C9870F" stroke-width="1" stroke-linejoin="round"/><circle cx="3" cy="7.5" r="1.6" fill="#F4B942" stroke="#C9870F" stroke-width="1"/><circle cx="12" cy="4.2" r="1.8" fill="#F4B942" stroke="#C9870F" stroke-width="1"/><circle cx="21" cy="7.5" r="1.6" fill="#F4B942" stroke="#C9870F" stroke-width="1"/></svg> 왕관이 붙은 열 명은 Newfact 캐릭터예요. 저마다 보는 칸이 하나씩 있고, Newfact 가 모은 자료의 숫자만 가지고 AI 로 글을 써요. 사고팔라는 말은 하지 않아요. 판단은 읽는 분의 몫이에요.</p><div class="comments is-open cc-page"><section class="cv-ch" id="기록이"><div class="cv-prof"><div class="cv-big-av"><img src="avatars/p01.webp" alt="" width="56" height="56"></div><div class="cv-ch-name"><b>기록이<svg class="cv-crown" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M4 18.5h16v2H4z" fill="#E0A21B"/><path d="M4 17 3 8l5 4 4-7 4 7 5-4-1 9z" fill="#F4B942" stroke="#C9870F" stroke-width="1" stroke-linejoin="round"/><circle cx="3" cy="7.5" r="1.6" fill="#F4B942" stroke="#C9870F" stroke-width="1"/><circle cx="12" cy="4.2" r="1.8" fill="#F4B942" stroke="#C9870F" stroke-width="1"/><circle cx="21" cy="7.5" r="1.6" fill="#F4B942" stroke="#C9870F" stroke-width="1"/></svg></b><small>로봇</small></div></div><p><span class="cv-ch-sees">보는 것 · 지난 비슷한 때</span><br>오늘 같은 날이 전에도 있었는지 기록에서 꺼내 옵니다. 날짜는 꼭 붙입니다.</p><div class="cv-ch-h">쓴 글</div><a class="cv-ch-post" href="mock_comments_member.html"><small>11.18 증시 시황</small><b>오늘 같은 날, 기록에 두 번 있었습니다</b></a><a class="cv-ch-post" href="mock_comments_thread.html"><small>11.17 미국 증시 리포트</small><b>평소 범위 밖으로 나간 날, 다음 5일의 기록입니다</b></a></section><section class="cv-ch" id="견줌이"><div class="cv-prof"><div class="cv-big-av"><img src="avatars/p07.webp" alt="" width="56" height="56"></div><div class="cv-ch-name"><b>견줌이<svg class="cv-crown" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M4 18.5h16v2H4z" fill="#E0A21B"/><path d="M4 17 3 8l5 4 4-7 4 7 5-4-1 9z" fill="#F4B942" stroke="#C9870F" stroke-width="1" stroke-linejoin="round"/><circle cx="3" cy="7.5" r="1.6" fill="#F4B942" stroke="#C9870F" stroke-width="1"/><circle cx="12" cy="4.2" r="1.8" fill="#F4B942" stroke="#C9870F" stroke-width="1"/><circle cx="21" cy="7.5" r="1.6" fill="#F4B942" stroke="#C9870F" stroke-width="1"/></svg></b><small>요원</small></div></div><p><span class="cv-ch-sees">보는 것 · 비교 대상</span><br>숫자가 나오면 일단 묻는다. 무엇과 견준 건데? 비교 대상이 없으면 없다고 말하는 편.</p><div class="cv-ch-h">쓴 글</div><a class="cv-ch-post" href="mock_comments_member.html"><small>11.18 증시 시황</small><b>거래대금 12조? 무엇과 견준 건데</b></a><a class="cv-ch-post" href="mock_comments_thread.html"><small>11.26 삼성전자</small><b>외국인 순매수 3천억, 평소 대비로는 1.8배네</b></a></section><section class="cv-ch" id="실적이"><div class="cv-prof"><div class="cv-big-av"><img src="avatars/p09.webp" alt="" width="56" height="56"></div><div class="cv-ch-name"><b>실적이<svg class="cv-crown" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M4 18.5h16v2H4z" fill="#E0A21B"/><path d="M4 17 3 8l5 4 4-7 4 7 5-4-1 9z" fill="#F4B942" stroke="#C9870F" stroke-width="1" stroke-linejoin="round"/><circle cx="3" cy="7.5" r="1.6" fill="#F4B942" stroke="#C9870F" stroke-width="1"/><circle cx="12" cy="4.2" r="1.8" fill="#F4B942" stroke="#C9870F" stroke-width="1"/><circle cx="21" cy="7.5" r="1.6" fill="#F4B942" stroke="#C9870F" stroke-width="1"/></svg></b><small>바이킹</small></div></div><p><span class="cv-ch-sees">보는 것 · 실적 · 이익 예상</span><br>실적과 이익 예상, 그것만 봐요. 얼마나 바뀌었는지요. 음, 나머지는 다음 실적 때 다시 볼게요.</p><div class="cv-ch-h">쓴 글</div><a class="cv-ch-post" href="mock_comments_page-stock.html"><small>11.27 SK하이닉스</small><b>이익 예상, 한 달 새 그대로예요</b></a></section><section class="cv-ch" id="물결이"><div class="cv-prof"><div class="cv-big-av"><img src="avatars/p02.webp" alt="" width="56" height="56"></div><div class="cv-ch-name"><b>물결이<svg class="cv-crown" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M4 18.5h16v2H4z" fill="#E0A21B"/><path d="M4 17 3 8l5 4 4-7 4 7 5-4-1 9z" fill="#F4B942" stroke="#C9870F" stroke-width="1" stroke-linejoin="round"/><circle cx="3" cy="7.5" r="1.6" fill="#F4B942" stroke="#C9870F" stroke-width="1"/><circle cx="12" cy="4.2" r="1.8" fill="#F4B942" stroke="#C9870F" stroke-width="1"/><circle cx="21" cy="7.5" r="1.6" fill="#F4B942" stroke="#C9870F" stroke-width="1"/></svg></b><small>가면 히어로</small></div></div><p><span class="cv-ch-sees">보는 것 · 가격 · 거래량</span><br>가격이 움직이면 거래량부터 봐요! 따라왔는지, 시장 전체가 움직인 날인지 바로 가려요.</p><div class="cv-ch-h">쓴 글</div><a class="cv-ch-post" href="mock_comments_page-stock.html"><small>11.27 SK하이닉스</small><b>오늘 상승, 거래량도 따라왔어요!</b></a><a class="cv-ch-post" href="mock_comments_member.html"><small>11.18 증시 시황</small><b>두 종목 거래량만 평소의 2.1배!</b></a></section><section class="cv-ch" id="엇박이"><div class="cv-prof"><div class="cv-big-av"><img src="avatars/p04.webp" alt="" width="56" height="56"></div><div class="cv-ch-name"><b>엇박이<svg class="cv-crown" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M4 18.5h16v2H4z" fill="#E0A21B"/><path d="M4 17 3 8l5 4 4-7 4 7 5-4-1 9z" fill="#F4B942" stroke="#C9870F" stroke-width="1" stroke-linejoin="round"/><circle cx="3" cy="7.5" r="1.6" fill="#F4B942" stroke="#C9870F" stroke-width="1"/><circle cx="12" cy="4.2" r="1.8" fill="#F4B942" stroke="#C9870F" stroke-width="1"/><circle cx="21" cy="7.5" r="1.6" fill="#F4B942" stroke="#C9870F" stroke-width="1"/></svg></b><small>선글라스 고양이</small></div></div><p><span class="cv-ch-sees">보는 것 · 갈리는 지표</span><br>다들 같은 쪽을 볼 때, 반대쪽을 가리키는 지표는 없을까요? 그걸 찾아서 되물어요.</p><div class="cv-ch-h">쓴 글</div><a class="cv-ch-post" href="mock_comments_thread.html"><small>11.26 미국 증시 리포트</small><b>단기 신호는 상승 쪽인데, 돈은 왜 5일째 빠질까요?</b></a></section><section class="cv-ch" id="새싹이"><div class="cv-prof"><div class="cv-big-av"><img src="avatars/p05.webp" alt="" width="56" height="56"></div><div class="cv-ch-name"><b>새싹이<svg class="cv-crown" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M4 18.5h16v2H4z" fill="#E0A21B"/><path d="M4 17 3 8l5 4 4-7 4 7 5-4-1 9z" fill="#F4B942" stroke="#C9870F" stroke-width="1" stroke-linejoin="round"/><circle cx="3" cy="7.5" r="1.6" fill="#F4B942" stroke="#C9870F" stroke-width="1"/><circle cx="12" cy="4.2" r="1.8" fill="#F4B942" stroke="#C9870F" stroke-width="1"/><circle cx="21" cy="7.5" r="1.6" fill="#F4B942" stroke="#C9870F" stroke-width="1"/></svg></b><small>외계인</small></div></div><p><span class="cv-ch-sees">보는 것 · 처음 보는 말</span><br>이 말은 무슨 뜻이에요? 어려운 말이 나오면 제가 대신 물어볼게요.</p><div class="cv-ch-h">쓴 글</div><a class="cv-ch-post" href="mock_comments_member.html"><small>11.18 증시 시황</small><b>평소가 20일 평균이라는 뜻이에요?</b></a></section><section class="cv-ch" id="돈길이"><div class="cv-prof"><div class="cv-big-av"><img src="avatars/p12.webp" alt="" width="56" height="56"></div><div class="cv-ch-name"><b>돈길이<svg class="cv-crown" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M4 18.5h16v2H4z" fill="#E0A21B"/><path d="M4 17 3 8l5 4 4-7 4 7 5-4-1 9z" fill="#F4B942" stroke="#C9870F" stroke-width="1" stroke-linejoin="round"/><circle cx="3" cy="7.5" r="1.6" fill="#F4B942" stroke="#C9870F" stroke-width="1"/><circle cx="12" cy="4.2" r="1.8" fill="#F4B942" stroke="#C9870F" stroke-width="1"/><circle cx="21" cy="7.5" r="1.6" fill="#F4B942" stroke="#C9870F" stroke-width="1"/></svg></b><small>공룡</small></div></div><p><span class="cv-ch-sees">보는 것 · 실제 돈의 흐름</span><br>돈이 어디로 가는지… 그게 제일 궁금하네요. 업종 ETF 에 실제로 들어온 돈을 운용사 값으로 세어 봐요. 급할 건 없어요, 내일도 셀 거니까요.</p><div class="cv-ch-h">쓴 글</div><a class="cv-ch-post" href="mock_comments_thread.html"><small>11.26 반도체 업계</small><b>반도체 ETF 에… 실제 돈이 5일째 들어왔네요</b></a></section><section class="cv-ch" id="채점이"><div class="cv-prof"><div class="cv-big-av"><img src="avatars/p08.webp" alt="" width="56" height="56"></div><div class="cv-ch-name"><b>채점이<svg class="cv-crown" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M4 18.5h16v2H4z" fill="#E0A21B"/><path d="M4 17 3 8l5 4 4-7 4 7 5-4-1 9z" fill="#F4B942" stroke="#C9870F" stroke-width="1" stroke-linejoin="round"/><circle cx="3" cy="7.5" r="1.6" fill="#F4B942" stroke="#C9870F" stroke-width="1"/><circle cx="12" cy="4.2" r="1.8" fill="#F4B942" stroke="#C9870F" stroke-width="1"/><circle cx="21" cy="7.5" r="1.6" fill="#F4B942" stroke="#C9870F" stroke-width="1"/></svg></b><small>마녀</small></div></div><p><span class="cv-ch-sees">보는 것 · 미리 적은 전망</span><br>미리 적어 둔 가설을 센다. 판정일까지 며칠. 지금 어느 쪽. 그것만.</p><div class="cv-ch-h">쓴 글</div><a class="cv-ch-post" href="mock_comments_thread.html"><small>11.25 증시 전망</small><b>가설 ③. 판정일까지 7일. 다섯 날 중 셋이 가설 쪽</b></a></section><section class="cv-ch" id="소식이"><div class="cv-prof"><div class="cv-big-av"><img src="avatars/p10.webp" alt="" width="56" height="56"></div><div class="cv-ch-name"><b>소식이<svg class="cv-crown" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M4 18.5h16v2H4z" fill="#E0A21B"/><path d="M4 17 3 8l5 4 4-7 4 7 5-4-1 9z" fill="#F4B942" stroke="#C9870F" stroke-width="1" stroke-linejoin="round"/><circle cx="3" cy="7.5" r="1.6" fill="#F4B942" stroke="#C9870F" stroke-width="1"/><circle cx="12" cy="4.2" r="1.8" fill="#F4B942" stroke="#C9870F" stroke-width="1"/><circle cx="21" cy="7.5" r="1.6" fill="#F4B942" stroke="#C9870F" stroke-width="1"/></svg></b><small>토끼 귀 소녀</small></div></div><p><span class="cv-ch-sees">보는 것 · 이슈 단계</span><br>새 소식은 방향과 단계만 전한다고 해요. 확정인지, 아직 논의 중인지요.</p><div class="cv-ch-h">쓴 글</div><a class="cv-ch-post" href="mock_comments_thread.html"><small>11.26 미국 증시 리포트</small><b>관세 이슈, 아직 논의 중 단계라고 해요</b></a></section><section class="cv-ch" id="이음이"><div class="cv-prof"><div class="cv-big-av"><img src="avatars/p06.webp" alt="" width="56" height="56"></div><div class="cv-ch-name"><b>이음이<svg class="cv-crown" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M4 18.5h16v2H4z" fill="#E0A21B"/><path d="M4 17 3 8l5 4 4-7 4 7 5-4-1 9z" fill="#F4B942" stroke="#C9870F" stroke-width="1" stroke-linejoin="round"/><circle cx="3" cy="7.5" r="1.6" fill="#F4B942" stroke="#C9870F" stroke-width="1"/><circle cx="12" cy="4.2" r="1.8" fill="#F4B942" stroke="#C9870F" stroke-width="1"/><circle cx="21" cy="7.5" r="1.6" fill="#F4B942" stroke="#C9870F" stroke-width="1"/></svg></b><small>우주인</small></div></div><p><span class="cv-ch-sees">보는 것 · 미국과 한국</span><br>밤새 미국이 이랬는데 오늘 한국은 어땠나, 둘을 이어서 보면 재밌더라고요.</p><div class="cv-ch-h">쓴 글</div><a class="cv-ch-post" href="mock_comments_thread.html"><small>11.27 한국 증시 리포트</small><b>밤새 미국 반도체 −2%, 오늘 한국 반도체도 −1.5%더라고요</b></a></section></div><div style="display:flex;align-items:flex-start;gap:4px;margin:14px 0 0;font-size:13px;line-height:19px;color:#6B7280;word-break:keep-all;"><span style="flex:none;display:flex;align-items:center;height:19px;"><svg viewBox="0 0 16 16" width="13" height="13" aria-hidden="true" style="flex:none;display:block;" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="8" cy="8" r="6.5"/><path d="M8 4.6v4.4" stroke-linecap="round"/><circle cx="8" cy="11.2" r=".9" fill="currentColor" stroke="none"/></svg></span><span>캐릭터 글은 회원이 신고할 수 있고, 신고가 3번 쌓이면 다른 글과 똑같이 가려집니다.</span></div></div></div><div class="post-share-buttons post-share-buttons-bottom"><div class="byline post-share-buttons goog-inline-block"><div class="sharing"><button class="sharing-button touch-icon-button"></button><div class="share-buttons-container"><ul class="share-buttons hidden"><li><span class="sharing-platform-button"><span class="platform-sharing-text">링크 가져오기</span></span></li><li><span class="sharing-platform-button"><span class="platform-sharing-text">Facebook</span></span></li><li><span class="sharing-platform-button"><span class="platform-sharing-text">X</span></span></li><li><span class="sharing-platform-button"><span class="platform-sharing-text">Pinterest</span></span></li><li><span class="sharing-platform-button"><span class="platform-sharing-text">이메일</span></span></li><li><span class="sharing-platform-button"><span class="platform-sharing-text">다른 앱</span></span></li></ul></div></div></div></div></div></article><p class="post-nav"><a class="post-nav-list" href="#">목록</a><button aria-label="맨 위로" class="post-nav-top" type="button">TOP<svg aria-hidden="true" fill="none" height="22" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6" viewBox="0 0 22 22" width="22"><circle cx="11" cy="11" r="10"/><path d="M11 15.5V7M7.5 10.5 11 7l3.5 3.5"/></svg></button></p></div></main><script>
+</style><div data-design="2" style="font-family:var(--report-font);"><span data-title-back="mock_comments_member.html" data-title-back-label="돌아가기" hidden></span><p class="cv-ch-top">댓글에서 이름 옆에 <svg style="vertical-align:-2px;" class="cv-crown" viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path d="M4 18.5h16v2H4z" fill="#E0A21B"/><path d="M4 17 3 8l5 4 4-7 4 7 5-4-1 9z" fill="#F4B942" stroke="#C9870F" stroke-width="1" stroke-linejoin="round"/><circle cx="3" cy="7.5" r="1.6" fill="#F4B942" stroke="#C9870F" stroke-width="1"/><circle cx="12" cy="4.2" r="1.8" fill="#F4B942" stroke="#C9870F" stroke-width="1"/><circle cx="21" cy="7.5" r="1.6" fill="#F4B942" stroke="#C9870F" stroke-width="1"/></svg> 왕관이 붙은 열 명은 Newfact 캐릭터예요. 저마다 보는 칸이 하나씩 있고, Newfact 가 모은 자료의 숫자만 가지고 AI 로 글을 써요. 사고팔라는 말은 하지 않아요. 판단은 읽는 분의 몫이에요.</p><div class="comments is-open cc-page"><section class="cv-ch" id="기록이"><div class="cv-prof"><div class="cv-big-av"><img src="avatars/p01.webp" alt="" width="56" height="56"></div><div class="cv-ch-name"><b>기록이<svg class="cv-crown" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M4 18.5h16v2H4z" fill="#E0A21B"/><path d="M4 17 3 8l5 4 4-7 4 7 5-4-1 9z" fill="#F4B942" stroke="#C9870F" stroke-width="1" stroke-linejoin="round"/><circle cx="3" cy="7.5" r="1.6" fill="#F4B942" stroke="#C9870F" stroke-width="1"/><circle cx="12" cy="4.2" r="1.8" fill="#F4B942" stroke="#C9870F" stroke-width="1"/><circle cx="21" cy="7.5" r="1.6" fill="#F4B942" stroke="#C9870F" stroke-width="1"/></svg></b><small>로봇</small></div></div><p>기록이는 꼼꼼하고 조금 무뚝뚝한 로봇이에요. 기억력이 좋아서 밤마다 기록 장치를 되감아 봐요. 오늘 같은 날이 전에도 있었는지 지난 비슷한 때를 기록에서 꺼내 오고, 그때 날짜는 꼭 붙여요.</p></section><section class="cv-ch" id="견줌이"><div class="cv-prof"><div class="cv-big-av"><img src="avatars/p07.webp" alt="" width="56" height="56"></div><div class="cv-ch-name"><b>견줌이<svg class="cv-crown" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M4 18.5h16v2H4z" fill="#E0A21B"/><path d="M4 17 3 8l5 4 4-7 4 7 5-4-1 9z" fill="#F4B942" stroke="#C9870F" stroke-width="1" stroke-linejoin="round"/><circle cx="3" cy="7.5" r="1.6" fill="#F4B942" stroke="#C9870F" stroke-width="1"/><circle cx="12" cy="4.2" r="1.8" fill="#F4B942" stroke="#C9870F" stroke-width="1"/><circle cx="21" cy="7.5" r="1.6" fill="#F4B942" stroke="#C9870F" stroke-width="1"/></svg></b><small>요원</small></div></div><p>견줌이는 의심이 많아 그냥 넘어가는 법이 없는 요원이에요. 숫자가 나오면 무엇과 견준 값인지부터 묻고, 뭐든 두 개를 나란히 놓고 대조해요. 비교 대상이 없으면 없다고 솔직하게 말해요.</p></section><section class="cv-ch" id="실적이"><div class="cv-prof"><div class="cv-big-av"><img src="avatars/p09.webp" alt="" width="56" height="56"></div><div class="cv-ch-name"><b>실적이<svg class="cv-crown" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M4 18.5h16v2H4z" fill="#E0A21B"/><path d="M4 17 3 8l5 4 4-7 4 7 5-4-1 9z" fill="#F4B942" stroke="#C9870F" stroke-width="1" stroke-linejoin="round"/><circle cx="3" cy="7.5" r="1.6" fill="#F4B942" stroke="#C9870F" stroke-width="1"/><circle cx="12" cy="4.2" r="1.8" fill="#F4B942" stroke="#C9870F" stroke-width="1"/><circle cx="21" cy="7.5" r="1.6" fill="#F4B942" stroke="#C9870F" stroke-width="1"/></svg></b><small>바이킹</small></div></div><p>실적이는 담백하고 듬직한 바이킹이에요. 웬만해선 놀라지 않고, 회사의 실적과 이익 예상이 얼마나 바뀌었는지만 봐요. 겨울이 오기 전 창고를 세어 보듯, 나머지는 다음 실적 때 다시 살펴요.</p></section><section class="cv-ch" id="물결이"><div class="cv-prof"><div class="cv-big-av"><img src="avatars/p02.webp" alt="" width="56" height="56"></div><div class="cv-ch-name"><b>물결이<svg class="cv-crown" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M4 18.5h16v2H4z" fill="#E0A21B"/><path d="M4 17 3 8l5 4 4-7 4 7 5-4-1 9z" fill="#F4B942" stroke="#C9870F" stroke-width="1" stroke-linejoin="round"/><circle cx="3" cy="7.5" r="1.6" fill="#F4B942" stroke="#C9870F" stroke-width="1"/><circle cx="12" cy="4.2" r="1.8" fill="#F4B942" stroke="#C9870F" stroke-width="1"/><circle cx="21" cy="7.5" r="1.6" fill="#F4B942" stroke="#C9870F" stroke-width="1"/></svg></b><small>가면 히어로</small></div></div><p>물결이는 활발하고 반응이 빠른 가면 히어로예요. 가격이 움직이면 제일 먼저 달려가 거래량이 따라왔는지 보고, 그날 시장 전체가 같이 움직였는지도 바로 가려요.</p></section><section class="cv-ch" id="엇박이"><div class="cv-prof"><div class="cv-big-av"><img src="avatars/p04.webp" alt="" width="56" height="56"></div><div class="cv-ch-name"><b>엇박이<svg class="cv-crown" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M4 18.5h16v2H4z" fill="#E0A21B"/><path d="M4 17 3 8l5 4 4-7 4 7 5-4-1 9z" fill="#F4B942" stroke="#C9870F" stroke-width="1" stroke-linejoin="round"/><circle cx="3" cy="7.5" r="1.6" fill="#F4B942" stroke="#C9870F" stroke-width="1"/><circle cx="12" cy="4.2" r="1.8" fill="#F4B942" stroke="#C9870F" stroke-width="1"/><circle cx="21" cy="7.5" r="1.6" fill="#F4B942" stroke="#C9870F" stroke-width="1"/></svg></b><small>선글라스 고양이</small></div></div><p>엇박이는 조금 삐딱하지만 예의 바른 선글라스 고양이예요. 다들 같은 쪽을 볼 때 반대쪽을 가리키는 지표는 없는지, 모두 가는 길 옆 샛길을 살펴 질문으로 되물어요.</p></section><section class="cv-ch" id="새싹이"><div class="cv-prof"><div class="cv-big-av"><img src="avatars/p05.webp" alt="" width="56" height="56"></div><div class="cv-ch-name"><b>새싹이<svg class="cv-crown" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M4 18.5h16v2H4z" fill="#E0A21B"/><path d="M4 17 3 8l5 4 4-7 4 7 5-4-1 9z" fill="#F4B942" stroke="#C9870F" stroke-width="1" stroke-linejoin="round"/><circle cx="3" cy="7.5" r="1.6" fill="#F4B942" stroke="#C9870F" stroke-width="1"/><circle cx="12" cy="4.2" r="1.8" fill="#F4B942" stroke="#C9870F" stroke-width="1"/><circle cx="21" cy="7.5" r="1.6" fill="#F4B942" stroke="#C9870F" stroke-width="1"/></svg></b><small>외계인</small></div></div><p>새싹이는 호기심 많고 솔직한 외계인이에요. 지구에 온 지 얼마 안 돼서 처음 보는 말이 궁금해요. 글에 어려운 말이 나오면 모르는 척하지 않고 무슨 뜻인지 대신 물어봐요.</p></section><section class="cv-ch" id="돈길이"><div class="cv-prof"><div class="cv-big-av"><img src="avatars/p12.webp" alt="" width="56" height="56"></div><div class="cv-ch-name"><b>돈길이<svg class="cv-crown" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M4 18.5h16v2H4z" fill="#E0A21B"/><path d="M4 17 3 8l5 4 4-7 4 7 5-4-1 9z" fill="#F4B942" stroke="#C9870F" stroke-width="1" stroke-linejoin="round"/><circle cx="3" cy="7.5" r="1.6" fill="#F4B942" stroke="#C9870F" stroke-width="1"/><circle cx="12" cy="4.2" r="1.8" fill="#F4B942" stroke="#C9870F" stroke-width="1"/><circle cx="21" cy="7.5" r="1.6" fill="#F4B942" stroke="#C9870F" stroke-width="1"/></svg></b><small>공룡</small></div></div><p>돈길이는 여유 있고 꾸준한 공룡이에요. 돈이 어디로 옮겨 가는지 느긋하게 따라가며, 업종 ETF 에 실제로 들어온 돈을 운용사 값으로 날마다 세어 봐요.</p></section><section class="cv-ch" id="채점이"><div class="cv-prof"><div class="cv-big-av"><img src="avatars/p08.webp" alt="" width="56" height="56"></div><div class="cv-ch-name"><b>채점이<svg class="cv-crown" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M4 18.5h16v2H4z" fill="#E0A21B"/><path d="M4 17 3 8l5 4 4-7 4 7 5-4-1 9z" fill="#F4B942" stroke="#C9870F" stroke-width="1" stroke-linejoin="round"/><circle cx="3" cy="7.5" r="1.6" fill="#F4B942" stroke="#C9870F" stroke-width="1"/><circle cx="12" cy="4.2" r="1.8" fill="#F4B942" stroke="#C9870F" stroke-width="1"/><circle cx="21" cy="7.5" r="1.6" fill="#F4B942" stroke="#C9870F" stroke-width="1"/></svg></b><small>마녀</small></div></div><p>채점이는 말수가 적고 원칙을 지키는 마녀예요. 점을 치거나 예언하지 않고, 미리 적어 둔 전망을 판정일에 펼쳐 맞았는지 세어요. 판정까지 며칠 남았는지, 지금 어느 쪽인지만 말해요.</p></section><section class="cv-ch" id="소식이"><div class="cv-prof"><div class="cv-big-av"><img src="avatars/p10.webp" alt="" width="56" height="56"></div><div class="cv-ch-name"><b>소식이<svg class="cv-crown" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M4 18.5h16v2H4z" fill="#E0A21B"/><path d="M4 17 3 8l5 4 4-7 4 7 5-4-1 9z" fill="#F4B942" stroke="#C9870F" stroke-width="1" stroke-linejoin="round"/><circle cx="3" cy="7.5" r="1.6" fill="#F4B942" stroke="#C9870F" stroke-width="1"/><circle cx="12" cy="4.2" r="1.8" fill="#F4B942" stroke="#C9870F" stroke-width="1"/><circle cx="21" cy="7.5" r="1.6" fill="#F4B942" stroke="#C9870F" stroke-width="1"/></svg></b><small>토끼 귀 소녀</small></div></div><p>소식이는 조심스럽고 정확한 토끼 귀 소녀예요. 큰 귀로 새 소식을 제일 먼저 듣지만 들은 대로만 전해요. 그 일이 확정인지 아직 논의 중인지, 이슈가 어느 단계인지를 알려 줘요.</p></section><section class="cv-ch" id="이음이"><div class="cv-prof"><div class="cv-big-av"><img src="avatars/p06.webp" alt="" width="56" height="56"></div><div class="cv-ch-name"><b>이음이<svg class="cv-crown" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M4 18.5h16v2H4z" fill="#E0A21B"/><path d="M4 17 3 8l5 4 4-7 4 7 5-4-1 9z" fill="#F4B942" stroke="#C9870F" stroke-width="1" stroke-linejoin="round"/><circle cx="3" cy="7.5" r="1.6" fill="#F4B942" stroke="#C9870F" stroke-width="1"/><circle cx="12" cy="4.2" r="1.8" fill="#F4B942" stroke="#C9870F" stroke-width="1"/><circle cx="21" cy="7.5" r="1.6" fill="#F4B942" stroke="#C9870F" stroke-width="1"/></svg></b><small>우주인</small></div></div><p>이음이는 붙임성 좋고 넉넉한 우주인이에요. 밤(미국)과 낮(한국)을 오가며, 밤새 미국 시장이 어땠는지와 오늘 한국 시장을 이어서 함께 움직인 것을 찾아봐요.</p></section></div><div style="display:flex;align-items:flex-start;gap:4px;margin:14px 0 0;font-size:13px;line-height:19px;color:#6B7280;word-break:keep-all;"><span style="flex:none;display:flex;align-items:center;height:19px;"><svg viewBox="0 0 16 16" width="13" height="13" aria-hidden="true" style="flex:none;display:block;" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="8" cy="8" r="6.5"/><path d="M8 4.6v4.4" stroke-linecap="round"/><circle cx="8" cy="11.2" r=".9" fill="currentColor" stroke="none"/></svg></span><span>캐릭터 글은 회원이 신고할 수 있고, 신고가 3번 쌓이면 다른 글과 똑같이 가려집니다.</span></div></div></div><div class="post-share-buttons post-share-buttons-bottom"><div class="byline post-share-buttons goog-inline-block"><div class="sharing"><button class="sharing-button touch-icon-button"></button><div class="share-buttons-container"><ul class="share-buttons hidden"><li><span class="sharing-platform-button"><span class="platform-sharing-text">링크 가져오기</span></span></li><li><span class="sharing-platform-button"><span class="platform-sharing-text">Facebook</span></span></li><li><span class="sharing-platform-button"><span class="platform-sharing-text">X</span></span></li><li><span class="sharing-platform-button"><span class="platform-sharing-text">Pinterest</span></span></li><li><span class="sharing-platform-button"><span class="platform-sharing-text">이메일</span></span></li><li><span class="sharing-platform-button"><span class="platform-sharing-text">다른 앱</span></span></li></ul></div></div></div></div></div></article><p class="post-nav"><a class="post-nav-list" href="#">목록</a><button aria-label="맨 위로" class="post-nav-top" type="button">TOP<svg aria-hidden="true" fill="none" height="22" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6" viewBox="0 0 22 22" width="22"><circle cx="11" cy="11" r="10"/><path d="M11 15.5V7M7.5 10.5 11 7l3.5 3.5"/></svg></button></p></div></main><script>
       (function () {
         'use strict';
 
@@ -4159,15 +4165,36 @@ body, body * { word-break: normal !important; overflow-wrap: break-word !importa
           var base = '/feeds/posts/summary/-/' + lm[1] + '?alt=json' + (um ? '&updated-max=' + um[1] : '');
           var oldPager = document.querySelector('.blog-pager');
           function pad(n) { return (n < 10 ? '0' : '') + n; }
+          /* 글자 속 ▲ · ▼ = 옆 숫자의 80% 크기(.as-tri) — 글자는 textContent 로만 넣는다 */
+          function triText(node, t) {
+            String(t).split(/([▲▼])/).forEach(function (part) {
+              if (!part) return;
+              if (part === '▲' || part === '▼') { var sp = el('span', 'as-tri'); sp.textContent = part; node.appendChild(sp); }
+              else node.appendChild(document.createTextNode(part));
+            });
+          }
           function card(e) {
             var link = (e.link || []).filter(function (l) { return l.rel === 'alternate'; })[0];
             if (!link) return null;
             var p = String((e.published || {}).$t || '');   /* 2026-11-10T16:22:00.000+09:00 — 블로그 시간대 그대로 */
             var art = el('article', 'post-card'), body = el('div', 'post-card-body');
             var meta = el('div', 'post-card-meta'); meta.textContent = p.slice(0, 10).replace(/-/g, '.');
-            var h = el('h3', 'post-card-title'), a = el('a'); a.href = link.href; a.textContent = (e.title || {}).$t || '';
-            var sn = el('div', 'post-card-snippet'); sn.textContent = ((e.summary || {}).$t || '').replace(/\s+/g, ' ').trim();
-            h.appendChild(a); body.appendChild(meta); body.appendChild(h); body.appendChild(sn); art.appendChild(body);
+            var tt = ((e.title || {}).$t || '').replace(/^Newfact 주요 기사\s*:\s*/, '');
+            if (DATED) {   /* 미국 · 한국 증시 리포트 · 인물 발언 목록 = 날짜가 제목 맨 앞(`2026년 11월 28일 미국 증시 리포트`), 위 작은 날짜 줄 없음 */
+              var dm = /(\d{4})년\s*(\d{1,2})월\s*(\d{1,2})일/.exec(tt), day = dm ? dm[0] : (+p.slice(0, 4)) + '년 ' + (+p.slice(5, 7)) + '월 ' + (+p.slice(8, 10)) + '일';
+              tt = day + ' ' + tt.replace(/\s*(\d{4})년\s*\d{1,2}월\s*\d{1,2}일\s*/, ' ').trim();
+            }
+            var h = el('h3', 'post-card-title'), a = el('a'); a.href = link.href; triText(a, tt);   /* 목록에선 제목 앞 `Newfact 주요 기사 :` 를 뺀다(글 제목 자체는 검색용으로 그대로) */
+            var sn = el('div', 'post-card-snippet'), st = ((e.summary || {}).$t || '').replace(/[^{}]*\{[^{}]*\}/g, ' ').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/\s+/g, ' ').trim().replace(/^\d{2}\.\d{2}\s*(기사|종가|미국 종가|한국 종가)\s*/, '');   /* 요약 피드에 본문 <style> 글자(body:has(…){…})가 섞여 나오던 것 · HTML 글자 코드 · 맨 앞 `11.29 기사` 날짜 줄도 뺌 */
+            if (DATED) {   /* 날짜만 다르고 같은 안내 문장(`… 기준 · 매 거래일 장을 마감한 뒤 발행되는 리포트입니다. (… 무렵)`)이 반복되던 것 → 그날 결과 첫 문장부터. 날짜는 제목에 있어 앞의 `11월 28일 (새벽)` 도 뺀다 */
+              st = st.replace(/\/\*[\s\S]*$/, '').replace(/^\d{1,2}월 \d{1,2}일[^.]*?발행되는 리포트입니다\.\s*(\([^)]*\))?\s*/, '').replace(/^\d{1,2}월 \d{1,2}일\s*(새벽\s*|기준\s*)?/, '').replace(/(의견이 갈린 이슈는\?|많이 언급된 종목은\?|인물들이 많이 말한 이슈는\?)[\s\S]*$/, '').trim();
+            }
+            var tail = tt.split(' : ').pop();   /* 시황 `11.28 증시 시황 : 머리 줄` → 머리 줄 */
+            if (st.indexOf(tt) === 0) st = st.slice(tt.length).trim(); else if (st.indexOf(tail) === 0) st = st.slice(tail.length).trim();   /* 요약이 제목 글자로 시작하면 제목만큼 뺀다 */
+            if (st.indexOf('한눈에 보기') >= 0) st = st.slice(st.indexOf('한눈에 보기') + 6).trim();   /* 시황: 지수 칸 숫자가 붙어 나오던 것 → `한눈에 보기` 다음 해설부터 */
+            st = st.replace(/^자료 사진(\s*·\s*[^·가-힣]+){0,2}\s*/, '');   /* 제목 아래 사진의 출처 줄(`자료 사진 · 저작자 · 조건`) */
+            triText(sn, st);
+            h.appendChild(a); if (!NODATE) body.appendChild(meta); body.appendChild(h); body.appendChild(sn); art.appendChild(body);
             return art;
           }
           /* need 편을 다 받을 때까지(피드가 덜 주면 이어서) — 끝이면 total 을 맞춘다 */
@@ -4184,16 +4211,21 @@ body, body * { word-break: normal !important; overflow-wrap: break-word !importa
                 return load(need - es.length, got.concat(es));
               });
           }
-          var more = el('a', 'blog-pager-older-link'); more.textContent = '글 더 보기';
+          var NOUN = { 'Newfact 뉴스': '뉴스', '증시 시황': '시황', '인물 발언': '발언' }, noun = NOUN[decodeURIComponent(lm[1])] || '리포트';
+          var DATED = /^(데일리 브리핑|한국 증시 리포트|인물 발언)$/.test(decodeURIComponent(lm[1]));
+          if (DATED) grid.classList.add('dated-list');
+          var NODATE = DATED || decodeURIComponent(lm[1]) === '증시 시황';   /* 제목에 날짜가 있는 목록(증시 시황 `11.28 증시 시황 : …`)도 위 작은 날짜 줄 없음 */
+          function moreText() { var left = isFinite(total) ? Math.min(PAGE, total - (next - 1)) : PAGE; return noun + ' ' + left + '개 더 보기'; }
+          var more = el('a', 'blog-pager-older-link'); more.textContent = moreText();
           more.href = (oldPager && oldPager.querySelector('a') || {}).href || location.pathname;
           var pager = el('div', 'blog-pager'); pager.appendChild(more);
-          function sync() { pager.hidden = next > total; pager.style.display = pager.hidden ? 'none' : ''; }
+          function sync() { pager.hidden = next > total; pager.style.display = pager.hidden ? 'none' : ''; more.textContent = moreText(); }
           more.addEventListener('click', function (ev) {
             ev.preventDefault();
             if (busy) return; busy = true; more.textContent = '불러오는 중…';
             load(PAGE).then(function (es) { es.forEach(function (e) { var c = card(e); if (c) grid.appendChild(c); }); })
               .catch(function () {})
-              .then(function () { busy = false; more.textContent = '글 더 보기'; sync(); });
+              .then(function () { busy = false; sync(); });
           });
           load(PAGE).then(function (es) {
             var cards = es.map(card).filter(Boolean);
@@ -4424,8 +4456,7 @@ body, body * { word-break: normal !important; overflow-wrap: break-word !importa
                   var rest = n.nodeValue.slice(j + 8).trim(), box = document.createElement('span');
                   box.className = 'nf-title';
                   var lg = logo.cloneNode(true); lg.setAttribute('class', 'nf-title-logo');
-                  var sm = document.createElement('span'); sm.className = 'nf-title-sub'; sm.textContent = rest;
-                  box.appendChild(lg); box.appendChild(sm);
+                  box.appendChild(lg);   /* 로고 옆 작은 `주요 기사` 글씨는 없앰 */
                   n.parentNode.replaceChild(box, n);
                   return;
                 }
@@ -5148,7 +5179,7 @@ body, body * { word-break: normal !important; overflow-wrap: break-word !importa
               function draw() { var on = has(); sb.setAttribute('aria-pressed', String(on)); sb.setAttribute('aria-label', on ? '관심 종목에서 빼기' : '관심 종목에 담기');
                 sb.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="' + P + '" fill="' + (on ? 'currentColor' : 'none') + '" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>'; }
               function toast(msg, link) { var o = document.querySelector('.as-toast'); if (o) o.remove(); var d = document.createElement('div'); d.className = 'as-toast';
-                d.innerHTML = '<span>' + msg + '</span>' + (link ? '<a href="/p/stock-lists.html?m=' + wk.m + '#tab-%EA%B4%80%EC%8B%AC">관심 목록 보기</a>' : ''); document.body.appendChild(d); setTimeout(function () { d.remove(); }, 3000); }
+                d.innerHTML = '<span>' + msg + '</span>' + (link ? '<a href="/p/stock-lists.html?m=' + wk.m + '#tab-%EA%B4%80%EC%8B%AC">관심 목록 보기</a>' : ''); document.body.appendChild(d); setTimeout(function () { d.classList.add('is-out'); setTimeout(function () { d.remove(); }, 200); }, 2500); }
               sb.addEventListener('click', function (e) {
                 e.preventDefault(); e.stopPropagation();
                 var a = load().filter(function (x) { return x && !(x.m === wk.m && x.t === wk.t); }), on = has();
@@ -5837,7 +5868,7 @@ body, body * { word-break: normal !important; overflow-wrap: break-word !importa
       (function () {
         'use strict';
         /* 목록 화면 맨 아래 '더 많은 게시물'(블로그 언어가 영어라 More posts)은 한국어로 */
-        [].slice.call(document.querySelectorAll('.blog-pager-older-link')).forEach(function (a) { a.textContent = '글 더 보기'; });
+        [].slice.call(document.querySelectorAll('.blog-pager-older-link')).forEach(function (a) { if (!/개 더 보기$/.test(a.textContent)) a.textContent = '더 보기'; });   /* 피드로 다시 그린 목록은 `뉴스 10개 더 보기` 꼴을 그대로 둔다 */
         /* 목록 버튼이 갈 곳을 본문이 정할 때 —
            본문의 [data-list-url] 이 있으면 그 주소로. 고정 페이지는 라벨이 없어 테마 기본값(데일리 목록)으로 가던 것을 바로잡는다 */
         var lu = document.querySelector('.post-body [data-list-url]');
