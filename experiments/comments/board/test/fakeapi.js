@@ -1,5 +1,6 @@
 /* 시험 페이지 전용 — 가짜 로그인(window.NFAuth) + 가짜 쓰기 API(api.newfact.app 로 가는 fetch 만 가로챔).
    ?fakeapi=member(별명 있음) | first(로그인 · 별명 없음) | guest(로그인 전 → 로그인하면 별명 없음) | banned(정지된 계정)
+   | locked(별명 바꾼 지 30일 안 — 12.21부터) | empty(별명 있음 · 쓴 글 · 댓글 없음)
    상태는 이 탭(sessionStorage)에만 — ?fakeapi=…&reset=1 이면 처음부터. board.js 의 실제 코드 길은 그대로 쓴다. */
 (function () {
   'use strict';
@@ -8,13 +9,19 @@
   var SK = 'nf-fakeapi-' + mode, st = null;
   if (!sp.get('reset')) { try { st = JSON.parse(sessionStorage.getItem(SK)); } catch (e) {} }
   if (!st) {
-    var named = mode === 'member' || mode === 'banned';
+    var named = mode === 'member' || mode === 'banned' || mode === 'locked' || mode === 'empty';
     st = {
       signed: mode !== 'guest',
       me: { uid: 'u-me', nick: named ? '주린이탈출' : null, ava: named ? 'a12' : null, intro: named ? '적립식으로 모으는 3년 차입니다.' : '' },
-      reacts: {}, reported: {}, left: { writes: 28, reacts: 2 }, mine: [], nicks: { '장기보유': 1 }, seq: 9000
+      reacts: {}, reported: {}, left: { writes: 28, reacts: 2 }, mine: [], replies: [], nicks: { '장기보유': 1 }, seq: 9000,
+      nickAt: mode === 'locked' ? Date.UTC(2026, 11, 20, 15, 0) : null   // 한국 12.21 0시
     };
-    if (named) st.mine = [   // 내가 쓴 글 예시 = 목업 내 프로필 셋(서버 /v1/me/items 꼴 — text 없음)
+    if (named && mode !== 'empty') st.replies = [   // 내 댓글 예시 = 목업 MY_REPLIES 셋(post_title null = 지워진 글)
+      { id: 'rep000000001', key: 'market-kr-2026-11-18', parent: 'mine00000001', text: '발표 날 밤에 야간 선물 움직임도 같이 보면 좋겠네요[:mid_thanks:]', up: 749, down: 321, created: Date.UTC(2026, 10, 18, 9, 2), post_title: '미국 물가 발표는 언제 반영되나요?', where_label: '11.18 증시 시황' },
+      { id: 'rep000000002', key: 'stock-000660', parent: 'post00000002', text: '저도 수급 탭에서 외국인 순매수 확인했습니다. 사흘 만에 돌아섰네요.', up: 368, down: 524, created: Date.UTC(2026, 10, 27, 6, 40), post_title: '사흘 하락 뒤 오늘 크게 상승했네요', where_label: 'SK하이닉스' },
+      { id: 'rep000000003', key: 'kr-report-2026-11-20', parent: 'post00000003', text: '업종별 등락 표가 있어서 보기 편했습니다.', up: 243, down: 891, created: Date.UTC(2026, 10, 20, 8, 11), post_title: null, where_label: '한국 증시 리포트' }
+    ];
+    if (named && mode !== 'empty') st.mine = [   // 내가 쓴 글 예시 = 목업 내 프로필 셋(서버 /v1/me/items 꼴 — text 없음)
       { id: 'mine00000001', key: 'market-kr-2026-11-18', title: '미국 물가 발표는 언제 반영되나요?', replies: 2, up: 175, down: 481, created: Date.UTC(2026, 10, 18, 8, 40), where_label: '한국 증시 시황' },
       { id: 'mine00000002', key: 'post-study-3', title: '분할 매수는 몇 번으로 나누는 게 좋을까요?', replies: 5, up: 322, down: 140, created: Date.UTC(2026, 10, 16, 12, 5), where_label: '주식 공부 3편' },
       { id: 'mine00000003', key: 'p-forecast-list', title: '연말 전망에서 환율 가정이 궁금합니다', replies: 0, up: 208, down: 655, created: Date.UTC(2026, 10, 14, 0, 12), where_label: '증시 전망' }
@@ -34,13 +41,14 @@
   var real = window.fetch.bind(window);
   window.fetch = function (url, opt) {
     url = String(url);
-    if (url.indexOf('https://api.newfact.app/') !== 0) return real(url, opt);
-    return new Promise(function (r) { setTimeout(r, 120); }).then(function () { return handle(url, opt || {}); });
+    var wait = sp.get('slow') ? 3000 : 120;   // ?slow=1 = 모든 자료를 3초 늦게(불러오는 중 표시 보기)
+    if (url.indexOf('https://api.newfact.app/') !== 0) return sp.get('slow') ? new Promise(function (r) { setTimeout(r, wait); }).then(function () { return real(url, opt); }) : real(url, opt);
+    return new Promise(function (r) { setTimeout(r, wait); }).then(function () { return handle(url, opt || {}); });
   };
   function res(status, j) { return new Response(JSON.stringify(j), { status: status, headers: { 'Content-Type': 'application/json' } }); }
   function no(status, code, msg) { return res(status, { error: code, message: msg }); }
   function id() { var s = ''; for (var i = 0; i < 12; i++) s += 'abcdefghijklmnopqrstuvwxyz0123456789'.charAt(Math.floor(Math.random() * 36)); return s; }
-  function meOut() { return { uid: 'u-me', nick: st.me.nick, intro: st.me.intro, ava: st.me.ava, banned: mode === 'banned', suspended_until: null, warns: 0, left: st.left, reacts: st.reacts }; }
+  function meOut() { return { uid: 'u-me', nick: st.me.nick, intro: st.me.intro, ava: st.me.ava, banned: mode === 'banned', suspended_until: null, warns: 0, nick_change_at: st.nickAt, left: st.left, reacts: st.reacts }; }
   function check(s, name, max) {
     if (typeof s !== 'string' || !s.trim() || s.trim().length > max) return no(400, 'length', name + ' 은(는) 1~' + max + '자입니다.');
     if ((s.match(/\[:[a-z]+_[a-z]+:\]/g) || []).length > 3) return no(400, 'stickers', '스티커는 3개까지 넣을 수 있습니다.');
@@ -59,12 +67,13 @@
     try { b = o.body ? JSON.parse(o.body) : {}; } catch (e) {}
     var e, it, now = Date.now();
     if (m === 'GET' && path === '/v1/me') return res(200, meOut());
-    if (m === 'GET' && path === '/v1/me/items') { var bf = +u.searchParams.get('before') || 9e15; return res(200, { items: st.mine.filter(function (x) { return x.created < bf; }).slice(0, 20) }); }
+    if (m === 'GET' && path === '/v1/me/items') { var bf = +u.searchParams.get('before') || 9e15, src = u.searchParams.get('kind') === 'reply' ? st.replies : st.mine; return res(200, { items: src.filter(function (x) { return x.created < bf; }).slice(0, 20) }); }
     if (m === 'PUT' && path === '/v1/profile') {
       if (b.nick !== undefined) {
         if (!/^[가-힣A-Za-z0-9]{2,12}$/.test(b.nick || '')) return no(400, 'nick', '별명은 한글 · 영문 · 숫자 2~12자입니다.');
         if (/운영자|관리자|뉴팩트|newfact|admin/i.test(b.nick)) return no(409, 'taken', '쓸 수 없는 별명입니다.');
         if (st.nicks[b.nick]) return no(409, 'taken', '이미 쓰는 분이 있는 별명입니다.');
+        if (st.nickAt && st.nickAt > Date.now() && b.nick !== st.me.nick) return no(429, 'nick-wait', '별명은 30일에 한 번 바꿀 수 있습니다.');
         st.me.nick = b.nick;
       }
       if (b.intro !== undefined) st.me.intro = b.intro;

@@ -297,6 +297,17 @@
   }
   function fss() { return '<p class="cv-fss"><a href="' + FSS_URL + '" target="_blank" rel="noopener">불법 주식 리딩방 금융감독원 신고<span class="cv-fss-go">' + LINK_ICON + '</span></a> 국번 없이 1332</p>'; }
   function status(t) { return '<div class="cm-status">' + esc(t) + '</div>'; }
+  // 빈 칸 안내 = 확정된 댓글 0 카드(손 흔드는 하락이)와 같은 꼴, 링크 아님(목업 empty_guide)
+  function emptyGuide(t, sub) {
+    return '<div class="cc-card cc-empty cv-empty"><div class="cc-row" style="justify-content:center;"><img class="cc-stk" src="' + IMG + 'stickers/c_down_happy.webp" alt="" width="56" height="56" style="margin:0;">'
+      + '<div class="cc-body" style="flex:0 1 auto;"><div class="cc-title" style="margin:0;white-space:normal;font-weight:400;">' + t + '</div><p class="cc-text" style="margin-top:2px;white-space:normal;">' + sub + '</p></div></div></div>';
+  }
+  // 불러오는 중 = 블로그 이동 표시(#nav-veil)의 흰 원 + 로고 + 도는 줄, 제목 줄 아래(목업 LOADING)
+  var LOADING = '<div class="cv-loading" role="status" aria-label="불러오는 중"><span><svg viewBox="0 0 126 116" aria-hidden="true"><path d="M66.228 0H115.534L51.9111 59.1757H0L66.228 0Z" fill="#111"/><path d="M126 53.9424L66.4091 115.131H14.0898L76.0954 53.9424H126Z" fill="#DD0000"/></svg></span></div>';
+  function spinIn(el) {   // 0.3초 넘게 걸릴 때만 도는 표시(빠르면 깜빡이지 않게) — 돌려받은 함수로 거둔다
+    var sp = null, t = setTimeout(function () { sp = html(LOADING).firstChild; el.appendChild(sp); }, 300);
+    return function () { clearTimeout(t); if (sp && sp.parentNode) sp.parentNode.removeChild(sp); };
+  }
 
   // ---------------------------------------------------------------- 1) 글 끝 카드
   function card(it, link) {
@@ -911,6 +922,8 @@
       + '</div></div>'));
     var w = q('[data-win="pset"]'); wireWin(w);
     var pn = q('[data-pnick]', w), pd = q('[data-pdone]', w), ph = q('[data-phint]', w), pi = q('[data-pintro]', w), ava = cur;
+    var lockAt = ME && ME.nick && ME.nick_change_at > Date.now() ? ME.nick_change_at : 0;   // 별명 30일 — 다음에 바꿀 수 있는 때(서버 me.nick_change_at)
+    var lockDay = function () { var t = kst(lockAt); return t.m + '.' + pad(t.d); };   // -1 = 잠긴 것은 알지만 날짜 모름
     function phSet(t, bad) { ph.hidden = false; ph.className = 'cv-hint cv-hint-i' + (bad ? ' is-bad' : ''); q('.tx', ph).textContent = t; }
     function pchk() { q('[data-pcount]', w).textContent = pn.value.trim().length + ' / 12'; pd.disabled = pn.value.trim().length < 2; }
     function roll() { pn.value = NICK_A[Math.floor(Math.random() * NICK_A.length)] + NICK_B[Math.floor(Math.random() * NICK_B.length)]; phSet('추천 별명입니다. 바꿔 쓰셔도 됩니다.'); pchk(); }
@@ -924,16 +937,35 @@
     });
     if (ME && ME.nick && !first) { pn.value = ME.nick; ph.hidden = true; pi.value = ME.intro || ''; pchk(); pi.dispatchEvent(new Event('input')); }
     else roll();
+    var i0 = pi.value, a0 = ava;   // 연 때 값 — 별명 30일 안 두 번째 완료에서 무엇을 바꿨는지 가름
+    function locked() {   // 별명 칸을 지금 별명으로 되돌리고 안내(서버를 부르지 않음)
+      pn.value = ME.nick; pchk();
+      phSet('별명은 30일에 한 번 바꿀 수 있습니다.' + (lockAt > 0 ? ' ' + lockDay() + '부터 바꿀 수 있어요.' : ''), true);
+    }
+    function done(j) {
+      var keep = ME ? { reacts: ME.reacts, mine: ME.mine } : {}; ME = Object.assign(j, keep); ME.reacts = ME.reacts || {};
+      w.remove();
+      if (VIEW) VIEW.render();
+      var go = after.nick; after.nick = null; if (go) go();
+    }
     pd.addEventListener('click', function () {
       var v = pn.value.trim(); if (v.length < 2) return;
+      if (lockAt && v !== ME.nick) { locked(); return; }
+      var changed = pi.value !== i0 || ava !== a0;
+      if (lockAt) {   // 별명 30일 안 · 별명은 그대로 → 설명 알림창 뒤 이전 화면(목업 pset-locked)
+        if (!changed) { w.remove(); say(lockAt > 0 ? '별명은 ' + lockDay() + '부터 바꿀 수 있어 그대로 두었습니다.' : '별명은 30일에 한 번 바꿀 수 있어 그대로 두었습니다.', 'no'); return; }
+        pd.disabled = true;
+        api('PUT', '/v1/profile', { intro: pi.value.trim(), ava: ava }).then(function (j) { done(j); say('별명은 그대로 두고 소개 · 그림만 바꿨습니다.', 'no'); },
+          function (e) { pd.disabled = false; if (e.status && e.status < 500 && e.status !== 401) phSet(e.message, true); else fail(e); });
+        return;
+      }
       pd.disabled = true;
       var body = { intro: pi.value.trim(), ava: ava }; if (!ME || v !== ME.nick) body.nick = v;
-      api('PUT', '/v1/profile', body).then(function (j) {
-        var keep = ME ? { reacts: ME.reacts } : {}; ME = Object.assign(j, keep); ME.reacts = ME.reacts || {};
-        w.remove();
-        if (VIEW) VIEW.render();
-        var go = after.nick; after.nick = null; if (go) go();
-      }, function (e) { pd.disabled = false; if (e.status && e.status < 500 && e.status !== 401) phSet(e.message, true); else fail(e); });
+      api('PUT', '/v1/profile', body).then(done, function (e) {
+        pd.disabled = false;
+        if (e.code === 'nick-wait' && ME && ME.nick) { lockAt = ME.nick_change_at > Date.now() ? ME.nick_change_at : -1; locked(); if (lockAt < 0) phSet(e.message, true); return; }   // 서버가 30일을 알려 줌 — 같은 처리(날짜를 모르면 서버 문장)
+        if (e.status && e.status < 500 && e.status !== 401) phSet(e.message, true); else fail(e);
+      });
     });
   }
 
@@ -943,35 +975,63 @@
     root.setAttribute('data-nf-page', '');
     VIEW = { key: '', render: function () { draw(); } };
     function back(e) { if (W.asTitleBack) W.asTitleBack(e, '/'); }
-    var box = D.createElement('div'); D.body.appendChild(box);   // 화면 전체 창 = 본문 밖(본문 링크 색이 버튼에 묻지 않게, 목업과 같음)
+    var page0 = root, box = D.createElement('div'); D.body.appendChild(box);   // 화면 전체 창 = 본문 밖(본문 링크 색이 버튼에 묻지 않게, 목업과 같음)
     root = box;
+    function stat(it, reply) {
+      return '<div class="cv-mine-foot"><span class="cv-react">' + UP_ICON + '<span>' + (it.up || 0) + '</span></span><span class="cv-react">' + DOWN_ICON + '<span>' + (it.down || 0) + '</span></span>'
+        + (reply ? '' : '<span class="cv-reply">' + BUBBLE + '<span>' + (it.replies || 0) + '</span></span>') + '</div>';
+    }
+    // 탭 `내가 쓴 글` · `댓글` — 줄 꼴은 목업 profile_page(댓글 줄 = 어느 글 · 날짜 → 원래 글 제목(회색, 지워졌으면 `삭제된 글`) → 내 댓글 두 줄 → 좋아요 · 싫어요)
+    var TABS = {
+      post: { q: '', empty: ['아직 쓴 글이 없습니다', '궁금한 것을 가볍게 남겨 보세요'], row: function (it) {
+        var w = it.where_label || dayTitle(it.key) || '';
+        return '<a class="cv-mine" href="' + esc(pageUrl({ k: it.key, c: it.id, t: w })) + '"><span class="cv-mine-top"><small class="cv-mine-where">' + esc(w) + '</small><small class="cv-mine-when">' + when(it.created) + '</small></span>'
+          + '<b>' + esc(it.title || '') + '</b>' + (it.text ? '<span class="cv-mine-text">' + esc(plain(it.text)) + '</span>' : '') + stat(it) + '</a>';
+      } },
+      reply: { q: 'kind=reply', empty: ['아직 쓴 댓글이 없습니다', '다른 회원의 글에 한마디 남겨 보세요'], row: function (it) {
+        var w = it.where_label || dayTitle(it.key) || '';
+        return '<a class="cv-mine cv-mine-r" href="' + esc(pageUrl({ k: it.key, c: it.parent, t: w })) + '"><span class="cv-mine-top"><small class="cv-mine-where">' + esc(w) + '</small><small class="cv-mine-when">' + when(it.created) + '</small></span>'
+          + '<span class="cv-mine-ptitle">' + (it.post_title ? esc(it.post_title) : '삭제된 글') + '</span><span class="cv-mine-text">' + esc(plain(it.text)) + '</span>' + stat(it, true) + '</a>';
+      } }
+    };
     function draw() {
+      page0.innerHTML = '';
       if (!ME) { root.innerHTML = ''; after.login = null; openWin('login'); return; }
       var av = ME.owner ? '' : '<div class="cv-big-av"><img src="' + IMG + 'avatars/' + avaOf({ ava: ME.ava, nick: ME.nick }) + '.webp" alt="" width="56" height="56"></div>';
       root.innerHTML = '<div class="cv-full comments" data-win="profile"><div class="cv-bar cv-bar-b"><a class="cv-bar-x cv-bar-back" href="/" aria-label="뒤로" data-back>' + PR_BACK + '</a>'
         + '<div class="cv-bar-t">내 프로필</div><button class="cv-bar-ok cv-bar-edit" type="button" data-pedit>프로필 편집</button></div><div class="cv-full-body">'
         + '<div class="cv-prof-box"><div class="cv-prof">' + av + '<div class="cv-prof-nm"><div class="cv-prof-name">' + esc(ME.nick || '') + '</div>'
-        + (ME.intro ? '<p class="cv-prof-intro">' + esc(ME.intro) + '</p>' : '') + '</div></div></div><div data-mine></div><div data-more></div></div></div>';
+        + (ME.intro ? '<p class="cv-prof-intro">' + esc(ME.intro) + '</p>' : '') + '</div></div></div>'
+        + '<div class="cv-stk-tabs cv-prof-tabs" role="tablist"><button class="cv-stk-tab" type="button" role="tab" data-ptab="post" aria-selected="true">내가 쓴 글</button>'
+        + '<button class="cv-stk-tab" type="button" role="tab" data-ptab="reply" aria-selected="false">댓글</button></div>'
+        + '<div data-ppanel="post"></div><div data-ppanel="reply" hidden></div><div data-more></div></div></div>';
       q('[data-back]', root).addEventListener('click', back);
       q('[data-pedit]', root).addEventListener('click', function () { openPset(false); });
-      var list = q('[data-mine]', root), more = q('[data-more]', root), before = 0, done = false, busy = false;
-      function page() {
-        if (done || busy) return; busy = true;
-        api('GET', '/v1/me/items' + (before ? '?before=' + before : '')).then(function (j) {
+      var st = { post: { before: 0, done: false, busy: false, n: 0 }, reply: { before: 0, done: false, busy: false, n: 0 } }, cur = 'post';
+      function page(k) {
+        var s0 = st[k], panel = q('[data-ppanel="' + k + '"]', root), t = TABS[k];
+        if (s0.done || s0.busy) return; s0.busy = true;
+        var spin = !s0.n ? setTimeout(function () { panel.innerHTML = LOADING; }, 300) : null;   // 처음 받는 동안 = 도는 표시
+        api('GET', '/v1/me/items' + (t.q || s0.before ? '?' + [t.q, s0.before ? 'before=' + s0.before : ''].filter(Boolean).join('&') : '')).then(function (j) {
+          clearTimeout(spin); if (!s0.n) panel.innerHTML = '';
           var its = j.items || [];
-          list.appendChild(html(its.map(function (it) {
-            var whereL = it.where_label || dayTitle(it.key) || '';
-            return '<a class="cv-mine" href="' + esc(pageUrl({ k: it.key, c: it.id, t: whereL })) + '"><span class="cv-mine-top"><small class="cv-mine-where">' + esc(whereL) + '</small><small class="cv-mine-when">' + when(it.created) + '</small></span>'
-              + '<b>' + esc(it.title || '') + '</b>' + (it.text ? '<span class="cv-mine-text">' + esc(plain(it.text)) + '</span>' : '')
-              + '<div class="cv-mine-foot"><span class="cv-react">' + UP_ICON + '<span>' + (it.up || 0) + '</span></span><span class="cv-react">' + DOWN_ICON + '<span>' + (it.down || 0) + '</span></span>'
-              + '<span class="cv-reply">' + BUBBLE + '<span>' + (it.replies || 0) + '</span></span></div></a>';
-          }).join('')));
-          if (its.length) before = its[its.length - 1].created;
-          done = its.length < 20; busy = false;
-        }, function (e) { busy = false; done = true; fail(e); });
+          s0.n += its.length;
+          if (!s0.n) panel.innerHTML = emptyGuide(t.empty[0], t.empty[1]);
+          else panel.appendChild(html(its.map(t.row).join('')));
+          if (its.length) s0.before = its[its.length - 1].created;
+          s0.done = its.length < 20; s0.busy = false;
+        }, function (e) { clearTimeout(spin); if (!s0.n) panel.innerHTML = ''; s0.busy = false; s0.done = true; fail(e); });
       }
-      page();
-      if (W.IntersectionObserver) new IntersectionObserver(function (es) { if (es[0].isIntersecting) page(); }).observe(more);   // 20개씩 — 끝에 닿으면 다음
+      qa('[data-ptab]', root).forEach(function (b) {
+        b.addEventListener('click', function () {
+          cur = b.getAttribute('data-ptab');
+          qa('[data-ptab]', root).forEach(function (x) { x.setAttribute('aria-selected', String(x === b)); });
+          qa('[data-ppanel]', root).forEach(function (x) { x.hidden = x.getAttribute('data-ppanel') !== cur; });
+          if (!st[cur].n && !st[cur].done) page(cur);   // 댓글 탭 = 처음 열 때 받는다
+        });
+      });
+      page('post');
+      if (W.IntersectionObserver) new IntersectionObserver(function (es) { if (es[0].isIntersecting && st[cur].n) page(cur); }).observe(q('[data-more]', root));   // 20개씩 — 끝에 닿으면 다음
     }
     draw();
   }
@@ -1120,11 +1180,13 @@
   // ---------------------------------------------------------------- 2) 댓글 보기
   function renderList(root, ctx) {
     var host = D.createElement('div'); root.textContent = ''; root.appendChild(host);   // 다시 그릴 때(로그인 뒤) 이벤트가 겹치지 않게 새 칸
+    var unspin = spinIn(host);   // 받는 동안 = 도는 표시
     var groups = [{ key: ctx.key, label: '', feed: new Feed(ctx.key) }];
     var dm = DAY_RE.exec(ctx.key);
     var daysP = dm ? getJSON('v1/' + dm[1] + '/days.json').catch(function () { return null; }) : Promise.resolve(null);
     var topv = hooks.top({ key: ctx.key, kind: kindOf(ctx.key), title: ctx.title, img: ctx.img, head: ctx.head }) || null;
     Promise.all([groups[0].feed.need(FIRST), daysP]).then(function (r) {
+      unspin();
       var f = r[0], days = r[1];
       if (dm && days && days.days) {
         var cur = dm[2] + '-' + dm[3] + '-' + dm[4];
@@ -1160,6 +1222,7 @@
         btn.classList.toggle('is-open', t === '접기');
       }
       first = add(FIRST);
+      if (!first) list.insertAdjacentHTML('beforebegin', emptyGuide('첫 댓글을 남겨 보세요', '가볍게 한마디도 좋아요'));   // 댓글 0 = 안내(글쓰기는 연필로, 저절로 열지 않음)
       label();
       btn.addEventListener('click', function () {
         if (busy) return;
@@ -1182,6 +1245,7 @@
       VIEW.added = function (it) {
         var g = groups[0]; g.feed.add([it]); g.feed.total++;
         nEl.textContent = g.feed.total;
+        var eg = q('.cv-empty', host); if (eg) eg.parentNode.removeChild(eg);
         list.insertBefore(html(item(it, link(g, it))), list.firstChild);
         if (gi === 0) shown++; first++;
         label();
@@ -1205,12 +1269,14 @@
       fab.addEventListener('click', function () { var go = function () { openWrite(ctx); }; if (needMember(go, true)) go(); });
       D.body.appendChild(fab);
       moveFss();
-    }).catch(function () { host.innerHTML = '<div class="comments is-open cc-page">' + status('댓글을 불러오지 못했습니다.') + '</div>'; });
+    }).catch(function () { unspin(); host.innerHTML = '<div class="comments is-open cc-page">' + status('댓글을 불러오지 못했습니다.') + '</div>'; });
   }
 
   // ---------------------------------------------------------------- 3) 글 화면
   function renderThread(root, ctx) {
+    var unspin = spinIn(root);
     getJSON('v1/' + ctx.key + '/t/' + ctx.c + '.json').then(function (j) {
+      unspin();
       if (!j || !j.post) { root.innerHTML = '<div class="comments is-open cc-page">' + status('지워졌거나 없는 댓글입니다.') + '</div>'; return; }
       var p = j.post, reps = (j.replies || []).slice();
       if (VIEW.thread && VIEW.thread.post.id === p.id) { p = VIEW.thread.post; reps = VIEW.thread.replies; }   // 다시 그릴 때 = 고친 것 그대로
@@ -1250,7 +1316,7 @@
       VIEW.changed = function (it) { if (it.id === p.id) Object.assign(p, it); draw(); };
       VIEW.redraw = draw;
       draw();
-    }).catch(function () { root.innerHTML = '<div class="comments is-open cc-page">' + status('댓글을 불러오지 못했습니다.') + '</div>'; });
+    }).catch(function () { unspin(); root.innerHTML = '<div class="comments is-open cc-page">' + status('댓글을 불러오지 못했습니다.') + '</div>'; });
   }
 
   // 로그인해 둔 기기(표시 as-signed) · 테마가 로그인을 줄 때만 로그인 도구를 깨운다 — 처음 온 방문자는 요청 0
@@ -1268,7 +1334,7 @@
 
   function renderPage(root) {
     var sp = new URLSearchParams(location.search), key = sp.get('k') || '';
-    if (sp.get('me')) { boot('', function () { renderProfile(root); }); return; }
+    if (sp.get('me')) { setTitle('내 프로필', ''); var un = spinIn(root); boot('', function () { un(); renderProfile(root); }); return; }
     if (!key) { location.replace('/'); return; }   // 열쇠 없이 들어오면 홈으로
     if (!KEY_RE.test(key)) { root.innerHTML = '<div class="comments is-open cc-page">' + status('지워졌거나 없는 댓글입니다.') + '</div>'; return; }
     var c = sp.get('c') || '', t = DAY_RE.test(key) ? dayTitle(key) : (sp.get('t') || '').slice(0, 80) || (/^stock-/.test(key) ? key.slice(6).toUpperCase() : '');
@@ -1284,7 +1350,8 @@
     chrome();
     W.addEventListener('load', function () { setTimeout(chrome, 300); });
     VIEW = { key: key, render: function () { if (ctx.c) renderThread(root, ctx); else renderList(root, ctx); } };
-    boot(key, VIEW.render);
+    var unBoot = spinIn(root);   // 로그인 확인 · 내 정보 받는 동안도
+    boot(key, function () { unBoot(); root.textContent = ''; VIEW.render(); });
   }
 
   // ---------------------------------------------------------------- 시작

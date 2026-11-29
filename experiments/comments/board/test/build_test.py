@@ -163,6 +163,10 @@ LINKS = [
     ("쓰기 시험 · 로그인 전 — 연필 · 좋아요 = 로그인 창", "board_comment.html?k=market-kr-2026-11-27&fixture=1&fakeapi=guest&reset=1"),
     ("쓰기 시험 · 정지된 계정 — 쓰면 서버 문장", "board_comment.html?k=p-fx-thread&c=" + TID + "&t=11.27 증시 시황&fixture=1&fakeapi=banned&reset=1"),
     ("내 프로필 (회원)", "board_comment.html?me=1&fakeapi=member&reset=1"),
+    ("내 프로필 · 쓴 것 없음 (빈 칸 안내)", "board_comment.html?me=1&fakeapi=empty&reset=1"),
+    ("프로필 설정 · 별명 30일 안 (내 프로필 → 프로필 편집 → 별명 바꿔 완료)", "board_comment.html?me=1&fakeapi=locked&reset=1"),
+    ("불러오는 중 — 댓글 보기 (모든 자료 3초 늦게)", "board_comment.html?k=market-kr-2026-11-27&fixture=1&fakeapi=member&reset=1&slow=1"),
+    ("댓글 0 — 증시 전망 실제 자료(댓글 없는 자리)", "board_comment.html?k=p-forecast-empty-test&t=증시 전망&h=S&P 500 급락, 반등할까 더 빠질까?"),
 ]
 
 
