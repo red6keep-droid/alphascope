@@ -1053,13 +1053,21 @@ def toast_gallery():
         rows += (f'<section class="tg-item"><div class="tg-h"><b>{kind}</b><span>{esc(where)}</span></div>'
                  + "".join(f'<div class="tg-w"><small>{w}</small><div class="{cls}" style="max-width:{w - 64}px;">{inner}</div></div>' for w in (390, 360))
                  + '</section>')
+    # 11-29 `관심 목록 보기` 시안 — 지금(보라 글자 링크) · A안 링크 빼기 · B안 기본 버튼 꼴(흰 바탕 1px #111 · 굵게 · 모서리 8, 가이드 10절)
+    c = "up_buy"; im = f'<span class="tc"><img src="stickers/c_{c}.webp" alt="" data-k="{c}" width="68" height="68" style="width:68px;height:68px;"></span>'
+    alts = [("지금 — 보라 글자 링크(누르면 관심 목록)", '관심 종목에 담았습니다<a href="#">관심 목록 보기</a>'),
+            ("A안 (추천) — 링크 빼기", '관심 종목에 담았습니다'),
+            ("B안 — 기본 버튼 꼴", '관심 종목에 담았습니다<a href="#" class="tg-btn">관심 목록 보기</a>')]
+    rows += ('<section class="tg-item"><div class="tg-h"><b>시안</b><span>`관심 목록 보기` 를 어떻게 할까</span></div>'
+             + "".join(f'<div class="tg-w"><small>{esc(lab)} · 390</small><div class="cv-toast" style="max-width:326px;">{im}<span class="tt">{inner}</span></div></div>' for lab, inner in alts)
+             + '</section>')
     page = ('<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
             '<title>알림창 모음</title><style>body{margin:0;padding:20px 16px 80px;background:#F8FAFC;font-family:-apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;color:#111;}'
             'h1{margin:0 0 4px;font-size:22px;line-height:30px;}p.tg-sub{margin:0 0 20px;font-size:13px;line-height:19px;color:#6B7280;}'
             '.tg-item{margin:0 0 14px;padding:14px 0 6px;background:#fff;border:1px solid #E2E8F0;border-radius:12px;}'
             '.tg-h{display:flex;gap:8px;align-items:baseline;padding:0 14px 6px;font-size:13px;line-height:19px;color:#6B7280;}.tg-h b{color:#111;}'
             '.tg-w{padding:8px 0 14px;text-align:center;}.tg-w small{display:block;margin:0 0 6px;font-size:11px;line-height:14px;color:#94A3B8;}'
-            + css + '\n.tg-w .cv-toast{position:static !important;transform:none !important;animation:none !important;margin:0 auto !important;}'
+            + css + '\n.tg-w .cv-toast{position:static !important;transform:none !important;animation:none !important;margin:0 auto !important;}.tg-w .tt a.tg-btn{display:inline-block;margin:6px 0 0;padding:4px 10px;border:1px solid #111;border-radius:8px;background:#fff;color:#111;font-size:14px;line-height:20px;}'
             
             '</style></head><body><script>addEventListener("load",function(){document.querySelectorAll(".cv-toast").forEach(function(t){var x=t.querySelector(".tt");if(x&&x.offsetHeight>26)t.classList.add("is-multi");});});</script><h1>알림창 모음</h1><p class="tg-sub">문장마다 아이폰 폭 390 · 작은 폰 폭 360 에서 실제 최대 폭(화면 − 64)으로 그림. 아래 넷은 블로그 관심 종목 알림(테마) — 캐릭터는 아직 이 목업에만.</p>'
             + rows + '</body></html>')
