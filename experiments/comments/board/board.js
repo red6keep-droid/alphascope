@@ -352,6 +352,13 @@
   }
   // 불러오는 중 = 블로그 이동 표시(#nav-veil)의 흰 원 + 로고 + 도는 줄, 제목 줄 아래(목업 LOADING)
   var LOADING = '<div class="cv-loading" role="status" aria-label="불러오는 중"><span><svg viewBox="0 0 126 116" aria-hidden="true"><path d="M66.228 0H115.534L51.9111 59.1757H0L66.228 0Z" fill="#111"/><path d="M126 53.9424L66.4091 115.131H14.0898L76.0954 53.9424H126Z" fill="#DD0000"/></svg></span></div>';
+  // 보내는 중 = 같은 도는 표시를 화면 가운데에 바로(기다림 없이), 옅은 막으로 누름을 막는다 — 끝나면(성공 알림 · 오류 전에) 거둔다
+  var busyEl = null, busyN = 0;
+  function sending(p) {
+    if (!busyN++) { busyEl = D.createElement('div'); busyEl.className = 'cv-busy'; busyEl.setAttribute('aria-busy', 'true'); busyEl.innerHTML = LOADING; D.body.appendChild(busyEl); }
+    var off = function () { if (!--busyN && busyEl) { busyEl.remove(); busyEl = null; } };
+    return p.then(function (r) { off(); return r; }, function (e) { off(); throw e; });
+  }
   function spinIn(el) {   // 0.3초 넘게 걸릴 때만 도는 표시(빠르면 깜빡이지 않게) — 돌려받은 함수로 거둔다
     var sp = null, t = setTimeout(function () { sp = html(LOADING).firstChild; el.appendChild(sp); }, 300);
     return function () { clearTimeout(t); if (sp && sp.parentNode) sp.parentNode.removeChild(sp); };
@@ -935,8 +942,8 @@
       if (BAD.test(wt.value + ' ' + wa.textContent)) { we.textContent = BAD_MSG; we.hidden = false; return; }
       busy = true; ws.disabled = true;
       var body = { title: wt.value.trim(), text: wtext().trim() };
-      var p = edit ? api('PUT', '/v1/item', { item: edit.id, title: body.title, text: body.text, sym: sym })
-        : api('POST', '/v1/post', Object.assign({ key: ctx.key }, body, sym ? { sym: sym } : {}, ctx.where ? { where: ctx.where } : {}));
+      var p = sending(edit ? api('PUT', '/v1/item', { item: edit.id, title: body.title, text: body.text, sym: sym })
+        : api('POST', '/v1/post', Object.assign({ key: ctx.key }, body, sym ? { sym: sym } : {}, ctx.where ? { where: ctx.where } : {})));
       p.then(function (j) {
         w.remove();
         if (edit) { var it = Object.assign({}, edit, j.item || {}, { edited: (j.item && j.item.edited) || Date.now() }); setSkew(j.item && j.item.edited); jadd({ k: 'edit', id: it.id, f: { title: it.title, text: it.text, sym: it.sym, edited: it.edited } }); if (VIEW && VIEW.changed) VIEW.changed(it); say('수정했습니다.', 'ok'); }
@@ -1002,13 +1009,13 @@
       if (lockAt) {   // 별명 30일 안 · 별명은 그대로 → 설명 알림창 뒤 이전 화면(목업 pset-locked)
         if (!changed) { w.remove(); say(lockAt > 0 ? '별명은 ' + lockDay() + '부터 바꿀 수 있어 그대로 두었습니다.' : '별명은 30일에 한 번 바꿀 수 있어 그대로 두었습니다.', 'no'); return; }
         pd.disabled = true;
-        api('PUT', '/v1/profile', { intro: pi.value.trim(), ava: ava }).then(function (j) { done(j); say('별명은 그대로 두고 소개 · 그림만 바꿨습니다.', 'no'); },
+        sending(api('PUT', '/v1/profile', { intro: pi.value.trim(), ava: ava })).then(function (j) { done(j); say('별명은 그대로 두고 소개 · 그림만 바꿨습니다.', 'no'); },
           function (e) { pd.disabled = false; if (e.status && e.status < 500 && e.status !== 401) phSet(e.message, true); else fail(e); });
         return;
       }
       pd.disabled = true;
       var body = { intro: pi.value.trim(), ava: ava }; if (!ME || v !== ME.nick) body.nick = v;
-      api('PUT', '/v1/profile', body).then(done, function (e) {
+      sending(api('PUT', '/v1/profile', body)).then(done, function (e) {
         pd.disabled = false;
         if (e.code === 'nick-wait' && ME && ME.nick) { lockAt = ME.nick_change_at > Date.now() ? ME.nick_change_at : -1; locked(); if (lockAt < 0) phSet(e.message, true); return; }   // 서버가 30일을 알려 줌 — 같은 처리(날짜를 모르면 서버 문장)
         if (e.status && e.status < 500 && e.status !== 401) phSet(e.message, true); else fail(e);
@@ -1144,7 +1151,7 @@
       if (BAD.test(ta.value)) { err.hidden = false; return; }
       busy = true; send.disabled = true;
       var ed = edit;
-      (ed ? api('PUT', '/v1/item', { item: ed.it.id, text: text }) : api('POST', '/v1/reply', { post: post.id, text: text })).then(function (j) {
+      sending(ed ? api('PUT', '/v1/item', { item: ed.it.id, text: text }) : api('POST', '/v1/reply', { post: post.id, text: text })).then(function (j) {
         busy = false;
         if (ed) { var it = Object.assign({}, ed.it, j.item || {}, { text: text, edited: (j.item && j.item.edited) || Date.now() }); setSkew(j.item && j.item.edited); jadd({ k: 'edit', id: it.id, f: { text: it.text, edited: it.edited } }); edit = null; onDone('edit', it); say('수정했습니다.', 'ok'); }
         else { if (ME && ME.left) ME.left.writes = Math.max(0, ME.left.writes - 1); if (ME && ME.mine && j.item) ME.mine.unshift(j.item.id); if (j.item) { setSkew(j.item.created); jadd({ k: 'reply', post: post.id, item: j.item }); } clear(); onDone('add', j.item); say('등록했습니다.', 'ok'); }
@@ -1189,12 +1196,12 @@
       } else if (b.classList.contains('rp-cancel')) { b.closest('.cv-pop').hidden = true; }
       else if ((id = b.getAttribute('data-report-go'))) {
         b.disabled = true;
-        api('POST', '/v1/report', { item: id }).then(function () { b.closest('.cv-pop').innerHTML = '<p class="cv-done">신고를 받았습니다. 같은 댓글에 신고가 3번 쌓이면 자동으로 가리고 운영자가 확인합니다.</p>'; },
+        sending(api('POST', '/v1/report', { item: id })).then(function () { b.closest('.cv-pop').innerHTML = '<p class="cv-done">신고를 받았습니다. 같은 댓글에 신고가 3번 쌓이면 자동으로 가리고 운영자가 확인합니다.</p>'; },
           function (er) { b.disabled = false; fail(er); });
       } else if ((id = b.getAttribute('data-edit'))) { e.stopPropagation(); b.closest('.cv-pop').hidden = true; var it = find(id); if (it) onEdit(it, b.closest('.cv-item')); }
       else if ((id = b.getAttribute('data-del'))) {
         e.stopPropagation(); b.closest('.cv-pop').hidden = true;
-        api('DELETE', '/v1/item', { item: id }).then(function () { jadd({ k: 'del', id: id }); onDel(id); }, fail);
+        sending(api('DELETE', '/v1/item', { item: id })).then(function () { jadd({ k: 'del', id: id }); onDel(id); }, fail);
       } else if ((id = b.getAttribute('data-item')) && b.hasAttribute('data-react')) react(b, id, find(id));
     });
   }

@@ -4,3 +4,6 @@
 [data-nf-cards] .cc-track{margin-top:11px;}
 /* 시황 댓글 보기 맨 위 배너 = 제목 줄 구분선 · 아래 여백 없이, 흰 바탕을 좌우 14 화면 끝까지(목업 top('story') 의 글 안 style) */
 body:has(.cc-banner) .pr-sticky{border-bottom:0;margin-bottom:0;box-shadow:-14px 0 0 var(--surface,#fff),14px 0 0 var(--surface,#fff);}
+/* 보내는 중(등록 · 수정 · 완료 · 지우기 · 신고) = 불러오는 중과 같은 도는 표시를 화면 가운데에, 옅은 막으로 누름 막기(글쓰기 창 1000 위 · 알림창 1100 아래) */
+.cv-busy{position:fixed;inset:0;z-index:1050;display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,.5);}
+.cv-busy .cv-loading{padding:0;}
