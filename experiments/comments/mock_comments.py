@@ -149,6 +149,9 @@ CSS = """<style>
 .cv-fss-go{display:inline-flex;margin:0 0 0 2px;color:#9AA4B2;vertical-align:-1px;}.cv-fss-go svg{width:12px;height:12px;}
 .comments a.cv-me-link,.comments a.cv-me-link:visited{color:inherit !important;text-decoration:none;}
 .comments a.cv-me-av{display:inline-flex;text-decoration:none;}
+.comments .cv-me .cm-name{font-weight:700;}   /* 내 계정 이름 굵게(11-29) */
+.comments .cv-me-set{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;margin:0 0 0 -3px;padding:0;background:none;border:0;color:#6B7280;cursor:pointer;}
+.comments .cv-me-set svg{width:14px;height:14px;}
 .comments .cv-myprof,.comments .cv-myprof:visited{margin-left:auto;padding:5px 11px;border-radius:8px;background:#fff;border:1px solid #111;color:#111 !important;font-size:13px;line-height:19px;font-weight:700;text-decoration:none;}
 .cv-page .comments .cv-rlist .cv-text{margin:6px 0 0 31px;}   /* 답글도 댓글 목록처럼 캐릭터 자리(31) 비움(11-29) */
 .cv-page .comments .cv-rlist .cv-stk,.cv-page .comments .cv-rlist .cv-stock{margin-left:31px;}
@@ -816,7 +819,7 @@ def thread_page(member, as_page=False):
             f'<p class="cv-ptext">{rich(text)}</p>{extras(title)}'
             f'<div class="cv-big-react">{reacts(name + title, member)}</div>')
     if member:
-        me = f'<div class="cv-me">{avatar_tag(ME)}{name_tag(ME)}</div>'   # `내 프로필` 버튼 뺌 — 내 캐릭터 · 이름을 누르면 내 프로필(11-29)
+        me = f'<div class="cv-me">{avatar_tag(ME)}{name_tag(ME)}<button class="cv-me-set" type="button" data-go="pset" aria-label="프로필 편집">{GEAR}</button></div>'   # 이름 굵게 + 톱니 = 프로필 편집(11-29)   # `내 프로필` 버튼 뺌 — 내 캐릭터 · 이름을 누르면 내 프로필(11-29)
         box = (me + '<button class="cv-fake" type="button" data-open-rform>답글을 남겨 보세요</button>'
                '<div data-rform hidden><form class="cm-form cv-rbox" onsubmit="return false"><div class="cv-stk-row" data-rstk></div>'
                '<textarea class="cm-input" data-ta maxlength="2000" rows="5" data-ph="다른 회원을 비방 · 조롱하거나 사실과 다른 정보, 분쟁의 소지가 있는 글은 운영 원칙에 따라 등록이 제한되거나 삭제될 수 있으니 유의해 주세요." placeholder="다른 회원을 비방 · 조롱하거나 사실과 다른 정보, 분쟁의 소지가 있는 글은 운영 원칙에 따라 등록이 제한되거나 삭제될 수 있으니 유의해 주세요." aria-label="답글 쓰기"></textarea><div class="cv-stk-row" data-rstk-bot></div>'
@@ -856,6 +859,7 @@ def win(wid, title, body, cls=""):
             f'<div class="cv-win-body">{body}</div></div></div>')
 
 
+GEAR = '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/></svg>'   # 톱니 = 프로필 편집(11-29)
 PR_BACK = '<svg viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 3.5L5.5 8 10 12.5"/></svg>'   # 테마 .pr-back 화살표 그대로
 
 
@@ -945,6 +949,8 @@ def windows(member, first):
                     '<p class="cv-rules-sub">사안에 따라 법적 책임이 따를 수 있습니다. <a href="#">자세한 운영 원칙 보기</a></p>'
                     '<div class="cv-btns"><button class="cv-yes" type="button" data-go="pset">확인</button></div>')
         out += ask + rules + profile_set()
+    else:
+        out += profile_set()   # 톱니(프로필 편집)로 여는 프로필 설정(11-29)
     return out
 
 
