@@ -368,8 +368,13 @@ def stage_refresh(a):
         c = bp.get("content") or ""
         d = re.search(r'data-news-date="([\d-]+)"', c)
         b = re.search(r'data-basis="([\d-]*)"', c)
-        if d and d.group(1) >= oldest and (not b or b.group(1) < d.group(1)):
+        if a.redraw:   # 손으로: 그 날짜(YYYY-MM-DD) 또는 그 slug 글을 지금 규칙으로 다시 그림(11-29 자료 사진 붙여 보기) — 기준일 비교 안 함
+            if a.redraw in (slug, d.group(1) if d else None):
+                stale[slug] = (bp, b.group(1) if b else "")
+        elif d and d.group(1) >= oldest and (not b or b.group(1) < d.group(1)):
             stale[slug] = (bp, b.group(1) if b else "")
+    if a.redraw and a.limit:
+        stale = dict(list(stale.items())[:a.limit])
     if not stale:
         log("고칠 글 없음")
         return 0
@@ -383,12 +388,12 @@ def stage_refresh(a):
             log(f"수집기에 글이 없어 못 고침 — {slug}")
             continue
         title, html, meta = draw(p, lists, themes, issues, forecasts, now)
-        if not meta.get("basis") or meta["basis"] <= old_basis:
+        if not a.redraw and (not meta.get("basis") or meta["basis"] <= old_basis):
             log(f"기준일 그대로 {old_basis or '없음'} — {slug}")
             continue
         blog.update(bp, html)
         fixed += 1
-        record("refresh", p, meta, {"before_basis": old_basis, "url": bp.get("url")})
+        record("redraw" if a.redraw else "refresh", p, meta, {"before_basis": old_basis, "url": bp.get("url")})
         log(f"고쳐 씀 — {slug} · 기준 {old_basis} → {meta['basis']}")
     log(f"끝 — {fixed}편 고침")
     return 0
@@ -402,6 +407,7 @@ def main():
     ap.add_argument("--dry", action="store_true", help="publish: Blogger 없이 output/publish/<slug>.html 만")
     ap.add_argument("--limit", type=int, default=0, help="publish: 이번 실행에 낼 최대 편수 (0 = 전부)")
     ap.add_argument("--posts-json", help="시험: 수집기 글 JSON 파일 (Firestore 대신)")
+    ap.add_argument("--redraw", default="", help="refresh: 그 날짜(YYYY-MM-DD) 또는 slug 글을 지금 규칙으로 다시 그림(기준일 비교 없이, --limit 편수까지)")
     ap.add_argument("--gcloud", metavar="ACCOUNT", help="로컬: 서비스 계정 키 없이 gcloud 계정 토큰으로 읽기")
     a = ap.parse_args()
     sys.exit(stage_publish(a) if a.stage == "publish" else stage_refresh(a))

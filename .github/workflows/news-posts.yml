@@ -21,6 +21,10 @@ on:
         description: '이번 실행 최대 편수 (0 = 전부)'
         type: string
         default: '0'
+      redraw:
+        description: 'refresh 만: 이 날짜(YYYY-MM-DD) 또는 slug 글을 지금 규칙으로 다시 그림 (비우면 평소 기준일 고치기)'
+        type: string
+        default: ''
       scheduled:
         description: '외부 cron(Cloudflare Worker)용 — 사람은 끄고 쓴다'
         type: boolean
@@ -59,7 +63,8 @@ jobs:
           PYTHONIOENCODING: utf-8
         run: |
           python experiments/news-posts/publish_news.py ${{ inputs.stage }} \
-            ${{ inputs.draft && '--draft' || '' }} --limit "${{ inputs.limit }}"
+            ${{ inputs.draft && '--draft' || '' }} --limit "${{ inputs.limit }}" \
+            ${{ inputs.redraw != '' && format('--redraw {0}', inputs.redraw) || '' }}
 
       # 기록 = 상태 저장소 alphascope-state news-posts 브랜치 records/YYYY-MM.jsonl 에 이어 붙인다(사건 분류 × 관련 종목 × 그날 움직임, 고치기 전 · 뒤 기준일).
       # 초안 시험은 남기지 않는다. 키가 없거나 저장소를 못 받으면 기록만 빠지고 글은 이미 나갔다(경고만)
