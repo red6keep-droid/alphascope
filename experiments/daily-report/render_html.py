@@ -314,7 +314,7 @@ def _text_flow(text):
     sents = [x for p in _paragraphs(text) for x in p]
     if not sents:
         return ""
-    return (f'<div style="margin:0 0 6px;padding-left:{dk.ALIGN_PX}px;word-break:keep-all;">'
+    return (f'<div style="margin:0 0 {dk.LEAD_CARD_GAP}px;padding-left:{dk.ALIGN_PX}px;word-break:keep-all;">'
             + " ".join(dk.tint(_esc(dk.ko(x, TERM_KO))) for x in sents) + "</div>")
 
 
