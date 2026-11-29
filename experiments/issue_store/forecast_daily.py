@@ -191,6 +191,48 @@ def attach_why(fc, st, state_dir=None):
             e["why"] = {k: v for k, v in saved[e["day"]].items() if k != "sigs"}
 
 
+AFTER_MAX = 20   # 판정 뒤 기록 — 판정 다음 거래일부터 20거래일까지 (개선 6-24, 11-29 A안)
+MKT_NAME = {"^GSPC": "S&P 500", "spx": "S&P 500", "^KS11": "코스피", "kospi": "코스피"}
+_AREF = None
+
+
+def after_verdict(fc, st, px):
+    """판정 난 전망 — 판정일 종가 대비 대상 움직임(1 ~ 20거래일) + 비교 대상. 없으면 None.
+    비교(헌법 제1조 6항): 종목 · 업종 전망 = 같은 기간 그 나라 시장 지수(S&P 500 · 코스피) 실제 움직임,
+    S&P 500 · 코스피 자체 전망 = 그 지수 전체 거래일 같은 길이 움직임 가운데 절반(ref/after_verdict_ref.json)."""
+    global _AREF
+    res = st.get("result") or {}
+    vday = res.get("day")
+    if not vday:
+        return None
+    sub, mkt = series_of(fc)
+    s = px.get(sub) or {}
+    if vday not in s:
+        return None
+    after = sorted(d for d in s if d > vday)[:AFTER_MAX]
+    if not after:
+        return None
+    last = after[-1]
+    out = {"vday": vday, "day": last, "n": len(after), "move": round((s[last] / s[vday] - 1) * 100, 2)}
+    idx = "kospi" if H.mkt_of(fc) == "kr" else "spx"   # 비교 = 그 나라 시장 지수(종목 · 업종 이야기는 지수가 대조군) — 전망 자체의 업종 비교와 따로
+    own = {"spx": "^GSPC", "kospi": "^KS11"}.get(sub, sub) == SYMS[idx]
+    m = px.get(idx) or {}
+    if not own and vday in m and last in m:
+        out["cmp"] = {"kind": "mkt", "name": MKT_NAME[idx], "move": round((m[last] / m[vday] - 1) * 100, 2)}
+    elif own:
+        if _AREF is None:
+            try:
+                _AREF = json.load(open(os.path.join(_HERE, "ref", "after_verdict_ref.json"), encoding="utf-8"))["syms"]
+            except (OSError, ValueError, KeyError):
+                _AREF = {}
+        key = {"spx": "^GSPC", "kospi": "^KS11"}.get(sub, sub)
+        r = (_AREF.get(key) or {})
+        q = (r.get("n") or {}).get(str(len(after)))
+        if q:
+            out["cmp"] = {"kind": "all", "name": r["name"], "since": r["from"][:4], "count": q[2], "lo": q[0], "hi": q[1]}
+    return out
+
+
 def run(state_dir=None):
     regs = H.load_regs(state_dir)
     pub = [(r, fc) for r in regs for fc in H.forecasts(r, public=True)]
@@ -249,12 +291,18 @@ def run(state_dir=None):
                 H.chain_track(fc, st)
             except Exception as e:  # noqa: BLE001
                 print(f"[forecast] 고리 매기기 실패 {fc['slug']}: {type(e).__name__}")
+            try:   # 판정 뒤 20거래일 움직임 — 타임라인 맨 위 줄 · 기록 `after` (개선 6-24). 실패하면 그 줄만 없음
+                fc["after"] = st["after"] = after_verdict(fc, st, px)
+            except Exception as e:  # noqa: BLE001
+                fc["after"] = st["after"] = None
+                print(f"[forecast] 판정 뒤 기록 실패 {fc['slug']}: {type(e).__name__}")
             states[fc["slug"]] = st
             FA.missing_days(st.get("missing", []))
             e = st["log"][-1]
             lines.append((r["id"], {"day": today, "slug": fc["slug"], "phase": e["key"], "label": e["label"], "rel": st.get("rel"),
                                     "result": (st.get("result") or {}).get("word"), "missing": st.get("missing", []), "rules": r.get("rules"),
-                                    **({"overlap": st["result"]["overlap"]} if (st.get("result") or {}).get("overlap") else {})}))   # 판정 날 겹침 = 성적표 따로 (2026-11-22)
+                                    **({"overlap": st["result"]["overlap"]} if (st.get("result") or {}).get("overlap") else {}),
+                                    **({"after": st["after"]} if st.get("after") else {})}))   # 판정 뒤 움직임 (2026-11-29, 기록 대장)   # 판정 날 겹침 = 성적표 따로 (2026-11-22)
         except Exception as e:  # noqa: BLE001
             FA.judge_failed(fc["title"], e)
 

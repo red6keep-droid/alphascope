@@ -1810,6 +1810,42 @@ TL_DOT = 8            # 지난 날 점
 TL_DAY_GAP = 15       # 날짜 줄 묶음 사이 더 띄움
 
 
+def _after_pct(v, bold=True):
+    """판정 뒤 줄 증감 — 삼각형(글자 16 의 80%, dk.tri_span) + 증감 색, 문장 안은 굵게 · 머리 줄 값은 보통 굵기(같은 타임라인 `맞음 ▲4.0%` 처럼)."""
+    if round(v, 1) == 0:
+        return "0.0%"
+    return (f'<span style="color:{dk.UP if v > 0 else dk.DOWN};font-weight:{700 if bold else 400};white-space:nowrap;">'
+            f'{dk.tri_span(v > 0, 16)}{abs(v):.1f}%</span>')
+
+
+def _eun(word):
+    """은 · 는 — 숫자 · 영문 끝은 읽는 소리로(S&P 500 = 오백 → 은)."""
+    ch = (word or " ")[-1]
+    if "가" <= ch <= "힣":
+        return "은" if (ord(ch) - 0xAC00) % 28 else "는"
+    return "은" if ch in "0136789lmnLMN" else "는"
+
+
+def after_row(fc):
+    """판정 뒤 n거래일 줄 (개선 6-24, 11-29 A안) — 타임라인 맨 위. 날마다 바뀌고 20거래일에 멈춘다(forecast_daily.after_verdict).
+    비교 = 같은 기간 시장 지수 실제 움직임, 지수 자체 전망은 그 지수 전체 거래일 같은 길이 움직임 가운데 절반(범위는 칠하지 않는다)."""
+    a = (fc or {}).get("after")
+    if not a or not a.get("n"):
+        return ""
+    who, c = fc.get("subject") or "", a.get("cmp") or {}
+    say = f"판정한 {md(a['vday'])} 뒤 " + (f"{dk.esc(who)}{_eun(who)} " if who else "") + f"{a['n']}거래일 동안 {_after_pct(a['move'])} 움직였습니다."
+    if c.get("kind") == "mkt":
+        say += f" 같은 기간 {dk.esc(c['name'])}{_eun(c['name'])} {_after_pct(c['move'])}였습니다."
+    elif c.get("kind") == "all":
+        f = lambda v: ("+" if v > 0 else "\u2212" if v < 0 else "") + f"{abs(v):.1f}"  # noqa: E731
+        say += (f" {dk.esc(c['name'])} 전체 거래일({c['since']}년부터 {c['count']:,}번)의 {a['n']}거래일 움직임 가운데 절반은 "
+                f'<span data-no-tri="1">{f(c["lo"])} ~ {f(c["hi"])}%</span>였습니다.')
+    head = (f'<div style="font-size:{dk.NAME};line-height:{dk.LH_CARD};font-weight:700;color:#111;">'
+            f'{md(a["day"])} 판정 뒤 {a["n"]}거래일 {_after_pct(a["move"], bold=False)}</div>')
+    body = f'<div style="margin-top:2px;padding:0 0 {12 - dk.VP}px;font-size:{dk.NAME};line-height:{dk.LH_CARD};color:#333;word-break:keep-all;">{say}</div>'
+    return head + body
+
+
 def _tl_row(node, node_h, top_pad, content, first, last):
     """타임라인 한 줄 = 왼쪽 레일(위 점선 · 마디 · 아래 점선) + 오른쪽 내용. 레일은 내용 높이만큼 늘어나 다음 줄 점선과 이어진다."""
     seg = f"width:0;border-left:1px dashed {TL_LINE};"
@@ -1952,6 +1988,11 @@ def _waiting(log, unit="%", subj="", fc=None):
     out = PLUS_CSS + '<div style="margin:0 0 24px;">' + (timeline_lead(fc, log) if fc else "")
     lead = bool(fc)
     end = e.get("key") in RESULT   # 판정이 난 전망 — 시계 줄 위에 끝 줄 하나: 세부 전망이 이어받으면 `세부 전망으로 이어집니다 ›`, 아니면 `전망이 종료되었습니다`
+    ar = after_row(fc) if end else ""
+    if ar:   # 판정 뒤 n거래일 — 끝 줄 위, 타임라인 맨 위 (개선 6-24)
+        dot = f'<span style="display:block;width:{TL_DOT}px;height:{TL_DOT}px;border-radius:50%;background:#94A3B8;"></span>'
+        out += _tl_row(dot, lh, 0, ar, not lead, False)
+        lead = True   # 아래 끝 줄은 위 점선이 이어진다
     if end:
         f = e.get("follow")
         if f and f.get("slug"):
