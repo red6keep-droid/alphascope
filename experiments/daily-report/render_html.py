@@ -280,7 +280,8 @@ def sec_chart(output_dir):
     real = CDL.card("S&P 500", c.get("bars") or [], 2, title="")   # 종목 페이지와 같은 실제 봉차트 — 일 · 주 · 월 · 지표는 브라우저 계산
     if not real:
         return ""
-    return real + CDL.GAP + CDL.SCRIPT + dk.tv_chart_fold("AMEX:SPY", "America/New_York", "SPY")   # 장중 차트 접힘 줄 — 종목 페이지 · 한국 증시 리포트와 같은 자리, 미국 정규장에만 보임
+    talk = CDL.chart_talk.block(c.get("bars") or [], "S&P 500", "us") if MS.merged() else ""   # 차트 카드 바로 아래 `차트 읽기` 버튼 — 종목 페이지와 같은 것(AI 0), 시안 스위치와 함께 켠다
+    return real + talk + CDL.GAP + CDL.SCRIPT + dk.tv_chart_fold("AMEX:SPY", "America/New_York", "SPY")   # 장중 차트 접힘 줄 — 종목 페이지 · 한국 증시 리포트와 같은 자리, 미국 정규장에만 보임
 
 
 def _cover_image(cover_url):

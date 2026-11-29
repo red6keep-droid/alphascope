@@ -301,7 +301,8 @@ def price_chart(day, bars):
     if not real:
         print("[kr-report] 코스피 일봉 부족 — 봉차트 없이")
         return ""
-    return real + CDL.kr_live(None, always=MOCK_SAMPLE, url=CDL.NAVER_KOSPI) + CDL.GAP + CDL.SCRIPT   # 장중 네이버 코스피 링크 — 목업은 늘 보임
+    talk = CDL.chart_talk.block(bars, "코스피", "kr") if MS.merged() else ""   # 차트 카드 바로 아래 `차트 읽기` 버튼 — 종목 페이지와 같은 것(AI 0), 시안 스위치와 함께 켠다
+    return real + talk + CDL.kr_live(None, always=MOCK_SAMPLE, url=CDL.NAVER_KOSPI) + CDL.GAP + CDL.SCRIPT   # 장중 네이버 코스피 링크 — 목업은 늘 보임
 
 
 def head_chart(r):
