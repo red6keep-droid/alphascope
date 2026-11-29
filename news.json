@@ -1,6 +1,30 @@
 {
-  "updated_at": "2026-11-28 21:46:21 UTC",
+  "updated_at": "2026-11-29 12:46:19 UTC",
   "items": [
+    {
+      "title": "Voting underway in Spain’s election that could pull Madrid closer to Trump’s Washington",
+      "source": "CNBC",
+      "link": "https://www.cnbc.com/2026/11/27/spain-election-trump-sanchez.html",
+      "published": "2026-11-29 09:49:53",
+      "title_ko": "마드리드를 트럼프의 워싱턴에 더 가깝게 끌어당길 수 있는 스페인 선거 투표 진행 중",
+      "summary_ko": "스페인 유권자들 일요일 투표소 향해",
+      "lines": [
+        "스페인 조기 총선 투표 일요일 시작",
+        "3분기 스페인 경제 전년 대비 2.7% 성장"
+      ]
+    },
+    {
+      "title": "K-beauty’s global boom draws investors — but can the growth last?",
+      "source": "CNBC",
+      "link": "https://www.cnbc.com/2026/11/29/k-beauty-south-korea-us-investors.html",
+      "published": "2026-11-29 06:00:02",
+      "title_ko": "K-뷰티의 글로벌 붐이 투자자를 끌어모으고 있다 하지만 성장은 지속될 수 있을까",
+      "summary_ko": "K-뷰티가 글로벌 슈퍼스타로 부상",
+      "lines": [
+        "기니스 앳킨슨 미국 첫 K뷰티 ETF 출시",
+        "2020년과 2025년 사이 대미 화장품 수출 197% 급증"
+      ]
+    },
     {
       "title": "추수감사절 온라인 쇼핑 기록 경신",
       "title_ko": "추수감사절 온라인 쇼핑 기록 경신",
@@ -17,6 +41,22 @@
         "어도비 디지털 인사이츠 발표 : 전년 대비 온라인 지출 약 13% 증가",
         "블룸버그 인텔리전스 시니어 리테일 애널리스트 발언 : 소비자들은 여전히 최고의 가치와 쇼핑 장소를 찾고 있으며 홀리데이 매출은",
         "블룸버그 인텔리전스 시니어 리테일 애널리스트 발언 : AI 트래픽이 이번 홀리데이 시즌에 매우 중요한 역할을 (발언자 추정)"
+      ]
+    },
+    {
+      "title": "AI 반도체 대중국 수출 통제 및 데이터센터",
+      "title_ko": "AI 반도체 대중국 수출 통제 및 데이터센터",
+      "summary_ko": "중국 기업들이 엔비디아의 강력한 반도체를 상하이 데이터센터에 설치한 사실이 드러나며 규제 논란이 일고 있음",
+      "source": "블룸버그",
+      "link": "https://www.youtube.com/watch?v=dZKohph6YYs",
+      "published": "2026-11-28 16:15:28",
+      "kind": "media",
+      "tag": "AI 투자 · 반도체 수요",
+      "direction": "negative",
+      "n_channels": 1,
+      "lines": [
+        "블룸버그 보도 : 중국 기업 두 곳이 엔비디아의 강력한 블랙웰 반도체를 상하이 데이터센터에 설치",
+        "미국 라이선스 없이 중국으로의 해당 프로세서 선적은 항상 불법임"
       ]
     },
     {
@@ -43,23 +83,6 @@
       "lines": [
         "미국 인공지능 데이터센터 건설 현장의 숙련 노동자 부족 심화",
         "도널드 트럼프 대통령의 해외 데이터센터 건설 미국기업 상대 세금 부과 발언"
-      ]
-    },
-    {
-      "title": "미국 홀리데이 쇼핑 시즌 매출 증가 전망",
-      "title_ko": "미국 홀리데이 쇼핑 시즌 매출 증가 전망",
-      "summary_ko": "물가 상승과 비용 부담에도 불구하고 고용 안정과 임금 상승으로 인해 홀리데이 시즌 매출이 증가할 것으로 예상됨",
-      "source": "블룸버그",
-      "link": "https://www.youtube.com/watch?v=3htnjaptiEk",
-      "published": "2026-11-28 13:04:14",
-      "kind": "media",
-      "tag": "경기 · 고용 · 소비",
-      "direction": "positive",
-      "n_channels": 2,
-      "lines": [
-        "블룸버그 인텔리전스 발표 : 미국 홀리데이 매출 전년 대비 증가 예상",
-        "블룸버그 인텔리전스 Poonam Goyal 발언 : 홀리데이 시즌 매출은 저~중 자릿수 성장 예상",
-        "온라인 쇼핑 매출이 인스토어 매출보다 최대 4배 앞설 것으로 예상"
       ]
     },
     {
@@ -96,42 +119,6 @@
       "lines": [
         "단고테 정유소 기업공개 추진 및 470억 달러 규모 기업가치 평가 (예상)",
         "라고스 증권거래소 12월 1일 상장 예정"
-      ]
-    },
-    {
-      "title": "Inflation has shoppers hunting for value. That bodes well for Black Friday",
-      "source": "CNBC",
-      "link": "https://www.cnbc.com/2026/11/27/black-friday-2026-inflation-value-deals.html",
-      "published": "2026-11-27 22:00:57",
-      "title_ko": "인플레이션으로 쇼핑객들이 가성비를 찾고 있다, 블랙프라이데이에 청신호",
-      "summary_ko": "소비자들이 거시경제적 역풍에 직면해 있음에도 불구하고 소매업체들은 블랙프라이데이를 비롯한 연말 쇼핑 시즌의 탄탄한 지출을 예상",
-      "lines": [
-        "10월 소비자물가지수 0.4% 상승 (예상)",
-        "10월 개인소비지출 물가지수 전년 대비 3.8% 상승 (예상)"
-      ]
-    },
-    {
-      "title": "Jensen Huang's return did little to ease AI jitters. We used the weakness to buy",
-      "source": "CNBC",
-      "link": "https://www.cnbc.com/investingclub/2026/11/27/jensen-huangs-return-did-little-to-ease-ai-jitters-we-bought-on-weakness.html",
-      "published": "2026-11-27 18:46:20",
-      "title_ko": "젠슨 황의 복귀에도 AI 불안감 해소 미흡, 약세를 매수 기회로 활용",
-      "summary_ko": "지속되는 시장 변동성 속에서 현금을 투입할 추가 기회 확보",
-      "lines": [
-        "젠슨 황의 복귀에 따른 일시적 인공지능 주가 상승",
-        "지속적인 시장 변동성 발생"
-      ]
-    },
-    {
-      "title": "SpaceX shares jump over 4% amid tech rally and after Musk says he will expand on Trump Account share donations",
-      "source": "CNBC",
-      "link": "https://www.cnbc.com/2026/11/27/spacex-shares-musk-donations.html",
-      "published": "2026-11-27 18:24:06",
-      "title_ko": "기술주 반등 속 머스크의 트럼프 계정 주식 기부 발언에 스페이스X 주가 4% 급등",
-      "summary_ko": "일론 머스크가 X를 통해 매년 미국 어린이들에게 주식을 기부하겠다고 밝힌 후 프리마켓 거래에서 주가 급등",
-      "lines": [
-        "일론 머스크의 스페이스엑스 주식 기부 계획 발표",
-        "블루오션 ATS 시간외 거래에서 스페이스엑스 7% 이상 급등"
       ]
     }
   ]

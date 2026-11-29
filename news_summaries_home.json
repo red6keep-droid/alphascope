@@ -27,127 +27,6 @@
   "n_src": 900,
   "retry": true
  },
- "6c1ec217033b": {
-  "lines": [
-   "유럽 천연가스 재고 10년 만에 최저 수준으로 겨울 시작",
-   "성층권 극소용돌이의 이례적인 조기 붕괴 발생"
-  ],
-  "tags": [
-   {
-    "scope": "sector",
-    "tickers": [],
-    "sector": "XLE",
-    "issue": "OIL_ENERGY",
-    "dir": "negative",
-    "stage": "done"
-   },
-   {
-    "scope": "sector",
-    "tickers": [],
-    "sector": "XLE",
-    "issue": "OIL_ENERGY",
-    "dir": "negative",
-    "stage": "done"
-   }
-  ],
-  "model": "gemini-3.5-flash-lite",
-  "at": "2026-11-21T21:46:34.139628+00:00",
-  "n_src": 900,
-  "retry": true
- },
- "a7d3acf250eb": {
-  "lines": [
-   "앤트로픽의 기업공개 진행",
-   "금요일 증시 매도세 발생"
-  ],
-  "tags": [
-   {
-    "scope": "sector",
-    "tickers": [],
-    "sector": "XLK",
-    "issue": "CORP_EVENT",
-    "dir": "positive",
-    "stage": "done"
-   },
-   {
-    "scope": "market",
-    "tickers": [],
-    "sector": null,
-    "issue": "MARKET_STRUCTURE",
-    "dir": "neutral",
-    "stage": "done",
-    "price": true
-   }
-  ],
-  "model": "gemini-3.5-flash-lite",
-  "at": "2026-11-21T21:46:32.873843+00:00",
-  "n_src": 900,
-  "retry": true
- },
- "c75aad69646d": {
-  "lines": [
-   "연방수사국 컴퓨터 데이터베이스 해킹 두 차례 발생",
-   "해커들의 국가형사정보센터 침입 확인"
-  ],
-  "tags": [
-   {
-    "scope": "market",
-    "tickers": [],
-    "sector": null,
-    "issue": "GEOPOLITICS",
-    "dir": "negative",
-    "stage": "done"
-   },
-   {
-    "scope": "market",
-    "tickers": [],
-    "sector": null,
-    "issue": "GEOPOLITICS",
-    "dir": "negative",
-    "stage": "done"
-   }
-  ],
-  "model": "gemini-3.5-flash-lite",
-  "at": "2026-11-21T21:46:30.207011+00:00",
-  "n_src": 900
- },
- "0382cab26d50": {
-  "lines": [
-   "앤스로픽 나스닥 상장 및 935억 달러 조달",
-   "상장 첫날 주가 17% 상승 및 시가총액 1조 8000억 달러 기록",
-   "테크 기업들의 공모가 매입으로 260억 달러 추가 확보"
-  ],
-  "tags": [
-   {
-    "scope": "sector",
-    "tickers": [],
-    "sector": "XLK",
-    "issue": "CORP_EVENT",
-    "dir": "positive",
-    "stage": "done"
-   },
-   {
-    "scope": "sector",
-    "tickers": [],
-    "sector": "XLK",
-    "issue": "MARKET_STRUCTURE",
-    "dir": "neutral",
-    "stage": "done",
-    "price": true
-   },
-   {
-    "scope": "sector",
-    "tickers": [],
-    "sector": "XLK",
-    "issue": "CORP_EVENT",
-    "dir": "positive",
-    "stage": "done"
-   }
-  ],
-  "model": "gemini-3.5-flash-lite",
-  "at": "2026-11-21T21:46:30.207011+00:00",
-  "n_src": 900
- },
  "2ca0a4842535": {
   "lines": [
    "최근 기술 장애로 항공기 운항 중단 및 이메일 접속 차단 발생",
@@ -183,42 +62,6 @@
   "at": "2026-11-22T12:47:00.647858+00:00",
   "n_src": 900,
   "retry": true
- },
- "7ab476a90e49": {
-  "lines": [
-   "세전 계좌 은퇴자의 인출 의무 연령 73세",
-   "은퇴 계좌 최소 인출 금액 산정 기준",
-   "최초 연간 인출금 마감일 4월 1일"
-  ],
-  "tags": [
-   {
-    "scope": "sector",
-    "tickers": [],
-    "sector": "XLF",
-    "issue": "REGULATION",
-    "dir": "neutral",
-    "stage": "done"
-   },
-   {
-    "scope": "sector",
-    "tickers": [],
-    "sector": "XLF",
-    "issue": "REGULATION",
-    "dir": "neutral",
-    "stage": "done"
-   },
-   {
-    "scope": "sector",
-    "tickers": [],
-    "sector": "XLF",
-    "issue": "REGULATION",
-    "dir": "neutral",
-    "stage": "done"
-   }
-  ],
-  "model": "gemini-3.5-flash-lite",
-  "at": "2026-11-21T21:46:31.597160+00:00",
-  "n_src": 900
  },
  "0337d3d7172f": {
   "lines": [
@@ -258,50 +101,6 @@
   "at": "2026-11-22T12:47:01.333885+00:00",
   "n_src": 76,
   "retry": true
- },
- "df0f7a36186c": {
-  "lines": [
-   "중간선거 이후 예측 시장 규제 관련 주와 연방정부 간 갈등 심화",
-   "상품선물거래위원회의 예측 시장 감독 강화"
-  ],
-  "tags": [
-   {
-    "scope": "market",
-    "tickers": [],
-    "sector": null,
-    "issue": "REGULATION",
-    "dir": "negative",
-    "stage": "done"
-   },
-   {
-    "scope": "market",
-    "tickers": [],
-    "sector": null,
-    "issue": "REGULATION",
-    "dir": "negative",
-    "stage": "done"
-   }
-  ],
-  "model": "gemini-3.5-flash-lite",
-  "at": "2026-11-21T21:46:32.873843+00:00",
-  "n_src": 900
- },
- "41ad7f35d848": {
-  "lines": [
-   "워런 버핏의 올해 추수감사절 가족 재단 기부금 55억 달러 기록",
-   "버핏의 버크셔 해서웨이 클래스 B 주식 이전 진행",
-   "수잔 톰슨 버핏 재단에 약 22억 달러 규모 주식 전달",
-   "자녀 운영 3개 재단에 각각 11억 달러 규모 주식 배분"
-  ],
-  "tags": [
-   null,
-   null,
-   null,
-   null
-  ],
-  "model": "gemini-3.5-flash-lite",
-  "at": "2026-11-21T21:46:34.139628+00:00",
-  "n_src": 900
  },
  "41788f30a1d5": {
   "lines": [
@@ -3527,32 +3326,34 @@
  },
  "ea9e26ff630f": {
   "lines": [
-   "월드 리버티 파이낸셜 토큰 WLFI 가치 50% 이상 하락"
+   "월드 리버티 파이낸셜이 바이낸스를 하락 원인으로 지목"
   ],
   "tags": [
    null
   ],
   "model": "gemini-3.5-flash-lite",
-  "at": "2026-11-28T21:46:19.158643+00:00",
-  "n_src": 900
+  "at": "2026-11-29T12:46:18.803654+00:00",
+  "n_src": 900,
+  "retry": true
  },
  "f2cda471bb40": {
   "lines": [
-   "대학 직원 니컬러스 융 공공대출탕감 프로그램 납부 횟수 축소 겪음"
+   "니콜라스 융의 학자금 대출 탕감 승인 잔여 기간 연장"
   ],
   "tags": [
    {
-    "scope": "sector",
+    "scope": "market",
     "tickers": [],
-    "sector": "XLF",
-    "issue": "REGULATION",
+    "sector": null,
+    "issue": "FISCAL_POLITICS",
     "dir": "negative",
     "stage": "done"
    }
   ],
   "model": "gemini-3.5-flash-lite",
-  "at": "2026-11-28T21:46:19.158643+00:00",
-  "n_src": 900
+  "at": "2026-11-29T12:46:18.803654+00:00",
+  "n_src": 900,
+  "retry": true
  },
  "a83f2825b8c0": {
   "lines": [
@@ -3603,7 +3404,7 @@
  },
  "e4566371f24b": {
   "lines": [
-   "미국 중부사령부의 이란 해군 항모 타격 주장 부인"
+   "미국 중부사령부의 이란 해군 주장 부인"
   ],
   "tags": [
    {
@@ -3616,8 +3417,9 @@
    }
   ],
   "model": "gemini-3.5-flash-lite",
-  "at": "2026-11-28T21:46:20.303481+00:00",
-  "n_src": 900
+  "at": "2026-11-29T12:46:18.803654+00:00",
+  "n_src": 900,
+  "retry": true
  },
  "4313ae38c2bc": {
   "lines": [
@@ -3648,14 +3450,15 @@
  },
  "c9111fc0a90f": {
   "lines": [
-   "오리건주 대법원의 버크셔 해서웨이 자회사 파시코프 관련 산불 배상 소송 심리 확대"
+   "오리건주 대법원의 버크셔 해서웨이 자회사 태피코프 산불 손해배상 소송 심리 확대 결정"
   ],
   "tags": [
    null
   ],
   "model": "gemini-3.5-flash-lite",
-  "at": "2026-11-28T21:46:20.303481+00:00",
-  "n_src": 900
+  "at": "2026-11-29T12:46:19.650557+00:00",
+  "n_src": 900,
+  "retry": true
  },
  "57fa648df9e3": {
   "lines": [
@@ -3684,6 +3487,78 @@
   ],
   "model": "gemini-3.5-flash-lite",
   "at": "2026-11-28T21:46:21.206340+00:00",
+  "n_src": 900
+ },
+ "b9521c3d85f4": {
+  "lines": [
+   "스페인 조기 총선 투표 일요일 시작",
+   "3분기 스페인 경제 전년 대비 2.7% 성장"
+  ],
+  "tags": [
+   {
+    "scope": "market",
+    "tickers": [],
+    "sector": null,
+    "issue": "CORP_EVENT",
+    "dir": "neutral",
+    "stage": "done"
+   },
+   {
+    "scope": "market",
+    "tickers": [],
+    "sector": null,
+    "issue": "GROWTH_JOBS",
+    "dir": "positive",
+    "stage": "done"
+   }
+  ],
+  "model": "gemini-3.5-flash-lite",
+  "at": "2026-11-29T12:46:17.419153+00:00",
+  "n_src": 900
+ },
+ "1600e7c2c7ec": {
+  "lines": [
+   "기니스 앳킨슨 미국 첫 K뷰티 ETF 출시",
+   "2020년과 2025년 사이 대미 화장품 수출 197% 급증"
+  ],
+  "tags": [
+   {
+    "scope": "sector",
+    "tickers": [],
+    "sector": "XLY",
+    "issue": "CORP_EVENT",
+    "dir": "positive",
+    "stage": "done"
+   },
+   {
+    "scope": "sector",
+    "tickers": [],
+    "sector": "XLY",
+    "issue": "TARIFF_TRADE",
+    "dir": "positive",
+    "stage": "done"
+   }
+  ],
+  "model": "gemini-3.5-flash-lite",
+  "at": "2026-11-29T12:46:17.419153+00:00",
+  "n_src": 900
+ },
+ "456687495643": {
+  "lines": [
+   "헬스케어 기업과 병원 인공지능 활용 인력 스케줄링 도입"
+  ],
+  "tags": [
+   {
+    "scope": "sector",
+    "tickers": [],
+    "sector": "XLV",
+    "issue": "CORP_EVENT",
+    "dir": "positive",
+    "stage": "done"
+   }
+  ],
+  "model": "gemini-3.5-flash-lite",
+  "at": "2026-11-29T12:46:17.419153+00:00",
   "n_src": 900
  }
 }
