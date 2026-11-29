@@ -226,6 +226,14 @@ def stage_of(d, f):
     """('plan', 번호) · ('live', 번호) · None(= 자동 보관)."""
     from fnmatch import fnmatch
     k = f"{d}/{f}"
+    # 순서: PLAN 정확한 이름 → LIVE 정확한 이름 → PLAN 묶음(*) → LIVE 묶음 — 보관한 목업을 PLAN 의 넓은 묶음
+    # (comments/mock_comments_*)이 다시 붙잡지 않게, PLAN 에 이름을 적어 붙잡아 둔 것(시장 상태판 시안)은 그대로 (11-29)
+    for i, (_, _, pats, *_st) in enumerate(PLAN):
+        if k in pats:
+            return ("plan", i)
+    for i, (_, pats) in enumerate(LIVE):
+        if k in pats:
+            return ("live", i)
     for i, (_, _, pats, *_st) in enumerate(PLAN):
         if any(fnmatch(k, p) for p in pats):
             return ("plan", i)
