@@ -200,11 +200,13 @@ def blue_minus(html):
 SMALL_FS, SMALL_LH, SMALL_NOTE_FS, SMALL_NOTE_LH = 15, 23, 13, 19   # 업계상황 탭 근거 줄 글자(가이드라인 7-1 · tech_signals TABLE_FS · TABLE_LH · WHY_FS)
 
 
-VAL_W = 92   # 근거 줄 오른쪽 값 칸 폭 — 줄마다 같은 세로선에서 시작 · 왼쪽 뜻 글이 값 칸으로 들어오지 않게
+VAL_W = 72   # 근거 줄 오른쪽 값 칸 폭 — 줄마다 같은 세로선에서 시작 · 왼쪽 뜻 글이 값 칸으로 들어오지 않게
 
 
 def val_col(html):
     """근거 줄 값 칸을 고정 폭으로 — 왼쪽 이름 · 뜻 칸의 오른쪽 끝이 모든 줄에서 같은 세로선."""
+    html = html.replace('<span style="display:flex;justify-content:space-between;align-items:center;gap:12px;"><span style="flex:1 1 auto;min-width:0;color:#111;">',
+                        '<span style="display:flex;justify-content:space-between;align-items:center;gap:8px;"><span style="flex:1 1 auto;min-width:0;color:#111;">')   # 이름 · 뜻 칸 ~ 값 칸 8
     return html.replace('<span style="flex:none;text-align:right;font-weight:', f'<span style="flex:0 0 {VAL_W}px;text-align:right;font-weight:')
 
 
@@ -309,7 +311,7 @@ def outside_card(mk, m, cr, wr, sec):
     eu = [k for k in ("독일", "유로 50") if fd[k] < -0.10]
     n_down = sum(v < -0.10 for v in fd.values())
     fword = "아시아 함께 하락" if len(asia) >= 3 and not eu else f"{n_down}곳 하락" if n_down else "평온"
-    fval = fword.replace("함께 하락", f"함께{BR}하락")
+    fval = fword.replace("아시아 함께 하락", f"아시아{BR}함께 하락")
     fl = lambda ks: " · ".join(f"{k} {fd[k] * 100:.1f}%".replace("-", "−") for k in ks)   # noqa: E731
     lines = [("row", f"{'' if mk == 'us' else '미국 '}신용 (회사채 · 하이일드 금리차)", cword,
               f"회사채 60일 {b60:+.2f}%p{BR}하이일드 대리 60일 {h60 * 100:+.1f}%{BR}(2007년 뒤 날 중 아래 {cr['hpct'] * 100:.0f}%)".replace("-", "−")),
