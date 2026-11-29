@@ -27,163 +27,6 @@
   "n_src": 900,
   "retry": true
  },
- "2ca0a4842535": {
-  "lines": [
-   "최근 기술 장애로 항공기 운항 중단 및 이메일 접속 차단 발생",
-   "정부 당국이 시스템 오작동 관련 악의적 배후설 부인"
-  ],
-  "tags": [
-   {
-    "scope": "sector",
-    "tickers": [],
-    "sector": "XLU",
-    "issue": "MARKET_STRUCTURE",
-    "dir": "negative",
-    "stage": "done"
-   },
-   {
-    "scope": "sector",
-    "tickers": [],
-    "sector": "XLU",
-    "issue": "GEOPOLITICS",
-    "dir": "neutral",
-    "stage": "done"
-   }
-  ],
-  "model": "gemini-3.5-flash-lite",
-  "at": "2026-11-22T12:47:00.647858+00:00",
-  "n_src": 900,
-  "retry": true
- },
- "37cc6b7e66d7": {
-  "lines": [],
-  "tags": [],
-  "model": "gemini-3.5-flash-lite",
-  "at": "2026-11-22T12:47:00.647858+00:00",
-  "n_src": 900,
-  "retry": true
- },
- "0337d3d7172f": {
-  "lines": [
-   "월스트리트 증시가 1년여 만에 최악의 주간 하락 기록"
-  ],
-  "tags": [
-   {
-    "scope": "market",
-    "tickers": [],
-    "sector": null,
-    "issue": "MARKET_STRUCTURE",
-    "dir": "neutral",
-    "stage": "done",
-    "price": true
-   }
-  ],
-  "model": "gemini-3.5-flash-lite",
-  "at": "2026-11-22T12:47:00.647858+00:00",
-  "n_src": 301,
-  "retry": true
- },
- "9c51c8dfa587": {
-  "lines": [
-   "캘리포니아 금광에서 광부들이 수백만 달러 수익 기록"
-  ],
-  "tags": [
-   {
-    "scope": "sector",
-    "tickers": [],
-    "sector": "XLB",
-    "issue": "MARKET_STRUCTURE",
-    "dir": "neutral",
-    "stage": "done"
-   }
-  ],
-  "model": "gemini-3.5-flash-lite",
-  "at": "2026-11-22T12:47:01.333885+00:00",
-  "n_src": 76,
-  "retry": true
- },
- "41788f30a1d5": {
-  "lines": [
-   "데본 에너지 3분기 실적 예상치 상회",
-   "데본 에너지 분기 배당금 32센트 발표"
-  ],
-  "tags": [
-   null,
-   null
-  ],
-  "model": "gemini-3.5-flash-lite",
-  "at": "2026-11-22T12:46:53.790667+00:00",
-  "n_src": 900
- },
- "bb3fc249a39b": {
-  "lines": [
-   "아마존 클라우드 사업부 3분기 매출 39.3% 증가",
-   "아마존 3분기 백로그 5780억 달러 기록",
-   "아마존 최근 12개월 영업 현금흐름 1683억 달러로 29% 증가"
-  ],
-  "tags": [
-   {
-    "scope": "stock",
-    "tickers": [
-     "AMZN"
-    ],
-    "sector": "XLY",
-    "issue": "EARNINGS",
-    "dir": "positive",
-    "stage": "done"
-   },
-   {
-    "scope": "stock",
-    "tickers": [
-     "AMZN"
-    ],
-    "sector": "XLY",
-    "issue": "EARNINGS",
-    "dir": "positive",
-    "stage": "done"
-   },
-   {
-    "scope": "stock",
-    "tickers": [
-     "AMZN"
-    ],
-    "sector": "XLY",
-    "issue": "EARNINGS",
-    "dir": "positive",
-    "stage": "done"
-   }
-  ],
-  "model": "gemini-3.5-flash-lite",
-  "at": "2026-11-22T12:46:53.790667+00:00",
-  "n_src": 900
- },
- "f6c5198b3c7f": {
-  "lines": [
-   "페이스크래프트 2025년 시리즈 B 펀딩으로 3400만 달러 조달",
-   "페이스크래프트 9월 미국 본사 설립 계획 발표"
-  ],
-  "tags": [
-   {
-    "scope": "sector",
-    "tickers": [],
-    "sector": "SMH",
-    "issue": "CORP_EVENT",
-    "dir": "positive",
-    "stage": "done"
-   },
-   {
-    "scope": "sector",
-    "tickers": [],
-    "sector": "SMH",
-    "issue": "CORP_EVENT",
-    "dir": "neutral",
-    "stage": "done"
-   }
-  ],
-  "model": "gemini-3.5-flash-lite",
-  "at": "2026-11-22T12:46:53.790667+00:00",
-  "n_src": 900
- },
  "2e34b198714b": {
   "lines": [
    "재정난을 겪는 로봇 스타트업 파운데이션의 직원 건강보험 혜택 중단",
@@ -3545,20 +3388,169 @@
  },
  "456687495643": {
   "lines": [
-   "헬스케어 기업과 병원 인공지능 활용 인력 스케줄링 도입"
+   "헬스케어 기업과 병원들의 인공지능을 활용한 의료진 근무 일정 관리와 서류 작업 시간 단축"
   ],
   "tags": [
    {
     "scope": "sector",
     "tickers": [],
     "sector": "XLV",
-    "issue": "CORP_EVENT",
+    "issue": "AI_CAPEX",
     "dir": "positive",
     "stage": "done"
    }
   ],
   "model": "gemini-3.5-flash-lite",
-  "at": "2026-11-29T12:46:17.419153+00:00",
+  "at": "2026-11-29T21:46:26.258835+00:00",
+  "n_src": 900,
+  "retry": true
+ },
+ "de582cc4e0c0": {
+  "lines": [
+   "일요 트위터 성명을 통한 스페이스엑스의 워싱턴포스트 보도 부인 및 정정보도 요구",
+   "스타링크의 대미군 공격 활용설에 대한 펜타곤의 일부 보도 내용 반박"
+  ],
+  "tags": [
+   {
+    "scope": "sector",
+    "tickers": [],
+    "sector": "XLY",
+    "issue": "CORP_EVENT",
+    "dir": "positive",
+    "stage": "done"
+   },
+   {
+    "scope": "sector",
+    "tickers": [],
+    "sector": "XLY",
+    "issue": "GEOPOLITICS",
+    "dir": "positive",
+    "stage": "done"
+   }
+  ],
+  "model": "gemini-3.5-flash-lite",
+  "at": "2026-11-29T21:46:23.923965+00:00",
+  "n_src": 900
+ },
+ "05dc20354890": {
+  "lines": [
+   "렌트랙 데이터 기준 추수감사절 5일간 연휴 흥행 수입 2억 1700만 달러 기록",
+   "2000년 이후 8차례에 그친 2억 2000만 달러 미만의 추수감사절 박스오피스"
+  ],
+  "tags": [
+   {
+    "scope": "market",
+    "tickers": [],
+    "sector": null,
+    "issue": "MARKET_STRUCTURE",
+    "dir": "negative",
+    "stage": "done"
+   },
+   {
+    "scope": "market",
+    "tickers": [],
+    "sector": null,
+    "issue": "MARKET_STRUCTURE",
+    "dir": "negative",
+    "stage": "done"
+   }
+  ],
+  "model": "gemini-3.5-flash-lite",
+  "at": "2026-11-29T21:46:23.923965+00:00",
+  "n_src": 900
+ },
+ "0acbd184d7e5": {
+  "lines": [
+   "관계 회복을 위한 조건 없는 사과와 행동 변화의 중요성"
+  ],
+  "tags": [
+   {
+    "scope": "sector",
+    "tickers": [],
+    "sector": "XLK",
+    "issue": "OTHER",
+    "dir": "neutral",
+    "stage": "done"
+   }
+  ],
+  "model": "gemini-3.5-flash-lite",
+  "at": "2026-11-29T21:46:23.923965+00:00",
+  "n_src": 900
+ },
+ "192cdc15e2e1": {
+  "lines": [
+   "2026년 12월 진입을 앞둔 미국 증시"
+  ],
+  "tags": [
+   {
+    "scope": "market",
+    "tickers": [],
+    "sector": null,
+    "issue": "MARKET_STRUCTURE",
+    "dir": "neutral",
+    "stage": "done"
+   }
+  ],
+  "model": "gemini-3.5-flash-lite",
+  "at": "2026-11-29T21:46:25.328671+00:00",
+  "n_src": 313
+ },
+ "69ed4b5a8b70": {
+  "lines": [
+   "넷플릭스의 4개 영역으로 개편된 게임 전략",
+   "2021년 11월 모바일 게임 5종으로 시작한 넷플릭스의 100개 이상 타이틀 출시"
+  ],
+  "tags": [
+   {
+    "scope": "stock",
+    "tickers": [
+     "NFLX"
+    ],
+    "sector": "XLC",
+    "issue": "CORP_EVENT",
+    "dir": "neutral",
+    "stage": "done"
+   },
+   {
+    "scope": "stock",
+    "tickers": [
+     "NFLX"
+    ],
+    "sector": "XLC",
+    "issue": "CORP_EVENT",
+    "dir": "neutral",
+    "stage": "done"
+   }
+  ],
+  "model": "gemini-3.5-flash-lite",
+  "at": "2026-11-29T21:46:25.328671+00:00",
+  "n_src": 900
+ },
+ "0eabf93238f9": {
+  "lines": [
+   "아동의 스마트폰 사용 제한과 성공적인 양육의 연관성",
+   "스마트폰 과다 사용에 따른 수면 부족과 우울증 위험 증가"
+  ],
+  "tags": [
+   {
+    "scope": "sector",
+    "tickers": [],
+    "sector": "XLV",
+    "issue": "GROWTH_JOBS",
+    "dir": "positive",
+    "stage": "done"
+   },
+   {
+    "scope": "sector",
+    "tickers": [],
+    "sector": "XLV",
+    "issue": "GROWTH_JOBS",
+    "dir": "negative",
+    "stage": "done"
+   }
+  ],
+  "model": "gemini-3.5-flash-lite",
+  "at": "2026-11-29T21:46:25.328671+00:00",
   "n_src": 900
  }
 }

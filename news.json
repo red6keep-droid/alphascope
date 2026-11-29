@@ -1,16 +1,97 @@
 {
-  "updated_at": "2026-11-29 12:46:19 UTC",
+  "updated_at": "2026-11-29 21:46:26 UTC",
   "items": [
     {
-      "title": "Voting underway in Spain’s election that could pull Madrid closer to Trump’s Washington",
+      "title": "Musk's SpaceX denies Post report Iran used Starlink against U.S. forces, demands retraction",
+      "source": "CNBC",
+      "link": "https://www.cnbc.com/2026/11/29/elon-musk-spacex-starlink-iran-us-military.html",
+      "published": "2026-11-29 20:10:34",
+      "title_ko": "머스크의 스페이스X, 이란이 미군 상대로 스타링크 사용했다는 워싱턴포스트 보도 부인하며 정정보도 요구",
+      "summary_ko": "일론 머스크의 스페이스X, 계약에 대한 감시 강화되는 가운데 보도 내용 부인",
+      "lines": [
+        "일요 트위터 성명을 통한 스페이스엑스의 워싱턴포스트 보도 부인 및 정정보도 요구",
+        "스타링크의 대미군 공격 활용설에 대한 펜타곤의 일부 보도 내용 반박"
+      ]
+    },
+    {
+      "title": "Polls close in Spain’s election that could pull Madrid closer to Trump’s Washington",
       "source": "CNBC",
       "link": "https://www.cnbc.com/2026/11/27/spain-election-trump-sanchez.html",
-      "published": "2026-11-29 09:49:53",
+      "published": "2026-11-29 20:05:52",
       "title_ko": "마드리드를 트럼프의 워싱턴에 더 가깝게 끌어당길 수 있는 스페인 선거 투표 진행 중",
       "summary_ko": "스페인 유권자들 일요일 투표소 향해",
       "lines": [
         "스페인 조기 총선 투표 일요일 시작",
         "3분기 스페인 경제 전년 대비 2.7% 성장"
+      ]
+    },
+    {
+      "title": "'Hunger Games' feasts at lackluster Thanksgiving box office",
+      "source": "CNBC",
+      "link": "https://www.cnbc.com/2026/11/29/hunger-games-thanksgiving-box-office-2026.html",
+      "published": "2026-11-29 19:55:37",
+      "title_ko": "추수감사절 박스오피스 부진 속 '헝거게임' 흥행",
+      "summary_ko": "렌트랙에 따르면 추수감사절 연휴 티켓 판매액은 현대 영화 역사상 최저 수준 기록",
+      "lines": [
+        "렌트랙 데이터 기준 추수감사절 5일간 연휴 흥행 수입 2억 1700만 달러 기록",
+        "2000년 이후 8차례에 그친 2억 2000만 달러 미만의 추수감사절 박스오피스"
+      ]
+    },
+    {
+      "title": "호르무즈 해협 봉쇄 및 디젤 가격 급등",
+      "title_ko": "호르무즈 해협 봉쇄 및 디젤 가격 급등",
+      "summary_ko": "이란의 호르무즈 해협 봉쇄와 디젤 가격 급등이 미국 트럭 운송업계에 큰 부담을 주고 있음",
+      "source": "폭스",
+      "link": "https://www.youtube.com/watch?v=4rcX6wGnQjA",
+      "published": "2026-11-29 19:00:24",
+      "kind": "media",
+      "tag": "유가 · 에너지 · 원자재",
+      "direction": "negative",
+      "n_channels": 1,
+      "lines": [
+        "이란의 호르무즈 해협 석유 운송망 봉쇄 강화로 유조선 최소 3척이 손상됨",
+        "아시아에서 미국 동부 해안으로 향하는 단일 40피트 컨테이너 비용이 1만 달러를 상회함",
+        "디젤 가격이 1년 만에 53% 이상 급등하여 전국 평균 6달러 안팎을 기록함"
+      ]
+    },
+    {
+      "title": "파라마운트와 스카이댄스 합병",
+      "title_ko": "파라마운트와 스카이댄스 합병",
+      "summary_ko": "파라마운트와 스카이댄스의 합병으로 2027년 많은 영화가 스크린에 오를 것으로 예상됨",
+      "source": "블룸버그",
+      "link": "https://www.youtube.com/watch?v=6y4u_nRE-9A",
+      "published": "2026-11-29 17:38:04",
+      "kind": "media",
+      "tag": "기업 사건",
+      "direction": "positive",
+      "n_channels": 1,
+      "lines": [
+        "파라마운트와 스카이댄스 합병 추진",
+        "인베스토피디아 캘럽 실버 발언 : 파라마운트와 스카이댄스가 합병을 통해 2027년에 많은 영화를 선보일 것으로 예상함"
+      ]
+    },
+    {
+      "title": "Netflix's gaming strategy is maturing. Will it pay off?",
+      "source": "CNBC",
+      "link": "https://www.cnbc.com/2026/11/29/netflix-gaming-strategy.html",
+      "published": "2026-11-29 13:00:01",
+      "title_ko": "넷플릭스의 게임 전략이 성숙해지고 있다. 성과를 거둘 수 있을까",
+      "summary_ko": "넷플릭스, 참여도와 유지율 및 명확한 성과를 위해 게임 추진 분야 네 곳으로 축소",
+      "lines": [
+        "넷플릭스의 4개 영역으로 개편된 게임 전략",
+        "2021년 11월 모바일 게임 5종으로 시작한 넷플릭스의 100개 이상 타이틀 출시"
+      ]
+    },
+    {
+      "title": "How to limit kids’ smartphone use at home—and raise happier, more successful children, from a psychiatrist",
+      "source": "CNBC",
+      "link": "https://www.cnbc.com/make-it/2026/11/29/limit-kids-smartphone-use-home.html",
+      "published": "2026-11-29 13:00:01",
+      "title_ko": "정신과 의사가 전하는 가정에서 아이들의 스마트폰 사용을 제한하고 더 행복하고 성공적인 아이를 키우는 방법",
+      "summary_ko": "아이비리그 정신과 의사, 스마트폰 부여 연령뿐만 아니라 스크린 타임도 우려 사항이라고 언급",
+      "lines": [
+        "아동의 스마트폰 사용 제한과 성공적인 양육의 연관성",
+        "스마트폰 과다 사용에 따른 수면 부족과 우울증 위험 증가"
       ]
     },
     {
@@ -26,51 +107,20 @@
       ]
     },
     {
-      "title": "추수감사절 온라인 쇼핑 기록 경신",
-      "title_ko": "추수감사절 온라인 쇼핑 기록 경신",
-      "summary_ko": "추수감사절 온라인 쇼핑 지출이 사상 최고치를 기록하며 강력한 소비 흐름을 보여주었",
-      "source": "블룸버그",
-      "link": "https://www.youtube.com/watch?v=dZKohph6YYs",
-      "published": "2026-11-28 16:15:28",
+      "title": "신규 주택 판매 급증",
+      "title_ko": "신규 주택 판매 급증",
+      "summary_ko": "건설사들의 인센티브 제공으로 신규 주택 판매가 올해 최고치로 급증함",
+      "source": "폭스",
+      "link": "https://www.youtube.com/watch?v=V_pFnhwqk9s",
+      "published": "2026-11-28 23:00:03",
       "kind": "media",
-      "tag": "경기 · 고용 · 소비",
+      "tag": "부동산 · 주택",
       "direction": "positive",
       "n_channels": 1,
       "lines": [
-        "어도비 디지털 인사이츠 발표 : 추수감사절 온라인 쇼핑객 지출 97억 달러 기록",
-        "어도비 디지털 인사이츠 발표 : 전년 대비 온라인 지출 약 13% 증가",
-        "블룸버그 인텔리전스 시니어 리테일 애널리스트 발언 : 소비자들은 여전히 최고의 가치와 쇼핑 장소를 찾고 있으며 홀리데이 매출은",
-        "블룸버그 인텔리전스 시니어 리테일 애널리스트 발언 : AI 트래픽이 이번 홀리데이 시즌에 매우 중요한 역할을 (발언자 추정)"
-      ]
-    },
-    {
-      "title": "AI 반도체 대중국 수출 통제 및 데이터센터",
-      "title_ko": "AI 반도체 대중국 수출 통제 및 데이터센터",
-      "summary_ko": "중국 기업들이 엔비디아의 강력한 반도체를 상하이 데이터센터에 설치한 사실이 드러나며 규제 논란이 일고 있음",
-      "source": "블룸버그",
-      "link": "https://www.youtube.com/watch?v=dZKohph6YYs",
-      "published": "2026-11-28 16:15:28",
-      "kind": "media",
-      "tag": "AI 투자 · 반도체 수요",
-      "direction": "negative",
-      "n_channels": 1,
-      "lines": [
-        "블룸버그 보도 : 중국 기업 두 곳이 엔비디아의 강력한 블랙웰 반도체를 상하이 데이터센터에 설치",
-        "미국 라이선스 없이 중국으로의 해당 프로세서 선적은 항상 불법임"
-      ]
-    },
-    {
-      "title": "The Iran war could shatter rising expectations of surplus oil supply in coming months",
-      "source": "CNBC",
-      "link": "https://www.cnbc.com/2026/11/28/oil-price-iran-war-strait-hormuz-surplus.html",
-      "published": "2026-11-28 14:34:51",
-      "title_ko": "이란 전쟁, 다가오는 달들의 원유 공급 과잉에 대한 상승 기대감 산산조각 낼 수 있어",
-      "summary_ko": "중동 수출 회복으로 전쟁 발발 이후 처음으로 공급 과잉이 발생할 것으로 예상되면서 11월 유가 하락",
-      "lines": [
-        "11월 브렌트유 선물 가격 약 20% 하락",
-        "서부텍사스산원유 약 21% 하락",
-        "금요일 브렌트유 배럴당 95.44달러 마감",
-        "서부텍사스산원유 배럴당 83.08달러 마감"
+        "신규 주택 판매 올해 최고 수준으로 급증",
+        "돌리 랜스 리얼에셋 돌리 랜스 발언 : 현재 부동산 시장은 바닥에 도달함",
+        "골드만삭스 애널리스트 발언 : 골드만삭스 30년 고정 모기지 금리 6.4퍼센트로 하락 예상"
       ]
     },
     {
@@ -83,42 +133,6 @@
       "lines": [
         "미국 인공지능 데이터센터 건설 현장의 숙련 노동자 부족 심화",
         "도널드 트럼프 대통령의 해외 데이터센터 건설 미국기업 상대 세금 부과 발언"
-      ]
-    },
-    {
-      "title": "The doctor, the patient and the smartwatch: What physicians think of the third voice at your appointment",
-      "source": "CNBC",
-      "link": "https://www.cnbc.com/make-it/2026/11/28/wearable-health-trackers-doctors.html",
-      "published": "2026-11-28 13:00:02",
-      "title_ko": "의사와 환자 그리고 스마트워치: 의사들이 진료실의 세 번째 목소리에 대해 생각하는 것",
-      "summary_ko": "의사들, 스마트워치 및 피트니스 트래커 건강 데이터가 연례 건강검진의 일부로 자리 잡고 있다고 언급",
-      "lines": [
-        "미국인들의 건강 데이터 수집을 위한 스마트워치 및 피트니스 트래커 사용 증가",
-        "뉴욕시 내과 의사 린다 E. 테퍼의 환자가 애플워치 덕분에 목숨을 건진 사례 발생"
-      ]
-    },
-    {
-      "title": "Saudi Arabia shifts Vision 2030 spending amid economic and security pressure",
-      "source": "CNBC",
-      "link": "https://www.cnbc.com/2026/11/28/saudi-arabia-vision-2030-spending.html",
-      "published": "2026-11-28 06:00:01",
-      "title_ko": "사우디아라비아, 경제 및 안보 압박 속 비전 2030 지출 조정",
-      "summary_ko": "경제장관 파이살 알이브라힘, 비용 효율적 지출로의 전환 언급",
-      "lines": [
-        "사우디아라비아의 경제 다각화 전략 지출 기조 전환",
-        "후티 반군의 민간 및 에너지 기반시설 공격 지속"
-      ]
-    },
-    {
-      "title": "Africa’s richest man is taking his mega-refinery public in a blockbuster IPO",
-      "source": "CNBC",
-      "link": "https://www.cnbc.com/2026/11/28/dangote-refinery-oil-ipo-nigeria-africa-energy.html",
-      "published": "2026-11-28 06:00:01",
-      "title_ko": "아프리카 최고의 부자, 대형 정유공장 기업공개 추진",
-      "summary_ko": "기업공개로 기업 가치 약 470억 달러 평가 전망",
-      "lines": [
-        "단고테 정유소 기업공개 추진 및 470억 달러 규모 기업가치 평가 (예상)",
-        "라고스 증권거래소 12월 1일 상장 예정"
       ]
     }
   ]
