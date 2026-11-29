@@ -5456,7 +5456,7 @@ body, body * { word-break: normal !important; overflow-wrap: break-word !importa
         head.textContent = '';
         var navRow = box.parentNode && box.parentNode.querySelector('.post-nav');
         var toggle = btn(navRow ? 'post-nav-cm' : 'comments-toggle'); toggle.setAttribute('aria-controls', 'comments-panel'); toggle.setAttribute('aria-expanded', 'false');
-        toggle.innerHTML = '<svg viewBox="0 0 22 22" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 4.5h13a2 2 0 0 1 2 2v7.5a2 2 0 0 1-2 2H10l-4 3.5v-3.5H4.5a2 2 0 0 1-2-2V6.5a2 2 0 0 1 2-2z"/></svg><span class="cm-label">댓글</span>';   /* 말풍선 22px · 선 1.6 = TOP 원형 화살표와 같은 굵기 */
+        toggle.innerHTML = '<svg viewBox="0 0 22 22" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 4.5h13a2 2 0 0 1 2 2v7.5a2 2 0 0 1-2 2H10l-4 3.5v-3.5H4.5a2 2 0 0 1-2-2V6.5a2 2 0 0 1 2-2z"/><path d="M8.5 10.25h.01M13.5 10.25h.01" stroke-width="2"/></svg><span class="cm-label">댓글</span>';   /* 말풍선 22px · 선 1.6 = TOP 원형 화살표와 같은 굵기 */
         if (navRow) { navRow.insertBefore(toggle, navRow.firstChild); head.hidden = true; } else head.appendChild(toggle);
         var panel = el('div', 'comments-panel'); panel.id = 'comments-panel'; panel.hidden = true; box.appendChild(panel);
         var list = el('ol', 'cm-list'), status = el('div', 'cm-status', '댓글을 불러오는 중…'), write = el('div', 'cm-write');

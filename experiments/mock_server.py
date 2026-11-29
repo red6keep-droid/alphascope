@@ -782,7 +782,7 @@ LOGO_FULL = ('<svg viewBox="0 0 510 116" width="122" height="28" role="img" aria
 LOGO = ('<svg viewBox="0 0 313 286" width="31" height="28" aria-hidden="true"><path d="M313 134L164.968 286H35L189.03 134H313Z" fill="#DD0000"/>'
         '<path d="M164.519 0H287L128.954 147H0L164.519 0Z" fill="#000000"/></svg>')
 CM_ICON = ('<svg viewBox="0 0 22 22" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">'
-           '<path d="M4.5 4.5h13a2 2 0 0 1 2 2v7.5a2 2 0 0 1-2 2H10l-4 3.5v-3.5H4.5a2 2 0 0 1-2-2V6.5a2 2 0 0 1 2-2z"/></svg>')
+           '<path d="M4.5 4.5h13a2 2 0 0 1 2 2v7.5a2 2 0 0 1-2 2H10l-4 3.5v-3.5H4.5a2 2 0 0 1-2-2V6.5a2 2 0 0 1 2-2z"/><path d="M8.5 10.25h.01M13.5 10.25h.01" stroke-width="2"/></svg>')
 # 서랍 메뉴 = 블로그 주요 메뉴 전체 (2026-11-12 Claude 정리, 2차: 하위가 오늘 · 지난 둘뿐인 곳은 타이틀 없이 —
 # 메뉴 이름을 누르면 오늘 화면, `지난 …` 은 같은 줄 오른쪽 작은 글자. 타이틀은 하위 이름만으로 뜻이 안 통하는 묶음(테마)에만).
 # 줄 = ("row", 이름, 목업 키, 지난 이름 또는 None) · 묶음 = ("group", 타이틀, [(이름, 목업 키)])

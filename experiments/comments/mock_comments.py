@@ -468,7 +468,7 @@ LOGO = ('<svg viewBox="0 0 313 286" width="14" height="13" aria-hidden="true"><p
 _SVG = 'aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"'
 BUBBLE = (f'<svg viewBox="0 0 22 22" width="22" height="22" {_SVG} stroke-width="1.6">'
           '<path d="M4.5 4.5h13a2 2 0 0 1 2 2v7.5a2 2 0 0 1-2 2H10l-4 3.5v-3.5H4.5a2 2 0 0 1-2-2V6.5a2 2 0 0 1 2-2z"/></svg>')
-BUBBLE_NAV = BUBBLE   # 테마 글 끝 `댓글 n` 버튼 = 테마 아이콘 그대로(댓글 화면 밖)
+BUBBLE_NAV = BUBBLE.replace('</svg>', '<path d="M8.5 10.25h.01M13.5 10.25h.01" stroke-width="2"/></svg>')   # 테마 글 끝 `댓글 n` 버튼 = 테마 아이콘(선 1.6) + 점 둘(11-29 사용자: 댓글 아이콘은 모두 점 둘)
 BUBBLE = BUBBLE2 = BUBBLE.replace('<svg ', '<svg class="cv-bub" ', 1).replace('</svg>', '<path d="M8.5 10.25h.01M13.5 10.25h.01" stroke-width="2"/></svg>')   # 댓글 화면 말풍선 = 내 프로필에서 다듬은 것(점 둘 · 22 · 선 1.28) 일괄(11-29 사용자)
 PENCIL = f'<svg viewBox="0 0 16 16" {_SVG} stroke-width="1.6"><path d="M10.5 2.5l3 3L6 13H3v-3z"/><path d="M9 14h4.5"/></svg>'
 DOTS = '<svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" fill="currentColor"><circle cx="8" cy="3" r="1.3"/><circle cx="8" cy="8" r="1.3"/><circle cx="8" cy="13" r="1.3"/></svg>'
