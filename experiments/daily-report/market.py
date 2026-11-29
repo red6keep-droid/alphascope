@@ -757,8 +757,9 @@ def _part_row(q, state, ink, noline=False):
 def _mood_merged(a, prev, m, ms, line_col, first):
     """합친 분위기 카드의 줄 — 원래 있던 그래프 · 설명 문장 · 근거 줄은 모두 그대로, 순서만 시간 순서로:
     ① 오늘 — 오늘 움직임 문장(맨 위) → 평소 하루 크기 그래프 → 머리 줄
-    ② 최근 흐름 — 20 · 50일 평균(문장 · 줄) → 기술주 · 소형주 → 변동성 지수(그래프 · 문장)
-    ③ 큰 흐름 — 머리 줄 → 1년 고점 · 200일 평균 문장(원래 첫 문단) → 가격 범위(1년) → 흔한 범위 문장 → 2년 그래프 → 남은 폭."""
+    ② 최근 흐름 — 20 · 50일 평균(문장 · 줄)
+    ③ 큰 흐름 — 머리 줄 → 1년 고점 · 200일 평균 문장(원래 첫 문단) → 가격 범위(1년) → 흔한 범위 문장 → 2년 그래프 → 남은 폭
+    ④ 변동성 지수(그래프 · 문장) ⑤ 기술주 · 소형주(맨 끝)."""
     lines = []
     sep = lambda h: (f'<span data-mood-sep="1" style="display:block;border-top:1px solid {line_col};margin-top:-6px;padding-top:{MOOD_CHART_GAP}px;">{h}</span>', "html")  # noqa: E731
     is_html = lambda x: isinstance(x, tuple) and len(x) == 2 and x[1] == "html"  # noqa: E731
@@ -770,13 +771,17 @@ def _mood_merged(a, prev, m, ms, line_col, first):
         lines += [x for x in ls if is_html(x)]
         lines.append(_part_row(q, st, ik, noline=bool(lines) and lines[-1][1] == "html"))
         lines += [x for x in ls if not is_sent(x) and not is_html(x)]
-    for q, st, _th, ik, ls, _tp in [x for x in (flow_card(a, parts=True), rs_card(a, prev, parts=True), vix_card(a, parts=True)) if x]:   # ② 최근 흐름
-        if q == "시장은 얼마나 긴장했나?":   # 변동성 지수 그래프는 머리 줄 위로(원래 카드와 같게)
+    def group(p):   # 묶음 = (그래프) → 머리 줄 → 문장 · 수치 줄 — 원래 카드와 같은 꼴
+        q, st, _th, ik, ls, _tp = p
+        if q == "시장은 얼마나 긴장했나?":   # 변동성 지수 그래프는 머리 줄 위로
             charts = [x for x in ls if is_html(x)]
-            lines += [sep(h) for h, _k in charts[:1]] + charts[1:]
+            lines.extend([sep(h) for h, _k in charts[:1]] + charts[1:])
             ls = [x for x in ls if x not in charts]
         lines.append(_part_row(q, st, ik, noline=bool(lines) and lines[-1][1] == "html"))
-        lines += ls
+        lines.extend(ls)
+    fl = flow_card(a, parts=True)
+    if fl:   # ② 최근 흐름
+        group(fl)
     g = MS.mood_group(ms)   # ③ 큰 흐름 — [2년 그래프, 머리 줄, 근거 줄…]
     lines += [g[1][:4], (first, "plain")]
     if m.get("low_1y") is not None and m.get("high_1y", 0) > m["low_1y"]:   # 가격 범위 (1년) — 원래 첫 문단 바로 아래 막대
@@ -787,6 +792,9 @@ def _mood_merged(a, prev, m, ms, line_col, first):
         lines.append((C.range_gauge(lo, hi, at(m["last"]), m["pct_from_high"], lambda v: f"{v:,.0f}", "", "가격 범위 (1년)", legend, "최고가 근처",
                                     marks=[("", at(m["ma200"]))]), "html"))
     lines += [(MS.mood_big_sentence(ms), "rich"), g[0]] + g[2:]
+    for p in (vix_card(a, parts=True), rs_card(a, prev, parts=True)):   # ④ 변동성 지수 → ⑤ 기술주 · 소형주(맨 끝)
+        if p:
+            group(p)
     return lines
 
 
