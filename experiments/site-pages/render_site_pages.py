@@ -294,8 +294,17 @@ def board_rules():
             + '<style>.post-shell .post-nav,.post-shell.ends-text .post-nav{border-bottom:0 !important;}</style></div>')
 
 
+def comment_page():
+    """댓글 보기 · 글 화면(/p/comment.html?k=자리[&c=글]) — 본문은 빈 자리 하나, 그리는 것은 board.js(board.newfact.app/ui).
+    자리 없이 열리면(검색 등) board.js 가 홈으로 보낸다. 주소마다 내용이 달라 검색 노출은 테마가 막는다(noindex)."""
+    return '<div id="nf-board-page" data-nf-board="page"></div>'
+
+
+BOARD_ON = False   # 댓글 새 화면을 블로그에 여는 날 True — 그 전엔 /p/comment.html 을 만들지 않는다(빈 페이지가 먼저 보이지 않게)
 PAGES = [("about", "Newfact 소개", about), ("privacy", "개인정보처리방침", privacy), ("contact", "문의", contact),
          ("board-rules", "토론 운영 원칙", board_rules)]   # 주소 /p/board-rules.html
+if BOARD_ON:
+    PAGES.append(("comment", "댓글", comment_page))   # 주소 /p/comment.html
 
 
 def publish(dry=False):
