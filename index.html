@@ -6844,6 +6844,13 @@ body, body * { word-break: normal !important; overflow-wrap: break-word !importa
         /* ---------- 글자 모양 ---------- */
         function esc(t) { return String(t == null ? '' : t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
         function md(d) { return d ? d.slice(5) : ''; }
+        function dayOf(d, s) {   // 종가 날짜 → 한국 시간 `11.27` — 미국 종가는 다음 날(새벽), 한국은 그날 (dates-kst 규칙)
+          if (!d) return '';
+          var x = new Date(String(d).slice(0, 10) + 'T00:00:00Z');
+          if (s.m === 'us') x.setUTCDate(x.getUTCDate() + 1);
+          return (x.getUTCMonth() + 1) + '.' + x.getUTCDate();
+        }
+        function closeDay(s) { return dayOf(s.p.d, s) + (s.m === 'us' ? ' 새벽' : ''); }
         function money(s, v) {
           if (v == null) return '—';
           return s.m === 'us' ? '$' + v.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
@@ -6939,7 +6946,7 @@ body, body * { word-break: normal !important; overflow-wrap: break-word !importa
         var PART = {
           price: function (s, compact) {
             var p = s.p;
-            return '<p class="as-say">' + (compact ? esc(s.n) : label(s)) + josa(s.n, '은', '는') + ' ' + md(p.d) + ' 종가 <b>' + money(s, p.c) + '</b>' + (s.m === 'us' ? '로' : '으로') + ', 전날보다 ' + pct(p.chg) + ' ' + moveWord(p.chg) + '.</p>';
+            return '<p class="as-say">' + (compact ? esc(s.n) : label(s)) + josa(s.n, '은', '는') + ' ' + closeDay(s) + ' 종가 <b>' + money(s, p.c) + '</b>' + (s.m === 'us' ? '로' : '으로') + ', 전날보다 ' + pct(p.chg) + ' ' + moveWord(p.chg) + '.</p>';
           },
           change: function (s) {
             var r = s.p.r;
@@ -6949,12 +6956,12 @@ body, body * { word-break: normal !important; overflow-wrap: break-word !importa
           range: function (s) {
             var p = s.p, off = (p.c / p.h52[0] - 1) * 100;
             return row('52주 최고', money(s, p.h52[0]) + ' <small>(' + md(p.h52[1]) + ')</small>') + row('52주 최저', money(s, p.l52[0]) + ' <small>(' + md(p.l52[1]) + ')</small>')
-              + '<p class="as-note">' + md(p.d) + ' 종가는 52주 최고가보다 ' + Math.abs(off).toFixed(1) + '% ' + (off < -0.05 ? '아래' : '근처') + '입니다.</p>';
+              + '<p class="as-note">' + closeDay(s) + ' 종가는 52주 최고가보다 ' + Math.abs(off).toFixed(1) + '% ' + (off < -0.05 ? '아래' : '근처') + '입니다.</p>';
           },
           volume: function (s) {
             var p = s.p;
             if (!p.v) return '<p class="as-note">거래량 자료가 없습니다.</p>';
-            return row(md(p.d) + ' 거래량', big(p.v) + ' 주') + (p.va ? row('직전 20일 평균', big(p.va) + ' 주 <small>(' + (p.v / p.va).toFixed(1) + '배)</small>') : '');
+            return row(closeDay(s) + ' 거래량', big(p.v) + ' 주') + (p.va ? row('직전 20일 평균', big(p.va) + ' 주 <small>(' + (p.v / p.va).toFixed(1) + '배)</small>') : '');
           },
           cap: function (s) {
             return row('시가총액', bigMoney(s, s.cap)) + (s.rank ? row('순위', 'Newfact가 다루는 ' + (s.m === 'us' ? '미국' : '한국') + ' 종목 중 ' + s.rank + '위') : '');
@@ -6977,7 +6984,7 @@ body, body * { word-break: normal !important; overflow-wrap: break-word !importa
             if (s.ef) {
               var fy = s.ef[2] ? (+s.ef[2].slice(0, 4)) + '년 ' + (+s.ef[2].slice(5, 7)) + '월 결산' : '';
               out += row('다음 회계연도 예상 EPS', money(s, s.ef[0]) + ' <small>(' + (fy ? fy + ' · ' : '') + (s.ef[1] ? '30일 전 ' + money(s, s.ef[1]) : '애널리스트 평균') + ')</small>');
-              if (s.ef[0] > 0) out += row('다음 회계연도 예상 PER', (s.p.c / s.ef[0]).toFixed(1) + '배 <small>(' + md(s.p.d) + ' 종가 ÷ 다음 회계연도 예상 EPS)</small>');
+              if (s.ef[0] > 0) out += row('다음 회계연도 예상 PER', (s.p.c / s.ef[0]).toFixed(1) + '배 <small>(' + closeDay(s) + ' 종가 ÷ 다음 회계연도 예상 EPS)</small>');
             }
             if (s.pt) out += row('애널리스트 목표가 평균', money(s, s.pt[0]) + ' <small>(' + money(s, s.pt[1]) + ' ~ ' + money(s, s.pt[2]) + (s.pt[3] ? ', ' + s.pt[3] + '명' : '') + ')</small>');
             return out || '<p class="as-note">EPS · 목표가 자료가 없습니다.</p>';
@@ -6990,7 +6997,7 @@ body, body * { word-break: normal !important; overflow-wrap: break-word !importa
               var dn = t.ma.filter(function (m) { return !m[2]; }).map(function (m) { return m[0]; });
               out += row('이동평균선', (up.length ? up.join(' · ') + '일선 위' : '') + (up.length && dn.length ? ', ' : '') + (dn.length ? dn.join(' · ') + '일선 아래' : ''));
             }
-            return out + '<p class="as-note">' + md(s.p.d) + ' 종가로 계산. 지표는 지난 가격을 요약한 값이며 앞으로의 방향을 알려 주지 않습니다.</p>';
+            return out + '<p class="as-note">' + closeDay(s) + ' 종가로 계산. 지표는 지난 가격을 요약한 값이며 앞으로의 방향을 알려 주지 않습니다.</p>';
           },
           company: function (s) {
             var c = s.co || {};
@@ -7051,11 +7058,11 @@ body, body * { word-break: normal !important; overflow-wrap: break-word !importa
           var word = function (v) { return v > 0 ? '올랐습니다' : v < 0 ? '내렸습니다' : '그대로였습니다'; };
           // ① 전제 확인
           if (!dir || (w && w[0] === '1d')) {
-            out += '<p class="as-say">' + esc(s.n) + josa(s.n, '은', '는') + ' ' + md(p.d) + ' 종가 <b>' + money(s, p.c) + '</b>' + (s.m === 'us' ? '로' : '으로') + ', 전날보다 ' + pct(d1) + ' ' + word(d1) + '.</p>';
+            out += '<p class="as-say">' + esc(s.n) + josa(s.n, '은', '는') + ' ' + closeDay(s) + ' 종가 <b>' + money(s, p.c) + '</b>' + (s.m === 'us' ? '로' : '으로') + ', 전날보다 ' + pct(d1) + ' ' + word(d1) + '.</p>';
           } else if (w) {
-            out += '<p class="as-say">' + md(p.d) + ' 종가는 전날보다 ' + pct(d1) + ' ' + word(d1) + '. ' + (dir < 0 ? '내린' : '오른') + ' 것은 ' + w[1] + ' ' + pct(moveOf(p, w[0])) + '입니다.</p>';
+            out += '<p class="as-say">' + closeDay(s) + ' 종가는 전날보다 ' + pct(d1) + ' ' + word(d1) + '. ' + (dir < 0 ? '내린' : '오른') + ' 것은 ' + w[1] + ' ' + pct(moveOf(p, w[0])) + '입니다.</p>';
           } else {
-            out += '<p class="as-say">최근 3달 안에 ' + (dir < 0 ? '내린' : '오른') + ' 기간이 없습니다. ' + md(p.d) + ' 종가는 전날보다 ' + pct(d1) + ' ' + word(d1) + '.</p>';
+            out += '<p class="as-say">최근 3달 안에 ' + (dir < 0 ? '내린' : '오른') + ' 기간이 없습니다. ' + closeDay(s) + ' 종가는 전날보다 ' + pct(d1) + ' ' + word(d1) + '.</p>';
             w = WIN[0];
           }
           /* 칸 이름 = 이유를 좁히는 질문.
@@ -7078,7 +7085,7 @@ body, body * { word-break: normal !important; overflow-wrap: break-word !importa
               + open.slice(0, 1).map(function (r) { return line(r).replace('<li>', '<li><em class="as-open">향방미정</em> '); }).join('') + '</ul>';
             if (mine.length > 3) out += '<p class="as-note">' + (down ? '하락' : '상승') + ' 쪽 기사 ' + (mine.length - 3) + '건 더는 종목 페이지에 있습니다.</p>';
           } else {
-            out += '<p class="as-say">' + w[1] + '(' + md(f) + ' ~ ' + md(p.d) + ') 사이에 ' + (down ? '하락' : '상승') + ' 쪽으로 꼽힌 기사 · 애널리스트 변경이 없습니다.</p>';
+            out += '<p class="as-say">' + w[1] + '(' + dayOf(f, s) + ' ~ ' + dayOf(p.d, s) + ') 사이에 ' + (down ? '하락' : '상승') + ' 쪽으로 꼽힌 기사 · 애널리스트 변경이 없습니다.</p>';
           }
           if (other.length) out += '<p class="as-note">같은 기간 ' + (down ? '좋은' : '나쁜') + ' 소식도 ' + other.length + '건 있었습니다.</p>';
     if (W.nf && W.nf > f) out += '<p class="as-note">기사는 ' + md(W.nf) + '부터 모은 것만 봤습니다.</p>';   // 한국 = 최근 실행분 기사만 — 그 앞 기간을 `없음` 으로 말하지 않게
@@ -7152,7 +7159,7 @@ body, body * { word-break: normal !important; overflow-wrap: break-word !importa
           }
           return '<article class="as-card">'
             /* 질문하기(compact) = 시장 라벨 · 티커 · 종목 코드 없이 이름만 */
-            + '<header>' + (compact ? '' : logoBadge(s)) + '<h3>' + (compact ? esc(s.n) : label(s)) + '</h3><span class="as-day">' + md(s.p.d) + ' 종가 기준</span></header>'
+            + '<header>' + (compact ? '' : logoBadge(s)) + '<h3>' + (compact ? esc(s.n) : label(s)) + '</h3><span class="as-day">' + closeDay(s) + ' 종가 기준</span></header>'
             + body
             /* 독자가 실제로 가야 할 곳 = 종목 페이지 → 카드 끝 흰 버튼 */
             + '<a class="as-go" href="' + esc(s.u) + '"><span>' + esc(s.n) + ' 종목 페이지 보기</span>' + GO_ICON + '</a>'
