@@ -22,7 +22,7 @@
   mock_comments_write-notitle.html  글쓰기 — 제목만 비운 채(등록하기를 누르면 가운데 알림창)
   mock_comments_profile.html        내 프로필 — 별명 · 소개 · 내가 쓴 글
 스티커 = 주식 공부 캐릭터 컷(course/chars/c_*.webp → output/stickers/ 사본). 종목 카드 값은 예시.
-프로필 그림 = 사용자 그림 24종(동물 a01~a12 · 일반 p01~p12) — cut_avatars.py 가 output/avatars/ 에 자른다(2026-11-22, 수정 모음 P631).
+프로필 그림 = 사용자 그림 24종(동물 a01~a12 · 히어로 p01~p12) — cut_avatars.py 가 output/avatars/ 에 자른다(2026-11-22, 수정 모음 P631).
 댓글 · 별명은 예시 값. 인터넷 · AI 0. 테마 댓글 JS 는 data-post-id 가 없어 이 칸을 건드리지 않는다.
 """
 import html
@@ -368,6 +368,7 @@ CSS = """<style>
 /* 스티커 칸 — 흰 바탕 · 줄 없음 · 캐릭터 탭(테마 .tab 과 같은 밑줄 탭). 누르면 글쓴 자리에 바로 들어가고 칸은 열린 채(여러 개 연속) */
 .cv-panel.is-stk{padding:0;border:0;border-radius:0;background:#fff;}
 .cv-stk-tabs{display:flex;border-bottom:1px solid #E2E8F0;}
+.cv-ava-tabs{padding-left:13px;}   /* 프로필 그림 탭 첫 글자 = 별명 입력 글자 · 느낌표 세로선(11-29), 아래 선은 칸 끝까지 */
 .cv-stk-tab{display:flex;flex-direction:column;margin:0;padding:8px 14px 0;background:none;border:0;font:inherit;font-size:16px;line-height:24px;font-weight:400;color:#6B7280;cursor:pointer;-webkit-tap-highlight-color:transparent;}
 .cv-stk-tab:first-child{padding-left:0;}
 .cv-stk-tab::after{content:"";display:block;height:2px;margin-top:8px;background:transparent;}
@@ -473,7 +474,7 @@ REASONS = ("리딩방 · 광고", "욕설 · 비방", "개인정보", "거짓 �
 ME = "주린이탈출"
 # 프로필 그림 24종 — cut_avatars.py 가 output/avatars/ 에 자른다.
 # 처음엔 회원마다 자동 배정(목록이 한 그림으로 도배되지 않게) · 내 프로필에서 바꾼다. 서버엔 번호만(a01 · p07).
-AVA_TABS = [("동물", "a"), ("일반", "p")]
+AVA_TABS = [("동물", "a"), ("히어로", "p")]
 ME_AVA = "a12"   # 목업: 나 = 오리
 # 캐릭터 10명 — 자기 이름으로 쓰고 이름 옆 왕관으로 회원과 갈린다. 이름 · 그림 · 왕관을 누르면 소개 페이지의 그 캐릭터 자리로.
 # (이름, 그림, 종류(히어로 판), 보는 것 한 줄, 소개, 흐름 자리). 그림은 캐릭터 몫으로 예약 — 회원 자동 배정에서 뺀다.
@@ -491,9 +492,8 @@ CHARS = [
 ]
 CHAR = {c[0]: c for c in CHARS}
 CHAR_AVAS = {c[1] for c in CHARS}
-# 캐릭터 그림 = 히어로 판(11-27). 공주(p03) · 왕(p11)은 머리 왕관이 캐릭터 왕관 표시와 헷갈려
-# 캐릭터에도 회원 그림에도 안 씀(자동 배정 · 고르기 둘 다 뺌).
-CROWN_AVAS = {"p03", "p11"}
+# 캐릭터 그림 = 히어로 판(11-27). 왕관 그림(공주 · 왕)은 캐릭터 왕관 표시와 헷갈려 11-29 닌자(p03) · 해적(p11)으로 바꿈 → 뺄 그림 없음.
+CROWN_AVAS = set()
 CHAR_PAGE = "mock_comments_characters.html"
 CROWN = ('<svg class="cv-crown" viewBox="0 0 24 24" width="14" height="14" aria-hidden="true">'   # 왕관 = 금색 · 끝 구슬 셋 · 아래 띠(시안 A)
          '<path d="M4 18.5h16v2H4z" fill="#E0A21B"/><path d="M4 17 3 8l5 4 4-7 4 7 5-4-1 9z" fill="#F4B942" stroke="#C9870F" stroke-width="1" stroke-linejoin="round"/>'
@@ -537,7 +537,7 @@ def ava_picker(on):
                     + "".join(f'<button class="cv-ava-pick{" is-on" if f"{p}{i:02d}" == on else ""}" type="button" data-ava="{p}{i:02d}" aria-label="{n} 그림 {i}">'
                               f'<img src="{ava_src(f"{p}{i:02d}")}" alt="" width="48" height="48"></button>' for i in range(1, 13) if f"{p}{i:02d}" not in CROWN_AVAS)
                     + '</div>' for n, p in AVA_TABS)
-    return f'<div class="cv-lab">프로필 그림</div><div class="cv-stk-tabs" role="tablist">{tabs}</div>{grids}'
+    return f'<div class="cv-lab">프로필 그림</div><div class="cv-stk-tabs cv-ava-tabs" role="tablist">{tabs}</div>{grids}'   # 탭 = 별명 글자 · 안내 세로선(13 들임, 11-29)
 GUARD = "신고가 3번 쌓인 댓글은 자동으로 가려집니다. 오픈채팅 · 텔레그램 주소와 연락처는 등록되지 않습니다."
 
 # 글 = (별명, 날짜, 제목, 글, 상태, [답글 (별명, 날짜, 글)…]) · 상태: "" · "hidden" 가려짐 · "me" 내 글. 답글 별명이 "" 이면 가려진 답글

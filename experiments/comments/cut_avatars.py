@@ -1,7 +1,8 @@
 """토론 아바타 24종 자르기 — 사용자 그림 두 장(4 × 3 원) → 원 하나씩 96px 정사각 webp(원 밖 투명).
 
   avatars_src/sheet_animal.webp  → output/avatars/a01~a12.webp  (동물)
-  avatars_src/sheet_people.webp  → output/avatars/p01~p12.webp  (일반)
+  avatars_src/sheet_people.webp  → output/avatars/p01~p12.webp  (히어로)
+  avatars_src/hero_p03_p11.png   → p03 닌자 · p11 해적으로 덮어씀(왕관 있는 공주 · 왕 대신, 11-29)
 
 순서 = 왼쪽 위부터 줄마다 왼쪽 → 오른쪽. 원 지름은 가로 폭으로 잡는다(귀 · 뿔 · 왕관이 원 위로 나온 그림이 있어 세로 폭은 믿지 않음).
 (수정 모음 P631).
@@ -67,10 +68,32 @@ def cut(sheet, prefix):
         sq.resize((SIZE, SIZE), Image.LANCZOS).save(os.path.join(OUT, f"{prefix}{i:02d}.webp"), quality=90)
 
 
+def cut_by_bg(sheet, items):
+    """투명 바탕에 원 여러 개 — 원 배경색 픽셀의 가로 폭 · 맨 위로 원을 찾는다(머리띠 매듭처럼 원 밖으로 나온 것은 잘림)."""
+    im = Image.open(os.path.join(SRC, sheet)).convert("RGBA")
+    px = im.load()
+    for name, color, (xa, xb) in items:
+        xs, ys = [], []
+        for y in range(0, im.height, 2):
+            for x in range(xa, min(xb, im.width), 2):
+                p = px[x, y]
+                if p[3] > 200 and all(abs(p[i] - color[i]) < 8 for i in range(3)):
+                    xs.append(x)
+                    ys.append(y)
+        d = max(xs) - min(xs) + 2
+        cx, cy, r = (min(xs) + max(xs) + 2) / 2, min(ys) + d / 2, d / 2 - 3
+        sq = im.crop((round(cx - r), round(cy - r), round(cx + r), round(cy + r))).resize((SIZE * 4, SIZE * 4), Image.LANCZOS)
+        mask = Image.new("L", sq.size, 0)
+        ImageDraw.Draw(mask).ellipse((0, 0, sq.width - 1, sq.height - 1), fill=255)
+        sq.putalpha(mask)
+        sq.resize((SIZE, SIZE), Image.LANCZOS).save(os.path.join(OUT, f"{name}.webp"), quality=90)
+
+
 def main():
     os.makedirs(OUT, exist_ok=True)
     cut("sheet_animal.webp", "a")
     cut("sheet_people.webp", "p")
+    cut_by_bg("hero_p03_p11.png", [("p03", (252, 169, 205), (0, 1000)), ("p11", (253, 205, 169), (1000, 99999))])
     print("24개 →", OUT)
 
 

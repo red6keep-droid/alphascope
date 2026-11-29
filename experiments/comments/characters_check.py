@@ -20,7 +20,7 @@ import sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 CARD = os.path.join(HERE, "characters.json")
 PROMPT = os.path.join(HERE, "characters_prompt.txt")
-CROWN_AVAS = {"p03", "p11"}   # 머리 왕관 그림 = 캐릭터 왕관 표시와 겹쳐 쓰지 않음(mock_comments.CROWN_AVAS 와 같음)
+CROWN_AVAS = set()   # 왕관 그림(공주 · 왕)은 11-29 닌자 · 해적으로 바꿈(mock_comments.CROWN_AVAS 와 같음)
 
 SENT_SPLIT = re.compile(r"(?<=[.!?])\s+")
 NUM = re.compile(r"(?<![\w.])\d[\d,]*(?:\.\d+)?")
