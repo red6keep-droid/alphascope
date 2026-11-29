@@ -1,0 +1,3232 @@
+{
+ "3_업종/2차전지/2차전지_07.jpg": {
+  "nation": "공통",
+  "where": "",
+  "people": "없음",
+  "text": "en",
+  "note": "듀라셀 테네시 공장 · 간판 · 사용자 표지",
+  "off": false,
+  "cat": "2차전지",
+  "check": ""
+ },
+ "3_업종/2차전지/2차전지_08.jpg": {
+  "nation": "미국",
+  "where": "",
+  "people": "없음",
+  "text": "en",
+  "note": "듀라셀 공장 정문 · 성조기",
+  "off": false,
+  "cat": "2차전지",
+  "check": ""
+ },
+ "3_업종/2차전지/2차전지_18.jpg": {
+  "nation": "공통",
+  "where": "",
+  "people": "없음",
+  "text": "en",
+  "note": "닛산 리프 배터리 팩 · 전시 글자",
+  "off": false,
+  "cat": "2차전지",
+  "check": "확인"
+ },
+ "3_업종/2차전지/2차전지_20.jpg": {
+  "nation": "공통",
+  "where": "",
+  "people": "멀리 · 뒷모습",
+  "text": "-",
+  "note": "버스 배터리 칸 · 전시장",
+  "off": false,
+  "cat": "2차전지",
+  "check": ""
+ },
+ "3_업종/AI_·_데이터센터/AI_·_데이터센터_02.jpg": {
+  "nation": "공통",
+  "where": "",
+  "people": "없음",
+  "text": "-",
+  "note": "데이터센터 통로",
+  "off": false,
+  "cat": "데이터센터",
+  "check": ""
+ },
+ "3_업종/AI_·_데이터센터/AI_·_데이터센터_03.jpg": {
+  "nation": "AI 생성",
+  "where": "",
+  "people": "없음",
+  "text": "-",
+  "note": "DALL·E 생성 이미지 — 자료 사진 아님",
+  "off": true,
+  "cat": "데이터센터",
+  "check": "뺄 후보"
+ },
+ "3_업종/AI_·_데이터센터/AI_·_데이터센터_04.jpg": {
+  "nation": "공통",
+  "where": "",
+  "people": "없음",
+  "text": "-",
+  "note": "서버 랙 방",
+  "off": false,
+  "cat": "데이터센터",
+  "check": ""
+ },
+ "3_업종/건설_·_부동산/건설_·_부동산_03.jpg": {
+  "nation": "한국",
+  "where": "",
+  "people": "없음",
+  "text": "en",
+  "note": "인왕산 아이파크",
+  "off": false,
+  "cat": "부동산",
+  "check": ""
+ },
+ "3_업종/건설_·_부동산/건설_·_부동산_04.jpg": {
+  "nation": "한국",
+  "where": "",
+  "people": "없음",
+  "text": "ko",
+  "note": "대치 아파트 · 한글 간판",
+  "off": false,
+  "cat": "부동산",
+  "check": ""
+ },
+ "3_업종/건설_·_부동산/건설_·_부동산_08.jpg": {
+  "nation": "한국",
+  "where": "",
+  "people": "없음",
+  "text": "ko",
+  "note": "대치 아파트 · 한글 간판",
+  "off": false,
+  "cat": "부동산",
+  "check": ""
+ },
+ "3_업종/건설_·_부동산/건설_·_부동산_11.jpg": {
+  "nation": "한국",
+  "where": "",
+  "people": "없음",
+  "text": "-",
+  "note": "한국 아파트 공사",
+  "off": false,
+  "cat": "건설",
+  "check": ""
+ },
+ "3_업종/건설_·_부동산/건설_·_부동산_12.jpg": {
+  "nation": "그 밖",
+  "where": "홍콩",
+  "people": "없음",
+  "text": "-",
+  "note": "홍콩 학교 공사",
+  "off": false,
+  "cat": "건설",
+  "check": ""
+ },
+ "3_업종/건설_·_부동산/건설_·_부동산_13.jpg": {
+  "nation": "그 밖",
+  "where": "독일",
+  "people": "없음",
+  "text": "-",
+  "note": "뉘른베르크 공사 · 유럽 거리",
+  "off": false,
+  "cat": "건설",
+  "check": ""
+ },
+ "3_업종/건설_·_부동산/건설_·_부동산_14.jpg": {
+  "nation": "공통",
+  "where": "",
+  "people": "없음",
+  "text": "-",
+  "note": "타워 크레인 올려다봄",
+  "off": false,
+  "cat": "건설",
+  "check": "확인"
+ },
+ "3_업종/건설_·_부동산/건설_·_부동산_17.jpg": {
+  "nation": "한국",
+  "where": "",
+  "people": "없음",
+  "text": "-",
+  "note": "서울숲 고층",
+  "off": false,
+  "cat": "부동산",
+  "check": ""
+ },
+ "3_업종/게임_·_엔터테인먼트/게임_·_엔터테인먼트_14.jpg": {
+  "nation": "그 밖",
+  "where": "말레이시아",
+  "people": "얼굴",
+  "text": "en",
+  "note": "e스포츠 행사 · 관객 얼굴",
+  "off": false,
+  "cat": "게임",
+  "check": ""
+ },
+ "3_업종/게임_·_엔터테인먼트/게임_·_엔터테인먼트_28.jpg": {
+  "nation": "그 밖",
+  "where": "일본",
+  "people": "얼굴",
+  "text": "-",
+  "note": "도쿄 게임쇼 · 얼굴",
+  "off": false,
+  "cat": "게임",
+  "check": ""
+ },
+ "3_업종/게임_·_엔터테인먼트/게임_·_엔터테인먼트_43.jpg": {
+  "nation": "그 밖",
+  "where": "대만",
+  "people": "얼굴",
+  "text": "zh",
+  "note": "배그 부스 · 한자",
+  "off": false,
+  "cat": "게임",
+  "check": ""
+ },
+ "3_업종/담배_·_주류/담배_·_주류_08.jpg": {
+  "nation": "그 밖",
+  "where": "영국",
+  "people": "없음",
+  "text": "en",
+  "note": "리즈 양조장 상표",
+  "off": false,
+  "cat": "주류",
+  "check": ""
+ },
+ "3_업종/담배_·_주류/담배_·_주류_13.jpg": {
+  "nation": "공통",
+  "where": "",
+  "people": "없음",
+  "text": "-",
+  "note": "양조 탱크",
+  "off": false,
+  "cat": "주류",
+  "check": ""
+ },
+ "3_업종/담배_·_주류/담배_·_주류_14.jpg": {
+  "nation": "공통",
+  "where": "",
+  "people": "없음",
+  "text": "-",
+  "note": "양조 탱크",
+  "off": false,
+  "cat": "주류",
+  "check": ""
+ },
+ "3_업종/담배_·_주류/담배_·_주류_20.jpg": {
+  "nation": "그 밖",
+  "where": "독일",
+  "people": "없음",
+  "text": "de",
+  "note": "독일 맥주잔 상표",
+  "off": false,
+  "cat": "주류",
+  "check": ""
+ },
+ "3_업종/담배_·_주류/담배_·_주류_24.jpg": {
+  "nation": "공통",
+  "where": "",
+  "people": "없음",
+  "text": "-",
+  "note": "위스키 통 창고",
+  "off": false,
+  "cat": "주류",
+  "check": ""
+ },
+ "3_업종/담배_·_주류/담배_·_주류_29.jpg": {
+  "nation": "그 밖",
+  "where": "유럽",
+  "people": "없음",
+  "text": "en",
+  "note": "담배갑 Smoking kills",
+  "off": false,
+  "cat": "담배",
+  "check": ""
+ },
+ "3_업종/로봇_·_기계/로봇_·_기계_05.jpg": {
+  "nation": "공통",
+  "where": "",
+  "people": "없음",
+  "text": "en",
+  "note": "캐터필러 굴착기(상표 CAT)",
+  "off": false,
+  "cat": "기계",
+  "check": "확인"
+ },
+ "3_업종/로봇_·_기계/로봇_·_기계_flickr02.jpg": {
+  "nation": "불분명",
+  "where": "",
+  "people": "얼굴",
+  "text": "-",
+  "note": "일론 머스크 얼굴 — 공용 사진 X",
+  "off": true,
+  "cat": "로봇",
+  "check": "뺄 후보"
+ },
+ "3_업종/로봇_·_기계/로봇_·_기계_flickr04.jpg": {
+  "nation": "공통",
+  "where": "",
+  "people": "멀리 · 뒷모습",
+  "text": "-",
+  "note": "굴착기 · 멀리 작업자",
+  "off": false,
+  "cat": "기계",
+  "check": ""
+ },
+ "3_업종/로봇_·_기계/로봇_·_기계_flickr05.jpg": {
+  "nation": "공통",
+  "where": "",
+  "people": "없음",
+  "text": "-",
+  "note": "로봇 팔 전시",
+  "off": false,
+  "cat": "로봇",
+  "check": ""
+ },
+ "3_업종/로봇_·_기계/로봇_·_기계_flickr06.jpg": {
+  "nation": "공통",
+  "where": "",
+  "people": "없음",
+  "text": "-",
+  "note": "레고 로봇 · 노트북",
+  "off": false,
+  "cat": "로봇",
+  "check": ""
+ },
+ "3_업종/메모리_·_반도체_장비/메모리_·_반도체_장비_01.jpg": {
+  "nation": "공통",
+  "where": "",
+  "people": "없음",
+  "text": "en",
+  "note": "D램 칩 부품 번호",
+  "off": false,
+  "cat": "메모리",
+  "check": ""
+ },
+ "3_업종/메모리_·_반도체_장비/메모리_·_반도체_장비_20.jpg": {
+  "nation": "공통",
+  "where": "",
+  "people": "없음",
+  "text": "-",
+  "note": "램 더미",
+  "off": false,
+  "cat": "메모리",
+  "check": ""
+ },
+ "3_업종/메모리_·_반도체_장비/메모리_·_반도체_장비_flickr01.jpg": {
+  "nation": "공통",
+  "where": "",
+  "people": "없음",
+  "text": "en",
+  "note": "모스텍 64K 램 광고 글자",
+  "off": false,
+  "cat": "메모리",
+  "check": ""
+ },
+ "3_업종/메모리_·_반도체_장비/메모리_·_반도체_장비_flickr04.jpg": {
+  "nation": "공통",
+  "where": "",
+  "people": "없음",
+  "text": "en",
+  "note": "기판 부품 번호",
+  "off": false,
+  "cat": "전자 부품",
+  "check": ""
+ },
+ "3_업종/메모리_·_반도체_장비/메모리_·_반도체_장비_flickr05.jpg": {
+  "nation": "공통",
+  "where": "",
+  "people": "없음",
+  "text": "en",
+  "note": "기판 부품 번호",
+  "off": false,
+  "cat": "전자 부품",
+  "check": ""
+ },
+ "3_업종/반도체/반도체_01.jpg": {
+  "nation": "공통",
+  "where": "",
+  "people": "없음",
+  "text": "-",
+  "note": "웨이퍼 장갑 손",
+  "off": false,
+  "cat": "반도체 장비",
+  "check": "확인"
+ },
+ "3_업종/반도체/반도체_02.jpg": {
+  "nation": "공통",
+  "where": "",
+  "people": "없음",
+  "text": "-",
+  "note": "웨이퍼",
+  "off": false,
+  "cat": "반도체",
+  "check": ""
+ },
+ "3_업종/반도체/반도체_03.jpg": {
+  "nation": "공통",
+  "where": "",
+  "people": "없음",
+  "text": "-",
+  "note": "웨이퍼",
+  "off": false,
+  "cat": "반도체",
+  "check": ""
+ },
+ "3_업종/반도체/반도체_05.jpg": {
+  "nation": "공통",
+  "where": "",
+  "people": "없음",
+  "text": "-",
+  "note": "웨이퍼",
+  "off": false,
+  "cat": "반도체",
+  "check": ""
+ },
+ "3_업종/반도체/반도체_07.jpg": {
+  "nation": "공통",
+  "where": "",
+  "people": "없음",
+  "text": "-",
+  "note": "웨이퍼",
+  "off": false,
+  "cat": "반도체",
+  "check": ""
+ },
+ "3_업종/방산/방산_07.jpg": {
+  "nation": "그 밖",
+  "where": "폴란드",
+  "people": "멀리 · 뒷모습",
+  "text": "-",
+  "note": "폴란드군 K2 전차 · 폴란드 국기(한국 무기)",
+  "off": false,
+  "cat": "방산",
+  "check": ""
+ },
+ "3_업종/방산/방산_09.jpg": {
+  "nation": "한국",
+  "where": "",
+  "people": "멀리 · 뒷모습",
+  "text": "-",
+  "note": "KF-21 공장 · 태극기",
+  "off": false,
+  "cat": "방산",
+  "check": ""
+ },
+ "3_업종/방산/방산_11.jpg": {
+  "nation": "공통",
+  "where": "",
+  "people": "멀리 · 뒷모습",
+  "text": "-",
+  "note": "K9 자주포 · 국기 없음",
+  "off": false,
+  "cat": "방산",
+  "check": "확인"
+ },
+ "3_업종/방산/방산_12.jpg": {
+  "nation": "공통",
+  "where": "",
+  "people": "없음",
+  "text": "-",
+  "note": "K9 자주포 사격 · 국기 없음",
+  "off": false,
+  "cat": "방산",
+  "check": "확인"
+ },
+ "3_업종/방산/방산_15.jpg": {
+  "nation": "그 밖",
+  "where": "폴란드",
+  "people": "없음",
+  "text": "-",
+  "note": "폴란드 훈련 · 외국 국기",
+  "off": false,
+  "cat": "방산",
+  "check": ""
+ },
+ "3_업종/방산/방산_19.jpg": {
+  "nation": "공통",
+  "where": "",
+  "people": "없음",
+  "text": "-",
+  "note": "K9 설원 위장",
+  "off": false,
+  "cat": "방산",
+  "check": "확인"
+ },
+ "3_업종/방산/방산_21.jpg": {
+  "nation": "공통",
+  "where": "",
+  "people": "없음",
+  "text": "-",
+  "note": "K9 설원",
+  "off": false,
+  "cat": "방산",
+  "check": "확인"
+ },
+ "3_업종/보험/보험_03.jpg": {
+  "nation": "미국",
+  "where": "",
+  "people": "없음",
+  "text": "-",
+  "note": "오리건 보험사 · 성조기",
+  "off": false,
+  "cat": "보험",
+  "check": ""
+ },
+ "3_업종/보험/보험_04.jpg": {
+  "nation": "그 밖",
+  "where": "일본",
+  "people": "없음",
+  "text": "-",
+  "note": "일본생명 도쿄 본사",
+  "off": false,
+  "cat": "보험",
+  "check": ""
+ },
+ "3_업종/보험/보험_05.jpg": {
+  "nation": "미국",
+  "where": "",
+  "people": "없음",
+  "text": "-",
+  "note": "코네티컷 본사 · 미국 교외",
+  "off": false,
+  "cat": "보험",
+  "check": "확인"
+ },
+ "3_업종/보험/보험_07.jpg": {
+  "nation": "미국",
+  "where": "",
+  "people": "없음",
+  "text": "-",
+  "note": "디모인 빌딩 · 성조기",
+  "off": false,
+  "cat": "보험",
+  "check": ""
+ },
+ "3_업종/보험/보험_08.jpg": {
+  "nation": "미국",
+  "where": "",
+  "people": "없음",
+  "text": "-",
+  "note": "시그나 본사",
+  "off": false,
+  "cat": "보험",
+  "check": ""
+ },
+ "3_업종/보험/보험_09.jpg": {
+  "nation": "한국",
+  "where": "",
+  "people": "없음",
+  "text": "-",
+  "note": "서울 종로",
+  "off": false,
+  "cat": "기업 건물",
+  "check": "확인"
+ },
+ "3_업종/보험/보험_flickr06.jpg": {
+  "nation": "미국",
+  "where": "",
+  "people": "없음",
+  "text": "-",
+  "note": "덴버 거리",
+  "off": false,
+  "cat": "기업 건물",
+  "check": "확인"
+ },
+ "3_업종/식품_·_음료/식품_·_음료_06.jpg": {
+  "nation": "한국",
+  "where": "",
+  "people": "없음",
+  "text": "ko",
+  "note": "한국 라면 매장 · 한글",
+  "off": false,
+  "cat": "식품",
+  "check": ""
+ },
+ "3_업종/식품_·_음료/식품_·_음료_08.jpg": {
+  "nation": "한국",
+  "where": "",
+  "people": "멀리 · 뒷모습",
+  "text": "ko",
+  "note": "라면 박람회 · 진라면",
+  "off": false,
+  "cat": "식품",
+  "check": ""
+ },
+ "3_업종/식품_·_음료/식품_·_음료_09.jpg": {
+  "nation": "공통",
+  "where": "",
+  "people": "없음",
+  "text": "en",
+  "note": "식품 공장 설비 · 휴대폰 촬영 표시 글자(화질 낮음)",
+  "off": false,
+  "cat": "식품",
+  "check": "확인"
+ },
+ "3_업종/식품_·_음료/식품_·_음료_20.jpg": {
+  "nation": "공통",
+  "where": "",
+  "people": "없음",
+  "text": "-",
+  "note": "병 포장 라인",
+  "off": false,
+  "cat": "음료",
+  "check": ""
+ },
+ "3_업종/식품_·_음료/식품_·_음료_21.jpg": {
+  "nation": "공통",
+  "where": "",
+  "people": "없음",
+  "text": "-",
+  "note": "와인 병입 라인",
+  "off": false,
+  "cat": "주류",
+  "check": "확인"
+ },
+ "3_업종/온라인_쇼핑_·_배송/온라인_쇼핑_·_배송_04.jpg": {
+  "nation": "미국",
+  "where": "",
+  "people": "얼굴",
+  "text": "en",
+  "note": "페덱스 배달원 얼굴",
+  "off": false,
+  "cat": "물류",
+  "check": "확인"
+ },
+ "3_업종/온라인_쇼핑_·_배송/온라인_쇼핑_·_배송_flickr03.jpg": {
+  "nation": "공통",
+  "where": "",
+  "people": "멀리 · 뒷모습",
+  "text": "-",
+  "note": "미국 식품 창고 작업자 위에서 · 사용자 표지",
+  "off": false,
+  "cat": "온라인 쇼핑",
+  "check": ""
+ },
+ "3_업종/온라인_쇼핑_·_배송/온라인_쇼핑_·_배송_flickr04.jpg": {
+  "nation": "미국",
+  "where": "",
+  "people": "멀리 · 뒷모습",
+  "text": "-",
+  "note": "미국 식품 창고 작업자",
+  "off": false,
+  "cat": "온라인 쇼핑",
+  "check": "확인"
+ },
+ "3_업종/우주_·_항공_산업/우주_·_항공_산업_02.jpg": {
+  "nation": "한국",
+  "where": "",
+  "people": "없음",
+  "text": "-",
+  "note": "누리호 발사",
+  "off": false,
+  "cat": "우주",
+  "check": ""
+ },
+ "3_업종/우주_·_항공_산업/우주_·_항공_산업_11.jpg": {
+  "nation": "미국",
+  "where": "",
+  "people": "없음",
+  "text": "-",
+  "note": "우주왕복선 발사",
+  "off": false,
+  "cat": "우주",
+  "check": ""
+ },
+ "3_업종/우주_·_항공_산업/우주_·_항공_산업_13.jpg": {
+  "nation": "미국",
+  "where": "",
+  "people": "없음",
+  "text": "-",
+  "note": "우주왕복선 발사",
+  "off": false,
+  "cat": "우주",
+  "check": ""
+ },
+ "3_업종/우주_·_항공_산업/우주_·_항공_산업_14.jpg": {
+  "nation": "공통",
+  "where": "",
+  "people": "없음",
+  "text": "-",
+  "note": "로켓 발사(스페이스X) · 국기 없음",
+  "off": false,
+  "cat": "우주",
+  "check": "확인"
+ },
+ "3_업종/우주_·_항공_산업/우주_·_항공_산업_flickr05.jpg": {
+  "nation": "공통",
+  "where": "",
+  "people": "없음",
+  "text": "-",
+  "note": "로켓 하늘",
+  "off": false,
+  "cat": "우주",
+  "check": ""
+ },
+ "3_업종/우주_·_항공_산업/우주_·_항공_산업_flickr06.jpg": {
+  "nation": "공통",
+  "where": "",
+  "people": "없음",
+  "text": "-",
+  "note": "소형 로켓 사막",
+  "off": false,
+  "cat": "우주",
+  "check": ""
+ },
+ "3_업종/원자력_·_전력/원자력_·_전력_02.jpg": {
+  "nation": "한국",
+  "where": "",
+  "people": "없음",
+  "text": "-",
+  "note": "새울 원전",
+  "off": false,
+  "cat": "원자력",
+  "check": ""
+ },
+ "3_업종/원자력_·_전력/원자력_·_전력_03.jpg": {
+  "nation": "한국",
+  "where": "",
+  "people": "없음",
+  "text": "-",
+  "note": "신고리 원전",
+  "off": false,
+  "cat": "원자력",
+  "check": ""
+ },
+ "3_업종/원자력_·_전력/원자력_·_전력_04.jpg": {
+  "nation": "한국",
+  "where": "",
+  "people": "없음",
+  "text": "en",
+  "note": "고리 원전 · 한수원 글자",
+  "off": false,
+  "cat": "원자력",
+  "check": ""
+ },
+ "3_업종/원자력_·_전력/원자력_·_전력_flickr05.jpg": {
+  "nation": "한국",
+  "where": "",
+  "people": "없음",
+  "text": "-",
+  "note": "고리 원전 전경",
+  "off": false,
+  "cat": "원자력",
+  "check": ""
+ },
+ "3_업종/유통_·_대형마트/유통_·_대형마트_02.jpg": {
+  "nation": "미국",
+  "where": "",
+  "people": "멀리 · 뒷모습",
+  "text": "en",
+  "note": "버몬트 마트 통로",
+  "off": false,
+  "cat": "대형마트",
+  "check": ""
+ },
+ "3_업종/유통_·_대형마트/유통_·_대형마트_03.jpg": {
+  "nation": "그 밖",
+  "where": "노르웨이",
+  "people": "없음",
+  "text": "en",
+  "note": "노르웨이 마트",
+  "off": false,
+  "cat": "대형마트",
+  "check": ""
+ },
+ "3_업종/유통_·_대형마트/유통_·_대형마트_04.jpg": {
+  "nation": "그 밖",
+  "where": "노르웨이",
+  "people": "없음",
+  "text": "en",
+  "note": "노르웨이 마트 진열",
+  "off": false,
+  "cat": "대형마트",
+  "check": ""
+ },
+ "3_업종/유통_·_대형마트/유통_·_대형마트_05.jpg": {
+  "nation": "그 밖",
+  "where": "리투아니아",
+  "people": "없음",
+  "text": "lt",
+  "note": "리투아니아 마트 · 할인 글자",
+  "off": false,
+  "cat": "대형마트",
+  "check": ""
+ },
+ "3_업종/유통_·_대형마트/유통_·_대형마트_30.jpg": {
+  "nation": "그 밖",
+  "where": "캐나다",
+  "people": "없음",
+  "text": "fr",
+  "note": "퀘벡 마트 · 프랑스어",
+  "off": false,
+  "cat": "대형마트",
+  "check": ""
+ },
+ "3_업종/유통_·_대형마트/유통_·_대형마트_33.jpg": {
+  "nation": "공통",
+  "where": "",
+  "people": "없음",
+  "text": "-",
+  "note": "채소 진열대",
+  "off": false,
+  "cat": "대형마트",
+  "check": "확인"
+ },
+ "3_업종/유통_·_대형마트/유통_·_대형마트_42.jpg": {
+  "nation": "한국",
+  "where": "",
+  "people": "없음",
+  "text": "en",
+  "note": "홈플러스 동대문",
+  "off": false,
+  "cat": "대형마트",
+  "check": ""
+ },
+ "3_업종/유통_·_대형마트/유통_·_대형마트_45.jpg": {
+  "nation": "한국",
+  "where": "",
+  "people": "없음",
+  "text": "en",
+  "note": "홈플러스 센텀",
+  "off": false,
+  "cat": "대형마트",
+  "check": ""
+ },
+ "3_업종/유통_·_대형마트/유통_·_대형마트_55.jpg": {
+  "nation": "그 밖",
+  "where": "일본",
+  "people": "없음",
+  "text": "ja",
+  "note": "일본 마트 참외 · 일본어 가격표",
+  "off": false,
+  "cat": "대형마트",
+  "check": ""
+ },
+ "3_업종/유통_·_대형마트/유통_·_대형마트_63.jpg": {
+  "nation": "한국",
+  "where": "",
+  "people": "없음",
+  "text": "ko",
+  "note": "이마트 차 진열 · 한글",
+  "off": false,
+  "cat": "대형마트",
+  "check": ""
+ },
+ "3_업종/유통_·_대형마트/유통_·_대형마트_68.jpg": {
+  "nation": "그 밖",
+  "where": "베트남",
+  "people": "없음",
+  "text": "vi",
+  "note": "롯데마트 베트남 · 베트남어",
+  "off": false,
+  "cat": "대형마트",
+  "check": ""
+ },
+ "3_업종/유통_·_대형마트/유통_·_대형마트_69.jpg": {
+  "nation": "한국",
+  "where": "",
+  "people": "없음",
+  "text": "ko",
+  "note": "한국 마트 보드게임 · 한글",
+  "off": false,
+  "cat": "대형마트",
+  "check": ""
+ },
+ "3_업종/유통_·_대형마트/유통_·_대형마트_71.jpg": {
+  "nation": "한국",
+  "where": "",
+  "people": "없음",
+  "text": "en",
+  "note": "코스트코 상봉",
+  "off": false,
+  "cat": "대형마트",
+  "check": ""
+ },
+ "3_업종/유통_·_대형마트/유통_·_대형마트_flickr08.jpg": {
+  "nation": "미국",
+  "where": "",
+  "people": "없음",
+  "text": "en",
+  "note": "Closed 영어 팻말 · 사용자 표지",
+  "off": false,
+  "cat": "폐점",
+  "check": ""
+ },
+ "3_업종/유통_·_대형마트/유통_·_대형마트_flickr10.jpg": {
+  "nation": "미국",
+  "where": "",
+  "people": "얼굴",
+  "text": "-",
+  "note": "1970년대 쇼핑몰 · 서양인 군중",
+  "off": false,
+  "cat": "유통",
+  "check": "확인"
+ },
+ "3_업종/유틸리티_·_가스/유틸리티_·_가스_02.jpg": {
+  "nation": "공통",
+  "where": "",
+  "people": "없음",
+  "text": "-",
+  "note": "LNG 운반선",
+  "off": false,
+  "cat": "가스",
+  "check": ""
+ },
+ "3_업종/유틸리티_·_가스/유틸리티_·_가스_04.jpg": {
+  "nation": "공통",
+  "where": "",
+  "people": "없음",
+  "text": "en",
+  "note": "LNG 운반선",
+  "off": false,
+  "cat": "가스",
+  "check": ""
+ },
+ "3_업종/유틸리티_·_가스/유틸리티_·_가스_06.jpg": {
+  "nation": "공통",
+  "where": "",
+  "people": "없음",
+  "text": "en",
+  "note": "LNG 운반선 · 날짜 찍힘",
+  "off": false,
+  "cat": "가스",
+  "check": ""
+ },
+ "3_업종/유틸리티_·_가스/유틸리티_·_가스_12.jpg": {
+  "nation": "공통",
+  "where": "",
+  "people": "없음",
+  "text": "-",
+  "note": "가스 배관",
+  "off": false,
+  "cat": "가스",
+  "check": ""
+ },
+ "3_업종/유틸리티_·_가스/유틸리티_·_가스_16.jpg": {
+  "nation": "그 밖",
+  "where": "호주",
+  "people": "없음",
+  "text": "en",
+  "note": "호주 가스 시설 · 경고판",
+  "off": false,
+  "cat": "가스",
+  "check": ""
+ },
+ "3_업종/유틸리티_·_가스/유틸리티_·_가스_17.jpg": {
+  "nation": "공통",
+  "where": "",
+  "people": "없음",
+  "text": "-",
+  "note": "하수 처리장 항공",
+  "off": false,
+  "cat": "수도",
+  "check": "확인"
+ },
+ "3_업종/유틸리티_·_가스/유틸리티_·_가스_flickr06.jpg": {
+  "nation": "공통",
+  "where": "",
+  "people": "멀리 · 뒷모습",
+  "text": "-",
+  "note": "가스관 매설 공사",
+  "off": false,
+  "cat": "가스",
+  "check": ""
+ },
+ "3_업종/은행/은행_01.jpg": {
+  "nation": "한국",
+  "where": "",
+  "people": "멀리 · 뒷모습",
+  "text": "ko",
+  "note": "하나은행 · 뒷모습",
+  "off": false,
+  "cat": "은행",
+  "check": ""
+ },
+ "3_업종/은행/은행_02.jpg": {
+  "nation": "미국",
+  "where": "",
+  "people": "멀리 · 뒷모습",
+  "text": "ko",
+  "note": "뉴욕 씨티은행 · 미국 거리(한글 간판)",
+  "off": false,
+  "cat": "은행",
+  "check": "확인"
+ },
+ "3_업종/은행/은행_04.jpg": {
+  "nation": "미국",
+  "where": "",
+  "people": "없음",
+  "text": "-",
+  "note": "맨해튼 전경",
+  "off": false,
+  "cat": "기업 건물",
+  "check": "확인"
+ },
+ "3_업종/은행/은행_06.jpg": {
+  "nation": "미국",
+  "where": "",
+  "people": "없음",
+  "text": "-",
+  "note": "월가 40번지 올려다봄",
+  "off": false,
+  "cat": "기업 건물",
+  "check": "확인"
+ },
+ "3_업종/은행/은행_11.jpg": {
+  "nation": "그 밖",
+  "where": "덴마크",
+  "people": "없음",
+  "text": "da",
+  "note": "덴마크 ATM · DKK",
+  "off": false,
+  "cat": "은행",
+  "check": ""
+ },
+ "3_업종/은행/은행_12.jpg": {
+  "nation": "그 밖",
+  "where": "뉴질랜드",
+  "people": "없음",
+  "text": "en",
+  "note": "뉴질랜드 ATM",
+  "off": false,
+  "cat": "은행",
+  "check": ""
+ },
+ "3_업종/은행/은행_13.jpg": {
+  "nation": "그 밖",
+  "where": "일본",
+  "people": "없음",
+  "text": "ja",
+  "note": "미즈호 ATM · 일본어",
+  "off": false,
+  "cat": "은행",
+  "check": ""
+ },
+ "3_업종/은행/은행_한국은행01.jpg": {
+  "nation": "한국",
+  "where": "",
+  "people": "없음",
+  "text": "ko",
+  "note": "조흥은행 본점",
+  "off": false,
+  "cat": "은행",
+  "check": ""
+ },
+ "3_업종/은행/은행_한국은행02.jpg": {
+  "nation": "한국",
+  "where": "",
+  "people": "없음",
+  "text": "ko",
+  "note": "우리은행 본점",
+  "off": false,
+  "cat": "은행",
+  "check": ""
+ },
+ "3_업종/의료기기_·_병원/의료기기_·_병원_04.jpg": {
+  "nation": "공통",
+  "where": "",
+  "people": "멀리 · 뒷모습",
+  "text": "-",
+  "note": "동물(거북) 수술 · 마스크 — 의료 기사에 어색",
+  "off": true,
+  "cat": "병원",
+  "check": "뺄 후보"
+ },
+ "3_업종/의료기기_·_병원/의료기기_·_병원_07.jpg": {
+  "nation": "공통",
+  "where": "",
+  "people": "없음",
+  "text": "-",
+  "note": "빈 수술실",
+  "off": false,
+  "cat": "병원",
+  "check": ""
+ },
+ "3_업종/의료기기_·_병원/의료기기_·_병원_15.jpg": {
+  "nation": "공통",
+  "where": "",
+  "people": "없음",
+  "text": "-",
+  "note": "CT 장비 · 장식",
+  "off": false,
+  "cat": "의료기기",
+  "check": "확인"
+ },
+ "3_업종/의료기기_·_병원/의료기기_·_병원_18.jpg": {
+  "nation": "미국",
+  "where": "",
+  "people": "얼굴",
+  "text": "-",
+  "note": "로봇 수술 · 서양인",
+  "off": false,
+  "cat": "의료기기",
+  "check": "확인"
+ },
+ "3_업종/의료기기_·_병원/의료기기_·_병원_23.jpg": {
+  "nation": "한국",
+  "where": "",
+  "people": "없음",
+  "text": "ko",
+  "note": "서울적십자병원",
+  "off": false,
+  "cat": "병원",
+  "check": ""
+ },
+ "3_업종/의료기기_·_병원/의료기기_·_병원_25.jpg": {
+  "nation": "미국",
+  "where": "",
+  "people": "얼굴",
+  "text": "-",
+  "note": "초음파 · 서양인 아이",
+  "off": false,
+  "cat": "의료기기",
+  "check": "확인"
+ },
+ "3_업종/인터넷_·_소프트웨어/인터넷_·_소프트웨어_22.jpg": {
+  "nation": "공통",
+  "where": "",
+  "people": "없음",
+  "text": "en",
+  "note": "코드 화면",
+  "off": false,
+  "cat": "소프트웨어",
+  "check": ""
+ },
+ "3_업종/인터넷_·_소프트웨어/인터넷_·_소프트웨어_23.jpg": {
+  "nation": "공통",
+  "where": "",
+  "people": "없음",
+  "text": "en",
+  "note": "코드 화면",
+  "off": false,
+  "cat": "소프트웨어",
+  "check": ""
+ },
+ "3_업종/인터넷_·_소프트웨어/인터넷_·_소프트웨어_44.jpg": {
+  "nation": "공통",
+  "where": "",
+  "people": "없음",
+  "text": "-",
+  "note": "데이터센터 통로",
+  "off": false,
+  "cat": "데이터센터",
+  "check": ""
+ },
+ "3_업종/인터넷_·_소프트웨어/인터넷_·_소프트웨어_55.jpg": {
+  "nation": "공통",
+  "where": "",
+  "people": "멀리 · 뒷모습",
+  "text": "en",
+  "note": "노트북 뒷모습",
+  "off": false,
+  "cat": "소프트웨어",
+  "check": "확인"
+ },
+ "3_업종/인터넷_·_소프트웨어/인터넷_·_소프트웨어_flickr06.jpg": {
+  "nation": "공통",
+  "where": "",
+  "people": "멀리 · 뒷모습",
+  "text": "-",
+  "note": "노트북 뒷모습",
+  "off": false,
+  "cat": "소프트웨어",
+  "check": ""
+ },
+ "3_업종/인터넷_·_소프트웨어/인터넷_·_소프트웨어_flickr20.jpg": {
+  "nation": "공통",
+  "where": "",
+  "people": "없음",
+  "text": "-",
+  "note": "서버 랙",
+  "off": false,
+  "cat": "데이터센터",
+  "check": ""
+ },
+ "3_업종/인터넷_·_소프트웨어/인터넷_·_소프트웨어_flickr22.jpg": {
+  "nation": "공통",
+  "where": "",
+  "people": "없음",
+  "text": "-",
+  "note": "노트북 손",
+  "off": false,
+  "cat": "소프트웨어",
+  "check": ""
+ },
+ "3_업종/인터넷_·_소프트웨어/인터넷_·_소프트웨어_flickr23.jpg": {
+  "nation": "공통",
+  "where": "",
+  "people": "멀리 · 뒷모습",
+  "text": "-",
+  "note": "노트북 정수리",
+  "off": false,
+  "cat": "소프트웨어",
+  "check": "확인"
+ },
+ "3_업종/자동차/자동차_01.jpg": {
+  "nation": "공통",
+  "where": "",
+  "people": "없음",
+  "text": "-",
+  "note": "자동차 조립 라인",
+  "off": false,
+  "cat": "자동차",
+  "check": ""
+ },
+ "3_업종/자동차/자동차_06.jpg": {
+  "nation": "공통",
+  "where": "",
+  "people": "멀리 · 뒷모습",
+  "text": "-",
+  "note": "자동차 조립 · 작업자 뒷모습",
+  "off": false,
+  "cat": "자동차",
+  "check": "확인"
+ },
+ "3_업종/자동차/자동차_flickr01.jpg": {
+  "nation": "공통",
+  "where": "",
+  "people": "없음",
+  "text": "-",
+  "note": "자동차 로봇 라인",
+  "off": false,
+  "cat": "자동차",
+  "check": ""
+ },
+ "3_업종/전력기기_·_변압기/전력기기_·_변압기_01.jpg": {
+  "nation": "공통",
+  "where": "",
+  "people": "없음",
+  "text": "-",
+  "note": "변압기",
+  "off": false,
+  "cat": "전력기기",
+  "check": ""
+ },
+ "3_업종/전력기기_·_변압기/전력기기_·_변압기_05.jpg": {
+  "nation": "공통",
+  "where": "",
+  "people": "없음",
+  "text": "-",
+  "note": "변압기",
+  "off": false,
+  "cat": "전력기기",
+  "check": ""
+ },
+ "3_업종/전력기기_·_변압기/전력기기_·_변압기_12.jpg": {
+  "nation": "공통",
+  "where": "",
+  "people": "없음",
+  "text": "-",
+  "note": "변압기 애자",
+  "off": false,
+  "cat": "전력기기",
+  "check": ""
+ },
+ "3_업종/전력기기_·_변압기/전력기기_·_변압기_13.jpg": {
+  "nation": "공통",
+  "where": "",
+  "people": "없음",
+  "text": "-",
+  "note": "변전소",
+  "off": false,
+  "cat": "전력기기",
+  "check": ""
+ },
+ "3_업종/전력기기_·_변압기/전력기기_·_변압기_19.png": {
+  "nation": "공통",
+  "where": "",
+  "people": "없음",
+  "text": "-",
+  "note": "변전소",
+  "off": false,
+  "cat": "전력기기",
+  "check": ""
+ },
+ "3_업종/전력기기_·_변압기/전력기기_·_변압기_flickr06.jpg": {
+  "nation": "공통",
+  "where": "",
+  "people": "없음",
+  "text": "-",
+  "note": "변전소",
+  "off": false,
+  "cat": "전력기기",
+  "check": ""
+ },
+ "3_업종/정유_·_석유화학/정유_·_석유화학_15.jpg": {
+  "nation": "공통",
+  "where": "",
+  "people": "없음",
+  "text": "-",
+  "note": "석유화학 단지 멀리",
+  "off": false,
+  "cat": "석유",
+  "check": "확인"
+ },
+ "3_업종/정유_·_석유화학/정유_·_석유화학_flickr01.jpg": {
+  "nation": "공통",
+  "where": "",
+  "people": "없음",
+  "text": "-",
+  "note": "화학 공장 야경",
+  "off": false,
+  "cat": "화학",
+  "check": "확인"
+ },
+ "3_업종/정유_·_석유화학/정유_·_석유화학_flickr03.jpg": {
+  "nation": "공통",
+  "where": "",
+  "people": "없음",
+  "text": "-",
+  "note": "화학 공장 야경",
+  "off": false,
+  "cat": "화학",
+  "check": "확인"
+ },
+ "3_업종/제약_·_바이오/제약_·_바이오_05.jpg": {
+  "nation": "그 밖",
+  "where": "인도네시아",
+  "people": "얼굴",
+  "text": "-",
+  "note": "백신 공장 · 히잡 작업자",
+  "off": false,
+  "cat": "제약",
+  "check": ""
+ },
+ "3_업종/제약_·_바이오/제약_·_바이오_06.jpg": {
+  "nation": "공통",
+  "where": "",
+  "people": "없음",
+  "text": "en",
+  "note": "백신 병",
+  "off": false,
+  "cat": "제약",
+  "check": ""
+ },
+ "3_업종/제약_·_바이오/제약_·_바이오_07.jpg": {
+  "nation": "공통",
+  "where": "",
+  "people": "없음",
+  "text": "en",
+  "note": "백신 병 상표",
+  "off": false,
+  "cat": "제약",
+  "check": ""
+ },
+ "3_업종/제약_·_바이오/제약_·_바이오_12.jpg": {
+  "nation": "공통",
+  "where": "",
+  "people": "없음",
+  "text": "en",
+  "note": "백신 병 · 주사기",
+  "off": false,
+  "cat": "제약",
+  "check": ""
+ },
+ "3_업종/제약_·_바이오/제약_·_바이오_13.jpg": {
+  "nation": "공통",
+  "where": "",
+  "people": "없음",
+  "text": "en",
+  "note": "약병 상자",
+  "off": false,
+  "cat": "제약",
+  "check": ""
+ },
+ "3_업종/제약_·_바이오/제약_·_바이오_22.jpg": {
+  "nation": "공통",
+  "where": "",
+  "people": "멀리 · 뒷모습",
+  "text": "-",
+  "note": "실험실 · 작은 사람",
+  "off": false,
+  "cat": "바이오",
+  "check": "확인"
+ },
+ "3_업종/제약_·_바이오/제약_·_바이오_23.jpg": {
+  "nation": "공통",
+  "where": "",
+  "people": "없음",
+  "text": "-",
+  "note": "알약",
+  "off": false,
+  "cat": "제약",
+  "check": ""
+ },
+ "3_업종/제약_·_바이오/제약_·_바이오_26.jpg": {
+  "nation": "공통",
+  "where": "",
+  "people": "없음",
+  "text": "-",
+  "note": "약통 · 알약",
+  "off": false,
+  "cat": "제약",
+  "check": "확인"
+ },
+ "3_업종/제약_·_바이오/제약_·_바이오_flickr08.jpg": {
+  "nation": "공통",
+  "where": "",
+  "people": "멀리 · 뒷모습",
+  "text": "-",
+  "note": "주사기 손",
+  "off": false,
+  "cat": "제약",
+  "check": ""
+ },
+ "3_업종/조선/조선_15.jpg": {
+  "nation": "공통",
+  "where": "",
+  "people": "없음",
+  "text": "-",
+  "note": "LNG 운반선(86과 같은 사진)",
+  "off": false,
+  "cat": "조선",
+  "check": ""
+ },
+ "3_업종/조선/조선_17.jpg": {
+  "nation": "공통",
+  "where": "",
+  "people": "없음",
+  "text": "en",
+  "note": "LNG 운반선(87과 같은 사진)",
+  "off": false,
+  "cat": "조선",
+  "check": ""
+ },
+ "3_업종/조선/조선_21.jpg": {
+  "nation": "한국",
+  "where": "",
+  "people": "없음",
+  "text": "en",
+  "note": "HMM 컨테이너선",
+  "off": false,
+  "cat": "해운",
+  "check": "확인"
+ },
+ "3_업종/증권_·_투자/증권_·_투자_12.jpg": {
+  "nation": "미국",
+  "where": "",
+  "people": "멀리 · 뒷모습",
+  "text": "en",
+  "note": "뉴욕증권거래소 객장",
+  "off": false,
+  "cat": "증권",
+  "check": ""
+ },
+ "3_업종/증권_·_투자/증권_·_투자_flickr01.jpg": {
+  "nation": "그 밖",
+  "where": "일본",
+  "people": "없음",
+  "text": "ja",
+  "note": "도쿄증권거래소 전광판",
+  "off": false,
+  "cat": "증권",
+  "check": ""
+ },
+ "3_업종/증권_·_투자/증권_·_투자_flickr02.jpg": {
+  "nation": "그 밖",
+  "where": "일본",
+  "people": "없음",
+  "text": "ja",
+  "note": "도쿄증권거래소 전광판",
+  "off": false,
+  "cat": "증권",
+  "check": ""
+ },
+ "3_업종/철강/철강_03.jpg": {
+  "nation": "공통",
+  "where": "",
+  "people": "없음",
+  "text": "-",
+  "note": "용광로 설비",
+  "off": false,
+  "cat": "철강",
+  "check": ""
+ },
+ "3_업종/철강/철강_07.jpg": {
+  "nation": "공통",
+  "where": "",
+  "people": "없음",
+  "text": "-",
+  "note": "용광로 설비",
+  "off": false,
+  "cat": "철강",
+  "check": ""
+ },
+ "3_업종/철강/철강_100.jpg": {
+  "nation": "공통",
+  "where": "",
+  "people": "없음",
+  "text": "-",
+  "note": "쇳물",
+  "off": false,
+  "cat": "철강",
+  "check": ""
+ },
+ "3_업종/철강/철강_107.jpg": {
+  "nation": "공통",
+  "where": "",
+  "people": "없음",
+  "text": "-",
+  "note": "쇳물 국자",
+  "off": false,
+  "cat": "철강",
+  "check": ""
+ },
+ "3_업종/철강/철강_72.jpg": {
+  "nation": "그 밖",
+  "where": "독일",
+  "people": "없음",
+  "text": "-",
+  "note": "독일 옛 제철 마을(목조 건물) — 철강 기사에 어색",
+  "off": true,
+  "cat": "철강",
+  "check": "뺄 후보"
+ },
+ "3_업종/철강/철강_73.jpg": {
+  "nation": "공통",
+  "where": "",
+  "people": "없음",
+  "text": "-",
+  "note": "용광로 · 산",
+  "off": false,
+  "cat": "철강",
+  "check": "확인"
+ },
+ "3_업종/철강/철강_74.jpg": {
+  "nation": "공통",
+  "where": "",
+  "people": "없음",
+  "text": "-",
+  "note": "제철소 · 산",
+  "off": false,
+  "cat": "철강",
+  "check": "확인"
+ },
+ "3_업종/철강/철강_75.jpg": {
+  "nation": "공통",
+  "where": "",
+  "people": "없음",
+  "text": "-",
+  "note": "용광로 · 산",
+  "off": false,
+  "cat": "철강",
+  "check": "확인"
+ },
+ "3_업종/철강/철강_76.jpg": {
+  "nation": "공통",
+  "where": "",
+  "people": "멀리 · 뒷모습",
+  "text": "-",
+  "note": "쇳물 앞 작업자 뒷모습",
+  "off": false,
+  "cat": "철강",
+  "check": ""
+ },
+ "3_업종/철강/철강_77.jpg": {
+  "nation": "미국",
+  "where": "",
+  "people": "없음",
+  "text": "en",
+  "note": "미국 화물 열차 낙서 — 철강과 무관",
+  "off": true,
+  "cat": "철강",
+  "check": "뺄 후보"
+ },
+ "3_업종/철강/철강_78.jpg": {
+  "nation": "미국",
+  "where": "",
+  "people": "없음",
+  "text": "en",
+  "note": "미국 화물 열차 낙서 — 철강과 무관",
+  "off": true,
+  "cat": "철강",
+  "check": "뺄 후보"
+ },
+ "3_업종/철강/철강_79.jpg": {
+  "nation": "미국",
+  "where": "",
+  "people": "없음",
+  "text": "en",
+  "note": "미국 화물 열차 낙서 — 철강과 무관",
+  "off": true,
+  "cat": "철강",
+  "check": "뺄 후보"
+ },
+ "3_업종/철강/철강_80.jpg": {
+  "nation": "공통",
+  "where": "",
+  "people": "없음",
+  "text": "-",
+  "note": "헝가리 창고 — 철강과 무관",
+  "off": true,
+  "cat": "철강",
+  "check": "뺄 후보"
+ },
+ "3_업종/철강/철강_81.jpg": {
+  "nation": "그 밖",
+  "where": "프랑스",
+  "people": "없음",
+  "text": "-",
+  "note": "소형 스포츠카 — 철강과 무관",
+  "off": true,
+  "cat": "철강",
+  "check": "뺄 후보"
+ },
+ "3_업종/철강/철강_82.jpg": {
+  "nation": "그 밖",
+  "where": "프랑스",
+  "people": "없음",
+  "text": "en",
+  "note": "소형 스포츠카 — 철강과 무관",
+  "off": true,
+  "cat": "철강",
+  "check": "뺄 후보"
+ },
+ "3_업종/철강/철강_83.jpg": {
+  "nation": "그 밖",
+  "where": "프랑스",
+  "people": "없음",
+  "text": "en",
+  "note": "소형 스포츠카 · 번호판 — 철강과 무관",
+  "off": true,
+  "cat": "철강",
+  "check": "뺄 후보"
+ },
+ "3_업종/철강/철강_84.jpg": {
+  "nation": "그 밖",
+  "where": "프랑스",
+  "people": "없음",
+  "text": "en",
+  "note": "소형 스포츠카 · 번호판 — 철강과 무관",
+  "off": true,
+  "cat": "철강",
+  "check": "뺄 후보"
+ },
+ "3_업종/철강/철강_85.jpg": {
+  "nation": "공통",
+  "where": "",
+  "people": "없음",
+  "text": "-",
+  "note": "녹슨 철 구조물",
+  "off": false,
+  "cat": "철강",
+  "check": ""
+ },
+ "3_업종/철강/철강_86.jpg": {
+  "nation": "공통",
+  "where": "",
+  "people": "없음",
+  "text": "-",
+  "note": "베들레헴 제철소 터",
+  "off": false,
+  "cat": "철강",
+  "check": "확인"
+ },
+ "3_업종/철강/철강_87.jpg": {
+  "nation": "공통",
+  "where": "",
+  "people": "없음",
+  "text": "-",
+  "note": "철근 망",
+  "off": false,
+  "cat": "철강",
+  "check": ""
+ },
+ "3_업종/철강/철강_88.jpg": {
+  "nation": "공통",
+  "where": "",
+  "people": "없음",
+  "text": "-",
+  "note": "철근 원통",
+  "off": false,
+  "cat": "철강",
+  "check": ""
+ },
+ "3_업종/철강/철강_90.jpg": {
+  "nation": "공통",
+  "where": "",
+  "people": "없음",
+  "text": "-",
+  "note": "철근 다발",
+  "off": false,
+  "cat": "철강",
+  "check": ""
+ },
+ "3_업종/철강/철강_91.jpg": {
+  "nation": "미국",
+  "where": "",
+  "people": "없음",
+  "text": "en",
+  "note": "9·11 철골 추모비 · 성조기 — 재난 사진",
+  "off": true,
+  "cat": "철강",
+  "check": "뺄 후보"
+ },
+ "3_업종/철강/철강_92.jpg": {
+  "nation": "그 밖",
+  "where": "이스라엘",
+  "people": "없음",
+  "text": "he",
+  "note": "옛 건물 철골 · 히브리어 표지",
+  "off": false,
+  "cat": "철강",
+  "check": ""
+ },
+ "3_업종/철강/철강_93.jpg": {
+  "nation": "공통",
+  "where": "",
+  "people": "멀리 · 뒷모습",
+  "text": "-",
+  "note": "철골 점검 작업자",
+  "off": false,
+  "cat": "철강",
+  "check": "확인"
+ },
+ "3_업종/철강/철강_94.jpg": {
+  "nation": "공통",
+  "where": "",
+  "people": "멀리 · 뒷모습",
+  "text": "-",
+  "note": "철골 점검 작업자",
+  "off": false,
+  "cat": "철강",
+  "check": "확인"
+ },
+ "3_업종/철강/철강_95.jpg": {
+  "nation": "그 밖",
+  "where": "일본",
+  "people": "없음",
+  "text": "ja",
+  "note": "나고야 항공 지도 · 일본어 — 지도",
+  "off": false,
+  "cat": "철강",
+  "check": ""
+ },
+ "3_업종/철강/철강_96.jpg": {
+  "nation": "그 밖",
+  "where": "대만",
+  "people": "없음",
+  "text": "zh",
+  "note": "춘위안 철강 간판 · 한자 · 사용자 빼기",
+  "off": true,
+  "cat": "철강",
+  "check": "뺄 후보"
+ },
+ "3_업종/철강/철강_97.jpg": {
+  "nation": "그 밖",
+  "where": "일본",
+  "people": "없음",
+  "text": "ja",
+  "note": "일본 회사 간판 · 사용자 빼기",
+  "off": true,
+  "cat": "철강",
+  "check": "뺄 후보"
+ },
+ "3_업종/철강/철강_99.jpg": {
+  "nation": "공통",
+  "where": "",
+  "people": "멀리 · 뒷모습",
+  "text": "-",
+  "note": "압연 공장",
+  "off": false,
+  "cat": "철강",
+  "check": ""
+ },
+ "3_업종/철강/철강_flickr13.jpg": {
+  "nation": "미국",
+  "where": "",
+  "people": "없음",
+  "text": "en",
+  "note": "앨라배마 고속도로 — 철강과 무관",
+  "off": true,
+  "cat": "철강",
+  "check": "뺄 후보"
+ },
+ "3_업종/철강/철강_flickr14.jpg": {
+  "nation": "공통",
+  "where": "",
+  "people": "없음",
+  "text": "-",
+  "note": "베들레헴 용광로",
+  "off": false,
+  "cat": "철강",
+  "check": ""
+ },
+ "3_업종/철강/철강_flickr15.jpg": {
+  "nation": "공통",
+  "where": "",
+  "people": "없음",
+  "text": "-",
+  "note": "용광로 폐허 · 세피아 색조 · 사용자 빼기",
+  "off": true,
+  "cat": "철강",
+  "check": "뺄 후보"
+ },
+ "3_업종/철강/철강_flickr16.jpg": {
+  "nation": "공통",
+  "where": "",
+  "people": "없음",
+  "text": "-",
+  "note": "용광로",
+  "off": false,
+  "cat": "철강",
+  "check": ""
+ },
+ "3_업종/통신/통신_03.jpg": {
+  "nation": "그 밖",
+  "where": "북마케도니아",
+  "people": "없음",
+  "text": "-",
+  "note": "스코페 방송탑 · 국기",
+  "off": false,
+  "cat": "통신",
+  "check": ""
+ },
+ "3_업종/통신/통신_06.jpg": {
+  "nation": "공통",
+  "where": "",
+  "people": "없음",
+  "text": "-",
+  "note": "옥상 기지국",
+  "off": false,
+  "cat": "통신",
+  "check": ""
+ },
+ "3_업종/통신/통신_flickr01.jpg": {
+  "nation": "공통",
+  "where": "",
+  "people": "없음",
+  "text": "-",
+  "note": "기지국 안테나",
+  "off": false,
+  "cat": "통신",
+  "check": ""
+ },
+ "3_업종/통신/통신_flickr05.jpg": {
+  "nation": "공통",
+  "where": "",
+  "people": "없음",
+  "text": "-",
+  "note": "급수탑 — 통신과 무관",
+  "off": true,
+  "cat": "통신",
+  "check": "뺄 후보"
+ },
+ "3_업종/항공/항공_07.jpg": {
+  "nation": "그 밖",
+  "where": "사우디",
+  "people": "없음",
+  "text": "-",
+  "note": "사우디아 항공기",
+  "off": false,
+  "cat": "항공",
+  "check": "확인"
+ },
+ "3_업종/항공/항공_08.jpg": {
+  "nation": "한국",
+  "where": "",
+  "people": "없음",
+  "text": "en",
+  "note": "대한항공 여객기",
+  "off": false,
+  "cat": "항공",
+  "check": ""
+ },
+ "3_업종/항공/항공_09.jpg": {
+  "nation": "한국",
+  "where": "",
+  "people": "없음",
+  "text": "en",
+  "note": "대한항공 여객기",
+  "off": false,
+  "cat": "항공",
+  "check": ""
+ },
+ "3_업종/항공/항공_15.jpg": {
+  "nation": "미국",
+  "where": "",
+  "people": "멀리 · 뒷모습",
+  "text": "en",
+  "note": "미 공군 정찰기 조종석 — 항공사 기사에 어색",
+  "off": true,
+  "cat": "항공",
+  "check": "뺄 후보"
+ },
+ "3_업종/항공/항공_flickr04.jpg": {
+  "nation": "그 밖",
+  "where": "영국",
+  "people": "없음",
+  "text": "en",
+  "note": "토머스쿡 여객기",
+  "off": false,
+  "cat": "항공",
+  "check": ""
+ },
+ "3_업종/해운_·_컨테이너/해운_·_컨테이너_01.jpg": {
+  "nation": "공통",
+  "where": "",
+  "people": "없음",
+  "text": "-",
+  "note": "컨테이너선 · 항구",
+  "off": false,
+  "cat": "해운",
+  "check": ""
+ },
+ "3_업종/해운_·_컨테이너/해운_·_컨테이너_29.jpg": {
+  "nation": "한국",
+  "where": "",
+  "people": "없음",
+  "text": "en",
+  "note": "한진 컨테이너선 · 부산",
+  "off": false,
+  "cat": "해운",
+  "check": ""
+ },
+ "3_업종/해운_·_컨테이너/해운_·_컨테이너_flickr01.jpg": {
+  "nation": "공통",
+  "where": "",
+  "people": "없음",
+  "text": "en",
+  "note": "에버기븐 컨테이너선",
+  "off": false,
+  "cat": "해운",
+  "check": "확인"
+ },
+ "3_업종/해운_·_컨테이너/해운_·_컨테이너_flickr04.jpg": {
+  "nation": "한국",
+  "where": "",
+  "people": "없음",
+  "text": "-",
+  "note": "부산항 컨테이너",
+  "off": false,
+  "cat": "해운",
+  "check": ""
+ },
+ "3_업종/호텔_·_여행_·_카지노/호텔_·_여행_·_카지노_01.jpg": {
+  "nation": "미국",
+  "where": "",
+  "people": "없음",
+  "text": "-",
+  "note": "라스베이거스 카지노",
+  "off": false,
+  "cat": "카지노",
+  "check": ""
+ },
+ "3_업종/호텔_·_여행_·_카지노/호텔_·_여행_·_카지노_04.jpg": {
+  "nation": "미국",
+  "where": "",
+  "people": "얼굴",
+  "text": "-",
+  "note": "카지노 · 얼굴",
+  "off": false,
+  "cat": "카지노",
+  "check": ""
+ },
+ "3_업종/호텔_·_여행_·_카지노/호텔_·_여행_·_카지노_flickr05.jpg": {
+  "nation": "미국",
+  "where": "",
+  "people": "멀리 · 뒷모습",
+  "text": "-",
+  "note": "라스베이거스 카지노 군중",
+  "off": false,
+  "cat": "카지노",
+  "check": ""
+ },
+ "3_업종/화장품/화장품_01.jpg": {
+  "nation": "공통",
+  "where": "",
+  "people": "없음",
+  "text": "-",
+  "note": "화장품 진열",
+  "off": false,
+  "cat": "화장품",
+  "check": ""
+ },
+ "3_업종/화장품/화장품_03.jpg": {
+  "nation": "공통",
+  "where": "",
+  "people": "없음",
+  "text": "en",
+  "note": "화장품 부스",
+  "off": false,
+  "cat": "화장품",
+  "check": "확인"
+ },
+ "3_업종/화장품/화장품_10.jpg": {
+  "nation": "공통",
+  "where": "",
+  "people": "없음",
+  "text": "-",
+  "note": "화장품 생산 설비",
+  "off": false,
+  "cat": "화장품",
+  "check": ""
+ },
+ "3_업종/화장품/화장품_flickr05.jpg": {
+  "nation": "공통",
+  "where": "",
+  "people": "없음",
+  "text": "-",
+  "note": "화장품 병",
+  "off": false,
+  "cat": "화장품",
+  "check": "확인"
+ },
+ "3_업종/화학_·_소재/화학_·_소재_05.jpg": {
+  "nation": "공통",
+  "where": "",
+  "people": "없음",
+  "text": "-",
+  "note": "화학 단지",
+  "off": false,
+  "cat": "화학",
+  "check": ""
+ },
+ "3_업종/화학_·_소재/화학_·_소재_07.jpg": {
+  "nation": "공통",
+  "where": "",
+  "people": "없음",
+  "text": "-",
+  "note": "화학 공장",
+  "off": false,
+  "cat": "화학",
+  "check": ""
+ },
+ "3_업종/화학_·_소재/화학_·_소재_12.jpg": {
+  "nation": "그 밖",
+  "where": "불가리아",
+  "people": "없음",
+  "text": "bg",
+  "note": "불가리아 옛 쿠폰(지폐 꼴) — 화학 기사에 어색",
+  "off": true,
+  "cat": "화학",
+  "check": "뺄 후보"
+ },
+ "3_업종/화학_·_소재/화학_·_소재_flickr01.jpg": {
+  "nation": "공통",
+  "where": "",
+  "people": "없음",
+  "text": "-",
+  "note": "화학 공장 야경 파노라마",
+  "off": false,
+  "cat": "화학",
+  "check": ""
+ },
+ "8_사건-분류/AI_투자/AI_투자_07.jpg": {
+  "nation": "공통",
+  "where": "",
+  "people": "없음",
+  "text": "en",
+  "note": "엔비디아 GPU 칩 · 사용자 빼기",
+  "off": true,
+  "cat": "AI 투자",
+  "check": "뺄 후보"
+ },
+ "8_사건-분류/AI_투자/AI_투자_15.jpg": {
+  "nation": "공통",
+  "where": "",
+  "people": "없음",
+  "text": "en",
+  "note": "엔비디아 칩 · 사용자 빼기",
+  "off": true,
+  "cat": "AI 투자",
+  "check": "뺄 후보"
+ },
+ "8_사건-분류/AI_투자/AI_투자_25.jpg": {
+  "nation": "공통",
+  "where": "",
+  "people": "없음",
+  "text": "-",
+  "note": "인간형 로봇",
+  "off": false,
+  "cat": "AI 투자",
+  "check": "확인"
+ },
+ "8_사건-분류/AI_투자/AI_투자_27.jpg": {
+  "nation": "공통",
+  "where": "",
+  "people": "없음",
+  "text": "-",
+  "note": "로봇 전시",
+  "off": false,
+  "cat": "AI 투자",
+  "check": "확인"
+ },
+ "8_사건-분류/AI_투자/AI_투자_28.jpg": {
+  "nation": "공통",
+  "where": "",
+  "people": "없음",
+  "text": "-",
+  "note": "로봇 전시",
+  "off": false,
+  "cat": "AI 투자",
+  "check": "확인"
+ },
+ "8_사건-분류/AI_투자/AI_투자_33.jpg": {
+  "nation": "공통",
+  "where": "",
+  "people": "없음",
+  "text": "-",
+  "note": "데이터센터 냉각 설비",
+  "off": false,
+  "cat": "데이터센터",
+  "check": ""
+ },
+ "8_사건-분류/AI_투자/AI_투자_34.jpg": {
+  "nation": "공통",
+  "where": "",
+  "people": "없음",
+  "text": "-",
+  "note": "데이터센터 지붕",
+  "off": false,
+  "cat": "데이터센터",
+  "check": ""
+ },
+ "8_사건-분류/경기_·_고용/경기_·_고용_03.jpg": {
+  "nation": "그 밖",
+  "where": "일본",
+  "people": "멀리 · 뒷모습",
+  "text": "-",
+  "note": "일본 취업 박람회 · 정장 군중",
+  "off": false,
+  "cat": "고용",
+  "check": ""
+ },
+ "8_사건-분류/경기_·_고용/경기_·_고용_04.jpg": {
+  "nation": "그 밖",
+  "where": "일본",
+  "people": "멀리 · 뒷모습",
+  "text": "-",
+  "note": "일본 취업 박람회",
+  "off": false,
+  "cat": "고용",
+  "check": ""
+ },
+ "8_사건-분류/경기_·_고용/경기_·_고용_12.jpg": {
+  "nation": "미국",
+  "where": "",
+  "people": "얼굴",
+  "text": "en",
+  "note": "미 공군 채용 박람회 · 얼굴",
+  "off": false,
+  "cat": "고용",
+  "check": ""
+ },
+ "8_사건-분류/경기_·_고용/경기_·_고용_31.jpg": {
+  "nation": "미국",
+  "where": "",
+  "people": "얼굴",
+  "text": "-",
+  "note": "미 공군 채용 박람회 · 얼굴",
+  "off": false,
+  "cat": "고용",
+  "check": ""
+ },
+ "8_사건-분류/경기_·_고용/경기_·_고용_32.jpg": {
+  "nation": "미국",
+  "where": "",
+  "people": "얼굴",
+  "text": "-",
+  "note": "미 공군 채용 박람회 · 얼굴",
+  "off": false,
+  "cat": "고용",
+  "check": ""
+ },
+ "8_사건-분류/경기_·_고용/경기_·_고용_53.jpg": {
+  "nation": "미국",
+  "where": "",
+  "people": "멀리 · 뒷모습",
+  "text": "-",
+  "note": "미국 취업 박람회 군중",
+  "off": false,
+  "cat": "고용",
+  "check": ""
+ },
+ "8_사건-분류/경기_·_고용/경기_·_고용_flickr05.jpg": {
+  "nation": "미국",
+  "where": "",
+  "people": "멀리 · 뒷모습",
+  "text": "en",
+  "note": "하와이 취업 박람회",
+  "off": false,
+  "cat": "고용",
+  "check": ""
+ },
+ "8_사건-분류/관세_·_무역/관세_·_무역_08.jpg": {
+  "nation": "공통",
+  "where": "",
+  "people": "없음",
+  "text": "-",
+  "note": "컨테이너선 · 항구(186과 같은 사진)",
+  "off": false,
+  "cat": "무역",
+  "check": ""
+ },
+ "8_사건-분류/관세_·_무역/관세_·_무역_14.jpg": {
+  "nation": "공통",
+  "where": "",
+  "people": "없음",
+  "text": "en",
+  "note": "컨테이너선 · 항구",
+  "off": false,
+  "cat": "무역",
+  "check": "확인"
+ },
+ "8_사건-분류/관세_·_무역/관세_·_무역_17.jpg": {
+  "nation": "미국",
+  "where": "",
+  "people": "없음",
+  "text": "en",
+  "note": "미국 세관 건물 · 성조기",
+  "off": false,
+  "cat": "관세",
+  "check": ""
+ },
+ "8_사건-분류/관세_·_무역/관세_·_무역_19.jpg": {
+  "nation": "미국",
+  "where": "",
+  "people": "없음",
+  "text": "-",
+  "note": "미국 세관 건물",
+  "off": false,
+  "cat": "관세",
+  "check": ""
+ },
+ "8_사건-분류/관세_·_무역/관세_·_무역_flickr04.jpg": {
+  "nation": "공통",
+  "where": "",
+  "people": "없음",
+  "text": "en",
+  "note": "에버기븐(188과 같은 사진)",
+  "off": false,
+  "cat": "무역",
+  "check": ""
+ },
+ "8_사건-분류/규제_·_소송/규제_·_소송_02.jpg": {
+  "nation": "공통",
+  "where": "",
+  "people": "없음",
+  "text": "-",
+  "note": "빈 법정",
+  "off": false,
+  "cat": "소송",
+  "check": "확인"
+ },
+ "8_사건-분류/규제_·_소송/규제_·_소송_18.jpg": {
+  "nation": "공통",
+  "where": "",
+  "people": "없음",
+  "text": "-",
+  "note": "정의의 여신상",
+  "off": false,
+  "cat": "소송",
+  "check": ""
+ },
+ "8_사건-분류/규제_·_소송/규제_·_소송_19.jpg": {
+  "nation": "공통",
+  "where": "",
+  "people": "없음",
+  "text": "-",
+  "note": "정의의 여신상",
+  "off": false,
+  "cat": "소송",
+  "check": ""
+ },
+ "8_사건-분류/규제_·_소송/규제_·_소송_20.png": {
+  "nation": "공통",
+  "where": "",
+  "people": "없음",
+  "text": "-",
+  "note": "정의의 여신상",
+  "off": false,
+  "cat": "소송",
+  "check": "확인"
+ },
+ "8_사건-분류/규제_·_소송/규제_·_소송_25.jpg": {
+  "nation": "미국",
+  "where": "",
+  "people": "없음",
+  "text": "en",
+  "note": "텍사스 법원 · 성조기",
+  "off": false,
+  "cat": "소송",
+  "check": ""
+ },
+ "8_사건-분류/규제_·_소송/규제_·_소송_26.jpg": {
+  "nation": "미국",
+  "where": "",
+  "people": "없음",
+  "text": "-",
+  "note": "휴스턴 법원",
+  "off": false,
+  "cat": "소송",
+  "check": ""
+ },
+ "8_사건-분류/규제_·_소송/규제_·_소송_33.jpg": {
+  "nation": "그 밖",
+  "where": "유럽",
+  "people": "얼굴",
+  "text": "en",
+  "note": "유럽의회 청문회 · 특정 인물 얼굴",
+  "off": false,
+  "cat": "소송",
+  "check": ""
+ },
+ "8_사건-분류/규제_·_소송/규제_·_소송_flickr01.jpg": {
+  "nation": "공통",
+  "where": "",
+  "people": "없음",
+  "text": "en",
+  "note": "판사봉 · Federal Reporter 책 · 사용자 표지",
+  "off": false,
+  "cat": "소송",
+  "check": ""
+ },
+ "8_사건-분류/규제_·_소송/규제_·_소송_flickr06.jpg": {
+  "nation": "공통",
+  "where": "",
+  "people": "없음",
+  "text": "-",
+  "note": "판사봉",
+  "off": false,
+  "cat": "소송",
+  "check": ""
+ },
+ "8_사건-분류/금리_·_연준/금리_·_연준_01.jpg": {
+  "nation": "미국",
+  "where": "",
+  "people": "없음",
+  "text": "-",
+  "note": "연준 건물",
+  "off": false,
+  "cat": "금리",
+  "check": ""
+ },
+ "8_사건-분류/금리_·_연준/금리_·_연준_flickr01.jpg": {
+  "nation": "미국",
+  "where": "",
+  "people": "없음",
+  "text": "en",
+  "note": "연준 건물 · 성조기",
+  "off": false,
+  "cat": "금리",
+  "check": ""
+ },
+ "8_사건-분류/금융_·_신용_·_은행/금융_·_신용_·_은행_22.jpg": {
+  "nation": "그 밖",
+  "where": "크로아티아",
+  "people": "없음",
+  "text": "hr",
+  "note": "크로아티아 ATM",
+  "off": false,
+  "cat": "은행",
+  "check": ""
+ },
+ "8_사건-분류/금융_·_신용_·_은행/금융_·_신용_·_은행_63.jpg": {
+  "nation": "미국",
+  "where": "",
+  "people": "없음",
+  "text": "-",
+  "note": "포틀랜드 은행 건물",
+  "off": false,
+  "cat": "은행",
+  "check": ""
+ },
+ "8_사건-분류/금융_·_신용_·_은행/금융_·_신용_·_은행_79.jpg": {
+  "nation": "공통",
+  "where": "",
+  "people": "없음",
+  "text": "-",
+  "note": "은행 창구 실내",
+  "off": false,
+  "cat": "은행",
+  "check": "확인"
+ },
+ "8_사건-분류/금융_·_신용_·_은행/금융_·_신용_·_은행_81.jpg": {
+  "nation": "공통",
+  "where": "",
+  "people": "없음",
+  "text": "-",
+  "note": "은행 실내 통로",
+  "off": false,
+  "cat": "은행",
+  "check": "확인"
+ },
+ "8_사건-분류/금융_·_신용_·_은행/금융_·_신용_·_은행_86.jpg": {
+  "nation": "미국",
+  "where": "",
+  "people": "없음",
+  "text": "en",
+  "note": "미국 옛 은행 건물 글자",
+  "off": false,
+  "cat": "은행",
+  "check": "확인"
+ },
+ "8_사건-분류/금융_·_신용_·_은행/금융_·_신용_·_은행_87.jpg": {
+  "nation": "미국",
+  "where": "",
+  "people": "없음",
+  "text": "en",
+  "note": "브루클린 저축은행 글자",
+  "off": false,
+  "cat": "은행",
+  "check": ""
+ },
+ "8_사건-분류/금융_·_신용_·_은행/금융_·_신용_·_은행_flickr21.jpg": {
+  "nation": "공통",
+  "where": "",
+  "people": "없음",
+  "text": "-",
+  "note": "옛 건물 외벽",
+  "off": false,
+  "cat": "은행",
+  "check": "확인"
+ },
+ "8_사건-분류/금융_·_신용_·_은행/금융_·_신용_·_은행_flickr26.jpg": {
+  "nation": "공통",
+  "where": "",
+  "people": "없음",
+  "text": "-",
+  "note": "금고 문",
+  "off": false,
+  "cat": "은행",
+  "check": ""
+ },
+ "8_사건-분류/기업_사건_·_인수합병/기업_사건_·_인수합병_03.jpg": {
+  "nation": "그 밖",
+  "where": "아일랜드",
+  "people": "멀리 · 뒷모습",
+  "text": "-",
+  "note": "더블린 본사 · 거리",
+  "off": false,
+  "cat": "기업 건물",
+  "check": "확인"
+ },
+ "8_사건-분류/기업_사건_·_인수합병/기업_사건_·_인수합병_16.jpg": {
+  "nation": "공통",
+  "where": "",
+  "people": "없음",
+  "text": "-",
+  "note": "유리 빌딩 올려다봄",
+  "off": false,
+  "cat": "기업 건물",
+  "check": ""
+ },
+ "8_사건-분류/기업_사건_·_인수합병/기업_사건_·_인수합병_17.jpg": {
+  "nation": "공통",
+  "where": "",
+  "people": "없음",
+  "text": "-",
+  "note": "유리 빌딩 올려다봄",
+  "off": false,
+  "cat": "기업 건물",
+  "check": ""
+ },
+ "8_사건-분류/기업_사건_·_인수합병/기업_사건_·_인수합병_20.jpg": {
+  "nation": "공통",
+  "where": "",
+  "people": "없음",
+  "text": "-",
+  "note": "빌딩 올려다봄",
+  "off": false,
+  "cat": "기업 건물",
+  "check": ""
+ },
+ "8_사건-분류/기업_사건_·_인수합병/기업_사건_·_인수합병_43.jpg": {
+  "nation": "공통",
+  "where": "",
+  "people": "없음",
+  "text": "-",
+  "note": "유리 빌딩 올려다봄",
+  "off": false,
+  "cat": "기업 건물",
+  "check": ""
+ },
+ "8_사건-분류/기업_사건_·_인수합병/기업_사건_·_인수합병_45.jpg": {
+  "nation": "공통",
+  "where": "",
+  "people": "없음",
+  "text": "-",
+  "note": "유리 빌딩 올려다봄",
+  "off": false,
+  "cat": "기업 건물",
+  "check": ""
+ },
+ "8_사건-분류/기업_사건_·_인수합병/기업_사건_·_인수합병_48.jpg": {
+  "nation": "공통",
+  "where": "",
+  "people": "없음",
+  "text": "-",
+  "note": "빌딩 올려다봄",
+  "off": false,
+  "cat": "기업 건물",
+  "check": ""
+ },
+ "8_사건-분류/기업_사건_·_인수합병/기업_사건_·_인수합병_61.jpg": {
+  "nation": "공통",
+  "where": "",
+  "people": "없음",
+  "text": "-",
+  "note": "악수 손 · 사용자 빼기",
+  "off": true,
+  "cat": "인수합병",
+  "check": "뺄 후보"
+ },
+ "8_사건-분류/기업_사건_·_인수합병/기업_사건_·_인수합병_70.jpg": {
+  "nation": "공통",
+  "where": "",
+  "people": "없음",
+  "text": "-",
+  "note": "빌딩 외벽",
+  "off": false,
+  "cat": "기업 건물",
+  "check": ""
+ },
+ "8_사건-분류/기업_사건_·_인수합병/기업_사건_·_인수합병_71.jpg": {
+  "nation": "공통",
+  "where": "",
+  "people": "없음",
+  "text": "-",
+  "note": "유리 외벽",
+  "off": false,
+  "cat": "기업 건물",
+  "check": ""
+ },
+ "8_사건-분류/기업_사건_·_인수합병/기업_사건_·_인수합병_77.jpg": {
+  "nation": "그 밖",
+  "where": "싱가포르",
+  "people": "없음",
+  "text": "-",
+  "note": "싱가포르 마리나베이",
+  "off": false,
+  "cat": "기업 건물",
+  "check": ""
+ },
+ "8_사건-분류/기업_사건_·_인수합병/기업_사건_·_인수합병_79.jpg": {
+  "nation": "그 밖",
+  "where": "싱가포르",
+  "people": "없음",
+  "text": "-",
+  "note": "싱가포르 도심",
+  "off": false,
+  "cat": "기업 건물",
+  "check": ""
+ },
+ "8_사건-분류/기업_사건_·_인수합병/기업_사건_·_인수합병_flickr02.jpg": {
+  "nation": "공통",
+  "where": "",
+  "people": "없음",
+  "text": "-",
+  "note": "악수 손 · 사용자 빼기",
+  "off": true,
+  "cat": "인수합병",
+  "check": "뺄 후보"
+ },
+ "8_사건-분류/기업_사건_·_인수합병/기업_사건_·_인수합병_flickr05.jpg": {
+  "nation": "공통",
+  "where": "",
+  "people": "없음",
+  "text": "-",
+  "note": "악수 손",
+  "off": false,
+  "cat": "인수합병",
+  "check": ""
+ },
+ "8_사건-분류/기업_사건_·_인수합병/기업_사건_·_인수합병_flickr11.jpg": {
+  "nation": "공통",
+  "where": "",
+  "people": "없음",
+  "text": "-",
+  "note": "고층 빌딩 내려다봄",
+  "off": false,
+  "cat": "기업 건물",
+  "check": "확인"
+ },
+ "8_사건-분류/기업_사건_·_인수합병/기업_사건_·_인수합병_flickr17.jpg": {
+  "nation": "그 밖",
+  "where": "영국",
+  "people": "멀리 · 뒷모습",
+  "text": "-",
+  "note": "런던 빅토리아 거리",
+  "off": false,
+  "cat": "기업 건물",
+  "check": ""
+ },
+ "8_사건-분류/물가/물가_09.jpg": {
+  "nation": "그 밖",
+  "where": "캐나다",
+  "people": "없음",
+  "text": "fr",
+  "note": "퀘벡 마트 통로",
+  "off": false,
+  "cat": "물가",
+  "check": ""
+ },
+ "8_사건-분류/물가/물가_12.jpg": {
+  "nation": "그 밖",
+  "where": "노르웨이",
+  "people": "없음",
+  "text": "en",
+  "note": "노르웨이 마트 진열",
+  "off": false,
+  "cat": "물가",
+  "check": ""
+ },
+ "8_사건-분류/물가/물가_13.jpg": {
+  "nation": "한국",
+  "where": "",
+  "people": "얼굴",
+  "text": "ko",
+  "note": "광장시장 · 한글 · 얼굴",
+  "off": false,
+  "cat": "물가",
+  "check": ""
+ },
+ "8_사건-분류/부동산_·_주택/부동산_·_주택_01.jpg": {
+  "nation": "한국",
+  "where": "",
+  "people": "없음",
+  "text": "-",
+  "note": "서울 현대아파트",
+  "off": false,
+  "cat": "부동산",
+  "check": ""
+ },
+ "8_사건-분류/부동산_·_주택/부동산_·_주택_02.jpg": {
+  "nation": "한국",
+  "where": "",
+  "people": "없음",
+  "text": "-",
+  "note": "서울 전경 · 한강",
+  "off": false,
+  "cat": "부동산",
+  "check": ""
+ },
+ "8_사건-분류/부동산_·_주택/부동산_·_주택_16.jpg": {
+  "nation": "그 밖",
+  "where": "영국",
+  "people": "없음",
+  "text": "en",
+  "note": "영국 아파트 공사",
+  "off": false,
+  "cat": "건설",
+  "check": ""
+ },
+ "8_사건-분류/부동산_·_주택/부동산_·_주택_19.jpg": {
+  "nation": "그 밖",
+  "where": "영국",
+  "people": "없음",
+  "text": "-",
+  "note": "영국 해변 새 아파트",
+  "off": false,
+  "cat": "부동산",
+  "check": "확인"
+ },
+ "8_사건-분류/부동산_·_주택/부동산_·_주택_flickr05.jpg": {
+  "nation": "한국",
+  "where": "",
+  "people": "없음",
+  "text": "-",
+  "note": "일산 전경",
+  "off": false,
+  "cat": "부동산",
+  "check": ""
+ },
+ "8_사건-분류/실적_발표/실적_발표_51.jpg": {
+  "nation": "그 밖",
+  "where": "이스라엘",
+  "people": "없음",
+  "text": "he",
+  "note": "텔아비브 고층 · 표지판",
+  "off": false,
+  "cat": "기업 건물",
+  "check": "확인"
+ },
+ "8_사건-분류/실적_발표/실적_발표_55.jpg": {
+  "nation": "공통",
+  "where": "",
+  "people": "없음",
+  "text": "-",
+  "note": "유리 빌딩",
+  "off": false,
+  "cat": "기업 건물",
+  "check": ""
+ },
+ "8_사건-분류/실적_발표/실적_발표_61.jpg": {
+  "nation": "공통",
+  "where": "",
+  "people": "없음",
+  "text": "-",
+  "note": "유리 빌딩 올려다봄",
+  "off": false,
+  "cat": "기업 건물",
+  "check": ""
+ },
+ "8_사건-분류/실적_발표/실적_발표_63.jpg": {
+  "nation": "그 밖",
+  "where": "일본",
+  "people": "없음",
+  "text": "-",
+  "note": "도쿄타워 야경",
+  "off": false,
+  "cat": "기업 건물",
+  "check": ""
+ },
+ "8_사건-분류/실적_발표/실적_발표_68.jpg": {
+  "nation": "공통",
+  "where": "",
+  "people": "없음",
+  "text": "-",
+  "note": "고층 빌딩 내려다봄",
+  "off": false,
+  "cat": "기업 건물",
+  "check": "확인"
+ },
+ "8_사건-분류/실적_발표/실적_발표_69.jpg": {
+  "nation": "공통",
+  "where": "",
+  "people": "없음",
+  "text": "-",
+  "note": "고층 빌딩 내려다봄",
+  "off": false,
+  "cat": "기업 건물",
+  "check": "확인"
+ },
+ "8_사건-분류/실적_발표/실적_발표_flickr03.jpg": {
+  "nation": "공통",
+  "where": "",
+  "people": "없음",
+  "text": "-",
+  "note": "계산기 · 장부",
+  "off": false,
+  "cat": "실적",
+  "check": ""
+ },
+ "8_사건-분류/실적_발표/실적_발표_flickr04.jpg": {
+  "nation": "공통",
+  "where": "",
+  "people": "없음",
+  "text": "-",
+  "note": "동전 · 선 그래프",
+  "off": false,
+  "cat": "실적",
+  "check": ""
+ },
+ "8_사건-분류/실적_발표/실적_발표_flickr31.jpg": {
+  "nation": "그 밖",
+  "where": "싱가포르",
+  "people": "멀리 · 뒷모습",
+  "text": "-",
+  "note": "싱가포르 도심",
+  "off": false,
+  "cat": "기업 건물",
+  "check": ""
+ },
+ "8_사건-분류/실적_발표/실적_발표_flickr32.jpg": {
+  "nation": "공통",
+  "where": "",
+  "people": "없음",
+  "text": "-",
+  "note": "빌딩 올려다봄",
+  "off": false,
+  "cat": "기업 건물",
+  "check": "확인"
+ },
+ "8_사건-분류/실적_발표/실적_발표_flickr35.jpg": {
+  "nation": "공통",
+  "where": "",
+  "people": "없음",
+  "text": "-",
+  "note": "빌딩 올려다봄",
+  "off": false,
+  "cat": "기업 건물",
+  "check": ""
+ },
+ "8_사건-분류/실적_발표/실적_발표_flickr46.jpg": {
+  "nation": "미국",
+  "where": "",
+  "people": "없음",
+  "text": "-",
+  "note": "보스턴 전경",
+  "off": false,
+  "cat": "기업 건물",
+  "check": ""
+ },
+ "8_사건-분류/암호화폐/암호화폐_03.jpg": {
+  "nation": "공통",
+  "where": "",
+  "people": "없음",
+  "text": "-",
+  "note": "비트코인 동전",
+  "off": false,
+  "cat": "암호화폐",
+  "check": ""
+ },
+ "8_사건-분류/암호화폐/암호화폐_flickr01.jpg": {
+  "nation": "공통",
+  "where": "",
+  "people": "없음",
+  "text": "-",
+  "note": "비트코인 동전",
+  "off": false,
+  "cat": "암호화폐",
+  "check": ""
+ },
+ "8_사건-분류/유가_·_원자재/유가_·_원자재_25.jpg": {
+  "nation": "공통",
+  "where": "",
+  "people": "없음",
+  "text": "-",
+  "note": "정유 공장 · 설산",
+  "off": false,
+  "cat": "석유",
+  "check": "확인"
+ },
+ "8_사건-분류/유가_·_원자재/유가_·_원자재_38.jpg": {
+  "nation": "공통",
+  "where": "",
+  "people": "없음",
+  "text": "-",
+  "note": "노천 광산",
+  "off": false,
+  "cat": "원자재",
+  "check": ""
+ },
+ "8_사건-분류/유가_·_원자재/유가_·_원자재_43.jpg": {
+  "nation": "공통",
+  "where": "",
+  "people": "없음",
+  "text": "-",
+  "note": "철광석 더미",
+  "off": false,
+  "cat": "원자재",
+  "check": ""
+ },
+ "8_사건-분류/임시_휴업_·_폐점/임시_휴업_·_폐점_05.jpg": {
+  "nation": "그 밖",
+  "where": "영국",
+  "people": "없음",
+  "text": "en",
+  "note": "영국 폐점 세일 간판",
+  "off": false,
+  "cat": "폐점",
+  "check": ""
+ },
+ "8_사건-분류/임시_휴업_·_폐점/임시_휴업_·_폐점_17.jpg": {
+  "nation": "공통",
+  "where": "",
+  "people": "없음",
+  "text": "en",
+  "note": "Closed 팻말",
+  "off": false,
+  "cat": "폐점",
+  "check": ""
+ },
+ "8_사건-분류/재정_·_정치_·_선거/재정_·_정치_·_선거_02.jpg": {
+  "nation": "그 밖",
+  "where": "스웨덴",
+  "people": "없음",
+  "text": "en",
+  "note": "스웨덴 투표함",
+  "off": false,
+  "cat": "선거",
+  "check": ""
+ },
+ "8_사건-분류/재정_·_정치_·_선거/재정_·_정치_·_선거_06.jpg": {
+  "nation": "미국",
+  "where": "",
+  "people": "없음",
+  "text": "-",
+  "note": "미국 의사당",
+  "off": false,
+  "cat": "정치",
+  "check": ""
+ },
+ "8_사건-분류/파업_·_노동/파업_·_노동_03.jpg": {
+  "nation": "그 밖",
+  "where": "영국",
+  "people": "얼굴",
+  "text": "en",
+  "note": "영국 시위",
+  "off": false,
+  "cat": "파업",
+  "check": ""
+ },
+ "8_사건-분류/파업_·_노동/파업_·_노동_13.jpg": {
+  "nation": "그 밖",
+  "where": "이스라엘",
+  "people": "얼굴",
+  "text": "he",
+  "note": "이스라엘 시위 · 히브리어",
+  "off": false,
+  "cat": "파업",
+  "check": ""
+ },
+ "8_사건-분류/파업_·_노동/파업_·_노동_21.jpg": {
+  "nation": "그 밖",
+  "where": "알바니아",
+  "people": "얼굴",
+  "text": "-",
+  "note": "알바니아 시위 군중",
+  "off": false,
+  "cat": "파업",
+  "check": ""
+ },
+ "8_사건-분류/파업_·_노동/파업_·_노동_22.jpg": {
+  "nation": "그 밖",
+  "where": "알바니아",
+  "people": "얼굴",
+  "text": "sq",
+  "note": "알바니아 시위 · 경찰",
+  "off": false,
+  "cat": "파업",
+  "check": ""
+ },
+ "8_사건-분류/환율/환율_22.jpg": {
+  "nation": "미국",
+  "where": "",
+  "people": "없음",
+  "text": "en",
+  "note": "100달러 지폐 손",
+  "off": false,
+  "cat": "환율",
+  "check": ""
+ },
+ "8_사건-분류/환율/환율_39.jpg": {
+  "nation": "그 밖",
+  "where": "싱가포르",
+  "people": "멀리 · 뒷모습",
+  "text": "zh",
+  "note": "창이공항 환전소 · 한자",
+  "off": false,
+  "cat": "환율",
+  "check": ""
+ },
+ "8_사건-분류/환율/환율_40.jpg": {
+  "nation": "그 밖",
+  "where": "싱가포르",
+  "people": "멀리 · 뒷모습",
+  "text": "zh",
+  "note": "창이공항 환전소 · 한자",
+  "off": false,
+  "cat": "환율",
+  "check": ""
+ },
+ "8_사건-분류/환율/환율_41.jpg": {
+  "nation": "미국",
+  "where": "",
+  "people": "없음",
+  "text": "en",
+  "note": "뉴어크 공항 환전 · ATM",
+  "off": false,
+  "cat": "환율",
+  "check": ""
+ },
+ "8_사건-분류/환율/환율_42.jpg": {
+  "nation": "그 밖",
+  "where": "캐나다",
+  "people": "없음",
+  "text": "en",
+  "note": "토론토 환전소",
+  "off": false,
+  "cat": "환율",
+  "check": ""
+ },
+ "8_사건-분류/환율/환율_43.jpg": {
+  "nation": "그 밖",
+  "where": "유럽",
+  "people": "없음",
+  "text": "en",
+  "note": "유로 지폐",
+  "off": false,
+  "cat": "환율",
+  "check": ""
+ },
+ "8_사건-분류/환율/환율_46.jpg": {
+  "nation": "그 밖",
+  "where": "유럽",
+  "people": "없음",
+  "text": "-",
+  "note": "유로 지폐 · 동전",
+  "off": false,
+  "cat": "환율",
+  "check": ""
+ },
+ "8_사건-분류/환율/환율_flickr04.jpg": {
+  "nation": "한국",
+  "where": "",
+  "people": "없음",
+  "text": "ko",
+  "note": "만 원 지폐(옛 도안)",
+  "off": false,
+  "cat": "환율",
+  "check": ""
+ },
+ "7_시장-지수/주가_전광판/주가_전광판_02.jpg": {
+  "nation": "미국",
+  "where": "",
+  "people": "없음",
+  "text": "en",
+  "note": "미국 시세 띠 · 인텔",
+  "off": false,
+  "cat": "전광판",
+  "check": ""
+ },
+ "7_시장-지수/주가_전광판/주가_전광판_26.jpg": {
+  "nation": "공통",
+  "where": "",
+  "people": "없음",
+  "text": "-",
+  "note": "디지털 시계 — 전광판과 무관",
+  "off": true,
+  "cat": "전광판",
+  "check": "뺄 후보"
+ },
+ "7_시장-지수/주가_전광판/주가_전광판_49.jpg": {
+  "nation": "공통",
+  "where": "",
+  "people": "없음",
+  "text": "-",
+  "note": "노트북 주가 그래프",
+  "off": false,
+  "cat": "전광판",
+  "check": ""
+ },
+ "7_시장-지수/주가_전광판/주가_전광판_flickr12.jpg": {
+  "nation": "그 밖",
+  "where": "일본",
+  "people": "얼굴",
+  "text": "ja",
+  "note": "도쿄 전광판 · 남자",
+  "off": false,
+  "cat": "전광판",
+  "check": ""
+ },
+ "7_시장-지수/주가_전광판/주가_전광판_flickr31.jpg": {
+  "nation": "미국",
+  "where": "",
+  "people": "없음",
+  "text": "en",
+  "note": "시카고 증권거래소 글자",
+  "off": false,
+  "cat": "전광판",
+  "check": ""
+ },
+ "3_업종/2차전지/2차전지_41.jpg": {
+  "nation": "공통",
+  "where": "",
+  "people": "없음",
+  "text": "en",
+  "note": "레노버 노트북 배터리",
+  "off": false,
+  "cat": "2차전지",
+  "check": "확인"
+ },
+ "3_업종/2차전지/2차전지_flickr13.jpg": {
+  "nation": "공통",
+  "where": "",
+  "people": "없음",
+  "text": "-",
+  "note": "전기차 배터리 모듈 틀",
+  "off": false,
+  "cat": "2차전지",
+  "check": ""
+ },
+ "3_업종/메모리_·_반도체_장비/메모리_·_반도체_장비_22.jpg": {
+  "nation": "공통",
+  "where": "",
+  "people": "없음",
+  "text": "en",
+  "note": "메모리 칩",
+  "off": false,
+  "cat": "메모리",
+  "check": ""
+ },
+ "3_업종/메모리_·_반도체_장비/메모리_·_반도체_장비_26.jpg": {
+  "nation": "공통",
+  "where": "",
+  "people": "없음",
+  "text": "-",
+  "note": "메모리 슬롯",
+  "off": false,
+  "cat": "메모리",
+  "check": ""
+ },
+ "3_업종/메모리_·_반도체_장비/메모리_·_반도체_장비_28.jpg": {
+  "nation": "공통",
+  "where": "",
+  "people": "없음",
+  "text": "en",
+  "note": "킹스턴 램",
+  "off": false,
+  "cat": "메모리",
+  "check": ""
+ },
+ "3_업종/메모리_·_반도체_장비/메모리_·_반도체_장비_30.jpg": {
+  "nation": "공통",
+  "where": "",
+  "people": "멀리 · 뒷모습",
+  "text": "-",
+  "note": "우주 모듈 청정실 — 메모리와 무관",
+  "off": true,
+  "cat": "메모리",
+  "check": "뺄 후보"
+ },
+ "3_업종/메모리_·_반도체_장비/메모리_·_반도체_장비_31.jpg": {
+  "nation": "공통",
+  "where": "",
+  "people": "멀리 · 뒷모습",
+  "text": "-",
+  "note": "우주 모듈 청정실 — 메모리와 무관",
+  "off": true,
+  "cat": "메모리",
+  "check": "뺄 후보"
+ },
+ "3_업종/메모리_·_반도체_장비/메모리_·_반도체_장비_36.png": {
+  "nation": "공통",
+  "where": "",
+  "people": "없음",
+  "text": "en",
+  "note": "웨이퍼 이송 설명 그림(글자 · CG) — 일러스트",
+  "off": true,
+  "cat": "반도체 장비",
+  "check": "뺄 후보"
+ },
+ "3_업종/메모리_·_반도체_장비/메모리_·_반도체_장비_flickr14.jpg": {
+  "nation": "공통",
+  "where": "",
+  "people": "없음",
+  "text": "-",
+  "note": "태양광 웨이퍼",
+  "off": false,
+  "cat": "반도체 장비",
+  "check": "확인"
+ },
+ "3_업종/메모리_·_반도체_장비/메모리_·_반도체_장비_flickr15.jpg": {
+  "nation": "공통",
+  "where": "",
+  "people": "멀리 · 뒷모습",
+  "text": "-",
+  "note": "태양광 웨이퍼 공장",
+  "off": false,
+  "cat": "반도체 장비",
+  "check": "확인"
+ },
+ "3_업종/증권_·_투자/증권_·_투자_34.jpg": {
+  "nation": "그 밖",
+  "where": "독일",
+  "people": "멀리 · 뒷모습",
+  "text": "-",
+  "note": "프랑크푸르트 거래소",
+  "off": false,
+  "cat": "증권",
+  "check": ""
+ },
+ "3_업종/증권_·_투자/증권_·_투자_flickr05.jpg": {
+  "nation": "그 밖",
+  "where": "일본",
+  "people": "없음",
+  "text": "ja",
+  "note": "도쿄증권거래소 시세 띠",
+  "off": false,
+  "cat": "증권",
+  "check": ""
+ },
+ "8_사건-분류/물가/물가_19.jpg": {
+  "nation": "그 밖",
+  "where": "방글라데시",
+  "people": "없음",
+  "text": "en",
+  "note": "다카 마트 채소 · TK 가격",
+  "off": false,
+  "cat": "물가",
+  "check": ""
+ },
+ "8_사건-분류/물가/물가_33.jpg": {
+  "nation": "그 밖",
+  "where": "프랑스",
+  "people": "멀리 · 뒷모습",
+  "text": "fr",
+  "note": "프랑스 과일 가게",
+  "off": false,
+  "cat": "물가",
+  "check": ""
+ },
+ "8_사건-분류/물가/물가_37.jpg": {
+  "nation": "공통",
+  "where": "",
+  "people": "없음",
+  "text": "-",
+  "note": "채소 노점",
+  "off": false,
+  "cat": "물가",
+  "check": "확인"
+ },
+ "8_사건-분류/물가/물가_41.jpg": {
+  "nation": "그 밖",
+  "where": "홍콩",
+  "people": "멀리 · 뒷모습",
+  "text": "zh",
+  "note": "홍콩 마트 · 한자",
+  "off": false,
+  "cat": "물가",
+  "check": ""
+ },
+ "8_사건-분류/임시_휴업_·_폐점/임시_휴업_·_폐점_64.jpg": {
+  "nation": "미국",
+  "where": "",
+  "people": "없음",
+  "text": "en",
+  "note": "STORE CLOSED 종이 · 사용자 표지",
+  "off": false,
+  "cat": "폐점",
+  "check": ""
+ },
+ "8_사건-분류/임시_휴업_·_폐점/임시_휴업_·_폐점_flickr20.jpg": {
+  "nation": "미국",
+  "where": "",
+  "people": "없음",
+  "text": "en",
+  "note": "페일리스 폐점 간판",
+  "off": false,
+  "cat": "폐점",
+  "check": ""
+ },
+ "8_사건-분류/재정_·_정치_·_선거/재정_·_정치_·_선거_16.jpg": {
+  "nation": "미국",
+  "where": "",
+  "people": "없음",
+  "text": "-",
+  "note": "캐피톨 리프 국립공원 — 정치와 무관",
+  "off": true,
+  "cat": "정치",
+  "check": "뺄 후보"
+ },
+ "8_사건-분류/재정_·_정치_·_선거/재정_·_정치_·_선거_25.jpg": {
+  "nation": "공통",
+  "where": "",
+  "people": "없음",
+  "text": "-",
+  "note": "소금 덩어리 — 정치와 무관",
+  "off": true,
+  "cat": "정치",
+  "check": "뺄 후보"
+ },
+ "8_사건-분류/파업_·_노동/파업_·_노동_54.jpg": {
+  "nation": "미국",
+  "where": "",
+  "people": "멀리 · 뒷모습",
+  "text": "-",
+  "note": "뉴욕 시위 군중 뒷모습",
+  "off": false,
+  "cat": "파업",
+  "check": "확인"
+ },
+ "8_사건-분류/환율/환율_57.jpg": {
+  "nation": "미국",
+  "where": "",
+  "people": "없음",
+  "text": "en",
+  "note": "달러 지폐 더미",
+  "off": false,
+  "cat": "환율",
+  "check": ""
+ }
+}

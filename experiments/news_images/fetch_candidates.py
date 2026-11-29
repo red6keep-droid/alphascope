@@ -166,6 +166,32 @@ TOPICS = {
     },
 }
 
+# 11-29 빈도 먼저 받기(사용자: 기사로 자주 나오는 분류부터, 폴더 하나 = 분류 하나) — 한국 기사용 · 공통(사람 · 글자 없는 사물) 위주.
+# 실측 = 2곳 이상 보도 사건 1,744건의 사진 칸 빈도(기획 자료-사진-이어가기 4절). `--batch 1129` 로만 돈다.
+BATCH_1129 = {
+    "8_사건-분류": {
+        "고용": ["Korea job fair", "Seoul job fair", "취업박람회", "일자리 박람회", "employment center Korea", "job application form resume", "Seoul office workers crosswalk"],
+        "환율": ["Korean won banknotes", "50000 won note", "South Korean won coins", "Myeongdong currency exchange", "환전소", "won and dollar banknotes", "currency exchange Seoul"],
+        "실적": ["financial statements calculator", "annual report documents desk", "financial spreadsheet printout", "business chart paper pen", "accounting ledger calculator"],
+        "암호화폐": ["bitcoin coins", "cryptocurrency coins pile", "bitcoin ATM", "ethereum coin", "cryptocurrency trading smartphone"],
+        "석유": ["oil refinery Ulsan", "Ulsan petrochemical complex", "oil storage tanks", "crude oil tanker", "oil pump jack", "gas station Korea", "주유소"],
+        "물가": ["traditional market Korea", "Seoul market vegetables", "전통시장", "재래시장", "Namdaemun market", "Mangwon market", "Korean supermarket produce"],
+        "소송": ["Supreme Court of Korea", "대법원 대한민국", "Seoul Central District Court", "서울중앙지방법원", "Constitutional Court of Korea", "헌법재판소", "court gavel closeup"],
+        "AI 투자": ["GPU server rack", "AI accelerator chip", "data center interior aisle", "HBM memory chip", "server room cables", "semiconductor chip closeup"],
+        "무역": ["Busan port container terminal", "Incheon port containers", "부산항", "container terminal aerial", "export containers stacked", "container ship Korea"],
+        "인수합병": ["contract signing pen", "signing documents closeup", "signing ceremony agreement", "business contract papers", "fountain pen signature document"],
+        "보험": ["insurance policy documents", "insurance building Seoul", "Yeouido office buildings", "63 Building Yeouido", "insurance contract signing"],
+        "바이오": ["biotechnology laboratory", "bioreactor", "cell culture laboratory", "pipette laboratory closeup", "Songdo bio cluster", "laboratory test tubes"],
+    },
+    "7_시장-지수": {
+        "한국거래소 · 코스피": ["Korea Exchange Yeouido", "한국거래소", "KRX building", "Korea Exchange Busan", "Yeouido securities street", "여의도 증권가"],
+    },
+    "4_정부-기관": {
+        "정부서울청사": ["Government Complex Seoul", "정부서울청사", "Financial Services Commission Korea", "금융위원회", "Financial Supervisory Service Korea", "금융감독원"],
+        "한국 국회": ["National Assembly Proceeding Hall Korea", "국회의사당", "National Assembly Korea dome", "국회 본회의장"],
+    },
+}
+
 
 try:
     import certifi
@@ -541,10 +567,17 @@ def main():
     ap.add_argument("--limit", type=int)
     ap.add_argument("--topics", help="쉼표로 주제 이름 — 그 주제만 다시 받아 후보를 더한다")
     ap.add_argument("--per", type=int, default=4, help="플리커 주제마다 최대 장수")
+    ap.add_argument("--batch", choices=["1129"], help="정해 둔 받기 묶음(공용 + 플리커)만")
     a = ap.parse_args()
     os.makedirs(OUT, exist_ok=True)
     stats = {}
     try:
+        if a.batch:
+            global TOPICS
+            TOPICS = BATCH_1129
+            stats["주제"] = topics(per_query=3)
+            stats["플리커"] = openverse(per_topic=a.per)
+            return
         if a.only in (None, "topics"):
             stats["주제"] = topics(only=set(a.topics.split(",")) if a.topics else None)
         if a.only == "rebuild":
