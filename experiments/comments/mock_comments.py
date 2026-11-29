@@ -930,7 +930,7 @@ def write_full(left):
             f'<div class="cv-tools cv-wtools"><button class="cv-tool" type="button" data-tool="sym">{CHART}종목 붙이기</button>'   # 스티커 버튼은 글 칸 안 스티커 줄 `더보기` 로(11-29)
             f'<span class="cv-wmeta">오늘 남은 댓글 {left}개<i aria-hidden="true"></i><span data-wcount>0 / 2000</span></span></div>'   # 같은 줄 오른쪽 = 오늘 남은 댓글 | 글자 수(11-29)
             '<p class="cv-err" data-werr hidden>오픈채팅 · 텔레그램 주소와 연락처는 올릴 수 없습니다. 지우고 다시 등록해 주세요.</p>'
-            '<p class="cv-rules-link"><a href="mock_comments_rules.html">운영 원칙</a></p>'   # 작은 회색 링크 하나(11-29 운영원칙 페이지 연결 세 곳 중 하나)
+            # 글쓰기 창 아래 `운영 원칙` 링크 = 뺌(11-29 사용자) — 운영 원칙 페이지 연결은 처음 쓸 때 창 · 가림 · 정지 알림만
             f'<div class="cv-panel" data-panel="sym" hidden><input class="cv-in" data-symq placeholder="종목 이름 · 코드" aria-label="종목 찾기" style="margin:0 0 4px;">{syms}'
             '<p class="cv-hint" data-symnone hidden>찾는 종목이 없습니다.</p></div>'
             f'{cards}</div></div>')
