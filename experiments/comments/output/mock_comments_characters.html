@@ -2075,7 +2075,7 @@ body, body * { word-break: normal !important; overflow-wrap: break-word !importa
 .comments .cv-foot{gap:16px;}
 .comments .cv-react{display:inline-flex;align-items:center;gap:6px;margin:0;padding:4px 0;background:none;border:0;font:inherit;font-size:13px;line-height:20px;color:#333;font-variant-numeric:normal;cursor:pointer;-webkit-tap-highlight-color:transparent;}
 .comments .cv-react svg{width:18px;height:18px;}   /* 아이콘 20 → 18(10% 작게, 11-28) */
-/* 누른 상태 = 좋아요 부드러운 빨강 #E18780 · 싫어요 부드러운 파랑 #7CA8E4(11-29 5% 진하게, 옛 #ED8E87 · #82B1F0 = 그래프 색과 같았음) 채움 + 숫자 같은 색 굵게(dk.CHART_UP · CHART_DN, 11-27 사용자). 소매 선만 흰색 */
+/* 누른 상태 = 좋아요 부드러운 빨강 #E5847C · 싫어요 부드러운 파랑 #78A7E8(11-29 5% 진하게 → 채도 5% 선명하게, 옛 #ED8E87 · #82B1F0 = 그래프 색과 같았음) 채움 + 숫자 같은 색 굵게(dk.CHART_UP · CHART_DN, 11-27 사용자). 소매 선만 흰색 */
 .comments .cv-react.is-on span{font-weight:700;}
 /* 좋아요 · 싫어요 누를 때(11-28 사용자: 네이버처럼 탁) — 엄지 튀어 오름 · 둘레 퍼짐 · 숫자가 아래에서 올라옴 */
 .comments .cv-react{position:relative;}
@@ -2085,14 +2085,14 @@ body, body * { word-break: normal !important; overflow-wrap: break-word !importa
 .comments .cv-react.is-pop::after{content:"";position:absolute;left:var(--cx,9px);top:50%;width:6px;height:6px;margin:-3px 0 0 -3px;border-radius:50%;box-shadow:0 -12px 0 #F87171,10px -7px 0 #FBBF24,12px 5px 0 #F87171,0 12px 0 #FBBF24,-12px 5px 0 #F87171,-10px -7px 0 #FBBF24;opacity:0;animation:cvBurst .5s ease-out;}
 @keyframes cvBurst{0%{opacity:1;transform:scale(.3)}100%{opacity:0;transform:scale(1.4)}}
 .comments .cv-react.is-pop span{display:inline-block;animation:cvCount .35s ease-out;}
-.comments .cv-react[data-react="down"].is-pop::after{border-radius:0 50% 50% 50%;box-shadow:0 -12px 0 #7CA8E4,10px -7px 0 #BFDBFE,12px 5px 0 #7CA8E4,0 12px 0 #BFDBFE,-12px 5px 0 #7CA8E4,-10px -7px 0 #BFDBFE;animation:cvDrop .55s ease-out;}   /* 싫어요 = 파란 물방울(11-29) */
+.comments .cv-react[data-react="down"].is-pop::after{border-radius:0 50% 50% 50%;box-shadow:0 -12px 0 #78A7E8,10px -7px 0 #BFDBFE,12px 5px 0 #78A7E8,0 12px 0 #BFDBFE,-12px 5px 0 #78A7E8,-10px -7px 0 #BFDBFE;animation:cvDrop .55s ease-out;}   /* 싫어요 = 파란 물방울(11-29) */
 @keyframes cvDrop{0%{opacity:1;transform:rotate(45deg) scale(.3)}100%{opacity:0;transform:translateY(5px) rotate(45deg) scale(1.35)}}
 @keyframes cvCount{0%{transform:translateY(70%);opacity:0}100%{transform:translateY(0);opacity:1}}
 @media (prefers-reduced-motion:reduce){.comments .cv-react.is-pop svg,.comments .cv-react.is-pop span,.comments .cv-react.is-pop::after{animation:none;}}
-.comments .cv-react[data-react="up"].is-on{color:#E18780;}
-.comments .cv-react[data-react="up"].is-on svg{fill:#E18780;stroke:#E18780;}
-.comments .cv-react[data-react="down"].is-on{color:#7CA8E4;}
-.comments .cv-react[data-react="down"].is-on svg{fill:#7CA8E4;stroke:#7CA8E4;}
+.comments .cv-react[data-react="up"].is-on{color:#E5847C;}
+.comments .cv-react[data-react="up"].is-on svg{fill:#E5847C;stroke:#E5847C;}
+.comments .cv-react[data-react="down"].is-on{color:#78A7E8;}
+.comments .cv-react[data-react="down"].is-on svg{fill:#78A7E8;stroke:#78A7E8;}
 /* 캐릭터 그림 = 그림 속 색 원 가장자리(위쪽 0.5px 틈)가 보이지 않게 살짝 키워 원 틀로 자른다 */
 .comments .cm-avatar img,.cv-big-av img{transform:scale(1.06);}
 .comments .cv-react.is-on svg path:last-child{stroke:#fff;}
@@ -2161,7 +2161,8 @@ body, body * { word-break: normal !important; overflow-wrap: break-word !importa
 .cv-toast .tc img[data-k="down_noear"]{transform:translateY(-10px);}   /* 그림 칸 위 29% 가 비어 아래로 처져 보임 → 10 올려 가운데 */
 .cv-toast:has(.tc){display:flex;align-items:center;padding:10px 27px 10px 20px;}   /* 캐릭터 위아래 여백 20 → 10(11-29) */
 .cv-toast .tt{text-align:center;}
-.cv-toast.is-multi .tt{text-align:left;}   /* 두 줄 이상 = 왼쪽 정렬(11-29) */
+.cv-toast.is-multi .tt{text-align:left;}
+.cv-toast.is-multi3:has(.tc){padding-top:17px;padding-bottom:18px;}   /* 세 줄 이상 알림창 = 세로 +15(11-29, 좋아요 30번 안내) */   /* 두 줄 이상 = 왼쪽 정렬(11-29) */
 .cv-toast .tc:has(img[data-k="up_buy"]){margin-left:-16px;}   /* 상승이 왼쪽 빈 곳 반으로(테두리 안 ~ 몸 33 → 17), 오른쪽 그대로(11-29) */
 .cv-toast .tc:has(img[data-k="mid_clap"]){margin-left:-14px;}   /* 분석이 왼쪽 28 → 14 · 하락이는 그대로 */
 .cv-tdlg-wrap{position:fixed;inset:0;z-index:1090;}   /* 버튼 있는 알림창 = 누를 때까지 떠 있음 · 바깥을 누르면 닫힘(11-29) */
