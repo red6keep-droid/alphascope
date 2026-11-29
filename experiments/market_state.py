@@ -255,8 +255,43 @@ def card(m):
     return html.replace("<div ", '<div data-no-tri="1" ', 1)
 
 
+def merged():
+    """분위기 카드에 합친 꼴인가 — 시험 중(목업만 MS_MERGED=1). 확정되면 기본을 켠다."""
+    return os.environ.get("MS_MERGED") == "1"
+
+
+def mood_sentence(m, above_ma):
+    """`미국 · 한국 증시 분위기는?` 첫 문단 — 고점 거리 · 200일 평균 · 흔한 범위인지(카드 답 = 분위기 판정을 이 문단이 설명)."""
+    s = sentences(m)
+    head, _, rest = s.partition("입니다. ")
+    s = f"{head}이고, 200일 평균 가격보다 {'위' if above_ma else '아래'}에 있습니다. {rest}"
+    return f'<span data-no-tri="1">{dk.tint(esc(s))}</span>'   # 질문 카드 lines 의 "rich" — 고점에서의 자리 · 기준선이라 ▲ · ▼ 로 바꾸지 않는다
+
+
+def mood_parts(m):
+    """분위기 카드 안에 넣는 큰 흐름 조각 — 2년 그래프 · 근거 줄 · 비교 대상. 줄 안 표시(BR · NB)는 카드를 다 그린 뒤 marks() 로."""
+    out = []
+    for x in rows(m):   # 값 = 고점에서의 자리 → ▲ · ▼ 로 바꾸지 않는다(카드의 다른 증감 숫자는 그대로)
+        v = x[2]
+        out.append(x[:2] + (f'<span data-no-tri="1" style="color:{dk.DOWN if v.startswith("−") else "#111"};">{v.replace(BR, "<br>")}</span>' if v[:1] in "−+" else v,) + x[3:])
+    return [(f'<span data-no-tri="1" style="display:block;">{chart(m)}</span>', "html")] + out + [(f'<span style="display:block;font-size:13px;line-height:19px;color:{dk.NOTE};">비교 대상은 {SINCE[m["mk"]]}년부터의 전체 거래일({m["n_days"]:,}일)입니다.</span>', "html")]
+
+
+def marks(html):
+    """줄 안 표시를 HTML 로 · 첫 문단(분위기 카드에 합친 문장) 증감 숫자 굵게 뺌(색만, 시장 상태판 규칙)."""
+    html = html.replace(BR, "<br>").replace(NB0, '<span style="white-space:nowrap;">').replace(NB1, "</span>")
+    i = html.find(dk.SENT_ATTR)
+    if i >= 0 and 'data-no-tri="1"' in html[i:i + 400]:
+        j = html.find("</li>", i)
+        html = html[:i] + html[i:j].replace("font-weight:700;", "") + html[j:]
+    return html
+
+
 def section(mk, close=None, day=None, tab=None):
-    """리포트 `큰 흐름` 구획 — 계산이 안 되면 ""."""
+    """리포트 `큰 흐름` 구획 — 계산이 안 되면 "". 분위기 카드에 합친 꼴(merged)이면 구획을 따로 두지 않는다."""
+    if merged():
+        live(mk, close, day)   # 기록(record)용 계산만
+        return ""
     m = live(mk, close, day)
     if not m:
         return ""

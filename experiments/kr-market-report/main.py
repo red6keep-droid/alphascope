@@ -1655,12 +1655,15 @@ def mood_card(r):
     line_col = _dk.darken(_dk.lighten(_dk.lighten(C.CARD_DIR[theme][1]), 0.3), 0.02)
     where = "1년 최고가 근처" if ph > -0.5 else f"1년 최고가보다 {abs(ph):.1f}% 아래"
     lines = [(f"1년 고점과 200일 평균으로 보면 코스피는 {where}이고, 200일 평균 가격보다 {'위' if c[-1] >= ma else '아래'}에 있습니다.", "plain")]
+    ms = MS.live("kr", r["idx"][U.BENCH]["close"], r["day"]) if MS.merged() else None   # 큰 흐름(고점에서 얼마나 내려왔나)을 이 카드 안으로 — 시험 중
+    if ms:
+        lines = [(MS.mood_sentence(ms, c[-1] >= ma), "rich")] + MS.mood_parts(ms)   # 1년 가격 범위 막대 대신 2년 그래프 · 근거 줄
     # 묶음 셋 = 머리 줄(이름 · 답) 위에만 선, 묶음 안 수치 줄은 선 없이 촘촘히(tight), 둘째 묶음부터 위 여백(gap)
     # ① 최근 흐름 — 1년 범위 막대 · 20 · 50일 평균 가격 대비
     fl = kospi_flow(r)
     if fl:
         lines.append(_part_row(fl[0], fl[1], fl[3]))
-    if hi > lo:
+    if hi > lo and not ms:
         at = lambda v: (v - lo) / (hi - lo) * 100  # noqa: E731
         hd = len(yr) - 1 - max(range(len(yr)), key=lambda i: yr[i])
         legend = "최고가 대비" + (" (오늘)" if hd <= 0 else f" ({hd}거래일 전)")
@@ -1711,7 +1714,9 @@ def mood_card(r):
     tip = ("한국 시장 전체(코스피)가 오르는 흐름인지, 쉬어 가는지, 흔들리는지. 미국 증시 리포트 `미국 증시 분위기는?` 과 같은 기준\n"
            f"· 오늘 {regime} : 코스피가 {where}, 200일 평균보다 {'위' if c[-1] >= ma else '아래'}\n"
            f"· 나누는 법 : 고점에서 {pb:.0f}% 안이면 상승 추세, {pb:.0f}~{cr:.0f}% 아래면 단기 조정, {cr:.0f}% 넘게 빠지거나 200일 평균 아래면 조정장")
-    return C.question_card("한국 증시 분위기는?", regime, theme, ink, lines, tip=_dk.with_src(tip, "Yahoo Finance"))
+    if ms:
+        tip += "\n· 흔한 범위 : 1997년부터 거래일 셋 중 둘이 있던 고점 −20% 안쪽, 그 아래로 사흘 이어서 마감하면 큰 하락"
+    return MS.marks(C.question_card("한국 증시 분위기는?", regime, theme, ink, lines, tip=_dk.with_src(tip, "Yahoo Finance")))
 
 
 def index_tech_card(r):

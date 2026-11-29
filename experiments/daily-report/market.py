@@ -12,6 +12,7 @@
 import cards as C
 import design_kit as dk
 import sections as sx
+import market_state as MS   # 큰 흐름 — 분위기 카드 안으로 합치는 시험 (2026-11-29)
 import taxonomy as TX   # 업종 · 세부 업종 · 테마 공용 분류표 (P385)
 
 UP, DOWN, MUTED = dk.UP, dk.DOWN, dk.MUTED
@@ -768,7 +769,10 @@ def mood_card(a, prev):
     if m["regime"] == "불안 국면" and m.get("vix") is not None:
         first += f" 변동성 지수(VIX)가 {m['vix']:.1f}로 {m['vix_high']:.0f}을 넘었습니다."
     lines = [(first, "plain")]
-    if m.get("low_1y") is not None and m.get("high_1y", 0) > m["low_1y"]:   # 1년 범위 막대 + 200일 평균 눈금 (: 종목 페이지 `가격 범위 (1년)` 막대 · 목표가 막대 눈금처럼)
+    ms = MS.live("us", m.get("last"), a.get("as_of")) if MS.merged() else None   # 큰 흐름(고점에서 얼마나 내려왔나)을 이 카드 안으로 — 시험 중
+    if ms:
+        lines = [(MS.mood_sentence(ms, m["above_ma200"]), "rich")] + MS.mood_parts(ms)   # 1년 가격 범위 막대 대신 2년 그래프 · 근거 줄(같은 고점 거리를 두 번 싣지 않는다)
+    elif m.get("low_1y") is not None and m.get("high_1y", 0) > m["low_1y"]:   # 1년 범위 막대 + 200일 평균 눈금 (: 종목 페이지 `가격 범위 (1년)` 막대 · 목표가 막대 눈금처럼)
         lo, hi = m["low_1y"], m["high_1y"]
         at = lambda v: (v - lo) / (hi - lo) * 100  # noqa: E731
         f0 = lambda v: f"{v:,.0f}"  # noqa: E731
@@ -791,4 +795,6 @@ def mood_card(a, prev):
     tip = ("미국 시장 전체(S&P 500)가 오르는 흐름인지, 쉬어 가는지, 흔들리는지. 종목 페이지 `미국 증시 분위기는?` 과 같은 기준\n"
            f"· 오늘 {m['regime']} : S&P 500이 {where}, 200일 평균보다 {'위' if m['above_ma200'] else '아래'}\n"
            f"· 나누는 법 : 고점에서 {pb:.0f}% 안이면 상승 추세, {pb:.0f}~{cr:.0f}% 아래면 단기 조정, {cr:.0f}% 넘게 빠지거나 200일 평균 아래면 조정장, 변동성 지수 {m['vix_high']:.0f} 이상이면 불안 국면")
-    return C.question_card("미국 증시 분위기는?", m["regime"], theme, ink, lines, tip=dk.with_src(tip, SRC_PRICE))
+    if ms:
+        tip += f"\n· 흔한 범위 : 1990년부터 거래일 셋 중 둘이 있던 고점 −10% 안쪽, 그 아래로 사흘 이어서 마감하면 큰 하락"
+    return MS.marks(C.question_card("미국 증시 분위기는?", m["regime"], theme, ink, lines, tip=dk.with_src(tip, SRC_PRICE)))
