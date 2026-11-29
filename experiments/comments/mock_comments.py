@@ -158,7 +158,7 @@ CSS = """<style>
 .cv-tdemo{margin:24px 0 0;padding:12px;border:1px dashed #CBD5E1;border-radius:8px;}.cv-tdemo p{margin:0 0 8px;font-size:13px;line-height:19px;color:#6B7280;}.cv-tdemo div{display:flex;flex-wrap:wrap;gap:6px;}
 .cv-tdemo button{margin:0;padding:6px 12px;background:#fff;border:1px solid #E2E8F0;border-radius:8px;font:inherit;font-size:14px;line-height:20px;color:#111;cursor:pointer;}.cv-tdemo button.is-on{border-color:#111;font-weight:700;}   /* 알림창 = 화면 가운데 · 글자만큼 폭 · 흰 바탕 · 2px 외곽선 · 굵게(11-29 사용자: 검은 알림창 대신) */
 .cv-toast[hidden]{display:none;}
-.cv-toast img{display:inline-block;width:36px;height:36px;margin:-6px 8px -6px 0;vertical-align:middle;object-fit:contain;}   /* 알림창 앞 캐릭터 36(위아래 −6 이라 알약 높이 그대로, 11-29) */
+.cv-toast img{display:inline-block;width:43px;height:43px;margin:-12px 8px -12px 0;vertical-align:middle;object-fit:contain;}   /* 알림창 앞 캐릭터 36 → 43(20% 크게, 위아래 −12 라 알약 높이 66 그대로, 11-29) */
 .comments .cv-text{margin:4px 0 0;font-size:16px;line-height:26px;color:#333;white-space:pre-wrap;word-break:keep-all;overflow-wrap:anywhere;}
 .comments .cv-main .cv-text{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;}
 .comments .cv-hidden{margin:0;font-size:14px;line-height:20px;color:#94A3B8;}   /* P620 아바타 원 옆 한 줄 */
@@ -929,7 +929,7 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape')qa('[data-wi
 qa('[data-need-login]').forEach(function(b){b.addEventListener('click',function(){openWin('login');});});
 var RLEFT=__RLEFT__,toast=document.createElement('div');toast.className='cv-toast';toast.hidden=true;document.body.appendChild(toast);
 function say(t,k){toast.textContent=t;k=k==='ok'?'up_buy':k==='info'?'mid_clap':'down_noear';   /* 알림창 캐릭터: 성공 = 상승이 폰 들고 웃음 · 안내(한도) = 분석이 날개 모음 · 실수(기본) = 하락이 눈 찡그림(11-29) */
-if(k){var im=document.createElement('img');im.src='stickers/c_'+k+'.webp';im.alt='';im.width=36;im.height=36;toast.insertBefore(im,toast.firstChild);}toast.className='cv-toast '+(window.TOAST_ANIM||'ta-c');toast.hidden=false;void toast.offsetWidth;toast.classList.add('is-in');clearTimeout(say.t);clearTimeout(say.u);say.t=setTimeout(function(){toast.classList.remove('is-in');toast.classList.add('is-out');say.u=setTimeout(function(){toast.hidden=true;},200);},2500);}
+if(k){var im=document.createElement('img');im.src='stickers/c_'+k+'.webp';im.alt='';im.width=43;im.height=43;toast.insertBefore(im,toast.firstChild);}toast.className='cv-toast '+(window.TOAST_ANIM||'ta-c');toast.hidden=false;void toast.offsetWidth;toast.classList.add('is-in');clearTimeout(say.t);clearTimeout(say.u);say.t=setTimeout(function(){toast.classList.remove('is-in');toast.classList.add('is-out');say.u=setTimeout(function(){toast.hidden=true;},200);},2500);}
 qa('[data-share]').forEach(function(b){b.addEventListener('click',function(){if(navigator.share){navigator.share({title:document.title,url:location.href}).catch(function(){});}else{say('주소를 복사했습니다.','ok');}});});
 qa('[data-react]').forEach(function(b){if(b.hasAttribute('data-need-login'))return;b.addEventListener('click',function(){var on=!b.classList.contains('is-on'),n=q('span',b);
 if(on){if(RLEFT<=0){say('좋아요 · 싫어요는 하루 30번까지 누를 수 있습니다. 내일 다시 눌러 주세요.','info');return;}RLEFT--;}
