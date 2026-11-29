@@ -417,15 +417,19 @@ CSS = """<style>
 .cv-prof{display:flex;align-items:center;gap:12px;}
 .cv-prof-name{flex:1;min-width:0;font-size:19px;line-height:28px;font-weight:700;color:#111;}
 .cv-prof .cv-big-av{flex:none;width:56px;height:56px;margin:0;}
-.cv-prof:has(+ .cv-prof-intro){margin-bottom:0;}
-.cv-mine-foot{padding:6px 0 0;}
-.cv-prof-intro{margin:8px 0 14px;font-size:16px;line-height:26px;color:#333;}
+.cv-prof-box{padding:0 0 18px;border-bottom:1px solid #E2E8F0;}   /* 프로필 ~ 내 글 사이 구분선(11-29 사용자) */
+.cv-mine-top{display:flex;align-items:baseline;justify-content:space-between;gap:12px;}   /* 어느 글 왼쪽 · 쓴 날짜 시각 오른쪽(11-29 사용자) */
+.cv-mine-top small{display:block;}.cv-mine-when{flex:none;font-family:var(--num);font-size:12px;line-height:18px;}
+.cv-mine-text{display:-webkit-box;margin:4px 0 0;font-size:16px;line-height:26px;color:#333;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;word-break:keep-all;overflow-wrap:anywhere;}   /* 쓴 글 두 줄까지 · 넘으면 … */
+.comments .cv-mine-foot{display:flex;align-items:center;gap:16px;margin:8px 0 0;}   /* 반응 줄 = 왼쪽 세로 기준선(들임 없음) */
+.comments .cv-mine-foot .cv-react,.comments .cv-mine-foot .cv-reply{display:inline-flex;align-items:center;gap:6px;margin:0;padding:0;font-size:13px;line-height:20px;font-weight:400;color:#333;cursor:inherit;}   /* 셋 다 같은 높이 · 같은 글자 = 숫자 한 줄 */
+.comments .cv-mine-foot svg{flex:none;display:block;width:18px;height:18px;}
+.cv-prof-intro{margin:8px 0 0;font-size:16px;line-height:26px;color:#333;}
 .cv-edit{flex:none;display:block;box-sizing:border-box;margin:0;padding:6px 12px;background:#fff;border:1px solid #B5BAC0;border-radius:8px;font:inherit;font-size:14px;line-height:20px;font-weight:700;color:#111;text-align:center;cursor:pointer;}
 .cv-mine-h{margin:28px 0 0;padding:0 0 8px;border-bottom:1px solid #E2E8F0;font-size:16px;line-height:24px;font-weight:700;color:#111;}
-.cv-mine{display:block;padding:14px 0;border-bottom:1px solid #E2E8F0;color:inherit;text-decoration:none;}
+.cv-mine{display:block;padding:16px 0;border-bottom:1px solid #E2E8F0;color:inherit;text-decoration:none;}
 .cv-mine small{display:block;color:#6B7280;}
 .cv-mine b{display:block;margin:2px 0 0;font-size:16px;line-height:24px;font-weight:700;color:#111;}
-.cv-mine .cv-reply{padding:6px 0 0;}
 .cv-rules{margin:0;padding:0;list-style:none;}
 .cv-rules li{display:flex;align-items:flex-start;gap:7px;margin:0 0 11px;padding-left:7px;font-size:19px;line-height:28px;color:#333;}
 .cv-rules li::before{content:"";flex:none;width:3px;height:3px;margin-top:12px;border-radius:50%;background:#111;}
@@ -459,6 +463,7 @@ LOGO = ('<svg viewBox="0 0 313 286" width="14" height="13" aria-hidden="true"><p
 _SVG = 'aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"'
 BUBBLE = (f'<svg viewBox="0 0 22 22" width="22" height="22" {_SVG} stroke-width="1.6">'
           '<path d="M4.5 4.5h13a2 2 0 0 1 2 2v7.5a2 2 0 0 1-2 2H10l-4 3.5v-3.5H4.5a2 2 0 0 1-2-2V6.5a2 2 0 0 1 2-2z"/></svg>')
+BUBBLE2 = BUBBLE.replace('</svg>', '<path d="M8.5 10.25h.01M13.5 10.25h.01" stroke-width="2.2"/></svg>')   # 말풍선 안 점 둘 — 내 프로필(11-29 사용자)
 PENCIL = f'<svg viewBox="0 0 16 16" {_SVG} stroke-width="1.6"><path d="M10.5 2.5l3 3L6 13H3v-3z"/><path d="M9 14h4.5"/></svg>'
 DOTS = '<svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" fill="currentColor"><circle cx="8" cy="3" r="1.3"/><circle cx="8" cy="8" r="1.3"/><circle cx="8" cy="13" r="1.3"/></svg>'
 BACK = f'<svg viewBox="0 0 16 16" {_SVG} stroke-width="1.6"><path d="M13 8H3M7 4 3 8l4 4"/></svg>'
@@ -1017,19 +1022,20 @@ def windows(member, first):
 def profile_page(intro="적립식으로 모으는 3년 차입니다."):
     """내 프로필 — 그림 왼쪽 · 별명 · (오른쪽) 작은 `프로필 편집` 한 줄 → 소개(없으면 줄째 없음) → 내가 쓴 글(어느 글에 썼는지 · 제목 · 좋아요 · 싫어요 · 답글 수). 본인만 본다.
     11-29 사용자: 닫기 X → 뒤로 가기 · 그림을 별명 왼쪽 · 편집 버튼은 넓은 줄 대신 별명 줄 오른쪽(소개가 없어도 자리가 그대로) · 내 글 반응 전부."""
-    mine = [("한국 증시 시황 · 11.18 17:40", "미국 물가 발표는 언제 반영되나요?", 2),
-            ("주식 공부 3편 · 11.16 21:05", "분할 매수는 몇 번으로 나누는 게 좋을까요?", 5),
-            ("증시 전망 · 11.14 09:12", "연말 전망에서 환율 가정이 궁금합니다", 0)]
+    mine = [("한국 증시 시황", "11.18 17:40", "미국 물가 발표는 언제 반영되나요?", "내일 미국 물가 발표가 있던데 한국 장에는 모레 반영되는 건가요? 시차 때문에 늘 헷갈립니다.", 2),
+            ("주식 공부 3편", "11.16 21:05", "분할 매수는 몇 번으로 나누는 게 좋을까요?", "글에서는 세 번 정도를 예로 들었는데, 월급날마다 사는 적립식이라면 몇 번으로 나누는 게 맞는지 궁금합니다. 저는 지금 매달 같은 날 같은 금액으로 사고 있습니다.", 5),
+            ("증시 전망", "11.14 09:12", "연말 전망에서 환율 가정이 궁금합니다", "투자회사 전망마다 환율을 얼마로 놓았는지 같이 보여 주면 좋겠습니다.", 0)]
     def stat(t, n):
         up, down = counts(ME + t)
-        return (f'<div class="cv-foot cv-mine-foot"><span class="cv-react">{UP_ICON}<span>{up}</span></span><span class="cv-react">{DOWN_ICON}<span>{down}</span></span>'
-                f'<span class="cv-reply{" has" if n else ""}">{BUBBLE}<span>{n}</span></span></div>')
-    rows = "".join(f'<a class="cv-mine" href="mock_comments_thread.html"><small>{esc(w)}</small><b>{esc(t)}</b>{stat(t, n)}</a>' for w, t, n in mine)
+        return (f'<div class="cv-mine-foot"><span class="cv-react">{UP_ICON}<span>{up}</span></span><span class="cv-react">{DOWN_ICON}<span>{down}</span></span>'
+                f'<span class="cv-reply">{BUBBLE2}<span>{n}</span></span></div>')
+    rows = "".join(f'<a class="cv-mine" href="mock_comments_thread.html"><span class="cv-mine-top"><small>{esc(w)}</small><small class="cv-mine-when">{esc(d)}</small></span>'
+                   f'<b>{esc(t)}</b><span class="cv-mine-text">{esc(x)}</span>{stat(t, n)}</a>' for w, d, t, x, n in mine)
     return (f'<div class="cv-full comments" data-win="profile">{bar("내 프로필", close_href="mock_comments_member.html", back=True)}<div class="cv-full-body">'
-            f'<div class="cv-prof"><div class="cv-big-av"><img src="{ava_src(ME_AVA)}" alt="" width="56" height="56"></div><div class="cv-prof-name">{ME}</div>'
+            f'<div class="cv-prof-box"><div class="cv-prof"><div class="cv-big-av"><img src="{ava_src(ME_AVA)}" alt="" width="56" height="56"></div><div class="cv-prof-name">{ME}</div>'
             '<button class="cv-edit" type="button" data-pedit>프로필 편집</button></div>'
             + (f'<p class="cv-prof-intro">{esc(intro)}</p>' if intro else "")
-            + f'<div class="cv-mine-h">내가 쓴 글 {len(mine)}</div>{rows}'
+            + f'</div>{rows}'   # 소개 아래 구분선 · `내가 쓴 글 n` 머리 뺌(11-29 사용자)
             + dk.excl_note("내 프로필은 나만 볼 수 있습니다.", margin="14px 0 0") + '</div></div>')
 
 
