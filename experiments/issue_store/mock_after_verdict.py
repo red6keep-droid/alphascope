@@ -47,9 +47,17 @@ def moves(sym, day):
     return {"after": after, "n": n, "lo": q(0.25), "hi": q(0.75), "since": days[0][:4], "count": len(ref), "close0": float(c.iloc[i0])}
 
 
-def sgn(v):
-    col = dk.UP if v > 0 else dk.DOWN if v < 0 else "#111"
-    return f'<span style="color:{col};white-space:nowrap;">{"▲" if v > 0 else "▼" if v < 0 else ""}{abs(v):.1f}%</span>'
+def sgn(v, px=16, bold=True):
+    """증감 = 삼각형(그 자리 글자의 80% · 위로 1 · 2 띄움, dk.tri_span) + 증감 색 + 굵게 (가이드라인 5절)."""
+    if round(v, 1) == 0:
+        return "0.0%"
+    return f'<span style="color:{dk.UP if v > 0 else dk.DOWN};{"font-weight:700;" if bold else "font-weight:400;"}white-space:nowrap;">{dk.tri_span(v > 0, px)}{abs(v):.1f}%</span>'
+
+
+def rng(lo, hi):
+    """범위 = 칠하지 않고 부호만 (가이드라인 5절 `범위는 칠하지 않는다`)."""
+    f = lambda v: ("+" if v > 0 else "\u2212" if v < 0 else "") + f"{abs(v):.1f}"  # noqa: E731
+    return f'<span data-no-tri="1">{f(lo)} ~ {f(hi)}%</span>'
 
 
 def md(d):
@@ -71,12 +79,12 @@ def main():
     m = moves(a.sym, a.day)
     n, last_d, last_v = m["n"], m["after"][-1][0], m["after"][-1][1]
     say = (f"판정한 {md(a.day)} 뒤 {a.name}는 {n}거래일 동안 {sgn(last_v)} 움직였습니다. "
-           f"{a.name} 전체 거래일({m['since']}년부터 {m['count']:,}번)의 {n}거래일 움직임 가운데 절반은 {sgn(m['lo'])} ~ {sgn(m['hi'])}였습니다.")
+           f"{a.name} 전체 거래일({m['since']}년부터 {m['count']:,}번)의 {n}거래일 움직임 가운데 절반은 {rng(m['lo'], m['hi'])}였습니다.")
     # ---- A안: 타임라인 맨 위 줄 (같은 줄 꼴 — 왼쪽 점 · 오른쪽 굵은 머리 + 문장)
     row = ('<div style="display:flex;align-items:stretch;gap:8px;"><span aria-hidden="true" style="display:flex;flex-direction:column;align-items:center;flex:none;width:20px;">'
            '<span style="display:flex;align-items:center;justify-content:center;height:24px;flex:none;"><span style="display:block;width:8px;height:8px;border-radius:50%;background:#94A3B8;"></span></span>'
            '<span style="width:0;border-left:1px dashed #CBD5E1;flex:1;min-height:0;"></span></span>'
-           f'<div style="flex:1;min-width:0;padding:0 0 14px;"><div style="font-size:16px;line-height:24px;font-weight:700;color:#111;">{md(last_d)} 판정 뒤 {n}거래일 {sgn(last_v)}</div>'
+           f'<div style="flex:1;min-width:0;padding:0 0 14px;"><div style="font-size:16px;line-height:24px;font-weight:700;color:#111;">{md(last_d)} 판정 뒤 {n}거래일 {sgn(last_v, bold=False)}</div>'
            f'<div style="font-size:16px;line-height:26px;color:#333;margin-top:2px;word-break:keep-all;">{say}</div></div></div>')
     t0 = body.find("Timeline")
     first = body.find('<div style="display:flex;align-items:stretch;gap:8px;">', t0)
