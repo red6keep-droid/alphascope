@@ -2253,7 +2253,10 @@ html.as-lock, html.as-lock body { overflow: hidden; }
 .cv-full ::placeholder{color:#94A3B8;font-weight:400;}
 .cv-full input.cv-title-in{font-weight:700;color:#111;margin-bottom:5px;}   /* 제목 ~ 글 칸 5(11-29) */
 .cv-full textarea.cv-in{min-height:180px;resize:none;}
-.cv-tools{display:flex;gap:6px;margin:16px 0 8px;}   /* 글 아래(11-28) */
+.cv-tools{display:flex;flex-direction:column;align-items:flex-start;gap:6px;margin:16px 0 8px;}   /* 글 아래(11-28) · 종목 붙이기 위 · 스티커 아래 두 줄(11-29) */
+.cv-frow .cv-left{font-size:13px;line-height:19px;}   /* = 종목 카드 `코스피 · 11.27 종가`(11-29) */
+.cv-full p.cv-guard.cv-guard{margin:0 0 12px !important;background:none !important;border:1px solid #E2E8F0 !important;}   /* 댓글 보기 안내 상자와 같은 꼴 */
+.cv-full .cv-terr{margin:0 0 6px;}
 .cv-stk-menu{position:absolute;z-index:5;display:flex;gap:4px;padding:4px;background:#fff;border:1px solid #E2E8F0;border-radius:8px;box-shadow:0 2px 8px rgba(15,23,42,.12);}
 .cv-stk-menu button{margin:0;padding:4px 10px;background:#fff;border:1px solid #E2E8F0;border-radius:6px;font:inherit;font-size:14px;line-height:20px;font-weight:700;color:#111;cursor:pointer;}
 .cv-stk-menu button.is-del{color:#B91C1C;}
