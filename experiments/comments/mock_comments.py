@@ -19,7 +19,7 @@
   mock_comments_first.html          처음 쓸 때 — 연필 버튼 → 프로필 만들기 창 → 운영 원칙 창 → 프로필 설정(추천 별명 · 소개)
   mock_comments_write.html          글쓰기 — 처음 들어왔을 때(전부 빈칸)
   mock_comments_write-filled.html   글쓰기 — 글 · 스티커 · 종목을 넣은 모습
-  mock_comments_write-notitle.html  글쓰기 — 제목 비운 채 등록하기를 누른 뒤(제목 칸 아래 빨간 안내)
+  mock_comments_write-notitle.html  글쓰기 — 제목만 비운 채(등록하기를 누르면 가운데 알림창)
   mock_comments_profile.html        내 프로필 — 별명 · 소개 · 내가 쓴 글
 스티커 = 주식 공부 캐릭터 컷(course/chars/c_*.webp → output/stickers/ 사본). 종목 카드 값은 예시.
 프로필 그림 = 사용자 그림 24종(동물 a01~a12 · 일반 p01~p12) — cut_avatars.py 가 output/avatars/ 에 자른다(2026-11-22, 수정 모음 P631).
@@ -145,7 +145,7 @@ CSS = """<style>
 .cv-page .cv-post-menu{margin-left:0;}
 .cv-page .cm-submit{background:#fff;border:1px solid #111;color:#111;}   /* 검은 바탕 버튼 금지(목록 버튼만) */
 /* 하루 상한 안내 — 화면 아래 잠깐 뜨는 검은 띠 */
-.cv-toast{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);z-index:1100;width:max-content;max-width:calc(100% - 64px);box-sizing:border-box;margin:0;word-break:keep-all;padding:11px 15px;border-radius:8px;background:#fff;border:2px solid #111;color:#111;font-size:14px;line-height:20px;font-weight:700;text-align:center;box-shadow:0 4px 12px rgba(0,0,0,.08);}   /* 알림창 = 화면 가운데 · 글자만큼 폭 · 흰 바탕 · 2px 외곽선 · 굵게(11-29 사용자: 검은 알림창 대신) */
+.cv-toast{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);z-index:1100;width:max-content;max-width:calc(100% - 64px);box-sizing:border-box;margin:0;word-break:keep-all;padding:12px 18px;border-radius:8px;background:#fff;border:2px solid #111;color:#111;font-size:16px;line-height:24px;font-weight:700;text-align:center;box-shadow:0 4px 12px rgba(0,0,0,.08);}   /* 알림창 = 화면 가운데 · 글자만큼 폭 · 흰 바탕 · 2px 외곽선 · 굵게(11-29 사용자: 검은 알림창 대신) */
 .cv-toast[hidden]{display:none;}
 .comments .cv-text{margin:4px 0 0;font-size:16px;line-height:26px;color:#333;white-space:pre-wrap;word-break:keep-all;overflow-wrap:anywhere;}
 .comments .cv-main .cv-text{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;}
@@ -562,7 +562,7 @@ TITLES = {   # 목업 목록에 보이는 이름
     "mock_comments_first.html": "댓글 처음 쓸 때 · 프로필 만들기 · 운영 원칙",
     "mock_comments_write.html": "글쓰기 — 처음 들어왔을 때(빈 화면)",
     "mock_comments_write-filled.html": "글쓰기 — 글 · 스티커 · 종목을 넣은 모습",
-    "mock_comments_write-notitle.html": "글쓰기 — 제목 없이 등록하기를 눌렀을 때",
+    "mock_comments_write-notitle.html": "글쓰기 — 제목 없이 등록하기를 눌러 보기(알림창)",
     "mock_comments_profile.html": "댓글 내 프로필",
     "mock_comments_characters.html": "Newfact 캐릭터 소개 — 10명 · 보는 칸 · 쓴 글 (댓글의 왕관 · 이름을 누르면 여기로)",
 }
@@ -980,7 +980,7 @@ function wtext(){var o='';wa.childNodes.forEach(function f(n){if(n.nodeType===3)
 if(wa){var chk=window.cvChk=function(){var t=wtext();q('[data-wcount]').textContent=t.length+' / 2000';we.hidden=true;if(wt.value.length>=40){wte.textContent='제목은 40자까지 쓸 수 있습니다.';wte.hidden=false;}else{wte.hidden=true;}};
 wt.addEventListener('input',chk);wa.addEventListener('input',chk);wa.addEventListener('paste',function(e){e.preventDefault();document.execCommand('insertText',false,(e.clipboardData||window.clipboardData).getData('text'));});
 ws.addEventListener('click',function(){if(!wt.value.trim()){say('제목을 입력해 주세요.');wt.focus();return;}if(!wtext().trim()){say('내용을 입력해 주세요.');wa.focus();return;}if(BAD.test(wt.value+' '+wa.textContent)){we.textContent='오픈채팅 · 텔레그램 주소와 연락처는 올릴 수 없습니다. 지우고 다시 등록해 주세요.';we.hidden=false;return;}alert('목업: 등록하면 목록 맨 위에 바로 붙습니다.');});}
-var demo=document.body.getAttribute('data-demo');if(demo==='write-notitle'){openWin('write');wa.textContent='외국인이 많이 샀다던데 내일도 이어질지 궁금합니다 ';wrange=null;putStk('mid_question');wa.blur();chk();ws.click();wt.blur();clearTimeout(say.t);}if(demo==='write'){openWin('write');}if(demo==='write-filled'){openWin('write');wt.value='하이닉스 오늘 왜 이렇게 올랐나요';attach('sym',q('template[data-card="000660"]').innerHTML);wa.textContent='외국인이 많이 샀다던데 내일도 이어질지 궁금합니다 ';wrange=null;putStk('up_surprised');putStk('mid_question');wa.blur();chk();}
+var demo=document.body.getAttribute('data-demo');if(demo==='write-notitle'){openWin('write');wa.textContent='외국인이 많이 샀다던데 내일도 이어질지 궁금합니다 ';wrange=null;putStk('mid_question');wa.blur();chk();}if(demo==='write'){openWin('write');}if(demo==='write-filled'){openWin('write');wt.value='하이닉스 오늘 왜 이렇게 올랐나요';attach('sym',q('template[data-card="000660"]').innerHTML);wa.textContent='외국인이 많이 샀다던데 내일도 이어질지 궁금합니다 ';wrange=null;putStk('up_surprised');putStk('mid_question');wa.blur();chk();}
 })();</script>"""
 
 
