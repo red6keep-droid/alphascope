@@ -169,10 +169,10 @@ CSS = """<style>
 .cv-tdlg-wrap{position:fixed;inset:0;z-index:1090;}   /* 버튼 있는 알림창 = 누를 때까지 떠 있음 · 바깥을 누르면 닫힘(11-29) */
 .cv-tdlg-wrap[hidden]{display:none;}
 .cv-tdlg.cv-toast{text-align:left;}
-.cv-tbtns{display:flex;gap:8px;margin:10px 0 0;}
-.cv-tbtns button{margin:0;padding:6px 12px;border-radius:8px;background:#fff;font:inherit;font-size:14px;line-height:20px;font-weight:700;cursor:pointer;}
-.cv-tbtns .cv-tno{border:1px solid #E2E8F0;color:#6B7280;}
-.cv-tbtns .cv-tyes{border:1px solid #111;color:#111;}
+.cv-tbtns{display:flex;gap:8px;margin:12px 0 0;}
+.cv-tbtns button{flex:1;margin:0;padding:11px 14px;border-radius:8px;background:#fff;font:inherit;font-size:15px;line-height:22px;cursor:pointer;white-space:nowrap;}   /* 버튼 높이 46 — 누르기 쉽게(11-29) */
+.cv-tbtns .cv-tno{border:1px solid #E2E8F0;color:#6B7280;font-weight:400;}   /* 아니요 = 약하게 */
+.cv-tbtns .cv-tyes{padding:10px 13px;border:2px solid #111;color:#111;font-weight:700;}   /* 실행 = 진하게(2px · 굵게) */
 .cv-tbtns button:focus:not(:focus-visible){outline:none;}   /* 열릴 때 자동 포커스의 파란 테두리 숨김(키보드로 옮길 때만 보임) */
 .cv-toast .tt a{margin-left:10px;color:#7C3AED;font-weight:700;text-decoration:none;white-space:nowrap;}
 .comments .cv-text{margin:4px 0 0;font-size:16px;line-height:26px;color:#333;white-space:pre-wrap;word-break:keep-all;overflow-wrap:anywhere;}
@@ -899,9 +899,9 @@ def profile_set():
 
 
 def windows(member, first):
-    # 11-29 사용자: 로그인 창 = 알림창(토스트) 꼴 + 캐릭터(안내 = 분석이) + 버튼 둘, 누를 때까지 떠 있음(바깥을 눌러도 닫힘)
+    # 11-29 사용자: 로그인 창 = 알림창(토스트) 꼴 + 캐릭터(상승이 폰 컷) + 버튼 둘, 누를 때까지 떠 있음(바깥을 눌러도 닫힘)
     login = ('<div class="cv-tdlg-wrap" data-win="login" hidden><div class="cv-toast cv-tdlg is-in ta-c" role="dialog" aria-modal="true" aria-label="로그인">'
-             '<span class="tc"><img src="stickers/c_mid_clap.webp" alt="" data-k="mid_clap" width="68" height="68" style="width:68px;height:68px;"></span>'
+             '<span class="tc"><img src="stickers/c_up_buy.webp" alt="" data-k="up_buy" width="68" height="68" style="width:68px;height:68px;"></span>'
              '<span class="tt">로그인이 필요한 서비스입니다.<span class="cv-tbtns"><button class="cv-tno" type="button" data-win-close>아니요</button>'
              '<button class="cv-yes cv-tyes" type="button" data-login-go>로그인하기</button></span></span></div></div>')
     if not member:
@@ -942,7 +942,7 @@ var BAD=/open\\.kakao|t\\.me\\/|telegram|band\\.us|텔레그램|오픈채팅|01[
 var sec=q('#comments-mock'),tg=q('[data-cm-toggle]'),fab=q('.cv-fab');
 if(tg)tg.addEventListener('click',function(){var p=q('.comments-panel',sec);p.hidden=!p.hidden;sec.classList.toggle('is-open',!p.hidden);if(fab)fab.hidden=p.hidden;});
 setTimeout(function(){var n=q('.post-nav');if(n)window.scrollTo(0,n.getBoundingClientRect().top+window.pageYOffset-70);},300);
-function openWin(id){var w=q('[data-win="'+id+'"]');if(!w)return;w.hidden=false;var f=q('.cv-yes',w);if(f)f.focus();}
+function openWin(id){var w=q('[data-win="'+id+'"]');if(!w)return;w.hidden=false;var f=q('.cv-yes:not(.cv-tyes)',w);if(f)f.focus();}   /* 알림창 꼴 창은 자동 포커스 안 함(파란 테두리) */
 qa('[data-win]').forEach(function(w){w.addEventListener('click',function(e){if((e.target===w&&!w.classList.contains('cv-full'))||e.target.closest('[data-win-close]'))w.hidden=true;});});
 document.addEventListener('keydown',function(e){if(e.key==='Escape')qa('[data-win]:not([data-win="profile"])').forEach(function(w){w.hidden=true;});});
 qa('[data-need-login]').forEach(function(b){b.addEventListener('click',function(){openWin('login');});});
@@ -1049,7 +1049,7 @@ TOAST_THEME_CHAR = {"관심 종목에 담았습니다": "up_buy", "관심 종목
 def toast_gallery():
     px = {k: round(80 * (100 - p) / 100) for p, ks in STK_SHRINK.items() for k in ks}
     who = {"ok": "up_buy", "info": "mid_clap", "": "down_noear"}
-    css = "\n".join(l for l in CSS.split("\n") if l.startswith((".cv-toast", "@keyframes t")))   # 알림창 CSS 전부(11-29)
+    css = "\n".join(l for l in CSS.split("\n") if l.startswith((".cv-toast", "@keyframes t", ".cv-tbtns", ".cv-tdlg")))   # 알림창 CSS 전부(11-29)
     rows = ""
     for kind, k, msg, where in TOASTS:
         if k.startswith("theme"):
@@ -1069,7 +1069,7 @@ def toast_gallery():
             ("A안 (추천) — 링크 빼기", '관심 종목에 담았습니다'),
             ("B안 (고름) — 기본 버튼 꼴 · 누를 때까지 떠 있음(바깥을 누르면 닫힘)", '관심 종목에 담았습니다<a href="#" class="tg-btn">관심 목록 보기</a>')]
     rows += ('<section class="tg-item"><div class="tg-h"><b>안내 · 버튼</b><span>로그인 전 연필 · 답글 칸 · 점 세 개 (누를 때까지 떠 있음)</span></div>'
-             '<div class="tg-w"><small>390</small><div class="cv-toast cv-tdlg" style="max-width:326px;"><span class="tc"><img src="stickers/c_mid_clap.webp" alt="" data-k="mid_clap" width="68" height="68" style="width:68px;height:68px;"></span>'
+             '<div class="tg-w"><small>390</small><div class="cv-toast cv-tdlg" style="max-width:326px;"><span class="tc"><img src="stickers/c_up_buy.webp" alt="" data-k="up_buy" width="68" height="68" style="width:68px;height:68px;"></span>'
              '<span class="tt">로그인이 필요한 서비스입니다.<span class="cv-tbtns"><button class="cv-tno" type="button">아니요</button><button class="cv-tyes" type="button">로그인하기</button></span></span></div></div></section>')
     rows += ('<section class="tg-item"><div class="tg-h"><b>시안</b><span>`관심 목록 보기` 를 어떻게 할까</span></div>'
              + "".join(f'<div class="tg-w"><small>{esc(lab)} · 390</small><div class="cv-toast" style="max-width:326px;">{im}<span class="tt">{inner}</span></div></div>' for lab, inner in alts)
@@ -1080,7 +1080,7 @@ def toast_gallery():
             '.tg-item{margin:0 0 14px;padding:14px 0 6px;background:#fff;border:1px solid #E2E8F0;border-radius:12px;}'
             '.tg-h{display:flex;gap:8px;align-items:baseline;padding:0 14px 6px;font-size:13px;line-height:19px;color:#6B7280;}.tg-h b{color:#111;}'
             '.tg-w{padding:8px 0 14px;text-align:center;}.tg-w small{display:block;margin:0 0 6px;font-size:11px;line-height:14px;color:#94A3B8;}'
-            + css + '\n.tg-w .cv-toast{position:static !important;transform:none !important;animation:none !important;margin:0 auto !important;}.tg-w .tt a.tg-btn{display:inline-block;margin:6px 0 0;padding:4px 10px;border:1px solid #111;border-radius:8px;background:#fff;color:#111;font-size:14px;line-height:20px;}'
+            + css + '\n.tg-w .cv-toast{position:static !important;transform:none !important;animation:none !important;margin:0 auto !important;}.tg-w .tt a.tg-btn{display:block;margin:12px 0 0;padding:10px 13px;border:2px solid #111;border-radius:8px;background:#fff;color:#111;font-size:15px;line-height:22px;text-align:center;}'
             
             '</style></head><body><script>addEventListener("load",function(){document.querySelectorAll(".cv-toast").forEach(function(t){var x=t.querySelector(".tt");if(x&&x.offsetHeight>26)t.classList.add("is-multi");});});</script><h1>알림창 모음</h1><p class="tg-sub">문장마다 아이폰 폭 390 · 작은 폰 폭 360 에서 실제 최대 폭(화면 − 64)으로 그림. 아래 넷은 블로그 관심 종목 알림(테마) — 캐릭터는 아직 이 목업에만.</p>'
             + rows + '</body></html>')

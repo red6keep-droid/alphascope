@@ -2157,10 +2157,10 @@ body, body * { word-break: normal !important; overflow-wrap: break-word !importa
 .cv-tdlg-wrap{position:fixed;inset:0;z-index:1090;}   /* 버튼 있는 알림창 = 누를 때까지 떠 있음 · 바깥을 누르면 닫힘(11-29) */
 .cv-tdlg-wrap[hidden]{display:none;}
 .cv-tdlg.cv-toast{text-align:left;}
-.cv-tbtns{display:flex;gap:8px;margin:10px 0 0;}
-.cv-tbtns button{margin:0;padding:6px 12px;border-radius:8px;background:#fff;font:inherit;font-size:14px;line-height:20px;font-weight:700;cursor:pointer;}
-.cv-tbtns .cv-tno{border:1px solid #E2E8F0;color:#6B7280;}
-.cv-tbtns .cv-tyes{border:1px solid #111;color:#111;}
+.cv-tbtns{display:flex;gap:8px;margin:12px 0 0;}
+.cv-tbtns button{flex:1;margin:0;padding:11px 14px;border-radius:8px;background:#fff;font:inherit;font-size:15px;line-height:22px;cursor:pointer;white-space:nowrap;}   /* 버튼 높이 46 — 누르기 쉽게(11-29) */
+.cv-tbtns .cv-tno{border:1px solid #E2E8F0;color:#6B7280;font-weight:400;}   /* 아니요 = 약하게 */
+.cv-tbtns .cv-tyes{padding:10px 13px;border:2px solid #111;color:#111;font-weight:700;}   /* 실행 = 진하게(2px · 굵게) */
 .cv-tbtns button:focus:not(:focus-visible){outline:none;}   /* 열릴 때 자동 포커스의 파란 테두리 숨김(키보드로 옮길 때만 보임) */
 .cv-toast .tt a{margin-left:10px;color:#7C3AED;font-weight:700;text-decoration:none;white-space:nowrap;}
 .comments .cv-text{margin:4px 0 0;font-size:16px;line-height:26px;color:#333;white-space:pre-wrap;word-break:keep-all;overflow-wrap:anywhere;}
