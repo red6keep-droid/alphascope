@@ -129,6 +129,53 @@
     p.catch(function () { delete cache[path]; });
     return (cache[path] = p);
   }
+  // ---------------------------------------------------------------- 내가 쓴 것 기록(이 탭만 · 3분) — 읽기 파일은 1분 캐시 · 뒤로 가기는 옛 화면을 되살린다(bfcache).
+  // 글 · 답글 · 고침 · 지움 · 표를 적어 두고, 파일을 그릴 때마다 그 파일(updated)보다 나중 것만 얹는다. 시각 = 서버 시각에 맞춘 값(skew)
+  var JK = 'nf-board-j', JTTL = 180e3, jmem = [], skew = 0;
+  function setSkew(ms) { if (ms > 0) skew = ms - Date.now(); }
+  function jload() {
+    var a = jmem; try { a = JSON.parse(sessionStorage.getItem(JK) || '[]'); } catch (e) {}
+    var now = Date.now(); return (Array.isArray(a) ? a : []).filter(function (e) { return now - e.lt < JTTL; });
+  }
+  function jadd(e) {
+    e.lt = Date.now(); e.t = e.lt + skew;
+    var a = jload(); a.push(e); jmem = a;
+    try { sessionStorage.setItem(JK, JSON.stringify(a)); } catch (er) {}
+  }
+  function clone(x) { return JSON.parse(JSON.stringify(x)); }
+  // 목록 파일(index · b/n) 위에 얹기 — top = 맨 위 파일(index)이면 내 새 글을 맨 위에
+  function jmerge(key, items, upd, top) {
+    items = (items || []).map(clone);
+    var by = {}, added = 0, removed = 0;
+    items.forEach(function (x) { by[x.id] = x; });
+    jload().filter(function (e) { return e.t > (upd || 0); }).forEach(function (e) {
+      var x = by[e.id];
+      if (e.k === 'post') { if (top && e.key === key && !by[e.item.id]) { x = clone(e.item); items.push(x); by[x.id] = x; added++; } }
+      else if (e.k === 'reply') { if (by[e.post]) by[e.post].replies = (by[e.post].replies || 0) + 1; }
+      else if (x && e.k === 'edit') Object.assign(x, e.f);
+      else if (x && e.k === 'react') { x.up = e.up; x.down = e.down; }
+      else if (x && e.k === 'del') { if (x.replies) x.deleted = true; else { items.splice(items.indexOf(x), 1); delete by[e.id]; removed++; } }
+    });
+    items.sort(function (a, b) { return (b.seq || 0) - (a.seq || 0); });
+    return { items: items, added: added, removed: removed };
+  }
+  // 글 화면 파일(t/id) 위에 얹기
+  function jthread(j) {
+    var p = clone(j.post), reps = (j.replies || []).map(clone), by = {};
+    reps.forEach(function (r) { by[r.id] = r; });
+    jload().filter(function (e) { return e.t > (j.updated || 0); }).forEach(function (e) {
+      var x = e.id === p.id ? p : by[e.id];
+      if (e.k === 'reply') { if (e.post === p.id && !by[e.item.id]) { var r = clone(e.item); reps.push(r); by[r.id] = r; p.replies = (p.replies || 0) + 1; } }
+      else if (x && e.k === 'edit') Object.assign(x, e.f);
+      else if (x && e.k === 'react') { x.up = e.up; x.down = e.down; }
+      else if (x && e.k === 'del') {
+        if (x === p) p = { id: p.id, deleted: true, replies: p.replies, created: p.created };
+        else { reps.splice(reps.indexOf(x), 1); delete by[e.id]; p.replies = Math.max(0, (p.replies || 1) - 1); }
+      }
+    });
+    return { post: p, replies: reps };
+  }
+
   // 한 자리의 글 — index.json(최신 20) 다음은 묶음 b/{n}.json(50개씩)을 아래로
   function Feed(key) { this.key = key; this.items = []; this.ids = {}; this.total = 0; this.min = Infinity; this.next = -1; this.done = false; this.ready = null; }
   Feed.prototype.add = function (arr) {
@@ -141,9 +188,10 @@
     var f = this;
     if (f.ready) return f.ready;
     return (f.ready = getJSON('v1/' + f.key + '/index.json').then(function (j) {
-      if (!j) { f.done = true; return f; }
-      var its = j.items || [];
-      f.total = j.posts || 0; f.cs = j.chunk_size || CHUNK; f.add(its);
+      if (!j) { j = { items: [], posts: 0 }; }   // 파일 없음 = 댓글 0(내가 막 쓴 첫 글은 기록에서)
+      var raw = j.items || [], m = jmerge(f.key, raw, j.updated, true), its = m.items;
+      f.total = Math.max(0, (j.posts || 0) + m.added - m.removed); f.cs = j.chunk_size || CHUNK; f.add(its);
+      its = raw;   // 다음 묶음 셈은 파일 그대로의 개수로
       f.next = its.length >= INDEX_N && f.min > 1 ? Math.floor((f.min - 2) / f.cs) : -1;
       f.done = f.next < 0;
       return f;
@@ -155,7 +203,7 @@
       if (f.items.length >= n || f.done) return f;
       var lim = f.min;
       return getJSON('v1/' + f.key + '/b/' + f.next + '.json').then(function (j) {
-        f.add(((j && j.items) || []).filter(function (x) { return x.seq < lim; }));
+        f.add(jmerge(f.key, (j && j.items) || [], j && j.updated, false).items.filter(function (x) { return x.seq < lim; }));
         f.next--; if (f.next < 0) f.done = true;
         return loop();
       });
@@ -359,6 +407,7 @@
     ctx.list = pageUrl({ k: key, t: ctx.title, u: ctx.src, i: ctx.img, h: ctx.head });
     qa('section.comments[data-post-id]').forEach(function (s) { s.hidden = true; });   // 옛 댓글 칸(Firebase)
     var old = q('.post-nav-cm', nav); if (old) old.parentNode.removeChild(old);
+    qa('[data-nf-cards]').forEach(function (x) { x.parentNode.removeChild(x); });   // 다시 그릴 때(뒤로 가기로 돌아왔을 때)
     var btn = D.createElement('a');
     btn.className = 'post-nav-cm'; btn.href = ctx.list; btn.style.textDecoration = 'none';
     btn.innerHTML = BUBBLE_NAV + '<span class="cm-label">댓글</span>';
@@ -890,8 +939,8 @@
         : api('POST', '/v1/post', Object.assign({ key: ctx.key }, body, sym ? { sym: sym } : {}, ctx.where ? { where: ctx.where } : {}));
       p.then(function (j) {
         w.remove();
-        if (edit) { var it = Object.assign({}, edit, j.item || {}, { edited: (j.item && j.item.edited) || Date.now() }); if (VIEW && VIEW.changed) VIEW.changed(it); say('수정했습니다.', 'ok'); }
-        else { if (ME && ME.left) ME.left.writes = Math.max(0, ME.left.writes - 1); if (ME && ME.mine && j.item) ME.mine.unshift(j.item.id); if (VIEW && VIEW.added) VIEW.added(j.item); say('등록했습니다.', 'ok'); }
+        if (edit) { var it = Object.assign({}, edit, j.item || {}, { edited: (j.item && j.item.edited) || Date.now() }); setSkew(j.item && j.item.edited); jadd({ k: 'edit', id: it.id, f: { title: it.title, text: it.text, sym: it.sym, edited: it.edited } }); if (VIEW && VIEW.changed) VIEW.changed(it); say('수정했습니다.', 'ok'); }
+        else { if (ME && ME.left) ME.left.writes = Math.max(0, ME.left.writes - 1); if (ME && ME.mine && j.item) ME.mine.unshift(j.item.id); if (j.item) { setSkew(j.item.created); jadd({ k: 'post', key: ctx.key, item: j.item }); } if (VIEW && VIEW.added) VIEW.added(j.item); say('등록했습니다.', 'ok'); }
       }, function (e) { busy = false; ws.disabled = false; if (e.code === 'link') { we.textContent = e.message; we.hidden = false; } else fail(e); });
     });
   }
@@ -1097,8 +1146,8 @@
       var ed = edit;
       (ed ? api('PUT', '/v1/item', { item: ed.it.id, text: text }) : api('POST', '/v1/reply', { post: post.id, text: text })).then(function (j) {
         busy = false;
-        if (ed) { var it = Object.assign({}, ed.it, j.item || {}, { text: text, edited: (j.item && j.item.edited) || Date.now() }); edit = null; onDone('edit', it); say('수정했습니다.', 'ok'); }
-        else { if (ME && ME.left) ME.left.writes = Math.max(0, ME.left.writes - 1); if (ME && ME.mine && j.item) ME.mine.unshift(j.item.id); clear(); onDone('add', j.item); say('등록했습니다.', 'ok'); }
+        if (ed) { var it = Object.assign({}, ed.it, j.item || {}, { text: text, edited: (j.item && j.item.edited) || Date.now() }); setSkew(j.item && j.item.edited); jadd({ k: 'edit', id: it.id, f: { text: it.text, edited: it.edited } }); edit = null; onDone('edit', it); say('수정했습니다.', 'ok'); }
+        else { if (ME && ME.left) ME.left.writes = Math.max(0, ME.left.writes - 1); if (ME && ME.mine && j.item) ME.mine.unshift(j.item.id); if (j.item) { setSkew(j.item.created); jadd({ k: 'reply', post: post.id, item: j.item }); } clear(); onDone('add', j.item); say('등록했습니다.', 'ok'); }
       }, function (e) { busy = false; send.disabled = false; if (e.code === 'link') { err.textContent = e.message; err.hidden = false; } else fail(e); });
     });
     return {
@@ -1145,7 +1194,7 @@
       } else if ((id = b.getAttribute('data-edit'))) { e.stopPropagation(); b.closest('.cv-pop').hidden = true; var it = find(id); if (it) onEdit(it, b.closest('.cv-item')); }
       else if ((id = b.getAttribute('data-del'))) {
         e.stopPropagation(); b.closest('.cv-pop').hidden = true;
-        api('DELETE', '/v1/item', { item: id }).then(function () { onDel(id); }, fail);
+        api('DELETE', '/v1/item', { item: id }).then(function () { jadd({ k: 'del', id: id }); onDel(id); }, fail);
       } else if ((id = b.getAttribute('data-item')) && b.hasAttribute('data-react')) react(b, id, find(id));
     });
   }
@@ -1169,6 +1218,7 @@
       if (v && ME.left) ME.left.reacts = Math.max(0, ME.left.reacts - 1);
       if (typeof j.up === 'number') { setCnt('up', j.up); setCnt('down', j.down); }
       if (it) { it.up = cnt('up'); it.down = cnt('down'); }
+      jadd({ k: 'react', id: id, up: cnt('up'), down: cnt('down') });
     }, function (er) {
       ['up', 'down'].forEach(function (d) { setCnt(d, before[d]); btn(d).classList.toggle('is-on', d === was); });
       if (er.status === 429 && er.code === 'daily') { if (ME.left) ME.left.reacts = 0; say(REACT_MSG, 'info'); } else fail(er);
@@ -1275,8 +1325,12 @@
     var unspin = spinIn(root);
     getJSON('v1/' + ctx.key + '/t/' + ctx.c + '.json').then(function (j) {
       unspin();
+      if (!j || !j.post) {   // 막 쓴 내 글 = 글 화면 파일이 아직 없을 수 있다(1분 캐시) → 기록에서
+        var mine = jload().filter(function (e) { return e.k === 'post' && e.item.id === ctx.c; })[0];
+        if (mine) j = { post: mine.item, replies: [], updated: 0 };
+      }
       if (!j || !j.post) { root.innerHTML = '<div class="comments is-open cc-page">' + status('지워졌거나 없는 댓글입니다.') + '</div>'; return; }
-      var p = j.post, reps = (j.replies || []).slice();
+      var jm = jthread(j), p = jm.post, reps = jm.replies;
       if (VIEW.thread && VIEW.thread.post.id === p.id) { p = VIEW.thread.post; reps = VIEW.thread.replies; }   // 다시 그릴 때 = 고친 것 그대로
       VIEW.thread = { post: p, replies: reps };
       var find = function (id) { return id === p.id ? p : reps.filter(function (r) { return r.id === id; })[0]; };
@@ -1359,8 +1413,15 @@
     if (mark || location.pathname === '/p/comment.html') { renderPage(mark || q('.post-body')); return; }
     if (q('.post-body [data-no-share], .post-body [data-nf-board-off]')) return;   // 본인 · 운영자만 보는 화면 · 댓글을 끈 화면
     var key = keyOf();
-    if (key) renderCards(key);
+    if (key) { renderCards(key); VIEW = VIEW || { key: key, render: function () { renderCards(key); } }; }
   }
+  // 뒤로 가기로 돌아온 화면(bfcache) · 다시 보이는 탭 = 내가 그사이 쓴 것을 얹어 다시 그린다(파일은 받아 둔 것 + 기록)
+  var drawnAt = Date.now();
+  function refresh() { if (!VIEW || !VIEW.render) return; drawnAt = Date.now(); VIEW.render(); }
+  W.addEventListener('pageshow', function (e) { if (e.persisted) refresh(); });
+  D.addEventListener('visibilitychange', function () {
+    if (D.visibilityState === 'visible' && jload().some(function (x) { return x.lt > drawnAt; })) refresh();
+  });
 
   W.NFBoard = { keyOf: keyOf, hooks: hooks, titleOf: titleOf, pageUrl: pageUrl, say: say, version: '2026-11-29' };
   if (D.readyState === 'loading') D.addEventListener('DOMContentLoaded', start); else start();
