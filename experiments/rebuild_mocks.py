@@ -63,7 +63,6 @@ JOBS = [
     ("종목 의견 탭 요약 문단", ["experiments/kr-stocks/mock_op_summary.py"]),
     ("차트 읽기 버튼 (상승 · 하락 · 팽팽한 날)", ["experiments/chart-talk/mock_chart_talk.py"]),   # 한국 · 미국 종목 목업(mock_005930 · mock_AAPL) 뒤 — 그 안의 차트 읽기를 빼고 상황별로 다시 끼움   # 한국 종목 목업(mock_000660) 뒤 — 요약 문단 자리에 상황 넷을 끼움
     ("홈 증시시황 C안", ["experiments/market-commentary/mock_home_commentary.py"]),   # 테마(index.html) 복사 → 미국 · 한국 홈 C안 (2026-11-17, 11-18 JOBS 추가)
-    ("종목별 토론방", ["experiments/stock-board/mock_board.py"]),   # 엔비디아 목업 뒤에 돌아야 한다(미국 종목 · 목록 다음) (2026-11-20)
     ("시장 지도", ["experiments/market-map/mock_map.py"]),   # 받아 둔 목록 파일(output/lists_*.json)로 다시 그림 — 인터넷 0 (2026-11-22)
     # 발행된 화면인데 빠져 있어 옛 디자인으로 남던 묶음
     ("증시 시황 글", ["experiments/market-commentary/mock_story.py"]),   # 받아 둔 표본 · AI 0 · 인터넷 0
