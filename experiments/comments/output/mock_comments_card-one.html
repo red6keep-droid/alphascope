@@ -2104,7 +2104,7 @@ body, body * { word-break: normal !important; overflow-wrap: break-word !importa
 .cv-page .cv-head .cm-date:empty{flex:1;}
 .cv-ptitle{margin:14px 0 0;font-size:22px;line-height:32px;font-weight:700;color:#111;word-break:keep-all;overflow-wrap:anywhere;}
 .cv-pmeta{margin:4px 0 0;color:#7A7A7A;}
-.cv-ptext{margin:18px 0 0;font-size:16px;line-height:24px;color:#454C55;white-space:pre-wrap;word-break:keep-all;overflow-wrap:anywhere;}
+.cv-ptext{margin:18px 0 0;font-size:18px;line-height:30px;color:#333;white-space:pre-wrap;word-break:keep-all;overflow-wrap:anywhere;}
 .cv-big-react{display:flex;justify-content:center;gap:10px;margin:20px 0 0;padding:0 0 20px;border-bottom:1px solid #E2E8F0;}   /* 글 화면 좋아요 · 싫어요 = 가운데 외곽선 상자 둘(11-28 사용자, 네이버 글 화면 참고) */
 .cv-big-react .cv-react{justify-content:center;gap:6px;min-width:80px;padding:5px 14px;border:1px solid #E2E8F0;border-radius:8px;font-size:14px;line-height:20px;}   /* 30% 작게(11-28): 폭 112 → 80 · 높이 46 → 32 */
 .cv-big-react .cv-react svg{width:16px;height:16px;}
@@ -6119,7 +6119,7 @@ var rmenu=null;function rClose(){if(rmenu){rmenu.remove();rmenu=null;}qa('.cv-rb
 function rMenu(im){rClose();im.classList.add('is-sel');var box=im.closest('.cv-rbox'),rt=q('[data-rstk]'),rb=q('[data-rstk-bot]');rmenu=document.createElement('div');rmenu.className='cv-stk-menu';rmenu.innerHTML=(im.parentNode===rt?'<button type="button" data-m="dn">↓ 아래로</button>':'<button type="button" data-m="up">↑ 위로</button>')+'<button type="button" class="is-del" data-m="x">삭제</button>';var r=im.getBoundingClientRect(),b=box.getBoundingClientRect();rmenu.style.left=(r.left-b.left)+'px';rmenu.style.top=(r.bottom-b.top+6)+'px';box.appendChild(rmenu);rmenu.addEventListener('click',function(e){var m=e.target.getAttribute('data-m');if(!m)return;e.stopPropagation();if(m==='x')im.remove();else (m==='up'?rt:rb).appendChild(im);rClose();});}
 document.addEventListener('click',function(e){if(rmenu&&!rmenu.contains(e.target))rClose();});
 qa('[data-rq]').forEach(function(b){b.addEventListener('click',rPick);});
-if(ta){ta.addEventListener('focus',function(){ta.setAttribute('placeholder','');});   /* 누르면 안내 지움 = 글쓰기와 같음(11-29) */
+if(ta){ta.addEventListener('input',function(){ta.setAttribute('placeholder','');});   /* 답글 칸 = `답글을 남겨 보세요` 를 누르면 안내가 보이고, 쓰기 시작하거나 스티커를 넣으면 지움(11-29) */
 ta.addEventListener('input',function(){q('[data-count]').textContent=ta.value.length+' / 2000';send.disabled=!ta.value.trim();err.hidden=true;});
 send.addEventListener('click',function(){if(BAD.test(ta.value)){err.hidden=false;return;}say('등록했습니다.','ok');});}
 qa('[data-go]').forEach(function(b){b.addEventListener('click',function(){qa('[data-win]').forEach(function(w){w.hidden=true;});openWin(b.getAttribute('data-go'));if(b.getAttribute('data-go')==='pset')roll();});});
