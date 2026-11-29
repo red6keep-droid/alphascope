@@ -4687,7 +4687,7 @@ body, body * { word-break: normal !important; overflow-wrap: break-word !importa
             var art = el('article', 'post-card'), body = el('div', 'post-card-body');
             var meta = el('div', 'post-card-meta'); meta.textContent = p.slice(0, 10).replace(/-/g, '.');
             var h = el('h3', 'post-card-title'), a = el('a'); a.href = link.href; a.textContent = (e.title || {}).$t || '';
-            var sn = el('div', 'post-card-snippet'); sn.textContent = ((e.summary || {}).$t || '').replace(/[^{}]*\{[^{}]*\}/g, ' ').replace(/\s+/g, ' ').trim().replace(/^\d{2}\.\d{2}\s*(기사|종가|미국 종가|한국 종가)\s*/, '');   /* 요약 피드에 본문 <style> 글자(body:has(…){…})가 섞여 나오던 것 · 맨 앞 `11.29 기사` 날짜 줄도 뺌 */
+            var sn = el('div', 'post-card-snippet'); sn.textContent = ((e.summary || {}).$t || '').replace(/[^{}]*\{[^{}]*\}/g, ' ').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/\s+/g, ' ').trim().replace(/^\d{2}\.\d{2}\s*(기사|종가|미국 종가|한국 종가)\s*/, '');   /* 요약 피드에 본문 <style> 글자(body:has(…){…})가 섞여 나오던 것 · 맨 앞 `11.29 기사` 날짜 줄도 뺌 */
             h.appendChild(a); body.appendChild(meta); body.appendChild(h); body.appendChild(sn); art.appendChild(body);
             return art;
           }
