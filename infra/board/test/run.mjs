@@ -242,6 +242,19 @@ await T("정지된 사람은 탈퇴 뒤에도 정지", 403, async () => { await 
 await T("운영자 계정 탈퇴 막힘", 400, async () => st(await call("DELETE", "/v1/me", { uid: OWNER })));
 
 // 결과 표
+// ── 11-29 밤: 확정 화면에 맞춤 ─────────────────
+group = "11-29 화면 맞춤";
+await T("신고 이유 없이(시안 C)", 200, async () => { const x = (await post("alice", { title: "이유 없는 신고" })).body.item; return st(await call("POST", "/v1/report", { uid: "bob", body: { item: x.id } })); });
+await T("스티커 3개 통과", 201, async () => st(await post("alice", { text: "[:up_hello:][:mid_clap:]좋습니다[:down_happy:]" })));
+await T("스티커 4개 거절", 400, async () => st(await post("alice", { text: "[:up_hello:][:mid_clap:][:down_happy:][:up_cry:]" })));
+await T("프로필 그림 고르기", "f07", async () => (await call("PUT", "/v1/profile", { uid: "alice", body: { ava: "f07" } })).body.ava);
+await T("없는 그림", 400, async () => st(await call("PUT", "/v1/profile", { uid: "alice", body: { ava: "z99" } })));
+await T("파일에 그림 실림", "f07", async () => { tick(); const x = (await post("alice", { key: "stock-msft", title: "그림" })).body.item; return (await file("v1/stock-msft/index.json")).body.items.find((i) => i.id === x.id).ava; });
+await T("날짜 글 자리", 201, async () => { tick(); return st(await post("alice", { key: "market-kr-2026-11-27", title: "오늘 시황" })); });
+await T("이틀째 날짜 글 → 날짜 목록 최신이 앞", "2026-11-28,2026-11-27", async () => { tick(); await post("alice", { key: "market-kr-2026-11-28", title: "다음 날" }); return (await file("v1/market-kr/days.json")).body.days.map((d) => d.date).join(","); });
+await T("틀린 날짜 꼴", 400, async () => { tick(); return st(await post("alice", { key: "market-kr-1126", title: "x" })); });
+await T("내 글 목록에 좋아요 수", true, async () => "up" in (await call("GET", "/v1/me/items", { uid: "alice" })).body.items[0]);
+
 let fail = 0, last = "";
 for (const r of rows) {
   if (r.group !== last) { console.log(`\n[${r.group}]`); last = r.group; }

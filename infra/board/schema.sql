@@ -64,7 +64,8 @@ CREATE TABLE IF NOT EXISTS users (
   last    INTEGER NOT NULL DEFAULT 0,   -- 마지막 글 ms(20초 간격)
   banned  INTEGER NOT NULL DEFAULT 0,   -- 영구 정지
   ban_until INTEGER NOT NULL DEFAULT 0, -- 기간 정지 끝(ms)
-  warns   INTEGER NOT NULL DEFAULT 0    -- 경고 수
+  warns   INTEGER NOT NULL DEFAULT 0,   -- 경고 수
+  ava     TEXT                          -- 프로필 그림(a01~a12 · p · f · g, 11-29)
 );
 
 CREATE TABLE IF NOT EXISTS nicks (

@@ -27,7 +27,12 @@ const OWNER_NICK = "Newfact";
 const RESERVED = ["newfact", "뉴팩트", "운영자", "관리자", "admin", "owner", "운영진"];
 
 // 열쇠 = Blogger 글 번호가 아닌, 블로그 · 앱 어디서나 통하는 영문 이름
-const KEY_RE = /^(stock-[a-z0-9.-]{1,20}|p-[a-z0-9-]{1,70}|post-[a-z0-9-]{1,70}|market-kr|market-us|kr-report)$/;
+// 11-29: 시황 · 코스피 리포트 = 글마다 따로(`market-kr-2026-11-27`) — 날짜 목록 v1/{종류}/days.json 으로 지난날을 이어 본다
+const KEY_RE = /^(stock-[a-z0-9.-]{1,20}|p-[a-z0-9-]{1,70}|post-[a-z0-9-]{1,70}|(market-kr|market-us|kr-report)(-20[0-9]{2}-[01][0-9]-[0-3][0-9])?)$/;
+const DAY_KEY_RE = /^(market-kr|market-us|kr-report)-(20[0-9]{2}-[01][0-9]-[0-3][0-9])$/;
+const AVA_RE = /^[apfg](0[1-9]|1[0-2])$/;   // 프로필 그림 48종 = 동물 a · 히어로 p · 음식 f · 식물 g × 01~12
+const STK_MAX = 3;                          // 글 · 답글 하나에 스티커 3개까지(문장 속 [:키:])
+const STK_RE = /\[:[a-z]+_[a-z]+:\]/g;
 const NICK_RE = /^[가-힣A-Za-z0-9]{2,12}$/;
 const SYM_RE = /^[A-Z0-9][A-Z0-9.-]{0,11}$/;
 const ID_RE = /^[a-z0-9]{8,24}$/;
@@ -104,6 +109,7 @@ function str(v, name, min, max) {
   return s;
 }
 function clean(s) {
+  if ((s.match(STK_RE) || []).length > STK_MAX) fail(400, "stickers", `스티커는 ${STK_MAX}개까지 넣을 수 있습니다.`);
   if (BLOCK_RE.test(s)) fail(400, "link", "오픈채팅 · 텔레그램 주소와 연락처, 인터넷 주소는 올릴 수 없습니다.");
   return mask(s);   // 욕설은 막지 않고 ○○○ 로 바꿔 싣는다
 }
@@ -154,6 +160,7 @@ function view(row, owner) {
   if (row.hidden) return { id: row.id, hidden: true, replies: row.replies || 0, created: row.created, seq: row.seq ?? undefined };
   const v = {
     id: row.id, nick: row.uid === owner ? OWNER_NICK : (row.nick || "회원"), owner: row.uid === owner || undefined,
+    ava: row.uid === owner ? undefined : (row.ava || undefined),   // 프로필 그림(없으면 화면이 별명으로 정함)
     text: row.text, created: row.created, up: row.up, down: row.down,
   };
   if (row.edited) v.edited = row.edited;   // 화면 = 날짜 옆 작은 회색 `수정됨`
@@ -162,7 +169,7 @@ function view(row, owner) {
   if (row.where_url) v.where = { url: row.where_url, label: row.where_label || "" };
   return v;
 }
-const SEL = "SELECT i.*, u.nick FROM items i LEFT JOIN users u ON u.uid = i.uid";
+const SEL = "SELECT i.*, u.nick, u.ava FROM items i LEFT JOIN users u ON u.uid = i.uid";
 
 async function put(env, path, data) {
   await env.FILES.put(path, JSON.stringify(data), { httpMetadata: FILE_HEAD });
@@ -191,9 +198,16 @@ async function writeThread(env, key, postId) {
   const reps = (await env.DB.prepare(`${SEL} WHERE i.parent = ? AND i.kind = 'reply' AND i.deleted = 0 ORDER BY i.created`).bind(postId).all()).results;
   await put(env, `v1/${key}/t/${postId}.json`, { v: 1, key, post: view(post, env.OWNER_UID), replies: reps.map((r) => view(r, env.OWNER_UID)), updated: Date.now() });
 }
-// 글 하나가 바뀌면: 목록 · 그 글의 묶음 · 그 글 화면
+// 날마다 새 글(시황 · 리포트) = 같은 종류의 글이 있는 날짜 목록(최신이 앞) — 오늘 글 댓글 끝에서 `11.26 증시 시황 댓글 보기` 로 이어 볼 때 쓴다
+async function writeDays(env, key) {
+  const m = DAY_KEY_RE.exec(key);
+  if (!m) return;
+  const rows = (await env.DB.prepare("SELECT key, posts FROM places WHERE key LIKE ? AND posts > 0 ORDER BY key DESC LIMIT 400").bind(`${m[1]}-%`).all()).results;
+  await put(env, `v1/${m[1]}/days.json`, { v: 1, kind: m[1], days: rows.filter((r) => DAY_KEY_RE.test(r.key)).map((r) => ({ date: r.key.slice(m[1].length + 1), posts: r.posts })), updated: Date.now() });
+}
+// 글 하나가 바뀌면: 목록 · 그 글의 묶음 · 그 글 화면 (+ 날짜 목록)
 async function refresh(env, post) {
-  await Promise.all([writeIndex(env, post.key), writeChunk(env, post.key, post.seq), writeThread(env, post.key, post.id)]);
+  await Promise.all([writeIndex(env, post.key), writeChunk(env, post.key, post.seq), writeThread(env, post.key, post.id), writeDays(env, post.key)]);
 }
 async function postOf(env, item) {
   return item.kind === "post" ? item : await env.DB.prepare("SELECT * FROM items WHERE id = ?").bind(item.parent).first();
@@ -277,9 +291,9 @@ async function react(env, uid, now, b) {
 async function report(env, uid, now, b) {
   const item = await env.DB.prepare("SELECT * FROM items WHERE id = ?").bind(idOk(b.item)).first();
   if (!item || item.deleted) fail(404, "gone", "없는 글입니다.");
-  if (!REASONS.includes(b.why)) fail(400, "why", "신고 이유를 골라 주세요.");
+  const why = b.why == null ? "etc" : (REASONS.includes(b.why) ? b.why : fail(400, "why", "신고 이유가 틀렸습니다."));   // 11-28 시안 C = 이유 고르기 없음
   if (item.uid === uid) fail(400, "self", "내 글은 신고할 수 없습니다.");
-  const r = await env.DB.prepare("INSERT INTO reports (item, uid, why, created) VALUES (?, ?, ?, ?) ON CONFLICT DO NOTHING").bind(item.id, uid, b.why, now).run();
+  const r = await env.DB.prepare("INSERT INTO reports (item, uid, why, created) VALUES (?, ?, ?, ?) ON CONFLICT DO NOTHING").bind(item.id, uid, why, now).run();
   if (!r.meta.changes) fail(409, "same", "이미 신고했습니다.");
   const n = (await env.DB.prepare("SELECT COUNT(*) AS n FROM reports WHERE item = ?").bind(item.id).first()).n;
   let hidden = !!item.hidden;
@@ -335,7 +349,7 @@ async function leave(env, uid) {
     env.DB.prepare("UPDATE items SET deleted = 1, text = '', title = NULL, sym = NULL WHERE uid = ? AND deleted = 0").bind(uid),
     env.DB.prepare("DELETE FROM reacts WHERE uid = ?").bind(uid),
     env.DB.prepare("DELETE FROM nicks WHERE uid = ?").bind(uid),
-    env.DB.prepare("UPDATE users SET nick = NULL, intro = '', nick_at = NULL WHERE uid = ?").bind(uid),
+    env.DB.prepare("UPDATE users SET nick = NULL, intro = '', nick_at = NULL, ava = NULL WHERE uid = ?").bind(uid),
   ]);
   return { left: true, pending: await drain(env, DRAIN) };
 }
@@ -382,13 +396,15 @@ async function setProfile(env, uid, now, b) {
     st.push(env.DB.prepare("INSERT INTO nicks (nick, uid) VALUES (?, ?)").bind(nick.toLowerCase(), uid));
     st.push(env.DB.prepare("UPDATE users SET nick = ?, nick_at = ? WHERE uid = ?").bind(nick, now, uid));
   }
+  const avaChanged = b.ava !== undefined && b.ava !== (u.ava || null);
+  if (avaChanged) st.push(env.DB.prepare("UPDATE users SET ava = ? WHERE uid = ?").bind(b.ava === null ? null : (AVA_RE.test(b.ava) ? b.ava : fail(400, "ava", "고를 수 없는 그림입니다.")), uid));
   if (b.intro !== undefined) st.push(env.DB.prepare("UPDATE users SET intro = ? WHERE uid = ?").bind(clean(str(b.intro, "소개", 0, 100)), uid));
   try { await env.DB.batch(st); } catch (e) {
     if (/UNIQUE/i.test(String(e))) fail(409, "taken", "이미 쓰는 분이 있는 별명입니다.");
     throw e;
   }
   // 별명이 바뀌면 그 사람이 글을 쓴 자리 목록 · 글 화면에 새 별명이 보이게 다시 만든다
-  if (nick !== u.nick && u.nick) {
+  if ((nick !== u.nick && u.nick) || avaChanged) {
     const posts = (await env.DB.prepare(
       "SELECT DISTINCT p.id, p.key, p.seq, p.kind FROM items i JOIN items p ON p.id = CASE WHEN i.kind = 'post' THEN i.id ELSE i.parent END WHERE i.uid = ? AND i.deleted = 0 ORDER BY i.created DESC LIMIT 200"
     ).bind(uid).all()).results;
@@ -401,7 +417,7 @@ async function me(env, uid, now, key) {
   const u = (await userRow(env, uid)) || {};
   const d = kstDay(now);
   const out = {
-    uid, nick: uid === env.OWNER_UID ? OWNER_NICK : (u.nick || null), intro: u.intro || "", owner: uid === env.OWNER_UID || undefined,
+    uid, nick: uid === env.OWNER_UID ? OWNER_NICK : (u.nick || null), intro: u.intro || "", ava: u.ava || null, owner: uid === env.OWNER_UID || undefined,
     banned: !!u.banned, suspended_until: u.ban_until > now ? u.ban_until : null, warns: u.warns || 0, nick_change_at: u.nick_at ? u.nick_at + NICK_DAYS * DAY : null,
     left: { writes: u.day === d ? Math.max(0, LIMIT_WRITES - u.n) : LIMIT_WRITES, reacts: u.rday === d ? Math.max(0, LIMIT_REACTS - u.rn) : LIMIT_REACTS },
   };
@@ -414,7 +430,7 @@ async function me(env, uid, now, key) {
 }
 async function myItems(env, uid, before) {
   const rows = (await env.DB.prepare(
-    "SELECT id, key, title, replies, created, where_label FROM items WHERE uid = ? AND kind = 'post' AND deleted = 0 AND created < ? ORDER BY created DESC LIMIT 20"
+    "SELECT id, key, title, replies, up, down, edited, created, where_label FROM items WHERE uid = ? AND kind = 'post' AND deleted = 0 AND created < ? ORDER BY created DESC LIMIT 20"
   ).bind(uid, before || 9e15).all()).results;
   return { items: rows };
 }
