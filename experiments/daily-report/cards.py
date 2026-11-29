@@ -61,9 +61,13 @@ ROW_TIGHT_PAD = 4    # 묶음 안 수치 줄 위아래 (선 없음)
 ROW_GROUP_GAP = 16   # 묶음 머리 줄 위 여백 — 묶음 사이
 
 
-def question_card(title, state, theme, color, lines, tip="", fold=True, opened=False):
+def question_card(title, state, theme, color, lines, tip="", fold=True, opened=False, row_small=False, val_w=0, sent_bold=True):
     """질문 카드 — 첫 줄 질문 · 오른쪽 답(상태), 펼치면 쉬운 말 · 근거 줄 · 그래프.
-    lines 항목: (글, "plain") 쉬운 말 · ("row", 이름, 값, 뜻) 근거 줄 · (html, "html") 그래프 · (글, "note") 안내 · 글 = 점 글머리표."""
+    lines 항목: (글, "plain") 쉬운 말 · ("row", 이름, 값, 뜻) 근거 줄 · (html, "html") 그래프 · (글, "note") 안내 · 글 = 점 글머리표.
+    row_small = 근거 줄을 업계상황 탭 글자로(이름 · 값 15/23 · 뜻 13/19, 가이드라인 7-1) · val_w = 값 칸 고정 폭(px, 왼쪽 글이 값 칸으로 들어오지 않게)
+    · sent_bold = 펼친 문장의 증감 숫자 굵게(끄면 색만 — 시장 상태판)."""
+    r_fs, r_lh, n_fs, n_lh = ("15px", "23px", "13px", "19px") if row_small else (dk.EMPH_Q, dk.LH_EMPH_Q, dk.TINY, "20px")
+    v_flex = f"flex:0 0 {val_w}px;" if val_w else "flex:none;"
     bg, bd = CARD_DIR[theme]
     if theme == "neutral" and color in (dk.MUTED, "#999", "#9CA3AF"):   # 회색 카드 답 = 검정
         color = "#111"
@@ -83,22 +87,22 @@ def question_card(title, state, theme, color, lines, tip="", fold=True, opened=F
             val = value if str(value).startswith("<span") else dk.tint(esc(value))   # 이미 색 · 줄바꿈을 입힌 값(HTML)은 그대로 (2026-11-07 P330)
             nm = name if str(name).startswith("<span") else esc(name)   # 이름도 HTML 이면 그대로 — 라벨을 붙인 이름 (2026-11-08 인물 발언 `반도체 ▼ 부정`)
             fits = _est_w(name, 17) + _est_w(f"({note})", 14) + _est_w(value, 17) <= INLINE_W
-            nt = f'<span style="display:block;margin-top:2px;font-size:{dk.TINY};line-height:20px;color:{NOTE};white-space:normal;">{dk.tint(esc(note))}</span>' if note else ""
+            nt = f'<span style="display:block;margin-top:2px;font-size:{n_fs};line-height:{n_lh};color:{NOTE};white-space:normal;">{dk.tint(esc(note))}</span>' if note else ""
             if note and fits:
-                return (f'<li style="list-style:none;margin:{mt} 0 0;padding:{pad};border-top:1px solid {bd_line};font-size:{dk.EMPH_Q};line-height:{dk.LH_EMPH_Q};">'
+                return (f'<li style="list-style:none;margin:{mt} 0 0;padding:{pad};border-top:1px solid {bd_line};font-size:{r_fs};line-height:{r_lh};">'
                         f'<span style="display:flex;justify-content:space-between;align-items:center;gap:12px;">'
-                        f'<span style="flex:none;white-space:nowrap;color:#111;">{nm} <span style="font-size:{dk.TINY};color:{NOTE};">({dk.tint(esc(note))})</span></span>'
-                        f'<span style="flex:none;text-align:right;font-weight:{dk.STATE_VAL_W};white-space:nowrap;">{val}</span></span></li>')
-            return (f'<li style="list-style:none;margin:{mt} 0 0;padding:{pad};border-top:1px solid {bd_line};font-size:{dk.EMPH_Q};line-height:{dk.LH_EMPH_Q};">'
+                        f'<span style="flex:none;white-space:nowrap;color:#111;">{nm} <span style="font-size:{n_fs};color:{NOTE};">({dk.tint(esc(note))})</span></span>'
+                        f'<span style="{v_flex}text-align:right;font-weight:{dk.STATE_VAL_W};white-space:nowrap;">{val}</span></span></li>')
+            return (f'<li style="list-style:none;margin:{mt} 0 0;padding:{pad};border-top:1px solid {bd_line};font-size:{r_fs};line-height:{r_lh};">'
                     f'<span style="display:flex;justify-content:space-between;align-items:center;gap:12px;">'
                     f'<span style="flex:1 1 auto;min-width:0;color:#111;"><span style="white-space:nowrap;">{nm}</span>{nt}</span>'
-                    f'<span style="flex:none;text-align:right;font-weight:{dk.STATE_VAL_W};word-break:keep-all;">{val}</span></span></li>')
+                    f'<span style="{v_flex}text-align:right;font-weight:{dk.STATE_VAL_W};word-break:keep-all;">{val}</span></span></li>')
         if kind == "html":
             return f'<li style="list-style:none;margin:6px 0 12px;">{text}</li>'
         if kind == "rich":   # plain 과 같은 모양, 글은 이미 만든 HTML (강조 숫자 — 한국 증시 리포트 주식 비중, 2026-11-05 M69)
             return f'<li {dk.SENT_ATTR} style="list-style:none;margin:{dk.SENT_TOP}px 0 17px;font-weight:400;color:#111;font-size:{dk.STATE_SENT_FS};line-height:{dk.LH_EMPH};word-break:keep-all;">{dk.bold_pct(text)}</li>'
         if kind == "plain":   # 펼친 설명 문장 18/32 · 증감 숫자 굵게 — 종목 페이지 _state_card 와 같게 (P132 · P279, 2026-11-07)
-            return f'<li {dk.SENT_ATTR} style="list-style:none;margin:{dk.SENT_TOP}px 0 17px;font-weight:400;color:#111;font-size:{dk.STATE_SENT_FS};line-height:{dk.LH_EMPH};word-break:keep-all;">{dk.bold_pct(dk.tint(esc(text)))}</li>'
+            return f'<li {dk.SENT_ATTR} style="list-style:none;margin:{dk.SENT_TOP}px 0 17px;font-weight:400;color:#111;font-size:{dk.STATE_SENT_FS};line-height:{dk.LH_EMPH};word-break:keep-all;">{(dk.bold_pct if sent_bold else str)(dk.tint(esc(text)))}</li>'
         if kind == "note":   # 늘 같은 안내 = 작은 회색 14/20 (P67 · 0절, 옛 19/32 점 줄)
             return f'<li data-note="1" style="list-style:none;margin:0 0 12px;font-size:{dk.TINY};line-height:20px;color:{NOTE};word-break:keep-all;">{dk.tint(esc(text))}</li>'
         col = "#111"

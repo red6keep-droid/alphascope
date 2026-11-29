@@ -257,6 +257,15 @@ def main():
         INPUT_PATH, REPORT_PATH, OUTPUT_DIR, cover_url=cover_url, analysis_path=analysis_path
     )
 
+    try:   # 시장 상태판 기록 한 줄 — 본문을 만들며 계산한 값(같은 실행 캐시). 범위가 바뀐 날을 찾는 데 쓴다
+        import market_state
+        _ms = market_state.record("us")
+        if _ms:
+            record_store.append(os.path.join(OUTPUT_DIR, "state"), "verdicts", [{"date": input_data["date"], "as_of": _ms["as_of"], "source": "daily",
+                                                                             "id": "market_state:us", "kind": "market_state", **_ms}])
+    except Exception as e:  # noqa: BLE001
+        print(f"::warning::시장 상태판 기록 실패 (게시는 계속): {e!r}")
+
     title = report_title.daily_title(input_data["date"])
     print(f"제목: {title}")
 

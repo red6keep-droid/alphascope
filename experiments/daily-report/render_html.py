@@ -25,6 +25,7 @@ import market as mk  # noqa: E402  — 시장 탭 질문 카드 8개
 import datetime  # noqa: E402
 import media_feed  # noqa: E402  — 방송 줄
 import kr_news  # noqa: E402  — 한국장 탭 `한국장에 영향을 줄 만한 소식` (미디어 데일리 뒤에 이 칸만 갱신)
+import market_state as MS  # noqa: E402  — 오늘 탭 끝 `큰 흐름` 시장 상태판 (2026-11-29)
 import news_pick  # noqa: E402  — 뉴스 묶기 · 꼭 볼 뉴스 · 팝업 재료 (2026-11-05 batch 8)
 
 MEDIA_SHOWN = 5    # 뉴스 구획 끝의 방송 줄 — 앞 5건만 펼쳐 두고 나머지는 `방송 n건 더 보기` 접기
@@ -862,6 +863,8 @@ def build_body(input_data, report, cover_url=None, analysis=None, output_dir=Non
     base = mk.base_cards(a, input_data.get("macro") or {}, input_data.get("cftc"))
     if base:
         parts.append(dk.section("시장 환경", grid(base), tab=TAB_TODAY))   # 옛 `시장 바탕`
+    spx = indices.get("sp500") or {}
+    parts.append(MS.section("us", spx.get("price"), a.get("as_of"), tab=TAB_TODAY))   # 오늘 탭 맨 끝 = 큰 흐름(고점에서 얼마나 내려왔나), 못 받으면 빈 칸
     parts += [
         # 뉴스 = 오늘 옆 탭. 탭 이름과 같은 제목 `뉴스` 는 테마가 숨긴다. 읽는 법 툴팁 삭제 (같은 날)
         dk.keep_tone(dk.section("뉴스", sec_news(input_data, report, analysis), tab=TAB_NEWS)),   # 뉴스는 헤드라인체 그대로

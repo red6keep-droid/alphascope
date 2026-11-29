@@ -2277,7 +2277,7 @@ def trend_card(title, labels, series, fmt, legend_note="", height=TREND_H, bare=
         dot = "" if cmp(kind) or not sparse else f'<circle cx="9" cy="5" r="3" fill="#fff" stroke="{col}" stroke-width="2"/>'
         line = (f'<svg width="18" height="10" aria-hidden="true"><line x1="1" x2="17" y1="5" y2="5" stroke="{col}" stroke-width="{1 if cmp(kind) else 2}"'
                 + (' stroke-dasharray="4 3"' if dashed(kind) else "") + f' stroke-linecap="round"/>{dot}</svg>')
-        chips += f'<span style="display:inline-flex;align-items:center;gap:5px;white-space:nowrap;">{line}{esc(name)}</span>'
+        chips += f'<span style="display:inline-flex;align-items:center;gap:5px;white-space:nowrap;">{line}<span>{esc(name)}</span></span>'   # 이름은 한 덩어리 — 숫자 앞 − 가 그린 줄(MINUS_BAR)로 바뀌어도 flex 칸 사이 5px 가 끼지 않게'
     if legend_note:
         chips += f'<span style="white-space:nowrap;">{esc(legend_note)}</span>'
     top_row = (f'<span data-chart-top="1" style="display:flex;flex-wrap:{"nowrap" if legend_plain else "wrap"};justify-content:space-between;align-items:center;column-gap:12px;font-size:{LEGEND_FS};line-height:{LH_CARD};color:{NOTE};'

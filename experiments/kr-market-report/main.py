@@ -31,6 +31,9 @@ _dk, R = RK._dk, RK.R
 _spec = importlib.util.spec_from_file_location("daily_cards", os.path.join(_HERE, "..", "daily-report", "cards.py"))
 C = importlib.util.module_from_spec(_spec)   # 데일리 cards.py — 같은 이름 모듈(render_html 등)이 겹쳐 경로로 읽는다
 _spec.loader.exec_module(C)
+sys.modules["daily_cards"] = C   # 시장 상태판(market_state)이 같은 모듈을 쓴다
+sys.path.insert(0, os.path.join(_HERE, ".."))
+import market_state as MS  # noqa: E402 — 오늘 탭 끝 `큰 흐름` 시장 상태판 (2026-11-29)
 _spec = importlib.util.spec_from_file_location("chart_spx", os.path.join(_HERE, "..", "daily-report", "chart_spx.py"))
 CS = importlib.util.module_from_spec(_spec)   # 데일리 S&P 500 그래프 — 같은 모양으로 코스피
 _spec.loader.exec_module(CS)
@@ -1775,7 +1778,8 @@ def body(r):
         index_strip(r),   # 지수 가로 카드 = 오늘 탭 바로 아래, 막대 그래프 위
         head_chart(r),   # 제목 글자 없이 그래프만
         lead(r),   # 한 줄 결론(AI, 하루 1회 · 실패면 파이썬) + 해설 문단 (P447)
-        _dk.section(TAB_TODAY, C.cards_grid(open_card(r) + mood_card(r) + index_tech_card(r)), tab=TAB_TODAY),   # `평소와 달랐나?` 는 분위기 카드 안으로 (P448) · 기술지표 카드 (P449)
+        _dk.section(TAB_TODAY, C.cards_grid(open_card(r) + mood_card(r) + index_tech_card(r)), tab=TAB_TODAY),
+        MS.section("kr", r["idx"][U.BENCH]["close"], r["day"], tab=TAB_TODAY),   # 오늘 탭 맨 끝 = 큰 흐름(고점에서 얼마나 내려왔나), 못 받으면 빈 칸   # `평소와 달랐나?` 는 분위기 카드 안으로 (P448) · 기술지표 카드 (P449)
         news_section(),   # 뉴스 탭 = 오늘 바로 다음 (미국과 같은 자리, M81)
         _dk.section(TAB_STOCKS, C.cards_grid(group_section(r) + sector_card(r) + mega_card(r) + (mega_sample(r) if MOCK_SAMPLE else "") + notable_card(r)), tab=TAB_STOCKS),   # 미국 종목 카드처럼 질문 카드 6개, 테마가 먼저 (M46 · M84)
         flow_tab(r),
@@ -1844,6 +1848,7 @@ if __name__ == "__main__":
         f.write(html)
     with open(os.path.join(OUT, "meta.json"), "w", encoding="utf-8") as f:   # 게시 단계(publish_report.py)가 읽는다
         json.dump({"day": r["day"], "title": title(r["day"])}, f, ensure_ascii=False)
+    r["market_state"] = MS.record("kr")   # 시장 상태판 그날 값 — record_day 가 같이 남긴다(범위가 바뀐 날을 찾는 데)
     record_day(r)   # 한국 시장 그날 상태 기록 — 본문을 만든 뒤(한 줄 결론 캐시가 채워진 뒤) (2026-11-24)
     MOCK_SAMPLE = True   # 목업에만 두 종목 예시 (M85) — 블로그 본문(report_body.html)은 위에서 이미 씀
     mock_html = body(r)

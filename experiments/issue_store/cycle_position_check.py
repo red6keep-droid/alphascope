@@ -34,43 +34,8 @@ POS = ["상승", "하락", "안정", "회복"]
 rng = np.random.default_rng(20261128)
 
 
-def positions(c, vix, confirm=1, line=0.10):
-    """confirm = 10% 선을 며칠 이어서 넘어야 자리를 바꾸나(들어갈 때 · 나올 때 같게). 1 = 검증 V8 그대로(하루),
-    3 = 상태판 규칙(하루짜리 출렁임에 자리가 바뀌지 않게). line = 고점에서 얼마나 아래를 선으로 보나(기본 0.10 = 검증 V8 그대로,
-    상태판은 시장마다 `거래일 셋 중 둘이 그 안에 있는 선` — 코스피 0.20)."""
-    v = c.values
-    vx = vix.reindex(c.index).ffill(limit=5).values
-    out = np.empty(len(v), dtype=object)
-    peak = v[0]
-    below, cnt = False, 0
-    low = low_i = None
-    for i, x in enumerate(v):
-        peak = max(peak, x)
-        under = x < peak * (1 - line)
-        if under != below:
-            cnt += 1
-            if cnt >= confirm:
-                below, cnt = under, 0
-                if below:   # 들어간 날까지 이어진 날들 중 최저가
-                    j = i - confirm + 1
-                    k = j + int(np.argmin(v[j:i + 1]))
-                    low, low_i = v[k], k
-                else:
-                    low = low_i = None
-        else:
-            cnt = 0
-        if not below:
-            out[i] = "상승"
-            continue
-        if x < low:
-            low, low_i = x, i
-        if x > low * 1.10:
-            out[i] = "회복"
-        elif i - low_i > 20 and not np.isnan(vx[i]) and vx[i] < 25:
-            out[i] = "안정"
-        else:
-            out[i] = "하락"
-    return pd.Series(out, c.index)
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
+from market_state import positions  # noqa: E402,F401 — 범위 판정은 시장 상태판과 한 벌 (experiments/market_state.py)
 
 
 def forward(c):
