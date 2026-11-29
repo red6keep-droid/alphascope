@@ -2156,7 +2156,10 @@ body, body * { word-break: normal !important; overflow-wrap: break-word !importa
 .cv-toast .tc:has(img[data-k="mid_clap"]){margin-left:-14px;}   /* 분석이 왼쪽 28 → 14 · 하락이는 그대로 */
 .cv-tdlg-wrap{position:fixed;inset:0;z-index:1090;}   /* 버튼 있는 알림창 = 누를 때까지 떠 있음 · 바깥을 누르면 닫힘(11-29) */
 .cv-tdlg-wrap[hidden]{display:none;}
-.cv-tdlg.cv-toast{text-align:left;}
+.cv-tdlg.cv-toast{text-align:left;padding:30px 47px 30px 40px;}   /* 로그인 창 = 위아래 30 · 좌우 +20(11-29) */
+.cv-tdlg.cv-toast{flex-wrap:wrap;}
+.cv-tdlg .tt{flex:1 1 0;min-width:0;}   /* 문장은 캐릭터 옆에 남고 길면 줄바꿈 */
+.cv-tdlg .cv-tbtns{flex:0 0 100%;margin-top:16px;}   /* 버튼 줄 = 캐릭터 · 문장 아래 창 전체 폭(작은 폰 360 에서 넘침 막기) */
 .cv-tbtns{display:flex;gap:8px;margin:12px 0 0;}
 .cv-tbtns button{flex:1;margin:0;padding:11px 14px;border-radius:8px;background:#fff;font:inherit;font-size:15px;line-height:22px;cursor:pointer;white-space:nowrap;}   /* 버튼 높이 46 — 누르기 쉽게(11-29) */
 .cv-tbtns .cv-tno{border:1px solid #E2E8F0;color:#6B7280;font-weight:400;}   /* 아니요 = 약하게 */

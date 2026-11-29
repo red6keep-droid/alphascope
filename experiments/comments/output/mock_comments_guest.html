@@ -2156,7 +2156,10 @@ body, body * { word-break: normal !important; overflow-wrap: break-word !importa
 .cv-toast .tc:has(img[data-k="mid_clap"]){margin-left:-14px;}   /* 분석이 왼쪽 28 → 14 · 하락이는 그대로 */
 .cv-tdlg-wrap{position:fixed;inset:0;z-index:1090;}   /* 버튼 있는 알림창 = 누를 때까지 떠 있음 · 바깥을 누르면 닫힘(11-29) */
 .cv-tdlg-wrap[hidden]{display:none;}
-.cv-tdlg.cv-toast{text-align:left;}
+.cv-tdlg.cv-toast{text-align:left;padding:30px 47px 30px 40px;}   /* 로그인 창 = 위아래 30 · 좌우 +20(11-29) */
+.cv-tdlg.cv-toast{flex-wrap:wrap;}
+.cv-tdlg .tt{flex:1 1 0;min-width:0;}   /* 문장은 캐릭터 옆에 남고 길면 줄바꿈 */
+.cv-tdlg .cv-tbtns{flex:0 0 100%;margin-top:16px;}   /* 버튼 줄 = 캐릭터 · 문장 아래 창 전체 폭(작은 폰 360 에서 넘침 막기) */
 .cv-tbtns{display:flex;gap:8px;margin:12px 0 0;}
 .cv-tbtns button{flex:1;margin:0;padding:11px 14px;border-radius:8px;background:#fff;font:inherit;font-size:15px;line-height:22px;cursor:pointer;white-space:nowrap;}   /* 버튼 높이 46 — 누르기 쉽게(11-29) */
 .cv-tbtns .cv-tno{border:1px solid #E2E8F0;color:#6B7280;font-weight:400;}   /* 아니요 = 약하게 */
@@ -6085,7 +6088,7 @@ window.addEventListener('load',function(){setTimeout(set,300);});})();</script><
           latest(a.getAttribute('data-latest')).then(go);
         }, true);
       })();
-      </script><button class="cv-fab" type="button" aria-label="글쓰기" data-guest><svg viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6"><path d="M10.5 2.5l3 3L6 13H3v-3z"/><path d="M9 14h4.5"/></svg></button><div class="cv-tdlg-wrap" data-win="login" hidden><div class="cv-toast cv-tdlg is-in ta-c" role="dialog" aria-modal="true" aria-label="로그인"><span class="tc"><img src="stickers/c_up_buy.webp" alt="" data-k="up_buy" width="68" height="68" style="width:68px;height:68px;"></span><span class="tt">로그인이 필요한 서비스입니다.<span class="cv-tbtns"><button class="cv-tno" type="button" data-win-close>아니요</button><button class="cv-yes cv-tyes" type="button" data-login-go>로그인하기</button></span></span></div></div><script>(function(){
+      </script><button class="cv-fab" type="button" aria-label="글쓰기" data-guest><svg viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6"><path d="M10.5 2.5l3 3L6 13H3v-3z"/><path d="M9 14h4.5"/></svg></button><div class="cv-tdlg-wrap" data-win="login" hidden><div class="cv-toast cv-tdlg is-in ta-c" role="dialog" aria-modal="true" aria-label="로그인"><span class="tc"><img src="stickers/c_up_buy.webp" alt="" data-k="up_buy" width="68" height="68" style="width:68px;height:68px;"></span><span class="tt">로그인이 필요한 서비스입니다.</span><span class="cv-tbtns"><button class="cv-tno" type="button" data-win-close>아니요</button><button class="cv-yes cv-tyes" type="button" data-login-go>로그인하기</button></span></div></div><script>(function(){
 var q=function(s,r){return (r||document).querySelector(s);},qa=function(s,r){return [].slice.call((r||document).querySelectorAll(s));};
 var BAD=/open\.kakao|t\.me\/|telegram|band\.us|텔레그램|오픈채팅|01[016789][- ]?\d{3,4}[- ]?\d{4}/i;
 var sec=q('#comments-mock'),tg=q('[data-cm-toggle]'),fab=q('.cv-fab');
