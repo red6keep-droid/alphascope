@@ -71,9 +71,10 @@ GAME = {"259960", "251270", "263750", "036570", "112040", "293490", "225570", "1
 ONLINE = {"AMZN", "EBAY"}   # 세부 업종 `종합 유통` 인 온라인 쇼핑 회사
 
 # 수집기 기사 분류 → 사진 분류
+# 11-29 사용자: 실적 = 가까이서 본 기업 빌딩(그래프는 실적이 나쁜 날 어긋남) · 인수합병 = 양복 악수 · 기업 빌딩 · 무역 = 컨테이너 있는 항구(배만 = 해운) · 환율 = 돈다발(동전 · 지폐 한 장 X)
 EVENT_CAT = {
     "CORP_EVENT": "인수합병", "AI_CAPEX": "AI 투자", "REGULATION": "소송", "CREDIT_BANKS": "은행", "TARIFF_TRADE": "무역",
-    "EARNINGS": "실적", "GROWTH_JOBS": "고용", "REAL_ESTATE": "부동산", "RATES_FED": "금리", "FX_GLOBAL": "환율",
+    "EARNINGS": "기업 건물", "GROWTH_JOBS": "고용", "REAL_ESTATE": "부동산", "RATES_FED": "금리", "FX_GLOBAL": "환율",
     "OIL_ENERGY": "석유", "FISCAL_POLITICS": "정치", "CRYPTO": "암호화폐", "INFLATION": "물가",
 }
 EVENT_WORD = [   # 제목 낱말 → 사건 분류(기사 분류보다 먼저)

@@ -192,6 +192,20 @@ BATCH_1129 = {
     },
 }
 
+# 11-29 밤 사용자 기준으로 다시: 무역 = 컨테이너 있는 항구 · 인수합병 = 양복 악수 · 기업 빌딩 · 실적 = 가까이서 본 기업 빌딩 · 환율 = 돈다발
+BATCH_1129B = {
+    "8_사건-분류": {
+        "무역": ["Busan port container terminal cranes", "부산항 컨테이너 터미널", "Busan New Port containers", "Incheon port container terminal", "container terminal stacked containers cranes", "container port gantry cranes"],
+        "인수합병": ["business handshake suits", "businessmen shaking hands", "handshake business suit closeup", "business people handshake office", "corporate handshake"],
+        "기업 건물": ["office building glass facade closeup", "corporate headquarters building entrance", "modern office building facade", "Seoul office building facade", "Gangnam office tower", "office tower facade looking up"],
+        "환율": ["stack of banknotes", "money bundles cash", "Korean won banknotes bundle", "5만원권", "돈다발", "US dollar banknote stacks", "cash bundles counting", "pile of banknotes"],
+    },
+    "4_정부-기관": {
+        "정부서울청사": ["Government Complex-Seoul building", "Government Complex Seoul exterior", "정부서울청사 본관", "Gwanghwamun Government Complex"],
+        "정부세종청사": ["Government Complex Sejong", "정부세종청사", "Sejong government complex aerial"],
+    },
+}
+
 
 try:
     import certifi
@@ -567,14 +581,14 @@ def main():
     ap.add_argument("--limit", type=int)
     ap.add_argument("--topics", help="쉼표로 주제 이름 — 그 주제만 다시 받아 후보를 더한다")
     ap.add_argument("--per", type=int, default=4, help="플리커 주제마다 최대 장수")
-    ap.add_argument("--batch", choices=["1129"], help="정해 둔 받기 묶음(공용 + 플리커)만")
+    ap.add_argument("--batch", choices=["1129", "1129b"], help="정해 둔 받기 묶음(공용 + 플리커)만")
     a = ap.parse_args()
     os.makedirs(OUT, exist_ok=True)
     stats = {}
     try:
         if a.batch:
             global TOPICS
-            TOPICS = BATCH_1129
+            TOPICS = BATCH_1129B if a.batch == "1129b" else BATCH_1129
             stats["주제"] = topics(per_query=3)
             stats["플리커"] = openverse(per_topic=a.per)
             return
