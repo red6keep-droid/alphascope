@@ -46,6 +46,8 @@ LIC_URL = {
     "CC BY 2.0": "https://creativecommons.org/licenses/by/2.0/",
     "CC0": "https://creativecommons.org/publicdomain/zero/1.0/",
     "KOGL Type 1": "https://www.kogl.or.kr/info/licenseType1.do",
+    "Unsplash License": "https://unsplash.com/license",          # 출처 표시 의무 없음 — 출처 줄 = 사이트 이름만이어도 됨(11-29)
+    "Pixabay License": "https://pixabay.com/service/license-summary/",
 }
 LIC_SHORT = {"Public domain": "퍼블릭 도메인", "KOGL Type 1": "공공누리 1유형", "Attribution": "저작자 표시"}
 
@@ -111,11 +113,11 @@ def build():
             w, h = shrink(f, dst)
         size += os.path.getsize(dst)
         group = os.path.dirname(rel)
-        sym = os.path.basename(rel).split("_")[0] if rel.startswith("1_기업-사진/") else ""
         lic = r["license"].strip()
+        sym = os.path.basename(rel).split("_")[0] if rel.startswith("1_기업-사진/") else ""
         out.append({
             "id": i, "group": group, "sym": sym, "w": w, "h": h,
-            "artist": clean_artist(r["artist"]),
+            "artist": clean_artist(r["artist"]) if r["artist"].strip() or not lic.startswith(("Unsplash", "Pixabay")) else "",
             "license": LIC_SHORT.get(lic, lic),
             "license_url": LIC_URL.get(lic, r["source"]),   # 조건 주소가 없는 것(퍼블릭 도메인 · 저작자 표시)은 원본 페이지
             "source": r["source"],

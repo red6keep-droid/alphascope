@@ -276,6 +276,13 @@ def figure(pick, logo_html=None):
                 f'<img src="{p["url"]}" alt="AI 생성 이미지: {_h.escape(p["title"])}" width="{p["w"]}" height="{p["h"]}" loading="eager" '
                 f'style="display:block;width:100%;height:200px;object-fit:cover;{pos}border-radius:10px;">{chip}</div>'
                 f'<figcaption style="margin:6px 0 0;font-size:11px;line-height:16px;color:#9CA3AF;text-align:right;">AI 생성 이미지</figcaption></figure>')
+    if not p["artist"]:   # Unsplash · Pixabay = 출처 표시 의무 없음 → 사이트 이름만(11-29 사용자)
+        site = p["license"].replace(" License", "")
+        return (f'<figure data-news-photo="{p["id"]}" style="margin:0 0 26px;"><div style="position:relative;">'
+                f'<img src="{p["url"]}" alt="자료 사진" width="{p["w"]}" height="{p["h"]}" loading="eager" '
+                f'style="display:block;width:100%;height:200px;object-fit:cover;{pos}border-radius:10px;">{chip}</div>'
+                f'<figcaption style="margin:6px 0 0;font-size:11px;line-height:16px;color:#9CA3AF;text-align:right;">자료 사진 · '
+                f'<a href="{_h.escape(p["source"] or p["license_url"])}" {a} rel="nofollow noopener" target="_blank">{_h.escape(site)}</a></figcaption></figure>')
     cap = (f'자료 사진 · <a href="{_h.escape(p["source"])}" {a} rel="nofollow noopener" target="_blank">{_h.escape(p["artist"])}</a>'
            f' · <a href="{_h.escape(p["license_url"])}" {a} rel="nofollow noopener" target="_blank">{_h.escape(p["license"])}</a>'
            + (" · 일부 자름" if p.get("crop") else ""))
