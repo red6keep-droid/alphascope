@@ -2159,11 +2159,15 @@ body, body * { word-break: normal !important; overflow-wrap: break-word !importa
 .cv-tdlg.cv-toast{text-align:left;padding:30px 47px 30px 40px;}   /* 로그인 창 = 위아래 30 · 좌우 +20(11-29) */
 .cv-tdlg.cv-toast{flex-wrap:wrap;}
 .cv-tdlg .tt{flex:1 1 0;min-width:0;}   /* 문장은 캐릭터 옆에 남고 길면 줄바꿈 */
-.cv-tdlg .cv-tbtns{flex:0 0 100%;margin-top:16px;}   /* 버튼 줄 = 캐릭터 · 문장 아래 창 전체 폭(작은 폰 360 에서 넘침 막기) */
+.cv-tdlg .cv-tbtns{flex:0 0 100%;margin-top:16px;}
+.cv-tdlg.tdv-one{padding-left:20px;padding-right:20px;}.cv-tdlg.tdv-one .tt{white-space:nowrap;}   /* 시안 배치 1 — 좌우 20 으로 390 에서 한 줄 */
+.cv-tdlg.tdv-mid{justify-content:center;padding-left:40px;padding-right:40px;}.cv-tdlg.tdv-mid .tt{flex:0 1 auto;max-width:calc(100% - 78px);}   /* 시안 배치 2 — 캐릭터 · 문장 묶음을 가운데 */
+.cv-tdlg.tbA .cv-tyes,.cv-tdlg.tbB .cv-tyes{padding:11px 14px 11px 15px;border-width:1px;}   /* 1px 꼴 · 왼쪽 +1(`기` 오른쪽 빈 곳 맞춤) */
+.cv-tdlg.tbB .cv-tno{background:#F3F4F6;border-color:#F3F4F6;}   /* 버튼 줄 = 캐릭터 · 문장 아래 창 전체 폭(작은 폰 360 에서 넘침 막기) */
 .cv-tbtns{display:flex;gap:8px;margin:12px 0 0;}
 .cv-tbtns button{flex:1;margin:0;padding:11px 14px;border-radius:8px;background:#fff;font:inherit;font-size:15px;line-height:22px;cursor:pointer;white-space:nowrap;}   /* 버튼 높이 46 — 누르기 쉽게(11-29) */
 .cv-tbtns .cv-tno{border:1px solid #E2E8F0;color:#6B7280;font-weight:400;}   /* 아니요 = 약하게 */
-.cv-tbtns .cv-tyes{padding:10px 13px;border:2px solid #111;color:#111;font-weight:700;}   /* 실행 = 진하게(2px · 굵게) */
+.cv-tbtns .cv-tyes{padding:10px 13px 10px 14px;border:2px solid #111;color:#111;font-weight:700;}   /* 왼쪽 +1 = `기` 오른쪽 빈 곳 1px 맞춤(11-29 실측 좌 24.3 · 우 25.3) */   /* 실행 = 진하게(2px · 굵게) */
 .cv-tbtns button:focus:not(:focus-visible){outline:none;}   /* 열릴 때 자동 포커스의 파란 테두리 숨김(키보드로 옮길 때만 보임) */
 .cv-toast .tt a{margin-left:10px;color:#7C3AED;font-weight:700;text-decoration:none;white-space:nowrap;}
 .comments .cv-text{margin:4px 0 0;font-size:16px;line-height:26px;color:#333;white-space:pre-wrap;word-break:keep-all;overflow-wrap:anywhere;}

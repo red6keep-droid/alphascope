@@ -171,11 +171,15 @@ CSS = """<style>
 .cv-tdlg.cv-toast{text-align:left;padding:30px 47px 30px 40px;}   /* 로그인 창 = 위아래 30 · 좌우 +20(11-29) */
 .cv-tdlg.cv-toast{flex-wrap:wrap;}
 .cv-tdlg .tt{flex:1 1 0;min-width:0;}   /* 문장은 캐릭터 옆에 남고 길면 줄바꿈 */
-.cv-tdlg .cv-tbtns{flex:0 0 100%;margin-top:16px;}   /* 버튼 줄 = 캐릭터 · 문장 아래 창 전체 폭(작은 폰 360 에서 넘침 막기) */
+.cv-tdlg .cv-tbtns{flex:0 0 100%;margin-top:16px;}
+.cv-tdlg.tdv-one{padding-left:20px;padding-right:20px;}.cv-tdlg.tdv-one .tt{white-space:nowrap;}   /* 시안 배치 1 — 좌우 20 으로 390 에서 한 줄 */
+.cv-tdlg.tdv-mid{justify-content:center;padding-left:40px;padding-right:40px;}.cv-tdlg.tdv-mid .tt{flex:0 1 auto;max-width:calc(100% - 78px);}   /* 시안 배치 2 — 캐릭터 · 문장 묶음을 가운데 */
+.cv-tdlg.tbA .cv-tyes,.cv-tdlg.tbB .cv-tyes{padding:11px 14px 11px 15px;border-width:1px;}   /* 1px 꼴 · 왼쪽 +1(`기` 오른쪽 빈 곳 맞춤) */
+.cv-tdlg.tbB .cv-tno{background:#F3F4F6;border-color:#F3F4F6;}   /* 버튼 줄 = 캐릭터 · 문장 아래 창 전체 폭(작은 폰 360 에서 넘침 막기) */
 .cv-tbtns{display:flex;gap:8px;margin:12px 0 0;}
 .cv-tbtns button{flex:1;margin:0;padding:11px 14px;border-radius:8px;background:#fff;font:inherit;font-size:15px;line-height:22px;cursor:pointer;white-space:nowrap;}   /* 버튼 높이 46 — 누르기 쉽게(11-29) */
 .cv-tbtns .cv-tno{border:1px solid #E2E8F0;color:#6B7280;font-weight:400;}   /* 아니요 = 약하게 */
-.cv-tbtns .cv-tyes{padding:10px 13px;border:2px solid #111;color:#111;font-weight:700;}   /* 실행 = 진하게(2px · 굵게) */
+.cv-tbtns .cv-tyes{padding:10px 13px 10px 14px;border:2px solid #111;color:#111;font-weight:700;}   /* 왼쪽 +1 = `기` 오른쪽 빈 곳 1px 맞춤(11-29 실측 좌 24.3 · 우 25.3) */   /* 실행 = 진하게(2px · 굵게) */
 .cv-tbtns button:focus:not(:focus-visible){outline:none;}   /* 열릴 때 자동 포커스의 파란 테두리 숨김(키보드로 옮길 때만 보임) */
 .cv-toast .tt a{margin-left:10px;color:#7C3AED;font-weight:700;text-decoration:none;white-space:nowrap;}
 .comments .cv-text{margin:4px 0 0;font-size:16px;line-height:26px;color:#333;white-space:pre-wrap;word-break:keep-all;overflow-wrap:anywhere;}
@@ -1067,10 +1071,15 @@ def toast_gallery():
         rows += (f'<section class="tg-item"><div class="tg-h"><b>{kind}</b><span>{esc(where)}</span></div>'
                  + "".join(f'<div class="tg-w"><small>{w}</small><div class="{cls}" style="max-width:{w - 64}px;">{inner}</div></div>' for w in (390, 360))
                  + '</section>')
-    rows += ('<section class="tg-item"><div class="tg-h"><b>안내 · 버튼</b><span>로그인 전 연필 · 답글 칸 · 점 세 개 (누를 때까지 떠 있음)</span></div>'
-             + "".join(f'<div class="tg-w"><small>{w}</small><div class="cv-toast cv-tdlg" style="max-width:{w - 64}px;"><span class="tc"><img src="stickers/c_up_buy.webp" alt="" data-k="up_buy" width="68" height="68" style="width:68px;height:68px;"></span>'
-                       '<span class="tt">로그인이 필요한 서비스입니다.</span><span class="cv-tbtns"><button class="cv-tno" type="button">아니요</button><button class="cv-tyes" type="button">로그인하기</button></span></div></div>' for w in (390, 360))
-             + '</section>')
+    # 11-29 버튼 있는 알림창(로그인) 시안 — 모음 맨 위. 배치 1 = 한 줄(390 에서 `로그인이 필요한 서비스입니다.` 한 줄 · 좌우 20) · 배치 2 = 캐릭터 + 문장 묶음을 가운데
+    # × 버튼 A = 로그인하기 1px 진하게(굵게) · B = 아니요 회색 면 + 로그인하기 1px
+    cimg = '<span class="tc"><img src="stickers/c_up_buy.webp" alt="" data-k="up_buy" width="68" height="68" style="width:68px;height:68px;"></span>'
+    dl = ""
+    for lay, lname in (("tdv-one", "배치 1 — 한 줄"), ("tdv-mid", "배치 2 — 캐릭터 · 문장 묶음 가운데")):
+        for btn, bname in (("tbA", "버튼 A — 로그인하기 1px 진하게"), ("tbB", "버튼 B — 아니요 회색 면 · 로그인하기 1px")):
+            dl += (f'<div class="tg-w"><small>{lname} · {bname} · 390</small><div class="cv-toast cv-tdlg {lay} {btn}" style="max-width:326px;">{cimg}'
+                   '<span class="tt">로그인이 필요한 서비스입니다.</span><span class="cv-tbtns"><button class="cv-tno" type="button">아니요</button><button class="cv-tyes" type="button">로그인하기</button></span></div></div>')
+    login_sec = ('<section class="tg-item"><div class="tg-h"><b>시안</b><span>버튼 있는 알림창 — 로그인 (누를 때까지 떠 있음)</span></div>' + dl + '</section>')
     page = ('<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
             '<title>알림창 모음</title><style>body{margin:0;padding:20px 16px 80px;background:#F8FAFC;font-family:-apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;color:#111;}'
             'h1{margin:0 0 4px;font-size:22px;line-height:30px;}p.tg-sub{margin:0 0 20px;font-size:13px;line-height:19px;color:#6B7280;}'
@@ -1080,7 +1089,7 @@ def toast_gallery():
             + css + '\n.tg-w .cv-toast{position:static !important;transform:none !important;animation:none !important;margin:0 auto !important;}.tg-w .tt a.tg-go{display:flex;align-items:center;gap:2px;margin:4px 0 0;}.tg-w .tt a.tg-go svg{flex:none;}.tg-w .tt a.tg-btn{display:block;margin:12px 0 0;padding:10px 13px;border:2px solid #111;border-radius:8px;background:#fff;color:#111;font-size:15px;line-height:22px;text-align:center;}'
             
             '</style></head><body><script>addEventListener("load",function(){document.querySelectorAll(".cv-toast").forEach(function(t){var x=t.querySelector(".tt");if(x&&x.offsetHeight>26)t.classList.add("is-multi");});});</script><h1>알림창 모음</h1><p class="tg-sub">문장마다 아이폰 폭 390 · 작은 폰 폭 360 에서 실제 최대 폭(화면 − 64)으로 그림. 아래 넷은 블로그 관심 종목 알림(테마) — 캐릭터는 아직 이 목업에만.</p>'
-            + rows + '</body></html>')
+            + login_sec + rows + '</body></html>')   # 로그인 시안 = 맨 위(11-29)
     write_out("mock_comments_toasts.html", page)
 
 
