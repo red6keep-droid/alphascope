@@ -18,6 +18,7 @@
   mock_comments_thread-guest.html   글 화면 — 로그인 전
   mock_comments_first.html          처음 쓸 때 — 연필 버튼 → 프로필 만들기 창 → 운영 원칙 창 → 프로필 설정(추천 별명 · 소개)
   mock_comments_write.html          글쓰기 — 화면 전체(제목 · 스티커 · 종목 붙이기 · 내용), 예시로 채운 채 열림
+  mock_comments_write-notitle.html  글쓰기 — 제목 비운 채 등록하기를 누른 뒤(제목 칸 아래 빨간 안내)
   mock_comments_profile.html        내 프로필 — 별명 · 소개 · 내가 쓴 글
 스티커 = 주식 공부 캐릭터 컷(course/chars/c_*.webp → output/stickers/ 사본). 종목 카드 값은 예시.
 프로필 그림 = 사용자 그림 24종(동물 a01~a12 · 일반 p01~p12) — cut_avatars.py 가 output/avatars/ 에 자른다(2026-11-22, 수정 모음 P631).
@@ -551,6 +552,7 @@ TITLES = {   # 목업 목록에 보이는 이름
     "mock_comments_thread-guest.html": "댓글 글 화면 (로그인 전)",
     "mock_comments_first.html": "댓글 처음 쓸 때 · 프로필 만들기 · 운영 원칙",
     "mock_comments_write.html": "댓글 글쓰기 · 스티커 고르기 · 종목 붙이기",
+    "mock_comments_write-notitle.html": "댓글 글쓰기 — 제목 없이 등록하기를 눌렀을 때",
     "mock_comments_profile.html": "댓글 내 프로필",
     "mock_comments_characters.html": "Newfact 캐릭터 소개 — 10명 · 보는 칸 · 쓴 글 (댓글의 왕관 · 이름을 누르면 여기로)",
 }
@@ -955,7 +957,7 @@ function wtext(){var o='';wa.childNodes.forEach(function f(n){if(n.nodeType===3)
 if(wa){var chk=window.cvChk=function(){var t=wtext();q('[data-wcount]').textContent=t.length+' / 2000';ws.disabled=!t.trim();we.hidden=true;if(wt.value.trim())wte.hidden=true;};
 wt.addEventListener('input',chk);wa.addEventListener('input',chk);wa.addEventListener('paste',function(e){e.preventDefault();document.execCommand('insertText',false,(e.clipboardData||window.clipboardData).getData('text'));});
 ws.addEventListener('click',function(){if(!wt.value.trim()){wte.hidden=false;wt.focus();return;}if(BAD.test(wt.value+' '+wa.textContent)){we.hidden=false;return;}alert('목업: 등록하면 목록 맨 위에 바로 붙습니다.');});}
-var demo=document.body.getAttribute('data-demo');if(demo==='write'){openWin('write');wt.value='하이닉스 오늘 왜 이렇게 올랐나요';attach('sym',q('template[data-card="000660"]').innerHTML);wa.textContent='외국인이 많이 샀다던데 내일도 이어질지 궁금합니다 ';wrange=null;putStk('up_surprised');putStk('mid_question');wa.blur();chk();}
+var demo=document.body.getAttribute('data-demo');if(demo==='write-notitle'){openWin('write');wa.textContent='외국인이 많이 샀다던데 내일도 이어질지 궁금합니다 ';wrange=null;putStk('mid_question');wa.blur();chk();ws.click();wt.blur();}if(demo==='write'){openWin('write');wt.value='하이닉스 오늘 왜 이렇게 올랐나요';attach('sym',q('template[data-card="000660"]').innerHTML);wa.textContent='외국인이 많이 샀다던데 내일도 이어질지 궁금합니다 ';wrange=null;putStk('up_surprised');putStk('mid_question');wa.blur();chk();}
 })();</script>"""
 
 
@@ -1607,6 +1609,7 @@ def main():
     build("mock_comments_thread-guest.html", member=False, thread=True)
     build("mock_comments_first.html", first=True)
     build("mock_comments_write.html", demo="write")
+    build("mock_comments_write-notitle.html", demo="write-notitle")   # 제목 없이 등록하기 누른 뒤(11-29)
     build("mock_comments_profile.html", demo="profile")
     build_chars("mock_comments_characters.html")
     build_cc("mock_comments_cards.html", STOCK_BASE, STOCK_CMTS, STOCK_TOTAL, "mock_comments_page-stock.html")
