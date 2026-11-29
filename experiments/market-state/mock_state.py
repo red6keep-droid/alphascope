@@ -341,7 +341,48 @@ def main_card(mk, m, cr):
     return finish(no_bold_sentence(M.C.question_card("고점에서 얼마나 내려왔나?", ans, "negative" if big else "neutral", col, lines, tip=tip, opened=True)))
 
 
-def outside_card(mk, m, cr, wr, sec):
+def money_kr():
+    """한국 돈의 흐름 — 한국 증시 리포트 `증시에서 돈이 빠져나가나?` 와 같은 판정(analyze_kr.money_state, flows.json 그대로)."""
+    import json
+    sys.path.insert(0, os.path.join(ROOT, "experiments", "kr-stocks"))
+    import analyze_kr as AK
+    f = os.path.join(ROOT, "experiments", "kr-stocks", "data", "flows.json")
+    return AK.money_state(json.load(open(f, encoding="utf-8"))) if os.path.exists(f) else None
+
+
+def money_us():
+    """미국 돈의 흐름 — 미국 증시 리포트 `큰손은 주식 비중을 늘렸나?` 와 같은 값(CFTC S&P 500 선물, 화요일 기준 · 금요일 발표)."""
+    sys.path.insert(0, os.path.join(ROOT, "experiments", "daily-report"))
+    import collect_cftc
+    try:
+        return (collect_cftc.collect_cftc() or {}).get("sp500")
+    except Exception:
+        return None
+
+
+def money_row(mk, mn):
+    """두 시장 같은 줄 `돈의 흐름` — 값 = 그 리포트 카드의 답, 뜻 = 재료 값. 판정 축은 아님(거시 검증에서 길이를 못 가름) — 지금 값만."""
+    if not mn:
+        return None
+    if mk == "kr":
+        mo = f"{int(mn['month'][5:])}월"
+        dp, crd, fr = mn["deposits"], mn["credit"], mn["foreign"]
+        word = "순매도" if fr["sign"] < 0 else "순매수"
+        return ("row", "돈의 흐름 (예탁금 · 외국인 · 빚투)", mn["state"],
+                flow([f"{mo} 말 기준", f"대기 자금 {dp['v'] / 1e12:,.1f}조 원(고점보다 {pct(dp['pct'] / 100)})",
+                      f"외국인 {fr['months']}개월 연속 {word} {abs(fr['sum']) / 1e6:,.1f}조 원", f"빚투 {crd['v'] / 1e12:,.1f}조 원(고점보다 {pct(crd['pct'] / 100)})"]))
+    am, hf = (mn.get("am") or {}), mn
+    a = am["net"] - am["prev"] if am.get("net") is not None and am.get("prev") is not None else None
+    h = hf["net"] - hf["prev"] if hf.get("net") is not None and hf.get("prev") is not None else None
+    if a is None:
+        return None
+    man = lambda v: f"{v / 1e4:+.1f}만 계약".replace("-", "−")   # noqa: E731
+    d = mn["date"]
+    return ("row", "돈의 흐름 (큰손 S&P 500 선물)", "늘림" if a > 0 else "줄임" if a < 0 else "그대로",
+            flow([f"{int(d[5:7])}월 {int(d[8:10])}일까지 한 주", f"자산운용사 · 연기금 {man(a)}"] + ([f"헤지펀드 {man(h)}"] if h is not None else [])))
+
+
+def outside_card(mk, m, cr, wr, sec, mn=None):
     b60, h60 = cr["b60"], cr["h60"]
     baa_calm, hy_calm = b60 < 0.20, h60 >= cr["cut20"]
     cword = "평온" if baa_calm and hy_calm else "벌어짐" if not baa_calm and not hy_calm else "엇갈림"
@@ -361,10 +402,11 @@ def outside_card(mk, m, cr, wr, sec):
     hi = max(wr) >= 0.8
     lines.append(("row", "전쟁 · 정책 걱정 (지난 5년과 견줌)", "높음" if hi else "보통",
                   flow([f"지정학 위험 지수 {wr[0] * 100:.0f}%", f"경제정책 불확실성 지수 {wr[1] * 100:.0f}%"]) + flow(["지난 5년 날 중 몇 %보다 높은지", "80% 넘으면 높음"])))
-    if mk == "kr":
-        lines.append(("row", "돈의 흐름", "수급 탭", flow(["증시에서 돈이 빠져나가나?", ("카드로 이어집니다", False)])))
+    row = money_row(mk, mn)
+    if row:
+        lines.append(row)
     tip = ("하락이 길어질지를 가른 것은 지난 기록에서 신용이었습니다\n"
-           "· 나머지(해외 증시 · 업종 · 걱정) : 판정에 쓰지 않고 지금 값만 싣습니다")
+           "· 나머지(해외 증시 · 업종 · 돈의 흐름 · 걱정) : 판정에 쓰지 않고 지금 값만 싣습니다")
     return finish(val_col(small_rows(M._qc("세계 증시 동향은?", f"신용 {cword}\n{fword}", "neutral", "#111", lines, tip=tip, opened=False))))
 
 
@@ -400,14 +442,15 @@ def main():
     cr = credit()
     wr = worry(us["c"].index)
     sec = sectors()
+    mn_us, mn_kr = money_us(), money_kr()
     sub = f'font-size:14px;line-height:20px;color:{dk.SUB};word-break:keep-all;'
     home = guide_box("홈에는 범위가 바뀐 날에만 · `오늘 달라진 것` 카드의 한 줄로",
                      f'<div style="padding:0 0 8px;{sub}">범위는 천천히 바뀝니다(10% 선을 사흘 이어서). 바뀐 날에만 아래처럼 한 줄 — 바뀌지 않은 날엔 홈에 나오지 않습니다.</div>' + change_rows())
     place = guide_box("놓일 자리 · 증시 리포트 안", f'<div style="padding:0 0 8px;{sub}">미국 · 한국 증시 리포트에서 그날 움직임 구획들 <b>뒤</b>, `큰 흐름` 자리. 첫 카드는 펼쳐 두고 `세계 증시 동향은?`은 접어 둡니다.</div>')
     body = (f'<div data-head-title="시장 상태판">'
             + dk.muted("숫자는 11월 27일 종가로 검증 저장소에서 계산했습니다. 점선 상자는 목업에서만 보입니다.")
-            + '<a id="us"></a>' + dk.section("큰 흐름 — 미국 증시", M.C.cards_grid(main_card("us", us, cr) + outside_card("us", us, cr, wr, sec)), line=False)
-            + '<a id="kr"></a>' + dk.section("큰 흐름 — 한국 증시", M.C.cards_grid(main_card("kr", kr, cr) + outside_card("kr", kr, cr, wr, sec)), line=False)
+            + '<a id="us"></a>' + dk.section("큰 흐름 — 미국 증시", M.C.cards_grid(main_card("us", us, cr) + outside_card("us", us, cr, wr, sec, mn_us)), line=False)
+            + '<a id="kr"></a>' + dk.section("큰 흐름 — 한국 증시", M.C.cards_grid(main_card("kr", kr, cr) + outside_card("kr", kr, cr, wr, sec, mn_kr)), line=False)
             + home + place
             + '</div>')
     p = os.path.join(OUT, "mock_state_detail.html")
