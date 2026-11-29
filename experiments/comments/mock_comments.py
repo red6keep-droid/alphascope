@@ -971,9 +971,11 @@ def windows(member, first):
         return login
     out = login + write_full(30 if first else 28)
     if first:   # 로그인하고 처음 — 프로필 만들기 → 운영 원칙 → 프로필 설정
-        ask = win("pask", "프로필을 만들어 주세요",
-                  '댓글을 쓰려면 별명이 필요합니다. 10초면 끝납니다.<div class="cv-btns"><button class="cv-no" type="button" data-win-close>나중에 하기</button>'
-                  '<button class="cv-yes" type="button" data-go="rules">지금 만들기</button></div>')
+        # 11-29 사용자: 프로필 만들기 창 = 로그인 창과 같은 알림창 꼴(상승이 태블릿 · 문장 두 줄 · 약한 버튼 + 진한 버튼, 제목 줄 · X 없음)
+        ask = ('<div class="cv-tdlg-wrap" data-win="pask" hidden><div class="cv-toast cv-tdlg tdv-mid tbA is-in ta-c" role="dialog" aria-modal="true" aria-label="프로필 만들기">'
+               '<span class="tc"><img src="stickers/c_up_tablet.webp" alt="" data-k="up_tablet" width="80" height="80" style="width:80px;height:80px;"></span>'
+               '<span class="tt">댓글을 쓰려면<br>별명이 필요합니다.</span><span class="cv-tbtns"><button class="cv-tno" type="button" data-win-close>나중에 하기</button>'
+               '<button class="cv-yes cv-tyes" type="button" data-go="rules">지금 만들기</button></span></div></div>')
         rules = win("rules", "운영 원칙을 지켜 주세요",
                     '<ul class="cv-rules"><li>다른 사람 · 회사를 사칭하거나 헐뜯는 글</li><li>거짓 정보 · 시세를 움직이려는 글</li>'
                     '<li>욕설 · 혐오 표현</li><li>광고 · 리딩방 권유 · 오픈채팅과 연락처</li></ul>'
