@@ -66,7 +66,7 @@ CSS = """<style>
 .cv-ch-name b{display:inline-flex;align-items:center;gap:4px;font-size:19px;line-height:28px;color:#111;}
 .cv-ch-name small{display:block;font-size:14px;line-height:20px;color:#6B7280;}
 .cv-ch-sees{display:inline-block;margin:0 0 8px;padding:3px 10px;border-radius:6px;background:#F1F5F9;font-size:14px;line-height:20px;font-weight:700;color:#333;}
-.cv-ch p{margin:8px 0 0 68px;font-size:16px;line-height:26px;color:#333;word-break:keep-all;}
+.cv-ch p{margin:-3px 0 0 68px;font-size:16px;line-height:26px;color:#333;word-break:keep-all;}
 .cv-ch-h{margin:12px 0 0;font-size:14px;line-height:20px;font-weight:700;color:#111;}
 .cv-ch-post{display:block;padding:8px 0 0;color:inherit;text-decoration:none;}
 .cv-ch-post small{display:block;font-size:13px;line-height:19px;color:#6B7280;}
@@ -1809,56 +1809,13 @@ def build_chars(name):
 # 연결 = 처음 쓸 때 운영 원칙 창 · 글쓰기 창 작은 회색 링크 · 가림 · 정지 알림. 토론 화면에 안내 상자는 두지 않는다(헌법 제12조).
 # 문의 메일 주소는 공개 저장소에 두지 않는다(헌법 제11조) — 블로그 고정 페이지로 옮길 때 넣는다.
 # 면책(투자 판단 책임) 문장은 블로그 공통 푸터에 있으므로 여기 넣지 않는다.
-RULES = [
-    ("글과 답글", [
-        "구글로 로그인하고 별명을 정하면 쓸 수 있습니다.",
-        "글과 답글은 합쳐서 하루 30개, 좋아요 · 싫어요는 하루 30번까지입니다. 한국 시간 자정에 다시 채워집니다. 글을 올린 뒤 20초 안에는 다음 글을 올릴 수 없습니다.",
-        "좋아요 · 싫어요는 글마다 한 번 누를 수 있고, 내 글에도 누를 수 있습니다.",
-        "내 글과 답글은 언제든 고칠 수 있습니다. 고친 글은 날짜 옆에 ‘수정됨’이 붙습니다.",
-        "고치기 전 내용은 신고를 확인할 때 쓰려고 운영자만 볼 수 있게 보관합니다. 신고로 가려진 글은 확인이 끝날 때까지 고칠 수 없습니다.",
-        "지운 글은 되살릴 수 없습니다. 답글이 달린 글을 지우면 ‘삭제된 글입니다’로 남습니다.",
-        "탈퇴하면 쓴 글과 답글이 모두 지워집니다.",
-        "욕설은 ○○○로 바뀌어 올라갑니다.",
-        "인터넷 주소, 오픈채팅 · 텔레그램 주소, 전화번호는 올릴 수 없습니다.",
-    ], None),
-    ("올릴 수 없는 글", [
-        "특정 종목을 홍보하거나 리딩방 · 유료 투자 상담으로 이끄는 글",
-        "토론과 상관없는 광고",
-        "같은 글을 잇달아 올리거나 여러 곳에 똑같이 올리는 글",
-        "뉴스 기사를 그대로 옮긴 글",
-        "다른 사람이나 회사를 사칭하거나 헐뜯는 글, 남의 개인정보를 담은 글",
-        "거짓 정보로 시세를 움직이려는 글",
-    ], "위 글은 알리지 않고 지울 수 있습니다. 뉴스 기사를 그대로 옮긴 글은 언론사가 저작권을 이유로 게시 중단을 요청할 수 있습니다. "
-       "거짓 정보로 시세를 움직이는 일은 자본시장과 금융투자업에 관한 법률 제176조 · 제178조에 따라 처벌받을 수 있습니다."),
-    ("프로필", [
-        "별명은 한글 · 영문 · 숫자 2~12자이고, 다른 회원과 겹칠 수 없습니다. 30일에 한 번 바꿀 수 있습니다.",
-        "운영자로 보이는 별명과 욕설이 든 별명은 쓸 수 없습니다.",
-        "소개는 100자까지 쓸 수 있고, 언제든 고칠 수 있습니다.",
-        "댓글에는 구글 이름과 사진 대신 별명과 고른 그림이 보입니다.",
-    ], None),
-    ("신고와 가림", [
-        "글 오른쪽 점 세 개를 누르면 신고할 수 있습니다.",
-        "신고가 3번 쌓인 글은 자동으로 가려지고, 운영자가 확인한 뒤 되살리거나 지웁니다.",
-    ], None),
-    ("권리 침해 신고", [
-        "내 명예를 훼손하거나 나를 사칭한 글, 내 글을 허락 없이 옮긴 글은 글 주소와 이유를 적어 Newfact 문의 메일로 보내 주세요.",
-        "받은 글은 정보통신망 이용촉진 및 정보보호 등에 관한 법률 제44조의2에 따라 최대 30일 동안 가려 두고 확인합니다.",
-    ], None),
-    ("이용 제한", [
-        "운영 원칙을 어기면 횟수와 정도에 따라 경고, 7일 정지, 영구 정지 순서로 이용이 제한됩니다.",
-        "정도가 심하면 횟수와 상관없이 바로 정지될 수 있습니다.",
-        "정지된 동안에는 글 · 답글 쓰기, 고치기, 좋아요 · 싫어요를 할 수 없습니다. 읽기는 그대로 됩니다.",
-        "탈퇴했다가 다시 가입해도 정지는 풀리지 않습니다.",
-    ], None),
-]
-RULES_TEL = [("금융감독원 불공정거래 신고", FSS_URL, "국번 없이 1332"),
-             ("한국거래소 불공정거래 신고", "https://www.krx.co.kr", "1577-3360")]
+from board_rules import RULES, RULES_TEL  # noqa: E402 — 운영 원칙 글은 한 곳(발행 페이지와 같이 씀)
 
 
 def rules_page():
     secs = ""
     for h, items, sub in RULES:
-        secs += (f'<h2 class="rl-h">{esc(h)}</h2><ul class="cv-rules">' + "".join(f"<li>{esc(t)}</li>" for t in items) + "</ul>"
+        secs += (f'<h2 class="rl-h">{esc(h)}</h2><ul class="cv-rules">' + "".join(f"<li>{esc(t.format(mail='Newfact 문의 메일'))}</li>" for t in items) + "</ul>"
                  + (f'<p class="cv-rules-sub">{esc(sub)}</p>' if sub else ""))
     tel = "".join(f'<li class="rl-tel"><a href="{u}" target="_blank" rel="noopener">{esc(n)}</a>&nbsp;{esc(t)}</li>' for n, u, t in RULES_TEL)
     secs += f'<h2 class="rl-h">불공정 거래가 의심될 때</h2><ul class="cv-rules">{tel}</ul>'
