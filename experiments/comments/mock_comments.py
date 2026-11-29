@@ -425,7 +425,7 @@ CSS = """<style>
 .comments .cv-mine-foot{display:flex;align-items:center;gap:16px;margin:18px 0 0;}   /* 쓴 글 ~ 반응 줄 8 → 18(+10, 11-29) · 반응 줄 = 왼쪽 세로 기준선(들임 없음) */
 .comments .cv-mine-foot .cv-react,.comments .cv-mine-foot .cv-reply{display:inline-flex;align-items:center;gap:6px;margin:0;padding:0;font-size:13px;line-height:20px;font-weight:400;color:#333;cursor:inherit;}   /* 셋 다 같은 높이 · 같은 글자 = 숫자 한 줄 */
 .comments .cv-mine-foot svg{flex:none;display:block;width:18px;height:18px;}
-.comments .cv-mine-foot .cv-reply svg{width:22px;height:22px;margin:0 -2px;stroke-width:1.28;position:relative;top:-1px;}   /* 말풍선 18 → 20 → 22(11-29 사용자 +10% 두 번) · 좌우 −2 로 숫자 간격 그대로 · 선 굵기 = 엄지와 같은 실제 1.28px · 1 위로(11-29 사용자)(엄지 1.7 × 18/24) */
+.comments svg.cv-bub,.cc-foot svg.cv-bub{width:22px;height:22px;margin:0 -2px;stroke-width:1.28;}   /* 댓글 화면 말풍선 전부 = 엄지 18 옆 22(그림이 칸의 77% 라 +2 단계) · 좌우 −2 로 숫자 간격 그대로 · 선 = 엄지와 같은 실제 1.28px (11-29 사용자: 내 프로필 것을 일괄) */
 .cv-prof-intro{margin:2px 0 0;font-size:16px;line-height:24px;color:#333;}   /* 별명 바로 아래 붙임(11-29) */
 .cv-prof-nm{flex:1;min-width:0;}
 .cv-bar-ok.cv-bar-edit{box-sizing:border-box;height:36px;padding:7px 12px;border-color:#B5BAC0;}   /* 프로필 편집 = 제목 줄 오른쪽 · 뒤로 버튼과 같은 높이 36(11-29) */
@@ -467,7 +467,8 @@ LOGO = ('<svg viewBox="0 0 313 286" width="14" height="13" aria-hidden="true"><p
 _SVG = 'aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"'
 BUBBLE = (f'<svg viewBox="0 0 22 22" width="22" height="22" {_SVG} stroke-width="1.6">'
           '<path d="M4.5 4.5h13a2 2 0 0 1 2 2v7.5a2 2 0 0 1-2 2H10l-4 3.5v-3.5H4.5a2 2 0 0 1-2-2V6.5a2 2 0 0 1 2-2z"/></svg>')
-BUBBLE2 = BUBBLE.replace('</svg>', '<path d="M8.5 10.25h.01M13.5 10.25h.01" stroke-width="2"/></svg>')   # 말풍선 안 점 둘 — 내 프로필(11-29 사용자)
+BUBBLE_NAV = BUBBLE   # 테마 글 끝 `댓글 n` 버튼 = 테마 아이콘 그대로(댓글 화면 밖)
+BUBBLE = BUBBLE2 = BUBBLE.replace('<svg ', '<svg class="cv-bub" ', 1).replace('</svg>', '<path d="M8.5 10.25h.01M13.5 10.25h.01" stroke-width="2"/></svg>')   # 댓글 화면 말풍선 = 내 프로필에서 다듬은 것(점 둘 · 22 · 선 1.28) 일괄(11-29 사용자)
 PENCIL = f'<svg viewBox="0 0 16 16" {_SVG} stroke-width="1.6"><path d="M10.5 2.5l3 3L6 13H3v-3z"/><path d="M9 14h4.5"/></svg>'
 DOTS = '<svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" fill="currentColor"><circle cx="8" cy="3" r="1.3"/><circle cx="8" cy="8" r="1.3"/><circle cx="8" cy="13" r="1.3"/></svg>'
 BACK = f'<svg viewBox="0 0 16 16" {_SVG} stroke-width="1.6"><path d="M13 8H3M7 4 3 8l4 4"/></svg>'
@@ -1817,7 +1818,7 @@ def build_cc(name, base, cmts, total, page_link="", page=None, member=True, firs
     else:
         nav = '<p class="post-nav">'
         i = p.index(nav) + len(nav)
-        p = (p[:i] + f'<a class="post-nav-cm{" has-cm" if total else ""}" href="{page_link}" style="text-decoration:none;" aria-label="댓글 {total}개 · 댓글 화면으로">{BUBBLE}'   # 버튼 줄 `댓글 n` = 댓글 화면으로
+        p = (p[:i] + f'<a class="post-nav-cm{" has-cm" if total else ""}" href="{page_link}" style="text-decoration:none;" aria-label="댓글 {total}개 · 댓글 화면으로">{BUBBLE_NAV}'   # 버튼 줄 `댓글 n` = 댓글 화면으로
              f'<span class="cm-label">댓글 {total}</span></a>' + p[i:])
         end = p.index("</p>", i) + 4
         sec = ('<style>.post-shell .post-nav,.post-shell.ends-text .post-nav{border-bottom:0 !important;padding-bottom:0 !important;}'   # `댓글 n` 버튼 줄 아래 구분선 뺌(11-28 사용자)
