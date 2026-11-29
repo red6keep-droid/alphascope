@@ -2038,49 +2038,11 @@ def mark_stamp_late(html, fresh_day_text):
     return html[:m.start()] + report_stamp(d.group(1), "", close=d.group(2), late=True) + html[m.end():]
 
 
-def intraday_chart_fold(code, bars_url, precision=0):
-    """한국 종목 페이지 봉차트 PNG 아래 `장중 차트 보기` 접힘 줄 — 우리 15분봉(live_bars.json, collect_kr_live.py 가 장중 10분마다) 을 Lightweight Charts(Apache 2.0) 로 그린다.
-    TradingView 무료 위젯은 KRX 종목을 막아("TradingView 에서만 제공되는 심볼", 목업 스크린샷) 미국(tv_chart_fold)과 달리 우리가 그린다. 펼칠 때만 라이브러리 · 자료를 받는다.
-    시각은 KST 로 보이게 epoch 에 9시간을 더해 넣는다(라이브러리는 UTC 표시). 한국 관례대로 오름 빨강 · 내림 파랑(우리 PNG 와 같게)."""
-    sid = "ic-" + re.sub(r"[^A-Za-z0-9]", "", str(code))
-    ico = ('<svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'
-           '<path d="M2 12l3.5-4 3 2.5L14 4"/><path d="M10.5 4H14v3.5"/></svg>')
-    js = (_IC_JS.replace("__ID__", sid).replace("__CODE__", str(code)).replace("__URL__", bars_url)
-          .replace("__PREC__", str(int(precision))).replace("__MOVE__", str(10 ** -int(precision))).replace("__LIVE__", _KR_LIVE_JS))   # 지수(코스피) = 소수 둘째 자리 (P315)
-    return (f'<details id="{sid}" data-ichart="1" style="display:none;margin:-8px 0 16px;max-width:1024px;text-align:right;">'   # 처음엔 숨김 — 한국 정규장이면 스크립트가 보인다   # 버튼은 오른쪽
-            f'<summary style="list-style:none;cursor:pointer;display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border:1px solid #E2E8F0;border-radius:8px;'
-            f'font-size:13px;font-weight:600;color:#333;background:#fff;">{ico}장중 차트 보기 (15분봉)</summary>'
-            f'<div data-ic-box="1" style="margin-top:8px;min-height:200px;border:1px solid #E2E8F0;border-radius:8px;overflow:hidden;background:#fff;text-align:left;">'
-            f'<div style="display:flex;align-items:center;justify-content:center;height:200px;color:#9CA3AF;font-size:13px;">장중 차트를 불러오는 중…</div></div></details>'
-            f'<script>{js}</script>')
-
-
-# 한국 정규장(서울 평일 09:00~15:30) 판정 — 장중 차트 버튼을 그 시간에만 보인다.
-# 보는 사람 브라우저에서 1분마다 다시 판정. 휴장일 = market_calendar.KR_HOLIDAYS(KRX 공지, 해마다 그 파일에 더한다). 수능 · 새해 첫날처럼 늦게 여는 날은 따로 두지 않았다.
+# 한국 휴장 표 — hypo_pages 가 dk.KR_HOLIDAYS 로 읽는다. 원본 = market_calendar 하나
 import sys as _sys  # noqa: E402
 if os.path.dirname(os.path.abspath(__file__)) not in _sys.path:   # 파일 경로로 불러도 옆 파일 market_calendar 를 찾게
     _sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from market_calendar import KR_HOLIDAYS  # noqa: E402  휴장 표 원본 = market_calendar 하나
-_KR_LIVE_JS = ('function o(){var p={};try{new Intl.DateTimeFormat("en-US",{timeZone:"Asia/Seoul",year:"numeric",month:"2-digit",day:"2-digit",'
-               'weekday:"short",hour:"2-digit",minute:"2-digit",hourCycle:"h23"}).formatToParts(new Date()).forEach(function(x){p[x.type]=x.value;});}catch(e){return false;}'
-               'var k=p.year+"-"+p.month+"-"+p.day;if(p.weekday=="Sat"||p.weekday=="Sun"||' + json.dumps(KR_HOLIDAYS) + '.indexOf(k)>=0)return false;'
-               'var m=+p.hour*60+ +p.minute;return m>=540&&m<930;}'
-               'function u(){var on=o();d.style.display=on?"":"none";if(!on)d.open=false;}'
-               'u();setInterval(u,60000);')
-
-_IC_JS = r"""(function(){var d=document.getElementById("__ID__");if(!d||d.__ic)return;d.__ic=1;__LIVE__
-d.addEventListener("toggle",function(){if(!d.open||d.__done)return;d.__done=1;var b=d.querySelector("[data-ic-box]");
-function fail(t){b.innerHTML='<div style="display:flex;align-items:center;justify-content:center;height:200px;color:#9CA3AF;font-size:13px;">'+t+'</div>';}
-function draw(J){var bars=(J.bars||{})["__CODE__"];if(!bars||!bars.length){fail("오늘 장중 자료가 아직 없습니다");return;}
-b.textContent="";var h=document.createElement("div");h.style.cssText="font-size:12px;line-height:16px;color:#6B7280;padding:10px 12px 4px;";h.textContent=J.day.slice(5).replace("-",".")+" "+J.at+" 기준 · 15분봉 · 약 "+(J.delay_min||20)+"분 지연 시세";b.appendChild(h);
-var c=document.createElement("div");c.style.height="320px";b.appendChild(c);
-var ch=LightweightCharts.createChart(c,{autoSize:true,layout:{textColor:"#4B5563",background:{type:"solid",color:"#ffffff"},fontFamily:"inherit"},grid:{vertLines:{color:"#F1F5F9"},horzLines:{color:"#F1F5F9"}},rightPriceScale:{borderColor:"#E2E8F0"},timeScale:{borderColor:"#E2E8F0",timeVisible:true,secondsVisible:false},localization:{locale:"ko-KR"},handleScroll:false,handleScale:false});
-var cs=ch.addCandlestickSeries({upColor:"#d93025",downColor:"#1a73e8",borderUpColor:"#d93025",borderDownColor:"#1a73e8",wickUpColor:"#d93025",wickDownColor:"#1a73e8",priceFormat:{type:"price",precision:__PREC__,minMove:__MOVE__}});
-var vs=ch.addHistogramSeries({priceFormat:{type:"volume"},priceScaleId:"",lastValueVisible:false,priceLineVisible:false});vs.priceScale().applyOptions({scaleMargins:{top:0.82,bottom:0}});
-var T=9*3600;cs.setData(bars.map(function(r){return{time:r[0]+T,open:r[1],high:r[2],low:r[3],close:r[4]};}));
-vs.setData(bars.map(function(r){return{time:r[0]+T,value:r[5],color:r[4]>=r[1]?"rgba(217,48,37,.3)":"rgba(26,115,232,.3)"};}));ch.timeScale().fitContent();}
-function load(){fetch("__URL__?v="+Math.floor(Date.now()/60000)).then(function(r){return r.ok?r.json():null;}).then(function(J){if(!J)fail("장중 자료를 불러오지 못했습니다");else draw(J);}).catch(function(){fail("장중 자료를 불러오지 못했습니다");});}
-if(window.LightweightCharts)load();else{var s=document.createElement("script");s.src="https://cdn.jsdelivr.net/npm/lightweight-charts@4.2.0/dist/lightweight-charts.standalone.production.js";s.onload=load;s.onerror=function(){fail("차트 라이브러리를 불러오지 못했습니다");};document.head.appendChild(s);}});})();"""
+from market_calendar import KR_HOLIDAYS  # noqa: E402,F401
 
 
 # 미국 정규장(뉴욕 평일 09:30~16:00, 단축일 13:00) 판정 — 장중 차트 버튼 · 안내 문구를 그 시간에만 보인다.
