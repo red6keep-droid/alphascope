@@ -519,7 +519,47 @@
       + '<p class="as-go-note"><span>' + EXCL + '</span><span>주가 차트 · 실적 · 애널리스트 의견 · 기술 지표 · 뉴스를 한 페이지에 모았습니다.</span></p></article>';
   }
 
-  function answer(doc, q, compact) {
+/* 지수 · 환율 · 금리 즉답 (6-51) — 홈 시장 칸과 같은 파일(gh-pages data.json = 미국 지수, kr.json = 코스피 · 코스닥 · 환율 · 국고채). 질문에 나온 것만, 이름 없이 `증시` · `시장` 이면 주요 다섯 */
+  var HOME_BASE = 'https://cdn.jsdelivr.net/gh/red6keep-droid/alphascope@gh-pages/';
+  var MKT = [   // [이름, 낱말, 시장, 주요]
+    ['코스피', /코스피|kospi/, 'kr', 1], ['코스닥', /코스닥|kosdaq/, 'kr', 1], ['S&P 500', /s&p|에스앤피|snp/, 'us', 1], ['나스닥 종합', /나스닥|nasdaq/, 'us', 1],
+    ['다우존스', /다우/, 'us', 0], ['러셀 2000', /러셀/, 'us', 0], ['원/달러 환율', /환율|달러|원화/, 'kr', 1], ['국고채 3년 금리', /금리|국고채/, 'kr', 0]];
+  var mktP = null;
+  function kstDay(day, mk) {   // 한국 시간 하나로 — 미국 종가 = 종가일 다음 날 새벽, 한국 = 그날 오후 (dates-kst 규칙)
+    if (!day) return '';
+    var d = new Date(String(day).slice(0, 10) + 'T00:00:00Z');
+    if (mk === 'us') d.setUTCDate(d.getUTCDate() + 1);
+    return (d.getUTCMonth() + 1) + '.' + d.getUTCDate() + (mk === 'us' ? ' 새벽' : ' 오후');
+  }
+  function delta(v, unit, dp) {   // 증감 = pct 와 같은 꼴(▲ · ▼ + 증감 색), 단위만 다르게
+    if (v == null) return '';
+    var n = Math.abs(v).toFixed(dp) + unit;
+    return '<span class="' + (v > 0 ? 'as-up' : v < 0 ? 'as-dn' : '') + '">' + (v ? '<span class="as-tri">' + (v > 0 ? '▲' : '▼') + '</span>\u00a0' : '') + n + '</span>';
+  }
+  function marketCard(q) {
+    if (!mktP) mktP = Promise.all(['data.json', 'kr.json'].map(function (f) { return fetchJson(HOME_BASE + f).catch(function () { return null; }); }))
+      .then(function (d) {
+        var us = (d[0] && d[0].indices) || [], kr = d[1] || {}, fig = kr.figures || [], out = {};
+        us.forEach(function (x) { out[x.name] = { v: x.p.toLocaleString('ko-KR', { maximumFractionDigits: 2 }), c: pct(x.cp), d: d[0].trade_date }; });
+        (kr.indices || []).forEach(function (x) { out[x.name] = { v: x.close.toLocaleString('ko-KR', { maximumFractionDigits: 2 }), c: pct(x.chg_pct), d: x.day }; });
+        fig.forEach(function (x) {
+          if (x.name === '원/달러 환율') out[x.name] = { v: x.v.toLocaleString('ko-KR', { maximumFractionDigits: 1 }) + '원', c: delta(x.chg_1d, '원', 1), d: x.day };
+          if (x.name === '국고채 3년 금리') out[x.name] = { v: x.v.toFixed(3) + '%', c: delta(x.chg_1d, '%p', 3), d: x.day };
+        });
+        return out;
+      });
+    var low = q.toLowerCase();
+    return mktP.then(function (vals) {
+      var pick = MKT.filter(function (m) { return m[1].test(low) && vals[m[0]]; });
+      if (!pick.length) pick = MKT.filter(function (m) { return m[3] && vals[m[0]]; });
+      if (!pick.length) return '';
+      var mk = pick[0][2], rows = pick.map(function (m) { var x = vals[m[0]]; return row(m[0] + ' <small>' + kstDay(x.d, m[2]) + '</small>', x.v + ' ' + x.c); }).join('');
+      return '<article class="as-card"><header><h3>지수 · 환율 · 금리</h3><span class="as-day">종가 기준</span></header><div class="as-sec as-first as-hit">' + rows + '</div>'
+        + '<a class="as-go" href="' + esc(LINKS[mk][1]) + '"><span>' + esc(LINKS[mk][0]) + ' 보기</span>' + GO_ICON + '</a></article>';
+    });
+  }
+
+    function answer(doc, q, compact) {
     var c = classify(q), stocks = findStocks(doc, q), html = '';
     if (c.advice) html += '<div class="as-notice">Newfact는 개별 종목을 사라 · 팔라는 의견을 드리지 않습니다. 판단에 쓸 수 있는 숫자를 모아 드릴게요.</div>';
     if (stocks.length) {
@@ -626,6 +666,9 @@
         var a = answer(doc, q, false);
         out.innerHTML = '<section class="as-answer">' + a.html + '</section><section class="as-related"></section>';
         fillRelated(out.querySelector('.as-related'), q, a.stocks);
+        if (!a.stocks.length && a.c.market) {   // 지수 · 환율 · 금리 즉답 — 못 읽으면 안내 한 줄 그대로
+          marketCard(q).then(function (h) { if (h && input.value.trim() === q) out.querySelector('.as-answer').innerHTML = h; }, function () {});
+        }
         if (!a.stocks.length && !a.c.market) {   // 즉답 색인 밖 종목(간단 종목) — 그 종목 페이지로 (2026-11-16)
           loadNames().then(function (rows) {
             var hit = pageMatches(rows, q);
