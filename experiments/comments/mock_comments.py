@@ -1002,6 +1002,14 @@ def rules_dlg(k, wrap=False, maxw=""):
     return f'<div class="cv-tdlg-wrap" data-win="rules" hidden>{box}</div>' if wrap else box
 
 
+# 11-29 사용자: 답글 쓰다 `취소` — 쓴 글(스티커 포함)이 있으면 한 번 묻는다. 로그인 창과 같은 알림창 꼴 + 캐릭터(분석이 주의 mid_caution)
+RDEL_IMG = '<span class="tc"><img src="stickers/c_mid_caution.webp" alt="" data-k="mid_caution" width="80" height="80" style="width:80px;height:80px;"></span>'
+RDEL_BODY = ('<span class="tt">작성 중인 답글을<br>지울까요?</span><span class="cv-tbtns"><button class="cv-tno" type="button" data-win-close>아니요</button>'
+             '<button class="cv-yes cv-tyes" type="button" data-rdel-go>지우기</button></span>')
+RDEL_DLG = ('<div class="cv-tdlg-wrap" data-win="rdel" hidden><div class="cv-toast cv-tdlg tdv-mid tbA is-in ta-c" role="dialog" aria-modal="true" aria-label="답글 지우기">'
+            + RDEL_IMG + RDEL_BODY + '</div></div>')
+
+
 def windows(member, first):
     # 11-29 사용자: 로그인 창 = 알림창(토스트) 꼴 + 캐릭터(상승이 태블릿 up_tablet 확정) + 버튼 둘, 누를 때까지 떠 있음(바깥을 눌러도 닫힘)
     login = ('<div class="cv-tdlg-wrap" data-win="login" hidden><div class="cv-toast cv-tdlg tdv-mid tbA is-in ta-c" role="dialog" aria-modal="true" aria-label="로그인">'
@@ -1010,7 +1018,7 @@ def windows(member, first):
              '<button class="cv-yes cv-tyes" type="button" data-login-go>로그인하기</button></span></div></div>')
     if not member:
         return login
-    out = login + write_full(30 if first else 28)
+    out = login + RDEL_DLG + write_full(30 if first else 28)
     if first:   # 로그인하고 처음 — 프로필 만들기 → 운영 원칙 → 프로필 설정
         # 11-29 사용자: 프로필 만들기 창 = 로그인 창과 같은 알림창 꼴(상승이 태블릿 · 문장 두 줄 · 약한 버튼 + 진한 버튼, 제목 줄 · X 없음)
         ask = ('<div class="cv-tdlg-wrap" data-win="pask" hidden><div class="cv-toast cv-tdlg tdv-mid tbA is-in ta-c" role="dialog" aria-modal="true" aria-label="프로필 만들기">'
@@ -1087,7 +1095,10 @@ var d=q('.cm-date',li);if(d&&!q('.cv-edited',d)){var e=document.createElement('s
 qa('.rp-cancel').forEach(function(b){b.addEventListener('click',function(){b.closest('.cv-pop').hidden=true;});});
 qa('[data-report-send]').forEach(function(b){b.addEventListener('click',function(){if(!q('[data-pick].is-on',b.closest('.cv-pop'))){say('신고하는 이유를 골라 주세요.');return;}b.closest('.cv-pop').innerHTML='<p class=\\"cv-done\\">신고를 받았습니다. 같은 댓글에 신고가 3번 쌓이면 자동으로 가리고 운영자가 확인합니다.</p>';});});
 var of=q('[data-open-rform]');if(of)of.addEventListener('click',function(){rEditEnd();of.style.display='none';q('[data-rform]').hidden=false;q('[data-ta]').focus();});
-var rc=q('[data-rcancel]');if(rc)rc.addEventListener('click',function(){if(REDIT){rEditEnd();return;}var f=q('[data-rform]'),t=q('[data-ta]');f.hidden=true;of.style.display='';t.value='';t.setAttribute('placeholder',t.getAttribute('data-ph')||t.getAttribute('placeholder')||'');qa('[data-rstk] img,[data-rstk-bot] img').forEach(function(x){x.remove();});if(window.rOpen)rOpen(false);q('[data-count]').textContent='0 / 2000';});   /* 취소 = 쓴 것 비우고 닫기 */
+var rc=q('[data-rcancel]');function rHas(){var t=q('[data-ta]');return !!((t&&t.value.trim())||qa('[data-rstk] img,[data-rstk-bot] img').length);}
+var rdg=q('[data-rdel-go]');if(rdg)rdg.addEventListener('click',function(){q('[data-win="rdel"]').hidden=true;rClear();});   /* 지우기 = 쓴 것 비우고 닫기 */
+if(rc)rc.addEventListener('click',function(){if(REDIT){rEditEnd();return;}if(rHas()&&q('[data-win="rdel"]')){openWin('rdel');return;}rClear();});   /* 쓴 글이 있으면 한 번 묻기(11-29) */
+function rClear(){var f=q('[data-rform]'),t=q('[data-ta]');f.hidden=true;of.style.display='';t.value='';t.setAttribute('placeholder',t.getAttribute('data-ph')||t.getAttribute('placeholder')||'');qa('[data-rstk] img,[data-rstk-bot] img').forEach(function(x){x.remove();});if(window.rOpen)rOpen(false);q('[data-count]').textContent='0 / 2000';}   /* 취소 = 쓴 것 비우고 닫기 */
 var ta=q('[data-ta]'),send=q('[data-send]'),err=q('[data-err]');
 var rm=q('[data-rmore]');function rOpen(v){q('[data-rpick]').hidden=!v;q('[data-rquick]').hidden=v;q('[data-rtabs]').hidden=!v;rm.setAttribute('aria-expanded',String(v));q('span',rm).textContent=v?'닫기':'더보기';}
 if(rm)rm.addEventListener('click',function(){rOpen(rm.getAttribute('aria-expanded')!=='true');});
@@ -1168,7 +1179,7 @@ TOASTS = [
     ("실수", "", "신고하는 이유를 골라 주세요.", "신고 — 이유 고르기(시안 C 확정으로 지금은 안 뜸)"),
     ("안내", "info", f"스티커는 {STK_MAX}개까지 넣을 수 있습니다.", "스티커 넣기"),
     ("안내", "info", "좋아요 · 싫어요는 하루 30번까지 누를 수 있습니다. 내일 다시 눌러 주세요.", "좋아요 · 싫어요"),
-    ("성공", "theme-link", "관심 종목에 담았습니다", "블로그 ☆ 담기 — 시안: 줄 바꿔 보라 `관심 목록 보기` + 화살표 · 누를 때까지 떠 있음"),
+    ("성공", "theme-link", "관심 종목에 담았습니다", "블로그 ☆ 담기 — 상승이 폰 · 줄 바꿔 보라 `관심 목록 보기` + 화살표 · 누를 때까지 떠 있음 (11-29 확정)"),
     ("성공", "theme", "관심 종목에서 뺐습니다", "블로그 종목 페이지 ☆ (테마 — 캐릭터는 이 목업에만)"),
     ("안내", "theme", "관심 종목은 100개까지 담을 수 있습니다", "블로그 종목 페이지 ☆ (테마 — 캐릭터는 이 목업에만)"),
     ("실수", "theme", "이 브라우저에서는 저장할 수 없습니다", "블로그 종목 페이지 ☆ (테마 — 캐릭터는 이 목업에만)"),
@@ -1206,6 +1217,9 @@ def toast_gallery():
     rules_sec = ('<section class="tg-item"><div class="tg-h"><b>안내 · 버튼</b><span>운영 원칙 — 처음 쓸 때 2단계 · 분석이 재판관 확정</span></div>'
                  + "".join(f'<div class="tg-w"><small>{w}</small>{rules_dlg("mid_gavel", maxw=w - 64)}</div>' for w in (390, 360))
                  + '</section>')
+    rdel_sec = ('<section class="tg-item"><div class="tg-h"><b>안내 · 버튼</b><span>답글 쓰다 취소 — 쓴 글이 있을 때만 · 분석이 주의 (11-29 새로)</span></div>'
+                + "".join(f'<div class="tg-w"><small>{w}</small><div class="cv-toast cv-tdlg tdv-mid tbA" style="max-width:{w - 64}px;">{RDEL_IMG}{RDEL_BODY.replace(" data-win-close", "").replace(" data-rdel-go", "")}</div></div>' for w in (390, 360))
+                + '</section>')
     login_sec = ('<section class="tg-item"><div class="tg-h"><b>안내 · 버튼</b><span>로그인 — 배치 2 · 버튼 A 확정 (누를 때까지 떠 있음)</span></div>' + dl + '</section>')
     page = ('<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
             '<title>알림창 모음</title><style>body{margin:0;padding:20px 16px 80px;background:#F8FAFC;font-family:-apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;color:#111;}'
@@ -1216,7 +1230,7 @@ def toast_gallery():
             + css + '\n.tg-w .cv-toast{position:static !important;transform:none !important;animation:none !important;margin:0 auto !important;}.tg-w .tt a.tg-go{display:flex;align-items:center;gap:2px;margin:4px 0 0;}.tg-w .tt a.tg-go svg{flex:none;}.tg-w .tt a.tg-btn{display:block;margin:12px 0 0;padding:10px 13px;border:2px solid #111;border-radius:8px;background:#fff;color:#111;font-size:15px;line-height:22px;text-align:center;}'
             
             '</style></head><body><script>addEventListener("load",function(){document.querySelectorAll(".cv-toast").forEach(function(t){var x=t.querySelector(".tt");if(x&&x.offsetHeight>26)t.classList.add("is-multi");if(x&&x.offsetHeight>70)t.classList.add("is-multi3");});});</script><h1>알림창 모음</h1><p class="tg-sub">문장마다 아이폰 폭 390 · 작은 폰 폭 360 에서 실제 최대 폭(화면 − 64)으로 그림. 아래 넷은 블로그 관심 종목 알림(테마) — 캐릭터는 아직 이 목업에만.</p>'
-            + rules_sec + login_sec + rows + '</body></html>')   # 로그인 시안 = 맨 위(11-29)
+            + rdel_sec + rules_sec + login_sec + rows + '</body></html>')   # 로그인 시안 = 맨 위(11-29)
     write_out("mock_comments_toasts.html", page)
 
 
