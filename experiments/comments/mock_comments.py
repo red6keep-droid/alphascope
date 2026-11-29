@@ -997,7 +997,7 @@ def windows(member, first):
                '<span class="tc"><img src="stickers/c_up_tablet.webp" alt="" data-k="up_tablet" width="80" height="80" style="width:80px;height:80px;"></span>'
                '<span class="tt">댓글을 쓰려면<br>별명이 필요합니다.</span><span class="cv-tbtns"><button class="cv-tno" type="button" data-win-close>나중에 하기</button>'
                '<button class="cv-yes cv-tyes" type="button" data-go="rules">지금 만들기</button></span></div></div>')
-        rules = rules_dlg("mid_whistle", wrap=True)   # 11-29 운영 원칙 창 = 알림창 꼴, 캐릭터 시안 A 심판(호루라기) · B 재판관(의사봉) — 알림창 모음 맨 위
+        rules = rules_dlg("mid_gavel", wrap=True)   # 캐릭터 = B안 분석이 재판관 확정(11-29)   # 11-29 운영 원칙 창 = 알림창 꼴, 캐릭터 시안 A 심판(호루라기) · B 재판관(의사봉) — 알림창 모음 맨 위
         out += ask + rules + profile_set()
     else:
         out += profile_set()   # 톱니(프로필 편집)로 여는 프로필 설정(11-29)
@@ -1175,8 +1175,8 @@ def toast_gallery():
     for w in (390, 360):   # 확정 = 배치 2(캐릭터 · 문장 묶음 가운데) + 버튼 A(로그인하기 1px 진하게) (11-29)
         dl += (f'<div class="tg-w"><small>{w}</small><div class="cv-toast cv-tdlg tdv-mid tbA" style="max-width:{w - 64}px;">{cimg}'
                '<span class="tt">로그인이 필요한<br>서비스입니다.</span><span class="cv-tbtns"><button class="cv-tno" type="button">아니요</button><button class="cv-tyes" type="button">로그인하기</button></span></div></div>')
-    rules_sec = ('<section class="tg-item"><div class="tg-h"><b>시안</b><span>운영 원칙 창 캐릭터 (처음 쓸 때 2단계)</span></div>'
-                 + "".join(f'<div class="tg-w"><small>{lab} · 390</small>{rules_dlg(k, maxw=326)}</div>' for lab, k in (("A안 — 분석이 심판(호루라기)", "mid_whistle"), ("B안 — 분석이 재판관(의사봉)", "mid_gavel")))
+    rules_sec = ('<section class="tg-item"><div class="tg-h"><b>안내 · 버튼</b><span>운영 원칙 — 처음 쓸 때 2단계 · 분석이 재판관 확정</span></div>'
+                 + "".join(f'<div class="tg-w"><small>{w}</small>{rules_dlg("mid_gavel", maxw=w - 64)}</div>' for w in (390, 360))
                  + '</section>')
     login_sec = ('<section class="tg-item"><div class="tg-h"><b>안내 · 버튼</b><span>로그인 — 배치 2 · 버튼 A 확정 (누를 때까지 떠 있음)</span></div>' + dl + '</section>')
     page = ('<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
