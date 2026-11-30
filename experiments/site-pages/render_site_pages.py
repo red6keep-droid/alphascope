@@ -22,8 +22,11 @@ CONTACT_EMAIL = "contact@newfact.app"   # 2026-11-21 도메인 구입 뒤 — Cl
 ADS_ON = False              # 광고를 실제로 붙이는 날 True
 EFFECTIVE = "2026년 11월 30일"   # 시행일 — 내용을 바꾸면 날짜도 바꾸고 아래 '바뀐 내용' 줄에 남긴다
 
-P = f"font-size:{dk.BODY};line-height:{dk.LH_BODY};color:#333;margin:0 0 16px;word-break:keep-all;padding-left:{dk.ALIGN_PX}px;"
-UL = f"font-size:{dk.BODY};line-height:{dk.LH_BODY};color:#333;margin:0 0 16px;padding-left:{dk.ALIGN_PX + 22}px;word-break:keep-all;"
+ABOUT_PX = 17         # 소개 · 개인정보처리방침 · 문의 본문 글자 — 세 페이지 같은 크기
+ABOUT_LH = 31         # 본문 행간 — 19 · 35 를 글자 비율대로 줄임(35 × 17 / 19 ≈ 31)
+
+P = f"font-size:{ABOUT_PX}px;line-height:{ABOUT_LH}px;color:#333;margin:0 0 16px;word-break:keep-all;padding-left:{dk.ALIGN_PX}px;"
+UL = f"font-size:{ABOUT_PX}px;line-height:{ABOUT_LH}px;color:#333;margin:0 0 16px;padding-left:{dk.ALIGN_PX + 22}px;word-break:keep-all;"
 TH = "text-align:left;padding:10px 12px;border-bottom:1px solid #E2E8F0;font-weight:700;color:#111;white-space:nowrap;vertical-align:top;"
 TD = "padding:10px 12px;border-bottom:1px solid #E2E8F0;color:#333;vertical-align:top;word-break:keep-all;"
 
@@ -47,11 +50,12 @@ def brand(size=None):
     """문장 속 `Newfact` = 로고 + 로고 글꼴(Noto Sans KR 900) — 리포트 문장과 같은 render_html.brand_mark."""
     sys.path.insert(0, os.path.join(HERE, "..", "nvda-report"))
     import render_html as R  # noqa: E402
-    return R.brand_mark(size or int(str(dk.BODY).rstrip("px")))
+    return R.brand_mark(size or ABOUT_PX)
 
 
 def lead(t):
-    return f'<p data-seo-lead="1" style="{dk.SEO_LEAD}padding-left:{dk.ALIGN_PX}px;">{t}</p>'
+    st = dk.SEO_LEAD.replace(f"font-size:{dk.BODY};line-height:{dk.LH_BODY};", f"font-size:{ABOUT_PX}px;line-height:{ABOUT_LH}px;", 1)
+    return f'<p data-seo-lead="1" style="{st}padding-left:{dk.ALIGN_PX}px;">{t}</p>'
 
 
 def mail():
@@ -80,8 +84,6 @@ def _icons():
 
 
 TITLE_PX = 26         # 큰 제목 글자
-ABOUT_PX = 17         # 소개 페이지 본문 글자
-ABOUT_LH = 31         # 본문 행간 — 19 · 35 를 글자 비율대로 줄임(35 × 17 / 19 ≈ 31, 사용자 "글자 비율에 맞게 행간도")
 ITEM_LH = ABOUT_LH - 2   # 아이콘 단락(무엇을 하나요 · 어떻게 만드나요)만 본문보다 2 좁게 (사용자 2차)
 ITEM_GAP = 22         # 아이콘 단락 사이 · 제목 아래 — 행간 여백(29 − 17 = 12)보다 크게
 SECTION_GAP = 48      # 구획 사이(큰 구분) — 구획 안 여백(22 · 16 · 10)보다 크게
@@ -137,7 +139,6 @@ def about():
 
     rules = (f'<ul style="list-style:none;margin:0;padding:0 0 0 {al}px;font-size:{RULE_PX}px;line-height:{RULE_LH}px;color:#6B7280;">'
              + "".join(rule(t) for t in [
-                 "특정 종목의 매수 · 매도를 권유하지 않고, 개별 투자 상담을 하지 않습니다. 판단은 독자가 합니다.",
                  "확인된 변화와 그날 있었던 소식을 나눠 적습니다. 소식 하나를 주가가 움직인 원인으로 단정하지 않습니다.",
                  "전망은 결과가 나오기 전에 적고, 판정 기준도 미리 정합니다. 맞은 전망과 틀린 전망을 모두 그대로 남깁니다.",
                  "과거 기록은 조건과 표본 수를 함께 적고, 앞으로도 같다고 말하지 않습니다.",
@@ -157,7 +158,6 @@ def about():
             '@media (min-width:681px){.nf-title .nf-title-sub{font-size:23px;line-height:28px;}}</style>'
             '<span data-headline="1" data-news-post="about" hidden></span>')
     lead_p = lead(NF + " 는 미국 · 한국 주식시장에서 오늘 무엇이 달라졌는지를 데이터로 찾아 알리고, 그 변화가 어떻게 이어졌는지를 기록하는 주식 데이터 리포트입니다.")
-    lead_p = lead_p.replace(f"font-size:{dk.BODY};line-height:{dk.LH_BODY};", f"font-size:{ABOUT_PX}px;line-height:{ABOUT_LH}px;", 1)
     body = (
         mark + lead_p
         + h("Newfact 란", big=True)
@@ -203,10 +203,32 @@ def about():
 CHANGES = [("2026년 11월 30일", "1절 · 3절 문구를 쉽게 고쳤습니다. 받는 정보와 맡기는 곳은 그대로입니다.")]
 
 
+PRIV_GAP = 48     # 번호 구획 사이 여백 — 기본 28 + 20
+DOT_PX, DOT_GAP = 3, 15   # 점 3px · 점과 글자 사이 15
+
+
+def _dots(items):
+    """개인정보처리방침 글머리표 — 3px 점 · 글자와 15 띄움(점은 첫 줄 가운데)."""
+    dot = (f'<span style="flex:none;width:{DOT_PX}px;height:{ABOUT_LH}px;display:flex;align-items:center;">'
+           f'<span style="width:{DOT_PX}px;height:{DOT_PX}px;border-radius:50%;background:#333;"></span></span>')
+    return (f'<ul style="list-style:none;margin:0 0 16px;padding:0 0 0 {dk.ALIGN_PX}px;font-size:{ABOUT_PX}px;line-height:{ABOUT_LH}px;color:#333;word-break:keep-all;">'
+            + "".join(f'<li style="display:flex;align-items:flex-start;gap:{DOT_GAP}px;margin:0;padding:0;list-style:none;">{dot}<span style="flex:1;min-width:0;">{i}</span></li>' for i in items)
+            + "</ul>")
+
+
 def privacy():
+    n = [0]
+
+    def sec(title, body):
+        # 제목 아래 구분선 없음 · 둘째 구획부터 위 여백 +20
+        n[0] += 1
+        s = dk.section(title, body, line=False)
+        return s.replace("margin:28px 0 11px;", f"margin:{PRIV_GAP}px 0 11px;", 1) if n[0] > 1 else s
+
+    ul = _dots
     ads = []
     if ADS_ON:
-        ads = [dk.section("광고와 쿠키", p(
+        ads = [sec("광고와 쿠키", p(
             "이 블로그는 Google 애드센스 광고를 싣습니다. Google 을 포함한 제3자 광고 업체는 쿠키를 사용해, 이용자가 이 블로그나 다른 웹사이트를 방문한 기록을 바탕으로 광고를 보여 줄 수 있습니다. "
             "Google 의 광고 쿠키 사용으로 Google 과 파트너는 이용자의 방문 기록에 따라 광고를 게재할 수 있습니다.")
             + p('맞춤 광고는 <a href="https://adssettings.google.com" rel="nofollow noopener" target="_blank">Google 광고 설정</a>에서 끌 수 있고, '
@@ -231,26 +253,26 @@ def privacy():
     changes = ul([f"{d}: {t}" for d, t in CHANGES]) if CHANGES else ""
     return wrap(
         lead(brand() + f"(이하 '블로그')는 이용자의 개인정보를 필요한 만큼만 받고, 받은 목적에만 씁니다. 이 방침은 {EFFECTIVE}부터 적용합니다.")
-        + dk.section("1. 받는 정보와 쓰는 곳", sec1)
-        + dk.section("2. 보관 기간과 지우기", ul([
+        + sec("1. 받는 정보와 쓰는 곳", sec1)
+        + sec("2. 보관 기간과 지우기", ul([
             "댓글과 작성자 이름 · 사진은 작성자가 지울 때까지 보관합니다. 댓글 옆 삭제 버튼으로 언제든 직접 지울 수 있습니다.",
             "로그인 정보를 지우고 싶으면 아래 연락처로 요청해 주세요. 확인 뒤 지체 없이 지웁니다.",
             "문의 메일은 답장과 요청 처리가 끝난 날부터 1년 동안 보관한 뒤 지웁니다. 같은 요청이 다시 올 때 확인하기 위해서입니다.",
             "법령에 따라 보관해야 하는 경우는 그 기간 동안만 보관합니다.",
         ]))
-        + dk.section("3. 처리를 맡기는 곳 · 국외 이전", sec3)
-        + dk.section("4. 브라우저에 저장하는 것", p(
+        + sec("3. 처리를 맡기는 곳 · 국외 이전", sec3)
+        + sec("4. 브라우저에 저장하는 것", p(
             "화면 설정(홈에서 미국 · 한국 중 무엇을 볼지, 장중 시세 켜기, 로그인 여부 표시)을 이용자의 브라우저에 남깁니다(localStorage). "
             "이 값은 블로그 서버로 보내지 않으며, 브라우저의 사이트 데이터 삭제로 지울 수 있습니다."))
         + "".join(ads)
-        + dk.section("5. 제3자 제공", p("법령에 따른 요청이 있는 경우를 빼고, 이용자의 개인정보를 제3자에게 팔거나 넘기지 않습니다."))
-        + dk.section("6. 이용자의 권리", p(
+        + sec("5. 제3자 제공", p("법령에 따른 요청이 있는 경우를 빼고, 이용자의 개인정보를 제3자에게 팔거나 넘기지 않습니다."))
+        + sec("6. 이용자의 권리", p(
             "이용자는 자기 개인정보를 보거나 고치거나 지우거나 처리를 멈춰 달라고 요청할 수 있습니다. 아래 연락처로 요청하면 지체 없이 처리합니다. "
             "만 14세 미만은 댓글을 쓰지 않도록 부탁드립니다."))
-        + dk.section("7. 개인정보 보호 연락처", p(f"개인정보 관련 문의 · 요청: {mail()}")
+        + sec("7. 개인정보 보호 연락처", p(f"개인정보 관련 문의 · 요청: {mail()}")
             + p('개인정보 침해 상담은 개인정보침해신고센터(국번 없이 118, <a href="https://privacy.kisa.or.kr" rel="nofollow noopener" target="_blank">privacy.kisa.or.kr</a>), '
                 '개인정보분쟁조정위원회(1833-6972, <a href="https://www.kopico.go.kr" rel="nofollow noopener" target="_blank">www.kopico.go.kr</a>)에서도 받을 수 있습니다.'))
-        + dk.section("8. 방침이 바뀌면", p(f"내용이 바뀌면 이 페이지에 시행일과 함께 알립니다. 현재 시행일: {EFFECTIVE}.") + changes)
+        + sec("8. 방침이 바뀌면", p(f"내용이 바뀌면 이 페이지에 시행일과 함께 알립니다. 현재 시행일: {EFFECTIVE}.") + changes)
     )
 
 
@@ -268,8 +290,6 @@ def contact():
         ]))
         + dk.section("의견 · 제안은 댓글로", p(
             "보고 싶은 데이터, 불편한 화면, 글 내용에 대한 질문은 각 글 아래 댓글로 남겨 주세요. 다른 독자와 함께 보고 답합니다."))
-        + dk.section("답하지 않는 것", p(
-            "특정 종목을 사거나 팔아야 하는지, 내 계좌를 어떻게 할지 같은 <b>개별 투자 상담</b>에는 이메일 · 댓글 어디서도 답하지 않습니다. 투자 판단과 책임은 투자자 본인에게 있습니다."))
     )
 
 
