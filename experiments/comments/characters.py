@@ -82,6 +82,14 @@ def md(day):
     return f"{int(day[5:7])}월 {int(day[8:10])}일"
 
 
+def price_word(price, kr):
+    """`29에 사신 분들` 의 29 — 댓글 칸에서 가격을 부르는 말. 한국 = 가격의 앞 두 자리(2,910,000원 → 29 · 190,000원 → 19 · 85,000원 → 85),
+    미국 = 달러 그대로(243). `n층` 은 유행이 지나 쓰지 않는다."""
+    if not price or price < 1:
+        return ""
+    return str(int(str(int(price))[:2])) if kr else str(int(price))
+
+
 # ---------------------------------------------------------------- 오늘 있었던 일
 class Day:
     """한 시장의 오늘 — 못 받은 파일은 건너뛴다(재료가 줄 뿐)."""
@@ -149,8 +157,11 @@ class Day:
         if iss:
             lines.append("요즘 이슈: " + " · ".join(iss[:4]))
         if stock:
-            lines.append(f"이 댓글이 달리는 종목: {stock['n']} — 오늘 {rough(stock['r'])}"   # h = 1년 최고가 대비 %
-                         + (f", 1년 최고가보다 {abs(int(stock['h']))}%쯤 아래(높은 데서 산 사람들은 아직 본전이 멂)" if (stock.get("h") or 0) <= -10 else ""))
+            h = stock.get("h") or 0   # 1년 최고가 대비 %
+            hi = stock["p"] / (1 + h / 100) if stock.get("p") and h > -100 else None
+            pw = price_word(hi, kr)
+            lines.append(f"이 댓글이 달리는 종목: {stock['n']} — 오늘 {rough(stock['r'])}"
+                         + (f", 1년 최고가보다 {abs(int(h))}%쯤 아래 — 최고가 근처에 산 사람들 = `{pw}에 사신 분들`(아직 본전이 멂)" if pw and h <= -10 else ""))
         return "\n".join(f"- {x}" for x in lines if x)
 
 
