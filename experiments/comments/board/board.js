@@ -456,6 +456,44 @@
     host.appendChild(s);
     D.title = main + ' ' + sub;
   }
+  // 종목 댓글 보기 제목 줄 = 종목 페이지와 같은 로고 + 관심 종목 ☆(11-30, 목업 page-stock). 테마는 페이지를 열 때 한 번만 그리므로 여기서 같은 꼴로 —
+  // 배지(한글 첫 글자 · 티커 두 글자, 차분한 세 색) → 우리 로고 사본이 있으면 로고. ☆ = 테마와 같은 as-watch(이 브라우저, 미국 · 한국 합쳐 100개)
+  function stockMark(sym) {
+    var h = q('.post-outer-container .post-title') || q('.post-title');
+    if (!h || q('.title-logo', h)) return;
+    var kr = /^\d{6}$/.test(sym), t = kr ? sym : sym.toUpperCase(), wk = { m: kr ? 'kr' : 'us', t: t.split('.')[0] };
+    var lab = q('.post-title-label', h), host = q('.post-title-text', h) || lab || h, sub = lab && q('.post-title-sub', lab);
+    var P = 'M12 3.2l2.7 5.6 6.1.8-4.5 4.2 1.1 6.1L12 17l-5.4 2.9 1.1-6.1-4.5-4.2 6.1-.8z';
+    var load = function () { try { var a = JSON.parse(W.localStorage.getItem('as-watch') || '[]'); return Array.isArray(a) ? a : []; } catch (e) { return []; } };
+    var has = function () { return load().some(function (x) { return x && x.m === wk.m && x.t === wk.t; }); };
+    var sb = D.createElement('button'); sb.type = 'button'; sb.className = 'as-star';
+    var draw = function () { var on = has(); sb.setAttribute('aria-pressed', String(on)); sb.setAttribute('aria-label', on ? '관심 종목에서 빼기' : '관심 종목에 담기');
+      sb.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="' + P + '" fill="' + (on ? 'currentColor' : 'none') + '" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>'; };
+    var toast = function (msg, link) { var o = q('.as-toast'); if (o) o.remove(); var d = D.createElement('div'); d.className = 'as-toast';
+      d.innerHTML = '<span>' + msg + '</span>' + (link ? '<a href="/p/stock-lists.html?m=' + wk.m + '#tab-%EA%B4%80%EC%8B%AC">관심 목록 보기</a>' : ''); D.body.appendChild(d);
+      setTimeout(function () { d.classList.add('is-out'); setTimeout(function () { d.remove(); }, 200); }, 2500); };
+    sb.addEventListener('click', function (e) {
+      e.preventDefault(); e.stopPropagation();
+      var a = load().filter(function (x) { return x && !(x.m === wk.m && x.t === wk.t); }), on = has();
+      if (!on && a.length >= 100) { toast('관심 종목은 100개까지 담을 수 있습니다'); return; }
+      if (!on) a.push(wk);
+      try { W.localStorage.setItem('as-watch', JSON.stringify(a)); } catch (err) { toast('이 브라우저에서는 저장할 수 없습니다'); return; }
+      draw(); toast(on ? '관심 종목에서 뺐습니다' : '관심 종목에 담았습니다', !on);
+    });
+    draw();
+    if (sub) sub.parentNode.insertBefore(sb, sub); else host.appendChild(sb);
+    var b = D.createElement('span'); b.className = 'title-logo title-badge'; b.setAttribute('aria-hidden', 'true');
+    b.textContent = kr ? (host.textContent || '').trim().charAt(0) : t.replace(/[^A-Z]/g, '').slice(0, 2);
+    var n = 0, C = [['#2F6F68', '#FFFFFF'], ['#5B6B3A', '#FFFFFF'], ['#86683A', '#FFFFFF']];
+    for (var i = 0; i < wk.t.length; i++) n += wk.t.charCodeAt(i);
+    b.style.background = C[n % 3][0]; b.style.color = C[n % 3][1];
+    host.insertBefore(b, host.firstChild);
+    var img = D.createElement('img'), lb = LOGO_BASE + (kr ? 'KR_' + t : encodeURIComponent(t.replace('.', '-')));
+    img.alt = ''; img.className = 'title-logo';
+    img.onload = function () { if (b.parentNode) b.parentNode.replaceChild(img, b); };
+    img.onerror = function () { if (!img.getAttribute('data-jpg')) { img.setAttribute('data-jpg', '1'); img.src = lb + '.jpg'; } };
+    img.src = lb + '.svg';
+  }
   function setBack(root, url, label) {
     if (!q('[data-title-back]', root)) {   // 테마가 아직 제목 줄을 만들기 전이면 이 표시를 읽는다
       var mk = D.createElement('span'); mk.hidden = true; mk.setAttribute('data-title-back', url); mk.setAttribute('data-title-back-label', label);
@@ -1516,7 +1554,10 @@
     var listUrl = pageUrl({ k: key, t: sp.get('t') || '', u: u, i: ctx.img, h: ctx.head });
     function chrome() {
       if (ctx.c) { setTitle(t || '댓글', '댓글'); setBack(root, listUrl, '댓글 보기로'); }
-      else { setTitle(t || '댓글 보기', t ? '댓글 보기' : ''); setBack(root, ctx.src, '돌아가기'); }
+      else {
+        setTitle(t || '댓글 보기', t ? '댓글 보기' : ''); setBack(root, ctx.src, '돌아가기');
+        var sm = /^stock-(.+)$/.exec(ctx.key); if (sm && t) stockMark(sm[1]);
+      }
     }
     chrome();
     W.addEventListener('load', function () { setTimeout(chrome, 300); });
