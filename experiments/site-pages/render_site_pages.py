@@ -381,11 +381,11 @@ def contact():
     def sec(title, body):
         return sec0(title, body).replace(*PRIV_H2, 1).replace(
             "line-height:20px !important;margin:", "line-height:20px !important;padding-left:%dpx !important;margin:" % dk.ALIGN_PX, 1)   # 제목 = 본문 세로 기준선(11-30 밤)
-    ul = _dots
+    ul = _ul2   # 글머리표 = 개인정보처리방침과 같은 모양(10 들임 · 점 · 글자 7 · 줄 사이 8 · 16/28, 11-30 밤)
     return wrap(
         #: 이메일은 누구나(비회원 포함) 보낼 수 있는 세 주제만 — 개인정보 · 권리 · 오류 정정.
         # 일반 의견 · 제안은 댓글, 개별 투자 상담은 회원이어도 받지 않음(유사투자자문 위험).
-        lead(brand() + "는 개인정보 요청 · 권리 침해 · 내용 오류를 이메일로 받습니다. 회원이 아니어도 보낼 수 있습니다.")
+        lead('<b style="font-weight:700;">Newfact</b>' + "는 개인정보 요청 · 권리 침해 · 내용 오류를 이메일로 받습니다. 회원이 아니어도 보낼 수 있습니다.")
         + sec("이메일", p(mail()) + p("보통 영업일 기준 3일 안에 답장합니다."))
         + sec("이메일로 받는 것", ul([
             "<b>개인정보</b> — 내 댓글 · 로그인 정보를 보거나 지워 달라는 요청 (<a href=\"/p/privacy.html\">개인정보처리방침</a>)",
