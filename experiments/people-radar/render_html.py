@@ -1,6 +1,6 @@
 """radar.json (+ narrative.json) → Blogger 본문 HTML (기획 9절, 2026-10-25 다시 기획). 숫자 · 순서 · 머리 문장은 파이썬, 헤드라인 · 설명 · 경로 문장은 narrative.json.
 
-구획: 맨 앞 요약(p[data-seo-lead]) → 인물 목록(이름 · 오늘 가장 강한 발언 · 닿는 곳) → (숨김) h2 발언 + 인물별 발언 묶음 + 읽는 법 카드.
+구획: 인물 목록 → 건수 안내 줄(p[data-seo-lead], 사진 출처 위)(이름 · 오늘 가장 강한 발언 · 닿는 곳) → (숨김) h2 발언 + 인물별 발언 묶음 + 읽는 법 카드.
 발언 카드 = 헤드라인 → 인물 · 시각 · 출처 → 설명 → 닿는 곳(경로 → 자산 + 한 문장) → 그날 시장(D 일 등락 · 평소 대비) → 새로운가 → 다음 날짜 → 라벨.
 인물 페이지 끝의 말과 행동 · 신뢰 기록 카드는 뺐다. _collecting_card 는 90일 뒤 다시 쓸 때를 위해 남김.
 문체: 헤드라인 = 명사형(keep_tone), 그 밖 = 합니다체(dk.formal). 출처 · 면책 꼬리말 없음 — 블로그 공통 푸터.
@@ -351,7 +351,8 @@ def sec_seo_lead(r, d, cards):
         line += f" · 지난 {u[3]}일 하루 평균 {u[0]}건 · {u[1]}명"
     if r.get("only_reports"):
         line += " · 오늘은 보도된 발언만"
-    return f'<p data-seo-lead="1" style="margin:0 0 12px;font-size:{dk.TINY};line-height:{dk.LH_TINY};color:{dk.NOTE};word-break:keep-all;">{dk.INFO_ICON}{line}</p>'
+    icon = dk.INFO_ICON.replace('width="14" height="14"', 'width="13" height="13"', 1)
+    return f'<p data-seo-lead="1" style="margin:4px 0 0;font-size:13px;line-height:19px;color:{dk.NOTE};word-break:keep-all;">{icon}{line}</p>'   # 인물 목록 아래 · 사진 출처 위, 13/19 = 종목 페이지 카드 끝 안내(excl_note)와 같은 가장 작은 안내 글씨
 
 
 def _collecting_card():
@@ -423,11 +424,11 @@ def sec_summary_cards(r):
         return ""
 
 
-def sec_people_list(r, cards):
+def sec_people_list(r, cards, lead=""):
     u = _usual(r)
     rows = [_list_row(p, cards, i == 0, u) for i, p in enumerate(r["people"])]
     credit = photo_credit([p["speaker"] for p in r["people"]], {p["speaker"]: p["name_ko"] for p in r["people"]})
-    return f'<div data-people-list="1" style="margin:0 0 8px;">{"".join(rows)}</div>' + credit
+    return f'<div data-people-list="1" style="margin:0 0 8px;">{"".join(rows)}</div>' + lead + credit   # 건수 안내 줄 = 목록 아래 · 사진 출처 위
 
 
 def _head_row(title, body_html, first, right=""):
@@ -486,9 +487,8 @@ def build_body(r, n, d):
     cards = (n or {}).get("cards")
     body = "\n".join([
         dk.WRAP_OPEN,
-        sec_seo_lead(r, d, cards),
         sec_summary_cards(r),   # 맨 위 질문 카드
-        sec_people_list(r, cards),
+        sec_people_list(r, cards, sec_seo_lead(r, d, cards)),
         dk.h2("발언", line=True).replace("<h2 ", '<h2 data-person-pages="1" ', 1),   # 홈 카드가 읽는 구획 제목 — 화면에서는 JS 가 숨긴다
         sec_people(r, cards),
         sec_person_head(r),
