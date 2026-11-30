@@ -117,7 +117,7 @@ def too_similar(card, text, others):
 def prompt(card, c, key_label, material, recent=(), parent=""):
     lim = card["limits"]
     return open(PROMPT, encoding="utf-8").read().format(
-        name=c["name"], kind=c["kind"], personality=c["personality"], habit=c["habit"], sees=c["sees"],
+        name=c["name"], kind=c["kind"], personality=c["personality"], habit=c["habit"], sees=c["sees"], role=c.get("role", ""),
         style_label=c["style"]["label"], never=" · ".join(c["style"].get("never", [])) or "없음",
         openers=" / ".join(c["openers"]), closers=" / ".join(c["closers"]),
         examples="\n".join(f"- {e}" for e in c["examples"]),
