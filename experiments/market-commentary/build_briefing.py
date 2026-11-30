@@ -30,7 +30,8 @@ import urllib.request
 from zoneinfo import ZoneInfo
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "kr-stocks"))
-import market_calendar as MC  # noqa: E402  장 시각 원본 = 공용 장 달력 (universe_kr 가 experiments/ 를 sys.path 에 넣는다)
+sys.path.append(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))   # experiments/ — 공용 장 달력. 뒤에 붙여 같은 이름 파일을 가리지 않게
+import market_calendar as MC  # noqa: E402  장 시각 원본 = 공용 장 달력
 import universe_kr  # noqa: E402,F401
 
 
