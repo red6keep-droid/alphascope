@@ -170,6 +170,16 @@ def main():
     print(f"불러오기 검사 {len(files)}개 + 일부만 받는 단계 {len(sparse_jobs())}곳 · 오류 {len(bad)}개")
     for b in bad:
         print(f"::error::{b}")
+    if bad and os.environ.get("GITHUB_OUTPUT"):   # Slack 알림 한 줄 — 걸린 파일 이름만(영어 원문 X), 셋까지
+        names = []
+        for b in bad:
+            m = re.search(r"(\S+\.py) 가 못 불러옴|^(\S+\.py): 못 불러옴", b)
+            n = (m.group(1) or m.group(2)) if m else b.split(":", 1)[0]
+            if n not in names:
+                names.append(n)
+        msg = f"{len(names)}곳: " + " · ".join(os.path.basename(n) for n in names[:3]) + (" 외" if len(names) > 3 else "")
+        with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as fh:
+            fh.write(f"msg={msg}\n")
     sys.exit(1 if bad else 0)
 
 
