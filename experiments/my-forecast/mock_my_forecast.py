@@ -666,7 +666,8 @@ def leave_page():
             '.mf-l-list li{display:flex;align-items:center;gap:8px;padding:9px 0;font-size:16px;line-height:24px;color:#111;}'
             '.mf-l-list li::before{content:"";flex:none;width:3px;height:3px;border-radius:50%;background:#111;}'
             '</style>'
-            '<div class="mf-w mf-j" data-no-share="1">'
+            '<style>.mf-lv .mf-j-lab:first-child{margin:14px 0 12px 13px;}.mf-lv .mf-j-all input{accent-color:#2563EB;}.mf-lv .mf-send{width:50%;margin-left:auto;margin-right:auto;}</style>'   # 11-30 밤: 위 여백 +10 · 첫 문장 = 글머리표 점 세로선 · 체크 파랑 · 버튼 가로 50%
+            '<div class="mf-w mf-j mf-lv" data-no-share="1">'
             '<div class="mf-j-lab">탈퇴하면 아래 정보가 모두 삭제됩니다.</div>'
             f'<ul class="mf-l-list">{lis}</ul>'
             + dk.excl_note("삭제된 정보는 복구할 수 없습니다. 답글이 달린 글은 다른 사람의 답글을 지키기 위해 ‘삭제된 글입니다’로 자리만 남습니다.", margin="10px 0 0 6px")

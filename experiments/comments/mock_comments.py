@@ -407,13 +407,13 @@ CSS = """<style>
 .cv-hint-i .tx{word-break:keep-all !important;overflow-wrap:normal !important;}   /* 단어 중간 줄바꿈 막기 */
 .cv-hint-end{margin:20px 0 0;padding:14px 0 0;border-top:1px solid #E2E8F0;}.cv-hint-end .cv-hint-i{margin-top:0;}
 .cv-lv-link{display:block;margin:28px 0 0 13px;padding:0;border:0;background:none;font:inherit;font-size:13px;line-height:19px;color:#9CA3AF;text-decoration:underline;cursor:pointer;}   /* 프로필 설정 맨 아래 `회원 탈퇴` — 작은 회색 글자 링크(11-30 밤) */
-.cv-lv-lab{margin:4px 0 12px 13px;font-size:16px;line-height:24px;color:#333;}
+.cv-lv-lab{margin:14px 0 12px 13px;font-size:16px;line-height:24px;color:#333;}
 .post-body ul.cv-lv-list,ul.cv-lv-list{list-style:none;margin:0 0 4px;padding:6px 12px;border:1px solid #E2E8F0;border-radius:8px;background:#fff;}
 .cv-lv-list li{display:flex;align-items:center;gap:8px;margin:0;padding:9px 0;font-size:16px;line-height:24px;color:#111;}
 .cv-lv-list li::before{content:"";flex:none;width:3px;height:3px;border-radius:50%;background:#111;}
 .cv-lv-ok{display:flex;align-items:center;gap:8px;margin:22px 0 0 13px;font-size:16px;line-height:24px;color:#111;cursor:pointer;}
-.cv-lv-ok input{width:18px;height:18px;margin:0;accent-color:#111;}
-.cv-lv-out{display:block;width:100%;margin:18px 0 0;padding:12px 0;border:1px solid #111;border-radius:8px;background:#fff;font:inherit;font-size:17px;line-height:25px;font-weight:700;color:#111;cursor:pointer;}   /* 12-01 디자인 가이드 10절 기본 버튼(흰 바탕 · #111 테두리 · #111 굵은 글자 · 모서리 8) — 빨간 테두리 · 글자 뺌
+.cv-lv-ok input{width:18px;height:18px;margin:0;accent-color:#2563EB;}   /* 체크하면 파랑(11-30 밤) */
+.cv-lv-out{display:block;width:50%;margin:18px auto 0;padding:12px 0;border:1px solid #111;border-radius:8px;background:#fff;font:inherit;font-size:17px;line-height:25px;font-weight:700;color:#111;cursor:pointer;}   /* 12-01 디자인 가이드 10절 기본 버튼(흰 바탕 · #111 테두리 · #111 굵은 글자 · 모서리 8) — 빨간 테두리 · 글자 뺌
 .cv-lv-out[disabled]{opacity:.4;cursor:default;}   /* 회원 탈퇴 화면 = 전망 시나리오 창 목업(mock_myfc_leave)과 같은 꼴 — 지워지는 것 상자 · 느낌표 · 확인 칸 · 빨간 테두리 버튼
 .cv-hint.is-bad{color:#B91C1C;}
 .cv-big-av{display:block;width:72px;height:72px;margin:8px auto 0;border-radius:50%;overflow:hidden;}
