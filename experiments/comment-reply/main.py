@@ -25,6 +25,7 @@
 import argparse
 import datetime
 import os
+import re
 import sys
 
 from dotenv import load_dotenv
@@ -33,6 +34,7 @@ sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."
 import notify  # noqa: E402  — 운영 알림 (experiments/notify.py, 2026-10-21)
 
 import blogger_client
+import board_client
 import firestore_client
 import generate_reply
 import notify_slack
@@ -124,6 +126,20 @@ def main():
         print(format_message("preview", {"id": "test", "name": "테스트 사용자", "text": args.test_comment}, post, reply))
         return
 
+    # 옛 댓글(Firestore) · 새 댓글(Worker) 둘 다 — 모두에게 새 댓글을 연 뒤엔 Firestore 에 새 댓글이 없어 그쪽은 읽기만 하고 끝난다.
+    # 한쪽이 실패해도 다른 쪽은 돈다. 실패가 있으면 끝에 실패로 끝내 워크플로 실패 알림은 그대로
+    failed = []
+    for name, fn in (("옛 댓글(Firestore)", run_firestore), ("새 댓글(Worker)", run_board)):
+        try:
+            fn(args, blogger)
+        except Exception as e:  # noqa: BLE001
+            print(f"[오류] {name}: {e}")
+            failed.append(name)
+    if failed:
+        raise SystemExit(f"실패: {', '.join(failed)}")
+
+
+def run_firestore(args, blogger):
     fs = firestore_client.FirestoreClient()
     processed = state.load()
     since = None
@@ -200,6 +216,105 @@ def main():
         window = {c["id"] for c in comments}
         state.save(sorted((done | set(handled)) & window), newest_created=resume, day=_today(), day_add=replied)
         print(f"[state] 처리됨 {len(handled)}건 저장 -> {state.STATE_FILE}")
+
+
+# ---------------------------------------------------------------- 새 댓글(Worker) — 2026-11-30
+DAY_RE = re.compile(r"^(market-kr|market-us|kr-report)-(\d{4})-(\d{2})-(\d{2})$")   # = board.js DAY_RE
+BLOG = "https://www.newfact.app"
+
+
+def place_title(it):
+    """글이 달린 곳 이름 — 쓴 곳 꼬리표(글에서 썼을 때) → 날짜 열쇠(시황 · 리포트) → 종목 → 열쇠 그대로."""
+    w = (it.get("where_label") or "").strip()
+    if w:
+        return w
+    k = it.get("key") or ""
+    m = DAY_RE.match(k)
+    if m:
+        return f"{m[3]}.{m[4]} " + ("한국 증시 리포트" if m[1] == "kr-report" else "증시 시황")
+    if k.startswith("stock-"):
+        return f"{k[6:].upper()} 종목 페이지"
+    return k
+
+
+def board_pick(items, done):
+    """(답할 것, 넘길 것) — 넘길 것 = 운영자 글 · 캐릭터 글과 그 줄기 · 지운 · 가린 글 · 운영자가 그 뒤에 이미 답한 줄기."""
+    owner_last = {}
+    for i in items:
+        if i.get("owner"):
+            t = i.get("parent") or i["id"]
+            owner_last[t] = max(owner_last.get(t, 0), i["created"])
+    todo, skip = [], []
+    for i in items:
+        if i["id"] in done:
+            continue
+        post = i.get("post") or {}
+        out = (i.get("owner") or i.get("char") or i.get("deleted") or i.get("hidden") or post.get("char") or post.get("deleted")
+               or owner_last.get(i.get("parent") or i["id"], 0) > i["created"])
+        (skip if out else todo).append(i)
+    return todo, skip
+
+
+def run_board(args, blogger):
+    if not os.environ.get("BOARD_ADMIN_KEY"):
+        print("[새 댓글] BOARD_ADMIN_KEY 없음 — 건너뜀")
+        return
+    bd = board_client.BoardClient()
+    done, since = state.board_load()
+    first = since is None or args.baseline
+    items = bd.list_new(0 if first else max(0, since - 10 * 60 * 1000))   # Firestore 쪽과 같게 10분 앞부터(늦게 들어온 글)
+    newest = max((i["created"] for i in items), default=None)
+    if first:
+        # 지금 있는 글은 모두 처리됨으로 — 다음 실행이 10분 앞부터 다시 읽어도 기준선 전 글에 답하지 않게
+        state.board_save([i["id"] for i in items], newest or int(datetime.datetime.now().timestamp() * 1000))
+        print(f"[새 댓글 baseline] 지금 글 {len(items)}건을 지난 것으로 두었습니다. 답글 없음.")
+        return
+    todo, skip = board_pick(items, set(done))
+    left = max(args.daily_max - state.day_count(_today()), 0)
+    now_do = todo[: min(args.max, left)]
+    over = todo[len(now_do):] if len(now_do) >= left else []
+    print(f"[새 댓글] 받음 {len(items)}건 | 답할 것 {len(todo)}건 · 넘김 {len(skip)}건 | 이번에 {len(now_do)}건 | 오늘 남은 답글 {left}건 · 상한 넘음 {len(over)}건")
+
+    handled = [i["id"] for i in skip + over]
+    replied, notes = 0, []
+    for i in now_do:
+        thread = i.get("parent") or i["id"]
+        place = place_title(i)
+        if i.get("kind") == "reply":
+            post = i.get("post") or {}
+            title = f"{place} — 댓글 「{post.get('title', '')}」의 답글"
+            text = i.get("text") or ""
+        else:
+            title = place
+            text = (i.get("title") or "") + "\n" + (i.get("text") or "")
+        url = f"{BLOG}/p/comment.html?k={i.get('key')}&c={thread}"
+        try:
+            reply = generate_reply.generate_reply(title, text.strip())   # 별명 · 회원 번호는 AI 로 보내지 않는다
+            spam = reply.strip().upper() == "SPAM"
+            show = {"id": i["id"], "name": i.get("nick"), "text": text.strip()}
+            if not args.send:
+                print("=" * 60)
+                print(("[dry-run] 스팸 판정 — 실제로는 가린다\n" if spam else "") + format_message("spam" if spam else "preview", show, {"title": title, "url": url}, reply))
+                continue
+            if spam:
+                bd.hide(i["id"])   # 지우지 않고 가림 — 운영 현황 `가려진 글` 에서 되살릴 수 있다
+            else:
+                bd.reply(thread, reply)
+            print(f"[게시] item={i['id']} → {'가림(스팸)' if spam else '답글'}")
+            handled.append(i["id"])
+            replied += 1
+            notes.append((spam, show, {"title": title, "url": url}, reply))
+        except Exception as e:  # noqa: BLE001
+            print(f"[오류] item={i['id']} 처리 실패 (다음 실행에 다시): {e}")
+            notify.event("댓글 처리 실패", f"item={i['id']} — {str(e)[:120]}")
+
+    if args.send:
+        _notify(notes, over)
+        rest = [i["created"] for i in todo if i["id"] not in set(handled)]
+        resume = min(rest) - 1 if rest else (newest or since)
+        window = {i["id"] for i in items}
+        state.board_save(sorted((set(done) | set(handled)) & window), resume, day=_today(), day_add=replied)
+        print(f"[state] 새 댓글 처리됨 {len(handled)}건 · 이어 읽을 시각 {resume}")
 
 
 if __name__ == "__main__":

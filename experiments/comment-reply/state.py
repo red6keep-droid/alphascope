@@ -46,6 +46,29 @@ def day_count(today):
     return int(d.get("replies", 0)) if d.get("date") == today else 0
 
 
+# 새 댓글(Worker) — 처리한 글 ID 와 이어 읽을 시각(ms). 없으면 첫 실행: 지금 있는 글은 답하지 않고 기준선만 (2026-11-30)
+BD_KEY, BD_SINCE = "bd_processed", "bd_since"
+
+
+def board_load():
+    """(처리한 ID 목록, 이어 읽을 시각 ms) — 기준선이 없으면 (None, None)."""
+    data = _read()
+    if BD_SINCE not in data:
+        return None, None
+    return [str(i) for i in data.get(BD_KEY) or []], int(data[BD_SINCE])
+
+
+def board_save(processed, since_ms, day=None, day_add=0):
+    data = _read()
+    data[BD_KEY] = [str(i) for i in processed]
+    data[BD_SINCE] = int(since_ms)
+    if day:
+        data[DAY_KEY] = {"date": day, "replies": day_count(day) + day_add}   # 하루 상한은 Firestore 쪽과 함께 센다
+    os.makedirs(OUTPUT_DIR, exist_ok=True)
+    with open(STATE_FILE, "w", encoding="utf-8") as f:
+        json.dump(data, f, ensure_ascii=False, indent=2)
+
+
 def save(processed, newest_created=None, day=None, day_add=0):
     """newest_created = 다음 실행이 이어 읽을 시각(못 다룬 가장 오래된 댓글, 없으면 가장 최근 댓글).
     2026-11-09 전에는 max() 로 앞으로만 갔다 — 이제 남은 댓글이 있으면 그 시각에 머문다."""

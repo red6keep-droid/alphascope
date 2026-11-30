@@ -290,6 +290,11 @@ await T("이름 바꾸면 지난 글 파일도", "기록장이", async () => { a
 await T("옛 캐릭터 이름 비워짐(nicks)", 409, async () => st(await nick("mia", "기록이")));   // 예약어라 여전히 막힘
 await T("정지된 캐릭터는 못 씀", 403, async () => { await call("POST", "/v1/admin/ban", { admin: true, body: { uid: "char-06", level: "perm" } }); return st(await call("POST", "/v1/admin/reply", { admin: true, body: { as: "char-06", post: CP.id, text: "또" } })); });
 await T("새 글 목록(봇)에 char 표시", true, async () => (await call("GET", `/v1/admin/new?since=${clock - 3600e3}`, { admin: true })).body.items.some((i) => i.char === true));
+// 11-30 봇 이전: 답글 줄에 그 글(제목 · 내용 · 캐릭터 글인지) — 봇이 캐릭터 글 줄기는 건너뛴다
+const NEW = async () => (await call("GET", `/v1/admin/new?since=${clock - 3600e3}`, { admin: true })).body.items;
+await T("새 글 목록 · 답글에 글 제목", "기록장이 글", async () => { const r = (await NEW()).find((i) => i.kind === "reply" && i.parent === CP.id); return r.post.char ? "기록장이 글" : "X"; });
+await T("새 글 목록 · 독자 글 답글은 char 아님", "false/독자 글 2", async () => { const r = (await NEW()).find((i) => i.kind === "reply" && i.post && i.post.title === "독자 글 2"); return `${r.post.char}/${r.post.title}`; });
+await T("새 글 목록 · 글 줄엔 post 없음", "undefined", async () => String((await NEW()).find((i) => i.kind === "post").post));
 
 // ── 11-30: 허위 신고 거르기(기획 3-6절 장치 넷) ─────────
 group = "허위 신고";

@@ -518,8 +518,17 @@ async function admin(env, req, path, now) {
   const url = new URL(req.url);
   if (req.method === "GET" && path === "/v1/admin/new") {
     const since = Number(url.searchParams.get("since") || 0);
-    const rows = (await env.DB.prepare(`${SEL} WHERE i.created > ? ORDER BY i.created LIMIT 200`).bind(since).all()).results;
-    return { items: rows.map((r) => ({ ...view(r, env.OWNER_UID), key: r.key, kind: r.kind, parent: r.parent, uid: r.uid, title: r.title, text: r.text })) };
+    // 답글이면 그 글(제목 · 내용 · 쓴 곳 · 캐릭터 글인지)도 같이 — 봇이 글을 따로 부르지 않고 답을 쓰고, 캐릭터 글 줄기는 건너뛴다
+    const rows = (await env.DB.prepare(
+      `SELECT i.*, u.nick, u.ava, u.role, p.title AS p_title, p.text AS p_text, p.where_label AS p_where, p.deleted AS p_deleted, pu.role AS p_role
+       FROM items i LEFT JOIN users u ON u.uid = i.uid LEFT JOIN items p ON p.id = i.parent LEFT JOIN users pu ON pu.uid = p.uid
+       WHERE i.created > ? ORDER BY i.created LIMIT 200`
+    ).bind(since).all()).results;
+    return { items: rows.map((r) => ({
+      ...view(r, env.OWNER_UID), key: r.key, kind: r.kind, parent: r.parent, uid: r.uid, title: r.title, text: r.text,
+      where_label: r.where_label || r.p_where || "",
+      post: r.parent ? { title: r.p_title || "", text: r.p_text || "", deleted: !!r.p_deleted, char: r.p_role === "char" } : undefined,
+    })) };
   }
   if (req.method === "GET" && path === "/v1/admin/hidden") {
     const rows = (await env.DB.prepare(`${SEL} WHERE i.hidden = 1 AND i.deleted = 0 ORDER BY i.created DESC LIMIT 200`).all()).results;

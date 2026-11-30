@@ -6,6 +6,10 @@
 > 공식 Blogger API를 사용하며, 댓글 *작성(insert)*은 API에 존재하지 않으므로
 > 생성된 답글을 관리자가 복사/붙여넣기해 직접 등록합니다. (가장 안전한 방식)
 
+> **2026-11-30 새 댓글(Cloudflare Worker) 추가.** `board_client.py` 가 운영 주소(`/v1/admin/new` · `reply` · `hide`)로 새 글을 읽고 답한다 — 키 = 시크릿 `BOARD_ADMIN_KEY`(Worker `ADMIN_KEY` 와 같은 값, 없으면 이쪽은 건너뜀).
+> 캐릭터 글 · 그 줄기 · 운영자 글 · 운영자가 이미 답한 줄기는 넘기고, 스팸은 지우지 않고 **가린다**(운영 현황에서 되살릴 수 있음). 하루 상한 30은 Firestore 쪽과 함께 센다.
+> 첫 실행은 기준선만(지금 있는 글 답 없음). 상태 = 같은 state.json 의 `bd_processed` · `bd_since`(ms). 옛 Firestore 쪽은 모두에게 새 댓글을 연 뒤 정리.
+
 > **2026-10-14 완전 자동으로 전환.** 댓글이 블로거에서 우리 댓글(Firebase Firestore)로 옮겨 가면서
 > 봇이 Firestore 에서 새 댓글을 읽고, Gemini 답글을 **주인 이름(AlphaScope)으로 바로 게시**하고, 스팸은 지운 뒤
 > Slack 에는 한 일만 알린다 (`firestore_client.py`). 아래의 "반자동 · 붙여넣기" 설명은 옛 방식 기록이다.
