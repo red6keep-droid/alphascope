@@ -434,23 +434,42 @@ def board_rules():
             + '<style>.post-shell .post-nav,.post-shell.ends-text .post-nav{border-bottom:0 !important;}</style></div>')
 
 
+TERMS_CIRC = "①②③④⑤⑥⑦⑧⑨⑩⑪⑫"
+
+
 def terms():
-    """이용약관 초안(11-30) — 글 = terms_text.TERMS. 모양 = 개인정보처리방침과 같은 부품 · 같은 크기(11-30 사용자):
-    맨 앞 문장 16/29 · 번호 구획 제목 16/20 · 점 줄 16/28(점 · 글자 7 · 줄 사이 8 · 들여 10) · 구획 사이 33.
+    """이용약관 초안(11-30 넷째 판 = 약관 꼴) — 글 = terms_text.TERMS. 글자 크기는 개인정보처리방침과 같게(조 제목 16/20 · 본문 16/29 · 구획 사이 33).
+    조 → 항(① ②, 번호 칸 + 글 칸 — 둘째 줄이 번호 아래로 들어가지 않음) → 호(1. 2., 한 단 들여). 항이 하나뿐인 조는 번호 없는 문단.
     발행 전: PAGES 에 넣지 않고 목업(mock_terms.html)만."""
     from terms_text import TERMS, TERMS_EFFECTIVE  # noqa: E402
     sec0 = _sections()
 
-    def sec(title, body):   # privacy() 의 sec 과 같은 고침(제목 16/20 · 구획 사이 33 · 제목 왼쪽 = 본문 기준선)
+    def sec(title, body):   # privacy() 의 sec 과 같은 고침
         return sec0(title, body).replace(*PRIV_H2, 1).replace(f"margin:{PRIV_GAP}px 0 11px;", f"margin:{PRIV_GAP - 15}px 0 11px;", 1) \
             .replace("line-height:20px !important;margin:", "line-height:20px !important;padding-left:%dpx !important;margin:" % dk.ALIGN_PX, 1)
-    fill = lambda t: (html.escape(t).replace("{mail}", mail()).replace("{rules}", '<a href="/p/board-rules.html">토론 운영 원칙</a>')
+    fill = lambda t: (html.escape(t, quote=False).replace("{mail}", mail()).replace("{rules}", '<a href="/p/board-rules.html">토론 운영 원칙</a>')
                       .replace("{privacy}", '<a href="/p/privacy.html">개인정보처리방침</a>'))
+    BASE = f"font-size:{PRIV_PX}px;line-height:{PRIV_LH}px;color:#333;"
+
+    def row(mark, text, w, gap=6):   # 번호 칸 w · 글 칸
+        return (f'<div style="display:flex;align-items:flex-start;gap:{gap}px;margin:0 0 6px;">'
+                f'<span style="flex:0 0 {w}px;">{mark}</span><span style="flex:1;min-width:0;">{text}</span></div>')
+
+    def article(items):
+        one = len(items) == 1
+        out = ""
+        for k, it in enumerate(items):
+            text, hos = (it, []) if isinstance(it, str) else it
+            out += f'<p style="margin:0 0 6px;">{fill(text)}</p>' if one else row(TERMS_CIRC[k], fill(text), 18)
+            if hos:
+                out += (f'<div style="margin:0 0 6px;padding-left:{0 if one else 24}px;">'
+                        + "".join(row(f"{n}.", fill(h), 20, 4) for n, h in enumerate(hos, 1)) + "</div>")
+        return f'<div style="{BASE}margin:0 0 16px;padding-left:{dk.ALIGN_PX}px;">{out}</div>'
     when = TERMS_EFFECTIVE or "발행하는 날"
     return wrap(
-        lead('<b style="font-weight:700;">Newfact</b>' + f"를 쓰는 조건을 적은 약관입니다. 이 약관은 {when}부터 적용합니다.", PRIV_PX, PRIV_LH)
-        + "".join(sec(f"제{k}조 ({h})", (_p_priv(fill(items[0])) if len(items) == 1 else _ul2([fill(t) for t in items])))
-                  for k, (h, items, _sub) in enumerate(TERMS, 1))   # 조항 꼴(제n조) · 한 문장짜리 조는 문단으로
+        "".join(sec(f"제{k}조 ({h})", article(items)).replace("margin:%dpx 0 11px;" % (PRIV_GAP - 15), "margin:0 0 11px;", 1) if k == 1 else sec(f"제{k}조 ({h})", article(items))
+                for k, (h, items) in enumerate(TERMS, 1))
+        + sec("부칙", f'<div style="{BASE}margin:0 0 16px;padding-left:{dk.ALIGN_PX}px;">이 약관은 {html.escape(when)}부터 적용됩니다.</div>')
         + NO_TOP_LINE)
 
 
