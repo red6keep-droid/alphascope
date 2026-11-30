@@ -449,7 +449,8 @@ def terms():
     when = TERMS_EFFECTIVE or "발행하는 날"
     return wrap(
         lead('<b style="font-weight:700;">Newfact</b>' + f"를 쓰는 조건을 적은 약관입니다. 이 약관은 {when}부터 적용합니다.", PRIV_PX, PRIV_LH)
-        + "".join(sec(f"{k}. {h}", _ul2([fill(t) for t in items])) for k, (h, items, _sub) in enumerate(TERMS, 1))
+        + "".join(sec(f"제{k}조 ({h})", (_p_priv(fill(items[0])) if len(items) == 1 else _ul2([fill(t) for t in items])))
+                  for k, (h, items, _sub) in enumerate(TERMS, 1))   # 조항 꼴(제n조) · 한 문장짜리 조는 문단으로
         + NO_TOP_LINE)
 
 
