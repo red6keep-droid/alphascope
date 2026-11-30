@@ -163,11 +163,16 @@ class Day:
             lines.append(f"이 댓글이 달리는 종목: {stock['n']} — 오늘 {rough(stock['r'])}"
                          + (f", 1년 최고가보다 {abs(int(h))}%쯤 아래(최고가 근처에 산 사람들은 아직 본전이 멂)" if pw and h <= -10 else ""))
             if pw and h <= -10:   # 부르는 말은 재미있게 — 꼴을 돌려 먼저 보여 줘서 캐릭터마다 다른 말로
-                forms = [f"{pw}에 사신 분들", f"{pw}에 결정하신 모든 분들", f"{pw}만 바라보시는 분들", f"{pw}가 다시 오기를 비는 분들", f"{pw}라는 숫자를 좋아하시는 분들", f"꿈에 {pw}가 보이는 분들"]
+                # 앞부분(누구) × 끝말(분들 · 사람들 …)을 엇갈려 — `분들` 만 되풀이하지 않게
+                stems = [f"{pw}에 사신", f"{pw}에 결정하신", f"{pw}만 바라보시는", f"{pw}가 다시 오기를 비는", f"{pw}라는 숫자를 좋아하시는", f"꿈에 {pw}가 보이는"]
                 if h <= -40:   # 심하게 물린 종목만 — 덜 빠진 종목엔 지나친 말
-                    forms.append(f"{pw}가 제일 싫은 숫자인 분들")
+                    stems.append(f"{pw}가 제일 싫은 숫자인")
+                ends = ["분들", "사람들", "초보 분들", "전문가 분들", "모든 분들"]
+                forms = [f"{st} {ends[(n + who) % len(ends)]}" for n, st in enumerate(stems)]
+                q = (who + 2) % len(forms)
+                forms[q] = f"여기 모여 있는 {stems[q]} 사람들"
                 forms = forms[who % len(forms):] + forms[:who % len(forms)]
-                lines.append(f"최고가 근처에 산 사람들을 부르는 말(하나 골라 쓰거나 비슷하게 재미있게 바꿔도 됨, 안 써도 됨): {' · '.join(forms)}")
+                lines.append(f"최고가 근처에 산 사람들을 부르는 말(하나 골라 쓰거나 비슷하게 재미있게 바꿔도 됨, 안 써도 됨 — 끝말 `분들` 을 되풀이하지 말 것): {' · '.join(forms)}")
         return "\n".join(f"- {x}" for x in lines if x)
 
 
