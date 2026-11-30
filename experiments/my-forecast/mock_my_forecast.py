@@ -240,7 +240,7 @@ def grade_icon(g, w=18):
     """별명 옆 등급 아이콘 — 누르면 테마 툴팁 창(제목 = 숨은 등급 이름, 내용 = 몇 단계 · 오르는 법 한 줄)."""
     tip = f"8단계 중 {g + 1}단계예요.&#10;전망을 맞힐수록 올라가요. 자세한 건 등급 설명 화면에서 볼 수 있어요."
     return (f'<span class="mf-gi"><span class="gi-name">{GRADES[g]}</span>'
-            f'<span data-tip="{tip}" tabindex="0" role="button" aria-label="{GRADES[g]} — 8단계 중 {g + 1}단계" class="gi">{icon(g, w)}</span></span>')
+            f'<span data-tip="{tip}" tabindex="0" role="button" aria-label="{GRADES[g]} — 8단계 중 {g + 1}단계" class="gi-tap">{icon(g, w)}</span></span>')
 
 
 def who(name):
@@ -250,7 +250,7 @@ def who(name):
         crown = mc.CROWN.replace('width="14" height="14"', 'width="18" height="18"')
         return f'{img}<a class="mf-nm" href="{CHAR_PAGE}#{name}">{esc(name)}{crown}</a>'
     href = "mock_myfc_mine.html"   # 별명을 누르면 그 사람 기록(목업 = 내 기록 화면 하나)
-    return f'{img}<a class="mf-nm" href="{href}">{esc(name)}</a>{grade_icon(GRADE_OF.get(name, 0))}'
+    return f'{img}<a class="mf-nm" href="{href}">{esc(name)}</a>{grade_icon(GRADE_OF.get(name, 0), 20)}'
 
 
 def status(st):
@@ -500,8 +500,8 @@ def mine_page():
     done = [f for f in mine if f[6] != "run"]
     hit = sum(f[6] == "hit" for f in done)
     order = [f for f in mine if f[6] == "run"] + done
-    body = (f'<div class="mf-me"><img src="{AV}{mc.ME_AVA}.webp" alt=""><span><b>{esc(ME)}</b><a class="mf-gr is-big" href="mock_myfc_grade.html"><span class="gi" style="display:inline-flex;vertical-align:-3px;margin-right:4px;">{icon(GRADE_OF[ME], 16)}</span>{GRADES[GRADE_OF[ME]]}</a></span></div>'
-            + '<ol class="mf-steps" data-href="mock_myfc_grade.html">' + "".join(f'<li{" class=is-on" if i == GRADE_OF[ME] else (" class=is-done" if i < GRADE_OF[ME] else "")}><span class="gi" style="margin-right:3px;">{icon(i, 14)}</span>{g}</li>' for i, g in enumerate(GRADES)) + '</ol>'
+    body = (f'<div class="mf-me"><img src="{AV}{mc.ME_AVA}.webp" alt=""><span><b>{esc(ME)}</b><a class="mf-gr is-big" href="mock_myfc_grade.html"><span style="display:inline-flex;vertical-align:-4px;margin-right:4px;">{icon(GRADE_OF[ME], 18)}</span>{GRADES[GRADE_OF[ME]]}</a></span></div>'
+            + '<ol class="mf-steps" data-href="mock_myfc_grade.html">' + "".join(f'<li{" class=is-on" if i == GRADE_OF[ME] else (" class=is-done" if i < GRADE_OF[ME] else "")}><span style="display:inline-flex;margin-right:3px;">{icon(i, 16)}</span>{g}</li>' for i, g in enumerate(GRADES)) + '</ol>'
             f'<div class="mf-score">결과가 나온 <b>{len(done)}</b>건 중 <b>{hit}</b>건 맞혔어요</div>'
             f'<ul class="mf-list">{"".join(row(f, 0) for f in order)}</ul>')
     frame("내 전망 기록", body, "내 기록", back="mock_myfc_list.html")
@@ -517,7 +517,7 @@ def grade_page():
     mine = [f for f in FC if f[0] == ME and f[6] == "hit" and f[1] not in SMALL]
     score = sum(10 - n10(f[1], f[2], f[3], f[4]) for f in mine)
     g = GRADE_OF[ME]
-    ladder = "".join(f'<li{" class=is-on" if i == g else ""}><b style="display:inline-flex;align-items:center;gap:10px;"><span class="gi">{icon(i, 28)}</span>{esc(n)}</b><span>{c}</span></li>' for i, (n, c) in enumerate(LADDER))
+    ladder = "".join(f'<li{" class=is-on" if i == g else ""}><b style="display:inline-flex;align-items:center;gap:10px;">{icon(i, 32)}{esc(n)}</b><span>{c}</span></li>' for i, (n, c) in enumerate(LADDER))
     body = ('<p class="mf-g-top">상상으로 쓴 이야기가 실제로 맞아 가면 사실의 기록, 다큐가 돼요. 더 많이 맞히면 많은 사람이 찾는 영화가 되고요. 그래서 등급 이름이 작가에서 다큐 감독, 흥행 감독으로 올라가요.</p>'
             f'<div class="mf-g-me"><b>{esc(ME)} · {GRADES[g]}</b><p>지금 <b>{score}점</b> · {GRADES[g + 1]}까지 <b>{10 - score}점</b> 더</p></div>'
             f'<h2 class="mf-g-h">등급 8단계</h2><ol class="mf-ladder">{ladder}</ol>'

@@ -1,0 +1,143 @@
+"""등급 아이콘 판(4 × 2, 흰 바탕) → 8개 투명 PNG.
+
+    python experiments/my-forecast/cut_grade_icons.py <판 이미지.png>   → output/grade/g1.png ~ g8.png (+ g5_base · g5_fx · g8_base · g8_fx)
+
+- 칸 = 판을 가로 4 · 세로 2 로 고르게 나눈다.
+- 흰 바탕 = 칸 가장자리에서 이어진 밝은 점만 지운다(아이콘 안 흰 줄무늬 · 반짝이는 남김). 가장자리 점은 흰색과 섞인 만큼만 투명하게.
+- 움직일 조각 = 5(팝콘) · 8(메가폰)은 가장 큰 덩어리를 몸통(_base), 떨어져 있는 나머지(튀는 팝콘 · 별)를 조각(_fx)으로 같은 크기 판에.
+- 크기 = 모든 아이콘을 같은 정사각형(OUT px)에, 테두리 여백 6%.
+"""
+import os
+import sys
+from collections import deque
+
+from PIL import Image
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+OUT_DIR = os.path.join(HERE, "output", "grade")
+OUT = 96          # 화면에서 최대 32px · 3배 화면까지
+SPLIT = {5, 8}    # 몸통 + 움직일 조각으로 나눌 아이콘(1부터)
+
+
+def unwhite(cell):
+    """가장자리에서 이어진 밝은 점 → 투명. 반환 = RGBA."""
+    w, h = cell.size
+    px = cell.load()
+    lo = 200   # 이 밝기(가장 어두운 채널) 위는 바탕 후보
+    seen = bytearray(w * h)
+    q = deque()
+    for x in range(w):
+        for y in (0, h - 1):
+            q.append((x, y))
+    for y in range(h):
+        for x in (0, w - 1):
+            q.append((x, y))
+    bg = bytearray(w * h)
+    while q:
+        x, y = q.popleft()
+        i = y * w + x
+        if seen[i]:
+            continue
+        seen[i] = 1
+        if min(px[x, y]) < lo:
+            continue
+        bg[i] = 1
+        for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+            nx, ny = x + dx, y + dy
+            if 0 <= nx < w and 0 <= ny < h and not seen[ny * w + nx]:
+                q.append((nx, ny))
+    out = Image.new("RGBA", (w, h))
+    op = out.load()
+    for y in range(h):
+        for x in range(w):
+            r, g, b = px[x, y]
+            if bg[y * w + x]:
+                m = min(r, g, b)
+                a = max(0.0, min(1.0, (255 - m) / (255 - lo)))
+                if a < 0.04:
+                    op[x, y] = (0, 0, 0, 0)
+                    continue
+                # 흰색과 섞인 것을 되돌림(가장자리 흰 테 없애기)
+                un = lambda c: max(0, min(255, int(round((c - 255 * (1 - a)) / a))))  # noqa: E731
+                op[x, y] = (un(r), un(g), un(b), int(a * 255))
+            else:
+                op[x, y] = (r, g, b, 255)
+    return out
+
+
+def parts(img):
+    """불투명 점의 덩어리(8방향) — [(점 수, 점 목록)] 큰 것부터."""
+    w, h = img.size
+    a = img.getchannel("A").load()
+    lab = [0] * (w * h)
+    groups = []
+    for y in range(h):
+        for x in range(w):
+            if a[x, y] < 128 or lab[y * w + x]:
+                continue
+            g = []
+            q = deque([(x, y)])
+            lab[y * w + x] = 1
+            while q:
+                cx, cy = q.popleft()
+                g.append((cx, cy))
+                for dx in (-1, 0, 1):
+                    for dy in (-1, 0, 1):
+                        nx, ny = cx + dx, cy + dy
+                        if 0 <= nx < w and 0 <= ny < h and not lab[ny * w + nx] and a[nx, ny] >= 128:
+                            lab[ny * w + nx] = 1
+                            q.append((nx, ny))
+            groups.append(g)
+    groups.sort(key=len, reverse=True)
+    return groups
+
+
+def square(img, box):
+    """box 영역을 가운데 둔 정사각형 → OUT px."""
+    l, t, r, b = box
+    side = int(max(r - l, b - t) * 1.12)
+    cx, cy = (l + r) // 2, (t + b) // 2
+    canvas = Image.new("RGBA", (side, side))
+    canvas.paste(img.crop((l, t, r, b)), (side // 2 - (cx - l), side // 2 - (cy - t)))
+    return canvas.resize((OUT, OUT), Image.LANCZOS)
+
+
+def mask_keep(img, pts, keep):
+    """pts(덩어리 점)를 keep 이면 남기고 아니면 지운 사본 — 반투명 가장자리는 가까운 덩어리를 따른다."""
+    w, h = img.size
+    on = set(pts)
+    out = img.copy()
+    op = out.load()
+    for y in range(h):
+        for x in range(w):
+            if op[x, y][3] == 0:
+                continue
+            near = any((x + dx, y + dy) in on for dx in (-2, -1, 0, 1, 2) for dy in (-2, -1, 0, 1, 2))
+            if near != keep:
+                op[x, y] = (0, 0, 0, 0)
+    return out
+
+
+def main(src):
+    os.makedirs(OUT_DIR, exist_ok=True)
+    sheet = Image.open(src).convert("RGB")
+    W, H = sheet.size
+    cw, ch = W // 4, H // 2
+    for k in range(8):
+        c, r = k % 4, k // 4
+        cell = unwhite(sheet.crop((c * cw, r * ch, (c + 1) * cw, (r + 1) * ch)))
+        box = cell.getbbox()
+        square(cell, box).save(os.path.join(OUT_DIR, f"g{k + 1}.png"))
+        if k + 1 in SPLIT:
+            gs = parts(cell)
+            base = mask_keep(cell, gs[0], True)
+            fx = mask_keep(cell, [pt for g in gs[1:] for pt in g], True)   # 조각 = 떨어진 덩어리 둘레만(몸통 흐린 가장자리가 따라오지 않게)
+            square(base, box).save(os.path.join(OUT_DIR, f"g{k + 1}_base.png"))
+            square(fx, box).save(os.path.join(OUT_DIR, f"g{k + 1}_fx.png"))
+            print(f"g{k + 1}: 덩어리 {len(gs)}개 — 몸통 {len(gs[0])}점 · 조각 {sum(len(g) for g in gs[1:])}점")
+        print(f"g{k + 1}.png  {box}")
+
+
+if __name__ == "__main__":
+    sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+    main(sys.argv[1])
