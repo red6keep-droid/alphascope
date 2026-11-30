@@ -59,9 +59,15 @@ def lead(t, px=ABOUT_PX, lh=ABOUT_LH):
     return f'<p data-seo-lead="1" style="{st}padding-left:{dk.ALIGN_PX}px;">{t}</p>'
 
 
-def mail():
+def mail(icon=False):
     if CONTACT_EMAIL:
         e = html.escape(CONTACT_EMAIL)
+        if icon:   # 문의 페이지 이메일 줄 — 앞에 선 봉투 아이콘(메뉴 아이콘과 같은 선 1.8 · 20 칸 · 글자와 가운데 맞춤)
+            env = ('<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" '
+                   'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:block;flex:none;">'
+                   '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3.5 6.5L12 13l8.5-6.5"/></svg>')
+            return (f'<a href="mailto:{e}" style="display:inline-flex;align-items:center;gap:8px;vertical-align:top;">'
+                    f'<span style="display:flex;color:#333;">{env}</span>{e}</a>')
         return f'<a href="mailto:{e}">{e}</a>'
     return '<b style="color:#B91C1C;">[문의용 이메일 — 정해지면 채움]</b>'
 
@@ -386,7 +392,7 @@ def contact():
         #: 이메일은 누구나(비회원 포함) 보낼 수 있는 세 주제만 — 개인정보 · 권리 · 오류 정정.
         # 일반 의견 · 제안은 댓글, 개별 투자 상담은 회원이어도 받지 않음(유사투자자문 위험).
         lead('<b style="font-weight:700;">Newfact</b>' + "는 개인정보 요청 · 권리 침해 · 내용 오류를 이메일로 받습니다. 회원이 아니어도 보낼 수 있습니다.")
-        + sec("이메일", p(mail()) + p("보통 영업일 기준 3일 안에 답장합니다."))
+        + sec("이메일", p(mail(icon=True)) + p("보통 영업일 기준 3일 안에 답장합니다."))
         + sec("이메일로 받는 것", ul([
             "<b>개인정보</b> — 내 댓글 · 로그인 정보를 보거나 지워 달라는 요청 (<a href=\"/p/privacy.html\">개인정보처리방침</a>)",
             "<b>저작권 · 상표 · 권리 침해</b> — 권리자의 요청은 확인 뒤 바로 반영합니다.",
@@ -394,6 +400,7 @@ def contact():
         ]))
         + sec("의견 · 제안은 댓글로", p(
             "보고 싶은 데이터, 불편한 화면, 글 내용에 대한 질문은 각 글 아래 댓글로 남겨 주세요. 다른 독자와 함께 보고 답합니다."))
+        + NO_TOP_LINE   # 글 끝 버튼 줄 아래 구분선 없음(개인정보처리방침과 같게)
     )
 
 
