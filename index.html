@@ -810,8 +810,9 @@ body.no-dashboard .footer-disclaimer, body.item-view .footer-disclaimer { margin
 /* 푸터 링크 줄 — 개인정보처리방침 하나.
    13/19 회색, 개인정보처리방침만 굵게 · 검정(개인정보위 작성지침: 다른 고지와 구분). 누르는 칸 높이 31. 홈 · 목록 = 저작권 줄 위, 상세 = 면책 줄 아래 */
 /* 저작권(왼쪽) · 개인정보처리방침(오른쪽) 한 줄. 상세 화면은 저작권 줄을 숨겨 개인정보처리방침만 오른쪽 */
-.footer-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; max-width: 880px; margin: 0 auto; text-align: left; }
-.footer-links { flex: none; margin: -6px -6px -6px auto; font-size: 13px; line-height: 19px; color: #CBD5E1; white-space: nowrap; }   /* 개인정보처리방침은 줄바꿈 없이 — 좁으면 왼쪽 저작권이 먼저 줄어든다 */
+.footer-row { display: flex; flex-direction: column; align-items: center; gap: 2px; max-width: 880px; margin: 0 auto; text-align: center; }   /* 12-01: 링크 줄(소개 · 이용약관 · 개인정보처리방침 · 문의) 가운데 → 그 아래 저작권 가운데 */
+.footer-links { flex: none; margin: -6px 0 0; font-size: 13px; line-height: 19px; color: #CBD5E1; white-space: nowrap; }
+.footer-links i { font-style: normal; color: #CBD5E1; }   /* 링크 사이 가운뎃점 — 전체 메뉴 맨 아래 줄과 같은 꼴 */   /* 개인정보처리방침은 줄바꿈 없이 — 좁으면 왼쪽 저작권이 먼저 줄어든다 */
 .footer-row .footer-copy { min-width: 0; }
 .footer-links a { display: inline-block; padding: 6px 6px; color: #6B7280; text-decoration: none; -webkit-tap-highlight-color: transparent; }
 .footer-links a:active { opacity: .55; }
@@ -2147,7 +2148,7 @@ body, body * { word-break: normal !important; overflow-wrap: break-word !importa
           <div class='menu-row'><a class='nav-item' href='/p/study.html'><svg class="mi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d='M2.5 9.5L12 5l9.5 4.5L12 14z'/><path d='M6.5 11.5v4.5c0 1.3 2.5 2.5 5.5 2.5s5.5-1.2 5.5-2.5v-4.5'/><path d='M21.5 9.5v5'/></svg><span>주식 공부</span></a></div>
           <b:comment>관리자 줄 — 블로그 주인이 구글 로그인한 기기에서만 보인다(localStorage as-admin, 방문자 요청 0). 누르면 Firebase ID 토큰을 운영 Worker 로 POST</b:comment>
           <div class='menu-row menu-admin' hidden='hidden'><a class='nav-item' href='https://alphascope-ops-console.red6keep.workers.dev/'>운영 현황</a></div>
-          <div class='menu-site'><a href='/p/about.html'>소개</a><i>·</i><a class='fl-privacy' href='/p/privacy.html'>개인정보처리방침</a><i>·</i><a href='/p/contact.html'>문의</a></div>
+          <div class='menu-site'><a href='/p/about.html'>소개</a><i>·</i><a href='/p/terms.html'>이용약관</a><i>·</i><a class='fl-privacy' href='/p/privacy.html'>개인정보처리방침</a><i>·</i><a href='/p/contact.html'>문의</a></div>
         </nav>
       </div>
 
@@ -2962,13 +2963,13 @@ body, body * { word-break: normal !important; overflow-wrap: break-word !importa
             <b:widget-setting name='copyright'/>
           </b:widget-settings>
           <b:includable id='main' var='this'>
-            <div class='footer-row'><p class='footer-copy'>
+            <div class='footer-row'><nav aria-label='사이트 안내' class='footer-links'><a href='/p/about.html'>소개</a><i>·</i><a href='/p/terms.html'>이용약관</a><i>·</i><a class='fl-privacy' href='/p/privacy.html'>개인정보처리방침</a><i>·</i><a href='/p/contact.html'>문의</a></nav><p class='footer-copy'>
               <b:if cond='data:copyright != &quot;&quot;'>
                 <data:copyright/>
               <b:else/>
                 © 2026 <span class='brand-word'>Newfact</span>. All rights reserved.
               </b:if>
-            </p><nav aria-label='사이트 안내' class='footer-links'><a class='fl-privacy' href='/p/privacy.html'>개인정보처리방침</a></nav></div>
+            </p></div>
           </b:includable>
         </b:widget>
       </b:section>
@@ -4060,6 +4061,11 @@ body, body * { word-break: normal !important; overflow-wrap: break-word !importa
         function krTidy(items) {
           var kday = function (t) { var d = new Date(t); return isNaN(d) ? '' : new Date(d.getTime() + 9 * 36e5).toISOString().slice(0, 10); };
           var today = kday(Date.now());
+          items.forEach(function (i) {   /* 방송 줄 보조 줄 = 팝업 첫 줄(발언자 접두 뗌) — 미국 방송 줄 summary_ko 와 같은 자리. kr-news.json 엔 요약 칸이 없다 */
+            if (i.kind !== 'media' || i.summary_ko || !(i.lines && i.lines[0])) return;
+            var m = /^\s*([^:：]{0,30}?)\s*(진행자 발언|기자 보도|발언|진행자|앵커|보도|발표)\s*[:：]\s*(.+)$/.exec(i.lines[0]);
+            i.summary_ko = (m ? m[3] : i.lines[0]).trim();
+          });
           var day = items.some(function (i) { return kday(i.published) === today; }) ? today : items.map(function (i) { return kday(i.published); }).sort().pop();
           items = items.filter(function (i) { return kday(i.published) === day; });
           var bg = function (s) { s = String(s || '').replace(/\[[^\]]*\]|\([^)]*\)/g, '').replace(/[^0-9A-Za-z가-힣]/g, ''); var o = {}, n = 0; for (var k = 0; k + 1 < s.length; k++) if (!o[s.substr(k, 2)]) { o[s.substr(k, 2)] = 1; n++; } return { o: o, n: n }; };
@@ -4162,7 +4168,7 @@ body, body * { word-break: normal !important; overflow-wrap: break-word !importa
               if (media) a.setAttribute('data-trhelp', 'skip');
               /* 제목 아래 기사 소개 한 줄 — RSS 요약을 한국어로 옮긴 것. fetch_news.py 가 summary_ko 를 채운다.
                  명사형으로 끝낸다 "… 애널리스트가 선정" — 옛 "기사는 … 전한다" 문장은 다음 수집에서 바뀔 때까지 싣지 않는다 */
-              if (it.summary_ko && (it.kind === 'fact' || !/^기사는|전한다\.?$|본다\.?$/.test(it.summary_ko))) card.appendChild(el('span', 'news-sum', it.summary_ko));
+              if (it.summary_ko && (it.kind === 'fact' || HOME_MKT === 'kr' || !/^기사는|전한다\.?$|본다\.?$/.test(it.summary_ko))) card.appendChild(el('span', 'news-sum', it.summary_ko));
               /* 선정 이유(why_ko)는 홈에 보이지 않는다. 옛: 제목 아래 14px 회색 (2026-10-14) */
               var labs = el('span', 'news-labels');   /* 라벨 줄: 분류 라벨 뒤에 출처 · 시각 */
               if (it.kind !== 'post') labs.appendChild(el('span', 'news-tag', media ? (it.tag || '시장') : (it.tag || newsCategory(it))));   /* Newfact 글 = 분야 라벨 없이(배지 · `Newfact 기사`) */   /* 한국 사실 줄 = 분야 이름(tag) */

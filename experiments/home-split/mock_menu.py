@@ -80,7 +80,7 @@ def drawer(mkt, files):
         row("study", "주식 공부", "/p/study.html") + '<!--new-->',
     ]
     rows = [r.replace('</a>', '<span class="mk-new">새로 넣음</span></a>', 1).replace('<!--new-->', '') if '<!--new-->' in r else r for r in rows]
-    site = ('<div class="menu-site"><a href="/p/about.html">소개</a><i>·</i><a class="fl-privacy" href="/p/privacy.html">개인정보처리방침</a><i>·</i>'
+    site = ('<div class="menu-site"><a href="/p/about.html">소개</a><i>·</i><a href="/p/terms.html">이용약관</a><i>·</i><a class="fl-privacy" href="/p/privacy.html">개인정보처리방침</a><i>·</i>'
             '<a href="/p/contact.html">문의</a></div>')   # 한 줄 · 아이콘 없음 · 위 구분선
 
     return f'<nav class="menu-items" id="primary-menu">{me}{mk}{"".join(rows)}{site}</nav>'
@@ -227,8 +227,9 @@ def parts(mkt, files):
     # 펼침 버튼 · 접힌 글 없앰 → 한 문단 · 소개 줄은 전체 메뉴로 옮겨 푸터에서 뺌
     footer = ('<footer class="site-footer"><div class="footer-disclaimer"><div class="footer-title"><span class="footer-name">' + logo.replace("class='logo-full'", "class='footer-logo'", 1) + '</span></div>'
               f'<p class="footer-lead"><span class="fl-full">{FOOT}</span><span class="fl-short">{ITEM_SHORT}</span></p></div>'
-              '<div class="attribution"><div class="footer-row"><p class="footer-copy">© 2026 <span class="brand-word">Newfact</span>. All rights reserved.</p>'
-              '<nav class="footer-links" aria-label="사이트 안내"><a class="fl-privacy" href="/p/privacy.html">개인정보처리방침</a></nav></div></div></footer>')
+              '<div class="attribution"><div class="footer-row"><nav class="footer-links" aria-label="사이트 안내"><a href="/p/about.html">소개</a><i>·</i><a href="/p/terms.html">이용약관</a><i>·</i>'
+              '<a class="fl-privacy" href="/p/privacy.html">개인정보처리방침</a><i>·</i><a href="/p/contact.html">문의</a></nav>'
+              '<p class="footer-copy">© 2026 <span class="brand-word">Newfact</span>. All rights reserved.</p></div></div></footer>')   # 12-01 링크 줄 가운데 → 저작권 가운데
     return css, js, fonts, logo, header, footer
 
 
