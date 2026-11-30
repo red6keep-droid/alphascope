@@ -595,16 +595,22 @@
     if (!el || !/-etf\.html$/.test(location.pathname)) return;
     try { W.sessionStorage.setItem('nfb-bars:' + key, JSON.stringify(candleSeries(el))); } catch (e) { /* 못 맡기면 댓글 보기가 받아 옴 */ }
   }
+  var etfP = {};   // ETF 페이지는 1MB 가까이 — 같은 ETF 카드가 여럿이어도 한 번만 받는다
   function etfSeries(sym, src) {
     var s = null;
     try { s = JSON.parse(W.sessionStorage.getItem('nfb-bars:stock-' + sym) || 'null'); } catch (e) { s = null; }
     if (s && s.px && s.px.length > 2) return Promise.resolve(s);
+    if (etfP[sym]) return etfP[sym];
     var u = /-etf\.html$/.test(safePath(src) || '') ? safePath(src) : '/p/' + sym.toLowerCase() + '-etf.html';
-    return fetch(u, { credentials: 'same-origin' }).then(function (r) { return r.ok ? r.text() : ''; }).then(function (t) {
+    var p = etfP[sym] = fetch(u, { credentials: 'same-origin' }).then(function (r) { return r.ok ? r.text() : ''; }).then(function (t) {
       var el = t && q('.post-body [data-candle]', new DOMParser().parseFromString(t, 'text/html'));
       if (!el) throw new Error('no etf');
-      return candleSeries(el);
+      s = candleSeries(el);
+      try { W.sessionStorage.setItem('nfb-bars:stock-' + sym, JSON.stringify(s)); } catch (e) { /* 못 맡기면 다음에 다시 받음 */ }
+      return s;
     });
+    p.catch(function () { delete etfP[sym]; });
+    return p;
   }
   function stockTop(sym, src) {
     return quickOf(sym).then(function (j) {
@@ -740,17 +746,30 @@
   function safeImg(u) { return /^https:\/\/(cdn\.jsdelivr\.net\/gh\/red6keep-droid\/alphascope@gh-pages\/images\/|img\.newfact\.app\/)[\w.\/-]+$/.test(u || '') ? u : ''; }
   // 종목 카드(목업 stock_card) — 이름 · 시장 · 그날 종가 · ▲▼ 등락. 그리는 자리엔 표시만 두고 자료가 오면 채운다
   function defStockCard(sym, tag) { return /^[A-Z0-9][A-Z0-9.-]{0,11}$/.test(sym || '') ? '<span data-nf-stock="' + esc(sym) + '" data-tag="' + (tag === 'a' || tag === 'div' ? tag : 'span') + '"></span>' : ''; }
-  var MKT = { KOSPI: '코스피', KOSDAQ: '코스닥' };
+  // 시장 이름 = 검색 목록(names.json)의 상장 거래소 ex — 뉴욕증권거래소 계열(NYSE · NYSE Arca · NYSE American)은 `뉴욕`. 모르면 나라만
+  var MKT = { NASDAQ: '나스닥', NYSE: '뉴욕', ARCA: '뉴욕', AMEX: '뉴욕', CBOE: 'Cboe', KOSPI: '코스피', KOSDAQ: '코스닥' };
+  function mktName(ex, kr) { return MKT[ex] || (kr ? '한국' : '미국'); }
+  function cardData(sym, nm) {   // 종목 = 간단 종목 파일 · ETF = ETF 페이지 일봉(맨 위 그래프와 같은 길) — 같은 모양 {c, d, chg}
+    if (nm.x !== 1) return quickOf(sym);
+    return etfSeries(sym).then(function (s) {
+      var px = s.px || [], n = px.length;
+      if (n < 2) throw new Error('short');
+      return { c: px[n - 1], d: (s.days || [])[n - 1] || '', chg: { '1d': (px[n - 1] / px[n - 2] - 1) * 100 } };
+    });
+  }
   function fillStock(el) {
     el.setAttribute('data-busy', '');
-    var sym = el.getAttribute('data-nf-stock'), tag = el.getAttribute('data-tag');
-    Promise.all([quickOf(sym), names().catch(function () { return { by: {} }; })]).then(function (r) {
-      var j = r[0], nm = r[1].by[sym.toUpperCase()] || {}, kr = /^\d{6}$/.test(sym);
+    var sym = el.getAttribute('data-nf-stock'), tag = el.getAttribute('data-tag'), nm = {};
+    names().catch(function () { return { by: {} }; }).then(function (d) {
+      nm = d.by[sym.toUpperCase()] || {};
+      return cardData(sym, nm);
+    }).then(function (j) {
+      var kr = /^\d{6}$/.test(sym);
       var pct = j.chg && typeof j.chg['1d'] === 'number' ? j.chg['1d'] : null, up = (pct || 0) >= 0;
       var logo = nm.lg ? '<img src="' + LOGO_BASE + esc(nm.lg) + '?v=2" alt="" width="32" height="32" loading="lazy" style="display:inline-block;flex:none;width:32px;height:32px;border-radius:50%;margin-right:8px;background:#fff;object-fit:cover;outline:1px solid #E2E8F0;outline-offset:-1px;">' : '';
       var href = tag === 'a' && nm.u ? ' href="' + esc(String(nm.u).replace(/^https:\/\/www\.newfact\.app/, '')) + '"' : '';
       var h = '<' + tag + ' class="cv-stock"' + href + '><span class="cv-stock-top">' + logo
-        + '<span class="cv-stock-name"><b>' + esc(nm.n || j.n || sym) + '</b><span>' + (kr ? (MKT[j.mk] || '한국') : '미국') + ' · ' + md(j.d || '') + ' 종가</span></span>'
+        + '<span class="cv-stock-name"><b>' + esc(nm.n || j.n || sym) + '</b><span>' + mktName(nm.ex || j.mk, kr) + (j.d ? ' · ' + md(j.d) + ' 종가' : '') + '</span></span>'
         + '<span class="cv-stock-px"><b>' + (kr ? num(j.c, 0) + '원' : '$' + num(j.c, 2)) + '</b>'
         + (pct == null ? '' : '<span style="color:' + (up ? '#B91C1C' : '#1D4ED8') + ';">' + tri(up, 14) + Math.abs(pct).toFixed(2) + '%</span>') + '</span></span></' + tag + '>';
       if (el.parentNode) el.outerHTML = h;
@@ -766,9 +785,9 @@
     v = norm(v);
     if (!v) return [];
     return names().then(function (d) {
-      return d.rows.filter(function (r) { return r._n.indexOf(v) >= 0 || r._k.some(function (k, i) { return i > 0 && k.indexOf(v) === 0; }); })
+      return d.rows.filter(function (r) { return r.t && r.x !== 2 && (r._n.indexOf(v) >= 0 || r._k.some(function (k, i) { return i > 0 && k.indexOf(v) === 0; })); })   // x 2 = 메뉴 페이지 · 강좌 줄(붙일 종목 아님)
         .sort(function (a, b) { var pa = a._n.indexOf(v) === 0 ? 0 : 1, pb = b._n.indexOf(v) === 0 ? 0 : 1; return pa - pb || (b.f || 0) - (a.f || 0) || a._n.length - b._n.length; })
-        .map(function (r) { return { sym: String(r.t), name: r.n, sub: r.t + ' · ' + (r.m === 'kr' ? '한국' : '미국'), logo: r.lg ? LOGO_BASE + r.lg + '?v=2' : '' }; });
+        .map(function (r) { return { sym: String(r.t), name: r.n, sub: r.t + ' · ' + mktName(r.ex, r.m === 'kr'), logo: r.lg ? LOGO_BASE + r.lg + '?v=2' : '' }; });
     }, function () { return []; });
   }
   (function () {

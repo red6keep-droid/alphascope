@@ -4,6 +4,7 @@
 값(주가 · 실적)은 넣지 않는다 — 즉답 색인(search/us.json · kr.json)은 정식 종목만 그대로. 간단 종목을 고르면 그 종목 페이지로 간다.
 주소: 정식 = 종목 분석 페이지, 간단 = 전용 페이지(shells.json, 발행된 것), 아직 발행 전 = /p/stock.html?s=코드(일반 페이지 — 발행되면 전용 페이지로 넘긴다).
 순서 재료 c = 시가총액(한국 = 간단 실행 cap_rank.json, 정식 · 간단 같은 셈). 미국 간단은 시총이 없어 0.
+상장 거래소 ex = NASDAQ · NYSE · ARCA · AMEX · CBOE · IEX(미국, 나스닥 공개 목록 하루 1번) · KOSPI · KOSDAQ(한국) — 댓글 종목 카드 · 검색 줄의 시장 이름.
 AI 0 · 독자 1명당 요청 1번(Cloudflare Pages 정적 파일, 처음 검색 창을 열 때만).
 
     python experiments/site-search/build_names.py --cache /tmp/qcache --shells /tmp/qd/shells.json --out /tmp/cfp/names.json
@@ -33,6 +34,50 @@ def _load(p, default):
         return json.load(open(p, encoding="utf-8"))
     except (OSError, ValueError, TypeError):
         return default
+
+
+# 상장 거래소 칸 ex — 댓글 종목 카드 · 검색 줄의 `나스닥` · `뉴욕` · `코스피` · `코스닥`.
+# 미국 = 나스닥 공개 목록 파일(거래되는 미국 상장 종목 전부 · 무료 · 키 없음)의 Listing Exchange 를 하루 1번 받아 저장값(cache/us_exchange.json)에 둔다.
+# 같은 날 다시 부르면(한국 실행 · 페이지 정리 뒤 다시 만들기) 저장값 — 못 받으면 지난 저장값, 그것도 없으면 칸 없이(화면은 `미국`).
+NT_URL = "https://www.nasdaqtrader.com/dynamic/SymDir/nasdaqtraded.txt"
+EX_CODE = {"Q": "NASDAQ", "N": "NYSE", "P": "ARCA", "A": "AMEX", "Z": "CBOE", "V": "IEX"}
+KST = datetime.timezone(datetime.timedelta(hours=9))
+
+
+def parse_nasdaqtraded(text):
+    """목록 파일 → {티커(점은 - 로, 우리 표기 BRK-B): 코드}. 시험 종목(Test Issue=Y) · 거래 안 되는 줄은 뺀다."""
+    out = {}
+    for line in text.splitlines()[1:]:
+        p = line.split("|")
+        if len(p) > 7 and p[0] == "Y" and p[7] == "N" and p[3] in EX_CODE:
+            out[p[1].replace(".", "-")] = EX_CODE[p[3]]
+    return out
+
+
+def us_exchanges(cache, want):
+    """want = 우리 미국 티커들 → {티커: 코드}. 저장값엔 want 만 남긴다(약 10KB)."""
+    path = os.path.join(cache, "us_exchange.json") if cache else ""
+    old = _load(path, {}) if path else {}
+    today = datetime.datetime.now(KST).date().isoformat()
+    if old.get("day") == today and old.get("ex"):
+        return old["ex"]
+    try:
+        import requests
+        r = requests.get(NT_URL, timeout=30, headers={"User-Agent": "AlphaScope-names/0.1"})
+        r.raise_for_status()
+        allx = parse_nasdaqtraded(r.text)
+        if len(allx) < 5000:   # 정상 파일 = 1만 줄 넘음 — 잘린 파일로 저장값을 덮지 않는다
+            raise ValueError(f"{len(allx)}줄뿐")
+    except Exception as e:  # noqa: BLE001 — 거래소 칸만 지난 값(없으면 빠짐)
+        print(f"::warning::[names] 미국 거래소 목록 못 받음 — 저장값({old.get('day') or '없음'}) 사용: {e!r}")
+        return old.get("ex") or {}
+    ex = {t: allx[t] for t in sorted(want) if t in allx}
+    miss = sorted(t for t in want if t not in allx)
+    if miss:
+        print(f"[names] 거래소 목록에 없는 미국 티커 {len(miss)}개(화면은 `미국`): {', '.join(miss[:20])}")
+    if path:
+        json.dump({"day": today, "ex": ex}, open(path, "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
+    return ex
 
 
 # 고정 페이지 · 강좌 글 — 이름 = 테마 전체 메뉴와 같은 말(헌법 제10조), 별명 = 독자가 칠 말. Blogger 피드 검색은 고정 페이지를 못 찾는다.
@@ -84,10 +129,17 @@ def page_rows():
     return out
 
 
-def build(ref, shells, caps, logos=None):
-    """logos = ref/ticker_logos.json 의 logos — 미리보기 줄 앞 작은 로고. 없는 종목은 화면이 원 배지로."""
-    logos = logos or {}
+def build(ref, shells, caps, logos=None, us_ex=None):
+    """logos = ref/ticker_logos.json 의 logos — 미리보기 줄 앞 작은 로고. 없는 종목은 화면이 원 배지로.
+    us_ex = {미국 티커: 거래소 코드}(us_exchanges) — 한국은 명단의 시장(KOSPI · KOSDAQ), 명단 밖은 .KS · .KQ 로."""
+    logos, us_ex = logos or {}, us_ex or {}
     out = []
+
+    def ex_of(m, sym, market=None):
+        if m == "us":
+            return us_ex.get(sym.split(".")[0])
+        return market if market in ("KOSPI", "KOSDAQ") else ("KOSDAQ" if sym.endswith(".KQ") else "KOSPI")
+
     for m, rows in (("us", ref.get("us") or {}), ("kr", ref.get("kr") or {})):
         for sym, e in rows.items():
             file = sym.split(".")[0]
@@ -104,6 +156,9 @@ def build(ref, shells, caps, logos=None):
                 row["c"] = round(c / 1e8)   # 억 원 — 순서만 쓴다
             if full:
                 row["f"] = 1
+            ex = ex_of(m, sym, e.get("market"))
+            if ex:
+                row["ex"] = ex
             if ALIAS.get(sym):
                 row["a"] = ALIAS[sym]   # 줄임말(삼전 · 하닉) — 즉답 색인과 같은 표
             lg = (logos.get(sym.upper()) or {}).get("file")
@@ -114,6 +169,9 @@ def build(ref, shells, caps, logos=None):
         m = "kr" if sym.endswith((".KS", ".KQ")) else "us"
         if not any(r["t"] == sym.split(".")[0] and r["m"] == m for r in out):
             row = {"n": (U if m == "us" else K).name(sym), "t": sym.split(".")[0], "m": m, "u": (U if m == "us" else K).page_url(sym), "f": 1}
+            ex = ex_of(m, sym)
+            if ex:
+                row["ex"] = ex
             lg = (logos.get(sym.upper()) or {}).get("file")
             if lg:
                 row["lg"] = lg
@@ -121,6 +179,9 @@ def build(ref, shells, caps, logos=None):
     for sym, name, _tracks, alias in E.US + E.KR:   # ETF 페이지(미국 · 한국) — 이름 · 티커(코드) · 별명으로 찾아 그 페이지로. x = ETF 표시(질문 속 티커도 찾는다)
         m = "kr" if sym.endswith((".KS", ".KQ")) else "us"
         row = {"n": name, "t": E.key(sym), "m": m, "u": E.page_url(sym), "x": 1}
+        ex = ex_of(m, sym)
+        if ex:
+            row["ex"] = ex
         if alias:
             row["a"] = list(alias)
         lg = (logos.get(sym.upper()) or {}).get("file")
@@ -142,12 +203,15 @@ def main():
     shells = _load(a.shells, {}) if a.shells else {}
     caps = (_load(os.path.join(a.cache, "kr", "cap_rank.json"), {}) or {}).get("caps") or {} if a.cache else {}
     logos = (_load(os.path.join(EXP, "ref", "ticker_logos.json"), {}) or {}).get("logos") or {}
-    rows = build(ref, shells, caps, logos)
+    want = {s.split(".")[0] for s in (ref.get("us") or {})} | {s for s, *_ in U.CANDIDATES if not s.endswith((".KS", ".KQ"))} \
+        | {E.key(s) for s, *_ in E.US}
+    us_ex = us_exchanges(a.cache, want)
+    rows = build(ref, shells, caps, logos, us_ex)
     os.makedirs(os.path.dirname(a.out) or ".", exist_ok=True)
     json.dump({"built": datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="minutes"), "stocks": rows},
               open(a.out, "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
     print(f"[names] 종목 {len(rows)}개(미국 {sum(r.get('m') == 'us' for r in rows)} · 한국 {sum(r.get('m') == 'kr' for r in rows)}) · "
-          f"ETF {sum(1 for r in rows if r.get('x') == 1)} · 페이지 · 강좌 {sum(1 for r in rows if r.get('x') == 2)} · 전용 페이지 {sum(1 for r in rows if '/p/stock.html?s=' not in r['u'])} · 로고 {sum(1 for r in rows if r.get('lg'))} · {os.path.getsize(a.out) / 1024:.0f}KB → {a.out}")
+          f"ETF {sum(1 for r in rows if r.get('x') == 1)} · 거래소 칸 {sum(1 for r in rows if r.get('ex'))} · 페이지 · 강좌 {sum(1 for r in rows if r.get('x') == 2)} · 전용 페이지 {sum(1 for r in rows if '/p/stock.html?s=' not in r['u'])} · 로고 {sum(1 for r in rows if r.get('lg'))} · {os.path.getsize(a.out) / 1024:.0f}KB → {a.out}")
 
 
 if __name__ == "__main__":
