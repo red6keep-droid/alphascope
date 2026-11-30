@@ -23,46 +23,42 @@ NEW_CSS = """
 body.item-view .footer-links { margin: 5px 0 -6px; }   /* 상세 = 면책 줄 아래 11(5 + 글자 칸 6), 아래는 푸터 여백 19 그대로 */
 """
 
-LINKS = ('<nav class="footer-links" aria-label="사이트 안내">'
-         '<a href="/p/about.html">소개</a>·<a class="fl-privacy" href="/p/privacy.html">개인정보처리방침</a>·<a href="/p/contact.html">문의</a></nav>')
-
+# 11-30: 실제 테마 꼴로 다시 그림 — 홈 · 목록 푸터 = 저작권 줄 오른쪽에 링크(footer-row), 글 · 고정 페이지 = 그 줄 없음, 전체 메뉴(서랍) 맨 아래 = 소개 · 개인정보처리방침 · 문의.
+# 시안 = 이용약관 링크 추가(이용약관 · 개인정보처리방침 순). 테마(index.html · alphaflow-home.html · preview.html)에는 /p/terms.html 을 발행하는 날 같이 넣는다 — 그 전엔 죽은 링크.
+PRIV = "<a class='fl-privacy' href='/p/privacy.html'>개인정보처리방침</a>"
+TERMS = "<a href='/p/terms.html'>이용약관</a>"
 LEAD = ("Newfact 리포트는 공개된 시세 · SEC 공시 · FRED 경제 지표 · 뉴스를 정해진 규칙으로 정리한 기록이며, 투자를 권유하지 않습니다.")
-MORE = ("<p>해설 문장 일부는 AI 가 씁니다. 모든 정보는 참고용이며, 앞으로의 결과는 지난 기록과 다를 수 있습니다. "
-        "애널리스트 의견 · 목표가는 외부 의견을 옮긴 것입니다.</p>")
 CHEV = ("<span class='footer-more' role='img' aria-label='더 보기'><svg viewBox='0 0 16 16' width='14' height='14' fill='none' stroke='currentColor' "
         "stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M4 6l4 4 4-4'/></svg></span>")
 
 
-def theme_footer_css():
+def theme_css():
     s = open(os.path.join(ROOT, "index.html"), encoding="utf-8").read()
     a = s.index("6. footer")
-    b = s.index("홈 카드 (2026-10-15", a)
-    css = s[s.rfind("/*", 0, a):s.rfind("/*", 0, b)]
+    b = s.index("/* ====", a + 200)   # 다음 큰 구획 머리
+    css = s[s.rfind("/*", 0, a):b]
     root = re.search(r":root\s*\{.*?\n\}", s, re.S).group(0)
-    return root + "\n" + css
+    menu = "\n".join(l for l in s.split("\n") if l.startswith(".menu-items .menu-site"))
+    return root + "\n" + css + "\n" + menu
 
 
-def footer(item):
+def footer(links):
     return ("<footer class='site-footer'><details class='footer-disclaimer'><summary><span class='footer-title'>"
             "<span class='footer-name'><span class='brand-word'>Newfact</span> 주식 리포트</span>" + CHEV + "</span>"
-            "<span class='footer-lead'>" + LEAD + "</span></summary>" + MORE + "</details>"
-            + LINKS + "<p class='footer-copy'>© 2026 <span class='brand-word'>Newfact</span>. All rights reserved.</p></footer>")
+            "<span class='footer-lead'>" + LEAD + "</span></summary></details>"
+            "<div class='footer-row'><p class='footer-copy'>© 2026 <span class='brand-word'>Newfact</span>. All rights reserved.</p>"
+            f"<nav aria-label='사이트 안내' class='footer-links'>{links}</nav></div></footer>")
 
 
-def phone(title, note, item):
-    body_cls = "item-view" if item else "home-view"
-    tail = ("<div class='endbar'>💬 댓글 · TOP</div>" if item else "<div class='card'>홈 마지막 카드</div>")
-    return (f"<div class='col'><h2>{title}</h2><p class='note'>{note}</p>"
-            f"<iframe srcdoc=\"{_doc(body_cls, tail + footer(item))}\"></iframe></div>")
+def drawer(links):
+    return f"<nav class='menu-items' style='display:flex;flex-direction:column;'><div class='menu-site'>{links}</div></nav>"
 
 
-def _doc(cls, inner):
-    page = (f"<!doctype html><html><head><meta charset='utf-8'><style>{CSS}"
-            "body{margin:0;font-family:'Noto Sans KR',-apple-system,sans-serif;background:#fff;--gutter:14px;}"
-            ".card{margin:16px 14px 16px;padding:24px;border:1px solid #E2E8F0;border-radius:12px;color:#94A3B8;font-size:14px;text-align:center;}"
-            ".endbar{margin:0 14px 16px;padding:12px 0 20px;border-bottom:1px solid #E2E8F0;font-size:14px;color:#111;}"
-            f"</style></head><body class='{cls}'>{inner}</body></html>")
-    return page.replace("&", "&amp;").replace('"', "&quot;")
+def phone(title, inner, w, h):
+    doc = (f"<!doctype html><html><head><meta charset='utf-8'><style>{CSS}"
+           "body{margin:0;font-family:'Noto Sans KR',-apple-system,sans-serif;background:#fff;--gutter:14px;}"
+           f"</style></head><body class='home-view'>{inner}</body></html>").replace("&", "&amp;").replace('"', "&quot;")
+    return f"<div class='col' style='width:{w}px;'><h2>{title}</h2><iframe style='width:{w}px;height:{h}px;' srcdoc=\"{doc}\"></iframe></div>"
 
 
 CSS = ""
@@ -70,21 +66,26 @@ CSS = ""
 
 def main():
     global CSS
-    CSS = theme_footer_css()
+    CSS = theme_css()
+    sep = "<i>·</i>"
+    d_now = "<a href='/p/about.html'>소개</a>" + sep + PRIV + sep + "<a href='/p/contact.html'>문의</a>"
+    d_new = "<a href='/p/about.html'>소개</a>" + sep + TERMS + sep + PRIV + sep + "<a href='/p/contact.html'>문의</a>"
     html = ("<!doctype html><html lang='ko'><head><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1'>"
-            "<title>푸터 링크 줄 목업</title><style>"
+            "<title>푸터 · 전체 메뉴 링크 — 이용약관 추가</title><style>"
             "body{margin:0;padding:20px;font-family:-apple-system,'Noto Sans KR',sans-serif;background:#F3F4F6;color:#111;}"
             "h1{font-size:20px;margin:0 0 6px;} .lead{font-size:14px;color:#6B7280;margin:0 0 20px;line-height:1.6;}"
-            ".wrap{display:flex;gap:24px;flex-wrap:wrap;} .col{width:390px;max-width:100%;}"
-            "h2{font-size:16px;margin:0 0 4px;} .note{font-size:13px;color:#6B7280;margin:0 0 8px;line-height:1.5;}"
-            "iframe{width:390px;max-width:100%;height:330px;border:1px solid #CBD5E1;border-radius:12px;background:#fff;}"
+            ".wrap{display:flex;gap:24px;flex-wrap:wrap;margin:0 0 28px;} .col{max-width:100%;}"
+            "h2{font-size:16px;margin:0 0 8px;} h3{font-size:17px;margin:0 0 10px;}"
+            "iframe{max-width:100%;border:1px solid #CBD5E1;border-radius:12px;background:#fff;}"
             "</style></head><body>"
-            "<h1>푸터 링크 줄 — 소개 · 개인정보처리방침 · 문의</h1>"
-            "<p class='lead'>모든 화면 푸터에 한 줄. 13/19 회색, 개인정보처리방침만 굵게 · 검정(법 작성지침: 다른 안내와 구분). "
-            "누르는 칸 높이 31. 홈 · 목록 = 접힌 안내 아래 · 저작권 줄 위, 글 · 고정 페이지 = 면책 줄 아래(저작권 줄은 원래 없음).</p>"
-            "<div class='wrap'>"
-            + phone("홈 · 목록 화면", "면책 → 링크 줄 → 저작권", False)
-            + phone("글 · 고정 페이지 (작은 푸터)", "면책 한 줄 → 링크 줄", True)
+            "<h1>푸터 · 전체 메뉴 링크 — 이용약관 추가</h1>"
+            "<p class='lead'>홈 · 목록 화면 푸터의 저작권 줄 오른쪽, 전체 메뉴 맨 아래 줄. 글 · 고정 페이지 푸터에는 이 줄이 없습니다(지금과 같음). "
+            "이용약관 페이지를 발행하는 날 테마에 같이 넣습니다.</p>"
+            "<h3>홈 · 목록 푸터</h3><div class='wrap'>"
+            + phone("지금", footer(PRIV), 390, 150) + phone("이용약관 추가 (390)", footer(TERMS + "·" + PRIV), 390, 150)
+            + phone("이용약관 추가 (320)", footer(TERMS + "·" + PRIV), 320, 170)
+            + "</div><h3>전체 메뉴 맨 아래</h3><div class='wrap'>"
+            + phone("지금", drawer(d_now), 300, 70) + phone("이용약관 추가", drawer(d_new), 300, 70)
             + "</div></body></html>")
     os.makedirs(os.path.dirname(OUT), exist_ok=True)
     open(OUT, "w", encoding="utf-8").write(html)
