@@ -95,6 +95,7 @@ jobs:
           sparse-checkout: |
             experiments/kr-stocks/universe_kr.py
             experiments/kr-stocks/wait_close.py
+            experiments/market_calendar.py
             .github/scripts/run_guard.py
           sparse-checkout-cone-mode: false
       - id: exam
