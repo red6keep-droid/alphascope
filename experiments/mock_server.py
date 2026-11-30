@@ -103,7 +103,6 @@ ARCHIVE_SEED = [
 # 발행 여부는 블로그 실제 페이지(www.newfact.app 글자 · 피드)와 origin/main 코드로 확인해 옮긴다 — 발행된 기능은 LIVE 로, 대표가 아닌 지난 시안은 표에서 빼 휴지통으로.
 # 11-26 대조: 업계상황 탭 · Newfact 뉴스(글 · 홈 카드 · 사실) · 종목 새 카드 넷 · 회사 소개 안내 줄 · 늦은 날 상자 · 푸터 링크 = 블로그에 있음 → 발행 예정에서 뺌.
 PLAN = [   # (기능 이름, 남은 일 — 한 줄, 파일 패턴 "폴더/파일")
-    ("Newfact 뉴스 관련 정보 거르기 (코스피 · 코스닥은 시장 기사에만 · 종목 기사 = 종목 + 같은 업종 평균)", "목업 확인 → 발행기 스위치(news_render.RELATED_FILTER) 켜기", ["news-posts/mock_news_related_*"]),
     ("이용약관 초안 (가입 동의 화면의 `보기`가 여는 글)", "초안 확인 → 고칠 문장 → 발행은 댓글 공개 때 같이 (글 = site-pages/terms_text.py)", ["site-pages/mock_terms.html"]),
     ("내가 생각한 전망 시나리오 (모아 보기 · 전망을 연 화면 · 적기 · 내 기록 · 라벨 설명 · 가입 동의, 시안 = 맞힌 전망 라벨 문구 · 메뉴 이름 · 다른 전망 영역 모양)", "목업 확인 · 시안 셋 고르기 → 댓글 공개 뒤 코드 (기획 내가-생각한-전망-시나리오-기획.md 0절 · 9절)", ["my-forecast/mock_myfc_*"]),
     ("개성 있는 아이 찾기 게임 — 평범의 범위 · 설정으로 나온 답 · 그림 확인", "기준 설정(80% · 20일 간격)에서 나온 그룹 후보를 여덟 명씩 그림으로 확인 · 길잡이 = 비공개 doc/기획/종목-그래프-패턴-분류-목적.md", ["stock-character/mock_*.html"]),
@@ -144,7 +143,7 @@ LIVE = [
     ("ETF 페이지", ["stock-etf/mock_etf_SPY.html", "stock-etf/mock_etf_069500.html"]),
     ("간단 종목 (종목을 누르면 나오는 페이지)", ["stock-quick/mock_qpage_UBER.html", "stock-quick/mock_qpage_011200.html", "stock-quick/mock_qpage_late_UBER.html"]),   # late = 늦은 날 기준일 상자(11-21 발행)
     ("업계상황 탭 (한국 · 미국 종목 — 사업 묶음 · 함께 볼 지표)", ["stock-quick/mock_industry_tab_kr.html", "stock-quick/mock_industry_tab_us.html"]),   # 11-25 main · 다시 = stock-quick/mock_industry_tab.py · mock_industry_tab_us.py · 이어가기 = 비공개 doc/기획/업종-묶음-이어가기.md
-    ("Newfact 뉴스 (글 · 한국 홈 `오늘의 Newfact` · 리포트 뉴스 사실)", ["news-posts/mock_news_post.html", "news-posts/mock_news_post_5.html", "news-posts/mock_news_home_kr.html", "news-posts/mock_news_facts.html"]),   # 11-25 발행(피드 `Newfact 뉴스` 라벨 확인 11-26) · 표본 글 20여 개는 휴지통
+    ("Newfact 뉴스 (글 · 한국 홈 `오늘의 Newfact` · 리포트 뉴스 사실)", ["news-posts/mock_news_post.html", "news-posts/mock_news_related_stock.html", "news-posts/mock_news_post_5.html", "news-posts/mock_news_home_kr.html", "news-posts/mock_news_facts.html"]),   # 11-25 발행(피드 `Newfact 뉴스` 라벨 확인 11-26) · 표본 글 20여 개는 휴지통
     ("미국 증시 리포트", ["daily-report/daily_mock.html"]), ("한국 증시 리포트", ["kr-market-report/kr_report_mock.html", "kr-market-report/mock_money_flow.html"]),   # 11-29 시장 상태판 합친 꼴 확정(MS_MERGED 기본 켬)
     ("주요 인물 발언", ["people-radar/radar_mock.html"]), ("테마", ["theme-monitor/mock_theme-ai-capex.html"]),
     ("Hot Issue", ["issue_store/mock_issue_watch.html", "issue_store/mock_issue_watch-tariff.html", "issue_store/mock_issue_watch-export.html"]),   # 이란 · 관세 · 수출 통제 (6-11 시안 11-27)
