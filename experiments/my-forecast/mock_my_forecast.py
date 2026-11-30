@@ -324,7 +324,7 @@ def frame(title, body, name, back=None):
 
 
 def name_file(n):
-    return {"모아 보기": "list", "전망을 연 화면": "open", "적기": "write", "내 기록": "mine", "라벨 설명": "grade", "가입 동의": "join"}[n]
+    return {"모아 보기": "list", "전망을 연 화면": "open", "적기": "write", "내 기록": "mine", "라벨 설명": "grade", "가입 동의": "join", "회원 탈퇴": "leave"}[n]
 
 
 TAB_JS = """<script>(function(){
@@ -656,6 +656,28 @@ btn.addEventListener('click',function(){location.href='../../comments/output/moc
     frame("약관 동의", body, "가입 동의", back="mock_myfc_grade.html")
 
 
+def leave_page():
+    """회원 탈퇴 — 프로필 설정 화면 맨 아래 `회원 탈퇴`에서 들어옴(11-30 밤 사용자: 탈퇴하면 전부 지움 · 보관 없음 · 탈퇴 화면 필요).
+    서버 = 이미 있는 DELETE /v1/me(infra/board leave) — 지금은 제재 · 하루 수를 남기므로 `전부 지움`으로 고쳐야 함(댓글 맥). 전망 기록 삭제는 전망 서버를 만들 때."""
+    gone = ["내가 쓴 댓글과 답글", "전망 시나리오와 맞음 · 틀림 기록", "점수와 라벨", "별명 · 소개 · 프로필 그림", "좋아요 · 싫어요 · 신고 기록"]
+    lis = "".join(f'<li><span>{esc(t)}</span></li>' for t in gone)
+    body = (JOIN_CSS + '<style>.post-body .mf ul.mf-l-list{list-style:none;margin:0 0 4px;padding:6px 12px;border:1px solid #E2E8F0;border-radius:8px;background:#fff;}'
+            '.mf-l-list li{display:flex;align-items:center;gap:8px;padding:9px 0;font-size:16px;line-height:24px;color:#111;}'
+            '.mf-l-list li::before{content:"";flex:none;width:3px;height:3px;border-radius:50%;background:#111;}'
+            '.mf-l-out{border-color:#D93025 !important;color:#D93025 !important;}</style>'
+            '<div class="mf-w mf-j" data-no-share="1">'
+            '<div class="mf-j-lab">탈퇴하면 아래 정보가 모두 삭제됩니다.</div>'
+            f'<ul class="mf-l-list">{lis}</ul>'
+            + dk.excl_note("삭제된 정보는 복구할 수 없습니다. 답글이 달린 글은 다른 사람의 답글을 지키기 위해 ‘삭제된 글입니다’로 자리만 남습니다.", margin="10px 0 0 6px")
+            + '<label class="mf-j-all" style="margin-top:22px;"><input type="checkbox" data-ok><span>모두 삭제되는 것을 확인했습니다</span></label>'
+            '<button class="mf-send mf-l-out" type="button" disabled>탈퇴하기</button>'
+            '</div>'
+            """<script>(function(){var W=document.querySelector('.mf-j'),ok=W.querySelector('[data-ok]'),btn=W.querySelector('.mf-send');
+ok.addEventListener('change',function(){btn.disabled=!ok.checked;});
+btn.addEventListener('click',function(){location.href='mock_myfc_list.html';});})();</script>""")
+    frame("회원 탈퇴", body, "회원 탈퇴", back="../../comments/output/mock_comments_pset-locked.html")
+
+
 if __name__ == "__main__":
     sys.stdout.reconfigure(encoding="utf-8", errors="replace")
     list_page()
@@ -664,3 +686,4 @@ if __name__ == "__main__":
     mine_page()
     grade_page()
     join_page()
+    leave_page()
