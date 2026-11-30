@@ -621,7 +621,7 @@ def grade_page():
 
 
 JOIN_CSS = """<style>
-.mf-j-lab{margin:26px 0 8px;font-size:15px;line-height:23px;font-weight:700;color:#111;}
+.mf-j-lab{margin:26px 0 12px;font-size:16px;line-height:24px;font-weight:400;color:#333;}
 .mf-j-lab:first-child{margin-top:4px;}
 .mf-j-all{display:flex;align-items:center;gap:10px;padding:14px 12px;border:1px solid #E2E8F0;border-radius:8px;background:#F8FAFC;font-size:16px;line-height:24px;font-weight:700;color:#111;cursor:pointer;}
 .post-body .mf ul.mf-j-list{list-style:none;margin:6px 0 0;padding:0;}
@@ -634,7 +634,8 @@ JOIN_CSS = """<style>
 
 
 def join_page():
-    """가입 동의 — 구글 로그인 뒤 처음 온 사람에게 한 번만(별명 + 동의 셋). 댓글 · 전망 시나리오 공통 · 공개 전 법 검토 대상(기획 7절).
+    """가입 동의 — 구글 로그인 뒤 처음 온 사람에게 한 번만, 동의 셋만(11-30 사용자: 별명은 여기서 받지 않음).
+    순서 = 구글 로그인 → 이 화면(약관 동의) → 이미 있는 `프로필 만들기`(별명 · 그림, comments/board/board.js · 목업 mock_comments_pset-*) → 하려던 일(글쓰기 · 전망 적기). 댓글 · 전망 시나리오 공통 · 공개 전 법 검토 대상(기획 7절).
     저장하는 것 = 회원 구분값(구글이 준 계정 번호) · 별명 · 프로필 그림 고른 것 · 소개 글 · 가입한 때 · 쓴 글과 전망 · 제재 기록. 이메일은 우리 서버에 두지 않음(infra/board schema.sql users)."""
     items = [("이용약관에 동의합니다", "보기", "../../site-pages/output/mock_terms.html"),   # 초안 = site-pages/terms_text.py
              ("개인정보 수집 · 이용에 동의합니다", "보기", "../../site-pages/output/mock_privacy-board.html"),
@@ -642,19 +643,17 @@ def join_page():
     lis = "".join(f'<li><label><input type="checkbox" data-need><span>{esc(t)}</span><span class="mf-j-need">(필수)</span></label>'
                   + (f'<a href="{h}">{esc(a)}</a>' if a else "") + '</li>' for t, a, h in items)
     body = (JOIN_CSS + '<div class="mf-w mf-j" data-no-share="1">'   # 본인만 보는 화면 = 공유 버튼 숨김
-            '<div class="mf-j-lab">별명</div>'
-            '<div class="mf-find"><input type="text" value="" placeholder="별명 입력 (2 ~ 12자)" autocomplete="off" data-nick></div>'
-            '<div class="mf-j-lab">약관 동의</div>'
+            '<div class="mf-j-lab">Newfact를 쓰려면 아래 내용에 동의해 주세요.</div>'
             '<label class="mf-j-all"><input type="checkbox" data-all><span>모두 동의합니다</span></label>'
             f'<ul class="mf-j-list">{lis}</ul>'
-            '<button class="mf-send" type="button" disabled>시작하기</button>'
+            '<button class="mf-send" type="button" disabled>동의하고 계속</button>'
             '</div>'
-            """<script>(function(){var W=document.querySelector('.mf-j'),all=W.querySelector('[data-all]'),ns=W.querySelectorAll('[data-need]'),nick=W.querySelector('[data-nick]'),btn=W.querySelector('.mf-send');
-function ok(){var a=true;ns.forEach(function(c){if(!c.checked)a=false;});all.checked=a;btn.disabled=!(a&&nick.value.trim().length>=2);}
+            """<script>(function(){var W=document.querySelector('.mf-j'),all=W.querySelector('[data-all]'),ns=W.querySelectorAll('[data-need]'),btn=W.querySelector('.mf-send');
+function ok(){var a=true;ns.forEach(function(c){if(!c.checked)a=false;});all.checked=a;btn.disabled=!a;}
 all.addEventListener('change',function(){ns.forEach(function(c){c.checked=all.checked;});ok();});
-ns.forEach(function(c){c.addEventListener('change',ok);});nick.addEventListener('input',ok);
-btn.addEventListener('click',function(){location.href='mock_myfc_write.html';});})();</script>""")
-    frame("Newfact 시작하기", body, "가입 동의", back="mock_myfc_grade.html")
+ns.forEach(function(c){c.addEventListener('change',ok);});
+btn.addEventListener('click',function(){location.href='../../comments/output/mock_comments_pset-locked.html';});})();</script>""")
+    frame("약관 동의", body, "가입 동의", back="mock_myfc_grade.html")
 
 
 if __name__ == "__main__":

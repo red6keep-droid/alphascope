@@ -435,21 +435,22 @@ def board_rules():
 
 
 def terms():
-    """이용약관 초안(11-30) — 글 = terms_text.TERMS, 모양 = 토론 운영 원칙과 같게. 발행 전: PAGES 에 넣지 않고 목업(mock_terms.html)만."""
+    """이용약관 초안(11-30) — 글 = terms_text.TERMS. 모양 = 개인정보처리방침과 같은 부품 · 같은 크기(11-30 사용자):
+    맨 앞 문장 16/29 · 번호 구획 제목 16/20 · 점 줄 16/28(점 · 글자 7 · 줄 사이 8 · 들여 10) · 구획 사이 33.
+    발행 전: PAGES 에 넣지 않고 목업(mock_terms.html)만."""
     from terms_text import TERMS, TERMS_EFFECTIVE  # noqa: E402
-    esc = html.escape
-    H2 = "margin:28px 0 8px !important;padding:0 !important;border:0 !important;font-weight:700;color:#111;"
-    UL_ = "margin:0;padding:0 0 0 5px;list-style:none;"
-    LI = "display:flex;align-items:flex-start;gap:7px;margin:0 0 11px;padding-left:7px;font-size:16px;line-height:26px;color:#333;list-style:none;"
-    DOT = '<span style="flex:none;width:3px;height:3px;margin-top:11px;border-radius:50%;background:#111;"></span>'
-    A = "color:#7C3AED;text-decoration:none;"
-    fill = lambda t: (esc(t).replace("{mail}", mail()).replace("{rules}", f'<a href="/p/board-rules.html" style="{A}">토론 운영 원칙</a>')
-                      .replace("{privacy}", f'<a href="/p/privacy.html" style="{A}">개인정보처리방침</a>'))
-    out = "".join(f'<h2 style="{H2}">{esc(h)}</h2><ul style="{UL_}">'
-                  + "".join(f'<li style="{LI}">{DOT}<span style="flex:1;min-width:0;">{fill(t)}</span></li>' for t in items) + "</ul>"
-                  for h, items, _sub in TERMS)
-    out += f'<p style="margin:28px 0 0 12px;font-size:13px;line-height:19px;color:#6B7280;">시행일 : {esc(TERMS_EFFECTIVE) if TERMS_EFFECTIVE else "발행하는 날 정합니다"}</p>'
-    return ('<div data-design="2" style="font-family:var(--report-font);">' + out + NO_TOP_LINE + '</div>')
+    sec0 = _sections()
+
+    def sec(title, body):   # privacy() 의 sec 과 같은 고침(제목 16/20 · 구획 사이 33 · 제목 왼쪽 = 본문 기준선)
+        return sec0(title, body).replace(*PRIV_H2, 1).replace(f"margin:{PRIV_GAP}px 0 11px;", f"margin:{PRIV_GAP - 15}px 0 11px;", 1) \
+            .replace("line-height:20px !important;margin:", "line-height:20px !important;padding-left:%dpx !important;margin:" % dk.ALIGN_PX, 1)
+    fill = lambda t: (html.escape(t).replace("{mail}", mail()).replace("{rules}", '<a href="/p/board-rules.html">토론 운영 원칙</a>')
+                      .replace("{privacy}", '<a href="/p/privacy.html">개인정보처리방침</a>'))
+    when = TERMS_EFFECTIVE or "발행하는 날"
+    return wrap(
+        lead('<b style="font-weight:700;">Newfact</b>' + f"를 쓰는 조건을 적은 약관입니다. 이 약관은 {when}부터 적용합니다.", PRIV_PX, PRIV_LH)
+        + "".join(sec(f"{k}. {h}", _ul2([fill(t) for t in items])) for k, (h, items, _sub) in enumerate(TERMS, 1))
+        + NO_TOP_LINE)
 
 
 def comment_page():
