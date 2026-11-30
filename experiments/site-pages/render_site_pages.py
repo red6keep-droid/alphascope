@@ -212,7 +212,7 @@ DOT_PX, DOT_GAP = 3, 15   # 점 3px · 점과 글자 사이 15
 PRIV_PX, PRIV_LH = ABOUT_PX - 1, 29
 PRIV_SM_PX, PRIV_SM_LH = ABOUT_PX - 2, 27
 PRIV_TB_PX, PRIV_TB_LH = 15, 23   # 표는 15/23 그대로(11-30 밤 `2 작게` 는 구획 제목 말이었음)
-PRIV_H2 = ("font-size:22px;font-weight:700;line-height:28px;", "font-size:20px;font-weight:700;line-height:25px;")   # 구획 제목 2 작게(행간 비율대로) — 이 페이지만
+PRIV_H2 = ("font-size:22px;font-weight:700;line-height:28px;", "font-size:20px;font-weight:700;line-height:25px;")   # 구획 제목 2 작게(행간 비율대로) — 개인정보처리방침 · 문의
 PRIV_TB_MIN = 560   # 표 최소 폭 — 폰(본문 약 340)에서는 옆으로 넘겨 본다
 PRIV2_DOT_GAP, PRIV2_ITEM_GAP = DOT_GAP - 8, 5
 
@@ -360,7 +360,10 @@ def privacy(board=None):
 
 # ── 문의 ─────────────────────────────────────────────────────────────
 def contact():
-    sec = _sections()   # 구획 모양 = 개인정보처리방침과 같게(구분선 없음 · 3px 점 · 구획 사이 +20)
+    sec0 = _sections()   # 구획 모양 = 개인정보처리방침과 같게(구분선 없음 · 3px 점 · 구획 사이 +20 · 제목 20/25, 11-30 밤)
+
+    def sec(title, body):
+        return sec0(title, body).replace(*PRIV_H2, 1)
     ul = _dots
     return wrap(
         #: 이메일은 누구나(비회원 포함) 보낼 수 있는 세 주제만 — 개인정보 · 권리 · 오류 정정.
