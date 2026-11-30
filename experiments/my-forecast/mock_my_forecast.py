@@ -499,14 +499,14 @@ LADDER = [("작가 지망생", "0점", "누구나 여기서 시작합니다. 아
           ("백만 감독", "상승이", "극장 간판에 불이 켜집니다. 이쯤 되면 족집게 소리를 듣습니다."),
           ("천만 감독", "하락이", "시사회 하늘에 서치라이트가 켜집니다. 점쟁이도 울고 갈 수준입니다."),
           ("거장", "상승이", "거장의 반열에 올랐습니다. 우주의 기운이 모여야 오를 수 있는 자리입니다. 거의 예언자, 미래를 아는 자입니다.")]
-CAST_PX = 72   # 라벨 단계 오른쪽 캐릭터 그림
+CAST_PX = 130   # 라벨 단계 오른쪽 캐릭터 그림 — 72 × 1.8 = 129.6 → 130 (11-30 사용자 1.8배). 좁은 폭에서는 칸 폭까지만(정사각 유지)
 
 
 def cast(i, who_):
     """전문 다큐 감독(4) ~ 거장(8) 줄 오른쪽 캐릭터 그림 = output/grade/cast_n.webp. 아직 없으면 점선 자리(누가 나오는지)."""
     f = f"cast_{i + 1}.webp"
     if os.path.exists(os.path.join(OUT, "grade", f)):
-        return f'<img src="grade/{f}" alt="" width="{CAST_PX}" height="{CAST_PX}" style="display:block;width:{CAST_PX}px;height:{CAST_PX}px;margin-left:auto;">'
+        return f'<img src="grade/{f}" alt="" width="{CAST_PX}" height="{CAST_PX}" style="display:block;width:{CAST_PX}px;max-width:100%;height:auto;aspect-ratio:1/1;margin-left:auto;">'
     return (f'<span style="display:flex;align-items:center;justify-content:center;width:{CAST_PX}px;height:{CAST_PX}px;margin-left:auto;box-sizing:border-box;'
             f'border:2px dashed #CBD5E1;border-radius:12px;background:#F8FAFC;font-size:12px;line-height:18px;font-weight:400;color:#6B7280;text-align:center;">그림 자리<br>{who_}</span>')
 
@@ -572,7 +572,7 @@ def grade_page():
     # 줄 = 왼쪽 아이콘 + 이름 · 그 아래 풀이 / 오른쪽 = 점수(아래 셋) 또는 캐릭터 그림(위 다섯) — 풀이를 이름 칸 안에 두어 오른쪽이 세로 가운데
     rows = [(f'<span style="display:inline-flex;align-items:center;gap:10px;">@@GI{i}@@<span>{esc(n)}{NOW_PILL if i == g else ""}</span></span>',
              plain(c) if i < 3 else cast(i, c), sub) for i, (n, c, sub) in enumerate(LADDER)]
-    ladder = mid_card(rows, left=72)
+    ladder = mid_card(rows, left=56)   # 그림 130 이 들어가게 이름 칸 56%
     ladder = ladder.replace(f"font-size:{dk.TINY};line-height:{dk.LH_TINY};", f"font-size:{dk.TINY};line-height:{dk.LH_TINY};margin-top:6px;")   # 이름 줄 ~ 풀이 6
     for i in range(8):
         ladder = ladder.replace(f"@@GI{i}@@", ladder_icon(i))
