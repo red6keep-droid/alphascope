@@ -124,11 +124,11 @@ CSS = """
 .menu-items .menu-acc-b .nav-item { border-bottom: 0 !important; padding: 10px 20px 10px 52px !important; font-size: 15px !important; line-height: 22px !important; font-weight: 400; color: #333; }
 .menu-items .menu-acc-b .nav-item:active { background: #F1F5F9; }
 /* ⑥ 소개 · 개인정보처리방침 · 문의 — 서랍 맨 아래 한 줄, 아이콘 없음, 위 구분선(메뉴 줄 마지막 선), 14/20 회색 · 개인정보처리방침만 굵게 · 검정(푸터와 같은 규칙) */
-.menu-items .menu-site { display: flex; align-items: center; flex-wrap: wrap; margin-top: auto; padding: 12px 14px 0; border-top: 1px solid var(--border); }   /* 서랍 맨 아래에 붙는다(메뉴가 짧으면 화면 아래, 길면 마지막 메뉴 다음) */
+.menu-items .menu-site { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; margin-top: auto; padding: 12px 14px 0; border-top: 1px solid var(--border); }   /* 서랍 맨 아래에 붙는다(메뉴가 짧으면 화면 아래, 길면 마지막 메뉴 다음) */
 .menu-items > * { flex-shrink: 0; }
 .menu-items .menu-site a { display: block; padding: 6px 6px; font-size: 14px; line-height: 20px; color: #6B7280; text-decoration: none; }
 .menu-items .menu-site i { font-style: normal; color: #CBD5E1; font-size: 14px; line-height: 20px; }
-.menu-items .menu-site a.fl-privacy { color: #111; font-weight: 700; }
+.menu-items .menu-site a.fl-privacy { color: #6B7280; font-weight: 400; }
 .menu-items .menu-site a:active { background: #F1F5F9; border-radius: 6px; }
 /* 서랍 가로 넓힘 320 → 360(폰은 화면의 90%까지) */
 .menu-items { width: min(360px, 90vw) !important; }
