@@ -658,7 +658,9 @@
       var box = q('[data-head-title]', root);
       if (!box) return '';
       box = box.cloneNode(true);
-      var stop = qa('summary span', box).filter(function (x) { return /^주가도 같은/.test(x.textContent.trim()); })[0];
+      // 자르는 곳 = 게이지 카드 다음 첫 접는 카드 — 이슈마다 이름이 다르다(`주가도 같은 쪽인가?` · 이란 · 관세 · 수출 = `시장도 같은 쪽인가?`, 12-01)
+      var stop = qa('summary span', box).filter(function (x) { return /^(주가|시장)도 같은/.test(x.textContent.trim()); })[0]
+        || qa('details', box)[0];
       if (!stop) return '';
       while (stop.parentNode && stop.parentNode !== box) stop = stop.parentNode;
       while (stop && stop.parentNode === box) { var nx = stop.nextSibling; box.removeChild(stop); stop = nx; }
@@ -728,7 +730,7 @@
     else if (/^market-/.test(ctx.key) && ctx.img) {
       box.innerHTML = '<figure data-bleed="1" style="margin:0 -14px;"><img class="cc-banner" src="' + esc(ctx.img) + '" alt="AI 생성 이미지" width="900" height="374" style="display:block;width:100%;height:auto;border-radius:0;"></figure>';
       return { node: box, card: true };
-    } else if (ctx.head && HEAD_CUT[ctx.title]) {   // 원래 페이지 머리(외곽선 카드로 끝남 → 아래 20)
+    } else if (HEAD_CUT[ctx.title] && (ctx.head || /^p-(issue|forecast)-/.test(ctx.key))) {   // 원래 페이지 머리(외곽선 카드로 끝남 → 아래 20) — 이슈 · 전망은 h 가 없어도(12-01)
       headLoad(ctx).then(function (h) {
         if (h) { box.innerHTML = h; return; }
         box.innerHTML = bigTitle(ctx);
@@ -1639,7 +1641,7 @@
     if (sp.get('me')) { setTitle('내 프로필', ''); var un = spinIn(root); boot('', function () { un(); renderProfile(root); }); return; }
     if (!key) { location.replace('/'); return; }   // 열쇠 없이 들어오면 홈으로
     if (!KEY_RE.test(key)) { root.innerHTML = '<div class="comments is-open cc-page">' + status('지워졌거나 없는 댓글입니다.') + '</div>'; return; }
-    var c = sp.get('c') || '', t = DAY_RE.test(key) ? dayTitle(key) : (sp.get('t') || '').slice(0, 80) || (/^stock-/.test(key) ? key.slice(6).toUpperCase() : '');
+    var c = sp.get('c') || '', t = DAY_RE.test(key) ? dayTitle(key) : (sp.get('t') || '').slice(0, 80) || (/^stock-/.test(key) ? key.slice(6).toUpperCase() : /^p-issue-/.test(key) ? 'Hot Issue' : /^p-forecast-/.test(key) ? '증시 전망' : '');   // 12-01: 링크에 t 가 없어도(내 프로필 · 다른 곳) 이슈 · 전망은 종류를 알아 머리를 그린다
     var usr = /^post-us-stock-market-report-\d{4}-(\d{2})-(\d{2})$/.exec(key); if (usr) t = usr[1] + '.' + usr[2] + ' 미국 증시 리포트';   // 12-01 — 한국 리포트 제목 줄(`11.30 한국 증시 리포트`)과 같은 꼴
     var u = safePath(sp.get('u'));
     var ctx = { key: key, c: /^[a-z0-9]{8,24}$/.test(c) ? c : '', title: t, src: u || backOf(key), img: safeImg(sp.get('i') || ''), head: (sp.get('h') || '').slice(0, 120) };
