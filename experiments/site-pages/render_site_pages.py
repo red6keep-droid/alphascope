@@ -210,7 +210,7 @@ DOT_PX, DOT_GAP = 3, 15   # 점 3px · 점과 글자 사이 15
 # 2절 점 줄: 점과 글자 사이 15 → 7 · 점 줄 사이 0 → 5
 # 11-30 밤(사용자): 페이지 본문 전체 1 더 작게(행간 비율대로) — 3절부터 17/31 → 16/29 · 1 · 2절 16/29 → 15/27, 구획 제목 22/28 → 16/20, 표 넘겨 보기
 PRIV_PX, PRIV_LH = ABOUT_PX - 1, 29
-PRIV_SM_PX, PRIV_SM_LH = ABOUT_PX - 2, 27
+PRIV_SM_PX, PRIV_SM_LH = PRIV_PX, PRIV_LH   # 1 · 2절도 본문과 같은 16/29(11-30 밤)
 PRIV_TB_PX, PRIV_TB_LH = 15, 22   # 표 15 · 행간 23 → 22(11-30 밤 1 좁게)
 PRIV_TB_PAD = 5   # 표 칸 위아래 여백 10 → 5 = 줄마다 10 좁게(11-30 밤)
 PRIV_H2 = ("font-size:22px;font-weight:700;line-height:28px;", "font-size:16px !important;font-weight:700;line-height:20px !important;")   # !important = 테마 폰 규칙 `.post-body h2 { 20/26 !important }` 를 이 제목만 이김(인라인 important > 시트 important)   # 구획 제목 16(행간 28 × 16/22 ≈ 20, 11-30 밤 20 → 16) — 개인정보처리방침 · 문의
