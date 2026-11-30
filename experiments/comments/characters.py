@@ -83,11 +83,12 @@ def md(day):
 
 
 def floor_word(price, kr):
-    """`n층` — 그 가격대에 산 사람들을 부르는 댓글 칸 말. 한국 = 만 원 단위(291,000 → 29층), 미국 = 달러 그대로(243 → 243층)."""
-    if not price:
+    """`n층` — 그 가격대에 산 사람들을 부르는 댓글 칸 말. 한국 = 가격의 앞 두 자리(2,910,000원 → 29층 · 190,000원 → 19층 · 85,000원 → 85층),
+    미국 = 달러 그대로(243 → 243층)."""
+    if not price or price < 1:
         return ""
-    n = int(price // 10000) if kr else int(price)
-    return f"{n}층" if n >= 1 else ""
+    n = int(str(int(price))[:2]) if kr else int(price)
+    return f"{n}층"
 
 
 # ---------------------------------------------------------------- 오늘 있었던 일
