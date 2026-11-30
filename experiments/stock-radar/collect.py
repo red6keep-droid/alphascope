@@ -6,6 +6,7 @@
 import datetime
 import json
 import os
+import re
 from concurrent.futures import ThreadPoolExecutor
 from zoneinfo import ZoneInfo
 
@@ -83,7 +84,29 @@ def _single(s, last):
             for i, r in h.iterrows() if i.strftime("%Y-%m-%d") > last]
 
 
+# 한국 상장 회사의 미국 ADR(SKHY = SK하이닉스, 1주 = 보통주 1/10) — 야후 시총은 ADR 가격 × ADR 환산 주식 수라 회사 크기와 어긋난다
+# (11-30: SKHY $842.7B > 본주 약 $643B → `sk` 검색 · 종목 목록에서 ADR 이 본주 위). 같은 회사의 한국 시가총액(원) ÷ 원/달러 환율로 쓴다.
+ADR_HOME = {s: f"{m.group(1)}.KS" for s, (_, slug) in U.SAME_CO_KR.items() if (m := re.search(r"-(\d{6})-stock$", slug))}
+
+
+def _home_cap(s):
+    home = ADR_HOME.get(s)
+    if not home:
+        return None
+    try:
+        krw = float(yf.Ticker(home).fast_info.market_cap or 0)
+        fx = float(yf.Ticker("KRW=X").fast_info.last_price or 0)
+        if krw > 0 and 500 < fx < 5000:   # 환율이 깨진 값이면 쓰지 않는다
+            return krw / fx
+    except Exception as e:   # noqa: BLE001
+        print(f"[collect] {s} 한국 상장 시총 실패 — 야후 ADR 값으로: {e}")
+    return None
+
+
 def _cap(s):
+    v = _home_cap(s)
+    if v:
+        return s, v
     try:
         v = float(yf.Ticker(s).fast_info.market_cap or 0) or None
     except Exception as e:   # noqa: BLE001
