@@ -7,7 +7,7 @@ name: Syntax Check
 on:
   push:
     branches: [main]
-    paths: ['**.py', '.github/workflows/syntax-check.yml']
+    paths: ['**.py', '.github/workflows/**']   # 워크플로의 일부만 받는 목록(sparse-checkout)도 불러오기 검사 대상
   workflow_dispatch:
 
 permissions:
@@ -20,7 +20,7 @@ concurrency:
 jobs:
   compile:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 8
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-python@v6
@@ -43,3 +43,10 @@ jobs:
               print(f"::error::{b}")
           sys.exit(1 if bad else 0)
           PY
+      # 불러오기 검사 (2026-11-30) — 문법은 맞아도 우리 파일을 못 찾는 import 를 잡는다(11-30 장 달력 사고 두 건).
+      # 일부만 받는 단계(sparse-checkout)는 그 파일만 둔 빈 폴더에서, 나머지는 `python 그파일.py` 경로로 열어 본다(본 작업 X · 네트워크 막음).
+      - name: Install (불러오기 검사용 — 자주 쓰는 것만, 나머지 외부 라이브러리 없음은 무시)
+        run: pip install -q requests pandas
+      - name: Import check
+        run: python .github/scripts/import_check.py
+

@@ -4,7 +4,7 @@ import os
 import sys
 import time
 
-sys.path.insert(0, "D:/Alpha-Scope.blogspot/experiments")
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))   # experiments/ (옛 D: 경로는 다른 PC 에서 못 찾았다)
 os.environ["GEMINI_API_KEY"] = "k-test"
 os.environ["NVIDIA_API_KEY"] = "n-test"
 os.environ["GROQ_API_KEY"] = ""
