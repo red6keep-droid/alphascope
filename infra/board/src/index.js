@@ -514,6 +514,15 @@ async function setChar(env, now, b) {
   return { uid: r.uid, nick: r.nick, intro: r.intro, ava: r.ava, char: true, banned: !!r.banned };
 }
 
+// 회원으로 세는 줄 = 별명 있음(탈퇴 · 옮긴 글 빼고) · 캐릭터 아님 · 운영자 아님(?1 = OWNER_UID)
+const MEMBER = "u.nick IS NOT NULL AND (u.role IS NULL OR u.role != 'char') AND u.uid != ?1";
+// 전체 회원 = 회원 표를 한 번 훑는다 → 하루 한 번(한국 0시 10분 예약 작업)만. 값은 stats 표에
+async function countMembers(env, now) {
+  const n = ((await env.DB.prepare(`SELECT COUNT(*) AS n FROM users u WHERE ${MEMBER}`).bind(env.OWNER_UID).first()) || {}).n || 0;
+  await env.DB.prepare("INSERT INTO stats (k, v, at) VALUES ('members', ?1, ?2) ON CONFLICT(k) DO UPDATE SET v = ?1, at = ?2").bind(n, now).run();
+  return { v: n, at: now };
+}
+
 // ---------------------------------------------------------------- 운영 (댓글 봇 · 운영 콘솔 — ADMIN_KEY)
 async function admin(env, req, path, now) {
   const url = new URL(req.url);
@@ -542,24 +551,29 @@ async function admin(env, req, path, now) {
     ).all()).results;
     return { items: rows };
   }
-  // 회원(운영 현황 `회원` 탭, 11-30) — 요약 숫자 + 조치가 필요한 회원. 캐릭터 · 운영자 · 별명 없는 옛 줄(탈퇴 · 옮긴 글)은 셈에서 뺀다
+  // 회원(운영 현황 `회원` 탭, 11-30) — 요약 숫자 + 조치가 필요한 회원. 캐릭터 · 운영자 · 별명 없는 옛 줄(탈퇴 · 옮긴 글)은 셈에서 뺀다.
+  // 열 때마다 회원 표 전체를 훑지 않는다: 전체 회원 = 하루 한 번 세어 둔 값(stats) · 오늘 가입 = 가입일 색인 · 조치 목록 = 부분 색인 둘
   if (req.method === "GET" && path === "/v1/admin/users") {
     const today = Math.floor((now + 9 * 3600e3) / DAY), t0 = today * DAY - 9 * 3600e3, w7 = now - 7 * DAY;
-    const MEMBER = "u.nick IS NOT NULL AND (u.role IS NULL OR u.role != 'char') AND u.uid != ?1";
-    const [sum, writers, need] = await env.DB.batch([
-      env.DB.prepare(`SELECT COUNT(*) AS total, SUM(CASE WHEN u.joined >= ?2 THEN 1 ELSE 0 END) AS joined_today FROM users u WHERE ${MEMBER}`).bind(env.OWNER_UID, t0),
+    const [joined, writers, need, st] = await env.DB.batch([
+      env.DB.prepare(`SELECT COUNT(*) AS n FROM users u INDEXED BY users_joined WHERE u.joined >= ?2 AND ${MEMBER}`).bind(env.OWNER_UID, t0),
       env.DB.prepare(`SELECT COUNT(DISTINCT i.uid) AS n FROM items i JOIN users u ON u.uid = i.uid WHERE i.created >= ?2 AND ${MEMBER}`).bind(env.OWNER_UID, t0),
       // 조치가 필요한 회원 = 지금 정지 중 · 경고 2회 이상 · 허위 신고 2회 이상 · 최근 7일에 쓴 글이 2개 이상 가려짐
-      env.DB.prepare(`SELECT u.uid, u.nick, u.banned, u.ban_until, u.warns, u.false_n,
-          (SELECT COUNT(*) FROM items h WHERE h.uid = u.uid AND h.hidden = 1 AND h.deleted = 0 AND h.created >= ?3) AS hidden7
-        FROM users u WHERE (u.role IS NULL OR u.role != 'char') AND u.uid != ?1
-          AND (u.banned = 1 OR u.ban_until > ?2 OR u.warns >= 2 OR u.false_n >= 2
-               OR u.uid IN (SELECT uid FROM items WHERE created >= ?3 AND hidden = 1 AND deleted = 0 GROUP BY uid HAVING COUNT(*) >= 2))
+      env.DB.prepare(`WITH h7 AS (SELECT uid, COUNT(*) AS n FROM items INDEXED BY items_hidden WHERE hidden = 1 AND deleted = 0 AND created >= ?3 GROUP BY uid),
+          cand AS (SELECT uid FROM users INDEXED BY users_flag WHERE banned = 1 OR ban_until > 0 OR warns >= 2 OR false_n >= 2
+                   UNION SELECT uid FROM h7 WHERE n >= 2)
+        SELECT u.uid, u.nick, u.banned, u.ban_until, u.warns, u.false_n, COALESCE(h7.n, 0) AS hidden7
+        FROM cand JOIN users u ON u.uid = cand.uid LEFT JOIN h7 ON h7.uid = u.uid
+        WHERE (u.role IS NULL OR u.role != 'char') AND u.uid != ?1
+          AND (u.banned = 1 OR u.ban_until > ?2 OR u.warns >= 2 OR u.false_n >= 2 OR COALESCE(h7.n, 0) >= 2)
         ORDER BY u.banned DESC, u.ban_until DESC, u.warns DESC LIMIT 100`).bind(env.OWNER_UID, now, w7),
+      env.DB.prepare("SELECT v, at FROM stats WHERE k = 'members'"),
     ]);
-    const s = sum.results[0] || {};
-    return { total: s.total || 0, joined_today: s.joined_today || 0, writers_today: (writers.results[0] || {}).n || 0, need: need.results };
+    const total = st.results[0] || await countMembers(env, now);   // 예약 작업이 아직 한 번도 안 돌았으면 지금 한 번 세어 둔다
+    return { total: total.v, total_at: total.at, joined_today: (joined.results[0] || {}).n || 0, writers_today: (writers.results[0] || {}).n || 0, need: need.results };
   }
+  // 전체 회원 다시 세기(시험 · 손으로) — 평소엔 예약 작업(scheduled)이 하루 한 번
+  if (path === "/v1/admin/stats" && req.method === "POST") return countMembers(env, now);
   // 회원 한 명(운영 현황 `회원` 탭) — 별명(대소문자 무관) 또는 uid. 탈퇴한 회원은 별명이 없어 uid 로만
   if (req.method === "GET" && path === "/v1/admin/user") {
     const nick = (url.searchParams.get("nick") || "").trim(), want = (url.searchParams.get("uid") || "").trim();
@@ -693,6 +707,9 @@ async function route(req, env) {
 }
 
 export default {
+  async scheduled(event, env, ctx) {   // wrangler.toml [triggers] — 한국 0시 10분, 전체 회원 세기
+    ctx.waitUntil(countMembers(env, Date.now()));
+  },
   async fetch(req, env) {
     const h = cors(req, env);
     if (req.method === "OPTIONS") return new Response(null, { status: 204, headers: h });

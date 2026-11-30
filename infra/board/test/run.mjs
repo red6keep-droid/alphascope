@@ -381,6 +381,13 @@ await T("회원 한 명 = 별명으로(대소문자 무관)", "mw1", async () =>
 await T("회원 한 명 = 글 수 · 가려진 글 · 최근 글", "2/2/2", async () => { const b = (await call("GET", "/v1/admin/user?uid=mw4", { admin: true })).body; return `${b.posts}/${b.hidden}/${b.items.length}`; });
 await T("없는 별명", 404, async () => st(await call("GET", `/v1/admin/user?nick=${encodeURIComponent("없는사람")}`, { admin: true })));
 await T("탈퇴한 회원 = uid 로 · 탈퇴 표시", true, async () => { await nick("mw5", "곧탈퇴"); await call("DELETE", "/v1/me", { uid: "mw5" }); return (await call("GET", "/v1/admin/user?uid=mw5", { admin: true })).body.user.left; });
+await T("전체 회원 = 세어 둔 값 · 다시 세면 늘어남", "같음/+1", async () => {
+  await call("POST", "/v1/admin/stats", { admin: true });
+  const a = await USERS(); await nick("mw6", "새로온회원");
+  const b = await USERS(); await call("POST", "/v1/admin/stats", { admin: true }); const c = await USERS();
+  return `${b.total === a.total ? "같음" : "다름"}/${c.total - a.total >= 0 ? "+" + (c.total - a.total) : c.total - a.total}`;
+});
+await T("세어 둔 때가 같이 옴", "number", async () => typeof (await USERS()).total_at);
 
 let fail = 0, last = "";
 for (const r of rows) {

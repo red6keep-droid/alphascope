@@ -33,7 +33,7 @@
 ## 시험
 
 ```sh
-cd infra/board && sh test/run.sh     # 로컬 D1 · R2 로 192경우(2026-11-30 전부 맞음)
+cd infra/board && sh test/run.sh     # 로컬 D1 · R2 로 205경우(2026-11-30 전부 맞음)
 ```
 
 ## 처음 만들기 (red6 계정)

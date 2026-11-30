@@ -12,6 +12,9 @@ preview_urls = false
 routes = [{ pattern = "api.newfact.app", custom_domain = true }]
 keep_vars = true
 
+[triggers]
+crons = ["10 15 * * *"]   # 한국 0시 10분 — 운영 현황 `회원` 탭 전체 회원 세기(하루 한 번)
+
 [vars]
 FIREBASE_PROJECT_ID = "alphascope-352e9"
 OWNER_UID = "u1vln4bbDgSgWQDe2F2FaNs81D43"   # 블로그 주인 — 이름 `Newfact` 로 보이고 모든 글을 지우고 가린다

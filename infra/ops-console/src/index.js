@@ -704,7 +704,8 @@ async function fillMembers(dash, env, url) {
   } else if (q || u) {
     oneHtml = `<p style="${t.small}margin:16px 0 0;">${esc(q ? `‘${q}’ 회원을 찾지 못했습니다` : "그 회원을 찾지 못했습니다")}${oneErr && !/없습니다/.test(oneErr) ? ` — ${esc(oneErr)}` : ""}.</p>`;
   }
-  const stats = `전체 회원 ${list.total}명 · 오늘 가입 ${list.joined_today}명 · 오늘 글 쓴 회원 ${list.writers_today}명`;
+  const at = list.total_at ? `(${boardStamp(list.total_at)} 기준)` : "";   // 전체 회원 = 댓글 서버가 하루 한 번(한국 0시 10분) 세어 둔 값
+  const stats = `전체 회원 ${list.total}명${at} · 오늘 가입 ${list.joined_today}명 · 오늘 글 쓴 회원 ${list.writers_today}명`;
   const v = N.length ? pill("warn", `조치가 필요한 회원 ${N.length}명`) : pill("ok", "없음");
   return put(dash.replace(m[0], () => ""), [["__MEM_FIND__", find], ["__MEM_STATS__", stats], ["__MN_N__", String(N.length)],
     ["<!--MEMBERS_NEED-->", needHtml], ["<!--MEMBERS_ONE-->", oneHtml],
