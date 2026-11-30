@@ -480,7 +480,7 @@ def privacy_v2(forecast=True):
                 '경찰청 사이버수사국 (<a href="https://ecrm.police.go.kr" rel="nofollow noopener" target="_blank">ecrm.police.go.kr</a> / 국번 없이 182)']))
     s9 = (p("이 개인정보처리방침의 내용 추가, 삭제 및 수정이 있을 경우 시행일 최소 7일 전에 서비스를 통하여 공지합니다. "
             "다만, 수집하는 개인정보의 항목, 이용 목적의 변경 등 이용자 권리의 중대한 변경이 발생할 때에는 최소 30일 전에 공지하며, 필요한 경우 이용자의 동의를 다시 받습니다.")
-          + ul(["공고일자: 발행하는 날 정합니다", "시행일자: 발행하는 날 정합니다"]))
+          + ul(["공고일자: 2026년 12월 1일", "시행일자: 2026년 12월 1일"]))
     out = wrap(
         lead('<b style="font-weight:700;">Newfact</b>' + "(이하 “운영자”)는 개인정보 보호법 등 관련 법령을 준수하며, 관련 법령에 따라 개인정보처리방침을 정하여 이용자의 권익 보호에 최선을 다하고 있습니다. "
              "이 개인정보처리방침은 운영자가 제공하는 Newfact 서비스(newfact.app)에 적용됩니다.", PRIV_PX, PRIV_LH)
@@ -605,7 +605,8 @@ def comment_page():
 
 
 BOARD_ON = True    # 11-29 밤 만듦 — 테마가 검색 제외(noindex) · 새 댓글은 ?board=1 로 켠 기기만(모두에게 여는 날 = 테마 BOARD_ALL)
-PAGES = [("about", "Newfact 소개", about), ("privacy", "개인정보처리방침", privacy), ("contact", "문의", contact),
+PAGES = [("about", "Newfact 소개", about), ("privacy", "개인정보처리방침", lambda: privacy_v2(forecast=False)),   # 12-01 새 댓글 여는 날 = 다시 쓴 판(전망 시나리오 줄은 그 기능을 여는 날 forecast=True)
+         ("contact", "문의", contact),
          ("board-rules", "토론 운영 원칙", board_rules), ("terms", "이용약관", terms)]   # 이용약관 /p/terms.html = 12-01 발행   # 주소 /p/board-rules.html
 if BOARD_ON:
     PAGES.append(("comment", "댓글", comment_page))   # 주소 /p/comment.html

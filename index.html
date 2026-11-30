@@ -4965,7 +4965,7 @@ body, body * { word-break: normal !important; overflow-wrap: break-word !importa
           };
           /* 새 댓글(board.js · board.css = board.newfact.app/ui) — 모두에게 여는 날 BOARD_ALL = true. 그 전엔 주소 끝 ?board=1 로 켠 기기만(?board=0 끔) */
           (function () {
-            var BOARD_ALL = false;
+            var BOARD_ALL = true;   /* 12-01 모두에게 열기 */
             try { var m = /[?&]board=([01])/.exec(location.search); if (m) flag('nf-board', m[1] === '1'); } catch (e) {}
             if (!BOARD_ALL && !flag('nf-board')) return;
             window.NF_BOARD_ON = true;
