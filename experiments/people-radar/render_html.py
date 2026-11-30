@@ -216,6 +216,11 @@ def _kr_html(assets):
     return " · ".join(dk.stock_link(k, _esc(nm)) for k, nm in ks) if ks else ""
 
 
+def _kr_text(assets):
+    """목록 줄용 — 줄 전체가 인물 링크(<a>)라 안에 종목 링크를 넣으면 링크가 겹쳐 줄 밖으로 튀어나감. 연결 자산처럼 글자만."""
+    return " · ".join(_esc(nm) for _k, nm in _kr_of(assets))
+
+
 def _path_line(s, card):
     """`테슬라(TSLA) : 장기 인도량 목표 상향, 생산 규모 · 점유율 기대 자극`.
     AI 구절이 없으면 `자산 : 경로 이름`."""
@@ -395,7 +400,7 @@ def _list_row(p, cards, first, u=None):
         f'<span style="display:block;font-size:{dk.SMALL};line-height:25px;"><b>{_esc(p["name_ko"])}</b> <span style="color:{dk.SUB};font-size:{dk.TINY};line-height:20px;">{_esc(p["title_ko"])} · {cnt}</span></span>'
         + (f'<span {dk.SAID_MARK}="1" style="display:block;font-size:{dk.TINY};line-height:{dk.LH_TINY};color:#111;margin-top:2px;word-break:keep-all;">{dk.keep_tone(_esc(head))}</span>' if head else "")
         + (f'<span style="display:block;font-size:{dk.TINY};line-height:{dk.LH_TINY};color:{dk.SUB};margin-top:2px;">연결 자산 : {_esc(touch)}</span>' if touch else "")
-        + (f'<span style="display:block;font-size:{dk.TINY};line-height:{dk.LH_TINY};color:{dk.SUB};margin-top:2px;">한국 연관 종목 : {kr}</span>' if (kr := _kr_html(pth["assets"]) if pth else "") else "")
+        + (f'<span style="display:block;font-size:{dk.TINY};line-height:{dk.LH_TINY};color:{dk.SUB};margin-top:2px;">한국 연관 종목 : {kr}</span>' if (kr := _kr_text(pth["assets"]) if pth else "") else "")
         + f'</span><span style="flex:none;color:#94A3B8;display:inline-flex;margin-top:10px;">{chev}</span></a>')
 
 
