@@ -1,0 +1,107 @@
+name: Character Comments (비공개 관찰)
+
+# 댓글 캐릭터 글 — 비공개 관찰 기간(1 ~ 2주). 글을 만들고 검사만 하고 올리지 않는다(--send 없음).
+# 기존 실행이 끝나면 이어서 돈다(새 정기 시각 0, 리포트 · 시황 실행 안에 끼우지 않아 실패해도 발행에 영향 없음):
+#   간단 종목 자료(미국 아침 · 한국 오후) 끝 → us · kr 때, 증시 시황 해설 저녁 편(20시 이후 끝) → evening 때.
+# 결과 = 비공개 상태 저장소 alphascope-state 의 characters-state 브랜치(기록 jsonl · 상태 json · dryrun/날짜.md), 덧붙이기(이력 남김).
+# 기획 = 비공개 doc/기획/댓글-캐릭터-기획.md 10절 6.
+run-name: "Character Comments · ${{ github.event_name == 'workflow_run' && github.event.workflow_run.name || 'manual' }} ${{ inputs.slot }}"
+
+on:
+  workflow_run:
+    workflows: ["Quick stock data (간단 정보 853종목)", "Market Commentary"]
+    types: [completed]
+  workflow_dispatch:
+    inputs:
+      slot:
+        description: '때 — us(미국 아침) · kr(한국 마감 뒤) · evening(저녁 시황 뒤)'
+        type: choice
+        options: [us, kr, evening]
+        required: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: characters
+  cancel-in-progress: false
+
+env:
+  GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+  GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+  NVIDIA_API_KEY: ${{ secrets.NVIDIA_API_KEY }}
+  PYTHONUNBUFFERED: '1'
+
+jobs:
+  characters:
+    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - name: Slot
+        id: slot
+        env:
+          WF: ${{ github.event.workflow_run.name }}
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then echo "slot=${{ inputs.slot }}" >> "$GITHUB_OUTPUT"; exit 0; fi
+          H=$(TZ=Asia/Seoul date +%-H)
+          S=""
+          case "$WF" in
+            Quick*)  if [ "$H" -ge 5 ] && [ "$H" -le 12 ]; then S=us; elif [ "$H" -ge 13 ] && [ "$H" -le 20 ]; then S=kr; fi ;;
+            Market*) if [ "$H" -ge 20 ] || [ "$H" -le 1 ]; then S=evening; fi ;;
+          esac
+          echo "끝난 실행 = $WF · KST ${H}시 → 때 = ${S:-없음(건너뜀)}"
+          echo "slot=$S" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/checkout@v5
+        if: steps.slot.outputs.slot != ''
+
+      - name: Set up Python
+        if: steps.slot.outputs.slot != ''
+        uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+          cache: pip
+
+      - name: Install dependencies
+        if: steps.slot.outputs.slot != ''
+        run: pip install -r experiments/daily-report/requirements.txt
+
+      # 상태 · 기록 = 비공개 저장소 alphascope-state 의 characters-state 브랜치. 쓰기 배포 키 = Secret STATE_DEPLOY_KEY
+      - name: Load state (characters-state)
+        if: steps.slot.outputs.slot != ''
+        env:
+          STATE_DEPLOY_KEY: ${{ secrets.STATE_DEPLOY_KEY }}
+        run: |
+          mkdir -p ~/.ssh && printf '%s\n' "$STATE_DEPLOY_KEY" > ~/.ssh/state_key && chmod 600 ~/.ssh/state_key
+          ssh-keyscan -t ed25519 github.com >> ~/.ssh/known_hosts 2>/dev/null
+          # 상태 저장소 별명 state-repo = github.com + 배포 키 (저장소 주소를 한곳에서)
+          printf 'Host state-repo\n  HostName github.com\n  User git\n  IdentityFile ~/.ssh/state_key\n  IdentitiesOnly yes\n' >> ~/.ssh/config
+          if git clone -q --depth 1 --branch characters-state state-repo:red6keep-droid/alphascope-state.git /tmp/cs 2>/dev/null; then
+            echo "지난 기록 불러옴: $(ls /tmp/cs)"
+          else
+            echo "첫 실행 — 새 브랜치"
+            mkdir -p /tmp/cs && cd /tmp/cs && git init -q && git checkout -q --orphan characters-state
+            git remote add origin state-repo:red6keep-droid/alphascope-state.git
+          fi
+          mkdir -p experiments/comments/output
+          for f in characters_log.jsonl characters_state.json; do [ -f "/tmp/cs/$f" ] && cp "/tmp/cs/$f" experiments/comments/output/; done
+          true
+
+      - name: Write (dry-run, 올리지 않음)
+        if: steps.slot.outputs.slot != ''
+        run: |
+          D=$(TZ=Asia/Seoul date +%F)
+          mkdir -p /tmp/cs/dryrun
+          python experiments/comments/characters.py --slot "${{ steps.slot.outputs.slot }}" --out "/tmp/cs/dryrun/$D.md"
+
+      - name: Save state (characters-state, 이력 남김)
+        if: always() && steps.slot.outputs.slot != ''
+        run: |
+          for f in characters_log.jsonl characters_state.json; do [ -f "experiments/comments/output/$f" ] && cp "experiments/comments/output/$f" /tmp/cs/; done
+          cd /tmp/cs
+          git config user.name "alphascope-bot" && git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -q -m "characters ${{ steps.slot.outputs.slot }} $(TZ=Asia/Seoul date '+%F %H:%M')" || { echo "바뀐 것 없음"; exit 0; }
+          git push -q origin HEAD:characters-state
+          echo "올림: characters-state"

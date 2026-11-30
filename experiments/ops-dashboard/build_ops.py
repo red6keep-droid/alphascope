@@ -71,6 +71,7 @@ WORKFLOWS = [
     ("트럼프 기록", "trump-trend.yml", "", ()),
     ("소송 조사", "court-survey.yml", "", ()),
     ("Gemini 모델 점검", "gemini-model-check.yml", "", ()),
+    ("캐릭터 댓글 (비공개 관찰)", "characters.yml", "", ()),   # 2026-11-30 — 간단 종목 자료 · 저녁 시황이 끝나면 이어서(정해진 시각 없음), 올리지 않음
 ]
 COMMENT_WF = "comment-reply.yml"
 
@@ -122,6 +123,7 @@ BRANCHES = [
     ("트럼프 기록", "trump-state", 0), ("소송 조사", "court-survey", 0), ("한국 그림", "kr-images", 30), ("인물 그림", "radar-images", 30),
     # 비공개 상태 저장소의 기록 브랜치 — 워크플로가 --state-heads 로 넘긴다
     ("한국 기사 사실", "kr-facts", 30), ("Newfact 뉴스 기록", "news-posts", 30), ("뉴스 분류 기록", "news-records", 30),
+    ("캐릭터 댓글", "characters-state", 30),
 ]
 
 
