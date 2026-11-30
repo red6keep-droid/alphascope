@@ -212,7 +212,7 @@ DOT_PX, DOT_GAP = 3, 15   # 점 3px · 점과 글자 사이 15
 PRIV_PX, PRIV_LH = ABOUT_PX - 1, 29
 PRIV_SM_PX, PRIV_SM_LH = ABOUT_PX - 2, 27
 PRIV_TB_PX, PRIV_TB_LH = 15, 23   # 표는 15/23 그대로(11-30 밤 `2 작게` 는 구획 제목 말이었음)
-PRIV_H2 = ("font-size:22px;font-weight:700;line-height:28px;", "font-size:16px;font-weight:700;line-height:20px;")   # 구획 제목 16(행간 28 × 16/22 ≈ 20, 11-30 밤 20 → 16) — 개인정보처리방침 · 문의
+PRIV_H2 = ("font-size:22px;font-weight:700;line-height:28px;", "font-size:16px !important;font-weight:700;line-height:20px !important;")   # !important = 테마 폰 규칙 `.post-body h2 { 20/26 !important }` 를 이 제목만 이김(인라인 important > 시트 important)   # 구획 제목 16(행간 28 × 16/22 ≈ 20, 11-30 밤 20 → 16) — 개인정보처리방침 · 문의
 PRIV_TB_MIN = 560   # 표 최소 폭 — 폰(본문 약 340)에서는 옆으로 넘겨 본다
 PRIV2_DOT_GAP, PRIV2_ITEM_GAP = DOT_GAP - 8, 5
 
