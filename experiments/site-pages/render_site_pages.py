@@ -545,19 +545,23 @@ def terms():
                       .replace("{privacy}", '<a href="/p/privacy.html">개인정보처리방침</a>'))
     BASE = f"font-size:{PRIV_PX}px;line-height:{PRIV_LH}px;color:#333;"
 
-    def row(mark, text, w, gap=6):   # 번호 칸 w · 글 칸
+    # 번호 글자(11-30 사용자): 항 ① = 본문 16 의 120% → 19 · 호 1. = 90% → 14. 번호 칸 높이는 본문 줄 높이(29)와 같게 두고 그 안에서 세로 가운데
+    #   — 행간 − 글자 짝수: 19/29(10) · 14 는 28 칸 + 위 1(= 29)
+    MARK = {"circ": f"font-size:19px;line-height:{PRIV_LH}px;", "num": f"font-size:14px;line-height:{PRIV_LH - 1}px;padding-top:1px;"}
+
+    def row(mark, text, w, gap=6, kind="circ"):   # 번호 칸 w · 글 칸
         return (f'<div style="display:flex;align-items:flex-start;gap:{gap}px;margin:0 0 6px;">'
-                f'<span style="flex:0 0 {w}px;">{mark}</span><span style="flex:1;min-width:0;">{text}</span></div>')
+                f'<span style="flex:0 0 {w}px;{MARK[kind]}">{mark}</span><span style="flex:1;min-width:0;">{text}</span></div>')
 
     def article(items):
         one = len(items) == 1
         out = ""
         for k, it in enumerate(items):
             text, hos = (it, []) if isinstance(it, str) else it
-            out += f'<p style="margin:0 0 6px;">{fill(text)}</p>' if one else row(TERMS_CIRC[k], fill(text), 18)
+            out += f'<p style="margin:0 0 6px;">{fill(text)}</p>' if one else row(TERMS_CIRC[k], fill(text), 21)
             if hos:
                 out += (f'<div style="margin:0 0 6px;padding-left:{0 if one else 24}px;">'
-                        + "".join(row(f"{n}.", fill(h), 20, 4) for n, h in enumerate(hos, 1)) + "</div>")
+                        + "".join(row(f"{n}.", fill(h), 18, 4, "num") for n, h in enumerate(hos, 1)) + "</div>")
         return f'<div style="{BASE}margin:0 0 16px;padding-left:{dk.ALIGN_PX}px;">{out}</div>'
     when = TERMS_EFFECTIVE or "발행하는 날"
     return wrap(
