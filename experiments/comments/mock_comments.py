@@ -406,6 +406,15 @@ CSS = """<style>
 .cv-hint.cv-hint-i.is-bad{color:#B91C1C;}
 .cv-hint-i .tx{word-break:keep-all !important;overflow-wrap:normal !important;}   /* 단어 중간 줄바꿈 막기 */
 .cv-hint-end{margin:20px 0 0;padding:14px 0 0;border-top:1px solid #E2E8F0;}.cv-hint-end .cv-hint-i{margin-top:0;}
+.cv-lv-link{display:block;margin:28px 0 0 13px;padding:0;border:0;background:none;font:inherit;font-size:13px;line-height:19px;color:#9CA3AF;text-decoration:underline;cursor:pointer;}   /* 프로필 설정 맨 아래 `회원 탈퇴` — 작은 회색 글자 링크(11-30 밤) */
+.cv-lv-lab{margin:4px 0 12px 13px;font-size:16px;line-height:24px;color:#333;}
+.post-body ul.cv-lv-list,ul.cv-lv-list{list-style:none;margin:0 0 4px;padding:6px 12px;border:1px solid #E2E8F0;border-radius:8px;background:#fff;}
+.cv-lv-list li{display:flex;align-items:center;gap:8px;margin:0;padding:9px 0;font-size:16px;line-height:24px;color:#111;}
+.cv-lv-list li::before{content:"";flex:none;width:3px;height:3px;border-radius:50%;background:#111;}
+.cv-lv-ok{display:flex;align-items:center;gap:8px;margin:22px 0 0 13px;font-size:16px;line-height:24px;color:#111;cursor:pointer;}
+.cv-lv-ok input{width:18px;height:18px;margin:0;accent-color:#111;}
+.cv-lv-out{display:block;width:100%;margin:18px 0 0;padding:12px 0;border:1px solid #D93025;border-radius:8px;background:#fff;font:inherit;font-size:17px;line-height:25px;font-weight:700;color:#D93025;cursor:pointer;}
+.cv-lv-out[disabled]{opacity:.4;cursor:default;}   /* 회원 탈퇴 화면 = 전망 시나리오 창 목업(mock_myfc_leave)과 같은 꼴 — 지워지는 것 상자 · 느낌표 · 확인 칸 · 빨간 테두리 버튼
 .cv-hint.is-bad{color:#B91C1C;}
 .cv-big-av{display:block;width:72px;height:72px;margin:8px auto 0;border-radius:50%;overflow:hidden;}
 .cv-big-av img{display:block;width:100%;height:100%;}
@@ -688,6 +697,7 @@ TITLES = {   # 목업 목록에 보이는 이름
     "mock_comments_profile-replies.html": "댓글 내 프로필 · 댓글 탭 (내가 단 댓글 · 원래 글 제목)",
     "mock_comments_profile-empty.html": "댓글 내 프로필 · 쓴 글 · 댓글이 없을 때 안내",
     "mock_comments_pset-locked.html": "프로필 설정 — 별명을 30일 안에 또 바꾸려 할 때(안내 · 별명 되돌림)",
+    "mock_comments_leave.html": "회원 탈퇴 — 프로필 설정 맨 아래 `회원 탈퇴` 에서 (지워지는 것 · 확인 칸 · 탈퇴하기)",
     "mock_comments_loading.html": "댓글 화면 불러오는 중 (도는 표시)",
     "mock_comments_page-empty.html": "댓글 화면 — 댓글 0 안내 (증시 전망에서 댓글 버튼)",
     "mock_comments_characters.html": "Newfact 캐릭터 소개 — 10명 · 어떤 캐릭터인지 (댓글의 왕관 · 이름을 누르면 여기로)",
@@ -1011,6 +1021,22 @@ def profile_set():
             '<textarea class="cv-in" data-pintro maxlength="100" placeholder="소개를 적어 주세요. 비워 두셔도 됩니다." aria-label="소개" style="min-height:104px;"></textarea>'
             + ava_picker("a01") +
             f'<div class="cv-hint-end"><p class="cv-hint cv-hint-i"><span class="ic">{dk.EXCL_ICON}</span><span class="tx">댓글에는 구글 이름과 사진 대신 별명과 고른 그림이 보입니다. 별명은 30일에 한 번 바꿀 수 있습니다.</span></p></div>'   # 위 구분선 · 같은 세로선 · 느낌표(11-29)
+            '<button class="cv-lv-link" type="button" data-go-leave>회원 탈퇴</button>'
+            '</div></div>')
+
+
+LEAVE_GONE = ["내가 쓴 댓글과 답글", "별명 · 소개 · 프로필 그림", "좋아요 · 싫어요 · 신고 기록"]   # 전망 시나리오가 열리면 `전망 시나리오와 맞음 · 틀림 기록` · `점수와 라벨` 더함
+
+
+def leave_win():
+    """회원 탈퇴(11-30 밤 사용자: 탈퇴하면 전부 지움 · 보관 없음) — 프로필 설정 맨 아래 `회원 탈퇴` 에서. 서버 = DELETE /v1/me(남은 파일이 0 이 될 때까지 다시)."""
+    lis = "".join(f"<li>{esc(t)}</li>" for t in LEAVE_GONE)
+    return (f'<div class="cv-full" data-win="leave" hidden>{bar("회원 탈퇴", back=True)}<div class="cv-full-body">'
+            '<p class="cv-lv-lab">탈퇴하면 아래 정보가 모두 삭제됩니다.</p>'
+            f'<ul class="cv-lv-list">{lis}</ul>'
+            f'<p class="cv-hint cv-hint-i"><span class="ic">{dk.EXCL_ICON}</span><span class="tx">삭제된 정보는 복구할 수 없습니다. 답글이 달린 글은 다른 사람의 답글을 지키기 위해 ‘삭제된 글입니다’로 자리만 남습니다.</span></p>'
+            '<label class="cv-lv-ok"><input type="checkbox" data-lvok><span>모두 삭제되는 것을 확인했습니다</span></label>'
+            '<button class="cv-lv-out" type="button" data-lvgo disabled>탈퇴하기</button>'
             '</div></div>')
 
 
@@ -1055,9 +1081,9 @@ def windows(member, first):
                '<span class="tt">댓글을 쓰려면<br>별명이 필요합니다.</span><span class="cv-tbtns"><button class="cv-tno" type="button" data-win-close>나중에 하기</button>'
                '<button class="cv-yes cv-tyes" type="button" data-go="rules">지금 만들기</button></span></div></div>')
         rules = rules_dlg("mid_gavel", wrap=True)   # 캐릭터 = B안 분석이 재판관 확정(11-29)   # 11-29 운영 원칙 창 = 알림창 꼴, 캐릭터 시안 A 심판(호루라기) · B 재판관(의사봉) — 알림창 모음 맨 위
-        out += ask + rules + profile_set()
+        out += ask + rules + profile_set() + leave_win()
     else:
-        out += profile_set()   # 톱니(프로필 편집)로 여는 프로필 설정(11-29)
+        out += profile_set() + leave_win()   # 톱니(프로필 편집)로 여는 프로필 설정(11-29) · 회원 탈퇴(11-30 밤)
     return out
 
 
@@ -1212,7 +1238,9 @@ wt.addEventListener('focus',noGuide);wa.addEventListener('focus',noGuide);wa.add
 wt.addEventListener('input',function(){noGuide();chk();});wa.addEventListener('input',function(){noGuide();chk();});wa.addEventListener('paste',function(e){e.preventDefault();document.execCommand('insertText',false,(e.clipboardData||window.clipboardData).getData('text'));});
 ws.addEventListener('click',function(){if(!wt.value.trim()){say('제목을 입력해 주세요.');wt.focus();return;}if(!wtext().trim()){say('내용을 입력해 주세요.');wa.focus();return;}if(BAD.test(wt.value+' '+wa.textContent)){we.textContent='오픈채팅 · 텔레그램 주소와 연락처는 올릴 수 없습니다. 지우고 다시 등록해 주세요.';we.hidden=false;return;}var w=q('[data-win="write"]');var cx=q('[data-win-close]',w);if(cx)cx.click();say(window.CV_EDIT?'수정했습니다.':'등록했습니다.','ok');   /* 등록 = 글쓰기 닫고 · 앞에 캐릭터(상승이 폰 들고 웃는 컷 up_buy, 11-29) 알림창(11-29, 옛 브라우저 경고창) */});}
 qa('[data-ptab]').forEach(function(t){t.addEventListener('click',function(){var k=t.getAttribute('data-ptab');qa('[data-ptab]').forEach(function(x){x.setAttribute('aria-selected',String(x===t));});qa('[data-ppanel]').forEach(function(p){p.hidden=p.getAttribute('data-ppanel')!==k;});});});   /* 내 프로필 글 · 댓글 탭(11-29 밤) */
-var demo=document.body.getAttribute('data-demo');if(demo==='pset-locked'){var ps0=q('[data-win="pset"]');if(ps0)document.body.appendChild(ps0);openWin('pset');pn.value=__ME__;pchk();phSet('별명은 30일에 한 번 바꿀 수 있습니다. 12.21부터 바꿀 수 있어요.',1);if(ps0){var a1=q('.is-on[data-ava]',ps0);ps0.setAttribute('data-i0',pi.value);ps0.setAttribute('data-a0',a1?a1.getAttribute('data-ava'):'');}}   /* 처음 값 = 두 번째 완료 때 무엇을 바꿨는지 가름 */   /* 별명을 30일 안에 또 바꾸려 할 때 = 안내 + 별명 칸은 지금 별명으로 되돌림(11-29 밤) */if(demo==='first'){openWin('pask');}if(demo==='write-notitle'){openWin('write');wa.textContent='외국인이 많이 샀다던데 내일도 이어질지 궁금합니다 ';wrange=null;putStk('mid_question');wa.blur();chk();}if(demo==='write'){openWin('write');}if(demo==='write-edit'){window.CV_EDIT=1;var ww=q('[data-win="write"]');q('.cv-bar-t',ww).textContent='글 수정';ws.textContent='수정하기';q('.cv-where',ww).textContent='11.18 증시 시황에 쓴 댓글';q('.cv-wmeta',ww).innerHTML='<span data-wcount>0 / 2000</span>';openWin('write');noGuide();wt.value='미국 물가 발표는 언제 반영되나요?';wa.textContent='내일 미국 물가 발표가 있던데 한국 장에는 모레 반영되는 건가요? ';wrange=null;putStk('up_wonder');wa.blur();chk();}   /* 글 수정 = 글쓰기 화면 그대로 · 제목 `글 수정` · 버튼 `수정하기` · 오늘 남은 댓글 뺌(수정은 하루 수에 안 셈, 11-29) */if(demo==='write-filled'){openWin('write');wt.value='하이닉스 오늘 왜 이렇게 올랐나요';attach('sym',q('template[data-card="000660"]').innerHTML);wa.textContent='외국인이 많이 샀다던데 내일도 이어질지 궁금합니다 ';wrange=null;putStk('up_surprised');putStk('mid_question');wa.blur();chk();}
+var lw=q('[data-win="leave"]'),lok=q('[data-lvok]'),lgo=q('[data-lvgo]');qa('[data-go-leave]').forEach(function(b){b.addEventListener('click',function(){if(lw)document.body.appendChild(lw);if(lok){lok.checked=false;lgo.disabled=true;}openWin('leave');});});if(lok)lok.addEventListener('change',function(){lgo.disabled=!lok.checked;});if(lgo)lgo.addEventListener('click',function(){qa('[data-win]').forEach(function(w){w.hidden=true;});say('탈퇴했습니다. 그동안 고마웠습니다.','info');});   /* 탈퇴 = 서버 DELETE /v1/me → 로그아웃 → 알림 */
+var demo=document.body.getAttribute('data-demo');if(demo==='leave'){var ps1=q('[data-win="pset"]');if(ps1){document.body.appendChild(ps1);openWin('pset');}if(lw)document.body.appendChild(lw);openWin('leave');}
+if(demo==='pset-locked'){var ps0=q('[data-win="pset"]');if(ps0)document.body.appendChild(ps0);openWin('pset');pn.value=__ME__;pchk();phSet('별명은 30일에 한 번 바꿀 수 있습니다. 12.21부터 바꿀 수 있어요.',1);if(ps0){var a1=q('.is-on[data-ava]',ps0);ps0.setAttribute('data-i0',pi.value);ps0.setAttribute('data-a0',a1?a1.getAttribute('data-ava'):'');}}   /* 처음 값 = 두 번째 완료 때 무엇을 바꿨는지 가름 */   /* 별명을 30일 안에 또 바꾸려 할 때 = 안내 + 별명 칸은 지금 별명으로 되돌림(11-29 밤) */if(demo==='first'){openWin('pask');}if(demo==='write-notitle'){openWin('write');wa.textContent='외국인이 많이 샀다던데 내일도 이어질지 궁금합니다 ';wrange=null;putStk('mid_question');wa.blur();chk();}if(demo==='write'){openWin('write');}if(demo==='write-edit'){window.CV_EDIT=1;var ww=q('[data-win="write"]');q('.cv-bar-t',ww).textContent='글 수정';ws.textContent='수정하기';q('.cv-where',ww).textContent='11.18 증시 시황에 쓴 댓글';q('.cv-wmeta',ww).innerHTML='<span data-wcount>0 / 2000</span>';openWin('write');noGuide();wt.value='미국 물가 발표는 언제 반영되나요?';wa.textContent='내일 미국 물가 발표가 있던데 한국 장에는 모레 반영되는 건가요? ';wrange=null;putStk('up_wonder');wa.blur();chk();}   /* 글 수정 = 글쓰기 화면 그대로 · 제목 `글 수정` · 버튼 `수정하기` · 오늘 남은 댓글 뺌(수정은 하루 수에 안 셈, 11-29) */if(demo==='write-filled'){openWin('write');wt.value='하이닉스 오늘 왜 이렇게 올랐나요';attach('sym',q('template[data-card="000660"]').innerHTML);wa.textContent='외국인이 많이 샀다던데 내일도 이어질지 궁금합니다 ';wrange=null;putStk('up_surprised');putStk('mid_question');wa.blur();chk();}
 })();</script>"""
 
 
@@ -1998,6 +2026,7 @@ def main():
     build("mock_comments_profile-nointro.html", demo="profile-nointro")
     build("mock_comments_profile-replies.html", demo="profile-replies")   # 11-29 밤 — 내 프로필 댓글 탭
     build("mock_comments_profile-empty.html", demo="profile-empty")   # 11-29 밤 — 쓴 것이 없을 때
+    build("mock_comments_leave.html", demo="leave")   # 11-30 밤 — 회원 탈퇴
     build("mock_comments_pset-locked.html", demo="pset-locked")   # 11-29 밤 — 별명 30일 안내   # 소개를 비워 둔 사람(11-29 사용자 물음)
     build_chars("mock_comments_characters.html")
     build_cc("mock_comments_cards.html", STOCK_BASE, STOCK_CMTS, STOCK_TOTAL, "mock_comments_page-stock.html")
