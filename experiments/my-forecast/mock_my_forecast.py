@@ -37,6 +37,7 @@ TARGETS = [
     ("S&P 500", "idx", "", ""), ("나스닥", "idx", "NASDAQ", ""), ("코스피", "idx", "KOSPI", ""), ("코스닥", "idx", "KOSDAQ", ""),
     ("삼성전자", "stk", "005930", ""), ("SK하이닉스", "stk", "000660 하이닉스", ""), ("엔비디아", "stk", "NVDA", ""),
     ("테슬라", "stk", "TSLA", ""), ("애플", "stk", "AAPL", ""),
+    ("네패스", "stk", "033640", ""), ("태웅", "stk", "044490", ""),   # 작은 종목 예(11-30 시가총액 약 4,400억 · 3,600억)
 ]
 # 업종 = industries.json — 미국 큰 업종 11 + 반도체(ETF), 한국 업종 ETF 5 + ETF 없는 우리 묶음(종목 3개 이상, 같은 비중 평균) · 최근 10년
 IND = json.load(open(os.path.join(HERE, "industries.json"), encoding="utf-8"))
@@ -73,6 +74,8 @@ FC = [
     (ME, "엔비디아", True, 5, 20, "11.24", "hit", "실적 발표가 좋으면 5% 는 금방 닿을 것 같아요."),
     (ME, "코스닥", False, 5, 20, "11.18", "miss", "2차전지 쪽이 약해서 코스닥도 빠질 줄 알았어요."),
     (ME, "애플", True, 3, 20, "11.21", "hit", "새 아이폰 판매가 생각보다 좋다는 기사가 많아서요."),
+    (ME, "네패스", True, 10, 20, "11.19", "hit", "반도체 후공정 쪽에 새 주문 소식이 있어서 크게 움직일 것 같았어요."),
+    ("차트탐험가", "태웅", True, 10, 20, "12.30", "run", "풍력 쪽 수주 소식이 이어지고 있어서 한 달 안에 10% 는 오를 것 같아요."),
 ]
 KIND_OF = {t[0]: t[1] for t in TARGETS}
 
@@ -180,6 +183,9 @@ CSS = """<style>
 .mf-w ::placeholder{color:#94A3B8;}
 .mf-send{display:block;width:100%;margin:18px 0 0;padding:12px 0;border:1px solid #111;border-radius:8px;background:#fff;font:inherit;font-size:17px;line-height:24px;font-weight:700;color:#111;cursor:pointer;}
 .mf-send[disabled]{opacity:.4;cursor:default;}
+.mf-small{margin:4px 0 0;font-size:13px;line-height:19px;color:#6B7280;}
+.mf-st .mf-pt + span,.mf-st > span + span{margin-left:6px !important;}
+.mf-result .mf-small{margin:8px 0 0;}
 .mf-pt{margin-right:6px;font-family:var(--num);font-size:14px;color:#15803D;}
 /* 등급 — 이름 옆 작은 글자 · 내 기록의 단계 줄 */
 .mf a.mf-gr,.mf a.mf-gr:visited{color:#475569 !important;text-decoration:none;}
@@ -244,9 +250,24 @@ def status(st):
             "miss": dk.pill("틀림", "area", bare=True)}[st]
 
 
-def pts(n, st):
-    """맞힌 전망이 받은 점수 = 기본 1 + 가산점 = 10 − n (11-30 확정). 틀림 · 기다리는 중 = 표시 없음."""
-    return f'<b class="mf-pt">+{10 - n}점</b>' if st == "hit" else ""
+# 작은 종목 = 시가총액이 코스피 100위 선 아래(11-30 확정 — 캐릭터 대상과 같은 선) → 전망은 적지만 점수 · 등급 · 순위에 안 셈
+SMALL = {"네패스", "태웅"}
+SMALL_LINE = "시가총액이 작은 종목이라 점수에는 안 들어가요"
+SMALL_WRITE = "시가총액이 작은 종목이라 점수 · 등급에는 안 들어가요. 전망은 그대로 남고 맞음 · 틀림도 똑같이 가려요."
+
+
+def pts(n, st, tgt=""):
+    """맞힌 전망이 받은 점수 = 기본 1 + 가산점 = 10 − n (11-30 확정). 틀림 · 기다리는 중 · 작은 종목 = 표시 없음."""
+    return f'<b class="mf-pt">+{10 - n}점</b>' if st == "hit" and tgt not in SMALL else ""
+
+
+def small_mark(tgt, style):
+    """작은 종목 표시 시안 — 0 = 과거 기록 아래 회색 한 줄(추천) · 1 = 상태 옆 회색 라벨 · 2 = 전망 줄엔 없음(적기 화면에만)."""
+    if tgt not in SMALL or style == 2:
+        return ""
+    if style == 1:
+        return dk.pill("점수 제외", "neutral", bare=True)
+    return f'<div class="mf-small">{SMALL_LINE}</div>'
 
 
 def label(n, st, rare=0, common=0):
@@ -266,15 +287,16 @@ def title_line(f):
     return (f'<div class="mf-t"><b>{esc(tgt)}</b><span class="mf-dir {"mf-up" if up else "mf-dn"}">{"+" if up else "−"}{pct}% 이상 {"상승" if up else "하락"}</span></div>')
 
 
-def row(f, i, tag="li", full=False, rare=0, common=0, link=True):
+def row(f, i, tag="li", full=False, rare=0, common=0, link=True, small=0):
     name, tgt, up, pct, days, until, st, why = f
     n = n10(tgt, up, pct, days)
     href = ' data-href="mock_myfc_open.html"' if link else ""
     return (f'<{tag} class="mf-row"{href} data-kind="{KIND_OF[tgt]}">'
-            f'<div class="mf-who">{who(name)}<span class="mf-st">{pts(n, st)}{status(st)}</span></div>'
+            f'<div class="mf-who">{who(name)}<span class="mf-st">{pts(n, st, tgt)}{small_mark(tgt, small) if small == 1 else ""}{status(st)}</span></div>'
             + title_line(f)
             + f'<div class="mf-when">{until}까지 ({MONTH[days]}개월)</div>'
             + f'<div class="mf-past">과거 기록 기준 <b>10번 중 {n}번</b>은 같은 경우</div>'
+            + (small_mark(tgt, small) if small == 0 else "")
             + label(n, st, rare, common)
             + f'<div class="mf-why{" is-full" if full else ""}">{esc(why)}</div></{tag}>')
 
@@ -319,8 +341,16 @@ tabs.forEach(function(t){t.addEventListener('click',function(){show(t.dataset.k)
 show('stk');})();</script>"""
 
 
+def small_alts():
+    ex = [f for f in FC if f[1] in SMALL]   # 차트탐험가 태웅(기다리는 중) · 나 네패스(맞음)
+    names = ["과거 기록 아래 회색 한 줄", "상태 옆 회색 라벨 `점수 제외`", "전망 줄엔 표시 없음 — 적기 화면에서만 알림"]
+    return "".join(f'<div class="mf-alt-one"><span class="mf-tagname{"" if i == 0 else " is-sub"}">{"ABC"[i]}안{" (추천)" if i == 0 else ""}</span>'
+                   f'<small style="margin:0 0 8px;">{esc(names[i])}</small><ul class="mf-list">' + "".join(row(f, 0, link=False, small=i) for f in ex) + '</ul></div>'
+                   for i in range(3))
+
+
 def list_page():
-    order = [FC[i] for i in (0, 5, 1, 7, 8, 13, 9, 6, 12, 10, 11)]
+    order = [FC[i] for i in (0, 5, 17, 1, 7, 8, 13, 9, 6, 12, 10, 11)]
     tabs = "".join(f'<button class="mf-tab" type="button" data-k="{k}">{v}</button>' for k, v in KIND_NAME.items())
     rows = "".join(row(f, i) for i, f in enumerate(order))
     # 라벨 시안 — 같은 줄에 문구만 바꿔서
@@ -341,7 +371,10 @@ def list_page():
             '<div class="mf-alt"><h3>시안 ① 맞힌 전망 라벨 문구</h3><p>위 줄은 A안. 드문 일 = 과거 기록 10번 중 2번 이하를 맞힘 · 흔한 일 = 7번 이상을 맞힘 · 그 사이는 `맞음`만.</p>'
             f'{alt_lab}</div>'
             '<div class="mf-alt"><h3>시안 ② 메뉴용 짧은 이름</h3><p>하단 메뉴 한 칸 폭에 넣어 본 모습 — 자리(하단 메뉴 · 전체 메뉴)는 정하지 않았고 칸 폭만 견줌.</p>'
-            f'{alt_menu}</div>' + TAB_JS)
+            f'{alt_menu}</div>'
+            + '<div class="mf-alt"><h3>시안 ④ 작은 종목 표시</h3><p>시가총액이 코스피 100위 선 아래인 종목 — 전망은 적을 수 있지만 점수 · 등급 · 순위에 안 들어가요. 맞혀도 +점이 붙지 않아요. 적기 화면에서 고르면 세 안 모두 같은 한 줄이 떠요.</p>'
+            + small_alts() + '</div>'
+            + TAB_JS)
     frame("내가 생각한 전망 시나리오", body, "모아 보기")
 
 
@@ -383,7 +416,7 @@ def open_page():
 
 
 def write_page():
-    data = {"t": [[n, k, alt, how] for n, k, alt, how in TARGETS], "r": {n: RATES[RATE_KEY.get(n, n)] for n, *_ in TARGETS}}
+    data = {"s": sorted(SMALL), "t": [[n, k, alt, how] for n, k, alt, how in TARGETS], "r": {n: RATES[RATE_KEY.get(n, n)] for n, *_ in TARGETS}}
     ind_list = "".join(f'<div class="mf-grp">{MKT[m]}</div><div class="mf-chips" data-g="ind">'
                        + "".join(f'<button class="mf-chip" type="button" data-t="{esc(x["full"])}" aria-pressed="false">{esc(x["name"].replace(" 업종", ""))}</button>' for x in IND if x["m"] == m)
                        + '</div>' for m in ("us", "kr"))
@@ -405,7 +438,7 @@ def write_page():
         '<button class="mf-chip" type="button" data-dir="dn" aria-pressed="false">▼ 하락</button></div>'
         f'<div class="mf-w-lab">얼마나요?</div><div class="mf-chips mf-pcts" data-g="pct">{pcts}</div>'
         f'<div class="mf-w-lab">언제까지요?</div><div class="mf-chips" data-g="days">{days}</div>'
-        '<div class="mf-result" hidden><p class="mf-sum"></p><p>과거 기록 기준 <b data-n></b>은 같은 경우</p></div>'
+        '<div class="mf-result" hidden><p class="mf-sum"></p><p>과거 기록 기준 <b data-n></b>은 같은 경우</p><p class="mf-small" data-small hidden>' + SMALL_WRITE + '</p></div>'
         '<div class="mf-w-lab">왜 그렇게 생각하세요?</div><textarea placeholder="생각한 이유를 적어 주세요">반도체 업종 ETF 에 돈이 5일째 들어오고 있고, 다음 달 실적 발표 전까지 이 흐름이 이어질 것 같습니다.</textarea>'
         '<button class="mf-send" type="button" disabled>등록</button>'
         '</div>'
@@ -420,7 +453,8 @@ function draw(){var r=W.querySelector('.mf-result');W.querySelector('.mf-send').
  if(!S.t){r.hidden=true;return;}r.hidden=false;
  var n=D.r[S.t][(S.dir==='up'?'u':'d')+S.pct+'_'+S.days];
  var hw=(info(S.t)||[])[3];r.querySelector('.mf-sum').textContent=S.t+' · '+UNTIL[S.days]+'까지 '+(S.dir==='up'?'+':'−')+S.pct+'% 이상 '+(S.dir==='up'?'상승':'하락')+(hw?' ('+hw+')':'');
- r.querySelector('[data-n]').textContent='10번 중 '+n+'번';}
+ r.querySelector('[data-n]').textContent='10번 중 '+n+'번';
+ r.querySelector('[data-small]').hidden=D.s.indexOf(S.t)<0;}
 function pick(n){S.t=n;var x=info(n);W.querySelectorAll('[data-g="ind"] .mf-chip').forEach(function(b){b.setAttribute('aria-pressed',b.dataset.t===n);});W.querySelector('[data-pn]').textContent=n;W.querySelector('[data-ph]').textContent=x[3]||'';
  if(S.kind!=='idx'){pane('find',false);pane('picked',true);}draw();}
 function find(){var q=inp.value.trim().toLowerCase();ul.innerHTML='';if(!q)return;
@@ -467,7 +501,7 @@ LADDER = [("작가 지망생", "처음 시작"), ("신인 작가", "<i>10점</i>
 
 
 def grade_page():
-    mine = [f for f in FC if f[0] == ME and f[6] == "hit"]
+    mine = [f for f in FC if f[0] == ME and f[6] == "hit" and f[1] not in SMALL]
     score = sum(10 - n10(f[1], f[2], f[3], f[4]) for f in mine)
     g = GRADE_OF[ME]
     ladder = "".join(f'<li{" class=is-on" if i == g else ""}><b>{esc(n)}</b><span>{c}</span></li>' for i, (n, c) in enumerate(LADDER))
