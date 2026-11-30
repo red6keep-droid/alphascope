@@ -36,7 +36,7 @@ CHAIN = os.environ.get("CHAR_CHAIN", "json-lite")
 MOOD_KO = {"up_big": "크게 오른 날", "up": "오른 날", "flat": "조용한 날", "down": "내린 날", "down_big": "크게 내린 날"}
 # 그날 댓글 칸에 있을 법한 사람들 — 캐릭터가 말을 걸 상대(한 글에 한 부류만). 지시문에 고정 문구로 두면 모든 글이 같은 인사를 한다(11-30)
 PEOPLE = {
-    "up_big": ["오랜만에 웃는 사람", "며칠 전 겁나서 팔고 속 쓰린 사람", "구경만 하다 못 탄 사람", "아직 본전이 먼 높은 층 사람", "이게 진짜인지 못 믿는 사람"],
+    "up_big": ["오랜만에 웃는 사람", "며칠 전 겁나서 팔고 속 쓰린 사람", "구경만 하다 못 탄 사람", "높은 데서 사서 아직 본전이 먼 사람", "이게 진짜인지 못 믿는 사람"],
     "up": ["조금 숨 돌린 사람", "이게 진짜인지 못 믿는 사람", "더 오르길 비는 사람", "어제 팔고 아쉬운 사람"],
     "flat": ["할 일 없어 댓글만 보는 사람", "조용해서 오히려 불안한 사람", "심심해서 차트만 보는 사람"],
     "down": ["한숨 쉬는 사람", "어제 사고 오늘 후회하는 사람", "말없이 버티는 사람", "내일을 비는 사람"],
@@ -80,15 +80,6 @@ def mood_of(x):
 
 def md(day):
     return f"{int(day[5:7])}월 {int(day[8:10])}일"
-
-
-def floor_word(price, kr):
-    """`n층` — 그 가격대에 산 사람들을 부르는 댓글 칸 말. 한국 = 가격의 앞 두 자리(2,910,000원 → 29층 · 190,000원 → 19층 · 85,000원 → 85층),
-    미국 = 달러 그대로(243 → 243층)."""
-    if not price or price < 1:
-        return ""
-    n = int(str(int(price))[:2]) if kr else int(price)
-    return f"{n}층"
 
 
 # ---------------------------------------------------------------- 오늘 있었던 일
@@ -158,10 +149,8 @@ class Day:
         if iss:
             lines.append("요즘 이슈: " + " · ".join(iss[:4]))
         if stock:
-            hi = stock["p"] / (1 + stock["h"] / 100) if stock.get("h") is not None and stock.get("p") else None   # h = 1년 최고가 대비 %
-            fw = floor_word(hi, kr)
-            lines.append(f"이 댓글이 달리는 종목: {stock['n']} — 오늘 {rough(stock['r'])}"
-                         + (f", 1년 최고가보다 {abs(int(stock['h']))}%쯤 아래(최고가 근처에 산 사람들 = `{fw} 분들`)" if fw and stock["h"] <= -10 else ""))
+            lines.append(f"이 댓글이 달리는 종목: {stock['n']} — 오늘 {rough(stock['r'])}"   # h = 1년 최고가 대비 %
+                         + (f", 1년 최고가보다 {abs(int(stock['h']))}%쯤 아래(높은 데서 산 사람들은 아직 본전이 멂)" if (stock.get("h") or 0) <= -10 else ""))
         return "\n".join(f"- {x}" for x in lines if x)
 
 
