@@ -590,3 +590,31 @@ jobs:
           COMMIT="$(git commit-tree "$TREE" -p "$PARENT" -m "Update forecast state (KR close) [skip ci]")"
           git push state "$COMMIT:refs/heads/nvda-state"
           echo "저장: $COMMIT"
+
+  # 실행 실패 알림 (2026-12-01) — 11-30 15:50 실행이 첫 단계에서 멈춰 리포트 · 종목 페이지 · 시황 묶음이 다 빠졌는데 알림이 없었다.
+  # 잡이 실패(failure)했을 때만 한 줄. 건너뜀(휴장 · 중복 · 수능일 예약)과 취소는 알리지 않는다. 한국어 이름표 · 한국어 원인만(원문은 링크)
+  notify-fail:
+    needs: [when, kr-stocks, forecast-kr]
+    if: always() && contains(needs.*.result, 'failure')
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - env:
+          WHEN: ${{ needs.when.result }}
+          KR: ${{ needs.kr-stocks.result }}
+          FC: ${{ needs.forecast-kr.result }}
+        run: |
+          [ -z "$SLACK_WEBHOOK_URL" ] && exit 0
+          python3 - <<'PY' > /tmp/kr_fail.json
+          import json, os
+          parts = []
+          if os.environ["WHEN"] == "failure":
+              parts.append("첫 단계(시작 확인)에서 멈춤 → 수집 · 한국 증시 리포트 · 종목 페이지 · 시황 묶음 모두 안 돎")
+          if os.environ["KR"] == "failure":
+              parts.append("수집 · 발행 단계 실패 → 한국 증시 리포트 · 종목 페이지가 빠졌을 수 있음")
+          if os.environ["FC"] == "failure":
+              parts.append("증시 전망 갱신 실패")
+          run = f"https://github.com/{os.environ['GITHUB_REPOSITORY']}/actions/runs/{os.environ['GITHUB_RUN_ID']}"
+          print(json.dumps({"text": "🚨 [한국 종목 · 한국 증시 리포트] 실행 실패 — " + " · ".join(parts) + "\n🔗 " + run}, ensure_ascii=False))
+          PY
+          curl -sS -X POST -H 'Content-type: application/json' --data @/tmp/kr_fail.json "$SLACK_WEBHOOK_URL" || true

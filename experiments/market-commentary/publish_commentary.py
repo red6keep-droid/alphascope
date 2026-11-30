@@ -362,6 +362,9 @@ def stage_missing(a):
         if already(creds, blog_id, key):
             log(f"{key} — 발행돼 있음")
             continue
+        if not _exists(f"{RAW}/briefing/{key}.json"):   # 다시 불러도 같은 검사(묶음 파일 없음)에 걸려 실패 알림만 쌓인다 — 묶음이 올라오면 다음 실행이 메운다
+            log(f"{key} — 묶음 파일 없음, 다시 불러도 검사에 걸려 메우지 않음(묶음을 만드는 실행 확인)")
+            continue
         log(f"{key} — 수집기 글은 ready 인데 Blogger 에 없음 → 다시 발행")
         found = (slot, day)   # 오래된 것이 뒤에 오므로 마지막 것 = 가장 오래된 빠진 편
     if found:
@@ -369,10 +372,41 @@ def stage_missing(a):
     return 0
 
 
+HINT = {"묶음 파일 없음": {"pm": "숫자 묶음을 만드는 한국 증시 실행(15:50)이 실패했거나 아직 안 돎",
+                          "am": "숫자 묶음을 만드는 미국 리포트 실행(아침)이 실패했거나 아직 안 돎"}}
+
+
+def stage_alert(a):
+    """실패 알림 한 줄 — 어느 편 · 왜(검사에 걸린 까닭을 한국어로). GITHUB_OUTPUT 에 msg · akey(같은 편 · 같은 까닭이면 같은 값 → 알림 한 번만)."""
+    import hashlib
+    key = f"{a.date}-{a.slot}"
+    try:
+        blocked = json.load(open(os.path.join(OUT, "blocked.json"), encoding="utf-8"))
+    except Exception:  # noqa: BLE001
+        blocked = None
+    ed = f"{a.date[5:7]}-{a.date[8:10]} {'아침' if a.slot == 'am' else '저녁'} 편"
+    if blocked and blocked.get("problems"):
+        parts = []
+        for p in blocked["problems"][:3]:
+            head = p.split(" — ")[0]
+            hint = (HINT.get(head) or {}).get(a.slot)
+            parts.append(f"{head} → {hint}" if hint else p)
+        why = "검사 걸림: " + " · ".join(parts)
+    else:
+        why = "검사는 통과했거나 검사 전 단계에서 오류(준비 · 배너 · 발행) — 로그 확인"
+    akey = key + "-" + hashlib.sha1(why.encode("utf-8")).hexdigest()[:10]
+    msg = f"{ed} — {why}"
+    print(msg)
+    if os.environ.get("GITHUB_OUTPUT"):
+        with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as fh:
+            fh.write(f"msg={msg}\nakey={akey}\n")
+    return 0
+
+
 def main():
     sys.stdout.reconfigure(encoding="utf-8")
     ap = argparse.ArgumentParser()
-    ap.add_argument("stage", choices=["prepare", "publish", "missing"])
+    ap.add_argument("stage", choices=["prepare", "publish", "missing", "alert"])
     ap.add_argument("--slot", choices=["am", "pm"], required=True)
     ap.add_argument("--date", help="KST 날짜 YYYY-MM-DD (기본 오늘)")
     ap.add_argument("--column-json", help="시험: 수집기 글 JSON 파일 (Firestore 대신)")
@@ -383,7 +417,7 @@ def main():
     ap.add_argument("--replace", action="store_true", help="publish: 같은 편이 이미 나갔으면 그 글을 고쳐 쓴다(사람이 손으로 부를 때만)")
     a = ap.parse_args()
     a.date = a.date or kst_now().date().isoformat()
-    sys.exit({"prepare": stage_prepare, "publish": stage_publish, "missing": stage_missing}[a.stage](a))
+    sys.exit({"prepare": stage_prepare, "publish": stage_publish, "missing": stage_missing, "alert": stage_alert}[a.stage](a))
 
 
 if __name__ == "__main__":

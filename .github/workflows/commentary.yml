@@ -212,8 +212,32 @@ jobs:
           path: experiments/market-commentary/output/publish/
           if-no-files-found: ignore
 
-      - name: Notify failure
+      # 실패 알림 — 어느 편 · 왜(검사에 걸린 까닭 한국어). 같은 편 · 같은 까닭은 한 번만(11-30 저녁 편 같은 알림 5번):
+      # 보낸 표시를 Actions 캐시(키 = 편 + 까닭)에 남기고, 캐시가 있으면 보내지 않는다
+      - name: Failure reason
+        id: why
         if: failure()
+        run: python experiments/market-commentary/publish_commentary.py alert --slot "${{ steps.slot.outputs.slot || inputs.slot || 'pm' }}" --date "${{ steps.slot.outputs.date }}"
+      - name: Alert sent before?
+        id: once
+        if: failure() && steps.why.outputs.akey != ''
+        uses: actions/cache/restore@v4
+        with:
+          path: /tmp/alert-once
+          key: commentary-alert-${{ steps.why.outputs.akey }}
+      - name: Notify failure
+        if: failure() && steps.once.outputs.cache-hit != 'true'
+        env:
+          MSG: ${{ steps.why.outputs.msg }}
         run: |
+          mkdir -p /tmp/alert-once && date > /tmp/alert-once/sent
           [ -z "$SLACK_WEBHOOK_URL" ] && exit 0
-          curl -sS -X POST -H 'Content-type: application/json' --data "{\"text\":\"🚨 증시 시황 발행 실패 (${{ steps.slot.outputs.slot }}) — 검사에 걸렸거나 발행 오류. 글은 나가지 않았습니다\n🔗 https://github.com/${{ github.repository }}/actions/runs/${{ github.run_id }}\"}" "$SLACK_WEBHOOK_URL" || true
+          python3 -c "import json,os;print(json.dumps({'text':'🚨 증시 시황 발행 실패 — '+(os.environ.get('MSG') or '원인 정리 실패, 로그 확인')+'. 글은 나가지 않았습니다 (같은 편 · 같은 까닭은 다시 알리지 않음)\n🔗 https://github.com/${{ github.repository }}/actions/runs/${{ github.run_id }}'},ensure_ascii=False))" > /tmp/fail_msg.json
+          curl -sS -X POST -H 'Content-type: application/json' --data @/tmp/fail_msg.json "$SLACK_WEBHOOK_URL" || true
+      - name: Remember alert
+        if: failure() && steps.why.outputs.akey != '' && steps.once.outputs.cache-hit != 'true'
+        continue-on-error: true
+        uses: actions/cache/save@v4
+        with:
+          path: /tmp/alert-once
+          key: commentary-alert-${{ steps.why.outputs.akey }}
