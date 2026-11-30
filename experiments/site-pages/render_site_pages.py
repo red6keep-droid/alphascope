@@ -208,10 +208,11 @@ PRIV_GAP = 48     # 번호 구획 사이 여백 — 기본 28 + 20
 DOT_PX, DOT_GAP = 3, 15   # 점 3px · 점과 글자 사이 15
 # 개인정보처리방침 1 · 2절(11-30 사용자): 본문보다 1 작게 — 문단 17/31 → 16/29 · 표 16/24 → 15/23(행간도 글자 비율대로)
 # 2절 점 줄: 점과 글자 사이 15 → 7 · 점 줄 사이 0 → 5
-# 11-30 밤(사용자): 페이지 본문 전체 1 더 작게(행간 비율대로) — 3절부터 17/31 → 16/29 · 1 · 2절 16/29 → 15/27, 표 2 더 작게 15/23 → 13/20 + 넘겨 보기
+# 11-30 밤(사용자): 페이지 본문 전체 1 더 작게(행간 비율대로) — 3절부터 17/31 → 16/29 · 1 · 2절 16/29 → 15/27, 구획 제목 22/28 → 20/25, 표 넘겨 보기
 PRIV_PX, PRIV_LH = ABOUT_PX - 1, 29
 PRIV_SM_PX, PRIV_SM_LH = ABOUT_PX - 2, 27
-PRIV_TB_PX, PRIV_TB_LH = 13, 20
+PRIV_TB_PX, PRIV_TB_LH = 15, 23   # 표는 15/23 그대로(11-30 밤 `2 작게` 는 구획 제목 말이었음)
+PRIV_H2 = ("font-size:22px;font-weight:700;line-height:28px;", "font-size:20px;font-weight:700;line-height:25px;")   # 구획 제목 2 작게(행간 비율대로) — 이 페이지만
 PRIV_TB_MIN = 560   # 표 최소 폭 — 폰(본문 약 340)에서는 옆으로 넘겨 본다
 PRIV2_DOT_GAP, PRIV2_ITEM_GAP = DOT_GAP - 8, 5
 
@@ -266,7 +267,10 @@ PRIVACY_BOARD = False   # 새 댓글(Cloudflare)을 모두에게 여는 날(테�
 
 def privacy(board=None):
     board = PRIVACY_BOARD if board is None else board
-    sec = _sections()
+    sec0 = _sections()
+
+    def sec(title, body):
+        return sec0(title, body).replace(*PRIV_H2, 1)
     p = _p_priv   # 본문 = 16/29 (소개 · 문의는 17/31 그대로)
 
     def ul(items):
