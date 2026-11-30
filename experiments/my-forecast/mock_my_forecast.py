@@ -184,7 +184,7 @@ CSS = """<style>""" + GRADE_ICON_CSS + """
 .mf-w textarea{display:block;width:100%;box-sizing:border-box;min-height:130px;margin:0;padding:11px 12px;border:1px solid #E2E8F0;border-radius:8px;font:inherit;font-size:16px;line-height:26px;color:#333;resize:none;}
 .mf-w textarea:focus{outline:none;border-color:#111;}
 .mf-w ::placeholder{color:#94A3B8;}
-.mf-send{display:block;width:100%;margin:18px 0 0;padding:12px 0;border:1px solid #111;border-radius:8px;background:#fff;font:inherit;font-size:17px;line-height:24px;font-weight:700;color:#111;cursor:pointer;}
+.mf-send{display:block;width:100%;margin:18px 0 0;padding:12px 0;border:1px solid #111;border-radius:8px;background:#fff;font:inherit;font-size:17px;line-height:25px;font-weight:700;color:#111;cursor:pointer;}
 .mf-send[disabled]{opacity:.4;cursor:default;}
 .mf-small{margin:4px 0 0;font-size:13px;line-height:19px;color:#6B7280;}
 .mf-st .mf-pt + span,.mf-st > span + span{margin-left:6px !important;}
@@ -324,7 +324,7 @@ def frame(title, body, name, back=None):
 
 
 def name_file(n):
-    return {"모아 보기": "list", "전망을 연 화면": "open", "적기": "write", "내 기록": "mine", "라벨 설명": "grade"}[n]
+    return {"모아 보기": "list", "전망을 연 화면": "open", "적기": "write", "내 기록": "mine", "라벨 설명": "grade", "가입 동의": "join"}[n]
 
 
 TAB_JS = """<script>(function(){
@@ -593,9 +593,11 @@ def grade_page():
     # 11-30 사용자: `내 현재 상태는? 작가 지망생` 줄 지움 → 말풍선(카드 밖) + 막대만 든 카드(흰 바탕 · 연한 테두리 · 좌우 29). 6점 = 막대 위 점 · 말풍선
     me_card = bubble + f'<div style="margin:0 0 8px;background:#fff;border:1px solid #E2E8F0;border-radius:10px;padding:10px 29px 18px;">{gauge}</div>'
     # 전망을 한 번도 안 올린 회원 = 막대 카드 없이 하락이(작가 지망생 그림의 주인공) 말풍선만 — 목업에선 시안 상자로 같이 보임
-    no_fc = cheer_bubble("아직 올린 시나리오가 없습니다.", "작가가 될 생각, 정말 없으십니까?", img="grade/down_calm.webp", alt="하락이")
-    me_alt = ('<div class="mf-alt" style="margin:16px 0 0;"><h3>전망을 한 번도 올리지 않은 회원일 때</h3>'
-              '<p>위 말풍선 · 막대 카드 대신 이것만 보입니다. 로그인 안 한 방문자는 이 자리 없이 점수 받는 법부터.</p>' + no_fc + '</div>')
+    # 11-30 사용자: 건방져 보이지 않게 부드럽게 권유 · 로그인 안 한 방문자에게도 보임. 그림 = 엄지 든 하락이(강좌 c_down_thumb 사본). 누르면 회원 = 적기 · 방문자 = 로그인 → 가입 동의
+    no_fc = cheer_bubble("아직 올린 시나리오가 없습니다.", "가볍게 한 편 써 보세요. 처음엔 안 맞는 게 당연합니다.", img="grade/down_thumb.webp", alt="하락이")
+    no_fc = f'<a href="mock_myfc_join.html" style="display:block;color:inherit;text-decoration:none;">{no_fc}</a>'
+    me_alt = ('<div class="mf-alt" style="margin:16px 0 0;"><h3>전망을 한 번도 올리지 않은 회원 · 로그인 안 한 방문자일 때</h3>'
+              '<p>위 말풍선 · 막대 카드 대신 이것만 보입니다. 누르면 회원은 전망 적기로, 방문자는 로그인 → 가입 동의 화면으로.</p>' + no_fc + '</div>')
     # 점수 = 기본 1점 + 더 받는 점수(9 − n) = 10 − n (3-6절) — 10번 중 9번 있던 사실은 기본 1점만, 한 번 드물어질 때마다 1점씩 더
     ex1 = mid_card([("과거 자주 있었던 사실을 맞히면", V("3점"), "지난 10년 10번 중 7번 · 기본 1점 + 2점"),
                     ("과거 드물었던 사실을 맞히면", V("8점"), "지난 10년 10번 중 2번 · 기본 1점 + 7점")], short=True)   # 값이 짧아 이름 칸 75%(가이드라인 7-4)
@@ -618,6 +620,43 @@ def grade_page():
     frame("라벨 설명", body, "라벨 설명", back="mock_myfc_mine.html")
 
 
+JOIN_CSS = """<style>
+.mf-j-lab{margin:26px 0 8px;font-size:15px;line-height:23px;font-weight:700;color:#111;}
+.mf-j-lab:first-child{margin-top:4px;}
+.mf-j-all{display:flex;align-items:center;gap:10px;padding:14px 12px;border:1px solid #E2E8F0;border-radius:8px;background:#F8FAFC;font-size:16px;line-height:24px;font-weight:700;color:#111;cursor:pointer;}
+.post-body .mf ul.mf-j-list{list-style:none;margin:6px 0 0;padding:0;}
+.mf-j-list li{display:flex;align-items:center;gap:10px;padding:12px;font-size:16px;line-height:24px;color:#333;}
+.mf-j-list li label{display:flex;align-items:center;gap:10px;flex:1;min-width:0;cursor:pointer;}
+.mf-j-list li a{flex:none;font-size:14px;line-height:20px;color:#6B7280 !important;text-decoration:underline;}
+.mf-j input[type=checkbox]{flex:none;width:20px;height:20px;margin:0;accent-color:#111;}
+.mf-j-need{flex:none;font-size:14px;line-height:20px;color:#6B7280;}
+</style>"""
+
+
+def join_page():
+    """가입 동의 — 구글 로그인 뒤 처음 온 사람에게 한 번만(별명 + 동의 셋). 댓글 · 전망 시나리오 공통 · 공개 전 법 검토 대상(기획 7절).
+    저장하는 것 = 회원 구분값(구글이 준 계정 번호) · 별명 · 프로필 그림 고른 것 · 소개 글 · 가입한 때 · 쓴 글과 전망 · 제재 기록. 이메일은 우리 서버에 두지 않음(infra/board schema.sql users)."""
+    items = [("이용약관에 동의합니다", "보기", "#"),
+             ("개인정보 수집 · 이용에 동의합니다", "보기", "#"),
+             ("만 14세 이상입니다", "", "")]
+    lis = "".join(f'<li><label><input type="checkbox" data-need><span>{esc(t)}</span><span class="mf-j-need">(필수)</span></label>'
+                  + (f'<a href="{h}">{esc(a)}</a>' if a else "") + '</li>' for t, a, h in items)
+    body = (JOIN_CSS + '<div class="mf-w mf-j" data-no-share="1">'   # 본인만 보는 화면 = 공유 버튼 숨김
+            '<div class="mf-j-lab">별명</div>'
+            '<div class="mf-find"><input type="text" value="" placeholder="별명 입력 (2 ~ 12자)" autocomplete="off" data-nick></div>'
+            '<div class="mf-j-lab">약관 동의</div>'
+            '<label class="mf-j-all"><input type="checkbox" data-all><span>모두 동의합니다</span></label>'
+            f'<ul class="mf-j-list">{lis}</ul>'
+            '<button class="mf-send" type="button" disabled>시작하기</button>'
+            '</div>'
+            """<script>(function(){var W=document.querySelector('.mf-j'),all=W.querySelector('[data-all]'),ns=W.querySelectorAll('[data-need]'),nick=W.querySelector('[data-nick]'),btn=W.querySelector('.mf-send');
+function ok(){var a=true;ns.forEach(function(c){if(!c.checked)a=false;});all.checked=a;btn.disabled=!(a&&nick.value.trim().length>=2);}
+all.addEventListener('change',function(){ns.forEach(function(c){c.checked=all.checked;});ok();});
+ns.forEach(function(c){c.addEventListener('change',ok);});nick.addEventListener('input',ok);
+btn.addEventListener('click',function(){location.href='mock_myfc_write.html';});})();</script>""")
+    frame("Newfact 시작하기", body, "가입 동의", back="mock_myfc_grade.html")
+
+
 if __name__ == "__main__":
     sys.stdout.reconfigure(encoding="utf-8", errors="replace")
     list_page()
@@ -625,3 +664,4 @@ if __name__ == "__main__":
     write_page()
     mine_page()
     grade_page()
+    join_page()
