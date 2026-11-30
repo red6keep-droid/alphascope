@@ -1,0 +1,398 @@
+"""내가 생각한 전망 시나리오 — 목업 (선별표 A 만).
+
+    python experiments/my-forecast/mock_my_forecast.py   → output/mock_myfc_*.html (목업 서버 `my-forecast` 묶음)
+
+화면 넷 — 모두 같은 따로 페이지 하나 안의 화면:
+  mock_myfc_list.html    모아 보기 — 종류 탭(지수 · 업종 · 개별 종목) · 전망 줄 · 상태 · 과거 기록 10번 중 n번 · 맞힌 전망 라벨 · 근거 첫 줄 · `전망 적기` 버튼
+                         + 맨 아래 시안 상자 둘: 맞힌 전망 라벨 문구 · 메뉴용 짧은 이름
+  mock_myfc_open.html    전망을 연 화면 — 그 전망 + `같은 대상의 다른 전망` 영역 모양 시안 셋(위아래 묶음 · 두 칸 나란히 · 탭)
+  mock_myfc_write.html   적기 — 종류 → 대상(지수 = 목록 · 업종 · 종목 = 한글 이름으로 찾기) → 방향 · 폭 · 기간 → 과거 기록 10번 중 n번 → 근거 → 등록
+  mock_myfc_mine.html    내 기록 — n건 중 m건 맞음 + 내 전망 줄
+
+과거 기록 `10번 중 n번` = 실제 일봉 최근 10년 · 기간 안에 종가가 한 번이라도 그 폭에 닿은 비율(기획 27 · 41번).
+  지수 · 종목 = data/store/character/bars_*.pkl, 나스닥 · KODEX 반도체 · XLK = 야후 11년(11-30 계산, rates.json).
+별명 · 근거 글 · 판정 결과는 예시 값. 인터넷 · AI 0. 기획 = 비공개 doc/기획/내가-생각한-전망-시나리오-기획.md 9절.
+"""
+import html
+import json
+import os
+import re
+import sys
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, os.path.dirname(HERE))
+sys.path.insert(0, os.path.join(os.path.dirname(HERE), "comments"))
+import design_kit as dk  # noqa: E402
+import mock_comments as mc  # noqa: E402 — 캐릭터 · 왕관 · 그림 · 테마 틀을 댓글 목업과 같이 쓴다
+
+OUT = os.path.join(HERE, "output")
+RATES = json.load(open(os.path.join(HERE, "rates.json"), encoding="utf-8"))
+esc = lambda t: html.escape(str(t), quote=False)
+AV = "../../comments/output/avatars/"
+CHAR_PAGE = "../../comments/output/mock_comments_characters.html"
+ME = "주린이탈출"
+
+# 대상 — (이름, 종류, 찾기용 다른 이름 · 티커, 무엇으로 재나)
+TARGETS = [
+    ("S&P 500", "idx", "", ""), ("나스닥", "idx", "NASDAQ", ""), ("코스피", "idx", "KOSPI", ""), ("코스닥", "idx", "KOSDAQ", ""),
+    ("반도체 업종", "ind", "KODEX 반도체", "KODEX 반도체 종가로 잼"), ("기술 업종", "ind", "XLK 미국", "XLK 종가로 잼"),
+    ("삼성전자", "stk", "005930", ""), ("SK하이닉스", "stk", "000660 하이닉스", ""), ("엔비디아", "stk", "NVDA", ""),
+    ("테슬라", "stk", "TSLA", ""), ("애플", "stk", "AAPL", ""),
+]
+RATE_KEY = {"반도체 업종": "KODEX 반도체", "기술 업종": "기술 업종(XLK)"}
+KIND_NAME = {"idx": "지수", "ind": "업종", "stk": "개별 종목"}
+
+
+def n10(target, up, pct, days):
+    return RATES[RATE_KEY.get(target, target)][f"{'u' if up else 'd'}{pct}_{days}"]
+
+
+# 전망 = (누가, 대상, 상승?, 폭, 기간, 언제까지, 상태, 근거)  상태: run 진행 중 · hit 맞음 · miss 틀림
+FC = [
+    ("실적이", "SK하이닉스", True, 5, 20, "12.29", "run", "이익 예상이 한 달 새 4% 올랐어요. 실적 발표 전까지 이 숫자가 그대로인지 볼게요."),
+    ("엇박이", "SK하이닉스", False, 5, 20, "12.29", "run", "다들 상승 쪽을 볼 때, 외국인 돈은 5일째 빠졌어요. 반대쪽 지표가 맞을 수도 있지 않을까요?"),
+    ("반도체곰", "SK하이닉스", True, 10, 40, "1.27", "run", "메모리 값이 두 달째 오르고 있고 다음 실적 발표까지 이 흐름이 이어질 것 같습니다."),
+    ("이음이", "SK하이닉스", True, 3, 20, "12.29", "run", "밤새 미국 반도체 지수가 3% 올랐는데, 한국 반도체는 아직 덜 움직였더라고요."),
+    ("신중한배당수집가", "SK하이닉스", False, 5, 40, "1.27", "run", "올해 너무 많이 올랐습니다. 연말에 차익 실현이 나올 때가 많았어요."),
+    (ME, "삼성전자", True, 5, 20, "12.29", "run", "반도체 업종에 돈이 계속 들어오고 있어서 삼성전자도 따라갈 것 같아요."),
+    ("반도체곰", "S&P 500", False, 5, 20, "11.26", "hit", "금리 발표 앞두고 기술주 쏠림이 너무 커 보였습니다. 한 번은 크게 흔들릴 거라고 봤어요."),
+    ("느긋한개미", "엔비디아", True, 3, 60, "11.27", "hit", "데이터센터 매출이 계속 늘고 있어서 석 달 안에 3% 는 넘을 거라고 봤습니다."),
+    ("물결이", "테슬라", False, 10, 20, "11.25", "miss", "가격은 내렸는데 거래량은 평소의 절반! 따라 내릴 힘이 없을 수도 있어요."),
+    ("기록이", "코스피", True, 3, 20, "12.29", "run", "지난 10년 오늘 같은 날이 12번 있었고, 그중 8번은 20일 안에 3% 넘게 올랐습니다."),
+    ("돈길이", "반도체 업종", True, 5, 20, "12.29", "run", "반도체 ETF 에… 실제 돈이 5일째 들어왔네요. 급할 건 없어요, 내일도 셀 거니까요."),
+    ("분할매수러", "기술 업종", False, 3, 20, "11.20", "miss", "빅테크 실적이 기대에 못 미칠 거라고 봤는데 틀렸네요."),
+    ("소식이", "나스닥", True, 5, 40, "1.27", "run", "관세 이슈가 확정 단계로 넘어갔다고 해요. 불확실성이 줄어든 쪽이에요."),
+    (ME, "엔비디아", True, 5, 20, "11.24", "hit", "실적 발표가 좋으면 5% 는 금방 닿을 것 같아요."),
+    (ME, "코스닥", False, 5, 20, "11.18", "miss", "2차전지 쪽이 약해서 코스닥도 빠질 줄 알았어요."),
+    (ME, "애플", True, 3, 20, "11.21", "hit", "새 아이폰 판매가 생각보다 좋다는 기사가 많아서요."),
+]
+KIND_OF = {t[0]: t[1] for t in TARGETS}
+
+# 맞힌 전망 라벨 — 문구 시안(첫째 = 추천, 목업 줄에 쓰는 것)
+RARE = ["드문 일을 맞힘", "과거 기록에 드물던 결과", "어려운 전망을 맞힘"]
+COMMON = ["과거 기록과 비슷한 결과", "흔히 있던 결과", "평소대로의 결과"]
+MENU_NAMES = [("시나리오", "짧고 `증시 전망`과 안 겹침"), ("내 전망", "짧지만 `증시 전망` 옆에서 헷갈릴 수 있음"), ("전망 적기", "하는 일이 바로 보임 · 모아 보기도 있는데 적기만 보임")]
+
+STAR = ('<svg viewBox="0 0 16 16" width="13" height="13" aria-hidden="true" style="flex:none;vertical-align:-1px;margin-right:3px;">'
+        '<path d="M8 1.5l1.9 4.1 4.4.5-3.3 3 .9 4.4L8 11.3l-3.9 2.2.9-4.4-3.3-3 4.4-.5z" fill="#F4B942" stroke="#C9870F" stroke-width=".8" stroke-linejoin="round"/></svg>')
+
+CSS = """<style>
+.mf{font-family:var(--report-font);}
+.mf-tabs{display:flex;gap:0;margin:4px 0 14px;border-bottom:1px solid #E2E8F0;}
+.mf-tab{flex:1;margin:0;padding:10px 0 9px;background:none;border:0;border-bottom:2px solid transparent;margin-bottom:-1px;font:inherit;font-size:16px;line-height:24px;color:#6B7280;cursor:pointer;-webkit-tap-highlight-color:transparent;}
+.mf-tab[aria-selected="true"]{color:#111;font-weight:700;border-bottom-color:#111;}
+.post-body .mf ul.mf-list{list-style:none;margin:0;padding:0;}
+.mf-row[data-href]{cursor:pointer;}
+.mf-row{display:block;margin:0 0 8px;padding:14px 12px;background:#fff;border:1px solid #E2E8F0;border-radius:8px;color:inherit;text-decoration:none;}
+.mf-row[hidden]{display:none;}
+.mf-who{display:flex;align-items:center;gap:7px;min-height:24px;font-size:14px;line-height:20px;color:#333;}
+.mf-who .cm-avatar{flex:none;width:24px;height:24px;border-radius:50%;overflow:hidden;display:inline-flex;}
+.mf-who .cm-avatar img{width:24px;height:24px;border-radius:50%;transform:scale(1.06);}
+.mf a.mf-nm,.mf a.mf-nm:visited{color:#111 !important;}
+.mf-who .mf-nm{display:inline-flex;align-items:center;gap:2px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#111;text-decoration:none;}
+.mf-who .mf-st{margin-left:auto;flex:none;}
+.mf-t{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:10px 0 0;}
+.mf-t b{font-size:18px;line-height:26px;font-weight:700;color:#111;}
+.mf-dir{font-size:16px;line-height:24px;font-weight:700;}
+.mf-up{color:#DC2626;}.mf-dn{color:#2563EB;}
+.mf-when{margin:2px 0 0;font-family:var(--num);font-size:14px;line-height:20px;color:#6B7280;}
+.mf-past{margin:8px 0 0;font-size:14px;line-height:20px;color:#333;}
+.mf-past b{font-family:var(--num);}
+.mf-lab{margin:8px 0 0;}
+.mf-why{margin:8px 0 0;font-size:15px;line-height:23px;color:#6B7280;display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden;}
+.mf-why.is-full{display:block;-webkit-line-clamp:unset;color:#333;font-size:16px;line-height:26px;}
+.mf-fab{position:fixed;right:16px;bottom:84px;z-index:900;display:inline-flex;align-items:center;gap:6px;height:48px;padding:0 18px;border:1px solid #111;border-radius:24px;background:#fff;color:#111 !important;box-shadow:0 2px 10px rgba(0,0,0,.16);font-size:16px;font-weight:700;text-decoration:none;}
+.mf-fab svg{width:18px;height:18px;}
+/* 시안 상자 — 목업에서 고르는 자리(블로그엔 없음) */
+.mf-alt{margin:28px 0 0;padding:14px 12px 6px;border:2px dashed #CBD5E1;border-radius:10px;background:#F8FAFC;}
+.mf-alt h3{margin:0 0 4px;font-size:16px;line-height:24px;font-weight:700;color:#111;}
+.mf-alt > p{margin:0 0 12px;font-size:13px;line-height:19px;color:#6B7280;}
+.mf-tagname{display:inline-block;margin:0 0 6px;padding:2px 8px;border-radius:4px;background:#111;color:#fff;font-size:12px;line-height:18px;font-weight:700;}
+.mf-tagname.is-sub{background:#64748B;}
+.mf-alt-one{margin:0 0 14px;}
+.mf-bar{display:flex;margin:0;padding:0;background:#fff;border:1px solid #E2E8F0;border-radius:10px;overflow:hidden;}
+.mf-bar span{flex:1 1 0;min-width:0;padding:8px 0 7px;text-align:center;font-size:12px;line-height:17px;color:#6B7280;white-space:nowrap;}
+.mf-bar span.is-on{background:#F1F5F9;color:#111;font-weight:700;}
+.mf-bar i{display:block;width:16px;height:16px;margin:0 auto 3px;border:1.6px solid currentColor;border-radius:4px;}
+.mf-alt small{display:block;margin:4px 0 0;font-size:13px;line-height:19px;color:#6B7280;}
+/* 같은 대상의 다른 전망 */
+.mf-sec{margin:26px 0 0;}
+.mf-sec h2{margin:0 0 10px;font-size:19px;line-height:28px;font-weight:700;color:#111;}
+.mf-side{display:flex;align-items:baseline;gap:6px;margin:14px 0 6px;font-size:16px;line-height:24px;font-weight:700;}
+.mf-side small{font-family:var(--num);font-size:13px;font-weight:400;color:#6B7280;}
+.mf-mini{display:block;padding:10px 0;border-top:1px solid #E2E8F0;}
+.mf-mini:first-of-type{border-top:0;}
+.mf-mini .mf-t{margin:6px 0 0;}
+.mf-mini .mf-t b{font-size:16px;line-height:24px;}
+.mf-cols{display:flex;gap:8px;}
+.mf-cols > div{flex:1 1 0;min-width:0;padding:0 10px;border:1px solid #E2E8F0;border-radius:8px;background:#fff;}
+.mf-cols .mf-side{margin:10px 0 2px;}
+.mf-cols .mf-who{font-size:13px;}
+.mf-cols .mf-why{-webkit-line-clamp:2;font-size:14px;line-height:21px;}
+.mf-box{padding:0 12px;border:1px solid #E2E8F0;border-radius:8px;background:#fff;}
+.mf-stabs{display:flex;gap:6px;margin:0 0 8px;}
+.mf-stab{flex:1;margin:0;padding:8px 0;border:1px solid #E2E8F0;border-radius:8px;background:#fff;font:inherit;font-size:15px;line-height:22px;color:#6B7280;cursor:pointer;}
+.mf-stab[aria-selected="true"]{border-color:#111;color:#111;font-weight:700;}
+.mf-stab small{font-family:var(--num);font-size:13px;font-weight:400;color:#6B7280;margin-left:3px;}
+/* 적기 */
+.mf-w-lab{margin:22px 0 8px;font-size:15px;line-height:22px;font-weight:700;color:#111;}
+.mf-w-lab:first-child{margin-top:4px;}
+.mf-chips{display:flex;flex-wrap:wrap;gap:6px;}
+.mf-chip{margin:0;padding:8px 14px;border:1px solid #E2E8F0;border-radius:8px;background:#fff;font:inherit;font-size:15px;line-height:22px;color:#333;cursor:pointer;-webkit-tap-highlight-color:transparent;}
+.mf-chip[aria-pressed="true"]{border-color:#111;color:#111;font-weight:700;background:#F1F5F9;}
+.mf-dirs{display:flex;gap:8px;}
+.mf-dirs .mf-chip{flex:1;padding:12px 0;font-size:17px;font-weight:700;}
+.mf-dirs .mf-chip[data-dir="up"][aria-pressed="true"]{border-color:#DC2626;color:#DC2626;background:#FEF2F2;}
+.mf-dirs .mf-chip[data-dir="dn"][aria-pressed="true"]{border-color:#2563EB;color:#2563EB;background:#EFF6FF;}
+.mf-find{position:relative;}
+.mf-find input{display:block;width:100%;box-sizing:border-box;margin:0;padding:11px 12px;border:1px solid #E2E8F0;border-radius:8px;font:inherit;font-size:16px;line-height:24px;color:#111;background:#fff;}
+.mf-find input:focus{outline:none;border-color:#111;}
+.post-body .mf ul.mf-sugg{list-style:none;margin:6px 0 0;padding:0;border:1px solid #E2E8F0;border-radius:8px;background:#fff;}
+.mf-sugg:empty{display:none;}
+.mf-sugg li{display:flex;justify-content:space-between;gap:8px;padding:10px 12px;border-top:1px solid #E2E8F0;font-size:16px;line-height:24px;color:#111;cursor:pointer;}
+.mf-sugg li:first-child{border-top:0;}
+.mf-sugg li small{font-family:var(--num);font-size:13px;color:#6B7280;}
+.mf-picked{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:11px 12px;border:1px solid #111;border-radius:8px;font-size:16px;line-height:24px;font-weight:700;color:#111;}
+.mf-picked button{margin:0;padding:0;border:0;background:none;font:inherit;font-size:14px;font-weight:400;color:#6B7280;cursor:pointer;}
+.mf-picked small{display:block;font-size:13px;line-height:19px;font-weight:400;color:#6B7280;}
+.mf-result{margin:22px 0 0;padding:14px 12px;border-radius:10px;background:#F8FAFC;border:1px solid #E2E8F0;}
+.mf-result p{margin:0;font-size:17px;line-height:26px;color:#111;}
+.mf-result p.mf-sum{margin:0 0 6px;font-size:15px;line-height:22px;color:#333;}
+.mf-result b{font-family:var(--num);}
+.mf-w textarea{display:block;width:100%;box-sizing:border-box;min-height:130px;margin:0;padding:11px 12px;border:1px solid #E2E8F0;border-radius:8px;font:inherit;font-size:16px;line-height:26px;color:#333;resize:none;}
+.mf-w textarea:focus{outline:none;border-color:#111;}
+.mf-w ::placeholder{color:#94A3B8;}
+.mf-send{display:block;width:100%;margin:18px 0 0;padding:12px 0;border:1px solid #111;border-radius:8px;background:#fff;font:inherit;font-size:17px;line-height:24px;font-weight:700;color:#111;cursor:pointer;}
+.mf-send[disabled]{opacity:.4;cursor:default;}
+/* 내 기록 */
+.mf-me{display:flex;align-items:center;gap:10px;margin:4px 0 0;}
+.mf-me img{width:48px;height:48px;border-radius:50%;}
+.mf-me b{font-size:19px;line-height:28px;color:#111;}
+.mf-score{margin:16px 0 18px;padding:16px 12px;border:1px solid #E2E8F0;border-radius:10px;background:#F8FAFC;text-align:center;font-size:18px;line-height:28px;color:#111;}
+.mf-score b{font-family:var(--num);font-size:24px;}
+.post-shell .post-nav,.post-shell.ends-text .post-nav{border-bottom:0 !important;}
+</style>"""
+
+PEN = ('<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'
+       '<path d="M10.5 2.5l3 3L6 13H3v-3z"/><path d="M9 14h4.5"/></svg>')
+
+
+def who(name):
+    av = mc.ava_of(name)
+    img = f'<span class="cm-avatar"><img src="{AV}{av}.webp" alt="" width="24" height="24"></span>'
+    if name in mc.CHAR:
+        crown = mc.CROWN.replace('width="14" height="14"', 'width="18" height="18"')
+        return f'{img}<a class="mf-nm" href="{CHAR_PAGE}#{name}">{esc(name)}{crown}</a>'
+    href = "mock_myfc_mine.html"   # 별명을 누르면 그 사람 기록(목업 = 내 기록 화면 하나)
+    return f'{img}<a class="mf-nm" href="{href}">{esc(name)}</a>'
+
+
+def status(st):
+    return {"run": dk.pill("진행 중", "neutral", bare=True), "hit": dk.pill("맞음", "good", bare=True),
+            "miss": dk.pill("틀림", "area", bare=True)}[st]
+
+
+def label(n, st, rare=0, common=0):
+    """맞힌 전망만 — 10번 중 2번 이하 = 드문 일 · 7번 이상 = 흔한 일 · 그 사이 = 라벨 없음(기획 39번)."""
+    if st != "hit":
+        return ""
+    if n <= 2:
+        return (f'<div class="mf-lab"><span style="display:inline-flex;align-items:center;padding:3px 7px 2px;border:1px solid #FDBA74;border-radius:4px;'
+                f'background:#FFF7ED;color:#C2410C;font-size:14px;line-height:1.2;font-weight:700;">{STAR}{esc(RARE[rare])}</span></div>')
+    if n >= 7:
+        return f'<div class="mf-lab">{dk.pill(COMMON[common], "neutral", bare=True)}</div>'
+    return ""
+
+
+def title_line(f):
+    _, tgt, up, pct, days, _, _, _ = f
+    return (f'<div class="mf-t"><b>{esc(tgt)}</b><span class="mf-dir {"mf-up" if up else "mf-dn"}">{pct}% 이상 {"상승" if up else "하락"}</span></div>')
+
+
+def row(f, i, tag="li", full=False, rare=0, common=0, link=True):
+    name, tgt, up, pct, days, until, st, why = f
+    n = n10(tgt, up, pct, days)
+    href = ' data-href="mock_myfc_open.html"' if link else ""
+    return (f'<{tag} class="mf-row"{href} data-kind="{KIND_OF[tgt]}">'
+            f'<div class="mf-who">{who(name)}<span class="mf-st">{status(st)}</span></div>'
+            + title_line(f)
+            + f'<div class="mf-when">{until}까지 · {days}거래일</div>'
+            + f'<div class="mf-past">과거 기록 기준 <b>10번 중 {n}번</b>은 같은 경우</div>'
+            + label(n, st, rare, common)
+            + f'<div class="mf-why{" is-full" if full else ""}">{esc(why)}</div></{tag}>')
+
+
+def mini(f):
+    name, tgt, up, pct, days, until, st, why = f
+    n = n10(tgt, up, pct, days)
+    return (f'<div class="mf-mini"><div class="mf-who">{who(name)}<span class="mf-st">{status(st)}</span></div>'
+            f'<div class="mf-t"><span class="mf-dir {"mf-up" if up else "mf-dn"}">{pct}% 이상 {"상승" if up else "하락"}</span></div>'
+            f'<div class="mf-when">{until}까지 · {days}거래일 · 과거 기록 10번 중 {n}번</div>'
+            f'<div class="mf-why">{esc(why)}</div></div>')
+
+
+ROW_JS = """<script>document.querySelectorAll('.mf-row[data-href]').forEach(function(r){r.addEventListener('click',function(e){if(e.target.closest('a'))return;location.href=r.dataset.href;});});</script>"""
+
+
+def frame(title, body, name, back=None):
+    p = open(mc.BASE, encoding="utf-8").read()
+    p = re.sub(r'(<h3 class="post-title">)[^<]*(</h3>)', lambda m: m.group(1) + esc(title) + m.group(2), p, count=1)
+    op = '<div class="post-body entry-content">'
+    a = p.index(op) + len(op)
+    e = p.index('</div><div class="post-share-buttons', a)
+    mark = f'<span data-title-back="{back}" data-title-back-label="돌아가기" hidden></span>' if back else ""
+    p = p[:a] + mc.CSS + mc.CC_CSS + CSS + f'<div class="mf" data-design="2">{mark}{body}{ROW_JS}</div>' + p[e:]
+    p = re.sub(r"<title>[^<]*</title>", f"<title>내가 생각한 전망 시나리오 — {esc(name)} — 목업</title>", p, count=1)
+    p = mc.KEY_RE.sub(r"\1\2", p)
+    os.makedirs(OUT, exist_ok=True)
+    fn = os.path.join(OUT, f"mock_myfc_{name_file(name)}.html")
+    open(fn, "w", encoding="utf-8").write(p)
+    print(f"[전망 시나리오] {os.path.basename(fn)}")
+
+
+def name_file(n):
+    return {"모아 보기": "list", "전망을 연 화면": "open", "적기": "write", "내 기록": "mine"}[n]
+
+
+TAB_JS = """<script>(function(){
+var tabs=document.querySelectorAll('.mf-tab');
+function show(k){tabs.forEach(function(t){t.setAttribute('aria-selected',t.dataset.k===k);});
+document.querySelectorAll('[data-main] .mf-row').forEach(function(r){r.hidden=r.dataset.kind!==k;});}
+tabs.forEach(function(t){t.addEventListener('click',function(){show(t.dataset.k);});});
+show('stk');})();</script>"""
+
+
+def list_page():
+    order = [FC[i] for i in (0, 5, 1, 7, 8, 13, 9, 6, 12, 10, 11)]
+    tabs = "".join(f'<button class="mf-tab" type="button" data-k="{k}">{v}</button>' for k, v in KIND_NAME.items())
+    rows = "".join(row(f, i) for i, f in enumerate(order))
+    # 라벨 시안 — 같은 줄에 문구만 바꿔서
+    rare_f = FC[6]   # S&P 500 하락 5% · 10번 중 2번 · 맞음
+    com_f = FC[7]    # 엔비디아 상승 3% 60일 · 10번 중 9번 · 맞음
+    alt_lab = ""
+    for i in range(3):
+        alt_lab += (f'<div class="mf-alt-one"><span class="mf-tagname{"" if i == 0 else " is-sub"}">{"ABC"[i]}안{" (추천)" if i == 0 else ""}</span>'
+                    f'<ul class="mf-list">{row(rare_f, 0, rare=i, link=False)}{row(com_f, 0, common=i, link=False)}</ul></div>')
+    alt_menu = ""
+    for i, (nm, why) in enumerate(MENU_NAMES):
+        slots = ["홈", "증시 리포트", "종목", "증시 전망", nm]
+        bar = "".join(f'<span{" class=is-on" if j == 4 else ""}><i></i>{esc(s)}</span>' for j, s in enumerate(slots))
+        alt_menu += (f'<div class="mf-alt-one"><span class="mf-tagname{"" if i == 0 else " is-sub"}">{"ABC"[i]}안{" (추천)" if i == 0 else ""}</span>'
+                     f'<div class="mf-bar">{bar}</div><small>{esc(why)}</small></div>')
+    body = (f'<div class="mf-tabs" role="tablist">{tabs}</div><ul class="mf-list" data-main>{rows}</ul>'
+            f'<a class="mf-fab" href="mock_myfc_write.html">{PEN}전망 적기</a>'
+            '<div class="mf-alt"><h3>시안 ① 맞힌 전망 라벨 문구</h3><p>위 줄은 A안. 드문 일 = 과거 기록 10번 중 2번 이하를 맞힘 · 흔한 일 = 7번 이상을 맞힘 · 그 사이는 `맞음`만.</p>'
+            f'{alt_lab}</div>'
+            '<div class="mf-alt"><h3>시안 ② 메뉴용 짧은 이름</h3><p>하단 메뉴 한 칸 폭에 넣어 본 모습 — 자리(하단 메뉴 · 전체 메뉴)는 정하지 않았고 칸 폭만 견줌.</p>'
+            f'{alt_menu}</div>' + TAB_JS)
+    frame("내가 생각한 전망 시나리오", body, "모아 보기")
+
+
+STAB_JS = """<script>(function(){
+document.querySelectorAll('[data-stabs]').forEach(function(box){
+var bs=box.querySelectorAll('.mf-stab');
+bs.forEach(function(b){b.addEventListener('click',function(){
+bs.forEach(function(x){x.setAttribute('aria-selected',x===b);});
+box.querySelectorAll('[data-spane]').forEach(function(p){p.hidden=p.dataset.spane!==b.dataset.s;});});});});})();</script>"""
+
+
+def open_page():
+    me = FC[0]
+    others = [f for f in FC if f[1] == me[1] and f is not me]
+    ups = [f for f in others if f[2]]
+    dns = [f for f in others if not f[2]]
+    upc, dnc = len(ups), len(dns)
+    head_up = f'<div class="mf-side mf-up">상승 쪽<small>{upc}건</small></div>'
+    head_dn = f'<div class="mf-side mf-dn">하락 쪽<small>{dnc}건</small></div>'
+    a = (f'<div class="mf-box">{head_up}{"".join(mini(f) for f in ups)}</div>'
+         f'<div class="mf-box" style="margin-top:8px;">{head_dn}{"".join(mini(f) for f in dns)}</div>')
+    b = (f'<div class="mf-cols"><div>{head_up}{"".join(mini(f) for f in ups)}</div>'
+         f'<div>{head_dn}{"".join(mini(f) for f in dns)}</div></div>')
+    c = (f'<div data-stabs><div class="mf-stabs"><button class="mf-stab" type="button" data-s="up" aria-selected="true">상승 쪽<small>{upc}건</small></button>'
+         f'<button class="mf-stab" type="button" data-s="dn" aria-selected="false">하락 쪽<small>{dnc}건</small></button></div>'
+         f'<div class="mf-box" data-spane="up">{"".join(mini(f) for f in ups)}</div>'
+         f'<div class="mf-box" data-spane="dn" hidden>{"".join(mini(f) for f in dns)}</div></div>')
+    alts = ""
+    for i, (h, why) in enumerate([(a, "상승 쪽 · 하락 쪽을 위아래로 — 휴대폰 폭에서 근거 한 줄이 넉넉"),
+                                  (b, "두 칸 나란히 — 한눈에 맞서 보이지만 칸이 좁아 근거가 두 줄에서 잘림"),
+                                  (c, "탭으로 한쪽씩 — 짧지만 다른 쪽을 누르기 전엔 안 보임")]):
+        alts += (f'<div class="mf-alt-one" style="margin-top:14px;"><span class="mf-tagname{"" if i == 0 else " is-sub"}">{"ABC"[i]}안{" (추천)" if i == 0 else ""}</span>'
+                 f'<small style="margin:0 0 8px;">{esc(why)}</small>{h}</div>')
+    body = (f'<ul class="mf-list">{row(me, 0, full=True, link=False)}</ul>'
+            f'<div class="mf-sec"><h2>{esc(me[1])}의 다른 전망</h2>'
+            f'<div class="mf-alt" style="margin-top:0;"><h3>시안 ③ `같은 대상의 다른 전망` 영역 모양</h3><p>같은 대상에 올라온 다른 전망 네 건을 세 모양으로. 건수는 제목 옆에 작게만.</p>{alts}</div></div>'
+            + STAB_JS)
+    frame("내가 생각한 전망 시나리오", body, "전망을 연 화면", back="mock_myfc_list.html")
+
+
+def write_page():
+    data = {"t": [[n, k, alt, how] for n, k, alt, how in TARGETS], "r": {n: RATES[RATE_KEY.get(n, n)] for n, *_ in TARGETS}}
+    idx = "".join(f'<button class="mf-chip" type="button" data-t="{esc(n)}" aria-pressed="false">{esc(n)}</button>' for n, k, *_ in TARGETS if k == "idx")
+    kinds = "".join(f'<button class="mf-chip" type="button" data-kind="{k}" aria-pressed="{str(k == "stk").lower()}">{v}</button>' for k, v in KIND_NAME.items())
+    pcts = "".join(f'<button class="mf-chip" type="button" data-pct="{p}" aria-pressed="{str(p == 5).lower()}">{p}%</button>' for p in (3, 5, 10, 20))
+    days = "".join(f'<button class="mf-chip" type="button" data-days="{d}" aria-pressed="{str(d == 20).lower()}">{d}거래일</button>' for d in (20, 40, 60))
+    body = (
+        '<div class="mf-w">'
+        f'<div class="mf-w-lab">무엇의 전망인가요</div><div class="mf-chips" data-g="kind">{kinds}</div>'
+        '<div class="mf-w-lab">대상</div>'
+        f'<div data-pane="idx" hidden><div class="mf-chips" data-g="idx">{idx}</div></div>'
+        '<div data-pane="find"><div class="mf-find"><input type="text" value="하이" placeholder="이름을 입력하세요 (예: 삼성)" autocomplete="off"><ul class="mf-sugg"></ul></div></div>'
+        '<div data-pane="picked" hidden><div class="mf-picked"><span><span data-pn></span><small data-ph></small></span><button type="button" data-repick>바꾸기</button></div></div>'
+        '<div class="mf-w-lab">방향</div><div class="mf-dirs" data-g="dir">'
+        '<button class="mf-chip" type="button" data-dir="up" aria-pressed="true">▲ 상승</button>'
+        '<button class="mf-chip" type="button" data-dir="dn" aria-pressed="false">▼ 하락</button></div>'
+        f'<div class="mf-w-lab">얼마나</div><div class="mf-chips" data-g="pct">{pcts}</div>'
+        f'<div class="mf-w-lab">언제까지</div><div class="mf-chips" data-g="days">{days}</div>'
+        '<div class="mf-result" hidden><p class="mf-sum"></p><p>과거 기록 기준 <b data-n></b>은 같은 경우</p></div>'
+        '<div class="mf-w-lab">근거</div><textarea placeholder="왜 그렇게 보는지 적어 주세요">반도체 업종 ETF 에 돈이 5일째 들어오고 있고, 다음 달 실적 발표 전까지 이 흐름이 이어질 것 같습니다.</textarea>'
+        '<button class="mf-send" type="button" disabled>등록</button>'
+        '</div>'
+        "<script>(function(){var D=" + json.dumps(data, ensure_ascii=False) + r""";
+var S={kind:'stk',t:'',dir:'up',pct:5,days:20};
+var W=document.querySelector('.mf-w'),inp=W.querySelector('.mf-find input'),ul=W.querySelector('.mf-sugg');
+function pane(n,on){W.querySelector('[data-pane="'+n+'"]').hidden=!on;}
+function press(g,el){W.querySelectorAll('[data-g="'+g+'"] .mf-chip').forEach(function(b){b.setAttribute('aria-pressed',b===el);});}
+function info(n){for(var i=0;i<D.t.length;i++)if(D.t[i][0]===n)return D.t[i];}
+function draw(){var r=W.querySelector('.mf-result');W.querySelector('.mf-send').disabled=!S.t;
+ if(!S.t){r.hidden=true;return;}r.hidden=false;
+ var n=D.r[S.t][(S.dir==='up'?'u':'d')+S.pct+'_'+S.days];
+ r.querySelector('.mf-sum').textContent=S.t+', '+S.days+'거래일 안에 '+S.pct+'% 이상 '+(S.dir==='up'?'상승':'하락');
+ r.querySelector('[data-n]').textContent='10번 중 '+n+'번';}
+function pick(n){S.t=n;var x=info(n);W.querySelector('[data-pn]').textContent=n;W.querySelector('[data-ph]').textContent=x[3]||'';
+ if(S.kind!=='idx'){pane('find',false);pane('picked',true);}draw();}
+function find(){var q=inp.value.trim().toLowerCase();ul.innerHTML='';if(!q)return;
+ D.t.forEach(function(x){if(x[1]!==S.kind)return;var hay=(x[0]+' '+x[2]).toLowerCase();if(hay.indexOf(q)<0)return;
+  var li=document.createElement('li');li.innerHTML='<span></span><small></small>';li.firstChild.textContent=x[0];li.lastChild.textContent=x[2].split(' ')[0];
+  li.addEventListener('click',function(){pick(x[0]);});ul.appendChild(li);});}
+function kind(k){S.kind=k;S.t='';pane('idx',k==='idx');pane('find',k!=='idx');pane('picked',false);press('idx',null);
+ inp.value=k==='stk'?'하이':k==='ind'?'반도체':'';inp.placeholder=k==='ind'?'업종 이름을 입력하세요 (예: 반도체)':'이름을 입력하세요 (예: 삼성)';find();draw();}
+W.querySelectorAll('[data-g="kind"] .mf-chip').forEach(function(b){b.addEventListener('click',function(){press('kind',b);kind(b.dataset.kind);});});
+W.querySelectorAll('[data-g="idx"] .mf-chip').forEach(function(b){b.addEventListener('click',function(){press('idx',b);pick(b.dataset.t);});});
+W.querySelectorAll('[data-g="dir"] .mf-chip').forEach(function(b){b.addEventListener('click',function(){press('dir',b);S.dir=b.dataset.dir;draw();});});
+W.querySelectorAll('[data-g="pct"] .mf-chip').forEach(function(b){b.addEventListener('click',function(){press('pct',b);S.pct=+b.dataset.pct;draw();});});
+W.querySelectorAll('[data-g="days"] .mf-chip').forEach(function(b){b.addEventListener('click',function(){press('days',b);S.days=+b.dataset.days;draw();});});
+W.querySelector('[data-repick]').addEventListener('click',function(){S.t='';pane('picked',false);pane('find',true);inp.focus();draw();});
+inp.addEventListener('input',find);
+pick('SK하이닉스');
+W.querySelector('.mf-send').addEventListener('click',function(){location.href='mock_myfc_mine.html';});
+find();})();</script>""")
+    frame("전망 적기", body, "적기", back="mock_myfc_list.html")
+
+
+def mine_page():
+    mine = [f for f in FC if f[0] == ME]
+    done = [f for f in mine if f[6] != "run"]
+    hit = sum(f[6] == "hit" for f in done)
+    order = [f for f in mine if f[6] == "run"] + done
+    body = (f'<div class="mf-me"><img src="{AV}{mc.ME_AVA}.webp" alt=""><b>{esc(ME)}</b></div>'
+            f'<div class="mf-score">판정 <b>{len(done)}</b>건 중 <b>{hit}</b>건 맞음</div>'
+            f'<ul class="mf-list">{"".join(row(f, 0) for f in order)}</ul>')
+    frame("내 전망 기록", body, "내 기록", back="mock_myfc_list.html")
+
+
+if __name__ == "__main__":
+    sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+    list_page()
+    open_page()
+    write_page()
+    mine_page()
