@@ -252,6 +252,20 @@ def _num(v):
     return int(v) if v else None
 
 
+def _common_row(rows):
+    """주식의 총수 현황에서 보통주 줄 — 칸 이름이 회사마다 달라(`보통주` · `의결권 있는 주식\\n(보통주)` · `의결권이 있는주식(보통주)`)
+    빈칸을 지운 이름이 `보통주` 인 줄을 먼저, 없으면 `보통주` 가 들어 있고 우선주 · 합계가 아닌 줄, 그것도 없으면 `의결권 있는 주식` 줄 (2026-11-30)."""
+    se = lambda x: "".join((x.get("se") or "").split())
+    exact = next((x for x in rows if se(x) == "보통주"), None)
+    if exact:
+        return exact
+    part = next((x for x in rows if "보통주" in se(x) and "우선" not in se(x) and "합계" not in se(x)), None)
+    if part:
+        return part
+    # `의결권 있는 주식` 만 적은 회사(셀트리온 · SK · 카카오뱅크) — 의결권 있는 주식 = 보통주
+    return next((x for x in rows if se(x).startswith(("의결권있는", "의결권이있는")) and "없" not in se(x)), None)
+
+
 def shares(cache_path, corps, key=None, tag="kr", minutes=None):
     """보통주 발행 주식 총수(주식의 총수 현황 stockTotqySttus) — 시가총액 = 이 수 × 종가(한국거래소 시가총액과 같은 셈, 자기주식 포함).
     corps = {sym: DART 회사 번호}. 가장 최근 정기 보고서부터 찾는다(1 · 3분기 보고서는 칸이 비어 오는 회사가 많아 반기 · 사업보고서로 넘어감).
@@ -269,8 +283,8 @@ def shares(cache_path, corps, key=None, tag="kr", minutes=None):
             break
         e = cache.get(sym) or {}
         age = (today - datetime.date.fromisoformat(e["at"])).days if e.get("at") else None
-        if age is not None and age < (SHARES_DAYS if e.get("n") else RETRY_DAYS):
-            continue
+        if age is not None and age < (SHARES_DAYS if e.get("n") else RETRY_DAYS) and not (e.get("miss") and not e.get("v")):
+            continue   # v 없는 못 찾음 = 보통주 줄 이름을 좁게 찾던 때(11-30 전)의 것 — 바로 다시
         if not key or not corp:
             continue
         found = None
@@ -283,12 +297,12 @@ def shares(cache_path, corps, key=None, tag="kr", minutes=None):
                 print(f"[{tag}] {sym} 주식 수 실패: {str(ex)[:80]}")
                 break
             time.sleep(0.2)
-            row = next((x for x in j.get("list") or [] if (x.get("se") or "").strip() == "보통주"), None) if j.get("status") == "000" else None
+            row = _common_row(j.get("list") or []) if j.get("status") == "000" else None
             n = _num(row.get("istc_totqy")) if row else None
             if n:
                 found = {"n": n, "at": today.isoformat(), "rp": f"{yr}-{rc}"}
                 break
-        cache[sym] = found or {"n": e.get("n"), "at": today.isoformat(), "rp": e.get("rp"), "miss": True}   # 못 찾으면 옛 값 유지
+        cache[sym] = found or {"n": e.get("n"), "at": today.isoformat(), "rp": e.get("rp"), "miss": True, "v": 2}   # 못 찾으면 옛 값 유지
         got += bool(found)
     _save(cache_path, cache)
     out = {s: v["n"] for s, v in cache.items() if v.get("n") and s in corps}
