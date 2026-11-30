@@ -318,6 +318,7 @@ async function report(env, uid, now, b) {
   if (!item || item.deleted) fail(404, "gone", "없는 글입니다.");
   const why = b.why == null ? "etc" : (REASONS.includes(b.why) ? b.why : fail(400, "why", "신고 이유가 틀렸습니다."));   // 11-28 시안 C = 이유 고르기 없음
   if (item.uid === uid) fail(400, "self", "내 글은 신고할 수 없습니다.");
+  if (uid !== env.OWNER_UID) notStopped(await userRow(env, uid), now);   // 정지된 계정은 신고도 못 함(11-30 사용자 — 정지 뒤 남의 글 가리기 막기)
   if (await env.DB.prepare("SELECT 1 FROM reports WHERE item = ? AND uid = ?").bind(item.id, uid).first()) fail(409, "same", "이미 신고했습니다.");
   const d = kstDay(now);
   await env.DB.batch([
@@ -530,9 +531,16 @@ async function admin(env, req, path, now) {
       post: r.parent ? { title: r.p_title || "", text: r.p_text || "", deleted: !!r.p_deleted, char: r.p_role === "char" } : undefined,
     })) };
   }
+  // 가려진 글(운영 현황 `댓글` 탭) — 글이 달린 곳 · 답글이면 그 글 · 셈에 넣은 신고 수
   if (req.method === "GET" && path === "/v1/admin/hidden") {
-    const rows = (await env.DB.prepare(`${SEL} WHERE i.hidden = 1 AND i.deleted = 0 ORDER BY i.created DESC LIMIT 200`).all()).results;
-    return { items: rows.map((r) => ({ id: r.id, key: r.key, kind: r.kind, uid: r.uid, nick: r.nick, title: r.title, text: r.text, created: r.created })) };
+    const rows = (await env.DB.prepare(
+      `SELECT i.id, i.key, i.kind, i.parent, i.uid, i.title, i.text, i.created, u.nick, u.banned, u.ban_until, u.warns,
+         COALESCE(i.where_label, p.where_label, '') AS where_label, p.title AS post_title,
+         (SELECT COUNT(*) FROM reports r WHERE r.item = i.id AND r.counted = 1) AS reports
+       FROM items i LEFT JOIN users u ON u.uid = i.uid LEFT JOIN items p ON p.id = i.parent
+       WHERE i.hidden = 1 AND i.deleted = 0 ORDER BY i.created DESC LIMIT 200`
+    ).all()).results;
+    return { items: rows };
   }
   const b = await body(req);
   // 캐릭터로 쓰기(11-30): as = char-01~10. 운영자(Newfact) 답글은 as 없이 그대로
@@ -551,14 +559,21 @@ async function admin(env, req, path, now) {
     await refresh(env, await postOf(env, item));
     return { item: item.id, hidden: !!h };
   }
-  // 확인할 신고 = 셈에 넣지 않은 신고(아직 보이는 글만) — 운영 현황 `가려진 글` 옆
+  // 확인할 신고 = 셈에 넣지 않은 신고(아직 보이는 글만 · `문제없음` 으로 확인한 것 빼고) — 운영 현황 `가려진 글` 옆
   if (path === "/v1/admin/reports") {
     const rows = (await env.DB.prepare(
-      `SELECT r.item, r.uid AS reporter, r.verdict, r.created AS reported, i.key, i.kind, i.uid, i.title, i.text, u.nick
-       FROM reports r JOIN items i ON i.id = r.item LEFT JOIN users u ON u.uid = i.uid
-       WHERE r.counted = 0 AND i.deleted = 0 AND i.hidden = 0 ORDER BY r.created DESC LIMIT 200`
+      `SELECT r.item, r.uid AS reporter, r.verdict, r.created AS reported, i.key, i.kind, i.parent, i.uid, i.title, i.text, i.created, u.nick,
+         COALESCE(i.where_label, p.where_label, '') AS where_label, p.title AS post_title
+       FROM reports r JOIN items i ON i.id = r.item LEFT JOIN users u ON u.uid = i.uid LEFT JOIN items p ON p.id = i.parent
+       WHERE r.counted = 0 AND r.seen = 0 AND i.deleted = 0 AND i.hidden = 0 ORDER BY r.created DESC LIMIT 200`
     ).all()).results;
     return { items: rows };
+  }
+  // 문제없음 = 그 글의 셈에 넣지 않은 신고를 확인함으로(목록에서 빠짐, 신고 기록은 그대로). 그 뒤 새 신고는 다시 목록에
+  if (path === "/v1/admin/dismiss") {
+    const id = idOk(b.item);
+    const r = await env.DB.prepare("UPDATE reports SET seen = 1 WHERE item = ? AND counted = 0 AND seen = 0").bind(id).run();
+    return { item: id, seen: r.meta.changes };
   }
   // 제재 단계(운영원칙 3-2): warn = 경고 1회 · days = 기간 정지(기본 7일) · perm = 영구 정지 · off = 풀기. 옛 {on} 도 받는다
   if (path === "/v1/admin/ban") {

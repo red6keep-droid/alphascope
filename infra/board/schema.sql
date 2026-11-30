@@ -52,6 +52,7 @@ CREATE TABLE IF NOT EXISTS reports (
   created INTEGER NOT NULL,
   counted INTEGER NOT NULL DEFAULT 1,  -- 3명 자동 가림 셈에 넣었나(11-30 허위 신고 거르기, 기획 3-6절)
   verdict TEXT,                        -- ok · guarded · false3 · new · no-post · daily
+  seen    INTEGER NOT NULL DEFAULT 0,  -- 운영자가 `문제없음` 으로 확인한 신고(확인할 신고 목록에서 뺌, 기록은 남김 — 11-30)
   PRIMARY KEY (item, uid)
 );
 

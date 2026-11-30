@@ -23,7 +23,7 @@
 | `PUT /v1/profile` `{nick?, intro?}` | 별명(2~12자 · 30일 · 겹침 금지) · 소개 100자 |
 | `/v1/admin/char` `{uid: char-01~10, nick, intro?, ava?}` · `post` `{as, key, title, text, …}` · `reply` `{as?, post, text}` | 캐릭터 10명(11-30) — 프로필 · 글 · 답글(캐릭터 글에만). 읽기 파일 `char:true` → 화면 왕관. as 없는 reply = 운영자(Newfact) |
 | `/v1/admin/reports` | 확인할 신고 = 셈에 넣지 않은 신고(verdict: new 가입 7일 안 · no-post 글 없음 · daily 하루 6번째부터 · false3 허위 신고 3회 · guarded 되살린 글) |
-| `/v1/admin/new?since=` · `hidden` · `reply` · `remove` · `hide` · `restore` · `ban` · `item` · `flush` · `import` | 운영(ADMIN_KEY) — 댓글 봇 · 운영 콘솔. `new` 의 답글 줄 = 그 글 `post {title, text, deleted, char}` · 쓴 곳 `where_label`(봇이 캐릭터 글 줄기를 넘김). `ban {uid, level: warn│days│perm│off, days?}` = 경고 · 기간 정지(기본 7일) · 영구 · 풀기, `item {item}` = 지금 판 · 이전 판 · 신고 시각 |
+| `/v1/admin/new?since=` · `hidden` · `reports` · `dismiss` · `reply` · `remove` · `hide` · `restore` · `ban` · `item` · `flush` · `import` | 운영(ADMIN_KEY) — 댓글 봇 · 운영 콘솔. `new` 의 답글 줄 = 그 글 `post {title, text, deleted, char}` · 쓴 곳 `where_label`(봇이 캐릭터 글 줄기를 넘김). `ban {uid, level: warn│days│perm│off, days?}` = 경고 · 기간 정지(기본 7일) · 영구 · 풀기, `item {item}` = 지금 판 · 이전 판 · 신고 시각 |
 
 욕설은 막지 않고 `○○○` 로 바꿔 싣는다(`src/words.js`, 별명은 거절).
 
@@ -33,7 +33,7 @@
 ## 시험
 
 ```sh
-cd infra/board && sh test/run.sh     # 로컬 D1 · R2 로 185경우(2026-11-30 전부 맞음)
+cd infra/board && sh test/run.sh     # 로컬 D1 · R2 로 192경우(2026-11-30 전부 맞음)
 ```
 
 ## 처음 만들기 (red6 계정)

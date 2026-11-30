@@ -524,6 +524,132 @@ async function memoPost(req, url, env, session) {
   return redirect(MEMO_TAB);
 }
 
+// ---------------------------------------------------------------- 댓글 (가려진 글 · 확인할 신고 — 2026-11-30)
+// 화면 = build_ops.py 가 넣은 `댓글` 탭 틀의 <!--BOARD_HIDDEN--> · <!--BOARD_REPORTS--> · __BH_N__ · __BR_N__ · 요약 줄 __BOARD_V__ · __BOARD_S__ 를
+//   페이지를 보낼 때마다 새 댓글 서버(newfact-board /v1/admin/hidden · reports)에서 바로 읽어 채운다. 카드 모양 = <!--BOARD_TPL {json} BOARD_TPL-->
+//   (원본 = experiments/ops-dashboard/mock_ops_board.py). 운영 키 = 이 Worker 비밀값 BOARD_ADMIN_KEY(댓글 서버 ADMIN_KEY 와 같은 값).
+// 버튼 = POST /board — 같은 주소에서 온 양식만, 운영 키로 댓글 서버를 대신 부른 뒤 댓글 탭으로 돌아간다.
+const BOARD_API = "https://api.newfact.app";
+const BLOG = "https://www.newfact.app";
+const BOARD_TAB = "/#tab-%EB%8C%93%EA%B8%80";   // #tab-댓글
+const BOARD_ID = /^[a-z0-9]{8,24}$/;
+const BOARD_DAY = /^(market-kr|market-us|kr-report)-(\d{4})-(\d{2})-(\d{2})$/;   // = board.js DAY_RE
+
+async function boardCall(env, method, path, body) {
+  if (!env.BOARD_ADMIN_KEY) throw new Error("운영 키(BOARD_ADMIN_KEY)가 이 Worker 에 없습니다.");
+  const init = { method, headers: { Authorization: `Bearer ${env.BOARD_ADMIN_KEY}`, "Content-Type": "application/json" }, body: body ? JSON.stringify(body) : undefined };
+  // 같은 계정 Worker 끼리는 서비스 연결(BOARD)로 — 없으면 주소로
+  const r = env.BOARD ? await env.BOARD.fetch(BOARD_API + path, init) : await fetch(BOARD_API + path, init);
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(j.message || `댓글 서버 ${r.status}`);
+  return j;
+}
+
+const boardStamp = (ms) => {
+  const d = new Date(Number(ms) + 9 * 3600e3);
+  return `${d.getUTCMonth() + 1}.${d.getUTCDate()} ${String(d.getUTCHours()).padStart(2, "0")}:${String(d.getUTCMinutes()).padStart(2, "0")}`;
+};
+function boardPlace(x) {   // 글이 달린 곳 이름 — 쓴 곳 꼬리표 → 날짜 열쇠 → 종목 → 열쇠 그대로 (댓글 봇 place_title 과 같게)
+  if (x.where_label) return x.where_label;
+  const m = BOARD_DAY.exec(x.key || "");
+  if (m) return `${m[3]}.${m[4]} ${m[1] === "kr-report" ? "한국 증시 리포트" : "증시 시황"}`;
+  if (/^stock-/.test(x.key || "")) return x.key.slice(6).toUpperCase();
+  return x.key || "";
+}
+function boardForm(act, fields, label, style, ask) {
+  const hid = Object.entries({ act, ...fields }).map(([k, v]) => `<input type="hidden" name="${k}" value="${esc(v)}">`).join("");
+  const conf = ask ? ` onsubmit="return confirm('${esc(ask)}')"` : "";
+  return `<form method="post" action="/board" style="display:inline;margin:0;"${conf}>${hid}<button type="submit" style="${style}">${esc(label)}</button></form>`;
+}
+function boardCard(t, x, note, buttons) {
+  const thread = x.kind === "reply" && x.parent ? x.parent : x.item || x.id;
+  const link = `${BLOG}/p/comment.html?k=${encodeURIComponent(x.key || "")}&c=${encodeURIComponent(thread)}`;
+  const where = `<a href="${esc(link)}" target="_blank" rel="noopener" style="color:#6B7280;">${esc(boardPlace(x))} 댓글 보기</a>`;
+  const title = x.kind !== "reply" && x.title ? `<div style="${t.title}">${esc(x.title)}</div>` : "";
+  const kind = x.kind === "reply" ? `<span style="color:#6B7280;">답글${x.post_title ? ` (「${esc(String(x.post_title).slice(0, 30))}」)` : ""} · </span>` : "";
+  return t.open + `<div style="${t.small}"><b style="color:#111;">${esc(x.nick || "회원")}</b> · ${boardStamp(x.created)} · ${where}</div>`
+    + title + `<div style="${t.body}">${kind}${esc(x.text || "")}</div>`
+    + `<div style="${t.small}margin:8px 0 12px;">${note}</div><div style="${t.row}">${buttons}</div>` + t.close;
+}
+function personNote(x) {
+  const now = Date.now(), bits = [];
+  if (x.banned) bits.push("쓴 사람 영구 정지 중");
+  else if (Number(x.ban_until) > now) bits.push(`쓴 사람 ${boardStamp(x.ban_until).split(" ")[0]}까지 정지 중`);
+  if (x.warns) bits.push(`경고 ${x.warns}회`);
+  return bits.length ? " · " + bits.join(" · ") : "";
+}
+
+async function fillBoard(dash, env) {
+  const m = dash.match(/<!--BOARD_TPL ([\s\S]*?) BOARD_TPL-->/);
+  if (!m) return dash;
+  let t;
+  try { t = JSON.parse(m[1]); } catch { return dash; }
+  const pill = (k, s) => t[k].replace("__T__", () => esc(s));
+  const put = (html, pairs) => pairs.reduce((h, [k, v]) => h.split(k).join(v), html);
+  let hidden, reports;
+  try {
+    [hidden, reports] = await Promise.all([boardCall(env, "GET", "/v1/admin/hidden"), boardCall(env, "GET", "/v1/admin/reports")]);
+  } catch (e) {
+    const msg = `<p style="${t.small}">댓글 서버를 읽지 못했습니다 — ${esc(e.message)}</p>`;
+    return put(dash.replace(m[0], () => ""), [["<!--BOARD_HIDDEN-->", msg], ["<!--BOARD_REPORTS-->", ""], ["__BH_N__", "?"], ["__BR_N__", "?"],
+      ["__BOARD_V__", pill("warn", "읽지 못함")], ["__BOARD_S__", "댓글 서버 · 운영 키 확인"]]);
+  }
+  const H = hidden.items || [];
+  // 확인할 신고 = 신고 줄마다 → 글마다 묶음(셈에 안 넣은 까닭별 사람 수)
+  const by = new Map();
+  for (const r of reports.items || []) {
+    const g = by.get(r.item) || { ...r, why: {} };
+    const w = t.verdict[r.verdict] || r.verdict || "기타";
+    g.why[w] = (g.why[w] || 0) + 1;
+    by.set(r.item, g);
+  }
+  const R = [...by.values()];
+  const banSel = (x) => {
+    const opts = t.ban.map(([v, s]) => `<option value="${v}">${esc(s)}</option>`).join("");
+    return `<form method="post" action="/board" style="display:inline;margin:0;"><input type="hidden" name="act" value="ban"><input type="hidden" name="uid" value="${esc(x.uid)}">`
+      + `<select name="level" aria-label="쓴 사람 제재" style="${t.sel}" onchange="if(this.value&amp;&amp;confirm('이 글을 쓴 회원에게 '+this.options[this.selectedIndex].text+' — 할까요?'))this.form.submit();else this.value='';">${opts}</select></form>`;
+  };
+  const hiddenHtml = H.length ? H.map((x) => boardCard(t, x, `신고 ${x.reports}명 · ${x.reports >= 3 ? "저절로 가림" : "운영자가 가림"}${personNote(x)}`,
+    boardForm("restore", { item: x.id }, "되살리기", t.dark) + boardForm("remove", { item: x.id }, "지우기", t.line, "이 글을 지울까요? `삭제된 글입니다` 로 바뀝니다.") + banSel(x) + t.tip)).join("")
+    : `<p style="${t.small}">가려진 글이 없습니다.</p>`;
+  const reportHtml = R.length ? R.map((x) => boardCard(t, x, `셈에 넣지 않은 신고 — ${Object.entries(x.why).map(([w, n]) => `${esc(w)} ${n}명`).join(" · ")}`,
+    boardForm("hide", { item: x.item }, "가리기", t.dark) + boardForm("dismiss", { item: x.item }, "문제없음", t.line))).join("")
+    : `<p style="${t.small}">확인할 신고가 없습니다.</p>`;
+  const v = H.length ? pill("warn", `가려진 글 ${H.length}개`) : R.length ? pill("warn", `확인할 신고 ${R.length}개`) : pill("ok", "없음");
+  const s = H.length || R.length ? `가려진 글 ${H.length}개 · 확인할 신고 ${R.length}개 · 댓글 탭` : "가려진 글 · 확인할 신고 없음";
+  return put(dash.replace(m[0], () => ""), [["<!--BOARD_HIDDEN-->", hiddenHtml], ["<!--BOARD_REPORTS-->", reportHtml],
+    ["__BH_N__", String(H.length)], ["__BR_N__", String(R.length)], ["__BOARD_V__", v], ["__BOARD_S__", s]]);
+}
+
+function sameSiteForm(req, url) {
+  // 이 화면은 Referrer-Policy: no-referrer 라 브라우저가 Origin 을 `null` 로 보낸다 → Sec-Fetch-Site(항상 옴)로 본다 (메모와 같게)
+  const site = req.headers.get("Sec-Fetch-Site");
+  const origin = req.headers.get("Origin");
+  return site ? site === "same-origin" : !origin || origin === "null" || origin === url.origin;
+}
+
+async function boardPost(req, url, env) {
+  if (!sameSiteForm(req, url)) return deny("다른 곳에서 온 요청입니다.", 403);
+  const f = await req.formData();
+  const act = String(f.get("act") || "");
+  const item = String(f.get("item") || "");
+  const fail = (msg) => new Response(simplePage("댓글 처리 못 함", `${msg} 운영 현황으로 돌아가 다시 해 주세요.`, false), { status: 400, headers: HEADERS });
+  try {
+    if (["restore", "hide", "remove", "dismiss"].includes(act)) {
+      if (!BOARD_ID.test(item)) return fail("글 번호가 틀렸습니다.");
+      await boardCall(env, "POST", `/v1/admin/${act}`, { item });
+    } else if (act === "ban") {
+      const uid = String(f.get("uid") || "");
+      const lv = { warn: ["warn"], d7: ["days", 7], d30: ["days", 30], perm: ["perm"], off: ["off"] }[String(f.get("level") || "")];
+      if (!uid || uid.length > 128 || !lv) return fail("제재 단계 · 회원이 틀렸습니다.");
+      await boardCall(env, "POST", "/v1/admin/ban", { uid, level: lv[0], days: lv[1] });
+    } else return fail("모르는 버튼입니다.");
+  } catch (e) {
+    return fail(String(e.message || e));
+  }
+  return redirect(BOARD_TAB);
+}
+
 const HEADERS = {
   "Content-Type": "text/html; charset=utf-8",
   "Cache-Control": "no-store",
@@ -545,7 +671,8 @@ export default {
     const url = new URL(req.url);
     if (req.method === "POST" && url.pathname === "/fb-login") return firebaseLogin(req, c);
     const memoWrite = req.method === "POST" && (url.pathname === "/memo" || url.pathname === "/memo/note");
-    if (req.method !== "GET" && !memoWrite) return deny("허용되지 않는 요청입니다.", 405);
+    const boardWrite = req.method === "POST" && url.pathname === "/board";   // 댓글 탭 버튼 (2026-11-30)
+    if (req.method !== "GET" && !memoWrite && !boardWrite) return deny("허용되지 않는 요청입니다.", 405);
     if (url.pathname === "/login") return startLogin(url, c);
     if (url.pathname === "/callback") return finishLogin(req, url, c);
     if (url.pathname === "/logout") return redirect("/signed-out", [setCookie(SESSION_COOKIE, "", 0)]);
@@ -553,10 +680,11 @@ export default {
     const session = await readSession(req, c);
     if (!session) return new Response(simplePage("운영 현황", "관리자만 볼 수 있습니다. 블로그 오른쪽 메뉴의 운영 현황으로 들어오면 블로그 구글 로그인으로 열립니다.", true), { status: 401, headers: HEADERS });
     if (memoWrite) return memoPost(req, url, env, session);
+    if (boardWrite) return boardPost(req, url, env);
     if (url.pathname === "/") {
       // 운영 대시보드 — 블로그 테마 CSS · JS 로 감싼 한 페이지라 인라인 스크립트를 허용한다(외부 연결 · 다른 곳 전송은 막음)
       const dash = env.OPS_KV ? await env.OPS_KV.get("dash:html") : null;
-      if (dash) return new Response(await fillMemos(dash, env), { headers: DASH_HEADERS });
+      if (dash) return new Response(await fillBoard(await fillMemos(dash, env), env), { headers: DASH_HEADERS });
       return redirect("/runs");
     }
     if (url.pathname === "/ontime") {

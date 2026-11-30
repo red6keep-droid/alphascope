@@ -40,6 +40,7 @@ GitHub 로그인(/login)은 그대로 남긴다(예비 입구).
 | AI | 운영 기록 llm.usage 의 req · tok (llm_chain, 11-13부터) — Gemini 는 태평양 자정부터, Groq · NVIDIA 는 최근 24시간 |
 | 기록 | 상태 저장소 7개 브랜치(워크플로가 시각만 받음) · 공개 3개 브랜치 · gh-pages 크기 |
 | 전망 | gh-pages hypo.json 진행 중 · 끝난 수 |
+| 댓글 | **페이지를 열 때마다** 새 댓글 서버(newfact-board, 서비스 연결 `BOARD`)의 `/v1/admin/hidden` · `reports` — 가려진 글(되살리기 · 지우기 · 쓴 사람 제재) · 확인할 신고(가리기 · 문제없음). 버튼 = `POST /board`(같은 주소 양식만) → 운영 키 비밀값 `BOARD_ADMIN_KEY`(댓글 서버 ADMIN_KEY · GitHub 시크릿과 같은 값, 2026-11-30). 틀 · 카드 조각 원본 = `experiments/ops-dashboard/mock_ops_board.py` |
 
 배포: `npx wrangler deploy` (사용자 확인 뒤). Secrets 는 그대로 — 새 값은 [vars] 의 공개 값 셋뿐(FIREBASE_PROJECT_ID · ADMIN_FIREBASE_UIDS · BLOG_ORIGIN).
 

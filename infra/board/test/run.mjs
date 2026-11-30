@@ -343,6 +343,18 @@ await T("같은 글을 또 되살려도 허위 신고는 한 번만", "셈에 �
 });
 await T("운영자 신고는 늘 셈에 넣음", 0, async () => { const x = await target("주인 신고"); await rep(OWNER, x.id); return (await call("GET", "/v1/admin/reports", { admin: true })).body.items.filter((r) => r.item === x.id).length; });
 
+// ── 11-30: 운영 현황 `댓글` 탭 — 정지된 계정 신고 막기 · 문제없음 · 목록 칸 ─────────
+group = "운영 현황 댓글 탭";
+const REPS = async () => (await call("GET", "/v1/admin/reports", { admin: true })).body.items;
+let D1;
+await T("확인할 신고에 글이 달린 곳 · 쓴 사람", "stock-meta/작가", async () => { D1 = await target("문제없음 시험"); await rep("fresh1", D1.id); const r = (await REPS()).find((x) => x.item === D1.id); return `${r.key}/${r.nick}`; });
+await T("문제없음 → 목록에서 빠짐", "1/0", async () => { const r = (await call("POST", "/v1/admin/dismiss", { admin: true, body: { item: D1.id } })).body; return `${r.seen}/${(await REPS()).filter((x) => x.item === D1.id).length}`; });
+await T("문제없음 뒤에도 신고 기록은 남음", 1, async () => (await call("POST", "/v1/admin/item", { admin: true, body: { item: D1.id } })).body.reports.length);
+await T("그 뒤 새 신고는 다시 목록에", 1, async () => { await rep("fresh2", D1.id); return (await REPS()).filter((x) => x.item === D1.id).length; });
+await T("정지된 계정은 신고 못 함", 403, async () => { await call("POST", "/v1/admin/ban", { admin: true, body: { uid: "o7", level: "days", days: 7 } }); const x = await target("정지 신고"); return st(await rep("o7", x.id)); });
+await T("정지 풀면 다시 신고", 200, async () => { await call("POST", "/v1/admin/ban", { admin: true, body: { uid: "o7", level: "off" } }); const x = await target("풀린 신고"); return st(await rep("o7", x.id)); });
+await T("가려진 글 목록 = 신고 수 · 쓴 사람 정지 칸", "3/0", async () => { const x = await target("가려질 글"); for (const u of ["o1", "o2", "o3"]) await rep(u, x.id); const h = (await call("GET", "/v1/admin/hidden", { admin: true })).body.items.find((i) => i.id === x.id); return `${h.reports}/${h.banned}`; });
+
 let fail = 0, last = "";
 for (const r of rows) {
   if (r.group !== last) { console.log(`\n[${r.group}]`); last = r.group; }

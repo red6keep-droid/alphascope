@@ -25,3 +25,8 @@ BLOG_ORIGIN = "https://www.newfact.app,https://alpha-scope.blogspot.com"   # 쉼
 [[kv_namespaces]]
 binding = "OPS_KV"
 id = "900371a0791848eeacd9507de1e0e899"
+
+# 댓글 서버(newfact-board) — 운영 현황 `댓글` 탭이 같은 계정 Worker 를 서비스 연결로 부른다(2026-11-30). 운영 키 = 비밀값 BOARD_ADMIN_KEY
+[[services]]
+binding = "BOARD"
+service = "newfact-board"
