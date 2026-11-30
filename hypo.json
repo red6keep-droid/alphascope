@@ -1,7 +1,7 @@
 {
  "id": "hypo-card",
  "label": "증시 전망",
- "generated": "2026-11-30T06:52:27Z",
+ "generated": "2026-11-30T10:56:06Z",
  "list_url": "https://www.newfact.app/p/forecast-list.html",
  "open": [
   {
@@ -58,7 +58,7 @@
    ],
    "event": "11.10 기아 급락",
    "market": "kr",
-   "lean": 0
+   "lean": 1
   },
   {
    "no": 1,
