@@ -481,7 +481,7 @@ def privacy_v2(forecast=True):
     s9 = (p("이 개인정보처리방침의 내용 추가, 삭제 및 수정이 있을 경우 시행일 최소 7일 전에 서비스를 통하여 공지합니다. "
             "다만, 수집하는 개인정보의 항목, 이용 목적의 변경 등 이용자 권리의 중대한 변경이 발생할 때에는 최소 30일 전에 공지하며, 필요한 경우 이용자의 동의를 다시 받습니다.")
           + ul(["공고일자: 발행하는 날 정합니다", "시행일자: 발행하는 날 정합니다"]))
-    return wrap(
+    out = wrap(
         lead('<b style="font-weight:700;">Newfact</b>' + "(이하 “운영자”)는 개인정보 보호법 등 관련 법령을 준수하며, 관련 법령에 따라 개인정보처리방침을 정하여 이용자의 권익 보호에 최선을 다하고 있습니다. "
              "이 개인정보처리방침은 운영자가 제공하는 Newfact 서비스(newfact.app)에 적용됩니다.", PRIV_PX, PRIV_LH)
         + sec("1. 수집하는 개인정보의 항목 및 수집 방법", s1, PRIV_HINT)
@@ -495,6 +495,10 @@ def privacy_v2(forecast=True):
         + sec("9. 고지의 의무", s9)
         + PRIV_CSS + NO_TOP_LINE
     )
+    # 본문 행간 29 → 28(12-01 사용자 `1 ~ 2px 좁게` — 16px 글자와 홀짝이 맞는 28). 이 초안만: 발행본 privacy() · 이용약관은 29 그대로
+    #   호 번호 칸(14px)은 28 + 위 1 → 27 + 위 1, 점 줄 행간 28(PRIV_DOT_LH)은 이 초안에 없음(번호 목록으로 바뀜)
+    out = out.replace(f"line-height:{PRIV_LH - 1}px;padding-top:1px;", f"line-height:{PRIV_LH - 2}px;padding-top:1px;")
+    return out.replace(f"line-height:{PRIV_LH}px;", f"line-height:{PRIV_LH - 1}px;")
 
 
 # ── 문의 ─────────────────────────────────────────────────────────────
