@@ -379,7 +379,8 @@ def contact():
     sec0 = _sections()   # 구획 모양 = 개인정보처리방침과 같게(구분선 없음 · 3px 점 · 구획 사이 +20 · 제목 16/20, 11-30 밤)
 
     def sec(title, body):
-        return sec0(title, body).replace(*PRIV_H2, 1)
+        return sec0(title, body).replace(*PRIV_H2, 1).replace(
+            "line-height:20px !important;margin:", "line-height:20px !important;padding-left:%dpx !important;margin:" % dk.ALIGN_PX, 1)   # 제목 = 본문 세로 기준선(11-30 밤)
     ul = _dots
     return wrap(
         #: 이메일은 누구나(비회원 포함) 보낼 수 있는 세 주제만 — 개인정보 · 권리 · 오류 정정.
