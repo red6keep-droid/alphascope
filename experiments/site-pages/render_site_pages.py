@@ -215,7 +215,8 @@ PRIV_TB_PX, PRIV_TB_LH = 15, 22   # 표 15 · 행간 23 → 22(11-30 밤 1 좁�
 PRIV_TB_PAD = 5   # 표 칸 위아래 여백 10 → 5 = 줄마다 10 좁게(11-30 밤)
 PRIV_H2 = ("font-size:22px;font-weight:700;line-height:28px;", "font-size:16px !important;font-weight:700;line-height:20px !important;")   # !important = 테마 폰 규칙 `.post-body h2 { 20/26 !important }` 를 이 제목만 이김(인라인 important > 시트 important)   # 구획 제목 16(행간 28 × 16/22 ≈ 20, 11-30 밤 20 → 16) — 개인정보처리방침 · 문의
 PRIV_TB_MIN = 560   # 표 최소 폭 — 폰(본문 약 340)에서는 옆으로 넘겨 본다
-PRIV2_DOT_GAP, PRIV2_ITEM_GAP = DOT_GAP - 8, 5
+PRIV2_DOT_GAP, PRIV2_ITEM_GAP = DOT_GAP - 8, 8   # 점 줄 사이 5 → 8(11-30 밤)
+PRIV_DOT_LH = PRIV_LH - 1   # 글머리표 줄만 행간 29 → 28(11-30 밤) — 문단은 29
 
 
 def _dots(items, px=ABOUT_PX, lh=ABOUT_LH, gap=DOT_GAP, item_gap=0):
@@ -260,7 +261,7 @@ def _table_scroll(head, rows):
 
 
 def _ul2(items):
-    return _dots(items, PRIV_SM_PX, PRIV_SM_LH, PRIV2_DOT_GAP, PRIV2_ITEM_GAP)
+    return _dots(items, PRIV_SM_PX, PRIV_DOT_LH, PRIV2_DOT_GAP, PRIV2_ITEM_GAP)
 
 
 def _sections():
@@ -286,8 +287,7 @@ def privacy(board=None):
         return sec0(title, body, aside).replace(*PRIV_H2, 1).replace(f"margin:{PRIV_GAP}px 0 11px;", f"margin:{PRIV_GAP - 15}px 0 11px;", 1)   # 구획 사이 48 → 33(11-30 밤, 이 페이지만)
     p = _p_priv   # 본문 = 16/29 (소개 · 문의는 17/31 그대로)
 
-    def ul(items):
-        return _dots(items, PRIV_PX, PRIV_LH)
+    ul = _ul2   # 8절 바뀐 내용 줄도 2절과 같은 점 모양(점 · 글자 7 · 줄 사이 8 · 행간 28)
     ads = []
     if ADS_ON:
         ads = [sec("광고와 쿠키", p(
@@ -353,7 +353,7 @@ def privacy(board=None):
                  "이 값은 블로그 서버로 보내지 않으며, 브라우저의 사이트 데이터 삭제로 지울 수 있습니다.")
     changes = ul([f"{d}: {t}" for d, t in CHANGES]) if CHANGES else ""
     return wrap(
-        lead(brand(PRIV_PX) + f"는 이용자의 개인정보를 필요한 만큼만 받고, 받은 목적에만 씁니다. 이 방침은 {EFFECTIVE}부터 적용합니다.", PRIV_PX, PRIV_LH)
+        lead('<b style="font-weight:700;">Newfact</b>' + f"는 이용자의 개인정보를 필요한 만큼만 받고, 받은 목적에만 씁니다. 이 방침은 {EFFECTIVE}부터 적용합니다.", PRIV_PX, PRIV_LH)
         + sec("1. 받는 정보와 쓰는 곳", sec1, PRIV_HINT)
         + sec("2. 보관 기간과 지우기", sec2)
         + sec("3. 처리를 맡기는 곳 · 국외 이전", sec3)
