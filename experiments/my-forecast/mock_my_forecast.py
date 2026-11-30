@@ -553,7 +553,9 @@ def bare_gauge(g):
     head_end = g.index(f'<span style="{dk.MULTI}')
     g = g[head_end:]
     g = g.replace(f'<span style="{dk.MULTI}margin:0 {dk.CHART_CARD_X}px;">', '<span style="display:block;">', 1)
-    return g.replace(f'padding:{dk.SEP_GAP - dk.VP - 1}px 12px {12 - 3}px;', 'padding:6px 0 0;', 1)
+    g = g.replace(f'padding:{dk.SEP_GAP - dk.VP - 1}px 12px {12 - 3}px;', 'padding:6px 0 0;', 1)
+    # 11-30 사용자: 상승이 = 우리 상승 색 — 채운 구간 = 막대 그래프 연한 빨강(dk.BAR_PASTEL 상승), 말풍선 = 상승 20% 밝게, 점 = 상승(가이드라인 9절 가로 막대 + 말풍선)
+    return g.replace("#BFDBFE", dk.BAR_PASTEL["positive"][0]).replace("#64748B", dk.lighten(dk.UP, 0.2))
 
 
 def body_p(t, extra=""):
@@ -582,8 +584,10 @@ def grade_page():
     me_card = cards.question_card("@@AV@@내 현재 상태는?", f"@@GA@@{GRADES[g]}", "neutral", "#111",
                                   [(bare_gauge(gauge), "html")], fold=False)
     bubble = cheer_bubble(f"{GRADES[g + 1]}까지 {V(f'{nxt - score}점')} 남았습니다.", f"{GRADES[g + 1]} 데뷔가 코앞입니다!")
-    me_card = me_card.replace(">", ">" + bubble, 1)   # 말풍선 = 상자 맨 위(11-30 사용자) → 그 아래 `내 현재 상태는?` → 막대
-    me_card = me_card.replace("background:#F8FAFC;border:1px solid #E2E8F0;", "background:#fff;border:1px solid #CBD5E1;", 1)   # 11-30 사용자: 회색 말고 흰 바탕 · 테두리 진하게(#CBD5E1 = 외곽선 라벨 · 0 기준선 회색)
+    # 11-30 사용자: 말풍선 = 카드 밖(카드 바로 위) · 카드 = 흰 바탕 · 연한 테두리 #E2E8F0 · 좌우 안쪽 14 + 15 = 29 · 질문 줄 아래 구분선 없음
+    me_card = me_card.replace("background:#F8FAFC;border:1px solid #E2E8F0;border-radius:10px;padding:18px 14px;", "background:#fff;border:1px solid #E2E8F0;border-radius:10px;padding:18px 29px;", 1)
+    me_card = me_card.replace("margin-top:11px;padding-top:8px;border-top:1px solid #E2E8F0;", "margin-top:11px;padding-top:8px;", 1)
+    me_card = bubble + me_card
     # 답(라벨 이름)은 한 줄로 — 질문 칸이 줄고 답 칸이 글자만큼 (320 폭 `작가 지망 / 생` 막음)
     me_card = me_card.replace("flex:0 0 65%;max-width:65%;min-width:0;", "flex:1 1 auto;min-width:0;", 1).replace("flex:1 1 0;min-width:0;text-align:right;white-space:normal;", "flex:none;text-align:right;white-space:nowrap;", 1)
     av = f'<img src="{AV}{mc.ME_AVA}.webp" alt="" width="30" height="30" style="display:inline-block;width:30px;height:30px;border-radius:50%;flex:none;">'
