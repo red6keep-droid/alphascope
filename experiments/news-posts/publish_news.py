@@ -1,6 +1,7 @@
 """Newfact 뉴스 발행기 — 뉴스 수집기 글(블로그 저장소 news-text-blog posts)을 블로그 새 글로.
 
-블로그 AI 0 — 글은 수집기가 쓰고, 여기서는 읽기 · 검사 · 그리기(news_render) · 발행 · 기준일 고치기만.
+글은 수집기가 쓰고, 여기서는 읽기 · 검사 · 그리기(news_render) · 발행 · 기준일 고치기만.
+블로그 AI = 방향 검사 하나(dir_check, 글마다 1회 · 기록만 — 글 내용 · 발행 여부를 바꾸지 않는다).
 기획 = 비공개 doc/기획/뉴스-글-발행-기획.md (3절 발행기 · 2절 비교 칸), 요청 문서 = News-text-doc/요청-알파스코프-뉴스-글-발행.md.
 
     python experiments/news-posts/publish_news.py publish --draft        # 새 글 → Blogger 초안 (시험)
@@ -35,6 +36,7 @@ sys.path.insert(0, os.path.join(BASE, "..", "daily-report"))
 sys.path.insert(0, os.path.join(BASE, "..", "market-commentary"))
 import news_render as NR  # noqa: E402
 sys.path.insert(0, os.path.join(BASE, "..", "news_images"))
+import dir_check as DC  # noqa: E402   방향 검사(기록만, 11-30) — 수집기 방향 칸을 Groq GPT-OSS 20B 에 한 번 더 묻는다. 글을 막지 않는다
 import photo_pick as PP  # noqa: E402   자료 사진(운영지침 4-6, 11-29 사용자 목업 확정) — 사진 목록 photo_index.json · 사진 = photo.newfact.app
 
 KST = datetime.timezone(datetime.timedelta(hours=9))
@@ -282,6 +284,8 @@ def stage_publish(a):
         if a.dry:
             open(os.path.join(OUT, f"{p['slug']}.html"), "w", encoding="utf-8").write(html)
             log(f"dry — {title} · 기준 {meta['basis']} · 관련 종목 {len(meta['rows'])}")
+            if a.dir_check:
+                DC.ask(p, log)
             continue
         if a.limit and sent >= a.limit:
             log(f"이번 실행 상한 {a.limit}편 — 나머지는 다음 실행")
@@ -302,7 +306,7 @@ def stage_publish(a):
             except Exception as e:  # noqa: BLE001 — 초안이 남아도 공개 글은 나갔다
                 log(f"시험 초안 못 지움 {p['slug']}: {str(e)[:80]}")
         sent += 1
-        record("draft" if a.draft else "publish", p, meta, {"url": url})
+        record("draft" if a.draft else "publish", p, meta, {"url": url, "dir_check": DC.ask(p, log)})
         log(f"{'초안' if a.draft else '발행'} — {title} · 기준 {meta['basis']} · {url}")
     log(f"끝 — {'초안' if a.draft else '발행'} {sent}편 · 검사 걸림 {blocked}편")
     if blog and not a.draft:
@@ -406,6 +410,7 @@ def main():
     ap.add_argument("--draft", action="store_true", help="초안으로 (시험) — refresh 는 초안도 고친다")
     ap.add_argument("--dry", action="store_true", help="publish: Blogger 없이 output/publish/<slug>.html 만")
     ap.add_argument("--limit", type=int, default=0, help="publish: 이번 실행에 낼 최대 편수 (0 = 전부)")
+    ap.add_argument("--dir-check", action="store_true", help="publish --dry: 방향 검사도 해 본다(로그만)")
     ap.add_argument("--posts-json", help="시험: 수집기 글 JSON 파일 (Firestore 대신)")
     ap.add_argument("--redraw", default="", help="refresh: 그 날짜(YYYY-MM-DD) 또는 slug 글을 지금 규칙으로 다시 그림(기준일 비교 없이, --limit 편수까지)")
     ap.add_argument("--gcloud", metavar="ACCOUNT", help="로컬: 서비스 계정 키 없이 gcloud 계정 토큰으로 읽기")

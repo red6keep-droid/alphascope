@@ -79,6 +79,11 @@ STEPS = {
                   # 같은 조건에서 62초 간격 3연속 성공(출력 817 ~ 905). 답이 1,000을 넘으면 잘려 JSON 이 깨지고 다음 단계로 넘어간다
                   "otpm": 1000,
                   "params": {"reasoning_effort": "none", "max_completion_tokens": 1000}},   # gpt-oss 와 한도가 따로 (모델마다 분당 8,000토큰)
+    # GPT-OSS 20B — 검사 전용 작은 모델 (2026-11-30). 한도는 120B 와 따로(분당 8,000토큰 · 하루 20만 토큰 · 하루 1,000회).
+    # 뉴스 글 방향 판정 23편 × 2번: 수집기 방향 칸과 같은 답 17 · 18편, 두 번 답이 같은 글 22편, 한 편 약 520토큰 · 0.6초
+    "groq-oss20": {"kind": "openai", "env": "GROQ_API_KEY", "url": "https://api.groq.com/openai/v1/chat/completions",
+                   "model": "openai/gpt-oss-20b", "min_interval": 5, "timeout": 60,
+                   "params": {"reasoning_effort": "low", "max_completion_tokens": 600}},
     # 2026-11-27 NVIDIA 무료 목록에서 DeepSeek V4.1 Flash · gpt-oss-20b 가 내려가(410) 그 자리에 Nemotron 3 Ultra.
     # 분류 비교(Gemini flash 라벨 40건): 4칸 72%(옛 DeepSeek 73%) · 20건 31 ~ 36초. 생각 끄기 필수 — 켜면 생각이 출력 한도를 다 써 빈 응답
     "nvidia-nemotron": {"kind": "openai", "env": "NVIDIA_API_KEY", "url": "https://integrate.api.nvidia.com/v1/chat/completions",
@@ -122,6 +127,8 @@ CHAINS = {
     # 한국 증시 리포트 한 줄 결론 — 하루 1회. flash 하루 20회는 미국 리포트 몫. 예비 = Qwen(출력 400토큰 안이라 분당 출력 한도 안, 검사 탈락이면 파이썬 문장)
     "kr-lead": ["gemini-lite31", "gemini-lite", "groq-qwen"],
     "news-alt": ["gemini-lite", "groq", "groq-qwen", "nvidia-nemotron"],
+    # 기록용 작은 검사(뉴스 글 방향, news-posts/dir_check.py) — 글 쓴 회사(Google)와 다른 회사 모델 하나만. 실패하면 건너뛰고 예비로 넘기지 않는다
+    "check-small": ["groq-oss20"],
 }
 
 # NVIDIA(build.nvidia.com) 무료 엔드포인트는 공식 FAQ 상 개발 · 테스트 · 연구 · 평가 전용 — "실제 최종 사용자에게 서비스하는 활동" 은
@@ -255,8 +262,9 @@ def _available(name):
 
 
 class LLMPool:
-    def __init__(self, chain="json", label="llm", skip_when_day_out=None):
+    def __init__(self, chain="json", label="llm", skip_when_day_out=None, quiet=False):
         self.chain = [s for s in CHAINS[chain] if _available(s)]
+        self.quiet = quiet   # 기록용 검사 — 전부 실패해도 사건(EVENTS · 알림)에 올리지 않는다. 사용량(USAGE)과 로그에는 남는다
         # {하루 한도 단계: [건너뛸 단계]} — 그 단계가 하루 한도(_day_out)에 걸리면 같이 건너뛴다 (2026-10-28 인물 레이더:
         # gpt-oss TPD 소진 뒤 NVIDIA 가 연결 끊김으로 5/5 실패하며 45분 초과 → 바로 gemini-lite 로)
         self.skip_when_day_out = skip_when_day_out or {}
@@ -448,7 +456,8 @@ class LLMPool:
             self.fallback_calls += n > 0
             self.last_model = step["model"] if step["kind"] == "gemini" else f"{name.split('-')[0]}:{step['model']}"
             return value
-        event("전부 실패", f"{self.label}: " + " / ".join(errors)[:200])
+        if not self.quiet:
+            event("전부 실패", f"{self.label}: " + " / ".join(errors)[:200])
         raise RuntimeError(f"[{self.label}] 사슬 전부 실패 · " + " / ".join(errors))
 
 
