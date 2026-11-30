@@ -545,6 +545,7 @@ def terms():
                       .replace("{privacy}", '<a href="/p/privacy.html">개인정보처리방침</a>'))
     BASE = f"font-size:{PRIV_PX}px;line-height:{PRIV_LH}px;color:#333;"
 
+    # 번호 ~ 글 사이(11-30 사용자 −5): 항 칸 21 → 17 · 사이 6 → 5(보이는 10.6 → 5.6) · 호 칸 18 → 13(10번 넘는 목록만 18 — `10.` 이 넘치지 않게) · 사이 4
     # 번호 글자(11-30 사용자): 항 ① = 본문 16 의 120% → 19 · 호 1. = 90% → 14. 번호 칸 높이는 본문 줄 높이(29)와 같게 두고 그 안에서 세로 가운데
     #   — 행간 − 글자 짝수: 19/29(10) · 14 는 28 칸 + 위 1(= 29)
     MARK = {"circ": f"font-size:19px;line-height:{PRIV_LH}px;", "num": f"font-size:14px;line-height:{PRIV_LH - 1}px;padding-top:1px;"}
@@ -558,10 +559,10 @@ def terms():
         out = ""
         for k, it in enumerate(items):
             text, hos = (it, []) if isinstance(it, str) else it
-            out += f'<p style="margin:0 0 6px;">{fill(text)}</p>' if one else row(TERMS_CIRC[k], fill(text), 21)
+            out += f'<p style="margin:0 0 6px;">{fill(text)}</p>' if one else row(TERMS_CIRC[k], fill(text), 17, 5)
             if hos:
                 out += (f'<div style="margin:0 0 6px;padding-left:{0 if one else 24}px;">'
-                        + "".join(row(f"{n}.", fill(h), 18, 4, "num") for n, h in enumerate(hos, 1)) + "</div>")
+                        + "".join(row(f"{n}.", fill(h), 18 if len(hos) >= 10 else 13, 4, "num") for n, h in enumerate(hos, 1)) + "</div>")
         return f'<div style="{BASE}margin:0 0 16px;padding-left:{dk.ALIGN_PX}px;">{out}</div>'
     when = TERMS_EFFECTIVE or "발행하는 날"
     return wrap(
