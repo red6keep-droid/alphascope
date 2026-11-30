@@ -140,6 +140,9 @@ await T("별명 없어도 반응은 됨", 200, async () => st(await react("visit
 // ── 신고 · 가림 ───────────────────────────────
 group = "신고";
 let BAD;
+// 11-30 신고 자격(가입 7일 + 쓴 글 1개) — 신고하는 사람들이 글을 쓰고 8일 지난 뒤로
+for (const u of ["alice", "carl", "dan", "eve"]) { tick(); await post(u, { key: "stock-amzn", title: "신고 자격용 글" }); }
+tick(8 * DAY);
 await T("신고", 200, async () => { BAD = (await post("bob", { title: "가릴 글" })).body.item; return st(await call("POST", "/v1/report", { uid: "alice", body: { item: BAD.id, why: "ad" } })); });
 await T("한 사람 두 번", 409, async () => st(await call("POST", "/v1/report", { uid: "alice", body: { item: BAD.id, why: "etc" } })));
 await T("없는 이유", 400, async () => st(await call("POST", "/v1/report", { uid: "carl", body: { item: BAD.id, why: "hate" } })));
@@ -287,6 +290,53 @@ await T("이름 바꾸면 지난 글 파일도", "기록장이", async () => { a
 await T("옛 캐릭터 이름 비워짐(nicks)", 409, async () => st(await nick("mia", "기록이")));   // 예약어라 여전히 막힘
 await T("정지된 캐릭터는 못 씀", 403, async () => { await call("POST", "/v1/admin/ban", { admin: true, body: { uid: "char-06", level: "perm" } }); return st(await call("POST", "/v1/admin/reply", { admin: true, body: { as: "char-06", post: CP.id, text: "또" } })); });
 await T("새 글 목록(봇)에 char 표시", true, async () => (await call("GET", `/v1/admin/new?since=${clock - 3600e3}`, { admin: true })).body.items.some((i) => i.char === true));
+
+// ── 11-30: 허위 신고 거르기(기획 3-6절 장치 넷) ─────────
+group = "허위 신고";
+const rep = (uid, item, now) => call("POST", "/v1/report", { uid, body: { item }, now });
+const OLD = ["o1", "o2", "o3", "o4", "o5", "o6", "o7"];
+for (const [k, u] of OLD.entries()) { await nick(u, `고참${k + 1}`); tick(); await post(u, { key: "stock-meta", title: "고참 글" }); }
+await nick("nopost", "글없음"); await nick("w1", "작가");   // 글 없는 회원 · 글 쓰는 회원
+tick(8 * DAY);
+await nick("fresh1", "새내기일"); await nick("fresh2", "새내기이"); await nick("fresh3", "새내기삼");
+for (const u of ["fresh1", "fresh2", "fresh3"]) { tick(); await post(u, { key: "stock-meta", title: "새 글" }); }
+const target = async (title) => { tick(); return (await post("w1", { key: "stock-meta", title })).body.item; };
+await T("가입 7일 안 된 셋 신고 → 받음(200) · 안 가림", "200/false", async () => { const x = await target("새내기 신고"); let r; for (const u of ["fresh1", "fresh2", "fresh3"]) r = await rep(u, x.id); return `${r.status}/${r.body.hidden}`; });
+await T("글 없는 회원 신고 → 셈에 안 넣음", false, async () => { const x = await target("글없는 신고"); await rep("o1", x.id); await rep("o2", x.id); return (await rep("nopost", x.id)).body.hidden; });
+await T("자격 있는 셋 → 가림", true, async () => { const x = await target("진짜 신고"); await rep("o1", x.id); await rep("o2", x.id); return (await rep("o3", x.id)).body.hidden; });
+await T("확인할 신고 목록에 판정(new · no-post)", "new,no-post", async () => { const v = new Set((await call("GET", "/v1/admin/reports", { admin: true })).body.items.map((x) => x.verdict)); return ["new", "no-post"].filter((k) => v.has(k)).join(","); });
+await T("하루 6번째 신고 → 셈에 안 넣음", "daily", async () => {
+  for (let i = 0; i < 5; i++) { const x = await target(`하루 ${i}`); await rep("o4", x.id); }
+  const x = await target("여섯째"); await rep("o4", x.id);
+  return (await call("GET", "/v1/admin/reports", { admin: true })).body.items.find((r) => r.item === x.id).verdict;
+});
+let G;
+await T("되살린 글 = 보호 · 다시 셋이 신고해도 안 가림", false, async () => {
+  G = await target("억울한 글"); for (const u of ["o5", "o6", "o7"]) await rep(u, G.id);
+  await call("POST", "/v1/admin/restore", { admin: true, body: { item: G.id } });
+  await rep("o1", G.id); await rep("o2", G.id); return (await rep("o3", G.id)).body.hidden;
+});
+await T("되살린 글 신고 판정 = guarded", "guarded", async () => (await call("GET", "/v1/admin/reports", { admin: true })).body.items.find((r) => r.item === G.id && r.reporter === "o1").verdict);
+await T("신고 기록은 남음(지우지 않음)", 6, async () => (await call("POST", "/v1/admin/item", { admin: true, body: { item: G.id } })).body.reports.length);
+await T("운영자 숨김은 보호 글도 가림", true, async () => { await call("POST", "/v1/admin/hide", { admin: true, body: { item: G.id } }); return (await file(`v1/stock-meta/t/${G.id}.json`)).body.post.hidden; });
+await T("허위 신고 3회 → 그 사람 신고는 셈에서 뺌", "false3", async () => {
+  tick(DAY);   // 하루 수 비우기
+  for (let i = 0; i < 2; i++) {   // o5 는 위에서 1회 → 2회 더
+    const x = await target(`억울 ${i}`); for (const u of ["o5", "o1", "o2"]) await rep(u, x.id);
+    await call("POST", "/v1/admin/restore", { admin: true, body: { item: x.id } });
+  }
+  const x = await target("넷째 신고"); await rep("o5", x.id);
+  return (await call("GET", "/v1/admin/reports", { admin: true })).body.items.find((r) => r.item === x.id).verdict;
+});
+await T("같은 글을 또 되살려도 허위 신고는 한 번만", "셈에 넣음", async () => {   // o6 = G 에서 1회. 두 번 더 되살려 3회가 되면 틀림
+  await call("POST", "/v1/admin/restore", { admin: true, body: { item: G.id } });
+  await call("POST", "/v1/admin/hide", { admin: true, body: { item: G.id } });
+  await call("POST", "/v1/admin/restore", { admin: true, body: { item: G.id } });
+  const x = await target("o6 확인"); await rep("o6", x.id);
+  const v = (await call("GET", "/v1/admin/reports", { admin: true })).body.items.find((r) => r.item === x.id);
+  return v ? v.verdict : "셈에 넣음";
+});
+await T("운영자 신고는 늘 셈에 넣음", 0, async () => { const x = await target("주인 신고"); await rep(OWNER, x.id); return (await call("GET", "/v1/admin/reports", { admin: true })).body.items.filter((r) => r.item === x.id).length; });
 
 let fail = 0, last = "";
 for (const r of rows) {

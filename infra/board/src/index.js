@@ -22,6 +22,9 @@ const LIMIT_REACTS = 30;
 const GAP_MS = 20e3;
 const NICK_DAYS = 30;
 const REPORT_HIDE = 3;
+const REPORT_AGE = 7 * DAY;   // 신고 자격 = 가입 7일 + 쓴 글 · 답글 1개 이상
+const REPORT_DAILY = 5;       // 하루 신고 5번까지 셈에 넣음
+const FALSE_MAX = 3;          // 허위 신고 기록 3회 = 그 뒤 신고는 셈에서 뺌
 const REASONS = ["ad", "abuse", "privacy", "false", "etc"];
 const OWNER_NICK = "Newfact";
 const RESERVED = ["newfact", "뉴팩트", "운영자", "관리자", "admin", "owner", "운영진",
@@ -279,7 +282,7 @@ async function react(env, uid, now, b) {
   if (was === v) fail(409, "same", v ? "이미 눌렀습니다." : "누른 적이 없습니다.");
   if (v) {
     const d = kstDay(now);
-    await env.DB.prepare("INSERT INTO users (uid) VALUES (?) ON CONFLICT(uid) DO NOTHING").bind(uid).run();
+    await env.DB.prepare("INSERT INTO users (uid, joined) VALUES (?, ?) ON CONFLICT(uid) DO NOTHING").bind(uid, now).run();
     const r = await env.DB.prepare(
       "UPDATE users SET rn = CASE WHEN rday = ?1 THEN rn + 1 ELSE 1 END, rday = ?1 WHERE uid = ?2 AND banned = 0 AND ban_until <= ?4 AND (rday <> ?1 OR rn < ?3)"
     ).bind(d, uid, LIMIT_REACTS, now).run();
@@ -297,16 +300,38 @@ async function react(env, uid, now, b) {
   return { item: item.id, v, up: after.up, down: after.down };
 }
 
+// 허위 신고 거르기(기획 3-6절 · 11-27 장치 넷 확정 · 11-30 넣음): 신고는 늘 받고 늘 `신고를 받았습니다`.
+// 서버는 3명 자동 가림 셈에 넣을지만 가른다 — 안 넣은 신고는 운영자 `확인할 신고`(/v1/admin/reports)에만. 판정은 신고 줄 verdict 에 남긴다.
+//   ok = 셈에 넣음 · guarded = 운영자가 되살린 글 · false3 = 허위 신고 3회 · new = 가입 7일 안 · no-post = 쓴 글 · 답글 없음 · daily = 그날 6번째부터
+async function reportVerdict(env, uid, now, item) {
+  if (uid === env.OWNER_UID) return "ok";
+  const u = await userRow(env, uid);
+  if (item.guard) return "guarded";
+  if ((u.false_n || 0) >= FALSE_MAX) return "false3";
+  if (!(u.joined <= now - REPORT_AGE)) return "new";
+  if (!(await env.DB.prepare("SELECT 1 FROM items WHERE uid = ? AND deleted = 0 LIMIT 1").bind(uid).first())) return "no-post";
+  if (u.pn > REPORT_DAILY) return "daily";
+  return "ok";
+}
 async function report(env, uid, now, b) {
   const item = await env.DB.prepare("SELECT * FROM items WHERE id = ?").bind(idOk(b.item)).first();
   if (!item || item.deleted) fail(404, "gone", "없는 글입니다.");
   const why = b.why == null ? "etc" : (REASONS.includes(b.why) ? b.why : fail(400, "why", "신고 이유가 틀렸습니다."));   // 11-28 시안 C = 이유 고르기 없음
   if (item.uid === uid) fail(400, "self", "내 글은 신고할 수 없습니다.");
-  const r = await env.DB.prepare("INSERT INTO reports (item, uid, why, created) VALUES (?, ?, ?, ?) ON CONFLICT DO NOTHING").bind(item.id, uid, why, now).run();
+  if (await env.DB.prepare("SELECT 1 FROM reports WHERE item = ? AND uid = ?").bind(item.id, uid).first()) fail(409, "same", "이미 신고했습니다.");
+  const d = kstDay(now);
+  await env.DB.batch([
+    env.DB.prepare("INSERT INTO users (uid, joined) VALUES (?, ?) ON CONFLICT(uid) DO NOTHING").bind(uid, now),
+    env.DB.prepare("UPDATE users SET pn = CASE WHEN pday = ?1 THEN pn + 1 ELSE 1 END, pday = ?1 WHERE uid = ?2").bind(d, uid),
+  ]);
+  const verdict = await reportVerdict(env, uid, now, item);
+  const counted = verdict === "ok" ? 1 : 0;
+  const r = await env.DB.prepare("INSERT INTO reports (item, uid, why, created, counted, verdict) VALUES (?, ?, ?, ?, ?, ?) ON CONFLICT DO NOTHING")
+    .bind(item.id, uid, why, now, counted, verdict).run();
   if (!r.meta.changes) fail(409, "same", "이미 신고했습니다.");
-  const n = (await env.DB.prepare("SELECT COUNT(*) AS n FROM reports WHERE item = ?").bind(item.id).first()).n;
+  const n = (await env.DB.prepare("SELECT COUNT(*) AS n FROM reports WHERE item = ? AND counted = 1").bind(item.id).first()).n;
   let hidden = !!item.hidden;
-  if (n >= REPORT_HIDE && !item.hidden) {   // 3명째 = 그 자리에서 바로 가린다(봇을 기다리지 않음)
+  if (counted && n >= REPORT_HIDE && !item.hidden && !item.guard) {   // 3명째 = 그 자리에서 바로 가린다(봇을 기다리지 않음)
     await env.DB.prepare("UPDATE items SET hidden = 1 WHERE id = ?").bind(item.id).run();
     await refresh(env, await postOf(env, item));
     hidden = true;
@@ -392,7 +417,7 @@ async function removeItem(env, uid, b, admin) {
 
 async function setProfile(env, uid, now, b) {
   const u = (await userRow(env, uid)) || {};
-  const st = [env.DB.prepare("INSERT INTO users (uid) VALUES (?) ON CONFLICT(uid) DO NOTHING").bind(uid)];
+  const st = [env.DB.prepare("INSERT INTO users (uid, joined) VALUES (?, ?) ON CONFLICT(uid) DO NOTHING").bind(uid, now)];
   let nick = u.nick || null;
   if (b.nick !== undefined && b.nick !== u.nick) {
     nick = typeof b.nick === "string" ? b.nick.trim() : "";
@@ -509,12 +534,22 @@ async function admin(env, req, path, now) {
   if (path === "/v1/admin/restore" || path === "/v1/admin/hide") {
     const item = await env.DB.prepare("SELECT * FROM items WHERE id = ?").bind(idOk(b.item)).first() || fail(404, "gone", "없는 글입니다.");
     const h = path === "/v1/admin/hide" ? 1 : 0;
-    await env.DB.batch([
-      env.DB.prepare("UPDATE items SET hidden = ? WHERE id = ?").bind(h, item.id),
-      ...(h ? [] : [env.DB.prepare("DELETE FROM reports WHERE item = ?").bind(item.id)]),   // 되살린 글은 신고를 비워 다시 셀 수 있게
-    ]);
+    // 되살리기(3-6절 ③ · ④) = 그 글은 보호(guard — 다시 자동으로 가리지 않음, 신고는 확인 목록만) +
+    // 셈에 들어갔던 신고자마다 허위 신고 1회(처음 되살릴 때만). 신고 기록은 지우지 않는다(헌법 제4조)
+    const st = [env.DB.prepare(h ? "UPDATE items SET hidden = 1 WHERE id = ?" : "UPDATE items SET hidden = 0, guard = 1 WHERE id = ?").bind(item.id)];
+    if (!h && !item.guard) st.push(env.DB.prepare("UPDATE users SET false_n = false_n + 1 WHERE uid IN (SELECT uid FROM reports WHERE item = ? AND counted = 1)").bind(item.id));
+    await env.DB.batch(st);
     await refresh(env, await postOf(env, item));
     return { item: item.id, hidden: !!h };
+  }
+  // 확인할 신고 = 셈에 넣지 않은 신고(아직 보이는 글만) — 운영 현황 `가려진 글` 옆
+  if (path === "/v1/admin/reports") {
+    const rows = (await env.DB.prepare(
+      `SELECT r.item, r.uid AS reporter, r.verdict, r.created AS reported, i.key, i.kind, i.uid, i.title, i.text, u.nick
+       FROM reports r JOIN items i ON i.id = r.item LEFT JOIN users u ON u.uid = i.uid
+       WHERE r.counted = 0 AND i.deleted = 0 AND i.hidden = 0 ORDER BY r.created DESC LIMIT 200`
+    ).all()).results;
+    return { items: rows };
   }
   // 제재 단계(운영원칙 3-2): warn = 경고 1회 · days = 기간 정지(기본 7일) · perm = 영구 정지 · off = 풀기. 옛 {on} 도 받는다
   if (path === "/v1/admin/ban") {

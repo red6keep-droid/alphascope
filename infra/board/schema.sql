@@ -21,7 +21,8 @@ CREATE TABLE IF NOT EXISTS items (
   replies   INTEGER NOT NULL DEFAULT 0,
   hidden    INTEGER NOT NULL DEFAULT 0, -- 신고 3명 · 운영자
   deleted   INTEGER NOT NULL DEFAULT 0,
-  edited    INTEGER                     -- 마지막으로 고친 때(ms) — 화면 `수정됨`
+  edited    INTEGER,                    -- 마지막으로 고친 때(ms) — 화면 `수정됨`
+  guard     INTEGER NOT NULL DEFAULT 0  -- 운영자가 되살린 글(11-30) = 다시 자동으로 가리지 않음, 신고는 확인 목록만
 );
 CREATE INDEX IF NOT EXISTS items_key_seq ON items (key, seq) WHERE kind = 'post';
 CREATE INDEX IF NOT EXISTS items_parent ON items (parent) WHERE kind = 'reply';
@@ -49,6 +50,8 @@ CREATE TABLE IF NOT EXISTS reports (
   uid     TEXT NOT NULL,
   why     TEXT NOT NULL,
   created INTEGER NOT NULL,
+  counted INTEGER NOT NULL DEFAULT 1,  -- 3명 자동 가림 셈에 넣었나(11-30 허위 신고 거르기, 기획 3-6절)
+  verdict TEXT,                        -- ok · guarded · false3 · new · no-post · daily
   PRIMARY KEY (item, uid)
 );
 
@@ -66,7 +69,11 @@ CREATE TABLE IF NOT EXISTS users (
   ban_until INTEGER NOT NULL DEFAULT 0, -- 기간 정지 끝(ms)
   warns   INTEGER NOT NULL DEFAULT 0,   -- 경고 수
   ava     TEXT,                         -- 프로필 그림(a01~a12 · p · f · g, 11-29)
-  role    TEXT                          -- 'char' = 캐릭터 10명(uid char-01~10, 11-30) · 그 밖 = 회원
+  role    TEXT,                         -- 'char' = 캐릭터 10명(uid char-01~10, 11-30) · 그 밖 = 회원
+  joined  INTEGER,                      -- 처음 온 때(ms, 11-30) — 신고 자격 7일. 비면 옛 회원 = 자격 있음
+  pday    INTEGER NOT NULL DEFAULT 0,
+  pn      INTEGER NOT NULL DEFAULT 0,   -- 그날 신고 수(5번까지 셈에 넣음)
+  false_n INTEGER NOT NULL DEFAULT 0    -- 허위 신고 기록(운영자가 되살린 글의 신고, 3회면 셈에서 뺌)
 );
 
 CREATE TABLE IF NOT EXISTS nicks (
