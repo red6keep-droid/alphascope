@@ -1,6 +1,6 @@
-name: Character Comments (비공개 관찰)
+name: Character Comments (올림 · 하루 5개)
 
-# 댓글 캐릭터 글 — 비공개 관찰 기간(1 ~ 2주). 글을 만들고 검사만 하고 올리지 않는다(--send 없음).
+# 댓글 캐릭터 글 — 12-01: 올림(--send) · 하루 5개(characters.json limits.per_day_public_start, 때마다 나눔). 관찰 파일(dryrun/날짜.md)도 그대로 남긴다.
 # 기존 실행이 끝나면 이어서 돈다(새 정기 시각 0, 리포트 · 시황 실행 안에 끼우지 않아 실패해도 발행에 영향 없음):
 #   간단 종목 자료(미국 아침 · 한국 오후) 끝 → us · kr 때, 증시 시황 해설 저녁 편(20시 이후 끝) → evening 때.
 # 결과 = 비공개 상태 저장소 alphascope-state 의 characters-state 브랜치(기록 jsonl · 상태 json · dryrun/날짜.md), 덧붙이기(이력 남김).
@@ -30,6 +30,7 @@ env:
   GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
   GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
   NVIDIA_API_KEY: ${{ secrets.NVIDIA_API_KEY }}
+  BOARD_ADMIN_KEY: ${{ secrets.BOARD_ADMIN_KEY }}   # 올리기(댓글 서버 운영 키)
   PYTHONUNBUFFERED: '1'
 
 jobs:
@@ -88,12 +89,12 @@ jobs:
           for f in characters_log.jsonl characters_state.json; do [ -f "/tmp/cs/$f" ] && cp "/tmp/cs/$f" experiments/comments/output/; done
           true
 
-      - name: Write (dry-run, 올리지 않음)
+      - name: Write · 올림
         if: steps.slot.outputs.slot != ''
         run: |
           D=$(TZ=Asia/Seoul date +%F)
           mkdir -p /tmp/cs/dryrun
-          python experiments/comments/characters.py --slot "${{ steps.slot.outputs.slot }}" --out "/tmp/cs/dryrun/$D.md"
+          python experiments/comments/characters.py --slot "${{ steps.slot.outputs.slot }}" --send --out "/tmp/cs/dryrun/$D.md"
 
       - name: Save state (characters-state, 이력 남김)
         if: always() && steps.slot.outputs.slot != ''

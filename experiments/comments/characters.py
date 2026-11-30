@@ -403,7 +403,9 @@ def main():
         chosen = chosen[:a.max]
     if a.send:
         sent_today = sum(1 for x in log if x.get("day") == today and x.get("sent"))
-        chosen = chosen[:max(0, card["limits"]["per_day_public_start"] - sent_today)]   # 공개 시작 = 하루 5개(기획 4절)
+        cap = card["limits"]["per_day_public_start"]   # 공개 시작 = 하루 5개(기획 4절)
+        share = {"us": 2, "kr": 2, "evening": cap}.get(a.slot, cap)   # 아침 미국 2 · 오후 한국 2 · 저녁 = 남은 것 전부 — 첫 때가 하루 몫을 다 쓰지 않게
+        chosen = chosen[:max(0, min(share, cap - sent_today))]
     print(f"[characters] {a.slot} · {md(D.day)} {MOOD_KO[D.mood]}{' · 이벤트' if event else ''} · 자리 {len(P)} · 쓸 글 {len(chosen)}")
     for p in P:
         print(f"    자리 {p['key']} · {p['n']}개{' (이벤트)' if p['event'] else ''}")
