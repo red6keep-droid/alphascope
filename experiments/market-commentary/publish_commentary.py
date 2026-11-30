@@ -12,6 +12,7 @@
 
 멈추는 규칙:
 - 글이 없거나 status 가 ready 가 아니면(draft-test · skip) 조용히 끝 (exit 0, 수집기가 skip 이유를 남긴다).
+- 일요일 아침 편은 없다(no_edition) — 토요일 미국장이 없어 묶음 파일을 만들지 않는다. 조용히 끝, 빠진 편 메우기도 보지 않는다.
 - 발행 시각이 한참 지난 글은 내지 않는다(아침 12:00 · 저녁 23:59 KST 뒤) — 늦은 예비 실행이 지난 글을 뒤늦게 내지 않게(11-19 수집기 24절).
 - 검사에 걸리면 내지 않고 exit 1 (워크플로가 Slack 으로 알린다) — 독자가 먼저 보지 않게.
 - 배너는 실패해도 글은 나간다(banner.py 가 기본 배너로 대신, 그것도 실패하면 배너 없이).
@@ -96,6 +97,17 @@ def _num(s):
     return float(s.replace(",", ""))
 
 
+def no_edition(day, slot):
+    """그 편이 원래 없는 날이면 이유, 아니면 None.
+    일요일 아침 편 = 토요일 미국장이 없어 묶음 파일(briefing/{날짜}-am.json)을 만들지 않는다 — build_briefing 은 화~토 아침
+    미국 리포트 실행과 토요일 실행의 월요일 묶음(Q18)만 만든다. 미국 휴장 다음 날 아침(11-27)은 묶음이 있어 여기에 넣지 않는다.
+    수집기는 일요일 아침에도 글을 ready 로 써서, 11-29 am 이 검사(묶음 파일 없음)에 걸리고 빠진 편 메우기가 실행마다 다시 불러
+    Slack 실패 알림이 7번 갔다(11-29~30)."""
+    if slot == "am" and datetime.date.fromisoformat(day).weekday() == 6:
+        return "일요일 아침 편 — 토요일 미국장이 없어 묶음 파일이 없는 날"
+    return None
+
+
 def check(col, briefing, day, slot):
     """문제 목록(빈 목록 = 통과). 숫자는 묶음에 있는 것만 대조한다(Q9) — 지수 줄 · 업종 표."""
     bad = []
@@ -152,6 +164,9 @@ def stage_prepare(a):
         if os.path.isfile(p):
             os.remove(p)
 
+    if no_edition(day, slot) and not a.column_json:
+        log(f"{key} — {no_edition(day, slot)}, 내지 않음")
+        return 0
     if not a.column_json and os.environ.get("IS_SCHEDULED") == "true":   # 정시 · 예비 실행만 — 사람이 손으로 돌릴 땐 시각 상관없이 준비
         h, mi = LATE[slot]
         # 그 편 날짜의 마감 시각과 비교 — 자정을 넘겨 온 예비(11-19 저녁 예비가 11-20 05:53)도 막는다
@@ -329,6 +344,9 @@ def stage_missing(a):
     found = None
     for day, slot in previous_editions(a.date, a.slot):
         key = f"{day}-{slot}"
+        if no_edition(day, slot):
+            log(f"{key} — {no_edition(day, slot)}, 메울 것 없음")
+            continue
         col = read_column(key)
         if not col or col.get("status") != "ready":
             log(f"{key} — 수집기 글 없음 · ready 아님, 메울 것 없음")
