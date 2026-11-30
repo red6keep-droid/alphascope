@@ -422,6 +422,7 @@
     }
     var hk = headKind(key);
     if (hk) { ctx.head = ctx.title; ctx.title = hk; headSave(key, hk); }
+    if (/^stock-/.test(key)) etfSave(key);
     ctx.list = pageUrl({ k: key, t: ctx.title, u: ctx.src, i: ctx.img, h: ctx.head });
     qa('section.comments[data-post-id]').forEach(function (s) { s.hidden = true; });   // 옛 댓글 칸(Firebase)
     var old = q('.post-nav-cm', nav); if (old) old.parentNode.removeChild(old);
@@ -546,11 +547,35 @@
     return '<span class="cc-px-c" style="color:' + (up ? C_UP : C_DN) + ';">' + (diff ? tri(up, px) : '') + num(Math.abs(diff), dec) + ' (' + Math.abs(diff / pc * 100).toFixed(2) + '%)</span>';
   }
   var STOCK_DAYS = 60;   // 종목 = 최근 60거래일 종가(목업 STOCK_DAYS)
-  function stockTop(sym) {
+  // ETF = 간단 종목 자료(853종목)에 없다 → ETF 페이지 봉차트 자료(data-candle 일봉)의 종가로 같은 그래프(11-30). 새 수집 0
+  function candleSeries(el) {
+    var j = JSON.parse(el.getAttribute('data-candle') || '{}'), b = (j.bars || []).slice(-STOCK_DAYS - 2);
+    return { px: b.map(function (r) { return +r[4]; }), days: b.map(function (r) { return r[0]; }), dec: j.dec };
+  }
+  function etfSave(key) {
+    var el = q('.post-body [data-candle]');
+    if (!el || !/-etf\.html$/.test(location.pathname)) return;
+    try { W.sessionStorage.setItem('nfb-bars:' + key, JSON.stringify(candleSeries(el))); } catch (e) { /* 못 맡기면 댓글 보기가 받아 옴 */ }
+  }
+  function etfSeries(sym, src) {
+    var s = null;
+    try { s = JSON.parse(W.sessionStorage.getItem('nfb-bars:stock-' + sym) || 'null'); } catch (e) { s = null; }
+    if (s && s.px && s.px.length > 2) return Promise.resolve(s);
+    var u = /-etf\.html$/.test(safePath(src) || '') ? safePath(src) : '/p/' + sym.toLowerCase() + '-etf.html';
+    return fetch(u, { credentials: 'same-origin' }).then(function (r) { return r.ok ? r.text() : ''; }).then(function (t) {
+      var el = t && q('.post-body [data-candle]', new DOMParser().parseFromString(t, 'text/html'));
+      if (!el) throw new Error('no etf');
+      return candleSeries(el);
+    });
+  }
+  function stockTop(sym, src) {
     return quickOf(sym).then(function (j) {
-      var px = j.px || [], dd = j.dd || [], kr = /^\d{6}$/.test(sym), dec = kr ? 0 : 2;
+      var px = j.px || [], dd = j.dd || [];
+      return { px: px, days: dd.length === px.length ? dd.map(function (o) { return dayAt(j.d0, o); }) : [] };
+    }).catch(function () { return etfSeries(sym, src); }).then(function (j) {
+      var px = j.px || [], kr = /^\d{6}$/.test(sym), dec = kr ? 0 : (j.dec != null ? j.dec : 2);
       if (px.length < 3) throw new Error('short');
-      var seg = px.slice(-STOCK_DAYS - 1), days = dd.slice(-STOCK_DAYS - 1).map(function (o) { return dayAt(j.d0, o); });
+      var seg = px.slice(-STOCK_DAYS - 1), days = (j.days || []).slice(-STOCK_DAYS - 1);
       var cs = seg.slice(1), n = cs.length, c = cs[n - 1], pc = px[px.length - 2];
       var d = { prev: seg[0], close: c, h: Math.max.apply(null, cs), l: Math.min.apply(null, cs), m: cs.map(function (x, k) { return Math.round(k * 390 / (n - 1)); }), c: cs };
       var dates = days.length === seg.length ? [md(days[1]), md(days[1 + Math.floor(n / 2)]), md(days[days.length - 1])] : null;
@@ -645,7 +670,7 @@
   }
   function defTop(ctx) {
     var box = D.createElement('div'), p = null, card = true, m;
-    if ((m = /^stock-(.+)$/.exec(ctx.key))) p = stockTop(m[1]);
+    if ((m = /^stock-(.+)$/.exec(ctx.key))) p = stockTop(m[1], ctx.src);
     else if ((m = /^kr-report-(\d{4}-\d{2}-\d{2})$/.exec(ctx.key))) p = reportTop(m[1]);
     else if (/^market-/.test(ctx.key) && ctx.img) {
       box.innerHTML = '<figure data-bleed="1" style="margin:0 -14px;"><img class="cc-banner" src="' + esc(ctx.img) + '" alt="AI 생성 이미지" width="900" height="374" style="display:block;width:100%;height:auto;border-radius:0;"></figure>';
