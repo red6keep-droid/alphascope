@@ -39,10 +39,11 @@ def ul(items):
     return f'<ul style="{UL}">' + "".join(f"<li>{i}</li>" for i in items) + "</ul>"
 
 
-def table(head, rows):
+def table(head, rows, px=None, lh=None):
     h = "".join(f'<th style="{TH}">{c}</th>' for c in head)
     b = "".join("<tr>" + "".join(f'<td style="{TD}">{c}</td>' for c in r) + "</tr>" for r in rows)
-    return (f'<div style="overflow-x:auto;margin:0 0 16px;"><table style="border-collapse:collapse;width:100%;font-size:{dk.NAME};line-height:{dk.LH_CARD};'
+    fs, fl = (f"{px}px", f"{lh}px") if px else (dk.NAME, dk.LH_CARD)
+    return (f'<div style="overflow-x:auto;margin:0 0 16px;"><table style="border-collapse:collapse;width:100%;font-size:{fs};line-height:{fl};'
             f'background:#fff;border:1px solid #E2E8F0;border-radius:8px;"><thead><tr>{h}</tr></thead><tbody>{b}</tbody></table></div>')
 
 
@@ -205,15 +206,29 @@ CHANGES = [("2026년 11월 30일", "1절 · 3절 문구를 쉽게 고쳤습니�
 
 PRIV_GAP = 48     # 번호 구획 사이 여백 — 기본 28 + 20
 DOT_PX, DOT_GAP = 3, 15   # 점 3px · 점과 글자 사이 15
+# 개인정보처리방침 1 · 2절(11-30 사용자): 본문보다 1 작게 — 문단 17/31 → 16/29 · 표 16/24 → 15/23(행간도 글자 비율대로)
+# 2절 점 줄: 점과 글자 사이 15 → 7 · 점 줄 사이 0 → 5
+PRIV_SM_PX, PRIV_SM_LH = ABOUT_PX - 1, 29
+PRIV_TB_PX, PRIV_TB_LH = 15, 23
+PRIV2_DOT_GAP, PRIV2_ITEM_GAP = DOT_GAP - 8, 5
 
 
-def _dots(items):
-    """개인정보처리방침 글머리표 — 3px 점 · 글자와 15 띄움(점은 첫 줄 가운데)."""
-    dot = (f'<span style="flex:none;width:{DOT_PX}px;height:{ABOUT_LH}px;display:flex;align-items:center;">'
+def _dots(items, px=ABOUT_PX, lh=ABOUT_LH, gap=DOT_GAP, item_gap=0):
+    """개인정보처리방침 글머리표 — 3px 점 · 글자와 gap 띄움(점은 첫 줄 가운데) · 점 줄 사이 item_gap."""
+    dot = (f'<span style="flex:none;width:{DOT_PX}px;height:{lh}px;display:flex;align-items:center;">'
            f'<span style="width:{DOT_PX}px;height:{DOT_PX}px;border-radius:50%;background:#333;"></span></span>')
-    return (f'<ul style="list-style:none;margin:0 0 16px;padding:0 0 0 {dk.ALIGN_PX}px;font-size:{ABOUT_PX}px;line-height:{ABOUT_LH}px;color:#333;word-break:keep-all;">'
-            + "".join(f'<li style="display:flex;align-items:flex-start;gap:{DOT_GAP}px;margin:0;padding:0;list-style:none;">{dot}<span style="flex:1;min-width:0;">{i}</span></li>' for i in items)
+    n = len(items)
+    return (f'<ul style="list-style:none;margin:0 0 16px;padding:0 0 0 {dk.ALIGN_PX}px;font-size:{px}px;line-height:{lh}px;color:#333;word-break:keep-all;">'
+            + "".join(f'<li style="display:flex;align-items:flex-start;gap:{gap}px;margin:0 0 {item_gap if k < n - 1 else 0}px;padding:0;list-style:none;">{dot}<span style="flex:1;min-width:0;">{i}</span></li>' for k, i in enumerate(items))
             + "</ul>")
+
+
+def _p_sm(t):
+    return f'<p style="{P}">{t}</p>'.replace(f"font-size:{ABOUT_PX}px;line-height:{ABOUT_LH}px;", f"font-size:{PRIV_SM_PX}px;line-height:{PRIV_SM_LH}px;", 1)
+
+
+def _ul2(items):
+    return _dots(items, PRIV_SM_PX, PRIV_SM_LH, PRIV2_DOT_GAP, PRIV2_ITEM_GAP)
 
 
 def _sections():
@@ -227,6 +242,7 @@ def _sections():
     return sec
 
 
+NO_TOP_LINE = '<style>.post-shell .post-nav,.post-shell.ends-text .post-nav{border-bottom:0 !important;}</style>'   # TOP 줄 아래 구분선 없음(테마 기본값 덮음)
 PRIVACY_BOARD = False   # 새 댓글(Cloudflare)을 모두에게 여는 날(테마 BOARD_ALL) True + EFFECTIVE · CHANGES 함께 — 그 전엔 목업(mock_privacy-board)만
 
 
@@ -248,8 +264,9 @@ def privacy(board=None):
         [["글만 읽을 때", "받는 정보 없음", "—"],
          ["Google 로그인(댓글을 쓸 때)", "Google 계정의 이름 · 프로필 사진 · 이메일 주소 · 계정 구분 번호", "댓글에 이름 · 사진 표시, 본인 댓글 지우기"],
          ["댓글을 쓸 때", "댓글 내용 · 쓴 시각", "댓글 표시 · 답글, 짧은 시간에 반복해 올리는 것 막기"],
-         ["이메일로 문의할 때", "보낸 사람 메일 주소 · 메일 내용", "답장, 요청 처리"]]
-    ) + p("이메일 주소는 Google 로그인에만 쓰고, 화면에 보이지 않으며 댓글과 함께 저장하지 않습니다. "
+         ["이메일로 문의할 때", "보낸 사람 메일 주소 · 메일 내용", "답장, 요청 처리"]],
+        PRIV_TB_PX, PRIV_TB_LH
+    ) + _p_sm("이메일 주소는 Google 로그인에만 쓰고, 화면에 보이지 않으며 댓글과 함께 저장하지 않습니다. "
           "댓글 작성자 이름 · 프로필 사진 · 댓글 내용은 <b>누구나 볼 수 있게 공개</b>됩니다.")
     # 3절 = 문장(11-30 확정). 맡기는 회사 이름 · 나라는 법이 적으라는 것 — AI 답글 사슬(llm_chain "comment")이 바뀌면 이름도 고친다
     sec3 = (p("댓글과 로그인 정보는 Google 에 저장합니다. 댓글에 답글을 만들 때는 댓글 내용과 글 제목만 AI 서비스에 보내고, 이름 · 사진 · 이메일은 보내지 않습니다. "
@@ -258,7 +275,7 @@ def privacy(board=None):
                 "정보는 댓글을 쓰거나 메일을 보내는 순간 인터넷으로 옮겨지고, 보관 기간은 2절과 같습니다.")
             + p("댓글을 쓰지 않으면 국외로 옮겨지는 정보가 없고, 글을 읽는 데는 제한이 없습니다. "
                 "문의 메일에 개인정보를 적고 싶지 않으면 댓글로 남겨도 됩니다."))
-    sec2 = ul([
+    sec2 = _ul2([
             "댓글과 작성자 이름 · 사진은 작성자가 지울 때까지 보관합니다. 댓글 옆 삭제 버튼으로 언제든 직접 지울 수 있습니다.",
             "로그인 정보를 지우고 싶으면 아래 연락처로 요청해 주세요. 확인 뒤 지체 없이 지웁니다.",
             "문의 메일은 답장과 요청 처리가 끝난 날부터 1년 동안 보관한 뒤 지웁니다. 같은 요청이 다시 올 때 확인하기 위해서입니다.",
@@ -275,10 +292,11 @@ def privacy(board=None):
              ["댓글을 쓸 때", "글 · 답글 내용 · 붙인 종목 · 쓴 시각 · 고치기 전 내용", "댓글 표시 · 답글, 짧은 시간에 반복해 올리는 것 막기, 신고 확인"],
              ["좋아요 · 싫어요 · 신고를 누를 때", "누른 글 · 누른 시각", "한 사람 한 번만 세기, 신고 처리"],
              ["토론 운영 원칙을 어겼을 때", "경고 · 정지 기록", "운영 원칙 적용"],
-             ["이메일로 문의할 때", "보낸 사람 메일 주소 · 메일 내용", "답장, 요청 처리"]]
-        ) + p("Google 계정의 이름 · 프로필 사진은 화면에 쓰지 않고 댓글 서버에 저장하지 않습니다. 이메일 주소는 로그인에만 쓰고 화면에 보이지 않습니다. "
+             ["이메일로 문의할 때", "보낸 사람 메일 주소 · 메일 내용", "답장, 요청 처리"]],
+            PRIV_TB_PX, PRIV_TB_LH
+        ) + _p_sm("Google 계정의 이름 · 프로필 사진은 화면에 쓰지 않고 댓글 서버에 저장하지 않습니다. 이메일 주소는 로그인에만 쓰고 화면에 보이지 않습니다. "
               "별명 · 소개 · 프로필 그림 · 댓글 내용은 <b>누구나 볼 수 있게 공개</b>됩니다. 누가 좋아요 · 싫어요 · 신고를 눌렀는지는 공개하지 않습니다.")
-        sec2 = ul([
+        sec2 = _ul2([
             "글과 답글은 작성자가 지울 때까지 보관합니다. 지우면 내용과 고치기 전 내용을 함께 지웁니다. 답글이 달린 글은 다른 사람의 답글을 지키려고 ‘삭제된 글입니다’ 자리만 남습니다.",
             "탈퇴하면 글 · 답글 · 별명 · 소개 · 프로필 그림 · 좋아요 · 싫어요 기록을 지웁니다.",
             "경고 · 정지 · 신고 기록과 계정 구분 번호는 다시 가입해 제재를 피하지 못하도록 탈퇴한 날부터 1년 동안 보관한 뒤 지웁니다.",
@@ -313,6 +331,7 @@ def privacy(board=None):
             + p('개인정보 침해 상담은 개인정보침해신고센터(국번 없이 118, <a href="https://privacy.kisa.or.kr" rel="nofollow noopener" target="_blank">privacy.kisa.or.kr</a>), '
                 '개인정보분쟁조정위원회(1833-6972, <a href="https://www.kopico.go.kr" rel="nofollow noopener" target="_blank">www.kopico.go.kr</a>)에서도 받을 수 있습니다.'))
         + sec("8. 방침이 바뀌면", p(f"내용이 바뀌면 이 페이지에 시행일과 함께 알립니다. 현재 시행일: {EFFECTIVE}.") + changes)
+        + NO_TOP_LINE
     )
 
 
