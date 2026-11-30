@@ -218,7 +218,7 @@ GRADE_OF = {ME: 0, "반도체곰": 2, "느긋한개미": 5, "신중한배당수�
 
 def grade_icon(g, w=18):
     """별명 옆 등급 아이콘 — 누르면 테마 툴팁 창(제목 = 숨은 등급 이름, 내용 = 몇 단계 · 오르는 법 한 줄)."""
-    tip = f"8단계 중 {g + 1}단계입니다.&#10;전망을 맞힐수록 올라갑니다. 자세한 내용은 등급 설명 화면에서 볼 수 있습니다."
+    tip = f"8단계 중 {g + 1}단계입니다.&#10;전망을 맞힐수록 올라갑니다. 자세한 내용은 라벨 설명 화면에서 볼 수 있습니다."
     return (f'<span class="mf-gi"><span class="gi-name">{GRADES[g]}</span>'
             f'<span data-tip="{tip}" tabindex="0" role="button" aria-label="{GRADES[g]} — 8단계 중 {g + 1}단계" class="gi-tap">{icon(g, w)}</span></span>')
 
@@ -241,7 +241,7 @@ def status(st):
 # 작은 종목 = 시가총액이 코스피 100위 선 아래(11-30 확정 — 캐릭터 대상과 같은 선) → 전망은 적지만 점수 · 등급 · 순위에 안 셈
 SMALL = {"네패스", "태웅"}
 SMALL_LINE = "시가총액이 작은 종목이라 점수에는 들어가지 않습니다"
-SMALL_WRITE = "시가총액이 작은 종목이라 점수 · 등급에는 들어가지 않습니다. 전망은 그대로 남고 맞음 · 틀림도 똑같이 가립니다."
+SMALL_WRITE = "시가총액이 작은 종목이라 점수 · 라벨에는 들어가지 않습니다. 전망은 그대로 남고 맞음 · 틀림도 똑같이 가립니다."
 
 
 def pts(n, st, tgt=""):
@@ -324,7 +324,7 @@ def frame(title, body, name, back=None):
 
 
 def name_file(n):
-    return {"모아 보기": "list", "전망을 연 화면": "open", "적기": "write", "내 기록": "mine", "등급 설명": "grade"}[n]
+    return {"모아 보기": "list", "전망을 연 화면": "open", "적기": "write", "내 기록": "mine", "라벨 설명": "grade"}[n]
 
 
 TAB_JS = """<script>(function(){
@@ -522,22 +522,27 @@ def grade_page():
     ladder = dk.ccard(rows, left=55)
     for i in range(8):
         ladder = ladder.replace(f"@@GI{i}@@", ladder_icon(i))
-    me_card = cards.question_card("내 등급은?", GRADES[g], "neutral", "#111",
+    me_card = cards.question_card("내 현재 상태는?", GRADES[g], "neutral", "#111",
                                   [(f"지금 {V(f'{score}점')}입니다. {GRADES[g + 1]}까지 {V(f'{10 - score}점')} 남았습니다.", "rich")], fold=False)
     # 답(등급 이름)은 한 줄로 — 질문이 짧아 질문 칸이 줄고 답 칸이 글자만큼 (320 폭 `작가 지망 / 생` 막음)
     me_card = me_card.replace("flex:0 0 65%;max-width:65%;min-width:0;", "flex:1 1 auto;min-width:0;", 1).replace("flex:1 1 0;min-width:0;text-align:right;white-space:normal;", "flex:none;text-align:right;white-space:nowrap;", 1)
     ex1 = dk.ccard([("과거 기록 10번 중 7번 있던 일을 맞히면", V("3점"), ""), ("과거 기록 10번 중 2번 있던 일을 맞히면", V("8점"), "")])
     ex2 = dk.ccard([("결과 200건일 때 흥행 감독이 되려면", V("21건"), "과거 기록대로였다면 맞았을 건수보다 더 맞힌 수", None, False, True)])
-    body = (f'<p data-seo-lead="1" style="{dk.SEO_LEAD}margin-bottom:{dk.LEAD_CARD_GAP}px;padding-left:{dk.ALIGN_PX}px;">'
-            '상상으로 쓴 이야기가 실제로 맞아 가면 사실의 기록, 다큐가 됩니다. 더 많이 맞히면 많은 사람이 찾는 영화가 됩니다. 그래서 등급 이름이 작가에서 다큐 감독, 흥행 감독으로 올라갑니다.</p>'
+    # 맨 위 그림(11-30 사용자 그림 · 강좌 장면 그림과 같은 꼴: 16:9 · 모서리 16 · 최대 480) + 제목 줄 아래 구분선 없음(뉴스 글 · 시황 글과 같은 방식)
+    hero = ('<style>body:has([data-label-hero]) .pr-sticky{border-bottom:0;margin-bottom:0;}</style>'
+            '<div data-label-hero="1" style="margin:4px 0 24px;"><img src="grade/hero_label.webp" '
+            'alt="상승이가 대본에 그린 상승 그래프가 실제 주가 그래프와 맞아 기뻐하고, 하락이가 그 순간을 카메라로 찍는 그림" width="480" height="270" '
+            'style="display:block;width:100%;max-width:480px;height:auto;aspect-ratio:16/9;object-fit:cover;margin:0 auto;border-radius:16px;"></div>')
+    body = (hero + f'<p data-seo-lead="1" style="{dk.SEO_LEAD}margin-bottom:{dk.LEAD_CARD_GAP}px;padding-left:{dk.ALIGN_PX}px;">'
+            '상상으로 쓴 이야기가 실제로 맞아 가면 사실의 기록, 다큐가 됩니다. 더 많이 맞히면 많은 사람이 찾는 영화가 됩니다. 그래서 라벨 이름이 작가에서 다큐 감독, 흥행 감독으로 올라갑니다.</p>'
             + me_card
-            + dk.align_titles(dk.sub_label("등급 8단계")) + ladder
+            + dk.align_titles(dk.sub_label("라벨 8단계")) + ladder
             + dk.align_titles(dk.sub_label("점수 받는 법"))
             + body_p("전망을 맞히면 1점을 받고, 과거 기록에 드물던 일일수록 점수가 더 붙습니다.") + ex1
             + dk.align_titles(dk.sub_label("전문 다큐 감독부터 오르는 법"))
             + body_p("점수가 아니라, 과거 기록보다 얼마나 더 맞혔는지로 오릅니다. 아무렇게나 적어서는 닿기 어려운 기록이어야 합니다.") + ex2
-            + f'<p style="margin:14px 0 0;{dk.GUIDE_IND}font-size:{dk.TINY};line-height:{dk.LH_TINY};color:{dk.NOTE};">틀려도 점수는 깎이지 않고, 한번 오른 등급은 내려가지 않습니다.</p>')
-    frame("등급", body, "등급 설명", back="mock_myfc_mine.html")
+            + f'<p style="margin:14px 0 0;{dk.GUIDE_IND}font-size:{dk.TINY};line-height:{dk.LH_TINY};color:{dk.NOTE};">틀려도 점수는 깎이지 않고, 한번 오른 라벨은 내려가지 않습니다.</p>')
+    frame("라벨 설명", body, "라벨 설명", back="mock_myfc_mine.html")
 
 
 if __name__ == "__main__":
