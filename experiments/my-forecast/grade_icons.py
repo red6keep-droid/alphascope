@@ -4,7 +4,7 @@
   1 구겨진 원고 · 2 첫 책 · 3 돋보기 캠코더 · 4 헤드라이트 잠수 헬멧(ref/grade_icons_456.webp) — 멈춤
   5 박수 치는 두 손(효과선이 따로 g5_fx — 손이 짝 맞부딪히고 선이 퍼짐) · 6 전구 둘린 극장 간판(빛이 쓸고 지나감 · 전구가 반짝임)
   7 시사회 서치라이트(빛이 숨쉼)
-  8 거장 = 따로 만든 한 장(ref/grade_master.webp) — 메가폰 · 슬레이트 문장 + 필름 은하 + 큰 별. 다른 등급보다 1.35배 크고,
+  8 거장 = 따로 만든 한 장(ref/grade_master.webp, 투명 배경) — 메가폰 · 슬레이트 문장 + 필름 은하 + 큰 별. 다른 등급보다 1.35배 크고,
     뒤에서 빛무리가 돌고 · 빛줄기가 몇 초마다 쓸고 지나가고 · 둘레 별(g8_fx)이 반짝인다
 움직임 줄이기 설정(prefers-reduced-motion)이면 모두 멈춘다. 왕관 · 금색 없음(캐릭터 표시와 안 겹치게).
 """
@@ -30,8 +30,7 @@ GRADE_ICON_CSS = """
 .gi-8{overflow:visible;}
 .gi-8 .gi-aura{position:absolute;inset:-14%;border-radius:50%;background:conic-gradient(from 0deg,#7C3AED,#DB2777,#06B6D4,#7C3AED);filter:blur(4px);opacity:.55;animation:giSpin 6s linear infinite;}
 @keyframes giSpin{to{transform:rotate(360deg)}}
-.gi-8 .gi-base{position:relative;border-radius:50%;}
-.gi-8 .gi-sheen{border-radius:50%;}
+.gi-8 .gi-base{position:relative;}
 .gi-8 .gi-fx{animation:giTw 1.8s ease-in-out infinite;}
 @keyframes giTw{0%,100%{opacity:.35;transform:scale(.96)}50%{opacity:1;transform:scale(1.04)}}
 @media (prefers-reduced-motion:reduce){.gi img,.gi-aura,.gi-sheen{animation:none !important;}}

@@ -122,29 +122,16 @@ def mask_keep(img, pts, keep):
 
 
 def one(src, n):
-    """그림 한 장 = 등급 n 하나. 가장 큰 덩어리 = 몸통(_base), 둘레에 떨어진 별 · 반짝이 = 조각(_fx)."""
+    """그림 한 장 = 등급 n 하나(투명 배경 그림). 가장 큰 덩어리 = 몸통(_base), 둘레에 떨어진 별 · 반짝이 = 조각(_fx).
+    투명 배경이 아니면(흰 바탕) 흰 바탕을 지우고 같은 일을 한다."""
     os.makedirs(OUT_DIR, exist_ok=True)
-    cell = unwhite(Image.open(src).convert("RGB"))
+    im = Image.open(src)
+    cell = im.convert("RGBA") if im.mode in ("RGBA", "LA", "P") and im.convert("RGBA").getchannel("A").getextrema()[0] < 255 else unwhite(im.convert("RGB"))
     box = cell.getbbox()
     gs = parts(cell)
-    # 몸통 = 흰 바탕을 지우지 않고 둥글게 가장자리만 흐리게 — 가운데 흰 별이 바탕과 붙어 있어 지우면 별이 사라진다(블로그 바탕도 흰색)
-    src_img = Image.open(src).convert("RGB")
-    w, h = src_img.size
-    side = min(w, h)
-    sq = src_img.crop(((w - side) // 2, (h - side) // 2, (w + side) // 2, (h + side) // 2)).convert("RGBA")
-    mask = Image.new("L", (side, side))
-    mp = mask.load()
-    c = side / 2
-    for y in range(side):
-        for x in range(side):
-            d = ((x - c) ** 2 + (y - c) ** 2) ** 0.5 / side   # 0 = 가운데 · 0.5 = 가장자리
-            mp[x, y] = 255 if d <= 0.40 else 0 if d >= 0.49 else int(255 * (0.49 - d) / 0.09)
-    sq.putalpha(mask)
-    sq.resize((OUT_ONE, OUT_ONE), Image.LANCZOS).save(os.path.join(OUT_DIR, f"g{n}_base.png"))
-    sq.resize((OUT_ONE, OUT_ONE), Image.LANCZOS).save(os.path.join(OUT_DIR, f"g{n}.png"))
-    box = (0, 0, side, side) if w == h else box
-    fx = mask_keep(cell, [pt for g in gs[1:] for pt in g], True)
-    fx.crop(((w - side) // 2, (h - side) // 2, (w + side) // 2, (h + side) // 2)).resize((OUT_ONE, OUT_ONE), Image.LANCZOS).save(os.path.join(OUT_DIR, f"g{n}_fx.png"))
+    square(cell, box, OUT_ONE).save(os.path.join(OUT_DIR, f"g{n}.png"))
+    square(mask_keep(cell, gs[0], True), box, OUT_ONE).save(os.path.join(OUT_DIR, f"g{n}_base.png"))
+    square(mask_keep(cell, [pt for g in gs[1:] for pt in g], True), box, OUT_ONE).save(os.path.join(OUT_DIR, f"g{n}_fx.png"))
     print(f"g{n}: 덩어리 {len(gs)}개 — 몸통 {len(gs[0])}점 · 조각 {sum(len(g) for g in gs[1:])}점 · {box}")
 
 
