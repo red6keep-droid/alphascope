@@ -576,7 +576,7 @@
       return '<span class="day-mark" style="' + hx + 'top:' + f1(y) + '%;transform:translate(' + tx + ',' + ty + ');color:' + col + ';"><span class="k">' + kind + '</span> ' + num(val, dec) + '</span>';
     }
     var body = svg + mark(top, '최고', C_UP, d.h) + mark(bot, '최저', C_DN, d.l);
-    if (!dates) return '<div class="day-chart" role="img" aria-label="KOSPI 하루 그래프">' + body + '</div>';
+    if (!dates) return '<div class="day-chart" role="img" aria-label="' + (d.sym === '^GSPC' ? 'S&amp;P 500' : 'KOSPI') + ' 하루 그래프">' + body + '</div>';
     return '<div class="day-chart" role="img" aria-label="최근 3개월 종가 그래프"><div style="position:relative;">' + body + '</div>'
       + '<div class="cc-days">' + dates.map(function (t) { return '<span>' + t + '</span>'; }).join('') + '</div></div>';
   }
@@ -641,6 +641,14 @@
         return '';
       });
     });
+  }
+  function usReportTop(slug) {   // 미국 증시 리포트 = 홈 미국 카드(cards/report.json) 하루 그래프 — 카드 글 주소가 이 글일 때만(지난 글은 그날 장중 자료가 없어 빈칸)
+    return getAny([GHP + 'cards/report.json?v=' + Math.floor(Date.now() / 6e5)]).then(function (j) {
+      var d = j && j.intraday;
+      if (!d || !d.c || d.c.length < 20 || String(j.url || '').indexOf(slug + '.html') < 0) return '';
+      return '<div class="cc-px cc-px-one"><b>S&amp;P 500</b> <span>' + num(+d.close, 2) + '</span> ' + chgSpan(+d.close, +d.prev, 2, 14) + '</div>'
+        + '<div class="cc-chart">' + dayChart(d, 2, null, 'dc-cpage') + '</div>';
+    }).catch(function () { return ''; });
   }
   // 맨 위 = 원래 페이지 머리 그대로(11-30 사용자 A안 — 목업 issue_head · forecast_head · 기사 머리와 같게).
   // 원래 페이지에서 `댓글` 을 누를 때 잘라 이 탭에 맡겨 두고(sessionStorage), 없으면(주소로 바로 온 때) 원래 페이지를 한 번 받아 같은 자리에서 자른다.
@@ -716,6 +724,7 @@
     var box = D.createElement('div'), p = null, card = true, m;
     if ((m = /^stock-(.+)$/.exec(ctx.key))) p = stockTop(m[1], ctx.src);
     else if ((m = /^kr-report-(\d{4}-\d{2}-\d{2})$/.exec(ctx.key))) p = reportTop(m[1]);
+    else if ((m = /^post-(us-stock-market-report-\d{4}-\d{2}-\d{2})$/.exec(ctx.key))) p = usReportTop(m[1]);   // 12-01 — 미국 리포트도 홈 카드 하루 그래프
     else if (/^market-/.test(ctx.key) && ctx.img) {
       box.innerHTML = '<figure data-bleed="1" style="margin:0 -14px;"><img class="cc-banner" src="' + esc(ctx.img) + '" alt="AI 생성 이미지" width="900" height="374" style="display:block;width:100%;height:auto;border-radius:0;"></figure>';
       return { node: box, card: true };

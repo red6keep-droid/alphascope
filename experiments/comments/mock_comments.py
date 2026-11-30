@@ -474,7 +474,7 @@ CSS = """<style>
 .cv-prof-tabs{margin:20px 0 0;padding-left:13px;}   /* 탭 들여쓰기 = 프로필 그림 탭(.cv-ava-tabs)과 같게(11-30 사용자) */
 .cv-mine-ptitle{display:block;margin:7px 0 0;font-size:14px;line-height:20px;color:#6B7280;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}   /* 내 댓글 = 어느 글에 단 것인지 원래 글 제목(회색 한 줄) */
 .cv-mine-r .cv-mine-text{margin-top:4px;}
-.cv-empty{display:block;margin:4px 0 0;}   /* 빈 칸 안내 = 확정된 댓글 0 카드(손 흔드는 하락이)와 같은 꼴 */
+.cv-empty{display:block;margin:4px 0 0;}.cc-card.cv-empty{border:0 !important;box-shadow:none !important;}   /* 12-01 사용자: 댓글 화면 빈 칸 안내도 외곽선 · 그림자 없음(내 프로필과 같게) */   /* 빈 칸 안내 = 확정된 댓글 0 카드(손 흔드는 하락이)와 같은 꼴 */
 [data-ppanel] .cv-empty{margin:24px 0 0;border:0;box-shadow:none;}   /* 내 프로필 빈 칸 안내 = 카드 외곽선 · 그림자 없음(11-30 사용자) */
 .cv-loading{display:flex;justify-content:center;padding:56px 0;}   /* 불러오는 중 = 블로그 이동 표시(#nav-veil)와 같은 흰 원 + 로고 + 도는 줄, 화면을 덮지 않고 제목 줄 아래 */
 .cv-loading span{position:relative;display:flex;align-items:center;justify-content:center;width:56px;height:56px;border-radius:50%;background:#fff;box-shadow:0 2px 10px rgba(0,0,0,.14),0 0 0 1px rgba(0,0,0,.04);}
@@ -1437,6 +1437,7 @@ DAY2_CMTS = [   # 그제(11.25) 시황 글 댓글 예시
 REPORT_TOTAL, STORY_TOTAL, ISSUE_TOTAL, FORECAST_TOTAL = 148, 263, 512, 137   # 목업 댓글 수 = 세 자리
 TITLES.update({
     "mock_comments_page-report.html": "댓글 화면 — KOSPI 한 줄 · 홈 카드 하루 그래프 · 댓글 목록 · 쓰기 (한국 증시 리포트에서)",
+    "mock_comments_page-report-us.html": "댓글 화면 — S&P 500 한 줄 · 홈 카드 하루 그래프 · 댓글 0 안내 (미국 증시 리포트에서)",
     "mock_comments_cards.html": "글 아래 댓글 카드 — 2개 이상 = 좌우로 밀기 · 점 · 댓글 더 보기 (종목 페이지)",
     "mock_comments_card-one.html": "글 아래 댓글 카드 — 1개 = 카드 하나 · NEW (시황 글)",
     "mock_comments_cards-empty.html": "글 아래 댓글 카드 — 댓글 0 = 손 흔드는 하락이 · 첫 댓글을 남겨 보세요 (종목 페이지)",
@@ -1617,7 +1618,8 @@ def stock_chart(src, sub, won, one=False):
     return price_head(d["name"], sub, bars, d.get("dec", 0), won, one) + f'<div class="cc-chart">{cc.card(d["name"], bars, d.get("dec", 0), title="")}</div>' + cc.SCRIPT   # SCRIPT 는 한 번만 돈다(종목 페이지에 이미 있어도 됨)
 
 
-KOSPI_DAY = os.path.join(HERE, "..", "market-commentary", "static", "sample_cards", "kr-report.json")   # 홈 한국 증시 카드 하루 그래프 예시 자료
+KOSPI_DAY = os.path.join(HERE, "..", "market-commentary", "static", "sample_cards", "kr-report.json")
+SPX_DAY = os.path.join(HERE, "ref", "spx_day.json")   # 홈 미국 증시 카드(cards/report.json) 하루 그래프 사본 — 12-01   # 홈 한국 증시 카드 하루 그래프 예시 자료
 
 
 def day_chart(d, dec=2, dates=None):
@@ -1668,15 +1670,16 @@ def day_chart(d, dec=2, dates=None):
             f'<div class="cc-days">{row}</div></div>')
 
 
-def report_top():
-    """리포트 댓글 화면 맨 위 = `KOSPI 종가 ▲등락 (%)` 한 줄 + 홈 카드 하루 그래프. 값은 둘 다 같은 하루 자료(전날 종가 · 종가)."""
-    d = json.load(open(KOSPI_DAY, encoding="utf-8"))["intraday"]
+def report_top(us=False):
+    """리포트 댓글 화면 맨 위 = `KOSPI 종가 ▲등락 (%)` 한 줄 + 홈 카드 하루 그래프. 값은 둘 다 같은 하루 자료(전날 종가 · 종가).
+    us = 미국 증시 리포트(12-01) — `S&P 500` 한 줄 + 홈 미국 카드 하루 그래프, 같은 꼴."""
+    d = json.load(open(SPX_DAY if us else KOSPI_DAY, encoding="utf-8"))["intraday"]
     c, pc = float(d["close"]), float(d["prev"])
     diff = c - pc
     up = diff >= 0
     chg = (f'<span class="cc-px-c" style="color:{dk.UP if up else dk.DOWN};">{dk.tri_span(up, 14) if diff else ""}'
            f'{abs(diff):,.2f} ({abs(diff) / pc * 100:.2f}%)</span>')
-    return f'<div class="cc-px cc-px-one"><b>KOSPI</b> <span>{c:,.2f}</span> {chg}</div><div class="cc-chart">{day_chart(d)}</div>'
+    return f'<div class="cc-px cc-px-one"><b>{"S&amp;P 500" if us else "KOSPI"}</b> <span>{c:,.2f}</span> {chg}</div><div class="cc-chart">{day_chart(d)}</div>'
 
 
 def _chg(v):
@@ -1802,6 +1805,8 @@ def top(kind):
         return stock_day(STOCK_REAL, "000660 코스피")
     if kind == "report":
         return report_top()
+    if kind == "report-us":
+        return report_top(us=True)
     if kind == "issue":
         return issue_top()
     if kind == "forecast":
@@ -2036,6 +2041,8 @@ def main():
              page=("SK하이닉스", "mock_comments_cards.html", "stock"))
     build_cc("mock_comments_page-report.html", BASE, REPORT_CMTS, REPORT_TOTAL, "mock_comments_page-report.html",
              page=("11.27 한국 증시 리포트", "../../kr-market-report/output/kr_report_mock.html", "report"))
+    build_cc("mock_comments_page-report-us.html", BASE, [], 0, "mock_comments_page-report-us.html",
+             page=("11.28 미국 증시 리포트", "mock_comments_card-one.html", "report-us"))   # 12-01 — 미국 리포트도 홈 카드 하루 그래프(S&P 500), 댓글 0 = 외곽선 없는 안내
     few = [(None, STORY_CMTS), ("11.26 증시 시황", YDAY_CMTS), ("11.25 증시 시황", DAY2_CMTS)]   # 오늘 5개뿐인 날
     build_cc("mock_comments_page-days-few.html", BASE, STORY_CMTS, len(STORY_CMTS), "mock_comments_page-days-few.html",
              page=("11.27 증시 시황", "mock_comments_card-one.html", "story"), more_html=days_more(few, len(STORY_CMTS)))
