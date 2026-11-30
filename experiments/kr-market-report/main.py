@@ -468,7 +468,7 @@ def _kr_articles(d):
     """한국 기사 → news_pick.build extra:
     사실 기사(보도 2곳 이상) = kind fact — 팝업 = 사실 줄(끝에 작은 회색 출처), 원문 보기 없음, 점수 `보도 n곳` · 방향은 막대에 함께 센다.
     언론사 기사 제목 · 원문 링크(옛 kind head 제목 묶음)는 싣지 않는다 ( — 소개 페이지 문장과 같게.
-    1곳만 보도한 사건 = 단독도 함께 빠진다). 사실이 한 줄뿐인 사건도 묶지 않고 한 사건 한 줄 — 묶으면 큰 사건이 다른 사건 밑에 묻힌다(11-25 시험: 젠슨 황 복귀가 4건 묶음의 한 줄). AI 0."""
+    1곳만 보도한 사건 = 단독도 함께 빠진다). 사실이 한 줄뿐인 사건은 같은 사건 묶기 뒤 분야 묶음(news_pick.bundle_thin_facts — 미국 · 홈과 같은 한 줄짜리 묶음 규칙, 대표 = 보도 많은 사건). AI 0."""
     if not d:
         return [], {}
     import hashlib
@@ -514,6 +514,51 @@ def _facts_sections():
         return ""
 
 
+POST_SAME = 0.2   # Newfact 글과 같은 사건 = 두 글자 조각 겹침(짧은 쪽 기준) 0.2 이상 — 한국 홈 krTidy 와 같은 값(11-30 자료: 같은 사건 0.23 ~ 0.39, 엉뚱한 짝 0.11 아래)
+
+
+def _bigrams(s):
+    s = re.sub(r"[^0-9A-Za-z가-힣]", "", re.sub(r"\[[^\]]*\]|\([^)]*\)", "", str(s or "")))
+    return {s[i:i + 2] for i in range(len(s) - 1)}
+
+
+def _drop_post_dupes(posts, media, articles):
+    """Newfact 글과 같은 사건인 방송 · 사실 줄을 뺀다 — 한국 홈 krTidy ② 와 같은 규칙(글 주소 열쇠 facts.post 가 안 맞을 때의 예비, AI 0).
+    같은 사건 = 제목끼리 두 글자 조각 1/3 이상 겹침, 글과는 제목 + 요약(팝업 줄까지) 전체가 POST_SAME 이상. 이어진 겹침(사실 ↔ 방송 ↔ 글)도 한 사건으로 본다."""
+    if not posts:
+        return media, articles
+    rows = ([("p", p, p.get("title") or "", f"{p.get('title') or ''} {p.get('summary') or ''}") for p in posts]
+            + [("m", x, str(x.get("topic") or ""), " ".join([str(x.get("topic") or "")] + [str(l) for l in x.get("lines") or []])) for x in media]
+            + [("a", x, x["text"], " ".join([x["text"], x.get("detail") or ""] + [_line_text(l) for l in x.get("lines") or []])) for x in articles])
+    gt, gx = [_bigrams(r[2]) for r in rows], [_bigrams(r[3]) for r in rows]
+    sim = lambda a, b: len(a & b) / min(len(a), len(b)) if a and b else 0  # noqa: E731
+    up = list(range(len(rows)))
+
+    def root(k):
+        while up[k] != k:
+            up[k] = up[up[k]]
+            k = up[k]
+        return k
+    for i in range(len(rows)):
+        for j in range(i + 1, len(rows)):
+            pi, pj = rows[i][0] == "p", rows[j][0] == "p"
+            if pi and pj:
+                continue
+            if (sim(gx[i], gx[j]) >= POST_SAME) if (pi or pj) else (sim(gt[i], gt[j]) >= 1 / 3):
+                up[root(j)] = root(i)
+    with_post = {root(i) for i, r in enumerate(rows) if r[0] == "p"}
+    drop = {id(r[1]) for i, r in enumerate(rows) if r[0] != "p" and root(i) in with_post}
+    m2 = [x for x in media if id(x) not in drop]
+    a2 = [x for x in articles if id(x) not in drop]
+    if drop:
+        print(f"[kr-report] Newfact 글과 같은 사건 뺌 — 방송 {len(media) - len(m2)} · 사실 {len(articles) - len(a2)}")
+    return m2, a2
+
+
+def _line_text(ln):
+    return ln[0] if isinstance(ln, (tuple, list)) else str(ln or "")
+
+
 def news_section():
     """뉴스 탭 — 미국 증시 리포트 뉴스 탭과 같은 코드(render_html.news_tab · news_pick.build):
     분야 칩 → 방향 막대(오늘 · 최근 7일) → 주요 뉴스 5줄(같은 사건 `n곳`) → 칩별 목록 · 팝업(방송 요약 다섯 줄 · 관련 종목).
@@ -548,6 +593,7 @@ def news_section():
             if media:
                 break
         _home_news(media)
+        media_list, articles = _drop_post_dupes(posts, media, articles)   # 방향 막대(dirs)는 빼기 전 media 로 센다
         series, names = {}, {}
         for x in media:   # 관련 종목 = 그날 한국 등락 (팝업 · 주요 뉴스 점수 `관련 자산 움직임`)
             for t in x.get("tickers") or []:
@@ -557,7 +603,7 @@ def news_section():
         for c in art_codes:   # 한국 기사 관련 종목 = 종목 코드 그대로
             if c in KR_PRICES:
                 names[c], series[c] = KR_PRICES[c][0], {"ret_1d": KR_PRICES[c][1]}
-        built = NP.build({"news": []}, {"series": series}, media, summarize=False, prev=_prev_run_kst(),
+        built = NP.build({"news": []}, {"series": series}, media_list, summarize=False, prev=_prev_run_kst(),
                          all_channels={x["channel"] for x in rows if str(x["published_at"])[:16] >= since},
                          stories_cache=os.path.join(OUT, "state", "news_stories.json"), label="kr-report-stories", extra=articles)
         built["names"] = names

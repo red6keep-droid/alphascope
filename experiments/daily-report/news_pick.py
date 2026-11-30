@@ -127,6 +127,49 @@ def prev_run():
         return {"links": set(), "at": ""}
 
 
+def bundle_thin_facts(stories):
+    """한국 사실 기사 한 줄짜리 묶음 — design_kit `한 줄짜리 묶음` · 미국 종목 페이지(nvda _bundles) · 한국 홈과 같은 규칙.
+    같은 사건 묶기(news_stories) 뒤에도 혼자 남은 사실 1줄 사건만: 같은 분야 2 ~ 4건(bundle_sizes), 분야에 하나뿐이면 `그 밖`.
+    대표(굵은 제목) = 보도 많은 사건 · 보조 줄 = 둘째 사건 · 출처 = 대표의 `보도 n곳` · 팝업 = 묶인 사건의 사실 줄 전부(kind head → bundle_pop_body).
+    한국 사실이 없으면(미국) 그대로. AI 0."""
+    import design_kit as _dk
+    def thin(g):
+        it = g["items"][0] if len(g["items"]) == 1 else None
+        return bool(it) and it["kind"] == "fact" and len([x for x in it.get("lines") or [] if x]) < 2
+    keep = [g for g in stories if not thin(g)]
+    pool = {}
+    for g in stories:
+        if thin(g):
+            pool.setdefault(g["items"][0].get("theme") or "그 밖", []).append(g["items"][0])
+    lone = [x for k, v in pool.items() if k != "그 밖" and len(v) == 1 for x in v]
+    pool = {k: v for k, v in pool.items() if k == "그 밖" or len(v) > 1}
+    if lone:
+        pool["그 밖"] = pool.get("그 밖", []) + lone
+    for k, rows in pool.items():
+        if len(rows) == 1:   # 한 줄짜리가 전체에 하나뿐 = 그대로
+            x = rows[0]
+            keep.append({"id": "h" + x["id"], "name": x["text"][:16], "short": x["text"][:8], "items": [x], "channels": [], "n_media": 0, "n_articles": 1,
+                         "n_channels": 0, "theme": k, "latest": x.get("published_at") or ""})
+            continue
+        rows.sort(key=lambda x: str(x.get("published_at") or ""), reverse=True)
+        rows.sort(key=lambda x: -(x.get("n_out") or 0))   # 대표 = 보도 많은 사건(같으면 최근)
+        i = 0
+        for n in _dk.bundle_sizes(len(rows)):
+            part, i = rows[i:i + n], i + n
+            rep = part[0]
+            dirs = {x.get("market_dir") for x in part}
+            pops = [{"line": rep["text"]}] + [{"line": (ln[0] if isinstance(ln, (tuple, list)) else ln), "by": (ln[1] if isinstance(ln, (tuple, list)) else "")}
+                                            for x in part for ln in ((x.get("lines") or [x.get("detail") or x["text"]])[:1])]
+            it = {"id": "b" + hashlib.sha1("|".join(x["id"] for x in part).encode()).hexdigest()[:11], "kind": "head", "text": rep["text"], "title": rep["text"],
+                  "theme": k, "published_at": max(str(x.get("published_at") or "") for x in part), "url": None, "source": rep.get("source") or "",
+                  "detail": part[1]["text"], "lines": [part[1]["text"]], "rows": pops, "related": list(dict.fromkeys(s for x in part for s in x.get("related") or []))[:4],
+                  "surprise": next((x.get("surprise") for x in part if x.get("surprise")), None), "market_dir": dirs.pop() if len(dirs) == 1 else "neutral",
+                  "n_out": rep.get("n_out") or 0, "new": any(x.get("new") for x in part)}
+            keep.append({"id": "h" + it["id"], "name": it["text"][:16], "short": it["text"][:8], "items": [it], "channels": [], "n_media": 0, "n_articles": len(part),
+                         "n_channels": 0, "theme": k, "latest": it["published_at"]})
+    return keep
+
+
 def build(input_data, analysis, media_lines, now=None, summarize=True, all_channels=None, prev=None, stories_cache=None, label="daily-stories", extra=None):
     """재료 → {"stories", "picks", "rest", "chips", "n_channels_all", "channels_all", "prev", "lines", "stocks"}.
     media_lines = media_feed.market_top(issues) (시장 · 업종 이슈, 48시간). analysis 는 없을 수 있다.
@@ -165,6 +208,7 @@ def build(input_data, analysis, media_lines, now=None, summarize=True, all_chann
     for it in heads:   # 제목 묶음 = 이미 같은 사건끼리(수집기 event) — AI 묶기에 넣지 않고 한 줄씩
         stories.append({"id": "h" + it["id"], "name": it["text"][:16], "short": it["text"][:8], "items": [it], "channels": [], "n_media": 0, "n_articles": 1,
                         "n_channels": 0, "theme": it.get("theme") or "그 밖", "latest": it.get("published_at") or ""})
+    stories = bundle_thin_facts(stories)   # 한국 사실 한 줄짜리 = 분야 묶음 (미국 · 홈과 같은 규칙)
     story_of = {it["id"]: g for g in stories for it in g["items"]}
     recent = (now - datetime.timedelta(hours=RECENT_HOURS)).strftime("%Y-%m-%dT%H:%M")
 
