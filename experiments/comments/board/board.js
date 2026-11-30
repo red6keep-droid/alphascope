@@ -1448,23 +1448,57 @@
       first = add(FIRST);
       if (!first) list.insertAdjacentHTML('beforebegin', emptyGuide('첫 댓글을 남겨 보세요', '가볍게 한마디도 좋아요'));   // 댓글 0 = 안내(글쓰기는 연필로, 저절로 열지 않음)
       label();
-      btn.addEventListener('click', function () {
-        if (busy) return;
+      // 한 번 더 펼치기 — 같은 열쇠의 다음 10개, 다 보면 지난날 묶음. 다 펼쳤으면 null(= 접기 자리)
+      function more() {
         var g = groups[gi];
-        if (g.feed.left(shown) > 0) {
-          busy = true;
-          g.feed.need(shown + STEP).then(function () { if (!add(STEP)) g.feed.done = true; }).catch(function () {}).then(function () { busy = false; label(); });
-        } else if (gi + 1 < groups.length) {
-          busy = true; gi++; shown = 0;
+        if (g.feed.left(shown) > 0) return g.feed.need(shown + STEP).then(function () { if (!add(STEP)) g.feed.done = true; }).catch(function () {});
+        if (gi + 1 < groups.length) {
+          gi++; shown = 0;
           var day = D.createElement('li'); day.className = 'cv-day'; day.textContent = groups[gi].label + '에 달린 댓글';
           list.appendChild(day);
-          groups[gi].feed.need(STEP).then(function () { add(STEP); }).catch(function () {}).then(function () { busy = false; label(); });
-        } else {
-          while (list.children.length > first) list.removeChild(list.lastChild);
-          gi = 0; shown = first; label();
-          btn.scrollIntoView({ block: 'center' });
+          return groups[gi].feed.need(STEP).then(function () { add(STEP); }).catch(function () {});
         }
+        return null;
+      }
+      // 뒤로 가기로 돌아오면 펼친 만큼 · 보던 댓글 자리 그대로 — 이 화면의 방문 기록 칸(history.state)에 둔다.
+      // 새로 들어온 방문(글에서 `댓글`)은 기록 칸이 비어 처음 5개부터. 탭을 닫으면 사라진다(저장소 0)
+      var steps = 0, HS = 'nfbList';
+      function hsGet() { var s = W.history.state; return s && s[HS] && s[HS].k === ctx.key ? s[HS] : null; }
+      function hsSet(o) {
+        try { var s = Object.assign({}, W.history.state || {}); s[HS] = Object.assign({ k: ctx.key }, hsGet() || {}, o); W.history.replaceState(s, ''); } catch (e) { /* 기록 못 하면 돌아왔을 때 처음 5개 */ }
+      }
+      btn.addEventListener('click', function () {
+        if (busy) return;
+        var p = more();
+        if (p) { busy = true; steps++; hsSet({ n: steps }); p.then(function () { busy = false; label(); }); return; }
+        while (list.children.length > first) list.removeChild(list.lastChild);
+        gi = 0; shown = first; steps = 0; hsSet({ n: 0, a: '' }); label();
+        btn.scrollIntoView({ block: 'center' });
       });
+      // 댓글을 눌러 나갈 때 = 그 댓글 · 화면 위에서 떨어진 거리
+      host.addEventListener('click', function (e) {
+        var a = e.target.closest && e.target.closest('a[href]'), li = a && a.closest('li[data-id]');
+        if (li && list.contains(li)) hsSet({ a: li.getAttribute('data-id'), off: Math.round(li.getBoundingClientRect().top) });
+      }, true);
+      function pin(st) {   // 그 댓글을 같은 높이에 — 위 그래프 · 머리가 늦게 그려져 키가 바뀌어도 3초 동안 맞춘다(독자가 먼저 움직이면 그만)
+        var li = st.a && q('li[data-id="' + st.a + '"]', list);
+        if (!li) return;
+        var stop = false, fix = function () { if (!stop) W.scrollTo(0, W.pageYOffset + li.getBoundingClientRect().top - (st.off || 0)); };
+        ['wheel', 'touchstart', 'keydown'].forEach(function (t) { W.addEventListener(t, function () { stop = true; }, { once: true, passive: true }); });
+        fix();
+        if (W.ResizeObserver) { var ro = new ResizeObserver(fix); ro.observe(host); setTimeout(function () { ro.disconnect(); }, 3000); }
+      }
+      var st = hsGet();
+      if (st) {
+        if ('scrollRestoration' in W.history) W.history.scrollRestoration = 'manual';   // 브라우저가 내용이 차기 전에 옛 높이로 뛰지 않게
+        busy = true;
+        (function next(i) {
+          var p = i < (st.n || 0) ? more() : null;
+          if (!p) { busy = false; label(); pin(st); return; }
+          steps++;
+          p.then(function () { next(i + 1); });
+        })(0);
+      }
       // 쓰기 · 고치기 · 지우기 뒤 = 읽기 파일(1분 캐시)을 기다리지 않고 화면을 바로 고친다
       VIEW.added = function (it) {
         var g = groups[0]; g.feed.add([it]); g.feed.total++;
