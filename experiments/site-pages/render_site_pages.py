@@ -588,11 +588,14 @@ def terms():
                         + "".join(row(f"{n}.", fill(h), 18 if len(hos) >= 10 else 13, 4, "num") for n, h in enumerate(hos, 1)) + "</div>")
         return f'<div style="{BASE}margin:0 0 16px;padding-left:{dk.ALIGN_PX}px;">{out}</div>'
     when = TERMS_EFFECTIVE or "발행하는 날"
-    return wrap(
+    out = wrap(
         "".join(sec(f"제{k}조 ({h})", article(items)).replace("margin:%dpx 0 11px;" % (PRIV_GAP - 15), "margin:0 0 11px;", 1) if k == 1 else sec(f"제{k}조 ({h})", article(items))
                 for k, (h, items) in enumerate(TERMS, 1))
         + sec("부칙", f'<div style="{BASE}margin:0 0 16px;padding-left:{dk.ALIGN_PX}px;">이 약관은 {html.escape(when)}부터 적용됩니다.</div>')
         + NO_TOP_LINE)
+    # 본문 행간 29 → 28(12-01 사용자 — 개인정보처리방침 초안과 같게, 16px 글자와 홀짝 맞음). 호 번호 칸 14px = 28 + 위 1 → 27 + 위 1
+    out = out.replace(f"line-height:{PRIV_LH - 1}px;padding-top:1px;", f"line-height:{PRIV_LH - 2}px;padding-top:1px;")
+    return out.replace(f"line-height:{PRIV_LH}px;", f"line-height:{PRIV_LH - 1}px;")
 
 
 def comment_page():
