@@ -42,13 +42,15 @@ AREA = {"EARNINGS": "Earnings", "CORP_EVENT": "Corporate", "AI_CAPEX": "Demand",
         "OIL_ENERGY": "Macro", "CREDIT_BANKS": "Macro", "FISCAL_POLITICS": "Macro", "FX_GLOBAL": "Macro", "REAL_ESTATE": "Macro",
         "INVESTOR_CALLS": "Flows", "CRYPTO": "Other", "OTHER": "Other"}   # 키 = 기록 이슈 코드 (rows 가 수집기 옛 이름을 바꿔 둔다, P339)
 # 요약 단계가 적는 다른 이름 → 우리 티커 (스페이스X 는 2026-06 나스닥 상장인데 요약은 아직 비상장으로 적는다)
-ALIAS = {"SPACEX(비상장)": "SPCX", "스페이스X(비상장)": "SPCX", "SPACEX": "SPCX", "CWV(비상장)": "CRWV", "COREWEAVE(비상장)": "CRWV", "코어위브(비상장)": "CRWV", "TSMC(비상장)": "TSM", "TSMC": "TSM", "GOOG": "GOOGL", "BRK.B": "BRK-B", "BRK-A": "BRK-B"}
+ALIAS = {"SPACEX(비상장)": "SPCX", "스페이스X(비상장)": "SPCX", "SPACEX": "SPCX", "CWV(비상장)": "CRWV", "COREWEAVE(비상장)": "CRWV", "코어위브(비상장)": "CRWV", "TSMC(비상장)": "TSM", "TSMC": "TSM", "GOOG": "GOOGL", "BRK.B": "BRK-B", "BRK-A": "BRK-B",
+         "ANTHROPIC(비상장)": "ANT", "앤트로픽(비상장)": "ANT", "ANTHROPIC": "ANT", "앤트로픽": "ANT"}
 # 업종 이슈 → 묶음. 묶음 = 종목 업종 칸(universe.CANDIDATES) ∪ 테마 묶음(universe.WATCH)
 # 1) 주제 낱말 2) 없으면 이슈 종목 둘 이상이 같이 속한 업종 · 묶음 3) 그것도 없으면 분류(에너지 · 가상자산 · 금융 · 부동산만 — AI 투자는 너무 넓다)
 # 4) 다 없으면 이슈에 적힌 종목들의 페이지에만
 SECTOR_WORDS = [("반도체", "반도체"), ("메모리", "반도체"), ("칩", "반도체"), ("HBM", "반도체"), ("GPU", "반도체"), ("파운드리", "반도체"),
                 ("데이터센터", "데이터 센터"), ("데이터 센터", "데이터 센터"), ("AI 인프라", "데이터 센터"), ("전력", "데이터 센터"),
                 ("클라우드", "데이터 센터"), ("네오클라우드", "데이터 센터"),   # 클라우드 수요 · 네오클라우드(CRWV 등)는 데이터 센터 묶음
+                ("앤트로픽", "AI 모델"), ("클로드", "AI 모델"), ("AI 모델", "AI 모델"),
                 ("우주", "우주항공"), ("위성", "우주항공"), ("스타링크", "우주항공"),
                 ("가상자산", "가상자산"), ("암호화폐", "가상자산"), ("비트코인", "가상자산"), ("코인", "가상자산"), ("토큰화", "가상자산"),
                 ("유가", "에너지"), ("원유", "에너지"), ("석유", "에너지"), ("에너지", "에너지"), ("유전", "에너지"), ("정제", "에너지"),

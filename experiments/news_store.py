@@ -69,7 +69,8 @@ EN = {"NVDA": "Nvidia", "AAPL": "Apple", "GOOGL": "Alphabet Google", "MSFT": "Mi
       # 2026-11-19 추가 12개 — 반도체 · AI 정식 (universe.CANDIDATES)
       "QCOM": "Qualcomm", "MRVL": "Marvell Technology", "ARM": "Arm Holdings", "SKHY": "SK Hynix", "SNDK": "SanDisk",
       "WDC": "Western Digital", "STX": "Seagate", "KLAC": "KLA Corp", "TER": "Teradyne", "DELL": "Dell Technologies",
-      "SMCI": "Super Micro Computer", "HPE": "Hewlett Packard Enterprise"}
+      "SMCI": "Super Micro Computer", "HPE": "Hewlett Packard Enterprise",
+      "ANT": "Anthropic"}
 
 
 def _env():
