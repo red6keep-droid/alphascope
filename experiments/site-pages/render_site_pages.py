@@ -211,7 +211,8 @@ DOT_PX, DOT_GAP = 3, 15   # 점 3px · 점과 글자 사이 15
 # 11-30 밤(사용자): 페이지 본문 전체 1 더 작게(행간 비율대로) — 3절부터 17/31 → 16/29 · 1 · 2절 16/29 → 15/27, 구획 제목 22/28 → 16/20, 표 넘겨 보기
 PRIV_PX, PRIV_LH = ABOUT_PX - 1, 29
 PRIV_SM_PX, PRIV_SM_LH = ABOUT_PX - 2, 27
-PRIV_TB_PX, PRIV_TB_LH = 15, 23   # 표는 15/23 그대로(11-30 밤 `2 작게` 는 구획 제목 말이었음)
+PRIV_TB_PX, PRIV_TB_LH = 15, 22   # 표 15 · 행간 23 → 22(11-30 밤 1 좁게)
+PRIV_TB_PAD = 5   # 표 칸 위아래 여백 10 → 5 = 줄마다 10 좁게(11-30 밤)
 PRIV_H2 = ("font-size:22px;font-weight:700;line-height:28px;", "font-size:16px !important;font-weight:700;line-height:20px !important;")   # !important = 테마 폰 규칙 `.post-body h2 { 20/26 !important }` 를 이 제목만 이김(인라인 important > 시트 important)   # 구획 제목 16(행간 28 × 16/22 ≈ 20, 11-30 밤 20 → 16) — 개인정보처리방침 · 문의
 PRIV_TB_MIN = 560   # 표 최소 폭 — 폰(본문 약 340)에서는 옆으로 넘겨 본다
 PRIV2_DOT_GAP, PRIV2_ITEM_GAP = DOT_GAP - 8, 5
@@ -235,15 +236,27 @@ def _p_priv(t):
     return f'<p style="{P}">{t}</p>'.replace(f"font-size:{ABOUT_PX}px;line-height:{ABOUT_LH}px;", f"font-size:{PRIV_PX}px;line-height:{PRIV_LH}px;", 1)
 
 
+PRIV_HINT = (f'<span data-pv-hint="1" style="margin-left:auto;flex:none;font-size:{dk.LEGEND_FS};line-height:{dk.LH_TINY};font-weight:400;color:{dk.FAINT};white-space:nowrap;">'
+             f'{dk.SCROLL_HINT} ›</span>')   # 1절 제목 줄 오른쪽 — 표가 넘칠 폭(아래 PRIV_CSS)에서만
+# 넘겨 보기 그림자 — 테마 JS 없이 CSS 만: 오른쪽 끝에 그림자(scroll = 틀에 붙음), 표 끝에 흰 덮개(local = 표와 같이 움직임) → 끝까지 넘기면 그림자가 덮여 사라진다. 왼쪽도 같은 짝
+PRIV_SHADOW = ("background:"
+               "linear-gradient(to right,#fff 40%,rgba(255,255,255,0)) left center/24px 100% no-repeat local,"
+               "linear-gradient(to left,#fff 40%,rgba(255,255,255,0)) right center/24px 100% no-repeat local,"
+               "radial-gradient(farthest-side at 0 50%,rgba(0,0,0,.2),rgba(0,0,0,0)) left center/12px 100% no-repeat scroll,"
+               "radial-gradient(farthest-side at 100% 50%,rgba(0,0,0,.2),rgba(0,0,0,0)) right center/12px 100% no-repeat scroll;"
+               "background-color:#fff;")
+PRIV_CSS = f"<style>@media (min-width:{PRIV_TB_MIN + 41}px){{[data-pv-hint]{{display:none !important;}}}}</style>"   # 표가 다 들어가는 폭(본문 = 화면 − 좌우 여백)에선 안내 숨김
+
+
 def _table_scroll(head, rows):
-    """개인정보처리방침 1절 표 — 넘겨 보기(오른쪽 위 `넘겨 보기 ›`, 표는 최소 폭 PRIV_TB_MIN · 칸 글자는 줄바꿈)."""
+    """개인정보처리방침 1절 표 — 넘겨 보기(표 최소 폭 PRIV_TB_MIN · 안내는 제목 줄 · 넘길 것이 남은 쪽 그림자)."""
     t = table(head, rows, PRIV_TB_PX, PRIV_TB_LH)
     t = t.replace('<div style="overflow-x:auto;margin:0 0 16px;">',
-                  '<div style="display:grid;grid-template-columns:minmax(0,1fr);margin:0 0 16px;"><div style="overflow-x:auto;-webkit-overflow-scrolling:touch;">', 1)
+                  f'<div style="display:grid;grid-template-columns:minmax(0,1fr);margin:0 0 16px;"><div style="overflow-x:auto;-webkit-overflow-scrolling:touch;{PRIV_SHADOW}">', 1)
     t = t.replace("border-collapse:collapse;width:100%;", f"border-collapse:collapse;width:100%;min-width:{PRIV_TB_MIN}px;", 1)
-    hint = (f'<div style="text-align:right;font-size:{dk.LEGEND_FS};line-height:{dk.LH_TINY};color:{dk.FAINT};margin:0 0 6px;">'
-            f'{dk.SCROLL_HINT} ›</div>')
-    return hint + t + "</div>"   # 바깥 grid 한 칸(minmax 0) — 표 최소 폭이 페이지를 밀지 않고 이 안에서만 넘어가게
+    t = t.replace("background:#fff;border:1px solid #E2E8F0;", "background:transparent;border:1px solid #E2E8F0;", 1)
+    t = t.replace("padding:10px 12px;", f"padding:{PRIV_TB_PAD}px 12px;")
+    return PRIV_CSS + t + "</div>"   # 바깥 grid 한 칸(minmax 0) — 표 최소 폭이 페이지를 밀지 않고 이 안에서만 넘어가게
 
 
 def _ul2(items):
@@ -254,9 +267,9 @@ def _sections():
     """개인정보처리방침 · 문의 구획 — 제목 아래 구분선 없음 · 둘째 구획부터 위 여백 +20."""
     n = [0]
 
-    def sec(title, body):
+    def sec(title, body, aside=""):
         n[0] += 1
-        s = dk.section(title, body, line=False)
+        s = dk.section(title, body, line=False, aside=aside, one_line=bool(aside))
         return s.replace("margin:28px 0 11px;", f"margin:{PRIV_GAP}px 0 11px;", 1) if n[0] > 1 else s
     return sec
 
@@ -269,8 +282,8 @@ def privacy(board=None):
     board = PRIVACY_BOARD if board is None else board
     sec0 = _sections()
 
-    def sec(title, body):
-        return sec0(title, body).replace(*PRIV_H2, 1)
+    def sec(title, body, aside=""):
+        return sec0(title, body, aside).replace(*PRIV_H2, 1)
     p = _p_priv   # 본문 = 16/29 (소개 · 문의는 17/31 그대로)
 
     def ul(items):
@@ -341,7 +354,7 @@ def privacy(board=None):
     changes = ul([f"{d}: {t}" for d, t in CHANGES]) if CHANGES else ""
     return wrap(
         lead(brand(PRIV_PX) + f"는 이용자의 개인정보를 필요한 만큼만 받고, 받은 목적에만 씁니다. 이 방침은 {EFFECTIVE}부터 적용합니다.", PRIV_PX, PRIV_LH)
-        + sec("1. 받는 정보와 쓰는 곳", sec1)
+        + sec("1. 받는 정보와 쓰는 곳", sec1, PRIV_HINT)
         + sec("2. 보관 기간과 지우기", sec2)
         + sec("3. 처리를 맡기는 곳 · 국외 이전", sec3)
         + sec("4. 브라우저에 저장하는 것", sec4)
