@@ -20,7 +20,7 @@ import design_kit as dk  # noqa: E402
 OUT = os.path.join(HERE, "output")
 CONTACT_EMAIL = "contact@newfact.app"   # 2026-11-21 도메인 구입 뒤 — Cloudflare 이메일 라우팅으로 운영자 네이버 메일함에 전달
 ADS_ON = False              # 광고를 실제로 붙이는 날 True
-EFFECTIVE = "2026년 11월 21일"   # 시행일 — 내용을 바꾸면 날짜도 바꾸고 아래 '바뀐 내용' 줄에 남긴다
+EFFECTIVE = "2026년 11월 30일"   # 시행일 — 내용을 바꾸면 날짜도 바꾸고 아래 '바뀐 내용' 줄에 남긴다
 
 P = f"font-size:{dk.BODY};line-height:{dk.LH_BODY};color:#333;margin:0 0 16px;word-break:keep-all;padding-left:{dk.ALIGN_PX}px;"
 UL = f"font-size:{dk.BODY};line-height:{dk.LH_BODY};color:#333;margin:0 0 16px;padding-left:{dk.ALIGN_PX + 22}px;word-break:keep-all;"
@@ -199,6 +199,10 @@ def about():
 
 
 # ── 개인정보처리방침 ─────────────────────────────────────────────────
+# 바뀐 내용 — 발행된 방침을 고치면 (시행일, 한 줄) 을 더하고 EFFECTIVE 도 바꾼다. 8절에 보인다
+CHANGES = [("2026년 11월 30일", "1절 · 3절 문구를 쉽게 고쳤습니다. 받는 정보와 맡기는 곳은 그대로입니다.")]
+
+
 def privacy():
     ads = []
     if ADS_ON:
@@ -208,35 +212,35 @@ def privacy():
             + p('맞춤 광고는 <a href="https://adssettings.google.com" rel="nofollow noopener" target="_blank">Google 광고 설정</a>에서 끌 수 있고, '
                 '<a href="https://www.aboutads.info" rel="nofollow noopener" target="_blank">www.aboutads.info</a> 에서 다른 제3자 업체의 맞춤 광고 쿠키도 거부할 수 있습니다. '
                 'Google 이 정보를 쓰는 방식은 <a href="https://policies.google.com/technologies/partner-sites" rel="nofollow noopener" target="_blank">Google 파트너 사이트 정책</a>에 있습니다.'))]
+    # 1절 = 표(11-30 A안). 항목은 법이 적으라는 것(처리 항목 · 목적)이라 빼지 않고 말만 독자 말로
+    sec1 = table(
+        ["언제", "받는 정보", "쓰는 곳"],
+        [["글만 읽을 때", "받는 정보 없음", "—"],
+         ["Google 로그인(댓글을 쓸 때)", "Google 계정의 이름 · 프로필 사진 · 이메일 주소 · 계정 구분 번호", "댓글에 이름 · 사진 표시, 본인 댓글 지우기"],
+         ["댓글을 쓸 때", "댓글 내용 · 쓴 시각", "댓글 표시 · 답글, 짧은 시간에 반복해 올리는 것 막기"],
+         ["이메일로 문의할 때", "보낸 사람 메일 주소 · 메일 내용", "답장, 요청 처리"]]
+    ) + p("이메일 주소는 Google 로그인에만 쓰고, 화면에 보이지 않으며 댓글과 함께 저장하지 않습니다. "
+          "댓글 작성자 이름 · 프로필 사진 · 댓글 내용은 <b>누구나 볼 수 있게 공개</b>됩니다.")
+    # 3절 = 문장(11-30 확정). 맡기는 회사 이름 · 나라는 법이 적으라는 것 — AI 답글 사슬(llm_chain "comment")이 바뀌면 이름도 고친다
+    sec3 = (p("댓글과 로그인 정보는 Google 에 저장합니다. 댓글에 답글을 만들 때는 댓글 내용과 글 제목만 AI 서비스에 보내고, 이름 · 사진 · 이메일은 보내지 않습니다. "
+              "새 댓글 알림은 댓글 내용과 작성자 이름을 Slack 으로 받습니다. 문의 메일은 Cloudflare 를 거쳐 운영자 메일함으로 전달됩니다.")
+            + p("맡기는 곳은 Google(저장), Groq · NVIDIA · Google(AI 답글), Slack(알림), Cloudflare(메일 전달)이고, 정보는 모두 미국에 있는 서버로 갑니다. "
+                "정보는 댓글을 쓰거나 메일을 보내는 순간 인터넷으로 옮겨지고, 보관 기간은 2절과 같습니다.")
+            + p("댓글을 쓰지 않으면 국외로 옮겨지는 정보가 없고, 글을 읽는 데는 제한이 없습니다. "
+                "문의 메일에 개인정보를 적고 싶지 않으면 댓글로 남겨도 됩니다."))
+    changes = ul([f"{d}: {t}" for d, t in CHANGES]) if CHANGES else ""
     return wrap(
         lead(brand() + f"(이하 '블로그')는 이용자의 개인정보를 필요한 만큼만 받고, 받은 목적에만 씁니다. 이 방침은 {EFFECTIVE}부터 적용합니다.")
-        + dk.section("1. 받는 정보와 쓰는 곳", table(
-            ["언제", "받는 정보", "쓰는 곳"],
-            [["글만 읽을 때", "블로그가 직접 받는 정보 없음", "—"],
-             ["Google 로그인(댓글을 쓸 때)", "Google 계정 이름 · 프로필 사진 주소 · 이메일 주소 · 로그인 식별 번호", "댓글 작성자 표시, 본인 댓글 삭제, 같은 사람의 연속 등록 제한"],
-             ["댓글을 쓸 때", "댓글 내용 · 작성 시각 · 마지막 댓글 시각", "댓글 표시, 댓글에 답글 달기, 짧은 시간 반복 등록(도배) 막기"],
-             ["이메일로 문의할 때", "보낸 사람 이메일 주소 · 이름(적은 경우) · 메일 내용", "답장, 개인정보 · 권리 · 정정 요청 처리"]])
-            + p("이메일 주소는 Google 로그인 서비스(Firebase 인증)에 저장될 뿐, 화면에 보이지 않고 댓글과 함께 저장하지 않습니다. "
-                "댓글 작성자 이름 · 프로필 사진 · 댓글 내용은 <b>누구나 볼 수 있게 공개</b>됩니다."))
+        + dk.section("1. 받는 정보와 쓰는 곳", sec1)
         + dk.section("2. 보관 기간과 지우기", ul([
             "댓글과 작성자 이름 · 사진은 작성자가 지울 때까지 보관합니다. 댓글 옆 삭제 버튼으로 언제든 직접 지울 수 있습니다.",
-            "로그인 정보 삭제를 원하면 아래 연락처로 요청해 주세요. 확인 뒤 지체 없이 지웁니다.",
+            "로그인 정보를 지우고 싶으면 아래 연락처로 요청해 주세요. 확인 뒤 지체 없이 지웁니다.",
             "문의 메일은 답장과 요청 처리가 끝난 날부터 1년 동안 보관한 뒤 지웁니다. 같은 요청이 다시 올 때 확인하기 위해서입니다.",
             "법령에 따라 보관해야 하는 경우는 그 기간 동안만 보관합니다.",
         ]))
-        + dk.section("3. 처리를 맡기는 곳 · 국외 이전", p(
-            "블로그는 아래 업체의 서비스로 정보를 저장하고 처리합니다. 서버가 국외(주로 미국)에 있어, 댓글을 쓰는 시점에 인터넷으로 옮겨집니다.")
-            + table(["업체(국가)", "옮기는 정보", "목적", "보관"],
-                    [["Google LLC — Firebase(미국)", "로그인 정보, 댓글 내용 · 이름 · 사진", "로그인, 댓글 저장", "댓글 삭제 · 삭제 요청 때까지"],
-                     ["Google LLC — Blogger(미국)", "블로그 방문 기록(Google 이 수집)", "블로그 운영 · 방문 통계", "Google 정책에 따름"],
-                     ["NVIDIA · Groq · Google(미국)", "댓글 내용, 글 제목 (이름 · 사진 · 이메일은 보내지 않음)", "AI 로 댓글 답글 만들기", "블로그는 답글을 받은 뒤 보관하지 않음"],
-                     ["Slack(미국)", "댓글 내용, 작성자 표시 이름", "운영자에게 새 댓글 알림", "운영자 알림 채널"],
-                     ["Cloudflare, Inc. — 이메일 라우팅(미국)", "문의 메일(보낸 주소 · 내용)", "문의 주소로 온 메일을 운영자 메일함으로 전달", "저장하지 않고 전달만 함"],
-                     ["네이버(한국)", "문의 메일(보낸 주소 · 내용)", "운영자 메일함 보관 · 답장", "처리 끝난 날부터 1년"]])
-            + p("이용자는 댓글을 쓰지 않는 것으로 국외 이전을 거부할 수 있습니다. 이 경우 글을 읽는 데는 제한이 없고 댓글만 쓸 수 없습니다. "
-                "문의 메일은 Cloudflare 를 거쳐 전달되므로, 원하지 않으면 이메일 대신 댓글로 남기거나 메일에 개인정보를 적지 않으셔도 됩니다."))
+        + dk.section("3. 처리를 맡기는 곳 · 국외 이전", sec3)
         + dk.section("4. 브라우저에 저장하는 것", p(
-            "화면 설정(홈에서 미국 · 한국 중 무엇을 볼지, 장중 시세 켜기, 로그인 여부 표시)을 이용자 브라우저의 저장소(localStorage)에 남깁니다. "
+            "화면 설정(홈에서 미국 · 한국 중 무엇을 볼지, 장중 시세 켜기, 로그인 여부 표시)을 이용자의 브라우저에 남깁니다(localStorage). "
             "이 값은 블로그 서버로 보내지 않으며, 브라우저의 사이트 데이터 삭제로 지울 수 있습니다."))
         + "".join(ads)
         + dk.section("5. 제3자 제공", p("법령에 따른 요청이 있는 경우를 빼고, 이용자의 개인정보를 제3자에게 팔거나 넘기지 않습니다."))
@@ -246,7 +250,7 @@ def privacy():
         + dk.section("7. 개인정보 보호 연락처", p(f"개인정보 관련 문의 · 요청: {mail()}")
             + p('개인정보 침해 상담은 개인정보침해신고센터(국번 없이 118, <a href="https://privacy.kisa.or.kr" rel="nofollow noopener" target="_blank">privacy.kisa.or.kr</a>), '
                 '개인정보분쟁조정위원회(1833-6972, <a href="https://www.kopico.go.kr" rel="nofollow noopener" target="_blank">www.kopico.go.kr</a>)에서도 받을 수 있습니다.'))
-        + dk.section("8. 방침이 바뀌면", p(f"내용이 바뀌면 이 페이지에 시행일과 함께 알립니다. 현재 시행일: {EFFECTIVE}."))
+        + dk.section("8. 방침이 바뀌면", p(f"내용이 바뀌면 이 페이지에 시행일과 함께 알립니다. 현재 시행일: {EFFECTIVE}.") + changes)
     )
 
 
@@ -307,7 +311,7 @@ if BOARD_ON:
     PAGES.append(("comment", "댓글", comment_page))   # 주소 /p/comment.html
 
 
-def publish(dry=False):
+def publish(dry=False, only=None):
     """고정 페이지 게시 — 주식 공부 목록(course/render_list.publish)과 같은 게시기(429 백오프 · 해시가 같으면 건너뜀)."""
     if not CONTACT_EMAIL:
         print("[사이트 페이지] 문의 이메일이 비어 있어 발행하지 않습니다 (CONTACT_EMAIL)")
@@ -325,16 +329,17 @@ def publish(dry=False):
         body = os.path.join(OUT, f"{key}_page.html")
         open(body, "w", encoding="utf-8").write(fn())
         tg.append((key, title, key, f"{U.BLOG}/p/{key}.html", body))
-    PP.targets = lambda only=None: tg
+    PP.targets = lambda only=None: [t for t in tg if not only or t[0] in only]
     PP.HASHES = os.path.join(OUT, "page_hashes.json")
     PP.PAGES_LIVE = os.path.join(OUT, "pages_live.json")
     PP._body = lambda path: open(path, encoding="utf-8").read()
-    return PP.publish(dry=dry)
+    return PP.publish(only=only, dry=dry)
 
 
 def main():
     if "--publish" in sys.argv or "--dry" in sys.argv:
-        sys.exit(0 if publish(dry="--dry" in sys.argv) else 1)
+        only = {k for k, _, _ in PAGES if k in sys.argv[1:]} or None   # 예: --publish privacy (이름을 안 주면 전부)
+        sys.exit(0 if publish(dry="--dry" in sys.argv, only=only) else 1)
     os.makedirs(OUT, exist_ok=True)
     import re
     svg = re.search(r"<svg class='logo-full'.*?</svg>", open(os.path.join(HERE, "..", "..", "index.html"), encoding="utf-8").read(), re.S)
