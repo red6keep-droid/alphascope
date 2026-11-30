@@ -83,7 +83,7 @@ def read_lists():
                     f"https://cdn.jsdelivr.net/gh/red6keep-droid/alphascope@quick-{mk}/{mk}/_lists.json"):
             d = _get_json(url)
             if d and d.get("rows"):
-                lists.update({r["t"]: dict(r, mk=mk) for r in d["rows"]})
+                lists.update({r["t"]: dict(r, mk=mk, _d=d.get("d")) for r in d["rows"]})   # _d = 목록 기준일 — 업종 평균(news_render.sector_moves)은 기사 기준일과 같을 때만
                 themes[mk] = d.get("themes") or []
                 log(f"종목 목록 {mk} {len(d['rows'])}줄")
                 break

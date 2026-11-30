@@ -52,9 +52,21 @@ def _move(closes, day):
     return {"day": d, "chg": round(chg, 2), "usual": round(statistics.median(prev), 2) if len(prev) >= 20 else None}
 
 
+_CLS = None
+
+
 def kr_symbol(code):
+    """종목 코드 → 야후 심볼. 정식 종목은 universe_kr, 그 밖(간단 종목)은 ref/kr_market_cls.json(DART corp_cls: K = 코스닥) — 코스닥을 .KS 로 찾으면 일봉이 빠진다."""
+    global _CLS
     sym = next((s for s in UKR.BY_SYM if s.split(".")[0] == code), None)
-    return sym or f"{code}.KS"
+    if sym:
+        return sym
+    if _CLS is None:
+        try:
+            _CLS = json.load(open(os.path.join(BASE, "..", "ref", "kr_market_cls.json"), encoding="utf-8"))
+        except (OSError, ValueError):
+            _CLS = {}
+    return f"{code}.KQ" if _CLS.get(code) == "K" else f"{code}.KS"
 
 
 def match_stocks(post, lists):
@@ -173,7 +185,65 @@ def same_day(post, lists, closes_of, closed_through, now_kst=None, themes=None):
             continue
         out["stocks"].append({"ticker": t, "name": name, "mk": mk, "why": why, "chg_pct": m["chg"], "usual": m["usual"], "base": base,
                               "vs": round(m["chg"] - bchg, 2) if bchg is not None else None, "base_chg": bchg})
+    out["market_wide"] = post.get("cat") in MARKET_CATS   # 시장 전체 사건(금리 · 환율 · 증시 · 관세) — 종목이 없으면 지수 카드가 곧 관련 정보
+    if RELATED_FILTER:
+        out["sectors"] = sector_moves(out["stocks"], lists, closes_of, out.get("basis"))
     return out
+
+
+# ── 관련 정보 거르기 — 코스피 · 코스닥은 기본 정보라 모든 기사에 같이 넣지 않는다 ──
+# 켜면: 종목 기사 = 지수 카드 빼고 종목 줄 + 업종 줄(비교 지수는 종목 줄 아래 회색 줄에 그대로, 헌법 제1조) ·
+#       시장 전체 기사(MARKET_CATS) = 지수 카드 남김 · 둘 다 아니면 칸 생략.
+RELATED_FILTER = True
+SECTOR_MIN = 5   # 업종 평균에 쓸 다른 종목 최소 수 — 적으면 평균이 한두 종목 값이 된다
+SECTOR_FETCH = False   # 목록 기준일(_d)이 기사 기준일과 다를 때 업종 종목 일봉을 하나씩 받을지 — 발행기 = 안 받고 업종 줄만 뺀다(업종 하나에 요청 ~180), 목업만 켬
+
+
+def sector_moves(stocks, lists, closes_of, basis):
+    """기사 한국 종목의 큰 업종(종목 모아보기 `s`)마다 같은 업종 다른 종목들의 같은 날 단순 평균 등락 → [{name, chg_pct, n, tickers}].
+    새 수집 없음: 목록 기준일(_d)이 같은 날이면 목록 등락(r) — 다르면 업종 줄을 뺀다(SECTOR_FETCH 목업만 일봉으로). 세부 업종은 종목이 적어(택배 · 물류 = 1) 큰 업종만."""
+    if not basis:
+        return []
+    out, done = [], set()
+    for x in stocks:
+        if x.get("mk") != "kr" or x.get("why") != "기사":
+            continue
+        sec = (lists.get(x["ticker"]) or {}).get("s")
+        if not sec or sec in done:
+            continue
+        done.add(sec)
+        own = {y["ticker"] for y in stocks}
+        vals = []
+        for t, r in lists.items():
+            if r.get("mk") != "kr" or r.get("s") != sec or t in own:
+                continue
+            if (r.get("d") or r.get("_d")) == basis and r.get("r") is not None:   # 줄마다 시세 날짜(d), 없으면 목록 기준일
+                vals.append(r["r"])
+                continue
+            if not SECTOR_FETCH:
+                continue
+            cl = closes_of(kr_symbol(t))
+            m = _move(cl, basis) if cl else None
+            if m and m["day"] == basis:
+                vals.append(m["chg"])
+        if len(vals) >= SECTOR_MIN:
+            out.append({"name": sec, "chg_pct": round(statistics.mean(vals), 2), "n": len(vals), "tickers": [y["ticker"] for y in stocks if (lists.get(y["ticker"]) or {}).get("s") == sec]})
+    return out
+
+
+def sector_row(sec, first):
+    """업종 줄 — 종목 줄과 같은 줄 높이 · 오른쪽 증감. 왼쪽 = 업종 그림(기본형 회색 원, 로고와 같은 크기) · `산업재 업종` 굵게 · 아래 회색 `다른 종목 n개 평균`."""
+    v = sec["chg_pct"]
+    left = (f'<span style="display:flex;align-items:flex-start;min-width:0;flex:1 1 auto;margin-top:4.5px;">'
+            f'<span style="flex:none;display:flex;align-items:center;margin-right:{SR.LOGO_GAP}px;">{dk.soft_icon(dk.sector_icon_name(sec["name"]) or "bars", size=SR.LOGO_Z)}</span>'
+            f'<span style="min-width:0;flex:1 1 auto;margin-top:5.5px;"><span style="display:block;font-size:16px;line-height:24px;white-space:nowrap;">'
+            f'<span style="font-weight:700;color:#111;">{dk.esc(sec["name"])} 업종</span></span>'
+            f'<span style="display:block;margin-top:6px;font-size:{dk.TINY};line-height:{dk.LH_TINY};color:#6B7280;">같은 업종 다른 종목 {sec["n"]}개 평균</span></span></span>')
+    right = (f'<span style="flex:none;display:flex;flex-direction:column;align-items:flex-end;white-space:nowrap;margin-top:10px;">'
+             f'<span style="font-size:16px;line-height:24px;">{SR.chg(v)}</span></span>')
+    sep = "" if first else "border-top:1px solid #E2E8F0;"
+    return (f'<span data-sector-row="1" style="display:flex;justify-content:space-between;gap:12px;padding:{SR.LIST_ROW_PAD}px 12px;white-space:nowrap;line-height:24px;align-items:flex-start;{sep}">'
+            f'{left}{right}</span>')
 
 
 # ── Newfact 글 줄 (다른 화면에 싣는 한 줄) ──
@@ -293,17 +363,37 @@ def market_section(market, lists, ink):
     idx, us_idx = market.get("indices") or [], market.get("us_indices") or []
     if not idx and not us_idx:
         return ""
-    inner = _idx_card(idx + us_idx)   # 비교 기준 지수 — 미국 두 칸은 미국 종목이 있을 때만
     stocks = market.get("stocks") or []
+    if RELATED_FILTER:   # 종목 기사 = 지수 카드 없이 · 시장 전체 기사 = 지수 카드만 · 둘 다 아니면 칸 없음
+        if not stocks and not market.get("market_wide"):
+            return ""
+        inner = _idx_card(idx + us_idx) if market.get("market_wide") else ""
+    else:
+        inner = _idx_card(idx + us_idx)   # 비교 기준 지수 — 미국 두 칸은 미국 종목이 있을 때만
+    secs = {s["name"]: s for s in market.get("sectors") or []} if RELATED_FILTER else {}
     if stocks:
         rows = []
         for i, x in enumerate(stocks):
             line = _cmp_line(x)   # 비교 줄 = 이름 바로 아래(왼쪽 칸 안), 이름과 간격 6 고정
+            sec = secs.get((lists.get(x["ticker"]) or {}).get("s")) if x.get("why") == "기사" else None
+            if sec and line:   # 업종 비교를 코스피 비교 바로 아래 줄로
+                line = line[:1] + [SR.cmp_bits(x["chg_pct"], f'{sec["name"]} 업종', sec["chg_pct"])[0]] + line[1:]
             r = SR.stock_row(x, lists.get(x["ticker"]), "am" if x.get("mk") == "us" else "pm", i in (0, STOCKS_SHOWN), inline_sub=True, small=True,
                              below="<br>".join(dk.esc(y) for y in line) if line else "")   # 미국 = 달러 · 티커 · 업종
             rows.append(r)
-        if len(rows) > STOCKS_SHOWN:   # 전부 싣고 접기 — 버튼은 카드 안 맨 아래 줄(dk.fold_card, `관련 종목 n개 더 보기 ⌄`)
-            inner += dk.fold_card("".join(rows[:STOCKS_SHOWN]), "".join(rows[STOCKS_SHOWN:]), f"관련 종목 {len(rows) - STOCKS_SHOWN}개 더 보기", box=WHITE_BOX)
+        if secs:   # 업종 줄 = 펼친 종목(STOCKS_SHOWN) 바로 아래 — 접히지 않는다. 펼친 종목에 없는 업종(셋째 종목부터)은 접힌 칸 그 종목 아래
+            top = [s for s in secs.values() if any(t in [x["ticker"] for x in stocks[:STOCKS_SHOWN]] for t in s["tickers"])]
+            later = [s for s in secs.values() if s not in top]
+            pos = {s_["name"]: max(i for i, x in enumerate(stocks) if x["ticker"] in s_["tickers"]) + 1 for s_ in later}
+            for s_ in sorted(later, key=lambda z: -pos[z["name"]]):   # 뒤에서부터 끼워 앞 자리가 밀리지 않게
+                rows.insert(pos[s_["name"]], sector_row(s_, False))
+            rows[STOCKS_SHOWN:STOCKS_SHOWN] = [sector_row(s_, False) for s_ in top]
+            shown_n = min(len(rows), STOCKS_SHOWN) + len(top)
+        else:
+            shown_n = STOCKS_SHOWN
+        if len(rows) > shown_n:   # 전부 싣고 접기 — 버튼은 카드 안 맨 아래 줄(dk.fold_card, `관련 종목 n개 더 보기 ⌄`)
+            more = sum(1 for r in rows[shown_n:] if "data-sector-row" not in r)
+            inner += dk.fold_card("".join(rows[:shown_n]), "".join(rows[shown_n:]), f"관련 종목 {more}개 더 보기", box=WHITE_BOX)
         else:
             inner += SR.white_card("".join(rows))
     # 기준일 = 제목 줄 오른쪽 작은 회색 — 아침 글은 전 거래일, 장 마감 뒤 발행기(publish_news refresh)가 그날 값으로 고친다
@@ -335,7 +425,7 @@ def follow_links(post, market, lists, issues=(), forecasts=()):
     종목 페이지(기사에 나온 종목) · Hot Issue(낱말) · 증시 전망(기사 종목 이름이 걸린 전망, 시장 전체 사건이면 한국 전망) · 테마(종목 모아보기) · 지난 기사."""
     text = _text(post)
     out = []
-    shown = bool(market.get("indices") or market.get("us_indices"))   # 관련 정보 칸이 그려지면 종목 줄을 누르면 종목 페이지 — 여기 또 싣지 않는다
+    shown = bool(market.get("stocks")) if RELATED_FILTER else bool(market.get("indices") or market.get("us_indices"))   # 관련 정보 칸이 그려지면 종목 줄을 누르면 종목 페이지 — 여기 또 싣지 않는다
     for x in ([] if shown else market.get("stocks") or []):
         r = lists.get(x["ticker"]) or {}
         if x.get("why") == "기사" and r.get("u"):

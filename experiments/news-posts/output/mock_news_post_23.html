@@ -704,7 +704,8 @@ img[src$="/CEG.svg"], img[src$="/CRCL.svg"], img[src$="/CRWV.svg"], img[src$="/C
 .news-sub .num { margin-left: 6px; }
 .news-labels > .news-sub:first-child { margin-left: 0; }   /* 라벨 없는 줄(Newfact 글)은 메타가 맨 앞 — 왼쪽 띄움 없음 (2026-11-25) */
 /* 한국 홈 `오늘의 Newfact` — 제목 위 +8(15 → 23) · 제목 한 줄 … ("한 줄로 하고 점점점") · 보조 글 두 줄까지 … (세 줄 안 됨) */
-body[data-home-mkt="kr"] .news-section { margin-top: 23px; }
+body[data-home-mkt] .news-section { margin-top: 23px; }   /* 미국 홈도 같은 `오늘의 Newfact` 제목 · 위 23 */
+body[data-home-mkt] .main-content > .news-section { margin-top: -4px; }   /* 블로그 = .main-content 가 세로 간격 27 을 두고 쌓음 → 23 − 27. 목업(간격 없는 칸)과 같은 자리 */
 body[data-home-mkt="kr"] #news-list .news-item a:not(.nf-post), body[data-home-mkt="kr"] #news-list .nf-post > span:last-child { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 body[data-home-mkt="kr"] #news-list .news-sum { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
 .news-item.load-status { color: var(--gray-400); }
@@ -746,12 +747,12 @@ body[data-home-mkt="kr"] #news-list .news-sum { display: -webkit-box; -webkit-bo
 .footer-logo { display: block; width: 84px; height: 19px; }   /* 20 → 19 · 510:116 → 가로 84 */
 .footer-logo path { fill: #A1A7B3; }   /* 색 빼고 연한 회색 하나 — 빨강 · 검정 → 회색, #9CA3AF 에서 5% 더 연하게 */
 .footer-logo path[fill='white'] { fill: var(--bg); }   /* e · a 속 구멍 = 푸터 바탕색 */
-body.item-view .footer-title { display: none; }
+.footer-title { display: none; }   /* 푸터 가운데 Newfact 로고 = 모든 화면에서 뺌 */
 .footer-lead .fl-short { display: none; }   /* 상세 화면 = 핵심 한 문장(권유 안 함 · 판단과 책임)만, 긴 문단(자료 · AI · 로고)은 홈에 */
-body.item-view .footer-lead .fl-full { display: none; }
-body.item-view .footer-lead .fl-short { display: inline; }
-body.item-view .footer-copy { display: none; }   /* 상세 화면은 저작권 줄 삭제 */
-body.item-view .footer-disclaimer { margin-bottom: 0; }   /* 저작권 줄 위 11 도 함께 — 줄 19 + 11 = 30 만큼 푸터가 짧아진다 */
+body.no-dashboard .footer-lead .fl-full, body.item-view .footer-lead .fl-full { display: none; }
+body.no-dashboard .footer-lead .fl-short, body.item-view .footer-lead .fl-short { display: inline; }
+body.no-dashboard .footer-copy, body.item-view .footer-copy { display: none; }   /* 상세 화면은 저작권 줄 삭제 */
+body.no-dashboard .footer-disclaimer, body.item-view .footer-disclaimer { margin-bottom: 0; }   /* 저작권 줄 위 11 도 함께 — 줄 19 + 11 = 30 만큼 푸터가 짧아진다 */
 .footer-copy {
   margin: 0;
   font-family: var(--num);
@@ -770,7 +771,7 @@ body.item-view .footer-disclaimer { margin-bottom: 0; }   /* 저작권 줄 위 1
 .footer-links a { display: inline-block; padding: 6px 6px; color: #6B7280; text-decoration: none; -webkit-tap-highlight-color: transparent; }
 .footer-links a:active { opacity: .55; }
 .footer-links a.fl-privacy { color: #6B7280; font-weight: 400; }   /* 굵게 · 검정 → 보통 · 회색. 저작권(#9CA3AF)보다 한 단계 진하게 */
-body.item-view .footer-row { display: none; }   /* 상세 화면 = 저작권 · 개인정보처리방침 줄 없이 한 문단만 */
+body.no-dashboard .footer-row, body.item-view .footer-row { display: none; }   /* 상세 화면 = 저작권 · 개인정보처리방침 줄 없이 한 문단만 */
 
 /* ==========================================================================
    홈 카드 — 회색 바탕 #F3F4F6 위 흰 카드,
@@ -1107,6 +1108,9 @@ a, button, summary, .tab { -webkit-tap-highlight-color: transparent; }
 .news-item.is-pressed, [data-row-link].is-pressed, [data-goto-tab].is-pressed { background-color: #EEF2F7 !important; }
 a.report-card.is-pressed, .post-card.is-pressed { background-color: #F1F5F9 !important; transform: scale(.985); }
 a.is-pressed:not(.report-card), button.is-pressed, summary.is-pressed, .tab.is-pressed { opacity: .55; }
+/* 종목 이름 링크(data-stock) — 누르는 순간 연보라 바탕, PC 마우스 올림 회색 바탕. 점선은 글의 background-image 라 색만 바꾼다 */
+a[data-stock]:active, a[data-stock].is-pressed { background-color: #EDE9FE !important; opacity: 1 !important; border-radius: 3px; }
+@media (hover: hover) { a[data-stock]:hover { background-color: #F3F4F6; border-radius: 3px; } }
 .news-item:not(.load-status), [data-row-link] { transition: background-color .15s ease; }
 .news-item:not(.load-status) { margin-left: -12px; margin-right: -12px; padding-left: 12px; padding-right: 12px; border-radius: 8px; position: relative; border-top-color: transparent; }
 .news-item:not(.load-status):not(:first-child)::before { content: ''; position: absolute; top: -1px; left: 12px; right: 12px; height: 1px; background: #E2E8F0; }   /* 구분선 = 둥근 모서리(누름 효과)와 떼어 끝까지 곧게 — 테두리 선이면 8px 모서리에 양 끝이 휨 */
@@ -1157,6 +1161,7 @@ a.is-pressed:not(.report-card), button.is-pressed, summary.is-pressed, .tab.is-p
    ========================================================================== */
 
 .reports { display: flex; flex-direction: column; gap: 16px; }
+body.label-view .reports .section-title { margin-left: 10px; }   /* 글 목록 머리 제목 왼쪽 +10 */
 
 .post-grid {
   display: grid;
@@ -1196,29 +1201,29 @@ a.is-pressed:not(.report-card), button.is-pressed, summary.is-pressed, .tab.is-p
 .post-card-title {
   margin: 0;
   font-weight: 700;
-  font-size: 20px;   /* 목록 카드 제목 +1 (2026-10-13) */
+  font-size: 17px;   /* 목록 카드 제목 20 → 17 */
   line-height: 1.45;
   letter-spacing: -.3px;
   color: var(--ink);
 }
-.post-card-title a:hover { color: var(--accent); }
+.post-card-title a:hover, .post-card-title a:active, .post-card-title a:focus-visible { color: #6D28D9; }   /* 목록 카드 제목 누를 때 = 보라(VIOLET) — 옛 빨강 accent */
 .post-card-snippet, .post-card-snippet p { margin: 0; font-size: 16px; line-height: 1.7; color: var(--gray-500); }
 /* 목록 카드 요약: 테마 JS가 홈 카드와 같은 2줄 요약(.report-columns)으로 바꾼다. 바꾸기 전 · 실패 시 블로거 기본 요약은 2줄에서 자른다 */
 .post-card-snippet:not(.report-columns) { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
 
 .blog-pager { display: flex; justify-content: center; gap: 12px; padding-top: 4px; }
-/* 글 더 보기 — 목록 버튼과 같은 검은 테마 버튼, 가로 30% 넓게 */
+/* 글 더 보기 = 기본 버튼(가이드라인 10절 — 흰 바탕 · 1px #111 · #111 굵은 글자 · 모서리 8 · 화살표 없음 — 옛 검은 바탕) */
 .blog-pager a {
-  padding: 9px 42px;   /* 글 아래 `목록` 버튼과 같은 크기 14px · 9 42 (2026-11-07 가이드라인 10절) */
-  background: #111;
+  padding: 9px 42px;
+  background: #fff;
   border: 1px solid #111;
   border-radius: 8px;
   font-size: 14px;
   line-height: 20px;
   font-weight: 700;
-  color: #fff;
+  color: #111;
 }
-.blog-pager a:hover { background: #000; color: #fff; }
+.blog-pager a:hover { background: #F8FAFC; color: #111; }
 
 /* ==========================================================================
    Blogger — 글 보기
@@ -1316,6 +1321,7 @@ body.item-view .post-outer-container { padding-top: 13px; }
 .post-body details[data-fold] > summary::-webkit-details-marker { display: none; }
 .post-body details[data-fold].is-open > summary .acc-chev { transform: rotate(180deg); }
 .post-body [data-fold-more][hidden] { display: none !important; }
+.post-body [data-fold-more] [data-fold-off] { display: none !important; }   /* 펼친 줄 중 아직 안 연 줄 — 10줄씩 */
 /* 툴팁 (리포트 [data-tip]) → 팝업창. ? 아이콘을 누르면(PC 클릭 · 폰 탭 · Enter) 화면 가운데 창이 뜬다.
    테마 JS가 .rt-pop 을 만든다. 닫기: × 버튼 · 바깥 누르기 · Esc. 줄바꿈(&#10;)은 창 안에서 줄을 바꾼다 */
 .post-body [data-tip] { outline: none; cursor: pointer; }
@@ -1375,6 +1381,7 @@ body.item-view .post-title-meta .post-title-basis { font-size: 13px; line-height
 body.detail-nav .navbar { display: none; }
 body.detail-nav .pr-sticky .nav-toggle { display: flex; align-items: center; justify-content: center; width: 36px; height: 36px; flex: none; padding: 0; background: #fff; border: 1px solid var(--border-strong); border-radius: 8px; color: var(--gray-600); }   /* 글 보기: 로고 줄은 스크롤되어 사라지고 제목 줄(.pr-sticky)만 맨 위에 고정 */
 .pr-sticky { position: sticky; top: 0; z-index: 40; display: flex; align-items: center; gap: 12px; margin: 0 0 14px; padding: 4px 0 12px; background: var(--surface, #fff); border-bottom: 1px solid #E2E8F0; }
+body.pr-flat .pr-sticky { border-bottom: 0; }   /* 제목 줄 바로 아래가 그림 · 카드 = 선 없음 (11-28, 본문 첫 요소 판정 JS) */
 .pr-sticky .post-title { margin: 0; min-width: 0; }
 .nf-title { display: inline-flex; align-items: center; gap: 8px; }
 .post-title:has(.nf-title) .post-title-text, .post-title:has(.nf-title) .post-title-label { display: flex; align-items: center; line-height: 22px; }   /* 로고 · 주요 기사 · 오른쪽 11.23 기사를 한 가로선에 — 제목 줄 행간(48)이 로고 칸을 아래로 밀던 것 */
@@ -1403,8 +1410,8 @@ body.detail-nav .pr-sticky .nav-toggle { display: flex; align-items: center; jus
 .rt-pop-close { position: absolute; top: 12px; right: 12px; display: flex; align-items: center; justify-content: center; width: 32px; height: 32px; padding: 0; border: 1px solid #E2E8F0; border-radius: 8px; background: #fff; color: #111; font-size: 0; cursor: pointer; }
 .rt-pop-close::before { content: ""; width: 14px; height: 14px; background: currentColor; -webkit-mask: url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14' fill='none' stroke='black' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M3 3l8 8M11 3l-8 8'/%3E%3C/svg%3E") center / contain no-repeat; mask: url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14' fill='none' stroke='black' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M3 3l8 8M11 3l-8 8'/%3E%3C/svg%3E") center / contain no-repeat; }
 .rt-pop-close:hover { border-color: #111; }   /* 닫기 = 테두리 네모 32 · #E2E8F0 · 모서리 8 · 흰 바탕 · #111 × 선 2 — 모든 닫기 통일. 글자 × 는 font-size 0 으로 숨기고 그림만 */
-/* 리포트 탭 (엔비디아 글 보기, 가이드라인 11절): 상단 탭은 액센트 빨강 밑줄 3px, 서브탭은 밑줄형 14px 회색 (2026-10-11) */
-.post-body .rt-tabs { display: flex; gap: 7px; overflow-x: auto; scrollbar-width: none; margin: 12px 0 14px; padding-bottom: 2px; border-bottom: 2px solid #eee; }
+/* 리포트 탭 (엔비디아 글 보기, 가이드라인 11절): 상단 탭은 액센트 빨강 밑줄 4px(탭 폭 90%), 서브탭은 밑줄형 14px 회색 (2026-10-11) */
+.post-body .rt-tabs { display: flex; gap: 7px; overflow-x: auto; scrollbar-width: none; margin: 12px 0 14px; box-shadow: inset 0 -2px 0 #eee; }   /* 회색 선 = 안쪽 바닥 그림자 — border 면 넘치는 상자(overflow-x)라 선택 밑줄이 선 위로 못 겹친다 (2026-11-27) */
 .post-body .rt-tabs::-webkit-scrollbar { display: none; }
 /* 탭이 폭을 넘으면 가로로 넘겨 본다 — 넘길 것이 남은 쪽에 흐린 그림자 32px */
 /* 탭 줄 위 고정 — top = 제목 줄(.pr-sticky) 높이, JS 가 정수 px 로 넣는다.
@@ -1419,8 +1426,9 @@ body.detail-nav .pr-sticky .nav-toggle { display: flex; align-items: center; jus
 .post-body .rt-tabs-wrap::after { right: 0; background: linear-gradient(to left, var(--bg), rgba(255,255,255,0)); }
 .post-body .rt-tabs-wrap[data-more*="l"]::before, .post-body .rt-tabs-wrap[data-more*="r"]::after { opacity: 1; }
 /* 탭 이름 사이 간격 +10% — 탭 30 → 33, 서브탭 22 → 24, 전환 30 → 32, 하위탭 20 → 22 */
-.post-body .rt-tab { flex: none; padding: 8px 13px; font: inherit; font-size: 18px; line-height: 24px; font-weight: 700; color: #6B7280; border: 0; background: none; border-bottom: 3px solid transparent; margin-bottom: -2px; white-space: nowrap; cursor: pointer; }   /* 탭 18px → 19 → 18 한 단계 작게 */
-.post-body .rt-tab[aria-selected="true"] { color: var(--accent); border-bottom-color: var(--accent); }
+.post-body .rt-tab { flex: none; padding: 8px 13px; font: inherit; font-size: 18px; line-height: 24px; font-weight: 700; color: #6B7280; border: 0; background: none; border-bottom: 4px solid transparent; position: relative; white-space: nowrap; cursor: pointer; }   /* 탭 18px → 19 → 18 한 단계 작게 */
+.post-body .rt-tab[aria-selected="true"] { color: var(--accent); }
+.post-body .rt-tab[aria-selected="true"]::after { content: ""; position: absolute; left: 5%; right: 5%; bottom: -4px; height: 4px; background: var(--accent); }   /* 선택 밑줄 4px · 회색 선과 아래 끝 맞춤 · 길이 = 탭 폭 90% (2026-11-27) */
 .post-body .rt-panel[hidden] { display: none; }
 .post-body .rt-sub { display: flex; align-items: center; gap: 2px; overflow-x: auto; scrollbar-width: none; margin: 0 0 12px; border-bottom: 1px solid #E2E8F0; }
 .post-body .rt-sub[data-mid] { margin: 20px 0 22px; }   /* 중간 서브탭(앞에 보이는 내용이 있을 때) = 위 +20 · 아래 +10 */
@@ -1510,9 +1518,11 @@ body.detail-nav .pr-sticky .nav-toggle { display: flex; align-items: center; jus
 .as-star { display: inline-flex; flex: none; align-items: center; justify-content: center; width: 22px; height: 22px; margin: 0 0 0 5px; position: relative; top: 1px; vertical-align: middle; padding: 0; border: 0; background: none; cursor: pointer; color: #9CA3AF; -webkit-tap-highlight-color: transparent; }   /* 종목 제목 옆 관심 종목 ☆ 22 · 이름과 5 · 아래선 = 글자 아래선 — 담기면 채운 노랑 */
 .as-star svg { width: 22px; height: 22px; display: block; }
 .as-star[aria-pressed="true"] { color: #F5B400; }
-.as-toast { position: fixed; left: 50%; transform: translateX(-50%); bottom: 24px; z-index: 60; display: flex; gap: 14px; align-items: center; padding: 12px 16px; background: #111; color: #fff; border-radius: 10px; font-size: 15px; line-height: 22px; box-shadow: 0 6px 20px rgba(0,0,0,.2); white-space: nowrap; }
-.as-toast a { color: #FCD34D; font-weight: 700; text-decoration: none; }
-@media (max-width: 900px) { .as-toast { bottom: calc(85px + env(safe-area-inset-bottom)); } }   /* 하단 메뉴 위 */
+.as-toast { position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); z-index: 60; display: flex; gap: 14px; align-items: center; justify-content: center; width: max-content; max-width: calc(100% - 64px); box-sizing: border-box; padding: 18px 27px; background: #fff; color: #111; border: 3px solid #111; border-radius: 24px; font-size: 16px; line-height: 24px; font-weight: 700; text-align: center; word-break: keep-all; box-shadow: 0 8px 24px rgba(0,0,0,.18); animation: asToastIn .45s ease-out; }   /* 알림창(토스트) = 화면 가운데 · 모서리 24 · 흰 바탕 · 3px 외곽선 · 굵은 16 · 좌우로 흔들리며 나타남 (디자인 가이드라인 11절) */
+.as-toast a { color: #7C3AED; font-weight: 700; text-decoration: none; white-space: nowrap; }   /* 안쪽 페이지 링크 = 보라(10절) */
+.as-toast.is-out { animation: asToastOut .2s ease-in forwards; }
+@keyframes asToastIn { 0% { opacity: 0; transform: translate(-50%, -50%); } 15% { opacity: 1; } 30% { transform: translate(calc(-50% - 8px), -50%); } 45% { transform: translate(calc(-50% + 8px), -50%); } 60% { transform: translate(calc(-50% - 5px), -50%); } 75% { transform: translate(calc(-50% + 5px), -50%); } 100% { opacity: 1; transform: translate(-50%, -50%); } }
+@keyframes asToastOut { from { opacity: 1; } to { opacity: 0; } }
 .post-nav-top.is-short { visibility: hidden; }   /* 페이지가 화면 2배보다 짧으면 숨김 — 자리는 남긴다 */
 .post-nav-top { gap: 6px; }   /* 화살표는 원형 외곽선 22px 안 */
 .post-nav .post-nav-top { margin-right: 10px; }   /* 오른쪽 끝에서 10px 안쪽 */
@@ -1588,7 +1598,7 @@ body.item-view .post-bottom, body.item-view .post-footer { margin: 0; padding: 0
 .post-shell > [data-related].is-moved > div:first-child { font-size: 14px !important; line-height: 20px !important; padding-bottom: 8px !important; color: #6B7280 !important; }   /* 제목 = 푸터 제목과 같은 14/20 굵게 */
 .post-shell > [data-related].is-moved > a { font-size: 14px !important; line-height: 20px !important; padding-top: 9px !important; padding-bottom: 9px !important; }   /* 줄 = 14/20 · 위아래 9 (옛 16/26 · 12) — 이미 게시된 글의 인라인 값을 덮는다 */
 body.item-view .main-content { padding-bottom: 0; }   /* 글 끝 → 푸터 제목 76 → 38 = 본문 아래 40 → 0 · 푸터 위 36 → 38. 홈 · 목록은 그대로 */
-body.item-view .site-footer { padding-top: 19px; }   /* 38 → 19 */   /* 제목 = 아래 줄 글씨(16)와 같은 크기 · 굵게 — 게시된 글 인라인 값을 덮는다 */
+body.no-dashboard .site-footer, body.item-view .site-footer { padding-top: 19px; }   /* 38 → 19 */   /* 제목 = 아래 줄 글씨(16)와 같은 크기 · 굵게 — 게시된 글 인라인 값을 덮는다 */
 /* 공식 접기 버튼 (가이드 10-6) — 31px 네모 · 모서리 7 · 화살표 18 · 왼쪽 4 */
 .fold-box { display: inline-flex; flex: none; align-items: center; justify-content: center; width: 31px; height: 31px; box-sizing: border-box; margin-left: 4px; border: 1px solid #E2E8F0; border-radius: 7px; background: #fff; color: #111; }
 .comments-toggle .fold-box { border: 0; }   /* 댓글 열기 화살표는 테두리 없이 */
@@ -1705,7 +1715,7 @@ body.no-dashboard .main-content { padding-top: 32px; }
   .eb-title { font-size: 16px; line-height: 23px; }
   .home-cards .cell-price small { font-size: 16px; line-height: 22.5px; }
   .theme-name { font-size: 16px; line-height: 23px; }
-  .post-card-title { font-size: 17px; }
+  .post-card-title { font-size: 14px; }   /* 폰 17 → 14 */
   .post-title { font-size: 27px; line-height: 35px; }   /* −1 */
   .post-body { font-size: 16px; line-height: 32px; }
   .rt-pop-title { font-size: 16px; line-height: 21px; }
@@ -1798,16 +1808,25 @@ html.as-lock, html.as-lock body { overflow: hidden; }
 .as-logo-b { display: inline-block; line-height: 28px; text-align: center; color: #fff; font-size: 12px; font-weight: 700; outline: 0; overflow: hidden; white-space: nowrap; }
 .as-sg-lg { flex: none; width: 20px; height: 20px; margin-right: -2px; border-radius: 50%; background: #fff; object-fit: cover; outline: 1px solid #E2E8F0; outline-offset: -1px; }   /* 미리보기 줄 앞 로고 20 · 이름과 8(줄 사이 10 − 2) */
 .as-sg-lg.as-logo-b { line-height: 20px; font-size: 10px; }
+.as-sg-lg.as-sg-pg { display: inline-flex; align-items: center; justify-content: center; background: #F1F5F9; }
+.as-sg-pg svg { width: 12px; height: 12px; fill: none; stroke: #6B7280; stroke-width: 1.5; stroke-linecap: round; }   /* 고정 페이지 · 강좌 글 = 회색 원 + 줄 셋 (아이콘 기본형) */
 .as-day { margin-left: auto; color: #6B7280; font-size: 13px; }
 .as-say { margin: 4px 0 8px; font-size: 16px; line-height: 27px; }
 .as-say b, .as-v, .as-grid b, .as-bars b { font-family: var(--num); }
 .as-up { color: var(--up, #E53E3E); }
 .as-dn { color: var(--down, #1A73E8); }
-/* 증감 삼각형 = 옆 숫자의 80% 정수 px · 위로 1 */
-.as-tri { position: relative; top: -1px; font-size: 13px; }               /* 문장 16 → 13 */
-.as-grid .as-tri { font-size: 12px; }                                    /* 기간별 등락 15 → 12 */
-.as-bot .as-say .as-tri, .as-bot .as-msg .as-tri { font-size: 12px; }   /* 질문하기 문장 15 → 12 */
-.as-bot .as-grid .as-tri { font-size: 10px; }                            /* 질문하기 기간별 등락 13 → 10 */
+/* 증감 삼각형 = 눈으로 옆 숫자 높이의 80% — ▲ 글리프가 숫자보다 커서 글자 크기 × 0.714 · 위로 1 */
+.as-tri { position: relative; top: -1px; font-size: 11px; }
+.cell-price small .as-tri { font-size: 10px; }                      /* 홈 · 목록 종목 줄 등락 14 → 10 */
+.home-cards .cell-price small .as-tri { font-size: 12px; }          /* 홈 카드 종목 등락 17 → 12 */
+@media (max-width: 680px) { .home-cards .cell-price small .as-tri { font-size: 11px; } }   /* 폰 16 → 11 */
+.day-chg .as-tri { font-size: 10px; }                               /* 홈 하루 그래프 머리 줄 14 → 10 */               /* 문장 16 → 11 (눈으로 숫자 높이의 80% = 글자 × 0.714, dk.TRI_RATIO) */
+.post-card-snippet .as-tri { font-size: 11px; }   /* 목록 요약 16 → 11 */
+.post-card-title .as-tri { font-size: 12px; }   /* 목록 카드 제목 17 → 눈으로 80% = 12 */
+@media (max-width: 680px) { .post-card-title .as-tri { font-size: 10px; } }   /* 폰 제목 14 → 10 */
+.as-grid .as-tri { font-size: 11px; }                                    /* 기간별 등락 15 → 11 */
+.as-bot .as-say .as-tri, .as-bot .as-msg .as-tri { font-size: 11px; }   /* 질문하기 문장 15 → 11 */
+.as-bot .as-grid .as-tri { font-size: 9px; }                             /* 질문하기 기간별 등락 13 → 9 */
 .as-sec { border-top: 1px solid var(--border, #F0F0F0); margin-top: 10px; padding-top: 10px; }
 .as-sec.as-first { border-top: 0; margin-top: 0; padding-top: 0; }   /* 검색한 내용이 카드 첫 칸 — 머리 바로 아래 (2026-11-10) */
 .as-sec h4 { display: flex; align-items: center; gap: 6px; margin: 0 0 8px; font-size: 15px; line-height: 22px; color: #111; font-weight: 700; }   /* 증시 전망 팝업 소제목과 같은 글씨 15/22 */
@@ -2012,13 +2031,19 @@ html.as-lock, html.as-lock body { overflow: hidden; }
 .post-shell .post-nav .post-nav-list.post-nav-study { display: inline-flex !important; padding: 9px 25px; }   /* 주식 공부 글만 가운데 `주식 공부 목록` — 댓글 · TOP 사이, 높이 40 = 양옆 글자 버튼과 같게 · 양옆 16 → 25(가로 15% 넓게, 실측 폭 약 117 → 135, 폰 375 에서 세 버튼이 한 줄 그대로) */
 .post-shell .post-nav, .post-shell.ends-text .post-nav { border-top: 0 !important; border-bottom: 1px solid #E2E8F0 !important; padding-top: 0 !important; padding-bottom: 12px !important; }   /* 버튼 줄 아래 구분선 — 버튼 글자 → 선 20(버튼 안쪽 8 + 12), 그 아래 푸터 · 열린 댓글 */
 .post-shell:has(.post-body [data-head-sub]) .post-nav, .post-shell:has(.post-body [data-head-sub]) .post-share-buttons-bottom { border-top: 0 !important; border-bottom: 0 !important; }   /* 주식 공부 글(머리 줄 옆 `- 주식공부` 표시 data-head-sub)만 버튼 줄 아래 · 푸터 위 구분선 없음 */
+html.no-comments .comments, html.no-comments .post-nav-cm { display: none !important; }   /* 댓글이 필요 없는 화면(푸터 앞 스크립트가 정함) */
+html.no-comments .post-shell .post-nav { border-bottom: 0 !important; }   /* 아래 댓글이 없으니 버튼 줄 아래 구분선도 없음 — 토론 운영 원칙 페이지와 같게 */
+html.no-disclaimer .footer-disclaimer { display: none; }   /* 사이트 안내 · 목록 화면 = 푸터에 개인정보처리방침 줄만 */
 .post-nav-cm { color: #6B7280; }   /* 댓글이 없거나 아직 개수를 모를 때 = 회색(글자 · 말풍선 아이콘 모두 currentColor) — 안 고른 칸 색과 같다 */
 .post-nav-cm.has-cm { color: #111; }   /* 댓글이 하나라도 있으면 검정 */
 .post-nav-cm.has-cm:hover { color: var(--accent); }
 .post-shell.ends-text:not(.rel-first) .post-nav { margin-top: 40px !important; }
 .post-shell.rel-first > [data-related].is-moved { margin-top: 40px !important; }
 .post-shell.rel-first .post-nav { margin-top: 24px !important; }
-</style></head><body class="item-view no-dashboard"><main class="main-content"><div class="post-shell"><article class="post-outer-container"><div class="post"><h3 class="post-title">Newfact 주요 기사</h3><div class="post-body entry-content"><div data-design="2" style="font-family:'AS Num',-apple-system,'Apple SD Gothic Neo','Malgun Gothic',sans-serif;font-size:19px;line-height:35px;color:#333;"><template data-nf-logo><svg class='logo-full' viewBox='0 0 510 116' role='img' aria-label='Newfact'><title>Newfact</title><path d='M126 53.9424L66.4091 115.131H14.0898L76.0954 53.9424H126Z' fill='#DD0000'/> <path d='M66.228 0H115.534L51.9111 59.1757H0L66.228 0Z' fill='black'/><g transform='translate(5 0)'> <path d='M151.012 21.7601C151.012 21.7601 162.153 18.3535 169.298 28.067C179.821 42.3732 185.785 50.1492 196.016 64.6673C195.638 50.375 195.532 36.0771 195.696 21.7809L210.016 21.7601L210.004 66.0935C210.005 73.5849 210.219 82.0147 209.962 89.3999L209.588 89.5911H196.944C193.488 84.5453 189.292 79.1862 185.631 74.2212L165.039 46.1654C165.583 60.7354 165.458 75.0219 165.454 89.5862L151 89.5886L151.012 21.7601Z' fill='black'/> <path d='M325.899 38.8512C330.505 38.8141 335.111 38.8287 339.717 38.8947L336.017 51.7443C334.631 55.3061 333.009 61.8938 331.878 65.8313L324.93 89.585L310.76 89.5919C307.925 78.7753 304.517 67.748 301.715 56.9495C300.589 60.7604 299.626 64.9358 298.508 68.8249C296.573 75.5581 294.439 82.7785 292.852 89.5838L278.533 89.5874C277.299 84.8051 275.757 80.2845 274.385 75.5832L265.851 46.1993C265.515 45.0509 263.646 39.6768 263.849 38.8746C268.446 38.7886 273.271 38.8499 277.885 38.8421C278.71 41.8614 279.457 45.161 280.226 48.2279C282.224 56.1955 284.565 64.571 286.26 72.5841C287.648 68.3643 288.932 62.8758 290.084 58.5135C291.826 51.943 293.645 45.3933 295.541 38.8655C299.766 38.8145 303.992 38.8261 308.217 38.8999C309.401 42.0923 310.945 48.8042 311.88 52.3412L317.391 72.5468C318.057 68.7152 319.58 64.0169 320.51 60.1576C322.229 53.0213 323.955 45.9312 325.899 38.8512Z' fill='black'/> <path d='M237.517 37.8668C239.514 37.6377 242.66 37.6586 244.671 37.9914C260.146 40.5512 264.991 53.4441 262.995 67.6847H229.404C230.25 73.5623 232.972 77.9553 239.157 79.1933C246.62 80.6873 253.081 78.7702 259.24 74.7477L259.506 74.6716C259.809 75.1737 259.87 84.5345 259.897 85.9773C250.145 92.2875 233.831 92.6222 224.527 85.2478C213.475 76.4874 212.55 57.4641 220.949 46.6195C224.973 41.4236 231.098 38.5854 237.517 37.8668Z' fill='black'/> <path d='M237.584 48.1142C245.133 47.6973 248.312 51.213 248.883 58.5671L240.197 58.5713L228.49 58.5569C229.626 53.0715 231.609 49.235 237.584 48.1142Z' fill='white'/> <path d='M396.832 37.8711C397.91 37.8042 398.989 37.7651 400.067 37.7534C406.17 37.7218 412.649 39.1666 417.157 43.5345C423.335 49.5228 422.014 59.5886 422.012 67.4958L422.01 89.5916L410.078 89.5932L409.204 84.2531C402.223 91.9497 390.483 93.0655 382.379 86.4962L382.268 86.3877C377.167 81.31 376.206 72.4019 380.448 66.5342C386.526 58.1284 399.08 58.3305 408.376 58.3518C408.053 50.967 404.226 48.4647 397.089 48.6854C391.905 48.8457 387.73 50.6349 383.087 52.7283C382.673 49.2186 382.234 45.712 381.771 42.2086C386.47 39.8212 391.583 38.3491 396.832 37.8711Z' fill='black'/> <path d='M403.107 66.9374C404.67 66.834 406.719 66.8843 408.321 66.8807C408.34 69.7738 408.329 72.6669 408.287 75.5599C405.655 79.7325 402.006 80.7368 397.38 80.681C392.002 79.8278 389.706 74.7627 393.055 70.2042C395.009 67.5422 399.939 67.1112 403.107 66.9374Z' fill='white'/> <path d='M367.283 15.1324C370.017 14.77 374.294 15.2164 376.98 15.6917C375.527 19.044 373.047 23.2588 371.332 26.9459C371.025 26.9306 370.717 26.919 370.41 26.9105C363.182 26.726 363.822 33.7 363.832 38.8712C367.833 38.8212 371.89 38.8493 375.894 38.8438L375.898 49.4388L363.826 49.4349V89.0428L363.757 89.3808C363.037 89.7764 351.474 89.5902 349.787 89.5857L349.793 49.4408L342.762 49.4347L342.797 38.8552L349.785 38.8297C349.779 32.5107 349.638 26.4977 353.926 21.354C357.411 17.1746 362.086 15.6555 367.283 15.1324Z' fill='black'/> <path d='M490.654 25.7241L490.795 25.7546C491.058 26.1875 490.957 37.5293 490.957 38.8594L504.417 38.843L504.419 49.44C499.969 49.39 495.413 49.4353 490.957 49.4365C490.957 54.1743 490.464 71.9873 491.43 75.039C491.918 76.5874 492.873 78.0077 494.359 78.7441C497.436 80.2703 501.907 79.1589 505.001 78.1502C505.003 81.7624 504.916 85.4482 504.868 89.0657C503.308 89.6483 501.083 90.0886 499.447 90.3585C490.981 91.8373 479.801 89.7353 477.69 79.9603C476.727 75.5066 477.002 70.5556 477.006 66.005L476.994 49.4276L470.236 49.4181L470.317 44.307C477.006 37.846 483.726 31.5397 490.654 25.7241Z' fill='black'/> <path d='M450.737 37.8689C456.121 37.1016 462.635 38.6231 467.558 40.7086C465.56 44.0096 463.669 47.3737 461.886 50.7956C457.966 49.0053 453.814 48.4019 449.634 49.7743C438.622 53.3894 438.135 73.6553 448.425 78.2609C453.12 80.3626 459.107 79.2887 463.753 77.5557C464.644 80.0641 465.517 82.5788 466.371 85.0997L467.21 87.5039C458.407 92.5764 443.718 91.7186 435.772 85.1902C424.973 76.3171 424.297 57.7503 432.736 47.0996C437.237 41.4186 443.659 38.5391 450.737 37.8689Z' fill='black'/></g></svg></template><style>body:has([data-headline]) .pr-sticky{border-bottom:0;margin-bottom:0;}</style><p data-title-basis="1" data-news-post="apr-q3-earnings-target-cut" data-news-date="2026-11-26" data-news-stocks="278470" data-post-id="45716403217-2" style="margin:0 0 14px;font-size:13px;line-height:19px;color:#6B7280;">11.26 기사</p><h2 data-headline="1" style="margin:0 0 18px;padding:25px 0 0 6px;font-size:26px;line-height:38px;font-weight:700;color:#111;word-break:keep-all;"><span style="display:block;font-size:26px;line-height:38px;">에이피알 3분기 매출 7,731억원 · 목표주가 53만원으로 하향</span></h2><div style="background:#F5F3FF;border-radius:10px;padding:21px 19px;margin:0 0 26px;"><p data-seo-lead="1" data-lead="1" style="margin:0;word-break:normal;font-weight:700;color:#111;"><a href="https://www.newfact.app/p/stock.html?s=278470" data-stock="278470" style="color:#111;font-weight:700;text-decoration:none;padding-bottom:2px;background-image:linear-gradient(90deg,#D1D5DB 2px,transparent 2px);background-size:7px 1.5px;background-repeat:repeat-x;background-position:0 100%;">에이피알</a>이 3분기 매출액 7,731억원과 영업이익 1,767억원 실적을 발표했습니다. DS투자증권은 26일 목표주가를 53만원으로 낮췄습니다.</p></div><p style="margin:0 0 14px;padding:0 0 0 6px;word-break:normal;"><a href="https://www.newfact.app/p/stock.html?s=278470" data-stock="278470" style="color:#111;font-weight:700;text-decoration:none;padding-bottom:2px;background-image:linear-gradient(90deg,#D1D5DB 2px,transparent 2px);background-size:7px 1.5px;background-repeat:repeat-x;background-position:0 100%;">에이피알</a>은 3분기에 <b style="font-weight:700;color:#111;">매출액 7,731억원을 기록</b>했습니다. 영업이익은 1,767억원으로 집계됐습니다. 매출액 증가율은 100.3%이며, 영업이익 증가율은 83.8%로 나타났습니다. <a href="https://www.newfact.app/p/stock.html?s=278470" data-stock="278470" style="color:#111;font-weight:700;text-decoration:none;padding-bottom:2px;background-image:linear-gradient(90deg,#D1D5DB 2px,transparent 2px);background-size:7px 1.5px;background-repeat:repeat-x;background-position:0 100%;">에이피알</a>은 3분기에 해외 매출 실적도 거뒀습니다.</p><p style="margin:0 0 14px;padding:0 0 0 6px;word-break:normal;">26일 DS투자증권은 <a href="https://www.newfact.app/p/stock.html?s=278470" data-stock="278470" style="color:#111;font-weight:700;text-decoration:none;padding-bottom:2px;background-image:linear-gradient(90deg,#D1D5DB 2px,transparent 2px);background-size:7px 1.5px;background-repeat:repeat-x;background-position:0 100%;">에이피알</a> 목표주가를 기존 61만원에서 <b style="font-weight:700;color:#111;">53만원으로 하향 조정</b>했습니다. DS투자증권 연구원은 <span style="color:#5012BB;">괴리율을 고려해 목표주가를 낮췄다</span>고 밝혔습니다. 아울러 <span style="color:#5012BB;">일회적 요인에 따른 실적 부진</span>을 언급하며 기존 투자의견을 유지했습니다. DS투자증권은 <a href="https://www.newfact.app/p/stock.html?s=278470" data-stock="278470" style="color:#111;font-weight:700;text-decoration:none;padding-bottom:2px;background-image:linear-gradient(90deg,#D1D5DB 2px,transparent 2px);background-size:7px 1.5px;background-repeat:repeat-x;background-position:0 100%;">에이피알</a>의 4분기 매출액과 영업이익 전망치도 제시했습니다.</p><h2 style="position:relative;color:#7C3AED;font-size:15px;font-weight:700;line-height:24px;margin:43px 0 11px;padding:0 0 0 6px;display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 10px;"><span style="flex:none;display:flex;align-self:center;margin-right:-2px;"><span aria-hidden="true" style="flex:none;display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;border-radius:4px;background:#7C3AED;color:#fff;"><svg viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" style="display:block;"><path d="M2.5 13.5h11M4.5 11V8M8 11V5M11.5 11V3"/></svg></span></span><span style="font-size:15px;line-height:24px;font-weight:700;">관련 정보</span><span data-basis="2026-11-26" style="margin-left:auto;font-size:13px;line-height:19px;font-weight:400;color:#6B7280;white-space:nowrap;">11.26 종가 기준</span></h2><div data-cards="1" style="margin:0 0 8px;"><span style="display:grid;grid-template-columns:1fr 1fr;border:1px solid #E2E8F0;border-radius:8px;overflow:hidden;"><span data-idx-cell="1" style="display:block;min-width:0;box-sizing:border-box;background:#fff;padding:12px 12px;"><span style="font-weight:700;color:#111;font-size:15px;line-height:24px;white-space:nowrap;display:block;">코스피</span><span style="display:block;margin-top:1px;line-height:25px;white-space:nowrap;"><span style="font-size:15px;color:#d93025;">4,711.21</span> <span style="font-size:16px;"><span style="color:#d93025;font-weight:700;white-space:nowrap;"><span data-tri="1" style="font-size:13px;vertical-align:1px;margin-right:2px;">▲</span>0.29%</span></span></span></span><span data-idx-cell="1" style="display:block;min-width:0;box-sizing:border-box;background:#fff;padding:12px 12px;border-left:1px solid #EAEDF2;"><span style="font-weight:700;color:#111;font-size:15px;line-height:24px;white-space:nowrap;display:block;">코스닥</span><span style="display:block;margin-top:1px;line-height:25px;white-space:nowrap;"><span style="font-size:15px;color:#d93025;">655.71</span> <span style="font-size:16px;"><span style="color:#d93025;font-weight:700;white-space:nowrap;"><span data-tri="1" style="font-size:13px;vertical-align:1px;margin-right:2px;">▲</span>0.78%</span></span></span></span></span></div><div data-cards="1" style="margin:0 0 8px;"><span style="display:block;background:#fff;border:1px solid #E2E8F0;border-radius:8px;overflow:hidden;"><span data-row-link="1" data-href="https://www.newfact.app/p/stock.html?s=278470" style="display:flex;justify-content:space-between;gap:12px;padding:16px 12px;white-space:nowrap;line-height:24px;align-items:flex-start;"><span style="display:flex;align-items:flex-start;min-width:0;flex:1 1 auto;margin-top:4.5px;"><span style="flex:none;display:flex;align-items:center;"><img src="https://cdn.jsdelivr.net/gh/red6keep-droid/alphascope@gh-pages/images/logos/KR_278470.svg?v=2" alt="" width="35" height="35" loading="lazy" style="display:inline-block;width:35px;height:35px;border-radius:50%;margin-right:11px;background:#fff;object-fit:cover;outline:1px solid #E2E8F0;outline-offset:-1px;"></span><span style="min-width:0;flex:1 1 auto;margin-top:5.5px;"><span style="display:block;font-size:16px;line-height:24px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;"><span style="font-weight:700;color:#111;">에이피알</span><span style="margin-left:6px;font-size:14px;color:#6B7280;">필수 소비재</span></span><span style="display:block;margin-top:6px;font-size:14px;line-height:20px;color:#6B7280;white-space:normal;word-break:keep-all;">코스피보다 <span style="color:#d93025;white-space:nowrap;"><span data-tri="1" style="font-size:11px;vertical-align:1px;margin-right:2px;">▲</span>1.94%p</span> 더 상승<br>평소 하루 움직임(2.44%)과 비슷</span></span></span><span style="flex:none;display:flex;flex-direction:column;align-items:flex-end;white-space:nowrap;margin-top:10px;"><span style="font-size:16px;line-height:24px;"><span style="color:#d93025;font-weight:700;white-space:nowrap;"><span data-tri="1" style="font-size:13px;vertical-align:1px;margin-right:2px;">▲</span>2.23%</span></span><span style="font-size:14px;line-height:20px;color:#d93025;">236,000원</span></span></span></span></div><div data-related="1" data-related-all="1" style="margin-top:49px;"><div style="font-weight:700;color:#6B7280;font-size:14px;line-height:20px;padding:0 6px 8px;border-bottom:1px solid #E2E8F0;">함께 보는 페이지</div><a href="https://www.newfact.app/search/label/%ED%95%9C%EA%B5%AD%20%EC%A6%9D%EC%8B%9C%20%EB%A6%AC%ED%8F%AC%ED%8A%B8" data-row-link="1" style="display:flex;align-items:center;gap:0;padding:9px 6px;border-bottom:1px solid #E2E8F0;font-size:14px;line-height:20px;font-weight:400;color:#111;text-decoration:none;"><span aria-hidden="true" style="flex:none;width:3px;height:3px;border-radius:50%;background:#111;margin-right:8px;"></span><span style="flex:1 1 auto;min-width:0;">한국 증시 리포트</span><span style="flex:none;display:inline-flex;margin-left:8px;color:#6B7280;"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" style="flex:none;"><path d="M6.5 3.5H4a1.5 1.5 0 0 0-1.5 1.5v7A1.5 1.5 0 0 0 4 13.5h7a1.5 1.5 0 0 0 1.5-1.5V9.5"/><path d="M9.5 2.5h4v4"/><path d="M13.5 2.5 8 8"/></svg></span></a><a href="https://www.newfact.app/search/label/Newfact%20%EB%89%B4%EC%8A%A4" data-row-link="1" style="display:flex;align-items:center;gap:0;padding:9px 6px;border-bottom:1px solid #E2E8F0;font-size:14px;line-height:20px;font-weight:400;color:#111;text-decoration:none;"><span aria-hidden="true" style="flex:none;width:3px;height:3px;border-radius:50%;background:#111;margin-right:8px;"></span><span style="flex:1 1 auto;min-width:0;">지난 Newfact 뉴스</span><span style="flex:none;display:inline-flex;margin-left:8px;color:#6B7280;"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" style="flex:none;"><path d="M6.5 3.5H4a1.5 1.5 0 0 0-1.5 1.5v7A1.5 1.5 0 0 0 4 13.5h7a1.5 1.5 0 0 0 1.5-1.5V9.5"/><path d="M9.5 2.5h4v4"/><path d="M13.5 2.5 8 8"/></svg></span></a></div></div></div><div class="post-share-buttons post-share-buttons-bottom"><div class="byline post-share-buttons goog-inline-block"><div class="sharing"><button class="sharing-button touch-icon-button"></button><div class="share-buttons-container"><ul class="share-buttons hidden"><li><span class="sharing-platform-button"><span class="platform-sharing-text">링크 가져오기</span></span></li><li><span class="sharing-platform-button"><span class="platform-sharing-text">Facebook</span></span></li><li><span class="sharing-platform-button"><span class="platform-sharing-text">X</span></span></li><li><span class="sharing-platform-button"><span class="platform-sharing-text">Pinterest</span></span></li><li><span class="sharing-platform-button"><span class="platform-sharing-text">이메일</span></span></li><li><span class="sharing-platform-button"><span class="platform-sharing-text">다른 앱</span></span></li></ul></div></div></div></div></div></article><p class="post-nav"><a class="post-nav-list" href="#">목록</a><button aria-label="맨 위로" class="post-nav-top" type="button">TOP<svg aria-hidden="true" fill="none" height="22" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6" viewBox="0 0 22 22" width="22"><circle cx="11" cy="11" r="10"/><path d="M11 15.5V7M7.5 10.5 11 7l3.5 3.5"/></svg></button></p></div></main><script>
+/* 줄바꿈 = 한글은 글자 단위, 숫자 · 영문은 통째로 (2026-11-27 결정) — normal = 한글 음절 사이에서 끊고 숫자 · 영문 낱말 안에서는 안 끊는다.
+   줄보다 긴 영문 · URL 만 break-word 로 넘긴다. 위의 keep-all · 글 안 인라인 keep-all 을 모두 덮는다 (break-all 은 숫자 · 영문까지 쪼개 쓰지 않는다) */
+body, body * { word-break: normal !important; overflow-wrap: break-word !important; }
+</style></head><body class="item-view no-dashboard"><main class="main-content"><div class="post-shell"><article class="post-outer-container"><div class="post"><h3 class="post-title">Newfact 주요 기사</h3><div class="post-body entry-content"><div data-design="2" style="font-family:'AS Num',-apple-system,'Apple SD Gothic Neo','Malgun Gothic',sans-serif;font-size:19px;line-height:35px;color:#333;"><template data-nf-logo><svg class='logo-full' viewBox='0 0 510 116' role='img' aria-label='Newfact'><title>Newfact</title><path d='M126 53.9424L66.4091 115.131H14.0898L76.0954 53.9424H126Z' fill='#DD0000'/> <path d='M66.228 0H115.534L51.9111 59.1757H0L66.228 0Z' fill='black'/><g transform='translate(5 0)'> <path d='M151.012 21.7601C151.012 21.7601 162.153 18.3535 169.298 28.067C179.821 42.3732 185.785 50.1492 196.016 64.6673C195.638 50.375 195.532 36.0771 195.696 21.7809L210.016 21.7601L210.004 66.0935C210.005 73.5849 210.219 82.0147 209.962 89.3999L209.588 89.5911H196.944C193.488 84.5453 189.292 79.1862 185.631 74.2212L165.039 46.1654C165.583 60.7354 165.458 75.0219 165.454 89.5862L151 89.5886L151.012 21.7601Z' fill='black'/> <path d='M325.899 38.8512C330.505 38.8141 335.111 38.8287 339.717 38.8947L336.017 51.7443C334.631 55.3061 333.009 61.8938 331.878 65.8313L324.93 89.585L310.76 89.5919C307.925 78.7753 304.517 67.748 301.715 56.9495C300.589 60.7604 299.626 64.9358 298.508 68.8249C296.573 75.5581 294.439 82.7785 292.852 89.5838L278.533 89.5874C277.299 84.8051 275.757 80.2845 274.385 75.5832L265.851 46.1993C265.515 45.0509 263.646 39.6768 263.849 38.8746C268.446 38.7886 273.271 38.8499 277.885 38.8421C278.71 41.8614 279.457 45.161 280.226 48.2279C282.224 56.1955 284.565 64.571 286.26 72.5841C287.648 68.3643 288.932 62.8758 290.084 58.5135C291.826 51.943 293.645 45.3933 295.541 38.8655C299.766 38.8145 303.992 38.8261 308.217 38.8999C309.401 42.0923 310.945 48.8042 311.88 52.3412L317.391 72.5468C318.057 68.7152 319.58 64.0169 320.51 60.1576C322.229 53.0213 323.955 45.9312 325.899 38.8512Z' fill='black'/> <path d='M237.517 37.8668C239.514 37.6377 242.66 37.6586 244.671 37.9914C260.146 40.5512 264.991 53.4441 262.995 67.6847H229.404C230.25 73.5623 232.972 77.9553 239.157 79.1933C246.62 80.6873 253.081 78.7702 259.24 74.7477L259.506 74.6716C259.809 75.1737 259.87 84.5345 259.897 85.9773C250.145 92.2875 233.831 92.6222 224.527 85.2478C213.475 76.4874 212.55 57.4641 220.949 46.6195C224.973 41.4236 231.098 38.5854 237.517 37.8668Z' fill='black'/> <path d='M237.584 48.1142C245.133 47.6973 248.312 51.213 248.883 58.5671L240.197 58.5713L228.49 58.5569C229.626 53.0715 231.609 49.235 237.584 48.1142Z' fill='white'/> <path d='M396.832 37.8711C397.91 37.8042 398.989 37.7651 400.067 37.7534C406.17 37.7218 412.649 39.1666 417.157 43.5345C423.335 49.5228 422.014 59.5886 422.012 67.4958L422.01 89.5916L410.078 89.5932L409.204 84.2531C402.223 91.9497 390.483 93.0655 382.379 86.4962L382.268 86.3877C377.167 81.31 376.206 72.4019 380.448 66.5342C386.526 58.1284 399.08 58.3305 408.376 58.3518C408.053 50.967 404.226 48.4647 397.089 48.6854C391.905 48.8457 387.73 50.6349 383.087 52.7283C382.673 49.2186 382.234 45.712 381.771 42.2086C386.47 39.8212 391.583 38.3491 396.832 37.8711Z' fill='black'/> <path d='M403.107 66.9374C404.67 66.834 406.719 66.8843 408.321 66.8807C408.34 69.7738 408.329 72.6669 408.287 75.5599C405.655 79.7325 402.006 80.7368 397.38 80.681C392.002 79.8278 389.706 74.7627 393.055 70.2042C395.009 67.5422 399.939 67.1112 403.107 66.9374Z' fill='white'/> <path d='M367.283 15.1324C370.017 14.77 374.294 15.2164 376.98 15.6917C375.527 19.044 373.047 23.2588 371.332 26.9459C371.025 26.9306 370.717 26.919 370.41 26.9105C363.182 26.726 363.822 33.7 363.832 38.8712C367.833 38.8212 371.89 38.8493 375.894 38.8438L375.898 49.4388L363.826 49.4349V89.0428L363.757 89.3808C363.037 89.7764 351.474 89.5902 349.787 89.5857L349.793 49.4408L342.762 49.4347L342.797 38.8552L349.785 38.8297C349.779 32.5107 349.638 26.4977 353.926 21.354C357.411 17.1746 362.086 15.6555 367.283 15.1324Z' fill='black'/> <path d='M490.654 25.7241L490.795 25.7546C491.058 26.1875 490.957 37.5293 490.957 38.8594L504.417 38.843L504.419 49.44C499.969 49.39 495.413 49.4353 490.957 49.4365C490.957 54.1743 490.464 71.9873 491.43 75.039C491.918 76.5874 492.873 78.0077 494.359 78.7441C497.436 80.2703 501.907 79.1589 505.001 78.1502C505.003 81.7624 504.916 85.4482 504.868 89.0657C503.308 89.6483 501.083 90.0886 499.447 90.3585C490.981 91.8373 479.801 89.7353 477.69 79.9603C476.727 75.5066 477.002 70.5556 477.006 66.005L476.994 49.4276L470.236 49.4181L470.317 44.307C477.006 37.846 483.726 31.5397 490.654 25.7241Z' fill='black'/> <path d='M450.737 37.8689C456.121 37.1016 462.635 38.6231 467.558 40.7086C465.56 44.0096 463.669 47.3737 461.886 50.7956C457.966 49.0053 453.814 48.4019 449.634 49.7743C438.622 53.3894 438.135 73.6553 448.425 78.2609C453.12 80.3626 459.107 79.2887 463.753 77.5557C464.644 80.0641 465.517 82.5788 466.371 85.0997L467.21 87.5039C458.407 92.5764 443.718 91.7186 435.772 85.1902C424.973 76.3171 424.297 57.7503 432.736 47.0996C437.237 41.4186 443.659 38.5391 450.737 37.8689Z' fill='black'/></g></svg></template><style>body:has([data-headline]) .pr-sticky{border-bottom:0;margin-bottom:0;}</style><p data-title-basis="1" data-news-post="fsc-crypto-committee-digital-asset-act" data-news-date="2026-11-24" data-news-stocks="" data-post-id="45358230385-2" style="margin:0 0 14px;font-size:13px;line-height:19px;color:#6B7280;">11.24 기사</p><h2 data-headline="1" style="margin:0 0 18px;padding:25px 0 0 6px;font-size:26px;line-height:38px;font-weight:700;color:#111;word-break:keep-all;"><span style="display:block;font-size:26px;line-height:38px;">금융위원회 제6차 가상자산위원회 개최 및 법안 주요 내용 공개</span></h2><div style="background:#F5F3FF;border-radius:10px;padding:21px 19px;margin:0 0 26px;"><p data-seo-lead="1" data-lead="1" style="margin:0;word-break:normal;font-weight:700;color:#111;">금융위원회가 24일 제6차 가상자산위원회를 열고 디지털자산기본법 제정안을 설명했습니다. 회의에서는 디지털자산업의 혁신과 이용자 보호에 관한 법률 제정안의 주요 내용과 입법 추진 방안을 논의했습니다.</p></div><p style="margin:0 0 14px;padding:0 0 0 6px;word-break:normal;">24일 금융위원회가 제6차 가상자산위원회를 개최하고 디지털자산기본법 제정안을 설명했습니다. 회의에서는 디지털자산업의 혁신과 이용자 보호에 관한 법률 제정안의 주요 내용을 공개하고 입법 추진 방안을 논의했습니다.</p><p style="margin:0 0 14px;padding:0 0 0 6px;word-break:normal;">공개된 내용에 따르면 거래소 대주주 주식 소유 제한 비율은 20%이며 금융회사 등의 거래소 최대 소유 허용 비율은 34%입니다. 거래소 소유분산 기준 적용 유예 기간 기본은 3년으로 규정됐습니다.</p><p style="margin:0 0 14px;padding:0 0 0 6px;word-break:normal;">디지털지급토큰 국내 발행 · 상환업자의 자기자본 요건은 50억원입니다. 전산안전 의무 위반 시 최대 과징금 비율은 매출액의 10%입니다.</p><h2 style="position:relative;color:#7C3AED;font-size:15px;font-weight:700;line-height:24px;margin:43px 0 11px;padding:0 0 0 6px;display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 10px;"><span style="flex:none;display:flex;align-self:center;margin-right:-2px;"><span aria-hidden="true" style="flex:none;display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;border-radius:4px;background:#7C3AED;color:#fff;"><svg viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" style="display:block;"><path d="M2.5 13.5h11M4.5 11V8M8 11V5M11.5 11V3"/></svg></span></span><span style="font-size:15px;line-height:24px;font-weight:700;">관련 정보</span><span data-basis="2026-11-24" style="margin-left:auto;font-size:13px;line-height:19px;font-weight:400;color:#6B7280;white-space:nowrap;">한국 11.24 · 미국 11.24 아침 종가 기준</span></h2><div data-cards="1"  style="margin:0 0 8px;"><span style="display:block;background:#fff;border:1px solid #E2E8F0;border-radius:8px;overflow:hidden;"><span data-grid="2" style="display:block;"><span data-row-link="1" data-href="/p/coinbase-coin-stock.html" style="display:flex;justify-content:space-between;gap:12px;padding:16px 12px;white-space:nowrap;line-height:24px;align-items:flex-start;"><span style="display:flex;align-items:flex-start;min-width:0;flex:1 1 auto;margin-top:4.5px;"><span style="flex:none;display:flex;align-items:center;"><img src="https://cdn.jsdelivr.net/gh/red6keep-droid/alphascope@gh-pages/images/logos/COIN.svg?v=2" alt="" width="35" height="35" loading="lazy" style="display:inline-block;width:35px;height:35px;border-radius:50%;margin-right:11px;background:#fff;object-fit:cover;outline:1px solid #E2E8F0;outline-offset:-1px;"></span><span style="min-width:0;flex:1 1 auto;margin-top:5.5px;"><span style="display:block;font-size:16px;line-height:24px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;"><span style="font-weight:700;color:#111;">코인베이스</span><span style="margin-left:6px;font-size:14px;color:#6B7280;">COIN · 금융</span></span><span style="display:block;margin-top:6px;font-size:14px;line-height:20px;color:#6B7280;white-space:normal;word-break:keep-all;">S&amp;P 500보다 <span style="color:#d93025;white-space:nowrap;"><span data-tri="1" style="font-size:10px;vertical-align:1px;margin-right:2px;">▲</span>1.95%p</span> 더 상승<br>평소 하루 움직임(3.23%)의 2.1배</span></span></span><span style="flex:none;display:flex;flex-direction:column;align-items:flex-end;white-space:nowrap;margin-top:10px;"><span style="font-size:16px;line-height:24px;"><span style="color:#d93025;font-weight:700;white-space:nowrap;"><span data-tri="1" style="font-size:11px;vertical-align:1px;margin-right:2px;">▲</span>6.68%</span></span><span style="font-size:14px;line-height:20px;color:#d93025;">$103.72</span></span></span><span data-row-link="1" data-href="/p/strategy-mstr-stock.html" style="display:flex;justify-content:space-between;gap:12px;padding:16px 12px;white-space:nowrap;line-height:24px;align-items:flex-start;border-top:1px solid #E2E8F0;"><span style="display:flex;align-items:flex-start;min-width:0;flex:1 1 auto;margin-top:4.5px;"><span style="flex:none;display:flex;align-items:center;"><img src="https://cdn.jsdelivr.net/gh/red6keep-droid/alphascope@gh-pages/images/logos/MSTR.svg?v=2" alt="" width="35" height="35" loading="lazy" style="display:inline-block;width:35px;height:35px;border-radius:50%;margin-right:11px;background:#fff;object-fit:cover;outline:1px solid #E2E8F0;outline-offset:-1px;"></span><span style="min-width:0;flex:1 1 auto;margin-top:5.5px;"><span style="display:block;font-size:16px;line-height:24px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;"><span style="font-weight:700;color:#111;">스트래티지</span><span style="margin-left:6px;font-size:14px;color:#6B7280;">MSTR · 기술</span></span><span style="display:block;margin-top:6px;font-size:14px;line-height:20px;color:#6B7280;white-space:normal;word-break:keep-all;">S&amp;P 500보다 <span style="color:#d93025;white-space:nowrap;"><span data-tri="1" style="font-size:10px;vertical-align:1px;margin-right:2px;">▲</span>3.75%p</span> 더 상승<br>평소 하루 움직임(3.36%)의 2.5배</span></span></span><span style="flex:none;display:flex;flex-direction:column;align-items:flex-end;white-space:nowrap;margin-top:10px;"><span style="font-size:16px;line-height:24px;"><span style="color:#d93025;font-weight:700;white-space:nowrap;"><span data-tri="1" style="font-size:11px;vertical-align:1px;margin-right:2px;">▲</span>8.48%</span></span><span style="font-size:14px;line-height:20px;color:#d93025;">$79.96</span></span></span></span><details data-acc="1" data-fold="1" data-label="관련 종목 3개 더 보기"><summary style="cursor:pointer;list-style:none;display:flex;justify-content:center;align-items:center;gap:6px;padding:8px 12px;border-top:1px solid #E2E8F0;color:#111;font-size:14px;line-height:20px;font-weight:700;"><span>관련 종목 3개 더 보기</span> <svg class="acc-chev" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex:none;transition:transform .15s;"><path d="M4 6l4 4 4-4"/></svg></summary><span data-grid="2" style="display:block;border-top:1px solid #E2E8F0;"><span data-row-link="1" data-href="/p/robinhood-hood-stock.html" style="display:flex;justify-content:space-between;gap:12px;padding:16px 12px;white-space:nowrap;line-height:24px;align-items:flex-start;"><span style="display:flex;align-items:flex-start;min-width:0;flex:1 1 auto;margin-top:4.5px;"><span style="flex:none;display:flex;align-items:center;"><img src="https://cdn.jsdelivr.net/gh/red6keep-droid/alphascope@gh-pages/images/logos/HOOD.svg?v=2" alt="" width="35" height="35" loading="lazy" style="display:inline-block;width:35px;height:35px;border-radius:50%;margin-right:11px;background:#fff;object-fit:cover;outline:1px solid #E2E8F0;outline-offset:-1px;"></span><span style="min-width:0;flex:1 1 auto;margin-top:5.5px;"><span style="display:block;font-size:16px;line-height:24px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;"><span style="font-weight:700;color:#111;">로빈후드</span><span style="margin-left:6px;font-size:14px;color:#6B7280;">HOOD · 금융</span></span><span style="display:block;margin-top:6px;font-size:14px;line-height:20px;color:#6B7280;white-space:normal;word-break:keep-all;">S&amp;P 500보다 <span style="color:#d93025;white-space:nowrap;"><span data-tri="1" style="font-size:10px;vertical-align:1px;margin-right:2px;">▲</span>3.63%p</span> 더 상승<br>평소 하루 움직임(2.31%)의 3.6배</span></span></span><span style="flex:none;display:flex;flex-direction:column;align-items:flex-end;white-space:nowrap;margin-top:10px;"><span style="font-size:16px;line-height:24px;"><span style="color:#d93025;font-weight:700;white-space:nowrap;"><span data-tri="1" style="font-size:11px;vertical-align:1px;margin-right:2px;">▲</span>8.36%</span></span><span style="font-size:14px;line-height:20px;color:#d93025;">$65.78</span></span></span><span data-row-link="1" data-href="/p/marathon-digital-mara-stock.html" style="display:flex;justify-content:space-between;gap:12px;padding:16px 12px;white-space:nowrap;line-height:24px;align-items:flex-start;border-top:1px solid #E2E8F0;"><span style="display:flex;align-items:flex-start;min-width:0;flex:1 1 auto;margin-top:4.5px;"><span style="flex:none;display:flex;align-items:center;"><img src="https://cdn.jsdelivr.net/gh/red6keep-droid/alphascope@gh-pages/images/logos/MARA.svg?v=2" alt="" width="35" height="35" loading="lazy" style="display:inline-block;width:35px;height:35px;border-radius:50%;margin-right:11px;background:#fff;object-fit:cover;outline:1px solid #E2E8F0;outline-offset:-1px;"></span><span style="min-width:0;flex:1 1 auto;margin-top:5.5px;"><span style="display:block;font-size:16px;line-height:24px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;"><span style="font-weight:700;color:#111;">마라 홀딩스</span><span style="margin-left:6px;font-size:14px;color:#6B7280;">MARA · 기술</span></span><span style="display:block;margin-top:6px;font-size:14px;line-height:20px;color:#6B7280;white-space:normal;word-break:keep-all;">S&amp;P 500보다 <span style="color:#d93025;white-space:nowrap;"><span data-tri="1" style="font-size:10px;vertical-align:1px;margin-right:2px;">▲</span>4.90%p</span> 더 상승<br>평소 하루 움직임(3.66%)의 2.6배</span></span></span><span style="flex:none;display:flex;flex-direction:column;align-items:flex-end;white-space:nowrap;margin-top:10px;"><span style="font-size:16px;line-height:24px;"><span style="color:#d93025;font-weight:700;white-space:nowrap;"><span data-tri="1" style="font-size:11px;vertical-align:1px;margin-right:2px;">▲</span>9.63%</span></span><span style="font-size:14px;line-height:20px;color:#d93025;">$5.42</span></span></span><span data-row-link="1" data-href="/p/circle-crcl-stock.html" style="display:flex;justify-content:space-between;gap:12px;padding:16px 12px;white-space:nowrap;line-height:24px;align-items:flex-start;border-top:1px solid #E2E8F0;"><span style="display:flex;align-items:flex-start;min-width:0;flex:1 1 auto;margin-top:4.5px;"><span style="flex:none;display:flex;align-items:center;"><img src="https://cdn.jsdelivr.net/gh/red6keep-droid/alphascope@gh-pages/images/logos/CRCL.svg?v=2" alt="" width="35" height="35" loading="lazy" style="display:inline-block;width:35px;height:35px;border-radius:50%;margin-right:11px;background:#fff;object-fit:cover;outline:1px solid #E2E8F0;outline-offset:-1px;"></span><span style="min-width:0;flex:1 1 auto;margin-top:5.5px;"><span style="display:block;font-size:16px;line-height:24px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;"><span style="font-weight:700;color:#111;">서클</span><span style="margin-left:6px;font-size:14px;color:#6B7280;">CRCL · 금융</span></span><span style="display:block;margin-top:6px;font-size:14px;line-height:20px;color:#6B7280;white-space:normal;word-break:keep-all;">S&amp;P 500보다 <span style="color:#d93025;white-space:nowrap;"><span data-tri="1" style="font-size:10px;vertical-align:1px;margin-right:2px;">▲</span>3.33%p</span> 더 상승<br>평소 하루 움직임(3.31%)의 2.4배</span></span></span><span style="flex:none;display:flex;flex-direction:column;align-items:flex-end;white-space:nowrap;margin-top:10px;"><span style="font-size:16px;line-height:24px;"><span style="color:#d93025;font-weight:700;white-space:nowrap;"><span data-tri="1" style="font-size:11px;vertical-align:1px;margin-right:2px;">▲</span>8.06%</span></span><span style="font-size:14px;line-height:20px;color:#d93025;">$48.27</span></span></span></span></details></span></div><div data-related="1" data-related-all="1" style="margin-top:49px;"><div style="font-weight:700;color:#6B7280;font-size:14px;line-height:20px;padding:0 6px 8px;border-bottom:1px solid #E2E8F0;">함께 보는 페이지</div><a href="https://www.newfact.app/p/stock-lists.html" data-row-link="1" style="display:flex;align-items:center;gap:0;padding:9px 6px;border-bottom:1px solid #E2E8F0;font-size:14px;line-height:20px;font-weight:400;color:#111;text-decoration:none;"><span aria-hidden="true" style="flex:none;width:3px;height:3px;border-radius:50%;background:#111;margin-right:8px;"></span><span style="flex:1 1 auto;min-width:0;">테마 · 가상자산 종목 모아보기</span><span style="flex:none;display:inline-flex;margin-left:8px;color:#6B7280;"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" style="flex:none;"><path d="M6.5 3.5H4a1.5 1.5 0 0 0-1.5 1.5v7A1.5 1.5 0 0 0 4 13.5h7a1.5 1.5 0 0 0 1.5-1.5V9.5"/><path d="M9.5 2.5h4v4"/><path d="M13.5 2.5 8 8"/></svg></span></a><a href="https://www.newfact.app/search/label/%ED%95%9C%EA%B5%AD%20%EC%A6%9D%EC%8B%9C%20%EB%A6%AC%ED%8F%AC%ED%8A%B8" data-row-link="1" style="display:flex;align-items:center;gap:0;padding:9px 6px;border-bottom:1px solid #E2E8F0;font-size:14px;line-height:20px;font-weight:400;color:#111;text-decoration:none;"><span aria-hidden="true" style="flex:none;width:3px;height:3px;border-radius:50%;background:#111;margin-right:8px;"></span><span style="flex:1 1 auto;min-width:0;">한국 증시 리포트</span><span style="flex:none;display:inline-flex;margin-left:8px;color:#6B7280;"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" style="flex:none;"><path d="M6.5 3.5H4a1.5 1.5 0 0 0-1.5 1.5v7A1.5 1.5 0 0 0 4 13.5h7a1.5 1.5 0 0 0 1.5-1.5V9.5"/><path d="M9.5 2.5h4v4"/><path d="M13.5 2.5 8 8"/></svg></span></a><a href="https://www.newfact.app/search/label/Newfact%20%EB%89%B4%EC%8A%A4" data-row-link="1" style="display:flex;align-items:center;gap:0;padding:9px 6px;border-bottom:1px solid #E2E8F0;font-size:14px;line-height:20px;font-weight:400;color:#111;text-decoration:none;"><span aria-hidden="true" style="flex:none;width:3px;height:3px;border-radius:50%;background:#111;margin-right:8px;"></span><span style="flex:1 1 auto;min-width:0;">지난 Newfact 뉴스</span><span style="flex:none;display:inline-flex;margin-left:8px;color:#6B7280;"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" style="flex:none;"><path d="M6.5 3.5H4a1.5 1.5 0 0 0-1.5 1.5v7A1.5 1.5 0 0 0 4 13.5h7a1.5 1.5 0 0 0 1.5-1.5V9.5"/><path d="M9.5 2.5h4v4"/><path d="M13.5 2.5 8 8"/></svg></span></a></div></div></div><div class="post-share-buttons post-share-buttons-bottom"><div class="byline post-share-buttons goog-inline-block"><div class="sharing"><button class="sharing-button touch-icon-button"></button><div class="share-buttons-container"><ul class="share-buttons hidden"><li><span class="sharing-platform-button"><span class="platform-sharing-text">링크 가져오기</span></span></li><li><span class="sharing-platform-button"><span class="platform-sharing-text">Facebook</span></span></li><li><span class="sharing-platform-button"><span class="platform-sharing-text">X</span></span></li><li><span class="sharing-platform-button"><span class="platform-sharing-text">Pinterest</span></span></li><li><span class="sharing-platform-button"><span class="platform-sharing-text">이메일</span></span></li><li><span class="sharing-platform-button"><span class="platform-sharing-text">다른 앱</span></span></li></ul></div></div></div></div></div></article><p class="post-nav"><a class="post-nav-list" href="#">목록</a><button aria-label="맨 위로" class="post-nav-top" type="button">TOP<svg aria-hidden="true" fill="none" height="22" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6" viewBox="0 0 22 22" width="22"><circle cx="11" cy="11" r="10"/><path d="M11 15.5V7M7.5 10.5 11 7l3.5 3.5"/></svg></button></p></div></main><script>
       (function () {
         'use strict';
 
@@ -2621,13 +2646,14 @@ html.as-lock, html.as-lock body { overflow: hidden; }
           });
           box.appendChild(list);
           if (rows.length > NT_SHOW) {
-            var more = el('div', 'nt-more', '+ ' + (rows.length - NT_SHOW) + '개 더 보기');
+            var ntN = NT_SHOW, ntLab = function () { var h = rows.length - ntN; return h > 0 ? '+ ' + Math.min(10, h) + '개 더 보기' : '접기'; };   /* 5개 + 누를 때마다 10개씩, 끝까지 펴면 접기 */
+            var more = el('div', 'nt-more', ntLab());
             more.addEventListener('click', function (e) {
               e.preventDefault(); e.stopPropagation();   /* 카드 전체 링크(<a>) · 줄 클릭 스크립트보다 먼저 — 접고 펴기만 */
-              var open = more.getAttribute('data-open') === '1';
-              [].slice.call(list.children).forEach(function (x, i) { if (i >= NT_SHOW) x.hidden = open; });
-              more.setAttribute('data-open', open ? '0' : '1');
-              more.textContent = open ? '+ ' + (rows.length - NT_SHOW) + '개 더 보기' : '접기';
+              ntN = ntN < rows.length ? ntN + 10 : NT_SHOW;
+              [].slice.call(list.children).forEach(function (x, i) { if (i >= NT_SHOW) x.hidden = i >= ntN; });
+              more.setAttribute('data-open', ntN >= rows.length ? '1' : '0');
+              more.textContent = ntLab();
             });
             box.appendChild(more);
           }
@@ -2787,7 +2813,7 @@ html.as-lock, html.as-lock body { overflow: hidden; }
         function feedPrice(r) {
           var cpv = cpOf(r), cp = cpv == null ? 0 : cpv;   /* 장중 가격 토글이 켜져 있으면 live.json 값 (2026-11-05) */
           var pr = el('span', 'cell-price ' + signClass(cp) + (liveRow(r) && liveOpen() ? ' live' : ''), isKR(r) ? fmt(pOf(r), 0) + '원' : '$' + fmt(r.p));
-          if (cpv != null) pr.appendChild(el('small', null, arrow(cp) + fmt(Math.abs(cp)) + '%'));
+          if (cpv != null) { var sm = el('small', null, fmt(Math.abs(cp)) + '%'), tr = el('span', 'as-tri', arrow(cp)); sm.insertBefore(tr, sm.firstChild); pr.appendChild(sm); }   /* 삼각형 = 눈으로 숫자 높이의 80%(.as-tri) */
           return pr;
         }
         function feedEmpty(body, cols, text) {
@@ -2796,11 +2822,11 @@ html.as-lock, html.as-lock body { overflow: hidden; }
           td.colSpan = cols; td.style.cssText = 'text-align:center;padding:32px;color:var(--gray-400)';
           tr.appendChild(td); body.appendChild(tr);
         }
-        function setFold(id, hiddenCount, open, noun) {
+        function setFold(id, hiddenCount, open, noun, foldable) {   /* foldable = 접을 줄 수(테마 종목처럼 10개씩 펴는 목록) — 없으면 hiddenCount */
           var tg = document.getElementById(id);
           if (!tg) return;
-          tg.hidden = hiddenCount <= 0;
-          tg.firstChild.textContent = open ? '접기' : noun + ' ' + hiddenCount + '개 더 보기';
+          tg.hidden = (foldable == null ? hiddenCount : foldable) <= 0;
+          tg.firstChild.textContent = open ? '접기' : noun + ' ' + Math.min(10, hiddenCount) + '개 더 보기';
           tg.setAttribute('aria-expanded', String(open));
         }
 
@@ -2842,18 +2868,18 @@ html.as-lock, html.as-lock body { overflow: hidden; }
           rows.sort(pickCmp());   /* 기본 시총순, 상승순 · 하락순 버튼으로 오늘 등락 정렬 (옛: 많이 오른 순) */
           rows.forEach(function (r, i) {
             var tr = el('tr');
-            if (i >= PICK_SHOWN) { tr.className = 'rank-more'; tr.hidden = !watchOpen; }   /* 처음 3개, 나머지 더 보기 */
+            if (i >= PICK_SHOWN) { tr.className = 'rank-more'; tr.hidden = i >= PICK_SHOWN + watchOpen; }   /* 처음 3개, 나머지 더 보기 */
             var tdName = el('td', 'col-name'); tdName.appendChild(feedCell(r)); tr.appendChild(tdName);
             var tdPrice = el('td'); tdPrice.appendChild(feedPrice(r)); tr.appendChild(tdPrice);
             if (isKR(r) && LIVE_ENABLED) tr.appendChild(chartTd('watch', r));   /* 장중 차트 (2026-11-05) */
             body.appendChild(tr);   /* 묶음 종목 전부 싣고 3개만 펼침 */
-            if (isKR(r) && openChart.watch === r.s && !(i >= PICK_SHOWN && !watchOpen)) body.appendChild(chartRow('watch', r, 3));
+            if (isKR(r) && openChart.watch === r.s && !(i >= PICK_SHOWN + watchOpen)) body.appendChild(chartRow('watch', r, 3));
           });
-          setFold('watch-toggle', rows.length - PICK_SHOWN, watchOpen, '종목');
+          watchLen = rows.length; setFold('watch-toggle', Math.max(0, rows.length - PICK_SHOWN - watchOpen), rows.length > PICK_SHOWN && rows.length <= PICK_SHOWN + watchOpen, '종목', rows.length - PICK_SHOWN);
         }
         /* 업종 종목: 테마 종목과 같은 꼴 — 업종 알약 줄 + 그 업종의 우리 종목 전부(간단 종목 포함), 처음 3개 · 나머지 더 보기.
            자료 = 종목 모아보기가 읽는 목록 파일 <시장>/_lists.json(간단 종목 실행이 매일 씀). 이 탭을 처음 열 때만 받는다(Pages → jsDelivr, 시장마다 1번 · 압축 약 18KB) */
-        var PICK_SHOWN = 3, SEC_MAX = 10, watchOpen = false, secOpen = false, secTab = 0, listsDoc = {}, listsBusy = {};
+        var PICK_SHOWN = 3, SEC_MAX = 10, watchOpen = 0, watchLen = 0, secOpen = false, secTab = 0, listsDoc = {}, listsBusy = {};
         function loadLists(m) {
           if (listsDoc[m] || listsBusy[m]) return;
           if (window.PV_LISTS && window.PV_LISTS[m]) { listsDoc[m] = window.PV_LISTS[m]; return; }   /* 목업 · 미리보기 */
@@ -2906,7 +2932,7 @@ html.as-lock, html.as-lock body { overflow: hidden; }
         }
         (function () {   /* 테마 종목 · 업종 종목 더 보기 — 펼침은 알약 · 시장을 바꿔도 그대로(가이드라인 10-11) */
           var w = document.getElementById('watch-toggle'), sc = document.getElementById('sector-toggle');
-          if (w) w.addEventListener('click', function () { watchOpen = !watchOpen; renderWatch(); });
+          if (w) w.addEventListener('click', function () { watchOpen = watchLen > PICK_SHOWN + watchOpen ? watchOpen + 10 : 0; renderWatch(); });   /* 테마 종목 = 누를 때마다 10개씩, 끝까지 펴면 접기 — watchOpen = 더 펼친 줄 수 */
           if (sc) sc.addEventListener('click', function () { secOpen = !secOpen; renderSectorTop(); });
         })();
         (function () {   /* 시장 흐름과 종목 탭 전환 — 시장 흐름은 세 번째 탭 */
@@ -3047,9 +3073,9 @@ html.as-lock, html.as-lock body { overflow: hidden; }
           return ((j && j.items) || []).filter(function (it) { return it.url && kday(it.published) === today; })
             .map(function (it) { return { title: it.title, summary_ko: it.summary || '', kind: 'post', slug: it.slug || '', tag: it.tag || '', source: 'Newfact', published: new Date(it.published).toISOString().slice(0, 19) + 'Z', link: it.url }; });
         }
-        if (HOME_MKT === 'kr') {   /* 한국 목록 제목 = `오늘의 Newfact` — 브랜드는 로고 글꼴(.brand-word) */
+        if (HOME_MKT) {   /* 미국 · 한국 목록 제목 = `오늘의 Newfact` — 브랜드는 로고 글꼴(.brand-word) */
           var nt = document.getElementById('news-title');
-          if (nt && nt.lastChild && nt.lastChild.nodeType === 3) { var ic = nt.querySelector('.report-icon'); if (ic) nt.removeChild(ic);   /* 한국 = 제목 앞 아이콘 없음 */
+          if (nt && nt.lastChild && nt.lastChild.nodeType === 3) { var ic = nt.querySelector('.report-icon'); if (ic) nt.removeChild(ic);   /* 미국 · 한국 = 제목 앞 아이콘 없음 */
     var tt = el('span', null, '오늘의 '); tt.appendChild(el('span', 'brand-word', 'Newfact')); nt.replaceChild(tt, nt.lastChild); }   /* 한 조각으로 — 제목 칸(flex)이 조각마다 세로 가운데를 따로 잡아 Newfact 가 내려가던 것 */
         }
         var NEWS_SHOWN = 5, NEWS_STEP = 10;   /* 홈 주요 뉴스 5건 + 누를 때마다 10건씩 */
@@ -3509,7 +3535,7 @@ html.as-lock, html.as-lock body { overflow: hidden; }
           box.className = 'day-chart';
           box.setAttribute('role', 'img');
           box.setAttribute('aria-label', (d.sym === '^KS11' ? '코스피' : 'S&P 500') + ' 하루 그래프: 종가 ' + money(close) + ', 전날보다 ' + pct + (ch < 0 ? ' 하락' : ch > 0 ? ' 상승' : ''));
-          box.innerHTML = svg + '<div class="day-head" style="color:' + col + ';"><span class="day-chg">' + tri + pct + '</span><span class="day-num">' + money(close) + '</span></div>' +
+          box.innerHTML = svg + '<div class="day-head" style="color:' + col + ';"><span class="day-chg">' + (tri ? '<span class="as-tri">' + tri + '</span>' : '') + pct + '</span><span class="day-num">' + money(close) + '</span></div>' +
             mark(top, '최고', UP, d.h) + mark(bot, '최저', DN, d.l);
           im.hidden = true;
           im.parentNode.insertBefore(box, im);
@@ -3699,20 +3725,41 @@ html.as-lock, html.as-lock body { overflow: hidden; }
           var grid = document.querySelector('.post-grid');
           var lm = /\/search\/label\/([^/?#]+)/.exec(location.pathname);
           if (!grid || !lm || !window.fetch) return;
-          var PAGE = 20, next = 1, total = Infinity, busy = false;
+          var PAGE = 10, next = 1, total = Infinity, busy = false;   /* 글 더 보기 = 10개씩 */
           var um = /[?&]updated-max=([^&]+)/.exec(location.search);
           var base = '/feeds/posts/summary/-/' + lm[1] + '?alt=json' + (um ? '&updated-max=' + um[1] : '');
           var oldPager = document.querySelector('.blog-pager');
           function pad(n) { return (n < 10 ? '0' : '') + n; }
+          /* 글자 속 ▲ · ▼ = 옆 숫자의 80% 크기(.as-tri) — 글자는 textContent 로만 넣는다 */
+          function triText(node, t) {
+            String(t).split(/([▲▼])/).forEach(function (part) {
+              if (!part) return;
+              if (part === '▲' || part === '▼') { var sp = el('span', 'as-tri'); sp.textContent = part; node.appendChild(sp); }
+              else node.appendChild(document.createTextNode(part));
+            });
+          }
           function card(e) {
             var link = (e.link || []).filter(function (l) { return l.rel === 'alternate'; })[0];
             if (!link) return null;
             var p = String((e.published || {}).$t || '');   /* 2026-11-10T16:22:00.000+09:00 — 블로그 시간대 그대로 */
             var art = el('article', 'post-card'), body = el('div', 'post-card-body');
             var meta = el('div', 'post-card-meta'); meta.textContent = p.slice(0, 10).replace(/-/g, '.');
-            var h = el('h3', 'post-card-title'), a = el('a'); a.href = link.href; a.textContent = (e.title || {}).$t || '';
-            var sn = el('div', 'post-card-snippet'); sn.textContent = ((e.summary || {}).$t || '').replace(/\s+/g, ' ').trim();
-            h.appendChild(a); body.appendChild(meta); body.appendChild(h); body.appendChild(sn); art.appendChild(body);
+            var tt = ((e.title || {}).$t || '').replace(/^Newfact 주요 기사\s*:\s*/, '');
+            if (DATED) {   /* 미국 · 한국 증시 리포트 · 인물 발언 목록 = 날짜가 제목 맨 앞(`2026년 11월 28일 미국 증시 리포트`), 위 작은 날짜 줄 없음 */
+              var dm = /(\d{4})년\s*(\d{1,2})월\s*(\d{1,2})일/.exec(tt), day = dm ? dm[0] : (+p.slice(0, 4)) + '년 ' + (+p.slice(5, 7)) + '월 ' + (+p.slice(8, 10)) + '일';
+              tt = day + ' ' + tt.replace(/\s*(\d{4})년\s*\d{1,2}월\s*\d{1,2}일\s*/, ' ').trim();
+            }
+            var h = el('h3', 'post-card-title'), a = el('a'); a.href = link.href; triText(a, tt);   /* 목록에선 제목 앞 `Newfact 주요 기사 :` 를 뺀다(글 제목 자체는 검색용으로 그대로) */
+            var sn = el('div', 'post-card-snippet'), st = ((e.summary || {}).$t || '').replace(/[^{}]*\{[^{}]*\}/g, ' ').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/\s+/g, ' ').trim().replace(/^\d{2}\.\d{2}\s*(기사|종가|미국 종가|한국 종가)\s*/, '');   /* 요약 피드에 본문 <style> 글자(body:has(…){…})가 섞여 나오던 것 · HTML 글자 코드 · 맨 앞 `11.29 기사` 날짜 줄도 뺌 */
+            if (DATED) {   /* 날짜만 다르고 같은 안내 문장(`… 기준 · 매 거래일 장을 마감한 뒤 발행되는 리포트입니다. (… 무렵)`)이 반복되던 것 → 그날 결과 첫 문장부터. 날짜는 제목에 있어 앞의 `11월 28일 (새벽)` 도 뺀다 */
+              st = st.replace(/\/\*[\s\S]*$/, '').replace(/^\d{1,2}월 \d{1,2}일[^.]*?발행되는 리포트입니다\.\s*(\([^)]*\))?\s*/, '').replace(/^\d{1,2}월 \d{1,2}일\s*(새벽\s*|기준\s*)?/, '').replace(/(의견이 갈린 이슈는\?|많이 언급된 종목은\?|인물들이 많이 말한 이슈는\?)[\s\S]*$/, '').trim();
+            }
+            var tail = tt.split(' : ').pop();   /* 시황 `11.28 증시 시황 : 머리 줄` → 머리 줄 */
+            if (st.indexOf(tt) === 0) st = st.slice(tt.length).trim(); else if (st.indexOf(tail) === 0) st = st.slice(tail.length).trim();   /* 요약이 제목 글자로 시작하면 제목만큼 뺀다 */
+            if (st.indexOf('한눈에 보기') >= 0) st = st.slice(st.indexOf('한눈에 보기') + 6).trim();   /* 시황: 지수 칸 숫자가 붙어 나오던 것 → `한눈에 보기` 다음 해설부터 */
+            st = st.replace(/^자료 사진(\s*·\s*[^·가-힣]+){0,2}\s*/, '');   /* 제목 아래 사진의 출처 줄(`자료 사진 · 저작자 · 조건`) */
+            triText(sn, st);
+            h.appendChild(a); if (!NODATE) body.appendChild(meta); body.appendChild(h); body.appendChild(sn); art.appendChild(body);
             return art;
           }
           /* need 편을 다 받을 때까지(피드가 덜 주면 이어서) — 끝이면 total 을 맞춘다 */
@@ -3729,16 +3776,21 @@ html.as-lock, html.as-lock body { overflow: hidden; }
                 return load(need - es.length, got.concat(es));
               });
           }
-          var more = el('a', 'blog-pager-older-link'); more.textContent = '글 더 보기';
+          var NOUN = { 'Newfact 뉴스': '뉴스', '증시 시황': '시황', '인물 발언': '발언' }, noun = NOUN[decodeURIComponent(lm[1])] || '리포트';
+          var DATED = /^(데일리 브리핑|한국 증시 리포트|인물 발언)$/.test(decodeURIComponent(lm[1]));
+          if (DATED) grid.classList.add('dated-list');
+          var NODATE = DATED || decodeURIComponent(lm[1]) === '증시 시황';   /* 제목에 날짜가 있는 목록(증시 시황 `11.28 증시 시황 : …`)도 위 작은 날짜 줄 없음 */
+          function moreText() { var left = isFinite(total) ? Math.min(PAGE, total - (next - 1)) : PAGE; return noun + ' ' + left + '개 더 보기'; }
+          var more = el('a', 'blog-pager-older-link'); more.textContent = moreText();
           more.href = (oldPager && oldPager.querySelector('a') || {}).href || location.pathname;
           var pager = el('div', 'blog-pager'); pager.appendChild(more);
-          function sync() { pager.hidden = next > total; pager.style.display = pager.hidden ? 'none' : ''; }
+          function sync() { pager.hidden = next > total; pager.style.display = pager.hidden ? 'none' : ''; more.textContent = moreText(); }
           more.addEventListener('click', function (ev) {
             ev.preventDefault();
             if (busy) return; busy = true; more.textContent = '불러오는 중…';
             load(PAGE).then(function (es) { es.forEach(function (e) { var c = card(e); if (c) grid.appendChild(c); }); })
               .catch(function () {})
-              .then(function () { busy = false; more.textContent = '글 더 보기'; sync(); });
+              .then(function () { busy = false; sync(); });
           });
           load(PAGE).then(function (es) {
             var cards = es.map(card).filter(Boolean);
@@ -3766,7 +3818,7 @@ html.as-lock, html.as-lock body { overflow: hidden; }
           try { if (location.hash === '#ops') { flag('as-admin', true); history.replaceState(null, '', location.pathname + location.search); } } catch (e) {}
           function showRow() { if (row) row.hidden = !flag('as-admin'); }
           showRow();
-          var fb = null, au = null, user = null, readyP = null, pop = null, from = null;
+          var fb = null, au = null, user = null, readyP = null, pop = null, from = null, hear = [];
           var ICON = pic ? pic.innerHTML : '';
           function gProvider(fb) { var p = new fb.auth.GoogleAuthProvider(); p.setCustomParameters({ prompt: 'select_account' }); return p; }   /* 매번 계정 고르는 창 — 계정이 둘 이상이면 마지막 계정으로 바로 들어가던 것 */
           function load(src) { return new Promise(function (ok, no) { var s = document.createElement('script'); s.src = src; s.async = true; s.onload = ok; s.onerror = no; document.head.appendChild(s); }); }
@@ -3795,6 +3847,7 @@ html.as-lock, html.as-lock body { overflow: hidden; }
             showRow();
             if (btn && pic) { pic.innerHTML = ''; if (user) { pic.appendChild(face(user)); nm.textContent = user.uid === CFG.owner ? 'Newfact 운영자' : (user.displayName || '내 계정'); btn.setAttribute('aria-label', '내 계정'); } else { pic.innerHTML = ICON; nm.textContent = '로그인'; btn.setAttribute('aria-label', '로그인'); } }
             if (pop && !pop.hidden) paint();
+            hear.forEach(function (cb) { try { cb(user); } catch (e) {} });
           }
           /* 운영 현황 — 토큰을 POST(form) 로 Worker 에 */
           function goOps() {
@@ -3857,6 +3910,24 @@ html.as-lock, html.as-lock body { overflow: hidden; }
             if (!au) ready().then(function () { if (!pop.hidden) paint(); }, function () {});
           }
           if (btn) btn.addEventListener('click', function () { from = btn; open(); });
+          /* 댓글(board.js)에 로그인을 빌려준다 — Firebase 앱 · 로그인 상태는 이 한 곳(2026-11-29). 메뉴에서 로그인 · 로그아웃해도 댓글이 따라 바뀐다 */
+          window.NFAuth = {
+            ready: ready,
+            user: function () { return user; },
+            login: function () { return ready().then(function () { return au.signInWithPopup(gProvider(fb)); }).then(function (r) { setUser(r.user); return r.user; }); },
+            token: function (force) { return user ? user.getIdToken(!!force) : Promise.reject({ status: 401 }); },
+            onChange: function (cb) { hear.push(cb); }
+          };
+          /* 새 댓글(board.js · board.css = board.newfact.app/ui) — 모두에게 여는 날 BOARD_ALL = true. 그 전엔 주소 끝 ?board=1 로 켠 기기만(?board=0 끔) */
+          (function () {
+            var BOARD_ALL = false;
+            try { var m = /[?&]board=([01])/.exec(location.search); if (m) flag('nf-board', m[1] === '1'); } catch (e) {}
+            if (!BOARD_ALL && !flag('nf-board')) return;
+            window.NF_BOARD_ON = true;
+            var UI = 'https://board.newfact.app/ui/';
+            var l = document.createElement('link'); l.rel = 'stylesheet'; l.href = UI + 'board.css'; document.head.appendChild(l);
+            load(UI + 'board.js').catch(function () {});
+          })();
           /* 로그인해 둔 기기 · 관리자 표시가 있으면 미리 불러 사진 · 상태를 맞춘다 (방문자는 표시가 없어 불러오지 않는다) */
           if (flag('as-signed') || flag('as-admin')) ready().catch(function () {});
           /* 메뉴 `운영 현황` 줄 — 로그인돼 있으면 바로, 아니면 계정 창(로그인 버튼) */
@@ -3969,8 +4040,7 @@ html.as-lock, html.as-lock body { overflow: hidden; }
                   var rest = n.nodeValue.slice(j + 8).trim(), box = document.createElement('span');
                   box.className = 'nf-title';
                   var lg = logo.cloneNode(true); lg.setAttribute('class', 'nf-title-logo');
-                  var sm = document.createElement('span'); sm.className = 'nf-title-sub'; sm.textContent = rest;
-                  box.appendChild(lg); box.appendChild(sm);
+                  box.appendChild(lg);   /* 로고 옆 작은 `주요 기사` 글씨는 없앰 */
                   n.parentNode.replaceChild(box, n);
                   return;
                 }
@@ -4208,6 +4278,46 @@ html.as-lock, html.as-lock body { overflow: hidden; }
         b.parentNode.removeChild(b);
       })();
 
+      /* ============================================================ 제목 줄 구분선 = 바로 아래가 그림 · 카드면 뺀다 (11-28)
+         본문의 첫 보이는 요소(꾸밈 없는 감싸개는 안으로 들어가 봄)가 그림(img · figure · svg · canvas · video)이거나
+         네 변 외곽선 카드 · 색 바탕 카드면 body.pr-flat → .pr-sticky 아래 선을 지운다. 카드 테두리와 선이 겹쳐 보이던 것.
+         글마다 따로 지우던 것(시황 · 기사 렌더러의 :has 스타일)은 그대로 둔다 */
+      (function () {
+        'use strict';
+        var body = document.querySelector('.post-body');
+        if (!body || !document.querySelector('.pr-sticky')) return;
+        function shown(el) {
+          if (/^(STYLE|SCRIPT|TEMPLATE|LINK|META|BR)$/.test(el.tagName) || el.hidden) return false;
+          var cs = getComputedStyle(el);
+          return cs.display !== 'none' && cs.visibility !== 'hidden' && el.getBoundingClientRect().height > 0;
+        }
+        function first(p) { for (var c = p.firstElementChild; c; c = c.nextElementSibling) if (shown(c)) return c; return null; }
+        function painted(cs) { var b = cs.backgroundColor; return b && b !== 'transparent' && !/^rgba\(.*,\s*0\)$/.test(b) && !/^rgb\(255,\s*255,\s*255\)$/.test(b); }
+        function boxed(cs) { return parseFloat(cs.borderTopWidth) > 0 && parseFloat(cs.borderBottomWidth) > 0 && parseFloat(cs.borderLeftWidth) > 0; }
+        function check() {
+          var el = first(body), n = 0;
+          while (el && n++ < 8) {
+            if (el.getBoundingClientRect().width < body.getBoundingClientRect().width * 0.6) { el = null; break; }   /* 아이콘 · 배지 같은 작은 것은 카드가 아님 */
+            if (/^(IMG|FIGURE|PICTURE|SVG|svg|CANVAS|VIDEO)$/.test(el.tagName)) break;
+            var cs = getComputedStyle(el);
+            if (boxed(cs) || painted(cs)) break;
+            if (/^(H[1-6]|P|UL|OL|LI|TABLE|BLOCKQUOTE|SPAN|A|LABEL|BUTTON|DETAILS|SUMMARY)$/.test(el.tagName)) { el = null; break; }   /* 글자 요소 = 맨 위가 글자 */
+            if (parseFloat(cs.paddingTop) > 0 || parseFloat(cs.borderTopWidth) > 0 || el.textContent.trim() && !first(el)) { el = null; break; }
+            var c = first(el);
+            if (!c) { el = null; break; }
+            /* 감싸개 안 첫 요소 앞에 글자가 있으면 그 글자가 맨 위 */
+            var t = '', k = el.firstChild;
+            while (k && k !== c) { if (k.nodeType === 3) t += k.textContent; k = k.nextSibling; }
+            if (t.trim()) { el = null; break; }
+            el = c;
+          }
+          var s = getComputedStyle(el || body);
+          document.body.classList.toggle('pr-flat', !!el && (/^(IMG|FIGURE|PICTURE|SVG|svg|CANVAS|VIDEO)$/.test(el.tagName) || boxed(s) || painted(s)));
+        }
+        check();
+        window.addEventListener('load', check);
+      })();
+
       /* ============================================================ `함께 보는 페이지` 자리
          렌더러는 본문 맨 끝에 [data-related] 를 둔다 — 이미 게시된 글까지 테마가 버튼 줄(+ 댓글 판) 아래로 옮긴다.
          본문 끝 구분선 판정(아래 .ends-text)보다 먼저 옮겨야 옮긴 뒤 본문 끝으로 정한다 */
@@ -4276,6 +4386,8 @@ html.as-lock, html.as-lock body { overflow: hidden; }
 
         var box = document.querySelector('.comments[data-post-id]');
         if (!box) return;
+        if (window.NF_BOARD_ON) { box.hidden = true; return; }   /* 새 댓글(board.js)을 켠 기기 — 옛 칸은 그리지 않는다 */
+        if (document.documentElement.classList.contains('no-comments')) { box.hidden = true; return; }   /* 댓글이 필요 없는 화면 — 칸 · 버튼을 만들지 않고 댓글도 읽지 않는다 */
         var MOCK = window.PV_COMMENTS_MOCK || null;
         if (!MOCK && !CFG.projectId) { box.hidden = true; return; }   /* 설정 전에는 댓글 영역을 두지 않는다 */
         var postId = box.getAttribute('data-post-id');
@@ -4324,8 +4436,8 @@ html.as-lock, html.as-lock body { overflow: hidden; }
         function newId() { var s = '', A = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789'; for (var i = 0; i < 20; i++) s += A.charAt(Math.floor(Math.random() * A.length)); return s; }
         /* 댓글은 최신 PAGE 개씩 읽는다. 전에는 글을 볼 때마다 그 글 댓글을 전부(최대 500) 읽어
            방문자 × 댓글 수만큼 무료 읽기 한도(하루 5만)를 썼고, 오래된 순 500개라 501번째부터 새 댓글이 안 보였다.
-           이제 최신 20개(+1개로 더 있는지만 확인) → `이전 댓글 n개 더 보기` 로 20개씩. 더 있을 때만 개수 질의 1회(읽기 1회). */
-        var PAGE = 20;
+           이제 최신 10개(+1개로 더 있는지만 확인) → `이전 댓글 n개 더 보기` 로 10개씩. 더 있을 때만 개수 질의 1회(읽기 1회). */
+        var PAGE = 10;   /* 더 보기 = 10개씩 */
         var store = MOCK ? {
           page: function () { return MOCK.list().then(function (rows) { return { rows: rows, more: false }; }); },
           count: function () { return Promise.resolve(null); },
@@ -4407,7 +4519,7 @@ html.as-lock, html.as-lock body { overflow: hidden; }
         head.textContent = '';
         var navRow = box.parentNode && box.parentNode.querySelector('.post-nav');
         var toggle = btn(navRow ? 'post-nav-cm' : 'comments-toggle'); toggle.setAttribute('aria-controls', 'comments-panel'); toggle.setAttribute('aria-expanded', 'false');
-        toggle.innerHTML = '<svg viewBox="0 0 22 22" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 4.5h13a2 2 0 0 1 2 2v7.5a2 2 0 0 1-2 2H10l-4 3.5v-3.5H4.5a2 2 0 0 1-2-2V6.5a2 2 0 0 1 2-2z"/></svg><span class="cm-label">댓글</span>';   /* 말풍선 22px · 선 1.6 = TOP 원형 화살표와 같은 굵기 */
+        toggle.innerHTML = '<svg viewBox="0 0 22 22" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 4.5h13a2 2 0 0 1 2 2v7.5a2 2 0 0 1-2 2H10l-4 3.5v-3.5H4.5a2 2 0 0 1-2-2V6.5a2 2 0 0 1 2-2z"/><path d="M8.5 10.25h.01M13.5 10.25h.01" stroke-width="2"/></svg><span class="cm-label">댓글</span>';   /* 말풍선 22px · 선 1.6 = TOP 원형 화살표와 같은 굵기 */
         if (navRow) { navRow.insertBefore(toggle, navRow.firstChild); head.hidden = true; } else head.appendChild(toggle);
         var panel = el('div', 'comments-panel'); panel.id = 'comments-panel'; panel.hidden = true; box.appendChild(panel);
         var list = el('ol', 'cm-list'), status = el('div', 'cm-status', '댓글을 불러오는 중…'), write = el('div', 'cm-write');
@@ -4419,7 +4531,7 @@ html.as-lock, html.as-lock body { overflow: hidden; }
           toggle.classList.toggle('has-cm', loaded && shown() > 0);   /* 댓글이 있을 때만 검정 — 없거나 아직 못 읽었으면 회색 */
           var rest = total !== null ? Math.max(total - items.length, 0) : 0;
           moreBtn.hidden = !more;
-          moreBtn.textContent = '이전 댓글 ' + (rest ? rest + '개 ' : '') + '더 보기';
+          moreBtn.textContent = '이전 댓글 ' + (rest ? Math.min(PAGE, rest) + '개 ' : '') + '더 보기';   /* 숫자 = 다음에 읽을 수 */
         }
         moreBtn.addEventListener('click', function () {
           moreBtn.disabled = true;
@@ -4590,11 +4702,31 @@ html.as-lock, html.as-lock body { overflow: hidden; }
           more.setAttribute('data-fold-more', '1'); more.hidden = true;
           d.parentNode.insertBefore(more, d);
           var text = d.getAttribute('data-label') || (label ? label.textContent : '더 보기');
+          /* 10줄씩 펼치기 — 펼칠 내용이 한 칸씩 감싸여 있으면 안으로 내려가 줄 칸을 찾고, 줄이 10개를 넘으면 누를 때마다 10줄씩 · 끝까지 펴면 `접기`.
+             안에 단계 목록(ul[data-more-list])이 있으면 그 목록이 스스로 10건씩 편다. 버튼 글자의 숫자 = 다음에 펼칠 수(`○○ 10개 더 보기`) */
+          var STEP = 10, box = more;
+          while (box.children.length === 1) box = box.children[0];
+          var units = more.querySelector('ul[data-more-list]') ? null : [].slice.call(box.children);
+          if (units && units.length <= STEP) units = null;
+          var shownN = 0;
+          function lab(n) { return /\d+(?=\s*[개건])/.test(text) ? text.replace(/\d+(?=\s*[개건])/, String(Math.min(STEP, n))) : text; }
+          function paint() { units.forEach(function (u, k) { if (k >= shownN) u.setAttribute('data-fold-off', '1'); else u.removeAttribute('data-fold-off'); }); }
+          if (units && label) label.textContent = lab(units.length);
           sum.addEventListener('click', function (e) {
             e.preventDefault();
-            var open = more.hidden;
-            more.hidden = !open; d.classList.toggle('is-open', open);
-            if (label) label.textContent = open ? '접기' : text;
+            if (!units) {
+              var open = more.hidden;
+              more.hidden = !open; d.classList.toggle('is-open', open);
+              if (label) label.textContent = open ? '접기' : text;
+              return;
+            }
+            if (more.hidden) { more.hidden = false; shownN = STEP; }
+            else if (shownN < units.length) shownN += STEP;
+            else { more.hidden = true; shownN = 0; if (more.getBoundingClientRect().top < 0) (more.previousElementSibling || d).scrollIntoView({ block: 'start' }); }
+            paint();
+            var left = units.length - shownN;
+            d.classList.toggle('is-open', !more.hidden && left <= 0);
+            if (label) label.textContent = more.hidden ? lab(units.length) : (left > 0 ? lab(left) : '접기');
           });
         });
       })();
@@ -4633,7 +4765,7 @@ html.as-lock, html.as-lock body { overflow: hidden; }
               function draw() { var on = has(); sb.setAttribute('aria-pressed', String(on)); sb.setAttribute('aria-label', on ? '관심 종목에서 빼기' : '관심 종목에 담기');
                 sb.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="' + P + '" fill="' + (on ? 'currentColor' : 'none') + '" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>'; }
               function toast(msg, link) { var o = document.querySelector('.as-toast'); if (o) o.remove(); var d = document.createElement('div'); d.className = 'as-toast';
-                d.innerHTML = '<span>' + msg + '</span>' + (link ? '<a href="/p/stock-lists.html?m=' + wk.m + '#tab-%EA%B4%80%EC%8B%AC">관심 목록 보기</a>' : ''); document.body.appendChild(d); setTimeout(function () { d.remove(); }, 3000); }
+                d.innerHTML = '<span>' + msg + '</span>' + (link ? '<a href="/p/stock-lists.html?m=' + wk.m + '#tab-%EA%B4%80%EC%8B%AC">관심 목록 보기</a>' : ''); document.body.appendChild(d); setTimeout(function () { d.classList.add('is-out'); setTimeout(function () { d.remove(); }, 200); }, 2500); }
               sb.addEventListener('click', function (e) {
                 e.preventDefault(); e.stopPropagation();
                 var a = load().filter(function (x) { return x && !(x.m === wk.m && x.t === wk.t); }), on = has();
@@ -4927,7 +5059,7 @@ html.as-lock, html.as-lock body { overflow: hidden; }
         if (!chips || !list) return;
         var items = [].slice.call(list.querySelectorAll('li[data-theme]')), shown = parseInt(list.getAttribute('data-shown') || '10', 10), opened = false, extra = 0, current = '주요 뉴스';
         /* 한국 리포트: 첫 칩 이름 = 렌더러가 준 것(`Newfact` = 전체 보기), data-step 이 있으면 누를 때마다 그만큼(10건씩), 버튼 글자 = data-more-label. 없으면 옛 동작(미국) */
-        var firstChip = chips.querySelector('[data-chip]'), step = parseInt(list.getAttribute('data-step') || '0', 10), moreLabel = list.getAttribute('data-more-label') || '뉴스';
+        var firstChip = chips.querySelector('[data-chip]'), step = parseInt(list.getAttribute('data-step') || '10', 10), moreLabel = list.getAttribute('data-more-label') || '뉴스';
         if (firstChip) current = firstChip.getAttribute('data-chip');
         var pickChip = current;
         function apply() {
@@ -5322,7 +5454,7 @@ html.as-lock, html.as-lock body { overflow: hidden; }
       (function () {
         'use strict';
         /* 목록 화면 맨 아래 '더 많은 게시물'(블로그 언어가 영어라 More posts)은 한국어로 */
-        [].slice.call(document.querySelectorAll('.blog-pager-older-link')).forEach(function (a) { a.textContent = '글 더 보기'; });
+        [].slice.call(document.querySelectorAll('.blog-pager-older-link')).forEach(function (a) { if (!/개 더 보기$/.test(a.textContent)) a.textContent = '더 보기'; });   /* 피드로 다시 그린 목록은 `뉴스 10개 더 보기` 꼴을 그대로 둔다 */
         /* 목록 버튼이 갈 곳을 본문이 정할 때 —
            본문의 [data-list-url] 이 있으면 그 주소로. 고정 페이지는 라벨이 없어 테마 기본값(데일리 목록)으로 가던 것을 바로잡는다 */
         var lu = document.querySelector('.post-body [data-list-url]');

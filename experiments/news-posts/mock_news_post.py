@@ -112,10 +112,20 @@ def photo_gallery(rows):
             '편에 규칙대로 붙인 사진입니다. 보라 글자 = 고른 규칙. 제목을 누르면 사진 붙인 글 전체 화면.</p>')
     return dk.WRAP_OPEN + head + "".join(cards) + dk.WRAP_CLOSE
 
+# 관련 정보 거르기 시안(11-30) — (글 제목 앞부분, 파일, 목록 이름). 표본 글이 바뀌면 그 경우 파일은 안 생긴다
+RELATED_CASES = [
+    ("CJ대한통운 인천", "mock_news_related_stock.html", "관련 정보 · 종목 기사 (CJ대한통운 — 종목 + 산업재 업종)"),
+    ("GS그룹 동해", "mock_news_related_two.html", "관련 정보 · 종목 여럿 (GS · 한화 — 업종 둘)"),
+    ("코스피 · 코스닥 동반 상승", "mock_news_related_market.html", "관련 정보 · 시장 기사 + 종목 (지수 카드 남김)"),
+    ("10월 전산업생산", "mock_news_related_marketonly.html", "관련 정보 · 시장 기사 (지수 카드 + 테마 종목)"),
+    ("증권시장안정펀드 자금", "mock_news_related_none.html", "관련 정보 · 칸 없음 (종목 · 시장 기사 아님)"),
+]
+
 if __name__ == "__main__":
     sys.stdout.reconfigure(encoding="utf-8")
     os.makedirs(OUT, exist_ok=True)
-    lists = {r["t"]: dict(r, mk=mk) for mk, p in LISTS.items() if os.path.exists(p) for r in json.load(open(p, encoding="utf-8"))["rows"]}
+    NR.SECTOR_FETCH = True   # 목업 = 이 PC 목록 파일이 늦어도 업종 평균을 일봉으로 (발행기는 목록 등락만)
+    lists = {r["t"]: dict(r, mk=mk, _d=json.load(open(p, encoding="utf-8"))["d"]) for mk, p in LISTS.items() if os.path.exists(p) for r in json.load(open(p, encoding="utf-8"))["rows"]}
     themes = {mk: json.load(open(p, encoding="utf-8")).get("themes") or [] for mk, p in LISTS.items() if os.path.exists(p)}   # 테마 구성 = 종목 모아보기와 같은 파일
     _iss = os.path.join(BASE, "..", "issue_store", "output", "issue", "issues.json")      # Hot Issue · 증시 전망 = 홈 카드와 같은 파일
     _hyp = os.path.join(BASE, "..", "issue_store", "output", "forecast", "hypo.json")
@@ -133,6 +143,9 @@ if __name__ == "__main__":
         _, html, meta = NR.render(post, market, lists, issues, forecasts)
         html = html.replace(dk.WRAP_OPEN, dk.WRAP_OPEN + LOGO_TPL, 1)   # 목업만: 머리 줄 로고가 없어 테마 JS 가 쓸 로고 원본
         out = os.path.join(OUT, name)
+        for key, fname, label in RELATED_CASES:   # 관련 정보 거르기 시안(11-30) — 경우마다 이름 붙인 한 장
+            if post["title"].startswith(key):
+                dk.write_mock(html, os.path.join(OUT, fname), label)
         print(dk.write_mock(html, out, NR.titles(post)[0]) or "index.html 없음", "· 기준", meta["basis"], "· 관련 종목", len(market["stocks"]), [s["name"] for s in market["stocks"]][:6],
               "· 함께 보는 페이지", [t for t, _ in NR.follow_links(post, market, lists, issues, forecasts)])
     photo_rows = []   # 자료 사진 시안(11-28): 글마다 사진 붙인 전체 화면 + 한 화면 모음
