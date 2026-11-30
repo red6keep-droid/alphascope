@@ -1452,7 +1452,7 @@ TITLES.update({
 })
 CC_CSS = """<style>
 /* 글 아래 댓글 카드 — 흰 상자 · 모서리 12 · 옅은 그림자. 2개 이상이면 좌우로 밀기(옆 카드 끝이 살짝 보임) */
-.cc-track{display:flex;gap:10px;margin:14px -16px 0;padding:2px 16px 6px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;-webkit-overflow-scrolling:touch;}
+.cc-track{display:flex;gap:10px;margin:14px -14px 0;padding:2px 14px 6px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;-webkit-overflow-scrolling:touch;}
 .cc-track::-webkit-scrollbar{display:none;}
 .cc-card{flex:0 0 calc(100% - 36px);box-sizing:border-box;min-width:0;padding:14px 16px 12px;border:1px solid #E2E8F0;border-radius:12px;background:#fff;box-shadow:0 1px 6px rgba(15,23,42,.06);color:inherit;text-decoration:none;scroll-snap-align:center;-webkit-tap-highlight-color:transparent;}
 .cc-one .cc-card{flex-basis:100%;}
