@@ -493,11 +493,11 @@ def mine_page():
 LADDER = [("작가 지망생", "0점", "처음 시작하면 받는 라벨"),
           ("신인 작가", "10점", "점수가 10점이 되면"),
           ("초보 다큐 감독", "30점", "점수가 30점이 되면"),
-          ("전문 다큐 감독", "10명 중 1명", "아무렇게나 적은 사람 10명 중 1명만 닿는 만큼 더 맞히면"),
-          ("흥행 감독", "100명 중 1명", "아무렇게나 적은 사람 100명 중 1명만 닿는 만큼 더 맞히면"),
-          ("백만 감독", "1천 명 중 1명", "아무렇게나 적은 사람 1천 명 중 1명만 닿는 만큼 더 맞히면"),
-          ("천만 감독", "1만 명 중 1명", "아무렇게나 적은 사람 1만 명 중 1명만 닿는 만큼 더 맞히면"),
-          ("거장", "10만 명 중 1명", "아무렇게나 적은 사람 10만 명 중 1명만 닿는 만큼 더 맞히면")]
+          ("전문 다큐 감독", "10명 중 1명", "운만으로 닿는 사람"),
+          ("흥행 감독", "100명 중 1명", "운만으로 닿는 사람"),
+          ("백만 감독", "1천 명 중 1명", "운만으로 닿는 사람"),
+          ("천만 감독", "1만 명 중 1명", "운만으로 닿는 사람"),
+          ("거장", "10만 명 중 1명", "운만으로 닿는 사람")]
 NOW_PILL = dk.pill("현재", "area")   # 현재 단계 표시 = 외곽선 라벨(가이드라인 8절) — 라벨 설명 · 내 기록 같은 꼴 (11-30 사용자 `지금` → `현재`)
 
 
@@ -512,6 +512,27 @@ def ladder_icon(i, w=31):   # 31 = 값 줄(17/25)과 높이 차가 짝수 → �
             f'<span style="display:inline-flex;margin:-{a}px -{b}px -{b}px -{a}px;">{ic}</span></span>')
 
 
+def mid_card(rows, left=None, short=False):
+    """이름 · 값 카드(dk.crow) — 보조 줄을 이름 칸 아래(sub_block)에 두어 오른쪽 값이 두 줄의 세로 가운데(가이드라인 7-1)."""
+    inner = "".join(dk.crow(n, v, sub, first=(i == 0), left=left, short=short, sub_block=True) for i, (n, v, sub) in enumerate(rows))
+    out = f'<div data-cards="1" style="margin:0 0 8px;"><span data-grid="2" style="{dk.MULTI}">{inner}</span></div>'
+    return out
+
+
+def icon_title(glyph, t):
+    """아이콘 소제목 — 기본형 아이콘(회색 원 22, 글자와 6) + 18px 굵게(11-30 사용자: 카드 문장 `신인 작가까지 …` 과 같은 크기)."""
+    return (f'<div data-sub="1" style="display:flex;align-items:center;gap:6px;margin:24px 0 10px;padding-left:{dk.ALIGN_PX}px;'
+            f'font-size:18px;line-height:28px;font-weight:700;color:#111;">{dk.soft_icon(glyph)}<span>{esc(t)}</span></div>')
+
+
+def bare_gauge(g):
+    """범위 막대에서 `※ 제목 · 범례` 줄과 흰 카드 틀을 뺌 — 흰 카드 안이라 카드 안 카드가 되지 않게(가이드라인 7-1)."""
+    head_end = g.index(f'<span style="{dk.MULTI}')
+    g = g[head_end:]
+    g = g.replace(f'<span style="{dk.MULTI}margin:0 {dk.CHART_CARD_X}px;">', '<span style="display:block;">', 1)
+    return g.replace(f'padding:{dk.SEP_GAP - dk.VP - 1}px 12px {12 - 3}px;', 'padding:6px 0 0;', 1)
+
+
 def body_p(t, extra=""):
     """카드 밖 본문 문단 = 19/35 #333 · 왼쪽 시작선 6 (가이드라인 2 · 3절)."""
     return f'<p style="{dk.SEO_LEAD}padding-left:{dk.ALIGN_PX}px;{extra}">{t}</p>'
@@ -524,16 +545,17 @@ def grade_page():
     nxt = 10   # 다음 라벨(신인 작가) 점수
     V = dk.violet   # 방향 없는 핵심 숫자 = 보라 굵게(가이드라인 5절 강조 ③)
     # 아이콘은 자리표만 넣고 카드를 만든 뒤 바꿔 끼움 — dk.crow 의 괄호 처리(paren) · 질문 카드의 esc 가 아이콘 HTML 을 건드림
-    rows = [(f'<span style="display:inline-flex;align-items:center;gap:10px;">@@GI{i}@@<span>{esc(n)}{NOW_PILL if i == g else ""}</span></span>', V(c), sub, None, False, True)
+    rows = [(f'<span style="display:inline-flex;align-items:center;gap:10px;">@@GI{i}@@<span>{esc(n)}{NOW_PILL if i == g else ""}</span></span>', V(c), sub)
             for i, (n, c, sub) in enumerate(LADDER)]
-    ladder = dk.ccard(rows, left=55)
+    ladder = mid_card(rows, left=55)
     for i in range(8):
         ladder = ladder.replace(f"@@GI{i}@@", ladder_icon(i))
     # 내 현재 상태 = 회색 질문 카드: 질문 앞 내 캐릭터(동그라미) · 답 = 라벨 아이콘 + 이름 · 펼친 쪽 = 다음 라벨까지 막대(cards.range_gauge, 양 끝 = 지금 라벨 · 다음 라벨)
     gauge = cards.range_gauge(0, nxt, score / nxt * 100, 0, lambda v: f"{v}점", "", f"{GRADES[g + 1]}까지", f"현재 {score}점", f"{score}점",
                               ends_text=(f"@@E0@@{GRADES[g]} 0점", f"{GRADES[g + 1]} {nxt}점@@E1@@"))
     me_card = cards.question_card("@@AV@@내 현재 상태는?", f"@@GA@@{GRADES[g]}", "neutral", "#111",
-                                  [(f"{GRADES[g + 1]}까지 {V(f'{nxt - score}점')} 남았습니다.", "rich"), (gauge, "html")], fold=False)
+                                  [(bare_gauge(gauge), "html"), (f"{GRADES[g + 1]}까지 {V(f'{nxt - score}점')} 남았습니다.", "rich")], fold=False)
+    me_card = me_card.replace("background:#F8FAFC;border:1px solid #E2E8F0;", "background:#fff;border:1px solid #E2E8F0;", 1)   # 11-30 사용자: 회색 말고 흰 바탕
     # 답(라벨 이름)은 한 줄로 — 질문 칸이 줄고 답 칸이 글자만큼 (320 폭 `작가 지망 / 생` 막음)
     me_card = me_card.replace("flex:0 0 65%;max-width:65%;min-width:0;", "flex:1 1 auto;min-width:0;", 1).replace("flex:1 1 0;min-width:0;text-align:right;white-space:normal;", "flex:none;text-align:right;white-space:nowrap;", 1)
     av = f'<img src="{AV}{mc.ME_AVA}.webp" alt="" width="30" height="30" style="display:inline-block;width:30px;height:30px;border-radius:50%;flex:none;">'
@@ -543,9 +565,11 @@ def grade_page():
                               f'<span style="display:flex;align-items:flex-start;gap:8px;">{av}<span>내 현재 <span style="white-space:nowrap;">상태는?</span></span></span>')
     me_card = (me_card.replace("@@AV@@", av).replace("@@GA@@", f'<span style="display:inline-flex;vertical-align:-5px;margin-right:6px;">{icon(g, 22)}</span>')
                .replace("@@E0@@", tag(g, "right")).replace("@@E1@@", tag(g + 1, "left")))
-    ex1 = dk.ccard([("자주 있던 일을 맞히면", V("3점"), "지난 10년 동안 10번 중 7번은 그렇게 된 전망", None, False, True),
-                    ("드문 일을 맞히면", V("8점"), "지난 10년 동안 10번 중 2번만 그렇게 된 전망", None, False, True)])
-    ex2 = dk.ccard([("결과 200건일 때 흥행 감독이 되려면", V("21건"), "과거 기록대로였다면 맞았을 건수보다 더 맞힌 수", None, False, True)])
+    ex1 = mid_card([("과거 자주 있었던 사실을 맞히면", V("3점"), "지난 10년 동안 10번 중 7번은 그렇게 된 전망"),
+                    ("확률이 낮은 사건을 맞히면", V("8점"), "지난 10년 동안 10번 중 2번만 그렇게 된 전망")], short=True)   # 값이 짧아 이름 칸 75%(가이드라인 7-4)
+    # 전문 다큐 감독부터 = 운으로 기대되는 건수보다 몇 건 더 맞혔나(3-6절). 200건 예 = 과거 기록 평균 0.55 → 기대 110건, 흥행 감독 선 +21건
+    ex2 = mid_card([("과거 기록대로라면 맞았을 건수", V("110건"), "전망 200건 각각의 `10번 중 n번`을 더한 값"),
+                    ("흥행 감독이 되려면 맞혀야 할 건수", V("131건"), "110건보다 21건 더")], short=True)
     # 맨 위 그림 = 시황 글 배너처럼 좌우 끝까지 꽉(모서리 없음, story_render 와 같은 방식) + 제목 줄 아래 구분선 없음
     side = 14   # 폰 본문 좌우 여백
     hero = (f'<style>body:has([data-label-hero]) .pr-sticky{{border-bottom:0;margin-bottom:0;box-shadow:-{side}px 0 0 var(--surface,#fff),{side}px 0 0 var(--surface,#fff);}}</style>'
@@ -555,11 +579,13 @@ def grade_page():
     body = (hero + f'<p data-seo-lead="1" style="{dk.SEO_LEAD}margin-bottom:{dk.LEAD_CARD_GAP}px;padding-left:{dk.ALIGN_PX}px;">'
             '상상으로 쓴 이야기가 실제로 맞아 가면 사실의 기록, 다큐가 됩니다. 더 많이 맞히면 많은 사람이 찾는 영화가 됩니다. 그래서 라벨 이름이 작가에서 다큐 감독, 흥행 감독으로 올라갑니다.</p>'
             + me_card
-            + dk.align_titles(dk.sub_label("점수 받는 법"))
-            + body_p("전망이 맞으면 기본 1점을 받습니다. 지난 기록에서 잘 일어나지 않던 일을 맞힐수록 점수를 더 받습니다.") + ex1
+            + icon_title("target", "점수 받는 법")
+            + body_p("전망이 맞으면 기본 1점을 받습니다. 지난 기록에서 확률이 낮았던 사건을 맞힐수록 점수를 더 받습니다.") + ex1
             + dk.align_titles(dk.sub_label("라벨 8단계")) + ladder
-            + dk.align_titles(dk.sub_label("전문 다큐 감독부터 오르는 법"))
-            + body_p("점수가 아니라, 과거 기록보다 얼마나 더 맞혔는지로 오릅니다. 아무렇게나 적어서는 닿기 어려운 기록이어야 합니다.") + ex2
+            + dk.align_titles(dk.sub_label("전문 다큐 감독이 빨리 되는 방법"))
+            + body_p("전망마다 과거 기록으로 본 확률이 있습니다. 10번 중 5번 있던 일을 10번 적으면, 아무렇게나 적어도 5번쯤은 맞습니다. "
+                     "전문 다큐 감독부터는 점수가 아니라, 이렇게 운으로 맞을 만한 건수보다 실제로 몇 건 더 맞혔는지를 봅니다. 빨리 되는 방법은 하나, 운으로 기대되는 것보다 더 맞히는 것입니다.")
+            + body_p("예를 들어 결과가 나온 전망이 200건이면:") + ex2
             + f'<p style="margin:14px 0 0;{dk.GUIDE_IND}font-size:{dk.TINY};line-height:{dk.LH_TINY};color:{dk.NOTE};">틀려도 점수는 깎이지 않고, 한번 오른 라벨은 내려가지 않습니다.</p>')
     frame("라벨 설명", body, "라벨 설명", back="mock_myfc_mine.html")
 
