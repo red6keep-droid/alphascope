@@ -107,7 +107,7 @@ CSS = """<style>
 .mf-dir{font-size:16px;line-height:24px;font-weight:700;}
 .mf-up{color:#DC2626;}.mf-dn{color:#2563EB;}
 .mf-when{margin:2px 0 0;font-family:var(--num);font-size:14px;line-height:20px;color:#6B7280;}
-.mf-past{margin:8px 0 0;font-size:14px;line-height:20px;color:#333;}
+.mf-past{position:relative;margin:8px 0 0;font-size:14px;line-height:20px;color:#333;}
 .mf-past b{font-family:var(--num);}
 .mf-lab{margin:8px 0 0;}
 .mf-why{margin:8px 0 0;font-size:15px;line-height:23px;color:#6B7280;display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden;}
@@ -261,6 +261,13 @@ def pts(n, st, tgt=""):
     return f'<b class="mf-pt">+{10 - n}점</b>' if st == "hit" and tgt not in SMALL else ""
 
 
+def past_tip(f, n):
+    """`과거 기록 10번 중 n번` 툴팁 — 뜻 한 문장 + 작은 종목이면 점수에 안 들어가는 까닭 (11-30 사용자: 설명 문장은 툴팁으로)."""
+    _, tgt, up, pct, days, _, _, _ = f
+    t = f"{tgt} 지난 10년 기록으로 보면, {MONTH[days]}개월 안에 {'+' if up else '−'}{pct}% 이상 {'상승' if up else '하락'}한 일은 10번 중 {n}번 있었어요."
+    return t + ("\n" + SMALL_LINE + "." if tgt in SMALL else "")
+
+
 def small_mark(tgt, style):
     """작은 종목 표시 시안 — 0 = 과거 기록 아래 회색 한 줄(추천) · 1 = 상태 옆 회색 라벨 · 2 = 전망 줄엔 없음(적기 화면에만)."""
     if tgt not in SMALL or style == 2:
@@ -295,8 +302,7 @@ def row(f, i, tag="li", full=False, rare=0, common=0, link=True, small=0):
             f'<div class="mf-who">{who(name)}<span class="mf-st">{pts(n, st, tgt)}{small_mark(tgt, small) if small == 1 else ""}{status(st)}</span></div>'
             + title_line(f)
             + f'<div class="mf-when">{until}까지 ({MONTH[days]}개월)</div>'
-            + f'<div class="mf-past">과거 기록 기준 <b>10번 중 {n}번</b>은 같은 경우</div>'
-            + (small_mark(tgt, small) if small == 0 else "")
+            + f'<div class="mf-past">과거 기록 <b>10번 중 {n}번</b>{dk.tip(past_tip(f, n))}</div>'
             + label(n, st, rare, common)
             + f'<div class="mf-why{" is-full" if full else ""}">{esc(why)}</div></{tag}>')
 
@@ -306,7 +312,7 @@ def mini(f):
     n = n10(tgt, up, pct, days)
     return (f'<div class="mf-mini"><div class="mf-who">{who(name)}<span class="mf-st">{status(st)}</span></div>'
             f'<div class="mf-t"><span class="mf-dir {"mf-up" if up else "mf-dn"}">{"+" if up else "−"}{pct}% 이상 {"상승" if up else "하락"}</span></div>'
-            f'<div class="mf-when">{until}까지 ({MONTH[days]}개월) · 과거 기록 10번 중 {n}번</div>'
+            f'<div class="mf-when" style="position:relative;">{until}까지 ({MONTH[days]}개월) · 과거 기록 10번 중 {n}번{dk.tip(past_tip(f, n))}</div>'
             f'<div class="mf-why">{esc(why)}</div></div>')
 
 
@@ -372,8 +378,6 @@ def list_page():
             f'{alt_lab}</div>'
             '<div class="mf-alt"><h3>시안 ② 메뉴용 짧은 이름</h3><p>하단 메뉴 한 칸 폭에 넣어 본 모습 — 자리(하단 메뉴 · 전체 메뉴)는 정하지 않았고 칸 폭만 견줌.</p>'
             f'{alt_menu}</div>'
-            + '<div class="mf-alt"><h3>시안 ④ 작은 종목 표시</h3><p>시가총액이 코스피 100위 선 아래인 종목 — 전망은 적을 수 있지만 점수 · 등급 · 순위에 안 들어가요. 맞혀도 +점이 붙지 않아요. 적기 화면에서 고르면 세 안 모두 같은 한 줄이 떠요.</p>'
-            + small_alts() + '</div>'
             + TAB_JS)
     frame("내가 생각한 전망 시나리오", body, "모아 보기")
 
@@ -416,7 +420,7 @@ def open_page():
 
 
 def write_page():
-    data = {"s": sorted(SMALL), "t": [[n, k, alt, how] for n, k, alt, how in TARGETS], "r": {n: RATES[RATE_KEY.get(n, n)] for n, *_ in TARGETS}}
+    data = {"sw": SMALL_WRITE, "s": sorted(SMALL), "t": [[n, k, alt, how] for n, k, alt, how in TARGETS], "r": {n: RATES[RATE_KEY.get(n, n)] for n, *_ in TARGETS}}
     ind_list = "".join(f'<div class="mf-grp">{MKT[m]}</div><div class="mf-chips" data-g="ind">'
                        + "".join(f'<button class="mf-chip" type="button" data-t="{esc(x["full"])}" aria-pressed="false">{esc(x["name"].replace(" 업종", ""))}</button>' for x in IND if x["m"] == m)
                        + '</div>' for m in ("us", "kr"))
@@ -438,7 +442,7 @@ def write_page():
         '<button class="mf-chip" type="button" data-dir="dn" aria-pressed="false">▼ 하락</button></div>'
         f'<div class="mf-w-lab">얼마나요?</div><div class="mf-chips mf-pcts" data-g="pct">{pcts}</div>'
         f'<div class="mf-w-lab">언제까지요?</div><div class="mf-chips" data-g="days">{days}</div>'
-        '<div class="mf-result" hidden><p class="mf-sum"></p><p>과거 기록 기준 <b data-n></b>은 같은 경우</p><p class="mf-small" data-small hidden>' + SMALL_WRITE + '</p></div>'
+        '<div class="mf-result" hidden><p class="mf-sum"></p><p style="position:relative;">과거 기록 <b data-n></b>' + dk.tip("·").replace('data-tip="·"', 'data-tip="" data-ptip') + '</p></div>'
         '<div class="mf-w-lab">왜 그렇게 생각하세요?</div><textarea placeholder="생각한 이유를 적어 주세요">반도체 업종 ETF 에 돈이 5일째 들어오고 있고, 다음 달 실적 발표 전까지 이 흐름이 이어질 것 같습니다.</textarea>'
         '<button class="mf-send" type="button" disabled>등록</button>'
         '</div>'
@@ -454,7 +458,8 @@ function draw(){var r=W.querySelector('.mf-result');W.querySelector('.mf-send').
  var n=D.r[S.t][(S.dir==='up'?'u':'d')+S.pct+'_'+S.days];
  var hw=(info(S.t)||[])[3];r.querySelector('.mf-sum').textContent=S.t+' · '+UNTIL[S.days]+'까지 '+(S.dir==='up'?'+':'−')+S.pct+'% 이상 '+(S.dir==='up'?'상승':'하락')+(hw?' ('+hw+')':'');
  r.querySelector('[data-n]').textContent='10번 중 '+n+'번';
- r.querySelector('[data-small]').hidden=D.s.indexOf(S.t)<0;}
+ var tt=S.t+' 지난 10년 기록으로 보면, '+({20:1,40:2,60:3})[S.days]+'개월 안에 '+(S.dir==='up'?'+':'−')+S.pct+'% 이상 '+(S.dir==='up'?'상승':'하락')+'한 일은 10번 중 '+n+'번 있었어요.'+(D.s.indexOf(S.t)>=0?'\n'+D.sw:'');
+ var ic=r.querySelector('[data-ptip]');ic.setAttribute('data-tip',tt);ic.setAttribute('aria-label',tt);}
 function pick(n){S.t=n;var x=info(n);W.querySelectorAll('[data-g="ind"] .mf-chip').forEach(function(b){b.setAttribute('aria-pressed',b.dataset.t===n);});W.querySelector('[data-pn]').textContent=n;W.querySelector('[data-ph]').textContent=x[3]||'';
  if(S.kind!=='idx'){pane('find',false);pane('picked',true);}draw();}
 function find(){var q=inp.value.trim().toLowerCase();ul.innerHTML='';if(!q)return;
