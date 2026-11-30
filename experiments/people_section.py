@@ -126,19 +126,20 @@ def _issue(k):
     return dk.ISSUE_KO.get(k, "그 밖")
 
 
-def _box(kind, text):
-    """긍정 · 부정 라벨 = 기술지표 상승 · 하락 라벨과 같은 상자(삼각형 + 글자, tech_signals.box) — 긍정 = 상승 색 ▲, 부정 = 하락 색 ▼, 중립 = 가로 막대."""
+def _box(kind, text, small=False):
+    """긍정 · 부정 라벨 = 기술지표 상승 · 하락 라벨과 같은 상자(삼각형 + 글자, tech_signals.box) — 긍정 = 상승 색 ▲, 부정 = 하락 색 ▼, 중립 = 가로 막대.
+    small=True = 분야 라벨(dk.pill)과 같은 크기 — 글자 굵기 400 · 줄 높이 1 · 안쪽 여백 3 5 2 · 삼각형 7."""
     import tech_signals as TS
-    return TS.box(kind, text, dk.esc, fit=True)
+    return TS.box(kind, text, dk.esc, fit=True, small=small)
 
 
 DIR_BOX = {"positive": ("up", "상승 의견"), "negative": ("down", "하락 의견")}
 
 
-def dir_box(d):
-    """발언 한 줄의 쪽 라벨 — 요약 카드 근거 줄과 같은 상자. 상승 · 하락 아니면 `— 중립`."""
+def dir_box(d, small=False):
+    """발언 한 줄의 쪽 라벨 — 요약 카드 근거 줄과 같은 상자. 상승 · 하락 아니면 `— 중립`. small = _box."""
     kind, word = DIR_BOX.get(d, ("flat", "중립"))
-    return _box(kind, word)
+    return _box(kind, word, small)
 
 
 PILL_STACK_GAP = dk.PILL_PAIR_GAP   # 위아래로 쌓은 상승 · 하락 라벨 사이 = 라벨끼리 어디서나 2px 규칙 (P533)

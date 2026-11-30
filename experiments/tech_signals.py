@@ -322,18 +322,23 @@ WHAT = {"rsi": "상대강도", "stoch": "9일 위치", "stochrsi": "RSI 위치",
         "cci": "평균 이탈", "atr": "하루 진폭", "hl": "고저 중간", "uo": "3기간 종합", "roc": "변화율", "bb": "13일선 대비"}
 
 
-def _mark(kind):
-    """박스 안 기호 — ▲ · ▼ 는 같은 크기 삼각형, 중립은 삼각형 폭만 한 가로 막대."""
+def _mark(kind, px=9):
+    """박스 안 기호 — ▲ · ▼ 는 같은 크기 삼각형, 중립은 삼각형 폭만 한 가로 막대. px = 기호 크기(작은 라벨 7)."""
     if kind == "up":
-        return '<svg viewBox="0 0 10 10" width="9" height="9" aria-hidden="true" style="flex:none;"><path d="M5 1.2 9.4 8.6H.6z" fill="currentColor"/></svg>'
+        return f'<svg viewBox="0 0 10 10" width="{px}" height="{px}" aria-hidden="true" style="flex:none;"><path d="M5 1.2 9.4 8.6H.6z" fill="currentColor"/></svg>'
     if kind == "down":
-        return '<svg viewBox="0 0 10 10" width="9" height="9" aria-hidden="true" style="flex:none;"><path d="M5 8.8 9.4 1.4H.6z" fill="currentColor"/></svg>'
-    return '<svg viewBox="0 0 10 10" width="9" height="9" aria-hidden="true" style="flex:none;"><rect x=".6" y="4" width="8.8" height="2" rx="1" fill="currentColor"/></svg>'
+        return f'<svg viewBox="0 0 10 10" width="{px}" height="{px}" aria-hidden="true" style="flex:none;"><path d="M5 8.8 9.4 1.4H.6z" fill="currentColor"/></svg>'
+    return f'<svg viewBox="0 0 10 10" width="{px}" height="{px}" aria-hidden="true" style="flex:none;"><rect x=".6" y="4" width="8.8" height="2" rx="1" fill="currentColor"/></svg>'
 
 
-def box(kind, text, esc, sym=True, fit=False):
-    """라벨 하나 — 기호(▲ · ▼ · 가로 막대) + 글자, 고정 폭이라 열이 맞는다. fit=True 는 폭 = 글자 + 좌우 7."""
+def box(kind, text, esc, sym=True, fit=False, small=False):
+    """라벨 하나 — 기호(▲ · ▼ · 가로 막대) + 글자, 고정 폭이라 열이 맞는다. fit=True 는 폭 = 글자 + 좌우 7.
+    small=True = 분야 라벨(design_kit.pill)과 같은 크기 — 굵기 400 · 줄 높이 1 · 안쪽 여백 3 5 2 · 기호 7 · 사이 2 (인물 발언 글)."""
     bg, bd, fg = BOX[kind]
+    if small:
+        return (f'<span style="display:inline-flex;align-items:center;justify-content:center;gap:2px;box-sizing:border-box;flex:none;'
+                f'padding:3px 5px 2px;background:{bg};border:1px solid {bd};border-radius:4px;color:{fg};font-size:14px;line-height:1;font-weight:400;white-space:nowrap;">'
+                f'{_mark(kind, 7) if sym else ""}{esc(text)}</span>')
     width = "padding-left:7px;padding-right:7px;" if fit else f"width:{BOX_W}px;"
     return (f'<span style="display:inline-flex;align-items:center;justify-content:center;gap:3px;{width}box-sizing:border-box;flex:none;'
             f'padding-top:3px;padding-bottom:2px;background:{bg};border:1px solid {bd};border-radius:4px;color:{fg};font-size:14px;line-height:18px;font-weight:700;white-space:nowrap;">'

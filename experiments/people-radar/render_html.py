@@ -132,7 +132,7 @@ def _topic(t):
 def _dir_pill(d):
     """발언 쪽 라벨 = 요약 카드와 같은 상자 `▲ 상승 의견` · `▼ 하락 의견` · `— 중립` (people_section.dir_box)."""
     import people_section
-    return people_section.dir_box(d)
+    return people_section.dir_box(d, small=True)   # 인물 발언 글 = 옆 분야 라벨(dk.pill)과 같은 크기
 
 
 def _card(s, cards):
@@ -397,7 +397,8 @@ def _list_row(p, cards, first, u=None):
         f'style="display:flex;align-items:flex-start;gap:12px;padding:13px {dk.ALIGN_PX}px;{"" if first else "border-top:1px solid #E2E8F0;"}color:#111;text-decoration:none;cursor:pointer;">'
         f'{_avatar(p)}'
         f'<span style="flex:1 1 auto;min-width:0;">'
-        f'<span style="display:block;font-size:{dk.SMALL};line-height:25px;"><b>{_esc(p["name_ko"])}</b> <span style="color:{dk.SUB};font-size:{dk.TINY};line-height:20px;">{_esc(p["title_ko"])} · {cnt}</span></span>'
+        f'<span style="display:block;font-size:{dk.SMALL};line-height:25px;"><b>{_esc(p["name_ko"])}</b> <span style="color:{dk.SUB};font-size:{dk.TINY};line-height:20px;">{_esc(p["title_ko"])}</span></span>'
+        f'<span style="display:block;font-size:{dk.TINY};line-height:{dk.LH_TINY};color:{dk.SUB};">{cnt}</span>'   # 건수 = 직함 다음 줄(앞 점 없음)
         + (f'<span {dk.SAID_MARK}="1" style="display:block;font-size:{dk.TINY};line-height:{dk.LH_TINY};color:#111;margin-top:2px;word-break:keep-all;">{dk.keep_tone(_esc(head))}</span>' if head else "")
         + (f'<span style="display:block;font-size:{dk.TINY};line-height:{dk.LH_TINY};color:{dk.SUB};margin-top:2px;">연결 자산 : {_esc(touch)}</span>' if touch else "")
         + (f'<span style="display:block;font-size:{dk.TINY};line-height:{dk.LH_TINY};color:{dk.SUB};margin-top:2px;">한국 연관 종목 : {kr}</span>' if (kr := _kr_text(pth["assets"]) if pth else "") else "")
