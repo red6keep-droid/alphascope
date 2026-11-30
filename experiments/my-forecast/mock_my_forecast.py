@@ -657,14 +657,15 @@ btn.addEventListener('click',function(){location.href='../../comments/output/moc
 
 
 def leave_page():
-    """회원 탈퇴 — 프로필 설정 화면 맨 아래 `회원 탈퇴`에서 들어옴(11-30 밤 사용자: 탈퇴하면 전부 지움 · 보관 없음 · 탈퇴 화면 필요).
+    """회원 탈퇴 — 실제 화면은 댓글 목업(comments/mock_comments_leave.html · leave_win)이 같은 꼴로 가져감, 이 목업은 같은 값으로 맞춰 둠(12-01 버튼 = 가이드 기본 버튼).
+    프로필 설정 화면 맨 아래 `회원 탈퇴`에서 들어옴(11-30 밤 사용자: 탈퇴하면 전부 지움 · 보관 없음 · 탈퇴 화면 필요).
     서버 = 이미 있는 DELETE /v1/me(infra/board leave) — 지금은 제재 · 하루 수를 남기므로 `전부 지움`으로 고쳐야 함(댓글 맥). 전망 기록 삭제는 전망 서버를 만들 때."""
     gone = ["내가 쓴 댓글과 답글", "전망 시나리오와 맞음 · 틀림 기록", "점수와 라벨", "별명 · 소개 · 프로필 그림", "좋아요 · 싫어요 · 신고 기록"]
     lis = "".join(f'<li><span>{esc(t)}</span></li>' for t in gone)
     body = (JOIN_CSS + '<style>.post-body .mf ul.mf-l-list{list-style:none;margin:0 0 4px;padding:6px 12px;border:1px solid #E2E8F0;border-radius:8px;background:#fff;}'
             '.mf-l-list li{display:flex;align-items:center;gap:8px;padding:9px 0;font-size:16px;line-height:24px;color:#111;}'
             '.mf-l-list li::before{content:"";flex:none;width:3px;height:3px;border-radius:50%;background:#111;}'
-            '.mf-l-out{border-color:#D93025 !important;color:#D93025 !important;}</style>'
+            '</style>'
             '<div class="mf-w mf-j" data-no-share="1">'
             '<div class="mf-j-lab">탈퇴하면 아래 정보가 모두 삭제됩니다.</div>'
             f'<ul class="mf-l-list">{lis}</ul>'

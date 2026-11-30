@@ -413,7 +413,7 @@ CSS = """<style>
 .cv-lv-list li::before{content:"";flex:none;width:3px;height:3px;border-radius:50%;background:#111;}
 .cv-lv-ok{display:flex;align-items:center;gap:8px;margin:22px 0 0 13px;font-size:16px;line-height:24px;color:#111;cursor:pointer;}
 .cv-lv-ok input{width:18px;height:18px;margin:0;accent-color:#111;}
-.cv-lv-out{display:block;width:100%;margin:18px 0 0;padding:12px 0;border:1px solid #D93025;border-radius:8px;background:#fff;font:inherit;font-size:17px;line-height:25px;font-weight:700;color:#D93025;cursor:pointer;}
+.cv-lv-out{display:block;width:100%;margin:18px 0 0;padding:12px 0;border:1px solid #111;border-radius:8px;background:#fff;font:inherit;font-size:17px;line-height:25px;font-weight:700;color:#111;cursor:pointer;}   /* 12-01 디자인 가이드 10절 기본 버튼(흰 바탕 · #111 테두리 · #111 굵은 글자 · 모서리 8) — 빨간 테두리 · 글자 뺌
 .cv-lv-out[disabled]{opacity:.4;cursor:default;}   /* 회원 탈퇴 화면 = 전망 시나리오 창 목업(mock_myfc_leave)과 같은 꼴 — 지워지는 것 상자 · 느낌표 · 확인 칸 · 빨간 테두리 버튼
 .cv-hint.is-bad{color:#B91C1C;}
 .cv-big-av{display:block;width:72px;height:72px;margin:8px auto 0;border-radius:50%;overflow:hidden;}
