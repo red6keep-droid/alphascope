@@ -358,8 +358,8 @@ def write(card, x, log, today_texts):
             why.append("소수점 — 숫자는 어림으로(4% 넘게), 아니면 빼세요")
         if len(CC.NUM.findall(re.sub(r"\d+월\s*\d+일", "", text))) > 3:   # 날짜(11월 30일)는 세지 않는다 — 기록이는 날짜부터 꺼낸다
             why.append("숫자가 너무 많음 — 한두 개만, 없어도 됩니다")
-        if "~" in both or re.search(r"[{}]", both):
-            why.append("물결표 · 중괄호")
+        if re.search(r"~[가-힣A-Za-z0-9]", both) or re.search(r"[{}]", both):   # 꼴의 빈칸 표시(~날이군 · {종목})만 — 말끝 `가즈아~~` 는 둔다
+            why.append("꼴 표시(~ · { })가 남음 — 채워서 쓰세요")
         if len(CC.sentences(text)) > (6 if c["style"].get("max_sentence_chars", 99) <= 30 else 4):   # 메모 꼴(채점이)은 짧은 문장 여럿
             why.append("너무 김 — 얘기 하나만, 2 ~ 4문장")
         if CC.too_similar(card, text, mine + today_texts):
