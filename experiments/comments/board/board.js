@@ -421,7 +421,7 @@
       ctx.img = safeImg((ln && ln.getAttribute('href')) || (im && im.getAttribute('src')) || '');
     }
     var hk = headKind(key);
-    if (hk) { ctx.head = ctx.title; ctx.title = hk; }
+    if (hk) { ctx.head = ctx.title; ctx.title = hk; headSave(key, hk); }
     ctx.list = pageUrl({ k: key, t: ctx.title, u: ctx.src, i: ctx.img, h: ctx.head });
     qa('section.comments[data-post-id]').forEach(function (s) { s.hidden = true; });   // 옛 댓글 칸(Firebase)
     var old = q('.post-nav-cm', nav); if (old) old.parentNode.removeChild(old);
@@ -573,6 +573,48 @@
       });
     });
   }
+  // 맨 위 = 원래 페이지 머리 그대로(11-30 사용자 A안 — 목업 issue_head · forecast_head · 기사 머리와 같게).
+  // 원래 페이지에서 `댓글` 을 누를 때 잘라 이 탭에 맡겨 두고(sessionStorage), 없으면(주소로 바로 온 때) 원래 페이지를 한 번 받아 같은 자리에서 자른다.
+  var HEAD_CUT = {
+    // Hot Issue = 제목 · 게시 날짜 · 흰 게이지 카드(`최근 일주일 뉴스는 어느 쪽?`)까지. `주가도 같은 쪽인가?` 카드부터 아래는 잘라 냄(11-28 사용자)
+    'Hot Issue': function (root) {
+      var box = q('[data-head-title]', root);
+      if (!box) return '';
+      box = box.cloneNode(true);
+      var stop = qa('summary span', box).filter(function (x) { return /^주가도 같은/.test(x.textContent.trim()); })[0];
+      if (!stop) return '';
+      while (stop.parentNode && stop.parentNode !== box) stop = stop.parentNode;
+      while (stop && stop.parentNode === box) { var nx = stop.nextSibling; box.removeChild(stop); stop = nx; }
+      return headClean(box);
+    }
+  };
+  function headClean(box) {   // 테마가 페이지를 열 때 읽는 표시(제목 줄 글자 · 돌아가기)와 스크립트는 빼고 모양만
+    qa('script', box).forEach(function (x) { x.parentNode.removeChild(x); });
+    [box].concat(qa('*', box)).forEach(function (x) { ['data-head-title', 'data-head-date', 'data-seo-lead', 'data-title-back', 'data-title-back-label'].forEach(function (a) { x.removeAttribute(a); }); });
+    return box.outerHTML;
+  }
+  function headSave(key, kind) {
+    var cut = HEAD_CUT[kind], h = '';
+    if (!cut) return;
+    try { h = cut(q('.post-body') || D); } catch (e) { h = ''; }
+    try { if (h) W.sessionStorage.setItem('nfb-head:' + key, h); } catch (e) { /* 저장 못 하면 댓글 보기가 받아 옴 */ }
+  }
+  function headLoad(ctx) {
+    var h = '';
+    try { h = W.sessionStorage.getItem('nfb-head:' + ctx.key) || ''; } catch (e) { h = ''; }
+    if (h) return Promise.resolve(h);
+    var src = safePath(ctx.src) || backOf(ctx.key);
+    if (src === '/') return Promise.resolve('');
+    return fetch(src, { credentials: 'same-origin' }).then(function (r) { return r.ok ? r.text() : ''; }).then(function (t) {
+      if (!t) return '';
+      var doc = new DOMParser().parseFromString(t, 'text/html');
+      return HEAD_CUT[ctx.title](q('.post-body', doc) || doc) || '';
+    }).catch(function () { return ''; });
+  }
+  function bigTitle(ctx) {   // 머리를 못 가져오면 = 큰 제목만(옛 판)
+    var big = ctx.title === 'Newfact 기사';
+    return '<h2 style="margin:4px 0 12px;padding:0 0 0 6px;font-size:' + (big ? 26 : 22) + 'px;line-height:' + (big ? 38 : 30) + 'px;font-weight:700;color:#111;">' + esc(ctx.head) + '</h2>';
+  }
   function defTop(ctx) {
     var box = D.createElement('div'), p = null, card = true, m;
     if ((m = /^stock-(.+)$/.exec(ctx.key))) p = stockTop(m[1]);
@@ -580,9 +622,15 @@
     else if (/^market-/.test(ctx.key) && ctx.img) {
       box.innerHTML = '<figure data-bleed="1" style="margin:0 -14px;"><img class="cc-banner" src="' + esc(ctx.img) + '" alt="AI 생성 이미지" width="900" height="374" style="display:block;width:100%;height:auto;border-radius:0;"></figure>';
       return { node: box, card: true };
-    } else if (ctx.head) {   // Hot Issue · 증시 전망 · Newfact 기사 = 큰 제목만(원래 페이지 머리 카드는 그 페이지 안에만 있다)
-      var big = ctx.title === 'Newfact 기사';
-      box.innerHTML = '<h2 style="margin:4px 0 12px;padding:0 0 0 6px;font-size:' + (big ? 26 : 22) + 'px;line-height:' + (big ? 38 : 30) + 'px;font-weight:700;color:#111;word-break:keep-all;">' + esc(ctx.head) + '</h2>';
+    } else if (ctx.head && HEAD_CUT[ctx.title]) {   // 원래 페이지 머리(외곽선 카드로 끝남 → 아래 20)
+      headLoad(ctx).then(function (h) {
+        if (h) { box.innerHTML = h; return; }
+        box.innerHTML = bigTitle(ctx);
+        var pg = box.parentNode && box.parentNode.parentNode && q('.cc-page', box.parentNode.parentNode); if (pg) pg.classList.remove('cc-after-card');
+      });
+      return { node: box, card: true };
+    } else if (ctx.head) {   // 아직 머리를 옮기지 않은 화면 = 큰 제목만
+      box.innerHTML = bigTitle(ctx);
       return { node: box, card: false };
     }
     if (!p) return null;
@@ -1250,7 +1298,7 @@
     var groups = [{ key: ctx.key, label: '', feed: new Feed(ctx.key) }];
     var dm = DAY_RE.exec(ctx.key);
     var daysP = dm ? getJSON('v1/' + dm[1] + '/days.json').catch(function () { return null; }) : Promise.resolve(null);
-    var topv = hooks.top({ key: ctx.key, kind: kindOf(ctx.key), title: ctx.title, img: ctx.img, head: ctx.head }) || null;
+    var topv = hooks.top({ key: ctx.key, kind: kindOf(ctx.key), title: ctx.title, img: ctx.img, head: ctx.head, src: ctx.src }) || null;
     Promise.all([groups[0].feed.need(FIRST), daysP]).then(function (r) {
       unspin();
       var f = r[0], days = r[1];
