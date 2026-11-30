@@ -520,18 +520,18 @@ def mid_card(rows, left=None, short=False):
 
 
 def cheer_bubble(line1, line2):
-    """상승이 + 말풍선 — 강좌 말풍선과 같은 주황 톤(#FFF4DC / #92400E). 둘째 줄 = 시나리오 말 한마디(11-30 사용자: 상투적인 `힘내세요` 말고)."""
-    up = "../../course/chars/c_up_walk.webp"   # 가방 메고 걸어가는 상승이 = 데뷔를 향해 가는 중
+    """상승이 + 말풍선 — 연한 회색 바탕 #F1F5F9 · 글자 검정(11-30 사용자). 둘째 줄 = 시나리오 말 한마디(11-30 사용자: 상투적인 `힘내세요` 말고)."""
+    up = "grade/up_walk.webp"   # 가방 메고 걸어가는 상승이(강좌 c_up_walk 사본 — 목업 서버는 output 폴더만 내줌) = 데뷔를 향해 가는 중
     return (f'<div style="display:flex;align-items:center;gap:10px;margin:14px 0 2px;">'
             f'<img src="{up}" alt="상승이" width="56" height="56" style="flex:none;display:block;width:56px;height:56px;">'
-            f'<div style="position:relative;flex:1;min-width:0;padding:10px 14px;border-radius:12px;background:#FFF4DC;color:#92400E;font-size:16px;line-height:24px;">'
-            f'<span style="position:absolute;left:-6px;top:50%;margin-top:-6px;width:12px;height:12px;background:#FFF4DC;transform:rotate(45deg);"></span>'
+            f'<div style="position:relative;flex:1;min-width:0;padding:10px 14px;border-radius:12px;background:#F1F5F9;color:#111;font-size:16px;line-height:24px;">'
+            f'<span style="position:absolute;left:-6px;top:50%;margin-top:-6px;width:12px;height:12px;background:#F1F5F9;transform:rotate(45deg);"></span>'
             f'<span style="position:relative;display:block;color:#111;">{line1}</span><span style="position:relative;display:block;font-weight:700;">{line2}</span></div></div>')
 
 
-def icon_title(glyph, t):
+def icon_title(glyph, t, top=54):
     """아이콘 소제목 — 기본형 아이콘(회색 원 22, 글자와 6) + 18px 굵게(11-30 사용자: 카드 문장 `신인 작가까지 …` 과 같은 크기)."""
-    return (f'<div data-sub="1" style="display:flex;align-items:center;gap:6px;margin:54px 0 10px;padding-left:{dk.ALIGN_PX}px;'
+    return (f'<div data-sub="1" style="display:flex;align-items:center;gap:6px;margin:{top}px 0 10px;padding-left:{dk.ALIGN_PX}px;'
             f'font-size:18px;line-height:28px;font-weight:700;color:#111;">{dk.soft_icon(glyph)}<span>{esc(t)}</span></div>')
 
 
@@ -553,7 +553,7 @@ def grade_page():
     score = sum(10 - n10(f[1], f[2], f[3], f[4]) for f in mine)
     g = GRADE_OF[ME]
     nxt = 10   # 다음 라벨(신인 작가) 점수
-    V = dk.violet   # 방향 없는 핵심 숫자 = 보라 굵게(가이드라인 5절 강조 ③)
+    V = lambda t: f'<span style="color:#111;font-weight:700;">{t}</span>'   # 핵심 숫자 = 우선 검정 굵게(11-30 사용자: 보라 말고 — 가이드라인 5절 강조 ③ 와 다름, 확정 때 가이드 정리)
     # 아이콘은 자리표만 넣고 카드를 만든 뒤 바꿔 끼움 — dk.crow 의 괄호 처리(paren) · 질문 카드의 esc 가 아이콘 HTML 을 건드림
     rows = [(f'<span style="display:inline-flex;align-items:center;gap:10px;">@@GI{i}@@<span>{esc(n)}{NOW_PILL if i == g else ""}</span></span>', V(c), sub)
             for i, (n, c, sub) in enumerate(LADDER)]
@@ -592,11 +592,11 @@ def grade_page():
             + me_card
             + icon_title("target", "점수 받는 법")
             + body_p("전망이 맞으면 기본 1점을 받습니다. 여기에 과거 기록에서 드물었던 사실일수록 점수를 더 받습니다. 지난 10년 10번 중 9번 있던 사실은 기본 1점만, 그보다 한 번 드물 때마다 1점씩 더 받습니다.") + ex1
-            + dk.align_titles(dk.sub_label("라벨 8단계")) + ladder
-            + dk.align_titles(dk.sub_label("전문 다큐 감독이 빨리 되는 방법"))
+            + icon_title("trend", "전문 다큐 감독이 빨리 되는 방법", top=24)
             + body_p("전망마다 과거 기록으로 본 확률이 있습니다. 10번 중 5번 있던 일을 10번 적으면, 아무렇게나 적어도 5번쯤은 맞습니다. "
                      "전문 다큐 감독부터는 점수가 아니라, 이렇게 운으로 맞을 만한 건수보다 실제로 몇 건 더 맞혔는지를 봅니다. 빨리 되는 방법은 하나, 운으로 기대되는 것보다 더 맞히는 것입니다.")
             + body_p("예를 들어 결과가 나온 전망이 200건이면:") + ex2
+            + dk.align_titles(dk.sub_label("라벨 8단계")) + ladder
             + f'<p style="margin:14px 0 0;{dk.GUIDE_IND}font-size:{dk.TINY};line-height:{dk.LH_TINY};color:{dk.NOTE};">틀려도 점수는 깎이지 않고, 한번 오른 라벨은 내려가지 않습니다.</p>')
     frame("라벨 설명", body, "라벨 설명", back="mock_myfc_mine.html")
 
