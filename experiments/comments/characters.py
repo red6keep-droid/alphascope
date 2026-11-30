@@ -100,6 +100,9 @@ class Day:
         self.issues = self._get(GH + "issues.json")
         self.lists = self._get(PAGES + f"{m}/_lists.json") or {}
         self.bench = self._get(PAGES + f"{m}/bench.json") or {}
+        self.hypo = self._get(GH + "hypo.json") or {}
+        self.search = self._get(GH + f"search/{m}.json") or {}
+        self.radar = self._get(GH + "cards/radar.json") or {}
         self.day = self.lists.get("d") or ((self.kr or {}).get("day") if m == "kr" else (self.us or {}).get("trade_date"))
         self.idx = self._indices()
         self.move = self.idx[0][1] if self.idx else None
@@ -169,33 +172,121 @@ def read_log():
         return []
 
 
-def pick(card, D, log, today, slot):
-    """오늘 분위기가 moods 에 있는 캐릭터 · 한 때에 한 명이 글 하나 · 자리 상한 · 캐릭터 하루 상한. 순서는 날마다 돌린다.
-    자리 = 시장 글(리포트 · 시황)에 셋까지, 그다음은 많이 움직인 종목 댓글 칸(같은 종목 이틀 연속 X)."""
-    lim = card["limits"]
-    done = [x for x in log if x.get("day") == today and x.get("ok")]
-    chars = [c for c in card["chars"] if slot in c["slots"] and D.mood in c["when"].get("moods", [])
-             and sum(1 for x in done if x["char"] == c["id"]) < lim["per_char_day"]]
-    k = datetime.date.fromisoformat(today).toordinal() % max(1, len(chars))
-    chars = (chars[k:] + chars[:k])[:lim["slots"][slot]]
-    kr = D.m == "kr"
-    mkey = (f"kr-report-{D.day}" if slot == "kr" else f"market-kr-{D.day}") if kr else f"market-us-{D.day}"
-    mlabel = f"{md(D.day)} " + ("한국 증시 리포트" if slot == "kr" else "증시 시황" if kr else "미국 증시 시황") + " 댓글"
-    yday = (datetime.date.fromisoformat(today) - datetime.timedelta(days=1)).isoformat()
-    used = {x.get("sym") for x in log if x.get("ok") and x.get("day") in (today, yday) and x.get("sym")}
-    up, dn = D.movers(4)
-    stocks = [r for pair in zip(up, dn) for r in pair] + up[len(dn):] + dn[len(up):]
-    stocks = [r for r in stocks if r["t"] not in used]
-    n_market = sum(1 for x in done if x["key"] == mkey)
+STATE = os.path.join(OUT, "characters_state.json")   # 지난 실행에서 본 Hot Issue 게이지 — 단계가 바뀐 날 = 이벤트
+EVENT_MOVE = 2.0   # 대표 지수가 이만큼 넘게 움직인 날 = 시장 이벤트
+EVENT_STOCK = 5.0  # 고른 종목이 이만큼 넘게 움직이면 그 종목 자리에 더
+
+
+def kst_today():
+    return datetime.datetime.now(KST).date().isoformat()
+
+
+def places(D, slot, state, log, today):
+    """오늘 이 때 댓글을 달 자리 — [{key, label, n, event, extra, sym, must}].
+    자리 = 시황 · 리포트 · Hot Issue · 증시 전망 · 고른 종목(시총 상위 · 뉴스에 많이 나온 · 인물 발언에 나온)만. 개별 뉴스 기사 X(지나가는 글).
+    이벤트(지수 크게 움직임 · Hot Issue 단계 바뀜 · 새 증시 전망 · 고른 종목 크게 움직임)가 있으면 그 자리에 더 단다."""
     out = []
-    for i, c in enumerate(chars):
-        if n_market < lim["per_key_day"]:
-            out.append({"char": c, "key": mkey, "label": mlabel, "material": D.material(who=i + k), "sym": None, "must": []})
-            n_market += 1
-        elif stocks:
-            r = stocks.pop(0)
-            out.append({"char": c, "key": "stock-" + r["t"].lower(), "label": f"{r['n']} 종목 댓글", "material": D.material(r, who=i + k), "sym": r["t"], "must": [r["n"]]})
+    big = D.move is not None and abs(D.move) >= EVENT_MOVE
+    d = D.day
+    # 1) 시황 · 리포트
+    if slot == "us":
+        out.append(dict(key=f"post-us-stock-market-report-{d}", label=f"{md(d)} 미국 증시 리포트 댓글", n=4 if big else 2, event=big))
+        out.append(dict(key=f"market-us-{kst_today()}", label=f"{md(kst_today())} 미국 증시 시황 댓글", n=4 if big else 2, event=big))
+    elif slot == "kr":
+        out.append(dict(key=f"kr-report-{d}", label=f"{md(d)} 한국 증시 리포트 댓글", n=5 if big else 3, event=big))
+    else:
+        out.append(dict(key=f"market-kr-{d}", label=f"{md(d)} 증시 시황 댓글", n=5 if big else 3, event=big))
+    # 2) Hot Issue — 단계가 바뀐 이슈 3 · 뜨거운 이슈 2 · 그 밖엔 하루 한 곳(돌아가며, 한국 때만)
+    seen = state.setdefault("issue_gauge", {})
+    iss = ((D.issues or {}).get("issues")) or []
+    calm = []
+    for i in iss:
+        key = "p-" + i["url"].rsplit("/", 1)[-1].replace(".html", "")
+        before = seen.get(i["id"])
+        changed = before is not None and before != i["gauge"]
+        if slot != "evening":
+            seen[i["id"]] = i["gauge"]
+        extra = [f"이 페이지: Hot Issue `{i['name']}` — 지금 단계 {i['gauge']}" + (f"(지난번 {before}에서 바뀜)" if changed else ""), f"이 페이지의 질문: {i['q']}"]
+        if changed or i.get("hot"):
+            if slot != "evening":
+                out.append(dict(key=key, label=f"Hot Issue {i['name']} 댓글", n=3 if changed else 2, event=True, extra=extra))
+        else:
+            calm.append(dict(key=key, label=f"Hot Issue {i['name']} 댓글", n=1, event=False, extra=extra))
+    if calm and slot == "kr":
+        out.append(calm[datetime.date.fromisoformat(today).toordinal() % len(calm)])
+    # 3) 증시 전망 — 이 시장 전망 가운데 새로 나온 것(이틀 안) 3, 그 밖엔 하루 한 곳(돌아가며)
+    fc = [h for h in (D.hypo or {}).get("open") or [] if h.get("market") == D.m]
+    t0 = datetime.date.fromisoformat(today)
+    fresh, rest = [], []
+    for h in fc:
+        key = "p-" + h["url"].rsplit("/", 1)[-1].replace(".html", "")
+        mo, dd = (int(x) for x in h["posted"].split("."))
+        age = (t0 - datetime.date(t0.year - (1 if mo > t0.month else 0), mo, dd)).days
+        extra = [f"이 페이지: 증시 전망 `{h['title']}`", f"전망을 연 까닭: {h.get('event', '')}", f"올린 날: {h['posted']}"]
+        (fresh if age <= 2 else rest).append(dict(key=key, label="증시 전망 댓글", n=3 if age <= 2 else 1, event=age <= 2, extra=extra))
+    if slot != "evening":
+        out += fresh
+        if rest:
+            out.append(rest[t0.toordinal() % len(rest)])
+    # 4) 종목 — 시총 상위 · 뉴스에 많이 나온 · 인물 발언에 나온 종목만, 그 가운데 오늘 많이 움직인 둘
+    rows = {r["t"]: r for r in D.lists.get("rows") or [] if r.get("n") and r.get("r") is not None}
+    why = {}
+    for r in sorted(rows.values(), key=lambda r: -(r.get("c") or 0))[:5]:
+        why.setdefault(r["t"], []).append("시가총액 상위")
+    cut = (t0 - datetime.timedelta(days=3)).isoformat()
+    news = sorted(((x["s"].split(".")[0], sum(1 for n in x.get("news") or [] if n and str(n[0]) >= cut)) for x in D.search.get("stocks") or []), key=lambda z: -z[1])
+    for t, n in news[:5]:
+        if n >= 2 and t in rows:
+            why.setdefault(t, []).append(f"최근 뉴스 {n}건")
+    radar = re.sub(r"<[^>]+>", " ", json.dumps(D.radar.get("sections") or {}, ensure_ascii=False))
+    for t, r in rows.items():
+        if len(r["n"]) >= 2 and r["n"] in radar:
+            why.setdefault(t, []).append("오늘 인물 발언에 나옴")
+    yday = (t0 - datetime.timedelta(days=1)).isoformat()
+    used = {x.get("sym") for x in log if x.get("ok") and x.get("day") in (today, yday) and x.get("sym")}
+    pick_ = sorted((t for t in why if t not in used), key=lambda t: -abs(rows[t]["r"]))[:2]
+    for t in pick_:
+        r = rows[t]
+        ev = abs(r["r"]) >= EVENT_STOCK
+        out.append(dict(key="stock-" + t.lower(), label=f"{r['n']} 종목 댓글", n=2 if ev else 1, event=ev, sym=t, must=[r["n"]],
+                        extra=[f"이 종목이 눈에 띈 까닭: {' · '.join(why[t])}"], stock=r))
     return out
+
+
+def pick(card, D, log, today, slot, state):
+    """자리마다 n 개 — 그날 분위기가 맞는 캐릭터를 돌아가며 붙인다(한 자리에 같은 캐릭터 둘 X).
+    평소 = 때 상한(6 · 7 · 7) · 캐릭터 하루 3개. 이벤트가 있는 날 = 상한 1.5배 · 캐릭터 하루 5개."""
+    lim = card["limits"]
+    P = places(D, slot, state, log, today)
+    event = any(p["event"] for p in P)
+    cap = int(lim["slots"][slot] * (1.5 if event else 1))
+    per_char = lim["per_char_day"] + (2 if event else 0)
+    done = [x for x in log if x.get("day") == today and x.get("ok")]
+    chars = [c for c in card["chars"] if slot in c["slots"] and D.mood in c["when"].get("moods", [])]
+    if not chars:
+        return [], P, event
+    k = datetime.date.fromisoformat(today).toordinal() % len(chars)
+    chars = chars[k:] + chars[:k]
+    used = {c["id"]: sum(1 for x in done if x["char"] == c["id"]) for c in chars}
+    out, ci = [], 0
+    P.sort(key=lambda p: -int(p["event"]))   # 이벤트 자리 먼저
+    for p in P:
+        on_key = {x["char"] for x in done if x["key"] == p["key"]}
+        for _ in range(p["n"] - len(on_key)):
+            if len(out) >= cap:
+                break
+            for _try in range(len(chars)):
+                c = chars[ci % len(chars)]
+                ci += 1
+                if used[c["id"]] < per_char and c["id"] not in on_key:
+                    used[c["id"]] += 1
+                    on_key.add(c["id"])
+                    mat = D.material(p.get("stock"), who=len(out) + k)
+                    if p.get("extra"):
+                        mat += "\n" + "\n".join(f"- {e}" for e in p["extra"])
+                    out.append({"char": c, "key": p["key"], "label": p["label"], "material": mat, "sym": p.get("sym"), "must": p.get("must") or []})
+                    break
+    return out, P, event
 
 
 def repeated(text, n=8):
@@ -253,7 +344,7 @@ def write(card, x, log, today_texts):
         both = title + " " + text
         if re.search(r"\d\.\d", both):
             why.append("소수점 — 숫자는 어림으로(4% 넘게), 아니면 빼세요")
-        if len(CC.NUM.findall(text)) > 3:
+        if len(CC.NUM.findall(re.sub(r"\d+월\s*\d+일", "", text))) > 3:   # 날짜(11월 30일)는 세지 않는다 — 기록이는 날짜부터 꺼낸다
             why.append("숫자가 너무 많음 — 한두 개만, 없어도 됩니다")
         if "~" in both or re.search(r"[{}]", both):
             why.append("물결표 · 중괄호")
@@ -293,13 +384,17 @@ def main():
         return
     today = datetime.datetime.now(KST).date().isoformat()
     log = read_log()
-    chosen = pick(card, D, log, today, a.slot)
+    state = json.load(open(STATE, encoding="utf-8")) if os.path.exists(STATE) else {}
+    chosen, P, event = pick(card, D, log, today, a.slot, state)
+    json.dump(state, open(STATE, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
     if a.max:
         chosen = chosen[:a.max]
     if a.send:
         sent_today = sum(1 for x in log if x.get("day") == today and x.get("sent"))
         chosen = chosen[:max(0, card["limits"]["per_day_public_start"] - sent_today)]   # 공개 시작 = 하루 5개(기획 4절)
-    print(f"[characters] {a.slot} · {md(D.day)} {MOOD_KO[D.mood]} · 쓸 캐릭터 {len(chosen)}: {', '.join(x['char']['name'] for x in chosen)}")
+    print(f"[characters] {a.slot} · {md(D.day)} {MOOD_KO[D.mood]}{' · 이벤트' if event else ''} · 자리 {len(P)} · 쓸 글 {len(chosen)}")
+    for p in P:
+        print(f"    자리 {p['key']} · {p['n']}개{' (이벤트)' if p['event'] else ''}")
     results, today_texts = [], [x["text"] for x in log if x.get("day") == today and x.get("ok")]
     for x in chosen:
         post, why, model = write(card, x, log, today_texts)
