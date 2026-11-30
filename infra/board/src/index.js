@@ -8,7 +8,7 @@
 // 규칙(Firestore 새 판 73경우를 옮김): 별명 · 제목 40 · 내용 2,000 · 20초 · 하루 글 30 · 반응 30(한국 자정) · 링크 · 연락처 막기 ·
 //   한 사람 한 표 · 신고 한 번(3명이면 바로 가림) · 쓰기 정지.
 // 11-29 더함(운영원칙): 글 · 답글 수정(이전 판 보관 · 가려진 글은 못 고침) · 욕설 ○○○ · 제재 단계(경고 · 기간 정지 · 영구) ·
-//   탈퇴 = 내 글 · 답글 모두 지움(파일은 stale 표로 나눠 다시 만듦).
+//   탈퇴 = 내 글 · 답글 · 회원 줄까지 모두 지움 · 보관 없음(파일은 stale 표로 나눠 다시 만듦, 11-30).
 
 import { mask, hasBad } from "./words.js";
 
@@ -367,7 +367,8 @@ async function editItem(env, uid, now, b) {
 }
 
 // 탈퇴(운영원칙 1-4, 11-29): 내 글 · 답글을 모두 지운다(답글 달린 글은 '삭제된 글입니다' 로 남아 남의 답글을 지킨다).
-// 별명 · 소개 · 이전 판 · 내 표 기록도 지운다. 제재 · 하루 수는 남긴다(다시 가입해 정지를 피하지 못하게).
+// 별명 · 소개 · 이전 판 · 내 표 · 내가 한 신고 · 내 글이 받은 신고 · 회원 줄(제재 · 하루 수 포함)까지 모두 지운다 — 보관 없음(11-30 밤 사용자 결정,
+// 다시 가입하면 새 회원 · 정지도 풀림). '삭제된 글입니다' 로 남는 자리의 계정 번호도 비운다(uid = '').
 // 고칠 파일이 많으면 stale 표에 적고 DRAIN 개씩 — 남은 수를 돌려주면 앱 · 테마가 0 이 될 때까지 다시 부른다.
 const DRAIN = 60;
 async function leave(env, uid) {
@@ -384,7 +385,9 @@ async function leave(env, uid) {
     env.DB.prepare("UPDATE items SET deleted = 1, text = '', title = NULL, sym = NULL WHERE uid = ? AND deleted = 0").bind(uid),
     env.DB.prepare("DELETE FROM reacts WHERE uid = ?").bind(uid),
     env.DB.prepare("DELETE FROM nicks WHERE uid = ?").bind(uid),
-    env.DB.prepare("UPDATE users SET nick = NULL, intro = '', nick_at = NULL, ava = NULL WHERE uid = ?").bind(uid),
+    env.DB.prepare("DELETE FROM reports WHERE uid = ?1 OR item IN (SELECT id FROM items WHERE uid = ?1)").bind(uid),
+    env.DB.prepare("UPDATE items SET uid = '' WHERE uid = ?").bind(uid),
+    env.DB.prepare("DELETE FROM users WHERE uid = ?").bind(uid),
   ]);
   return { left: true, pending: await drain(env, DRAIN) };
 }
