@@ -2524,6 +2524,22 @@ body, body * { word-break: normal !important; overflow-wrap: break-word !importa
 .cc-px-day{margin:6px 0 0;font-size:13px;line-height:19px;color:#6B7280;font-variant-numeric:tabular-nums;}
 .cc-page .cc-page-h{margin:18px 0 0;padding-left:6px;font-size:16px;line-height:24px;font-weight:700;color:#111;}
 </style><style>
+.gi{display:inline-flex;align-items:center;flex:none;}
+.gi svg{display:block;overflow:visible;}
+.gi-clap{transform-box:fill-box;transform-origin:0% 100%;animation:giClap 1.8s ease-in-out infinite;}
+@keyframes giClap{0%,55%{transform:rotate(-22deg)}70%{transform:rotate(0)}74%{transform:rotate(-5deg)}80%,100%{transform:rotate(0)}}
+.gi-spin{transform-box:fill-box;transform-origin:50% 50%;animation:giSpin 4s linear infinite;}
+@keyframes giSpin{to{transform:rotate(360deg)}}
+.gi-tw{transform-box:fill-box;transform-origin:50% 50%;animation:giTw 1.6s ease-in-out infinite;}
+.gi-tw2{animation-delay:.8s;}
+@keyframes giTw{0%,100%{opacity:.25;transform:scale(.6)}50%{opacity:1;transform:scale(1.15)}}
+.gi-glow{transform-box:fill-box;transform-origin:50% 50%;animation:giGlow 2.4s ease-in-out infinite;}
+@keyframes giGlow{0%,100%{opacity:.35;transform:scale(.92)}50%{opacity:1;transform:scale(1.04)}}
+@media (prefers-reduced-motion:reduce){.gi-clap,.gi-spin,.gi-tw,.gi-glow{animation:none;}}
+.mf-gi{display:inline-flex;align-items:center;margin-left:3px;}
+.mf-gi .gi-name{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;}
+.mf-gi [data-tip]{display:inline-flex;align-items:center;cursor:pointer;}
+
 .mf{font-family:var(--report-font);}
 .mf-tabs{display:flex;gap:0;margin:4px 0 14px;border-bottom:1px solid #E2E8F0;}
 .mf-tab{flex:1;margin:0;padding:10px 0 9px;background:none;border:0;border-bottom:2px solid transparent;margin-bottom:-1px;font:inherit;font-size:16px;line-height:24px;color:#6B7280;cursor:pointer;-webkit-tap-highlight-color:transparent;}
@@ -2697,7 +2713,7 @@ W.querySelector('[data-repick]').addEventListener('click',function(){S.t='';pane
 inp.addEventListener('input',find);
 pick('SK하이닉스');
 W.querySelector('.mf-send').addEventListener('click',function(){location.href='mock_myfc_mine.html';});
-find();})();</script><script>document.querySelectorAll('.mf-row[data-href],.mf-steps[data-href]').forEach(function(r){r.addEventListener('click',function(e){if(e.target.closest('a'))return;location.href=r.dataset.href;});});</script></div></div><div class="post-share-buttons post-share-buttons-bottom"><div class="byline post-share-buttons goog-inline-block"><div class="sharing"><button class="sharing-button touch-icon-button"></button><div class="share-buttons-container"><ul class="share-buttons hidden"><li><span class="sharing-platform-button"><span class="platform-sharing-text">링크 가져오기</span></span></li><li><span class="sharing-platform-button"><span class="platform-sharing-text">Facebook</span></span></li><li><span class="sharing-platform-button"><span class="platform-sharing-text">X</span></span></li><li><span class="sharing-platform-button"><span class="platform-sharing-text">Pinterest</span></span></li><li><span class="sharing-platform-button"><span class="platform-sharing-text">이메일</span></span></li><li><span class="sharing-platform-button"><span class="platform-sharing-text">다른 앱</span></span></li></ul></div></div></div></div></div></article><p class="post-nav"><a class="post-nav-list" href="#">목록</a><button aria-label="맨 위로" class="post-nav-top" type="button">TOP<svg aria-hidden="true" fill="none" height="22" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6" viewBox="0 0 22 22" width="22"><circle cx="11" cy="11" r="10"/><path d="M11 15.5V7M7.5 10.5 11 7l3.5 3.5"/></svg></button></p></div></main><script>
+find();})();</script><script>document.querySelectorAll('.mf-row[data-href],.mf-steps[data-href]').forEach(function(r){r.addEventListener('click',function(e){if(e.target.closest('a,[data-tip]'))return;location.href=r.dataset.href;});});</script></div></div><div class="post-share-buttons post-share-buttons-bottom"><div class="byline post-share-buttons goog-inline-block"><div class="sharing"><button class="sharing-button touch-icon-button"></button><div class="share-buttons-container"><ul class="share-buttons hidden"><li><span class="sharing-platform-button"><span class="platform-sharing-text">링크 가져오기</span></span></li><li><span class="sharing-platform-button"><span class="platform-sharing-text">Facebook</span></span></li><li><span class="sharing-platform-button"><span class="platform-sharing-text">X</span></span></li><li><span class="sharing-platform-button"><span class="platform-sharing-text">Pinterest</span></span></li><li><span class="sharing-platform-button"><span class="platform-sharing-text">이메일</span></span></li><li><span class="sharing-platform-button"><span class="platform-sharing-text">다른 앱</span></span></li></ul></div></div></div></div></div></article><p class="post-nav"><a class="post-nav-list" href="#">목록</a><button aria-label="맨 위로" class="post-nav-top" type="button">TOP<svg aria-hidden="true" fill="none" height="22" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6" viewBox="0 0 22 22" width="22"><circle cx="11" cy="11" r="10"/><path d="M11 15.5V7M7.5 10.5 11 7l3.5 3.5"/></svg></button></p></div></main><script>
       (function () {
         'use strict';
 
