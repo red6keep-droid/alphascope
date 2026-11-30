@@ -22,8 +22,10 @@ import sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.dirname(HERE))
 sys.path.insert(0, os.path.join(os.path.dirname(HERE), "comments"))
+sys.path.insert(0, os.path.join(os.path.dirname(HERE), "daily-report"))
 import design_kit as dk  # noqa: E402
 import mock_comments as mc  # noqa: E402
+import cards  # noqa: E402 — 회색 질문 카드(가이드라인 7-1) = 증시 리포트와 같은 함수
 from grade_icons import GRADE_ICON_CSS, icon  # noqa: E402 — 등급 아이콘 8개(11-30) — 캐릭터 · 왕관 · 그림 · 테마 틀을 댓글 목업과 같이 쓴다
 
 OUT = os.path.join(HERE, "output")
@@ -106,7 +108,7 @@ CSS = """<style>""" + GRADE_ICON_CSS + """
 .mf-t{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:10px 0 0;}
 .mf-t b{font-size:18px;line-height:26px;font-weight:700;color:#111;}
 .mf-dir{font-size:16px;line-height:24px;font-weight:700;}
-.mf-up{color:#DC2626;}.mf-dn{color:#2563EB;}
+.mf-up{color:#D93025;}.mf-dn{color:#1A73E8;}
 .mf-when{margin:2px 0 0;font-family:var(--num);font-size:14px;line-height:20px;color:#6B7280;}
 .mf-past{position:relative;margin:8px 0 0;font-size:14px;line-height:20px;color:#333;}
 .mf-past b{font-family:var(--num);}
@@ -154,10 +156,10 @@ CSS = """<style>""" + GRADE_ICON_CSS + """
 .mf-chip[aria-pressed="true"]{border-color:#111;color:#111;font-weight:700;background:#F1F5F9;}
 .mf-dirs{display:flex;gap:8px;}
 .mf-dirs .mf-chip{flex:1;padding:12px 0;font-size:17px;font-weight:700;}
-.mf-dirs .mf-chip[data-dir="up"][aria-pressed="true"]{border-color:#DC2626;color:#DC2626;background:#FEF2F2;}
-.mf-dirs .mf-chip[data-dir="dn"][aria-pressed="true"]{border-color:#2563EB;color:#2563EB;background:#EFF6FF;}
-.mf-pcts .mf-chip[aria-pressed="true"]{border-color:#DC2626;color:#DC2626;background:#FEF2F2;}
-.mf-pcts.is-dn .mf-chip[aria-pressed="true"]{border-color:#2563EB;color:#2563EB;background:#EFF6FF;}
+.mf-dirs .mf-chip[data-dir="up"][aria-pressed="true"]{border-color:#D93025;color:#D93025;background:#FEF2F2;}
+.mf-dirs .mf-chip[data-dir="dn"][aria-pressed="true"]{border-color:#1A73E8;color:#1A73E8;background:#EFF6FF;}
+.mf-pcts .mf-chip[aria-pressed="true"]{border-color:#D93025;color:#D93025;background:#FEF2F2;}
+.mf-pcts.is-dn .mf-chip[aria-pressed="true"]{border-color:#1A73E8;color:#1A73E8;background:#EFF6FF;}
 .mf-find{position:relative;}
 .mf-how{display:flex;gap:0;margin:0 0 10px;border:1px solid #E2E8F0;border-radius:8px;overflow:hidden;}
 .mf-how button{flex:1;margin:0;padding:8px 0;border:0;background:#fff;font:inherit;font-size:15px;line-height:22px;color:#6B7280;cursor:pointer;}
@@ -198,32 +200,10 @@ CSS = """<style>""" + GRADE_ICON_CSS + """
 .mf-steps li+li::before{content:"›";margin:0 6px;color:#CBD5E1;}
 .mf-steps li.is-done{color:#475569;}
 .mf-steps li.is-on{color:#111;font-weight:700;}
-.mf-steps li.is-on::after{content:"지금";margin-left:4px;padding:0 5px;border-radius:8px;background:#111;color:#fff;font-size:11px;line-height:16px;font-weight:700;}
-/* 등급 설명 화면 */
-.mf-g-top{margin:4px 0 0;font-size:17px;line-height:28px;color:#333;}
-.mf-g-me{margin:18px 0 0;padding:14px 12px;border:1px solid #E2E8F0;border-radius:10px;background:#F8FAFC;}
-.mf-g-me b{font-size:17px;line-height:26px;color:#111;}
-.mf-g-me p{margin:4px 0 0;font-size:15px;line-height:22px;color:#333;}
-.mf-g-me p b{font-family:var(--num);font-size:15px;}
-.mf-g-h{margin:26px 0 10px;font-size:19px;line-height:28px;font-weight:700;color:#111;}
-.post-body .mf ol.mf-ladder{list-style:none;margin:0;padding:0;border:1px solid #E2E8F0;border-radius:10px;overflow:hidden;}
-.mf-ladder li{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px;border-top:1px solid #E2E8F0;background:#fff;}
-.mf-ladder li:first-child{border-top:0;}
-.mf-ladder li b{font-size:16px;line-height:24px;color:#111;}
-.mf-ladder li span{font-size:14px;line-height:20px;color:#6B7280;text-align:right;}
-.mf-ladder li span i{font-style:normal;font-family:var(--num);color:#111;font-weight:700;}
-.mf-ladder li.is-on{background:#FFFBEA;}
-.mf-ladder li.is-on b::after{content:"지금";margin-left:6px;padding:1px 6px;border-radius:8px;background:#111;color:#fff;font-size:11px;line-height:16px;vertical-align:2px;}
-.mf-g-p{margin:0 0 10px;font-size:16px;line-height:26px;color:#333;}
-.mf-g-ex{margin:0 0 8px;padding:12px;border:1px solid #E2E8F0;border-radius:8px;background:#fff;display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:15px;line-height:22px;color:#333;}
-.mf-g-ex b{flex:none;font-family:var(--num);font-size:17px;color:#15803D;}
-.mf-g-note{margin:14px 0 0;font-size:13px;line-height:19px;color:#6B7280;}
 /* 내 기록 */
 .mf-me{display:flex;align-items:center;gap:10px;margin:4px 0 0;}
 .mf-me img{width:48px;height:48px;border-radius:50%;}
 .mf-me b{font-size:19px;line-height:28px;color:#111;}
-.mf-score{margin:16px 0 18px;padding:16px 12px;border:1px solid #E2E8F0;border-radius:10px;background:#F8FAFC;text-align:center;font-size:18px;line-height:28px;color:#111;}
-.mf-score b{font-family:var(--num);font-size:24px;}
 .post-shell .post-nav,.post-shell.ends-text .post-nav{border-bottom:0 !important;}
 </style>"""
 
@@ -238,7 +218,7 @@ GRADE_OF = {ME: 0, "반도체곰": 2, "느긋한개미": 5, "신중한배당수�
 
 def grade_icon(g, w=18):
     """별명 옆 등급 아이콘 — 누르면 테마 툴팁 창(제목 = 숨은 등급 이름, 내용 = 몇 단계 · 오르는 법 한 줄)."""
-    tip = f"8단계 중 {g + 1}단계예요.&#10;전망을 맞힐수록 올라가요. 자세한 건 등급 설명 화면에서 볼 수 있어요."
+    tip = f"8단계 중 {g + 1}단계입니다.&#10;전망을 맞힐수록 올라갑니다. 자세한 내용은 등급 설명 화면에서 볼 수 있습니다."
     return (f'<span class="mf-gi"><span class="gi-name">{GRADES[g]}</span>'
             f'<span data-tip="{tip}" tabindex="0" role="button" aria-label="{GRADES[g]} — 8단계 중 {g + 1}단계" class="gi-tap">{icon(g, w)}</span></span>')
 
@@ -260,8 +240,8 @@ def status(st):
 
 # 작은 종목 = 시가총액이 코스피 100위 선 아래(11-30 확정 — 캐릭터 대상과 같은 선) → 전망은 적지만 점수 · 등급 · 순위에 안 셈
 SMALL = {"네패스", "태웅"}
-SMALL_LINE = "시가총액이 작은 종목이라 점수에는 안 들어가요"
-SMALL_WRITE = "시가총액이 작은 종목이라 점수 · 등급에는 안 들어가요. 전망은 그대로 남고 맞음 · 틀림도 똑같이 가려요."
+SMALL_LINE = "시가총액이 작은 종목이라 점수에는 들어가지 않습니다"
+SMALL_WRITE = "시가총액이 작은 종목이라 점수 · 등급에는 들어가지 않습니다. 전망은 그대로 남고 맞음 · 틀림도 똑같이 가립니다."
 
 
 def pts(n, st, tgt=""):
@@ -272,7 +252,7 @@ def pts(n, st, tgt=""):
 def past_tip(f, n):
     """`과거 기록 10번 중 n번` 툴팁 — 뜻 한 문장 + 작은 종목이면 점수에 안 들어가는 까닭 (11-30 사용자: 설명 문장은 툴팁으로)."""
     _, tgt, up, pct, days, _, _, _ = f
-    t = f"{tgt} 지난 10년 기록으로 보면, {MONTH[days]}개월 안에 {'+' if up else '−'}{pct}% 이상 {'상승' if up else '하락'}한 일은 10번 중 {n}번 있었어요."
+    t = f"{tgt} 지난 10년 기록으로 보면, {MONTH[days]}개월 안에 {'+' if up else '−'}{pct}% 이상 {'상승' if up else '하락'}한 일은 10번 중 {n}번 있었습니다."
     return t + ("\n" + SMALL_LINE + "." if tgt in SMALL else "")
 
 
@@ -438,20 +418,20 @@ def write_page():
     days = "".join(f'<button class="mf-chip" type="button" data-days="{d}" aria-pressed="{str(d == 20).lower()}">{MONTH[d]}개월 후까지</button>' for d in (20, 40, 60))
     body = (
         '<div class="mf-w">'
-        f'<div class="mf-w-lab">무엇을 전망할까요?</div><div class="mf-chips" data-g="kind">{kinds}</div>'
-        '<div class="mf-w-lab">어떤 걸요?</div>'
+        f'<div class="mf-w-lab">무엇을 전망하시겠습니까?</div><div class="mf-chips" data-g="kind">{kinds}</div>'
+        '<div class="mf-w-lab">어떤 대상입니까?</div>'
         f'<div data-pane="idx" hidden><div class="mf-chips" data-g="idx">{idx}</div></div>'
         '<div data-pane="how" hidden><div class="mf-how"><button type="button" data-how="list" aria-selected="true">목록에서 고르기</button><button type="button" data-how="find" aria-selected="false">이름 입력</button></div></div>'
         f'<div data-pane="ilist" hidden>{ind_list}</div>'
-        '<div data-pane="find"><div class="mf-find"><input type="text" value="하이" placeholder="이름을 입력해 보세요 (예: 삼성)" autocomplete="off"><ul class="mf-sugg"></ul></div></div>'
+        '<div data-pane="find"><div class="mf-find"><input type="text" value="하이" placeholder="이름 입력 (예: 삼성)" autocomplete="off"><ul class="mf-sugg"></ul></div></div>'
         '<div data-pane="picked" hidden><div class="mf-picked"><span><span data-pn></span><small data-ph></small></span><button type="button" data-repick>바꾸기</button></div></div>'
-        '<div class="mf-w-lab">오를까요, 내릴까요?</div><div class="mf-dirs" data-g="dir">'
+        '<div class="mf-w-lab">상승입니까, 하락입니까?</div><div class="mf-dirs" data-g="dir">'
         '<button class="mf-chip" type="button" data-dir="up" aria-pressed="true">▲ 상승</button>'
         '<button class="mf-chip" type="button" data-dir="dn" aria-pressed="false">▼ 하락</button></div>'
-        f'<div class="mf-w-lab">얼마나요?</div><div class="mf-chips mf-pcts" data-g="pct">{pcts}</div>'
-        f'<div class="mf-w-lab">언제까지요?</div><div class="mf-chips" data-g="days">{days}</div>'
+        f'<div class="mf-w-lab">얼마나 움직이겠습니까?</div><div class="mf-chips mf-pcts" data-g="pct">{pcts}</div>'
+        f'<div class="mf-w-lab">언제까지입니까?</div><div class="mf-chips" data-g="days">{days}</div>'
         '<div class="mf-result" hidden><p class="mf-sum"></p><p style="position:relative;">과거 기록 <b data-n></b>' + dk.tip("·").replace('data-tip="·"', 'data-tip="" data-ptip') + '</p></div>'
-        '<div class="mf-w-lab">왜 그렇게 생각하세요?</div><textarea placeholder="생각한 이유를 적어 주세요">반도체 업종 ETF 에 돈이 5일째 들어오고 있고, 다음 달 실적 발표 전까지 이 흐름이 이어질 것 같습니다.</textarea>'
+        '<div class="mf-w-lab">왜 그렇게 생각하십니까?</div><textarea placeholder="생각한 이유를 적어 주십시오">반도체 업종 ETF 에 돈이 5일째 들어오고 있고, 다음 달 실적 발표 전까지 이 흐름이 이어질 것 같습니다.</textarea>'
         '<button class="mf-send" type="button" disabled>등록</button>'
         '</div>'
         "<script>(function(){var D=" + json.dumps(data, ensure_ascii=False) + r""";
@@ -466,7 +446,7 @@ function draw(){var r=W.querySelector('.mf-result');W.querySelector('.mf-send').
  var n=D.r[S.t][(S.dir==='up'?'u':'d')+S.pct+'_'+S.days];
  var hw=(info(S.t)||[])[3];r.querySelector('.mf-sum').textContent=S.t+' · '+UNTIL[S.days]+'까지 '+(S.dir==='up'?'+':'−')+S.pct+'% 이상 '+(S.dir==='up'?'상승':'하락')+(hw?' ('+hw+')':'');
  r.querySelector('[data-n]').textContent='10번 중 '+n+'번';
- var tt=S.t+' 지난 10년 기록으로 보면, '+({20:1,40:2,60:3})[S.days]+'개월 안에 '+(S.dir==='up'?'+':'−')+S.pct+'% 이상 '+(S.dir==='up'?'상승':'하락')+'한 일은 10번 중 '+n+'번 있었어요.'+(D.s.indexOf(S.t)>=0?'\n'+D.sw:'');
+ var tt=S.t+' 지난 10년 기록으로 보면, '+({20:1,40:2,60:3})[S.days]+'개월 안에 '+(S.dir==='up'?'+':'−')+S.pct+'% 이상 '+(S.dir==='up'?'상승':'하락')+'한 일은 10번 중 '+n+'번 있었습니다.'+(D.s.indexOf(S.t)>=0?'\n'+D.sw:'');
  var ic=r.querySelector('[data-ptip]');ic.setAttribute('data-tip',tt);ic.setAttribute('aria-label',tt);}
 function pick(n){S.t=n;var x=info(n);W.querySelectorAll('[data-g="ind"] .mf-chip').forEach(function(b){b.setAttribute('aria-pressed',b.dataset.t===n);});W.querySelector('[data-pn]').textContent=n;W.querySelector('[data-ph]').textContent=x[3]||'';
  if(S.kind!=='idx'){pane('find',false);pane('picked',true);}draw();}
@@ -481,7 +461,7 @@ W.querySelectorAll('[data-how]').forEach(function(b){b.addEventListener('click',
 W.querySelectorAll('[data-g="ind"] .mf-chip').forEach(function(b){b.addEventListener('click',function(){W.querySelectorAll('[data-g="ind"] .mf-chip').forEach(function(x){x.setAttribute('aria-pressed',x===b);});S.t=b.dataset.t;var x=info(S.t);W.querySelector('[data-pn]').textContent=S.t;W.querySelector('[data-ph]').textContent=x[3]||'';draw();});});
 function kind(k){S.kind=k;S.t='';pane('idx',k==='idx');pane('how',k==='ind');pane('ilist',k==='ind'&&HOW==='list');pane('find',k==='stk'||(k==='ind'&&HOW==='find'));pane('picked',false);press('idx',null);
  W.querySelectorAll('[data-g="ind"] .mf-chip').forEach(function(x){x.setAttribute('aria-pressed','false');});
- inp.value=k==='stk'?'하이':k==='ind'?'반도':'';inp.placeholder=k==='ind'?'업종 이름을 입력해 보세요 (예: 반도체)':'이름을 입력해 보세요 (예: 삼성)';find();draw();}
+ inp.value=k==='stk'?'하이':k==='ind'?'반도':'';inp.placeholder=k==='ind'?'업종 이름 입력 (예: 반도체)':'이름 입력 (예: 삼성)';find();draw();}
 W.querySelectorAll('[data-g="kind"] .mf-chip').forEach(function(b){b.addEventListener('click',function(){press('kind',b);kind(b.dataset.kind);});});
 W.querySelectorAll('[data-g="idx"] .mf-chip').forEach(function(b){b.addEventListener('click',function(){press('idx',b);pick(b.dataset.t);});});
 W.querySelectorAll('[data-g="dir"] .mf-chip').forEach(function(b){b.addEventListener('click',function(){press('dir',b);S.dir=b.dataset.dir;sign();draw();});});
@@ -501,34 +481,62 @@ def mine_page():
     hit = sum(f[6] == "hit" for f in done)
     order = [f for f in mine if f[6] == "run"] + done
     body = (f'<div class="mf-me"><img src="{AV}{mc.ME_AVA}.webp" alt=""><span><b>{esc(ME)}</b><a class="mf-gr is-big" href="mock_myfc_grade.html"><span style="display:inline-flex;vertical-align:-4px;margin-right:4px;">{icon(GRADE_OF[ME], 18)}</span>{GRADES[GRADE_OF[ME]]}</a></span></div>'
-            + '<ol class="mf-steps" data-href="mock_myfc_grade.html">' + "".join(f'<li{" class=is-on" if i == GRADE_OF[ME] else (" class=is-done" if i < GRADE_OF[ME] else "")}><span style="display:inline-flex;margin-right:3px;">{icon(i, 16)}</span>{g}</li>' for i, g in enumerate(GRADES)) + '</ol>'
-            f'<div class="mf-score">결과가 나온 <b>{len(done)}</b>건 중 <b>{hit}</b>건 맞혔어요</div>'
+            + '<ol class="mf-steps" data-href="mock_myfc_grade.html">' + "".join(f'<li{" class=is-on" if i == GRADE_OF[ME] else (" class=is-done" if i < GRADE_OF[ME] else "")}><span style="display:inline-flex;margin-right:3px;">{icon(i, 16)}</span>{g}{NOW_PILL if i == GRADE_OF[ME] else ""}</li>' for i, g in enumerate(GRADES)) + '</ol>'
+            + f'<div style="margin:16px 0 18px;">' + cards.question_card("맞힌 전망은?", f"{len(done)}건 중 {hit}건", "neutral", "#111", [], fold=False) + '</div>'
             f'<ul class="mf-list">{"".join(row(f, 0) for f in order)}</ul>')
     frame("내 전망 기록", body, "내 기록", back="mock_myfc_list.html")
 
 
 # 등급 설명 화면 (기획 3-5 · 3-6절) — 아래 셋 = 점수, 위 다섯 = 과거 기록보다 얼마나 더 맞혔나(운만으로 닿는 비율)
-LADDER = [("작가 지망생", "처음 시작"), ("신인 작가", "<i>10점</i>"), ("초보 다큐 감독", "<i>30점</i>"),
-          ("전문 다큐 감독", "<i>10명 중 1명</i>만 닿는 기록"), ("흥행 감독", "<i>100명 중 1명</i>만 닿는 기록"),
-          ("백만 감독", "<i>1천 명 중 1명</i>만 닿는 기록"), ("천만 감독", "<i>1만 명 중 1명</i>만 닿는 기록"), ("거장", "<i>10만 명 중 1명</i>만 닿는 기록")]
+#   11-30 디자인 가이드라인대로 다시 그림 — 값은 모두 design_kit · cards(따로 적은 CSS 없음)
+LADDER = [("작가 지망생", "0점"), ("신인 작가", "10점"), ("초보 다큐 감독", "30점"),
+          ("전문 다큐 감독", "10명 중 1명"), ("흥행 감독", "100명 중 1명"),
+          ("백만 감독", "1천 명 중 1명"), ("천만 감독", "1만 명 중 1명"), ("거장", "10만 명 중 1명")]
+NOW_PILL = dk.pill("지금", "area")   # 지금 단계 표시 = 외곽선 라벨(가이드라인 8절) — 등급 설명 · 내 기록 같은 꼴
+
+
+def ladder_icon(i, w=31):   # 31 = 값 줄(17/25)과 높이 차가 짝수 → 세로 가운데가 정수
+    """사다리 줄 아이콘 — 거장(1.35배)도 줄 높이를 바꾸지 않게 w × w 칸 안에 두고 넘치는 만큼 음수 여백(정수)."""
+    ic = icon(i, w)
+    if i < 7:
+        return ic
+    over = round(w * 1.35) - w   # 31 → 11
+    a, b = over // 2, over - over // 2
+    return (f'<span style="display:inline-flex;flex:none;width:{w}px;height:{w}px;">'
+            f'<span style="display:inline-flex;margin:-{a}px -{b}px -{b}px -{a}px;">{ic}</span></span>')
+
+
+def body_p(t, extra=""):
+    """카드 밖 본문 문단 = 19/35 #333 · 왼쪽 시작선 6 (가이드라인 2 · 3절)."""
+    return f'<p style="{dk.SEO_LEAD}padding-left:{dk.ALIGN_PX}px;{extra}">{t}</p>'
 
 
 def grade_page():
     mine = [f for f in FC if f[0] == ME and f[6] == "hit" and f[1] not in SMALL]
     score = sum(10 - n10(f[1], f[2], f[3], f[4]) for f in mine)
     g = GRADE_OF[ME]
-    ladder = "".join(f'<li{" class=is-on" if i == g else ""}><b style="display:inline-flex;align-items:center;gap:10px;">{icon(i, 32)}{esc(n)}</b><span>{c}</span></li>' for i, (n, c) in enumerate(LADDER))
-    body = ('<p class="mf-g-top">상상으로 쓴 이야기가 실제로 맞아 가면 사실의 기록, 다큐가 돼요. 더 많이 맞히면 많은 사람이 찾는 영화가 되고요. 그래서 등급 이름이 작가에서 다큐 감독, 흥행 감독으로 올라가요.</p>'
-            f'<div class="mf-g-me"><b>{esc(ME)} · {GRADES[g]}</b><p>지금 <b>{score}점</b> · {GRADES[g + 1]}까지 <b>{10 - score}점</b> 더</p></div>'
-            f'<h2 class="mf-g-h">등급 8단계</h2><ol class="mf-ladder">{ladder}</ol>'
-            '<h2 class="mf-g-h">점수는 이렇게 받아요</h2>'
-            '<p class="mf-g-p">전망을 맞히면 1점, 과거 기록에 드물던 일일수록 점수가 더 붙어요.</p>'
-            '<div class="mf-g-ex"><span>과거 기록 10번 중 7번 있던 일을 맞히면</span><b>+3점</b></div>'
-            '<div class="mf-g-ex"><span>과거 기록 10번 중 2번 있던 일을 맞히면</span><b>+8점</b></div>'
-            '<h2 class="mf-g-h">전문 다큐 감독부터는요</h2>'
-            '<p class="mf-g-p">점수가 아니라, 과거 기록보다 얼마나 더 맞혔는지로 올라가요. 아무렇게나 적어서는 닿기 어려운 기록이어야 해요.</p>'
-            '<div class="mf-g-ex"><span>결과가 200건이면, 과거 기록보다 21건 더 맞혔을 때</span><b style="color:#111;">흥행 감독</b></div>'
-            '<p class="mf-g-note">틀려도 점수는 깎이지 않고, 한번 오른 등급은 내려가지 않아요.</p>')
+    V = dk.violet   # 방향 없는 핵심 숫자 = 보라 굵게(가이드라인 5절 강조 ③)
+    # 아이콘은 자리표만 넣고 카드를 만든 뒤 바꿔 끼움 — dk.crow 의 괄호 처리(paren)가 아이콘 style 의 url(…) 을 건드림
+    rows = [(f'<span style="display:inline-flex;align-items:center;gap:10px;">@@GI{i}@@<span>{esc(n)}{NOW_PILL if i == g else ""}</span></span>', V(c), "")
+            for i, (n, c) in enumerate(LADDER)]
+    ladder = dk.ccard(rows, left=55)
+    for i in range(8):
+        ladder = ladder.replace(f"@@GI{i}@@", ladder_icon(i))
+    me_card = cards.question_card("내 등급은?", GRADES[g], "neutral", "#111",
+                                  [(f"지금 {V(f'{score}점')}입니다. {GRADES[g + 1]}까지 {V(f'{10 - score}점')} 남았습니다.", "rich")], fold=False)
+    # 답(등급 이름)은 한 줄로 — 질문이 짧아 질문 칸이 줄고 답 칸이 글자만큼 (320 폭 `작가 지망 / 생` 막음)
+    me_card = me_card.replace("flex:0 0 65%;max-width:65%;min-width:0;", "flex:1 1 auto;min-width:0;", 1).replace("flex:1 1 0;min-width:0;text-align:right;white-space:normal;", "flex:none;text-align:right;white-space:nowrap;", 1)
+    ex1 = dk.ccard([("과거 기록 10번 중 7번 있던 일을 맞히면", V("3점"), ""), ("과거 기록 10번 중 2번 있던 일을 맞히면", V("8점"), "")])
+    ex2 = dk.ccard([("결과 200건일 때 흥행 감독이 되려면", V("21건"), "과거 기록대로였다면 맞았을 건수보다 더 맞힌 수", None, False, True)])
+    body = (f'<p data-seo-lead="1" style="{dk.SEO_LEAD}margin-bottom:{dk.LEAD_CARD_GAP}px;padding-left:{dk.ALIGN_PX}px;">'
+            '상상으로 쓴 이야기가 실제로 맞아 가면 사실의 기록, 다큐가 됩니다. 더 많이 맞히면 많은 사람이 찾는 영화가 됩니다. 그래서 등급 이름이 작가에서 다큐 감독, 흥행 감독으로 올라갑니다.</p>'
+            + me_card
+            + dk.align_titles(dk.sub_label("등급 8단계")) + ladder
+            + dk.align_titles(dk.sub_label("점수 받는 법"))
+            + body_p("전망을 맞히면 1점을 받고, 과거 기록에 드물던 일일수록 점수가 더 붙습니다.") + ex1
+            + dk.align_titles(dk.sub_label("전문 다큐 감독부터 오르는 법"))
+            + body_p("점수가 아니라, 과거 기록보다 얼마나 더 맞혔는지로 오릅니다. 아무렇게나 적어서는 닿기 어려운 기록이어야 합니다.") + ex2
+            + f'<p style="margin:14px 0 0;{dk.GUIDE_IND}font-size:{dk.TINY};line-height:{dk.LH_TINY};color:{dk.NOTE};">틀려도 점수는 깎이지 않고, 한번 오른 등급은 내려가지 않습니다.</p>')
     frame("등급", body, "등급 설명", back="mock_myfc_mine.html")
 
 
