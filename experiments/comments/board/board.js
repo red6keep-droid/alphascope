@@ -1640,6 +1640,7 @@
     if (!key) { location.replace('/'); return; }   // 열쇠 없이 들어오면 홈으로
     if (!KEY_RE.test(key)) { root.innerHTML = '<div class="comments is-open cc-page">' + status('지워졌거나 없는 댓글입니다.') + '</div>'; return; }
     var c = sp.get('c') || '', t = DAY_RE.test(key) ? dayTitle(key) : (sp.get('t') || '').slice(0, 80) || (/^stock-/.test(key) ? key.slice(6).toUpperCase() : '');
+    var usr = /^post-us-stock-market-report-\d{4}-(\d{2})-(\d{2})$/.exec(key); if (usr) t = usr[1] + '.' + usr[2] + ' 미국 증시 리포트';   // 12-01 — 한국 리포트 제목 줄(`11.30 한국 증시 리포트`)과 같은 꼴
     var u = safePath(sp.get('u'));
     var ctx = { key: key, c: /^[a-z0-9]{8,24}$/.test(c) ? c : '', title: t, src: u || backOf(key), img: safeImg(sp.get('i') || ''), head: (sp.get('h') || '').slice(0, 120) };
     if (u) ctx.where = { url: 'https://www.newfact.app' + u, label: (ctx.head || t).slice(0, 40) };   // 어느 글에서 썼는지(글에서 왔을 때만)
