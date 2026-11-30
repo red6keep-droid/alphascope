@@ -532,11 +532,11 @@ def mid_card(rows, left=None, short=False):
     return out
 
 
-def cheer_bubble(line1, line2):
+def cheer_bubble(line1, line2, img="grade/up_walk.webp", alt="상승이"):
     """상승이 + 말풍선 — 연한 회색 바탕 #F1F5F9 · 글자 검정(11-30 사용자). 둘째 줄 = 시나리오 말 한마디(11-30 사용자: 상투적인 `힘내세요` 말고)."""
-    up = "grade/up_walk.webp"   # 가방 메고 걸어가는 상승이(강좌 c_up_walk 사본 — 목업 서버는 output 폴더만 내줌) = 데뷔를 향해 가는 중
+    up = img   # 기본 = 가방 메고 걸어가는 상승이(강좌 c_up_walk 사본 — 목업 서버는 output 폴더만 내줌) = 데뷔를 향해 가는 중
     return (f'<div style="display:flex;align-items:center;gap:10px;margin:0 0 16px;">'
-            f'<img src="{up}" alt="상승이" width="56" height="56" style="flex:none;display:block;width:56px;height:56px;">'
+            f'<img src="{up}" alt="{alt}" width="56" height="56" style="flex:none;display:block;width:56px;height:56px;">'
             f'<div style="position:relative;flex:1;min-width:0;padding:10px 14px;border-radius:12px;background:#F1F5F9;color:#111;font-size:16px;line-height:24px;">'
             f'<span style="position:absolute;left:-6px;top:50%;margin-top:-6px;width:12px;height:12px;background:#F1F5F9;transform:rotate(45deg);"></span>'
             f'<span style="position:relative;display:block;color:#111;">{line1}</span><span style="position:relative;display:block;font-weight:700;">{line2}</span></div></div>')
@@ -572,12 +572,14 @@ def grade_page():
     # 아이콘은 자리표만 넣고 카드를 만든 뒤 바꿔 끼움 — dk.crow 의 괄호 처리(paren) · 질문 카드의 esc 가 아이콘 HTML 을 건드림
     # 줄 = 왼쪽 캐릭터 그림(130, 좁은 폭에서는 카드 폭 40%까지) · 오른쪽 라벨(아이콘 + 이름 + 현재) → 풀이 14/20 회색. 구분선 · 위아래 보이는 22 = 이름 · 값 카드와 같게(dk.SEP_GAP)
     pad = dk.SEP_GAP - dk.VP - 1
+    # 11-30 사용자: 신인 작가 · 거장 그림 +10%(130 → 144, 칸은 그대로 · 양옆 7 넘침) · 초보 다큐 감독 −15%(→ 110, 가운데) · 그림 ~ 글 14 + 15 = 29
+    size = {1: "width:calc(100% + 14px);margin-left:-7px;", 7: "width:calc(100% + 14px);margin-left:-7px;", 2: "width:calc(100% - 20px);margin-left:10px;"}
     ladder = "".join(
-        f'<div style="display:flex;align-items:center;gap:14px;padding:{pad}px 12px;{"" if i == 0 else dk.MULTI_SEP}">'
-        f'<div style="flex:0 0 {CAST_PX}px;max-width:40%;">{cast(i, who_)}</div>'
+        f'<div style="display:flex;align-items:center;gap:29px;padding:{pad}px 12px;{"" if i == 0 else dk.MULTI_SEP}">'
+        f'<div style="flex:0 0 {CAST_PX}px;max-width:40%;"><div style="{size.get(i, "")}">{cast(i, who_)}</div></div>'
         f'<div style="flex:1;min-width:0;">'
-        f'<div style="display:flex;align-items:center;gap:8px;font-size:{dk.NAME};line-height:{dk.LH_CARD};font-weight:700;color:#111;">@@GI{i}@@<span>{esc(n)}{NOW_PILL if i == g else ""}</span></div>'
-        f'<div style="margin-top:6px;font-size:{dk.TINY};line-height:{dk.LH_TINY};color:{dk.SUB};">{sub.replace("<b>", "<b style=\'color:#111;\'>")}</div></div></div>'
+        f'<div style="display:flex;align-items:center;gap:{16 if i == 7 else 8}px;font-size:{dk.NAME};line-height:{dk.LH_CARD};font-weight:700;color:#111;">@@GI{i}@@<span>{esc(n)}{NOW_PILL if i == g else ""}</span></div>'
+        f'<div style="margin-top:{14 if i == 7 else 6}px;font-size:{dk.TINY};line-height:{dk.LH_TINY};color:{dk.SUB};">{sub.replace("<b>", "<b style=\'color:#111;\'>")}</div></div></div>'
         for i, (n, who_, sub) in enumerate(LADDER))
     ladder = f'<div data-cards="1" style="margin:0 0 8px;background:#fff;border:1px solid #E2E8F0;border-radius:8px;">{ladder}</div>'
     for i in range(8):
@@ -585,22 +587,15 @@ def grade_page():
     # 내 현재 상태 = 회색 질문 카드: 질문 앞 내 캐릭터(동그라미) · 답 = 라벨 아이콘 + 이름 · 펼친 쪽 = 다음 라벨까지 막대(cards.range_gauge, 양 끝 = 지금 라벨 · 다음 라벨)
     gauge = cards.range_gauge(0, nxt, score / nxt * 100, 0, lambda v: f"{v}점", "", f"{GRADES[g + 1]}까지", f"현재 {score}점", f"{score}점",
                               ends_text=(f"@@E0@@{GRADES[g]} 0점", f"{GRADES[g + 1]} {nxt}점@@E1@@"))
-    me_card = cards.question_card("@@AV@@내 현재 상태는?", f"@@GA@@{GRADES[g]}", "neutral", "#111",
-                                  [(bare_gauge(gauge), "html")], fold=False)
     bubble = cheer_bubble(f"{GRADES[g + 1]}까지 {V(f'{nxt - score}점')} 남았습니다.", f"{GRADES[g + 1]} 데뷔가 코앞입니다!")
-    # 11-30 사용자: 말풍선 = 카드 밖(카드 바로 위) · 카드 = 흰 바탕 · 연한 테두리 #E2E8F0 · 좌우 안쪽 14 + 15 = 29 · 질문 줄 아래 구분선 없음
-    me_card = me_card.replace("background:#F8FAFC;border:1px solid #E2E8F0;border-radius:10px;padding:18px 14px;", "background:#fff;border:1px solid #E2E8F0;border-radius:10px;padding:18px 29px;", 1)
-    me_card = me_card.replace("margin-top:11px;padding-top:8px;border-top:1px solid #E2E8F0;", "margin-top:11px;padding-top:8px;", 1)
-    me_card = bubble + me_card
-    # 답(라벨 이름)은 한 줄로 — 질문 칸이 줄고 답 칸이 글자만큼 (320 폭 `작가 지망 / 생` 막음)
-    me_card = me_card.replace("flex:0 0 65%;max-width:65%;min-width:0;", "flex:1 1 auto;min-width:0;", 1).replace("flex:1 1 0;min-width:0;text-align:right;white-space:normal;", "flex:none;text-align:right;white-space:nowrap;", 1)
-    av = f'<img src="{AV}{mc.ME_AVA}.webp" alt="" width="30" height="30" style="display:inline-block;width:30px;height:30px;border-radius:50%;flex:none;">'
     tag = lambda i, side: f'<span style="display:inline-flex;vertical-align:-4px;margin-{side}:4px;">{icon(i, 18)}</span>'
-    # 내 캐릭터 = 질문 앞 따로 칸 — 좁은 폭에서 질문이 두 줄이 돼도 둘째 줄이 캐릭터 아래로 들어가지 않게(가이드라인 8절, 캐릭터 30 = 질문 줄 높이 30)
-    me_card = me_card.replace('@@AV@@내 현재 <span style="white-space:nowrap;">상태는?</span>',
-                              f'<span style="display:flex;align-items:flex-start;gap:8px;">{av}<span>내 현재 <span style="white-space:nowrap;">상태는?</span></span></span>')
-    me_card = (me_card.replace("@@AV@@", av).replace("@@GA@@", f'<span style="display:inline-flex;vertical-align:-5px;margin-right:6px;">{icon(g, 22)}</span>')
-               .replace("@@E0@@", tag(g, "right")).replace("@@E1@@", tag(g + 1, "left")))
+    gauge = bare_gauge(gauge).replace("@@E0@@", tag(g, "right")).replace("@@E1@@", tag(g + 1, "left"))
+    # 11-30 사용자: `내 현재 상태는? 작가 지망생` 줄 지움 → 말풍선(카드 밖) + 막대만 든 카드(흰 바탕 · 연한 테두리 · 좌우 29). 6점 = 막대 위 점 · 말풍선
+    me_card = bubble + f'<div style="margin:0 0 8px;background:#fff;border:1px solid #E2E8F0;border-radius:10px;padding:10px 29px 18px;">{gauge}</div>'
+    # 전망을 한 번도 안 올린 회원 = 막대 카드 없이 하락이(작가 지망생 그림의 주인공) 말풍선만 — 목업에선 시안 상자로 같이 보임
+    no_fc = cheer_bubble("아직 올린 시나리오가 없습니다.", "작가가 될 생각, 정말 없으십니까?", img="grade/down_calm.webp", alt="하락이")
+    me_alt = ('<div class="mf-alt" style="margin:16px 0 0;"><h3>전망을 한 번도 올리지 않은 회원일 때</h3>'
+              '<p>위 말풍선 · 막대 카드 대신 이것만 보입니다. 로그인 안 한 방문자는 이 자리 없이 점수 받는 법부터.</p>' + no_fc + '</div>')
     # 점수 = 기본 1점 + 더 받는 점수(9 − n) = 10 − n (3-6절) — 10번 중 9번 있던 사실은 기본 1점만, 한 번 드물어질 때마다 1점씩 더
     ex1 = mid_card([("과거 자주 있었던 사실을 맞히면", V("3점"), "지난 10년 10번 중 7번 · 기본 1점 + 2점"),
                     ("과거 드물었던 사실을 맞히면", V("8점"), "지난 10년 10번 중 2번 · 기본 1점 + 7점")], short=True)   # 값이 짧아 이름 칸 75%(가이드라인 7-4)
@@ -612,14 +607,14 @@ def grade_page():
             'style="display:block;width:100%;height:auto;border-radius:0;"></figure>')
     body = (hero + f'<p data-seo-lead="1" style="{dk.SEO_LEAD}margin-bottom:{dk.LEAD_CARD_GAP}px;padding-left:{dk.ALIGN_PX}px;">'
             '상상으로 쓴 이야기가 실제로 맞아 가면 사실의 기록, 다큐가 됩니다. 더 많이 맞히면 많은 사람이 찾는 영화가 됩니다. 그래서 라벨 이름이 작가에서 다큐 감독, 흥행 감독으로 올라갑니다.</p>'
-            + me_card
+            + me_card + me_alt
             + icon_title("target", "점수 받는 법")
             + body_p("전망이 맞으면 기본 1점을 받습니다. 여기에 과거 기록에서 드물었던 사실일수록 점수를 더 받습니다. 지난 10년 10번 중 9번 있던 사실은 기본 1점만, 그보다 한 번 드물 때마다 1점씩 더 받습니다.") + ex1
             + icon_title("trend", "전문 다큐 감독이 빨리 되는 방법")
             + body_p("전문 다큐 감독부터는 점수로 오르지 않습니다. 방법은 하나, 운으로 기대되는 것보다 더 많이 맞히는 것입니다. "
                      "아무렇게나 적어도 어느 정도는 맞기 마련인데, 그보다 얼마나 더 맞혔는지를 봅니다.")
             + icon_title("bars", "라벨 단계") + ladder
-            + f'<p style="margin:14px 0 0;{dk.GUIDE_IND}font-size:{dk.TINY};line-height:{dk.LH_TINY};color:{dk.NOTE};">틀려도 점수는 깎이지 않고, 한번 오른 라벨은 내려가지 않습니다.</p>')
+            + dk.excl_note("틀려도 점수는 깎이지 않고, 한번 오른 라벨은 내려가지 않습니다.", margin=f"14px 0 0 {dk.ALIGN_PX + 6}px"))
     frame("라벨 설명", body, "라벨 설명", back="mock_myfc_mine.html")
 
 
