@@ -2619,6 +2619,15 @@ body, body * { word-break: normal !important; overflow-wrap: break-word !importa
 .mf-w ::placeholder{color:#94A3B8;}
 .mf-send{display:block;width:100%;margin:18px 0 0;padding:12px 0;border:1px solid #111;border-radius:8px;background:#fff;font:inherit;font-size:17px;line-height:24px;font-weight:700;color:#111;cursor:pointer;}
 .mf-send[disabled]{opacity:.4;cursor:default;}
+/* 등급 — 이름 옆 작은 글자 · 내 기록의 단계 줄 */
+.mf-gr{flex:none;margin-left:2px;padding:1px 6px;border-radius:10px;background:#F1F5F9;font-size:12px;line-height:18px;color:#475569;white-space:nowrap;}
+.mf-gr.is-big{display:inline-block;margin:0 0 0 8px;font-size:13px;line-height:20px;padding:1px 8px;vertical-align:3px;}
+.post-body .mf ol.mf-steps{list-style:none;display:flex;flex-wrap:wrap;gap:6px 0;margin:14px 0 0;padding:0;}
+.mf-steps li{display:flex;align-items:center;font-size:13px;line-height:20px;color:#94A3B8;}
+.mf-steps li+li::before{content:"›";margin:0 6px;color:#CBD5E1;}
+.mf-steps li.is-done{color:#475569;}
+.mf-steps li.is-on{color:#111;font-weight:700;}
+.mf-steps li.is-on::after{content:"지금";margin-left:4px;padding:0 5px;border-radius:8px;background:#111;color:#fff;font-size:11px;line-height:16px;font-weight:700;}
 /* 내 기록 */
 .mf-me{display:flex;align-items:center;gap:10px;margin:4px 0 0;}
 .mf-me img{width:48px;height:48px;border-radius:50%;}

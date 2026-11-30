@@ -180,6 +180,15 @@ CSS = """<style>
 .mf-w ::placeholder{color:#94A3B8;}
 .mf-send{display:block;width:100%;margin:18px 0 0;padding:12px 0;border:1px solid #111;border-radius:8px;background:#fff;font:inherit;font-size:17px;line-height:24px;font-weight:700;color:#111;cursor:pointer;}
 .mf-send[disabled]{opacity:.4;cursor:default;}
+/* 등급 — 이름 옆 작은 글자 · 내 기록의 단계 줄 */
+.mf-gr{flex:none;margin-left:2px;padding:1px 6px;border-radius:10px;background:#F1F5F9;font-size:12px;line-height:18px;color:#475569;white-space:nowrap;}
+.mf-gr.is-big{display:inline-block;margin:0 0 0 8px;font-size:13px;line-height:20px;padding:1px 8px;vertical-align:3px;}
+.post-body .mf ol.mf-steps{list-style:none;display:flex;flex-wrap:wrap;gap:6px 0;margin:14px 0 0;padding:0;}
+.mf-steps li{display:flex;align-items:center;font-size:13px;line-height:20px;color:#94A3B8;}
+.mf-steps li+li::before{content:"›";margin:0 6px;color:#CBD5E1;}
+.mf-steps li.is-done{color:#475569;}
+.mf-steps li.is-on{color:#111;font-weight:700;}
+.mf-steps li.is-on::after{content:"지금";margin-left:4px;padding:0 5px;border-radius:8px;background:#111;color:#fff;font-size:11px;line-height:16px;font-weight:700;}
 /* 내 기록 */
 .mf-me{display:flex;align-items:center;gap:10px;margin:4px 0 0;}
 .mf-me img{width:48px;height:48px;border-radius:50%;}
@@ -193,6 +202,11 @@ PEN = ('<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width=
        '<path d="M10.5 2.5l3 3L6 13H3v-3z"/><path d="M9 14h4.5"/></svg>')
 
 
+# 등급 8단계(11-30 사용자 확정) — 많이 맞힐수록 위로. 목업의 회원 등급은 예시, 캐릭터는 등급 없음(초안)
+GRADES = ["작가 지망생", "신인 작가", "초보 다큐 감독", "전문 다큐 감독", "흥행 감독", "백만 감독", "천만 감독", "거장"]
+GRADE_OF = {ME: 1, "반도체곰": 2, "느긋한개미": 0, "신중한배당수집가": 4, "분할매수러": 1}
+
+
 def who(name):
     av = mc.ava_of(name)
     img = f'<span class="cm-avatar"><img src="{AV}{av}.webp" alt="" width="24" height="24"></span>'
@@ -200,7 +214,7 @@ def who(name):
         crown = mc.CROWN.replace('width="14" height="14"', 'width="18" height="18"')
         return f'{img}<a class="mf-nm" href="{CHAR_PAGE}#{name}">{esc(name)}{crown}</a>'
     href = "mock_myfc_mine.html"   # 별명을 누르면 그 사람 기록(목업 = 내 기록 화면 하나)
-    return f'{img}<a class="mf-nm" href="{href}">{esc(name)}</a>'
+    return f'{img}<a class="mf-nm" href="{href}">{esc(name)}</a><span class="mf-gr">{GRADES[GRADE_OF.get(name, 0)]}</span>'
 
 
 def status(st):
@@ -412,7 +426,8 @@ def mine_page():
     done = [f for f in mine if f[6] != "run"]
     hit = sum(f[6] == "hit" for f in done)
     order = [f for f in mine if f[6] == "run"] + done
-    body = (f'<div class="mf-me"><img src="{AV}{mc.ME_AVA}.webp" alt=""><b>{esc(ME)}</b></div>'
+    body = (f'<div class="mf-me"><img src="{AV}{mc.ME_AVA}.webp" alt=""><span><b>{esc(ME)}</b><span class="mf-gr is-big">{GRADES[GRADE_OF[ME]]}</span></span></div>'
+            + '<ol class="mf-steps">' + "".join(f'<li{" class=is-on" if i == GRADE_OF[ME] else (" class=is-done" if i < GRADE_OF[ME] else "")}>{g}</li>' for i, g in enumerate(GRADES)) + '</ol>'
             f'<div class="mf-score">결과가 나온 <b>{len(done)}</b>건 중 <b>{hit}</b>건 맞혔어요</div>'
             f'<ul class="mf-list">{"".join(row(f, 0) for f in order)}</ul>')
     frame("내 전망 기록", body, "내 기록", back="mock_myfc_list.html")
