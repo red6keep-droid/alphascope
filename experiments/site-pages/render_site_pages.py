@@ -54,8 +54,8 @@ def brand(size=None):
     return R.brand_mark(size or ABOUT_PX)
 
 
-def lead(t):
-    st = dk.SEO_LEAD.replace(f"font-size:{dk.BODY};line-height:{dk.LH_BODY};", f"font-size:{ABOUT_PX}px;line-height:{ABOUT_LH}px;", 1)
+def lead(t, px=ABOUT_PX, lh=ABOUT_LH):
+    st = dk.SEO_LEAD.replace(f"font-size:{dk.BODY};line-height:{dk.LH_BODY};", f"font-size:{px}px;line-height:{lh}px;", 1)
     return f'<p data-seo-lead="1" style="{st}padding-left:{dk.ALIGN_PX}px;">{t}</p>'
 
 
@@ -208,8 +208,11 @@ PRIV_GAP = 48     # 번호 구획 사이 여백 — 기본 28 + 20
 DOT_PX, DOT_GAP = 3, 15   # 점 3px · 점과 글자 사이 15
 # 개인정보처리방침 1 · 2절(11-30 사용자): 본문보다 1 작게 — 문단 17/31 → 16/29 · 표 16/24 → 15/23(행간도 글자 비율대로)
 # 2절 점 줄: 점과 글자 사이 15 → 7 · 점 줄 사이 0 → 5
-PRIV_SM_PX, PRIV_SM_LH = ABOUT_PX - 1, 29
-PRIV_TB_PX, PRIV_TB_LH = 15, 23
+# 11-30 밤(사용자): 페이지 본문 전체 1 더 작게(행간 비율대로) — 3절부터 17/31 → 16/29 · 1 · 2절 16/29 → 15/27, 표 2 더 작게 15/23 → 13/20 + 넘겨 보기
+PRIV_PX, PRIV_LH = ABOUT_PX - 1, 29
+PRIV_SM_PX, PRIV_SM_LH = ABOUT_PX - 2, 27
+PRIV_TB_PX, PRIV_TB_LH = 13, 20
+PRIV_TB_MIN = 560   # 표 최소 폭 — 폰(본문 약 340)에서는 옆으로 넘겨 본다
 PRIV2_DOT_GAP, PRIV2_ITEM_GAP = DOT_GAP - 8, 5
 
 
@@ -225,6 +228,21 @@ def _dots(items, px=ABOUT_PX, lh=ABOUT_LH, gap=DOT_GAP, item_gap=0):
 
 def _p_sm(t):
     return f'<p style="{P}">{t}</p>'.replace(f"font-size:{ABOUT_PX}px;line-height:{ABOUT_LH}px;", f"font-size:{PRIV_SM_PX}px;line-height:{PRIV_SM_LH}px;", 1)
+
+
+def _p_priv(t):
+    return f'<p style="{P}">{t}</p>'.replace(f"font-size:{ABOUT_PX}px;line-height:{ABOUT_LH}px;", f"font-size:{PRIV_PX}px;line-height:{PRIV_LH}px;", 1)
+
+
+def _table_scroll(head, rows):
+    """개인정보처리방침 1절 표 — 넘겨 보기(오른쪽 위 `넘겨 보기 ›`, 표는 최소 폭 PRIV_TB_MIN · 칸 글자는 줄바꿈)."""
+    t = table(head, rows, PRIV_TB_PX, PRIV_TB_LH)
+    t = t.replace('<div style="overflow-x:auto;margin:0 0 16px;">',
+                  '<div style="display:grid;grid-template-columns:minmax(0,1fr);margin:0 0 16px;"><div style="overflow-x:auto;-webkit-overflow-scrolling:touch;">', 1)
+    t = t.replace("border-collapse:collapse;width:100%;", f"border-collapse:collapse;width:100%;min-width:{PRIV_TB_MIN}px;", 1)
+    hint = (f'<div style="text-align:right;font-size:{dk.LEGEND_FS};line-height:{dk.LH_TINY};color:{dk.FAINT};margin:0 0 6px;">'
+            f'{dk.SCROLL_HINT} ›</div>')
+    return hint + t + "</div>"   # 바깥 grid 한 칸(minmax 0) — 표 최소 폭이 페이지를 밀지 않고 이 안에서만 넘어가게
 
 
 def _ul2(items):
@@ -249,7 +267,10 @@ PRIVACY_BOARD = False   # 새 댓글(Cloudflare)을 모두에게 여는 날(테�
 def privacy(board=None):
     board = PRIVACY_BOARD if board is None else board
     sec = _sections()
-    ul = _dots
+    p = _p_priv   # 본문 = 16/29 (소개 · 문의는 17/31 그대로)
+
+    def ul(items):
+        return _dots(items, PRIV_PX, PRIV_LH)
     ads = []
     if ADS_ON:
         ads = [sec("광고와 쿠키", p(
@@ -259,13 +280,12 @@ def privacy(board=None):
                 '<a href="https://www.aboutads.info" rel="nofollow noopener" target="_blank">www.aboutads.info</a> 에서 다른 제3자 업체의 맞춤 광고 쿠키도 거부할 수 있습니다. '
                 'Google 이 정보를 쓰는 방식은 <a href="https://policies.google.com/technologies/partner-sites" rel="nofollow noopener" target="_blank">Google 파트너 사이트 정책</a>에 있습니다.'))]
     # 1절 = 표(11-30 A안). 항목은 법이 적으라는 것(처리 항목 · 목적)이라 빼지 않고 말만 독자 말로
-    sec1 = table(
+    sec1 = _table_scroll(
         ["언제", "받는 정보", "쓰는 곳"],
         [["글만 읽을 때", "받는 정보 없음", "—"],
          ["Google 로그인(댓글을 쓸 때)", "Google 계정의 이름 · 프로필 사진 · 이메일 주소 · 계정 구분 번호", "댓글에 이름 · 사진 표시, 본인 댓글 지우기"],
          ["댓글을 쓸 때", "댓글 내용 · 쓴 시각", "댓글 표시 · 답글, 짧은 시간에 반복해 올리는 것 막기"],
          ["이메일로 문의할 때", "보낸 사람 메일 주소 · 메일 내용", "답장, 요청 처리"]],
-        PRIV_TB_PX, PRIV_TB_LH
     ) + _p_sm("이메일 주소는 Google 로그인에만 쓰고, 화면에 보이지 않으며 댓글과 함께 저장하지 않습니다. "
           "댓글 작성자 이름 · 프로필 사진 · 댓글 내용은 <b>누구나 볼 수 있게 공개</b>됩니다.")
     # 3절 = 문장(11-30 확정). 맡기는 회사 이름 · 나라는 법이 적으라는 것 — AI 답글 사슬(llm_chain "comment")이 바뀌면 이름도 고친다
@@ -284,7 +304,7 @@ def privacy(board=None):
     sec4 = p("화면 설정(홈에서 미국 · 한국 중 무엇을 볼지, 장중 시세 켜기, 로그인 여부 표시)을 이용자의 브라우저에 남깁니다(localStorage). "
              "이 값은 블로그 서버로 보내지 않으며, 브라우저의 사이트 데이터 삭제로 지울 수 있습니다.")
     if board:   # 새 댓글(infra/board — D1 표 users · items · reacts · reports · post_edits, 11-30 코드 확인)
-        sec1 = table(
+        sec1 = _table_scroll(
             ["언제", "받는 정보", "쓰는 곳"],
             [["글만 읽을 때", "받는 정보 없음", "—"],
              ["Google 로그인(댓글을 쓸 때)", "Google 계정의 이메일 주소 · 이름 · 프로필 사진 · 계정 구분 번호", "로그인 확인(댓글 서버에는 계정 구분 번호만 저장)"],
@@ -293,7 +313,6 @@ def privacy(board=None):
              ["좋아요 · 싫어요 · 신고를 누를 때", "누른 글 · 누른 시각", "한 사람 한 번만 세기, 신고 처리"],
              ["토론 운영 원칙을 어겼을 때", "경고 · 정지 기록", "운영 원칙 적용"],
              ["이메일로 문의할 때", "보낸 사람 메일 주소 · 메일 내용", "답장, 요청 처리"]],
-            PRIV_TB_PX, PRIV_TB_LH
         ) + _p_sm("Google 계정의 이름 · 프로필 사진은 화면에 쓰지 않고 댓글 서버에 저장하지 않습니다. 이메일 주소는 로그인에만 쓰고 화면에 보이지 않습니다. "
               "별명 · 소개 · 프로필 그림 · 댓글 내용은 <b>누구나 볼 수 있게 공개</b>됩니다. 누가 좋아요 · 싫어요 · 신고를 눌렀는지는 공개하지 않습니다.")
         sec2 = _ul2([
@@ -317,7 +336,7 @@ def privacy(board=None):
                  "이 값은 블로그 서버로 보내지 않으며, 브라우저의 사이트 데이터 삭제로 지울 수 있습니다.")
     changes = ul([f"{d}: {t}" for d, t in CHANGES]) if CHANGES else ""
     return wrap(
-        lead(brand() + f"는 이용자의 개인정보를 필요한 만큼만 받고, 받은 목적에만 씁니다. 이 방침은 {EFFECTIVE}부터 적용합니다.")
+        lead(brand(PRIV_PX) + f"는 이용자의 개인정보를 필요한 만큼만 받고, 받은 목적에만 씁니다. 이 방침은 {EFFECTIVE}부터 적용합니다.", PRIV_PX, PRIV_LH)
         + sec("1. 받는 정보와 쓰는 곳", sec1)
         + sec("2. 보관 기간과 지우기", sec2)
         + sec("3. 처리를 맡기는 곳 · 국외 이전", sec3)
