@@ -283,7 +283,7 @@ def privacy(board=None):
     sec0 = _sections()
 
     def sec(title, body, aside=""):
-        return sec0(title, body, aside).replace(*PRIV_H2, 1)
+        return sec0(title, body, aside).replace(*PRIV_H2, 1).replace(f"margin:{PRIV_GAP}px 0 11px;", f"margin:{PRIV_GAP - 15}px 0 11px;", 1)   # 구획 사이 48 → 33(11-30 밤, 이 페이지만)
     p = _p_priv   # 본문 = 16/29 (소개 · 문의는 17/31 그대로)
 
     def ul(items):
