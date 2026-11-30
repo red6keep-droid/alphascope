@@ -606,7 +606,7 @@ def comment_page():
 
 BOARD_ON = True    # 11-29 밤 만듦 — 테마가 검색 제외(noindex) · 새 댓글은 ?board=1 로 켠 기기만(모두에게 여는 날 = 테마 BOARD_ALL)
 PAGES = [("about", "Newfact 소개", about), ("privacy", "개인정보처리방침", privacy), ("contact", "문의", contact),
-         ("board-rules", "토론 운영 원칙", board_rules)]   # 주소 /p/board-rules.html
+         ("board-rules", "토론 운영 원칙", board_rules), ("terms", "이용약관", terms)]   # 이용약관 /p/terms.html = 12-01 발행   # 주소 /p/board-rules.html
 if BOARD_ON:
     PAGES.append(("comment", "댓글", comment_page))   # 주소 /p/comment.html
 
