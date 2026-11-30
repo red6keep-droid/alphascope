@@ -1,51 +1,9 @@
 {
  "id": "hypo-card",
  "label": "증시 전망",
- "generated": "2026-11-30T10:56:06Z",
+ "generated": "2026-11-30T15:06:24Z",
  "list_url": "https://www.newfact.app/p/forecast-list.html",
  "open": [
-  {
-   "no": 1,
-   "eh": "EH-2026-010",
-   "title": "엔비디아 급등, 조정 올까 더 오를까?",
-   "url": "https://www.newfact.app/p/forecast-2026-010.html",
-   "posted": "11.24",
-   "tags": [
-    "종목",
-    "조정"
-   ],
-   "event": "11.23 엔비디아 급등",
-   "market": "us",
-   "lean": -1
-  },
-  {
-   "no": 1,
-   "eh": "EH-2026-011",
-   "title": "브로드컴 급락, 반등할까 더 빠질까?",
-   "url": "https://www.newfact.app/p/forecast-2026-011.html",
-   "posted": "11.24",
-   "tags": [
-    "종목",
-    "반등"
-   ],
-   "event": "11.23 브로드컴 급락",
-   "market": "us",
-   "lean": 1
-  },
-  {
-   "no": 1,
-   "eh": "EH-2026-014",
-   "title": "에너지 업종 급락, 반등할까 더 빠질까?",
-   "url": "https://www.newfact.app/p/forecast-2026-014.html",
-   "posted": "11.24",
-   "tags": [
-    "에너지",
-    "반등"
-   ],
-   "event": "11.23 에너지 업종 급락",
-   "market": "us",
-   "lean": 1
-  },
   {
    "no": 1,
    "eh": "EH-2026-005",
@@ -58,7 +16,7 @@
    ],
    "event": "11.10 기아 급락",
    "market": "kr",
-   "lean": 1
+   "lean": 0
   },
   {
    "no": 1,
@@ -76,7 +34,7 @@
   }
  ],
  "done_count": {
-  "us": 9,
+  "us": 12,
   "kr": 0
  },
  "ops": {
