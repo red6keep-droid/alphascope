@@ -2,6 +2,7 @@
 
     python experiments/my-forecast/cut_grade_icons.py <판 이미지.png>   → output/grade/g1.png ~ g8.png (+ g5_base · g5_fx · g8_base · g8_fx)
     python experiments/my-forecast/cut_grade_icons.py <그림 한 장> --one 8   → 그 번호 하나만(판이 아닌 한 장 — 거장처럼 따로 만든 그림)
+    python experiments/my-forecast/cut_grade_icons.py <한 줄 판> --row 4,5,6  → 가로로 고르게 나눈 칸을 그 번호들로(다시 만든 몇 개만 바꿀 때)
 
 - 칸 = 판을 가로 4 · 세로 2 로 고르게 나눈다.
 - 흰 바탕 = 칸 가장자리에서 이어진 밝은 점만 지운다(아이콘 안 흰 줄무늬 · 반짝이는 남김). 가장자리 점은 흰색과 섞인 만큼만 투명하게.
@@ -18,7 +19,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 OUT_DIR = os.path.join(HERE, "output", "grade")
 OUT = 96          # 화면에서 최대 32px · 3배 화면까지
 OUT_ONE = 144     # 따로 만든 한 장(거장) — 화면에서 더 크게 쓴다
-SPLIT = {5, 8}    # 몸통 + 움직일 조각으로 나눌 아이콘(1부터)
+SPLIT = {5, 8}    # 몸통 + 움직일 조각으로 나눌 아이콘(1부터) — 5 = 박수(효과선) · 8 = 거장(둘레 별)
 
 
 def unwhite(cell):
@@ -147,6 +148,24 @@ def one(src, n):
     print(f"g{n}: 덩어리 {len(gs)}개 — 몸통 {len(gs[0])}점 · 조각 {sum(len(g) for g in gs[1:])}점 · {box}")
 
 
+def row(src, nums):
+    """한 줄 판 = 가로로 len(nums) 칸. 번호가 SPLIT 이면 몸통 + 떨어진 조각."""
+    os.makedirs(OUT_DIR, exist_ok=True)
+    sheet = Image.open(src).convert("RGB")
+    W, H = sheet.size
+    cw = W // len(nums)
+    for k, n in enumerate(nums):
+        cell = unwhite(sheet.crop((k * cw, 0, (k + 1) * cw, H)))
+        box = cell.getbbox()
+        square(cell, box).save(os.path.join(OUT_DIR, f"g{n}.png"))
+        if n in SPLIT:
+            gs = parts(cell)
+            square(mask_keep(cell, gs[0], True), box).save(os.path.join(OUT_DIR, f"g{n}_base.png"))
+            square(mask_keep(cell, [pt for g in gs[1:] for pt in g], True), box).save(os.path.join(OUT_DIR, f"g{n}_fx.png"))
+            print(f"g{n}: 덩어리 {len(gs)}개 — 몸통 {len(gs[0])}점 · 조각 {sum(len(g) for g in gs[1:])}점")
+        print(f"g{n}.png  {box}")
+
+
 def main(src):
     os.makedirs(OUT_DIR, exist_ok=True)
     sheet = Image.open(src).convert("RGB")
@@ -169,7 +188,9 @@ def main(src):
 
 if __name__ == "__main__":
     sys.stdout.reconfigure(encoding="utf-8", errors="replace")
-    if "--one" in sys.argv:
+    if "--row" in sys.argv:
+        row(sys.argv[1], [int(x) for x in sys.argv[sys.argv.index("--row") + 1].split(",")])
+    elif "--one" in sys.argv:
         one(sys.argv[1], int(sys.argv[sys.argv.index("--one") + 1]))
     else:
         main(sys.argv[1])
