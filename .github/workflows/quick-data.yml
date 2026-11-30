@@ -273,8 +273,8 @@ jobs:
           # 이 단계는 페이지 정리 앞이라 아직 오늘 주소표가 없다 → 지금 Pages 에 있는 것을 그대로 싣고, 정리 뒤 바뀌었으면 아래 단계가 다시 올린다
           if [ -f /tmp/qd/shells.json ]; then cp /tmp/qd/shells.json /tmp/cfp/shells.json
           else curl -sf https://alpha-scope.pages.dev/shells.json -o /tmp/cfp/shells.json || { rm -f /tmp/cfp/shells.json; echo "::warning::주소표 못 받음 — 이번 배포에 shells.json 없음"; }; fi
-          # 검색어 미리보기 목록(정식 · 간단 종목 이름 · 티커 · 주소, 약 110KB) — 블로그 검색 창이 처음 열 때 한 번 읽는다
-          python experiments/site-search/build_names.py --cache /tmp/qcache --shells /tmp/cfp/shells.json --out /tmp/cfp/names.json || echo "::warning::검색어 미리보기 목록 실패 — 검색 창은 정식 종목만 미리 보인다"
+          # 검색어 미리보기 목록(정식 · 간단 종목 이름 · 티커 · 주소 · 거래소 · 시가총액 억 원, 약 145KB) — 블로그 검색 창이 처음 열 때 한 번 읽는다
+          python experiments/site-search/build_names.py --cache /tmp/qcache --qd /tmp/qd --shells /tmp/cfp/shells.json --out /tmp/cfp/names.json || echo "::warning::검색어 미리보기 목록 실패 — 검색 창은 정식 종목만 미리 보인다"
           echo "Pages 파일 $(find /tmp/cfp -type f | wc -l)개 · $(du -sh /tmp/cfp | cut -f1)"
           npx --yes wrangler@4.162.0 pages deploy /tmp/cfp --project-name alpha-scope --branch main --commit-dirty=true
           code=$(curl -s -o /dev/null -w "%{http_code}" "https://alpha-scope.pages.dev/us/UBER")
@@ -325,7 +325,7 @@ jobs:
           [ -z "$CLOUDFLARE_API_TOKEN" ] || [ ! -d /tmp/cfp ] || [ ! -f /tmp/qd/shells.json ] && { echo "건너뜀 (토큰 · 앞 배포 · 주소표 없음)"; exit 0; }
           if cmp -s /tmp/qd/shells.json /tmp/cfp/shells.json; then echo "주소표 그대로 — 다시 안 올림"; exit 0; fi
           cp /tmp/qd/shells.json /tmp/cfp/shells.json
-          python experiments/site-search/build_names.py --cache /tmp/qcache --shells /tmp/cfp/shells.json --out /tmp/cfp/names.json || true
+          python experiments/site-search/build_names.py --cache /tmp/qcache --qd /tmp/qd --shells /tmp/cfp/shells.json --out /tmp/cfp/names.json || true
           npx --yes wrangler@4.162.0 pages deploy /tmp/cfp --project-name alpha-scope --branch main --commit-dirty=true
 
       # 저장값은 게시 여부와 상관없이 남긴다 — 하루 상한으로 나눠 채우는 것이 이어지게. 다시 모을 수 있는 캐시라 기록 없이 덮어쓴다(저장소가 커지지 않게)

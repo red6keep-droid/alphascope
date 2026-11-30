@@ -786,7 +786,7 @@
     if (!v) return [];
     return names().then(function (d) {
       return d.rows.filter(function (r) { return r.t && r.x !== 2 && (r._n.indexOf(v) >= 0 || r._k.some(function (k, i) { return i > 0 && k.indexOf(v) === 0; })); })   // x 2 = 메뉴 페이지 · 강좌 줄(붙일 종목 아님)
-        .sort(function (a, b) { var pa = a._n.indexOf(v) === 0 ? 0 : 1, pb = b._n.indexOf(v) === 0 ? 0 : 1; return pa - pb || (b.f || 0) - (a.f || 0) || a._n.length - b._n.length; })
+        .sort(function (a, b) { var pa = a._n.indexOf(v) === 0 ? 0 : 1, pb = b._n.indexOf(v) === 0 ? 0 : 1; return pa - pb || (b.c || 0) - (a.c || 0) || (b.f || 0) - (a.f || 0) || a._n.length - b._n.length; })   // = 테마 검색 suggest: 이름 첫머리 → 시가총액(억 원, 미국은 원화로) → 종목 분석 → 짧은 이름
         .map(function (r) { return { sym: String(r.t), name: r.n, sub: r.t + ' · ' + mktName(r.ex, r.m === 'kr'), logo: r.lg ? LOGO_BASE + r.lg + '?v=2' : '' }; });
     }, function () { return []; });
   }

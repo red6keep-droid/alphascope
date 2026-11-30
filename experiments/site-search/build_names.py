@@ -3,7 +3,7 @@
 검색 창(search.js)은 처음 열 때 이 파일 하나를 더 읽어, 글자를 칠 때마다 이름 · 티커 · 코드 · 영문 이름으로 찾아 아래에 목록을 띄운다.
 값(주가 · 실적)은 넣지 않는다 — 즉답 색인(search/us.json · kr.json)은 정식 종목만 그대로. 간단 종목을 고르면 그 종목 페이지로 간다.
 주소: 정식 = 종목 분석 페이지, 간단 = 전용 페이지(shells.json, 발행된 것), 아직 발행 전 = /p/stock.html?s=코드(일반 페이지 — 발행되면 전용 페이지로 넘긴다).
-순서 재료 c = 시가총액(한국 = 간단 실행 cap_rank.json, 정식 · 간단 같은 셈). 미국 간단은 시총이 없어 0.
+순서 재료 c = 시가총액 억 원(한국 = 간단 실행 cap_rank.json, 정식 · 간단 같은 셈 · 미국 = 종목 목록 us/_lists.json 달러 시가총액 × 원/달러 환율).
 상장 거래소 ex = NASDAQ · NYSE · ARCA · AMEX · CBOE · IEX(미국, 나스닥 공개 목록 하루 1번) · KOSPI · KOSDAQ(한국) — 댓글 종목 카드 · 검색 줄의 시장 이름.
 AI 0 · 독자 1명당 요청 1번(Cloudflare Pages 정적 파일, 처음 검색 창을 열 때만).
 
@@ -129,6 +129,49 @@ def page_rows():
     return out
 
 
+# 미국 시가총액 → 원화 — 한국과 같은 단위(억 원)여야 두 나라 종목이 한 목록에서 같은 셈으로 줄 선다.
+# 달러 시가총액 = 종목 목록 파일 us/_lists.json 의 c(build_lists — 저장값 주식 수 × 종가 · 정식은 검색 색인), 환율 = 홈 한국 파일 kr.json figures `원/달러 환율`.
+# 둘 다 이미 공개하는 파일 — 새 수집 0. 하나라도 못 읽으면 미국은 시가총액 없이(지금처럼 정식 종목 → 이름 짧은 순).
+LISTS_URL = "https://alpha-scope.pages.dev/us/_lists.json"
+KR_HOME_URL = "https://cdn.jsdelivr.net/gh/red6keep-droid/alphascope@gh-pages/kr.json"
+
+
+def _get_json(url):
+    try:
+        import requests
+        r = requests.get(url, timeout=30, headers={"User-Agent": "AlphaScope-names/0.1"})
+        r.raise_for_status()
+        return r.json()
+    except Exception as e:  # noqa: BLE001
+        print(f"::warning::[names] 못 받음 {url}: {e!r}")
+        return None
+
+
+def usd_krw(cache):
+    """원/달러 환율 — kr.json 을 받고, 못 받으면 저장값(cache/usdkrw.json). 없으면 None."""
+    path = os.path.join(cache, "usdkrw.json") if cache else ""
+    home = _get_json(KR_HOME_URL) or {}
+    fx = next((f for f in home.get("figures") or [] if f.get("name") == "원/달러 환율" and f.get("v")), None)
+    if fx and 500 < float(fx["v"]) < 5000:   # 단위가 바뀌었거나 깨진 값이면 쓰지 않는다
+        if path:
+            json.dump({"day": fx.get("day"), "v": float(fx["v"])}, open(path, "w", encoding="utf-8"))
+        return float(fx["v"])
+    old = _load(path, {}) if path else {}
+    if old.get("v"):
+        print(f"[names] 환율 저장값 {old['v']}({old.get('day')}) 사용")
+    return old.get("v")
+
+
+def us_caps(qd, fx):
+    """{미국 티커: {"cap": 원}} — qd/us/_lists.json(이번 실행), 없으면 Pages 의 것."""
+    if not fx:
+        return {}
+    p = os.path.join(qd, "us", "_lists.json") if qd else ""
+    lists = _load(p, None) if p and os.path.exists(p) else _get_json(LISTS_URL)
+    rows = (lists or {}).get("rows") or []
+    return {r["t"]: {"cap": r["c"] * fx} for r in rows if r.get("t") and isinstance(r.get("c"), (int, float)) and r["c"] > 0}
+
+
 def build(ref, shells, caps, logos=None, us_ex=None):
     """logos = ref/ticker_logos.json 의 logos — 미리보기 줄 앞 작은 로고. 없는 종목은 화면이 원 배지로.
     us_ex = {미국 티커: 거래소 코드}(us_exchanges) — 한국은 명단의 시장(KOSPI · KOSDAQ), 명단 밖은 .KS · .KQ 로."""
@@ -169,6 +212,9 @@ def build(ref, shells, caps, logos=None, us_ex=None):
         m = "kr" if sym.endswith((".KS", ".KQ")) else "us"
         if not any(r["t"] == sym.split(".")[0] and r["m"] == m for r in out):
             row = {"n": (U if m == "us" else K).name(sym), "t": sym.split(".")[0], "m": m, "u": (U if m == "us" else K).page_url(sym), "f": 1}
+            c = (caps.get(sym) or caps.get(sym.split(".")[0] if m == "us" else sym) or {}).get("cap")
+            if c:
+                row["c"] = round(c / 1e8)
             ex = ex_of(m, sym)
             if ex:
                 row["ex"] = ex
@@ -197,6 +243,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--cache", default="", help="quick-state 폴더 (kr/cap_rank.json)")
     ap.add_argument("--shells", default="", help="전용 페이지 주소표 {파일 이름: 주소}")
+    ap.add_argument("--qd", default="", help="간단 실행 결과 폴더 (us/_lists.json = 미국 시가총액) — 없으면 Pages 의 것")
     ap.add_argument("--out", required=True)
     a = ap.parse_args()
     ref = _load(os.path.join(EXP, "ref", "quick_ref.json"), {})
@@ -206,12 +253,13 @@ def main():
     want = {s.split(".")[0] for s in (ref.get("us") or {})} | {s for s, *_ in U.CANDIDATES if not s.endswith((".KS", ".KQ"))} \
         | {E.key(s) for s, *_ in E.US}
     us_ex = us_exchanges(a.cache, want)
+    caps = {**us_caps(a.qd, usd_krw(a.cache)), **caps}
     rows = build(ref, shells, caps, logos, us_ex)
     os.makedirs(os.path.dirname(a.out) or ".", exist_ok=True)
     json.dump({"built": datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="minutes"), "stocks": rows},
               open(a.out, "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
     print(f"[names] 종목 {len(rows)}개(미국 {sum(r.get('m') == 'us' for r in rows)} · 한국 {sum(r.get('m') == 'kr' for r in rows)}) · "
-          f"ETF {sum(1 for r in rows if r.get('x') == 1)} · 거래소 칸 {sum(1 for r in rows if r.get('ex'))} · 페이지 · 강좌 {sum(1 for r in rows if r.get('x') == 2)} · 전용 페이지 {sum(1 for r in rows if '/p/stock.html?s=' not in r['u'])} · 로고 {sum(1 for r in rows if r.get('lg'))} · {os.path.getsize(a.out) / 1024:.0f}KB → {a.out}")
+          f"ETF {sum(1 for r in rows if r.get('x') == 1)} · 시가총액 미국 {sum(1 for r in rows if r.get('c') and r.get('m') == 'us')} · 한국 {sum(1 for r in rows if r.get('c') and r.get('m') == 'kr')} · 거래소 칸 {sum(1 for r in rows if r.get('ex'))} · 페이지 · 강좌 {sum(1 for r in rows if r.get('x') == 2)} · 전용 페이지 {sum(1 for r in rows if '/p/stock.html?s=' not in r['u'])} · 로고 {sum(1 for r in rows if r.get('lg'))} · {os.path.getsize(a.out) / 1024:.0f}KB → {a.out}")
 
 
 if __name__ == "__main__":
