@@ -113,6 +113,12 @@ def check(ko, name):
     return ko
 
 
+# 직접 쓴 소개 — AI 문장이 검사에서 날마다 버려지는 종목(설명에 제품 번호 · 연도가 많아 숫자가 섞임). AI 0, intro.json 에 src "hand" 로 저장
+HAND = {
+    "336260.KS": "두산퓨얼셀은 발전용 연료전지를 만들어 파는 기업이다. 천연가스에서 뽑은 수소로 전기와 열을 함께 만드는 인산형 연료전지 발전 설비를 공급하고, 수소 에너지 설비도 만든다.",
+}
+
+
 def sector_sentence(e):
     """야후 설명이 없을 때 — 업종 · 세부 업종으로 (AI 0). 한 문장."""
     name, sub, sec = e.get("ko") or e.get("en"), e.get("sub") or "", e.get("sector") or ""
@@ -145,6 +151,10 @@ def run(cache_dir, ref, only=None, fetch_cap=FETCH_CAP, call_cap=CALL_CAP, dry=F
     for s in sorted(entries):
         if (intro.get(s) or {}).get("src") == "sector" and intro[s]["ko"] != (new := sector_sentence(entries[s])):
             intro[s] = {"ko": new, "src": "sector", "at": _now(), "model": ""}
+
+    for s in [x for x in todo if x in HAND]:
+        intro[s] = {"ko": HAND[s], "src": "hand", "at": _now(), "model": ""}
+    todo = [s for s in todo if s not in intro]
 
     need_src = [s for s in todo if s not in src]
     if need_src and fetch_cap:
