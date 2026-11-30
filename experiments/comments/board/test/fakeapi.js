@@ -105,6 +105,7 @@
       if (st.reported[b.item]) return no(409, 'same', '이미 신고했습니다.');
       st.reported[b.item] = 1; save(); return res(200, { item: b.item, reported: true, hidden: false });
     }
+    if (m === 'DELETE' && path === '/v1/me') { st.gone = (st.gone || 0) + 1; st.mine = []; save(); return res(200, { left: true, pending: st.gone < 2 ? 1 : 0 }); }   // 회원 탈퇴 — 처음엔 남은 파일 1(다시 부르는지 보려고)
     if (m === 'DELETE' && path === '/v1/item') { st.mine = st.mine.filter(function (x) { return x.id !== b.item; }); save(); return res(200, { item: b.item, deleted: true }); }
     if (m === 'PUT' && path === '/v1/item') {
       if ((e = check(b.text, '내용', 2000) || (b.title !== undefined ? check(b.title, '제목', 40) : null))) return e;

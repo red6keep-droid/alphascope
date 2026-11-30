@@ -1142,8 +1142,10 @@
       + '<textarea class="cv-in" data-pintro maxlength="100" placeholder="소개를 적어 주세요. 비워 두셔도 됩니다." aria-label="소개" style="min-height:104px;"></textarea>'
       + '<div class="cv-lab">프로필 그림</div><div class="cv-stk-tabs cv-ava-tabs" role="tablist">' + AVA_TABS.map(function (t) { return '<button class="cv-stk-tab" type="button" role="tab" data-atab="' + t[1] + '" aria-selected="' + (t[1] === cur.charAt(0)) + '">' + t[0] + '</button>'; }).join('') + '</div>' + grids
       + '<div class="cv-hint-end"><p class="cv-hint cv-hint-i"><span class="ic">' + EXCL + '</span><span class="tx">댓글에는 구글 이름과 사진 대신 별명과 고른 그림이 보입니다. 별명은 30일에 한 번 바꿀 수 있습니다.</span></p></div>'
+      + (ME && ME.nick && !first ? '<button class="cv-lv-link" type="button" data-go-leave>회원 탈퇴</button>' : '')   // 회원 탈퇴(11-30 밤 확정 목업 mock_comments_leave) — 처음 별명을 정하는 사람에겐 없음
       + '</div></div>'));
     var w = q('[data-win="pset"]'); wireWin(w);
+    var gl = q('[data-go-leave]', w); if (gl) gl.addEventListener('click', openLeave);
     var pn = q('[data-pnick]', w), pd = q('[data-pdone]', w), ph = q('[data-phint]', w), pi = q('[data-pintro]', w), ava = cur;
     var lockAt = ME && ME.nick && ME.nick_change_at > Date.now() ? ME.nick_change_at : 0;   // 별명 30일 — 다음에 바꿀 수 있는 때(서버 me.nick_change_at)
     var lockDay = function () { var t = kst(lockAt); return t.m + '.' + pad(t.d); };   // -1 = 잠긴 것은 알지만 날짜 모름
@@ -1189,6 +1191,35 @@
         if (e.code === 'nick-wait' && ME && ME.nick) { lockAt = ME.nick_change_at > Date.now() ? ME.nick_change_at : -1; locked(); if (lockAt < 0) phSet(e.message, true); return; }   // 서버가 30일을 알려 줌 — 같은 처리(날짜를 모르면 서버 문장)
         if (e.status && e.status < 500 && e.status !== 401) phSet(e.message, true); else fail(e);
       });
+    });
+  }
+
+  // ---------------------------------------------------------------- 회원 탈퇴 (11-30 밤 사용자: 탈퇴하면 전부 지움 · 보관 없음)
+  // 서버 DELETE /v1/me = 글 · 답글 · 별명 · 표 · 신고 · 제재까지 지움. 고칠 파일이 남으면(pending) 0 이 될 때까지 다시 부른다. 끝나면 로그아웃.
+  var LEAVE_GONE = ['내가 쓴 댓글과 답글', '별명 · 소개 · 프로필 그림', '좋아요 · 싫어요 · 신고 기록'];
+  function openLeave() {
+    D.body.appendChild(html('<div class="cv-full" data-win="leave"><div class="cv-bar cv-bar-b"><button class="cv-bar-x cv-bar-back" type="button" aria-label="뒤로" data-win-close>' + PR_BACK + '</button>'
+      + '<div class="cv-bar-t">회원 탈퇴</div></div><div class="cv-full-body">'
+      + '<p class="cv-lv-lab">탈퇴하면 아래 정보가 모두 삭제됩니다.</p>'
+      + '<ul class="cv-lv-list">' + LEAVE_GONE.map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') + '</ul>'
+      + '<p class="cv-hint cv-hint-i"><span class="ic">' + EXCL + '</span><span class="tx">삭제된 정보는 복구할 수 없습니다. 답글이 달린 글은 다른 사람의 답글을 지키기 위해 ‘삭제된 글입니다’로 자리만 남습니다.</span></p>'
+      + '<label class="cv-lv-ok"><input type="checkbox" data-lvok><span>모두 삭제되는 것을 확인했습니다</span></label>'
+      + '<button class="cv-lv-out" type="button" data-lvgo disabled>탈퇴하기</button>'
+      + '</div></div>'));
+    var w = q('[data-win="leave"]'); wireWin(w);
+    var ok = q('[data-lvok]', w), go = q('[data-lvgo]', w);
+    ok.addEventListener('change', function () { go.disabled = !ok.checked; });
+    go.addEventListener('click', function () {
+      go.disabled = true;
+      function once(n) { return api('DELETE', '/v1/me').then(function (j) { return (j && j.pending > 0 && n < 20) ? once(n + 1) : j; }); }
+      sending(once(0)).then(function () {
+        ME = null;
+        try { sessionStorage.removeItem(JK); } catch (e) {}
+        var fb = W.firebase; try { if (fb && fb.auth) fb.auth().signOut(); } catch (e) {}
+        closeWins(); qa('[data-win="pset"],[data-win="leave"]').forEach(function (x) { x.remove(); });
+        say('탈퇴했습니다. 그동안 함께해 주셔서 고맙습니다.', 'info');
+        setTimeout(function () { location.replace('/'); }, 1800);   // 내 프로필은 회원만 — 알림을 보여 준 뒤 홈으로
+      }, function (e) { go.disabled = !ok.checked; fail(e); });
     });
   }
 
