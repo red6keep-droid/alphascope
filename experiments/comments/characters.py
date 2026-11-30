@@ -161,7 +161,11 @@ class Day:
             hi = stock["p"] / (1 + h / 100) if stock.get("p") and h > -100 else None
             pw = price_word(hi, kr)
             lines.append(f"이 댓글이 달리는 종목: {stock['n']} — 오늘 {rough(stock['r'])}"
-                         + (f", 1년 최고가보다 {abs(int(h))}%쯤 아래 — 최고가 근처에 산 사람들 = `{pw}에 사신 분들`(아직 본전이 멂)" if pw and h <= -10 else ""))
+                         + (f", 1년 최고가보다 {abs(int(h))}%쯤 아래(최고가 근처에 산 사람들은 아직 본전이 멂)" if pw and h <= -10 else ""))
+            if pw and h <= -10:   # 부르는 말은 재미있게 — 꼴을 돌려 먼저 보여 줘서 캐릭터마다 다른 말로
+                forms = [f"{pw}에 사신 분들", f"{pw}에 결정하신 모든 분들", f"{pw}만 바라보시는 분들", f"{pw}가 다시 오기를 비는 분들", f"{pw}라는 숫자를 좋아하시는 분들"]
+                forms = forms[who % len(forms):] + forms[:who % len(forms)]
+                lines.append(f"최고가 근처에 산 사람들을 부르는 말(하나 골라 쓰거나 비슷하게 재미있게 바꿔도 됨, 안 써도 됨): {' · '.join(forms)}")
         return "\n".join(f"- {x}" for x in lines if x)
 
 
