@@ -2465,6 +2465,11 @@ function newsStrip(box, track, dotBox) {
   function krTidy(items) {
     var kday = function (t) { var d = new Date(t); return isNaN(d) ? '' : new Date(d.getTime() + 9 * 36e5).toISOString().slice(0, 10); };
     var today = kday(Date.now());
+    items.forEach(function (i) {   /* 방송 줄 보조 줄 = 팝업 첫 줄(발언자 접두 뗌) — 미국 방송 줄 summary_ko 와 같은 자리. kr-news.json 엔 요약 칸이 없다 */
+      if (i.kind !== 'media' || i.summary_ko || !(i.lines && i.lines[0])) return;
+      var m = /^\s*([^:：]{0,30}?)\s*(진행자 발언|기자 보도|발언|진행자|앵커|보도|발표)\s*[:：]\s*(.+)$/.exec(i.lines[0]);
+      i.summary_ko = (m ? m[3] : i.lines[0]).trim();
+    });
     var day = items.some(function (i) { return kday(i.published) === today; }) ? today : items.map(function (i) { return kday(i.published); }).sort().pop();
     items = items.filter(function (i) { return kday(i.published) === day; });
     var bg = function (s) { s = String(s || '').replace(/\[[^\]]*\]|\([^)]*\)/g, '').replace(/[^0-9A-Za-z가-힣]/g, ''); var o = {}, n = 0; for (var k = 0; k + 1 < s.length; k++) if (!o[s.substr(k, 2)]) { o[s.substr(k, 2)] = 1; n++; } return { o: o, n: n }; };
@@ -2566,7 +2571,7 @@ function newsStrip(box, track, dotBox) {
         if (media) a.setAttribute('data-trhelp', 'skip');
         /* 제목 아래 기사 소개 한 줄 — RSS 요약을 한국어로 옮긴 것 (2026-10-19 사용자: 원문이 영어라 내용을 한국어로 조금). fetch_news.py 가 summary_ko 를 채운다.
            명사형으로 끝낸다 "… 애널리스트가 선정" (2026-10-20 사용자: "전한다" 금지) — 옛 "기사는 … 전한다" 문장은 다음 수집에서 바뀔 때까지 싣지 않는다 */
-        if (it.summary_ko && (it.kind === 'fact' || !/^기사는|전한다\.?$|본다\.?$/.test(it.summary_ko))) card.appendChild(el('span', 'news-sum', it.summary_ko));
+        if (it.summary_ko && (it.kind === 'fact' || HOME_MKT === 'kr' || !/^기사는|전한다\.?$|본다\.?$/.test(it.summary_ko))) card.appendChild(el('span', 'news-sum', it.summary_ko));
         /* 선정 이유(why_ko)는 홈에 보이지 않는다 (2026-10-24 사용자). 옛: 제목 아래 14px 회색 (2026-10-14) */
         var labs = el('span', 'news-labels');   /* 라벨 줄: 분류 라벨 뒤에 출처 · 시각 (2026-10-14 사용자) */
         if (it.kind !== 'post') labs.appendChild(el('span', 'news-tag', media ? (it.tag || '시장') : (it.tag || newsCategory(it))));   /* Newfact 글 = 분야 라벨 없이(배지 · `Newfact 기사`) */   /* 한국 사실 줄 = 분야 이름(tag) */
