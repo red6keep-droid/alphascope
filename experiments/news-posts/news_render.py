@@ -187,7 +187,7 @@ def same_day(post, lists, closes_of, closed_through, now_kst=None, themes=None):
                               "vs": round(m["chg"] - bchg, 2) if bchg is not None else None, "base_chg": bchg})
     out["market_wide"] = post.get("cat") in MARKET_CATS   # 시장 전체 사건(금리 · 환율 · 증시 · 관세) — 종목이 없으면 지수 카드가 곧 관련 정보
     if RELATED_FILTER:
-        out["sectors"] = sector_moves(out["stocks"], lists, closes_of, out.get("basis"))
+        out["sectors"] = sector_moves(out["stocks"], lists, closes_of, {"kr": out.get("basis"), "us": out.get("us_basis")})
     return out
 
 
@@ -199,46 +199,48 @@ SECTOR_MIN = 5   # 업종 평균에 쓸 다른 종목 최소 수 — 적으면 �
 SECTOR_FETCH = False   # 목록 기준일(_d)이 기사 기준일과 다를 때 업종 종목 일봉을 하나씩 받을지 — 발행기 = 안 받고 업종 줄만 뺀다(업종 하나에 요청 ~180), 목업만 켬
 
 
-def sector_moves(stocks, lists, closes_of, basis):
-    """기사 한국 종목의 큰 업종(종목 모아보기 `s`)마다 같은 업종 다른 종목들의 같은 날 단순 평균 등락 → [{name, chg_pct, n, tickers}].
+def sector_moves(stocks, lists, closes_of, bases):
+    """기사 종목의 큰 업종(종목 모아보기 `s`)마다 같은 시장 · 같은 업종 다른 종목들의 같은 날 단순 평균 등락 → [{mk, name, chg_pct, n, tickers}].
+    bases = {"kr": 한국 기준일, "us": 미국 기준일(미국 날짜)}. 한국 · 미국 같은 규칙(미국도 업종 ETF 대신 목록 종목 평균 — 화면 · 계산을 하나로).
     새 수집 없음: 목록 기준일(_d)이 같은 날이면 목록 등락(r) — 다르면 업종 줄을 뺀다(SECTOR_FETCH 목업만 일봉으로). 세부 업종은 종목이 적어(택배 · 물류 = 1) 큰 업종만."""
-    if not basis:
-        return []
     out, done = [], set()
     for x in stocks:
-        if x.get("mk") != "kr" or x.get("why") != "기사":
+        mk = x.get("mk")
+        basis = bases.get(mk)
+        if not basis or x.get("why") != "기사":
             continue
         sec = (lists.get(x["ticker"]) or {}).get("s")
-        if not sec or sec in done:
+        if not sec or (mk, sec) in done:
             continue
-        done.add(sec)
+        done.add((mk, sec))
         own = {y["ticker"] for y in stocks}
         vals = []
         for t, r in lists.items():
-            if r.get("mk") != "kr" or r.get("s") != sec or t in own:
+            if r.get("mk") != mk or r.get("s") != sec or t in own:
                 continue
             if (r.get("d") or r.get("_d")) == basis and r.get("r") is not None:   # 줄마다 시세 날짜(d), 없으면 목록 기준일
                 vals.append(r["r"])
                 continue
             if not SECTOR_FETCH:
                 continue
-            cl = closes_of(kr_symbol(t))
+            cl = closes_of(kr_symbol(t) if mk == "kr" else t)
             m = _move(cl, basis) if cl else None
             if m and m["day"] == basis:
                 vals.append(m["chg"])
         if len(vals) >= SECTOR_MIN:
-            out.append({"name": sec, "chg_pct": round(statistics.mean(vals), 2), "n": len(vals), "tickers": [y["ticker"] for y in stocks if (lists.get(y["ticker"]) or {}).get("s") == sec]})
+            out.append({"mk": mk, "name": sec, "chg_pct": round(statistics.mean(vals), 2), "n": len(vals),
+                        "tickers": [y["ticker"] for y in stocks if y.get("mk") == mk and (lists.get(y["ticker"]) or {}).get("s") == sec]})
     return out
 
 
-def sector_row(sec, first):
+def sector_row(sec, first, both=False):
     """업종 줄 — 종목 줄과 같은 줄 높이 · 오른쪽 증감. 왼쪽 = 업종 그림(기본형 회색 원, 로고와 같은 크기) · `산업재 업종` 굵게 · 아래 회색 `다른 종목 n개 평균`."""
     v = sec["chg_pct"]
     left = (f'<span style="display:flex;align-items:flex-start;min-width:0;flex:1 1 auto;margin-top:4.5px;">'
             f'<span style="flex:none;display:flex;align-items:center;margin-right:{SR.LOGO_GAP}px;">{dk.soft_icon(dk.sector_icon_name(sec["name"]) or "bars", size=SR.LOGO_Z)}</span>'
             f'<span style="min-width:0;flex:1 1 auto;margin-top:5.5px;"><span style="display:block;font-size:16px;line-height:24px;white-space:nowrap;">'
             f'<span style="font-weight:700;color:#111;">{dk.esc(sec["name"])} 업종</span></span>'
-            f'<span style="display:block;margin-top:6px;font-size:{dk.TINY};line-height:{dk.LH_TINY};color:#6B7280;">같은 업종 다른 종목 {sec["n"]}개 평균</span></span></span>')
+            f'<span style="display:block;margin-top:6px;font-size:{dk.TINY};line-height:{dk.LH_TINY};color:#6B7280;">같은 업종 다른 {("미국 " if sec.get("mk") == "us" else "한국 ") if both else ""}종목 {sec["n"]}개 평균</span></span></span>')
     right = (f'<span style="flex:none;display:flex;flex-direction:column;align-items:flex-end;white-space:nowrap;margin-top:10px;">'
              f'<span style="font-size:16px;line-height:24px;">{SR.chg(v)}</span></span>')
     sep = "" if first else "border-top:1px solid #E2E8F0;"
@@ -370,25 +372,27 @@ def market_section(market, lists, ink):
         inner = _idx_card(idx + us_idx) if market.get("market_wide") else ""
     else:
         inner = _idx_card(idx + us_idx)   # 비교 기준 지수 — 미국 두 칸은 미국 종목이 있을 때만
-    secs = {s["name"]: s for s in market.get("sectors") or []} if RELATED_FILTER else {}
+    secs = {(s.get("mk", "kr"), s["name"]): s for s in market.get("sectors") or []} if RELATED_FILTER else {}
+    both = len({x.get("mk") for x in stocks}) > 1   # 한국 · 미국 종목이 같이 나오면 업종 줄 작은 글씨에 시장 이름(`같은 업종 다른 미국 종목`)
     if stocks:
         rows = []
         for i, x in enumerate(stocks):
             line = _cmp_line(x)   # 비교 줄 = 이름 바로 아래(왼쪽 칸 안), 이름과 간격 6 고정
-            sec = secs.get((lists.get(x["ticker"]) or {}).get("s")) if x.get("why") == "기사" else None
+            sec = secs.get((x.get("mk"), (lists.get(x["ticker"]) or {}).get("s"))) if x.get("why") == "기사" else None
             if sec and line:   # 업종 비교를 코스피 비교 바로 아래 줄로
                 line = line[:1] + [SR.cmp_bits(x["chg_pct"], f'{sec["name"]} 업종', sec["chg_pct"])[0]] + line[1:]
             r = SR.stock_row(x, lists.get(x["ticker"]), "am" if x.get("mk") == "us" else "pm", i in (0, STOCKS_SHOWN), inline_sub=True, small=True,
                              below="<br>".join(dk.esc(y) for y in line) if line else "")   # 미국 = 달러 · 티커 · 업종
             rows.append(r)
-        if secs:   # 업종 줄 = 펼친 종목(STOCKS_SHOWN) 바로 아래 — 접히지 않는다. 펼친 종목에 없는 업종(셋째 종목부터)은 접힌 칸 그 종목 아래
-            top = [s for s in secs.values() if any(t in [x["ticker"] for x in stocks[:STOCKS_SHOWN]] for t in s["tickers"])]
-            later = [s for s in secs.values() if s not in top]
-            pos = {s_["name"]: max(i for i, x in enumerate(stocks) if x["ticker"] in s_["tickers"]) + 1 for s_ in later}
-            for s_ in sorted(later, key=lambda z: -pos[z["name"]]):   # 뒤에서부터 끼워 앞 자리가 밀리지 않게
-                rows.insert(pos[s_["name"]], sector_row(s_, False))
-            rows[STOCKS_SHOWN:STOCKS_SHOWN] = [sector_row(s_, False) for s_ in top]
-            shown_n = min(len(rows), STOCKS_SHOWN) + len(top)
+        if secs:   # 업종 줄 = 그 업종 기사 종목 바로 아래. 펼친 종목(STOCKS_SHOWN) 안이면 펼친 칸에(접히지 않음), 셋째 종목부터면 접힌 칸 그 종목 아래
+            def _pos(s_):   # 펼친 종목 안에 그 업종 기사 종목이 있으면 그 안 마지막 종목 아래, 없으면 마지막 종목 아래
+                hit = [i for i, x in enumerate(stocks) if x["ticker"] in s_["tickers"] and x.get("why") == "기사"]
+                return max([i for i in hit if i < STOCKS_SHOWN] or hit) + 1
+            pos = {id(s_): _pos(s_) for s_ in secs.values()}
+            top = [s_ for s_ in secs.values() if pos[id(s_)] <= STOCKS_SHOWN]
+            for s_ in sorted(secs.values(), key=lambda z: -pos[id(z)]):   # 뒤에서부터 끼워 앞 자리가 밀리지 않게
+                rows.insert(pos[id(s_)], sector_row(s_, False, both))
+            shown_n = min(len(stocks), STOCKS_SHOWN) + len(top)
         else:
             shown_n = STOCKS_SHOWN
         if len(rows) > shown_n:   # 전부 싣고 접기 — 버튼은 카드 안 맨 아래 줄(dk.fold_card, `관련 종목 n개 더 보기 ⌄`)

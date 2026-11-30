@@ -285,7 +285,9 @@ def cmp_bits(chg, base, base_chg, usual=None):
     """종목 이름 아래 회색 비교 줄(헌법 제1조) — Newfact 뉴스 · 시황 같이 씀. `코스피보다 0.32%p 더 상승` · `평소 하루 움직임(1.6%)의 1.4배`.
     base = 비교 지수 이름(한국 = 코스피, 미국 = S&P 500), usual = 직전 60거래일 하루 등락률 절댓값 중앙값(없으면 둘째 줄 없음). 줄마다 한 비교."""
     bits = []
-    wa = base + ("과" if base.endswith("500") else "와")   # S&P 500(오백)과 · 코스피와
+    last = base[-1:]
+    jong = "가" <= last <= "힣" and (ord(last) - 0xAC00) % 28 > 0   # 마지막 글자 받침
+    wa = base + ("과" if base.endswith("500") or jong else "와")   # S&P 500(오백)과 · 코스피와 · 산업재 업종과(받침)
     if chg is not None and base_chg is not None:
         v = round(chg - base_chg, 2)
         if abs(v) < 0.005:
