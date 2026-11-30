@@ -434,6 +434,24 @@ def board_rules():
             + '<style>.post-shell .post-nav,.post-shell.ends-text .post-nav{border-bottom:0 !important;}</style></div>')
 
 
+def terms():
+    """이용약관 초안(11-30) — 글 = terms_text.TERMS, 모양 = 토론 운영 원칙과 같게. 발행 전: PAGES 에 넣지 않고 목업(mock_terms.html)만."""
+    from terms_text import TERMS, TERMS_EFFECTIVE  # noqa: E402
+    esc = html.escape
+    H2 = "margin:28px 0 8px !important;padding:0 !important;border:0 !important;font-weight:700;color:#111;"
+    UL_ = "margin:0;padding:0 0 0 5px;list-style:none;"
+    LI = "display:flex;align-items:flex-start;gap:7px;margin:0 0 11px;padding-left:7px;font-size:16px;line-height:26px;color:#333;list-style:none;"
+    DOT = '<span style="flex:none;width:3px;height:3px;margin-top:11px;border-radius:50%;background:#111;"></span>'
+    A = "color:#7C3AED;text-decoration:none;"
+    fill = lambda t: (esc(t).replace("{mail}", mail()).replace("{rules}", f'<a href="/p/board-rules.html" style="{A}">토론 운영 원칙</a>')
+                      .replace("{privacy}", f'<a href="/p/privacy.html" style="{A}">개인정보처리방침</a>'))
+    out = "".join(f'<h2 style="{H2}">{esc(h)}</h2><ul style="{UL_}">'
+                  + "".join(f'<li style="{LI}">{DOT}<span style="flex:1;min-width:0;">{fill(t)}</span></li>' for t in items) + "</ul>"
+                  for h, items, _sub in TERMS)
+    out += f'<p style="margin:28px 0 0 12px;font-size:13px;line-height:19px;color:#6B7280;">시행일 : {esc(TERMS_EFFECTIVE) if TERMS_EFFECTIVE else "발행하는 날 정합니다"}</p>'
+    return ('<div data-design="2" style="font-family:var(--report-font);">' + out + NO_TOP_LINE + '</div>')
+
+
 def comment_page():
     """댓글 보기 · 글 화면(/p/comment.html?k=자리[&c=글]) — 본문은 빈 자리 하나, 그리는 것은 board.js(board.newfact.app/ui).
     자리 없이 열리면(검색 등) board.js 가 홈으로 보낸다. 주소마다 내용이 달라 검색 노출은 테마가 막는다(noindex)."""
@@ -482,6 +500,7 @@ def main():
     tpl = f"<template data-nf-logo>{svg.group(0)}</template>" if svg else ""   # 목업엔 머리 줄 로고가 없어 본문 틀로(뉴스 글 목업과 같음)
     if not PRIVACY_BOARD:   # 새 댓글 판 방침 — 여는 날 전 확인용
         print(f"[개인정보처리방침 새 댓글 판] → {dk.write_mock(privacy(board=True), os.path.join(OUT, 'mock_privacy-board.html'), '개인정보처리방침')}")
+    print(f"[이용약관 초안] → {dk.write_mock(terms(), os.path.join(OUT, 'mock_terms.html'), '이용약관')}")   # 발행 전 — 확인용
     for key, title, fn in PAGES:
         path = dk.write_mock(fn() + (tpl if key == "about" else ""), os.path.join(OUT, f"mock_{key}.html"), title)
         print(f"[{title}] → {path}")

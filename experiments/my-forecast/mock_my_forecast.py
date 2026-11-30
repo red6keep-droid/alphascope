@@ -636,8 +636,8 @@ JOIN_CSS = """<style>
 def join_page():
     """가입 동의 — 구글 로그인 뒤 처음 온 사람에게 한 번만(별명 + 동의 셋). 댓글 · 전망 시나리오 공통 · 공개 전 법 검토 대상(기획 7절).
     저장하는 것 = 회원 구분값(구글이 준 계정 번호) · 별명 · 프로필 그림 고른 것 · 소개 글 · 가입한 때 · 쓴 글과 전망 · 제재 기록. 이메일은 우리 서버에 두지 않음(infra/board schema.sql users)."""
-    items = [("이용약관에 동의합니다", "보기", "#"),
-             ("개인정보 수집 · 이용에 동의합니다", "보기", "#"),
+    items = [("이용약관에 동의합니다", "보기", "../../site-pages/output/mock_terms.html"),   # 초안 = site-pages/terms_text.py
+             ("개인정보 수집 · 이용에 동의합니다", "보기", "../../site-pages/output/mock_privacy-board.html"),
              ("만 14세 이상입니다", "", "")]
     lis = "".join(f'<li><label><input type="checkbox" data-need><span>{esc(t)}</span><span class="mf-j-need">(필수)</span></label>'
                   + (f'<a href="{h}">{esc(a)}</a>' if a else "") + '</li>' for t, a, h in items)
