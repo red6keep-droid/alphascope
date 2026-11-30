@@ -163,7 +163,7 @@ class Day:
             lines.append(f"이 댓글이 달리는 종목: {stock['n']} — 오늘 {rough(stock['r'])}"
                          + (f", 1년 최고가보다 {abs(int(h))}%쯤 아래(최고가 근처에 산 사람들은 아직 본전이 멂)" if pw and h <= -10 else ""))
             if pw and h <= -10:   # 부르는 말은 재미있게 — 꼴을 돌려 먼저 보여 줘서 캐릭터마다 다른 말로
-                forms = [f"{pw}에 사신 분들", f"{pw}에 결정하신 모든 분들", f"{pw}만 바라보시는 분들", f"{pw}가 다시 오기를 비는 분들", f"{pw}라는 숫자를 좋아하시는 분들"]
+                forms = [f"{pw}에 사신 분들", f"{pw}에 결정하신 모든 분들", f"{pw}만 바라보시는 분들", f"{pw}가 다시 오기를 비는 분들", f"{pw}라는 숫자를 좋아하시는 분들", f"꿈에 {pw}가 보이는 분들"]
                 if h <= -40:   # 심하게 물린 종목만 — 덜 빠진 종목엔 지나친 말
                     forms.append(f"{pw}가 제일 싫은 숫자인 분들")
                 forms = forms[who % len(forms):] + forms[:who % len(forms)]
