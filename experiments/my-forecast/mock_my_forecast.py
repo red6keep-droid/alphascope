@@ -519,9 +519,19 @@ def mid_card(rows, left=None, short=False):
     return out
 
 
+def cheer_bubble(line1, line2):
+    """상승이 + 말풍선 — 강좌 말풍선과 같은 주황 톤(#FFF4DC / #92400E). 둘째 줄 = 시나리오 말 한마디(11-30 사용자: 상투적인 `힘내세요` 말고)."""
+    up = "../../course/chars/c_up_walk.webp"   # 가방 메고 걸어가는 상승이 = 데뷔를 향해 가는 중
+    return (f'<div style="display:flex;align-items:center;gap:10px;margin:14px 0 2px;">'
+            f'<img src="{up}" alt="상승이" width="56" height="56" style="flex:none;display:block;width:56px;height:56px;">'
+            f'<div style="position:relative;flex:1;min-width:0;padding:10px 14px;border-radius:12px;background:#FFF4DC;color:#92400E;font-size:16px;line-height:24px;">'
+            f'<span style="position:absolute;left:-6px;top:50%;margin-top:-6px;width:12px;height:12px;background:#FFF4DC;transform:rotate(45deg);"></span>'
+            f'<span style="position:relative;display:block;color:#111;">{line1}</span><span style="position:relative;display:block;font-weight:700;">{line2}</span></div></div>')
+
+
 def icon_title(glyph, t):
     """아이콘 소제목 — 기본형 아이콘(회색 원 22, 글자와 6) + 18px 굵게(11-30 사용자: 카드 문장 `신인 작가까지 …` 과 같은 크기)."""
-    return (f'<div data-sub="1" style="display:flex;align-items:center;gap:6px;margin:24px 0 10px;padding-left:{dk.ALIGN_PX}px;'
+    return (f'<div data-sub="1" style="display:flex;align-items:center;gap:6px;margin:54px 0 10px;padding-left:{dk.ALIGN_PX}px;'
             f'font-size:18px;line-height:28px;font-weight:700;color:#111;">{dk.soft_icon(glyph)}<span>{esc(t)}</span></div>')
 
 
@@ -554,8 +564,8 @@ def grade_page():
     gauge = cards.range_gauge(0, nxt, score / nxt * 100, 0, lambda v: f"{v}점", "", f"{GRADES[g + 1]}까지", f"현재 {score}점", f"{score}점",
                               ends_text=(f"@@E0@@{GRADES[g]} 0점", f"{GRADES[g + 1]} {nxt}점@@E1@@"))
     me_card = cards.question_card("@@AV@@내 현재 상태는?", f"@@GA@@{GRADES[g]}", "neutral", "#111",
-                                  [(bare_gauge(gauge), "html"), (f"{GRADES[g + 1]}까지 {V(f'{nxt - score}점')} 남았습니다.", "rich")], fold=False)
-    me_card = me_card.replace("background:#F8FAFC;border:1px solid #E2E8F0;", "background:#fff;border:1px solid #E2E8F0;", 1)   # 11-30 사용자: 회색 말고 흰 바탕
+                                  [(bare_gauge(gauge), "html"), (cheer_bubble(f"{GRADES[g + 1]}까지 {V(f'{nxt - score}점')} 남았습니다.", f"{GRADES[g + 1]} 데뷔가 코앞입니다!"), "html")], fold=False)
+    me_card = me_card.replace("background:#F8FAFC;border:1px solid #E2E8F0;", "background:#fff;border:1px solid #CBD5E1;", 1)   # 11-30 사용자: 회색 말고 흰 바탕 · 테두리 진하게(#CBD5E1 = 외곽선 라벨 · 0 기준선 회색)
     # 답(라벨 이름)은 한 줄로 — 질문 칸이 줄고 답 칸이 글자만큼 (320 폭 `작가 지망 / 생` 막음)
     me_card = me_card.replace("flex:0 0 65%;max-width:65%;min-width:0;", "flex:1 1 auto;min-width:0;", 1).replace("flex:1 1 0;min-width:0;text-align:right;white-space:normal;", "flex:none;text-align:right;white-space:nowrap;", 1)
     av = f'<img src="{AV}{mc.ME_AVA}.webp" alt="" width="30" height="30" style="display:inline-block;width:30px;height:30px;border-radius:50%;flex:none;">'
@@ -565,8 +575,9 @@ def grade_page():
                               f'<span style="display:flex;align-items:flex-start;gap:8px;">{av}<span>내 현재 <span style="white-space:nowrap;">상태는?</span></span></span>')
     me_card = (me_card.replace("@@AV@@", av).replace("@@GA@@", f'<span style="display:inline-flex;vertical-align:-5px;margin-right:6px;">{icon(g, 22)}</span>')
                .replace("@@E0@@", tag(g, "right")).replace("@@E1@@", tag(g + 1, "left")))
-    ex1 = mid_card([("과거 자주 있었던 사실을 맞히면", V("3점"), "지난 10년 동안 10번 중 7번은 그렇게 된 전망"),
-                    ("확률이 낮은 사건을 맞히면", V("8점"), "지난 10년 동안 10번 중 2번만 그렇게 된 전망")], short=True)   # 값이 짧아 이름 칸 75%(가이드라인 7-4)
+    # 점수 = 기본 1점 + 더 받는 점수(9 − n) = 10 − n (3-6절) — 10번 중 9번 있던 사실은 기본 1점만, 한 번 드물어질 때마다 1점씩 더
+    ex1 = mid_card([("과거 자주 있었던 사실을 맞히면", V("3점"), "지난 10년 10번 중 7번 · 기본 1점 + 2점"),
+                    ("과거 드물었던 사실을 맞히면", V("8점"), "지난 10년 10번 중 2번 · 기본 1점 + 7점")], short=True)   # 값이 짧아 이름 칸 75%(가이드라인 7-4)
     # 전문 다큐 감독부터 = 운으로 기대되는 건수보다 몇 건 더 맞혔나(3-6절). 200건 예 = 과거 기록 평균 0.55 → 기대 110건, 흥행 감독 선 +21건
     ex2 = mid_card([("과거 기록대로라면 맞았을 건수", V("110건"), "전망 200건 각각의 `10번 중 n번`을 더한 값"),
                     ("흥행 감독이 되려면 맞혀야 할 건수", V("131건"), "110건보다 21건 더")], short=True)
@@ -580,7 +591,7 @@ def grade_page():
             '상상으로 쓴 이야기가 실제로 맞아 가면 사실의 기록, 다큐가 됩니다. 더 많이 맞히면 많은 사람이 찾는 영화가 됩니다. 그래서 라벨 이름이 작가에서 다큐 감독, 흥행 감독으로 올라갑니다.</p>'
             + me_card
             + icon_title("target", "점수 받는 법")
-            + body_p("전망이 맞으면 기본 1점을 받습니다. 지난 기록에서 확률이 낮았던 사건을 맞힐수록 점수를 더 받습니다.") + ex1
+            + body_p("전망이 맞으면 기본 1점을 받습니다. 여기에 과거 기록에서 드물었던 사실일수록 점수를 더 받습니다. 지난 10년 10번 중 9번 있던 사실은 기본 1점만, 그보다 한 번 드물 때마다 1점씩 더 받습니다.") + ex1
             + dk.align_titles(dk.sub_label("라벨 8단계")) + ladder
             + dk.align_titles(dk.sub_label("전문 다큐 감독이 빨리 되는 방법"))
             + body_p("전망마다 과거 기록으로 본 확률이 있습니다. 10번 중 5번 있던 일을 10번 적으면, 아무렇게나 적어도 5번쯤은 맞습니다. "
