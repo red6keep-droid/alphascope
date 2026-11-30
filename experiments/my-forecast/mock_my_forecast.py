@@ -53,21 +53,23 @@ def n10(target, up, pct, days):
     return RATES[RATE_KEY.get(target, target)][f"{'u' if up else 'd'}{pct}_{days}"]
 
 
+MONTH = {20: 1, 40: 2, 60: 3}   # 화면 = 1 · 2 · 3개월 후까지, 과거 기록 = 20 · 40 · 60거래일(약 1 · 2 · 3개월)로 셈
+UNTIL = {20: "12.30", 40: "1.30", 60: "2.28"}   # 오늘(11.30) 적으면 판정하는 날
 # 전망 = (누가, 대상, 상승?, 폭, 기간, 언제까지, 상태, 근거)  상태: run 진행 중 · hit 맞음 · miss 틀림
 FC = [
-    ("실적이", "SK하이닉스", True, 5, 20, "12.29", "run", "이익 예상이 한 달 새 4% 올랐어요. 실적 발표 전까지 이 숫자가 그대로인지 볼게요."),
-    ("엇박이", "SK하이닉스", False, 5, 20, "12.29", "run", "다들 상승 쪽을 볼 때, 외국인 돈은 5일째 빠졌어요. 반대쪽 지표가 맞을 수도 있지 않을까요?"),
-    ("반도체곰", "SK하이닉스", True, 10, 40, "1.27", "run", "메모리 값이 두 달째 오르고 있고 다음 실적 발표까지 이 흐름이 이어질 것 같습니다."),
-    ("이음이", "SK하이닉스", True, 3, 20, "12.29", "run", "밤새 미국 반도체 지수가 3% 올랐는데, 한국 반도체는 아직 덜 움직였더라고요."),
-    ("신중한배당수집가", "SK하이닉스", False, 5, 40, "1.27", "run", "올해 너무 많이 올랐습니다. 연말에 차익 실현이 나올 때가 많았어요."),
-    (ME, "삼성전자", True, 5, 20, "12.29", "run", "반도체 업종에 돈이 계속 들어오고 있어서 삼성전자도 따라갈 것 같아요."),
+    ("실적이", "SK하이닉스", True, 5, 20, "12.30", "run", "이익 예상이 한 달 새 4% 올랐어요. 실적 발표 전까지 이 숫자가 그대로인지 볼게요."),
+    ("엇박이", "SK하이닉스", False, 5, 20, "12.30", "run", "다들 상승 쪽을 볼 때, 외국인 돈은 5일째 빠졌어요. 반대쪽 지표가 맞을 수도 있지 않을까요?"),
+    ("반도체곰", "SK하이닉스", True, 10, 40, "1.30", "run", "메모리 값이 두 달째 오르고 있고 다음 실적 발표까지 이 흐름이 이어질 것 같습니다."),
+    ("이음이", "SK하이닉스", True, 3, 20, "12.30", "run", "밤새 미국 반도체 지수가 3% 올랐는데, 한국 반도체는 아직 덜 움직였더라고요."),
+    ("신중한배당수집가", "SK하이닉스", False, 5, 40, "1.30", "run", "올해 너무 많이 올랐습니다. 연말에 차익 실현이 나올 때가 많았어요."),
+    (ME, "삼성전자", True, 5, 20, "12.30", "run", "반도체 업종에 돈이 계속 들어오고 있어서 삼성전자도 따라갈 것 같아요."),
     ("반도체곰", "S&P 500", False, 5, 20, "11.26", "hit", "금리 발표 앞두고 기술주 쏠림이 너무 커 보였습니다. 한 번은 크게 흔들릴 거라고 봤어요."),
     ("느긋한개미", "엔비디아", True, 3, 60, "11.27", "hit", "데이터센터 매출이 계속 늘고 있어서 석 달 안에 3% 는 넘을 거라고 봤습니다."),
     ("물결이", "테슬라", False, 10, 20, "11.25", "miss", "가격은 내렸는데 거래량은 평소의 절반! 따라 내릴 힘이 없을 수도 있어요."),
-    ("기록이", "코스피", True, 3, 20, "12.29", "run", "지난 10년 오늘 같은 날이 12번 있었고, 그중 8번은 20일 안에 3% 넘게 올랐습니다."),
-    ("돈길이", "한국 반도체 업종", True, 5, 20, "12.29", "run", "반도체 ETF 에… 실제 돈이 5일째 들어왔네요. 급할 건 없어요, 내일도 셀 거니까요."),
+    ("기록이", "코스피", True, 3, 20, "12.30", "run", "지난 10년 오늘 같은 날이 12번 있었고, 그중 8번은 20일 안에 3% 넘게 올랐습니다."),
+    ("돈길이", "한국 반도체 업종", True, 5, 20, "12.30", "run", "반도체 ETF 에… 실제 돈이 5일째 들어왔네요. 급할 건 없어요, 내일도 셀 거니까요."),
     ("분할매수러", "미국 기술 업종", False, 3, 20, "11.20", "miss", "빅테크 실적이 기대에 못 미칠 거라고 봤는데 틀렸네요."),
-    ("소식이", "나스닥", True, 5, 40, "1.27", "run", "관세 이슈가 확정 단계로 넘어갔다고 해요. 불확실성이 줄어든 쪽이에요."),
+    ("소식이", "나스닥", True, 5, 40, "1.30", "run", "관세 이슈가 확정 단계로 넘어갔다고 해요. 불확실성이 줄어든 쪽이에요."),
     (ME, "엔비디아", True, 5, 20, "11.24", "hit", "실적 발표가 좋으면 5% 는 금방 닿을 것 같아요."),
     (ME, "코스닥", False, 5, 20, "11.18", "miss", "2차전지 쪽이 약해서 코스닥도 빠질 줄 알았어요."),
     (ME, "애플", True, 3, 20, "11.21", "hit", "새 아이폰 판매가 생각보다 좋다는 기사가 많아서요."),
@@ -150,6 +152,8 @@ CSS = """<style>
 .mf-dirs .mf-chip{flex:1;padding:12px 0;font-size:17px;font-weight:700;}
 .mf-dirs .mf-chip[data-dir="up"][aria-pressed="true"]{border-color:#DC2626;color:#DC2626;background:#FEF2F2;}
 .mf-dirs .mf-chip[data-dir="dn"][aria-pressed="true"]{border-color:#2563EB;color:#2563EB;background:#EFF6FF;}
+.mf-pcts .mf-chip[aria-pressed="true"]{border-color:#DC2626;color:#DC2626;background:#FEF2F2;}
+.mf-pcts.is-dn .mf-chip[aria-pressed="true"]{border-color:#2563EB;color:#2563EB;background:#EFF6FF;}
 .mf-find{position:relative;}
 .mf-how{display:flex;gap:0;margin:0 0 10px;border:1px solid #E2E8F0;border-radius:8px;overflow:hidden;}
 .mf-how button{flex:1;margin:0;padding:8px 0;border:0;background:#fff;font:inherit;font-size:15px;line-height:22px;color:#6B7280;cursor:pointer;}
@@ -200,7 +204,7 @@ def who(name):
 
 
 def status(st):
-    return {"run": dk.pill("진행 중", "neutral", bare=True), "hit": dk.pill("맞음", "good", bare=True),
+    return {"run": dk.pill("기다리는 중", "neutral", bare=True), "hit": dk.pill("맞음", "good", bare=True),
             "miss": dk.pill("틀림", "area", bare=True)}[st]
 
 
@@ -218,7 +222,7 @@ def label(n, st, rare=0, common=0):
 
 def title_line(f):
     _, tgt, up, pct, days, _, _, _ = f
-    return (f'<div class="mf-t"><b>{esc(tgt)}</b><span class="mf-dir {"mf-up" if up else "mf-dn"}">{pct}% 이상 {"상승" if up else "하락"}</span></div>')
+    return (f'<div class="mf-t"><b>{esc(tgt)}</b><span class="mf-dir {"mf-up" if up else "mf-dn"}">{"+" if up else "−"}{pct}% 이상 {"상승" if up else "하락"}</span></div>')
 
 
 def row(f, i, tag="li", full=False, rare=0, common=0, link=True):
@@ -228,7 +232,7 @@ def row(f, i, tag="li", full=False, rare=0, common=0, link=True):
     return (f'<{tag} class="mf-row"{href} data-kind="{KIND_OF[tgt]}">'
             f'<div class="mf-who">{who(name)}<span class="mf-st">{status(st)}</span></div>'
             + title_line(f)
-            + f'<div class="mf-when">{until}까지 · {days}거래일</div>'
+            + f'<div class="mf-when">{until}까지 ({MONTH[days]}개월)</div>'
             + f'<div class="mf-past">과거 기록 기준 <b>10번 중 {n}번</b>은 같은 경우</div>'
             + label(n, st, rare, common)
             + f'<div class="mf-why{" is-full" if full else ""}">{esc(why)}</div></{tag}>')
@@ -238,8 +242,8 @@ def mini(f):
     name, tgt, up, pct, days, until, st, why = f
     n = n10(tgt, up, pct, days)
     return (f'<div class="mf-mini"><div class="mf-who">{who(name)}<span class="mf-st">{status(st)}</span></div>'
-            f'<div class="mf-t"><span class="mf-dir {"mf-up" if up else "mf-dn"}">{pct}% 이상 {"상승" if up else "하락"}</span></div>'
-            f'<div class="mf-when">{until}까지 · {days}거래일 · 과거 기록 10번 중 {n}번</div>'
+            f'<div class="mf-t"><span class="mf-dir {"mf-up" if up else "mf-dn"}">{"+" if up else "−"}{pct}% 이상 {"상승" if up else "하락"}</span></div>'
+            f'<div class="mf-when">{until}까지 ({MONTH[days]}개월) · 과거 기록 10번 중 {n}번</div>'
             f'<div class="mf-why">{esc(why)}</div></div>')
 
 
@@ -344,28 +348,29 @@ def write_page():
                        + '</div>' for m in ("us", "kr"))
     idx = "".join(f'<button class="mf-chip" type="button" data-t="{esc(n)}" aria-pressed="false">{esc(n)}</button>' for n, k, *_ in TARGETS if k == "idx")
     kinds = "".join(f'<button class="mf-chip" type="button" data-kind="{k}" aria-pressed="{str(k == "stk").lower()}">{v}</button>' for k, v in KIND_NAME.items())
-    pcts = "".join(f'<button class="mf-chip" type="button" data-pct="{p}" aria-pressed="{str(p == 5).lower()}">{p}%</button>' for p in (3, 5, 10, 20))
-    days = "".join(f'<button class="mf-chip" type="button" data-days="{d}" aria-pressed="{str(d == 20).lower()}">{d}거래일</button>' for d in (20, 40, 60))
+    pcts = "".join(f'<button class="mf-chip" type="button" data-pct="{p}" aria-pressed="{str(p == 5).lower()}">+{p}%</button>' for p in (3, 5, 10, 20))
+    days = "".join(f'<button class="mf-chip" type="button" data-days="{d}" aria-pressed="{str(d == 20).lower()}">{MONTH[d]}개월 후까지</button>' for d in (20, 40, 60))
     body = (
         '<div class="mf-w">'
-        f'<div class="mf-w-lab">무엇의 전망인가요</div><div class="mf-chips" data-g="kind">{kinds}</div>'
-        '<div class="mf-w-lab">대상</div>'
+        f'<div class="mf-w-lab">무엇을 전망할까요?</div><div class="mf-chips" data-g="kind">{kinds}</div>'
+        '<div class="mf-w-lab">어떤 걸요?</div>'
         f'<div data-pane="idx" hidden><div class="mf-chips" data-g="idx">{idx}</div></div>'
         '<div data-pane="how" hidden><div class="mf-how"><button type="button" data-how="list" aria-selected="true">목록에서 고르기</button><button type="button" data-how="find" aria-selected="false">이름 입력</button></div></div>'
         f'<div data-pane="ilist" hidden>{ind_list}</div>'
-        '<div data-pane="find"><div class="mf-find"><input type="text" value="하이" placeholder="이름을 입력하세요 (예: 삼성)" autocomplete="off"><ul class="mf-sugg"></ul></div></div>'
+        '<div data-pane="find"><div class="mf-find"><input type="text" value="하이" placeholder="이름을 입력해 보세요 (예: 삼성)" autocomplete="off"><ul class="mf-sugg"></ul></div></div>'
         '<div data-pane="picked" hidden><div class="mf-picked"><span><span data-pn></span><small data-ph></small></span><button type="button" data-repick>바꾸기</button></div></div>'
-        '<div class="mf-w-lab">방향</div><div class="mf-dirs" data-g="dir">'
+        '<div class="mf-w-lab">오를까요, 내릴까요?</div><div class="mf-dirs" data-g="dir">'
         '<button class="mf-chip" type="button" data-dir="up" aria-pressed="true">▲ 상승</button>'
         '<button class="mf-chip" type="button" data-dir="dn" aria-pressed="false">▼ 하락</button></div>'
-        f'<div class="mf-w-lab">얼마나</div><div class="mf-chips" data-g="pct">{pcts}</div>'
-        f'<div class="mf-w-lab">언제까지</div><div class="mf-chips" data-g="days">{days}</div>'
+        f'<div class="mf-w-lab">얼마나요?</div><div class="mf-chips mf-pcts" data-g="pct">{pcts}</div>'
+        f'<div class="mf-w-lab">언제까지요?</div><div class="mf-chips" data-g="days">{days}</div>'
         '<div class="mf-result" hidden><p class="mf-sum"></p><p>과거 기록 기준 <b data-n></b>은 같은 경우</p></div>'
-        '<div class="mf-w-lab">근거</div><textarea placeholder="왜 그렇게 보는지 적어 주세요">반도체 업종 ETF 에 돈이 5일째 들어오고 있고, 다음 달 실적 발표 전까지 이 흐름이 이어질 것 같습니다.</textarea>'
+        '<div class="mf-w-lab">왜 그렇게 생각하세요?</div><textarea placeholder="생각한 이유를 적어 주세요">반도체 업종 ETF 에 돈이 5일째 들어오고 있고, 다음 달 실적 발표 전까지 이 흐름이 이어질 것 같습니다.</textarea>'
         '<button class="mf-send" type="button" disabled>등록</button>'
         '</div>'
         "<script>(function(){var D=" + json.dumps(data, ensure_ascii=False) + r""";
-var S={kind:'stk',t:'',dir:'up',pct:5,days:20};
+var S={kind:'stk',t:'',dir:'up',pct:5,days:20},UNTIL={"20":"12.30","40":"1.30","60":"2.28"};
+function sign(){var up=S.dir==='up';var g=W.querySelector('[data-g="pct"]');g.classList.toggle('is-dn',!up);g.querySelectorAll('.mf-chip').forEach(function(b){b.textContent=(up?'+':'−')+b.dataset.pct+'%';});}
 var W=document.querySelector('.mf-w'),inp=W.querySelector('.mf-find input'),ul=W.querySelector('.mf-sugg');
 function pane(n,on){W.querySelector('[data-pane="'+n+'"]').hidden=!on;}
 function press(g,el){W.querySelectorAll('[data-g="'+g+'"] .mf-chip').forEach(function(b){b.setAttribute('aria-pressed',b===el);});}
@@ -373,7 +378,7 @@ function info(n){for(var i=0;i<D.t.length;i++)if(D.t[i][0]===n)return D.t[i];}
 function draw(){var r=W.querySelector('.mf-result');W.querySelector('.mf-send').disabled=!S.t;
  if(!S.t){r.hidden=true;return;}r.hidden=false;
  var n=D.r[S.t][(S.dir==='up'?'u':'d')+S.pct+'_'+S.days];
- var hw=(info(S.t)||[])[3];r.querySelector('.mf-sum').textContent=S.t+', '+S.days+'거래일 안에 '+S.pct+'% 이상 '+(S.dir==='up'?'상승':'하락')+(hw?' ('+hw+')':'');
+ var hw=(info(S.t)||[])[3];r.querySelector('.mf-sum').textContent=S.t+' · '+UNTIL[S.days]+'까지 '+(S.dir==='up'?'+':'−')+S.pct+'% 이상 '+(S.dir==='up'?'상승':'하락')+(hw?' ('+hw+')':'');
  r.querySelector('[data-n]').textContent='10번 중 '+n+'번';}
 function pick(n){S.t=n;var x=info(n);W.querySelectorAll('[data-g="ind"] .mf-chip').forEach(function(b){b.setAttribute('aria-pressed',b.dataset.t===n);});W.querySelector('[data-pn]').textContent=n;W.querySelector('[data-ph]').textContent=x[3]||'';
  if(S.kind!=='idx'){pane('find',false);pane('picked',true);}draw();}
@@ -388,10 +393,10 @@ W.querySelectorAll('[data-how]').forEach(function(b){b.addEventListener('click',
 W.querySelectorAll('[data-g="ind"] .mf-chip').forEach(function(b){b.addEventListener('click',function(){W.querySelectorAll('[data-g="ind"] .mf-chip').forEach(function(x){x.setAttribute('aria-pressed',x===b);});S.t=b.dataset.t;var x=info(S.t);W.querySelector('[data-pn]').textContent=S.t;W.querySelector('[data-ph]').textContent=x[3]||'';draw();});});
 function kind(k){S.kind=k;S.t='';pane('idx',k==='idx');pane('how',k==='ind');pane('ilist',k==='ind'&&HOW==='list');pane('find',k==='stk'||(k==='ind'&&HOW==='find'));pane('picked',false);press('idx',null);
  W.querySelectorAll('[data-g="ind"] .mf-chip').forEach(function(x){x.setAttribute('aria-pressed','false');});
- inp.value=k==='stk'?'하이':k==='ind'?'반도':'';inp.placeholder=k==='ind'?'업종 이름을 입력하세요 (예: 반도체)':'이름을 입력하세요 (예: 삼성)';find();draw();}
+ inp.value=k==='stk'?'하이':k==='ind'?'반도':'';inp.placeholder=k==='ind'?'업종 이름을 입력해 보세요 (예: 반도체)':'이름을 입력해 보세요 (예: 삼성)';find();draw();}
 W.querySelectorAll('[data-g="kind"] .mf-chip').forEach(function(b){b.addEventListener('click',function(){press('kind',b);kind(b.dataset.kind);});});
 W.querySelectorAll('[data-g="idx"] .mf-chip').forEach(function(b){b.addEventListener('click',function(){press('idx',b);pick(b.dataset.t);});});
-W.querySelectorAll('[data-g="dir"] .mf-chip').forEach(function(b){b.addEventListener('click',function(){press('dir',b);S.dir=b.dataset.dir;draw();});});
+W.querySelectorAll('[data-g="dir"] .mf-chip').forEach(function(b){b.addEventListener('click',function(){press('dir',b);S.dir=b.dataset.dir;sign();draw();});});
 W.querySelectorAll('[data-g="pct"] .mf-chip').forEach(function(b){b.addEventListener('click',function(){press('pct',b);S.pct=+b.dataset.pct;draw();});});
 W.querySelectorAll('[data-g="days"] .mf-chip').forEach(function(b){b.addEventListener('click',function(){press('days',b);S.days=+b.dataset.days;draw();});});
 W.querySelector('[data-repick]').addEventListener('click',function(){S.t='';pane('picked',false);pane('find',true);inp.focus();draw();});
@@ -408,7 +413,7 @@ def mine_page():
     hit = sum(f[6] == "hit" for f in done)
     order = [f for f in mine if f[6] == "run"] + done
     body = (f'<div class="mf-me"><img src="{AV}{mc.ME_AVA}.webp" alt=""><b>{esc(ME)}</b></div>'
-            f'<div class="mf-score">판정 <b>{len(done)}</b>건 중 <b>{hit}</b>건 맞음</div>'
+            f'<div class="mf-score">결과가 나온 <b>{len(done)}</b>건 중 <b>{hit}</b>건 맞혔어요</div>'
             f'<ul class="mf-list">{"".join(row(f, 0) for f in order)}</ul>')
     frame("내 전망 기록", body, "내 기록", back="mock_myfc_list.html")
 
