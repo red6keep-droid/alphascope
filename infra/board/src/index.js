@@ -408,7 +408,9 @@ async function removeItem(env, uid, b, admin) {
   const item = await env.DB.prepare("SELECT * FROM items WHERE id = ?").bind(idOk(b.item)).first();
   if (!item || item.deleted) fail(404, "gone", "없는 글입니다.");
   if (!admin && item.uid !== uid && uid !== env.OWNER_UID) fail(403, "not-mine", "내 글만 지울 수 있습니다.");
-  const st = [env.DB.prepare("UPDATE items SET deleted = 1, text = '', title = NULL, sym = NULL WHERE id = ?").bind(item.id)];
+  // 지우면 고치기 전 판(post_edits)도 같이 지운다(11-30 개인정보처리방침 2절 — 지운 글이 서버에 남지 않게)
+  const st = [env.DB.prepare("UPDATE items SET deleted = 1, text = '', title = NULL, sym = NULL WHERE id = ?").bind(item.id),
+    env.DB.prepare("DELETE FROM post_edits WHERE item = ?").bind(item.id)];
   if (item.kind === "reply") st.push(env.DB.prepare("UPDATE items SET replies = MAX(0, replies - 1) WHERE id = ?").bind(item.parent));
   else st.push(env.DB.prepare("UPDATE places SET posts = MAX(0, posts - 1) WHERE key = ?").bind(item.key));
   await env.DB.batch(st);

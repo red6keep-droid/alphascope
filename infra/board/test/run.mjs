@@ -186,6 +186,7 @@ await T("종목을 안 보내면 붙인 종목 그대로", "MSFT", async () => {
 await T("운영 · 이전 판 보관(고친 횟수만큼)", 5, async () => (await call("POST", "/v1/admin/item", { admin: true, body: { item: E.id } })).body.edits.length);
 await T("이전 판 첫째 = 처음 내용", "처음 제목/처음 내용", async () => { const e = (await call("POST", "/v1/admin/item", { admin: true, body: { item: E.id } })).body.edits[0]; return `${e.title}/${e.text}`; });
 await T("내 답글 고치기", "200/고친 답글/true", async () => { ER = (await call("POST", "/v1/reply", { uid: "bob", body: { post: E.id, text: "처음 답글" } })).body.item; const r = await edit("bob", ER.id, { text: "고친 답글" }); const x = (await file(`v1/stock-msft/t/${E.id}.json`)).body.replies[0]; return `${r.status}/${x.text}/${x.edited > 0}`; });
+await T("고친 답글 지우기 → 이전 판도 지워짐", "1/0", async () => { const a = (await call("POST", "/v1/admin/item", { admin: true, body: { item: ER.id } })).body.edits.length; await call("DELETE", "/v1/item", { uid: "bob", body: { item: ER.id } }); const b = (await call("POST", "/v1/admin/item", { admin: true, body: { item: ER.id } })).body.edits.length; return `${a}/${b}`; });
 await T("가려진 글 고치기", 403, async () => {
   const h = (await post("alice", { key: "stock-msft", title: "가릴 것" })).body.item;
   for (const u of ["bob", "dan", "eve"]) await call("POST", "/v1/report", { uid: u, body: { item: h.id, why: "etc" } });
