@@ -586,11 +586,39 @@
       while (stop.parentNode && stop.parentNode !== box) stop = stop.parentNode;
       while (stop && stop.parentNode === box) { var nx = stop.nextSibling; box.removeChild(stop); stop = nx; }
       return headClean(box);
+    },
+    // 증시 전망 = 증시 전망 보기 페이지와 같은 머리(11-28 확정 — 펼치는 것만 빼고 같게) — 제목(아이콘) · 급등일 줄 · 전망A · B 카드 머리 줄까지.
+    // 펼치기 버튼과 펼친 안쪽(단계 · 관련 주식 정보 · 뉴스 · 신호)은 빼고, Timeline(현재 증시는? …)부터 아래는 잘라 냄
+    '증시 전망': function (root) {
+      var box = q('[data-head-title]', root);
+      if (!box) return '';
+      box = box.cloneNode(true);
+      var kids = [].slice.call(box.children), g = kids.filter(function (c) { return /전망A/.test(c.textContent) && q('details', c); })[0];
+      if (!g) return '';
+      for (var n = g.nextSibling; n;) { var nx = n.nextSibling; box.removeChild(n); n = nx; }
+      g.style.marginBottom = '0';   // 카드 아래 ~ `댓글 n` = 20 하나로(11-28 규칙, cc-after-card)
+      qa('details', g).forEach(function (d) {
+        [].slice.call(d.childNodes).forEach(function (c) { if (c.nodeName !== 'SUMMARY') d.removeChild(c); });
+        d.removeAttribute('open');
+      });
+      qa('summary span', g).forEach(function (x) { var st = x.getAttribute('style') || ''; if (/width:31px;height:31px/.test(st)) x.parentNode.removeChild(x); });
+      qa('summary', g).forEach(function (x) { x.setAttribute('onclick', 'return false;'); x.style.cursor = 'default'; });
+      return headClean(box);
+    },
+    // Newfact 기사 = 기사 제목(문장 그대로 26/38 굵게) → 그 기사의 자료 사진 + 출처 줄(목업 article_top · 11-28 확정). 사진이 없는 기사는 제목만
+    'Newfact 기사': function (root) {
+      var h = q('h2[data-headline]', root);
+      if (!h) return '';
+      var box = D.createElement('div'), fig = h.nextElementSibling;
+      box.innerHTML = '<h2 style="margin:4px 0 12px;padding:0 0 0 6px;font-size:26px;line-height:38px;font-weight:700;color:#111;"><span style="display:block;font-size:26px;line-height:38px;"></span></h2>';
+      q('span', box).textContent = h.textContent.trim();
+      if (fig && fig.nodeName === 'FIGURE') { fig = fig.cloneNode(true); fig.style.margin = '0 0 4px'; box.appendChild(fig); }   // 출처 줄 아래 4 = 기사만의 예외(11-28)
+      return headClean(box);
     }
   };
   function headClean(box) {   // 테마가 페이지를 열 때 읽는 표시(제목 줄 글자 · 돌아가기)와 스크립트는 빼고 모양만
     qa('script', box).forEach(function (x) { x.parentNode.removeChild(x); });
-    [box].concat(qa('*', box)).forEach(function (x) { ['data-head-title', 'data-head-date', 'data-seo-lead', 'data-title-back', 'data-title-back-label'].forEach(function (a) { x.removeAttribute(a); }); });
+    [box].concat(qa('*', box)).forEach(function (x) { ['data-head-title', 'data-head-date', 'data-seo-lead', 'data-title-back', 'data-title-back-label', 'data-nav', 'data-list-url'].forEach(function (a) { x.removeAttribute(a); }); });
     return box.outerHTML;
   }
   function headSave(key, kind) {
@@ -628,7 +656,7 @@
         box.innerHTML = bigTitle(ctx);
         var pg = box.parentNode && box.parentNode.parentNode && q('.cc-page', box.parentNode.parentNode); if (pg) pg.classList.remove('cc-after-card');
       });
-      return { node: box, card: true };
+      return { node: box, card: ctx.title !== 'Newfact 기사' };   // 기사(사진) 아래는 카드 규칙 20 이 아니라 4
     } else if (ctx.head) {   // 아직 머리를 옮기지 않은 화면 = 큰 제목만
       box.innerHTML = bigTitle(ctx);
       return { node: box, card: false };
