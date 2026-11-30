@@ -11,6 +11,7 @@
 import importlib.util
 import os
 import re
+import shutil
 import subprocess
 import sys
 import warnings
@@ -53,9 +54,9 @@ def deploy():
         if not os.path.exists(f):
             print(f"[board] {name} 없음 — 건너뜀")
             continue
-        cmd = ["npx", "wrangler", "r2", "object", "put", f"newfact-board/ui/{name}", "--remote", "--file", f,
+        cmd = [shutil.which("npx") or "npx", "wrangler", "r2", "object", "put", f"newfact-board/ui/{name}", "--remote", "--file", f,
                "--content-type", ctype, "--cache-control", "public, max-age=300"]
-        r = subprocess.run(cmd, cwd=infra, capture_output=True, text=True)
+        r = subprocess.run(cmd, cwd=infra, capture_output=True, text=True, encoding="utf-8", errors="replace")
         if r.returncode:
             raise SystemExit(f"[board] {name} 올리기 실패\n{r.stderr[-800:]}")
         print(f"[board] 올림 → https://board.newfact.app/ui/{name}")

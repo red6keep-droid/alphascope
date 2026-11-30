@@ -24,7 +24,9 @@ const NICK_DAYS = 30;
 const REPORT_HIDE = 3;
 const REASONS = ["ad", "abuse", "privacy", "false", "etc"];
 const OWNER_NICK = "Newfact";
-const RESERVED = ["newfact", "뉴팩트", "운영자", "관리자", "admin", "owner", "운영진"];
+const RESERVED = ["newfact", "뉴팩트", "운영자", "관리자", "admin", "owner", "운영진",
+  // 캐릭터 10명 이름(11-30) — 캐릭터를 만들기 전에도 회원이 먼저 쓰지 못하게. 캐릭터 자신은 /v1/admin/char 로 이 검사를 거치지 않는다
+  "기록이", "견줌이", "실적이", "물결이", "엇박이", "새싹이", "돈길이", "채점이", "소식이", "이음이"];
 
 // 열쇠 = Blogger 글 번호가 아닌, 블로그 · 앱 어디서나 통하는 영문 이름
 // 11-29: 시황 · 코스피 리포트 = 글마다 따로(`market-kr-2026-11-27`) — 날짜 목록 v1/{종류}/days.json 으로 지난날을 이어 본다
@@ -36,6 +38,8 @@ const STK_RE = /\[:[a-z]+_[a-z]+:\]/g;
 const NICK_RE = /^[가-힣A-Za-z0-9]{2,12}$/;
 const SYM_RE = /^[A-Z0-9][A-Z0-9.-]{0,11}$/;
 const ID_RE = /^[a-z0-9]{8,24}$/;
+// 캐릭터 10명(11-30, 기획 댓글-캐릭터-기획.md 7절) — Firebase 로그인이 아닌 운영 키로만 쓴다. Firebase uid 는 이 꼴이 될 수 없다
+const CHAR_RE = /^char-(0[1-9]|10)$/;
 // 오픈채팅 · 텔레그램 · 밴드 · 주소 · 휴대전화 번호(대소문자 · 줄바꿈 무관)
 const BLOCK_RE = /(open\.kakao|kakao\.com\/o\/|t\.me\/|telegram|band\.us|https?:\/\/|www\.|01[016789][-. ]?[0-9]{3,4}[-. ]?[0-9]{4})/i;
 
@@ -132,23 +136,24 @@ function notStopped(u, now) {
   if (u.banned) fail(403, "banned", "운영원칙 위반으로 이용이 정지된 계정입니다.");
   if (u.ban_until > now) fail(403, "suspended", `운영원칙 위반으로 ${kstDate(u.ban_until)}까지 이용이 정지되었습니다.`);
 }
-async function needWriter(env, uid, now, owner) {
+// gap = 20초 간격(캐릭터는 운영 키로 한 번에 몰아 올리므로 면제 — 하루 30개는 같음)
+async function needWriter(env, uid, now, owner, gap = GAP_MS) {
   const u = await userRow(env, uid);
   if (owner) return u;
   if (!u || !u.nick) fail(403, "nick", "별명을 먼저 정해 주세요.");
   notStopped(u, now);
-  if (u.last && now - u.last < GAP_MS) fail(429, "fast", "20초 뒤에 다시 써 주세요.");
+  if (u.last && now - u.last < gap) fail(429, "fast", "20초 뒤에 다시 써 주세요.");
   if (u.day === kstDay(now) && u.n >= LIMIT_WRITES) fail(429, "daily", `하루 ${LIMIT_WRITES}개까지 쓸 수 있습니다.`);
   return u;
 }
 // 하루 수 · 20초를 한 문장으로 올린다 — 동시에 두 번 들어와도 조건이 다시 걸린다(changes = 0 이면 거절)
-async function bumpWrites(env, uid, now, owner) {
+async function bumpWrites(env, uid, now, owner, gap = GAP_MS) {
   if (owner) return;
   const d = kstDay(now);
   const r = await env.DB.prepare(
     `UPDATE users SET n = CASE WHEN day = ?1 THEN n + 1 ELSE 1 END, day = ?1, last = ?2
      WHERE uid = ?3 AND banned = 0 AND ban_until <= ?2 AND nick IS NOT NULL AND last <= ?4 AND (day <> ?1 OR n < ?5)`
-  ).bind(d, now, uid, now - GAP_MS, LIMIT_WRITES).run();
+  ).bind(d, now, uid, now - gap, LIMIT_WRITES).run();
   if (!r.meta.changes) fail(429, "daily", "잠시 뒤에 다시 써 주세요.");
 }
 
@@ -163,13 +168,14 @@ function view(row, owner) {
     ava: row.uid === owner ? undefined : (row.ava || undefined),   // 프로필 그림(없으면 화면이 별명으로 정함)
     text: row.text, created: row.created, up: row.up, down: row.down,
   };
+  if (row.role === "char") v.char = true;   // 화면 = 이름 옆 왕관 + 캐릭터 소개 페이지 링크(회원 별명에는 절대 안 붙음)
   if (row.edited) v.edited = row.edited;   // 화면 = 날짜 옆 작은 회색 `수정됨`
   if (row.kind === "post") Object.assign(v, { seq: row.seq, title: row.title, replies: row.replies });
   if (row.sym) v.sym = row.sym;
   if (row.where_url) v.where = { url: row.where_url, label: row.where_label || "" };
   return v;
 }
-const SEL = "SELECT i.*, u.nick, u.ava FROM items i LEFT JOIN users u ON u.uid = i.uid";
+const SEL = "SELECT i.*, u.nick, u.ava, u.role FROM items i LEFT JOIN users u ON u.uid = i.uid";
 
 async function put(env, path, data) {
   await env.FILES.put(path, JSON.stringify(data), { httpMetadata: FILE_HEAD });
@@ -214,7 +220,7 @@ async function postOf(env, item) {
 }
 
 // ---------------------------------------------------------------- 쓰기
-async function createPost(env, uid, now, b) {
+async function createPost(env, uid, now, b, gap) {
   const owner = uid === env.OWNER_UID;
   const key = keyOk(b.key);
   const title = clean(str(b.title, "제목", 1, 40));
@@ -226,8 +232,8 @@ async function createPost(env, uid, now, b) {
     if (!/^https:\/\/(www\.)?newfact\.app\//.test(wurl)) fail(400, "where", "우리 블로그 글 주소만 됩니다.");
     wlabel = str(b.where.label || "", "꼬리표", 0, 40);
   }
-  await needWriter(env, uid, now, owner);
-  await bumpWrites(env, uid, now, owner);
+  await needWriter(env, uid, now, owner, gap);
+  await bumpWrites(env, uid, now, owner, gap);
   const id = newId();
   // 번호는 자리 칸(places)에서 한 문장으로 올려 받는다 — D1 은 쓰기를 하나씩 처리하므로 겹치지 않는다
   const [, placeRow] = await env.DB.batch([
@@ -242,14 +248,16 @@ async function createPost(env, uid, now, b) {
   return { item: view(await env.DB.prepare(`${SEL} WHERE i.id = ?`).bind(id).first(), env.OWNER_UID) };
 }
 
-async function createReply(env, uid, now, b) {
+async function createReply(env, uid, now, b, gap) {
   const owner = uid === env.OWNER_UID;
-  const post = await env.DB.prepare("SELECT * FROM items WHERE id = ? AND kind = 'post'").bind(idOk(b.post)).first();
+  const post = await env.DB.prepare("SELECT i.*, u.role FROM items i LEFT JOIN users u ON u.uid = i.uid WHERE i.id = ? AND i.kind = 'post'").bind(idOk(b.post)).first();
   if (!post || post.deleted) fail(404, "gone", "없는 글입니다.");
+  // 캐릭터는 캐릭터 글에만 답글을 단다 — 독자 글에는 안 단다(11-27 확정, 재검토 없음)
+  if (CHAR_RE.test(uid) && post.role !== "char") fail(403, "char-reply", "캐릭터는 캐릭터 글에만 답글을 답니다.");
   const text = clean(str(b.text, "답글", 1, 2000));
   const sym = b.sym == null || b.sym === "" ? null : (SYM_RE.test(b.sym) ? b.sym : fail(400, "sym", "종목 코드가 틀렸습니다."));
-  await needWriter(env, uid, now, owner);
-  await bumpWrites(env, uid, now, owner);
+  await needWriter(env, uid, now, owner, gap);
+  await bumpWrites(env, uid, now, owner, gap);
   const id = newId();
   await env.DB.batch([
     env.DB.prepare("INSERT INTO items (id, key, kind, parent, uid, text, sym, created) VALUES (?, ?, 'reply', ?, ?, ?, ?, ?)").bind(id, post.key, post.id, uid, text, sym, now),
@@ -446,6 +454,40 @@ async function myItems(env, uid, before, kind) {
   return { items: rows };
 }
 
+// ---------------------------------------------------------------- 캐릭터 (운영 키만)
+async function charOf(env, as) {
+  if (typeof as !== "string" || !CHAR_RE.test(as)) fail(400, "as", "as = char-01 ~ char-10");
+  const u = await userRow(env, as);
+  if (!u || u.role !== "char") fail(404, "char", "먼저 /v1/admin/char 로 캐릭터를 만들어 주세요.");
+  return as;
+}
+// 캐릭터 프로필 만들기 · 고치기 {uid: char-01, nick, intro?, ava?} — 별명 30일 · 예약어 규칙 없이, 겹침만 막는다.
+// 별명은 nicks 표에 들어가 회원이 같은 이름을 못 쓴다. 정지는 /v1/admin/ban 그대로(banned = 바로 멈춤).
+async function setChar(env, now, b) {
+  if (typeof b.uid !== "string" || !CHAR_RE.test(b.uid)) fail(400, "uid", "uid = char-01 ~ char-10");
+  const nick = typeof b.nick === "string" ? b.nick.trim() : "";
+  if (!NICK_RE.test(nick)) fail(400, "nick", "별명은 한글 · 영문 · 숫자 2~12자입니다.");
+  const ava = b.ava == null ? null : (AVA_RE.test(b.ava) ? b.ava : fail(400, "ava", "고를 수 없는 그림입니다."));
+  const intro = b.intro == null ? "" : str(b.intro, "소개", 0, 100);
+  const taken = await env.DB.prepare("SELECT uid FROM nicks WHERE nick = ?").bind(nick.toLowerCase()).first();
+  if (taken && taken.uid !== b.uid) fail(409, "taken", "이미 쓰는 분이 있는 별명입니다.");
+  const u = (await userRow(env, b.uid)) || {};
+  await env.DB.batch([
+    env.DB.prepare("INSERT INTO users (uid) VALUES (?) ON CONFLICT(uid) DO NOTHING").bind(b.uid),
+    env.DB.prepare("DELETE FROM nicks WHERE uid = ?").bind(b.uid),
+    env.DB.prepare("INSERT INTO nicks (nick, uid) VALUES (?, ?)").bind(nick.toLowerCase(), b.uid),
+    env.DB.prepare("UPDATE users SET role = 'char', nick = ?, nick_at = ?, intro = ?, ava = ? WHERE uid = ?").bind(nick, now, intro, ava, b.uid),
+  ]);
+  if (u.nick && (u.nick !== nick || (u.ava || null) !== ava)) {   // 이미 쓴 글이 있으면 새 이름 · 그림으로 파일 다시
+    const posts = (await env.DB.prepare(
+      "SELECT DISTINCT p.id, p.key, p.seq, p.kind FROM items i JOIN items p ON p.id = CASE WHEN i.kind = 'post' THEN i.id ELSE i.parent END WHERE i.uid = ? AND i.deleted = 0 ORDER BY i.created DESC LIMIT 200"
+    ).bind(b.uid).all()).results;
+    for (const p of posts) await refresh(env, p);
+  }
+  const r = await userRow(env, b.uid);
+  return { uid: r.uid, nick: r.nick, intro: r.intro, ava: r.ava, char: true, banned: !!r.banned };
+}
+
 // ---------------------------------------------------------------- 운영 (댓글 봇 · 운영 콘솔 — ADMIN_KEY)
 async function admin(env, req, path, now) {
   const url = new URL(req.url);
@@ -459,7 +501,10 @@ async function admin(env, req, path, now) {
     return { items: rows.map((r) => ({ id: r.id, key: r.key, kind: r.kind, uid: r.uid, nick: r.nick, title: r.title, text: r.text, created: r.created })) };
   }
   const b = await body(req);
-  if (path === "/v1/admin/reply") return createReply(env, env.OWNER_UID, now, b);
+  // 캐릭터로 쓰기(11-30): as = char-01~10. 운영자(Newfact) 답글은 as 없이 그대로
+  if (path === "/v1/admin/post") return createPost(env, await charOf(env, b.as), now, b, 0);
+  if (path === "/v1/admin/reply") return b.as ? createReply(env, await charOf(env, b.as), now, b, 0) : createReply(env, env.OWNER_UID, now, b);
+  if (path === "/v1/admin/char") return setChar(env, now, b);
   if (path === "/v1/admin/remove") return removeItem(env, env.OWNER_UID, b, true);
   if (path === "/v1/admin/restore" || path === "/v1/admin/hide") {
     const item = await env.DB.prepare("SELECT * FROM items WHERE id = ?").bind(idOk(b.item)).first() || fail(404, "gone", "없는 글입니다.");

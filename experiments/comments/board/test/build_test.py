@@ -45,7 +45,8 @@ def who(name):
         return {"nick": "Newfact", "owner": True}
     v = {"nick": name}
     if name in M.CHAR:
-        v["ava"] = M.CHAR[name][1]   # 캐릭터 = 자기 그림(왕관은 아직 없음)
+        v["ava"] = M.CHAR[name][1]   # 캐릭터 = 자기 그림 + char 표시(11-30 서버 칸) → 화면 왕관 · 소개 페이지 링크
+        v["char"] = True
     if name == M.ME:
         v["ava"] = M.ME_AVA
     return v
@@ -117,6 +118,7 @@ if(sp.get('fixture')){window.NF_BOARD_DATA='/comments-board/output/fixtures/';ke
 if(sp.get('mocknow')){var T=Date.UTC(2026,10,27,6,40);Date.now=function(){return T;};keep.push('mocknow=1');}
 if(sp.get('fakeapi')){keep.push('fakeapi='+sp.get('fakeapi'));document.write('<script src="fakeapi.js"><\\/script>');}
 window.NF_BOARD_IMG='/comments/output/';
+window.NF_BOARD_CHAR_PAGE='/comments/output/mock_comments_characters.html';
 window.NF_BOARD_PAGE_URL='board_comment.html'+(keep.length?'?'+keep.join('&'):'');
 if(sp.get('key'))window.NF_BOARD_KEY=sp.get('key');
 })();</script>"""

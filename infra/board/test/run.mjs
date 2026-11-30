@@ -260,6 +260,34 @@ await T("남의 자리 내 글 id 없음", 0, async () => (await call("GET", "/v
 await T("내 글 목록에 본문", true, async () => typeof (await call("GET", "/v1/me/items", { uid: "alice" })).body.items[0].text === "string");
 await T("내 글 목록에 좋아요 수", true, async () => "up" in (await call("GET", "/v1/me/items", { uid: "alice" })).body.items[0]);
 
+// ── 11-30: 캐릭터 10명 ─────────────────────────
+group = "캐릭터";
+const mkChar = (body) => call("POST", "/v1/admin/char", { admin: true, body });
+const cpost = (as, over = {}) => call("POST", "/v1/admin/post", { admin: true, body: { as, key: "stock-tsla", title: "캐릭터 글", text: "거래량은 평소의 2.3배예요", ...over } });
+let CP;
+await T("회원이 캐릭터 이름 먼저 쓰기", 409, async () => st(await nick("mia", "기록이")));
+await T("운영 키 없이 캐릭터 만들기", 403, async () => st(await call("POST", "/v1/admin/char", { body: { uid: "char-01", nick: "기록이" } })));
+await T("캐릭터 만들기", "기록이/p01/true", async () => { const r = (await mkChar({ uid: "char-01", nick: "기록이", intro: "지난 기록을 꺼내 봐요", ava: "p01" })).body; return `${r.nick}/${r.ava}/${r.char}`; });
+await T("틀린 캐릭터 번호", 400, async () => st(await mkChar({ uid: "char-11", nick: "열한째" })));
+await T("회원 uid 를 캐릭터로", 400, async () => st(await mkChar({ uid: "bob", nick: "밥캐릭" })));
+await T("회원이 쓰는 별명을 캐릭터에", 409, async () => st(await mkChar({ uid: "char-02", nick: "밥돌이" })));
+await T("만들지 않은 캐릭터로 글", 404, async () => st(await cpost("char-03")));
+await T("캐릭터 글", 200, async () => { const r = await cpost("char-01"); CP = r.body.item; return r.status; });
+await T("돌려준 글 = 이름 · 왕관 표시", "기록이/true", async () => `${CP.nick}/${CP.char}`);
+await T("파일에 char 표시", true, async () => (await file("v1/stock-tsla/index.json")).body.items.find((i) => i.id === CP.id).char === true);
+await T("회원 글에는 char 없음", "undefined", async () => { const x = (await post("bob", { key: "stock-tsla", title: "회원" })).body.item; return String((await file("v1/stock-tsla/index.json")).body.items.find((i) => i.id === x.id).char); });
+await T("캐릭터는 20초 간격 없음", 200, async () => st(await call("POST", "/v1/admin/post", { admin: true, now: clock, body: { as: "char-01", key: "stock-tsla", title: "바로 다음", text: "같은 때" } })));
+await T("캐릭터 글도 링크 막힘", 400, async () => st(await cpost("char-01", { text: "www.example.com" })));
+await T("캐릭터끼리 답글", 200, async () => { await mkChar({ uid: "char-06", nick: "새싹이", ava: "p05" }); return st(await call("POST", "/v1/admin/reply", { admin: true, body: { as: "char-06", post: CP.id, text: "평소가 무슨 뜻이에요?" } })); });
+await T("글 화면 파일에 답글 char", true, async () => (await file(`v1/stock-tsla/t/${CP.id}.json`)).body.replies[0].char === true);
+await T("캐릭터는 독자 글에 답글 X", 403, async () => { const x = (await post("bob", { key: "stock-tsla", title: "독자 글" })).body.item; return st(await call("POST", "/v1/admin/reply", { admin: true, body: { as: "char-06", post: x.id, text: "답" } })); });
+await T("운영자 답글(as 없이)은 그대로", 200, async () => { const x = (await post("bob", { key: "stock-tsla", title: "독자 글 2" })).body.item; return st(await call("POST", "/v1/admin/reply", { admin: true, body: { post: x.id, text: "운영자 답" } })); });
+await T("회원이 캐릭터 글 신고 가능", 200, async () => st(await call("POST", "/v1/report", { uid: "alice", body: { item: CP.id } })));
+await T("이름 바꾸면 지난 글 파일도", "기록장이", async () => { await mkChar({ uid: "char-01", nick: "기록장이", ava: "p01" }); return (await file("v1/stock-tsla/index.json")).body.items.find((i) => i.id === CP.id).nick; });
+await T("옛 캐릭터 이름 비워짐(nicks)", 409, async () => st(await nick("mia", "기록이")));   // 예약어라 여전히 막힘
+await T("정지된 캐릭터는 못 씀", 403, async () => { await call("POST", "/v1/admin/ban", { admin: true, body: { uid: "char-06", level: "perm" } }); return st(await call("POST", "/v1/admin/reply", { admin: true, body: { as: "char-06", post: CP.id, text: "또" } })); });
+await T("새 글 목록(봇)에 char 표시", true, async () => (await call("GET", `/v1/admin/new?since=${clock - 3600e3}`, { admin: true })).body.items.some((i) => i.char === true));
+
 let fail = 0, last = "";
 for (const r of rows) {
   if (r.group !== last) { console.log(`\n[${r.group}]`); last = r.group; }

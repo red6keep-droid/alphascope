@@ -56,6 +56,9 @@
   var BUB_PATH = '<path d="M4.5 4.5h13a2 2 0 0 1 2 2v7.5a2 2 0 0 1-2 2H10l-4 3.5v-3.5H4.5a2 2 0 0 1-2-2V6.5a2 2 0 0 1 2-2z"/><path d="M8.5 10.25h.01M13.5 10.25h.01" stroke-width="2"/></svg>';
   var BUBBLE = '<svg class="cv-bub" viewBox="0 0 22 22" width="22" height="22" ' + SV + ' stroke-width="1.6">' + BUB_PATH;
   var BUBBLE_NAV = '<svg viewBox="0 0 22 22" width="22" height="22" ' + SV + ' stroke-width="1.6">' + BUB_PATH;
+  // 캐릭터 왕관(11-30) = 목업 CROWN(시안 A · 금색 · 끝 구슬 셋 · 아래 띠), 이름 옆 24 = 캐릭터 그림과 같은 크기
+  var CROWN = '<svg class="cv-crown" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M4 18.5h16v2H4z" fill="#E0A21B"/><path d="M4 17 3 8l5 4 4-7 4 7 5-4-1 9z" fill="#F4B942" stroke="#C9870F" stroke-width="1" stroke-linejoin="round"/><circle cx="3" cy="7.5" r="1.6" fill="#F4B942" stroke="#C9870F" stroke-width="1"/><circle cx="12" cy="4.2" r="1.8" fill="#F4B942" stroke="#C9870F" stroke-width="1"/><circle cx="21" cy="7.5" r="1.6" fill="#F4B942" stroke="#C9870F" stroke-width="1"/></svg>';
+  var CHAR_PAGE = W.NF_BOARD_CHAR_PAGE || '/p/characters.html';   // 캐릭터 소개 페이지(10명 한 번에, #이름 = 그 자리)
   var DOTS = '<svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" fill="currentColor"><circle cx="8" cy="3" r="1.3"/><circle cx="8" cy="8" r="1.3"/><circle cx="8" cy="13" r="1.3"/></svg>';
   var TH = '<svg viewBox="0 0 24 24" width="20" height="20" ' + SV + ' stroke-width="1.7">';
   var UP_ICON = TH + '<path d="M15 5.88 14 10h5.83a2 2 0 0 1 1.92 2.56l-2.33 8A2 2 0 0 1 17.5 22H4a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2h2.76a2 2 0 0 0 1.79-1.11L12 2a3.13 3.13 0 0 1 3 3.88Z"/><path d="M7 10v12"/></svg>';
@@ -299,11 +302,19 @@
     return '<span class="cm-avatar" style="background:none;"><img src="' + IMG + 'avatars/' + avaOf(it) + '.webp" alt="" width="24" height="24"></span>';
   }
   function nameOf(it) { return it.owner ? 'Newfact' : (it.nick || '회원'); }
+  // 캐릭터 = 이름 + 왕관, 이름 · 그림 = 소개 페이지 그 캐릭터 자리로. 링크 안(카드)에서는 span 으로
+  function charUrl(it) { return CHAR_PAGE + '#' + encodeURIComponent(it.nick || ''); }
+  function charName(it, inLink) {
+    var t = esc(nameOf(it)) + CROWN;
+    return inLink ? '<span class="cm-name cv-char">' + t + '</span>'
+      : '<a class="cm-name cv-char" href="' + esc(charUrl(it)) + '" aria-label="' + esc(nameOf(it)) + ' — Newfact 캐릭터 소개">' + t + '</a>';
+  }
   function head(it) {
     var mine = isMine(it), menu = '';
     if (!it.owner || mine) menu = ME ? '<button class="cv-menu" type="button" aria-label="' + (mine ? '수정 · 삭제' : '신고') + '" data-menu="' + it.id + '">' + DOTS + '</button>'
       : '<button class="cv-menu" type="button" aria-label="신고" data-need-login>' + DOTS + '</button>';
     var who = mine && !it.owner ? '<a class="cv-me-av" href="' + esc(meUrl()) + '" aria-label="내 프로필">' + avatar(it) + '</a><a class="cm-name cv-me-link" href="' + esc(meUrl()) + '" aria-label="내 프로필">' + esc(nameOf(it)) + '</a>'
+      : it.char ? '<a class="cv-char-av" href="' + esc(charUrl(it)) + '" aria-label="' + esc(nameOf(it)) + ' 소개">' + avatar(it) + '</a>' + charName(it)
       : avatar(it) + '<span class="cm-name">' + esc(nameOf(it)) + '</span>';   // 내 이름 · 그림 = 내 프로필로
     return '<div class="cv-head">' + who
       + '<span class="cm-date">' + when(it.created) + (it.edited ? '<span class="cv-edited">수정됨</span>' : '') + '</span>' + menu + '</div>';
@@ -369,7 +380,7 @@
     var k = (/\[:([a-z]+_[a-z]+):\]/.exec(it.text || '') || [])[1];
     var pic = k ? stkImg('cc-stk', 56)(k) : '';
     var n = it.replies || 0, up = it.up || 0, dn = it.down || 0;
-    return '<a class="cc-card" href="' + esc(link) + '"><div class="cc-head">' + avatar(it) + '<span class="cm-name">' + esc(nameOf(it)) + '</span>'
+    return '<a class="cc-card" href="' + esc(link) + '"><div class="cc-head">' + avatar(it) + (it.char ? charName(it, true) : '<span class="cm-name">' + esc(nameOf(it)) + '</span>')
       + '<span class="cc-date">' + when(it.created) + '</span></div><div class="cc-row"><div class="cc-body"><div class="cc-title">' + (isNew(it.created) ? '<span class="cc-new">NEW</span>' : '') + esc(it.title || '') + '</div>'
       + '<p class="cc-text">' + esc(plain(it.text)) + '</p></div>' + pic + '</div>'
       + '<div class="cc-foot"><span aria-label="좋아요 ' + up + '">' + UP_ICON + up + '</span><span aria-label="싫어요 ' + dn + '">' + DOWN_ICON + dn + '</span>'
