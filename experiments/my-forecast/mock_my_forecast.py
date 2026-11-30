@@ -6,7 +6,7 @@
   mock_myfc_list.html    모아 보기 — 종류 탭(지수 · 업종 · 개별 종목) · 전망 줄 · 상태 · 과거 기록 10번 중 n번 · 맞힌 전망 라벨 · 근거 첫 줄 · `전망 적기` 버튼
                          + 맨 아래 시안 상자 둘: 맞힌 전망 라벨 문구 · 메뉴용 짧은 이름
   mock_myfc_open.html    전망을 연 화면 — 그 전망 + `같은 대상의 다른 전망` 영역 모양 시안 셋(위아래 묶음 · 두 칸 나란히 · 탭)
-  mock_myfc_write.html   적기 — 종류 → 대상(지수 = 목록 · 업종 · 종목 = 한글 이름으로 찾기) → 방향 · 폭 · 기간 → 과거 기록 10번 중 n번 → 근거 → 등록
+  mock_myfc_write.html   적기 — 종류 → 대상(지수 = 목록 · 업종 = 목록에서 고르기 또는 이름 입력 · 종목 = 한글 이름으로 찾기) → 방향 · 폭 · 기간 → 과거 기록 10번 중 n번 → 근거 → 등록
   mock_myfc_mine.html    내 기록 — n건 중 m건 맞음 + 내 전망 줄
 
 과거 기록 `10번 중 n번` = 실제 일봉 최근 10년 · 기간 안에 종가가 한 번이라도 그 폭에 닿은 비율(기획 27 · 41번).
@@ -35,11 +35,17 @@ ME = "주린이탈출"
 # 대상 — (이름, 종류, 찾기용 다른 이름 · 티커, 무엇으로 재나)
 TARGETS = [
     ("S&P 500", "idx", "", ""), ("나스닥", "idx", "NASDAQ", ""), ("코스피", "idx", "KOSPI", ""), ("코스닥", "idx", "KOSDAQ", ""),
-    ("반도체 업종", "ind", "KODEX 반도체", "KODEX 반도체 종가로 잼"), ("기술 업종", "ind", "XLK 미국", "XLK 종가로 잼"),
     ("삼성전자", "stk", "005930", ""), ("SK하이닉스", "stk", "000660 하이닉스", ""), ("엔비디아", "stk", "NVDA", ""),
     ("테슬라", "stk", "TSLA", ""), ("애플", "stk", "AAPL", ""),
 ]
-RATE_KEY = {"반도체 업종": "KODEX 반도체", "기술 업종": "기술 업종(XLK)"}
+# 업종 = industries.json — 미국 큰 업종 11 + 반도체(ETF), 한국 업종 ETF 5 + ETF 없는 우리 묶음(종목 3개 이상, 같은 비중 평균) · 최근 10년
+IND = json.load(open(os.path.join(HERE, "industries.json"), encoding="utf-8"))
+MKT = {"us": "미국", "kr": "한국"}
+for _x in IND:
+    _x["full"] = f'{MKT[_x["m"]]} {_x["name"]}'
+    RATES[_x["full"]] = _x["r"]
+    TARGETS.append((_x["full"], "ind", _x["alt"], _x["how"]))
+RATE_KEY = {}
 KIND_NAME = {"idx": "지수", "ind": "업종", "stk": "개별 종목"}
 
 
@@ -59,8 +65,8 @@ FC = [
     ("느긋한개미", "엔비디아", True, 3, 60, "11.27", "hit", "데이터센터 매출이 계속 늘고 있어서 석 달 안에 3% 는 넘을 거라고 봤습니다."),
     ("물결이", "테슬라", False, 10, 20, "11.25", "miss", "가격은 내렸는데 거래량은 평소의 절반! 따라 내릴 힘이 없을 수도 있어요."),
     ("기록이", "코스피", True, 3, 20, "12.29", "run", "지난 10년 오늘 같은 날이 12번 있었고, 그중 8번은 20일 안에 3% 넘게 올랐습니다."),
-    ("돈길이", "반도체 업종", True, 5, 20, "12.29", "run", "반도체 ETF 에… 실제 돈이 5일째 들어왔네요. 급할 건 없어요, 내일도 셀 거니까요."),
-    ("분할매수러", "기술 업종", False, 3, 20, "11.20", "miss", "빅테크 실적이 기대에 못 미칠 거라고 봤는데 틀렸네요."),
+    ("돈길이", "한국 반도체 업종", True, 5, 20, "12.29", "run", "반도체 ETF 에… 실제 돈이 5일째 들어왔네요. 급할 건 없어요, 내일도 셀 거니까요."),
+    ("분할매수러", "미국 기술 업종", False, 3, 20, "11.20", "miss", "빅테크 실적이 기대에 못 미칠 거라고 봤는데 틀렸네요."),
     ("소식이", "나스닥", True, 5, 40, "1.27", "run", "관세 이슈가 확정 단계로 넘어갔다고 해요. 불확실성이 줄어든 쪽이에요."),
     (ME, "엔비디아", True, 5, 20, "11.24", "hit", "실적 발표가 좋으면 5% 는 금방 닿을 것 같아요."),
     (ME, "코스닥", False, 5, 20, "11.18", "miss", "2차전지 쪽이 약해서 코스닥도 빠질 줄 알았어요."),
@@ -145,6 +151,12 @@ CSS = """<style>
 .mf-dirs .mf-chip[data-dir="up"][aria-pressed="true"]{border-color:#DC2626;color:#DC2626;background:#FEF2F2;}
 .mf-dirs .mf-chip[data-dir="dn"][aria-pressed="true"]{border-color:#2563EB;color:#2563EB;background:#EFF6FF;}
 .mf-find{position:relative;}
+.mf-how{display:flex;gap:0;margin:0 0 10px;border:1px solid #E2E8F0;border-radius:8px;overflow:hidden;}
+.mf-how button{flex:1;margin:0;padding:8px 0;border:0;background:#fff;font:inherit;font-size:15px;line-height:22px;color:#6B7280;cursor:pointer;}
+.mf-how button+button{border-left:1px solid #E2E8F0;}
+.mf-how button[aria-selected="true"]{background:#F1F5F9;color:#111;font-weight:700;}
+.mf-grp{margin:12px 0 6px;font-size:14px;line-height:20px;font-weight:700;color:#6B7280;}
+.mf-grp:first-child{margin-top:0;}
 .mf-find input{display:block;width:100%;box-sizing:border-box;margin:0;padding:11px 12px;border:1px solid #E2E8F0;border-radius:8px;font:inherit;font-size:16px;line-height:24px;color:#111;background:#fff;}
 .mf-find input:focus{outline:none;border-color:#111;}
 .post-body .mf ul.mf-sugg{list-style:none;margin:6px 0 0;padding:0;border:1px solid #E2E8F0;border-radius:8px;background:#fff;}
@@ -327,6 +339,9 @@ def open_page():
 
 def write_page():
     data = {"t": [[n, k, alt, how] for n, k, alt, how in TARGETS], "r": {n: RATES[RATE_KEY.get(n, n)] for n, *_ in TARGETS}}
+    ind_list = "".join(f'<div class="mf-grp">{MKT[m]}</div><div class="mf-chips" data-g="ind">'
+                       + "".join(f'<button class="mf-chip" type="button" data-t="{esc(x["full"])}" aria-pressed="false">{esc(x["name"].replace(" 업종", ""))}</button>' for x in IND if x["m"] == m)
+                       + '</div>' for m in ("us", "kr"))
     idx = "".join(f'<button class="mf-chip" type="button" data-t="{esc(n)}" aria-pressed="false">{esc(n)}</button>' for n, k, *_ in TARGETS if k == "idx")
     kinds = "".join(f'<button class="mf-chip" type="button" data-kind="{k}" aria-pressed="{str(k == "stk").lower()}">{v}</button>' for k, v in KIND_NAME.items())
     pcts = "".join(f'<button class="mf-chip" type="button" data-pct="{p}" aria-pressed="{str(p == 5).lower()}">{p}%</button>' for p in (3, 5, 10, 20))
@@ -336,6 +351,8 @@ def write_page():
         f'<div class="mf-w-lab">무엇의 전망인가요</div><div class="mf-chips" data-g="kind">{kinds}</div>'
         '<div class="mf-w-lab">대상</div>'
         f'<div data-pane="idx" hidden><div class="mf-chips" data-g="idx">{idx}</div></div>'
+        '<div data-pane="how" hidden><div class="mf-how"><button type="button" data-how="list" aria-selected="true">목록에서 고르기</button><button type="button" data-how="find" aria-selected="false">이름 입력</button></div></div>'
+        f'<div data-pane="ilist" hidden>{ind_list}</div>'
         '<div data-pane="find"><div class="mf-find"><input type="text" value="하이" placeholder="이름을 입력하세요 (예: 삼성)" autocomplete="off"><ul class="mf-sugg"></ul></div></div>'
         '<div data-pane="picked" hidden><div class="mf-picked"><span><span data-pn></span><small data-ph></small></span><button type="button" data-repick>바꾸기</button></div></div>'
         '<div class="mf-w-lab">방향</div><div class="mf-dirs" data-g="dir">'
@@ -356,16 +373,22 @@ function info(n){for(var i=0;i<D.t.length;i++)if(D.t[i][0]===n)return D.t[i];}
 function draw(){var r=W.querySelector('.mf-result');W.querySelector('.mf-send').disabled=!S.t;
  if(!S.t){r.hidden=true;return;}r.hidden=false;
  var n=D.r[S.t][(S.dir==='up'?'u':'d')+S.pct+'_'+S.days];
- r.querySelector('.mf-sum').textContent=S.t+', '+S.days+'거래일 안에 '+S.pct+'% 이상 '+(S.dir==='up'?'상승':'하락');
+ var hw=(info(S.t)||[])[3];r.querySelector('.mf-sum').textContent=S.t+', '+S.days+'거래일 안에 '+S.pct+'% 이상 '+(S.dir==='up'?'상승':'하락')+(hw?' ('+hw+')':'');
  r.querySelector('[data-n]').textContent='10번 중 '+n+'번';}
-function pick(n){S.t=n;var x=info(n);W.querySelector('[data-pn]').textContent=n;W.querySelector('[data-ph]').textContent=x[3]||'';
+function pick(n){S.t=n;var x=info(n);W.querySelectorAll('[data-g="ind"] .mf-chip').forEach(function(b){b.setAttribute('aria-pressed',b.dataset.t===n);});W.querySelector('[data-pn]').textContent=n;W.querySelector('[data-ph]').textContent=x[3]||'';
  if(S.kind!=='idx'){pane('find',false);pane('picked',true);}draw();}
 function find(){var q=inp.value.trim().toLowerCase();ul.innerHTML='';if(!q)return;
  D.t.forEach(function(x){if(x[1]!==S.kind)return;var hay=(x[0]+' '+x[2]).toLowerCase();if(hay.indexOf(q)<0)return;
-  var li=document.createElement('li');li.innerHTML='<span></span><small></small>';li.firstChild.textContent=x[0];li.lastChild.textContent=x[2].split(' ')[0];
+  var li=document.createElement('li');li.innerHTML='<span></span><small></small>';li.firstChild.textContent=x[0];li.lastChild.textContent=x[1]==='ind'?(x[2]||'묶음 평균'):x[2].split(' ')[0];
   li.addEventListener('click',function(){pick(x[0]);});ul.appendChild(li);});}
-function kind(k){S.kind=k;S.t='';pane('idx',k==='idx');pane('find',k!=='idx');pane('picked',false);press('idx',null);
- inp.value=k==='stk'?'하이':k==='ind'?'반도체':'';inp.placeholder=k==='ind'?'업종 이름을 입력하세요 (예: 반도체)':'이름을 입력하세요 (예: 삼성)';find();draw();}
+var HOW='list';
+function how(h){HOW=h;W.querySelectorAll('[data-how]').forEach(function(b){b.setAttribute('aria-selected',b.dataset.how===h);});
+ if(S.kind!=='ind')return;var picked=!!S.t;pane('ilist',h==='list');pane('find',h==='find'&&!picked);pane('picked',h==='find'&&picked);}
+W.querySelectorAll('[data-how]').forEach(function(b){b.addEventListener('click',function(){how(b.dataset.how);});});
+W.querySelectorAll('[data-g="ind"] .mf-chip').forEach(function(b){b.addEventListener('click',function(){W.querySelectorAll('[data-g="ind"] .mf-chip').forEach(function(x){x.setAttribute('aria-pressed',x===b);});S.t=b.dataset.t;var x=info(S.t);W.querySelector('[data-pn]').textContent=S.t;W.querySelector('[data-ph]').textContent=x[3]||'';draw();});});
+function kind(k){S.kind=k;S.t='';pane('idx',k==='idx');pane('how',k==='ind');pane('ilist',k==='ind'&&HOW==='list');pane('find',k==='stk'||(k==='ind'&&HOW==='find'));pane('picked',false);press('idx',null);
+ W.querySelectorAll('[data-g="ind"] .mf-chip').forEach(function(x){x.setAttribute('aria-pressed','false');});
+ inp.value=k==='stk'?'하이':k==='ind'?'반도':'';inp.placeholder=k==='ind'?'업종 이름을 입력하세요 (예: 반도체)':'이름을 입력하세요 (예: 삼성)';find();draw();}
 W.querySelectorAll('[data-g="kind"] .mf-chip').forEach(function(b){b.addEventListener('click',function(){press('kind',b);kind(b.dataset.kind);});});
 W.querySelectorAll('[data-g="idx"] .mf-chip').forEach(function(b){b.addEventListener('click',function(){press('idx',b);pick(b.dataset.t);});});
 W.querySelectorAll('[data-g="dir"] .mf-chip').forEach(function(b){b.addEventListener('click',function(){press('dir',b);S.dir=b.dataset.dir;draw();});});

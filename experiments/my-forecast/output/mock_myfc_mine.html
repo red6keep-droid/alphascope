@@ -2592,6 +2592,12 @@ body, body * { word-break: normal !important; overflow-wrap: break-word !importa
 .mf-dirs .mf-chip[data-dir="up"][aria-pressed="true"]{border-color:#DC2626;color:#DC2626;background:#FEF2F2;}
 .mf-dirs .mf-chip[data-dir="dn"][aria-pressed="true"]{border-color:#2563EB;color:#2563EB;background:#EFF6FF;}
 .mf-find{position:relative;}
+.mf-how{display:flex;gap:0;margin:0 0 10px;border:1px solid #E2E8F0;border-radius:8px;overflow:hidden;}
+.mf-how button{flex:1;margin:0;padding:8px 0;border:0;background:#fff;font:inherit;font-size:15px;line-height:22px;color:#6B7280;cursor:pointer;}
+.mf-how button+button{border-left:1px solid #E2E8F0;}
+.mf-how button[aria-selected="true"]{background:#F1F5F9;color:#111;font-weight:700;}
+.mf-grp{margin:12px 0 6px;font-size:14px;line-height:20px;font-weight:700;color:#6B7280;}
+.mf-grp:first-child{margin-top:0;}
 .mf-find input{display:block;width:100%;box-sizing:border-box;margin:0;padding:11px 12px;border:1px solid #E2E8F0;border-radius:8px;font:inherit;font-size:16px;line-height:24px;color:#111;background:#fff;}
 .mf-find input:focus{outline:none;border-color:#111;}
 .post-body .mf ul.mf-sugg{list-style:none;margin:6px 0 0;padding:0;border:1px solid #E2E8F0;border-radius:8px;background:#fff;}
