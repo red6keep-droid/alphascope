@@ -490,10 +490,10 @@ def mine_page():
 # 등급 설명 화면 (기획 3-5 · 3-6절) — 아래 셋 = 점수, 위 다섯 = 과거 기록보다 얼마나 더 맞혔나(운만으로 닿는 비율)
 #   11-30 디자인 가이드라인대로 다시 그림 — 값은 모두 design_kit · cards(따로 적은 CSS 없음)
 # 라벨 단계 = (이름, 오른쪽 값, 왜 그 이름인지 풀이) — 11-30 사용자: 값만 두지 말고 단계마다 재미있는 말로 풀기(합니다체)
-LADDER = [("작가 지망생", "0점", "누구나 여기서 시작합니다. 아직 맞힌 전망은 없어도, 머릿속 시나리오만큼은 이미 대작입니다."),
-          ("신인 작가", "10점", "드디어 데뷔입니다. 상상으로 쓴 이야기가 몇 번은 현실이 됐다는 뜻입니다."),
-          ("초보 다큐 감독", "30점", "쓴 이야기가 자꾸 사실이 됩니다. 이쯤 되면 상상이 아니라 기록이라, 펜을 내려놓고 카메라를 듭니다."),
-          # 전문 다큐 감독부터 = 오른쪽에 점수 · `n명 중 1명` 대신 캐릭터 그림(11-30 사용자 — 상승이 · 하락이 번갈아, 거장 = 상승이). 값 칸 = 캐릭터 이름
+# 라벨 단계 = (이름, 그림 속 캐릭터, 풀이) — 11-30 사용자: 줄마다 캐릭터 그림(왼쪽) + 라벨 · 풀이(오른쪽), 점수는 문장 속에(아래 세 단계만)
+LADDER = [("작가 지망생", "하락이", "누구나 <b>0점</b>, 여기서 시작합니다. 아직 맞힌 전망은 없어도, 머릿속 시나리오만큼은 이미 대작입니다."),
+          ("신인 작가", "상승이", "<b>10점</b>이 되면 드디어 데뷔입니다. 상상으로 쓴 이야기가 몇 번은 현실이 됐다는 뜻입니다."),
+          ("초보 다큐 감독", "하락이", "<b>30점</b>이 되면 쓴 이야기가 자꾸 사실이 됩니다. 이쯤 되면 상상이 아니라 기록이라, 펜을 내려놓고 카메라를 듭니다."),
           ("전문 다큐 감독", "상승이", "여기부터는 점수로 오를 수 없습니다. 운으로 기대되는 것보다 훨씬 많이 맞혀야 합니다. 감이 좋다는 말을 듣기 시작합니다."),
           ("흥행 감독", "하락이", "우연이라고 하기 어려워집니다. 촉이 남다르다는 소문이 돌고, 사람들이 다음 작품을 기다립니다."),
           ("백만 감독", "상승이", "극장 간판에 불이 켜집니다. 이쯤 되면 족집게 소리를 듣습니다."),
@@ -504,10 +504,10 @@ CAST_PX = 130   # 라벨 단계 오른쪽 캐릭터 그림 — 72 × 1.8 = 129.6
 
 def cast(i, who_):
     """전문 다큐 감독(4) ~ 거장(8) 줄 오른쪽 캐릭터 그림 = output/grade/cast_n.webp. 아직 없으면 점선 자리(누가 나오는지)."""
-    f = f"cast_{i + 1}.webp"
+    f = f"cast_{i + 1}.webp"   # 1 ~ 3 = 아래 세 단계(11-30 둘째 판 ref/cast_sheet_123.webp)
     if os.path.exists(os.path.join(OUT, "grade", f)):
-        return f'<img src="grade/{f}" alt="" width="{CAST_PX}" height="{CAST_PX}" style="display:block;width:{CAST_PX}px;max-width:100%;height:auto;aspect-ratio:1/1;margin-left:auto;">'
-    return (f'<span style="display:flex;align-items:center;justify-content:center;width:{CAST_PX}px;height:{CAST_PX}px;margin-left:auto;box-sizing:border-box;'
+        return f'<img src="grade/{f}" alt="" width="{CAST_PX}" height="{CAST_PX}" style="display:block;width:100%;height:auto;aspect-ratio:1/1;">'
+    return (f'<span style="display:flex;align-items:center;justify-content:center;width:100%;aspect-ratio:1/1;box-sizing:border-box;'
             f'border:2px dashed #CBD5E1;border-radius:12px;background:#F8FAFC;font-size:12px;line-height:18px;font-weight:400;color:#6B7280;text-align:center;">그림 자리<br>{who_}</span>')
 
 
@@ -570,14 +570,18 @@ def grade_page():
     nxt = 10   # 다음 라벨(신인 작가) 점수
     V = lambda t: f'<span style="color:#111;font-weight:700;">{t}</span>'   # 핵심 숫자 = 우선 검정 굵게(11-30 사용자: 보라 말고 — 가이드라인 5절 강조 ③ 와 다름, 확정 때 가이드 정리)
     # 아이콘은 자리표만 넣고 카드를 만든 뒤 바꿔 끼움 — dk.crow 의 괄호 처리(paren) · 질문 카드의 esc 가 아이콘 HTML 을 건드림
-    plain = lambda t: f'<span style="color:#111;font-weight:400;">{t}</span>'   # 오른쪽 값 = 굵지 않게(11-30 사용자)
-    # 줄 = 왼쪽 아이콘 + 이름 · 그 아래 풀이 / 오른쪽 = 점수(아래 셋) 또는 캐릭터 그림(위 다섯) — 풀이를 이름 칸 안에 두어 오른쪽이 세로 가운데
-    rows = [(f'<span style="display:inline-flex;align-items:center;gap:10px;">@@GI{i}@@<span>{esc(n)}{NOW_PILL if i == g else ""}</span></span>',
-             plain(c) if i < 3 else cast(i, c), sub) for i, (n, c, sub) in enumerate(LADDER)]
-    ladder = mid_card(rows, left=56)   # 그림 130 이 들어가게 이름 칸 56%
-    ladder = ladder.replace(f"font-size:{dk.TINY};line-height:{dk.LH_TINY};", f"font-size:{dk.TINY};line-height:{dk.LH_TINY};margin-top:6px;")   # 이름 줄 ~ 풀이 6
+    # 줄 = 왼쪽 캐릭터 그림(130, 좁은 폭에서는 카드 폭 40%까지) · 오른쪽 라벨(아이콘 + 이름 + 현재) → 풀이 14/20 회색. 구분선 · 위아래 보이는 22 = 이름 · 값 카드와 같게(dk.SEP_GAP)
+    pad = dk.SEP_GAP - dk.VP - 1
+    ladder = "".join(
+        f'<div style="display:flex;align-items:center;gap:14px;padding:{pad}px 12px;{"" if i == 0 else dk.MULTI_SEP}">'
+        f'<div style="flex:0 0 {CAST_PX}px;max-width:40%;">{cast(i, who_)}</div>'
+        f'<div style="flex:1;min-width:0;">'
+        f'<div style="display:flex;align-items:center;gap:8px;font-size:{dk.NAME};line-height:{dk.LH_CARD};font-weight:700;color:#111;">@@GI{i}@@<span>{esc(n)}{NOW_PILL if i == g else ""}</span></div>'
+        f'<div style="margin-top:6px;font-size:{dk.TINY};line-height:{dk.LH_TINY};color:{dk.SUB};">{sub.replace("<b>", "<b style=\'color:#111;\'>")}</div></div></div>'
+        for i, (n, who_, sub) in enumerate(LADDER))
+    ladder = f'<div data-cards="1" style="margin:0 0 8px;background:#fff;border:1px solid #E2E8F0;border-radius:8px;">{ladder}</div>'
     for i in range(8):
-        ladder = ladder.replace(f"@@GI{i}@@", ladder_icon(i))
+        ladder = ladder.replace(f"@@GI{i}@@", ladder_icon(i, 24))
     # 내 현재 상태 = 회색 질문 카드: 질문 앞 내 캐릭터(동그라미) · 답 = 라벨 아이콘 + 이름 · 펼친 쪽 = 다음 라벨까지 막대(cards.range_gauge, 양 끝 = 지금 라벨 · 다음 라벨)
     gauge = cards.range_gauge(0, nxt, score / nxt * 100, 0, lambda v: f"{v}점", "", f"{GRADES[g + 1]}까지", f"현재 {score}점", f"{score}점",
                               ends_text=(f"@@E0@@{GRADES[g]} 0점", f"{GRADES[g + 1]} {nxt}점@@E1@@"))
