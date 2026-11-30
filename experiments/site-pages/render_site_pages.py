@@ -216,6 +216,7 @@ PRIV_TB_PAD = 5   # 표 칸 위아래 여백 10 → 5 = 줄마다 10 좁게(11-3
 PRIV_H2 = ("font-size:22px;font-weight:700;line-height:28px;", "font-size:16px !important;font-weight:700;line-height:20px !important;")   # !important = 테마 폰 규칙 `.post-body h2 { 20/26 !important }` 를 이 제목만 이김(인라인 important > 시트 important)   # 구획 제목 16(행간 28 × 16/22 ≈ 20, 11-30 밤 20 → 16) — 개인정보처리방침 · 문의
 PRIV_TB_MIN = 560   # 표 최소 폭 — 폰(본문 약 340)에서는 옆으로 넘겨 본다
 PRIV2_DOT_GAP, PRIV2_ITEM_GAP = DOT_GAP - 8, 8   # 점 줄 사이 5 → 8(11-30 밤)
+PRIV_DOT_IN = 10   # 글머리표 들여쓰기 — 본문 기준선보다 10 안쪽(11-30 밤)
 PRIV_DOT_LH = PRIV_LH - 1   # 글머리표 줄만 행간 29 → 28(11-30 밤) — 문단은 29
 
 
@@ -261,7 +262,8 @@ def _table_scroll(head, rows):
 
 
 def _ul2(items):
-    return _dots(items, PRIV_SM_PX, PRIV_DOT_LH, PRIV2_DOT_GAP, PRIV2_ITEM_GAP)
+    return _dots(items, PRIV_SM_PX, PRIV_DOT_LH, PRIV2_DOT_GAP, PRIV2_ITEM_GAP).replace(
+        f"padding:0 0 0 {dk.ALIGN_PX}px;", f"padding:0 0 0 {dk.ALIGN_PX + PRIV_DOT_IN}px;", 1)
 
 
 def _sections():
@@ -284,7 +286,8 @@ def privacy(board=None):
     sec0 = _sections()
 
     def sec(title, body, aside=""):
-        return sec0(title, body, aside).replace(*PRIV_H2, 1).replace(f"margin:{PRIV_GAP}px 0 11px;", f"margin:{PRIV_GAP - 15}px 0 11px;", 1)   # 구획 사이 48 → 33(11-30 밤, 이 페이지만)
+        return sec0(title, body, aside).replace(*PRIV_H2, 1).replace(f"margin:{PRIV_GAP}px 0 11px;", f"margin:{PRIV_GAP - 15}px 0 11px;", 1) \
+            .replace("line-height:20px !important;margin:", "line-height:20px !important;padding-left:%dpx !important;margin:" % dk.ALIGN_PX, 1)   # 구획 사이 48 → 33 · 번호 제목 = 본문 세로 기준선(11-30 밤, 이 페이지만)
     p = _p_priv   # 본문 = 16/29 (소개 · 문의는 17/31 그대로)
 
     ul = _ul2   # 8절 바뀐 내용 줄도 2절과 같은 점 모양(점 · 글자 7 · 줄 사이 8 · 행간 28)
