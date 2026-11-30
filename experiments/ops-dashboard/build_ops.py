@@ -33,6 +33,7 @@ import design_kit as dk  # noqa: E402
 import market_calendar as MC  # noqa: E402  장날 (이 실행엔 라이브러리가 없어 우리 표 + 평일 규칙)
 import mock_ops as M  # noqa: E402  — 같은 도우미(ok · warn · idle · over · white_card · chart_top · head_row)
 import mock_ops_board as MB  # noqa: E402  — 댓글 탭 틀 · 카드 조각(가려진 글 · 확인할 신고, Worker 가 열 때마다 채움)
+import mock_ops_members as MM  # noqa: E402  — 회원 탭 틀 · 카드 조각(찾기 · 조치가 필요한 회원 · 회원 한 명, Worker 가 열 때마다 채움)
 import ontime  # noqa: E402  — 발행 시간 페이지 (/ontime)
 
 QC = M.QC
@@ -850,7 +851,7 @@ def memo_templates():
 
 
 def summary_tab(now, I):
-    order = ["발행 시간", "리스크", "화면", "수집", "AI 한도", "발행", "기록", "증시 전망", "댓글", "메모"]   # 발행 시간 = 독자와의 약속, 맨 위
+    order = ["발행 시간", "리스크", "화면", "수집", "AI 한도", "발행", "기록", "증시 전망", "댓글", "회원", "메모"]   # 발행 시간 = 독자와의 약속, 맨 위
     lead = (f'<p data-seo-lead="1" style="{dk.SEO_LEAD}">{now.month}월 {now.day}일 {now:%H:%M} 기준으로 손이 필요한 곳 '
             f'{V(f"{I.need}곳")}, 지켜볼 곳 {V(f"{I.watch}곳")}이 있습니다.</p>')
     status = white_card([(a if a != "화면" else "독자 화면", *I.area.get(a, (idle("자료 없음"), ""))) for a in order])
@@ -937,10 +938,13 @@ def main():
     # 댓글 = 가려진 글 · 확인할 신고 — 숫자 · 목록은 Worker 가 페이지를 보낼 때 새 댓글 서버에서 바로 읽어 채운다(__BOARD_V__ · __BOARD_S__ · <!--BOARD_*-->)
     I.area["댓글"] = ("__BOARD_V__", "__BOARD_S__")
     board = MB.board_tab("<!--BOARD_HIDDEN-->", "<!--BOARD_REPORTS-->", "__BH_N__", "__BR_N__") + "<!--BOARD_TPL_SLOT-->"
-    body = summary_tab(now, I) + ontime_tab + risk + screen + publish + collect + ai + record + forecast + board + memo
+    # 회원 = 요약 숫자 · 조치가 필요한 회원 · 회원 한 명 — 댓글과 같이 Worker 가 열 때 댓글 서버에서 바로 읽어 채운다(__MEM_* · <!--MEMBERS_*-->)
+    I.area["회원"] = ("__MEM_V__", "__MEM_S__")
+    members = MM.members_tab_tpl() + "<!--MEMBERS_TPL_SLOT-->"
+    body = summary_tab(now, I) + ontime_tab + risk + screen + publish + collect + ai + record + forecast + board + members + memo
     body = dk.align_titles(dk.WRAP_OPEN + body + dk.WRAP_CLOSE)
     html = dk.fix_colons(body) if hasattr(dk, "fix_colons") else body
-    page = shell(html, now).replace("<!--MEMO_TPL_SLOT-->", memo_templates()).replace("<!--BOARD_TPL_SLOT-->", MB.board_tpl())   # 글자 다듬기(fix_colons) 뒤에 — 조각이 바뀌지 않게
+    page = shell(html, now).replace("<!--MEMO_TPL_SLOT-->", memo_templates()).replace("<!--BOARD_TPL_SLOT-->", MB.board_tpl()).replace("<!--MEMBERS_TPL_SLOT-->", MM.members_tpl())   # 글자 다듬기(fix_colons) 뒤에 — 조각이 바뀌지 않게
     os.makedirs(OUT, exist_ok=True)
     with open(os.path.join(OUT, "ops.html"), "w", encoding="utf-8") as f:
         f.write(page)

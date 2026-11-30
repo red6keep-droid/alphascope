@@ -31,6 +31,37 @@ NEED_TIP = ("이 목록에 오르는 회원 — 지금 정지 중 · 경고 2회
 FIND_IN = ("font:inherit;font-size:16px;line-height:24px;padding:8px 12px;border:1px solid #CBD5E1;border-radius:8px;"
            "background:#fff;color:#111;flex:1;min-width:0;margin:0 8px 0 0;")
 
+ONE_ROWS = 7   # 회원 한 명 카드 줄 수(상태 · 가입 · 쓴 글 · 가려진 글 · 받은 신고 · 한 신고 · 별명 바꾼 날) — Worker 가 __N0__ ~ __S6__ 를 채운다
+
+
+def find_form(value=""):
+    """별명 찾기 — GET /?member=별명#tab-회원 (Worker 가 그 회원을 읽어 회원 보기 칸을 채운다)."""
+    return (f'<form method="get" action="/#tab-%ED%9A%8C%EC%9B%90" style="display:flex;align-items:center;margin:0 0 6px;">'
+            f'<input type="text" name="member" value="{esc(value)}" placeholder="별명으로 찾기" aria-label="별명으로 찾기" maxlength="40" style="{FIND_IN}">'
+            f'<button type="submit" style="{MB.BTN_DARK}margin:0;">찾기</button></form>')
+
+
+def members_tab_tpl():
+    """실제 운영 현황(build_ops.py) 탭 틀 — Worker(infra/ops-console fillMembers)가 페이지를 보낼 때마다 채운다.
+    자리: __MEM_FIND__ · __MEM_STATS__ · __MN_N__ · <!--MEMBERS_NEED--> · <!--MEMBERS_ONE-->, 요약 줄 __MEM_V__ · __MEM_S__."""
+    return (dk.h2("회원", tab="회원") + M.p(LEAD) + "__MEM_FIND__"
+            + f'<div style="{MB.SMALL}margin:0 0 18px;">__MEM_STATS__</div>'
+            + dk.sub_label("조치가 필요한 회원 __MN_N__명", NEED_TIP) + "<!--MEMBERS_NEED-->" + "<!--MEMBERS_ONE-->")
+
+
+def members_tpl():
+    """Worker 가 카드를 그릴 조각 — 디자인 원본(design_kit · 이 파일)에서 만든 것을 그대로 넘긴다."""
+    import json
+    card = dk.dcard("__BODY__")
+    i = card.index("__BODY__")
+    rows = M.white_card([(f"__N{k}__", f"__V{k}__", f"__S{k}__") for k in range(ONE_ROWS)], left=40)
+    t = {"open": card[:i], "close": card[i + len("__BODY__"):], "small": MB.SMALL, "dark": MB.BTN_DARK, "line": MB.BTN_LINE, "sel": MB.SEL,
+         "row": MB.ROW, "tip": dk.tip_label("제재", MB.BAN_TIP), "warn": M.warn("__T__"), "ok": M.ok("__T__"), "ban": MB.BAN_OPTIONS,
+         "head": dk.sub_label("회원 보기 — __NICK__"), "rows": rows, "fold": dk.fold("최근 쓴 글 보기", "__POSTS__"),
+         "find": find_form("__Q__")}
+    return "<!--MEMBERS_TPL " + json.dumps(t, ensure_ascii=False) + " MEMBERS_TPL-->"
+
+
 # 예시 회원 — (별명, 상태 라벨 HTML, 왜 목록에 올랐나)
 NEED = [
     ("수익보장맨", M.warn("30일 정지 · 12.30까지"), "가려진 글 3개(최근 7일) · 경고 1회"),
@@ -87,9 +118,7 @@ def one_member():
 
 
 def members_tab():
-    find = (f'<div style="display:flex;align-items:center;margin:0 0 6px;">'
-            f'<input type="text" value="반도체곰" placeholder="별명으로 찾기" aria-label="별명으로 찾기" style="{FIND_IN}">'
-            f'<button type="button" style="{MB.BTN_DARK}margin:0;">찾기</button></div>')
+    find = find_form("반도체곰")
     stats = f'<div style="{MB.SMALL}margin:0 0 18px;">전체 회원 1,284명 · 오늘 가입 12명 · 오늘 글 쓴 회원 96명</div>'
     return (dk.h2("회원", tab="회원") + M.p(LEAD) + find + stats
             + dk.sub_label(f"조치가 필요한 회원 {len(NEED)}명", NEED_TIP)

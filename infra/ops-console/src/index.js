@@ -621,6 +621,96 @@ async function fillBoard(dash, env) {
     ["__BH_N__", String(H.length)], ["__BR_N__", String(R.length)], ["__BOARD_V__", v], ["__BOARD_S__", s]]);
 }
 
+// ---------------------------------------------------------------- 회원 (찾기 · 조치가 필요한 회원 · 회원 한 명 — 2026-11-30)
+// 화면 = build_ops.py 가 넣은 `회원` 탭 틀의 __MEM_FIND__ · __MEM_STATS__ · __MN_N__ · <!--MEMBERS_NEED--> · <!--MEMBERS_ONE--> · 요약 줄 __MEM_V__ · __MEM_S__ 를
+//   페이지를 보낼 때마다 댓글 서버(/v1/admin/users · user)에서 읽어 채운다. 카드 모양 = <!--MEMBERS_TPL {json} MEMBERS_TPL-->
+//   (원본 = experiments/ops-dashboard/mock_ops_members.py). 찾기 = GET /?member=별명#tab-회원 · 회원 보기 = /?u=uid#tab-회원.
+//   제재 = 댓글 탭과 같은 POST /board(act=ban) — back=member 면 그 회원 화면으로 돌아온다.
+const MEMBER_TAB = "#tab-%ED%9A%8C%EC%9B%90";   // #tab-회원
+const mday = (ms) => { const d = new Date(Number(ms) + 9 * 3600e3); return `${d.getUTCMonth() + 1}.${d.getUTCDate()}`; };
+
+function memberState(x, now) {
+  if (x.banned) return "영구 정지";
+  if (Number(x.ban_until) > now) return `${mday(x.ban_until)}까지 정지`;
+  if (Number(x.warns) >= 2) return `경고 ${x.warns}회`;
+  if (Number(x.false_n) >= 2) return `허위 신고 ${x.false_n}회`;
+  return "";
+}
+
+async function fillMembers(dash, env, url) {
+  const m = dash.match(/<!--MEMBERS_TPL ([\s\S]*?) MEMBERS_TPL-->/);
+  if (!m) return dash;
+  let t;
+  try { t = JSON.parse(m[1]); } catch { return dash; }
+  const pill = (k, s) => t[k].replace("__T__", () => esc(s));
+  const put = (html, pairs) => pairs.reduce((h, [k, v]) => h.split(k).join(v), html);
+  const now = Date.now();
+  const q = String(url.searchParams.get("member") || "").trim().slice(0, 40);
+  const u = String(url.searchParams.get("u") || "").trim().slice(0, 128);
+  const find = t.find.split("__Q__").join(esc(q));
+  let list, one = null, oneErr = "";
+  try {
+    const want = u ? `/v1/admin/user?uid=${encodeURIComponent(u)}` : q ? `/v1/admin/user?nick=${encodeURIComponent(q)}` : "";
+    [list, one] = await Promise.all([
+      boardCall(env, "GET", "/v1/admin/users"),
+      want ? boardCall(env, "GET", want).catch((e) => { oneErr = String(e.message || e); return null; }) : null,
+    ]);
+  } catch (e) {
+    return put(dash.replace(m[0], () => ""), [["__MEM_FIND__", find], ["__MEM_STATS__", ""], ["__MN_N__", "?"],
+      ["<!--MEMBERS_NEED-->", `<p style="${t.small}">댓글 서버를 읽지 못했습니다 — ${esc(e.message)}</p>`], ["<!--MEMBERS_ONE-->", ""],
+      ["__MEM_V__", pill("warn", "읽지 못함")], ["__MEM_S__", "댓글 서버 · 운영 키 확인"]]);
+  }
+  const N = list.need || [];
+  const view = (uid) => `/?u=${encodeURIComponent(uid)}${MEMBER_TAB}`;
+  const needHtml = N.length ? N.map((x) => {
+    const why = [];
+    if (x.hidden7) why.push(`가려진 글 ${x.hidden7}개(최근 7일)`);
+    if (x.warns) why.push(`경고 ${x.warns}회`);
+    if (x.false_n) why.push(`허위 신고 ${x.false_n}회`);
+    const st = memberState(x, now) || (x.hidden7 ? `가려진 글 ${x.hidden7}개` : "");
+    return t.open + `<div style="${t.row}justify-content:space-between;"><span><b style="font-size:16px;line-height:24px;color:#111;">${esc(x.nick || "탈퇴한 회원")}</b> ${st ? pill("warn", st) : ""}</span>`
+      + `<a href="${esc(view(x.uid))}" style="${t.line}margin:0;text-decoration:none;">회원 보기</a></div>`
+      + `<div style="${t.small}margin:6px 0 0;">${esc(why.join(" · "))}</div>` + t.close;
+  }).join("") : `<p style="${t.small}">조치가 필요한 회원이 없습니다.</p>`;
+
+  let oneHtml = "";
+  if (one && one.user) {
+    const x = one.user, st = memberState(x, now);
+    const joined = x.joined ? mday(x.joined) : "—", days = x.joined ? Math.max(0, Math.floor((now - x.joined) / 86400e3) + 1) : 0;
+    const rows = [
+      ["상태", st ? pill("warn", st) : pill("ok", "정상"), x.left ? "탈퇴함" : st && !/^경고/.test(st) && x.warns ? `경고 ${x.warns}회` : /정지/.test(st) ? "" : "정지 없음"],
+      ["가입", joined, days ? `${days}일째` : x.joined ? "" : "기록 없음(옛 회원)"],
+      ["쓴 글 · 답글", `글 ${one.posts} · 답글 ${one.replies}`, `오늘 ${x.today}개`],
+      ["가려진 글", `${one.hidden}개`, ""],
+      ["받은 신고", `${one.reports_got}건`, `셈에 넣은 신고 ${one.reports_counted}건`],
+      ["한 신고", `${one.reports_made}건`, `허위 신고 ${x.false_n}회`],
+      ["별명 바꾼 날", x.nick_at ? mday(x.nick_at) : "—", x.nick_at ? `다음 변경 가능 ${mday(x.nick_at + 30 * 86400e3)}` : ""],
+    ];
+    const card = rows.reduce((h, [n, v, s], k) => put(h, [[`__N${k}__`, esc(n)], [`__V${k}__`, v], [`__S${k}__`, esc(s)]]), t.rows);
+    const opts = t.ban.map(([v, s]) => `<option value="${v}">${esc(v ? s : "제재 고르기 —")}</option>`).join("");
+    const ban = x.char ? `<p style="${t.small}">Newfact 캐릭터 — 제재 대상이 아닙니다.</p>`
+      : `<form method="post" action="/board" style="${t.row}margin:4px 0 12px;"><input type="hidden" name="act" value="ban"><input type="hidden" name="back" value="member">`
+        + `<input type="hidden" name="uid" value="${esc(x.uid)}"><select name="level" aria-label="제재" style="${t.sel}">${opts}</select>`
+        + `<button type="submit" style="${t.dark}" onclick="var s=this.form.level;if(!s.value)return false;return confirm('이 회원에게 '+s.options[s.selectedIndex].text+' — 할까요?');">적용</button>${t.tip}</form>`;
+    const posts = (one.items || []).map((p) => {
+      const thread = p.kind === "reply" && p.parent ? p.parent : p.id;
+      const link = `${BLOG}/p/comment.html?k=${encodeURIComponent(p.key || "")}&c=${encodeURIComponent(thread)}`;
+      const mark = p.deleted ? " " + pill("warn", "지운 글") : p.hidden ? " " + pill("warn", "가려짐") : "";
+      const text = p.deleted ? "(지운 글)" : (p.kind === "reply" ? "답글 · " : "") + (p.title ? `${p.title} — ` : "") + (p.text || "");
+      return `<div style="padding:10px 0;border-top:1px solid #E2E8F0;"><div style="${t.small}">${boardStamp(p.created)} · <a href="${esc(link)}" target="_blank" rel="noopener" style="color:#6B7280;">${esc(boardPlace(p))} 댓글 보기</a>${mark}</div>`
+        + `<div style="font-size:15px;line-height:22px;color:#374151;margin:2px 0 0;">${esc(String(text).slice(0, 140))}</div></div>`;
+    }).join("") || `<p style="${t.small}">쓴 글이 없습니다.</p>`;
+    oneHtml = '<div id="member-one"></div>' + t.head.split("__NICK__").join(esc(x.nick || "탈퇴한 회원")) + card + ban + t.fold.split("__POSTS__").join(`<div style="padding:0 2px;">${posts}</div>`);
+  } else if (q || u) {
+    oneHtml = `<p style="${t.small}margin:16px 0 0;">${esc(q ? `‘${q}’ 회원을 찾지 못했습니다` : "그 회원을 찾지 못했습니다")}${oneErr && !/없습니다/.test(oneErr) ? ` — ${esc(oneErr)}` : ""}.</p>`;
+  }
+  const stats = `전체 회원 ${list.total}명 · 오늘 가입 ${list.joined_today}명 · 오늘 글 쓴 회원 ${list.writers_today}명`;
+  const v = N.length ? pill("warn", `조치가 필요한 회원 ${N.length}명`) : pill("ok", "없음");
+  return put(dash.replace(m[0], () => ""), [["__MEM_FIND__", find], ["__MEM_STATS__", stats], ["__MN_N__", String(N.length)],
+    ["<!--MEMBERS_NEED-->", needHtml], ["<!--MEMBERS_ONE-->", oneHtml],
+    ["__MEM_V__", v], ["__MEM_S__", `전체 ${list.total}명 · 오늘 가입 ${list.joined_today}명 · 회원 탭`]]);
+}
+
 function sameSiteForm(req, url) {
   // 이 화면은 Referrer-Policy: no-referrer 라 브라우저가 Origin 을 `null` 로 보낸다 → Sec-Fetch-Site(항상 옴)로 본다 (메모와 같게)
   const site = req.headers.get("Sec-Fetch-Site");
@@ -643,6 +733,7 @@ async function boardPost(req, url, env) {
       const lv = { warn: ["warn"], d7: ["days", 7], d30: ["days", 30], perm: ["perm"], off: ["off"] }[String(f.get("level") || "")];
       if (!uid || uid.length > 128 || !lv) return fail("제재 단계 · 회원이 틀렸습니다.");
       await boardCall(env, "POST", "/v1/admin/ban", { uid, level: lv[0], days: lv[1] });
+      if (String(f.get("back") || "") === "member") return redirect(`/?u=${encodeURIComponent(uid)}${MEMBER_TAB}`);   // 회원 탭에서 건 제재 = 그 회원 화면으로
     } else return fail("모르는 버튼입니다.");
   } catch (e) {
     return fail(String(e.message || e));
@@ -684,7 +775,7 @@ export default {
     if (url.pathname === "/") {
       // 운영 대시보드 — 블로그 테마 CSS · JS 로 감싼 한 페이지라 인라인 스크립트를 허용한다(외부 연결 · 다른 곳 전송은 막음)
       const dash = env.OPS_KV ? await env.OPS_KV.get("dash:html") : null;
-      if (dash) return new Response(await fillBoard(await fillMemos(dash, env), env), { headers: DASH_HEADERS });
+      if (dash) return new Response(await fillMembers(await fillBoard(await fillMemos(dash, env), env), env, url), { headers: DASH_HEADERS });
       return redirect("/runs");
     }
     if (url.pathname === "/ontime") {

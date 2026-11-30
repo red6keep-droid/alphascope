@@ -355,6 +355,33 @@ await T("정지된 계정은 신고 못 함", 403, async () => { await call("POS
 await T("정지 풀면 다시 신고", 200, async () => { await call("POST", "/v1/admin/ban", { admin: true, body: { uid: "o7", level: "off" } }); const x = await target("풀린 신고"); return st(await rep("o7", x.id)); });
 await T("가려진 글 목록 = 신고 수 · 쓴 사람 정지 칸", "3/0", async () => { const x = await target("가려질 글"); for (const u of ["o1", "o2", "o3"]) await rep(u, x.id); const h = (await call("GET", "/v1/admin/hidden", { admin: true })).body.items.find((i) => i.id === x.id); return `${h.reports}/${h.banned}`; });
 
+// ── 11-30: 운영 현황 `회원` 탭 — 요약 · 조치가 필요한 회원 · 회원 한 명 ─────────
+group = "운영 현황 회원 탭";
+const USERS = async () => (await call("GET", "/v1/admin/users", { admin: true })).body;
+await T("회원 목록은 키 없이 못 봄", 403, async () => st(await call("GET", "/v1/admin/users")));
+await T("요약 숫자 칸", "number/number/number", async () => { const u = await USERS(); return `${typeof u.total}/${typeof u.joined_today}/${typeof u.writers_today}`; });
+await T("캐릭터는 회원 수에 안 셈", true, async () => { const a = (await USERS()).total; await call("POST", "/v1/admin/char", { admin: true, body: { uid: "char-09", nick: "셈안함캐릭", intro: "" } }); return (await USERS()).total === a; });
+await T("경고 2회 = 조치가 필요한 회원", true, async () => {
+  await nick("mw1", "경고둘"); for (let i = 0; i < 2; i++) await call("POST", "/v1/admin/ban", { admin: true, body: { uid: "mw1", level: "warn" } });
+  return (await USERS()).need.some((x) => x.uid === "mw1" && x.warns === 2);
+});
+await T("경고 1회는 목록에 없음", false, async () => { await nick("mw2", "경고하나"); await call("POST", "/v1/admin/ban", { admin: true, body: { uid: "mw2", level: "warn" } }); return (await USERS()).need.some((x) => x.uid === "mw2"); });
+await T("정지 중 = 목록, 풀면 빠짐", "true/false", async () => {
+  await nick("mw3", "정지중"); await call("POST", "/v1/admin/ban", { admin: true, body: { uid: "mw3", level: "days", days: 7 } });
+  const a = (await USERS()).need.some((x) => x.uid === "mw3");
+  await call("POST", "/v1/admin/ban", { admin: true, body: { uid: "mw3", level: "off" } });
+  return `${a}/${(await USERS()).need.some((x) => x.uid === "mw3")}`;
+});
+await T("최근 7일 가려진 글 2개 = 목록", 2, async () => {
+  await nick("mw4", "가려짐둘");
+  for (let k = 0; k < 2; k++) { tick(); const x = (await post("mw4", { title: `가릴 글 ${k}` })).body.item; await call("POST", "/v1/admin/hide", { admin: true, body: { item: x.id } }); }
+  const r = (await USERS()).need.find((x) => x.uid === "mw4"); return r ? r.hidden7 : 0;
+});
+await T("회원 한 명 = 별명으로(대소문자 무관)", "mw1", async () => (await call("GET", `/v1/admin/user?nick=${encodeURIComponent("경고둘")}`, { admin: true })).body.user.uid);
+await T("회원 한 명 = 글 수 · 가려진 글 · 최근 글", "2/2/2", async () => { const b = (await call("GET", "/v1/admin/user?uid=mw4", { admin: true })).body; return `${b.posts}/${b.hidden}/${b.items.length}`; });
+await T("없는 별명", 404, async () => st(await call("GET", `/v1/admin/user?nick=${encodeURIComponent("없는사람")}`, { admin: true })));
+await T("탈퇴한 회원 = uid 로 · 탈퇴 표시", true, async () => { await nick("mw5", "곧탈퇴"); await call("DELETE", "/v1/me", { uid: "mw5" }); return (await call("GET", "/v1/admin/user?uid=mw5", { admin: true })).body.user.left; });
+
 let fail = 0, last = "";
 for (const r of rows) {
   if (r.group !== last) { console.log(`\n[${r.group}]`); last = r.group; }

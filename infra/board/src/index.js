@@ -542,6 +542,50 @@ async function admin(env, req, path, now) {
     ).all()).results;
     return { items: rows };
   }
+  // 회원(운영 현황 `회원` 탭, 11-30) — 요약 숫자 + 조치가 필요한 회원. 캐릭터 · 운영자 · 별명 없는 옛 줄(탈퇴 · 옮긴 글)은 셈에서 뺀다
+  if (req.method === "GET" && path === "/v1/admin/users") {
+    const today = Math.floor((now + 9 * 3600e3) / DAY), t0 = today * DAY - 9 * 3600e3, w7 = now - 7 * DAY;
+    const MEMBER = "u.nick IS NOT NULL AND (u.role IS NULL OR u.role != 'char') AND u.uid != ?1";
+    const [sum, writers, need] = await env.DB.batch([
+      env.DB.prepare(`SELECT COUNT(*) AS total, SUM(CASE WHEN u.joined >= ?2 THEN 1 ELSE 0 END) AS joined_today FROM users u WHERE ${MEMBER}`).bind(env.OWNER_UID, t0),
+      env.DB.prepare(`SELECT COUNT(DISTINCT i.uid) AS n FROM items i JOIN users u ON u.uid = i.uid WHERE i.created >= ?2 AND ${MEMBER}`).bind(env.OWNER_UID, t0),
+      // 조치가 필요한 회원 = 지금 정지 중 · 경고 2회 이상 · 허위 신고 2회 이상 · 최근 7일에 쓴 글이 2개 이상 가려짐
+      env.DB.prepare(`SELECT u.uid, u.nick, u.banned, u.ban_until, u.warns, u.false_n,
+          (SELECT COUNT(*) FROM items h WHERE h.uid = u.uid AND h.hidden = 1 AND h.deleted = 0 AND h.created >= ?3) AS hidden7
+        FROM users u WHERE (u.role IS NULL OR u.role != 'char') AND u.uid != ?1
+          AND (u.banned = 1 OR u.ban_until > ?2 OR u.warns >= 2 OR u.false_n >= 2
+               OR u.uid IN (SELECT uid FROM items WHERE created >= ?3 AND hidden = 1 AND deleted = 0 GROUP BY uid HAVING COUNT(*) >= 2))
+        ORDER BY u.banned DESC, u.ban_until DESC, u.warns DESC LIMIT 100`).bind(env.OWNER_UID, now, w7),
+    ]);
+    const s = sum.results[0] || {};
+    return { total: s.total || 0, joined_today: s.joined_today || 0, writers_today: (writers.results[0] || {}).n || 0, need: need.results };
+  }
+  // 회원 한 명(운영 현황 `회원` 탭) — 별명(대소문자 무관) 또는 uid. 탈퇴한 회원은 별명이 없어 uid 로만
+  if (req.method === "GET" && path === "/v1/admin/user") {
+    const nick = (url.searchParams.get("nick") || "").trim(), want = (url.searchParams.get("uid") || "").trim();
+    let uid = want;
+    if (!uid && nick) uid = ((await env.DB.prepare("SELECT uid FROM nicks WHERE nick = ?").bind(nick.toLowerCase()).first()) || {}).uid || "";
+    if (!uid || uid.length > 128) fail(404, "gone", "그런 회원이 없습니다.");
+    const u = await userRow(env, uid) || fail(404, "gone", "그런 회원이 없습니다.");
+    const today = Math.floor((now + 9 * 3600e3) / DAY);
+    const [cnt, got, made, items] = await env.DB.batch([
+      env.DB.prepare(`SELECT SUM(CASE WHEN kind = 'post' AND deleted = 0 THEN 1 ELSE 0 END) AS posts, SUM(CASE WHEN kind = 'reply' AND deleted = 0 THEN 1 ELSE 0 END) AS replies,
+          SUM(CASE WHEN hidden = 1 AND deleted = 0 THEN 1 ELSE 0 END) AS hidden FROM items WHERE uid = ?`).bind(uid),
+      env.DB.prepare("SELECT COUNT(*) AS n, SUM(r.counted) AS counted FROM reports r JOIN items i ON i.id = r.item WHERE i.uid = ?").bind(uid),
+      env.DB.prepare("SELECT COUNT(*) AS n FROM reports WHERE uid = ?").bind(uid),
+      env.DB.prepare(`SELECT i.id, i.key, i.kind, i.parent, i.title, i.text, i.created, i.hidden, i.deleted,
+          COALESCE(i.where_label, p.where_label, '') AS where_label, p.title AS post_title
+        FROM items i LEFT JOIN items p ON p.id = i.parent WHERE i.uid = ? ORDER BY i.created DESC LIMIT 10`).bind(uid),
+    ]);
+    const c = cnt.results[0] || {}, g = got.results[0] || {};
+    return {
+      user: { uid: u.uid, nick: u.nick, char: u.role === "char", left: !u.nick, joined: u.joined || null, nick_at: u.nick_at || null,
+        banned: !!u.banned, ban_until: u.ban_until > now ? u.ban_until : null, warns: u.warns, false_n: u.false_n, today: u.day === today ? u.n : 0 },
+      posts: c.posts || 0, replies: c.replies || 0, hidden: c.hidden || 0,
+      reports_got: g.n || 0, reports_counted: g.counted || 0, reports_made: (made.results[0] || {}).n || 0,
+      items: items.results,
+    };
+  }
   const b = await body(req);
   // 캐릭터로 쓰기(11-30): as = char-01~10. 운영자(Newfact) 답글은 as 없이 그대로
   if (path === "/v1/admin/post") return createPost(env, await charOf(env, b.as), now, b, 0);
