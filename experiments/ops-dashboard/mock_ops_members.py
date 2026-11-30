@@ -1,0 +1,110 @@
+"""운영 현황 `회원` 탭 — 회원 찾기 · 조치가 필요한 회원 · 회원 한 명 화면 (2026-11-30 목업, 예시 회원 · 숫자는 지어낸 것).
+
+    python experiments/ops-dashboard/mock_ops_members.py   → output/mock_ops_members.html
+
+실제로 만들 때 = 댓글 탭처럼 운영 현황 Worker(infra/ops-console)가 페이지를 열 때마다 댓글 서버(infra/board D1 users · items · reports)를
+운영 키로 읽어 채운다. 새 수집 · AI · 알림 0. 이메일 · 로그인 계정 정보는 서버에 없고 화면에도 싣지 않는다.
+제재 단계 · 툴팁은 댓글 탭(mock_ops_board.py)과 같은 것을 쓴다 — 서버 동작이 바뀌면 그 파일 하나만 고친다.
+"""
+import os
+import re
+import sys
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, os.path.dirname(HERE))
+sys.path.insert(0, HERE)
+import design_kit as dk  # noqa: E402
+import mock_ops as M  # noqa: E402
+import mock_ops_board as MB  # noqa: E402
+
+OUT = os.path.join(HERE, "output")
+NAME = "운영 현황 회원 탭"
+esc = dk.esc
+
+LEAD = ("별명으로 회원을 찾고, 경고 · 정지를 걸거나 풉니다. 버튼은 바로 반영됩니다. "
+        "이메일 같은 계정 정보는 서버에 두지 않아 여기에도 없습니다.")
+NEED_TIP = ("이 목록에 오르는 회원 — 지금 정지 중 · 경고 2회 이상 · 최근 7일에 쓴 글이 2개 이상 가려짐 · 허위 신고 2회 이상. "
+            "조치를 하거나 풀면 조건이 사라질 때 목록에서 빠집니다.")
+FIND_IN = ("font:inherit;font-size:16px;line-height:24px;padding:8px 12px;border:1px solid #CBD5E1;border-radius:8px;"
+           "background:#fff;color:#111;flex:1;min-width:0;margin:0 8px 0 0;")
+
+# 예시 회원 — (별명, 상태 라벨 HTML, 왜 목록에 올랐나)
+NEED = [
+    ("수익보장맨", M.warn("30일 정지 · 12.30까지"), "가려진 글 3개(최근 7일) · 경고 1회"),
+    ("반도체곰", M.warn("경고 2회"), "가려진 글 2개(최근 7일)"),
+    ("신고왕123", M.warn("허위 신고 2회"), "되살린 글을 신고한 기록 2번 · 쓴 글 0개"),
+]
+
+ONE = {
+    "nick": "반도체곰",
+    "rows": [
+        ("상태", M.warn("경고 2회"), "정지 없음"),
+        ("가입", "11.03", "27일째"),
+        ("쓴 글 · 답글", "글 41 · 답글 88", "오늘 3개"),
+        ("가려진 글", "2개", "11.29 · 11.27, 신고 3명씩"),
+        ("받은 신고", "9건", "셈에 넣은 신고 7건"),
+        ("한 신고", "4건", "허위 신고 0회"),
+        ("별명 바꾼 날", "11.10", "다음 변경 가능 12.10"),
+    ],
+    "posts": [
+        ("11.30 13:20", "11.30 증시 시황", "반도체 두 종목만 오른 날, 나머지는 조용"),
+        ("11.29 21:40", "11.29 증시 시황", "이런 글 쓰는 사람들 다 개미 털어먹으려는 거 아님? …", "가려짐"),
+        ("11.29 10:05", "SK하이닉스", "외국인 매도 사흘째, 업종 전체도 같이 빠짐"),
+        ("11.27 16:10", "11.27 증시 시황", "오늘은 반도체 두 종목만 오른 날", "가려짐"),
+    ],
+}
+
+
+def need_card(nick, state, why):
+    return dk.dcard(f'<div style="{MB.ROW}justify-content:space-between;">'
+                    f'<span><b style="font-size:16px;line-height:24px;color:#111;">{esc(nick)}</b> {state}</span>'
+                    f'<a href="#one" style="{MB.BTN_LINE}margin:0;text-decoration:none;">회원 보기</a></div>'
+                    f'<div style="{MB.SMALL}margin:6px 0 0;">{esc(why)}</div>')
+
+
+def ban_row():
+    opts = "".join(f"<option>{esc('제재 고르기 —' if not k else t)}</option>" for k, t in MB.BAN_OPTIONS)
+    return (f'<div style="{MB.ROW}margin:4px 0 0;"><select aria-label="제재" style="{MB.SEL}">{opts}</select>'
+            f'<button type="button" style="{MB.BTN_DARK}">적용</button>{dk.tip_label("제재", MB.BAN_TIP)}</div>')
+
+
+def one_member():
+    posts = "".join(
+        f'<div style="padding:10px 0;border-top:1px solid #E2E8F0;">'
+        f'<div style="{MB.SMALL}">{w} · <a href="#" style="color:#6B7280;">{esc(where)} 댓글 보기 ↗</a>'
+        + (f' {M.warn(p[3])}' if len(p) > 3 else "") + '</div>'
+        f'<div style="font-size:15px;line-height:22px;color:#374151;margin:2px 0 0;">{esc(t)}</div></div>'
+        for p in ONE["posts"] for w, where, t in [p[:3]])
+    return ('<div id="one"></div>'
+            + dk.sub_label(f'회원 보기 — {ONE["nick"]}')
+            + M.white_card(ONE["rows"], left=40)
+            + ban_row()
+            + '<div style="height:12px;"></div>'
+            + dk.fold("최근 쓴 글 보기", f'<div style="padding:0 2px;">{posts}</div>'))
+
+
+def members_tab():
+    find = (f'<div style="display:flex;align-items:center;margin:0 0 6px;">'
+            f'<input type="text" value="반도체곰" placeholder="별명으로 찾기" aria-label="별명으로 찾기" style="{FIND_IN}">'
+            f'<button type="button" style="{MB.BTN_DARK}margin:0;">찾기</button></div>')
+    stats = f'<div style="{MB.SMALL}margin:0 0 18px;">전체 회원 1,284명 · 오늘 가입 12명 · 오늘 글 쓴 회원 96명</div>'
+    return (dk.h2("회원", tab="회원") + M.p(LEAD) + find + stats
+            + dk.sub_label(f"조치가 필요한 회원 {len(NEED)}명", NEED_TIP)
+            + "".join(need_card(*n) for n in NEED)
+            + one_member())
+
+
+def main():
+    os.makedirs(OUT, exist_ok=True)
+    summary = M.white_card([("회원", M.warn(f"조치가 필요한 회원 {len(NEED)}명"), "전체 1,284명 · 오늘 가입 12명 · 회원 탭")])
+    body = dk.sub_label("요약 탭에 더해지는 줄") + summary + members_tab()
+    body = dk.align_titles(dk.WRAP_OPEN + body + dk.WRAP_CLOSE)
+    path = dk.write_mock(body, os.path.join(OUT, "mock_ops_members.html"), NAME)
+    page = open(path, encoding="utf-8").read()   # 목업은 로그인을 안 쓴다 — 테마에 든 Firebase 웹 키 값은 비운다(댓글 목업 KEY_RE 와 같이)
+    open(path, "w", encoding="utf-8").write(re.sub(r"(apiKey:\s*')[^']*(')", r"", page))
+    print(f"[{NAME}] {path}")
+
+
+if __name__ == "__main__":
+    sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+    main()
