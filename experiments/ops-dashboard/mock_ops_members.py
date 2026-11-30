@@ -1,6 +1,9 @@
 """운영 현황 `회원` 탭 — 회원 찾기 · 조치가 필요한 회원 · 회원 한 명 화면 (2026-11-30 목업, 예시 회원 · 숫자는 지어낸 것).
 
-    python experiments/ops-dashboard/mock_ops_members.py   → output/mock_ops_members.html
+    python experiments/ops-dashboard/mock_ops_members.py             → output/mock_ops_members.html (회원 탭만)
+    python experiments/ops-dashboard/mock_ops_members.py --preview   → output/mock_ops_preview.html
+        = output/ops.html(먼저 `GITHUB_TOKEN=$(gh auth token) python experiments/ops-dashboard/build_ops.py` — 업로드 없이)
+          의 탭 줄 `댓글` 다음에 회원 탭을 끼우고, Worker 가 채우는 댓글 탭 자리는 목업 예시로. 실제 운영 내용이 들어가므로 git 에 올리지 않는다(.gitignore).
 
 실제로 만들 때 = 댓글 탭처럼 운영 현황 Worker(infra/ops-console)가 페이지를 열 때마다 댓글 서버(infra/board D1 users · items · reports)를
 운영 키로 읽어 채운다. 새 수집 · AI · 알림 0. 이메일 · 로그인 계정 정보는 서버에 없고 화면에도 싣지 않는다.
@@ -101,10 +104,24 @@ def main():
     body = dk.align_titles(dk.WRAP_OPEN + body + dk.WRAP_CLOSE)
     path = dk.write_mock(body, os.path.join(OUT, "mock_ops_members.html"), NAME)
     page = open(path, encoding="utf-8").read()   # 목업은 로그인을 안 쓴다 — 테마에 든 Firebase 웹 키 값은 비운다(댓글 목업 KEY_RE 와 같이)
-    open(path, "w", encoding="utf-8").write(re.sub(r"(apiKey:\s*')[^']*(')", r"", page))
+    open(path, "w", encoding="utf-8").write(re.sub(r"(apiKey:\s*')[^']*(')", r"\1\2", page))
     print(f"[{NAME}] {path}")
+
+
+def preview():
+    s = open(os.path.join(OUT, "ops.html"), encoding="utf-8").read()
+    i = s.find('<h2 data-tab="메모"')
+    s = s[:i] + dk.align_titles(members_tab()) + s[i:]
+    hidden = "".join(MB.item_card(it, MB.hidden_buttons(), it["note"]) for it in MB.HIDDEN)
+    reports = "".join(MB.item_card(it, MB.report_buttons(), f'셈에 넣지 않은 신고 — {esc(it["why"])}') for it in MB.REPORTS)
+    for a, b in [("__BOARD_V__", M.warn(f"가려진 글 {len(MB.HIDDEN)}개")), ("__BOARD_S__", f"확인할 신고 {len(MB.REPORTS)}개 · 댓글 탭"),
+                 ("__BH_N__", str(len(MB.HIDDEN))), ("__BR_N__", str(len(MB.REPORTS))), ("<!--BOARD_HIDDEN-->", hidden), ("<!--BOARD_REPORTS-->", reports)]:
+        s = s.replace(a, b)
+    s = re.sub(r"(apiKey:\s*')[^']*(')", r"\1\2", s).replace("<title>", "<title>미리보기 — ", 1)
+    open(os.path.join(OUT, "mock_ops_preview.html"), "w", encoding="utf-8").write(s)
+    print(f"[{NAME}] 미리보기 output/mock_ops_preview.html")
 
 
 if __name__ == "__main__":
     sys.stdout.reconfigure(encoding="utf-8", errors="replace")
-    main()
+    preview() if "--preview" in sys.argv else main()

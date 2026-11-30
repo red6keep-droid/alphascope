@@ -86,3 +86,6 @@ experiments/news-posts/output/mock_img/
 experiments/news_images/output/
 # 시장 상태판 목업 — 블로그 테마를 통째로 품어 공개 저장소 검사에 걸림, mock_state.py 로 다시 그림
 experiments/market-state/output/
+
+# 운영 현황 미리보기 — 실제 운영 내용이 들어감
+experiments/ops-dashboard/output/mock_ops_preview.html
