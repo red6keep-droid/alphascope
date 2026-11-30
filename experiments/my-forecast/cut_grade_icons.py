@@ -1,6 +1,7 @@
 """등급 아이콘 판(4 × 2, 흰 바탕) → 8개 투명 PNG.
 
     python experiments/my-forecast/cut_grade_icons.py <판 이미지.png>   → output/grade/g1.png ~ g8.png (+ g5_base · g5_fx · g8_base · g8_fx)
+    python experiments/my-forecast/cut_grade_icons.py <그림 한 장> --one 8   → 그 번호 하나만(판이 아닌 한 장 — 거장처럼 따로 만든 그림)
 
 - 칸 = 판을 가로 4 · 세로 2 로 고르게 나눈다.
 - 흰 바탕 = 칸 가장자리에서 이어진 밝은 점만 지운다(아이콘 안 흰 줄무늬 · 반짝이는 남김). 가장자리 점은 흰색과 섞인 만큼만 투명하게.
@@ -16,6 +17,7 @@ from PIL import Image
 HERE = os.path.dirname(os.path.abspath(__file__))
 OUT_DIR = os.path.join(HERE, "output", "grade")
 OUT = 96          # 화면에서 최대 32px · 3배 화면까지
+OUT_ONE = 144     # 따로 만든 한 장(거장) — 화면에서 더 크게 쓴다
 SPLIT = {5, 8}    # 몸통 + 움직일 조각으로 나눌 아이콘(1부터)
 
 
@@ -92,14 +94,14 @@ def parts(img):
     return groups
 
 
-def square(img, box):
-    """box 영역을 가운데 둔 정사각형 → OUT px."""
+def square(img, box, out=None):
+    """box 영역을 가운데 둔 정사각형 → out(기본 OUT) px."""
     l, t, r, b = box
     side = int(max(r - l, b - t) * 1.12)
     cx, cy = (l + r) // 2, (t + b) // 2
     canvas = Image.new("RGBA", (side, side))
     canvas.paste(img.crop((l, t, r, b)), (side // 2 - (cx - l), side // 2 - (cy - t)))
-    return canvas.resize((OUT, OUT), Image.LANCZOS)
+    return canvas.resize((out or OUT, out or OUT), Image.LANCZOS)
 
 
 def mask_keep(img, pts, keep):
@@ -116,6 +118,33 @@ def mask_keep(img, pts, keep):
             if near != keep:
                 op[x, y] = (0, 0, 0, 0)
     return out
+
+
+def one(src, n):
+    """그림 한 장 = 등급 n 하나. 가장 큰 덩어리 = 몸통(_base), 둘레에 떨어진 별 · 반짝이 = 조각(_fx)."""
+    os.makedirs(OUT_DIR, exist_ok=True)
+    cell = unwhite(Image.open(src).convert("RGB"))
+    box = cell.getbbox()
+    gs = parts(cell)
+    # 몸통 = 흰 바탕을 지우지 않고 둥글게 가장자리만 흐리게 — 가운데 흰 별이 바탕과 붙어 있어 지우면 별이 사라진다(블로그 바탕도 흰색)
+    src_img = Image.open(src).convert("RGB")
+    w, h = src_img.size
+    side = min(w, h)
+    sq = src_img.crop(((w - side) // 2, (h - side) // 2, (w + side) // 2, (h + side) // 2)).convert("RGBA")
+    mask = Image.new("L", (side, side))
+    mp = mask.load()
+    c = side / 2
+    for y in range(side):
+        for x in range(side):
+            d = ((x - c) ** 2 + (y - c) ** 2) ** 0.5 / side   # 0 = 가운데 · 0.5 = 가장자리
+            mp[x, y] = 255 if d <= 0.40 else 0 if d >= 0.49 else int(255 * (0.49 - d) / 0.09)
+    sq.putalpha(mask)
+    sq.resize((OUT_ONE, OUT_ONE), Image.LANCZOS).save(os.path.join(OUT_DIR, f"g{n}_base.png"))
+    sq.resize((OUT_ONE, OUT_ONE), Image.LANCZOS).save(os.path.join(OUT_DIR, f"g{n}.png"))
+    box = (0, 0, side, side) if w == h else box
+    fx = mask_keep(cell, [pt for g in gs[1:] for pt in g], True)
+    fx.crop(((w - side) // 2, (h - side) // 2, (w + side) // 2, (h + side) // 2)).resize((OUT_ONE, OUT_ONE), Image.LANCZOS).save(os.path.join(OUT_DIR, f"g{n}_fx.png"))
+    print(f"g{n}: 덩어리 {len(gs)}개 — 몸통 {len(gs[0])}점 · 조각 {sum(len(g) for g in gs[1:])}점 · {box}")
 
 
 def main(src):
@@ -140,4 +169,7 @@ def main(src):
 
 if __name__ == "__main__":
     sys.stdout.reconfigure(encoding="utf-8", errors="replace")
-    main(sys.argv[1])
+    if "--one" in sys.argv:
+        one(sys.argv[1], int(sys.argv[sys.argv.index("--one") + 1]))
+    else:
+        main(sys.argv[1])
