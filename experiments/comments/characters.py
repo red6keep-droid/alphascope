@@ -97,8 +97,27 @@ class Mats:
         return (self.lists.get(m) or {}).get("d") or (self.kr or {}).get("day" if m == "kr" else "") or (self.us or {}).get("trade_date")
 
 
-def cand(char, key, label, lines, score, sym=None):
-    return {"char": char, "key": key, "label": label, "material": "\n".join(f"- {x}" for x in lines if x), "score": score, "sym": sym}
+def cand(char, key, label, lines, score, sym=None, must=(), forbid=(), closer=None):
+    """must = 본문 · 제목에 그대로 있어야 할 재료의 이름(종목 · 업종 — 빠지면 뜻이 바뀐다, 11-30 `밤새 미국이 1.66%`),
+    forbid = 그날 사실과 어긋나는 말(시장도 같은 쪽인데 `이 종목만`), closer = 사실로 고른 맺음말 꼴."""
+    return {"char": char, "key": key, "label": label, "material": "\n".join(f"- {x}" for x in lines if x), "score": score, "sym": sym,
+            "must": [m for m in must if m], "forbid": list(forbid), "closer": closer}
+
+
+def market_move(M, m):
+    """그 시장 대표 지수 등락(코스피 · S&P 500)."""
+    if m == "kr" and M.kr and M.kr.get("indices"):
+        i = M.kr["indices"][0]
+        return i["name"], i["chg_pct"]
+    if m == "us" and M.us and M.us.get("indices"):
+        i = M.us["indices"][0]
+        return i.get("name") or "S&P 500", i["cp"]
+    return None, None
+
+
+def vol_median(M, m):
+    vs = sorted(r["v"] for r in M.rows(m) if r.get("v") is not None)
+    return vs[len(vs) // 2] if vs else 1.0
 
 
 def stock_key(t):
@@ -110,17 +129,28 @@ def r_volume(c, M, m):
     """물결이 — 거래량이 평소(20일 평균)의 2배 넘게 · 0.5배 아래, 또는 가격 3% 넘게인데 거래량 0.8배 아래."""
     w, out = c["when"], []
     day = M.day(m)
+    med = vol_median(M, m)
+    quiet = med < 0.7   # 시장 전체 거래량이 평소의 0.7배 아래 = 반장 · 연휴 앞뒤(11-27 미국 반장에 0.5배 아래가 수백 종목) → 적은 쪽 조건은 끔
+    iname, imove = market_move(M, m)
     for r in M.rows(m):
         v, x = r.get("v"), r.get("r")
         if v is None or x is None or not r.get("n"):
             continue
-        hit = v >= w["vol_ratio_high"] or v <= w["vol_ratio_low"] or (abs(x) >= w["move_abs_pct"] and v < w["divergence_vol_ratio_below"])
-        if not hit:
+        high = v >= w["vol_ratio_high"]
+        low = not quiet and v <= w["vol_ratio_low"]
+        split = not quiet and abs(x) >= w["move_abs_pct"] and v < w["divergence_vol_ratio_below"]
+        if not (high or low or split):
             continue
+        same = imove is not None and abs(imove) >= 1 and (imove > 0) == (x > 0)
+        closer = "가격과 거래량이 따로 움직인 날이에요." if split else ("시장이 다 같이 움직인 날이에요!" if same else "이 종목만 크게 움직였어요!" if abs(x) >= 3 else None)
         score = max(v, 1 / max(v, 0.01)) + abs(x) / 3
         out.append(cand(c, stock_key(r["t"]), f"{r['n']} 종목 댓글", [
             f"날짜: {md(day)}", f"종목: {r['n']}", f"오늘 등락: {pct(x)}", f"거래량: 평소(20일 평균)의 {fmt(v)}배",
-            f"평소 하루 움직임(최근 평균): {fmt(r['w'])}%" if r.get("w") else "", f"시장: {M.index_line(m)}"], score, r["t"]))
+            f"평소 하루 움직임(최근 평균): {fmt(r['w'])}%" if r.get("w") else "",
+            f"시장: {M.index_line(m)}",
+            (f"시장과 비교: {iname}도 같은 쪽으로 {pct(imove)} — 시장이 다 같이 움직인 날" if same else
+             f"시장과 비교: {iname} {pct(imove)} — 이 종목과 시장은 같은 쪽이 아니거나 시장 움직임이 1% 아래") if imove is not None else ""],
+            score, r["t"], must=[r["n"]], forbid=["이 종목만", "혼자"] if same else [], closer=closer))
     return out
 
 
@@ -141,7 +171,8 @@ def r_size(c, M, m):
         out.append(cand(c, stock_key(r["t"]), f"{r['n']} 종목 댓글", [
             f"날짜: {md(day)}", f"종목: {r['n']}", f"오늘 등락: {pct(x)}", f"평소 하루 움직임(최근 평균): {fmt(u)}%",
             f"오늘 움직임 ÷ 평소 움직임: {fmt(ratio, 1)}배", f"거래량: 평소(20일 평균)의 {fmt(r['v'])}배" if r.get("v") is not None else ""],
-            (abs(x) if big_normal else ratio), r["t"]))
+            (abs(x) if big_normal else ratio), r["t"], must=[r["n"]],
+            closer="평소 움직임 안의 날이군." if big_normal else "평소 움직임 밖의 날이군."))
     return out
 
 
@@ -165,7 +196,7 @@ def r_earnings(c, M, m):
             f"날짜: {md(day)}", f"종목: {s['n']}", f"다음 실적 발표: {md(ne)} ({gap}일 뒤)" if gap else f"다음 실적 발표: {md(ne)} (오늘)",
             f"오늘 등락: {pct(p['chg'])}" if p.get("chg") is not None else "",
             f"최근 1주 · 1달 등락: {pct(p['r']['1w'])} · {pct(p['r']['1m'])}" if (p.get("r") or {}).get("1m") is not None else ""],
-            10 - gap, t))
+            10 - gap, t, must=[s["n"]]))
     return out
 
 
@@ -183,8 +214,8 @@ def r_split(c, M, m):
         ma20 = next((x for x in t.get("ma") or [] if x[0] == 20), None)
         out.append(cand(c, stock_key(tk), f"{s['n']} 종목 댓글", [
             f"날짜: {md(day)}", f"종목: {s['n']}", f"오늘 등락: {pct(p['chg'])}" if p.get("chg") is not None else "",
-            f"{rsi[0]}: {rsi[1]} ({rsi[2]} 쪽)", f"{macd[0]}: {macd[1]} ({macd[2]} 쪽)",
-            (f"20일선: 주가가 20일선 {'위' if ma20[2] else '아래'}") if ma20 else ""], abs(p.get("chg") or 0), tk))
+            f"{rsi[0]}: 방향 {rsi[2]} 쪽 (값 {rsi[1]})", f"{macd[0]}: 방향 {macd[2]} 쪽 (값 {macd[1]} — 값의 부호가 아니라 최근 방향)",
+            (f"20일선: 주가가 20일선 {'위' if ma20[2] else '아래'}") if ma20 else ""], abs(p.get("chg") or 0), tk, must=[s["n"]]))
     return out
 
 
@@ -243,7 +274,8 @@ def r_bridge(c, M, m):
         out.append(cand(c, f"kr-report-{day}", f"{md(day)} 한국 증시 리포트 댓글", [
             f"밤사이 미국 {s['name']} 업종(ETF {s['s'] if s.get('s') else ''}): {pct(s['cp'])}".replace("(ETF )", ""),
             f"오늘({md(day)}) 한국 {s['name']} 업종 {len(rows)}종목 시가총액 무게 평균: {pct(k)}",
-            f"같은 쪽인가: {'같은 쪽' if (k > 0) == (s['cp'] > 0) else '반대쪽'}", f"한국 시장: {M.index_line('kr')}"], abs(s["cp"]) + abs(k)))
+            f"같은 쪽인가: {'같은 쪽' if (k > 0) == (s['cp'] > 0) else '반대쪽'}", f"한국 시장: {M.index_line('kr')}"], abs(s["cp"]) + abs(k),
+            must=[f"미국 {s['name']}", f"한국 {s['name']}"]))
     return out
 
 
@@ -312,12 +344,38 @@ def repeated(text, n=8):
     return False
 
 
+def copied(text, c):
+    """말투 예시의 문장 하나를 통째로(숫자 · 띄어쓰기 빼고 같게) 옮겼나 — 11-30 물결이가 본보기 문장을 그대로 씀.
+    첫마디 · 맺음말 꼴과 같은 문장 · 20글자 아래 짧은 문장은 빼고 본다(말버릇은 일부러 되풀이하는 것)."""
+    norm = lambda x: re.sub(r"[\s.!?,…]+", "", CC.NUM.sub("#", x))  # noqa: E731
+    # 첫마디 · 맺음말 꼴 = 틀({한쪽} · ~ 자리는 아무 글자)로 — 그 꼴에 뒤 6글자까지 붙은 문장은 말버릇으로 본다
+    pats = []
+    for x in c["openers"] + c["closers"]:
+        parts = [norm(part) for part in re.split(r"\{[^}]*\}|~", x)]
+        if sum(len(q) for q in parts) >= 4:   # `{등락}! ` 처럼 거의 빈 꼴은 모든 문장에 맞아 버린다 — 뺀다
+            pats.append(re.compile("^" + ".*".join(re.escape(q) for q in parts) + ".{0,6}$"))
+    style = lambda k: any(pt.match(k) for pt in pats)  # noqa: E731
+    mine = {norm(x) for x in CC.sentences(text)}
+    for e in c["examples"]:
+        for sent in CC.sentences(e):
+            k = norm(sent)
+            if len(k) >= 20 and k in mine and not style(k):   # 20글자 아래 = 재료를 옮긴 짧은 문장(거래량은 평소의 n배)
+                return True
+    return False
+
+
 def write(card, x, log, today_texts):
     """AI 1회 → 검사. 돌려줌 = (글 dict | None, 까닭 목록)."""
     from llm_chain import LLMPool
     c = x["char"]
     mine = [y["text"] for y in log if y.get("char") == c["id"] and y.get("ok")][-card["similarity"]["recent_posts_in_prompt"]:]
-    base = CC.prompt(card, c, x["label"], x["material"], mine)
+    n_prev = sum(1 for y in log if y.get("char") == c["id"])
+    opener = c["openers"][n_prev % len(c["openers"])]   # 돌려 쓰기 — 모델에 맡기면 날마다 같은 첫마디(11-30)
+    closer = x.get("closer") or c["closers"][n_prev % len(c["closers"])]
+    base = CC.prompt(card, c, x["label"], x["material"], mine) + (
+        f"\n\n[이번 글]\n첫마디 꼴: {opener.strip()} · 맺음말 꼴: {closer.strip()} — 꼴만 따르고 {{ }} 자리는 재료 값으로 채웁니다."
+        + (f"\n반드시 그대로 쓸 이름: {' · '.join(x['must'])}" if x.get("must") else "")
+        + (f"\n이 글에서 쓰면 사실과 어긋나는 말: {' · '.join(x['forbid'])}" if x.get("forbid") else ""))
     pool = LLMPool("comment", label=f"characters-{c['id']}")
     allowed = set(CC.NUM.findall(x["material"] + " " + x["label"]))
     old = [y["text"] for y in log if y.get("char") == c["id"] and y.get("ok")] + today_texts
@@ -334,6 +392,16 @@ def write(card, x, log, today_texts):
             why.append("비슷한 글 — 첫마디 · 짜임을 바꾸세요")
         if repeated(text):
             why.append("같은 말 되풀이")
+        if re.search(r"[~{}]", title + text):
+            why.append("꼴 표시(~ · { })가 그대로 남음 — 재료 값으로 채우세요")
+        for nm in x.get("must") or []:
+            if nm not in title + " " + text:
+                why.append(f"재료의 이름 `{nm}` 이 빠짐")
+        for bad in x.get("forbid") or []:
+            if bad in title + " " + text:
+                why.append(f"그날 사실과 어긋남 `{bad}`")
+        if copied(text, c):
+            why.append("말투 예시 문장을 그대로 씀 — 짜임만 따르세요")
         post = {"title": title, "text": text, "tries": attempt + 1}
         if not why:
             break
