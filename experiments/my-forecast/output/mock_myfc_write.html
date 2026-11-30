@@ -2619,7 +2619,10 @@ body, body * { word-break: normal !important; overflow-wrap: break-word !importa
 .mf-w ::placeholder{color:#94A3B8;}
 .mf-send{display:block;width:100%;margin:18px 0 0;padding:12px 0;border:1px solid #111;border-radius:8px;background:#fff;font:inherit;font-size:17px;line-height:24px;font-weight:700;color:#111;cursor:pointer;}
 .mf-send[disabled]{opacity:.4;cursor:default;}
+.mf-pt{margin-right:6px;font-family:var(--num);font-size:14px;color:#15803D;}
 /* 등급 — 이름 옆 작은 글자 · 내 기록의 단계 줄 */
+.mf a.mf-gr,.mf a.mf-gr:visited{color:#475569 !important;text-decoration:none;}
+.mf-steps[data-href]{cursor:pointer;}
 .mf-gr{flex:none;margin-left:2px;padding:1px 6px;border-radius:10px;background:#F1F5F9;font-size:12px;line-height:18px;color:#475569;white-space:nowrap;}
 .mf-gr.is-big{display:inline-block;margin:0 0 0 8px;font-size:13px;line-height:20px;padding:1px 8px;vertical-align:3px;}
 .post-body .mf ol.mf-steps{list-style:none;display:flex;flex-wrap:wrap;gap:6px 0;margin:14px 0 0;padding:0;}
@@ -2628,6 +2631,25 @@ body, body * { word-break: normal !important; overflow-wrap: break-word !importa
 .mf-steps li.is-done{color:#475569;}
 .mf-steps li.is-on{color:#111;font-weight:700;}
 .mf-steps li.is-on::after{content:"지금";margin-left:4px;padding:0 5px;border-radius:8px;background:#111;color:#fff;font-size:11px;line-height:16px;font-weight:700;}
+/* 등급 설명 화면 */
+.mf-g-top{margin:4px 0 0;font-size:17px;line-height:28px;color:#333;}
+.mf-g-me{margin:18px 0 0;padding:14px 12px;border:1px solid #E2E8F0;border-radius:10px;background:#F8FAFC;}
+.mf-g-me b{font-size:17px;line-height:26px;color:#111;}
+.mf-g-me p{margin:4px 0 0;font-size:15px;line-height:22px;color:#333;}
+.mf-g-me p b{font-family:var(--num);font-size:15px;}
+.mf-g-h{margin:26px 0 10px;font-size:19px;line-height:28px;font-weight:700;color:#111;}
+.post-body .mf ol.mf-ladder{list-style:none;margin:0;padding:0;border:1px solid #E2E8F0;border-radius:10px;overflow:hidden;}
+.mf-ladder li{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px;border-top:1px solid #E2E8F0;background:#fff;}
+.mf-ladder li:first-child{border-top:0;}
+.mf-ladder li b{font-size:16px;line-height:24px;color:#111;}
+.mf-ladder li span{font-size:14px;line-height:20px;color:#6B7280;text-align:right;}
+.mf-ladder li span i{font-style:normal;font-family:var(--num);color:#111;font-weight:700;}
+.mf-ladder li.is-on{background:#FFFBEA;}
+.mf-ladder li.is-on b::after{content:"지금";margin-left:6px;padding:1px 6px;border-radius:8px;background:#111;color:#fff;font-size:11px;line-height:16px;vertical-align:2px;}
+.mf-g-p{margin:0 0 10px;font-size:16px;line-height:26px;color:#333;}
+.mf-g-ex{margin:0 0 8px;padding:12px;border:1px solid #E2E8F0;border-radius:8px;background:#fff;display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:15px;line-height:22px;color:#333;}
+.mf-g-ex b{flex:none;font-family:var(--num);font-size:17px;color:#15803D;}
+.mf-g-note{margin:14px 0 0;font-size:13px;line-height:19px;color:#6B7280;}
 /* 내 기록 */
 .mf-me{display:flex;align-items:center;gap:10px;margin:4px 0 0;}
 .mf-me img{width:48px;height:48px;border-radius:50%;}
@@ -2670,7 +2692,7 @@ W.querySelector('[data-repick]').addEventListener('click',function(){S.t='';pane
 inp.addEventListener('input',find);
 pick('SK하이닉스');
 W.querySelector('.mf-send').addEventListener('click',function(){location.href='mock_myfc_mine.html';});
-find();})();</script><script>document.querySelectorAll('.mf-row[data-href]').forEach(function(r){r.addEventListener('click',function(e){if(e.target.closest('a'))return;location.href=r.dataset.href;});});</script></div></div><div class="post-share-buttons post-share-buttons-bottom"><div class="byline post-share-buttons goog-inline-block"><div class="sharing"><button class="sharing-button touch-icon-button"></button><div class="share-buttons-container"><ul class="share-buttons hidden"><li><span class="sharing-platform-button"><span class="platform-sharing-text">링크 가져오기</span></span></li><li><span class="sharing-platform-button"><span class="platform-sharing-text">Facebook</span></span></li><li><span class="sharing-platform-button"><span class="platform-sharing-text">X</span></span></li><li><span class="sharing-platform-button"><span class="platform-sharing-text">Pinterest</span></span></li><li><span class="sharing-platform-button"><span class="platform-sharing-text">이메일</span></span></li><li><span class="sharing-platform-button"><span class="platform-sharing-text">다른 앱</span></span></li></ul></div></div></div></div></div></article><p class="post-nav"><a class="post-nav-list" href="#">목록</a><button aria-label="맨 위로" class="post-nav-top" type="button">TOP<svg aria-hidden="true" fill="none" height="22" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6" viewBox="0 0 22 22" width="22"><circle cx="11" cy="11" r="10"/><path d="M11 15.5V7M7.5 10.5 11 7l3.5 3.5"/></svg></button></p></div></main><script>
+find();})();</script><script>document.querySelectorAll('.mf-row[data-href],.mf-steps[data-href]').forEach(function(r){r.addEventListener('click',function(e){if(e.target.closest('a'))return;location.href=r.dataset.href;});});</script></div></div><div class="post-share-buttons post-share-buttons-bottom"><div class="byline post-share-buttons goog-inline-block"><div class="sharing"><button class="sharing-button touch-icon-button"></button><div class="share-buttons-container"><ul class="share-buttons hidden"><li><span class="sharing-platform-button"><span class="platform-sharing-text">링크 가져오기</span></span></li><li><span class="sharing-platform-button"><span class="platform-sharing-text">Facebook</span></span></li><li><span class="sharing-platform-button"><span class="platform-sharing-text">X</span></span></li><li><span class="sharing-platform-button"><span class="platform-sharing-text">Pinterest</span></span></li><li><span class="sharing-platform-button"><span class="platform-sharing-text">이메일</span></span></li><li><span class="sharing-platform-button"><span class="platform-sharing-text">다른 앱</span></span></li></ul></div></div></div></div></div></article><p class="post-nav"><a class="post-nav-list" href="#">목록</a><button aria-label="맨 위로" class="post-nav-top" type="button">TOP<svg aria-hidden="true" fill="none" height="22" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6" viewBox="0 0 22 22" width="22"><circle cx="11" cy="11" r="10"/><path d="M11 15.5V7M7.5 10.5 11 7l3.5 3.5"/></svg></button></p></div></main><script>
       (function () {
         'use strict';
 

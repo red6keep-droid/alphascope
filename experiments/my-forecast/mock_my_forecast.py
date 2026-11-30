@@ -180,7 +180,10 @@ CSS = """<style>
 .mf-w ::placeholder{color:#94A3B8;}
 .mf-send{display:block;width:100%;margin:18px 0 0;padding:12px 0;border:1px solid #111;border-radius:8px;background:#fff;font:inherit;font-size:17px;line-height:24px;font-weight:700;color:#111;cursor:pointer;}
 .mf-send[disabled]{opacity:.4;cursor:default;}
+.mf-pt{margin-right:6px;font-family:var(--num);font-size:14px;color:#15803D;}
 /* 등급 — 이름 옆 작은 글자 · 내 기록의 단계 줄 */
+.mf a.mf-gr,.mf a.mf-gr:visited{color:#475569 !important;text-decoration:none;}
+.mf-steps[data-href]{cursor:pointer;}
 .mf-gr{flex:none;margin-left:2px;padding:1px 6px;border-radius:10px;background:#F1F5F9;font-size:12px;line-height:18px;color:#475569;white-space:nowrap;}
 .mf-gr.is-big{display:inline-block;margin:0 0 0 8px;font-size:13px;line-height:20px;padding:1px 8px;vertical-align:3px;}
 .post-body .mf ol.mf-steps{list-style:none;display:flex;flex-wrap:wrap;gap:6px 0;margin:14px 0 0;padding:0;}
@@ -189,6 +192,25 @@ CSS = """<style>
 .mf-steps li.is-done{color:#475569;}
 .mf-steps li.is-on{color:#111;font-weight:700;}
 .mf-steps li.is-on::after{content:"지금";margin-left:4px;padding:0 5px;border-radius:8px;background:#111;color:#fff;font-size:11px;line-height:16px;font-weight:700;}
+/* 등급 설명 화면 */
+.mf-g-top{margin:4px 0 0;font-size:17px;line-height:28px;color:#333;}
+.mf-g-me{margin:18px 0 0;padding:14px 12px;border:1px solid #E2E8F0;border-radius:10px;background:#F8FAFC;}
+.mf-g-me b{font-size:17px;line-height:26px;color:#111;}
+.mf-g-me p{margin:4px 0 0;font-size:15px;line-height:22px;color:#333;}
+.mf-g-me p b{font-family:var(--num);font-size:15px;}
+.mf-g-h{margin:26px 0 10px;font-size:19px;line-height:28px;font-weight:700;color:#111;}
+.post-body .mf ol.mf-ladder{list-style:none;margin:0;padding:0;border:1px solid #E2E8F0;border-radius:10px;overflow:hidden;}
+.mf-ladder li{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px;border-top:1px solid #E2E8F0;background:#fff;}
+.mf-ladder li:first-child{border-top:0;}
+.mf-ladder li b{font-size:16px;line-height:24px;color:#111;}
+.mf-ladder li span{font-size:14px;line-height:20px;color:#6B7280;text-align:right;}
+.mf-ladder li span i{font-style:normal;font-family:var(--num);color:#111;font-weight:700;}
+.mf-ladder li.is-on{background:#FFFBEA;}
+.mf-ladder li.is-on b::after{content:"지금";margin-left:6px;padding:1px 6px;border-radius:8px;background:#111;color:#fff;font-size:11px;line-height:16px;vertical-align:2px;}
+.mf-g-p{margin:0 0 10px;font-size:16px;line-height:26px;color:#333;}
+.mf-g-ex{margin:0 0 8px;padding:12px;border:1px solid #E2E8F0;border-radius:8px;background:#fff;display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:15px;line-height:22px;color:#333;}
+.mf-g-ex b{flex:none;font-family:var(--num);font-size:17px;color:#15803D;}
+.mf-g-note{margin:14px 0 0;font-size:13px;line-height:19px;color:#6B7280;}
 /* 내 기록 */
 .mf-me{display:flex;align-items:center;gap:10px;margin:4px 0 0;}
 .mf-me img{width:48px;height:48px;border-radius:50%;}
@@ -204,7 +226,7 @@ PEN = ('<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width=
 
 # 등급 8단계(11-30 사용자 확정) — 많이 맞힐수록 위로. 목업의 회원 등급은 예시, 캐릭터는 등급 없음(초안)
 GRADES = ["작가 지망생", "신인 작가", "초보 다큐 감독", "전문 다큐 감독", "흥행 감독", "백만 감독", "천만 감독", "거장"]
-GRADE_OF = {ME: 1, "반도체곰": 2, "느긋한개미": 0, "신중한배당수집가": 4, "분할매수러": 1}
+GRADE_OF = {ME: 0, "반도체곰": 2, "느긋한개미": 0, "신중한배당수집가": 4, "분할매수러": 1}
 
 
 def who(name):
@@ -214,12 +236,17 @@ def who(name):
         crown = mc.CROWN.replace('width="14" height="14"', 'width="18" height="18"')
         return f'{img}<a class="mf-nm" href="{CHAR_PAGE}#{name}">{esc(name)}{crown}</a>'
     href = "mock_myfc_mine.html"   # 별명을 누르면 그 사람 기록(목업 = 내 기록 화면 하나)
-    return f'{img}<a class="mf-nm" href="{href}">{esc(name)}</a><span class="mf-gr">{GRADES[GRADE_OF.get(name, 0)]}</span>'
+    return f'{img}<a class="mf-nm" href="{href}">{esc(name)}</a><a class="mf-gr" href="mock_myfc_grade.html">{GRADES[GRADE_OF.get(name, 0)]}</a>'
 
 
 def status(st):
     return {"run": dk.pill("기다리는 중", "neutral", bare=True), "hit": dk.pill("맞음", "good", bare=True),
             "miss": dk.pill("틀림", "area", bare=True)}[st]
+
+
+def pts(n, st):
+    """맞힌 전망이 받은 점수 = 기본 1 + 가산점 = 10 − n (11-30 확정). 틀림 · 기다리는 중 = 표시 없음."""
+    return f'<b class="mf-pt">+{10 - n}점</b>' if st == "hit" else ""
 
 
 def label(n, st, rare=0, common=0):
@@ -244,7 +271,7 @@ def row(f, i, tag="li", full=False, rare=0, common=0, link=True):
     n = n10(tgt, up, pct, days)
     href = ' data-href="mock_myfc_open.html"' if link else ""
     return (f'<{tag} class="mf-row"{href} data-kind="{KIND_OF[tgt]}">'
-            f'<div class="mf-who">{who(name)}<span class="mf-st">{status(st)}</span></div>'
+            f'<div class="mf-who">{who(name)}<span class="mf-st">{pts(n, st)}{status(st)}</span></div>'
             + title_line(f)
             + f'<div class="mf-when">{until}까지 ({MONTH[days]}개월)</div>'
             + f'<div class="mf-past">과거 기록 기준 <b>10번 중 {n}번</b>은 같은 경우</div>'
@@ -261,7 +288,7 @@ def mini(f):
             f'<div class="mf-why">{esc(why)}</div></div>')
 
 
-ROW_JS = """<script>document.querySelectorAll('.mf-row[data-href]').forEach(function(r){r.addEventListener('click',function(e){if(e.target.closest('a'))return;location.href=r.dataset.href;});});</script>"""
+ROW_JS = """<script>document.querySelectorAll('.mf-row[data-href],.mf-steps[data-href]').forEach(function(r){r.addEventListener('click',function(e){if(e.target.closest('a'))return;location.href=r.dataset.href;});});</script>"""
 
 
 def frame(title, body, name, back=None):
@@ -281,7 +308,7 @@ def frame(title, body, name, back=None):
 
 
 def name_file(n):
-    return {"모아 보기": "list", "전망을 연 화면": "open", "적기": "write", "내 기록": "mine"}[n]
+    return {"모아 보기": "list", "전망을 연 화면": "open", "적기": "write", "내 기록": "mine", "등급 설명": "grade"}[n]
 
 
 TAB_JS = """<script>(function(){
@@ -426,11 +453,36 @@ def mine_page():
     done = [f for f in mine if f[6] != "run"]
     hit = sum(f[6] == "hit" for f in done)
     order = [f for f in mine if f[6] == "run"] + done
-    body = (f'<div class="mf-me"><img src="{AV}{mc.ME_AVA}.webp" alt=""><span><b>{esc(ME)}</b><span class="mf-gr is-big">{GRADES[GRADE_OF[ME]]}</span></span></div>'
-            + '<ol class="mf-steps">' + "".join(f'<li{" class=is-on" if i == GRADE_OF[ME] else (" class=is-done" if i < GRADE_OF[ME] else "")}>{g}</li>' for i, g in enumerate(GRADES)) + '</ol>'
+    body = (f'<div class="mf-me"><img src="{AV}{mc.ME_AVA}.webp" alt=""><span><b>{esc(ME)}</b><a class="mf-gr is-big" href="mock_myfc_grade.html">{GRADES[GRADE_OF[ME]]}</a></span></div>'
+            + '<ol class="mf-steps" data-href="mock_myfc_grade.html">' + "".join(f'<li{" class=is-on" if i == GRADE_OF[ME] else (" class=is-done" if i < GRADE_OF[ME] else "")}>{g}</li>' for i, g in enumerate(GRADES)) + '</ol>'
             f'<div class="mf-score">결과가 나온 <b>{len(done)}</b>건 중 <b>{hit}</b>건 맞혔어요</div>'
             f'<ul class="mf-list">{"".join(row(f, 0) for f in order)}</ul>')
     frame("내 전망 기록", body, "내 기록", back="mock_myfc_list.html")
+
+
+# 등급 설명 화면 (기획 3-5 · 3-6절) — 아래 셋 = 점수, 위 다섯 = 과거 기록보다 얼마나 더 맞혔나(운만으로 닿는 비율)
+LADDER = [("작가 지망생", "처음 시작"), ("신인 작가", "<i>10점</i>"), ("초보 다큐 감독", "<i>30점</i>"),
+          ("전문 다큐 감독", "<i>10명 중 1명</i>만 닿는 기록"), ("흥행 감독", "<i>100명 중 1명</i>만 닿는 기록"),
+          ("백만 감독", "<i>1천 명 중 1명</i>만 닿는 기록"), ("천만 감독", "<i>1만 명 중 1명</i>만 닿는 기록"), ("거장", "<i>10만 명 중 1명</i>만 닿는 기록")]
+
+
+def grade_page():
+    mine = [f for f in FC if f[0] == ME and f[6] == "hit"]
+    score = sum(10 - n10(f[1], f[2], f[3], f[4]) for f in mine)
+    g = GRADE_OF[ME]
+    ladder = "".join(f'<li{" class=is-on" if i == g else ""}><b>{esc(n)}</b><span>{c}</span></li>' for i, (n, c) in enumerate(LADDER))
+    body = ('<p class="mf-g-top">상상으로 쓴 이야기가 실제로 맞아 가면 사실의 기록, 다큐가 돼요. 더 많이 맞히면 많은 사람이 찾는 영화가 되고요. 그래서 등급 이름이 작가에서 다큐 감독, 흥행 감독으로 올라가요.</p>'
+            f'<div class="mf-g-me"><b>{esc(ME)} · {GRADES[g]}</b><p>지금 <b>{score}점</b> · {GRADES[g + 1]}까지 <b>{10 - score}점</b> 더</p></div>'
+            f'<h2 class="mf-g-h">등급 8단계</h2><ol class="mf-ladder">{ladder}</ol>'
+            '<h2 class="mf-g-h">점수는 이렇게 받아요</h2>'
+            '<p class="mf-g-p">전망을 맞히면 1점, 과거 기록에 드물던 일일수록 점수가 더 붙어요.</p>'
+            '<div class="mf-g-ex"><span>과거 기록 10번 중 7번 있던 일을 맞히면</span><b>+3점</b></div>'
+            '<div class="mf-g-ex"><span>과거 기록 10번 중 2번 있던 일을 맞히면</span><b>+8점</b></div>'
+            '<h2 class="mf-g-h">전문 다큐 감독부터는요</h2>'
+            '<p class="mf-g-p">점수가 아니라, 과거 기록보다 얼마나 더 맞혔는지로 올라가요. 아무렇게나 적어서는 닿기 어려운 기록이어야 해요.</p>'
+            '<div class="mf-g-ex"><span>결과가 200건이면, 과거 기록보다 21건 더 맞혔을 때</span><b style="color:#111;">흥행 감독</b></div>'
+            '<p class="mf-g-note">틀려도 점수는 깎이지 않고, 한번 오른 등급은 내려가지 않아요.</p>')
+    frame("등급", body, "등급 설명", back="mock_myfc_mine.html")
 
 
 if __name__ == "__main__":
@@ -439,3 +491,4 @@ if __name__ == "__main__":
     open_page()
     write_page()
     mine_page()
+    grade_page()
