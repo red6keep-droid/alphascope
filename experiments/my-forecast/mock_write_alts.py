@@ -6,7 +6,8 @@
   mock_myfc_write-a.html  A 이야기 먼저(채택) — 대상 → 어떤 시나리오입니까(내 글 먼저) + `근거 찾기`(첨부처럼: 창에서 상승 근거 · 하락 근거 → 분류 칸 → 색 카드로 찾아 붙임) → 그래서 결론 → 대본 한 줄 · 등록
   mock_myfc_write-b.html  B 한 번에 한 질문 — 질문 하나씩 넘기고, 위에 답한 것이 칸으로 남아 눌러 고침
   mock_myfc_write-c.html  C 대본 한 줄 — 문장의 빈칸을 아무 순서로 눌러 채우고 언제든 바꿈, 아래에 `왜냐하면`
-대상 찾기는 셋 다 한 칸(지수 · 업종 · 종목을 한 번에 찾음 — `무엇을 전망` 단계 없음). 재료 = materials.json(build_materials.py), 과거 기록 = rates.json.
+  mock_myfc_write-d.html  D 대화 — 분석이가 묻고 내 캐릭터(우선 하락이)가 답하는 채팅: 대상 → 시나리오 · 근거 찾기 → 방향 → 폭 · 기간 → 정리 · 등록, 내 말풍선을 누르면 그 질문으로
+대상 찾기는 넷 다 한 칸(지수 · 업종 · 종목을 한 번에 찾음 — `무엇을 전망` 단계 없음). 재료 = materials.json(build_materials.py), 과거 기록 = rates.json.
 """
 import json
 import sys
@@ -76,6 +77,25 @@ CSS = """<style>
 .mf-picked>span>small{flex-basis:100%;}
 .mfx-logo{display:inline-flex;align-items:center;}
 .mfx-sg{display:inline-flex;align-items:center;}
+/* D 대화(12-01 사용자) — 분석이가 묻고 내 캐릭터(우선 하락이 — 나중에 내 라벨 캐릭터)가 답하는 채팅. 지난 답은 말풍선으로 남고 누르면 그 질문으로 돌아가 고침 */
+.mfx-chat{display:flex;flex-direction:column;gap:14px;}
+.mfx-row{display:flex;align-items:flex-start;gap:8px;}
+.mfx-row img.av{flex:none;display:block;width:40px;height:40px;border-radius:50%;object-fit:cover;background:#fff;border:1px solid #E2E8F0;box-sizing:border-box;}
+.mfx-row .col{min-width:0;max-width:78%;}
+.mfx-row .nm{display:block;margin:0 0 3px;font-size:13px;line-height:19px;color:#6B7280;}
+.mfx-bub{display:inline-block;box-sizing:border-box;max-width:100%;padding:9px 13px;border-radius:4px 14px 14px 14px;background:#F1F5F9;font-size:16px;line-height:24px;color:#111;word-break:keep-all;text-align:left;}
+.mfx-row.me{flex-direction:row-reverse;}
+.mfx-row.me .col{text-align:right;}
+.mfx-row.me .mfx-bub{border-radius:14px 4px 14px 14px;background:#fff;border:1px solid #CBD5E1;cursor:pointer;-webkit-tap-highlight-color:transparent;}
+.mfx-row.me .mfx-bub b.u{color:#D93025;}.mfx-row.me .mfx-bub b.d{color:#1A73E8;}
+.mfx-row.me .mfx-bub .mfx-logo{vertical-align:middle;}
+.mfx-row.me .mfx-bub ul.mfx-atts{margin:8px 0 0;}
+.mfx-row.me .mfx-bub .mfx-atts li button{display:none;}
+.mfx-edit{display:block;margin:3px 2px 0;font-size:13px;line-height:19px;color:#6B7280;}
+.mfx-in{margin:2px 0 0 48px;}
+.mfx-in .mf-send{margin-top:12px;}
+.mfx-in textarea{min-height:104px;}
+.mfx-row .mfx-card{margin-top:8px;}
 /* B — 한 번에 한 질문 */
 .mfx-bar{height:4px;margin:0 0 14px;border-radius:2px;background:#E2E8F0;overflow:hidden;}
 .mfx-bar i{display:block;height:4px;background:#111;}
@@ -189,6 +209,45 @@ if(MODE==='a'){
   s2.hidden=!S.t;s3.hidden=!S.t;s4.hidden=!S.dir;s5.hidden=!S.dir;card(hc,0);hs.innerHTML='';hs.appendChild(sendBtn());};
  S.t='SK하이닉스';CAT=0;S.ch=['밤사이 미국에서 함께 움직이는 종목이 올랐습니다','반도체 업계 메모리 값이 오르고 있습니다'];draw();
 }
+/* ── D 대화: 분석이가 묻고 내가 답한다 ── */
+if(MODE==='d'){
+ var CH=el('div','mfx-chat');ROOT.appendChild(CH);var STEP=1,MAXS=1;
+ var POP=document.querySelector('[data-win="mats"]'),PH=POP.querySelector('.mfx-pop-host'),PT=POP.querySelector('.rt-pop-title'),HG=null;
+ function shutP(){POP.hidden=true;document.documentElement.style.overflow='';if(HG)attUI(HG,function(){attUI(HG,arguments.callee);});}
+ POP.querySelectorAll('[data-win-close]').forEach(function(x){x.addEventListener('click',shutP);});POP.addEventListener('click',function(e){if(e.target===POP)shutP();});
+ function ask(html){var r=el('div','mfx-row'),im=el('img','av');im.src=D.who.q.img;im.alt=D.who.q.name;var c=el('div','col');c.appendChild(el('span','nm',D.who.q.name));var b=el('div','mfx-bub');b.innerHTML=html;c.appendChild(b);r.appendChild(im);r.appendChild(c);CH.appendChild(r);return c;}
+ function mine(node,n){var r=el('div','mfx-row me'),im=el('img','av');im.src=D.who.a.img;im.alt=D.who.a.name;var c=el('div','col'),b=el('div','mfx-bub');b.appendChild(node);c.appendChild(b);
+  b.addEventListener('click',function(){STEP=n;drawD();});r.appendChild(im);r.appendChild(c);CH.appendChild(r);}
+ function inbox(){var d=el('div','mfx-in');CH.appendChild(d);return d;}
+ function next(n){STEP=Math.max(n,MAXS);MAXS=Math.max(MAXS,n);drawD();window.scrollTo(0,document.body.scrollHeight);}
+ function frag(){return document.createDocumentFragment();}
+ var drawD=window.__draw=function(soft){if(soft)return;CH.innerHTML='';var f,h;
+  /* 1 대상 */
+  ask('안녕하세요, 분석이예요.<br><b>어떤 시나리오를 쓰시겠어요?</b>');
+  if(STEP===1){targetUI(inbox(),function(){SIDE={};next(2);});return;}
+  f=frag();if(D.logo[S.t]){var lg=el('span','mfx-logo');lg.innerHTML=D.logo[S.t];f.appendChild(lg);}f.appendChild(el('b','',S.t));f.appendChild(document.createTextNode(' 시나리오를 쓸게요.'));mine(f,1);
+  /* 2 시나리오 + 근거 */
+  ask(S.t+josa(S.t,'이군요','군요')+'.<br><b>어떤 일이 벌어질 것 같으세요?</b> 생각하신 이야기를 들려주세요.');
+  if(STEP===2){h=inbox();TA.placeholder='생각하는 시나리오를 적어 주십시오';h.appendChild(TA);var hb=el('div','mfx-att');h.appendChild(hb);
+   if(D.m[S.t]){var ab=el('button','mfx-att-btn');ab.type='button';ab.innerHTML='<svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M16.5 9.6l-6.2 6.2a4 4 0 0 1-5.7-5.7l6.6-6.6a2.7 2.7 0 0 1 3.8 3.8l-6.5 6.5a1.3 1.3 0 0 1-1.9-1.9l6-6"/></svg><span>근거 찾기</span>';hb.appendChild(ab);
+    ab.addEventListener('click',function(){PT.textContent=S.t+' 근거 찾기';FS='';CAT=0;cardsUI(PH,function(){});POP.hidden=false;document.documentElement.style.overflow='hidden';});}
+   HG=el('div');h.appendChild(HG);var re=function(){attUI(HG,re);};re();
+   var sb=el('button','mf-send','보내기');sb.type='button';sb.addEventListener('click',function(){if(S.txt.trim()||S.ch.length)next(3);});h.appendChild(sb);return;}
+  f=frag();if(S.txt.trim())f.appendChild(document.createTextNode(S.txt.trim()));var ah=el('div');attUI(ah,function(){});f.appendChild(ah);mine(f,2);
+  /* 3 방향 */
+  ask('잘 들었어요.<br><b>그래서 '+S.t+josa(S.t,'은','는')+' 어떻게 될 것 같으세요?</b>');
+  if(STEP===3){dirUI(inbox(),function(){next(4);});return;}
+  f=frag();f.appendChild(el('b',S.dir==='up'?'u':'d',S.dir==='up'?'▲ 상승':'▼ 하락'));f.appendChild(document.createTextNode('할 것 같아요.'));mine(f,3);
+  /* 4 폭 · 기간 */
+  ask('<b>얼마나, 언제까지일까요?</b>');
+  if(STEP===4){h=inbox();var hp=el('div'),hy=el('div','mfx-gap');h.appendChild(hp);h.appendChild(hy);var rr=function(){pctUI(hp,rr);daysUI(hy,rr);};rr();
+   var ok=el('button','mf-send','정했어요');ok.type='button';ok.addEventListener('click',function(){next(5);});h.appendChild(ok);return;}
+  f=frag();f.appendChild(document.createTextNode(MON[S.days]+'개월 후('+UNTIL[S.days]+')까지 '));f.appendChild(el('b','',S.pct+'% 이상'));f.appendChild(document.createTextNode('이요.'));mine(f,4);
+  /* 5 정리 */
+  var c=ask('정리하면 이런 시나리오네요. 지난 10년 기록으로는 <b>10번 중 '+rate()+'번</b> 그랬어요.');var hc=el('div');c.appendChild(hc);card(hc,1);
+  h=inbox();h.appendChild(sendBtn());};
+ S.t='SK하이닉스';S.txt='메모리 값이 계속 오르고 있어서 다음 실적 발표 전까지는 분위기가 이어질 것 같습니다.';TA.value=S.txt;S.ch=['반도체 업계 메모리 값이 오르고 있습니다'];SIDE[S.ch[0]]='up';STEP=3;MAXS=3;drawD();
+}
 /* ── B 한 번에 한 질문 ── */
 if(MODE==='b'){
  var STEP=1,bar=el('div','mfx-bar'),bi=el('i');bar.appendChild(bi);ROOT.appendChild(bar);var done=el('div','mfx-done');ROOT.appendChild(done);var body=el('div');ROOT.appendChild(body);var nav=el('div','mfx-nav');ROOT.appendChild(nav);
@@ -237,8 +296,9 @@ def page(mode, title, name):
     g = M.GRADE_OF.get(M.ME, 0)   # 내 라벨 단계 → 그 단계 그림(라벨 설명 화면 cast_n) · 이름
     logo = {n: M.dk.name_logo(sym, n, 28) for n, sym in SYMS.items()}
     data = {"t": [[n, k, alt, how] for n, k, alt, how in M.TARGETS], "r": {n: M.RATES[M.RATE_KEY.get(n, n)] for n, *_ in M.TARGETS}, "m": M.MATS, "q": quick,
+            "who": {"q": {"img": "grade/mid_question.webp", "name": "분석이"}, "a": {"img": "grade/down_happy.webp", "name": "하락이"}},
             "me": {"img": f"grade/cast_{g + 1}.webp", "label": M.GRADES[g]}, "logo": logo}
-    pop = M.mc.win("mats", "근거 찾기", '<div class="mfx-pop-host"></div><div class="cv-btns"><button type="button" class="cv-yes" data-win-close>완료</button></div>', cls="mfx-pop") if mode == "a" else ""
+    pop = M.mc.win("mats", "근거 찾기", '<div class="mfx-pop-host"></div><div class="cv-btns"><button type="button" class="cv-yes" data-win-close>완료</button></div>', cls="mfx-pop") if mode in ("a", "d") else ""
     body = CSS + '<div class="mf-w mfx"></div>' + pop + JS.replace("__DATA__", json.dumps(data, ensure_ascii=False)).replace("__MODE__", mode)
     M.frame(title, body, name, back="mock_myfc_list.html")
 
@@ -246,5 +306,6 @@ def page(mode, title, name):
 if __name__ == "__main__":
     sys.stdout.reconfigure(encoding="utf-8", errors="replace")
     page("a", "전망 글쓰기", "적기 시안 A")
+    page("d", "전망 글쓰기", "적기 시안 D")
     page("b", "전망 적기", "적기 시안 B")
     page("c", "전망 적기", "적기 시안 C")
