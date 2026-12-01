@@ -23,7 +23,10 @@
 예비 사슬(12-01): 운용사 → 네이버(같은 단계, ETF 마다 1요청, 전날 순자산 억 · 전날 기준가)
   → 한국투자증권(잡 끝 집 IP 단계, 그래도 빈 ETF 만, 토큰 1번 = 폰 알림 1번 · 상장좌수 정확). 명단 = meta["universe"](운용사 목록이 통째로
   실패해도 어느 ETF 가 비었는지 안다). fund.src = 어디서 받았나. 셋 다 못 받으면 fund 를 비운다 — **전날 값을 복사하지 않는다**.
-  공공데이터(금융위 증권상품시세)는 우리 키가 그 서비스에 등록돼 있지 않아(12-01 403) 아직 없음.
+  → 공공데이터(금융위 증권상품시세 _V2, 그날 1~3요청으로 전 ETF) — 네이버 뒤 · 한국투자증권 앞(VPN · 알림 없음).
+지난 값(12-01 밤 추가): 공공데이터가 2020-01 부터 날짜별 순자산(원) · 기준가를 준다 → records/kr_flows_hist(date = 기준일),
+  ETF 마다 한 번(meta["hist_done"], 한 실행 60개 상한 — 새 ETF 도 자동) + 매일 최근 기준일 한 줄씩 이어 붙임.
+  공공누리 4유형 추정 → 비공개 기록에만(운영지침 D4-15-1), 화면에 낼 땐 따로 결정.
 기준가 날짜: 삼성 · 미래에셋 목록의 기준가는 그날 값, 순자산은 전날 값 → 그 둘은 nav_live 로만 두고 좌수는 비운다.
   좌수 = 오늘 줄 순자산 ÷ 전날 줄 nav_live (읽는 쪽). ACE · PLUS · SOL · RISE 는 같은 날 짝(좌수가 정수로 떨어짐).
 
@@ -140,9 +143,20 @@ def build(mirae_path=None, meta=None):
         f = naver_fund(c)
         if f:
             by_code[c]["fund"] = f
+    after_naver = [c for c in empty if not by_code[c]["fund"]]
+    fsc = {}
+    try:
+        fsc = fsc_latest()   # 매일 1~3요청 — 예비 겸 지난 값 이어 붙이기(main)
+    except Exception as e:  # noqa: BLE001
+        fails.append(f"공공데이터 {str(e)[:60]}")
+        print(f"[kr-flow] 공공데이터 실패: {str(e)[:100]}")
+    for c in after_naver:
+        if fsc.get(c):
+            by_code[c]["fund"] = dict(fsc[c], got=now.isoformat(timespec="minutes"))
     need = {c: by_code[c]["name"] for c in empty if not by_code[c]["fund"]}
     if empty:
-        print(f"[kr-flow] 운용사에서 빈 {len(empty)}개 → 네이버 {len(empty) - len(need)}개 채움 · 남은 {len(need)}개(한국투자증권으로)")
+        print(f"[kr-flow] 운용사에서 빈 {len(empty)}개 → 네이버 {len(empty) - len(after_naver)} · 공공데이터 {len(after_naver) - len(need)}개 채움 · "
+              f"남은 {len(need)}개(한국투자증권으로)")
 
     rows = list(by_code.values())
     reps = {p["code"]: name for name, p, _ in L.pick([dict(uni[r["target"]], code=r["target"], aum_eok=round(((r["fund"] or {}).get("aum") or 0) / 1e8),
@@ -150,7 +164,7 @@ def build(mirae_path=None, meta=None):
     for r in rows:
         if r["target"] in reps:
             r["sector"] = reps[r["target"]]
-    return rows, fails, need
+    return rows, fails, need, fsc
 
 
 def _tags_ok(r):
@@ -190,6 +204,71 @@ def naver_fund(code):
 
 
 _NAVER_LAST = [0.0]
+
+
+FSC = "https://apis.data.go.kr/1160100/GetSecuritiesProductInfoService_V2/getETFPriceInfo_V2"   # 옛 주소(service/…, _V2 없음)는 403 — 키 문제 아님
+HIST_KIND = "kr_flows_hist"     # 공공데이터 날짜별 — 한 줄 = ETF 하루(date = 기준일), 2020-01 부터
+HIST_START = "20200101"
+HIST_PER_RUN = 60               # 한 실행에 지난 값 채우기 상한(ETF 수) — 처음 110개는 두 번에 나눠, 새 ETF 는 그다음 실행에 자동으로
+
+
+def _fsc(**params):
+    """금융위원회 증권상품시세(공공데이터, 공공누리 4유형 추정 → 비공개 기록 · 예비에만, 운영지침 D4-15-1). 키 = DATA_GO_KR_API_KEY."""
+    import requests
+    key = os.environ.get("DATA_GO_KR_API_KEY", "").strip()
+    if not key:
+        raise RuntimeError("DATA_GO_KR_API_KEY 없음")
+    r = requests.get(FSC, params={"serviceKey": key, "resultType": "json", **params}, timeout=120)
+    if r.status_code != 200:
+        raise RuntimeError(f"공공데이터 {r.status_code} {r.text[:80]}")
+    body = r.json()["response"]["body"]
+    items = (body.get("items") or {}).get("item") or []
+    return items if isinstance(items, list) else [items]
+
+
+def _fsc_fund(x):
+    aum, nav = L.K._num(x.get("nPptTotAmt")), L.K._num(x.get("nav"))
+    if not aum:
+        return None
+    # 좌수 = 순자산 ÷ 기준가 (stLstgCnt 상장좌수는 하루 어긋남 — 12-01 KODEX 반도체 11-30: 42,075,000 vs 41,975,000)
+    return {"src": "fsc", "aum": int(aum), "aum_step": 1, "nav": nav, "units": round(aum / nav) if nav else None,
+            "as_of": L._ymd(x.get("basDt"))}
+
+
+def fsc_latest():
+    """가장 최근 기준일의 ETF 전부(약 1,200개) — 요청 1~3번(휴장일이면 하루씩 앞으로). {코드: fund}."""
+    day = datetime.datetime.now(KST).date()
+    for back in range(1, 8):
+        d = (day - datetime.timedelta(days=back)).strftime("%Y%m%d")
+        items = _fsc(basDt=d, numOfRows=3000)
+        if items:
+            return {x["srtnCd"]: _fsc_fund(x) for x in items if x.get("srtnCd")}
+    return {}
+
+
+def fsc_backfill(state, meta, codes):
+    """아직 안 채운 ETF 만 2020-01 부터 날짜별 순자산 · 기준가 · 좌수 → records/kr_flows_hist. ETF 하나 = 요청 1번(약 1.5초)."""
+    done = meta.setdefault("hist_done", {})
+    todo = [c for c in codes if c not in done][:HIST_PER_RUN]
+    if not todo:
+        return 0
+    end = datetime.datetime.now(KST).strftime("%Y%m%d")
+    rows, got = [], []
+    for c in todo:
+        try:
+            items = [x for x in _fsc(beginBasDt=HIST_START, endBasDt=end, likeSrtnCd=c, numOfRows=5000) if x.get("srtnCd") == c]
+        except Exception as e:  # noqa: BLE001
+            print(f"[kr-flow] 지난 값 {c} 실패: {str(e)[:80]}")
+            continue
+        for x in items:
+            f = _fsc_fund(x)
+            if f:
+                rows.append({"date": f["as_of"], "source": "kr", "id": f"krflow/{c}", "aum": f["aum"], "nav": f["nav"], "units": f["units"]})
+        done[c] = {"from": min((x["basDt"] for x in items), default=None), "n": len(items)}
+        got.append(c)
+    n = record_store.append(state, HIST_KIND, rows, monthly=True) if state and rows else 0
+    print(f"[kr-flow] 지난 값 채움 ETF {len(got)}개 · {len(rows)}줄 (남은 {len([c for c in codes if c not in done])}개는 다음 실행)")
+    return n
 
 
 def kis_fill(state, need_path):
@@ -258,7 +337,14 @@ def main():
         return
     meta_path = os.path.join(a.state, "kr_etf_meta.json") if a.state else None
     meta = _load_meta(meta_path)
-    rows, fails, need = build(a.mirae, meta)
+    rows, fails, need, fsc = build(a.mirae, meta)
+    if a.state and not a.dry:
+        codes = [r["target"] for r in rows]
+        fsc_backfill(a.state, meta, codes)
+        hist = [{"date": f["as_of"], "source": "kr", "id": f"krflow/{c}", "aum": f["aum"], "nav": f["nav"], "units": f["units"]}
+                for c, f in fsc.items() if f and c in (meta.get("hist_done") or {})]
+        if hist:
+            record_store.append(a.state, HIST_KIND, hist, monthly=True)
     if meta_path and not a.dry and meta:
         with open(meta_path, "w", encoding="utf-8") as f:
             json.dump(meta, f, ensure_ascii=False)
