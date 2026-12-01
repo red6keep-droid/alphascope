@@ -100,6 +100,8 @@ CSS = """<style>
 .mfx-row.me .mfx-bub .mfx-atts li button{display:none;}
 .mfx-edit{display:block;margin:3px 2px 0;font-size:13px;line-height:19px;color:#6B7280;}
 .mfx-in{margin:2px 0 0 48px;}
+.mfx-in.mfx-right{margin:2px 48px 0 24px;}
+.mfx-right .mf-chips{justify-content:flex-end;}
 .mfx-in .mf-send{margin-top:12px;}
 .mfx-in textarea{min-height:104px;}
 .mfx-row .mfx-card{margin-top:8px;}
@@ -251,7 +253,7 @@ if(MODE==='d'){
  function pickIn(done){var h=inbox();
   function chip(n,sub){var x=el('button','mf-chip');x.type='button';if(D.logo[n]){var lg=el('span','mfx-logo');lg.innerHTML=D.logo[n];x.appendChild(lg);}x.appendChild(document.createTextNode(sub||n));x.addEventListener('click',function(){S.t=n;S.ch=[];done();});return x;}
   if(KIND==='idx'){var w=el('div','mf-chips mfx-pickc');D.t.forEach(function(t){if(t[1]==='idx')w.appendChild(chip(t[0]));});h.appendChild(w);}
-  if(KIND==='ind'){var w=el('div','mf-chips mfx-pickc');D.ind.forEach(function(x){if(x.m===NAT)w.appendChild(chip(x.full,x.name));});h.appendChild(w);}
+  if(KIND==='ind'){h.className+=' mfx-right';var w=el('div','mf-chips mfx-pickc');D.ind.forEach(function(x){if(x.m===NAT)w.appendChild(chip(x.full,x.name));});h.appendChild(w);}
   if(KIND==='stk'){var f=el('div','mf-find'),inp=el('input'),ul=el('ul','mf-sugg');inp.type='text';inp.placeholder='종목 이름 입력 (예: 삼성)';inp.autocomplete='off';f.appendChild(inp);f.appendChild(ul);h.appendChild(f);
    inp.addEventListener('input',function(){var q=inp.value.trim().toLowerCase();ul.innerHTML='';if(!q)return;D.t.forEach(function(t){if(t[1]!=='stk'||(t[0]+' '+t[2]).toLowerCase().indexOf(q)<0)return;
     var li=el('li'),nm=el('span','mfx-sg');if(D.logo[t[0]]){var lg=el('span','mfx-logo');lg.innerHTML=D.logo[t[0]];nm.appendChild(lg);}nm.appendChild(document.createTextNode(t[0]));li.appendChild(nm);li.appendChild(el('small','',t[2].split(' ')[0]));
@@ -410,7 +412,7 @@ def scene_page():
            + "".join(f'<button type="button" class="mfx-bub mfx-opt">{t}<small>{sub}</small></button>'
                      for t, sub in (("요즘 시장을 전망", "코스피 · 코스닥 · S&P 500 · 나스닥"), ("핫한 분야를 전망", "반도체 · 2차전지 · 바이오 …"), ("내가 관심을 둔 종목을 전망", "삼성전자 · 엔비디아 …")))
            + "</div></div>")
-    KR_CHIPS = ('<div class="mfx-in"><div class="mf-chips mfx-pickc">' + "".join(
+    KR_CHIPS = ('<div class="mfx-in mfx-right"><div class="mf-chips mfx-pickc">' + "".join(
         f'<button class="mf-chip" type="button" aria-pressed="false">{x["name"].replace(" 업종", "")}</button>'
         for x in M.IND if x["m"] == "kr") + "</div></div>")
     scenes = [
