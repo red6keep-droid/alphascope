@@ -416,10 +416,13 @@ class LLMPool:
         return text
 
     # ---------------------------------------------------------------- 사슬
-    def generate_json(self, prompt, temperature=0.0, validate=None, max_tokens=None):
-        """사슬을 차례로 → JSON 값. validate(value) 가 예외를 내면 그 단계는 실패로 보고 다음 단계로 (반환값이 있으면 그것을 쓴다)."""
+    def generate_json(self, prompt, temperature=0.0, validate=None, max_tokens=None, steps=None, quiet=False):
+        """사슬을 차례로 → JSON 값. validate(value) 가 예외를 내면 그 단계는 실패로 보고 다음 단계로 (반환값이 있으면 그것을 쓴다).
+        steps = 사슬 가운데 이 단계들만 (묶음 크기가 단계마다 다를 때 — news_store 가 Qwen 부터는 4건씩 나눠 부른다).
+        quiet = 이번 호출이 전부 실패해도 `전부 실패` 사건을 올리지 않는다 (뒤 단계로 이어 부를 때)."""
         errors = []
-        for n, name in enumerate(self.chain):
+        for name in (s for s in self.chain if steps is None or s in steps):
+            n = self.chain.index(name)
             step = STEPS[name]
             if name in _day_out:
                 errors.append(f"{name}: 하루 한도 — 이번 실행은 건너뜀")
@@ -458,7 +461,7 @@ class LLMPool:
             self.fallback_calls += n > 0
             self.last_model = step["model"] if step["kind"] == "gemini" else f"{name.split('-')[0]}:{step['model']}"
             return value
-        if not self.quiet:
+        if not (self.quiet or quiet):
             event("전부 실패", f"{self.label}: " + " / ".join(errors)[:200])
         raise RuntimeError(f"[{self.label}] 사슬 전부 실패 · " + " / ".join(errors))
 

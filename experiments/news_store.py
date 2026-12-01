@@ -250,7 +250,29 @@ def _apply(store, res, model, label, leads=None):
 def _call(pool, head, companies, part, leads=None):
     items = [{"item_id": x["item_id"], "title": x["title"], "source": x["source"], "published_at": x["published_at"][:10],
               **({"snippet": leads[x["url"]][:SNIPPET]} if (leads or {}).get(x.get("url")) else {})} for x in part]
-    return pool.generate_json(head + json.dumps({"companies": companies, "items": items}, ensure_ascii=False), temperature=0.0, validate=_valid(items))
+    ask = lambda its, **kw: pool.generate_json(head + json.dumps({"companies": companies, "items": its}, ensure_ascii=False),
+                                               temperature=0.0, validate=_valid(its), **kw)
+    ch = pool.chain
+    if len(items) <= QWEN_BATCH or "groq-qwen" not in ch or pool.first_step == "groq-qwen":
+        return ask(items)
+    # Qwen 은 출력 1,000토큰이라 4건까지만 — 큰 묶음(Gemini 먼저 10건)이 Qwen 으로 넘어가면 답이 잘려 늘 실패했다(12-01).
+    # 앞 단계는 큰 묶음 그대로, 실패하면 Qwen 부터 남은 단계는 4건씩 나눠서
+    k = ch.index("groq-qwen")
+    if k:
+        try:
+            return ask(items, steps=ch[:k], quiet=True)
+        except RuntimeError:
+            pass
+    out = []
+    for j in range(0, len(items), QWEN_BATCH):
+        try:
+            out += ask(items[j:j + QWEN_BATCH], steps=ch[k:])
+        except RuntimeError:
+            if not out:
+                raise
+            print(f"[news] 나눠 보낸 묶음 실패 — {len(items) - j}건은 다음 실행에서")   # 받은 몫은 살린다(ai_model 없는 기사는 다음 실행에 다시)
+            break
+    return out
 
 
 def _leads(items, cache_path):
