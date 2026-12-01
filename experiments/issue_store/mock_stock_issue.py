@@ -133,6 +133,7 @@ def collect():
     r48 = [r for r in rows if now - r["t"] <= dt.timedelta(hours=48)]
     r14 = [r for r in rows if r["t"].astimezone(KST).date().isoformat() >= days[0]]
     evs = sorted(IW.events(r14), key=lambda e: e["first"], reverse=True)
+    IW.ko_titles(evs, today)   # 영어 제목 → 한국어, 끝내 없으면 화면 제목에서 뺀다 (2026-12-01)
     IW._AI["cache"] = None   # 목업 = 글자 패턴만 — Hot Issue 판정 캐시가 켜져 있으면 stage_of 가 판정 전 사건을 모두 단계에서 뺀다
     word = IW.gauge_word(evs, today)
     return dict(now=now, today=today, days=days, cur=cur, px=px, counts=counts, r48=r48, evs=evs, word=word)
@@ -207,8 +208,8 @@ def stock_card(c, href, weight=700):
         if r is None:
             lines.append(("row", nm, "아직 없음", ""))
             continue
-        e = hits[s][r]
-        lines.append(("row", nm, f"{IW.C['stages'][s][r][0]} 단계", f"{H.md(e['first'].astimezone(KST).date().isoformat())} {e['title']}"))
+        e = IW._stage_hits(IW.visible(evs), s).get(r)   # 번역 없는 영어 제목은 싣지 않는다
+        lines.append(("row", nm, f"{IW.C['stages'][s][r][0]} 단계", f"{H.md(e['first'].astimezone(KST).date().isoformat())} {e['title']}" if e else ""))
     # `최근 소식` 세 줄 삭제 — 바로 아래 뉴스 구획과 겹친다
     lines.append((hot_btn(href, weight), "html"))
     card = qc.question_card("@@HOT@@", f'<span style="color:{ink};">{dk.esc(word)}</span>', "uncertain", ink, lines)

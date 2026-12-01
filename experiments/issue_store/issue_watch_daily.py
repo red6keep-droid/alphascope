@@ -65,6 +65,37 @@ def home_cards(logs, made=None, extra=()):
     return {"generated": made or _dt.datetime.now(_dt.timezone.utc).isoformat(timespec="minutes"), "issues": out}
 
 
+def english_lines(body):
+    """올리기 전 검사 — 독자에게 보이는 글자 중 한글 없이 영어 단어 4개 이상인 줄(영어 기사 제목이 샌 것). 주소 · 스크립트 · 스타일은 뺀다.
+    2026-12-01 관세 11.28 TIKR 영어 제목이 진행 막대 아래 줄에 그대로 나갔다 — 번역 · 숨김(ko_titles)이 막지만 다른 길로 새도 바로 알게."""
+    import html as _h
+    import re
+    t = re.sub(r"<script.*?</script>|<style.*?</style>", "", body, flags=re.S)
+    out = []
+    for x in re.findall(r">([^<>]+)<", t):
+        x = _h.unescape(x).strip()
+        if "http" in x or ".html" in x or re.search(r"[가-힣]", x):
+            continue
+        if len(re.findall(r"[A-Za-z]{2,}", x)) >= 4 and x not in out:
+            out.append(x)
+    return out
+
+
+def check_english(pages):
+    bad = {slug: english_lines(body) for slug, body in pages.items()}
+    bad = {k: v for k, v in bad.items() if v}
+    if not bad:
+        print("[issue-watch] 영어 제목 검사: 없음")
+        return
+    for slug, xs in bad.items():
+        print(f"::warning::[issue-watch] {slug} 영어 글자 {len(xs)}줄 — {xs[0][:120]}")
+    try:
+        import notify
+        notify.event("이슈 페이지 영어 제목", " · ".join(f"{k} {len(v)}줄: {v[0][:80]}" for k, v in bad.items()))
+    except Exception as e:  # noqa: BLE001 — 알림 때문에 게시가 멈추면 안 된다
+        print(f"[issue-watch] 알림 실패: {e!r}")
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--state", required=True, help="상태 저장소 폴더 (워크플로 STATE_DIR)")
@@ -77,6 +108,8 @@ def main():
     IW.GN_CACHE = os.path.join(rec, "gnews_cache.json")
     IW.AI_CACHE = os.path.join(rec, "stage_ai.json")
     IW.AI_ON = a.ai
+    IW.TR_ON = True   # 영어 제목 번역은 모든 실행에서 (영어 기사가 없으면 호출 0) — 2026-12-01
+    IW.TITLE_KO = os.path.join(rec, "title_ko.json")
     pages = IW.build()
     for slug, body in pages.items():
         with open(os.path.join(OUT, f"{slug}.html"), "w", encoding="utf-8") as f:
@@ -88,10 +121,12 @@ def main():
     logs, extra = dict(IW.build.logs), []
     try:   # 종목 이슈가 실패해도 시장 이슈 3장 · 홈 카드는 나간다
         iss, row = stock_issues(rec)
+        pages[IW.CFG[iss["id"]]["slug"]] = open(os.path.join(OUT, f'{IW.CFG[iss["id"]]["slug"]}.html'), encoding="utf-8").read()
         logs[iss["id"]] = row
         extra.append(iss)
     except Exception as e:  # noqa: BLE001
         print(f"::warning::[issue-watch] 종목 이슈 실패: {e!r}")
+    check_english(pages)
     hc = home_cards(logs, extra=extra)
     with open(os.path.join(OUT, "issues.json"), "w", encoding="utf-8") as f:   # 홈 카드 — 워크플로가 deploy-forecast/ 로 옮겨 gh-pages 에 (07:30 본 실행)
         json.dump(hc, f, ensure_ascii=False)

@@ -1001,7 +1001,7 @@ def news_timeline(evs, days_desc, px=None):
     """날짜별 한 줄 = 그날 가장 많이 보도된 사건. 줄을 누르면 그날 사건 전부(많이 보도된 순) 팝업.
     처음 TL_SHOWN 일 + `지난 n일 더 보기 (남은 m일)` 10일씩 · 맨 끝에만 `접기` (증시 전망 타임라인과 같은 규칙, 끝 묶음 1~2일은 앞 묶음에 합침)."""
     by = {}
-    for e in evs:
+    for e in visible(evs):   # 번역 없는 영어 제목은 줄 · 팝업에 싣지 않는다
         by.setdefault(e["first"].astimezone(KST).date().isoformat(), []).append(e)
     days = list(days_desc)   # 모든 날짜를 줄로 — 기사 없는 날 = `관련 기사 없음`, 휴장 = `토요일 휴장`. 옛: 기사 있는 날만
     pops = ""
@@ -1182,10 +1182,112 @@ def _ai_prompt(evs):
 
 HANGUL = re.compile(r"[가-힣]")
 
+# ───────────── 영어 기사 제목 → 한국어 (2026-12-01: 관세 11.28 TIKR 영어 제목이 진행 막대 아래 줄에 그대로 보였다)
+# 구글 뉴스 한국어판에도 영어 기사가 섞인다. ① 저장된 번역 ② 없으면 그 실행에서 번역만 호출(영어 기사가 없으면 호출 0)
+# ③ 그래도 없으면 화면에 제목을 싣지 않는다(hide) — 단계 · 방향 · 개수 셈에는 그대로 넣는다.
+TR_ON = False   # issue_watch_daily = True(모든 실행). 목업 = 저장된 번역만
+TITLE_KO = os.path.join(OUT, "_title_ko.json")   # 운영 = 상태 저장소 records/issues/title_ko.json (사건 열쇠 → 한국어 제목)
+TR_BATCH, TR_MAX_CALLS, TR_TIME = 20, 2, 90   # 실행당 최대 2회 · 90초 — 07:30 첫 게시(AI 없이 먼저 올리는 단계)를 오래 잡지 않게
+_TK = {"cache": None, "calls": 0, "dirty": False}
 
-def _need_ko(e, cache):
-    """한글 없는 제목(구글 뉴스 한국어판에 섞인 영어 기사) 중 번역이 아직 없는 사건 — 2026-12-01 관세 11.28 TIKR 영어 제목이 그대로 보였다."""
-    return not HANGUL.search(e["title"]) and not (cache.get(f'{C["iss"]["id"]}|{e["key"]}') or {}).get("ko")
+
+def _tk_cache():
+    if _TK["cache"] is None:
+        try:
+            _TK["cache"] = json.load(open(TITLE_KO, encoding="utf-8"))
+        except (OSError, ValueError):
+            _TK["cache"] = {}
+    return _TK["cache"]
+
+
+def _tk_put(e, ko, model):
+    _tk_cache()[e["key"]] = {"ko": ko, "day": e["first"].astimezone(KST).date().isoformat(), "en": e["title"][:200], "model": model}
+    _TK["dirty"] = True
+
+
+def _tk_save(today):
+    if not _TK["dirty"]:
+        return
+    old = (today - dt.timedelta(days=60)).isoformat()   # 60일 지난 번역은 지운다 (구글 뉴스 캐시와 같은 길이)
+    c = {k: v for k, v in _tk_cache().items() if v.get("day", "") >= old}
+    _TK["cache"] = c
+    os.makedirs(os.path.dirname(TITLE_KO), exist_ok=True)
+    json.dump(c, open(TITLE_KO, "w", encoding="utf-8"), ensure_ascii=False)
+    _TK["dirty"] = False
+
+
+def _tk_get(e):
+    a = _tk_cache().get(e["key"])
+    if a and a.get("ko"):
+        return a["ko"]
+    b = _ai_cache().get(f'{C["iss"]["id"]}|{e["key"]}') or {}   # 12-01 하루 한 번 판정 캐시에 붙여 둔 번역(옛 자리)
+    return b.get("ko") or ""
+
+
+def _tr_validate(n):
+    def v(val):
+        items = val.get("items") if isinstance(val, dict) else None
+        if not isinstance(items, list) or sorted(int(x.get("i", -1)) for x in items) != list(range(n)):
+            raise ValueError("items 번호가 빠지거나 남음")
+        for x in items:
+            if not HANGUL.search(str(x.get("ko") or "")):
+                raise ValueError(f"번역에 한글 없음 {x.get('ko')!r}")
+        return val
+    return v
+
+
+def _translate(todo):
+    import llm_chain as LC
+    import time
+    try:
+        pool = LC.LLMPool(AI_CHAIN, label=f"issue-ko-{C['iss']['id']}")
+    except Exception as ex:  # noqa: BLE001 — 키 없음 등 = 번역 없이 숨긴다 (페이지는 나간다)
+        print(f"[issue-ko] AI 못 씀: {str(ex)[:160]}")
+        return
+    t0 = time.time()
+    for k in range(0, len(todo), TR_BATCH):
+        if _TK["calls"] >= TR_MAX_CALLS or time.time() - t0 > TR_TIME:
+            print(f"[issue-ko] 상한(실행당 {TR_MAX_CALLS}회 · {TR_TIME}초) — 남은 {len(todo) - k}건은 숨기고 다음 실행에")
+            break
+        part = todo[k:k + TR_BATCH]
+        _TK["calls"] += 1
+        prompt = ("아래 영어 뉴스 기사 제목을 한국어 기사 제목으로 옮겨라. 40자 안 · 사실만 · 덧붙이거나 평가하지 않기. "
+                  "회사 · 인물 · 나라 이름은 한국에서 흔히 쓰는 표기.\n"
+                  '답은 JSON 하나: {"items": [{"i": 번호, "ko": "..."}, ...]} — 모든 번호를 빠짐없이.\n\n'
+                  + "\n".join(f"{i}. {e['title']}" for i, e in enumerate(part)))
+        try:
+            val = pool.generate_json(prompt, validate=_tr_validate(len(part)), max_tokens=900)
+        except Exception as ex:  # noqa: BLE001 — 실패 묶음은 숨긴 채로, 다음 실행에 다시
+            print(f"[issue-ko] 실패: {str(ex)[:160]}")
+            continue
+        for x in val["items"]:
+            _tk_put(part[int(x["i"])], str(x["ko"]).strip(), pool.last_model)
+        print(f"[issue-ko] {C['iss']['id']} 영어 제목 {len(part)}건 번역 ({pool.last_model})")
+
+
+def ko_titles(evs, today):
+    """영어 제목 사건 → 한국어 제목. 번역이 끝내 없으면 e['hide'] = True (화면 제목 자리에서만 뺀다). 숨긴 사건 수를 돌려준다."""
+    en = [e for e in evs if not HANGUL.search(e["title"])]
+    todo = [e for e in en if not _tk_get(e)]
+    if TR_ON and todo:
+        _translate(todo)
+        _tk_save(today)
+    hid = 0
+    for e in en:
+        ko = _tk_get(e)
+        if ko:
+            e["title"] = ko
+        else:
+            e["hide"] = True
+            hid += 1
+    if hid:
+        print(f"[issue-ko] {C['iss']['id']} 번역 없는 영어 제목 {hid}건 — 화면에서 뺌")
+    return hid
+
+
+def visible(evs):
+    """화면에 제목을 실을 수 있는 사건만 — 번역 없는 영어 제목(hide) 뺌."""
+    return [e for e in evs if not e.get("hide")]
 
 
 def _ai_validate(n):
@@ -1208,8 +1310,7 @@ def _ai_validate(n):
 def ai_judge(evs, today):
     """최근 2주 사건 중 캐시에 없는 것만, 최신 먼저 AI 로 판정 → 캐시. AI_ON 이 아니면 캐시만 붙인다. 실패하면 그 묶음은 글자 패턴 그대로."""
     cache = _ai_cache()
-    todo = [e for e in sorted(evs, key=lambda e: e["first"], reverse=True)
-            if f'{C["iss"]["id"]}|{e["key"]}' not in cache or _need_ko(e, cache)]   # 판정 끝난 영어 제목도 번역만 받으러 한 번 더 (같은 호출 · 판정은 옛것 그대로)
+    todo = [e for e in sorted(evs, key=lambda e: e["first"], reverse=True) if f'{C["iss"]["id"]}|{e["key"]}' not in cache]
     if AI_ON and todo:
         import llm_chain as LC
         import time
@@ -1231,22 +1332,17 @@ def ai_judge(evs, today):
             _AI["model"][pool.last_model] += 1
             for x in val["items"]:
                 e = part[int(x["i"])]
-                ck = f'{C["iss"]["id"]}|{e["key"]}'
+                cache[f'{C["iss"]["id"]}|{e["key"]}'] = {"side": x["side"], "done": bool(x.get("done")), "stage": x.get("stage"),
+                                                       "day": e["first"].astimezone(KST).date().isoformat(), "model": pool.last_model}
                 ko = str(x.get("ko") or "").strip()
-                ko = ko if not HANGUL.search(e["title"]) and HANGUL.search(ko) else ""   # 한글 제목엔 번역 안 붙임 · 번역에 한글이 없으면 버림(다음 날 다시)
-                if ck in cache:   # 이미 판정된 사건 = 번역만 더한다 — 판정이 날마다 흔들리지 않게
-                    if ko:
-                        cache[ck]["ko"] = ko
-                    continue
-                cache[ck] = {"side": x["side"], "done": bool(x.get("done")), "stage": x.get("stage"),
-                             "day": e["first"].astimezone(KST).date().isoformat(), "model": pool.last_model}
-                if ko:
-                    cache[ck]["ko"] = ko
+                if not HANGUL.search(e["title"]) and HANGUL.search(ko) and not _tk_get(e):   # 같은 호출에 딸려 온 번역 — 따로 부르지 않아도 되게
+                    _tk_put(e, ko, pool.last_model)
         old = (today - dt.timedelta(days=30)).isoformat()
         for k2 in [k2 for k2, v in cache.items() if v.get("day", "") < old]:   # 30일 지난 판정은 지운다
             del cache[k2]
         os.makedirs(os.path.dirname(AI_CACHE), exist_ok=True)
         json.dump(cache, open(AI_CACHE, "w", encoding="utf-8"), ensure_ascii=False)
+        _tk_save(today)
     return _ai_apply(evs)
 
 
@@ -1260,8 +1356,6 @@ def _ai_apply(evs):
         if a:
             e["side"], e["talk"] = inv[a["side"]], not a["done"]
             e["ai_stage"] = None if a["stage"] is None or e["side"] == "방향 미정" else int(a["stage"])
-            if a.get("ko") and not HANGUL.search(e["title"]):
-                e["title"] = a["ko"]   # 영어 기사 제목 → AI 가 옮긴 한국어 제목 (진행 막대 아래 줄 · 사건 목록 · 팝업 모두)
             n += 1
     return n
 
@@ -1616,6 +1710,7 @@ def q_stage(evs):
     g, b = C["good"], C["bad"]
     hits = {s: _stage_hits(evs, s) for s in ("종전", "확전")}
     reach = {s: _reach(hits[s]) for s in hits}
+    show = {s: _stage_hits(visible(evs), s) for s in hits}   # 막대 아래 줄 = 그 단계의 제목 실을 수 있는 가장 최근 일 (단계 셈은 hits 그대로)
     STAGE_RAW.update({s: (max(hits[s]) if hits[s] else None) for s in hits})
     sh = lambda s: C["stages"][s][reach[s]][0].split(" · ")[0] if reach[s] is not None else "없음"   # noqa: E731
     ans = (f'<span style="display:inline-block;text-align:right;white-space:nowrap;">{dk.esc(g + " " + sh("종전"))}<br>{dk.esc(b + " " + sh("확전"))}</span>')   # 두 줄
@@ -1627,9 +1722,9 @@ def q_stage(evs):
         first += f" 가장 최근은 {H.md(t.astimezone(KST).date().isoformat())} {SIDE_LABEL[s]} ‘{C['stages'][s][i][0]}’ 입니다."
     box = (_ttl("단계별 진행")   # 그래프 제목은 흰 카드 밖 (가이드라인 7-3) · 흰 카드 = 공용 꼴(MULTI · 양쪽 5 내밈 · 위 10 + 5 · 좌우 12 · 아래 10)
            + f'<span style="{dk.MULTI}margin:0 {dk.CHART_CARD_X}px;"><span style="display:block;padding:{dk.CHART_CARD_PAD + dk.LEGEND_TOP}px 12px {dk.CHART_CARD_PAD}px;">'
-           + _ladder("종전", reach["종전"], hits["종전"])
+           + _ladder("종전", reach["종전"], show["종전"])
            + '<span style="display:block;height:1px;background:#E2E8F0;margin:14px 0;"></span>'
-           + _ladder("확전", reach["확전"], hits["확전"]) + '</span></span>')
+           + _ladder("확전", reach["확전"], show["확전"]) + '</span></span>')
     lines = [(first, "plain"), (box, "html"),
              ("같은 일을 여러 곳이 보도해도 한 번만 셉니다. 발언 · 논의는 첫 단계로만 셉니다. 단계는 차례대로만 오릅니다.", "note")]
     tip = ("단계 = 그 일이 실제로 어디까지 갔는지.\n아래 단계가 없으면 위 단계 소식이 있어도 세지 않습니다.\n"
@@ -2044,6 +2139,7 @@ def page(cur, watch, items, px, now, today, days, sums, logs):
     r14 = [r for r in cur["rows"] if r["t"].astimezone(KST).date().isoformat() >= days[0]]
     evs = sorted(events(r14), key=lambda e: e["first"], reverse=True)   # 최근 2주 사건 — 바늘 · 어디까지 왔나 · 막대 · 타임라인이 같이 쓴다
     n_ai = ai_judge(evs, today)   # AI 판정(하루 한 번)이 붙은 사건 수 — 없는 사건은 글자 패턴
+    ko_titles(evs, today)   # 영어 제목 → 한국어, 끝내 없으면 화면 제목에서 뺀다 (2026-12-01)
     gauge = gauge_card(evs, today)
     links5 = link_rows(px, cur["chain"], n=WIN)
     gs5 = group_side(links5)
