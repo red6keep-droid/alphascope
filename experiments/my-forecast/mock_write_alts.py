@@ -64,6 +64,18 @@ CSS = """<style>
 .mfx-atts li button{flex:none;width:22px;height:22px;margin:0;padding:0;border:0;background:none;font:inherit;font-size:18px;line-height:22px;color:#6B7280;cursor:pointer;}
 .mfx-pop .cv-win-body{padding:16px 16px 16px;}
 .mfx-pop .mfx-cards{margin-top:12px;}
+/* A 말풍선 질문(12-01 사용자) — 내 라벨 캐릭터(라벨 단계 그림)가 묻는다. 말풍선 = 라벨 설명 화면과 같은 연한 회색 #F1F5F9 */
+.mfx-say{display:flex;align-items:center;gap:10px;margin:0 0 12px;}
+.mfx-say img{flex:none;display:block;width:52px;height:52px;border-radius:50%;object-fit:cover;background:#fff;border:1px solid #E2E8F0;box-sizing:border-box;}
+.mfx-say-b{position:relative;flex:1;min-width:0;padding:8px 14px 9px;border-radius:12px;background:#F1F5F9;}
+.mfx-say-b::before{content:"";position:absolute;left:-6px;top:50%;margin-top:-6px;width:12px;height:12px;background:#F1F5F9;transform:rotate(45deg);}
+.mfx-say-n{position:relative;display:block;font-size:13px;line-height:19px;color:#6B7280;}
+.mfx-say-q{position:relative;display:block;font-size:17px;line-height:25px;font-weight:700;color:#111;word-break:keep-all;}
+/* 종목 로고 = 공용 name_logo(우리 gh-pages 로고, 없으면 두 글자 원) */
+.mf-picked>span{display:flex;flex-wrap:wrap;align-items:center;}
+.mf-picked>span>small{flex-basis:100%;}
+.mfx-logo{display:inline-flex;align-items:center;}
+.mfx-sg{display:inline-flex;align-items:center;}
 /* B — 한 번에 한 질문 */
 .mfx-bar{height:4px;margin:0 0 14px;border-radius:2px;background:#E2E8F0;overflow:hidden;}
 .mfx-bar i{display:block;height:4px;background:#111;}
@@ -100,10 +112,10 @@ function ready(){return !!(S.t&&S.dir&&(S.ch.length||S.txt.trim()));}
 function targetUI(host,onpick){host.innerHTML='';var f=el('div','mf-find'),inp=el('input'),ul=el('ul','mf-sugg');inp.type='text';inp.placeholder='이름 입력 (예: 삼성, 반도체, 코스피)';inp.autocomplete='off';f.appendChild(inp);f.appendChild(ul);host.appendChild(f);
  var KN={idx:'지수',ind:'업종',stk:'종목'};
  function find(){var q=inp.value.trim().toLowerCase();ul.innerHTML='';if(!q)return;var n=0;D.t.forEach(function(x){if(n>=6||(x[0]+' '+x[2]).toLowerCase().indexOf(q)<0)return;n++;
-  var li=el('li');li.appendChild(el('span','',x[0]));li.appendChild(el('small','',KN[x[1]]));li.addEventListener('click',function(){S.t=x[0];S.ch=[];onpick();});ul.appendChild(li);});}
+  var li=el('li'),nm=el('span','mfx-sg');if(D.logo[x[0]]){var lg=el('span','mfx-logo');lg.innerHTML=D.logo[x[0]];nm.appendChild(lg);}nm.appendChild(document.createTextNode(x[0]));li.appendChild(nm);li.appendChild(el('small','',KN[x[1]]));li.addEventListener('click',function(){S.t=x[0];S.ch=[];onpick();});ul.appendChild(li);});}
  inp.addEventListener('input',find);
  var q=el('div','mf-chips mfx-quick');D.q.forEach(function(n){var b=el('button','mf-chip',n);b.type='button';b.addEventListener('click',function(){S.t=n;S.ch=[];onpick();});q.appendChild(b);});host.appendChild(q);}
-function pickedUI(host,onre){SIDE=SIDE||{};host.innerHTML='';var p=el('div','mf-picked'),sp=el('span');sp.appendChild(el('span','',S.t));var h=(info(S.t)||[])[3];if(h)sp.appendChild(el('small','',h));
+function pickedUI(host,onre){SIDE=SIDE||{};host.innerHTML='';var p=el('div','mf-picked'),sp=el('span');if(D.logo[S.t]){var lg=el('span','mfx-logo');lg.innerHTML=D.logo[S.t];sp.appendChild(lg);}sp.appendChild(el('span','',S.t));var h=(info(S.t)||[])[3];if(h)sp.appendChild(el('small','',h));
  var b=el('button','','바꾸기');b.type='button';b.addEventListener('click',onre);p.appendChild(sp);p.appendChild(b);host.appendChild(p);}
 /* 재료 고르기 — 분류 칸 → 세부 → 사실 한 줄(요즘 일어난 일은 바로) */
 var CAT=0,OPEN='';
@@ -154,7 +166,8 @@ function pastP(){var p=el('p','mfx-past');p.appendChild(document.createTextNode(
 function card(host,why){host.innerHTML='';if(!S.t||!S.dir)return;var c=el('div','mfx-card'),p=el('p','mfx-line');lineHTML(p);c.appendChild(p);c.appendChild(pastP());
  if(why&&(S.ch.length||S.txt.trim())){var ul=el('ul','mfx-why');S.ch.forEach(function(t){ul.appendChild(el('li','',t));});if(S.txt.trim())ul.appendChild(el('li','',S.txt.trim()));c.appendChild(ul);}host.appendChild(c);}
 function sendBtn(){var b=el('button','mf-send','등록');b.type='button';b.disabled=!ready();b.addEventListener('click',function(){location.href='mock_myfc_mine.html';});return b;}
-function sec(q){var s=el('div','mfx-sec');if(q)s.appendChild(el('div','mfx-q',q));ROOT.appendChild(s);return s;}
+function say(q){var w=el('div','mfx-say'),im=el('img');im.src=D.me.img;im.alt=D.me.label;im.width=52;im.height=52;w.appendChild(im);var b=el('div','mfx-say-b');b.appendChild(el('span','mfx-say-n',D.me.label));b.appendChild(el('span','mfx-say-q',q));w.appendChild(b);return w;}
+function sec(q){var s=el('div','mfx-sec');if(q)s.appendChild(MODE==='a'?say(q):el('div','mfx-q',q));ROOT.appendChild(s);return s;}
 
 /* ── A 이야기 먼저: 한 화면에서 아래로 ── */
 if(MODE==='a'){
@@ -216,9 +229,15 @@ if(MODE==='c'){
 })();</script>"""
 
 
+SYMS = {"삼성전자": "005930.KS", "SK하이닉스": "000660.KS", "엔비디아": "NVDA", "테슬라": "TSLA", "애플": "AAPL", "네패스": "033640.KQ", "태웅": "044490.KQ"}
+
+
 def page(mode, title, name):
     quick = ["코스피", "S&P 500", "삼성전자", "SK하이닉스", "엔비디아"]
-    data = {"t": [[n, k, alt, how] for n, k, alt, how in M.TARGETS], "r": {n: M.RATES[M.RATE_KEY.get(n, n)] for n, *_ in M.TARGETS}, "m": M.MATS, "q": quick}
+    g = M.GRADE_OF.get(M.ME, 0)   # 내 라벨 단계 → 그 단계 그림(라벨 설명 화면 cast_n) · 이름
+    logo = {n: M.dk.name_logo(sym, n, 28) for n, sym in SYMS.items()}
+    data = {"t": [[n, k, alt, how] for n, k, alt, how in M.TARGETS], "r": {n: M.RATES[M.RATE_KEY.get(n, n)] for n, *_ in M.TARGETS}, "m": M.MATS, "q": quick,
+            "me": {"img": f"grade/cast_{g + 1}.webp", "label": M.GRADES[g]}, "logo": logo}
     pop = M.mc.win("mats", "근거 찾기", '<div class="mfx-pop-host"></div><div class="cv-btns"><button type="button" class="cv-yes" data-win-close>완료</button></div>', cls="mfx-pop") if mode == "a" else ""
     body = CSS + '<div class="mf-w mfx"></div>' + pop + JS.replace("__DATA__", json.dumps(data, ensure_ascii=False)).replace("__MODE__", mode)
     M.frame(title, body, name, back="mock_myfc_list.html")
@@ -226,6 +245,6 @@ def page(mode, title, name):
 
 if __name__ == "__main__":
     sys.stdout.reconfigure(encoding="utf-8", errors="replace")
-    page("a", "전망 적기", "적기 시안 A")
+    page("a", "전망 글쓰기", "적기 시안 A")
     page("b", "전망 적기", "적기 시안 B")
     page("c", "전망 적기", "적기 시안 C")
