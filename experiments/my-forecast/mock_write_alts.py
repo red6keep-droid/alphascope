@@ -242,10 +242,10 @@ if(MODE==='d'){
   ['idx','ind','stk'].forEach(function(k){var b=el('button','mfx-bub mfx-opt',KO[k][0]);b.type='button';b.appendChild(el('small','',KO[k][1]));b.addEventListener('click',function(){KIND=k;S.t='';drawD();});c.appendChild(b);});
   r.appendChild(im);r.appendChild(c);CH.appendChild(r);}
  /* 분야를 고르면 나라부터 한 번 더 묻기(12-01) */
- var NAT='',NATS={us:'미국 주식이요',kr:'한국 주식이요'};
- function natAsk(live){if(KIND!=='ind')return false;ask('<b>미국 주식이요, 한국 주식이요?</b>');
+ var NAT='',NATS={us:'미국에서요',kr:'한국에서요'};
+ function natAsk(live){if(KIND!=='ind')return false;ask('<b>어느 나라에서 뜨는 분야요?</b>');
   if(live&&!NAT){var r=el('div','mfx-row me'),im=el('img','av');im.src=D.who.a.img;im.alt=D.who.a.name;var c=el('div','col');
-   ['us','kr'].forEach(function(k){var b=el('button','mfx-bub',NATS[k]);b.type='button';b.addEventListener('click',function(){NAT=k;S.t='';drawD();});c.appendChild(b);});
+   ['kr','us'].forEach(function(k){var b=el('button','mfx-bub',NATS[k]);b.type='button';b.addEventListener('click',function(){NAT=k;S.t='';drawD();});c.appendChild(b);});
    r.appendChild(im);r.appendChild(c);CH.appendChild(r);return true;}
   var r2=el('div','mfx-row me'),i2=el('img','av');i2.src=D.who.a.img;i2.alt=D.who.a.name;var c2=el('div','col'),b2=el('div','mfx-bub',NATS[NAT]);b2.addEventListener('click',function(){NAT='';STEP=1;S.t='';drawD();});c2.appendChild(b2);r2.appendChild(i2);r2.appendChild(c2);CH.appendChild(r2);return false;}
  function pickIn(done){var h=inbox();
@@ -413,15 +413,7 @@ def scene_page():
          "인사와 질문은 말풍선 하나, 내가 ‘네, 도와주세요’를 누르면 무엇을 전망할지 묻고 내 말풍선 셋에서 고릅니다.",
          ask("안녕하세요, 작가님!<br><b>오늘의 시나리오 작성을 도와드릴까요?</b>") + reply("네, 도와주세요", "혼자 써 볼게요", on=0)
          + ask("좋아요.<br><b>먼저 무엇을 전망할지 골라 주세요.</b>") + opt),
-        ("시안 A", "분야를 골랐을 때 — 뜨는 분야 이어 말하기",
-         "‘요즘 뜨는 분야요!’로 받아 준 뒤, 그 분야가 한국 이야기인지 미국 이야기인지 묻습니다.",
-         reply("핫한 분야를 전망") + ask("좋아요, 요즘 뜨는 분야요!<br><b>한국이랑 미국 중 어디 이야기일까요?</b>") + reply("한국이요", "미국이요", on=0)
-         + ask("<b>어떤 분야요?</b>") + KR_CHIPS),
-        ("시안 B", "분야를 골랐을 때 — 묻지 않고 바로 분야",
-         "나라를 따로 묻지 않습니다. 바로 ‘어떤 분야요?’를 묻고, 고르는 칸 위의 한국 · 미국 탭으로 나눕니다.",
-         reply("핫한 분야를 전망") + ask("<b>어떤 분야요?</b>")
-         + '<div class="mfx-in"><div class="mfx-tabs"><button type="button" aria-pressed="true">한국</button><button type="button" aria-pressed="false">미국</button></div>' + KR_CHIPS[len('<div class="mfx-in">'):]),
-        ("시안 C", "분야를 골랐을 때 — 어느 나라에서 뜨는지",
+        ("확정", "분야를 골랐을 때 — 어느 나라에서 뜨는지",
          "질문 하나로 ‘어느 나라에서 뜨는 분야요?’라고 묻고, 내 답은 ‘한국에서요 · 미국에서요’입니다.",
          reply("핫한 분야를 전망") + ask("<b>어느 나라에서 뜨는 분야요?</b>") + reply("한국에서요", "미국에서요", on=0)
          + ask("<b>어떤 분야요?</b>") + KR_CHIPS),

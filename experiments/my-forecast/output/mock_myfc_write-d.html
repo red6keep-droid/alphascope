@@ -2947,10 +2947,10 @@ if(MODE==='d'){
   ['idx','ind','stk'].forEach(function(k){var b=el('button','mfx-bub mfx-opt',KO[k][0]);b.type='button';b.appendChild(el('small','',KO[k][1]));b.addEventListener('click',function(){KIND=k;S.t='';drawD();});c.appendChild(b);});
   r.appendChild(im);r.appendChild(c);CH.appendChild(r);}
  /* 분야를 고르면 나라부터 한 번 더 묻기(12-01) */
- var NAT='',NATS={us:'미국 주식이요',kr:'한국 주식이요'};
- function natAsk(live){if(KIND!=='ind')return false;ask('<b>미국 주식이요, 한국 주식이요?</b>');
+ var NAT='',NATS={us:'미국에서요',kr:'한국에서요'};
+ function natAsk(live){if(KIND!=='ind')return false;ask('<b>어느 나라에서 뜨는 분야요?</b>');
   if(live&&!NAT){var r=el('div','mfx-row me'),im=el('img','av');im.src=D.who.a.img;im.alt=D.who.a.name;var c=el('div','col');
-   ['us','kr'].forEach(function(k){var b=el('button','mfx-bub',NATS[k]);b.type='button';b.addEventListener('click',function(){NAT=k;S.t='';drawD();});c.appendChild(b);});
+   ['kr','us'].forEach(function(k){var b=el('button','mfx-bub',NATS[k]);b.type='button';b.addEventListener('click',function(){NAT=k;S.t='';drawD();});c.appendChild(b);});
    r.appendChild(im);r.appendChild(c);CH.appendChild(r);return true;}
   var r2=el('div','mfx-row me'),i2=el('img','av');i2.src=D.who.a.img;i2.alt=D.who.a.name;var c2=el('div','col'),b2=el('div','mfx-bub',NATS[NAT]);b2.addEventListener('click',function(){NAT='';STEP=1;S.t='';drawD();});c2.appendChild(b2);r2.appendChild(i2);r2.appendChild(c2);CH.appendChild(r2);return false;}
  function pickIn(done){var h=inbox();
