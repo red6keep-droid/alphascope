@@ -102,6 +102,7 @@ CSS = """<style>
 .mfx-in{margin:2px 0 0 48px;}
 .mfx-in.mfx-right{margin:2px 48px 0 24px;}
 .mfx-right .mf-chips{justify-content:flex-end;}
+.mfx-up{color:#D93025;font-weight:700;}.mfx-dn{color:#1A73E8;font-weight:700;}
 .mf-chip.mfx-none{border-style:dashed;color:#6B7280;}
 .mfx-right .mf-find input{text-align:right;}
 .mfx-right .mf-find input:focus{text-align:left;}
@@ -477,7 +478,27 @@ def scene_page():
         M.frame(title, body, name, back="mock_myfc_list.html")
     # 확정된 것과 고를 시안을 다른 목업으로(12-01: 섞여 있으면 고르기 어렵다)
     out([x for x in scenes if x[0] == "확정"], "전망 글쓰기 — 확정된 장면", "확정된 장면들")
-    # 고를 시안이 생기면: out([시안들], "전망 글쓰기 — ○○ 장면 시안", "○○ 장면 시안")
+    # ── 셋째 장면(상승 · 하락 고르기) 시안 셋(12-01) — 앞 장면 = 자료 고르고 이야기 보낸 뒤 ──
+    story = f'<div class="mfx-row me">{me}<div class="col"><div class="mfx-bub">{txt}</div></div></div>'
+    picked = f'<div class="mfx-row me">{me}<div class="col"><div class="mfx-bub">이게 눈에 띄네요.{att_in}</div></div></div>'
+    head3 = picked + ask("좋아요.<br><b>그럼 앞으로 어떤 이야기가 펼쳐질까요?</b>") + story
+    up_b = '<span class="mfx-up">▲ 상승</span>할 것 같아요'
+    dn_b = '<span class="mfx-dn">▼ 하락</span>할 것 같아요'
+    alts3 = [
+        ("시안 A", "셋째 장면 — 큰 버튼 둘",
+         "질문 아래 상승 · 하락 큰 버튼 둘. 지금 전망 글쓰기 과정에 들어 있는 모양입니다.",
+         head3 + ask("잘 들었어요.<br><b>그래서 SK하이닉스는 어떻게 될 것 같으세요?</b>")
+         + '<div class="mfx-in"><div class="mf-dirs"><button class="mf-chip" type="button" data-dir="up" aria-pressed="true">▲ 상승</button><button class="mf-chip" type="button" data-dir="dn" aria-pressed="false">▼ 하락</button></div></div>'),
+        ("시안 B", "셋째 장면 — 내 말풍선 답 둘",
+         "앞 장면들처럼 내 말풍선 둘 중에서 고릅니다. 상승은 빨강, 하락은 파랑 글자.",
+         head3 + ask("잘 들었어요.<br><b>그래서 SK하이닉스는 어떻게 될 것 같으세요?</b>")
+         + f'<div class="mfx-row me">{me}<div class="col"><button type="button" class="mfx-bub is-on">{up_b}</button><button type="button" class="mfx-bub">{dn_b}</button></div></div>'),
+        ("시안 C", "셋째 장면 — 붙인 자료로 짐작해 묻기",
+         "붙인 자료가 상승 쪽이면 ‘상승 쪽 이야기네요’라고 짐작해 확인만 받습니다. 자료가 없거나 섞이면 시안 B 처럼 묻습니다.",
+         head3 + ask("잘 들었어요. 상승 쪽 이야기네요.<br><b>SK하이닉스가 상승할 것 같으신 거죠?</b>")
+         + f'<div class="mfx-row me">{me}<div class="col"><button type="button" class="mfx-bub is-on">네, {up_b}</button><button type="button" class="mfx-bub">아니요, {dn_b}</button></div></div>'),
+    ]
+    out(alts3, "전망 글쓰기 — 셋째 장면 시안", "셋째 장면 시안")
 
 
 if __name__ == "__main__":
