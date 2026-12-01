@@ -117,8 +117,6 @@ PLAN = [   # (기능 이름, 남은 일 — 한 줄, 파일 패턴 "폴더/파�
     ("모의투자 (가상의 10억 원 · 종가 체결 · 세금까지 실전처럼 · 순위는 100명부터)", "목업 확인 → 댓글 저장 확인 · 별명 → Cloudflare D1 · R2 · Worker → 정산 코드 (2026-11-21 기획 모의투자-기획.md, 결정 전부 확정)", ["mock-invest/mock_invest-*"]),
     ("검색 고침 확인 (ETF · 고정 페이지 · 강좌 · 지수 즉답 · 한국 왜 · 날짜 — 예시 줄을 누르면 검색 창이 열림)", "테마 붙여넣기 → 블로그 검색 창에서 같은 검색어로 확인 (비공개 기획/사이트-개선-방안.md 6-15)", ["site-search/mock_search_check.html"]),
     ("검색 `왜 떨어졌어` · 질문하기", "질문하기 버튼 꺼 둠 — 켤지 사용자 결정", ["site-search/mock_why_demo*"]),
-    ("운영 현황 `댓글` 탭 (가려진 글 · 확인할 신고 — 되살리기 · 지우기 · 제재 · 가리기 · 문제없음)", "목업 확인 → 운영 현황 Worker 가 열 때마다 새 댓글 서버를 읽어 채움 · 버튼 = Worker 가 운영 키로 (기획 댓글-토론방-기획.md 0-0절)", ["ops-dashboard/mock_ops_board.html"]),
-    ("운영 현황 `회원` 탭 (별명으로 찾기 · 조치가 필요한 회원 · 회원 한 명 — 상태 · 글 · 신고 · 제재 걸기 · 풀기)", "목업 확인(첫째 = 실제 운영 현황 페이지에 끼운 미리보기 · 이 PC 에만) → 운영 현황 Worker 가 열 때마다 댓글 서버 회원 표를 읽어 채움 (기획 댓글-토론방-기획.md 0-0절)", ["ops-dashboard/mock_ops_preview.html", "ops-dashboard/mock_ops_members.html"]),
     ("댓글 실제 화면 시험 (board.js — 글 끝 카드 · 댓글 보기 · 글 화면 · 쓰기 · 프로필, 실제 자료 · 가짜 API)", "12-01 확정 — 디자인은 댓글 보기 화면 묶음 기준, 이 시험 페이지는 board.js 고칠 때 확인용으로 둠 → 테마에 불러오는 줄", ["comments-board/board_test.html"], "확정"),
     ("개인정보처리방침 — 새 댓글 판 · 문의 페이지 (Cloudflare 저장 · 별명 · 좋아요 · 신고 · 제재 기록 · 탈퇴 · 관심 종목)", "목업 확인 → 지울 때 고치기 전 내용도 지우기(답 대기) · 제재 기록은 운영하는 동안 보관(11-30 확정) → 모두에게 여는 날 PRIVACY_BOARD = True 로 발행 (기획 댓글-토론방-기획.md 남은 일)", ["site-pages/mock_privacy-board.html", "site-pages/mock_contact.html"]),
 ]
@@ -154,6 +152,7 @@ LIVE = [
     ("Newfact 소개 · 안내 페이지 (소개 · 개인정보처리방침 · 문의)", ["site-pages/mock_about.html", "site-pages/mock_privacy.html", "site-pages/mock_contact.html"]),   # 11-27 소개 다시 정리 발행
     ("이용약관 (/p/terms.html) · 개인정보처리방침 다시 쓴 초안 — 12-01 확정", ["site-pages/mock_terms.html", "site-pages/mock_privacy-v2.html"]),   # 이용약관 발행 공개 3ae62ec5 · 방침 초안은 댓글 공개 때 발행
     ("푸터 · 전체 메뉴 이용약관 링크 — 12-01 확정", ["site-pages/mock_footer_links.html"]),   # 테마 코드 공개 d8c8514f · 테마 붙여넣기 남음
+    ("회원 탈퇴 (프로필 설정 맨 아래 → 탈퇴 화면) — 12-01 확정", ["comments/mock_comments_leave.html"]),   # board.js 공개 1dfe5e8a · 댓글 서버 2fd44e67
     ("디자인 기준표 (그래프 · 팝업 · 아이콘)", ["design-samples/*"]),
     ("운영 현황 (관리자)", ["ops-dashboard/*"]),
 ]
