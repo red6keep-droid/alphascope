@@ -261,6 +261,7 @@ def main():
     ap.add_argument("--calendar", default="", help="엔비디아 리포트 calendar.jsonl — 시장 일정")
     ap.add_argument("--limit", type=int, default=0, help="시험용 — 시장마다 앞 N종목만")
     ap.add_argument("--only", default="", help="시험용 — 이 종목들만(쉼표, 예: UBER,259960.KS)")
+    ap.add_argument("--records", default="", help="판정 기록 폴더(워크플로 = 비공개 quick-records 브랜치) — 바뀐 판정만 덧붙인다")
     a = ap.parse_args()
 
     ref = json.load(open(os.path.join(EXP, "ref", "quick_ref.json"), encoding="utf-8"))
@@ -375,6 +376,8 @@ def main():
     rel = lambda s, e, mk: RQ.related({"s": s, "sec": e.get("sector"), "m": mk}, full)  # noqa: E731
     xtra = lambda s: RQ.extra_cards(files[s]) if s in files else ""  # noqa: E731
     pages = {}
+    import quick_records as QR
+    bag = QR.new_bag() if a.records else None   # 판정 기록 — 화면을 만든 종목만, 바뀐 것만 (quick_records)
     try:   # 기업 소개 두 문장 — 하루 상한만큼 만들고(Gemini lite 하루 25회까지), 만든 것은 정식 렌더러 ABOUT 표에. 실패해도 화면은 나간다
         import company_intro as CI
         if not a.limit:
@@ -401,7 +404,7 @@ def main():
         qn, qs = FU.load_news(a.qnews)
         print(f"[quick] 간단 종목 뉴스 {len(qn)}건 · 요약 {len(qs)}건" + ("" if qn else " — 없음, `이름이 나온 기사` 카드로"))
         for s, h in FU.build(ref["us"], bars_us, earn, det, sec, hist, fred, macro=macro, only=set(us_syms),
-                             related=lambda s, e: rel(s, e, "US"), radar_dir=a.radar or None, extra_today=xtra, news=qn, summaries=qs, filings=filings).items():
+                             related=lambda s, e: rel(s, e, "US"), radar_dir=a.radar or None, extra_today=xtra, news=qn, summaries=qs, filings=filings, records=bag).items():
             pages[("us", s)] = h
         lap("미국 화면")
     except LookupError as e:
@@ -437,13 +440,17 @@ def main():
         lap("한국 잠정실적 숫자")
         for c, h in FK.build(ref["kr"], bars_kr, flows, hist_full, det, dd, hq, only=set(kr_syms),
                              related=lambda s, e: rel(s, e, "KR"), extra_today=None, caps=caps, us_earn=us_earn,
-                             disc=lambda s: (files.get(s) or {}).get("disc") or []).items():   # 최근 공시 = 기업 탭 끝
+                             disc=lambda s: (files.get(s) or {}).get("disc") or [], records=bag).items():   # 최근 공시 = 기업 탭 끝
             pages[("kr", c)] = h
         lap("한국 화면")
     except LookupError as e:
         print(f"[quick] {e}")
     except Exception as e:  # noqa: BLE001
         print(f"::warning::[quick] 한국 화면 실패: {e!r}")
+    if bag is not None:
+        os.makedirs(a.records, exist_ok=True)
+        QR.save(a.records, bag["rows"], bag["done"])
+        lap("판정 기록")
     for sym, (name, _sec, url) in full.items():   # 정식 종목 = 종목 분석으로 넘기는 조각
         d = "kr" if sym.endswith((".KS", ".KQ")) else "us"
         if d in active:

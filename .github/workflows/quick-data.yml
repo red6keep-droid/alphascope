@@ -172,6 +172,15 @@ jobs:
           # 전용 페이지 정리가 주소 기록 없이 같은 종목 페이지를 새로 만든다 → 받은 파일이 20개 미만이면 저장 · 전용 페이지 정리를 하지 않는다(화면 · 가격은 나감)
           N=$(find /tmp/qcache -type f | wc -l); echo "저장값 파일 $N"
           if [ "$N" -ge 20 ]; then echo "cache_ok=true" >> "$GITHUB_OUTPUT"; else echo "cache_ok=false" >> "$GITHUB_OUTPUT"; echo "::error::저장값 비어 있음(파일 $N) — 저장 · 전용 페이지 정리 건너뜀"; fi
+          # 간단 종목 판정 기록 = quick-records(덮어쓰지 않는 기록 브랜치, 바뀐 판정만 덧붙임 — quick_records.py). 마지막 판 하나만 받는다.
+          # 브랜치가 없으면(첫 실행) 빈 폴더로 시작, 있는데 못 받으면 이번엔 기록하지 않는다(지금 판정 파일 없이 적으면 전부 `바뀜` 으로 쌓인다)
+          lr=0; git ls-remote --exit-code --heads state quick-records >/dev/null 2>&1 || lr=$?   # 0 = 있음 · 2 = 없음 · 그 밖 = 확인 실패
+          if [ "$lr" -eq 0 ]; then
+            if GIT_SSH_COMMAND="ssh -i ~/.ssh/state_key -o IdentitiesOnly=yes" git clone -q --depth 1 -b quick-records "$(git remote get-url state)" /tmp/qrec; then
+              echo "rec=/tmp/qrec" >> "$GITHUB_OUTPUT"; echo "판정 기록: $(du -sh /tmp/qrec --exclude=.git | cut -f1)"
+            else echo "::warning::판정 기록(quick-records) 못 받음 — 이번 실행은 기록하지 않음"; fi
+          elif [ "$lr" -eq 2 ]; then mkdir -p /tmp/qrec && echo "rec=/tmp/qrec" >> "$GITHUB_OUTPUT" && echo "판정 기록 브랜치 없음 — 첫 실행"
+          else echo "::warning::판정 기록 브랜치 확인 실패 — 이번 실행은 기록하지 않음"; fi
           # 인물 발언 — 인물 레이더가 radar-state 에 남긴 파일(정식 nvda-report 와 같은 자리). 그 종목을 지목한 발언이 있을 때만 구획
           mkdir -p experiments/people-radar/output/state
           { git fetch -q --no-tags state radar-state && git show FETCH_HEAD:experiments/people-radar/output/state/people_mentions.json > experiments/people-radar/output/state/people_mentions.json && echo "인물 발언 파일 받음"; } || { rm -f experiments/people-radar/output/state/people_mentions.json; echo "인물 발언 파일 없음"; }
@@ -198,11 +207,12 @@ jobs:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}   # 기업 소개(company_intro) — Gemini lite 하루 25회까지, 한도면 다음 날
           KIS_NEED_OUT: /tmp/kis_need.json   # 한국 마지막 봉 대조 = 네이버, 네이버도 못 받은 종목만 → 잡 끝 한국투자증권 확인
           QUICK_DART_FETCH: '0'   # DART 매출 · 손익 · 기업개황 받기는 새벽 quick-dart.yml — 여기선 저장값만
+          REC_DIR: ${{ steps.state.outputs.rec }}   # 간단 종목 판정 기록(바뀐 것만) — 비면 기록 없이
           PYTHONUNBUFFERED: '1'   # 출력 바로 — 11-16 실행이 상한에 걸려 취소될 때 버퍼에 있던 로그가 한 줄도 안 남았다
         run: |
           set +e
           python experiments/stock-quick/collect_quick.py --out /tmp/qd --cache /tmp/qcache --prev /tmp/prev \
-            --radar /tmp/radar --calendar /tmp/calendar.jsonl --news /tmp/news/*.json --qnews /tmp/qnews --market "$MARKET"
+            --radar /tmp/radar --calendar /tmp/calendar.jsonl --news /tmp/news/*.json --qnews /tmp/qnews --market "$MARKET" ${REC_DIR:+--records "$REC_DIR"}
           code=$?
           echo "code=$code" >> "$GITHUB_OUTPUT"
           [ $code -eq 3 ] && { echo "받은 종목 부족 — 올리지 않는다"; exit 0; }
@@ -342,6 +352,25 @@ jobs:
           git add -A && git commit -q -m "quick state $(date -u +%F) [skip ci]"
           git push -q -f git@github.com:red6keep-droid/alphascope-state.git HEAD:quick-state
           echo "저장값 $(du -sh . | cut -f1)"
+
+      # 간단 종목 판정 기록 — 덧붙이기만 하는 브랜치(force 없음, 이력 남김). 화면 · 게시와 상관없이 그날 판정을 남긴다.
+      # 월별 파일(records/verdicts/YYYY-MM.jsonl) + 지금 판정(quick_last.json). 바뀐 것이 없으면 커밋하지 않는다
+      - name: Save quick-records (private, append)
+        if: always() && steps.collect.outcome == 'success' && steps.state.outputs.rec != ''
+        continue-on-error: true
+        env:
+          STATE_DEPLOY_KEY: ${{ secrets.STATE_DEPLOY_KEY }}
+        run: |
+          [ -z "$STATE_DEPLOY_KEY" ] && exit 0
+          cd /tmp/qrec
+          [ -d .git ] || { git init -q && git checkout -q -b quick-records && git remote add origin "$(git -C "$GITHUB_WORKSPACE" remote get-url state)"; }   # 주소 = state 단계가 넣은 비공개 상태 저장소
+          git config user.name "github-actions[bot]" && git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git config core.sshCommand "ssh -i ~/.ssh/state_key -o IdentitiesOnly=yes"
+          git add -A
+          if git diff --cached --quiet; then echo "판정 기록 바뀐 것 없음"; exit 0; fi
+          git commit -q -m "quick records $(TZ=Asia/Seoul date +%F) $MARKET [skip ci]"
+          git push -q origin HEAD:quick-records
+          echo "판정 기록 올림 · $(du -sh records | cut -f1) · 지금 판정 $(du -h quick_last.json | cut -f1)"
 
       # 한국투자증권 = 시세 예비 맨 뒤.
       # 수집 단계(collect_kr._fix_last)가 네이버도 못 받은 종목만 /tmp/kis_need.json 에 남긴다 — 0개면(평소) VPN · 한국투자증권 0번 · 알림 0번.

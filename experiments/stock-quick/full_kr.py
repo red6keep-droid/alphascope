@@ -35,6 +35,7 @@ import render_kr  # noqa: E402
 import collect_kr_dart as D  # noqa: E402
 import collect_kr_fin as FIN  # noqa: E402
 import full_us  # noqa: E402
+import quick_records as QR  # noqa: E402
 
 R = render_kr.R
 WHEN = full_us.WHEN_KR   # 시장마다 따로 (2026-11-24 — 옛 미국 · 한국 모두 `오후 5시 40분`)
@@ -499,8 +500,8 @@ def _body(s, today, op, ea, title, related_links):
             + R.related_buttons(related_links) + "</div>")
 
 
-def build(ref_kr, bars_all, flows, hist_full, det, dart_data, hist_quick, only=None, related=None, extra_today=None, caps=None, us_earn=None, disc=None):
-    """간단 종목(정식 아님) 화면 조각 {코드: html}."""
+def build(ref_kr, bars_all, flows, hist_full, det, dart_data, hist_quick, only=None, related=None, extra_today=None, caps=None, us_earn=None, disc=None, records=None):
+    """간단 종목(정식 아님) 화면 조각 {코드: html}. records = quick_records.new_bag() — 있으면 화면을 만든 종목의 판정 줄(정식 verdict_items)을 담는다."""
     quick = [s for s, e in ref_kr.items() if not e.get("full") and len(bars_all.get(s) or []) >= 30 and (only is None or s in only)]
     groups = {}
     for s, e in ref_kr.items():
@@ -579,5 +580,7 @@ def build(ref_kr, bars_all, flows, hist_full, det, dart_data, hist_quick, only=N
         except Exception as e:  # noqa: BLE001
             fails += 1
             print(f"[quick-kr] {x['sym']} 화면 실패: {e!r}")
+            continue
+        QR.collect(records, "kr", x, render_kr.verdict_items, render_kr._picks(x))   # 판정 기록 — 화면과 같은 판정, 바뀐 날만 적는 것은 quick_records.save
     print(f"[quick-kr] 화면 {len(out)}/{len(quick)} · 실패 {fails}")
     return out

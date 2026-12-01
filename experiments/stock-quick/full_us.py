@@ -43,6 +43,7 @@ import analyze  # noqa: E402
 import analyze_tabs  # noqa: E402
 import industry_us  # noqa: E402
 import render_pages as RP  # noqa: E402
+import quick_records as QR  # noqa: E402 — 같은 폴더(collect_quick 이 부르는 곳)
 
 R = RP.R
 LATE_DAY = None   # 그날 다른 종목의 마지막 일봉 날짜 — collect_quick 이 넣는다. 이보다 이른 종목 = 늦음 상자
@@ -485,9 +486,10 @@ def load_news(qnews_dir):
     return news, summ
 
 
-def build(ref_us, bars_all, earn, det, sec, hist, fred_data, macro=None, only=None, related=None, radar_dir=None, extra_today=None, news=None, summaries=None, filings=None):
+def build(ref_us, bars_all, earn, det, sec, hist, fred_data, macro=None, only=None, related=None, radar_dir=None, extra_today=None, news=None, summaries=None, filings=None, records=None):
     """간단 종목(정식 아님) 화면 조각 {sym: html}. ref_us = quick_ref.json 의 us. related(sym, e) → [(글, 주소)]. extra_today(sym) → 오늘 탭 끝 카드(이름이 나온 기사, 뉴스 없을 때만).
-    news · summaries = load_news — 있으면 정식과 같은 중요 이슈 · 뉴스 · 뉴스 의견 (방송 · 인물 발언 재료는 없다)."""
+    news · summaries = load_news — 있으면 정식과 같은 중요 이슈 · 뉴스 · 뉴스 의견 (방송 · 인물 발언 재료는 없다).
+    records = quick_records.new_bag() — 있으면 화면을 만든 종목의 판정 줄(정식 verdict_items)을 담는다."""
     quick = [s for s, e in ref_us.items() if not e.get("full") and len(bars_all.get(s) or []) >= 30 and (only is None or s in only)]
     # 이 실행 안에서만 정식 명단에 얹는다 (ETF 페이지와 같은 방식)
     groups = {}
@@ -542,6 +544,7 @@ def build(ref_us, bars_all, earn, det, sec, hist, fred_data, macro=None, only=No
             analyze_tabs.build(s, snap, extra)
             s["industry_us"] = industry_us.build(sym, fred_data)
             out[sym] = body(s, b, related(sym, ref_us[sym]) if related else [], extra_today(sym) if extra_today else "")
+            QR.collect(records, "us", s, RP.verdict_items, RP._picks(s))   # 판정 기록 — 화면과 같은 판정, 바뀐 날만 적는 것은 quick_records.save
         except Exception as e:  # noqa: BLE001 — 한 종목 실패가 나머지를 막지 않게
             fails += 1
             print(f"[quick-us] {sym} 화면 실패: {e!r}")
