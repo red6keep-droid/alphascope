@@ -6,7 +6,7 @@
   - 업종 탭 · 스위치 없음: 종목을 담으면 그 업종 이름의 그룹이 저절로 생기고 그리로 들어간다. 이름은 바꿀 수 있다.
     이름을 바꾼 업종 그룹에도 같은 업종 종목이 계속 들어간다. 저절로 생긴 그룹은 비면 사라지고, 내가 만든 그룹은 남는다.
   - 종목 하나를 여러 그룹에 넣을 수 있다. 그룹에 안 넣은 종목은 `전체` 에만 보인다.
-  - 그룹 알약 아래 스위치: `차트 | 가격`(차트가 기본) · 차트일 때 오른쪽 `네 칸 | 두 칸`(아이콘 — 네 칸 = 작은 봉차트 둘씩, 두 칸 = 종목 페이지 맨 위 봉차트 그대로 한 줄에 하나) · `일봉 | 주봉`. 편집 화면에 넣지 않고 이 화면에서 바로 바꾼다.
+  - 그룹 알약 아래 스위치: `차트 | 가격`(차트가 기본) · 차트일 때 오른쪽 `네 칸 | 두 칸`(아이콘 — 네 칸 = 작은 봉차트 둘씩, 두 칸 = 종목 페이지 맨 위 봉차트의 그림만 한 줄에 하나 — 칸 머리는 네 칸과 같이 이름 · 오늘 등락률(한 줄) · 전체 화면 버튼) · `일봉 | 주봉`. 편집 화면에 넣지 않고 이 화면에서 바로 바꾼다.
   - 차트 보기 = 모양 견주기: 작은 봉차트 두 칸씩, 한 쪽에 10개까지 세로로 넘겨 보고, 넘으면 아래 `‹ 1 / 2 ›` 화살표.
     작은 차트 = 봉(몸통 3 · 칸 4px, 한 칸 약 40봉) + 이동평균 둘 + 뒤 격자 + 아래 날짜 줄(해가 바뀌는 자리만 연도), 가격 숫자 없음(이름 아래 오늘 등락률).
     옆으로 밀면 지난 구간 · 날짜도 같이, 세로로 움직이면 화면이 넘어간다. 칸 오른쪽 위 버튼 = 종목 페이지 맨 위 봉차트(candle_chart.js)의 전체 화면 — 아이콘 · 꼴은 그 차트의 전체 화면 버튼과 같게(네 방향 화살표 · 32 × 30).
@@ -50,7 +50,15 @@ CSS = """<style>
 .wg-cell svg{display:block;}
 .wg-cell [data-th]{display:block;}
 .wg-big{padding:10px 10px 8px !important;touch-action:auto !important;cursor:default !important;}
-.wg-big .wg-ch{margin:0 0 8px;}
+.wg-big .wg-ch{align-items:center;margin:0 0 6px;}
+.wg-big .wg-nm{display:flex;align-items:baseline;gap:8px;}
+.wg-big .wg-nm b{flex:0 1 auto;font-size:16px;line-height:24px;}
+.wg-big .wg-nm>span{flex:none;font-size:15px;line-height:22px;}
+.wg-big .wg-fs{margin:0;}
+/* 두 칸씩 = 종목 페이지 봉차트에서 그림만 — 머리 줄(현재가 · 일 · 전체 화면) · 거래량 줄 · 시고저종 줄 · 이동평균 범례 · 축 방식 글자는 칸 안에서만 숨김(전체 화면에서는 다 나옴) */
+.wg-big [data-wg-c]>div:not(:has(>canvas)){display:none !important;}
+.wg-big [data-wg-c] canvas~:nth-child(2),.wg-big [data-wg-c] canvas~:nth-child(3),.wg-big [data-wg-c] canvas~:nth-child(5){display:none !important;}
+.wg-big [data-wg-c]{min-height:0 !important;}
 .wg-sw{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 10px;}
 .wg-sw .mkt-tabs{margin:0;}
 .wg-swr{display:flex;align-items:center;gap:8px;}
@@ -176,7 +184,8 @@ function grid(){var box=W.querySelector('[data-wg-grid]');home();
  var ch=230,sh=ch-66;
  var arrow=function(k,d,off){return '<button type="button" class="wg-ib" data-pg="'+k+'" aria-label="'+(k<0?'이전 종목':'다음 종목')+'"'+(off?' disabled':'')+'><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="'+d+'" fill="none" stroke="#333" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>';};
  box.innerHTML='<div class="wg-grid"'+(COLS===1?' style="grid-template-columns:1fr;"':'')+'>'+v.slice(PG*PER,PG*PER+PER).map(function(x){var s=symOf(x),r=BY[s]||{};
-   if(COLS===1)return '<div class="wg-cell wg-big"><span class="wg-ch"><span class="wg-nm"><b>'+esc(r.n||s)+'</b></span></span><div data-slot="'+esc(s)+'"></div></div>';
+   if(COLS===1)return '<div class="wg-cell wg-big"><span class="wg-ch"><span class="wg-nm"><b>'+esc(r.n||s)+'</b><span>'+pct(r.r)+'</span></span>'+
+    '<button type="button" class="wg-fs" data-full="'+esc(s)+'" aria-label="'+esc(r.n||s)+' 전체 화면">'+FSI+'</button></span><div data-slot="'+esc(s)+'"></div></div>';
    return '<div class="wg-cell" data-cell="'+esc(s)+'" data-w="'+cw+'" data-h="'+sh+'" style="height:'+ch+'px;"><span class="wg-ch"><span class="wg-nm"><b>'+esc(r.n||s)+'</b><span>'+pct(r.r)+'</span></span>'+
     '<button type="button" class="wg-fs" data-full="'+esc(s)+'" aria-label="'+esc(r.n||s)+' 전체 화면">'+FSI+'</button></span><span data-th>'+(thumb(s,cw,sh)||'')+'</span></div>';}).join('')+'</div>'+
   (pages>1?'<div class="wg-pg">'+arrow(-1,'M10 3 5 8l5 5',PG<=0)+'<span>'+(PG+1)+' / '+pages+'</span>'+arrow(1,'M6 3l5 5-5 5',PG>=pages-1)+'</div>':'');
