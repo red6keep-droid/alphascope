@@ -8,7 +8,7 @@
   - 종목 하나를 여러 그룹에 넣을 수 있다. 그룹에 안 넣은 종목은 `전체` 에만 보인다.
   - 그룹 알약 아래 스위치: `차트 | 가격`(차트가 기본) · 차트일 때 오른쪽 `네 칸 | 두 칸`(아이콘 — 네 칸 = 작은 봉차트 둘씩, 두 칸 = 종목 페이지 맨 위 봉차트의 그림만 한 줄에 하나 — 칸 머리 = 로고 · 이름 · 오늘 등락률 · 현재가 / 아래 작은 줄 `거래량 평소의 0.8배 · 1년 고점보다 −36.2%` · 전체 화면 버튼) · `일봉 | 주봉`. 편집 화면에 넣지 않고 이 화면에서 바로 바꾼다.
   - 차트 보기 = 모양 견주기: 작은 봉차트 두 칸씩, 한 쪽에 10개(두 칸씩 보기는 5개)까지 세로로 넘겨 보고, 넘으면 아래 `‹ 1 / 2 ›` 화살표.
-    작은 차트 = 봉(몸통 3 · 칸 4px, 한 칸 약 40봉) + 이동평균 둘 + 뒤 격자 + 아래 날짜 줄(해가 바뀌는 자리만 연도), 가격 눈금 없음(머리 = 로고 · 이름 / 오늘 등락률 · 현재가). 밀다 손을 떼면 미끄러지다 멈춤.
+    작은 차트 = 봉(몸통 3 · 칸 4px, 한 칸 약 40봉) + 이동평균 둘 + 뒤 격자 + 아래 날짜 줄(해가 바뀌는 자리만 연도), 가격 눈금 없음(머리 = 로고 · 이름 / 오늘 등락률 · 현재가 — 현재가는 자리가 모자란 종목만 통째로 빠짐, 숫자를 자르지 않는다). 밀다 손을 떼면 미끄러지다 멈춤.
     옆으로 밀면 지난 구간 · 날짜도 같이, 세로로 움직이면 화면이 넘어간다. 칸 오른쪽 위 버튼 = 종목 페이지 맨 위 봉차트(candle_chart.js)의 전체 화면 — 아이콘 · 꼴은 그 차트의 전체 화면 버튼과 같게(네 방향 화살표 · 32 × 30).
     목업 자료 = 종목 페이지 목업에 든 실제 일봉(없는 종목은 종가로 만든 근사).
   - 목록 끝 `종목 편집`(작은 실행 버튼) → 전체 화면 `관심 종목 편집`, 탭 둘 `종목 · 그룹`(증권사 관심 편집 화면 참고).
@@ -70,7 +70,7 @@ CSS = """<style>
 .wg-ch4 .wg-fs{position:absolute;right:0;top:0;margin:0;}
 .wg-ch4 .wg-l1{display:flex;align-items:center;gap:5px;padding-right:36px;}
 .wg-ch4 .wg-l1 b{flex:1 1 auto;min-width:0;}
-.wg-ch4 .wg-l2{display:flex;align-items:baseline;gap:6px;padding-right:34px;font-size:13px;line-height:19px;white-space:nowrap;overflow:hidden;}
+.wg-ch4 .wg-l2{display:flex;flex-wrap:wrap;align-items:baseline;column-gap:6px;height:19px;padding-right:34px;font-size:13px;line-height:19px;white-space:nowrap;overflow:hidden;}
 .wg-ch4 .wg-l2 .wg-x1{font-size:13px;color:#111;}
 .wg-lg4{width:20px !important;height:20px !important;margin:0 !important;}
 .wg-lg4>*{width:20px !important;height:20px !important;line-height:20px !important;font-size:9px !important;}
