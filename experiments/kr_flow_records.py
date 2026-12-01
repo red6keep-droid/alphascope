@@ -20,7 +20,12 @@
   미래에셋 TIGER 상품 목록 1번 — 집 IP 실행(home-ip.yml 14:30)이 받아 둔 파일만 읽는다(GitHub 주소 403). 순자산 억원. **기준일이 목록에 없고
                기준가는 장중 추정값(iNAV)** → 기준가 · 좌수는 비우고 순자산 · 받은 시각만. 순자산이 어느 날 값인지는 첫 며칠 기록을
                삼성 · ACE(기준일 있음)와 견줘 정한다(인수인계 문서 0절).
-못 받은 운용사 줄은 fund 를 비운다 — **전날 값을 복사하지 않는다**(복사하면 '돈이 안 움직인 날'로 읽힌다).
+예비 사슬(12-01): 운용사 → 네이버(같은 단계, ETF 마다 1요청, 전날 순자산 억 · 전날 기준가)
+  → 한국투자증권(잡 끝 집 IP 단계, 그래도 빈 ETF 만, 토큰 1번 = 폰 알림 1번 · 상장좌수 정확). 명단 = meta["universe"](운용사 목록이 통째로
+  실패해도 어느 ETF 가 비었는지 안다). fund.src = 어디서 받았나. 셋 다 못 받으면 fund 를 비운다 — **전날 값을 복사하지 않는다**.
+  공공데이터(금융위 증권상품시세)는 우리 키가 그 서비스에 등록돼 있지 않아(12-01 403) 아직 없음.
+기준가 날짜: 삼성 · 미래에셋 목록의 기준가는 그날 값, 순자산은 전날 값 → 그 둘은 nav_live 로만 두고 좌수는 비운다.
+  좌수 = 오늘 줄 순자산 ÷ 전날 줄 nav_live (읽는 쪽). ACE · PLUS · SOL · RISE 는 같은 날 짝(좌수가 정수로 떨어짐).
 
 쓰는 곳: record_store `kr_flows` 월별 파일 — {state}/records/kr_flows/{YYYY-MM}.jsonl, 한 줄 = 한 ETF 의 하루, id = krflow/<코드>.
     fund   aum(원) · aum_step(1e8 = 억 단위 반올림 | 1 = 원 단위) · nav(기준가) · units(aum ÷ nav, 기준가가 있을 때) · as_of(운용사 기준일) · got(받은 시각)
@@ -31,6 +36,7 @@ import argparse
 import datetime
 import json
 import os
+import re
 import sys
 
 _HERE = os.path.dirname(os.path.abspath(__file__))
@@ -77,13 +83,16 @@ def _load_meta(path):
 
 
 def build(mirae_path=None, meta=None):
+    """운용사 → (빈 ETF) 네이버. 그래도 빈 ETF 는 need 로 돌려준다 → 잡 끝 한국투자증권(--kis-fill)."""
     now = datetime.datetime.now(KST)
-    lists, fails = [], []
+    lists, fails, ok_brands = [], [], set()
     meta = {} if meta is None else meta
-    for name, fn in (("삼성", L.samsung), ("ACE", L.ace), ("PLUS", lambda: L.plus(meta)), ("SOL", L.sol), ("RISE", lambda: L.rise(meta))):
+    for name, brand, fn in (("삼성", "KODEX", L.samsung), ("ACE", "ACE", L.ace), ("PLUS", "PLUS", lambda: L.plus(meta)),
+                            ("SOL", "SOL", L.sol), ("RISE", "RISE", lambda: L.rise(meta))):
         try:
             got = now.isoformat(timespec="minutes")
             lists += [dict(r, got=got) for r in fn()]
+            ok_brands.add(brand)
         except Exception as e:  # noqa: BLE001
             fails.append(f"{name} {str(e)[:60]}")
             print(f"[kr-flow] {name} 목록 실패: {str(e)[:120]}")
@@ -91,27 +100,142 @@ def build(mirae_path=None, meta=None):
     if m_err:
         fails.append(m_err)
         print(f"[kr-flow] {m_err}")
+    else:
+        ok_brands.add("TIGER")
     lists += [dict(r, got=m_got) for r in m_rows]
 
-    reps = {p["code"]: name for name, p, _ in L.pick(lists) if p}
     today = now.date().isoformat()
-    rows = []
+    by_code = {}
     for r in lists:
         if not L.domestic_sector(r):
             continue
-        tiger = r["brand"] == "TIGER"
         aum = r.get("aum_krw") or (r["aum_eok"] * 10**8 if r.get("aum_eok") is not None else None)
-        nav = None if tiger else r.get("nav")
-        fund = {"aum": aum, "aum_step": 1 if r.get("aum_krw") else 10**8, "nav": nav,
-                "units": round(aum / nav) if aum and nav else None, "as_of": None if tiger else r.get("as_of"), "got": r.get("got")}
-        if tiger and r.get("nav_live"):
-            fund["nav_live"] = r["nav_live"]   # 받은 때의 장중 추정 기준가 — 참고로만
-        row = {"date": today, "source": "kr", "id": f"krflow/{r['code']}", "target": r["code"], "name": r["name"],
-               "brand": r["brand"], "since": r.get("since"), "fund": fund if aum else None}
-        if r["code"] in reps:
-            row["sector"] = reps[r["code"]]
-        rows.append(row)
-    return rows, fails
+        if r["brand"] in ("TIGER", "KODEX"):
+            # 미래에셋 · 삼성 목록의 기준가는 그날(장중이면 추정) 값인데 순자산은 전날 값 — 나누면 좌수가 틀린다(12-01 한국투자증권
+            # 상장좌수로 확인: KODEX 반도체 순자산 ÷ 전날 기준가 = 41,975,000 딱 맞음, ÷ 그날 기준가 = 41,708,508). 기준가는 nav_live 로만.
+            nav, live = None, (r.get("nav_live") if r["brand"] == "TIGER" else r.get("nav"))
+        else:
+            nav, live = r.get("nav"), None
+        fund = {"src": r["brand"], "aum": aum, "aum_step": 1 if r.get("aum_krw") else 10**8, "nav": nav,
+                "units": round(aum / nav) if aum and nav else None, "as_of": None if r["brand"] == "TIGER" else r.get("as_of"),
+                "got": r.get("got")}
+        if live:
+            fund["nav_live"] = live
+        by_code[r["code"]] = {"date": today, "source": "kr", "id": f"krflow/{r['code']}", "target": r["code"], "name": r["name"],
+                              "brand": r["brand"], "since": r.get("since"), "fund": fund if aum else None}
+
+    # 명단 = 지난 실행까지 본 국내 업종 · 테마 ETF. 목록을 받은 운용사는 오늘 것으로 바꾸고(내려간 것은 지움), 못 받은 운용사는 지난 명단 그대로
+    uni = meta.setdefault("universe", {})
+    for c in [c for c, u in uni.items() if u.get("brand") in ok_brands and c not in by_code]:
+        uni.pop(c)
+    for c, row in by_code.items():
+        uni[c] = {"name": row["name"], "brand": row["brand"], "since": row.get("since")}
+    for c, u in uni.items():
+        if c not in by_code:
+            by_code[c] = {"date": today, "source": "kr", "id": f"krflow/{c}", "target": c, "name": u["name"], "brand": u["brand"],
+                          "since": u.get("since"), "fund": None}
+
+    empty = [c for c, row in by_code.items() if not row["fund"]]
+    for c in empty:
+        f = naver_fund(c)
+        if f:
+            by_code[c]["fund"] = f
+    need = {c: by_code[c]["name"] for c in empty if not by_code[c]["fund"]}
+    if empty:
+        print(f"[kr-flow] 운용사에서 빈 {len(empty)}개 → 네이버 {len(empty) - len(need)}개 채움 · 남은 {len(need)}개(한국투자증권으로)")
+
+    rows = list(by_code.values())
+    reps = {p["code"]: name for name, p, _ in L.pick([dict(uni[r["target"]], code=r["target"], aum_eok=round(((r["fund"] or {}).get("aum") or 0) / 1e8),
+                                                            tags=_tags_ok(r)) for r in rows]) if p}
+    for r in rows:
+        if r["target"] in reps:
+            r["sector"] = reps[r["target"]]
+    return rows, fails, need
+
+
+def _tags_ok(r):
+    """pick 이 다시 거르지 않게 — 여기 줄은 이미 국내 업종 · 테마로 걸러진 것."""
+    return {"KODEX": ["국내주식", "섹터"], "ACE": ["주식", "국내"], "PLUS": ["국내"], "SOL": ["국내주식"],
+            "RISE": ["국내주식", "섹터"]}.get(r["brand"], ["주식"])
+
+
+def _eok(text):
+    """'3조 9,433억' · '95.8억'(100억 아래는 소수 한 자리) → 원."""
+    t = str(text or "").replace(",", "").replace(" ", "")
+    m = re.match(r"^(?:(\d+)조)?(?:([\d.]+)억)?$", t)
+    if not m or not any(m.groups()):
+        return None
+    return int(round((int(m.group(1) or 0) * 10**4 + float(m.group(2) or 0)) * 10**8))
+
+
+def naver_fund(code):
+    """예비 1 — 네이버 종목 정보(etfKeyIndicator): 전날 순자산(억 단위) · 전날 기준가(같은 날 짝). 기준일은 주지 않는다."""
+    import time
+    import requests
+    w = _NAVER_LAST[0] + 2.0 - time.monotonic()
+    if w > 0:
+        time.sleep(w)
+    try:
+        r = requests.get(f"https://m.stock.naver.com/api/stock/{code}/integration", headers={"User-Agent": L.K.UA}, timeout=20)
+        _NAVER_LAST[0] = time.monotonic()
+        k = (r.json() or {}).get("etfKeyIndicator") or {}
+        aum, nav = _eok(k.get("totalNav")), L.K._num(k.get("nav"))
+        if not aum:
+            return None
+        return {"src": "naver", "aum": aum, "aum_step": 10**7 if "." in str(k.get("totalNav")) else 10**8, "nav": nav, "units": round(aum / nav) if nav else None,
+                "as_of": None, "got": datetime.datetime.now(KST).isoformat(timespec="minutes")}
+    except Exception as e:  # noqa: BLE001
+        print(f"[kr-flow] 네이버 {code} 실패: {str(e)[:80]}")
+        return None
+
+
+_NAVER_LAST = [0.0]
+
+
+def kis_fill(state, need_path):
+    """예비 2 — 한국투자증권 ETF 현재가(FHPST02400000)로 남은 ETF 만. 집 IP(VPN)에서만 · 토큰 1번(= 폰 알림 1번).
+    상장좌수(lstn_stcn)가 정확한 좌수 · etf_ntas_ttam = 전날 순자산(억) · prdy_last_nav = 전날 기준가."""
+    import time
+    try:
+        with open(need_path, encoding="utf-8") as f:
+            need = json.load(f)
+    except (OSError, ValueError):
+        need = {}
+    if not need:
+        print("[kr-flow] 한국투자증권 예비 건너뜀(필요 0)")
+        return 0
+    key, sec = os.environ.get("KIS_APP_KEY", "").strip(), os.environ.get("KIS_APP_SECRET", "").strip()
+    sys.path.insert(0, os.path.join(_HERE, "kr-stocks"))
+    import home_ip
+    import kis_last
+    sess = home_ip.session()
+    t = kis_last.token(sess, key, sec) if key and sec else None
+    if not t:
+        print("::warning::[kr-flow] 한국투자증권 토큰 없음 — 빈 칸 그대로")
+        return 0
+    _, base, tok = t
+    hdr = {"content-type": "application/json; charset=utf-8", "authorization": "Bearer " + tok, "appkey": key, "appsecret": sec,
+           "tr_id": "FHPST02400000", "custtype": "P"}
+    today = datetime.datetime.now(KST).date().isoformat()
+    old = {r["id"]: r for r in record_store.read(state, KIND, today[:4]) if r.get("date") == today}
+    rows = []
+    for code, name in need.items():
+        try:
+            o = sess.get(base + "/uapi/etfetn/v1/quotations/inquire-price", headers=hdr,
+                         params={"fid_cond_mrkt_div_code": "J", "fid_input_iscd": code}, timeout=15).json().get("output") or {}
+            units, aum, nav = L.K._num(o.get("lstn_stcn")), L.K._num(o.get("etf_ntas_ttam")), L.K._num(o.get("prdy_last_nav"))
+            if not (units or aum):
+                raise ValueError("값 없음")
+            row = dict(old.get(f"krflow/{code}") or {"date": today, "source": "kr", "id": f"krflow/{code}", "target": code, "name": name})
+            row["fund"] = {"src": "kis", "aum": int(aum * 10**8) if aum else None, "aum_step": 10**8, "nav": nav,
+                           "units": int(units) if units else None, "as_of": None, "got": datetime.datetime.now(KST).isoformat(timespec="minutes")}
+            rows.append(row)
+        except Exception as e:  # noqa: BLE001
+            print(f"[kr-flow] 한국투자증권 {code} 실패: {str(e)[:80]}")
+        time.sleep(kis_last.GAP)
+    n = record_store.append(state, KIND, rows, monthly=True) if rows else 0
+    print(f"[kr-flow] 한국투자증권 예비 {len(rows)}/{len(need)}개 채움 (값은 파일에만 — 로그엔 종목 수만)")
+    return n
 
 
 def _table(rows):
@@ -125,14 +249,22 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--state", help="record_store 상태 폴더 (정기 실행: experiments/kr-stocks/data)")
     ap.add_argument("--mirae", help="집 IP 실행이 받은 미래에셋 목록 파일 (home-ip/data/mirae_list.json)")
+    ap.add_argument("--need-out", help="운용사 · 네이버 둘 다 못 받은 ETF {코드: 이름} — 잡 끝 한국투자증권 단계가 읽는다")
+    ap.add_argument("--kis-fill", help="need 파일 — 한국투자증권으로 그 ETF 만 채운다(집 IP 단계에서)")
     ap.add_argument("--dry", action="store_true")
     a = ap.parse_args()
+    if a.kis_fill:
+        kis_fill(a.state, a.kis_fill)
+        return
     meta_path = os.path.join(a.state, "kr_etf_meta.json") if a.state else None
     meta = _load_meta(meta_path)
-    rows, fails = build(a.mirae, meta)
+    rows, fails, need = build(a.mirae, meta)
     if meta_path and not a.dry and meta:
         with open(meta_path, "w", encoding="utf-8") as f:
             json.dump(meta, f, ensure_ascii=False)
+    if a.need_out:
+        with open(a.need_out, "w", encoding="utf-8") as f:
+            json.dump(need, f, ensure_ascii=False)
     _table(rows)
     have = sum(1 for r in rows if r.get("fund"))
     as_of = max((r["fund"]["as_of"] for r in rows if r.get("fund") and r["fund"].get("as_of")), default="")
@@ -147,8 +279,8 @@ def main():
         by = {}
         for r in rows:
             if r.get("fund"):
-                by[r["brand"]] = by.get(r["brand"], 0) + 1
-        feed_log.feed(FEED_NAME, ok=not fails and have > 0, label=f"{have}개", data_date=as_of, got_new=have > 0, every_days=1,
+                by[r["fund"]["src"]] = by.get(r["fund"]["src"], 0) + 1
+        feed_log.feed(FEED_NAME, ok=not fails and have > 0, label=f"{have}/{len(rows)}개", data_date=as_of, got_new=have > 0, every_days=1,
                       error=" / ".join(fails)[:200], detail=" · ".join(f"{b} {n}개" for b, n in by.items()))
     except Exception as ex:  # noqa: BLE001
         print(f"[kr-flow] 주기 자료 기록 실패: {ex}")

@@ -205,7 +205,7 @@ jobs:
       - name: KR sector ETF flows (업종 · 테마 ETF 순자산 기록)
         continue-on-error: true
         timeout-minutes: 10
-        run: python experiments/kr_flow_records.py --state "$KR_DIR/data" --mirae experiments/home-ip/data/mirae_list.json
+        run: python experiments/kr_flow_records.py --state "$KR_DIR/data" --mirae experiments/home-ip/data/mirae_list.json --need-out /tmp/kr_flow_need.json   # 예비: 운용사 → 네이버(여기서) → 한국투자증권(잡 끝, 빈 ETF 만)
 
       # 증권사 목표가 — 증권사 공식 텔레그램 리서치 채널 글(약 17곳)에서 종목 · 의견 · 목표가만.
       # 새 글만 · AI 0 · PDF 안 받음. 결과 data/broker_tg.json(kr-state) → 정식 · 간단 종목 `증권사 목표가 변경은?`. 실패해도 지난 기록으로 페이지는 나간다
@@ -434,8 +434,10 @@ jobs:
         if: always() && steps.run_kr.outcome != 'skipped'
         run: |
           N="$(python -c "import json;print(len(json.load(open('/tmp/kis_need.json'))['bars']))" 2>/dev/null || echo 0)"
-          echo "n=$N" >> "$GITHUB_OUTPUT"
-          if [ "$N" = "0" ]; then echo "[kis] 한국투자증권 건너뜀(필요 0)"; else echo "[kis] 한국투자증권 필요 $N — 집 VPN 연결"; fi
+          E="$(python -c "import json;print(len(json.load(open('/tmp/kr_flow_need.json'))))" 2>/dev/null || echo 0)"   # 업종 · 테마 ETF 순자산 — 운용사 · 네이버 둘 다 못 받은 것 (2026-12-01)
+          echo "n=$((N + E))" >> "$GITHUB_OUTPUT"
+          echo "etf=$E" >> "$GITHUB_OUTPUT"
+          if [ "$((N + E))" = "0" ]; then echo "[kis] 한국투자증권 건너뜀(필요 0)"; else echo "[kis] 한국투자증권 필요 시세 $N · ETF 순자산 $E — 집 VPN 연결"; fi
       - name: 집 VPN 연결 (newfact)
         id: vpn
         if: always() && steps.kis_need.outputs.n != '0' && steps.kis_need.outputs.n != ''
@@ -454,9 +456,32 @@ jobs:
         env:
           HOME_SOURCE_ADDRESS: ${{ steps.vpn.outputs.ip }}
         run: python -u "$KR_DIR/kis_last.py" --need /tmp/kis_need.json
+      # 업종 · 테마 ETF 순자산 예비 맨 뒤 — 운용사 · 네이버 둘 다 못 받은 ETF 만 한국투자증권 상장좌수 · 전날 순자산으로 채워 records/kr_flows 에 덧쓰고,
+      # 위 Save state 가 이미 올린 kr-state 위에 그 기록 폴더만 한 번 더 올린다. 평소(0개)엔 돌지 않는다.
+      - name: 한국투자증권 ETF 순자산 예비 (빈 ETF 만)
+        id: kis_etf
+        if: always() && steps.vpn.outputs.ok == 'true' && steps.kis_need.outputs.etf != '0' && steps.kis_need.outputs.etf != ''
+        continue-on-error: true
+        timeout-minutes: 5
+        env:
+          HOME_SOURCE_ADDRESS: ${{ steps.vpn.outputs.ip }}
+        run: python -u experiments/kr_flow_records.py --state "$KR_DIR/data" --kis-fill /tmp/kr_flow_need.json
       - name: VPN 끊기
         if: always() && steps.vpn.outcome != 'skipped'
         run: sudo bash scripts/vpn/vpn-down.sh
+      - name: Save ETF fill (kr-state, 기록 폴더만)
+        if: always() && steps.kis_etf.outcome == 'success'
+        run: |
+          git fetch -q state kr-state:refs/kr-state-after
+          export GIT_INDEX_FILE="$(mktemp -u)"
+          git read-tree refs/kr-state-after
+          git add -f "$KR_DIR/data/records/kr_flows"
+          TREE="$(git write-tree)"
+          unset GIT_INDEX_FILE
+          if [ "$TREE" = "$(git rev-parse refs/kr-state-after^{tree})" ]; then echo "변경 없음"; exit 0; fi
+          COMMIT="$(git commit-tree "$TREE" -p refs/kr-state-after -m "Update kr-stocks state (ETF 예비) [skip ci]")"
+          git push state "$COMMIT:refs/heads/kr-state"
+          echo "저장: $COMMIT"
 
   # 증시 전망 — 한국 장 마감 뒤 한 번 더.
   # 07:30 nvda-report 의 `Forecast pages` 단계와 같은 일 — 판정 · 기록 · 자동 등록(한국 오늘 봉) · 바뀐 페이지만 게시 · 증명 · hypo.json. AI 0.
