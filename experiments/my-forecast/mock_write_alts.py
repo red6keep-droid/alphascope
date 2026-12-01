@@ -452,6 +452,25 @@ def scene_page():
          + f'<div class="mfx-row me">{me}<div class="col"><button type="button" class="mfx-bub is-on"><span class="mfx-ib">{clip}근거 찾기</span></button><button type="button" class="mfx-bub">그냥 넘어갈게요</button></div></div>'
          + f'<div class="mfx-row me">{me}<div class="col"><div class="mfx-bub">이걸 근거로 할게요.{att_in}</div></div></div>'),
     ]
+    # 자료를 먼저 찾아 줄지 묻는 흐름(12-01) — 근거를 먼저 내밀지 않고, 묻고 나서만 보여 줌
+    see_btn = f'<div class="mfx-in"><button type="button" class="mfx-att-btn">{clip}<span>찾아 온 자료 보기</span></button></div>'
+    write_box = f'<div class="mfx-in"><div class="mfx-ta">{txt}</div><button type="button" class="mf-send">보내기</button></div>'
+    scenes += [
+        ("시안 D", "둘째 장면 — 자료를 찾아볼지 먼저 묻기",
+         "종목을 고르면 바로 ‘찾아볼까요?’라고 묻습니다. 네 = 자료를 골라 붙인 뒤 이야기 쓰기, 아니요 = 바로 이야기 쓰기.",
+         chose + ask("SK하이닉스군요!<br><b>요즘 SK하이닉스에 있었던 일을 찾아볼까요?</b>")
+         + reply("네, 찾아 주세요", "괜찮아요, 바로 쓸게요", on=0)
+         + ask("찾아 왔어요.<br><b>눈에 띄는 걸 골라 보세요.</b>") + see_btn
+         + f'<div class="mfx-row me">{me}<div class="col"><div class="mfx-bub">이게 눈에 띄네요.{att_in}</div></div></div>'
+         + ask("좋아요.<br><b>그럼 앞으로 어떤 이야기가 펼쳐질까요?</b>") + write_box),
+        ("시안 E", "둘째 장면 — 이야기를 묻되, 자료부터 볼 길도 열어 두기",
+         "질문은 그대로 ‘어떤 이야기가 펼쳐질까요?’. 내 답에서 바로 쓸지, 자료부터 볼지 고릅니다.",
+         chose + q2 + reply("바로 써 볼게요", "자료부터 보여 주세요", on=1)
+         + ask("찾아 왔어요.<br><b>눈에 띄는 걸 골라 보세요.</b>") + see_btn
+         + f'<div class="mfx-row me">{me}<div class="col"><div class="mfx-bub">이게 눈에 띄네요.{att_in}</div></div></div>'
+         + ask("<b>이제 이야기를 들려주세요.</b>") + write_box),
+    ]
+
     def out(lst, title, name):
         body = CSS + SCENE_CSS + '<div class="mf-w mfx">' + "".join(
             f'<div class="mfx-scene"><h3><span class="mf-tagname">{tag}</span>{t}</h3><p class="why">{why}</p><div class="mfx-chat">{chat}</div></div>'
@@ -459,7 +478,7 @@ def scene_page():
         M.frame(title, body, name, back="mock_myfc_list.html")
     # 확정된 것과 고를 시안을 다른 목업으로(12-01: 섞여 있으면 고르기 어렵다)
     out([x for x in scenes if x[0] == "확정"], "전망 글쓰기 — 확정된 장면", "확정된 장면들")
-    out([x for x in scenes if x[0] != "확정"], "전망 글쓰기 — 둘째 장면 시안", "둘째 장면 시안")
+    out(sorted([x for x in scenes if x[0] != "확정"], key=lambda x: x[0] not in ("시안 D", "시안 E")), "전망 글쓰기 — 둘째 장면 시안", "둘째 장면 시안")
 
 
 if __name__ == "__main__":
