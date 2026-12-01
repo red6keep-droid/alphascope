@@ -1,6 +1,6 @@
 """관심 종목 그룹 · 편집 화면 · 그래프 보기 목업 — 종목 모아보기 `관심` 탭.
 
-    python experiments/stock-lists/mock_watch_groups.py   → output/mock_stock-lists-groups.html (미국 · 관심 탭)
+    python experiments/stock-lists/mock_watch_groups.py   → output/mock_stock-lists-groups.html (미국) · mock_stock-lists-groups-kr.html (한국)
 
 기존 관심 탭(mock_stock_lists.py)을 그대로 그린 뒤 묶음 줄 · 편집을 바꿔 끼운다. 정한 것:
   - 업종 탭 · 스위치 없음: 종목을 담으면 그 업종 이름의 그룹이 저절로 생기고 그리로 들어간다. 이름은 바꿀 수 있다.
@@ -24,10 +24,12 @@ sys.path.insert(0, HERE)
 import mock_stock_lists as M  # noqa: E402
 
 dk = M.dk
-NAME = "mock_stock-lists-groups.html"
 GROUPS = [{"id": "g1", "n": "지켜볼 종목"}]   # 내가 만든 그룹. 업종 그룹은 화면이 담긴 종목에서 만든다
-RENAME = {"기술": "빅테크"}   # 예시 — 업종 그룹 `기술` 이름을 바꾼 모습
-GROUP_OF = {"TSLA": ["g1"], "IONQ": ["g1"], "PLTR": ["g1"]}   # 업종 그룹에 더해 내가 만든 그룹에도
+# 나라마다: 파일 이름 · 이름을 바꾼 업종 그룹 예시 · 내가 만든 그룹에도 넣은 종목 예시
+MARKETS = {
+    "us": {"name": "mock_stock-lists-groups.html", "rename": {"기술": "빅테크"}, "of": {"TSLA": ["g1"], "IONQ": ["g1"], "PLTR": ["g1"]}},
+    "kr": {"name": "mock_stock-lists-groups-kr.html", "rename": {"기술": "IT 대형주"}, "of": {"000660.KS": ["g1"], "012450.KS": ["g1"]}},
+}
 GROUP_MAX, NAME_MAX = 20, 12   # 업종 그룹(최대 11)까지 셈
 
 CSS = """<style>
@@ -235,13 +237,14 @@ document.addEventListener('click',function(e){if(!ED||!ED.contains(e.target))ret
 document.addEventListener('keydown',function(e){if(ED&&e.key==='Enter'&&e.target.matches('.wg-er input'))renSave();});
 /* 확인용 주소 */
 var Q=(/[?&]open=([a-z]+)/.exec(location.search)||[])[1];
-if(Q){openEd();if(Q==='pick'){PICK.NVDA=PICK.TSLA=true;drawEd();}if(Q==='down'){PICK.NVDA=PICK.TSLA=true;mvStocks('down');}
- if(Q==='move'){PICK.NVDA=PICK.TSLA=true;drawEd();move(['NVDA','TSLA']);}
+var T2=[rowsEl()[0],rowsEl()[3]].filter(Boolean).map(symOf);function p2(){T2.forEach(function(s){PICK[s]=true;});}
+if(Q){openEd();if(Q==='pick'){p2();drawEd();}if(Q==='down'){p2();mvStocks('down');}
+ if(Q==='move'){p2();drawEd();move(T2);}
  if(Q==='group'){TAB='g';GPICK[G[G.length-1].id]=true;drawEd();}if(Q==='ren'){TAB='g';REN=G[0].id;drawEd();}if(Q==='view'){TAB='v';VIEW='chart';seps();}}
 """
 
 
-def patch(js, px):
+def patch(js, px, mk):
     """기존 관심 탭 코드에 그룹 · 편집 화면을 끼운다 — 바꿀 자리를 못 찾으면 멈춘다(원본이 바뀐 것)."""
     a, b = js.index("var cur='';"), js.index("function edit(on)")
     js = js[:a] + HEAD_JS + js[b:]
@@ -254,7 +257,7 @@ def patch(js, px):
     swap("function drop(s){", "function drop(s){delete GM[s];")
     swap("function edit(on){", "function edit(on){if(on){openEd();return;}")   # `편집` · 길게 누르기 = 편집 화면
     swap("})();</script>", TAIL_JS + "})();</script>")
-    cfg = {"groups": GROUPS, "of": GROUP_OF, "rename": RENAME, "gmax": GROUP_MAX, "nmax": NAME_MAX, "px": px, "plus": M.PLUS_ICON}
+    cfg = {"groups": GROUPS, "of": mk["of"], "rename": mk["rename"], "gmax": GROUP_MAX, "nmax": NAME_MAX, "px": px, "plus": M.PLUS_ICON}
     head = "var X0=" + json.dumps(cfg, ensure_ascii=False) + ";\n"
     return js.replace("<script>(function(){", "<script>(function(){\n" + head, 1)
 
@@ -274,18 +277,19 @@ def main():
     os.makedirs(M.OUT, exist_ok=True)
     rows, etf = M.load()
     M.extra_rows(rows, [x for _, syms in M.U.WATCH_NEXT for x in syms])
-    px = closes(rows, "us")
-    print(f"[관심 그룹] 종가 줄 {len(px)}종목")
-    body = M.page(rows, etf, "watch", "us", [], 0)
-    assert body.count('cursor:pointer;">편집</button>') == 1, '목록 끝 편집 버튼을 못 찾음'
-    body = body.replace('cursor:pointer;">편집</button>', 'cursor:pointer;">종목 편집</button>')   # `편집` 만으로는 작아 보임
-    path = dk.write_mock(dk.align_titles(dk.WRAP_OPEN + body + dk.WRAP_CLOSE), os.path.join(M.OUT, NAME), "종목 모아보기")
-    if not path:
-        print("[관심 그룹] index.html 없음 — 만들지 않음")
-        return
-    pg = open(path, encoding="utf-8").read().replace("</body>", CSS + M.PAGE_JS + patch(M.WATCH_JS, px) + M.tab_star() + "</body>", 1)
-    open(path, "w", encoding="utf-8").write(pg)
-    print(f"[관심 그룹] {NAME}")
+    for m, mk in MARKETS.items():
+        px = closes(rows, m)
+        print(f"[관심 그룹] {m} 종가 줄 {len(px)}종목")
+        body = M.page(rows, etf, "watch", m, [], 0)
+        assert body.count('cursor:pointer;">편집</button>') == 1, '목록 끝 편집 버튼을 못 찾음'
+        body = body.replace('cursor:pointer;">편집</button>', 'cursor:pointer;">종목 편집</button>')   # `편집` 만으로는 작아 보임
+        path = dk.write_mock(dk.align_titles(dk.WRAP_OPEN + body + dk.WRAP_CLOSE), os.path.join(M.OUT, mk["name"]), "종목 모아보기")
+        if not path:
+            print("[관심 그룹] index.html 없음 — 만들지 않음")
+            return
+        pg = open(path, encoding="utf-8").read().replace("</body>", CSS + M.PAGE_JS + patch(M.WATCH_JS, px, mk) + M.tab_star() + "</body>", 1)
+        open(path, "w", encoding="utf-8").write(pg)
+        print(f"[관심 그룹] {mk['name']}")
 
 
 if __name__ == "__main__":
