@@ -363,10 +363,7 @@ def page(mode, title, name):
 
 if __name__ == "__main__":
     sys.stdout.reconfigure(encoding="utf-8", errors="replace")
-    page("a", "전망 글쓰기", "적기 시안 A")
-    page("d", "전망 글쓰기", "적기 시안 D")
-    page("b", "전망 적기", "적기 시안 B")
-    page("c", "전망 적기", "적기 시안 C")
+    page("d", "전망 글쓰기", "전망 글쓰기 과정")
 
 
 # ── 첫 장면 시안 셋(12-01 사용자: 첫 장면부터 차근차근, 주고받는 느낌) ──
@@ -451,10 +448,14 @@ def scene_page():
          + f'<div class="mfx-row me">{me}<div class="col"><button type="button" class="mfx-bub is-on"><span class="mfx-ib">{clip}근거 찾기</span></button><button type="button" class="mfx-bub">그냥 넘어갈게요</button></div></div>'
          + f'<div class="mfx-row me">{me}<div class="col"><div class="mfx-bub">이걸 근거로 할게요.{att_in}</div></div></div>'),
     ]
-    body = CSS + SCENE_CSS + '<div class="mf-w mfx">' + "".join(
-        f'<div class="mfx-scene"><h3><span class="mf-tagname{"" if i else ""}">{tag}</span>{title}</h3><p class="why">{why}</p><div class="mfx-chat">{chat}</div></div>'
-        for i, (tag, title, why, chat) in enumerate(scenes)) + "</div>"
-    M.frame("전망 글쓰기 — 장면 시안", body, "첫 장면 시안", back="mock_myfc_list.html")
+    def out(lst, title, name):
+        body = CSS + SCENE_CSS + '<div class="mf-w mfx">' + "".join(
+            f'<div class="mfx-scene"><h3><span class="mf-tagname">{tag}</span>{t}</h3><p class="why">{why}</p><div class="mfx-chat">{chat}</div></div>'
+            for tag, t, why, chat in lst) + "</div>"
+        M.frame(title, body, name, back="mock_myfc_list.html")
+    # 확정된 것과 고를 시안을 다른 목업으로(12-01: 섞여 있으면 고르기 어렵다)
+    out([x for x in scenes if x[0] == "확정"], "전망 글쓰기 — 확정된 장면", "확정된 장면들")
+    out([x for x in scenes if x[0] != "확정"], "전망 글쓰기 — 둘째 장면 시안", "둘째 장면 시안")
 
 
 if __name__ == "__main__":

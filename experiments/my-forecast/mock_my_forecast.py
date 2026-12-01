@@ -355,7 +355,7 @@ def frame(title, body, name, back=None):
 
 def name_file(n):
     return {"모아 보기": "list", "전망을 연 화면": "open", "적기": "write", "내 기록": "mine", "라벨 설명": "grade", "가입 동의": "join", "회원 탈퇴": "leave",
-            "적기 시안 A": "write-a", "적기 시안 B": "write-b", "적기 시안 C": "write-c", "적기 시안 D": "write-d", "첫 장면 시안": "scene1"}[n]
+            "적기 시안 A": "write-a", "적기 시안 B": "write-b", "적기 시안 C": "write-c", "적기 시안 D": "write-d", "첫 장면 시안": "scene1", "전망 글쓰기 과정": "write-d", "확정된 장면들": "scene1", "둘째 장면 시안": "scene2"}[n]
 
 
 TAB_JS = """<script>(function(){
