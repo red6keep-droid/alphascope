@@ -6,7 +6,7 @@
   - 업종 탭 · 스위치 없음: 종목을 담으면 그 업종 이름의 그룹이 저절로 생기고 그리로 들어간다. 이름은 바꿀 수 있다.
     이름을 바꾼 업종 그룹에도 같은 업종 종목이 계속 들어간다. 저절로 생긴 그룹은 비면 사라지고, 내가 만든 그룹은 남는다.
   - 종목 하나를 여러 그룹에 넣을 수 있다. 그룹에 안 넣은 종목은 `전체` 에만 보인다.
-  - 목록 끝 `편집`(작은 실행 버튼) → 전체 화면 `관심 종목 편집`, 탭 셋 `종목 · 그룹 · 화면 설정`(증권사 관심 편집 화면 참고).
+  - 목록 끝 `종목 편집`(작은 실행 버튼) → 전체 화면 `관심 종목 편집`, 탭 셋 `종목 · 그룹 · 화면 설정`(증권사 관심 편집 화면 참고).
       종목: 그룹 알약 · `전체 선택` · `+ 종목 추가` · 줄 체크 → 아래 한 줄 `맨 위 · 맨 아래 · 위로 · 아래로`(아이콘) · `그룹 이동` · `삭제`
       그룹: `전체 선택` · `+ 그룹 추가` · 줄 체크 · 연필 = 이름 바꾸기 → 아래 한 줄 옮기기 아이콘 넷 · `삭제`(그룹만 지움, 종목은 남음)
       화면 설정: 종목 표시 `가격 · 그래프`, 그래프 기간 `1개월 · 3개월 · 1년`
@@ -47,10 +47,10 @@ CSS = """<style>
 .wg-eb .seg-row{padding:0;margin:0 0 6px;}
 .wg-top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0;padding:0 0 4px;border-bottom:1px solid #111;}
 .wg-all,.wg-plus{display:inline-flex;align-items:center;margin:0;padding:10px 0;border:0;background:none;font:inherit;font-size:15px;line-height:22px;color:#111;cursor:pointer;-webkit-tap-highlight-color:transparent;}
-.wg-plus{gap:6px;font-weight:700;}
-.wg-ck{flex:none;display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;margin:0 12px 0 0;border:1.5px solid #CBD5E1;border-radius:6px;box-sizing:border-box;background:#fff;}
+.wg-plus{gap:8px;font-size:16px;line-height:24px;font-weight:700;}   /* 목록 끝 `종목 추가`(mock_stock_lists.watch_member) 와 같은 꼴 */
+.wg-ck{flex:none;display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;margin:0 12px 0 0;border:1px solid #CBD5E1;border-radius:6px;box-sizing:border-box;background:#fff;}
 .wg-ck svg{display:none;}
-[data-sel] .wg-ck,[aria-checked="true"]>.wg-ck{background:#111;border-color:#111;}
+[data-sel] .wg-ck,[aria-checked="true"]>.wg-ck{border-color:#111;}   /* 고름 = 테두리 1px 진하게 + 굵은 체크, 검은 바탕 X(가이드라인 10절) */
 [data-sel] .wg-ck svg,[aria-checked="true"]>.wg-ck svg{display:block;}
 .wg-er{display:flex;align-items:center;min-height:36px;padding:12px 0;border-bottom:1px solid #E2E8F0;cursor:pointer;-webkit-tap-highlight-color:transparent;}
 .wg-er .wg-gn{flex:1 1 auto;min-width:0;font-size:16px;line-height:24px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
@@ -79,8 +79,8 @@ CSS = """<style>
 .wg-opt:first-child{border-top:0;padding-top:0;}
 .wg-opt b{flex:1 1 auto;min-width:0;font-weight:400;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
 .wg-opt[aria-checked="true"] b{font-weight:700;}
-.wg-opt .wg-box{flex:none;width:22px;height:22px;border:1.5px solid #CBD5E1;border-radius:5px;box-sizing:border-box;display:flex;align-items:center;justify-content:center;}
-.wg-opt[aria-checked="true"] .wg-box{background:#111;border-color:#111;}
+.wg-opt .wg-box{flex:none;width:24px;height:24px;border:1px solid #CBD5E1;border-radius:5px;box-sizing:border-box;display:flex;align-items:center;justify-content:center;}
+.wg-opt[aria-checked="true"] .wg-box{border-color:#111;}
 .wg-opt i{flex:none;font-style:normal;font-size:14px;line-height:20px;color:#6B7280;}
 .wg-done{width:100%;margin:16px 0 0;}
 .wg-new{display:flex;gap:8px;margin:0;}
@@ -156,10 +156,10 @@ function move(syms){if(!syms.length)return;var r=BY[syms[0]],o=pop('그룹 선�
   if(e.target.closest('[data-ok]')){o.close();seps();}});
  bd.addEventListener('keydown',function(e){if(e.key==='Enter'&&e.target.matches('.wg-new input'))bd.querySelector('[data-mk]').click();});}
 
-var CKB='<svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M3 8.5l3.2 3.2L13 5" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+var CKB='<svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M3 8.5l3.2 3.2L13 5" fill="none" stroke="#111" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 /* ── 편집 화면: 탭 셋(종목 · 그룹 · 화면 설정). 고친 것은 바로 반영, `완료` = 닫기 ── */
 var TAB='s',EG='',PICK={},GPICK={},REN='';
-var CK='<span class="wg-ck"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M3 8.5l3.2 3.2L13 5" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>';
+var CK='<span class="wg-ck"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M3 8.5l3.2 3.2L13 5" fill="none" stroke="#111" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>';
 function ic(d){return '<svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="'+d+'" fill="none" stroke="#333" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';}
 var MV=[['top','맨 위로','M3 2.5h10M4 10l4-4 4 4'],['end','맨 아래로','M3 13.5h10M4 6l4 4 4-4'],['up','위로','M4 10l4-4 4 4'],['down','아래로','M4 6l4 4 4-4']];
 function mvBtns(off){return MV.map(function(m){return '<button type="button" class="wg-ib" data-mv="'+m[0]+'" aria-label="'+m[1]+'"'+(off?' disabled':'')+'>'+ic(m[2])+'</button>';}).join('');}
@@ -175,13 +175,13 @@ function drawEd(){if(!ED)return;var sc=ED.querySelector('.wg-eb'),top=sc?sc.scro
  if(TAB==='s'){var rs=edRows(),n=picked().length;
   h='<div class="seg-row sl-joined cp-pills">'+[pill('','전체','data-ed-g')].concat(G.map(function(g){return pill('g:'+g.id,g.n,'data-ed-g');})).join('')+'</div>'+
    '<div class="wg-top"><button type="button" class="wg-all" role="checkbox" data-ed-all aria-checked="'+(!!n&&n===rs.length)+'">'+CK+'<span>전체 선택 ('+n+')</span></button>'+
-   '<button type="button" class="wg-plus" data-ed-add>'+ic('M8 3v10M3 8h10')+'종목 추가</button></div>'+
+   '<button type="button" class="wg-plus" data-ed-add>'+X0.plus+'종목 추가</button></div>'+
    (rs.length?rs.map(function(x){var s=symOf(x),left=x.querySelector(':scope > span:not([data-sl-price]):not([data-sl-grip]):not([data-sl-spark])');
      return '<div class="wg-er" data-s="'+esc(s)+'"'+(PICK[s]?' data-sel':'')+'>'+CK+(left?left.outerHTML:esc(s))+'</div>';}).join(''):'<p class="wg-none">이 그룹에 담긴 종목이 없습니다.</p>');
   bar=mvBtns(!n)+'<span class="wg-sp"></span><button type="button" class="wg-tb" data-ed-group'+(n?'':' disabled')+'>그룹 이동</button><button type="button" class="wg-tb" data-ed-del'+(n?'':' disabled')+'>삭제</button>';
  }else if(TAB==='g'){var m=gpicked().length;
   h='<div class="wg-top"><button type="button" class="wg-all" role="checkbox" data-ed-all aria-checked="'+(!!m&&m===G.length)+'">'+CK+'<span>전체 선택 ('+m+')</span></button>'+
-   '<button type="button" class="wg-plus" data-ed-newg>'+ic('M8 3v10M3 8h10')+'그룹 추가</button></div>'+
+   '<button type="button" class="wg-plus" data-ed-newg>'+X0.plus+'그룹 추가</button></div>'+
    (G.length?G.map(function(g){return '<div class="wg-er" data-g="'+g.id+'"'+(GPICK[g.id]?' data-sel':'')+'>'+CK+
      (REN===g.id?'<input type="text" maxlength="'+X0.nmax+'" value="'+esc(g.n)+'" autocomplete="off" enterkeyhint="done"><button type="button" class="wg-ren" data-ren-ok>확인</button>'
       :'<span class="wg-gn">'+esc(g.n)+'<i>'+gcount(g.id)+'</i></span><button type="button" class="wg-pen" data-ren aria-label="'+esc(g.n)+' 이름 바꾸기">'+ic('M10.5 3 13 5.5 5.5 13H3v-2.5zM9 4.5 11.5 7')+'</button>')+'</div>';}).join(''):'<p class="wg-none">그룹이 없습니다.</p>');
@@ -254,7 +254,7 @@ def patch(js, px):
     swap("function drop(s){", "function drop(s){delete GM[s];")
     swap("function edit(on){", "function edit(on){if(on){openEd();return;}")   # `편집` · 길게 누르기 = 편집 화면
     swap("})();</script>", TAIL_JS + "})();</script>")
-    cfg = {"groups": GROUPS, "of": GROUP_OF, "rename": RENAME, "gmax": GROUP_MAX, "nmax": NAME_MAX, "px": px}
+    cfg = {"groups": GROUPS, "of": GROUP_OF, "rename": RENAME, "gmax": GROUP_MAX, "nmax": NAME_MAX, "px": px, "plus": M.PLUS_ICON}
     head = "var X0=" + json.dumps(cfg, ensure_ascii=False) + ";\n"
     return js.replace("<script>(function(){", "<script>(function(){\n" + head, 1)
 
@@ -277,6 +277,8 @@ def main():
     px = closes(rows, "us")
     print(f"[관심 그룹] 종가 줄 {len(px)}종목")
     body = M.page(rows, etf, "watch", "us", [], 0)
+    assert body.count('cursor:pointer;">편집</button>') == 1, '목록 끝 편집 버튼을 못 찾음'
+    body = body.replace('cursor:pointer;">편집</button>', 'cursor:pointer;">종목 편집</button>')   # `편집` 만으로는 작아 보임
     path = dk.write_mock(dk.align_titles(dk.WRAP_OPEN + body + dk.WRAP_CLOSE), os.path.join(M.OUT, NAME), "종목 모아보기")
     if not path:
         print("[관심 그룹] index.html 없음 — 만들지 않음")
