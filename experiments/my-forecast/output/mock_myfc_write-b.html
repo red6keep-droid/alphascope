@@ -2740,10 +2740,10 @@ body, body * { word-break: normal !important; overflow-wrap: break-word !importa
 .mfx-why li{position:relative;margin:4px 0 0;padding-left:12px;font-size:15px;line-height:22px;color:#333;}
 .mfx-why li:first-child{margin-top:0;}
 .mfx-why li::before{content:"";position:absolute;left:0;top:10px;width:3px;height:3px;border-radius:50%;background:#111;}
-/* A 재료 카드(12-01 사용자) — 분류를 누르면 세부마다 카드 하나, 상승 쪽 = 빨강 · 하락 쪽 = 파랑 · 방향 없는 사실 = 회색 강조 카드. 카드 전체가 누르는 자리 */
+/* A 재료 카드 — 세부마다 카드 하나, 색 = 가이드 강조 카드(design_kit.CARD_DIR): 상승 쪽 #FFF7EE · #FEE6CA · 하락 쪽 #EFF6FF · #D6E8FE · 방향 없는 사실 #F8FAFC · #E2E8F0. 카드 전체가 누르는 자리 */
 .mfx-cards{display:flex;flex-direction:column;gap:8px;margin:12px 0 0;}
 .mfx-c{position:relative;display:block;width:100%;box-sizing:border-box;margin:0;padding:14px 50px 14px 14px;border:1px solid #E2E8F0;border-radius:10px;background:#F8FAFC;font:inherit;text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent;}
-.mfx-c.is-up{background:#FEF2F2;border-color:#FECACA;}
+.mfx-c.is-up{background:#FFF7EE;border-color:#FEE6CA;}
 .mfx-c.is-dn{background:#EFF6FF;border-color:#D6E8FE;}
 .mfx-c-n{display:block;margin:0 0 4px;font-size:14px;line-height:20px;color:#475569;}
 .mfx-c-n small{margin-left:6px;font-family:var(--num);font-size:13px;color:#6B7280;}
@@ -2765,7 +2765,7 @@ body, body * { word-break: normal !important; overflow-wrap: break-word !importa
 .post-body .mf ul.mfx-atts{list-style:none;margin:10px 0 0;padding:0;}
 .mfx-atts li{display:flex;align-items:flex-start;gap:8px;margin:6px 0 0;padding:9px 8px 9px 12px;border:1px solid #E2E8F0;border-radius:8px;background:#F8FAFC;font-size:15px;line-height:22px;color:#111;}
 .mfx-atts li:first-child{margin-top:0;}
-.mfx-atts li.is-up{background:#FEF2F2;border-color:#FECACA;}.mfx-atts li.is-dn{background:#EFF6FF;border-color:#D6E8FE;}
+.mfx-atts li.is-up{background:#FFF7EE;border-color:#FEE6CA;}.mfx-atts li.is-dn{background:#EFF6FF;border-color:#D6E8FE;}
 .mfx-atts li span{flex:1;min-width:0;word-break:keep-all;}
 .mfx-atts li em{font-style:normal;font-weight:700;margin-right:4px;}
 .mfx-atts li.is-up em{color:#D93025;}.mfx-atts li.is-dn em{color:#1A73E8;}
