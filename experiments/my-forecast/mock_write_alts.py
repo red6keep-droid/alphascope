@@ -3,7 +3,7 @@
     python experiments/my-forecast/mock_write_alts.py
 
 독자 쪽에서 본 순서: 대상 → 무슨 일이 있나(근거) → 그래서 결론(방향 → 폭 · 기간). 폭 · 기간을 근거보다 먼저 묻지 않는다.
-  mock_myfc_write-a.html  A 이야기 먼저 — 한 화면에서 아래로: 대상 → 지금 이런 일이 있습니다(담기) · 내 생각 → 그래서 결론 → 대본 한 줄 · 등록
+  mock_myfc_write-a.html  A 이야기 먼저 — 한 화면에서 아래로: 대상 → 지금 이런 일이 있습니다(분류 칸 → 재료 카드: 상승 쪽 빨강 · 하락 쪽 파랑 · 사실 회색) · 내 생각 → 그래서 결론 → 대본 한 줄 · 등록
   mock_myfc_write-b.html  B 한 번에 한 질문 — 질문 하나씩 넘기고, 위에 답한 것이 칸으로 남아 눌러 고침
   mock_myfc_write-c.html  C 대본 한 줄 — 문장의 빈칸을 아무 순서로 눌러 채우고 언제든 바꿈, 아래에 `왜냐하면`
 대상 찾기는 셋 다 한 칸(지수 · 업종 · 종목을 한 번에 찾음 — `무엇을 전망` 단계 없음). 재료 = materials.json(build_materials.py), 과거 기록 = rates.json.
@@ -32,6 +32,22 @@ CSS = """<style>
 .mfx-why li{position:relative;margin:4px 0 0;padding-left:12px;font-size:15px;line-height:22px;color:#333;}
 .mfx-why li:first-child{margin-top:0;}
 .mfx-why li::before{content:"";position:absolute;left:0;top:10px;width:3px;height:3px;border-radius:50%;background:#111;}
+/* A 재료 카드(12-01 사용자) — 분류를 누르면 세부마다 카드 하나, 상승 쪽 = 빨강 · 하락 쪽 = 파랑 · 방향 없는 사실 = 회색 강조 카드. 카드 전체가 누르는 자리 */
+.mfx-cards{display:flex;flex-direction:column;gap:8px;margin:12px 0 0;}
+.mfx-c{position:relative;display:block;width:100%;box-sizing:border-box;margin:0;padding:14px 50px 14px 14px;border:1px solid #E2E8F0;border-radius:10px;background:#F8FAFC;font:inherit;text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent;}
+.mfx-c.is-up{background:#FEF2F2;border-color:#FECACA;}
+.mfx-c.is-dn{background:#EFF6FF;border-color:#D6E8FE;}
+.mfx-c-n{display:block;margin:0 0 4px;font-size:14px;line-height:20px;color:#475569;}
+.mfx-c-n small{margin-left:6px;font-family:var(--num);font-size:13px;color:#6B7280;}
+.mfx-c-t{display:block;font-size:17px;line-height:26px;font-weight:700;color:#111;word-break:keep-all;}
+.mfx-c-t em{font-style:normal;margin-right:4px;}
+.mfx-c.is-up .mfx-c-t em{color:#D93025;}.mfx-c.is-dn .mfx-c-t em{color:#1A73E8;}
+.mfx-c-s{display:block;margin:4px 0 0;font-size:14px;line-height:20px;color:#475569;}
+.mfx-c::after{content:"";position:absolute;right:14px;top:50%;width:22px;height:22px;margin-top:-11px;box-sizing:border-box;border:1px solid #CBD5E1;border-radius:50%;background:#fff;}
+.mfx-c[aria-pressed="true"]{border-color:#111;}
+.mfx-c[aria-pressed="true"]::after{border:0;background:#111 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 22 22'%3E%3Cpath d='M6 11l3.5 3.5L16 8' fill='none' stroke='%23fff' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/22px 22px no-repeat;}
+.mfx-c.is-up[aria-pressed="true"]{border-color:#D93025;}.mfx-c.is-up[aria-pressed="true"]::after{background:#D93025 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 22 22'%3E%3Cpath d='M6 11l3.5 3.5L16 8' fill='none' stroke='%23fff' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/22px 22px no-repeat;}
+.mfx-c.is-dn[aria-pressed="true"]{border-color:#1A73E8;}.mfx-c.is-dn[aria-pressed="true"]::after{background:#1A73E8 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 22 22'%3E%3Cpath d='M6 11l3.5 3.5L16 8' fill='none' stroke='%23fff' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/22px 22px no-repeat;}
 /* B — 한 번에 한 질문 */
 .mfx-bar{height:4px;margin:0 0 14px;border-radius:2px;background:#E2E8F0;overflow:hidden;}
 .mfx-bar i{display:block;height:4px;background:#111;}
@@ -84,6 +100,16 @@ function matsUI(host,onchange){host.innerHTML='';var m=D.m[S.t];if(!m)return fal
  else m[CAT].i.forEach(function(it){var li=el('li'),h=el('button','mf-mat-n',it.n);h.type='button';h.setAttribute('aria-expanded',OPEN===it.n);h.addEventListener('click',function(){OPEN=OPEN===it.n?'':it.n;matsUI(host,onchange);});li.appendChild(h);
   if(OPEN===it.n)it.l.forEach(function(x){line(li,x);});ul.appendChild(li);});
  host.appendChild(ul);return true;}
+/* A 재료 카드 — 분류 칸 → 세부마다 카드(사실 한 줄, 누르면 담음). 펼치기 없음 */
+function cardsUI(host,onchange){host.innerHTML='';var m=D.m[S.t];if(!m)return false;if(CAT>=m.length)CAT=0;
+ var chips=el('div','mf-chips');m.forEach(function(c,ci){var b=el('button','mf-chip',c.c);b.type='button';b.setAttribute('aria-pressed',ci===CAT);b.addEventListener('click',function(){CAT=ci;cardsUI(host,onchange);});chips.appendChild(b);});host.appendChild(chips);
+ var box=el('div','mfx-cards');
+ m[CAT].i.forEach(function(it){it.l.forEach(function(x){var key=it.h?it.n:x.t,c=el('button','mfx-c is-'+(x.s||'0'));c.type='button';c.setAttribute('aria-pressed',S.ch.indexOf(key)>=0);
+  var n=el('span','mfx-c-n',it.h?'뉴스':it.n);if(x.d&&key.indexOf(x.d)!==0)n.appendChild(el('small','',x.d));c.appendChild(n);
+  var t=el('span','mfx-c-t');if(x.s)t.appendChild(el('em','',x.s==='up'?'▲':'▼'));t.appendChild(document.createTextNode(key));c.appendChild(t);
+  if(it.h&&x.t!==it.n)c.appendChild(el('span','mfx-c-s',x.t));
+  c.addEventListener('click',function(){var k=S.ch.indexOf(key);if(k>=0)S.ch.splice(k,1);else S.ch.push(key);cardsUI(host,onchange);onchange();});box.appendChild(c);});});
+ host.appendChild(box);return true;}
 function gotUI(host,onchange){host.innerHTML='';if(!S.ch.length)return;host.appendChild(el('div','mfx-sub','담은 근거'));var ul=el('ul','mf-got');
  S.ch.forEach(function(t){var li=el('li'),sp=el('span'),s=side(t);if(s)sp.appendChild(el('em',s==='up'?'u':'d',(s==='up'?'▲ ':'▼ ')));sp.appendChild(document.createTextNode(t));var b=el('button','','×');b.type='button';b.setAttribute('aria-label','빼기');
   b.addEventListener('click',function(){S.ch.splice(S.ch.indexOf(t),1);onchange();});li.appendChild(sp);li.appendChild(b);ul.appendChild(li);});host.appendChild(ul);
@@ -114,11 +140,11 @@ if(MODE==='a'){
  var s5=sec(''),hc=el('div'),hs=el('div');s5.appendChild(hc);s5.appendChild(hs);
  var draw=window.__draw=function(soft){
   if(!soft){if(S.t)pickedUI(h1,function(){S.t='';S.ch=[];draw();});else targetUI(h1,draw);
-   var has=S.t&&matsUI(hm,function(){draw(1);});q2.textContent=has?'지금 '+S.t+josa(S.t,'은','는')+' 이렇습니다':'왜 그렇게 생각하십니까?';q2.hidden=false;l2.hidden=!has;hm.hidden=!has;
+   var has=S.t&&cardsUI(hm,function(){draw(1);});q2.textContent=has?'지금 '+S.t+josa(S.t,'은','는')+' 이렇습니다':'왜 그렇게 생각하십니까?';q2.hidden=false;l2.hidden=!has;hm.hidden=!has;
    dirUI(hd,draw);pctUI(hp,draw);daysUI(hy,draw);}
   gotUI(hg,draw);tally(ht);
   s2.hidden=!S.t;s3.hidden=!S.t;s4.hidden=!S.dir;s5.hidden=!S.dir;card(hc,0);hs.innerHTML='';hs.appendChild(sendBtn());};
- S.t='SK하이닉스';CAT=1;OPEN='메모리 값';S.ch=['반도체 업계 메모리 값이 오르고 있습니다'];draw();
+ S.t='SK하이닉스';CAT=0;S.ch=['밤사이 미국에서 함께 움직이는 종목이 올랐습니다'];draw();
 }
 /* ── B 한 번에 한 질문 ── */
 if(MODE==='b'){
