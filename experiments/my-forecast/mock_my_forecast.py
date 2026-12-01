@@ -655,7 +655,7 @@ def grade_page():
     side = 14   # 폰 본문 좌우 여백
     hero = (f'<style>body:has([data-label-hero]) .pr-sticky{{border-bottom:0;margin-bottom:0;box-shadow:-{side}px 0 0 var(--surface,#fff),{side}px 0 0 var(--surface,#fff);}}</style>'
             f'<figure data-label-hero="1" data-bleed="1" style="margin:0 -{side}px 20px;"><img src="grade/hero_label.webp" '
-            'alt="상승이가 대본에 그린 상승 그래프가 실제 주가 그래프와 맞아 기뻐하고, 하락이가 그 순간을 카메라로 찍는 그림" width="1280" height="721" '
+            'alt="상승이가 시나리오에 그린 상승 그래프가 실제 주가 그래프와 맞아 기뻐하고, 하락이가 그 순간을 카메라로 찍는 그림" width="1280" height="721" '
             'style="display:block;width:100%;height:auto;border-radius:0;"></figure>')
     body = (hero + f'<p data-seo-lead="1" style="{dk.SEO_LEAD}margin-bottom:{dk.LEAD_CARD_GAP}px;padding-left:{dk.ALIGN_PX}px;">'
             '상상으로 쓴 이야기가 실제로 맞아 가면 사실의 기록, 다큐가 됩니다. 더 많이 맞히면 많은 사람이 찾는 영화가 됩니다. 그래서 라벨 이름이 작가에서 다큐 감독, 흥행 감독으로 올라갑니다.</p>'

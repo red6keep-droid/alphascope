@@ -341,20 +341,20 @@ if(MODE==='d'){
    r4.appendChild(i4);r4.appendChild(c4);CH.appendChild(r4);return;}
   f=frag();f.appendChild(el('b',dc,S.pct+'% 이상'));f.appendChild(document.createTextNode('이요.'));mine(f,4);
   /* 5 이야기(12-01: 기간 · 폭을 정한 뒤 맨 끝에) */
-  var rn=rate(),tone=rn>=7?'안전한 대본이네요.':rn>=4?'해 볼 만한 대본이네요.':'과감한 대본이네요!';
+  var rn=rate(),tone=rn>=7?'안전한 시나리오네요.':rn>=4?'해 볼 만한 시나리오네요.':'과감한 시나리오네요!';
   ask(tone+' 지난 10년 기록으로는 <b>10번 중 '+rn+'번</b> 있던 일이에요.<br>맞히면 <b>'+(10-rn)+'점</b>, 틀려도 깎이지 않아요.<br><b>그럼 앞으로 어떤 이야기가 펼쳐질까요?</b>');
   if(STEP===5){h=inbox();TA.placeholder='왜 그렇게 될 것 같은지 이야기를 적어 주세요';h.appendChild(TA);HG=null;
    var sb=el('button','mf-send','보내기');sb.type='button';sb.addEventListener('click',function(){if(S.txt.trim()){CONF=0;next(6);}});h.appendChild(sb);return;}
   mine(document.createTextNode(S.txt.trim()),5);
   /* 6 자신감 · 등록 */
-  ask('잘 들었어요.<br><b>이 대본, 얼마나 자신 있으세요?</b>');
+  ask('잘 들었어요.<br><b>이 시나리오, 얼마나 자신 있으세요?</b>');
   /* 자신감(12-01) — 재미용. 점수 · 판정에는 쓰지 않고 전망 줄에 표시만 */
   var CL={1:['살짝이요','살짝'],2:['꽤 자신 있어요','꽤'],3:['확신해요!','확신']};
   if(!CONF){var r5=el('div','mfx-row me'),i5=el('img','av');i5.src=D.who.a.img;i5.alt=D.who.a.name;var c5=el('div','col');
    [1,2,3].forEach(function(k){var b=el('button','mfx-bub',CL[k][0]);b.type='button';b.addEventListener('click',function(){CONF=k;drawD();window.scrollTo(0,document.body.scrollHeight);});c5.appendChild(b);});
    r5.appendChild(i5);r5.appendChild(c5);CH.appendChild(r5);return;}
   myRow(document.createTextNode(CL[CONF][0]),function(){CONF=0;drawD();});
-  var c=ask('좋아요. <b>이 대본으로 등록할까요?</b>');var hc=el('div');c.appendChild(hc);card(hc,1);
+  var c=ask('좋아요. <b>이 시나리오으로 등록할까요?</b>');var hc=el('div');c.appendChild(hc);card(hc,1);
   var cf=el('p','mfx-conf');cf.appendChild(document.createTextNode('자신감 '));for(var k5=1;k5<=3;k5++)cf.appendChild(el('i',k5<=CONF?'on':''));cf.appendChild(el('b','',CL[CONF][1]));hc.querySelector('.mfx-card').insertBefore(cf,hc.querySelector('.mfx-past').nextSibling);
   h=inbox();h.appendChild(sendBtn());};
  KIND='';STEP=1;MAXS=1;drawD();   /* 목업 첫 모습 = 첫 장면에 답한 뒤 고르기 */
@@ -546,16 +546,16 @@ def scene_page():
              '<p class="mfx-conf">자신감 <i class="on"></i><i class="on"></i><i></i><b>꽤</b></p>'
              f'<ul class="mfx-why"><li>반도체 업계 메모리 값이 오르고 있습니다</li><li>{txt}</li></ul></div>')
     scenes += [
-        ("확정", "다섯째 장면 — 대본 평 · 이야기 쓰기",
-         "폭을 고르면 대본 평 한마디와 점수를 알려 주고, 맨 끝에 이야기를 묻습니다.",
+        ("확정", "다섯째 장면 — 시나리오 평 · 이야기 쓰기",
+         "폭을 고르면 시나리오 평 한마디와 점수를 알려 주고, 맨 끝에 이야기를 묻습니다.",
          my('<b class="mfx-up">20% 이상</b>이요.')
-         + ask("과감한 대본이네요! 지난 10년 기록으로는 <b>10번 중 3번</b> 있던 일이에요.<br>맞히면 <b>7점</b>, 틀려도 깎이지 않아요.<br><b>그럼 앞으로 어떤 이야기가 펼쳐질까요?</b>")
+         + ask("과감한 시나리오네요! 지난 10년 기록으로는 <b>10번 중 3번</b> 있던 일이에요.<br>맞히면 <b>7점</b>, 틀려도 깎이지 않아요.<br><b>그럼 앞으로 어떤 이야기가 펼쳐질까요?</b>")
          + write_box),
         ("확정", "여섯째 장면 — 자신감 · 등록",
-         "이야기를 보내면 자신감을 묻습니다. 자신감은 재미용 표시(점수 · 판정에 쓰지 않음). 답하면 대본 카드와 등록.",
-         story + ask("잘 들었어요.<br><b>이 대본, 얼마나 자신 있으세요?</b>")
+         "이야기를 보내면 자신감을 묻습니다. 자신감은 재미용 표시(점수 · 판정에 쓰지 않음). 답하면 시나리오 카드와 등록.",
+         story + ask("잘 들었어요.<br><b>이 시나리오, 얼마나 자신 있으세요?</b>")
          + reply("살짝이요", "꽤 자신 있어요", "확신해요!", on=1)
-         + f'<div class="mfx-row">{q}<div class="col"><div class="mfx-bub">좋아요. <b>이 대본으로 등록할까요?</b></div>{card5}</div></div>'
+         + f'<div class="mfx-row">{q}<div class="col"><div class="mfx-bub">좋아요. <b>이 시나리오으로 등록할까요?</b></div>{card5}</div></div>'
          + '<div class="mfx-in"><button type="button" class="mf-send">등록</button></div>'),
     ]
     out([x for x in scenes if x[0] == "확정"], "전망 글쓰기 — 확정된 장면", "확정된 장면들")
