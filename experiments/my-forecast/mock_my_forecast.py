@@ -51,6 +51,14 @@ for _x in IND:
     RATES[_x["full"]] = _x["r"]
     TARGETS.append((_x["full"], "ind", _x["alt"], _x["how"]))
 RATE_KEY = {}
+# 폭 단계 여덟 칸(3 ~ 50%) 과거 기록(build_rates.py) — 있는 대상은 옛 네 칸 위에 덮는다
+try:
+    for _n, _v in json.load(open(os.path.join(HERE, "rates_wide.json"), encoding="utf-8"))["r"].items():
+        RATES.setdefault(_n, {}).update(_v)
+except OSError:
+    pass
+PICK_MAX = 6   # 12-01 확정: 폭 선택지 = 그 대상 · 방향 · 기간의 지난 10년 기록이 10번 중 6번 이하인 폭만(낮은 것부터 네 칸)
+STEPS = (3, 5, 7, 10, 15, 20, 30, 50)
 KIND_NAME = {"idx": "지수", "ind": "업종", "stk": "개별 종목"}
 
 
@@ -65,19 +73,19 @@ FC = [
     ("실적이", "SK하이닉스", True, 5, 20, "12.30", "run", "이익 예상이 한 달 새 4% 올랐어요. 실적 발표 전까지 이 숫자가 그대로인지 볼게요."),
     ("엇박이", "SK하이닉스", False, 5, 20, "12.30", "run", "다들 상승 쪽을 볼 때, 외국인 돈은 5일째 빠졌어요. 반대쪽 지표가 맞을 수도 있지 않을까요?"),
     ("반도체곰", "SK하이닉스", True, 10, 40, "1.30", "run", "메모리 값이 두 달째 오르고 있고 다음 실적 발표까지 이 흐름이 이어질 것 같습니다."),
-    ("이음이", "SK하이닉스", True, 3, 20, "12.30", "run", "밤새 미국 반도체 지수가 3% 올랐는데, 한국 반도체는 아직 덜 움직였더라고요."),
+    ("이음이", "SK하이닉스", True, 5, 20, "12.30", "run", "밤새 미국 반도체 지수가 3% 올랐는데, 한국 반도체는 아직 덜 움직였더라고요."),
     ("신중한배당수집가", "SK하이닉스", False, 5, 40, "1.30", "run", "올해 너무 많이 올랐습니다. 연말에 차익 실현이 나올 때가 많았어요."),
     (ME, "삼성전자", True, 5, 20, "12.30", "run", "반도체 업종에 돈이 계속 들어오고 있어서 삼성전자도 따라갈 것 같아요."),
     ("반도체곰", "S&P 500", False, 5, 20, "11.26", "hit", "금리 발표 앞두고 기술주 쏠림이 너무 커 보였습니다. 한 번은 크게 흔들릴 거라고 봤어요."),
-    ("느긋한개미", "엔비디아", True, 3, 60, "11.27", "hit", "데이터센터 매출이 계속 늘고 있어서 석 달 안에 3% 는 넘을 거라고 봤습니다."),
+    ("느긋한개미", "엔비디아", True, 15, 60, "11.27", "hit", "데이터센터 매출이 계속 늘고 있어서 석 달 안에 15% 는 넘을 거라고 봤습니다."),
     ("물결이", "테슬라", False, 10, 20, "11.25", "miss", "가격은 내렸는데 거래량은 평소의 절반! 따라 내릴 힘이 없을 수도 있어요."),
     ("기록이", "코스피", True, 3, 20, "12.30", "run", "지난 10년 오늘 같은 날이 12번 있었고, 그중 8번은 20일 안에 3% 넘게 올랐습니다."),
     ("돈길이", "한국 반도체 업종", True, 5, 20, "12.30", "run", "반도체 ETF 에… 실제 돈이 5일째 들어왔네요. 급할 건 없어요, 내일도 셀 거니까요."),
     ("분할매수러", "미국 기술 업종", False, 3, 20, "11.20", "miss", "빅테크 실적이 기대에 못 미칠 거라고 봤는데 틀렸네요."),
     ("소식이", "나스닥", True, 5, 40, "1.30", "run", "관세 이슈가 확정 단계로 넘어갔다고 해요. 불확실성이 줄어든 쪽이에요."),
-    (ME, "엔비디아", True, 5, 20, "11.24", "hit", "실적 발표가 좋으면 5% 는 금방 닿을 것 같아요."),
+    (ME, "엔비디아", True, 7, 20, "11.24", "hit", "실적 발표가 좋으면 7% 는 금방 닿을 것 같아요."),
     (ME, "코스닥", False, 5, 20, "11.18", "miss", "2차전지 쪽이 약해서 코스닥도 빠질 줄 알았어요."),
-    (ME, "애플", True, 3, 20, "11.21", "hit", "새 아이폰 판매가 생각보다 좋다는 기사가 많아서요."),
+    (ME, "애플", True, 5, 20, "11.21", "hit", "새 아이폰 판매가 생각보다 좋다는 기사가 많아서요."),
     (ME, "네패스", True, 10, 20, "11.19", "hit", "반도체 후공정 쪽에 새 주문 소식이 있어서 크게 움직일 것 같았어요."),
     ("차트탐험가", "태웅", True, 10, 20, "12.30", "run", "풍력 쪽 수주 소식이 이어지고 있어서 한 달 안에 10% 는 오를 것 같아요."),
 ]
@@ -161,6 +169,7 @@ CSS = """<style>""" + GRADE_ICON_CSS + """
 .mf-dirs .mf-chip{flex:1;padding:12px 0;font-size:17px;font-weight:700;}
 .mf-dirs .mf-chip[data-dir="up"][aria-pressed="true"]{border-color:#D93025;color:#D93025;background:#FEF2F2;}
 .mf-dirs .mf-chip[data-dir="dn"][aria-pressed="true"]{border-color:#1A73E8;color:#1A73E8;background:#EFF6FF;}
+.mf-pcts .mf-chip[hidden]{display:none;}
 .mf-pcts .mf-chip[aria-pressed="true"]{border-color:#D93025;color:#D93025;background:#FEF2F2;}
 .mf-pcts.is-dn .mf-chip[aria-pressed="true"]{border-color:#1A73E8;color:#1A73E8;background:#EFF6FF;}
 .mf-find{position:relative;}
@@ -298,7 +307,7 @@ def small_mark(tgt, style):
 
 
 def label(n, st, rare=0, common=0):
-    """맞힌 전망만 — 10번 중 2번 이하 = 드문 일 · 7번 이상 = 흔한 일 · 그 사이 = 라벨 없음(기획 39번)."""
+    """맞힌 전망만 — 10번 중 2번 이하 = 드문 일 라벨. `흔한 일`(7번 이상) 라벨은 12-01 폭 선택지 규칙(6번 이하만)으로 생기지 않는다 — 옛 기록용으로만 둠."""
     if st != "hit":
         return ""
     if n <= 2:
@@ -396,7 +405,7 @@ def list_page():
     alt_lab = ""
     for i in range(3):
         alt_lab += (f'<div class="mf-alt-one"><span class="mf-tagname{"" if i == 0 else " is-sub"}">{"ABC"[i]}안{" (추천)" if i == 0 else ""}</span>'
-                    f'<ul class="mf-list">{row(rare_f, 0, rare=i, link=False)}{row(com_f, 0, common=i, link=False)}</ul></div>')
+                    f'<ul class="mf-list">{row(rare_f, 0, rare=i, link=False)}</ul></div>')
     alt_menu = ""
     for i, (nm, why) in enumerate(MENU_NAMES):
         slots = ["홈", "증시 리포트", "종목", "증시 전망", nm]
@@ -405,7 +414,7 @@ def list_page():
                      f'<div class="mf-bar">{bar}</div><small>{esc(why)}</small></div>')
     body = (f'<div class="mf-tabs" role="tablist">{tabs}</div><ul class="mf-list" data-main>{rows}</ul>'
             f'<a class="mf-fab" href="mock_myfc_write.html">{PEN}전망 적기</a>'
-            '<div class="mf-alt"><h3>시안 ① 맞힌 전망 라벨 문구</h3><p>위 줄은 A안. 드문 일 = 과거 기록 10번 중 2번 이하를 맞힘 · 흔한 일 = 7번 이상을 맞힘 · 그 사이는 `맞음`만.</p>'
+            '<div class="mf-alt"><h3>시안 ① 맞힌 전망 라벨 문구</h3><p>위 줄은 A안. 드문 일 = 과거 기록 10번 중 2번 이하를 맞힘 · 그 밖은 `맞음`만. (흔한 일 라벨은 없어졌습니다 — 10번 중 7번 이상인 폭은 고를 수 없습니다.)</p>'
             f'{alt_lab}</div>'
             '<div class="mf-alt"><h3>시안 ② 메뉴용 짧은 이름</h3><p>하단 메뉴 한 칸 폭에 넣어 본 모습 — 자리(하단 메뉴 · 전체 메뉴)는 정하지 않았고 칸 폭만 견줌.</p>'
             f'{alt_menu}</div>'
@@ -457,7 +466,7 @@ def write_page():
                        + '</div>' for m in ("us", "kr"))
     idx = "".join(f'<button class="mf-chip" type="button" data-t="{esc(n)}" aria-pressed="false">{esc(n)}</button>' for n, k, *_ in TARGETS if k == "idx")
     kinds = "".join(f'<button class="mf-chip" type="button" data-kind="{k}" aria-pressed="{str(k == "stk").lower()}">{v}</button>' for k, v in KIND_NAME.items())
-    pcts = "".join(f'<button class="mf-chip" type="button" data-pct="{p}" aria-pressed="{str(p == 5).lower()}">+{p}%</button>' for p in (3, 5, 10, 20))
+    pcts = "".join(f'<button class="mf-chip" type="button" data-pct="{p}" aria-pressed="{str(p == 5).lower()}">+{p}%</button>' for p in STEPS)
     days = "".join(f'<button class="mf-chip" type="button" data-days="{d}" aria-pressed="{str(d == 20).lower()}">{MONTH[d]}개월 후까지</button>' for d in (20, 40, 60))
     body = (
         '<div class="mf-w">'
@@ -502,7 +511,10 @@ function mats(keep){var m=D.m[S.t];if(!keep){CH=[];CAT=0;OPEN='';}MB.innerHTML='
   h.addEventListener('click',function(){OPEN=OPEN===it.n?'':it.n;mats(1);});li.appendChild(h);
   if(OPEN===it.n)it.l.forEach(function(x){line(li,x);});
   ul.appendChild(li);});MB.appendChild(ul);draw();}
-function draw(){var r=W.querySelector('.mf-result');W.querySelector('.mf-send').disabled=!S.t||!(CH.length||TA.value.trim());
+function fitP(){if(!S.t||!D.r[S.t])return;var k=(S.dir==='up'?'u':'d'),rr=D.r[S.t],st=[3,5,7,10,15,20,30,50].filter(function(p){return rr[k+p+'_'+S.days]!==undefined;});
+ var i=0;while(i<st.length-1&&rr[k+st[i]+'_'+S.days]>6)i++;var ok=st.slice(i,i+4);if(ok.indexOf(S.pct)<0)S.pct=ok[0];
+ W.querySelectorAll('[data-g="pct"] .mf-chip').forEach(function(b){var p=+b.dataset.pct;b.hidden=ok.indexOf(p)<0;b.setAttribute('aria-pressed',p===S.pct);});}
+function draw(){fitP();var r=W.querySelector('.mf-result');W.querySelector('.mf-send').disabled=!S.t||!(CH.length||TA.value.trim());
  if(!S.t){r.hidden=true;return;}r.hidden=false;
  var n=D.r[S.t][(S.dir==='up'?'u':'d')+S.pct+'_'+S.days];
  var hw=(info(S.t)||[])[3];r.querySelector('.mf-sum').textContent=S.t+' · '+UNTIL[S.days]+'까지 '+(S.dir==='up'?'+':'−')+S.pct+'% 이상 '+(S.dir==='up'?'상승':'하락')+(hw?' ('+hw+')':'');
@@ -661,7 +673,7 @@ def grade_page():
     me_alt = ('<div class="mf-alt" style="margin:16px 0 0;"><h3>전망을 한 번도 올리지 않은 회원 · 로그인 안 한 방문자일 때</h3>'
               '<p>위 말풍선 · 막대 카드 대신 이것만 보입니다. 누르면 회원은 전망 적기로, 방문자는 로그인 → 가입 동의 화면으로.</p>' + no_fc + '</div>')
     # 점수 = 기본 1점 + 더 받는 점수(9 − n) = 10 − n (3-6절) — 10번 중 9번 있던 사실은 기본 1점만, 한 번 드물어질 때마다 1점씩 더
-    ex1 = mid_card([("과거 자주 있었던 사실을 맞히면", V("3점"), "지난 10년 10번 중 7번 · 기본 1점 + 2점"),
+    ex1 = mid_card([("과거에 꽤 있었던 사실을 맞히면", V("4점"), "지난 10년 10번 중 6번 · 기본 1점 + 3점"),
                     ("과거 드물었던 사실을 맞히면", V("8점"), "지난 10년 10번 중 2번 · 기본 1점 + 7점")], short=True)   # 값이 짧아 이름 칸 75%(가이드라인 7-4)
     # 맨 위 그림 = 시황 글 배너처럼 좌우 끝까지 꽉(모서리 없음, story_render 와 같은 방식) + 제목 줄 아래 구분선 없음
     side = 14   # 폰 본문 좌우 여백
@@ -673,7 +685,7 @@ def grade_page():
             '상상으로 쓴 이야기가 실제로 맞아 가면 사실의 기록, 다큐가 됩니다. 더 많이 맞히면 많은 사람이 찾는 영화가 됩니다. 그래서 라벨 이름이 작가에서 다큐 감독, 흥행 감독으로 올라갑니다.</p>'
             + me_card + me_alt
             + icon_title("target", "점수 받는 법")
-            + body_p("전망이 맞으면 기본 1점을 받습니다. 여기에 과거 기록에서 드물었던 사실일수록 점수를 더 받습니다. 지난 10년 10번 중 9번 있던 사실은 기본 1점만, 그보다 한 번 드물 때마다 1점씩 더 받습니다.") + ex1
+            + body_p("전망이 맞으면 기본 1점을 받습니다. 여기에 과거 기록에서 드물었던 사실일수록 점수를 더 받습니다. 전망할 수 있는 가장 흔한 사실(지난 10년 10번 중 6번)을 맞히면 4점, 그보다 한 번 드물 때마다 1점씩 더 받습니다.") + ex1
             + icon_title("trend", "전문 다큐 감독이 빨리 되는 방법")
             + body_p("전문 다큐 감독부터는 점수로 오르지 않습니다. 방법은 하나, 운으로 기대되는 것보다 더 많이 맞히는 것입니다. "
                      "아무렇게나 적어도 어느 정도는 맞기 마련인데, 그보다 얼마나 더 맞혔는지를 봅니다.")
