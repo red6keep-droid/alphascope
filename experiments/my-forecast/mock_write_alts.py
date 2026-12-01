@@ -230,7 +230,7 @@ if(MODE==='d'){
  function shutP(){POP.hidden=true;document.documentElement.style.overflow='';if(HG)attUI(HG,function(){attUI(HG,arguments.callee);});}
  POP.querySelectorAll('[data-win-close]').forEach(function(x){x.addEventListener('click',shutP);});POP.addEventListener('click',function(e){if(e.target===POP)shutP();});
  function ask(html){var r=el('div','mfx-row'),im=el('img','av');im.src=D.who.q.img;im.alt=D.who.q.name;var c=el('div','col');var b=el('div','mfx-bub');b.innerHTML=html;c.appendChild(b);r.appendChild(im);r.appendChild(c);CH.appendChild(r);return c;}
- function mine(node,n){if(n===1&&STEP===1){var r1=el('div','mfx-row me'),i1=el('img','av');i1.src=D.who.a.img;i1.alt=D.who.a.name;var c1=el('div','col'),b1=el('div','mfx-bub');b1.appendChild(node);c1.appendChild(b1);b1.addEventListener('click',function(){KIND='';drawD();});r1.appendChild(i1);r1.appendChild(c1);CH.appendChild(r1);return;}var r=el('div','mfx-row me'),im=el('img','av');im.src=D.who.a.img;im.alt=D.who.a.name;var c=el('div','col'),b=el('div','mfx-bub');b.appendChild(node);c.appendChild(b);
+ function mine(node,n){if(n===1&&STEP===1){var r1=el('div','mfx-row me'),i1=el('img','av');i1.src=D.who.a.img;i1.alt=D.who.a.name;var c1=el('div','col'),b1=el('div','mfx-bub');b1.appendChild(node);c1.appendChild(b1);b1.addEventListener('click',function(){KIND='';NAT='';drawD();});r1.appendChild(i1);r1.appendChild(c1);CH.appendChild(r1);return;}var r=el('div','mfx-row me'),im=el('img','av');im.src=D.who.a.img;im.alt=D.who.a.name;var c=el('div','col'),b=el('div','mfx-bub');b.appendChild(node);c.appendChild(b);
   b.addEventListener('click',function(){if(n===1.5){STEP=1;S.t='';}else STEP=n;drawD();});r.appendChild(im);r.appendChild(c);CH.appendChild(r);}
  function inbox(){var d=el('div','mfx-in');CH.appendChild(d);return d;}
  function askMany(list){var r=el('div','mfx-row'),im=el('img','av');im.src=D.who.q.img;im.alt=D.who.q.name;var c=el('div','col');list.forEach(function(h){var b=el('div','mfx-bub');b.innerHTML=h;c.appendChild(b);});r.appendChild(im);r.appendChild(c);CH.appendChild(r);}
@@ -241,10 +241,17 @@ if(MODE==='d'){
  function optBox(){var r=el('div','mfx-row me'),im=el('img','av');im.src=D.who.a.img;im.alt=D.who.a.name;var c=el('div','col');
   ['idx','ind','stk'].forEach(function(k){var b=el('button','mfx-bub mfx-opt',KO[k][0]);b.type='button';b.appendChild(el('small','',KO[k][1]));b.addEventListener('click',function(){KIND=k;S.t='';drawD();});c.appendChild(b);});
   r.appendChild(im);r.appendChild(c);CH.appendChild(r);}
+ /* 분야를 고르면 나라부터 한 번 더 묻기(12-01) */
+ var NAT='',NATS={us:'미국 주식이요',kr:'한국 주식이요'};
+ function natAsk(live){if(KIND!=='ind')return false;ask('<b>미국 주식이요, 한국 주식이요?</b>');
+  if(live&&!NAT){var r=el('div','mfx-row me'),im=el('img','av');im.src=D.who.a.img;im.alt=D.who.a.name;var c=el('div','col');
+   ['us','kr'].forEach(function(k){var b=el('button','mfx-bub',NATS[k]);b.type='button';b.addEventListener('click',function(){NAT=k;S.t='';drawD();});c.appendChild(b);});
+   r.appendChild(im);r.appendChild(c);CH.appendChild(r);return true;}
+  var r2=el('div','mfx-row me'),i2=el('img','av');i2.src=D.who.a.img;i2.alt=D.who.a.name;var c2=el('div','col'),b2=el('div','mfx-bub',NATS[NAT]);b2.addEventListener('click',function(){NAT='';STEP=1;S.t='';drawD();});c2.appendChild(b2);r2.appendChild(i2);r2.appendChild(c2);CH.appendChild(r2);return false;}
  function pickIn(done){var h=inbox();
   function chip(n,sub){var x=el('button','mf-chip');x.type='button';if(D.logo[n]){var lg=el('span','mfx-logo');lg.innerHTML=D.logo[n];x.appendChild(lg);}x.appendChild(document.createTextNode(sub||n));x.addEventListener('click',function(){S.t=n;S.ch=[];done();});return x;}
   if(KIND==='idx'){var w=el('div','mf-chips mfx-pickc');D.t.forEach(function(t){if(t[1]==='idx')w.appendChild(chip(t[0]));});h.appendChild(w);}
-  if(KIND==='ind'){[['미국','us'],['한국','kr']].forEach(function(m){h.appendChild(el('div','mf-grp',m[0]));var w=el('div','mf-chips mfx-pickc');D.ind.forEach(function(x){if(x.m===m[1])w.appendChild(chip(x.full,x.name));});h.appendChild(w);});}
+  if(KIND==='ind'){var w=el('div','mf-chips mfx-pickc');D.ind.forEach(function(x){if(x.m===NAT)w.appendChild(chip(x.full,x.name));});h.appendChild(w);}
   if(KIND==='stk'){var f=el('div','mf-find'),inp=el('input'),ul=el('ul','mf-sugg');inp.type='text';inp.placeholder='종목 이름 입력 (예: 삼성)';inp.autocomplete='off';f.appendChild(inp);f.appendChild(ul);h.appendChild(f);
    inp.addEventListener('input',function(){var q=inp.value.trim().toLowerCase();ul.innerHTML='';if(!q)return;D.t.forEach(function(t){if(t[1]!=='stk'||(t[0]+' '+t[2]).toLowerCase().indexOf(q)<0)return;
     var li=el('li'),nm=el('span','mfx-sg');if(D.logo[t[0]]){var lg=el('span','mfx-logo');lg.innerHTML=D.logo[t[0]];nm.appendChild(lg);}nm.appendChild(document.createTextNode(t[0]));li.appendChild(nm);li.appendChild(el('small','',t[2].split(' ')[0]));
@@ -273,8 +280,8 @@ if(MODE==='d'){
   mine(document.createTextNode('네, 도와주세요'),0);
   ask('좋아요.<br><b>먼저 무엇을 전망할지 골라 주세요.</b>');
   if(STEP===1&&!KIND){optBox();return;}
-  if(STEP===1){var ko=KO[KIND];mine(document.createTextNode(ko[0]),1);ask(ko[2]);pickIn(function(){SIDE={};next(2);});return;}
-  mine(document.createTextNode(KO[KIND][0]),1.5);ask(KO[KIND][2]);
+  if(STEP===1){var ko=KO[KIND];mine(document.createTextNode(ko[0]),1);if(natAsk(true))return;ask(ko[2]);pickIn(function(){SIDE={};next(2);});return;}
+  mine(document.createTextNode(KO[KIND][0]),1.5);natAsk(false);ask(KO[KIND][2]);
   f=frag();if(D.logo[S.t]){var lg=el('span','mfx-logo');lg.innerHTML=D.logo[S.t];f.appendChild(lg);}f.appendChild(el('b','',S.t));f.appendChild(document.createTextNode(josa(S.t,'을','를')+' 전망할게요.'));mine(f,1);
   /* 2 시나리오 + 근거 */
   ask(S.t+josa(S.t,'이군요','군요')+'.<br><b>어떤 일이 벌어질 것 같으세요?</b> 생각하신 이야기를 들려주세요.');
@@ -400,6 +407,13 @@ def scene_page():
          "인사와 질문은 말풍선 하나, 내가 ‘네, 도와주세요’를 누르면 무엇을 전망할지 묻고 내 말풍선 셋에서 고릅니다.",
          ask("안녕하세요, 작가님!<br><b>오늘의 시나리오 작성을 도와드릴까요?</b>") + reply("네, 도와주세요", "혼자 써 볼게요", on=0)
          + ask("좋아요.<br><b>먼저 무엇을 전망할지 골라 주세요.</b>") + opt),
+        ("확정", "분야를 골랐을 때 — 나라 먼저",
+         "‘핫한 분야를 전망’을 누르면 미국 주식인지 한국 주식인지 한 번 더 묻고, 고른 나라의 분야만 보여 줍니다.",
+         reply("핫한 분야를 전망") + ask("<b>미국 주식이요, 한국 주식이요?</b>") + reply("미국 주식이요", "한국 주식이요", on=1)
+         + ask("<b>어떤 분야요?</b>")
+         + '<div class="mfx-in"><div class="mf-chips mfx-pickc">' + "".join(
+             f'<button class="mf-chip" type="button" aria-pressed="false">{x["name"].replace(" 업종", "")}</button>'
+             for x in M.IND if x["m"] == "kr") + "</div></div>"),
     ]
     body = CSS + SCENE_CSS + '<div class="mf-w mfx">' + "".join(
         f'<div class="mfx-scene"><h3><span class="mf-tagname{"" if i else ""}">{tag}</span>{title}</h3><p class="why">{why}</p><div class="mfx-chat">{chat}</div></div>'
