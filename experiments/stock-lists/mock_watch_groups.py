@@ -70,7 +70,7 @@ CSS = """<style>
 .wg-ch4 .wg-fs{position:absolute;right:0;top:0;margin:0;}
 .wg-ch4 .wg-l1{display:flex;align-items:center;gap:5px;padding-right:36px;}
 .wg-ch4 .wg-l1 b{flex:1 1 auto;min-width:0;}
-.wg-ch4 .wg-l2{display:flex;flex-wrap:wrap;align-items:baseline;column-gap:6px;height:19px;padding-right:34px;font-size:13px;line-height:19px;white-space:nowrap;overflow:hidden;}
+.wg-ch4 .wg-l2{display:flex;flex-wrap:wrap;align-items:baseline;column-gap:5px;height:19px;padding-right:32px;font-size:13px;line-height:19px;white-space:nowrap;overflow:hidden;}
 .wg-ch4 .wg-l2 .wg-x1{font-size:13px;color:#111;}
 .wg-lg4{width:20px !important;height:20px !important;margin:0 !important;}
 .wg-lg4>*{width:20px !important;height:20px !important;line-height:20px !important;font-size:9px !important;}
