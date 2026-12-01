@@ -351,8 +351,8 @@ def open_card(r):
         chart += (f'<span style="display:block;margin-top:4px;font-size:{_dk.TINY};line-height:20px;color:{NOTE};word-break:keep-all;">'   # 약자 풀이 한 줄 (M44)
                   f'EWY = 한국 주식 상장지수펀드 · SOX = 미국 반도체 지수 · VIX = 변동성 지수 (포인트 변화 {_s(vix["ret"], 2, "p")}를 %로 바꿔 그림)</span>')
     lines.append((chart, "html"))
-    lines.append(("row", "코스피 시가 갭", _s(k["gap"]), _often(k["gap_n"], k["n_past"])))
-    lines.append(("row", "코스피 장중", _s(k["intra"]), "시가 → 종가 · " + _often(k["intra_n"], k["n_past"])))
+    lines.append(("row", "코스피 시가 갭", _s(k["gap"]), _often(k["gap_n"], k["n_past"]), "small"))   # 작은 글자 = 분위기 카드 `20일 평균 가격 대비` 줄과 같게 (12-01)
+    lines.append(("row", "코스피 장중", _s(k["intra"]), "시가 → 종가 · " + _often(k["intra_n"], k["n_past"]), "small"))
     state = f"시가 {_s(k['gap'])}"   # `장중` 답은 뺌
     return _qc("왜 이렇게 시작했나?", state, *_dir(k["gap"]), lines)   # 툴팁 없음 — 문장 · 근거 줄(`시가 → 종가`)이 시가 갭 · 장중을 풀어 말한다   # 오늘 탭은 모두 닫힘
 
@@ -1684,7 +1684,7 @@ def kospi_flow(r):
              f"20거래일 중 {ups}일 올랐고 {20 - ups}일 내렸습니다.")
     lines = [(first, "plain")] + [("row", f"{n}일 평균 가격 대비", _dk.arrow(round((c[-1] / m - 1) * 100, 2)), f"코스피 · 최근 {n}거래일 평균") for n, m in ((20, m20), (50, m50))]
     tip = f"코스피가 평균 가격선(최근 20 · 50거래일) 위에 있는지\n· 오늘 {state} : 20일선 {'위' if a20 else '아래'}, 50일선 {'위' if a50 else '아래'}"
-    return ("지금 시장 흐름은?", state, *_dir(1 if a20 and a50 else -1 if not a20 and not a50 else 0), lines, tip)
+    return ("지금 시장 흐름은?", state, *_dir(1 if a20 and a50 else -1), lines, tip)   # 답에 `아래` 가 있으면(20일선 · 50일선 · 평균선 아래) 파랑 (12-01)
 
 
 def _part_row(q, state, ink, noline=False):
@@ -1696,7 +1696,7 @@ def _part_row(q, state, ink, noline=False):
     return ("row", name, val, note) + (("noline",) if noline else ())
 
 
-def kr_trade_charts(r):
+def kr_trade_charts(r, fsub=None):
     """분위기 카드 `거래대금 · 외국인` 묶음 그래프 — ① 최근 20거래일 거래대금 선(코스피 · 코스닥, 조 원) + 가장 많았던 날 한 줄
     ② 최근 10거래일 외국인 순매수 막대(코스피 · 코스닥, 조 원). 코스피 = 유가증권시장. 자료 = flows.json 일별(analyze_kr market.heat · foreign). 모자라면 []."""
     mk = r.get("market") or {}
@@ -1716,6 +1716,8 @@ def kr_trade_charts(r):
         out.append((f"{n}거래일 중 코스피 거래대금이 가장 많았던 날은 {_md(top['day'])}({top['v'] / 1e4:.1f}조 원)로, {n}거래일 평균({avg / 1e4:.1f}조 원)의 {top['v'] / avg:.1f}배였습니다.", "note"))
     fs, fq = (f.get("series") or [])[-10:], {x["day"]: x["v"] for x in (f.get("kosdaq_series") or [])}
     if len(fs) >= 5:
+        if fsub:   # 거래대금 묶음 안 서브 머리 줄 `외국인` — 투자자별은 외국인만 모은다
+            out.append(fsub)
         groups = [(f"{int(x['day'][5:7])}/{int(x['day'][8:10])}", [x["v"] / 1e4] + ([fq.get(x["day"], 0) / 1e4] if fq else [])) for x in fs]
         out.append((C.chart_card(f"최근 {len(fs)}거래일 외국인 순매수 (조 원)", groups, [C.sign_bg, C.gray][:2 if fq else 1], [C.sign_fg, C.sign_fg][:2 if fq else 1],
                                  [("코스피 순매수", C.PASTEL_UP), ("코스피 순매도", C.PASTEL_DN)] + ([("코스닥", C.GRAY_BAR)] if fq else []), fmt=lambda v: _s(v, 2, ""), keep_legend=True), "html"))
@@ -1789,12 +1791,13 @@ def mood_card(r):
     f = (r.get("market") or {}).get("foreign")
     has_f = bool(f and f.get("today") is not None)
     if ht or has_f:
-        ans = ([f"거래 {ht[1]}"] if ht else []) + ([f"외국인 {'순매수' if f['today'] > 0 else '순매도'}"] if has_f else [])
-        ans_html = "".join(f'<span style="display:block;white-space:nowrap;">{_part_row("", a_, NOTE)[2]}</span>' for a_ in ans)   # 답 둘은 두 줄 — 한 줄이면 이름 · 뜻이 눌린다 (360px)
-        lines.append(("row", "거래대금 · 외국인", f'<span style="display:inline-block;text-align:right;">{ans_html}</span>', "유가증권 · 코스닥 · 하루", "gap"))
+        # 묶음 머리 = `거래대금` 하나(답 = 활발 · 평소 수준 · 한산), 외국인은 그 안 서브 줄 (12-01)
+        lines.append(("row", "거래대금", _part_row("", ht[1] if ht else "", NOTE)[2] if ht else "", "유가증권 · 코스닥 · 하루", "gap"))
+        fsub = ("row", "외국인", _part_row("", "순매수" if f["today"] > 0 else "순매도", NOTE)[2], "코스피 · 하루", "small", "bold") if has_f else None
         if ht:
             lines += [x + ("tight",) if x[0] == "row" else x for x in ht[4]]
         if has_f:
+            lines.append(fsub)
             lines.append(("row", "외국인 유가증권", _flow(f["today"], 0, "억"), "", "tight"))   # 날짜는 머리 줄 `하루` 와 리포트 날짜가 말한다
             if f.get("kosdaq_today") is not None:
                 lines.append(("row", "외국인 코스닥", _flow(f["kosdaq_today"], 0, "억"), "", "tight"))
@@ -1810,7 +1813,8 @@ def mood_card(r):
         if rec:
             rec = [rec[0] + ("bold",)] + small(rec[1:])
         if trd:   # 거래대금 · 외국인 — 하루 값 줄 대신 날마다 바뀐 흐름 그래프 둘
-            trd = [trd[0][:3] + ("코스피 · 코스닥 · 하루",) + trd[0][4:]] + kr_trade_charts(r) if kr_trade_charts(r) else trd   # 유가증권 = 코스피(유가증권시장) — 리포트 다른 곳과 같은 말로
+            tc = kr_trade_charts(r, fsub)
+            trd = [trd[0][:3] + ("코스피 · 코스닥 · 하루",) + trd[0][4:] + ("bold",)] + tc if tc else [trd[0] + ("bold",)] + trd[1:]   # 머리 줄 굵게 = 오늘 움직임 · 최근 흐름 · 큰 흐름과 같은 묶음 제목   # 유가증권 = 코스피(유가증권시장) — 리포트 다른 곳과 같은 말로
         g = MS.mood_group(ms)   # [2년 그래프, 머리 줄, 근거 줄…]
         big = [g[1][:4] + ("bold",), first]
         if hi > lo:
