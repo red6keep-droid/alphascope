@@ -7,6 +7,7 @@
 재료: photo_index.json (photo_store.py — 사진마다 분류 cat · 나라 nation · 예비 · 방향 · AI) · ../ref/quick_ref.json (853종목 세부 업종) · categories.py (분류표).
 규칙 = 운영지침 4-6 · 비공개 기획/자료-사진-이어가기.md 4절. 고르는 순서(위에서 먼저 맞는 것 — 틀린 사진보다 사진 없음):
   1 인물  제목에 인물 이름(뒤에 '장남 · 가족' 이면 X)
+  2 한국거래소  한국거래소가 한 일(제목 · 첫 문장 주어) = 한국거래소 건물 사진만, 회사보다 먼저
   2 회사  글 종목 첫째만 — 회사 사진 있음 = 회사 사진만 · 없음 = 세부 업종 분류 사진(공통 먼저) + 이름표 · 그것도 없으면 기업 건물 + 이름표
   3 기관 · 국제 · 시장  제목 낱말(코스피 · 증시 = 시세 화면 · 한국거래소 · 여의도 · AI, 글 방향과 반대 화면 X)
   4 기업 사건 · 실적인데 종목 없음 = 글 업종 사진
@@ -174,6 +175,27 @@ def _board(mk, post):
     return screens + _folder(["나스닥", "월가", "뉴욕증권거래소"])
 
 
+KRX_OTHER = r"가상자산|코인|암호|업비트|빗썸|코빗|뉴욕|도쿄|상하이|홍콩|런던|나스닥|NYSE|美|미국|일본|중국"   # '거래소' 가 한국거래소가 아닌 기사
+
+
+def _krx_actor(post):
+    """한국거래소가 직접 한 일(사이드카 · 서킷브레이커 · 거래 정지 · 상장 · 시장 조치) 기사인가(12-01 사용자).
+    제목에 한국거래소 · 거래소(가상자산 · 외국 거래소 X) 또는 요약 · 본문 첫 문장 주어가 한국거래소('한국거래소에 따르면' 같은 출처 인용 X)."""
+    title = post.get("title") or ""
+    if re.search(r"한국거래소|KRX", title) or (re.search(r"(?<![가-힣])거래소", title) and not re.search(KRX_OTHER, title)):
+        return True
+    for txt in (post.get("summary"), post.get("body")):
+        first = re.split(r"(?<=[.!?。])\s|\n", re.sub(r"[*=]", "", txt or "").strip(), maxsplit=1)[0]
+        if re.search(r"한국거래소(?:\(KRX\))?(?:는|가|은|이)(?![가-힣])", first):
+            return True
+    return False
+
+
+def _krx_building():
+    """한국거래소 건물 사진만(시장 폴더의 여의도 · 시세 화면 · 외국 거래소 사진 X)."""
+    return [p for p in _folder(["한국거래소_·_코스피"], "kr") if re.search(r"한국거래소|KRX|Korea Exchange", p.get("title") or "", re.I)]
+
+
 def pick(post, stocks=()):
     """post = 수집기 글(title · cat · sector · direction · id) · stocks = [(ticker, name, mk)] 글 종목(블로그 목록에 맞은 것).
     → {photo, label: (로고 심볼, 이름) | None, kind, why} 또는 None."""
@@ -201,6 +223,9 @@ def pick(post, stocks=()):
             ph = folders.get(f) or []
             wide = [p for p in ph if p["w"] >= p["h"] * 1.2]   # 인물 = 가로 사진만(세로 사진은 높이 200 띠에서 얼굴이 잘림, 11-28 사용자 젠슨 황)
             return out(wide or ph, "인물", k)
+
+    if not us and _krx_actor(post) and _krx_building():   # 한국거래소가 한 일 = 건물 사진(종목 · 증시 묶음보다 먼저 — 12-01 사이드카 기사에 여의도 사진)
+        return out(_krx_building(), "기관", "한국거래소(건물)", mk="kr")
 
     first = (post.get("stocks") or [None])[0]   # 수집기 글 첫 종목 = 주인공(블로그 목록 밖이어도 둘째로 넘어가지 않는다)
     hit = None
