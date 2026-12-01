@@ -5301,12 +5301,13 @@ body, body * { word-break: normal !important; overflow-wrap: break-word !importa
       })();
 
       /* ============================================================ 종목 페이지 공유 버튼 = 제목 아래 회색 기준 상자 오른쪽
-         본문 첫 줄 [data-report-stamp](dk.report_stamp — `11월 10일 종가 기준 · …`)가 있는 글(미국 · 한국 종목 페이지)만. 제목 줄의 공유 버튼을 그 상자 끝으로 옮긴다 — 누르면 같은 공유 팝업.
+         본문 첫 줄 [data-report-stamp](dk.report_stamp — `11월 10일 종가 기준 · …`)가 있는 고정 페이지(/p/ — 종목 · ETF · 간단 정보)만. 날짜 글(/2026/11/…)은 빼서 목업 주소에서도 종목 목업이 같게 보인다.
+         한국 · 미국 증시 리포트 등 나머지 글은 상자가 있어도 공유 버튼을 제목 줄(폰 = 전체 메뉴 앞)에 둔다. 제목 줄의 공유 버튼을 그 상자 끝으로 옮긴다 — 누르면 같은 공유 팝업.
          상자 높이는 그대로(버튼 31 · 아이콘 19 · 위아래 −6 · 오른쪽 −6, 테마 CSS). 폰 제목 줄의 메뉴 버튼(.post-title-meta 안)은 그 자리에 남는다 */
       (function () {
         'use strict';
         var stamp = document.querySelector('.post-body [data-report-stamp]'), share = document.querySelector('.post-title .title-share');
-        if (!stamp || !share) return;
+        if (!stamp || !share || /^\/\d{4}\/\d{2}\/|\/mock_[^\/]*report[^\/]*$/.test(location.pathname)) return;   /* 날짜 글(증시 리포트) · 리포트 목업 = 제목 줄에 그대로 */
         stamp.appendChild(share);
         stamp.classList.add('has-share');
       })();
