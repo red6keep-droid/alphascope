@@ -344,13 +344,19 @@ if(MODE==='d'){
   else ask((hasM?'좋아요.<br>':S.t+josa(S.t,'이군요','군요')+'!<br>')+'<b>'+S.t+josa(S.t,'은','는')+' 어떻게 될 것 같으세요?</b>');
   var dopts=guess?[[guess,'네, '+DL[guess]],[other,'아니요, '+DL[other]]]:[['up',DL.up],['dn',DL.dn]];
   dopts.forEach(function(o){o[2]='';o[3]=o[0]===S.dir;});
-  if(choice('dir',!!S.dir,S.dir?(dopts.filter(function(o){return o[0]===S.dir;})[0][1]):'',dopts,function(k){S.dir=k;}))return;
+  if(choice('dir',!!S.dir,S.dir?(dopts.filter(function(o){return o[0]===S.dir;})[0][1]):'',dopts,function(k){S.dir=k;if(DAYOK){var k0=(k==='up'?'u':'d'),st0=[3,5,7,10,15,20,30,50],rr0=D.r[S.t],i0=0;while(i0<st0.length-1&&(rr0[k0+st0[i0]+'_'+S.days]===undefined||rr0[k0+st0[i0]+'_'+S.days]>6))i0++;if(PCTOK&&st0.slice(i0,i0+4).indexOf(S.pct)<0)PCTOK=false;}}))return;
   /* 4 기간 → 그때까지 얼마나 */
   var dw=S.dir==='up'?'상승':'하락',dc=S.dir==='up'?'mfx-up':'mfx-dn',sg=S.dir==='dn'?'−':'+';
   ask('<b>'+dw+'이 언제까지 이어질 것 같으세요?</b>');
-  if(choice('days',DAYOK,'<b>'+MON[S.days]+'개월 후('+UNTIL[S.days]+')</b>까지요.',[20,40,60].map(function(d){return [d,MON[d]+'개월 후까지','',DAYOK&&d===S.days];}),function(d){S.days=d;DAYOK=true;}))return;
+  /* 폭 선택지(12-01) — 너무 흔한 폭은 내놓지 않는다: 그 대상 · 방향 · 기간의 지난 10년 기록이 10번 중 PICK_MAX 번 이하인 폭 가운데 낮은 것부터 네 칸.
+     폭 단계 3 · 5 · 7 · 10 · 15 · 20 · 30 · 50%(자료가 네 칸뿐인 묶음은 3 · 5 · 10 · 20). 기간은 1 · 2 · 3개월 고정. */
+  var PICK_MAX=6;
+  function offer(){var k=(S.dir==='up'?'u':'d'),rr=D.r[S.t],st=[3,5,7,10,15,20,30,50].filter(function(p){return rr[k+p+'_'+S.days]!==undefined;});
+   var i=0;while(i<st.length-1&&rr[k+st[i]+'_'+S.days]>PICK_MAX)i++;return st.slice(i,i+4).map(function(p){return [p,rr[k+p+'_'+S.days]];});}
+  function fitPct(){if(PCTOK&&!offer().some(function(o){return o[0]===S.pct;}))PCTOK=false;}   /* 기간 · 방향을 바꿔 고른 폭이 선택지에서 빠지면 폭만 다시 묻는다 */
+  if(choice('days',DAYOK,'<b>'+MON[S.days]+'개월 후('+UNTIL[S.days]+')</b>까지요.',[20,40,60].map(function(d){return [d,MON[d]+'개월 후까지','',DAYOK&&d===S.days];}),function(d){S.days=d;DAYOK=true;fitPct();}))return;
   ask(MON[S.days]+'개월 후까지군요.<br><b>그때까지 얼마나 '+dw+'할 것 같으세요?</b>');
-  if(choice('pct',PCTOK,'<b class="'+dc+'">'+S.pct+'% 이상</b>이요.',[3,5,10,20].map(function(p){var n=D.r[S.t][(S.dir==='up'?'u':'d')+p+'_'+S.days];
+  if(choice('pct',PCTOK,'<b class="'+dc+'">'+S.pct+'% 이상</b>이요.',offer().map(function(o){var p=o[0],n=o[1];
     return [p,'<b class="'+dc+'">'+sg+p+'% 이상</b><small>지난 10년 10번 중 '+n+'번</small>','mfx-opt',PCTOK&&p===S.pct];}),function(p){S.pct=p;PCTOK=true;}))return;
   /* 5 반응 + 이야기 — 과거 기록은 사실로만(앞날의 보장처럼 말하지 않는다) */
   var rn=rate(),rec='지난 10년 동안 <b>10번 중 '+rn+'번</b>',tier=rn>=9?5:rn>=7?4:rn>=4?3:rn>=2?2:1;
@@ -423,6 +429,13 @@ if(MODE==='c'){
 SYMS = {"삼성전자": "005930.KS", "SK하이닉스": "000660.KS", "엔비디아": "NVDA", "테슬라": "TSLA", "애플": "AAPL", "네패스": "033640.KQ", "태웅": "044490.KQ"}
 
 
+# 폭 단계 여덟 칸 과거 기록(build_rates.py) — 없는 대상(ETF 없는 묶음)은 옛 네 칸
+try:
+    WIDE = json.load(open(os.path.join(M.HERE, "rates_wide.json"), encoding="utf-8"))["r"]
+except OSError:
+    WIDE = {}
+
+
 def my_face(g):
     """내 쪽 말풍선 그림 = 내 라벨 단계 캐릭터의 얼굴(장면 그림 cast_n 에서 얼굴만 자른 cast_n_face.png). 자른 그림이 없는 단계는 장면 그림 그대로."""
     f = f"grade/cast_{g + 1}_face.png"
@@ -433,7 +446,7 @@ def page(mode, title, name):
     quick = ["코스피", "S&P 500", "삼성전자", "SK하이닉스", "엔비디아"]
     g = M.GRADE_OF.get(M.ME, 0)   # 내 라벨 단계 → 그 단계 그림(라벨 설명 화면 cast_n) · 이름
     logo = {n: M.dk.name_logo(sym, n, 28) for n, sym in SYMS.items()}
-    data = {"t": [[n, k, alt, how] for n, k, alt, how in M.TARGETS], "r": {n: M.RATES[M.RATE_KEY.get(n, n)] for n, *_ in M.TARGETS}, "m": M.MATS, "q": quick,
+    data = {"t": [[n, k, alt, how] for n, k, alt, how in M.TARGETS], "r": {n: WIDE.get(n) or M.RATES[M.RATE_KEY.get(n, n)] for n, *_ in M.TARGETS}, "m": M.MATS, "q": quick,
             "who": {"q": {"img": "grade/mid_question.webp", "name": "분석이"}, "a": {"img": my_face(g), "name": M.GRADES[g]}},
             "ind": [{"m": x["m"], "name": x["name"].replace(" 업종", ""), "full": x["full"]} for x in M.IND],
             "me": {"img": f"grade/cast_{g + 1}.webp", "label": M.GRADES[g]}, "logo": logo}
@@ -566,12 +579,12 @@ def scene_page():
         return f'<div class="mfx-row me">{me}<div class="col"><div class="mfx-bub">{html}</div></div></div>'
     scenes += [
         ("확정", "넷째 장면 — 기간 먼저, 그때까지 얼마나",
-         "언제까지 이어질지를 먼저 묻고, 답한 기간을 받아 그때까지 얼마나를 묻습니다. 폭마다 지난 10년 기록을 같이 보여 줍니다(점수 말은 대화에 넣지 않음 — 점수는 결과 화면에서).",
+         "언제까지 이어질지를 먼저 묻고, 답한 기간을 받아 그때까지 얼마나를 묻습니다. 폭마다 지난 10년 기록을 같이 보여 줍니다. 너무 흔한 폭은 내놓지 않습니다 — 그 대상 · 기간에서 10번 중 6번 이하였던 폭만, 낮은 것부터 네 칸(대상마다 다름).",
          dir_b + ask("<b>상승이 언제까지 이어질 것 같으세요?</b>") + my("<b>2개월 후(1.30)</b>까지요.")
          + ask("2개월 후까지군요.<br><b>그때까지 얼마나 상승할 것 같으세요?</b>")
          + f'<div class="mfx-row me">{me}<div class="col">' + "".join(
              f'<button type="button" class="mfx-bub mfx-opt"><b class="mfx-up">+{p}% 이상</b><small>지난 10년 10번 중 {n}번</small></button>'
-             for p, n in ((3, 8), (5, 7), (10, 5), (20, 3))) + "</div></div>"),
+             for p, n in ((10, 6), (15, 4), (20, 3), (30, 1))) + "</div></div>"),
     ]
     card5 = ('<div class="mfx-card"><p class="mfx-line">SK하이닉스는 1.30까지 20% 이상 <span class="u">상승</span>할 것 같습니다.</p>'
              '<p class="mfx-past">과거 기록 <b>10번 중 3번</b> — 지난 10년 동안 2개월 안에 그렇게 된 횟수입니다</p>'
