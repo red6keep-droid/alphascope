@@ -161,8 +161,10 @@ def summarize(items, cache_path, lead_cache=None, label="summary", max_items=Non
             print(f"[summary] 첫 문단 실패 — RSS 요약만 : {str(e)[:80]}")
     ok = 0
     size = batch or BATCH
-    for i in range(0, len(need), size):
+    i, again = 0, set()
+    while i < len(need):
         part = need[i:i + size]
+        i += size
         src = {x["item_id"]: (leads.get(x.get("url")) or x.get("snippet") or "")[:SRC_MAX] for x in part}
         payload = {"items": [{"id": x["item_id"], "title": x["title"], "text": src[x["item_id"]]} for x in part]}
         want = {x["item_id"] for x in part}
@@ -171,16 +173,27 @@ def summarize(items, cache_path, lead_cache=None, label="summary", max_items=Non
             rows = (r or {}).get("items") if isinstance(r, dict) else None
             # 탈락은 예외로 — llm_chain.generate_json 은 validate 가 돌려준 값을 답으로 바꿔 쓴다. 문자열을 돌려주던 때(11-11 22:47 UTC)
             # 그 문자열이 답이 되어 res["items"] 에서 'string indices must be integers' 로 요약 전체가 멈췄다 (2026-11-12)
-            if not isinstance(rows, list) or not all(isinstance(x, dict) for x in rows) or {str(x.get("id")) for x in rows} != want:
-                raise ValueError("항목 불일치")
-            if any(not isinstance(x.get("lines"), list) or not all(isinstance(q, (str, dict)) for q in x["lines"]) for x in rows):
-                raise ValueError("줄 형식 불일치")   # 11-11 시험: 줄 태그를 붙인 뒤 모양이 어긋난 답이 한 번 있었다 → 다음 모델로
-            return None
+            if not isinstance(rows, list):
+                raise ValueError(f"항목 불일치 (items 없음: {type(r).__name__})")
+            # 묶음 가운데 맞는 기사만 받는다 — 하나가 빠지거나 겹치거나 id 가 틀려도 묶음 전체를 버리고 다음 모델로 넘기지 않게.
+            # 빠진 기사는 캐시에 없으니 다음 실행에서 다시 요약한다 (gemini-lite `항목 불일치` 11-26 · 12-01, 다시 보내면 재현 안 됨)
+            seen, keep = set(), []
+            for x in rows:
+                k = str(x.get("id")).strip() if isinstance(x, dict) else None
+                if k in want and k not in seen and isinstance(x.get("lines"), list) and all(isinstance(q, (str, dict)) for q in x["lines"]):
+                    seen.add(k)
+                    keep.append({**x, "id": k})
+            if not keep:
+                got = [str(x.get("id"))[:14] if isinstance(x, dict) else type(x).__name__ for x in rows][:5]
+                raise ValueError(f"항목 불일치 (맞는 기사 0 · 보낸 {len(want)} · 받은 id {got})")
+            if len(keep) < len(want):
+                print(f"[summary] 묶음 {len(want)}건 중 {len(keep)}건만 맞음 — 나머지는 다음 실행에서 (받은 id {[str(x.get('id'))[:14] if isinstance(x, dict) else '?' for x in rows][:5]})")
+            return {"items": keep}
 
         try:
             res = pool.generate_json(PROMPT.replace("__ISSUES__", ", ".join(news_store.issue_codes.ISSUES)) + json.dumps(payload, ensure_ascii=False), temperature=0.0, validate=valid)
         except RuntimeError as e:
-            print(f"[summary] 요약 실패 — 남은 {len(need) - i}건은 다음 실행에서 : {str(e)[:120]}")
+            print(f"[summary] 요약 실패 — 남은 {len(need) - i + size}건은 다음 실행에서 : {str(e)[:120]}")
             break
         now = datetime.datetime.now(datetime.timezone.utc).isoformat()
         for row in res["items"]:
@@ -189,10 +202,13 @@ def summarize(items, cache_path, lead_cache=None, label="summary", max_items=Non
             cache[x["item_id"]] = {"lines": lines, "tags": tags, "model": pool.last_model, "at": now, "n_src": len(src[x["item_id"]]), **({"retry": True} if x["item_id"] in redo else {})}
             out[x["item_id"]] = lines
             ok += bool(lines)
+        miss = [y for y in part if y["item_id"] not in {str(r["id"]) for r in res["items"]} and y["item_id"] not in again]
+        again.update(y["item_id"] for y in miss)
+        need += miss   # 묶음에서 빠진 기사는 이번 실행에서 한 번 더 (뒤에 붙여 다음 묶음으로)
         if cache_path:
             _save(cache_path, cache)
-        print(f"[summary] {min(i + size, len(need))}/{len(need)} ({pool.last_model})", flush=True)
-    print(f"[summary] 요약 {ok}/{len(need)} · {usage_line()}" + (f" · 말투 바로잡음 {len(HEDGED)}줄" if HEDGED else ""))
+        print(f"[summary] {min(i, len(need))}/{len(need)} ({pool.last_model})", flush=True)
+    print(f"[summary] 요약 {ok}/{len({x['item_id'] for x in need})} · {usage_line()}" + (f" · 말투 바로잡음 {len(HEDGED)}줄" if HEDGED else ""))
     for ln, hw in HEDGED[:5]:
         print(f"[summary]   {'·'.join(hw)} : {ln}")
     return out
