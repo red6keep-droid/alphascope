@@ -4,6 +4,7 @@
 
 재료(모두 이미 날마다 쌓는 기록 · AI 0 · 새 수집 0):
   card    종목 카드 판정(verdicts — 코드 규칙이 낸 ▲▼, 가장 최근 날)       한국 kr-state · 미국 nvda-state radar/records
+          정식 기록에 없는 종목(간단 종목) = quick-records 의 지금 판정(quick_last.json — 바뀐 날만 쌓는 기록의 종목 · 카드별 마지막 값)
   news    종목 뉴스 방향  한국 = 뉴스 수집기 사건(kr-facts, 종목 코드가 붙은 사건 · 보도 2곳 이상) · 미국 = 공용 분류(news.json, 관련도 2 이상)
   broker  증권사 목표가 변경(한국 broker_tg · 미국 broker 기록)
 규칙: 최근 NEWS_DAYS 일 · 방향이 상승 / 하락인 것만(중립 · 판단 유보는 싣지 않음) · 종목이 MANY 개 넘게 붙은 사건은 시장 사건이라 뺌 · 쪽마다 PER 줄 = 뉴스 · 목표가 최신 EVENTS 줄 먼저 + 카드 판정.
@@ -123,6 +124,19 @@ def where(r):
     return c, (n or "").format(m=lab.split(" ")[0])
 
 
+def quick_now():
+    """간단 종목 지금 판정 — quick-records 브랜치 quick_last.json 을 정식 verdicts 줄 모양으로. 브랜치가 없으면(첫 실행 전) 빈 목록."""
+    h = tip("quick-records")
+    try:
+        q = json.loads(show(h, "quick_last.json")) if h else {}
+    except ValueError:
+        q = {}
+    day = q.get("day") or {}
+    return [{"id": k, "sym": x.get("sym"), "label": x.get("label"), "card": x.get("card"), "state": x["sig"][0], "direction": x["sig"][1],
+             "date": day.get(x.get("source")), "source": x.get("source")}
+            for k, x in (q.get("v") or {}).items() if isinstance(x.get("sig"), list) and day.get(x.get("source"))]
+
+
 def main():
     sys.stdout.reconfigure(encoding="utf-8")
     kr, facts, nv = tip("kr-state"), tip("kr-facts"), tip("nvda-state")
@@ -141,10 +155,13 @@ def main():
 
     # 1) 카드 판정 — 종목마다 가장 최근 날, 방향이 있는 줄만
     market = {}       # 시장 줄(증시 흐름 · 충격 · 밤사이 미국) — 지수 · 업종 대상에도 같이 쓴다
+    quick = quick_now()
+    print(f"  간단 종목 지금 판정 {len(quick)}줄")
     for h, path, key in ((kr, KR_REC, "kr"), (nv, US + "records/verdicts/2026.jsonl", "us")):
         rows = [json.loads(x) for x in show(h, path).splitlines() if x.strip()]
         for name, (code, m) in STOCKS.items():
-            mine = [r for r in rows if m == key and r.get("sym", "").split(".")[0] == code and r.get("direction") in (1, -1) and r.get("label")]
+            pick = lambda rs: [r for r in rs if m == key and (r.get("sym") or "").split(".")[0] == code and r.get("direction") in (1, -1) and r.get("label")]  # noqa: E731
+            mine = pick(rows) or pick(r for r in quick if r["source"] == f"quick-{key}")   # 정식 기록이 없으면 간단 종목 지금 판정
             last = max((r["date"] for r in mine), default="")
             for r in mine:
                 if r["date"] != last:

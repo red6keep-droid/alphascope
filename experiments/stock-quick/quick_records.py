@@ -4,7 +4,8 @@
 읽는 쪽 = 종목 · 카드(id)별 마지막 줄이 지금 판정. 그날 줄이 없으면 '직전과 같음'.
 
     records/verdicts/YYYY-MM.jsonl   stock_records.verdict_rows 와 같은 칸 · source = quick-kr · quick-us (월별 — 지난달 파일은 더 바뀌지 않는다)
-    quick_last.json                  지금 판정 {id: {sig, card, label, sym, name}} · 방송 의견 id {id: 날짜} — 매번 기록 전체를 읽지 않게
+    quick_last.json                  지금 판정 v {id: {sig, card, label, sym, name, source}} · 방송 의견 id picks {id: 날짜} · day {source: 마지막 실행 날짜}
+                                     — 매번 기록 전체를 읽지 않게. 읽는 쪽도 '지금 판정' 은 이 파일 하나로(my-forecast/build_materials.py)
 
 카드가 사라진 날(이번 실행에서 화면을 만든 종목인데 그 카드 판정이 없음) = state · direction 이 null 인 줄 하나(gone: true).
 화면을 못 만든 종목(전날 조각 그대로)은 아무것도 적지 않는다 — 사라짐으로 읽히지 않게.
@@ -39,15 +40,30 @@ def new_bag():
     return {"rows": [], "done": set()}
 
 
-def collect(bag, market, s, items_fn, picks=()):
-    """화면을 만든 종목 하나의 판정 줄을 주머니에. 실패하면 그 종목은 done 에 넣지 않는다(카드가 사라진 것으로 읽히지 않게)."""
+def collect(bag, market, s, items_fn, picks=(), more=None):
+    """화면을 만든 종목 하나의 판정 줄을 주머니에. 실패하면 그 종목은 done 에 넣지 않는다(카드가 사라진 것으로 읽히지 않게).
+    more = {카드 키: 덧붙일 칸} — 화면에 없는 기준을 줄에 같이 적을 때(한국 최근 1년 순위의 비교 묶음)."""
     if bag is None:
         return
     try:
-        bag["rows"] += rows(market, s, items_fn(s), picks)
+        got = rows(market, s, items_fn(s), picks)
+        for r in got:
+            r.update((more or {}).get(r["id"].split("/", 1)[1]) or {})
+        bag["rows"] += got
         bag["done"].add(s["sym"])
     except Exception as e:  # noqa: BLE001
         print(f"::warning::[quick-records] {s.get('sym')} 판정 줄 실패: {e!r}")
+
+
+MOM_GROUP_KR = "코스피 200 · 코스닥 150"
+
+
+def mom_ranks(bars_all, syms, momentum):
+    """한국 최근 1년 순위(12-1 모멘텀) — 정식 화면은 `우리 35종목 안` 이지만 간단 기록은 명단 전체(정식 포함) 안에서 매긴다.
+    화면에는 싣지 않는다(정식 화면 문구와 갈리지 않게) — 기록 줄에 rank · rank_group 으로 비교 묶음을 같이 적는다. {sym: (순위, 전체)}"""
+    m = {s: momentum(bars_all.get(s) or []) for s in syms}
+    ranked = sorted((s for s, v in m.items() if v is not None), key=lambda s: -m[s])
+    return {s: (i, len(ranked)) for i, s in enumerate(ranked, 1)}
 
 
 def _sig(r):
@@ -60,9 +76,9 @@ def load_last(rec_dir):
     try:
         with open(os.path.join(rec_dir, LAST), encoding="utf-8") as f:
             v = json.load(f)
-        return {"v": v.get("v") or {}, "picks": v.get("picks") or {}}
+        return {"v": v.get("v") or {}, "picks": v.get("picks") or {}, "day": v.get("day") or {}}
     except (OSError, ValueError):
-        return {"v": {}, "picks": {}}
+        return {"v": {}, "picks": {}, "day": {}}
 
 
 def keep_changed(all_rows, last, done, date=None):
@@ -85,6 +101,8 @@ def keep_changed(all_rows, last, done, date=None):
         x = v.pop(k)
         out.append({"date": date, "source": x.get("source"), "target": x["sym"], "sym": x["sym"], "name": x.get("name"), "id": k,
                     "card": x.get("card"), "label": x.get("label"), "state": None, "direction": None, "gone": True})
+    for src in {r["source"] for r in all_rows}:   # 지금 판정이 어느 날 실행 기준인지 — 읽는 쪽(전망 시나리오 재료)이 날짜로 쓴다
+        last["day"][src] = date
     cut = (datetime.date.fromisoformat(date) - datetime.timedelta(days=PICK_KEEP_DAYS)).isoformat()
     for k in [k for k, d in pk.items() if str(d) < cut]:
         pk.pop(k)

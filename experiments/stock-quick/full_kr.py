@@ -572,6 +572,7 @@ def build(ref_kr, bars_all, flows, hist_full, det, dart_data, hist_quick, only=N
             if p not in by and len(bars_all.get(p) or []) >= 2 and bars_all[p][-1]["day"] == day and bars_all[p][-2].get("adj"):
                 by[p] = (bars_all[p][-1]["adj"] / bars_all[p][-2]["adj"] - 1) * 100
     out, fails = {}, 0
+    mom = QR.mom_ranks(bars_all, list(ref_kr), analyze_kr.momentum) if records is not None else {}   # 기록 전용 — 화면은 그대로(순위 없음)
     for x in stocks:
         try:
             x["disc"] = disc(x["sym"]) if disc else []
@@ -581,6 +582,8 @@ def build(ref_kr, bars_all, flows, hist_full, det, dart_data, hist_quick, only=N
             fails += 1
             print(f"[quick-kr] {x['sym']} 화면 실패: {e!r}")
             continue
-        QR.collect(records, "kr", x, render_kr.verdict_items, render_kr._picks(x))   # 판정 기록 — 화면과 같은 판정, 바뀐 날만 적는 것은 quick_records.save
+        mr = mom.get(x["sym"])
+        QR.collect(records, "kr", x, lambda y: render_kr.verdict_items(dict(y, mom_rank=mr)), render_kr._picks(x),
+                   more={"momentum": {"rank": list(mr), "rank_group": QR.MOM_GROUP_KR}} if mr else None)   # 판정 기록 — 화면과 같은 판정 + 최근 1년 순위(기록만), 바뀐 날만 적는 것은 quick_records.save
     print(f"[quick-kr] 화면 {len(out)}/{len(quick)} · 실패 {fails}")
     return out
