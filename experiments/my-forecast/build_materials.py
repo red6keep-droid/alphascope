@@ -241,7 +241,7 @@ def main():
         tot = sum(rc.values())
         if tot:
             good = rc.get("strongBuy", 0) + rc.get("buy", 0)
-            add(name, "전문가 의견", "증권사 의견", "", an[code]["as_of"], f'증권사 {tot}곳 가운데 {good}곳이 매수 의견입니다')
+            add(name, "전문가 의견", "증권사 의견", "", an[code]["as_of"], f'증권사 {tot}곳 가운데 {good}곳이 긍정 의견입니다')
         if a.get("pt_mean") and an[code].get("close"):
             gap = round((a["pt_mean"] / an[code]["close"] - 1) * 100)
             add(name, "전문가 의견", "증권사 평균 목표 주가", "", an[code]["as_of"], f'증권사 평균 목표 주가는 지금 주가보다 {abs(gap)}% {"높습니다" if gap >= 0 else "낮습니다"}')
