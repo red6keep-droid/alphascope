@@ -104,6 +104,8 @@ CSS = """<style>
 .mfx-right .mf-chips{justify-content:flex-end;}
 .mfx-blank{margin:0;padding:0 2px;border:0;border-bottom:2px solid #111;background:none;font:inherit;font-weight:700;color:#111;cursor:pointer;}
 .mfx-blank.is-open{background:#FEF2F2;border-bottom-color:#D93025;}
+.mfx-conf{display:flex;align-items:center;gap:4px;margin-top:8px !important;font-size:15px;line-height:22px;color:#333;}
+.mfx-conf i{width:10px;height:10px;border-radius:5px;background:#E2E8F0;}.mfx-conf i.on{background:#111;}.mfx-conf b{margin-left:4px;}
 .mfx-up{color:#D93025;font-weight:700;}.mfx-dn{color:#1A73E8;font-weight:700;}
 .mf-chip.mfx-none{border-style:dashed;color:#6B7280;}
 .mfx-right .mf-find input{text-align:right;}
@@ -244,7 +246,7 @@ if(MODE==='d'){
  function inbox(){var d=el('div','mfx-in');CH.appendChild(d);return d;}
  function askMany(list){var r=el('div','mfx-row'),im=el('img','av');im.src=D.who.q.img;im.alt=D.who.q.name;var c=el('div','col');list.forEach(function(h){var b=el('div','mfx-bub');b.innerHTML=h;c.appendChild(b);});r.appendChild(im);r.appendChild(c);CH.appendChild(r);}
  /* 1걸음 고르기 — 내 캐릭터 쪽 말풍선 안에서: 종류(지수 · 업종 · 종목) → 그 안의 대상 */
- var KIND='',FIND='',PICKED=false,DAYOK=false;   /* FIND = 자료를 찾아볼까요 답(y · n) · PICKED = 자료 고르기 끝 */
+ var KIND='',FIND='',PICKED=false,DAYOK=false,CONF=0;   /* FIND = 자료를 찾아볼까요 답(y · n) · PICKED = 자료 고르기 끝 */
  /* 1걸음(12-01 확정) — 내 말풍선 셋 중 하나를 누름 → 그 종류 안에서 대상 */
  var KO={idx:['요즘 시장을 전망','코스피 · 코스닥 · S&P 500 · 나스닥','<b>어느 시장이요?</b>'],ind:['핫한 분야를 전망','반도체 · 2차전지 · 바이오 …','<b>어떤 분야요?</b>'],stk:['내가 관심을 둔 종목을 전망','삼성전자 · 엔비디아 …','<b>어떤 종목이요?</b>']};
  function optBox(){var r=el('div','mfx-row me'),im=el('img','av');im.src=D.who.a.img;im.alt=D.who.a.name;var c=el('div','col');
@@ -339,11 +341,20 @@ if(MODE==='d'){
   if(STEP===4){var r4=el('div','mfx-row me'),i4=el('img','av');i4.src=D.who.a.img;i4.alt=D.who.a.name;var c4=el('div','col');
    [3,5,10,20].forEach(function(p){var n=D.r[S.t][(S.dir==='up'?'u':'d')+p+'_'+S.days],b=el('button','mfx-bub mfx-opt');b.type='button';
     b.innerHTML='<b class="'+dc+'">'+(S.dir==='dn'?'−':'+')+p+'% 이상</b><small>지난 10년 10번 중 '+n+'번 · 맞히면 <b>'+(10-n)+'점</b></small>';
-    b.addEventListener('click',function(){S.pct=p;next(5);});c4.appendChild(b);});
+    b.addEventListener('click',function(){S.pct=p;CONF=0;next(5);});c4.appendChild(b);});
    r4.appendChild(i4);r4.appendChild(c4);CH.appendChild(r4);return;}
   f=frag();f.appendChild(el('b',dc,S.pct+'% 이상'));f.appendChild(document.createTextNode('이요.'));mine(f,4);
   /* 5 정리 */
-  var rn=rate(),tone=rn>=7?'안전한 대본이네요.':rn>=4?'해 볼 만한 대본이네요.':'과감한 대본이네요!';var c=ask(tone+' 지난 10년 기록으로는 <b>10번 중 '+rn+'번</b> 있던 일이에요.<br>맞히면 <b>'+(10-rn)+'점</b>, 틀려도 깎이지 않아요.');var hc=el('div');c.appendChild(hc);card(hc,1);
+  var rn=rate(),tone=rn>=7?'안전한 대본이네요.':rn>=4?'해 볼 만한 대본이네요.':'과감한 대본이네요!';
+  ask(tone+' 지난 10년 기록으로는 <b>10번 중 '+rn+'번</b> 있던 일이에요.<br>맞히면 <b>'+(10-rn)+'점</b>, 틀려도 깎이지 않아요.<br><b>이 대본, 얼마나 자신 있으세요?</b>');
+  /* 자신감(12-01) — 재미용. 점수 · 판정에는 쓰지 않고 전망 줄에 표시만 */
+  var CL={1:['살짝이요','살짝'],2:['꽤 자신 있어요','꽤'],3:['확신해요!','확신']};
+  if(!CONF){var r5=el('div','mfx-row me'),i5=el('img','av');i5.src=D.who.a.img;i5.alt=D.who.a.name;var c5=el('div','col');
+   [1,2,3].forEach(function(k){var b=el('button','mfx-bub',CL[k][0]);b.type='button';b.addEventListener('click',function(){CONF=k;drawD();window.scrollTo(0,document.body.scrollHeight);});c5.appendChild(b);});
+   r5.appendChild(i5);r5.appendChild(c5);CH.appendChild(r5);return;}
+  myRow(document.createTextNode(CL[CONF][0]),function(){CONF=0;drawD();});
+  var c=ask('좋아요. <b>이 대본으로 등록할까요?</b>');var hc=el('div');c.appendChild(hc);card(hc,1);
+  var cf=el('p','mfx-conf');cf.appendChild(document.createTextNode('자신감 '));for(var k5=1;k5<=3;k5++)cf.appendChild(el('i',k5<=CONF?'on':''));cf.appendChild(el('b','',CL[CONF][1]));hc.querySelector('.mfx-card').insertBefore(cf,hc.querySelector('.mfx-past').nextSibling);
   h=inbox();h.appendChild(sendBtn());};
  KIND='';STEP=1;MAXS=1;drawD();   /* 목업 첫 모습 = 첫 장면에 답한 뒤 고르기 */
 }
@@ -530,6 +541,18 @@ def scene_page():
          + f'<div class="mfx-row me">{me}<div class="col">' + "".join(
              f'<button type="button" class="mfx-bub mfx-opt"><b class="mfx-up">+{p}% 이상</b><small>지난 10년 10번 중 {n}번 · 맞히면 <b>{10 - n}점</b></small></button>'
              for p, n in ((3, 8), (5, 7), (10, 5), (20, 3))) + "</div></div>"),
+    ]
+    card5 = ('<div class="mfx-card"><p class="mfx-line">SK하이닉스는 1.30까지 20% 이상 <span class="u">상승</span>할 것 같습니다.</p>'
+             '<p class="mfx-past">과거 기록 <b>10번 중 3번</b> — 지난 10년 동안 2개월 안에 그렇게 된 횟수입니다</p>'
+             '<p class="mfx-conf">자신감 <i class="on"></i><i class="on"></i><i></i><b>꽤</b></p></div>')
+    scenes += [
+        ("확정", "다섯째 장면 — 대본 평 · 자신감 · 등록",
+         "폭을 고르면 대본 평 한마디와 점수를 알려 주고 자신감을 묻습니다. 자신감은 재미용 표시(점수 · 판정에 쓰지 않음). 답하면 대본 카드와 등록.",
+         my('<b class="mfx-up">20% 이상</b>이요.')
+         + ask("과감한 대본이네요! 지난 10년 기록으로는 <b>10번 중 3번</b> 있던 일이에요.<br>맞히면 <b>7점</b>, 틀려도 깎이지 않아요.<br><b>이 대본, 얼마나 자신 있으세요?</b>")
+         + reply("살짝이요", "꽤 자신 있어요", "확신해요!", on=1)
+         + f'<div class="mfx-row">{q}<div class="col"><div class="mfx-bub">좋아요. <b>이 대본으로 등록할까요?</b></div>{card5}</div></div>'
+         + '<div class="mfx-in"><button type="button" class="mf-send">등록</button></div>'),
     ]
     out([x for x in scenes if x[0] == "확정"], "전망 글쓰기 — 확정된 장면", "확정된 장면들")
 
