@@ -5,6 +5,7 @@
 기존 관심 탭(mock_stock_lists.py)을 그대로 그린 뒤 편집 · 묶음 줄 코드만 바꿔 끼운다.
   - 종목 하나를 여러 그룹에 넣을 수 있다(12-01 사용자). 그룹에 안 넣은 종목은 `전체` 에만 보인다.
   - 편집 모드: 가격 자리에 그 종목의 그룹 이름 칸 → 누르면 `그룹 선택` 창에서 여러 개 체크.
+  - 목록 끝 `편집` 하나로 합침(12-01 사용자): 편집 모드 아래 바 = `전체 삭제 · 그룹 편집 · 완료`.
   - `그룹 편집` 창: 새 그룹 · 이름 바꾸기 · 지우기 · 순서 바꾸기. 그룹을 지워도 종목은 관심 목록에 남는다.
   - 업종 탭 · 스위치 없음(12-01 사용자): 종목을 담으면 그 업종 이름의 그룹이 저절로 생기고 그리로 들어간다. 이름은 바꿀 수 있다.
     이름을 바꾼 업종 그룹에도 같은 업종 종목이 계속 들어간다. 저절로 생긴 그룹은 비면 사라지고, 내가 만든 그룹은 남는다.
@@ -35,6 +36,8 @@ CSS = """<style>
 [data-sl-grp][data-none]{color:#6B7280;}
 [data-sl-grp] span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
 [data-sl-editing] [data-sl-watch] [data-sl-grp]{display:inline-flex;}
+[data-sl-watch] [data-sl-edit]{padding:5px 11px !important;border:1px solid #111 !important;border-radius:8px !important;background:#fff !important;color:#111 !important;font-size:14px !important;line-height:20px !important;font-weight:700 !important;}   /* 편집 = 작은 실행 버튼(가이드라인 10절) */
+[data-sl-bar] .sl-bar-btn{padding:0 6px;white-space:nowrap;}
 .wg-opt{display:flex;align-items:center;gap:10px;width:100%;margin:0;padding:13px 0;border:0;border-top:1px solid #E2E8F0;background:none;font:inherit;font-size:16px;line-height:24px;color:#111;text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent;}
 .wg-opt:first-child{border-top:0;padding-top:0;}
 .wg-opt b{flex:1 1 auto;min-width:0;font-weight:400;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
@@ -79,8 +82,7 @@ function pill(k,t){return '<button class="seg" type="button" data-comp="'+esc(k)
 function comp(){var box=W.querySelector('[data-sl-comp]'),n=rowsEl().length;prune();
  if(cur&&!gname(cur.slice(2)))cur='';
  if(!n){box.innerHTML='';return;}
- box.innerHTML='<div class="wg-head"><button type="button" class="wg-text" data-gedit>그룹 편집</button></div>'+
-  '<div class="seg-row sl-joined cp-pills">'+[pill('','전체')].concat(G.map(function(g){return pill('g:'+g.id,g.n);})).join('')+'</div>';}
+ box.innerHTML='<div class="seg-row sl-joined cp-pills">'+[pill('','전체')].concat(G.map(function(g){return pill('g:'+g.id,g.n);})).join('')+'</div>';}
 /* 편집 모드 그룹 칸 = 첫 그룹 이름 + 나머지 수(`빅테크 +1`) */
 function chip(x){var b=x.querySelector('[data-sl-grp]'),ids=gs(symOf(x));
  if(!b){b=document.createElement('button');b.type='button';b.setAttribute('data-sl-grp','');x.insertBefore(b,x.querySelector('[data-sl-grip]'));}
@@ -95,6 +97,10 @@ function seps(){comp();var vis=rowsEl().filter(function(x){chip(x);var on=shown(
 W.addEventListener('click',function(e){var b=e.target.closest('[data-comp]');if(b){cur=b.getAttribute('data-comp');seps();return;}
  if(e.target.closest('[data-gedit]')){manage();}});
 seps();
+/* 목록 끝 `편집` 하나 → 편집 모드(종목 빼기 · 그룹 칸 · 순서) + 아래 바 `그룹 편집`(그룹 만들기 · 이름 바꾸기 · 지우기 · 순서) */
+(function(){var bar=document.querySelector('[data-sl-bar]'),done=bar&&bar.querySelector('[data-sl-done]');if(!done)return;
+ var b=document.createElement('button');b.type='button';b.className='sl-bar-btn sl-bar-main';b.textContent='그룹 편집';bar.insertBefore(b,done);
+ b.addEventListener('click',function(){manage();});})();
 """
 
 # 그룹 선택 · 그룹 편집 창 — WATCH_JS 맨 끝(닫는 괄호 앞)에 붙인다
