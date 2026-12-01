@@ -1176,7 +1176,16 @@ def _ai_prompt(evs):
             "done: 제목이 말하는 일이 실제로 일어났으면 true. 발언 · 주장 · 논의 · 검토 · 전망 · 임박 · 부인 · 의문문 · 칼럼이면 false.\n"
             f"stage: {g} 사다리 [{lad('종전')}], {b} 사다리 [{lad('확전')}] 에서 그 side 의 번호. done 이 false 면 0(말 단계) 또는 null, "
             "실제로 일어난 일만 그 단계 번호. side 가 '없음'이면 null.\n"
-            '답은 JSON 하나: {"items": [{"i": 번호, "side": "...", "done": true, "stage": 2}, ...]} — 모든 번호를 빠짐없이.\n\n' + lines)
+            "ko: 앞 제목에 한글이 없으면(영어 기사) 한국어 기사 제목으로 옮긴 것(40자 안, 사실만 · 덧붙이지 않기). 한글 제목이면 넣지 않는다.\n"
+            '답은 JSON 하나: {"items": [{"i": 번호, "side": "...", "done": true, "stage": 2, "ko": "..."}, ...]} — 모든 번호를 빠짐없이.\n\n' + lines)
+
+
+HANGUL = re.compile(r"[가-힣]")
+
+
+def _need_ko(e, cache):
+    """한글 없는 제목(구글 뉴스 한국어판에 섞인 영어 기사) 중 번역이 아직 없는 사건 — 2026-12-01 관세 11.28 TIKR 영어 제목이 그대로 보였다."""
+    return not HANGUL.search(e["title"]) and not (cache.get(f'{C["iss"]["id"]}|{e["key"]}') or {}).get("ko")
 
 
 def _ai_validate(n):
@@ -1199,7 +1208,8 @@ def _ai_validate(n):
 def ai_judge(evs, today):
     """최근 2주 사건 중 캐시에 없는 것만, 최신 먼저 AI 로 판정 → 캐시. AI_ON 이 아니면 캐시만 붙인다. 실패하면 그 묶음은 글자 패턴 그대로."""
     cache = _ai_cache()
-    todo = [e for e in sorted(evs, key=lambda e: e["first"], reverse=True) if f'{C["iss"]["id"]}|{e["key"]}' not in cache]
+    todo = [e for e in sorted(evs, key=lambda e: e["first"], reverse=True)
+            if f'{C["iss"]["id"]}|{e["key"]}' not in cache or _need_ko(e, cache)]   # 판정 끝난 영어 제목도 번역만 받으러 한 번 더 (같은 호출 · 판정은 옛것 그대로)
     if AI_ON and todo:
         import llm_chain as LC
         import time
@@ -1221,8 +1231,17 @@ def ai_judge(evs, today):
             _AI["model"][pool.last_model] += 1
             for x in val["items"]:
                 e = part[int(x["i"])]
-                cache[f'{C["iss"]["id"]}|{e["key"]}'] = {"side": x["side"], "done": bool(x.get("done")), "stage": x.get("stage"),
-                                                       "day": e["first"].astimezone(KST).date().isoformat(), "model": pool.last_model}
+                ck = f'{C["iss"]["id"]}|{e["key"]}'
+                ko = str(x.get("ko") or "").strip()
+                ko = ko if not HANGUL.search(e["title"]) and HANGUL.search(ko) else ""   # 한글 제목엔 번역 안 붙임 · 번역에 한글이 없으면 버림(다음 날 다시)
+                if ck in cache:   # 이미 판정된 사건 = 번역만 더한다 — 판정이 날마다 흔들리지 않게
+                    if ko:
+                        cache[ck]["ko"] = ko
+                    continue
+                cache[ck] = {"side": x["side"], "done": bool(x.get("done")), "stage": x.get("stage"),
+                             "day": e["first"].astimezone(KST).date().isoformat(), "model": pool.last_model}
+                if ko:
+                    cache[ck]["ko"] = ko
         old = (today - dt.timedelta(days=30)).isoformat()
         for k2 in [k2 for k2, v in cache.items() if v.get("day", "") < old]:   # 30일 지난 판정은 지운다
             del cache[k2]
@@ -1241,6 +1260,8 @@ def _ai_apply(evs):
         if a:
             e["side"], e["talk"] = inv[a["side"]], not a["done"]
             e["ai_stage"] = None if a["stage"] is None or e["side"] == "방향 미정" else int(a["stage"])
+            if a.get("ko") and not HANGUL.search(e["title"]):
+                e["title"] = a["ko"]   # 영어 기사 제목 → AI 가 옮긴 한국어 제목 (진행 막대 아래 줄 · 사건 목록 · 팝업 모두)
             n += 1
     return n
 
