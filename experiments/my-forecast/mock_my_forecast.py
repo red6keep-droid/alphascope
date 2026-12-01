@@ -113,6 +113,8 @@ CSS = """<style>""" + GRADE_ICON_CSS + """
 .mf-when{margin:2px 0 0;font-family:var(--num);font-size:14px;line-height:20px;color:#6B7280;}
 .mf-past{position:relative;margin:8px 0 0;font-size:14px;line-height:20px;color:#333;}
 .mf-past b{font-family:var(--num);}
+.mf-conf{display:flex;align-items:center;gap:4px;margin:6px 0 0;font-size:14px;line-height:20px;color:#333;}
+.mf-conf i{width:9px;height:9px;border-radius:5px;background:#E2E8F0;}.mf-conf i.on{background:#111;}.mf-conf b{margin-left:4px;}
 .mf-lab{margin:8px 0 0;}
 .mf-why{margin:8px 0 0;font-size:15px;line-height:23px;color:#6B7280;display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden;}
 .mf-why.is-full{display:block;-webkit-line-clamp:unset;color:#333;font-size:16px;line-height:26px;}
@@ -321,8 +323,18 @@ def row(f, i, tag="li", full=False, rare=0, common=0, link=True, small=0):
             + title_line(f)
             + f'<div class="mf-when">{until}까지 ({MONTH[days]}개월)</div>'
             + f'<div class="mf-past">과거 기록 <b>10번 중 {n}번</b>{dk.tip(past_tip(f, n))}</div>'
+            + (conf_line(i) if full else "")
             + label(n, st, rare, common)
             + f'<div class="mf-why{" is-full" if full else ""}">{esc(why)}</div></{tag}>')
+
+
+CONF_NAME = {1: "살짝", 2: "꽤", 3: "확신"}
+
+
+def conf_line(i):
+    """자신감(전망 글쓰기 마지막 질문, 재미용 — 점수 · 판정에 안 씀). 전망을 연 화면에서만 보인다."""
+    c = (i % 3) + 1 if i else 3
+    return ('<div class="mf-conf">자신감 ' + "".join(f'<i class="{"on" if k <= c else ""}"></i>' for k in (1, 2, 3)) + f'<b>{CONF_NAME[c]}</b></div>')
 
 
 def mini(f):
@@ -459,8 +471,8 @@ def write_page():
         '<div class="mf-w-lab">상승입니까, 하락입니까?</div><div class="mf-dirs" data-g="dir">'
         '<button class="mf-chip" type="button" data-dir="up" aria-pressed="true">▲ 상승</button>'
         '<button class="mf-chip" type="button" data-dir="dn" aria-pressed="false">▼ 하락</button></div>'
-        f'<div class="mf-w-lab">얼마나 움직이겠습니까?</div><div class="mf-chips mf-pcts" data-g="pct">{pcts}</div>'
         f'<div class="mf-w-lab">언제까지입니까?</div><div class="mf-chips" data-g="days">{days}</div>'
+        f'<div class="mf-w-lab">그때까지 얼마나 움직이겠습니까?</div><div class="mf-chips mf-pcts" data-g="pct">{pcts}</div>'
         '<div class="mf-result" hidden><p class="mf-sum"></p><p style="position:relative;">과거 기록 <b data-n></b>' + dk.tip("·").replace('data-tip="·"', 'data-tip="" data-ptip') + '</p></div>'
         '<div class="mf-w-lab">왜 그렇게 생각하십니까?</div><div class="mf-mats" hidden></div><div class="mf-w-sub" hidden data-gh>고른 근거</div><ul class="mf-got"></ul><div class="mf-w-sub" hidden data-th>직접 적기</div><textarea placeholder="생각한 이유를 적어 주십시오"></textarea>'
         '<button class="mf-send" type="button" disabled>등록</button>'

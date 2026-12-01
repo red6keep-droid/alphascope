@@ -246,7 +246,7 @@ if(MODE==='d'){
  function inbox(){var d=el('div','mfx-in');CH.appendChild(d);return d;}
  function askMany(list){var r=el('div','mfx-row'),im=el('img','av');im.src=D.who.q.img;im.alt=D.who.q.name;var c=el('div','col');list.forEach(function(h){var b=el('div','mfx-bub');b.innerHTML=h;c.appendChild(b);});r.appendChild(im);r.appendChild(c);CH.appendChild(r);}
  /* 1걸음 고르기 — 내 캐릭터 쪽 말풍선 안에서: 종류(지수 · 업종 · 종목) → 그 안의 대상 */
- var KIND='',FIND='',PICKED=false,DAYOK=false,CONF=0,KEEP=false;   /* FIND = 자료를 찾아볼까요 답(y · n) · PICKED = 자료 고르기 끝 */
+ var KIND='',FIND='',PICKED=false,DAYOK=false,CONF=0,KEEP=false,REG=false;   /* FIND = 자료를 찾아볼까요 답(y · n) · PICKED = 자료 고르기 끝 */
  /* 1걸음(12-01 확정) — 내 말풍선 셋 중 하나를 누름 → 그 종류 안에서 대상 */
  var KO={idx:['요즘 시장을 전망','코스피 · 코스닥 · S&P 500 · 나스닥','<b>어느 시장이요?</b>'],ind:['핫한 분야를 전망','반도체 · 2차전지 · 바이오 …','<b>어떤 분야요?</b>'],stk:['내가 관심을 둔 종목을 전망','삼성전자 · 엔비디아 …','<b>어떤 종목이요?</b>']};
  function optBox(){var r=el('div','mfx-row me'),im=el('img','av');im.src=D.who.a.img;im.alt=D.who.a.name;var c=el('div','col');
@@ -362,13 +362,18 @@ if(MODE==='d'){
   /* 자신감(12-01) — 재미용. 점수 · 판정에는 쓰지 않고 전망 줄에 표시만 */
   var CL={1:['살짝이요','살짝'],2:['꽤 자신 있어요','꽤'],3:['확신해요!','확신']};
   if(!CONF){var r5=el('div','mfx-row me'),i5=el('img','av');i5.src=D.who.a.img;i5.alt=D.who.a.name;var c5=el('div','col');
-   [1,2,3].forEach(function(k){var b=el('button','mfx-bub',CL[k][0]);b.type='button';b.addEventListener('click',function(){CONF=k;drawD();window.scrollTo(0,document.body.scrollHeight);});c5.appendChild(b);});
+   [1,2,3].forEach(function(k){var b=el('button','mfx-bub',CL[k][0]);b.type='button';b.addEventListener('click',function(){CONF=k;REG=false;drawD();window.scrollTo(0,document.body.scrollHeight);});c5.appendChild(b);});
    r5.appendChild(i5);r5.appendChild(c5);CH.appendChild(r5);return;}
-  myRow(document.createTextNode(CL[CONF][0]),function(){CONF=0;drawD();});
+  myRow(document.createTextNode(CL[CONF][0]),function(){CONF=0;REG=false;drawD();});
   var g3=tier<=2?0:tier===3?1:2,RC=[['그래도 과감하게 적어 본 게 멋져요.','쉽지 않은 시나리오에 꽤 자신 있으시군요. 기대할게요.','확신까지! 결과가 정말 궁금해지네요.'],['솔직해서 좋아요. 동전은 던져 봐야 아니까요.','좋아요, 지켜볼게요.','동전 던지기에서 확신이라, 뭔가 보신 게 있군요.'],['자주 있던 일인데 살짝이라니, 신중하시네요.','좋아요, 지켜볼게요.','그럴 만해요. 과거에도 자주 있던 일이니까요.']];
   var c=ask(RC[g3][CONF-1]+'<br><b>이 시나리오로 등록할까요?</b>');var hc=el('div');c.appendChild(hc);card(hc,1);
   var cf=el('p','mfx-conf');cf.appendChild(document.createTextNode('자신감 '));for(var k5=1;k5<=3;k5++)cf.appendChild(el('i',k5<=CONF?'on':''));cf.appendChild(el('b','',CL[CONF][1]));hc.querySelector('.mfx-card').insertBefore(cf,hc.querySelector('.mfx-past').nextSibling);
-  h=inbox();h.appendChild(sendBtn());};
+  if(!REG){h=inbox();var rb=el('button','mf-send','등록');rb.type='button';rb.addEventListener('click',function(){REG=true;drawD();window.scrollTo(0,document.body.scrollHeight);});h.appendChild(rb);return;}
+  myRow(document.createTextNode('네, 등록할게요'),function(){});
+  ask('등록했어요! <b>'+UNTIL[S.days]+'</b>에 결과를 알려 드릴게요.<br>그날까지 저도 같이 지켜볼게요.');
+  var re2=el('div','mfx-row me'),ie=el('img','av');ie.src=D.who.a.img;ie.alt=D.who.a.name;var ce=el('div','col');
+  [['내 기록 보러 갈게요',function(){location.href='mock_myfc_mine.html';}],['하나 더 써 볼게요',function(){KIND='';NAT='';FIND='';PICKED=false;DAYOK=false;CONF=0;KEEP=false;REG=false;S.t='';S.dir='';S.txt='';TA.value='';S.ch=[];SIDE={};STEP=1;MAXS=1;drawD();window.scrollTo(0,0);}]].forEach(function(o){var b=el('button','mfx-bub',o[0]);b.type='button';b.addEventListener('click',o[1]);ce.appendChild(b);});
+  re2.appendChild(ie);re2.appendChild(ce);CH.appendChild(re2);};
  KIND='';STEP=1;MAXS=1;drawD();   /* 목업 첫 모습 = 첫 장면에 답한 뒤 고르기 */
 }
 /* ── B 한 번에 한 질문 ── */
@@ -583,6 +588,12 @@ def scene_page():
          + reply("살짝이요", "꽤 자신 있어요", "확신해요!", on=2)
          + f'<div class="mfx-row">{q}<div class="col"><div class="mfx-bub">확신까지! 결과가 정말 궁금해지네요.<br><b>이 시나리오로 등록할까요?</b></div>{card5}</div></div>'
          + '<div class="mfx-in"><button type="button" class="mf-send">등록</button></div>'),
+    ]
+    scenes += [
+        ("확정", "일곱째 장면 — 등록한 뒤",
+         "등록을 누르면 대화 안에서 마지막 한마디를 하고, 내 말풍선 둘로 다음 길을 고릅니다. 점수 말은 하지 않습니다.",
+         my("네, 등록할게요") + ask("등록했어요! <b>1.30</b>에 결과를 알려 드릴게요.<br>그날까지 저도 같이 지켜볼게요.")
+         + reply("내 기록 보러 갈게요", "하나 더 써 볼게요", on=-1)),
     ]
     out([x for x in scenes if x[0] == "확정"], "전망 글쓰기 — 확정된 장면", "확정된 장면들")
 
