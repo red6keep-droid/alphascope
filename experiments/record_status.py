@@ -35,6 +35,7 @@ REGISTRY = [
     ("한국 종목 · 시장 판정", "종목 · 시장 상태", "kr-state", r"/data/records/verdicts/\d{4}(-\d{2})?\.jsonl$", "line"),
     ("한국 종목 의견 요약 — 그날 보여 준 신호 · 목표가 · 방송 의견", "종목", "kr-state", r"/data/records/opinion/\d{4}-\d{2}\.jsonl$", "line"),   # 2026-11-27
     ("한국 이익 예상", "종목", "kr-state", r"/est_history\.json$", "keys"),
+    ("간단 종목 카드 판정 — 바뀐 날만 (한국 · 미국)", "종목", "quick-records", r"^records/verdicts/\d{4}-\d{2}\.jsonl$", "line"),   # 2026-12-01 — 마지막 날 = 마지막으로 바뀐 날
     ("방송 이슈 분류", "이슈", "media-state", r"/records/(issues|verdicts)/\d{4}(-\d{2})?\.jsonl$", "line"),
     ("인물 발언 분류", "이슈", "radar-state", r"/records/(issues|verdicts)/\d{4}(-\d{2})?\.jsonl$", "line"),
     ("한국 기사 사건별 사실 (날짜 파일)", "이슈", "kr-facts", r"^kr/facts/(\d{4}-\d{2}-\d{2})\.json$", "name"),

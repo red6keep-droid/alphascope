@@ -124,6 +124,7 @@ BRANCHES = [
     # 비공개 상태 저장소의 기록 브랜치 — 워크플로가 --state-heads 로 넘긴다
     ("한국 기사 사실", "kr-facts", 30), ("Newfact 뉴스 기록", "news-posts", 30), ("뉴스 분류 기록", "news-records", 30),
     ("캐릭터 댓글", "characters-state", 30),
+    ("간단 종목 판정", "quick-records", 30),   # 바뀐 판정만 커밋 — 평일 하루 두 번 실행이라 30시간(주말 +48) 안에 늘 바뀐 줄이 있다
 ]
 
 

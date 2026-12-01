@@ -36,7 +36,7 @@ jobs:
           git remote add state git@github.com:red6keep-droid/alphascope-state.git
           echo "{" > state_heads.json
           first=1
-          for b in report-state nvda-state kr-state radar-state media-state comment-state trump-state kr-facts news-posts news-records characters-state; do
+          for b in report-state nvda-state kr-state radar-state media-state comment-state trump-state kr-facts news-posts news-records characters-state quick-records; do
             if git fetch -q --depth=1 --filter=blob:none state "$b:refs/st/$b" 2>/dev/null; then
               t=$(git log -1 --format=%cI "refs/st/$b")
               [ $first = 1 ] || echo "," >> state_heads.json
