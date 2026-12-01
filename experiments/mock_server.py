@@ -118,7 +118,6 @@ PLAN = [   # (기능 이름, 남은 일 — 한 줄, 파일 패턴 "폴더/파�
     ("검색 고침 확인 (ETF · 고정 페이지 · 강좌 · 지수 즉답 · 한국 왜 · 날짜 — 예시 줄을 누르면 검색 창이 열림)", "테마 붙여넣기 → 블로그 검색 창에서 같은 검색어로 확인 (비공개 기획/사이트-개선-방안.md 6-15)", ["site-search/mock_search_check.html"]),
     ("검색 `왜 떨어졌어` · 질문하기", "질문하기 버튼 꺼 둠 — 켤지 사용자 결정", ["site-search/mock_why_demo*"]),
     ("댓글 실제 화면 시험 (board.js — 글 끝 카드 · 댓글 보기 · 글 화면 · 쓰기 · 프로필, 실제 자료 · 가짜 API)", "12-01 확정 — 디자인은 댓글 보기 화면 묶음 기준, 이 시험 페이지는 board.js 고칠 때 확인용으로 둠 → 테마에 불러오는 줄", ["comments-board/board_test.html"], "확정"),
-    ("개인정보처리방침 — 새 댓글 판 · 문의 페이지 (Cloudflare 저장 · 별명 · 좋아요 · 신고 · 제재 기록 · 탈퇴 · 관심 종목)", "목업 확인 → 지울 때 고치기 전 내용도 지우기(답 대기) · 제재 기록은 운영하는 동안 보관(11-30 확정) → 모두에게 여는 날 PRIVACY_BOARD = True 로 발행 (기획 댓글-토론방-기획.md 남은 일)", ["site-pages/mock_privacy-board.html", "site-pages/mock_contact.html"]),
 ]
 PLAN_NOMOCK = [   # 목업 파일이 이 PC 에 없는 발행 예정 기능 — 줄만 보인다
 ]
@@ -153,6 +152,7 @@ LIVE = [
     ("이용약관 (/p/terms.html) · 개인정보처리방침 다시 쓴 초안 — 12-01 확정", ["site-pages/mock_terms.html", "site-pages/mock_privacy-v2.html"]),   # 이용약관 발행 공개 3ae62ec5 · 방침 초안은 댓글 공개 때 발행
     ("푸터 · 전체 메뉴 이용약관 링크 — 12-01 확정", ["site-pages/mock_footer_links.html"]),   # 테마 코드 공개 d8c8514f · 테마 붙여넣기 남음
     ("회원 탈퇴 (프로필 설정 맨 아래 → 탈퇴 화면) — 12-01 확정", ["comments/mock_comments_leave.html"]),   # board.js 공개 1dfe5e8a · 댓글 서버 2fd44e67
+    ("개인정보처리방침 — 새 댓글 판 — 12-01 확정", ["site-pages/mock_privacy-board.html"]),   # 모두에게 여는 날 PRIVACY_BOARD = True 로 발행 · 문의 페이지는 위 안내 페이지 묶음
     ("디자인 기준표 (그래프 · 팝업 · 아이콘)", ["design-samples/*"]),
     ("운영 현황 (관리자)", ["ops-dashboard/*"]),
 ]
