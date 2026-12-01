@@ -4,8 +4,10 @@
 
 기존 관심 탭(mock_stock_lists.py)을 그대로 그린 뒤 편집 · 묶음 줄 코드만 바꿔 끼운다.
   - 종목 하나를 여러 그룹에 넣을 수 있다(12-01 사용자). 그룹에 안 넣은 종목은 `전체` 에만 보인다.
-  - 편집 모드: 가격 자리에 그 종목의 그룹 이름 칸 → 누르면 `그룹 선택` 창에서 여러 개 체크.
-  - 목록 끝 `편집` 하나로 합침(12-01 사용자): 편집 모드 아래 바 = `전체 삭제 · 그룹 편집 · 완료`.
+  - 고른 종목 → `그룹에 넣기` → `그룹 선택` 창에서 여러 개 체크(고른 종목 모두에 적용).
+  - 목록 끝 `편집` 하나로 합침(12-01 사용자).
+  - 편집 모드 = 골라서 실행(12-01 사용자 — 끌기는 손가락으로 힘들다 · 옮길 땐 삭제 · 그룹 칸이 필요 없다 · 그룹 칸이 무슨 뜻인지 모르겠다):
+    줄을 누르면 체크 → 아래 바 `맨 위 · 위로 · 아래로 · 맨 아래` / `그룹에 넣기 · 삭제 · 완료`. 줄의 − · 그룹 칸 · ≡ 는 없앤다. 맨 위 줄 = `전체 선택` · `그룹 편집`.
   - `그룹 편집` 창: 새 그룹 · 이름 바꾸기 · 지우기 · 순서 바꾸기. 그룹을 지워도 종목은 관심 목록에 남는다.
   - 업종 탭 · 스위치 없음(12-01 사용자): 종목을 담으면 그 업종 이름의 그룹이 저절로 생기고 그리로 들어간다. 이름은 바꿀 수 있다.
     이름을 바꾼 업종 그룹에도 같은 업종 종목이 계속 들어간다. 저절로 생긴 그룹은 비면 사라지고, 내가 만든 그룹은 남는다.
@@ -32,12 +34,24 @@ CSS = """<style>
 .wg-head .mkt-tabs{margin:0;}
 .wg-text{margin:0 0 0 auto;padding:7px 0 7px 12px;border:0;background:none;font:inherit;font-size:15px;line-height:22px;color:#6B7280;cursor:pointer;white-space:nowrap;-webkit-tap-highlight-color:transparent;}
 .wg-make{display:inline-flex;align-items:center;gap:8px;margin:0;padding:6px 0;border:0;background:none;font:inherit;font-size:15px;line-height:22px;font-weight:700;color:#111;cursor:pointer;}
-[data-sl-grp]{display:none;flex:none;align-self:center;align-items:center;gap:4px;max-width:132px;height:32px;margin:0 4px 0 8px;padding:0 8px 0 10px;border:1px solid #CBD5E1;border-radius:6px;box-sizing:border-box;background:#fff;font:inherit;font-size:14px;line-height:20px;color:#111;cursor:pointer;-webkit-tap-highlight-color:transparent;}
-[data-sl-grp][data-none]{color:#6B7280;}
-[data-sl-grp] span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
-[data-sl-editing] [data-sl-watch] [data-sl-grp]{display:inline-flex;}
+[data-sl-ck]{display:none;flex:none;align-self:center;width:24px;height:24px;margin:0 12px 0 0;border:1.5px solid #CBD5E1;border-radius:6px;box-sizing:border-box;background:#fff;align-items:center;justify-content:center;}
+[data-sl-ck] svg{display:none;}
+[data-sel] [data-sl-ck]{background:#111;border-color:#111;}[data-sel] [data-sl-ck] svg{display:block;}
+body[data-sl-editing] [data-sl-watch] [data-sl-ck]{display:inline-flex;}
+body[data-sl-editing] [data-sl-watch] [data-sl-rm],body[data-sl-editing] [data-sl-watch] [data-sl-grip]{display:none !important;}   /* 줄의 − · ≡ 없앰 */
+body[data-sl-editing] [data-sl-watch] [data-sl-price]{display:flex !important;}   /* 자리가 남아 가격은 그대로 */
+body[data-sl-editing] [data-sl-watch] [data-row-link]{cursor:pointer;}
+.wg-top{display:none;align-items:center;justify-content:space-between;gap:12px;margin:0 0 4px;padding:0 0 0 6px;}
+body[data-sl-editing] .wg-top{display:flex;}
+.wg-all{display:inline-flex;align-items:center;margin:0;padding:8px 0;border:0;background:none;font:inherit;font-size:15px;line-height:22px;color:#111;cursor:pointer;-webkit-tap-highlight-color:transparent;}
+.wg-all [data-sl-ck]{display:inline-flex;margin-right:10px;}
+.wg-all[aria-checked="true"] [data-sl-ck]{background:#111;border-color:#111;}.wg-all[aria-checked="true"] [data-sl-ck] svg{display:block;}
+[data-sl-bar]{flex-direction:column;gap:8px !important;}
+.wg-brow{display:flex;gap:8px;}
+.wg-act{flex:1 1 0;min-width:0;height:44px;display:inline-flex;align-items:center;justify-content:center;gap:4px;padding:0 4px;border:1px solid #CBD5E1;border-radius:8px;box-sizing:border-box;background:#fff;font:inherit;font-size:14px;line-height:20px;color:#333;white-space:nowrap;cursor:pointer;-webkit-tap-highlight-color:transparent;}
+.wg-act[disabled]{opacity:.4;cursor:default;}
+.wg-brow .sl-bar-btn{height:44px;}
 [data-sl-watch] [data-sl-edit]{padding:5px 11px !important;border:1px solid #111 !important;border-radius:8px !important;background:#fff !important;color:#111 !important;font-size:14px !important;line-height:20px !important;font-weight:700 !important;}   /* 편집 = 작은 실행 버튼(가이드라인 10절) */
-[data-sl-bar] .sl-bar-btn{padding:0 6px;white-space:nowrap;}
 .wg-opt{display:flex;align-items:center;gap:10px;width:100%;margin:0;padding:13px 0;border:0;border-top:1px solid #E2E8F0;background:none;font:inherit;font-size:16px;line-height:24px;color:#111;text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent;}
 .wg-opt:first-child{border-top:0;padding-top:0;}
 .wg-opt b{flex:1 1 auto;min-width:0;font-weight:400;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
@@ -82,25 +96,46 @@ function pill(k,t){return '<button class="seg" type="button" data-comp="'+esc(k)
 function comp(){var box=W.querySelector('[data-sl-comp]'),n=rowsEl().length;prune();
  if(cur&&!gname(cur.slice(2)))cur='';
  if(!n){box.innerHTML='';return;}
- box.innerHTML='<div class="seg-row sl-joined cp-pills">'+[pill('','전체')].concat(G.map(function(g){return pill('g:'+g.id,g.n);})).join('')+'</div>';}
-/* 편집 모드 그룹 칸 = 첫 그룹 이름 + 나머지 수(`빅테크 +1`) */
-function chip(x){var b=x.querySelector('[data-sl-grp]'),ids=gs(symOf(x));
- if(!b){b=document.createElement('button');b.type='button';b.setAttribute('data-sl-grp','');x.insertBefore(b,x.querySelector('[data-sl-grip]'));}
- if(ids.length)b.removeAttribute('data-none');else b.setAttribute('data-none','');
- b.setAttribute('aria-label','그룹 바꾸기');
- b.innerHTML='<span>'+esc(ids.length?gname(ids[0]):'그룹 없음')+'</span>'+(ids.length>1?'<span style="flex:none;color:#6B7280;">+'+(ids.length-1)+'</span>':'')+
-  '<svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true" style="flex:none;"><path d="M2.5 4.5 6 8l3.5-3.5" fill="none" stroke="#6B7280" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';}
+ box.innerHTML='<div class="wg-top"><button type="button" class="wg-all" role="checkbox" aria-checked="false" data-wg-all><span data-sl-ck>'+CKS+'</span><span>전체 선택</span></button>'+
+  '<button type="button" class="wg-ren" data-gedit>그룹 편집</button></div>'+
+  '<div class="seg-row sl-joined cp-pills">'+[pill('','전체')].concat(G.map(function(g){return pill('g:'+g.id,g.n);})).join('')+'</div>';}
+/* 편집 모드 = 줄을 눌러 고르고(체크) 아래 바 버튼으로 실행 */
+var CKS='<svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M3 8.5l3.2 3.2L13 5" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+function chip(x){if(x.querySelector('[data-sl-ck]'))return;var c=document.createElement('span');c.setAttribute('data-sl-ck','');c.innerHTML=CKS;x.insertBefore(c,x.firstChild);}
+function sel(){return rowsEl().filter(function(x){return x.hasAttribute('data-sel')&&x.style.display!=='none';});}
+function vis(){return rowsEl().filter(function(x){return x.style.display!=='none';});}
+function bar(){var n=sel().length,v=vis().length,a=W.querySelector('.wg-all');
+ document.querySelectorAll('[data-wg-act]').forEach(function(b){b.disabled=!n;});
+ if(a){a.setAttribute('aria-checked',!!n&&n===v);a.querySelector('span:last-child').textContent=n?n+'개 선택':'전체 선택';}}
+function tog(x){if(x.hasAttribute('data-sel'))x.removeAttribute('data-sel');else x.setAttribute('data-sel','');bar();}
+function clearSel(){rowsEl().forEach(function(x){x.removeAttribute('data-sel');});bar();}
+function shift(k){var s=sel(),v=vis();if(!s.length)return;
+ if(k==='top'){var f=v[0];s.forEach(function(x){if(x!==f)L.insertBefore(x,f);else f=x.nextSibling;});}
+ else if(k==='end'){s.forEach(function(x){L.appendChild(x);});}
+ else if(k==='up'){s.forEach(function(x){var i=v.indexOf(x),pv=v[i-1];if(pv&&!pv.hasAttribute('data-sel')){L.insertBefore(x,pv);v[i-1]=x;v[i]=pv;}});}
+ else{s.slice().reverse().forEach(function(x){var i=v.indexOf(x),nx=v[i+1];if(nx&&!nx.hasAttribute('data-sel')){L.insertBefore(nx,x);v[i+1]=x;v[i]=nx;}});}
+ seps();s[k==='end'||k==='down'?s.length-1:0].scrollIntoView({block:'nearest'});}
 function shown(x){return !cur||inG(symOf(x),cur.slice(2));}
 function seps(){comp();var vis=rowsEl().filter(function(x){chip(x);var on=shown(x);x.style.display=on?'flex':'none';return on;});
  vis.forEach(function(x,i){x.style.borderTop=i?'1px solid #E2E8F0':'0';x.style.paddingTop=(i?C.pad:C.top)+'px';});var n=rowsEl().length;
- L.parentNode.hidden=!n;W.querySelector('[data-sl-has]').hidden=!n;W.querySelector('[data-sl-empty]').hidden=!!n;if(!n)edit(false);}
-W.addEventListener('click',function(e){var b=e.target.closest('[data-comp]');if(b){cur=b.getAttribute('data-comp');seps();return;}
+ L.parentNode.hidden=!n;W.querySelector('[data-sl-has]').hidden=!n;W.querySelector('[data-sl-empty]').hidden=!!n;if(!n)edit(false);bar();}
+W.addEventListener('click',function(e){var b=e.target.closest('[data-comp]');if(b){cur=b.getAttribute('data-comp');rowsEl().forEach(function(x){x.removeAttribute('data-sel');});seps();return;}
+ if(e.target.closest('[data-wg-all]')){var v=vis(),all=sel().length===v.length;v.forEach(function(x){if(all)x.removeAttribute('data-sel');else x.setAttribute('data-sel','');});bar();return;}
  if(e.target.closest('[data-gedit]')){manage();}});
 seps();
-/* 목록 끝 `편집` 하나 → 편집 모드(종목 빼기 · 그룹 칸 · 순서) + 아래 바 `그룹 편집`(그룹 만들기 · 이름 바꾸기 · 지우기 · 순서) */
-(function(){var bar=document.querySelector('[data-sl-bar]'),done=bar&&bar.querySelector('[data-sl-done]');if(!done)return;
- var b=document.createElement('button');b.type='button';b.className='sl-bar-btn sl-bar-main';b.textContent='그룹 편집';bar.insertBefore(b,done);
- b.addEventListener('click',function(){manage();});})();
+/* 아래 바 두 줄 — 옮기기 넷 / 그룹에 넣기 · 삭제 · 완료. 고른 종목이 없으면 완료만 눌린다 */
+(function(){var B=document.querySelector('[data-sl-bar]');if(!B)return;
+ function ic(d){return '<svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true" style="flex:none;"><path d="'+d+'" fill="none" stroke="#333" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';}
+ function act(k,t,d){return '<button type="button" class="wg-act" data-wg-act="'+k+'" disabled>'+(d?ic(d):'')+t+'</button>';}
+ B.innerHTML='<div class="wg-brow">'+act('top','맨 위','M3 2.5h10M8 14V6M4.5 9 8 5.5 11.5 9')+act('up','위로','M8 13.5v-10M4 7.5l4-4 4 4')+
+   act('down','아래로','M8 2.5v10M4 8.5l4 4 4-4')+act('end','맨 아래','M3 13.5h10M8 2v8M4.5 7 8 10.5 11.5 7')+'</div>'+
+  '<div class="wg-brow">'+act('group','그룹에 넣기','')+act('del','삭제','')+
+   '<button type="button" data-sl-clear hidden></button><button type="button" data-sl-done class="sl-bar-btn sl-bar-main">완료</button></div>';
+ B.addEventListener('click',function(e){var b=e.target.closest('[data-wg-act]');if(!b||b.disabled)return;var k=b.getAttribute('data-wg-act'),s=sel();
+  if(k==='group'){move(s.map(symOf));return;}
+  if(k==='del'){if(s.length>1&&s.length===rowsEl().length){B.querySelector('[data-sl-clear]').click();return;}
+   s.map(symOf).forEach(drop);toast(s.length>1?s.length+'종목을 관심 종목에서 뺐습니다':'관심 종목에서 뺐습니다');return;}
+  shift(k);});})();
 """
 
 # 그룹 선택 · 그룹 편집 창 — WATCH_JS 맨 끝(닫는 괄호 앞)에 붙인다
@@ -110,18 +145,19 @@ function mkGroup(name){name=String(name||'').trim();if(!name){return null;}
  if(G.length>=X0.gmax){toast('그룹은 '+X0.gmax+'개까지 만들 수 있습니다');return null;}
  var g={id:'g'+Date.now(),n:name.slice(0,X0.nmax)};G.push(g);return g;}
 function newBox(ph){return '<div class="wg-new"><input type="text" maxlength="'+X0.nmax+'" placeholder="'+ph+'" autocomplete="off" enterkeyhint="done"><button type="button" data-mk>추가</button></div>';}
-/* 편집 모드에서 그룹 칸을 누름 = 그룹 선택(여러 개 체크, 누를 때마다 바로 반영) */
-function move(sym){var r=BY[sym],o=pop('그룹 선택','','sl-short'),bd=o.querySelector('.sl-pop-body');
- var CK='<svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M3 8.5l3.2 3.2L13 5" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
- function draw(){bd.innerHTML='<p style="margin:0 0 12px;font-size:15px;line-height:22px;color:#6B7280;">'+esc(r?r.n:sym)+'</p><div role="group">'+
-   G.map(function(g){var on=inG(sym,g.id);return '<button type="button" class="wg-opt" role="checkbox" data-g="'+g.id+'" aria-checked="'+on+'"><span class="wg-box">'+(on?CK:'')+'</span><b>'+esc(g.n)+'</b><i>'+gcount(g.id)+'</i></button>';}).join('')+
+/* 고른 종목 → 그룹에 넣기 = 그룹 선택(여러 개 체크, 누를 때마다 고른 종목 모두에 반영) */
+function move(syms){if(!syms.length)return;var r=BY[syms[0]],o=pop('그룹 선택','','sl-short'),bd=o.querySelector('.sl-pop-body');
+ var who=esc(r?r.n:syms[0])+(syms.length>1?' 외 '+(syms.length-1)+'종목':'');
+ function allIn(id){return syms.every(function(s){return inG(s,id);});}
+ function draw(){bd.innerHTML='<p style="margin:0 0 12px;font-size:15px;line-height:22px;color:#6B7280;">'+who+'</p><div role="group">'+
+   G.map(function(g){var on=allIn(g.id);return '<button type="button" class="wg-opt" role="checkbox" data-g="'+g.id+'" aria-checked="'+on+'"><span class="wg-box">'+(on?CKS:'')+'</span><b>'+esc(g.n)+'</b><i>'+gcount(g.id)+'</i></button>';}).join('')+
    '</div><div style="margin:14px 0 0;">'+newBox('새 그룹 이름')+'</div><button type="button" class="sl-bar-btn sl-bar-main wg-done" data-ok>완료</button>';}
+ function put(id,on){syms.forEach(function(s){var a=gs(s).filter(function(x){return x!==id;});if(on)a.push(id);if(a.length)GM[s]=a;else delete GM[s];});}
  draw();
  bd.addEventListener('click',function(e){var b=e.target.closest('[data-g]');
-  if(b){var k=b.getAttribute('data-g'),a=gs(sym);if(a.indexOf(k)>=0)a=a.filter(function(x){return x!==k;});else a.push(k);
-   if(a.length)GM[sym]=a;else delete GM[sym];draw();seps();return;}
-  if(e.target.closest('[data-mk]')){var g=mkGroup(bd.querySelector('.wg-new input').value);if(g){GM[sym]=gs(sym).concat([g.id]);draw();seps();}return;}
-  if(e.target.closest('[data-ok]'))o.close();});
+  if(b){var k=b.getAttribute('data-g');put(k,!allIn(k));draw();return;}
+  if(e.target.closest('[data-mk]')){var g=mkGroup(bd.querySelector('.wg-new input').value);if(g){put(g.id,true);draw();}return;}
+  if(e.target.closest('[data-ok]')){o.close();seps();}});
  bd.addEventListener('keydown',function(e){if(e.key==='Enter'&&e.target.matches('.wg-new input'))bd.querySelector('[data-mk]').click();});}
 /* 그룹 편집 = 새 그룹 · 이름 바꾸기 · 지우기 · 순서 */
 function manage(){var o=pop('그룹 편집','','sl-top-pop'),bd=o.querySelector('.sl-pop-body');
@@ -151,7 +187,9 @@ function manage(){var o=pop('그룹 편집','','sl-top-pop'),bd=o.querySelector(
   function up(){ln.classList.remove('sl-drag');g.removeEventListener('pointermove',mv);g.removeEventListener('pointerup',up);g.removeEventListener('pointercancel',up);sync();}
   g.addEventListener('pointermove',mv);g.addEventListener('pointerup',up);g.addEventListener('pointercancel',up);});}
 if(/[?&]open=edit/.test(location.search))edit(true);
-if(/[?&]open=move/.test(location.search)){edit(true);move('NVDA');}
+if(/[?&]open=pick/.test(location.search)){edit(true);rowsEl().slice(0,5).forEach(function(x,i){if(i===0||i===3)tog(x);});}
+var DO=/[?&]do=(top|up|down|end)/.exec(location.search);if(DO)shift(DO[1]);   /* 확인용: ?open=pick&do=end */
+if(/[?&]open=move/.test(location.search)){edit(true);tog(rowsEl()[0]);tog(rowsEl()[3]);move(sel().map(symOf));}
 if(/[?&]open=manage/.test(location.search))manage();
 """
 
@@ -168,9 +206,10 @@ def patch(js):
     # 그룹을 보고 있을 때 담으면 그 그룹으로
     swap("if(r.m===C.m){L.insertAdjacentHTML", "if(r.m===C.m){autoAdd(s);L.insertAdjacentHTML")
     swap("function drop(s){", "function drop(s){delete GM[s];")
-    # 편집 모드에서 그룹 칸 누르기
-    swap("var x=t.closest('[data-sl-rm]');if(x){", "var gb=t.closest('[data-sl-list] [data-sl-grp]');if(gb){e.preventDefault();e.stopPropagation();move(gb.closest('[data-sym]').getAttribute('data-sym'));return;}"
+    # 편집 모드에서 줄 누르기 = 고르기
+    swap("var x=t.closest('[data-sl-rm]');if(x){", "var rw=body.hasAttribute('data-sl-editing')&&t.closest('[data-sl-list] [data-row-link]');if(rw){e.preventDefault();e.stopPropagation();tog(rw);return;}"
          "var x=t.closest('[data-sl-list] [data-sl-rm]');if(x){")
+    swap("function edit(on){", "function edit(on){if(!on)clearSel();")
     swap("})();</script>", TAIL_JS + "})();</script>")
     cfg = {"groups": GROUPS, "of": GROUP_OF, "rename": RENAME, "gmax": GROUP_MAX, "nmax": NAME_MAX}
     head = "var X0=" + json.dumps(cfg, ensure_ascii=False) + ";\n"
