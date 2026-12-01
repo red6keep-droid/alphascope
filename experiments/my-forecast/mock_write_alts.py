@@ -173,7 +173,7 @@ function matsUI(host,onchange){host.innerHTML='';var m=D.m[S.t];if(!m)return fal
 /* A 근거 찾기 창 — ① 상승 근거 · 하락 근거 고름 ② 분류 칸 ③ 카드(그 쪽 재료 + 방향 없는 사실). 방향 없는 사실은 고른 쪽의 근거로 붙는다 */
 function cardsUI(host,onchange){host.innerHTML='';var all=D.m[S.t];if(!all)return false;
  var g=el('div','mf-dirs');[['up','▲ 상승 근거'],['dn','▼ 하락 근거']].forEach(function(x){var b=el('button','mf-chip',x[1]);b.type='button';b.dataset.dir=x[0];b.setAttribute('aria-pressed',FS===x[0]);
-  b.addEventListener('click',function(){FS=x[0];CAT=0;cardsUI(host,onchange);});g.appendChild(b);});host.appendChild(g);if(!FS)return true;
+  b.addEventListener('click',function(){FS=x[0];CAT=0;cardsUI(host,onchange);});g.appendChild(b);});if(!window.__lockSide)host.appendChild(g);if(!FS)return true;
  var m=[];all.forEach(function(c){var rows=[];c.i.forEach(function(it){it.l.forEach(function(x){if(!x.s||x.s===FS)rows.push([it,x]);});});if(rows.length)m.push({c:c.c,rows:rows});});
  if(CAT>=m.length)CAT=0;
  var chips=el('div','mf-chips mfx-gap');m.forEach(function(c,ci){var b=el('button','mf-chip',c.c);b.type='button';b.setAttribute('aria-pressed',ci===CAT);b.addEventListener('click',function(){CAT=ci;cardsUI(host,onchange);});chips.appendChild(b);});host.appendChild(chips);
@@ -296,14 +296,16 @@ if(MODE==='d'){
   /* 2 자료를 찾아볼지 먼저 묻고(12-01 확정) → 이야기 */
   var hasM=!!D.m[S.t],kun=S.t+josa(S.t,'이군요','군요')+'!<br>';
   function myRow(node,fn){var r=el('div','mfx-row me'),im=el('img','av');im.src=D.who.a.img;im.alt=D.who.a.name;var c=el('div','col'),b=el('div','mfx-bub');b.appendChild(node);c.appendChild(b);b.addEventListener('click',fn);r.appendChild(im);r.appendChild(c);CH.appendChild(r);}
-  if(hasM){ask(kun+'<b>요즘 '+S.t+'에 있었던 일을 찾아볼까요?</b>');
+  var FL={up:'<span class="mfx-up">▲ 상승</span> 자료를 찾아 주세요',dn:'<span class="mfx-dn">▼ 하락</span> 자료를 찾아 주세요',n:'괜찮아요, 바로 쓸게요'};
+  function htm(h){var sp=el('span');sp.innerHTML=h;return sp;}
+  if(hasM){ask(S.t+'에 관심이 많으셨군요!<br><b>제가 관련 자료를 찾아볼까요?</b>');
    if(STEP===2&&!FIND){var rf=el('div','mfx-row me'),imf=el('img','av');imf.src=D.who.a.img;imf.alt=D.who.a.name;var cf=el('div','col');
-    [['y','네, 찾아 주세요'],['n','괜찮아요, 바로 쓸게요']].forEach(function(o){var b=el('button','mfx-bub',o[1]);b.type='button';b.addEventListener('click',function(){FIND=o[0];PICKED=false;if(o[0]==='n'){S.ch=[];SIDE={};}drawD();window.scrollTo(0,document.body.scrollHeight);});cf.appendChild(b);});
+    ['up','dn','n'].forEach(function(k){var b=el('button','mfx-bub');b.innerHTML=FL[k];b.type='button';b.addEventListener('click',function(){FIND=k;PICKED=false;S.ch=[];SIDE={};drawD();window.scrollTo(0,document.body.scrollHeight);});cf.appendChild(b);});
     rf.appendChild(imf);rf.appendChild(cf);CH.appendChild(rf);return;}
-   myRow(document.createTextNode(FIND==='y'?'네, 찾아 주세요':'괜찮아요, 바로 쓸게요'),function(){FIND='';PICKED=false;STEP=2;drawD();});
-   if(FIND==='y'){ask('찾아 왔어요.<br><b>눈에 띄는 걸 골라 보세요.</b>');
+   myRow(htm(FL[FIND]),function(){FIND='';PICKED=false;STEP=2;drawD();});
+   if(FIND!=='n'){ask((FIND==='up'?'<span class="mfx-up">상승</span>':'<span class="mfx-dn">하락</span>')+' 쪽 자료를 찾아 왔어요.<br><b>눈에 띄는 걸 골라 보세요.</b>');
     if(STEP===2&&!PICKED){h=inbox();var ab=el('button','mfx-att-btn');ab.type='button';ab.innerHTML='<svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M16.5 9.6l-6.2 6.2a4 4 0 0 1-5.7-5.7l6.6-6.6a2.7 2.7 0 0 1 3.8 3.8l-6.5 6.5a1.3 1.3 0 0 1-1.9-1.9l6-6"/></svg><span>찾아 온 자료 보기</span>';h.appendChild(ab);
-     ab.addEventListener('click',function(){PT.textContent=S.t+' 자료';FS='';CAT=0;cardsUI(PH,function(){});POP.hidden=false;document.documentElement.style.overflow='hidden';});
+     ab.addEventListener('click',function(){PT.textContent=S.t+(FIND==='up'?' 상승':' 하락')+' 자료';FS=FIND;window.__lockSide=true;CAT=0;cardsUI(PH,function(){});POP.hidden=false;document.documentElement.style.overflow='hidden';});
      HG=el('div');h.appendChild(HG);var ok2=el('button','mf-send','골랐어요');ok2.type='button';h.appendChild(ok2);
      var re=function(){attUI(HG,re);ok2.hidden=!S.ch.length;};re();HG.__re=re;
      ok2.addEventListener('click',function(){if(S.ch.length){PICKED=true;drawD();window.scrollTo(0,document.body.scrollHeight);}});return;}
@@ -462,11 +464,11 @@ def scene_page():
     see_btn = f'<div class="mfx-in"><button type="button" class="mfx-att-btn">{clip}<span>찾아 온 자료 보기</span></button></div>'
     write_box = f'<div class="mfx-in"><div class="mfx-ta">{txt}</div><button type="button" class="mf-send">보내기</button></div>'
     scenes += [
-        ("확정", "둘째 장면 — 자료를 찾아볼지 먼저 묻기",
-         "종목을 고르면 바로 ‘찾아볼까요?’라고 묻습니다. 네 = 자료를 골라 붙인 뒤 이야기 쓰기, 아니요 = 바로 이야기 쓰기.",
-         chose + ask("SK하이닉스군요!<br><b>요즘 SK하이닉스에 있었던 일을 찾아볼까요?</b>")
-         + reply("네, 찾아 주세요", "괜찮아요, 바로 쓸게요", on=0)
-         + ask("찾아 왔어요.<br><b>눈에 띄는 걸 골라 보세요.</b>") + see_btn
+        ("확정", "둘째 장면 — 상승 자료 · 하락 자료 중에 찾기",
+         "대상을 고르면 관련 자료를 찾아볼지 묻고, 내 말풍선에서 상승 자료 · 하락 자료 · 바로 쓰기를 고릅니다. 고른 쪽 자료만 창에 나옵니다.",
+         chose + ask("SK하이닉스에 관심이 많으셨군요!<br><b>제가 관련 자료를 찾아볼까요?</b>")
+         + reply('<span class="mfx-up">▲ 상승</span> 자료를 찾아 주세요', '<span class="mfx-dn">▼ 하락</span> 자료를 찾아 주세요', "괜찮아요, 바로 쓸게요", on=0)
+         + ask('<span class="mfx-up">상승</span> 쪽 자료를 찾아 왔어요.<br><b>눈에 띄는 걸 골라 보세요.</b>') + see_btn
          + f'<div class="mfx-row me">{me}<div class="col"><div class="mfx-bub">이게 눈에 띄네요.{att_in}</div></div></div>'
          + ask("좋아요.<br><b>그럼 앞으로 어떤 이야기가 펼쳐질까요?</b>") + write_box),
     ]
