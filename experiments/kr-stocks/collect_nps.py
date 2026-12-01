@@ -9,6 +9,9 @@
 - 연간 PDF 줄 = `번호 종목명 평가액(억원) 자산군 내 비중 지분율` — 이름만(nps_holdings 가 우리 종목 이름 · 정식 이름으로 찾는다).
 - 처음(nps.json 이 비었을 때)은 지난 공시를 BACKFILL_YEARS 년치 받는다. 요청 사이 GAP 초. AI 0.
 - 결과 = data/nps.json (kr 상태 저장소에 같이 보관) + feed_log 두 줄(운영 대시보드 `주기 자료는 제때 받았나?`).
+- 2026-12-01 집 IP 로 옮김: GitHub 실행기에서 게시판 접속이 끊김(11-30 · 12-01 연속, 집 Mac 은 200).
+  home-ip.yml(14:30 KST)이 HOME_SOURCE_ADDRESS · NPS_PATH=experiments/home-ip/data/nps.json 으로 돌리고,
+  한국 종목 실행은 그 파일을 data/nps.json 으로 복사만 한다(없을 때만 직접 받기).
 """
 
 import datetime
@@ -33,7 +36,7 @@ UA = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML,
 GAP = 2.0
 CHECK_DAYS = 7
 BACKFILL_YEARS = 3
-PATH = os.path.join(HERE, "data", "nps.json")
+PATH = os.environ.get("NPS_PATH") or os.path.join(HERE, "data", "nps.json")
 FEED_Q, FEED_Y = "국민연금 대량보유 내역", "국민연금 국내주식 투자 현황"
 T_Q = re.compile(r"주식 대량보유 내역\((\d{4})\.\s*(\d)분기\)")
 T_Y = re.compile(r"국내주식 종목별 투자 현황\((\d{4})년 말\)")
@@ -41,13 +44,26 @@ ROW_Q = re.compile(r"^\d+\s+(\d{6})\s+(.+?)\s+(\d{4}-\d{2}-\d{2})\s+([\d.]+)\s*$
 ROW_Y = re.compile(r"^\d+\s+(.+?)\s+([\d,]+)\s+([\d.]+)%\s+([\d.]+)%\s*$")
 
 _last = [0.0]
+_s = [None]
+
+
+def _session():
+    """HOME_SOURCE_ADDRESS(VPN 주소)가 있으면 집 IP 로, 없으면 바로 (home_ip.py)."""
+    if _s[0] is None:
+        if os.environ.get("HOME_SOURCE_ADDRESS", "").strip():
+            import home_ip
+            _s[0] = home_ip.session()
+            print("[nps] 집 IP(VPN)로 받음")
+        else:
+            _s[0] = requests.Session()
+    return _s[0]
 
 
 def _get(url, method="GET", data=None):
     wait = GAP - (time.time() - _last[0])
     if wait > 0:
         time.sleep(wait)
-    r = requests.request(method, url, data=data, headers={"User-Agent": UA}, timeout=40)
+    r = _session().request(method, url, data=data, headers={"User-Agent": UA}, timeout=40)
     _last[0] = time.time()
     r.raise_for_status()
     return r

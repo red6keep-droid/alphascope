@@ -4,7 +4,8 @@
   - 미래에셋 TIGER 상품 페이지 · 구성 JSON   바로 403 · 집 200
   - 마이클 버리 substack RSS                 바로 403 · 집 200
   - 비즈니스포스트 RSS                       바로 약 85% 403(CloudFront, 실행기 IP 마다 다름) · 집 200
-  (국민연금 공시는 바로도 200 — 11-16 실패는 일시적, 집 IP 에 넣지 않는다)
+  - 국민연금 공시 게시판(fund.nps.or.kr)            11-17 엔 바로도 200 → 11-30 · 12-01 바로 접속 끊김 · 집 200 (2026-12-01 추가,
+    주 1회 · 받기는 kr-stocks/collect_nps.py 가 HOME_SOURCE_ADDRESS 로 — home-ip.yml 의 국민연금 단계)
 
 흐름: 하루 한 번 14:30 KST `.github/workflows/home-ip.yml` 이 VPN 을 열어 이 곳들만 받아 비공개 상태 저장소
 `homeip-state` 브랜치(experiments/home-ip/data/)에 둔다 → 한국 종목(16:10) · 인물 발언(08:00) 실행은 그 파일만 읽는다.

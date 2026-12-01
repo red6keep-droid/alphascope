@@ -7,7 +7,8 @@ name: Home IP fetch
 # 유튜브 수집(red9keep/News-sub collect.yml)이 같은 공유기 VPN 을 쓴다. 공유기 L2TP 는 동시 접속을 못 버틴다(같은 시험: 둘째 접속이 곧 끊김).
 # 저장소가 달라 concurrency 그룹으로 줄 세울 수 없으므로 ① 유튜브 수집이 없는 14:30 KST 에 걸고(그쪽 회차: 07:30~11:57 · 17:00~20:50 · 21:20~07:55)
 # ② (옛) VPN 을 열기 전에 News-sub 실행을 기다렸다 → 2026-11-23 계정을 나눠(VPN_USER_NEWFACT) 기다리지 않는다.
-# 집 IP 로 가는 요청은 home_ip.py 에 적힌 곳만(국민연금 · 야후 · DART · 구글 뉴스는 넣지 않는다 — 유튜브 수집 IP 차단 위험).
+# 집 IP 로 가는 요청은 home_ip.py 에 적힌 곳만(야후 · DART · 구글 뉴스는 넣지 않는다 — 유튜브 수집 IP 차단 위험).
+# 국민연금 공시는 2026-12-01 부터 여기서 받는다(주 1회 · 게시판 2쪽 + 새 공시 PDF 만 — GitHub 주소로 접속이 끊김).
 # 정시는 Cloudflare Worker(infra/cron-trigger KST_JOBS 14:30)가 건다. 아래 cron 은 예비 — 오늘 이미 받았으면 건너뛴다.
 on:
   schedule:
@@ -77,7 +78,7 @@ jobs:
 
       - name: Install
         if: steps.load.outputs.done != 'true'
-        run: pip install -q requests
+        run: pip install -q requests 'pypdf>=5.0,<8'
 
       - name: 집 공유기 VPN 연결
         id: vpn
@@ -105,6 +106,25 @@ jobs:
             python experiments/home-ip/fetch_home_ip.py
             TZ=Asia/Seoul date +%F > "$HOMEIP_DIR/last_run.txt"   # 받은 날 — 내용이 같아도 커밋이 생겨 예비 cron 이 다시 안 돈다
           fi
+
+      # 국민연금 공시(주 1회) — GitHub 실행기에서 게시판 접속이 끊겨(11-30 · 12-01) 집 IP 로 (2026-12-01).
+      # 결과 nps.json 은 homeip-state 에 → 한국 종목 실행(15:50)이 data/nps.json 으로 복사. 여기 처음이면 kr-state 의 것을 이어 받는다(3년치 다시 받지 않게)
+      - name: 국민연금 공시 (집 IP, 주 1회)
+        if: always() && steps.vpn.outputs.ok == 'true' && steps.load.outputs.done != 'true'
+        continue-on-error: true
+        timeout-minutes: 10
+        env:
+          HOME_SOURCE_ADDRESS: ${{ steps.vpn.outputs.ip }}
+          NPS_PATH: ${{ env.HOMEIP_DIR }}/nps.json
+          SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
+          PYTHONUNBUFFERED: '1'
+        run: |
+          if [ ! -f "$NPS_PATH" ]; then
+            git fetch -q state kr-state:refs/remotes/state/kr-state 2>/dev/null \
+              && git show refs/remotes/state/kr-state:experiments/kr-stocks/data/nps.json > "$NPS_PATH" 2>/dev/null \
+              && echo "kr-state 의 nps.json 이어 받음" || { rm -f "$NPS_PATH"; echo "kr-state 에 nps.json 없음 — 처음부터"; }
+          fi
+          python experiments/kr-stocks/collect_nps.py
 
       # 한국 휴장일 자동 대조 (2026-11-30) — 거래소 달력(한국투자증권 국내휴장일조회) vs 공용 장 달력, 앞으로 두 달.
       # 임시공휴일은 1~3주 전 공지 → 주 1회(월요일 · 사람이 손으로 돌릴 때)면 미리 잡힌다. 어긋나면 Slack 운영 알림. 실패해도 잡은 그대로.
