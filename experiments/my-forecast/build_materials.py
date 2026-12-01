@@ -96,6 +96,25 @@ def say(r):
     return None
 
 
+# 시장 대상(지수 · 업종)의 `요즘 일어난 일`에 올릴 사건 = 시장 전체 일(이 분야)만 — 개별 회사 일(기업 사건 · 실적)이 섞이지 않게
+MACRO = {"RATES_FED", "INFLATION", "GROWTH_JOBS", "TARIFF_TRADE", "GEOPOLITICS", "OIL_ENERGY", "FISCAL_POLITICS", "CREDIT_BANKS", "MARKET_STRUCTURE", "FX_GLOBAL"}
+RECAP = __import__("re").compile(r"달러로 (하락|상승|마감)|주가 (상승|하락|급등|급락)$")   # 주가가 얼마로 끝났다는 기사는 근거가 아니라 결과
+HOT = {"TARIFF": "관세", "EXPORT": "반도체 수출 규제", "IRAN": "이란", "NVDA_CEO": "엔비디아 CEO"}
+NV = "experiments/nvda-report/output/state/"
+
+
+def best_line(e, name=""):
+    """사건의 사실 줄 가운데 사건 이름(· 종목 이름)과 낱말이 가장 많이 겹치는 줄. 하나도 안 겹치면 사건 이름만(안 맞는 문장을 내놓지 않는다)."""
+    words = [w for w in e["event"].replace(",", " ").replace("·", " ").split() if len(w) >= 2] + ([name] if name else [])
+    best, top = "", 0
+    for f in e.get("facts") or []:
+        line = (f.get("line") or "").split(' "')[0].strip()
+        n = sum(1 for w in words if w[:3] in line)
+        if n > top:
+            best, top = line, n
+    return best if top >= 2 else e["event"]      # 낱말 하나만 겹친 줄(`의회`)은 다른 이야기일 수 있다
+
+
 def where(r):
     key, lab = r["id"].split("/", 1)[1], r["label"]
     if key.startswith("biz_work"):
@@ -158,21 +177,103 @@ def main():
         raw = show(facts, f"kr/facts/{d.isoformat()}.json")
         for run in (json.loads(raw)["facts"] if raw else []):
             for e in run["events"]:
-                st_, line = e.get("stocks") or [], ((e.get("facts") or [{}])[0].get("line") or "").split(' "')[0]
-                if (e.get("outletCount") or 0) < 2 or not line:
+                st_ = e.get("stocks") or []
+                if (e.get("outletCount") or 0) < 2:
                     continue
-                if not st_ and d == today:
-                    ev_market.append((e.get("outletCount"), e["event"], d.isoformat(), line))
+                if not st_ and d == today and e.get("cat") in MACRO:
+                    ev_market.append((e.get("outletCount"), e["event"], d.isoformat(), best_line(e)))
                 for name, (code, m) in STOCKS.items():
                     if any(x.get("code") == code or x.get("name") == name for x in st_) and (len(st_) == 1 or name in e["event"]):
-                        ev_stock.setdefault(name, []).append((e["event"], d.isoformat(), line))
+                        ev_stock.setdefault(name, []).append((e["event"], d.isoformat(), best_line(e, name)))
         d -= datetime.timedelta(days=1)
     ev_market = [x[1:] for x in sorted(ev_market, reverse=True)[:MARKET_EVENTS]]
+    # 3-2) 미국 큰 흐름 자리 · 시장 뉴스(데일리가 고른 것, 시장 전체 범위) — 세부 이름 = 분야 이름(금리 · 연준 …)
+    rs = tip("report-state")
+    us_extra, us_market_news = [], []
+    D = "experiments/daily-report/output/state/records/"
+    vr = [json.loads(x) for x in show(rs, D + "verdicts/2026.jsonl").splitlines() if x.strip()]
+    ms = next((r for r in reversed(vr) if r.get("id") == "market_state:us"), None)
+    if ms and ms.get("from_peak") is not None:
+        us_extra.append(("큰 흐름", "", ms["as_of"], f'S&P 500은 가장 높았던 때({md(ms["peak_day"])})보다 {abs(round(ms["from_peak"]))}% 아래에 있습니다'))
+    ir = [json.loads(x) for x in show(rs, D + "issues/2026.jsonl").splitlines() if x.strip()]
+    last = max((r["date"] for r in ir), default="")
+    for r in ir:
+        if r["date"] == last and r.get("scope") == "market" and r.get("issue") in MACRO and r.get("title_ko"):
+            us_market_news.append((r["theme"], "", r["as_of"], r["title_ko"]))
+    # 3-3) 미국 종목 뉴스(정식 종목 분류 기록) — 관련도 3 · 의견 글 아님 · 최근 NEWS_DAYS 일, 세부 이름 = 사실 문장
+    us_news = {}
+    for mon in sorted({since[:7], today.isoformat()[:7]}):
+        for x in show(nv, f"{NV}radar/records/issues/{mon}.jsonl").splitlines():
+            a = json.loads(x)
+            dd = str(a.get("published_at", ""))[:10]
+            if dd < since or a.get("opinion") or not a.get("fact") or RECAP.search(a["fact"]):
+                continue
+            for sc in a.get("scores") or []:
+                for name, (code, m) in STOCKS.items():
+                    if m == "us" and sc.get("ticker") == code and (sc.get("relevance") or 0) >= 3:
+                        us_news.setdefault(name, {})[a["fact"]] = (dd, a.get("title_ko") or a["fact"])
+    # 3-4) Hot Issue 단계(방향 없는 사실) · 소송 · 애널리스트 · 인물 발언 · 한국 잠정 실적
+    hot = []
+    for k, nm in HOT.items():
+        rows = show(nv, f"{NV}records/issues/{k}.jsonl").splitlines()
+        r = json.loads(rows[-1]) if rows else {}
+        if r.get("state"):
+            hot.append((f"{nm} 이슈", "", r["day"], f'{nm} 이슈는 지금 `{r["state"]}` 상태입니다. 최근 이틀 뉴스 {r["n48"]}건(평소 {round(r["base48"])}건)'))
+    court = {}
+    for c in json.loads(show(nv, NV + "radar/court.json") or "{}").values():
+        if c.get("status") != "settled":
+            court[c["sym"]] = court.get(c["sym"], 0) + 1
+    an = {}
+    for r in [json.loads(x) for x in show(nv, US + "records/verdicts/2026.jsonl").splitlines() if "/analysts" in x]:
+        an[r["sym"]] = r
+    try:
+        people = {x["name"]: x for x in json.loads(show(tip("radar-state"), "experiments/people-radar/output/state/people_mentions.json"))["summary"]["stocks"]}
+    except (ValueError, KeyError):
+        people = {}
+    prelim = json.loads(show(kr, "experiments/kr-stocks/data/dart_prelim.json") or "{}")
+    for name, (code, m) in STOCKS.items():
+        for fact, (dd, title) in sorted(us_news.get(name, {}).items(), key=lambda x: x[1][0], reverse=True)[:3]:
+            add(name, "요즘 일어난 일", fact, "", dd, title)
+        if court.get(code):
+            add(name, "요즘 일어난 일", "주주 소송", "", today.isoformat(), f'주주들이 낸 소송 {court[code]}건이 진행 중입니다')
+        a = (an.get(code) or {}).get("value") or {}
+        rc = a.get("rating_counts") or {}
+        tot = sum(rc.values())
+        if tot:
+            good = rc.get("strongBuy", 0) + rc.get("buy", 0)
+            add(name, "전문가 의견", "증권사 의견", "", an[code]["as_of"], f'증권사 {tot}곳 가운데 {good}곳이 좋게 보고 있습니다')
+        if a.get("pt_mean") and an[code].get("close"):
+            gap = round((a["pt_mean"] / an[code]["close"] - 1) * 100)
+            add(name, "전문가 의견", "증권사 평균 목표 주가", "", an[code]["as_of"], f'증권사 평균 목표 주가는 지금 주가보다 {abs(gap)}% {"높습니다" if gap >= 0 else "낮습니다"}')
+        pp = people.get(name)
+        if pp:
+            add(name, "전문가 의견", "유명 인물 발언", "", today.isoformat(), f'{" · ".join(pp["who"][:3])}{josa(pp["who"][:3][-1], "이", "가")} 최근 7일 동안 {pp["n"]}번 말했습니다')
+        op = ((prelim.get(code) or {}).get("rows") or {}).get("opinc") or {}
+        if op.get("yoy") is not None:
+            q = prelim[code]["period"]
+            add(name, "회사 실적", "지난 분기 실적", "up" if op["yoy"] > 0 else "dn", q[1],
+                f'지난 분기({int(q[0][5:7])} ~ {int(q[1][5:7])}월) 영업이익이 1년 전보다 {abs(round(op["yoy"]))}% {"늘었습니다" if op["yoy"] > 0 else "줄었습니다"}')
+        for item, side, dd, t in (us_extra if m == "us" else []):
+            add(name, "시장 분위기", item, side, dd, t)
+        for item, side, dd, t in (cal if m == "us" else []):
+            if "국내" not in item:
+                add(name, "요즘 일어난 일", item, side, dd, t)
+    for name, m in INDEXES.items():
+        if m == "us":
+            for item, side, dd, t in us_extra:
+                add(name, "시장 분위기", item, side, dd, t)
+            for item, side, dd, t in us_market_news[:3]:
+                add(name, "요즘 일어난 일", item, side, dd, t)
+            for item, side, dd, t in cal:
+                if "국내" not in item:
+                    add(name, "요즘 일어난 일", item, side, dd, t)
+        for item, side, dd, t in hot:
+            add(name, "요즘 일어난 일", item, side, dd, t)
     # 4) 대상마다 묶기
     for name, (code, m) in STOCKS.items():
         for item, side, dd, t in (kr_extra if m == "kr" else []):
             add(name, "시장 분위기", item, side, dd, t)
-        for ev, dd, line in ev_stock.get(name, [])[:3]:
+        for ev, dd, line in ([] if us_news.get(name) else ev_stock.get(name, [])[:3]):      # 미국 종목은 미국 뉴스 기록이 있으면 그것만(같은 일이 두 번 뜨지 않게)
             add(name, "요즘 일어난 일", ev, "", dd, line)
         for item, side, dd, t in (cal if m == "kr" else []):
             add(name, "요즘 일어난 일", item, side, dd, t)
