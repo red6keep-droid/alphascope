@@ -96,6 +96,7 @@ def process(items):
         if news_store.headline(x):
             it["title_ko"] = news_store.headline(x)   # 원제 번역 (없으면 사실 문장)
         it["summary_ko"] = news_store.summary(x)
+        it["_issue"] = news_store.theme(x) if x.get("issue") else ""   # 한 줄짜리 묶음 기준 = 이슈 분야 (공개 파일엔 남기지 않음)
     n = sum(1 for it in items if it.get("title_ko"))
     print(f"[공용 처리] 헤드라인 {n}/{len(items)} · 요약 {sum(1 for it in items if it['summary_ko'])}")
 
@@ -127,6 +128,32 @@ def summarize(items):
         if len(ln) >= 2:
             it["lines"] = ln
     print(f"[요약] 팝업 {sum(1 for it in items if it.get('lines'))}/{len(items)}")
+
+
+def bundle_thin(thin):
+    """한 줄짜리 묶음 (design_kit `한 줄짜리 묶음` · 한국 홈 krTidy ③과 같은 규칙) — 같은 이슈 분야 2 ~ 4건을 기사 줄 하나로.
+    분야에 하나뿐이면 `그 밖` 으로 모으고, 한 줄짜리가 전체에 하나뿐이면 그대로 싣는다(제목 + 보조 줄).
+    굵은 제목 = 첫 기사 · 보조 줄 = 둘째 기사 제목 · 라벨 = 분야 · 시각 = 가장 늦은 기사 · 팝업 = 묶인 기사 한 줄씩 · 원문 = 첫 기사."""
+    import design_kit as dk
+    one = lambda it: it.get("title_ko") or it["title"]
+    pool = {}
+    for it in thin:
+        pool.setdefault(it.get("_issue") if it.get("_issue") not in ("", "기타") else "그 밖", []).append(it)
+    for k in [k for k, v in pool.items() if k != "그 밖" and len(v) == 1]:
+        pool.setdefault("그 밖", []).extend(pool.pop(k))
+    out = []
+    for k, L in pool.items():
+        if len(L) == 1:
+            out.extend(L)
+            continue
+        L.sort(key=lambda it: it["published"], reverse=True)
+        s = 0
+        for size in dk.bundle_sizes(len(L)):
+            part, s = L[s:s + size], s + size
+            out.append({"title": part[0]["title"], "title_ko": one(part[0]), "summary_ko": one(part[1]), "source": part[0].get("source") or "CNBC",
+                        "link": part[0]["link"], "published": part[0]["published"], "tag": k, "bundle": len(part),
+                        "lines": [one(x) for x in part]})
+    return out
 
 
 MEDIA_MAX = 3   # 홈 주요 뉴스에 섞는 방송 줄 — 방송 여러 곳이 같이 다룬 시장 · 업종 이슈
@@ -201,14 +228,22 @@ def main():
     results = items[:min(need + SPARE, SUM_MAX)]   # 한 줄 요약으로 빠질 자리를 다음 기사로 채우려고 몇 건 더 (요약 상한 SUM_MAX 안)
     process(results)
     summarize(results)
+    for it in results:   # 보조 줄 = 모든 줄에(12-01) — AI 요약 줄(summary_ko)이 비면 팝업 첫 줄로. 한국 홈 방송 줄과 같은 규칙
+        ln = it.get("lines") or []
+        if not it.get("summary_ko") and ln and ln[0].strip() != (it.get("title_ko") or "").strip():
+            it["summary_ko"] = ln[0]
+    print(f"[요약] 보조 줄 {sum(1 for it in results if it.get('summary_ko'))}/{len(results)} (팝업 첫 줄로 채움 포함)")
     thin = [it for it in results if len(it.get("lines") or []) < 2]
-    results = [it for it in results if len(it.get("lines") or []) >= 2][:need]   # 요약 두 줄 못 되는 기사는 홈에 싣지 않는다 — 옛: 원문 링크 줄
-    print(f"[요약] 두 줄 못 된 기사 {len(thin)}건 뺌 · 홈 기사 {len(results)}/{need}")
+    full = [it for it in results if len(it.get("lines") or []) >= 2]
+    bundles = bundle_thin(thin)   # 요약 두 줄 못 되는 기사 = 버리지 않고 같은 분야 2 ~ 4건 묶음 (design_kit `한 줄짜리 묶음`, 11-17 규칙)
+    results = sorted(full + bundles, key=lambda it: it["published"], reverse=True)[:need]
+    print(f"[요약] 두 줄 못 된 기사 {len(thin)}건 → 묶음 {len(bundles)}줄 · 홈 기사 {len(results)}/{need}")
     results = sorted(results + media, key=lambda it: it["published"], reverse=True)   # 방송 줄도 시각 순으로 섞는다
     # 영문 RSS 요약은 번역 입력으로만 쓰고 공개 파일(gh-pages, PUBLIC 저장소 = 배포)에는 남기지 않는다 (2026-10-21, 운영지침 4-2 · D4-2).
     # 홈은 summary_ko(우리 소개 한 줄)만 쓴다
     for it in results:
         it.pop("summary", None)
+        it.pop("_issue", None)
     output = {
         "updated_at": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%d %H:%M:%S UTC"),
         "items": results,

@@ -205,6 +205,9 @@ def detail_style_bad(d):
     return (letters and latin / len(letters) > 0.3) or bool(re.search(r"(다|요)\.?$", d.strip()))
 
 
+DETAIL_DROPS = __import__("collections").Counter()   # 요약 줄(detail)을 뺀 까닭 · 건수 — 실행 로그용 (12-01 홈 요약 2/12 원인 못 찾음)
+
+
 def _apply(store, res, model, label, leads=None):
     """분류 결과를 저장 + 보정 + 문장 검사. 탈락은 다시 분류 대상으로 돌린다. 요약 줄(detail)은 검사에 걸리면 그 줄만 뺀다."""
     ok = bad = 0
@@ -218,8 +221,15 @@ def _apply(store, res, model, label, leads=None):
         src = x["title"] + " " + lead   # 숫자 대조 원문 — 첫 문단이 있으면 같이 (AI 가 헤드라인에도 첫 문단 숫자를 쓴다, 2026-10-25)
         x["fact_src"] = "lead" if lead else "title"
         x["detail"] = (r.get("detail") or "").replace(" — ", ", ").replace("—", ", ").strip() or None
-        if x["detail"] and (x["detail"] == x["fact"] or detail_style_bad(x["detail"]) or fact_problem(x, "detail", src)):
-            x["detail"] = None
+        if x["detail"]:
+            why_d = ("사실 문장과 같음" if x["detail"] == x["fact"] else "영어 · 문장체" if detail_style_bad(x["detail"])
+                     else (lambda w: w and f"검사 {w}"[:30])(fact_problem(x, "detail", src)))
+            if why_d:
+                DETAIL_DROPS[why_d] += 1
+                print(f"[news] 요약 줄 뺌 ({why_d}, {model}) {x['item_id']} : {x['detail'][:60]}")
+                x["detail"] = None
+        else:
+            DETAIL_DROPS["AI 가 안 줌"] += 1
         x["market_dir"] = r.get("market_dir") if r.get("market_dir") in DIRS else None   # 시장 전체에 대한 뉴스 방향 — 데일리 뉴스 방향 막대. 빠져도 분류는 살린다
         x["stage"] = r.get("stage") if r.get("stage") in STAGES else None   # 확정(done) · 논의 중(talk) — 논의 중이어도 방향은 붙인다. 빠져도 분류는 살린다
         x.update(issue_codes.coerce(r))   # 이슈 코드 · 세부 주제 · 범위 · 국가 · 예정 · 놀람 (doc/기획/이슈-분류-코드표.md, 2026-10-21) — 어휘 밖이면 OTHER
@@ -306,6 +316,9 @@ def classify(store, save, lead_cache=None, label="radar-news", hours=CLASSIFY_HO
             save(store)   # 배치마다 저장 — 중간에 멈춰도 분류한 것은 남는다
             print(f"[news] {round_}회째 {min(i, len(todo))}/{len(todo)} ({pool.last_model})", flush=True)
         print(f"[news] {round_}회째 통과 {ok} · 탈락 {bad}")
+        if DETAIL_DROPS:
+            print(f"[news] 요약 줄 빠짐 — " + " · ".join(f"{k} {v}" for k, v in DETAIL_DROPS.most_common()))
+            DETAIL_DROPS.clear()
     print(f"[news] {usage_line()}")
     return store
 
