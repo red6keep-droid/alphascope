@@ -3039,11 +3039,16 @@ if(MODE==='d'){
   ask('<b>'+dw+'이 언제까지 이어질 것 같으세요?</b>');
   if(STEP===4&&!DAYOK){pick4([20,40,60].map(function(d){return [d,MON[d]+'개월 후까지'];}),function(d){S.days=d;DAYOK=true;drawD();window.scrollTo(0,document.body.scrollHeight);});return;}
   f=frag();f.appendChild(el('b','',MON[S.days]+'개월 후('+UNTIL[S.days]+')'));f.appendChild(document.createTextNode('까지요.'));myRow(f,function(){DAYOK=false;STEP=4;drawD();});
-  ask(MON[S.days]+'개월 후까지군요.<br><b>그때까지 얼마나 '+dw+'할 것 같으세요?</b>');
-  if(STEP===4){pick4([3,5,10,20].map(function(p){return [p,(S.dir==='dn'?'−':'+')+p+'%'];}),function(p){S.pct=p;next(5);});return;}
+  ask(MON[S.days]+'개월 후까지군요.<br><b>그때까지 얼마나 '+dw+'할 것 같으세요?</b><br>드문 일을 맞힐수록 점수가 커요.');
+  /* 폭 = 여기서 승부가 갈린다 → 고르기 전에 과거 기록 · 맞히면 받는 점수를 같이 보여 준다(12-01) */
+  if(STEP===4){var r4=el('div','mfx-row me'),i4=el('img','av');i4.src=D.who.a.img;i4.alt=D.who.a.name;var c4=el('div','col');
+   [3,5,10,20].forEach(function(p){var n=D.r[S.t][(S.dir==='up'?'u':'d')+p+'_'+S.days],b=el('button','mfx-bub mfx-opt');b.type='button';
+    b.innerHTML='<b class="'+dc+'">'+(S.dir==='dn'?'−':'+')+p+'% 이상</b><small>지난 10년 10번 중 '+n+'번 · 맞히면 <b>'+(10-n)+'점</b></small>';
+    b.addEventListener('click',function(){S.pct=p;next(5);});c4.appendChild(b);});
+   r4.appendChild(i4);r4.appendChild(c4);CH.appendChild(r4);return;}
   f=frag();f.appendChild(el('b',dc,S.pct+'% 이상'));f.appendChild(document.createTextNode('이요.'));mine(f,4);
   /* 5 정리 */
-  var c=ask('정리하면 이런 시나리오네요. 지난 10년 기록으로는 <b>10번 중 '+rate()+'번</b> 그랬어요.');var hc=el('div');c.appendChild(hc);card(hc,1);
+  var rn=rate(),tone=rn>=7?'안전한 대본이네요.':rn>=4?'해 볼 만한 대본이네요.':'과감한 대본이네요!';var c=ask(tone+' 지난 10년 기록으로는 <b>10번 중 '+rn+'번</b> 있던 일이에요.<br>맞히면 <b>'+(10-rn)+'점</b>, 틀려도 깎이지 않아요.');var hc=el('div');c.appendChild(hc);card(hc,1);
   h=inbox();h.appendChild(sendBtn());};
  KIND='';STEP=1;MAXS=1;drawD();   /* 목업 첫 모습 = 첫 장면에 답한 뒤 고르기 */
 }
