@@ -1424,6 +1424,9 @@ def fold_btn(bg="#fff", bd="#E2E8F0", ink="#111"):
 
 
 # 펼침 · 접기 카드 버튼 (`○○ n개 더 보기` · `그 외 n건` · `표 보기`) — 글자 14px
+# 공통 버튼(가이드라인 10절, 2026-12-01) — 실행 = 흰 바탕 · 1px #111 · 굵게, 물러서기 = 1px #E2E8F0 · 회색 · 보통. 검은 바탕은 `목록` 버튼만
+BTN_GO = "box-sizing:border-box;border:1px solid #111;border-radius:8px;background:#fff;color:#111;font:inherit;font-weight:700;cursor:pointer;"
+BTN_BACK = "box-sizing:border-box;border:1px solid #E2E8F0;border-radius:8px;background:#fff;color:#6B7280;font:inherit;font-weight:400;cursor:pointer;"
 FOLD_BTN = ("cursor:pointer;list-style:none;display:flex;justify-content:center;align-items:center;gap:6px;"
             f"padding:{10 - VP}px 12px;background:#fff;border:1px solid #E2E8F0;border-radius:8px;color:#111;font-size:{TINY};line-height:{LH_TINY};font-weight:700;")
 

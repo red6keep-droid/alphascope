@@ -556,8 +556,8 @@ body.item-view .site-footer { padding-top: 19px; }   /* 38 → 19 */   /* 제목
 .comments .cm-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 8px; }
 .comments .cm-count { font-family: var(--num); font-size: 14px; line-height: 20px; color: #7A7A7A; font-variant-numeric: tabular-nums; }
 .comments .cm-foot-btns { display: flex; align-items: center; gap: 6px; }
-.comments .cm-submit { display: inline-flex; align-items: center; margin: 0; padding: 8px 24px; background: #111; border: 1px solid #111; border-radius: 8px; font: inherit; font-size: 16px; line-height: 24px; font-weight: 700; color: #fff; cursor: pointer; -webkit-tap-highlight-color: transparent; }   /* 등록 — 검은 테마 버튼 */
-.comments .cm-submit:hover { background: #000; }
+.comments .cm-submit { display: inline-flex; align-items: center; margin: 0; padding: 8px 24px; background: #fff; border: 1px solid #111; border-radius: 8px; font: inherit; font-size: 16px; line-height: 24px; font-weight: 700; color: #111; cursor: pointer; -webkit-tap-highlight-color: transparent; }   /* 등록 — 검은 테마 버튼 */
+.comments .cm-submit:hover { background: #F8FAFC; }
 .comments .cm-submit[disabled] { opacity: .4; cursor: default; }
 .comments .cm-error { margin-top: 8px; font-size: 14px; line-height: 20px; color: #B91C1C; text-align: center; }   /* 오류 안내는 가운데 */
 .comments .cm-error:empty { display: none; }
