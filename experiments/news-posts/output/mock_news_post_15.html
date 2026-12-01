@@ -765,8 +765,9 @@ body.no-dashboard .footer-disclaimer, body.item-view .footer-disclaimer { margin
 /* 푸터 링크 줄 — 개인정보처리방침 하나.
    13/19 회색, 개인정보처리방침만 굵게 · 검정(개인정보위 작성지침: 다른 고지와 구분). 누르는 칸 높이 31. 홈 · 목록 = 저작권 줄 위, 상세 = 면책 줄 아래 */
 /* 저작권(왼쪽) · 개인정보처리방침(오른쪽) 한 줄. 상세 화면은 저작권 줄을 숨겨 개인정보처리방침만 오른쪽 */
-.footer-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; max-width: 880px; margin: 0 auto; text-align: left; }
-.footer-links { flex: none; margin: -6px -6px -6px auto; font-size: 13px; line-height: 19px; color: #CBD5E1; white-space: nowrap; }   /* 개인정보처리방침은 줄바꿈 없이 — 좁으면 왼쪽 저작권이 먼저 줄어든다 */
+.footer-row { display: flex; flex-direction: column; align-items: center; gap: 2px; max-width: 880px; margin: 0 auto; text-align: center; }   /* 12-01: 링크 줄(소개 · 이용약관 · 개인정보처리방침 · 문의) 가운데 → 그 아래 저작권 가운데 */
+.footer-links { flex: none; margin: -6px 0 0; font-size: 13px; line-height: 19px; color: #CBD5E1; white-space: nowrap; }
+.footer-links i { font-style: normal; color: #CBD5E1; }   /* 링크 사이 가운뎃점 — 전체 메뉴 맨 아래 줄과 같은 꼴 */   /* 개인정보처리방침은 줄바꿈 없이 — 좁으면 왼쪽 저작권이 먼저 줄어든다 */
 .footer-row .footer-copy { min-width: 0; }
 .footer-links a { display: inline-block; padding: 6px 6px; color: #6B7280; text-decoration: none; -webkit-tap-highlight-color: transparent; }
 .footer-links a:active { opacity: .55; }
@@ -1982,10 +1983,10 @@ html.as-lock, html.as-lock body { overflow: hidden; }
 .menu-items .menu-acc[open] .mc { transform: rotate(180deg); }
 .menu-items .menu-acc-b { padding: 0 0 8px; }
 .menu-items .menu-acc-b .nav-item { border-bottom: 0 !important; padding: 10px 20px 10px 52px !important; font-size: 15px !important; line-height: 22px !important; font-weight: 400; color: #333; }
-.menu-items .menu-site { display: flex; align-items: center; flex-wrap: wrap; margin-top: auto; padding: 12px 14px 0; border-top: 1px solid var(--border); }   /* 서랍 맨 아래(메뉴가 짧으면 화면 아래, 길면 마지막 메뉴 다음) · 아이콘 없음 · 개인정보처리방침만 굵게 · 검정 */
+.menu-items .menu-site { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; margin-top: auto; padding: 12px 14px 0; border-top: 1px solid var(--border); }   /* 서랍 맨 아래(메뉴가 짧으면 화면 아래, 길면 마지막 메뉴 다음) · 아이콘 없음 · 개인정보처리방침만 굵게 · 검정 */
 .menu-items .menu-site a { display: block; padding: 6px; font-size: 14px; line-height: 20px; color: #6B7280; text-decoration: none; }
 .menu-items .menu-site i { font-style: normal; font-size: 14px; line-height: 20px; color: #CBD5E1; }
-.menu-items .menu-site a.fl-privacy { color: #111; font-weight: 700; }
+.menu-items .menu-site a.fl-privacy { color: #6B7280; font-weight: 400; }   /* 12-01: 개인정보처리방침도 다른 링크와 같은 보통 글씨 · 회색 */
 .menu-items .menu-site a:active, .menu-items .menu-acc summary:active, .menu-items .menu-acc-b .nav-item:active { background: #F1F5F9; }
 .menu-items .menu-row .nav-item:active, .menu-items .menu-past:active { background: #F1F5F9; }
 .menu-items .nav-item.is-here { background: #F8FAFC; box-shadow: inset 3px 0 0 #111; font-weight: 700; }   /* 지금 보는 메뉴 — 빨강은 ▲상승과 겹쳐 안 씀 */
@@ -3081,6 +3082,11 @@ body, body * { word-break: normal !important; overflow-wrap: break-word !importa
         function krTidy(items) {
           var kday = function (t) { var d = new Date(t); return isNaN(d) ? '' : new Date(d.getTime() + 9 * 36e5).toISOString().slice(0, 10); };
           var today = kday(Date.now());
+          items.forEach(function (i) {   /* 방송 줄 보조 줄 = 팝업 첫 줄(발언자 접두 뗌) — 미국 방송 줄 summary_ko 와 같은 자리. kr-news.json 엔 요약 칸이 없다 */
+            if (i.kind !== 'media' || i.summary_ko || !(i.lines && i.lines[0])) return;
+            var m = /^\s*([^:：]{0,30}?)\s*(진행자 발언|기자 보도|발언|진행자|앵커|보도|발표)\s*[:：]\s*(.+)$/.exec(i.lines[0]);
+            i.summary_ko = (m ? m[3] : i.lines[0]).trim();
+          });
           var day = items.some(function (i) { return kday(i.published) === today; }) ? today : items.map(function (i) { return kday(i.published); }).sort().pop();
           items = items.filter(function (i) { return kday(i.published) === day; });
           var bg = function (s) { s = String(s || '').replace(/\[[^\]]*\]|\([^)]*\)/g, '').replace(/[^0-9A-Za-z가-힣]/g, ''); var o = {}, n = 0; for (var k = 0; k + 1 < s.length; k++) if (!o[s.substr(k, 2)]) { o[s.substr(k, 2)] = 1; n++; } return { o: o, n: n }; };
@@ -3109,7 +3115,7 @@ body, body * { word-break: normal !important; overflow-wrap: break-word !importa
             return { title: rep.title, summary_ko: rep.summary_ko, kind: rep.kind, tag: rep.tag, source: rep.source, link: rep.link, published: last, lines: lines, bys: bys };
           });
           out = [].concat.apply([], out);
-          /* ③ 한 줄짜리 묶음 — design_kit `한 줄짜리 묶음` · 미국 종목 페이지(_bundles)와 같은 규칙: 같은 분야 2 ~ 4건, 분야에 하나뿐이면 `그 밖` 으로.
+          /* ③ 한 줄짜리 묶음 — design_kit `한 줄짜리 묶음` · 미국 종목 페이지(_bundles)와 같은 규칙: 같은 분야 2 ~ 10건 한 줄, 분야에 하나뿐이면 `그 밖` 으로.
              굵은 제목 = 대표(보도 많은 사건) · 보조 줄 = 둘째 사건 · 메타 = 대표의 보도 n곳 · 팝업 = 묶인 사건의 사실 줄 전부 */
           var thin = function (i) { return i.kind !== 'post' && (i.lines || []).length < 2; };
           var pool = {}, keys = [], etc = [];
@@ -3121,7 +3127,7 @@ body, body * { word-break: normal !important; overflow-wrap: break-word !importa
             var L = pool[k]; if (!L) return;
             if (L.length === 1) { res.push(L[0]); return; }   /* 한 줄짜리가 전체에 하나뿐 = 그대로 */
             L.sort(function (x, y) { return n(y) - n(x) || String(y.published || '').localeCompare(String(x.published || '')); });
-            var parts = Math.ceil(L.length / 4), s = 0;   /* 5 → 3 · 2, 9 → 3 · 3 · 3 (design_kit.bundle_sizes) */
+            var parts = Math.ceil(L.length / 10), s = 0;   /* 같은 분야 = 한 줄, 10건 넘으면 나눔 — 15 → 8 · 7 (design_kit.bundle_sizes · BUNDLE_MAX) */
             for (var q = 0; q < parts; q++) {
               var size = Math.floor(L.length / parts) + (q < L.length % parts ? 1 : 0), part = L.slice(s, s + size); s += size;
               res.push({ title: part[0].title, summary_ko: part[1].title, kind: 'fact', tag: k, source: part[0].kind === 'fact' ? part[0].source : '',
@@ -3183,7 +3189,7 @@ body, body * { word-break: normal !important; overflow-wrap: break-word !importa
               if (media) a.setAttribute('data-trhelp', 'skip');
               /* 제목 아래 기사 소개 한 줄 — RSS 요약을 한국어로 옮긴 것. fetch_news.py 가 summary_ko 를 채운다.
                  명사형으로 끝낸다 "… 애널리스트가 선정" — 옛 "기사는 … 전한다" 문장은 다음 수집에서 바뀔 때까지 싣지 않는다 */
-              if (it.summary_ko && (it.kind === 'fact' || !/^기사는|전한다\.?$|본다\.?$/.test(it.summary_ko))) card.appendChild(el('span', 'news-sum', it.summary_ko));
+              if (it.summary_ko && (it.kind === 'fact' || HOME_MKT === 'kr' || !/^기사는|전한다\.?$|본다\.?$/.test(it.summary_ko))) card.appendChild(el('span', 'news-sum', it.summary_ko));
               /* 선정 이유(why_ko)는 홈에 보이지 않는다. 옛: 제목 아래 14px 회색 (2026-10-14) */
               var labs = el('span', 'news-labels');   /* 라벨 줄: 분류 라벨 뒤에 출처 · 시각 */
               if (it.kind !== 'post') labs.appendChild(el('span', 'news-tag', media ? (it.tag || '시장') : (it.tag || newsCategory(it))));   /* Newfact 글 = 분야 라벨 없이(배지 · `Newfact 기사`) */   /* 한국 사실 줄 = 분야 이름(tag) */
@@ -3980,7 +3986,7 @@ body, body * { word-break: normal !important; overflow-wrap: break-word !importa
           };
           /* 새 댓글(board.js · board.css = board.newfact.app/ui) — 모두에게 여는 날 BOARD_ALL = true. 그 전엔 주소 끝 ?board=1 로 켠 기기만(?board=0 끔) */
           (function () {
-            var BOARD_ALL = false;
+            var BOARD_ALL = true;   /* 12-01 모두에게 열기 */
             try { var m = /[?&]board=([01])/.exec(location.search); if (m) flag('nf-board', m[1] === '1'); } catch (e) {}
             if (!BOARD_ALL && !flag('nf-board')) return;
             window.NF_BOARD_ON = true;
@@ -4316,12 +4322,13 @@ body, body * { word-break: normal !important; overflow-wrap: break-word !importa
       })();
 
       /* ============================================================ 종목 페이지 공유 버튼 = 제목 아래 회색 기준 상자 오른쪽
-         본문 첫 줄 [data-report-stamp](dk.report_stamp — `11월 10일 종가 기준 · …`)가 있는 글(미국 · 한국 종목 페이지)만. 제목 줄의 공유 버튼을 그 상자 끝으로 옮긴다 — 누르면 같은 공유 팝업.
+         본문 첫 줄 [data-report-stamp](dk.report_stamp — `11월 10일 종가 기준 · …`)가 있는 고정 페이지(/p/ — 종목 · ETF · 간단 정보)만. 날짜 글(/2026/11/…)은 빼서 목업 주소에서도 종목 목업이 같게 보인다.
+         한국 · 미국 증시 리포트 등 나머지 글은 상자가 있어도 공유 버튼을 제목 줄(폰 = 전체 메뉴 앞)에 둔다. 제목 줄의 공유 버튼을 그 상자 끝으로 옮긴다 — 누르면 같은 공유 팝업.
          상자 높이는 그대로(버튼 31 · 아이콘 19 · 위아래 −6 · 오른쪽 −6, 테마 CSS). 폰 제목 줄의 메뉴 버튼(.post-title-meta 안)은 그 자리에 남는다 */
       (function () {
         'use strict';
         var stamp = document.querySelector('.post-body [data-report-stamp]'), share = document.querySelector('.post-title .title-share');
-        if (!stamp || !share) return;
+        if (!stamp || !share || /^\/\d{4}\/\d{2}\/|\/mock_[^\/]*report[^\/]*$/.test(location.pathname)) return;   /* 날짜 글(증시 리포트) · 리포트 목업 = 제목 줄에 그대로 */
         stamp.appendChild(share);
         stamp.classList.add('has-share');
       })();

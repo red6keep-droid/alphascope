@@ -778,8 +778,9 @@ body.no-dashboard .footer-disclaimer, body.item-view .footer-disclaimer { margin
 /* 푸터 링크 줄 — 개인정보처리방침 하나.
    13/19 회색, 개인정보처리방침만 굵게 · 검정(개인정보위 작성지침: 다른 고지와 구분). 누르는 칸 높이 31. 홈 · 목록 = 저작권 줄 위, 상세 = 면책 줄 아래 */
 /* 저작권(왼쪽) · 개인정보처리방침(오른쪽) 한 줄. 상세 화면은 저작권 줄을 숨겨 개인정보처리방침만 오른쪽 */
-.footer-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; max-width: 880px; margin: 0 auto; text-align: left; }
-.footer-links { flex: none; margin: -6px -6px -6px auto; font-size: 13px; line-height: 19px; color: #CBD5E1; white-space: nowrap; }   /* 개인정보처리방침은 줄바꿈 없이 — 좁으면 왼쪽 저작권이 먼저 줄어든다 */
+.footer-row { display: flex; flex-direction: column; align-items: center; gap: 2px; max-width: 880px; margin: 0 auto; text-align: center; }   /* 12-01: 링크 줄(소개 · 이용약관 · 개인정보처리방침 · 문의) 가운데 → 그 아래 저작권 가운데 */
+.footer-links { flex: none; margin: -6px 0 0; font-size: 13px; line-height: 19px; color: #CBD5E1; white-space: nowrap; }
+.footer-links i { font-style: normal; color: #CBD5E1; }   /* 링크 사이 가운뎃점 — 전체 메뉴 맨 아래 줄과 같은 꼴 */   /* 개인정보처리방침은 줄바꿈 없이 — 좁으면 왼쪽 저작권이 먼저 줄어든다 */
 .footer-row .footer-copy { min-width: 0; }
 .footer-links a { display: inline-block; padding: 6px 6px; color: #6B7280; text-decoration: none; -webkit-tap-highlight-color: transparent; }
 .footer-links a:active { opacity: .55; }
@@ -1995,10 +1996,10 @@ html.as-lock, html.as-lock body { overflow: hidden; }
 .menu-items .menu-acc[open] .mc { transform: rotate(180deg); }
 .menu-items .menu-acc-b { padding: 0 0 8px; }
 .menu-items .menu-acc-b .nav-item { border-bottom: 0 !important; padding: 10px 20px 10px 52px !important; font-size: 15px !important; line-height: 22px !important; font-weight: 400; color: #333; }
-.menu-items .menu-site { display: flex; align-items: center; flex-wrap: wrap; margin-top: auto; padding: 12px 14px 0; border-top: 1px solid var(--border); }   /* 서랍 맨 아래(메뉴가 짧으면 화면 아래, 길면 마지막 메뉴 다음) · 아이콘 없음 · 개인정보처리방침만 굵게 · 검정 */
+.menu-items .menu-site { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; margin-top: auto; padding: 12px 14px 0; border-top: 1px solid var(--border); }   /* 서랍 맨 아래(메뉴가 짧으면 화면 아래, 길면 마지막 메뉴 다음) · 아이콘 없음 · 개인정보처리방침만 굵게 · 검정 */
 .menu-items .menu-site a { display: block; padding: 6px; font-size: 14px; line-height: 20px; color: #6B7280; text-decoration: none; }
 .menu-items .menu-site i { font-style: normal; font-size: 14px; line-height: 20px; color: #CBD5E1; }
-.menu-items .menu-site a.fl-privacy { color: #111; font-weight: 700; }
+.menu-items .menu-site a.fl-privacy { color: #6B7280; font-weight: 400; }   /* 12-01: 개인정보처리방침도 다른 링크와 같은 보통 글씨 · 회색 */
 .menu-items .menu-site a:active, .menu-items .menu-acc summary:active, .menu-items .menu-acc-b .nav-item:active { background: #F1F5F9; }
 .menu-items .menu-row .nav-item:active, .menu-items .menu-past:active { background: #F1F5F9; }
 .menu-items .nav-item.is-here { background: #F8FAFC; box-shadow: inset 3px 0 0 #111; font-weight: 700; }   /* 지금 보는 메뉴 — 빨강은 ▲상승과 겹쳐 안 씀 */
@@ -2044,6 +2045,9 @@ html.as-lock, html.as-lock body { overflow: hidden; }
 .post-shell .post-nav .post-nav-list.post-nav-study { display: inline-flex !important; padding: 9px 25px; }   /* 주식 공부 글만 가운데 `주식 공부 목록` — 댓글 · TOP 사이, 높이 40 = 양옆 글자 버튼과 같게 · 양옆 16 → 25(가로 15% 넓게, 실측 폭 약 117 → 135, 폰 375 에서 세 버튼이 한 줄 그대로) */
 .post-shell .post-nav, .post-shell.ends-text .post-nav { border-top: 0 !important; border-bottom: 1px solid #E2E8F0 !important; padding-top: 0 !important; padding-bottom: 12px !important; }   /* 버튼 줄 아래 구분선 — 버튼 글자 → 선 20(버튼 안쪽 8 + 12), 그 아래 푸터 · 열린 댓글 */
 .post-shell:has(.post-body [data-head-sub]) .post-nav, .post-shell:has(.post-body [data-head-sub]) .post-share-buttons-bottom { border-top: 0 !important; border-bottom: 0 !important; }   /* 주식 공부 글(머리 줄 옆 `- 주식공부` 표시 data-head-sub)만 버튼 줄 아래 · 푸터 위 구분선 없음 */
+html.no-comments .comments, html.no-comments .post-nav-cm { display: none !important; }   /* 댓글이 필요 없는 화면(푸터 앞 스크립트가 정함) */
+html.no-comments .post-shell .post-nav { border-bottom: 0 !important; }   /* 아래 댓글이 없으니 버튼 줄 아래 구분선도 없음 — 토론 운영 원칙 페이지와 같게 */
+html.no-disclaimer .footer-disclaimer { display: none; }   /* 사이트 안내 · 목록 화면 = 푸터에 개인정보처리방침 줄만 */
 .post-nav-cm { color: #6B7280; }   /* 댓글이 없거나 아직 개수를 모를 때 = 회색(글자 · 말풍선 아이콘 모두 currentColor) — 안 고른 칸 색과 같다 */
 .post-nav-cm.has-cm { color: #111; }   /* 댓글이 하나라도 있으면 검정 */
 .post-nav-cm.has-cm:hover { color: var(--accent); }
@@ -2821,8 +2825,9 @@ body.no-dashboard .footer-disclaimer, body.item-view .footer-disclaimer { margin
 /* 푸터 링크 줄 — 개인정보처리방침 하나.
    13/19 회색, 개인정보처리방침만 굵게 · 검정(개인정보위 작성지침: 다른 고지와 구분). 누르는 칸 높이 31. 홈 · 목록 = 저작권 줄 위, 상세 = 면책 줄 아래 */
 /* 저작권(왼쪽) · 개인정보처리방침(오른쪽) 한 줄. 상세 화면은 저작권 줄을 숨겨 개인정보처리방침만 오른쪽 */
-.footer-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; max-width: 880px; margin: 0 auto; text-align: left; }
-.footer-links { flex: none; margin: -6px -6px -6px auto; font-size: 13px; line-height: 19px; color: #CBD5E1; white-space: nowrap; }   /* 개인정보처리방침은 줄바꿈 없이 — 좁으면 왼쪽 저작권이 먼저 줄어든다 */
+.footer-row { display: flex; flex-direction: column; align-items: center; gap: 2px; max-width: 880px; margin: 0 auto; text-align: center; }   /* 12-01: 링크 줄(소개 · 이용약관 · 개인정보처리방침 · 문의) 가운데 → 그 아래 저작권 가운데 */
+.footer-links { flex: none; margin: -6px 0 0; font-size: 13px; line-height: 19px; color: #CBD5E1; white-space: nowrap; }
+.footer-links i { font-style: normal; color: #CBD5E1; }   /* 링크 사이 가운뎃점 — 전체 메뉴 맨 아래 줄과 같은 꼴 */   /* 개인정보처리방침은 줄바꿈 없이 — 좁으면 왼쪽 저작권이 먼저 줄어든다 */
 .footer-row .footer-copy { min-width: 0; }
 .footer-links a { display: inline-block; padding: 6px 6px; color: #6B7280; text-decoration: none; -webkit-tap-highlight-color: transparent; }
 .footer-links a:active { opacity: .55; }
@@ -4038,10 +4043,10 @@ html.as-lock, html.as-lock body { overflow: hidden; }
 .menu-items .menu-acc[open] .mc { transform: rotate(180deg); }
 .menu-items .menu-acc-b { padding: 0 0 8px; }
 .menu-items .menu-acc-b .nav-item { border-bottom: 0 !important; padding: 10px 20px 10px 52px !important; font-size: 15px !important; line-height: 22px !important; font-weight: 400; color: #333; }
-.menu-items .menu-site { display: flex; align-items: center; flex-wrap: wrap; margin-top: auto; padding: 12px 14px 0; border-top: 1px solid var(--border); }   /* 서랍 맨 아래(메뉴가 짧으면 화면 아래, 길면 마지막 메뉴 다음) · 아이콘 없음 · 개인정보처리방침만 굵게 · 검정 */
+.menu-items .menu-site { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; margin-top: auto; padding: 12px 14px 0; border-top: 1px solid var(--border); }   /* 서랍 맨 아래(메뉴가 짧으면 화면 아래, 길면 마지막 메뉴 다음) · 아이콘 없음 · 개인정보처리방침만 굵게 · 검정 */
 .menu-items .menu-site a { display: block; padding: 6px; font-size: 14px; line-height: 20px; color: #6B7280; text-decoration: none; }
 .menu-items .menu-site i { font-style: normal; font-size: 14px; line-height: 20px; color: #CBD5E1; }
-.menu-items .menu-site a.fl-privacy { color: #111; font-weight: 700; }
+.menu-items .menu-site a.fl-privacy { color: #6B7280; font-weight: 400; }   /* 12-01: 개인정보처리방침도 다른 링크와 같은 보통 글씨 · 회색 */
 .menu-items .menu-site a:active, .menu-items .menu-acc summary:active, .menu-items .menu-acc-b .nav-item:active { background: #F1F5F9; }
 .menu-items .menu-row .nav-item:active, .menu-items .menu-past:active { background: #F1F5F9; }
 .menu-items .nav-item.is-here { background: #F8FAFC; box-shadow: inset 3px 0 0 #111; font-weight: 700; }   /* 지금 보는 메뉴 — 빨강은 ▲상승과 겹쳐 안 씀 */
@@ -4087,6 +4092,9 @@ html.as-lock, html.as-lock body { overflow: hidden; }
 .post-shell .post-nav .post-nav-list.post-nav-study { display: inline-flex !important; padding: 9px 25px; }   /* 주식 공부 글만 가운데 `주식 공부 목록` — 댓글 · TOP 사이, 높이 40 = 양옆 글자 버튼과 같게 · 양옆 16 → 25(가로 15% 넓게, 실측 폭 약 117 → 135, 폰 375 에서 세 버튼이 한 줄 그대로) */
 .post-shell .post-nav, .post-shell.ends-text .post-nav { border-top: 0 !important; border-bottom: 1px solid #E2E8F0 !important; padding-top: 0 !important; padding-bottom: 12px !important; }   /* 버튼 줄 아래 구분선 — 버튼 글자 → 선 20(버튼 안쪽 8 + 12), 그 아래 푸터 · 열린 댓글 */
 .post-shell:has(.post-body [data-head-sub]) .post-nav, .post-shell:has(.post-body [data-head-sub]) .post-share-buttons-bottom { border-top: 0 !important; border-bottom: 0 !important; }   /* 주식 공부 글(머리 줄 옆 `- 주식공부` 표시 data-head-sub)만 버튼 줄 아래 · 푸터 위 구분선 없음 */
+html.no-comments .comments, html.no-comments .post-nav-cm { display: none !important; }   /* 댓글이 필요 없는 화면(푸터 앞 스크립트가 정함) */
+html.no-comments .post-shell .post-nav { border-bottom: 0 !important; }   /* 아래 댓글이 없으니 버튼 줄 아래 구분선도 없음 — 토론 운영 원칙 페이지와 같게 */
+html.no-disclaimer .footer-disclaimer { display: none; }   /* 사이트 안내 · 목록 화면 = 푸터에 개인정보처리방침 줄만 */
 .post-nav-cm { color: #6B7280; }   /* 댓글이 없거나 아직 개수를 모를 때 = 회색(글자 · 말풍선 아이콘 모두 currentColor) — 안 고른 칸 색과 같다 */
 .post-nav-cm.has-cm { color: #111; }   /* 댓글이 하나라도 있으면 검정 */
 .post-nav-cm.has-cm:hover { color: var(--accent); }
@@ -4097,7 +4105,7 @@ html.as-lock, html.as-lock body { overflow: hidden; }
    줄보다 긴 영문 · URL 만 break-word 로 넘긴다. 위의 keep-all · 글 안 인라인 keep-all 을 모두 덮는다 (break-all 은 숫자 · 영문까지 쪼개 쓰지 않는다) */
 body, body * { word-break: normal !important; overflow-wrap: break-word !important; }
 
-body{margin:0;background:#fff;}&lt;/style&gt;&lt;/head&gt;&lt;body class=&quot;&quot;&gt;&lt;div class=&quot;post-body&quot; style=&quot;padding:24px 16px;&quot;&gt;&lt;div style=&quot;height:40px;margin:0 0 12px;border-radius:12px;background:#F1F5F9;&quot;&gt;&lt;/div&gt;&lt;div style=&quot;height:160px;margin:0 0 12px;border-radius:12px;background:#F1F5F9;&quot;&gt;&lt;/div&gt;&lt;div style=&quot;height:90px;margin:0 0 12px;border-radius:12px;background:#F1F5F9;&quot;&gt;&lt;/div&gt;&lt;div style=&quot;height:220px;margin:0 0 12px;border-radius:12px;background:#F1F5F9;&quot;&gt;&lt;/div&gt;&lt;div style=&quot;height:120px;margin:0 0 12px;border-radius:12px;background:#F1F5F9;&quot;&gt;&lt;/div&gt;&lt;div style=&quot;height:180px;margin:0 0 12px;border-radius:12px;background:#F1F5F9;&quot;&gt;&lt;/div&gt;&lt;/div&gt;&lt;div class=&quot;rt-pop news-pop&quot;&gt;&lt;div class=&quot;rt-pop-box&quot; role=&quot;dialog&quot;&gt;&lt;div class=&quot;rt-pop-head&quot;&gt;&lt;div class=&quot;rt-pop-title&quot;&gt;AI 반도체 대중국 수출 통제 및 데이터센터&lt;/div&gt;&lt;button type=&quot;button&quot; class=&quot;rt-pop-close&quot; aria-label=&quot;닫기&quot;&gt;×&lt;/button&gt;&lt;/div&gt;&lt;div class=&quot;rt-pop-body news-pop-body&quot;&gt;&lt;span style=&quot;display:flex;align-items:flex-start;gap:7px;margin:14px 0 11px;padding-left:7px;&quot;&gt;&lt;span style=&quot;flex:none;width:3px;height:3px;margin-top:12px;border-radius:50%;background:#111;&quot;&gt;&lt;/span&gt;&lt;span style=&quot;min-width:0;font-size:19px;line-height:28px;color:#333;word-break:keep-all;&quot;&gt;중국 기업 두 곳이 엔비디아의 강력한 블랙웰 반도체를 상하이 데이터센터에 설치 &lt;span style=&quot;color:#6B7280;font-size:14px;white-space:nowrap;&quot;&gt;- 블룸버그&lt;/span&gt;&lt;/span&gt;&lt;/span&gt;&lt;span style=&quot;display:flex;align-items:flex-start;gap:7px;margin:21px 0 11px;padding-left:7px;&quot;&gt;&lt;span style=&quot;flex:none;width:3px;height:3px;margin-top:12px;border-radius:50%;background:#111;&quot;&gt;&lt;/span&gt;&lt;span style=&quot;min-width:0;font-size:19px;line-height:28px;color:#333;word-break:keep-all;&quot;&gt;미국 라이선스 없이 중국으로의 해당 프로세서 선적은 항상 불법임&lt;/span&gt;&lt;/span&gt;&lt;/div&gt;&lt;/div&gt;&lt;/div&gt;&lt;/body&gt;&lt;/html&gt;" style="width:390px;height:720px;border:1px solid #CBD5E1;border-radius:12px;background:#fff;flex:none;"></iframe></section><section style="display:flex;flex-direction:column;gap:8px;width:390px;"><div style="display:flex;align-items:baseline;gap:8px;"><b style="font-size:13px;color:#fff;background:#111;border-radius:6px;padding:2px 7px;">A3</b><b style="font-size:18px;">인물 발언 팝업</b></div><div style="font-size:13px;color:#6B7280;line-height:19px;">인물 발언 줄 · 종목 페이지</div><div style="font-size:14px;color:#333;line-height:21px;min-height:42px;">뉴스 요약과 같은 줄 + `발언 더 보기` 버튼(한 줄) · 좁으면 원문 보기가 다음 줄 오른쪽</div><iframe srcdoc="&lt;!doctype html&gt;&lt;html&gt;&lt;head&gt;&lt;meta charset=&quot;utf-8&quot;&gt;&lt;meta name=&quot;viewport&quot; content=&quot;width=device-width,initial-scale=1&quot;&gt;&lt;style&gt;/*
+body{margin:0;background:#fff;}&lt;/style&gt;&lt;/head&gt;&lt;body class=&quot;&quot;&gt;&lt;div class=&quot;post-body&quot; style=&quot;padding:24px 16px;&quot;&gt;&lt;div style=&quot;height:40px;margin:0 0 12px;border-radius:12px;background:#F1F5F9;&quot;&gt;&lt;/div&gt;&lt;div style=&quot;height:160px;margin:0 0 12px;border-radius:12px;background:#F1F5F9;&quot;&gt;&lt;/div&gt;&lt;div style=&quot;height:90px;margin:0 0 12px;border-radius:12px;background:#F1F5F9;&quot;&gt;&lt;/div&gt;&lt;div style=&quot;height:220px;margin:0 0 12px;border-radius:12px;background:#F1F5F9;&quot;&gt;&lt;/div&gt;&lt;div style=&quot;height:120px;margin:0 0 12px;border-radius:12px;background:#F1F5F9;&quot;&gt;&lt;/div&gt;&lt;div style=&quot;height:180px;margin:0 0 12px;border-radius:12px;background:#F1F5F9;&quot;&gt;&lt;/div&gt;&lt;/div&gt;&lt;div class=&quot;rt-pop news-pop&quot;&gt;&lt;div class=&quot;rt-pop-box&quot; role=&quot;dialog&quot;&gt;&lt;div class=&quot;rt-pop-head&quot;&gt;&lt;div class=&quot;rt-pop-title&quot;&gt;반도체 지식재산권과 중국 법적 책임&lt;/div&gt;&lt;button type=&quot;button&quot; class=&quot;rt-pop-close&quot; aria-label=&quot;닫기&quot;&gt;×&lt;/button&gt;&lt;/div&gt;&lt;div class=&quot;rt-pop-body news-pop-body&quot;&gt;&lt;span style=&quot;display:flex;align-items:flex-start;gap:7px;margin:14px 0 11px;padding-left:7px;&quot;&gt;&lt;span style=&quot;flex:none;width:3px;height:3px;margin-top:12px;border-radius:50%;background:#111;&quot;&gt;&lt;/span&gt;&lt;span style=&quot;min-width:0;font-size:19px;line-height:28px;color:#333;word-break:keep-all;&quot;&gt;행정부 보고서에 지식재산권 관련 중국의 법적 책임 언급 포함&lt;/span&gt;&lt;/span&gt;&lt;span style=&quot;display:flex;align-items:flex-start;gap:7px;margin:21px 0 11px;padding-left:7px;&quot;&gt;&lt;span style=&quot;flex:none;width:3px;height:3px;margin-top:12px;border-radius:50%;background:#111;&quot;&gt;&lt;/span&gt;&lt;span style=&quot;min-width:0;font-size:19px;line-height:28px;color:#333;word-break:keep-all;&quot;&gt;엔비디아가 직접 언급되지는 않았으나 수출 통제와 연관된 시사점 존재 &lt;span style=&quot;color:#6B7280;font-size:14px;white-space:nowrap;&quot;&gt;- 블룸버그 닉 와덤스&lt;/span&gt;&lt;/span&gt;&lt;/span&gt;&lt;/div&gt;&lt;/div&gt;&lt;/div&gt;&lt;/body&gt;&lt;/html&gt;" style="width:390px;height:720px;border:1px solid #CBD5E1;border-radius:12px;background:#fff;flex:none;"></iframe></section><section style="display:flex;flex-direction:column;gap:8px;width:390px;"><div style="display:flex;align-items:baseline;gap:8px;"><b style="font-size:13px;color:#fff;background:#111;border-radius:6px;padding:2px 7px;">A3</b><b style="font-size:18px;">인물 발언 팝업</b></div><div style="font-size:13px;color:#6B7280;line-height:19px;">인물 발언 줄 · 종목 페이지</div><div style="font-size:14px;color:#333;line-height:21px;min-height:42px;">뉴스 요약과 같은 줄 + `발언 더 보기` 버튼(한 줄) · 좁으면 원문 보기가 다음 줄 오른쪽</div><iframe srcdoc="&lt;!doctype html&gt;&lt;html&gt;&lt;head&gt;&lt;meta charset=&quot;utf-8&quot;&gt;&lt;meta name=&quot;viewport&quot; content=&quot;width=device-width,initial-scale=1&quot;&gt;&lt;style&gt;/*
 &lt;Variable name=&quot;keycolor&quot; description=&quot;Main Color&quot; type=&quot;color&quot; default=&quot;#FF3333&quot; value=&quot;#FF3333&quot;/&gt;
 &lt;Group description=&quot;Page Text&quot;&gt;
   &lt;Variable name=&quot;body.text.color&quot; description=&quot;Text color&quot; type=&quot;color&quot; default=&quot;#0F172A&quot; value=&quot;#0F172A&quot;/&gt;
@@ -4864,8 +4872,9 @@ body.no-dashboard .footer-disclaimer, body.item-view .footer-disclaimer { margin
 /* 푸터 링크 줄 — 개인정보처리방침 하나.
    13/19 회색, 개인정보처리방침만 굵게 · 검정(개인정보위 작성지침: 다른 고지와 구분). 누르는 칸 높이 31. 홈 · 목록 = 저작권 줄 위, 상세 = 면책 줄 아래 */
 /* 저작권(왼쪽) · 개인정보처리방침(오른쪽) 한 줄. 상세 화면은 저작권 줄을 숨겨 개인정보처리방침만 오른쪽 */
-.footer-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; max-width: 880px; margin: 0 auto; text-align: left; }
-.footer-links { flex: none; margin: -6px -6px -6px auto; font-size: 13px; line-height: 19px; color: #CBD5E1; white-space: nowrap; }   /* 개인정보처리방침은 줄바꿈 없이 — 좁으면 왼쪽 저작권이 먼저 줄어든다 */
+.footer-row { display: flex; flex-direction: column; align-items: center; gap: 2px; max-width: 880px; margin: 0 auto; text-align: center; }   /* 12-01: 링크 줄(소개 · 이용약관 · 개인정보처리방침 · 문의) 가운데 → 그 아래 저작권 가운데 */
+.footer-links { flex: none; margin: -6px 0 0; font-size: 13px; line-height: 19px; color: #CBD5E1; white-space: nowrap; }
+.footer-links i { font-style: normal; color: #CBD5E1; }   /* 링크 사이 가운뎃점 — 전체 메뉴 맨 아래 줄과 같은 꼴 */   /* 개인정보처리방침은 줄바꿈 없이 — 좁으면 왼쪽 저작권이 먼저 줄어든다 */
 .footer-row .footer-copy { min-width: 0; }
 .footer-links a { display: inline-block; padding: 6px 6px; color: #6B7280; text-decoration: none; -webkit-tap-highlight-color: transparent; }
 .footer-links a:active { opacity: .55; }
@@ -6081,10 +6090,10 @@ html.as-lock, html.as-lock body { overflow: hidden; }
 .menu-items .menu-acc[open] .mc { transform: rotate(180deg); }
 .menu-items .menu-acc-b { padding: 0 0 8px; }
 .menu-items .menu-acc-b .nav-item { border-bottom: 0 !important; padding: 10px 20px 10px 52px !important; font-size: 15px !important; line-height: 22px !important; font-weight: 400; color: #333; }
-.menu-items .menu-site { display: flex; align-items: center; flex-wrap: wrap; margin-top: auto; padding: 12px 14px 0; border-top: 1px solid var(--border); }   /* 서랍 맨 아래(메뉴가 짧으면 화면 아래, 길면 마지막 메뉴 다음) · 아이콘 없음 · 개인정보처리방침만 굵게 · 검정 */
+.menu-items .menu-site { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; margin-top: auto; padding: 12px 14px 0; border-top: 1px solid var(--border); }   /* 서랍 맨 아래(메뉴가 짧으면 화면 아래, 길면 마지막 메뉴 다음) · 아이콘 없음 · 개인정보처리방침만 굵게 · 검정 */
 .menu-items .menu-site a { display: block; padding: 6px; font-size: 14px; line-height: 20px; color: #6B7280; text-decoration: none; }
 .menu-items .menu-site i { font-style: normal; font-size: 14px; line-height: 20px; color: #CBD5E1; }
-.menu-items .menu-site a.fl-privacy { color: #111; font-weight: 700; }
+.menu-items .menu-site a.fl-privacy { color: #6B7280; font-weight: 400; }   /* 12-01: 개인정보처리방침도 다른 링크와 같은 보통 글씨 · 회색 */
 .menu-items .menu-site a:active, .menu-items .menu-acc summary:active, .menu-items .menu-acc-b .nav-item:active { background: #F1F5F9; }
 .menu-items .menu-row .nav-item:active, .menu-items .menu-past:active { background: #F1F5F9; }
 .menu-items .nav-item.is-here { background: #F8FAFC; box-shadow: inset 3px 0 0 #111; font-weight: 700; }   /* 지금 보는 메뉴 — 빨강은 ▲상승과 겹쳐 안 씀 */
@@ -6130,6 +6139,9 @@ html.as-lock, html.as-lock body { overflow: hidden; }
 .post-shell .post-nav .post-nav-list.post-nav-study { display: inline-flex !important; padding: 9px 25px; }   /* 주식 공부 글만 가운데 `주식 공부 목록` — 댓글 · TOP 사이, 높이 40 = 양옆 글자 버튼과 같게 · 양옆 16 → 25(가로 15% 넓게, 실측 폭 약 117 → 135, 폰 375 에서 세 버튼이 한 줄 그대로) */
 .post-shell .post-nav, .post-shell.ends-text .post-nav { border-top: 0 !important; border-bottom: 1px solid #E2E8F0 !important; padding-top: 0 !important; padding-bottom: 12px !important; }   /* 버튼 줄 아래 구분선 — 버튼 글자 → 선 20(버튼 안쪽 8 + 12), 그 아래 푸터 · 열린 댓글 */
 .post-shell:has(.post-body [data-head-sub]) .post-nav, .post-shell:has(.post-body [data-head-sub]) .post-share-buttons-bottom { border-top: 0 !important; border-bottom: 0 !important; }   /* 주식 공부 글(머리 줄 옆 `- 주식공부` 표시 data-head-sub)만 버튼 줄 아래 · 푸터 위 구분선 없음 */
+html.no-comments .comments, html.no-comments .post-nav-cm { display: none !important; }   /* 댓글이 필요 없는 화면(푸터 앞 스크립트가 정함) */
+html.no-comments .post-shell .post-nav { border-bottom: 0 !important; }   /* 아래 댓글이 없으니 버튼 줄 아래 구분선도 없음 — 토론 운영 원칙 페이지와 같게 */
+html.no-disclaimer .footer-disclaimer { display: none; }   /* 사이트 안내 · 목록 화면 = 푸터에 개인정보처리방침 줄만 */
 .post-nav-cm { color: #6B7280; }   /* 댓글이 없거나 아직 개수를 모를 때 = 회색(글자 · 말풍선 아이콘 모두 currentColor) — 안 고른 칸 색과 같다 */
 .post-nav-cm.has-cm { color: #111; }   /* 댓글이 하나라도 있으면 검정 */
 .post-nav-cm.has-cm:hover { color: var(--accent); }
@@ -6907,8 +6919,9 @@ body.no-dashboard .footer-disclaimer, body.item-view .footer-disclaimer { margin
 /* 푸터 링크 줄 — 개인정보처리방침 하나.
    13/19 회색, 개인정보처리방침만 굵게 · 검정(개인정보위 작성지침: 다른 고지와 구분). 누르는 칸 높이 31. 홈 · 목록 = 저작권 줄 위, 상세 = 면책 줄 아래 */
 /* 저작권(왼쪽) · 개인정보처리방침(오른쪽) 한 줄. 상세 화면은 저작권 줄을 숨겨 개인정보처리방침만 오른쪽 */
-.footer-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; max-width: 880px; margin: 0 auto; text-align: left; }
-.footer-links { flex: none; margin: -6px -6px -6px auto; font-size: 13px; line-height: 19px; color: #CBD5E1; white-space: nowrap; }   /* 개인정보처리방침은 줄바꿈 없이 — 좁으면 왼쪽 저작권이 먼저 줄어든다 */
+.footer-row { display: flex; flex-direction: column; align-items: center; gap: 2px; max-width: 880px; margin: 0 auto; text-align: center; }   /* 12-01: 링크 줄(소개 · 이용약관 · 개인정보처리방침 · 문의) 가운데 → 그 아래 저작권 가운데 */
+.footer-links { flex: none; margin: -6px 0 0; font-size: 13px; line-height: 19px; color: #CBD5E1; white-space: nowrap; }
+.footer-links i { font-style: normal; color: #CBD5E1; }   /* 링크 사이 가운뎃점 — 전체 메뉴 맨 아래 줄과 같은 꼴 */   /* 개인정보처리방침은 줄바꿈 없이 — 좁으면 왼쪽 저작권이 먼저 줄어든다 */
 .footer-row .footer-copy { min-width: 0; }
 .footer-links a { display: inline-block; padding: 6px 6px; color: #6B7280; text-decoration: none; -webkit-tap-highlight-color: transparent; }
 .footer-links a:active { opacity: .55; }
@@ -8124,10 +8137,10 @@ html.as-lock, html.as-lock body { overflow: hidden; }
 .menu-items .menu-acc[open] .mc { transform: rotate(180deg); }
 .menu-items .menu-acc-b { padding: 0 0 8px; }
 .menu-items .menu-acc-b .nav-item { border-bottom: 0 !important; padding: 10px 20px 10px 52px !important; font-size: 15px !important; line-height: 22px !important; font-weight: 400; color: #333; }
-.menu-items .menu-site { display: flex; align-items: center; flex-wrap: wrap; margin-top: auto; padding: 12px 14px 0; border-top: 1px solid var(--border); }   /* 서랍 맨 아래(메뉴가 짧으면 화면 아래, 길면 마지막 메뉴 다음) · 아이콘 없음 · 개인정보처리방침만 굵게 · 검정 */
+.menu-items .menu-site { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; margin-top: auto; padding: 12px 14px 0; border-top: 1px solid var(--border); }   /* 서랍 맨 아래(메뉴가 짧으면 화면 아래, 길면 마지막 메뉴 다음) · 아이콘 없음 · 개인정보처리방침만 굵게 · 검정 */
 .menu-items .menu-site a { display: block; padding: 6px; font-size: 14px; line-height: 20px; color: #6B7280; text-decoration: none; }
 .menu-items .menu-site i { font-style: normal; font-size: 14px; line-height: 20px; color: #CBD5E1; }
-.menu-items .menu-site a.fl-privacy { color: #111; font-weight: 700; }
+.menu-items .menu-site a.fl-privacy { color: #6B7280; font-weight: 400; }   /* 12-01: 개인정보처리방침도 다른 링크와 같은 보통 글씨 · 회색 */
 .menu-items .menu-site a:active, .menu-items .menu-acc summary:active, .menu-items .menu-acc-b .nav-item:active { background: #F1F5F9; }
 .menu-items .menu-row .nav-item:active, .menu-items .menu-past:active { background: #F1F5F9; }
 .menu-items .nav-item.is-here { background: #F8FAFC; box-shadow: inset 3px 0 0 #111; font-weight: 700; }   /* 지금 보는 메뉴 — 빨강은 ▲상승과 겹쳐 안 씀 */
@@ -8173,6 +8186,9 @@ html.as-lock, html.as-lock body { overflow: hidden; }
 .post-shell .post-nav .post-nav-list.post-nav-study { display: inline-flex !important; padding: 9px 25px; }   /* 주식 공부 글만 가운데 `주식 공부 목록` — 댓글 · TOP 사이, 높이 40 = 양옆 글자 버튼과 같게 · 양옆 16 → 25(가로 15% 넓게, 실측 폭 약 117 → 135, 폰 375 에서 세 버튼이 한 줄 그대로) */
 .post-shell .post-nav, .post-shell.ends-text .post-nav { border-top: 0 !important; border-bottom: 1px solid #E2E8F0 !important; padding-top: 0 !important; padding-bottom: 12px !important; }   /* 버튼 줄 아래 구분선 — 버튼 글자 → 선 20(버튼 안쪽 8 + 12), 그 아래 푸터 · 열린 댓글 */
 .post-shell:has(.post-body [data-head-sub]) .post-nav, .post-shell:has(.post-body [data-head-sub]) .post-share-buttons-bottom { border-top: 0 !important; border-bottom: 0 !important; }   /* 주식 공부 글(머리 줄 옆 `- 주식공부` 표시 data-head-sub)만 버튼 줄 아래 · 푸터 위 구분선 없음 */
+html.no-comments .comments, html.no-comments .post-nav-cm { display: none !important; }   /* 댓글이 필요 없는 화면(푸터 앞 스크립트가 정함) */
+html.no-comments .post-shell .post-nav { border-bottom: 0 !important; }   /* 아래 댓글이 없으니 버튼 줄 아래 구분선도 없음 — 토론 운영 원칙 페이지와 같게 */
+html.no-disclaimer .footer-disclaimer { display: none; }   /* 사이트 안내 · 목록 화면 = 푸터에 개인정보처리방침 줄만 */
 .post-nav-cm { color: #6B7280; }   /* 댓글이 없거나 아직 개수를 모를 때 = 회색(글자 · 말풍선 아이콘 모두 currentColor) — 안 고른 칸 색과 같다 */
 .post-nav-cm.has-cm { color: #111; }   /* 댓글이 하나라도 있으면 검정 */
 .post-nav-cm.has-cm:hover { color: var(--accent); }
@@ -8950,8 +8966,9 @@ body.no-dashboard .footer-disclaimer, body.item-view .footer-disclaimer { margin
 /* 푸터 링크 줄 — 개인정보처리방침 하나.
    13/19 회색, 개인정보처리방침만 굵게 · 검정(개인정보위 작성지침: 다른 고지와 구분). 누르는 칸 높이 31. 홈 · 목록 = 저작권 줄 위, 상세 = 면책 줄 아래 */
 /* 저작권(왼쪽) · 개인정보처리방침(오른쪽) 한 줄. 상세 화면은 저작권 줄을 숨겨 개인정보처리방침만 오른쪽 */
-.footer-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; max-width: 880px; margin: 0 auto; text-align: left; }
-.footer-links { flex: none; margin: -6px -6px -6px auto; font-size: 13px; line-height: 19px; color: #CBD5E1; white-space: nowrap; }   /* 개인정보처리방침은 줄바꿈 없이 — 좁으면 왼쪽 저작권이 먼저 줄어든다 */
+.footer-row { display: flex; flex-direction: column; align-items: center; gap: 2px; max-width: 880px; margin: 0 auto; text-align: center; }   /* 12-01: 링크 줄(소개 · 이용약관 · 개인정보처리방침 · 문의) 가운데 → 그 아래 저작권 가운데 */
+.footer-links { flex: none; margin: -6px 0 0; font-size: 13px; line-height: 19px; color: #CBD5E1; white-space: nowrap; }
+.footer-links i { font-style: normal; color: #CBD5E1; }   /* 링크 사이 가운뎃점 — 전체 메뉴 맨 아래 줄과 같은 꼴 */   /* 개인정보처리방침은 줄바꿈 없이 — 좁으면 왼쪽 저작권이 먼저 줄어든다 */
 .footer-row .footer-copy { min-width: 0; }
 .footer-links a { display: inline-block; padding: 6px 6px; color: #6B7280; text-decoration: none; -webkit-tap-highlight-color: transparent; }
 .footer-links a:active { opacity: .55; }
@@ -10167,10 +10184,10 @@ html.as-lock, html.as-lock body { overflow: hidden; }
 .menu-items .menu-acc[open] .mc { transform: rotate(180deg); }
 .menu-items .menu-acc-b { padding: 0 0 8px; }
 .menu-items .menu-acc-b .nav-item { border-bottom: 0 !important; padding: 10px 20px 10px 52px !important; font-size: 15px !important; line-height: 22px !important; font-weight: 400; color: #333; }
-.menu-items .menu-site { display: flex; align-items: center; flex-wrap: wrap; margin-top: auto; padding: 12px 14px 0; border-top: 1px solid var(--border); }   /* 서랍 맨 아래(메뉴가 짧으면 화면 아래, 길면 마지막 메뉴 다음) · 아이콘 없음 · 개인정보처리방침만 굵게 · 검정 */
+.menu-items .menu-site { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; margin-top: auto; padding: 12px 14px 0; border-top: 1px solid var(--border); }   /* 서랍 맨 아래(메뉴가 짧으면 화면 아래, 길면 마지막 메뉴 다음) · 아이콘 없음 · 개인정보처리방침만 굵게 · 검정 */
 .menu-items .menu-site a { display: block; padding: 6px; font-size: 14px; line-height: 20px; color: #6B7280; text-decoration: none; }
 .menu-items .menu-site i { font-style: normal; font-size: 14px; line-height: 20px; color: #CBD5E1; }
-.menu-items .menu-site a.fl-privacy { color: #111; font-weight: 700; }
+.menu-items .menu-site a.fl-privacy { color: #6B7280; font-weight: 400; }   /* 12-01: 개인정보처리방침도 다른 링크와 같은 보통 글씨 · 회색 */
 .menu-items .menu-site a:active, .menu-items .menu-acc summary:active, .menu-items .menu-acc-b .nav-item:active { background: #F1F5F9; }
 .menu-items .menu-row .nav-item:active, .menu-items .menu-past:active { background: #F1F5F9; }
 .menu-items .nav-item.is-here { background: #F8FAFC; box-shadow: inset 3px 0 0 #111; font-weight: 700; }   /* 지금 보는 메뉴 — 빨강은 ▲상승과 겹쳐 안 씀 */
@@ -10216,6 +10233,9 @@ html.as-lock, html.as-lock body { overflow: hidden; }
 .post-shell .post-nav .post-nav-list.post-nav-study { display: inline-flex !important; padding: 9px 25px; }   /* 주식 공부 글만 가운데 `주식 공부 목록` — 댓글 · TOP 사이, 높이 40 = 양옆 글자 버튼과 같게 · 양옆 16 → 25(가로 15% 넓게, 실측 폭 약 117 → 135, 폰 375 에서 세 버튼이 한 줄 그대로) */
 .post-shell .post-nav, .post-shell.ends-text .post-nav { border-top: 0 !important; border-bottom: 1px solid #E2E8F0 !important; padding-top: 0 !important; padding-bottom: 12px !important; }   /* 버튼 줄 아래 구분선 — 버튼 글자 → 선 20(버튼 안쪽 8 + 12), 그 아래 푸터 · 열린 댓글 */
 .post-shell:has(.post-body [data-head-sub]) .post-nav, .post-shell:has(.post-body [data-head-sub]) .post-share-buttons-bottom { border-top: 0 !important; border-bottom: 0 !important; }   /* 주식 공부 글(머리 줄 옆 `- 주식공부` 표시 data-head-sub)만 버튼 줄 아래 · 푸터 위 구분선 없음 */
+html.no-comments .comments, html.no-comments .post-nav-cm { display: none !important; }   /* 댓글이 필요 없는 화면(푸터 앞 스크립트가 정함) */
+html.no-comments .post-shell .post-nav { border-bottom: 0 !important; }   /* 아래 댓글이 없으니 버튼 줄 아래 구분선도 없음 — 토론 운영 원칙 페이지와 같게 */
+html.no-disclaimer .footer-disclaimer { display: none; }   /* 사이트 안내 · 목록 화면 = 푸터에 개인정보처리방침 줄만 */
 .post-nav-cm { color: #6B7280; }   /* 댓글이 없거나 아직 개수를 모를 때 = 회색(글자 · 말풍선 아이콘 모두 currentColor) — 안 고른 칸 색과 같다 */
 .post-nav-cm.has-cm { color: #111; }   /* 댓글이 하나라도 있으면 검정 */
 .post-nav-cm.has-cm:hover { color: var(--accent); }
@@ -10993,8 +11013,9 @@ body.no-dashboard .footer-disclaimer, body.item-view .footer-disclaimer { margin
 /* 푸터 링크 줄 — 개인정보처리방침 하나.
    13/19 회색, 개인정보처리방침만 굵게 · 검정(개인정보위 작성지침: 다른 고지와 구분). 누르는 칸 높이 31. 홈 · 목록 = 저작권 줄 위, 상세 = 면책 줄 아래 */
 /* 저작권(왼쪽) · 개인정보처리방침(오른쪽) 한 줄. 상세 화면은 저작권 줄을 숨겨 개인정보처리방침만 오른쪽 */
-.footer-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; max-width: 880px; margin: 0 auto; text-align: left; }
-.footer-links { flex: none; margin: -6px -6px -6px auto; font-size: 13px; line-height: 19px; color: #CBD5E1; white-space: nowrap; }   /* 개인정보처리방침은 줄바꿈 없이 — 좁으면 왼쪽 저작권이 먼저 줄어든다 */
+.footer-row { display: flex; flex-direction: column; align-items: center; gap: 2px; max-width: 880px; margin: 0 auto; text-align: center; }   /* 12-01: 링크 줄(소개 · 이용약관 · 개인정보처리방침 · 문의) 가운데 → 그 아래 저작권 가운데 */
+.footer-links { flex: none; margin: -6px 0 0; font-size: 13px; line-height: 19px; color: #CBD5E1; white-space: nowrap; }
+.footer-links i { font-style: normal; color: #CBD5E1; }   /* 링크 사이 가운뎃점 — 전체 메뉴 맨 아래 줄과 같은 꼴 */   /* 개인정보처리방침은 줄바꿈 없이 — 좁으면 왼쪽 저작권이 먼저 줄어든다 */
 .footer-row .footer-copy { min-width: 0; }
 .footer-links a { display: inline-block; padding: 6px 6px; color: #6B7280; text-decoration: none; -webkit-tap-highlight-color: transparent; }
 .footer-links a:active { opacity: .55; }
@@ -12210,10 +12231,10 @@ html.as-lock, html.as-lock body { overflow: hidden; }
 .menu-items .menu-acc[open] .mc { transform: rotate(180deg); }
 .menu-items .menu-acc-b { padding: 0 0 8px; }
 .menu-items .menu-acc-b .nav-item { border-bottom: 0 !important; padding: 10px 20px 10px 52px !important; font-size: 15px !important; line-height: 22px !important; font-weight: 400; color: #333; }
-.menu-items .menu-site { display: flex; align-items: center; flex-wrap: wrap; margin-top: auto; padding: 12px 14px 0; border-top: 1px solid var(--border); }   /* 서랍 맨 아래(메뉴가 짧으면 화면 아래, 길면 마지막 메뉴 다음) · 아이콘 없음 · 개인정보처리방침만 굵게 · 검정 */
+.menu-items .menu-site { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; margin-top: auto; padding: 12px 14px 0; border-top: 1px solid var(--border); }   /* 서랍 맨 아래(메뉴가 짧으면 화면 아래, 길면 마지막 메뉴 다음) · 아이콘 없음 · 개인정보처리방침만 굵게 · 검정 */
 .menu-items .menu-site a { display: block; padding: 6px; font-size: 14px; line-height: 20px; color: #6B7280; text-decoration: none; }
 .menu-items .menu-site i { font-style: normal; font-size: 14px; line-height: 20px; color: #CBD5E1; }
-.menu-items .menu-site a.fl-privacy { color: #111; font-weight: 700; }
+.menu-items .menu-site a.fl-privacy { color: #6B7280; font-weight: 400; }   /* 12-01: 개인정보처리방침도 다른 링크와 같은 보통 글씨 · 회색 */
 .menu-items .menu-site a:active, .menu-items .menu-acc summary:active, .menu-items .menu-acc-b .nav-item:active { background: #F1F5F9; }
 .menu-items .menu-row .nav-item:active, .menu-items .menu-past:active { background: #F1F5F9; }
 .menu-items .nav-item.is-here { background: #F8FAFC; box-shadow: inset 3px 0 0 #111; font-weight: 700; }   /* 지금 보는 메뉴 — 빨강은 ▲상승과 겹쳐 안 씀 */
@@ -12259,6 +12280,9 @@ html.as-lock, html.as-lock body { overflow: hidden; }
 .post-shell .post-nav .post-nav-list.post-nav-study { display: inline-flex !important; padding: 9px 25px; }   /* 주식 공부 글만 가운데 `주식 공부 목록` — 댓글 · TOP 사이, 높이 40 = 양옆 글자 버튼과 같게 · 양옆 16 → 25(가로 15% 넓게, 실측 폭 약 117 → 135, 폰 375 에서 세 버튼이 한 줄 그대로) */
 .post-shell .post-nav, .post-shell.ends-text .post-nav { border-top: 0 !important; border-bottom: 1px solid #E2E8F0 !important; padding-top: 0 !important; padding-bottom: 12px !important; }   /* 버튼 줄 아래 구분선 — 버튼 글자 → 선 20(버튼 안쪽 8 + 12), 그 아래 푸터 · 열린 댓글 */
 .post-shell:has(.post-body [data-head-sub]) .post-nav, .post-shell:has(.post-body [data-head-sub]) .post-share-buttons-bottom { border-top: 0 !important; border-bottom: 0 !important; }   /* 주식 공부 글(머리 줄 옆 `- 주식공부` 표시 data-head-sub)만 버튼 줄 아래 · 푸터 위 구분선 없음 */
+html.no-comments .comments, html.no-comments .post-nav-cm { display: none !important; }   /* 댓글이 필요 없는 화면(푸터 앞 스크립트가 정함) */
+html.no-comments .post-shell .post-nav { border-bottom: 0 !important; }   /* 아래 댓글이 없으니 버튼 줄 아래 구분선도 없음 — 토론 운영 원칙 페이지와 같게 */
+html.no-disclaimer .footer-disclaimer { display: none; }   /* 사이트 안내 · 목록 화면 = 푸터에 개인정보처리방침 줄만 */
 .post-nav-cm { color: #6B7280; }   /* 댓글이 없거나 아직 개수를 모를 때 = 회색(글자 · 말풍선 아이콘 모두 currentColor) — 안 고른 칸 색과 같다 */
 .post-nav-cm.has-cm { color: #111; }   /* 댓글이 하나라도 있으면 검정 */
 .post-nav-cm.has-cm:hover { color: var(--accent); }
@@ -13036,8 +13060,9 @@ body.no-dashboard .footer-disclaimer, body.item-view .footer-disclaimer { margin
 /* 푸터 링크 줄 — 개인정보처리방침 하나.
    13/19 회색, 개인정보처리방침만 굵게 · 검정(개인정보위 작성지침: 다른 고지와 구분). 누르는 칸 높이 31. 홈 · 목록 = 저작권 줄 위, 상세 = 면책 줄 아래 */
 /* 저작권(왼쪽) · 개인정보처리방침(오른쪽) 한 줄. 상세 화면은 저작권 줄을 숨겨 개인정보처리방침만 오른쪽 */
-.footer-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; max-width: 880px; margin: 0 auto; text-align: left; }
-.footer-links { flex: none; margin: -6px -6px -6px auto; font-size: 13px; line-height: 19px; color: #CBD5E1; white-space: nowrap; }   /* 개인정보처리방침은 줄바꿈 없이 — 좁으면 왼쪽 저작권이 먼저 줄어든다 */
+.footer-row { display: flex; flex-direction: column; align-items: center; gap: 2px; max-width: 880px; margin: 0 auto; text-align: center; }   /* 12-01: 링크 줄(소개 · 이용약관 · 개인정보처리방침 · 문의) 가운데 → 그 아래 저작권 가운데 */
+.footer-links { flex: none; margin: -6px 0 0; font-size: 13px; line-height: 19px; color: #CBD5E1; white-space: nowrap; }
+.footer-links i { font-style: normal; color: #CBD5E1; }   /* 링크 사이 가운뎃점 — 전체 메뉴 맨 아래 줄과 같은 꼴 */   /* 개인정보처리방침은 줄바꿈 없이 — 좁으면 왼쪽 저작권이 먼저 줄어든다 */
 .footer-row .footer-copy { min-width: 0; }
 .footer-links a { display: inline-block; padding: 6px 6px; color: #6B7280; text-decoration: none; -webkit-tap-highlight-color: transparent; }
 .footer-links a:active { opacity: .55; }
@@ -14253,10 +14278,10 @@ html.as-lock, html.as-lock body { overflow: hidden; }
 .menu-items .menu-acc[open] .mc { transform: rotate(180deg); }
 .menu-items .menu-acc-b { padding: 0 0 8px; }
 .menu-items .menu-acc-b .nav-item { border-bottom: 0 !important; padding: 10px 20px 10px 52px !important; font-size: 15px !important; line-height: 22px !important; font-weight: 400; color: #333; }
-.menu-items .menu-site { display: flex; align-items: center; flex-wrap: wrap; margin-top: auto; padding: 12px 14px 0; border-top: 1px solid var(--border); }   /* 서랍 맨 아래(메뉴가 짧으면 화면 아래, 길면 마지막 메뉴 다음) · 아이콘 없음 · 개인정보처리방침만 굵게 · 검정 */
+.menu-items .menu-site { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; margin-top: auto; padding: 12px 14px 0; border-top: 1px solid var(--border); }   /* 서랍 맨 아래(메뉴가 짧으면 화면 아래, 길면 마지막 메뉴 다음) · 아이콘 없음 · 개인정보처리방침만 굵게 · 검정 */
 .menu-items .menu-site a { display: block; padding: 6px; font-size: 14px; line-height: 20px; color: #6B7280; text-decoration: none; }
 .menu-items .menu-site i { font-style: normal; font-size: 14px; line-height: 20px; color: #CBD5E1; }
-.menu-items .menu-site a.fl-privacy { color: #111; font-weight: 700; }
+.menu-items .menu-site a.fl-privacy { color: #6B7280; font-weight: 400; }   /* 12-01: 개인정보처리방침도 다른 링크와 같은 보통 글씨 · 회색 */
 .menu-items .menu-site a:active, .menu-items .menu-acc summary:active, .menu-items .menu-acc-b .nav-item:active { background: #F1F5F9; }
 .menu-items .menu-row .nav-item:active, .menu-items .menu-past:active { background: #F1F5F9; }
 .menu-items .nav-item.is-here { background: #F8FAFC; box-shadow: inset 3px 0 0 #111; font-weight: 700; }   /* 지금 보는 메뉴 — 빨강은 ▲상승과 겹쳐 안 씀 */
@@ -14302,6 +14327,9 @@ html.as-lock, html.as-lock body { overflow: hidden; }
 .post-shell .post-nav .post-nav-list.post-nav-study { display: inline-flex !important; padding: 9px 25px; }   /* 주식 공부 글만 가운데 `주식 공부 목록` — 댓글 · TOP 사이, 높이 40 = 양옆 글자 버튼과 같게 · 양옆 16 → 25(가로 15% 넓게, 실측 폭 약 117 → 135, 폰 375 에서 세 버튼이 한 줄 그대로) */
 .post-shell .post-nav, .post-shell.ends-text .post-nav { border-top: 0 !important; border-bottom: 1px solid #E2E8F0 !important; padding-top: 0 !important; padding-bottom: 12px !important; }   /* 버튼 줄 아래 구분선 — 버튼 글자 → 선 20(버튼 안쪽 8 + 12), 그 아래 푸터 · 열린 댓글 */
 .post-shell:has(.post-body [data-head-sub]) .post-nav, .post-shell:has(.post-body [data-head-sub]) .post-share-buttons-bottom { border-top: 0 !important; border-bottom: 0 !important; }   /* 주식 공부 글(머리 줄 옆 `- 주식공부` 표시 data-head-sub)만 버튼 줄 아래 · 푸터 위 구분선 없음 */
+html.no-comments .comments, html.no-comments .post-nav-cm { display: none !important; }   /* 댓글이 필요 없는 화면(푸터 앞 스크립트가 정함) */
+html.no-comments .post-shell .post-nav { border-bottom: 0 !important; }   /* 아래 댓글이 없으니 버튼 줄 아래 구분선도 없음 — 토론 운영 원칙 페이지와 같게 */
+html.no-disclaimer .footer-disclaimer { display: none; }   /* 사이트 안내 · 목록 화면 = 푸터에 개인정보처리방침 줄만 */
 .post-nav-cm { color: #6B7280; }   /* 댓글이 없거나 아직 개수를 모를 때 = 회색(글자 · 말풍선 아이콘 모두 currentColor) — 안 고른 칸 색과 같다 */
 .post-nav-cm.has-cm { color: #111; }   /* 댓글이 하나라도 있으면 검정 */
 .post-nav-cm.has-cm:hover { color: var(--accent); }
@@ -14312,7 +14340,7 @@ html.as-lock, html.as-lock body { overflow: hidden; }
    줄보다 긴 영문 · URL 만 break-word 로 넘긴다. 위의 keep-all · 글 안 인라인 keep-all 을 모두 덮는다 (break-all 은 숫자 · 영문까지 쪼개 쓰지 않는다) */
 body, body * { word-break: normal !important; overflow-wrap: break-word !important; }
 
-body{margin:0;background:#fff;}&lt;/style&gt;&lt;/head&gt;&lt;body class=&quot;&quot;&gt;&lt;div class=&quot;post-body&quot; style=&quot;padding:24px 16px;&quot;&gt;&lt;div style=&quot;height:40px;margin:0 0 12px;border-radius:12px;background:#F1F5F9;&quot;&gt;&lt;/div&gt;&lt;div style=&quot;height:160px;margin:0 0 12px;border-radius:12px;background:#F1F5F9;&quot;&gt;&lt;/div&gt;&lt;div style=&quot;height:90px;margin:0 0 12px;border-radius:12px;background:#F1F5F9;&quot;&gt;&lt;/div&gt;&lt;div style=&quot;height:220px;margin:0 0 12px;border-radius:12px;background:#F1F5F9;&quot;&gt;&lt;/div&gt;&lt;div style=&quot;height:120px;margin:0 0 12px;border-radius:12px;background:#F1F5F9;&quot;&gt;&lt;/div&gt;&lt;div style=&quot;height:180px;margin:0 0 12px;border-radius:12px;background:#F1F5F9;&quot;&gt;&lt;/div&gt;&lt;/div&gt;&lt;div class=&quot;rt-pop news-pop&quot;&gt;&lt;div class=&quot;rt-pop-box&quot; role=&quot;dialog&quot;&gt;&lt;div class=&quot;rt-pop-head&quot;&gt;&lt;div class=&quot;rt-pop-title&quot;&gt;11.29 이란 전쟁 뉴스&lt;/div&gt;&lt;button type=&quot;button&quot; class=&quot;rt-pop-close&quot; aria-label=&quot;닫기&quot;&gt;×&lt;/button&gt;&lt;/div&gt;&lt;div class=&quot;rt-pop-body news-pop-body&quot;&gt;&lt;span style=&quot;display:flex;align-items:center;gap:6px;margin:14px 0 0;padding-left:0;font-size:19px;line-height:28px;font-weight:700;color:#111;&quot;&gt;&lt;span aria-hidden=&quot;true&quot; style=&quot;flex:none;display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:50%;background:#E5E7EB;color:#4B5563;&quot;&gt;&lt;svg viewBox=&quot;0 0 16 16&quot; width=&quot;12&quot; height=&quot;12&quot; fill=&quot;none&quot; stroke=&quot;currentColor&quot; stroke-width=&quot;1.6&quot; stroke-linecap=&quot;round&quot; stroke-linejoin=&quot;round&quot; style=&quot;display:block;&quot;&gt;&lt;path d=&quot;M5 3v10M3 5l2-2 2 2M11 13V3M9 11l2 2 2-2&quot;/&gt;&lt;/svg&gt;&lt;/span&gt;방향미정 정보&lt;/span&gt;&lt;span style=&quot;display:flex;align-items:flex-start;gap:7px;margin:11px 0;padding-left:7px;&quot;&gt;&lt;span style=&quot;flex:none;width:3px;height:3px;margin-top:12px;border-radius:50%;background:#111;&quot;&gt;&lt;/span&gt;&lt;span style=&quot;display:block;min-width:0;overflow:hidden;font-size:19px;line-height:28px;color:#333;word-break:keep-all;&quot;&gt;이란 통화 가치, 끝 모르는 추락…美 달러당 300만 리알&lt;/span&gt;&lt;/span&gt;&lt;span style=&quot;display:flex;align-items:flex-start;gap:7px;margin:21px 0 11px;padding-left:7px;&quot;&gt;&lt;span style=&quot;flex:none;width:3px;height:3px;margin-top:12px;border-radius:50%;background:#111;&quot;&gt;&lt;/span&gt;&lt;span style=&quot;display:block;min-width:0;overflow:hidden;font-size:19px;line-height:28px;color:#333;word-break:keep-all;&quot;&gt;추락하는 이란 리알화…사상 최저치 또 갈아치워&lt;/span&gt;&lt;/span&gt;&lt;span style=&quot;display:flex;align-items:flex-start;gap:7px;margin:21px 0 11px;padding-left:7px;&quot;&gt;&lt;span style=&quot;flex:none;width:3px;height:3px;margin-top:12px;border-radius:50%;background:#111;&quot;&gt;&lt;/span&gt;&lt;span style=&quot;display:block;min-width:0;overflow:hidden;font-size:19px;line-height:28px;color:#333;word-break:keep-all;&quot;&gt;호르무즈 해협서 같은 선박 또 때리는 이란…두 달간 최소 6척&lt;span style=&quot;display:inline-block;background:#fff;color:#64748B;border:1px solid #CBD5E1;border-radius:4px;padding:3px 5px 2px;margin:0 5px;position:relative;top:-2px;font-size:14px;font-weight:400;line-height:1;white-space:nowrap;vertical-align:middle;&quot;&gt;논의중&lt;/span&gt;&lt;/span&gt;&lt;/span&gt;&lt;span style=&quot;display:flex;align-items:flex-start;gap:7px;margin:21px 0 11px;padding-left:7px;&quot;&gt;&lt;span style=&quot;flex:none;width:3px;height:3px;margin-top:12px;border-radius:50%;background:#111;&quot;&gt;&lt;/span&gt;&lt;span style=&quot;display:block;min-width:0;overflow:hidden;font-size:19px;line-height:28px;color:#333;word-break:keep-all;&quot;&gt;이란, &#x27;이라크 정부 지지&#x27; 트럼프에 발끈…&quot;외세 개입 안돼&quot;&lt;span style=&quot;display:inline-block;background:#fff;color:#64748B;border:1px solid #CBD5E1;border-radius:4px;padding:3px 5px 2px;margin:0 5px;position:relative;top:-2px;font-size:14px;font-weight:400;line-height:1;white-space:nowrap;vertical-align:middle;&quot;&gt;논의중&lt;/span&gt;&lt;/span&gt;&lt;/span&gt;&lt;span style=&quot;display:flex;align-items:flex-start;gap:7px;margin:21px 0 11px;padding-left:7px;&quot;&gt;&lt;span style=&quot;flex:none;width:3px;height:3px;margin-top:12px;border-radius:50%;background:#111;&quot;&gt;&lt;/span&gt;&lt;span style=&quot;display:block;min-width:0;overflow:hidden;font-size:19px;line-height:28px;color:#333;word-break:keep-all;&quot;&gt;&quot;韓 청해부대 임무 확대에 이란 경계…전후 호르무즈 영향력 약화 우려&quot;&lt;span style=&quot;display:inline-block;background:#fff;color:#64748B;border:1px solid #CBD5E1;border-radius:4px;padding:3px 5px 2px;margin:0 5px;position:relative;top:-2px;font-size:14px;font-weight:400;line-height:1;white-space:nowrap;vertical-align:middle;&quot;&gt;논의중&lt;/span&gt;&lt;/span&gt;&lt;/span&gt;&lt;span aria-hidden=&quot;true&quot; style=&quot;display:block;margin:15px 0 30px;height:0;border-top:1px dashed #CBD5E1;&quot;&gt;&lt;/span&gt;&lt;span style=&quot;display:flex;align-items:center;gap:6px;margin:0px 0 0;padding-left:0;font-size:19px;line-height:28px;font-weight:700;color:#1a73e8;&quot;&gt;&lt;span aria-hidden=&quot;true&quot; style=&quot;flex:none;display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:50%;background:#DCE9FC;color:#1D4ED8;&quot;&gt;&lt;svg viewBox=&quot;0 0 16 16&quot; width=&quot;12&quot; height=&quot;12&quot; fill=&quot;none&quot; stroke=&quot;currentColor&quot; stroke-width=&quot;1.6&quot; stroke-linecap=&quot;round&quot; stroke-linejoin=&quot;round&quot; style=&quot;display:block;&quot;&gt;&lt;path d=&quot;M2 4.5l4 4 3-3 5 6&quot;/&gt;&lt;path d=&quot;M10.5 11.5H14V8&quot;/&gt;&lt;/svg&gt;&lt;/span&gt;확전 전망 정보&lt;/span&gt;&lt;span style=&quot;display:flex;align-items:flex-start;gap:7px;margin:11px 0;padding-left:7px;&quot;&gt;&lt;span style=&quot;flex:none;width:3px;height:3px;margin-top:12px;border-radius:50%;background:#111;&quot;&gt;&lt;/span&gt;&lt;span style=&quot;display:block;min-width:0;overflow:hidden;font-size:19px;line-height:28px;color:#333;word-break:keep-all;&quot;&gt;이란은 미국의 지상 공격에 대비해 국경 방어를 강화하고 있다.&lt;/span&gt;&lt;/span&gt;&lt;span style=&quot;display:flex;align-items:flex-start;gap:7px;margin:21px 0 11px;padding-left:7px;&quot;&gt;&lt;span style=&quot;flex:none;width:3px;height:3px;margin-top:12px;border-radius:50%;background:#111;&quot;&gt;&lt;/span&gt;&lt;span style=&quot;display:block;min-width:0;overflow:hidden;font-size:19px;line-height:28px;color:#333;word-break:keep-all;&quot;&gt;이란, 호르무즈서 동일 선박 반복 공격…두 달간 6척 피격&lt;/span&gt;&lt;/span&gt;&lt;span style=&quot;display:flex;align-items:flex-start;gap:7px;margin:21px 0 11px;padding-left:7px;&quot;&gt;&lt;span style=&quot;flex:none;width:3px;height:3px;margin-top:12px;border-radius:50%;background:#111;&quot;&gt;&lt;/span&gt;&lt;span style=&quot;display:block;min-width:0;overflow:hidden;font-size:19px;line-height:28px;color:#333;word-break:keep-all;&quot;&gt;호르무즈 해협 다시 전운…美 봉쇄 돌파 상선 타격, 이란 강경 맞불&lt;/span&gt;&lt;/span&gt;&lt;span style=&quot;display:flex;align-items:flex-start;gap:7px;margin:21px 0 11px;padding-left:7px;&quot;&gt;&lt;span style=&quot;flex:none;width:3px;height:3px;margin-top:12px;border-radius:50%;background:#111;&quot;&gt;&lt;/span&gt;&lt;span style=&quot;display:block;min-width:0;overflow:hidden;font-size:19px;line-height:28px;color:#333;word-break:keep-all;&quot;&gt;이란은 호르무즈 해협에서 드론을 격추했고 유조선이 기뢰에 부딪혔다고 주장했습니다.&lt;span style=&quot;display:inline-block;background:#fff;color:#64748B;border:1px solid #CBD5E1;border-radius:4px;padding:3px 5px 2px;margin:0 5px;position:relative;top:-2px;font-size:14px;font-weight:400;line-height:1;white-space:nowrap;vertical-align:middle;&quot;&gt;논의중&lt;/span&gt;&lt;/span&gt;&lt;/span&gt;&lt;span aria-hidden=&quot;true&quot; style=&quot;display:block;margin:15px 0 30px;height:0;border-top:1px dashed #CBD5E1;&quot;&gt;&lt;/span&gt;&lt;span style=&quot;display:flex;align-items:center;gap:6px;margin:0px 0 0;padding-left:0;font-size:19px;line-height:28px;font-weight:700;color:#d93025;&quot;&gt;&lt;span aria-hidden=&quot;true&quot; style=&quot;flex:none;display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:50%;background:#FDE8E8;color:#B91C1C;&quot;&gt;&lt;svg viewBox=&quot;0 0 16 16&quot; width=&quot;12&quot; height=&quot;12&quot; fill=&quot;none&quot; stroke=&quot;currentColor&quot; stroke-width=&quot;1.6&quot; stroke-linecap=&quot;round&quot; stroke-linejoin=&quot;round&quot; style=&quot;display:block;&quot;&gt;&lt;path d=&quot;M2 11.5l4-4 3 3 5-6&quot;/&gt;&lt;path d=&quot;M10.5 4.5H14v3.5&quot;/&gt;&lt;/svg&gt;&lt;/span&gt;종전 전망 정보&lt;/span&gt;&lt;span style=&quot;display:flex;align-items:flex-start;gap:7px;margin:11px 0;padding-left:7px;&quot;&gt;&lt;span style=&quot;flex:none;width:3px;height:3px;margin-top:12px;border-radius:50%;background:#111;&quot;&gt;&lt;/span&gt;&lt;span style=&quot;display:block;min-width:0;overflow:hidden;font-size:19px;line-height:28px;color:#333;word-break:keep-all;&quot;&gt;OPEC+ 동결 합의했는데…호르무즈 유조선 2척 폭발&lt;/span&gt;&lt;/span&gt;&lt;/div&gt;&lt;/div&gt;&lt;/div&gt;&lt;/body&gt;&lt;/html&gt;" style="width:390px;height:720px;border:1px solid #CBD5E1;border-radius:12px;background:#fff;flex:none;"></iframe></section><section style="display:flex;flex-direction:column;gap:8px;width:390px;"><div style="display:flex;align-items:baseline;gap:8px;"><b style="font-size:13px;color:#fff;background:#111;border-radius:6px;padding:2px 7px;">A7</b><b style="font-size:18px;">공유 팝업</b></div><div style="font-size:13px;color:#6B7280;line-height:19px;">글 제목 옆 공유 버튼</div><div style="font-size:14px;color:#333;line-height:21px;min-height:42px;">짧은 창 400 · 링크 복사 큰 버튼(48 · 16 굵게) · 아래 4칸 격자, 칸 = 실제 로고 22 위 · 이름 12 보통 아래 · `더 보기`는 폰에서만</div><iframe srcdoc="&lt;!doctype html&gt;&lt;html&gt;&lt;head&gt;&lt;meta charset=&quot;utf-8&quot;&gt;&lt;meta name=&quot;viewport&quot; content=&quot;width=device-width,initial-scale=1&quot;&gt;&lt;style&gt;/*
+body{margin:0;background:#fff;}&lt;/style&gt;&lt;/head&gt;&lt;body class=&quot;&quot;&gt;&lt;div class=&quot;post-body&quot; style=&quot;padding:24px 16px;&quot;&gt;&lt;div style=&quot;height:40px;margin:0 0 12px;border-radius:12px;background:#F1F5F9;&quot;&gt;&lt;/div&gt;&lt;div style=&quot;height:160px;margin:0 0 12px;border-radius:12px;background:#F1F5F9;&quot;&gt;&lt;/div&gt;&lt;div style=&quot;height:90px;margin:0 0 12px;border-radius:12px;background:#F1F5F9;&quot;&gt;&lt;/div&gt;&lt;div style=&quot;height:220px;margin:0 0 12px;border-radius:12px;background:#F1F5F9;&quot;&gt;&lt;/div&gt;&lt;div style=&quot;height:120px;margin:0 0 12px;border-radius:12px;background:#F1F5F9;&quot;&gt;&lt;/div&gt;&lt;div style=&quot;height:180px;margin:0 0 12px;border-radius:12px;background:#F1F5F9;&quot;&gt;&lt;/div&gt;&lt;/div&gt;&lt;div class=&quot;rt-pop news-pop&quot;&gt;&lt;div class=&quot;rt-pop-box&quot; role=&quot;dialog&quot;&gt;&lt;div class=&quot;rt-pop-head&quot;&gt;&lt;div class=&quot;rt-pop-title&quot;&gt;11.30 이란 전쟁 뉴스&lt;/div&gt;&lt;button type=&quot;button&quot; class=&quot;rt-pop-close&quot; aria-label=&quot;닫기&quot;&gt;×&lt;/button&gt;&lt;/div&gt;&lt;div class=&quot;rt-pop-body news-pop-body&quot;&gt;&lt;span style=&quot;display:flex;align-items:center;gap:6px;margin:14px 0 0;padding-left:0;font-size:19px;line-height:28px;font-weight:700;color:#1a73e8;&quot;&gt;&lt;span aria-hidden=&quot;true&quot; style=&quot;flex:none;display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:50%;background:#DCE9FC;color:#1D4ED8;&quot;&gt;&lt;svg viewBox=&quot;0 0 16 16&quot; width=&quot;12&quot; height=&quot;12&quot; fill=&quot;none&quot; stroke=&quot;currentColor&quot; stroke-width=&quot;1.6&quot; stroke-linecap=&quot;round&quot; stroke-linejoin=&quot;round&quot; style=&quot;display:block;&quot;&gt;&lt;path d=&quot;M2 4.5l4 4 3-3 5 6&quot;/&gt;&lt;path d=&quot;M10.5 11.5H14V8&quot;/&gt;&lt;/svg&gt;&lt;/span&gt;확전 전망 정보&lt;/span&gt;&lt;span style=&quot;display:flex;align-items:flex-start;gap:7px;margin:11px 0;padding-left:7px;&quot;&gt;&lt;span style=&quot;flex:none;width:3px;height:3px;margin-top:12px;border-radius:50%;background:#111;&quot;&gt;&lt;/span&gt;&lt;span style=&quot;display:block;min-width:0;overflow:hidden;font-size:19px;line-height:28px;color:#333;word-break:keep-all;&quot;&gt;이란은 호르무즈 해협에서 선박 6척을 반복적으로 공격했습니다.&lt;/span&gt;&lt;/span&gt;&lt;span style=&quot;display:flex;align-items:flex-start;gap:7px;margin:21px 0 11px;padding-left:7px;&quot;&gt;&lt;span style=&quot;flex:none;width:3px;height:3px;margin-top:12px;border-radius:50%;background:#111;&quot;&gt;&lt;/span&gt;&lt;span style=&quot;display:block;min-width:0;overflow:hidden;font-size:19px;line-height:28px;color:#333;word-break:keep-all;&quot;&gt;이란, 지역 AI 데이터 센터 공격 위협&lt;/span&gt;&lt;/span&gt;&lt;span style=&quot;display:flex;align-items:flex-start;gap:7px;margin:21px 0 11px;padding-left:7px;&quot;&gt;&lt;span style=&quot;flex:none;width:3px;height:3px;margin-top:12px;border-radius:50%;background:#111;&quot;&gt;&lt;/span&gt;&lt;span style=&quot;display:block;min-width:0;overflow:hidden;font-size:19px;line-height:28px;color:#333;word-break:keep-all;&quot;&gt;미국은 호르무즈 해협에 기뢰를 설치한 것으로 의심되는 이란 선박을 격침시켰다고 주장합니다.&lt;span style=&quot;display:inline-block;background:#fff;color:#64748B;border:1px solid #CBD5E1;border-radius:4px;padding:3px 5px 2px;margin:0 5px;position:relative;top:-2px;font-size:14px;font-weight:400;line-height:1;white-space:nowrap;vertical-align:middle;&quot;&gt;논의중&lt;/span&gt;&lt;/span&gt;&lt;/span&gt;&lt;span style=&quot;display:flex;align-items:flex-start;gap:7px;margin:21px 0 11px;padding-left:7px;&quot;&gt;&lt;span style=&quot;flex:none;width:3px;height:3px;margin-top:12px;border-radius:50%;background:#111;&quot;&gt;&lt;/span&gt;&lt;span style=&quot;display:block;min-width:0;overflow:hidden;font-size:19px;line-height:28px;color:#333;word-break:keep-all;&quot;&gt;호르무즈 해협 유조선 기뢰 피격 사건 발생&lt;span style=&quot;display:inline-block;background:#fff;color:#64748B;border:1px solid #CBD5E1;border-radius:4px;padding:3px 5px 2px;margin:0 5px;position:relative;top:-2px;font-size:14px;font-weight:400;line-height:1;white-space:nowrap;vertical-align:middle;&quot;&gt;논의중&lt;/span&gt;&lt;/span&gt;&lt;/span&gt;&lt;span style=&quot;display:flex;align-items:flex-start;gap:7px;margin:21px 0 11px;padding-left:7px;&quot;&gt;&lt;span style=&quot;flex:none;width:3px;height:3px;margin-top:12px;border-radius:50%;background:#111;&quot;&gt;&lt;/span&gt;&lt;span style=&quot;display:block;min-width:0;overflow:hidden;font-size:19px;line-height:28px;color:#333;word-break:keep-all;&quot;&gt;미군 “호르무즈서 기뢰 부설하려던 이란 무인정 파괴”&lt;span style=&quot;display:inline-block;background:#fff;color:#64748B;border:1px solid #CBD5E1;border-radius:4px;padding:3px 5px 2px;margin:0 5px;position:relative;top:-2px;font-size:14px;font-weight:400;line-height:1;white-space:nowrap;vertical-align:middle;&quot;&gt;논의중&lt;/span&gt;&lt;/span&gt;&lt;/span&gt;&lt;span aria-hidden=&quot;true&quot; style=&quot;display:block;margin:15px 0 30px;height:0;border-top:1px dashed #CBD5E1;&quot;&gt;&lt;/span&gt;&lt;span style=&quot;display:flex;align-items:center;gap:6px;margin:0px 0 0;padding-left:0;font-size:19px;line-height:28px;font-weight:700;color:#111;&quot;&gt;&lt;span aria-hidden=&quot;true&quot; style=&quot;flex:none;display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:50%;background:#E5E7EB;color:#4B5563;&quot;&gt;&lt;svg viewBox=&quot;0 0 16 16&quot; width=&quot;12&quot; height=&quot;12&quot; fill=&quot;none&quot; stroke=&quot;currentColor&quot; stroke-width=&quot;1.6&quot; stroke-linecap=&quot;round&quot; stroke-linejoin=&quot;round&quot; style=&quot;display:block;&quot;&gt;&lt;path d=&quot;M5 3v10M3 5l2-2 2 2M11 13V3M9 11l2 2 2-2&quot;/&gt;&lt;/svg&gt;&lt;/span&gt;방향미정 정보&lt;/span&gt;&lt;span style=&quot;display:flex;align-items:flex-start;gap:7px;margin:11px 0;padding-left:7px;&quot;&gt;&lt;span style=&quot;flex:none;width:3px;height:3px;margin-top:12px;border-radius:50%;background:#111;&quot;&gt;&lt;/span&gt;&lt;span style=&quot;display:block;min-width:0;overflow:hidden;font-size:19px;line-height:28px;color:#333;word-break:keep-all;&quot;&gt;이란, 호르무즈 해협 통과 비용 60일 동안 무료화&lt;/span&gt;&lt;/span&gt;&lt;/div&gt;&lt;/div&gt;&lt;/div&gt;&lt;/body&gt;&lt;/html&gt;" style="width:390px;height:720px;border:1px solid #CBD5E1;border-radius:12px;background:#fff;flex:none;"></iframe></section><section style="display:flex;flex-direction:column;gap:8px;width:390px;"><div style="display:flex;align-items:baseline;gap:8px;"><b style="font-size:13px;color:#fff;background:#111;border-radius:6px;padding:2px 7px;">A7</b><b style="font-size:18px;">공유 팝업</b></div><div style="font-size:13px;color:#6B7280;line-height:19px;">글 제목 옆 공유 버튼</div><div style="font-size:14px;color:#333;line-height:21px;min-height:42px;">짧은 창 400 · 링크 복사 큰 버튼(48 · 16 굵게) · 아래 4칸 격자, 칸 = 실제 로고 22 위 · 이름 12 보통 아래 · `더 보기`는 폰에서만</div><iframe srcdoc="&lt;!doctype html&gt;&lt;html&gt;&lt;head&gt;&lt;meta charset=&quot;utf-8&quot;&gt;&lt;meta name=&quot;viewport&quot; content=&quot;width=device-width,initial-scale=1&quot;&gt;&lt;style&gt;/*
 &lt;Variable name=&quot;keycolor&quot; description=&quot;Main Color&quot; type=&quot;color&quot; default=&quot;#FF3333&quot; value=&quot;#FF3333&quot;/&gt;
 &lt;Group description=&quot;Page Text&quot;&gt;
   &lt;Variable name=&quot;body.text.color&quot; description=&quot;Text color&quot; type=&quot;color&quot; default=&quot;#0F172A&quot; value=&quot;#0F172A&quot;/&gt;
@@ -15079,8 +15107,9 @@ body.no-dashboard .footer-disclaimer, body.item-view .footer-disclaimer { margin
 /* 푸터 링크 줄 — 개인정보처리방침 하나.
    13/19 회색, 개인정보처리방침만 굵게 · 검정(개인정보위 작성지침: 다른 고지와 구분). 누르는 칸 높이 31. 홈 · 목록 = 저작권 줄 위, 상세 = 면책 줄 아래 */
 /* 저작권(왼쪽) · 개인정보처리방침(오른쪽) 한 줄. 상세 화면은 저작권 줄을 숨겨 개인정보처리방침만 오른쪽 */
-.footer-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; max-width: 880px; margin: 0 auto; text-align: left; }
-.footer-links { flex: none; margin: -6px -6px -6px auto; font-size: 13px; line-height: 19px; color: #CBD5E1; white-space: nowrap; }   /* 개인정보처리방침은 줄바꿈 없이 — 좁으면 왼쪽 저작권이 먼저 줄어든다 */
+.footer-row { display: flex; flex-direction: column; align-items: center; gap: 2px; max-width: 880px; margin: 0 auto; text-align: center; }   /* 12-01: 링크 줄(소개 · 이용약관 · 개인정보처리방침 · 문의) 가운데 → 그 아래 저작권 가운데 */
+.footer-links { flex: none; margin: -6px 0 0; font-size: 13px; line-height: 19px; color: #CBD5E1; white-space: nowrap; }
+.footer-links i { font-style: normal; color: #CBD5E1; }   /* 링크 사이 가운뎃점 — 전체 메뉴 맨 아래 줄과 같은 꼴 */   /* 개인정보처리방침은 줄바꿈 없이 — 좁으면 왼쪽 저작권이 먼저 줄어든다 */
 .footer-row .footer-copy { min-width: 0; }
 .footer-links a { display: inline-block; padding: 6px 6px; color: #6B7280; text-decoration: none; -webkit-tap-highlight-color: transparent; }
 .footer-links a:active { opacity: .55; }
@@ -16296,10 +16325,10 @@ html.as-lock, html.as-lock body { overflow: hidden; }
 .menu-items .menu-acc[open] .mc { transform: rotate(180deg); }
 .menu-items .menu-acc-b { padding: 0 0 8px; }
 .menu-items .menu-acc-b .nav-item { border-bottom: 0 !important; padding: 10px 20px 10px 52px !important; font-size: 15px !important; line-height: 22px !important; font-weight: 400; color: #333; }
-.menu-items .menu-site { display: flex; align-items: center; flex-wrap: wrap; margin-top: auto; padding: 12px 14px 0; border-top: 1px solid var(--border); }   /* 서랍 맨 아래(메뉴가 짧으면 화면 아래, 길면 마지막 메뉴 다음) · 아이콘 없음 · 개인정보처리방침만 굵게 · 검정 */
+.menu-items .menu-site { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; margin-top: auto; padding: 12px 14px 0; border-top: 1px solid var(--border); }   /* 서랍 맨 아래(메뉴가 짧으면 화면 아래, 길면 마지막 메뉴 다음) · 아이콘 없음 · 개인정보처리방침만 굵게 · 검정 */
 .menu-items .menu-site a { display: block; padding: 6px; font-size: 14px; line-height: 20px; color: #6B7280; text-decoration: none; }
 .menu-items .menu-site i { font-style: normal; font-size: 14px; line-height: 20px; color: #CBD5E1; }
-.menu-items .menu-site a.fl-privacy { color: #111; font-weight: 700; }
+.menu-items .menu-site a.fl-privacy { color: #6B7280; font-weight: 400; }   /* 12-01: 개인정보처리방침도 다른 링크와 같은 보통 글씨 · 회색 */
 .menu-items .menu-site a:active, .menu-items .menu-acc summary:active, .menu-items .menu-acc-b .nav-item:active { background: #F1F5F9; }
 .menu-items .menu-row .nav-item:active, .menu-items .menu-past:active { background: #F1F5F9; }
 .menu-items .nav-item.is-here { background: #F8FAFC; box-shadow: inset 3px 0 0 #111; font-weight: 700; }   /* 지금 보는 메뉴 — 빨강은 ▲상승과 겹쳐 안 씀 */
@@ -16345,6 +16374,9 @@ html.as-lock, html.as-lock body { overflow: hidden; }
 .post-shell .post-nav .post-nav-list.post-nav-study { display: inline-flex !important; padding: 9px 25px; }   /* 주식 공부 글만 가운데 `주식 공부 목록` — 댓글 · TOP 사이, 높이 40 = 양옆 글자 버튼과 같게 · 양옆 16 → 25(가로 15% 넓게, 실측 폭 약 117 → 135, 폰 375 에서 세 버튼이 한 줄 그대로) */
 .post-shell .post-nav, .post-shell.ends-text .post-nav { border-top: 0 !important; border-bottom: 1px solid #E2E8F0 !important; padding-top: 0 !important; padding-bottom: 12px !important; }   /* 버튼 줄 아래 구분선 — 버튼 글자 → 선 20(버튼 안쪽 8 + 12), 그 아래 푸터 · 열린 댓글 */
 .post-shell:has(.post-body [data-head-sub]) .post-nav, .post-shell:has(.post-body [data-head-sub]) .post-share-buttons-bottom { border-top: 0 !important; border-bottom: 0 !important; }   /* 주식 공부 글(머리 줄 옆 `- 주식공부` 표시 data-head-sub)만 버튼 줄 아래 · 푸터 위 구분선 없음 */
+html.no-comments .comments, html.no-comments .post-nav-cm { display: none !important; }   /* 댓글이 필요 없는 화면(푸터 앞 스크립트가 정함) */
+html.no-comments .post-shell .post-nav { border-bottom: 0 !important; }   /* 아래 댓글이 없으니 버튼 줄 아래 구분선도 없음 — 토론 운영 원칙 페이지와 같게 */
+html.no-disclaimer .footer-disclaimer { display: none; }   /* 사이트 안내 · 목록 화면 = 푸터에 개인정보처리방침 줄만 */
 .post-nav-cm { color: #6B7280; }   /* 댓글이 없거나 아직 개수를 모를 때 = 회색(글자 · 말풍선 아이콘 모두 currentColor) — 안 고른 칸 색과 같다 */
 .post-nav-cm.has-cm { color: #111; }   /* 댓글이 하나라도 있으면 검정 */
 .post-nav-cm.has-cm:hover { color: var(--accent); }
@@ -17122,8 +17154,9 @@ body.no-dashboard .footer-disclaimer, body.item-view .footer-disclaimer { margin
 /* 푸터 링크 줄 — 개인정보처리방침 하나.
    13/19 회색, 개인정보처리방침만 굵게 · 검정(개인정보위 작성지침: 다른 고지와 구분). 누르는 칸 높이 31. 홈 · 목록 = 저작권 줄 위, 상세 = 면책 줄 아래 */
 /* 저작권(왼쪽) · 개인정보처리방침(오른쪽) 한 줄. 상세 화면은 저작권 줄을 숨겨 개인정보처리방침만 오른쪽 */
-.footer-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; max-width: 880px; margin: 0 auto; text-align: left; }
-.footer-links { flex: none; margin: -6px -6px -6px auto; font-size: 13px; line-height: 19px; color: #CBD5E1; white-space: nowrap; }   /* 개인정보처리방침은 줄바꿈 없이 — 좁으면 왼쪽 저작권이 먼저 줄어든다 */
+.footer-row { display: flex; flex-direction: column; align-items: center; gap: 2px; max-width: 880px; margin: 0 auto; text-align: center; }   /* 12-01: 링크 줄(소개 · 이용약관 · 개인정보처리방침 · 문의) 가운데 → 그 아래 저작권 가운데 */
+.footer-links { flex: none; margin: -6px 0 0; font-size: 13px; line-height: 19px; color: #CBD5E1; white-space: nowrap; }
+.footer-links i { font-style: normal; color: #CBD5E1; }   /* 링크 사이 가운뎃점 — 전체 메뉴 맨 아래 줄과 같은 꼴 */   /* 개인정보처리방침은 줄바꿈 없이 — 좁으면 왼쪽 저작권이 먼저 줄어든다 */
 .footer-row .footer-copy { min-width: 0; }
 .footer-links a { display: inline-block; padding: 6px 6px; color: #6B7280; text-decoration: none; -webkit-tap-highlight-color: transparent; }
 .footer-links a:active { opacity: .55; }
@@ -18339,10 +18372,10 @@ html.as-lock, html.as-lock body { overflow: hidden; }
 .menu-items .menu-acc[open] .mc { transform: rotate(180deg); }
 .menu-items .menu-acc-b { padding: 0 0 8px; }
 .menu-items .menu-acc-b .nav-item { border-bottom: 0 !important; padding: 10px 20px 10px 52px !important; font-size: 15px !important; line-height: 22px !important; font-weight: 400; color: #333; }
-.menu-items .menu-site { display: flex; align-items: center; flex-wrap: wrap; margin-top: auto; padding: 12px 14px 0; border-top: 1px solid var(--border); }   /* 서랍 맨 아래(메뉴가 짧으면 화면 아래, 길면 마지막 메뉴 다음) · 아이콘 없음 · 개인정보처리방침만 굵게 · 검정 */
+.menu-items .menu-site { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; margin-top: auto; padding: 12px 14px 0; border-top: 1px solid var(--border); }   /* 서랍 맨 아래(메뉴가 짧으면 화면 아래, 길면 마지막 메뉴 다음) · 아이콘 없음 · 개인정보처리방침만 굵게 · 검정 */
 .menu-items .menu-site a { display: block; padding: 6px; font-size: 14px; line-height: 20px; color: #6B7280; text-decoration: none; }
 .menu-items .menu-site i { font-style: normal; font-size: 14px; line-height: 20px; color: #CBD5E1; }
-.menu-items .menu-site a.fl-privacy { color: #111; font-weight: 700; }
+.menu-items .menu-site a.fl-privacy { color: #6B7280; font-weight: 400; }   /* 12-01: 개인정보처리방침도 다른 링크와 같은 보통 글씨 · 회색 */
 .menu-items .menu-site a:active, .menu-items .menu-acc summary:active, .menu-items .menu-acc-b .nav-item:active { background: #F1F5F9; }
 .menu-items .menu-row .nav-item:active, .menu-items .menu-past:active { background: #F1F5F9; }
 .menu-items .nav-item.is-here { background: #F8FAFC; box-shadow: inset 3px 0 0 #111; font-weight: 700; }   /* 지금 보는 메뉴 — 빨강은 ▲상승과 겹쳐 안 씀 */
@@ -18388,6 +18421,9 @@ html.as-lock, html.as-lock body { overflow: hidden; }
 .post-shell .post-nav .post-nav-list.post-nav-study { display: inline-flex !important; padding: 9px 25px; }   /* 주식 공부 글만 가운데 `주식 공부 목록` — 댓글 · TOP 사이, 높이 40 = 양옆 글자 버튼과 같게 · 양옆 16 → 25(가로 15% 넓게, 실측 폭 약 117 → 135, 폰 375 에서 세 버튼이 한 줄 그대로) */
 .post-shell .post-nav, .post-shell.ends-text .post-nav { border-top: 0 !important; border-bottom: 1px solid #E2E8F0 !important; padding-top: 0 !important; padding-bottom: 12px !important; }   /* 버튼 줄 아래 구분선 — 버튼 글자 → 선 20(버튼 안쪽 8 + 12), 그 아래 푸터 · 열린 댓글 */
 .post-shell:has(.post-body [data-head-sub]) .post-nav, .post-shell:has(.post-body [data-head-sub]) .post-share-buttons-bottom { border-top: 0 !important; border-bottom: 0 !important; }   /* 주식 공부 글(머리 줄 옆 `- 주식공부` 표시 data-head-sub)만 버튼 줄 아래 · 푸터 위 구분선 없음 */
+html.no-comments .comments, html.no-comments .post-nav-cm { display: none !important; }   /* 댓글이 필요 없는 화면(푸터 앞 스크립트가 정함) */
+html.no-comments .post-shell .post-nav { border-bottom: 0 !important; }   /* 아래 댓글이 없으니 버튼 줄 아래 구분선도 없음 — 토론 운영 원칙 페이지와 같게 */
+html.no-disclaimer .footer-disclaimer { display: none; }   /* 사이트 안내 · 목록 화면 = 푸터에 개인정보처리방침 줄만 */
 .post-nav-cm { color: #6B7280; }   /* 댓글이 없거나 아직 개수를 모를 때 = 회색(글자 · 말풍선 아이콘 모두 currentColor) — 안 고른 칸 색과 같다 */
 .post-nav-cm.has-cm { color: #111; }   /* 댓글이 하나라도 있으면 검정 */
 .post-nav-cm.has-cm:hover { color: var(--accent); }
@@ -19165,8 +19201,9 @@ body.no-dashboard .footer-disclaimer, body.item-view .footer-disclaimer { margin
 /* 푸터 링크 줄 — 개인정보처리방침 하나.
    13/19 회색, 개인정보처리방침만 굵게 · 검정(개인정보위 작성지침: 다른 고지와 구분). 누르는 칸 높이 31. 홈 · 목록 = 저작권 줄 위, 상세 = 면책 줄 아래 */
 /* 저작권(왼쪽) · 개인정보처리방침(오른쪽) 한 줄. 상세 화면은 저작권 줄을 숨겨 개인정보처리방침만 오른쪽 */
-.footer-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; max-width: 880px; margin: 0 auto; text-align: left; }
-.footer-links { flex: none; margin: -6px -6px -6px auto; font-size: 13px; line-height: 19px; color: #CBD5E1; white-space: nowrap; }   /* 개인정보처리방침은 줄바꿈 없이 — 좁으면 왼쪽 저작권이 먼저 줄어든다 */
+.footer-row { display: flex; flex-direction: column; align-items: center; gap: 2px; max-width: 880px; margin: 0 auto; text-align: center; }   /* 12-01: 링크 줄(소개 · 이용약관 · 개인정보처리방침 · 문의) 가운데 → 그 아래 저작권 가운데 */
+.footer-links { flex: none; margin: -6px 0 0; font-size: 13px; line-height: 19px; color: #CBD5E1; white-space: nowrap; }
+.footer-links i { font-style: normal; color: #CBD5E1; }   /* 링크 사이 가운뎃점 — 전체 메뉴 맨 아래 줄과 같은 꼴 */   /* 개인정보처리방침은 줄바꿈 없이 — 좁으면 왼쪽 저작권이 먼저 줄어든다 */
 .footer-row .footer-copy { min-width: 0; }
 .footer-links a { display: inline-block; padding: 6px 6px; color: #6B7280; text-decoration: none; -webkit-tap-highlight-color: transparent; }
 .footer-links a:active { opacity: .55; }
@@ -20382,10 +20419,10 @@ html.as-lock, html.as-lock body { overflow: hidden; }
 .menu-items .menu-acc[open] .mc { transform: rotate(180deg); }
 .menu-items .menu-acc-b { padding: 0 0 8px; }
 .menu-items .menu-acc-b .nav-item { border-bottom: 0 !important; padding: 10px 20px 10px 52px !important; font-size: 15px !important; line-height: 22px !important; font-weight: 400; color: #333; }
-.menu-items .menu-site { display: flex; align-items: center; flex-wrap: wrap; margin-top: auto; padding: 12px 14px 0; border-top: 1px solid var(--border); }   /* 서랍 맨 아래(메뉴가 짧으면 화면 아래, 길면 마지막 메뉴 다음) · 아이콘 없음 · 개인정보처리방침만 굵게 · 검정 */
+.menu-items .menu-site { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; margin-top: auto; padding: 12px 14px 0; border-top: 1px solid var(--border); }   /* 서랍 맨 아래(메뉴가 짧으면 화면 아래, 길면 마지막 메뉴 다음) · 아이콘 없음 · 개인정보처리방침만 굵게 · 검정 */
 .menu-items .menu-site a { display: block; padding: 6px; font-size: 14px; line-height: 20px; color: #6B7280; text-decoration: none; }
 .menu-items .menu-site i { font-style: normal; font-size: 14px; line-height: 20px; color: #CBD5E1; }
-.menu-items .menu-site a.fl-privacy { color: #111; font-weight: 700; }
+.menu-items .menu-site a.fl-privacy { color: #6B7280; font-weight: 400; }   /* 12-01: 개인정보처리방침도 다른 링크와 같은 보통 글씨 · 회색 */
 .menu-items .menu-site a:active, .menu-items .menu-acc summary:active, .menu-items .menu-acc-b .nav-item:active { background: #F1F5F9; }
 .menu-items .menu-row .nav-item:active, .menu-items .menu-past:active { background: #F1F5F9; }
 .menu-items .nav-item.is-here { background: #F8FAFC; box-shadow: inset 3px 0 0 #111; font-weight: 700; }   /* 지금 보는 메뉴 — 빨강은 ▲상승과 겹쳐 안 씀 */
@@ -20431,6 +20468,9 @@ html.as-lock, html.as-lock body { overflow: hidden; }
 .post-shell .post-nav .post-nav-list.post-nav-study { display: inline-flex !important; padding: 9px 25px; }   /* 주식 공부 글만 가운데 `주식 공부 목록` — 댓글 · TOP 사이, 높이 40 = 양옆 글자 버튼과 같게 · 양옆 16 → 25(가로 15% 넓게, 실측 폭 약 117 → 135, 폰 375 에서 세 버튼이 한 줄 그대로) */
 .post-shell .post-nav, .post-shell.ends-text .post-nav { border-top: 0 !important; border-bottom: 1px solid #E2E8F0 !important; padding-top: 0 !important; padding-bottom: 12px !important; }   /* 버튼 줄 아래 구분선 — 버튼 글자 → 선 20(버튼 안쪽 8 + 12), 그 아래 푸터 · 열린 댓글 */
 .post-shell:has(.post-body [data-head-sub]) .post-nav, .post-shell:has(.post-body [data-head-sub]) .post-share-buttons-bottom { border-top: 0 !important; border-bottom: 0 !important; }   /* 주식 공부 글(머리 줄 옆 `- 주식공부` 표시 data-head-sub)만 버튼 줄 아래 · 푸터 위 구분선 없음 */
+html.no-comments .comments, html.no-comments .post-nav-cm { display: none !important; }   /* 댓글이 필요 없는 화면(푸터 앞 스크립트가 정함) */
+html.no-comments .post-shell .post-nav { border-bottom: 0 !important; }   /* 아래 댓글이 없으니 버튼 줄 아래 구분선도 없음 — 토론 운영 원칙 페이지와 같게 */
+html.no-disclaimer .footer-disclaimer { display: none; }   /* 사이트 안내 · 목록 화면 = 푸터에 개인정보처리방침 줄만 */
 .post-nav-cm { color: #6B7280; }   /* 댓글이 없거나 아직 개수를 모를 때 = 회색(글자 · 말풍선 아이콘 모두 currentColor) — 안 고른 칸 색과 같다 */
 .post-nav-cm.has-cm { color: #111; }   /* 댓글이 하나라도 있으면 검정 */
 .post-nav-cm.has-cm:hover { color: var(--accent); }
@@ -21208,8 +21248,9 @@ body.no-dashboard .footer-disclaimer, body.item-view .footer-disclaimer { margin
 /* 푸터 링크 줄 — 개인정보처리방침 하나.
    13/19 회색, 개인정보처리방침만 굵게 · 검정(개인정보위 작성지침: 다른 고지와 구분). 누르는 칸 높이 31. 홈 · 목록 = 저작권 줄 위, 상세 = 면책 줄 아래 */
 /* 저작권(왼쪽) · 개인정보처리방침(오른쪽) 한 줄. 상세 화면은 저작권 줄을 숨겨 개인정보처리방침만 오른쪽 */
-.footer-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; max-width: 880px; margin: 0 auto; text-align: left; }
-.footer-links { flex: none; margin: -6px -6px -6px auto; font-size: 13px; line-height: 19px; color: #CBD5E1; white-space: nowrap; }   /* 개인정보처리방침은 줄바꿈 없이 — 좁으면 왼쪽 저작권이 먼저 줄어든다 */
+.footer-row { display: flex; flex-direction: column; align-items: center; gap: 2px; max-width: 880px; margin: 0 auto; text-align: center; }   /* 12-01: 링크 줄(소개 · 이용약관 · 개인정보처리방침 · 문의) 가운데 → 그 아래 저작권 가운데 */
+.footer-links { flex: none; margin: -6px 0 0; font-size: 13px; line-height: 19px; color: #CBD5E1; white-space: nowrap; }
+.footer-links i { font-style: normal; color: #CBD5E1; }   /* 링크 사이 가운뎃점 — 전체 메뉴 맨 아래 줄과 같은 꼴 */   /* 개인정보처리방침은 줄바꿈 없이 — 좁으면 왼쪽 저작권이 먼저 줄어든다 */
 .footer-row .footer-copy { min-width: 0; }
 .footer-links a { display: inline-block; padding: 6px 6px; color: #6B7280; text-decoration: none; -webkit-tap-highlight-color: transparent; }
 .footer-links a:active { opacity: .55; }
@@ -22425,10 +22466,10 @@ html.as-lock, html.as-lock body { overflow: hidden; }
 .menu-items .menu-acc[open] .mc { transform: rotate(180deg); }
 .menu-items .menu-acc-b { padding: 0 0 8px; }
 .menu-items .menu-acc-b .nav-item { border-bottom: 0 !important; padding: 10px 20px 10px 52px !important; font-size: 15px !important; line-height: 22px !important; font-weight: 400; color: #333; }
-.menu-items .menu-site { display: flex; align-items: center; flex-wrap: wrap; margin-top: auto; padding: 12px 14px 0; border-top: 1px solid var(--border); }   /* 서랍 맨 아래(메뉴가 짧으면 화면 아래, 길면 마지막 메뉴 다음) · 아이콘 없음 · 개인정보처리방침만 굵게 · 검정 */
+.menu-items .menu-site { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; margin-top: auto; padding: 12px 14px 0; border-top: 1px solid var(--border); }   /* 서랍 맨 아래(메뉴가 짧으면 화면 아래, 길면 마지막 메뉴 다음) · 아이콘 없음 · 개인정보처리방침만 굵게 · 검정 */
 .menu-items .menu-site a { display: block; padding: 6px; font-size: 14px; line-height: 20px; color: #6B7280; text-decoration: none; }
 .menu-items .menu-site i { font-style: normal; font-size: 14px; line-height: 20px; color: #CBD5E1; }
-.menu-items .menu-site a.fl-privacy { color: #111; font-weight: 700; }
+.menu-items .menu-site a.fl-privacy { color: #6B7280; font-weight: 400; }   /* 12-01: 개인정보처리방침도 다른 링크와 같은 보통 글씨 · 회색 */
 .menu-items .menu-site a:active, .menu-items .menu-acc summary:active, .menu-items .menu-acc-b .nav-item:active { background: #F1F5F9; }
 .menu-items .menu-row .nav-item:active, .menu-items .menu-past:active { background: #F1F5F9; }
 .menu-items .nav-item.is-here { background: #F8FAFC; box-shadow: inset 3px 0 0 #111; font-weight: 700; }   /* 지금 보는 메뉴 — 빨강은 ▲상승과 겹쳐 안 씀 */
@@ -22474,6 +22515,9 @@ html.as-lock, html.as-lock body { overflow: hidden; }
 .post-shell .post-nav .post-nav-list.post-nav-study { display: inline-flex !important; padding: 9px 25px; }   /* 주식 공부 글만 가운데 `주식 공부 목록` — 댓글 · TOP 사이, 높이 40 = 양옆 글자 버튼과 같게 · 양옆 16 → 25(가로 15% 넓게, 실측 폭 약 117 → 135, 폰 375 에서 세 버튼이 한 줄 그대로) */
 .post-shell .post-nav, .post-shell.ends-text .post-nav { border-top: 0 !important; border-bottom: 1px solid #E2E8F0 !important; padding-top: 0 !important; padding-bottom: 12px !important; }   /* 버튼 줄 아래 구분선 — 버튼 글자 → 선 20(버튼 안쪽 8 + 12), 그 아래 푸터 · 열린 댓글 */
 .post-shell:has(.post-body [data-head-sub]) .post-nav, .post-shell:has(.post-body [data-head-sub]) .post-share-buttons-bottom { border-top: 0 !important; border-bottom: 0 !important; }   /* 주식 공부 글(머리 줄 옆 `- 주식공부` 표시 data-head-sub)만 버튼 줄 아래 · 푸터 위 구분선 없음 */
+html.no-comments .comments, html.no-comments .post-nav-cm { display: none !important; }   /* 댓글이 필요 없는 화면(푸터 앞 스크립트가 정함) */
+html.no-comments .post-shell .post-nav { border-bottom: 0 !important; }   /* 아래 댓글이 없으니 버튼 줄 아래 구분선도 없음 — 토론 운영 원칙 페이지와 같게 */
+html.no-disclaimer .footer-disclaimer { display: none; }   /* 사이트 안내 · 목록 화면 = 푸터에 개인정보처리방침 줄만 */
 .post-nav-cm { color: #6B7280; }   /* 댓글이 없거나 아직 개수를 모를 때 = 회색(글자 · 말풍선 아이콘 모두 currentColor) — 안 고른 칸 색과 같다 */
 .post-nav-cm.has-cm { color: #111; }   /* 댓글이 하나라도 있으면 검정 */
 .post-nav-cm.has-cm:hover { color: var(--accent); }
@@ -23251,8 +23295,9 @@ body.no-dashboard .footer-disclaimer, body.item-view .footer-disclaimer { margin
 /* 푸터 링크 줄 — 개인정보처리방침 하나.
    13/19 회색, 개인정보처리방침만 굵게 · 검정(개인정보위 작성지침: 다른 고지와 구분). 누르는 칸 높이 31. 홈 · 목록 = 저작권 줄 위, 상세 = 면책 줄 아래 */
 /* 저작권(왼쪽) · 개인정보처리방침(오른쪽) 한 줄. 상세 화면은 저작권 줄을 숨겨 개인정보처리방침만 오른쪽 */
-.footer-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; max-width: 880px; margin: 0 auto; text-align: left; }
-.footer-links { flex: none; margin: -6px -6px -6px auto; font-size: 13px; line-height: 19px; color: #CBD5E1; white-space: nowrap; }   /* 개인정보처리방침은 줄바꿈 없이 — 좁으면 왼쪽 저작권이 먼저 줄어든다 */
+.footer-row { display: flex; flex-direction: column; align-items: center; gap: 2px; max-width: 880px; margin: 0 auto; text-align: center; }   /* 12-01: 링크 줄(소개 · 이용약관 · 개인정보처리방침 · 문의) 가운데 → 그 아래 저작권 가운데 */
+.footer-links { flex: none; margin: -6px 0 0; font-size: 13px; line-height: 19px; color: #CBD5E1; white-space: nowrap; }
+.footer-links i { font-style: normal; color: #CBD5E1; }   /* 링크 사이 가운뎃점 — 전체 메뉴 맨 아래 줄과 같은 꼴 */   /* 개인정보처리방침은 줄바꿈 없이 — 좁으면 왼쪽 저작권이 먼저 줄어든다 */
 .footer-row .footer-copy { min-width: 0; }
 .footer-links a { display: inline-block; padding: 6px 6px; color: #6B7280; text-decoration: none; -webkit-tap-highlight-color: transparent; }
 .footer-links a:active { opacity: .55; }
@@ -24468,10 +24513,10 @@ html.as-lock, html.as-lock body { overflow: hidden; }
 .menu-items .menu-acc[open] .mc { transform: rotate(180deg); }
 .menu-items .menu-acc-b { padding: 0 0 8px; }
 .menu-items .menu-acc-b .nav-item { border-bottom: 0 !important; padding: 10px 20px 10px 52px !important; font-size: 15px !important; line-height: 22px !important; font-weight: 400; color: #333; }
-.menu-items .menu-site { display: flex; align-items: center; flex-wrap: wrap; margin-top: auto; padding: 12px 14px 0; border-top: 1px solid var(--border); }   /* 서랍 맨 아래(메뉴가 짧으면 화면 아래, 길면 마지막 메뉴 다음) · 아이콘 없음 · 개인정보처리방침만 굵게 · 검정 */
+.menu-items .menu-site { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; margin-top: auto; padding: 12px 14px 0; border-top: 1px solid var(--border); }   /* 서랍 맨 아래(메뉴가 짧으면 화면 아래, 길면 마지막 메뉴 다음) · 아이콘 없음 · 개인정보처리방침만 굵게 · 검정 */
 .menu-items .menu-site a { display: block; padding: 6px; font-size: 14px; line-height: 20px; color: #6B7280; text-decoration: none; }
 .menu-items .menu-site i { font-style: normal; font-size: 14px; line-height: 20px; color: #CBD5E1; }
-.menu-items .menu-site a.fl-privacy { color: #111; font-weight: 700; }
+.menu-items .menu-site a.fl-privacy { color: #6B7280; font-weight: 400; }   /* 12-01: 개인정보처리방침도 다른 링크와 같은 보통 글씨 · 회색 */
 .menu-items .menu-site a:active, .menu-items .menu-acc summary:active, .menu-items .menu-acc-b .nav-item:active { background: #F1F5F9; }
 .menu-items .menu-row .nav-item:active, .menu-items .menu-past:active { background: #F1F5F9; }
 .menu-items .nav-item.is-here { background: #F8FAFC; box-shadow: inset 3px 0 0 #111; font-weight: 700; }   /* 지금 보는 메뉴 — 빨강은 ▲상승과 겹쳐 안 씀 */
@@ -24517,6 +24562,9 @@ html.as-lock, html.as-lock body { overflow: hidden; }
 .post-shell .post-nav .post-nav-list.post-nav-study { display: inline-flex !important; padding: 9px 25px; }   /* 주식 공부 글만 가운데 `주식 공부 목록` — 댓글 · TOP 사이, 높이 40 = 양옆 글자 버튼과 같게 · 양옆 16 → 25(가로 15% 넓게, 실측 폭 약 117 → 135, 폰 375 에서 세 버튼이 한 줄 그대로) */
 .post-shell .post-nav, .post-shell.ends-text .post-nav { border-top: 0 !important; border-bottom: 1px solid #E2E8F0 !important; padding-top: 0 !important; padding-bottom: 12px !important; }   /* 버튼 줄 아래 구분선 — 버튼 글자 → 선 20(버튼 안쪽 8 + 12), 그 아래 푸터 · 열린 댓글 */
 .post-shell:has(.post-body [data-head-sub]) .post-nav, .post-shell:has(.post-body [data-head-sub]) .post-share-buttons-bottom { border-top: 0 !important; border-bottom: 0 !important; }   /* 주식 공부 글(머리 줄 옆 `- 주식공부` 표시 data-head-sub)만 버튼 줄 아래 · 푸터 위 구분선 없음 */
+html.no-comments .comments, html.no-comments .post-nav-cm { display: none !important; }   /* 댓글이 필요 없는 화면(푸터 앞 스크립트가 정함) */
+html.no-comments .post-shell .post-nav { border-bottom: 0 !important; }   /* 아래 댓글이 없으니 버튼 줄 아래 구분선도 없음 — 토론 운영 원칙 페이지와 같게 */
+html.no-disclaimer .footer-disclaimer { display: none; }   /* 사이트 안내 · 목록 화면 = 푸터에 개인정보처리방침 줄만 */
 .post-nav-cm { color: #6B7280; }   /* 댓글이 없거나 아직 개수를 모를 때 = 회색(글자 · 말풍선 아이콘 모두 currentColor) — 안 고른 칸 색과 같다 */
 .post-nav-cm.has-cm { color: #111; }   /* 댓글이 하나라도 있으면 검정 */
 .post-nav-cm.has-cm:hover { color: var(--accent); }
