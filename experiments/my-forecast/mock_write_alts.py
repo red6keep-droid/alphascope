@@ -81,7 +81,10 @@ CSS = """<style>
 .mfx-chat{display:flex;flex-direction:column;gap:14px;}
 .mfx-row{display:flex;align-items:flex-start;gap:8px;}
 .mfx-row img.av{flex:none;display:block;width:40px;height:40px;border-radius:50%;object-fit:cover;background:#fff;border:1px solid #E2E8F0;box-sizing:border-box;}
-.mfx-row .col{min-width:0;max-width:78%;}
+.mfx-row .col{min-width:0;max-width:78%;display:flex;flex-direction:column;align-items:flex-start;}
+.mfx-row.me .col{align-items:flex-end;}
+.mfx-bub+.mfx-bub{margin-top:6px;}
+.mfx-row.me button.mfx-bub{font:inherit;font-size:16px;line-height:24px;}
 .mfx-row .nm{display:block;margin:0 0 3px;font-size:13px;line-height:19px;color:#6B7280;}
 .mfx-bub{display:inline-block;box-sizing:border-box;max-width:100%;padding:9px 13px;border-radius:4px 14px 14px 14px;background:#F1F5F9;font-size:16px;line-height:24px;color:#111;word-break:keep-all;text-align:left;}
 .mfx-row.me{flex-direction:row-reverse;}
@@ -226,6 +229,7 @@ if(MODE==='d'){
  function mine(node,n){var r=el('div','mfx-row me'),im=el('img','av');im.src=D.who.a.img;im.alt=D.who.a.name;var c=el('div','col'),b=el('div','mfx-bub');b.appendChild(node);c.appendChild(b);
   b.addEventListener('click',function(){STEP=n;drawD();});r.appendChild(im);r.appendChild(c);CH.appendChild(r);}
  function inbox(){var d=el('div','mfx-in');CH.appendChild(d);return d;}
+ function askMany(list){var r=el('div','mfx-row'),im=el('img','av');im.src=D.who.q.img;im.alt=D.who.q.name;var c=el('div','col');list.forEach(function(h){var b=el('div','mfx-bub');b.innerHTML=h;c.appendChild(b);});r.appendChild(im);r.appendChild(c);CH.appendChild(r);}
  /* 1걸음 고르기 — 내 캐릭터 쪽 말풍선 안에서: 종류(지수 · 업종 · 종목) → 그 안의 대상 */
  var KIND='';
  function pickBox(done){var r=el('div','mfx-row me'),im=el('img','av');im.src=D.who.a.img;im.alt=D.who.a.name;var c=el('div','col mfx-pick'),b=el('div','mfx-bub mfx-pickb');c.appendChild(b);r.appendChild(im);r.appendChild(c);CH.appendChild(r);
@@ -243,7 +247,13 @@ if(MODE==='d'){
  function frag(){return document.createDocumentFragment();}
  var drawD=window.__draw=function(soft){if(soft)return;CH.innerHTML='';var f,h;
   /* 1 대상 */
-  ask('안녕하세요. 시나리오 작성을 도와드릴게요.<br><b>무엇을 전망하시나요?</b>');
+  /* 0 첫 장면(12-01 확정 = C 부름말 + A 주고받기) */
+  askMany(['안녕하세요, 작가님!','<b>오늘 시나리오 작성을 도와드릴까요?</b>']);
+  if(STEP===0){var r0=el('div','mfx-row me'),i0=el('img','av');i0.src=D.who.a.img;i0.alt=D.who.a.name;var c0=el('div','col');
+   [['네, 도와주세요',function(){next(1);}],['혼자 써 볼게요',function(){location.href='mock_myfc_write.html';}]].forEach(function(o){var b=el('button','mfx-bub',o[0]);b.type='button';b.addEventListener('click',o[1]);c0.appendChild(b);});
+   r0.appendChild(i0);r0.appendChild(c0);CH.appendChild(r0);return;}
+  mine(document.createTextNode('네, 도와주세요'),0);
+  ask('좋아요. <b>먼저 무엇을 전망할지 골라 주세요.</b>');
   if(STEP===1){pickBox(function(){SIDE={};next(2);});return;}
   f=frag();if(D.logo[S.t]){var lg=el('span','mfx-logo');lg.innerHTML=D.logo[S.t];f.appendChild(lg);}f.appendChild(el('b','',S.t));f.appendChild(document.createTextNode(josa(S.t,'을','를')+' 전망할게요.'));mine(f,1);
   /* 2 시나리오 + 근거 */
@@ -266,7 +276,7 @@ if(MODE==='d'){
   /* 5 정리 */
   var c=ask('정리하면 이런 시나리오네요. 지난 10년 기록으로는 <b>10번 중 '+rate()+'번</b> 그랬어요.');var hc=el('div');c.appendChild(hc);card(hc,1);
   h=inbox();h.appendChild(sendBtn());};
- S.txt='메모리 값이 계속 오르고 있어서 다음 실적 발표 전까지는 분위기가 이어질 것 같습니다.';TA.value=S.txt;S.ch=['반도체 업계 메모리 값이 오르고 있습니다'];SIDE[S.ch[0]]='up';KIND='stk';STEP=1;MAXS=3;S.t='SK하이닉스';drawD();
+ S.txt='메모리 값이 계속 오르고 있어서 다음 실적 발표 전까지는 분위기가 이어질 것 같습니다.';TA.value=S.txt;S.ch=['반도체 업계 메모리 값이 오르고 있습니다'];SIDE[S.ch[0]]='up';KIND='stk';STEP=1;MAXS=3;S.t='SK하이닉스';drawD();   /* 목업 첫 모습 = 첫 장면에 답한 뒤 고르기 */
 }
 /* ── B 한 번에 한 질문 ── */
 if(MODE==='b'){
@@ -360,16 +370,10 @@ def scene_page():
     pick = (f'<div class="mfx-row me">{me}<div class="col mfx-pick"><div class="mfx-bub mfx-pickb"><div class="mf-chips">'
             + "".join(f'<button class="mf-chip" type="button" aria-pressed="false">{k}</button>' for k in ("지수", "업종", "종목")) + "</div></div></div></div>")
     scenes = [
-        ("A안", "도와드릴까요? — 한 번 묻고, 답을 받고 시작",
-         "묻는 쪽이 먼저 허락을 구하고, 내가 ‘네’ 하면 무엇을 전망할지 묻습니다. 주고받는 맛이 가장 크지만 한 번 더 눌러야 합니다.",
-         ask("안녕하세요.", "<b>시나리오 작성을 도와드릴까요?</b>") + reply("네, 도와주세요", "혼자 써 볼게요", on=0)
-         + ask("좋아요. <b>무엇을 전망하세요?</b>") + pick),
-        ("B안", "분석이가 자기를 소개하고 바로 묻기",
-         "이름을 밝혀 누가 돕는지 분명합니다. 질문 둘을 한 번에 해서 바로 고르기로 갑니다.",
-         ask("안녕하세요, 분석이에요.", "제가 시나리오 작성을 도와드릴까요?", "<b>무엇을 전망하세요?</b>", name="분석이") + pick),
-        ("C안", "작가님이라고 부르기 — 라벨(작가 지망생 · 신인 작가 …)과 잇기",
-         "독자를 ‘작가님’으로 불러 시나리오 = 대본이라는 놀이에 바로 들어갑니다. 라벨이 오르면 ‘감독님’으로 바꿔 부를 수 있습니다.",
-         ask("안녕하세요, 작가님!", "오늘은 어떤 시나리오를 써 볼까요?", "<b>먼저 무엇을 전망할지 골라 주세요.</b>") + pick),
+        ("확정", "C안 부름말 + A안 주고받기",
+         "‘작가님’으로 불러 시나리오 놀이에 들어가고, 한 번 묻고 답을 받은 뒤 무엇을 전망할지 묻습니다. ‘혼자 써 볼게요’는 질문 없이 쓰는 화면으로 갑니다.",
+         ask("안녕하세요, 작가님!", "<b>오늘 시나리오 작성을 도와드릴까요?</b>") + reply("네, 도와주세요", "혼자 써 볼게요", on=0)
+         + ask("좋아요. <b>먼저 무엇을 전망할지 골라 주세요.</b>") + pick),
     ]
     body = CSS + SCENE_CSS + '<div class="mf-w mfx">' + "".join(
         f'<div class="mfx-scene"><h3><span class="mf-tagname{"" if i else ""}">{tag}</span>{title}</h3><p class="why">{why}</p><div class="mfx-chat">{chat}</div></div>'
