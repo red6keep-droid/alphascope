@@ -1,358 +1,4 @@
 {
- "e3a79f42fb3c": {
-  "lines": [
-   "젠슨 황 엔비디아 CEO 즉시 복귀 발표",
-   "엔비디아 주가 31% 급등"
-  ],
-  "tags": [
-   {
-    "scope": "stock",
-    "tickers": [
-     "NVDA"
-    ],
-    "sector": "SMH",
-    "issue": "CORP_EVENT",
-    "dir": "positive",
-    "stage": "done"
-   },
-   {
-    "scope": "stock",
-    "tickers": [
-     "NVDA"
-    ],
-    "sector": "SMH",
-    "issue": "MARKET_STRUCTURE",
-    "dir": "neutral",
-    "stage": "done",
-    "price": true
-   }
-  ],
-  "model": "gemini-3.5-flash-lite",
-  "at": "2026-11-23T21:47:59.103412+00:00",
-  "n_src": 900
- },
- "26e93aaa939a": {
-  "lines": [
-   "크라우드스트라이크, 439억 달러 규모 즈스케일러 인수 계획",
-   "즈스케일러 주주, 주당 1.135주 크라우드스트라이크 주식 수령 예정"
-  ],
-  "tags": [
-   null,
-   null
-  ],
-  "model": "gemini-3.5-flash-lite",
-  "at": "2026-11-23T21:47:59.103412+00:00",
-  "n_src": 900
- },
- "5b5a2db04132": {
-  "lines": [
-   "뉴욕 연은 총재, 2027년 연준 2% 물가 목표 도달 전망",
-   "존 윌리엄스 총재, 인플레이션 통제 위한 추가 조치 시사"
-  ],
-  "tags": [
-   {
-    "scope": "market",
-    "tickers": [],
-    "sector": null,
-    "issue": "INFLATION",
-    "dir": "positive",
-    "stage": "talk"
-   },
-   {
-    "scope": "market",
-    "tickers": [],
-    "sector": null,
-    "issue": "RATES_FED",
-    "dir": "negative",
-    "stage": "talk"
-   }
-  ],
-  "model": "gemini-3.5-flash-lite",
-  "at": "2026-11-23T21:47:59.103412+00:00",
-  "n_src": 900
- },
- "cc01cc3d1257": {
-  "lines": [
-   "11월 8일 직원 서한을 통한 황젠슨의 불륜 사실 인정",
-   "11월 12일 황젠슨의 엔비디아 최고경영자 사임",
-   "월요일의 엔비디아 최고경영자 즉각 복귀 발표"
-  ],
-  "tags": [
-   {
-    "scope": "stock",
-    "tickers": [
-     "NVDA"
-    ],
-    "sector": "SMH",
-    "issue": "CORP_EVENT",
-    "dir": "negative",
-    "stage": "done"
-   },
-   {
-    "scope": "stock",
-    "tickers": [
-     "NVDA"
-    ],
-    "sector": "SMH",
-    "issue": "CORP_EVENT",
-    "dir": "negative",
-    "stage": "done"
-   },
-   {
-    "scope": "stock",
-    "tickers": [
-     "NVDA"
-    ],
-    "sector": "SMH",
-    "issue": "CORP_EVENT",
-    "dir": "positive",
-    "stage": "done"
-   }
-  ],
-  "model": "gemini-3.5-flash-lite",
-  "at": "2026-11-23T21:48:00.844609+00:00",
-  "n_src": 900
- },
- "6c94260459c7": {
-  "lines": [],
-  "tags": [],
-  "model": "gemini-3.5-flash-lite",
-  "at": "2026-11-23T21:48:00.844609+00:00",
-  "n_src": 361
- },
- "b95ea355aa61": {
-  "lines": [
-   "시장 변동성에 따른 3분기 은퇴 계좌 잔액 감소",
-   "평균 401(k) 잔액 2% 하락한 15만 2500달러",
-   "개인퇴직계좌 평균 잔액 1% 하락한 14만 2261달러"
-  ],
-  "tags": [
-   {
-    "scope": "market",
-    "tickers": [],
-    "sector": null,
-    "issue": "MARKET_STRUCTURE",
-    "dir": "negative",
-    "stage": "done"
-   },
-   {
-    "scope": "market",
-    "tickers": [],
-    "sector": null,
-    "issue": "MARKET_STRUCTURE",
-    "dir": "neutral",
-    "stage": "done",
-    "price": true
-   },
-   {
-    "scope": "market",
-    "tickers": [],
-    "sector": null,
-    "issue": "MARKET_STRUCTURE",
-    "dir": "neutral",
-    "stage": "done",
-    "price": true
-   }
-  ],
-  "model": "gemini-3.5-flash-lite",
-  "at": "2026-11-23T21:48:00.844609+00:00",
-  "n_src": 900
- },
- "ecc3127fc599": {
-  "lines": [
-   "젠슨 황 엔비디아 CEO 복귀 발표",
-   "엔비디아 주가 개장 직후 30% 이상 급등",
-   "엔비디아 23년 만의 최대 일일 상승폭 기록",
-   "중국 스파이 의혹 조사 및 데이터센터 규제 가능성 언급"
-  ],
-  "tags": [
-   {
-    "scope": "stock",
-    "tickers": [
-     "NVDA"
-    ],
-    "sector": "SMH",
-    "issue": "CORP_EVENT",
-    "dir": "positive",
-    "stage": "done"
-   },
-   {
-    "scope": "stock",
-    "tickers": [
-     "NVDA"
-    ],
-    "sector": "SMH",
-    "issue": "MARKET_STRUCTURE",
-    "dir": "neutral",
-    "stage": "done",
-    "price": true
-   },
-   {
-    "scope": "stock",
-    "tickers": [
-     "NVDA"
-    ],
-    "sector": "SMH",
-    "issue": "MARKET_STRUCTURE",
-    "dir": "neutral",
-    "stage": "done"
-   },
-   {
-    "scope": "stock",
-    "tickers": [
-     "NVDA"
-    ],
-    "sector": "SMH",
-    "issue": "REGULATION",
-    "dir": "negative",
-    "stage": "talk"
-   }
-  ],
-  "model": "groq:qwen/qwen3.8-27b",
-  "at": "2026-11-23T21:53:07.705292+00:00",
-  "n_src": 900
- },
- "2b36ada660b1": {
-  "lines": [
-   "트럼프 행정부 401(k) ESG 투자 제한 규정 제안",
-   "케이스 손더링 노동장관 재무적 이익 우선 원칙 강조"
-  ],
-  "tags": [
-   {
-    "scope": "market",
-    "tickers": [],
-    "sector": null,
-    "issue": "REGULATION",
-    "dir": "negative",
-    "stage": "talk"
-   },
-   {
-    "scope": "market",
-    "tickers": [],
-    "sector": null,
-    "issue": "REGULATION",
-    "dir": "neutral",
-    "stage": "done"
-   }
-  ],
-  "model": "groq:qwen/qwen3.8-27b",
-  "at": "2026-11-23T21:53:07.705292+00:00",
-  "n_src": 900
- },
- "1a5c8d17c462": {
-  "lines": [
-   "아마존 AI 스타트업 데카르트 기술 인수 및 창업자 고용 합의",
-   "데카르트 칩 간 AI 모델 동기화 소프트웨어 기술 확보",
-   "2023년 설립 이스라엘 스타트업 데카르트 인력 흡수"
-  ],
-  "tags": [
-   {
-    "scope": "stock",
-    "tickers": [
-     "AMZN"
-    ],
-    "sector": "XLY",
-    "issue": "CORP_EVENT",
-    "dir": "positive",
-    "stage": "done"
-   },
-   {
-    "scope": "stock",
-    "tickers": [
-     "AMZN"
-    ],
-    "sector": "XLY",
-    "issue": "AI_CAPEX",
-    "dir": "positive",
-    "stage": "done"
-   },
-   {
-    "scope": "stock",
-    "tickers": [
-     "AMZN"
-    ],
-    "sector": "XLY",
-    "issue": "CORP_EVENT",
-    "dir": "positive",
-    "stage": "done"
-   }
-  ],
-  "model": "groq:qwen/qwen3.8-27b",
-  "at": "2026-11-23T21:53:07.705292+00:00",
-  "n_src": 900
- },
- "bf1b713da808": {
-  "lines": [
-   "제이 클레이턴 국가정보국장이 국가사이버국장 대행으로 지명",
-   "트럼프 대통령, 시안 케어크로스 국가사이버국장 교체 결정",
-   "키르스텐 데이비스 국방부 CIO, 국가사이버국장 후보로 지명"
-  ],
-  "tags": [
-   {
-    "scope": "market",
-    "tickers": [],
-    "sector": null,
-    "issue": "REGULATION",
-    "dir": "neutral",
-    "stage": "done"
-   },
-   {
-    "scope": "market",
-    "tickers": [],
-    "sector": null,
-    "issue": "REGULATION",
-    "dir": "neutral",
-    "stage": "done"
-   },
-   {
-    "scope": "market",
-    "tickers": [],
-    "sector": null,
-    "issue": "REGULATION",
-    "dir": "neutral",
-    "stage": "done"
-   }
-  ],
-  "model": "groq:qwen/qwen3.8-27b",
-  "at": "2026-11-23T21:58:57.357416+00:00",
-  "n_src": 900
- },
- "bb9ac6553270": {
-  "lines": [
-   "2월 14일 슈퍼볼 61 IMAX 극장 생중계 예정",
-   "IMAX 역사상 최대 규모 라이브 이벤트 기록",
-   "미국 및 호주, 뉴질랜드, 브라질 등 일부 해외 시장 티켓 판매 예정"
-  ],
-  "tags": [
-   {
-    "scope": "sector",
-    "tickers": [],
-    "sector": "XLC",
-    "issue": "CORP_EVENT",
-    "dir": "neutral",
-    "stage": "talk"
-   },
-   {
-    "scope": "sector",
-    "tickers": [],
-    "sector": "XLC",
-    "issue": "CORP_EVENT",
-    "dir": "neutral",
-    "stage": "done"
-   },
-   {
-    "scope": "sector",
-    "tickers": [],
-    "sector": "XLC",
-    "issue": "CORP_EVENT",
-    "dir": "neutral",
-    "stage": "talk"
-   }
-  ],
-  "model": "groq:qwen/qwen3.8-27b",
-  "at": "2026-11-23T21:58:57.357416+00:00",
-  "n_src": 900
- },
  "460ecfec9c50": {
   "lines": [
    "사노피의 인스메드 410억 달러 인수 합의",
@@ -3658,6 +3304,192 @@
   ],
   "model": "gemini-3.5-flash-lite",
   "at": "2026-11-30T21:46:38.569564+00:00",
+  "n_src": 900
+ },
+ "66bce0a86a79": {
+  "lines": [
+   "예멘 후티 반군, 사우디 리야드 향해 순항미사일 2발 및 드론 발사",
+   "사우디 연합군, 후티 발사체 요격 및 격추 발표",
+   "미국 이스라엘 대 이란 전쟁으로 걸프 국가 분쟁 확대 및 에너지 공급 차질"
+  ],
+  "tags": [
+   {
+    "scope": "sector",
+    "tickers": [],
+    "sector": "XLE",
+    "issue": "GEOPOLITICS",
+    "dir": "negative",
+    "stage": "done"
+   },
+   {
+    "scope": "sector",
+    "tickers": [],
+    "sector": "XLE",
+    "issue": "GEOPOLITICS",
+    "dir": "neutral",
+    "stage": "done"
+   },
+   {
+    "scope": "sector",
+    "tickers": [],
+    "sector": "XLE",
+    "issue": "GEOPOLITICS",
+    "dir": "negative",
+    "stage": "done"
+   }
+  ],
+  "model": "groq:qwen/qwen3.8-27b",
+  "at": "2026-12-01T04:13:07.601279+00:00",
+  "n_src": 900
+ },
+ "ff1a5d92515c": {
+  "lines": [
+   "중국, 12월 29일부터 대형 휴머노이드 로봇 및 핵심 기술 수출 제한 시행 예정",
+   "중국 상무부, 국가 안보 우려를 이유로 민군 겸용 기술 해외 유출 방지 조치 발표"
+  ],
+  "tags": [
+   {
+    "scope": "sector",
+    "tickers": [],
+    "sector": "XLK",
+    "issue": "TARIFF_TRADE",
+    "dir": "negative",
+    "stage": "talk"
+   },
+   {
+    "scope": "sector",
+    "tickers": [],
+    "sector": "XLK",
+    "issue": "GEOPOLITICS",
+    "dir": "negative",
+    "stage": "done"
+   }
+  ],
+  "model": "groq:qwen/qwen3.8-27b",
+  "at": "2026-12-01T04:13:07.601279+00:00",
+  "n_src": 900
+ },
+ "da2fed584bf6": {
+  "lines": [
+   "엔비디아, 제인슨 황 CEO 직속 컴플라이언스 책임자 신설 및 외부 후보 검토",
+   "신규 컴플라이언스 책임자, 수출 통제 및 무역 준수 업무 총괄 예정"
+  ],
+  "tags": [
+   {
+    "scope": "stock",
+    "tickers": [
+     "NVDA"
+    ],
+    "sector": "SMH",
+    "issue": "CORP_EVENT",
+    "dir": "neutral",
+    "stage": "done"
+   },
+   {
+    "scope": "stock",
+    "tickers": [
+     "NVDA"
+    ],
+    "sector": "SMH",
+    "issue": "REGULATION",
+    "dir": "neutral",
+    "stage": "talk"
+   }
+  ],
+  "model": "groq:qwen/qwen3.8-27b",
+  "at": "2026-12-01T04:13:07.601279+00:00",
+  "n_src": 900
+ },
+ "2b22162732a8": {
+  "lines": [
+   "중국의 해외 투자 규제 강화 시행",
+   "3억 달러 기준 폐지 및 사전 보고 의무화"
+  ],
+  "tags": [
+   {
+    "scope": "sector",
+    "tickers": [],
+    "sector": "XLB",
+    "issue": "REGULATION",
+    "dir": "negative",
+    "stage": "done"
+   },
+   {
+    "scope": "sector",
+    "tickers": [],
+    "sector": "XLB",
+    "issue": "REGULATION",
+    "dir": "negative",
+    "stage": "done"
+   }
+  ],
+  "model": "gemini-3.5-flash-lite",
+  "at": "2026-12-01T04:13:08.666938+00:00",
+  "n_src": 900
+ },
+ "3fb5663e9f39": {
+  "lines": [
+   "앤트로픽 주가 16% 상승",
+   "앤트로픽 주가 106.45달러 마감"
+  ],
+  "tags": [
+   {
+    "scope": "sector",
+    "tickers": [],
+    "sector": "XLK",
+    "issue": "MARKET_STRUCTURE",
+    "dir": "neutral",
+    "stage": "done",
+    "price": true
+   },
+   {
+    "scope": "sector",
+    "tickers": [],
+    "sector": "XLK",
+    "issue": "MARKET_STRUCTURE",
+    "dir": "neutral",
+    "stage": "done",
+    "price": true
+   }
+  ],
+  "model": "gemini-3.5-flash-lite",
+  "at": "2026-12-01T04:13:08.666938+00:00",
+  "n_src": 900
+ },
+ "119d14b59395": {
+  "lines": [],
+  "tags": [],
+  "model": "gemini-3.5-flash-lite",
+  "at": "2026-12-01T04:13:08.666938+00:00",
+  "n_src": 900
+ },
+ "0ceb84711d57": {
+  "lines": [
+   "미국 행정부의 대중국 사업 법적 규제 운영 위험 경고",
+   "엔비디아 젠슨 황 최고경영자의 의회 증언 하루 전 발표"
+  ],
+  "tags": [
+   {
+    "scope": "market",
+    "tickers": [],
+    "sector": null,
+    "issue": "TARIFF_TRADE",
+    "dir": "negative",
+    "stage": "done"
+   },
+   {
+    "scope": "stock",
+    "tickers": [
+     "NVDA"
+    ],
+    "sector": "SMH",
+    "issue": "REGULATION",
+    "dir": "uncertain",
+    "stage": "done"
+   }
+  ],
+  "model": "gemini-3.5-flash-lite",
+  "at": "2026-12-01T04:13:09.520758+00:00",
   "n_src": 900
  }
 }

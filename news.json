@@ -1,113 +1,60 @@
 {
-  "updated_at": "2026-11-30 21:46:38 UTC",
+  "updated_at": "2026-12-01 04:13:09 UTC",
   "items": [
     {
-      "title": "Anthropic climbs above $100 for first time since debut as Amodei calls for AI curbs",
+      "title": "Iran-backed Houthis fire cruise missiles toward Riyadh, Saudi-led coalition says, as fighting escalates",
       "source": "CNBC",
-      "link": "https://www.cnbc.com/2026/11/30/anthropic-delays-ai-model-pretraining-january.html",
-      "published": "2026-11-30 21:16:20",
-      "title_ko": "Anthropic, 주당 100달러 돌파… AI 규제 촉구",
-      "summary_ko": "",
+      "link": "https://www.cnbc.com/2026/12/01/iran-trump-war-hormuz-oil-.html",
+      "published": "2026-12-01 04:06:48",
+      "title_ko": "이란 지원 후티, 사우디 연합군을 향해 순항 미사일 발사",
+      "summary_ko": "예멘 후티 반군, 사우디 리야드 향해 순항미사일 2발 및 드론 발사",
       "lines": [
-        "앤트로픽 CEO 다리오 아모데이, 인공지능 입법 기초 5대 원칙 에세이 발표",
-        "앤트로픽 주가 약 16% 상승하며 데뷔 이후 처음으로 100달러 회복"
+        "예멘 후티 반군, 사우디 리야드 향해 순항미사일 2발 및 드론 발사",
+        "사우디 연합군, 후티 발사체 요격 및 격추 발표",
+        "미국 이스라엘 대 이란 전쟁으로 걸프 국가 분쟁 확대 및 에너지 공급 차질"
       ]
     },
     {
-      "title": "Democrats slam House intelligence panel leadership's exclusion from Huang interview",
+      "title": "China restricts exports of humanoid robots — and underlying tech",
       "source": "CNBC",
-      "link": "https://www.cnbc.com/2026/11/30/jensen-huang-nvidia-congress.html",
-      "published": "2026-11-30 21:11:33",
-      "title_ko": "민주당, 후안 황 인터뷰 배제에 하원 정보패널 비판",
-      "summary_ko": "",
+      "link": "https://www.cnbc.com/2026/12/01/china-humanoid-robot-export-controls.html",
+      "published": "2026-12-01 02:56:04",
+      "title_ko": "중국, 인간형 로봇 및 핵심 기술 수출 제한",
+      "summary_ko": "중국, 12월 29일부터 대형 휴머노이드 로봇 및 핵심 기술 수출 제한 시행 예정",
       "lines": [
-        "엔비디아 CEO 젠슨 황과 법률 고문 팀 테터, 이번 주 하원 위원회 비공개 면담 예정",
-        "하원 정보위원회 지도부, 젠슨 황 면담 배제 논란 발생"
+        "중국, 12월 29일부터 대형 휴머노이드 로봇 및 핵심 기술 수출 제한 시행 예정",
+        "중국 상무부, 국가 안보 우려를 이유로 민군 겸용 기술 해외 유출 방지 조치 발표"
       ]
     },
     {
-      "title": "Netflix taps seasoned WBD execs for new film label",
+      "title": "Nvidia names new compliance chief role reporting to Jensen Huang",
       "source": "CNBC",
-      "link": "https://www.cnbc.com/2026/11/30/netflix-pam-abdy-mike-de-luca-film-label.html",
-      "published": "2026-11-30 20:58:36",
-      "title_ko": "넷플릭스, 워너브라더스 디스커버리 전 임원 영입",
-      "summary_ko": "",
+      "link": "https://www.cnbc.com/2026/12/01/nvidia-jensen-huang-new-compliance-chief.html",
+      "published": "2026-12-01 02:39:40",
+      "title_ko": "엔비디아, CEO에게 직접 보고하는 신규 컴플라이언스 책임자 임명",
+      "summary_ko": "엔비디아, 제인슨 황 CEO 직속 컴플라이언스 책임자 신설 및 외부 후보 검토",
       "lines": [
-        "워너 브라더스 디스커버리 퇴사한 팸 압디와 마이크 델루카, 넷플릭스 합류",
-        "넷플릭스, 두 제작자 영입해 신규 영화 레이블 신설 및 연간 5편 제작 계획"
+        "엔비디아, 제인슨 황 CEO 직속 컴플라이언스 책임자 신설 및 외부 후보 검토",
+        "신규 컴플라이언스 책임자, 수출 통제 및 무역 준수 업무 총괄 예정"
       ]
     },
     {
-      "title": "U.S. crude oil posts biggest monthly loss since March 2020",
+      "title": "China tightens grip on outbound investment as firms grow more cautious of going abroad",
       "source": "CNBC",
-      "link": "https://www.cnbc.com/2026/11/30/oil-prices-brent-wti-opec-iran-war.html",
-      "published": "2026-11-30 20:13:09",
-      "title_ko": "OPEC+ 회의서 균열 나타나며 유가, 6월 이후 첫 월간 하락세 기록",
-      "summary_ko": "",
+      "link": "https://www.cnbc.com/2026/12/01/china-investment-trump-nvidia-business-risks-.html",
+      "published": "2026-12-01 01:12:25",
+      "title_ko": "중국, 해외 투자 규제 강화… 기업들 해외 진출 주의",
+      "summary_ko": "중국의 해외 투자 규제 강화 시행",
       "lines": [
-        "브렌트유 1월 인도분 0.35% 상승한 배럴당 95.77달러 기록",
-        "WTI 1월 인도분 0.4% 상승한 배럴당 83.36달러 기록",
-        "11월 국제유가 20% 하락 전망",
-        "OPEC 플러스 회의 핵심 쟁점 합의 불발"
-      ]
-    },
-    {
-      "title": "Saudi Energy Minister says OPEC is not breaking up after report Iraq is considering leaving",
-      "source": "CNBC",
-      "link": "https://www.cnbc.com/2026/11/30/opec-iraq-membership-saudi-energy-minister.html",
-      "published": "2026-11-30 19:55:38",
-      "title_ko": "사우디 에너지 장관, 이라크 탈퇴 검토에도 OPEC 해체 아냐 선언",
-      "summary_ko": "",
-      "lines": [
-        "아랍에미리트의 지난 5월 석유수출국기구 탈퇴",
-        "석유수출국기구의 생산량 결정 2027년 6월까지 연기",
-        "이라크의 석유수출국기구 회원국 자격 중단 또는 탈퇴 검토"
-      ]
-    },
-    {
-      "title": "Law firm that beat Trump's 'liberation day' tariffs weighs suit against new proposed duties",
-      "source": "CNBC",
-      "link": "https://www.cnbc.com/2026/11/30/trump-tariffs-lawsuit-section-301.html",
-      "published": "2026-11-30 19:51:29",
-      "title_ko": "트럼프 전 '해방의 날' 관세에 맞선 로비단체, 새로운 관세에 소송 검토",
-      "summary_ko": "",
-      "lines": [
-        "트럼프 행정부의 중국 및 유럽연합 등 14개 경제권 대상 관세 인상 제안",
-        "리버티저스티스센터의 신규 관세 조치 대상 소송 검토"
-      ]
-    },
-    {
-      "title": "Obamacare subsidies could return in 2027 as Democrats take Congress",
-      "source": "CNBC",
-      "link": "https://www.cnbc.com/2026/11/30/obamacare-aca-subsidies-democrats-trump-republicans-2027.html",
-      "published": "2026-11-30 18:26:38",
-      "title_ko": "오바마케어 보조금, 2027년 민주당 집권 시 복귀 가능성",
-      "summary_ko": "",
-      "lines": [
-        "2027년 오바마케어 보조금 부활 가능성",
-        "2025년 말 오바마케어 보조금 만료",
-        "1월 민주당의 의회 통제권 확보 예정"
-      ]
-    },
-    {
-      "title": "Mike Khouw: Costco has returned more than 700% in the past 10 years. I’m buying it into next week’s earnings",
-      "source": "CNBC",
-      "link": "https://www.cnbc.com/2026/11/30/costco-has-returned-more-than-700percent-in-the-past-10-years-mike-khouw-is-buying-it.html",
-      "published": "2026-11-30 17:37:30",
-      "title_ko": "코스트코, 지난 10년간 700% 이상 수익… 다음 주 실적에 베팅",
-      "summary_ko": "",
-      "lines": [
-        "코스트코 지난 10년간 700% 이상 수익률 기록",
-        "코스트코 주가 1,100달러 부근 거래",
-        "코스트코 12월 10일 실적 발표 예정",
-        "코스트코 주가 지난 한 달간 12% 이상 상승"
+        "중국의 해외 투자 규제 강화 시행",
+        "3억 달러 기준 폐지 및 사전 보고 의무화"
       ]
     },
     {
       "title": "Amazon unveils AI-powered word processor, spreadsheet apps to challenge Microsoft",
       "source": "CNBC",
       "link": "https://www.cnbc.com/2026/11/30/aws-quick-docs-sheets-slides-microsoft.html",
-      "published": "2026-11-30 17:16:12",
+      "published": "2026-11-30 23:39:36",
       "title_ko": "아마존, 마이크로소프트에 맞설 AI 기반 워드프로세서 및 스프레드시트 앱 공개",
       "summary_ko": "마이크로소프트의 애저가 아마존 웹 서비스의 입지를 위협하는 가운데 아마존이 마이크로소프트의 워드, 엑셀, 파워포인트 대항마를 발표",
       "lines": [
@@ -116,19 +63,87 @@
       ]
     },
     {
-      "title": "연준 12월 금리 인상 전망",
-      "title_ko": "연준 12월 금리 인상 전망",
-      "summary_ko": "탄탄한 경제 지표와 높은 인플레이션으로 인해 연준이 12월에 금리를 인상할 것으로 예상됨",
-      "source": "블룸버그",
-      "link": "https://www.youtube.com/watch?v=MxztzdqFttk",
-      "published": "2026-11-30 16:17:48",
-      "kind": "media",
-      "tag": "금리 · 연준",
-      "direction": "negative",
-      "n_channels": 4,
+      "title": "Jim Cramer says Anthropic's stock rebound 'changes everything' for the market",
+      "source": "CNBC",
+      "link": "https://www.cnbc.com/2026/11/30/jim-cramer-anthropic-stock-rebound-ai-market.html",
+      "published": "2026-11-30 23:27:29",
+      "title_ko": "짐 크레이머, 앤트로픽 주가 반등이 시장을 ‘모두 바꾼다’고 언급",
+      "summary_ko": "앤트로픽 주가 16% 상승",
       "lines": [
-        "시장에서는 다가오는 회의에서 연방준비제도가 금리를 인상할 확률을 거의 100%로 반영하고 있음",
-        "모건스탠리 전략가 발언 : 연준이 금리 인하로 선회하기 전에 실적이 탄탄한 테크 주식을 지금 매수해야 한다는 의견이 있음"
+        "앤트로픽 주가 16% 상승",
+        "앤트로픽 주가 106.45달러 마감"
+      ]
+    },
+    {
+      "title": "CNBC's The China Connection newsletter: World after Nvidia",
+      "source": "CNBC",
+      "link": "https://www.cnbc.com/2026/11/30/cnbcs-the-china-connection-newsletter-world-after-nvidia.html",
+      "published": "2026-11-30 23:00:01",
+      "title_ko": "CNBC ‘China Connection’ 뉴스레터: 엔비디아 이후 세계",
+      "summary_ko": ""
+    },
+    {
+      "title": "Democrats slam House intelligence panel leadership's exclusion from Huang interview",
+      "source": "CNBC",
+      "link": "https://www.cnbc.com/2026/11/30/jensen-huang-nvidia-congress.html",
+      "published": "2026-11-30 22:34:10",
+      "title_ko": "민주당, 후안 황 인터뷰 배제에 하원 정보패널 비판",
+      "summary_ko": "엔비디아 CEO 젠슨 황과 법률 고문 팀 테터, 이번 주 하원 위원회 비공개 면담 예정",
+      "lines": [
+        "엔비디아 CEO 젠슨 황과 법률 고문 팀 테터, 이번 주 하원 위원회 비공개 면담 예정",
+        "하원 정보위원회 지도부, 젠슨 황 면담 배제 논란 발생"
+      ]
+    },
+    {
+      "title": "U.S. warns new Chinese rules pose 'heightened risks' for businesses",
+      "source": "CNBC",
+      "link": "https://www.cnbc.com/2026/11/30/trump-china-business-risks-nvidia.html",
+      "published": "2026-11-30 22:02:52",
+      "title_ko": "미국, 새로운 중국 규칙이 기업에 ‘고위험’ 초래 경고",
+      "summary_ko": "미국 행정부의 대중국 사업 법적 규제 운영 위험 경고",
+      "lines": [
+        "미국 행정부의 대중국 사업 법적 규제 운영 위험 경고",
+        "엔비디아 젠슨 황 최고경영자의 의회 증언 하루 전 발표"
+      ]
+    },
+    {
+      "title": "Law firm that beat Trump's 'liberation day' tariffs weighs suit against new proposed duties",
+      "source": "CNBC",
+      "link": "https://www.cnbc.com/2026/11/30/trump-tariffs-lawsuit-section-301.html",
+      "published": "2026-11-30 22:00:35",
+      "title_ko": "트럼프 전 '해방의 날' 관세에 맞선 로비단체, 새로운 관세에 소송 검토",
+      "summary_ko": "트럼프 행정부의 중국 및 유럽연합 등 14개 경제권 대상 관세 인상 제안",
+      "lines": [
+        "트럼프 행정부의 중국 및 유럽연합 등 14개 경제권 대상 관세 인상 제안",
+        "리버티저스티스센터의 신규 관세 조치 대상 소송 검토"
+      ]
+    },
+    {
+      "title": "뉴욕증시 11월 하락 마감",
+      "title_ko": "뉴욕증시 11월 하락 마감",
+      "summary_ko": "주요 지수들이 11월 한 달간 조정을 겪으며 하락세로 마감함",
+      "source": "CNBC",
+      "link": "https://www.youtube.com/watch?v=_OeWLxxNHWI",
+      "published": "2026-11-30 21:38:08",
+      "kind": "media",
+      "tag": "수급 · 시장 구조",
+      "direction": "positive",
+      "n_channels": 3,
+      "lines": [
+        "모든 주요 지수가 11월 한 달간 하락세로 마감함",
+        "한 달 동안 세 주요 벤치마크가 조정 영역에 진입함"
+      ]
+    },
+    {
+      "title": "Anthropic climbs above $100 for first time since debut as Amodei calls for AI curbs",
+      "source": "CNBC",
+      "link": "https://www.cnbc.com/2026/11/30/anthropic-delays-ai-model-pretraining-january.html",
+      "published": "2026-11-30 21:16:20",
+      "title_ko": "Anthropic, 주당 100달러 돌파… AI 규제 촉구",
+      "summary_ko": "앤트로픽 CEO 다리오 아모데이, 인공지능 입법 기초 5대 원칙 에세이 발표",
+      "lines": [
+        "앤트로픽 CEO 다리오 아모데이, 인공지능 입법 기초 5대 원칙 에세이 발표",
+        "앤트로픽 주가 약 16% 상승하며 데뷔 이후 처음으로 100달러 회복"
       ]
     }
   ]
