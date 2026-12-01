@@ -1,0 +1,174 @@
+"""내가 생각한 전망 시나리오 — 적기 화면 다시 짠 시안 셋 (지금 적기 화면 mock_myfc_write.html 은 그대로 둔다).
+
+    python experiments/my-forecast/mock_write_alts.py
+
+독자 쪽에서 본 순서: 대상 → 무슨 일이 있나(근거) → 그래서 결론(방향 → 폭 · 기간). 폭 · 기간을 근거보다 먼저 묻지 않는다.
+  mock_myfc_write-a.html  A 이야기 먼저 — 한 화면에서 아래로: 대상 → 지금 이런 일이 있습니다(담기) · 내 생각 → 그래서 결론 → 대본 한 줄 · 등록
+  mock_myfc_write-b.html  B 한 번에 한 질문 — 질문 하나씩 넘기고, 위에 답한 것이 칸으로 남아 눌러 고침
+  mock_myfc_write-c.html  C 대본 한 줄 — 문장의 빈칸을 아무 순서로 눌러 채우고 언제든 바꿈, 아래에 `왜냐하면`
+대상 찾기는 셋 다 한 칸(지수 · 업종 · 종목을 한 번에 찾음 — `무엇을 전망` 단계 없음). 재료 = materials.json(build_materials.py), 과거 기록 = rates.json.
+"""
+import json
+import sys
+
+import mock_my_forecast as M
+
+CSS = """<style>
+.mfx-sec{margin:0 0 30px;}
+.mfx-sec[hidden]{display:none;}
+.mfx-q{margin:0 0 10px;font-size:18px;line-height:27px;font-weight:700;color:#111;}
+.mfx-sub{margin:18px 0 6px;font-size:14px;line-height:20px;font-weight:700;color:#6B7280;}
+.mfx-quick{margin:10px 0 0;}
+.mfx-tally{margin:10px 0 0;font-size:14px;line-height:20px;color:#6B7280;}
+.mfx-tally b{font-weight:700;}.mfx-tally .u{color:#D93025;}.mfx-tally .d{color:#1A73E8;}
+.mfx-gap{margin-top:12px;}
+.mfx-card{padding:16px 14px;border:1px solid #111;border-radius:12px;background:#fff;}
+.mfx-card p{margin:0;}
+.mfx-line{font-size:19px;line-height:31px;font-weight:700;color:#111;word-break:keep-all;}
+.mfx-line .u{color:#D93025;}.mfx-line .d{color:#1A73E8;}
+.mfx-past{margin-top:8px !important;font-size:15px;line-height:22px;color:#333;}
+.mfx-past b{font-family:var(--num);}
+.post-body .mf ul.mfx-why{list-style:none;margin:12px 0 0;padding:12px 0 0;border-top:1px solid #E2E8F0;}
+.mfx-why li{position:relative;margin:4px 0 0;padding-left:12px;font-size:15px;line-height:22px;color:#333;}
+.mfx-why li:first-child{margin-top:0;}
+.mfx-why li::before{content:"";position:absolute;left:0;top:10px;width:3px;height:3px;border-radius:50%;background:#111;}
+/* B — 한 번에 한 질문 */
+.mfx-bar{height:4px;margin:0 0 14px;border-radius:2px;background:#E2E8F0;overflow:hidden;}
+.mfx-bar i{display:block;height:4px;background:#111;}
+.mfx-done{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 20px;}
+.mfx-done:empty{display:none;}
+.mfx-done button{margin:0;padding:6px 10px;border:1px solid #CBD5E1;border-radius:16px;background:#F8FAFC;font:inherit;font-size:14px;line-height:20px;color:#111;cursor:pointer;}
+.mfx-done button .u{color:#D93025;font-weight:700;}.mfx-done button .d{color:#1A73E8;font-weight:700;}
+.mfx-nav{display:flex;gap:8px;margin:22px 0 0;}
+.mfx-nav .mf-send{margin:0;}
+.mfx-nav .mfx-prev{flex:none;width:96px;border-color:#CBD5E1;font-weight:400;color:#333;}
+/* C — 대본 한 줄(빈칸) */
+.mfx-sent{font-size:20px;line-height:40px;font-weight:700;color:#111;word-break:keep-all;}
+.mfx-blank{display:inline;margin:0 1px;padding:3px 8px;border:0;border-bottom:2px solid #111;border-radius:6px 6px 0 0;background:#F1F5F9;font:inherit;font-weight:700;color:#111;cursor:pointer;-webkit-tap-highlight-color:transparent;}
+.mfx-blank.is-empty{border-bottom-style:dashed;border-bottom-color:#94A3B8;color:#94A3B8;font-weight:400;}
+.mfx-blank.is-on{background:#111;color:#fff;}
+.mfx-blank.u{color:#D93025;border-bottom-color:#D93025;}.mfx-blank.d{color:#1A73E8;border-bottom-color:#1A73E8;}
+.mfx-blank.is-on.u,.mfx-blank.is-on.d{color:#fff;}
+.mfx-panel{margin:14px 0 0;padding:14px 12px;border-radius:10px;background:#F8FAFC;border:1px solid #E2E8F0;}
+.mfx-panel[hidden]{display:none;}
+.mfx-panel .mfx-sub:first-child{margin-top:0;}
+</style>"""
+
+JS = r"""<script>(function(){var D=__DATA__,MODE='__MODE__';
+var S={t:'',dir:'',pct:5,days:20,ch:[],txt:''},UNTIL={"20":"12.30","40":"1.30","60":"2.28"},MON={"20":1,"40":2,"60":3};
+var ROOT=document.querySelector('.mfx');
+function el(tag,cls,txt){var e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e;}
+function info(n){for(var i=0;i<D.t.length;i++)if(D.t[i][0]===n)return D.t[i];}
+function josa(w,a,b){var c=w.charCodeAt(w.length-1);return (c>=0xAC00&&c<=0xD7A3&&(c-0xAC00)%28)?a:b;}
+function side(k){var m=D.m[S.t]||[],r='';m.forEach(function(c){c.i.forEach(function(it){it.l.forEach(function(x){if((it.h?it.n:x.t)===k)r=x.s;});});});return r;}
+function rate(){if(!S.t||!S.dir)return null;return D.r[S.t][(S.dir==='up'?'u':'d')+S.pct+'_'+S.days];}
+function ready(){return !!(S.t&&S.dir&&(S.ch.length||S.txt.trim()));}
+/* 대상 찾기 — 지수 · 업종 · 종목을 한 칸에서 */
+function targetUI(host,onpick){host.innerHTML='';var f=el('div','mf-find'),inp=el('input'),ul=el('ul','mf-sugg');inp.type='text';inp.placeholder='이름 입력 (예: 삼성, 반도체, 코스피)';inp.autocomplete='off';f.appendChild(inp);f.appendChild(ul);host.appendChild(f);
+ var KN={idx:'지수',ind:'업종',stk:'종목'};
+ function find(){var q=inp.value.trim().toLowerCase();ul.innerHTML='';if(!q)return;var n=0;D.t.forEach(function(x){if(n>=6||(x[0]+' '+x[2]).toLowerCase().indexOf(q)<0)return;n++;
+  var li=el('li');li.appendChild(el('span','',x[0]));li.appendChild(el('small','',KN[x[1]]));li.addEventListener('click',function(){S.t=x[0];S.ch=[];onpick();});ul.appendChild(li);});}
+ inp.addEventListener('input',find);
+ var q=el('div','mf-chips mfx-quick');D.q.forEach(function(n){var b=el('button','mf-chip',n);b.type='button';b.addEventListener('click',function(){S.t=n;S.ch=[];onpick();});q.appendChild(b);});host.appendChild(q);}
+function pickedUI(host,onre){host.innerHTML='';var p=el('div','mf-picked'),sp=el('span');sp.appendChild(el('span','',S.t));var h=(info(S.t)||[])[3];if(h)sp.appendChild(el('small','',h));
+ var b=el('button','','바꾸기');b.type='button';b.addEventListener('click',onre);p.appendChild(sp);p.appendChild(b);host.appendChild(p);}
+/* 재료 고르기 — 분류 칸 → 세부 → 사실 한 줄(요즘 일어난 일은 바로) */
+var CAT=0,OPEN='';
+function matsUI(host,onchange){host.innerHTML='';var m=D.m[S.t];if(!m)return false;if(CAT>=m.length)CAT=0;
+ var chips=el('div','mf-chips');m.forEach(function(c,ci){var b=el('button','mf-chip',c.c);b.type='button';b.setAttribute('aria-pressed',ci===CAT);b.addEventListener('click',function(){CAT=ci;OPEN='';matsUI(host,onchange);});chips.appendChild(b);});host.appendChild(chips);
+ var ul=el('ul','mf-mat');
+ function line(li,x,it){var key=(it&&it.h)?it.n:x.t,r=el('div','mf-mat-l');r.setAttribute('role','checkbox');r.setAttribute('aria-checked',S.ch.indexOf(key)>=0);r.appendChild(el('i'));var sp=el('span');
+  if(x.s){sp.appendChild(el('em','is-'+x.s,x.s==='up'?'▲':'▼'));}sp.appendChild(document.createTextNode(key));if(it&&it.h&&x.t!==it.n)sp.appendChild(el('span','mf-mat-s',x.t));r.appendChild(sp);r.appendChild(el('small','',key.indexOf(x.d)===0?'':x.d));
+  r.addEventListener('click',function(){var k=S.ch.indexOf(key);if(k>=0)S.ch.splice(k,1);else S.ch.push(key);matsUI(host,onchange);onchange();});li.appendChild(r);}
+ if(m[CAT].f){ul.classList.add('is-flat');m[CAT].i.forEach(function(it){var li=el('li');line(li,it.l[0],it);ul.appendChild(li);});}
+ else m[CAT].i.forEach(function(it){var li=el('li'),h=el('button','mf-mat-n',it.n);h.type='button';h.setAttribute('aria-expanded',OPEN===it.n);h.addEventListener('click',function(){OPEN=OPEN===it.n?'':it.n;matsUI(host,onchange);});li.appendChild(h);
+  if(OPEN===it.n)it.l.forEach(function(x){line(li,x);});ul.appendChild(li);});
+ host.appendChild(ul);return true;}
+function gotUI(host,onchange){host.innerHTML='';if(!S.ch.length)return;host.appendChild(el('div','mfx-sub','담은 근거'));var ul=el('ul','mf-got');
+ S.ch.forEach(function(t){var li=el('li'),sp=el('span'),s=side(t);if(s)sp.appendChild(el('em',s==='up'?'u':'d',(s==='up'?'▲ ':'▼ ')));sp.appendChild(document.createTextNode(t));var b=el('button','','×');b.type='button';b.setAttribute('aria-label','빼기');
+  b.addEventListener('click',function(){S.ch.splice(S.ch.indexOf(t),1);onchange();});li.appendChild(sp);li.appendChild(b);ul.appendChild(li);});host.appendChild(ul);
+ host.querySelectorAll('em').forEach(function(e){e.style.fontStyle='normal';e.style.fontWeight='700';e.style.color=e.className==='u'?'#D93025':'#1A73E8';});}
+var TA=el('textarea');TA.placeholder='내 생각을 적어 주십시오';TA.addEventListener('input',function(){S.txt=TA.value;if(window.__draw)window.__draw(1);});
+function tally(host){host.innerHTML='';var u=0,d=0;S.ch.forEach(function(t){var s=side(t);if(s==='up')u++;if(s==='dn')d++;});if(!u&&!d)return;
+ host.appendChild(document.createTextNode('담은 근거 '));if(u){host.appendChild(el('b','u','▲ 상승 쪽 '+u+'개'));}if(u&&d)host.appendChild(document.createTextNode(' · '));if(d){host.appendChild(el('b','d','▼ 하락 쪽 '+d+'개'));}}
+function dirUI(host,on){host.innerHTML='';var g=el('div','mf-dirs');[['up','▲ 상승'],['dn','▼ 하락']].forEach(function(x){var b=el('button','mf-chip',x[1]);b.type='button';b.dataset.dir=x[0];b.setAttribute('aria-pressed',S.dir===x[0]);
+  b.addEventListener('click',function(){S.dir=x[0];on();});g.appendChild(b);});host.appendChild(g);}
+function pctUI(host,on){host.innerHTML='';var g=el('div','mf-chips mf-pcts'+(S.dir==='dn'?' is-dn':''));[3,5,10,20].forEach(function(p){var b=el('button','mf-chip',(S.dir==='dn'?'−':'+')+p+'%');b.type='button';b.setAttribute('aria-pressed',S.pct===p);
+  b.addEventListener('click',function(){S.pct=p;on();});g.appendChild(b);});host.appendChild(g);}
+function daysUI(host,on){host.innerHTML='';var g=el('div','mf-chips');[20,40,60].forEach(function(d){var b=el('button','mf-chip',MON[d]+'개월 후까지');b.type='button';b.setAttribute('aria-pressed',S.days===d);
+  b.addEventListener('click',function(){S.days=d;on();});g.appendChild(b);});host.appendChild(g);}
+function lineHTML(p){p.innerHTML='';p.appendChild(document.createTextNode(S.t+josa(S.t,'은','는')+' '+UNTIL[S.days]+'까지 '+S.pct+'% 이상 '));p.appendChild(el('span',S.dir==='up'?'u':'d',S.dir==='up'?'상승':'하락'));p.appendChild(document.createTextNode('할 것 같습니다.'));}
+function pastP(){var p=el('p','mfx-past');p.appendChild(document.createTextNode('과거 기록 '));p.appendChild(el('b','','10번 중 '+rate()+'번'));
+ p.appendChild(document.createTextNode(' — 지난 10년 동안 '+MON[S.days]+'개월 안에 그렇게 된 횟수입니다'));return p;}
+function card(host,why){host.innerHTML='';if(!S.t||!S.dir)return;var c=el('div','mfx-card'),p=el('p','mfx-line');lineHTML(p);c.appendChild(p);c.appendChild(pastP());
+ if(why&&(S.ch.length||S.txt.trim())){var ul=el('ul','mfx-why');S.ch.forEach(function(t){ul.appendChild(el('li','',t));});if(S.txt.trim())ul.appendChild(el('li','',S.txt.trim()));c.appendChild(ul);}host.appendChild(c);}
+function sendBtn(){var b=el('button','mf-send','등록');b.type='button';b.disabled=!ready();b.addEventListener('click',function(){location.href='mock_myfc_mine.html';});return b;}
+function sec(q){var s=el('div','mfx-sec');if(q)s.appendChild(el('div','mfx-q',q));ROOT.appendChild(s);return s;}
+
+/* ── A 이야기 먼저: 한 화면에서 아래로 ── */
+if(MODE==='a'){
+ var s1=sec('어떤 대상의 시나리오를 쓰시겠습니까?'),h1=el('div');s1.appendChild(h1);
+ var s2=sec(''),q2=el('div','mfx-q'),hm=el('div'),hg=el('div'),l2=el('div','mfx-sub','내 생각 적기');s2.appendChild(q2);s2.appendChild(hm);s2.appendChild(hg);s2.appendChild(l2);s2.appendChild(TA);
+ var s3=sec('그래서 어떻게 될 것 같습니까?'),hd=el('div'),ht=el('div','mfx-tally');s3.appendChild(hd);s3.appendChild(ht);
+ var s4=sec('얼마나, 언제까지입니까?'),hp=el('div'),hy=el('div','mfx-gap');s4.appendChild(hp);s4.appendChild(hy);
+ var s5=sec(''),hc=el('div'),hs=el('div');s5.appendChild(hc);s5.appendChild(hs);
+ var draw=window.__draw=function(soft){
+  if(!soft){if(S.t)pickedUI(h1,function(){S.t='';S.ch=[];draw();});else targetUI(h1,draw);
+   var has=S.t&&matsUI(hm,function(){draw(1);});q2.textContent=has?'지금 '+S.t+josa(S.t,'은','는')+' 이렇습니다':'왜 그렇게 생각하십니까?';q2.hidden=false;l2.hidden=!has;hm.hidden=!has;
+   dirUI(hd,draw);pctUI(hp,draw);daysUI(hy,draw);}
+  gotUI(hg,draw);tally(ht);
+  s2.hidden=!S.t;s3.hidden=!S.t;s4.hidden=!S.dir;s5.hidden=!S.dir;card(hc,0);hs.innerHTML='';hs.appendChild(sendBtn());};
+ S.t='SK하이닉스';CAT=1;OPEN='메모리 값';S.ch=['반도체 업계 메모리 값이 오르고 있습니다'];draw();
+}
+/* ── B 한 번에 한 질문 ── */
+if(MODE==='b'){
+ var STEP=1,bar=el('div','mfx-bar'),bi=el('i');bar.appendChild(bi);ROOT.appendChild(bar);var done=el('div','mfx-done');ROOT.appendChild(done);var body=el('div');ROOT.appendChild(body);var nav=el('div','mfx-nav');ROOT.appendChild(nav);
+ function go(n){STEP=n;drawB();window.scrollTo(0,0);}
+ function chip(html,n){var b=el('button');b.type='button';b.innerHTML=html;b.addEventListener('click',function(){go(n);});done.appendChild(b);}
+ var drawB=window.__draw=function(soft){
+  bi.style.width=(STEP*20)+'%';done.innerHTML='';
+  if(S.t&&STEP>1)chip(S.t,1);if((S.ch.length||S.txt.trim())&&STEP>2)chip('근거 '+(S.ch.length+(S.txt.trim()?1:0))+'개',2);
+  if(S.dir&&STEP>3)chip('<span class="'+(S.dir==='up'?'u':'d')+'">'+(S.dir==='up'?'▲ 상승':'▼ 하락')+'</span>',3);if(S.dir&&STEP>4)chip(UNTIL[S.days]+'까지 '+S.pct+'% 이상',4);
+  if(!soft){body.innerHTML='';var q=el('div','mfx-q'),h=el('div');body.appendChild(q);body.appendChild(h);
+   if(STEP===1){q.textContent='어떤 대상의 시나리오를 쓰시겠습니까?';targetUI(h,function(){go(2);});}
+   if(STEP===2){q.textContent=S.t+'에서 어떤 점을 보셨습니까?';var hm=el('div'),hg=el('div');h.appendChild(hm);h.appendChild(hg);var has=matsUI(hm,function(){gotUI(hg,function(){drawB();});drawB(1);});gotUI(hg,function(){drawB();});
+    if(has)h.appendChild(el('div','mfx-sub','내 생각 적기'));h.appendChild(TA);}
+   if(STEP===3){q.textContent='그래서 어떻게 될 것 같습니까?';var hd=el('div'),ht=el('div','mfx-tally');h.appendChild(hd);h.appendChild(ht);dirUI(hd,function(){go(4);});tally(ht);}
+   if(STEP===4){q.textContent='얼마나, 언제까지입니까?';var hp=el('div'),hy=el('div','mfx-gap'),hc=el('div','mfx-gap');h.appendChild(hp);h.appendChild(hy);h.appendChild(hc);
+    var re=function(){pctUI(hp,re);daysUI(hy,re);hc.innerHTML='';hc.appendChild(pastP());};re();}
+   if(STEP===5){q.textContent='이렇게 등록합니다';card(h,1);}}
+  nav.innerHTML='';if(STEP>1){var p=el('button','mf-send mfx-prev','이전');p.type='button';p.addEventListener('click',function(){go(STEP-1);});nav.appendChild(p);}
+  if(STEP===5)nav.appendChild(sendBtn());
+  else if(STEP===2||STEP===4){var n=el('button','mf-send','다음');n.type='button';n.disabled=STEP===2&&!(S.ch.length||S.txt.trim());n.addEventListener('click',function(){go(STEP+1);});nav.appendChild(n);}};
+ drawB();
+}
+/* ── C 대본 한 줄: 빈칸을 아무 순서로 ── */
+if(MODE==='c'){
+ var ON='',sc=sec(''),cardC=el('div','mfx-card'),sent=el('p','mfx-sent'),past=el('div'),panel=el('div','mfx-panel');cardC.appendChild(sent);cardC.appendChild(past);sc.appendChild(cardC);sc.appendChild(panel);
+ var sw=sec('왜냐하면'),hm=el('div'),hg=el('div'),l2=el('div','mfx-sub','내 생각 적기');sw.appendChild(hm);sw.appendChild(hg);sw.appendChild(l2);sw.appendChild(TA);var hs=el('div');ROOT.appendChild(hs);
+ function blank(k,txt,empty,cls){var b=el('button','mfx-blank'+(empty?' is-empty':'')+(ON===k?' is-on':'')+(cls?' '+cls:''),txt);b.type='button';b.addEventListener('click',function(){ON=ON===k?'':k;drawC();});return b;}
+ var drawC=window.__draw=function(soft){
+  if(!soft){sent.innerHTML='';sent.appendChild(blank('t',S.t||'어떤 대상',!S.t));sent.appendChild(document.createTextNode((S.t?josa(S.t,'은','는'):'은') +' '));
+   sent.appendChild(blank('days',MON[S.days]+'개월 후('+UNTIL[S.days]+')',0));sent.appendChild(document.createTextNode('까지 '));sent.appendChild(blank('pct',S.pct+'% 이상',0));sent.appendChild(document.createTextNode(' '));
+   sent.appendChild(blank('dir',S.dir?(S.dir==='up'?'상승':'하락'):'상승 · 하락',!S.dir,S.dir==='up'?'u':S.dir==='dn'?'d':''));sent.appendChild(document.createTextNode('할 것 같습니다.'));
+   panel.hidden=!ON;panel.innerHTML='';var h=el('div');panel.appendChild(h);var shut=function(){ON='';drawC();};
+   if(ON==='t')targetUI(h,function(){CAT=0;OPEN='';ON=S.dir?'':'dir';drawC();});if(ON==='days')daysUI(h,shut);if(ON==='pct')pctUI(h,shut);if(ON==='dir')dirUI(h,shut);
+   var has=S.t&&matsUI(hm,function(){drawC(1);});hm.hidden=!has;l2.hidden=!has;sw.hidden=!S.t;}
+  past.innerHTML='';if(S.t&&S.dir)past.appendChild(pastP());gotUI(hg,function(){drawC();});hs.innerHTML='';hs.appendChild(sendBtn());};
+ ON='t';drawC();
+}
+})();</script>"""
+
+
+def page(mode, title, name):
+    quick = ["코스피", "S&P 500", "삼성전자", "SK하이닉스", "엔비디아"]
+    data = {"t": [[n, k, alt, how] for n, k, alt, how in M.TARGETS], "r": {n: M.RATES[M.RATE_KEY.get(n, n)] for n, *_ in M.TARGETS}, "m": M.MATS, "q": quick}
+    body = CSS + '<div class="mf-w mfx"></div>' + JS.replace("__DATA__", json.dumps(data, ensure_ascii=False)).replace("__MODE__", mode)
+    M.frame(title, body, name, back="mock_myfc_list.html")
+
+
+if __name__ == "__main__":
+    sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+    page("a", "전망 적기", "적기 시안 A")
+    page("b", "전망 적기", "적기 시안 B")
+    page("c", "전망 적기", "적기 시안 C")
