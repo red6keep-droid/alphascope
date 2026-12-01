@@ -2741,7 +2741,7 @@ def _thin(e):
 
 
 def _bundles(a):
-    """목록에서 뺀 한 줄짜리(_thin)를 같은 이슈끼리 2 ~ 4줄씩 묶어 `기사 한 건` 모양의 이벤트로.
+    """목록에서 뺀 한 줄짜리(_thin)를 같은 이슈끼리 한 줄로(2 ~ 10줄, design_kit.BUNDLE_MAX) 묶어 `기사 한 건` 모양의 이벤트로.
     줄 = 요약 한 줄(없으면 사실 문장). 제목 = 첫 줄 · 요약 줄 = 둘째 줄 · 방향 = 묶인 줄이 모두 같으면 그 방향, 섞이면 중립 · 시각 = 가장 최근 · 출처 = `매체 외 n곳`.
     이슈에 한 줄만 남으면 `그 밖` 으로 모으고, 전체가 한 줄뿐이면 싣지 않는다."""
     pool = a.get("brief_events") or (list(a.get("events") or []) + list(a.get("events_overflow") or []))   # brief_events = 목록 상한 밖까지 전부

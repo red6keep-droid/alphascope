@@ -131,7 +131,7 @@ def summarize(items):
 
 
 def bundle_thin(thin):
-    """한 줄짜리 묶음 (design_kit `한 줄짜리 묶음` · 한국 홈 krTidy ③과 같은 규칙) — 같은 이슈 분야 2 ~ 4건을 기사 줄 하나로.
+    """한 줄짜리 묶음 (design_kit `한 줄짜리 묶음` · 한국 홈 krTidy ③과 같은 규칙) — 같은 이슈 분야 2 ~ 10건을 기사 줄 하나로(design_kit.BUNDLE_MAX).
     분야에 하나뿐이면 `그 밖` 으로 모으고, 한 줄짜리가 전체에 하나뿐이면 그대로 싣는다(제목 + 보조 줄).
     굵은 제목 = 첫 기사 · 보조 줄 = 둘째 기사 제목 · 라벨 = 분야 · 시각 = 가장 늦은 기사 · 팝업 = 묶인 기사 한 줄씩 · 원문 = 첫 기사."""
     import design_kit as dk
@@ -235,7 +235,7 @@ def main():
     print(f"[요약] 보조 줄 {sum(1 for it in results if it.get('summary_ko'))}/{len(results)} (팝업 첫 줄로 채움 포함)")
     thin = [it for it in results if len(it.get("lines") or []) < 2]
     full = [it for it in results if len(it.get("lines") or []) >= 2]
-    bundles = bundle_thin(thin)   # 요약 두 줄 못 되는 기사 = 버리지 않고 같은 분야 2 ~ 4건 묶음 (design_kit `한 줄짜리 묶음`, 11-17 규칙)
+    bundles = bundle_thin(thin)   # 요약 두 줄 못 되는 기사 = 버리지 않고 같은 분야 한 줄 묶음 (design_kit `한 줄짜리 묶음`, 11-17 규칙)
     results = sorted(full + bundles, key=lambda it: it["published"], reverse=True)[:need]
     print(f"[요약] 두 줄 못 된 기사 {len(thin)}건 → 묶음 {len(bundles)}줄 · 홈 기사 {len(results)}/{need}")
     results = sorted(results + media, key=lambda it: it["published"], reverse=True)   # 방송 줄도 시각 순으로 섞는다

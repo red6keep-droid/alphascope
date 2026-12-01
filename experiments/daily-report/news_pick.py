@@ -129,7 +129,7 @@ def prev_run():
 
 def bundle_thin_facts(stories):
     """한국 사실 기사 한 줄짜리 묶음 — design_kit `한 줄짜리 묶음` · 미국 종목 페이지(nvda _bundles) · 한국 홈과 같은 규칙.
-    같은 사건 묶기(news_stories) 뒤에도 혼자 남은 사실 1줄 사건만: 같은 분야 2 ~ 4건(bundle_sizes), 분야에 하나뿐이면 `그 밖`.
+    같은 사건 묶기(news_stories) 뒤에도 혼자 남은 사실 1줄 사건만: 같은 분야 2 ~ 10건 한 줄(bundle_sizes), 분야에 하나뿐이면 `그 밖`.
     대표(굵은 제목) = 보도 많은 사건 · 보조 줄 = 둘째 사건 · 출처 = 대표의 `보도 n곳` · 팝업 = 묶인 사건의 사실 줄 전부(kind head → bundle_pop_body).
     한국 사실이 없으면(미국) 그대로. AI 0."""
     import design_kit as _dk

@@ -503,7 +503,7 @@ def _title_key(t):
 
 
 def headline_bundles(docs, day):
-    """headlines 문서들(그날 실행 여럿) → 묶음 목록. url 로 겹친 것을 빼고(가벼운 회차 · 16:30 회차 겹침, Q12), 같은 event 끼리 2 ~ 4줄 묶음.
+    """headlines 문서들(그날 실행 여럿) → 묶음 목록. url 로 겹친 것을 빼고(가벼운 회차 · 16:30 회차 겹침, Q12), 같은 event 끼리 한 줄 묶음(10줄 넘으면 나눔).
     한 줄뿐인 사건은 기사 한 줄(원문 링크). 최근 시각부터. 버리는 것 없음 — 화면은 5개 + 더 보기."""
     import difflib
     seen, ev, titles = set(), {}, []

@@ -2498,7 +2498,7 @@ function newsStrip(box, track, dotBox) {
       return { title: rep.title, summary_ko: rep.summary_ko, kind: rep.kind, tag: rep.tag, source: rep.source, link: rep.link, published: last, lines: lines, bys: bys };
     });
     out = [].concat.apply([], out);
-    /* ③ 한 줄짜리 묶음 — design_kit `한 줄짜리 묶음` · 미국 종목 페이지(_bundles)와 같은 규칙: 같은 분야 2 ~ 4건, 분야에 하나뿐이면 `그 밖` 으로.
+    /* ③ 한 줄짜리 묶음 — design_kit `한 줄짜리 묶음` · 미국 종목 페이지(_bundles)와 같은 규칙: 같은 분야 2 ~ 10건 한 줄, 분야에 하나뿐이면 `그 밖` 으로.
        굵은 제목 = 대표(보도 많은 사건) · 보조 줄 = 둘째 사건 · 메타 = 대표의 보도 n곳 · 팝업 = 묶인 사건의 사실 줄 전부 */
     var thin = function (i) { return i.kind !== 'post' && (i.lines || []).length < 2; };
     var pool = {}, keys = [], etc = [];
@@ -2510,7 +2510,7 @@ function newsStrip(box, track, dotBox) {
       var L = pool[k]; if (!L) return;
       if (L.length === 1) { res.push(L[0]); return; }   /* 한 줄짜리가 전체에 하나뿐 = 그대로 */
       L.sort(function (x, y) { return n(y) - n(x) || String(y.published || '').localeCompare(String(x.published || '')); });
-      var parts = Math.ceil(L.length / 4), s = 0;   /* 5 → 3 · 2, 9 → 3 · 3 · 3 (design_kit.bundle_sizes) */
+      var parts = Math.ceil(L.length / 10), s = 0;   /* 같은 분야 = 한 줄, 10건 넘으면 나눔 — 15 → 8 · 7 (design_kit.bundle_sizes · BUNDLE_MAX) */
       for (var q = 0; q < parts; q++) {
         var size = Math.floor(L.length / parts) + (q < L.length % parts ? 1 : 0), part = L.slice(s, s + size); s += size;
         res.push({ title: part[0].title, summary_ko: part[1].title, kind: 'fact', tag: k, source: part[0].kind === 'fact' ? part[0].source : '',
