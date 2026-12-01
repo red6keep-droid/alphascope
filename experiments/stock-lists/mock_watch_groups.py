@@ -150,7 +150,8 @@ function thumb(sym,w,H,plain){var src=srcOf(sym);if(src.length<5)return '';
  /* 뒤 격자 = 가로 셋 + 세로(봉 13개마다, 자료 자리에 붙어 밀면 같이 움직임) · 세로선 아래 날짜 */
  var o='',g='',tx='',STEP=plain?999:13;for(var q=1;q<=3;q++){var gy=Math.round(h*q/4)+.5;g+='M0 '+gy+'H'+w;}
  v.forEach(function(b,i){if((off+i)%STEP)return;var x=Math.round(X(i))+.5;g+='M'+x+' 0V'+h;
-  if(x>16&&x<w-16)tx+='<text x="'+x+'" y="'+(h+13)+'" text-anchor="middle" font-size="12" fill="#6B7280">'+b[0].slice(5,7)+'/'+b[0].slice(8,10)+'</text>';});
+  var pv=src[off+i-STEP],ny=pv&&pv[0].slice(0,4)!==b[0].slice(0,4),lab=(ny?b[0].slice(2,4)+'/':'')+b[0].slice(5,7)+'/'+b[0].slice(8,10),ed=ny?26:16;   /* 해가 바뀐 자리만 연도(26/02/17) */
+  if(x>ed&&x<w-ed)tx+='<text x="'+x+'" y="'+(h+13)+'" text-anchor="middle" font-size="12" fill="#6B7280"'+(ny?' font-weight="700"':'')+'>'+lab+'</text>';});
  if(AX)g+='M0 '+(h+.5)+'H'+w;
  o+='<path d="'+g+'" stroke="#ECF0F5" stroke-width="1" fill="none"/>'+tx;
  ma.forEach(function(pn,mi){var d='';for(var i=0;i<n;i++){var j=off+i;if(j<pn-1)continue;var sum=0;for(var k=j-pn+1;k<=j;k++)sum+=src[k][4];
