@@ -45,7 +45,7 @@ def _person_url(it):
     return f"{base}#person-{it['speaker']}" if base else ALL_URL
 
 
-def _row(it):
+def _row(it, small=False):
     meta = [_when(it["at"])]
     if it["n_reports"]:
         meta.append(f"보도 {it['n_reports']}곳")
@@ -53,7 +53,7 @@ def _row(it):
         meta.append(it["publisher"])
     d = it["direction"]
     pills = [dk.pill(dk.ISSUE_KO.get(it.get("issue") or "OTHER", "그 밖"), bare=True),   # 분야 라벨 = 기록 이슈 코드 이름
-             dir_box(d)]   # 요약 카드와 같은 `▲ 상승 의견` 상자 · 강도는 싣지 않는다
+             dir_box(d, small)]   # small = 옆 분야 라벨과 같은 크기(인물 발언 글 · 미국 증시 리포트) · 요약 카드와 같은 `▲ 상승 의견` 상자 · 강도는 싣지 않는다
     row = dk.news_item(dk.esc(it["headline"]), it["url"], it["detail"], (), " ".join(pills), meta)
     if it.get("avatar"):   # 왼쪽 얼굴 동그라미
         row = f'<div style="display:flex;gap:12px;align-items:flex-start;">{it["avatar"]}<div style="flex:1 1 auto;min-width:0;">{row}</div></div>'
@@ -73,8 +73,8 @@ def _row(it):
     return f'<div {dk.SAID_MARK}="1">{row}</div>'   # 발언 = 그 사람의 말 — 안의 `60% 상승` 에 우리 등락 색을 붙이지 않는다
 
 
-def _list(ids, items):
-    rows = [_row(items[i]) for i in ids if i in items]
+def _list(ids, items, small=False):
+    rows = [_row(items[i], small) for i in ids if i in items]
     if not rows:
         return ""
     out = dk.more_list(rows, "인물 발언", SHOWN, indent=dk.ALIGN_PX)
@@ -321,4 +321,4 @@ def for_stock(sym):
 def for_market():
     """미국 증시 리포트 — 최근 24시간 시장 관련도 높은 발언(인물마다 하나). 없으면 ""."""
     d = load()
-    return _list(d.get("market", []), d.get("items", {}))
+    return _list(d.get("market", []), d.get("items", {}), small=True)   # 의견 라벨 = 분야 라벨 크기(인물 발언 글과 같게)
