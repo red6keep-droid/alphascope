@@ -27,6 +27,9 @@ const REPORT_DAILY = 5;       // 하루 신고 5번까지 셈에 넣음
 const FALSE_MAX = 3;          // 허위 신고 기록 3회 = 그 뒤 신고는 셈에서 뺌
 const REASONS = ["ad", "abuse", "privacy", "false", "etc"];
 const OWNER_NICK = "Newfact";
+// 가입 동의(12-01) — 이용약관 · 개인정보 수집 · 이용 · 만 14세 이상, 셋 다 받아야 회원 일(별명 · 글 · 표 · 신고)을 한다.
+// 판 = 이용약관 시행일. 약관을 바꾸면 이 값을 바꾼다(옛 판 동의자는 users.agree_v 로 가린다 — 다시 받을지는 그때 정함)
+const TERMS_V = "2026-12-01";
 const RESERVED = ["newfact", "뉴팩트", "운영자", "관리자", "admin", "owner", "운영진",
   // 캐릭터 10명 이름(11-30) — 캐릭터를 만들기 전에도 회원이 먼저 쓰지 못하게. 캐릭터 자신은 /v1/admin/char 로 이 검사를 거치지 않는다
   "기록이", "견줌이", "실적이", "물결이", "엇박이", "새싹이", "돈길이", "채점이", "소식이", "이음이"];
@@ -134,6 +137,17 @@ async function userRow(env, uid) {
 }
 const kstDate = (ms) => { const d = new Date(ms + KST); return `${d.getUTCMonth() + 1}월 ${d.getUTCDate()}일`; };
 // 제재: banned = 영구 정지 · ban_until = 기간 정지 끝(ms) · warns = 경고 수(셈만, 막지 않음)
+// 동의 안 한 회원(옛 회원 · 동의 창을 닫은 사람) = 403 agree → 화면이 동의 창을 띄운다. 운영자 · 캐릭터는 받지 않음
+function needAgree(env, uid, u) {
+  if (uid === env.OWNER_UID || (u && u.role === "char")) return;
+  if (!u || !u.agreed) fail(403, "agree", "이용약관 등에 먼저 동의해 주세요.");
+}
+async function agree(env, uid, now, b) {
+  if (b.terms !== true || b.privacy !== true || b.age14 !== true) fail(400, "agree", "필수 항목에 모두 동의해 주세요.");
+  await env.DB.prepare(`INSERT INTO users (uid, joined, agreed, agree_v) VALUES (?1, ?2, ?2, ?3)
+    ON CONFLICT(uid) DO UPDATE SET agreed = ?2, agree_v = ?3`).bind(uid, now, TERMS_V).run();
+  return me(env, uid, now, null);
+}
 function notStopped(u, now) {
   if (!u) return;
   if (u.banned) fail(403, "banned", "운영원칙 위반으로 이용이 정지된 계정입니다.");
@@ -143,7 +157,8 @@ function notStopped(u, now) {
 async function needWriter(env, uid, now, owner, gap = GAP_MS) {
   const u = await userRow(env, uid);
   if (owner) return u;
-  if (!u || !u.nick) fail(403, "nick", "별명을 먼저 정해 주세요.");
+  needAgree(env, uid, u);
+  if (!u.nick) fail(403, "nick", "별명을 먼저 정해 주세요.");
   notStopped(u, now);
   if (u.last && now - u.last < gap) fail(429, "fast", "20초 뒤에 다시 써 주세요.");
   if (u.day === kstDay(now) && u.n >= LIMIT_WRITES) fail(429, "daily", `하루 ${LIMIT_WRITES}개까지 쓸 수 있습니다.`);
@@ -155,7 +170,7 @@ async function bumpWrites(env, uid, now, owner, gap = GAP_MS) {
   const d = kstDay(now);
   const r = await env.DB.prepare(
     `UPDATE users SET n = CASE WHEN day = ?1 THEN n + 1 ELSE 1 END, day = ?1, last = ?2
-     WHERE uid = ?3 AND banned = 0 AND ban_until <= ?2 AND nick IS NOT NULL AND last <= ?4 AND (day <> ?1 OR n < ?5)`
+     WHERE uid = ?3 AND banned = 0 AND ban_until <= ?2 AND nick IS NOT NULL AND (agreed IS NOT NULL OR role = 'char') AND last <= ?4 AND (day <> ?1 OR n < ?5)`
   ).bind(d, now, uid, now - gap, LIMIT_WRITES).run();
   if (!r.meta.changes) fail(429, "daily", "잠시 뒤에 다시 써 주세요.");
 }
@@ -276,7 +291,9 @@ async function react(env, uid, now, b) {
   if (!item || item.deleted) fail(404, "gone", "없는 글입니다.");
   const v = b.v === null ? null : (b.v === "up" || b.v === "down" ? b.v : fail(400, "v", "좋아요 · 싫어요만 됩니다."));
   if (v && item.uid === uid) fail(400, "self", "내 글에는 좋아요 · 싫어요를 누를 수 없습니다.");   // 11-29 사용자
-  notStopped(await userRow(env, uid), now);
+  const ru = await userRow(env, uid);
+  needAgree(env, uid, ru);
+  notStopped(ru, now);
   const old = await env.DB.prepare("SELECT v FROM reacts WHERE item = ? AND uid = ?").bind(item.id, uid).first();
   const was = old ? old.v : null;
   if (was === v) fail(409, "same", v ? "이미 눌렀습니다." : "누른 적이 없습니다.");
@@ -318,7 +335,7 @@ async function report(env, uid, now, b) {
   if (!item || item.deleted) fail(404, "gone", "없는 글입니다.");
   const why = b.why == null ? "etc" : (REASONS.includes(b.why) ? b.why : fail(400, "why", "신고 이유가 틀렸습니다."));   // 11-28 시안 C = 이유 고르기 없음
   if (item.uid === uid) fail(400, "self", "내 글은 신고할 수 없습니다.");
-  if (uid !== env.OWNER_UID) notStopped(await userRow(env, uid), now);   // 정지된 계정은 신고도 못 함(11-30 사용자 — 정지 뒤 남의 글 가리기 막기)
+  if (uid !== env.OWNER_UID) { const pu = await userRow(env, uid); needAgree(env, uid, pu); notStopped(pu, now); }   // 정지된 계정은 신고도 못 함(11-30 사용자 — 정지 뒤 남의 글 가리기 막기)
   if (await env.DB.prepare("SELECT 1 FROM reports WHERE item = ? AND uid = ?").bind(item.id, uid).first()) fail(409, "same", "이미 신고했습니다.");
   const d = kstDay(now);
   await env.DB.batch([
@@ -348,7 +365,7 @@ async function editItem(env, uid, now, b) {
   if (!item || item.deleted) fail(404, "gone", "없는 글입니다.");
   if (item.uid !== uid) fail(403, "not-mine", "내 글만 고칠 수 있습니다.");
   if (item.hidden) fail(403, "hidden", "가려진 글은 운영자 확인이 끝난 뒤 고칠 수 있습니다.");
-  if (uid !== env.OWNER_UID) notStopped(await userRow(env, uid), now);
+  if (uid !== env.OWNER_UID) { const eu = await userRow(env, uid); needAgree(env, uid, eu); notStopped(eu, now); }
   if (item.edited && now - item.edited < GAP_MS) fail(429, "fast", "20초 뒤에 다시 고쳐 주세요.");
   const isPost = item.kind === "post";
   const text = clean(str(b.text, isPost ? "내용" : "답글", 1, 2000));
@@ -422,7 +439,9 @@ async function removeItem(env, uid, b, admin) {
 }
 
 async function setProfile(env, uid, now, b) {
-  const u = (await userRow(env, uid)) || {};
+  const u0 = await userRow(env, uid);
+  needAgree(env, uid, u0);
+  const u = u0 || {};
   const st = [env.DB.prepare("INSERT INTO users (uid, joined) VALUES (?, ?) ON CONFLICT(uid) DO NOTHING").bind(uid, now)];
   let nick = u.nick || null;
   if (b.nick !== undefined && b.nick !== u.nick) {
@@ -458,6 +477,7 @@ async function me(env, uid, now, key) {
   const d = kstDay(now);
   const out = {
     uid, nick: uid === env.OWNER_UID ? OWNER_NICK : (u.nick || null), intro: u.intro || "", ava: u.ava || null, owner: uid === env.OWNER_UID || undefined,
+    agreed: uid === env.OWNER_UID || !!u.agreed,
     banned: !!u.banned, suspended_until: u.ban_until > now ? u.ban_until : null, warns: u.warns || 0, nick_change_at: u.nick_at ? u.nick_at + NICK_DAYS * DAY : null,
     left: { writes: u.day === d ? Math.max(0, LIMIT_WRITES - u.n) : LIMIT_WRITES, reacts: u.rday === d ? Math.max(0, LIMIT_REACTS - u.rn) : LIMIT_REACTS },
   };
@@ -598,7 +618,7 @@ async function admin(env, req, path, now) {
     ]);
     const c = cnt.results[0] || {}, g = got.results[0] || {};
     return {
-      user: { uid: u.uid, nick: u.nick, char: u.role === "char", left: !u.nick, joined: u.joined || null, nick_at: u.nick_at || null,
+      user: { uid: u.uid, nick: u.nick, char: u.role === "char", left: !u.nick, joined: u.joined || null, agreed: u.agreed || null, nick_at: u.nick_at || null,
         banned: !!u.banned, ban_until: u.ban_until > now ? u.ban_until : null, warns: u.warns, false_n: u.false_n, today: u.day === today ? u.n : 0 },
       posts: c.posts || 0, replies: c.replies || 0, hidden: c.hidden || 0,
       reports_got: g.n || 0, reports_counted: g.counted || 0, reports_made: (made.results[0] || {}).n || 0,
@@ -699,6 +719,7 @@ async function route(req, env) {
   const uid = await whoami(req, env);
   if (req.method === "GET" && path === "/v1/me") return json(await me(env, uid, now, url.searchParams.get("key")));
   if (req.method === "GET" && path === "/v1/me/items") return json(await myItems(env, uid, Number(url.searchParams.get("before")) || 0, url.searchParams.get("kind")));
+  if (req.method === "POST" && path === "/v1/agree") return json(await agree(env, uid, now, await body(req)));
   if (req.method === "PUT" && path === "/v1/profile") return json(await setProfile(env, uid, now, await body(req)));
   if (req.method === "POST" && path === "/v1/post") return json(await createPost(env, uid, now, await body(req)), 201);
   if (req.method === "POST" && path === "/v1/reply") return json(await createReply(env, uid, now, await body(req)), 201);

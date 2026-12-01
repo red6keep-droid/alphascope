@@ -876,6 +876,7 @@
   function fail(e) {
     if (e && e.status === 401) { openWin('login'); return; }
     if (e && e.code === 'nick') { openWin('pask'); return; }
+    if (e && e.code === 'agree') { openAgree(); return; }   // 가입 동의 전(12-01 전에 가입한 회원 · 동의 창을 닫은 사람)
     say((e && e.status && e.message) || '잠시 뒤 다시 시도해 주세요.');
   }
 
@@ -988,7 +989,7 @@
   }
   function wireWin(w) {
     w.addEventListener('click', function (e) {
-      if ((e.target === w && !w.classList.contains('cv-full')) || e.target.closest('[data-win-close]')) { w.hidden = true; if (w.getAttribute('data-win') === 'write' || w.getAttribute('data-win') === 'pset') w.remove(); }
+      if ((e.target === w && !w.classList.contains('cv-full')) || e.target.closest('[data-win-close]')) { w.hidden = true; if (/^(write|pset|agree)$/.test(w.getAttribute('data-win'))) w.remove(); }
     });
   }
   function openWin(id) {
@@ -996,7 +997,7 @@
     if (id === 'login') { var a = auth(); if (a.ready) a.ready().catch(function () {}); }   // 폰 브라우저가 팝업을 막지 않게 도구를 미리 불러 둔다
     w.hidden = false;
   }
-  function closeWins() { qa('[data-win]').forEach(function (w) { if (w.getAttribute('data-win') !== 'profile') { w.hidden = true; if (/^(write|pset)$/.test(w.getAttribute('data-win'))) w.remove(); } }); }
+  function closeWins() { qa('[data-win]').forEach(function (w) { if (w.getAttribute('data-win') !== 'profile') { w.hidden = true; if (/^(write|pset|agree)$/.test(w.getAttribute('data-win'))) w.remove(); } }); }
   D.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeWins(); });
   D.addEventListener('click', function (e) {
     var t = e.target.closest ? e.target : null; if (!t) return;
@@ -1011,17 +1012,23 @@
     else if (t.closest('[data-go-pset]')) { win('rules').hidden = true; openPset(true); }
   });
   // 로그인한 뒤 — 내 정보를 읽고 화면을 회원 모습으로 다시 그린다. 별명이 없으면 프로필 만들기
+  // 순서(11-30 밤 사용자) = 구글 로그인 → 약관 동의(처음 한 번) → 프로필 만들기(별명이 없으면) → 하려던 일
   function signedIn() {
     return loadMe(VIEW && VIEW.key).then(function () {
       if (VIEW) VIEW.render();
       var go = after.login; after.login = null;
-      if (ME && !ME.nick && !ME.owner) { after.nick = go; openWin('pask'); }
-      else if (go) go();
+      if (needAgree()) openAgree(go);
+      else nickThen(go);
     });
   }
-  // 회원만 하는 일 — 로그인 전 = 로그인 창, 별명 전 = 프로필 만들기
+  function nickThen(go) {
+    if (ME && !ME.nick && !ME.owner) { after.nick = go; openWin('pask'); }
+    else if (go) go();
+  }
+  // 회원만 하는 일 — 로그인 전 = 로그인 창, 동의 전 = 약관 동의, 별명 전 = 프로필 만들기
   function needMember(go, nick) {
     if (!ME) { after.login = go; openWin('login'); return false; }
+    if (needAgree()) { openAgree(function () { if (needMember(go, nick)) go(); }); return false; }
     if (nick && !ME.nick && !ME.owner) { after.nick = go; openWin('pask'); return false; }
     return true;
   }
@@ -1200,8 +1207,42 @@
       sending(api('PUT', '/v1/profile', body)).then(done, function (e) {
         pd.disabled = false;
         if (e.code === 'nick-wait' && ME && ME.nick) { lockAt = ME.nick_change_at > Date.now() ? ME.nick_change_at : -1; locked(); if (lockAt < 0) phSet(e.message, true); return; }   // 서버가 30일을 알려 줌 — 같은 처리(날짜를 모르면 서버 문장)
-        if (e.status && e.status < 500 && e.status !== 401) phSet(e.message, true); else fail(e);
+        if (e.status && e.status < 500 && e.status !== 401 && e.code !== 'agree') phSet(e.message, true); else fail(e);
       });
+    });
+  }
+
+  // ---------------------------------------------------------------- 가입 동의 (12-01) — 구글 로그인 뒤 처음 한 번, 동의 셋만(별명은 다음 `프로필 만들기`)
+  // 꼴 = 전망 시나리오 목업 가입 동의(my-forecast mock_myfc_join) · 회원 탈퇴 화면과 같은 부품. 서버 POST /v1/agree 가 동의한 때 · 약관 판을 남긴다.
+  // 동의 안 한 회원은 서버가 별명 · 글 · 좋아요 · 신고를 403 agree 로 막는다 → fail() 이 이 창을 띄운다.
+  var TERMS_URL = W.NF_TERMS_URL || '/p/terms.html', PRIVACY_URL = W.NF_PRIVACY_URL || '/p/privacy.html';
+  var AGREE = [['이용약관에 동의합니다', TERMS_URL], ['개인정보 수집 · 이용에 동의합니다', PRIVACY_URL], ['만 14세 이상입니다', '']];
+  function needAgree() { return !!(ME && !ME.agreed && !ME.owner); }
+  function openAgree(go) {
+    after.agree = go === undefined ? null : go;
+    closeWins();
+    D.body.appendChild(html('<div class="cv-full" data-win="agree"><div class="cv-bar cv-bar-b"><button class="cv-bar-x cv-bar-back" type="button" aria-label="뒤로" data-win-close>' + PR_BACK + '</button>'
+      + '<div class="cv-bar-t">약관 동의</div></div><div class="cv-full-body">'
+      + '<p class="cv-lv-lab">Newfact를 쓰려면 아래 내용에 동의해 주세요.</p>'
+      + '<label class="cv-lv-ok cv-ag-all"><input type="checkbox" data-agall><span>모두 동의합니다</span></label>'
+      + '<ul class="cv-ag-list">' + AGREE.map(function (a) {
+        return '<li><label><input type="checkbox" data-agone><span>' + esc(a[0]) + '</span><span class="cv-ag-need">(필수)</span></label>'
+          + (a[1] ? '<a href="' + esc(a[1]) + '" target="_blank" rel="noopener">보기</a>' : '') + '</li>';
+      }).join('') + '</ul>'
+      + '<button class="cv-lv-out" type="button" data-aggo disabled>동의하고 계속</button>'
+      + '</div></div>'));
+    var w = q('[data-win="agree"]'); wireWin(w);
+    var all = q('[data-agall]', w), ones = qa('[data-agone]', w), go2 = q('[data-aggo]', w);
+    function sync() { var ok = ones.every(function (c) { return c.checked; }); all.checked = ok; go2.disabled = !ok; }
+    all.addEventListener('change', function () { ones.forEach(function (c) { c.checked = all.checked; }); sync(); });
+    ones.forEach(function (c) { c.addEventListener('change', sync); });
+    go2.addEventListener('click', function () {
+      go2.disabled = true;
+      sending(api('POST', '/v1/agree', { terms: true, privacy: true, age14: true })).then(function () { return loadMe(VIEW && VIEW.key); }).then(function () {
+        w.remove();
+        var next = after.agree; after.agree = null;
+        nickThen(next);
+      }, function (e) { sync(); fail(e); });
     });
   }
 

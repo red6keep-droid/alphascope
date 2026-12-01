@@ -11,7 +11,14 @@ const DAY = 86400e3;
 let clock = Date.parse("2026-11-22T03:00:00Z");   // 한국 12:00
 const tick = (ms = 25e3) => (clock += ms);
 
-async function call(method, path, { uid, body, now, admin, origin } = {}) {
+// 가입 동의(12-01) — 시험 사람은 처음 부를 때 동의부터 해 둔다(raw = 동의 없이 · 탈퇴하면 다시 동의)
+const agreed = new Set();
+async function call(method, path, { uid, body, now, admin, origin, raw } = {}) {
+  if (uid && !raw && method !== "GET" && !agreed.has(uid) && uid !== OWNER && !/^char-/.test(uid)) {
+    agreed.add(uid);
+    await call("POST", "/v1/agree", { uid, raw: true, now: now ?? clock, body: { terms: true, privacy: true, age14: true } });
+  }
+  if (uid && method === "DELETE" && path === "/v1/me") agreed.delete(uid);
   const h = { "Content-Type": "application/json" };
   if (uid) h["X-Test-Uid"] = uid;
   h["X-Test-Now"] = String(now ?? tick());
@@ -45,6 +52,20 @@ await T("운영 주소 키 없이", 403, async () => st(await call("GET", "/v1/a
 await T("상태 확인", 200, async () => st(await call("GET", "/v1/health")));
 await T("우리 블로그 CORS 허용", "https://www.newfact.app", async () => (await call("OPTIONS", "/v1/post", { origin: "https://www.newfact.app" })).headers.get("access-control-allow-origin"));
 await T("남의 사이트 CORS 안 줌", "null", async () => String((await call("OPTIONS", "/v1/post", { origin: "https://evil.example" })).headers.get("access-control-allow-origin")));
+
+// ── 가입 동의(12-01) ─────────────────────────
+group = "가입 동의";
+const AG = { terms: true, privacy: true, age14: true };
+await T("동의 전 내 정보 = agreed false", "false", async () => String((await call("GET", "/v1/me", { uid: "agz", raw: true })).body.agreed));
+await T("동의 전 별명", 403, async () => st(await call("PUT", "/v1/profile", { uid: "agz", raw: true, body: { nick: "동의전" } })));
+await T("동의 전 별명 = 코드 agree", "agree", async () => (await call("PUT", "/v1/profile", { uid: "agz", raw: true, body: { nick: "동의전" } })).body.error);
+await T("셋 중 하나 빠짐(만 14세)", 400, async () => st(await call("POST", "/v1/agree", { uid: "agz", raw: true, body: { terms: true, privacy: true } })));
+await T("true 가 아닌 값", 400, async () => st(await call("POST", "/v1/agree", { uid: "agz", raw: true, body: { terms: 1, privacy: true, age14: true } })));
+await T("로그인 없이 동의", 401, async () => st(await call("POST", "/v1/agree", { body: AG })));
+await T("동의 = agreed true", "true", async () => String((await call("POST", "/v1/agree", { uid: "agz", raw: true, body: AG })).body.agreed));
+await T("동의 뒤 별명", 200, async () => st(await call("PUT", "/v1/profile", { uid: "agz", raw: true, body: { nick: "동의후" } })));
+await T("운영자 = 동의 없이 agreed true", "true", async () => String((await call("GET", "/v1/me", { uid: OWNER })).body.agreed));
+await T("동의한 때 = 운영 회원 화면", "true", async () => String(!!(await call("GET", "/v1/admin/user?nick=동의후", { admin: true })).body.user.agreed));
 
 // ── 별명 ─────────────────────────────────────
 group = "별명";
@@ -245,6 +266,12 @@ await T("그 별명 남이 쓸 수 있음", 200, async () => st(await nick("lee"
 await T("탈퇴 → 회원 줄 없음(운영 화면에서도 못 찾음)", 404, async () => st(await call("GET", "/v1/admin/user?uid=kim", { admin: true })));
 await T("탈퇴 → 남은 자리에 계정 번호 없음", '""', async () => JSON.stringify((await call("POST", "/v1/admin/item", { admin: true, body: { item: KX.id } })).body.item.uid));
 await T("정지된 사람도 탈퇴하면 기록이 지워져 다시 가입 = 새 회원", 201, async () => { await call("DELETE", "/v1/me", { uid: "carl" }); await nick("carl", "칼칼"); return st(await post("carl")); });
+await T("탈퇴 뒤 다시 오면 동의부터(별명 = agree)", "agree", async () => { await nick("dora", "도라"); await call("DELETE", "/v1/me", { uid: "dora" }); return (await call("PUT", "/v1/profile", { uid: "dora", raw: true, body: { nick: "도라" } })).body.error; });
+await T("동의 안 한 사람 좋아요 · 신고 막힘", "403/403", async () => {
+  const it = (await post("lee", { key: "stock-msft" })).body.item;
+  const v = await call("POST", "/v1/react", { uid: "dora", raw: true, body: { item: it.id, v: "up" } });
+  const r = await call("POST", "/v1/report", { uid: "dora", raw: true, body: { item: it.id } }); return `${v.status}/${r.status}`;
+});
 await T("운영자 계정 탈퇴 막힘", 400, async () => st(await call("DELETE", "/v1/me", { uid: OWNER })));
 
 // 결과 표

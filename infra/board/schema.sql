@@ -74,7 +74,9 @@ CREATE TABLE IF NOT EXISTS users (
   joined  INTEGER,                      -- 처음 온 때(ms, 11-30) — 신고 자격 7일. 비면 옛 회원 = 자격 있음
   pday    INTEGER NOT NULL DEFAULT 0,
   pn      INTEGER NOT NULL DEFAULT 0,   -- 그날 신고 수(5번까지 셈에 넣음)
-  false_n INTEGER NOT NULL DEFAULT 0    -- 허위 신고 기록(운영자가 되살린 글의 신고, 3회면 셈에서 뺌)
+  false_n INTEGER NOT NULL DEFAULT 0,   -- 허위 신고 기록(운영자가 되살린 글의 신고, 3회면 셈에서 뺌)
+  agreed  INTEGER,                      -- 가입 동의한 때(ms, 12-01) — 이용약관 · 개인정보 수집 · 이용 · 만 14세 이상. 비면 회원 일을 못 함
+  agree_v TEXT                          -- 동의한 이용약관 판(시행일 2026-12-01)
 );
 
 -- 11-30 운영 현황 `회원` 탭 (migrations/2026-11-30-member-stats.sql 과 같음)
