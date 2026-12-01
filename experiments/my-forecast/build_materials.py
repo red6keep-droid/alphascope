@@ -17,7 +17,17 @@ import sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 STATE = "https://github.com/red6keep-droid/alphascope-state"
 STOCKS = {"SK하이닉스": ("000660", "kr"), "삼성전자": ("005930", "kr"), "엔비디아": ("NVDA", "us"), "테슬라": ("TSLA", "us"), "애플": ("AAPL", "us")}
-NEWS_DAYS, BROKER_DAYS, PER, MANY, EVENTS = 7, 30, 4, 3, 2
+# 지수 · 업종 대상 — 시장 재료는 그 시장 것, 업종 재료는 같은 업계 정식 종목의 업계 카드에서
+INDEXES = {"코스피": "kr", "코스닥": "kr", "S&P 500": "us", "나스닥": "us"}
+IND_FROM = {"한국 반도체 업종": "SK하이닉스", "미국 반도체 업종": "엔비디아"}
+# 세 스텝 = 큰 분류(독자 말) → 세부 → 기록의 사실 한 줄. 카드 종류 → (큰 분류, 세부 이름). {m} 한국 · 미국
+CATS = ["시장 분위기", "업계 사정", "회사 실적", "주가 움직임", "요즘 일어난 일", "전문가 의견", "큰손 움직임"]
+WHERE = {"regime": ("시장 분위기", "{m} 증시 흐름"), "shock": ("시장 분위기", "시장 충격"), "pairs": ("시장 분위기", "밤사이 미국 증시"),
+         "bsi": ("업계 사정", "업계 경기"), "biz_money": ("업계 사정", "회사들 벌이"), "sector_flow": ("업계 사정", "업계로 오는 돈"),
+         "revenue": ("회사 실적", "매출"), "eps": ("회사 실적", "이익 예상"),
+         "tech": ("주가 움직임", "최근 며칠"), "momentum": ("주가 움직임", "최근 1년"), "ma": ("주가 움직임", "평균 가격과 견주면"), "short": ("주가 움직임", "하락에 거는 돈"),
+         "broker": ("전문가 의견", "증권사 목표 주가")}
+NEWS_DAYS, MANY, MARKET_EVENTS = 7, 3, 3
 KR_REC = "experiments/kr-stocks/data/records/verdicts/2026.jsonl"
 US = "experiments/nvda-report/output/state/radar/"
 
@@ -86,75 +96,128 @@ def say(r):
     return None
 
 
+def where(r):
+    key, lab = r["id"].split("/", 1)[1], r["label"]
+    if key.startswith("biz_work"):
+        return "업계 사정", lab.rsplit(" 업계 ", 1)[-1]          # 세부 이름 = 지표 이름 그대로(메모리 값 · 수출 · 생산 …)
+    c, n = WHERE.get(key, (None, None))
+    return c, (n or "").format(m=lab.split(" ")[0])
+
+
 def main():
     sys.stdout.reconfigure(encoding="utf-8")
     kr, facts, nv = tip("kr-state"), tip("kr-facts"), tip("nvda-state")
     today = datetime.date.fromisoformat(json.loads(show(facts, "kr/facts/latest.json"))["day"])
     since = (today - datetime.timedelta(days=NEWS_DAYS)).isoformat()
-    out = {n: {"up": [], "dn": []} for n in STOCKS}
+    out = {}          # 대상 → {큰 분류: {세부: [줄]}}
 
-    def add(name, up, kind, day, text):
-        rows = out[name]["up" if up else "dn"]
+    def add(name, cat, item, side, day, text):
+        rows = out.setdefault(name, {}).setdefault(cat, {}).setdefault(item, [])
         if not any(r["t"] == text for r in rows):
-            rows.append({"k": kind, "d": day, "t": text})
+            rows.append({"s": side, "d": md(day), "t": text})
 
-    # 카드 판정
+    # 1) 카드 판정 — 종목마다 가장 최근 날, 방향이 있는 줄만
+    market = {}       # 시장 줄(증시 흐름 · 충격 · 밤사이 미국) — 지수 · 업종 대상에도 같이 쓴다
     for h, path, key in ((kr, KR_REC, "kr"), (nv, US + "records/verdicts/2026.jsonl", "us")):
         rows = [json.loads(x) for x in show(h, path).splitlines() if x.strip()]
         for name, (code, m) in STOCKS.items():
             mine = [r for r in rows if m == key and r.get("sym", "").split(".")[0] == code and r.get("direction") in (1, -1) and r.get("label")]
-            if mine:
-                last = max(r["date"] for r in mine)
-                for r in mine:
-                    if r["date"] == last:
-                        t = say(r)
-                        if t:
-                            add(name, r["direction"] == 1, "card", last, t)
-                        else:
-                            print("  [옮기지 못한 카드]", r["id"], r["label"], r["state"])
-    # 한국 뉴스 사건
-    idx = json.loads(show(facts, "kr/facts/index.json"))
-    days = [d for d in (idx.get("days") or idx if isinstance(idx, (dict, list)) else []) if isinstance(d, str)] or []
+            last = max((r["date"] for r in mine), default="")
+            for r in mine:
+                if r["date"] != last:
+                    continue
+                (cat, item), t = where(r), say(r)
+                if not (cat and t):
+                    print("  [자리 · 문장 없는 카드]", r["id"], r["label"], r["state"])
+                    continue
+                side = "up" if r["direction"] == 1 else "dn"
+                add(name, cat, item, side, last, t)
+                if cat == "시장 분위기":
+                    market.setdefault(m, []).append((item, side, last, t))
+    # 2) 한국 시장 그날 상태 — 큰 흐름 자리(방향 없는 사실) · 대기 자금 · 외국인 · 일정
+    mk = sorted(x for x in git("ls-tree", "-r", "--full-tree", "--name-only", kr).splitlines() if "records/market/" in x)[-1]
+    rec = json.loads(show(kr, mk))
+    day, st, money = rec["day"], rec.get("market_state") or {}, (rec.get("market") or {}).get("money") or {}
+    kr_extra, kr_big, cal = [], [], []
+    if st.get("from_peak") is not None:
+        kr_extra.append(("큰 흐름", "", day, f'코스피는 가장 높았던 때({md(st["peak_day"])})보다 {abs(round(st["from_peak"]))}% 아래에 있습니다'))
+    dep = money.get("deposits") or {}
+    if dep.get("pct") is not None and abs(dep["pct"]) >= 10:
+        kr_extra.append(("주식 살 대기 자금", "dn" if dep["pct"] < 0 else "up", day, f'주식을 사려고 맡겨 둔 돈이 가장 많았던 때보다 {abs(round(dep["pct"]))}% {"줄었습니다" if dep["pct"] < 0 else "늘었습니다"}'))
+    fo = money.get("foreign") or {}
+    if (fo.get("months") or 0) >= 3:
+        kr_big.append(("외국인", "dn" if fo["sign"] < 0 else "up", day, f'외국인이 {fo["months"]}달째 한국 주식을 {"팔고" if fo["sign"] < 0 else "사고"} 있습니다'))
+    for c in (rec.get("cal") or {}).get("upcoming") or []:
+        nm = {"FOMC": "미국 금리 결정", "CPI": "미국 물가 발표", "NFP": "미국 고용 발표", "KR_OPEX": "국내 옵션 만기"}.get(c.get("kind"))
+        if nm:
+            cal.append((f'{md(c["day"])} {nm}', "", c["day"], f'{md(c["day"])}에 {nm}{josa(nm, "이", "가")} 있습니다'))
+    # 3) 한국 뉴스 사건 — 세부 이름 = 사건 이름 그대로. 방향 꼬리표는 틀린 것이 있어 싣지 않는다(방향 없이 고름)
+    ev_stock, ev_market = {}, []
     d = today
     while d.isoformat() >= since:
         raw = show(facts, f"kr/facts/{d.isoformat()}.json")
         for run in (json.loads(raw)["facts"] if raw else []):
             for e in run["events"]:
-                st = e.get("stocks") or []
-                if e.get("direction") not in ("up", "down") or len(st) > MANY or (e.get("outletCount") or 0) < 2:
+                st_, line = e.get("stocks") or [], ((e.get("facts") or [{}])[0].get("line") or "").split(' "')[0]
+                if (e.get("outletCount") or 0) < 2 or not line:
                     continue
+                if not st_ and d == today:
+                    ev_market.append((e.get("outletCount"), e["event"], d.isoformat(), line))
                 for name, (code, m) in STOCKS.items():
-                    if any(s.get("code") == code or s.get("name") == name for s in st) and (len(st) == 1 or name in e["event"]):   # 여러 종목이 같이 붙은 시장 사건(코스피 급등 …)은 그 종목의 재료가 아니다
-                        add(name, e["direction"] == "up", "news", d.isoformat(), e["event"])
+                    if any(x.get("code") == code or x.get("name") == name for x in st_) and (len(st_) == 1 or name in e["event"]):
+                        ev_stock.setdefault(name, []).append((e["event"], d.isoformat(), line))
         d -= datetime.timedelta(days=1)
-    # 미국 뉴스 분류
-    raw = show(nv, US + "news.json")
-    for a in (json.loads(raw).values() if raw else []):
-        day = str(a.get("published_at", ""))[:10]
-        if day < since or not a.get("title_ko"):
-            continue
-        for s in a.get("scores") or []:
-            for name, (code, m) in STOCKS.items():
-                if s.get("ticker") == code and (s.get("relevance") or 0) >= 3 and s.get("direction") in ("positive", "negative"):
-                    add(name, s["direction"] == "positive", "news", day, a["title_ko"])
-    # 증권사 목표가
-    bsince = (today - datetime.timedelta(days=BROKER_DAYS)).isoformat()
-    for r in json.loads(show(kr, "experiments/kr-stocks/data/broker_tg.json"))["rows"]:
-        for name, (code, m) in STOCKS.items():
-            if r["code"] == code and r["at"][:10] >= bsince and r.get("pt_action") in ("Raises", "Lowers"):
-                add(name, r["pt_action"] == "Raises", "broker", r["at"][:10], f'{r["firm"]} 목표가 {"올림" if r["pt_action"] == "Raises" else "내림"}')
-    for name in out:
-        for side in ("up", "dn"):
-            rows = sorted(out[name][side], key=lambda r: r["d"], reverse=True)
-            ev = [r for r in rows if r["k"] != "card"][:EVENTS]              # 그 종목에 일어난 일(뉴스 · 목표가)이 먼저 — 카드 판정에 밀려 안 보이던 것
-            rows = ev + [r for r in rows if r["k"] == "card"][:PER - len(ev)]
-            out[name][side] = [{"k": r["k"], "d": md(r["d"]), "t": r["t"]} for r in rows]
-    json.dump({"day": today.isoformat(), "m": out}, open(os.path.join(HERE, "materials.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
-    for name, v in out.items():
+    ev_market = [x[1:] for x in sorted(ev_market, reverse=True)[:MARKET_EVENTS]]
+    # 4) 대상마다 묶기
+    for name, (code, m) in STOCKS.items():
+        for item, side, dd, t in (kr_extra if m == "kr" else []):
+            add(name, "시장 분위기", item, side, dd, t)
+        for ev, dd, line in ev_stock.get(name, [])[:3]:
+            add(name, "요즘 일어난 일", ev, "", dd, line)
+        for item, side, dd, t in (cal if m == "kr" else []):
+            add(name, "요즘 일어난 일", item, side, dd, t)
+        for item, side, dd, t in (kr_big if m == "kr" else []):
+            add(name, "큰손 움직임", item, side, dd, t)
+    for name, m in INDEXES.items():
+        seen = set()
+        for item, side, dd, t in market.get(m, []):
+            if item != "밤사이 미국 증시" and (item, t) not in seen:
+                seen.add((item, t))
+                add(name, "시장 분위기", item, side, dd, t)
+        if m == "kr":
+            for item, side, dd, t in kr_extra:
+                add(name, "시장 분위기", item, side, dd, t)
+            for ev, dd, line in ev_market:
+                add(name, "요즘 일어난 일", ev, "", dd, line)
+            for item, side, dd, t in cal:
+                add(name, "요즘 일어난 일", item, side, dd, t)
+            for item, side, dd, t in kr_big:
+                add(name, "큰손 움직임", item, side, dd, t)
+    for name, src in IND_FROM.items():
+        for cat in ("시장 분위기", "업계 사정", "큰손 움직임"):
+            for item, rows in (out.get(src, {}).get(cat) or {}).items():
+                for r in rows:
+                    out.setdefault(name, {}).setdefault(cat, {}).setdefault(item, []).append(r)
+    # 화면 순서 = CATS, 업계 사정은 대상의 업계 이름으로(`반도체 업계 사정`)
+    res = {}
+    for name, cats in out.items():
+        res[name] = []
+        for c in CATS:
+            if c not in cats:
+                continue
+            title = c
+            if c == "업계 사정":
+                biz = next((r["t"].split(" 업계")[0] for rows in cats[c].values() for r in rows if " 업계" in r["t"]), "")
+                title = f"{biz} 업계 사정" if biz else c
+            res[name].append({"c": title, "i": [{"n": n, "l": rows} for n, rows in cats[c].items()]})
+    json.dump({"day": today.isoformat(), "m": res}, open(os.path.join(HERE, "materials.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+    for name, cats in res.items():
         print(name)
-        for side in ("up", "dn"):
-            for r in v[side]:
-                print("  ", side, r["k"], r["d"], r["t"])
+        for c in cats:
+            print("  ■", c["c"])
+            for it in c["i"]:
+                for r in it["l"]:
+                    print("      ", it["n"], "|", {"up": "▲", "dn": "▼", "": "·"}[r["s"]], r["t"][:70])
 
 
 if __name__ == "__main__":

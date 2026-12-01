@@ -185,20 +185,30 @@ CSS = """<style>""" + GRADE_ICON_CSS + """
 .mf-w textarea{display:block;width:100%;box-sizing:border-box;min-height:130px;margin:0;padding:11px 12px;border:1px solid #E2E8F0;border-radius:8px;font:inherit;font-size:16px;line-height:26px;color:#333;resize:none;}
 .mf-w textarea:focus{outline:none;border-color:#111;}
 .mf-w ::placeholder{color:#94A3B8;}
-/* 근거 고르기(12-01) — 우리 기록의 상승 쪽 · 하락 쪽 재료를 늘 둘 다, 줄 전체가 누르는 자리 */
-.mf-mat-h{margin:14px 0 6px;font-size:14px;line-height:20px;font-weight:700;}
-.mf-mat-h:first-child{margin-top:0;}
-.mf-mat-h.is-up{color:#D93025;}.mf-mat-h.is-dn{color:#1A73E8;}
-.post-body .mf ul.mf-mat{list-style:none;margin:0;padding:0;border:1px solid #E2E8F0;border-radius:8px;background:#fff;overflow:hidden;}
-.mf-mat li{display:flex;align-items:center;gap:10px;min-height:44px;box-sizing:border-box;padding:10px 12px;border-top:1px solid #E2E8F0;font-size:16px;line-height:24px;color:#333;cursor:pointer;-webkit-tap-highlight-color:transparent;}
-.mf-mat li:first-child{border-top:0;}
-.mf-mat li:active{background:#F8FAFC;}
-.mf-mat li>span{flex:1;min-width:0;}
-.mf-mat li small{flex:none;font-family:var(--num);font-size:13px;line-height:19px;color:#6B7280;}
-.mf-mat li i{flex:none;width:18px;height:18px;box-sizing:border-box;border:1px solid #CBD5E1;border-radius:4px;background:#fff;}
-.mf-mat li[aria-checked="true"]{background:#F1F5F9;color:#111;font-weight:700;}
-.mf-mat li[aria-checked="true"] i{border-color:#111;background:#111 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 18'%3E%3Cpath d='M4 9l3 3 7-7' fill='none' stroke='%23fff' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/16px 16px no-repeat;}
+/* 근거 고르기(12-01) — 세 스텝: 큰 분류(칸) → 세부(줄, 누르면 펼침) → 기록의 사실 한 줄(체크). 줄 전체가 누르는 자리 */
 .mf-mats{margin:0 0 14px;}
+.post-body .mf ul.mf-mat{list-style:none;margin:10px 0 0;padding:0;border:1px solid #E2E8F0;border-radius:8px;background:#fff;overflow:hidden;}
+.mf-mat>li{border-top:1px solid #E2E8F0;}
+.mf-mat>li:first-child{border-top:0;}
+.mf-mat-n{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;min-height:44px;box-sizing:border-box;margin:0;padding:10px 12px;border:0;background:none;font:inherit;font-size:16px;line-height:24px;color:#111;text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent;}
+.mf-mat-n:active{background:#F8FAFC;}
+.mf-mat-n::after{content:"";flex:none;width:7px;height:7px;margin-right:3px;border-right:2px solid #94A3B8;border-bottom:2px solid #94A3B8;transform:rotate(45deg);}
+.mf-mat-n[aria-expanded="true"]{font-weight:700;}
+.mf-mat-n[aria-expanded="true"]::after{transform:rotate(-135deg);margin-top:5px;}
+.mf-mat-l{display:flex;align-items:flex-start;gap:10px;min-height:44px;box-sizing:border-box;padding:10px 12px;background:#F8FAFC;border-top:1px solid #E2E8F0;font-size:15px;line-height:22px;color:#333;cursor:pointer;-webkit-tap-highlight-color:transparent;}
+.mf-mat-l>span{flex:1;min-width:0;}
+.mf-mat-l em{font-style:normal;font-weight:700;margin-right:4px;}
+.mf-mat-l em.is-up{color:#D93025;}.mf-mat-l em.is-dn{color:#1A73E8;}
+.mf-mat-l small{flex:none;font-family:var(--num);font-size:13px;line-height:22px;color:#6B7280;}
+.mf-mat-l i{flex:none;width:18px;height:18px;margin-top:2px;box-sizing:border-box;border:1px solid #CBD5E1;border-radius:4px;background:#fff;}
+.mf-mat-l[aria-checked="true"]{color:#111;}
+.mf-mat-l[aria-checked="true"] i{border-color:#111;background:#111 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 18'%3E%3Cpath d='M4 9l3 3 7-7' fill='none' stroke='%23fff' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/16px 16px no-repeat;}
+.post-body .mf ul.mf-got{list-style:none;margin:0 0 14px;padding:0;}
+.mf-got:empty{display:none;}
+.mf-got li{display:flex;align-items:flex-start;gap:8px;margin:6px 0 0;padding:9px 12px;border:1px solid #111;border-radius:8px;font-size:15px;line-height:22px;color:#111;}
+.mf-got li:first-child{margin-top:0;}
+.mf-got li span{flex:1;min-width:0;}
+.mf-got li button{flex:none;width:22px;height:22px;margin:0;padding:0;border:0;background:none;font:inherit;font-size:18px;line-height:22px;color:#6B7280;cursor:pointer;}
 .mf-w-sub{margin:0 0 6px;font-size:14px;line-height:20px;font-weight:700;color:#6B7280;}
 .mf-send{display:block;width:100%;margin:18px 0 0;padding:12px 0;border:1px solid #111;border-radius:8px;background:#fff;font:inherit;font-size:17px;line-height:25px;font-weight:700;color:#111;cursor:pointer;}
 .mf-send[disabled]{opacity:.4;cursor:default;}
@@ -447,7 +457,7 @@ def write_page():
         f'<div class="mf-w-lab">얼마나 움직이겠습니까?</div><div class="mf-chips mf-pcts" data-g="pct">{pcts}</div>'
         f'<div class="mf-w-lab">언제까지입니까?</div><div class="mf-chips" data-g="days">{days}</div>'
         '<div class="mf-result" hidden><p class="mf-sum"></p><p style="position:relative;">과거 기록 <b data-n></b>' + dk.tip("·").replace('data-tip="·"', 'data-tip="" data-ptip') + '</p></div>'
-        '<div class="mf-w-lab">왜 그렇게 생각하십니까?</div><div class="mf-mats" hidden></div><div class="mf-w-sub" hidden>직접 적기</div><textarea placeholder="생각한 이유를 적어 주십시오"></textarea>'
+        '<div class="mf-w-lab">왜 그렇게 생각하십니까?</div><div class="mf-mats" hidden></div><div class="mf-w-sub" hidden data-gh>고른 근거</div><ul class="mf-got"></ul><div class="mf-w-sub" hidden data-th>직접 적기</div><textarea placeholder="생각한 이유를 적어 주십시오"></textarea>'
         '<button class="mf-send" type="button" disabled>등록</button>'
         '</div>'
         "<script>(function(){var D=" + json.dumps(data, ensure_ascii=False) + r""";
@@ -457,14 +467,23 @@ var W=document.querySelector('.mf-w'),inp=W.querySelector('.mf-find input'),ul=W
 function pane(n,on){W.querySelector('[data-pane="'+n+'"]').hidden=!on;}
 function press(g,el){W.querySelectorAll('[data-g="'+g+'"] .mf-chip').forEach(function(b){b.setAttribute('aria-pressed',b===el);});}
 function info(n){for(var i=0;i<D.t.length;i++)if(D.t[i][0]===n)return D.t[i];}
-var TA=W.querySelector('textarea'),MB=W.querySelector('.mf-mats');
-function mats(){var m=D.m[S.t];MB.innerHTML='';MB.hidden=!m;W.querySelector('.mf-w-sub').hidden=!m;if(!m)return;
- [['up','▲ 상승 쪽 재료'],['dn','▼ 하락 쪽 재료']].forEach(function(g){if(!m[g[0]].length)return;
-  var h=document.createElement('div');h.className='mf-mat-h is-'+g[0];h.textContent=g[1];MB.appendChild(h);var ul=document.createElement('ul');ul.className='mf-mat';
-  m[g[0]].forEach(function(x){var li=document.createElement('li');li.setAttribute('role','checkbox');li.setAttribute('aria-checked','false');li.innerHTML='<i></i><span></span><small></small>';
-   li.children[1].textContent=x.t;li.children[2].textContent=x.d;li.addEventListener('click',function(){li.setAttribute('aria-checked',li.getAttribute('aria-checked')!=='true');draw();});ul.appendChild(li);});
-  MB.appendChild(ul);});}
-function draw(){var r=W.querySelector('.mf-result');W.querySelector('.mf-send').disabled=!S.t||!(MB.querySelector('[aria-checked="true"]')||TA.value.trim());
+var TA=W.querySelector('textarea'),MB=W.querySelector('.mf-mats'),GOT=W.querySelector('.mf-got'),CH=[],CAT=0,OPEN='';
+function got(){GOT.innerHTML='';W.querySelector('[data-gh]').hidden=!CH.length;
+ CH.forEach(function(t){var li=document.createElement('li');li.innerHTML='<span></span><button type="button" aria-label="빼기">×</button>';li.firstChild.textContent=t;
+  li.lastChild.addEventListener('click',function(){CH.splice(CH.indexOf(t),1);mats(1);});GOT.appendChild(li);});}
+function mats(keep){var m=D.m[S.t];if(!keep){CH=[];CAT=0;OPEN='';}MB.innerHTML='';MB.hidden=!m;W.querySelector('[data-th]').hidden=!m;got();if(!m){draw();return;}
+ var chips=document.createElement('div');chips.className='mf-chips';
+ m.forEach(function(c,ci){var b=document.createElement('button');b.type='button';b.className='mf-chip';b.textContent=c.c;b.setAttribute('aria-pressed',ci===CAT);
+  b.addEventListener('click',function(){CAT=ci;OPEN='';mats(1);});chips.appendChild(b);});MB.appendChild(chips);
+ var ul=document.createElement('ul');ul.className='mf-mat';
+ m[CAT].i.forEach(function(it){var li=document.createElement('li'),h=document.createElement('button');h.type='button';h.className='mf-mat-n';h.textContent=it.n;h.setAttribute('aria-expanded',OPEN===it.n);
+  h.addEventListener('click',function(){OPEN=OPEN===it.n?'':it.n;mats(1);});li.appendChild(h);
+  if(OPEN===it.n)it.l.forEach(function(x){var r=document.createElement('div');r.className='mf-mat-l';r.setAttribute('role','checkbox');r.setAttribute('aria-checked',CH.indexOf(x.t)>=0);
+   r.innerHTML='<i></i><span></span><small></small>';if(x.s){var e=document.createElement('em');e.className='is-'+x.s;e.textContent=x.s==='up'?'▲':'▼';r.children[1].appendChild(e);}
+   r.children[1].appendChild(document.createTextNode(x.t));r.children[2].textContent=x.d;
+   r.addEventListener('click',function(){var k=CH.indexOf(x.t);if(k>=0)CH.splice(k,1);else CH.push(x.t);mats(1);});li.appendChild(r);});
+  ul.appendChild(li);});MB.appendChild(ul);draw();}
+function draw(){var r=W.querySelector('.mf-result');W.querySelector('.mf-send').disabled=!S.t||!(CH.length||TA.value.trim());
  if(!S.t){r.hidden=true;return;}r.hidden=false;
  var n=D.r[S.t][(S.dir==='up'?'u':'d')+S.pct+'_'+S.days];
  var hw=(info(S.t)||[])[3];r.querySelector('.mf-sum').textContent=S.t+' · '+UNTIL[S.days]+'까지 '+(S.dir==='up'?'+':'−')+S.pct+'% 이상 '+(S.dir==='up'?'상승':'하락')+(hw?' ('+hw+')':'');
@@ -493,7 +512,7 @@ W.querySelectorAll('[data-g="days"] .mf-chip').forEach(function(b){b.addEventLis
 W.querySelector('[data-repick]').addEventListener('click',function(){S.t='';pane('picked',false);pane('find',true);inp.focus();mats();draw();});
 TA.addEventListener('input',draw);
 inp.addEventListener('input',find);
-pick('SK하이닉스');(MB.querySelectorAll('.mf-mat li')[3]||{click:function(){}}).click();
+pick('SK하이닉스');CAT=1;OPEN='메모리 값';CH=['반도체 업계 메모리 값이 오르고 있습니다'];mats(1);
 W.querySelector('.mf-send').addEventListener('click',function(){location.href='mock_myfc_mine.html';});
 find();})();</script>""")
     frame("전망 적기", body, "적기", back="mock_myfc_list.html")
