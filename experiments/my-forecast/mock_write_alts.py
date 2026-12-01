@@ -382,6 +382,9 @@ SCENE_CSS = """<style>
 .mfx-row.me .mfx-bub.is-on{border-color:#111;font-weight:700;}
 .mfx-row.me .mfx-bub.mfx-opt{text-align:right;}
 .mfx-opt small{display:block;margin-top:1px;font-size:13px;line-height:19px;font-weight:400;color:#6B7280;}
+.mfx-tabs{display:flex;gap:16px;margin:0 0 10px;}
+.mfx-tabs button{padding:4px 0;border:0;border-bottom:2px solid transparent;background:none;font:inherit;font-size:15px;line-height:22px;color:#6B7280;cursor:pointer;}
+.mfx-tabs button[aria-pressed="true"]{border-bottom-color:#111;color:#111;font-weight:700;}
 </style>"""
 
 
@@ -402,18 +405,26 @@ def scene_page():
            + "".join(f'<button type="button" class="mfx-bub mfx-opt">{t}<small>{sub}</small></button>'
                      for t, sub in (("요즘 시장을 전망", "코스피 · 코스닥 · S&P 500 · 나스닥"), ("핫한 분야를 전망", "반도체 · 2차전지 · 바이오 …"), ("내가 관심을 둔 종목을 전망", "삼성전자 · 엔비디아 …")))
            + "</div></div>")
+    KR_CHIPS = ('<div class="mfx-in"><div class="mf-chips mfx-pickc">' + "".join(
+        f'<button class="mf-chip" type="button" aria-pressed="false">{x["name"].replace(" 업종", "")}</button>'
+        for x in M.IND if x["m"] == "kr") + "</div></div>")
     scenes = [
         ("확정", "첫 장면 — 인사 한 말풍선 · 네 · 무엇을 전망",
          "인사와 질문은 말풍선 하나, 내가 ‘네, 도와주세요’를 누르면 무엇을 전망할지 묻고 내 말풍선 셋에서 고릅니다.",
          ask("안녕하세요, 작가님!<br><b>오늘의 시나리오 작성을 도와드릴까요?</b>") + reply("네, 도와주세요", "혼자 써 볼게요", on=0)
          + ask("좋아요.<br><b>먼저 무엇을 전망할지 골라 주세요.</b>") + opt),
-        ("확정", "분야를 골랐을 때 — 나라 먼저",
-         "‘핫한 분야를 전망’을 누르면 미국 주식인지 한국 주식인지 한 번 더 묻고, 고른 나라의 분야만 보여 줍니다.",
-         reply("핫한 분야를 전망") + ask("<b>미국 주식이요, 한국 주식이요?</b>") + reply("미국 주식이요", "한국 주식이요", on=1)
-         + ask("<b>어떤 분야요?</b>")
-         + '<div class="mfx-in"><div class="mf-chips mfx-pickc">' + "".join(
-             f'<button class="mf-chip" type="button" aria-pressed="false">{x["name"].replace(" 업종", "")}</button>'
-             for x in M.IND if x["m"] == "kr") + "</div></div>"),
+        ("시안 A", "분야를 골랐을 때 — 뜨는 분야 이어 말하기",
+         "‘요즘 뜨는 분야요!’로 받아 준 뒤, 그 분야가 한국 이야기인지 미국 이야기인지 묻습니다.",
+         reply("핫한 분야를 전망") + ask("좋아요, 요즘 뜨는 분야요!<br><b>한국이랑 미국 중 어디 이야기일까요?</b>") + reply("한국이요", "미국이요", on=0)
+         + ask("<b>어떤 분야요?</b>") + KR_CHIPS),
+        ("시안 B", "분야를 골랐을 때 — 묻지 않고 바로 분야",
+         "나라를 따로 묻지 않습니다. 바로 ‘어떤 분야요?’를 묻고, 고르는 칸 위의 한국 · 미국 탭으로 나눕니다.",
+         reply("핫한 분야를 전망") + ask("<b>어떤 분야요?</b>")
+         + '<div class="mfx-in"><div class="mfx-tabs"><button type="button" aria-pressed="true">한국</button><button type="button" aria-pressed="false">미국</button></div>' + KR_CHIPS[len('<div class="mfx-in">'):]),
+        ("시안 C", "분야를 골랐을 때 — 어느 나라에서 뜨는지",
+         "질문 하나로 ‘어느 나라에서 뜨는 분야요?’라고 묻고, 내 답은 ‘한국에서요 · 미국에서요’입니다.",
+         reply("핫한 분야를 전망") + ask("<b>어느 나라에서 뜨는 분야요?</b>") + reply("한국에서요", "미국에서요", on=0)
+         + ask("<b>어떤 분야요?</b>") + KR_CHIPS),
     ]
     body = CSS + SCENE_CSS + '<div class="mf-w mfx">' + "".join(
         f'<div class="mfx-scene"><h3><span class="mf-tagname{"" if i else ""}">{tag}</span>{title}</h3><p class="why">{why}</p><div class="mfx-chat">{chat}</div></div>'
