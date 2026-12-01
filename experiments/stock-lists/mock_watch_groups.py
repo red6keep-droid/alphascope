@@ -72,6 +72,7 @@ CSS = """<style>
 .wg-ch4 .wg-l1 b{flex:1 1 auto;min-width:0;}
 .wg-ch4 .wg-l2{display:flex;flex-wrap:wrap;align-items:baseline;column-gap:5px;height:19px;padding-right:32px;font-size:13px;line-height:19px;white-space:nowrap;overflow:hidden;}
 .wg-ch4 .wg-l2 .wg-x1{font-size:13px;color:#111;}
+@media (max-width:379px){.wg-ch4 .wg-l2,.wg-ch4 .wg-l2 .wg-x1{font-size:12px;}.wg-ch4 .wg-l2{column-gap:4px;}}   /* 좁은 폰(360 · 375) = 둘째 줄 12 — 여섯 자리 원 가격이 들어가게 */
 .wg-lg4{width:20px !important;height:20px !important;margin:0 !important;}
 .wg-lg4>*{width:20px !important;height:20px !important;line-height:20px !important;font-size:9px !important;}
 .wg-sw{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 10px;}
