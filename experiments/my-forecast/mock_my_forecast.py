@@ -30,6 +30,7 @@ from grade_icons import GRADE_ICON_CSS, icon  # noqa: E402 — 등급 아이콘 
 
 OUT = os.path.join(HERE, "output")
 RATES = json.load(open(os.path.join(HERE, "rates.json"), encoding="utf-8"))
+MATS = json.load(open(os.path.join(HERE, "materials.json"), encoding="utf-8"))["m"]   # 근거 고르기 재료 — 실제 기록(build_materials.py), 재료가 없는 대상은 묶음 없이 적기 칸만
 esc = lambda t: html.escape(str(t), quote=False)
 AV = "../../comments/output/avatars/"
 CHAR_PAGE = "../../comments/output/mock_comments_characters.html"
@@ -184,6 +185,21 @@ CSS = """<style>""" + GRADE_ICON_CSS + """
 .mf-w textarea{display:block;width:100%;box-sizing:border-box;min-height:130px;margin:0;padding:11px 12px;border:1px solid #E2E8F0;border-radius:8px;font:inherit;font-size:16px;line-height:26px;color:#333;resize:none;}
 .mf-w textarea:focus{outline:none;border-color:#111;}
 .mf-w ::placeholder{color:#94A3B8;}
+/* 근거 고르기(12-01) — 우리 기록의 상승 쪽 · 하락 쪽 재료를 늘 둘 다, 줄 전체가 누르는 자리 */
+.mf-mat-h{margin:14px 0 6px;font-size:14px;line-height:20px;font-weight:700;}
+.mf-mat-h:first-child{margin-top:0;}
+.mf-mat-h.is-up{color:#D93025;}.mf-mat-h.is-dn{color:#1A73E8;}
+.post-body .mf ul.mf-mat{list-style:none;margin:0;padding:0;border:1px solid #E2E8F0;border-radius:8px;background:#fff;overflow:hidden;}
+.mf-mat li{display:flex;align-items:center;gap:10px;min-height:44px;box-sizing:border-box;padding:10px 12px;border-top:1px solid #E2E8F0;font-size:16px;line-height:24px;color:#333;cursor:pointer;-webkit-tap-highlight-color:transparent;}
+.mf-mat li:first-child{border-top:0;}
+.mf-mat li:active{background:#F8FAFC;}
+.mf-mat li>span{flex:1;min-width:0;}
+.mf-mat li small{flex:none;font-family:var(--num);font-size:13px;line-height:19px;color:#6B7280;}
+.mf-mat li i{flex:none;width:18px;height:18px;box-sizing:border-box;border:1px solid #CBD5E1;border-radius:4px;background:#fff;}
+.mf-mat li[aria-checked="true"]{background:#F1F5F9;color:#111;font-weight:700;}
+.mf-mat li[aria-checked="true"] i{border-color:#111;background:#111 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 18'%3E%3Cpath d='M4 9l3 3 7-7' fill='none' stroke='%23fff' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/16px 16px no-repeat;}
+.mf-mats{margin:0 0 14px;}
+.mf-w-sub{margin:0 0 6px;font-size:14px;line-height:20px;font-weight:700;color:#6B7280;}
 .mf-send{display:block;width:100%;margin:18px 0 0;padding:12px 0;border:1px solid #111;border-radius:8px;background:#fff;font:inherit;font-size:17px;line-height:25px;font-weight:700;color:#111;cursor:pointer;}
 .mf-send[disabled]{opacity:.4;cursor:default;}
 .mf-small{margin:4px 0 0;font-size:13px;line-height:19px;color:#6B7280;}
@@ -408,7 +424,7 @@ def open_page():
 
 
 def write_page():
-    data = {"sw": SMALL_WRITE, "s": sorted(SMALL), "t": [[n, k, alt, how] for n, k, alt, how in TARGETS], "r": {n: RATES[RATE_KEY.get(n, n)] for n, *_ in TARGETS}}
+    data = {"sw": SMALL_WRITE, "s": sorted(SMALL), "t": [[n, k, alt, how] for n, k, alt, how in TARGETS], "r": {n: RATES[RATE_KEY.get(n, n)] for n, *_ in TARGETS}, "m": MATS}
     ind_list = "".join(f'<div class="mf-grp">{MKT[m]}</div><div class="mf-chips" data-g="ind">'
                        + "".join(f'<button class="mf-chip" type="button" data-t="{esc(x["full"])}" aria-pressed="false">{esc(x["name"].replace(" 업종", ""))}</button>' for x in IND if x["m"] == m)
                        + '</div>' for m in ("us", "kr"))
@@ -431,7 +447,7 @@ def write_page():
         f'<div class="mf-w-lab">얼마나 움직이겠습니까?</div><div class="mf-chips mf-pcts" data-g="pct">{pcts}</div>'
         f'<div class="mf-w-lab">언제까지입니까?</div><div class="mf-chips" data-g="days">{days}</div>'
         '<div class="mf-result" hidden><p class="mf-sum"></p><p style="position:relative;">과거 기록 <b data-n></b>' + dk.tip("·").replace('data-tip="·"', 'data-tip="" data-ptip') + '</p></div>'
-        '<div class="mf-w-lab">왜 그렇게 생각하십니까?</div><textarea placeholder="생각한 이유를 적어 주십시오">반도체 업종 ETF 에 돈이 5일째 들어오고 있고, 다음 달 실적 발표 전까지 이 흐름이 이어질 것 같습니다.</textarea>'
+        '<div class="mf-w-lab">왜 그렇게 생각하십니까?</div><div class="mf-mats" hidden></div><div class="mf-w-sub" hidden>직접 적기</div><textarea placeholder="생각한 이유를 적어 주십시오"></textarea>'
         '<button class="mf-send" type="button" disabled>등록</button>'
         '</div>'
         "<script>(function(){var D=" + json.dumps(data, ensure_ascii=False) + r""";
@@ -441,7 +457,14 @@ var W=document.querySelector('.mf-w'),inp=W.querySelector('.mf-find input'),ul=W
 function pane(n,on){W.querySelector('[data-pane="'+n+'"]').hidden=!on;}
 function press(g,el){W.querySelectorAll('[data-g="'+g+'"] .mf-chip').forEach(function(b){b.setAttribute('aria-pressed',b===el);});}
 function info(n){for(var i=0;i<D.t.length;i++)if(D.t[i][0]===n)return D.t[i];}
-function draw(){var r=W.querySelector('.mf-result');W.querySelector('.mf-send').disabled=!S.t;
+var TA=W.querySelector('textarea'),MB=W.querySelector('.mf-mats');
+function mats(){var m=D.m[S.t];MB.innerHTML='';MB.hidden=!m;W.querySelector('.mf-w-sub').hidden=!m;if(!m)return;
+ [['up','▲ 상승 쪽 재료'],['dn','▼ 하락 쪽 재료']].forEach(function(g){if(!m[g[0]].length)return;
+  var h=document.createElement('div');h.className='mf-mat-h is-'+g[0];h.textContent=g[1];MB.appendChild(h);var ul=document.createElement('ul');ul.className='mf-mat';
+  m[g[0]].forEach(function(x){var li=document.createElement('li');li.setAttribute('role','checkbox');li.setAttribute('aria-checked','false');li.innerHTML='<i></i><span></span><small></small>';
+   li.children[1].textContent=x.t;li.children[2].textContent=x.d;li.addEventListener('click',function(){li.setAttribute('aria-checked',li.getAttribute('aria-checked')!=='true');draw();});ul.appendChild(li);});
+  MB.appendChild(ul);});}
+function draw(){var r=W.querySelector('.mf-result');W.querySelector('.mf-send').disabled=!S.t||!(MB.querySelector('[aria-checked="true"]')||TA.value.trim());
  if(!S.t){r.hidden=true;return;}r.hidden=false;
  var n=D.r[S.t][(S.dir==='up'?'u':'d')+S.pct+'_'+S.days];
  var hw=(info(S.t)||[])[3];r.querySelector('.mf-sum').textContent=S.t+' · '+UNTIL[S.days]+'까지 '+(S.dir==='up'?'+':'−')+S.pct+'% 이상 '+(S.dir==='up'?'상승':'하락')+(hw?' ('+hw+')':'');
@@ -449,7 +472,7 @@ function draw(){var r=W.querySelector('.mf-result');W.querySelector('.mf-send').
  var tt=S.t+' 지난 10년 기록으로 보면, '+({20:1,40:2,60:3})[S.days]+'개월 안에 '+(S.dir==='up'?'+':'−')+S.pct+'% 이상 '+(S.dir==='up'?'상승':'하락')+'한 일은 10번 중 '+n+'번 있었습니다.'+(D.s.indexOf(S.t)>=0?'\n'+D.sw:'');
  var ic=r.querySelector('[data-ptip]');ic.setAttribute('data-tip',tt);ic.setAttribute('aria-label',tt);}
 function pick(n){S.t=n;var x=info(n);W.querySelectorAll('[data-g="ind"] .mf-chip').forEach(function(b){b.setAttribute('aria-pressed',b.dataset.t===n);});W.querySelector('[data-pn]').textContent=n;W.querySelector('[data-ph]').textContent=x[3]||'';
- if(S.kind!=='idx'){pane('find',false);pane('picked',true);}draw();}
+ if(S.kind!=='idx'){pane('find',false);pane('picked',true);}mats();draw();}
 function find(){var q=inp.value.trim().toLowerCase();ul.innerHTML='';if(!q)return;
  D.t.forEach(function(x){if(x[1]!==S.kind)return;var hay=(x[0]+' '+x[2]).toLowerCase();if(hay.indexOf(q)<0)return;
   var li=document.createElement('li');li.innerHTML='<span></span><small></small>';li.firstChild.textContent=x[0];li.lastChild.textContent=x[1]==='ind'?(x[2]||'묶음 평균'):x[2].split(' ')[0];
@@ -458,18 +481,19 @@ var HOW='list';
 function how(h){HOW=h;W.querySelectorAll('[data-how]').forEach(function(b){b.setAttribute('aria-selected',b.dataset.how===h);});
  if(S.kind!=='ind')return;var picked=!!S.t;pane('ilist',h==='list');pane('find',h==='find'&&!picked);pane('picked',h==='find'&&picked);}
 W.querySelectorAll('[data-how]').forEach(function(b){b.addEventListener('click',function(){how(b.dataset.how);});});
-W.querySelectorAll('[data-g="ind"] .mf-chip').forEach(function(b){b.addEventListener('click',function(){W.querySelectorAll('[data-g="ind"] .mf-chip').forEach(function(x){x.setAttribute('aria-pressed',x===b);});S.t=b.dataset.t;var x=info(S.t);W.querySelector('[data-pn]').textContent=S.t;W.querySelector('[data-ph]').textContent=x[3]||'';draw();});});
+W.querySelectorAll('[data-g="ind"] .mf-chip').forEach(function(b){b.addEventListener('click',function(){W.querySelectorAll('[data-g="ind"] .mf-chip').forEach(function(x){x.setAttribute('aria-pressed',x===b);});S.t=b.dataset.t;var x=info(S.t);W.querySelector('[data-pn]').textContent=S.t;W.querySelector('[data-ph]').textContent=x[3]||'';mats();draw();});});
 function kind(k){S.kind=k;S.t='';pane('idx',k==='idx');pane('how',k==='ind');pane('ilist',k==='ind'&&HOW==='list');pane('find',k==='stk'||(k==='ind'&&HOW==='find'));pane('picked',false);press('idx',null);
  W.querySelectorAll('[data-g="ind"] .mf-chip').forEach(function(x){x.setAttribute('aria-pressed','false');});
- inp.value=k==='stk'?'하이':k==='ind'?'반도':'';inp.placeholder=k==='ind'?'업종 이름 입력 (예: 반도체)':'이름 입력 (예: 삼성)';find();draw();}
+ inp.value=k==='stk'?'하이':k==='ind'?'반도':'';inp.placeholder=k==='ind'?'업종 이름 입력 (예: 반도체)':'이름 입력 (예: 삼성)';find();mats();draw();}
 W.querySelectorAll('[data-g="kind"] .mf-chip').forEach(function(b){b.addEventListener('click',function(){press('kind',b);kind(b.dataset.kind);});});
 W.querySelectorAll('[data-g="idx"] .mf-chip').forEach(function(b){b.addEventListener('click',function(){press('idx',b);pick(b.dataset.t);});});
 W.querySelectorAll('[data-g="dir"] .mf-chip').forEach(function(b){b.addEventListener('click',function(){press('dir',b);S.dir=b.dataset.dir;sign();draw();});});
 W.querySelectorAll('[data-g="pct"] .mf-chip').forEach(function(b){b.addEventListener('click',function(){press('pct',b);S.pct=+b.dataset.pct;draw();});});
 W.querySelectorAll('[data-g="days"] .mf-chip').forEach(function(b){b.addEventListener('click',function(){press('days',b);S.days=+b.dataset.days;draw();});});
-W.querySelector('[data-repick]').addEventListener('click',function(){S.t='';pane('picked',false);pane('find',true);inp.focus();draw();});
+W.querySelector('[data-repick]').addEventListener('click',function(){S.t='';pane('picked',false);pane('find',true);inp.focus();mats();draw();});
+TA.addEventListener('input',draw);
 inp.addEventListener('input',find);
-pick('SK하이닉스');
+pick('SK하이닉스');(MB.querySelectorAll('.mf-mat li')[3]||{click:function(){}}).click();
 W.querySelector('.mf-send').addEventListener('click',function(){location.href='mock_myfc_mine.html';});
 find();})();</script>""")
     frame("전망 적기", body, "적기", back="mock_myfc_list.html")

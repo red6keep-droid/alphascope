@@ -2405,13 +2405,13 @@ body, body * { word-break: normal !important; overflow-wrap: break-word !importa
 .cv-hint-i .tx{word-break:keep-all !important;overflow-wrap:normal !important;}   /* 단어 중간 줄바꿈 막기 */
 .cv-hint-end{margin:20px 0 0;padding:14px 0 0;border-top:1px solid #E2E8F0;}.cv-hint-end .cv-hint-i{margin-top:0;}
 .cv-lv-link{display:block;margin:28px 0 0 13px;padding:0;border:0;background:none;font:inherit;font-size:13px;line-height:19px;color:#9CA3AF;text-decoration:underline;cursor:pointer;}   /* 프로필 설정 맨 아래 `회원 탈퇴` — 작은 회색 글자 링크(11-30 밤) */
-.cv-lv-lab{margin:4px 0 12px 13px;font-size:16px;line-height:24px;color:#333;}
-.post-body ul.cv-lv-list,ul.cv-lv-list{list-style:none;margin:0 0 4px;padding:6px 12px;border:1px solid #E2E8F0;border-radius:8px;background:#fff;}
+.cv-lv-lab{margin:14px 0 12px 13px;font-size:16px;line-height:24px;color:#333;}
+.post-body ul.cv-lv-list,ul.cv-lv-list{list-style:none;margin:0 0 4px;padding:6px 12px 6px 17px;border:1px solid #E2E8F0;border-radius:8px;background:#fff;}
 .cv-lv-list li{display:flex;align-items:center;gap:8px;margin:0;padding:9px 0;font-size:16px;line-height:24px;color:#111;}
 .cv-lv-list li::before{content:"";flex:none;width:3px;height:3px;border-radius:50%;background:#111;}
-.cv-lv-ok{display:flex;align-items:center;gap:8px;margin:22px 0 0 13px;font-size:16px;line-height:24px;color:#111;cursor:pointer;}
-.cv-lv-ok input{width:18px;height:18px;margin:0;accent-color:#111;}
-.cv-lv-out{display:block;width:100%;margin:18px 0 0;padding:12px 0;border:1px solid #111;border-radius:8px;background:#fff;font:inherit;font-size:17px;line-height:25px;font-weight:700;color:#111;cursor:pointer;}   /* 12-01 디자인 가이드 10절 기본 버튼(흰 바탕 · #111 테두리 · #111 굵은 글자 · 모서리 8) — 빨간 테두리 · 글자 뺌
+.cv-lv-ok{display:flex;align-items:center;gap:10px;margin:22px 0 0;padding:14px 12px;border:1px solid #E2E8F0;border-radius:8px;background:#F8FAFC;font-size:16px;line-height:24px;font-weight:700;color:#111;cursor:pointer;}   /* 확인 칸 = 회색 바탕 상자(전망 시나리오 가입 동의 .mf-j-all 과 같은 꼴) */
+.cv-lv-ok input{width:18px;height:18px;margin:0;accent-color:#2563EB;}   /* 체크하면 파랑(11-30 밤) */
+.cv-lv-out{display:block;width:40%;margin:30px auto 0;padding:12px 0;border:1px solid #111;border-radius:8px;background:#fff;font:inherit;font-size:17px;line-height:25px;font-weight:700;color:#111;cursor:pointer;}   /* 12-01 디자인 가이드 10절 기본 버튼(흰 바탕 · #111 테두리 · #111 굵은 글자 · 모서리 8) — 빨간 테두리 · 글자 뺌
 .cv-lv-out[disabled]{opacity:.4;cursor:default;}   /* 회원 탈퇴 화면 = 전망 시나리오 창 목업(mock_myfc_leave)과 같은 꼴 — 지워지는 것 상자 · 느낌표 · 확인 칸 · 빨간 테두리 버튼
 .cv-hint.is-bad{color:#B91C1C;}
 .cv-big-av{display:block;width:72px;height:72px;margin:8px auto 0;border-radius:50%;overflow:hidden;}
@@ -2472,7 +2472,7 @@ body, body * { word-break: normal !important; overflow-wrap: break-word !importa
 .cv-prof-tabs{margin:20px 0 0;padding-left:13px;}   /* 탭 들여쓰기 = 프로필 그림 탭(.cv-ava-tabs)과 같게(11-30 사용자) */
 .cv-mine-ptitle{display:block;margin:7px 0 0;font-size:14px;line-height:20px;color:#6B7280;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}   /* 내 댓글 = 어느 글에 단 것인지 원래 글 제목(회색 한 줄) */
 .cv-mine-r .cv-mine-text{margin-top:4px;}
-.cv-empty{display:block;margin:4px 0 0;}   /* 빈 칸 안내 = 확정된 댓글 0 카드(손 흔드는 하락이)와 같은 꼴 */
+.cv-empty{display:block;margin:4px 0 0;}.cc-card.cv-empty{border:0 !important;box-shadow:none !important;}   /* 12-01 사용자: 댓글 화면 빈 칸 안내도 외곽선 · 그림자 없음(내 프로필과 같게) */   /* 빈 칸 안내 = 확정된 댓글 0 카드(손 흔드는 하락이)와 같은 꼴 */
 [data-ppanel] .cv-empty{margin:24px 0 0;border:0;box-shadow:none;}   /* 내 프로필 빈 칸 안내 = 카드 외곽선 · 그림자 없음(11-30 사용자) */
 .cv-loading{display:flex;justify-content:center;padding:56px 0;}   /* 불러오는 중 = 블로그 이동 표시(#nav-veil)와 같은 흰 원 + 로고 + 도는 줄, 화면을 덮지 않고 제목 줄 아래 */
 .cv-loading span{position:relative;display:flex;align-items:center;justify-content:center;width:56px;height:56px;border-radius:50%;background:#fff;box-shadow:0 2px 10px rgba(0,0,0,.14),0 0 0 1px rgba(0,0,0,.04);}
@@ -2492,7 +2492,7 @@ body, body * { word-break: normal !important; overflow-wrap: break-word !importa
 .cv-stk-in[src$="c_up_sweat.webp"],.cv-stk-in[src$="c_up_panic.webp"],.cv-stk-in[src$="c_up_buy.webp"],.cv-stk-in[src$="c_up_chicken.webp"],.cv-stk-in[src$="c_up_surprised.webp"],.cv-stk-in[src$="c_down_calm.webp"],.cv-stk-in[src$="c_down_happy.webp"],.cv-stk-in[src$="c_mid_thanks.webp"],.cv-stk-in[src$="c_mid_explain.webp"],.cv-stk-in[src$="c_mid_think.webp"],.cv-stk-in[src$="c_mid_clap.webp"],.cv-stk-in[src$="c_mid_stretch.webp"],.cv-stk-in[src$="c_up_walk.webp"],.cv-stk-in[src$="c_down_shrug.webp"],.cv-stk-in[src$="c_down_thumb.webp"],.cv-stk-in[src$="c_down_grumpy.webp"],.cv-stk-in[src$="c_down_frown.webp"],.cv-stk-in[src$="c_down_sulky.webp"],.cv-stk-in[src$="c_mid_caution.webp"],.cv-stk-in[src$="c_mid_eat.webp"],.cv-stk-in[src$="c_mid_workout.webp"],.cv-stk-in[src$="c_mid_music.webp"],.cv-stk-in[src$="c_mid_photo.webp"]{margin-top:7px;}
 </style><style>
 /* 글 아래 댓글 카드 — 흰 상자 · 모서리 12 · 옅은 그림자. 2개 이상이면 좌우로 밀기(옆 카드 끝이 살짝 보임) */
-.cc-track{display:flex;gap:10px;margin:14px -16px 0;padding:2px 16px 6px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;-webkit-overflow-scrolling:touch;}
+.cc-track{display:flex;gap:10px;margin:14px -14px 0;padding:2px 14px 6px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;-webkit-overflow-scrolling:touch;}
 .cc-track::-webkit-scrollbar{display:none;}
 .cc-card{flex:0 0 calc(100% - 36px);box-sizing:border-box;min-width:0;padding:14px 16px 12px;border:1px solid #E2E8F0;border-radius:12px;background:#fff;box-shadow:0 1px 6px rgba(15,23,42,.06);color:inherit;text-decoration:none;scroll-snap-align:center;-webkit-tap-highlight-color:transparent;}
 .cc-one .cc-card{flex-basis:100%;}
@@ -2658,6 +2658,21 @@ body, body * { word-break: normal !important; overflow-wrap: break-word !importa
 .mf-w textarea{display:block;width:100%;box-sizing:border-box;min-height:130px;margin:0;padding:11px 12px;border:1px solid #E2E8F0;border-radius:8px;font:inherit;font-size:16px;line-height:26px;color:#333;resize:none;}
 .mf-w textarea:focus{outline:none;border-color:#111;}
 .mf-w ::placeholder{color:#94A3B8;}
+/* 근거 고르기(12-01) — 우리 기록의 상승 쪽 · 하락 쪽 재료를 늘 둘 다, 줄 전체가 누르는 자리 */
+.mf-mat-h{margin:14px 0 6px;font-size:14px;line-height:20px;font-weight:700;}
+.mf-mat-h:first-child{margin-top:0;}
+.mf-mat-h.is-up{color:#D93025;}.mf-mat-h.is-dn{color:#1A73E8;}
+.post-body .mf ul.mf-mat{list-style:none;margin:0;padding:0;border:1px solid #E2E8F0;border-radius:8px;background:#fff;overflow:hidden;}
+.mf-mat li{display:flex;align-items:center;gap:10px;min-height:44px;box-sizing:border-box;padding:10px 12px;border-top:1px solid #E2E8F0;font-size:16px;line-height:24px;color:#333;cursor:pointer;-webkit-tap-highlight-color:transparent;}
+.mf-mat li:first-child{border-top:0;}
+.mf-mat li:active{background:#F8FAFC;}
+.mf-mat li>span{flex:1;min-width:0;}
+.mf-mat li small{flex:none;font-family:var(--num);font-size:13px;line-height:19px;color:#6B7280;}
+.mf-mat li i{flex:none;width:18px;height:18px;box-sizing:border-box;border:1px solid #CBD5E1;border-radius:4px;background:#fff;}
+.mf-mat li[aria-checked="true"]{background:#F1F5F9;color:#111;font-weight:700;}
+.mf-mat li[aria-checked="true"] i{border-color:#111;background:#111 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 18'%3E%3Cpath d='M4 9l3 3 7-7' fill='none' stroke='%23fff' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/16px 16px no-repeat;}
+.mf-mats{margin:0 0 14px;}
+.mf-w-sub{margin:0 0 6px;font-size:14px;line-height:20px;font-weight:700;color:#6B7280;}
 .mf-send{display:block;width:100%;margin:18px 0 0;padding:12px 0;border:1px solid #111;border-radius:8px;background:#fff;font:inherit;font-size:17px;line-height:25px;font-weight:700;color:#111;cursor:pointer;}
 .mf-send[disabled]{opacity:.4;cursor:default;}
 .mf-small{margin:4px 0 0;font-size:13px;line-height:19px;color:#6B7280;}
