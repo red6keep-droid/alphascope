@@ -85,6 +85,10 @@ CSS = """<style>
 .mfx-row.me .col{align-items:flex-end;}
 .mfx-bub+.mfx-bub{margin-top:6px;}
 .mfx-row.me button.mfx-bub{font:inherit;font-size:16px;line-height:24px;}
+.mfx-row.me .mfx-bub.mfx-opt{text-align:right;}
+.mfx-opt small{display:block;margin-top:1px;font-size:13px;line-height:19px;font-weight:400;color:#6B7280;}
+.mfx-pickc .mf-chip{display:inline-flex;align-items:center;}
+.mfx-pickc .mfx-logo img{width:20px !important;height:20px !important;margin-right:6px !important;}
 .mfx-row .nm{display:block;margin:0 0 3px;font-size:13px;line-height:19px;color:#6B7280;}
 .mfx-bub{display:inline-block;box-sizing:border-box;max-width:100%;padding:9px 13px;border-radius:4px 14px 14px 14px;background:#F1F5F9;font-size:16px;line-height:24px;color:#111;word-break:keep-all;text-align:left;}
 .mfx-row.me{flex-direction:row-reverse;}
@@ -226,12 +230,26 @@ if(MODE==='d'){
  function shutP(){POP.hidden=true;document.documentElement.style.overflow='';if(HG)attUI(HG,function(){attUI(HG,arguments.callee);});}
  POP.querySelectorAll('[data-win-close]').forEach(function(x){x.addEventListener('click',shutP);});POP.addEventListener('click',function(e){if(e.target===POP)shutP();});
  function ask(html){var r=el('div','mfx-row'),im=el('img','av');im.src=D.who.q.img;im.alt=D.who.q.name;var c=el('div','col');var b=el('div','mfx-bub');b.innerHTML=html;c.appendChild(b);r.appendChild(im);r.appendChild(c);CH.appendChild(r);return c;}
- function mine(node,n){var r=el('div','mfx-row me'),im=el('img','av');im.src=D.who.a.img;im.alt=D.who.a.name;var c=el('div','col'),b=el('div','mfx-bub');b.appendChild(node);c.appendChild(b);
-  b.addEventListener('click',function(){STEP=n;drawD();});r.appendChild(im);r.appendChild(c);CH.appendChild(r);}
+ function mine(node,n){if(n===1&&STEP===1){var r1=el('div','mfx-row me'),i1=el('img','av');i1.src=D.who.a.img;i1.alt=D.who.a.name;var c1=el('div','col'),b1=el('div','mfx-bub');b1.appendChild(node);c1.appendChild(b1);b1.addEventListener('click',function(){KIND='';drawD();});r1.appendChild(i1);r1.appendChild(c1);CH.appendChild(r1);return;}var r=el('div','mfx-row me'),im=el('img','av');im.src=D.who.a.img;im.alt=D.who.a.name;var c=el('div','col'),b=el('div','mfx-bub');b.appendChild(node);c.appendChild(b);
+  b.addEventListener('click',function(){if(n===1.5){STEP=1;S.t='';}else STEP=n;drawD();});r.appendChild(im);r.appendChild(c);CH.appendChild(r);}
  function inbox(){var d=el('div','mfx-in');CH.appendChild(d);return d;}
  function askMany(list){var r=el('div','mfx-row'),im=el('img','av');im.src=D.who.q.img;im.alt=D.who.q.name;var c=el('div','col');list.forEach(function(h){var b=el('div','mfx-bub');b.innerHTML=h;c.appendChild(b);});r.appendChild(im);r.appendChild(c);CH.appendChild(r);}
  /* 1걸음 고르기 — 내 캐릭터 쪽 말풍선 안에서: 종류(지수 · 업종 · 종목) → 그 안의 대상 */
  var KIND='';
+ /* 1걸음(12-01 확정) — 내 말풍선 셋 중 하나를 누름 → 그 종류 안에서 대상 */
+ var KO={idx:['요즘 시장을 전망','코스피 · 코스닥 · S&P 500 · 나스닥','<b>어느 시장이요?</b>'],ind:['핫한 분야를 전망','반도체 · 2차전지 · 바이오 …','<b>어떤 분야요?</b>'],stk:['내가 관심을 둔 종목을 전망','삼성전자 · 엔비디아 …','<b>어떤 종목이요?</b>']};
+ function optBox(){var r=el('div','mfx-row me'),im=el('img','av');im.src=D.who.a.img;im.alt=D.who.a.name;var c=el('div','col');
+  ['idx','ind','stk'].forEach(function(k){var b=el('button','mfx-bub mfx-opt',KO[k][0]);b.type='button';b.appendChild(el('small','',KO[k][1]));b.addEventListener('click',function(){KIND=k;S.t='';drawD();});c.appendChild(b);});
+  r.appendChild(im);r.appendChild(c);CH.appendChild(r);}
+ function pickIn(done){var h=inbox();
+  function chip(n,sub){var x=el('button','mf-chip');x.type='button';if(D.logo[n]){var lg=el('span','mfx-logo');lg.innerHTML=D.logo[n];x.appendChild(lg);}x.appendChild(document.createTextNode(sub||n));x.addEventListener('click',function(){S.t=n;S.ch=[];done();});return x;}
+  if(KIND==='idx'){var w=el('div','mf-chips mfx-pickc');D.t.forEach(function(t){if(t[1]==='idx')w.appendChild(chip(t[0]));});h.appendChild(w);}
+  if(KIND==='ind'){[['미국','us'],['한국','kr']].forEach(function(m){h.appendChild(el('div','mf-grp',m[0]));var w=el('div','mf-chips mfx-pickc');D.ind.forEach(function(x){if(x.m===m[1])w.appendChild(chip(x.full,x.name));});h.appendChild(w);});}
+  if(KIND==='stk'){var f=el('div','mf-find'),inp=el('input'),ul=el('ul','mf-sugg');inp.type='text';inp.placeholder='종목 이름 입력 (예: 삼성)';inp.autocomplete='off';f.appendChild(inp);f.appendChild(ul);h.appendChild(f);
+   inp.addEventListener('input',function(){var q=inp.value.trim().toLowerCase();ul.innerHTML='';if(!q)return;D.t.forEach(function(t){if(t[1]!=='stk'||(t[0]+' '+t[2]).toLowerCase().indexOf(q)<0)return;
+    var li=el('li'),nm=el('span','mfx-sg');if(D.logo[t[0]]){var lg=el('span','mfx-logo');lg.innerHTML=D.logo[t[0]];nm.appendChild(lg);}nm.appendChild(document.createTextNode(t[0]));li.appendChild(nm);li.appendChild(el('small','',t[2].split(' ')[0]));
+    li.addEventListener('click',function(){S.t=t[0];S.ch=[];done();});ul.appendChild(li);});});
+   var w=el('div','mf-chips mfx-quick mfx-pickc');D.q.forEach(function(n){if((info(n)||[])[1]==='stk')w.appendChild(chip(n));});h.appendChild(w);}}
  function pickBox(done){var r=el('div','mfx-row me'),im=el('img','av');im.src=D.who.a.img;im.alt=D.who.a.name;var c=el('div','col mfx-pick'),b=el('div','mfx-bub mfx-pickb');c.appendChild(b);r.appendChild(im);r.appendChild(c);CH.appendChild(r);
   var g=el('div','mf-chips');[['idx','지수'],['ind','업종'],['stk','종목']].forEach(function(k){var x=el('button','mf-chip',k[1]);x.type='button';x.setAttribute('aria-pressed',KIND===k[0]);x.addEventListener('click',function(){KIND=k[0];drawD();});g.appendChild(x);});b.appendChild(g);
   if(!KIND)return;var h=el('div','mfx-pick-in');b.appendChild(h);
@@ -248,13 +266,15 @@ if(MODE==='d'){
  var drawD=window.__draw=function(soft){if(soft)return;CH.innerHTML='';var f,h;
   /* 1 대상 */
   /* 0 첫 장면(12-01 확정 = C 부름말 + A 주고받기) */
-  askMany(['안녕하세요, 작가님!','<b>오늘 시나리오 작성을 도와드릴까요?</b>']);
+  ask('안녕하세요, 작가님!<br><b>오늘의 시나리오 작성을 도와드릴까요?</b>');
   if(STEP===0){var r0=el('div','mfx-row me'),i0=el('img','av');i0.src=D.who.a.img;i0.alt=D.who.a.name;var c0=el('div','col');
    [['네, 도와주세요',function(){next(1);}],['혼자 써 볼게요',function(){location.href='mock_myfc_write.html';}]].forEach(function(o){var b=el('button','mfx-bub',o[0]);b.type='button';b.addEventListener('click',o[1]);c0.appendChild(b);});
    r0.appendChild(i0);r0.appendChild(c0);CH.appendChild(r0);return;}
   mine(document.createTextNode('네, 도와주세요'),0);
-  ask('좋아요. <b>먼저 무엇을 전망할지 골라 주세요.</b>');
-  if(STEP===1){pickBox(function(){SIDE={};next(2);});return;}
+  ask('좋아요.<br><b>먼저 무엇을 전망할지 골라 주세요.</b>');
+  if(STEP===1&&!KIND){optBox();return;}
+  if(STEP===1){var ko=KO[KIND];mine(document.createTextNode(ko[0]),1);ask(ko[2]);pickIn(function(){SIDE={};next(2);});return;}
+  mine(document.createTextNode(KO[KIND][0]),1.5);ask(KO[KIND][2]);
   f=frag();if(D.logo[S.t]){var lg=el('span','mfx-logo');lg.innerHTML=D.logo[S.t];f.appendChild(lg);}f.appendChild(el('b','',S.t));f.appendChild(document.createTextNode(josa(S.t,'을','를')+' 전망할게요.'));mine(f,1);
   /* 2 시나리오 + 근거 */
   ask(S.t+josa(S.t,'이군요','군요')+'.<br><b>어떤 일이 벌어질 것 같으세요?</b> 생각하신 이야기를 들려주세요.');
@@ -276,7 +296,7 @@ if(MODE==='d'){
   /* 5 정리 */
   var c=ask('정리하면 이런 시나리오네요. 지난 10년 기록으로는 <b>10번 중 '+rate()+'번</b> 그랬어요.');var hc=el('div');c.appendChild(hc);card(hc,1);
   h=inbox();h.appendChild(sendBtn());};
- S.txt='메모리 값이 계속 오르고 있어서 다음 실적 발표 전까지는 분위기가 이어질 것 같습니다.';TA.value=S.txt;S.ch=['반도체 업계 메모리 값이 오르고 있습니다'];SIDE[S.ch[0]]='up';KIND='stk';STEP=1;MAXS=3;S.t='SK하이닉스';drawD();   /* 목업 첫 모습 = 첫 장면에 답한 뒤 고르기 */
+ S.txt='메모리 값이 계속 오르고 있어서 다음 실적 발표 전까지는 분위기가 이어질 것 같습니다.';TA.value=S.txt;S.ch=['반도체 업계 메모리 값이 오르고 있습니다'];SIDE[S.ch[0]]='up';KIND='';STEP=1;MAXS=3;S.t='SK하이닉스';drawD();   /* 목업 첫 모습 = 첫 장면에 답한 뒤 고르기 */
 }
 /* ── B 한 번에 한 질문 ── */
 if(MODE==='b'){
@@ -371,28 +391,16 @@ def scene_page():
 
     pick = (f'<div class="mfx-row me">{me}<div class="col mfx-pick"><div class="mfx-bub mfx-pickb"><div class="mf-chips">'
             + "".join(f'<button class="mf-chip" type="button" aria-pressed="false">{k}</button>' for k in ("지수", "업종", "종목")) + "</div></div></div></div>")
+    opt = (f'<div class="mfx-row me">{me}<div class="col">'
+           + "".join(f'<button type="button" class="mfx-bub mfx-opt">{t}<small>{sub}</small></button>'
+                     for t, sub in (("요즘 시장을 전망", "코스피 · 코스닥 · S&P 500 · 나스닥"), ("핫한 분야를 전망", "반도체 · 2차전지 · 바이오 …"), ("내가 관심을 둔 종목을 전망", "삼성전자 · 엔비디아 …")))
+           + "</div></div>")
     scenes = [
-        ("확정", "C안 부름말 + A안 주고받기",
-         "‘작가님’으로 불러 시나리오 놀이에 들어가고, 한 번 묻고 답을 받은 뒤 무엇을 전망할지 묻습니다. ‘혼자 써 볼게요’는 질문 없이 쓰는 화면으로 갑니다.",
-         ask("안녕하세요, 작가님!", "<b>오늘 시나리오 작성을 도와드릴까요?</b>") + reply("네, 도와주세요", "혼자 써 볼게요", on=0)
-         + ask("좋아요. <b>먼저 무엇을 전망할지 골라 주세요.</b>") + pick),
+        ("확정", "첫 장면 — 인사 한 말풍선 · 네 · 무엇을 전망",
+         "인사와 질문은 말풍선 하나, 내가 ‘네, 도와주세요’를 누르면 무엇을 전망할지 묻고 내 말풍선 셋에서 고릅니다.",
+         ask("안녕하세요, 작가님!<br><b>오늘의 시나리오 작성을 도와드릴까요?</b>") + reply("네, 도와주세요", "혼자 써 볼게요", on=0)
+         + ask("좋아요.<br><b>먼저 무엇을 전망할지 골라 주세요.</b>") + opt),
     ]
-    # 고르는 말 시안 — 지수 · 업종 · 종목이라는 딱딱한 말 대신. 답은 말풍선 안 칸이 아니라 내 말풍선 셋(누르면 그 말을 한 것)
-    def opts(rows):
-        return (f'<div class="mfx-row me">{me}<div class="col">'
-                + "".join(f'<button type="button" class="mfx-bub mfx-opt">{t}<small>{sub}</small></button>' for t, sub in rows) + "</div></div>")
-
-    q2 = ask("좋아요. <b>먼저 무엇을 전망할지 골라 주세요.</b>")
-    ex = ("코스피 · 코스닥 · S&P 500 · 나스닥", "반도체 · 2차전지 · 바이오 …", "삼성전자 · 엔비디아 …")
-    words = [
-        ("A안 (추천)", "내가 말하듯이", "내 캐릭터가 하는 말이라 대화가 이어집니다. 뜻은 아래 작은 예시가 알려 줍니다.",
-         [("요즘 시장이 궁금해요", ex[0]), ("뜨는 분야가 궁금해요", ex[1]), ("찍어 둔 종목이 있어요", ex[2])]),
-        ("B안", "쉬운 이름으로", "무엇을 고르는지 가장 또렷합니다. 조금 덜 대화 같습니다.",
-         [("주식시장 전체", ex[0]), ("반도체 같은 분야", ex[1]), ("종목 하나", ex[2])]),
-        ("C안", "짧게 — 증시 · 테마 · 종목", "가장 짧고 흔히 쓰는 말입니다. `테마`는 우리 화면에서 이미 다른 묶음(AI 투자 등) 이름으로 쓰고 있어 헷갈릴 수 있습니다.",
-         [("증시 전망", ex[0]), ("테마 전망", ex[1]), ("종목 전망", ex[2])]),
-    ]
-    scenes += [(tag, title, why.replace("`", "‘", 1).replace("`", "’", 1), q2 + opts(rows)) for tag, title, why, rows in words]
     body = CSS + SCENE_CSS + '<div class="mf-w mfx">' + "".join(
         f'<div class="mfx-scene"><h3><span class="mf-tagname{"" if i else ""}">{tag}</span>{title}</h3><p class="why">{why}</p><div class="mfx-chat">{chat}</div></div>'
         for i, (tag, title, why, chat) in enumerate(scenes)) + "</div>"
