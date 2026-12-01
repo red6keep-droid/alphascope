@@ -382,6 +382,14 @@ SCENE_CSS = """<style>
 .mfx-row.me .mfx-bub.is-on{border-color:#111;font-weight:700;}
 .mfx-row.me .mfx-bub.mfx-opt{text-align:right;}
 .mfx-opt small{display:block;margin-top:1px;font-size:13px;line-height:19px;font-weight:400;color:#6B7280;}
+.mfx-ta{box-sizing:border-box;width:100%;min-height:96px;padding:10px 12px;border:1px solid #CBD5E1;border-radius:8px;font-size:16px;line-height:24px;color:#111;background:#fff;}
+.mfx-atts-in{margin:8px 0 0 !important;}
+.mfx-atts-in li{padding:7px 10px !important;font-size:14px !important;line-height:20px !important;}
+.mfx-bar{display:flex !important;align-items:center;gap:8px;box-sizing:border-box;height:56px;margin:16px 0 0;padding:0 8px;border:1px solid #E2E8F0;background:#fff;border-radius:12px;}
+.mfx-clip,.mfx-go{flex:none;display:inline-flex !important;align-items:center;justify-content:center;box-sizing:border-box;width:40px !important;height:40px !important;min-height:40px;margin:0;padding:0;border:0;border-radius:18px;background:#F1F5F9;color:#111;font:inherit;font-size:18px;font-weight:700;cursor:pointer;}
+.mfx-go{background:#111;color:#fff;}
+.mfx-bar-in{flex:1;min-width:0;box-sizing:border-box;height:40px;padding:9px 14px;border:1px solid #CBD5E1;border-radius:18px;font-size:15px;line-height:20px;color:#9CA3AF;}
+.mfx-ib{display:inline-flex;align-items:center;gap:6px;}
 .mfx-tabs{display:flex;gap:16px;margin:0 0 10px;}
 .mfx-tabs button{padding:4px 0;border:0;border-bottom:2px solid transparent;background:none;font:inherit;font-size:15px;line-height:22px;color:#6B7280;cursor:pointer;}
 .mfx-tabs button[aria-pressed="true"]{border-bottom-color:#111;color:#111;font-weight:700;}
@@ -418,10 +426,35 @@ def scene_page():
          reply("핫한 분야를 전망") + ask("<b>어느 나라에서 뜨는 분야요?</b>") + reply("한국에서요", "미국에서요", on=0)
          + ask("<b>어떤 분야요?</b>") + KR_CHIPS),
     ]
+    # ── 둘째 장면(시나리오 쓰기 · 근거 찾기) 시안 셋 ──
+    lg = M.dk.name_logo(SYMS["SK하이닉스"], "SK하이닉스", 28)
+    clip = ('<svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">'
+            '<path d="M16.5 9.6l-6.2 6.2a4 4 0 0 1-5.7-5.7l6.6-6.6a2.7 2.7 0 0 1 3.8 3.8l-6.5 6.5a1.3 1.3 0 0 1-1.9-1.9l6-6"/></svg>')
+    txt = "메모리 값이 계속 오르고 있어서 다음 실적 발표 전까지는 분위기가 이어질 것 같아요."
+    att = '<ul class="mfx-atts"><li class="is-up"><span><em>▲</em>반도체 업계 메모리 값이 오르고 있습니다</span><button type="button" aria-label="빼기">×</button></li></ul>'
+    att_in = '<ul class="mfx-atts mfx-atts-in"><li class="is-up"><span><em>▲</em>반도체 업계 메모리 값이 오르고 있습니다</span></li></ul>'
+    chose = f'<div class="mfx-row me">{me}<div class="col"><div class="mfx-bub"><span class="mfx-logo">{lg}</span><b>SK하이닉스</b>를 전망할게요.</div></div></div>'
+    q2 = ask("SK하이닉스군요!<br><b>앞으로 어떤 이야기가 펼쳐질까요?</b>")
+    att_btn = f'<button type="button" class="mfx-att-btn">{clip}<span>근거 찾기</span></button>'
+    sent = f'<div class="mfx-row me">{me}<div class="col"><div class="mfx-bub">{txt}</div></div></div>'
+    scenes += [
+        ("시안 A", "둘째 장면 — 대화 안에 쓰기 칸",
+         "질문 아래에 바로 쓰기 칸이 열립니다. 칸 아래 ‘근거 찾기’로 붙이고, 다 쓰면 보내기.",
+         chose + q2 + f'<div class="mfx-in"><div class="mfx-ta">{txt}</div><div class="mfx-att">{att_btn}</div>{att}<button type="button" class="mf-send">보내기</button></div>'),
+        ("시안 B", "둘째 장면 — 메신저처럼 아래 입력 줄",
+         "카톡처럼 화면 맨 아래 입력 줄에 씁니다. 왼쪽 클립 = 근거 찾기, 붙인 근거는 보낸 말풍선 안에 같이 들어갑니다.",
+         chose + q2 + f'<div class="mfx-row me">{me}<div class="col"><div class="mfx-bub">{txt}{att_in}</div></div></div>'
+         + f'<div class="mfx-bar"><button type="button" class="mfx-clip" aria-label="근거 찾기">{clip}</button><div class="mfx-bar-in">생각하는 이야기를 적어 주세요</div><button type="button" class="mfx-go" aria-label="보내기">↑</button></div>'),
+        ("시안 C", "둘째 장면 — 이야기 먼저, 근거는 한 번 더 주고받기",
+         "먼저 이야기만 보냅니다. 받은 쪽이 ‘근거도 붙여 볼까요?’라고 묻고, 내가 근거 찾기를 누르거나 넘어갑니다.",
+         chose + q2 + sent + ask("재밌는 이야기네요!<br><b>그렇게 생각한 근거도 붙여 볼까요?</b>")
+         + f'<div class="mfx-row me">{me}<div class="col"><button type="button" class="mfx-bub is-on"><span class="mfx-ib">{clip}근거 찾기</span></button><button type="button" class="mfx-bub">그냥 넘어갈게요</button></div></div>'
+         + f'<div class="mfx-row me">{me}<div class="col"><div class="mfx-bub">이걸 근거로 할게요.{att_in}</div></div></div>'),
+    ]
     body = CSS + SCENE_CSS + '<div class="mf-w mfx">' + "".join(
         f'<div class="mfx-scene"><h3><span class="mf-tagname{"" if i else ""}">{tag}</span>{title}</h3><p class="why">{why}</p><div class="mfx-chat">{chat}</div></div>'
         for i, (tag, title, why, chat) in enumerate(scenes)) + "</div>"
-    M.frame("전망 글쓰기 — 첫 장면", body, "첫 장면 시안", back="mock_myfc_list.html")
+    M.frame("전망 글쓰기 — 장면 시안", body, "첫 장면 시안", back="mock_myfc_list.html")
 
 
 if __name__ == "__main__":
