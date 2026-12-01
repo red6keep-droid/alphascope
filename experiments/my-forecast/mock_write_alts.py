@@ -10,6 +10,7 @@
 대상 찾기는 넷 다 한 칸(지수 · 업종 · 종목을 한 번에 찾음 — `무엇을 전망` 단계 없음). 재료 = materials.json(build_materials.py), 과거 기록 = rates.json.
 """
 import json
+import os
 import sys
 
 import mock_my_forecast as M
@@ -415,12 +416,18 @@ if(MODE==='c'){
 SYMS = {"삼성전자": "005930.KS", "SK하이닉스": "000660.KS", "엔비디아": "NVDA", "테슬라": "TSLA", "애플": "AAPL", "네패스": "033640.KQ", "태웅": "044490.KQ"}
 
 
+def my_face(g):
+    """내 쪽 말풍선 그림 = 내 라벨 단계 캐릭터의 얼굴(장면 그림 cast_n 에서 얼굴만 자른 cast_n_face.png). 자른 그림이 없는 단계는 장면 그림 그대로."""
+    f = f"grade/cast_{g + 1}_face.png"
+    return f if os.path.exists(os.path.join(M.HERE, "output", f)) else f"grade/cast_{g + 1}.webp"
+
+
 def page(mode, title, name):
     quick = ["코스피", "S&P 500", "삼성전자", "SK하이닉스", "엔비디아"]
     g = M.GRADE_OF.get(M.ME, 0)   # 내 라벨 단계 → 그 단계 그림(라벨 설명 화면 cast_n) · 이름
     logo = {n: M.dk.name_logo(sym, n, 28) for n, sym in SYMS.items()}
     data = {"t": [[n, k, alt, how] for n, k, alt, how in M.TARGETS], "r": {n: M.RATES[M.RATE_KEY.get(n, n)] for n, *_ in M.TARGETS}, "m": M.MATS, "q": quick,
-            "who": {"q": {"img": "grade/mid_question.webp", "name": "분석이"}, "a": {"img": "grade/down_happy.webp", "name": "하락이"}},
+            "who": {"q": {"img": "grade/mid_question.webp", "name": "분석이"}, "a": {"img": my_face(g), "name": M.GRADES[g]}},
             "ind": [{"m": x["m"], "name": x["name"].replace(" 업종", ""), "full": x["full"]} for x in M.IND],
             "me": {"img": f"grade/cast_{g + 1}.webp", "label": M.GRADES[g]}, "logo": logo}
     pop = M.mc.win("mats", "근거 찾기", '<div class="mfx-pop-host"></div><div class="cv-btns"><button type="button" class="cv-yes" data-win-close>완료</button></div>', cls="mfx-pop") if mode in ("a", "d") else ""
@@ -463,7 +470,8 @@ SCENE_CSS = """<style>
 
 
 def scene_page():
-    me, q = '<img class="av" src="grade/down_happy.webp" alt="하락이">', '<img class="av" src="grade/mid_question.webp" alt="분석이">'
+    g0 = M.GRADE_OF.get(M.ME, 0)   # 내 쪽 = 내 라벨 단계 캐릭터(12-01)
+    me, q = f'<img class="av" src="{my_face(g0)}" alt="{M.GRADES[g0]}">', '<img class="av" src="grade/mid_question.webp" alt="분석이">'
 
     def ask(*lines, name=""):
         nm = f'<span class="nm">{name}</span>' if name else ""
