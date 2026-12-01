@@ -2820,7 +2820,7 @@ body, body * { word-break: normal !important; overflow-wrap: break-word !importa
 .mfx-row.me .mfx-bub.is-on{border-color:#111;font-weight:700;}
 .mfx-in.mfx-right>.mfx-att-btn{display:flex;width:max-content;margin-left:auto;}
 .mfx-row.me .mfx-bub.mfx-keep{border-style:dashed;color:#6B7280;}
-.mfx-bub .mfx-again{margin-top:8px;padding:5px 10px;font-size:14px;line-height:20px;font-weight:400;border-color:#CBD5E1;}
+.mfx-bub .mfx-again{display:flex;width:max-content;margin-left:auto;margin-top:8px;padding:5px 10px;font-size:14px;line-height:20px;font-weight:400;border-color:#CBD5E1;}
 .mfx-bub .mfx-atts{margin:8px 0 0 !important;}
 .mfx-in .mfx-keepc{margin-top:8px;}
 .mf-chip.mfx-none{border-style:dashed;color:#6B7280;}
@@ -2828,7 +2828,8 @@ body, body * { word-break: normal !important; overflow-wrap: break-word !importa
 .mfx-right .mf-find input:focus{text-align:left;}
 .mfx-in .mf-send{margin-top:12px;}
 .mfx-in .mf-send[hidden]{display:none;}
-.mfx-in textarea{min-height:104px;}
+.mfx-in textarea{min-height:104px;max-height:260px;overflow-y:auto;}   /* 적을수록 칸이 늘고, 260 넘으면 칸 안에서 스크롤(12-01) */
+.mfx .mf-send{padding:7px 0;font-size:16px;line-height:25px;}   /* 대화 화면 버튼 = 대화 본문 글자 16 · 높이 51 → 41(12-01) */
 .mfx-row .mfx-card{margin-top:8px;}
 /* D 1걸음 고르기 말풍선 — 내 쪽(오른쪽) 흰 말풍선 안에 칸 */
 .mfx-row.me .col.mfx-pick{flex:1;max-width:none;}

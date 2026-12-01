@@ -112,7 +112,7 @@ CSS = """<style>
 .mfx-row.me .mfx-bub.is-on{border-color:#111;font-weight:700;}
 .mfx-in.mfx-right>.mfx-att-btn{display:flex;width:max-content;margin-left:auto;}
 .mfx-row.me .mfx-bub.mfx-keep{border-style:dashed;color:#6B7280;}
-.mfx-bub .mfx-again{margin-top:8px;padding:5px 10px;font-size:14px;line-height:20px;font-weight:400;border-color:#CBD5E1;}
+.mfx-bub .mfx-again{display:flex;width:max-content;margin-left:auto;margin-top:8px;padding:5px 10px;font-size:14px;line-height:20px;font-weight:400;border-color:#CBD5E1;}
 .mfx-bub .mfx-atts{margin:8px 0 0 !important;}
 .mfx-in .mfx-keepc{margin-top:8px;}
 .mf-chip.mfx-none{border-style:dashed;color:#6B7280;}
@@ -120,7 +120,8 @@ CSS = """<style>
 .mfx-right .mf-find input:focus{text-align:left;}
 .mfx-in .mf-send{margin-top:12px;}
 .mfx-in .mf-send[hidden]{display:none;}
-.mfx-in textarea{min-height:104px;}
+.mfx-in textarea{min-height:104px;max-height:260px;overflow-y:auto;}   /* 적을수록 칸이 늘고, 260 넘으면 칸 안에서 스크롤(12-01) */
+.mfx .mf-send{padding:7px 0;font-size:16px;line-height:25px;}   /* 대화 화면 버튼 = 대화 본문 글자 16 · 높이 51 → 41(12-01) */
 .mfx-row .mfx-card{margin-top:8px;}
 /* D 1걸음 고르기 말풍선 — 내 쪽(오른쪽) 흰 말풍선 안에 칸 */
 .mfx-row.me .col.mfx-pick{flex:1;max-width:none;}
@@ -204,7 +205,7 @@ function gotUI(host,onchange){host.innerHTML='';if(!S.ch.length)return;host.appe
  S.ch.forEach(function(t){var li=el('li'),sp=el('span'),s=side(t);if(s)sp.appendChild(el('em',s==='up'?'u':'d',(s==='up'?'▲ ':'▼ ')));sp.appendChild(document.createTextNode(t));var b=el('button','','×');b.type='button';b.setAttribute('aria-label','빼기');
   b.addEventListener('click',function(){S.ch.splice(S.ch.indexOf(t),1);onchange();});li.appendChild(sp);li.appendChild(b);ul.appendChild(li);});host.appendChild(ul);
  host.querySelectorAll('em').forEach(function(e){e.style.fontStyle='normal';e.style.fontWeight='700';e.style.color=e.className==='u'?'#D93025':'#1A73E8';});}
-var TA=el('textarea');TA.placeholder='내 생각을 적어 주십시오';TA.addEventListener('input',function(){S.txt=TA.value;if(window.__draw)window.__draw(1);});
+var TA=el('textarea');TA.placeholder='내 생각을 적어 주십시오';function grow(){TA.style.height='auto';TA.style.height=Math.min(TA.scrollHeight+2,260)+'px';}TA.addEventListener('input',function(){S.txt=TA.value;grow();if(window.__draw)window.__draw(1);});
 function tally(host){host.innerHTML='';var u=0,d=0;S.ch.forEach(function(t){var s=side(t);if(s==='up')u++;if(s==='dn')d++;});if(!u&&!d)return;
  host.appendChild(document.createTextNode('붙인 근거 '));if(u){host.appendChild(el('b','u','▲ 상승 쪽 '+u+'개'));}if(u&&d)host.appendChild(document.createTextNode(' · '));if(d){host.appendChild(el('b','d','▼ 하락 쪽 '+d+'개'));}}
 function dirUI(host,on){host.innerHTML='';var g=el('div','mf-dirs');[['up','▲ 상승'],['dn','▼ 하락']].forEach(function(x){var b=el('button','mf-chip',x[1]);b.type='button';b.dataset.dir=x[0];b.setAttribute('aria-pressed',S.dir===x[0]);
@@ -359,7 +360,7 @@ if(MODE==='d'){
    :tier===2?'오, '+rec+'뿐이었어요.<br>과거에는 드물었던 쪽을 고르셨네요. 과감한데요?<br><b>어떤 이야기가 숨어 있는지 들려주세요.</b>'
    :rn===0?'와우, 정말요? 지난 10년 동안 <b>한 번도 없던 일</b>이에요.<br>처음 있는 일을 내다보시는 거네요.<br><b>어떤 이야기가 숨어 있는지 꼭 들려주세요.</b>'
    :'와우, 정말요? '+rec+' 있을까 말까 한 일이에요.<br>이게 맞으면 정말 대단한 건데요.<br><b>어떤 이야기가 숨어 있는지 꼭 들려주세요.</b>');
-  if(!TXTOK||EDIT==='txt'){var edT=TXTOK;h=inbox();if(edT)h.className+=' mfx-re';TA.placeholder='왜 그렇게 될 것 같은지 이야기를 적어 주세요';h.appendChild(TA);
+  if(!TXTOK||EDIT==='txt'){var edT=TXTOK;h=inbox();if(edT)h.className+=' mfx-re';TA.placeholder='왜 그렇게 될 것 같은지 이야기를 적어 주세요';h.appendChild(TA);setTimeout(grow,0);
    var sb=el('button','mf-send',edT?'고쳐서 보내기':'보내기');sb.type='button';sb.addEventListener('click',function(){if(S.txt.trim()){TXTOK=true;EDIT='';redraw(!edT);}});h.appendChild(sb);
    if(edT){var kt=el('button','mf-chip mfx-none mfx-keepc','그대로 둘게요');kt.type='button';kt.addEventListener('click',function(){EDIT='';redraw(false);});h.appendChild(kt);}
    if(!edT)return;}
