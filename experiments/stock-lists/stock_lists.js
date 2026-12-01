@@ -5,6 +5,7 @@
    - 목록은 탭 · 묶음마다 10개 펼침 + 나머지 전부 `n개 더 보기` 접기 (: 하락 12위 SK텔레콤 −13%가 시황엔 있고 여기선 잘려 안 보임.
      옛 11-17 `10개까지, 접기 없음`은 CLAUDE.md `상위 n개만으로 버리지 않는다`와 어긋나 바꿈). 나머지 줄은 버튼을 누를 때 그린다(줄 수천 개를 처음부터 만들지 않게). 줄 전체 = 종목 페이지(테마의 [data-row-link] 장치).
    - 관심 탭 = 이 브라우저에 담은 종목(as-watch, 종목 페이지 제목 옆 ☆ · 검색해서 담기), 없으면 최근 본 종목(as-recent). 로그인 · 서버 없음.
+     그룹(업종 이름으로 저절로 · 이름 바꾸기 · 내가 만든 그룹) · 차트 보기(작은 봉차트 네 칸씩 / 종목 페이지 봉차트 두 칸씩) · 종목 편집 화면 — 아래 `관심 탭` 머리말.
    - 기준일 = 제목 줄 오른쪽(공유 버튼 앞).
    - 2026-11-18 목업 확정분(mock_stock_lists.py)을 옮김: 로고 ~ 이름 11 · 증감 17(삼각형 14) · 가격 = 증감 색 · 한국 보조 줄에 종목 코드 숫자 없음
      · 오늘 움직임 오른쪽 말 = 보조 줄 크기 회색 + 숫자 굵게 · 테마 · 업종 묶음 고르기 = 히트맵(칸 크기 = 시가총액 합의 제곱근, 색 = 묶음 평균 등락 4단계).
@@ -243,10 +244,16 @@
   function etf(doc) {
     return card(doc.etf || [], function (r, i) { return row(r, i, { sub: esc(r.s) }); }) + note('지수 · 업종을 따라가는 상품');
   }
-  /* ===== 관심 탭 — 로그인 없이 이 브라우저에만 저장(localStorage as-watch). 목업 mock_stock_lists.py 확정분.
-     as-watch = [{m:'us'|'kr', t:티커}] 담은 순서 그대로, 미국 · 한국 합쳐 100개. 종목 페이지 제목 옆 ☆(테마 JS)도 같은 칸을 쓴다.
+  /* ===== 관심 탭 — 로그인 없이 이 브라우저에만 저장. 목업 mock_watch_groups.py 확정분(2026-12-01).
+     as-watch   = [{m:'us'|'kr', t:티커}] 담은 순서 그대로, 미국 · 한국 합쳐 100개. 종목 페이지 제목 옆 ☆(테마 JS)도 같은 칸을 쓴다.
+     as-watch-g = {us:{g:[{id,n,sec?}], of:{티커:[그룹 id]}}, kr:{…}, view:'chart'|'price', cols:2|1, unit:'D'|'W'} — 그룹 · 보기 설정.
+       그룹: 종목을 담으면 그 업종 이름의 그룹(sec)이 저절로 생기고 그리로 들어간다. 이름을 바꿔도 같은 업종 종목은 계속 그리로.
+             저절로 생긴 그룹은 비면 사라지고, 내가 만든 그룹은 남는다. 한 종목을 여러 그룹에 넣을 수 있다.
+       보기: 차트(기본) | 가격, 차트일 때 네 칸씩 | 두 칸씩 · 일봉 | 주봉. 한 쪽 = 네 칸씩 10개 · 두 칸씩 5개, 넘으면 아래 화살표.
+     차트 자료 = 간단 종목 파일 <시장>/<코드>.json 의 px · ob · hb · lb · vs(1년 일봉) — 화면에 그릴 종목만 받는다. 파일이 없는 정식 종목은 그 종목 페이지의 봉차트 자료.
+     네 칸씩 = 여기서 그리는 작은 봉차트(봉 · 이동평균 둘 · 격자 · 날짜), 두 칸씩 · 전체 화면 = 종목 페이지 봉차트(candle_chart.js, 본문에 같이 실림).
      이 화면 = 들어온 나라(m) 종목만. 담은 것이 없으면 빈 화면 + 이 기기에서 최근 본 종목(as-recent). 서버 · 로그인 · AI 0. */
-  var WKEY = 'as-watch', WMAX = 100;
+  var WKEY = 'as-watch', GKEY = 'as-watch-g', WMAX = 100, GMAX = 20, NMAX = 12;
   var INAPP = /KAKAOTALK|NAVER\(inapp|Instagram|FBAN|FBAV|Line\/|DaumApps|everytimeApp|; wv\)/i.test(navigator.userAgent);
   function wLoad() {
     try { var a = JSON.parse(localStorage.getItem(WKEY) || '[]'); return Array.isArray(a) ? a.filter(function (x) { return x && x.t && (x.m === 'us' || x.m === 'kr'); }) : []; }
@@ -254,16 +261,29 @@
   }
   function wSave(a) { try { localStorage.setItem(WKEY, JSON.stringify(a)); } catch (e) {} }
   function wKeep() { try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch (e) {} }   // 저장 공간이 모자랄 때 지우지 말아 달라는 요청
-  var RM = '<button type="button" data-sl-rm aria-label="빼기" style="display:none;flex:none;align-self:center;width:24px;height:24px;margin:0 10px 0 0;padding:0;border:1px solid #F3A6A3;border-radius:50%;box-sizing:border-box;background:#fff;cursor:pointer;"><svg viewBox="0 0 22 22" width="22" height="22" aria-hidden="true"><path d="M7 11h8" stroke="#E5484D" stroke-width="1.6" stroke-linecap="round"/></svg></button>';
-  var GRIP = '<span data-sl-grip aria-label="끌어서 순서 바꾸기" style="display:none;flex:none;align-self:center;width:32px;height:32px;margin:0 -6px 0 0;align-items:center;justify-content:center;color:#9CA3AF;cursor:grab;touch-action:none;"><svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true"><path d="M4 6.5h12M4 10h12M4 13.5h12" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></span>';
+  function gLoad() {
+    var o; try { o = JSON.parse(localStorage.getItem(GKEY) || '{}'); } catch (e) { o = null; }
+    if (!o || typeof o !== 'object' || Array.isArray(o)) o = {};
+    var s = o[m]; if (!s || typeof s !== 'object') s = o[m] = {};
+    if (!Array.isArray(s.g)) s.g = [];
+    s.g = s.g.filter(function (g) { return g && g.id && g.n; });
+    if (!s.of || typeof s.of !== 'object' || Array.isArray(s.of)) s.of = {};
+    return o;
+  }
+  function gSave(o) { try { localStorage.setItem(GKEY, JSON.stringify(o)); } catch (e) {} }
   var PLUS = '<span aria-hidden="true" style="flex:none;display:inline-flex;width:22px;height:22px;border-radius:50%;background:#E5E7EB;align-items:center;justify-content:center;"><svg viewBox="0 0 12 12" width="12" height="12"><path d="M6 1.5v9M1.5 6h9" stroke="#4B5563" stroke-width="1.6" stroke-linecap="round"/></svg></span>';
   var LOUPE = '<svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" style="flex:none;display:block;"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>';
   var STAR_PATH = 'M12 3.2l2.7 5.6 6.1.8-4.5 4.2 1.1 6.1L12 17l-5.4 2.9 1.1-6.1-4.5-4.2 6.1-.8z';
-  function wRow(r) {   // 다른 탭 줄과 같은 모양 + 편집 모드의 빼기(−) · 끌기(≡)
+  var CKB = '<svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M3 8.5l3.2 3.2L13 5" fill="none" stroke="#111" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';   // 체크 = 흰 바탕 · 1px #111 · 굵은 체크(검은 바탕 X, 가이드라인 10절)
+  var CK = '<span class="wg-ck">' + CKB + '</span>';
+  /* 전체 화면 = 봉차트(candle_chart.js)의 전체 화면 버튼과 같은 그림(네 방향 화살표) — 같은 기능 = 같은 아이콘 */
+  var FSI = '<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="#111" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 2h4v4M14 2l-4 4M6 2H2v4M2 2l4 4M10 14h4v-4M14 14l-4-4M6 14H2v-4M2 14l4-4"/></svg>';
+  var ICO4 = '<svg viewBox="0 0 16 16" width="16" height="16" role="img" aria-label="네 칸씩 보기"><path d="M2.5 2.5h4.5v4.5h-4.5zM9 2.5h4.5v4.5H9zM2.5 9h4.5v4.5h-4.5zM9 9h4.5v4.5H9z" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg>';
+  var ICO2 = '<svg viewBox="0 0 16 16" width="16" height="16" role="img" aria-label="두 칸씩 보기"><path d="M2.5 2.5h11v4.5h-11zM2.5 9h11v4.5h-11z" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg>';
+  function ic(d) { return '<svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="' + d + '" fill="none" stroke="#333" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>'; }
+  function wRow(r) {   // 다른 탭 줄과 같은 모양
     var h = row(r, 1).replace('<span data-row-link="1"', '<span data-row-link="1" data-sym="' + esc(r.t) + '"');
-    h = h.replace('">', '">' + RM.replace('aria-label="빼기"', 'aria-label="' + esc(r.n) + ' 빼기"'));
-    h = h.replace('<span style="flex:none;display:flex;flex-direction:column;align-items:flex-end;white-space:nowrap;">', '<span data-sl-price style="flex:none;display:flex;flex-direction:column;align-items:flex-end;white-space:nowrap;">');
-    return h.slice(0, -'</span>'.length) + GRIP + '</span>';
+    return h.replace('<span style="flex:none;display:flex;flex-direction:column;align-items:flex-end;white-space:nowrap;">', '<span data-sl-price style="flex:none;display:flex;flex-direction:column;align-items:flex-end;white-space:nowrap;">');
   }
   function recentHtml(by) {
     var seen = [];
@@ -293,78 +313,258 @@
       '<button type="button" data-sl-add style="cursor:pointer;display:flex;justify-content:center;align-items:center;gap:6px;padding:8px 12px;background:#fff;border:1px solid #E2E8F0;border-radius:8px;color:#111;width:100%;box-sizing:border-box;margin:16px 0 0;font:inherit;font-size:15px;line-height:22px;font-weight:700;">' + LOUPE + '종목 검색해서 담기</button></div>';
     var foot = '<div data-sl-foot style="display:flex;align-items:center;justify-content:space-between;gap:12px;padding:6px 6px 12px;">' +
       '<button type="button" data-sl-add style="display:inline-flex;align-items:center;gap:8px;padding:8px 0;border:0;background:none;font:inherit;font-size:16px;line-height:24px;font-weight:700;color:#111;cursor:pointer;">' + PLUS + '종목 추가</button>' +
-      '<button type="button" data-sl-edit style="padding:8px 0 8px 12px;border:0;background:none;font:inherit;font-size:15px;line-height:22px;color:' + NOTE + ';cursor:pointer;">편집</button></div>';
-    var bar = '<div data-sl-bar role="toolbar" aria-label="관심 종목 편집"><button type="button" data-sl-clear class="sl-bar-btn">전체 삭제</button><button type="button" data-sl-done class="sl-bar-btn sl-bar-main">완료</button></div>';
+      '<button type="button" data-sl-edit class="wg-ren">종목 편집</button></div>';   // 작은 실행 버튼(가이드라인 10절)
     return '<div data-sl-watch="1"><div data-sl-comp></div>' +
-      '<div data-sl-has' + (mine.length ? '' : ' hidden') + '><div data-cards="1" style="margin:0 0 8px;"><span data-list="1" data-sl-list style="' + LIST + '">' + mine.map(wRow).join('') + '</span></div>' + foot + '</div>' +
-      '<div data-sl-empty' + (mine.length ? ' hidden' : '') + '>' + empty + recentHtml(by) + '</div>' + saveNote() + '</div>' + bar;
+      '<div data-sl-has' + (mine.length ? '' : ' hidden') + '><div data-wg-grid hidden></div><div data-cards="1" style="margin:0 0 8px;"><span data-list="1" data-sl-list style="' + LIST + '">' + mine.map(wRow).join('') + '</span></div>' + foot + '</div>' +
+      '<div data-sl-empty' + (mine.length ? ' hidden' : '') + '>' + empty + recentHtml(by) + '</div>' + saveNote() + '</div>';
   }
   function watchBind(by) {
     var W = document.querySelector('[data-sl-watch]');
     if (!W || W.getAttribute('data-bound')) return;
     W.setAttribute('data-bound', '1');
-    var L = W.querySelector('[data-sl-list]'), body = document.body, cur = '';
+    var L = W.querySelector('[data-sl-list]'), body = document.body, cur = '', ED = null;
+    var ST = gLoad(), S = ST[m], G = S.g, GM = S.of;
+    var VIEW = ST.view === 'price' ? 'price' : 'chart', COLS = ST.cols === 1 ? 1 : 2, UNIT = ST.unit === 'W' ? 'W' : 'D';
+    var CANDLE = typeof window.__asCandleInit === 'function';   // 종목 페이지 봉차트 스크립트가 같이 실렸나 — 없으면 두 칸씩 · 전체 화면 없이
+    if (!CANDLE) COLS = 2;
     function rowsEl() { return [].slice.call(L.children); }
+    function symOf(x) { return x.getAttribute('data-sym'); }
     function save() {   // 이 나라 줄 순서대로 + 다른 나라 것은 그대로 뒤에
-      var here = rowsEl().map(function (x) { return { m: m, t: x.getAttribute('data-sym') }; });
+      var here = rowsEl().map(function (x) { return { m: m, t: symOf(x) }; });
       wSave(here.concat(wLoad().filter(function (x) { return x.m !== m; })));
     }
-    function secOf(x) { var r = by[x.getAttribute('data-sym')]; return (r && r.s) || '기타'; }
-    function comp() {   // 업종 묶음 줄 `전체 · 기술 · …` (담은 개수 많은 순) — 목업과 같다
-      var bx = W.querySelector('[data-sl-comp]'), cnt = {}, ks = [], n = rowsEl().length;
-      rowsEl().forEach(function (x) { var k = secOf(x); if (!cnt[k]) { cnt[k] = 0; ks.push(k); } cnt[k]++; });
-      ks.sort(function (a, b) { return cnt[b] - cnt[a]; }); if (cur && !cnt[cur]) cur = '';
-      if (ks.length < 2) { cur = ''; bx.innerHTML = ''; return; }   // 업종이 둘 이상일 때만 묶음 줄 — 하나뿐이면 `전체`와 같은 목록
-      function pill(k, t) { return '<button class="seg" type="button" data-comp="' + esc(k) + '" aria-selected="' + (cur === k) + '">' + t + '</button>'; }
-      bx.innerHTML = '<div class="seg-row sl-joined">' + pill('', '전체') + ks.map(function (k) { return pill(k, esc(k)); }).join('') + '</div>';
+    function keep() { S.g = G; S.of = GM; ST.view = VIEW; ST.cols = COLS; ST.unit = UNIT; gSave(ST); }
+    function toast(msg) { var o = document.querySelector('.sl-toast'); if (o) o.remove(); var d = document.createElement('div'); d.className = 'sl-toast'; d.innerHTML = '<span>' + msg + '</span>'; body.appendChild(d); setTimeout(function () { d.remove(); }, 2600); }
+    function held(t) { return wLoad().some(function (x) { return x.m === m && x.t === t; }); }
+
+    /* ── 그룹 ── */
+    function gname(id) { for (var i = 0; i < G.length; i++) if (G[i].id === id) return G[i].n; return ''; }
+    function gidx(id) { for (var i = 0; i < G.length; i++) if (G[i].id === id) return i; return 99; }
+    function gs(t) { return (GM[t] || []).filter(gname).sort(function (a, b) { return gidx(a) - gidx(b); }); }
+    function inG(t, id) { return gs(t).indexOf(id) >= 0; }
+    function gcount(id) { return rowsEl().filter(function (x) { return inG(symOf(x), id); }).length; }
+    function secOf(t) { var r = by[t]; return (r && r.s) || '기타'; }
+    function newId(p) {   // 같은 순간에 여럿 만들어도 겹치지 않게 — 이미 있는 id 와 같으면 다시 뽑는다
+      for (;;) { var id = p + Date.now().toString(36) + Math.floor(Math.random() * 46656).toString(36); if (!G.some(function (g) { return g.id === id; })) return id; }
     }
+    function secGroup(sec) {   // 업종 그룹 = 업종을 기억(sec). 이름을 바꿔도 같은 업종 종목은 이리로. 없으면 업종 이름으로 새로 만든다(내가 만든 그룹 앞에)
+      for (var i = 0; i < G.length; i++) if (G[i].sec === sec) return G[i];
+      var n = sec, k = 1; while (G.some(function (g) { return g.n === n; })) n = sec + ' ' + (++k);
+      var g = { id: newId('s'), n: n, sec: sec }, u = 0; while (u < G.length && G[u].sec) u++; G.splice(u, 0, g); return g;
+    }
+    function autoAdd(t) {   // 처음 담는 종목 = 그 업종 그룹으로(+ 보고 있는 그룹)
+      var a = gs(t), g = secGroup(secOf(t)); if (a.indexOf(g.id) < 0) a.push(g.id);
+      if (cur && gname(cur) && a.indexOf(cur) < 0) a.push(cur); GM[t] = a;
+    }
+    function prune() { G = G.filter(function (g) { return !g.sec || gcount(g.id) > 0; }); }
+    function mkGroup(name) {
+      name = String(name || '').trim().slice(0, NMAX); if (!name) return null;
+      if (G.some(function (g) { return g.n === name; })) { toast('같은 이름의 그룹이 있습니다'); return null; }
+      if (G.length >= GMAX) { toast('그룹은 ' + GMAX + '개까지 만들 수 있습니다'); return null; }
+      var g = { id: newId('g'), n: name }; G.push(g); keep(); return g;
+    }
+    /* 처음 보는 종목(종목 페이지 ☆ 로 담은 것 포함) = 업종 그룹으로, 빠진 종목의 그룹 기록은 지운다 */
+    (function sync() {
+      var here = {}; rowsEl().forEach(function (x) { var t = symOf(x); here[t] = 1; if (!(t in GM)) autoAdd(t); });
+      Object.keys(GM).forEach(function (t) { if (!here[t]) delete GM[t]; });
+      prune(); keep();
+    })();
+
+    /* ── 묶음 줄 · 스위치 ── */
+    function pill(k, t, at, on) { return '<button class="seg" type="button" ' + at + '="' + esc(k) + '" aria-selected="' + (on === k) + '">' + esc(t) + '</button>'; }
+    function sw2(at, xs, on, lab) { return '<div class="mkt-tabs seg-row" role="tablist" aria-label="' + lab + '">' + xs.map(function (x) { return '<button class="seg" type="button" ' + at + '="' + x[0] + '" aria-selected="' + (on === x[0]) + '">' + x[1] + '</button>'; }).join('') + '</div>'; }
+    function comp() {
+      var bx = W.querySelector('[data-sl-comp]'); prune();
+      if (cur && !gname(cur)) cur = '';
+      if (!rowsEl().length) { bx.innerHTML = ''; return; }
+      bx.innerHTML = '<div class="seg-row sl-joined">' + pill('', '전체', 'data-comp', cur) + G.map(function (g) { return pill(g.id, g.n, 'data-comp', cur); }).join('') + '</div>' +
+        '<div class="wg-sw">' + sw2('data-view', [['chart', '차트'], ['price', '가격']], VIEW, '종목 표시') +
+        (VIEW === 'chart' ? '<span class="wg-swr">' + (CANDLE ? sw2('data-cols', [[2, ICO4], [1, ICO2]], COLS, '한 화면에 보이는 수') : '') + sw2('data-unit', [['D', '일봉'], ['W', '주봉']], UNIT, '차트 봉') + '</span>' : '') + '</div>';
+    }
+    function shown(x) { return !cur || inG(symOf(x), cur); }
+
+    /* ── 차트 자료: 종목 파일(1년 일봉) → [[날짜, 시, 고, 저, 종, 거래량]]. 한 번 받은 것은 다시 받지 않는다 ── */
+    var BAR = {}, WAIT = {}, WK = {};
+    function fileBars(d) {
+      var px = d && d.px, dd = d && d.dd; if (!px || !dd || px.length < 5 || !d.d0) return null;
+      /* ob · hb · lb = 그날 종가 대비 십만분율(collect_quick.candle_fields) — 유효 숫자 5자리로 되읽는다. vs = 거래량 0 ~ 999 × vu */
+      var t0 = Date.parse(d.d0 + 'T00:00:00Z'), ob = d.ob || [], hb = d.hb || [], lb = d.lb || [], vs = d.vs || [], vu = d.vu || 0;
+      function at(c, b) { return Number((c * (1 + b / 1e5)).toPrecision(5)); }
+      return px.map(function (c, i) {
+        var o = ob[i] != null ? at(c, ob[i]) : (i ? px[i - 1] : c);   // 옛 파일(종가만) = 시가를 전날 종가로
+        return [new Date(t0 + dd[i] * 864e5).toISOString().slice(0, 10), o, Math.max(o, c, hb[i] != null ? at(c, hb[i]) : c), Math.min(o, c, lb[i] != null ? at(c, lb[i]) : c), c, Math.round((vs[i] || 0) * vu)];
+      });
+    }
+    function pageBars(html) {   // 종목 페이지 본문의 봉차트 자료(data-candle) — 간단 종목 파일이 없는 정식 종목 · ETF
+      var x = /data-candle="([^"]+)"/.exec(html); if (!x) return null;
+      var ta = document.createElement('textarea'); ta.innerHTML = x[1];
+      try { var d = JSON.parse(ta.value); return d && d.bars && d.bars.length >= 5 ? d.bars : null; } catch (e) { return null; }
+    }
+    function loadBars(t, cb) {
+      if (t in BAR) { cb(BAR[t]); return; }
+      if (WAIT[t]) { WAIT[t].push(cb); return; }
+      WAIT[t] = [cb];
+      function done(b) { BAR[t] = b || null; var q = WAIT[t]; delete WAIT[t]; q.forEach(function (f) { f(BAR[t]); }); }
+      var f = encodeURIComponent(t) + '.json', r = by[t];
+      var us = local ? [local + m + '/' + f] : [PAGES + m + '/' + f, CDN + 'quick-' + m + '/' + m + '/' + f];
+      (function next(i) {
+        if (i >= us.length) {
+          if (!r || !r.u || local) return done(null);
+          fetch(r.u, { cache: 'default' }).then(function (x) { if (!x.ok) throw 0; return x.text(); }).then(function (h) { done(pageBars(h)); }).catch(function () { done(null); });
+          return;
+        }
+        fetch(us[i], { cache: 'default' }).then(function (x) { if (!x.ok) throw 0; return x.json(); }).then(function (d) { var b = fileBars(d); if (!b) throw 0; done(b); }).catch(function () { next(i + 1); });
+      })(0);
+    }
+    function weekly(b) {
+      var out = [], k0 = '';
+      b.forEach(function (x) {
+        var d = new Date(x[0] + 'T00:00:00Z'); d.setUTCDate(d.getUTCDate() - (d.getUTCDay() + 6) % 7); var k = d.toISOString().slice(0, 10);
+        if (k !== k0) { k0 = k; out.push(x.slice()); } else { var c = out[out.length - 1]; c[0] = x[0]; c[2] = Math.max(c[2], x[2]); c[3] = Math.min(c[3], x[3]); c[4] = x[4]; c[5] += x[5]; }
+      });
+      return out;
+    }
+    function srcOf(t) { var b = BAR[t]; if (!b) return []; if (UNIT !== 'W') return b; if (!WK[t]) WK[t] = weekly(b); return WK[t]; }
+    /* 작은 봉차트 = 봉(몸통 3 + 사이 1, 칸 4px — 한 칸에 약 40봉) + 이동평균 둘 + 뒤 격자(가로 셋 · 세로 = 봉 13개마다, 자료 자리에 붙어 밀면 같이 움직임) + 아래 날짜 줄(해가 바뀐 자리만 연도) */
+    var PAN = {};   // 종목마다 옆으로 민 봉 수(0 = 최신)
+    function thumb(t, w, H) {
+      var src = srcOf(t); if (src.length < 5) return '';
+      var SLOT = 4, BW = 3, AX = 16, h = H - AX, n = Math.min(Math.floor(w / SLOT), src.length), mx = src.length - n, pan = Math.max(0, Math.min(PAN[t] || 0, mx)); PAN[t] = pan;
+      var off = src.length - n - pan, v = src.slice(off, off + n), ma = UNIT === 'W' ? [13, 26] : [20, 60], MC = ['#E5534B', '#F08C2E'];
+      var lo = Infinity, hi = -Infinity; v.forEach(function (b) { if (b[3] < lo) lo = b[3]; if (b[2] > hi) hi = b[2]; }); var rg = hi - lo || 1;
+      function Y(p) { return Math.round((5 + (h - 10) * (1 - (p - lo) / rg)) * 10) / 10; }
+      function X(i) { return i * SLOT + (SLOT - 1) / 2 + .5; }
+      var o = '', g = '', tx = '', STEP = 13;
+      for (var q = 1; q <= 3; q++) { var gy = Math.round(h * q / 4) + .5; g += 'M0 ' + gy + 'H' + w; }
+      v.forEach(function (b, i) {
+        if ((off + i) % STEP) return; var x = Math.round(X(i)) + .5; g += 'M' + x + ' 0V' + h;
+        var pv = src[off + i - STEP], ny = pv && pv[0].slice(0, 4) !== b[0].slice(0, 4), lab = (ny ? b[0].slice(2, 4) + '/' : '') + b[0].slice(5, 7) + '/' + b[0].slice(8, 10), ed = ny ? 26 : 16;
+        if (x > ed && x < w - ed) tx += '<text x="' + x + '" y="' + (h + 13) + '" text-anchor="middle" font-size="12" fill="#6B7280"' + (ny ? ' font-weight="700"' : '') + '>' + lab + '</text>';
+      });
+      g += 'M0 ' + (h + .5) + 'H' + w;
+      o += '<path d="' + g + '" stroke="#ECF0F5" stroke-width="1" fill="none"/>' + tx;
+      ma.forEach(function (pn, mi) {
+        var d = ''; for (var i = 0; i < n; i++) { var j = off + i; if (j < pn - 1) continue; var sum = 0; for (var k = j - pn + 1; k <= j; k++) sum += src[k][4];
+          var y = Y(sum / pn); if (y < 0 || y > h) continue; d += (d ? 'L' : 'M') + X(i) + ' ' + y; }
+        if (d) o += '<path d="' + d + '" fill="none" stroke="' + MC[mi] + '" stroke-width="1" opacity=".8"/>';
+      });
+      var wu = '', wd = '', wf = '', bu = '', bd = '';
+      v.forEach(function (b, i) {
+        var x = Math.round(X(i)) + .5, t1 = 'M' + x + ' ' + Y(b[2]) + 'V' + Y(b[3]);
+        var y1 = Y(Math.max(b[1], b[4])), y2 = Y(Math.min(b[1], b[4])); if (y2 - y1 < 1) y2 = y1 + 1; var r = 'M' + (x - BW / 2) + ' ' + y1 + 'h' + BW + 'V' + y2 + 'h-' + BW + 'z';
+        if (b[4] > b[1]) { wu += t1; bu += r; } else if (b[4] < b[1]) { wd += t1; bd += r; } else wf += t1 + 'M' + (x - BW / 2) + ' ' + (y1 + .5) + 'h' + BW;
+      });
+      o += '<path d="' + wu + '" stroke="' + C_UP + '" stroke-width="1"/><path d="' + wd + '" stroke="' + C_DOWN + '" stroke-width="1"/><path d="' + wf + '" stroke="#9CA3AF" stroke-width="1"/>' +
+        '<path d="' + bu + '" fill="' + C_UP + '"/><path d="' + bd + '" fill="' + C_DOWN + '"/>';
+      return '<svg viewBox="0 0 ' + w + ' ' + H + '" width="' + w + '" height="' + H + '" aria-hidden="true">' + o + '</svg>';
+    }
+    /* 종목 페이지 봉차트 한 벌(전체 화면 · 두 칸씩) — 화면 밖 보관 칸에 만들어 두고 필요한 자리로 옮긴다 */
+    var HOLD = null, ROOT = {};
+    function chartRoot(t) {
+      if (ROOT[t]) return ROOT[t];
+      var b = BAR[t], r = by[t]; if (!CANDLE || !b || b.length < 20) return null;
+      if (!HOLD) { HOLD = document.createElement('div'); HOLD.className = 'wg-hold'; HOLD.setAttribute('aria-hidden', 'true'); body.appendChild(HOLD); }
+      var el = document.createElement('div'); el.setAttribute('data-wg-c', t); el.style.minHeight = '300px';
+      el.setAttribute('data-candle', JSON.stringify({ name: (r && r.n) || t, dec: m === 'us' ? 2 : 0, bars: b }));
+      HOLD.appendChild(el); window.__asCandleInit(); ROOT[t] = el; return el;
+    }
+    function home() { if (HOLD) [].forEach.call(W.querySelectorAll('[data-wg-c]'), function (r) { HOLD.appendChild(r); }); }   // 다시 그리기 전에 봉차트 칸을 제자리로
+    function full(t) { loadBars(t, function () { var r = chartRoot(t); if (r && r.__c) r.__c.toggleFull(); }); }
+    function lgOf(x, z) {   // 줄의 로고를 크기만 바꿔 다시 쓴다
+      var r = by[symOf(x)]; if (!r) return '';
+      return logo(r).replace(/width="35" height="35"/, 'width="' + z + '" height="' + z + '"').replace(/width:35px;height:35px/g, 'width:' + z + 'px;height:' + z + 'px').replace(/line-height:35px/, 'line-height:' + z + 'px')
+        .replace(/margin-right:\d+px;/, 'margin-right:0;').replace(/font-size:15px;/, 'font-size:' + (z < 28 ? 9 : 12) + 'px;');
+    }
+    var PG = 0;
+    function grid() {
+      var box = W.querySelector('[data-wg-grid]'); home();
+      if (VIEW !== 'chart' || !rowsEl().length) { box.hidden = true; L.parentNode.hidden = false; return; }
+      box.hidden = false; L.parentNode.hidden = true;
+      var PER = COLS === 1 ? 5 : 10, v = rowsEl().filter(shown), pages = Math.max(1, Math.ceil(v.length / PER)); if (PG >= pages) PG = pages - 1;   // 한 쪽 = 네 칸씩 10개 · 두 칸씩 5개
+      var bw = box.clientWidth || 358, cw = ((COLS === 1 ? bw : Math.floor((bw - 8) / 2)) - 14) & ~1, ch = 230, sh = ch - 66;
+      function arrow(k, d, off) { return '<button type="button" class="wg-ib" data-pg="' + k + '" aria-label="' + (k < 0 ? '이전 종목' : '다음 종목') + '"' + (off ? ' disabled' : '') + '>' + ic(d) + '</button>'; }
+      var now = v.slice(PG * PER, PG * PER + PER);
+      box.innerHTML = '<div class="wg-grid"' + (COLS === 1 ? ' style="grid-template-columns:1fr;"' : '') + '>' + now.map(function (x) {
+        var t = symOf(x), r = by[t] || {}, fs = CANDLE ? '<button type="button" class="wg-fs" data-full="' + esc(t) + '" aria-label="' + esc(r.n || t) + ' 전체 화면">' + FSI + '</button>' : '';
+        if (COLS === 1) {   // 두 칸씩 = 종목 페이지 봉차트의 그림만. 머리 = 로고 · 이름 · 오늘 등락률 · 현재가 / 거래량 평소의 n배 · 1년 고점보다 n%
+          var l2 = [r.v ? '<i>거래량 평소의 ' + Number(r.v).toFixed(1) + '배</i>' : '', r.h != null ? '<i>1년 고점보다 ' + (r.h >= 0 ? '+' : '−') + Math.abs(r.h).toFixed(1) + '%</i>' : ''].filter(Boolean).join('<i class="wg-dot">·</i>');
+          return '<div class="wg-cell wg-big" data-cell="' + esc(t) + '"><span class="wg-ch"><span class="wg-lg">' + lgOf(x, 32) + '</span><span class="wg-nm"><span class="wg-l1"><b>' + esc(r.n || t) + '</b><span class="wg-pc">' + pct(r.r) + '</span><span class="wg-x1">' + esc(price(r)) + '</span></span>' +
+            '<span class="wg-l2">' + l2 + '</span></span>' + fs + '</span><div data-slot="' + esc(t) + '"></div></div>';
+        }
+        /* 네 칸씩 = 로고 · 이름 / 오늘 등락률 · 현재가(자리가 모자라면 현재가만 통째로 빠짐 — 숫자를 자르지 않는다) */
+        return '<div class="wg-cell" data-cell="' + esc(t) + '" data-w="' + cw + '" data-h="' + sh + '" style="height:' + ch + 'px;"><span class="wg-ch wg-ch4"><span class="wg-nm"><span class="wg-l1"><span class="wg-lg wg-lg4">' + lgOf(x, 20) + '</span><b>' + esc(r.n || t) + '</b></span>' +
+          '<span class="wg-l2">' + pct(r.r) + '<span class="wg-x1">' + esc(price(r)) + '</span></span></span>' + fs + '</span><span data-th>' + (thumb(t, cw, sh) || '') + '</span></div>';
+      }).join('') + '</div>' +
+        (pages > 1 ? '<div class="wg-pg">' + arrow(-1, 'M10 3 5 8l5 5', PG <= 0) + '<span>' + (PG + 1) + ' / ' + pages + '</span>' + arrow(1, 'M6 3l5 5-5 5', PG >= pages - 1) + '</div>' : '');
+      now.forEach(function (x) {   // 이 쪽에 보이는 종목만 자료를 받는다
+        var t = symOf(x);
+        loadBars(t, function () {
+          var c = box.querySelector('[data-cell="' + t + '"]'); if (!c) return;
+          if (COLS === 1) { var sl = c.querySelector('[data-slot]'), r = chartRoot(t); if (!sl || !r || r.parentNode === sl) return; sl.appendChild(r);
+            if (r.__c) { if (r.__c.unit !== UNIT) { r.__c.unit = UNIT; r.__c.build(); } r.__c.topBar(); r.__c.draw(); } }
+          else { var th = c.querySelector('[data-th]'); if (th && !th.firstChild) th.innerHTML = thumb(t, +c.getAttribute('data-w'), +c.getAttribute('data-h')); }
+        });
+      });
+    }
+    window.addEventListener('resize', function () { if (VIEW === 'chart' && !ED) grid(); });
+    /* 작은 차트 = 옆으로 밀면 지난 구간(오른쪽으로 밀기 = 과거) · 날짜 줄도 같이. 손을 떼면 그 속도로 미끄러지다 멈춘다. 세로로 움직이면 화면이 넘어간다(touch-action:pan-y) */
+    var DRAG = null, GLIDE = 0;
+    function panTo(c, t, v) { PAN[t] = v; c.querySelector('[data-th]').innerHTML = thumb(t, +c.getAttribute('data-w'), +c.getAttribute('data-h')); return PAN[t]; }   // thumb 가 끝에서 멈춘 값으로 고쳐 준다
+    W.addEventListener('pointerdown', function (e) {
+      var c = e.target.closest('[data-wg-grid] [data-cell]'); if (!c || COLS === 1 || e.target.closest('[data-full]')) return; var t = c.getAttribute('data-cell');
+      cancelAnimationFrame(GLIDE); DRAG = { c: c, t: t, x: e.clientX, p: PAN[t] || 0, mv: false, lx: e.clientX, lt: e.timeStamp, vx: 0 }; try { c.setPointerCapture(e.pointerId); } catch (_) {}
+    });
+    W.addEventListener('pointermove', function (e) {
+      if (!DRAG) return; var dx = e.clientX - DRAG.x; if (!DRAG.mv && Math.abs(dx) < 6) return; DRAG.mv = true;
+      var dt = e.timeStamp - DRAG.lt; if (dt > 0) { DRAG.vx = .6 * DRAG.vx + .4 * (e.clientX - DRAG.lx) / dt; DRAG.lx = e.clientX; DRAG.lt = e.timeStamp; }
+      panTo(DRAG.c, DRAG.t, DRAG.p + Math.round(dx / 4));
+    });
+    function dragEnd(e) {
+      var d = DRAG; DRAG = null; if (!d || !d.mv || e.type === 'pointercancel' || e.timeStamp - d.lt > 80) return;
+      var vx = d.vx, pos = (PAN[d.t] || 0) * 4, t0 = 0; if (Math.abs(vx) < .15) return;
+      (function step(t) {
+        if (!t0) { t0 = t; GLIDE = requestAnimationFrame(step); return; } var dt = Math.min(40, t - t0); t0 = t; pos += vx * dt; vx *= Math.pow(.996, dt);
+        var want = Math.round(pos / 4), got = panTo(d.c, d.t, want); if (got !== want || Math.abs(vx) < .02) return; GLIDE = requestAnimationFrame(step);
+      })(0);
+    }
+    W.addEventListener('pointerup', dragEnd); W.addEventListener('pointercancel', dragEnd);
+
     function seps() {
       comp();
-      var vis = rowsEl().filter(function (x) { var on = !cur || secOf(x) === cur; x.style.display = on ? 'flex' : 'none'; return on; });
+      var vis = rowsEl().filter(function (x) { var on = shown(x); x.style.display = on ? 'flex' : 'none'; return on; });
       vis.forEach(function (x, i) { x.style.borderTop = i ? '1px solid #E2E8F0' : '0'; x.style.paddingTop = (i ? 16 : 21) + 'px'; });
       var n = rowsEl().length;
       W.querySelector('[data-sl-has]').hidden = !n; W.querySelector('[data-sl-empty]').hidden = !!n;
-      if (!n) edit(false);
+      grid(); if (ED) drawEd();
     }
-    W.addEventListener('click', function (e) { var b = e.target.closest('[data-comp]'); if (!b) return; cur = b.getAttribute('data-comp'); seps(); });
-    function edit(on) { if (on) body.setAttribute('data-sl-editing', ''); else body.removeAttribute('data-sl-editing'); }
-    document.addEventListener('click', function (e) { if (e.target.closest && e.target.closest('.rt-tab')) edit(false); }, true);   // 다른 탭으로 가면 편집 끝
-    function toast(msg) { var o = document.querySelector('.sl-toast'); if (o) o.remove(); var d = document.createElement('div'); d.className = 'sl-toast'; d.innerHTML = '<span>' + msg + '</span>'; body.appendChild(d); setTimeout(function () { d.remove(); }, 2600); }
-    function held(t) { return wLoad().some(function (x) { return x.m === m && x.t === t; }); }
+    W.addEventListener('click', function (e) {
+      var b = e.target.closest('[data-comp]'); if (b) { cur = b.getAttribute('data-comp'); PG = 0; seps(); return; }
+      if ((b = e.target.closest('[data-view]'))) { VIEW = b.getAttribute('data-view'); keep(); seps(); return; }
+      if ((b = e.target.closest('[data-cols]'))) { COLS = +b.getAttribute('data-cols') === 1 ? 1 : 2; PG = 0; keep(); seps(); return; }
+      if ((b = e.target.closest('[data-unit]'))) { UNIT = b.getAttribute('data-unit') === 'W' ? 'W' : 'D'; PAN = {}; keep(); seps(); return; }
+      if ((b = e.target.closest('[data-pg]')) && !b.disabled) { PG += +b.getAttribute('data-pg'); grid(); var gb = W.querySelector('[data-wg-grid]'); if (gb.getBoundingClientRect().top < 0) { gb.scrollIntoView({ block: 'start' }); window.scrollBy(0, -120); } return; }
+      if ((b = e.target.closest('[data-full]'))) { full(b.getAttribute('data-full')); return; }   // 큰 차트 = 이 버튼으로만(차트를 눌러서는 안 열림)
+      if (e.target.closest('[data-sl-edit]')) openEd();
+    });
     function add(t) {
       var r = by[t]; if (!r || held(t)) return;
       if (wLoad().length >= WMAX) { toast('관심 종목은 ' + WMAX + '개까지 담을 수 있습니다'); return; }
-      L.insertAdjacentHTML('beforeend', wRow(r)); save(); wKeep(); seps(); toast('관심 종목에 담았습니다');
+      autoAdd(t); L.insertAdjacentHTML('beforeend', wRow(r)); save(); keep(); wKeep(); seps(); toast('관심 종목에 담았습니다');
     }
-    function drop(t) { var x = L.querySelector('[data-sym="' + t + '"]'); if (x) x.remove(); save(); seps(); }
+    function drop(t) { var x = L.querySelector('[data-sym="' + t + '"]'); if (x) x.remove(); delete GM[t]; save(); prune(); keep(); seps(); }
     seps();
-    /* 길게 누르기(0.5초) · 목록 끝 `편집` = 편집 모드 */
+    /* 가격 목록에서 길게 누르기(0.5초) = 종목 편집 */
     var T = 0, sx = 0, sy = 0, eat = false;
     W.addEventListener('pointerdown', function (e) {
-      if (body.hasAttribute('data-sl-editing')) return; var r = e.target.closest('[data-sl-list] [data-row-link]'); if (!r) return;
+      var r = e.target.closest('[data-sl-list] [data-row-link]'); if (!r) return;
       sx = e.clientX; sy = e.clientY; clearTimeout(T);
-      T = setTimeout(function () { T = 0; eat = true; r.classList.remove('is-pressed'); edit(true); if (navigator.vibrate) navigator.vibrate(12); }, 500);
+      T = setTimeout(function () { T = 0; eat = true; r.classList.remove('is-pressed'); openEd(); if (navigator.vibrate) navigator.vibrate(12); }, 500);
     });
     W.addEventListener('pointermove', function (e) { if (T && (Math.abs(e.clientX - sx) > 8 || Math.abs(e.clientY - sy) > 8)) { clearTimeout(T); T = 0; } });
     ['pointerup', 'pointercancel', 'pointerleave'].forEach(function (k) { W.addEventListener(k, function () { if (T) { clearTimeout(T); T = 0; } }); });
     W.addEventListener('contextmenu', function (e) { if (e.target.closest('[data-sl-list]')) e.preventDefault(); });
-    document.addEventListener('click', function (e) {
-      var t = e.target;
-      if (eat && t.closest('[data-sl-list]')) { eat = false; e.preventDefault(); e.stopPropagation(); return; } eat = false;
-      var x = t.closest('[data-sl-rm]'); if (x) { e.preventDefault(); e.stopPropagation(); drop(x.closest('[data-sym]').getAttribute('data-sym')); return; }
-      if (body.hasAttribute('data-sl-editing') && t.closest('[data-sl-list] [data-row-link]')) { e.preventDefault(); e.stopPropagation(); }
-    }, true);
-    [].forEach.call(W.querySelectorAll('[data-sl-edit]'), function (b) { b.addEventListener('click', function () { edit(true); }); });
-    document.querySelector('[data-sl-done]').addEventListener('click', function () { edit(false); });
-    /* 끌어서 순서 바꾸기(≡) */
-    L.addEventListener('pointerdown', function (e) {
-      var g = e.target.closest('[data-sl-grip]'); if (!g || !body.hasAttribute('data-sl-editing')) return; e.preventDefault();
-      var r = g.closest('[data-row-link]'); r.classList.add('sl-drag'); try { g.setPointerCapture(e.pointerId); } catch (_) {}
-      function mv(ev) { var after = null, rs = rowsEl(); for (var i = 0; i < rs.length; i++) { if (rs[i] === r) continue; var b = rs[i].getBoundingClientRect(); if (ev.clientY < b.top + b.height / 2) { after = rs[i]; break; } }
-        if (after !== r.nextSibling || !after) { L.insertBefore(r, after); seps(); } }
-      function up() { r.classList.remove('sl-drag'); save(); g.removeEventListener('pointermove', mv); g.removeEventListener('pointerup', up); g.removeEventListener('pointercancel', up); }
-      g.addEventListener('pointermove', mv); g.addEventListener('pointerup', up); g.addEventListener('pointercancel', up);
-    });
+    document.addEventListener('click', function (e) { if (eat && e.target.closest && e.target.closest('[data-sl-list]')) { eat = false; e.preventDefault(); e.stopPropagation(); return; } eat = false; }, true);
+
     /* 팝업 틀 (가이드라인 팝업: 흰 상자 12 · 가림막 · 닫기 네모 32 · 바깥 · Esc) */
     var X = '<svg viewBox="0 0 14 14" width="14" height="14" aria-hidden="true"><path d="M2 2l10 10M12 2 2 12" stroke="#111" stroke-width="2" stroke-linecap="round"/></svg>';
     function pop(title, inner, cls) {
@@ -373,13 +573,32 @@
       function close() { o.remove(); document.removeEventListener('keydown', k); } function k(e) { if (e.key === 'Escape') close(); }
       o.addEventListener('click', function (e) { if (e.target === o || e.target.closest('.sl-x')) close(); }); document.addEventListener('keydown', k); body.appendChild(o); o.close = close; return o;
     }
-    document.querySelector('[data-sl-clear]').addEventListener('click', function () {
-      var n = rowsEl().length; if (!n) return;
-      var o = pop('관심 종목을 모두 뺄까요?', '<p style="margin:0 0 18px;font-size:16px;line-height:26px;color:#333;word-break:keep-all;">이 화면 관심 종목 ' + n + '개가 목록에서 빠집니다.</p>' +
-        '<div style="display:flex;gap:10px;"><button type="button" class="sl-bar-btn" data-c>취소</button><button type="button" class="sl-bar-btn sl-bar-main" data-ok>모두 빼기</button></div>', 'sl-short');
-      o.querySelector('[data-c]').onclick = o.close;
-      o.querySelector('[data-ok]').onclick = function () { L.innerHTML = ''; save(); seps(); o.close(); toast('관심 종목을 모두 뺐습니다'); };
-    });
+    function ask(title, text, ok, fn) {   // 확인 창 = 물러서는 버튼(취소) + 실행 버튼
+      var c = pop(title, '<p style="margin:0 0 18px;font-size:16px;line-height:26px;color:#333;word-break:keep-all;">' + text + '</p>' +
+        '<div style="display:flex;gap:10px;"><button type="button" class="sl-bar-btn" data-c>취소</button><button type="button" class="sl-bar-btn sl-bar-main" data-ok>' + ok + '</button></div>', 'sl-short');
+      c.querySelector('[data-c]').onclick = c.close; c.querySelector('[data-ok]').onclick = function () { c.close(); fn(); };
+    }
+    function newBox(ph) { return '<div class="wg-new"><input type="text" maxlength="' + NMAX + '" placeholder="' + ph + '" autocomplete="off" enterkeyhint="done"><button type="button" data-mk>추가</button></div>'; }
+    /* 고른 종목 → 그룹 이동 = 그룹 선택(여러 개 체크, 누를 때마다 고른 종목 모두에 반영) */
+    function move(syms) {
+      if (!syms.length) return; var r = by[syms[0]], o = pop('그룹 선택', '', 'sl-short'), bd = o.querySelector('.sl-pop-body');
+      var who = esc(r ? r.n : syms[0]) + (syms.length > 1 ? ' 외 ' + (syms.length - 1) + '종목' : '');
+      function allIn(id) { return syms.every(function (t) { return inG(t, id); }); }
+      function draw() {
+        bd.innerHTML = '<p style="margin:0 0 12px;font-size:15px;line-height:22px;color:' + NOTE + ';">' + who + '</p><div role="group">' +
+          G.map(function (g) { var on = allIn(g.id); return '<button type="button" class="wg-opt" role="checkbox" data-g="' + g.id + '" aria-checked="' + on + '"><span class="wg-box">' + (on ? CKB : '') + '</span><b>' + esc(g.n) + '</b><i>' + gcount(g.id) + '</i></button>'; }).join('') +
+          '</div><div style="margin:14px 0 0;">' + newBox('새 그룹 이름') + '</div><button type="button" class="sl-bar-btn sl-bar-main wg-done" data-ok>완료</button>';
+      }
+      function putIn(id, on) { syms.forEach(function (t) { var a = gs(t).filter(function (x) { return x !== id; }); if (on) a.push(id); GM[t] = a; }); keep(); }   // 빈 배열로 남겨 둔다 — 업종 그룹에 다시 넣지 않게
+      draw();
+      bd.addEventListener('click', function (e) {
+        var b = e.target.closest('[data-g]');
+        if (b) { var k = b.getAttribute('data-g'); putIn(k, !allIn(k)); draw(); return; }
+        if (e.target.closest('[data-mk]')) { var g = mkGroup(bd.querySelector('.wg-new input').value); if (g) { putIn(g.id, true); draw(); } return; }
+        if (e.target.closest('[data-ok]')) { o.close(); seps(); }
+      });
+      bd.addEventListener('keydown', function (e) { if (e.key === 'Enter' && e.target.matches('.wg-new input')) bd.querySelector('[data-mk]').click(); });
+    }
     /* 종목 추가 = 검색 팝업(이 나라 목록 파일 안에서), 줄 누르면 ☆ ↔ ★ */
     function star(on) { return '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="' + STAR_PATH + '" fill="' + (on ? 'currentColor' : 'none') + '" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>'; }
     function res(r) { var on = held(r.t);
@@ -391,8 +610,7 @@
     function find(q) { q = q.trim().toLowerCase(); if (!q) return null; var a = [], b = [];
       pool.forEach(function (r) { var n = String(r.n).toLowerCase(), c = String(r.t).toLowerCase(); if (n.indexOf(q) === 0 || c.indexOf(q) === 0) a.push(r); else if (n.indexOf(q) > 0 || c.indexOf(q) > 0) b.push(r); });
       var k = function (x, y) { return (y.c || 0) - (x.c || 0); }; return a.sort(k).concat(b.sort(k)).slice(0, 30); }
-    W.addEventListener('click', function (e) {
-      if (!e.target.closest('[data-sl-add]')) return;
+    function addPop() {
       var o = pop('관심 종목 추가', '<input class="sl-q" type="search" placeholder="종목 이름 · 코드" autocomplete="off" enterkeyhint="search"><div data-out></div>', 'sl-top-pop'), q = o.querySelector('.sl-q'), out = o.querySelector('[data-out]');
       function draw() { var xs = find(q.value);
         if (xs === null) { var rc = []; try { rc = (JSON.parse(localStorage.getItem('as-recent') || '[]') || []).filter(function (x) { return x && x.m === m && by[x.t]; }).map(function (x) { return by[x.t]; }); } catch (_) {}
@@ -402,7 +620,105 @@
       out.addEventListener('click', function (ev) { var r = ev.target.closest('.sl-res'); if (!r) return; var t = r.getAttribute('data-s');
         if (held(t)) { drop(t); toast('관심 종목에서 뺐습니다'); } else add(t);
         var now = held(t), st = r.querySelector('.sl-res-star'); st.setAttribute('aria-pressed', now); st.innerHTML = star(now); });
+    }
+    W.addEventListener('click', function (e) { if (e.target.closest('[data-sl-add]')) addPop(); });
+
+    /* ── 종목 편집 화면(전체 화면): 탭 둘 `종목 · 그룹`. 고친 것은 바로 반영, `완료` = 닫기 ──
+       종목: 그룹 알약 · 전체 선택 · 종목 추가 · 줄 체크 → 아래 한 줄 = 맨 위 · 맨 아래 · 위로 · 아래로(아이콘) · 그룹 이동 · 삭제
+       그룹: 전체 선택 · 그룹 추가 · 줄 체크 · 연필 = 이름 바꾸기 → 아래 한 줄 = 옮기기 아이콘 넷 · 삭제(그룹만 지움, 종목은 남음) */
+    var TAB = 's', EG = '', PICK = {}, GPICK = {}, REN = '';
+    var MV = [['top', '맨 위로', 'M3 2.5h10M4 10l4-4 4 4'], ['end', '맨 아래로', 'M3 13.5h10M4 6l4 4 4-4'], ['up', '위로', 'M4 10l4-4 4 4'], ['down', '아래로', 'M4 6l4 4 4-4']];
+    function mvBtns(off) { return MV.map(function (x) { return '<button type="button" class="wg-ib" data-mv="' + x[0] + '" aria-label="' + x[1] + '"' + (off ? ' disabled' : '') + '>' + ic(x[2]) + '</button>'; }).join(''); }
+    function edRows() { return rowsEl().filter(function (x) { return !EG || inG(symOf(x), EG); }); }
+    function picked() { return edRows().filter(function (x) { return PICK[symOf(x)]; }); }
+    function gpicked() { return G.filter(function (g) { return GPICK[g.id]; }); }
+    function openEd() {
+      if (ED) return; ED = document.createElement('div'); ED.className = 'wg-ed'; ED.setAttribute('role', 'dialog'); ED.setAttribute('aria-label', '관심 종목 편집');
+      TAB = 's'; EG = cur; PICK = {}; GPICK = {}; REN = ''; body.appendChild(ED); body.style.overflow = 'hidden'; drawEd();
+    }
+    function closeEd() { var e = ED; ED = null; e.remove(); body.style.overflow = ''; cur = EG && gname(EG) ? EG : ''; PG = 0; seps(); }
+    function tabBtn(k, t) { return '<button type="button" role="tab" data-ed-tab="' + k + '" aria-selected="' + (TAB === k) + '">' + t + '</button>'; }
+    function drawEd() {
+      if (!ED) return; var sc = ED.querySelector('.wg-eb'), top = sc ? sc.scrollTop : 0, h = '', bar = '';
+      if (EG && !gname(EG)) EG = '';
+      if (TAB === 's') {
+        var rs = edRows(), n = picked().length;
+        h = '<div class="seg-row sl-joined">' + pill('', '전체', 'data-ed-g', EG) + G.map(function (g) { return pill(g.id, g.n, 'data-ed-g', EG); }).join('') + '</div>' +
+          '<div class="wg-top"><button type="button" class="wg-all" role="checkbox" data-ed-all aria-checked="' + (!!n && n === rs.length) + '">' + CK + '<span>전체 선택 (' + n + ')</span></button>' +
+          '<button type="button" class="wg-plus" data-ed-add>' + PLUS + '종목 추가</button></div>' +
+          (rs.length ? rs.map(function (x) { var t = symOf(x), left = x.firstElementChild;
+            return '<div class="wg-er" data-s="' + esc(t) + '"' + (PICK[t] ? ' data-sel' : '') + '>' + CK + (left ? left.outerHTML : esc(t)) + '</div>'; }).join('') : '<p class="wg-none">이 그룹에 담긴 종목이 없습니다.</p>');
+        bar = mvBtns(!n) + '<span class="wg-sp"></span><button type="button" class="wg-tb" data-ed-group' + (n ? '' : ' disabled') + '>그룹 이동</button><button type="button" class="wg-tb" data-ed-del' + (n ? '' : ' disabled') + '>삭제</button>';
+      } else {
+        var gm = gpicked().length;
+        h = '<div class="wg-top"><button type="button" class="wg-all" role="checkbox" data-ed-all aria-checked="' + (!!gm && gm === G.length) + '">' + CK + '<span>전체 선택 (' + gm + ')</span></button>' +
+          '<button type="button" class="wg-plus" data-ed-newg>' + PLUS + '그룹 추가</button></div>' +
+          (G.length ? G.map(function (g) { return '<div class="wg-er" data-g="' + g.id + '"' + (GPICK[g.id] ? ' data-sel' : '') + '>' + CK +
+            (REN === g.id ? '<input type="text" maxlength="' + NMAX + '" value="' + esc(g.n) + '" autocomplete="off" enterkeyhint="done"><button type="button" class="wg-ren" data-ren-ok>확인</button>'
+              : '<span class="wg-gn">' + esc(g.n) + '<i>' + gcount(g.id) + '</i></span><button type="button" class="wg-pen" data-ren aria-label="' + esc(g.n) + ' 이름 바꾸기">' + ic('M10.5 3 13 5.5 5.5 13H3v-2.5zM9 4.5 11.5 7') + '</button>') + '</div>'; }).join('') : '<p class="wg-none">그룹이 없습니다.</p>');
+        bar = mvBtns(!gm) + '<span class="wg-sp"></span><button type="button" class="wg-tb" data-ed-gdel' + (gm ? '' : ' disabled') + '>삭제</button>';
+      }
+      ED.innerHTML = '<div class="wg-eh"><b>관심 종목 편집</b><button type="button" class="wg-ok" data-ed-close>완료</button></div>' +
+        '<div class="wg-et" role="tablist">' + tabBtn('s', '종목') + tabBtn('g', '그룹') + '</div><div class="wg-eb">' + h + '</div><div class="wg-bar">' + bar + '</div>';
+      ED.querySelector('.wg-eb').scrollTop = top;
+      var inp = ED.querySelector('.wg-er input'); if (inp) { inp.focus(); inp.select(); }
+    }
+    function reorder(list, isSel, k) {
+      var s = list.filter(isSel), o = list.filter(function (x) { return !isSel(x); }), v = list.slice(), i, t;
+      if (k === 'top') return s.concat(o); if (k === 'end') return o.concat(s);
+      if (k === 'up') { for (i = 1; i < v.length; i++) if (isSel(v[i]) && !isSel(v[i - 1])) { t = v[i - 1]; v[i - 1] = v[i]; v[i] = t; } }
+      else { for (i = v.length - 2; i >= 0; i--) if (isSel(v[i]) && !isSel(v[i + 1])) { t = v[i + 1]; v[i + 1] = v[i]; v[i] = t; } }
+      return v;
+    }
+    function mvStocks(k) {   // 보고 있는 그룹 안에서만 자리를 바꾼다 — 다른 종목의 자리는 그대로
+      var v = edRows(), nv = reorder(v, function (x) { return !!PICK[symOf(x)]; }, k), all = rowsEl(), slots = [];
+      all.forEach(function (x, i) { if (v.indexOf(x) >= 0) slots.push(i); }); slots.forEach(function (p, i) { all[p] = nv[i]; }); all.forEach(function (x) { L.appendChild(x); });
+      save(); seps(); if (k === 'top' || k === 'end') ED.querySelector('.wg-eb').scrollTop = k === 'top' ? 0 : 99999;
+    }
+    function renSave() {
+      var g = G.filter(function (x) { return x.id === REN; })[0], inp = ED.querySelector('.wg-er input'); if (!g || !inp) { REN = ''; return; }
+      var v = inp.value.trim().slice(0, NMAX); if (v && v !== g.n) { if (G.some(function (x) { return x.n === v; })) { toast('같은 이름의 그룹이 있습니다'); return; } g.n = v; }
+      REN = ''; keep(); seps();
+    }
+    document.addEventListener('click', function (e) {
+      if (!ED || !ED.contains(e.target)) return; var t = e.target, b;
+      if (t.closest('[data-ed-close]')) { closeEd(); return; }
+      if ((b = t.closest('[data-ed-tab]'))) { TAB = b.getAttribute('data-ed-tab'); REN = ''; drawEd(); ED.querySelector('.wg-eb').scrollTop = 0; return; }
+      if ((b = t.closest('[data-ed-g]'))) { EG = b.getAttribute('data-ed-g'); PICK = {}; drawEd(); return; }
+      if (t.closest('[data-ed-all]')) {
+        if (TAB === 's') { var rs = edRows(), all = picked().length === rs.length; rs.forEach(function (x) { PICK[symOf(x)] = !all; }); }
+        else { var ga = gpicked().length === G.length; G.forEach(function (g) { GPICK[g.id] = !ga; }); }
+        drawEd(); return;
+      }
+      if (t.closest('[data-ed-add]')) { addPop(); return; }
+      if (t.closest('[data-ed-newg]')) {
+        var o = pop('그룹 추가', newBox('새 그룹 이름'), 'sl-short'), ni = o.querySelector('input'); setTimeout(function () { ni.focus(); }, 30);
+        var mk = function () { if (mkGroup(ni.value)) { o.close(); seps(); } };
+        o.querySelector('[data-mk]').onclick = mk; ni.addEventListener('keydown', function (ev) { if (ev.key === 'Enter') mk(); }); return;
+      }
+      if ((b = t.closest('[data-mv]')) && !b.disabled) { var k = b.getAttribute('data-mv'); if (TAB === 's') mvStocks(k); else { G = reorder(G, function (g) { return !!GPICK[g.id]; }, k); keep(); seps(); } return; }
+      if ((b = t.closest('[data-ed-group]')) && !b.disabled) { move(picked().map(symOf)); return; }
+      if ((b = t.closest('[data-ed-del]')) && !b.disabled) {
+        var ps = picked().map(symOf);
+        var go = function () { ps.forEach(function (s) { delete PICK[s]; drop(s); }); toast(ps.length > 1 ? ps.length + '종목을 관심 종목에서 뺐습니다' : '관심 종목에서 뺐습니다'); if (!rowsEl().length) closeEd(); };
+        if (ps.length > 1) ask('관심 종목 ' + ps.length + '개를 뺄까요?', '고른 종목이 관심 종목과 모든 그룹에서 빠집니다.', '빼기', go); else go(); return;
+      }
+      if ((b = t.closest('[data-ed-gdel]')) && !b.disabled) {
+        var gp = gpicked();
+        ask(gp.length > 1 ? '그룹 ' + gp.length + '개를 지울까요?' : '‘' + esc(gp[0].n) + '’ 그룹을 지울까요?', '그룹만 지워집니다. 담긴 종목은 관심 종목과 다른 그룹에 그대로 남습니다.', '지우기', function () {
+          var ids = gp.map(function (g) { return g.id; }); G = G.filter(function (g) { return ids.indexOf(g.id) < 0; });
+          Object.keys(GM).forEach(function (s) { GM[s] = GM[s].filter(function (x) { return ids.indexOf(x) < 0; }); }); GPICK = {}; keep(); seps(); toast('그룹을 지웠습니다');
+        }); return;
+      }
+      if (t.closest('[data-ren-ok]')) { renSave(); return; }
+      if ((b = t.closest('[data-ren]'))) { REN = b.closest('[data-g]').getAttribute('data-g'); drawEd(); return; }
+      if ((b = t.closest('.wg-er')) && !t.closest('input')) {
+        if (b.hasAttribute('data-s')) { var s = b.getAttribute('data-s'); PICK[s] = !PICK[s]; } else { var gi = b.getAttribute('data-g'); GPICK[gi] = !GPICK[gi]; }
+        drawEd();
+      }
     });
+    document.addEventListener('keydown', function (e) { if (ED && e.key === 'Enter' && e.target.matches && e.target.matches('.wg-er input')) renSave(); });
+
     /* `홈 화면에 추가` — 테마 홈 화면 추가 안내가 있을 때만(폰 · 홈 화면 앱 아님) */
     function a2hs() { var b = W.querySelector('[data-sl-a2hs]'); if (!b || !window.asA2hs || INAPP) return; b.hidden = false; b.onclick = function () { window.asA2hs(); }; }
     if (document.readyState === 'complete') a2hs(); else window.addEventListener('load', a2hs);

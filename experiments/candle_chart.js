@@ -503,6 +503,7 @@
     document.querySelectorAll('[data-kr-live="1"]').forEach(function (e) { e.style.display = on ? 'flex' : 'none'; });
   }
   function init() { document.querySelectorAll('[data-candle]').forEach(function (r) { if (!r.__c) r.__c = new Chart(r); }); krLive(); }
+  window.__asCandleInit = init;   // 나중에 끼운 [data-candle](종목 모아보기 관심 탭 차트 보기)을 그리게 — 이미 그린 칸은 건너뛴다
   setInterval(krLive, 60000);
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
 })();

@@ -102,7 +102,8 @@ def series(bars):
     cut = str(datetime.date.fromisoformat(bars[-1]["day"]) - datetime.timedelta(days=365))
     b = [x for x in bars if x["day"] > cut and x.get("close")]
     return ([x["day"] for x in b], [x["close"] for x in b], [x.get("volume") or 0 for x in b],
-            [x.get("high") or x["close"] for x in b], [x.get("low") or x["close"] for x in b])
+            [x.get("high") or x["close"] for x in b], [x.get("low") or x["close"] for x in b],
+            [x.get("open") or x["close"] for x in b])
 
 
 def tech(dates, c, hi, lo, market):
@@ -119,7 +120,22 @@ def tech(dates, c, hi, lo, market):
             "ind": sig["counts"], "ma": sig["ma_counts"]}
 
 
-def stock_file(meta, dates, c, v, hi_s, lo_s, today_by_market):
+def candle_fields(c, op_s, hi_s, lo_s, v):
+    """봉차트용 시가 · 고가 · 저가 · 거래량 — 파일을 작게 적는다(quick-<시장> 브랜치 한 묶음이 jsDelivr 150MB 안에 들어야 한다).
+    ob · hb · lb = 그날 종가 대비 십만분율(정수, 0.001% 단위 — 되읽으면 유효 숫자 5자리까지 원래 값): 시가 = 종가 × (1 + ob / 100000). vs = 거래량 0 ~ 999(가장 많은 날 = 999), vu = 한 칸의 주식 수."""
+    def bp(x, close):
+        try:
+            return int(round((float(x) / float(close) - 1) * 100000)) if close else 0
+        except (TypeError, ValueError, ZeroDivisionError):
+            return 0
+    vv = [float(x or 0) for x in v]
+    vmax = max(vv) if vv else 0
+    vu = vmax / 999 if vmax > 0 else 0
+    return {"ob": [bp(o, x) for o, x in zip(op_s, c)], "hb": [max(0, bp(h, x)) for h, x in zip(hi_s, c)], "lb": [min(0, bp(l, x)) for l, x in zip(lo_s, c)],
+            "vs": [int(round(x / vu)) if vu else 0 for x in vv], "vu": r4(vu)}
+
+
+def stock_file(meta, dates, c, v, hi_s, lo_s, today_by_market, op_s=None):
     last = c[-1]
     hi, lo = max(c[-250:]), min(c[-250:])
     ma = lambda n: sum(c[-n:]) / n if len(c) >= n else None  # noqa: E731
@@ -142,6 +158,8 @@ def stock_file(meta, dates, c, v, hi_s, lo_s, today_by_market):
         "vol": r4(v[-1]), "vol_ratio": round(vr, 2) if vr else None,
         "status": status, "tech": tech(dates, c, hi_s, lo_s, "kr" if meta["m"] == "KR" else "us"),
         "d0": dates[0], "dd": [(datetime.date.fromisoformat(x) - d0).days for x in dates], "px": [r4(x) for x in c],
+        # 봉차트(종목 모아보기 관심 탭 차트 보기) — 시가 · 고가 · 저가 · 거래량, px 와 같은 날짜 순서. 이미 받은 일봉을 줄여 적는다(새 수집 0, candle_fields)
+        **(candle_fields(c, op_s, hi_s, lo_s, v) if op_s else {}),
     }
 
 
@@ -347,8 +365,8 @@ def main():
     for m in metas:
         path = os.path.join(out, m["dir"], m["file"] + ".json")
         if m["sym"] in got:
-            dates, c, v, hi_s, lo_s = got[m["sym"]]
-            f = stock_file(m, dates, c, v, hi_s, lo_s, newest)
+            dates, c, v, hi_s, lo_s, op_s = got[m["sym"]]
+            f = stock_file(m, dates, c, v, hi_s, lo_s, newest, op_s)
             fresh += 1
         elif prev and os.path.exists(os.path.join(prev, m["dir"], m["file"] + ".json")):
             f = json.load(open(os.path.join(prev, m["dir"], m["file"] + ".json"), encoding="utf-8"))

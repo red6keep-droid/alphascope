@@ -46,17 +46,8 @@ CSS = ("<style>[data-sl-panel][hidden]{display:none !important;}"
        ".hm-c:active{filter:brightness(.94);}"
        # 관심 탭 편집 모드 · 검색 팝업 · 알림 — mock_stock_lists.PAGE_CSS · TOAST_CSS 와 같게
        "[data-sl-watch] [data-row-link]{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;}"
-            "[data-sl-editing] [data-sl-watch] [data-sl-rm]{display:inline-block !important;}"
-            "[data-sl-editing] [data-sl-watch] [data-sl-grip]{display:inline-flex !important;}"
-            "[data-sl-editing] [data-sl-watch] [data-sl-price]{display:none !important;}"
-            "[data-sl-editing] [data-sl-watch] [data-row-link]{cursor:default;}"
-            "[data-sl-editing] [data-sl-foot]{visibility:hidden;}"
-            "[data-sl-watch] .sl-drag{background:#F8FAFC;box-shadow:0 4px 14px rgba(15,23,42,.12);position:relative;z-index:2;}"
-            "[data-sl-bar]{display:none;position:fixed;left:0;right:0;bottom:0;z-index:50;gap:10px;padding:10px 16px calc(10px + env(safe-area-inset-bottom));background:#fff;border-top:1px solid #E2E8F0;box-sizing:border-box;}"
-            "[data-sl-editing] [data-sl-bar]{display:flex;}"
             ".sl-bar-btn{flex:1 1 0;height:48px;border-radius:8px;border:1px solid #E2E8F0;background:#fff;color:#6B7280;font:inherit;font-size:16px;line-height:24px;font-weight:400;cursor:pointer;}"
             ".sl-bar-main{border-color:#111;color:#111;font-weight:700;}"
-            "[data-sl-editing] .sl-toast{bottom:calc(84px + env(safe-area-inset-bottom)) !important;}"
             ".sl-pop{position:fixed;left:0;right:0;top:-100px;bottom:-100px;z-index:1000;display:flex;justify-content:center;align-items:center;padding:100px 16px;box-sizing:border-box;background:rgba(15,23,42,.45);}"
             ".sl-pop.sl-top-pop{align-items:flex-start;padding-top:calc(100px + 6vh);}"
             ".sl-pop>div{width:100%;max-width:520px;max-height:min(640px,80vh);display:flex;flex-direction:column;background:#fff;border-radius:12px;overflow:hidden;}"
@@ -145,10 +136,108 @@ def all_links(lists):
     return ALL_CSS + f'<div data-related="1">{"".join(out)}</div>' + hide
 
 
+# 관심 탭 — 그룹 알약 아래 스위치 · 차트 보기(작은 봉차트 · 종목 페이지 봉차트) · 종목 편집 화면 · 그룹 선택 창. stock_lists.js 의 wg-* 와 짝
+WATCH_CSS = """<style>.wg-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0;}
+.wg-cell{display:block;min-width:0;margin:0;padding:8px 6px 4px;overflow:hidden;touch-action:pan-y;-webkit-user-select:none;user-select:none;border:1px solid #E2E8F0;border-radius:8px;box-sizing:border-box;background:#fff;font:inherit;text-align:left;cursor:grab;-webkit-tap-highlight-color:transparent;}
+.wg-ch{display:flex;align-items:flex-start;gap:6px;margin:0 0 4px;}
+.wg-nm{flex:1 1 auto;min-width:0;display:block;}
+.wg-nm b{display:block;font-size:15px;line-height:22px;font-weight:700;color:#111;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.wg-nm>span{display:block;font-size:14px;line-height:20px;}
+.wg-nm .wg-l2{display:flex;align-items:baseline;gap:4px;font-size:13px;line-height:19px;white-space:nowrap;overflow:hidden;}
+.wg-nm .wg-l2 i{flex:none;font-style:normal;color:#6B7280;}
+.wg-nm .wg-l2 .wg-dot{margin:0 2px;}
+.wg-fs{flex:none;display:inline-flex;align-items:center;justify-content:center;width:32px;height:30px;margin:2px 0 0;padding:0;border:1px solid #CAD1DC;border-radius:6px;background:#fff;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;}
+.wg-fs:active{border-color:#111;}
+.wg-cell svg{display:block;}
+.wg-cell [data-th]{display:block;}
+.wg-big{padding:10px 10px 8px !important;touch-action:auto !important;cursor:default !important;}
+.wg-big .wg-ch{align-items:center;margin:0 0 6px;}
+.wg-big .wg-nm{display:block;}
+.wg-big .wg-l1{display:flex;align-items:baseline;gap:8px;}
+.wg-big .wg-l1 b{flex:0 1 auto;min-width:0;font-size:16px;line-height:22px;}
+.wg-big .wg-l1 .wg-pc{flex:none;font-size:15px;line-height:22px;}
+.wg-big .wg-l1 .wg-x1{flex:none;font-size:14px;line-height:22px;color:#111;}
+.wg-lg{flex:none;display:inline-flex;align-items:center;justify-content:center;width:32px;height:32px;margin-right:2px;}
+.wg-lg>*{width:32px !important;height:32px !important;margin:0 !important;line-height:32px !important;font-size:12px !important;vertical-align:0 !important;}
+.wg-big .wg-fs{margin:0;}
+/* 두 칸씩 = 종목 페이지 봉차트에서 그림만 — 머리 줄(현재가 · 일 · 전체 화면) · 거래량 줄 · 시고저종 줄 · 이동평균 범례 · 축 방식 글자는 칸 안에서만 숨김(전체 화면에서는 다 나옴) */
+.wg-big [data-wg-c]>div:not(:has(>canvas)){display:none !important;}
+.wg-big [data-wg-c] canvas~:nth-child(2),.wg-big [data-wg-c] canvas~:nth-child(3),.wg-big [data-wg-c] canvas~:nth-child(5){display:none !important;}
+.wg-big [data-wg-c]{min-height:0 !important;}
+.wg-ch4{position:relative;display:block;}
+.wg-ch4 .wg-fs{position:absolute;right:0;top:0;margin:0;}
+.wg-ch4 .wg-l1{display:flex;align-items:center;gap:5px;padding-right:36px;}
+.wg-ch4 .wg-l1 b{flex:1 1 auto;min-width:0;}
+.wg-ch4 .wg-l2{display:flex;flex-wrap:wrap;align-items:baseline;column-gap:5px;height:19px;padding-right:32px;font-size:13px;line-height:19px;white-space:nowrap;overflow:hidden;}
+.wg-ch4 .wg-l2 .wg-x1{font-size:13px;color:#111;}
+.wg-ch4 .wg-l2,.wg-ch4 .wg-l2 .wg-x1{font-size:12px;}.wg-ch4 .wg-l2{column-gap:4px;}.wg-ch4 .wg-l2 span span{font-size:10px !important;margin-right:1px !important;vertical-align:0 !important;}   /* 네 칸씩 둘째 줄 = 12 · 삼각형 10 — 390 폭에서 1,057,000원까지 들어가게(실제 칸 안쪽 156). 그래도 안 들어가면 현재가만 빠진다 */
+.wg-lg4{width:20px !important;height:20px !important;margin:0 !important;}
+.wg-lg4>*{width:20px !important;height:20px !important;line-height:20px !important;font-size:9px !important;}
+.wg-sw{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 10px;}
+.wg-sw .mkt-tabs{margin:0;}
+.wg-swr{display:flex;align-items:center;gap:8px;}
+.wg-sw .seg svg{display:block;}
+.wg-sw [data-cols]{padding:6px 9px;}
+.wg-pg{display:flex;align-items:center;justify-content:center;gap:14px;height:44px;margin:8px 0 0;}
+.wg-pg span{min-width:56px;font-size:15px;line-height:22px;color:#111;text-align:center;}
+.wg-pg small{position:absolute;left:22px;font-size:13px;line-height:19px;color:#6B7280;}
+.wg-hold{position:absolute;left:-9999px;top:0;width:360px;height:0;overflow:hidden;}
+/* 편집 화면 — 전체 화면, 탭 셋 */
+.wg-ed{position:fixed;left:0;right:0;top:0;bottom:0;z-index:900;display:flex;flex-direction:column;background:#fff;font-size:16px;line-height:24px;color:#111;}
+.wg-eh{flex:none;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 16px 4px;}
+.wg-eh b{font-size:20px;line-height:28px;font-weight:700;}
+.wg-ok{padding:6px 16px;border:1px solid #111;border-radius:8px;background:#fff;font:inherit;font-size:15px;line-height:22px;font-weight:700;color:#111;cursor:pointer;}
+.wg-et{flex:none;display:flex;gap:7px;padding:0 3px;box-shadow:inset 0 -2px 0 #eee;}
+.wg-et button{position:relative;padding:8px 13px;border:0;border-bottom:4px solid transparent;background:none;font:inherit;font-size:18px;line-height:24px;font-weight:700;color:#6B7280;cursor:pointer;white-space:nowrap;}
+.wg-et button[aria-selected="true"]{color:var(--accent,#E53E3E);}
+.wg-et button[aria-selected="true"]::after{content:"";position:absolute;left:5%;right:5%;bottom:-4px;height:4px;background:var(--accent,#E53E3E);}
+.wg-eb{flex:1 1 auto;overflow:auto;padding:14px 16px 24px;-webkit-overflow-scrolling:touch;}
+.wg-eb .seg-row{padding:0;margin:0 0 6px;}
+.wg-top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0;padding:0 0 4px;border-bottom:1px solid #111;}
+.wg-all,.wg-plus{display:inline-flex;align-items:center;margin:0;padding:10px 0;border:0;background:none;font:inherit;font-size:15px;line-height:22px;color:#111;cursor:pointer;-webkit-tap-highlight-color:transparent;}
+.wg-plus{gap:8px;font-size:16px;line-height:24px;font-weight:700;}   /* 목록 끝 `종목 추가`(mock_stock_lists.watch_member) 와 같은 꼴 */
+.wg-ck{flex:none;display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;margin:0 12px 0 0;border:1px solid #CBD5E1;border-radius:6px;box-sizing:border-box;background:#fff;}
+.wg-ck svg{display:none;}
+[data-sel] .wg-ck,[aria-checked="true"]>.wg-ck{border-color:#111;}   /* 고름 = 테두리 1px 진하게 + 굵은 체크, 검은 바탕 X(가이드라인 10절) */
+[data-sel] .wg-ck svg,[aria-checked="true"]>.wg-ck svg{display:block;}
+.wg-er{display:flex;align-items:center;min-height:36px;padding:12px 0;border-bottom:1px solid #E2E8F0;cursor:pointer;-webkit-tap-highlight-color:transparent;}
+.wg-er .wg-gn{flex:1 1 auto;min-width:0;font-size:16px;line-height:24px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.wg-er .wg-gn i{font-style:normal;font-weight:400;font-size:14px;color:#6B7280;margin-left:6px;}
+.wg-er input{flex:1 1 auto;min-width:0;height:40px;box-sizing:border-box;border:1px solid #111;border-radius:8px;padding:0 12px;font:inherit;font-size:16px;color:#111;background:#fff;outline:none;}
+.wg-pen{flex:none;display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;margin:-2px -8px -2px 4px;border:0;background:none;cursor:pointer;-webkit-tap-highlight-color:transparent;}
+.wg-ren{flex:none;margin:0 0 0 8px;padding:5px 11px;border:1px solid #111;border-radius:8px;background:#fff;font:inherit;font-size:14px;line-height:20px;font-weight:700;color:#111;cursor:pointer;white-space:nowrap;}
+.wg-none{margin:24px 0 0;font-size:15px;line-height:22px;color:#6B7280;text-align:center;}
+.wg-bar{flex:none;display:flex;align-items:center;gap:6px;padding:10px 16px calc(10px + env(safe-area-inset-bottom));border-top:1px solid #E2E8F0;background:#F8FAFC;}
+.wg-ib,.wg-tb{flex:none;display:inline-flex;align-items:center;justify-content:center;height:44px;border:1px solid #CBD5E1;border-radius:8px;box-sizing:border-box;background:#fff;font:inherit;font-size:15px;line-height:22px;color:#333;cursor:pointer;white-space:nowrap;-webkit-tap-highlight-color:transparent;}
+.wg-ib{width:44px;padding:0;}
+.wg-tb{padding:0 13px;}
+.wg-sp{flex:1 1 auto;}
+.wg-ib[disabled],.wg-tb[disabled]{opacity:.4;cursor:default;}
+/* 그룹 선택 창 */
+.wg-opt{display:flex;align-items:center;gap:10px;width:100%;margin:0;padding:13px 0;border:0;border-top:1px solid #E2E8F0;background:none;font:inherit;font-size:16px;line-height:24px;color:#111;text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent;}
+.wg-opt:first-child{border-top:0;padding-top:0;}
+.wg-opt b{flex:1 1 auto;min-width:0;font-weight:400;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.wg-opt[aria-checked="true"] b{font-weight:700;}
+.wg-opt .wg-box{flex:none;width:24px;height:24px;border:1px solid #CBD5E1;border-radius:5px;box-sizing:border-box;display:flex;align-items:center;justify-content:center;}
+.wg-opt[aria-checked="true"] .wg-box{border-color:#111;}
+.wg-opt i{flex:none;font-style:normal;font-size:14px;line-height:20px;color:#6B7280;}
+.wg-done{width:100%;margin:16px 0 0;}
+.wg-new{display:flex;gap:8px;margin:0;}
+.wg-new input{flex:1 1 auto;min-width:0;height:44px;box-sizing:border-box;border:1px solid #CBD5E1;border-radius:8px;padding:0 12px;font:inherit;font-size:16px;color:#111;background:#fff;outline:none;}
+.wg-new input:focus{border-color:#111;}
+.wg-new button{flex:none;height:44px;padding:0 16px;border:1px solid #111;border-radius:8px;background:#fff;color:#111;font:inherit;font-size:15px;line-height:22px;font-weight:700;cursor:pointer;}
+.sl-toast{z-index:1200 !important;}   /* 편집 화면(900) · 창(1000) 위 */
+</style>"""
+
+
 def body(local="", links=""):
     js = open(os.path.join(HERE, "stock_lists.js"), encoding="utf-8").read()
     if "</script" in js:
         sys.exit("stock_lists.js 안에 </script — 본문이 끊긴다")
+    # 관심 탭 차트 보기의 두 칸씩 · 전체 화면 = 종목 페이지 봉차트 그대로 — 같은 스크립트를 본문에 같이 싣는다(목록 스크립트보다 먼저)
+    candle = open(os.path.join(EXP, "candle_chart.js"), encoding="utf-8").read()
+    if "</script" in candle:
+        sys.exit("candle_chart.js 안에 </script — 본문이 끊긴다")
     wait = '<p style="font-size:15px;line-height:24px;color:#6B7280;margin:12px 0;padding-left:6px;">불러오는 중…</p>'
     # 탭 해시가 없으면 오늘 움직임 탭으로 — 테마 탭 장치(글 끝에서 돈다)보다 먼저 주소를 고친다
     # 이 나라 관심 종목(브라우저 as-watch)이 있으면 관심 탭(0), 없으면 오늘 움직임(FIRST_TAB) — 기획 9-4 (2026-11-19 관심 종목 적용)
@@ -157,9 +246,9 @@ def body(local="", links=""):
            "try{k=(JSON.parse(localStorage.getItem('as-watch')||'[]')||[]).some(function(x){return x&&x.m===q;});}catch(e){k=false;}"
            f"history.replaceState(null,'',location.pathname+location.search+'#tab-'+(k?0:{FIRST_TAB}));}}catch(e){{}}</script>")
     skel = "".join(f'<h2 data-tab="{name}">{name}</h2><div id="sl-{key}">{wait}</div>' for key, name in TABS)
-    return (pre + CSS + f'<div id="as-lists"{f" data-local={chr(34)}{local}{chr(34)}" if local else ""}></div><div id="sl-day" hidden></div>'
+    return (pre + CSS + WATCH_CSS + f'<div id="as-lists"{f" data-local={chr(34)}{local}{chr(34)}" if local else ""}></div><div id="sl-day" hidden></div>'
             '<span data-lead="1" hidden></span>'   # 테마 탭 장치가 첫 칸의 카드를 머리로 끌어올리지 않게 (목업에서 확인)
-            + skel + links + f"\n<script>\n{js}\n</script>\n")
+            + skel + links + f"\n<script>\n{candle}\n</script>\n<script>\n{js}\n</script>\n")
 
 
 PAGES_URL = "https://alpha-scope.pages.dev/"   # 목록 파일이 이 실행에 없는 나라는 어제 올린 것 (stock_lists.js 가 읽는 곳과 같다)
