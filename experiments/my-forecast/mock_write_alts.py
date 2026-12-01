@@ -105,6 +105,7 @@ CSS = """<style>
 .mfx-right .mf-find input{text-align:right;}
 .mfx-right .mf-find input:focus{text-align:left;}
 .mfx-in .mf-send{margin-top:12px;}
+.mfx-in .mf-send[hidden]{display:none;}
 .mfx-in textarea{min-height:104px;}
 .mfx-row .mfx-card{margin-top:8px;}
 /* D 1걸음 고르기 말풍선 — 내 쪽(오른쪽) 흰 말풍선 안에 칸 */
@@ -231,7 +232,7 @@ if(MODE==='a'){
 if(MODE==='d'){
  var CH=el('div','mfx-chat');ROOT.appendChild(CH);var STEP=1,MAXS=1;
  var POP=document.querySelector('[data-win="mats"]'),PH=POP.querySelector('.mfx-pop-host'),PT=POP.querySelector('.rt-pop-title'),HG=null;
- function shutP(){POP.hidden=true;document.documentElement.style.overflow='';if(HG)attUI(HG,function(){attUI(HG,arguments.callee);});}
+ function shutP(){POP.hidden=true;document.documentElement.style.overflow='';if(HG){if(HG.__re)HG.__re();else attUI(HG,function(){attUI(HG,arguments.callee);});}}
  POP.querySelectorAll('[data-win-close]').forEach(function(x){x.addEventListener('click',shutP);});POP.addEventListener('click',function(e){if(e.target===POP)shutP();});
  function ask(html){var r=el('div','mfx-row'),im=el('img','av');im.src=D.who.q.img;im.alt=D.who.q.name;var c=el('div','col');var b=el('div','mfx-bub');b.innerHTML=html;c.appendChild(b);r.appendChild(im);r.appendChild(c);CH.appendChild(r);return c;}
  function mine(node,n){if(n===1&&STEP===1){var r1=el('div','mfx-row me'),i1=el('img','av');i1.src=D.who.a.img;i1.alt=D.who.a.name;var c1=el('div','col'),b1=el('div','mfx-bub');b1.appendChild(node);c1.appendChild(b1);b1.addEventListener('click',function(){KIND='';NAT='';drawD();});r1.appendChild(i1);r1.appendChild(c1);CH.appendChild(r1);return;}var r=el('div','mfx-row me'),im=el('img','av');im.src=D.who.a.img;im.alt=D.who.a.name;var c=el('div','col'),b=el('div','mfx-bub');b.appendChild(node);c.appendChild(b);
@@ -239,7 +240,7 @@ if(MODE==='d'){
  function inbox(){var d=el('div','mfx-in');CH.appendChild(d);return d;}
  function askMany(list){var r=el('div','mfx-row'),im=el('img','av');im.src=D.who.q.img;im.alt=D.who.q.name;var c=el('div','col');list.forEach(function(h){var b=el('div','mfx-bub');b.innerHTML=h;c.appendChild(b);});r.appendChild(im);r.appendChild(c);CH.appendChild(r);}
  /* 1걸음 고르기 — 내 캐릭터 쪽 말풍선 안에서: 종류(지수 · 업종 · 종목) → 그 안의 대상 */
- var KIND='';
+ var KIND='',FIND='',PICKED=false;   /* FIND = 자료를 찾아볼까요 답(y · n) · PICKED = 자료 고르기 끝 */
  /* 1걸음(12-01 확정) — 내 말풍선 셋 중 하나를 누름 → 그 종류 안에서 대상 */
  var KO={idx:['요즘 시장을 전망','코스피 · 코스닥 · S&P 500 · 나스닥','<b>어느 시장이요?</b>'],ind:['핫한 분야를 전망','반도체 · 2차전지 · 바이오 …','<b>어떤 분야요?</b>'],stk:['내가 관심을 둔 종목을 전망','삼성전자 · 엔비디아 …','<b>어떤 종목이요?</b>']};
  function optBox(){var r=el('div','mfx-row me'),im=el('img','av');im.src=D.who.a.img;im.alt=D.who.a.name;var c=el('div','col');
@@ -284,17 +285,30 @@ if(MODE==='d'){
   mine(document.createTextNode('네, 도와주세요'),0);
   ask('좋아요.<br><b>먼저 무엇을 전망할지 골라 주세요.</b>');
   if(STEP===1&&!KIND){optBox();return;}
-  if(STEP===1){var ko=KO[KIND];mine(document.createTextNode(ko[0]),1);if(natAsk(true))return;ask(ko[2]);pickIn(function(){SIDE={};next(2);});return;}
+  if(STEP===1){var ko=KO[KIND];mine(document.createTextNode(ko[0]),1);if(natAsk(true))return;ask(ko[2]);pickIn(function(){SIDE={};FIND='';PICKED=false;next(2);});return;}
   mine(document.createTextNode(KO[KIND][0]),1.5);natAsk(false);ask(KO[KIND][2]);
   f=frag();if(D.logo[S.t]){var lg=el('span','mfx-logo');lg.innerHTML=D.logo[S.t];f.appendChild(lg);}f.appendChild(el('b','',S.t));f.appendChild(document.createTextNode(josa(S.t,'을','를')+' 전망할게요.'));mine(f,1);
-  /* 2 시나리오 + 근거 */
-  ask(S.t+josa(S.t,'이군요','군요')+'.<br><b>어떤 일이 벌어질 것 같으세요?</b> 생각하신 이야기를 들려주세요.');
-  if(STEP===2){h=inbox();TA.placeholder='생각하는 시나리오를 적어 주십시오';h.appendChild(TA);var hb=el('div','mfx-att');h.appendChild(hb);
-   if(D.m[S.t]){var ab=el('button','mfx-att-btn');ab.type='button';ab.innerHTML='<svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M16.5 9.6l-6.2 6.2a4 4 0 0 1-5.7-5.7l6.6-6.6a2.7 2.7 0 0 1 3.8 3.8l-6.5 6.5a1.3 1.3 0 0 1-1.9-1.9l6-6"/></svg><span>근거 찾기</span>';hb.appendChild(ab);
-    ab.addEventListener('click',function(){PT.textContent=S.t+' 근거 찾기';FS='';CAT=0;cardsUI(PH,function(){});POP.hidden=false;document.documentElement.style.overflow='hidden';});}
-   HG=el('div');h.appendChild(HG);var re=function(){attUI(HG,re);};re();
-   var sb=el('button','mf-send','보내기');sb.type='button';sb.addEventListener('click',function(){if(S.txt.trim()||S.ch.length)next(3);});h.appendChild(sb);return;}
-  f=frag();if(S.txt.trim())f.appendChild(document.createTextNode(S.txt.trim()));var ah=el('div');attUI(ah,function(){});f.appendChild(ah);mine(f,2);
+  /* 2 자료를 찾아볼지 먼저 묻고(12-01 확정) → 이야기 */
+  var hasM=!!D.m[S.t],kun=S.t+josa(S.t,'이군요','군요')+'!<br>';
+  function myRow(node,fn){var r=el('div','mfx-row me'),im=el('img','av');im.src=D.who.a.img;im.alt=D.who.a.name;var c=el('div','col'),b=el('div','mfx-bub');b.appendChild(node);c.appendChild(b);b.addEventListener('click',fn);r.appendChild(im);r.appendChild(c);CH.appendChild(r);}
+  if(hasM){ask(kun+'<b>요즘 '+S.t+'에 있었던 일을 찾아볼까요?</b>');
+   if(STEP===2&&!FIND){var rf=el('div','mfx-row me'),imf=el('img','av');imf.src=D.who.a.img;imf.alt=D.who.a.name;var cf=el('div','col');
+    [['y','네, 찾아 주세요'],['n','괜찮아요, 바로 쓸게요']].forEach(function(o){var b=el('button','mfx-bub',o[1]);b.type='button';b.addEventListener('click',function(){FIND=o[0];PICKED=false;if(o[0]==='n'){S.ch=[];SIDE={};}drawD();window.scrollTo(0,document.body.scrollHeight);});cf.appendChild(b);});
+    rf.appendChild(imf);rf.appendChild(cf);CH.appendChild(rf);return;}
+   myRow(document.createTextNode(FIND==='y'?'네, 찾아 주세요':'괜찮아요, 바로 쓸게요'),function(){FIND='';PICKED=false;STEP=2;drawD();});
+   if(FIND==='y'){ask('찾아 왔어요.<br><b>눈에 띄는 걸 골라 보세요.</b>');
+    if(STEP===2&&!PICKED){h=inbox();var ab=el('button','mfx-att-btn');ab.type='button';ab.innerHTML='<svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M16.5 9.6l-6.2 6.2a4 4 0 0 1-5.7-5.7l6.6-6.6a2.7 2.7 0 0 1 3.8 3.8l-6.5 6.5a1.3 1.3 0 0 1-1.9-1.9l6-6"/></svg><span>찾아 온 자료 보기</span>';h.appendChild(ab);
+     ab.addEventListener('click',function(){PT.textContent=S.t+' 자료';FS='';CAT=0;cardsUI(PH,function(){});POP.hidden=false;document.documentElement.style.overflow='hidden';});
+     HG=el('div');h.appendChild(HG);var ok2=el('button','mf-send','골랐어요');ok2.type='button';h.appendChild(ok2);
+     var re=function(){attUI(HG,re);ok2.hidden=!S.ch.length;};re();HG.__re=re;
+     ok2.addEventListener('click',function(){if(S.ch.length){PICKED=true;drawD();window.scrollTo(0,document.body.scrollHeight);}});return;}
+    f=frag();f.appendChild(document.createTextNode('이게 눈에 띄네요.'));var ah=el('div');attUI(ah,function(){});f.appendChild(ah);myRow(f,function(){PICKED=false;STEP=2;drawD();});
+    ask('좋아요.<br><b>그럼 앞으로 어떤 이야기가 펼쳐질까요?</b>');}
+   else ask('좋아요.<br><b>앞으로 어떤 이야기가 펼쳐질까요?</b>');}
+  else ask(kun+'<b>앞으로 어떤 이야기가 펼쳐질까요?</b>');
+  if(STEP===2){h=inbox();TA.placeholder='생각하는 이야기를 적어 주세요';h.appendChild(TA);HG=null;
+   var sb=el('button','mf-send','보내기');sb.type='button';sb.addEventListener('click',function(){if(S.txt.trim())next(3);});h.appendChild(sb);return;}
+  mine(document.createTextNode(S.txt.trim()),2);
   /* 3 방향 */
   ask('잘 들었어요.<br><b>그래서 '+S.t+josa(S.t,'은','는')+' 어떻게 될 것 같으세요?</b>');
   if(STEP===3){dirUI(inbox(),function(){next(4);});return;}
@@ -307,7 +321,7 @@ if(MODE==='d'){
   /* 5 정리 */
   var c=ask('정리하면 이런 시나리오네요. 지난 10년 기록으로는 <b>10번 중 '+rate()+'번</b> 그랬어요.');var hc=el('div');c.appendChild(hc);card(hc,1);
   h=inbox();h.appendChild(sendBtn());};
- S.txt='메모리 값이 계속 오르고 있어서 다음 실적 발표 전까지는 분위기가 이어질 것 같습니다.';TA.value=S.txt;S.ch=['반도체 업계 메모리 값이 오르고 있습니다'];SIDE[S.ch[0]]='up';KIND='';STEP=1;MAXS=3;S.t='SK하이닉스';drawD();   /* 목업 첫 모습 = 첫 장면에 답한 뒤 고르기 */
+ KIND='';STEP=1;MAXS=1;drawD();   /* 목업 첫 모습 = 첫 장면에 답한 뒤 고르기 */
 }
 /* ── B 한 번에 한 질문 ── */
 if(MODE==='b'){
@@ -438,37 +452,17 @@ def scene_page():
     q2 = ask("SK하이닉스군요!<br><b>앞으로 어떤 이야기가 펼쳐질까요?</b>")
     att_btn = f'<button type="button" class="mfx-att-btn">{clip}<span>근거 찾기</span></button>'
     sent = f'<div class="mfx-row me">{me}<div class="col"><div class="mfx-bub">{txt}</div></div></div>'
-    scenes += [
-        ("시안 A", "둘째 장면 — 대화 안에 쓰기 칸",
-         "질문 아래에 바로 쓰기 칸이 열립니다. 칸 아래 ‘근거 찾기’로 붙이고, 다 쓰면 보내기.",
-         chose + q2 + f'<div class="mfx-in"><div class="mfx-ta">{txt}</div><div class="mfx-att">{att_btn}</div>{att}<button type="button" class="mf-send">보내기</button></div>'),
-        ("시안 B", "둘째 장면 — 메신저처럼 아래 입력 줄",
-         "카톡처럼 화면 맨 아래 입력 줄에 씁니다. 왼쪽 클립 = 근거 찾기, 붙인 근거는 보낸 말풍선 안에 같이 들어갑니다.",
-         chose + q2 + f'<div class="mfx-row me">{me}<div class="col"><div class="mfx-bub">{txt}{att_in}</div></div></div>'
-         + f'<div class="mfx-bar"><button type="button" class="mfx-clip" aria-label="근거 찾기">{clip}</button><div class="mfx-bar-in">생각하는 이야기를 적어 주세요</div><button type="button" class="mfx-go" aria-label="보내기">↑</button></div>'),
-        ("시안 C", "둘째 장면 — 이야기 먼저, 근거는 한 번 더 주고받기",
-         "먼저 이야기만 보냅니다. 받은 쪽이 ‘근거도 붙여 볼까요?’라고 묻고, 내가 근거 찾기를 누르거나 넘어갑니다.",
-         chose + q2 + sent + ask("재밌는 이야기네요!<br><b>그렇게 생각한 근거도 붙여 볼까요?</b>")
-         + f'<div class="mfx-row me">{me}<div class="col"><button type="button" class="mfx-bub is-on"><span class="mfx-ib">{clip}근거 찾기</span></button><button type="button" class="mfx-bub">그냥 넘어갈게요</button></div></div>'
-         + f'<div class="mfx-row me">{me}<div class="col"><div class="mfx-bub">이걸 근거로 할게요.{att_in}</div></div></div>'),
-    ]
     # 자료를 먼저 찾아 줄지 묻는 흐름(12-01) — 근거를 먼저 내밀지 않고, 묻고 나서만 보여 줌
     see_btn = f'<div class="mfx-in"><button type="button" class="mfx-att-btn">{clip}<span>찾아 온 자료 보기</span></button></div>'
     write_box = f'<div class="mfx-in"><div class="mfx-ta">{txt}</div><button type="button" class="mf-send">보내기</button></div>'
     scenes += [
-        ("시안 D", "둘째 장면 — 자료를 찾아볼지 먼저 묻기",
+        ("확정", "둘째 장면 — 자료를 찾아볼지 먼저 묻기",
          "종목을 고르면 바로 ‘찾아볼까요?’라고 묻습니다. 네 = 자료를 골라 붙인 뒤 이야기 쓰기, 아니요 = 바로 이야기 쓰기.",
          chose + ask("SK하이닉스군요!<br><b>요즘 SK하이닉스에 있었던 일을 찾아볼까요?</b>")
          + reply("네, 찾아 주세요", "괜찮아요, 바로 쓸게요", on=0)
          + ask("찾아 왔어요.<br><b>눈에 띄는 걸 골라 보세요.</b>") + see_btn
          + f'<div class="mfx-row me">{me}<div class="col"><div class="mfx-bub">이게 눈에 띄네요.{att_in}</div></div></div>'
          + ask("좋아요.<br><b>그럼 앞으로 어떤 이야기가 펼쳐질까요?</b>") + write_box),
-        ("시안 E", "둘째 장면 — 이야기를 묻되, 자료부터 볼 길도 열어 두기",
-         "질문은 그대로 ‘어떤 이야기가 펼쳐질까요?’. 내 답에서 바로 쓸지, 자료부터 볼지 고릅니다.",
-         chose + q2 + reply("바로 써 볼게요", "자료부터 보여 주세요", on=1)
-         + ask("찾아 왔어요.<br><b>눈에 띄는 걸 골라 보세요.</b>") + see_btn
-         + f'<div class="mfx-row me">{me}<div class="col"><div class="mfx-bub">이게 눈에 띄네요.{att_in}</div></div></div>'
-         + ask("<b>이제 이야기를 들려주세요.</b>") + write_box),
     ]
 
     def out(lst, title, name):
@@ -478,7 +472,7 @@ def scene_page():
         M.frame(title, body, name, back="mock_myfc_list.html")
     # 확정된 것과 고를 시안을 다른 목업으로(12-01: 섞여 있으면 고르기 어렵다)
     out([x for x in scenes if x[0] == "확정"], "전망 글쓰기 — 확정된 장면", "확정된 장면들")
-    out(sorted([x for x in scenes if x[0] != "확정"], key=lambda x: x[0] not in ("시안 D", "시안 E")), "전망 글쓰기 — 둘째 장면 시안", "둘째 장면 시안")
+    # 고를 시안이 생기면: out([시안들], "전망 글쓰기 — ○○ 장면 시안", "○○ 장면 시안")
 
 
 if __name__ == "__main__":
