@@ -103,8 +103,6 @@ ARCHIVE_SEED = [
 # 발행 여부는 블로그 실제 페이지(www.newfact.app 글자 · 피드)와 origin/main 코드로 확인해 옮긴다 — 발행된 기능은 LIVE 로, 대표가 아닌 지난 시안은 표에서 빼 휴지통으로.
 # 11-26 대조: 업계상황 탭 · Newfact 뉴스(글 · 홈 카드 · 사실) · 종목 새 카드 넷 · 회사 소개 안내 줄 · 늦은 날 상자 · 푸터 링크 = 블로그에 있음 → 발행 예정에서 뺌.
 PLAN = [   # (기능 이름, 남은 일 — 한 줄, 파일 패턴 "폴더/파일")
-    ("개인정보처리방침 다시 쓴 초안 (네이버 방침 구성 · 약관 말투, 전망 시나리오 · 가입 동의 반영)", "초안 확인 → 댓글 공개 때 발행 (지금 발행본 · 새 댓글 판은 그대로 둠)", ["site-pages/mock_privacy-v2.html"]),
-    ("이용약관 초안 (가입 동의 화면의 `보기`가 여는 글)", "초안 확인 → 고칠 문장 → 발행은 댓글 공개 때 같이 (글 = site-pages/terms_text.py)", ["site-pages/mock_terms.html"]),
     ("내가 생각한 전망 시나리오 (모아 보기 · 전망을 연 화면 · 적기 · 내 기록 · 라벨 설명 · 가입 동의, 시안 = 맞힌 전망 라벨 문구 · 메뉴 이름 · 다른 전망 영역 모양)", "목업 확인 · 시안 셋 고르기 → 댓글 공개 뒤 코드 (기획 내가-생각한-전망-시나리오-기획.md 0절 · 9절)", ["my-forecast/mock_myfc_*"]),
     ("개성 있는 아이 찾기 게임 — 평범의 범위 · 설정으로 나온 답 · 그림 확인", "기준 설정(80% · 20일 간격)에서 나온 그룹 후보를 여덟 명씩 그림으로 확인 · 길잡이 = 비공개 doc/기획/종목-그래프-패턴-분류-목적.md", ["stock-character/mock_*.html"]),
     ("주식마을 3D (날씨 도시 · 마을 · 행성 시안)", "날씨 도시 판 모델링 · 연출 다듬기(물에 잠김 · 남은 날씨 7가지) → 방향 확정 뒤 휴대폰 발열 줄이기 5가지 · 날씨 기준 정하기 · Blogger 모듈 스크립트 시험 (흰 도시 · 3D 시험 1판은 11-24 사용자 삭제)", ["fantasy-world/mock_city_weather.html", "fantasy-world/mock_village_flat.html", "fantasy-world/mock_village_polish.html", "fantasy-world/mock_village_3d_v2.html"]),
@@ -154,6 +152,7 @@ LIVE = [
     ("주식 제대로 알기", ["course/mock_study_list.html", "course/mock_입문-*.html", "course/mock_착각-*.html"]),   # 목록 + 나온 편 전부 · 입문 12편 발행 11-22
     ("검색", ["site-search/mock_search.html"]),
     ("Newfact 소개 · 안내 페이지 (소개 · 개인정보처리방침 · 문의)", ["site-pages/mock_about.html", "site-pages/mock_privacy.html", "site-pages/mock_contact.html"]),   # 11-27 소개 다시 정리 발행
+    ("이용약관 (/p/terms.html) · 개인정보처리방침 다시 쓴 초안 — 12-01 확정", ["site-pages/mock_terms.html", "site-pages/mock_privacy-v2.html"]),   # 이용약관 발행 공개 3ae62ec5 · 방침 초안은 댓글 공개 때 발행
     ("푸터 · 전체 메뉴 이용약관 링크 — 12-01 확정", ["site-pages/mock_footer_links.html"]),   # 테마 코드 공개 d8c8514f · 테마 붙여넣기 남음
     ("디자인 기준표 (그래프 · 팝업 · 아이콘)", ["design-samples/*"]),
     ("운영 현황 (관리자)", ["ops-dashboard/*"]),
