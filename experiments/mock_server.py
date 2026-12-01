@@ -103,7 +103,6 @@ ARCHIVE_SEED = [
 # 발행 여부는 블로그 실제 페이지(www.newfact.app 글자 · 피드)와 origin/main 코드로 확인해 옮긴다 — 발행된 기능은 LIVE 로, 대표가 아닌 지난 시안은 표에서 빼 휴지통으로.
 # 11-26 대조: 업계상황 탭 · Newfact 뉴스(글 · 홈 카드 · 사실) · 종목 새 카드 넷 · 회사 소개 안내 줄 · 늦은 날 상자 · 푸터 링크 = 블로그에 있음 → 발행 예정에서 뺌.
 PLAN = [   # (기능 이름, 남은 일 — 한 줄, 파일 패턴 "폴더/파일")
-    ("푸터 · 전체 메뉴에 이용약관 링크 추가 (지금 / 추가한 모습)", "확인 → 이용약관 발행하는 날 테마에 같이", ["site-pages/mock_footer_links.html"]),
     ("개인정보처리방침 다시 쓴 초안 (네이버 방침 구성 · 약관 말투, 전망 시나리오 · 가입 동의 반영)", "초안 확인 → 댓글 공개 때 발행 (지금 발행본 · 새 댓글 판은 그대로 둠)", ["site-pages/mock_privacy-v2.html"]),
     ("이용약관 초안 (가입 동의 화면의 `보기`가 여는 글)", "초안 확인 → 고칠 문장 → 발행은 댓글 공개 때 같이 (글 = site-pages/terms_text.py)", ["site-pages/mock_terms.html"]),
     ("내가 생각한 전망 시나리오 (모아 보기 · 전망을 연 화면 · 적기 · 내 기록 · 라벨 설명 · 가입 동의, 시안 = 맞힌 전망 라벨 문구 · 메뉴 이름 · 다른 전망 영역 모양)", "목업 확인 · 시안 셋 고르기 → 댓글 공개 뒤 코드 (기획 내가-생각한-전망-시나리오-기획.md 0절 · 9절)", ["my-forecast/mock_myfc_*"]),
@@ -122,7 +121,7 @@ PLAN = [   # (기능 이름, 남은 일 — 한 줄, 파일 패턴 "폴더/파�
     ("검색 `왜 떨어졌어` · 질문하기", "질문하기 버튼 꺼 둠 — 켤지 사용자 결정", ["site-search/mock_why_demo*"]),
     ("운영 현황 `댓글` 탭 (가려진 글 · 확인할 신고 — 되살리기 · 지우기 · 제재 · 가리기 · 문제없음)", "목업 확인 → 운영 현황 Worker 가 열 때마다 새 댓글 서버를 읽어 채움 · 버튼 = Worker 가 운영 키로 (기획 댓글-토론방-기획.md 0-0절)", ["ops-dashboard/mock_ops_board.html"]),
     ("운영 현황 `회원` 탭 (별명으로 찾기 · 조치가 필요한 회원 · 회원 한 명 — 상태 · 글 · 신고 · 제재 걸기 · 풀기)", "목업 확인(첫째 = 실제 운영 현황 페이지에 끼운 미리보기 · 이 PC 에만) → 운영 현황 Worker 가 열 때마다 댓글 서버 회원 표를 읽어 채움 (기획 댓글-토론방-기획.md 0-0절)", ["ops-dashboard/mock_ops_preview.html", "ops-dashboard/mock_ops_members.html"]),
-    ("댓글 실제 화면 시험 (board.js 읽기 — 글 끝 카드 · 댓글 보기 · 글 화면, 실제 자료 · 시험 자료)", "목업과 나란히 확인 → 로그인 · 쓰기 붙이기 → 테마에 불러오는 줄", ["comments-board/board_test.html"]),
+    ("댓글 실제 화면 시험 (board.js — 글 끝 카드 · 댓글 보기 · 글 화면 · 쓰기 · 프로필, 실제 자료 · 가짜 API)", "12-01 확정 — 디자인은 댓글 보기 화면 묶음 기준, 이 시험 페이지는 board.js 고칠 때 확인용으로 둠 → 테마에 불러오는 줄", ["comments-board/board_test.html"], "확정"),
     ("개인정보처리방침 — 새 댓글 판 · 문의 페이지 (Cloudflare 저장 · 별명 · 좋아요 · 신고 · 제재 기록 · 탈퇴 · 관심 종목)", "목업 확인 → 지울 때 고치기 전 내용도 지우기(답 대기) · 제재 기록은 운영하는 동안 보관(11-30 확정) → 모두에게 여는 날 PRIVACY_BOARD = True 로 발행 (기획 댓글-토론방-기획.md 남은 일)", ["site-pages/mock_privacy-board.html", "site-pages/mock_contact.html"]),
 ]
 PLAN_NOMOCK = [   # 목업 파일이 이 PC 에 없는 발행 예정 기능 — 줄만 보인다
@@ -155,6 +154,7 @@ LIVE = [
     ("주식 제대로 알기", ["course/mock_study_list.html", "course/mock_입문-*.html", "course/mock_착각-*.html"]),   # 목록 + 나온 편 전부 · 입문 12편 발행 11-22
     ("검색", ["site-search/mock_search.html"]),
     ("Newfact 소개 · 안내 페이지 (소개 · 개인정보처리방침 · 문의)", ["site-pages/mock_about.html", "site-pages/mock_privacy.html", "site-pages/mock_contact.html"]),   # 11-27 소개 다시 정리 발행
+    ("푸터 · 전체 메뉴 이용약관 링크 — 12-01 확정", ["site-pages/mock_footer_links.html"]),   # 테마 코드 공개 d8c8514f · 테마 붙여넣기 남음
     ("디자인 기준표 (그래프 · 팝업 · 아이콘)", ["design-samples/*"]),
     ("운영 현황 (관리자)", ["ops-dashboard/*"]),
 ]
