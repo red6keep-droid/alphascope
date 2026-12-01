@@ -17,7 +17,7 @@ SECRET = [
     ("GitHub 토큰", r"\b(?:ghp|gho|ghu|ghs|ghr)_[0-9A-Za-z]{30,}|\bgithub_pat_[0-9A-Za-z_]{40,}"),
     ("Groq 키", r"\bgsk_[0-9A-Za-z]{30,}"),
     ("NVIDIA 키", r"\bnvapi-[0-9A-Za-z_\-]{30,}"),
-    ("Anthropic · OpenAI 키", r"\bsk-(?:ant-)?[0-9A-Za-z_\-]{30,}"),
+    ("Anthropic · OpenAI 키", r"(?<!/)\bsk-(?:ant-)?[0-9A-Za-z_\-]{30,}"),   # 주소 속 종목 이름(/p/sk-hynix-…)은 키가 아님 (12-01)
     ("Slack 토큰 · 웹훅", r"\bxox[abprs]-[0-9A-Za-z\-]{10,}|hooks\.slack\.com/services/[0-9A-Za-z/]+"),
     ("AWS 키", r"\bAKIA[0-9A-Z]{16}\b"),
     ("개인 키", r"-----BEGIN [A-Z ]*PRIVATE KEY-----"),
