@@ -301,16 +301,16 @@ if(MODE==='d'){
   /* 2 자료를 찾아볼지 먼저 묻고(12-01 확정) → 이야기 */
   var hasM=!!D.m[S.t],kun=S.t+josa(S.t,'이군요','군요')+'!<br>';
   function myRow(node,fn){var r=el('div','mfx-row me'),im=el('img','av');im.src=D.who.a.img;im.alt=D.who.a.name;var c=el('div','col'),b=el('div','mfx-bub');b.appendChild(node);c.appendChild(b);b.addEventListener('click',fn);r.appendChild(im);r.appendChild(c);CH.appendChild(r);}
-  var FL={up:'<span class="mfx-up">▲ 상승</span> 자료를 찾아 주세요',dn:'<span class="mfx-dn">▼ 하락</span> 자료를 찾아 주세요',n:'괜찮아요, 바로 정할게요'};
+  var FL={up:'<span class="mfx-up">▲</span> 오를 만한 이유를 찾아 주세요',dn:'<span class="mfx-dn">▼</span> 내릴 만한 이유를 찾아 주세요',n:'괜찮아요, 바로 정할게요'},WHYW={up:'오를 만한 이유',dn:'내릴 만한 이유'};   /* 12-01 확정 — 이 장면은 상승 · 하락 자료 대신 풀어 쓴 말 */
   function htm(h){var sp=el('span');sp.innerHTML=h;return sp;}
   if(hasM){ask(S.t+'에 관심이 많으셨군요!<br><b>제가 관련 자료를 찾아볼까요?</b>');
    if(STEP===2&&!FIND){var rf=el('div','mfx-row me'),imf=el('img','av');imf.src=D.who.a.img;imf.alt=D.who.a.name;var cf=el('div','col');
     ['up','dn','n'].forEach(function(k){var b=el('button','mfx-bub');b.innerHTML=FL[k];b.type='button';b.addEventListener('click',function(){FIND=k;PICKED=false;S.ch=[];SIDE={};if(k==='n')next(3);else{drawD();window.scrollTo(0,document.body.scrollHeight);}});cf.appendChild(b);});
     rf.appendChild(imf);rf.appendChild(cf);CH.appendChild(rf);return;}
    myRow(htm(FL[FIND]),function(){FIND='';PICKED=false;STEP=2;drawD();});
-   if(FIND!=='n'){ask((FIND==='up'?'<span class="mfx-up">상승</span>':'<span class="mfx-dn">하락</span>')+' 쪽 자료를 찾아 왔어요.<br><b>눈에 띄는 걸 골라 보세요.</b>');
-    if(STEP===2&&!PICKED){h=inbox();var ab=el('button','mfx-att-btn');ab.type='button';ab.innerHTML='<svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M16.5 9.6l-6.2 6.2a4 4 0 0 1-5.7-5.7l6.6-6.6a2.7 2.7 0 0 1 3.8 3.8l-6.5 6.5a1.3 1.3 0 0 1-1.9-1.9l6-6"/></svg><span>찾아 온 자료 보기</span>';h.appendChild(ab);
-     ab.addEventListener('click',function(){PT.textContent=S.t+(FIND==='up'?' 상승':' 하락')+' 자료';FS=FIND;window.__lockSide=true;CAT=0;cardsUI(PH,function(){});POP.hidden=false;document.documentElement.style.overflow='hidden';});
+   if(FIND!=='n'){ask(WHYW[FIND]+'를 찾아 왔어요.<br><b>눈에 띄는 걸 골라 보세요.</b>');
+    if(STEP===2&&!PICKED){h=inbox();var ab=el('button','mfx-att-btn');ab.type='button';ab.innerHTML='<svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M16.5 9.6l-6.2 6.2a4 4 0 0 1-5.7-5.7l6.6-6.6a2.7 2.7 0 0 1 3.8 3.8l-6.5 6.5a1.3 1.3 0 0 1-1.9-1.9l6-6"/></svg><span>찾아 온 이유 보기</span>';h.appendChild(ab);
+     ab.addEventListener('click',function(){PT.textContent=S.t+' '+WHYW[FIND];FS=FIND;window.__lockSide=true;CAT=0;cardsUI(PH,function(){});POP.hidden=false;document.documentElement.style.overflow='hidden';});
      HG=el('div');h.appendChild(HG);var ok2=el('button','mf-send','골랐어요');ok2.type='button';h.appendChild(ok2);
      var re=function(){attUI(HG,re);ok2.hidden=!S.ch.length;};re();HG.__re=re;
      ok2.addEventListener('click',function(){if(S.ch.length){PICKED=true;next(3);}});return;}
@@ -320,7 +320,7 @@ if(MODE==='d'){
   /* 3 방향(12-01 확정) — 자료 쪽을 골랐으면 그쪽으로 짐작해 확인, 바로 썼으면 둘 중에 고르기. 답은 내 말풍선 */
   var DL={up:'<span class="mfx-up">▲ 상승</span>할 것 같아요',dn:'<span class="mfx-dn">▼ 하락</span>할 것 같아요'};
   var guess=(hasM&&(FIND==='up'||FIND==='dn'))?FIND:'',other=guess==='up'?'dn':'up';
-  if(guess)ask((guess==='up'?'<span class="mfx-up">상승</span>':'<span class="mfx-dn">하락</span>')+' 쪽 자료를 고르셨네요.<br><b>'+S.t+josa(S.t,'이','가')+' '+(guess==='up'?'상승':'하락')+'할 것 같으신 거죠?</b>');
+  if(guess)ask(WHYW[guess]+'를 고르셨네요.<br><b>'+S.t+josa(S.t,'이','가')+' '+(guess==='up'?'상승':'하락')+'할 것 같으신 거죠?</b>');
   else ask((hasM?'좋아요.<br>':kun)+'<b>'+S.t+josa(S.t,'은','는')+' 어떻게 될 것 같으세요?</b>');
   var opts=guess?[[guess,'네, '+DL[guess]],[other,'아니요, '+DL[other]]]:[['up',DL.up],['dn',DL.dn]];
   if(STEP===3){var r3=el('div','mfx-row me'),i3=el('img','av');i3.src=D.who.a.img;i3.alt=D.who.a.name;var c3=el('div','col');
@@ -513,16 +513,16 @@ def scene_page():
     att_btn = f'<button type="button" class="mfx-att-btn">{clip}<span>근거 찾기</span></button>'
     sent = f'<div class="mfx-row me">{me}<div class="col"><div class="mfx-bub">{txt}</div></div></div>'
     # 자료를 먼저 찾아 줄지 묻는 흐름(12-01) — 근거를 먼저 내밀지 않고, 묻고 나서만 보여 줌
-    see_btn = f'<div class="mfx-in"><button type="button" class="mfx-att-btn">{clip}<span>찾아 온 자료 보기</span></button></div>'
+    see_btn = f'<div class="mfx-in"><button type="button" class="mfx-att-btn">{clip}<span>찾아 온 이유 보기</span></button></div>'
     write_box = f'<div class="mfx-in"><div class="mfx-ta">{txt}</div><button type="button" class="mf-send">보내기</button></div>'
     picked = f'<div class="mfx-row me">{me}<div class="col"><div class="mfx-bub">이게 눈에 띄네요.{att_in}</div></div></div>'
     my_n = f'<div class="mfx-row me">{me}<div class="col"><div class="mfx-bub">괜찮아요, 바로 정할게요</div></div></div>'
     scenes += [
-        ("확정", "둘째 장면 — 상승 자료 · 하락 자료 중에 찾기",
-         "대상을 고르면 관련 자료를 찾아볼지 묻고, 내 말풍선에서 상승 자료 · 하락 자료 · 바로 정하기를 고릅니다. 고른 쪽 자료만 창에 나옵니다.",
+        ("확정", "둘째 장면 — 오를 만한 이유 · 내릴 만한 이유 중에 찾기",
+         "대상을 고르면 관련 자료를 찾아볼지 묻고, 내 말풍선에서 오를 만한 이유 · 내릴 만한 이유 · 바로 정하기를 고릅니다. 고른 쪽만 창에 나옵니다.",
          chose + ask("SK하이닉스에 관심이 많으셨군요!<br><b>제가 관련 자료를 찾아볼까요?</b>")
-         + reply('<span class="mfx-up">▲ 상승</span> 자료를 찾아 주세요', '<span class="mfx-dn">▼ 하락</span> 자료를 찾아 주세요', "괜찮아요, 바로 정할게요", on=0)
-         + ask('<span class="mfx-up">상승</span> 쪽 자료를 찾아 왔어요.<br><b>눈에 띄는 걸 골라 보세요.</b>') + see_btn + picked),
+         + reply('<span class="mfx-up">▲</span> 오를 만한 이유를 찾아 주세요', '<span class="mfx-dn">▼</span> 내릴 만한 이유를 찾아 주세요', "괜찮아요, 바로 정할게요", on=0)
+         + ask('오를 만한 이유를 찾아 왔어요.<br><b>눈에 띄는 걸 골라 보세요.</b>') + see_btn + picked),
     ]
 
     def out(lst, title, name):
@@ -537,8 +537,8 @@ def scene_page():
     dn_b = '<span class="mfx-dn">▼ 하락</span>할 것 같아요'
     scenes += [
         ("확정", "셋째 장면 — 자료 쪽을 골랐을 때: 짐작해 확인",
-         "상승 자료(또는 하락 자료)를 골라 붙였으면 그쪽으로 짐작해 묻고, 내 말풍선으로 네 · 아니요를 답합니다.",
-         picked + ask('<span class="mfx-up">상승</span> 쪽 자료를 고르셨네요.<br><b>SK하이닉스가 상승할 것 같으신 거죠?</b>')
+         "오를 만한 이유(또는 내릴 만한 이유)를 골라 붙였으면 그쪽으로 짐작해 묻고, 내 말풍선으로 네 · 아니요를 답합니다.",
+         picked + ask('오를 만한 이유를 고르셨네요.<br><b>SK하이닉스가 상승할 것 같으신 거죠?</b>')
          + f'<div class="mfx-row me">{me}<div class="col"><button type="button" class="mfx-bub is-on">네, {up_b}</button><button type="button" class="mfx-bub">아니요, {dn_b}</button></div></div>'),
         ("확정", "셋째 장면 — 바로 정할게요를 골랐을 때: 둘 중에 고르기",
          "자료를 안 본 사람에게는 짐작하지 않고 묻습니다. 내 말풍선 둘 중에서 고릅니다.",
@@ -620,7 +620,7 @@ def scene_page():
                  U + '해피엔딩 쪽 이야기를 찾아 주세요', Dn + '새드엔딩 쪽 이야기를 찾아 주세요',
                  '새드엔딩 쪽 이야기를 찾아 왔어요.<br><b>눈에 띄는 걸 골라 보세요.</b>'),
     ]
-    out(alts_f, "전망 글쓰기 — 자료 찾기 말 시안", "자료 찾기 말 시안")
+    # 12-01 시안 C(오를 만한 이유 · 내릴 만한 이유) 확정 — 시안 목업은 휴지통
 
 
 if __name__ == "__main__":
