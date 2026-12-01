@@ -3491,5 +3491,276 @@
   "model": "gemini-3.5-flash-lite",
   "at": "2026-12-01T04:13:09.520758+00:00",
   "n_src": 900
+ },
+ "5c3d25a8ed06": {
+  "lines": [
+   "와인과 란제리 등을 포함한 대형 어드벤트 캘린더 판매 호조",
+   "스왈로브스키의 1400달러짜리 크리스탈 어드벤트 캘린더 출시"
+  ],
+  "tags": [
+   {
+    "scope": "sector",
+    "tickers": [],
+    "sector": "XLY",
+    "issue": "EARNINGS",
+    "dir": "positive",
+    "stage": "done"
+   },
+   {
+    "scope": "sector",
+    "tickers": [],
+    "sector": "XLY",
+    "issue": "CORP_EVENT",
+    "dir": "positive",
+    "stage": "done"
+   }
+  ],
+  "model": "gemini-3.5-flash-lite",
+  "at": "2026-12-01T12:46:22.275015+00:00",
+  "n_src": 900
+ },
+ "e36721b6314f": {
+  "lines": [
+   "삭소뱅크의 2027년도 이색 전망 발표"
+  ],
+  "tags": [
+   {
+    "scope": "market",
+    "tickers": [],
+    "sector": null,
+    "issue": "OTHER",
+    "dir": "neutral",
+    "stage": "done"
+   }
+  ],
+  "model": "gemini-3.5-flash-lite",
+  "at": "2026-12-01T12:46:22.275015+00:00",
+  "n_src": 900
+ },
+ "c41db6b5722f": {
+  "lines": [
+   "11월 유로존 인플레이션 3.7%로 하락",
+   "올해 기준금리 2.5%로 인상",
+   "11월 에너지 가격 상승률 18.1% 기록"
+  ],
+  "tags": [
+   {
+    "scope": "market",
+    "tickers": [],
+    "sector": null,
+    "issue": "INFLATION",
+    "dir": "positive",
+    "stage": "done"
+   },
+   {
+    "scope": "market",
+    "tickers": [],
+    "sector": null,
+    "issue": "RATES_FED",
+    "dir": "negative",
+    "stage": "done"
+   },
+   {
+    "scope": "market",
+    "tickers": [],
+    "sector": null,
+    "issue": "OIL_ENERGY",
+    "dir": "negative",
+    "stage": "done"
+   }
+  ],
+  "model": "gemini-3.5-flash-lite",
+  "at": "2026-12-01T12:46:22.275015+00:00",
+  "n_src": 900
+ },
+ "7e02625ed99f": {
+  "lines": [
+   "에스토니아의 러시아 국경 도로 폐쇄",
+   "폐쇄 기간 6개월 설정",
+   "러시아 외무부의 정치외교적 보복 예고"
+  ],
+  "tags": [
+   {
+    "scope": "sector",
+    "tickers": [],
+    "sector": "XLB",
+    "issue": "GEOPOLITICS",
+    "dir": "negative",
+    "stage": "done"
+   },
+   {
+    "scope": "sector",
+    "tickers": [],
+    "sector": "XLB",
+    "issue": "GEOPOLITICS",
+    "dir": "neutral",
+    "stage": "done"
+   },
+   {
+    "scope": "sector",
+    "tickers": [],
+    "sector": "XLB",
+    "issue": "GEOPOLITICS",
+    "dir": "negative",
+    "stage": "talk"
+   }
+  ],
+  "model": "gemini-3.5-flash-lite",
+  "at": "2026-12-01T12:46:23.796185+00:00",
+  "n_src": 900
+ },
+ "7b6331c3702f": {
+  "lines": [
+   "엔비디아 CEO 젠슨 황의 미 의회 비공개 청문회 출석 예정",
+   "상원 은행위원회 공개 청문회 목요일 개최 예정"
+  ],
+  "tags": [
+   {
+    "scope": "stock",
+    "tickers": [
+     "NVDA"
+    ],
+    "sector": "SMH",
+    "issue": "REGULATION",
+    "dir": "uncertain",
+    "stage": "talk"
+   },
+   {
+    "scope": "stock",
+    "tickers": [
+     "NVDA"
+    ],
+    "sector": "SMH",
+    "issue": "REGULATION",
+    "dir": "uncertain",
+    "stage": "talk"
+   }
+  ],
+  "model": "gemini-3.5-flash-lite",
+  "at": "2026-12-01T12:46:23.796185+00:00",
+  "n_src": 900
+ },
+ "57c73dda2d29": {
+  "lines": [
+   "엔비디아의 신규 오픈웨이트 인공지능 모델 네모트론 4 발표"
+  ],
+  "tags": [
+   {
+    "scope": "stock",
+    "tickers": [
+     "NVDA"
+    ],
+    "sector": "SMH",
+    "issue": "AI_CAPEX",
+    "dir": "positive",
+    "stage": "done"
+   }
+  ],
+  "model": "gemini-3.5-flash-lite",
+  "at": "2026-12-01T12:46:23.796185+00:00",
+  "n_src": 900
+ },
+ "b0d9205a832e": {
+  "lines": [
+   "타타선스 이사회 상장 계획 승인"
+  ],
+  "tags": [
+   {
+    "scope": "sector",
+    "tickers": [],
+    "sector": "XLF",
+    "issue": "CORP_EVENT",
+    "dir": "positive",
+    "stage": "done"
+   }
+  ],
+  "model": "gemini-3.5-flash-lite",
+  "at": "2026-12-01T12:46:24.970071+00:00",
+  "n_src": 900
+ },
+ "f55ed90e88b9": {
+  "lines": [
+   "앤트로픽 클로드 활용 양자암호 표준 취약점 발견"
+  ],
+  "tags": [
+   {
+    "scope": "sector",
+    "tickers": [],
+    "sector": "XLK",
+    "issue": "REGULATION",
+    "dir": "negative",
+    "stage": "done"
+   }
+  ],
+  "model": "gemini-3.5-flash-lite",
+  "at": "2026-12-01T12:46:24.970071+00:00",
+  "n_src": 900
+ },
+ "ef792c179ca8": {
+  "lines": [
+   "한국 11월 수출 1216억 달러 기록",
+   "반도체 출하량 264.9% 급증"
+  ],
+  "tags": [
+   {
+    "scope": "market",
+    "tickers": [],
+    "sector": null,
+    "issue": "GROWTH_JOBS",
+    "dir": "positive",
+    "stage": "done"
+   },
+   {
+    "scope": "sector",
+    "tickers": [],
+    "sector": "SMH",
+    "issue": "GROWTH_JOBS",
+    "dir": "positive",
+    "stage": "done"
+   }
+  ],
+  "model": "gemini-3.5-flash-lite",
+  "at": "2026-12-01T12:46:24.970071+00:00",
+  "n_src": 900
+ },
+ "4fb030aa537e": {
+  "lines": [
+   "샤오펑 자체 개발 튜링 칩의 판매 차량 탑재",
+   "샤오펑의 외부 파트너 대상 자율주행 시스템 개방"
+  ],
+  "tags": [
+   {
+    "scope": "sector",
+    "tickers": [],
+    "sector": "XLY",
+    "issue": "CORP_EVENT",
+    "dir": "positive",
+    "stage": "done"
+   },
+   {
+    "scope": "sector",
+    "tickers": [],
+    "sector": "XLY",
+    "issue": "CORP_EVENT",
+    "dir": "positive",
+    "stage": "done"
+   }
+  ],
+  "model": "gemini-3.5-flash-lite",
+  "at": "2026-12-01T12:46:26.164015+00:00",
+  "n_src": 900
+ },
+ "779380296787": {
+  "lines": [
+   "네트워크 라우터 비호환성으로 인한 미국 항공 교통 마비 발생",
+   "엘쓰리해리스 테크놀로지스의 재발 방지 대책 마련"
+  ],
+  "tags": [
+   null,
+   null
+  ],
+  "model": "gemini-3.5-flash-lite",
+  "at": "2026-12-01T12:46:26.164015+00:00",
+  "n_src": 900
  }
 }

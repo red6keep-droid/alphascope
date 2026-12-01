@@ -1,104 +1,89 @@
 {
-  "updated_at": "2026-12-01 04:13:09 UTC",
+  "updated_at": "2026-12-01 12:46:26 UTC",
   "items": [
     {
-      "title": "Iran-backed Houthis fire cruise missiles toward Riyadh, Saudi-led coalition says, as fighting escalates",
+      "title": "Advent calendars are bigger than ever — now that they contain wine, tinned fish and lingerie",
       "source": "CNBC",
-      "link": "https://www.cnbc.com/2026/12/01/iran-trump-war-hormuz-oil-.html",
-      "published": "2026-12-01 04:06:48",
-      "title_ko": "이란 지원 후티, 사우디 연합군을 향해 순항 미사일 발사",
-      "summary_ko": "예멘 후티 반군, 사우디 리야드 향해 순항미사일 2발 및 드론 발사",
+      "link": "https://www.cnbc.com/2026/12/01/advent-calendars-retail-sales-trend.html",
+      "published": "2026-12-01 12:01:01",
+      "title_ko": "어드벤트 캘린더가 사상 최대 규모로 커졌다",
+      "summary_ko": "식품, 완구, 뷰티 부문에서 어드벤트 캘린더 인기를 견인",
       "lines": [
-        "예멘 후티 반군, 사우디 리야드 향해 순항미사일 2발 및 드론 발사",
-        "사우디 연합군, 후티 발사체 요격 및 격추 발표",
-        "미국 이스라엘 대 이란 전쟁으로 걸프 국가 분쟁 확대 및 에너지 공급 차질"
+        "와인과 란제리 등을 포함한 대형 어드벤트 캘린더 판매 호조",
+        "스왈로브스키의 1400달러짜리 크리스탈 어드벤트 캘린더 출시"
       ]
     },
     {
-      "title": "China restricts exports of humanoid robots — and underlying tech",
+      "title": "S&P 500 bear market, AI defeats inflation? A fund manager's most 'outrageous' 2027 predictions",
+      "title_ko": "S&P 500 약세장, AI가 인플레이션을 이길까? 펀드 매니저의 가장 '터무니없는' 2027년 전망",
+      "summary_ko": "앤트로픽, 암호화 표준이 취약하지만 즉각적인 위협은 되지 않는다고 밝혀",
       "source": "CNBC",
-      "link": "https://www.cnbc.com/2026/12/01/china-humanoid-robot-export-controls.html",
-      "published": "2026-12-01 02:56:04",
-      "title_ko": "중국, 인간형 로봇 및 핵심 기술 수출 제한",
-      "summary_ko": "중국, 12월 29일부터 대형 휴머노이드 로봇 및 핵심 기술 수출 제한 시행 예정",
+      "link": "https://www.cnbc.com/2026/12/01/saxo-outrageous-2027-predictions.html",
+      "published": "2026-12-01 11:53:11",
+      "tag": "그 밖",
+      "bundle": 2,
       "lines": [
-        "중국, 12월 29일부터 대형 휴머노이드 로봇 및 핵심 기술 수출 제한 시행 예정",
-        "중국 상무부, 국가 안보 우려를 이유로 민군 겸용 기술 해외 유출 방지 조치 발표"
+        "S&P 500 약세장, AI가 인플레이션을 이길까? 펀드 매니저의 가장 '터무니없는' 2027년 전망",
+        "앤트로픽, 암호화 표준이 취약하지만 즉각적인 위협은 되지 않는다고 밝혀"
       ]
     },
     {
-      "title": "Nvidia names new compliance chief role reporting to Jensen Huang",
+      "title": "Euro zone inflation eases from three-year high — but rate hike still looms",
       "source": "CNBC",
-      "link": "https://www.cnbc.com/2026/12/01/nvidia-jensen-huang-new-compliance-chief.html",
-      "published": "2026-12-01 02:39:40",
-      "title_ko": "엔비디아, CEO에게 직접 보고하는 신규 컴플라이언스 책임자 임명",
-      "summary_ko": "엔비디아, 제인슨 황 CEO 직속 컴플라이언스 책임자 신설 및 외부 후보 검토",
+      "link": "https://www.cnbc.com/2026/12/01/euro-zone-inflation-interest-rates.html",
+      "published": "2026-12-01 11:23:18",
+      "title_ko": "유로존 물가 상승률 3년 최고치에서 완화, 그러나 금리 인상 여전히 대두",
+      "summary_ko": "유럽은 이란 전쟁 및 지속되는 러시아-우크라이나 전쟁과 연관된 에너지 가격 충격으로 타격을 입음",
       "lines": [
-        "엔비디아, 제인슨 황 CEO 직속 컴플라이언스 책임자 신설 및 외부 후보 검토",
-        "신규 컴플라이언스 책임자, 수출 통제 및 무역 준수 업무 총괄 예정"
+        "11월 유로존 인플레이션 3.7%로 하락",
+        "올해 기준금리 2.5%로 인상",
+        "11월 에너지 가격 상승률 18.1% 기록"
       ]
     },
     {
-      "title": "China tightens grip on outbound investment as firms grow more cautious of going abroad",
+      "title": "NATO member Estonia closes road border with Russia, says other countries may follow",
       "source": "CNBC",
-      "link": "https://www.cnbc.com/2026/12/01/china-investment-trump-nvidia-business-risks-.html",
-      "published": "2026-12-01 01:12:25",
-      "title_ko": "중국, 해외 투자 규제 강화… 기업들 해외 진출 주의",
-      "summary_ko": "중국의 해외 투자 규제 강화 시행",
+      "link": "https://www.cnbc.com/2026/12/01/estonia-russia-border-ukraine-war-nato.html",
+      "published": "2026-12-01 11:08:58",
+      "title_ko": "나토 회원국 에스토니아, 러시아와의 도로 국경 폐쇄 및 다른 국가들도 동참할 수 있다고 밝혀",
+      "summary_ko": "크리스텐 미할 에스토니아 총리는 국경이 곧 재개될 가능성이 낮다고 보며 다른 국가들도 에스토니아의 선례를 따를 수 있다고 시사",
       "lines": [
-        "중국의 해외 투자 규제 강화 시행",
-        "3억 달러 기준 폐지 및 사전 보고 의무화"
+        "에스토니아의 러시아 국경 도로 폐쇄",
+        "폐쇄 기간 6개월 설정",
+        "러시아 외무부의 정치외교적 보복 예고"
       ]
     },
     {
-      "title": "Amazon unveils AI-powered word processor, spreadsheet apps to challenge Microsoft",
+      "title": "Jensen Huang faces a tightrope walk before Congress amid spy scandal",
       "source": "CNBC",
-      "link": "https://www.cnbc.com/2026/11/30/aws-quick-docs-sheets-slides-microsoft.html",
-      "published": "2026-11-30 23:39:36",
-      "title_ko": "아마존, 마이크로소프트에 맞설 AI 기반 워드프로세서 및 스프레드시트 앱 공개",
-      "summary_ko": "마이크로소프트의 애저가 아마존 웹 서비스의 입지를 위협하는 가운데 아마존이 마이크로소프트의 워드, 엑셀, 파워포인트 대항마를 발표",
+      "link": "https://www.cnbc.com/2026/12/01/jensen-huang-congress-nvidia-china.html",
+      "published": "2026-12-01 11:00:01",
+      "title_ko": "스파이 스캔들 속 의회 앞의 험난한 길에 직면한 젠슨 황",
+      "summary_ko": "입법자들은 엔비디아 CEO의 스캔들이 미국의 국가 안보와 인공지능 주도권을 위협했을 수 있다고 우려",
       "lines": [
-        "아마존의 오피스 대체용 AI 애플리케이션 공개",
-        "마이크로소프트 애저 매출의 아마존 웹서비스 대비 약 72% 기록"
+        "엔비디아 CEO 젠슨 황의 미 의회 비공개 청문회 출석 예정",
+        "상원 은행위원회 공개 청문회 목요일 개최 예정"
       ]
     },
     {
-      "title": "Jim Cramer says Anthropic's stock rebound 'changes everything' for the market",
+      "title": "Nvidia announces Nemotron 4 with open model champion Huang back at the helm",
+      "title_ko": "엔비디아, 오픈 모델 챔피언 젠슨 황 복귀와 함께 네모트론 4 발표",
+      "summary_ko": "재규어 소유주 타타 손스 이사회, IPO 계획 지지하며 대주주와 마찰 야기",
       "source": "CNBC",
-      "link": "https://www.cnbc.com/2026/11/30/jim-cramer-anthropic-stock-rebound-ai-market.html",
-      "published": "2026-11-30 23:27:29",
-      "title_ko": "짐 크레이머, 앤트로픽 주가 반등이 시장을 ‘모두 바꾼다’고 언급",
-      "summary_ko": "앤트로픽 주가 16% 상승",
+      "link": "https://www.cnbc.com/2026/12/01/nvidia-nemotron-4-open-models.html",
+      "published": "2026-12-01 10:00:01",
+      "tag": "기업 사건",
+      "bundle": 2,
       "lines": [
-        "앤트로픽 주가 16% 상승",
-        "앤트로픽 주가 106.45달러 마감"
-      ]
-    },
-    {
-      "title": "CNBC's The China Connection newsletter: World after Nvidia",
-      "source": "CNBC",
-      "link": "https://www.cnbc.com/2026/11/30/cnbcs-the-china-connection-newsletter-world-after-nvidia.html",
-      "published": "2026-11-30 23:00:01",
-      "title_ko": "CNBC ‘China Connection’ 뉴스레터: 엔비디아 이후 세계",
-      "summary_ko": ""
-    },
-    {
-      "title": "Democrats slam House intelligence panel leadership's exclusion from Huang interview",
-      "source": "CNBC",
-      "link": "https://www.cnbc.com/2026/11/30/jensen-huang-nvidia-congress.html",
-      "published": "2026-11-30 22:34:10",
-      "title_ko": "민주당, 후안 황 인터뷰 배제에 하원 정보패널 비판",
-      "summary_ko": "엔비디아 CEO 젠슨 황과 법률 고문 팀 테터, 이번 주 하원 위원회 비공개 면담 예정",
-      "lines": [
-        "엔비디아 CEO 젠슨 황과 법률 고문 팀 테터, 이번 주 하원 위원회 비공개 면담 예정",
-        "하원 정보위원회 지도부, 젠슨 황 면담 배제 논란 발생"
+        "엔비디아, 오픈 모델 챔피언 젠슨 황 복귀와 함께 네모트론 4 발표",
+        "재규어 소유주 타타 손스 이사회, IPO 계획 지지하며 대주주와 마찰 야기"
       ]
     },
     {
       "title": "U.S. warns new Chinese rules pose 'heightened risks' for businesses",
       "source": "CNBC",
       "link": "https://www.cnbc.com/2026/11/30/trump-china-business-risks-nvidia.html",
-      "published": "2026-11-30 22:02:52",
+      "published": "2026-12-01 09:32:00",
       "title_ko": "미국, 새로운 중국 규칙이 기업에 ‘고위험’ 초래 경고",
       "summary_ko": "미국 행정부의 대중국 사업 법적 규제 운영 위험 경고",
       "lines": [
@@ -107,43 +92,72 @@
       ]
     },
     {
-      "title": "Law firm that beat Trump's 'liberation day' tariffs weighs suit against new proposed duties",
-      "source": "CNBC",
-      "link": "https://www.cnbc.com/2026/11/30/trump-tariffs-lawsuit-section-301.html",
-      "published": "2026-11-30 22:00:35",
-      "title_ko": "트럼프 전 '해방의 날' 관세에 맞선 로비단체, 새로운 관세에 소송 검토",
-      "summary_ko": "트럼프 행정부의 중국 및 유럽연합 등 14개 경제권 대상 관세 인상 제안",
-      "lines": [
-        "트럼프 행정부의 중국 및 유럽연합 등 14개 경제권 대상 관세 인상 제안",
-        "리버티저스티스센터의 신규 관세 조치 대상 소송 검토"
-      ]
-    },
-    {
-      "title": "뉴욕증시 11월 하락 마감",
-      "title_ko": "뉴욕증시 11월 하락 마감",
-      "summary_ko": "주요 지수들이 11월 한 달간 조정을 겪으며 하락세로 마감함",
-      "source": "CNBC",
-      "link": "https://www.youtube.com/watch?v=_OeWLxxNHWI",
-      "published": "2026-11-30 21:38:08",
+      "title": "아시아 증시 반등과 정부 개입",
+      "title_ko": "아시아 증시 반등과 정부 개입",
+      "summary_ko": "극단적인 포지셔닝과 정부의 개입이 아시아 증시와 기술주 랠리의 촉발제가 됨",
+      "source": "블룸버그",
+      "link": "https://www.youtube.com/watch?v=Ab-3IoXItxc",
+      "published": "2026-12-01 08:59:51",
       "kind": "media",
       "tag": "수급 · 시장 구조",
       "direction": "positive",
       "n_channels": 3,
       "lines": [
-        "모든 주요 지수가 11월 한 달간 하락세로 마감함",
-        "한 달 동안 세 주요 벤치마크가 조정 영역에 진입함"
+        "아시아 정부의 안정화 기금 투입 및 매수세 유입",
+        "블룸버그 마크 커드모어 발언 : 아시아 증시 반등은 극단적인 포지셔닝과 정부 개입에 따른 숏 스퀴즈가 촉발함",
+        "블룸버그 마크 커드모어 발언 : 지난주 매도세는 펀더멘털 개선에 비해 지나쳤던 것으로 봄"
       ]
     },
     {
-      "title": "Anthropic climbs above $100 for first time since debut as Amodei calls for AI curbs",
+      "title": "South Korea exports more than double in November as chip shipments surge 265%",
       "source": "CNBC",
-      "link": "https://www.cnbc.com/2026/11/30/anthropic-delays-ai-model-pretraining-january.html",
-      "published": "2026-11-30 21:16:20",
-      "title_ko": "Anthropic, 주당 100달러 돌파… AI 규제 촉구",
-      "summary_ko": "앤트로픽 CEO 다리오 아모데이, 인공지능 입법 기초 5대 원칙 에세이 발표",
+      "link": "https://www.cnbc.com/2026/12/01/south-korea-exports-double-as-chip-shipments-surge-265percent.html",
+      "published": "2026-12-01 08:27:32",
+      "title_ko": "대한민국 11월 수출 두 배 이상 증가, 반도체 선적 265% 급증",
+      "summary_ko": "반도체 선적의 265% 급증에 힘입어 11월 수출이 전년 동기 대비 두 배 이상 증가",
       "lines": [
-        "앤트로픽 CEO 다리오 아모데이, 인공지능 입법 기초 5대 원칙 에세이 발표",
-        "앤트로픽 주가 약 16% 상승하며 데뷔 이후 처음으로 100달러 회복"
+        "한국 11월 수출 1216억 달러 기록",
+        "반도체 출하량 264.9% 급증"
+      ]
+    },
+    {
+      "title": "앤트로픽 AI 취약점 발견 및 개발 지연",
+      "title_ko": "앤트로픽 AI 취약점 발견 및 개발 지연",
+      "summary_ko": "앤트로픽이 AI 도구를 통해 암호화 표준의 결함을 발견하고 모델 개발을 지연한다고 발표",
+      "source": "블룸버그",
+      "link": "https://www.youtube.com/watch?v=YipgGTj6Fv0",
+      "published": "2026-12-01 07:54:08",
+      "kind": "media",
+      "tag": "규제 · 산업정책",
+      "direction": "neutral",
+      "n_channels": 3,
+      "lines": [
+        "AI 도구를 통해 일부 고급 암호화 표준의 결함 발견",
+        "신규 AI 모델 출시 6주 연기"
+      ]
+    },
+    {
+      "title": "Xpeng says its own chip now powers every car it sells — and eyes sales to rival robot, EV makers",
+      "source": "CNBC",
+      "link": "https://www.cnbc.com/2026/12/01/xpeng-turing-ai-chip-sales.html",
+      "published": "2026-12-01 06:00:01",
+      "title_ko": "샤오펑, 판매하는 모든 차량에 자체 칩 탑재 및 경쟁 로봇·EV 제조사로의 판매 모색",
+      "summary_ko": "튜링 칩, AI 모델 및 자율주행 시스템을 자동차 제조사와 로보틱스 기업을 포함한 외부 파트너에게 개방",
+      "lines": [
+        "샤오펑 자체 개발 튜링 칩의 판매 차량 탑재",
+        "샤오펑의 외부 파트너 대상 자율주행 시스템 개방"
+      ]
+    },
+    {
+      "title": "Firm blamed for U.S. air-traffic stoppage last month points to router failure",
+      "source": "CNBC",
+      "link": "https://www.cnbc.com/2026/12/01/air-traffic-us-ground-stop-router-failure.html",
+      "published": "2026-12-01 05:50:51",
+      "title_ko": "지난달 미국 항공 교통 중단의 원인으로 지목된 기업이 라우터 고장을 지적",
+      "summary_ko": "네트워크 라우터 간의 비호환성이 미국 항공 교통 중단을 야기했다고 설명",
+      "lines": [
+        "네트워크 라우터 비호환성으로 인한 미국 항공 교통 마비 발생",
+        "엘쓰리해리스 테크놀로지스의 재발 방지 대책 마련"
       ]
     }
   ]
