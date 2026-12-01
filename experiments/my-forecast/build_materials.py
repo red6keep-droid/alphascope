@@ -32,11 +32,58 @@ def tip(branch):
 
 
 def show(h, p):
-    return git("show", f"{h}:{p}")
+    out = git("show", f"{h}:{p}")
+    if not out:                       # 파일 내용 없이 받은 가지(blob:none) — 그 파일만 따로 받아 다시 읽는다
+        sha = git("rev-parse", f"{h}:{p}").strip()
+        if sha:
+            git("fetch", "-q", STATE, sha)
+            out = git("show", f"{h}:{p}")
+    return out
 
 
 def md(day):
     return f"{int(day[5:7])}.{day[8:10]}"
+
+
+def josa(word, a, b):
+    """받침 있으면 a, 없으면 b (값이 · 수주가)."""
+    c = ord(word[-1])
+    return a if 0xAC00 <= c <= 0xD7A3 and (c - 0xAC00) % 28 else b
+
+
+# 카드 판정 → 독자 말 — 카드 이름(12개월 모멘텀 · 평균선 대비 …)은 우리 안의 이름이라 그대로 내지 않는다.
+# 열쇠 = 카드 종류, 값 = {방향: 문장}. {x} = 업계 이름까지(`반도체 업계`). 표에 없는 종류 · 꼴은 싣지 않는다(뜻 모를 줄을 내놓지 않음).
+SAY = {
+    "momentum": {1: "최근 1년 동안 다른 종목들보다 많이 올랐습니다", -1: "최근 1년 동안 다른 종목들보다 성적이 나빴습니다"},
+    "ma": {1: "주가가 최근 평균 가격들보다 위에 있습니다", -1: "주가가 최근 평균 가격들보다 아래에 있습니다"},
+    "tech": {1: "최근 며칠 주가 흐름이 상승 쪽입니다", -1: "최근 며칠 주가 흐름이 하락 쪽입니다"},
+    "pairs": {1: "밤사이 미국에서 함께 움직이는 종목이 올랐습니다", -1: "밤사이 미국에서 함께 움직이는 종목이 내렸습니다"},
+    "sector_flow": {1: "{x} 쪽으로 돈이 들어오고 있습니다", -1: "{x}에서 돈이 빠져나가고 있습니다"},
+    "bsi": {1: "{x} 경기가 좋아지고 있습니다", -1: "{x} 경기가 나빠지고 있습니다"},
+    "biz_money": {1: "{x} 회사들의 벌이가 나아졌습니다", -1: "{x} 회사들의 벌이가 나빠졌습니다"},
+    "revenue": {1: "회사 매출이 늘고 있습니다", -1: "회사 매출이 줄고 있습니다"},
+    "eps": {1: "증권사들이 이익 예상을 올리고 있습니다", -1: "증권사들이 이익 예상을 내리고 있습니다"},
+    "broker": {1: "증권사들이 목표 주가를 올렸습니다", -1: "증권사들이 목표 주가를 내렸습니다"},
+    "short": {1: "주가 하락에 거는 거래(공매도)가 줄고 있습니다", -1: "주가 하락에 거는 거래(공매도)가 늘고 있습니다"},
+}
+MARKET_SAY = {"조정장": "{m} 증시 전체가 조정을 받고 있습니다", "상승 추세": "{m} 증시 전체가 상승 흐름입니다", "충격 국면 중": "시장 전체가 큰 충격을 받은 상태입니다"}
+STATE_SAY = {"오르는 중": "오르고 있습니다", "늘고 있음": "늘고 있습니다", "줄고 있음": "줄고 있습니다", "커지는 중": "커지고 있습니다", "내리는 중": "내리고 있습니다"}
+
+
+def say(r):
+    """카드 판정 한 줄 → 독자 말 한 문장. 못 옮기면 None."""
+    key, lab, st, d = r["id"].split("/", 1)[1], r["label"], str(r["state"]).lstrip("▲▼ "), r["direction"]
+    x = lab.rsplit(" 업계", 1)[0] + " 업계" if " 업계" in lab else ""
+    if key in SAY:
+        t = SAY[key][d]
+        if key == "tech" and st.startswith("강한"):
+            t = t.replace("상승 쪽", "강한 상승 쪽").replace("하락 쪽", "강한 하락 쪽")
+        return t.format(x=x)
+    if key in ("regime", "shock") and st in MARKET_SAY:
+        return MARKET_SAY[st].format(m=lab.split(" ")[0])
+    if key.startswith("biz_work") and st in STATE_SAY:      # `반도체 업계 메모리 값` + `오르는 중` → 반도체 업계 메모리 값이 오르고 있습니다
+        return f'{lab}{josa(lab, "이", "가")} {STATE_SAY[st]}'
+    return None
 
 
 def main():
@@ -60,7 +107,11 @@ def main():
                 last = max(r["date"] for r in mine)
                 for r in mine:
                     if r["date"] == last:
-                        add(name, r["direction"] == 1, "card", last, f'{r["label"]} {str(r["state"]).lstrip("▲▼ ")}')
+                        t = say(r)
+                        if t:
+                            add(name, r["direction"] == 1, "card", last, t)
+                        else:
+                            print("  [옮기지 못한 카드]", r["id"], r["label"], r["state"])
     # 한국 뉴스 사건
     idx = json.loads(show(facts, "kr/facts/index.json"))
     days = [d for d in (idx.get("days") or idx if isinstance(idx, (dict, list)) else []) if isinstance(d, str)] or []
