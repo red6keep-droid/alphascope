@@ -232,6 +232,8 @@ def parse_json(text):
         value, _ = json.JSONDecoder().raw_decode(text)
     except ValueError:
         # 닫는 괄호 앞 쉼표(`,}` · `,]`) — 2026-10-16 flash-lite 분류 4배치 중 1배치가 문법 오류로 떨어짐. 내용 검증은 호출자의 validate 가 한다
+        # 키 앞 글머리표(`- "countries": []`) — 2026-11-30 저녁부터 gemini-3.5-flash-lite 가 같은 묶음 3번 중 1번꼴로 붙임(프롬프트 그대로)
+        text = re.sub(r'(^|\n)([ \t]*)-[ \t]+(?=")', r"\1\2", text)
         value, _ = json.JSONDecoder().raw_decode(re.sub(r",\s*([}\]])", r"\1", text))
     return value
 
