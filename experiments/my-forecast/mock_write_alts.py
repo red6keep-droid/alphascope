@@ -244,7 +244,7 @@ if(MODE==='d'){
  function inbox(){var d=el('div','mfx-in');CH.appendChild(d);return d;}
  function askMany(list){var r=el('div','mfx-row'),im=el('img','av');im.src=D.who.q.img;im.alt=D.who.q.name;var c=el('div','col');list.forEach(function(h){var b=el('div','mfx-bub');b.innerHTML=h;c.appendChild(b);});r.appendChild(im);r.appendChild(c);CH.appendChild(r);}
  /* 1걸음 고르기 — 내 캐릭터 쪽 말풍선 안에서: 종류(지수 · 업종 · 종목) → 그 안의 대상 */
- var KIND='',FIND='',PICKED=false;   /* FIND = 자료를 찾아볼까요 답(y · n) · PICKED = 자료 고르기 끝 */
+ var KIND='',FIND='',PICKED=false,DAYOK=false;   /* FIND = 자료를 찾아볼까요 답(y · n) · PICKED = 자료 고르기 끝 */
  /* 1걸음(12-01 확정) — 내 말풍선 셋 중 하나를 누름 → 그 종류 안에서 대상 */
  var KO={idx:['요즘 시장을 전망','코스피 · 코스닥 · S&P 500 · 나스닥','<b>어느 시장이요?</b>'],ind:['핫한 분야를 전망','반도체 · 2차전지 · 바이오 …','<b>어떤 분야요?</b>'],stk:['내가 관심을 둔 종목을 전망','삼성전자 · 엔비디아 …','<b>어떤 종목이요?</b>']};
  function optBox(){var r=el('div','mfx-row me'),im=el('img','av');im.src=D.who.a.img;im.alt=D.who.a.name;var c=el('div','col');
@@ -325,14 +325,18 @@ if(MODE==='d'){
   else ask('잘 들었어요.<br><b>그래서 '+S.t+josa(S.t,'은','는')+' 어떻게 될 것 같으세요?</b>');
   var opts=guess?[[guess,'네, '+DL[guess]],[other,'아니요, '+DL[other]]]:[['up',DL.up],['dn',DL.dn]];
   if(STEP===3){var r3=el('div','mfx-row me'),i3=el('img','av');i3.src=D.who.a.img;i3.alt=D.who.a.name;var c3=el('div','col');
-   opts.forEach(function(o){var b=el('button','mfx-bub');b.type='button';b.innerHTML=o[1];b.addEventListener('click',function(){S.dir=o[0];next(4);});c3.appendChild(b);});
+   opts.forEach(function(o){var b=el('button','mfx-bub');b.type='button';b.innerHTML=o[1];b.addEventListener('click',function(){S.dir=o[0];DAYOK=false;next(4);});c3.appendChild(b);});
    r3.appendChild(i3);r3.appendChild(c3);CH.appendChild(r3);return;}
   mine(htm((opts.filter(function(o){return o[0]===S.dir;})[0]||opts[0])[1]),3);
-  /* 4 폭 · 기간 */
-  ask('<b>얼마나, 언제까지일까요?</b>');
-  if(STEP===4){h=inbox();var hp=el('div'),hy=el('div','mfx-gap');h.appendChild(hp);h.appendChild(hy);var rr=function(){pctUI(hp,rr);daysUI(hy,rr);};rr();
-   var ok=el('button','mf-send','정했어요');ok.type='button';ok.addEventListener('click',function(){next(5);});h.appendChild(ok);return;}
-  f=frag();f.appendChild(document.createTextNode(MON[S.days]+'개월 후('+UNTIL[S.days]+')까지 '));f.appendChild(el('b','',S.pct+'% 이상'));f.appendChild(document.createTextNode('이요.'));mine(f,4);
+  /* 4 기간 먼저 → 그때까지 얼마나(12-01 확정). 상자를 누르면 바로 내 말이 된다 */
+  var dw=S.dir==='up'?'상승':'하락',dc=S.dir==='up'?'mfx-up':'mfx-dn';
+  function pick4(items,fn){var h4=inbox();h4.className+=' mfx-right';var w=el('div','mf-chips');items.forEach(function(o){var b=el('button','mf-chip',o[1]);b.type='button';b.addEventListener('click',function(){fn(o[0]);});w.appendChild(b);});h4.appendChild(w);}
+  ask('<b>'+dw+'이 언제까지 이어질 것 같으세요?</b>');
+  if(STEP===4&&!DAYOK){pick4([20,40,60].map(function(d){return [d,MON[d]+'개월 후까지'];}),function(d){S.days=d;DAYOK=true;drawD();window.scrollTo(0,document.body.scrollHeight);});return;}
+  f=frag();f.appendChild(el('b','',MON[S.days]+'개월 후('+UNTIL[S.days]+')'));f.appendChild(document.createTextNode('까지요.'));myRow(f,function(){DAYOK=false;STEP=4;drawD();});
+  ask(MON[S.days]+'개월 후까지군요.<br><b>그때까지 얼마나 '+dw+'할 것 같으세요?</b>');
+  if(STEP===4){pick4([3,5,10,20].map(function(p){return [p,(S.dir==='dn'?'−':'+')+p+'%'];}),function(p){S.pct=p;next(5);});return;}
+  f=frag();f.appendChild(el('b',dc,S.pct+'% 이상'));f.appendChild(document.createTextNode('이요.'));mine(f,4);
   /* 5 정리 */
   var c=ask('정리하면 이런 시나리오네요. 지난 10년 기록으로는 <b>10번 중 '+rate()+'번</b> 그랬어요.');var hc=el('div');c.appendChild(hc);card(hc,1);
   h=inbox();h.appendChild(sendBtn());};
@@ -503,7 +507,6 @@ def scene_page():
          ask("좋아요.<br><b>앞으로 어떤 이야기가 펼쳐질까요?</b>") + story + ask("잘 들었어요.<br><b>그래서 SK하이닉스는 어떻게 될 것 같으세요?</b>")
          + f'<div class="mfx-row me">{me}<div class="col"><button type="button" class="mfx-bub is-on">{up_b}</button><button type="button" class="mfx-bub">{dn_b}</button></div></div>'),
     ]
-    out([x for x in scenes if x[0] == "확정"], "전망 글쓰기 — 확정된 장면", "확정된 장면들")
 
     # ── 넷째 장면(폭 · 기간) 시안 셋(12-01) — 앞 = 상승할 것 같아요 ──
     dir_b = f'<div class="mfx-row me">{me}<div class="col"><div class="mfx-bub">네, {up_b}</div></div></div>'
@@ -514,22 +517,14 @@ def scene_page():
 
     def my(html):
         return f'<div class="mfx-row me">{me}<div class="col"><div class="mfx-bub">{html}</div></div></div>'
-    alts4 = [
-        ("시안 A", "넷째 장면 — 한 번에 묻기",
-         "질문 하나에 폭 · 기간 상자가 같이 나오고 ‘정했어요’를 누릅니다. 지금 들어 있는 모양(상자만 오른쪽으로).",
-         dir_b + ask("<b>얼마나, 언제까지일까요?</b>")
-         + f'<div class="mfx-in mfx-right">{pct_c}<div class="mfx-gap">{day_c}</div><button type="button" class="mf-send">정했어요</button></div>'),
-        ("시안 B", "넷째 장면 — 두 번 주고받기",
-         "얼마나를 먼저 묻고, 답하면 언제까지를 묻습니다. 상자를 누르면 바로 내 말이 되어 다음으로 넘어갑니다(정했어요 버튼 없음).",
-         dir_b + ask("<b>얼마나 상승할 것 같으세요?</b>") + my('<b class="mfx-up">5% 이상</b>이요.')
-         + ask("<b>언제까지일까요?</b>") + f'<div class="mfx-in mfx-right">{day_c}</div>'),
-        ("시안 C", "넷째 장면 — 대본 한 줄 채우기",
-         "내 말풍선에 대본 한 줄이 나오고, 밑줄 친 두 곳(기간 · 폭)을 눌러 바꿉니다. 누른 곳의 상자가 바로 아래 열립니다.",
-         dir_b + ask("<b>대본 한 줄로 정리해 볼까요?</b> 밑줄 친 곳을 눌러 바꿔 보세요.")
-         + my('SK하이닉스는 <button type="button" class="mfx-blank">1개월 후(12.30)</button>까지 <button type="button" class="mfx-blank is-open mfx-up">5% 이상</button> <span class="mfx-up">상승</span>할 것 같아요.')
-         + f'<div class="mfx-in mfx-right">{pct_c}<button type="button" class="mf-send">이대로 할게요</button></div>'),
+    scenes += [
+        ("확정", "넷째 장면 — 기간 먼저, 그때까지 얼마나",
+         "언제까지 이어질지를 먼저 묻고, 답한 기간을 받아 그때까지 얼마나를 묻습니다. 상자를 누르면 바로 내 말이 됩니다.",
+         dir_b + ask("<b>상승이 언제까지 이어질 것 같으세요?</b>") + my("<b>2개월 후(1.30)</b>까지요.")
+         + ask("2개월 후까지군요.<br><b>그때까지 얼마나 상승할 것 같으세요?</b>")
+         + f'<div class="mfx-in mfx-right">{chips(["+3%", "+5%", "+10%", "+20%"], -1)}</div>'),
     ]
-    out(alts4, "전망 글쓰기 — 넷째 장면 시안", "넷째 장면 시안")
+    out([x for x in scenes if x[0] == "확정"], "전망 글쓰기 — 확정된 장면", "확정된 장면들")
 
 
 if __name__ == "__main__":
