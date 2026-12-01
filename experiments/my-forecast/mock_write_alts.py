@@ -96,6 +96,13 @@ CSS = """<style>
 .mfx-in .mf-send{margin-top:12px;}
 .mfx-in textarea{min-height:104px;}
 .mfx-row .mfx-card{margin-top:8px;}
+/* D 1걸음 고르기 말풍선 — 내 쪽(오른쪽) 흰 말풍선 안에 칸 */
+.mfx-row.me .col.mfx-pick{flex:1;max-width:none;}
+.mfx-row.me .mfx-bub.mfx-pickb{display:block;width:100%;cursor:default;text-align:left;}
+.mfx-pick-in{margin:12px 0 0;padding:12px 0 0;border-top:1px solid #E2E8F0;}
+.mfx-pick-in .mf-grp:first-child{margin-top:0;}
+.mfx-pickb .mf-chip{display:inline-flex;align-items:center;}
+.mfx-pickb .mfx-logo img{width:20px !important;height:20px !important;margin-right:6px !important;}
 /* B — 한 번에 한 질문 */
 .mfx-bar{height:4px;margin:0 0 14px;border-radius:2px;background:#E2E8F0;overflow:hidden;}
 .mfx-bar i{display:block;height:4px;background:#111;}
@@ -215,17 +222,30 @@ if(MODE==='d'){
  var POP=document.querySelector('[data-win="mats"]'),PH=POP.querySelector('.mfx-pop-host'),PT=POP.querySelector('.rt-pop-title'),HG=null;
  function shutP(){POP.hidden=true;document.documentElement.style.overflow='';if(HG)attUI(HG,function(){attUI(HG,arguments.callee);});}
  POP.querySelectorAll('[data-win-close]').forEach(function(x){x.addEventListener('click',shutP);});POP.addEventListener('click',function(e){if(e.target===POP)shutP();});
- function ask(html){var r=el('div','mfx-row'),im=el('img','av');im.src=D.who.q.img;im.alt=D.who.q.name;var c=el('div','col');c.appendChild(el('span','nm',D.who.q.name));var b=el('div','mfx-bub');b.innerHTML=html;c.appendChild(b);r.appendChild(im);r.appendChild(c);CH.appendChild(r);return c;}
+ function ask(html){var r=el('div','mfx-row'),im=el('img','av');im.src=D.who.q.img;im.alt=D.who.q.name;var c=el('div','col');var b=el('div','mfx-bub');b.innerHTML=html;c.appendChild(b);r.appendChild(im);r.appendChild(c);CH.appendChild(r);return c;}
  function mine(node,n){var r=el('div','mfx-row me'),im=el('img','av');im.src=D.who.a.img;im.alt=D.who.a.name;var c=el('div','col'),b=el('div','mfx-bub');b.appendChild(node);c.appendChild(b);
   b.addEventListener('click',function(){STEP=n;drawD();});r.appendChild(im);r.appendChild(c);CH.appendChild(r);}
  function inbox(){var d=el('div','mfx-in');CH.appendChild(d);return d;}
+ /* 1걸음 고르기 — 내 캐릭터 쪽 말풍선 안에서: 종류(지수 · 업종 · 종목) → 그 안의 대상 */
+ var KIND='';
+ function pickBox(done){var r=el('div','mfx-row me'),im=el('img','av');im.src=D.who.a.img;im.alt=D.who.a.name;var c=el('div','col mfx-pick'),b=el('div','mfx-bub mfx-pickb');c.appendChild(b);r.appendChild(im);r.appendChild(c);CH.appendChild(r);
+  var g=el('div','mf-chips');[['idx','지수'],['ind','업종'],['stk','종목']].forEach(function(k){var x=el('button','mf-chip',k[1]);x.type='button';x.setAttribute('aria-pressed',KIND===k[0]);x.addEventListener('click',function(){KIND=k[0];drawD();});g.appendChild(x);});b.appendChild(g);
+  if(!KIND)return;var h=el('div','mfx-pick-in');b.appendChild(h);
+  function chip(n,sub){var x=el('button','mf-chip');x.type='button';if(D.logo[n]){var lg=el('span','mfx-logo');lg.innerHTML=D.logo[n];x.appendChild(lg);}x.appendChild(document.createTextNode(sub||n));x.addEventListener('click',function(){S.t=n;S.ch=[];done();});return x;}
+  if(KIND==='idx'){var w=el('div','mf-chips');D.t.forEach(function(t){if(t[1]==='idx')w.appendChild(chip(t[0]));});h.appendChild(w);}
+  if(KIND==='ind'){[['미국','us'],['한국','kr']].forEach(function(m){h.appendChild(el('div','mf-grp',m[0]));var w=el('div','mf-chips');D.ind.forEach(function(x){if(x.m===m[1])w.appendChild(chip(x.full,x.name));});h.appendChild(w);});}
+  if(KIND==='stk'){var f=el('div','mf-find'),inp=el('input'),ul=el('ul','mf-sugg');inp.type='text';inp.placeholder='종목 이름 입력 (예: 삼성)';inp.autocomplete='off';f.appendChild(inp);f.appendChild(ul);h.appendChild(f);
+   inp.addEventListener('input',function(){var q=inp.value.trim().toLowerCase();ul.innerHTML='';if(!q)return;D.t.forEach(function(t){if(t[1]!=='stk'||(t[0]+' '+t[2]).toLowerCase().indexOf(q)<0)return;
+    var li=el('li'),nm=el('span','mfx-sg');if(D.logo[t[0]]){var lg=el('span','mfx-logo');lg.innerHTML=D.logo[t[0]];nm.appendChild(lg);}nm.appendChild(document.createTextNode(t[0]));li.appendChild(nm);li.appendChild(el('small','',t[2].split(' ')[0]));
+    li.addEventListener('click',function(){S.t=t[0];S.ch=[];done();});ul.appendChild(li);});});
+   var w=el('div','mf-chips mfx-quick');D.q.forEach(function(n){if((info(n)||[])[1]==='stk')w.appendChild(chip(n));});h.appendChild(w);}}
  function next(n){STEP=Math.max(n,MAXS);MAXS=Math.max(MAXS,n);drawD();window.scrollTo(0,document.body.scrollHeight);}
  function frag(){return document.createDocumentFragment();}
  var drawD=window.__draw=function(soft){if(soft)return;CH.innerHTML='';var f,h;
   /* 1 대상 */
-  ask('안녕하세요, 분석이예요.<br><b>어떤 시나리오를 쓰시겠어요?</b>');
-  if(STEP===1){targetUI(inbox(),function(){SIDE={};next(2);});return;}
-  f=frag();if(D.logo[S.t]){var lg=el('span','mfx-logo');lg.innerHTML=D.logo[S.t];f.appendChild(lg);}f.appendChild(el('b','',S.t));f.appendChild(document.createTextNode(' 시나리오를 쓸게요.'));mine(f,1);
+  ask('안녕하세요. 시나리오 작성을 도와드릴게요.<br><b>무엇을 전망하시나요?</b>');
+  if(STEP===1){pickBox(function(){SIDE={};next(2);});return;}
+  f=frag();if(D.logo[S.t]){var lg=el('span','mfx-logo');lg.innerHTML=D.logo[S.t];f.appendChild(lg);}f.appendChild(el('b','',S.t));f.appendChild(document.createTextNode(josa(S.t,'을','를')+' 전망할게요.'));mine(f,1);
   /* 2 시나리오 + 근거 */
   ask(S.t+josa(S.t,'이군요','군요')+'.<br><b>어떤 일이 벌어질 것 같으세요?</b> 생각하신 이야기를 들려주세요.');
   if(STEP===2){h=inbox();TA.placeholder='생각하는 시나리오를 적어 주십시오';h.appendChild(TA);var hb=el('div','mfx-att');h.appendChild(hb);
@@ -246,7 +266,7 @@ if(MODE==='d'){
   /* 5 정리 */
   var c=ask('정리하면 이런 시나리오네요. 지난 10년 기록으로는 <b>10번 중 '+rate()+'번</b> 그랬어요.');var hc=el('div');c.appendChild(hc);card(hc,1);
   h=inbox();h.appendChild(sendBtn());};
- S.t='SK하이닉스';S.txt='메모리 값이 계속 오르고 있어서 다음 실적 발표 전까지는 분위기가 이어질 것 같습니다.';TA.value=S.txt;S.ch=['반도체 업계 메모리 값이 오르고 있습니다'];SIDE[S.ch[0]]='up';STEP=3;MAXS=3;drawD();
+ S.txt='메모리 값이 계속 오르고 있어서 다음 실적 발표 전까지는 분위기가 이어질 것 같습니다.';TA.value=S.txt;S.ch=['반도체 업계 메모리 값이 오르고 있습니다'];SIDE[S.ch[0]]='up';KIND='stk';STEP=1;MAXS=3;S.t='SK하이닉스';drawD();
 }
 /* ── B 한 번에 한 질문 ── */
 if(MODE==='b'){
@@ -297,6 +317,7 @@ def page(mode, title, name):
     logo = {n: M.dk.name_logo(sym, n, 28) for n, sym in SYMS.items()}
     data = {"t": [[n, k, alt, how] for n, k, alt, how in M.TARGETS], "r": {n: M.RATES[M.RATE_KEY.get(n, n)] for n, *_ in M.TARGETS}, "m": M.MATS, "q": quick,
             "who": {"q": {"img": "grade/mid_question.webp", "name": "분석이"}, "a": {"img": "grade/down_happy.webp", "name": "하락이"}},
+            "ind": [{"m": x["m"], "name": x["name"].replace(" 업종", ""), "full": x["full"]} for x in M.IND],
             "me": {"img": f"grade/cast_{g + 1}.webp", "label": M.GRADES[g]}, "logo": logo}
     pop = M.mc.win("mats", "근거 찾기", '<div class="mfx-pop-host"></div><div class="cv-btns"><button type="button" class="cv-yes" data-win-close>완료</button></div>', cls="mfx-pop") if mode in ("a", "d") else ""
     body = CSS + '<div class="mf-w mfx"></div>' + pop + JS.replace("__DATA__", json.dumps(data, ensure_ascii=False)).replace("__MODE__", mode)
