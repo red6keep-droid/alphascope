@@ -20,7 +20,7 @@ STOCKS = {"SK하이닉스": ("000660", "kr"), "삼성전자": ("005930", "kr"), 
 # 지수 · 업종 대상 — 시장 재료는 그 시장 것, 업종 재료는 같은 업계 정식 종목의 업계 카드에서
 INDEXES = {"코스피": "kr", "코스닥": "kr", "S&P 500": "us", "나스닥": "us"}
 IND_FROM = {"한국 반도체 업종": "SK하이닉스", "미국 반도체 업종": "엔비디아"}
-# 세 스텝 = 큰 분류(독자 말) → 세부 → 기록의 사실 한 줄. 카드 종류 → (큰 분류, 세부 이름). {m} 한국 · 미국
+# 세 스텝 = 큰 분류(독자 말) → 세부 → 기록의 사실 한 줄(요즘 일어난 일만 두 스텝). 카드 종류 → (큰 분류, 세부 이름). {m} 한국 · 미국
 CATS = ["시장 분위기", "업계 사정", "회사 실적", "주가 움직임", "요즘 일어난 일", "전문가 의견", "큰손 움직임"]
 WHERE = {"regime": ("시장 분위기", "{m} 증시 흐름"), "shock": ("시장 분위기", "시장 충격"), "pairs": ("시장 분위기", "밤사이 미국 증시"),
          "bsi": ("업계 사정", "업계 경기"), "biz_money": ("업계 사정", "회사들 벌이"), "sector_flow": ("업계 사정", "업계로 오는 돈"),
@@ -130,7 +130,11 @@ def main():
     since = (today - datetime.timedelta(days=NEWS_DAYS)).isoformat()
     out = {}          # 대상 → {큰 분류: {세부: [줄]}}
 
-    def add(name, cat, item, side, day, text):
+    heads = set()     # 세부 이름이 뉴스 제목인 줄 — 화면에서 제목 + 작은 사실 문장으로
+
+    def add(name, cat, item, side, day, text, head=False):
+        if head:
+            heads.add((name, item))
         rows = out.setdefault(name, {}).setdefault(cat, {}).setdefault(item, [])
         if not any(r["t"] == text for r in rows):
             rows.append({"s": side, "d": md(day), "t": text})
@@ -233,7 +237,7 @@ def main():
     prelim = json.loads(show(kr, "experiments/kr-stocks/data/dart_prelim.json") or "{}")
     for name, (code, m) in STOCKS.items():
         for fact, (dd, title) in sorted(us_news.get(name, {}).items(), key=lambda x: x[1][0], reverse=True)[:3]:
-            add(name, "요즘 일어난 일", fact, "", dd, title)
+            add(name, "요즘 일어난 일", fact, "", dd, title, head=True)
         if court.get(code):
             add(name, "요즘 일어난 일", "주주 소송", "", today.isoformat(), f'주주들이 낸 소송 {court[code]}건이 진행 중입니다')
         a = (an.get(code) or {}).get("value") or {}
@@ -274,7 +278,7 @@ def main():
         for item, side, dd, t in (kr_extra if m == "kr" else []):
             add(name, "시장 분위기", item, side, dd, t)
         for ev, dd, line in ([] if us_news.get(name) else ev_stock.get(name, [])[:3]):      # 미국 종목은 미국 뉴스 기록이 있으면 그것만(같은 일이 두 번 뜨지 않게)
-            add(name, "요즘 일어난 일", ev, "", dd, line)
+            add(name, "요즘 일어난 일", ev, "", dd, line, head=True)
         for item, side, dd, t in (cal if m == "kr" else []):
             add(name, "요즘 일어난 일", item, side, dd, t)
         for item, side, dd, t in (kr_big if m == "kr" else []):
@@ -289,7 +293,7 @@ def main():
             for item, side, dd, t in kr_extra:
                 add(name, "시장 분위기", item, side, dd, t)
             for ev, dd, line in ev_market:
-                add(name, "요즘 일어난 일", ev, "", dd, line)
+                add(name, "요즘 일어난 일", ev, "", dd, line, head=True)
             for item, side, dd, t in cal:
                 add(name, "요즘 일어난 일", item, side, dd, t)
             for item, side, dd, t in kr_big:
@@ -310,7 +314,9 @@ def main():
             if c == "업계 사정":
                 biz = next((r["t"].split(" 업계")[0] for rows in cats[c].values() for r in rows if " 업계" in r["t"]), "")
                 title = f"{biz} 업계 사정" if biz else c
-            res[name].append({"c": title, "i": [{"n": n, "l": rows} for n, rows in cats[c].items()]})
+            # 요즘 일어난 일 = 두 스텝(분류 → 바로 고름): 세부 이름과 고르는 문장이 거의 같아 한 번 더 누르게 하지 않는다
+            res[name].append({"c": title, "f": int(c == "요즘 일어난 일"),
+                              "i": [{"n": n, "l": rows, "h": int((name, n) in heads or (IND_FROM.get(name), n) in heads)} for n, rows in cats[c].items()]})
     json.dump({"day": today.isoformat(), "m": res}, open(os.path.join(HERE, "materials.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
     for name, cats in res.items():
         print(name)
