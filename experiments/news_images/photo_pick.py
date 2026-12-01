@@ -175,6 +175,8 @@ def _board(mk, post):
     return screens + _folder(["나스닥", "월가", "뉴욕증권거래소"])
 
 
+MNA = r"인수|합병|M&A|매각|지분|경영권|피인수|합작"   # 악수 사진 = 이 낱말이 제목에 있을 때만(12-01)
+FIN = r"금융|증권|은행|보험|펀드|증시|자본시장"   # 인수합병 아닌 금융권 기업 사건 = 여의도
 KRX_OTHER = r"가상자산|코인|암호|업비트|빗썸|코빗|뉴욕|도쿄|상하이|홍콩|런던|나스닥|NYSE|美|미국|일본|중국"   # '거래소' 가 한국거래소가 아닌 기사
 
 
@@ -287,6 +289,10 @@ def pick(post, stocks=()):
     c = CT.EVENT_CAT.get(cat)
     if c:
         pool = _cat_pool(c, mk_title, "own")
+        if c == "인수합병" and not re.search(MNA, title):   # 인수합병 낱말 없는 기업 사건 = 악수 X(12-01 사용자: 증권시장안정펀드 기사에 악수 손)
+            if not us and re.search(FIN, (post.get("sector") or "") + " " + title):
+                return out(_folder(["여의도"]), "분류", f"{cat}(인수합병 낱말 없음 · 금융) → 여의도", mk="kr")
+            c, pool = CT.FALLBACK, _cat_pool(CT.FALLBACK, mk_title)
         if not pool and c == "인수합병":   # 양복 악수가 그 나라에 없으면 기업 건물(11-29 사용자: 인수합병 = 악수 · 기업 빌딩)
             c, pool = CT.FALLBACK, _cat_pool(CT.FALLBACK, mk_title)
         return out(pool, "분류", f"{cat} → {c}")
