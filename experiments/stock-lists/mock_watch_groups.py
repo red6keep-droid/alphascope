@@ -8,7 +8,7 @@
   - 종목 하나를 여러 그룹에 넣을 수 있다. 그룹에 안 넣은 종목은 `전체` 에만 보인다.
   - 그룹 알약 아래 스위치: `차트 | 가격`(차트가 기본) · 차트일 때 오른쪽 `네 칸 | 두 칸`(아이콘 — 네 칸 = 작은 봉차트 둘씩, 두 칸 = 종목 페이지 맨 위 봉차트의 그림만 한 줄에 하나 — 칸 머리 = 로고 · 이름 · 오늘 등락률 · 현재가 / 아래 작은 줄 `거래량 평소의 0.8배 · 1년 고점보다 −36.2%` · 전체 화면 버튼) · `일봉 | 주봉`. 편집 화면에 넣지 않고 이 화면에서 바로 바꾼다.
   - 차트 보기 = 모양 견주기: 작은 봉차트 두 칸씩, 한 쪽에 10개(두 칸씩 보기는 5개)까지 세로로 넘겨 보고, 넘으면 아래 `‹ 1 / 2 ›` 화살표.
-    작은 차트 = 봉(몸통 3 · 칸 4px, 한 칸 약 40봉) + 이동평균 둘 + 뒤 격자 + 아래 날짜 줄(해가 바뀌는 자리만 연도), 가격 숫자 없음(이름 아래 오늘 등락률).
+    작은 차트 = 봉(몸통 3 · 칸 4px, 한 칸 약 40봉) + 이동평균 둘 + 뒤 격자 + 아래 날짜 줄(해가 바뀌는 자리만 연도), 가격 눈금 없음(머리 = 로고 · 이름 / 오늘 등락률 · 현재가). 밀다 손을 떼면 미끄러지다 멈춤.
     옆으로 밀면 지난 구간 · 날짜도 같이, 세로로 움직이면 화면이 넘어간다. 칸 오른쪽 위 버튼 = 종목 페이지 맨 위 봉차트(candle_chart.js)의 전체 화면 — 아이콘 · 꼴은 그 차트의 전체 화면 버튼과 같게(네 방향 화살표 · 32 × 30).
     목업 자료 = 종목 페이지 목업에 든 실제 일봉(없는 종목은 종가로 만든 근사).
   - 목록 끝 `종목 편집`(작은 실행 버튼) → 전체 화면 `관심 종목 편집`, 탭 둘 `종목 · 그룹`(증권사 관심 편집 화면 참고).
@@ -48,7 +48,7 @@ CSS = """<style>
 .wg-nm .wg-l2{display:flex;align-items:baseline;gap:4px;font-size:13px;line-height:19px;white-space:nowrap;overflow:hidden;}
 .wg-nm .wg-l2 i{flex:none;font-style:normal;color:#6B7280;}
 .wg-nm .wg-l2 .wg-dot{margin:0 2px;}
-.wg-fs{flex:none;display:inline-flex;align-items:center;justify-content:center;width:32px;height:30px;margin:2px 0 0;padding:0;border:1px solid #94A3B8;border-radius:6px;background:#fff;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;}
+.wg-fs{flex:none;display:inline-flex;align-items:center;justify-content:center;width:32px;height:30px;margin:2px 0 0;padding:0;border:1px solid #CAD1DC;border-radius:6px;background:#fff;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;}
 .wg-fs:active{border-color:#111;}
 .wg-cell svg{display:block;}
 .wg-cell [data-th]{display:block;}
@@ -66,6 +66,14 @@ CSS = """<style>
 .wg-big [data-wg-c]>div:not(:has(>canvas)){display:none !important;}
 .wg-big [data-wg-c] canvas~:nth-child(2),.wg-big [data-wg-c] canvas~:nth-child(3),.wg-big [data-wg-c] canvas~:nth-child(5){display:none !important;}
 .wg-big [data-wg-c]{min-height:0 !important;}
+.wg-ch4{position:relative;display:block;}
+.wg-ch4 .wg-fs{position:absolute;right:0;top:0;margin:0;}
+.wg-ch4 .wg-l1{display:flex;align-items:center;gap:5px;padding-right:36px;}
+.wg-ch4 .wg-l1 b{flex:1 1 auto;min-width:0;}
+.wg-ch4 .wg-l2{display:flex;align-items:baseline;gap:6px;padding-right:34px;font-size:13px;line-height:19px;white-space:nowrap;overflow:hidden;}
+.wg-ch4 .wg-l2 .wg-x1{font-size:13px;color:#111;}
+.wg-lg4{width:20px !important;height:20px !important;margin:0 !important;}
+.wg-lg4>*{width:20px !important;height:20px !important;line-height:20px !important;font-size:9px !important;}
 .wg-sw{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 10px;}
 .wg-sw .mkt-tabs{margin:0;}
 .wg-swr{display:flex;align-items:center;gap:8px;}
@@ -195,7 +203,9 @@ function grid(){var box=W.querySelector('[data-wg-grid]');home();
     return '<div class="wg-cell wg-big"><span class="wg-ch"><span class="wg-lg">'+(lg?lg.innerHTML:'')+'</span><span class="wg-nm"><span class="wg-l1"><b>'+esc(r.n||s)+'</b><span class="wg-pc">'+pct(r.r)+'</span><span class="wg-x1">'+esc(r.p||'')+'</span></span>'+
     '<span class="wg-l2">'+[vr?'<i>거래량 평소의 '+vr.toFixed(1)+'배</i>':'',oh!=null?'<i>1년 고점보다 '+(oh>=0?'+':'−')+Math.abs(oh).toFixed(1)+'%</i>':''].filter(Boolean).join('<i class="wg-dot">·</i>')+'</span></span>'+
     '<button type="button" class="wg-fs" data-full="'+esc(s)+'" aria-label="'+esc(r.n||s)+' 전체 화면">'+FSI+'</button></span><div data-slot="'+esc(s)+'"></div></div>';}
-   return '<div class="wg-cell" data-cell="'+esc(s)+'" data-w="'+cw+'" data-h="'+sh+'" style="height:'+ch+'px;"><span class="wg-ch"><span class="wg-nm"><b>'+esc(r.n||s)+'</b><span>'+pct(r.r)+'</span></span>'+
+   var lg4=x.querySelector(':scope > span:not([data-sl-price]) > span');
+   return '<div class="wg-cell" data-cell="'+esc(s)+'" data-w="'+cw+'" data-h="'+sh+'" style="height:'+ch+'px;"><span class="wg-ch wg-ch4"><span class="wg-nm"><span class="wg-l1"><span class="wg-lg wg-lg4">'+(lg4?lg4.innerHTML:'')+'</span><b>'+esc(r.n||s)+'</b></span>'+
+    '<span class="wg-l2">'+pct(r.r)+'<span class="wg-x1">'+esc(r.p||'')+'</span></span></span>'+
     '<button type="button" class="wg-fs" data-full="'+esc(s)+'" aria-label="'+esc(r.n||s)+' 전체 화면">'+FSI+'</button></span><span data-th>'+(thumb(s,cw,sh)||'')+'</span></div>';}).join('')+'</div>'+
   (pages>1?'<div class="wg-pg">'+arrow(-1,'M10 3 5 8l5 5',PG<=0)+'<span>'+(PG+1)+' / '+pages+'</span>'+arrow(1,'M6 3l5 5-5 5',PG>=pages-1)+'</div>':'');
  /* 두 칸씩 = 종목 페이지 맨 위 봉차트를 칸 안에 그대로(머리 줄 · 이동평균 · 거래량 · 전체 화면 버튼까지) */
@@ -205,11 +215,18 @@ function grid(){var box=W.querySelector('[data-wg-grid]');home();
 var DRAG=null,FSI='<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="#111" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 2h4v4M14 2l-4 4M6 2H2v4M2 2l4 4M10 14h4v-4M14 14l-4-4M6 14H2v-4M2 14l4-4"/></svg>';
 W.addEventListener('click',function(e){var b=e.target.closest('[data-pg]');if(b&&!b.disabled){PG+=+b.getAttribute('data-pg');grid();W.querySelector('[data-wg-grid]').scrollIntoView({block:'start'});window.scrollBy(0,-120);return;}
  b=e.target.closest('[data-full]');if(b){var h=document.querySelector('[data-wg-c="'+b.getAttribute('data-full')+'"]');if(h&&h.__c)h.__c.toggleFull();}});   /* 큰 차트 = 이 버튼으로만(차트를 눌러서는 안 열림) */
+var GLIDE=0;
+function panTo(c,s,v){PAN[s]=v;c.querySelector('[data-th]').innerHTML=thumb(s,+c.getAttribute('data-w'),+c.getAttribute('data-h'));return PAN[s];}   /* thumb 가 끝에서 멈춘 값으로 고쳐 준다 */
 W.addEventListener('pointerdown',function(e){var c=e.target.closest('[data-cell]');if(!c||COLS===1||e.target.closest('[data-full]'))return;var s=c.getAttribute('data-cell');
- DRAG={c:c,s:s,x:e.clientX,p:PAN[s]||0,mv:false};try{c.setPointerCapture(e.pointerId);}catch(_){}});
+ cancelAnimationFrame(GLIDE);DRAG={c:c,s:s,x:e.clientX,p:PAN[s]||0,mv:false,lx:e.clientX,lt:e.timeStamp,vx:0};try{c.setPointerCapture(e.pointerId);}catch(_){}});
 W.addEventListener('pointermove',function(e){if(!DRAG)return;var dx=e.clientX-DRAG.x;if(!DRAG.mv&&Math.abs(dx)<6)return;DRAG.mv=true;
- PAN[DRAG.s]=DRAG.p+Math.round(dx/4);DRAG.c.querySelector('[data-th]').innerHTML=thumb(DRAG.s,+DRAG.c.getAttribute('data-w'),+DRAG.c.getAttribute('data-h'));});
-function dragEnd(){DRAG=null;}
+ var dt=e.timeStamp-DRAG.lt;if(dt>0){DRAG.vx=.6*DRAG.vx+.4*(e.clientX-DRAG.lx)/dt;DRAG.lx=e.clientX;DRAG.lt=e.timeStamp;}   /* 속도(px/ms) — 조금 고르게 */
+ panTo(DRAG.c,DRAG.s,DRAG.p+Math.round(dx/4));});
+/* 손을 떼면 그 속도로 미끄러지다 멈춘다(종목 페이지 봉차트를 밀 때와 같은 느낌) */
+function dragEnd(e){var d=DRAG;DRAG=null;if(!d||!d.mv||e.type==='pointercancel'||e.timeStamp-d.lt>80)return;
+ var vx=d.vx,pos=(PAN[d.s]||0)*4,t0=0;if(Math.abs(vx)<.15)return;
+ (function step(t){if(!t0){t0=t;GLIDE=requestAnimationFrame(step);return;}var dt=Math.min(40,t-t0);t0=t;pos+=vx*dt;vx*=Math.pow(.996,dt);
+  var want=Math.round(pos/4),got=panTo(d.c,d.s,want);if(got!==want||Math.abs(vx)<.02)return;GLIDE=requestAnimationFrame(step);})(0);}
 W.addEventListener('pointerup',dragEnd);W.addEventListener('pointercancel',dragEnd);
 window.addEventListener('load',grid);window.addEventListener('resize',grid);
 function shown(x){return !cur||inG(symOf(x),cur.slice(2));}
