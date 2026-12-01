@@ -316,10 +316,16 @@ if(MODE==='d'){
   if(STEP===2){h=inbox();TA.placeholder='생각하는 이야기를 적어 주세요';h.appendChild(TA);HG=null;
    var sb=el('button','mf-send','보내기');sb.type='button';sb.addEventListener('click',function(){if(S.txt.trim())next(3);});h.appendChild(sb);return;}
   mine(document.createTextNode(S.txt.trim()),2);
-  /* 3 방향 */
-  ask('잘 들었어요.<br><b>그래서 '+S.t+josa(S.t,'은','는')+' 어떻게 될 것 같으세요?</b>');
-  if(STEP===3){dirUI(inbox(),function(){next(4);});return;}
-  f=frag();f.appendChild(el('b',S.dir==='up'?'u':'d',S.dir==='up'?'▲ 상승':'▼ 하락'));f.appendChild(document.createTextNode('할 것 같아요.'));mine(f,3);
+  /* 3 방향(12-01 확정) — 자료 쪽을 골랐으면 그쪽으로 짐작해 확인, 바로 썼으면 둘 중에 고르기. 답은 내 말풍선 */
+  var DL={up:'<span class="mfx-up">▲ 상승</span>할 것 같아요',dn:'<span class="mfx-dn">▼ 하락</span>할 것 같아요'};
+  var guess=(hasM&&(FIND==='up'||FIND==='dn'))?FIND:'',other=guess==='up'?'dn':'up';
+  if(guess)ask('잘 들었어요. '+(guess==='up'?'<span class="mfx-up">상승</span>':'<span class="mfx-dn">하락</span>')+' 쪽 이야기네요.<br><b>'+S.t+josa(S.t,'이','가')+' '+(guess==='up'?'상승':'하락')+'할 것 같으신 거죠?</b>');
+  else ask('잘 들었어요.<br><b>그래서 '+S.t+josa(S.t,'은','는')+' 어떻게 될 것 같으세요?</b>');
+  var opts=guess?[[guess,'네, '+DL[guess]],[other,'아니요, '+DL[other]]]:[['up',DL.up],['dn',DL.dn]];
+  if(STEP===3){var r3=el('div','mfx-row me'),i3=el('img','av');i3.src=D.who.a.img;i3.alt=D.who.a.name;var c3=el('div','col');
+   opts.forEach(function(o){var b=el('button','mfx-bub');b.type='button';b.innerHTML=o[1];b.addEventListener('click',function(){S.dir=o[0];next(4);});c3.appendChild(b);});
+   r3.appendChild(i3);r3.appendChild(c3);CH.appendChild(r3);return;}
+  mine(htm((opts.filter(function(o){return o[0]===S.dir;})[0]||opts[0])[1]),3);
   /* 4 폭 · 기간 */
   ask('<b>얼마나, 언제까지일까요?</b>');
   if(STEP===4){h=inbox();var hp=el('div'),hy=el('div','mfx-gap');h.appendChild(hp);h.appendChild(hy);var rr=function(){pctUI(hp,rr);daysUI(hy,rr);};rr();
@@ -479,28 +485,23 @@ def scene_page():
             for tag, t, why, chat in lst) + "</div>"
         M.frame(title, body, name, back="mock_myfc_list.html")
     # 확정된 것과 고를 시안을 다른 목업으로(12-01: 섞여 있으면 고르기 어렵다)
-    out([x for x in scenes if x[0] == "확정"], "전망 글쓰기 — 확정된 장면", "확정된 장면들")
     # ── 셋째 장면(상승 · 하락 고르기) 시안 셋(12-01) — 앞 장면 = 자료 고르고 이야기 보낸 뒤 ──
     story = f'<div class="mfx-row me">{me}<div class="col"><div class="mfx-bub">{txt}</div></div></div>'
     picked = f'<div class="mfx-row me">{me}<div class="col"><div class="mfx-bub">이게 눈에 띄네요.{att_in}</div></div></div>'
     head3 = picked + ask("좋아요.<br><b>그럼 앞으로 어떤 이야기가 펼쳐질까요?</b>") + story
     up_b = '<span class="mfx-up">▲ 상승</span>할 것 같아요'
     dn_b = '<span class="mfx-dn">▼ 하락</span>할 것 같아요'
-    alts3 = [
-        ("시안 A", "셋째 장면 — 큰 버튼 둘",
-         "질문 아래 상승 · 하락 큰 버튼 둘. 지금 전망 글쓰기 과정에 들어 있는 모양입니다.",
-         head3 + ask("잘 들었어요.<br><b>그래서 SK하이닉스는 어떻게 될 것 같으세요?</b>")
-         + '<div class="mfx-in"><div class="mf-dirs"><button class="mf-chip" type="button" data-dir="up" aria-pressed="true">▲ 상승</button><button class="mf-chip" type="button" data-dir="dn" aria-pressed="false">▼ 하락</button></div></div>'),
-        ("시안 B", "셋째 장면 — 내 말풍선 답 둘",
-         "앞 장면들처럼 내 말풍선 둘 중에서 고릅니다. 상승은 빨강, 하락은 파랑 글자.",
-         head3 + ask("잘 들었어요.<br><b>그래서 SK하이닉스는 어떻게 될 것 같으세요?</b>")
-         + f'<div class="mfx-row me">{me}<div class="col"><button type="button" class="mfx-bub is-on">{up_b}</button><button type="button" class="mfx-bub">{dn_b}</button></div></div>'),
-        ("시안 C", "셋째 장면 — 붙인 자료로 짐작해 묻기",
-         "붙인 자료가 상승 쪽이면 ‘상승 쪽 이야기네요’라고 짐작해 확인만 받습니다. 자료가 없거나 섞이면 시안 B 처럼 묻습니다.",
-         head3 + ask("잘 들었어요. 상승 쪽 이야기네요.<br><b>SK하이닉스가 상승할 것 같으신 거죠?</b>")
+    scenes += [
+        ("확정", "셋째 장면 — 자료 쪽을 골랐을 때: 짐작해 확인",
+         "상승 자료(또는 하락 자료)를 골라 붙였으면 그쪽으로 짐작해 묻고, 내 말풍선으로 네 · 아니요를 답합니다.",
+         head3 + ask('잘 들었어요. <span class="mfx-up">상승</span> 쪽 이야기네요.<br><b>SK하이닉스가 상승할 것 같으신 거죠?</b>')
          + f'<div class="mfx-row me">{me}<div class="col"><button type="button" class="mfx-bub is-on">네, {up_b}</button><button type="button" class="mfx-bub">아니요, {dn_b}</button></div></div>'),
+        ("확정", "셋째 장면 — 바로 썼을 때: 둘 중에 고르기",
+         "자료 없이 바로 쓴 사람에게는 짐작하지 않고 묻습니다. 내 말풍선 둘 중에서 고릅니다.",
+         ask("좋아요.<br><b>앞으로 어떤 이야기가 펼쳐질까요?</b>") + story + ask("잘 들었어요.<br><b>그래서 SK하이닉스는 어떻게 될 것 같으세요?</b>")
+         + f'<div class="mfx-row me">{me}<div class="col"><button type="button" class="mfx-bub is-on">{up_b}</button><button type="button" class="mfx-bub">{dn_b}</button></div></div>'),
     ]
-    out(alts3, "전망 글쓰기 — 셋째 장면 시안", "셋째 장면 시안")
+    out([x for x in scenes if x[0] == "확정"], "전망 글쓰기 — 확정된 장면", "확정된 장면들")
 
 
 if __name__ == "__main__":
