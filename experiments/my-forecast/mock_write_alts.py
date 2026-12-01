@@ -102,6 +102,8 @@ CSS = """<style>
 .mfx-in{margin:2px 0 0 48px;}
 .mfx-in.mfx-right{margin:2px 48px 0 24px;}
 .mfx-right .mf-chips{justify-content:flex-end;}
+.mfx-blank{margin:0;padding:0 2px;border:0;border-bottom:2px solid #111;background:none;font:inherit;font-weight:700;color:#111;cursor:pointer;}
+.mfx-blank.is-open{background:#FEF2F2;border-bottom-color:#D93025;}
 .mfx-up{color:#D93025;font-weight:700;}.mfx-dn{color:#1A73E8;font-weight:700;}
 .mf-chip.mfx-none{border-style:dashed;color:#6B7280;}
 .mfx-right .mf-find input{text-align:right;}
@@ -502,6 +504,32 @@ def scene_page():
          + f'<div class="mfx-row me">{me}<div class="col"><button type="button" class="mfx-bub is-on">{up_b}</button><button type="button" class="mfx-bub">{dn_b}</button></div></div>'),
     ]
     out([x for x in scenes if x[0] == "확정"], "전망 글쓰기 — 확정된 장면", "확정된 장면들")
+
+    # ── 넷째 장면(폭 · 기간) 시안 셋(12-01) — 앞 = 상승할 것 같아요 ──
+    dir_b = f'<div class="mfx-row me">{me}<div class="col"><div class="mfx-bub">네, {up_b}</div></div></div>'
+
+    def chips(items, on, cls=""):
+        return (f'<div class="mf-chips {cls}">' + "".join(f'<button class="mf-chip" type="button" aria-pressed="{"true" if i == on else "false"}">{t}</button>' for i, t in enumerate(items)) + "</div>")
+    pct_c, day_c = chips(["+3%", "+5%", "+10%", "+20%"], 1, "mf-pcts"), chips(["1개월 후까지", "2개월 후까지", "3개월 후까지"], 0)
+
+    def my(html):
+        return f'<div class="mfx-row me">{me}<div class="col"><div class="mfx-bub">{html}</div></div></div>'
+    alts4 = [
+        ("시안 A", "넷째 장면 — 한 번에 묻기",
+         "질문 하나에 폭 · 기간 상자가 같이 나오고 ‘정했어요’를 누릅니다. 지금 들어 있는 모양(상자만 오른쪽으로).",
+         dir_b + ask("<b>얼마나, 언제까지일까요?</b>")
+         + f'<div class="mfx-in mfx-right">{pct_c}<div class="mfx-gap">{day_c}</div><button type="button" class="mf-send">정했어요</button></div>'),
+        ("시안 B", "넷째 장면 — 두 번 주고받기",
+         "얼마나를 먼저 묻고, 답하면 언제까지를 묻습니다. 상자를 누르면 바로 내 말이 되어 다음으로 넘어갑니다(정했어요 버튼 없음).",
+         dir_b + ask("<b>얼마나 상승할 것 같으세요?</b>") + my('<b class="mfx-up">5% 이상</b>이요.')
+         + ask("<b>언제까지일까요?</b>") + f'<div class="mfx-in mfx-right">{day_c}</div>'),
+        ("시안 C", "넷째 장면 — 대본 한 줄 채우기",
+         "내 말풍선에 대본 한 줄이 나오고, 밑줄 친 두 곳(기간 · 폭)을 눌러 바꿉니다. 누른 곳의 상자가 바로 아래 열립니다.",
+         dir_b + ask("<b>대본 한 줄로 정리해 볼까요?</b> 밑줄 친 곳을 눌러 바꿔 보세요.")
+         + my('SK하이닉스는 <button type="button" class="mfx-blank">1개월 후(12.30)</button>까지 <button type="button" class="mfx-blank is-open mfx-up">5% 이상</button> <span class="mfx-up">상승</span>할 것 같아요.')
+         + f'<div class="mfx-in mfx-right">{pct_c}<button type="button" class="mf-send">이대로 할게요</button></div>'),
+    ]
+    out(alts4, "전망 글쓰기 — 넷째 장면 시안", "넷째 장면 시안")
 
 
 if __name__ == "__main__":
