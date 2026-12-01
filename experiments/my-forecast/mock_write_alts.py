@@ -300,11 +300,11 @@ if(MODE==='d'){
   /* 2 자료를 찾아볼지 먼저 묻고(12-01 확정) → 이야기 */
   var hasM=!!D.m[S.t],kun=S.t+josa(S.t,'이군요','군요')+'!<br>';
   function myRow(node,fn){var r=el('div','mfx-row me'),im=el('img','av');im.src=D.who.a.img;im.alt=D.who.a.name;var c=el('div','col'),b=el('div','mfx-bub');b.appendChild(node);c.appendChild(b);b.addEventListener('click',fn);r.appendChild(im);r.appendChild(c);CH.appendChild(r);}
-  var FL={up:'<span class="mfx-up">▲ 상승</span> 자료를 찾아 주세요',dn:'<span class="mfx-dn">▼ 하락</span> 자료를 찾아 주세요',n:'괜찮아요, 바로 쓸게요'};
+  var FL={up:'<span class="mfx-up">▲ 상승</span> 자료를 찾아 주세요',dn:'<span class="mfx-dn">▼ 하락</span> 자료를 찾아 주세요',n:'괜찮아요, 바로 정할게요'};
   function htm(h){var sp=el('span');sp.innerHTML=h;return sp;}
   if(hasM){ask(S.t+'에 관심이 많으셨군요!<br><b>제가 관련 자료를 찾아볼까요?</b>');
    if(STEP===2&&!FIND){var rf=el('div','mfx-row me'),imf=el('img','av');imf.src=D.who.a.img;imf.alt=D.who.a.name;var cf=el('div','col');
-    ['up','dn','n'].forEach(function(k){var b=el('button','mfx-bub');b.innerHTML=FL[k];b.type='button';b.addEventListener('click',function(){FIND=k;PICKED=false;S.ch=[];SIDE={};drawD();window.scrollTo(0,document.body.scrollHeight);});cf.appendChild(b);});
+    ['up','dn','n'].forEach(function(k){var b=el('button','mfx-bub');b.innerHTML=FL[k];b.type='button';b.addEventListener('click',function(){FIND=k;PICKED=false;S.ch=[];SIDE={};if(k==='n')next(3);else{drawD();window.scrollTo(0,document.body.scrollHeight);}});cf.appendChild(b);});
     rf.appendChild(imf);rf.appendChild(cf);CH.appendChild(rf);return;}
    myRow(htm(FL[FIND]),function(){FIND='';PICKED=false;STEP=2;drawD();});
    if(FIND!=='n'){ask((FIND==='up'?'<span class="mfx-up">상승</span>':'<span class="mfx-dn">하락</span>')+' 쪽 자료를 찾아 왔어요.<br><b>눈에 띄는 걸 골라 보세요.</b>');
@@ -312,19 +312,15 @@ if(MODE==='d'){
      ab.addEventListener('click',function(){PT.textContent=S.t+(FIND==='up'?' 상승':' 하락')+' 자료';FS=FIND;window.__lockSide=true;CAT=0;cardsUI(PH,function(){});POP.hidden=false;document.documentElement.style.overflow='hidden';});
      HG=el('div');h.appendChild(HG);var ok2=el('button','mf-send','골랐어요');ok2.type='button';h.appendChild(ok2);
      var re=function(){attUI(HG,re);ok2.hidden=!S.ch.length;};re();HG.__re=re;
-     ok2.addEventListener('click',function(){if(S.ch.length){PICKED=true;drawD();window.scrollTo(0,document.body.scrollHeight);}});return;}
+     ok2.addEventListener('click',function(){if(S.ch.length){PICKED=true;next(3);}});return;}
     f=frag();f.appendChild(document.createTextNode('이게 눈에 띄네요.'));var ah=el('div');attUI(ah,function(){});f.appendChild(ah);myRow(f,function(){PICKED=false;STEP=2;drawD();});
-    ask('좋아요.<br><b>그럼 앞으로 어떤 이야기가 펼쳐질까요?</b>');}
-   else ask('좋아요.<br><b>앞으로 어떤 이야기가 펼쳐질까요?</b>');}
-  else ask(kun+'<b>앞으로 어떤 이야기가 펼쳐질까요?</b>');
-  if(STEP===2){h=inbox();TA.placeholder='생각하는 이야기를 적어 주세요';h.appendChild(TA);HG=null;
-   var sb=el('button','mf-send','보내기');sb.type='button';sb.addEventListener('click',function(){if(S.txt.trim())next(3);});h.appendChild(sb);return;}
-  mine(document.createTextNode(S.txt.trim()),2);
+    }}
+  else if(STEP===2)STEP=3;   /* 기록 없는 대상 = 자료 묻기 건너뜀 */
   /* 3 방향(12-01 확정) — 자료 쪽을 골랐으면 그쪽으로 짐작해 확인, 바로 썼으면 둘 중에 고르기. 답은 내 말풍선 */
   var DL={up:'<span class="mfx-up">▲ 상승</span>할 것 같아요',dn:'<span class="mfx-dn">▼ 하락</span>할 것 같아요'};
   var guess=(hasM&&(FIND==='up'||FIND==='dn'))?FIND:'',other=guess==='up'?'dn':'up';
-  if(guess)ask('잘 들었어요. '+(guess==='up'?'<span class="mfx-up">상승</span>':'<span class="mfx-dn">하락</span>')+' 쪽 이야기네요.<br><b>'+S.t+josa(S.t,'이','가')+' '+(guess==='up'?'상승':'하락')+'할 것 같으신 거죠?</b>');
-  else ask('잘 들었어요.<br><b>그래서 '+S.t+josa(S.t,'은','는')+' 어떻게 될 것 같으세요?</b>');
+  if(guess)ask((guess==='up'?'<span class="mfx-up">상승</span>':'<span class="mfx-dn">하락</span>')+' 쪽 자료를 고르셨네요.<br><b>'+S.t+josa(S.t,'이','가')+' '+(guess==='up'?'상승':'하락')+'할 것 같으신 거죠?</b>');
+  else ask((hasM?'좋아요.<br>':kun)+'<b>'+S.t+josa(S.t,'은','는')+' 어떻게 될 것 같으세요?</b>');
   var opts=guess?[[guess,'네, '+DL[guess]],[other,'아니요, '+DL[other]]]:[['up',DL.up],['dn',DL.dn]];
   if(STEP===3){var r3=el('div','mfx-row me'),i3=el('img','av');i3.src=D.who.a.img;i3.alt=D.who.a.name;var c3=el('div','col');
    opts.forEach(function(o){var b=el('button','mfx-bub');b.type='button';b.innerHTML=o[1];b.addEventListener('click',function(){S.dir=o[0];DAYOK=false;next(4);});c3.appendChild(b);});
@@ -344,9 +340,14 @@ if(MODE==='d'){
     b.addEventListener('click',function(){S.pct=p;CONF=0;next(5);});c4.appendChild(b);});
    r4.appendChild(i4);r4.appendChild(c4);CH.appendChild(r4);return;}
   f=frag();f.appendChild(el('b',dc,S.pct+'% 이상'));f.appendChild(document.createTextNode('이요.'));mine(f,4);
-  /* 5 정리 */
+  /* 5 이야기(12-01: 기간 · 폭을 정한 뒤 맨 끝에) */
   var rn=rate(),tone=rn>=7?'안전한 대본이네요.':rn>=4?'해 볼 만한 대본이네요.':'과감한 대본이네요!';
-  ask(tone+' 지난 10년 기록으로는 <b>10번 중 '+rn+'번</b> 있던 일이에요.<br>맞히면 <b>'+(10-rn)+'점</b>, 틀려도 깎이지 않아요.<br><b>이 대본, 얼마나 자신 있으세요?</b>');
+  ask(tone+' 지난 10년 기록으로는 <b>10번 중 '+rn+'번</b> 있던 일이에요.<br>맞히면 <b>'+(10-rn)+'점</b>, 틀려도 깎이지 않아요.<br><b>그럼 앞으로 어떤 이야기가 펼쳐질까요?</b>');
+  if(STEP===5){h=inbox();TA.placeholder='왜 그렇게 될 것 같은지 이야기를 적어 주세요';h.appendChild(TA);HG=null;
+   var sb=el('button','mf-send','보내기');sb.type='button';sb.addEventListener('click',function(){if(S.txt.trim()){CONF=0;next(6);}});h.appendChild(sb);return;}
+  mine(document.createTextNode(S.txt.trim()),5);
+  /* 6 자신감 · 등록 */
+  ask('잘 들었어요.<br><b>이 대본, 얼마나 자신 있으세요?</b>');
   /* 자신감(12-01) — 재미용. 점수 · 판정에는 쓰지 않고 전망 줄에 표시만 */
   var CL={1:['살짝이요','살짝'],2:['꽤 자신 있어요','꽤'],3:['확신해요!','확신']};
   if(!CONF){var r5=el('div','mfx-row me'),i5=el('img','av');i5.src=D.who.a.img;i5.alt=D.who.a.name;var c5=el('div','col');
@@ -491,14 +492,14 @@ def scene_page():
     # 자료를 먼저 찾아 줄지 묻는 흐름(12-01) — 근거를 먼저 내밀지 않고, 묻고 나서만 보여 줌
     see_btn = f'<div class="mfx-in"><button type="button" class="mfx-att-btn">{clip}<span>찾아 온 자료 보기</span></button></div>'
     write_box = f'<div class="mfx-in"><div class="mfx-ta">{txt}</div><button type="button" class="mf-send">보내기</button></div>'
+    picked = f'<div class="mfx-row me">{me}<div class="col"><div class="mfx-bub">이게 눈에 띄네요.{att_in}</div></div></div>'
+    my_n = f'<div class="mfx-row me">{me}<div class="col"><div class="mfx-bub">괜찮아요, 바로 정할게요</div></div></div>'
     scenes += [
         ("확정", "둘째 장면 — 상승 자료 · 하락 자료 중에 찾기",
-         "대상을 고르면 관련 자료를 찾아볼지 묻고, 내 말풍선에서 상승 자료 · 하락 자료 · 바로 쓰기를 고릅니다. 고른 쪽 자료만 창에 나옵니다.",
+         "대상을 고르면 관련 자료를 찾아볼지 묻고, 내 말풍선에서 상승 자료 · 하락 자료 · 바로 정하기를 고릅니다. 고른 쪽 자료만 창에 나옵니다.",
          chose + ask("SK하이닉스에 관심이 많으셨군요!<br><b>제가 관련 자료를 찾아볼까요?</b>")
-         + reply('<span class="mfx-up">▲ 상승</span> 자료를 찾아 주세요', '<span class="mfx-dn">▼ 하락</span> 자료를 찾아 주세요', "괜찮아요, 바로 쓸게요", on=0)
-         + ask('<span class="mfx-up">상승</span> 쪽 자료를 찾아 왔어요.<br><b>눈에 띄는 걸 골라 보세요.</b>') + see_btn
-         + f'<div class="mfx-row me">{me}<div class="col"><div class="mfx-bub">이게 눈에 띄네요.{att_in}</div></div></div>'
-         + ask("좋아요.<br><b>그럼 앞으로 어떤 이야기가 펼쳐질까요?</b>") + write_box),
+         + reply('<span class="mfx-up">▲ 상승</span> 자료를 찾아 주세요', '<span class="mfx-dn">▼ 하락</span> 자료를 찾아 주세요', "괜찮아요, 바로 정할게요", on=0)
+         + ask('<span class="mfx-up">상승</span> 쪽 자료를 찾아 왔어요.<br><b>눈에 띄는 걸 골라 보세요.</b>') + see_btn + picked),
     ]
 
     def out(lst, title, name):
@@ -509,18 +510,16 @@ def scene_page():
     # 확정된 것과 고를 시안을 다른 목업으로(12-01: 섞여 있으면 고르기 어렵다)
     # ── 셋째 장면(상승 · 하락 고르기) 시안 셋(12-01) — 앞 장면 = 자료 고르고 이야기 보낸 뒤 ──
     story = f'<div class="mfx-row me">{me}<div class="col"><div class="mfx-bub">{txt}</div></div></div>'
-    picked = f'<div class="mfx-row me">{me}<div class="col"><div class="mfx-bub">이게 눈에 띄네요.{att_in}</div></div></div>'
-    head3 = picked + ask("좋아요.<br><b>그럼 앞으로 어떤 이야기가 펼쳐질까요?</b>") + story
     up_b = '<span class="mfx-up">▲ 상승</span>할 것 같아요'
     dn_b = '<span class="mfx-dn">▼ 하락</span>할 것 같아요'
     scenes += [
         ("확정", "셋째 장면 — 자료 쪽을 골랐을 때: 짐작해 확인",
          "상승 자료(또는 하락 자료)를 골라 붙였으면 그쪽으로 짐작해 묻고, 내 말풍선으로 네 · 아니요를 답합니다.",
-         head3 + ask('잘 들었어요. <span class="mfx-up">상승</span> 쪽 이야기네요.<br><b>SK하이닉스가 상승할 것 같으신 거죠?</b>')
+         picked + ask('<span class="mfx-up">상승</span> 쪽 자료를 고르셨네요.<br><b>SK하이닉스가 상승할 것 같으신 거죠?</b>')
          + f'<div class="mfx-row me">{me}<div class="col"><button type="button" class="mfx-bub is-on">네, {up_b}</button><button type="button" class="mfx-bub">아니요, {dn_b}</button></div></div>'),
-        ("확정", "셋째 장면 — 바로 썼을 때: 둘 중에 고르기",
-         "자료 없이 바로 쓴 사람에게는 짐작하지 않고 묻습니다. 내 말풍선 둘 중에서 고릅니다.",
-         ask("좋아요.<br><b>앞으로 어떤 이야기가 펼쳐질까요?</b>") + story + ask("잘 들었어요.<br><b>그래서 SK하이닉스는 어떻게 될 것 같으세요?</b>")
+        ("확정", "셋째 장면 — 바로 정할게요를 골랐을 때: 둘 중에 고르기",
+         "자료를 안 본 사람에게는 짐작하지 않고 묻습니다. 내 말풍선 둘 중에서 고릅니다.",
+         my_n + ask("좋아요.<br><b>SK하이닉스는 어떻게 될 것 같으세요?</b>")
          + f'<div class="mfx-row me">{me}<div class="col"><button type="button" class="mfx-bub is-on">{up_b}</button><button type="button" class="mfx-bub">{dn_b}</button></div></div>'),
     ]
 
@@ -544,12 +543,17 @@ def scene_page():
     ]
     card5 = ('<div class="mfx-card"><p class="mfx-line">SK하이닉스는 1.30까지 20% 이상 <span class="u">상승</span>할 것 같습니다.</p>'
              '<p class="mfx-past">과거 기록 <b>10번 중 3번</b> — 지난 10년 동안 2개월 안에 그렇게 된 횟수입니다</p>'
-             '<p class="mfx-conf">자신감 <i class="on"></i><i class="on"></i><i></i><b>꽤</b></p></div>')
+             '<p class="mfx-conf">자신감 <i class="on"></i><i class="on"></i><i></i><b>꽤</b></p>'
+             f'<ul class="mfx-why"><li>반도체 업계 메모리 값이 오르고 있습니다</li><li>{txt}</li></ul></div>')
     scenes += [
-        ("확정", "다섯째 장면 — 대본 평 · 자신감 · 등록",
-         "폭을 고르면 대본 평 한마디와 점수를 알려 주고 자신감을 묻습니다. 자신감은 재미용 표시(점수 · 판정에 쓰지 않음). 답하면 대본 카드와 등록.",
+        ("확정", "다섯째 장면 — 대본 평 · 이야기 쓰기",
+         "폭을 고르면 대본 평 한마디와 점수를 알려 주고, 맨 끝에 이야기를 묻습니다.",
          my('<b class="mfx-up">20% 이상</b>이요.')
-         + ask("과감한 대본이네요! 지난 10년 기록으로는 <b>10번 중 3번</b> 있던 일이에요.<br>맞히면 <b>7점</b>, 틀려도 깎이지 않아요.<br><b>이 대본, 얼마나 자신 있으세요?</b>")
+         + ask("과감한 대본이네요! 지난 10년 기록으로는 <b>10번 중 3번</b> 있던 일이에요.<br>맞히면 <b>7점</b>, 틀려도 깎이지 않아요.<br><b>그럼 앞으로 어떤 이야기가 펼쳐질까요?</b>")
+         + write_box),
+        ("확정", "여섯째 장면 — 자신감 · 등록",
+         "이야기를 보내면 자신감을 묻습니다. 자신감은 재미용 표시(점수 · 판정에 쓰지 않음). 답하면 대본 카드와 등록.",
+         story + ask("잘 들었어요.<br><b>이 대본, 얼마나 자신 있으세요?</b>")
          + reply("살짝이요", "꽤 자신 있어요", "확신해요!", on=1)
          + f'<div class="mfx-row">{q}<div class="col"><div class="mfx-bub">좋아요. <b>이 대본으로 등록할까요?</b></div>{card5}</div></div>'
          + '<div class="mfx-in"><button type="button" class="mf-send">등록</button></div>'),
