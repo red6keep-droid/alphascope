@@ -353,6 +353,8 @@ SCENE_CSS = """<style>
 .mfx-row .col{display:flex;flex-direction:column;align-items:flex-start;}
 .mfx-row.me .col{align-items:flex-end;}
 .mfx-row.me .mfx-bub.is-on{border-color:#111;font-weight:700;}
+.mfx-row.me .mfx-bub.mfx-opt{text-align:right;}
+.mfx-opt small{display:block;margin-top:1px;font-size:13px;line-height:19px;font-weight:400;color:#6B7280;}
 </style>"""
 
 
@@ -375,6 +377,22 @@ def scene_page():
          ask("안녕하세요, 작가님!", "<b>오늘 시나리오 작성을 도와드릴까요?</b>") + reply("네, 도와주세요", "혼자 써 볼게요", on=0)
          + ask("좋아요. <b>먼저 무엇을 전망할지 골라 주세요.</b>") + pick),
     ]
+    # 고르는 말 시안 — 지수 · 업종 · 종목이라는 딱딱한 말 대신. 답은 말풍선 안 칸이 아니라 내 말풍선 셋(누르면 그 말을 한 것)
+    def opts(rows):
+        return (f'<div class="mfx-row me">{me}<div class="col">'
+                + "".join(f'<button type="button" class="mfx-bub mfx-opt">{t}<small>{sub}</small></button>' for t, sub in rows) + "</div></div>")
+
+    q2 = ask("좋아요. <b>먼저 무엇을 전망할지 골라 주세요.</b>")
+    ex = ("코스피 · 코스닥 · S&P 500 · 나스닥", "반도체 · 2차전지 · 바이오 …", "삼성전자 · 엔비디아 …")
+    words = [
+        ("A안 (추천)", "내가 말하듯이", "내 캐릭터가 하는 말이라 대화가 이어집니다. 뜻은 아래 작은 예시가 알려 줍니다.",
+         [("요즘 시장이 궁금해요", ex[0]), ("뜨는 분야가 궁금해요", ex[1]), ("찍어 둔 종목이 있어요", ex[2])]),
+        ("B안", "쉬운 이름으로", "무엇을 고르는지 가장 또렷합니다. 조금 덜 대화 같습니다.",
+         [("주식시장 전체", ex[0]), ("반도체 같은 분야", ex[1]), ("종목 하나", ex[2])]),
+        ("C안", "짧게 — 증시 · 테마 · 종목", "가장 짧고 흔히 쓰는 말입니다. `테마`는 우리 화면에서 이미 다른 묶음(AI 투자 등) 이름으로 쓰고 있어 헷갈릴 수 있습니다.",
+         [("증시 전망", ex[0]), ("테마 전망", ex[1]), ("종목 전망", ex[2])]),
+    ]
+    scenes += [(tag, title, why.replace("`", "‘", 1).replace("`", "’", 1), q2 + opts(rows)) for tag, title, why, rows in words]
     body = CSS + SCENE_CSS + '<div class="mf-w mfx">' + "".join(
         f'<div class="mfx-scene"><h3><span class="mf-tagname{"" if i else ""}">{tag}</span>{title}</h3><p class="why">{why}</p><div class="mfx-chat">{chat}</div></div>'
         for i, (tag, title, why, chat) in enumerate(scenes)) + "</div>"
