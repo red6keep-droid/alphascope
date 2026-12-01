@@ -108,6 +108,13 @@ CSS = """<style>
 .mfx-conf{display:flex;align-items:center;gap:4px;margin-top:8px !important;font-size:15px;line-height:22px;color:#333;}
 .mfx-conf i{width:10px;height:10px;border-radius:5px;background:#E2E8F0;}.mfx-conf i.on{background:#111;}.mfx-conf b{margin-left:4px;}
 .mfx-up{color:#D93025;font-weight:700;}.mfx-dn{color:#1A73E8;font-weight:700;}
+.mfx-chat .mfx-re~*{opacity:.35;pointer-events:none;}
+.mfx-row.me .mfx-bub.is-on{border-color:#111;font-weight:700;}
+.mfx-in.mfx-right>.mfx-att-btn{display:flex;width:max-content;margin-left:auto;}
+.mfx-row.me .mfx-bub.mfx-keep{border-style:dashed;color:#6B7280;}
+.mfx-bub .mfx-again{margin-top:8px;padding:5px 10px;font-size:14px;line-height:20px;font-weight:400;border-color:#CBD5E1;}
+.mfx-bub .mfx-atts{margin:8px 0 0 !important;}
+.mfx-in .mfx-keepc{margin-top:8px;}
 .mf-chip.mfx-none{border-style:dashed;color:#6B7280;}
 .mfx-right .mf-find input{text-align:right;}
 .mfx-right .mf-find input:focus{text-align:left;}
@@ -239,8 +246,8 @@ if(MODE==='a'){
 if(MODE==='d'){
  var CH=el('div','mfx-chat');ROOT.appendChild(CH);var STEP=1,MAXS=1;
  var POP=document.querySelector('[data-win="mats"]'),PH=POP.querySelector('.mfx-pop-host'),PT=POP.querySelector('.rt-pop-title'),HG=null;
- function shutP(){POP.hidden=true;document.documentElement.style.overflow='';if(HG){if(HG.__re)HG.__re();else attUI(HG,function(){attUI(HG,arguments.callee);});}}
- POP.querySelectorAll('[data-win-close]').forEach(function(x){x.addEventListener('click',shutP);});POP.addEventListener('click',function(e){if(e.target===POP)shutP();});
+ var shutP=function(){POP.hidden=true;document.documentElement.style.overflow='';};
+ POP.querySelectorAll('[data-win-close]').forEach(function(x){x.addEventListener('click',function(){shutP();});});POP.addEventListener('click',function(e){if(e.target===POP)shutP();});
  function ask(html){var r=el('div','mfx-row'),im=el('img','av');im.src=D.who.q.img;im.alt=D.who.q.name;var c=el('div','col');var b=el('div','mfx-bub');b.innerHTML=html;c.appendChild(b);r.appendChild(im);r.appendChild(c);CH.appendChild(r);return c;}
  function mine(node,n){if(n===1&&STEP===1){var r1=el('div','mfx-row me'),i1=el('img','av');i1.src=D.who.a.img;i1.alt=D.who.a.name;var c1=el('div','col'),b1=el('div','mfx-bub');b1.appendChild(node);c1.appendChild(b1);b1.addEventListener('click',function(){KIND='';NAT='';drawD();});r1.appendChild(i1);r1.appendChild(c1);CH.appendChild(r1);return;}var r=el('div','mfx-row me'),im=el('img','av');im.src=D.who.a.img;im.alt=D.who.a.name;var c=el('div','col'),b=el('div','mfx-bub');b.appendChild(node);c.appendChild(b);
   b.addEventListener('click',function(){if(n===1.5){STEP=1;S.t='';}else STEP=n;drawD();});r.appendChild(im);r.appendChild(c);CH.appendChild(r);}
@@ -266,7 +273,7 @@ if(MODE==='d'){
   function chip(n,sub){var x=el('button','mf-chip');x.type='button';if(D.logo[n]){var lg=el('span','mfx-logo');lg.innerHTML=D.logo[n];x.appendChild(lg);}x.appendChild(document.createTextNode(sub||n));x.addEventListener('click',function(){S.t=n;S.ch=[];done();});return x;}
   if(KIND==='idx'){var w=el('div','mf-chips mfx-pickc');D.t.forEach(function(t){if(t[1]==='idx')w.appendChild(chip(t[0]));});h.appendChild(w);}
   if(KIND==='ind'){var w=el('div','mf-chips mfx-pickc');(HOT[NAT]||[]).forEach(function(n){var x=D.ind.find(function(y){return y.m===NAT&&y.name===n;});if(x)w.appendChild(chip(x.full,x.name));});
-   var no=el('button','mf-chip mfx-none','찾는 분야가 없어요');no.type='button';no.addEventListener('click',function(){KIND='stk';NAT='';S.t='';drawD();window.scrollTo(0,document.body.scrollHeight);});w.appendChild(no);h.appendChild(w);}
+   var no=el('button','mf-chip mfx-none','찾는 분야가 없어요');no.type='button';no.addEventListener('click',function(){KIND='stk';NAT='';S.t='';EDIT='';resetAfterTarget();drawD();window.scrollTo(0,document.body.scrollHeight);});w.appendChild(no);h.appendChild(w);}
   if(KIND==='stk'){var f=el('div','mf-find'),inp=el('input'),ul=el('ul','mf-sugg');inp.type='text';inp.placeholder='종목 이름 입력 (예: 삼성)';inp.autocomplete='off';f.appendChild(inp);f.appendChild(ul);h.appendChild(f);
    inp.addEventListener('input',function(){var q=inp.value.trim().toLowerCase();ul.innerHTML='';if(!q)return;D.t.forEach(function(t){if(t[1]!=='stk'||(t[0]+' '+t[2]).toLowerCase().indexOf(q)<0)return;
     var li=el('li'),nm=el('span','mfx-sg');if(D.logo[t[0]]){var lg=el('span','mfx-logo');lg.innerHTML=D.logo[t[0]];nm.appendChild(lg);}nm.appendChild(document.createTextNode(t[0]));li.appendChild(nm);li.appendChild(el('small','',t[2].split(' ')[0]));
@@ -285,65 +292,66 @@ if(MODE==='d'){
    var w=el('div','mf-chips mfx-quick');D.q.forEach(function(n){if((info(n)||[])[1]==='stk')w.appendChild(chip(n));});h.appendChild(w);}}
  function next(n){STEP=Math.max(n,MAXS);MAXS=Math.max(MAXS,n);drawD();window.scrollTo(0,document.body.scrollHeight);}
  function frag(){return document.createDocumentFragment();}
- var drawD=window.__draw=function(soft){if(soft)return;CH.innerHTML='';var f,h;
-  /* 1 대상 */
-  /* 0 첫 장면(12-01 확정 = C 부름말 + A 주고받기) */
-  ask('안녕하세요, 작가님!<br><b>오늘의 시나리오 작성을 도와드릴까요?</b>');
-  if(STEP===0){var r0=el('div','mfx-row me'),i0=el('img','av');i0.src=D.who.a.img;i0.alt=D.who.a.name;var c0=el('div','col');
-   [['네, 도와주세요',function(){next(1);}],['혼자 써 볼게요',function(){location.href='mock_myfc_write.html';}]].forEach(function(o){var b=el('button','mfx-bub',o[0]);b.type='button';b.addEventListener('click',o[1]);c0.appendChild(b);});
-   r0.appendChild(i0);r0.appendChild(c0);CH.appendChild(r0);return;}
-  mine(document.createTextNode('네, 도와주세요'),0);
+ /* ── 그리기(12-01 다시 짬) ──
+    · 지난 내 답을 누르면 그 자리에서만 다시 고른다(EDIT). 아래 대화는 지우지 않고 흐리게 두고, `그대로 둘게요`로 닫는다.
+    · 답을 바꿔도 뒤의 답은 남긴다(기간을 바꾸면 폭 · 이야기 · 자신감은 그대로, 반응 말만 새로). 대상을 바꿀 때만 뒤를 처음부터.
+    · 이유 고르기 = `오를 만한 이유 찾기` 버튼 → 창에서 고르고 닫으면 바로 다음. 고른 뒤 버튼 이름 = `다시 찾기`(더 넣기 · 빼기). */
+ var EDIT='',PCTOK=false,TXTOK=false,ONPOP=null,FRESH=false;
+ shutP=function(){POP.hidden=true;document.documentElement.style.overflow='';if(ONPOP)ONPOP();};
+ function bottom(){window.scrollTo(0,document.body.scrollHeight);}
+ function redraw(first){var y=window.scrollY;drawD();if(first)bottom();else window.scrollTo(0,y);}
+ function meRow(cls){var r=el('div','mfx-row me'+(cls?' '+cls:'')),im=el('img','av');im.src=D.who.a.img;im.alt=D.who.a.name;var c=el('div','col');r.appendChild(im);r.appendChild(c);CH.appendChild(r);return c;}
+ function said(html,key){var c=meRow(),b=el('div','mfx-bub');b.innerHTML=html;if(key)b.addEventListener('click',function(){EDIT=key;redraw(false);});else b.style.cursor='default';c.appendChild(b);return b;}
+ /* 고르는 답 — 아직 안 골랐거나(처음) 다시 고르는 중(EDIT)이면 답 말풍선들, 아니면 고른 답 하나. 돌려주는 값 true = 여기서 멈춤(아직 답 없음) */
+ function choice(key,has,cur,opts,pick){
+  if(has&&EDIT!==key){said(cur,key);return false;}
+  var ed=has&&EDIT===key,c=meRow(ed?'mfx-re':'');
+  opts.forEach(function(o){var b=el('button','mfx-bub'+(o[2]?' '+o[2]:''));b.type='button';b.innerHTML=o[1];if(ed&&o[3])b.className+=' is-on';
+   b.addEventListener('click',function(){EDIT='';pick(o[0]);redraw(!ed);});c.appendChild(b);});
+  if(ed){var x=el('button','mfx-bub mfx-keep','그대로 둘게요');x.type='button';x.addEventListener('click',function(){EDIT='';redraw(false);});c.appendChild(x);}
+  return !has;}
+ function resetAfterTarget(){FIND='';S.ch=[];SIDE={};S.dir='';DAYOK=false;PCTOK=false;TXTOK=false;S.txt='';TA.value='';CONF=0;REG=false;}
+ function openWhy(){PT.textContent=S.t+' '+WHYW[FIND];FS=FIND;window.__lockSide=true;CAT=0;cardsUI(PH,function(){});POP.hidden=false;document.documentElement.style.overflow='hidden';
+  var had=S.ch.length;ONPOP=function(){ONPOP=null;redraw(!had&&S.ch.length>0);};}
+ var WHYW={up:'오를 만한 이유',dn:'내릴 만한 이유'};
+ var CLIP='<svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M16.5 9.6l-6.2 6.2a4 4 0 0 1-5.7-5.7l6.6-6.6a2.7 2.7 0 0 1 3.8 3.8l-6.5 6.5a1.3 1.3 0 0 1-1.9-1.9l6-6"/></svg>';
+ var drawD=window.__draw=function(soft){if(soft)return;CH.innerHTML='';var h;
+  /* 1 인사 · 무엇을 전망 */
+  ask('안녕하세요, 작가님!<br><b>오늘의 시나리오 작성을 도와드릴까요?</b>');said('네, 도와주세요');
   ask('좋아요.<br><b>먼저 무엇을 전망할지 골라 주세요.</b>');
-  if(STEP===1&&!KIND){optBox();return;}
-  if(STEP===1){var ko=KO[KIND];mine(document.createTextNode(ko[0]),1);if(natAsk(true))return;ask(ko[2]);pickIn(function(){SIDE={};FIND='';PICKED=false;next(2);});return;}
-  mine(document.createTextNode(KO[KIND][0]),1.5);natAsk(false);ask(KO[KIND][2]);
-  f=frag();if(D.logo[S.t]){var lg=el('span','mfx-logo');lg.innerHTML=D.logo[S.t];f.appendChild(lg);}f.appendChild(el('b','',S.t));f.appendChild(document.createTextNode(josa(S.t,'을','를')+' 전망할게요.'));mine(f,1);
-  /* 2 자료를 찾아볼지 먼저 묻고(12-01 확정) → 이야기 */
-  var hasM=!!D.m[S.t],kun=S.t+josa(S.t,'이군요','군요')+'!<br>';
-  function myRow(node,fn){var r=el('div','mfx-row me'),im=el('img','av');im.src=D.who.a.img;im.alt=D.who.a.name;var c=el('div','col'),b=el('div','mfx-bub');b.appendChild(node);c.appendChild(b);b.addEventListener('click',fn);r.appendChild(im);r.appendChild(c);CH.appendChild(r);}
-  var FL={up:'<span class="mfx-up">▲</span> 오를 만한 이유를 찾아 주세요',dn:'<span class="mfx-dn">▼</span> 내릴 만한 이유를 찾아 주세요',n:'괜찮아요, 바로 정할게요'},WHYW={up:'오를 만한 이유',dn:'내릴 만한 이유'};   /* 12-01 확정 — 이 장면은 상승 · 하락 자료 대신 풀어 쓴 말 */
-  function htm(h){var sp=el('span');sp.innerHTML=h;return sp;}
+  if(choice('kind',!!KIND,KIND?KO[KIND][0]:'',['idx','ind','stk'].map(function(k){return [k,KO[k][0]+'<small>'+KO[k][1]+'</small>','mfx-opt',k===KIND];}),function(k){if(k!==KIND){KIND=k;NAT='';S.t='';resetAfterTarget();}}))return;
+  if(KIND==='ind'){ask('<b>어느 나라에서 뜨는 분야요?</b>');
+   if(choice('nat',!!NAT,NATS[NAT]||'',['kr','us'].map(function(k){return [k,NATS[k],'',k===NAT];}),function(k){if(k!==NAT){NAT=k;S.t='';resetAfterTarget();}}))return;}
+  ask(KO[KIND][2]);
+  if(!S.t||EDIT==='t'){var keepT=S.t,ch0=S.ch.slice();
+   pickIn(function(){EDIT='';if(S.t!==keepT)resetAfterTarget();else S.ch=ch0;redraw(!keepT);});
+   if(!keepT)return;
+   var pin=CH.lastElementChild;pin.className+=' mfx-re';var kx=el('button','mf-chip mfx-none mfx-keepc','그대로 둘게요');kx.type='button';kx.addEventListener('click',function(){EDIT='';redraw(false);});pin.appendChild(kx);}
+  else said((D.logo[S.t]?'<span class="mfx-logo">'+D.logo[S.t]+'</span>':'')+'<b>'+S.t+'</b>'+josa(S.t,'을','를')+' 전망할게요.','t');
+  /* 2 이유 찾기 */
+  var hasM=!!D.m[S.t],FL={up:'<span class="mfx-up">▲</span> 오를 만한 이유를 찾아 주세요',dn:'<span class="mfx-dn">▼</span> 내릴 만한 이유를 찾아 주세요',n:'괜찮아요, 바로 정할게요'};
   if(hasM){ask(S.t+'에 관심이 많으셨군요!<br><b>제가 관련 자료를 찾아볼까요?</b>');
-   if(STEP===2&&!FIND){var rf=el('div','mfx-row me'),imf=el('img','av');imf.src=D.who.a.img;imf.alt=D.who.a.name;var cf=el('div','col');
-    ['up','dn','n'].forEach(function(k){var b=el('button','mfx-bub');b.innerHTML=FL[k];b.type='button';b.addEventListener('click',function(){FIND=k;PICKED=false;S.ch=[];SIDE={};if(k==='n')next(3);else{drawD();window.scrollTo(0,document.body.scrollHeight);}});cf.appendChild(b);});
-    rf.appendChild(imf);rf.appendChild(cf);CH.appendChild(rf);return;}
-   myRow(htm(FL[FIND]),function(){FIND='';PICKED=false;STEP=2;drawD();});
-   if(FIND!=='n'){ask(WHYW[FIND]+'를 찾아 왔어요.<br><b>눈에 띄는 걸 골라 보세요.</b>');
-    if(STEP===2&&!PICKED){h=inbox();var ab=el('button','mfx-att-btn');ab.type='button';ab.innerHTML='<svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M16.5 9.6l-6.2 6.2a4 4 0 0 1-5.7-5.7l6.6-6.6a2.7 2.7 0 0 1 3.8 3.8l-6.5 6.5a1.3 1.3 0 0 1-1.9-1.9l6-6"/></svg><span>찾아 온 이유 보기</span>';h.appendChild(ab);
-     ab.addEventListener('click',function(){PT.textContent=S.t+' '+WHYW[FIND];FS=FIND;window.__lockSide=true;CAT=0;cardsUI(PH,function(){});POP.hidden=false;document.documentElement.style.overflow='hidden';});
-     HG=el('div');h.appendChild(HG);var ok2=el('button','mf-send','골랐어요');ok2.type='button';h.appendChild(ok2);
-     var re=function(){attUI(HG,re);ok2.hidden=!S.ch.length;};re();HG.__re=re;
-     ok2.addEventListener('click',function(){if(S.ch.length){PICKED=true;next(3);}});return;}
-    f=frag();f.appendChild(document.createTextNode('이게 눈에 띄네요.'));var ah=el('div');attUI(ah,function(){});f.appendChild(ah);myRow(f,function(){PICKED=false;STEP=2;drawD();});
-    }}
-  else if(STEP===2)STEP=3;   /* 기록 없는 대상 = 자료 묻기 건너뜀 */
-  /* 3 방향(12-01 확정) — 자료 쪽을 골랐으면 그쪽으로 짐작해 확인, 바로 썼으면 둘 중에 고르기. 답은 내 말풍선 */
+   if(choice('find',!!FIND,FL[FIND]||'',['up','dn','n'].map(function(k){return [k,FL[k],'',k===FIND];}),function(k){if(k!==FIND){FIND=k;S.ch=[];SIDE={};}}))return;
+   if(FIND!=='n'){ask(WHYW[FIND]+'를 찾아볼게요.<br><b>눈에 띄는 걸 골라 보세요.</b>');
+    if(!S.ch.length){h=inbox();h.className+=' mfx-right';var ab=el('button','mfx-att-btn');ab.type='button';ab.innerHTML=CLIP+'<span>'+WHYW[FIND]+' 찾기</span>';ab.addEventListener('click',openWhy);h.appendChild(ab);return;}
+    var pb=said('이게 눈에 띄네요.'),ah=el('div');attUI(ah,function(){redraw(false);});pb.appendChild(ah);
+    var again=el('button','mfx-att-btn mfx-again');again.type='button';again.innerHTML=CLIP+'<span>다시 찾기</span>';again.addEventListener('click',openWhy);pb.appendChild(again);}}
+  /* 3 방향 — 이유 쪽을 골랐으면 그쪽으로 짐작해 확인 */
   var DL={up:'<span class="mfx-up">▲ 상승</span>할 것 같아요',dn:'<span class="mfx-dn">▼ 하락</span>할 것 같아요'};
   var guess=(hasM&&(FIND==='up'||FIND==='dn'))?FIND:'',other=guess==='up'?'dn':'up';
   if(guess)ask(WHYW[guess]+'를 고르셨네요.<br><b>'+S.t+josa(S.t,'이','가')+' '+(guess==='up'?'상승':'하락')+'할 것 같으신 거죠?</b>');
-  else ask((hasM?'좋아요.<br>':kun)+'<b>'+S.t+josa(S.t,'은','는')+' 어떻게 될 것 같으세요?</b>');
-  var opts=guess?[[guess,'네, '+DL[guess]],[other,'아니요, '+DL[other]]]:[['up',DL.up],['dn',DL.dn]];
-  if(STEP===3){var r3=el('div','mfx-row me'),i3=el('img','av');i3.src=D.who.a.img;i3.alt=D.who.a.name;var c3=el('div','col');
-   opts.forEach(function(o){var b=el('button','mfx-bub');b.type='button';b.innerHTML=o[1];b.addEventListener('click',function(){S.dir=o[0];DAYOK=false;next(4);});c3.appendChild(b);});
-   r3.appendChild(i3);r3.appendChild(c3);CH.appendChild(r3);return;}
-  mine(htm((opts.filter(function(o){return o[0]===S.dir;})[0]||opts[0])[1]),3);
-  /* 4 기간 먼저 → 그때까지 얼마나(12-01 확정). 상자를 누르면 바로 내 말이 된다 */
-  var dw=S.dir==='up'?'상승':'하락',dc=S.dir==='up'?'mfx-up':'mfx-dn';
-  function pick4(items,fn){var h4=inbox();h4.className+=' mfx-right';var w=el('div','mf-chips');items.forEach(function(o){var b=el('button','mf-chip',o[1]);b.type='button';b.addEventListener('click',function(){fn(o[0]);});w.appendChild(b);});h4.appendChild(w);}
+  else ask((hasM?'좋아요.<br>':S.t+josa(S.t,'이군요','군요')+'!<br>')+'<b>'+S.t+josa(S.t,'은','는')+' 어떻게 될 것 같으세요?</b>');
+  var dopts=guess?[[guess,'네, '+DL[guess]],[other,'아니요, '+DL[other]]]:[['up',DL.up],['dn',DL.dn]];
+  dopts.forEach(function(o){o[2]='';o[3]=o[0]===S.dir;});
+  if(choice('dir',!!S.dir,S.dir?(dopts.filter(function(o){return o[0]===S.dir;})[0][1]):'',dopts,function(k){S.dir=k;}))return;
+  /* 4 기간 → 그때까지 얼마나 */
+  var dw=S.dir==='up'?'상승':'하락',dc=S.dir==='up'?'mfx-up':'mfx-dn',sg=S.dir==='dn'?'−':'+';
   ask('<b>'+dw+'이 언제까지 이어질 것 같으세요?</b>');
-  if(STEP===4&&!DAYOK){pick4([20,40,60].map(function(d){return [d,MON[d]+'개월 후까지'];}),function(d){S.days=d;DAYOK=true;drawD();window.scrollTo(0,document.body.scrollHeight);});return;}
-  f=frag();f.appendChild(el('b','',MON[S.days]+'개월 후('+UNTIL[S.days]+')'));f.appendChild(document.createTextNode('까지요.'));myRow(f,function(){DAYOK=false;STEP=4;drawD();});
+  if(choice('days',DAYOK,'<b>'+MON[S.days]+'개월 후('+UNTIL[S.days]+')</b>까지요.',[20,40,60].map(function(d){return [d,MON[d]+'개월 후까지','',DAYOK&&d===S.days];}),function(d){S.days=d;DAYOK=true;}))return;
   ask(MON[S.days]+'개월 후까지군요.<br><b>그때까지 얼마나 '+dw+'할 것 같으세요?</b>');
-  /* 폭 = 여기서 승부가 갈린다 → 고르기 전에 과거 기록을 같이 보여 준다. 점수 말은 대화에 넣지 않는다 — 점수는 결과 화면에서만(12-01) */
-  if(STEP===4){var r4=el('div','mfx-row me'),i4=el('img','av');i4.src=D.who.a.img;i4.alt=D.who.a.name;var c4=el('div','col');
-   [3,5,10,20].forEach(function(p){var n=D.r[S.t][(S.dir==='up'?'u':'d')+p+'_'+S.days],b=el('button','mfx-bub mfx-opt');b.type='button';
-    b.innerHTML='<b class="'+dc+'">'+(S.dir==='dn'?'−':'+')+p+'% 이상</b><small>지난 10년 10번 중 '+n+'번</small>';
-    b.addEventListener('click',function(){S.pct=p;CONF=0;next(5);});c4.appendChild(b);});
-   r4.appendChild(i4);r4.appendChild(c4);CH.appendChild(r4);return;}
-  f=frag();f.appendChild(el('b',dc,S.pct+'% 이상'));f.appendChild(document.createTextNode('이요.'));mine(f,4);
-  /* 5 이야기(12-01: 기간 · 폭을 정한 뒤 맨 끝에) */
-  /* 반응(12-01 고침) — 과거 기록은 사실로만 말하고 앞날의 보장처럼 말하지 않는다(`안전한` · `싱겁다` 금지).
-     자주 있던 일 = `이번에도 그럴지는 지나 봐야` · 절반쯤 = 동전 던지기 · 드물던 일 = 놀라고 궁금해하기(드문 쪽은 놀라도 된다) */
+  if(choice('pct',PCTOK,'<b class="'+dc+'">'+S.pct+'% 이상</b>이요.',[3,5,10,20].map(function(p){var n=D.r[S.t][(S.dir==='up'?'u':'d')+p+'_'+S.days];
+    return [p,'<b class="'+dc+'">'+sg+p+'% 이상</b><small>지난 10년 10번 중 '+n+'번</small>','mfx-opt',PCTOK&&p===S.pct];}),function(p){S.pct=p;PCTOK=true;}))return;
+  /* 5 반응 + 이야기 — 과거 기록은 사실로만(앞날의 보장처럼 말하지 않는다) */
   var rn=rate(),rec='지난 10년 동안 <b>10번 중 '+rn+'번</b>',tier=rn>=9?5:rn>=7?4:rn>=4?3:rn>=2?2:1;
   ask(tier===5?rec+' 있던 일이에요.<br>지난 10년엔 자주 있던 일이지만, 이번에도 그럴지는 지나 봐야 알죠.<br><b>그럼 앞으로 어떤 이야기가 펼쳐질까요?</b>'
    :tier===4?rec+' 있던 일이에요.<br>과거에는 그런 편이었는데, 이번에는 어떨까요?<br><b>그럼 앞으로 어떤 이야기가 펼쳐질까요?</b>'
@@ -351,27 +359,25 @@ if(MODE==='d'){
    :tier===2?'오, '+rec+'뿐이었어요.<br>과거에는 드물었던 쪽을 고르셨네요. 과감한데요?<br><b>어떤 이야기가 숨어 있는지 들려주세요.</b>'
    :rn===0?'와우, 정말요? 지난 10년 동안 <b>한 번도 없던 일</b>이에요.<br>처음 있는 일을 내다보시는 거네요.<br><b>어떤 이야기가 숨어 있는지 꼭 들려주세요.</b>'
    :'와우, 정말요? '+rec+' 있을까 말까 한 일이에요.<br>이게 맞으면 정말 대단한 건데요.<br><b>어떤 이야기가 숨어 있는지 꼭 들려주세요.</b>');
-  if(STEP===5){h=inbox();TA.placeholder='왜 그렇게 될 것 같은지 이야기를 적어 주세요';h.appendChild(TA);HG=null;
-   var sb=el('button','mf-send','보내기');sb.type='button';sb.addEventListener('click',function(){if(S.txt.trim()){CONF=0;next(6);}});h.appendChild(sb);return;}
-  mine(document.createTextNode(S.txt.trim()),5);
-  /* 6 자신감 · 등록 */
+  if(!TXTOK||EDIT==='txt'){var edT=TXTOK;h=inbox();if(edT)h.className+=' mfx-re';TA.placeholder='왜 그렇게 될 것 같은지 이야기를 적어 주세요';h.appendChild(TA);
+   var sb=el('button','mf-send',edT?'고쳐서 보내기':'보내기');sb.type='button';sb.addEventListener('click',function(){if(S.txt.trim()){TXTOK=true;EDIT='';redraw(!edT);}});h.appendChild(sb);
+   if(edT){var kt=el('button','mf-chip mfx-none mfx-keepc','그대로 둘게요');kt.type='button';kt.addEventListener('click',function(){EDIT='';redraw(false);});h.appendChild(kt);}
+   if(!edT)return;}
+  else{var tb=said('','txt');tb.textContent=S.txt.trim();}
+  /* 6 자신감(재미용 — 점수 · 판정에 쓰지 않음) */
   ask(tier<=2?'흥미로운 이야기네요.<br><b>그런데 정말 자신 있으세요?</b>':'잘 들었어요.<br><b>이 시나리오, 얼마나 자신 있으세요?</b>');
-  /* 자신감(12-01) — 재미용. 점수 · 판정에는 쓰지 않고 전망 줄에 표시만 */
   var CL={1:['살짝이요','살짝'],2:['꽤 자신 있어요','꽤'],3:['확신해요!','확신']};
-  if(!CONF){var r5=el('div','mfx-row me'),i5=el('img','av');i5.src=D.who.a.img;i5.alt=D.who.a.name;var c5=el('div','col');
-   [1,2,3].forEach(function(k){var b=el('button','mfx-bub',CL[k][0]);b.type='button';b.addEventListener('click',function(){CONF=k;REG=false;drawD();window.scrollTo(0,document.body.scrollHeight);});c5.appendChild(b);});
-   r5.appendChild(i5);r5.appendChild(c5);CH.appendChild(r5);return;}
-  myRow(document.createTextNode(CL[CONF][0]),function(){CONF=0;REG=false;drawD();});
+  if(choice('conf',!!CONF,CONF?CL[CONF][0]:'',[1,2,3].map(function(k){return [k,CL[k][0],'',k===CONF];}),function(k){CONF=k;}))return;
+  /* 7 등록 */
   var g3=tier<=2?0:tier===3?1:2,RC=[['그래도 과감하게 적어 본 게 멋져요.','과거에 드물던 시나리오에 꽤 자신 있으시군요. 기대할게요.','확신까지! 결과가 정말 궁금해지네요.'],['솔직해서 좋아요. 동전은 던져 봐야 아니까요.','좋아요, 지켜볼게요.','동전 던지기에서 확신이라, 뭔가 보신 게 있군요.'],['신중하시네요. 과거는 과거일 뿐이니까요.','좋아요, 지켜볼게요.','좋아요. 이번에도 과거와 같을지 같이 지켜봐요.']];
   var c=ask(RC[g3][CONF-1]+'<br><b>이 시나리오로 등록할까요?</b>');var hc=el('div');c.appendChild(hc);card(hc,1);
   var cf=el('p','mfx-conf');cf.appendChild(document.createTextNode('자신감 '));for(var k5=1;k5<=3;k5++)cf.appendChild(el('i',k5<=CONF?'on':''));cf.appendChild(el('b','',CL[CONF][1]));hc.querySelector('.mfx-card').insertBefore(cf,hc.querySelector('.mfx-past').nextSibling);
-  if(!REG){h=inbox();var rb=el('button','mf-send','등록');rb.type='button';rb.addEventListener('click',function(){REG=true;drawD();window.scrollTo(0,document.body.scrollHeight);});h.appendChild(rb);return;}
-  myRow(document.createTextNode('네, 등록할게요'),function(){});
+  if(!REG){h=inbox();var rb=el('button','mf-send','등록');rb.type='button';rb.addEventListener('click',function(){REG=true;redraw(true);});h.appendChild(rb);return;}
+  said('네, 등록할게요');
   ask('등록했어요! <b>'+UNTIL[S.days]+'</b>에 결과를 알려 드릴게요.<br>그날까지 저도 같이 지켜볼게요.');
-  var re2=el('div','mfx-row me'),ie=el('img','av');ie.src=D.who.a.img;ie.alt=D.who.a.name;var ce=el('div','col');
-  [['내 기록 보러 갈게요',function(){location.href='mock_myfc_mine.html';}],['하나 더 써 볼게요',function(){KIND='';NAT='';FIND='';PICKED=false;DAYOK=false;CONF=0;REG=false;S.t='';S.dir='';S.txt='';TA.value='';S.ch=[];SIDE={};STEP=1;MAXS=1;drawD();window.scrollTo(0,0);}]].forEach(function(o){var b=el('button','mfx-bub',o[0]);b.type='button';b.addEventListener('click',o[1]);ce.appendChild(b);});
-  re2.appendChild(ie);re2.appendChild(ce);CH.appendChild(re2);};
- KIND='';STEP=1;MAXS=1;drawD();   /* 목업 첫 모습 = 첫 장면에 답한 뒤 고르기 */
+  var ce=meRow();
+  [['내 기록 보러 갈게요',function(){location.href='mock_myfc_mine.html';}],['하나 더 써 볼게요',function(){KIND='';NAT='';S.t='';EDIT='';resetAfterTarget();drawD();window.scrollTo(0,0);}]].forEach(function(o){var b=el('button','mfx-bub',o[0]);b.type='button';b.addEventListener('click',o[1]);ce.appendChild(b);});};
+ KIND='';S.dir='';drawD();   /* 목업 첫 모습 = 인사에 답한 뒤 무엇을 전망할지 고르기 */
 }
 /* ── B 한 번에 한 질문 ── */
 if(MODE==='b'){
@@ -513,16 +519,18 @@ def scene_page():
     att_btn = f'<button type="button" class="mfx-att-btn">{clip}<span>근거 찾기</span></button>'
     sent = f'<div class="mfx-row me">{me}<div class="col"><div class="mfx-bub">{txt}</div></div></div>'
     # 자료를 먼저 찾아 줄지 묻는 흐름(12-01) — 근거를 먼저 내밀지 않고, 묻고 나서만 보여 줌
-    see_btn = f'<div class="mfx-in"><button type="button" class="mfx-att-btn">{clip}<span>찾아 온 이유 보기</span></button></div>'
+    see_btn = f'<div class="mfx-in mfx-right"><button type="button" class="mfx-att-btn">{clip}<span>오를 만한 이유 찾기</span></button></div>'
     write_box = f'<div class="mfx-in"><div class="mfx-ta">{txt}</div><button type="button" class="mf-send">보내기</button></div>'
-    picked = f'<div class="mfx-row me">{me}<div class="col"><div class="mfx-bub">이게 눈에 띄네요.{att_in}</div></div></div>'
+    picked = (f'<div class="mfx-row me">{me}<div class="col"><div class="mfx-bub">이게 눈에 띄네요.{att_in}'
+              f'<button type="button" class="mfx-att-btn mfx-again">{clip}<span>다시 찾기</span></button></div></div></div>')
     my_n = f'<div class="mfx-row me">{me}<div class="col"><div class="mfx-bub">괜찮아요, 바로 정할게요</div></div></div>'
     scenes += [
         ("확정", "둘째 장면 — 오를 만한 이유 · 내릴 만한 이유 중에 찾기",
-         "대상을 고르면 관련 자료를 찾아볼지 묻고, 내 말풍선에서 오를 만한 이유 · 내릴 만한 이유 · 바로 정하기를 고릅니다. 고른 쪽만 창에 나옵니다.",
+         "대상을 고르면 관련 자료를 찾아볼지 묻고, 내 말풍선에서 오를 만한 이유 · 내릴 만한 이유 · 바로 정하기를 고릅니다. `오를 만한 이유 찾기` 버튼으로 창을 열어 고릅니다(`골랐어요` 버튼 없음).",
          chose + ask("SK하이닉스에 관심이 많으셨군요!<br><b>제가 관련 자료를 찾아볼까요?</b>")
          + reply('<span class="mfx-up">▲</span> 오를 만한 이유를 찾아 주세요', '<span class="mfx-dn">▼</span> 내릴 만한 이유를 찾아 주세요', "괜찮아요, 바로 정할게요", on=0)
-         + ask('오를 만한 이유를 찾아 왔어요.<br><b>눈에 띄는 걸 골라 보세요.</b>') + see_btn + picked),
+         + ask('오를 만한 이유를 찾아볼게요.<br><b>눈에 띄는 걸 골라 보세요.</b>') + see_btn
+         + '<p class="mfx-cap">창에서 고르고 닫으면 바로 내 말이 되고 다음으로 넘어갑니다. 버튼은 `다시 찾기`로 바뀌어 더 넣거나 뺄 수 있습니다.</p>' + picked),
     ]
 
     def out(lst, title, name):
@@ -596,6 +604,14 @@ def scene_page():
          "등록을 누르면 대화 안에서 마지막 한마디를 하고, 내 말풍선 둘로 다음 길을 고릅니다. 점수 말은 하지 않습니다.",
          my("네, 등록할게요") + ask("등록했어요! <b>1.30</b>에 결과를 알려 드릴게요.<br>그날까지 저도 같이 지켜볼게요.")
          + reply("내 기록 보러 갈게요", "하나 더 써 볼게요", on=-1)),
+    ]
+    scenes += [
+        ("확정", "지난 답 고치기 — 아래 대화는 지우지 않는다",
+         "지난 내 답을 누르면 그 자리에서만 다시 고릅니다. 아래 대화는 흐리게 남고, `그대로 둘게요`로 닫습니다. 답을 바꿔도 뒤의 답(폭 · 이야기 · 자신감)은 그대로 — 대상을 바꿀 때만 뒤를 처음부터 다시 정합니다.",
+         ask("<b>상승이 언제까지 이어질 것 같으세요?</b>")
+         + f'<div class="mfx-row me">{me}<div class="col"><button type="button" class="mfx-bub">1개월 후까지</button><button type="button" class="mfx-bub is-on">2개월 후까지</button>'
+           '<button type="button" class="mfx-bub">3개월 후까지</button><button type="button" class="mfx-bub mfx-keep">그대로 둘게요</button></div></div>'
+         + '<div style="opacity:.35;">' + ask("2개월 후까지군요.<br><b>그때까지 얼마나 상승할 것 같으세요?</b>") + my('<b class="mfx-up">10% 이상</b>이요.') + story + '</div>'),
     ]
     out([x for x in scenes if x[0] == "확정"], "전망 글쓰기 — 확정된 장면", "확정된 장면들")
 
