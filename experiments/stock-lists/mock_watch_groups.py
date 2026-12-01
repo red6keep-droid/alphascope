@@ -6,7 +6,7 @@
   - 업종 탭 · 스위치 없음: 종목을 담으면 그 업종 이름의 그룹이 저절로 생기고 그리로 들어간다. 이름은 바꿀 수 있다.
     이름을 바꾼 업종 그룹에도 같은 업종 종목이 계속 들어간다. 저절로 생긴 그룹은 비면 사라지고, 내가 만든 그룹은 남는다.
   - 종목 하나를 여러 그룹에 넣을 수 있다. 그룹에 안 넣은 종목은 `전체` 에만 보인다.
-  - 그룹 알약 아래 스위치 둘: `차트 | 가격`(차트가 기본) · 차트일 때 오른쪽 `일봉 | 주봉`. 편집 화면에 넣지 않고 이 화면에서 바로 바꾼다.
+  - 그룹 알약 아래 스위치: `차트 | 가격`(차트가 기본) · 차트일 때 오른쪽 `네 칸 | 두 칸`(아이콘 — 한 줄에 둘 / 하나, 두 칸은 봉을 크게) · `일봉 | 주봉`. 편집 화면에 넣지 않고 이 화면에서 바로 바꾼다.
   - 차트 보기 = 모양 견주기: 작은 봉차트 두 칸씩, 한 쪽에 10개까지 세로로 넘겨 보고, 넘으면 아래 `‹ 1 / 2 ›` 화살표.
     작은 차트 = 봉(몸통 3 · 칸 4px, 한 칸 약 40봉) + 이동평균 둘 + 뒤 격자 + 아래 날짜 줄(해가 바뀌는 자리만 연도), 가격 숫자 없음(이름 아래 오늘 등락률).
     옆으로 밀면 지난 구간 · 날짜도 같이, 세로로 움직이면 화면이 넘어간다. 칸 오른쪽 위 버튼 = 종목 페이지 맨 위 봉차트(candle_chart.js)의 전체 화면.
@@ -14,7 +14,7 @@
   - 목록 끝 `종목 편집`(작은 실행 버튼) → 전체 화면 `관심 종목 편집`, 탭 둘 `종목 · 그룹`(증권사 관심 편집 화면 참고).
       종목: 그룹 알약 · `전체 선택` · `+ 종목 추가` · 줄 체크 → 아래 한 줄 `맨 위 · 맨 아래 · 위로 · 아래로`(아이콘) · `그룹 이동` · `삭제`
       그룹: `전체 선택` · `+ 그룹 추가` · 줄 체크 · 연필 = 이름 바꾸기 → 아래 한 줄 옮기기 아이콘 넷 · `삭제`(그룹만 지움, 종목은 남음)
-  주소 끝 ?open=edit · pick · group · big, ?view=price · ?pg=1 · ?unit=w · ?pan=40 로 상태를 바로 연다(확인용).
+  주소 끝 ?open=edit · pick · group · big, ?view=price · ?cols=1 · ?pg=1 · ?unit=w · ?pan=40 로 상태를 바로 연다(확인용).
 저장 = 지금 관심 종목처럼 이 브라우저(localStorage)만 — 새 서버 · 새 쓰기 없음.
 """
 import html
@@ -51,6 +51,9 @@ CSS = """<style>
 .wg-cell [data-th]{display:block;}
 .wg-sw{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 10px;}
 .wg-sw .mkt-tabs{margin:0;}
+.wg-swr{display:flex;align-items:center;gap:8px;}
+.wg-sw .seg svg{display:block;}
+.wg-sw [data-cols]{padding:6px 9px;}
 .wg-pg{display:flex;align-items:center;justify-content:center;gap:14px;height:44px;margin:8px 0 0;}
 .wg-pg span{min-width:56px;font-size:15px;line-height:22px;color:#111;text-align:center;}
 .wg-pg small{position:absolute;left:22px;font-size:13px;line-height:19px;color:#6B7280;}
@@ -103,7 +106,7 @@ CSS = """<style>
 
 # 묶음 줄 · 거르기 · 그래프 — mock_stock_lists.WATCH_JS 의 `var cur=''` ~ `function edit(on)` 앞까지를 이 코드로 바꾼다
 HEAD_JS = r"""
-var G=X0.groups.slice(),GM={},cur='',VIEW=/[?&]view=price/.test(location.search)?'price':'chart',UNIT=/[?&]unit=w/.test(location.search)?'W':'D',ED=null;
+var G=X0.groups.slice(),GM={},cur='',VIEW=/[?&]view=price/.test(location.search)?'price':'chart',UNIT=/[?&]unit=w/.test(location.search)?'W':'D',COLS=/[?&]cols=1/.test(location.search)?1:2,ED=null;
 var UNITS=[['D','일봉'],['W','주봉']];
 function unitName(){return UNIT==='W'?'주봉':'일봉';}
 Object.keys(X0.of).forEach(function(k){GM[k]=X0.of[k].slice();});
@@ -125,9 +128,11 @@ function pill(k,t,at){return '<button class="seg" type="button" '+(at||'data-com
 function comp(){var box=W.querySelector('[data-sl-comp]'),n=rowsEl().length;prune();
  if(cur&&!gname(cur.slice(2)))cur='';
  if(!n){box.innerHTML='';return;}
- function sw2(at,xs,on,lab){return '<div class="mkt-tabs seg-row" role="tablist" aria-label="'+lab+'">'+xs.map(function(x){return '<button class="seg" type="button" '+at+'="'+x[0]+'" aria-selected="'+(on===x[0])+'">'+x[1]+'</button>';}).join('')+'</div>';}
+ var ICO4='<svg viewBox="0 0 16 16" width="16" height="16" role="img" aria-label="네 칸씩 보기"><path d="M2.5 2.5h4.5v4.5h-4.5zM9 2.5h4.5v4.5H9zM2.5 9h4.5v4.5h-4.5zM9 9h4.5v4.5H9z" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg>',
+    ICO2='<svg viewBox="0 0 16 16" width="16" height="16" role="img" aria-label="두 칸씩 보기"><path d="M2.5 2.5h11v4.5h-11zM2.5 9h11v4.5h-11z" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg>';
+function sw2(at,xs,on,lab){return '<div class="mkt-tabs seg-row" role="tablist" aria-label="'+lab+'">'+xs.map(function(x){return '<button class="seg" type="button" '+at+'="'+x[0]+'" aria-selected="'+(on===x[0])+'">'+x[1]+'</button>';}).join('')+'</div>';}
  box.innerHTML='<div class="seg-row sl-joined cp-pills">'+[pill('','전체')].concat(G.map(function(g){return pill('g:'+g.id,g.n);})).join('')+'</div>'+
-  '<div class="wg-sw">'+sw2('data-view',[['chart','차트'],['price','가격']],VIEW,'종목 표시')+(VIEW==='chart'?sw2('data-unit',UNITS,UNIT,'차트 봉'):'')+'</div>';}
+  '<div class="wg-sw">'+sw2('data-view',[['chart','차트'],['price','가격']],VIEW,'종목 표시')+(VIEW==='chart'?'<span class="wg-swr">'+sw2('data-cols',[[2,ICO4],[1,ICO2]],COLS,'한 화면에 보이는 수')+sw2('data-unit',UNITS,UNIT,'차트 봉')+'</span>':'')+'</div>';}
 /* 차트 보기 — 한 화면에 작은 봉차트 넷, 세로로 넘기지 않고 아래 화살표로 다음 넷. 누르면 큰 봉차트(전체 화면) */
 var PG=+((/[?&]pg=(\d+)/.exec(location.search)||[])[1]||0),PER=10;
 function barsOf(sym){var h=document.querySelector('[data-wg-c="'+sym+'"]');if(!h)return [];
@@ -138,7 +143,7 @@ var PAN={},PAN0=+((/[?&]pan=(\d+)/.exec(location.search)||[])[1]||0);   /* 종�
 function srcOf(sym){var h=document.querySelector('[data-wg-c="'+sym+'"]');if(!h)return [];var k='__'+UNIT;if(!h[k])h[k]=UNIT==='W'?weekly(barsOf(sym)):barsOf(sym);return h[k];}
 function thumb(sym,w,H,plain){var src=srcOf(sym);if(src.length<5)return '';
  /* 봉 = 몸통 3 + 사이 1(칸 4px, 한 칸에 약 40봉 — 증권사 멀티 차트 정도). 아래 16 = 날짜 줄(plain = 설정 미리보기, 날짜 없음 · 칸 2) */
- var SLOT=plain?2:4,BW=plain?1:3,AX=plain?0:16,h=H-AX,n=Math.min(Math.floor(w/SLOT),src.length),mx=src.length-n,pan=Math.max(0,Math.min(PAN[sym]==null?PAN0:PAN[sym],mx));PAN[sym]=pan;
+ var SLOT=plain?2:COLS===1?6:4,BW=plain?1:COLS===1?5:3,AX=plain?0:16,h=H-AX,n=Math.min(Math.floor(w/SLOT),src.length),mx=src.length-n,pan=Math.max(0,Math.min(PAN[sym]==null?PAN0:PAN[sym],mx));PAN[sym]=pan;
  var off=src.length-n-pan,v=src.slice(off,off+n),ma=UNIT==='W'?[13,26]:[20,60],MC=['#E5534B','#F08C2E'];
  var lo=Infinity,hi=-Infinity;v.forEach(function(b){if(b[3]<lo)lo=b[3];if(b[2]>hi)hi=b[2];});var rg=hi-lo||1;
  function Y(p){return Math.round((5+(h-10)*(1-(p-lo)/rg))*10)/10;}
@@ -164,10 +169,10 @@ function grid(){var box=W.querySelector('[data-wg-grid]');
  if(VIEW!=='chart'||!rowsEl().length){box.hidden=true;return;}
  box.hidden=false;L.parentNode.hidden=true;
  var v=rowsEl().filter(shown),pages=Math.max(1,Math.ceil(v.length/PER));if(PG>=pages)PG=pages-1;
- var bw=box.clientWidth||358,cw=(Math.floor((bw-8)/2)-14)&~1;
- var ch=230,sh=ch-66;
+ var bw=box.clientWidth||358,cw=((COLS===1?bw:Math.floor((bw-8)/2))-14)&~1;
+ var ch=COLS===1?300:230,sh=ch-66;   /* 두 칸씩 = 한 줄에 하나 · 봉 몸통 5 · 칸 6px(폰 한 화면에 둘) */
  var arrow=function(k,d,off){return '<button type="button" class="wg-ib" data-pg="'+k+'" aria-label="'+(k<0?'이전 종목':'다음 종목')+'"'+(off?' disabled':'')+'><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="'+d+'" fill="none" stroke="#333" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>';};
- box.innerHTML='<div class="wg-grid">'+v.slice(PG*PER,PG*PER+PER).map(function(x){var s=symOf(x),r=BY[s]||{};
+ box.innerHTML='<div class="wg-grid"'+(COLS===1?' style="grid-template-columns:1fr;"':'')+'>'+v.slice(PG*PER,PG*PER+PER).map(function(x){var s=symOf(x),r=BY[s]||{};
    return '<div class="wg-cell" data-cell="'+esc(s)+'" data-w="'+cw+'" data-h="'+sh+'" style="height:'+ch+'px;"><span class="wg-ch"><span class="wg-nm"><b>'+esc(r.n||s)+'</b><span>'+pct(r.r)+'</span></span>'+
     '<button type="button" class="wg-fs" data-full="'+esc(s)+'" aria-label="'+esc(r.n||s)+' 차트 크게 보기">'+FSI+'</button></span><span data-th>'+(thumb(s,cw,sh)||'')+'</span></div>';}).join('')+'</div>'+
   (pages>1?'<div class="wg-pg">'+arrow(-1,'M10 3 5 8l5 5',PG<=0)+'<span>'+(PG+1)+' / '+pages+'</span>'+arrow(1,'M6 3l5 5-5 5',PG>=pages-1)+'</div>':'');}
@@ -188,6 +193,7 @@ function seps(){comp();var vis=rowsEl().filter(function(x){var on=shown(x);x.sty
  L.parentNode.hidden=!n;W.querySelector('[data-sl-has]').hidden=!n;W.querySelector('[data-sl-empty]').hidden=!!n;grid();if(ED)drawEd();}
 W.addEventListener('click',function(e){var b=e.target.closest('[data-comp]');if(b){cur=b.getAttribute('data-comp');PG=0;seps();return;}
  if((b=e.target.closest('[data-view]'))){VIEW=b.getAttribute('data-view');seps();return;}
+ if((b=e.target.closest('[data-cols]'))){COLS=+b.getAttribute('data-cols');seps();return;}
  if((b=e.target.closest('[data-unit]'))){UNIT=b.getAttribute('data-unit');PAN={};seps();}});
 seps();
 """
