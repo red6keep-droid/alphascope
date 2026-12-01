@@ -330,3 +330,52 @@ if __name__ == "__main__":
     page("d", "전망 글쓰기", "적기 시안 D")
     page("b", "전망 적기", "적기 시안 B")
     page("c", "전망 적기", "적기 시안 C")
+
+
+# ── 첫 장면 시안 셋(12-01 사용자: 첫 장면부터 차근차근, 주고받는 느낌) ──
+SCENE_CSS = """<style>
+.mfx-scene{margin:0 0 34px;}
+.mfx-scene h3{display:flex;align-items:center;gap:8px;margin:0 0 4px;font-size:16px;line-height:24px;font-weight:700;color:#111;}
+.mfx-scene>p.why{margin:0 0 14px;font-size:13px;line-height:19px;color:#6B7280;}
+.mfx-scene .mfx-chat{padding:16px 12px;border:2px dashed #CBD5E1;border-radius:10px;background:#fff;}
+.mfx-row .nm{display:block;margin:0 0 3px;font-size:13px;line-height:19px;color:#6B7280;}
+.mfx-bub+.mfx-bub{margin-top:6px;}
+.mfx-row .col{display:flex;flex-direction:column;align-items:flex-start;}
+.mfx-row.me .col{align-items:flex-end;}
+.mfx-row.me .mfx-bub.is-on{border-color:#111;font-weight:700;}
+</style>"""
+
+
+def scene_page():
+    me, q = '<img class="av" src="grade/down_happy.webp" alt="하락이">', '<img class="av" src="grade/mid_question.webp" alt="분석이">'
+
+    def ask(*lines, name=""):
+        nm = f'<span class="nm">{name}</span>' if name else ""
+        return f'<div class="mfx-row">{q}<div class="col">{nm}' + "".join(f'<div class="mfx-bub">{t}</div>' for t in lines) + "</div></div>"
+
+    def reply(*chips, on=0):
+        return (f'<div class="mfx-row me">{me}<div class="col">'
+                + "".join(f'<button type="button" class="mfx-bub{" is-on" if i == on else ""}">{c}</button>' for i, c in enumerate(chips)) + "</div></div>")
+
+    pick = (f'<div class="mfx-row me">{me}<div class="col mfx-pick"><div class="mfx-bub mfx-pickb"><div class="mf-chips">'
+            + "".join(f'<button class="mf-chip" type="button" aria-pressed="false">{k}</button>' for k in ("지수", "업종", "종목")) + "</div></div></div></div>")
+    scenes = [
+        ("A안", "도와드릴까요? — 한 번 묻고, 답을 받고 시작",
+         "묻는 쪽이 먼저 허락을 구하고, 내가 ‘네’ 하면 무엇을 전망할지 묻습니다. 주고받는 맛이 가장 크지만 한 번 더 눌러야 합니다.",
+         ask("안녕하세요.", "<b>시나리오 작성을 도와드릴까요?</b>") + reply("네, 도와주세요", "혼자 써 볼게요", on=0)
+         + ask("좋아요. <b>무엇을 전망하세요?</b>") + pick),
+        ("B안", "분석이가 자기를 소개하고 바로 묻기",
+         "이름을 밝혀 누가 돕는지 분명합니다. 질문 둘을 한 번에 해서 바로 고르기로 갑니다.",
+         ask("안녕하세요, 분석이에요.", "제가 시나리오 작성을 도와드릴까요?", "<b>무엇을 전망하세요?</b>", name="분석이") + pick),
+        ("C안", "작가님이라고 부르기 — 라벨(작가 지망생 · 신인 작가 …)과 잇기",
+         "독자를 ‘작가님’으로 불러 시나리오 = 대본이라는 놀이에 바로 들어갑니다. 라벨이 오르면 ‘감독님’으로 바꿔 부를 수 있습니다.",
+         ask("안녕하세요, 작가님!", "오늘은 어떤 시나리오를 써 볼까요?", "<b>먼저 무엇을 전망할지 골라 주세요.</b>") + pick),
+    ]
+    body = CSS + SCENE_CSS + '<div class="mf-w mfx">' + "".join(
+        f'<div class="mfx-scene"><h3><span class="mf-tagname{"" if i else ""}">{tag}</span>{title}</h3><p class="why">{why}</p><div class="mfx-chat">{chat}</div></div>'
+        for i, (tag, title, why, chat) in enumerate(scenes)) + "</div>"
+    M.frame("전망 글쓰기 — 첫 장면", body, "첫 장면 시안", back="mock_myfc_list.html")
+
+
+if __name__ == "__main__":
+    scene_page()
