@@ -2,6 +2,7 @@
 
 막힌 곳(11-17 시험, News-sub trial run 44086583552 — 바로 = GitHub 주소, 집 = VPN):
   - 미래에셋 TIGER 상품 페이지 · 구성 JSON   바로 403 · 집 200
+    (같은 곳의 상품 목록 list.ajax — 업종 · 테마 ETF 순자산 하루 기록, 2026-12-01 추가, 하루 1요청)
   - 마이클 버리 substack RSS                 바로 403 · 집 200
   - 비즈니스포스트 RSS                       바로 약 85% 403(CloudFront, 실행기 IP 마다 다름) · 집 200
   - 국민연금 공시 게시판(fund.nps.or.kr)            11-17 엔 바로도 200 → 11-30 · 12-01 바로 접속 끊김 · 집 200 (2026-12-01 추가,
@@ -30,6 +31,7 @@ FEEDS = {
     "https://www.businesspost.co.kr/rss/Article.xml": "businesspost_feed.xml",   # 한국 기사 공용 저장소(만들기 전)가 읽을 곳 — 피드 약 5일치 · 약 480KB
 }
 MIRAE_FILE = "mirae.json"   # 미래에셋 TIGER 구성 · 보수 — {sym: kr_holdings._mirae 결과 + got}
+MIRAE_LIST_FILE = "mirae_list.json"   # 미래에셋 TIGER 상품 목록(순자산) — {got, rows}, 하루 1요청 · kr_flow_records.py 가 읽는다 (2026-12-01)
 
 
 def on_github():

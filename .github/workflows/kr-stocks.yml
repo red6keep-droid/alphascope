@@ -199,6 +199,13 @@ jobs:
             python "$KR_DIR/collect_nps.py"
           fi
 
+      # 한국 업종 · 테마 ETF 순자산 · 기준가 하루 한 줄(2026-12-01) — 운용사 목록 약 15요청(삼성 · ACE 직접, 미래에셋 = 집 IP 실행이 받은 mirae_list.json).
+      # 지난 값을 다시 못 받아 일찍 쌓는다. 기록만(data/records/kr_flows, 아래 Save state 가 records 째 올림) · 화면 · AI 0. 실패해도 다른 단계는 계속
+      - name: KR sector ETF flows (업종 · 테마 ETF 순자산 기록)
+        continue-on-error: true
+        timeout-minutes: 5
+        run: python experiments/kr_flow_records.py --state "$KR_DIR/data" --mirae experiments/home-ip/data/mirae_list.json
+
       # 증권사 목표가 — 증권사 공식 텔레그램 리서치 채널 글(약 17곳)에서 종목 · 의견 · 목표가만.
       # 새 글만 · AI 0 · PDF 안 받음. 결과 data/broker_tg.json(kr-state) → 정식 · 간단 종목 `증권사 목표가 변경은?`. 실패해도 지난 기록으로 페이지는 나간다
       - name: Broker targets (증권사 텔레그램)

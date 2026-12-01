@@ -5,6 +5,7 @@
 
 받는 것(home_ip.py 머리말):
   - 미래에셋 TIGER 구성 · 보수: 받은 지 7일 지난 것만(kr_holdings 주 1회 규칙과 같음) — 보통 주 1번 7종목 × 2요청
+  - 미래에셋 TIGER 상품 목록(순자산): 매번 1요청 → mirae_list.json (업종 · 테마 ETF 순자산 기록, 2026-12-01)
   - 마이클 버리 substack RSS: 매번 1요청
 실패하면 그 파일은 지난 것 그대로 둔다. 결과는 운영 대시보드 `주기 자료는 제때 받았나?` 의 `집 IP 받기 (VPN)` 줄.
 AI 0 · Blogger · gh-pages 쓰기 0.
@@ -74,6 +75,24 @@ def fetch_mirae(today):
     return f"미래에셋 {have}/{len(syms)}개(이번 {got})", fails
 
 
+def fetch_mirae_list(today):
+    """미래에셋 TIGER 상품 목록 1요청 — 업종 · 테마 ETF 순자산 하루 기록(kr_flow_records.py)이 16시대 한국 종목 실행에서 읽는다."""
+    import kr_etf_list as KL
+    try:
+        rows = KL.mirae(home_ip.session(dict(KL.K._s.headers)))
+        if len(rows) < 100:
+            raise ValueError(f"목록이 {len(rows)}개뿐")
+        os.makedirs(home_ip.DIR, exist_ok=True)
+        got = datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=9))).isoformat(timespec="minutes")
+        with open(home_ip.path(home_ip.MIRAE_LIST_FILE), "w", encoding="utf-8") as f:
+            json.dump({"got": got, "rows": rows}, f, ensure_ascii=False)
+        print(f"[home-ip] 미래에셋 상품 목록 {len(rows)}개")
+        return f"미래에셋 목록 {len(rows)}개", []
+    except Exception as e:  # noqa: BLE001
+        print(f"::warning::[home-ip] 미래에셋 상품 목록 실패: {str(e)[:100]}")
+        return "미래에셋 목록 실패", [f"미래에셋 목록 {str(e)[:60]}"]
+
+
 def fetch_feeds():
     s = home_ip.session({"User-Agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0.0.0 Safari/537.36"})
     ok, fails = 0, []
@@ -106,9 +125,10 @@ def main():
         return
     today = datetime.date.today()
     m_label, m_fails = fetch_mirae(today)
+    l_label, l_fails = fetch_mirae_list(today)
     f_label, f_fails = fetch_feeds()
-    fails = m_fails + f_fails
-    feed_log.feed(FEED, ok=not fails, label=f"{m_label} · {f_label}", data_date=today.isoformat(), got_new=True,
+    fails = m_fails + l_fails + f_fails
+    feed_log.feed(FEED, ok=not fails, label=f"{m_label} · {l_label} · {f_label}", data_date=today.isoformat(), got_new=True,
                   error=" / ".join(fails)[:200], every_days=1, detail="14:30 KST 하루 한 번 · 유튜브 수집과 겹치면 기다림")
 
 
