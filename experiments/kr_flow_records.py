@@ -7,12 +7,16 @@
 "ETF 로 실제 들어오고 나간 돈"을 셀 수 있다. 화면 · AI 없음. 기록만 쌓고, 무엇을 독자에게 보일지는 쌓인 뒤 사용자에게 묻는다.
 미국 쪽 짝 = flow_records.py(업종 · 세부 업종 ETF, 야후 · SSGA).
 
-범위: kr_etf_list.domestic_sector — 운용사 셋의 국내 주식 업종 · 테마 ETF 전부(12-01 = 72개). 분야 대표로 뽑히지 않은 것도 기록한다
+범위: kr_etf_list.domestic_sector — 운용사 여섯의 국내 주식 업종 · 테마 ETF 전부(12-01 = 110개, 액티브 제외). 분야 대표로 뽑히지 않은 것도 기록한다
 (대표는 순자산 순서가 바뀌면 달라질 수 있고, 지난 값은 다시 못 받는다). 대표면 `sector` 칸에 분야 이름.
 
-받는 것(하루 약 15요청, 2초 간격 — kr_holdings 예의 규칙):
+받는 것(하루 약 45요청 · 약 2분, 2초 간격 — kr_holdings 예의 규칙):
   삼성 KODEX   상품 목록 13쪽(20개씩) — 순자산 억원(nav) · 기준가(basp) · 기준일(gijunYMD). 억 단위라 100억짜리는 ±0.5% 오차
   ACE          상품 목록 1번 — 순자산 원(nastAmt, 정확) · 기준가(stpr) · 기준일(stdDt)
+  PLUS 한화    상품 목록 9쪽(10개씩) — 순자산 원 · 기준가 · 기준일. 상장일은 상품 페이지(새 국내 업종 · 테마만 한 번)
+  SOL 신한     상품 목록 1번 — 순자산 원 · 기준가 · 기준일 · 상장일
+  RISE KB      kbam.co.kr 사이트맵 1번 + 국내 업종 · 테마 상품 페이지(약 17) — robots 가 /api/ 를 막아 페이지 속 데이터만. 순자산 원 · 기준가 · 기준일
+               PLUS 상장일 · RISE 번호 → 분류는 {state}/kr_etf_meta.json 에 두고 새 것만 받는다(없으면 저장소의 kr_etf_meta.json 부터)
   미래에셋 TIGER 상품 목록 1번 — 집 IP 실행(home-ip.yml 14:30)이 받아 둔 파일만 읽는다(GitHub 주소 403). 순자산 억원. **기준일이 목록에 없고
                기준가는 장중 추정값(iNAV)** → 기준가 · 좌수는 비우고 순자산 · 받은 시각만. 순자산이 어느 날 값인지는 첫 며칠 기록을
                삼성 · ACE(기준일 있음)와 견줘 정한다(인수인계 문서 0절).
@@ -59,10 +63,24 @@ def _mirae_rows(path):
     return d.get("rows") or [], got, ""
 
 
-def build(mirae_path=None):
+META_SEED = os.path.join(_HERE, "kr_etf_meta.json")   # PLUS 상장일 · RISE 상품 번호 → 분류 (12-01 처음 받은 것, 저장소에 둠)
+
+
+def _load_meta(path):
+    for p in (path, META_SEED):
+        try:
+            with open(p, encoding="utf-8") as f:
+                return json.load(f)
+        except (OSError, ValueError, TypeError):
+            continue
+    return {}
+
+
+def build(mirae_path=None, meta=None):
     now = datetime.datetime.now(KST)
     lists, fails = [], []
-    for name, fn in (("삼성", L.samsung), ("ACE", L.ace)):
+    meta = {} if meta is None else meta
+    for name, fn in (("삼성", L.samsung), ("ACE", L.ace), ("PLUS", lambda: L.plus(meta)), ("SOL", L.sol), ("RISE", lambda: L.rise(meta))):
         try:
             got = now.isoformat(timespec="minutes")
             lists += [dict(r, got=got) for r in fn()]
@@ -109,7 +127,12 @@ def main():
     ap.add_argument("--mirae", help="집 IP 실행이 받은 미래에셋 목록 파일 (home-ip/data/mirae_list.json)")
     ap.add_argument("--dry", action="store_true")
     a = ap.parse_args()
-    rows, fails = build(a.mirae)
+    meta_path = os.path.join(a.state, "kr_etf_meta.json") if a.state else None
+    meta = _load_meta(meta_path)
+    rows, fails = build(a.mirae, meta)
+    if meta_path and not a.dry and meta:
+        with open(meta_path, "w", encoding="utf-8") as f:
+            json.dump(meta, f, ensure_ascii=False)
     _table(rows)
     have = sum(1 for r in rows if r.get("fund"))
     as_of = max((r["fund"]["as_of"] for r in rows if r.get("fund") and r["fund"].get("as_of")), default="")
