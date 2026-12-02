@@ -2603,8 +2603,8 @@ body, body * { word-break: normal !important; overflow-wrap: break-word !importa
 .mf-t b{display:inline-flex;align-items:center;}
 .mf-t b img{vertical-align:0 !important;}
 .mf-big{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 10px;margin:4px 0 0;}
-.mf-big .mf-dir{font-size:24px;line-height:32px;}
-.mf-exp{font-size:17px;line-height:32px;font-weight:700;color:#111;white-space:pre;}
+.mf-big .mf-dir{font-size:26px;line-height:32px;}
+.mf-exp{font-size:17px;line-height:32px;font-weight:400;color:#6B7280;white-space:pre;}
 .mf-past-li{position:relative;}.mf-past-li b{font-family:var(--num);}
 .mf-facts em{width:12px;text-align:center;}
 .mf-big .mf-when{margin:0;}
@@ -2620,7 +2620,11 @@ body, body * { word-break: normal !important; overflow-wrap: break-word !importa
 .mfc-p[hidden]{display:none;}
 .mf-t{flex-wrap:nowrap !important;}
 .mf-t b{flex:none;}
-.mf-px{font-family:var(--num);font-size:15px;line-height:22px;font-weight:700;color:#111;}
+.mf-px{font-family:var(--num);font-size:15px;line-height:22px;font-weight:400;color:#111;}
+.mf-px.mf-up{color:#D93025;}.mf-px.mf-dn{color:#1A73E8;}   /* 가격 = 등락과 같은 색 */
+.mf-d{margin-left:6px;font-family:var(--num);font-size:13px;line-height:20px;color:#6B7280;}
+.mf-st{display:inline-flex;align-items:center;gap:6px;}
+.mf-subtag{margin:0 0 6px;}.mf-subtag .mf-tagname{display:table;}
 .mf-pc{font-family:var(--num);font-size:14px;line-height:22px;}
 .mf-pc i{font-style:normal;font-size:10px;margin-right:2px;vertical-align:1px;}
 .mf-full{flex:none;display:inline-flex;align-items:center;justify-content:center;width:32px;height:32px;margin:0;padding:0;border:1px solid #E2E8F0;border-radius:6px;background:#fff;cursor:pointer;}   /* 그래프가 페이지 폭을 밀어내지 않게 */
@@ -2774,8 +2778,14 @@ body, body * { word-break: normal !important; overflow-wrap: break-word !importa
 .mf-steps li.is-on{color:#111;font-weight:700;}
 /* 내 기록 */
 .mf-me{display:flex;align-items:center;gap:10px;margin:4px 0 0;}
+.mf-me>b{font-size:19px;line-height:28px;color:#111;}
 .mf-me>img{width:48px;height:48px;border-radius:50%;}   /* > = 프로필 그림만 — 옛 `.mf-me img` 가 라벨 아이콘 그림까지 48 로 키워 깨져 보였다(12-02) */
-.mf-me .mf-gr{cursor:pointer;}
+.mf-me .mf-gr{cursor:pointer;display:inline-flex;align-items:center;}   /* 이름 · 라벨 = 세로 가운데(12-02 사용자 확인 요청) */
+.mf-gr.is-big{margin:0 !important;vertical-align:0 !important;}
+.mf-pg{display:flex;align-items:center;justify-content:center;gap:4px;margin:18px 0 0;}
+.mf-pn,.mf-pa{display:inline-flex;align-items:center;justify-content:center;min-width:40px;height:40px;margin:0;padding:0 6px;border:1px solid transparent;border-radius:8px;background:none;font:inherit;font-family:var(--num);font-size:16px;line-height:24px;color:#6B7280;cursor:pointer;-webkit-tap-highlight-color:transparent;}
+.mf-pn[aria-current="page"]{border-color:#111;color:#111;font-weight:700;}   /* 지금 쪽 = 실행 버튼 꼴(1px #111 굵게, 가이드라인 10절) */
+.mf-pa{color:#111;}.mf-pa[disabled]{color:#CBD5E1;cursor:default;}
 /* 내 시나리오 기록 = 목록(12-02 사용자: 많아질 수 있으니 한 줄씩 · 쓴 날 순 · 내 이름 반복 없음 · 누르면 그 기록 글 화면 → 댓글) */
 .mf-mon{margin:22px 0 6px;font-size:15px;line-height:22px;font-weight:700;color:#6B7280;}
 .post-body .mf ul.mf-rec{list-style:none;margin:0;padding:0;border-top:1px solid #E2E8F0;}
@@ -2822,6 +2832,10 @@ body, body * { word-break: normal !important; overflow-wrap: break-word !importa
 .mfx-c::after{content:"";position:absolute;left:14px;top:50%;width:24px;height:24px;margin-top:-12px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M5 12l5 5L19 7' fill='none' stroke='%23CBD5E1' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/24px 24px no-repeat;}
 .mfx-c.is-up[aria-pressed="true"]{background:#FFF7EE;border-color:#FEE6CA;}.mfx-c.is-up[aria-pressed="true"]::after{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M5 12l5 5L19 7' fill='none' stroke='%23D93025' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");}
 .mfx-c.is-dn[aria-pressed="true"]{background:#EFF6FF;border-color:#D6E8FE;}.mfx-c.is-dn[aria-pressed="true"]::after{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M5 12l5 5L19 7' fill='none' stroke='%231A73E8' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");}
+.mfx-c.has-go{padding-right:48px;}
+.mfx-go{position:absolute;right:2px;top:50%;width:44px;height:44px;margin-top:-22px;display:block;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M7.5 4.5L13 10l-5.5 5.5' fill='none' stroke='%236B7280' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/20px 20px no-repeat;-webkit-tap-highlight-color:transparent;}
+.mfx-go:active{opacity:.55;}
+.post-body .mfx-go::after,.post-body .mfx-go::before{content:none !important;display:none !important;}   /* 테마가 새 탭 링크에 붙이는 작은 ↗ 끔 */
 .mfx-c-n,.mfx-c-t,.mfx-c-s,.mfx-atts li span{word-break:keep-all !important;overflow-wrap:normal !important;}   /* 테마 값이 덮어 낱말 가운데서 끊기던 것 */
 /* 분류 탭 = 홈 테마 종목 묶음 탭 그대로(테마 #watch-tabs .seg): 하나로 이은 박스 · 사이 세로선 · 바깥 귀퉁이만 7 · 고름 = 굵은 검정 + 1px 검은 외곽선 · 넘치면 가로로 넘김 */
 .mfx-segs{display:flex;gap:0;margin:0 0 12px;overflow-x:auto;scrollbar-width:none;}.mfx-segs::-webkit-scrollbar{display:none;}
@@ -2831,10 +2845,10 @@ body, body * { word-break: normal !important; overflow-wrap: break-word !importa
 .mfx-pop .mfx-cards{margin-top:0;max-height:48vh;overflow-y:auto;scrollbar-width:none;}
 /* 창 = 캐릭터 알림창 꼴(댓글 .cv-toast: 흰 바탕 · 3px 검은 테두리 · 모서리 24) + 머리에 작은 캐릭터(오를 만한 이유 = 상승이 · 내릴 만한 이유 = 하락이) */
 .mfx-pop .rt-pop-box{border:3px solid #111;border-radius:24px;box-shadow:none;overflow:hidden;}
-.mfx-pop .rt-pop-head{display:flex;align-items:center;gap:8px;border-bottom:0;padding-bottom:0;}
+.mfx-pop .rt-pop-head{display:flex;align-items:flex-start;gap:8px;border-bottom:0;padding-top:30px;padding-bottom:0;}   /* 캐릭터 · 제목 위 여백 20 → 30(12-02 사용자 +10), 닫기 버튼은 제자리 */
 .mfx-pop .rt-pop-head::after{display:none;}
 .mfx-pop .mfx-hc{flex:none;display:block;width:48px;height:48px;object-fit:contain;}
-.mfx-pop .rt-pop-title{flex:1;min-width:0;}
+.mfx-pop .rt-pop-title{flex:1;min-width:0;margin-top:13px;}   /* 캐릭터 48 가운데 = (48 − 행간 21) ÷ 2 = 13.5 → 정수 13 */
 /* A 근거 붙이기 — 첨부 버튼 · 붙인 줄 · 창 */
 .mfx-att{margin:10px 0 0;}
 .mfx-att[hidden]{display:none;}
