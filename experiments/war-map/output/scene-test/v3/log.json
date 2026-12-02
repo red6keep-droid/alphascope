@@ -1,0 +1,86 @@
+[
+ {
+  "set": "v3",
+  "scene": "down-dusk",
+  "seed": 1,
+  "ok": true,
+  "sec": 3.9
+ },
+ {
+  "set": "v3",
+  "scene": "down-dusk",
+  "seed": 2,
+  "ok": true,
+  "sec": 4.3
+ },
+ {
+  "set": "v3",
+  "scene": "down-dusk",
+  "seed": 3,
+  "ok": true,
+  "sec": 4.0
+ },
+ {
+  "set": "v3",
+  "scene": "up-dawn",
+  "seed": 1,
+  "ok": true,
+  "sec": 4.9
+ },
+ {
+  "set": "v3",
+  "scene": "up-dawn",
+  "seed": 2,
+  "ok": true,
+  "sec": 4.4
+ },
+ {
+  "set": "v3",
+  "scene": "up-dawn",
+  "seed": 3,
+  "ok": true,
+  "sec": 4.2
+ },
+ {
+  "set": "v3",
+  "scene": "mid-moon",
+  "seed": 1,
+  "ok": true,
+  "sec": 4.5
+ },
+ {
+  "set": "v3",
+  "scene": "mid-moon",
+  "seed": 2,
+  "ok": true,
+  "sec": 4.1
+ },
+ {
+  "set": "v3",
+  "scene": "mid-moon",
+  "seed": 3,
+  "ok": true,
+  "sec": 4.7
+ },
+ {
+  "set": "v3",
+  "scene": "down-up-river",
+  "seed": 1,
+  "ok": true,
+  "sec": 5.5
+ },
+ {
+  "set": "v3",
+  "scene": "down-up-river",
+  "seed": 2,
+  "ok": true,
+  "sec": 5.5
+ },
+ {
+  "set": "v3",
+  "scene": "down-up-river",
+  "seed": 3,
+  "ok": true,
+  "sec": 4.9
+ }
+]
