@@ -1,158 +1,170 @@
 {
-  "updated_at": "2026-12-01 21:46:36 UTC",
+  "updated_at": "2026-12-02 12:46:33 UTC",
   "items": [
     {
-      "title": "Okta sinks 8% as Q3 earnings beat but guidance comes in light",
+      "title": "Rubio warns Ukraine war ‘metastasizing’ across Europe as Russia’s neighbors tighten borders",
       "source": "CNBC",
-      "link": "https://www.cnbc.com/2026/12/01/okta-okta-earnings-q3-2027-.html",
-      "published": "2026-12-01 21:33:05",
-      "title_ko": "Okta 3분기 실적 호조에도 가이드라인 부진으로 8% 하락",
-      "summary_ko": "Okta 및 사이버보안 관련 주가는 기업들의 AI 에이전트 보안 수요 급증으로 올해 급등",
+      "link": "https://www.cnbc.com/2026/12/02/rubio-ukraine-war-nato-border-security.html",
+      "published": "2026-12-02 12:37:44",
+      "title_ko": "루비오, 러시아 인접국 국경 통제 강화 속 우크라이나 전쟁 유럽 전역으로 확산 경고",
+      "summary_ko": "에스토니아의 러시아 통행 폐쇄 및 라트비아의 국경 통제 강화",
       "lines": [
-        "옥타 3분기 실적 예상치 상회",
-        "옥타 4분기 매출 전망치 시장 기대 하회",
-        "옥타 4분기 주당 순이익 전망치 예상 하회"
+        "러시아·우크라이나 전쟁 확전 위험에 에스토니아 러시아 국경 폐쇄 및 라트비아 국경 통제 강화",
+        "나토 외교장관들의 벨기에 브뤼셀 안보 현안 논의 회의 개최"
       ]
     },
     {
-      "title": "It's a new era for Nvidia as Jensen Huang testifies during the chipmaker's splashy conference",
-      "title_ko": "칩메이커의 화려한 컨퍼런스 중 젠슨 황 증언하는 엔비디아의 새로운 시대",
-      "summary_ko": "콘스텔레이션의 신임 CEO, 성장의 다음 단계를 위해 양조업자의 스위트 스팟을 벗어나고 있어",
+      "title": "Jensen Huang admitted that Nvidia chips had been diverted to China, lawmakers say",
+      "title_ko": "젠슨 황, 엔비디아 칩의 중국 우회 수출 시인했다고 의원들 밝혀",
+      "summary_ko": "메이시스, 6분기 연속 동일점포 매출 성장 기록",
       "source": "CNBC",
-      "link": "https://www.cnbc.com/investingclub/2026/12/01/its-a-new-era-for-nvidia-as-jensen-huang-testifies-during-the-chipmakers-splashy-conference.html",
-      "published": "2026-12-01 20:48:11",
-      "tag": "기업 사건",
+      "link": "https://www.cnbc.com/2026/12/02/jensen-huang-nvidia-chips-china-testimony.html",
+      "published": "2026-12-02 12:30:11",
+      "tag": "그 밖",
       "bundle": 2,
       "lines": [
-        "칩메이커의 화려한 컨퍼런스 중 젠슨 황 증언하는 엔비디아의 새로운 시대",
-        "콘스텔레이션의 신임 CEO, 성장의 다음 단계를 위해 양조업자의 스위트 스팟을 벗어나고 있어"
+        "젠슨 황, 엔비디아 칩의 중국 우회 수출 시인했다고 의원들 밝혀",
+        "메이시스, 6분기 연속 동일점포 매출 성장 기록"
       ]
     },
     {
-      "title": "Crypto may have grown up, but the Trump token crash shows a Wild West flavor remains",
+      "title": "Nvidia CEO Jensen Huang had ‘willful blindness’ on chips and national security, Mast says",
       "source": "CNBC",
-      "link": "https://www.cnbc.com/2026/12/01/crypto-may-have-grown-up-but-the-trump-token-crash-shows-a-wild-west-flavor-remains-.html",
-      "published": "2026-12-01 20:00:22",
-      "title_ko": "암호화폐 성숙해졌지만, 트럼프 토큰 폭락은 여전히 서부 개척 시대의 풍모를 보여줘",
-      "summary_ko": "암호화폐 시장이 성숙해졌음에도 변동성과 금융 위험에 취약한 상태 지속"
-    },
-    {
-      "title": "Trump’s immigration crackdown is slowing the economy and shrinking the population, report says",
-      "source": "CNBC",
-      "link": "https://www.cnbc.com/2026/12/01/trump-immigration-gdp-population-growth.html",
-      "published": "2026-12-01 19:57:38",
-      "title_ko": "트럼프의 이민 단속으로 경제 성장 둔화 및 인구 감소 중이라고 보고서 밝혀",
-      "summary_ko": "이민자 유입 감소와 출국자 증가로 인한 경제 성장 둔화 및 인구 감소 발생",
+      "link": "https://www.cnbc.com/2026/12/01/jensen-huang-had-willful-blindness-on-chips-and-national-security-gop-rep-says-after-nvidia-ceo-testimony.html",
+      "published": "2026-12-02 12:10:29",
+      "title_ko": "마스트 의장 \"엔비디아 젠슨 황 CEO, 칩과 국가 안보에 '고의적 무관심'\"",
+      "summary_ko": "로 칸나 하원의원이 엔비디아의 수출 통제법 위반 여부 조사 필요성 언급",
       "lines": [
-        "미 GDP 성장률 올해 약 0.2%p 감소 전망",
-        "이민 감소가 경제 성장 둔화 원인 지적",
-        "2025~2026년 순이민 인구 감소 예상"
+        "엔비디아 CEO 젠슨 황의 국방 관련 고의적 묵인 발언",
+        "하원 위원회 증인으로 출석한 엔비디아 최고경영자"
       ]
     },
     {
-      "title": "FAA head links 'bad' router installation, faulty cable to nationwide flight halt last month",
+      "title": "Musk's push to acquire Starlink Mobile spectrum faces opposition from Ukrainian Americans",
       "source": "CNBC",
-      "link": "https://www.cnbc.com/2026/12/01/air-traffic-us-ground-stop-router-failure.html",
-      "published": "2026-12-01 19:55:32",
-      "title_ko": "지난달 미국 항공 교통 중단의 원인으로 지목된 기업이 라우터 고장을 지적",
-      "summary_ko": "네트워크 라우터 간의 비호환성이 미국 항공 교통 중단을 야기했다고 설명",
+      "link": "https://www.cnbc.com/2026/12/01/musk-push-to-buy-starlink-spectrum-in-us-opposed-by-ukrainian-americans.html",
+      "published": "2026-12-02 12:06:01",
+      "title_ko": "머스크의 스타링크 모바일 주파수 인수 추진에 우크라이나계 미국인들 반발",
+      "summary_ko": "FCC에 미국 내 가치 있는 주파수 라이선스 취득 계획 거부 촉구",
       "lines": [
-        "네트워크 라우터 비호환성으로 인한 미국 항공 교통 마비 발생",
-        "엘쓰리해리스 테크놀로지스의 재발 방지 대책 마련"
+        "스페이스엑스의 스타링크 모바일 주파수 인수 계획 반대 청원 제출",
+        "미국 연방통신위원회에 접수된 스페이스엑스의 주파수 허가 거부 요청",
+        "스페이스엑스의 800MHz 대역 최대 14메가허츠 주파수 매입 합의"
       ]
     },
     {
-      "title": "Nvidia’s Jensen Huang says he didn’t believe Alice Huang was a Chinese spy",
+      "title": "Mortgage refinance demand plunges 13%, even as rates briefly fall back",
       "source": "CNBC",
-      "link": "https://www.cnbc.com/2026/12/01/nvidia-jensen-huang-congress-china-testimony.html",
-      "published": "2026-12-01 19:51:17",
-      "title_ko": "엔비디아의 젠슨 황, 앨리스 황이 중국 스파이라고 믿지 않았다고 밝혀",
-      "summary_ko": "하원 외교위원회 및 중국 특별위원회 수장들 앞 비공개 증언 전 모두발언 발표",
+      "link": "https://www.cnbc.com/2026/12/02/mortgage-refinance-demand-plunges-13percent-even-as-rates-briefly-fall-back.html",
+      "published": "2026-12-02 12:00:01",
+      "title_ko": "모기지 금리 잠시 하락에도 리파이낸싱 수요 13% 급감",
+      "summary_ko": "대출 금리가 지난주 하락했으나 수요를 촉진하기에는 부족했으며 변동금리 대출 선호 지속",
       "lines": [
-        "젠슨 황, 앨리스 황 스파이 혐의 부인",
-        "엔비디아, 수출통제 및 안보법 준수 입장",
-        "젠슨 황, 의회 청문회 증언 진행"
+        "지난주 주택담보대출 신청 건수 3.6% 감소",
+        "30년 만기 고정금리형 주택담보대출 평균 금리 7.28%로 하락",
+        "주택담보대출 재융자 신청 건수 13% 급감"
       ]
     },
     {
-      "title": "Chuck Schumer elected Senate majority leader over Chris Van Hollen",
+      "title": "North Korea vows to make China ties top foreign policy priority in historic meeting",
       "source": "CNBC",
-      "link": "https://www.cnbc.com/2026/12/01/senate-democrats-schumer-van-hollen.html",
-      "published": "2026-12-01 19:28:57",
-      "title_ko": "척 슈머, 크리스 반 홀렌 꺾고 상원 원내대표로 선출",
-      "summary_ko": "중선거구제 승리로 민주당이 1월 상원에서 56석의 과반 확보",
+      "link": "https://www.cnbc.com/2026/12/02/china-north-korea-kim-jong-un-xi-jinping.html",
+      "published": "2026-12-02 09:18:21",
+      "title_ko": "북한, 역사적 회의에서 중국과의 관계를 최우선 외교 정책으로 천명",
+      "summary_ko": "베이징이 고립된 국가를 자국 궤도에 가깝게 끌어들이려 하는 가운데 양국 지도자들이 협력 강화 촉구",
       "lines": [
-        "척 슈머, 상원 민주당 원내대표 선출",
-        "민주당, 1월 상원 56석 과반 확보",
-        "슈머, 38대 12 득표로 재선출"
+        "북중 정상회담 개최",
+        "양국 협력 강화 합의"
       ]
     },
     {
-      "title": "Disney shares are nearing a once-improbable milestone",
-      "source": "CNBC",
-      "link": "https://www.cnbc.com/2026/12/01/disney-shares-are-nearing-a-once-improbable-milestone.html",
-      "published": "2026-12-01 19:27:27",
-      "title_ko": "디즈니 주가, 한때 불가능해 보이던 이정표에 근접해",
-      "summary_ko": "디즈니 주가 4년 만에 최고치 기록",
-      "lines": [
-        "디즈니 주가 4년 만에 최고치 기록",
-        "디즈니 시가총액 2240억 달러",
-        "넷플릭스 시가총액 2500억 달러"
-      ]
-    },
-    {
-      "title": "Salesforce options are doing something unusual ahead of earnings",
-      "source": "CNBC",
-      "link": "https://www.cnbc.com/2026/12/01/salesforce-options-are-doing-something-unusual-ahead-of-earnings.html",
-      "published": "2026-12-01 19:15:14",
-      "title_ko": "세일즈포스 옵션, 실적 앞두고 이례적인 움직임 보여",
-      "summary_ko": "수요일 실적 발표를 앞두고 평소와 다른 큰 폭의 주가 변동 암시",
-      "lines": [
-        "세일즈포스 월요일 종가 193.56달러",
-        "세일즈포스 3분기 실적 발표 예정",
-        "에이전트포스 AI 제품 연환산 매출 240% 증가 (예상)"
-      ]
-    },
-    {
-      "title": "SpaceX, CoreWeave tap structured deals as AI financing shifts beyond bonds",
-      "source": "CNBC",
-      "link": "https://www.cnbc.com/2026/12/01/spacex-coreweave-ai-financing.html",
-      "published": "2026-12-01 18:37:32",
-      "title_ko": "스페이스X와 코어위브, AI 금융이 채권을 넘어섬에 따라 구조화 거래 활용",
-      "summary_ko": "AI 금융이 기업 채권을 넘어 특수목적법인과 칩 담보 대출로 확장",
-      "lines": [
-        "스페이스엑스와 코어위브의 특수목적법인 및 칩 담보 대출 활용",
-        "2027년 AI 자본 지출 조달을 위한 발행액 4500억 달러 전망"
-      ]
-    },
-    {
-      "title": "Trump Accounts get billions from major donors, but most children still haven't claimed funds",
-      "source": "CNBC",
-      "link": "https://www.cnbc.com/2026/12/01/trump-accounts-unclaimed-donations.html",
-      "published": "2026-12-01 18:35:54",
-      "title_ko": "트럼프 계좌, 주요 기부자들로부터 수십억 달러 받아 그러나 대부분의 아이들은 여전히 기금을 청구하지 않았어",
-      "summary_ko": "델 부부의 62억 5천만 달러 약정 1년 만에 달성",
-      "lines": [
-        "트럼프 계좌 자산 총액 90억 달러 돌파",
-        "마이클 및 수전 델 부부의 62.5억 달러 기부 약속",
-        "가족 및 친구들의 기부금 10억 달러 초과",
-        "스페이스엑스의 자사주 1주 기부 발표"
-      ]
-    },
-    {
-      "title": "연준의 금리 정책 및 인플레이션 압력",
-      "title_ko": "연준의 금리 정책 및 인플레이션 압력",
-      "summary_ko": "인플레이션이 여전히 목표치를 웃돌면서 연준의 추가 긴축 가능성이 제기됨",
-      "source": "블룸버그",
-      "link": "https://www.youtube.com/watch?v=s4SDsIpgAQM",
-      "published": "2026-12-01 15:53:50",
+      "title": "국채 금리 및 유가 변동",
+      "title_ko": "국채 금리 및 유가 변동",
+      "summary_ko": "국채 금리 상승과 유가 변동이 시장에 부담을 주지만, 추세적 하락을 유발할 수준은 아닌 것으로 판단",
+      "source": "SBS Biz 증시인사이트",
+      "link": "https://www.youtube.com/watch?v=-A0jtFwlTyg",
+      "published": "2026-12-02 09:00:22",
       "kind": "media",
       "tag": "금리 · 연준",
       "direction": "negative",
+      "n_channels": 6,
+      "lines": [
+        "미 10년물 국채 금리 5%대 진입 및 유가 80달러대 등락",
+        "이지스타 대표 발언 : FOMC 전까지 변동성 유지 가능하나 시장 분위기를 반전시킬 수준은 아님"
+      ]
+    },
+    {
+      "title": "Australia's growth slows to more than 1-year low at 1.9% in third quarter, missing estimates",
+      "title_ko": "호주 3분기 성장률, 예상치 밑도는 1.9%로 1년여 만에 최저치 기록",
+      "summary_ko": "메이저리그, 새로운 노사 협상 타결 실패 후 선수단 직장폐쇄 돌입",
+      "source": "CNBC",
+      "link": "https://www.cnbc.com/2026/12/02/australia-gdp-q3-growth-economy-.html",
+      "published": "2026-12-02 08:28:24",
+      "tag": "경기 · 고용 · 소비",
+      "bundle": 2,
+      "lines": [
+        "호주 3분기 성장률, 예상치 밑도는 1.9%로 1년여 만에 최저치 기록",
+        "메이저리그, 새로운 노사 협상 타결 실패 후 선수단 직장폐쇄 돌입"
+      ]
+    },
+    {
+      "title": "글로벌 AI 투자 심리 및 반도체주 상승",
+      "title_ko": "글로벌 AI 투자 심리 및 반도체주 상승",
+      "summary_ko": "글로벌 AI 투자 심리 회복과 뉴욕 증시 기술주 강세가 국내 증시의 5300선 탈환을 이끌었습니",
+      "source": "SBS Biz 뉴스15",
+      "link": "https://www.youtube.com/watch?v=N6Q2fu08m7I",
+      "published": "2026-12-02 07:03:11",
+      "kind": "media",
+      "tag": "AI 투자 · 반도체 수요",
+      "direction": "positive",
       "n_channels": 2,
       "lines": [
-        "인플레이션이 수년째 목표치인 2%를 상회하고 있음",
-        "블룸버그 인텔리전스 시마 샤 발언 : 연준이 2027년까지 추가 금리 인상을 단행할 가능성이 있음"
+        "코스피 전거래일보다 1.22% 오른 5,348.8에 마감",
+        "뉴욕 증시 마이크론 6% 폭등 등 기술주 상승",
+        "엔비디아 스페이스X와 우주용 AI 시스템 카이버 갤럭시 발표"
+      ]
+    },
+    {
+      "title": "Senate Democrats move to curb Iran war funds as oil slips past U.S. blockade",
+      "source": "CNBC",
+      "link": "https://www.cnbc.com/2026/12/02/iran-trump-hormuz-oil-.html",
+      "published": "2026-12-02 06:43:32",
+      "title_ko": "미 상원 민주당, 이란 전쟁 자금 억제 움직임… 유가는 미 해군 봉쇄 뚫고 상승",
+      "summary_ko": "해군 봉쇄를 뚫고 화물이 계속 유입되는 가운데 움직임 발생",
+      "lines": [
+        "미 상원 민주당 이란 군사작전 자금 제한 추진",
+        "호르무즈 해협 봉쇄 관련 국방 예산 차단 법안 발의"
+      ]
+    },
+    {
+      "title": "Allegiant Air to install Amazon Leo Wi-Fi, the last major U.S. carrier to add in-flight internet",
+      "source": "CNBC",
+      "link": "https://www.cnbc.com/2026/12/02/allegiant-air-amazon-leo-wifi.html",
+      "published": "2026-12-02 06:00:01",
+      "title_ko": "얼리전트 에어, 아마존 레오 와이파이 도입... 마지막 주요 미국 항공사",
+      "summary_ko": "인터넷 제공업체를 선택한 마지막 주요 미국 항공사",
+      "lines": [
+        "얼리전트 에어의 아마존 레오 와이파이 도입 및 2028년 서비스 시작",
+        "프런티어 항공의 에어버스 기단 스페이스X 스타링크 설치 및 2027년 서비스 개시",
+        "델타항공의 아마존 레오 와이파이 도입 및 2028년 서비스 시작 예정"
+      ]
+    },
+    {
+      "title": "엔비디아 지분 매입설 및 AI주 강세",
+      "title_ko": "엔비디아 지분 매입설 및 AI주 강세",
+      "summary_ko": "미국 정부의 엔비디아 지분 매입설과 오픈AI 매출 1,000억 달러 전망 등으로 AI 및 반도체 관련주가 급등함",
+      "source": "증시각도기",
+      "link": "https://www.youtube.com/watch?v=AaM64NkLcUg",
+      "published": "2026-12-01 23:18:45",
+      "kind": "media",
+      "tag": "AI 투자 · 반도체 수요",
+      "direction": "positive",
+      "n_channels": 4,
+      "lines": [
+        "필라델피아 반도체 지수 4.7% 급등",
+        "미국 정부의 엔비디아 지분 매입설 보도",
+        "오픈AI 내년도 총 매출 1,000억 달러 전망",
+        "증시각도기 진행자 발언 : 엔비디아 지분 매입설이 과열을 단속하려던 정부가 오히려 구제해 주는 듯한 인상을 주며 시장을 달궜음"
       ]
     }
   ]
