@@ -1,555 +1,4 @@
 {
- "63d3b91ac76d": {
-  "lines": [
-   "트럼프의 요구에 따른 엔비디아 젠슨 황 CEO의 복귀"
-  ],
-  "tags": [
-   {
-    "scope": "stock",
-    "tickers": [
-     "NVDA"
-    ],
-    "sector": "SMH",
-    "issue": "CORP_EVENT",
-    "dir": "positive",
-    "stage": "done"
-   }
-  ],
-  "model": "gemini-3.5-flash-lite",
-  "at": "2026-11-25T12:48:25.939475+00:00",
-  "n_src": 900
- },
- "41209e3c7e99": {
-  "lines": [
-   "금요일 주가 하락에 따른 연준의 금리 인상 확률 감소",
-   "월요일 엔비디아 CEO 복귀와 함께 발생한 증시 반등"
-  ],
-  "tags": [
-   {
-    "scope": "market",
-    "tickers": [],
-    "sector": null,
-    "issue": "RATES_FED",
-    "dir": "negative",
-    "stage": "done"
-   },
-   {
-    "scope": "market",
-    "tickers": [],
-    "sector": null,
-    "issue": "MARKET_STRUCTURE",
-    "dir": "neutral",
-    "stage": "done",
-    "price": true
-   }
-  ],
-  "model": "gemini-3.5-flash-lite",
-  "at": "2026-11-25T12:48:25.939475+00:00",
-  "n_src": 900
- },
- "4ae389feaa97": {
-  "lines": [
-   "2025년 13% 성장률을 기록한 미국 중고 의류 시장",
-   "2030년까지 연평균 7% 이상 성장하여 800억 달러 규모 도달 예정인 중고 시장"
-  ],
-  "tags": [
-   {
-    "scope": "sector",
-    "tickers": [],
-    "sector": "XLY",
-    "issue": "MARKET_STRUCTURE",
-    "dir": "positive",
-    "stage": "done"
-   },
-   {
-    "scope": "sector",
-    "tickers": [],
-    "sector": "XLY",
-    "issue": "MARKET_STRUCTURE",
-    "dir": "positive",
-    "stage": "talk"
-   }
-  ],
-  "model": "gemini-3.5-flash-lite",
-  "at": "2026-11-25T12:48:25.939475+00:00",
-  "n_src": 900
- },
- "8f4f4642a91f": {
-  "lines": [
-   "노르스 아틀란틱 주가 77% 폭락",
-   "항공유 가격 약 72% 급등"
-  ],
-  "tags": [
-   {
-    "scope": "sector",
-    "tickers": [],
-    "sector": "XLY",
-    "issue": "MARKET_STRUCTURE",
-    "dir": "neutral",
-    "stage": "done",
-    "price": true
-   },
-   {
-    "scope": "sector",
-    "tickers": [],
-    "sector": "XLE",
-    "issue": "MARKET_STRUCTURE",
-    "dir": "neutral",
-    "stage": "done",
-    "price": true
-   }
-  ],
-  "model": "gemini-3.5-flash-lite",
-  "at": "2026-11-25T12:48:30.036762+00:00",
-  "n_src": 900
- },
- "f46a16acf1c1": {
-  "lines": [
-   "우크라이나의 러시아 정유시설 공격 지속",
-   "러시아의 보복 조치 예고"
-  ],
-  "tags": [
-   {
-    "scope": "market",
-    "tickers": [],
-    "sector": null,
-    "issue": "GEOPOLITICS",
-    "dir": "negative",
-    "stage": "done"
-   },
-   {
-    "scope": "market",
-    "tickers": [],
-    "sector": null,
-    "issue": "GEOPOLITICS",
-    "dir": "negative",
-    "stage": "talk"
-   }
-  ],
-  "model": "gemini-3.5-flash-lite",
-  "at": "2026-11-25T12:48:30.036762+00:00",
-  "n_src": 900
- },
- "72c0ef09bab8": {
-  "lines": [
-   "아서 헤이스의 2027년 하반기 AI 관련주 역풍 전망",
-   "AI 분야 인재의 암호화폐 업계 복귀 전망"
-  ],
-  "tags": [
-   {
-    "scope": "sector",
-    "tickers": [],
-    "sector": "XLK",
-    "issue": "OTHER",
-    "dir": "negative",
-    "stage": "talk"
-   },
-   null
-  ],
-  "model": "gemini-3.5-flash-lite",
-  "at": "2026-11-25T12:48:30.036762+00:00",
-  "n_src": 900
- },
- "2efc86804497": {
-  "lines": [
-   "IMF의 2026년 아랍에미리트 실질 GDP 성장률 전망치 수정",
-   "아랍에미리트 경제관광부 장관의 내년 경제 성장률 목표치 발표"
-  ],
-  "tags": [
-   {
-    "scope": "market",
-    "tickers": [],
-    "sector": null,
-    "issue": "GROWTH_JOBS",
-    "dir": "positive",
-    "stage": "done"
-   },
-   {
-    "scope": "market",
-    "tickers": [],
-    "sector": null,
-    "issue": "GROWTH_JOBS",
-    "dir": "positive",
-    "stage": "talk"
-   }
-  ],
-  "model": "gemini-3.5-flash-lite",
-  "at": "2026-11-25T12:49:00.003873+00:00",
-  "n_src": 900
- },
- "e05a025977de": {
-  "lines": [
-   "샤먼항공의 보잉 737-8 항공기 50대 구매 계약 체결",
-   "보잉 항공기 구매 계약 규모 74억 달러 기록"
-  ],
-  "tags": [
-   null,
-   null
-  ],
-  "model": "gemini-3.5-flash-lite",
-  "at": "2026-11-25T12:49:00.003873+00:00",
-  "n_src": 900
- },
- "d4c272d26770": {
-  "lines": [
-   "미국 연방 배심원단의 화웨이 형사재판 유죄 평결",
-   "화웨이의 은행 사기 및 영업비밀 탈취 공모 혐의 유죄 판결"
-  ],
-  "tags": [
-   {
-    "scope": "sector",
-    "tickers": [],
-    "sector": "XLK",
-    "issue": "REGULATION",
-    "dir": "negative",
-    "stage": "done"
-   },
-   {
-    "scope": "sector",
-    "tickers": [],
-    "sector": "XLK",
-    "issue": "REGULATION",
-    "dir": "negative",
-    "stage": "done"
-   }
-  ],
-  "model": "gemini-3.5-flash-lite",
-  "at": "2026-11-25T12:49:00.003873+00:00",
-  "n_src": 900
- },
- "32626707c81e": {
-  "lines": [
-   "예멘 후티 반군의 사우디 국부펀드 타워 공습으로 11명 부상"
-  ],
-  "tags": [
-   null
-  ],
-  "model": "gemini-3.5-flash-lite",
-  "at": "2026-11-25T12:49:12.713734+00:00",
-  "n_src": 900
- },
- "2ffc1293395e": {
-  "lines": [
-   "트럼프의 엔비디아 이사회 개입으로 젠슨 황 CEO 복귀",
-   "복귀 당일 엔비디아 주가 31% 급등",
-   "이후 시장 조정 속에서 엔비디아 주가 5.9% 하락"
-  ],
-  "tags": [
-   {
-    "scope": "stock",
-    "tickers": [
-     "NVDA"
-    ],
-    "sector": "SMH",
-    "issue": "CORP_EVENT",
-    "dir": "positive",
-    "stage": "done"
-   },
-   {
-    "scope": "stock",
-    "tickers": [
-     "NVDA"
-    ],
-    "sector": "SMH",
-    "issue": "MARKET_STRUCTURE",
-    "dir": "neutral",
-    "stage": "done",
-    "price": true
-   },
-   {
-    "scope": "stock",
-    "tickers": [
-     "NVDA"
-    ],
-    "sector": "SMH",
-    "issue": "MARKET_STRUCTURE",
-    "dir": "neutral",
-    "stage": "done",
-    "price": true
-   }
-  ],
-  "model": "gemini-3.5-flash-lite",
-  "at": "2026-11-25T12:49:12.713734+00:00",
-  "n_src": 900
- },
- "dd9641ab20f4": {
-  "lines": [
-   "중국의 글로벌 AI 인재 점유율이 3년 만에 미국 추월"
-  ],
-  "tags": [
-   {
-    "scope": "sector",
-    "tickers": [],
-    "sector": "SMH",
-    "issue": "GROWTH_JOBS",
-    "dir": "negative",
-    "stage": "done"
-   }
-  ],
-  "model": "gemini-3.5-flash-lite",
-  "at": "2026-11-25T12:49:12.713734+00:00",
-  "n_src": 900
- },
- "627e6aa7826c": {
-  "lines": [
-   "VIX 옵션 거래량 85만 건 중 풋옵션 51만 건 상회 (예상)"
-  ],
-  "tags": [
-   {
-    "scope": "market",
-    "tickers": [],
-    "sector": null,
-    "issue": "MARKET_STRUCTURE",
-    "dir": "neutral",
-    "stage": "done"
-   }
-  ],
-  "model": "gemini-3.5-flash-lite",
-  "at": "2026-11-25T21:46:25.194470+00:00",
-  "n_src": 900
- },
- "322d59d2ece8": {
-  "lines": [
-   "메이시스 악천후로 추수감사절 퍼레이드 토요일 연기 발표",
-   "연기된 퍼레이드 토요일 오전 8시 30분 개최 예정"
-  ],
-  "tags": [
-   {
-    "scope": "sector",
-    "tickers": [],
-    "sector": "XLY",
-    "issue": "CORP_EVENT",
-    "dir": "uncertain",
-    "stage": "done"
-   },
-   {
-    "scope": "sector",
-    "tickers": [],
-    "sector": "XLY",
-    "issue": "CORP_EVENT",
-    "dir": "neutral",
-    "stage": "talk"
-   }
-  ],
-  "model": "gemini-3.5-flash-lite",
-  "at": "2026-11-25T21:46:25.194470+00:00",
-  "n_src": 900
- },
- "a1cb4567b16b": {
-  "lines": [
-   "10년물 미 국채 금리 4.866%로 3bp 이상 하락",
-   "2년물 미 국채 금리 4.65%로 2bp 이상 하락",
-   "30년물 미 국채 금리 5.254%로 3bp 이상 하락"
-  ],
-  "tags": [
-   {
-    "scope": "market",
-    "tickers": [],
-    "sector": null,
-    "issue": "RATES_FED",
-    "dir": "positive",
-    "stage": "done"
-   },
-   {
-    "scope": "market",
-    "tickers": [],
-    "sector": null,
-    "issue": "RATES_FED",
-    "dir": "positive",
-    "stage": "done"
-   },
-   {
-    "scope": "market",
-    "tickers": [],
-    "sector": null,
-    "issue": "RATES_FED",
-    "dir": "positive",
-    "stage": "done"
-   }
-  ],
-  "model": "gemini-3.5-flash-lite",
-  "at": "2026-11-25T21:46:25.194470+00:00",
-  "n_src": 900
- },
- "a26b51ba227a": {
-  "lines": [
-   "법무부와 국가안보 기관의 젠슨 황 엔비디아 CEO 조사 부재 확인"
-  ],
-  "tags": [
-   {
-    "scope": "stock",
-    "tickers": [
-     "NVDA"
-    ],
-    "sector": "SMH",
-    "issue": "REGULATION",
-    "dir": "positive",
-    "stage": "done"
-   }
-  ],
-  "model": "gemini-3.5-flash-lite",
-  "at": "2026-11-25T21:46:26.398034+00:00",
-  "n_src": 900
- },
- "3e29399724fb": {
-  "lines": [
-   "미국 증시의 과매도 국면 지속"
-  ],
-  "tags": [
-   {
-    "scope": "market",
-    "tickers": [],
-    "sector": null,
-    "issue": "MARKET_STRUCTURE",
-    "dir": "negative",
-    "stage": "done"
-   }
-  ],
-  "model": "gemini-3.5-flash-lite",
-  "at": "2026-11-25T21:46:26.398034+00:00",
-  "n_src": 302
- },
- "b8e65de04b89": {
-  "lines": [
-   "스페이스엑스의 100만 개 인공지능 위성 궤도 배치 연방통신위원회 승인 획득"
-  ],
-  "tags": [
-   {
-    "scope": "stock",
-    "tickers": [
-     "AMZN"
-    ],
-    "sector": "XLY",
-    "issue": "REGULATION",
-    "dir": "positive",
-    "stage": "done"
-   }
-  ],
-  "model": "gemini-3.5-flash-lite",
-  "at": "2026-11-25T21:46:26.398034+00:00",
-  "n_src": 900
- },
- "c2150c757e97": {
-  "lines": [
-   "엔비디아 이사진 대상 주주 소송 및 당국 조사 진행",
-   "캘리포니아주 법무부의 엔비디아 투자자 오인 정보 제공 여부 조사 착수"
-  ],
-  "tags": [
-   {
-    "scope": "stock",
-    "tickers": [
-     "NVDA"
-    ],
-    "sector": "SMH",
-    "issue": "CORP_EVENT",
-    "dir": "negative",
-    "stage": "done"
-   },
-   {
-    "scope": "stock",
-    "tickers": [
-     "NVDA"
-    ],
-    "sector": "SMH",
-    "issue": "REGULATION",
-    "dir": "negative",
-    "stage": "done"
-   }
-  ],
-  "model": "gemini-3.5-flash-lite",
-  "at": "2026-11-25T21:46:27.984196+00:00",
-  "n_src": 900
- },
- "35ce48e126bd": {
-  "lines": [
-   "오픈에이아이 회의실 도청 혐의 전직 엔지니어 보석 석방"
-  ],
-  "tags": [
-   {
-    "scope": "sector",
-    "tickers": [],
-    "sector": "XLK",
-    "issue": "CORP_EVENT",
-    "dir": "negative",
-    "stage": "done"
-   }
-  ],
-  "model": "gemini-3.5-flash-lite",
-  "at": "2026-11-25T21:46:27.984196+00:00",
-  "n_src": 900
- },
- "a22a89f54110": {
-  "lines": [
-   "앤트로픽 기업공개로 임직원 5100명 백만장자 등극"
-  ],
-  "tags": [
-   {
-    "scope": "sector",
-    "tickers": [],
-    "sector": "XLK",
-    "issue": "CORP_EVENT",
-    "dir": "positive",
-    "stage": "done"
-   }
-  ],
-  "model": "gemini-3.5-flash-lite",
-  "at": "2026-11-25T21:46:27.984196+00:00",
-  "n_src": 900
- },
- "abfc667cb28b": {
-  "lines": [
-   "칼시 거래자들의 4개 이상 주 데이터센터 건설 유예 확률 57% 기록",
-   "7월 14일 뉴욕주 하이퍼스케일 데이터센터 관련 1년 허가 중단 첫 시행"
-  ],
-  "tags": [
-   {
-    "scope": "sector",
-    "tickers": [],
-    "sector": "XLRE",
-    "issue": "REGULATION",
-    "dir": "uncertain",
-    "stage": "talk"
-   },
-   {
-    "scope": "sector",
-    "tickers": [],
-    "sector": "XLRE",
-    "issue": "REGULATION",
-    "dir": "negative",
-    "stage": "done"
-   }
-  ],
-  "model": "gemini-3.5-flash-lite",
-  "at": "2026-11-25T21:46:30.306812+00:00",
-  "n_src": 900
- },
- "092caf82715c": {
-  "lines": [
-   "칼시 거래자들의 2027년 6월 이전 오픈에이아이 기업공개 확률 28% 산정 (예상)",
-   "최근 펀딩 라운드 기준 오픈에이아이 기업가치 1조 2500억 달러 기록"
-  ],
-  "tags": [
-   {
-    "scope": "sector",
-    "tickers": [],
-    "sector": "XLK",
-    "issue": "CORP_EVENT",
-    "dir": "negative",
-    "stage": "talk"
-   },
-   {
-    "scope": "sector",
-    "tickers": [],
-    "sector": "XLK",
-    "issue": "MARKET_STRUCTURE",
-    "dir": "neutral",
-    "stage": "done"
-   }
-  ],
-  "model": "gemini-3.5-flash-lite",
-  "at": "2026-11-25T21:46:30.306812+00:00",
-  "n_src": 900
- },
  "35460b7c3efe": {
   "lines": [
    "2026년 미국 소비자들의 식품, 여행, 선물 비용 증가 전망"
@@ -3711,6 +3160,282 @@
   ],
   "model": "gemini-3.5-flash-lite",
   "at": "2026-12-02T12:46:33.307405+00:00",
+  "n_src": 900
+ },
+ "1b1e3013190a": {
+  "lines": [
+   "스노우플레이크 3분기 매출 43% 증가",
+   "스노우플레이크 시간외 거래 주가 10% 상승 (예상)",
+   "3분기 순손실 2억 2880만 달러"
+  ],
+  "tags": [
+   null,
+   null,
+   null
+  ],
+  "model": "gemini-3.5-flash-lite",
+  "at": "2026-12-02T21:46:27.905084+00:00",
+  "n_src": 900
+ },
+ "7d09683bd2bd": {
+  "lines": [
+   "미 국가안보국 암호화 체계 업그레이드 촉구",
+   "앤스로픽 내부 모델 수학 문제 해결 방법 발견"
+  ],
+  "tags": [
+   {
+    "scope": "market",
+    "tickers": [],
+    "sector": null,
+    "issue": "GEOPOLITICS",
+    "dir": "negative",
+    "stage": "done"
+   },
+   {
+    "scope": "sector",
+    "tickers": [],
+    "sector": "SMH",
+    "issue": "AI_CAPEX",
+    "dir": "negative",
+    "stage": "done"
+   }
+  ],
+  "model": "gemini-3.5-flash-lite",
+  "at": "2026-12-02T21:46:27.905084+00:00",
+  "n_src": 900
+ },
+ "5bcb29a2c955": {
+  "lines": [
+   "보건복지부 및 농무부 초가공식품 첫 연방 연구 정의 제안"
+  ],
+  "tags": [
+   {
+    "scope": "market",
+    "tickers": [],
+    "sector": null,
+    "issue": "REGULATION",
+    "dir": "uncertain",
+    "stage": "talk"
+   }
+  ],
+  "model": "gemini-3.5-flash-lite",
+  "at": "2026-12-02T21:46:27.905084+00:00",
+  "n_src": 900
+ },
+ "38cb662517f5": {
+  "lines": [
+   "변동성 지수 11월 20일 40 기록 후 19 아래로 하락"
+  ],
+  "tags": [
+   {
+    "scope": "market",
+    "tickers": [],
+    "sector": null,
+    "issue": "MARKET_STRUCTURE",
+    "dir": "neutral",
+    "stage": "done",
+    "price": true
+   }
+  ],
+  "model": "gemini-3.5-flash-lite",
+  "at": "2026-12-02T21:46:29.298710+00:00",
+  "n_src": 900
+ },
+ "61299a45f078": {
+  "lines": [
+   "세일즈포스 매출 전년 동기 대비 13% 증가",
+   "세일즈포스 순이익 20억 3000만 달러 기록",
+   "세일즈포스 주가 시간외 거래서 10% 하락 (예상)"
+  ],
+  "tags": [
+   null,
+   null,
+   null
+  ],
+  "model": "gemini-3.5-flash-lite",
+  "at": "2026-12-02T21:46:29.298710+00:00",
+  "n_src": 900
+ },
+ "4061e774eaf8": {
+  "lines": [
+   "아마존 자회사 트위치 CEO 댄 클랜시 사임 계획 발표"
+  ],
+  "tags": [
+   {
+    "scope": "stock",
+    "tickers": [
+     "AMZN"
+    ],
+    "sector": "XLY",
+    "issue": "CORP_EVENT",
+    "dir": "negative",
+    "stage": "talk"
+   }
+  ],
+  "model": "gemini-3.5-flash-lite",
+  "at": "2026-12-02T21:46:29.298710+00:00",
+  "n_src": 900
+ },
+ "3d35229e2afd": {
+  "lines": [
+   "보잉 대규모 수주 확인"
+  ],
+  "tags": [
+   null
+  ],
+  "model": "gemini-3.5-flash-lite",
+  "at": "2026-12-02T21:46:30.451866+00:00",
+  "n_src": 348
+ },
+ "2cfebd304bab": {
+  "lines": [
+   "엔비디아 젠슨 황 GTC 행사장 참석",
+   "우주용 인공지능 시스템 쿄베르 갤럭시 발표"
+  ],
+  "tags": [
+   {
+    "scope": "stock",
+    "tickers": [
+     "NVDA"
+    ],
+    "sector": "SMH",
+    "issue": "CORP_EVENT",
+    "dir": "neutral",
+    "stage": "done"
+   },
+   {
+    "scope": "stock",
+    "tickers": [
+     "NVDA"
+    ],
+    "sector": "SMH",
+    "issue": "AI_CAPEX",
+    "dir": "positive",
+    "stage": "done"
+   }
+  ],
+  "model": "gemini-3.5-flash-lite",
+  "at": "2026-12-02T21:46:30.451866+00:00",
+  "n_src": 900
+ },
+ "a7f50da0a8df": {
+  "lines": [
+   "미 의회 인프라 허가 간소화 법안 통과",
+   "트럼프 행정부 신재생에너지 사업 허용 시사"
+  ],
+  "tags": [
+   {
+    "scope": "sector",
+    "tickers": [],
+    "sector": "XLI",
+    "issue": "REGULATION",
+    "dir": "positive",
+    "stage": "done"
+   },
+   {
+    "scope": "sector",
+    "tickers": [],
+    "sector": "XLE",
+    "issue": "REGULATION",
+    "dir": "positive",
+    "stage": "talk"
+   }
+  ],
+  "model": "gemini-3.5-flash-lite",
+  "at": "2026-12-02T21:46:30.451866+00:00",
+  "n_src": 900
+ },
+ "46f361524a30": {
+  "lines": [
+   "법무부의 엔비디아 칩 불법 판매 관련 형사 수사 부인",
+   "하원 위원회에 출석해 비공개 증언을 진행한 엔비디아 법률고문"
+  ],
+  "tags": [
+   {
+    "scope": "stock",
+    "tickers": [
+     "NVDA"
+    ],
+    "sector": "SMH",
+    "issue": "REGULATION",
+    "dir": "positive",
+    "stage": "done"
+   },
+   {
+    "scope": "stock",
+    "tickers": [
+     "NVDA"
+    ],
+    "sector": "SMH",
+    "issue": "REGULATION",
+    "dir": "neutral",
+    "stage": "done"
+   }
+  ],
+  "model": "gemini-3.5-flash-lite",
+  "at": "2026-12-02T21:46:31.971204+00:00",
+  "n_src": 900
+ },
+ "5d796b9674a4": {
+  "lines": [
+   "엔비디아의 싱가포르 매출 별도 보고 중단 배경에 대한 상원의원들의 질의",
+   "중국 밀수 연루 칩 판매 은폐 목적의 회계 관행 변경 여부 조사 요구"
+  ],
+  "tags": [
+   {
+    "scope": "stock",
+    "tickers": [
+     "NVDA"
+    ],
+    "sector": "SMH",
+    "issue": "REGULATION",
+    "dir": "negative",
+    "stage": "talk"
+   },
+   {
+    "scope": "stock",
+    "tickers": [
+     "NVDA"
+    ],
+    "sector": "SMH",
+    "issue": "REGULATION",
+    "dir": "negative",
+    "stage": "talk"
+   }
+  ],
+  "model": "gemini-3.5-flash-lite",
+  "at": "2026-12-02T21:46:31.971204+00:00",
+  "n_src": 900
+ },
+ "d4e0fb67bcd5": {
+  "lines": [
+   "12월 17일 상원 은행위원회 비공개 선서 인터뷰 출석 예정인 하워드 루트닉 상무장관",
+   "엔비디아 칩 수출 및 중국 우회 수출 관리에 대한 상원의 질의 예정"
+  ],
+  "tags": [
+   {
+    "scope": "stock",
+    "tickers": [
+     "NVDA"
+    ],
+    "sector": "SMH",
+    "issue": "REGULATION",
+    "dir": "neutral",
+    "stage": "talk"
+   },
+   {
+    "scope": "stock",
+    "tickers": [
+     "NVDA"
+    ],
+    "sector": "SMH",
+    "issue": "REGULATION",
+    "dir": "neutral",
+    "stage": "talk"
+   }
+  ],
+  "model": "gemini-3.5-flash-lite",
+  "at": "2026-12-02T21:46:31.971204+00:00",
   "n_src": 900
  }
 }
