@@ -15,6 +15,10 @@ import sys
 
 import mock_my_forecast as M
 
+# 화살표가 여는 데이터 화면 = output/src/ 사본(12-03) — 원본 폴더(kr-market-report · daily-report · kr-stocks output)는 git 제외라 다른 PC 에 없다.
+# 사본 새로 = cp kr-market-report/output/kr_report_mock.html → src/kr_report.html · daily-report/output/daily_mock.html → src/daily.html · kr-stocks/output/000660 · 005930.html
+# 사본에 든 Firebase 웹 키는 지운다(커밋 훅 헌법 제11조 검사): sed -i '' -E 's/AIza[0-9A-Za-z_-]{30,}/KEY_REMOVED_IN_COPY/g' output/src/*.html
+
 CSS = """<style>
 .mfx-sec{margin:0 0 30px;}
 .mfx-sec[hidden]{display:none;}
@@ -467,7 +471,7 @@ def page(mode, title, name):
     data = {"t": [[n, k, alt, how] for n, k, alt, how in M.TARGETS], "r": {n: WIDE.get(n) or M.RATES[M.RATE_KEY.get(n, n)] for n, *_ in M.TARGETS}, "m": M.MATS, "q": quick,
             "who": {"q": {"img": "grade/mid_question.webp", "name": "분석이"}, "a": {"img": my_face(g), "name": M.GRADES[g]}},
             "ind": [{"m": x["m"], "name": x["name"].replace(" 업종", ""), "full": x["full"]} for x in M.IND],
-            "src": {"kr": "../../kr-market-report/output/kr_report_mock.html", "kr_cal": "../../kr-market-report/output/kr_report_mock.html", "us": "../../daily-report/output/daily_mock.html", "us_cal": "../../daily-report/output/daily_mock.html", "kr_ind": "../../kr-stocks/output/000660.html", "SK하이닉스": "../../kr-stocks/output/000660.html", "삼성전자": "../../kr-stocks/output/005930.html"}, "ch": {"up": "../../comments/output/stickers/c_up_tablet.webp", "dn": "../../comments/output/stickers/c_down_middle.webp"}, "me": {"img": f"grade/cast_{g + 1}.webp", "label": M.GRADES[g]}, "logo": logo}
+            "src": {"kr": "src/kr_report.html", "kr_cal": "src/kr_report.html", "us": "src/daily.html", "us_cal": "src/daily.html", "kr_ind": "src/000660.html", "SK하이닉스": "src/000660.html", "삼성전자": "src/005930.html"}, "ch": {"up": "../../comments/output/stickers/c_up_tablet.webp", "dn": "../../comments/output/stickers/c_down_middle.webp"}, "me": {"img": f"grade/cast_{g + 1}.webp", "label": M.GRADES[g]}, "logo": logo}
     pop = M.mc.win("mats", "근거 찾기", '<div class="mfx-pop-host"></div><div class="cv-btns"><button type="button" class="cv-yes" data-win-close>선택</button></div>', cls="mfx-pop") if mode in ("a", "d") else ""
     body = CSS + '<div class="mf-w mfx"></div>' + pop + JS.replace("__DATA__", json.dumps(data, ensure_ascii=False)).replace("__MODE__", mode)
     M.frame(title, body, name, back="mock_myfc_list.html")
