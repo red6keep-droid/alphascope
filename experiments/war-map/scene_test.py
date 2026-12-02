@@ -82,6 +82,24 @@ V2_TAIL = (" Use the character exactly as drawn in its reference image, same sha
            "Paint in the same illustration style, lighting and depth as the last reference image. "
            "Cinematic composition, wide 16:9. No text, no letters, no numbers, no speech bubbles.")
 
+# 3차 시험(12-02): 화풍 그림 = 사용자가 뽑은 환경별 풍경(캐릭터 · 건물 없음) — 장면 환경에 맞는 것을 붙인다.
+# 2차와 같은 장면 셋을 맞는 화풍으로 + 보조 캐릭터 장면은 다친 · 지친 말을 빼고 다시.
+V3 = [
+    ("down-dusk", ["src/ref_down.png", "src/sty_sunset.png"], V2[0][2]),
+    ("up-dawn", ["src/ref_up.png", "src/sty_day.png"], V2[1][2]),
+    ("mid-moon", ["src/ref_mid.png", "src/sty_moon.png"],
+     "The character from image 0 walks slowly along a winding path on a moonlit hill at night, holding a small glowing "
+     "oil lantern, looking thoughtfully at the far horizon. Bright full moon, soft blue moonlight, warm lantern glow on "
+     "the character."),
+    ("down-up-river", ["src/ref_down.png", "src/ref_up.png", "src/sty_river.png"],
+     "By a river at sunset, the character from image 0 sits calmly on the grassy bank, looking at the water. "
+     "A little behind, the character from image 1 stands quietly with its hands in its lap, gazing at the orange sky. "
+     "Golden reflections on the river, reeds swaying."),
+]
+V3_TAIL = (" Use each character exactly as drawn in its reference image, same shape, colors, face and outfit. "
+           "Paint the whole scene in the same 2D painted storybook illustration style, colors and light as the last "
+           "reference image, not 3D render. Cinematic composition, wide 16:9. No text, no letters, no numbers, no speech bubbles.")
+
 
 def ref_bytes(name):
     im = Image.open(os.path.join(CELLS, name)).convert("RGBA")
@@ -114,23 +132,24 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--models", default="klein-4b,klein-9b")
     ap.add_argument("--seeds", type=int, default=2)
-    ap.add_argument("--set", default="v1", choices=["v1", "v2"])
+    ap.add_argument("--set", default="v1", choices=["v1", "v2", "v3"])
     a = ap.parse_args()
     account, token = os.environ.get("CF_ACCOUNT_ID", "").strip(), os.environ.get("CF_AI_TOKEN", "").strip()
     if not account or not token:
         sys.exit("CF_ACCOUNT_ID · CF_AI_TOKEN 이 없습니다 (GitHub Secrets).")
     log = []
-    if a.set == "v2":   # klein-4b 만, 장면 넷 × 씨앗 셋 = 12장 (약 1,100 뉴런)
+    if a.set in ("v2", "v3"):   # klein-4b 만, 장면 넷 × 씨앗 셋 = 12장 (약 1,000 뉴런)
         model_id, extra, _ = MODELS["klein-4b"]
-        out = os.path.join(OUT, "v2")
+        scenes, tail = (V2, V2_TAIL) if a.set == "v2" else (V3, V3_TAIL)
+        out = os.path.join(OUT, a.set)
         os.makedirs(out, exist_ok=True)
-        for key, files, text in V2:
+        for key, files, text in scenes:
             refs = [ref_bytes(n) for n in files]
             for seed in range(1, min(a.seeds, 3) + 1):
                 t = time.time()
-                row = {"set": "v2", "scene": key, "seed": seed}
+                row = {"set": a.set, "scene": key, "seed": seed}
                 try:
-                    raw = run(model_id, extra, text + V2_TAIL, seed, refs, account, token)
+                    raw = run(model_id, extra, text + tail, seed, refs, account, token)
                     Image.open(io.BytesIO(raw)).convert("RGB").save(os.path.join(out, f"{key}-{seed}.webp"), quality=88)
                     row.update(ok=True, sec=round(time.time() - t, 1))
                 except Exception as e:

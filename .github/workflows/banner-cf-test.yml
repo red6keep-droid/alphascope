@@ -22,10 +22,10 @@ on:
         required: false
         default: 'flux-1-schnell,lucid-origin'
       scene_set:
-        description: '(scene) v1 = 첫 시험 · v2 = 주인공 하나 · 기준 그림'
+        description: '(scene) v1 = 첫 시험 · v2 = 주인공 하나 · v3 = 환경별 화풍 그림'
         type: choice
-        options: [v2, v1]
-        default: v2
+        options: [v3, v2, v1]
+        default: v3
       scene_models:
         description: '(scene, v1) 모델 (쉼표): klein-4b, klein-9b, dev'
         type: string
@@ -84,7 +84,7 @@ jobs:
           MODELS: ${{ inputs.scene_models }}
           SET: ${{ inputs.scene_set }}
         run: |
-          if [ "$SET" = "v2" ]; then python experiments/war-map/scene_test.py --set v2 --seeds 3
+          if [ "$SET" != "v1" ]; then python experiments/war-map/scene_test.py --set "$SET" --seeds 3
           else python experiments/war-map/scene_test.py --models "$MODELS" --seeds 2; fi
       - name: Upload scenes
         if: always() && inputs.mode == 'scene'
