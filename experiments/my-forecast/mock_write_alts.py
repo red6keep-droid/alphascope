@@ -53,10 +53,10 @@ CSS = """<style>
 .mfx-pop .mfx-cards{margin-top:0;max-height:48vh;overflow-y:auto;scrollbar-width:none;}
 /* 창 = 캐릭터 알림창 꼴(댓글 .cv-toast: 흰 바탕 · 3px 검은 테두리 · 모서리 24) + 머리에 작은 캐릭터(오를 만한 이유 = 상승이 · 내릴 만한 이유 = 하락이) */
 .mfx-pop .rt-pop-box{border:3px solid #111;border-radius:24px;box-shadow:none;overflow:hidden;}
-.mfx-pop .rt-pop-head{display:flex;align-items:center;gap:8px;border-bottom:0;padding-bottom:0;}
+.mfx-pop .rt-pop-head{display:flex;align-items:flex-start;gap:8px;border-bottom:0;padding-top:30px;padding-bottom:0;}   /* 캐릭터 · 제목 위 여백 20 → 30(12-02 사용자 +10), 닫기 버튼은 제자리 */
 .mfx-pop .rt-pop-head::after{display:none;}
 .mfx-pop .mfx-hc{flex:none;display:block;width:48px;height:48px;object-fit:contain;}
-.mfx-pop .rt-pop-title{flex:1;min-width:0;}
+.mfx-pop .rt-pop-title{flex:1;min-width:0;margin-top:13px;}   /* 캐릭터 48 가운데 = (48 − 행간 21) ÷ 2 = 13.5 → 정수 13 */
 /* A 근거 붙이기 — 첨부 버튼 · 붙인 줄 · 창 */
 .mfx-att{margin:10px 0 0;}
 .mfx-att[hidden]{display:none;}
