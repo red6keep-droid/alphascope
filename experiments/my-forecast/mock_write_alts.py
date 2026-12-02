@@ -36,21 +36,27 @@ CSS = """<style>
 .mfx-why li::before{content:"";position:absolute;left:0;top:10px;width:3px;height:3px;border-radius:50%;background:#111;}
 /* A 재료 카드 — 세부마다 카드 하나, 색 = 가이드 강조 카드(design_kit.CARD_DIR): 상승 쪽 #FFF7EE · #FEE6CA · 하락 쪽 #EFF6FF · #D6E8FE · 방향 없는 사실 #F8FAFC · #E2E8F0. 카드 전체가 누르는 자리 */
 .mfx-cards{display:flex;flex-direction:column;gap:8px;margin:12px 0 0;}
-.mfx-c{position:relative;display:block;width:100%;box-sizing:border-box;margin:0;padding:14px 46px 14px 14px;border:1px solid #E2E8F0;border-radius:10px;background:#F8FAFC;font:inherit;text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent;}
-.mfx-c.is-up{background:#FFF7EE;border-color:#FEE6CA;}
-.mfx-c.is-dn{background:#EFF6FF;border-color:#D6E8FE;}
-.mfx-c-n{display:block;margin:0 0 4px;padding-left:22px;font-size:14px;line-height:20px;color:#475569;word-break:keep-all;}
-.mfx-c-t{position:relative;display:block;padding-left:22px;font-size:17px;line-height:26px;font-weight:700;color:#111;word-break:keep-all;overflow-wrap:normal;}
-.mfx-c-t em{position:absolute;left:0;top:0;font-style:normal;font-size:12px;}
-.mfx-c.is-up .mfx-c-t em{color:#D93025;}.mfx-c.is-dn .mfx-c-t em{color:#1A73E8;}
-.mfx-c-s{display:block;margin:4px 0 0;padding-left:22px;font-size:14px;line-height:20px;color:#475569;word-break:keep-all;}
-/* 고름 표시(12-02) — 동그라미 없이 체크 선만: 안 고름 = 연한 회색 선 · 고름 = 쪽 색 선 + 카드 외곽선 */
-.mfx-c::after{content:"";position:absolute;right:12px;top:50%;width:24px;height:24px;margin-top:-12px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M5 12l5 5L19 7' fill='none' stroke='%23CBD5E1' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/24px 24px no-repeat;}
-.mfx-c.is-up[aria-pressed="true"]{border-color:#D93025;}.mfx-c.is-up[aria-pressed="true"]::after{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M5 12l5 5L19 7' fill='none' stroke='%23D93025' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");}
-.mfx-c.is-dn[aria-pressed="true"]{border-color:#1A73E8;}.mfx-c.is-dn[aria-pressed="true"]::after{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M5 12l5 5L19 7' fill='none' stroke='%231A73E8' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");}
+/* 이유 카드(12-02 밤 사용자) — 창 안은 모두 고른 쪽 이유라 ▲▼ 없음. 체크 선은 왼쪽: 안 고름 = 중립 카드(#F8FAFC · #E2E8F0) + 연한 회색 체크, 고름 = 주황 카드(상승 쪽 강조 카드 색) + 빨간 체크 / 내릴 만한 이유 창은 파랑 */
+.mfx-c{position:relative;display:block;width:100%;box-sizing:border-box;margin:0;padding:14px 14px 14px 48px;border:1px solid #E2E8F0;border-radius:10px;background:#F8FAFC;font:inherit;text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent;}
+.mfx-c-n{display:block;margin:0 0 4px;font-size:14px;line-height:20px;color:#475569;}
+.mfx-c-t{display:block;font-size:17px;line-height:26px;font-weight:700;color:#111;}
+.mfx-c-s{display:block;margin:4px 0 0;font-size:14px;line-height:20px;color:#475569;}
+.mfx-c::after{content:"";position:absolute;left:14px;top:50%;width:24px;height:24px;margin-top:-12px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M5 12l5 5L19 7' fill='none' stroke='%23CBD5E1' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/24px 24px no-repeat;}
+.mfx-c.is-up[aria-pressed="true"]{background:#FFF7EE;border-color:#FEE6CA;}.mfx-c.is-up[aria-pressed="true"]::after{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M5 12l5 5L19 7' fill='none' stroke='%23D93025' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");}
+.mfx-c.is-dn[aria-pressed="true"]{background:#EFF6FF;border-color:#D6E8FE;}.mfx-c.is-dn[aria-pressed="true"]::after{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M5 12l5 5L19 7' fill='none' stroke='%231A73E8' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");}
 .mfx-c-n,.mfx-c-t,.mfx-c-s,.mfx-atts li span{word-break:keep-all !important;overflow-wrap:normal !important;}   /* 테마 값이 덮어 낱말 가운데서 끊기던 것 */
-.mfx-pop .mfx-tabs{margin:0 0 12px;}
-.mfx-pop .mfx-cards{margin-top:0;max-height:52vh;overflow-y:auto;scrollbar-width:none;}
+/* 분류 탭 = 홈 테마 종목 묶음 탭 그대로(테마 #watch-tabs .seg): 하나로 이은 박스 · 사이 세로선 · 바깥 귀퉁이만 7 · 고름 = 굵은 검정 + 1px 검은 외곽선 · 넘치면 가로로 넘김 */
+.mfx-segs{display:flex;gap:0;margin:0 0 12px;overflow-x:auto;scrollbar-width:none;}.mfx-segs::-webkit-scrollbar{display:none;}
+.mfx-segs .seg{flex:1 0 auto;margin:0;padding:6px 14px;border:1px solid #E2E8F0;border-radius:0;background:#fff;font:inherit;font-size:14px;line-height:20px;font-weight:400;color:#6B7280;text-align:center;white-space:nowrap;cursor:pointer;-webkit-tap-highlight-color:transparent;}
+.mfx-segs .seg+.seg{border-left:0;}.mfx-segs .seg:first-child{border-radius:7px 0 0 7px;}.mfx-segs .seg:last-child{border-radius:0 7px 7px 0;}.mfx-segs .seg:only-child{border-radius:7px;}
+.mfx-segs .seg[aria-selected="true"]{color:#111;font-weight:700;box-shadow:inset 0 0 0 1px #111;}
+.mfx-pop .mfx-cards{margin-top:0;max-height:48vh;overflow-y:auto;scrollbar-width:none;}
+/* 창 = 캐릭터 알림창 꼴(댓글 .cv-toast: 흰 바탕 · 3px 검은 테두리 · 모서리 24) + 머리에 작은 캐릭터(오를 만한 이유 = 상승이 · 내릴 만한 이유 = 하락이) */
+.mfx-pop .rt-pop-box{border:3px solid #111;border-radius:24px;box-shadow:none;overflow:hidden;}
+.mfx-pop .rt-pop-head{display:flex;align-items:center;gap:8px;border-bottom:0;padding-bottom:0;}
+.mfx-pop .rt-pop-head::after{display:none;}
+.mfx-pop .mfx-hc{flex:none;display:block;width:48px;height:48px;object-fit:contain;}
+.mfx-pop .rt-pop-title{flex:1;min-width:0;}
 /* A 근거 붙이기 — 첨부 버튼 · 붙인 줄 · 창 */
 .mfx-att{margin:10px 0 0;}
 .mfx-att[hidden]{display:none;}
@@ -62,9 +68,7 @@ CSS = """<style>
 .mfx-atts li:first-child{margin-top:0;}
 .mfx-atts li.is-up{background:#FFF7EE;border-color:#FEE6CA;}.mfx-atts li.is-dn{background:#EFF6FF;border-color:#D6E8FE;}
 .mfx-atts li span{flex:1;min-width:0;word-break:keep-all;}
-.mfx-atts li span{position:relative;padding-left:20px;overflow-wrap:normal;}
-.mfx-atts li em{position:absolute;left:0;top:0;font-style:normal;font-weight:700;font-size:11px;}
-.mfx-atts li.is-up em{color:#D93025;}.mfx-atts li.is-dn em{color:#1A73E8;}
+.mfx-atts li span{overflow-wrap:normal;}
 .mfx-atts li button{flex:none;width:22px;height:22px;margin:0;padding:0;border:0;background:none;font:inherit;font-size:18px;line-height:22px;color:#6B7280;cursor:pointer;}
 .mfx-pop .cv-win-body{padding:16px 16px 16px;}
 /* A 말풍선 질문(12-01 사용자) — 내 라벨 캐릭터(라벨 단계 그림)가 묻는다. 말풍선 = 라벨 설명 화면과 같은 연한 회색 #F1F5F9 */
@@ -192,19 +196,20 @@ function cardsUI(host,onchange){host.innerHTML='';var all=D.m[S.t];if(!all)retur
  if(CAT>=m.length)CAT=0;
  /* 12-02 사용자: 분류 = 서브탭(테마 .rt-sub · .rt-subtab 그대로, 넘치면 가로로 넘김) · 고름 표시 = 동그라미 없이 체크 선(안 고름 연한 회색 → 고르면 쪽 색) · ▲▼ 자리에 글자가 들어오지 않게 내어 쓰기
     · 방향 없는 사실(일정 · 이슈 · 큰 흐름)은 고른 쪽의 생각 문장(vu · vd)을 굵게, 사실은 그 위 작은 줄 · 줄이 많으면 목록만 창 안에서 스크롤(탭 · 선택 버튼은 그대로) */
- var tabs=el('div','rt-sub mfx-tabs');m.forEach(function(c,ci){var b=el('button','rt-subtab',c.c);b.type='button';b.setAttribute('aria-selected',ci===CAT);b.addEventListener('click',function(){CAT=ci;cardsUI(host,onchange);});tabs.appendChild(b);});host.appendChild(tabs);
+ var tabs=el('div','mfx-segs');tabs.setAttribute('role','tablist');m.forEach(function(c,ci){var b=el('button','seg',c.c);b.setAttribute('role','tab');b.type='button';b.setAttribute('aria-selected',ci===CAT);b.addEventListener('click',function(){CAT=ci;cardsUI(host,onchange);});tabs.appendChild(b);});host.appendChild(tabs);
  var box=el('div','mfx-cards');
  m[CAT].rows.forEach(function(r){var it=r[0],x=r[1],v=x.s?'':(FS==='up'?x.vu:x.vd),key=v||(it.h?it.n:x.t),on=S.ch.indexOf(key)>=0,c=el('button','mfx-c is-'+FS);c.type='button';c.setAttribute('aria-pressed',on);
-  var top=v?(x.t.indexOf(it.n.replace(/^[0-9.]+ /,''))>=0?'일정':it.n+' ('+x.d+') · '+x.t):it.h?'뉴스 ('+x.d+')':x.s?'':it.n+' ('+x.d+')';
+  var cal=v&&x.t.indexOf(it.n.replace(/^[0-9.]+ /,''))>=0,top=cal?'일정':v?it.n+' ('+x.d+')':it.h?'뉴스 ('+x.d+')':x.s?'':it.n+' ('+x.d+')';
   if(top)c.appendChild(el('span','mfx-c-n',top));
-  var t=el('span','mfx-c-t');t.appendChild(el('em','',FS==='up'?'▲':'▼'));t.appendChild(document.createTextNode(key));c.appendChild(t);
+  var t=el('span','mfx-c-t');t.appendChild(document.createTextNode(key));c.appendChild(t);
+  if(v&&!cal)c.appendChild(el('span','mfx-c-s',x.t));
   if(it.h&&x.t!==it.n)c.appendChild(el('span','mfx-c-s',x.t));
   if(x.s)c.appendChild(el('span','mfx-c-s',x.d+' 기록'));
   c.addEventListener('click',function(){var k=S.ch.indexOf(key);if(k>=0){S.ch.splice(k,1);delete SIDE[key];}else{S.ch.push(key);SIDE[key]=FS;}var y=box.scrollTop;cardsUI(host,onchange);host.querySelector('.mfx-cards').scrollTop=y;onchange();});box.appendChild(c);});
  host.appendChild(box);return true;}
 /* 붙인 근거 — 첨부 줄: 쪽 색 바탕 · 왼쪽 ▲▼ · 오른쪽 × */
 function attUI(host,onchange){host.innerHTML='';if(!S.ch.length)return;var ul=el('ul','mfx-atts');
- S.ch.forEach(function(t){var s=side(t),li=el('li','is-'+(s||'0')),sp=el('span');if(s)sp.appendChild(el('em','',s==='up'?'▲':'▼'));sp.appendChild(document.createTextNode(t));var b=el('button','','×');b.type='button';b.setAttribute('aria-label','빼기');
+ S.ch.forEach(function(t){var s=side(t),li=el('li','is-'+(s||'0')),sp=el('span');sp.appendChild(document.createTextNode(t));var b=el('button','','×');b.type='button';b.setAttribute('aria-label','빼기');
   b.addEventListener('click',function(){S.ch.splice(S.ch.indexOf(t),1);delete SIDE[t];onchange();});li.appendChild(sp);li.appendChild(b);ul.appendChild(li);});host.appendChild(ul);}
 function gotUI(host,onchange){host.innerHTML='';if(!S.ch.length)return;host.appendChild(el('div','mfx-sub','담은 근거'));var ul=el('ul','mf-got');
  S.ch.forEach(function(t){var li=el('li'),sp=el('span'),s=side(t);if(s)sp.appendChild(el('em',s==='up'?'u':'d',(s==='up'?'▲ ':'▼ ')));sp.appendChild(document.createTextNode(t));var b=el('button','','×');b.type='button';b.setAttribute('aria-label','빼기');
@@ -317,7 +322,7 @@ if(MODE==='d'){
   if(ed){var x=el('button','mfx-bub mfx-keep','그대로 둘게요');x.type='button';x.addEventListener('click',function(){EDIT='';redraw(false);});c.appendChild(x);}
   return !has;}
  function resetAfterTarget(){FIND='';S.ch=[];SIDE={};S.dir='';DAYOK=false;PCTOK=false;TXTOK=false;S.txt='';TA.value='';CONF=0;REG=false;}
- function openWhy(){PT.textContent=S.t+' '+WHYW[FIND];FS=FIND;window.__lockSide=true;CAT=0;cardsUI(PH,function(){});POP.hidden=false;document.documentElement.style.overflow='hidden';
+ function openWhy(){PT.textContent=S.t+' '+WHYW[FIND];var hc=POP.querySelector('.mfx-hc');if(!hc){hc=el('img','mfx-hc');hc.alt='';hc.width=48;hc.height=48;PT.parentNode.insertBefore(hc,PT);}hc.src=FIND==='up'?D.ch.up:D.ch.dn;FS=FIND;window.__lockSide=true;CAT=0;cardsUI(PH,function(){});POP.hidden=false;document.documentElement.style.overflow='hidden';
   var had=S.ch.length;ONPOP=function(){ONPOP=null;redraw(!had&&S.ch.length>0);};}
  var WHYW={up:'오를 만한 이유',dn:'내릴 만한 이유'};
  var CLIP='<svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M16.5 9.6l-6.2 6.2a4 4 0 0 1-5.7-5.7l6.6-6.6a2.7 2.7 0 0 1 3.8 3.8l-6.5 6.5a1.3 1.3 0 0 1-1.9-1.9l6-6"/></svg>';
@@ -454,7 +459,7 @@ def page(mode, title, name):
     data = {"t": [[n, k, alt, how] for n, k, alt, how in M.TARGETS], "r": {n: WIDE.get(n) or M.RATES[M.RATE_KEY.get(n, n)] for n, *_ in M.TARGETS}, "m": M.MATS, "q": quick,
             "who": {"q": {"img": "grade/mid_question.webp", "name": "분석이"}, "a": {"img": my_face(g), "name": M.GRADES[g]}},
             "ind": [{"m": x["m"], "name": x["name"].replace(" 업종", ""), "full": x["full"]} for x in M.IND],
-            "me": {"img": f"grade/cast_{g + 1}.webp", "label": M.GRADES[g]}, "logo": logo}
+            "ch": {"up": "../../comments/output/stickers/c_up_tablet.webp", "dn": "../../comments/output/stickers/c_down_middle.webp"}, "me": {"img": f"grade/cast_{g + 1}.webp", "label": M.GRADES[g]}, "logo": logo}
     pop = M.mc.win("mats", "근거 찾기", '<div class="mfx-pop-host"></div><div class="cv-btns"><button type="button" class="cv-yes" data-win-close>선택</button></div>', cls="mfx-pop") if mode in ("a", "d") else ""
     body = CSS + '<div class="mf-w mfx"></div>' + pop + JS.replace("__DATA__", json.dumps(data, ensure_ascii=False)).replace("__MODE__", mode)
     M.frame(title, body, name, back="mock_myfc_list.html")
