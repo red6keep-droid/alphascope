@@ -35,7 +35,7 @@ UA = {"User-Agent": "AlphaScope-quick/0.1"}
 KST = datetime.timezone(datetime.timedelta(hours=9))
 BENCH = {"US": ("^GSPC", "S&P 500"), "KOSPI": ("^KS11", "코스피"), "KOSDAQ": ("^KQ11", "코스닥")}
 MIN_SHARE = 0.9
-COMPACT = set()   # 조각 줄이기를 쓰는 시장(목업 확인 뒤 {"us"}) — 되풀이 style → class + 공용 qs.css(style_compact) · 봉 자료 = 종목 파일 cb(candle_pack). 한국(quick-kr 95.9MB)은 넉넉해 그대로
+COMPACT = {"us"}   # 조각 줄이기를 쓰는 시장(12-02 사용자 목업 확인) — 되풀이 style → class + 공용 qs.css(style_compact) · 봉 자료 = 종목 파일 cb(candle_pack). 한국(quick-kr 95.9MB)은 넉넉해 그대로
 NEWS_DAYS = 7   # 옛 NEWS_MAX = 3 자르기 없앰 — 화면이 전부 싣고 5건 펼침
 sys.path.insert(0, EXP)
 sys.path.insert(0, os.path.join(EXP, "stock-radar"))
