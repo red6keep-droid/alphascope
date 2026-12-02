@@ -1,23 +1,9 @@
 {
  "id": "hypo-card",
  "label": "증시 전망",
- "generated": "2026-12-02T17:46:42Z",
+ "generated": "2026-12-02T22:32:56Z",
  "list_url": "https://www.newfact.app/p/forecast-list.html",
  "open": [
-  {
-   "no": 1,
-   "eh": "EH-2026-005",
-   "title": "기아 급락, 반등할까 더 빠질까?",
-   "url": "https://www.newfact.app/p/forecast-2026-005.html",
-   "posted": "11.12",
-   "tags": [
-    "한국 종목",
-    "반등"
-   ],
-   "event": "11.10 기아 급락",
-   "market": "kr",
-   "lean": 1
-  },
   {
    "no": 1,
    "eh": "EH-2026-008",
@@ -35,7 +21,7 @@
  ],
  "done_count": {
   "us": 12,
-  "kr": 0
+  "kr": 1
  },
  "ops": {
   "stalled": []
