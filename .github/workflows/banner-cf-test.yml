@@ -21,8 +21,13 @@ on:
         type: string
         required: false
         default: 'flux-1-schnell,lucid-origin'
+      scene_set:
+        description: '(scene) v1 = 첫 시험 · v2 = 주인공 하나 · 기준 그림'
+        type: choice
+        options: [v2, v1]
+        default: v2
       scene_models:
-        description: '(scene) 모델 (쉼표): klein-4b, klein-9b, dev'
+        description: '(scene, v1) 모델 (쉼표): klein-4b, klein-9b, dev'
         type: string
         required: false
         default: 'klein-4b,klein-9b'
@@ -77,7 +82,10 @@ jobs:
           CF_ACCOUNT_ID: ${{ secrets.OPS_CF_ACCOUNT_ID }}
           CF_AI_TOKEN: ${{ secrets.CF_AI_TOKEN }}
           MODELS: ${{ inputs.scene_models }}
-        run: python experiments/war-map/scene_test.py --models "$MODELS" --seeds 2
+          SET: ${{ inputs.scene_set }}
+        run: |
+          if [ "$SET" = "v2" ]; then python experiments/war-map/scene_test.py --set v2 --seeds 3
+          else python experiments/war-map/scene_test.py --models "$MODELS" --seeds 2; fi
       - name: Upload scenes
         if: always() && inputs.mode == 'scene'
         uses: actions/upload-artifact@v4

@@ -57,6 +57,32 @@ SCENES = {
 }
 
 
+# 2차 시험(12-02 사용자 결정): 한 장에 주인공 하나(+ 보조 하나까지), 첨부 = 캐릭터 기준 그림 둘까지 + 화풍 그림 하나.
+# 생김새는 글로 적지 않는다 — 그림만 보고 그리는지 본다. 화풍 = 반격 2번 그림(빛 · 입체).
+STYLE = "../output/scene-test/klein-4b/counterattack-2.webp"
+V2 = [   # (이름, 첨부 그림, 장면 글) — 첨부 순서 = image 0, 1, 2
+    ("down-dusk", ["src/ref_down.png", STYLE],   # 내린 날 = 하락이 주인공 (11-23)
+     "The character from image 0 sits alone on a wooden crate at dusk, calmly holding a warm mug of tea with both hands, "
+     "looking at a flattened green tent lying on the ground in front of it. Far behind, a brick factory with two chimneys "
+     "still sends up a thin line of smoke into an orange evening sky. Warm low sunlight from the left, long soft shadows."),
+    ("up-dawn", ["src/ref_up.png", STYLE],   # 오른 날 = 상승이 주인공 (11-18)
+     "The character from image 0 runs joyfully up a grassy hill at sunrise holding a small red flag high above its head. "
+     "In the valley behind, a brick factory with two chimneys puffs thick white smoke into a bright golden morning sky. "
+     "Low camera angle, strong backlight with glowing rim light on the character."),
+    ("mid-lamp", ["src/ref_mid.png", STYLE],   # 보합 = 분석이 주인공
+     "The character from image 0 stands at a wooden table inside a canvas tent at night, studying a large paper map "
+     "spread on the table, a small oil lamp glowing warmly beside it. Through the open tent flap, blue moonlight and a "
+     "quiet field. Cozy warm light against cool night shadows."),
+    ("down-up-road", ["src/ref_down.png", "src/ref_up.png", STYLE],   # 내린 날, 보조 = 상승이 (11-20)
+     "The character from image 0 walks calmly toward the viewer along a long dirt road at dusk carrying a large rolled "
+     "blanket under one arm. A few steps behind it, the character from image 1 trudges tiredly with drooping shoulders and "
+     "a white bandage on one arm. They do not touch. Heavy purple clouds, last orange light on the horizon."),
+]
+V2_TAIL = (" Use the character exactly as drawn in its reference image, same shape, colors, face and outfit. "
+           "Paint in the same illustration style, lighting and depth as the last reference image. "
+           "Cinematic composition, wide 16:9. No text, no letters, no numbers, no speech bubbles.")
+
+
 def ref_bytes(name):
     im = Image.open(os.path.join(CELLS, name)).convert("RGBA")
     im = im.crop(im.getbbox())
@@ -88,12 +114,32 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--models", default="klein-4b,klein-9b")
     ap.add_argument("--seeds", type=int, default=2)
+    ap.add_argument("--set", default="v1", choices=["v1", "v2"])
     a = ap.parse_args()
     account, token = os.environ.get("CF_ACCOUNT_ID", "").strip(), os.environ.get("CF_AI_TOKEN", "").strip()
     if not account or not token:
         sys.exit("CF_ACCOUNT_ID · CF_AI_TOKEN 이 없습니다 (GitHub Secrets).")
-    refs = [ref_bytes(n) for n in REFS]
     log = []
+    if a.set == "v2":   # klein-4b 만, 장면 넷 × 씨앗 셋 = 12장 (약 1,100 뉴런)
+        model_id, extra, _ = MODELS["klein-4b"]
+        out = os.path.join(OUT, "v2")
+        os.makedirs(out, exist_ok=True)
+        for key, files, text in V2:
+            refs = [ref_bytes(n) for n in files]
+            for seed in range(1, min(a.seeds, 3) + 1):
+                t = time.time()
+                row = {"set": "v2", "scene": key, "seed": seed}
+                try:
+                    raw = run(model_id, extra, text + V2_TAIL, seed, refs, account, token)
+                    Image.open(io.BytesIO(raw)).convert("RGB").save(os.path.join(out, f"{key}-{seed}.webp"), quality=88)
+                    row.update(ok=True, sec=round(time.time() - t, 1))
+                except Exception as e:
+                    row.update(ok=False, err=str(e)[:300], sec=round(time.time() - t, 1))
+                print(json.dumps(row, ensure_ascii=False))
+                log.append(row)
+        json.dump(log, open(os.path.join(out, "log.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+        return
+    refs = [ref_bytes(n) for n in REFS]
     for name in [m.strip() for m in a.models.split(",") if m.strip()][:3]:
         if name not in MODELS:
             print(f"[건너뜀] 모르는 모델 {name}")
