@@ -1216,7 +1216,30 @@
   // 꼴 = 전망 시나리오 목업 가입 동의(my-forecast mock_myfc_join) · 회원 탈퇴 화면과 같은 부품. 서버 POST /v1/agree 가 동의한 때 · 약관 판을 남긴다.
   // 동의 안 한 회원은 서버가 별명 · 글 · 좋아요 · 신고를 403 agree 로 막는다 → fail() 이 이 창을 띄운다.
   var TERMS_URL = W.NF_TERMS_URL || '/p/terms.html', PRIVACY_URL = W.NF_PRIVACY_URL || '/p/privacy.html';
-  var AGREE = [['이용약관에 동의합니다', TERMS_URL], ['개인정보 수집 · 이용에 동의합니다', PRIVACY_URL], ['만 14세 이상입니다', '']];
+  var AGREE = [['이용약관에 동의합니다', TERMS_URL, '이용약관'], ['개인정보 수집 · 이용에 동의합니다', PRIVACY_URL, '개인정보 처리방침'], ['만 14세 이상입니다', '']];
+  // 약관 보기 = 새 탭이 아니라 동의 창 위에 같은 꼴 창(12-02) — 뒤로(화면 · 브라우저 둘 다) = 동의 창으로, 맨 아래 `동의하기` = 그 칸을 체크하고 동의 창으로
+  var agDocTxt = {};
+  function openAgreeDoc(i, onAgree) {
+    var a = AGREE[i];
+    var d = html('<div class="cv-full" data-agdoc><div class="cv-bar cv-bar-b"><button class="cv-bar-x cv-bar-back" type="button" aria-label="뒤로" data-agdoc-x>' + PR_BACK + '</button>'
+      + '<div class="cv-bar-t">' + esc(a[2]) + '</div></div><div class="cv-full-body"><div class="post-body cv-agdoc-body" data-agdoc-body><p class="cv-hint">불러오는 중…</p></div>'
+      + '<button class="cv-lv-out" type="button" data-agdoc-ok>동의하기</button></div></div>');
+    D.body.appendChild(d); d = D.body.lastElementChild;   // html() = 조각 → 붙인 뒤 실제 창을 잡음
+    var body = q('[data-agdoc-body]', d), done = false;
+    function close() { if (done) return; done = true; W.removeEventListener('popstate', onPop); d.remove(); }
+    function onPop() { close(); }
+    try { history.pushState({ cvAgDoc: 1 }, ''); W.addEventListener('popstate', onPop); } catch (e) {}
+    function leave() { if (done) return; if (history.state && history.state.cvAgDoc) history.back(); else close(); }   // 넣어 둔 기록 한 칸을 되돌림 → popstate 가 창을 닫음
+    q('[data-agdoc-x]', d).addEventListener('click', leave);
+    q('[data-agdoc-ok]', d).addEventListener('click', function () { onAgree(); leave(); });
+    (agDocTxt[a[1]] ? Promise.resolve(agDocTxt[a[1]]) : fetch(a[1], { credentials: 'same-origin' }).then(function (r) { if (!r.ok) throw new Error(r.status); return r.text(); }).then(function (t) {
+      var pb = new DOMParser().parseFromString(t, 'text/html').querySelector('.post-body');
+      if (!pb || !pb.innerHTML.trim()) throw new Error('empty');
+      return (agDocTxt[a[1]] = pb.innerHTML);
+    })).then(function (h) { body.innerHTML = h; }, function () {
+      body.innerHTML = '<p class="cv-hint">내용을 불러오지 못했어요. <a href="' + esc(a[1]) + '">' + esc(a[2]) + ' 페이지에서 보기</a></p>';
+    });
+  }
   function needAgree() { return !!(ME && !ME.agreed && !ME.owner); }
   function openAgree(go) {
     after.agree = go === undefined ? null : go;
@@ -1225,9 +1248,9 @@
       + '<div class="cv-bar-t">약관 동의</div></div><div class="cv-full-body">'
       + '<p class="cv-lv-lab">Newfact를 쓰려면 아래 내용에 동의해 주세요.</p>'
       + '<label class="cv-lv-ok cv-ag-all"><input type="checkbox" data-agall><span>모두 동의합니다</span></label>'
-      + '<ul class="cv-ag-list">' + AGREE.map(function (a) {
+      + '<ul class="cv-ag-list">' + AGREE.map(function (a, i) {
         return '<li><label><input type="checkbox" data-agone><span>' + esc(a[0]) + '</span><span class="cv-ag-need">(필수)</span></label>'
-          + (a[1] ? '<a href="' + esc(a[1]) + '" target="_blank" rel="noopener">보기</a>' : '') + '</li>';
+          + (a[1] ? '<a href="' + esc(a[1]) + '" data-agview="' + i + '">보기</a>' : '') + '</li>';
       }).join('') + '</ul>'
       + '<button class="cv-lv-out" type="button" data-aggo disabled>동의하고 계속</button>'
       + '</div></div>'));
@@ -1236,6 +1259,13 @@
     function sync() { var ok = ones.every(function (c) { return c.checked; }); all.checked = ok; go2.disabled = !ok; }
     all.addEventListener('change', function () { ones.forEach(function (c) { c.checked = all.checked; }); sync(); });
     ones.forEach(function (c) { c.addEventListener('change', sync); });
+    qa('[data-agview]', w).forEach(function (v) {
+      v.addEventListener('click', function (e) {
+        e.preventDefault();
+        var i = +v.getAttribute('data-agview');
+        openAgreeDoc(i, function () { ones[i].checked = true; sync(); });
+      });
+    });
     go2.addEventListener('click', function () {
       go2.disabled = true;
       sending(api('POST', '/v1/agree', { terms: true, privacy: true, age14: true })).then(function () { return loadMe(VIEW && VIEW.key); }).then(function () {
