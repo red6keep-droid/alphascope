@@ -72,7 +72,11 @@ MONTH = {20: 1, 40: 2, 60: 3}   # 화면 = 1 · 2 · 3개월 후까지, 과거 �
 UNTIL = {20: "12.30", 40: "1.30", 60: "2.28"}   # 오늘(11.30) 적으면 판정하는 날
 # 전망 = (누가, 대상, 상승?, 폭, 기간, 언제까지, 상태, 근거)  상태: run 진행 중 · hit 맞음 · miss 틀림
 FC = [
-    ("실적이", "SK하이닉스", True, 5, 20, "12.30", "run", "이익 예상이 한 달 새 4% 올랐어요. 실적 발표 전까지 이 숫자가 그대로인지 볼게요."),
+    ("실적이", "SK하이닉스", True, 5, 20, "12.30", "run", "이익 예상이 한 달 새 4% 올랐어요. 증권사들이 다음 분기 숫자를 연달아 올려 잡고 있다는 뜻이에요. "
+     "지난 분기 영업이익은 1년 전보다 632% 늘었고, 메모리 값도 몇 달째 오르는 중이에요. 업계 회사들의 벌이가 함께 나아지고 있어서 하이닉스 혼자 좋은 게 아니라는 점도 마음에 들어요. "
+     "밤사이 미국에서 함께 움직이는 종목들이 올랐고, 최근 며칠 주가 흐름도 상승 쪽이에요. 다만 1년 동안 이미 많이 오른 종목이라 숨 고르기가 나올 수는 있어요. "
+     "12월 4일 고용, 9일 금리, 10일 물가 발표가 이어지는데, 이 일정들이 큰 탈 없이 지나가면 실적 기대가 다시 주가를 끌어올릴 거라고 봐요. "
+     "실적 발표 전까지 이 숫자가 그대로인지, 한 달 동안 매주 확인해 볼게요."),
     ("엇박이", "SK하이닉스", False, 5, 20, "12.30", "run", "다들 상승 쪽을 볼 때, 외국인 돈은 5일째 빠졌어요. 반대쪽 지표가 맞을 수도 있지 않을까요?"),
     ("반도체곰", "SK하이닉스", True, 10, 40, "1.30", "run", "메모리 값이 두 달째 오르고 있고 다음 실적 발표까지 이 흐름이 이어질 것 같습니다."),
     ("이음이", "SK하이닉스", True, 5, 20, "12.30", "run", "밤새 미국 반도체 지수가 3% 올랐는데, 한국 반도체는 아직 덜 움직였더라고요."),
@@ -92,6 +96,15 @@ FC = [
     ("차트탐험가", "태웅", True, 10, 20, "12.30", "run", "풍력 쪽 수주 소식이 이어지고 있어서 한 달 안에 10% 는 오를 것 같아요."),
 ]
 KIND_OF = {t[0]: t[1] for t in TARGETS}
+
+
+def written(f):
+    """쓴 날(목업) — 판정하는 날(`12.30`)에서 기간(1 · 2 · 3개월)만큼 앞의 같은 날."""
+    mo, d = map(int, f[5].split("."))
+    mo -= MONTH[f[4]]
+    while mo < 1:
+        mo += 12
+    return f"{mo}.{d}"
 
 # 맞힌 전망 라벨 — 문구 시안(첫째 = 추천, 목업 줄에 쓰는 것)
 RARE = ["드문 일을 맞힘", "과거 기록에 드물던 결과", "어려운 전망을 맞힘"]
@@ -124,8 +137,8 @@ CSS = """<style>""" + GRADE_ICON_CSS + """
 .mf-t b{display:inline-flex;align-items:center;}
 .mf-t b img{vertical-align:0 !important;}
 .mf-big{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 10px;margin:4px 0 0;}
-.mf-big .mf-dir{font-size:24px;line-height:32px;}
-.mf-exp{font-size:17px;line-height:32px;font-weight:700;color:#111;white-space:pre;}
+.mf-big .mf-dir{font-size:26px;line-height:32px;}
+.mf-exp{font-size:17px;line-height:32px;font-weight:400;color:#6B7280;white-space:pre;}
 .mf-past-li{position:relative;}.mf-past-li b{font-family:var(--num);}
 .mf-facts em{width:12px;text-align:center;}
 .mf-big .mf-when{margin:0;}
@@ -141,7 +154,11 @@ CSS = """<style>""" + GRADE_ICON_CSS + """
 .mfc-p[hidden]{display:none;}
 .mf-t{flex-wrap:nowrap !important;}
 .mf-t b{flex:none;}
-.mf-px{font-family:var(--num);font-size:15px;line-height:22px;font-weight:700;color:#111;}
+.mf-px{font-family:var(--num);font-size:15px;line-height:22px;font-weight:400;color:#111;}
+.mf-px.mf-up{color:#D93025;}.mf-px.mf-dn{color:#1A73E8;}   /* 가격 = 등락과 같은 색 */
+.mf-d{margin-left:6px;font-family:var(--num);font-size:13px;line-height:20px;color:#6B7280;}
+.mf-st{display:inline-flex;align-items:center;gap:6px;}
+.mf-subtag{margin:0 0 6px;}.mf-subtag .mf-tagname{display:table;}
 .mf-pc{font-family:var(--num);font-size:14px;line-height:22px;}
 .mf-pc i{font-style:normal;font-size:10px;margin-right:2px;vertical-align:1px;}
 .mf-full{flex:none;display:inline-flex;align-items:center;justify-content:center;width:32px;height:32px;margin:0;padding:0;border:1px solid #E2E8F0;border-radius:6px;background:#fff;cursor:pointer;}   /* 그래프가 페이지 폭을 밀어내지 않게 */
@@ -409,7 +426,7 @@ def row(f, i, tag="li", full=False, rare=0, common=0, link=True, small=0):
     n = n10(tgt, up, pct, days)
     href = ' data-href="mock_myfc_open.html"' if link else ""
     return (f'<{tag} class="mf-row{" is-fold" if link else ""}"{href} data-kind="{KIND_OF[tgt]}">'
-            f'<div class="mf-who">{who(name)}{conf_line(f) if link or full else ""}<span class="mf-st">{pts(n, st, tgt)}{small_mark(tgt, small) if small == 1 else ""}{status(st)}</span></div>'
+            f'<div class="mf-who">{who(name)}{conf_line(f) if link or full else ""}<span class="mf-st">{pts(n, st, tgt)}{small_mark(tgt, small) if small == 1 else ""}{status(st)}{f'<span class="mf-d">{written(f)}</span>' if link or full else ""}</span></div>'
             + title_line(f, fold=link)
             + ("" if link or full else f'<div class="mf-past">과거 기록 <b>10번 중 {n}번</b>{dk.tip(past_tip(f, n))}</div>')
             + label(n, st, rare, common)
@@ -418,18 +435,30 @@ def row(f, i, tag="li", full=False, rare=0, common=0, link=True, small=0):
 
 
 # 자신감 = 라벨(12-02 사용자: 점 세 개 말고 `자신해요` · `잘 모르겠어요` 같은 라벨). 재미용 — 점수 · 판정에 안 씀
-CONF_NAME = {1: "잘 모르겠어요", 2: "꽤 자신 있어요", 3: "자신해요"}
-CONF_OF = {0: 2, 1: 3, 2: 2, 3: 1, 4: 2, 5: 2, 6: 3, 7: 3, 8: 2, 9: 1, 10: 2, 11: 1, 12: 1, 13: 3, 14: 2, 15: 2, 16: 3, 17: 3}   # FC 번호 → 자신감(예시)
+CONF_NAME = {1: "살짝이요", 2: "꽤 자신 있어요", 3: "확신해요!"}   # 12-02 밤: 전망 글쓰기 과정의 고르는 말 그대로(헌법 제10조)
+CONF_KIND = {1: "neutral", 2: "uncertain", 3: "positive"}   # 단계마다 색 — 회색 · 주황 · 빨강(세질수록 진하게)
+CONF_OF = {0: 2, 1: 3, 2: 2, 3: 1, 4: 2, 5: 1, 6: 3, 7: 3, 8: 2, 9: 1, 10: 2, 11: 1, 12: 1, 13: 3, 14: 2, 15: 2, 16: 3, 17: 3}   # FC 번호 → 자신감(예시)
 
 
 def conf_line(f):
     """자신감 = 빨간 라벨(positive) · 이름 줄 오른쪽(12-02 사용자)."""
-    return f'<span class="mf-conf">{dk.pill(CONF_NAME[CONF_OF[FC.index(f)]], "positive", bare=True)}</span>'
+    c = CONF_OF[FC.index(f)]
+    return f'<span class="mf-conf">{dk.pill(CONF_NAME[c], CONF_KIND[c], bare=True)}</span>'
 
 
 # 시나리오 근거 = 전망 글쓰기에서 고른 기록 속 사실(materials.json, 실제 기록 · 날짜). 예시 = 그 대상 재료 중 전망 방향과 같은 쪽 두 줄.
 # 재료가 없는 대상(작은 종목 · 업종 일부)은 근거 없이 시나리오만. 근거 줄 = 방향 ▲▼ + 사실 + 날짜(오른쪽)
-def facts(tgt, up):
+def facts(tgt, up, many=False):
+    if many:
+        out = []
+        for grp in MATS.get(tgt, []):
+            for it in grp["i"]:
+                for l in it["l"]:
+                    if l["s"] == ("up" if up else "dn"):
+                        out.append(l)
+                    elif l.get("vu" if up else "vd"):
+                        out.append({"s": "up" if up else "dn", "t": l["vu" if up else "vd"], "d": l["d"]})
+        return out[:10]
     out = []
     for grp in MATS.get(tgt, []):
         for it in grp["i"]:
@@ -592,7 +621,7 @@ window.addEventListener('resize',function(){ALL.forEach(function(b){b.__draw();}
 def body_parts(f, full=False):
     """전망 줄 아래 — 종목 그래프 → 시나리오(펼쳐 둠, 목록은 3줄까지) → 시나리오 근거(접기) → 좋아요 · 싫어요."""
     name, tgt, up, pct, days, until, st, why = f
-    fs = facts(tgt, up)
+    fs = facts(tgt, up, many=f is FC[0])   # 12-02 밤 사용자: 이야기 10줄 · 근거 10개를 고른 꽉 찬 예시 = 첫 줄(실적이 SK하이닉스)
     li = "".join(f'<li><em class="{"is-up" if l["s"] == "up" else "is-dn"}">{"▲" if l["s"] == "up" else "▼"}</em><span>{esc(l["t"])}</span><small>{l["d"]}</small></li>' for l in fs)
     n = n10(tgt, up, pct, days)
     li += f'<li class="mf-past-li"><em>·</em><span>과거 기록 <b>10번 중 {n}번</b>{dk.tip(past_tip(f, n))}</span></li>'   # 12-02: 과거 기록 = 근거 안 맨 아래 줄
@@ -688,11 +717,12 @@ def name_file(n):
 
 
 TAB_JS = """<script>(function(){
-var tabs=document.querySelectorAll('.mf-tab');
-function show(k){tabs.forEach(function(t){t.setAttribute('aria-selected',t.dataset.k===k);});
-document.querySelectorAll('[data-main] .mf-row').forEach(function(r){r.hidden=r.dataset.kind!==k;});}
-tabs.forEach(function(t){t.addEventListener('click',function(){show(t.dataset.k);window.dispatchEvent(new Event('resize'));});});
-show('stk');})();</script>"""
+var tabs=document.querySelectorAll('.mf-tab'),res=document.querySelectorAll('.mf-res'),K='stk',R='run';
+function show(k,r){K=k||K;R=r||R;tabs.forEach(function(t){t.setAttribute('aria-selected',t.dataset.k===K);});res.forEach(function(t){t.setAttribute('aria-selected',t.dataset.r===R);});
+document.querySelectorAll('[data-main] .mf-row').forEach(function(x){x.hidden=x.dataset.kind!==K||(x.dataset.res&&x.dataset.res!==R);});window.dispatchEvent(new Event('resize'));}
+tabs.forEach(function(t){t.addEventListener('click',function(){show(t.dataset.k);});});
+res.forEach(function(t){t.addEventListener('click',function(){show(null,t.dataset.r);});});
+show('stk','run');})();</script>"""
 
 
 def small_alts():
@@ -706,7 +736,11 @@ def small_alts():
 def list_page():
     order = [FC[i] for i in (0, 5, 17, 1, 7, 8, 13, 9, 6, 12, 10, 11)]   # 12-02: 줄마다 자신감 라벨 · 종목 그래프 · 시나리오 · 근거(접기) · 좋아요 · 싫어요
     tabs = "".join(f'<button class="rt-tab mf-tab" type="button" data-k="{k}">{KIND_NAME[k]}</button>' for k in ("stk", "ind", "idx"))   # 12-02: 테마 탭(빨간 밑줄) · 개별 종목 먼저
-    rows = "".join(row(f, i) for i, f in enumerate(order))
+    rows = "".join(row(f, i).replace('class="mf-row is-fold"', f'class="mf-row is-fold" data-res="{"run" if f[6] == "run" else "done"}"', 1) for i, f in enumerate(order))
+    sub = ('<div class="mf-alt-one mf-subtag"><span class="mf-tagname">시안 ④ A안 (추천)</span><small>결과가 나온 전망(맞음 · 틀림)은 지우지 않고 `결과 나옴` 서브탭에 계속 남김. '
+           'B안 = 서브탭 없이 한 목록에 섞음(바로 전 모양).</small></div>'
+           '<div class="rt-sub"><button class="rt-subtab mf-res" type="button" data-r="run" aria-selected="true">기다리는 중</button>'
+           '<button class="rt-subtab mf-res" type="button" data-r="done" aria-selected="false">결과 나옴</button></div>')
     # 라벨 시안 — 같은 줄에 문구만 바꿔서
     rare_f = FC[6]   # S&P 500 하락 5% · 10번 중 2번 · 맞음
     com_f = FC[7]    # 엔비디아 상승 3% 60일 · 10번 중 9번 · 맞음
@@ -720,7 +754,7 @@ def list_page():
         bar = "".join(f'<span{" class=is-on" if j == 4 else ""}><i></i>{esc(s)}</span>' for j, s in enumerate(slots))
         alt_menu += (f'<div class="mf-alt-one"><span class="mf-tagname{"" if i == 0 else " is-sub"}">{"ABC"[i]}안{" (추천)" if i == 0 else ""}</span>'
                      f'<div class="mf-bar">{bar}</div><small>{esc(why)}</small></div>')
-    body = (f'<div class="rt-tabs" role="tablist">{tabs}</div><ul class="mf-list" data-main>{rows}</ul>'
+    body = (f'<div class="rt-tabs" role="tablist">{tabs}</div>{sub}<ul class="mf-list" data-main>{rows}</ul>'
             f'<a class="mf-fab" href="mock_myfc_write-d.html">{PEN}전망 적기</a>'
             '<div class="mf-alt"><h3>시안 ① 맞힌 전망 라벨 문구</h3><p>위 줄은 A안. 드문 일 = 과거 기록 10번 중 2번 이하를 맞힘 · 그 밖은 `맞음`만. (흔한 일 라벨은 없어졌습니다 — 10번 중 7번 이상인 폭은 고를 수 없습니다.)</p>'
             f'{alt_lab}</div>'
