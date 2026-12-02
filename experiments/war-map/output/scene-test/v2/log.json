@@ -1,0 +1,89 @@
+[
+ {
+  "set": "v2",
+  "scene": "down-dusk",
+  "seed": 1,
+  "ok": true,
+  "sec": 4.1
+ },
+ {
+  "set": "v2",
+  "scene": "down-dusk",
+  "seed": 2,
+  "ok": true,
+  "sec": 4.7
+ },
+ {
+  "set": "v2",
+  "scene": "down-dusk",
+  "seed": 3,
+  "ok": true,
+  "sec": 6.2
+ },
+ {
+  "set": "v2",
+  "scene": "up-dawn",
+  "seed": 1,
+  "ok": true,
+  "sec": 4.8
+ },
+ {
+  "set": "v2",
+  "scene": "up-dawn",
+  "seed": 2,
+  "ok": true,
+  "sec": 4.9
+ },
+ {
+  "set": "v2",
+  "scene": "up-dawn",
+  "seed": 3,
+  "ok": true,
+  "sec": 4.2
+ },
+ {
+  "set": "v2",
+  "scene": "mid-lamp",
+  "seed": 1,
+  "ok": true,
+  "sec": 5.5
+ },
+ {
+  "set": "v2",
+  "scene": "mid-lamp",
+  "seed": 2,
+  "ok": true,
+  "sec": 5.0
+ },
+ {
+  "set": "v2",
+  "scene": "mid-lamp",
+  "seed": 3,
+  "ok": true,
+  "sec": 5.3
+ },
+ {
+  "set": "v2",
+  "scene": "down-up-road",
+  "seed": 1,
+  "ok": false,
+  "err": "HTTP 400: {\"errors\":[{\"message\":\"AiError: AiError: Your output has been flagged. Please choose another prompt / input image combination (e64a027e-eb71-4905-8929-ad469ecb6618)\",\"code\":3030}],\"success\":false,\"res",
+  "sec": 4.6
+ },
+ {
+  "set": "v2",
+  "scene": "down-up-road",
+  "seed": 2,
+  "ok": false,
+  "err": "HTTP 400: {\"errors\":[{\"message\":\"AiError: AiError: Your output has been flagged. Please choose another prompt / input image combination (40d23a91-762b-4f8b-9989-eac7a7eb79d6)\",\"code\":3030}],\"success\":false,\"res",
+  "sec": 4.8
+ },
+ {
+  "set": "v2",
+  "scene": "down-up-road",
+  "seed": 3,
+  "ok": false,
+  "err": "HTTP 400: {\"errors\":[{\"message\":\"AiError: AiError: Your output has been flagged. Please choose another prompt / input image combination (2b576d22-3160-4e0b-b6e6-6857c0c8f378)\",\"code\":3030}],\"success\":false,\"res",
+  "sec": 4.9
+ }
+]
