@@ -382,6 +382,7 @@
 .cv-ag-list li a{flex:none;font-size:14px;line-height:20px;color:#6B7280 !important;text-decoration:underline;}
 .cv-ag-need{flex:none;font-size:14px;line-height:20px;color:#6B7280;}
 .cv-agdoc-body{margin:0;padding:0;}   /* 약관 보기 창(12-02) — 고정 페이지 본문(.post-body)을 그대로 넣음, 테마 본문 여백만 뺌 */
+.cv-lv-out.cv-agdoc-ok{width:100%;}   /* 약관 보기 창 맨 아래 `동의하기` = 본문 폭 그대로(12-02) */
 .cv-hint.is-bad{color:#B91C1C;}
 .cv-big-av{display:block;width:72px;height:72px;margin:8px auto 0;border-radius:50%;overflow:hidden;}
 .cv-big-av img{display:block;width:100%;height:100%;}

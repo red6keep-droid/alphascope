@@ -1240,7 +1240,7 @@
     var a = AGREE[i];
     var d = html('<div class="cv-full" data-agdoc><div class="cv-bar cv-bar-b"><button class="cv-bar-x cv-bar-back" type="button" aria-label="뒤로" data-agdoc-x>' + PR_BACK + '</button>'
       + '<div class="cv-bar-t">' + esc(a[2]) + '</div></div><div class="cv-full-body"><div class="post-body cv-agdoc-body" data-agdoc-body><p class="cv-hint">불러오는 중…</p></div>'
-      + '<button class="cv-lv-out" type="button" data-agdoc-ok>동의하기</button></div></div>');
+      + '<button class="cv-lv-out cv-agdoc-ok" type="button" data-agdoc-ok>동의하기</button></div></div>');
     D.body.appendChild(d); d = D.body.lastElementChild;   // html() = 조각 → 붙인 뒤 실제 창을 잡음
     var body = q('[data-agdoc-body]', d), done = false;
     function close() { if (done) return; done = true; W.removeEventListener('popstate', onPop); d.remove(); }
