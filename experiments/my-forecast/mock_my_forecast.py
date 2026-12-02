@@ -316,6 +316,12 @@ CSS = """<style>""" + GRADE_ICON_CSS + """
 .mf-me>img{width:48px;height:48px;border-radius:50%;}   /* > = 프로필 그림만 — 옛 `.mf-me img` 가 라벨 아이콘 그림까지 48 로 키워 깨져 보였다(12-02) */
 .mf-me .mf-gr{cursor:pointer;display:inline-flex;align-items:center;}   /* 이름 · 라벨 = 세로 가운데(12-02 사용자 확인 요청) */
 .mf-gr.is-big{margin:0 !important;vertical-align:0 !important;}
+.mf-open-row{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 16px;padding:12px 14px;border:1px solid #E2E8F0;border-radius:10px;background:#fff;}
+.mf-open-row b{display:block;font-size:16px;line-height:24px;color:#111;}
+.mf-open-row small{display:block;font-size:13px;line-height:19px;color:#6B7280;}
+.mf-sw{flex:none;position:relative;width:46px;height:28px;margin:0;padding:0;border:0;border-radius:14px;background:#CBD5E1;cursor:pointer;transition:background .15s;}
+.mf-sw i{position:absolute;left:3px;top:3px;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.2);transition:left .15s;}
+.mf-sw[aria-checked="true"]{background:#111;}.mf-sw[aria-checked="true"] i{left:21px;}
 .mf-pg{display:flex;align-items:center;justify-content:center;gap:4px;margin:18px 0 0;}
 .mf-pn,.mf-pa{display:inline-flex;align-items:center;justify-content:center;min-width:40px;height:40px;margin:0;padding:0 6px;border:1px solid transparent;border-radius:8px;background:none;font:inherit;font-family:var(--num);font-size:16px;line-height:24px;color:#6B7280;cursor:pointer;-webkit-tap-highlight-color:transparent;}
 .mf-pn[aria-current="page"]{border-color:#111;color:#111;font-weight:700;}   /* 지금 쪽 = 실행 버튼 꼴(1px #111 굵게, 가이드라인 10절) */
@@ -712,7 +718,7 @@ def frame(title, body, name, back=None, cmts=None):
 
 
 def name_file(n):
-    return {"모아 보기": "list", "전망을 연 화면": "open", "적기": "write", "내 기록": "mine", "라벨 설명": "grade", "가입 동의": "join", "회원 탈퇴": "leave",
+    return {"모아 보기": "list", "전망을 연 화면": "open", "적기": "write", "내 기록": "mine", "성적표": "report", "라벨 설명": "grade", "가입 동의": "join", "회원 탈퇴": "leave",
             "적기 시안 A": "write-a", "적기 시안 B": "write-b", "적기 시안 C": "write-c", "적기 시안 D": "write-d", "첫 장면 시안": "scene1", "전망 글쓰기 과정": "write-d", "확정된 장면들": "scene1", "둘째 장면 시안": "scene2", "셋째 장면 시안": "scene3", "넷째 장면 시안": "scene4", "자료 찾기 말 시안": "words1"}[n]
 
 
@@ -912,6 +918,188 @@ def _more_old():
     return out
 
 
+def mine_tabs(on):
+    """내 시나리오 기록 탭 둘 — 기록(목록) · 성적표(통계). 테마 탭(빨간 밑줄), 목업은 파일 둘을 오간다."""
+    return ('<div class="rt-tabs" role="tablist" style="margin-top:14px;">'
+            + "".join(f'<a class="rt-tab" role="tab" aria-selected="{"true" if n == on else "false"}" href="mock_myfc_{f}.html" style="text-decoration:none;">{n}</a>'
+                      for n, f in (("기록", "mine"), ("성적표", "report"))) + '</div>')
+
+
+# ── 성적표(12-03 사용자: 내 시나리오 기록 = 내 성적표 — 파이 · 선 그래프 위주 대시보드, 공개 · 비공개 선택, 캐릭터 한마디) ──
+# 예시 = 시나리오 100건이 쌓인 회원(정해진 씨앗으로 만든 가짜 기록 — 숫자는 전부 그 기록에서 셈). 비교 대상 = 전망마다 붙은 과거 기록(10번 중 n번).
+BASIS = ["시장 분위기", "업계 사정", "회사 실적", "주가 움직임", "요즘 일어난 일"]
+GAPS = ["방향은 같았지만 폭이 모자람", "반대로 5% 미만", "반대로 5% 이상"]
+
+
+def report_data():
+    import random
+    r = random.Random(1203)
+    out = []
+    for k in range(100):
+        up = r.random() < 0.72
+        n = r.choice([2, 3, 4, 4, 5, 5, 6, 6])
+        conf = r.choice([1, 2, 2, 3, 3])
+        kind = r.choice(["stk"] * 6 + ["ind"] * 2 + ["idx"] * 2)
+        basis = r.choices(BASIS, weights=[1, 2, 3, 4, 2])[0]
+        pr = n / 10 + (0.06 if up else -0.16) + (-0.06 if conf == 3 else 0.03) + {"회사 실적": 0.12, "주가 움직임": -0.1}.get(basis, 0) + (k / 100) * 0.12
+        hit = r.random() < max(0.03, min(0.95, pr))
+        gap = None if hit else r.choices(GAPS, weights=[5, 3, 2] if up else [2, 3, 5])[0]
+        out.append({"k": k, "mon": 1 + k * 11 // 100, "up": up, "n": n, "conf": conf, "kind": kind, "basis": basis, "hit": hit, "gap": gap})
+    return out
+
+
+def donut(parts, center="", sub="", size=120, w=18):
+    """파이(도넛) — parts = [(이름, 값, 색)]. 12시부터 시계 방향, 조각 사이 흰 틈 2. 가운데 = 큰 글자 + 작은 글자. (그래프 유형에 새로 넣을 후보 — 가이드라인 9절엔 아직 없음)"""
+    tot = sum(v for _, v, _ in parts) or 1
+    R_ = (size - w) / 2
+    C = 2 * 3.141592653589793 * R_
+    o, acc = "", 0.0
+    for _, v, col in parts:
+        ln = C * v / tot
+        if v:
+            o += (f'<circle cx="{size / 2}" cy="{size / 2}" r="{R_}" fill="none" stroke="{col}" stroke-width="{w}" '
+                  f'stroke-dasharray="{max(ln - 2, 0.1):.2f} {C - max(ln - 2, 0.1):.2f}" stroke-dashoffset="{-acc:.2f}" transform="rotate(-90 {size / 2} {size / 2})"/>')
+        acc += ln
+    mid = (f'<span style="position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);text-align:center;">'
+           f'<b style="display:block;font-family:var(--num);font-size:{20 if size >= 110 else 16}px;line-height:{26 if size >= 110 else 22}px;color:#111;">{center}</b>'
+           + (f'<span style="display:block;font-size:12px;line-height:16px;color:#6B7280;">{sub}</span>' if sub else "") + '</span>') if center else ""
+    return (f'<span style="position:relative;flex:none;display:block;width:{size}px;height:{size}px;">'
+            f'<svg viewBox="0 0 {size} {size}" width="{size}" height="{size}" aria-hidden="true" style="display:block;">{o}</svg>{mid}</span>')
+
+
+def pie_block(parts, center="", sub="", unit="건", extra=None):
+    """파이 왼쪽 + 범례 오른쪽(색 점 · 이름 · 값 · 비율). extra = {이름: 범례 아래 작은 회색 줄}."""
+    tot = sum(v for _, v, _ in parts) or 1
+    leg = "".join(
+        f'<span style="display:block;margin:0 0 8px;"><span style="display:flex;align-items:center;gap:6px;font-size:15px;line-height:22px;color:#111;">'
+        f'<i style="flex:none;width:10px;height:10px;border-radius:5px;background:{col};"></i><span style="flex:1;min-width:0;">{esc(nm)}</span>'
+        f'<b style="flex:none;font-family:var(--num);font-weight:700;">{round(v / tot * 100)}%</b></span>'
+        f'<span style="display:block;padding-left:16px;font-family:var(--num);font-size:13px;line-height:19px;color:#6B7280;">{v}{unit}{" · " + extra[nm] if extra and nm in extra else ""}</span></span>'
+        for nm, v, col in parts)
+    return (f'<div style="display:flex;align-items:center;gap:18px;padding:14px 14px 6px;background:#fff;border:1px solid #E2E8F0;border-radius:10px;">'
+            f'{donut(parts, center, sub)}<div style="flex:1;min-width:0;">{leg}</div></div>')
+
+
+def rings(items):
+    """작은 고리 여럿 나란히 — items = [(이름, 맞힌 수, 전체, 과거 기록대로면 %)]. 고리 = 맞힌 비율, 아래 = 이름 · n건 중 m건 · 과거 기록대로면."""
+    cells = ""
+    for nm, h, t, base in items:
+        rate = round(h / t * 100) if t else 0
+        cells += (f'<div style="flex:1 1 0;min-width:0;text-align:center;"><span style="display:inline-block;">'
+                  f'{donut([("맞음", h, dk.CHART_MAIN), ("틀림", t - h, "#E2E8F0")], f"{rate}%", size=84, w=12)}</span>'
+                  f'<span style="display:block;margin-top:6px;font-size:14px;line-height:20px;font-weight:700;color:#111;word-break:keep-all;">{esc(nm)}</span>'
+                  f'<span style="display:block;font-family:var(--num);font-size:13px;line-height:19px;color:#6B7280;">{t}건 중 {h}건</span>'
+                  f'<span style="display:block;font-family:var(--num);font-size:13px;line-height:19px;color:#6B7280;">과거 기록대로면 {base}%</span></div>')
+    return f'<div style="display:flex;gap:6px;padding:14px 8px 12px;background:#fff;border:1px solid #E2E8F0;border-radius:10px;">{cells}</div>'
+
+
+def says(text, img="grade/mid_question.webp", alt="분석이"):
+    """카드 끝 캐릭터 한마디 — 기록에서 보이는 것 + 시나리오 쓰는 습관까지만(종목 · 매매 권유 X — 한국 법 투자자문 선)."""
+    return (f'<div style="display:flex;align-items:flex-start;gap:8px;margin:10px 0 0;"><img src="{img}" alt="{alt}" width="36" height="36" style="flex:none;width:36px;height:36px;">'
+            f'<div style="flex:1;min-width:0;padding:8px 12px;border-radius:10px;background:#fff;border:1px solid #E2E8F0;font-size:15px;line-height:23px;color:#111;word-break:keep-all;">{text}</div></div>')
+
+
+def report_page():
+    D = report_data()
+    tot, hits = len(D), sum(d["hit"] for d in D)
+    exp = sum(d["n"] for d in D) / 10   # 과거 기록대로였다면 맞았을 건수(기대값)
+    pc = lambda a, b: round(a / b * 100) if b else 0
+    sub = lambda f: [d for d in D if f(d)]
+    hb = lambda xs: (sum(x["hit"] for x in xs), len(xs), pc(sum(x["n"] for x in xs) / 10, len(xs)))   # (맞힌 수, 전체, 과거 기록대로면 %)
+    # 1) 쌓인 맞힌 건수 — 나 vs 과거 기록대로였다면 (선 둘)
+    mons = list(range(1, 12))
+    cum_me, cum_ex, a, b = [], [], 0, 0.0
+    for m in mons:
+        a += sum(d["hit"] for d in D if d["mon"] == m)
+        b += sum(d["n"] for d in D if d["mon"] == m) / 10
+        cum_me.append(a)
+        cum_ex.append(round(b, 1))
+    line1 = dk.trend_card("", [f"{m}월" for m in mons], [("내가 맞힌 건수(누적)", cum_me, dk.CHART_MAIN, "solid"), ("과거 기록대로였다면", cum_ex, dk.CHART_CMP, "dash")],
+                          lambda v: f"{v:.0f}", ends_only=True)
+    # 2) 맞힌 비율 흐름 — 최근 20건씩 움직이며: 전체 · 상승 전망만 · 과거 기록대로였다면 (선 셋)
+    W = 20
+    idx = list(range(W, tot + 1))
+    roll = [pc(sum(d["hit"] for d in D[i - W:i]), W) for i in idx]
+    roll_ex = [pc(sum(d["n"] for d in D[i - W:i]) / 10, W) for i in idx]
+    roll_up = []
+    for i in idx:
+        ups = [d for d in D[max(0, i - 30):i] if d["up"]][-W:]
+        roll_up.append(pc(sum(d["hit"] for d in ups), len(ups)))
+    lb = [""] * len(idx)
+    for q in (20, 40, 60, 80, 100):
+        lb[q - W] = f"{q}번째"
+    line2 = dk.trend_card("", lb, [("최근 20건 중 맞힌 비율", roll, dk.CHART_MAIN, "solid"), ("상승 전망만", roll_up, dk.CHART_SERIES[1], "solid"),
+                                   ("과거 기록대로였다면", roll_ex, dk.CHART_CMP, "dash")], lambda v: f"{v:.0f}%")
+    # 3) 방향
+    up_h, up_t, up_b = hb(sub(lambda d: d["up"]))
+    dn_h, dn_t, dn_b = hb(sub(lambda d: not d["up"]))
+    pie_dir = pie_block([("상승 전망", up_t, dk.CHART_UP), ("하락 전망", dn_t, dk.CHART_DN)], f"{tot}건", "전체",
+                        extra={"상승 전망": f"{up_h}건 맞음", "하락 전망": f"{dn_h}건 맞음"})
+    ring_dir = rings([("상승 전망", up_h, up_t, up_b), ("하락 전망", dn_h, dn_t, dn_b)])
+    # 4) 자신감
+    cf = [(CONF_NAME[c],) + hb(sub(lambda d, c=c: d["conf"] == c)) for c in (1, 2, 3)]
+    ring_cf = rings(cf)
+    # 5) 틀렸을 때
+    miss = [d for d in D if not d["hit"]]
+    gcol = ["#CBD5E1", dk.CHART_SERIES[2], dk.CHART_DN]
+    pie_gap = pie_block([(g, sum(d["gap"] == g for d in miss), gcol[i]) for i, g in enumerate(GAPS)], f"{len(miss)}건", "틀린 전망")
+    far = sum(d["gap"] == GAPS[2] for d in miss)
+    far_dn = sum(d["gap"] == GAPS[2] and not d["up"] for d in miss)
+    # 6) 근거
+    bcol = [dk.CHART_MAIN, dk.CHART_SERIES[1], dk.CHART_SERIES[2], "#94A3B8", "#F9A8D4"]
+    bs = [(nm,) + hb(sub(lambda d, nm=nm: d["basis"] == nm)) for nm in BASIS]
+    pie_b = pie_block([(nm, t, bcol[i]) for i, (nm, h, t, _) in enumerate(bs)], f"{tot}건", "고른 근거",
+                      extra={nm: f"{h}건 맞음({pc(h, t)}%) · 과거 기록대로면 {base}%" for nm, h, t, base in bs})
+    best = max(bs, key=lambda x: pc(x[1], x[2]) - x[3])
+    worst = min(bs, key=lambda x: pc(x[1], x[2]) - x[3])
+    most = max(bs, key=lambda x: x[2])
+    # 7) 대상
+    kn = {"stk": "개별 종목", "ind": "업종", "idx": "지수"}
+    ks = [(kn[k],) + hb(sub(lambda d, k=k: d["kind"] == k)) for k in ("stk", "ind", "idx")]
+    pie_k = pie_block([(nm, t, dk.CHART_SERIES[i]) for i, (nm, h, t, _) in enumerate(ks)], f"{tot}건", "전망한 대상",
+                      extra={nm: f"{h}건 맞음({pc(h, t)}%) · 과거 기록대로면 {base}%" for nm, h, t, base in ks})
+    V = lambda t: f"<b>{t}</b>"
+    diff = hits - exp
+    Q = lambda title, ans, lines, opened=True: f'<div style="margin:0 0 10px;">{cards.question_card(title, ans, "neutral", "#111", lines, opened=opened)}</div>'
+    T = lambda t: f'{dk.CHART_TITLE_M}{esc(t)}</span>'
+    c1 = Q("과거 기록보다 잘 맞혔나?", f"{abs(diff):.0f}건 {'더' if diff >= 0 else '덜'} 맞힘", [
+        ("row", "맞힌 전망", f"{tot}건 중 {hits}건", ""), ("row", "과거 기록대로였다면", f"{exp:.0f}건", "전망마다 붙은 `10번 중 n번`을 더한 값"),
+        (T("쌓인 맞힌 건수 (단위 : 건)") + line1, "html"), (T("맞힌 비율 흐름 (단위 : %)") + line2, "html"),
+        (says(f"과거 기록대로였다면 {exp:.0f}건인데 {hits}건을 맞혔어요. {V(f'{abs(diff):.0f}건')} 차이라 아직은 과거 기록과 비슷한 수준이에요. 최근 20건만 보면 {V(f'{roll[-1]}%')} 맞혔어요."), "html")])
+    c2 = Q("상승 · 하락 어느 쪽을 많이 봤나?", f"상승 {pc(up_t, tot)}%", [
+        (T("전망한 방향") + pie_dir, "html"), (T("방향마다 맞힌 비율") + ring_dir, "html"),
+        (says(f"하락 전망은 {V(f'{dn_t}건 중 {dn_h}건')} 맞았어요. 과거 기록대로면 {dn_b}%인데 그보다 낮아요. "
+              "하락 시나리오를 쓸 때는 과거 기록 줄을 한 번 더 보고 폭을 정하는 방법도 있어요."), "html")])
+    hi, lo = cf[2], cf[0]
+    c3 = Q("자신감만큼 맞았나?", "자신할수록 덜 맞음" if pc(hi[1], hi[2]) < pc(lo[1], lo[2]) else "자신할수록 더 맞음", [
+        (T("자신감마다 맞힌 비율") + ring_cf, "html"),
+        (says(f"`{CONF_NAME[3]}`라고 한 {hi[2]}건은 {V(f'{pc(hi[1], hi[2])}%')}, `{CONF_NAME[1]}`라고 한 {lo[2]}건은 {V(f'{pc(lo[1], lo[2])}%')} 맞았어요. "
+              "자신감과 결과가 같은 방향으로 움직이지는 않았네요."), "html")])
+    c4 = Q("틀렸을 때 얼마나 빗나갔나?", f"크게 빗나감 {far}건", [
+        (T("틀린 전망의 빗나간 정도") + pie_gap, "html"),
+        ("row", "반대로 5% 이상 움직임", f"{far}건", f"그중 하락 전망이 {far_dn}건"),
+        (says(f"틀린 {len(miss)}건 중 {V(f'{far}건')}은 전망과 반대로 5% 넘게 움직였어요. 그 {far}건 가운데 {far_dn}건이 하락 전망이었어요."), "html")])
+    c5 = Q("어떤 근거를 주로 골랐나?", most[0], [
+        (T("고른 근거의 갈래") + pie_b, "html"),
+        (says(f"가장 자주 고른 근거는 {V(most[0])}({most[2]}건)이에요. 과거 기록보다 가장 잘 맞은 갈래는 {V(best[0])}({pc(best[1], best[2])}%), "
+              f"가장 덜 맞은 갈래는 {V(worst[0])}({pc(worst[1], worst[2])}%)였어요. 근거 하나로 결과가 정해지지는 않으니 기록으로만 봐 주세요."), "html")])
+    c6 = Q("무엇을 주로 전망했나?", ks[0][0] if ks[0][2] >= max(k[2] for k in ks) else max(ks, key=lambda x: x[2])[0], [
+        (T("전망한 대상") + pie_k, "html")], opened=False)
+    g = 5   # 예시 회원 라벨(백만 감독)
+    gr = (f'<span class="mf-gr is-big" data-href="mock_myfc_grade.html" role="link" tabindex="0"><span style="display:inline-flex;margin-right:4px;">{icon(g, 18)}</span>{GRADES[g]}</span>')
+    share = ('<div class="mf-open-row"><span><b>성적표 공개</b><small>켜면 내 프로필에서 다른 회원도 봅니다</small></span>'
+             '<button type="button" class="mf-sw" role="switch" aria-checked="false" aria-label="성적표 공개"><i></i></button></div>')
+    note = ('<div class="mf-alt" style="margin:0 0 14px;"><h3>예시 = 시나리오 100건이 쌓인 회원</h3>'
+            '<p>`기록` 탭 예시(26건 · 작가 지망생)와 다른 회원입니다. 숫자는 만든 예시 기록 100건에서 그대로 센 값. 파이 그래프는 새 그래프 유형(확정되면 디자인 가이드라인 9절에 넣음).</p></div>')
+    js = """<script>(function(){var s=document.querySelector('.mf-sw');if(s)s.addEventListener('click',function(){s.setAttribute('aria-checked',s.getAttribute('aria-checked')!=='true');});
+document.querySelectorAll('.mf-gr[data-href]').forEach(function(g){g.addEventListener('click',function(){location.href=g.dataset.href;});});})();</script>"""
+    body = (f'<div class="mf-me"><img src="{AV}{mc.ME_AVA}.webp" alt=""><b>{esc(ME)}</b>{gr}</div>'
+            + mine_tabs("성적표") + note + share
+            + cheer_bubble(f"시나리오 {tot}건 중 {hits}건을 맞혔어요.", f"과거 기록대로였다면 {exp:.0f}건이에요.", img="grade/mid_question.webp", alt="분석이")
+            + c1 + c2 + c3 + c4 + c5 + c6 + js)
+    frame("내 시나리오 기록", body, "성적표", back="mock_myfc_list.html")
+
+
 def mine_page():
     """12-02 사용자: 제목 `내 시나리오 기록` · 라벨 단계 줄 삭제 · 쓴 날 순(최신 위, 달마다 묶음) · 한 줄 목록(내 이름 반복 X) ·
     누르면 그 기록의 글 화면(전망을 연 화면 — 그 아래 댓글). 아래 = 쪽 번호(한 쪽 10줄).
@@ -956,6 +1144,7 @@ document.querySelectorAll('.mf-pn').forEach(function(b){b.addEventListener('clic
 document.querySelectorAll('.mf-pa').forEach(function(b){b.addEventListener('click',function(){go(P+(+b.dataset.pgStep));});});go(1);
 document.querySelectorAll('.mf-gr[data-href]').forEach(function(g){g.addEventListener('click',function(){location.href=g.dataset.href;});});})();</script>"""
     body = (f'<div class="mf-me"><img src="{AV}{mc.ME_AVA}.webp" alt=""><b>{esc(ME)}</b>{gr}</div>'
+            + mine_tabs("기록")
             + f'<div style="margin:16px 0 0;">{card}</div><div class="mf-rec-top"></div>' + lst + pager + js)
     frame("내 시나리오 기록", body, "내 기록", back="mock_myfc_list.html")
 
@@ -1167,6 +1356,7 @@ if __name__ == "__main__":
     sys.stdout.reconfigure(encoding="utf-8", errors="replace")
     list_page()
     open_page()
+    report_page()
     mine_page()   # 옛 적기 화면(write_page → mock_myfc_write.html)은 12-02 사용자 삭제 — 전망 글쓰기 과정(mock_write_alts.py D)만
     grade_page()
     join_page()
