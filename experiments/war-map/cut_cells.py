@@ -17,7 +17,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 SRC = os.path.join(HERE, "cells", "src")
 OUT = os.path.join(HERE, "cells")
 SIZE = 360
-GAP = {"up": 12, "down": 40}   # 칸 사이 빈 열 — 상승이는 붙은 칸이 있고, 하락이는 효과선이 몸에서 떨어져 있음
+GAP = {"up": 12, "down": 40, "mid": 40}   # 칸 사이 빈 열 — 상승이는 붙은 칸이 있고, 하락이는 효과선이 몸에서 떨어져 있음
 
 SHEETS = {
     "up": ["up_flag", "up_hurray", "up_go", "up_tiptoe", "up_jump",
@@ -26,6 +26,9 @@ SHEETS = {
     "down": ["down_arms", "down_walk", "down_pack", "down_nod", "down_shrug",
              "down_tea", "down_point", "down_stop", "down_grumpy", "down_smile",
              "down_wide", "down_box", "down_wave", "down_sky"],
+    "mid": ["mid_pointer", "mid_scope", "mid_ledger", "mid_think",
+            "mid_chalk", "mid_radio", "mid_map", "mid_nod",
+            "mid_sigh", "mid_clap", "mid_halt", "mid_lamp"],
 }
 
 
@@ -69,7 +72,7 @@ def cut(key, names):
         canvas.alpha_composite(t, ((SIZE - t.width) // 2, SIZE - t.height - 4))
         canvas.save(os.path.join(OUT, f"{name}.webp"), lossless=True)
         tiles.append((name, canvas))
-    cols = 5
+    cols = 4 if key == "mid" else 5
     sheet = Image.new("RGBA", (cols * SIZE, -(-len(tiles) // cols) * (SIZE + 24)), (235, 228, 205, 255))
     d = ImageDraw.Draw(sheet)
     for i, (name, t) in enumerate(tiles):
