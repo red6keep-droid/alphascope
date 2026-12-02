@@ -418,6 +418,7 @@ CSS = """<style>
 /* 가입 동의(12-01) = 전망 시나리오 목업 가입 동의(mock_myfc_join .mf-j-*)와 같은 값 · 탈퇴 화면 부품(cv-lv-lab · cv-lv-ok · cv-lv-out) 그대로 */
 .cv-ag-all{margin:0;}
 .post-body ul.cv-ag-list,ul.cv-ag-list{list-style:none;margin:6px 0 0;padding:0;}
+.post-body ul.cv-ag-list,ul.cv-ag-list{padding-bottom:14px;border-bottom:1px solid #E2E8F0;}   /* 동의 칸 ~ `동의하고 계속` 사이 가로 구분선(12-02) */
 .cv-ag-list li{display:flex;align-items:center;gap:10px;margin:0;padding:12px;font-size:16px;line-height:24px;color:#333;}
 .cv-ag-list li::before{content:none;}
 .cv-ag-list li label{display:flex;align-items:center;gap:10px;flex:1;min-width:0;cursor:pointer;}
