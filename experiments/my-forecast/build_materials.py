@@ -209,7 +209,7 @@ def main():
         kr_extra.append(("큰 흐름", "", day, peak_view("코스피", st["peak_day"], abs(round(st["from_peak"])))))
     dep = money.get("deposits") or {}
     if dep.get("pct") is not None and abs(dep["pct"]) >= 10:
-        kr_extra.append(("주식 살 대기 자금", "dn" if dep["pct"] < 0 else "up", day, f'주식을 사려고 맡겨 둔 돈이 가장 많았던 때보다 {abs(round(dep["pct"]))}% {"줄었습니다" if dep["pct"] < 0 else "늘었습니다"}'))
+        kr_extra.append(("투자자 예탁금", "dn" if dep["pct"] < 0 else "up", day, f'투자자 예탁금(대기 자금)이 가장 많았던 때보다 {abs(round(dep["pct"]))}% {"줄었습니다" if dep["pct"] < 0 else "늘었습니다"}'))
     fo = money.get("foreign") or {}
     if (fo.get("months") or 0) >= 3:
         kr_big.append(("외국인", "dn" if fo["sign"] < 0 else "up", day, f'외국인이 {fo["months"]}달째 한국 주식을 {"팔고" if fo["sign"] < 0 else "사고"} 있습니다'))

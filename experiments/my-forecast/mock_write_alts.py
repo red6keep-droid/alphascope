@@ -44,6 +44,10 @@ CSS = """<style>
 .mfx-c::after{content:"";position:absolute;left:14px;top:50%;width:24px;height:24px;margin-top:-12px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M5 12l5 5L19 7' fill='none' stroke='%23CBD5E1' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/24px 24px no-repeat;}
 .mfx-c.is-up[aria-pressed="true"]{background:#FFF7EE;border-color:#FEE6CA;}.mfx-c.is-up[aria-pressed="true"]::after{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M5 12l5 5L19 7' fill='none' stroke='%23D93025' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");}
 .mfx-c.is-dn[aria-pressed="true"]{background:#EFF6FF;border-color:#D6E8FE;}.mfx-c.is-dn[aria-pressed="true"]::after{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M5 12l5 5L19 7' fill='none' stroke='%231A73E8' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");}
+.mfx-c.has-go{padding-right:48px;}
+.mfx-go{position:absolute;right:2px;top:50%;width:44px;height:44px;margin-top:-22px;display:block;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M7.5 4.5L13 10l-5.5 5.5' fill='none' stroke='%236B7280' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/20px 20px no-repeat;-webkit-tap-highlight-color:transparent;}
+.mfx-go:active{opacity:.55;}
+.post-body .mfx-go::after,.post-body .mfx-go::before{content:none !important;display:none !important;}   /* 테마가 새 탭 링크에 붙이는 작은 ↗ 끔 */
 .mfx-c-n,.mfx-c-t,.mfx-c-s,.mfx-atts li span{word-break:keep-all !important;overflow-wrap:normal !important;}   /* 테마 값이 덮어 낱말 가운데서 끊기던 것 */
 /* 분류 탭 = 홈 테마 종목 묶음 탭 그대로(테마 #watch-tabs .seg): 하나로 이은 박스 · 사이 세로선 · 바깥 귀퉁이만 7 · 고름 = 굵은 검정 + 1px 검은 외곽선 · 넘치면 가로로 넘김 */
 .mfx-segs{display:flex;gap:0;margin:0 0 12px;overflow-x:auto;scrollbar-width:none;}.mfx-segs::-webkit-scrollbar{display:none;}
@@ -204,9 +208,13 @@ function cardsUI(host,onchange){host.innerHTML='';var all=D.m[S.t];if(!all)retur
   var t=el('span','mfx-c-t');t.appendChild(document.createTextNode(key));c.appendChild(t);
   if(v&&!cal)c.appendChild(el('span','mfx-c-s',x.t));
   if(it.h&&x.t!==it.n)c.appendChild(el('span','mfx-c-s',x.t));
-  if(x.s)c.appendChild(el('span','mfx-c-s',x.d+' 기록'));
+  if(x.s)c.appendChild(el('span','mfx-c-s','('+x.d+') 데이터 기준'));
+  /* 시안(12-02 밤): 오른쪽 화살표 = 이 줄을 낸 우리 화면으로(새 탭 — 쓰던 대화는 그대로). 카드를 누르면 고르기, 화살표만 이동 */
+  var src=srcOf(it,x);if(src){var go=el('a','mfx-go');go.href=src;go.target='_blank';go.rel='noopener';go.setAttribute('aria-label','데이터 보러 가기');go.addEventListener('click',function(e){e.stopPropagation();});c.appendChild(go);c.classList.add('has-go');}
   c.addEventListener('click',function(){var k=S.ch.indexOf(key);if(k>=0){S.ch.splice(k,1);delete SIDE[key];}else{S.ch.push(key);SIDE[key]=FS;}var y=box.scrollTop;cardsUI(host,onchange);host.querySelector('.mfx-cards').scrollTop=y;onchange();});box.appendChild(c);});
  host.appendChild(box);return true;}
+function srcOf(it,x){var ti=info(S.t)||[],mk=/^(S&P|나스닥|미국)/.test(S.t)||ti[1]==='stk'&&/^[A-Z]/.test((ti[2]||''))?'us':'kr';
+ if(/업계/.test(x.t))return D.src[S.t]||D.src[mk+'_ind']||'';if(/^\d+월 \d+일/.test(x.t)||/일정/.test(it.n))return D.src[mk+'_cal']||'';return D.src[mk]||'';}
 /* 붙인 근거 — 첨부 줄: 쪽 색 바탕 · 왼쪽 ▲▼ · 오른쪽 × */
 function attUI(host,onchange){host.innerHTML='';if(!S.ch.length)return;var ul=el('ul','mfx-atts');
  S.ch.forEach(function(t){var s=side(t),li=el('li','is-'+(s||'0')),sp=el('span');sp.appendChild(document.createTextNode(t));var b=el('button','','×');b.type='button';b.setAttribute('aria-label','빼기');
@@ -459,7 +467,7 @@ def page(mode, title, name):
     data = {"t": [[n, k, alt, how] for n, k, alt, how in M.TARGETS], "r": {n: WIDE.get(n) or M.RATES[M.RATE_KEY.get(n, n)] for n, *_ in M.TARGETS}, "m": M.MATS, "q": quick,
             "who": {"q": {"img": "grade/mid_question.webp", "name": "분석이"}, "a": {"img": my_face(g), "name": M.GRADES[g]}},
             "ind": [{"m": x["m"], "name": x["name"].replace(" 업종", ""), "full": x["full"]} for x in M.IND],
-            "ch": {"up": "../../comments/output/stickers/c_up_tablet.webp", "dn": "../../comments/output/stickers/c_down_middle.webp"}, "me": {"img": f"grade/cast_{g + 1}.webp", "label": M.GRADES[g]}, "logo": logo}
+            "src": {"kr": "../../kr-market-report/output/kr_report_mock.html", "kr_cal": "../../kr-market-report/output/kr_report_mock.html", "us": "../../daily-report/output/daily_mock.html", "us_cal": "../../daily-report/output/daily_mock.html", "kr_ind": "../../kr-stocks/output/000660.html", "SK하이닉스": "../../kr-stocks/output/000660.html", "삼성전자": "../../kr-stocks/output/005930.html"}, "ch": {"up": "../../comments/output/stickers/c_up_tablet.webp", "dn": "../../comments/output/stickers/c_down_middle.webp"}, "me": {"img": f"grade/cast_{g + 1}.webp", "label": M.GRADES[g]}, "logo": logo}
     pop = M.mc.win("mats", "근거 찾기", '<div class="mfx-pop-host"></div><div class="cv-btns"><button type="button" class="cv-yes" data-win-close>선택</button></div>', cls="mfx-pop") if mode in ("a", "d") else ""
     body = CSS + '<div class="mf-w mfx"></div>' + pop + JS.replace("__DATA__", json.dumps(data, ensure_ascii=False)).replace("__MODE__", mode)
     M.frame(title, body, name, back="mock_myfc_list.html")
