@@ -6,7 +6,10 @@
 - `/` 인덱스는 열 때마다 experiments/*/output/*.html 을 새로 읽는다 — 목업이 늘거나 바뀌어도 새로고침만 하면 된다.
 - 주소가 바뀌지 않게 포트를 고정하고, IP 대신 맥 이름(.local) 주소도 함께 찍는다.
 - 같은 와이파이에 열리므로 output 폴더 밖(.env 등)은 내주지 않는다.
-- 즐겨찾기(☆ 누르기)는 맨 위에. 기록은 맥의 experiments/.mock_prefs.json 하나 — 태블릿 · 맥이 같은 목록을 본다.
+- 즐겨찾기(☆ 누르기)는 맨 위에. 기록(즐겨찾기 · 휴지통 · 보관 · 고친 기록)은 비공개 저장소 alphascope-docs/mock-prefs/<PC이름>.json —
+  PC 마다 자기 파일만 쓰고 목록은 모든 PC 파일을 합친다(같은 목업을 다르게 정했으면 나중 것). 서버를 켤 때 · 10분마다 다른 PC 기록을 받고,
+  누르면 20초 뒤 자기 파일만 커밋 · 푸시 → 집 · 회사가 같은 목록, git 충돌 없음 (12-02). 옆에 alphascope-docs 가 없으면 옛 .mock_prefs.json.
+  아래 `.mock_prefs.json "…"` 은 그 기록 안의 칸 이름.
 -: 이름으로 찾기 · 자주 연 목업 삭제, 종목 목업은 `한국 종목` · `미국 종목` 대신 종목 이름(삼성전자 · 애플)을 보인다.
 -: ① 쓰지 않는 목업은 지우지 않고 `/archive` 한 곳에 묶는다(목록 · 최근 · 묶음에서 빠짐, 되돌리기 버튼). 기록 = .mock_prefs.json "archive".
   ② 사용자 여정 테스트 `/j/…` — 같은 목업 파일을 보내면서 하단 고정 메뉴(홈 · 미국 증시 · 한국 증시 · 종목 · 인물)를 붙이고,
@@ -81,6 +84,14 @@ LABELS = {
 RECENT_N = 12
 STOCK_DIRS = ("kr-stocks", "stock-radar", "stock-etf")   # 폴더 이름 대신 종목 이름을 보이는 폴더
 PREFS = os.path.join(BASE, ".mock_prefs.json")   # {"star": ["폴더/파일"]} — output 밖이라 서버가 내주지 않는다
+# 목업 기록(즐겨찾기 · 휴지통 · 보관 · 고친 기록)은 비공개 저장소 alphascope-docs/mock-prefs/<PC이름>.json 에 PC 마다 따로 (12-02).
+# 각 PC 는 자기 파일만 쓰고, 목록은 모든 PC 파일을 합쳐 보인다 → 집 · 회사가 같은 목록, git 충돌 없음.
+# 옆 폴더에 alphascope-docs 가 없는 PC 는 옛 방식(.mock_prefs.json 한 파일) 그대로.
+DOCS = os.path.join(os.path.dirname(os.path.dirname(BASE)), "alphascope-docs")
+SYNC = os.path.isdir(os.path.join(DOCS, ".git"))
+SYNC_DIR = os.path.join(DOCS, "mock-prefs")
+PC = re.sub(r"[^0-9A-Za-z._-]", "_", os.environ.get("MOCK_PC") or socket.gethostname().split(".")[0]) or "pc"
+MINE = os.path.join(SYNC_DIR, PC + ".json")
 _lock = threading.Lock()
 
 
@@ -248,7 +259,8 @@ def stage_of(d, f):
     return None
 
 
-def load_prefs():
+def _local_prefs():
+    """옛 한 파일 기록(.mock_prefs.json) — 비공개 저장소가 없는 PC 에서만 쓴다."""
     try:
         with open(PREFS, encoding="utf-8") as fh:
             p = json.load(fh)
@@ -258,10 +270,148 @@ def load_prefs():
             "changed": p.get("changed", {}), "trash_note": p.get("trash_note", {}), "week": p.get("week", {})}
 
 
+def _read(fp):
+    try:
+        with open(fp, encoding="utf-8") as fh:
+            d = json.load(fh)
+    except (OSError, ValueError):
+        d = {}
+    for key in ("star", "archive", "trash_note", "changed", "new", "week"):
+        d.setdefault(key, {})
+    return d
+
+
+def _write(m):
+    os.makedirs(SYNC_DIR, exist_ok=True)
+    m["pc"] = PC
+    with open(MINE + ".tmp", "w", encoding="utf-8") as fh:
+        json.dump(m, fh, ensure_ascii=False, indent=0, sort_keys=True)   # 한 줄에 한 항목 — git 차이가 읽기 쉽게
+    os.replace(MINE + ".tmp", MINE)
+
+
+def _migrate():
+    """이 PC 기록 파일이 없으면 옛 .mock_prefs.json 을 옮겨 만든다(처음 한 번). 옛 기록 시각 = 1 → 나중 판단이 언제나 이긴다."""
+    if os.path.exists(MINE):
+        return
+    old = _local_prefs()
+    m = _read(os.path.join(SYNC_DIR, "_없음_"))
+    for key in ("star", "archive"):
+        for k in old[key]:
+            m[key][k] = [1, 1]
+    for k in ARCHIVE_SEED:
+        if k not in old["archive"]:   # 휴지통에서 되살린 기본 목업
+            m["archive"][k] = [1, 0]
+    m["trash_note"] = {k: [1, v] for k, v in old["trash_note"].items()}
+    m["changed"], m["new"], m["week"] = old["changed"], old["new"], old["week"]
+    _write(m)
+
+
+def load_prefs():
+    """PC 마다 따로 쓰는 기록(mock-prefs/<PC>.json)을 모두 읽어 합친다 — 같은 목업을 두 PC 가 다르게 정했으면 나중 것."""
+    if not SYNC:
+        return _local_prefs()
+    _migrate()
+    files = [os.path.join(SYNC_DIR, f) for f in sorted(os.listdir(SYNC_DIR)) if f.endswith(".json")]
+    ev = {key: {} for key in ("star", "archive", "trash_note", "changed", "new", "week")}
+    for fp in files:
+        d = _read(fp)
+        for key in ("star", "archive", "trash_note"):   # {목업: [시각, 켬(1 · 0) 또는 메모]}
+            for k, v in d[key].items():
+                if k not in ev[key] or v[0] >= ev[key][k][0]:
+                    ev[key][k] = v
+        for key in ("changed", "new"):   # {목업: {"t": 시각, …}} — "del" = 지운 표시
+            for k, v in d[key].items():
+                if k not in ev[key] or v.get("t", 0) >= ev[key][k].get("t", 0):
+                    ev[key][k] = v
+        for k, v in d["week"].items():
+            ev["week"][k] = max(v, ev["week"].get(k, 0))
+    arch = [k for k in ARCHIVE_SEED if k not in ev["archive"]] + [k for k, v in ev["archive"].items() if v[1]]
+    return {"star": [k for k, v in ev["star"].items() if v[1]], "archive": arch,
+            "new": {k: v for k, v in ev["new"].items() if not v.get("del")},
+            "changed": {k: v for k, v in ev["changed"].items() if not v.get("del")},
+            "trash_note": {k: v[1] for k, v in ev["trash_note"].items() if v[1]}, "week": ev["week"]}
+
+
 def save_prefs(p):
-    with open(PREFS + ".tmp", "w", encoding="utf-8") as fh:
-        json.dump(p, fh, ensure_ascii=False)
-    os.replace(PREFS + ".tmp", PREFS)
+    """바뀐 것만 이 PC 기록 파일에 시각과 함께 적는다 — 다른 PC 파일은 건드리지 않아 git 충돌이 없다."""
+    if not SYNC:
+        with open(PREFS + ".tmp", "w", encoding="utf-8") as fh:
+            json.dump(p, fh, ensure_ascii=False)
+        os.replace(PREFS + ".tmp", PREFS)
+        return
+    import time
+    now = round(time.time(), 1)
+    cur = load_prefs()
+    m = _read(MINE)
+    for key in ("star", "archive"):
+        a, b = set(p[key]), set(cur[key])
+        for k in a - b:
+            m[key][k] = [now, 1]
+        for k in b - a:
+            m[key][k] = [now, 0]
+    for k in set(p["trash_note"]) | set(cur["trash_note"]):
+        if p["trash_note"].get(k) != cur["trash_note"].get(k):
+            m["trash_note"][k] = [now, p["trash_note"].get(k, "")]
+    for key in ("changed", "new"):
+        for k, v in p[key].items():
+            if v != cur[key].get(k):
+                m[key][k] = v
+        for k in set(cur[key]) - set(p[key]):
+            m[key][k] = {"t": now, "del": 1}
+    for k, v in p["week"].items():
+        if v != cur["week"].get(k):
+            m["week"][k] = v
+    _write(m)
+    sync_later()
+
+
+def _git(*a, timeout=60):
+    return subprocess.run(["git", "-C", DOCS, *a], capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=timeout)
+
+
+_sync_lock = threading.Lock()
+_sync_timer = [None]
+
+
+def sync_now():
+    """이 PC 기록 파일만 커밋 → 다른 PC 기록 받기(pull) → 올리기(push). 실패하면 다음 번에 다시 — 목록은 그대로 열린다."""
+    if not SYNC or not _sync_lock.acquire(blocking=False):
+        return
+    try:
+        rel = f"mock-prefs/{PC}.json"
+        if os.path.exists(MINE) and _git("status", "--porcelain", "--", rel).stdout.strip():
+            _git("add", "--", rel)
+            _git("commit", "-q", "-m", f"목업 기록 — {PC}", "--only", "--", rel)
+        r = _git("pull", "-q", "--rebase", "--autostash")
+        if r.returncode:
+            print(f"[목업 기록] 받기 실패 — 다음 번에 다시: {r.stderr.strip()[:200]}", flush=True)
+            return
+        if _git("rev-list", "--count", "@{u}..HEAD").stdout.strip() not in ("", "0"):
+            r = _git("push", "-q")
+            if r.returncode:
+                print(f"[목업 기록] 올리기 실패 — 다음 번에 다시: {r.stderr.strip()[:200]}", flush=True)
+    except (OSError, subprocess.SubprocessError) as e:
+        print(f"[목업 기록] git 실패 — 다음 번에 다시: {e}", flush=True)
+    finally:
+        _sync_lock.release()
+
+
+def sync_later(delay=20):
+    """누를 때마다 커밋하지 않게, 마지막으로 누른 뒤 20초 기다렸다 한 번에 올린다."""
+    if _sync_timer[0]:
+        _sync_timer[0].cancel()
+    t = threading.Timer(delay, sync_now)
+    t.daemon = True
+    _sync_timer[0] = t
+    t.start()
+
+
+def sync_loop(every=600):
+    """서버를 켜 둔 동안 10분마다 다른 PC 기록을 받는다."""
+    import time
+    while True:
+        sync_now()
+        time.sleep(every)
 
 
 _themed = {}   # 경로 → (수정 시각, 테마 있음, 종목 이름, 페이지 제목, 본문 질문 제목)
@@ -1195,14 +1345,17 @@ if __name__ == "__main__":
         a = sys.argv[sys.argv.index("--new") + 1:]
         note = a[a.index("--note") + 1] if "--note" in a else ""
         mark_new([x for x in (a[:a.index("--note")] if "--note" in a else a)], note)
+        sync_now()
         sys.exit(0)
     if "--week" in sys.argv:
         mark_week(sys.argv[sys.argv.index("--week") + 1:])
+        sync_now()
         sys.exit(0)
     if "--trash" in sys.argv:
         a = sys.argv[sys.argv.index("--trash") + 1:]
         note = a[a.index("--note") + 1] if "--note" in a else ""
         mark_trash([x for x in (a[:a.index("--note")] if "--note" in a else a)], note)
+        sync_now()
         sys.exit(0)
     try:
         host = subprocess.run(["scutil", "--get", "LocalHostName"], capture_output=True, text=True).stdout.strip()
@@ -1212,5 +1365,9 @@ if __name__ == "__main__":
     if host:
         print(f"  http://{host}.local:{PORT}/   ← 즐겨찾기 추천 (와이파이 IP 가 바뀌어도 그대로)")
     print(f"  http://{lan_ip()}:{PORT}/")
+    print(f"목업 기록: {MINE if SYNC else PREFS}" + (" — 켤 때 · 10분마다 다른 PC 기록 받기, 누르면 20초 뒤 올리기" if SYNC else ""))
     print("끄기: Ctrl+C", flush=True)
+    if SYNC:
+        _migrate()
+        threading.Thread(target=sync_loop, daemon=True).start()
     ThreadingHTTPServer(("0.0.0.0", PORT), Handler).serve_forever()
