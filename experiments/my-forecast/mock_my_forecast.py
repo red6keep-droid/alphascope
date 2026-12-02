@@ -103,9 +103,6 @@ STAR = ('<svg viewBox="0 0 16 16" width="13" height="13" aria-hidden="true" styl
 
 CSS = """<style>""" + GRADE_ICON_CSS + """
 .mf{font-family:var(--report-font);}
-.mf-tabs{display:flex;gap:0;margin:4px 0 14px;border-bottom:1px solid #E2E8F0;}
-.mf-tab{flex:1;margin:0;padding:10px 0 9px;background:none;border:0;border-bottom:2px solid transparent;margin-bottom:-1px;font:inherit;font-size:16px;line-height:24px;color:#6B7280;cursor:pointer;-webkit-tap-highlight-color:transparent;}
-.mf-tab[aria-selected="true"]{color:#111;font-weight:700;border-bottom-color:#111;}
 .post-body .mf ul.mf-list{list-style:none;margin:0;padding:0;}
 .mf-row[data-href]{cursor:pointer;}
 .mf-row{display:block;margin:0 0 8px;padding:14px 12px;background:#fff;border:1px solid #E2E8F0;border-radius:8px;color:inherit;text-decoration:none;}
@@ -123,7 +120,16 @@ CSS = """<style>""" + GRADE_ICON_CSS + """
 .mf-when{margin:2px 0 0;font-family:var(--num);font-size:14px;line-height:20px;color:#6B7280;}
 .mf-past{position:relative;margin:8px 0 0;font-size:14px;line-height:20px;color:#333;}
 .mf-past b{font-family:var(--num);}
-.mf-conf{display:flex;align-items:center;gap:6px;margin:8px 0 0;font-size:14px;line-height:20px;color:#333;}
+.mf-conf{display:inline-flex;margin-left:6px;}
+.mf-t b{display:inline-flex;align-items:center;}
+.mf-t b img{vertical-align:0 !important;}
+.mf-big{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 10px;margin:4px 0 0;}
+.mf-big .mf-dir{font-size:24px;line-height:32px;}
+.mf-big .mf-when{margin:0;}
+/* 그래프 = 관심 탭 두 칸씩과 같이 봉차트 그림만 */
+.mf-chart [data-candle]>div:not(:has(>canvas)){display:none !important;}
+.mf-chart [data-candle] canvas~:nth-child(2),.mf-chart [data-candle] canvas~:nth-child(3),.mf-chart [data-candle] canvas~:nth-child(5){display:none !important;}
+.mf-chart [data-candle]{min-height:0 !important;}
 /* 12-02 줄 아래 — 종목 그래프 · 시나리오 · 근거(접기) · 좋아요 · 싫어요 */
 .mf-chart{margin:14px 0 0;width:0;min-width:100%;overflow:hidden;}   /* 그래프가 페이지 폭을 밀어내지 않게 */
 .mf-row{min-width:0;overflow:hidden;}
@@ -339,8 +345,12 @@ def label(n, st, rare=0, common=0):
 
 
 def title_line(f):
-    _, tgt, up, pct, days, _, _, _ = f
-    return (f'<div class="mf-t"><b>{esc(tgt)}</b><span class="mf-dir {"mf-up" if up else "mf-dn"}">{"+" if up else "−"}{pct}% 이상 {"상승" if up else "하락"}</span></div>')
+    """12-02 사용자: 대상 줄(로고 + 이름) → 줄 바꿔 `+5% 이상 상승` 24px · 그 오른쪽에 `12.30까지 (1개월)`."""
+    _, tgt, up, pct, days, until, _, _ = f
+    lg = dk.ticker_logo(SYMS[tgt], 22) if tgt in SYMS else ""
+    return (f'<div class="mf-t"><b>{lg}{esc(tgt)}</b></div>'
+            f'<div class="mf-big"><span class="mf-dir {"mf-up" if up else "mf-dn"}">{"+" if up else "−"}{pct}% 이상 {"상승" if up else "하락"}</span>'
+            f'<span class="mf-when">{until}까지 ({MONTH[days]}개월)</span></div>')
 
 
 def row(f, i, tag="li", full=False, rare=0, common=0, link=True, small=0):
@@ -348,11 +358,9 @@ def row(f, i, tag="li", full=False, rare=0, common=0, link=True, small=0):
     n = n10(tgt, up, pct, days)
     href = ' data-href="mock_myfc_open.html"' if link else ""
     return (f'<{tag} class="mf-row"{href} data-kind="{KIND_OF[tgt]}">'
-            f'<div class="mf-who">{who(name)}<span class="mf-st">{pts(n, st, tgt)}{small_mark(tgt, small) if small == 1 else ""}{status(st)}</span></div>'
+            f'<div class="mf-who">{who(name)}<span class="mf-st">{pts(n, st, tgt)}{small_mark(tgt, small) if small == 1 else ""}{status(st)}{conf_line(f) if link or full else ""}</span></div>'
             + title_line(f)
-            + f'<div class="mf-when">{until}까지 ({MONTH[days]}개월)</div>'
             + f'<div class="mf-past">과거 기록 <b>10번 중 {n}번</b>{dk.tip(past_tip(f, n))}</div>'
-            + (conf_line(f) if link or full else "")
             + label(n, st, rare, common)
             + (body_parts(f, full) if link or full else f'<div class="mf-why">{esc(why)}</div>')
             + f'</{tag}>')
@@ -364,7 +372,8 @@ CONF_OF = {0: 2, 1: 3, 2: 2, 3: 1, 4: 2, 5: 2, 6: 3, 7: 3, 8: 2, 9: 1, 10: 2, 11
 
 
 def conf_line(f):
-    return f'<div class="mf-conf">자신감 {dk.pill(CONF_NAME[CONF_OF[FC.index(f)]], "neutral", bare=True)}</div>'
+    """자신감 = 빨간 라벨(positive) · 이름 줄 오른쪽(12-02 사용자)."""
+    return f'<span class="mf-conf">{dk.pill(CONF_NAME[CONF_OF[FC.index(f)]], "positive", bare=True)}</span>'
 
 
 # 시나리오 근거 = 전망 글쓰기에서 고른 기록 속 사실(materials.json, 실제 기록 · 날짜). 예시 = 그 대상 재료 중 전망 방향과 같은 쪽 두 줄.
@@ -408,7 +417,7 @@ def chart(tgt):
     rows_ = candle_chart.rows(b, 0 if SYMS[tgt].endswith((".KS", ".KQ")) else 2)
     d = {"name": tgt, "dec": 0 if SYMS[tgt].endswith((".KS", ".KQ")) else 2, "bars": rows_}
     data = html.escape(json.dumps(d, ensure_ascii=False, separators=(",", ":")), quote=True)
-    return f'<div class="mf-chart"><div data-candle="{data}" style="min-height:300px;"></div></div>'
+    return f'<div class="mf-chart"><div data-candle="{data}"></div></div>'   # 관심 탭 `두 칸씩` 과 같은 그림만(머리 줄 · 거래량 줄 · 범례 숨김)
 
 
 def body_parts(f, full=False):
@@ -479,7 +488,7 @@ def small_alts():
 
 def list_page():
     order = [FC[i] for i in (0, 5, 17, 1, 7, 8, 13, 9, 6, 12, 10, 11)]   # 12-02: 줄마다 자신감 라벨 · 종목 그래프 · 시나리오 · 근거(접기) · 좋아요 · 싫어요
-    tabs = "".join(f'<button class="mf-tab" type="button" data-k="{k}">{v}</button>' for k, v in KIND_NAME.items())
+    tabs = "".join(f'<button class="rt-tab mf-tab" type="button" data-k="{k}">{KIND_NAME[k]}</button>' for k in ("stk", "ind", "idx"))   # 12-02: 테마 탭(빨간 밑줄) · 개별 종목 먼저
     rows = "".join(row(f, i) for i, f in enumerate(order))
     # 라벨 시안 — 같은 줄에 문구만 바꿔서
     rare_f = FC[6]   # S&P 500 하락 5% · 10번 중 2번 · 맞음
@@ -494,7 +503,7 @@ def list_page():
         bar = "".join(f'<span{" class=is-on" if j == 4 else ""}><i></i>{esc(s)}</span>' for j, s in enumerate(slots))
         alt_menu += (f'<div class="mf-alt-one"><span class="mf-tagname{"" if i == 0 else " is-sub"}">{"ABC"[i]}안{" (추천)" if i == 0 else ""}</span>'
                      f'<div class="mf-bar">{bar}</div><small>{esc(why)}</small></div>')
-    body = (f'<div class="mf-tabs" role="tablist">{tabs}</div><ul class="mf-list" data-main>{rows}</ul>'
+    body = (f'<div class="rt-tabs" role="tablist">{tabs}</div><ul class="mf-list" data-main>{rows}</ul>'
             f'<a class="mf-fab" href="mock_myfc_write-d.html">{PEN}전망 적기</a>'
             '<div class="mf-alt"><h3>시안 ① 맞힌 전망 라벨 문구</h3><p>위 줄은 A안. 드문 일 = 과거 기록 10번 중 2번 이하를 맞힘 · 그 밖은 `맞음`만. (흔한 일 라벨은 없어졌습니다 — 10번 중 7번 이상인 폭은 고를 수 없습니다.)</p>'
             f'{alt_lab}</div>'
