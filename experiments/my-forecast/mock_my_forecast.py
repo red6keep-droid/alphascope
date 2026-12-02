@@ -295,8 +295,14 @@ CSS = """<style>""" + GRADE_ICON_CSS + """
 .mf-steps li.is-on{color:#111;font-weight:700;}
 /* 내 기록 */
 .mf-me{display:flex;align-items:center;gap:10px;margin:4px 0 0;}
+.mf-me>b{font-size:19px;line-height:28px;color:#111;}
 .mf-me>img{width:48px;height:48px;border-radius:50%;}   /* > = 프로필 그림만 — 옛 `.mf-me img` 가 라벨 아이콘 그림까지 48 로 키워 깨져 보였다(12-02) */
-.mf-me .mf-gr{cursor:pointer;}
+.mf-me .mf-gr{cursor:pointer;display:inline-flex;align-items:center;}   /* 이름 · 라벨 = 세로 가운데(12-02 사용자 확인 요청) */
+.mf-gr.is-big{margin:0 !important;vertical-align:0 !important;}
+.mf-pg{display:flex;align-items:center;justify-content:center;gap:4px;margin:18px 0 0;}
+.mf-pn,.mf-pa{display:inline-flex;align-items:center;justify-content:center;min-width:40px;height:40px;margin:0;padding:0 6px;border:1px solid transparent;border-radius:8px;background:none;font:inherit;font-family:var(--num);font-size:16px;line-height:24px;color:#6B7280;cursor:pointer;-webkit-tap-highlight-color:transparent;}
+.mf-pn[aria-current="page"]{border-color:#111;color:#111;font-weight:700;}   /* 지금 쪽 = 실행 버튼 꼴(1px #111 굵게, 가이드라인 10절) */
+.mf-pa{color:#111;}.mf-pa[disabled]{color:#CBD5E1;cursor:default;}
 /* 내 시나리오 기록 = 목록(12-02 사용자: 많아질 수 있으니 한 줄씩 · 쓴 날 순 · 내 이름 반복 없음 · 누르면 그 기록 글 화면 → 댓글) */
 .mf-mon{margin:22px 0 6px;font-size:15px;line-height:22px;font-weight:700;color:#6B7280;}
 .post-body .mf ul.mf-rec{list-style:none;margin:0;padding:0;border-top:1px solid #E2E8F0;}
@@ -853,39 +859,70 @@ find();})();</script>""")
 
 # 내 시나리오 기록 예시 — 쓴 날(월.일) 붙임. FC 의 내 전망 + 목록이 길어진 모습용 지난 기록(이 화면에서만)
 WROTE = {("삼성전자", "12.30"): "11.30", ("엔비디아", "11.24"): "10.24", ("코스닥", "11.18"): "10.18", ("애플", "11.21"): "10.21", ("네패스", "11.19"): "10.19"}
-MINE_OLD = [   # (대상, 상승?, 폭, 기간, 판정일, 상태, 쓴 날)
-    ("SK하이닉스", True, 10, 40, "11.07", "miss", "09.09"), ("테슬라", False, 5, 20, "10.30", "hit", "09.30"),
-    ("코스피", True, 3, 20, "10.15", "hit", "09.15"), ("S&P 500", True, 5, 40, "10.31", "miss", "09.02"),
-    ("삼성전자", True, 10, 60, "10.28", "miss", "08.01"), ("나스닥", False, 5, 20, "9.05", "hit", "08.06"),
+MINE_OLD = [   # (대상, 상승?, 폭, 기간, 판정일, 상태, 쓴 날) — 지난 기록은 모두 틀림(작가 지망생 점수 9점 = 라벨 설명 화면과 같게)
+    ("SK하이닉스", True, 10, 40, "11.07", "miss", "09.09"), ("테슬라", False, 5, 20, "10.30", "miss", "09.30"),
+    ("코스피", True, 3, 20, "10.15", "miss", "09.15"), ("S&P 500", True, 5, 40, "10.31", "miss", "09.02"),
+    ("삼성전자", True, 10, 60, "10.28", "miss", "08.01"), ("나스닥", False, 5, 20, "9.05", "miss", "08.06"),
 ]
+PER_PAGE = 10   # 12-02 사용자: 쪽 번호로 — 한 쪽 10줄
+
+
+def _more_old():
+    """쪽이 여럿인 모습용 예시 — 7 · 8 · 9월에 쓴 틀린 전망(폭 = 그 대상 · 기간에서 10번 중 6번 이하인 가장 낮은 폭)."""
+    out, tg = [], ["엔비디아", "애플", "코스닥", "SK하이닉스", "삼성전자", "테슬라", "코스피", "나스닥", "S&P 500"]
+    for k in range(16):
+        t, up, days = tg[k % len(tg)], k % 3 != 1, (20, 40, 60)[k % 3]
+        pct = next((p for p in STEPS if f"{'u' if up else 'd'}{p}_{days}" in RATES[t] and n10(t, up, p, days) <= PICK_MAX), 10)
+        m, d = 9 - k // 7, 28 - (k % 7) * 4
+        out.append((t, up, pct, days, f"{m + MONTH[days]}.{d:02d}", "miss", f"{m:02d}.{d:02d}"))
+    return out
 
 
 def mine_page():
     """12-02 사용자: 제목 `내 시나리오 기록` · 라벨 단계 줄 삭제 · 쓴 날 순(최신 위, 달마다 묶음) · 한 줄 목록(내 이름 반복 X) ·
-    누르면 그 기록의 글 화면(전망을 연 화면 — 그 아래 댓글). 펼침 · 팝업 대신 글 화면으로 = 기록 하나 = 글 하나라 댓글이 붙는 자리가 한 곳."""
-    mine = [(f[1], f[2], f[3], f[4], f[5], f[6], WROTE[(f[1], f[5])]) for f in FC if f[0] == ME] + MINE_OLD
+    누르면 그 기록의 글 화면(전망을 연 화면 — 그 아래 댓글). 아래 = 쪽 번호(한 쪽 10줄).
+    맨 위 회색 카드 = 맞힌 전망 n건 중 m건 → 총 점수 → 구분선 아래 다음 라벨까지 막대(라벨 설명 화면과 같은 막대)."""
+    mine = [(f[1], f[2], f[3], f[4], f[5], f[6], WROTE[(f[1], f[5])]) for f in FC if f[0] == ME] + MINE_OLD + _more_old()
     mine.sort(key=lambda r: r[6], reverse=True)
     done = [r for r in mine if r[5] != "run"]
     hit = sum(r[5] == "hit" for r in done)
-    lst, mon = "", ""
-    for tgt, up, pct, days, until, st, wrote in mine:
-        m = int(wrote.split(".")[0])
-        if m != mon:
-            lst += ("</ul>" if mon else "") + f'<div class="mf-mon">2026년 {m}월</div><ul class="mf-rec">'
-            mon = m
-        n = n10(tgt, up, pct, days)
-        right = (f'{pts(n, st, tgt)}{status(st)}' if st != "run" else f'<span class="mf-rw">{until} 판정</span>')
-        lst += (f'<li><a class="mf-ri" href="mock_myfc_open.html"><span class="mf-rd">{wrote.lstrip("0")}</span><span class="mf-rm">'
-                f'<span class="mf-r1"><b>{esc(tgt)}</b><span class="mf-dir {"mf-up" if up else "mf-dn"}">{"+" if up else "−"}{pct}% 이상 {"상승" if up else "하락"}</span></span>'
-                f'<span class="mf-r2" style="display:block;">{until}까지 ({MONTH[days]}개월) · 과거 기록 10번 중 {n}번</span></span>'
-                f'<span class="mf-rs">{right}</span></a></li>')
-    lst += "</ul>"
-    gr = (f'<span class="mf-gr is-big" data-href="mock_myfc_grade.html" role="link" tabindex="0"><span style="display:inline-flex;vertical-align:-4px;margin-right:4px;">'
-          f'{icon(GRADE_OF[ME], 18)}</span>{GRADES[GRADE_OF[ME]]}</span>')
-    body = (f'<div class="mf-me"><img src="{AV}{mc.ME_AVA}.webp" alt=""><span><b>{esc(ME)}</b>{gr}</span></div>'
-            + f'<div style="margin:16px 0 0;">' + cards.question_card("맞힌 전망은?", f"{len(done)}건 중 {hit}건", "neutral", "#111", [], fold=False) + '</div>'
-            + lst
-            + """<script>document.querySelectorAll('.mf-gr[data-href]').forEach(function(g){g.addEventListener('click',function(){location.href=g.dataset.href;});});</script>""")
+    score, g = my_score(), GRADE_OF[ME]
+    pages = [mine[k:k + PER_PAGE] for k in range(0, len(mine), PER_PAGE)]
+    lst = ""
+    for pi, pg in enumerate(pages):
+        one, mon = "", ""
+        for tgt, up, pct, days, until, st, wrote in pg:
+            m = int(wrote.split(".")[0])
+            if m != mon:
+                one += ("</ul>" if mon else "") + f'<div class="mf-mon">2026년 {m}월</div><ul class="mf-rec">'
+                mon = m
+            n = n10(tgt, up, pct, days)
+            right = (f'{pts(n, st, tgt)}{status(st)}' if st != "run" else f'<span class="mf-rw">{until} 판정</span>')
+            one += (f'<li><a class="mf-ri" href="mock_myfc_open.html"><span class="mf-rd">{wrote.lstrip("0")}</span><span class="mf-rm">'
+                    f'<span class="mf-r1"><b>{esc(tgt)}</b><span class="mf-dir {"mf-up" if up else "mf-dn"}">{"+" if up else "−"}{pct}% 이상 {"상승" if up else "하락"}</span></span>'
+                    f'<span class="mf-r2" style="display:block;">{until}까지 ({MONTH[days]}개월) · 과거 기록 10번 중 {n}번</span></span>'
+                    f'<span class="mf-rs">{right}</span></a></li>')
+        lst += f'<div data-pg-pane="{pi + 1}"{"" if pi == 0 else " hidden"}>{one}</ul></div>'
+    arrow = lambda d, path: (f'<button type="button" class="mf-pa" data-pg-step="{d}" aria-label="{"이전" if d < 0 else "다음"} 쪽">'
+                             f'<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="{path}"/></svg></button>')
+    pager = ('<nav class="mf-pg" aria-label="쪽 번호">' + arrow(-1, "M10 3 5 8l5 5")
+             + "".join(f'<button type="button" class="mf-pn" data-pg="{k + 1}" aria-current="{"page" if k == 0 else "false"}">{k + 1}</button>' for k in range(len(pages)))
+             + arrow(1, "M6 3l5 5-5 5") + '</nav>') if len(pages) > 1 else ""
+    gr = (f'<span class="mf-gr is-big" data-href="mock_myfc_grade.html" role="link" tabindex="0"><span style="display:inline-flex;margin-right:4px;">'
+          f'{icon(g, 18)}</span>{GRADES[g]}</span>')
+    gauge = f'<div style="background:#fff;border:1px solid #E2E8F0;border-radius:10px;padding:10px 29px 18px;">{grade_gauge(g, score)}</div>'
+    card = cards.question_card("맞힌 전망은?", f"{len(done)}건 중 {hit}건", "neutral", "#111",
+                               [("row", "총 점수", f"{score}점", ""), (gauge, "html")], fold=False)
+    js = """<script>(function(){var P=1,N=document.querySelectorAll('[data-pg-pane]').length;
+function go(k){P=Math.max(1,Math.min(N,k));document.querySelectorAll('[data-pg-pane]').forEach(function(x){x.hidden=+x.dataset.pgPane!==P;});
+document.querySelectorAll('.mf-pn').forEach(function(b){b.setAttribute('aria-current',+b.dataset.pg===P?'page':'false');});
+document.querySelectorAll('.mf-pa').forEach(function(b){b.disabled=(+b.dataset.pgStep<0&&P===1)||(+b.dataset.pgStep>0&&P===N);});
+var t=document.querySelector('.mf-rec-top');if(t&&t.getBoundingClientRect().top<0)t.scrollIntoView({block:'start'});}
+document.querySelectorAll('.mf-pn').forEach(function(b){b.addEventListener('click',function(){go(+b.dataset.pg);});});
+document.querySelectorAll('.mf-pa').forEach(function(b){b.addEventListener('click',function(){go(P+(+b.dataset.pgStep));});});go(1);
+document.querySelectorAll('.mf-gr[data-href]').forEach(function(g){g.addEventListener('click',function(){location.href=g.dataset.href;});});})();</script>"""
+    body = (f'<div class="mf-me"><img src="{AV}{mc.ME_AVA}.webp" alt=""><b>{esc(ME)}</b>{gr}</div>'
+            + f'<div style="margin:16px 0 0;">{card}</div><div class="mf-rec-top"></div>' + lst + pager + js)
     frame("내 시나리오 기록", body, "내 기록", back="mock_myfc_list.html")
 
 
@@ -965,6 +1002,19 @@ def body_p(t, extra=""):
     return f'<p style="{dk.SEO_LEAD}padding-left:{dk.ALIGN_PX}px;{extra}">{t}</p>'
 
 
+def grade_gauge(g, score, nxt=10):
+    """다음 라벨까지 막대 — 라벨 설명 화면 · 내 시나리오 기록 같은 것(양 끝 = 지금 라벨 0점 · 다음 라벨 n점, 점 = 지금 점수)."""
+    gauge = cards.range_gauge(0, nxt, score / nxt * 100, 0, lambda v: f"{v}점", "", f"{GRADES[g + 1]}까지", f"현재 {score}점", f"{score}점",
+                              ends_text=(f"@@E0@@{GRADES[g]} 0점", f"{GRADES[g + 1]} {nxt}점@@E1@@"))
+    tag = lambda i, side: f'<span style="display:inline-flex;vertical-align:-4px;margin-{side}:4px;">{icon(i, 18)}</span>'
+    return bare_gauge(gauge).replace("@@E0@@", tag(g, "right")).replace("@@E1@@", tag(g + 1, "left"))
+
+
+def my_score():
+    """내 점수 = 맞힌 전망(작은 종목 제외)마다 10 − n."""
+    return sum(10 - n10(f[1], f[2], f[3], f[4]) for f in FC if f[0] == ME and f[6] == "hit" and f[1] not in SMALL)
+
+
 def grade_page():
     mine = [f for f in FC if f[0] == ME and f[6] == "hit" and f[1] not in SMALL]
     score = sum(10 - n10(f[1], f[2], f[3], f[4]) for f in mine)
@@ -987,11 +1037,8 @@ def grade_page():
     for i in range(8):
         ladder = ladder.replace(f"@@GI{i}@@", ladder_icon(i, 24))
     # 내 현재 상태 = 회색 질문 카드: 질문 앞 내 캐릭터(동그라미) · 답 = 라벨 아이콘 + 이름 · 펼친 쪽 = 다음 라벨까지 막대(cards.range_gauge, 양 끝 = 지금 라벨 · 다음 라벨)
-    gauge = cards.range_gauge(0, nxt, score / nxt * 100, 0, lambda v: f"{v}점", "", f"{GRADES[g + 1]}까지", f"현재 {score}점", f"{score}점",
-                              ends_text=(f"@@E0@@{GRADES[g]} 0점", f"{GRADES[g + 1]} {nxt}점@@E1@@"))
+    gauge = grade_gauge(g, score, nxt)
     bubble = cheer_bubble(f"{GRADES[g + 1]}까지 {V(f'{nxt - score}점')} 남았습니다.", f"{GRADES[g + 1]} 데뷔가 코앞입니다!")
-    tag = lambda i, side: f'<span style="display:inline-flex;vertical-align:-4px;margin-{side}:4px;">{icon(i, 18)}</span>'
-    gauge = bare_gauge(gauge).replace("@@E0@@", tag(g, "right")).replace("@@E1@@", tag(g + 1, "left"))
     # 11-30 사용자: `내 현재 상태는? 작가 지망생` 줄 지움 → 말풍선(카드 밖) + 막대만 든 카드(흰 바탕 · 연한 테두리 · 좌우 29). 6점 = 막대 위 점 · 말풍선
     me_card = bubble + f'<div style="margin:0 0 8px;background:#fff;border:1px solid #E2E8F0;border-radius:10px;padding:10px 29px 18px;">{gauge}</div>'
     # 전망을 한 번도 안 올린 회원 = 막대 카드 없이 하락이(작가 지망생 그림의 주인공) 말풍선만 — 목업에선 시안 상자로 같이 보임
