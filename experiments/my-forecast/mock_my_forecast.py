@@ -120,12 +120,12 @@ CSS = """<style>""" + GRADE_ICON_CSS + """
 .mf-when{margin:2px 0 0;font-family:var(--num);font-size:14px;line-height:20px;color:#6B7280;}
 .mf-past{position:relative;margin:8px 0 0;font-size:14px;line-height:20px;color:#333;}
 .mf-past b{font-family:var(--num);}
-.mf-conf{display:inline-flex;margin-left:6px;}
+.mf-conf{display:inline-flex;flex:none;}
 .mf-t b{display:inline-flex;align-items:center;}
 .mf-t b img{vertical-align:0 !important;}
 .mf-big{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 10px;margin:4px 0 0;}
 .mf-big .mf-dir{font-size:24px;line-height:32px;}
-.mf-exp{font-size:17px;line-height:32px;font-weight:700;color:#111;}
+.mf-exp{font-size:17px;line-height:32px;font-weight:700;color:#111;white-space:pre;}
 .mf-past-li{position:relative;}.mf-past-li b{font-family:var(--num);}
 .mf-facts em{width:12px;text-align:center;}
 .mf-big .mf-when{margin:0;}
@@ -144,10 +144,10 @@ CSS = """<style>""" + GRADE_ICON_CSS + """
 .mf-px{font-family:var(--num);font-size:15px;line-height:22px;font-weight:700;color:#111;}
 .mf-pc{font-family:var(--num);font-size:14px;line-height:22px;}
 .mf-pc i{font-style:normal;font-size:10px;margin-right:2px;vertical-align:1px;}
-.mf-full{flex:none;display:inline-flex;align-items:center;justify-content:center;width:32px;height:32px;margin:0 0 0 auto;padding:0;border:1px solid #E2E8F0;border-radius:6px;background:#fff;cursor:pointer;}   /* 그래프가 페이지 폭을 밀어내지 않게 */
+.mf-full{flex:none;display:inline-flex;align-items:center;justify-content:center;width:32px;height:32px;margin:0;padding:0;border:1px solid #E2E8F0;border-radius:6px;background:#fff;cursor:pointer;}   /* 그래프가 페이지 폭을 밀어내지 않게 */
 .mf-row{min-width:0;overflow:hidden;}
 .mf-h{margin:16px 0 0;font-size:14px;line-height:20px;font-weight:700;color:#6B7280;}
-.mf .mf-h + .mf-why{margin-top:4px;}
+.mf-body > .mf-why{margin-top:12px;}
 .mf-why.is-story{-webkit-line-clamp:3;color:#333;font-size:16px;line-height:26px;}
 .mf-fold{margin:12px 0 0;border-top:1px solid #E2E8F0;}
 .mf-fold summary{display:flex;align-items:center;justify-content:space-between;min-height:44px;padding:8px 0 0;list-style:none;cursor:pointer;font-size:15px;line-height:22px;font-weight:700;color:#111;}
@@ -160,7 +160,21 @@ CSS = """<style>""" + GRADE_ICON_CSS + """
 .mf-facts li span{flex:1;min-width:0;}
 .mf-facts em{flex:none;font-style:normal;font-size:12px;}.mf-facts em.is-up{color:#D93025;}.mf-facts em.is-dn{color:#1A73E8;}
 .mf-facts small{flex:none;font-family:var(--num);font-size:13px;color:#6B7280;}
-.mf-react{display:flex;gap:16px;margin:10px 0 0;padding:10px 0 0;border-top:1px solid #E2E8F0;}
+.mf-react{display:flex;align-items:center;gap:12px;margin:10px 0 0;padding:10px 0 0;border-top:1px solid #E2E8F0;}
+.mf-sides{display:flex;flex-direction:column;align-items:flex-start;min-width:0;}
+.mf-side-b{display:inline-flex;align-items:center;gap:5px;min-height:32px;margin:0;padding:4px 0;background:none;border:0;font:inherit;font-size:13px;line-height:20px;color:#333;cursor:pointer;text-align:left;-webkit-tap-highlight-color:transparent;}
+.mf-side-b i{font-style:normal;font-size:9px;line-height:1;}
+.mf-side-b span{font-family:var(--num);color:#6B7280;margin-left:1px;}
+.mf-side-b[aria-pressed="true"]{font-weight:700;color:#111;}
+.mf-side-b[aria-pressed="true"] span{color:#111;}
+.mf-lk{display:inline-flex;gap:16px;margin-left:auto;flex:none;}
+/* 12-02 밤: 목록 줄 = 접어 둠(이름 줄 · 자신감 · 종목 · `+5% 이상 상승이 예상됩니다`), 펼치면 날짜 · 그래프 · 시나리오 · 근거 · 버튼 */
+.mf-row.is-fold .mf-body,.mf-row.is-fold .mf-when{display:none;}
+.mf-tog{flex:none;display:inline-flex;margin:0 0 0 auto;padding:0;background:none;border:0;cursor:pointer;}
+.mf-tog > span{margin-left:0 !important;}
+.mf-row:not(.is-fold) .mf-tog svg{transform:rotate(180deg);}
+.mf-fsrow{display:flex;justify-content:flex-end;margin:8px 0 0;}
+.mf-fsrow + .mf-chart{margin-top:8px;}
 .mf-lab{margin:8px 0 0;}
 .mf-why{margin:8px 0 0;font-size:15px;line-height:23px;color:#6B7280;display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden;}
 .mf-why.is-full{display:block;-webkit-line-clamp:unset;color:#333;font-size:16px;line-height:26px;}
@@ -373,13 +387,14 @@ def label(n, st, rare=0, common=0):
     return ""
 
 
-def title_line(f):
-    """12-02 사용자: 대상 줄(로고 + 이름) → 줄 바꿔 `+5% 이상 상승` 24px · 그 오른쪽에 `12.30까지 (1개월)`."""
+def title_line(f, fold=False):
+    """12-02 사용자: 대상 줄(로고 + 이름 + 현재가 · 등락) → 줄 바꿔 `+5%` 만 24px · `이상 상승이 예상됩니다` 는 17px 한 글꼴 · 그 오른쪽에 `12.30까지 (1개월)`.
+    12-02 밤: 목록 줄은 접어 둠 — 이름 줄 오른쪽 = 접기 버튼(펼치면 지금 모양)."""
     _, tgt, up, pct, days, until, _, _ = f
     lg = dk.ticker_logo(SYMS[tgt], 22) if tgt in SYMS else ""
-    full = (f'<button type="button" class="mf-full" data-mf-full aria-label="{esc(tgt)} 그래프 전체 화면">{FS_ICON}</button>' if bars_of(tgt) else "")
-    return (f'<div class="mf-t"><b>{lg}{esc(tgt)}</b>{price_tag(tgt)}{full}</div>'
-            f'<div class="mf-big"><span><span class="mf-dir {"mf-up" if up else "mf-dn"}">{"+" if up else "−"}{pct}% 이상 {"상승" if up else "하락"}</span><span class="mf-exp">이 예상됩니다</span></span>'
+    tog = (f'<button type="button" class="mf-tog" data-mf-tog aria-expanded="false" aria-label="{esc(tgt)} 전망 펼치기">{dk.fold_btn()}</button>' if fold else "")
+    return (f'<div class="mf-t"><b>{lg}{esc(tgt)}</b>{price_tag(tgt)}{tog}</div>'
+            f'<div class="mf-big"><span><span class="mf-dir {"mf-up" if up else "mf-dn"}">{"+" if up else "−"}{pct}%</span><span class="mf-exp"> 이상 {"상승" if up else "하락"}이 예상됩니다</span></span>'
             f'<span class="mf-when">{until}까지 ({MONTH[days]}개월)</span></div>')
 
 
@@ -387,9 +402,9 @@ def row(f, i, tag="li", full=False, rare=0, common=0, link=True, small=0):
     name, tgt, up, pct, days, until, st, why = f
     n = n10(tgt, up, pct, days)
     href = ' data-href="mock_myfc_open.html"' if link else ""
-    return (f'<{tag} class="mf-row"{href} data-kind="{KIND_OF[tgt]}">'
-            f'<div class="mf-who">{who(name)}<span class="mf-st">{pts(n, st, tgt)}{small_mark(tgt, small) if small == 1 else ""}{status(st)}{conf_line(f) if link or full else ""}</span></div>'
-            + title_line(f)
+    return (f'<{tag} class="mf-row{" is-fold" if link else ""}"{href} data-kind="{KIND_OF[tgt]}">'
+            f'<div class="mf-who">{who(name)}{conf_line(f) if link or full else ""}<span class="mf-st">{pts(n, st, tgt)}{small_mark(tgt, small) if small == 1 else ""}{status(st)}</span></div>'
+            + title_line(f, fold=link)
             + ("" if link or full else f'<div class="mf-past">과거 기록 <b>10번 중 {n}번</b>{dk.tip(past_tip(f, n))}</div>')
             + label(n, st, rare, common)
             + (body_parts(f, full) if link or full else f'<div class="mf-why">{esc(why)}</div>')
@@ -523,7 +538,7 @@ def price_tag(tgt):
     px = f"{c:,.0f}원" if kr else f"${c:,.2f}"
     cls = "mf-up" if r > 0 else "mf-dn" if r < 0 else ""
     tri = "▲" if r > 0 else "▼" if r < 0 else ""
-    return f'<span class="mf-px">{px}</span><span class="mf-pc {cls}"><i>{tri}</i>{abs(r):.2f}%</span>'
+    return f'<span class="mf-px {cls}">{px}</span><span class="mf-pc {cls}"><i>{tri}</i>{abs(r):.2f}%</span>'
 
 
 FS_ICON = ('<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="#111" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'
@@ -535,7 +550,7 @@ var UP='#d93025',DN='#1a73e8',SLOT=4,BW=3,AX=16,H=164;
 function fmt(x,d){return x.toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d});}
 var ALL=[];
 [].forEach.call(document.querySelectorAll('[data-mfc]'),function(box){
- var D=JSON.parse(box.getAttribute('data-mfc')),src=D.b,pl=box.querySelector('.mfc-plot'),lab=box.querySelector('.mfc-p'),pan=0,sel=-1,n=0,off=0,v=[];
+ var D=JSON.parse(box.getAttribute('data-mfc')),src=D.b,pl=box.querySelector('.mfc-plot'),lab=box.querySelector('.mfc-p'),pan=0,sel=-1,pin=false,n=0,off=0,v=[];
  function price(b){return (D.dec?'$':'')+fmt(b[4],D.dec)+(D.dec?'':'원');}
  function draw(){var w=pl.clientWidth;if(!w)return;var h=H-AX;n=Math.min(Math.floor(w/SLOT),src.length);var mx=src.length-n;pan=Math.max(0,Math.min(pan,mx));off=src.length-n-pan;v=src.slice(off,off+n);
   var lo=Infinity,hi=-Infinity;v.forEach(function(b){if(b[3]<lo)lo=b[3];if(b[2]>hi)hi=b[2];});var rg=hi-lo||1;
@@ -548,15 +563,15 @@ var ALL=[];
   var wu='',wd='',wf='',bu='',bd='';v.forEach(function(b,i){var x=Math.round(X(i))+.5,t1='M'+x+' '+Y(b[2])+'V'+Y(b[3]),y1=Y(Math.max(b[1],b[4])),y2=Y(Math.min(b[1],b[4]));if(y2-y1<1)y2=y1+1;var r='M'+(x-BW/2)+' '+y1+'h'+BW+'V'+y2+'h-'+BW+'z';
    if(b[4]>b[1]){wu+=t1;bu+=r;}else if(b[4]<b[1]){wd+=t1;bd+=r;}else wf+=t1+'M'+(x-BW/2)+' '+(y1+.5)+'h'+BW;});
   o+='<path d="'+wu+'" stroke="'+UP+'" stroke-width="1"/><path d="'+wd+'" stroke="'+DN+'" stroke-width="1"/><path d="'+wf+'" stroke="#9CA3AF" stroke-width="1"/><path d="'+bu+'" fill="'+UP+'"/><path d="'+bd+'" fill="'+DN+'"/>';
-  if(sel>=0&&sel<n)o+='<path d="M'+(Math.round(X(sel))+.5)+' 0V'+h+'" stroke="#111" stroke-width="1"/>';
+  var k=sel>=0?sel:(pin?n-1:-1);if(k>=0&&k<n)o+='<path d="M'+(Math.round(X(k))+.5)+' 0V'+h+'" stroke="#111" stroke-width="1"/>';
   pl.innerHTML='<svg viewBox="0 0 '+w+' '+H+'" width="'+w+'" height="'+H+'" aria-hidden="true" style="display:block;">'+o+'</svg>';}
  function show(b){if(!b){lab.hidden=true;return;}lab.textContent=price(b);lab.hidden=false;}
  var DR=null;
  box.addEventListener('pointerdown',function(e){DR={x:e.clientX,p:pan,mv:false};try{box.setPointerCapture(e.pointerId);}catch(_){}});
- box.addEventListener('pointermove',function(e){if(!DR)return;var dx=e.clientX-DR.x;if(!DR.mv&&Math.abs(dx)<6)return;DR.mv=true;sel=-1;pan=DR.p+Math.round(dx/SLOT);draw();show(v[n-1]);});
- function up(e){if(!DR)return;if(!DR.mv){var r=pl.getBoundingClientRect(),i=Math.floor((e.clientX-r.left)/SLOT);if(i>=0&&i<n){sel=sel===i?-1:i;draw();show(sel>=0?v[sel]:null);}}else{clearTimeout(box.t);box.t=setTimeout(function(){if(sel<0)show(null);},1500);}DR=null;}
+ box.addEventListener('pointermove',function(e){if(!DR)return;var dx=e.clientX-DR.x;if(!DR.mv&&Math.abs(dx)<6)return;DR.mv=true;sel=-1;pin=true;pan=DR.p+Math.round(dx/SLOT);draw();show(v[n-1]);});
+ function up(e){if(!DR)return;if(!DR.mv){var r=pl.getBoundingClientRect(),i=Math.floor((e.clientX-r.left)/SLOT);if(i>=0&&i<n){sel=sel===i?-1:i;draw();show(sel>=0?v[sel]:null);}}else{clearTimeout(box.t);box.t=setTimeout(function(){if(sel<0){pin=false;draw();show(null);}},1500);}DR=null;}
  box.addEventListener('pointerup',up);box.addEventListener('pointercancel',function(){DR=null;});
- box.__clear=function(){if(sel>=0){sel=-1;draw();show(null);}};box.__draw=draw;ALL.push(box);draw();
+ box.__clear=function(){if(sel>=0||pin){sel=-1;pin=false;draw();show(null);}};box.__draw=draw;ALL.push(box);draw();
  /* 전체 화면 = 종목 페이지 봉차트(candle_chart.js) — 처음 누를 때 화면 밖 칸에 만들어 두고 연다 */
  var row=box.closest('.mf-row'),fb=row&&row.querySelector('[data-mf-full]'),hold=null;
  if(fb)fb.addEventListener('click',function(ev){ev.stopPropagation();if(!hold){hold=document.createElement('div');hold.style.cssText='position:absolute;left:-9999px;top:0;width:360px;height:0;overflow:hidden;';hold.setAttribute('aria-hidden','true');
@@ -577,10 +592,23 @@ def body_parts(f, full=False):
     li += f'<li class="mf-past-li"><em>·</em><span>과거 기록 <b>10번 중 {n}번</b>{dk.tip(past_tip(f, n))}</span></li>'   # 12-02: 과거 기록 = 근거 안 맨 아래 줄
     why_box = (f'<details class="mf-fold" data-acc="1"{" open" if full else ""}><summary><span>시나리오 근거</span>{dk.fold_btn()}</summary>'
                f'<ul class="mf-facts">{li}</ul></details>')
-    return (chart(tgt)
-            + f'<div class="mf-h">시나리오</div><div class="mf-why{" is-full" if full else " is-story"}">{esc(why)}</div>'
+    fs_btn = (f'<div class="mf-fsrow"><button type="button" class="mf-full" data-mf-full aria-label="{esc(tgt)} 그래프 전체 화면">{FS_ICON}</button></div>' if bars_of(tgt) else "")
+    return ('<div class="mf-body">' + fs_btn + chart(tgt)
+            + f'<div class="mf-why{" is-full" if full else " is-story"}">{esc(why)}</div>'
             + why_box
-            + f'<div class="mf-react comments">{mc.reacts(name + tgt + str(pct), True)}</div>')
+            + f'<div class="mf-react comments">{sides(name + tgt, up)}<span class="mf-lk">{mc.reacts(name + tgt + str(pct), True)}</span></div></div>')
+
+
+def sides(seed, up):
+    """12-02 밤 사용자: 왼쪽 = 생각 버튼 둘(글쓴이와 같은 쪽 `저도 ○○이라고 생각해요` 먼저 · 다른 쪽 `저는 ○○이라고 생각해요`), 오른쪽 = 좋아요 · 싫어요.
+    엄지 그림은 좋아요 · 싫어요와 겹치므로 생각 버튼은 ▲상승 · ▼하락 삼각형(지표 신호 용어)."""
+    h = sum(ord(ch) * (i + 1) for i, ch in enumerate(seed))
+    same, other = 3 + h % 17, h % 6
+    def b(d, word, k):
+        tri = f'<i class="{"mf-up" if d else "mf-dn"}">{"▲" if d else "▼"}</i>'
+        return (f'<button class="mf-side-b" type="button" data-side="{"up" if d else "dn"}" aria-pressed="false">{tri}'
+                f'{word} {"상승" if d else "하락"}이라고 생각해요<span>{k}</span></button>')
+    return f'<div class="mf-sides">{b(up, "저도", same)}{b(not up, "저는", other)}</div>'
 
 
 def mini(f):
@@ -596,6 +624,11 @@ def mini(f):
 REACT_JS = """<script>document.querySelectorAll('.mf-react [data-react]').forEach(function(b){b.addEventListener('click',function(){var on=!b.classList.contains('is-on'),n=b.querySelector('span');
 b.parentNode.querySelectorAll('[data-react]').forEach(function(x){if(x.classList.contains('is-on')){x.classList.remove('is-on');var k=x.querySelector('span');k.textContent=+k.textContent-1;}});
 if(on){b.classList.add('is-on');n.textContent=+n.textContent+1;b.classList.remove('is-pop');void b.offsetWidth;b.classList.add('is-pop');setTimeout(function(){b.classList.remove('is-pop');},600);}});});</script>"""
+FOLD_JS = """<script>document.querySelectorAll('[data-mf-tog]').forEach(function(b){b.addEventListener('click',function(e){e.stopPropagation();var r=b.closest('.mf-row'),op=r.classList.toggle('is-fold')===false;
+b.setAttribute('aria-expanded',op);b.setAttribute('aria-label',b.getAttribute('aria-label').replace(op?'펼치기':'접기',op?'접기':'펼치기'));window.dispatchEvent(new Event('resize'));});});
+document.querySelectorAll('.mf-sides').forEach(function(g){var bs=g.querySelectorAll('.mf-side-b');bs.forEach(function(b){b.addEventListener('click',function(e){e.stopPropagation();var on=b.getAttribute('aria-pressed')!=='true';
+bs.forEach(function(x){if(x.getAttribute('aria-pressed')==='true'){x.setAttribute('aria-pressed','false');var k=x.querySelector('span');k.textContent=+k.textContent-1;}});
+if(on){b.setAttribute('aria-pressed','true');var n=b.querySelector('span');n.textContent=+n.textContent+1;}});});});</script>"""
 ROW_JS = """<script>document.querySelectorAll('.mf-row[data-href],.mf-steps[data-href]').forEach(function(r){r.addEventListener('click',function(e){if(e.target.closest('a,[data-tip],button,summary,details,[data-candle],[data-mfc]'))return;location.href=r.dataset.href;});});</script>"""
 
 
@@ -687,7 +720,7 @@ def list_page():
             f'{alt_lab}</div>'
             '<div class="mf-alt"><h3>시안 ② 메뉴용 짧은 이름</h3><p>하단 메뉴 한 칸 폭에 넣어 본 모습 — 자리(하단 메뉴 · 전체 메뉴)는 정하지 않았고 칸 폭만 견줌.</p>'
             f'{alt_menu}</div>'
-            + TAB_JS + REACT_JS + candle_chart.SCRIPT + MFC_JS)
+            + TAB_JS + REACT_JS + FOLD_JS + candle_chart.SCRIPT + MFC_JS)
     frame("내가 생각한 전망 시나리오", body, "모아 보기")
 
 
@@ -724,7 +757,7 @@ def open_page():
     body = (f'<ul class="mf-list">{row(me, 0, full=True, link=False)}</ul>'
             f'<div class="mf-sec"><h2>{esc(me[1])}의 다른 전망</h2>'
             f'<div class="mf-alt" style="margin-top:0;"><h3>시안 ③ `같은 대상의 다른 전망` 영역 모양</h3><p>같은 대상에 올라온 다른 전망 네 건을 세 모양으로. 건수는 제목 옆에 작게만.</p>{alts}</div></div>'
-            + STAB_JS + REACT_JS + candle_chart.SCRIPT + MFC_JS + MFC_JS)
+            + STAB_JS + REACT_JS + FOLD_JS + candle_chart.SCRIPT + MFC_JS)
     frame("내가 생각한 전망 시나리오", body, "전망을 연 화면", back="mock_myfc_list.html", cmts=FC_CMTS)   # 12-02: 줄을 누르면 이 화면 · 댓글 달기
 
 

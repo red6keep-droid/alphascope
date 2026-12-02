@@ -2599,12 +2599,12 @@ body, body * { word-break: normal !important; overflow-wrap: break-word !importa
 .mf-when{margin:2px 0 0;font-family:var(--num);font-size:14px;line-height:20px;color:#6B7280;}
 .mf-past{position:relative;margin:8px 0 0;font-size:14px;line-height:20px;color:#333;}
 .mf-past b{font-family:var(--num);}
-.mf-conf{display:inline-flex;margin-left:6px;}
+.mf-conf{display:inline-flex;flex:none;}
 .mf-t b{display:inline-flex;align-items:center;}
 .mf-t b img{vertical-align:0 !important;}
 .mf-big{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 10px;margin:4px 0 0;}
 .mf-big .mf-dir{font-size:24px;line-height:32px;}
-.mf-exp{font-size:17px;line-height:32px;font-weight:700;color:#111;}
+.mf-exp{font-size:17px;line-height:32px;font-weight:700;color:#111;white-space:pre;}
 .mf-past-li{position:relative;}.mf-past-li b{font-family:var(--num);}
 .mf-facts em{width:12px;text-align:center;}
 .mf-big .mf-when{margin:0;}
@@ -2623,10 +2623,10 @@ body, body * { word-break: normal !important; overflow-wrap: break-word !importa
 .mf-px{font-family:var(--num);font-size:15px;line-height:22px;font-weight:700;color:#111;}
 .mf-pc{font-family:var(--num);font-size:14px;line-height:22px;}
 .mf-pc i{font-style:normal;font-size:10px;margin-right:2px;vertical-align:1px;}
-.mf-full{flex:none;display:inline-flex;align-items:center;justify-content:center;width:32px;height:32px;margin:0 0 0 auto;padding:0;border:1px solid #E2E8F0;border-radius:6px;background:#fff;cursor:pointer;}   /* 그래프가 페이지 폭을 밀어내지 않게 */
+.mf-full{flex:none;display:inline-flex;align-items:center;justify-content:center;width:32px;height:32px;margin:0;padding:0;border:1px solid #E2E8F0;border-radius:6px;background:#fff;cursor:pointer;}   /* 그래프가 페이지 폭을 밀어내지 않게 */
 .mf-row{min-width:0;overflow:hidden;}
 .mf-h{margin:16px 0 0;font-size:14px;line-height:20px;font-weight:700;color:#6B7280;}
-.mf .mf-h + .mf-why{margin-top:4px;}
+.mf-body > .mf-why{margin-top:12px;}
 .mf-why.is-story{-webkit-line-clamp:3;color:#333;font-size:16px;line-height:26px;}
 .mf-fold{margin:12px 0 0;border-top:1px solid #E2E8F0;}
 .mf-fold summary{display:flex;align-items:center;justify-content:space-between;min-height:44px;padding:8px 0 0;list-style:none;cursor:pointer;font-size:15px;line-height:22px;font-weight:700;color:#111;}
@@ -2639,7 +2639,21 @@ body, body * { word-break: normal !important; overflow-wrap: break-word !importa
 .mf-facts li span{flex:1;min-width:0;}
 .mf-facts em{flex:none;font-style:normal;font-size:12px;}.mf-facts em.is-up{color:#D93025;}.mf-facts em.is-dn{color:#1A73E8;}
 .mf-facts small{flex:none;font-family:var(--num);font-size:13px;color:#6B7280;}
-.mf-react{display:flex;gap:16px;margin:10px 0 0;padding:10px 0 0;border-top:1px solid #E2E8F0;}
+.mf-react{display:flex;align-items:center;gap:12px;margin:10px 0 0;padding:10px 0 0;border-top:1px solid #E2E8F0;}
+.mf-sides{display:flex;flex-direction:column;align-items:flex-start;min-width:0;}
+.mf-side-b{display:inline-flex;align-items:center;gap:5px;min-height:32px;margin:0;padding:4px 0;background:none;border:0;font:inherit;font-size:13px;line-height:20px;color:#333;cursor:pointer;text-align:left;-webkit-tap-highlight-color:transparent;}
+.mf-side-b i{font-style:normal;font-size:9px;line-height:1;}
+.mf-side-b span{font-family:var(--num);color:#6B7280;margin-left:1px;}
+.mf-side-b[aria-pressed="true"]{font-weight:700;color:#111;}
+.mf-side-b[aria-pressed="true"] span{color:#111;}
+.mf-lk{display:inline-flex;gap:16px;margin-left:auto;flex:none;}
+/* 12-02 밤: 목록 줄 = 접어 둠(이름 줄 · 자신감 · 종목 · `+5% 이상 상승이 예상됩니다`), 펼치면 날짜 · 그래프 · 시나리오 · 근거 · 버튼 */
+.mf-row.is-fold .mf-body,.mf-row.is-fold .mf-when{display:none;}
+.mf-tog{flex:none;display:inline-flex;margin:0 0 0 auto;padding:0;background:none;border:0;cursor:pointer;}
+.mf-tog > span{margin-left:0 !important;}
+.mf-row:not(.is-fold) .mf-tog svg{transform:rotate(180deg);}
+.mf-fsrow{display:flex;justify-content:flex-end;margin:8px 0 0;}
+.mf-fsrow + .mf-chart{margin-top:8px;}
 .mf-lab{margin:8px 0 0;}
 .mf-why{margin:8px 0 0;font-size:15px;line-height:23px;color:#6B7280;display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden;}
 .mf-why.is-full{display:block;-webkit-line-clamp:unset;color:#333;font-size:16px;line-height:26px;}
