@@ -3,6 +3,7 @@ name: Banner Workers AI Test
 # 시황 배너 시험 (2026-11-17) — Cloudflare Workers AI 로 그려 artifact 로만 남긴다.
 # 블로그 · gh-pages · 상태 브랜치에 쓰지 않는다. 수동 실행만(스케줄 없음).
 #   mode=compare : 목업 6장면을 모델별로 (banner_cf.py) — 모델당 6장, 최대 3모델
+#   mode=scene   : 전장 이야기 장면 시험(experiments/war-map/scene_test.py) — 캐릭터 참고 그림 + FLUX.2, klein-4b 한 장 약 75 뉴런 · klein-9b 약 1,500
 #   mode=banner  : 운영 모듈(banner.py)로 그날 묶음 파일 배너 1장 (Lucid Origin → FLUX schnell → HF → 기본 배너)
 # 필요한 비밀 값: OPS_CF_ACCOUNT_ID(있음) · CF_AI_TOKEN(Workers AI 권한만) · HF_TOKEN(있음, 예비).
 # 한도: Workers AI 하루 1만 뉴런.
@@ -11,15 +12,20 @@ on:
   workflow_dispatch:
     inputs:
       mode:
-        description: 'compare = 모델 비교 · banner = 운영 모듈 1장'
+        description: 'compare = 모델 비교 · banner = 운영 모듈 1장 · scene = 전장 장면 시험'
         type: choice
-        options: [banner, compare]
+        options: [banner, compare, scene]
         default: banner
       models:
         description: '(compare) 모델 (쉼표): flux-1-schnell, lucid-origin, phoenix-1.0'
         type: string
         required: false
         default: 'flux-1-schnell,lucid-origin'
+      scene_models:
+        description: '(scene) 모델 (쉼표): klein-4b, klein-9b, dev'
+        type: string
+        required: false
+        default: 'klein-4b,klein-9b'
       briefing:
         description: '(banner) 묶음 파일 이름 (비우면 오늘 KST am)'
         type: string
@@ -65,6 +71,21 @@ jobs:
             --briefing "https://raw.githubusercontent.com/${{ github.repository }}/gh-pages/briefing/$NAME" \
             --column experiments/market-commentary/static/sample_column.json \
             --out experiments/market-commentary/output/banner-cf
+      - name: Draw scenes (war-map test)
+        if: inputs.mode == 'scene'
+        env:
+          CF_ACCOUNT_ID: ${{ secrets.OPS_CF_ACCOUNT_ID }}
+          CF_AI_TOKEN: ${{ secrets.CF_AI_TOKEN }}
+          MODELS: ${{ inputs.scene_models }}
+        run: python experiments/war-map/scene_test.py --models "$MODELS" --seeds 2
+      - name: Upload scenes
+        if: always() && inputs.mode == 'scene'
+        uses: actions/upload-artifact@v4
+        with:
+          name: scene-test
+          path: experiments/war-map/output/scene-test/
+          retention-days: 14
+          if-no-files-found: warn
       - name: Upload banners
         if: always()
         uses: actions/upload-artifact@v4
