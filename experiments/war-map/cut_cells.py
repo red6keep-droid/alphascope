@@ -17,7 +17,8 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 SRC = os.path.join(HERE, "cells", "src")
 OUT = os.path.join(HERE, "cells")
 SIZE = 360
-GAP = {"up": 12, "down": 40, "mid": 40}   # 칸 사이 빈 열 — 상승이는 붙은 칸이 있고, 하락이는 효과선이 몸에서 떨어져 있음
+GAP = {"up": 12, "down": 40, "mid": 40, "duo": 60}   # 칸 사이 빈 열 — 상승이는 붙은 칸이 있고, 하락이는 효과선이 몸에서 떨어져 있음
+WIDE = {"duo": 2}   # 둘이 함께는 폭이 넓어 캔버스를 가로로 두 배
 
 SHEETS = {
     "up": ["up_flag", "up_hurray", "up_go", "up_tiptoe", "up_jump",
@@ -29,6 +30,7 @@ SHEETS = {
     "mid": ["mid_pointer", "mid_scope", "mid_ledger", "mid_think",
             "mid_chalk", "mid_radio", "mid_map", "mid_nod",
             "mid_sigh", "mid_clap", "mid_halt", "mid_lamp"],
+    "duo": ["duo_carry", "duo_five", "duo_rest"],
 }
 
 
@@ -65,18 +67,20 @@ def cut(key, names):
     for name, box in zip(names, boxes):
         t = src.crop(box)
         t = t.crop(t.getbbox())
-        scale = min(1.0, (SIZE - 16) / max(t.size))
+        w = SIZE * WIDE.get(key, 1)
+        scale = min(1.0, (w - 16) / t.width, (SIZE - 16) / t.height)
         if scale < 1:
             t = t.resize((round(t.width * scale), round(t.height * scale)), Image.LANCZOS)
-        canvas = Image.new("RGBA", (SIZE, SIZE), (0, 0, 0, 0))
-        canvas.alpha_composite(t, ((SIZE - t.width) // 2, SIZE - t.height - 4))
+        canvas = Image.new("RGBA", (w, SIZE), (0, 0, 0, 0))
+        canvas.alpha_composite(t, ((w - t.width) // 2, SIZE - t.height - 4))
         canvas.save(os.path.join(OUT, f"{name}.webp"), lossless=True)
         tiles.append((name, canvas))
-    cols = 4 if key == "mid" else 5
-    sheet = Image.new("RGBA", (cols * SIZE, -(-len(tiles) // cols) * (SIZE + 24)), (235, 228, 205, 255))
+    cols = 4 if key == "mid" else 3 if key == "duo" else 5
+    cw = SIZE * WIDE.get(key, 1)
+    sheet = Image.new("RGBA", (cols * cw, -(-len(tiles) // cols) * (SIZE + 24)), (235, 228, 205, 255))
     d = ImageDraw.Draw(sheet)
     for i, (name, t) in enumerate(tiles):
-        x, y = i % cols * SIZE, i // cols * (SIZE + 24)
+        x, y = i % cols * cw, i // cols * (SIZE + 24)
         sheet.alpha_composite(t, (x, y))
         d.text((x + 8, y + SIZE + 4), name, fill=(60, 60, 60, 255))
     sheet.convert("RGB").save(os.path.join(OUT, f"_check_{key}.png"))
