@@ -5,22 +5,27 @@
 - 원본: cells/src/sheet_<캐릭터>.png (사용자가 뽑은 시트, 배경은 이미 투명)
 - 시트를 줄 → 칸으로 나눔(빈 열 · 빈 행 기준). 칸 순서 = 프롬프트 표 순서(비공개 전장-삽화-프롬프트.md)
 - 몸통 알파가 253 근처로 살짝 비쳐서 245 이상은 255로 올림
+- 배경 제거 때 남은 흐린 잡티(알파 40 미만 · 5px 안 되는 점)를 지움 — 효과선 · 땀방울은 남음
 - 출력: cells/<이름>.webp (무손실, 그림만 남게 잘라 정사각 캔버스 가운데 · 아래 맞춤) + cells/_check_<캐릭터>.png(이름 붙여 한눈에 보기)
 """
 import os
 
 import numpy as np
-from PIL import Image, ImageDraw
+from PIL import Image, ImageDraw, ImageFilter
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 SRC = os.path.join(HERE, "cells", "src")
 OUT = os.path.join(HERE, "cells")
 SIZE = 360
+GAP = {"up": 12, "down": 40}   # 칸 사이 빈 열 — 상승이는 붙은 칸이 있고, 하락이는 효과선이 몸에서 떨어져 있음
 
 SHEETS = {
     "up": ["up_flag", "up_hurray", "up_go", "up_tiptoe", "up_jump",
            "up_sweat", "up_sit", "up_head", "up_pant", "up_listen",
            "up_tilt", "up_bandage", "up_doze", "up_lookback"],
+    "down": ["down_arms", "down_walk", "down_pack", "down_nod", "down_shrug",
+             "down_tea", "down_point", "down_stop", "down_grumpy", "down_smile",
+             "down_wide", "down_box", "down_wave", "down_sky"],
 }
 
 
@@ -42,10 +47,13 @@ def cut(key, names):
     im = Image.open(os.path.join(SRC, f"sheet_{key}.png")).convert("RGBA")
     a = np.array(im)
     a[..., 3] = np.where(a[..., 3] >= 245, 255, a[..., 3])
+    m = Image.fromarray(((a[..., 3] >= 40) * 255).astype(np.uint8))
+    keep = m.filter(ImageFilter.MinFilter(5)).filter(ImageFilter.MaxFilter(5)).filter(ImageFilter.MaxFilter(5))
+    a[..., 3] = np.where(np.array(keep) > 0, a[..., 3], 0)
     on = a[..., 3] > 40
     boxes = []
     for r0, r1 in runs(on.any(1), 15):
-        for c0, c1 in runs(on[r0:r1 + 1].any(0), 12):
+        for c0, c1 in runs(on[r0:r1 + 1].any(0), GAP.get(key, 12)):
             boxes.append((c0, r0, c1 + 1, r1 + 1))
     if len(boxes) != len(names):
         raise SystemExit(f"{key}: 칸 {len(boxes)}개 · 이름 {len(names)}개 — 시트를 확인")
