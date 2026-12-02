@@ -101,6 +101,42 @@ V3_TAIL = (" Use each character exactly as drawn in its reference image, same sh
            "reference image, not 3D render. Cinematic composition, wide 16:9. No text, no letters, no numbers, no speech bubbles.")
 
 
+# 4차 시험(12-02 밤): 장면 글을 원하는 모습으로 고침 — 붓 칠 2D 화풍, 두 다리 두 발, 소품은 하나(개수 · 손 위치),
+# 다친 · 지친 말 없음. 같은 장면 넷을 첨부만 바꿔 비교한다.
+#   v4a = 옛 기준 그림(ref_*_v1) · v4b = 사용자가 뽑은 2D 기준 그림(ref_*) · v4c = 큰 모델(klein-9b) 한 장, v4b 첫 장면
+V4 = [   # (이름, 캐릭터 첨부, 화풍 그림, 장면 글)
+    ("down-dusk", ["down"], "sty_sunset",
+     "The character from image 0 sits on a wooden crate at dusk with both feet resting on the ground, holding one warm "
+     "mug of tea in both hands in front of its chest, looking calmly at a flat green tent lying on the grass in front of it. "
+     "Far behind, a brick factory with two chimneys sends a thin line of smoke into an orange evening sky. "
+     "Warm low sunlight from the left, long soft shadows."),
+    ("up-dawn", ["up"], "sty_day",
+     "The character from image 0 runs joyfully up a grassy hill at sunrise on its two legs, holding one small red flag "
+     "high in its right hand while its left arm swings at its side. In the valley behind, a brick factory with two "
+     "chimneys puffs white smoke into a bright golden morning sky. Low camera angle, warm backlight."),
+    ("mid-moon", ["mid"], "sty_moon",
+     "The character from image 0 walks slowly on its two orange feet along a winding path on a moonlit hill at night, "
+     "holding one small glowing oil lantern in its right wing, looking thoughtfully at the far horizon. Bright full moon, "
+     "soft blue moonlight, warm lantern glow on the character."),
+    ("down-up-river", ["down", "up"], "sty_river",
+     "By a river at sunset, the character from image 0 sits calmly on the grassy bank with both feet on the grass, looking "
+     "at the water. A little behind, the character from image 1 stands on its two legs with its arms relaxed at its sides, "
+     "smiling softly at the orange sky. Neither holds anything. Golden reflections on the river, reeds swaying."),
+]
+V4_TAIL = (" Each character keeps exactly the shape, colors, face and outfit of its reference image. "
+           "The whole picture is a 2D watercolor and gouache storybook painting in the colors and light of the last "
+           "reference image: shapes are separated only by color and soft shading, every surface is painted with flat "
+           "areas and visible brush strokes, matte like paper. Cinematic composition, wide 16:9. "
+           "No text, no letters, no numbers, no speech bubbles.")
+
+
+def v4_jobs(which):
+    suffix = "_v1" if which == "v4a" else ""
+    rows = V4[:1] if which == "v4c" else V4
+    return [(key, [f"src/ref_{c}{suffix}.png" for c in chars] + [f"src/{sty}.png"], text)
+            for key, chars, sty, text in rows]
+
+
 def ref_bytes(name):
     im = Image.open(os.path.join(CELLS, name)).convert("RGBA")
     im = im.crop(im.getbbox())
@@ -132,20 +168,24 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--models", default="klein-4b,klein-9b")
     ap.add_argument("--seeds", type=int, default=2)
-    ap.add_argument("--set", default="v1", choices=["v1", "v2", "v3"])
+    ap.add_argument("--set", default="v1", choices=["v1", "v2", "v3", "v4a", "v4b", "v4c"])
     a = ap.parse_args()
     account, token = os.environ.get("CF_ACCOUNT_ID", "").strip(), os.environ.get("CF_AI_TOKEN", "").strip()
     if not account or not token:
         sys.exit("CF_ACCOUNT_ID · CF_AI_TOKEN 이 없습니다 (GitHub Secrets).")
     log = []
-    if a.set in ("v2", "v3"):   # klein-4b 만, 장면 넷 × 씨앗 셋 = 12장 (약 1,000 뉴런)
-        model_id, extra, _ = MODELS["klein-4b"]
-        scenes, tail = (V2, V2_TAIL) if a.set == "v2" else (V3, V3_TAIL)
+    if a.set != "v1":   # v2 · v3 = klein-4b 장면 넷 × 씨앗 셋(약 900) · v4a · v4b = 넷 × 둘(약 600) · v4c = klein-9b 한 장(약 1,500)
+        model_id, extra, _ = MODELS["klein-9b" if a.set == "v4c" else "klein-4b"]
+        if a.set.startswith("v4"):
+            scenes, tail, seeds = v4_jobs(a.set), V4_TAIL, (1 if a.set == "v4c" else min(a.seeds, 2))
+        else:
+            scenes, tail = (V2, V2_TAIL) if a.set == "v2" else (V3, V3_TAIL)
+            seeds = min(a.seeds, 3)
         out = os.path.join(OUT, a.set)
         os.makedirs(out, exist_ok=True)
         for key, files, text in scenes:
             refs = [ref_bytes(n) for n in files]
-            for seed in range(1, min(a.seeds, 3) + 1):
+            for seed in range(1, seeds + 1):
                 t = time.time()
                 row = {"set": a.set, "scene": key, "seed": seed}
                 try:

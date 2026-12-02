@@ -22,10 +22,10 @@ on:
         required: false
         default: 'flux-1-schnell,lucid-origin'
       scene_set:
-        description: '(scene) v1 = 첫 시험 · v2 = 주인공 하나 · v3 = 환경별 화풍 그림'
+        description: '(scene) v4b = 2D 기준 그림 · v4a = 옛 기준 그림 · v4c = klein-9b 한 장 · v3 = 환경별 화풍 · v2 · v1'
         type: choice
-        options: [v3, v2, v1]
-        default: v3
+        options: [v4b, v4a, v4c, v3, v2, v1]
+        default: v4b
       scene_models:
         description: '(scene, v1) 모델 (쉼표): klein-4b, klein-9b, dev'
         type: string
