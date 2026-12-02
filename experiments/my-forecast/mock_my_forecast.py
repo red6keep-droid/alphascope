@@ -281,7 +281,23 @@ CSS = """<style>""" + GRADE_ICON_CSS + """
 .mf-steps li.is-on{color:#111;font-weight:700;}
 /* 내 기록 */
 .mf-me{display:flex;align-items:center;gap:10px;margin:4px 0 0;}
-.mf-me img{width:48px;height:48px;border-radius:50%;}
+.mf-me>img{width:48px;height:48px;border-radius:50%;}   /* > = 프로필 그림만 — 옛 `.mf-me img` 가 라벨 아이콘 그림까지 48 로 키워 깨져 보였다(12-02) */
+.mf-me .mf-gr{cursor:pointer;}
+/* 내 시나리오 기록 = 목록(12-02 사용자: 많아질 수 있으니 한 줄씩 · 쓴 날 순 · 내 이름 반복 없음 · 누르면 그 기록 글 화면 → 댓글) */
+.mf-mon{margin:22px 0 6px;font-size:15px;line-height:22px;font-weight:700;color:#6B7280;}
+.post-body .mf ul.mf-rec{list-style:none;margin:0;padding:0;border-top:1px solid #E2E8F0;}
+.mf a.mf-ri,.mf a.mf-ri:visited{display:flex;align-items:center;gap:10px;min-height:44px;padding:12px 2px;border-bottom:1px solid #E2E8F0;color:#111 !important;text-decoration:none;-webkit-tap-highlight-color:transparent;}
+.mf a.mf-ri:active{background:#F8FAFC;}
+.mf-rd{flex:none;width:40px;white-space:nowrap;font-family:var(--num);font-size:14px;line-height:20px;color:#6B7280;}
+.mf-rm{flex:1;min-width:0;}
+.mf-r1{display:flex;align-items:center;gap:6px;font-size:16px;line-height:24px;white-space:nowrap;overflow:hidden;}
+.mf-r1 b{font-weight:700;color:#111;overflow:hidden;text-overflow:ellipsis;}
+.mf-r1 .mf-dir{font-size:15px;}
+.mf-r2{margin:2px 0 0;font-family:var(--num);font-size:13px;line-height:19px;color:#6B7280;}
+.mf-rs{flex:none;display:flex;align-items:center;gap:6px;}
+.mf-rs .mf-pt{margin:0;}
+.mf-rw{font-family:var(--num);font-size:13px;line-height:19px;color:#6B7280;}
+.mf-ri::after{content:"";flex:none;width:7px;height:7px;border-top:1.5px solid #94A3B8;border-right:1.5px solid #94A3B8;transform:rotate(45deg);margin:0 4px 0 0;}
 .mf-me b{font-size:19px;line-height:28px;color:#111;}
 .post-shell .post-nav,.post-shell.ends-text .post-nav{border-bottom:0 !important;}
 </style>"""
@@ -802,16 +818,42 @@ find();})();</script>""")
     frame("전망 적기", body, "적기", back="mock_myfc_list.html")
 
 
+# 내 시나리오 기록 예시 — 쓴 날(월.일) 붙임. FC 의 내 전망 + 목록이 길어진 모습용 지난 기록(이 화면에서만)
+WROTE = {("삼성전자", "12.30"): "11.30", ("엔비디아", "11.24"): "10.24", ("코스닥", "11.18"): "10.18", ("애플", "11.21"): "10.21", ("네패스", "11.19"): "10.19"}
+MINE_OLD = [   # (대상, 상승?, 폭, 기간, 판정일, 상태, 쓴 날)
+    ("SK하이닉스", True, 10, 40, "11.07", "miss", "09.09"), ("테슬라", False, 5, 20, "10.30", "hit", "09.30"),
+    ("코스피", True, 3, 20, "10.15", "hit", "09.15"), ("S&P 500", True, 5, 40, "10.31", "miss", "09.02"),
+    ("삼성전자", True, 10, 60, "10.28", "miss", "08.01"), ("나스닥", False, 5, 20, "9.05", "hit", "08.06"),
+]
+
+
 def mine_page():
-    mine = [f for f in FC if f[0] == ME]
-    done = [f for f in mine if f[6] != "run"]
-    hit = sum(f[6] == "hit" for f in done)
-    order = [f for f in mine if f[6] == "run"] + done
-    body = (f'<div class="mf-me"><img src="{AV}{mc.ME_AVA}.webp" alt=""><span><b>{esc(ME)}</b><a class="mf-gr is-big" href="mock_myfc_grade.html"><span style="display:inline-flex;vertical-align:-4px;margin-right:4px;">{icon(GRADE_OF[ME], 18)}</span>{GRADES[GRADE_OF[ME]]}</a></span></div>'
-            + '<ol class="mf-steps" data-href="mock_myfc_grade.html">' + "".join(f'<li{" class=is-on" if i == GRADE_OF[ME] else (" class=is-done" if i < GRADE_OF[ME] else "")}><span style="display:inline-flex;margin-right:3px;">{icon(i, 16)}</span>{g}{NOW_PILL if i == GRADE_OF[ME] else ""}</li>' for i, g in enumerate(GRADES)) + '</ol>'
-            + f'<div style="margin:16px 0 18px;">' + cards.question_card("맞힌 전망은?", f"{len(done)}건 중 {hit}건", "neutral", "#111", [], fold=False) + '</div>'
-            f'<ul class="mf-list">{"".join(row(f, 0) for f in order)}</ul>' + REACT_JS + candle_chart.SCRIPT + MFC_JS)
-    frame("내 전망 기록", body, "내 기록", back="mock_myfc_list.html")
+    """12-02 사용자: 제목 `내 시나리오 기록` · 라벨 단계 줄 삭제 · 쓴 날 순(최신 위, 달마다 묶음) · 한 줄 목록(내 이름 반복 X) ·
+    누르면 그 기록의 글 화면(전망을 연 화면 — 그 아래 댓글). 펼침 · 팝업 대신 글 화면으로 = 기록 하나 = 글 하나라 댓글이 붙는 자리가 한 곳."""
+    mine = [(f[1], f[2], f[3], f[4], f[5], f[6], WROTE[(f[1], f[5])]) for f in FC if f[0] == ME] + MINE_OLD
+    mine.sort(key=lambda r: r[6], reverse=True)
+    done = [r for r in mine if r[5] != "run"]
+    hit = sum(r[5] == "hit" for r in done)
+    lst, mon = "", ""
+    for tgt, up, pct, days, until, st, wrote in mine:
+        m = int(wrote.split(".")[0])
+        if m != mon:
+            lst += ("</ul>" if mon else "") + f'<div class="mf-mon">2026년 {m}월</div><ul class="mf-rec">'
+            mon = m
+        n = n10(tgt, up, pct, days)
+        right = (f'{pts(n, st, tgt)}{status(st)}' if st != "run" else f'<span class="mf-rw">{until} 판정</span>')
+        lst += (f'<li><a class="mf-ri" href="mock_myfc_open.html"><span class="mf-rd">{wrote.lstrip("0")}</span><span class="mf-rm">'
+                f'<span class="mf-r1"><b>{esc(tgt)}</b><span class="mf-dir {"mf-up" if up else "mf-dn"}">{"+" if up else "−"}{pct}% 이상 {"상승" if up else "하락"}</span></span>'
+                f'<span class="mf-r2" style="display:block;">{until}까지 ({MONTH[days]}개월) · 과거 기록 10번 중 {n}번</span></span>'
+                f'<span class="mf-rs">{right}</span></a></li>')
+    lst += "</ul>"
+    gr = (f'<span class="mf-gr is-big" data-href="mock_myfc_grade.html" role="link" tabindex="0"><span style="display:inline-flex;vertical-align:-4px;margin-right:4px;">'
+          f'{icon(GRADE_OF[ME], 18)}</span>{GRADES[GRADE_OF[ME]]}</span>')
+    body = (f'<div class="mf-me"><img src="{AV}{mc.ME_AVA}.webp" alt=""><span><b>{esc(ME)}</b>{gr}</span></div>'
+            + f'<div style="margin:16px 0 0;">' + cards.question_card("맞힌 전망은?", f"{len(done)}건 중 {hit}건", "neutral", "#111", [], fold=False) + '</div>'
+            + lst
+            + """<script>document.querySelectorAll('.mf-gr[data-href]').forEach(function(g){g.addEventListener('click',function(){location.href=g.dataset.href;});});</script>""")
+    frame("내 시나리오 기록", body, "내 기록", back="mock_myfc_list.html")
 
 
 # 등급 설명 화면 (기획 3-5 · 3-6절) — 아래 셋 = 점수, 위 다섯 = 과거 기록보다 얼마나 더 맞혔나(운만으로 닿는 비율)
