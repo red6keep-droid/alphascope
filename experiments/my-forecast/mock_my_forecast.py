@@ -743,9 +743,8 @@ def list_page():
     order = [FC[i] for i in (0, 5, 17, 1, 7, 8, 13, 9, 6, 12, 10, 11)]   # 12-02: 줄마다 자신감 라벨 · 종목 그래프 · 시나리오 · 근거(접기) · 좋아요 · 싫어요
     tabs = "".join(f'<button class="rt-tab mf-tab" type="button" data-k="{k}">{KIND_NAME[k]}</button>' for k in ("stk", "ind", "idx"))   # 12-02: 테마 탭(빨간 밑줄) · 개별 종목 먼저
     rows = "".join(row(f, i).replace('class="mf-row is-fold"', f'class="mf-row is-fold" data-res="{"run" if f[6] == "run" else "done"}"', 1) for i, f in enumerate(order))
-    sub = ('<div class="mf-alt-one mf-subtag"><span class="mf-tagname">시안 ④ A안 (추천)</span><small>결과가 나온 전망(맞음 · 틀림)은 지우지 않고 `결과 나옴` 서브탭에 계속 남김. '
-           'B안 = 서브탭 없이 한 목록에 섞음(바로 전 모양).</small></div>'
-           '<div class="rt-sub"><button class="rt-subtab mf-res" type="button" data-r="run" aria-selected="true">기다리는 중</button>'
+    # 12-03 확정(시안 ④ A안): 결과가 나온 전망(맞음 · 틀림)은 지우지 않고 `결과 나옴` 서브탭에 계속 남김
+    sub = ('<div class="rt-sub"><button class="rt-subtab mf-res" type="button" data-r="run" aria-selected="true">기다리는 중</button>'
            '<button class="rt-subtab mf-res" type="button" data-r="done" aria-selected="false">결과 나옴</button></div>')
     # 라벨 시안 — 같은 줄에 문구만 바꿔서
     rare_f = FC[6]   # S&P 500 하락 5% · 10번 중 2번 · 맞음
