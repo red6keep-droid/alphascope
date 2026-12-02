@@ -1,0 +1,59 @@
+[
+ {
+  "set": "v4b",
+  "scene": "down-dusk",
+  "seed": 1,
+  "ok": true,
+  "sec": 5.3
+ },
+ {
+  "set": "v4b",
+  "scene": "down-dusk",
+  "seed": 2,
+  "ok": true,
+  "sec": 6.3
+ },
+ {
+  "set": "v4b",
+  "scene": "up-dawn",
+  "seed": 1,
+  "ok": true,
+  "sec": 5.5
+ },
+ {
+  "set": "v4b",
+  "scene": "up-dawn",
+  "seed": 2,
+  "ok": false,
+  "err": "HTTP 400: {\"errors\":[{\"message\":\"AiError: AiError: Your output has been flagged. Please choose another prompt / input image combination (22f34c27-a5be-4852-af57-15282ee33e60)\",\"code\":3030}],\"success\":false,\"res",
+  "sec": 5.9
+ },
+ {
+  "set": "v4b",
+  "scene": "mid-moon",
+  "seed": 1,
+  "ok": true,
+  "sec": 6.4
+ },
+ {
+  "set": "v4b",
+  "scene": "mid-moon",
+  "seed": 2,
+  "ok": true,
+  "sec": 5.5
+ },
+ {
+  "set": "v4b",
+  "scene": "down-up-river",
+  "seed": 1,
+  "ok": true,
+  "sec": 7.2
+ },
+ {
+  "set": "v4b",
+  "scene": "down-up-river",
+  "seed": 2,
+  "ok": true,
+  "sec": 7.2
+ }
+]
