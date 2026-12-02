@@ -1,0 +1,73 @@
+[
+ {
+  "model": "klein-4b",
+  "scene": "watch-factory",
+  "seed": 1,
+  "ok": false,
+  "err": "HTTP 400: {\"errors\":[{\"message\":\"AiError: AiError: Your output has been flagged. Please choose another prompt / input image combination (564f7478-8eb4-4dd3-9d65-38748896af67)\",\"code\":3030}],\"success\":false,\"res",
+  "sec": 4.6
+ },
+ {
+  "model": "klein-4b",
+  "scene": "watch-factory",
+  "seed": 2,
+  "ok": false,
+  "err": "HTTP 400: {\"errors\":[{\"message\":\"AiError: AiError: Your output has been flagged. Please choose another prompt / input image combination (86e68d46-23b9-4cbe-a17c-b52bda2d1469)\",\"code\":3030}],\"success\":false,\"res",
+  "sec": 4.6
+ },
+ {
+  "model": "klein-4b",
+  "scene": "all-retreat",
+  "seed": 1,
+  "ok": true,
+  "size": [
+   1024,
+   576
+  ],
+  "sec": 5.0
+ },
+ {
+  "model": "klein-4b",
+  "scene": "all-retreat",
+  "seed": 2,
+  "ok": true,
+  "size": [
+   1024,
+   576
+  ],
+  "sec": 8.1
+ },
+ {
+  "model": "klein-4b",
+  "scene": "counterattack",
+  "seed": 1,
+  "ok": true,
+  "size": [
+   1024,
+   576
+  ],
+  "sec": 5.7
+ },
+ {
+  "model": "klein-4b",
+  "scene": "counterattack",
+  "seed": 2,
+  "ok": true,
+  "size": [
+   1024,
+   576
+  ],
+  "sec": 4.8
+ },
+ {
+  "model": "klein-9b",
+  "scene": "watch-factory",
+  "seed": 1,
+  "ok": true,
+  "size": [
+   1024,
+   576
+  ],
+  "sec": 4.6
+ }
+]
