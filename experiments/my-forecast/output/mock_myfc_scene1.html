@@ -2782,6 +2782,12 @@ body, body * { word-break: normal !important; overflow-wrap: break-word !importa
 .mf-me>img{width:48px;height:48px;border-radius:50%;}   /* > = 프로필 그림만 — 옛 `.mf-me img` 가 라벨 아이콘 그림까지 48 로 키워 깨져 보였다(12-02) */
 .mf-me .mf-gr{cursor:pointer;display:inline-flex;align-items:center;}   /* 이름 · 라벨 = 세로 가운데(12-02 사용자 확인 요청) */
 .mf-gr.is-big{margin:0 !important;vertical-align:0 !important;}
+.mf-open-row{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 16px;padding:12px 14px;border:1px solid #E2E8F0;border-radius:10px;background:#fff;}
+.mf-open-row b{display:block;font-size:16px;line-height:24px;color:#111;}
+.mf-open-row small{display:block;font-size:13px;line-height:19px;color:#6B7280;}
+.mf-sw{flex:none;position:relative;width:46px;height:28px;margin:0;padding:0;border:0;border-radius:14px;background:#CBD5E1;cursor:pointer;transition:background .15s;}
+.mf-sw i{position:absolute;left:3px;top:3px;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.2);transition:left .15s;}
+.mf-sw[aria-checked="true"]{background:#111;}.mf-sw[aria-checked="true"] i{left:21px;}
 .mf-pg{display:flex;align-items:center;justify-content:center;gap:4px;margin:18px 0 0;}
 .mf-pn,.mf-pa{display:inline-flex;align-items:center;justify-content:center;min-width:40px;height:40px;margin:0;padding:0 6px;border:1px solid transparent;border-radius:8px;background:none;font:inherit;font-family:var(--num);font-size:16px;line-height:24px;color:#6B7280;cursor:pointer;-webkit-tap-highlight-color:transparent;}
 .mf-pn[aria-current="page"]{border-color:#111;color:#111;font-weight:700;}   /* 지금 쪽 = 실행 버튼 꼴(1px #111 굵게, 가이드라인 10절) */
