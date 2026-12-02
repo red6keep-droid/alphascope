@@ -56,8 +56,31 @@ def md(day):
     return f"{int(day[5:7])}.{day[8:10]}"
 
 
+def kday(day):
+    return f"{int(day[5:7])}월 {int(day[8:10])}일"
+
+
+# 방향 없는 사실 → 고른 쪽의 생각 문장(12-02 사용자: `발표가 있습니다`만으로는 오를 만한 이유로 고를 수 없다).
+# 일정은 수치가 어느 쪽이면 오른다고 단정하지 않는다(고용이 늘어도 금리 걱정으로 내리는 날이 있다) → `시장에 좋은 쪽 · 나쁜 쪽`으로 통일.
+def cal_view(day, nm):
+    a = f'{kday(day)} {nm}{josa(nm, "이", "가")} 시장에 '
+    return (f"{kday(day)} {nm}", a + "좋은 쪽으로 나올 것 같습니다", a + "나쁜 쪽으로 나올 것 같습니다")
+
+
+def peak_view(idx, peak_day, pct):
+    return (f"가장 높았던 때({md(peak_day)})보다 {pct}% 아래", f'{idx}{josa(idx, "이", "가")} 바닥에 가깝다고 생각합니다', f'{idx}{josa(idx, "이", "가")} 아직 더 내릴 것 같습니다')
+
+
+def hot_view(nm, r):
+    fact = f'지금 {r["state"]} · 최근 이틀 뉴스 {r["n48"]}건(평소 {round(r["base48"])}건)'
+    quiet = r["state"] == "조용함"
+    return (fact, f'{nm} 이슈가 {"계속 조용할" if quiet else "곧 가라앉을"} 것 같습니다', f'{nm} 이슈가 {"다시 커질" if quiet else "더 커질"} 것 같습니다')
+
+
 def josa(word, a, b):
     """받침 있으면 a, 없으면 b (값이 · 수주가)."""
+    if word[-1].isdigit():            # 숫자로 끝나는 이름(S&P 500) — 읽는 소리의 받침(영 · 일 · 삼 · 육 · 칠 · 팔)
+        return a if word[-1] in "013678" else b
     c = ord(word[-1])
     return a if 0xAC00 <= c <= 0xD7A3 and (c - 0xAC00) % 28 else b
 
@@ -147,11 +170,14 @@ def main():
     heads = set()     # 세부 이름이 뉴스 제목인 줄 — 화면에서 제목 + 작은 사실 문장으로
 
     def add(name, cat, item, side, day, text, head=False):
+        """text 가 (사실, 오를 쪽 생각, 내릴 쪽 생각) 이면 방향 없는 사실 — 화면은 고른 쪽의 생각 문장을 굵게, 사실은 작은 줄로(12-02)."""
         if head:
             heads.add((name, item))
+        view = text[1:] if isinstance(text, tuple) else None
+        text = text[0] if view else text
         rows = out.setdefault(name, {}).setdefault(cat, {}).setdefault(item, [])
         if not any(r["t"] == text for r in rows):
-            rows.append({"s": side, "d": md(day), "t": text})
+            rows.append({"s": side, "d": md(day), "t": text, **({"vu": view[0], "vd": view[1]} if view else {})})
 
     # 1) 카드 판정 — 종목마다 가장 최근 날, 방향이 있는 줄만
     market = {}       # 시장 줄(증시 흐름 · 충격 · 밤사이 미국) — 지수 · 업종 대상에도 같이 쓴다
@@ -180,7 +206,7 @@ def main():
     day, st, money = rec["day"], rec.get("market_state") or {}, (rec.get("market") or {}).get("money") or {}
     kr_extra, kr_big, cal = [], [], []
     if st.get("from_peak") is not None:
-        kr_extra.append(("큰 흐름", "", day, f'코스피는 가장 높았던 때({md(st["peak_day"])})보다 {abs(round(st["from_peak"]))}% 아래에 있습니다'))
+        kr_extra.append(("큰 흐름", "", day, peak_view("코스피", st["peak_day"], abs(round(st["from_peak"])))))
     dep = money.get("deposits") or {}
     if dep.get("pct") is not None and abs(dep["pct"]) >= 10:
         kr_extra.append(("주식 살 대기 자금", "dn" if dep["pct"] < 0 else "up", day, f'주식을 사려고 맡겨 둔 돈이 가장 많았던 때보다 {abs(round(dep["pct"]))}% {"줄었습니다" if dep["pct"] < 0 else "늘었습니다"}'))
@@ -190,7 +216,7 @@ def main():
     for c in (rec.get("cal") or {}).get("upcoming") or []:
         nm = {"FOMC": "미국 금리 결정", "CPI": "미국 물가 발표", "NFP": "미국 고용 발표", "KR_OPEX": "국내 옵션 만기"}.get(c.get("kind"))
         if nm:
-            cal.append((f'{md(c["day"])} {nm}', "", c["day"], f'{md(c["day"])}에 {nm}{josa(nm, "이", "가")} 있습니다'))
+            cal.append((f'{md(c["day"])} {nm}', "", c["day"], cal_view(c["day"], nm)))
     # 3) 한국 뉴스 사건 — 세부 이름 = 사건 이름 그대로. 방향 꼬리표는 틀린 것이 있어 싣지 않는다(방향 없이 고름)
     ev_stock, ev_market = {}, []
     d = today
@@ -215,7 +241,7 @@ def main():
     vr = [json.loads(x) for x in show(rs, D + "verdicts/2026.jsonl").splitlines() if x.strip()]
     ms = next((r for r in reversed(vr) if r.get("id") == "market_state:us"), None)
     if ms and ms.get("from_peak") is not None:
-        us_extra.append(("큰 흐름", "", ms["as_of"], f'S&P 500은 가장 높았던 때({md(ms["peak_day"])})보다 {abs(round(ms["from_peak"]))}% 아래에 있습니다'))
+        us_extra.append(("큰 흐름", "", ms["as_of"], peak_view("S&P 500", ms["peak_day"], abs(round(ms["from_peak"])))))
     ir = [json.loads(x) for x in show(rs, D + "issues/2026.jsonl").splitlines() if x.strip()]
     last = max((r["date"] for r in ir), default="")
     for r in ir:
@@ -239,7 +265,7 @@ def main():
         rows = show(nv, f"{NV}records/issues/{k}.jsonl").splitlines()
         r = json.loads(rows[-1]) if rows else {}
         if r.get("state"):
-            hot.append((f"{nm} 이슈", "", r["day"], f'{nm} 이슈는 지금 `{r["state"]}` 상태입니다. 최근 이틀 뉴스 {r["n48"]}건(평소 {round(r["base48"])}건)'))
+            hot.append((f"{nm} 이슈", "", r["day"], hot_view(nm, r)))
     court = {}
     for c in json.loads(show(nv, NV + "radar/court.json") or "{}").values():
         if c.get("status") != "settled":
@@ -341,7 +367,7 @@ def main():
             print("  ■", c["c"])
             for it in c["i"]:
                 for r in it["l"]:
-                    print("      ", it["n"], "|", {"up": "▲", "dn": "▼", "": "·"}[r["s"]], r["t"][:70])
+                    print("      ", it["n"], "|", {"up": "▲", "dn": "▼", "": "·"}[r["s"]], r["t"][:70], "→", r.get("vu", ""), "/", r.get("vd", ""))
 
 
 if __name__ == "__main__":
