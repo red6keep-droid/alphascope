@@ -6,7 +6,8 @@
   mock_myfc_list.html    모아 보기 — 종류 탭(지수 · 업종 · 개별 종목) · 전망 줄 · 상태 · 과거 기록 10번 중 n번 · 맞힌 전망 라벨 · 근거 첫 줄 · `전망 적기` 버튼
                          + 맨 아래 시안 상자 둘: 맞힌 전망 라벨 문구 · 메뉴용 짧은 이름
   mock_myfc_open.html    전망을 연 화면 — 그 전망 + `같은 대상의 다른 전망` 영역 모양 시안 셋(위아래 묶음 · 두 칸 나란히 · 탭)
-  mock_myfc_write.html   적기 — 종류 → 대상(지수 = 목록 · 업종 = 목록에서 고르기 또는 이름 입력 · 종목 = 한글 이름으로 찾기) → 방향 · 폭 · 기간 → 과거 기록 10번 중 n번 → 근거 → 등록
+  (옛 적기 화면 mock_myfc_write.html 은 12-02 삭제 — 전망 글쓰기 과정 = mock_write_alts.py)
+  # 옛 적기 — 종류 → 대상(지수 = 목록 · 업종 = 목록에서 고르기 또는 이름 입력 · 종목 = 한글 이름으로 찾기) → 방향 · 폭 · 기간 → 과거 기록 10번 중 n번 → 근거 → 등록
   mock_myfc_mine.html    내 기록 — n건 중 m건 맞음 + 내 전망 줄
 
 과거 기록 `10번 중 n번` = 실제 일봉 최근 10년 · 기간 안에 종가가 한 번이라도 그 폭에 닿은 비율(기획 27 · 41번).
@@ -25,6 +26,7 @@ sys.path.insert(0, os.path.join(os.path.dirname(HERE), "comments"))
 sys.path.insert(0, os.path.join(os.path.dirname(HERE), "daily-report"))
 import design_kit as dk  # noqa: E402
 import mock_comments as mc  # noqa: E402
+import candle_chart  # noqa: E402 — 종목 페이지와 같은 봉차트(12-02 사용자: 종목 전망 줄에 우리 종목 그래프)
 import cards  # noqa: E402 — 회색 질문 카드(가이드라인 7-1) = 증시 리포트와 같은 함수
 from grade_icons import GRADE_ICON_CSS, icon  # noqa: E402 — 등급 아이콘 8개(11-30) — 캐릭터 · 왕관 · 그림 · 테마 틀을 댓글 목업과 같이 쓴다
 
@@ -121,8 +123,25 @@ CSS = """<style>""" + GRADE_ICON_CSS + """
 .mf-when{margin:2px 0 0;font-family:var(--num);font-size:14px;line-height:20px;color:#6B7280;}
 .mf-past{position:relative;margin:8px 0 0;font-size:14px;line-height:20px;color:#333;}
 .mf-past b{font-family:var(--num);}
-.mf-conf{display:flex;align-items:center;gap:4px;margin:6px 0 0;font-size:14px;line-height:20px;color:#333;}
-.mf-conf i{width:9px;height:9px;border-radius:5px;background:#E2E8F0;}.mf-conf i.on{background:#111;}.mf-conf b{margin-left:4px;}
+.mf-conf{display:flex;align-items:center;gap:6px;margin:8px 0 0;font-size:14px;line-height:20px;color:#333;}
+/* 12-02 줄 아래 — 종목 그래프 · 시나리오 · 근거(접기) · 좋아요 · 싫어요 */
+.mf-chart{margin:14px 0 0;width:0;min-width:100%;overflow:hidden;}   /* 그래프가 페이지 폭을 밀어내지 않게 */
+.mf-row{min-width:0;overflow:hidden;}
+.mf-h{margin:16px 0 0;font-size:14px;line-height:20px;font-weight:700;color:#6B7280;}
+.mf .mf-h + .mf-why{margin-top:4px;}
+.mf-why.is-story{-webkit-line-clamp:3;color:#333;font-size:16px;line-height:26px;}
+.mf-fold{margin:12px 0 0;border-top:1px solid #E2E8F0;}
+.mf-fold summary{display:flex;align-items:center;justify-content:space-between;min-height:44px;padding:8px 0 0;list-style:none;cursor:pointer;font-size:15px;line-height:22px;font-weight:700;color:#111;}
+.mf-fold summary::-webkit-details-marker{display:none;}
+.mf-fold summary b{font-family:var(--num);}
+.mf-fold[open] summary svg{transform:rotate(180deg);}
+.post-body .mf ul.mf-facts{list-style:none;margin:6px 0 0;padding:0;}
+.mf-facts li{display:flex;align-items:flex-start;gap:6px;padding:8px 0;border-top:1px solid #F1F5F9;font-size:15px;line-height:22px;color:#333;}
+.mf-facts li:first-child{border-top:0;}
+.mf-facts li span{flex:1;min-width:0;}
+.mf-facts em{flex:none;font-style:normal;font-size:12px;}.mf-facts em.is-up{color:#D93025;}.mf-facts em.is-dn{color:#1A73E8;}
+.mf-facts small{flex:none;font-family:var(--num);font-size:13px;color:#6B7280;}
+.mf-react{display:flex;gap:16px;margin:10px 0 0;padding:10px 0 0;border-top:1px solid #E2E8F0;}
 .mf-lab{margin:8px 0 0;}
 .mf-why{margin:8px 0 0;font-size:15px;line-height:23px;color:#6B7280;display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden;}
 .mf-why.is-full{display:block;-webkit-line-clamp:unset;color:#333;font-size:16px;line-height:26px;}
@@ -275,7 +294,8 @@ def who(name):
 
 
 def status(st):
-    return {"run": dk.pill("기다리는 중", "neutral", bare=True), "hit": dk.pill("맞음", "good", bare=True),
+    """12-02 사용자: 기다리는 중은 모든 진행 중 전망이 같으니 라벨 없음 — 맞음 · 틀림만."""
+    return {"run": "", "hit": dk.pill("맞음", "good", bare=True),
             "miss": dk.pill("틀림", "area", bare=True)}[st]
 
 
@@ -332,18 +352,76 @@ def row(f, i, tag="li", full=False, rare=0, common=0, link=True, small=0):
             + title_line(f)
             + f'<div class="mf-when">{until}까지 ({MONTH[days]}개월)</div>'
             + f'<div class="mf-past">과거 기록 <b>10번 중 {n}번</b>{dk.tip(past_tip(f, n))}</div>'
-            + (conf_line(i) if full else "")
+            + (conf_line(f) if link or full else "")
             + label(n, st, rare, common)
-            + f'<div class="mf-why{" is-full" if full else ""}">{esc(why)}</div></{tag}>')
+            + (body_parts(f, full) if link or full else f'<div class="mf-why">{esc(why)}</div>')
+            + f'</{tag}>')
 
 
-CONF_NAME = {1: "살짝", 2: "꽤", 3: "확신"}
+# 자신감 = 라벨(12-02 사용자: 점 세 개 말고 `자신해요` · `잘 모르겠어요` 같은 라벨). 재미용 — 점수 · 판정에 안 씀
+CONF_NAME = {1: "잘 모르겠어요", 2: "꽤 자신 있어요", 3: "자신해요"}
+CONF_OF = {0: 2, 1: 3, 2: 2, 3: 1, 4: 2, 5: 2, 6: 3, 7: 3, 8: 2, 9: 1, 10: 2, 11: 1, 12: 1, 13: 3, 14: 2, 15: 2, 16: 3, 17: 3}   # FC 번호 → 자신감(예시)
 
 
-def conf_line(i):
-    """자신감(전망 글쓰기 마지막 질문, 재미용 — 점수 · 판정에 안 씀). 전망을 연 화면에서만 보인다."""
-    c = (i % 3) + 1 if i else 3
-    return ('<div class="mf-conf">자신감 ' + "".join(f'<i class="{"on" if k <= c else ""}"></i>' for k in (1, 2, 3)) + f'<b>{CONF_NAME[c]}</b></div>')
+def conf_line(f):
+    return f'<div class="mf-conf">자신감 {dk.pill(CONF_NAME[CONF_OF[FC.index(f)]], "neutral", bare=True)}</div>'
+
+
+# 시나리오 근거 = 전망 글쓰기에서 고른 기록 속 사실(materials.json, 실제 기록 · 날짜). 예시 = 그 대상 재료 중 전망 방향과 같은 쪽 두 줄.
+# 재료가 없는 대상(작은 종목 · 업종 일부)은 근거 없이 시나리오만. 근거 줄 = 방향 ▲▼ + 사실 + 날짜(오른쪽)
+def facts(tgt, up):
+    out = []
+    for grp in MATS.get(tgt, []):
+        for it in grp["i"]:
+            for l in it["l"]:
+                if l["s"] == ("up" if up else "dn"):
+                    out.append(l)
+    return out[1:3] if len(out) > 2 else out[:2]
+
+
+BARS = {}
+
+
+def bars_of(tgt):
+    """종목 봉차트 자료 — data/store/character 일봉(최근 2년). 지수 · 업종은 그래프 없음(12-02: 종목만)."""
+    sym = SYMS.get(tgt)
+    if not sym:
+        return None
+    if not BARS:
+        import pickle
+        for m in ("kr", "us"):
+            BARS.update(pickle.load(open(os.path.join(HERE, "..", "..", "data", "store", "character", f"bars_{m}.pkl"), "rb")))
+    df = BARS.get(sym)
+    if df is None:
+        return None
+    df = df.tail(candle_chart.DAYS)
+    return [{"day": str(d)[:10], "open": float(r.open), "high": float(r.high), "low": float(r.low), "close": float(r.close), "volume": float(r.volume)} for d, r in df.iterrows()]
+
+
+SYMS = {"삼성전자": "005930.KS", "SK하이닉스": "000660.KS", "엔비디아": "NVDA", "테슬라": "TSLA", "애플": "AAPL", "네패스": "033640.KQ", "태웅": "044490.KQ"}
+
+
+def chart(tgt):
+    b = bars_of(tgt)
+    if not b:
+        return ""
+    rows_ = candle_chart.rows(b, 0 if SYMS[tgt].endswith((".KS", ".KQ")) else 2)
+    d = {"name": tgt, "dec": 0 if SYMS[tgt].endswith((".KS", ".KQ")) else 2, "bars": rows_}
+    data = html.escape(json.dumps(d, ensure_ascii=False, separators=(",", ":")), quote=True)
+    return f'<div class="mf-chart"><div data-candle="{data}" style="min-height:300px;"></div></div>'
+
+
+def body_parts(f, full=False):
+    """전망 줄 아래 — 종목 그래프 → 시나리오(펼쳐 둠, 목록은 3줄까지) → 시나리오 근거(접기) → 좋아요 · 싫어요."""
+    name, tgt, up, pct, days, until, st, why = f
+    fs = facts(tgt, up)
+    li = "".join(f'<li><em class="{"is-up" if l["s"] == "up" else "is-dn"}">{"▲" if l["s"] == "up" else "▼"}</em><span>{esc(l["t"])}</span><small>{l["d"]}</small></li>' for l in fs)
+    why_box = (f'<details class="mf-fold" data-acc="1"{" open" if full else ""}><summary><span>시나리오 근거 <b>{len(fs)}</b></span>{dk.fold_btn()}</summary>'
+               f'<ul class="mf-facts">{li}</ul></details>') if fs else ""
+    return (chart(tgt)
+            + f'<div class="mf-h">시나리오</div><div class="mf-why{" is-full" if full else " is-story"}">{esc(why)}</div>'
+            + why_box
+            + f'<div class="mf-react comments">{mc.reacts(name + tgt + str(pct), True)}</div>')
 
 
 def mini(f):
@@ -355,7 +433,11 @@ def mini(f):
             f'<div class="mf-why">{esc(why)}</div></div>')
 
 
-ROW_JS = """<script>document.querySelectorAll('.mf-row[data-href],.mf-steps[data-href]').forEach(function(r){r.addEventListener('click',function(e){if(e.target.closest('a,[data-tip]'))return;location.href=r.dataset.href;});});</script>"""
+# 좋아요 · 싫어요 누름(목업) — 댓글 목업과 같은 꼴 · 같은 튀어 오름, 둘 중 하나만
+REACT_JS = """<script>document.querySelectorAll('.mf-react [data-react]').forEach(function(b){b.addEventListener('click',function(){var on=!b.classList.contains('is-on'),n=b.querySelector('span');
+b.parentNode.querySelectorAll('[data-react]').forEach(function(x){if(x.classList.contains('is-on')){x.classList.remove('is-on');var k=x.querySelector('span');k.textContent=+k.textContent-1;}});
+if(on){b.classList.add('is-on');n.textContent=+n.textContent+1;b.classList.remove('is-pop');void b.offsetWidth;b.classList.add('is-pop');setTimeout(function(){b.classList.remove('is-pop');},600);}});});</script>"""
+ROW_JS = """<script>document.querySelectorAll('.mf-row[data-href],.mf-steps[data-href]').forEach(function(r){r.addEventListener('click',function(e){if(e.target.closest('a,[data-tip],button,summary,details,[data-candle]'))return;location.href=r.dataset.href;});});</script>"""
 
 
 def frame(title, body, name, back=None):
@@ -396,7 +478,7 @@ def small_alts():
 
 
 def list_page():
-    order = [FC[i] for i in (0, 5, 17, 1, 7, 8, 13, 9, 6, 12, 10, 11)]
+    order = [FC[i] for i in (0, 5, 17, 1, 7, 8, 13, 9, 6, 12, 10, 11)]   # 12-02: 줄마다 자신감 라벨 · 종목 그래프 · 시나리오 · 근거(접기) · 좋아요 · 싫어요
     tabs = "".join(f'<button class="mf-tab" type="button" data-k="{k}">{v}</button>' for k, v in KIND_NAME.items())
     rows = "".join(row(f, i) for i, f in enumerate(order))
     # 라벨 시안 — 같은 줄에 문구만 바꿔서
@@ -413,12 +495,12 @@ def list_page():
         alt_menu += (f'<div class="mf-alt-one"><span class="mf-tagname{"" if i == 0 else " is-sub"}">{"ABC"[i]}안{" (추천)" if i == 0 else ""}</span>'
                      f'<div class="mf-bar">{bar}</div><small>{esc(why)}</small></div>')
     body = (f'<div class="mf-tabs" role="tablist">{tabs}</div><ul class="mf-list" data-main>{rows}</ul>'
-            f'<a class="mf-fab" href="mock_myfc_write.html">{PEN}전망 적기</a>'
+            f'<a class="mf-fab" href="mock_myfc_write-d.html">{PEN}전망 적기</a>'
             '<div class="mf-alt"><h3>시안 ① 맞힌 전망 라벨 문구</h3><p>위 줄은 A안. 드문 일 = 과거 기록 10번 중 2번 이하를 맞힘 · 그 밖은 `맞음`만. (흔한 일 라벨은 없어졌습니다 — 10번 중 7번 이상인 폭은 고를 수 없습니다.)</p>'
             f'{alt_lab}</div>'
             '<div class="mf-alt"><h3>시안 ② 메뉴용 짧은 이름</h3><p>하단 메뉴 한 칸 폭에 넣어 본 모습 — 자리(하단 메뉴 · 전체 메뉴)는 정하지 않았고 칸 폭만 견줌.</p>'
             f'{alt_menu}</div>'
-            + TAB_JS)
+            + TAB_JS + REACT_JS + candle_chart.SCRIPT)
     frame("내가 생각한 전망 시나리오", body, "모아 보기")
 
 
@@ -455,7 +537,7 @@ def open_page():
     body = (f'<ul class="mf-list">{row(me, 0, full=True, link=False)}</ul>'
             f'<div class="mf-sec"><h2>{esc(me[1])}의 다른 전망</h2>'
             f'<div class="mf-alt" style="margin-top:0;"><h3>시안 ③ `같은 대상의 다른 전망` 영역 모양</h3><p>같은 대상에 올라온 다른 전망 네 건을 세 모양으로. 건수는 제목 옆에 작게만.</p>{alts}</div></div>'
-            + STAB_JS)
+            + STAB_JS + REACT_JS + candle_chart.SCRIPT)
     frame("내가 생각한 전망 시나리오", body, "전망을 연 화면", back="mock_myfc_list.html")
 
 
@@ -557,7 +639,7 @@ def mine_page():
     body = (f'<div class="mf-me"><img src="{AV}{mc.ME_AVA}.webp" alt=""><span><b>{esc(ME)}</b><a class="mf-gr is-big" href="mock_myfc_grade.html"><span style="display:inline-flex;vertical-align:-4px;margin-right:4px;">{icon(GRADE_OF[ME], 18)}</span>{GRADES[GRADE_OF[ME]]}</a></span></div>'
             + '<ol class="mf-steps" data-href="mock_myfc_grade.html">' + "".join(f'<li{" class=is-on" if i == GRADE_OF[ME] else (" class=is-done" if i < GRADE_OF[ME] else "")}><span style="display:inline-flex;margin-right:3px;">{icon(i, 16)}</span>{g}{NOW_PILL if i == GRADE_OF[ME] else ""}</li>' for i, g in enumerate(GRADES)) + '</ol>'
             + f'<div style="margin:16px 0 18px;">' + cards.question_card("맞힌 전망은?", f"{len(done)}건 중 {hit}건", "neutral", "#111", [], fold=False) + '</div>'
-            f'<ul class="mf-list">{"".join(row(f, 0) for f in order)}</ul>')
+            f'<ul class="mf-list">{"".join(row(f, 0) for f in order)}</ul>' + REACT_JS + candle_chart.SCRIPT)
     frame("내 전망 기록", body, "내 기록", back="mock_myfc_list.html")
 
 
@@ -758,8 +840,7 @@ if __name__ == "__main__":
     sys.stdout.reconfigure(encoding="utf-8", errors="replace")
     list_page()
     open_page()
-    write_page()
-    mine_page()
+    mine_page()   # 옛 적기 화면(write_page → mock_myfc_write.html)은 12-02 사용자 삭제 — 전망 글쓰기 과정(mock_write_alts.py D)만
     grade_page()
     join_page()
     leave_page()
