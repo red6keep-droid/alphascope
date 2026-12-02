@@ -42,8 +42,39 @@
     } catch (e) { /* 막히면 다음 주소 */ }
     return null;
   }
-  function show(html) {
-    root.innerHTML = html;
+  // 줄인 조각(2026-12-02, collect_quick COMPACT) — 같은 곳(base)에서 공용 모양 파일 · 종목 파일을 받아 붙인다. 옛 조각에는 표시가 없어 그대로.
+  //  ① <style data-qs></style> = 모양 규칙이 공용 qs.css 에 있다 → 조각 앞에 <style>
+  //  ② data-candle-file = 봉 자료가 종목 파일(.json)의 cb 칸에 있다 → data-candle 로 되살린다(candle_pack.py 와 같은 규칙). 못 받으면 그 칸만 차트 없이
+  function unpackCb(cb) {
+    var k = Math.pow(10, cb.u), t0 = Date.parse(cb.d0 + 'T00:00:00Z'), vm = Math.pow(10, cb.vk || 0), c = 0, out = [];
+    for (var i = 0; i < cb.dd.length; i++) {
+      c += cb.c[i]; var o = c + cb.o[i];
+      out.push([new Date(t0 + cb.dd[i] * 864e5).toISOString().slice(0, 10), o / k, (Math.max(o, c) + cb.h[i]) / k, (Math.min(o, c) - cb.l[i]) / k, c / k, cb.v[i] * vm]);
+    }
+    return out;
+  }
+  function attach(html, base) {
+    if (html.indexOf('<style data-qs></style>') >= 0) {
+      var css = getSync(base + (kr ? 'kr/' : 'us/') + 'qs.css');
+      if (css) html = '<style data-qs-css>' + css + '</style>' + html;
+    }
+    return html;
+  }
+  function candles(base) {
+    var el = root.querySelector('[data-candle-file]');
+    if (!el) return;
+    var j = null;
+    try { j = JSON.parse(getSync(base + path.replace(/\.html$/, '.json')) || 'null'); } catch (e) { j = null; }
+    try {
+      var d = JSON.parse(el.getAttribute('data-candle-file'));
+      if (j && j.cb) { d.bars = unpackCb(j.cb); el.setAttribute('data-candle', JSON.stringify(d)); }
+      else el.style.minHeight = '0';
+    } catch (e) { el.style.minHeight = '0'; }
+    el.removeAttribute('data-candle-file');
+  }
+  function show(html, base) {
+    root.innerHTML = attach(html, base);
+    candles(base);
     var go = root.querySelector('[data-redirect]');
     if (go && !local) { try { location.replace(go.getAttribute('data-redirect')); } catch (e) { /* 버튼이 남는다 */ } }   // 정식 종목 = 종목 분석 페이지로
     var nm = root.querySelector('[data-quick-title]');
@@ -64,21 +95,21 @@
     notFound = false;
   }
 
-  var html = null;
+  var html = null, base = '';   // base = 조각을 받은 곳 — 공용 모양 파일 · 종목 파일도 같은 곳(같은 날 판)에서
   if (local) {
-    html = getSync(local + path);
+    html = getSync(local + path); base = local;
   } else {
     // ① Cloudflare Pages — 배포하면 바로 새 파일이라 커밋 번호 단계가 없다. 확장자 없이(.html 이면 308 한 번 더)
-    html = getSync(PAGES + path.replace(/\.html$/, ''));
+    html = getSync(PAGES + path.replace(/\.html$/, '')); base = PAGES;
     notFound = false;   // Pages 에 없는 것(첫 배포 전 등)만으로 `찾지 못했다`고 하지 않는다 — 아래 jsDelivr 결과로 판단
   }
   if (!html && !local) {
     var v = null;
     try { v = JSON.parse(getSync(CDN + branch + '/version.json') || 'null'); } catch (e) { v = null; }
-    if (v && v.commit) html = getSync(CDN + v.commit + '/' + path);
-    if (!html) html = getSync(RAW + branch + '/' + path);   // jsDelivr 가 안 되거나 옛 커밋이 지워졌을 때 — GitHub 원본(브랜치 최신)
+    if (v && v.commit) { html = getSync(CDN + v.commit + '/' + path); base = CDN + v.commit + '/'; }
+    if (!html) { html = getSync(RAW + branch + '/' + path); base = RAW + branch + '/'; }   // jsDelivr 가 안 되거나 옛 커밋이 지워졌을 때 — GitHub 원본(브랜치 최신)
   }
-  if (html) show(html);
+  if (html) show(html, base);
   else if (notFound) msg('종목 코드 ' + s + '에 해당하는 종목을 찾지 못했습니다. 미국 S&amp;P 500 · 코스피 200 · 코스닥 150 종목을 다룹니다. 종목 목록에서 찾아 주세요.');
   else msg('지금 종목 자료를 불러오지 못했습니다. 잠시 뒤 다시 열어 주세요.');
 })();

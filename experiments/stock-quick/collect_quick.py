@@ -35,7 +35,7 @@ UA = {"User-Agent": "AlphaScope-quick/0.1"}
 KST = datetime.timezone(datetime.timedelta(hours=9))
 BENCH = {"US": ("^GSPC", "S&P 500"), "KOSPI": ("^KS11", "코스피"), "KOSDAQ": ("^KQ11", "코스닥")}
 MIN_SHARE = 0.9
-COMPACT = set()   # 조각 줄이기(style_compact)를 쓰는 시장 — 목업 확인 뒤 {"us"}. 한국(quick-kr 95.9MB)은 아직 넉넉해 그대로
+COMPACT = set()   # 조각 줄이기를 쓰는 시장(목업 확인 뒤 {"us"}) — 되풀이 style → class + 공용 qs.css(style_compact) · 봉 자료 = 종목 파일 cb(candle_pack). 한국(quick-kr 95.9MB)은 넉넉해 그대로
 NEWS_DAYS = 7   # 옛 NEWS_MAX = 3 자르기 없앰 — 화면이 전부 싣고 5건 펼침
 sys.path.insert(0, EXP)
 sys.path.insert(0, os.path.join(EXP, "stock-radar"))
@@ -45,6 +45,8 @@ sys.path.insert(0, HERE)
 import render_quick as RQ  # noqa: E402
 import design_kit as dk  # noqa: E402  — 늦음 상자(mark_stamp_late, 2026-11-21)
 import style_compact as SC  # noqa: E402  — 미국 조각 줄이기(되풀이 style → class, quick-us 150MB 한도, 2026-12-02)
+import candle_pack as CP  # noqa: E402  — 봉 자료 = 종목 파일 cb 칸 하나로(조각엔 표시만, 2026-12-02)
+import candle_chart as CC  # noqa: E402
 
 _LAP = [time.time(), time.time()]
 
@@ -241,6 +243,47 @@ def dart_list(cache_path, codes):
 PAGES_BASE = os.environ.get("QUICK_PAGES_BASE", "https://alpha-scope.pages.dev")
 
 
+def cb_of(out, d, k):
+    """이미 쓴 종목 파일(out/d/k.json)의 봉 자료 cb — 없으면 None(조각 자료 그대로)."""
+    try:
+        return json.load(open(os.path.join(out, d, k + ".json"), encoding="utf-8")).get("cb")
+    except (OSError, ValueError):
+        return None
+
+
+def share_styles(out, d, prev):
+    """d/ 조각들의 <style data-qs> 규칙을 공용 d/qs.css 한 파일로(style_compact.externalize). 전날 qs.css = --prev 먼저, 없으면 Pages.
+    규칙을 못 찾은 이름이 있으면 조각을 그대로 두고 알린다(그날은 조각마다 규칙 — 화면은 그대로, 크기만 그대로)."""
+    old = ""
+    pp = os.path.join(prev, d, SC.CSS_FILE) if prev else ""
+    if pp and os.path.exists(pp):
+        old = open(pp, encoding="utf-8").read()
+    else:
+        try:
+            r = requests.get(f"{PAGES_BASE}/{d}/{SC.CSS_FILE}", timeout=30)
+            old = r.text if r.status_code == 200 else ""
+        except Exception:  # noqa: BLE001
+            old = ""
+    names = [x for x in os.listdir(os.path.join(out, d)) if x.endswith(".html")]
+    frags = {x: open(os.path.join(out, d, x), encoding="utf-8").read() for x in names}
+    new, css, missing = SC.externalize(frags, old)
+    if missing:
+        print(f"[quick] {d} 공용 모양 파일: 규칙 없는 이름 {len(missing)}개 — 조각을 그대로 둠(전날 {SC.CSS_FILE} 를 못 읽음?)")
+        try:   # 전날 조각을 그대로 올린 종목은 모양이 빠져 보일 수 있다 — 다음 실행(새 조각)까지. 알려서 손으로 다시 돌리게
+            import notify
+            notify.event("수집 실패", f"간단 종목 {d}: 공용 모양 파일(qs.css) 규칙 {len(missing)}개를 못 찾음 — 전날 조각 화면이 깨질 수 있음, 다시 실행 필요")
+        except Exception:  # noqa: BLE001
+            pass
+        if old:
+            open(os.path.join(out, d, SC.CSS_FILE), "w", encoding="utf-8").write(old)   # 전날 조각이 쓰던 규칙은 남긴다
+        return
+    for x, h in new.items():
+        if h != frags[x]:
+            open(os.path.join(out, d, x), "w", encoding="utf-8").write(h)
+    open(os.path.join(out, d, SC.CSS_FILE), "w", encoding="utf-8").write(css)
+    print(f"[quick] {d} 공용 모양 파일 {SC.CSS_FILE} {len(css) // 1024}KB · 규칙 {css.count(chr(10))}개")
+
+
 def carry(d, names, prev, out):
     """쉬는 시장 조각(d/ 아래 종목 .json · .html + bench · version)을 그대로 옮긴다 — 지난 결과(--prev) 먼저, 없으면 Pages 에서 받는다. 옮긴 종목 수."""
     dst = os.path.join(out, d)
@@ -260,7 +303,7 @@ def carry(d, names, prev, out):
         except Exception:  # noqa: BLE001
             pass
         return None
-    fns = [n + ext for n in names for ext in (".json", ".html")] + ["bench.json", "version.json"]
+    fns = [n + ext for n in names for ext in (".json", ".html")] + ["bench.json", "version.json", SC.CSS_FILE]
     with concurrent.futures.ThreadPoolExecutor(8) as ex:
         got = {x for x in ex.map(get, fns) if x}
     print(f"[quick] {d} 조각 Pages 에서 {len(got)}/{len(fns)} 파일")
@@ -369,6 +412,12 @@ def main():
         if m["sym"] in got:
             dates, c, v, hi_s, lo_s, op_s = got[m["sym"]]
             f = stock_file(m, dates, c, v, hi_s, lo_s, newest, op_s)
+            if m["dir"] in COMPACT:   # 봉 자료 = 2년 정확한 값 한 칸(cb) — 종목 화면 · 관심 탭이 같이 읽는다. 옛 칸(ob · hb · lb · vs · vu, 1년 어림값)은 뺀다
+                cb = CP.pack(CC.rows(bars_all.get(m["sym"]), 0 if m["m"] == "KR" else 2), 0 if m["m"] == "KR" else 2)
+                if cb:
+                    f["cb"] = cb
+                    for k in ("ob", "hb", "lb", "vs", "vu"):
+                        f.pop(k, None)
             fresh += 1
         elif prev and os.path.exists(os.path.join(prev, m["dir"], m["file"] + ".json")):
             f = json.load(open(os.path.join(prev, m["dir"], m["file"] + ".json"), encoding="utf-8"))
@@ -482,10 +531,14 @@ def main():
             h = open(os.path.join(prev, m["dir"], m["file"] + ".html"), encoding="utf-8").read()
             if late_day.get(m["dir"]):   # 오늘 다른 종목보다 날짜가 이르면 늦음 상자
                 h = dk.mark_stamp_late(h, dk.kst_close_day(late_day[m["dir"]], "US" if m["dir"] == "us" else "KR"))
-            open(os.path.join(out, m["dir"], m["file"] + ".html"), "w", encoding="utf-8").write(SC.compact(h) if m["dir"] in COMPACT else h)
+            pages.setdefault(key, h)
             reused += 1
     for (d, k), h in pages.items():
-        open(os.path.join(out, d, k + ".html"), "w", encoding="utf-8").write(SC.compact(h) if d in COMPACT else h)
+        if d in COMPACT:
+            h = SC.compact(CP.detach(h, cb_of(out, d, k)))
+        open(os.path.join(out, d, k + ".html"), "w", encoding="utf-8").write(h)
+    for d in sorted(COMPACT & active):
+        share_styles(out, d, prev)
 
     total = len(metas)
     for d in sorted(active):

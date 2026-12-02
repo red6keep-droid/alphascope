@@ -23,18 +23,25 @@ def _js():
 SCRIPT = "<script>" + _js() + "</script>"
 
 
-def card(name, bars, dec=0, avg=None, title="가격 흐름"):
-    """bars = [{day, open, high, low, close, volume}] (오래된 것 → 최신). avg = {"price": 값, "label": "내 평단"} — 회원 본인 화면에서만(공개 HTML 엔 넣지 않는다)."""
-    rows = []
-    for b in bars[-DAYS:]:
+def rows(bars, dec=0):
+    """bars = [{day, open, high, low, close, volume}] → 차트 자료 [[날짜, 시, 고, 저, 종, 거래량]] (최근 DAYS 봉).
+    간단 종목 파일(collect_quick 의 cb 칸)도 이 함수로 만든다 — 종목 화면 차트와 값이 같게."""
+    out = []
+    for b in (bars or [])[-DAYS:]:
         c = b.get("close")
         if not c:
             continue
         o = b.get("open") or c
-        rows.append([b["day"], round(o, dec + 2), round(max(b.get("high") or c, o, c), dec + 2), round(min(b.get("low") or c, o, c), dec + 2), round(c, dec + 2), int(b.get("volume") or 0)])
-    if len(rows) < 20:
+        out.append([b["day"], round(o, dec + 2), round(max(b.get("high") or c, o, c), dec + 2), round(min(b.get("low") or c, o, c), dec + 2), round(c, dec + 2), int(b.get("volume") or 0)])
+    return out
+
+
+def card(name, bars, dec=0, avg=None, title="가격 흐름"):
+    """bars = [{day, open, high, low, close, volume}] (오래된 것 → 최신). avg = {"price": 값, "label": "내 평단"} — 회원 본인 화면에서만(공개 HTML 엔 넣지 않는다)."""
+    rows_ = rows(bars, dec)
+    if len(rows_) < 20:
         return ""
-    d = {"name": name, "dec": dec, "bars": rows}
+    d = {"name": name, "dec": dec, "bars": rows_}
     if avg:
         d["avg"] = avg
     data = html.escape(json.dumps(d, ensure_ascii=False, separators=(",", ":")), quote=True)

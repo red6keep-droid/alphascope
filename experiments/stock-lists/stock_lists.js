@@ -383,9 +383,17 @@
     }
     function shown(x) { return !cur || inG(symOf(x), cur); }
 
-    /* ── 차트 자료: 종목 파일(1년 일봉) → [[날짜, 시, 고, 저, 종, 거래량]]. 한 번 받은 것은 다시 받지 않는다 ── */
+    /* ── 차트 자료: 종목 파일(cb = 2년 정확한 값, 옛 파일 = 1년 ob · hb · lb) → [[날짜, 시, 고, 저, 종, 거래량]]. 한 번 받은 것은 다시 받지 않는다 ── */
     var BAR = {}, WAIT = {}, WK = {};
     function fileBars(d) {
+      if (d && d.cb && d.cb.dd && d.cb.dd.length >= 5) {   // 새 파일(2026-12-02) = 2년 정확한 값 한 칸 — candle_pack.py · quick_page.js unpackCb 와 같은 규칙
+        var cb = d.cb, k = Math.pow(10, cb.u), t1 = Date.parse(cb.d0 + 'T00:00:00Z'), vm = Math.pow(10, cb.vk || 0), cc = 0, rows = [];
+        for (var j = 0; j < cb.dd.length; j++) {
+          cc += cb.c[j]; var oo = cc + cb.o[j];
+          rows.push([new Date(t1 + cb.dd[j] * 864e5).toISOString().slice(0, 10), oo / k, (Math.max(oo, cc) + cb.h[j]) / k, (Math.min(oo, cc) - cb.l[j]) / k, cc / k, cb.v[j] * vm]);
+        }
+        return rows;
+      }
       var px = d && d.px, dd = d && d.dd; if (!px || !dd || px.length < 5 || !d.d0) return null;
       /* ob · hb · lb = 그날 종가 대비 십만분율(collect_quick.candle_fields) — 유효 숫자 5자리로 되읽는다. vs = 거래량 0 ~ 999 × vu */
       var t0 = Date.parse(d.d0 + 'T00:00:00Z'), ob = d.ob || [], hb = d.hb || [], lb = d.lb || [], vs = d.vs || [], vu = d.vu || 0;

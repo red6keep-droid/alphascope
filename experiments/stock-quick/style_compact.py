@@ -128,3 +128,39 @@ def compact(html):
     body = _TAG.sub(fix, html)
     used = {k: css for _s, (_i, css, k) in plan.items()}
     return MARK + "".join(f".{k}.{k}{{{css}}}" for k, css in used.items()) + "</style>" + body
+
+
+# ── 공용 모양 파일(us/qs.css) — 조각마다 맨 앞에 적던 <style data-qs> 규칙을 한 파일로 (2026-12-02) ──
+# class 이름 = 규칙 글자의 crc32 라 조각이 달라도 같은 규칙 = 같은 이름 → 합쳐도 겹치지 않는다.
+# 조각에는 빈 <style data-qs></style> 만 남는다(MARK 가 남아 compact 가 다시 손대지 않음). 읽는 쪽 = quick_page.js(같은 곳에서 qs.css 를 받아 앞에 붙임).
+CSS_FILE = "qs.css"
+EXT = MARK + "</style>"
+_BLOCK = re.compile(re.escape(MARK) + r"(.*?)</style>", re.S)
+_RULE = re.compile(r"\.(q[0-9a-z]+)\.\1\{([^{}]*)\}")
+_USED = re.compile(r'\sclass="([^"]*)"')
+
+
+def rules_of(css):
+    """`.qX.qX{…}` 글자 → {이름: 선언}."""
+    return dict(_RULE.findall(css or ""))
+
+
+def externalize(frags, old_css=""):
+    """frags = {이름: 조각 HTML} → (바꾼 frags, qs.css 글자, 규칙을 못 찾은 class 이름 집합).
+    규칙 = 이번 조각들의 <style data-qs> + 지난 qs.css(전날 조각을 그대로 올린 것들이 쓰는 이름). qs.css 에는 지금 조각들이 쓰는 이름만 남긴다.
+    못 찾은 이름이 하나라도 있으면 아무것도 바꾸지 않고 그대로 돌려준다(화면이 깨지지 않게 — 그날은 조각마다 규칙을 그대로 둔다)."""
+    known = rules_of(old_css)
+    for h in frags.values():
+        m = _BLOCK.search(h) if h else None
+        if m:
+            known.update(rules_of(m.group(1)))
+    used = set()
+    for h in frags.values():
+        for c in _USED.findall(h or ""):
+            used.update(x for x in c.split() if re.fullmatch(r"q[0-9a-z]+", x))
+    missing = {x for x in used if x not in known}
+    if missing:
+        return frags, "", missing
+    out = {k: (_BLOCK.sub(lambda m: EXT, h, count=1) if h else h) for k, h in frags.items()}
+    css = "".join(f".{k}.{k}{{{known[k]}}}\n" for k in sorted(used))
+    return out, css, set()
