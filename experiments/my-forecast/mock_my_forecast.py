@@ -125,6 +125,9 @@ CSS = """<style>""" + GRADE_ICON_CSS + """
 .mf-t b img{vertical-align:0 !important;}
 .mf-big{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 10px;margin:4px 0 0;}
 .mf-big .mf-dir{font-size:24px;line-height:32px;}
+.mf-exp{font-size:17px;line-height:32px;font-weight:700;color:#111;}
+.mf-past-li{position:relative;}.mf-past-li b{font-family:var(--num);}
+.mf-facts em{width:12px;text-align:center;}
 .mf-big .mf-when{margin:0;}
 /* 그래프 = 관심 탭 두 칸씩과 같이 봉차트 그림만 */
 .mf-chart [data-candle]>div:not(:has(>canvas)){display:none !important;}
@@ -349,7 +352,7 @@ def title_line(f):
     _, tgt, up, pct, days, until, _, _ = f
     lg = dk.ticker_logo(SYMS[tgt], 22) if tgt in SYMS else ""
     return (f'<div class="mf-t"><b>{lg}{esc(tgt)}</b></div>'
-            f'<div class="mf-big"><span class="mf-dir {"mf-up" if up else "mf-dn"}">{"+" if up else "−"}{pct}% 이상 {"상승" if up else "하락"}</span>'
+            f'<div class="mf-big"><span><span class="mf-dir {"mf-up" if up else "mf-dn"}">{"+" if up else "−"}{pct}% 이상 {"상승" if up else "하락"}</span><span class="mf-exp">이 예상됩니다</span></span>'
             f'<span class="mf-when">{until}까지 ({MONTH[days]}개월)</span></div>')
 
 
@@ -360,7 +363,7 @@ def row(f, i, tag="li", full=False, rare=0, common=0, link=True, small=0):
     return (f'<{tag} class="mf-row"{href} data-kind="{KIND_OF[tgt]}">'
             f'<div class="mf-who">{who(name)}<span class="mf-st">{pts(n, st, tgt)}{small_mark(tgt, small) if small == 1 else ""}{status(st)}{conf_line(f) if link or full else ""}</span></div>'
             + title_line(f)
-            + f'<div class="mf-past">과거 기록 <b>10번 중 {n}번</b>{dk.tip(past_tip(f, n))}</div>'
+            + ("" if link or full else f'<div class="mf-past">과거 기록 <b>10번 중 {n}번</b>{dk.tip(past_tip(f, n))}</div>')
             + label(n, st, rare, common)
             + (body_parts(f, full) if link or full else f'<div class="mf-why">{esc(why)}</div>')
             + f'</{tag}>')
@@ -410,14 +413,68 @@ def bars_of(tgt):
 SYMS = {"삼성전자": "005930.KS", "SK하이닉스": "000660.KS", "엔비디아": "NVDA", "테슬라": "TSLA", "애플": "AAPL", "네패스": "033640.KQ", "태웅": "044490.KQ"}
 
 
+def thumb(src, w=330, H=164):
+    """관심 탭 `네 칸` 작은 봉차트(stock_lists.js thumb)를 Python 으로 옮김 — 봉 칸 4 · 몸통 3 · 이동평균 20 · 60 · 격자 · 날짜(13봉마다). 높이 164 = 네 칸 칸의 그림 높이."""
+    SLOT, BW, AX = 4, 3, 16
+    h = H - AX
+    n = min(w // SLOT, len(src))
+    off = len(src) - n
+    v = src[off:]
+    lo = min(b[3] for b in v); hi = max(b[2] for b in v); rg = (hi - lo) or 1
+    Y = lambda p: round((5 + (h - 10) * (1 - (p - lo) / rg)) * 10) / 10
+    X = lambda i: i * SLOT + (SLOT - 1) / 2 + .5
+    g, tx, STEP = "", "", 13
+    for q in (1, 2, 3):
+        g += f"M0 {round(h * q / 4) + .5}H{w}"
+    for i, b in enumerate(v):
+        if (off + i) % STEP:
+            continue
+        x = round(X(i)) + .5
+        g += f"M{x} 0V{h}"
+        pv = src[off + i - STEP] if off + i - STEP >= 0 else None
+        ny = pv and pv[0][:4] != b[0][:4]
+        lab = (b[0][2:4] + "/" if ny else "") + b[0][5:7] + "/" + b[0][8:10]
+        ed = 26 if ny else 16
+        if ed < x < w - ed:
+            tx += f'<text x="{x}" y="{h + 13}" text-anchor="middle" font-size="12" fill="#6B7280"{" font-weight=\"700\"" if ny else ""}>{lab}</text>'
+    g += f"M0 {h + .5}H{w}"
+    o = f'<path d="{g}" stroke="#ECF0F5" stroke-width="1" fill="none"/>' + tx
+    for pn, col in ((20, "#E5534B"), (60, "#F08C2E")):
+        d = ""
+        for i in range(n):
+            j = off + i
+            if j < pn - 1:
+                continue
+            y = Y(sum(src[k][4] for k in range(j - pn + 1, j + 1)) / pn)
+            if 0 <= y <= h:
+                d += ("L" if d else "M") + f"{X(i)} {y}"
+        if d:
+            o += f'<path d="{d}" fill="none" stroke="{col}" stroke-width="1" opacity=".8"/>'
+    wu = wd = wf = bu = bd = ""
+    for i, b in enumerate(v):
+        x = round(X(i)) + .5
+        t1 = f"M{x} {Y(b[2])}V{Y(b[3])}"
+        y1, y2 = Y(max(b[1], b[4])), Y(min(b[1], b[4]))
+        if y2 - y1 < 1:
+            y2 = y1 + 1
+        r = f"M{x - BW / 2} {y1}h{BW}V{y2}h-{BW}z"
+        if b[4] > b[1]:
+            wu += t1; bu += r
+        elif b[4] < b[1]:
+            wd += t1; bd += r
+        else:
+            wf += t1 + f"M{x - BW / 2} {y1 + .5}h{BW}"
+    o += (f'<path d="{wu}" stroke="#d93025" stroke-width="1"/><path d="{wd}" stroke="#1a73e8" stroke-width="1"/><path d="{wf}" stroke="#9CA3AF" stroke-width="1"/>'
+          f'<path d="{bu}" fill="#d93025"/><path d="{bd}" fill="#1a73e8"/>')
+    return f'<svg viewBox="0 0 {w} {H}" width="100%" aria-hidden="true" style="display:block;">{o}</svg>'
+
+
 def chart(tgt):
+    """12-02 사용자: 관심 탭 `네 칸` 작은 봉차트로(종목 페이지 봉차트는 너무 큼)."""
     b = bars_of(tgt)
     if not b:
         return ""
-    rows_ = candle_chart.rows(b, 0 if SYMS[tgt].endswith((".KS", ".KQ")) else 2)
-    d = {"name": tgt, "dec": 0 if SYMS[tgt].endswith((".KS", ".KQ")) else 2, "bars": rows_}
-    data = html.escape(json.dumps(d, ensure_ascii=False, separators=(",", ":")), quote=True)
-    return f'<div class="mf-chart"><div data-candle="{data}"></div></div>'   # 관심 탭 `두 칸씩` 과 같은 그림만(머리 줄 · 거래량 줄 · 범례 숨김)
+    return f'<div class="mf-chart">{thumb(candle_chart.rows(b, 2))}</div>'
 
 
 def body_parts(f, full=False):
@@ -425,8 +482,10 @@ def body_parts(f, full=False):
     name, tgt, up, pct, days, until, st, why = f
     fs = facts(tgt, up)
     li = "".join(f'<li><em class="{"is-up" if l["s"] == "up" else "is-dn"}">{"▲" if l["s"] == "up" else "▼"}</em><span>{esc(l["t"])}</span><small>{l["d"]}</small></li>' for l in fs)
-    why_box = (f'<details class="mf-fold" data-acc="1"{" open" if full else ""}><summary><span>시나리오 근거 <b>{len(fs)}</b></span>{dk.fold_btn()}</summary>'
-               f'<ul class="mf-facts">{li}</ul></details>') if fs else ""
+    n = n10(tgt, up, pct, days)
+    li += f'<li class="mf-past-li"><em>·</em><span>과거 기록 <b>10번 중 {n}번</b>{dk.tip(past_tip(f, n))}</span></li>'   # 12-02: 과거 기록 = 근거 안 맨 아래 줄
+    why_box = (f'<details class="mf-fold" data-acc="1"{" open" if full else ""}><summary><span>시나리오 근거</span>{dk.fold_btn()}</summary>'
+               f'<ul class="mf-facts">{li}</ul></details>')
     return (chart(tgt)
             + f'<div class="mf-h">시나리오</div><div class="mf-why{" is-full" if full else " is-story"}">{esc(why)}</div>'
             + why_box
