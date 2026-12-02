@@ -6,7 +6,8 @@
 규칙:
 - 테마(index.html)에 `.post-body [style*="font-size:22px"]` 처럼 인라인 style 글자를 보고 고르는 규칙이 있다 —
   그 글자가 든 선언은 인라인에 남기고 나머지만 class 로 옮긴다. 남길 것과 옮길 것이 같은 속성 집안(padding · padding-left)이면 통째로 인라인.
-- display · visibility 선언도 늘 인라인 — 테마 · 스크립트가 `el.style.display = ''` 로 숨김을 푸는 칸이 그대로 풀리게.
+- `display:none` · visibility 선언은 인라인에 남긴다 — 테마 스크립트가 `el.style.display = ''` 로 숨김을 풀고
+  `style.display === 'none'` 으로 숨은 칸을 찾는다. display:flex 같은 다른 값은 옮겨도 된다('' 로 되돌리면 class 값이 다시 선다).
 - class 이름 = 옮길 글자의 crc32 36진수 (같은 글자 = 언제나 같은 이름). 한 조각에서 이름이 겹치면 그 style 은 바꾸지 않는다.
 - 선택자는 `.qX.qX` (같은 class 두 번 = 특이도 0,2,0) — 테마의 `.post-body li` 같은 규칙에 지지 않게. !important 는 쓰지 않는다
   (스크립트가 el.style.display 로 숨기고 보이는 칸이 그대로 움직이게).
@@ -25,7 +26,7 @@ _TAG = re.compile(r"<[a-zA-Z][^<>]*?\sstyle=\"[^\"]*\"[^<>]*>")
 _STYLE = re.compile(r"\sstyle=\"([^\"]*)\"")
 _CLASS = re.compile(r"\sclass=\"([^\"]*)\"")
 MIN_COUNT, MIN_LEN = 2, 6
-KEEP_PROPS = {"display", "visibility"}   # 스크립트가 el.style.display = '' 로 되돌리는 칸 — class 로 옮기면 숨김이 안 풀린다
+KEEP_PROPS = {"visibility"}   # 늘 인라인 — 아래 _hold 의 display:none 과 같은 까닭
 _B36 = "0123456789abcdefghijklmnopqrstuvwxyz"
 THEME = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "index.html")
 _theme_pats = None
@@ -57,14 +58,20 @@ def _prop(decl):
     return decl.split(":", 1)[0].strip().lower()
 
 
+def _hold(decl):
+    """인라인에 남길 선언인가 — display:none(스크립트가 style.display 로 숨김을 읽고 푼다) · visibility."""
+    p = _prop(decl)
+    return p in KEEP_PROPS or (p == "display" and decl.split(":", 1)[1].strip().lower().startswith("none"))
+
+
 def split(style, pats):
     """style 속성 글자 → (인라인에 남길 글자, class 로 옮길 CSS 글자). 옮길 것이 없으면 (style, "")."""
     raw = _html.unescape(style)
     if any(c in raw for c in "{}<()\\") or "/*" in raw:   # url( · calc( · 주석 — 나누지 않음
-        hold = any(p in raw for p in pats) or any(_prop(d) in KEEP_PROPS for d in raw.split(";") if d.strip())
+        hold = any(p in raw for p in pats) or any(_hold(d) for d in raw.split(";") if ":" in d)
         return (style, "") if hold else ("", raw)
     decls = [d.strip() for d in raw.split(";") if d.strip()]
-    keep = [d for d in decls if any(p in d for p in pats) or _prop(d) in KEEP_PROPS]
+    keep = [d for d in decls if any(p in d for p in pats) or (":" in d and _hold(d))]
     move = [d for d in decls if d not in keep]
     if not move:
         return style, ""

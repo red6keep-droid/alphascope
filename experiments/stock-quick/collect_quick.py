@@ -35,6 +35,7 @@ UA = {"User-Agent": "AlphaScope-quick/0.1"}
 KST = datetime.timezone(datetime.timedelta(hours=9))
 BENCH = {"US": ("^GSPC", "S&P 500"), "KOSPI": ("^KS11", "코스피"), "KOSDAQ": ("^KQ11", "코스닥")}
 MIN_SHARE = 0.9
+COMPACT = set()   # 조각 줄이기(style_compact)를 쓰는 시장 — 목업 확인 뒤 {"us"}. 한국(quick-kr 95.9MB)은 아직 넉넉해 그대로
 NEWS_DAYS = 7   # 옛 NEWS_MAX = 3 자르기 없앰 — 화면이 전부 싣고 5건 펼침
 sys.path.insert(0, EXP)
 sys.path.insert(0, os.path.join(EXP, "stock-radar"))
@@ -43,6 +44,7 @@ import tech_signals as ts  # noqa: E402
 sys.path.insert(0, HERE)
 import render_quick as RQ  # noqa: E402
 import design_kit as dk  # noqa: E402  — 늦음 상자(mark_stamp_late, 2026-11-21)
+import style_compact as SC  # noqa: E402  — 미국 조각 줄이기(되풀이 style → class, quick-us 150MB 한도, 2026-12-02)
 
 _LAP = [time.time(), time.time()]
 
@@ -480,10 +482,10 @@ def main():
             h = open(os.path.join(prev, m["dir"], m["file"] + ".html"), encoding="utf-8").read()
             if late_day.get(m["dir"]):   # 오늘 다른 종목보다 날짜가 이르면 늦음 상자
                 h = dk.mark_stamp_late(h, dk.kst_close_day(late_day[m["dir"]], "US" if m["dir"] == "us" else "KR"))
-            open(os.path.join(out, m["dir"], m["file"] + ".html"), "w", encoding="utf-8").write(h)
+            open(os.path.join(out, m["dir"], m["file"] + ".html"), "w", encoding="utf-8").write(SC.compact(h) if m["dir"] in COMPACT else h)
             reused += 1
     for (d, k), h in pages.items():
-        open(os.path.join(out, d, k + ".html"), "w", encoding="utf-8").write(h)
+        open(os.path.join(out, d, k + ".html"), "w", encoding="utf-8").write(SC.compact(h) if d in COMPACT else h)
 
     total = len(metas)
     for d in sorted(active):
