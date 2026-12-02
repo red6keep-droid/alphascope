@@ -143,8 +143,8 @@
     return o;
   }
   function fmt(v, dec) { return v.toLocaleString('ko-KR', { minimumFractionDigits: dec, maximumFractionDigits: dec }); }
-  function sgnPct(v) { return (v > 0 ? '+' : v < 0 ? '−' : '') + Math.abs(v).toFixed(2) + '%'; }
-  function tri(v) { return v > 0 ? '▲' : v < 0 ? '▼' : ''; }
+  function sgnPct(v) { return (v > 0 ? '+' : v < 0 ? '\u2212' : '') + Math.abs(v).toFixed(2) + '%'; }
+  function tri(v) { return v > 0 ? '\u25B2' : v < 0 ? '\u25BC' : ''; }
   function fmtVol(v) { return v >= 1e6 ? (v / 1e6).toFixed(2).replace(/\.?0+$/, '') + 'm' : v >= 1e3 ? Math.round(v / 1e3) + 'k' : String(Math.round(v)); }
   function ticks(lo, hi, n) {
     var span = hi - lo || Math.abs(hi) || 1, raw = span / n, p = Math.pow(10, Math.floor(Math.log10(raw))), st = [1, 2, 2.5, 5, 10].map(function (k) { return k * p; }).find(function (k) { return k >= raw; });
@@ -211,7 +211,7 @@
   Chart.prototype.topBar = function () {
     var self = this, t = this.btns; t.innerHTML = '';
     // 일 → 주 → 월 → 분기 → 년 → 일 한 버튼
-    var cyc = btn(UNIT_KO[this.unit], false); cyc.style.minWidth = '44px'; cyc.style.borderColor = '#94A3B8';   // 늘 무언가 골라져 있는 버튼 = 테두리만 살짝 진하게 cyc.setAttribute('aria-label', '일봉 · 주봉 · 월봉 · 분기봉 · 년봉 바꾸기');
+    var cyc = btn(UNIT_KO[this.unit], false); cyc.style.minWidth = '44px'; cyc.style.borderColor = '#94A3B8';   // 늘 무언가 골라져 있는 버튼 = 테두리만 살짝 진하게 cyc.setAttribute('aria-label', '일봉 \u00B7 주봉 \u00B7 월봉 \u00B7 분기봉 \u00B7 년봉 바꾸기');
     cyc.onclick = function () { self.unit = UNITS[(UNITS.indexOf(self.unit) + 1) % UNITS.length]; self.build(); self.draw(); }; t.appendChild(cyc);
     var IB = 'font:inherit;width:32px;height:30px;border-radius:6px;cursor:pointer;display:flex;align-items:center;justify-content:center;';
     if (this.full) {   // 지표 = 글자 대신 아이콘 버튼(조절 막대 셋), 열려 있으면 검은 바탕
@@ -456,7 +456,7 @@
       var ya = avgIn ? Y(avg.price) : (avg.price > hi ? TOPS + 8 : TOPS + priceH - 8), diff = (last[4] / avg.price - 1) * 100;
       if (avgIn) { g.strokeStyle = VIO; g.lineWidth = 1; g.setLineDash([4, 3]); g.beginPath(); g.moveTo(0, ya); g.lineTo(pw, ya); g.stroke(); g.setLineDash([]); }
       g.font = '12px ' + font; g.textAlign = 'left';
-      var lab = (avg.label || '내 평단') + ' ' + fmt(avg.price, self.dec) + ' ', dtx = tri(diff) + Math.abs(diff).toFixed(2) + '%' + (avgIn ? '' : avg.price > hi ? ' ↑' : ' ↓');
+      var lab = (avg.label || '내 평단') + ' ' + fmt(avg.price, self.dec) + ' ', dtx = tri(diff) + Math.abs(diff).toFixed(2) + '%' + (avgIn ? '' : avg.price > hi ? ' \u2191' : ' \u2193');
       var w1 = Math.ceil(g.measureText(lab).width), w2 = Math.ceil(g.measureText(dtx).width), ly2 = Math.round(ya + (avgIn ? -9 : 0));
       var ly0 = ly2, lx = 5, hit = function (x, y) { return (self._hl || []).some(function (r) { return x < r[0] + r[2] && x + w1 + w2 + 6 > r[0] && Math.abs(y - r[1]) < 15; }); };
       if (hit(lx, ly2) && avgIn) ly2 = Math.round(ya + 10);   // 최고 · 최저 글자와 겹치면 선 아래로
@@ -537,7 +537,7 @@
       this.legend.querySelector('[data-x]').onclick = function () { self.maOn = true; self.topBar(); self.draw(); };
     } else { this.legend.style.display = 'none'; }
     this.scaleB.innerHTML = (this.log ? 'Log' : 'Linear') + ' <svg width="10" height="10" viewBox="0 0 10 10" fill="none" stroke="#111" stroke-width="1.3" stroke-linecap="round" style="vertical-align:0;"><path d="M2 4l3 3 3-3"/></svg>';
-    this.scaleB.setAttribute('aria-label', '가격축 일반 · 로그 바꾸기'); this.scaleB.style.right = '4px'; this.scaleB.style.display = 'none';   // Linear · Log 버튼 = 없음
+    this.scaleB.setAttribute('aria-label', '가격축 일반 \u00B7 로그 바꾸기'); this.scaleB.style.right = '4px'; this.scaleB.style.display = 'none';   // Linear · Log 버튼 = 없음
     this.tipDraw(sel, sel === null ? 0 : X(sel), pw, TOPS, H - XH, land);
     // 최신으로 (넘겨본 뒤에만)
     this.latest.style.display = this.end < this.bars.length ? 'flex' : 'none';
@@ -589,7 +589,31 @@
     document.querySelectorAll('[data-kr-live="1"]').forEach(function (e) { e.style.display = on ? 'flex' : 'none'; });
   }
   function init() { document.querySelectorAll('[data-candle]').forEach(function (r) { if (!r.__c) r.__c = new Chart(r); }); krLive(); }
+  window.__asCandleInit = init;   // 나중에 끼운 [data-candle](종목 모아보기 관심 탭 차트 보기)을 그리게 — 이미 그린 칸은 건너뛴다
   setInterval(krLive, 60000);
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
+})();
+
+/* 차트 읽기 — 차트 카드 아래 [data-ct-btn] 을 누르면 바로 다음 [data-ct-box](캐릭터 채팅)를 여닫는다. 말풍선은 0.5초 간격으로 하나씩.
+   문서 클릭 위임이라 853종목 페이지처럼 조각을 나중에 끼워 넣어도 돈다. 새 호출 0 (캐릭터 그림은 열 때 처음 한 번 — loading=lazy). 한 번만 돈다. */
+(function () {
+  if (window.__asChartTalk) return;
+  window.__asChartTalk = 1;
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest && e.target.closest('[data-ct-btn]');
+    if (!b) return;
+    var x = b.nextElementSibling;
+    if (!x || !x.hasAttribute('data-ct-box')) return;
+    var open = x.hidden;
+    x.hidden = !open;
+    b.setAttribute('aria-expanded', open ? 'true' : 'false');
+    var w = b.querySelector('[data-ct-word]');
+    if (w) w.textContent = open ? '차트 읽기 접기' : '차트 읽기';
+    var rows = x.querySelectorAll('.ct-row');
+    for (var i = 0; i < rows.length; i++) {
+      rows[i].classList.remove('on');
+      if (open) (function (r, k) { setTimeout(function () { r.classList.add('on'); }, 120 + k * 500); })(rows[i], i);
+    }
+  });
 })();
 
