@@ -130,9 +130,37 @@ V4_TAIL = (" Each character keeps exactly the shape, colors, face and outfit of 
            "No text, no letters, no numbers, no speech bubbles.")
 
 
+# 5차 시험(12-02 밤): 기준 그림 = 상승이 불꽃 머리(모자 · 목수건 없음, 허리띠) · 분석이 별 없는 풀색 모자 · 하락이 그대로.
+# 장면 = 전장의 장소 · 소품(모래주머니 진지 · 참호 · 작전 천막 · 끊어진 다리). 무기 · 폭발 · 부상 · 실제 나라 표지 없음.
+#   v5 = klein-4b 장면 넷 × 씨앗 둘(약 600) · v5c = klein-9b 첫 장면 한 장(약 1,500)
+V5 = [
+    ("up-hill", ["up"], "sty_day",
+     "On top of a grassy hill, the character from image 0 stands on its two legs behind a low wall of stacked sandbags, "
+     "cheering with its mouth wide open and raising one small red flag high in its right hand. Below the hill spreads a "
+     "wide battlefield plain: rows of small canvas tents, a long line of wooden supply carts climbing a dirt road, and "
+     "distant clouds of dust. Bright morning sun."),
+    ("down-trench", ["down"], "sty_rain",
+     "In a muddy trench lined with wooden planks under steady rain, the character from image 0 stands on its two feet "
+     "and calmly lifts one sandbag with both hands to rebuild a low, slumped wall of sandbags. Puddles on the trench "
+     "floor, a grey rainy sky, a few empty wooden crates stacked in the corner."),
+    ("mid-tent", ["mid"], "sty_night",
+     "Inside a canvas command tent at night, the character from image 0 stands on its two orange feet on a wooden stool "
+     "beside a large table covered by a paper map of hills and rivers, pushing one small wooden marker block across "
+     "the map with its right wing. One oil lamp hangs above the table and lights the map warmly. Through the open tent "
+     "flap, a searchlight beam sweeps the dark sky."),
+    ("down-up-bridge", ["down", "up"], "sty_wind",
+     "On a windy day at a river crossing, a narrow wooden bridge is broken in the middle. On the near bank the character "
+     "from image 0 stands on its two feet studying the gap with a calm face, and beside it the character from image 1 "
+     "stands on its two legs pointing eagerly across the water with one arm. A few wooden supply crates are stacked "
+     "on the bank. Grass and reeds bend in the wind."),
+]
+
+
 def v4_jobs(which):
-    suffix = "_v1" if which == "v4a" else ""
-    rows = V4[:1] if which == "v4c" else V4
+    if which.startswith("v5"):
+        rows, suffix = (V5[:1] if which == "v5c" else V5), ""
+    else:
+        rows, suffix = (V4[:1] if which == "v4c" else V4), ("_v1" if which == "v4a" else "")
     return [(key, [f"src/ref_{c}{suffix}.png" for c in chars] + [f"src/{sty}.png"], text)
             for key, chars, sty, text in rows]
 
@@ -168,16 +196,16 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--models", default="klein-4b,klein-9b")
     ap.add_argument("--seeds", type=int, default=2)
-    ap.add_argument("--set", default="v1", choices=["v1", "v2", "v3", "v4a", "v4b", "v4c"])
+    ap.add_argument("--set", default="v1", choices=["v1", "v2", "v3", "v4a", "v4b", "v4c", "v5", "v5c"])
     a = ap.parse_args()
     account, token = os.environ.get("CF_ACCOUNT_ID", "").strip(), os.environ.get("CF_AI_TOKEN", "").strip()
     if not account or not token:
         sys.exit("CF_ACCOUNT_ID · CF_AI_TOKEN 이 없습니다 (GitHub Secrets).")
     log = []
     if a.set != "v1":   # v2 · v3 = klein-4b 장면 넷 × 씨앗 셋(약 900) · v4a · v4b = 넷 × 둘(약 600) · v4c = klein-9b 한 장(약 1,500)
-        model_id, extra, _ = MODELS["klein-9b" if a.set == "v4c" else "klein-4b"]
-        if a.set.startswith("v4"):
-            scenes, tail, seeds = v4_jobs(a.set), V4_TAIL, (1 if a.set == "v4c" else min(a.seeds, 2))
+        model_id, extra, _ = MODELS["klein-9b" if a.set in ("v4c", "v5c") else "klein-4b"]
+        if a.set[:2] in ("v4", "v5"):
+            scenes, tail, seeds = v4_jobs(a.set), V4_TAIL, (1 if a.set in ("v4c", "v5c") else min(a.seeds, 2))
         else:
             scenes, tail = (V2, V2_TAIL) if a.set == "v2" else (V3, V3_TAIL)
             seeds = min(a.seeds, 3)
