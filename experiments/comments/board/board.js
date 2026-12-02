@@ -1013,14 +1013,31 @@
   });
   // 로그인한 뒤 — 내 정보를 읽고 화면을 회원 모습으로 다시 그린다. 별명이 없으면 프로필 만들기
   // 순서(11-30 밤 사용자) = 구글 로그인 → 약관 동의(처음 한 번) → 프로필 만들기(별명이 없으면) → 하려던 일
+  // 로그인 신호는 한 번에 두세 번 겹쳐 온다(로그인 창 결과 · 상태 알림 · 로그인 버튼) — 도는 중이면 같은 것을 돌려줘 동의 창을 다시 그리지 않는다(12-02)
+  var signP = null;
   function signedIn() {
-    return loadMe(VIEW && VIEW.key).then(function () {
+    if (signP) return signP;
+    var done = function () { signP = null; };
+    signP = loadMe(VIEW && VIEW.key).then(function () {
       if (VIEW) VIEW.render();
       var go = after.login; after.login = null;
       if (needAgree()) openAgree(go);
       else nickThen(go);
     });
+    signP.then(done, done);
+    return signP;
   }
+  // 어느 화면에서 로그인하든(메뉴 로그인 포함) 새 회원이면 바로 약관 동의(12-02) — 댓글 화면 밖에서도 듣는다.
+  // 페이지를 열 때 되살아난 로그인(as-signed 표시가 있던 기기의 첫 신호)은 건너뛴다 — 로그인해 둔 회원이 페이지마다 /v1/me 를 부르지 않게. 댓글 화면은 boot 가 읽는다
+  (function () {
+    var a = auth(); if (!a.onChange) return;
+    var fresh = !flag('as-signed');
+    a.onChange(function (u) {
+      if (!u) { fresh = true; if (ME) { ME = null; if (VIEW) VIEW.render(); } return; }
+      if (!fresh) { fresh = true; return; }
+      if (!ME) signedIn();
+    });
+  })();
   function nickThen(go) {
     if (ME && !ME.nick && !ME.owner) { after.nick = go; openWin('pask'); }
     else if (go) go();
@@ -1698,13 +1715,7 @@
   function boot(key, then) {
     var a = auth();
     if (!W.NFAuth && !flag('as-signed')) { then(); return; }
-    Promise.resolve(a.ready ? a.ready() : null).then(function () { return loadMe(key); }).catch(function () {}).then(function () {
-      if (a.onChange) a.onChange(function (u) {   // 테마 메뉴에서 로그인 · 로그아웃해도 맞춘다
-        if (!u && ME) { ME = null; if (VIEW) VIEW.render(); }
-        else if (u && !ME) signedIn();
-      });
-      then();
-    });
+    Promise.resolve(a.ready ? a.ready() : null).then(function () { return loadMe(key); }).catch(function () {}).then(then);   // 테마 메뉴의 로그인 · 로그아웃은 위 signedIn 아래에서 듣는다
   }
 
   function renderPage(root) {
