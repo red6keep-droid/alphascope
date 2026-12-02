@@ -22,6 +22,7 @@ sys.path.insert(0, os.path.join(BASE, ".."))
 sys.path.insert(0, os.path.join(BASE, "..", "market-commentary"))
 sys.path.insert(0, os.path.join(BASE, "..", "kr-stocks"))
 import design_kit as dk  # noqa: E402
+import famous_names as FN  # noqa: E402  누구나 아는 인물은 이름만
 import story_render as SR  # noqa: E402  시황 해설과 같은 꾸밈(강조 · 증감 색 · 종목 줄 · 지수 칸)
 import universe_kr as UKR  # noqa: E402
 
@@ -463,6 +464,7 @@ def titles(post):
 def render(post, market, lists=None, issues=(), forecasts=(), photo_html=""):
     """lists = 한국 · 미국 목록을 합친 {티커: 행(mk = kr | us)}. → (저장 제목, 본문 HTML, meta). summary 가 비면 본문 첫 문장(요청 12절 대체 규칙). 종목이 안 맞으면 지수만."""
     lists = lists or {}
+    post = FN.clean_obj(post)   # 누구나 아는 인물은 이름만 — 직위 · 직함 뺌
     th = SR.MOOD_THEME["flat"]   # 글 전체 = 보라 테마 하나 — 기사 방향으로 색을 바꾸지 않는다(방향은 라벨이 말한다)
     ink = th["ink"]
     col = {"tickers": [x["ticker"] for x in market.get("stocks") or [] if x.get("why") == "기사"]}
@@ -588,7 +590,7 @@ def fact_parts(f):
     src = (f.get("origin") or "").strip()
     if src and src not in line and not any(src in b for b in by):
         by.append(src)
-    return line, " · ".join(by)
+    return FN.plain(line), FN.plain(" · ".join(by))
 
 
 def fact_item(e, k, rows_by_event, fact_min=FACTS_MIN_SOURCES):
@@ -598,9 +600,9 @@ def fact_item(e, k, rows_by_event, fact_min=FACTS_MIN_SOURCES):
     d = DIR_KIND.get(e.get("direction"), "neutral")
     labels = dk.pill(dk.ISSUE_KO.get(e.get("cat"), "그 밖"), "area") + dk.pill(dk.DIR_KO.get(d), d)
     meta = [f'보도 {e.get("sourceCount")}곳']   # `사실 n개` 는 뺌
-    inner = dk.news_item(dk.esc(e["event"]), None, facts[0]["what"], (), labels, meta)
+    inner = dk.news_item(dk.esc(FN.plain(e["event"])), None, FN.plain(facts[0]["what"]), (), labels, meta)
     pid = dk.news_pop_id("kf", f'{e["event"]}:{k}')
-    rows = [{"line": e["event"]}] + [dict(zip(("line", "by"), fact_parts(f))) for f in facts]
+    rows = [{"line": FN.plain(e["event"])}] + [dict(zip(("line", "by"), fact_parts(f))) for f in facts]
     # `원문 보기` 는 달지 않는다 — 사건 이름이 맞는 기사만 이어져 9곳 보도에 1곳만 출처처럼 보였다. 근거 = `보도 n곳` · 줄 끝 발표 주체(- 정부 발표)
     body = dk.bundle_pop_body(pid, e["event"], [r for r in rows if r.get("line") or r.get("url")])
     return dk.news_pop_wrap(inner, pid) + body

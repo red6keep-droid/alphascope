@@ -29,6 +29,7 @@ BASE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, BASE)
 sys.path.insert(0, os.path.join(BASE, ".."))
 sys.path.insert(0, os.path.join(BASE, "..", "daily-report"))
+import famous_names as FN  # noqa: E402
 
 KST = datetime.timezone(datetime.timedelta(hours=9))
 RAW = "https://raw.githubusercontent.com/red6keep-droid/alphascope/gh-pages"
@@ -175,6 +176,7 @@ def stage_prepare(a):
             log(f"{key} — 발행 시각이 지나 내지 않음 ({h:02d}:{mi:02d} KST 뒤)")
             return 0
     col = json.load(open(a.column_json, encoding="utf-8")) if a.column_json else read_column(key)
+    col = FN.clean_obj(col) if col else col   # 누구나 아는 인물은 이름만 — 직위 · 직함 뺌(수집기 글에 남아 있을 때의 안전망)
     if not col:
         log(f"columns/{key} 없음 — 수집기가 아직 안 썼거나 skip 문서도 없음")
         return 0
