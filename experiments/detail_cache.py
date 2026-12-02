@@ -45,6 +45,7 @@ class DetailCache:
         self.blobs = d.get("blobs") or {}
         self.tried = 0
         self.failed = 0
+        self.never = 0     # 한 번도 값이 없던 칸이 이번에도 비어 옴 — 알림 비율에서 뺀다
         self.reused = 0
 
     # ---------------------------------------------------------------- 칸 값
@@ -59,10 +60,13 @@ class DetailCache:
         return (self.today - datetime.date.fromisoformat(x["day"])).days if x else None
 
     def put(self, sym, field, value, bar=None):
-        """받은 값 — 비었으면 저장하지 않고 실패로 센다."""
+        """받은 값 — 비었으면 저장하지 않는다. 전에 값이 있던 칸만 실패로 세고, 한 번도 값이 없던 칸(자료가 없는 종목)은 따로 센다."""
         self.tried += 1
         if _empty(value):
-            self.failed += 1
+            if (self.stocks.get(sym) or {}).get(field):
+                self.failed += 1
+            else:
+                self.never += 1
             return False
         self.stocks.setdefault(sym, {})[field] = {"v": value, "day": self.today.isoformat(), "bar": bar}
         return True
@@ -108,11 +112,13 @@ class DetailCache:
         os.makedirs(os.path.dirname(self.path), exist_ok=True)
         with open(self.path, "w", encoding="utf-8") as f:
             json.dump({"stocks": self.stocks, "blobs": self.blobs}, f, ensure_ascii=False)
-        print(f"[detail] {label} 새로 받음 {self.tried - self.failed}/{self.tried} · 저장값 씀 {self.reused}")
-        if self.tried >= 10 and self.failed / self.tried > 0.10:
+        base = self.tried - self.never   # 전에 값이 있던 칸만
+        print(f"[detail] {label} 새로 받음 {self.tried - self.failed - self.never}/{self.tried} · 비어 옴(전에 값 있음) {self.failed}"
+              f" · 처음부터 값 없음 {self.never} · 저장값 씀 {self.reused}")
+        if base >= 10 and self.failed / base > 0.10:
             try:
                 import notify
-                notify.event("빈 값", f"{label} 상세 값 {self.failed}/{self.tried} 비어 옴 — 지난 값으로 계속")
+                notify.event("빈 값", f"{label} 상세 값 {self.failed}/{base} 비어 옴(전에 값 있던 칸) — 지난 값으로 계속")
             except Exception:  # noqa: BLE001
                 pass
 

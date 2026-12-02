@@ -52,7 +52,7 @@ WHEN_KR = "오후 5시 무렵"         # 간단 정보 한국 = 한국 종목(15
 MARKET = sorted({U.BENCH, "^VIX", "SMH", "^GSPC", *__import__("collect").SECTOR_ETFS})
 BUDGET = {"detail": 90, "sec": 100, "hist": 100}   # 한 번 실행에 새로 받는 종목 수 상한 — 첫 주에 나눠 채우고, 그 뒤는 주기만큼만 (기획 6-6 `요일 나눔`)
 DETAIL_FIELDS = ("analysts", "eps", "short", "company")   # 옵션(시장 예상 흔들림)은 매일이어야 뜻이 있어 뺀다 (6-6)
-RETRY_EMPTY = 7   # 받았는데 비어 온 칸은 7일 뒤 다시 (빈 값은 detail_cache 에 남지 않아 매번 다시 부르게 된다)
+RETRY_EMPTY = 30   # 한 번도 값이 없던 칸이 비어 오면 30일 뒤 다시 (빈 값은 detail_cache 에 남지 않아 매번 다시 부르게 된다). 전에 값이 있던 칸은 이 조건에 안 걸려 원래 주기대로
 PEERS_N, PEERS_MIN_CORR = 3, 0.4
 
 # 세부 업종(GICS) → 업계 카드 묶음(industry_us.BIZ). 분명히 그 업계 통계로 읽히는 것만 — 나머지는 업종 자금 흐름 카드만 (2026-11-14 Claude)

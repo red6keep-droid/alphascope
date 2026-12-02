@@ -149,7 +149,7 @@ def bars(syms):
 
 
 def details(cache_dir, syms):
-    """애널리스트 · 이익 예상 — 한국 정식(collect_kr_extra)과 같은 함수 · 같은 주기, 하루 BUDGET. 비어 온 칸은 7일 뒤 다시."""
+    """애널리스트 · 이익 예상 — 한국 정식(collect_kr_extra)과 같은 함수 · 같은 주기, 하루 BUDGET. 한 번도 값이 없던 칸이 비어 오면 30일 뒤 다시(full_us.RETRY_EMPTY)."""
     import collect_kr_extra as KX
     import yfinance as yf
     cache = DC.DetailCache(os.path.join(cache_dir, "kr"))
