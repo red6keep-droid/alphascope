@@ -1,0 +1,79 @@
+"""전장 삽화 캐릭터 시트 → 포즈마다 투명 그림 한 장.
+
+    python experiments/war-map/cut_cells.py
+
+- 원본: cells/src/sheet_<캐릭터>.png (사용자가 뽑은 시트, 배경은 이미 투명)
+- 시트를 줄 → 칸으로 나눔(빈 열 · 빈 행 기준). 칸 순서 = 프롬프트 표 순서(비공개 전장-삽화-프롬프트.md)
+- 몸통 알파가 253 근처로 살짝 비쳐서 245 이상은 255로 올림
+- 출력: cells/<이름>.webp (무손실, 그림만 남게 잘라 정사각 캔버스 가운데 · 아래 맞춤) + cells/_check_<캐릭터>.png(이름 붙여 한눈에 보기)
+"""
+import os
+
+import numpy as np
+from PIL import Image, ImageDraw
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+SRC = os.path.join(HERE, "cells", "src")
+OUT = os.path.join(HERE, "cells")
+SIZE = 360
+
+SHEETS = {
+    "up": ["up_flag", "up_hurray", "up_go", "up_tiptoe", "up_jump",
+           "up_sweat", "up_sit", "up_head", "up_pant", "up_listen",
+           "up_tilt", "up_bandage", "up_doze", "up_lookback"],
+}
+
+
+def runs(v, gap):
+    out, s, last = [], None, -999
+    for i, x in enumerate(v):
+        if x:
+            if s is None or i - last > gap:
+                if s is not None:
+                    out.append((s, last))
+                s = i
+            last = i
+    if s is not None:
+        out.append((s, last))
+    return out
+
+
+def cut(key, names):
+    im = Image.open(os.path.join(SRC, f"sheet_{key}.png")).convert("RGBA")
+    a = np.array(im)
+    a[..., 3] = np.where(a[..., 3] >= 245, 255, a[..., 3])
+    on = a[..., 3] > 40
+    boxes = []
+    for r0, r1 in runs(on.any(1), 15):
+        for c0, c1 in runs(on[r0:r1 + 1].any(0), 12):
+            boxes.append((c0, r0, c1 + 1, r1 + 1))
+    if len(boxes) != len(names):
+        raise SystemExit(f"{key}: 칸 {len(boxes)}개 · 이름 {len(names)}개 — 시트를 확인")
+    src = Image.fromarray(a)
+    tiles = []
+    for name, box in zip(names, boxes):
+        t = src.crop(box)
+        t = t.crop(t.getbbox())
+        scale = min(1.0, (SIZE - 16) / max(t.size))
+        if scale < 1:
+            t = t.resize((round(t.width * scale), round(t.height * scale)), Image.LANCZOS)
+        canvas = Image.new("RGBA", (SIZE, SIZE), (0, 0, 0, 0))
+        canvas.alpha_composite(t, ((SIZE - t.width) // 2, SIZE - t.height - 4))
+        canvas.save(os.path.join(OUT, f"{name}.webp"), lossless=True)
+        tiles.append((name, canvas))
+    cols = 5
+    sheet = Image.new("RGBA", (cols * SIZE, -(-len(tiles) // cols) * (SIZE + 24)), (235, 228, 205, 255))
+    d = ImageDraw.Draw(sheet)
+    for i, (name, t) in enumerate(tiles):
+        x, y = i % cols * SIZE, i // cols * (SIZE + 24)
+        sheet.alpha_composite(t, (x, y))
+        d.text((x + 8, y + SIZE + 4), name, fill=(60, 60, 60, 255))
+    sheet.convert("RGB").save(os.path.join(OUT, f"_check_{key}.png"))
+    print(f"{key}: {len(tiles)}장")
+
+
+if __name__ == "__main__":
+    os.makedirs(OUT, exist_ok=True)
+    for k, n in SHEETS.items():
+        if os.path.exists(os.path.join(SRC, f"sheet_{k}.png")):
+            cut(k, n)
