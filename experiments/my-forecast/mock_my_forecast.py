@@ -134,7 +134,17 @@ CSS = """<style>""" + GRADE_ICON_CSS + """
 .mf-chart [data-candle] canvas~:nth-child(2),.mf-chart [data-candle] canvas~:nth-child(3),.mf-chart [data-candle] canvas~:nth-child(5){display:none !important;}
 .mf-chart [data-candle]{min-height:0 !important;}
 /* 12-02 줄 아래 — 종목 그래프 · 시나리오 · 근거(접기) · 좋아요 · 싫어요 */
-.mf-chart{margin:14px 0 0;width:0;min-width:100%;overflow:hidden;}   /* 그래프가 페이지 폭을 밀어내지 않게 */
+.mf-chart{position:relative;margin:14px 0 0;width:0;min-width:100%;overflow:hidden;touch-action:pan-y;cursor:grab;user-select:none;-webkit-user-select:none;}
+.mfc-plot{width:100%;height:164px;}
+.mfc-plot svg{max-width:none;}
+.mfc-p{position:absolute;right:0;top:0;padding:1px 6px;border-radius:4px;background:rgba(255,255,255,.92);font-family:var(--num);font-size:13px;line-height:19px;font-weight:700;color:#111;pointer-events:none;}
+.mfc-p[hidden]{display:none;}
+.mf-t{flex-wrap:nowrap !important;}
+.mf-t b{flex:none;}
+.mf-px{font-family:var(--num);font-size:15px;line-height:22px;font-weight:700;color:#111;}
+.mf-pc{font-family:var(--num);font-size:14px;line-height:22px;}
+.mf-pc i{font-style:normal;font-size:10px;margin-right:2px;vertical-align:1px;}
+.mf-full{flex:none;display:inline-flex;align-items:center;justify-content:center;width:32px;height:32px;margin:0 0 0 auto;padding:0;border:1px solid #E2E8F0;border-radius:6px;background:#fff;cursor:pointer;}   /* 그래프가 페이지 폭을 밀어내지 않게 */
 .mf-row{min-width:0;overflow:hidden;}
 .mf-h{margin:16px 0 0;font-size:14px;line-height:20px;font-weight:700;color:#6B7280;}
 .mf .mf-h + .mf-why{margin-top:4px;}
@@ -351,7 +361,8 @@ def title_line(f):
     """12-02 사용자: 대상 줄(로고 + 이름) → 줄 바꿔 `+5% 이상 상승` 24px · 그 오른쪽에 `12.30까지 (1개월)`."""
     _, tgt, up, pct, days, until, _, _ = f
     lg = dk.ticker_logo(SYMS[tgt], 22) if tgt in SYMS else ""
-    return (f'<div class="mf-t"><b>{lg}{esc(tgt)}</b></div>'
+    full = (f'<button type="button" class="mf-full" data-mf-full aria-label="{esc(tgt)} 그래프 전체 화면">{FS_ICON}</button>' if bars_of(tgt) else "")
+    return (f'<div class="mf-t"><b>{lg}{esc(tgt)}</b>{price_tag(tgt)}{full}</div>'
             f'<div class="mf-big"><span><span class="mf-dir {"mf-up" if up else "mf-dn"}">{"+" if up else "−"}{pct}% 이상 {"상승" if up else "하락"}</span><span class="mf-exp">이 예상됩니다</span></span>'
             f'<span class="mf-when">{until}까지 ({MONTH[days]}개월)</span></div>')
 
@@ -469,12 +480,76 @@ def thumb(src, w=330, H=164):
     return f'<svg viewBox="0 0 {w} {H}" width="100%" aria-hidden="true" style="display:block;">{o}</svg>'
 
 
+def dec_of(tgt):
+    return 0 if SYMS[tgt].endswith((".KS", ".KQ")) else 2
+
+
 def chart(tgt):
-    """12-02 사용자: 관심 탭 `네 칸` 작은 봉차트로(종목 페이지 봉차트는 너무 큼)."""
+    """12-02 사용자: 관심 탭 `네 칸` 작은 봉차트 — 브라우저가 줄 폭에 맞춰 그리고(MFC_JS) 옆으로 밀어 지난 구간을 본다.
+    누르면 그날에 검은 세로선 · 밀거나 누르는 동안 오른쪽 위에 가격만(고정 자리). 날짜 = 블로그 숫자 중 가장 작은 10px(세로축 숫자와 같게)."""
     b = bars_of(tgt)
     if not b:
         return ""
-    return f'<div class="mf-chart">{thumb(candle_chart.rows(b, 2))}</div>'
+    d = {"name": tgt, "dec": dec_of(tgt), "b": candle_chart.rows(b, dec_of(tgt))}
+    data = html.escape(json.dumps(d, ensure_ascii=False, separators=(",", ":")), quote=True)
+    return (f'<div class="mf-chart" data-mfc="{data}"><div class="mfc-plot">{thumb(d["b"])}</div>'
+            '<span class="mfc-p" hidden></span></div>')
+
+
+def price_tag(tgt):
+    """이름 옆 현재가 · 오늘 등락(마지막 종가 · 앞날 대비) — 목업 = 저장된 일봉 마지막 날."""
+    b = bars_of(tgt)
+    if not b or len(b) < 2:
+        return ""
+    c, pc = b[-1]["close"], b[-2]["close"]
+    r = (c / pc - 1) * 100
+    kr = dec_of(tgt) == 0
+    px = f"{c:,.0f}원" if kr else f"${c:,.2f}"
+    cls = "mf-up" if r > 0 else "mf-dn" if r < 0 else ""
+    tri = "▲" if r > 0 else "▼" if r < 0 else ""
+    return f'<span class="mf-px">{px}</span><span class="mf-pc {cls}"><i>{tri}</i>{abs(r):.2f}%</span>'
+
+
+FS_ICON = ('<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="#111" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'
+           '<path d="M10 2h4v4M14 2l-4 4M6 2H2v4M2 2l4 4M10 14h4v-4M14 14l-4-4M6 14H2v-4M2 14l4-4"/></svg>')   # 관심 탭 · 종목 봉차트 전체 화면과 같은 그림
+
+# 작은 봉차트(관심 탭 네 칸 thumb 과 같은 규칙) — 밀기 · 누르기 · 오른쪽 위 고정 가격 · 전체 화면(종목 페이지 봉차트 candle_chart.js)
+MFC_JS = """<script>(function(){
+var UP='#d93025',DN='#1a73e8',SLOT=4,BW=3,AX=16,H=164;
+function fmt(x,d){return x.toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d});}
+var ALL=[];
+[].forEach.call(document.querySelectorAll('[data-mfc]'),function(box){
+ var D=JSON.parse(box.getAttribute('data-mfc')),src=D.b,pl=box.querySelector('.mfc-plot'),lab=box.querySelector('.mfc-p'),pan=0,sel=-1,n=0,off=0,v=[];
+ function price(b){return (D.dec?'$':'')+fmt(b[4],D.dec)+(D.dec?'':'원');}
+ function draw(){var w=pl.clientWidth;if(!w)return;var h=H-AX;n=Math.min(Math.floor(w/SLOT),src.length);var mx=src.length-n;pan=Math.max(0,Math.min(pan,mx));off=src.length-n-pan;v=src.slice(off,off+n);
+  var lo=Infinity,hi=-Infinity;v.forEach(function(b){if(b[3]<lo)lo=b[3];if(b[2]>hi)hi=b[2];});var rg=hi-lo||1;
+  function Y(p){return Math.round((5+(h-10)*(1-(p-lo)/rg))*10)/10;}function X(i){return i*SLOT+(SLOT-1)/2+.5;}
+  var g='',tx='',o='',ST=13;for(var q=1;q<=3;q++){g+='M0 '+(Math.round(h*q/4)+.5)+'H'+w;}
+  v.forEach(function(b,i){if((off+i)%ST)return;var x=Math.round(X(i))+.5;g+='M'+x+' 0V'+h;var pv=src[off+i-ST],ny=pv&&pv[0].slice(0,4)!==b[0].slice(0,4),lb=(ny?b[0].slice(2,4)+'/':'')+b[0].slice(5,7)+'/'+b[0].slice(8,10),ed=ny?22:14;
+   if(x>ed&&x<w-ed)tx+='<text x="'+x+'" y="'+(h+12)+'" text-anchor="middle" font-size="10" fill="#6B7280"'+(ny?' font-weight="700"':'')+'>'+lb+'</text>';});
+  g+='M0 '+(h+.5)+'H'+w;o+='<path d="'+g+'" stroke="#ECF0F5" stroke-width="1" fill="none"/>'+tx;
+  [[20,'#E5534B'],[60,'#F08C2E']].forEach(function(m){var d='';for(var i=0;i<n;i++){var j=off+i;if(j<m[0]-1)continue;var s=0;for(var k=j-m[0]+1;k<=j;k++)s+=src[k][4];var y=Y(s/m[0]);if(y<0||y>h)continue;d+=(d?'L':'M')+X(i)+' '+y;}if(d)o+='<path d="'+d+'" fill="none" stroke="'+m[1]+'" stroke-width="1" opacity=".8"/>';});
+  var wu='',wd='',wf='',bu='',bd='';v.forEach(function(b,i){var x=Math.round(X(i))+.5,t1='M'+x+' '+Y(b[2])+'V'+Y(b[3]),y1=Y(Math.max(b[1],b[4])),y2=Y(Math.min(b[1],b[4]));if(y2-y1<1)y2=y1+1;var r='M'+(x-BW/2)+' '+y1+'h'+BW+'V'+y2+'h-'+BW+'z';
+   if(b[4]>b[1]){wu+=t1;bu+=r;}else if(b[4]<b[1]){wd+=t1;bd+=r;}else wf+=t1+'M'+(x-BW/2)+' '+(y1+.5)+'h'+BW;});
+  o+='<path d="'+wu+'" stroke="'+UP+'" stroke-width="1"/><path d="'+wd+'" stroke="'+DN+'" stroke-width="1"/><path d="'+wf+'" stroke="#9CA3AF" stroke-width="1"/><path d="'+bu+'" fill="'+UP+'"/><path d="'+bd+'" fill="'+DN+'"/>';
+  if(sel>=0&&sel<n)o+='<path d="M'+(Math.round(X(sel))+.5)+' 0V'+h+'" stroke="#111" stroke-width="1"/>';
+  pl.innerHTML='<svg viewBox="0 0 '+w+' '+H+'" width="'+w+'" height="'+H+'" aria-hidden="true" style="display:block;">'+o+'</svg>';}
+ function show(b){if(!b){lab.hidden=true;return;}lab.textContent=price(b);lab.hidden=false;}
+ var DR=null;
+ box.addEventListener('pointerdown',function(e){DR={x:e.clientX,p:pan,mv:false};try{box.setPointerCapture(e.pointerId);}catch(_){}});
+ box.addEventListener('pointermove',function(e){if(!DR)return;var dx=e.clientX-DR.x;if(!DR.mv&&Math.abs(dx)<6)return;DR.mv=true;sel=-1;pan=DR.p+Math.round(dx/SLOT);draw();show(v[n-1]);});
+ function up(e){if(!DR)return;if(!DR.mv){var r=pl.getBoundingClientRect(),i=Math.floor((e.clientX-r.left)/SLOT);if(i>=0&&i<n){sel=sel===i?-1:i;draw();show(sel>=0?v[sel]:null);}}else{clearTimeout(box.t);box.t=setTimeout(function(){if(sel<0)show(null);},1500);}DR=null;}
+ box.addEventListener('pointerup',up);box.addEventListener('pointercancel',function(){DR=null;});
+ box.__clear=function(){if(sel>=0){sel=-1;draw();show(null);}};box.__draw=draw;ALL.push(box);draw();
+ /* 전체 화면 = 종목 페이지 봉차트(candle_chart.js) — 처음 누를 때 화면 밖 칸에 만들어 두고 연다 */
+ var row=box.closest('.mf-row'),fb=row&&row.querySelector('[data-mf-full]'),hold=null;
+ if(fb)fb.addEventListener('click',function(ev){ev.stopPropagation();if(!hold){hold=document.createElement('div');hold.style.cssText='position:absolute;left:-9999px;top:0;width:360px;height:0;overflow:hidden;';hold.setAttribute('aria-hidden','true');
+  var el=document.createElement('div');el.style.minHeight='300px';el.setAttribute('data-candle',JSON.stringify({name:D.name,dec:D.dec,bars:src}));hold.appendChild(el);document.body.appendChild(hold);if(window.__asCandleInit)window.__asCandleInit();}
+  var c=hold.firstChild.__c;if(c)c.toggleFull();});
+});
+document.addEventListener('pointerdown',function(e){ALL.forEach(function(b){if(!b.contains(e.target))b.__clear();});});
+window.addEventListener('resize',function(){ALL.forEach(function(b){b.__draw();});});
+})();</script>"""
 
 
 def body_parts(f, full=False):
@@ -505,10 +580,36 @@ def mini(f):
 REACT_JS = """<script>document.querySelectorAll('.mf-react [data-react]').forEach(function(b){b.addEventListener('click',function(){var on=!b.classList.contains('is-on'),n=b.querySelector('span');
 b.parentNode.querySelectorAll('[data-react]').forEach(function(x){if(x.classList.contains('is-on')){x.classList.remove('is-on');var k=x.querySelector('span');k.textContent=+k.textContent-1;}});
 if(on){b.classList.add('is-on');n.textContent=+n.textContent+1;b.classList.remove('is-pop');void b.offsetWidth;b.classList.add('is-pop');setTimeout(function(){b.classList.remove('is-pop');},600);}});});</script>"""
-ROW_JS = """<script>document.querySelectorAll('.mf-row[data-href],.mf-steps[data-href]').forEach(function(r){r.addEventListener('click',function(e){if(e.target.closest('a,[data-tip],button,summary,details,[data-candle]'))return;location.href=r.dataset.href;});});</script>"""
+ROW_JS = """<script>document.querySelectorAll('.mf-row[data-href],.mf-steps[data-href]').forEach(function(r){r.addEventListener('click',function(e){if(e.target.closest('a,[data-tip],button,summary,details,[data-candle],[data-mfc]'))return;location.href=r.dataset.href;});});</script>"""
 
 
-def frame(title, body, name, back=None):
+# 전망을 연 화면 댓글 예시(SK하이닉스 +5% · 실적이) — 댓글 목업과 같은 글 끝 카드(최신 3개, 저절로 넘어감)
+FC_CMTS = [
+    ("반도체곰", "12.02 21:40", "이익 예상 4%는 어디서 보셨어요?", "실적 탭 숫자인가요? 판정일까지 같이 지켜보겠습니다.", "", []),
+    ("느긋한개미", "12.02 20:15", "한 달이면 빠듯해 보여요", "최근 며칠 흐름이 약해서 5%가 쉽진 않을 것 같아요.", "", []),
+    ("새내기", "12.02 19:02", "과거 기록 10번 중 6번이면 반반이네요", "12.30에 결과 나오면 꼭 다시 와 볼게요.", "", []),
+    ("조심조심", "12.02 18:30", "근거가 기록이라 믿음이 갑니다", "메모리 값 줄은 저도 보고 있었어요.", "", []),
+]
+CM_PAGE = "../../comments/output/mock_comments_page-forecast.html"   # 댓글 화면 = 댓글 목업의 증시 전망 댓글 화면(목업 연결용)
+
+
+def add_comments(p, cmts):
+    """글 끝 `댓글 n` 버튼 줄 + 댓글 카드 칸 — 댓글 목업 build_cc(page=None)와 같은 꼴 · 같은 CSS · 같은 JS(CC_JS)."""
+    total = len(cmts)
+    nav = '<p class="post-nav">'
+    i = p.index(nav) + len(nav)
+    p = (p[:i] + f'<a class="post-nav-cm has-cm" href="{CM_PAGE}" style="text-decoration:none;" aria-label="댓글 {total}개 · 댓글 화면으로">{mc.BUBBLE_NAV}'
+         f'<span class="cm-label">댓글 {total}</span></a>' + p[i:])
+    end = p.index("</p>", i) + 4
+    cards = (mc.cards_block(cmts, CM_PAGE).replace('href="mock_comments_thread.html"', 'href="../../comments/output/mock_comments_thread.html"')
+             .replace('src="avatars/', f'src="{AV}'))
+    sec = ('<style>.post-shell .post-nav,.post-shell.ends-text .post-nav{border-bottom:0 !important;padding-bottom:0 !important;}#comments-mock .cc-track{margin-top:11px;}</style>'
+           f'<section class="comments is-foldable is-open" id="comments-mock"><div class="comments-panel">{cards}</div></section>')
+    p = p[:end] + sec + p[end:]
+    return p.replace("</body>", mc.CC_JS + "</body>", 1)
+
+
+def frame(title, body, name, back=None, cmts=None):
     p = open(mc.BASE, encoding="utf-8").read()
     p = re.sub(r'(<h3 class="post-title">)[^<]*(</h3>)', lambda m: m.group(1) + esc(title) + m.group(2), p, count=1)
     op = '<div class="post-body entry-content">'
@@ -518,6 +619,8 @@ def frame(title, body, name, back=None):
     p = p[:a] + mc.CSS + mc.CC_CSS + CSS + f'<div class="mf" data-design="2">{mark}{body}{ROW_JS}</div>' + p[e:]
     p = re.sub(r"<title>[^<]*</title>", f"<title>내가 생각한 전망 시나리오 — {esc(name)} — 목업</title>", p, count=1)
     p = mc.KEY_RE.sub(r"\1\2", p)
+    if cmts:
+        p = add_comments(p, cmts)
     os.makedirs(OUT, exist_ok=True)
     fn = os.path.join(OUT, f"mock_myfc_{name_file(name)}.html")
     open(fn, "w", encoding="utf-8").write(p)
@@ -533,7 +636,7 @@ TAB_JS = """<script>(function(){
 var tabs=document.querySelectorAll('.mf-tab');
 function show(k){tabs.forEach(function(t){t.setAttribute('aria-selected',t.dataset.k===k);});
 document.querySelectorAll('[data-main] .mf-row').forEach(function(r){r.hidden=r.dataset.kind!==k;});}
-tabs.forEach(function(t){t.addEventListener('click',function(){show(t.dataset.k);});});
+tabs.forEach(function(t){t.addEventListener('click',function(){show(t.dataset.k);window.dispatchEvent(new Event('resize'));});});
 show('stk');})();</script>"""
 
 
@@ -568,7 +671,7 @@ def list_page():
             f'{alt_lab}</div>'
             '<div class="mf-alt"><h3>시안 ② 메뉴용 짧은 이름</h3><p>하단 메뉴 한 칸 폭에 넣어 본 모습 — 자리(하단 메뉴 · 전체 메뉴)는 정하지 않았고 칸 폭만 견줌.</p>'
             f'{alt_menu}</div>'
-            + TAB_JS + REACT_JS + candle_chart.SCRIPT)
+            + TAB_JS + REACT_JS + candle_chart.SCRIPT + MFC_JS)
     frame("내가 생각한 전망 시나리오", body, "모아 보기")
 
 
@@ -605,8 +708,8 @@ def open_page():
     body = (f'<ul class="mf-list">{row(me, 0, full=True, link=False)}</ul>'
             f'<div class="mf-sec"><h2>{esc(me[1])}의 다른 전망</h2>'
             f'<div class="mf-alt" style="margin-top:0;"><h3>시안 ③ `같은 대상의 다른 전망` 영역 모양</h3><p>같은 대상에 올라온 다른 전망 네 건을 세 모양으로. 건수는 제목 옆에 작게만.</p>{alts}</div></div>'
-            + STAB_JS + REACT_JS + candle_chart.SCRIPT)
-    frame("내가 생각한 전망 시나리오", body, "전망을 연 화면", back="mock_myfc_list.html")
+            + STAB_JS + REACT_JS + candle_chart.SCRIPT + MFC_JS + MFC_JS)
+    frame("내가 생각한 전망 시나리오", body, "전망을 연 화면", back="mock_myfc_list.html", cmts=FC_CMTS)   # 12-02: 줄을 누르면 이 화면 · 댓글 달기
 
 
 def write_page():
@@ -707,7 +810,7 @@ def mine_page():
     body = (f'<div class="mf-me"><img src="{AV}{mc.ME_AVA}.webp" alt=""><span><b>{esc(ME)}</b><a class="mf-gr is-big" href="mock_myfc_grade.html"><span style="display:inline-flex;vertical-align:-4px;margin-right:4px;">{icon(GRADE_OF[ME], 18)}</span>{GRADES[GRADE_OF[ME]]}</a></span></div>'
             + '<ol class="mf-steps" data-href="mock_myfc_grade.html">' + "".join(f'<li{" class=is-on" if i == GRADE_OF[ME] else (" class=is-done" if i < GRADE_OF[ME] else "")}><span style="display:inline-flex;margin-right:3px;">{icon(i, 16)}</span>{g}{NOW_PILL if i == GRADE_OF[ME] else ""}</li>' for i, g in enumerate(GRADES)) + '</ol>'
             + f'<div style="margin:16px 0 18px;">' + cards.question_card("맞힌 전망은?", f"{len(done)}건 중 {hit}건", "neutral", "#111", [], fold=False) + '</div>'
-            f'<ul class="mf-list">{"".join(row(f, 0) for f in order)}</ul>' + REACT_JS + candle_chart.SCRIPT)
+            f'<ul class="mf-list">{"".join(row(f, 0) for f in order)}</ul>' + REACT_JS + candle_chart.SCRIPT + MFC_JS)
     frame("내 전망 기록", body, "내 기록", back="mock_myfc_list.html")
 
 
