@@ -21,10 +21,7 @@ SRC = os.path.join(OUT, "scene-test")
 DAYS = [
     {
         "key": "1123",
-        "c": {"title": "비는 바다 건너에서 왔다", "alts": ["우산 없이 맞은 월요일", "아무도 버티지 못한 참호"], "weather": "비", "img": "v6/D1A",
-              "text": "밤사이 바다 건너 미국 전선에서 나쁜 소식이 왔다. 엔비디아가 크게 무너졌다는 것이다. 아침이 되자 그 충격이 우리 전선 바로 옆에 떨어졌다. 삼성전자와 SK하이닉스가 나란히 물러섰고, 하락이는 빗속에서 참호 안으로 몸을 던졌다. 버틴 곳이 한 군데도 없었다. 코스피는 3.3% 후퇴. 크게 진 하루다.", "scene": "D3 급락 · 주인공 하락이 · 강도 3 · 수정 지시 = 비",
-              "cut2": ("밤에 온 전갈", "v6/M1A", "밤늦게 진지에 소식이 돌았다. 정부가 증안펀드에 출동 준비를 시켰다는 것이다. 너무 작다는 사람도 있고, 바닥이 가깝다는 사람도 있다. 병사들은 오늘 밤 바다 건너 하늘만 보고 있다."),
-              "names": ["엔비디아", "삼성전자", "SK하이닉스"]}, "tab": "11.23 한국", "mood": "하락",
+        "c": {'title': '비는 바다 건너에서 왔다', 'alts': ['우산 없이 맞은 월요일', '아무도 버티지 못한 참호'], 'weather': '비', 'scene': 'D3 급락 · 주인공 하락이 · 강도 3 · 수정 지시 = 비', 'board': '코스피 −3.31% · 2연패', 'say': ('하락이', '우산은 내일도 챙겨야겠다.'), 'cuts': [(None, 'v6/D1A', '밤사이 바다 건너 미국 전선에서 나쁜 소식이 왔다. 엔비디아가 크게 무너졌다는 것이다. 아침이 되자 그 충격이 우리 전선 바로 옆에 떨어졌다. 삼성전자와 SK하이닉스가 나란히 물러섰고, 하락이는 빗속에서 참호 안으로 몸을 던졌다. 버틴 곳이 한 군데도 없었다. 이틀째 패배, 그것도 크게 진 하루다.'), ('밤에 온 전갈', 'v6/M1A', '밤늦게 진지에 소식이 돌았다. 정부가 증안펀드에 출동 준비를 시켰다는 것이다. 너무 작다는 사람도 있고, 바닥이 가깝다는 사람도 있다. 병사들은 바다 건너 하늘만 보고 있다. 바다 건너의 후퇴는 오늘 밤 멈출까.')], 'names': ['엔비디아', '삼성전자', 'SK하이닉스']}, "tab": "11.23 한국", "mood": "하락",
         "where": "우리 전선(한국) · 2026년 11월 23일 월요일", "index": "코스피 −3.31%",
         "a": {
             "title": "공장은 버텼다, 금은 다른 데서 갔다",
@@ -60,10 +57,7 @@ DAYS = [
     },
     {
         "key": "1130",
-        "c": {"title": "호각이 울릴 만큼 달렸다", "alts": ["기다리던 지원군이 도착했다", "빼앗긴 고지에 다시 깃발을"], "weather": "맑음", "img": "v6/U3A",
-              "text": "기다리던 증안펀드가 드디어 우리 전선에 도착했다. 떠났던 외국인도 큰 무리로 돌아왔다. 맨 앞에서 달린 것은 삼성전자와 SK하이닉스다. 너무 빨리 달려서 사이드카 호각까지 울렸다. 코스피는 6.2% 전진, 지난주에 내준 5,000 고지를 되찾았다. 사흘째 승리다. 상승이는 고지 위에서 헹가래를 받았다.", "scene": "S1 상승 사흘째 · 주인공 상승이 + 하락이 · 강도 3 · 수정 지시 = 맑은 낮 금빛 햇살",
-              "cut2": ("아직 짐도 못 푼 지원군", "v6/M1B", "저녁 진지는 오랜만에 시끄럽다. 그래도 증안펀드는 이제 막 짐을 풀었고, 돌아온 외국인이 내일도 남을지는 아무도 모른다. 오늘 밤 바다 건너 미국 전선에서는 엔비디아 청문회가 기다린다."),
-              "names": ["삼성전자", "SK하이닉스", "엔비디아"]}, "tab": "11.30 한국", "mood": "급등",
+        "c": {'title': '호각이 울릴 만큼 달렸다', 'alts': ['기다리던 지원군이 도착했다', '빼앗긴 고지에 다시 깃발을'], 'weather': '맑음', 'scene': 'S1 상승 사흘째 · 주인공 상승이 + 하락이 · 강도 3 · 수정 지시 = 맑은 낮 금빛 햇살', 'board': '코스피 +6.21% · 3연승 · 5,000 고지 탈환', 'say': ('상승이', '헹가래는 처음이라 멀미가 난다!'), 'cuts': [(None, 'v6/U3A', '기다리던 증안펀드가 드디어 우리 전선에 도착했다. 맨 앞에서 달린 것은 삼성전자와 SK하이닉스다. 너무 빨리 달려서 사이드카 호각까지 울렸다. 지난주에 내준 5,000 고지에 깃발이 다시 섰다. 사흘째 승리, 그것도 대승이다. 상승이는 고지 위에서 헹가래를 받았다.'), ('돌아온 외국인', 'v6/U4B', '떠났던 외국인이 큰 무리로 돌아왔다. 오늘 승리의 절반은 이들 몫이다. 팔 만큼 팔았다는 말이 바다 건너에서도 들려온다.'), ('아직 짐도 못 푼 지원군', 'v6/M1B', '저녁 진지는 오랜만에 시끄럽다. 그래도 증안펀드는 이제 막 짐을 풀었을 뿐이다. 바다 건너 미국 전선에서는 엔비디아의 젠슨 황이 청문회에 불려 간다는 소식이 돈다. 바다 건너 하늘은 오늘 밤 맑을까.')], 'names': ['삼성전자', 'SK하이닉스', '엔비디아']}, "tab": "11.30 한국", "mood": "급등",
         "where": "우리 전선(한국) · 2026년 11월 30일 월요일", "index": "코스피 +6.21%",
         "a": {
             "title": "굴뚝 일흔아홉 개에 모두 불이 들어왔다",
@@ -99,10 +93,7 @@ DAYS = [
     },
     {
         "key": "1201",
-        "c": {"title": "대장이 불려 간 날, 깃발은 나아갔다", "alts": ["구름 아래에서도 멈추지 않았다", "앞줄만 뜨거운 승리"], "weather": "구름 조금", "img": "v6/base_up",
-              "text": "바다 건너 미국 전선에는 구름이 끼어 있었다. 젠슨 황이 의회 청문회에 불려 간다는 소식 때문이다. 그런데 엔비디아는 물러서지 않았다. 알파벳이 크게 앞으로 달려 나갔고, 상승이도 함성을 지르며 뒤를 따랐다. 나스닥은 1.45% 전진. 11월의 마지막 전투는 승리다.", "scene": "U1 상승 · 주인공 상승이 · 강도 2 · 수정 지시 = 구름 낀 하늘",
-              "cut2": ("뒷줄은 조용히 물러섰다", "v6/M2A", "모두가 이긴 날은 아니다. 필수소비재와 금융은 조용히 뒤로 물러섰다. 앞줄만 뜨거운 승리다. 이제 눈은 청문회와 금요일 고용 보고서로 간다. 날이 밝으면 이 소식이 우리 전선에 닿는다."),
-              "names": ["엔비디아", "알파벳"]}, "tab": "12.01 미국", "mood": "상승",
+        "c": {'title': '대장이 불려 간 날, 깃발은 나아갔다', 'alts': ['구름 아래에서도 멈추지 않았다', '앞줄만 뜨거운 승리'], 'weather': '구름 조금', 'scene': 'U1 상승 · 주인공 상승이 · 강도 2 · 수정 지시 = 구름 낀 하늘', 'board': '나스닥 +1.45% · S&P 500 +0.65% · 2연승', 'say': ('상승이', '구름은 꼈어도 비는 안 왔다.'), 'cuts': [(None, 'v6/base_up', '우리 전선이 올려다본 바다 건너 하늘은 맑지 않았다. 젠슨 황이 의회 청문회에 불려 간다는 소식에 구름이 끼어 있었다. 그런데 엔비디아는 물러서지 않았다. 알파벳이 크게 앞으로 달려 나갔고, 상승이도 함성을 지르며 뒤를 따랐다. 11월의 마지막 전투는 승리다.'), ('뒷줄은 조용히 물러섰다', 'v6/M2A', '모두가 이긴 날은 아니다. 필수소비재와 금융은 조용히 뒤로 물러섰다. 앞줄만 뜨거운 승리다. 날이 밝으면 이 소식이 우리 전선에 닿는다. 나흘째 승리를 노리는 우리 전선에 순풍이 될까.')], 'names': ['엔비디아', '알파벳']}, "tab": "12.01 미국", "mood": "상승",
         "where": "바다 건너 전선(미국) · 2026년 11월 30일 월요일(현지)", "index": "나스닥 +1.45% · S&P 500 +0.65%",
         "a": {
             "title": "이겼는데, 물러선 병사가 더 많았다",
@@ -136,6 +127,7 @@ DAYS = [
             "names": ["엔비디아"],
         },
     },
+    {'key': '1201kr', 'tab': '12.01 한국', 'mood': '상승', 'where': '우리 전선(한국) · 2026년 12월 1일 화요일', 'index': '코스피 +1.21%', 'c': {'title': '순풍은 불었고, 고지는 눈앞이었다', 'alts': ['나흘째, 어깨동무', '올라섰다 한 발 내려온 고지'], 'weather': '맑음 · 순풍', 'scene': 'S1 상승 나흘째 · 주인공 상승이 + 하락이 · 강도 3 · 수정 지시 = 깃발이 날리는 바람', 'board': '코스피 +1.21% · 4연승 · 장중 5,300 고지', 'say': ('하락이', '나흘째 할 일이 없다. 나쁘지 않다.'), 'cuts': [(None, 'v6/U2B', '순풍이 됐다. 밤사이 바다 건너에서 온 승전 소식을 받아 우리 전선은 나흘째 이겼다. 요새 도시에서는 반도체 수출이 역대 최대라는 소식이 올라왔고, 외국인은 사흘째 전선에 남았다. 한때 5,300 고지에 올라섰지만 해 질 녘에는 한 발 아래로 내려왔다. 그래도 승리다. 상승이와 하락이가 어깨동무를 했다.'), ('옆 전선은 따라오지 못했다', 'v6/M3A', '다만 코스닥 쪽은 오늘 조금 물러섰다. 금융과 조선이 앞장선 날이고, 헬스케어는 쉬어 갔다. 오늘 밤에는 드디어 젠슨 황의 청문회가 열린다. 눈앞의 고지는 내일 우리 것이 될까.')], 'names': []}},
 ]
 
 CSS = """
@@ -169,6 +161,8 @@ h1{font-size:1.2rem;margin:.1em 0 .6em}
 .wx{color:var(--sub);font-size:.85rem;margin:-.2em 0 .9em}
 .meta{margin-top:10px;padding-top:8px;border-top:1px dashed var(--line);color:var(--sub);font-size:.8rem}
 .alts{font-size:.9rem;margin:0 0 6px}.alts b{display:block;font-size:.8rem;color:var(--sub);font-weight:700}.alts span{display:block}
+.say{margin:4px 0 14px;padding:10px 14px;border-radius:14px;background:var(--chip);font-weight:600}.say b{display:block;font-size:.8rem;color:var(--sub);font-weight:700}
+.board{margin:0 0 14px;padding:8px 12px;border:1px solid var(--line);border-radius:6px;font-size:.9rem}.board b{display:block;font-size:.78rem;color:var(--sub)}
 .cap{color:var(--sub);font-size:.8rem;margin:20px 0 0}
 .pick{display:none}
 @media (max-width:1100px){
@@ -246,21 +240,31 @@ def plan_b(d):
 
 def plan_c(d):
     c = d["c"]
-    t2, i2, x2 = c["cut2"]
+    cuts = "".join(
+        f'<div class="cut"><img src="{img(src, d["key"] + "_c" + str(i + 1))}" alt="">'
+        + (f"<h4>{html.escape(t)}</h4>" if t else "") + paras(x) + "</div>"
+        for i, (t, src, x) in enumerate(c["cuts"]))
+    full = " ".join(x for _, _, x in c["cuts"])
+    who, line = c["say"]
     return f"""<section class="plan c"><span class="tag">3안 · 다 아는 소식을 전장 말로</span>
 <h2>{html.escape(c["title"])}</h2>
 <div class="wx">오늘의 날씨 · {html.escape(c["weather"])}</div>
-<div class="cut"><img src="{img(c["img"], d["key"] + "_c")}" alt="">{paras(c["text"])}</div>
-<div class="cut"><img src="{img(i2, d["key"] + "_c2")}" alt=""><h4>{html.escape(t2)}</h4>{paras(x2)}</div>
+{cuts}
+<div class="say"><b>{html.escape(who)}</b>“{html.escape(line)}”</div>
+<div class="board"><b>오늘의 전황판</b>{html.escape(c["board"])}</div>
 <div class="alts"><b>제목 다른 시안</b>{"".join("<span>" + html.escape(x) + "</span>" for x in c["alts"])}</div>
-<div class="meta">{meta(c["text"] + " " + x2, c["names"])}<br>첫 그림 장면 = {html.escape(c["scene"])}</div></section>"""
+<div class="meta">{meta(full, c["names"])} · 그림 {len(c["cuts"])}장<br>첫 그림 장면 = {html.escape(c["scene"])}</div></section>"""
+
+
+def none(cls, name):
+    return f'<section class="plan {cls}"><span class="tag">{name}</span><p class="wx">이 날은 3안만 썼습니다.</p></section>'
 
 
 def page():
     tabs = "".join(f'<button data-day="{d["key"]}">{d["tab"]}<small>{d["mood"]}</small></button>' for d in DAYS)
     days = "".join(
         f'<div class="day" id="d{d["key"]}"><div class="where">{html.escape(d["where"])} · {html.escape(d["index"])}</div>'
-        f'<div class="cols">{plan_c(d)}{plan_b(d)}{plan_a(d)}</div></div>' for d in DAYS)
+        f'<div class="cols">{plan_c(d)}{plan_b(d) if "b" in d else none("b", "2안")}{plan_a(d) if "a" in d else none("a", "1안")}</div></div>' for d in DAYS)
     first = DAYS[0]["key"]
     return f"""<!doctype html><html lang="ko"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1"><title>전장 일지 1안 · 2안 · 3안 나란히</title><style>{CSS}</style></head>
