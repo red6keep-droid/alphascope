@@ -4,6 +4,7 @@
 
 - 1안 = 부대 · 주인공 종목 중심(장면 몇 줄 → 한 병사의 일지 → 역사의 기록). 재료 = 그날 부대별 등락.
 - 2안 = 그날 증시 시황 글을 전장 말로 다시 쓴 것(그림 두 컷, 컷마다 서너 문장). 재료 = 그날 시황 글.
+- 3안 = 뉴스로 다 아는 소식만, 이름은 실제 이름 그대로, 전장 말은 동작과 분위기에만, 숫자 한두 개.
 - 그림은 장면 시험 결과(output/scene-test)에서 맞는 것을 빌려 온 임시 그림이다.
 - 출력: output/mock_plan_compare.html, 그림은 output/img/plan_*.webp
 """
@@ -19,7 +20,10 @@ SRC = os.path.join(OUT, "scene-test")
 
 DAYS = [
     {
-        "key": "1123", "tab": "11.23 한국", "mood": "하락",
+        "key": "1123",
+        "c": {"title": "비 오는 월요일, 코스피 크게 후퇴", "weather": "비", "img": "v6/D1A",
+              "text": "월요일 전선에는 아침부터 비가 내렸다. 금요일 밤 미국에서 엔비디아가 크게 무너졌다는 소식이 먼저 와 있었다. 삼성전자와 SK하이닉스가 나란히 물러섰고, 버틴 업종이 하나도 없었다. 코스피는 3.3% 후퇴. 크게 진 하루다.\n밤늦게 정부가 증안펀드에 출동 준비를 시켰다는 소식이 진지에 돌았다. 병사들은 오늘 밤 미국 쪽 하늘만 보고 있다.",
+              "names": ["엔비디아", "삼성전자", "SK하이닉스"]}, "tab": "11.23 한국", "mood": "하락",
         "where": "한국 전선 · 2026년 11월 23일 월요일", "index": "코스피 −3.31%",
         "a": {
             "title": "공장은 버텼다, 금은 다른 데서 갔다",
@@ -54,7 +58,10 @@ DAYS = [
         },
     },
     {
-        "key": "1130", "tab": "11.30 한국", "mood": "급등",
+        "key": "1130",
+        "c": {"title": "증안펀드 도착, 코스피 대승", "weather": "맑음", "img": "v6/U3A",
+              "text": "기다리던 증안펀드가 드디어 전선에 도착했다. 큰 자금이 오늘부터 들어온다는 소식에, 떠났던 외국인이 큰 무리로 돌아왔다. 맨 앞에서 달린 것은 삼성전자와 SK하이닉스다. 너무 빨리 달려서 사이드카 호각까지 울렸다. 코스피는 6.2% 전진, 지난주에 내준 5,000 고지를 되찾았다. 대승이다.\n다만 증안펀드는 이제 막 짐을 풀었고, 외국인이 내일도 남을지는 모른다. 오늘 밤 미국에서는 엔비디아 청문회가 기다린다.",
+              "names": ["삼성전자", "SK하이닉스", "엔비디아"]}, "tab": "11.30 한국", "mood": "급등",
         "where": "한국 전선 · 2026년 11월 30일 월요일", "index": "코스피 +6.21%",
         "a": {
             "title": "굴뚝 일흔아홉 개에 모두 불이 들어왔다",
@@ -89,7 +96,10 @@ DAYS = [
         },
     },
     {
-        "key": "1201", "tab": "12.01 미국", "mood": "상승",
+        "key": "1201",
+        "c": {"title": "청문회 구름 아래, 나스닥 전진", "weather": "구름 조금", "img": "v6/base_up",
+              "text": "미국 전선에는 구름이 끼어 있었다. 젠슨 황이 의회 청문회에 불려 간다는 소식 때문이다. 그런데 엔비디아는 물러서지 않았다. 알파벳이 크게 앞으로 달려 나갔고 기술주들이 뒤를 따랐다. 나스닥은 1.45% 전진. 11월의 마지막 전투는 승리다.\n모두가 이긴 날은 아니다. 필수소비재와 금융은 조용히 뒤로 물러섰다. 이제 눈은 청문회와 금요일 고용 보고서로 간다.",
+              "names": ["엔비디아", "알파벳"]}, "tab": "12.01 미국", "mood": "상승",
         "where": "미국 전선 · 2026년 11월 30일 월요일(현지)", "index": "나스닥 +1.45% · S&P 500 +0.65%",
         "a": {
             "title": "이겼는데, 물러선 병사가 더 많았다",
@@ -130,7 +140,7 @@ CSS = """
 @media (prefers-color-scheme:dark){:root{--ink:#eee;--paper:#1f1f1f;--line:rgba(255,255,255,.16);--sub:#aaa;--page:#141414;--on:#eee;--onink:#141414;--chip:#2a2a2a}}
 *{box-sizing:border-box}
 body{margin:0;background:var(--page);color:var(--ink);font-family:system-ui,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;line-height:1.75}
-.wrap{max-width:1180px;margin:0 auto;padding:18px 16px 60px}
+.wrap{max-width:1560px;margin:0 auto;padding:18px 16px 60px}
 h1{font-size:1.2rem;margin:.1em 0 .6em}
 .tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}
 .tabs button{font:inherit;font-size:.92rem;border:1px solid var(--line);background:var(--paper);color:var(--ink);border-radius:999px;padding:.3em .9em;cursor:pointer}
@@ -138,7 +148,7 @@ h1{font-size:1.2rem;margin:.1em 0 .6em}
 .tabs button small{font-weight:400;opacity:.75;margin-left:.3em}
 .day{display:none}.day.on{display:block}
 .where{color:var(--sub);font-size:.88rem;margin:10px 0 12px}
-.cols{display:grid;grid-template-columns:1fr 1fr;gap:18px;align-items:start}
+.cols{display:grid;grid-template-columns:1fr 1fr 1fr;gap:18px;align-items:start}
 .plan{background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:16px 16px 12px;min-width:0}
 .tag{display:inline-block;font-size:.78rem;font-weight:700;background:var(--chip);border-radius:4px;padding:.1em .55em;margin-bottom:.5em}
 .plan h2{font-size:1.2rem;line-height:1.4;margin:0 0 .5em}
@@ -157,17 +167,17 @@ h1{font-size:1.2rem;margin:.1em 0 .6em}
 .meta{margin-top:10px;padding-top:8px;border-top:1px dashed var(--line);color:var(--sub);font-size:.8rem}
 .cap{color:var(--sub);font-size:.8rem;margin:20px 0 0}
 .pick{display:none}
-@media (max-width:820px){
+@media (max-width:1100px){
   .cols{grid-template-columns:1fr}
   .pick{display:flex;gap:6px;margin:0 0 10px;position:sticky;top:0;background:var(--page);padding:6px 0;z-index:2}
   .pick button{flex:1;font:inherit;font-size:.92rem;border:1px solid var(--line);background:var(--paper);color:var(--ink);border-radius:8px;padding:.45em 0;cursor:pointer}
   .pick button.on{background:var(--on);color:var(--onink);border-color:var(--on);font-weight:700}
-  body[data-plan="a"] .plan.b,body[data-plan="b"] .plan.a{display:none}
+  body:not([data-plan="a"]) .plan.a,body:not([data-plan="b"]) .plan.b,body:not([data-plan="c"]) .plan.c{display:none}
 }
 """
 
 JS = """
-var KEY='warPlanCompare';
+var KEY='warPlanCompare3';
 function get(){try{return JSON.parse(localStorage.getItem(KEY))||{}}catch(e){return {}}}
 function put(o){try{localStorage.setItem(KEY,JSON.stringify(o))}catch(e){}}
 function show(day,plan){
@@ -176,7 +186,7 @@ function show(day,plan){
   document.querySelectorAll('.pick button').forEach(function(b){b.classList.toggle('on',b.dataset.plan===plan)});
   document.body.dataset.plan=plan;put({day:day,plan:plan});
 }
-var s=get(),day=s.day||'%s',plan=s.plan||'a';
+var s=get(),day=s.day||'%s',plan=s.plan||'c';
 if(!document.getElementById('d'+day))day='%s';
 document.querySelectorAll('.tabs button').forEach(function(b){b.onclick=function(){day=b.dataset.day;show(day,plan);window.scrollTo(0,0)}});
 document.querySelectorAll('.pick button').forEach(function(b){b.onclick=function(){plan=b.dataset.plan;show(day,plan)}});
@@ -230,18 +240,28 @@ def plan_b(d):
 <div class="meta">{meta(full, b["names"])}</div></section>"""
 
 
+def plan_c(d):
+    c = d["c"]
+    return f"""<section class="plan c"><span class="tag">3안 · 다 아는 소식을 전장 말로</span>
+<h2>{html.escape(c["title"])}</h2>
+<div class="wx">오늘의 날씨 · {html.escape(c["weather"])}</div>
+<img src="{img(c["img"], d["key"] + "_c")}" alt="">
+<div class="cut">{paras(c["text"])}</div>
+<div class="meta">{meta(c["text"], c["names"])}</div></section>"""
+
+
 def page():
     tabs = "".join(f'<button data-day="{d["key"]}">{d["tab"]}<small>{d["mood"]}</small></button>' for d in DAYS)
     days = "".join(
         f'<div class="day" id="d{d["key"]}"><div class="where">{html.escape(d["where"])} · {html.escape(d["index"])}</div>'
-        f'<div class="cols">{plan_a(d)}{plan_b(d)}</div></div>' for d in DAYS)
+        f'<div class="cols">{plan_c(d)}{plan_b(d)}{plan_a(d)}</div></div>' for d in DAYS)
     first = DAYS[0]["key"]
     return f"""<!doctype html><html lang="ko"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1"><title>전장 일지 1안 · 2안 나란히</title><style>{CSS}</style></head>
-<body data-plan="a"><div class="wrap">
-<h1>전장 일지 — 1안 · 2안 나란히</h1>
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>전장 일지 1안 · 2안 · 3안 나란히</title><style>{CSS}</style></head>
+<body data-plan="c"><div class="wrap">
+<h1>전장 일지 — 3안 · 2안 · 1안 나란히</h1>
 <div class="tabs">{tabs}</div>
-<div class="pick"><button data-plan="a">1안</button><button data-plan="b">2안</button></div>
+<div class="pick"><button data-plan="c">3안</button><button data-plan="b">2안</button><button data-plan="a">1안</button></div>
 {days}
 <p class="cap">목업 — 그림은 장면 시험에서 빌려 온 임시 그림. 숫자는 그날 종가 기준 어림.</p>
 </div><script>{JS % (first, first)}</script></body></html>"""
