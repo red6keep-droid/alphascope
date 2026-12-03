@@ -51,6 +51,38 @@ CSS = """<style>
 .mfx-c.has-go{padding-right:48px;}
 .mfx-go{position:absolute;right:2px;top:50%;width:44px;height:44px;margin-top:-22px;display:block;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M7.5 4.5L13 10l-5.5 5.5' fill='none' stroke='%236B7280' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/20px 20px no-repeat;-webkit-tap-highlight-color:transparent;}
 .mfx-go:active{opacity:.55;}
+/* 12-03 사용자: 이유를 고르는 중에 다른 화면으로 빠져나가면 안 됨 → 근거 자세히 = 펼침 · 팝업 위 팝업 두 시안 견주기(창 맨 위 점선 칸에서 바꿈) */
+.mfx-go{cursor:pointer;}
+.mfx-go.is-fold{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M4.5 7.5L10 13l5.5-5.5' fill='none' stroke='%236B7280' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");}
+.mfx-go.is-fold[aria-expanded="true"]{transform:rotate(180deg);}
+.mfx-c.is-open{border-radius:10px 10px 0 0;}
+.mfx-more{margin:-8px 0 0;padding:10px;border:1px solid #E2E8F0;border-top:0;border-radius:0 0 10px 10px;background:#fff;}
+/* 근거 풀이(12-03 사용자: 페이지가 아니라 그 문장 하나의 자세한 설명) — 작은 그래프 · 숫자 줄 · 기준 풀이 · 출처 */
+.mfx-y-ttl{margin:0 0 6px;font-size:13px;line-height:19px;font-weight:700;color:#475569;}
+.mfx-y-svg{display:block;width:100%;height:auto;margin:0 0 10px;}
+.mfx-y-bar{display:grid;grid-template-columns:64px 1fr auto;align-items:center;gap:8px;margin:0 0 6px;font-size:13px;line-height:19px;color:#475569;}
+.mfx-y-bar .tr{position:relative;height:14px;border-radius:3px;background:#F1F5F9;}
+.mfx-y-bar .tr i{position:absolute;left:0;top:0;bottom:0;border-radius:3px;background:#94A3B8;}
+.mfx-y-bar .tr i.up{background:#D93025;}.mfx-y-bar .tr i.dn{background:#1A73E8;}
+.mfx-y-bar .tr b{position:absolute;top:-3px;bottom:-3px;width:0;border-left:2px dashed #111;}
+.mfx-y-bar em{font-style:normal;font-weight:700;color:#111;font-family:var(--num);}
+.mfx-y-lg{margin:-2px 0 10px;font-size:12px;line-height:17px;color:#6B7280;}
+.post-body .mf dl.mfx-y-rows,dl.mfx-y-rows{margin:0 0 10px;padding:0;}
+.mfx-y-rows div{display:flex;justify-content:space-between;gap:10px;padding:5px 0;border-bottom:1px solid #F1F5F9;font-size:14px;line-height:20px;}
+.mfx-y-rows dt{flex:none;margin:0;color:#6B7280;}.mfx-y-rows dd{margin:0;text-align:right;font-weight:700;color:#111;}
+.mfx-y-chart{margin:0 -12px 12px -10px;}
+.mfx-y-lead{margin:0 0 8px !important;font-size:15px;line-height:23px;font-weight:700;color:#111;}
+.mfx-y-note{margin:0 0 8px !important;font-size:14px;line-height:21px;color:#333;}
+.mfx-y-src{margin:0 !important;font-size:12px;line-height:17px;color:#9CA3AF;}
+.mfx-gosw{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:0 0 12px;padding:8px 10px;border:2px dashed #CBD5E1;border-radius:10px;font-size:13px;line-height:19px;color:#6B7280;}
+.mfx-gosw button{margin:0;padding:3px 10px;border:1px solid #CBD5E1;border-radius:14px;background:#fff;font:inherit;font-size:13px;line-height:19px;color:#333;cursor:pointer;}
+.mfx-gosw button[aria-pressed="true"]{border-color:#111;color:#111;font-weight:700;}
+.mfx-pop2{z-index:1001;background:rgba(15,23,42,.18);}
+.mfx-pop2 .rt-pop-box{border:3px solid #111;border-radius:24px;box-shadow:none;overflow:hidden;}
+.mfx-pop2 .cv-win-body{padding:12px 16px 16px;}
+.mfx-more-t{margin:0 0 10px !important;font-size:16px;line-height:24px;font-weight:700;color:#111;}
+.mfx-pop2 .mfx-y-host{max-height:56vh;overflow-y:auto;}
+.mfx-pop2 .cv-btns{margin-top:14px;}
 .post-body .mfx-go::after,.post-body .mfx-go::before{content:none !important;display:none !important;}   /* 테마가 새 탭 링크에 붙이는 작은 ↗ 끔 */
 .mfx-c-n,.mfx-c-t,.mfx-c-s,.mfx-atts li span{word-break:keep-all !important;overflow-wrap:normal !important;}   /* 테마 값이 덮어 낱말 가운데서 끊기던 것 */
 /* 분류 탭 = 홈 테마 종목 묶음 탭 그대로(테마 #watch-tabs .seg): 하나로 이은 박스 · 사이 세로선 · 바깥 귀퉁이만 7 · 고름 = 굵은 검정 + 1px 검은 외곽선 · 넘치면 가로로 넘김 */
@@ -171,7 +203,24 @@ var ROOT=document.querySelector('.mfx');
 function el(tag,cls,txt){var e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e;}
 function info(n){for(var i=0;i<D.t.length;i++)if(D.t[i][0]===n)return D.t[i];}
 function josa(w,a,b){var l=w.charAt(w.length-1);if(l>='0'&&l<='9')return '013678'.indexOf(l)>=0?a:b;var c=w.charCodeAt(w.length-1);return (c>=0xAC00&&c<=0xD7A3&&(c-0xAC00)%28)?a:b;}
-var SIDE={},FS='';
+var SIDE={},FS='',GO='fold',MORE='';   /* GO = 근거 자세히 시안(fold 펼침 · sheet 팝업 위 팝업), MORE = 펼친 카드 */
+/* 근거 풀이 — D.why[사실 문장]: line(선 그래프 + 가장 높았던 날 · 지금 · 흔한 범위 선) · bars(가로 막대 + 기준 선) · text(숫자 줄만) */
+var NS='http://www.w3.org/2000/svg';function sv(t,a){var e=document.createElementNS(NS,t);for(var k in a)e.setAttribute(k,a[k]);return e;}
+function num(v){return v.toLocaleString('en-US',{minimumFractionDigits:v%1?1:0,maximumFractionDigits:2});}
+function whyUI(t){var w=D.why[t],box=el('div','mfx-y');if(!w){box.appendChild(el('p','mfx-y-note','이 근거의 풀이(견준 숫자 · 기준)는 실제 판에서 같은 모양으로 붙습니다.'));return box;}
+ if(w.title)box.appendChild(el('p','mfx-y-ttl',w.title));
+ if(w.kind==='line'){var gh=el('div','mfx-y-chart');gh.innerHTML=w.html;box.appendChild(gh);}
+ if(w.lead){var ld=el('p','mfx-y-lead');ld.innerHTML=w.lead;box.appendChild(ld);}
+ if(w.kind==='bars'){var mx=Math.max.apply(null,w.bars.map(function(b){return b[1];}).concat(w.line?[w.line[0]]:[]))*1.08;
+  w.bars.forEach(function(b){var r=el('div','mfx-y-bar'),tr=el('span','tr'),f=el('i',b[2]==='0'?'':b[2]);f.style.width=(b[1]/mx*100)+'%';tr.appendChild(f);if(w.line){var ln=el('b');ln.style.left=(w.line[0]/mx*100)+'%';tr.appendChild(ln);}
+   r.appendChild(el('span','',b[0]));r.appendChild(tr);r.appendChild(el('em','',num(b[1])));box.appendChild(r);});
+  if(w.line)box.appendChild(el('p','mfx-y-lg','점선 = '+w.line[1]));}
+ var dl=el('dl','mfx-y-rows');(w.rows||[]).forEach(function(r){var d=el('div');d.appendChild(el('dt','',r[0]));d.appendChild(el('dd','',r[1]));dl.appendChild(d);});box.appendChild(dl);
+ if(w.note)box.appendChild(el('p','mfx-y-note',w.note.replace(/`/g,'')));if(w.src)box.appendChild(el('p','mfx-y-src',w.src));return box;}
+function detail(key,t,after){var P2=document.querySelector('[data-win="more"]');P2.querySelector('.mfx-more-t').textContent=key;var yh=P2.querySelector('.mfx-y-host');yh.innerHTML='';yh.appendChild(whyUI(t));
+ var b=P2.querySelector('[data-pick]');b.textContent=S.ch.indexOf(key)>=0?'고른 이유에서 빼기':'이 이유 고르기';
+ b.onclick=function(){var k=S.ch.indexOf(key);if(k>=0){S.ch.splice(k,1);delete SIDE[key];}else{S.ch.push(key);SIDE[key]=FS;}P2.hidden=true;after();};
+ P2.querySelectorAll('[data-win-close]').forEach(function(x){x.onclick=function(){P2.hidden=true;};});P2.onclick=function(e){if(e.target===P2)P2.hidden=true;};P2.hidden=false;}
 function side(k){if(SIDE[k])return SIDE[k];var m=D.m[S.t]||[],r='';m.forEach(function(c){c.i.forEach(function(it){it.l.forEach(function(x){if((it.h?it.n:x.t)===k)r=x.s;});});});return r;}
 function rate(){if(!S.t||!S.dir)return null;return D.r[S.t][(S.dir==='up'?'u':'d')+S.pct+'_'+S.days];}
 function ready(){return !!(S.t&&S.dir&&(S.ch.length||S.txt.trim()));}
@@ -204,6 +253,7 @@ function cardsUI(host,onchange){host.innerHTML='';var all=D.m[S.t];if(!all)retur
  if(CAT>=m.length)CAT=0;
  /* 12-02 사용자: 분류 = 서브탭(테마 .rt-sub · .rt-subtab 그대로, 넘치면 가로로 넘김) · 고름 표시 = 동그라미 없이 체크 선(안 고름 연한 회색 → 고르면 쪽 색) · ▲▼ 자리에 글자가 들어오지 않게 내어 쓰기
     · 방향 없는 사실(일정 · 이슈 · 큰 흐름)은 고른 쪽의 생각 문장(vu · vd)을 굵게, 사실은 그 위 작은 줄 · 줄이 많으면 목록만 창 안에서 스크롤(탭 · 선택 버튼은 그대로) */
+ var sw=el('div','mfx-gosw');sw.appendChild(el('span','','시안 · 근거 자세히'));[['fold','펼침'],['sheet','팝업 위 팝업']].forEach(function(x){var b=el('button','',x[1]);b.type='button';b.setAttribute('aria-pressed',GO===x[0]);b.addEventListener('click',function(){GO=x[0];MORE='';cardsUI(host,onchange);});sw.appendChild(b);});host.appendChild(sw);
  var tabs=el('div','mfx-segs');tabs.setAttribute('role','tablist');m.forEach(function(c,ci){var b=el('button','seg',c.c);b.setAttribute('role','tab');b.type='button';b.setAttribute('aria-selected',ci===CAT);b.addEventListener('click',function(){CAT=ci;cardsUI(host,onchange);});tabs.appendChild(b);});host.appendChild(tabs);
  var box=el('div','mfx-cards');
  m[CAT].rows.forEach(function(r){var it=r[0],x=r[1],v=x.s?'':(FS==='up'?x.vu:x.vd),key=v||(it.h?it.n:x.t),on=S.ch.indexOf(key)>=0,c=el('button','mfx-c is-'+FS);c.type='button';c.setAttribute('aria-pressed',on);
@@ -213,9 +263,12 @@ function cardsUI(host,onchange){host.innerHTML='';var all=D.m[S.t];if(!all)retur
   if(v&&!cal)c.appendChild(el('span','mfx-c-s',x.t));
   if(it.h&&x.t!==it.n)c.appendChild(el('span','mfx-c-s',x.t));
   if(x.s)c.appendChild(el('span','mfx-c-s','('+x.d+') 데이터 기준'));
-  /* 시안(12-02 밤): 오른쪽 화살표 = 이 줄을 낸 우리 화면으로(새 탭 — 쓰던 대화는 그대로). 카드를 누르면 고르기, 화살표만 이동 */
-  var src=srcOf(it,x);if(src){var go=el('a','mfx-go');go.href=src;go.target='_blank';go.rel='noopener';go.setAttribute('aria-label','데이터 보러 가기');go.addEventListener('click',function(e){e.stopPropagation();});c.appendChild(go);c.classList.add('has-go');}
-  c.addEventListener('click',function(){var k=S.ch.indexOf(key);if(k>=0){S.ch.splice(k,1);delete SIDE[key];}else{S.ch.push(key);SIDE[key]=FS;}var y=box.scrollTop;cardsUI(host,onchange);host.querySelector('.mfx-cards').scrollTop=y;onchange();});box.appendChild(c);});
+  /* 오른쪽 버튼 = 이 줄을 낸 우리 데이터 화면. 12-03 사용자: 다른 화면(새 탭)으로 빠져나가지 않음 → 펼침(카드 아래) · 팝업 위 팝업(창 위에 한 겹, `뒤로` · `이 이유 고르기`) */
+  var redraw=function(){var y=box.scrollTop;cardsUI(host,onchange);host.querySelector('.mfx-cards').scrollTop=y;};
+  var src=x.t;if(src){var go=el('span','mfx-go'+(GO==='fold'?' is-fold':''));go.setAttribute('role','button');go.tabIndex=0;go.setAttribute('aria-label','근거 자세히');if(GO==='fold')go.setAttribute('aria-expanded',MORE===key);
+   go.addEventListener('click',function(e){e.stopPropagation();if(GO==='fold'){MORE=MORE===key?'':key;redraw();}else detail(key,src,function(){redraw();onchange();});});c.appendChild(go);c.classList.add('has-go');}
+  c.addEventListener('click',function(){var k=S.ch.indexOf(key);if(k>=0){S.ch.splice(k,1);delete SIDE[key];}else{S.ch.push(key);SIDE[key]=FS;}redraw();onchange();});box.appendChild(c);
+  if(src&&GO==='fold'&&MORE===key){c.classList.add('is-open');var mo=el('div','mfx-more');mo.appendChild(whyUI(x.t));box.appendChild(mo);}});
  host.appendChild(box);return true;}
 function srcOf(it,x){var ti=info(S.t)||[],mk=/^(S&P|나스닥|미국)/.test(S.t)||ti[1]==='stk'&&/^[A-Z]/.test((ti[2]||''))?'us':'kr';
  if(/업계/.test(x.t))return D.src[S.t]||D.src[mk+'_ind']||'';if(/^\d+월 \d+일/.test(x.t)||/일정/.test(it.n))return D.src[mk+'_cal']||'';return D.src[mk]||'';}
@@ -464,6 +517,43 @@ def my_face(g):
     return f if os.path.exists(os.path.join(M.HERE, "output", f)) else f"grade/cast_{g + 1}.webp"
 
 
+def tri_txt(v, px=12):
+    """▲ 5.6% — 증감 색, 삼각형 = 숫자 높이 80%(dk.tri_px)."""
+    col = dk_UP if v > 0 else dk_DN
+    return f'<span style="color:{col};font-weight:700;white-space:nowrap;"><span style="font-size:{M.dk.tri_px(px)}px;">{"▲" if v > 0 else "▼"}</span>{abs(v):.1f}%</span>'
+
+
+dk_UP, dk_DN = "#D93025", "#1A73E8"
+
+
+def why_line(w):
+    """근거 풀이 선 그래프(12-03 사용자) = 우리 선 그래프(dk.trend_card, 가이드라인 9절) 그대로 — 끝 값은 끝 점 오른쪽 · 1년 일별이라 넘겨 보기(scroll_px).
+    점 위 글자는 날짜 대신 `오늘 기준` 증감(가장 높았던 점 ▲n%). 흔한 범위 기준선은 뺌(12-03 사용자: 무슨 뜻인지 모름 — 풀이 문장으로만).
+    아래 문장 = 가장 높았던 날 · 값 · 오늘 기준 증감."""
+    dk = M.dk
+    s = w["series"]   # [월.일, 종가, 해]
+    n, vals, labels = len(s), [r[1] for r in s], []
+    for i, (d, _, yr) in enumerate(s):   # 달 이름 = 달이 바뀌는 자리 `26.07` · 끝 30거래일 안은 뺌(가이드라인 9절)
+        mo = int(d.split(".")[0])
+        labels.append(f"{yr % 100}.{mo:02d}" if i and mo != int(s[i - 1][0].split(".")[0]) and i < n - 30 else "")
+    pk = max(range(n), key=lambda i: vals[i])
+    now, top = vals[-1], vals[pk]
+    fmt = lambda v: f"{v:,.2f}"   # noqa: E731
+    html_ = dk.trend_card("", labels, [("S&P 500", vals, dk.CHART_MAIN, "solid")], fmt, bare=True, scroll_px=760)
+    # 점 위 글자 — trend_card 촘촘한 선과 같은 자리 셈(위 14 · 아래 6 · 높이 TREND_H · 가로 = i ÷ (n − 1) %)
+    ticks = dk._trend_ticks(min(vals), max(vals))
+    H, t0, t1 = dk.TREND_H, ticks[0], ticks[-1]
+    y = lambda v: 14 + (t1 - v) / (t1 - t0) * (H - 14 - 6)   # noqa: E731
+    px = pk / (n - 1) * 100
+    marks = (f'<span style="position:absolute;left:calc({px:.2f}% - 4px);top:{y(top) - 4:.1f}px;width:8px;height:8px;box-sizing:border-box;border-radius:50%;background:#fff;border:2px solid {dk.CHART_MAIN};"></span>'
+             f'<span style="position:absolute;left:{px:.2f}%;top:{max(y(top) - 24, -16):.1f}px;transform:translateX(-50%);font-size:12px;line-height:17px;">{tri_txt((top / now - 1) * 100)}</span>')
+    i = html_.find("</svg>", html_.find('preserveAspectRatio="none"')) + 6
+    html_ = html_[:i] + marks + html_[i:]
+    m, d = s[pk][0].split(".")
+    lead = f'가장 높았던 {int(m)}월 {int(d)}일 {fmt(top)}보다 오늘 기준 {tri_txt((now / top - 1) * 100, 15)} 하락한 {fmt(now)}입니다.'
+    return html_, lead
+
+
 def page(mode, title, name):
     quick = ["코스피", "S&P 500", "삼성전자", "SK하이닉스", "엔비디아"]
     g = M.GRADE_OF.get(M.ME, 0)   # 내 라벨 단계 → 그 단계 그림(라벨 설명 화면 cast_n) · 이름
@@ -471,8 +561,15 @@ def page(mode, title, name):
     data = {"t": [[n, k, alt, how] for n, k, alt, how in M.TARGETS], "r": {n: WIDE.get(n) or M.RATES[M.RATE_KEY.get(n, n)] for n, *_ in M.TARGETS}, "m": M.MATS, "q": quick,
             "who": {"q": {"img": "grade/mid_question.webp", "name": "분석이"}, "a": {"img": my_face(g), "name": M.GRADES[g]}},
             "ind": [{"m": x["m"], "name": x["name"].replace(" 업종", ""), "full": x["full"]} for x in M.IND],
-            "src": {"kr": "src/kr_report.html", "kr_cal": "src/kr_report.html", "us": "src/daily.html", "us_cal": "src/daily.html", "kr_ind": "src/000660.html", "SK하이닉스": "src/000660.html", "삼성전자": "src/005930.html"}, "ch": {"up": "../../comments/output/stickers/c_up_tablet.webp", "dn": "../../comments/output/stickers/c_down_middle.webp"}, "me": {"img": f"grade/cast_{g + 1}.webp", "label": M.GRADES[g]}, "logo": logo}
+            "src": {"kr": "src/kr_report.html", "kr_cal": "src/kr_report.html", "us": "src/daily.html", "us_cal": "src/daily.html", "kr_ind": "src/000660.html", "SK하이닉스": "src/000660.html", "삼성전자": "src/005930.html"}, "ch": {"up": "../../comments/output/stickers/c_up_tablet.webp", "dn": "../../comments/output/stickers/c_down_middle.webp"}, "me": {"img": f"grade/cast_{g + 1}.webp", "label": M.GRADES[g]}, "logo": logo,
+            "why": json.load(open(os.path.join(M.HERE, "why_samples.json"), encoding="utf-8"))}   # 근거 풀이 견본 넷(12-03) — 실제 판은 build_materials 가 같은 모양으로 담는다
+    for w in data["why"].values():
+        if w["kind"] == "line":
+            w["html"], w["lead"] = why_line(w)
+            del w["series"]
     pop = M.mc.win("mats", "근거 찾기", '<div class="mfx-pop-host"></div><div class="cv-btns"><button type="button" class="cv-yes" data-win-close>선택</button></div>', cls="mfx-pop") if mode in ("a", "d") else ""
+    if pop:   # 12-03 시안 — 팝업 위 팝업(근거 자세히)
+        pop += M.mc.win("more", "근거 자세히", '<p class="mfx-more-t"></p><div class="mfx-y-host"></div><div class="cv-btns"><button type="button" class="cv-no" data-win-close>뒤로</button><button type="button" class="cv-yes" data-pick>이 이유 고르기</button></div>', cls="mfx-pop2")
     body = CSS + '<div class="mf-w mfx"></div>' + pop + JS.replace("__DATA__", json.dumps(data, ensure_ascii=False)).replace("__MODE__", mode)
     M.frame(title, body, name, back="mock_myfc_list.html")
 

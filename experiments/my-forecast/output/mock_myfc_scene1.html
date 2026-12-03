@@ -2652,10 +2652,21 @@ body, body * { word-break: normal !important; overflow-wrap: break-word !importa
 .mf-side-b[aria-pressed="true"] span{color:#111;}
 .mf-lk{display:inline-flex;gap:16px;margin-left:auto;flex:none;}
 /* 12-02 밤: 목록 줄 = 접어 둠(이름 줄 · 자신감 · 종목 · `+5% 이상 상승이 예상됩니다`), 펼치면 날짜 · 그래프 · 시나리오 · 근거 · 버튼 */
-.mf-row.is-fold .mf-body,.mf-row.is-fold .mf-when{display:none;}
+.mf-row.is-fold .mf-body{display:none;}   /* 12-03: 기간(`12.30까지 (1개월)`)은 접힌 줄에도 보임 */
 .mf-tog{flex:none;display:inline-flex;margin:0 0 0 auto;padding:0;background:none;border:0;cursor:pointer;}
 .mf-tog > span{margin-left:0 !important;}
 .mf-row:not(.is-fold) .mf-tog svg{transform:rotate(180deg);}
+.mf-win{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:10px 0 0;padding:10px 14px;border:1px solid #BBF7D0;border-radius:10px;background:#F0FDF4;}
+.mf-win > span{display:flex;flex-direction:column;min-width:0;}
+.mf-win-h{display:inline-flex;align-items:center;font-size:17px;line-height:24px;font-weight:700;color:#15803D;}
+.mf-win-s{font-size:13px;line-height:19px;color:#6B7280;}
+.mf-win-pt{flex:none;font-family:var(--num);font-size:30px;line-height:36px;font-weight:700;color:#15803D;}
+.mf-win-pt span{font-size:16px;margin-left:1px;}
+.mf-win.is-rare{border-color:#FDBA74;background:#FFF7ED;}
+.mf-win.is-rare .mf-win-h,.mf-win.is-rare .mf-win-pt{color:#C2410C;}
+.mf-win.is-rare .mf-win-h svg{width:17px;height:17px;}
+.mf-pt.is-big{font-size:20px;line-height:24px;}
+.mf-lab.is-big > span{font-size:17px !important;padding:5px 10px 4px !important;}
 .mf-fsrow{display:flex;justify-content:flex-end;margin:8px 0 0;}
 .mf-fsrow + .mf-chart{margin-top:8px;}
 .mf-lab{margin:8px 0 0;}
@@ -2841,6 +2852,38 @@ body, body * { word-break: normal !important; overflow-wrap: break-word !importa
 .mfx-c.has-go{padding-right:48px;}
 .mfx-go{position:absolute;right:2px;top:50%;width:44px;height:44px;margin-top:-22px;display:block;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M7.5 4.5L13 10l-5.5 5.5' fill='none' stroke='%236B7280' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/20px 20px no-repeat;-webkit-tap-highlight-color:transparent;}
 .mfx-go:active{opacity:.55;}
+/* 12-03 사용자: 이유를 고르는 중에 다른 화면으로 빠져나가면 안 됨 → 근거 자세히 = 펼침 · 팝업 위 팝업 두 시안 견주기(창 맨 위 점선 칸에서 바꿈) */
+.mfx-go{cursor:pointer;}
+.mfx-go.is-fold{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M4.5 7.5L10 13l5.5-5.5' fill='none' stroke='%236B7280' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");}
+.mfx-go.is-fold[aria-expanded="true"]{transform:rotate(180deg);}
+.mfx-c.is-open{border-radius:10px 10px 0 0;}
+.mfx-more{margin:-8px 0 0;padding:10px;border:1px solid #E2E8F0;border-top:0;border-radius:0 0 10px 10px;background:#fff;}
+/* 근거 풀이(12-03 사용자: 페이지가 아니라 그 문장 하나의 자세한 설명) — 작은 그래프 · 숫자 줄 · 기준 풀이 · 출처 */
+.mfx-y-ttl{margin:0 0 6px;font-size:13px;line-height:19px;font-weight:700;color:#475569;}
+.mfx-y-svg{display:block;width:100%;height:auto;margin:0 0 10px;}
+.mfx-y-bar{display:grid;grid-template-columns:64px 1fr auto;align-items:center;gap:8px;margin:0 0 6px;font-size:13px;line-height:19px;color:#475569;}
+.mfx-y-bar .tr{position:relative;height:14px;border-radius:3px;background:#F1F5F9;}
+.mfx-y-bar .tr i{position:absolute;left:0;top:0;bottom:0;border-radius:3px;background:#94A3B8;}
+.mfx-y-bar .tr i.up{background:#D93025;}.mfx-y-bar .tr i.dn{background:#1A73E8;}
+.mfx-y-bar .tr b{position:absolute;top:-3px;bottom:-3px;width:0;border-left:2px dashed #111;}
+.mfx-y-bar em{font-style:normal;font-weight:700;color:#111;font-family:var(--num);}
+.mfx-y-lg{margin:-2px 0 10px;font-size:12px;line-height:17px;color:#6B7280;}
+.post-body .mf dl.mfx-y-rows,dl.mfx-y-rows{margin:0 0 10px;padding:0;}
+.mfx-y-rows div{display:flex;justify-content:space-between;gap:10px;padding:5px 0;border-bottom:1px solid #F1F5F9;font-size:14px;line-height:20px;}
+.mfx-y-rows dt{flex:none;margin:0;color:#6B7280;}.mfx-y-rows dd{margin:0;text-align:right;font-weight:700;color:#111;}
+.mfx-y-chart{margin:0 -12px 12px -10px;}
+.mfx-y-lead{margin:0 0 8px !important;font-size:15px;line-height:23px;font-weight:700;color:#111;}
+.mfx-y-note{margin:0 0 8px !important;font-size:14px;line-height:21px;color:#333;}
+.mfx-y-src{margin:0 !important;font-size:12px;line-height:17px;color:#9CA3AF;}
+.mfx-gosw{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:0 0 12px;padding:8px 10px;border:2px dashed #CBD5E1;border-radius:10px;font-size:13px;line-height:19px;color:#6B7280;}
+.mfx-gosw button{margin:0;padding:3px 10px;border:1px solid #CBD5E1;border-radius:14px;background:#fff;font:inherit;font-size:13px;line-height:19px;color:#333;cursor:pointer;}
+.mfx-gosw button[aria-pressed="true"]{border-color:#111;color:#111;font-weight:700;}
+.mfx-pop2{z-index:1001;background:rgba(15,23,42,.18);}
+.mfx-pop2 .rt-pop-box{border:3px solid #111;border-radius:24px;box-shadow:none;overflow:hidden;}
+.mfx-pop2 .cv-win-body{padding:12px 16px 16px;}
+.mfx-more-t{margin:0 0 10px !important;font-size:16px;line-height:24px;font-weight:700;color:#111;}
+.mfx-pop2 .mfx-y-host{max-height:56vh;overflow-y:auto;}
+.mfx-pop2 .cv-btns{margin-top:14px;}
 .post-body .mfx-go::after,.post-body .mfx-go::before{content:none !important;display:none !important;}   /* 테마가 새 탭 링크에 붙이는 작은 ↗ 끔 */
 .mfx-c-n,.mfx-c-t,.mfx-c-s,.mfx-atts li span{word-break:keep-all !important;overflow-wrap:normal !important;}   /* 테마 값이 덮어 낱말 가운데서 끊기던 것 */
 /* 분류 탭 = 홈 테마 종목 묶음 탭 그대로(테마 #watch-tabs .seg): 하나로 이은 박스 · 사이 세로선 · 바깥 귀퉁이만 7 · 고름 = 굵은 검정 + 1px 검은 외곽선 · 넘치면 가로로 넘김 */
