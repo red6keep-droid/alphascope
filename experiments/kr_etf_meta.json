@@ -1324,5 +1324,557 @@
 ""
 ]
 }
+},
+"universe": {
+"0005D0": {
+"name": "SOL 전고체배터리&실리콘음극재",
+"brand": "SOL",
+"since": "2025-01-07"
+},
+"0008T0": {
+"name": "SOL 화장품TOP3플러스",
+"brand": "SOL",
+"since": "2025-01-21"
+},
+"0080G0": {
+"name": "KODEX 방산TOP10",
+"brand": "KODEX",
+"since": "2025-07-15"
+},
+"0090B0": {
+"name": "PLUS K방산소부장",
+"brand": "PLUS",
+"since": "2025-08-26"
+},
+"0091P0": {
+"name": "TIGER 코리아원자력",
+"brand": "TIGER",
+"since": "2025-08-19"
+},
+"0092B0": {
+"name": "SOL 한국원자력SMR",
+"brand": "SOL",
+"since": "2025-08-19"
+},
+"0093A0": {
+"name": "RISE AI반도체TOP10",
+"brand": "RISE",
+"since": "2025-08-26"
+},
+"0098F0": {
+"name": "KODEX 원자력SMR",
+"brand": "KODEX",
+"since": "2025-09-16"
+},
+"0101N0": {
+"name": "RISE AI전력인프라",
+"brand": "RISE",
+"since": "2025-09-23"
+},
+"0105D0": {
+"name": "SOL 한국AI소프트웨어",
+"brand": "SOL",
+"since": "2025-09-23"
+},
+"0115D0": {
+"name": "KODEX 조선TOP10",
+"brand": "KODEX",
+"since": "2025-10-28"
+},
+"0115E0": {
+"name": "KODEX 코리아소버린AI",
+"brand": "KODEX",
+"since": "2025-10-21"
+},
+"0117V0": {
+"name": "TIGER 코리아AI전력기기TOP3플러스",
+"brand": "TIGER",
+"since": "2025-10-21"
+},
+"0141S0": {
+"name": "SOL 조선기자재",
+"brand": "SOL",
+"since": "2025-12-16"
+},
+"0148J0": {
+"name": "TIGER 코리아휴머노이드로봇산업",
+"brand": "TIGER",
+"since": "2026-01-06"
+},
+"0167A0": {
+"name": "SOL AI반도체TOP2플러스",
+"brand": "SOL",
+"since": "2026-03-17"
+},
+"0177X0": {
+"name": "ACE K휴머노이드로봇산업TOP2+",
+"brand": "ACE",
+"since": "2026-04-07"
+},
+"0190C0": {
+"name": "RISE 현대차고정피지컬AI",
+"brand": "RISE",
+"since": "2026-05-12"
+},
+"0209D0": {
+"name": "KODEX 전고체배터리ESS TOP2플러스",
+"brand": "KODEX",
+"since": "2026-06-23"
+},
+"0209Z0": {
+"name": "ACE 코리아AI전력TOP10",
+"brand": "ACE",
+"since": "2026-06-23"
+},
+"0210A0": {
+"name": "ACE K반도체TOP2+",
+"brand": "ACE",
+"since": "2026-06-23"
+},
+"0216Z0": {
+"name": "ACE K방산TOP5+",
+"brand": "ACE",
+"since": "2026-07-07"
+},
+"0228G0": {
+"name": "ACE 반도체Plus전략산업",
+"brand": "ACE",
+"since": "2026-08-11"
+},
+"0239Y0": {
+"name": "PLUS 코리아HBM반도체",
+"brand": "PLUS",
+"since": "2026-09-15"
+},
+"091160": {
+"name": "KODEX 반도체",
+"brand": "KODEX",
+"since": "2006-06-27"
+},
+"091170": {
+"name": "KODEX 은행",
+"brand": "KODEX",
+"since": "2006-06-27"
+},
+"091180": {
+"name": "KODEX 자동차",
+"brand": "KODEX",
+"since": "2006-06-27"
+},
+"091220": {
+"name": "TIGER 은행",
+"brand": "TIGER",
+"since": "2006-06-27"
+},
+"091230": {
+"name": "TIGER 반도체",
+"brand": "TIGER",
+"since": "2006-06-27"
+},
+"102960": {
+"name": "KODEX 기계장비",
+"brand": "KODEX",
+"since": "2008-05-29"
+},
+"102970": {
+"name": "KODEX 증권",
+"brand": "KODEX",
+"since": "2008-05-29"
+},
+"117460": {
+"name": "KODEX 에너지화학",
+"brand": "KODEX",
+"since": "2009-10-12"
+},
+"117680": {
+"name": "KODEX 철강",
+"brand": "KODEX",
+"since": "2009-10-30"
+},
+"117700": {
+"name": "KODEX 건설",
+"brand": "KODEX",
+"since": "2009-10-30"
+},
+"139280": {
+"name": "TIGER 경기방어",
+"brand": "TIGER",
+"since": "2011-04-06"
+},
+"140570": {
+"name": "RISE 수출주",
+"brand": "RISE",
+"since": "2011-04-15"
+},
+"140700": {
+"name": "KODEX 보험",
+"brand": "KODEX",
+"since": "2011-04-26"
+},
+"140710": {
+"name": "KODEX 운송",
+"brand": "KODEX",
+"since": "2011-04-26"
+},
+"143860": {
+"name": "TIGER 헬스케어",
+"brand": "TIGER",
+"since": "2011-07-18"
+},
+"157490": {
+"name": "TIGER 소프트웨어",
+"brand": "TIGER",
+"since": "2012-05-16"
+},
+"157500": {
+"name": "TIGER 증권",
+"brand": "TIGER",
+"since": "2012-05-16"
+},
+"226380": {
+"name": "ACE Fn성장소비주도주",
+"brand": "ACE",
+"since": "2015-08-19"
+},
+"228790": {
+"name": "TIGER 화장품",
+"brand": "TIGER",
+"since": "2015-10-07"
+},
+"228800": {
+"name": "TIGER 여행레저",
+"brand": "TIGER",
+"since": "2015-10-07"
+},
+"228810": {
+"name": "TIGER 미디어컨텐츠",
+"brand": "TIGER",
+"since": "2015-10-07"
+},
+"244580": {
+"name": "KODEX 바이오",
+"brand": "KODEX",
+"since": "2016-05-13"
+},
+"253280": {
+"name": "RISE 헬스케어",
+"brand": "RISE",
+"since": "2016-09-23"
+},
+"266360": {
+"name": "KODEX K콘텐츠",
+"brand": "KODEX",
+"since": "2017-03-28"
+},
+"266370": {
+"name": "KODEX IT",
+"brand": "KODEX",
+"since": "2017-03-28"
+},
+"266390": {
+"name": "KODEX 경기소비재",
+"brand": "KODEX",
+"since": "2017-03-28"
+},
+"266410": {
+"name": "KODEX 필수소비재",
+"brand": "KODEX",
+"since": "2017-03-28"
+},
+"266420": {
+"name": "KODEX 헬스케어",
+"brand": "KODEX",
+"since": "2017-03-28"
+},
+"284980": {
+"name": "RISE 200금융",
+"brand": "RISE",
+"since": "2017-12-08"
+},
+"300610": {
+"name": "TIGER K게임",
+"brand": "TIGER",
+"since": "2018-07-24"
+},
+"300640": {
+"name": "RISE 게임테마",
+"brand": "RISE",
+"since": "2018-07-24"
+},
+"300950": {
+"name": "KODEX 게임산업",
+"brand": "KODEX",
+"since": "2018-07-24"
+},
+"305540": {
+"name": "TIGER 2차전지테마",
+"brand": "TIGER",
+"since": "2018-09-12"
+},
+"305720": {
+"name": "KODEX 2차전지산업",
+"brand": "KODEX",
+"since": "2018-09-12"
+},
+"307510": {
+"name": "TIGER 의료기기",
+"brand": "TIGER",
+"since": "2018-11-08"
+},
+"307520": {
+"name": "TIGER 지주회사",
+"brand": "TIGER",
+"since": "2018-11-08"
+},
+"326230": {
+"name": "RISE 내수주플러스",
+"brand": "RISE",
+"since": "2019-06-20"
+},
+"326240": {
+"name": "RISE IT플러스",
+"brand": "RISE",
+"since": "2019-06-20"
+},
+"363580": {
+"name": "KODEX 200IT TR",
+"brand": "KODEX",
+"since": "2020-09-25"
+},
+"364960": {
+"name": "TIGER BBIG",
+"brand": "TIGER",
+"since": "2020-10-07"
+},
+"364970": {
+"name": "TIGER 바이오TOP10",
+"brand": "TIGER",
+"since": "2020-10-07"
+},
+"364980": {
+"name": "TIGER 2차전지TOP10",
+"brand": "TIGER",
+"since": "2020-10-07"
+},
+"364990": {
+"name": "TIGER 게임TOP10",
+"brand": "TIGER",
+"since": "2020-10-07"
+},
+"365000": {
+"name": "TIGER 인터넷TOP10",
+"brand": "TIGER",
+"since": "2020-10-07"
+},
+"367760": {
+"name": "RISE 네트워크인프라",
+"brand": "RISE",
+"since": "2020-10-29"
+},
+"367770": {
+"name": "RISE 수소경제테마",
+"brand": "RISE",
+"since": "2020-10-29"
+},
+"368680": {
+"name": "KODEX K-뉴딜디지털플러스",
+"brand": "KODEX",
+"since": "2020-11-10"
+},
+"375770": {
+"name": "KODEX 탄소효율그린뉴딜",
+"brand": "KODEX",
+"since": "2021-02-05"
+},
+"376410": {
+"name": "TIGER 탄소효율그린뉴딜",
+"brand": "TIGER",
+"since": "2021-02-05"
+},
+"377990": {
+"name": "TIGER Fn신재생에너지",
+"brand": "TIGER",
+"since": "2021-03-05"
+},
+"380340": {
+"name": "ACE 코리아AI테크핵심산업",
+"brand": "ACE",
+"since": "2021-04-02"
+},
+"388280": {
+"name": "RISE K엔터&여행레저",
+"brand": "RISE",
+"since": "2021-06-10"
+},
+"395150": {
+"name": "KODEX 웹툰&드라마",
+"brand": "KODEX",
+"since": "2021-07-30"
+},
+"395160": {
+"name": "KODEX AI반도체TOP2플러스",
+"brand": "KODEX",
+"since": "2021-07-30"
+},
+"396500": {
+"name": "TIGER 반도체TOP10",
+"brand": "TIGER",
+"since": "2021-08-10"
+},
+"400970": {
+"name": "TIGER Fn메타버스",
+"brand": "TIGER",
+"since": "2021-10-13"
+},
+"401170": {
+"name": "RISE 메타버스",
+"brand": "RISE",
+"since": "2021-10-13"
+},
+"404260": {
+"name": "KODEX 기후변화솔루션",
+"brand": "KODEX",
+"since": "2021-10-29"
+},
+"404540": {
+"name": "TIGER KRX기후변화솔루션",
+"brand": "TIGER",
+"since": "2021-10-29"
+},
+"404650": {
+"name": "SOL KRX기후변화솔루션",
+"brand": "SOL",
+"since": "2021-10-29"
+},
+"421320": {
+"name": "PLUS 우주항공",
+"brand": "PLUS",
+"since": "2022-03-29"
+},
+"427120": {
+"name": "RISE AI플랫폼",
+"brand": "RISE",
+"since": "2022-05-17"
+},
+"433500": {
+"name": "ACE 원자력TOP10",
+"brand": "ACE",
+"since": "2022-06-28"
+},
+"446700": {
+"name": "RISE 배터리 리사이클링",
+"brand": "RISE",
+"since": "2022-11-01"
+},
+"449450": {
+"name": "PLUS K방산",
+"brand": "PLUS",
+"since": "2023-01-05"
+},
+"455850": {
+"name": "SOL AI반도체소부장",
+"brand": "SOL",
+"since": "2023-04-25"
+},
+"455860": {
+"name": "SOL 2차전지소부장Fn",
+"brand": "SOL",
+"since": "2023-04-25"
+},
+"457990": {
+"name": "PLUS 태양광&ESS",
+"brand": "PLUS",
+"since": "2023-06-20"
+},
+"461950": {
+"name": "KODEX 2차전지핵심소재 10",
+"brand": "KODEX",
+"since": "2023-07-04"
+},
+"462010": {
+"name": "TIGER 2차전지소재Fn",
+"brand": "TIGER",
+"since": "2023-07-13"
+},
+"463250": {
+"name": "TIGER K방산&우주",
+"brand": "TIGER",
+"since": "2023-07-25"
+},
+"464600": {
+"name": "SOL 자동차소부장Fn",
+"brand": "SOL",
+"since": "2023-08-22"
+},
+"464610": {
+"name": "SOL 의료기기소부장Fn",
+"brand": "SOL",
+"since": "2023-08-22"
+},
+"465330": {
+"name": "RISE 2차전지TOP10",
+"brand": "RISE",
+"since": "2023-09-12"
+},
+"466920": {
+"name": "SOL 조선TOP3플러스",
+"brand": "SOL",
+"since": "2023-10-05"
+},
+"466930": {
+"name": "SOL 자동차TOP3플러스",
+"brand": "SOL",
+"since": "2023-10-05"
+},
+"469070": {
+"name": "RISE AI&로봇",
+"brand": "RISE",
+"since": "2023-10-24"
+},
+"469150": {
+"name": "ACE AI반도체TOP3+",
+"brand": "ACE",
+"since": "2023-10-17"
+},
+"471760": {
+"name": "TIGER AI반도체핵심공정",
+"brand": "TIGER",
+"since": "2023-11-21"
+},
+"471990": {
+"name": "KODEX AI반도체핵심장비",
+"brand": "KODEX",
+"since": "2023-11-21"
+},
+"475050": {
+"name": "ACE KPOP포커스",
+"brand": "ACE",
+"since": "2024-01-30"
+},
+"475300": {
+"name": "SOL 반도체전공정",
+"brand": "SOL",
+"since": "2024-02-14"
+},
+"475310": {
+"name": "SOL 반도체후공정",
+"brand": "SOL",
+"since": "2024-02-14"
+},
+"487240": {
+"name": "KODEX AI전력핵심설비",
+"brand": "KODEX",
+"since": "2024-07-09"
+},
+"490480": {
+"name": "SOL K방산",
+"brand": "SOL",
+"since": "2024-10-02"
+},
+"494670": {
+"name": "TIGER 조선TOP10",
+"brand": "TIGER",
+"since": "2024-10-22"
+}
 }
 }

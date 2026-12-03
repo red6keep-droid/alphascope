@@ -97,8 +97,8 @@ def build(mirae_path=None, meta=None):
             lists += [dict(r, got=got) for r in fn()]
             ok_brands.add(brand)
         except Exception as e:  # noqa: BLE001
-            fails.append(f"{name} {str(e)[:60]}")
-            print(f"[kr-flow] {name} 목록 실패: {str(e)[:120]}")
+            fails.append(f"{name} {type(e).__name__}")   # 시간 초과 · 연결 거부 · 403 이 갈리게 — 앞 60자는 주소만 나왔다
+            print(f"[kr-flow] {name} 목록 실패: {type(e).__name__} {str(e)[-200:]}")
     m_rows, m_got, m_err = _mirae_rows(mirae_path)
     if m_err:
         fails.append(m_err)
@@ -129,6 +129,10 @@ def build(mirae_path=None, meta=None):
 
     # 명단 = 지난 실행까지 본 국내 업종 · 테마 ETF. 목록을 받은 운용사는 오늘 것으로 바꾸고(내려간 것은 지움), 못 받은 운용사는 지난 명단 그대로
     uni = meta.setdefault("universe", {})
+    # 못 받은 운용사의 ETF 가 지난 명단에도 없으면(첫 실행부터 그 운용사가 실패) 저장소 씨앗 명단에서 가져온다 — 예비 사슬이 빈 ETF 로 알게
+    for c, u in (_load_meta(None).get("universe") or {}).items():
+        if u.get("brand") not in ok_brands and c not in uni:
+            uni[c] = u
     for c in [c for c, u in uni.items() if u.get("brand") in ok_brands and c not in by_code]:
         uni.pop(c)
     for c, row in by_code.items():
