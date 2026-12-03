@@ -377,9 +377,13 @@ def profiles(conn, sigs30=None):
     return out
 
 
+BROAD_TOPICS = {"Industry View", "Other", "Personal", "Media/Press"}   # 무엇이든 담기는 넓은 주제 — 말이 많은 인물은 매일 걸려 `N일째 같은 주제` 가 의미 없이 늘어난다 (머스크가 25일째로 나오던 것)
+
+
 def _novelty(key, topic_days):
-    """{"streak": 오늘 포함 며칠째, "first30": 직전 30일에 없던 주제}. 오늘 칸(0)이 비어 있으면(집계 시각 차이) 어제부터 센다."""
-    if not topic_days:
+    """{"streak": 오늘 포함 며칠째, "first30": 직전 30일에 없던 주제}. 오늘 칸(0)이 비어 있으면(집계 시각 차이) 어제부터 센다.
+    넓은 주제(BROAD_TOPICS)는 세지 않는다."""
+    if not topic_days or key.split("|", 1)[-1] in BROAD_TOPICS:
         return None
     start = 0 if key in topic_days[0] else (1 if len(topic_days) > 1 and key in topic_days[1] else 0)
     streak = 0
@@ -424,7 +428,7 @@ def enrich(people, out):
             nxt = None
             if s["topic"] == "Fed" and fomc:
                 nxt = {"kind": "FOMC", **fomc}
-            elif p["group"] == "ceo" and p["speaker"] in CEO_TICKER:
+            elif p["group"] == "ceo" and p["speaker"] in CEO_TICKER and _about_own(s, CEO_TICKER[p["speaker"]]):   # 자사 이야기일 때만 (머스크 모든 발언에 테슬라 실적일이 붙던 것)
                 t = CEO_TICKER[p["speaker"]]
                 if t not in earn:
                     earn[t] = _next_earn(t, today)

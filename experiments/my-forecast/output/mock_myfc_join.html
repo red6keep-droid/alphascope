@@ -1089,10 +1089,14 @@ a.theme-row:hover .theme-name { text-decoration: underline; }
 .a2hs-sub { margin: 0; font-size: 14px; line-height: 20px; color: var(--gray-500); }
 .a2hs-close { display: flex; align-items: center; justify-content: center; width: 36px; height: 36px; flex: none; color: var(--gray-500); -webkit-tap-highlight-color: transparent; }
 .a2hs-btn {
-  display: block; width: 100%; margin-top: 12px; padding: 10px 12px;
-  background: #111; color: #fff; border-radius: 8px;
+  display: block; width: 100%; margin-top: 12px; padding: 9px 11px;
+  background: #fff; color: #111; border: 1px solid #111; border-radius: 8px;   /* 기본 버튼(가이드라인 10절) — 검은 바탕 금지, 테두리 1 만큼 안쪽 −1 */
   font-size: 16px; line-height: 24px; font-weight: 700; text-align: center;
 }
+/* 공통 버튼 (가이드라인 10절, 2026-12-01) — 새 버튼은 이 두 클래스만 쓴다. 크기 · 안쪽 여백은 자리마다 */
+.nf-btn { box-sizing: border-box; border: 1px solid #111; border-radius: 8px; background: #fff; color: #111; font: inherit; font-weight: 700; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.nf-btn-back { box-sizing: border-box; border: 1px solid #E2E8F0; border-radius: 8px; background: #fff; color: #6B7280; font: inherit; font-weight: 400; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+
 .a2hs-steps { margin: 12px 0 0; padding: 12px 0 0; border-top: 1px solid var(--border); }
 .a2hs-step { display: flex; gap: 8px; font-size: 16px; line-height: 24px; color: #333; }
 .a2hs-step + .a2hs-step { margin-top: 6px; }
@@ -1659,8 +1663,8 @@ body.no-dashboard .site-footer, body.item-view .site-footer { padding-top: 19px;
 .comments .cm-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 8px; }
 .comments .cm-count { font-family: var(--num); font-size: 14px; line-height: 20px; color: #7A7A7A; font-variant-numeric: tabular-nums; }
 .comments .cm-foot-btns { display: flex; align-items: center; gap: 6px; }
-.comments .cm-submit { display: inline-flex; align-items: center; margin: 0; padding: 8px 24px; background: #111; border: 1px solid #111; border-radius: 8px; font: inherit; font-size: 16px; line-height: 24px; font-weight: 700; color: #fff; cursor: pointer; -webkit-tap-highlight-color: transparent; }   /* 등록 — 검은 테마 버튼 */
-.comments .cm-submit:hover { background: #000; }
+.comments .cm-submit { display: inline-flex; align-items: center; margin: 0; padding: 8px 24px; background: #fff; border: 1px solid #111; border-radius: 8px; font: inherit; font-size: 16px; line-height: 24px; font-weight: 700; color: #111; cursor: pointer; -webkit-tap-highlight-color: transparent; }   /* 등록 — 검은 테마 버튼 */
+.comments .cm-submit:hover { background: #F8FAFC; }
 .comments .cm-submit[disabled] { opacity: .4; cursor: default; }
 .comments .cm-error { margin-top: 8px; font-size: 14px; line-height: 20px; color: #B91C1C; text-align: center; }   /* 오류 안내는 가운데 */
 .comments .cm-error:empty { display: none; }
@@ -1875,8 +1879,13 @@ html.as-lock, html.as-lock body { overflow: hidden; }
 .as-more:hover { text-decoration: underline; }
 .as-notice { background: #FFF7ED; border: 1px solid #FED7AA; border-radius: 10px; padding: 12px 14px; margin-bottom: 12px; font-size: 15px; line-height: 24px; }
 .as-empty { background: var(--surface-sub, #F8FAFC); border-radius: 10px; padding: 14px; font-size: 15px; line-height: 26px; margin-bottom: 12px; }
-.as-basis { display: flex; gap: 6px; margin: 8px 0 0; color: #6B7280; font-size: 13px; line-height: 21px; }
-.as-basis span { flex: none; }
+/* 못 찾음 = 실패 안내 → 찡그린 하락이(알림창 실수와 같은 그림) + 굵은 제목 한 묶음 가운데, 풀이는 그 아래 카드 폭 꽉 (12-03) */
+.as-fail-head { display: flex; align-items: center; justify-content: center; gap: 8px; }
+.as-fail-head strong { position: relative; top: 7px; font-size: 16px; line-height: 24px; font-weight: 700; color: #111; word-break: keep-all; }   /* 하락이 그림 위쪽이 비어 있어(보이는 몸 = 56 칸의 16~55) 보이는 몸 가운데에 맞춰 7 내림 */
+.as-fail-img { flex: none; display: block; width: 56px; height: 56px; }
+.as-fail-text { margin: 10px 0 0; }
+.as-basis { margin: 8px 0 0; color: #6B7280; font-size: 13px; line-height: 21px; }   /* ⓘ 아래 줄도 왼쪽 끝부터(ⓘ 칸 들여쓰기 없음, 12-03) */
+.as-basis span { margin-right: 6px; }
 .as-related { margin-top: 22px; }
 .as-related h4 { font-size: 16px; line-height: 26px; color: #111; margin: 0 0 8px; }
 .as-related .as-h-next { margin-top: 18px; }
@@ -2420,12 +2429,15 @@ body, body * { word-break: normal !important; overflow-wrap: break-word !importa
 /* 가입 동의(12-01) = 전망 시나리오 목업 가입 동의(mock_myfc_join .mf-j-*)와 같은 값 · 탈퇴 화면 부품(cv-lv-lab · cv-lv-ok · cv-lv-out) 그대로 */
 .cv-ag-all{margin:0;}
 .post-body ul.cv-ag-list,ul.cv-ag-list{list-style:none;margin:6px 0 0;padding:0;}
+.post-body ul.cv-ag-list,ul.cv-ag-list{padding-bottom:14px;border-bottom:1px solid #E2E8F0;}   /* 동의 칸 ~ `동의하고 계속` 사이 가로 구분선(12-02) */
 .cv-ag-list li{display:flex;align-items:center;gap:10px;margin:0;padding:12px;font-size:16px;line-height:24px;color:#333;}
 .cv-ag-list li::before{content:none;}
 .cv-ag-list li label{display:flex;align-items:center;gap:10px;flex:1;min-width:0;cursor:pointer;}
 .cv-ag-list li input{flex:none;width:18px;height:18px;margin:0;accent-color:#2563EB;}
 .cv-ag-list li a{flex:none;font-size:14px;line-height:20px;color:#6B7280 !important;text-decoration:underline;}
 .cv-ag-need{flex:none;font-size:14px;line-height:20px;color:#6B7280;}
+.cv-agdoc-body{margin:0;padding:0;}   /* 약관 보기 창(12-02) — 고정 페이지 본문(.post-body)을 그대로 넣음, 테마 본문 여백만 뺌 */
+.cv-lv-out.cv-agdoc-ok{width:100%;}   /* 약관 보기 창 맨 아래 `동의하기` = 본문 폭 그대로(12-02) */
 .cv-hint.is-bad{color:#B91C1C;}
 .cv-big-av{display:block;width:72px;height:72px;margin:8px auto 0;border-radius:50%;overflow:hidden;}
 .cv-big-av img{display:block;width:100%;height:100%;}
@@ -2579,9 +2591,6 @@ body, body * { word-break: normal !important; overflow-wrap: break-word !importa
 .mf-gi [data-tip]{display:inline-flex;align-items:center;cursor:pointer;}
 
 .mf{font-family:var(--report-font);}
-.mf-tabs{display:flex;gap:0;margin:4px 0 14px;border-bottom:1px solid #E2E8F0;}
-.mf-tab{flex:1;margin:0;padding:10px 0 9px;background:none;border:0;border-bottom:2px solid transparent;margin-bottom:-1px;font:inherit;font-size:16px;line-height:24px;color:#6B7280;cursor:pointer;-webkit-tap-highlight-color:transparent;}
-.mf-tab[aria-selected="true"]{color:#111;font-weight:700;border-bottom-color:#111;}
 .post-body .mf ul.mf-list{list-style:none;margin:0;padding:0;}
 .mf-row[data-href]{cursor:pointer;}
 .mf-row{display:block;margin:0 0 8px;padding:14px 12px;background:#fff;border:1px solid #E2E8F0;border-radius:8px;color:inherit;text-decoration:none;}
@@ -2599,8 +2608,76 @@ body, body * { word-break: normal !important; overflow-wrap: break-word !importa
 .mf-when{margin:2px 0 0;font-family:var(--num);font-size:14px;line-height:20px;color:#6B7280;}
 .mf-past{position:relative;margin:8px 0 0;font-size:14px;line-height:20px;color:#333;}
 .mf-past b{font-family:var(--num);}
-.mf-conf{display:flex;align-items:center;gap:4px;margin:6px 0 0;font-size:14px;line-height:20px;color:#333;}
-.mf-conf i{width:9px;height:9px;border-radius:5px;background:#E2E8F0;}.mf-conf i.on{background:#111;}.mf-conf b{margin-left:4px;}
+.mf-conf{display:inline-flex;flex:none;}
+.mf-t b{display:inline-flex;align-items:center;}
+.mf-t b img{vertical-align:0 !important;}
+.mf-big{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 10px;margin:4px 0 0;}
+.mf-big .mf-dir{font-size:26px;line-height:32px;}
+.mf-exp{font-size:17px;line-height:32px;font-weight:400;color:#6B7280;white-space:pre;}
+.mf-past-li{position:relative;}.mf-past-li b{font-family:var(--num);}
+.mf-facts em{width:12px;text-align:center;}
+.mf-big .mf-when{margin:0;}
+/* 그래프 = 관심 탭 두 칸씩과 같이 봉차트 그림만 */
+.mf-chart [data-candle]>div:not(:has(>canvas)){display:none !important;}
+.mf-chart [data-candle] canvas~:nth-child(2),.mf-chart [data-candle] canvas~:nth-child(3),.mf-chart [data-candle] canvas~:nth-child(5){display:none !important;}
+.mf-chart [data-candle]{min-height:0 !important;}
+/* 12-02 줄 아래 — 종목 그래프 · 시나리오 · 근거(접기) · 좋아요 · 싫어요 */
+.mf-chart{position:relative;margin:14px 0 0;width:0;min-width:100%;overflow:hidden;touch-action:pan-y;cursor:grab;user-select:none;-webkit-user-select:none;}
+.mfc-plot{width:100%;height:164px;}
+.mfc-plot svg{max-width:none;}
+.mfc-p{position:absolute;right:0;top:0;padding:1px 6px;border-radius:4px;background:rgba(255,255,255,.92);font-family:var(--num);font-size:13px;line-height:19px;font-weight:700;color:#111;pointer-events:none;}
+.mfc-p[hidden]{display:none;}
+.mf-t{flex-wrap:nowrap !important;}
+.mf-t b{flex:none;}
+.mf-px{font-family:var(--num);font-size:15px;line-height:22px;font-weight:400;color:#111;}
+.mf-px.mf-up{color:#D93025;}.mf-px.mf-dn{color:#1A73E8;}   /* 가격 = 등락과 같은 색 */
+.mf-d{margin-left:6px;font-family:var(--num);font-size:13px;line-height:20px;color:#6B7280;}
+.mf-st{display:inline-flex;align-items:center;gap:6px;}
+.mf-subtag{margin:0 0 6px;}.mf-subtag .mf-tagname{display:table;}
+.mf-pc{font-family:var(--num);font-size:14px;line-height:22px;}
+.mf-pc i{font-style:normal;font-size:10px;margin-right:2px;vertical-align:1px;}
+.mf-full{flex:none;display:inline-flex;align-items:center;justify-content:center;width:32px;height:32px;margin:0;padding:0;border:1px solid #E2E8F0;border-radius:6px;background:#fff;cursor:pointer;}   /* 그래프가 페이지 폭을 밀어내지 않게 */
+.mf-row{min-width:0;overflow:hidden;}
+.mf-h{margin:16px 0 0;font-size:14px;line-height:20px;font-weight:700;color:#6B7280;}
+.mf-body > .mf-why{margin-top:12px;}
+.mf-why.is-story{-webkit-line-clamp:3;color:#333;font-size:16px;line-height:26px;}
+.mf-fold{margin:12px 0 0;border-top:1px solid #E2E8F0;}
+.mf-fold summary{display:flex;align-items:center;justify-content:space-between;min-height:44px;padding:8px 0 0;list-style:none;cursor:pointer;font-size:15px;line-height:22px;font-weight:700;color:#111;}
+.mf-fold summary::-webkit-details-marker{display:none;}
+.mf-fold summary b{font-family:var(--num);}
+.mf-fold[open] summary svg{transform:rotate(180deg);}
+.post-body .mf ul.mf-facts{list-style:none;margin:6px 0 0;padding:0;}
+.mf-facts li{display:flex;align-items:flex-start;gap:6px;padding:8px 0;border-top:1px solid #F1F5F9;font-size:15px;line-height:22px;color:#333;}
+.mf-facts li:first-child{border-top:0;}
+.mf-facts li span{flex:1;min-width:0;}
+.mf-facts em{flex:none;font-style:normal;font-size:12px;}.mf-facts em.is-up{color:#D93025;}.mf-facts em.is-dn{color:#1A73E8;}
+.mf-facts small{flex:none;font-family:var(--num);font-size:13px;color:#6B7280;}
+.mf-react{display:flex;align-items:center;gap:12px;margin:10px 0 0;padding:10px 0 0;border-top:1px solid #E2E8F0;}
+.mf-sides{display:flex;flex-direction:column;align-items:flex-start;min-width:0;}
+.mf-side-b{display:inline-flex;align-items:center;gap:5px;min-height:32px;margin:0;padding:4px 0;background:none;border:0;font:inherit;font-size:13px;line-height:20px;color:#333;cursor:pointer;text-align:left;-webkit-tap-highlight-color:transparent;}
+.mf-side-b i{font-style:normal;font-size:9px;line-height:1;}
+.mf-side-b span{font-family:var(--num);color:#6B7280;margin-left:1px;}
+.mf-side-b[aria-pressed="true"]{font-weight:700;color:#111;}
+.mf-side-b[aria-pressed="true"] span{color:#111;}
+.mf-lk{display:inline-flex;gap:16px;margin-left:auto;flex:none;}
+/* 12-02 밤: 목록 줄 = 접어 둠(이름 줄 · 자신감 · 종목 · `+5% 이상 상승이 예상됩니다`), 펼치면 날짜 · 그래프 · 시나리오 · 근거 · 버튼 */
+.mf-row.is-fold .mf-body{display:none;}   /* 12-03: 기간(`12.30까지 (1개월)`)은 접힌 줄에도 보임 */
+.mf-tog{flex:none;display:inline-flex;margin:0 0 0 auto;padding:0;background:none;border:0;cursor:pointer;}
+.mf-tog > span{margin-left:0 !important;}
+.mf-row:not(.is-fold) .mf-tog svg{transform:rotate(180deg);}
+.mf-win{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:10px 0 0;padding:10px 14px;border:1px solid #BBF7D0;border-radius:10px;background:#F0FDF4;}
+.mf-win > span{display:flex;flex-direction:column;min-width:0;}
+.mf-win-h{display:inline-flex;align-items:center;font-size:17px;line-height:24px;font-weight:700;color:#15803D;}
+.mf-win-s{font-size:13px;line-height:19px;color:#6B7280;}
+.mf-win-pt{flex:none;font-family:var(--num);font-size:30px;line-height:36px;font-weight:700;color:#15803D;}
+.mf-win-pt span{font-size:16px;margin-left:1px;}
+.mf-win.is-rare{border-color:#FDBA74;background:#FFF7ED;}
+.mf-win.is-rare .mf-win-h,.mf-win.is-rare .mf-win-pt{color:#C2410C;}
+.mf-win.is-rare .mf-win-h svg{width:17px;height:17px;}
+.mf-pt.is-big{font-size:20px;line-height:24px;}
+.mf-lab.is-big > span{font-size:17px !important;padding:5px 10px 4px !important;}
+.mf-fsrow{display:flex;justify-content:flex-end;margin:8px 0 0;}
+.mf-fsrow + .mf-chart{margin-top:8px;}
 .mf-lab{margin:8px 0 0;}
 .mf-why{margin:8px 0 0;font-size:15px;line-height:23px;color:#6B7280;display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden;}
 .mf-why.is-full{display:block;-webkit-line-clamp:unset;color:#333;font-size:16px;line-height:26px;}
@@ -2721,7 +2798,35 @@ body, body * { word-break: normal !important; overflow-wrap: break-word !importa
 .mf-steps li.is-on{color:#111;font-weight:700;}
 /* 내 기록 */
 .mf-me{display:flex;align-items:center;gap:10px;margin:4px 0 0;}
-.mf-me img{width:48px;height:48px;border-radius:50%;}
+.mf-me>b{font-size:19px;line-height:28px;color:#111;}
+.mf-me>img{width:48px;height:48px;border-radius:50%;}   /* > = 프로필 그림만 — 옛 `.mf-me img` 가 라벨 아이콘 그림까지 48 로 키워 깨져 보였다(12-02) */
+.mf-me .mf-gr{cursor:pointer;display:inline-flex;align-items:center;}   /* 이름 · 라벨 = 세로 가운데(12-02 사용자 확인 요청) */
+.mf-gr.is-big{margin:0 !important;vertical-align:0 !important;}
+.mf-open-row{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 16px;padding:12px 14px;border:1px solid #E2E8F0;border-radius:10px;background:#fff;}
+.mf-open-row b{display:block;font-size:16px;line-height:24px;color:#111;}
+.mf-open-row small{display:block;font-size:13px;line-height:19px;color:#6B7280;}
+.mf-sw{flex:none;position:relative;width:46px;height:28px;margin:0;padding:0;border:0;border-radius:14px;background:#CBD5E1;cursor:pointer;transition:background .15s;}
+.mf-sw i{position:absolute;left:3px;top:3px;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.2);transition:left .15s;}
+.mf-sw[aria-checked="true"]{background:#111;}.mf-sw[aria-checked="true"] i{left:21px;}
+.mf-pg{display:flex;align-items:center;justify-content:center;gap:4px;margin:18px 0 0;}
+.mf-pn,.mf-pa{display:inline-flex;align-items:center;justify-content:center;min-width:40px;height:40px;margin:0;padding:0 6px;border:1px solid transparent;border-radius:8px;background:none;font:inherit;font-family:var(--num);font-size:16px;line-height:24px;color:#6B7280;cursor:pointer;-webkit-tap-highlight-color:transparent;}
+.mf-pn[aria-current="page"]{border-color:#111;color:#111;font-weight:700;}   /* 지금 쪽 = 실행 버튼 꼴(1px #111 굵게, 가이드라인 10절) */
+.mf-pa{color:#111;}.mf-pa[disabled]{color:#CBD5E1;cursor:default;}
+/* 내 시나리오 기록 = 목록(12-02 사용자: 많아질 수 있으니 한 줄씩 · 쓴 날 순 · 내 이름 반복 없음 · 누르면 그 기록 글 화면 → 댓글) */
+.mf-mon{margin:22px 0 6px;font-size:15px;line-height:22px;font-weight:700;color:#6B7280;}
+.post-body .mf ul.mf-rec{list-style:none;margin:0;padding:0;border-top:1px solid #E2E8F0;}
+.mf a.mf-ri,.mf a.mf-ri:visited{display:flex;align-items:center;gap:10px;min-height:44px;padding:12px 2px;border-bottom:1px solid #E2E8F0;color:#111 !important;text-decoration:none;-webkit-tap-highlight-color:transparent;}
+.mf a.mf-ri:active{background:#F8FAFC;}
+.mf-rd{flex:none;width:40px;white-space:nowrap;font-family:var(--num);font-size:14px;line-height:20px;color:#6B7280;}
+.mf-rm{flex:1;min-width:0;}
+.mf-r1{display:flex;align-items:center;gap:6px;font-size:16px;line-height:24px;white-space:nowrap;overflow:hidden;}
+.mf-r1 b{font-weight:700;color:#111;overflow:hidden;text-overflow:ellipsis;}
+.mf-r1 .mf-dir{font-size:15px;}
+.mf-r2{margin:2px 0 0;font-family:var(--num);font-size:13px;line-height:19px;color:#6B7280;}
+.mf-rs{flex:none;display:flex;align-items:center;gap:6px;}
+.mf-rs .mf-pt{margin:0;}
+.mf-rw{font-family:var(--num);font-size:13px;line-height:19px;color:#6B7280;}
+.mf-ri::after{content:"";flex:none;width:7px;height:7px;border-top:1.5px solid #94A3B8;border-right:1.5px solid #94A3B8;transform:rotate(45deg);margin:0 4px 0 0;}
 .mf-me b{font-size:19px;line-height:28px;color:#111;}
 .post-shell .post-nav,.post-shell.ends-text .post-nav{border-bottom:0 !important;}
 </style><div class="mf" data-design="2"><span data-title-back="mock_myfc_grade.html" data-title-back-label="돌아가기" hidden></span><style>
@@ -2738,7 +2843,7 @@ body, body * { word-break: normal !important; overflow-wrap: break-word !importa
 function ok(){var a=true;ns.forEach(function(c){if(!c.checked)a=false;});all.checked=a;btn.disabled=!a;}
 all.addEventListener('change',function(){ns.forEach(function(c){c.checked=all.checked;});ok();});
 ns.forEach(function(c){c.addEventListener('change',ok);});
-btn.addEventListener('click',function(){location.href='../../comments/output/mock_comments_pset-locked.html';});})();</script><script>document.querySelectorAll('.mf-row[data-href],.mf-steps[data-href]').forEach(function(r){r.addEventListener('click',function(e){if(e.target.closest('a,[data-tip]'))return;location.href=r.dataset.href;});});</script></div></div><div class="post-share-buttons post-share-buttons-bottom"><div class="byline post-share-buttons goog-inline-block"><div class="sharing"><button class="sharing-button touch-icon-button"></button><div class="share-buttons-container"><ul class="share-buttons hidden"><li><span class="sharing-platform-button"><span class="platform-sharing-text">링크 가져오기</span></span></li><li><span class="sharing-platform-button"><span class="platform-sharing-text">Facebook</span></span></li><li><span class="sharing-platform-button"><span class="platform-sharing-text">X</span></span></li><li><span class="sharing-platform-button"><span class="platform-sharing-text">Pinterest</span></span></li><li><span class="sharing-platform-button"><span class="platform-sharing-text">이메일</span></span></li><li><span class="sharing-platform-button"><span class="platform-sharing-text">다른 앱</span></span></li></ul></div></div></div></div></div></article><p class="post-nav"><a class="post-nav-list" href="#">목록</a><button aria-label="맨 위로" class="post-nav-top" type="button">TOP<svg aria-hidden="true" fill="none" height="22" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6" viewBox="0 0 22 22" width="22"><circle cx="11" cy="11" r="10"/><path d="M11 15.5V7M7.5 10.5 11 7l3.5 3.5"/></svg></button></p></div></main><script>
+btn.addEventListener('click',function(){location.href='../../comments/output/mock_comments_pset-locked.html';});})();</script><script>document.querySelectorAll('.mf-row[data-href],.mf-steps[data-href]').forEach(function(r){r.addEventListener('click',function(e){if(e.target.closest('a,[data-tip],button,summary,details,[data-candle],[data-mfc]'))return;location.href=r.dataset.href;});});</script></div></div><div class="post-share-buttons post-share-buttons-bottom"><div class="byline post-share-buttons goog-inline-block"><div class="sharing"><button class="sharing-button touch-icon-button"></button><div class="share-buttons-container"><ul class="share-buttons hidden"><li><span class="sharing-platform-button"><span class="platform-sharing-text">링크 가져오기</span></span></li><li><span class="sharing-platform-button"><span class="platform-sharing-text">Facebook</span></span></li><li><span class="sharing-platform-button"><span class="platform-sharing-text">X</span></span></li><li><span class="sharing-platform-button"><span class="platform-sharing-text">Pinterest</span></span></li><li><span class="sharing-platform-button"><span class="platform-sharing-text">이메일</span></span></li><li><span class="sharing-platform-button"><span class="platform-sharing-text">다른 앱</span></span></li></ul></div></div></div></div></div></article><p class="post-nav"><a class="post-nav-list" href="#">목록</a><button aria-label="맨 위로" class="post-nav-top" type="button">TOP<svg aria-hidden="true" fill="none" height="22" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6" viewBox="0 0 22 22" width="22"><circle cx="11" cy="11" r="10"/><path d="M11 15.5V7M7.5 10.5 11 7l3.5 3.5"/></svg></button></p></div></main><script>
       (function () {
         'use strict';
 
@@ -4651,7 +4756,7 @@ btn.addEventListener('click',function(){location.href='../../comments/output/moc
                 body.appendChild(ob);
               }
               var out = mk('button', 'as-acct-btn', '로그아웃'); out.type = 'button';
-              out.addEventListener('click', function () { out.disabled = true; au.signOut().then(function () { setUser(null); close(); }, function () { out.disabled = false; }); });
+              out.addEventListener('click', function () { out.disabled = true; au.signOut().then(function () { setUser(null); close(); location.reload(); }, function () { out.disabled = false; });   /* 로그아웃 = 페이지를 새로 연다 — 같은 페이지에서 바로 다른 계정으로 로그인하면 구글 로그인 창이 멈췄다 (2026-12-02) */ });
               body.appendChild(out);
             }
             body.appendChild(err);
