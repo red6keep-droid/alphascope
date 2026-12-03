@@ -1,167 +1,167 @@
 {
-  "updated_at": "2026-12-02 21:46:31 UTC",
+  "updated_at": "2026-12-03 12:48:52 UTC",
   "items": [
     {
-      "title": "Snowflake pops 10% on Q3 revenue beat, strong forecast",
+      "title": "What will happen to Warren Buffett’s $158 billion fortune?",
       "source": "CNBC",
-      "link": "https://www.cnbc.com/2026/12/02/snowflake-snow-q3-earnings-report-2027.html",
-      "published": "2026-12-02 21:37:38",
-      "title_ko": "스노우플레이크, 3분기 매출 호조 및 강력한 전망에 10% 급등",
-      "summary_ko": "스노우플레이크, 인공지능 분야 확장과 오라클 클라우드로 소프트웨어 진출",
+      "link": "https://www.cnbc.com/2026/12/03/what-will-happen-to-warren-buffetts-158-billion-fortune.html",
+      "published": "2026-12-03 12:41:11",
+      "title_ko": "워런 버핏의 1,580억 달러 재산은 어떻게 될까",
+      "summary_ko": "워런 버핏의 유산 계획은 단기간 내 1,580억 달러 이상을 기부하는 과제 설정",
       "lines": [
-        "스노우플레이크 3분기 매출 43% 증가",
-        "스노우플레이크 시간외 거래 주가 10% 상승 (예상)",
-        "3분기 순손실 2억 2880만 달러"
+        "워런 버핏의 자산 규모 1580억 달러 기록",
+        "세 자녀의 자선 재단에 재산 유증 계획",
+        "생전 버핏의 기부 자산 750억 달러 초과"
       ]
     },
     {
-      "title": "NSA urges faster encryption upgrades as AI discovery raises security risks",
+      "title": "Anthropic gives the encryption industry a scare. What investors need to know",
       "source": "CNBC",
-      "link": "https://www.cnbc.com/2026/12/02/nsa-post-quantum-cryptography-ai-risk.html",
-      "published": "2026-12-02 21:28:43",
-      "title_ko": "NSA, AI 연구의 보안 위험 증가에 따라 암호화 업그레이드 가속화 촉구",
-      "summary_ko": "미국 국가안보국, 첨단 인공지능 연구로 장기 암호화 보안에 대한 새로운 의문 제기",
+      "link": "https://www.cnbc.com/2026/12/02/anthropic-cryptography-post-quantum-security.html",
+      "published": "2026-12-03 12:36:49",
+      "title_ko": "앤트로픽, 암호화 산업에 공포 안겨준 이유",
+      "summary_ko": "앤트로픽의 유출 정보가 차세대 암호화 표준에 이론적 위협 제기",
       "lines": [
-        "미 국가안보국 암호화 체계 업그레이드 촉구",
-        "앤스로픽 내부 모델 수학 문제 해결 방법 발견"
+        "앤트로픽의 암호화 기술 관련 취약점 노출",
+        "양자 컴퓨터의 암호화 시스템 위협 대두",
+        "국가안보국의 보안 인프라 업그레이드 권고"
       ]
     },
     {
-      "title": "Trump administration proposes first definition for ultraprocessed foods, new school lunch rules",
-      "title_ko": "트럼프 행정부, 초가공식품 첫 정의 및 새로운 학교 급식 규정 제안",
-      "summary_ko": "VIX, 40년 만에 처음으로 기록한 현상",
+      "title": "Bitcoin plunges 13% as quantum security worries grow",
       "source": "CNBC",
-      "link": "https://www.cnbc.com/2026/12/02/ultraprocessed-foods-federal-definition.html",
-      "published": "2026-12-02 21:28:02",
+      "link": "https://www.cnbc.com/2026/12/03/bitcoin-btc-crypto-quantum-security-risks.html",
+      "published": "2026-12-03 12:17:50",
+      "title_ko": "비트코인, 양자 보안 우려로 13% 급락",
+      "summary_ko": "양자 컴퓨팅과 AI 발전이 보안 위협",
+      "lines": [
+        "비트코인 가격 13% 급락",
+        "암호화 보안 우려에 따른 디지털 자산 하락",
+        "비트코인 거래가 51359달러 기록"
+      ]
+    },
+    {
+      "title": "Russia urges foreign diplomats to leave Kyiv after strikes damage German embassy, UK envoy residence",
+      "source": "CNBC",
+      "link": "https://www.cnbc.com/2026/12/03/russia-ukraine-war-kyiv-germany-embassy-uk.html",
+      "published": "2026-12-03 12:13:24",
+      "title_ko": "러시아, 독일 대사관·영국 대사관 거주지 타격 후 키예프 외교관 철수 촉구",
+      "summary_ko": "우크라이나, 동맹국에 방공 지원 가속 촉구",
+      "lines": [
+        "러시아의 키이우 공습으로 9명 사망 및 59명 부상 발생",
+        "러시아 외무부의 외국 공관 철수 촉구"
+      ]
+    },
+    {
+      "title": "Nobel Peace Prize chair removed after unprecedented snub by Norwegian government",
+      "title_ko": "노벨평화상 위원장, 노르웨이 정부 전례 없는 거부 후 해임",
+      "summary_ko": "베센트, 유럽 AI 대응 '무대응' 지적. 프랑스 장관 반박",
+      "source": "CNBC",
+      "link": "https://www.cnbc.com/2026/12/03/norway-nobel-peace-chair-trump-slammed-prize.html",
+      "published": "2026-12-03 12:09:32",
       "tag": "그 밖",
-      "bundle": 4,
+      "bundle": 2,
       "lines": [
-        "트럼프 행정부, 초가공식품 첫 정의 및 새로운 학교 급식 규정 제안",
-        "VIX, 40년 만에 처음으로 기록한 현상",
-        "아마존 트위치 CEO, 약 4년 만에 라이브 스트리밍 사이트 퇴임 계획",
-        "보잉이 다시 상승하는 이유와 다음 추가 상승을 이끌 요인"
+        "노벨평화상 위원장, 노르웨이 정부 전례 없는 거부 후 해임",
+        "베센트, 유럽 AI 대응 '무대응' 지적. 프랑스 장관 반박"
       ]
     },
     {
-      "title": "Salesforce stock sinks 10% on weak earnings and revenue forecast",
+      "title": "Bitcoin vs. AI: Inside the high-stakes competition for capital",
       "source": "CNBC",
-      "link": "https://www.cnbc.com/2026/12/02/salesforce-crm-q3-earnings-report-2027.html",
-      "published": "2026-12-02 21:12:07",
-      "title_ko": "세일즈포스, 약세 실적 및 매출 전망에 주가 10% 하락",
-      "summary_ko": "세일즈포스, 매출과 순이익은 예상치를 상회했으나 분기 전망은 실망스러운 수준 제시",
+      "link": "https://www.cnbc.com/2026/12/03/bitcoin-vs-ai-inside-the-high-stakes-competition-for-capital.html",
+      "published": "2026-12-03 12:00:01",
+      "title_ko": "비트코인 vs AI: 자본을 둘러싼 고위험 경쟁",
+      "summary_ko": "월스트리트에서 진행 중인 광범위한 동학이 비트코인 약세장에 반영",
       "lines": [
-        "세일즈포스 매출 전년 동기 대비 13% 증가",
-        "세일즈포스 순이익 20억 3000만 달러 기록",
-        "세일즈포스 주가 시간외 거래서 10% 하락 (예상)"
+        "11월 25% 하락을 기록한 비트코인",
+        "10월 2025년 최고가 12만6279달러 대비 50% 이상 하락"
       ]
     },
     {
-      "title": "Huang jokes about his ouster on stage from GTC DC: ‘I missed Nvidia for like two weeks’",
+      "title": "Nvidia’s chips helped train a Chinese satellite’s AI. Then Iran used it to attack the U.S.",
       "source": "CNBC",
-      "link": "https://www.cnbc.com/2026/12/02/jensen-huang-nvidia-gtc.html",
-      "published": "2026-12-02 21:04:02",
-      "title_ko": "황, GTC DC 무대서 퇴출설에 농담 \"엔비디아 그리운 건 2주일 정도\"",
-      "summary_ko": "젠슨 황, 의회 증언으로 인해 컨퍼런스 첫날 불참했었음",
+      "link": "https://www.cnbc.com/2026/12/03/nvidia-china-iran-satellite-attack.html",
+      "published": "2026-12-03 11:47:35",
+      "title_ko": "엔비디아 칩, 중국 위성 AI 학습에 사용. 이란, 미군 기지 공격에 활용",
+      "summary_ko": "CNBC 문서 검토 결과, 이란 소유 위성 AI 학습에 엔비디아 칩 사용 확인",
       "lines": [
-        "엔비디아 젠슨 황 GTC 행사장 참석",
-        "우주용 인공지능 시스템 쿄베르 갤럭시 발표"
+        "이란이 미국 기지 공격에 활용한 인공지능 학습에 엔비디아 칩 사용",
+        "위성을 제작한 중국 창광위성기술의 미국 제재"
       ]
     },
     {
-      "title": "Trump administration signals it will stop blocking renewable energy after Congress passes permitting reform",
+      "title": "'Do not ignore this’: Tech giants urge post-quantum encryption after NSA cybersecurity warning",
       "source": "CNBC",
-      "link": "https://www.cnbc.com/2026/12/02/trump-baaja-renewable-wind-solar-permit.html",
-      "published": "2026-12-02 20:25:32",
-      "title_ko": "트럼프 행정부, 의회 허가 개혁 통과 후 재생에너지 차단 중단 시사",
-      "summary_ko": "트럼프 취임 이후 석유 및 가스 생산을 확대하는 한편 재생에너지, 특히 풍력 발전을 차단하려고 노력해 왔음",
+      "link": "https://www.cnbc.com/2026/12/03/tech-microsoft-anthropic-quantum-crypto-nsa-warning.html",
+      "published": "2026-12-03 11:46:16",
+      "title_ko": "기술 대기업, NSA 사이버보안 경고 후 양자 이후 암호화 채택 촉구",
+      "summary_ko": "아마존과 애플을 비롯한 기술 기업들의 강력한 암호화 도입 촉구",
       "lines": [
-        "미 의회 인프라 허가 간소화 법안 통과",
-        "트럼프 행정부 신재생에너지 사업 허용 시사"
+        "아마존과 애플을 비롯한 기술 기업들의 강력한 암호화 도입 촉구",
+        "미국 국가안보국의 디지털 시스템 업그레이드 경고 발표"
       ]
     },
     {
-      "title": "Nvidia not under investigation for illegal chip sales, Blanche says as general counsel testifies",
+      "title": "Disney's Super Bowl blitz",
       "source": "CNBC",
-      "link": "https://www.cnbc.com/2026/12/02/jensen-huang-nvidia-tim-teter-congress.html",
-      "published": "2026-12-02 20:21:38",
-      "title_ko": "블랜치, 최고법률책임자 증언 중 엔비디아 불법 칩 판매 조사받고 있지 않다고 밝혀",
-      "summary_ko": "의회, 엔비디아와 젠슨 황 CEO에 대한 조사 지속하는 가운데 회사 법률고문 팀 테터가 하원 의원들의 질의에 답변",
+      "link": "https://www.cnbc.com/2026/12/03/disneys-super-bowl-blitz.html",
+      "published": "2026-12-03 11:40:14",
+      "title_ko": "디즈니, 슈퍼볼을 위한 2시간 반 프레젠테이션 진행",
+      "summary_ko": "디즈니의 슈퍼볼 관련 2시간 반 분량 프레젠테이션 진행",
       "lines": [
-        "법무부의 엔비디아 칩 불법 판매 관련 형사 수사 부인",
-        "하원 위원회에 출석해 비공개 증언을 진행한 엔비디아 법률고문"
+        "디즈니의 슈퍼볼 관련 2시간 반 분량 프레젠테이션 진행",
+        "디즈니 올매든 팀 부활 특집 및 엔에프엘 프라임타임 40주년 기념쇼 발표"
       ]
     },
     {
-      "title": "Warren, Wyden question whether Nvidia changed accounting practices to hide suspect chip sales",
-      "source": "CNBC",
-      "link": "https://www.cnbc.com/2026/12/02/warren-wyden-nvidia-accounting-china-chip-smuggling.html",
-      "published": "2026-12-02 20:08:44",
-      "title_ko": "워런·와이든, 엔비디아가 의심스러운 칩 판매 은폐 위해 회계 관행 변경했는지 의문 제기",
-      "summary_ko": "상원의원 엘리자베스 워런과 론 와이든, 중국 밀수 연루 칩 판매 숨기기 위해 엔비디아가 회계 관행 바꿨는지 의문 제기",
-      "lines": [
-        "엔비디아의 싱가포르 매출 별도 보고 중단 배경에 대한 상원의원들의 질의",
-        "중국 밀수 연루 칩 판매 은폐 목적의 회계 관행 변경 여부 조사 요구"
-      ]
-    },
-    {
-      "title": "Lutnick will sit for ‘transcribed interview’ about Nvidia before Senate banking on Dec. 17",
-      "source": "CNBC",
-      "link": "https://www.cnbc.com/2026/12/02/howard-lutnick-nvidia-china-senate-banking.html",
-      "published": "2026-12-02 20:05:24",
-      "title_ko": "러트닉, 12월 17일 상원 은행위서 엔비디아 관련 '기록 인터뷰' 예정",
-      "summary_ko": "상무장관 하워드 러트닉, 엔비디아 칩 수출 및 중국으로의 잠재적 우회에 대해 12월 17일 선서 상원 인터뷰 예정",
-      "lines": [
-        "12월 17일 상원 은행위원회 비공개 선서 인터뷰 출석 예정인 하워드 루트닉 상무장관",
-        "엔비디아 칩 수출 및 중국 우회 수출 관리에 대한 상원의 질의 예정"
-      ]
-    },
-    {
-      "title": "AI 인프라 투자와 자본 분산",
-      "title_ko": "AI 인프라 투자와 자본 분산",
-      "summary_ko": "막대한 AI 인프라 투자 붐이 암호화폐를 포함한 타 자산 시장의 자금을 흡수하고 있음",
-      "source": "CNBC",
-      "link": "https://www.youtube.com/watch?v=hbOMn-4NbRI",
-      "published": "2026-12-02 16:09:58",
-      "kind": "media",
-      "tag": "AI 투자 · 반도체 수요",
-      "direction": "positive",
-      "n_channels": 2,
-      "lines": [
-        "AI 인프라 구축 규모가 급증하며 타 자산 클래스의 자본 유입을 제한함",
-        "블랙록 로버트 미트닉 발언 : AI 부문의 거대한 투자 규모가 암호화폐를 포함한 다른 시장의 열기를 분산시키는 주된 요인임"
-      ]
-    },
-    {
-      "title": "워런 버핏의 장기 투자 철학",
-      "title_ko": "워런 버핏의 장기 투자 철학",
-      "summary_ko": "워런 버핏의 장기 투자와 명확한 소통 방식은 오늘날 시장의 불확실성 속에서도 투자자들에게 중요한 지침이 됨",
+      "title": "미국 10년물 국채 금리 5% 상회",
+      "title_ko": "미국 10년물 국채 금리 5% 상회",
+      "summary_ko": "미국 10년물 국채 금리가 5.07%를 기록하며 시장은 고금리 환경의 장기화를 소화 중",
       "source": "블룸버그",
-      "link": "https://www.youtube.com/watch?v=caAwQhVUecM",
-      "published": "2026-12-02 15:24:50",
-      "kind": "media",
-      "tag": "수급 · 시장 구조",
-      "direction": "positive",
-      "n_channels": 2,
-      "lines": [
-        "뉴욕증권거래소 린 마틴 발언 : 단기적인 시장 변동성이 아닌 장기적인 관점에서 신뢰할 수 있는 기업에 투자할 것을 강조",
-        "뉴욕증권거래소 린 마틴 발언 : 버핏의 명확하고 진정성 있는 소통 방식은 기업 리더들과 투자자들에게 큰 영감이 됨",
-        "뉴욕증권거래소 린 마틴 발언 : 개인 투자자들도 단기 매매를 지양하고 교육된 투자자로서 장기적인 부의 축적에 집중해야 함"
-      ]
-    },
-    {
-      "title": "미국 국채 금리 및 고용보고서 대기",
-      "title_ko": "미국 국채 금리 및 고용보고서 대기",
-      "summary_ko": "10년물 국채 금리가 5%를 웃도는 가운데, 시장은 금요일 오전 발표될 11월 고용보고서를 대기 중",
-      "source": "CNBC",
-      "link": "https://www.youtube.com/watch?v=sNE5Z38-ZGs",
-      "published": "2026-12-02 15:06:37",
+      "link": "https://www.youtube.com/watch?v=MNy8wNJCbmw",
+      "published": "2026-12-03 11:21:00",
       "kind": "media",
       "tag": "금리 · 연준",
       "direction": "negative",
-      "n_channels": 6,
+      "n_channels": 4,
       "lines": [
-        "10년물 국채 금리 5% 상회 유지",
-        "투자자들 금요일 오전 발표될 11월 고용보고서 주시"
+        "미국 10년물 국채 금리는 5.07%를 기록함",
+        "블룸버그 진행자 발언 : 시장이 5%를 웃도는 금리 환경에 적응해야 한다는 점을 받아들이고 있는 것으로 봄"
+      ]
+    },
+    {
+      "title": "내년 반도체 및 빅테크 주도권 변화",
+      "title_ko": "내년 반도체 및 빅테크 주도권 변화",
+      "summary_ko": "내년에는 빅테크가 주도권을 잡고 반도체가 뒤를 따르는 정상적인 시장 흐름으로 전환될 것으로 봄",
+      "source": "SBS Biz 증시인사이트",
+      "link": "https://www.youtube.com/watch?v=o1TfoP37Blg",
+      "published": "2026-12-03 09:00:24",
+      "kind": "media",
+      "tag": "AI 투자 · 반도체 수요",
+      "direction": "neutral",
+      "n_channels": 2,
+      "lines": [
+        "시너지 인사이트 대표 발언 : 내년에는 빅테크 기업들이 랠리를 주도하고 반도체는 2등으로 물러나 쫓아가는 흐름 예상",
+        "SBS Biz 증시인사이트 발언 : 당분간 반도체 외에 비반도체 AI 및 전력 설비 등 순환매 장세 이어질 것으로 봄"
+      ]
+    },
+    {
+      "title": "원엔 환율 하락과 엔화 예금 증가",
+      "title_ko": "원엔 환율 하락과 엔화 예금 증가",
+      "summary_ko": "원엔 환율이 19년 만에 최저 수준으로 하락하면서 엔화 예금은 늘어난 반면 일본 주식 투자는 감소",
+      "source": "매경TV 뉴스",
+      "link": "https://www.youtube.com/watch?v=sXEoa5Im1ys",
+      "published": "2026-12-03 07:47:01",
+      "kind": "media",
+      "tag": "환율 · 해외 시장",
+      "direction": "neutral",
+      "n_channels": 2,
+      "lines": [
+        "원엔 환율이 100엔당 820원대로 2007년 12월 이후 가장 낮은 수준을 기록",
+        "10월 말 거주자 엔화 예금이 98억 3천만 달러로 2년 1개월 만에 최대치 기록",
+        "지난달 일본 주식 매수 결제액이 21개월 만에 가장 적고 순매도 규모 확대",
+        "매경TV 뉴스 출연자 발언 : 엔화가 반등하더라도 속도는 완만할 것으로 예상"
       ]
     }
   ]

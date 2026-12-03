@@ -19,343 +19,6 @@
   "n_src": 900,
   "retry": true
  },
- "62bdeb72533b": {
-  "lines": [
-   "목요일 미국 증시 추수감사절 휴장",
-   "수요일 정규 세션에서 다우지수 0.33% 상승",
-   "수요일 나스닥 종합지수 0.62% 하락",
-   "수요일 S&P 500 지수 0.25% 하락"
-  ],
-  "tags": [
-   {
-    "scope": "market",
-    "tickers": [],
-    "sector": null,
-    "issue": "MARKET_STRUCTURE",
-    "dir": "neutral",
-    "stage": "done"
-   },
-   {
-    "scope": "market",
-    "tickers": [],
-    "sector": null,
-    "issue": "MARKET_STRUCTURE",
-    "dir": "neutral",
-    "stage": "done",
-    "price": true
-   },
-   {
-    "scope": "market",
-    "tickers": [],
-    "sector": null,
-    "issue": "MARKET_STRUCTURE",
-    "dir": "neutral",
-    "stage": "done",
-    "price": true
-   },
-   {
-    "scope": "market",
-    "tickers": [],
-    "sector": null,
-    "issue": "MARKET_STRUCTURE",
-    "dir": "neutral",
-    "stage": "done",
-    "price": true
-   }
-  ],
-  "model": "gemini-3.5-flash-lite",
-  "at": "2026-11-26T12:46:39.088401+00:00",
-  "n_src": 900
- },
- "02d65ac20e4b": {
-  "lines": [
-   "미국 정부의 14개 교역 상대국 대상 신규 관세 부과 계획",
-   "유럽연합, 한국, 스위스, 대만 등 15% 관세 제안",
-   "베트남 최대 35% 관세 부과 직면",
-   "무역 협정 체결국 대상 관세 상한 하향 조정 방침"
-  ],
-  "tags": [
-   {
-    "scope": "market",
-    "tickers": [],
-    "sector": null,
-    "issue": "TARIFF_TRADE",
-    "dir": "negative",
-    "stage": "talk"
-   },
-   {
-    "scope": "market",
-    "tickers": [],
-    "sector": null,
-    "issue": "TARIFF_TRADE",
-    "dir": "negative",
-    "stage": "talk"
-   },
-   {
-    "scope": "market",
-    "tickers": [],
-    "sector": null,
-    "issue": "TARIFF_TRADE",
-    "dir": "negative",
-    "stage": "talk"
-   },
-   {
-    "scope": "market",
-    "tickers": [],
-    "sector": null,
-    "issue": "TARIFF_TRADE",
-    "dir": "positive",
-    "stage": "talk"
-   }
-  ],
-  "model": "gemini-3.5-flash-lite",
-  "at": "2026-11-26T12:46:39.088401+00:00",
-  "n_src": 900
- },
- "47ecbd36a314": {
-  "lines": [
-   "스위스 금융시장감독청 UBS 위기 해결 전략 집행 가능 평가",
-   "해외 자회사 자본 보유 요건 강화 관련 의회 심의 직면",
-   "크레디트 스위스 통합 이후 UBS 위기 대응 능력 개선"
-  ],
-  "tags": [
-   null,
-   null,
-   null
-  ],
-  "model": "gemini-3.5-flash-lite",
-  "at": "2026-11-26T12:46:39.088401+00:00",
-  "n_src": 900
- },
- "798dddff646f": {
-  "lines": [
-   "도널드 트럼프 미국 대통령과 마르크 뤼터 나토 사무총장의 러시아에 대한 확전 자제 촉구 공동 성명 발표",
-   "도널드 트럼프 미국 대통령과 마르크 뤼터 나토 사무총장의 플로리다주 팜비치 마르아라고 회동 진행"
-  ],
-  "tags": [
-   {
-    "scope": "market",
-    "tickers": [],
-    "sector": null,
-    "issue": "GEOPOLITICS",
-    "dir": "positive",
-    "stage": "done"
-   },
-   {
-    "scope": "market",
-    "tickers": [],
-    "sector": null,
-    "issue": "GEOPOLITICS",
-    "dir": "neutral",
-    "stage": "done"
-   }
-  ],
-  "model": "gemini-3.5-flash-lite",
-  "at": "2026-11-26T12:46:56.544599+00:00",
-  "n_src": 900
- },
- "bd454e6f28e7": {
-  "lines": [
-   "노스 아틀란틱의 모든 항공편 운항 중단 및 파산 신청 가능성 경고",
-   "단기 자금 조달 방안 마련을 위한 노스 아틀란틱 이사회의 대책 검토"
-  ],
-  "tags": [
-   {
-    "scope": "sector",
-    "tickers": [],
-    "sector": "XLY",
-    "issue": "CORP_EVENT",
-    "dir": "negative",
-    "stage": "talk"
-   },
-   {
-    "scope": "sector",
-    "tickers": [],
-    "sector": "XLY",
-    "issue": "CORP_EVENT",
-    "dir": "uncertain",
-    "stage": "talk"
-   }
-  ],
-  "model": "gemini-3.5-flash-lite",
-  "at": "2026-11-26T12:46:56.544599+00:00",
-  "n_src": 900
- },
- "1b019289d66a": {
-  "lines": [
-   "인공지능 인프라 전력 및 원자재 수요에 따른 라틴아메리카 구리 및 에너지 자원 공급 역할 대두"
-  ],
-  "tags": [
-   {
-    "scope": "sector",
-    "tickers": [],
-    "sector": "XLB",
-    "issue": "AI_CAPEX",
-    "dir": "positive",
-    "stage": "talk"
-   }
-  ],
-  "model": "gemini-3.5-flash-lite",
-  "at": "2026-11-26T12:46:56.544599+00:00",
-  "n_src": 900
- },
- "f2aecb4cd2e1": {
-  "lines": [
-   "유럽 최대 위성 공장 벨기에 개소",
-   "에어로스페이스랩 26억 달러 규모 계약 체결"
-  ],
-  "tags": [
-   {
-    "scope": "sector",
-    "tickers": [],
-    "sector": "XLI",
-    "issue": "CORP_EVENT",
-    "dir": "positive",
-    "stage": "done"
-   },
-   {
-    "scope": "sector",
-    "tickers": [],
-    "sector": "XLI",
-    "issue": "EARNINGS",
-    "dir": "positive",
-    "stage": "done"
-   }
-  ],
-  "model": "gemini-3.5-flash-lite",
-  "at": "2026-11-26T12:46:58.493989+00:00",
-  "n_src": 900
- },
- "9327a647c67d": {
-  "lines": [
-   "샤오펑 휴머노이드 로봇 아이언 공개",
-   "내년 1월 로봇 양산 시작 예정"
-  ],
-  "tags": [
-   null,
-   null
-  ],
-  "model": "gemini-3.5-flash-lite",
-  "at": "2026-11-26T12:46:58.493989+00:00",
-  "n_src": 900
- },
- "178d12731302": {
-  "lines": [
-   "유럽 고액 자산가 대체 투자 선호"
-  ],
-  "tags": [
-   {
-    "scope": "market",
-    "tickers": [],
-    "sector": null,
-    "issue": "MARKET_STRUCTURE",
-    "dir": "positive",
-    "stage": "done"
-   }
-  ],
-  "model": "gemini-3.5-flash-lite",
-  "at": "2026-11-26T12:46:58.493989+00:00",
-  "n_src": 900
- },
- "00e68d185acb": {
-  "lines": [
-   "스페이스엑스의 트럼프 계정당 A주 보통주 1주 기부 발표",
-   "일론 머스크의 스페이스엑스 주식 기부 개인 매칭 계획 발표",
-   "10월 백악관의 트럼프 계정 약 7천만 개 생성 발표",
-   "목요일 엑스 게시물을 통한 일론 머스크의 다음 달 주식 이전 계획 공개"
-  ],
-  "tags": [
-   {
-    "scope": "sector",
-    "tickers": [],
-    "sector": "XLY",
-    "issue": "CORP_EVENT",
-    "dir": "positive",
-    "stage": "done"
-   },
-   {
-    "scope": "sector",
-    "tickers": [],
-    "sector": "XLY",
-    "issue": "CORP_EVENT",
-    "dir": "positive",
-    "stage": "talk"
-   },
-   {
-    "scope": "market",
-    "tickers": [],
-    "sector": null,
-    "issue": "FISCAL_POLITICS",
-    "dir": "neutral",
-    "stage": "done"
-   },
-   {
-    "scope": "sector",
-    "tickers": [],
-    "sector": "XLY",
-    "issue": "CORP_EVENT",
-    "dir": "neutral",
-    "stage": "talk"
-   }
-  ],
-  "model": "gemini-3.5-flash-lite",
-  "at": "2026-11-26T12:47:00.412489+00:00",
-  "n_src": 900
- },
- "f82391e30c2a": {
-  "lines": [
-   "목요일 북한 매체의 김정은 국무위원장 핵무기 아스날 확장 및 전술핵 사용 촉구 보도",
-   "수요일 김정은의 핵물질 생산 및 무기 연구 시설 현지 지도 방문"
-  ],
-  "tags": [
-   {
-    "scope": "market",
-    "tickers": [],
-    "sector": null,
-    "issue": "GEOPOLITICS",
-    "dir": "negative",
-    "stage": "done"
-   },
-   {
-    "scope": "market",
-    "tickers": [],
-    "sector": null,
-    "issue": "GEOPOLITICS",
-    "dir": "neutral",
-    "stage": "done"
-   }
-  ],
-  "model": "gemini-3.5-flash-lite",
-  "at": "2026-11-26T12:47:00.412489+00:00",
-  "n_src": 900
- },
- "5bfa4d5f1dbd": {
-  "lines": [
-   "싱가포르 아이컨nections 글로벌 올츠 아시아 컨퍼런스 패널 토론 개최",
-   "DSC 메리디안 캐피털 셰루 초우드리의 AI 투자 거품 및 대규모 실업으로 인한 경기 침체 우려 제기"
-  ],
-  "tags": [
-   {
-    "scope": "market",
-    "tickers": [],
-    "sector": null,
-    "issue": "GROWTH_JOBS",
-    "dir": "neutral",
-    "stage": "done"
-   },
-   {
-    "scope": "market",
-    "tickers": [],
-    "sector": null,
-    "issue": "GROWTH_JOBS",
-    "dir": "negative",
-    "stage": "talk"
-   }
-  ],
-  "model": "gemini-3.5-flash-lite",
-  "at": "2026-11-26T12:47:00.412489+00:00",
-  "n_src": 900
- },
  "0b6e4500df56": {
   "lines": [
    "미국 3분기 실질 GDP 성장률 4.3%로 상향 수정 (예상)",
@@ -3436,6 +3099,279 @@
   ],
   "model": "gemini-3.5-flash-lite",
   "at": "2026-12-02T21:46:31.971204+00:00",
+  "n_src": 900
+ },
+ "c357a04727c6": {
+  "lines": [
+   "워런 버핏의 자산 규모 1580억 달러 기록",
+   "세 자녀의 자선 재단에 재산 유증 계획",
+   "생전 버핏의 기부 자산 750억 달러 초과"
+  ],
+  "tags": [
+   null,
+   null,
+   null
+  ],
+  "model": "gemini-3.5-flash-lite",
+  "at": "2026-12-03T12:48:44.446641+00:00",
+  "n_src": 900
+ },
+ "b17a01c7c022": {
+  "lines": [
+   "앤트로픽의 암호화 기술 관련 취약점 노출",
+   "양자 컴퓨터의 암호화 시스템 위협 대두",
+   "국가안보국의 보안 인프라 업그레이드 권고"
+  ],
+  "tags": [
+   {
+    "scope": "sector",
+    "tickers": [],
+    "sector": "XLK",
+    "issue": "REGULATION",
+    "dir": "negative",
+    "stage": "done"
+   },
+   {
+    "scope": "sector",
+    "tickers": [],
+    "sector": "XLK",
+    "issue": "REGULATION",
+    "dir": "negative",
+    "stage": "done"
+   },
+   {
+    "scope": "sector",
+    "tickers": [],
+    "sector": "XLK",
+    "issue": "REGULATION",
+    "dir": "negative",
+    "stage": "done"
+   }
+  ],
+  "model": "gemini-3.5-flash-lite",
+  "at": "2026-12-03T12:48:44.446641+00:00",
+  "n_src": 900
+ },
+ "4e6aa87cac4a": {
+  "lines": [
+   "비트코인 가격 13% 급락",
+   "암호화 보안 우려에 따른 디지털 자산 하락",
+   "비트코인 거래가 51359달러 기록"
+  ],
+  "tags": [
+   null,
+   null,
+   null
+  ],
+  "model": "gemini-3.5-flash-lite",
+  "at": "2026-12-03T12:48:44.446641+00:00",
+  "n_src": 900
+ },
+ "c9accb6931d5": {
+  "lines": [
+   "러시아의 키이우 공습으로 9명 사망 및 59명 부상 발생",
+   "러시아 외무부의 외국 공관 철수 촉구"
+  ],
+  "tags": [
+   {
+    "scope": "market",
+    "tickers": [],
+    "sector": null,
+    "issue": "GEOPOLITICS",
+    "dir": "negative",
+    "stage": "done"
+   },
+   {
+    "scope": "market",
+    "tickers": [],
+    "sector": null,
+    "issue": "GEOPOLITICS",
+    "dir": "negative",
+    "stage": "done"
+   }
+  ],
+  "model": "gemini-3.5-flash-lite",
+  "at": "2026-12-03T12:48:47.737629+00:00",
+  "n_src": 900
+ },
+ "51d76c342f9d": {
+  "lines": [
+   "노르웨이 정부의 노르웨이 노벨위원회 위원장 해임"
+  ],
+  "tags": [
+   {
+    "scope": "market",
+    "tickers": [],
+    "sector": null,
+    "issue": "CORP_EVENT",
+    "dir": "negative",
+    "stage": "done"
+   }
+  ],
+  "model": "gemini-3.5-flash-lite",
+  "at": "2026-12-03T12:48:47.737629+00:00",
+  "n_src": 900
+ },
+ "e9db43a03414": {
+  "lines": [
+   "프랑스 재무장관의 유럽 인공지능 경쟁력 언급"
+  ],
+  "tags": [
+   {
+    "scope": "sector",
+    "tickers": [],
+    "sector": "SMH",
+    "issue": "AI_CAPEX",
+    "dir": "positive",
+    "stage": "talk"
+   }
+  ],
+  "model": "gemini-3.5-flash-lite",
+  "at": "2026-12-03T12:48:47.737629+00:00",
+  "n_src": 900
+ },
+ "11c58269895b": {
+  "lines": [
+   "11월 25% 하락을 기록한 비트코인",
+   "10월 2025년 최고가 12만6279달러 대비 50% 이상 하락"
+  ],
+  "tags": [
+   null,
+   null
+  ],
+  "model": "gemini-3.5-flash-lite",
+  "at": "2026-12-03T12:48:49.412531+00:00",
+  "n_src": 900
+ },
+ "5c9635a6c4a5": {
+  "lines": [
+   "이란이 미국 기지 공격에 활용한 인공지능 학습에 엔비디아 칩 사용",
+   "위성을 제작한 중국 창광위성기술의 미국 제재"
+  ],
+  "tags": [
+   {
+    "scope": "stock",
+    "tickers": [
+     "NVDA"
+    ],
+    "sector": "SMH",
+    "issue": "GEOPOLITICS",
+    "dir": "negative",
+    "stage": "done"
+   },
+   {
+    "scope": "sector",
+    "tickers": [],
+    "sector": "SMH",
+    "issue": "GEOPOLITICS",
+    "dir": "negative",
+    "stage": "done"
+   }
+  ],
+  "model": "gemini-3.5-flash-lite",
+  "at": "2026-12-03T12:48:49.412531+00:00",
+  "n_src": 900
+ },
+ "55d89c5f2378": {
+  "lines": [
+   "아마존과 애플을 비롯한 기술 기업들의 강력한 암호화 도입 촉구",
+   "미국 국가안보국의 디지털 시스템 업그레이드 경고 발표"
+  ],
+  "tags": [
+   {
+    "scope": "sector",
+    "tickers": [],
+    "sector": "XLK",
+    "issue": "REGULATION",
+    "dir": "positive",
+    "stage": "done"
+   },
+   {
+    "scope": "market",
+    "tickers": [],
+    "sector": null,
+    "issue": "REGULATION",
+    "dir": "negative",
+    "stage": "done"
+   }
+  ],
+  "model": "gemini-3.5-flash-lite",
+  "at": "2026-12-03T12:48:49.412531+00:00",
+  "n_src": 900
+ },
+ "81e560be577d": {
+  "lines": [
+   "디즈니의 슈퍼볼 관련 2시간 반 분량 프레젠테이션 진행",
+   "디즈니 올매든 팀 부활 특집 및 엔에프엘 프라임타임 40주년 기념쇼 발표"
+  ],
+  "tags": [
+   {
+    "scope": "stock",
+    "tickers": [
+     "DIS"
+    ],
+    "sector": "XLC",
+    "issue": "CORP_EVENT",
+    "dir": "neutral",
+    "stage": "done"
+   },
+   {
+    "scope": "stock",
+    "tickers": [
+     "DIS"
+    ],
+    "sector": "XLC",
+    "issue": "EARNINGS",
+    "dir": "positive",
+    "stage": "done"
+   }
+  ],
+  "model": "gemini-3.5-flash-lite",
+  "at": "2026-12-03T12:48:52.047821+00:00",
+  "n_src": 900
+ },
+ "d41333ec4d71": {
+  "lines": [
+   "엔비디아 젠슨 황 최고경영자 상원 은행위원회 공개 증언 예정",
+   "중국 간첩 혐의자 앨리스 황의 엔비디아 구직 사실 공개"
+  ],
+  "tags": [
+   {
+    "scope": "stock",
+    "tickers": [
+     "NVDA"
+    ],
+    "sector": "SMH",
+    "issue": "REGULATION",
+    "dir": "neutral",
+    "stage": "talk"
+   },
+   {
+    "scope": "stock",
+    "tickers": [
+     "NVDA"
+    ],
+    "sector": "SMH",
+    "issue": "GEOPOLITICS",
+    "dir": "negative",
+    "stage": "done"
+   }
+  ],
+  "model": "gemini-3.5-flash-lite",
+  "at": "2026-12-03T12:48:52.047821+00:00",
+  "n_src": 900
+ },
+ "49e3d784f6bc": {
+  "lines": [
+   "록히드마틴 신형 장거리 타격 미사일 자스엠 에이스 지상발사형 공개",
+   "신형 미사일 비용 기존 대비 절반 수준 책정"
+  ],
+  "tags": [
+   null,
+   null
+  ],
+  "model": "gemini-3.5-flash-lite",
+  "at": "2026-12-03T12:48:52.047821+00:00",
   "n_src": 900
  }
 }
