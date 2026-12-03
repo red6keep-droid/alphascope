@@ -38,17 +38,39 @@ DAY_TITLES = {
 
 KR_REVIEW = {
     "date": "2026-11-28", "slot": "pm", "kind": "week-review",
-    "title": "하루씩 엇갈린 급등락 끝에 코스닥 한 주 10% 가까이 상승",
-    "overview": "코스피는 하루 걸러 6%대 급등과 급락을 오간 끝에 **지난주보다 조금 높은 자리에서 한 주를 마쳤고, 코스닥은 10% 가까이 올랐습니다**. 주 초반에는 ==미국 AI 투자를 둘러싼 불안과 엔비디아 소식==이 지수를 흔들었고, 주 후반에는 ==증시안정펀드 논의와 거버넌스 개혁 기대==가 반도체 밖 업종으로 매수세를 넓혔습니다. 다만 외국인은 목요일까지 코스피에서 1조 6천억 원 넘게 팔아, 이번 반등이 외국인 매수로 이어질지가 다음 주에 남은 물음입니다.",
-    "drivers": [
-        {"heading": "엔비디아에 따라 하루씩 뒤집힌 반도체",
-         "body": "월요일 미국 AI 투자 불안에 3% 넘게 밀린 코스피는 화요일 **젠슨 황의 엔비디아 복귀 소식에 6.32% 뛰어 5,000선을 되찾았습니다**. 그러나 하루 만인 수요일, 간밤 미국 기술주 급락과 관세 우려가 겹치자 ==삼성전자와 SK하이닉스에 몰린 외국인 매도==가 다시 지수를 6% 넘게 끌어내렸습니다. 반도체 두 종목이 지수의 큰 몫을 차지하는 만큼, 미국 기술주 흐름에 한국 지수가 그대로 흔들리는 한 주였습니다."},
-        {"heading": "증안펀드와 거버넌스 개혁 기대",
-         "body": "반도체가 지수를 흔드는 사이, 주 후반 시장을 돌려세운 것은 정책이었습니다. 목요일 **한국은행이 내년 성장률 전망을 올리고 증시안정펀드 논의가 나오자** 지수는 하루 만에 반등했고, 금요일에는 ==주주 가치 제고와 거버넌스 개혁 기대==가 더해지며 코스닥이 8% 넘게 올랐습니다. 다만 펀드의 규모와 집행 시점은 아직 정해지지 않아, 기대가 실제 매수로 이어지는지는 다음 주에 확인할 일입니다."},
+    "title": "급등락 끝에 제자리로 돌아온 코스피, 매수세는 반도체 밖으로 옮겨간 한 주",
+    "overview": "코스피는 하루 6%대 급등과 급락을 오간 끝에 **지난주 금요일과 거의 같은 자리에서 한 주를 마쳤습니다**. 그런데 같은 한 주 동안 코스닥은 10% 가까이 올랐습니다. ==반도체 대형주가 제자리로 돌아오는 동안 매수세가 2차전지와 바이오로 옮겨간 것==이 두 지수를 갈랐습니다. 다만 외국인은 목요일까지 코스피에서 1조 6천억 원 넘게 팔아, 주 후반 반등은 외국인 매수보다 정책 기대가 받친 반등이었습니다.",
+    # 주 초의 생각 → 한 주 뒤 결과: 그 주 평일 시황 글에 실린 시각(누가 · 무엇을)을 주말 숫자와 맞대어 본다. 평일 글 문장을 옮기지 않는다
+    "thoughts": [
+        {"when": "월요일", "said": "증시안정펀드 준비 소식이 나오자 유진투자증권 상무는 정부가 움직였다는 점에서 바닥이 가깝다는 신호로 봤습니다. 펀드 규모가 작아 효과가 낮다는 우려도 함께 나왔습니다.",
+         "result": "코스피는 수요일 4,697.51까지 한 번 더 밀린 뒤 **금요일 4,915.68로 마쳐 월요일 종가보다 4.40% 높았습니다**. 반등의 계기도 증시안정펀드 확대 논의였습니다. 다만 펀드는 아직 가동되지 않았고 외국인은 목요일까지 1조 6,404억 원을 순매도해, ==바닥 여부는 기대가 아닌 실제 자금으로 확인할 일==로 남았습니다."},
+        {"when": "화요일", "said": "젠슨 황 복귀 소식에 코스피가 6.32% 뛴 날, iM증권 이사와 SK증권 차장은 수급에 따른 급반등이라며 V자 반등보다 눌림목을 먼저 확인해야 한다고 봤습니다.",
+         "result": "하루 뒤 수요일 **코스피는 6.16% 내려 화요일 오름폭을 거의 그대로 내줬습니다**. 삼성전자가 10.19%, SK하이닉스가 11.57% 내렸습니다. ==급반등 다음 날을 조심하자던 쪽이 하루 만에 맞았습니다==."},
+        {"when": "화요일", "said": "반도체에서 시작한 매수세가 로봇과 자동차로 번지며 현대차가 11.11% 급등했고, 로봇 사업 가치가 부각된다는 분석이 나왔습니다.",
+         "result": "현대차는 목요일 3.90% 내리는 등 뒤로 밀려 한 주 오름폭이 6.34%로 줄었습니다. **주 후반 매수세가 실제로 옮겨간 곳은 2차전지와 바이오**였습니다. 삼성SDI가 한 주 13.30%, 에코프로가 12.89% 올랐고, 헬스케어는 13.87% 올라 업종 가운데 가장 크게 올랐습니다."},
     ],
-    "takeaway": "주간으로는 헬스케어와 소재 · 산업재가 크게 올랐고, 부동산만 한 주 내내 밀렸습니다.",
+    "drivers": [
+        {"heading": "코스피는 제자리, 코스닥은 10% 가까이 오른 까닭",
+         "body": "두 지수의 차이는 반도체에서 나왔습니다. 수요일 하루 10% 넘게 내렸던 **삼성전자는 한 주로 보면 0.84% 내렸고, SK하이닉스는 2.55% 올랐습니다**. 하루하루는 크게 흔들렸지만 한 주를 합치면 거의 제자리입니다. 반면 삼성SDI · 에코프로 · LG전자는 한 주 11 ~ 13% 올랐고, 헬스케어 업종도 13.87% 올랐습니다. ==코스피는 반도체 두 종목의 몫이 커서 지수가 묶였고, 2차전지와 바이오의 몫이 큰 코스닥은 그대로 올랐습니다==. 하루씩 보면 반도체 급등락이 전부였던 한 주가, 합쳐 보면 반도체 밖으로 돈이 옮겨간 한 주였습니다."},
+        {"heading": "외국인이 판 한 주에 지수가 오른 까닭",
+         "body": "외국인은 월요일부터 목요일까지 **코스피에서 1조 6,404억 원을 순매도**했고, 수요일 하루에만 1조 9,068억 원을 팔았습니다. 20거래일 누적 순매도는 지난주 금요일 14조 8천억 원에서 목요일 17조 5천억 원으로 불어났고, 원/달러 환율도 한 주 사이 11.9원 올랐습니다. 그런데도 지수가 오른 배경으로는 ==증시안정펀드 확대 논의와 거버넌스 개혁 기대==가 꼽혔습니다. 한편 목요일 한국은행은 기준금리를 3.25%로 올리고 추가 인상 가능성도 열어 두었습니다. 외국인 매도와 금리 부담은 그대로인 채 기대가 먼저 움직인 반등이어서, 다음 주에는 외국인 매도가 줄어드는지가 먼저 확인할 숫자입니다."},
+    ],
+    "takeaway": "한 주로는 헬스케어와 소재 · 산업재가 크게 올랐고, 부동산만 내렸습니다.",
+    # Newfact 기록으로 본 한 주 — 이슈 기록(issue_state_log.json 11-23 → 11-27 실제 값) · 열려 있는 증시 전망(hypo.json) 종목의 한 주 등락(평일 묶음 등락을 곱해 이은 값)
+    "records": {
+        "lead": "Newfact 가 날마다 기록하는 이슈 가운데 한 주 동안 가장 크게 바뀐 것은 관세입니다. **기사 수가 14건에서 81건으로 늘었고**, 방향 판정도 미정에서 강화 쪽으로 바뀌었습니다.",
+        "issues": [("관세", "방향 미정 → 강화 쪽 · 수요일부터 기사 급증", "14 → 81건"),
+                   ("반도체 수출 통제", "화 · 수요일 기사가 35건까지 늘었다가 금요일 다시 조용함", "18 → 14건"),
+                   ("이란 전쟁", "한 주 내내 조용함 · 시장도 평소 범위", "87 → 43건")],
+        "forecasts": [("알테오젠 급락, 반등할까 더 빠질까?", "증시 전망 · 판정 전", 5.56),
+                      ("기아 급락, 반등할까 더 빠질까?", "증시 전망 · 판정 전", 6.62)],
+    },
+    "next": ["외국인 수급 — 목요일까지 이어진 순매도가 줄어드는지",
+             "증시안정펀드 — 규모와 가동 시점이 정해지는지",
+             "화요일 11월 수출입 동향 — 반도체 수출이 숫자로 버텨 주는지",
+             "관세 — 한 주 사이 기사가 크게 늘어난 이슈가 수출 업종으로 이어지는지"],
     "tail": {"heading": "금요일 밤 미국장",
-             "body": "추수감사절 연휴 뒤 반나절만 열린 금요일 뉴욕 증시는 **11개 업종이 모두 오르며 나스닥이 2.33% 상승**했습니다. ==AI 투자 심리 회복과 블랙프라이데이 소비 호조==가 이유로 꼽혔고, 한 주로는 S&P 500 이 5.60% 올랐습니다. 다음 주 한국장은 이 반등을 안고 출발합니다."},
+             "body": "추수감사절 연휴 뒤 반나절만 열린 금요일 뉴욕 증시는 **11개 업종이 모두 오르며 나스닥이 2.33% 상승**했습니다. ==AI 투자 심리 회복과 블랙프라이데이 소비 호조==가 이유로 꼽혔고, 한 주로는 S&P 500 이 5.60% 올랐습니다. 다음 주 한국장은 미국장의 반등을 안고 출발합니다."},
 }
 
 KR_PREVIEW = {
@@ -113,6 +135,43 @@ def section(title, inner, icon, color):
         f"margin:{SR.H2_TOP}px 0 11px;", f"margin:{SR.BIG_TOP}px 0 11px;", 1)
 
 
+def rich(text, color):
+    return SR.who(SR.emph(SR.directional(dk.tint(dk.esc(text))), True, color))
+
+
+def thoughts_card(items, color):
+    """주 초의 생각 → 한 주 뒤 결과 — 카드 하나에 위 = 그때 나온 생각(회색 이름표) · 아래 = 결과(색 이름표)."""
+    out = []
+    tag = f"display:block;font-size:{dk.TINY};line-height:{dk.LH_TINY};"
+    txt = f"display:block;margin-top:4px;font-size:17px;line-height:28px;color:#333;{SR.BODY_WRAP}"
+    for x in items:
+        out.append('<div data-cards="1" style="margin:0 0 8px;"><span style="display:block;background:#fff;border:1px solid #E2E8F0;border-radius:8px;padding:18px 16px;">'
+                   f'<span style="{tag}color:#6B7280;">{dk.esc(x["when"])}에 나온 생각</span>'
+                   f'<span style="{txt}">{rich(x["said"], color)}</span>'
+                   f'<span style="{tag}margin-top:14px;padding-top:14px;border-top:1px solid #E2E8F0;font-weight:700;color:{color};">한 주 뒤 결과</span>'
+                   f'<span style="{txt}">{rich(x["result"], color)}</span></span></div>')
+    return "".join(out)
+
+
+def records_card(r, color):
+    """Newfact 기록으로 본 한 주 — 이슈 기록 줄(기사 수 월 → 금) + 열려 있는 증시 전망 종목 한 주 등락."""
+    def name(a, b):
+        return (f'<b style="color:#111;">{dk.esc(a)}</b>'
+                f'<span style="display:block;margin-top:2px;font-weight:400;font-size:{dk.TINY};line-height:{dk.LH_TINY};color:#6B7280;white-space:normal;">{dk.esc(b)}</span>')
+    pad = dk.SEP_GAP - 5 - 1
+    iss = [(name(a, b), f'<span style="font-size:16px;color:#111;">{dk.esc(v)}</span>', "", 68) for a, b, v in r["issues"]]
+    fc = [(name(a, b), f'<span style="font-size:16px;">{SR.chg(v)}</span>', "", 70) for a, b, v in r["forecasts"]]
+    return (SR.para(rich(r["lead"], color))
+            + caption("이슈 기록 · 기사 수는 그날까지 48시간 동안, 월요일 → 금요일") + dk.ccard(iss, pad=pad)
+            + caption("열려 있는 증시 전망 · 종목의 한 주 등락") + dk.ccard(fc, pad=pad))
+
+
+def next_card(items):
+    nb, nd = dk.CARD_DIR["neutral"]
+    return (f'<div style="background:{nb};border:1px solid {nd};border-radius:10px;padding:{23 - dk.VP}px 19px;margin:{SR.BIG_TOP}px 0 0;">'
+            + SR.head_row(dk.soft_icon("target"), "다음 주 지켜볼 것", margin="0 0 27px") + SR.points(items, lambda t: t, pad=0) + '</div>')
+
+
 def days_card(b, market):
     """요일별 흐름 — 줄마다 `요일 날짜` + 그날 글 제목(그날 글로) │ 대표 지수 등락. 휴장일은 회색 한 줄."""
     first = b["week"]["indices"][0]["name"] if b["week"]["indices"] else ""
@@ -166,11 +225,17 @@ def page(col, b, market, mood):
     cap = caption("지난주 금요일 종가 대비 한 주 등락" if review else "지난주 한 주 등락(그 전 주 금요일 종가 대비)")
     html = html.replace('<div data-cards="1"', cap + '<div data-cards="1"', 1)
     if review:
-        html = html.replace(">장을 움직인 변수<", ">한 주를 움직인 변수<", 1)
+        deep = bool(col.get("thoughts"))   # 깊이 보는 새 짜임(12-03 사용자: 나열 말고 분석 · 주 초 생각 → 결과 · 우리 기록의 한 주 변화 · 다음 주 지켜볼 것)
+        html = html.replace(">장을 움직인 변수<", ">한 주 분석<" if deep else ">한 주를 움직인 변수<", 1)
+        if deep:
+            k = html.find('</p></div>', html.find('data-lead="1"')) + len('</p></div>')
+            html = html[:k] + dk.fix_colons(section("주 초의 생각, 한 주 뒤 결과", thoughts_card(col["thoughts"], th["ink"]), "scale", th["solid"])) + html[k:]
         html = html.replace(">업종과 주요 종목<", ">한 주 업종 흐름<", 1)
         days = section("요일별 흐름", days_card(b, market), "calendar", th["solid"])
         k = html.find('<div data-related')
-        extra = days + (tail_section(col["tail"], b["us_last"], th["ink"]) if col.get("tail") and b.get("us_last") else "")
+        extra = ((section("Newfact 기록으로 본 한 주", records_card(col["records"], th["ink"]), "news", th["solid"]) if col.get("records") else "")
+                 + days + (tail_section(col["tail"], b["us_last"], th["ink"]) if col.get("tail") and b.get("us_last") else "")
+                 + (next_card(col["next"]) if col.get("next") else ""))
         html = html[:k] + dk.fix_colons(extra) + html[k:]
     else:
         html = html.replace(">장을 움직인 변수<", ">이번 주 볼 것<", 1)
