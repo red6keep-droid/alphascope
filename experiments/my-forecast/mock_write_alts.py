@@ -61,7 +61,7 @@ CSS = """<style>
 .mfx-y-ttl{margin:0 0 6px;font-size:13px;line-height:19px;font-weight:700;color:#475569;}
 .mfx-y-svg{display:block;width:100%;height:auto;margin:0 0 10px;}
 .mfx-y-bar{display:grid;grid-template-columns:78px 1fr auto;align-items:center;gap:8px;margin:0 0 7px;font-size:13px;line-height:17px;color:#475569;}   /* 12-03 사용자: 세로 10% 작게 → 12-03 밤 막대 20% 더 작게 · 줄 사이 20% 넓게(정수 px) */
-.mfx-y-bar .tr{position:relative;height:10px;border-radius:3px;background:#F1F5F9;}
+.mfx-y-bar .tr{position:relative;height:8px;border-radius:3px;background:#F1F5F9;}
 .mfx-y-bar .tr i{position:absolute;left:0;top:0;bottom:0;border-radius:3px;background:#94A3B8;}
 .mfx-y-bar .tr i.up{background:#ED8E87;}.mfx-y-bar .tr i.dn{background:#82B1F0;}   /* 우리 막대 증감 색(가이드라인 ① 오름 · 내림) */
 .mfx-y-bar .tr b{position:absolute;top:-3px;bottom:-3px;width:0;border-left:2px dashed #111;}
@@ -81,6 +81,12 @@ CSS = """<style>
 .mfx-y-steps li.up em{background:#D93025;}
 .mfx-y-lead{margin:0 0 8px !important;font-size:15px;line-height:23px;font-weight:700;color:#111;}
 .mfx-y-note{margin:0 0 8px !important;font-size:14px;line-height:21px;color:#333;}
+.mfx-y-note.is-mk{display:flex;gap:4px;}.mfx-y-note.is-mk i{flex:none;font-style:normal;}.mfx-y-note.is-mk span{flex:1;min-width:0;}   /* ※ 줄 = 둘째 줄이 ※ 아래로 들어가지 않게(12-03 밤 사용자) */
+.mfx-y-lgd{display:flex;align-items:flex-start;gap:12px;margin:-2px 0 10px;font-size:13px;line-height:20px;color:#6B7280;}
+.mfx-y-lgd .cs{display:flex;flex-wrap:wrap;column-gap:12px;}
+.mfx-y-lgd .c{display:inline-flex;align-items:center;gap:5px;white-space:nowrap;}
+.mfx-y-lgd .c i{display:inline-block;width:9px;height:9px;border-radius:2px;}   /* 범례 색 네모 = dk.legend_bar 칩(9 · 모서리 2 · 사이 5) */
+.mfx-y-lgd .u{flex:none;margin-left:auto;white-space:nowrap;}
 .mfx-y-src{margin:0 !important;font-size:12px;line-height:17px;color:#9CA3AF;}
 .mfx-gosw{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:0 0 12px;padding:8px 10px;border:2px dashed #CBD5E1;border-radius:10px;font-size:13px;line-height:19px;color:#6B7280;}
 .mfx-gosw button{margin:0;padding:3px 10px;border:1px solid #CBD5E1;border-radius:14px;background:#fff;font:inherit;font-size:13px;line-height:19px;color:#333;cursor:pointer;}
@@ -215,17 +221,18 @@ var SIDE={},FS='',GO='fold',MORE='';   /* GO = 근거 자세히 시안(fold 펼�
 /* 근거 풀이 — D.why[사실 문장]: line(선 그래프 + 가장 높았던 날 · 지금 · 흔한 범위 선) · bars(가로 막대 + 기준 선) · text(숫자 줄만) */
 var NS='http://www.w3.org/2000/svg';function sv(t,a){var e=document.createElementNS(NS,t);for(var k in a)e.setAttribute(k,a[k]);return e;}
 function num(v){return v.toLocaleString('en-US',{minimumFractionDigits:v%1?1:0,maximumFractionDigits:2});}
+function mk(t){var p=el('p','mfx-y-note is-mk');p.appendChild(el('i','','※'));p.appendChild(el('span','',t));return p;}
 function whyUI(t){var w=D.why[t],box=el('div','mfx-y');if(!w){box.appendChild(el('p','mfx-y-note','이 근거의 풀이(견준 숫자 · 기준)는 실제 판에서 같은 모양으로 붙습니다.'));return box;}
  if(w.title)box.appendChild(el('p','mfx-y-ttl',w.title));
  if(w.html){var gh=el('div','mfx-y-chart');gh.innerHTML=w.html;box.appendChild(gh);}
- if(w.lead){var ld=el('p','mfx-y-lead');ld.innerHTML=w.lead;box.appendChild(ld);}if(w.text)box.appendChild(el('p','mfx-y-note','※ '+w.text));
+ if(w.lead){var ld=el('p','mfx-y-lead');ld.innerHTML=w.lead;box.appendChild(ld);}if(w.text)box.appendChild(mk(w.text));
  if(w.kind==='bars'){var mx=Math.max.apply(null,w.bars.map(function(b){return b[1];}).concat(w.line?[w.line[0]]:[]))*1.08;
   w.bars.forEach(function(b){var r=el('div','mfx-y-bar'),tr=el('span','tr'),f=el('i',b[2]==='0'?'':b[2]);f.style.width=(b[1]/mx*100)+'%';tr.appendChild(f);if(w.line){var ln=el('b');ln.style.left=(w.line[0]/mx*100)+'%';tr.appendChild(ln);}
    r.appendChild(el('span','',b[0]));r.appendChild(tr);r.appendChild(el('em','',num(b[1])+(w.unit||'')));box.appendChild(r);});
-  if(w.line)box.appendChild(el('p','mfx-y-lg','점선 = '+w.line[1]));if(w.lg)box.appendChild(el('p','mfx-y-lg',w.lg));}
+  if(w.line)box.appendChild(el('p','mfx-y-lg','점선 = '+w.line[1]));if(w.lg&&w.lg.push){var lg=el('div','mfx-y-lgd'),cs=el('span','cs');w.lg.forEach(function(x){var c=el('span','c'),q=el('i');q.style.background=x[0];c.appendChild(q);c.appendChild(document.createTextNode(x[1]));cs.appendChild(c);});lg.appendChild(cs);if(w.lgu)lg.appendChild(el('span','u','단위 : '+w.lgu));box.appendChild(lg);}else if(w.lg)box.appendChild(el('p','mfx-y-lg',w.lg));}
  if(w.kind==='steps'){if(w.st)box.appendChild(el('p','mfx-y-ttl',w.st));var ol=el('ol','mfx-y-steps');w.steps.forEach(function(x){var li=el('li',x[2]?'is-on '+(w.side||'dn'):'');li.appendChild(el('b','',x[0]));li.appendChild(el('span','',x[1]));if(x[2])li.appendChild(el('em','','지금'));ol.appendChild(li);});box.appendChild(ol);}
  var dl=el('dl','mfx-y-rows');(w.rows||[]).forEach(function(r){var d=el('div');d.appendChild(el('dt','',r[0]));d.appendChild(el('dd','',r[1]));dl.appendChild(d);});box.appendChild(dl);
- if(w.note)box.appendChild(el('p','mfx-y-note','※ '+w.note.replace(/`/g,'')));if(w.src)box.appendChild(el('p','mfx-y-src',w.src));return box;}
+ if(w.note)box.appendChild(mk(w.note.replace(/`/g,'')));if(w.src)box.appendChild(el('p','mfx-y-src',w.src));return box;}
 function detail(key,t,after){var P2=document.querySelector('[data-win="more"]');P2.querySelector('.mfx-more-t').textContent=key;var yh=P2.querySelector('.mfx-y-host');yh.innerHTML='';yh.appendChild(whyUI(t));
  var b=P2.querySelector('[data-pick]');b.textContent=S.ch.indexOf(key)>=0?'고른 이유에서 빼기':'이 이유 고르기';
  b.onclick=function(){var k=S.ch.indexOf(key);if(k>=0){S.ch.splice(k,1);delete SIDE[key];}else{S.ch.push(key);SIDE[key]=FS;}P2.hidden=true;after();};
