@@ -1,0 +1,15 @@
+{
+  "_about": "전장 일지 삽화 바탕 그림 목록 (12-03). scene = pick_scene.py 가 내는 장면 번호. 상승이가 든 그림은 남색 조끼 판(ref_up.png, 12-03)과 맞아야 valid. 새 바탕을 받으면 한 줄 더한다.",
+  "refs": {"up": "src/ref_up.png", "down": "src/ref_down.png", "mid": "src/ref_mid.png"},
+  "bases": [
+    {"file": "src/base_D3_1.png", "scene": "D3", "hero": "down", "support": null, "place": "참호", "strength": 3, "camera": "아래에서 올려다봄 · 기울어짐", "pose": "참호로 몸을 던짐, 공중", "effect": "흰 섬광 · 잿빛 흙기둥", "valid": true, "since": "2026-12-03"},
+    {"file": "src/base_U3_1.png", "scene": "U3", "hero": "up", "support": null, "place": "하늘", "strength": 3, "camera": "공중, 같은 높이", "pose": "낙하산에 매달려 환호", "effect": "신호탄 불꽃 · 햇살", "valid": true, "since": "2026-12-03"},
+    {"file": "src/base_S1_1.png", "scene": "S1", "hero": "up", "support": "down", "place": "언덕 꼭대기", "strength": 3, "camera": "낮게 올려다봄", "pose": "둘 다 뛰어올라 환호", "effect": "꽃잎 · 햇살 · 빨간 깃발", "valid": true, "since": "2026-12-03"},
+    {"file": "src/base2_down_mid.png", "scene": "D1", "hero": "down", "support": "mid", "place": "참호", "strength": 0, "camera": "눈높이", "pose": "벽에 기대 섬 · 분석이 뒤에 섬", "effect": "없음(등불 하나)", "valid": true, "note": "잔잔한 판 — 극적 판이 생기면 바꿈", "since": "2026-12-03"},
+    {"file": "src/base_down.png", "scene": "D1", "hero": "down", "support": null, "place": "참호", "strength": 0, "camera": "눈높이", "pose": "벽에 기대 섬", "effect": "없음(등불 하나)", "valid": true, "note": "잔잔한 판 — 극적 판이 생기면 바꿈", "since": "2026-12-03"},
+    {"file": "src/base_mid.png", "scene": "M1", "hero": "mid", "support": null, "place": "작전 천막", "strength": 0, "camera": "눈높이", "pose": "탁자 지도 내려다봄", "effect": "없음(지도)", "valid": true, "note": "잔잔한 판 — 극적 판이 생기면 바꿈", "since": "2026-12-03"},
+    {"file": "src/base_up.png", "scene": "U1", "hero": "up", "support": null, "place": "언덕 고지", "strength": 0, "valid": false, "note": "허리띠 판 상승이 — 조끼 판으로 다시 뽑아야 함", "since": "2026-12-03"},
+    {"file": "src/base2_up_down.png", "scene": "U1", "hero": "up", "support": "down", "place": "언덕 비탈", "strength": 0, "valid": false, "note": "허리띠 판 상승이", "since": "2026-12-03"},
+    {"file": "src/base2_mid_up.png", "scene": "M1", "hero": "mid", "support": "up", "place": "작전 천막", "strength": 0, "valid": false, "note": "허리띠 판 상승이", "since": "2026-12-03"}
+  ]
+}
