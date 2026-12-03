@@ -2060,17 +2060,17 @@ body, body * { word-break: normal !important; overflow-wrap: break-word !importa
 .as-search-btn svg, .as-search-form svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
 html.as-lock, html.as-lock body { overflow: hidden; }
 
-.as-search-layer { position: fixed; inset: 0; z-index: 200; background: transparent; overflow-y: auto; }   /* 가림막은 ::before (팝업과 같이, 2026-11-14) */
+.as-search-layer { position: fixed; inset: 0; z-index: 200; background: transparent; overflow-y: auto; }   /* 가림막은 ::before */
 .as-search-layer[hidden], .as-chat[hidden], .as-chat-fab[hidden] { display: none; }
 .as-search-box { max-width: 760px; margin: 0 auto; min-height: 120px; background: var(--bg, #fff); border-radius: 0 0 16px 16px; padding: 18px 24px 28px;
   box-shadow: 0 12px 40px rgba(15, 23, 42, .18); font-family: var(--sans); color: var(--ink, #0F172A); }
 .as-search-form { display: flex; align-items: center; gap: 10px; border-bottom: 2px solid var(--ink, #0F172A); padding: 6px 0 10px; }
 .as-search-form input { flex: 1; min-width: 0; border: 0; outline: 0; font: inherit; font-size: 20px; background: transparent; color: inherit; }
 .as-search-form input::-webkit-search-cancel-button { display: none; }
-/* 닫기 = 회색 원 안 × (32) · 검색어 지우기 = 작은 회색 원 안 흰 × (20, 글자가 있을 때만) — 2026-11-12 */
+/* 닫기 = 회색 원 안 × (32) · 검색어 지우기 = 작은 회색 원 안 흰 × (20, 글자가 있을 때만) */
 .as-x, .as-clear { flex: none; display: inline-flex; border: 0; background: none; padding: 0; cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .as-x[hidden], .as-clear[hidden] { display: none; }
-.as-x { align-items: center; justify-content: center; width: 32px; height: 32px; border: 1px solid #E2E8F0; border-radius: 8px; background: #fff; }   /* 닫기 = 테두리 네모 32 — 모든 닫기 통일 (2026-11-14: "닫기 버튼은 네모 박스", 11-12 회색 원 폐지) */
+.as-x { align-items: center; justify-content: center; width: 32px; height: 32px; border: 1px solid #E2E8F0; border-radius: 8px; background: #fff; }   /* 닫기 = 테두리 네모 32 — 모든 닫기 통일 */
 .as-x svg { width: 30px; height: 30px; }
 .as-x circle { display: none; }
 .as-x path { fill: none; stroke: #111; stroke-width: 2; stroke-linecap: round; }
@@ -2091,10 +2091,10 @@ html.as-lock, html.as-lock body { overflow: hidden; }
 .as-card header { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 8px; }
 .as-card h3 { margin: 0; font-size: 19px; font-weight: 700; }
 .as-tk { color: #6B7280; font-family: var(--num); font-weight: 500; font-size: .85em; }
-/* 카드 머리 로고 28 = 이름 19px 보다 조금 크게 (2026-11-19, 옛 시장 라벨 .as-mkt 한국 · 미국) — 흰 바탕 + 회색 외곽선 = dk.ticker_logo 와 같게 */
+/* 카드 머리 로고 28 = 이름 19px 보다 조금 크게 — 흰 바탕 + 회색 외곽선 = dk.ticker_logo 와 같게 */
 .as-logo { flex: none; width: 28px; height: 28px; border-radius: 50%; background: #fff; object-fit: cover; outline: 1px solid #E2E8F0; outline-offset: -1px; }
 .as-logo-b { display: inline-block; line-height: 28px; text-align: center; color: #fff; font-size: 12px; font-weight: 700; outline: 0; overflow: hidden; white-space: nowrap; }
-.as-sg-lg { flex: none; width: 20px; height: 20px; margin-right: -2px; border-radius: 50%; background: #fff; object-fit: cover; outline: 1px solid #E2E8F0; outline-offset: -1px; }   /* 미리보기 줄 앞 로고 20 · 이름과 8(줄 사이 10 − 2) (2026-11-19) */
+.as-sg-lg { flex: none; width: 20px; height: 20px; margin-right: -2px; border-radius: 50%; background: #fff; object-fit: cover; outline: 1px solid #E2E8F0; outline-offset: -1px; }   /* 미리보기 줄 앞 로고 20 · 이름과 8(줄 사이 10 − 2) */
 .as-sg-lg.as-logo-b { line-height: 20px; font-size: 10px; }
 .as-sg-lg.as-sg-pg { display: inline-flex; align-items: center; justify-content: center; background: #F1F5F9; }
 .as-sg-pg svg { width: 12px; height: 12px; fill: none; stroke: #6B7280; stroke-width: 1.5; stroke-linecap: round; }   /* 고정 페이지 · 강좌 글 = 회색 원 + 줄 셋 (아이콘 기본형) */
@@ -2103,7 +2103,7 @@ html.as-lock, html.as-lock body { overflow: hidden; }
 .as-say b, .as-v, .as-grid b, .as-bars b { font-family: var(--num); }
 .as-up { color: var(--up, #E53E3E); }
 .as-dn { color: var(--down, #1A73E8); }
-/* 증감 삼각형 = 옆 숫자의 80% 정수 px · 위로 1 (회원 목업 · 가격 카드 PRICE_TRI 와 같은 방식, 2026-11-12) */
+/* 증감 삼각형 = 옆 숫자의 80% 정수 px · 위로 1 */
 .as-tri { position: relative; top: -1px; font-size: 13px; }               /* 문장 16 → 13 */
 .as-grid .as-tri { font-size: 12px; }                                    /* 기간별 등락 15 → 12 */
 .as-bot .as-say .as-tri, .as-bot .as-msg .as-tri { font-size: 12px; }   /* 질문하기 문장 15 → 12 */
@@ -2122,7 +2122,7 @@ html.as-lock, html.as-lock body { overflow: hidden; }
 .as-k { color: #475569; flex: none; }
 .as-v { text-align: right; word-break: keep-all; }
 .as-v small, .as-news small { color: #94A3B8; }
-/* 검색어가 가리킨 구획(.as-hit) = 보라 #6D28D9 (2026-11-19, 가이드라인 5절 보라 · 검색 카드 전용 예외): 문장의 기본 글자 · 줄 구분명 = 보라 보통, 줄 값 = 보라 굵게,
+/* 검색어가 가리킨 구획(.as-hit) = 보라 #6D28D9: 문장의 기본 글자 · 줄 구분명 = 보라 보통, 줄 값 = 보라 굵게,
    문장 속 굵은 값 = 검정 · 증감(▲▼ %) = 증감 색 · 티커 · 괄호 작은 글씨 = 회색 그대로. 구획 제목 · 안내 줄 · 그래프는 칠하지 않는다 */
 .as-hit .as-say, .as-hit .as-k, .as-hit .as-v { color: #6D28D9; }
 .as-hit .as-v { font-weight: 700; }
@@ -2134,7 +2134,7 @@ html.as-lock, html.as-lock body { overflow: hidden; }
 .as-grid div { background: var(--surface-sub, #F8FAFC); border-radius: 8px; padding: 8px 4px; text-align: center; }
 .as-grid div > span { display: block; font-size: 12px; color: #6B7280; }   /* 칸 이름만 — 증감 삼각형(.as-tri)은 숫자와 한 줄 */
 .as-grid b { font-size: 15px; white-space: nowrap; }
-/* 분기 매출 선 그래프 = 가이드라인 9절 선 그래프(dk.trend_card) — 주황 선 2 · 속 빈 점 · 최신 값만 13 굵게 #111 · 세로축 오른쪽 12 · 단위는 머리 12 (2026-11-12) */
+/* 분기 매출 선 그래프 = 가이드라인 9절 선 그래프(dk.trend_card) — 주황 선 2 · 속 빈 점 · 최신 값만 13 굵게 #111 · 세로축 오른쪽 12 · 단위는 머리 12 */
 .as-line { margin: 10px 0 6px; }
 .as-line-unit { text-align: right; font-size: 12px; line-height: 18px; color: #6B7280; margin-bottom: 2px; }
 .as-line-box { position: relative; padding-right: 34px; }
@@ -2168,7 +2168,7 @@ html.as-lock, html.as-lock body { overflow: hidden; }
 /* 종목 페이지 = 흰 버튼(가이드라인 10절 `.cm-login`: 흰 바탕 · 1px #B5BAC0 · 모서리 8 · #111 16/24 굵게 · 안쪽 11 12 · 가운데 · 폭 전체, 올리면 테두리 #111) */
 .as-go { display: flex; align-items: center; justify-content: center; gap: 8px; margin-top: 14px; padding: 7px 12px; border: 1px solid #B5BAC0; border-radius: 8px;
   background: #fff; color: #111 !important; font-size: 16px; line-height: 24px; font-weight: 700; text-decoration: none; }
-.as-go svg { flex: none; display: block; width: 14px; height: 14px; position: relative; top: 1px; }   /* 글자 + 이동 아이콘 가운데 정렬 · 사이 8, 높이 46 → 38(안쪽 11 → 7, 2026-11-19 "8픽셀 줄여"). 아이콘 16 → 14 · 1 내림 = 글자 잉크 가운데(같은 날 사용자) */
+.as-go svg { flex: none; display: block; width: 14px; height: 14px; position: relative; top: 1px; }   /* 글자 + 이동 아이콘 가운데 정렬 · 사이 8, 높이 46 → 38. 아이콘 16 → 14 · 1 내림 = 글자 잉크 가운데 */
 .as-go:hover { border-color: #111; }
 /* 안내 한 줄 = 느낌표 13 + 13/19 회색, 왼쪽 정렬, 아이콘 = 첫 줄 가운데 (증시 전망 근거 안내 why_note 와 같은 꼴) */
 .as-go-note { display: flex; align-items: flex-start; gap: 4px; margin: 8px 0 0; color: #6B7280; font-size: 13px; line-height: 19px; word-break: keep-all; }
@@ -2176,7 +2176,7 @@ html.as-lock, html.as-lock body { overflow: hidden; }
 .as-go-note svg { display: block; }
 /* 함께 보는 페이지 = 블로그 안 다른 페이지 버튼(가이드라인 10절 R.out_btn: 흰 · #E2E8F0 · 모서리 8 · 14 굵게 · 안쪽 8 12 · 높이 38 · 아이콘 16 오른쪽) */
 .as-out { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 38px; box-sizing: border-box; padding: 8px 12px; margin: 0 0 8px;
-  background: #fff; border: 1px solid #E2E8F0; border-radius: 8px; color: #111; font-size: 14px; line-height: 20px; font-weight: 400; text-decoration: none; }   /* 굵게 빼기 (2026-11-12) */
+  background: #fff; border: 1px solid #E2E8F0; border-radius: 8px; color: #111; font-size: 14px; line-height: 20px; font-weight: 400; text-decoration: none; }   /* 굵게 빼기 */
 .as-out:hover { border-color: #111; }
 .as-out small { display: block; font-weight: 400; color: #7A7A7A; font-size: 13px; line-height: 18px; }
 .as-out svg { flex: none; width: 16px; height: 16px; fill: none; stroke: #7A7A7A; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
@@ -2185,19 +2185,19 @@ html.as-lock, html.as-lock body { overflow: hidden; }
 .as-posts a:hover { text-decoration: underline; }
 .as-posts span { color: #94A3B8; font-family: var(--num); font-size: 13px; flex: none; }
 
-/* 질문하기 — 포인트 = 청록 그라데이션(C5): 질문하기 버튼 · 내 질문 말풍선 · 보내기 · 입력칸 테두리. 옛 주황 #F5B971 + 검정 글자는 안 어울림 (2026-11-12) */
+/* 질문하기 — 포인트 = 청록 그라데이션(C5): 질문하기 버튼 · 내 질문 말풍선 · 보내기 · 입력칸 테두리. 옛 주황 #F5B971 + 검정 글자는 안 어울림 */
 :root { --as-point: linear-gradient(135deg, #0E7490 0%, #0369A1 100%); --as-point-ink: #fff; --as-point-icon: currentColor; --as-point-line: transparent;
-  --as-point-edge: linear-gradient(135deg, #0E7490 0%, #0369A1 100%); }   /* 포인트 = C5 청록 → 바다 파랑 그라데이션 + 흰 글자(대비 5.4:1 이상) (2026-11-12, 시안 mock_point_gradient.html) */
+  --as-point-edge: linear-gradient(135deg, #0E7490 0%, #0369A1 100%); }   /* 포인트 = C5 청록 → 바다 파랑 그라데이션 + 흰 글자(대비 5.4:1 이상) */
 .as-chat-fab { position: fixed; right: 20px; bottom: 20px; z-index: 150; display: inline-flex; align-items: center; gap: 8px; border: 1px solid var(--as-point-line); border-radius: 999px;
   background: var(--as-point); color: var(--as-point-ink); padding: 12px 18px; font: inherit; font-family: var(--sans); font-size: 15px; font-weight: 700;
   box-shadow: 0 8px 24px rgba(3, 105, 161, .30); cursor: pointer; }
-.as-chat-fab svg { width: 20px; height: 20px; fill: none; stroke: var(--as-point-icon); stroke-width: 1.5; stroke-linejoin: round; }   /* 반짝임 선 1.5 (2026-11-12) */
+.as-chat-fab svg { width: 20px; height: 20px; fill: none; stroke: var(--as-point-icon); stroke-width: 1.5; stroke-linejoin: round; }   /* 반짝임 선 1.5 */
 .as-chat { position: fixed; right: 20px; bottom: 20px; z-index: 150; width: 400px; height: min(680px, calc(100vh - 40px)); display: flex; flex-direction: column;
   background: var(--bg, #fff); border: 1px solid var(--border-strong, #E2E8F0); border-radius: 16px; box-shadow: 0 16px 48px rgba(15, 23, 42, .22);
   font-family: var(--sans); color: var(--ink, #0F172A); overflow: hidden; }
-/* 머리 닫기 = 검색 창과 같은 테두리 네모 32 (.as-x) — 모든 닫기 통일 (2026-11-14) */
+/* 머리 닫기 = 검색 창과 같은 테두리 네모 32 (.as-x) — 모든 닫기 통일 */
 .as-chat > header { display: flex; align-items: center; justify-content: space-between; padding: 10px 12px 10px 16px; border-bottom: 1px solid var(--border, #F0F0F0); font-size: 16px; }
-/* 머리 제목 = 로고 그림(22 × 20, 313:286) + `AlphaScope`(로고 글꼴 Noto Sans KR 900 · 18) + `에 물어보기`(16 보통) (2026-11-12) */
+/* 머리 제목 = 로고 그림(22 × 20, 313:286) + `AlphaScope`(로고 글꼴 Noto Sans KR 900 · 18) + `에 물어보기`(16 보통) */
 .as-chat-title { display: inline-flex; align-items: center; gap: 6px; font-weight: 400; font-size: 16px; line-height: 24px; color: #111; }
 .as-chat-logo { width: 22px; height: 20px; flex: none; display: block; }
 .as-chat-word { font-family: 'Noto Sans KR', sans-serif; font-weight: 900; font-size: 18px; letter-spacing: -0.2px; color: #000; margin-right: 1px; }
@@ -2208,17 +2208,17 @@ html.as-lock, html.as-lock body { overflow: hidden; }
 .as-bot { align-self: stretch; }
 .as-bot > p { background: var(--surface, #fff); border: 1px solid var(--border-strong, #E2E8F0); border-radius: 14px 14px 14px 4px; padding: 10px 12px; }
 .as-bot .as-card { margin-bottom: 0; padding: 12px 14px; }
-.as-bot .as-card header { margin-bottom: 16px; padding-bottom: 12px; border-bottom: 1px solid #E2E8F0; }   /* 종목 이름 아래 구분선 — 이름 ~ 선 12 · 선 ~ 첫 구획 16 (2026-11-12: 옛 여백 20 → 구분선 추가) */
+.as-bot .as-card header { margin-bottom: 16px; padding-bottom: 12px; border-bottom: 1px solid #E2E8F0; }   /* 종목 이름 아래 구분선 — 이름 ~ 선 12 · 선 ~ 첫 구획 16 */
 .as-bot .as-card h3 { font-size: 16px; }
 .as-bot .as-grid b { font-size: 13px; }
-/* 종목 페이지 버튼 = 질문하기 안에서는 낮게 · 한 단계 작게: 안쪽 위아래 11 → 7(높이 48 → 38) · 글자 16/24 → 15/22 (2026-11-12) */
-.as-bot .as-go { padding: 7px 12px; font-size: 15px; line-height: 22px; font-weight: 600; }   /* 굵기 700 → 600 (2026-11-12) */
-.as-bot .as-today { margin-top: 25px; }   /* `오늘 주가` 위 여유 +15 — 위 칸 끝 ~ 구분선 10 → 25 (2026-11-12) */
-.as-bot .as-go-note { margin-top: 22px; margin-bottom: 4px; }   /* 종목 페이지 버튼 아래 +10 (12 → 22, 2026-11-12) */   /* 버튼 ~ 안내 8 → 12, 안내 ~ 카드 아래 12 → 16 (2026-11-12: "딱 붙어있다") */
+/* 종목 페이지 버튼 = 질문하기 안에서는 낮게 · 한 단계 작게: 안쪽 위아래 11 → 7(높이 48 → 38) · 글자 16/24 → 15/22 */
+.as-bot .as-go { padding: 7px 12px; font-size: 15px; line-height: 22px; font-weight: 600; }   /* 굵기 700 → 600 */
+.as-bot .as-today { margin-top: 25px; }   /* `오늘 주가` 위 여유 +15 — 위 칸 끝 ~ 구분선 10 → 25 */
+.as-bot .as-go-note { margin-top: 22px; margin-bottom: 4px; }   /* 종목 페이지 버튼 아래 +10 */   /* 버튼 ~ 안내 8 → 12, 안내 ~ 카드 아래 12 → 16 */
 .as-bot .as-related { margin-top: 8px; background: var(--surface, #fff); border-radius: 12px; padding: 10px 12px; }
-.as-chat form { display: flex; gap: 8px; padding: 10px 12px 20px; border-top: 1px solid var(--border, #F0F0F0); }   /* 보내기 줄 ~ 아래 안내 20 (2026-11-12) */
+.as-chat form { display: flex; gap: 8px; padding: 10px 12px 20px; border-top: 1px solid var(--border, #F0F0F0); }   /* 보내기 줄 ~ 아래 안내 20 */
 .as-chat input { flex: 1; min-width: 0; border: 1px solid transparent; border-radius: 999px; padding: 9px 14px; font: inherit; font-size: 15px; outline: none;
-  background: linear-gradient(#fff, #fff) padding-box, var(--as-point-edge) border-box; }   /* 입력칸 테두리 = 포인트 그라데이션 1px (2026-11-12) */
+  background: linear-gradient(#fff, #fff) padding-box, var(--as-point-edge) border-box; }   /* 입력칸 테두리 = 포인트 그라데이션 1px */
 .as-chat input:focus { box-shadow: 0 0 0 3px rgba(3, 105, 161, .14); }
 .as-chat form button { border: 1px solid var(--as-point-line); border-radius: 999px; background: var(--as-point); color: var(--as-point-ink); padding: 0 16px; font: inherit; font-size: 14px; font-weight: 700; cursor: pointer; }
 .as-chat footer { padding: 0 12px 10px; font-size: 12px; color: #94A3B8; text-align: center; }
@@ -2228,13 +2228,13 @@ html.as-lock, html.as-lock body { overflow: hidden; }
   .as-search-form input { font-size: 17px; }
   .as-grid { grid-template-columns: repeat(3, 1fr); }
   .as-chat { inset: 0; width: auto; height: auto; border-radius: 0; border: 0; }
-  /* 폰: 입력칸 16 — 아이폰은 16 보다 작은 입력칸을 누르면 화면을 확대해서 창 오른쪽(보내기 버튼)이 밖으로 밀렸다 (2026-11-15: "질문하기를 누르면 보내기 버튼이 화면 밖으로").
+  /* 폰: 입력칸 16 — 아이폰은 16 보다 작은 입력칸을 누르면 화면을 확대해서 창 오른쪽(보내기 버튼)이 밖으로 밀렸다.
      높이는 search.js 가 키보드 위 보이는 높이(visualViewport)에 맞춘다 */
   .as-chat input { font-size: 16px; }
   .as-chat-fab { right: 16px; bottom: 16px; padding: 11px 15px; }
 }
 
-/* 검색어 미리보기 (2026-11-16: 한 글자부터) — 맞는 종목 전부, 칸 안에서 스크롤 · 이름 굵게 · 오른쪽 시장 · 티커 */
+/* 검색어 미리보기 — 맞는 종목 전부, 칸 안에서 스크롤 · 이름 굵게 · 오른쪽 시장 · 티커 */
 .as-suggest { list-style: none; margin: 8px 0 0; padding: 4px 0; max-height: 320px; overflow-y: auto; border: 1px solid #E2E8F0; border-radius: 10px;
   background: var(--bg, #fff); box-shadow: 0 6px 20px rgba(15, 23, 42, .10); -webkit-overflow-scrolling: touch; }
 .as-suggest[hidden] { display: none; }

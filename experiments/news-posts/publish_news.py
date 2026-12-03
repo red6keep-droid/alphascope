@@ -37,7 +37,7 @@ sys.path.insert(0, os.path.join(BASE, "..", "market-commentary"))
 import news_render as NR  # noqa: E402
 sys.path.insert(0, os.path.join(BASE, "..", "news_images"))
 import dir_check as DC  # noqa: E402   방향 검사(기록만, 11-30) — 수집기 방향 칸을 Groq GPT-OSS 20B 에 한 번 더 묻는다. 글을 막지 않는다
-import photo_pick as PP  # noqa: E402   자료 사진(운영지침 4-6, 11-29 사용자 목업 확정) — 사진 목록 photo_index.json · 사진 = photo.newfact.app
+import photo_pick as PP  # noqa: E402   자료 사진 — 사진 목록 photo_index.json · 사진 = photo.newfact.app
 
 KST = datetime.timezone(datetime.timedelta(hours=9))
 OUT = os.path.join(BASE, "output", "publish")
