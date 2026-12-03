@@ -1368,6 +1368,24 @@ body{{padding-bottom:calc({BAR_H + BAR_PAD}px + env(safe-area-inset-bottom)) !im
 </script>"""
 
 
+_KEY = {"mt": 0, "v": ""}
+
+
+def fill_key(page):
+    """목업 파일의 키 자리표시(__NF_FIREBASE_KEY__ · 옛 MOCK-API-KEY)를 테마 index.html 의 Firebase 웹 키로 — 파일에는 키를 두지 않는다 (12-03)."""
+    if "__NF_FIREBASE_KEY__" not in page and "MOCK-API-KEY" not in page:
+        return page
+    theme = os.path.join(ROOT, "index.html")
+    try:
+        mt = os.path.getmtime(theme)
+        if mt != _KEY["mt"]:
+            m = re.search(r"AIza[0-9A-Za-z_\-]{35}", open(theme, encoding="utf-8").read())
+            _KEY.update(mt=mt, v=m.group(0) if m else "")
+    except OSError:
+        return page
+    return page.replace("__NF_FIREBASE_KEY__", _KEY["v"]).replace("MOCK-API-KEY", _KEY["v"]) if _KEY["v"] else page
+
+
 class Handler(SimpleHTTPRequestHandler):
     def __init__(self, *a, **kw):
         super().__init__(*a, directory=BASE, **kw)
@@ -1426,6 +1444,7 @@ class Handler(SimpleHTTPRequestHandler):
         if len(seg) == 3 and fp.endswith(".html") and os.path.isfile(fp):
             with open(fp, encoding="utf-8", errors="replace") as fh:
                 page = fh.read()
+            page = fill_key(page)
             if journey:
                 page = fresh_theme(page)
             if "AS Num" not in page:   # 옛 · 단독 목업도 숫자 = Inter

@@ -978,6 +978,8 @@ def write_mock(body, path, title):
             '<body class="item-view no-dashboard"><main class="main-content"><div class="post-shell"><article class="post-outer-container"><div class="post">'
             f'<h3 class="post-title">{esc(title)}</h3><div class="post-body entry-content">{body}</div>{share}</div></article>{nav}</div></main>'
             f'<script>{js.group(1)}</script></body></html>')
+    # 테마의 Firebase 웹 키는 목업 파일에 넣지 않는다(공개 저장소 커밋 검사 제11조) — 목업 서버가 보낼 때 index.html 의 값으로 다시 끼운다 (12-03)
+    page = re.sub(r"AIza[0-9A-Za-z_\-]{35}", "__NF_FIREBASE_KEY__", page)
     with open(path, "w", encoding="utf-8") as f:
         f.write(page)
     return path

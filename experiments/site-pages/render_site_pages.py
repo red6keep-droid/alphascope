@@ -659,10 +659,10 @@ def main():
 
 def mask_mock(path):
     """목업은 공개 저장소에 올라가므로 이메일 · API 키를 가린다(커밋 검사 제11조) — 발행 본문(*_page.html)은 실제 값 그대로.
-    이메일은 @ 를 전각 ＠ 로 바꿔 화면은 거의 같게, 테마의 Firebase 키는 자리표시로(목업에선 로그인이 안 됨)."""
+    이메일은 @ 를 전각 ＠ 로 바꿔 화면은 거의 같게, 테마의 Firebase 키는 자리표시로(목업 서버가 보낼 때 실제 값으로 끼움)."""
     import re
     s = open(path, encoding="utf-8").read()
-    t = re.sub(r"AIza[0-9A-Za-z_\-]{35}", "MOCK-API-KEY", s)
+    t = re.sub(r"AIza[0-9A-Za-z_\-]{35}", "__NF_FIREBASE_KEY__", s)   # 목업 서버가 보낼 때 실제 값으로 끼운다
     t = re.sub(r"([A-Za-z0-9._%+\-]+)@([A-Za-z0-9.\-]+\.[A-Za-z]{2,})", r"\1＠\2", t)
     if t != s:
         open(path, "w", encoding="utf-8").write(t)
