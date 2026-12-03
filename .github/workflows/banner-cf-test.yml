@@ -3,7 +3,8 @@ name: Banner Workers AI Test
 # 시황 배너 시험 (2026-11-17) — Cloudflare Workers AI 로 그려 artifact 로만 남긴다.
 # 블로그 · gh-pages · 상태 브랜치에 쓰지 않는다. 수동 실행만(스케줄 없음).
 #   mode=compare : 목업 6장면을 모델별로 (banner_cf.py) — 모델당 6장, 최대 3모델
-#   mode=scene   : 전장 이야기 장면 시험(experiments/war-map/scene_test.py) — 캐릭터 참고 그림 + FLUX.2, klein-4b 한 장 약 75 뉴런 · klein-9b 약 1,500
+#   mode=scene   : 전장 이야기 장면 시험(experiments/war-map/scene_test.py) — 캐릭터 참고 그림 + FLUX.2, klein-4b 한 장 약 75 뉴런 · klein-9b 약 1,400 · dev 약 4,500
+#                  v6(12-03) = 사용자 바탕 그림(cells/src/base_*.png)을 디테일만 고치는 검증
 #   mode=banner  : 운영 모듈(banner.py)로 그날 묶음 파일 배너 1장 (Lucid Origin → FLUX schnell → HF → 기본 배너)
 # 필요한 비밀 값: OPS_CF_ACCOUNT_ID(있음) · CF_AI_TOKEN(Workers AI 권한만) · HF_TOKEN(있음, 예비).
 # 한도: Workers AI 하루 1만 뉴런.
@@ -22,10 +23,15 @@ on:
         required: false
         default: 'flux-1-schnell,lucid-origin'
       scene_set:
-        description: '(scene) v5 = 전장 장면 넷 · v5c = 전장 klein-9b 한 장 · v4b · v4a · v4c · v3 · v2 · v1'
+        description: '(scene) v6 = 바탕 고치기 klein-4b 24장 · v6-9b · v6-dev = scene_only 번호만 · v5 = 전장 장면 넷 · v5c · v4b · v4a · v4c · v3 · v2 · v1'
         type: choice
-        options: [v5, v5c, v4b, v4a, v4c, v3, v2, v1]
-        default: v5
+        options: [v6, v6-9b, v6-dev, v5, v5c, v4b, v4a, v4c, v3, v2, v1]
+        default: v6
+      scene_only:
+        description: '(scene, v6) 번호만 (쉼표, 예: U3,M4) — v6-9b · v6-dev 는 하나 · 둘'
+        type: string
+        required: false
+        default: ''
       scene_models:
         description: '(scene, v1) 모델 (쉼표): klein-4b, klein-9b, dev'
         type: string
@@ -83,8 +89,11 @@ jobs:
           CF_AI_TOKEN: ${{ secrets.CF_AI_TOKEN }}
           MODELS: ${{ inputs.scene_models }}
           SET: ${{ inputs.scene_set }}
+          ONLY: ${{ inputs.scene_only }}
         run: |
-          if [ "$SET" != "v1" ]; then python experiments/war-map/scene_test.py --set "$SET" --seeds 3
+          case "$ONLY" in *[!A-Za-z0-9,]*) echo "번호가 이상합니다"; exit 1;; esac
+          if [ "${SET#v6}" != "$SET" ]; then python experiments/war-map/scene_test.py --set "$SET" --only "$ONLY"
+          elif [ "$SET" != "v1" ]; then python experiments/war-map/scene_test.py --set "$SET" --seeds 3
           else python experiments/war-map/scene_test.py --models "$MODELS" --seeds 2; fi
       - name: Upload scenes
         if: always() && inputs.mode == 'scene'

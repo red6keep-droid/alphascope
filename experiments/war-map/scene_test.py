@@ -165,6 +165,61 @@ def v4_jobs(which):
             for key, chars, sty, text in rows]
 
 
+# 6차 시험(12-03 사용자): 사용자가 좋은 모델로 뽑은 바탕 그림(cells/src/base_*.png)을 디테일만 고친다.
+# 지시 12개(바탕 셋 × 강도 넷) × 첨부 두 방식(A = 바탕만 · B = 바탕 + 캐릭터 기준 그림). 문서 = 비공개 전장-첨부-그림-프롬프트.md 4절.
+LOOK = {
+    "up": "the orange flame-haired character with round yellow glasses and a brown belt",
+    "down": "the blue character with big floppy ears, a blue neckerchief and a small brown backpack",
+    "mid": "the round yellow chick with a green cap and an orange feather tuft",
+}
+V6 = [   # (번호, 바탕, 주인공, 강도, 더하는 캐릭터, 바꿀 것)
+    ("U1", "up", "up", 1, None, "turn the midday light into sunset: the sky glows from orange to purple, the sun is low and long shadows lie across the grass"),
+    ("U2", "up", "up", 2, None, "replace the red flag stuck in the ground with one plain wooden crate standing in the same spot, so there is no flag anymore"),
+    ("U3", "up", "up", 3, None, "the character raises both arms high above its head and cheers with its mouth wide open, still standing on its two feet"),
+    ("U4", "up", "up", 4, "down", "add {who}, small in the distance on the right, walking up the hill from below"),
+    ("D1", "down", "down", 1, None, "make it rain: steady rain streaks, puddles on the trench floor and a darker grey sky"),
+    ("D2", "down", "down", 2, None, "replace the unlit lantern on top of the sandbags with one steaming mug in the same spot, so there is no lantern anymore"),
+    ("D3", "down", "down", 3, None, "the character steps away from the wall and stretches both arms up over its head, eyes open and smiling, standing on its two feet"),
+    ("D4", "down", "down", 4, None, "move the scene from the trench to a windy riverbank in front of a broken wooden bridge, with reeds bending in the wind"),
+    ("M1", "mid", "mid", 1, None, "make it late night: stars and a dark sky through the open tent flap, and one lit candle on the table casting warm light on the map"),
+    ("M2", "mid", "mid", 2, None, "place exactly three small red pin flags on the map"),
+    ("M3", "mid", "mid", 3, None, "the chick raises its right wing to point at one spot on the map and tilts its head; it has wings, not hands, and stands on its two orange feet"),
+    ("M4", "mid", "mid", 4, "up", "add {who}, stepping into the tent through the open flap on the right"),
+]
+V6_STYLE = ("Keep the soft 2D watercolor and gouache storybook painting style of image 0: flat brushed color areas, "
+            "no black outlines, no 3D gloss. No text, no letters, no numbers.")
+
+
+def v6_jobs(only=None):
+    """(이름, 첨부 파일들, 프롬프트) — A · B 두 방식. only = 번호 목록(올려 시험할 것만)."""
+    jobs = []
+    for key, base, hero, lv, extra_char, change in V6:
+        if only and key not in only:
+            continue
+        for mode in ("A", "B"):
+            files = [f"src/base_{base}.png"]
+            who = LOOK.get(extra_char or "", "")
+            if mode == "B":
+                files.append(f"src/ref_{hero}.png")
+                if extra_char:
+                    files.append(f"src/ref_{extra_char}.png")
+                    who += " from image 2"
+            text = change.format(who=who)
+            if lv <= 2:
+                head = "Keep image 0 exactly as it is and change only one thing: "
+                keep = " Everything else stays the same: the character's look, pose, position and size, and the composition."
+            elif lv == 3:
+                head = "Keep image 0 as it is and change only the character's pose and expression: "
+                keep = " The character's look, position and size, the background and the composition stay the same."
+            else:
+                head = "Use image 0 as the base and change only this: "
+                keep = (" Keep " + LOOK[hero] + " exactly as in image 0: same look, pose, position and size.")
+            if mode == "B":
+                keep += f" Image 1 shows exactly how {LOOK[hero]} looks; keep the character matching image 1."
+            jobs.append((f"{key}{mode}", files, head + text + "." + keep + " " + V6_STYLE))
+    return jobs
+
+
 def ref_bytes(name):
     im = Image.open(os.path.join(CELLS, name)).convert("RGBA")
     im = im.crop(im.getbbox())
@@ -196,12 +251,35 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--models", default="klein-4b,klein-9b")
     ap.add_argument("--seeds", type=int, default=2)
-    ap.add_argument("--set", default="v1", choices=["v1", "v2", "v3", "v4a", "v4b", "v4c", "v5", "v5c"])
+    ap.add_argument("--set", default="v1", choices=["v1", "v2", "v3", "v4a", "v4b", "v4c", "v5", "v5c", "v6", "v6-9b", "v6-dev"])
+    ap.add_argument("--only", default="", help="(v6) 번호만, 쉼표 — 예: U3,M4")
     a = ap.parse_args()
     account, token = os.environ.get("CF_ACCOUNT_ID", "").strip(), os.environ.get("CF_AI_TOKEN", "").strip()
     if not account or not token:
         sys.exit("CF_ACCOUNT_ID · CF_AI_TOKEN 이 없습니다 (GitHub Secrets).")
     log = []
+    if a.set.startswith("v6"):   # 6차: 바탕 고치기 — v6 = klein-4b 24장(약 2,000) · v6-9b · v6-dev = --only 번호만(A · B 두 장씩)
+        name = {"v6": "klein-4b", "v6-9b": "klein-9b", "v6-dev": "dev"}[a.set]
+        model_id, extra, _ = MODELS[name]
+        only = [k.strip().upper() for k in a.only.split(",") if k.strip()]
+        if a.set != "v6" and not (1 <= len(only) <= 2):
+            sys.exit("v6-9b · v6-dev 는 --only 로 번호 하나 · 둘만 (한 장 1,400 ~ 4,500 뉴런)")
+        out = os.path.join(OUT, a.set)
+        os.makedirs(out, exist_ok=True)
+        for key, files, text in v6_jobs(only or None):
+            refs = [ref_bytes(n) for n in files]
+            t = time.time()
+            row = {"set": a.set, "scene": key, "refs": files}
+            try:
+                raw = run(model_id, extra, text, 1, refs, account, token)
+                Image.open(io.BytesIO(raw)).convert("RGB").save(os.path.join(out, f"{key}.webp"), quality=88)
+                row.update(ok=True, sec=round(time.time() - t, 1))
+            except Exception as e:
+                row.update(ok=False, err=str(e)[:300], sec=round(time.time() - t, 1))
+            print(json.dumps(row, ensure_ascii=False))
+            log.append(row)
+        json.dump(log, open(os.path.join(out, "log.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+        return
     if a.set != "v1":   # v2 · v3 = klein-4b 장면 넷 × 씨앗 셋(약 900) · v4a · v4b = 넷 × 둘(약 600) · v4c = klein-9b 한 장(약 1,500)
         model_id, extra, _ = MODELS["klein-9b" if a.set in ("v4c", "v5c") else "klein-4b"]
         if a.set[:2] in ("v4", "v5"):
