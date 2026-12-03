@@ -1879,8 +1879,11 @@ html.as-lock, html.as-lock body { overflow: hidden; }
 .as-more:hover { text-decoration: underline; }
 .as-notice { background: #FFF7ED; border: 1px solid #FED7AA; border-radius: 10px; padding: 12px 14px; margin-bottom: 12px; font-size: 15px; line-height: 24px; }
 .as-empty { background: var(--surface-sub, #F8FAFC); border-radius: 10px; padding: 14px; font-size: 15px; line-height: 26px; margin-bottom: 12px; }
-.as-fail { display: flex; gap: 12px; align-items: flex-start; }   /* 못 찾음 = 실패 안내 → 찡그린 하락이(알림창 실수와 같은 그림, 12-03) */
+/* 못 찾음 = 실패 안내 → 찡그린 하락이(알림창 실수와 같은 그림) + 굵은 제목 한 묶음 가운데, 풀이는 그 아래 카드 폭 꽉 (12-03) */
+.as-fail-head { display: flex; align-items: center; justify-content: center; gap: 8px; }
+.as-fail-head strong { font-size: 16px; line-height: 24px; font-weight: 700; color: #111; word-break: keep-all; }
 .as-fail-img { flex: none; display: block; width: 56px; height: 56px; }
+.as-fail-text { margin: 10px 0 0; }
 .as-basis { display: flex; gap: 6px; margin: 8px 0 0; color: #6B7280; font-size: 13px; line-height: 21px; }
 .as-basis span { flex: none; }
 .as-related { margin-top: 22px; }

@@ -10,6 +10,7 @@
 대상 찾기는 넷 다 한 칸(지수 · 업종 · 종목을 한 번에 찾음 — `무엇을 전망` 단계 없음). 재료 = materials.json(build_materials.py), 과거 기록 = rates.json.
 """
 import json
+import re
 import os
 import sys
 
@@ -533,10 +534,10 @@ def my_face(g):
     return f if os.path.exists(os.path.join(M.HERE, "output", f)) else f"grade/cast_{g + 1}.webp"
 
 
-def tri_txt(v, px=12):
-    """▲ 5.6% — 증감 색, 삼각형 = 숫자 높이 80%(dk.tri_px)."""
+def tri_txt(v, px=12, dec=1, unit="%"):
+    """▲ 5.6% — 증감 색, 삼각형 = 숫자 높이 80%(dk.tri_px). 금리 차이 = dec 2 · unit %p."""
     col = dk_UP if v > 0 else dk_DN
-    return f'<span style="color:{col};font-weight:700;white-space:nowrap;"><span style="font-size:{M.dk.tri_px(px)}px;">{"▲" if v > 0 else "▼"}</span>{abs(v):.1f}%</span>'
+    return f'<span style="color:{col};font-weight:700;white-space:nowrap;"><span style="font-size:{M.dk.tri_px(px)}px;">{"▲" if v > 0 else "▼"}</span>{abs(v):.{dec}f}{unit}</span>'
 
 
 dk_UP, dk_DN = "#D93025", "#1A73E8"
@@ -552,11 +553,12 @@ def why_line(w):
     for i, (d, _, yr) in enumerate(s):   # 달 이름 = 달이 바뀌는 자리 `26.07` · 끝 30거래일 안은 뺌(가이드라인 9절)
         mo = int(d.split(".")[0])
         labels.append(f"{yr % 100}.{mo:02d}" if i and mo != int(s[i - 1][0].split(".")[0]) and i < n - 30 else "")
-    pk = max(range(n), key=lambda i: vals[i])
-    labels = [lb if abs(i - pk) > 15 else "" for i, lb in enumerate(labels)]   # 가장 높았던 날 이름(26.10.06)과 겹치는 달 이름은 뺌
+    lo_mark = w.get("mark") == "min"   # 짚는 점 = 가장 높았던 날(기본) · 가장 낮았던 날(환율처럼 지금이 바닥 쪽일 때) — 12-03 밤 근거 넓힘
+    pk = (min if lo_mark else max)(range(n), key=lambda i: vals[i])
+    labels = [lb if abs(i - pk) > 25 else "" for i, lb in enumerate(labels)]   # 짚는 날 이름(26.10.06)과 겹치는 달 이름은 뺌(15 → 25: 환율 26.10 · 26.10.27 붙음)
     now, top = vals[-1], vals[pk]
     fmt = lambda v: f"{v:,.2f}"   # noqa: E731
-    html_ = dk.trend_card("", labels, [("S&P 500 최근 1년", vals, dk.CHART_MAIN, "solid")], fmt, bare=True, scroll_px=760)
+    html_ = dk.trend_card("", labels, [(w.get("name", "S&P 500 최근 1년"), vals, dk.CHART_MAIN, "solid")], fmt, bare=True, scroll_px=760)
     # 덧그림 — trend_card 촘촘한 선과 같은 자리 셈(위 14 · 아래 6 · 높이 TREND_H · 가로 = i ÷ (n − 1) %)
     ticks = dk._trend_ticks(min(vals), max(vals))
     H, t0, t1 = dk.TREND_H, ticks[0], ticks[-1]
@@ -578,13 +580,20 @@ def why_line(w):
     html_ = html_[:k] + f'<span style="position:absolute;left:{px:.2f}%;top:0;transform:translateX(-50%);white-space:nowrap;font-size:12px;line-height:20px;color:#111;">{s[pk][2] % 100}.{int(m):02d}.{int(d):02d}</span>' + html_[k:]
     html_ = html_.replace("white-space:nowrap;font-size:14px;line-height:20px;color:#6B7280;", "white-space:nowrap;font-size:12px;line-height:20px;color:#6B7280;")   # 달 이름(14) = 가장 높았던 날(12)과 같게 — 작은 쪽 기준(12-03 사용자)
     # ④ 끝 값 = 가장 높았던 때보다 내렸으니 파랑 + 아래 줄에 증감(가장 높았던 때 대비)
-    chg = (now / top - 1) * 100
+    pp = w.get("chg") == "pp"   # 금리 = %p 차이(퍼센트의 퍼센트를 쓰지 않음)
+    chg = (now - top) if pp else (now / top - 1) * 100
     col = dk_DN if chg < 0 else dk_UP
+    tt = lambda px=12: tri_txt(chg, px, 2, "%p") if pp else tri_txt(chg, px)   # noqa: E731
     old = f'color:#111;">{fmt(now)}</span>'
     assert old in html_, "끝 값 글자를 못 찾음"
-    html_ = html_.replace(old, f'color:{col};">{fmt(now)}<span style="display:block;font-size:12px;line-height:16px;">{tri_txt(chg)}</span></span>')
+    html_ = html_.replace(old, f'color:{col};">{fmt(now)}<span style="display:block;font-size:12px;line-height:16px;">{tt()}</span></span>')
+    extra = int(dk.text_px(re.sub(r"<[^>]+>", "", tt()), 12) - dk.text_px(fmt(now), 13)) + 2   # 아래 증감 줄이 끝 값보다 넓으면(▼0.24%p) 그만큼 오른쪽 칸을 넓혀 세로축에 잘리지 않게
+    if extra > 0:
+        html_ = re.sub(r"(width:760px;padding-right:)([\d.]+)px", lambda mm: f"{mm.group(1)}{round(float(mm.group(2))) + extra}px", html_, count=1)   # 틀 값이 소수(59.14)라 받아서 정수로
     m, d = s[pk][0].split(".")
-    lead = f'가장 높았던 {int(m)}월 {int(d)}일 {fmt(top)}보다 오늘 기준 {tri_txt((now / top - 1) * 100, 15)} 하락한 {fmt(now)}입니다.'
+    u = {"min": "낮았던"}.get(w.get("mark"), "높았던")
+    un = w.get("unit", "")   # 문장 속 값 단위(원 · %) — 그래프 숫자는 범례 이름의 (원) · (%)로
+    lead = f'가장 {u} {int(m)}월 {int(d)}일 {fmt(top)}{un}보다 오늘 기준 {tt(15)} {"상승" if chg > 0 else "하락"}한 {fmt(now)}{un}입니다.'
     return html_, lead
 
 
@@ -648,40 +657,50 @@ def types_page():
         if w["kind"] == "news":   # 핫이슈 페이지 얼마나 화제인가? 그래프와 같은 모양(mock_issue_watch.news_chart)
             w["html"] = why_news(w)
             del w["days"]
-    # (유형, 이름, 상태, 쓰는 근거, 보여 주는 것, 카드: 위 작은 줄 · 굵은 줄 · 아래 줄 · 풀이 키)
+    # (유형, 이름, 상태, 쓰는 근거, 보여 주는 것, 카드 목록) — 카드 = (쪽 up · dn, 위 작은 줄, 굵은 줄, 아래 줄, 풀이 키, 처음부터 펼침)
+    # 12-03 밤 사용자: 시장 근거 넓힘 — A 에 환율 · 미국 10년 금리 · 공포 지수(접어 둠), 새 유형 F 기사 풀이(시장 뉴스 줄)
     T = [("A", "선 그래프 + 문장", "확정",
-          "큰 흐름(S&P 500 · 나스닥 · 코스피 · 코스닥) · 투자자 예탁금(한국)",
+          "큰 흐름(S&P 500 · 나스닥 · 코스피 · 코스닥) · 투자자 예탁금(한국) · <b>새 후보</b> 원/달러 환율 · 미국 10년 국채 금리 · 공포 지수(VIX)",
           "1년 동안 움직인 길에서 지금이 어디쯤인지",
-          ("큰 흐름 (12.01)", "S&P 500이 아직 더 내릴 것 같습니다", "가장 높았던 때(10.06)보다 5% 아래", "가장 높았던 때(10.06)보다 5% 아래")),
+          [("dn", "큰 흐름 (12.01)", "S&P 500이 아직 더 내릴 것 같습니다", "가장 높았던 때(10.06)보다 5% 아래", "가장 높았던 때(10.06)보다 5% 아래", True),
+           ("dn", "원/달러 환율 (12.03) · 새 후보", "원/달러 환율 움직임이 코스피에 나쁜 쪽으로 이어질 것 같습니다", "1,326원 · 최근 1년 중 가장 낮은 쪽", "1,326원 · 최근 1년 중 가장 낮은 쪽", False),
+           ("dn", "미국 10년 국채 금리 (12.02) · 새 후보", "미국 금리 움직임이 시장에 나쁜 쪽으로 이어질 것 같습니다", "5.07% · 최근 1년 중 높은 쪽", "5.07% · 최근 1년 중 높은 쪽", False),
+           ("dn", "공포 지수 (12.02) · 새 후보", "시장의 불안이 다시 커질 것 같습니다", "18.75 · 1주 전 28.29에서 내려옴", "18.75 · 1주 전 28.29에서 내려옴", False)]),
          ("B", "단계 판정표", "새 견본",
           "한국 증시 흐름 (시장 충격 줄이 나오면 같은 모양)",
           "몇 단계로 나누는지, 그중 지금은 어느 단계인지",
-          ("", "한국 증시 전체가 조정을 받고 있습니다", "(12.02) 데이터 기준", "한국 증시 전체가 조정을 받고 있습니다")),
+          [("dn", "", "한국 증시 전체가 조정을 받고 있습니다", "(12.02) 데이터 기준", "한국 증시 전체가 조정을 받고 있습니다", True)]),
          ("C", "기간별 막대", "새 견본",
           "외국인 n달째 사고팖(한국)",
           "달마다 쌓인 숫자 — ‘몇 달째’가 어디서 시작됐는지",
-          ("", "외국인이 6달째 한국 주식을 팔고 있습니다", "(12.02) 데이터 기준", "외국인이 6달째 한국 주식을 팔고 있습니다")),
+          [("dn", "", "외국인이 6달째 한국 주식을 팔고 있습니다", "(12.02) 데이터 기준", "외국인이 6달째 한국 주식을 팔고 있습니다", True)]),
          ("D", "평소와 견주기", "새 견본",
           "이슈 셋(관세 · 반도체 수출 규제 · 이란)",
           "날마다 기사 수와 평소 선 — 핫이슈 페이지 그래프와 같은 모양",
-          ("관세 이슈 (12.02)", "관세 이슈가 다시 커질 것 같습니다", "지금 조용함 · 최근 이틀 뉴스 55건(평소 37건)", "지금 조용함 · 최근 이틀 뉴스 55건(평소 37건)")),
+          [("dn", "관세 이슈 (12.02)", "관세 이슈가 다시 커질 것 같습니다", "지금 조용함 · 최근 이틀 뉴스 55건(평소 37건)", "지금 조용함 · 최근 이틀 뉴스 55건(평소 37건)", True)]),
          ("E", "일정 설명", "확정",
           "일정 넷(미국 고용 · 금리 결정 · 물가 발표 · 국내 옵션 만기)",
           "언제 무엇이 나오는지, 시장이 그 숫자를 어떻게 읽는지",
-          ("일정", "12월 4일 미국 고용 발표가 시장에 나쁜 쪽으로 나올 것 같습니다", "", "12월 4일 미국 고용 발표"))]
+          [("dn", "일정", "12월 4일 미국 고용 발표가 시장에 나쁜 쪽으로 나올 것 같습니다", "", "12월 4일 미국 고용 발표", True)]),
+         ("F", "기사 풀이", "새 유형",
+          "시장 뉴스(시장 전체 일 — 수출 · 물가 · 금리 · 통화 · 정부 정책, 언론사 2곳 이상)",
+          "무슨 일인지 한 문장, 기사들이 같게 쓴 숫자, 몇 곳이 다뤘는지",
+          [("up", "시장 뉴스 (12.02)", "11월 수출 역대 최대 소식이 시장에 좋은 쪽으로 이어질 것 같습니다", "11월 수출 역대 최대 반도체 비중 과반 · 언론사 7곳", "11월 수출 역대 최대 반도체 비중 과반 · 언론사 7곳", True)])]
     toc = "".join(f'<p><b>{k}</b> · {nm} — {use}</p>' for k, nm, _, use, *_ in T)
     body = (TYPES_CSS + '<div class="mf-w mfx">'
-            '<p class="mfx-ty-d">시장 전망(지수)을 쓸 때 고를 수 있는 근거는 여섯 종류이고, 펼쳤을 때 풀어 보여 주는 모양은 다섯 가지입니다. 유형마다 견본 하나씩 — 카드 오른쪽 ⌄ 로 접고 펼칩니다.</p>'
+            '<p class="mfx-ty-d">시장 전망(지수)을 쓸 때 고를 수 있는 근거와, 펼쳤을 때 풀어 보여 주는 모양 여섯 가지입니다. 유형마다 견본 하나씩 — 카드 오른쪽 ⌄ 로 접고 펼칩니다. `새 후보` 카드는 접어 두었습니다.</p>'
             f'<div class="mfx-ty-toc">{toc}</div>')
-    for k, nm, st, use, what, (top, key, sub, wk) in T:
+    for k, nm, st, use, what, cards in T:
         body += (f'<section class="mfx-ty"><h3>{k} · {nm}<span class="mfx-ty-st{" is-ok" if st == "확정" else ""}">{st}</span></h3>'
                  f'<p class="mfx-ty-d"><b>쓰는 근거</b> · {use}</p><p class="mfx-ty-d"><b>보여 주는 것</b> · {what}</p>'
-                 '<p class="mfx-ty-cap">목록 카드 → 펼친 모양</p><div class="mfx-cards">'
-                 f'<button type="button" class="mfx-c is-dn has-go is-open" aria-pressed="false">'
-                 + (f'<span class="mfx-c-n">{top}</span>' if top else "")
-                 + f'<span class="mfx-c-t">{key}</span>' + (f'<span class="mfx-c-s">{sub}</span>' if sub else "")
-                 + f'<span class="mfx-go is-fold" role="button" tabindex="0" aria-label="근거 자세히" aria-expanded="true"></span></button>'
-                 f'<div class="mfx-more" data-why="{wk}"></div></div></section>')
+                 '<p class="mfx-ty-cap">목록 카드 → 펼친 모양</p><div class="mfx-cards">')
+        for side, top, key, sub, wk, op in cards:
+            body += (f'<button type="button" class="mfx-c is-{side} has-go{" is-open" if op else ""}" aria-pressed="false">'
+                     + (f'<span class="mfx-c-n">{top}</span>' if top else "")
+                     + f'<span class="mfx-c-t">{key}</span>' + (f'<span class="mfx-c-s">{sub}</span>' if sub else "")
+                     + f'<span class="mfx-go is-fold" role="button" tabindex="0" aria-label="근거 자세히" aria-expanded="{"true" if op else "false"}"></span></button>'
+                     f'<div class="mfx-more" data-why="{wk}"{"" if op else " hidden"}></div>')
+        body += '</div></section>'
     body += "</div>"
     a, b = JS.index("function el("), JS.index("\n", JS.index("function el("))
     c, d = JS.index("var NS="), JS.index("function detail(")
