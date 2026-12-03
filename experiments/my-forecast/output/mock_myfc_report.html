@@ -2652,10 +2652,21 @@ body, body * { word-break: normal !important; overflow-wrap: break-word !importa
 .mf-side-b[aria-pressed="true"] span{color:#111;}
 .mf-lk{display:inline-flex;gap:16px;margin-left:auto;flex:none;}
 /* 12-02 밤: 목록 줄 = 접어 둠(이름 줄 · 자신감 · 종목 · `+5% 이상 상승이 예상됩니다`), 펼치면 날짜 · 그래프 · 시나리오 · 근거 · 버튼 */
-.mf-row.is-fold .mf-body,.mf-row.is-fold .mf-when{display:none;}
+.mf-row.is-fold .mf-body{display:none;}   /* 12-03: 기간(`12.30까지 (1개월)`)은 접힌 줄에도 보임 */
 .mf-tog{flex:none;display:inline-flex;margin:0 0 0 auto;padding:0;background:none;border:0;cursor:pointer;}
 .mf-tog > span{margin-left:0 !important;}
 .mf-row:not(.is-fold) .mf-tog svg{transform:rotate(180deg);}
+.mf-win{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:10px 0 0;padding:10px 14px;border:1px solid #BBF7D0;border-radius:10px;background:#F0FDF4;}
+.mf-win > span{display:flex;flex-direction:column;min-width:0;}
+.mf-win-h{display:inline-flex;align-items:center;font-size:17px;line-height:24px;font-weight:700;color:#15803D;}
+.mf-win-s{font-size:13px;line-height:19px;color:#6B7280;}
+.mf-win-pt{flex:none;font-family:var(--num);font-size:30px;line-height:36px;font-weight:700;color:#15803D;}
+.mf-win-pt span{font-size:16px;margin-left:1px;}
+.mf-win.is-rare{border-color:#FDBA74;background:#FFF7ED;}
+.mf-win.is-rare .mf-win-h,.mf-win.is-rare .mf-win-pt{color:#C2410C;}
+.mf-win.is-rare .mf-win-h svg{width:17px;height:17px;}
+.mf-pt.is-big{font-size:20px;line-height:24px;}
+.mf-lab.is-big > span{font-size:17px !important;padding:5px 10px 4px !important;}
 .mf-fsrow{display:flex;justify-content:flex-end;margin:8px 0 0;}
 .mf-fsrow + .mf-chart{margin-top:8px;}
 .mf-lab{margin:8px 0 0;}

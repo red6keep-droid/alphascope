@@ -186,10 +186,21 @@ CSS = """<style>""" + GRADE_ICON_CSS + """
 .mf-side-b[aria-pressed="true"] span{color:#111;}
 .mf-lk{display:inline-flex;gap:16px;margin-left:auto;flex:none;}
 /* 12-02 밤: 목록 줄 = 접어 둠(이름 줄 · 자신감 · 종목 · `+5% 이상 상승이 예상됩니다`), 펼치면 날짜 · 그래프 · 시나리오 · 근거 · 버튼 */
-.mf-row.is-fold .mf-body,.mf-row.is-fold .mf-when{display:none;}
+.mf-row.is-fold .mf-body{display:none;}   /* 12-03: 기간(`12.30까지 (1개월)`)은 접힌 줄에도 보임 */
 .mf-tog{flex:none;display:inline-flex;margin:0 0 0 auto;padding:0;background:none;border:0;cursor:pointer;}
 .mf-tog > span{margin-left:0 !important;}
 .mf-row:not(.is-fold) .mf-tog svg{transform:rotate(180deg);}
+.mf-win{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:10px 0 0;padding:10px 14px;border:1px solid #BBF7D0;border-radius:10px;background:#F0FDF4;}
+.mf-win > span{display:flex;flex-direction:column;min-width:0;}
+.mf-win-h{display:inline-flex;align-items:center;font-size:17px;line-height:24px;font-weight:700;color:#15803D;}
+.mf-win-s{font-size:13px;line-height:19px;color:#6B7280;}
+.mf-win-pt{flex:none;font-family:var(--num);font-size:30px;line-height:36px;font-weight:700;color:#15803D;}
+.mf-win-pt span{font-size:16px;margin-left:1px;}
+.mf-win.is-rare{border-color:#FDBA74;background:#FFF7ED;}
+.mf-win.is-rare .mf-win-h,.mf-win.is-rare .mf-win-pt{color:#C2410C;}
+.mf-win.is-rare .mf-win-h svg{width:17px;height:17px;}
+.mf-pt.is-big{font-size:20px;line-height:24px;}
+.mf-lab.is-big > span{font-size:17px !important;padding:5px 10px 4px !important;}
 .mf-fsrow{display:flex;justify-content:flex-end;margin:8px 0 0;}
 .mf-fsrow + .mf-chart{margin-top:8px;}
 .mf-lab{margin:8px 0 0;}
@@ -419,17 +430,34 @@ def label(n, st, rare=0, common=0):
 def title_line(f, fold=False):
     """12-02 사용자: 대상 줄(로고 + 이름 + 현재가 · 등락) → 줄 바꿔 `+5%` 만 24px · `이상 상승이 예상됩니다` 는 17px 한 글꼴 · 그 오른쪽에 `12.30까지 (1개월)`.
     12-02 밤: 목록 줄은 접어 둠 — 이름 줄 오른쪽 = 접기 버튼(펼치면 지금 모양)."""
-    _, tgt, up, pct, days, until, _, _ = f
+    _, tgt, up, pct, days, until, st, _ = f
+    exp = (f'{"상승" if up else "하락"}이 예상됩니다' if st == "run" else f'{"상승" if up else "하락"}을 예상했습니다')   # 12-03: 결과 나온 줄 = 지난 말
     lg = dk.ticker_logo(SYMS[tgt], 22) if tgt in SYMS else ""
     tog = (f'<button type="button" class="mf-tog" data-mf-tog aria-expanded="false" aria-label="{esc(tgt)} 전망 펼치기">{dk.fold_btn()}</button>' if fold else "")
     return (f'<div class="mf-t"><b>{lg}{esc(tgt)}</b>{price_tag(tgt)}{tog}</div>'
-            f'<div class="mf-big"><span><span class="mf-dir {"mf-up" if up else "mf-dn"}">{"+" if up else "−"}{pct}%</span><span class="mf-exp"> 이상 {"상승" if up else "하락"}이 예상됩니다</span></span>'
+            f'<div class="mf-big"><span><span class="mf-dir {"mf-up" if up else "mf-dn"}">{"+" if up else "−"}{pct}%</span><span class="mf-exp"> 이상 {exp}</span></span>'
             f'<span class="mf-when">{until}까지 ({MONTH[days]}개월)</span></div>')
 
 
-def row(f, i, tag="li", full=False, rare=0, common=0, link=True, small=0):
+def win_box(f, n, rare=0):
+    """시안 ⑤ A안 — 맞힌 줄 아래 결과 상자: 왼쪽 `맞힘`(드문 일이면 ★ 드문 일을 맞힘) + 과거 기록 한 줄, 오른쪽 점수 크게."""
+    tgt = f[1]
+    big = n <= 2
+    head = f'{STAR}{esc(RARE[rare])}' if big else "맞음"
+    sub = f"과거 기록 10번 중 {n}번{'만' if big else ''} 있던 일"
+    pt = "" if tgt in SMALL else f'<b class="mf-win-pt">+{10 - n}<span>점</span></b>'
+    return (f'<div class="mf-win{" is-rare" if big else ""}"><span><b class="mf-win-h">{head}</b><span class="mf-win-s">{sub}</span></span>{pt}</div>')
+
+
+def row(f, i, tag="li", full=False, rare=0, common=0, link=True, small=0, hit=0):
     name, tgt, up, pct, days, until, st, why = f
     n = n10(tgt, up, pct, days)
+    if hit and st == "hit":
+        h = row(f, i, tag, full, rare, common, link, small)
+        if hit == 1:   # A안: 이름 줄 점수 · 라벨을 빼고 결과 상자 하나로
+            h = h.replace(pts(n, st, tgt), "", 1).replace(label(n, st, rare, common), "", 1).replace(status(st), "", 1)   # 맞음 표시도 상자로
+            return h.replace('<div class="mf-body"', win_box(f, n, rare) + '<div class="mf-body"', 1) if '<div class="mf-body"' in h else h
+        return h.replace('class="mf-pt"', 'class="mf-pt is-big"', 1).replace('class="mf-lab"', 'class="mf-lab is-big"', 1)   # B안: 그 자리에서 크게
     href = ' data-href="mock_myfc_open.html"' if link else ""
     return (f'<{tag} class="mf-row{" is-fold" if link else ""}"{href} data-kind="{KIND_OF[tgt]}">'
             f'<div class="mf-who">{who(name)}{conf_line(f) if link or full else ""}<span class="mf-st">{pts(n, st, tgt)}{small_mark(tgt, small) if small == 1 else ""}{status(st)}{f'<span class="mf-d">{written(f)}</span>' if link or full else ""}</span></div>'
@@ -759,8 +787,18 @@ def list_page():
         bar = "".join(f'<span{" class=is-on" if j == 4 else ""}><i></i>{esc(s)}</span>' for j, s in enumerate(slots))
         alt_menu += (f'<div class="mf-alt-one"><span class="mf-tagname{"" if i == 0 else " is-sub"}">{"ABC"[i]}안{" (추천)" if i == 0 else ""}</span>'
                      f'<div class="mf-bar">{bar}</div><small>{esc(why)}</small></div>')
+    # 12-03 시안 ⑤ 맞힌 줄을 더 재밌게 — 접힌 줄 그대로, 드문 일(S&P 500 하락 · 10번 중 2번) · 보통 맞음(애플) 두 줄
+    win_ex = [FC[6], FC[15]]
+    win_names = [("A안", " (추천)", 1, "종목 줄 아래 결과 상자 — 점수를 크게, 드문 일이면 주황 상자 · ★ 라벨. 이름 줄의 작은 점수 · `맞음` · 라벨은 상자로 옮김"),
+                 ("B안", "", 2, "자리는 그대로 — 이름 줄 점수 · 드문 일 라벨만 크게"),
+                 ("지금", "", 0, "이름 줄 오른쪽 작은 점수 + 작은 라벨")]
+    alt_win = "".join(f'<div class="mf-alt-one"><span class="mf-tagname{"" if j == 0 else " is-sub"}">{nm}{rec}</span>'
+                      f'<small style="margin:0 0 8px;">{esc(why)}</small><ul class="mf-list">' + "".join(row(f, 0, hit=h) for f in win_ex) + '</ul></div>'
+                      for j, (nm, rec, h, why) in enumerate(win_names))
     body = (f'<div class="rt-tabs" role="tablist">{tabs}</div>{sub}<ul class="mf-list" data-main>{rows}</ul>'
             f'<a class="mf-fab" href="mock_myfc_write-d.html">{PEN}전망 적기</a>'
+            '<div class="mf-alt"><h3>시안 ⑤ 맞힌 줄을 더 재밌게</h3><p>`결과 나옴` 탭의 맞힌 줄(접힌 모양). 위는 드문 일을 맞힌 줄, 아래는 보통 맞힌 줄.</p>'
+            f'{alt_win}</div>'
             '<div class="mf-alt"><h3>시안 ① 맞힌 전망 라벨 문구</h3><p>위 줄은 A안. 드문 일 = 과거 기록 10번 중 2번 이하를 맞힘 · 그 밖은 `맞음`만. (흔한 일 라벨은 없어졌습니다 — 10번 중 7번 이상인 폭은 고를 수 없습니다.)</p>'
             f'{alt_lab}</div>'
             '<div class="mf-alt"><h3>시안 ② 메뉴용 짧은 이름</h3><p>하단 메뉴 한 칸 폭에 넣어 본 모습 — 자리(하단 메뉴 · 전체 메뉴)는 정하지 않았고 칸 폭만 견줌.</p>'
