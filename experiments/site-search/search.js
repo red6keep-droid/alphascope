@@ -575,7 +575,7 @@
     } else if (c.market) {
       html += '<div class="as-empty">지수 · 환율 · 금리는 홈의 시장 칸과 <a href="' + LINKS.us[1] + '">미국 증시 리포트</a> · <a href="' + LINKS.kr[1] + '">한국 증시 리포트</a>에서 매일 정리합니다.</div>';
     } else {
-      html += '<div class="as-empty">질문에서 종목 이름을 찾지 못했습니다. 미국 · 한국 종목은 이름이나 티커(코드)로 찾으면 종목 페이지로 안내하고, 주요 종목은 주가 · 등락 · 실적 · EPS · 기술 지표 · 회사 정보를 바로 답합니다.'
+      html += '<div class="as-empty as-fail"><div class="as-fail-head"><img class="as-fail-img" src="https://img.newfact.app/board/stickers/c_down_noear.webp" alt="" width="56" height="56"><strong>질문에서 종목 이름을 찾지 못했습니다.</strong></div><p class="as-fail-text">미국 · 한국 종목은 이름이나 티커(코드)로 찾으면 종목 페이지로 안내하고, 주요 종목은 주가 · 등락 · 실적 · EPS · 기술 지표 · 회사 정보를 바로 답합니다.</p>'
         // 선정 기준 — stock-radar/universe.py · kr-stocks/universe_kr.py
         + '<p class="as-basis"><span aria-hidden="true">ⓘ</span>주요 종목 = 미국은 S&amp;P 500 시가총액 상위 · 섹터 대표 · 이슈 종목, 한국은 시가총액 상위 · 반도체 · 2차전지 · 바이오 · 방산 테마 대표 종목입니다.</p></div>';
     }
@@ -612,8 +612,18 @@
     kr_top: ['한국 종목 모아보기', BLOG + '/p/stock-lists.html?m=kr#tab-%EC%8B%9C%EA%B0%80%EC%B4%9D%EC%95%A1'],
   };
   var OUT_ICON = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3.5L10.5 8 6 12.5"/></svg>';
-  function outBtn(name, url, sub) {
-    return '<a class="as-out" href="' + esc(url) + '"><span>' + esc(name) + (sub ? '<small>' + esc(sub) + '</small>' : '') + '</span>' + OUT_ICON + '</a>';
+  function outBtn(name, url, sub, person) {
+    return '<a class="as-out" href="' + esc(url) + '"' + (person ? ' data-as-person="' + esc(person) + '"' : '') + '><span>' + esc(name) + (sub ? '<small>' + esc(sub) + '</small>' : '') + '</span>' + OUT_ICON + '</a>';
+  }
+  /* 인물(미리보기 목록 p = 인물 키) → 최신 인물 발언 글의 그 인물 화면(#person-키). 그 글에 그 인물이 없거나 못 읽으면 예비 주소(라벨 목록) 그대로.
+     홈 인물 발언 카드와 같은 파일(cards/radar.json) — 인물을 고를 때만 한 번 읽는다 */
+  var personP = null;
+  function goPerson(key, fallback) {
+    if (!personP) personP = fetchJson(HOME_BASE + 'cards/radar.json?v=' + Math.floor(Date.now() / 36e5)).catch(function () { personP = null; return null; });
+    personP.then(function (d) {
+      var has = d && d.url && /^[\w-]+$/.test(key) && String((d.sections || {})['발언'] || '').indexOf('data-person-page="' + key + '"') >= 0;
+      location.href = has ? String(d.url).split('#')[0] + '#person-' + key : fallback;
+    });
   }
   function searchTerm(q) {
     return q.replace(/알려\s*줘|알려\s*주세요|어때|뭐야|인가요|있어\??|[?？!]/g, ' ').trim();
@@ -654,6 +664,7 @@
     var form = layer.querySelector('form'), input = form.q, out = layer.querySelector('.as-search-out'), clr = layer.querySelector('.as-clear');
     function syncClear() { clr.hidden = !input.value; }
     var sg = attachSuggest(input, function (r) {   // 고른 종목: 즉답 색인에 있으면 즉답, 없으면(간단 종목) 그 종목 페이지로
+      if (r.p) { goPerson(r.p, r.u); return; }   // 인물 = 그 인물 발언 화면
       loadIndex().then(function (doc) {
         if (doc.stocks.some(function (x) { return x.s.split('.')[0] === r.t && x.m === r.m; })) run(r.n);
         else location.href = r.u;
@@ -682,7 +693,7 @@
             var hit = pageMatches(rows, q);
             if (hit.length && input.value.trim() === q) {
               out.querySelector('.as-answer').innerHTML = hit.map(function (r) {
-                return r.x === 2 ? outBtn(r.n, r.u, r.k) : outBtn(r.n + ' 주가', r.u, (r.m === 'us' ? '미국' : '한국') + ' · ' + r.t);
+                return r.x === 2 ? outBtn(r.n, r.u, r.k, r.p) : outBtn(r.n + ' 주가', r.u, (r.m === 'us' ? '미국' : '한국') + ' · ' + r.t);
               }).join('');
             }
           }, function () {});
@@ -694,6 +705,8 @@
     }
     form.addEventListener('submit', function (e) { e.preventDefault(); run(input.value); });
     layer.addEventListener('click', function (e) {
+      var pa = e.target.closest('a[data-as-person]');
+      if (pa) { e.preventDefault(); goPerson(pa.getAttribute('data-as-person'), pa.href); return; }
       if (e.target === layer || e.target.closest('.as-x')) close();
       var chip = e.target.closest('[data-q]');
       if (chip) run(chip.getAttribute('data-q'));

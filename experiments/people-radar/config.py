@@ -90,10 +90,11 @@ TRUMP_LABELS_GIT = "state/trump-state:experiments/trump-trend/output/state/class
 # group = 분류 프롬프트 · 주제 체계 (기획 2절): policy · investor · commentator · ceo
 # primary = [(수집기, 인자, attribution)] — attribution: self(본인 글 · 연설) · office(기관 발표) · trade(매매 공시)
 # news = Google News 검색어 (2차 소스, 인용 추출 대상) · aliases = 제목에 이 중 하나가 있어야 그 인물 기사 (소문자)
+# search_ko = 블로그 검색 별명(한글로 칠 말 — 성만 · 영문 이름은 site-search/build_names.py 가 붙인다)
 # start = 기획 6절 4단계 첫 6명이면 True. 나머지는 2차 전용(6단계) — 수집은 지금부터 한다
 PEOPLE = {
     "trump": {
-        "name_ko": "트럼프", "title_ko": "미국 대통령", "group": "policy", "start": True,
+        "search_ko": ["도널드 트럼프", "트럼프 대통령"], "name_ko": "트럼프", "title_ko": "미국 대통령", "group": "policy", "start": True,
         "primary": [("cnn_archive", None, "self"),
                     ("rss", "https://www.whitehouse.gov/presidential-actions/feed/", "office"),
                     ("rss", "https://www.whitehouse.gov/briefings-statements/feed/", "office")],
@@ -119,7 +120,7 @@ PEOPLE = {
         "news": '"Jamieson Greer"',
     },
     "fed": {
-        "name_ko": "연준", "title_ko": "워시 의장 · 이사들", "group": "policy", "start": True,
+        "search_ko": ["연방준비제도", "워시", "케빈 워시", "fed"], "name_ko": "연준", "title_ko": "워시 의장 · 이사들", "group": "policy", "start": True,
         "primary": [("fed_speeches", "https://www.federalreserve.gov/feeds/speeches.xml", "self"),
                     ("fed_press", "https://www.federalreserve.gov/feeds/press_all.xml", "office")],
         "aliases": ["warsh", "fed chair", "fed’s", "fed's"],
@@ -132,7 +133,7 @@ PEOPLE = {
         "news": '"Michael Burry"',
     },
     "wood": {
-        "name_ko": "캐시 우드", "title_ko": "ARK 대표", "group": "investor", "start": True,
+        "search_ko": ["캐서린 우드", "돈나무 언니"], "name_ko": "캐시 우드", "title_ko": "ARK 대표", "group": "investor", "start": True,
         "primary": [("ark_trades", None, "trade")],
         "aliases": ["cathie wood", "wood", "ark invest", "ark’s", "ark's"],
         "news": '"Cathie Wood"',
@@ -140,20 +141,20 @@ PEOPLE = {
     "ackman": {"name_ko": "빌 애크먼", "title_ko": "투자자", "group": "investor", "start": False,
                "primary": [], "aliases": ["ackman"],
         "news": '"Bill Ackman"'},
-    "cramer": {"name_ko": "짐 크레이머", "title_ko": "CNBC 진행자", "group": "commentator", "start": False,
+    "cramer": {"search_ko": ["크레이머", "매드머니"], "name_ko": "짐 크레이머", "title_ko": "CNBC 진행자", "group": "commentator", "start": False,
                "primary": [("madmoney", None, "self")],   # 매드머니 방송 기록(media-state) — 하루 전 방송, AI 0
                "aliases": ["cramer"],
         "news": '"Jim Cramer"'},
     "timiraos": {"name_ko": "닉 티미라오스", "title_ko": "WSJ 연준 담당 기자", "group": "commentator", "start": False,
                  "primary": [], "aliases": ["timiraos"],
         "news": '"Nick Timiraos"'},
-    "musk": {"name_ko": "일론 머스크", "title_ko": "테슬라 CEO", "group": "ceo", "start": False,
+    "musk": {"search_ko": ["엘론 머스크"], "name_ko": "일론 머스크", "title_ko": "테슬라 CEO", "group": "ceo", "start": False,
              "primary": [], "aliases": ["musk"],
         "news": '"Elon Musk"'},
-    "altman": {"name_ko": "샘 올트먼", "title_ko": "OpenAI CEO", "group": "ceo", "start": False,
+    "altman": {"search_ko": ["샘 알트만", "알트만", "올트만"], "name_ko": "샘 올트먼", "title_ko": "OpenAI CEO", "group": "ceo", "start": False,
                "primary": [], "aliases": ["altman"],
         "news": '"Sam Altman"'},
-    "huang": {"name_ko": "젠슨 황", "title_ko": "엔비디아 CEO", "group": "ceo", "start": False,
+    "huang": {"search_ko": ["젠슨황"], "name_ko": "젠슨 황", "title_ko": "엔비디아 CEO", "group": "ceo", "start": False,
               "primary": [], "aliases": ["huang", "nvidia ceo", "nvidia chief"],
         "news": '"Jensen Huang"'},
 }

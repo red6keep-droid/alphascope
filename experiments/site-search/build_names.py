@@ -120,8 +120,31 @@ COURSE = {   # 강좌 글(course/published.json 키) → (짧은 제목, 별명)
 }
 
 
+# 인물 — 인물 발언 레이더의 인물(people-radar/config.py PEOPLE 한 곳). 주소 = 라벨 목록(예비),
+# 화면(search.js)이 p(인물 키)로 최신 인물 발언 글의 그 인물 화면(#person-키)을 찾아 간다 — 그 글에 없으면 라벨 목록 그대로.
+PEOPLE_LABEL = "/search/label/%EC%9D%B8%EB%AC%BC%20%EB%B0%9C%EC%96%B8"
+
+
+def people_rows():
+    import importlib.util
+    import re
+    spec = importlib.util.spec_from_file_location("people_config", os.path.join(EXP, "people-radar", "config.py"))
+    cfg = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(cfg)
+    out = []
+    for key, p in cfg.PEOPLE.items():
+        name = p["name_ko"]
+        alias = list(p.get("search_ko") or [])
+        if " " in name and len(name.split()[-1]) >= 2:   # 성만 (머스크 · 베센트 · 우드)
+            alias.append(name.split()[-1])
+        alias += [m for m in re.findall(r'"([^"]+)"', p.get("news") or "") if not re.search(r"\b(said|says)$", m)]   # 영문 이름 (Elon Musk)
+        alias += [a for a in p.get("aliases") or [] if re.fullmatch(r"[a-z ]+", a) and len(a) >= 4]   # trump · musk (fed's 같은 꼴은 뺌)
+        out.append({"n": name, "t": "", "u": BLOG + PEOPLE_LABEL, "x": 2, "k": "인물 발언 · " + p["title_ko"], "a": list(dict.fromkeys(alias)), "p": key})
+    return out
+
+
 def page_rows():
-    out = [{"n": n, "t": "", "u": BLOG + u, "x": 2, "k": k, "a": a} for n, u, k, a in PAGES]
+    out = [{"n": n, "t": "", "u": BLOG + u, "x": 2, "k": k, "a": a} for n, u, k, a in PAGES] + people_rows()
     pub = _load(os.path.join(EXP, "course", "published.json"), {})
     for f, (title, alias) in COURSE.items():
         if pub.get(f):   # 발행된 편만
