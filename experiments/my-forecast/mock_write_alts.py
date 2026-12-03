@@ -9,6 +9,7 @@
   mock_myfc_write-d.html  D 대화 — 분석이가 묻고 내 캐릭터(우선 하락이)가 답하는 채팅: 대상 → 시나리오 · 근거 찾기 → 방향 → 폭 · 기간 → 정리 · 등록, 내 말풍선을 누르면 그 질문으로
 대상 찾기는 넷 다 한 칸(지수 · 업종 · 종목을 한 번에 찾음 — `무엇을 전망` 단계 없음). 재료 = materials.json(build_materials.py), 과거 기록 = rates.json.
 """
+import html
 import json
 import re
 import os
@@ -713,10 +714,53 @@ def types_page():
     M.name_file = nf
 
 
+def news_check_page():
+    """기사 풀이 1번 규칙 자동 결과(12-03 밤 사용자: 손대지 않은 결과를 보고 F 를 둘지 정함) — news_check.json(build_news_check.py) 그대로.
+    쪽마다 언론사 수 위 3건 = 근거 찾기 창에 오르는 줄, 나머지 = 규칙은 통과했지만 밖(접어 둠)."""
+    nc = json.load(open(os.path.join(M.HERE, "news_check.json"), encoding="utf-8"))
+    why, c = {}, nc["count"]
+    for r in nc["rows"]:
+        why[r["event"]] = {"kind": "article", "lead": r["lead"] + ("" if r["formal"] else " (끝말 못 바꿈)"), "rows": r["nums"],
+                           "note": f'{r["who"] + " · " if r["who"] else ""}언론사 {r["outlets"]}곳이 보도했습니다. 숫자는 두 곳 이상이 같게 쓴 것만 실었습니다.' + (f' (같게 쓴 숫자 {r["more"]}개 더 있음)' if r["more"] else ""),
+                           "src": f'{int(r["day"][5:7])}.{r["day"][8:10]} 기사 기준 · Newfact 뉴스 수집'}
+
+    def card(r, op):
+        return (f'<button type="button" class="mfx-c is-{r["side"]} has-go{" is-open" if op else ""}" aria-pressed="false">'
+                f'<span class="mfx-c-n">시장 뉴스 ({int(r["day"][5:7])}.{r["day"][8:10]}) · 언론사 {r["outlets"]}곳</span>'
+                f'<span class="mfx-c-t">{html.escape(r["event"])}</span><span class="mfx-c-s">{r["cat"]}</span>'
+                f'<span class="mfx-go is-fold" role="button" tabindex="0" aria-label="근거 자세히" aria-expanded="{"true" if op else "false"}"></span></button>'
+                f'<div class="mfx-more" data-why="{html.escape(r["event"])}"{"" if op else " hidden"}></div>')
+    body = (TYPES_CSS + '<div class="mf-w mfx">'
+            f'<p class="mfx-ty-d">최근 {nc["days"]}일 한국 뉴스 수집 기록에 1번 규칙을 그대로 돌린 결과입니다. 사람이 고치지 않았습니다 — 문장 끝말(합니다체)만 기계로 바꿨습니다.</p>'
+            '<div class="mfx-ty-toc">'
+            f'<p><b>1</b> · 시장 전체 일 · 언론사 2곳 이상 — {c["all"]}건</p>'
+            f'<p><b>2</b> · 긍정 · 부정 꼬리표 있음 — {c["dir"]}건</p>'
+            f'<p><b>3</b> · 두 곳 이상이 같게 쓴 숫자 있음 — {c["num"]}건</p>'
+            '<p><b>4</b> · 쪽마다 언론사 수 위 3건만 근거 찾기 창에</p></div>')
+    for side, nm in (("up", "오를 만한 이유 창 (긍정 기사)"), ("dn", "내릴 만한 이유 창 (부정 기사)")):
+        rs = [r for r in nc["rows"] if r["side"] == side]
+        body += f'<section class="mfx-ty"><h3>{nm}<span class="mfx-ty-st">{len(rs)}건</span></h3><p class="mfx-ty-cap">창에 오르는 3건</p><div class="mfx-cards">'
+        body += "".join(card(r, False) for r in rs[:3]) + "</div>"
+        if rs[3:]:
+            body += f'<p class="mfx-ty-cap">규칙은 통과했지만 3위 밖 — {len(rs) - 3}건</p><div class="mfx-cards">' + "".join(card(r, False) for r in rs[3:]) + "</div>"
+        body += "</section>"
+    body += "</div>"
+    a, b = JS.index("function el("), JS.index("\n", JS.index("function el("))
+    c0, d = JS.index("var NS="), JS.index("function detail(")
+    js = ("<script>(function(){var D=" + json.dumps({"why": why}, ensure_ascii=False) + ";\n" + JS[a:b] + "\n" + JS[c0:d] +
+          "document.querySelectorAll('.mfx-ty [data-why]').forEach(function(h){h.appendChild(whyUI(h.dataset.why));var c=h.previousElementSibling,g=c.querySelector('.mfx-go');"
+          "g.addEventListener('click',function(){var o=h.hidden;h.hidden=!o;c.classList.toggle('is-open',o);g.setAttribute('aria-expanded',o);});});})();</script>")
+    nf = M.name_file
+    M.name_file = lambda n: "news-check" if n == "기사 풀이 자동 결과" else nf(n)
+    M.frame("기사 풀이 자동 결과", CSS + body + js, "기사 풀이 자동 결과", back="mock_myfc_list.html")
+    M.name_file = nf
+
+
 if __name__ == "__main__":
     sys.stdout.reconfigure(encoding="utf-8", errors="replace")
     page("d", "전망 글쓰기", "전망 글쓰기 과정")
     types_page()
+    news_check_page()
 
 
 # ── 첫 장면 시안 셋(12-01 사용자: 첫 장면부터 차근차근, 주고받는 느낌) ──
