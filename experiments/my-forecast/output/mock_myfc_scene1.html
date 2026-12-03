@@ -2861,8 +2861,8 @@ body, body * { word-break: normal !important; overflow-wrap: break-word !importa
 /* 근거 풀이(12-03 사용자: 페이지가 아니라 그 문장 하나의 자세한 설명) — 작은 그래프 · 숫자 줄 · 기준 풀이 · 출처 */
 .mfx-y-ttl{margin:0 0 6px;font-size:13px;line-height:19px;font-weight:700;color:#475569;}
 .mfx-y-svg{display:block;width:100%;height:auto;margin:0 0 10px;}
-.mfx-y-bar{display:grid;grid-template-columns:78px 1fr auto;align-items:center;gap:8px;margin:0 0 5.4px;font-size:13px;line-height:17.1px;color:#475569;}   /* 12-03 사용자: 세로 크기 10% 작게(줄 25 → 22.5) */
-.mfx-y-bar .tr{position:relative;height:12.6px;border-radius:3px;background:#F1F5F9;}
+.mfx-y-bar{display:grid;grid-template-columns:78px 1fr auto;align-items:center;gap:8px;margin:0 0 7px;font-size:13px;line-height:17px;color:#475569;}   /* 12-03 사용자: 세로 10% 작게 → 12-03 밤 막대 20% 더 작게 · 줄 사이 20% 넓게(정수 px) */
+.mfx-y-bar .tr{position:relative;height:10px;border-radius:3px;background:#F1F5F9;}
 .mfx-y-bar .tr i{position:absolute;left:0;top:0;bottom:0;border-radius:3px;background:#94A3B8;}
 .mfx-y-bar .tr i.up{background:#ED8E87;}.mfx-y-bar .tr i.dn{background:#82B1F0;}   /* 우리 막대 증감 색(가이드라인 ① 오름 · 내림) */
 .mfx-y-bar .tr b{position:absolute;top:-3px;bottom:-3px;width:0;border-left:2px dashed #111;}
@@ -2872,7 +2872,7 @@ body, body * { word-break: normal !important; overflow-wrap: break-word !importa
 .mfx-y-rows div{display:flex;justify-content:space-between;gap:10px;padding:5px 0;border-bottom:1px solid #F1F5F9;font-size:14px;line-height:20px;}
 .mfx-y-rows dt{flex:none;margin:0;color:#6B7280;}.mfx-y-rows dd{margin:0;text-align:right;font-weight:700;color:#111;}
 .mfx-y-chart{margin:0 0 12px -10px;}
-.mfx-y-steps{margin:0 0 10px;padding:0;list-style:none;}
+.post-body .mf ol.mfx-y-steps,ol.mfx-y-steps{margin:0 0 10px;padding:0;list-style:none;}   /* 12-03 사용자: 좌우 여백 같게 — 테마 ol 왼쪽 들여쓰기 24 가 덮던 것 */
 .mfx-y-steps li{display:flex;align-items:baseline;gap:8px;margin:0 0 6px;padding:8px 10px;border:1px solid #E2E8F0;border-radius:8px;font-size:14px;line-height:20px;color:#6B7280;}
 .mfx-y-steps li b{flex:none;font-weight:700;color:#475569;}
 .mfx-y-steps li span{flex:1;min-width:0;}

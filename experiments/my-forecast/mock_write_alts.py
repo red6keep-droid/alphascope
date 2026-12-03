@@ -60,8 +60,8 @@ CSS = """<style>
 /* 근거 풀이(12-03 사용자: 페이지가 아니라 그 문장 하나의 자세한 설명) — 작은 그래프 · 숫자 줄 · 기준 풀이 · 출처 */
 .mfx-y-ttl{margin:0 0 6px;font-size:13px;line-height:19px;font-weight:700;color:#475569;}
 .mfx-y-svg{display:block;width:100%;height:auto;margin:0 0 10px;}
-.mfx-y-bar{display:grid;grid-template-columns:78px 1fr auto;align-items:center;gap:8px;margin:0 0 5.4px;font-size:13px;line-height:17.1px;color:#475569;}   /* 12-03 사용자: 세로 크기 10% 작게(줄 25 → 22.5) */
-.mfx-y-bar .tr{position:relative;height:12.6px;border-radius:3px;background:#F1F5F9;}
+.mfx-y-bar{display:grid;grid-template-columns:78px 1fr auto;align-items:center;gap:8px;margin:0 0 7px;font-size:13px;line-height:17px;color:#475569;}   /* 12-03 사용자: 세로 10% 작게 → 12-03 밤 막대 20% 더 작게 · 줄 사이 20% 넓게(정수 px) */
+.mfx-y-bar .tr{position:relative;height:10px;border-radius:3px;background:#F1F5F9;}
 .mfx-y-bar .tr i{position:absolute;left:0;top:0;bottom:0;border-radius:3px;background:#94A3B8;}
 .mfx-y-bar .tr i.up{background:#ED8E87;}.mfx-y-bar .tr i.dn{background:#82B1F0;}   /* 우리 막대 증감 색(가이드라인 ① 오름 · 내림) */
 .mfx-y-bar .tr b{position:absolute;top:-3px;bottom:-3px;width:0;border-left:2px dashed #111;}
@@ -71,7 +71,7 @@ CSS = """<style>
 .mfx-y-rows div{display:flex;justify-content:space-between;gap:10px;padding:5px 0;border-bottom:1px solid #F1F5F9;font-size:14px;line-height:20px;}
 .mfx-y-rows dt{flex:none;margin:0;color:#6B7280;}.mfx-y-rows dd{margin:0;text-align:right;font-weight:700;color:#111;}
 .mfx-y-chart{margin:0 0 12px -10px;}
-.mfx-y-steps{margin:0 0 10px;padding:0;list-style:none;}
+.post-body .mf ol.mfx-y-steps,ol.mfx-y-steps{margin:0 0 10px;padding:0;list-style:none;}   /* 12-03 사용자: 좌우 여백 같게 — 테마 ol 왼쪽 들여쓰기 24 가 덮던 것 */
 .mfx-y-steps li{display:flex;align-items:baseline;gap:8px;margin:0 0 6px;padding:8px 10px;border:1px solid #E2E8F0;border-radius:8px;font-size:14px;line-height:20px;color:#6B7280;}
 .mfx-y-steps li b{flex:none;font-weight:700;color:#475569;}
 .mfx-y-steps li span{flex:1;min-width:0;}
@@ -218,7 +218,7 @@ function num(v){return v.toLocaleString('en-US',{minimumFractionDigits:v%1?1:0,m
 function whyUI(t){var w=D.why[t],box=el('div','mfx-y');if(!w){box.appendChild(el('p','mfx-y-note','이 근거의 풀이(견준 숫자 · 기준)는 실제 판에서 같은 모양으로 붙습니다.'));return box;}
  if(w.title)box.appendChild(el('p','mfx-y-ttl',w.title));
  if(w.html){var gh=el('div','mfx-y-chart');gh.innerHTML=w.html;box.appendChild(gh);}
- if(w.lead){var ld=el('p','mfx-y-lead');ld.innerHTML=w.lead;box.appendChild(ld);}if(w.text)box.appendChild(el('p','mfx-y-note',w.text));
+ if(w.lead){var ld=el('p','mfx-y-lead');ld.innerHTML=w.lead;box.appendChild(ld);}if(w.text)box.appendChild(el('p','mfx-y-note','※ '+w.text));
  if(w.kind==='bars'){var mx=Math.max.apply(null,w.bars.map(function(b){return b[1];}).concat(w.line?[w.line[0]]:[]))*1.08;
   w.bars.forEach(function(b){var r=el('div','mfx-y-bar'),tr=el('span','tr'),f=el('i',b[2]==='0'?'':b[2]);f.style.width=(b[1]/mx*100)+'%';tr.appendChild(f);if(w.line){var ln=el('b');ln.style.left=(w.line[0]/mx*100)+'%';tr.appendChild(ln);}
    r.appendChild(el('span','',b[0]));r.appendChild(tr);r.appendChild(el('em','',num(b[1])+(w.unit||'')));box.appendChild(r);});
@@ -569,6 +569,7 @@ def why_line(w):
     xk = 'height:26px;margin-top:2px;">'
     k = html_.find(xk) + len(xk)
     html_ = html_[:k] + f'<span style="position:absolute;left:{px:.2f}%;top:0;transform:translateX(-50%);white-space:nowrap;font-size:12px;line-height:20px;color:#111;">{s[pk][2] % 100}.{int(m):02d}.{int(d):02d}</span>' + html_[k:]
+    html_ = html_.replace("white-space:nowrap;font-size:14px;line-height:20px;color:#6B7280;", "white-space:nowrap;font-size:12px;line-height:20px;color:#6B7280;")   # 달 이름(14) = 가장 높았던 날(12)과 같게 — 작은 쪽 기준(12-03 사용자)
     # ④ 끝 값 = 가장 높았던 때보다 내렸으니 파랑 + 아래 줄에 증감(가장 높았던 때 대비)
     chg = (now / top - 1) * 100
     col = dk_DN if chg < 0 else dk_UP
@@ -585,10 +586,10 @@ def why_news(w):
     dk, ds = M.dk, w["days"]
     labels = [x[0] if i in (0, len(ds) // 2, len(ds) - 1) else "" for i, x in enumerate(ds)]
     series = [("기사", [x[1] for x in ds], dk.CHART_MAIN, "solid"), ("평소", [w["base_day"]] * len(ds), dk.CHART_CMP, "dash")]
-    h = dk.trend_card(f"날마다 {w['name']} 기사 (건)", labels, series, lambda v: f"{v:.0f}" if float(v).is_integer() else "", ends_only=True)
-    old = f'white-space:nowrap;color:#111;">{ds[-1][1]}</span>'   # 끝 값에 단위 `건`(12-03 사용자) — 세로축 눈금은 숫자만
-    assert h.count(old) == 1, "끝 값 글자를 못 찾음"
-    return h.replace(old, f'white-space:nowrap;color:#111;">{ds[-1][1]}건</span>')
+    # 끝 값에 단위 `건`(12-03 사용자) — fmt 안에서 붙여 끝 값 칸 폭에 넣는다(뒤에 붙이면 세로축 숫자에 붙음). 세로축 눈금은 정수라 숫자만.
+    # 넘겨 보기 = S&P 500 선 그래프와 같은 틀(scroll_px) — 끝 값 ~ 세로축 숫자 10px 도 같게(12-03 밤 사용자)
+    h = dk.trend_card(f"날마다 {w['name']} 기사 (건)", labels, series, lambda v: f"{v:.0f}건" if float(v).is_integer() else "", ends_only=True, scroll_px=760)
+    return h.replace("white-space:nowrap;font-size:14px;line-height:20px;color:#6B7280;", "white-space:nowrap;font-size:12px;line-height:20px;color:#6B7280;")   # 가로축 날짜 = S&P 500 그래프와 같은 12px
 
 
 def page(mode, title, name):
