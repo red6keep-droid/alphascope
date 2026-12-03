@@ -1879,8 +1879,13 @@ html.as-lock, html.as-lock body { overflow: hidden; }
 .as-more:hover { text-decoration: underline; }
 .as-notice { background: #FFF7ED; border: 1px solid #FED7AA; border-radius: 10px; padding: 12px 14px; margin-bottom: 12px; font-size: 15px; line-height: 24px; }
 .as-empty { background: var(--surface-sub, #F8FAFC); border-radius: 10px; padding: 14px; font-size: 15px; line-height: 26px; margin-bottom: 12px; }
-.as-basis { display: flex; gap: 6px; margin: 8px 0 0; color: #6B7280; font-size: 13px; line-height: 21px; }
-.as-basis span { flex: none; }
+/* 못 찾음 = 실패 안내 → 찡그린 하락이(알림창 실수와 같은 그림) + 굵은 제목 한 묶음 가운데, 풀이는 그 아래 카드 폭 꽉 (12-03) */
+.as-fail-head { display: flex; align-items: center; justify-content: center; gap: 8px; }
+.as-fail-head strong { position: relative; top: 7px; font-size: 16px; line-height: 24px; font-weight: 700; color: #111; word-break: keep-all; }   /* 하락이 그림 위쪽이 비어 있어(보이는 몸 = 56 칸의 16~55) 보이는 몸 가운데에 맞춰 7 내림 */
+.as-fail-img { flex: none; display: block; width: 56px; height: 56px; }
+.as-fail-text { margin: 10px 0 0; }
+.as-basis { margin: 8px 0 0; color: #6B7280; font-size: 13px; line-height: 21px; }   /* ⓘ 아래 줄도 왼쪽 끝부터(ⓘ 칸 들여쓰기 없음, 12-03) */
+.as-basis span { margin-right: 6px; }
 .as-related { margin-top: 22px; }
 .as-related h4 { font-size: 16px; line-height: 26px; color: #111; margin: 0 0 8px; }
 .as-related .as-h-next { margin-top: 18px; }
