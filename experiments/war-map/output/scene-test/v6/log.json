@@ -1,0 +1,236 @@
+[
+ {
+  "set": "v6",
+  "scene": "U1A",
+  "refs": [
+   "src/base_up.png"
+  ],
+  "ok": true,
+  "sec": 4.0
+ },
+ {
+  "set": "v6",
+  "scene": "U1B",
+  "refs": [
+   "src/base_up.png",
+   "src/ref_up.png"
+  ],
+  "ok": true,
+  "sec": 7.2
+ },
+ {
+  "set": "v6",
+  "scene": "U2A",
+  "refs": [
+   "src/base_up.png"
+  ],
+  "ok": false,
+  "err": "HTTP 400: {\"errors\":[{\"message\":\"AiError: AiError: Your output has been flagged. Please choose another prompt / input image combination (842ea63b-478c-4068-abe6-15e4aca56805)\",\"code\":3030}],\"success\":false,\"res",
+  "sec": 4.1
+ },
+ {
+  "set": "v6",
+  "scene": "U2B",
+  "refs": [
+   "src/base_up.png",
+   "src/ref_up.png"
+  ],
+  "ok": true,
+  "sec": 3.1
+ },
+ {
+  "set": "v6",
+  "scene": "U3A",
+  "refs": [
+   "src/base_up.png"
+  ],
+  "ok": true,
+  "sec": 3.3
+ },
+ {
+  "set": "v6",
+  "scene": "U3B",
+  "refs": [
+   "src/base_up.png",
+   "src/ref_up.png"
+  ],
+  "ok": true,
+  "sec": 3.6
+ },
+ {
+  "set": "v6",
+  "scene": "U4A",
+  "refs": [
+   "src/base_up.png"
+  ],
+  "ok": true,
+  "sec": 3.2
+ },
+ {
+  "set": "v6",
+  "scene": "U4B",
+  "refs": [
+   "src/base_up.png",
+   "src/ref_up.png",
+   "src/ref_down.png"
+  ],
+  "ok": true,
+  "sec": 4.4
+ },
+ {
+  "set": "v6",
+  "scene": "D1A",
+  "refs": [
+   "src/base_down.png"
+  ],
+  "ok": true,
+  "sec": 4.3
+ },
+ {
+  "set": "v6",
+  "scene": "D1B",
+  "refs": [
+   "src/base_down.png",
+   "src/ref_down.png"
+  ],
+  "ok": true,
+  "sec": 3.1
+ },
+ {
+  "set": "v6",
+  "scene": "D2A",
+  "refs": [
+   "src/base_down.png"
+  ],
+  "ok": true,
+  "sec": 4.5
+ },
+ {
+  "set": "v6",
+  "scene": "D2B",
+  "refs": [
+   "src/base_down.png",
+   "src/ref_down.png"
+  ],
+  "ok": true,
+  "sec": 5.4
+ },
+ {
+  "set": "v6",
+  "scene": "D3A",
+  "refs": [
+   "src/base_down.png"
+  ],
+  "ok": true,
+  "sec": 3.3
+ },
+ {
+  "set": "v6",
+  "scene": "D3B",
+  "refs": [
+   "src/base_down.png",
+   "src/ref_down.png"
+  ],
+  "ok": true,
+  "sec": 4.8
+ },
+ {
+  "set": "v6",
+  "scene": "D4A",
+  "refs": [
+   "src/base_down.png"
+  ],
+  "ok": false,
+  "err": "HTTP 400: {\"errors\":[{\"message\":\"AiError: AiError: Your output has been flagged. Please choose another prompt / input image combination (be676b10-8666-49aa-a950-542895a015b5)\",\"code\":3030}],\"success\":false,\"res",
+  "sec": 3.8
+ },
+ {
+  "set": "v6",
+  "scene": "D4B",
+  "refs": [
+   "src/base_down.png",
+   "src/ref_down.png"
+  ],
+  "ok": false,
+  "err": "HTTP 400: {\"errors\":[{\"message\":\"AiError: AiError: Your output has been flagged. Please choose another prompt / input image combination (39480c40-41b0-4ebf-a5b4-d2b06107e332)\",\"code\":3030}],\"success\":false,\"res",
+  "sec": 3.6
+ },
+ {
+  "set": "v6",
+  "scene": "M1A",
+  "refs": [
+   "src/base_mid.png"
+  ],
+  "ok": true,
+  "sec": 2.6
+ },
+ {
+  "set": "v6",
+  "scene": "M1B",
+  "refs": [
+   "src/base_mid.png",
+   "src/ref_mid.png"
+  ],
+  "ok": true,
+  "sec": 4.1
+ },
+ {
+  "set": "v6",
+  "scene": "M2A",
+  "refs": [
+   "src/base_mid.png"
+  ],
+  "ok": true,
+  "sec": 2.9
+ },
+ {
+  "set": "v6",
+  "scene": "M2B",
+  "refs": [
+   "src/base_mid.png",
+   "src/ref_mid.png"
+  ],
+  "ok": true,
+  "sec": 5.3
+ },
+ {
+  "set": "v6",
+  "scene": "M3A",
+  "refs": [
+   "src/base_mid.png"
+  ],
+  "ok": true,
+  "sec": 4.1
+ },
+ {
+  "set": "v6",
+  "scene": "M3B",
+  "refs": [
+   "src/base_mid.png",
+   "src/ref_mid.png"
+  ],
+  "ok": true,
+  "sec": 3.7
+ },
+ {
+  "set": "v6",
+  "scene": "M4A",
+  "refs": [
+   "src/base_mid.png"
+  ],
+  "ok": true,
+  "sec": 3.7
+ },
+ {
+  "set": "v6",
+  "scene": "M4B",
+  "refs": [
+   "src/base_mid.png",
+   "src/ref_mid.png",
+   "src/ref_up.png"
+  ],
+  "ok": false,
+  "err": "HTTP 500: {\"errors\":[{\"message\":\"AiError: AiError: Internal server error (6aef0a9e-63b4-4364-8ba3-794ff3834ffb)\",\"code\":8004}],\"success\":false,\"result\":{},\"messages\":[]}",
+  "sec": 0.7
+ }
+]
