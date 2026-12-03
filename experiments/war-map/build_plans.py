@@ -248,7 +248,6 @@ def plan_c(d):
     who, line = c["say"]
     return f"""<section class="plan c"><span class="tag">3안 · 다 아는 소식을 전장 말로</span>
 <h2>{html.escape(c["title"])}</h2>
-<div class="wx">오늘의 날씨 · {html.escape(c["weather"])}</div>
 {cuts}
 <div class="say"><b>{html.escape(who)}</b>“{html.escape(line)}”</div>
 <div class="board"><b>오늘의 전황판</b>{html.escape(c["board"])}</div>
