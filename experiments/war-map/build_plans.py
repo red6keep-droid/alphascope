@@ -21,7 +21,7 @@ SRC = os.path.join(OUT, "scene-test")
 DAYS = [
     {
         "key": "1123",
-        "c": {"title": "비 오는 월요일, 코스피 크게 후퇴", "weather": "비", "img": "v6/D1A",
+        "c": {"title": "비는 바다 건너에서 왔다", "alts": ["우산 없이 맞은 월요일", "아무도 버티지 못한 참호"], "weather": "비", "img": "v6/D1A",
               "text": "월요일 전선에는 아침부터 비가 내렸다. 금요일 밤 미국에서 엔비디아가 크게 무너졌다는 소식이 먼저 와 있었다. 삼성전자와 SK하이닉스가 나란히 물러섰고, 버틴 업종이 하나도 없었다. 코스피는 3.3% 후퇴. 크게 진 하루다.\n밤늦게 정부가 증안펀드에 출동 준비를 시켰다는 소식이 진지에 돌았다. 병사들은 오늘 밤 미국 쪽 하늘만 보고 있다.",
               "names": ["엔비디아", "삼성전자", "SK하이닉스"]}, "tab": "11.23 한국", "mood": "하락",
         "where": "한국 전선 · 2026년 11월 23일 월요일", "index": "코스피 −3.31%",
@@ -59,7 +59,7 @@ DAYS = [
     },
     {
         "key": "1130",
-        "c": {"title": "증안펀드 도착, 코스피 대승", "weather": "맑음", "img": "v6/U3A",
+        "c": {"title": "호각이 울릴 만큼 달렸다", "alts": ["기다리던 지원군이 도착했다", "빼앗긴 고지에 다시 깃발을"], "weather": "맑음", "img": "v6/U3A",
               "text": "기다리던 증안펀드가 드디어 전선에 도착했다. 큰 자금이 오늘부터 들어온다는 소식에, 떠났던 외국인이 큰 무리로 돌아왔다. 맨 앞에서 달린 것은 삼성전자와 SK하이닉스다. 너무 빨리 달려서 사이드카 호각까지 울렸다. 코스피는 6.2% 전진, 지난주에 내준 5,000 고지를 되찾았다. 대승이다.\n다만 증안펀드는 이제 막 짐을 풀었고, 외국인이 내일도 남을지는 모른다. 오늘 밤 미국에서는 엔비디아 청문회가 기다린다.",
               "names": ["삼성전자", "SK하이닉스", "엔비디아"]}, "tab": "11.30 한국", "mood": "급등",
         "where": "한국 전선 · 2026년 11월 30일 월요일", "index": "코스피 +6.21%",
@@ -97,7 +97,7 @@ DAYS = [
     },
     {
         "key": "1201",
-        "c": {"title": "청문회 구름 아래, 나스닥 전진", "weather": "구름 조금", "img": "v6/base_up",
+        "c": {"title": "불려 간 대장, 멈추지 않은 공장", "alts": ["구름 아래에서도 깃발은 나아갔다", "앞줄만 뜨거운 승리"], "weather": "구름 조금", "img": "v6/base_up",
               "text": "미국 전선에는 구름이 끼어 있었다. 젠슨 황이 의회 청문회에 불려 간다는 소식 때문이다. 그런데 엔비디아는 물러서지 않았다. 알파벳이 크게 앞으로 달려 나갔고 기술주들이 뒤를 따랐다. 나스닥은 1.45% 전진. 11월의 마지막 전투는 승리다.\n모두가 이긴 날은 아니다. 필수소비재와 금융은 조용히 뒤로 물러섰다. 이제 눈은 청문회와 금요일 고용 보고서로 간다.",
               "names": ["엔비디아", "알파벳"]}, "tab": "12.01 미국", "mood": "상승",
         "where": "미국 전선 · 2026년 11월 30일 월요일(현지)", "index": "나스닥 +1.45% · S&P 500 +0.65%",
@@ -165,6 +165,7 @@ h1{font-size:1.2rem;margin:.1em 0 .6em}
 .cut p{margin:.7em 0 0}
 .wx{color:var(--sub);font-size:.85rem;margin:-.2em 0 .9em}
 .meta{margin-top:10px;padding-top:8px;border-top:1px dashed var(--line);color:var(--sub);font-size:.8rem}
+.alts{font-size:.9rem;margin:0 0 6px}.alts b{display:block;font-size:.8rem;color:var(--sub);font-weight:700}.alts span{display:block}
 .cap{color:var(--sub);font-size:.8rem;margin:20px 0 0}
 .pick{display:none}
 @media (max-width:1100px){
@@ -247,6 +248,7 @@ def plan_c(d):
 <div class="wx">오늘의 날씨 · {html.escape(c["weather"])}</div>
 <img src="{img(c["img"], d["key"] + "_c")}" alt="">
 <div class="cut">{paras(c["text"])}</div>
+<div class="alts"><b>제목 다른 시안</b>{"".join("<span>" + html.escape(x) + "</span>" for x in c["alts"])}</div>
 <div class="meta">{meta(c["text"], c["names"])}</div></section>"""
 
 
