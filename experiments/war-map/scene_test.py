@@ -220,6 +220,46 @@ def v6_jobs(only=None):
     return jobs
 
 
+# 7차 시험(12-03): 두 캐릭터 바탕(주인공 앞 크게 · 조연 뒤 작게) — B 방식만(바탕 + 주인공 기준 그림 + 조연 기준 그림).
+V7 = [   # (번호, 바탕, 주인공, 조연, 종류, 바꿀 것)
+    ("UD1", "up_down", "up", "down", "light", "turn the midday light into sunset: the sky glows from orange to purple and long shadows lie across the grass"),
+    ("UD2", "up_down", "up", "down", "hero", "it raises both arms high above its head and cheers with its mouth wide open"),
+    ("UD3", "up_down", "up", "down", "support", "it claps its two hands together in front of its chest and smiles"),
+    ("UD4", "up_down", "up", "down", "both", "the orange character turns toward the blue character and waves one arm at it, and the blue character waves one arm back"),
+    ("DM1", "down_mid", "down", "mid", "light", "make it rain: steady rain streaks, puddles on the trench floor and a darker grey sky"),
+    ("DM2", "down_mid", "down", "mid", "hero", "it steps away from the wall and stretches both arms up over its head, eyes open and smiling"),
+    ("DM3", "down_mid", "down", "mid", "support", "it raises one wing and waves it in greeting"),
+    ("DM4", "down_mid", "down", "mid", "both", "the blue character turns its head to look at the chick and smiles, and the chick spreads both wings wide as if explaining something"),
+    ("MU1", "mid_up", "mid", "up", "light", "make it late night: stars and a dark sky through the open tent flap, and one lit candle on the table casting warm light on the map"),
+    ("MU2", "mid_up", "mid", "up", "hero", "it spreads both wings wide open upward"),
+    ("MU3", "mid_up", "mid", "up", "support", "it raises both arms high above its head and cheers with its mouth wide open"),
+    ("MU4", "mid_up", "mid", "up", "both", "the chick turns its head to look at the orange character, and the orange character waves one arm at the chick"),
+]
+
+
+def v7_jobs():
+    jobs = []
+    for key, base, hero, sup, kind, change in V7:
+        H, S = LOOK[hero], LOOK[sup]
+        if kind == "light":
+            head = f"Keep image 0 exactly as it is and change only one thing: {change}."
+            keep = " Everything else stays the same: both characters' look, pose, position and size, and the composition."
+        elif kind == "hero":
+            head = f"Keep image 0 as it is and change only the pose of {H} in the front: {change}."
+            keep = f" {S[0].upper() + S[1:]} in the back stays exactly the same: same look, pose, position and size. The background and composition stay the same."
+        elif kind == "support":
+            head = f"Keep image 0 as it is and change only the pose of {S} in the back: {change}."
+            keep = f" {H[0].upper() + H[1:]} in the front stays exactly the same: same look, pose, position and size. The background and composition stay the same."
+        else:
+            head = f"Keep image 0 as it is and change only the two characters' poses: {change}."
+            keep = " Both characters keep their look, position and size; the background and composition stay the same."
+        keep += (f" Image 1 shows exactly how {H} looks and image 2 shows exactly how {S} looks;"
+                 " keep each character matching its own image and do not mix their colors or outfits.")
+        jobs.append((key, [f"src/base2_{base}.png", f"src/ref_{hero}.png", f"src/ref_{sup}.png"], head + keep + " " + V6_STYLE))
+    jobs += [j for j in v6_jobs(["M4"]) if j[0] == "M4B"]   # 6차 서버 오류 한 장 다시
+    return jobs
+
+
 def ref_bytes(name):
     im = Image.open(os.path.join(CELLS, name)).convert("RGBA")
     im = im.crop(im.getbbox())
@@ -251,13 +291,31 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--models", default="klein-4b,klein-9b")
     ap.add_argument("--seeds", type=int, default=2)
-    ap.add_argument("--set", default="v1", choices=["v1", "v2", "v3", "v4a", "v4b", "v4c", "v5", "v5c", "v6", "v6-9b", "v6-dev"])
+    ap.add_argument("--set", default="v1", choices=["v1", "v2", "v3", "v4a", "v4b", "v4c", "v5", "v5c", "v6", "v6-9b", "v6-dev", "v7"])
     ap.add_argument("--only", default="", help="(v6) 번호만, 쉼표 — 예: U3,M4")
     a = ap.parse_args()
     account, token = os.environ.get("CF_ACCOUNT_ID", "").strip(), os.environ.get("CF_AI_TOKEN", "").strip()
     if not account or not token:
         sys.exit("CF_ACCOUNT_ID · CF_AI_TOKEN 이 없습니다 (GitHub Secrets).")
     log = []
+    if a.set == "v7":   # 7차: 두 캐릭터 바탕 고치기 klein-4b 12장 + M4B 다시(약 1,400)
+        model_id, extra, _ = MODELS["klein-4b"]
+        out = os.path.join(OUT, "v7")
+        os.makedirs(out, exist_ok=True)
+        for key, files, text in v7_jobs():
+            refs = [ref_bytes(n) for n in files]
+            t = time.time()
+            row = {"set": "v7", "scene": key, "refs": files}
+            try:
+                raw = run(model_id, extra, text, 1, refs, account, token)
+                Image.open(io.BytesIO(raw)).convert("RGB").save(os.path.join(out, f"{key}.webp"), quality=88)
+                row.update(ok=True, sec=round(time.time() - t, 1))
+            except Exception as e:
+                row.update(ok=False, err=str(e)[:300], sec=round(time.time() - t, 1))
+            print(json.dumps(row, ensure_ascii=False))
+            log.append(row)
+        json.dump(log, open(os.path.join(out, "log.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+        return
     if a.set.startswith("v6"):   # 6차: 바탕 고치기 — v6 = klein-4b 24장(약 2,000) · v6-9b · v6-dev = --only 번호만(A · B 두 장씩)
         name = {"v6": "klein-4b", "v6-9b": "klein-9b", "v6-dev": "dev"}[a.set]
         model_id, extra, _ = MODELS[name]
