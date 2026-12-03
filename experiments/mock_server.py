@@ -155,7 +155,7 @@ LIVE = [
     ("Newfact 뉴스 (글 · 한국 홈 `오늘의 Newfact` · 리포트 뉴스 사실)", ["news-posts/mock_news_post.html", "news-posts/mock_news_related_stock.html", "news-posts/mock_news_post_5.html", "news-posts/mock_news_home_kr.html", "news-posts/mock_news_facts.html"]),   # 11-25 발행(피드 `Newfact 뉴스` 라벨 확인 11-26) · 표본 글 20여 개는 휴지통
     ("미국 증시 리포트", ["daily-report/daily_mock.html"]), ("한국 증시 리포트", ["kr-market-report/kr_report_mock.html", "kr-market-report/mock_money_flow.html"]),   # 11-29 시장 상태판 합친 꼴 확정(MS_MERGED 기본 켬)
     ("주요 인물 발언", ["people-radar/radar_mock.html"]), ("테마", ["theme-monitor/mock_theme-ai-capex.html"]),
-    ("Hot Issue", ["issue_store/mock_issue_watch.html", "issue_store/mock_issue_watch-tariff.html", "issue_store/mock_issue_watch-export.html"]),   # 이란 · 관세 · 수출 통제 (6-11 시안 11-27)
+    ("Hot Issue", ["issue_store/mock_issue_watch.html"]),   # 이란 (관세 · 수출 통제 = 같은 화면 다른 예시라 12-03 정리 — 다시 그리면 휴지통으로)
     ("증시 전망", ["issue_store/mock_forecast-list-eh.html", "issue_store/mock_forecast-2.html", "issue_store/mock_forecast-nvda-2026q3.html",
                 "issue_store/mock_real_forecast-nvda-2026q3.html", "issue_store/mock_real_forecast-list.html", "issue_store/mock_real_forecast-2026-007.html", "issue_store/mock_real_forecast-2026-008.html", "issue_store/mock_real_forecast-2.html"]),   # mock_real_ = 상태 저장소 실제 판정 기록으로 그린 것 (2026-11-22 모든 날짜 줄 확인용)
     ("증시 전망 판정 뒤 기록 (타임라인 맨 위 `판정 뒤 n거래일` 줄 · 11-29 A안 확정)", ["issue_store/mock_after_verdict.html"]),   # 코드 적용 전 — 적용 뒤에도 대표
@@ -405,7 +405,7 @@ def sync_now():
 
 # 켤 때 · 10분마다 점검 — 다른 PC 와 목록이 어긋날 원인을 미리 찾아 서버 창 · 목록 맨 위에 알린다 (12-03)
 ROOT = os.path.dirname(BASE)
-_CHECK = {"behind": 0, "ahead": 0, "fetch_err": "", "files": [], "at": 0}
+_CHECK = {"behind": 0, "ahead": 0, "fetch_err": "", "files": [], "gone": [], "at": 0}
 
 
 def _rgit(*a, timeout=60):
@@ -424,13 +424,16 @@ def check_repo(fetch=True):
             _CHECK["ahead"], _CHECK["behind"] = int(cnt[0]), int(cnt[1])
         st = _rgit("-c", "core.quotepath=false", "status", "--porcelain", "--untracked-files=all", "--", "experiments").stdout
         shown = {f"{d}/{f}" for d, f, _ in mockups()}
-        files = []
+        files, gone = [], []
         for line in st.splitlines():
             p = line[3:].strip().strip('"')
             sp = p.split("/")   # experiments/<폴더>/output/<파일>
-            if len(sp) == 4 and sp[2] == "output" and f"{sp[1]}/{sp[3]}" in shown:
-                files.append(("새 파일" if line.startswith("??") else "고침", f"{sp[1]}/{sp[3]}"))
-        _CHECK["files"] = sorted(files)
+            if len(sp) == 4 and sp[2] == "output" and p.endswith(".html"):
+                if "D" in line[:2]:
+                    gone.append(f"{sp[1]}/{sp[3]}")   # 지웠지만 커밋 안 함 — 다른 PC 에는 남아 있다
+                elif f"{sp[1]}/{sp[3]}" in shown:
+                    files.append(("새 파일" if line.startswith("??") else "고침", f"{sp[1]}/{sp[3]}"))
+        _CHECK["files"], _CHECK["gone"] = sorted(files), sorted(gone)
         _CHECK["at"] = time.time()
     except (OSError, subprocess.SubprocessError, ValueError) as e:
         _CHECK["fetch_err"] = str(e)[:200]
@@ -450,6 +453,9 @@ def warnings():
     if _CHECK["files"]:
         out.append((f"커밋 안 한 목업 {len(_CHECK['files'])}개", "이 PC 목록에만 보입니다(고침 = 다른 PC 는 고치기 전 내용). 커밋 · 푸시해야 같아집니다.",
                     [f"{k} · {LABELS.get(p.split('/')[0], p.split('/')[0])} · {p.split('/')[1]}" for k, p in _CHECK["files"]]))
+    if _CHECK["gone"]:
+        out.append((f"지운 목업 {len(_CHECK['gone'])}개를 커밋 안 함", "다른 PC 목록에는 아직 남아 있습니다. 커밋 · 푸시하면 그쪽에서도 빠집니다.",
+                    [f"{LABELS.get(p.split('/')[0], p.split('/')[0])} · {p.split('/')[1]}" for p in _CHECK["gone"]]))
     return out
 
 
@@ -480,6 +486,55 @@ def warn_html():
         out.append("</div>")
     out.append("</div>")
     return "".join(out)
+
+
+PURGE_DAYS = 30   # 휴지통에서 마지막으로 고친 지 이만큼 지난 목업 = 지워도 되는 목업 (12-03, 지우기는 버튼으로만)
+
+
+def trash_keys(items, prefs):
+    """휴지통에 보이는 목업 키 — index_page 와 같은 규칙(직접 휴지통 · 표에 없는 파일 · 지난 버전)."""
+    return set(prefs["archive"]) | {f"{d}/{f}" for d, f, _ in items if stage_of(d, f) is None} | stale_keys(items)
+
+
+def purge_list():
+    """[(폴더, 파일, 며칠 전, git 에 있음)] — 휴지통에서 한 달 지난 목업, 오래된 순."""
+    import time
+    items = mockups()
+    with _lock:
+        prefs = load_prefs()
+    arch, lc, tr = trash_keys(items, prefs), last_change(items, prefs), git_changes()["tracked"]
+    now = time.time()
+    out = [(d, f, int((now - lc[k][0]) / 86400), k in tr) for d, f, _ in items
+           if (k := f"{d}/{f}") in arch and now - lc[k][0] > PURGE_DAYS * 86400]
+    return sorted(out, key=lambda x: -x[2])
+
+
+def purge_html():
+    rows = purge_list()
+    if not rows:
+        return ""
+    local = sum(1 for r in rows if not r[3])
+    esc = [f"<li>{html.escape(LABELS.get(d, d))} · {html.escape(f)} · {n}일 전{'' if t else ' · 로컬만'}</li>" for d, f, n, t in rows]
+    more = f'<details class="wm"><summary>{len(esc) - 5}개 더 보기</summary><ul>{"".join(esc[5:])}</ul></details>' if len(esc) > 5 else ""
+    return (f'<div class="warn purge"><b class="wt">지워도 되는 목업 {len(rows)}개</b>'
+            f'<span class="ps">휴지통에서 {PURGE_DAYS}일 넘게 고치지 않은 목업입니다. git 에 있는 것은 이력에서 되살릴 수 있고, '
+            f'로컬만 있는 {local}개는 지우면 되살릴 수 없습니다(스크립트로 다시 그리기만). 이 PC 에서만 지웁니다.</span>'
+            f'<ul>{"".join(esc[:5])}</ul>{more}'
+            f'<button class="pbtn" type="button" data-n="{len(rows)}">{len(rows)}개 지우기</button></div>')
+
+
+def purge_now():
+    """purge_list 를 다시 계산해 그 파일만 지운다(화면을 연 뒤 바뀐 것은 다시 계산한 기준)."""
+    n = 0
+    for d, f, _, _ in purge_list():
+        try:
+            os.remove(os.path.join(BASE, d, "output", f))
+            n += 1
+        except OSError:
+            pass
+    _CHECK["at"] = 0   # 다음 목록에서 점검 다시
+    print(f"[휴지통 정리] {n}개 지움", flush=True)
+    return n
 
 
 def sync_later(delay=3):
@@ -749,7 +804,7 @@ def index_page(mode="main"):
     import time
     if time.time() - _CHECK["at"] > 30:   # 커밋 안 한 목업은 30초마다 다시 본다(원격 받기는 10분마다)
         check_repo(fetch=False)
-    warn = warn_html() if mode == "main" else ""
+    warn = (warn_html() if mode == "main" else "") + (purge_html() if mode in ("main", "trash") else "")
     now = datetime.now().strftime("%m-%d %H:%M:%S")
     return f"""<!doctype html><html lang="ko"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1"><title>목업 목록</title>
@@ -777,6 +832,8 @@ body.edit .edit-btn:not(.reload-btn){{background:#1d2127;border-color:#1d2127;co
 .st{{display:inline-block;margin-right:7px;padding:1px 7px;border-radius:5px;background:#EDE9FE;color:#5B21B6;font-size:12px;font-weight:700;vertical-align:1px}} .st.hold{{background:#F1F5F9;color:#475569}} .st.done{{background:#DCFCE7;color:#166534}} .zs{{display:block;margin-top:3px;color:#8a919c;font-size:12px;font-weight:400}}
 .when{{display:block;margin-top:4px;color:#2563EB;font-size:13px;font-weight:400}} .cut{{color:#5b6370;font-size:13px;margin:-6px 0 16px}} .cut a{{color:#2563EB}}
 .warn{{background:#FFFBEB;border:1px solid #F59E0B;border-radius:10px;padding:12px 14px;margin-bottom:16px;font-size:14px}} .warn .wt{{display:block;color:#92400E;margin-bottom:6px}}
+.purge{{background:#F8FAFC;border-color:#CBD5E1}} .purge .wt{{color:#1d2127}} .ps{{display:block;color:#5b6370;font-size:13px}}
+.pbtn{{margin-top:10px;min-height:40px;padding:0 16px;border:1px solid #B91C1C;border-radius:8px;background:#fff;color:#B91C1C;font:inherit;font-weight:600;cursor:pointer}}
 .wi{{margin-top:8px}} .wi b{{display:block;color:#1d2127}} .wi span{{color:#5b6370;font-size:13px}} .warn ul{{margin:4px 0 0;padding-left:18px;color:#5b6370;font-size:13px;overflow-wrap:anywhere}} .wm summary{{color:#2563EB;font-size:13px;cursor:pointer;margin-top:4px}}
 .foot{{margin-top:24px}} details.more{{background:none;border:0}} details.more>summary{{padding:10px 14px;color:#2563EB;font-weight:600;font-size:14px}} details.more .row{{border:1px solid #e3e6eb;border-radius:10px;margin-bottom:8px}} .big.dark{{background:#1d2127;border-color:#1d2127;color:#fff}} .big.dark span{{color:#c3c8d0}}
 </style></head><body>
@@ -787,6 +844,13 @@ const ds = [...document.querySelectorAll('details')];
 document.querySelectorAll('.back').forEach(b => b.addEventListener('click', async () => {{
   await fetch('/archive?k=' + encodeURIComponent(b.dataset.k), {{method: 'POST'}}); location.reload();
 }}));
+// 휴지통 한 달 지난 목업 지우기 — 확인 창 뒤에만 (12-03)
+const pb = document.querySelector('.pbtn');
+if (pb) pb.addEventListener('click', async () => {{
+  if (!confirm(pb.dataset.n + '개를 이 PC 에서 지웁니다. 로컬만 있는 것은 되살릴 수 없습니다. 지울까요?')) return;
+  pb.disabled = true;
+  await fetch('/purge', {{method: 'POST'}}); location.reload();
+}});
 // 수정(연필) 아이콘 = 삭제 버튼 보이기 · 숨기기, 삭제 뒤 새로고침에도 유지 (2026-11-13 사용자)
 const eb = document.querySelector('.edit-btn');
 if (eb) {{
@@ -1313,6 +1377,11 @@ class Handler(SimpleHTTPRequestHandler):
 
     def do_POST(self):
         u = urlparse(self.path)
+        if u.path == "/purge":
+            purge_now()
+            self.send_response(204)
+            self.end_headers()
+            return
         if u.path not in ("/star", "/archive"):
             self.send_error(404)
             return
