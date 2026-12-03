@@ -18,6 +18,8 @@ sys.path.insert(0, os.path.join(BASE, ".."))
 import design_kit as dk  # noqa: E402
 import build_weekly as BW  # noqa: E402
 import story_render as SR  # noqa: E402
+sys.path.insert(0, os.path.join(BASE, "..", "daily-report"))
+import cards as C  # noqa: E402 — 세로 막대 그래프(col_chart · chart_card)
 
 OUT = os.path.join(BASE, "output")
 SAT = "2026-11-28"
@@ -41,12 +43,15 @@ KR_REVIEW = {
     "title": "급등락 끝에 제자리로 돌아온 코스피, 매수세는 반도체 밖으로 옮겨간 한 주",
     "overview": "코스피는 하루 6%대 급등과 급락을 오간 끝에 **지난주 금요일과 거의 같은 자리에서 한 주를 마쳤습니다**. 그런데 같은 한 주 동안 코스닥은 10% 가까이 올랐습니다. ==반도체 대형주가 제자리로 돌아오는 동안 매수세가 2차전지와 바이오로 옮겨간 것==이 두 지수를 갈랐습니다. 다만 외국인은 목요일까지 코스피에서 1조 6천억 원 넘게 팔아, 주 후반 반등은 외국인 매수보다 정책 기대가 받친 반등이었습니다.",
     # 주 초의 생각 → 한 주 뒤 결과: 그 주 평일 시황 글에 실린 시각(누가 · 무엇을)을 주말 숫자와 맞대어 본다. 평일 글 문장을 옮기지 않는다
-    "thoughts": [
+    "thoughts": [   # verdict = 맞음 · 빗나감 · 지켜볼 일, line = 한 줄 결론
         {"when": "월요일", "said": "증시안정펀드 준비 소식이 나오자 유진투자증권 상무는 정부가 움직였다는 점에서 바닥이 가깝다는 신호로 봤습니다. 펀드 규모가 작아 효과가 낮다는 우려도 함께 나왔습니다.",
+         "verdict": "지켜볼 일", "line": "금요일 종가는 월요일보다 높지만, 바닥인지는 아직 확인되지 않았습니다.",
          "result": "코스피는 수요일 4,697.51까지 한 번 더 밀린 뒤 **금요일 4,915.68로 마쳐 월요일 종가보다 4.40% 높았습니다**. 반등의 계기도 증시안정펀드 확대 논의였습니다. 다만 펀드는 아직 가동되지 않았고 외국인은 목요일까지 1조 6,404억 원을 순매도해, ==바닥 여부는 기대가 아닌 실제 자금으로 확인할 일==로 남았습니다."},
         {"when": "화요일", "said": "젠슨 황 복귀 소식에 코스피가 6.32% 뛴 날, iM증권 이사와 SK증권 차장은 수급에 따른 급반등이라며 V자 반등보다 눌림목을 먼저 확인해야 한다고 봤습니다.",
-         "result": "하루 뒤 수요일 **코스피는 6.16% 내려 화요일 오름폭을 거의 그대로 내줬습니다**. 삼성전자가 10.19%, SK하이닉스가 11.57% 내렸습니다. ==급반등 다음 날을 조심하자던 쪽이 하루 만에 맞았습니다==."},
-        {"when": "화요일", "said": "반도체에서 시작한 매수세가 로봇과 자동차로 번지며 현대차가 11.11% 급등했고, 로봇 사업 가치가 부각된다는 분석이 나왔습니다.",
+         "verdict": "맞음", "line": "급반등은 하루 만에 꺾였고, 금요일 종가도 화요일보다 낮았습니다.",
+         "result": "하루 뒤 수요일 **코스피는 6.16% 내려 화요일 오름폭을 거의 그대로 내줬습니다**. 삼성전자가 10.19%, SK하이닉스가 11.57% 내렸습니다. 금요일 반등 뒤에도 코스피 종가는 화요일보다 1.80% 낮았습니다."},
+        {"when": "화요일", "said": "반도체에서 시작한 매수세가 로봇과 자동차로 번지며 현대차가 11.11% 급등했고, 한국투자증권 애널리스트는 로봇 사업 가치가 부각되고 있다고 분석했습니다.",
+         "verdict": "빗나감", "line": "매수세는 자동차에 머물지 않고 2차전지와 바이오로 옮겨갔습니다.",
          "result": "현대차는 목요일 3.90% 내리는 등 뒤로 밀려 한 주 오름폭이 6.34%로 줄었습니다. **주 후반 매수세가 실제로 옮겨간 곳은 2차전지와 바이오**였습니다. 삼성SDI가 한 주 13.30%, 에코프로가 12.89% 올랐고, 헬스케어는 13.87% 올라 업종 가운데 가장 크게 올랐습니다."},
     ],
     "drivers": [
@@ -55,16 +60,28 @@ KR_REVIEW = {
         {"heading": "외국인이 판 한 주에 지수가 오른 까닭",
          "body": "외국인은 월요일부터 목요일까지 **코스피에서 1조 6,404억 원을 순매도**했고, 수요일 하루에만 1조 9,068억 원을 팔았습니다. 20거래일 누적 순매도는 지난주 금요일 14조 8천억 원에서 목요일 17조 5천억 원으로 불어났고, 원/달러 환율도 한 주 사이 11.9원 올랐습니다. 그런데도 지수가 오른 배경으로는 ==증시안정펀드 확대 논의와 거버넌스 개혁 기대==가 꼽혔습니다. 한편 목요일 한국은행은 기준금리를 3.25%로 올리고 추가 인상 가능성도 열어 두었습니다. 외국인 매도와 금리 부담은 그대로인 채 기대가 먼저 움직인 반등이어서, 다음 주에는 외국인 매도가 줄어드는지가 먼저 확인할 숫자입니다."},
     ],
-    "takeaway": "한 주로는 헬스케어와 소재 · 산업재가 크게 올랐고, 부동산만 내렸습니다.",
-    # Newfact 기록으로 본 한 주 — 이슈 기록(issue_state_log.json 11-23 → 11-27 실제 값) · 열려 있는 증시 전망(hypo.json) 종목의 한 주 등락(평일 묶음 등락을 곱해 이은 값)
+    "takeaway": "주간 업종은 헬스케어와 소재 · 산업재가 크게 올랐고, 부동산만 내렸습니다.",
+    # Newfact 기록으로 본 한 주 — 건수 나열이 아니라 경향(지난주 → 이번 주 · 주 초 → 주말). 값 = issue_state_log.json history · 증시 전망 페이지 Timeline(11-23 ~ 27) 실제 기록
     "records": {
-        "lead": "Newfact 가 날마다 기록하는 이슈 가운데 한 주 동안 가장 크게 바뀐 것은 관세입니다. **기사 수가 14건에서 81건으로 늘었고**, 방향 판정도 미정에서 강화 쪽으로 바뀌었습니다.",
-        "issues": [("관세", "방향 미정 → 강화 쪽 · 수요일부터 기사 급증", "14 → 81건"),
-                   ("반도체 수출 통제", "화 · 수요일 기사가 35건까지 늘었다가 금요일 다시 조용함", "18 → 14건"),
-                   ("이란 전쟁", "한 주 내내 조용함 · 시장도 평소 범위", "87 → 43건")],
-        "forecasts": [("알테오젠 급락, 반등할까 더 빠질까?", "증시 전망 · 판정 전", 5.56),
-                      ("기아 급락, 반등할까 더 빠질까?", "증시 전망 · 판정 전", 6.62)],
+        "issues": [
+            ("관세", "방향 미정", "강화 쪽", "지난주에는 어느 쪽인지 정해지지 않았지만, 수요일부터 기사가 14건에서 81건으로 늘며 강화 쪽으로 기울었습니다. 금요일 주식 시장 반응은 평소 범위로 돌아왔습니다."),
+            ("반도체 수출 통제", "강화 쪽 · 시장 반응", "강화 쪽 · 잠잠", "지난주 내내 미국 반도체가 강화 방향으로 움직였고 화 · 수요일까지 이어졌습니다. 금요일에는 기사도 시장 반응도 잦아들었지만, 방향이 완화 쪽으로 바뀐 것은 아닙니다."),
+            ("이란 전쟁", "확전 쪽 · 조용함", "확전 쪽 · 조용함", "두 주째 시장 반응이 평소 범위입니다. 기사 수도 87건에서 43건으로 줄었습니다."),
+        ],
+        "forecasts": [
+            ("알테오젠 급락, 반등할까 더 빠질까?", "하락 지속 조짐", "지켜보는 중", "화요일에는 급락 뒤 8.5%p 더 빠져 하락 지속 쪽으로 기울었지만, 주 후반 바이오 반등으로 금요일에는 급락 뒤 1.9%p 빠진 자리까지 돌아왔습니다. 어느 쪽으로도 기울지 않은 채 다음 주로 넘어갑니다."),
+            ("기아 급락, 반등할까 더 빠질까?", "지켜보는 중", "지켜보는 중", "수 · 목요일에는 급락 폭의 절반 가까이 회복해 반등 쪽으로 기울었지만, 금요일에 다시 밀렸습니다. 1.5%p 더 회복하면 반등으로 판정됩니다."),
+        ],
     },
+    # 요일별 흐름 — 그날 지수를 움직인 까닭 한 문장(그 주 평일 글에서)
+    "day_notes": {"2026-11-23": "미국 AI 투자 불안에 전 업종이 내렸습니다. 외국인 순매도가 7거래일째 이어졌습니다.",
+                  "2026-11-24": "젠슨 황의 엔비디아 복귀 소식에 반도체와 자동차가 급등해 5,000선을 되찾았습니다.",
+                  "2026-11-25": "간밤 엔비디아 급락과 관세 우려에 삼성전자 · SK하이닉스가 10% 넘게 내렸습니다.",
+                  "2026-11-26": "한국은행의 성장률 전망 상향과 증시안정펀드 확대 검토에 소폭 반등했습니다.",
+                  "2026-11-27": "거버넌스 개혁 기대에 2차전지와 바이오로 매수세가 번지며 코스닥이 8.13% 올랐습니다."},
+    # 한 주 분석 그래프 재료 — 평일 묶음 실제 값(하루 등락 %, 월 ~ 금 · 외국인 순매수 억원 월 ~ 목)
+    "charts": {"cum": [("삼성SDI", [-0.25, 13.64, -7.67, 0.0, 8.25]), ("삼성전자", [-1.37, 6.7, -10.19, 0.35, 4.55]), ("코스피", [-3.31, 6.32, -6.16, 0.29, 4.34])],
+               "foreign": [("월", -2395), ("화", 6144), ("수", -19068), ("목", -1085)]},
     "next": ["외국인 수급 — 목요일까지 이어진 순매도가 줄어드는지",
              "증시안정펀드 — 규모와 가동 시점이 정해지는지",
              "화요일 11월 수출입 동향 — 반도체 수출이 숫자로 버텨 주는지",
@@ -139,31 +156,131 @@ def rich(text, color):
     return SR.who(SR.emph(SR.directional(dk.tint(dk.esc(text))), True, color))
 
 
+VERDICT = {"맞음": ("#047857", "#ECFDF5"), "빗나감": ("#4B5563", "#F3F4F6"), "지켜볼 일": ("#B45309", "#FFFBEB")}
+
+
+def chip(text, ink="#4B5563", bg="#F3F4F6", bold=False):
+    return (f'<span style="display:inline-block;padding:2px 9px;border-radius:6px;background:{bg};color:{ink};font-size:{dk.TINY};line-height:{dk.LH_TINY};'
+            f'font-weight:{700 if bold else 400};white-space:nowrap;">{dk.esc(text)}</span>')
+
+
 def thoughts_card(items, color):
-    """주 초의 생각 → 한 주 뒤 결과 — 카드 하나에 위 = 그때 나온 생각(회색 이름표) · 아래 = 결과(색 이름표)."""
+    """주 초 전문가 의견 → 한 주 뒤 결과 — 위 = 전문가 의견(요일) · 아래 = 결과: 판정 이름표 + 한 줄 결론 먼저, 그다음 풀이."""
     out = []
     tag = f"display:block;font-size:{dk.TINY};line-height:{dk.LH_TINY};"
     txt = f"display:block;margin-top:4px;font-size:17px;line-height:28px;color:#333;{SR.BODY_WRAP}"
     for x in items:
+        ink, bg = VERDICT[x["verdict"]]
         out.append('<div data-cards="1" style="margin:0 0 8px;"><span style="display:block;background:#fff;border:1px solid #E2E8F0;border-radius:8px;padding:18px 16px;">'
-                   f'<span style="{tag}color:#6B7280;">{dk.esc(x["when"])}에 나온 생각</span>'
+                   f'<span style="{tag}color:#6B7280;"><b style="color:#111;">전문가 의견</b> ({dk.esc(x["when"])})</span>'
                    f'<span style="{txt}">{rich(x["said"], color)}</span>'
-                   f'<span style="{tag}margin-top:14px;padding-top:14px;border-top:1px solid #E2E8F0;font-weight:700;color:{color};">한 주 뒤 결과</span>'
-                   f'<span style="{txt}">{rich(x["result"], color)}</span></span></div>')
+                   f'<span style="{tag}margin-top:14px;padding-top:14px;border-top:1px solid #E2E8F0;color:#6B7280;"><b style="color:#111;">결과</b> (한 주 뒤)</span>'
+                   f'<span style="display:flex;align-items:flex-start;gap:8px;margin-top:8px;">{chip(x["verdict"], ink, bg, True)}'
+                   f'<span style="font-size:17px;line-height:26px;font-weight:700;color:#111;{SR.BODY_WRAP}">{dk.esc(x["line"])}</span></span>'
+                   f'<span style="{txt}margin-top:8px;">{rich(x["result"], color)}</span></span></div>')
     return "".join(out)
 
 
-def records_card(r, color):
-    """Newfact 기록으로 본 한 주 — 이슈 기록 줄(기사 수 월 → 금) + 열려 있는 증시 전망 종목 한 주 등락."""
-    def name(a, b):
-        return (f'<b style="color:#111;">{dk.esc(a)}</b>'
-                f'<span style="display:block;margin-top:2px;font-weight:400;font-size:{dk.TINY};line-height:{dk.LH_TINY};color:#6B7280;white-space:normal;">{dk.esc(b)}</span>')
-    pad = dk.SEP_GAP - 5 - 1
-    iss = [(name(a, b), f'<span style="font-size:16px;color:#111;">{dk.esc(v)}</span>', "", 68) for a, b, v in r["issues"]]
-    fc = [(name(a, b), f'<span style="font-size:16px;">{SR.chg(v)}</span>', "", 70) for a, b, v in r["forecasts"]]
-    return (SR.para(rich(r["lead"], color))
-            + caption("이슈 기록 · 기사 수는 그날까지 48시간 동안, 월요일 → 금요일") + dk.ccard(iss, pad=pad)
-            + caption("열려 있는 증시 전망 · 종목의 한 주 등락") + dk.ccard(fc, pad=pad))
+def trend_rows(rows, labels, th):
+    """경향 줄 — 이름 · `앞 → 뒤` 상태 이름표(뒤 = 색) · 한 주 동안 어떻게 바뀌었나 한두 문장."""
+    out = []
+    for i, (name, was, now, text) in enumerate(rows):
+        arrow = '<span style="color:#9CA3AF;font-size:14px;">→</span>'
+        out.append(f'<span style="display:block;padding:16px 14px;{"" if i == 0 else "border-top:1px solid #E2E8F0;"}">'
+                   f'<b style="display:block;font-size:17px;line-height:24px;color:#111;">{dk.esc(name)}</b>'
+                   f'<span style="display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:8px;">'
+                   f'<span style="font-size:{dk.TINY};line-height:{dk.LH_TINY};color:#6B7280;">{labels[0]}</span>{chip(was)}{arrow}'
+                   f'<span style="font-size:{dk.TINY};line-height:{dk.LH_TINY};color:#6B7280;">{labels[1]}</span>{chip(now, th["soft"][1], th["card"], True)}</span>'
+                   f'<span style="display:block;margin-top:8px;font-size:16px;line-height:26px;color:#333;{SR.BODY_WRAP}">{SR.directional(dk.tint(dk.esc(text)))}</span></span>')
+    return SR.white_card("".join(out))
+
+
+def records_card(r, th):
+    """Newfact 기록으로 본 한 주 — 이슈는 지난주 → 이번 주, 열려 있는 증시 전망은 주 초 → 주말 경향."""
+    return (caption("이슈 기록 · 지난주와 견준 이번 주") + trend_rows(r["issues"], ("지난주", "이번 주"), th)
+            + caption("열려 있는 증시 전망 · 주 초와 견준 주말") + trend_rows(r["forecasts"], ("주 초", "주말"), th))
+
+
+def cum(xs):
+    out, p = [0.0], 1.0
+    for x in xs:
+        p *= 1 + x / 100
+        out.append(round((p - 1) * 100, 2))
+    return out
+
+
+def cum_chart(series):
+    """한 주 누적 등락 선 그래프 — 지난주 금요일 = 0, 주인공 둘 + 비교 대상 코스피(회색 선)."""
+    cols = [dk.CHART_MAIN, "#14B8A6"]
+    ss = [(nm, cum(xs), cols[i] if i < 2 else dk.CHART_CMP, "solid" if i < 2 else "dash") for i, (nm, xs) in enumerate(series)]
+    return dk.trend_card("한 주 누적 등락 (전주 금요일 종가 = 0)", ["전주", "월", "화", "수", "목", "금"], ss, lambda v: f"{v:+.1f}%".replace("-", "−"), ends_only=True)
+
+
+def foreign_chart(rows):
+    """외국인 코스피 순매수 세로 막대 — 조 원, 금요일 값은 하루 늦게 나와 없음."""
+    g = [(wd, [round(v / 10000, 2)]) for wd, v in rows]
+    return (C.chart_card("외국인 코스피 순매수 (조 원)", g, [C.sign_bg], [C.sign_fg], [], fmt=lambda v: f"{v:+.2f}".replace("-", "−"))
+            + caption("위 = 산 날 · 아래 = 판 날 · 금요일 값은 다음 거래일에 나옵니다"))
+
+
+def sector_bars(secs, base_name, base_chg):
+    """주간 업종 등락 가로 막대 — 높은 순, 비교 대상(대표 지수)을 회색 막대로 같은 줄에 끼움."""
+    rows = sorted([(x["name"], x["chg_pct"], False) for x in secs] + [(base_name, base_chg, True)], key=lambda r: -r[1])
+    mx = max(abs(v) for _, v, _ in rows) or 1
+    names = [f"비교 대상 : {n}" if b else n for n, _, b in rows]
+    vals = [SR.chg(v) for _, v, _ in rows]
+    w = dk.bar_widths(names, vals)
+    out = "".join(dk.bar_row(names[i] if not b else f'<span style="font-weight:400;color:#6B7280;">{names[i]}</span>', abs(v) / mx,
+                             dk.CHART_CMP if b else (dk.CHART_UP if v >= 0 else dk.CHART_DN), vals[i], w, first=(i == 0), sep=False, pad=7)
+                  for i, (n, v, b) in enumerate(rows))
+    return f'<div data-cards="1" style="margin:0 0 8px;"><span style="{dk.MULTI}padding:8px 0;">{out}</span></div>'
+
+
+def sector_section(col, b, th):
+    tb, ti = th["take"]
+    w = b["week"]
+    base = w["indices"][0]
+    take = (f'<div style="background:{tb};border-radius:10px;padding:{18 - dk.VP}px 14px {18 - dk.VP}px 22px;margin:0 0 8px;">'
+            f'<p style="margin:0;{SR.BODY_WRAP}font-size:{SR.FLOW_FS};line-height:{SR.FLOW_LH};font-weight:700;color:{ti};">{SR.directional(dk.tint(dk.esc(col["takeaway"])))}</p></div>')
+    return section("주간 업종 흐름", take + caption("지난주 금요일 종가 대비 한 주 등락") + sector_bars(w["sectors"], base["name"], base["chg_pct"]), "bars", th["solid"])
+
+
+def days_chart(b, notes, th):
+    """요일별 흐름 — 위 = 대표 지수 하루 등락 세로 막대(월 ~ 금), 아래 = 날짜마다 그날의 까닭. 막대나 줄을 누르면 그날이 강조된다."""
+    first = b["week"]["indices"][0]["name"]
+    days = b["week"]["days"]
+    vals = [next(i["chg_pct"] for i in x["indices"] if i["name"] == first) for x in days]
+    n = len(days)
+    frame = dk.col_frame
+
+    def hit(bars_html, *a, **k):   # 막대 칸마다 누르는 자리(칸 전체 높이)를 얹는다
+        hits = "".join(f'<span data-wk="{i}" style="position:absolute;left:{i * 100 / n:.3f}%;width:{100 / n:.3f}%;top:0;bottom:0;cursor:pointer;"></span>' for i in range(n))
+        return frame(bars_html + hits, *a, **k)
+    dk.col_frame = hit
+    try:
+        chart = C.chart_card(f"{first} 하루 등락 (%)", [(f'{x["weekday"]} {md(x["date"])}', [v]) for x, v in zip(days, vals)], [C.sign_bg], [C.sign_fg], [])
+    finally:
+        dk.col_frame = frame
+    k = [0]
+
+    def mark(m):   # 막대 · 그 위 숫자에 요일 번호
+        i = k[0] // 2
+        k[0] += 1
+        return f'<span data-wk-bar="{i}" style="position:absolute;left:calc('
+    chart = re.sub(r'<span style="position:absolute;left:calc\(', mark, chart, count=2 * n)
+    rows = "".join(
+        f'<span data-wk-row="{i}" style="display:block;padding:12px 14px;cursor:pointer;{"" if i == 0 else "border-top:1px solid #E2E8F0;"}">'
+        f'<span style="display:flex;justify-content:space-between;align-items:center;"><span><b style="color:#111;font-size:16px;">{x["weekday"]}</b> '
+        f'<span style="color:#6B7280;font-size:{dk.TINY};">{md(x["date"])}</span></span><span style="font-size:16px;">{SR.chg(v)}</span></span>'
+        f'<span data-wk-t="1" style="display:block;margin-top:4px;font-size:14px;line-height:22px;color:#6B7280;{SR.BODY_WRAP}">{dk.esc(notes.get(x["date"], ""))}</span></span>'
+        for i, (x, v) in enumerate(zip(days, vals)))
+    js = ('<script>(function(){var r=document.getElementById("wk-days");if(!r)return;function sel(i){'
+          'r.querySelectorAll("[data-wk-row]").forEach(function(e){var on=e.getAttribute("data-wk-row")==i;e.style.background=on?"%s":"";'
+          'var t=e.querySelector("[data-wk-t]");t.style.fontSize=on?"17px":"14px";t.style.lineHeight=on?"28px":"22px";t.style.color=on?"#111":"#6B7280";t.style.fontWeight=on?"700":"400";});'
+          'r.querySelectorAll("[data-wk-bar]").forEach(function(e){e.style.opacity=e.getAttribute("data-wk-bar")==i?"1":"0.35";});}'
+          'r.addEventListener("click",function(ev){var t=ev.target.closest("[data-wk],[data-wk-row]");if(t)sel(t.getAttribute("data-wk")||t.getAttribute("data-wk-row"));});'
+          'sel("%d");})();</script>') % (th["card"], n - 1)
+    return (f'<div id="wk-days">{chart}' + caption("막대나 날짜를 누르면 그날의 까닭이 크게 보입니다") + SR.white_card(rows) + '</div>'), js
 
 
 def next_card(items):
@@ -215,7 +332,10 @@ def tail_section(t, us_last, color):
 
 def page(col, b, market, mood):
     br = week_brief(b)
-    _, html, _ = SR.render(dict(col, sectors=[], points=[]), br, lists_live=False, mood_base=mood)
+    deep0 = bool(col.get("thoughts"))
+    if deep0:
+        br["close"]["sectors"] = []
+    _, html, _ = SR.render(dict(col, sectors=[], points=[], **({"takeaway": ""} if deep0 else {})), br, lists_live=False, mood_base=mood)
     w = b["week"]
     basis_old = f'{md(w["to"])} {"미국" if col["slot"] == "am" else "한국"} 종가'
     review = col["kind"] == "week-review"
@@ -225,18 +345,27 @@ def page(col, b, market, mood):
     cap = caption("지난주 금요일 종가 대비 한 주 등락" if review else "지난주 한 주 등락(그 전 주 금요일 종가 대비)")
     html = html.replace('<div data-cards="1"', cap + '<div data-cards="1"', 1)
     if review:
-        deep = bool(col.get("thoughts"))   # 깊이 보는 새 짜임(12-03 사용자: 나열 말고 분석 · 주 초 생각 → 결과 · 우리 기록의 한 주 변화 · 다음 주 지켜볼 것)
+        deep = bool(col.get("thoughts"))   # 깊이 보는 새 짜임(12-03 사용자: 나열 말고 분석 · 전문가 의견 → 결과 판정 · 그래프 · 우리 기록의 경향 · 다음 주 지켜볼 것)
         html = html.replace(">장을 움직인 변수<", ">한 주 분석<" if deep else ">한 주를 움직인 변수<", 1)
+        html = html.replace(">업종과 주요 종목<", ">한 주 업종 흐름<", 1)
+        js = ""
         if deep:
             k = html.find('</p></div>', html.find('data-lead="1"')) + len('</p></div>')
-            html = html[:k] + dk.fix_colons(section("주 초의 생각, 한 주 뒤 결과", thoughts_card(col["thoughts"], th["ink"]), "scale", th["solid"])) + html[k:]
-        html = html.replace(">업종과 주요 종목<", ">한 주 업종 흐름<", 1)
-        days = section("요일별 흐름", days_card(b, market), "calendar", th["solid"])
+            html = html[:k] + dk.fix_colons(section("주 초 전문가 의견, 한 주 뒤 결과", thoughts_card(col["thoughts"], th["ink"]), "scale", th["solid"])) + html[k:]
+            ch = col.get("charts") or {}
+            if ch.get("cum"):   # 첫 분석 글 아래(둘째 소제목 앞)
+                k = html.find('<div data-sub="1"', html.find('<div data-sub="1"', html.find(">한 주 분석<")) + 10)
+                html = html[:k] + cum_chart(ch["cum"]) + html[k:]
+            body, js = days_chart(b, col.get("day_notes") or {}, th)
+            days = section("요일별 흐름", body, "calendar", th["solid"])
+        else:
+            days = section("요일별 흐름", days_card(b, market), "calendar", th["solid"])
         k = html.find('<div data-related')
-        extra = ((section("Newfact 기록으로 본 한 주", records_card(col["records"], th["ink"]), "news", th["solid"]) if col.get("records") else "")
-                 + days + (tail_section(col["tail"], b["us_last"], th["ink"]) if col.get("tail") and b.get("us_last") else "")
-                 + (next_card(col["next"]) if col.get("next") else ""))
-        html = html[:k] + dk.fix_colons(extra) + html[k:]
+        extra = (((foreign_chart(col["charts"]["foreign"]) if (col.get("charts") or {}).get("foreign") else "") + sector_section(col, b, th)) if deep else "")
+        extra += ((section("Newfact 기록으로 본 한 주", records_card(col["records"], th), "news", th["solid"]) if col.get("records") else "")
+                  + days + (tail_section(col["tail"], b["us_last"], th["ink"]) if col.get("tail") and b.get("us_last") else "")
+                  + (next_card(col["next"]) if col.get("next") else ""))
+        html = html[:k] + dk.fix_colons(extra) + js + html[k:]
     else:
         html = html.replace(">장을 움직인 변수<", ">이번 주 볼 것<", 1)
         ev = section("이번 주 일정", events_card(b["next_week"]["items"]), "calendar", th["solid"])
