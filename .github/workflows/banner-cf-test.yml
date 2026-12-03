@@ -23,10 +23,10 @@ on:
         required: false
         default: 'flux-1-schnell,lucid-origin'
       scene_set:
-        description: '(scene) v7 = 두 캐릭터 바탕 고치기 13장 · v6 = 바탕 고치기 klein-4b 24장 · v6-9b · v6-dev = scene_only 번호만 · v5 = 전장 장면 넷 · v5c · v4b · v4a · v4c · v3 · v2 · v1'
+        description: '(scene) v8 = 극적 바탕 고치기 12장 · v7 = 두 캐릭터 바탕 고치기 13장 · v6 = 바탕 고치기 klein-4b 24장 · v6-9b · v6-dev = scene_only 번호만 · v5 = 전장 장면 넷 · v5c · v4b · v4a · v4c · v3 · v2 · v1'
         type: choice
-        options: [v7, v6, v6-9b, v6-dev, v5, v5c, v4b, v4a, v4c, v3, v2, v1]
-        default: v7
+        options: [v8, v7, v6, v6-9b, v6-dev, v5, v5c, v4b, v4a, v4c, v3, v2, v1]
+        default: v8
       scene_only:
         description: '(scene, v6) 번호만 (쉼표, 예: U3,M4) — v6-9b · v6-dev 는 하나 · 둘'
         type: string
@@ -92,7 +92,7 @@ jobs:
           ONLY: ${{ inputs.scene_only }}
         run: |
           case "$ONLY" in *[!A-Za-z0-9,]*) echo "번호가 이상합니다"; exit 1;; esac
-          if [ "$SET" = "v7" ]; then python experiments/war-map/scene_test.py --set v7
+          if [ "$SET" = "v7" ] || [ "$SET" = "v8" ]; then python experiments/war-map/scene_test.py --set "$SET"
           elif [ "${SET#v6}" != "$SET" ]; then python experiments/war-map/scene_test.py --set "$SET" --only "$ONLY"
           elif [ "$SET" != "v1" ]; then python experiments/war-map/scene_test.py --set "$SET" --seeds 3
           else python experiments/war-map/scene_test.py --models "$MODELS" --seeds 2; fi

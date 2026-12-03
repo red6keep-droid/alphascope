@@ -168,7 +168,7 @@ def v4_jobs(which):
 # 6차 시험(12-03 사용자): 사용자가 좋은 모델로 뽑은 바탕 그림(cells/src/base_*.png)을 디테일만 고친다.
 # 지시 12개(바탕 셋 × 강도 넷) × 첨부 두 방식(A = 바탕만 · B = 바탕 + 캐릭터 기준 그림). 문서 = 비공개 전장-첨부-그림-프롬프트.md 4절.
 LOOK = {
-    "up": "the orange flame-haired character with round yellow glasses and a brown belt",
+    "up": "the orange flame-haired character with round yellow glasses and a short navy vest",
     "down": "the blue character with big floppy ears, a blue neckerchief and a small brown backpack",
     "mid": "the round yellow chick with a green cap and an orange feather tuft",
 }
@@ -260,8 +260,46 @@ def v7_jobs():
     return jobs
 
 
-def ref_bytes(name):
+# 8차 시험(12-03): 극적인 바탕(강도 3) 고치기 — B 방식. 보는 것 = 안전 필터 · 공중 자세 · 기울어진 화면 · 섬광이 살아남나 · 랜드마크 더하기 · 기준 그림 좌우 뒤집기 영향.
+V8 = [   # (번호, 바탕 파일, 주인공, 조연, 종류, 바꿀 것)
+    ("D3a", "base_D3_1", "down", None, "light", "make it pour with rain: heavy rain streaks across the whole scene and the sky even darker grey"),
+    ("D3b", "base_D3_1", "down", None, "light", "make the dust cloud and smoke much thicker and darker, filling more of the sky"),
+    ("D3c", "base_D3_1", "down", None, "add", "add, far away on the horizon behind the dust, the small dark silhouette of a factory with two tall chimneys"),
+    ("D3d", "base_D3_1", "down", None, "light", "make it late evening twilight: deep blue dusk sky, the white flash now the only bright light"),
+    ("U3a", "base_U3_1", "up", None, "light", "turn it into sunset: the sky glows deep orange and purple, the sun low on the horizon"),
+    ("U3b", "base_U3_1", "up", None, "light", "make it night: dark blue starry sky, the fireworks now the brightest light in the scene"),
+    ("U3c", "base_U3_1", "up", None, "add", "add, far below on the ground near the river, the small silhouette of a factory with two tall chimneys"),
+    ("U3d", "base_U3_1", "up", None, "prop", "replace the fireworks with one big red signal flare rising on a smoke trail, so there are no fireworks anymore"),
+    ("S1a", "base_S1_1", "up", "down", "light", "make it night: dark blue starry sky with golden fireworks bursting above the hill"),
+    ("S1b", "base_S1_1", "up", "down", "prop", "replace the flower petals in the air with white and gold paper confetti"),
+    ("S1c", "base_S1_1", "up", "down", "add", "add, far away on the horizon behind the hill, the small silhouette of a factory with two tall chimneys"),
+    ("S1m", "base_S1_1", "up", "down", "light", "make it night: dark blue starry sky with golden fireworks bursting above the hill"),   # = S1a, 기준 그림 좌우 뒤집어 첨부
+]
+
+
+def v8_jobs():
+    jobs = []
+    for key, base, hero, sup, kind, change in V8:
+        H = LOOK[hero]
+        files = [f"src/{base}.png", f"src/ref_{hero}.png"] + ([f"src/ref_{sup}.png"] if sup else [])
+        if kind == "light":
+            head = f"Keep image 0 exactly as it is and change only the light and weather: {change}."
+        elif kind == "prop":
+            head = f"Keep image 0 exactly as it is and change only one thing: {change}."
+        else:
+            head = f"Keep image 0 exactly as it is and add only one thing: {change}."
+        keep = " Everything else stays the same: the characters' look, pose, position and size, the camera angle and the composition."
+        keep += f" Image 1 shows exactly how {H} looks; keep the character matching image 1."
+        if sup:
+            keep += f" Image 2 shows exactly how {LOOK[sup]} looks; keep that character matching image 2 and do not mix the two characters' colors or outfits."
+        jobs.append((key, files, head + keep + " " + V6_STYLE, key.endswith("m")))
+    return jobs
+
+
+def ref_bytes(name, mirror=False):
     im = Image.open(os.path.join(CELLS, name)).convert("RGBA")
+    if mirror and name.startswith("src/ref_"):
+        im = im.transpose(Image.FLIP_LEFT_RIGHT)
     im = im.crop(im.getbbox())
     im.thumbnail((500, 500), Image.LANCZOS)
     bg = Image.new("RGB", im.size, "white")
@@ -291,13 +329,31 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--models", default="klein-4b,klein-9b")
     ap.add_argument("--seeds", type=int, default=2)
-    ap.add_argument("--set", default="v1", choices=["v1", "v2", "v3", "v4a", "v4b", "v4c", "v5", "v5c", "v6", "v6-9b", "v6-dev", "v7"])
+    ap.add_argument("--set", default="v1", choices=["v1", "v2", "v3", "v4a", "v4b", "v4c", "v5", "v5c", "v6", "v6-9b", "v6-dev", "v7", "v8"])
     ap.add_argument("--only", default="", help="(v6) 번호만, 쉼표 — 예: U3,M4")
     a = ap.parse_args()
     account, token = os.environ.get("CF_ACCOUNT_ID", "").strip(), os.environ.get("CF_AI_TOKEN", "").strip()
     if not account or not token:
         sys.exit("CF_ACCOUNT_ID · CF_AI_TOKEN 이 없습니다 (GitHub Secrets).")
     log = []
+    if a.set == "v8":   # 8차: 극적인 바탕 고치기 klein-4b 12장(약 1,100)
+        model_id, extra, _ = MODELS["klein-4b"]
+        out = os.path.join(OUT, "v8")
+        os.makedirs(out, exist_ok=True)
+        for key, files, text, mirror in v8_jobs():
+            refs = [ref_bytes(n, mirror) for n in files]
+            t = time.time()
+            row = {"set": "v8", "scene": key, "refs": files, "mirror": mirror}
+            try:
+                raw = run(model_id, extra, text, 1, refs, account, token)
+                Image.open(io.BytesIO(raw)).convert("RGB").save(os.path.join(out, f"{key}.webp"), quality=88)
+                row.update(ok=True, sec=round(time.time() - t, 1))
+            except Exception as e:
+                row.update(ok=False, err=str(e)[:300], sec=round(time.time() - t, 1))
+            print(json.dumps(row, ensure_ascii=False))
+            log.append(row)
+        json.dump(log, open(os.path.join(out, "log.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+        return
     if a.set == "v7":   # 7차: 두 캐릭터 바탕 고치기 klein-4b 12장 + M4B 다시(약 1,400)
         model_id, extra, _ = MODELS["klein-4b"]
         out = os.path.join(OUT, "v7")
