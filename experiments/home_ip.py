@@ -3,6 +3,8 @@
 막힌 곳(11-17 시험, News-sub trial run 44086583552 — 바로 = GitHub 주소, 집 = VPN):
   - 미래에셋 TIGER 상품 페이지 · 구성 JSON   바로 403 · 집 200
     (같은 곳의 상품 목록 list.ajax — 업종 · 테마 ETF 순자산 하루 기록, 2026-12-01 추가, 하루 1요청)
+  - PLUS(plusetf.co.kr) · RISE(kbam.co.kr) 상품 목록      바로 연결 시간 초과(12-02 · 12-03 kr-stocks 이틀 연속) — 같은 업종 ETF 기록,
+    2026-12-03 옮김. PLUS 목록 9쪽 + RISE 사이트맵 1 + 상품 페이지 약 17 = 하루 약 27요청(2초 간격, 약 1분)
   - 마이클 버리 substack RSS                 바로 403 · 집 200
   - 비즈니스포스트 RSS                       바로 약 85% 403(CloudFront, 실행기 IP 마다 다름) · 집 200
   - 국민연금 공시 게시판(fund.nps.or.kr)            11-17 엔 바로도 200 → 11-30 · 12-01 바로 접속 끊김 · 집 200 (2026-12-01 추가,
@@ -32,6 +34,8 @@ FEEDS = {
 }
 MIRAE_FILE = "mirae.json"   # 미래에셋 TIGER 구성 · 보수 — {sym: kr_holdings._mirae 결과 + got}
 MIRAE_LIST_FILE = "mirae_list.json"   # 미래에셋 TIGER 상품 목록(순자산) — {got, rows}, 하루 1요청 · kr_flow_records.py 가 읽는다 (2026-12-01)
+ETF_LISTS_FILE = "kr_etf_lists.json"  # PLUS · RISE 상품 목록 — {"PLUS": {got, rows}, "RISE": {got, rows}}, 하루 약 27요청 · kr_flow_records.py 가 읽는다 (2026-12-03)
+ETF_META_FILE = "kr_etf_meta.json"    # 그 둘의 PLUS 상장일 · RISE 번호 → 분류(새 것만 받는다) — 처음엔 저장소 씨앗 experiments/kr_etf_meta.json
 
 
 def on_github():

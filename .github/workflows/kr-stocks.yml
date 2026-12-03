@@ -199,7 +199,7 @@ jobs:
             python "$KR_DIR/collect_nps.py"
           fi
 
-      # 한국 업종 · 테마 ETF 순자산 · 기준가 하루 한 줄(2026-12-01) — 운용사 여섯 약 45요청(삼성 · ACE · PLUS · SOL · RISE 직접, 미래에셋 = 집 IP 실행이 받은 mirae_list.json).
+      # 한국 업종 · 테마 ETF 순자산 · 기준가 하루 한 줄(2026-12-01) — 운용사 여섯(삼성 · ACE · SOL 직접 약 18요청, 미래에셋 · PLUS · RISE = 집 IP 실행이 받은 mirae_list.json · kr_etf_lists.json — 12-03).
       # kr_etf_meta.json = PLUS 상장일 · RISE 상품 번호 → 분류(새 것만 받음, 아래 Save state 목록에 있음).
       # 지난 값을 다시 못 받아 일찍 쌓는다. 기록만(data/records/kr_flows, 아래 Save state 가 records 째 올림) · 화면 · AI 0. 실패해도 다른 단계는 계속
       - name: KR sector ETF flows (업종 · 테마 ETF 순자산 기록)

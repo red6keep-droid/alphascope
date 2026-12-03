@@ -13,6 +13,7 @@
 받는 것(하루 약 45요청 · 약 2분, 2초 간격 — kr_holdings 예의 규칙):
   삼성 KODEX   상품 목록 13쪽(20개씩) — 순자산 억원(nav) · 기준가(basp) · 기준일(gijunYMD). 억 단위라 100억짜리는 ±0.5% 오차
   ACE          상품 목록 1번 — 순자산 원(nastAmt, 정확) · 기준가(stpr) · 기준일(stdDt)
+  ※ PLUS · RISE 는 12-03 부터 집 IP 실행(home-ip.yml 14:30)이 받아 둔 kr_etf_lists.json 만 읽는다(GitHub 주소 연결 시간 초과).
   PLUS 한화    상품 목록 9쪽(10개씩) — 순자산 원 · 기준가 · 기준일. 상장일은 상품 페이지(새 국내 업종 · 테마만 한 번)
   SOL 신한     상품 목록 1번 — 순자산 원 · 기준가 · 기준일 · 상장일
   RISE KB      kbam.co.kr 사이트맵 1번 + 국내 업종 · 테마 상품 페이지(약 17) — robots 가 /api/ 를 막아 페이지 속 데이터만. 순자산 원 · 기준가 · 기준일
@@ -72,6 +73,33 @@ def _mirae_rows(path):
     return d.get("rows") or [], got, ""
 
 
+HOME_BRANDS = ("PLUS", "RISE")   # 12-02 · 12-03 GitHub 실행기에서 이틀 연속 ConnectTimeout → 12-03 부터 집 IP 실행(home-ip.yml)으로
+
+
+def _home_lists(mirae_path):
+    """집 IP 실행이 받아 둔 PLUS · RISE 목록 {운용사: (rows, 받은 시각, 오류)}. GitHub 이 아니고 파일도 안 주면 None(직접 받는다).
+    파일 = 미래에셋 목록과 같은 폴더의 kr_etf_lists.json."""
+    on_gh = os.environ.get("GITHUB_ACTIONS") == "true"
+    if not on_gh and not mirae_path:
+        return None
+    path = os.path.join(os.path.dirname(mirae_path or ""), "kr_etf_lists.json")
+    try:
+        with open(path, encoding="utf-8") as f:
+            d = json.load(f)
+    except (OSError, ValueError, TypeError):
+        d = {}
+    today = datetime.datetime.now(KST).date().isoformat()
+    out = {}
+    for b in HOME_BRANDS:
+        x = d.get(b) or {}
+        got = x.get("got") or ""
+        if not got.startswith(today):   # 오늘 14:30 에 못 받았으면 지난 것을 오늘 값으로 쓰지 않는다 → 네이버 예비로
+            out[b] = ([], None, f"{b} 집 IP 목록이 오늘 것 아님({got[:10] or '없음'})")
+        else:
+            out[b] = (x.get("rows") or [], got, "")
+    return out
+
+
 META_SEED = os.path.join(_HERE, "kr_etf_meta.json")   # PLUS 상장일 · RISE 상품 번호 → 분류 (12-01 처음 받은 것, 저장소에 둠)
 
 
@@ -90,8 +118,18 @@ def build(mirae_path=None, meta=None):
     now = datetime.datetime.now(KST)
     lists, fails, ok_brands = [], [], set()
     meta = {} if meta is None else meta
+    home = _home_lists(mirae_path)
     for name, brand, fn in (("삼성", "KODEX", L.samsung), ("ACE", "ACE", L.ace), ("PLUS", "PLUS", lambda: L.plus(meta)),
                             ("SOL", "SOL", L.sol), ("RISE", "RISE", lambda: L.rise(meta))):
+        if home is not None and brand in HOME_BRANDS:   # GitHub 주소로는 연결 시간 초과 — 집 IP 14:30 이 받아 둔 것만
+            rows, got, err = home.get(brand) or ([], None, f"{name} 집 IP 목록 없음")
+            if err:
+                fails.append(err)
+                print(f"[kr-flow] {err}")
+            else:
+                lists += [dict(r, got=got) for r in rows]
+                ok_brands.add(brand)
+            continue
         try:
             got = now.isoformat(timespec="minutes")
             lists += [dict(r, got=got) for r in fn()]
