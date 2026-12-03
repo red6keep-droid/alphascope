@@ -1089,10 +1089,14 @@ a.theme-row:hover .theme-name { text-decoration: underline; }
 .a2hs-sub { margin: 0; font-size: 14px; line-height: 20px; color: var(--gray-500); }
 .a2hs-close { display: flex; align-items: center; justify-content: center; width: 36px; height: 36px; flex: none; color: var(--gray-500); -webkit-tap-highlight-color: transparent; }
 .a2hs-btn {
-  display: block; width: 100%; margin-top: 12px; padding: 10px 12px;
-  background: #111; color: #fff; border-radius: 8px;
+  display: block; width: 100%; margin-top: 12px; padding: 9px 11px;
+  background: #fff; color: #111; border: 1px solid #111; border-radius: 8px;   /* 기본 버튼(가이드라인 10절) — 검은 바탕 금지, 테두리 1 만큼 안쪽 −1 */
   font-size: 16px; line-height: 24px; font-weight: 700; text-align: center;
 }
+/* 공통 버튼 (가이드라인 10절, 2026-12-01) — 새 버튼은 이 두 클래스만 쓴다. 크기 · 안쪽 여백은 자리마다 */
+.nf-btn { box-sizing: border-box; border: 1px solid #111; border-radius: 8px; background: #fff; color: #111; font: inherit; font-weight: 700; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.nf-btn-back { box-sizing: border-box; border: 1px solid #E2E8F0; border-radius: 8px; background: #fff; color: #6B7280; font: inherit; font-weight: 400; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+
 .a2hs-steps { margin: 12px 0 0; padding: 12px 0 0; border-top: 1px solid var(--border); }
 .a2hs-step { display: flex; gap: 8px; font-size: 16px; line-height: 24px; color: #333; }
 .a2hs-step + .a2hs-step { margin-top: 6px; }
@@ -1659,8 +1663,8 @@ body.no-dashboard .site-footer, body.item-view .site-footer { padding-top: 19px;
 .comments .cm-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 8px; }
 .comments .cm-count { font-family: var(--num); font-size: 14px; line-height: 20px; color: #7A7A7A; font-variant-numeric: tabular-nums; }
 .comments .cm-foot-btns { display: flex; align-items: center; gap: 6px; }
-.comments .cm-submit { display: inline-flex; align-items: center; margin: 0; padding: 8px 24px; background: #111; border: 1px solid #111; border-radius: 8px; font: inherit; font-size: 16px; line-height: 24px; font-weight: 700; color: #fff; cursor: pointer; -webkit-tap-highlight-color: transparent; }   /* 등록 — 검은 테마 버튼 */
-.comments .cm-submit:hover { background: #000; }
+.comments .cm-submit { display: inline-flex; align-items: center; margin: 0; padding: 8px 24px; background: #fff; border: 1px solid #111; border-radius: 8px; font: inherit; font-size: 16px; line-height: 24px; font-weight: 700; color: #111; cursor: pointer; -webkit-tap-highlight-color: transparent; }   /* 등록 — 검은 테마 버튼 */
+.comments .cm-submit:hover { background: #F8FAFC; }
 .comments .cm-submit[disabled] { opacity: .4; cursor: default; }
 .comments .cm-error { margin-top: 8px; font-size: 14px; line-height: 20px; color: #B91C1C; text-align: center; }   /* 오류 안내는 가운데 */
 .comments .cm-error:empty { display: none; }
@@ -1875,8 +1879,13 @@ html.as-lock, html.as-lock body { overflow: hidden; }
 .as-more:hover { text-decoration: underline; }
 .as-notice { background: #FFF7ED; border: 1px solid #FED7AA; border-radius: 10px; padding: 12px 14px; margin-bottom: 12px; font-size: 15px; line-height: 24px; }
 .as-empty { background: var(--surface-sub, #F8FAFC); border-radius: 10px; padding: 14px; font-size: 15px; line-height: 26px; margin-bottom: 12px; }
-.as-basis { display: flex; gap: 6px; margin: 8px 0 0; color: #6B7280; font-size: 13px; line-height: 21px; }
-.as-basis span { flex: none; }
+/* 못 찾음 = 실패 안내 → 찡그린 하락이(알림창 실수와 같은 그림) + 굵은 제목 한 묶음 가운데, 풀이는 그 아래 카드 폭 꽉 (12-03) */
+.as-fail-head { display: flex; align-items: center; justify-content: center; gap: 8px; }
+.as-fail-head strong { position: relative; top: 7px; font-size: 16px; line-height: 24px; font-weight: 700; color: #111; word-break: keep-all; }   /* 하락이 그림 위쪽이 비어 있어(보이는 몸 = 56 칸의 16~55) 보이는 몸 가운데에 맞춰 7 내림 */
+.as-fail-img { flex: none; display: block; width: 56px; height: 56px; }
+.as-fail-text { margin: 10px 0 0; }
+.as-basis { margin: 8px 0 0; color: #6B7280; font-size: 13px; line-height: 21px; }   /* ⓘ 아래 줄도 왼쪽 끝부터(ⓘ 칸 들여쓰기 없음, 12-03) */
+.as-basis span { margin-right: 6px; }
 .as-related { margin-top: 22px; }
 .as-related h4 { font-size: 16px; line-height: 26px; color: #111; margin: 0 0 8px; }
 .as-related .as-h-next { margin-top: 18px; }
@@ -4055,7 +4064,7 @@ body, body * { word-break: normal !important; overflow-wrap: break-word !importa
                 body.appendChild(ob);
               }
               var out = mk('button', 'as-acct-btn', '로그아웃'); out.type = 'button';
-              out.addEventListener('click', function () { out.disabled = true; au.signOut().then(function () { setUser(null); close(); }, function () { out.disabled = false; }); });
+              out.addEventListener('click', function () { out.disabled = true; au.signOut().then(function () { setUser(null); close(); location.reload(); }, function () { out.disabled = false; });   /* 로그아웃 = 페이지를 새로 연다 — 같은 페이지에서 바로 다른 계정으로 로그인하면 구글 로그인 창이 멈췄다 (2026-12-02) */ });
               body.appendChild(out);
             }
             body.appendChild(err);
@@ -6471,7 +6480,7 @@ body, body * { word-break: normal !important; overflow-wrap: break-word !importa
           } else if (c.market) {
             html += '<div class="as-empty">지수 · 환율 · 금리는 홈의 시장 칸과 <a href="' + LINKS.us[1] + '">미국 증시 리포트</a> · <a href="' + LINKS.kr[1] + '">한국 증시 리포트</a>에서 매일 정리합니다.</div>';
           } else {
-            html += '<div class="as-empty">질문에서 종목 이름을 찾지 못했습니다. 미국 · 한국 종목은 이름이나 티커(코드)로 찾으면 종목 페이지로 안내하고, 주요 종목은 주가 · 등락 · 실적 · EPS · 기술 지표 · 회사 정보를 바로 답합니다.'
+            html += '<div class="as-empty as-fail"><div class="as-fail-head"><img class="as-fail-img" src="https://img.newfact.app/board/stickers/c_down_noear.webp" alt="" width="56" height="56"><strong>질문에서 종목 이름을 찾지 못했습니다.</strong></div><p class="as-fail-text">미국 · 한국 종목은 이름이나 티커(코드)로 찾으면 종목 페이지로 안내하고, 주요 종목은 주가 · 등락 · 실적 · EPS · 기술 지표 · 회사 정보를 바로 답합니다.</p>'
               // 선정 기준 — stock-radar/universe.py · kr-stocks/universe_kr.py
               + '<p class="as-basis"><span aria-hidden="true">ⓘ</span>주요 종목 = 미국은 S&amp;P 500 시가총액 상위 · 섹터 대표 · 이슈 종목, 한국은 시가총액 상위 · 반도체 · 2차전지 · 바이오 · 방산 테마 대표 종목입니다.</p></div>';
           }
@@ -6508,8 +6517,18 @@ body, body * { word-break: normal !important; overflow-wrap: break-word !importa
           kr_top: ['한국 종목 모아보기', BLOG + '/p/stock-lists.html?m=kr#tab-%EC%8B%9C%EA%B0%80%EC%B4%9D%EC%95%A1'],
         };
         var OUT_ICON = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3.5L10.5 8 6 12.5"/></svg>';
-        function outBtn(name, url, sub) {
-          return '<a class="as-out" href="' + esc(url) + '"><span>' + esc(name) + (sub ? '<small>' + esc(sub) + '</small>' : '') + '</span>' + OUT_ICON + '</a>';
+        function outBtn(name, url, sub, person) {
+          return '<a class="as-out" href="' + esc(url) + '"' + (person ? ' data-as-person="' + esc(person) + '"' : '') + '><span>' + esc(name) + (sub ? '<small>' + esc(sub) + '</small>' : '') + '</span>' + OUT_ICON + '</a>';
+        }
+        /* 인물(미리보기 목록 p = 인물 키) → 최신 인물 발언 글의 그 인물 화면(#person-키). 그 글에 그 인물이 없거나 못 읽으면 예비 주소(라벨 목록) 그대로.
+           홈 인물 발언 카드와 같은 파일(cards/radar.json) — 인물을 고를 때만 한 번 읽는다 */
+        var personP = null;
+        function goPerson(key, fallback) {
+          if (!personP) personP = fetchJson(HOME_BASE + 'cards/radar.json?v=' + Math.floor(Date.now() / 36e5)).catch(function () { personP = null; return null; });
+          personP.then(function (d) {
+            var has = d && d.url && /^[\w-]+$/.test(key) && String((d.sections || {})['발언'] || '').indexOf('data-person-page="' + key + '"') >= 0;
+            location.href = has ? String(d.url).split('#')[0] + '#person-' + key : fallback;
+          });
         }
         function searchTerm(q) {
           return q.replace(/알려\s*줘|알려\s*주세요|어때|뭐야|인가요|있어\??|[?？!]/g, ' ').trim();
@@ -6550,6 +6569,7 @@ body, body * { word-break: normal !important; overflow-wrap: break-word !importa
           var form = layer.querySelector('form'), input = form.q, out = layer.querySelector('.as-search-out'), clr = layer.querySelector('.as-clear');
           function syncClear() { clr.hidden = !input.value; }
           var sg = attachSuggest(input, function (r) {   // 고른 종목: 즉답 색인에 있으면 즉답, 없으면(간단 종목) 그 종목 페이지로
+            if (r.p) { goPerson(r.p, r.u); return; }   // 인물 = 그 인물 발언 화면
             loadIndex().then(function (doc) {
               if (doc.stocks.some(function (x) { return x.s.split('.')[0] === r.t && x.m === r.m; })) run(r.n);
               else location.href = r.u;
@@ -6578,7 +6598,7 @@ body, body * { word-break: normal !important; overflow-wrap: break-word !importa
                   var hit = pageMatches(rows, q);
                   if (hit.length && input.value.trim() === q) {
                     out.querySelector('.as-answer').innerHTML = hit.map(function (r) {
-                      return r.x === 2 ? outBtn(r.n, r.u, r.k) : outBtn(r.n + ' 주가', r.u, (r.m === 'us' ? '미국' : '한국') + ' · ' + r.t);
+                      return r.x === 2 ? outBtn(r.n, r.u, r.k, r.p) : outBtn(r.n + ' 주가', r.u, (r.m === 'us' ? '미국' : '한국') + ' · ' + r.t);
                     }).join('');
                   }
                 }, function () {});
@@ -6590,6 +6610,8 @@ body, body * { word-break: normal !important; overflow-wrap: break-word !importa
           }
           form.addEventListener('submit', function (e) { e.preventDefault(); run(input.value); });
           layer.addEventListener('click', function (e) {
+            var pa = e.target.closest('a[data-as-person]');
+            if (pa) { e.preventDefault(); goPerson(pa.getAttribute('data-as-person'), pa.href); return; }
             if (e.target === layer || e.target.closest('.as-x')) close();
             var chip = e.target.closest('[data-q]');
             if (chip) run(chip.getAttribute('data-q'));
