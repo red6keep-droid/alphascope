@@ -60,17 +60,25 @@ CSS = """<style>
 /* 근거 풀이(12-03 사용자: 페이지가 아니라 그 문장 하나의 자세한 설명) — 작은 그래프 · 숫자 줄 · 기준 풀이 · 출처 */
 .mfx-y-ttl{margin:0 0 6px;font-size:13px;line-height:19px;font-weight:700;color:#475569;}
 .mfx-y-svg{display:block;width:100%;height:auto;margin:0 0 10px;}
-.mfx-y-bar{display:grid;grid-template-columns:64px 1fr auto;align-items:center;gap:8px;margin:0 0 6px;font-size:13px;line-height:19px;color:#475569;}
-.mfx-y-bar .tr{position:relative;height:14px;border-radius:3px;background:#F1F5F9;}
+.mfx-y-bar{display:grid;grid-template-columns:78px 1fr auto;align-items:center;gap:8px;margin:0 0 5.4px;font-size:13px;line-height:17.1px;color:#475569;}   /* 12-03 사용자: 세로 크기 10% 작게(줄 25 → 22.5) */
+.mfx-y-bar .tr{position:relative;height:12.6px;border-radius:3px;background:#F1F5F9;}
 .mfx-y-bar .tr i{position:absolute;left:0;top:0;bottom:0;border-radius:3px;background:#94A3B8;}
-.mfx-y-bar .tr i.up{background:#D93025;}.mfx-y-bar .tr i.dn{background:#1A73E8;}
+.mfx-y-bar .tr i.up{background:#ED8E87;}.mfx-y-bar .tr i.dn{background:#82B1F0;}   /* 우리 막대 증감 색(가이드라인 ① 오름 · 내림) */
 .mfx-y-bar .tr b{position:absolute;top:-3px;bottom:-3px;width:0;border-left:2px dashed #111;}
 .mfx-y-bar em{font-style:normal;font-weight:700;color:#111;font-family:var(--num);}
 .mfx-y-lg{margin:-2px 0 10px;font-size:12px;line-height:17px;color:#6B7280;}
 .post-body .mf dl.mfx-y-rows,dl.mfx-y-rows{margin:0 0 10px;padding:0;}
 .mfx-y-rows div{display:flex;justify-content:space-between;gap:10px;padding:5px 0;border-bottom:1px solid #F1F5F9;font-size:14px;line-height:20px;}
 .mfx-y-rows dt{flex:none;margin:0;color:#6B7280;}.mfx-y-rows dd{margin:0;text-align:right;font-weight:700;color:#111;}
-.mfx-y-chart{margin:0 -12px 12px -10px;}
+.mfx-y-chart{margin:0 0 12px -10px;}
+.mfx-y-steps{margin:0 0 10px;padding:0;list-style:none;}
+.mfx-y-steps li{display:flex;align-items:baseline;gap:8px;margin:0 0 6px;padding:8px 10px;border:1px solid #E2E8F0;border-radius:8px;font-size:14px;line-height:20px;color:#6B7280;}
+.mfx-y-steps li b{flex:none;font-weight:700;color:#475569;}
+.mfx-y-steps li span{flex:1;min-width:0;}
+.mfx-y-steps li.is-on{border-color:#1A73E8;background:#EFF6FF;color:#111;}.mfx-y-steps li.is-on b{color:#1A73E8;}
+.mfx-y-steps li.is-on.up{border-color:#D93025;background:#FFF5F5;}.mfx-y-steps li.is-on.up b{color:#D93025;}
+.mfx-y-steps li em{flex:none;font-style:normal;font-size:12px;line-height:18px;padding:0 7px;border-radius:9px;background:#1A73E8;color:#fff;font-weight:700;}
+.mfx-y-steps li.up em{background:#D93025;}
 .mfx-y-lead{margin:0 0 8px !important;font-size:15px;line-height:23px;font-weight:700;color:#111;}
 .mfx-y-note{margin:0 0 8px !important;font-size:14px;line-height:21px;color:#333;}
 .mfx-y-src{margin:0 !important;font-size:12px;line-height:17px;color:#9CA3AF;}
@@ -209,14 +217,15 @@ var NS='http://www.w3.org/2000/svg';function sv(t,a){var e=document.createElemen
 function num(v){return v.toLocaleString('en-US',{minimumFractionDigits:v%1?1:0,maximumFractionDigits:2});}
 function whyUI(t){var w=D.why[t],box=el('div','mfx-y');if(!w){box.appendChild(el('p','mfx-y-note','이 근거의 풀이(견준 숫자 · 기준)는 실제 판에서 같은 모양으로 붙습니다.'));return box;}
  if(w.title)box.appendChild(el('p','mfx-y-ttl',w.title));
- if(w.kind==='line'){var gh=el('div','mfx-y-chart');gh.innerHTML=w.html;box.appendChild(gh);}
- if(w.lead){var ld=el('p','mfx-y-lead');ld.innerHTML=w.lead;box.appendChild(ld);}
+ if(w.html){var gh=el('div','mfx-y-chart');gh.innerHTML=w.html;box.appendChild(gh);}
+ if(w.lead){var ld=el('p','mfx-y-lead');ld.innerHTML=w.lead;box.appendChild(ld);}if(w.text)box.appendChild(el('p','mfx-y-note',w.text));
  if(w.kind==='bars'){var mx=Math.max.apply(null,w.bars.map(function(b){return b[1];}).concat(w.line?[w.line[0]]:[]))*1.08;
   w.bars.forEach(function(b){var r=el('div','mfx-y-bar'),tr=el('span','tr'),f=el('i',b[2]==='0'?'':b[2]);f.style.width=(b[1]/mx*100)+'%';tr.appendChild(f);if(w.line){var ln=el('b');ln.style.left=(w.line[0]/mx*100)+'%';tr.appendChild(ln);}
-   r.appendChild(el('span','',b[0]));r.appendChild(tr);r.appendChild(el('em','',num(b[1])));box.appendChild(r);});
-  if(w.line)box.appendChild(el('p','mfx-y-lg','점선 = '+w.line[1]));}
+   r.appendChild(el('span','',b[0]));r.appendChild(tr);r.appendChild(el('em','',num(b[1])+(w.unit||'')));box.appendChild(r);});
+  if(w.line)box.appendChild(el('p','mfx-y-lg','점선 = '+w.line[1]));if(w.lg)box.appendChild(el('p','mfx-y-lg',w.lg));}
+ if(w.kind==='steps'){if(w.st)box.appendChild(el('p','mfx-y-ttl',w.st));var ol=el('ol','mfx-y-steps');w.steps.forEach(function(x){var li=el('li',x[2]?'is-on '+(w.side||'dn'):'');li.appendChild(el('b','',x[0]));li.appendChild(el('span','',x[1]));if(x[2])li.appendChild(el('em','','지금'));ol.appendChild(li);});box.appendChild(ol);}
  var dl=el('dl','mfx-y-rows');(w.rows||[]).forEach(function(r){var d=el('div');d.appendChild(el('dt','',r[0]));d.appendChild(el('dd','',r[1]));dl.appendChild(d);});box.appendChild(dl);
- if(w.note)box.appendChild(el('p','mfx-y-note',w.note.replace(/`/g,'')));if(w.src)box.appendChild(el('p','mfx-y-src',w.src));return box;}
+ if(w.note)box.appendChild(el('p','mfx-y-note','※ '+w.note.replace(/`/g,'')));if(w.src)box.appendChild(el('p','mfx-y-src',w.src));return box;}
 function detail(key,t,after){var P2=document.querySelector('[data-win="more"]');P2.querySelector('.mfx-more-t').textContent=key;var yh=P2.querySelector('.mfx-y-host');yh.innerHTML='';yh.appendChild(whyUI(t));
  var b=P2.querySelector('[data-pick]');b.textContent=S.ch.indexOf(key)>=0?'고른 이유에서 빼기':'이 이유 고르기';
  b.onclick=function(){var k=S.ch.indexOf(key);if(k>=0){S.ch.splice(k,1);delete SIDE[key];}else{S.ch.push(key);SIDE[key]=FS;}P2.hidden=true;after();};
@@ -537,21 +546,49 @@ def why_line(w):
         mo = int(d.split(".")[0])
         labels.append(f"{yr % 100}.{mo:02d}" if i and mo != int(s[i - 1][0].split(".")[0]) and i < n - 30 else "")
     pk = max(range(n), key=lambda i: vals[i])
+    labels = [lb if abs(i - pk) > 15 else "" for i, lb in enumerate(labels)]   # 가장 높았던 날 이름(26.10.06)과 겹치는 달 이름은 뺌
     now, top = vals[-1], vals[pk]
     fmt = lambda v: f"{v:,.2f}"   # noqa: E731
-    html_ = dk.trend_card("", labels, [("S&P 500", vals, dk.CHART_MAIN, "solid")], fmt, bare=True, scroll_px=760)
-    # 점 위 글자 — trend_card 촘촘한 선과 같은 자리 셈(위 14 · 아래 6 · 높이 TREND_H · 가로 = i ÷ (n − 1) %)
+    html_ = dk.trend_card("", labels, [("S&P 500 최근 1년", vals, dk.CHART_MAIN, "solid")], fmt, bare=True, scroll_px=760)
+    # 덧그림 — trend_card 촘촘한 선과 같은 자리 셈(위 14 · 아래 6 · 높이 TREND_H · 가로 = i ÷ (n − 1) %)
     ticks = dk._trend_ticks(min(vals), max(vals))
     H, t0, t1 = dk.TREND_H, ticks[0], ticks[-1]
     y = lambda v: 14 + (t1 - v) / (t1 - t0) * (H - 14 - 6)   # noqa: E731
     px = pk / (n - 1) * 100
+    # ① 가장 높았던 날 세로 기준선(연하게, 선 아래에 깔림) — 12-03 사용자
+    vline = f'<span aria-hidden="true" style="position:absolute;left:{px:.2f}%;top:0;bottom:0;width:1px;background:#E2E8F0;"></span>'
+    j = html_.find('<svg viewBox="0 0 1000')
+    html_ = html_[:j] + vline + html_[j:]
+    # ② 가장 높았던 점 + 그 가격(점 위 · 값 글자 검정 12, 가이드라인 9절)
     marks = (f'<span style="position:absolute;left:calc({px:.2f}% - 4px);top:{y(top) - 4:.1f}px;width:8px;height:8px;box-sizing:border-box;border-radius:50%;background:#fff;border:2px solid {dk.CHART_MAIN};"></span>'
-             f'<span style="position:absolute;left:{px:.2f}%;top:{max(y(top) - 24, -16):.1f}px;transform:translateX(-50%);font-size:12px;line-height:17px;">{tri_txt((top / now - 1) * 100)}</span>')
+             f'<span style="position:absolute;left:{px:.2f}%;top:{max(y(top) - 22, -14):.1f}px;transform:translateX(-50%);font-size:12px;line-height:17px;color:#111;white-space:nowrap;">{fmt(top)}</span>')
     i = html_.find("</svg>", html_.find('preserveAspectRatio="none"')) + 6
     html_ = html_[:i] + marks + html_[i:]
+    # ③ 가로축 = 가장 높았던 날 `26.10.06`(진하게)
+    m, d = s[pk][0].split(".")
+    xk = 'height:26px;margin-top:2px;">'
+    k = html_.find(xk) + len(xk)
+    html_ = html_[:k] + f'<span style="position:absolute;left:{px:.2f}%;top:0;transform:translateX(-50%);white-space:nowrap;font-size:12px;line-height:20px;color:#111;">{s[pk][2] % 100}.{int(m):02d}.{int(d):02d}</span>' + html_[k:]
+    # ④ 끝 값 = 가장 높았던 때보다 내렸으니 파랑 + 아래 줄에 증감(가장 높았던 때 대비)
+    chg = (now / top - 1) * 100
+    col = dk_DN if chg < 0 else dk_UP
+    old = f'color:#111;">{fmt(now)}</span>'
+    assert old in html_, "끝 값 글자를 못 찾음"
+    html_ = html_.replace(old, f'color:{col};">{fmt(now)}<span style="display:block;font-size:12px;line-height:16px;">{tri_txt(chg)}</span></span>')
     m, d = s[pk][0].split(".")
     lead = f'가장 높았던 {int(m)}월 {int(d)}일 {fmt(top)}보다 오늘 기준 {tri_txt((now / top - 1) * 100, 15)} 하락한 {fmt(now)}입니다.'
     return html_, lead
+
+
+def why_news(w):
+    """이슈 뉴스 수 = 핫이슈 페이지 그래프 그대로 — 24시간씩 끊어 센 기사 수(주황 선) + 평소 하루(점선, 비교 대상), 끝 값만."""
+    dk, ds = M.dk, w["days"]
+    labels = [x[0] if i in (0, len(ds) // 2, len(ds) - 1) else "" for i, x in enumerate(ds)]
+    series = [("기사", [x[1] for x in ds], dk.CHART_MAIN, "solid"), ("평소", [w["base_day"]] * len(ds), dk.CHART_CMP, "dash")]
+    h = dk.trend_card(f"날마다 {w['name']} 기사 (건)", labels, series, lambda v: f"{v:.0f}" if float(v).is_integer() else "", ends_only=True)
+    old = f'white-space:nowrap;color:#111;">{ds[-1][1]}</span>'   # 끝 값에 단위 `건`(12-03 사용자) — 세로축 눈금은 숫자만
+    assert h.count(old) == 1, "끝 값 글자를 못 찾음"
+    return h.replace(old, f'white-space:nowrap;color:#111;">{ds[-1][1]}건</span>')
 
 
 def page(mode, title, name):
@@ -567,6 +604,9 @@ def page(mode, title, name):
         if w["kind"] == "line":
             w["html"], w["lead"] = why_line(w)
             del w["series"]
+        if w["kind"] == "news":   # 핫이슈 페이지 얼마나 화제인가? 그래프와 같은 모양(mock_issue_watch.news_chart)
+            w["html"] = why_news(w)
+            del w["days"]
     pop = M.mc.win("mats", "근거 찾기", '<div class="mfx-pop-host"></div><div class="cv-btns"><button type="button" class="cv-yes" data-win-close>선택</button></div>', cls="mfx-pop") if mode in ("a", "d") else ""
     if pop:   # 12-03 시안 — 팝업 위 팝업(근거 자세히)
         pop += M.mc.win("more", "근거 자세히", '<p class="mfx-more-t"></p><div class="mfx-y-host"></div><div class="cv-btns"><button type="button" class="cv-no" data-win-close>뒤로</button><button type="button" class="cv-yes" data-pick>이 이유 고르기</button></div>', cls="mfx-pop2")
@@ -574,9 +614,82 @@ def page(mode, title, name):
     M.frame(title, body, name, back="mock_myfc_list.html")
 
 
+# ── 근거 풀이 유형 모음(12-03 사용자: 유형마다 견본 하나 · 한 화면에서 한번에) ──
+TYPES_CSS = """<style>
+.mfx-ty{margin:0 0 34px;}
+.mfx-ty h3{margin:0 0 6px;font-size:18px;line-height:26px;font-weight:700;color:#111;}
+.mfx-ty-st{display:inline-block;margin:0 0 0 6px;padding:0 8px;border-radius:10px;background:#F1F5F9;font-size:12px;line-height:20px;font-weight:700;color:#475569;vertical-align:2px;}
+.mfx-ty-st.is-ok{background:#ECFDF5;color:#047857;}
+.mfx-ty-d{margin:0 0 4px !important;font-size:14px;line-height:21px;color:#475569;}
+.mfx-ty-d b{color:#111;}
+.mfx-ty-cap{margin:14px 0 6px !important;font-size:13px;line-height:19px;font-weight:700;color:#6B7280;}
+.mfx-ty .mfx-cards{margin:0;}
+.mfx-ty-toc{margin:0 0 24px;padding:12px 14px;border:1px solid #E2E8F0;border-radius:10px;background:#F8FAFC;}
+.mfx-ty-toc p{margin:0 0 4px !important;font-size:14px;line-height:21px;color:#333;}
+.mfx-ty-toc p:last-child{margin:0 !important;}
+</style>"""
+
+
+def types_page():
+    """시장 전망(지수 대상) 근거 → 풀이 유형 다섯. 카드 모양은 근거 찾기 창(cardsUI)과 같게 — `하락 근거`를 고른 화면 기준."""
+    why = json.load(open(os.path.join(M.HERE, "why_samples.json"), encoding="utf-8"))
+    for w in why.values():
+        if w["kind"] == "line":
+            w["html"], w["lead"] = why_line(w)
+            del w["series"]
+        if w["kind"] == "news":   # 핫이슈 페이지 얼마나 화제인가? 그래프와 같은 모양(mock_issue_watch.news_chart)
+            w["html"] = why_news(w)
+            del w["days"]
+    # (유형, 이름, 상태, 쓰는 근거, 보여 주는 것, 카드: 위 작은 줄 · 굵은 줄 · 아래 줄 · 풀이 키)
+    T = [("A", "선 그래프 + 문장", "확정",
+          "큰 흐름(S&P 500 · 나스닥 · 코스피 · 코스닥) · 투자자 예탁금(한국)",
+          "1년 동안 움직인 길에서 지금이 어디쯤인지",
+          ("큰 흐름 (12.01)", "S&P 500이 아직 더 내릴 것 같습니다", "가장 높았던 때(10.06)보다 5% 아래", "가장 높았던 때(10.06)보다 5% 아래")),
+         ("B", "단계 판정표", "새 견본",
+          "한국 증시 흐름 (시장 충격 줄이 나오면 같은 모양)",
+          "몇 단계로 나누는지, 그중 지금은 어느 단계인지",
+          ("", "한국 증시 전체가 조정을 받고 있습니다", "(12.02) 데이터 기준", "한국 증시 전체가 조정을 받고 있습니다")),
+         ("C", "기간별 막대", "새 견본",
+          "외국인 n달째 사고팖(한국)",
+          "달마다 쌓인 숫자 — ‘몇 달째’가 어디서 시작됐는지",
+          ("", "외국인이 6달째 한국 주식을 팔고 있습니다", "(12.02) 데이터 기준", "외국인이 6달째 한국 주식을 팔고 있습니다")),
+         ("D", "평소와 견주기", "새 견본",
+          "이슈 셋(관세 · 반도체 수출 규제 · 이란)",
+          "날마다 기사 수와 평소 선 — 핫이슈 페이지 그래프와 같은 모양",
+          ("관세 이슈 (12.02)", "관세 이슈가 다시 커질 것 같습니다", "지금 조용함 · 최근 이틀 뉴스 55건(평소 37건)", "지금 조용함 · 최근 이틀 뉴스 55건(평소 37건)")),
+         ("E", "일정 설명", "확정",
+          "일정 넷(미국 고용 · 금리 결정 · 물가 발표 · 국내 옵션 만기)",
+          "언제 무엇이 나오는지, 시장이 그 숫자를 어떻게 읽는지",
+          ("일정", "12월 4일 미국 고용 발표가 시장에 나쁜 쪽으로 나올 것 같습니다", "", "12월 4일 미국 고용 발표"))]
+    toc = "".join(f'<p><b>{k}</b> · {nm} — {use}</p>' for k, nm, _, use, *_ in T)
+    body = (TYPES_CSS + '<div class="mf-w mfx">'
+            '<p class="mfx-ty-d">시장 전망(지수)을 쓸 때 고를 수 있는 근거는 여섯 종류이고, 펼쳤을 때 풀어 보여 주는 모양은 다섯 가지입니다. 유형마다 견본 하나씩 — 카드 오른쪽 ⌄ 로 접고 펼칩니다.</p>'
+            f'<div class="mfx-ty-toc">{toc}</div>')
+    for k, nm, st, use, what, (top, key, sub, wk) in T:
+        body += (f'<section class="mfx-ty"><h3>{k} · {nm}<span class="mfx-ty-st{" is-ok" if st == "확정" else ""}">{st}</span></h3>'
+                 f'<p class="mfx-ty-d"><b>쓰는 근거</b> · {use}</p><p class="mfx-ty-d"><b>보여 주는 것</b> · {what}</p>'
+                 '<p class="mfx-ty-cap">목록 카드 → 펼친 모양</p><div class="mfx-cards">'
+                 f'<button type="button" class="mfx-c is-dn has-go is-open" aria-pressed="false">'
+                 + (f'<span class="mfx-c-n">{top}</span>' if top else "")
+                 + f'<span class="mfx-c-t">{key}</span>' + (f'<span class="mfx-c-s">{sub}</span>' if sub else "")
+                 + f'<span class="mfx-go is-fold" role="button" tabindex="0" aria-label="근거 자세히" aria-expanded="true"></span></button>'
+                 f'<div class="mfx-more" data-why="{wk}"></div></div></section>')
+    body += "</div>"
+    a, b = JS.index("function el("), JS.index("\n", JS.index("function el("))
+    c, d = JS.index("var NS="), JS.index("function detail(")
+    js = ("<script>(function(){var D=" + json.dumps({"why": why}, ensure_ascii=False) + ";\n" + JS[a:b] + "\n" + JS[c:d] +
+          "document.querySelectorAll('.mfx-ty [data-why]').forEach(function(h){h.appendChild(whyUI(h.dataset.why));var c=h.previousElementSibling,g=c.querySelector('.mfx-go');"
+          "g.addEventListener('click',function(){var o=h.hidden;h.hidden=!o;c.classList.toggle('is-open',o);g.setAttribute('aria-expanded',o);});});})();</script>")
+    nf = M.name_file   # 파일 이름 표(mock_my_forecast.name_file)는 건드리지 않고 이 화면만 더함
+    M.name_file = lambda n: "why-types" if n == "근거 풀이 유형" else nf(n)
+    M.frame("근거 풀이 유형 모음", CSS + body + js, "근거 풀이 유형", back="mock_myfc_list.html")
+    M.name_file = nf
+
+
 if __name__ == "__main__":
     sys.stdout.reconfigure(encoding="utf-8", errors="replace")
     page("d", "전망 글쓰기", "전망 글쓰기 과정")
+    types_page()
 
 
 # ── 첫 장면 시안 셋(12-01 사용자: 첫 장면부터 차근차근, 주고받는 느낌) ──
