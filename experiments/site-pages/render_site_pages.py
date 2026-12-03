@@ -652,6 +652,20 @@ def main():
     for key, title, fn in PAGES:
         path = dk.write_mock(fn() + (tpl if key == "about" else ""), os.path.join(OUT, f"mock_{key}.html"), title)
         print(f"[{title}] → {path}")
+    for f in os.listdir(OUT):
+        if f.startswith("mock_") and f.endswith(".html"):
+            mask_mock(os.path.join(OUT, f))
+
+
+def mask_mock(path):
+    """목업은 공개 저장소에 올라가므로 이메일 · API 키를 가린다(커밋 검사 제11조) — 발행 본문(*_page.html)은 실제 값 그대로.
+    이메일은 @ 를 전각 ＠ 로 바꿔 화면은 거의 같게, 테마의 Firebase 키는 자리표시로(목업에선 로그인이 안 됨)."""
+    import re
+    s = open(path, encoding="utf-8").read()
+    t = re.sub(r"AIza[0-9A-Za-z_\-]{35}", "MOCK-API-KEY", s)
+    t = re.sub(r"([A-Za-z0-9._%+\-]+)@([A-Za-z0-9.\-]+\.[A-Za-z]{2,})", r"\1＠\2", t)
+    if t != s:
+        open(path, "w", encoding="utf-8").write(t)
 
 
 if __name__ == "__main__":

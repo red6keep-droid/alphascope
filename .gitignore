@@ -96,3 +96,5 @@ experiments/ops-dashboard/output/mock_ops_memo.html
 # 댓글 캐릭터 글 로컬 dry-run 기록 (운영은 상태 저장소에 둔다)
 experiments/comments/output/characters_log.jsonl
 experiments/comments/output/characters_state.json
+# 사이트 기본 페이지 발행 본문 — 발행(--publish) 때마다 새로 만들고 문의 이메일이 들어감
+experiments/site-pages/output/*_page.html
