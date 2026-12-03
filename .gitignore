@@ -89,6 +89,9 @@ experiments/market-state/output/
 
 # 운영 현황 미리보기 — 실제 운영 내용이 들어감
 experiments/ops-dashboard/output/mock_ops_preview.html
+# 운영 현황 댓글 탭 · 메모 탭 지난 시안 — 기능은 운영 현황에 반영됨, 이 PC 에서만 본다(12-03)
+experiments/ops-dashboard/output/mock_ops_board.html
+experiments/ops-dashboard/output/mock_ops_memo.html
 
 # 댓글 캐릭터 글 로컬 dry-run 기록 (운영은 상태 저장소에 둔다)
 experiments/comments/output/characters_log.jsonl

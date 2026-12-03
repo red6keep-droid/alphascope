@@ -371,6 +371,13 @@ def _git(*a, timeout=60):
 
 _sync_lock = threading.Lock()
 _sync_timer = [None]
+_SYNC_ERR = {"msg": "", "at": 0}   # 마지막 받기 · 올리기 실패 — 성공하면 비운다, 목록 맨 위 알림에 쓴다 (12-03)
+
+
+def _sync_fail(what, detail):
+    import time
+    _SYNC_ERR.update(msg=what, at=time.time())
+    print(f"[목업 기록] {what} — 다음 번에 다시: {str(detail).strip()[:200]}", flush=True)
 
 
 def sync_now():
@@ -384,20 +391,99 @@ def sync_now():
             _git("commit", "-q", "-m", f"목업 기록 — {PC}", "--only", "--", rel)
         r = _git("pull", "-q", "--rebase", "--autostash")
         if r.returncode:
-            print(f"[목업 기록] 받기 실패 — 다음 번에 다시: {r.stderr.strip()[:200]}", flush=True)
-            return
+            return _sync_fail("다른 PC 기록 받기 실패", r.stderr)
         if _git("rev-list", "--count", "@{u}..HEAD").stdout.strip() not in ("", "0"):
             r = _git("push", "-q")
             if r.returncode:
-                print(f"[목업 기록] 올리기 실패 — 다음 번에 다시: {r.stderr.strip()[:200]}", flush=True)
+                return _sync_fail("이 PC 기록 올리기 실패", r.stderr)
+        _SYNC_ERR.update(msg="", at=0)
     except (OSError, subprocess.SubprocessError) as e:
-        print(f"[목업 기록] git 실패 — 다음 번에 다시: {e}", flush=True)
+        _sync_fail("목업 기록 git 실패", e)
     finally:
         _sync_lock.release()
 
 
-def sync_later(delay=20):
-    """누를 때마다 커밋하지 않게, 마지막으로 누른 뒤 20초 기다렸다 한 번에 올린다."""
+# 켤 때 · 10분마다 점검 — 다른 PC 와 목록이 어긋날 원인을 미리 찾아 서버 창 · 목록 맨 위에 알린다 (12-03)
+ROOT = os.path.dirname(BASE)
+_CHECK = {"behind": 0, "ahead": 0, "fetch_err": "", "files": [], "at": 0}
+
+
+def _rgit(*a, timeout=60):
+    return subprocess.run(["git", "-C", ROOT, *a], capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=timeout)
+
+
+def check_repo(fetch=True):
+    """이 저장소: 원격보다 뒤(받을 커밋) · 앞(안 올린 커밋) · 커밋 안 한 목업 파일(목록에 보이는 것만)."""
+    import time
+    try:
+        if fetch:
+            r = _rgit("fetch", "-q")
+            _CHECK["fetch_err"] = "" if r.returncode == 0 else (r.stderr.strip()[:200] or "fetch 실패")
+        cnt = _rgit("rev-list", "--left-right", "--count", "HEAD...@{u}").stdout.split()
+        if len(cnt) == 2:
+            _CHECK["ahead"], _CHECK["behind"] = int(cnt[0]), int(cnt[1])
+        st = _rgit("-c", "core.quotepath=false", "status", "--porcelain", "--untracked-files=all", "--", "experiments").stdout
+        shown = {f"{d}/{f}" for d, f, _ in mockups()}
+        files = []
+        for line in st.splitlines():
+            p = line[3:].strip().strip('"')
+            sp = p.split("/")   # experiments/<폴더>/output/<파일>
+            if len(sp) == 4 and sp[2] == "output" and f"{sp[1]}/{sp[3]}" in shown:
+                files.append(("새 파일" if line.startswith("??") else "고침", f"{sp[1]}/{sp[3]}"))
+        _CHECK["files"] = sorted(files)
+        _CHECK["at"] = time.time()
+    except (OSError, subprocess.SubprocessError, ValueError) as e:
+        _CHECK["fetch_err"] = str(e)[:200]
+
+
+def warnings():
+    """[(제목, 설명, [세부 줄])] — 없으면 빈 목록."""
+    out = []
+    if _SYNC_ERR["msg"]:
+        out.append((_SYNC_ERR["msg"], f"{ago(_SYNC_ERR['at'])} — 휴지통 · 보관 · 즐겨찾기 바꾼 것이 다른 PC 에 아직 안 보일 수 있습니다. 10분 뒤 다시 시도합니다.", []))
+    if _CHECK["fetch_err"]:
+        out.append(("원격 저장소 확인 실패", "인터넷 · git 계정을 확인해 주세요. 아래 점검은 마지막으로 받은 상태 기준입니다.", []))
+    if _CHECK["behind"]:
+        out.append((f"이 PC 코드가 원격보다 {_CHECK['behind']}커밋 뒤", "다른 PC 에서 올린 목업 · 목록 묶음이 여기 안 보입니다. pull 한 뒤 서버를 다시 켜 주세요.", []))
+    if _CHECK["ahead"]:
+        out.append((f"올리지 않은 커밋 {_CHECK['ahead']}개", "푸시해야 다른 PC 에 보입니다.", []))
+    if _CHECK["files"]:
+        out.append((f"커밋 안 한 목업 {len(_CHECK['files'])}개", "이 PC 목록에만 보입니다(고침 = 다른 PC 는 고치기 전 내용). 커밋 · 푸시해야 같아집니다.",
+                    [f"{k} · {LABELS.get(p.split('/')[0], p.split('/')[0])} · {p.split('/')[1]}" for k, p in _CHECK["files"]]))
+    return out
+
+
+def print_warnings():
+    w = warnings()
+    if not w:
+        print("[점검] 다른 PC 와 어긋날 원인 없음", flush=True)
+        return
+    print("[점검] 다른 PC 와 목록이 어긋날 수 있습니다:", flush=True)
+    for t, d, lines in w:
+        print(f"  ! {t} — {d}", flush=True)
+        for x in lines:
+            print(f"      {x}", flush=True)
+
+
+def warn_html():
+    w = warnings()
+    if not w:
+        return ""
+    out = ['<div class="warn"><b class="wt">다른 PC 와 목록이 어긋날 수 있습니다</b>']
+    for t, d, lines in w:
+        out.append(f'<div class="wi"><b>{html.escape(t)}</b><span>{html.escape(d)}</span>')
+        if lines:
+            esc = [f"<li>{html.escape(x)}</li>" for x in lines]
+            out.append("<ul>" + "".join(esc[:5]) + "</ul>")   # 5개 펼침 · 나머지 접기 (자르지 않음)
+            if len(esc) > 5:
+                out.append(f'<details class="wm"><summary>{len(esc) - 5}개 더 보기</summary><ul>{"".join(esc[5:])}</ul></details>')
+        out.append("</div>")
+    out.append("</div>")
+    return "".join(out)
+
+
+def sync_later(delay=3):
+    """누를 때마다 커밋하지 않게, 마지막으로 누른 뒤 3초 기다렸다 한 번에 올린다 (12-03 20초 → 3초, 바로 끄는 경우 대비)."""
     if _sync_timer[0]:
         _sync_timer[0].cancel()
     t = threading.Timer(delay, sync_now)
@@ -407,10 +493,15 @@ def sync_later(delay=20):
 
 
 def sync_loop(every=600):
-    """서버를 켜 둔 동안 10분마다 다른 PC 기록을 받는다."""
+    """서버를 켜 둔 동안 10분마다 다른 PC 기록을 받고, 어긋날 원인을 다시 점검한다(첫 번 = 켤 때)."""
     import time
+    first = True
     while True:
         sync_now()
+        check_repo()
+        if first or warnings():
+            print_warnings()
+        first = False
         time.sleep(every)
 
 
@@ -655,6 +746,10 @@ def index_page(mode="main"):
         parts.append(nav_week if mode == "main" else nav_main)
         parts.append(nav_trash)
         parts.append('</div>')
+    import time
+    if time.time() - _CHECK["at"] > 30:   # 커밋 안 한 목업은 30초마다 다시 본다(원격 받기는 10분마다)
+        check_repo(fetch=False)
+    warn = warn_html() if mode == "main" else ""
     now = datetime.now().strftime("%m-%d %H:%M:%S")
     return f"""<!doctype html><html lang="ko"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1"><title>목업 목록</title>
@@ -681,10 +776,12 @@ body.edit .edit-btn:not(.reload-btn){{background:#1d2127;border-color:#1d2127;co
 .big span{{color:#8a919c;font-weight:400;font-size:13px}} .ti{{display:inline-flex;align-items:center;gap:8px}}
 .st{{display:inline-block;margin-right:7px;padding:1px 7px;border-radius:5px;background:#EDE9FE;color:#5B21B6;font-size:12px;font-weight:700;vertical-align:1px}} .st.hold{{background:#F1F5F9;color:#475569}} .st.done{{background:#DCFCE7;color:#166534}} .zs{{display:block;margin-top:3px;color:#8a919c;font-size:12px;font-weight:400}}
 .when{{display:block;margin-top:4px;color:#2563EB;font-size:13px;font-weight:400}} .cut{{color:#5b6370;font-size:13px;margin:-6px 0 16px}} .cut a{{color:#2563EB}}
+.warn{{background:#FFFBEB;border:1px solid #F59E0B;border-radius:10px;padding:12px 14px;margin-bottom:16px;font-size:14px}} .warn .wt{{display:block;color:#92400E;margin-bottom:6px}}
+.wi{{margin-top:8px}} .wi b{{display:block;color:#1d2127}} .wi span{{color:#5b6370;font-size:13px}} .warn ul{{margin:4px 0 0;padding-left:18px;color:#5b6370;font-size:13px;overflow-wrap:anywhere}} .wm summary{{color:#2563EB;font-size:13px;cursor:pointer;margin-top:4px}}
 .foot{{margin-top:24px}} details.more{{background:none;border:0}} details.more>summary{{padding:10px 14px;color:#2563EB;font-weight:600;font-size:14px}} details.more .row{{border:1px solid #e3e6eb;border-radius:10px;margin-bottom:8px}} .big.dark{{background:#1d2127;border-color:#1d2127;color:#fff}} .big.dark span{{color:#c3c8d0}}
 </style></head><body>
 <div class="top" style="margin-bottom:16px"><h1>{"휴지통" if archive else "목업 목록" if mode == "main" else "보관 중인 목업"}</h1><span class="tbtns">{RELOAD_BTN}{"" if archive else EDIT_BTN}</span></div>
-{''.join(parts)}
+{warn}{''.join(parts)}
 <script>
 const ds = [...document.querySelectorAll('details')];
 document.querySelectorAll('.back').forEach(b => b.addEventListener('click', async () => {{
@@ -1341,6 +1438,10 @@ def lan_ip():
 
 
 if __name__ == "__main__":
+    try:
+        sys.stdout.reconfigure(errors="replace")   # cp949 창에서 — · ← 같은 글자로 멈추지 않게
+    except (AttributeError, ValueError):
+        pass
     if "--new" in sys.argv:
         a = sys.argv[sys.argv.index("--new") + 1:]
         note = a[a.index("--note") + 1] if "--note" in a else ""
@@ -1365,9 +1466,21 @@ if __name__ == "__main__":
     if host:
         print(f"  http://{host}.local:{PORT}/   ← 즐겨찾기 추천 (와이파이 IP 가 바뀌어도 그대로)")
     print(f"  http://{lan_ip()}:{PORT}/")
-    print(f"목업 기록: {MINE if SYNC else PREFS}" + (" — 켤 때 · 10분마다 다른 PC 기록 받기, 누르면 20초 뒤 올리기" if SYNC else ""))
+    print(f"목업 기록: {MINE if SYNC else PREFS}" + (" — 켤 때 · 10분마다 다른 PC 기록 받기, 누르면 3초 뒤 올리기 · 끌 때 올리기" if SYNC else ""))
     print("끄기: Ctrl+C", flush=True)
     if SYNC:
         _migrate()
         threading.Thread(target=sync_loop, daemon=True).start()
-    ThreadingHTTPServer(("0.0.0.0", PORT), Handler).serve_forever()
+    else:
+        threading.Thread(target=lambda: (check_repo(), print_warnings()), daemon=True).start()
+    try:
+        ThreadingHTTPServer(("0.0.0.0", PORT), Handler).serve_forever()
+    except KeyboardInterrupt:
+        if SYNC:
+            if _sync_timer[0]:
+                _sync_timer[0].cancel()
+            print("끄기 전에 목업 기록 올리는 중…", flush=True)
+            _sync_lock.acquire(timeout=60)   # 돌고 있던 받기 · 올리기가 끝나길 기다린 뒤
+            _sync_lock.release()
+            sync_now()
+            print(f"[목업 기록] 올리기 실패 — 다음에 켤 때 올립니다" if _SYNC_ERR["msg"] else "[목업 기록] 올림", flush=True)
