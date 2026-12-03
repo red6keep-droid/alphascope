@@ -1,0 +1,531 @@
+<!doctype html><html lang='ko'><head><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1'><title>푸터 · 전체 메뉴 링크 — 이용약관 추가</title><style>body{margin:0;padding:20px;font-family:-apple-system,'Noto Sans KR',sans-serif;background:#F3F4F6;color:#111;}h1{font-size:20px;margin:0 0 6px;} .lead{font-size:14px;color:#6B7280;margin:0 0 20px;line-height:1.6;}.wrap{display:flex;gap:24px;flex-wrap:wrap;margin:0 0 28px;} .col{max-width:100%;}h2{font-size:16px;margin:0 0 8px;} h3{font-size:17px;margin:0 0 10px;}iframe{max-width:100%;border:1px solid #CBD5E1;border-radius:12px;background:#fff;}</style></head><body><h1>푸터 · 전체 메뉴 링크 — 이용약관 추가</h1><p class='lead'>홈 · 목록 화면 푸터의 저작권 줄 오른쪽, 전체 메뉴 맨 아래 줄. 글 · 고정 페이지 푸터에는 이 줄이 없습니다(지금과 같음). 이용약관 페이지를 발행하는 날 테마에 같이 넣습니다.</p><h3>홈 · 목록 푸터</h3><div class='wrap'><div class='col' style='width:390px;'><h2>지금</h2><iframe style='width:390px;height:150px;' srcdoc="<!doctype html><html><head><meta charset='utf-8'><style>:root {
+  color-scheme: light;
+
+  /* surfaces */
+  --bg:            #FFFFFF;   /* 블로그 기본 화면 바탕은 흰색 — 모든 화면 폭 */
+  --surface:       #FFFFFF;
+  --surface-sub:   #F8FAFC;
+  --border:        #F0F0F0;
+  --border-strong: #E2E8F0;
+
+  /* ink */
+  --ink:      #0F172A;
+  --ink-2:    #111827;
+  --gray-600: #4B5563;
+  --gray-500: #6B7280;
+  --gray-400: #94A3B8;
+  --gray-350: #9CA3AF;
+
+  /* 한국식 등락 표기: 상승 적색 / 하락 청색 */
+  --up:      #E53E3E;
+  --up-alt:  #ED3333;
+  --down:    #1A73E8;
+
+  --accent:      #FF3333;
+  --logo-red:    #DD0000;
+  --badge-blue:  #4963CA;
+  --badge-green: #10B981;
+  --badge-orange: #C2410C;
+  --badge-violet: #6D28D9;
+  --badge-teal:  #0F766E;
+
+  /* type */
+  --sans: 'AS Num', 'Noto Sans KR', 'Noto Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --num:  'AS Num', 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --report-font: 'AS Num', -apple-system, 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;   /* 리포트 본문 글꼴 (design_kit.WRAP_OPEN) — 홈 · 목록 구획 제목도 이것 (2026-10-13) */
+
+  /* rhythm */
+  --gutter:  40px;
+  --card-gap: var(--gutter);   /* 홈 카드 사이 = 좌우 여백 */
+  --shell:   980px;   /* PC 콘텐츠 폭 980 — 홈 · 목록 · 글 보기 · 헤더 안쪽 모두 */
+}
+/* ==========================================================================
+   6. footer
+   ========================================================================== */
+
+.site-footer {
+  padding: 7px var(--gutter) 19px;   /* 위 36 → 18 → 7 · 아래 38 → 19 — 옛 아래 48 → 38 (11-10) */
+  text-align: center;
+  background: var(--bg);
+}
+.footer-title {
+  display: flex;   /* 제목 · 접기 버튼을 세로 가운데로 */
+  align-items: center;
+  justify-content: center;
+  text-align: center;   /* 제목은 가운데 · 그 오른쪽에 접기 버튼 */
+  margin: 0 0 9px;   /* 제목 아래 14 → 11 → 9 */
+  font-weight: 700;
+  font-size: 14px;   /* 17 (PC 16) → 14 어디서나 — 아래 설명 13 보다 한 단계 위 */
+  line-height: 20px;   /* 홀짝 14/20 */
+  color: #6B7280;   /* 회색 = 글자 세 톤 셋째 — 옛 var(--ink-2) */
+}
+.footer-disclaimer {
+  max-width: 880px;
+  text-align: left;   /* 설명글만 좌측 정렬 — 제목 · 저작권 줄은 가운데 */
+  margin: 0 auto 11px;   /* 저작권 줄 위 16 → 11 */
+  font-size: 13px;
+  line-height: 1.8;
+  color: var(--gray-350);
+}
+.footer-lead { display: block; margin: 0; }   /*: 펼침 버튼 · 접힌 글 없앰 → 한 문단 */
+/* 상세 화면(글 · 고정 페이지) = 작은 푸터 — 제목 `Newfact` · 저작권 줄 없이 문단 + 개인정보처리방침. 홈 · 목록 = 제목 + 문단 + 개인정보처리방침 + 저작권 */
+/* 푸터 제목 = Newfact 로고(헤더 로고 그대로) */
+.footer-logo { display: block; width: 84px; height: 19px; }   /* 20 → 19 · 510:116 → 가로 84 */
+.footer-logo path { fill: #A1A7B3; }   /* 색 빼고 연한 회색 하나 — 빨강 · 검정 → 회색, #9CA3AF 에서 5% 더 연하게 */
+.footer-logo path[fill='white'] { fill: var(--bg); }   /* e · a 속 구멍 = 푸터 바탕색 */
+.footer-title { display: none; }   /* 푸터 가운데 Newfact 로고 = 모든 화면에서 뺌 */
+.footer-lead .fl-short { display: none; }   /* 상세 화면 = 핵심 한 문장(권유 안 함 · 판단과 책임)만, 긴 문단(자료 · AI · 로고)은 홈에 */
+body.no-dashboard .footer-lead .fl-full, body.item-view .footer-lead .fl-full { display: none; }
+body.no-dashboard .footer-lead .fl-short, body.item-view .footer-lead .fl-short { display: inline; }
+body.no-dashboard .footer-copy, body.item-view .footer-copy { display: none; }   /* 상세 화면은 저작권 줄 삭제 */
+body.no-dashboard .footer-disclaimer, body.item-view .footer-disclaimer { margin-bottom: 0; }   /* 저작권 줄 위 11 도 함께 — 줄 19 + 11 = 30 만큼 푸터가 짧아진다 */
+.footer-copy {
+  margin: 0;
+  font-family: var(--num);
+  font-size: 13px;   /* 가장 작은 글씨 13/19 */
+  line-height: 19px;
+  color: var(--gray-400);
+}
+/* 푸터 브랜드 글자 Newfact = 로고 글꼴 Noto Sans KR 900 */
+.brand-word { font-family: 'Noto Sans KR', sans-serif; font-weight: 900; }
+/* 푸터 링크 줄 — 개인정보처리방침 하나.
+   13/19 회색, 개인정보처리방침만 굵게 · 검정(개인정보위 작성지침: 다른 고지와 구분). 누르는 칸 높이 31. 홈 · 목록 = 저작권 줄 위, 상세 = 면책 줄 아래 */
+/* 저작권(왼쪽) · 개인정보처리방침(오른쪽) 한 줄. 상세 화면은 저작권 줄을 숨겨 개인정보처리방침만 오른쪽 */
+.footer-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; max-width: 880px; margin: 0 auto; text-align: left; }
+.footer-links { flex: none; margin: -6px -6px -6px auto; font-size: 13px; line-height: 19px; color: #CBD5E1; white-space: nowrap; }   /* 개인정보처리방침은 줄바꿈 없이 — 좁으면 왼쪽 저작권이 먼저 줄어든다 */
+.footer-row .footer-copy { min-width: 0; }
+.footer-links a { display: inline-block; padding: 6px 6px; color: #6B7280; text-decoration: none; -webkit-tap-highlight-color: transparent; }
+.footer-links a:active { opacity: .55; }
+.footer-links a.fl-privacy { color: #6B7280; font-weight: 400; }   /* 굵게 · 검정 → 보통 · 회색. 저작권(#9CA3AF)보다 한 단계 진하게 */
+body.no-dashboard .footer-row, body.item-view .footer-row { display: none; }   /* 상세 화면 = 저작권 · 개인정보처리방침 줄 없이 한 문단만 */
+
+
+.menu-items .menu-site { display: flex; align-items: center; flex-wrap: wrap; margin-top: auto; padding: 12px 14px 0; border-top: 1px solid var(--border); }   /* 서랍 맨 아래(메뉴가 짧으면 화면 아래, 길면 마지막 메뉴 다음) · 아이콘 없음 · 개인정보처리방침만 굵게 · 검정 */
+.menu-items .menu-site a { display: block; padding: 6px; font-size: 14px; line-height: 20px; color: #6B7280; text-decoration: none; }
+.menu-items .menu-site i { font-style: normal; font-size: 14px; line-height: 20px; color: #CBD5E1; }
+.menu-items .menu-site a.fl-privacy { color: #111; font-weight: 700; }
+.menu-items .menu-site a:active, .menu-items .menu-acc summary:active, .menu-items .menu-acc-b .nav-item:active { background: #F1F5F9; }body{margin:0;font-family:'Noto Sans KR',-apple-system,sans-serif;background:#fff;--gutter:14px;}</style></head><body class='home-view'><footer class='site-footer'><details class='footer-disclaimer'><summary><span class='footer-title'><span class='footer-name'><span class='brand-word'>Newfact</span> 주식 리포트</span><span class='footer-more' role='img' aria-label='더 보기'><svg viewBox='0 0 16 16' width='14' height='14' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M4 6l4 4 4-4'/></svg></span></span><span class='footer-lead'>Newfact 리포트는 공개된 시세 · SEC 공시 · FRED 경제 지표 · 뉴스를 정해진 규칙으로 정리한 기록이며, 투자를 권유하지 않습니다.</span></summary></details><div class='footer-row'><p class='footer-copy'>© 2026 <span class='brand-word'>Newfact</span>. All rights reserved.</p><nav aria-label='사이트 안내' class='footer-links'><a class='fl-privacy' href='/p/privacy.html'>개인정보처리방침</a></nav></div></footer></body></html>"></iframe></div><div class='col' style='width:390px;'><h2>이용약관 추가 (390)</h2><iframe style='width:390px;height:150px;' srcdoc="<!doctype html><html><head><meta charset='utf-8'><style>:root {
+  color-scheme: light;
+
+  /* surfaces */
+  --bg:            #FFFFFF;   /* 블로그 기본 화면 바탕은 흰색 — 모든 화면 폭 */
+  --surface:       #FFFFFF;
+  --surface-sub:   #F8FAFC;
+  --border:        #F0F0F0;
+  --border-strong: #E2E8F0;
+
+  /* ink */
+  --ink:      #0F172A;
+  --ink-2:    #111827;
+  --gray-600: #4B5563;
+  --gray-500: #6B7280;
+  --gray-400: #94A3B8;
+  --gray-350: #9CA3AF;
+
+  /* 한국식 등락 표기: 상승 적색 / 하락 청색 */
+  --up:      #E53E3E;
+  --up-alt:  #ED3333;
+  --down:    #1A73E8;
+
+  --accent:      #FF3333;
+  --logo-red:    #DD0000;
+  --badge-blue:  #4963CA;
+  --badge-green: #10B981;
+  --badge-orange: #C2410C;
+  --badge-violet: #6D28D9;
+  --badge-teal:  #0F766E;
+
+  /* type */
+  --sans: 'AS Num', 'Noto Sans KR', 'Noto Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --num:  'AS Num', 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --report-font: 'AS Num', -apple-system, 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;   /* 리포트 본문 글꼴 (design_kit.WRAP_OPEN) — 홈 · 목록 구획 제목도 이것 (2026-10-13) */
+
+  /* rhythm */
+  --gutter:  40px;
+  --card-gap: var(--gutter);   /* 홈 카드 사이 = 좌우 여백 */
+  --shell:   980px;   /* PC 콘텐츠 폭 980 — 홈 · 목록 · 글 보기 · 헤더 안쪽 모두 */
+}
+/* ==========================================================================
+   6. footer
+   ========================================================================== */
+
+.site-footer {
+  padding: 7px var(--gutter) 19px;   /* 위 36 → 18 → 7 · 아래 38 → 19 — 옛 아래 48 → 38 (11-10) */
+  text-align: center;
+  background: var(--bg);
+}
+.footer-title {
+  display: flex;   /* 제목 · 접기 버튼을 세로 가운데로 */
+  align-items: center;
+  justify-content: center;
+  text-align: center;   /* 제목은 가운데 · 그 오른쪽에 접기 버튼 */
+  margin: 0 0 9px;   /* 제목 아래 14 → 11 → 9 */
+  font-weight: 700;
+  font-size: 14px;   /* 17 (PC 16) → 14 어디서나 — 아래 설명 13 보다 한 단계 위 */
+  line-height: 20px;   /* 홀짝 14/20 */
+  color: #6B7280;   /* 회색 = 글자 세 톤 셋째 — 옛 var(--ink-2) */
+}
+.footer-disclaimer {
+  max-width: 880px;
+  text-align: left;   /* 설명글만 좌측 정렬 — 제목 · 저작권 줄은 가운데 */
+  margin: 0 auto 11px;   /* 저작권 줄 위 16 → 11 */
+  font-size: 13px;
+  line-height: 1.8;
+  color: var(--gray-350);
+}
+.footer-lead { display: block; margin: 0; }   /*: 펼침 버튼 · 접힌 글 없앰 → 한 문단 */
+/* 상세 화면(글 · 고정 페이지) = 작은 푸터 — 제목 `Newfact` · 저작권 줄 없이 문단 + 개인정보처리방침. 홈 · 목록 = 제목 + 문단 + 개인정보처리방침 + 저작권 */
+/* 푸터 제목 = Newfact 로고(헤더 로고 그대로) */
+.footer-logo { display: block; width: 84px; height: 19px; }   /* 20 → 19 · 510:116 → 가로 84 */
+.footer-logo path { fill: #A1A7B3; }   /* 색 빼고 연한 회색 하나 — 빨강 · 검정 → 회색, #9CA3AF 에서 5% 더 연하게 */
+.footer-logo path[fill='white'] { fill: var(--bg); }   /* e · a 속 구멍 = 푸터 바탕색 */
+.footer-title { display: none; }   /* 푸터 가운데 Newfact 로고 = 모든 화면에서 뺌 */
+.footer-lead .fl-short { display: none; }   /* 상세 화면 = 핵심 한 문장(권유 안 함 · 판단과 책임)만, 긴 문단(자료 · AI · 로고)은 홈에 */
+body.no-dashboard .footer-lead .fl-full, body.item-view .footer-lead .fl-full { display: none; }
+body.no-dashboard .footer-lead .fl-short, body.item-view .footer-lead .fl-short { display: inline; }
+body.no-dashboard .footer-copy, body.item-view .footer-copy { display: none; }   /* 상세 화면은 저작권 줄 삭제 */
+body.no-dashboard .footer-disclaimer, body.item-view .footer-disclaimer { margin-bottom: 0; }   /* 저작권 줄 위 11 도 함께 — 줄 19 + 11 = 30 만큼 푸터가 짧아진다 */
+.footer-copy {
+  margin: 0;
+  font-family: var(--num);
+  font-size: 13px;   /* 가장 작은 글씨 13/19 */
+  line-height: 19px;
+  color: var(--gray-400);
+}
+/* 푸터 브랜드 글자 Newfact = 로고 글꼴 Noto Sans KR 900 */
+.brand-word { font-family: 'Noto Sans KR', sans-serif; font-weight: 900; }
+/* 푸터 링크 줄 — 개인정보처리방침 하나.
+   13/19 회색, 개인정보처리방침만 굵게 · 검정(개인정보위 작성지침: 다른 고지와 구분). 누르는 칸 높이 31. 홈 · 목록 = 저작권 줄 위, 상세 = 면책 줄 아래 */
+/* 저작권(왼쪽) · 개인정보처리방침(오른쪽) 한 줄. 상세 화면은 저작권 줄을 숨겨 개인정보처리방침만 오른쪽 */
+.footer-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; max-width: 880px; margin: 0 auto; text-align: left; }
+.footer-links { flex: none; margin: -6px -6px -6px auto; font-size: 13px; line-height: 19px; color: #CBD5E1; white-space: nowrap; }   /* 개인정보처리방침은 줄바꿈 없이 — 좁으면 왼쪽 저작권이 먼저 줄어든다 */
+.footer-row .footer-copy { min-width: 0; }
+.footer-links a { display: inline-block; padding: 6px 6px; color: #6B7280; text-decoration: none; -webkit-tap-highlight-color: transparent; }
+.footer-links a:active { opacity: .55; }
+.footer-links a.fl-privacy { color: #6B7280; font-weight: 400; }   /* 굵게 · 검정 → 보통 · 회색. 저작권(#9CA3AF)보다 한 단계 진하게 */
+body.no-dashboard .footer-row, body.item-view .footer-row { display: none; }   /* 상세 화면 = 저작권 · 개인정보처리방침 줄 없이 한 문단만 */
+
+
+.menu-items .menu-site { display: flex; align-items: center; flex-wrap: wrap; margin-top: auto; padding: 12px 14px 0; border-top: 1px solid var(--border); }   /* 서랍 맨 아래(메뉴가 짧으면 화면 아래, 길면 마지막 메뉴 다음) · 아이콘 없음 · 개인정보처리방침만 굵게 · 검정 */
+.menu-items .menu-site a { display: block; padding: 6px; font-size: 14px; line-height: 20px; color: #6B7280; text-decoration: none; }
+.menu-items .menu-site i { font-style: normal; font-size: 14px; line-height: 20px; color: #CBD5E1; }
+.menu-items .menu-site a.fl-privacy { color: #111; font-weight: 700; }
+.menu-items .menu-site a:active, .menu-items .menu-acc summary:active, .menu-items .menu-acc-b .nav-item:active { background: #F1F5F9; }body{margin:0;font-family:'Noto Sans KR',-apple-system,sans-serif;background:#fff;--gutter:14px;}</style></head><body class='home-view'><footer class='site-footer'><details class='footer-disclaimer'><summary><span class='footer-title'><span class='footer-name'><span class='brand-word'>Newfact</span> 주식 리포트</span><span class='footer-more' role='img' aria-label='더 보기'><svg viewBox='0 0 16 16' width='14' height='14' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M4 6l4 4 4-4'/></svg></span></span><span class='footer-lead'>Newfact 리포트는 공개된 시세 · SEC 공시 · FRED 경제 지표 · 뉴스를 정해진 규칙으로 정리한 기록이며, 투자를 권유하지 않습니다.</span></summary></details><div class='footer-row'><p class='footer-copy'>© 2026 <span class='brand-word'>Newfact</span>. All rights reserved.</p><nav aria-label='사이트 안내' class='footer-links'><a href='/p/terms.html'>이용약관</a>·<a class='fl-privacy' href='/p/privacy.html'>개인정보처리방침</a></nav></div></footer></body></html>"></iframe></div><div class='col' style='width:320px;'><h2>이용약관 추가 (320)</h2><iframe style='width:320px;height:170px;' srcdoc="<!doctype html><html><head><meta charset='utf-8'><style>:root {
+  color-scheme: light;
+
+  /* surfaces */
+  --bg:            #FFFFFF;   /* 블로그 기본 화면 바탕은 흰색 — 모든 화면 폭 */
+  --surface:       #FFFFFF;
+  --surface-sub:   #F8FAFC;
+  --border:        #F0F0F0;
+  --border-strong: #E2E8F0;
+
+  /* ink */
+  --ink:      #0F172A;
+  --ink-2:    #111827;
+  --gray-600: #4B5563;
+  --gray-500: #6B7280;
+  --gray-400: #94A3B8;
+  --gray-350: #9CA3AF;
+
+  /* 한국식 등락 표기: 상승 적색 / 하락 청색 */
+  --up:      #E53E3E;
+  --up-alt:  #ED3333;
+  --down:    #1A73E8;
+
+  --accent:      #FF3333;
+  --logo-red:    #DD0000;
+  --badge-blue:  #4963CA;
+  --badge-green: #10B981;
+  --badge-orange: #C2410C;
+  --badge-violet: #6D28D9;
+  --badge-teal:  #0F766E;
+
+  /* type */
+  --sans: 'AS Num', 'Noto Sans KR', 'Noto Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --num:  'AS Num', 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --report-font: 'AS Num', -apple-system, 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;   /* 리포트 본문 글꼴 (design_kit.WRAP_OPEN) — 홈 · 목록 구획 제목도 이것 (2026-10-13) */
+
+  /* rhythm */
+  --gutter:  40px;
+  --card-gap: var(--gutter);   /* 홈 카드 사이 = 좌우 여백 */
+  --shell:   980px;   /* PC 콘텐츠 폭 980 — 홈 · 목록 · 글 보기 · 헤더 안쪽 모두 */
+}
+/* ==========================================================================
+   6. footer
+   ========================================================================== */
+
+.site-footer {
+  padding: 7px var(--gutter) 19px;   /* 위 36 → 18 → 7 · 아래 38 → 19 — 옛 아래 48 → 38 (11-10) */
+  text-align: center;
+  background: var(--bg);
+}
+.footer-title {
+  display: flex;   /* 제목 · 접기 버튼을 세로 가운데로 */
+  align-items: center;
+  justify-content: center;
+  text-align: center;   /* 제목은 가운데 · 그 오른쪽에 접기 버튼 */
+  margin: 0 0 9px;   /* 제목 아래 14 → 11 → 9 */
+  font-weight: 700;
+  font-size: 14px;   /* 17 (PC 16) → 14 어디서나 — 아래 설명 13 보다 한 단계 위 */
+  line-height: 20px;   /* 홀짝 14/20 */
+  color: #6B7280;   /* 회색 = 글자 세 톤 셋째 — 옛 var(--ink-2) */
+}
+.footer-disclaimer {
+  max-width: 880px;
+  text-align: left;   /* 설명글만 좌측 정렬 — 제목 · 저작권 줄은 가운데 */
+  margin: 0 auto 11px;   /* 저작권 줄 위 16 → 11 */
+  font-size: 13px;
+  line-height: 1.8;
+  color: var(--gray-350);
+}
+.footer-lead { display: block; margin: 0; }   /*: 펼침 버튼 · 접힌 글 없앰 → 한 문단 */
+/* 상세 화면(글 · 고정 페이지) = 작은 푸터 — 제목 `Newfact` · 저작권 줄 없이 문단 + 개인정보처리방침. 홈 · 목록 = 제목 + 문단 + 개인정보처리방침 + 저작권 */
+/* 푸터 제목 = Newfact 로고(헤더 로고 그대로) */
+.footer-logo { display: block; width: 84px; height: 19px; }   /* 20 → 19 · 510:116 → 가로 84 */
+.footer-logo path { fill: #A1A7B3; }   /* 색 빼고 연한 회색 하나 — 빨강 · 검정 → 회색, #9CA3AF 에서 5% 더 연하게 */
+.footer-logo path[fill='white'] { fill: var(--bg); }   /* e · a 속 구멍 = 푸터 바탕색 */
+.footer-title { display: none; }   /* 푸터 가운데 Newfact 로고 = 모든 화면에서 뺌 */
+.footer-lead .fl-short { display: none; }   /* 상세 화면 = 핵심 한 문장(권유 안 함 · 판단과 책임)만, 긴 문단(자료 · AI · 로고)은 홈에 */
+body.no-dashboard .footer-lead .fl-full, body.item-view .footer-lead .fl-full { display: none; }
+body.no-dashboard .footer-lead .fl-short, body.item-view .footer-lead .fl-short { display: inline; }
+body.no-dashboard .footer-copy, body.item-view .footer-copy { display: none; }   /* 상세 화면은 저작권 줄 삭제 */
+body.no-dashboard .footer-disclaimer, body.item-view .footer-disclaimer { margin-bottom: 0; }   /* 저작권 줄 위 11 도 함께 — 줄 19 + 11 = 30 만큼 푸터가 짧아진다 */
+.footer-copy {
+  margin: 0;
+  font-family: var(--num);
+  font-size: 13px;   /* 가장 작은 글씨 13/19 */
+  line-height: 19px;
+  color: var(--gray-400);
+}
+/* 푸터 브랜드 글자 Newfact = 로고 글꼴 Noto Sans KR 900 */
+.brand-word { font-family: 'Noto Sans KR', sans-serif; font-weight: 900; }
+/* 푸터 링크 줄 — 개인정보처리방침 하나.
+   13/19 회색, 개인정보처리방침만 굵게 · 검정(개인정보위 작성지침: 다른 고지와 구분). 누르는 칸 높이 31. 홈 · 목록 = 저작권 줄 위, 상세 = 면책 줄 아래 */
+/* 저작권(왼쪽) · 개인정보처리방침(오른쪽) 한 줄. 상세 화면은 저작권 줄을 숨겨 개인정보처리방침만 오른쪽 */
+.footer-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; max-width: 880px; margin: 0 auto; text-align: left; }
+.footer-links { flex: none; margin: -6px -6px -6px auto; font-size: 13px; line-height: 19px; color: #CBD5E1; white-space: nowrap; }   /* 개인정보처리방침은 줄바꿈 없이 — 좁으면 왼쪽 저작권이 먼저 줄어든다 */
+.footer-row .footer-copy { min-width: 0; }
+.footer-links a { display: inline-block; padding: 6px 6px; color: #6B7280; text-decoration: none; -webkit-tap-highlight-color: transparent; }
+.footer-links a:active { opacity: .55; }
+.footer-links a.fl-privacy { color: #6B7280; font-weight: 400; }   /* 굵게 · 검정 → 보통 · 회색. 저작권(#9CA3AF)보다 한 단계 진하게 */
+body.no-dashboard .footer-row, body.item-view .footer-row { display: none; }   /* 상세 화면 = 저작권 · 개인정보처리방침 줄 없이 한 문단만 */
+
+
+.menu-items .menu-site { display: flex; align-items: center; flex-wrap: wrap; margin-top: auto; padding: 12px 14px 0; border-top: 1px solid var(--border); }   /* 서랍 맨 아래(메뉴가 짧으면 화면 아래, 길면 마지막 메뉴 다음) · 아이콘 없음 · 개인정보처리방침만 굵게 · 검정 */
+.menu-items .menu-site a { display: block; padding: 6px; font-size: 14px; line-height: 20px; color: #6B7280; text-decoration: none; }
+.menu-items .menu-site i { font-style: normal; font-size: 14px; line-height: 20px; color: #CBD5E1; }
+.menu-items .menu-site a.fl-privacy { color: #111; font-weight: 700; }
+.menu-items .menu-site a:active, .menu-items .menu-acc summary:active, .menu-items .menu-acc-b .nav-item:active { background: #F1F5F9; }body{margin:0;font-family:'Noto Sans KR',-apple-system,sans-serif;background:#fff;--gutter:14px;}</style></head><body class='home-view'><footer class='site-footer'><details class='footer-disclaimer'><summary><span class='footer-title'><span class='footer-name'><span class='brand-word'>Newfact</span> 주식 리포트</span><span class='footer-more' role='img' aria-label='더 보기'><svg viewBox='0 0 16 16' width='14' height='14' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M4 6l4 4 4-4'/></svg></span></span><span class='footer-lead'>Newfact 리포트는 공개된 시세 · SEC 공시 · FRED 경제 지표 · 뉴스를 정해진 규칙으로 정리한 기록이며, 투자를 권유하지 않습니다.</span></summary></details><div class='footer-row'><p class='footer-copy'>© 2026 <span class='brand-word'>Newfact</span>. All rights reserved.</p><nav aria-label='사이트 안내' class='footer-links'><a href='/p/terms.html'>이용약관</a>·<a class='fl-privacy' href='/p/privacy.html'>개인정보처리방침</a></nav></div></footer></body></html>"></iframe></div></div><h3>전체 메뉴 맨 아래</h3><div class='wrap'><div class='col' style='width:300px;'><h2>지금</h2><iframe style='width:300px;height:70px;' srcdoc="<!doctype html><html><head><meta charset='utf-8'><style>:root {
+  color-scheme: light;
+
+  /* surfaces */
+  --bg:            #FFFFFF;   /* 블로그 기본 화면 바탕은 흰색 — 모든 화면 폭 */
+  --surface:       #FFFFFF;
+  --surface-sub:   #F8FAFC;
+  --border:        #F0F0F0;
+  --border-strong: #E2E8F0;
+
+  /* ink */
+  --ink:      #0F172A;
+  --ink-2:    #111827;
+  --gray-600: #4B5563;
+  --gray-500: #6B7280;
+  --gray-400: #94A3B8;
+  --gray-350: #9CA3AF;
+
+  /* 한국식 등락 표기: 상승 적색 / 하락 청색 */
+  --up:      #E53E3E;
+  --up-alt:  #ED3333;
+  --down:    #1A73E8;
+
+  --accent:      #FF3333;
+  --logo-red:    #DD0000;
+  --badge-blue:  #4963CA;
+  --badge-green: #10B981;
+  --badge-orange: #C2410C;
+  --badge-violet: #6D28D9;
+  --badge-teal:  #0F766E;
+
+  /* type */
+  --sans: 'AS Num', 'Noto Sans KR', 'Noto Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --num:  'AS Num', 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --report-font: 'AS Num', -apple-system, 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;   /* 리포트 본문 글꼴 (design_kit.WRAP_OPEN) — 홈 · 목록 구획 제목도 이것 (2026-10-13) */
+
+  /* rhythm */
+  --gutter:  40px;
+  --card-gap: var(--gutter);   /* 홈 카드 사이 = 좌우 여백 */
+  --shell:   980px;   /* PC 콘텐츠 폭 980 — 홈 · 목록 · 글 보기 · 헤더 안쪽 모두 */
+}
+/* ==========================================================================
+   6. footer
+   ========================================================================== */
+
+.site-footer {
+  padding: 7px var(--gutter) 19px;   /* 위 36 → 18 → 7 · 아래 38 → 19 — 옛 아래 48 → 38 (11-10) */
+  text-align: center;
+  background: var(--bg);
+}
+.footer-title {
+  display: flex;   /* 제목 · 접기 버튼을 세로 가운데로 */
+  align-items: center;
+  justify-content: center;
+  text-align: center;   /* 제목은 가운데 · 그 오른쪽에 접기 버튼 */
+  margin: 0 0 9px;   /* 제목 아래 14 → 11 → 9 */
+  font-weight: 700;
+  font-size: 14px;   /* 17 (PC 16) → 14 어디서나 — 아래 설명 13 보다 한 단계 위 */
+  line-height: 20px;   /* 홀짝 14/20 */
+  color: #6B7280;   /* 회색 = 글자 세 톤 셋째 — 옛 var(--ink-2) */
+}
+.footer-disclaimer {
+  max-width: 880px;
+  text-align: left;   /* 설명글만 좌측 정렬 — 제목 · 저작권 줄은 가운데 */
+  margin: 0 auto 11px;   /* 저작권 줄 위 16 → 11 */
+  font-size: 13px;
+  line-height: 1.8;
+  color: var(--gray-350);
+}
+.footer-lead { display: block; margin: 0; }   /*: 펼침 버튼 · 접힌 글 없앰 → 한 문단 */
+/* 상세 화면(글 · 고정 페이지) = 작은 푸터 — 제목 `Newfact` · 저작권 줄 없이 문단 + 개인정보처리방침. 홈 · 목록 = 제목 + 문단 + 개인정보처리방침 + 저작권 */
+/* 푸터 제목 = Newfact 로고(헤더 로고 그대로) */
+.footer-logo { display: block; width: 84px; height: 19px; }   /* 20 → 19 · 510:116 → 가로 84 */
+.footer-logo path { fill: #A1A7B3; }   /* 색 빼고 연한 회색 하나 — 빨강 · 검정 → 회색, #9CA3AF 에서 5% 더 연하게 */
+.footer-logo path[fill='white'] { fill: var(--bg); }   /* e · a 속 구멍 = 푸터 바탕색 */
+.footer-title { display: none; }   /* 푸터 가운데 Newfact 로고 = 모든 화면에서 뺌 */
+.footer-lead .fl-short { display: none; }   /* 상세 화면 = 핵심 한 문장(권유 안 함 · 판단과 책임)만, 긴 문단(자료 · AI · 로고)은 홈에 */
+body.no-dashboard .footer-lead .fl-full, body.item-view .footer-lead .fl-full { display: none; }
+body.no-dashboard .footer-lead .fl-short, body.item-view .footer-lead .fl-short { display: inline; }
+body.no-dashboard .footer-copy, body.item-view .footer-copy { display: none; }   /* 상세 화면은 저작권 줄 삭제 */
+body.no-dashboard .footer-disclaimer, body.item-view .footer-disclaimer { margin-bottom: 0; }   /* 저작권 줄 위 11 도 함께 — 줄 19 + 11 = 30 만큼 푸터가 짧아진다 */
+.footer-copy {
+  margin: 0;
+  font-family: var(--num);
+  font-size: 13px;   /* 가장 작은 글씨 13/19 */
+  line-height: 19px;
+  color: var(--gray-400);
+}
+/* 푸터 브랜드 글자 Newfact = 로고 글꼴 Noto Sans KR 900 */
+.brand-word { font-family: 'Noto Sans KR', sans-serif; font-weight: 900; }
+/* 푸터 링크 줄 — 개인정보처리방침 하나.
+   13/19 회색, 개인정보처리방침만 굵게 · 검정(개인정보위 작성지침: 다른 고지와 구분). 누르는 칸 높이 31. 홈 · 목록 = 저작권 줄 위, 상세 = 면책 줄 아래 */
+/* 저작권(왼쪽) · 개인정보처리방침(오른쪽) 한 줄. 상세 화면은 저작권 줄을 숨겨 개인정보처리방침만 오른쪽 */
+.footer-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; max-width: 880px; margin: 0 auto; text-align: left; }
+.footer-links { flex: none; margin: -6px -6px -6px auto; font-size: 13px; line-height: 19px; color: #CBD5E1; white-space: nowrap; }   /* 개인정보처리방침은 줄바꿈 없이 — 좁으면 왼쪽 저작권이 먼저 줄어든다 */
+.footer-row .footer-copy { min-width: 0; }
+.footer-links a { display: inline-block; padding: 6px 6px; color: #6B7280; text-decoration: none; -webkit-tap-highlight-color: transparent; }
+.footer-links a:active { opacity: .55; }
+.footer-links a.fl-privacy { color: #6B7280; font-weight: 400; }   /* 굵게 · 검정 → 보통 · 회색. 저작권(#9CA3AF)보다 한 단계 진하게 */
+body.no-dashboard .footer-row, body.item-view .footer-row { display: none; }   /* 상세 화면 = 저작권 · 개인정보처리방침 줄 없이 한 문단만 */
+
+
+.menu-items .menu-site { display: flex; align-items: center; flex-wrap: wrap; margin-top: auto; padding: 12px 14px 0; border-top: 1px solid var(--border); }   /* 서랍 맨 아래(메뉴가 짧으면 화면 아래, 길면 마지막 메뉴 다음) · 아이콘 없음 · 개인정보처리방침만 굵게 · 검정 */
+.menu-items .menu-site a { display: block; padding: 6px; font-size: 14px; line-height: 20px; color: #6B7280; text-decoration: none; }
+.menu-items .menu-site i { font-style: normal; font-size: 14px; line-height: 20px; color: #CBD5E1; }
+.menu-items .menu-site a.fl-privacy { color: #111; font-weight: 700; }
+.menu-items .menu-site a:active, .menu-items .menu-acc summary:active, .menu-items .menu-acc-b .nav-item:active { background: #F1F5F9; }body{margin:0;font-family:'Noto Sans KR',-apple-system,sans-serif;background:#fff;--gutter:14px;}</style></head><body class='home-view'><nav class='menu-items' style='display:flex;flex-direction:column;'><div class='menu-site'><a href='/p/about.html'>소개</a><i>·</i><a class='fl-privacy' href='/p/privacy.html'>개인정보처리방침</a><i>·</i><a href='/p/contact.html'>문의</a></div></nav></body></html>"></iframe></div><div class='col' style='width:300px;'><h2>이용약관 추가</h2><iframe style='width:300px;height:70px;' srcdoc="<!doctype html><html><head><meta charset='utf-8'><style>:root {
+  color-scheme: light;
+
+  /* surfaces */
+  --bg:            #FFFFFF;   /* 블로그 기본 화면 바탕은 흰색 — 모든 화면 폭 */
+  --surface:       #FFFFFF;
+  --surface-sub:   #F8FAFC;
+  --border:        #F0F0F0;
+  --border-strong: #E2E8F0;
+
+  /* ink */
+  --ink:      #0F172A;
+  --ink-2:    #111827;
+  --gray-600: #4B5563;
+  --gray-500: #6B7280;
+  --gray-400: #94A3B8;
+  --gray-350: #9CA3AF;
+
+  /* 한국식 등락 표기: 상승 적색 / 하락 청색 */
+  --up:      #E53E3E;
+  --up-alt:  #ED3333;
+  --down:    #1A73E8;
+
+  --accent:      #FF3333;
+  --logo-red:    #DD0000;
+  --badge-blue:  #4963CA;
+  --badge-green: #10B981;
+  --badge-orange: #C2410C;
+  --badge-violet: #6D28D9;
+  --badge-teal:  #0F766E;
+
+  /* type */
+  --sans: 'AS Num', 'Noto Sans KR', 'Noto Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --num:  'AS Num', 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --report-font: 'AS Num', -apple-system, 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;   /* 리포트 본문 글꼴 (design_kit.WRAP_OPEN) — 홈 · 목록 구획 제목도 이것 (2026-10-13) */
+
+  /* rhythm */
+  --gutter:  40px;
+  --card-gap: var(--gutter);   /* 홈 카드 사이 = 좌우 여백 */
+  --shell:   980px;   /* PC 콘텐츠 폭 980 — 홈 · 목록 · 글 보기 · 헤더 안쪽 모두 */
+}
+/* ==========================================================================
+   6. footer
+   ========================================================================== */
+
+.site-footer {
+  padding: 7px var(--gutter) 19px;   /* 위 36 → 18 → 7 · 아래 38 → 19 — 옛 아래 48 → 38 (11-10) */
+  text-align: center;
+  background: var(--bg);
+}
+.footer-title {
+  display: flex;   /* 제목 · 접기 버튼을 세로 가운데로 */
+  align-items: center;
+  justify-content: center;
+  text-align: center;   /* 제목은 가운데 · 그 오른쪽에 접기 버튼 */
+  margin: 0 0 9px;   /* 제목 아래 14 → 11 → 9 */
+  font-weight: 700;
+  font-size: 14px;   /* 17 (PC 16) → 14 어디서나 — 아래 설명 13 보다 한 단계 위 */
+  line-height: 20px;   /* 홀짝 14/20 */
+  color: #6B7280;   /* 회색 = 글자 세 톤 셋째 — 옛 var(--ink-2) */
+}
+.footer-disclaimer {
+  max-width: 880px;
+  text-align: left;   /* 설명글만 좌측 정렬 — 제목 · 저작권 줄은 가운데 */
+  margin: 0 auto 11px;   /* 저작권 줄 위 16 → 11 */
+  font-size: 13px;
+  line-height: 1.8;
+  color: var(--gray-350);
+}
+.footer-lead { display: block; margin: 0; }   /*: 펼침 버튼 · 접힌 글 없앰 → 한 문단 */
+/* 상세 화면(글 · 고정 페이지) = 작은 푸터 — 제목 `Newfact` · 저작권 줄 없이 문단 + 개인정보처리방침. 홈 · 목록 = 제목 + 문단 + 개인정보처리방침 + 저작권 */
+/* 푸터 제목 = Newfact 로고(헤더 로고 그대로) */
+.footer-logo { display: block; width: 84px; height: 19px; }   /* 20 → 19 · 510:116 → 가로 84 */
+.footer-logo path { fill: #A1A7B3; }   /* 색 빼고 연한 회색 하나 — 빨강 · 검정 → 회색, #9CA3AF 에서 5% 더 연하게 */
+.footer-logo path[fill='white'] { fill: var(--bg); }   /* e · a 속 구멍 = 푸터 바탕색 */
+.footer-title { display: none; }   /* 푸터 가운데 Newfact 로고 = 모든 화면에서 뺌 */
+.footer-lead .fl-short { display: none; }   /* 상세 화면 = 핵심 한 문장(권유 안 함 · 판단과 책임)만, 긴 문단(자료 · AI · 로고)은 홈에 */
+body.no-dashboard .footer-lead .fl-full, body.item-view .footer-lead .fl-full { display: none; }
+body.no-dashboard .footer-lead .fl-short, body.item-view .footer-lead .fl-short { display: inline; }
+body.no-dashboard .footer-copy, body.item-view .footer-copy { display: none; }   /* 상세 화면은 저작권 줄 삭제 */
+body.no-dashboard .footer-disclaimer, body.item-view .footer-disclaimer { margin-bottom: 0; }   /* 저작권 줄 위 11 도 함께 — 줄 19 + 11 = 30 만큼 푸터가 짧아진다 */
+.footer-copy {
+  margin: 0;
+  font-family: var(--num);
+  font-size: 13px;   /* 가장 작은 글씨 13/19 */
+  line-height: 19px;
+  color: var(--gray-400);
+}
+/* 푸터 브랜드 글자 Newfact = 로고 글꼴 Noto Sans KR 900 */
+.brand-word { font-family: 'Noto Sans KR', sans-serif; font-weight: 900; }
+/* 푸터 링크 줄 — 개인정보처리방침 하나.
+   13/19 회색, 개인정보처리방침만 굵게 · 검정(개인정보위 작성지침: 다른 고지와 구분). 누르는 칸 높이 31. 홈 · 목록 = 저작권 줄 위, 상세 = 면책 줄 아래 */
+/* 저작권(왼쪽) · 개인정보처리방침(오른쪽) 한 줄. 상세 화면은 저작권 줄을 숨겨 개인정보처리방침만 오른쪽 */
+.footer-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; max-width: 880px; margin: 0 auto; text-align: left; }
+.footer-links { flex: none; margin: -6px -6px -6px auto; font-size: 13px; line-height: 19px; color: #CBD5E1; white-space: nowrap; }   /* 개인정보처리방침은 줄바꿈 없이 — 좁으면 왼쪽 저작권이 먼저 줄어든다 */
+.footer-row .footer-copy { min-width: 0; }
+.footer-links a { display: inline-block; padding: 6px 6px; color: #6B7280; text-decoration: none; -webkit-tap-highlight-color: transparent; }
+.footer-links a:active { opacity: .55; }
+.footer-links a.fl-privacy { color: #6B7280; font-weight: 400; }   /* 굵게 · 검정 → 보통 · 회색. 저작권(#9CA3AF)보다 한 단계 진하게 */
+body.no-dashboard .footer-row, body.item-view .footer-row { display: none; }   /* 상세 화면 = 저작권 · 개인정보처리방침 줄 없이 한 문단만 */
+
+
+.menu-items .menu-site { display: flex; align-items: center; flex-wrap: wrap; margin-top: auto; padding: 12px 14px 0; border-top: 1px solid var(--border); }   /* 서랍 맨 아래(메뉴가 짧으면 화면 아래, 길면 마지막 메뉴 다음) · 아이콘 없음 · 개인정보처리방침만 굵게 · 검정 */
+.menu-items .menu-site a { display: block; padding: 6px; font-size: 14px; line-height: 20px; color: #6B7280; text-decoration: none; }
+.menu-items .menu-site i { font-style: normal; font-size: 14px; line-height: 20px; color: #CBD5E1; }
+.menu-items .menu-site a.fl-privacy { color: #111; font-weight: 700; }
+.menu-items .menu-site a:active, .menu-items .menu-acc summary:active, .menu-items .menu-acc-b .nav-item:active { background: #F1F5F9; }body{margin:0;font-family:'Noto Sans KR',-apple-system,sans-serif;background:#fff;--gutter:14px;}</style></head><body class='home-view'><nav class='menu-items' style='display:flex;flex-direction:column;'><div class='menu-site'><a href='/p/about.html'>소개</a><i>·</i><a href='/p/terms.html'>이용약관</a><i>·</i><a class='fl-privacy' href='/p/privacy.html'>개인정보처리방침</a><i>·</i><a href='/p/contact.html'>문의</a></div></nav></body></html>"></iframe></div></div></body></html>
