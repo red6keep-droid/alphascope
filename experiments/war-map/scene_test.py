@@ -332,7 +332,7 @@ NV_BASE = "https://ai.api.nvidia.com/v1/genai/"
 NV_MODELS = {   # 짧은 이름 → (주소 끝, 첨부 방식) — list = 그림 여러 장 목록, one = 바탕 한 장만
     "klein3": ("black-forest-labs/flux-3-image-klein", "list"),
     "kontext": ("black-forest-labs/flux.1-kontext-dev", "one"),
-    "qwen": ("qwen/qwen-image-edit", "one"),
+    "qwen": ("qwen/qwen-image-edit", "one"),   # 12-04 404 — 주소 모름
 }
 
 
@@ -347,11 +347,11 @@ def run_nv(name, prompt, seed, refs, key):
     path, how = NV_MODELS[name]
     uris = [nv_uri(b) for b in refs]
     if how == "list":
-        body = {"prompt": prompt[:2000], "mode": "Image Editing", "image": uris,
-                "width": W, "height": H, "steps": 16, "seed": seed}
+        body = {"prompt": prompt[:2000], "mode": "i2i", "image": uris,   # 서버 답(12-04): mode = t2i · i2i, seed 칸 없음
+                "width": W, "height": H, "steps": 16}
     else:   # 바탕 한 장 — 캐릭터 기준 그림은 못 붙인다(글로만 유지)
         body = {"prompt": prompt, "image": uris[0], "aspect_ratio": "match_input_image",
-                "steps": 30, "cfg_scale": 3.5, "seed": seed}
+                "steps": 30, "cfg_scale": 3.5}   # seed 칸 없음(12-04 서버 답)
     r = requests.post(NV_BASE + path, headers={"Authorization": f"Bearer {key}", "Accept": "application/json"},
                       json=body, timeout=300)
     if r.status_code != 200:
