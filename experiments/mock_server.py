@@ -116,7 +116,6 @@ ARCHIVE_SEED = [
 # 발행 여부는 블로그 실제 페이지(www.newfact.app 글자 · 피드)와 origin/main 코드로 확인해 옮긴다 — 발행된 기능은 LIVE 로, 대표가 아닌 지난 시안은 표에서 빼 휴지통으로.
 # 11-26 대조: 업계상황 탭 · Newfact 뉴스(글 · 홈 카드 · 사실) · 종목 새 카드 넷 · 회사 소개 안내 줄 · 늦은 날 상자 · 푸터 링크 = 블로그에 있음 → 발행 예정에서 뺌.
 PLAN = [   # (기능 이름, 남은 일 — 한 줄, 파일 패턴 "폴더/파일")
-    ("Newfact 소개 — 서비스 철학 문단 · 삽화 · 강좌 느낌 문장 시안(mock_about-b)", "두 시안 비교 · 삽화 확정 → 고정 그림 저장소에 올리기 → 발행(render_site_pages.py --publish) 뒤 이 줄 지움 (기획 = 비공개 컨설팅/망설임의-관점에서-본-뉴팩트.md 10절)", ["site-pages/mock_about.html", "site-pages/mock_about-b.html"]),
     ("주간 시황 (주말 편 — 한국 돌아보기 · 한국 미리 보기 · 미국 돌아보기 · 미국 미리 보기)", "화면 확인 → 수집기 답(요청 57절 Q46 ~ Q51) → 발행기 · 예약 (기획 = 비공개 주간-시황-기획.md 0절)", ["market-commentary/mock_weekly_*"]),
     ("가상 전장 지도 — 전장 이야기 위 한 장 시험 (캐릭터 참고 그림 + FLUX.2) · 네 칸 만화(거둔 시안)", "장면 시험 결과 확인 → 날마다 그리기 vs 미리 뽑은 장면 묶음 정하기 → 전선 지도 · 주인공 일지 (기획 = 비공개 뉴팩트-실험실/가상-전장-지도로-보기.md)", ["war-map/mock_*"]),
     ("한국 홈 `오늘의 Newfact` · 한국 증시 리포트 뉴스 탭 — 한 줄짜리 사실 = 분야 묶음(미국 규칙) · 방송 줄 보조 줄", "확인 → 커밋 · 테마 붙여넣기(홈) · 15:50 리포트부터(뉴스 탭), 확인 뒤 이 줄 지움", ["home-split/mock_home_kr.html", "kr-market-report/kr_report_mock.html"]),
@@ -166,7 +165,7 @@ LIVE = [
     ("증시 전망 판정 뒤 기록 (타임라인 맨 위 `판정 뒤 n거래일` 줄 · 11-29 A안 확정)", ["issue_store/mock_after_verdict.html"]),   # 코드 적용 전 — 적용 뒤에도 대표
     ("주식 제대로 알기", ["course/mock_study_list.html", "course/mock_입문-*.html", "course/mock_착각-*.html"]),   # 목록 + 나온 편 전부 · 입문 12편 발행 11-22
     ("검색", ["site-search/mock_search.html"]),
-    ("Newfact 소개 · 안내 페이지 (소개 · 개인정보처리방침 · 문의)", ["site-pages/mock_about.html", "site-pages/mock_privacy.html", "site-pages/mock_contact.html"]),   # 11-27 소개 다시 정리 발행
+    ("Newfact 소개 · 안내 페이지 (소개 · 개인정보처리방침 · 문의)", ["site-pages/mock_about.html", "site-pages/mock_privacy.html", "site-pages/mock_contact.html"]),   # 소개 = 강좌 느낌 문장 · 삽화 발행(12-04)
     ("이용약관 (/p/terms.html) · 개인정보처리방침 다시 쓴 초안 — 12-01 확정", ["site-pages/mock_terms.html", "site-pages/mock_privacy-v2.html"]),   # 이용약관 발행 공개 3ae62ec5 · 방침 초안은 댓글 공개 때 발행
     ("푸터 · 전체 메뉴 이용약관 링크 — 12-01 확정", ["site-pages/mock_footer_links.html"]),   # 테마 코드 공개 d8c8514f · 테마 붙여넣기 남음
     ("회원 탈퇴 (프로필 설정 맨 아래 → 탈퇴 화면) — 12-01 확정", ["comments/mock_comments_leave.html"]),   # board.js 공개 1dfe5e8a · 댓글 서버 2fd44e67

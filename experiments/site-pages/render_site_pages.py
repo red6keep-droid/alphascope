@@ -22,6 +22,10 @@ CONTACT_EMAIL = "contact@newfact.app"   # 2026-11-21 도메인 구입 뒤 — Cl
 ADS_ON = False              # 광고를 실제로 붙이는 날 True
 EFFECTIVE = "2026년 11월 30일"   # 시행일 — 내용을 바꾸면 날짜도 바꾸고 아래 '바뀐 내용' 줄에 남긴다
 
+ABOUT_PICS = True      # 소개 삽화 · 아이콘 = 고정 그림 저장소(img.newfact.app/about), 원본 = src/
+ABOUT_IMG = "https://img.newfact.app/about"   # 목업은 output/about/ 사본 — img_store.py SOURCES 가 이 폴더를 올림
+B_ICON, B_INDENT = 28, 8   # 강좌 느낌 시안 — 항목 아이콘 22 → 32 → 28(사용자) · 작은 아이콘 줄 8 들여쓰기(사용자)
+SAY = {"up": "say_up", "down": "say_down"}   # 강조 줄 캐릭터 — 받은 그림, 없으면 기준 그림(ref_c_*)   # 발행 주소 · 목업은 output/about/ 사본
 ABOUT_PX = 17         # 소개 · 개인정보처리방침 · 문의 본문 글자 — 세 페이지 같은 크기
 ABOUT_LH = 31         # 본문 행간 — 19 · 35 를 글자 비율대로 줄임(35 × 17 / 19 ≈ 31)
 
@@ -114,13 +118,17 @@ def _how_icons():
     return {k: M.svg(v).replace('class="mi"', 'width="22" height="22" style="display:block;"') for k, v in d.items()}
 
 
-def about():
+def about(style="b"):
+    # b = 강좌 글 느낌(짧은 문장 · 물음 · 형광펜 · 캐릭터 강조 줄 · 체크 목록 · 강좌 그림체 아이콘) = 발행본 · a = 옛 문장(비교용으로 남김)
     # — 헌법 전문(가 이름의 뜻 · 나 독자 · 라 기록) · 제1 · 2 · 5 · 6 · 7조와
     # 지금 메뉴(리포트 둘 · 증시 시황 · 증시 전망 · Hot Issue · 종목 목록 · Newfact 뉴스 · 주요 인물 발언 · 주식 공부)에 맞춤.
     # 고침: 독자 = 개인 투자자 · 페이지 전체 글자 단위 줄바꿈 · 로고는 첫 문장만 · 본문 17 · 행간 비율대로 ·
     # 제목 = 구분선 없이 본문 선 · 물음표 · 무엇을 하나요 · 어떻게 만드나요 = 아이콘 + 이름 줄 / 설명 줄(아이콘 칸 침범 없음, 링크 색 없음) ·
     # 지키는 원칙 = 16 회색 · 2px 점 · '누가 계산해도 같은 숫자' 문장 · 앞으로 · 연락 구획 뺌.
     ic = {**_icons(), **_how_icons()}
+    if style == "b" and ABOUT_PICS:   # 강좌 느낌 시안 = 강좌 아이콘 그림체 13개(소개 페이지용, output/about/ic_*.webp)
+        ic = {k: f'<img src="{ABOUT_IMG}/ic_{k}.webp" alt="" width="{B_ICON}" height="{B_ICON}" style="display:block;width:{B_ICON}px;height:{B_ICON}px;">' for k in ic}
+    icw, ind = (B_ICON, B_INDENT) if style == "b" else (22, 0)
     al = dk.ALIGN_PX
 
     def h(title, gap=11, big=False):
@@ -133,12 +141,26 @@ def about():
         return f'<p style="font-size:{ABOUT_PX}px;line-height:{ABOUT_LH}px;color:#333;margin:0 0 16px;padding-left:{al}px;">{t}</p>'
 
     def item(key, name, text, href=None):
-        inner = (f'<span style="flex:none;width:22px;height:{ITEM_LH}px;display:flex;align-items:center;color:#333;">{ic[key]}</span>'
+        inner = (f'<span style="flex:none;width:{icw}px;height:{ITEM_LH}px;display:flex;align-items:center;color:#333;">{ic[key]}</span>'
                  f'<span style="flex:1;min-width:0;"><span style="display:block;font-weight:700;color:#111;">{name}</span>'
                  f'<span style="display:block;">{text}</span></span>')
-        box = (f"display:flex;gap:12px;align-items:flex-start;margin:0 0 {ITEM_GAP}px;padding-left:{al}px;"
+        box = (f"display:flex;gap:12px;align-items:flex-start;margin:0 0 {ITEM_GAP}px;padding-left:{al + ind}px;"
                f"font-size:{ABOUT_PX}px;line-height:{ITEM_LH}px;color:#333;text-decoration:none;")
         return f'<a href="{href}" style="{box}">{inner}</a>' if href else f'<div style="{box}">{inner}</div>'
+
+    def pic(name, alt):
+        if not ABOUT_PICS:
+            return ""
+        return (f'<p style="margin:4px 0 20px;padding-left:{al}px;"><img src="{ABOUT_IMG}/about_{name}.webp" alt="{alt}" width="1280" height="720" loading="lazy" '
+                f'style="display:block;width:100%;height:auto;border-radius:12px;"></p>')
+
+    def pic2(a, b, alt_a, alt_b):   # 두 장 나란히 — 아침 미국 · 저녁 한국
+        if not ABOUT_PICS:
+            return ""
+        one = lambda n, alt, r: (f'<img src="{ABOUT_IMG}/about_{n}.webp" alt="{alt}" width="1280" height="720" loading="lazy" '
+                                 f'style="display:block;flex:1 1 0;min-width:0;height:auto;margin:0 !important;border-radius:{r} !important;">')
+        # 두 장 사이는 붙이고 각지게 · 바깥 네 모서리만 둥글게(사용자) — 테마가 본문 그림에 둥근 모서리를 주므로 !important
+        return f'<div style="display:flex;gap:0;margin:4px 0 24px;padding-left:{al}px;">{one(a, alt_a, "12px 0 0 12px")}{one(b, alt_b, "0 12px 12px 0")}</div>'
 
     def rule(t):
         dot = f'<span style="flex:none;width:2px;height:{RULE_LH}px;display:flex;align-items:center;"><span style="width:2px;height:2px;border-radius:1px;background:#6B7280;"></span></span>'
@@ -166,16 +188,24 @@ def about():
             '<span data-headline="1" data-news-post="about" hidden></span>')
     lead_p = lead(NF + " 는 미국 · 한국 주식시장에서 오늘 무엇이 달라졌는지를 데이터로 찾아 알리고, 그 변화가 어떻게 이어졌는지를 기록하는 주식 데이터 리포트입니다.")
     body = (
-        mark + lead_p
+        mark + lead_p + pic("hero", "풀 언덕 탁자 앞에서 종이를 들여다보는 캐릭터들")
         + h("Newfact 란", big=True)
         + para("Newfact = " + B("New") + " + " + B("Fact") + ".<br>새로 생긴 변화 가운데 확인할 수 있는 사실이라는 뜻입니다. "
                "뉴스가 무슨 일이 일어났는지를 말한다면, " + NF + " 는 무엇이 평소와 달라졌는지를 말합니다.")
         + para("주식 정보는 넘쳐 나지만, 그 안에서 내 판단에 정말 필요한 사실을 골라내기는 갈수록 어렵습니다. "
                + NF + " 는 매일 시장을 확인하면서도 자료를 하나하나 분석할 시간은 없는 개인 투자자를 대신해, 수많은 자료를 먼저 읽고 견주어 봅니다. "
                "오늘 정말 달라진 것이 무엇인지, 평소와 얼마나 다른지, 무엇과 이어지는지를 한눈에 확인하실 수 있습니다.")
+        + pic("pick", "종이 더미 맨 위에서 빛나는 한 장을 바라보는 상승이")
         + para("아침에는 밤사이 미국 시장을, 저녁에는 그날 한국 시장을 전합니다. "
                "바쁜 하루에도 시장의 중요한 변화를 놓치지 않도록, 믿고 볼 수 있는 기록을 날마다 쌓아 갑니다.")
-        + h("무엇을 하나요?", gap=ITEM_GAP, big=True)
+        + para("투자에서는 아는 것이 늘어도 망설임이 남습니다. 무엇을 고르든 다른 가능성 하나를 내려놓아야 하기 때문입니다. "
+               + NF + " 는 그 망설임의 시간을 독자의 것으로 여깁니다. "
+               "시장마다 장이 끝난 뒤 한 번, 달라진 것과 평소와의 차이를 차분히 전하고, 판단은 독자께 맡깁니다.")
+        + pic("wait", "노을 지는 갈림길 앞에 선 상승이와 하락이, 가운데 놓인 등불")
+    )
+    what = (
+        h("무엇을 하나요?", gap=ITEM_GAP, big=True)
+        + pic2("daily", "daily_night", "아침, 우편함에서 소식을 꺼내는 상승이", "저녁, 우편함 옆에 선 상승이")
         + item("report", "증시 리포트", "장이 끝나면 지수 · 금리 · 환율 · 업종 움직임과 주요 뉴스를 한 편에 모읍니다. "
                "미국 장은 한국 아침에, 한국 장은 그날 저녁에 나와 하루 시장을 한 번에 살필 수 있습니다.")
         + item("story", "증시 시황", "숫자만으로는 보이지 않는 그날 시장의 흐름과 눈에 띈 종목을, 글 한 편으로 읽기 쉽게 풀어 씁니다.", _label("증시 시황"))
@@ -187,6 +217,7 @@ def about():
         + item("people", "주요 인물 발언", "시장에 영향을 주는 인물이 무엇을 말했는지 모아, 말의 방향이 어떻게 바뀌어 가는지 볼 수 있게 정리합니다.", _label("인물 발언"))
         + item("study", "주식 공부", "처음 배우는 기본부터 흔히 듣는 말을 데이터로 확인하기까지, 주식을 제대로 알아 가는 강좌입니다.", "/p/study.html")
         + h("어떻게 만드나요?", gap=ITEM_GAP, big=True)
+        + pic("rule", "키 재는 나무 기둥에 분필로 새 금을 긋는 상승이")
         + item("data", "공개 자료 · 종가 기준", "공개된 시세 · 미국 증권거래위원회(SEC)와 금융감독원 전자공시(DART) 공시 · 미국 연방준비은행(FRED)과 한국은행(ECOS) 경제 지표 · 뉴스를 모아, "
                "미리 정한 계산 규칙으로 숫자를 만듭니다. 가격은 종가 기준입니다.")
         + item("compare", "비교 대상과 함께", "숫자는 견줄 대상이 있어야 뜻이 생깁니다. 종목은 시장 · 업종과, 지표는 그 지표의 평소와 견준 값을 함께 싣습니다.")
@@ -194,13 +225,63 @@ def about():
         + item("fact", "확인된 사실만", "Newfact 의 국내 기사는 같은 사건을 다룬 여러 보도에서 확인된 사실만 모아 전달합니다.")
         + item("rule", "숫자는 규칙이, 글은 AI 가 돕습니다", "뉴스 분류 · 번역 · 해설 문장 일부는 AI 가 쓰며, 숫자 계산은 AI 가 하지 않습니다.")
         + item("record", "같은 기준으로 쌓는 기록", "기록은 날마다 같은 기준으로 쌓습니다. 하루치 기록은 작지만, 쌓일수록 지난 비슷한 때에 어떻게 됐는지를 더 깊이 보여 드릴 수 있습니다.")
-        + h("지키는 원칙", gap=ITEM_GAP)
+    )
+    tail = (
+        h("지키는 원칙", gap=ITEM_GAP)
         + rules
+        + pic("record", "공책이 가지런히 꽂힌 책장을 올려다보는 하락이와 상승이")
         + h("앞으로의 Newfact")
         + para("Newfact 는 아직 자라는 중입니다. 다루는 종목과 자료를 꾸준히 넓히고, 더 쉽게 읽히도록 화면을 계속 고쳐 가고 있습니다. "
                "화려한 예측보다 확인할 수 있는 사실을, 한 번의 적중보다 날마다 같은 기준으로 쌓은 기록을 더 값지게 여깁니다.")
         + para("개인 투자자가 스스로 판단하는 데 꼭 필요한 자료가 되도록 노력하겠습니다. Newfact 가 성장해 가는 모습을 지켜봐 주세요.")
     )
+    body = body + what + tail
+    if style == "b":
+        from course.render_course import DECO   # 강좌 글 꾸밈(형광펜 · 캐릭터 강조 줄) 그대로
+        T_ICON = 36   # 제목 아이콘 — 30 에서 20% 크게(사용자)
+        ico = lambda name, px=T_ICON, gap=3: f'<img src="{ABOUT_IMG + "/ic_" + name[3:] if name.startswith("ic_") else "https://img.newfact.app/study/" + name}.webp" alt="" width="{px}" height="{px}" style="flex:none;display:block;width:{px}px;height:{px}px;margin-right:{gap}px;">'   # 글자와 사이 = 제목 gap 10 + 3 (8 → -2 → 사용자 +5)
+        hi_of = lambda h2, name: h2.replace("align-items:baseline", "align-items:center", 1).replace('">', '">' + ico(name), 1)   # dk.h2 의 baseline 이 뒤에서 덮어 아이콘이 위로 떴음   # 아이콘 = 제목 글자 세로 가운데
+        hi = lambda name, title, **kw: hi_of(h(title, **kw), name)
+        M = lambda t: f'<mark style="{DECO["mark"]}">{t}</mark>'
+        chk = lambda rows: "".join(
+            f'<div style="display:flex;gap:13px;align-items:flex-start;margin:0 0 8px;padding-left:{al + ind}px;font-size:{ABOUT_PX}px;line-height:{ABOUT_LH}px;color:#333;">'
+            f'<span style="flex:none;width:22px;height:{ABOUT_LH}px;display:flex;align-items:center;">{ico("check", 22, gap=0)}</span><span style="flex:1;min-width:0;">{t}</span></div>' for t in rows) + '<div style="height:12px;"></div>'
+        say = lambda who, t: (
+            f'<div style="{DECO["char"]}margin:24px 0 24px {al}px;">'
+            + (f'<img src="{ABOUT_IMG}/{SAY.get(who, "ref_c_" + who)}.webp" alt="" width="72" height="72" style="flex:none;width:72px;height:72px;object-fit:contain;">' if ABOUT_PICS else "")
+            + f'<span style="{DECO["char_text"]}">{t}</span></div>')
+        body = (
+            mark + lead_p + pic("hero", "풀 언덕 탁자 앞에서 종이를 들여다보는 캐릭터들")
+            + hi("bulb", "Newfact 란", big=True)
+            + para("Newfact = " + B("New") + " + " + B("Fact") + ".<br>" + M("새로 생긴 변화 가운데 확인할 수 있는 사실") + "이라는 뜻입니다.")
+            + para("뉴스는 무슨 일이 일어났는지를 말합니다. " + NF + " 는 " + B("무엇이 평소와 달라졌는지") + "를 말합니다.")
+            + say("up", "오늘, 무엇이 평소와 달라졌을까요?")
+            + para("주식 정보는 넘쳐 납니다. 그런데 그 안에서 " + M("내 판단에 정말 필요한 사실") + "을 골라내기는 갈수록 어렵습니다.")
+            + para("그래서 " + NF + " 가 먼저 읽고 견주어 봅니다. 매일 시장을 확인하면서도 자료를 하나하나 분석할 시간은 없는 개인 투자자를 대신해서입니다.")
+            + chk(["오늘 정말 " + B("달라진 것") + "이 무엇인지", B("평소와 얼마나") + " 다른지", B("무엇과 이어지는지")])
+            + pic("pick", "종이 더미 맨 위에서 빛나는 한 장을 바라보는 상승이")
+            + para(B("아침에는 밤사이 미국 시장") + "을, " + B("저녁에는 그날 한국 시장") + "을 전합니다. "
+                   "바쁜 하루에도 시장의 중요한 변화를 놓치지 않도록, 믿고 볼 수 있는 기록을 날마다 쌓아 갑니다.")
+            + para("투자에서는 아는 것이 늘어도 망설임이 남습니다. 왜 그럴까요? 무엇을 고르든 다른 가능성 하나를 내려놓아야 하기 때문입니다.")
+            + say("down", "망설이는 시간은 독자의 것입니다.")
+            + para(NF + " 는 " + M("그 망설임의 시간을 독자의 것") + "으로 여깁니다. "
+                   "시장마다 장이 끝난 뒤 한 번, 달라진 것과 평소와의 차이를 차분히 전하고, " + B("판단은 독자께 맡깁니다."))
+            + pic("wait", "노을 지는 갈림길 앞에 선 상승이와 하락이, 가운데 놓인 등불")
+            + what.replace(h("무엇을 하나요?", gap=ITEM_GAP, big=True), hi("magnifier", "무엇을 하나요?", gap=ITEM_GAP, big=True), 1).replace(h("어떻게 만드나요?", gap=ITEM_GAP, big=True), hi("ic_tools", "어떻게 만드나요?", gap=ITEM_GAP, big=True), 1)
+            + hi("ic_shield", "지키는 원칙", gap=ITEM_GAP, big=True)   # 체크는 목록 점에 쓰므로 제목은 따로 — 방패(소개 페이지용 새 아이콘)
+            + chk([
+                B("변화와 소식을 나눠 적습니다.") + " 소식 하나를 주가가 움직인 원인으로 단정하지 않습니다.",
+                B("전망은 결과가 나오기 전에 적습니다.") + " 판정 기준도 미리 정하고, 맞은 전망과 틀린 전망을 모두 그대로 남깁니다.",
+                B("과거 기록은 조건과 표본 수를 함께 적습니다.") + " 앞으로도 같다고 말하지 않습니다.",
+                B("외부 의견은 누구의 말인지 밝혀 옮깁니다.") + " 애널리스트 의견 · 목표가 · 인물 발언이 그렇습니다.",
+                B("모든 독자에게 같은 글을 보여 줍니다.") + " 유료 회원 · 유료 정보가 없습니다.",
+            ])
+            + pic("record", "공책이 가지런히 꽂힌 책장을 올려다보는 하락이와 상승이")
+            + hi("ic_sprout", "앞으로의 Newfact", big=True)
+            + para("Newfact 는 아직 자라는 중입니다. 다루는 종목과 자료를 꾸준히 넓히고, 더 쉽게 읽히도록 화면을 계속 고쳐 가고 있습니다.")
+            + para(M("화려한 예측보다 확인할 수 있는 사실을, 한 번의 적중보다 날마다 같은 기준으로 쌓은 기록을") + " 더 값지게 여깁니다.")
+            + para("개인 투자자가 스스로 판단하는 데 꼭 필요한 자료가 되도록 노력하겠습니다. Newfact 가 성장해 가는 모습을 지켜봐 주세요.")
+        )
     # 글자 단위 줄바꿈 = 페이지 전체(사용자 3차) — 감싸는 div 한 번 + 첫 문장 keep-all 바꿈
     return wrap('<div style="word-break:break-all;">' + body.replace("word-break:keep-all", "word-break:break-all") + "</div>")
 
@@ -650,7 +731,7 @@ def main():
     print(f"[개인정보처리방침 다시 쓴 초안] → {dk.write_mock(privacy_v2(), os.path.join(OUT, 'mock_privacy-v2.html'), '개인정보처리방침')}")   # 발행 전 — 확인용
     print(f"[이용약관 초안] → {dk.write_mock(terms(), os.path.join(OUT, 'mock_terms.html'), '이용약관')}")   # 발행 전 — 확인용
     for key, title, fn in PAGES:
-        path = dk.write_mock(fn() + (tpl if key == "about" else ""), os.path.join(OUT, f"mock_{key}.html"), title)
+        path = dk.write_mock((fn().replace(ABOUT_IMG + "/", "about/") if key == "about" else fn()) + (tpl if key == "about" else ""), os.path.join(OUT, f"mock_{key}.html"), title)
         print(f"[{title}] → {path}")
     for f in os.listdir(OUT):
         if f.startswith("mock_") and f.endswith(".html"):
