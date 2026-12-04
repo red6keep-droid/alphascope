@@ -1,0 +1,150 @@
+[
+ {
+  "set": "v7",
+  "scene": "UD1",
+  "refs": [
+   "src/base2_up_down.png",
+   "src/ref_up.png",
+   "src/ref_down.png"
+  ],
+  "ok": false,
+  "err": "HTTP 400: {\"errors\":[{\"message\":\"AiError: AiError: Your output has been flagged. Please choose another prompt / input image combination (69d7a72d-66fe-4074-b278-68bea0d5a7c2)\",\"code\":3030}],\"success\":false,\"res",
+  "sec": 4.3
+ },
+ {
+  "set": "v7",
+  "scene": "UD2",
+  "refs": [
+   "src/base2_up_down.png",
+   "src/ref_up.png",
+   "src/ref_down.png"
+  ],
+  "ok": false,
+  "err": "HTTP 400: {\"errors\":[{\"message\":\"AiError: AiError: Your output has been flagged. Please choose another prompt / input image combination (a7f0f9e9-8894-48ff-a221-77531d054d32)\",\"code\":3030}],\"success\":false,\"res",
+  "sec": 4.3
+ },
+ {
+  "set": "v7",
+  "scene": "UD3",
+  "refs": [
+   "src/base2_up_down.png",
+   "src/ref_up.png",
+   "src/ref_down.png"
+  ],
+  "ok": false,
+  "err": "HTTP 400: {\"errors\":[{\"message\":\"AiError: AiError: Your output has been flagged. Please choose another prompt / input image combination (9bca1194-8bde-4a82-82bb-de49b3aca9ca)\",\"code\":3030}],\"success\":false,\"res",
+  "sec": 4.9
+ },
+ {
+  "set": "v7",
+  "scene": "UD4",
+  "refs": [
+   "src/base2_up_down.png",
+   "src/ref_up.png",
+   "src/ref_down.png"
+  ],
+  "ok": true,
+  "sec": 5.8
+ },
+ {
+  "set": "v7",
+  "scene": "DM1",
+  "refs": [
+   "src/base2_down_mid.png",
+   "src/ref_down.png",
+   "src/ref_mid.png"
+  ],
+  "ok": false,
+  "err": "HTTP 400: {\"errors\":[{\"message\":\"AiError: AiError: Your output has been flagged. Please choose another prompt / input image combination (57781996-05d9-4563-907c-a638a39c6353)\",\"code\":3030}],\"success\":false,\"res",
+  "sec": 3.8
+ },
+ {
+  "set": "v7",
+  "scene": "DM2",
+  "refs": [
+   "src/base2_down_mid.png",
+   "src/ref_down.png",
+   "src/ref_mid.png"
+  ],
+  "ok": false,
+  "err": "HTTP 400: {\"errors\":[{\"message\":\"AiError: AiError: Your output has been flagged. Please choose another prompt / input image combination (bf664a50-758e-4c40-bf52-7aca8194616c)\",\"code\":3030}],\"success\":false,\"res",
+  "sec": 4.9
+ },
+ {
+  "set": "v7",
+  "scene": "DM3",
+  "refs": [
+   "src/base2_down_mid.png",
+   "src/ref_down.png",
+   "src/ref_mid.png"
+  ],
+  "ok": true,
+  "sec": 5.5
+ },
+ {
+  "set": "v7",
+  "scene": "DM4",
+  "refs": [
+   "src/base2_down_mid.png",
+   "src/ref_down.png",
+   "src/ref_mid.png"
+  ],
+  "ok": true,
+  "sec": 4.8
+ },
+ {
+  "set": "v7",
+  "scene": "MU1",
+  "refs": [
+   "src/base2_mid_up.png",
+   "src/ref_mid.png",
+   "src/ref_up.png"
+  ],
+  "ok": true,
+  "sec": 3.3
+ },
+ {
+  "set": "v7",
+  "scene": "MU2",
+  "refs": [
+   "src/base2_mid_up.png",
+   "src/ref_mid.png",
+   "src/ref_up.png"
+  ],
+  "ok": true,
+  "sec": 6.4
+ },
+ {
+  "set": "v7",
+  "scene": "MU3",
+  "refs": [
+   "src/base2_mid_up.png",
+   "src/ref_mid.png",
+   "src/ref_up.png"
+  ],
+  "ok": true,
+  "sec": 4.7
+ },
+ {
+  "set": "v7",
+  "scene": "MU4",
+  "refs": [
+   "src/base2_mid_up.png",
+   "src/ref_mid.png",
+   "src/ref_up.png"
+  ],
+  "ok": true,
+  "sec": 4.9
+ },
+ {
+  "set": "v7",
+  "scene": "M4B",
+  "refs": [
+   "src/base_mid.png",
+   "src/ref_mid.png",
+   "src/ref_up.png"
+  ],
+  "ok": true,
+  "sec": 5.2
+ }
+]
