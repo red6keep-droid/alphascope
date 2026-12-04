@@ -1,4 +1,4 @@
-"""LLM(주력 Gemini, 예비 Groq · DeepSeek — experiments/llm_chain.py)을 호출하여 리포트 내러티브를 생성한다.
+"""LLM(주력 Gemini, 예비 Gemini lite · Groq — experiments/llm_chain.py)을 호출하여 리포트 내러티브를 생성한다.
 
 입력: report_input.json (수집 데이터) + analysis.json (파이썬 분석, 있을 때)
 출력: report.out.json (Gemini가 생성한 한국어 분석 + 뉴스 선택)
@@ -59,8 +59,8 @@ def _drop_card_only(raw):
 
 
 def generate_report(input_path, output_path, analysis_path=None):
-    """예전에는 Gemini 키만 차례로 돌았다. 이제 공용 사슬 "json" — Gemini(키 하나, 2026-10-19) → NVIDIA DeepSeek → Groq (2026-10-14).
-    프롬프트가 3만 자를 넘어 Groq 무료 등급(분당 8,000토큰)은 413 이라, 실제 예비는 DeepSeek 다 (2026-10-14 비교: 75초, 13칸 · 숫자 검사 통과)."""
+    """공용 사슬 "json-daily" — Gemini flash → Gemini lite → Groq Qwen → Groq gpt-oss.
+    옛 2순위 NVIDIA DeepSeek 은 NVIDIA 쪽 종료로 빠졌다. 프롬프트가 3만 자를 넘어 Groq 무료 등급(분당 8,000토큰)은 413 이라 실제 예비는 lite 다."""
     payload = _load_payload(input_path, analysis_path)
     prompt = _load_prompt() + "\n\n" + json.dumps(payload, ensure_ascii=False, indent=2)
     print(f"[Gemini] 프롬프트 {len(prompt):,}자")
@@ -78,7 +78,7 @@ def generate_report(input_path, output_path, analysis_path=None):
         if problems:
             raise ValueError("숫자 검사 — " + " / ".join(problems))
 
-    pool = LLMPool("json-daily", label="daily-report")   # flash → DeepSeek → lite (2026-10-16, 데일리만 — llm_chain.CHAINS 참조)
+    pool = LLMPool("json-daily", label="daily-report")   # flash → lite → Groq (데일리만 — llm_chain.CHAINS 참조)
     try:
         report = pool.generate_json(prompt, temperature=None, validate=check)
     except RuntimeError:

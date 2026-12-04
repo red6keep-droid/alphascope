@@ -63,7 +63,7 @@ env:
   FINNHUB_API_KEY: ${{ secrets.FINNHUB_API_KEY }}
   ALPHAVANTAGE_API_KEY: ${{ secrets.ALPHAVANTAGE_API_KEY }}
   GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}       # Gemini 키 전부 쿨다운일 때 예비 1순위 gpt-oss-120b (2026-10-11)
-  NVIDIA_API_KEY: ${{ secrets.NVIDIA_API_KEY }}   # 예비 2순위 DeepSeek
+  NVIDIA_API_KEY: ${{ secrets.NVIDIA_API_KEY }}   # 분류 사슬 예비 NVIDIA Nemotron 3 Ultra
   FRED_API_KEY: ${{ secrets.FRED_API_KEY }}
   YTB_FIRESTORE_KEY: ${{ secrets.YTB_FIRESTORE_KEY }}   # 방송 줄 (experiments/media_feed.py, 2026-10-25) — 미디어 데일리와 같은 읽기 전용 키. 없으면 방송 줄 없이 돈다
   COURTLISTENER_TOKEN: ${{ secrets.COURTLISTENER_TOKEN }}

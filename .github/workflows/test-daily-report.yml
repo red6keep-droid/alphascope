@@ -48,7 +48,7 @@ env:
   OPS_CF_KV_NAMESPACE_ID: ${{ secrets.OPS_CF_KV_NAMESPACE_ID }}
   OPS_CF_API_TOKEN: ${{ secrets.OPS_CF_API_TOKEN }}
   GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}       # 예비 1순위 (긴 프롬프트는 413 으로 건너뜀) — experiments/llm_chain.py (2026-10-14)
-  NVIDIA_API_KEY: ${{ secrets.NVIDIA_API_KEY }}   # 예비 2순위 DeepSeek — 미국 증시 리포트의 실제 예비
+  NVIDIA_API_KEY: ${{ secrets.NVIDIA_API_KEY }}   # 분류 사슬 예비 NVIDIA Nemotron 3 Ultra — 데일리 서술 사슬(json-daily)엔 NVIDIA 없음
   # 게시 시 필요. OAuth 데스크톱 클라이언트 + refresh token(setup_oauth.py로 발급).
   BLOGGER_CLIENT_ID: ${{ secrets.BLOGGER_CLIENT_ID }}
   BLOGGER_CLIENT_SECRET: ${{ secrets.BLOGGER_CLIENT_SECRET }}
