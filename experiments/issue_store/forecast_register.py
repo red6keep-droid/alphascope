@@ -3,7 +3,9 @@
 forecast_daily.run 이 판정 뒤 부른다 (AI 호출 0). 하는 일:
 1. 감지 — 계열마다 하루 움직임이 평소의 3배(직전 60거래일 표준편차) 넘고 절대 기준도 넘은 날. detect_sector_shocks.py · detect_shocks.py 와 같은 기준.
    지수 · 업종(INDEX) = S&P 500 그대로 · 업종은 S&P 500 대비. 종목(STOCKS) = 종목 페이지가 있는 미국 20개, **자기 업종 지수 대비**(엔비디아 vs 반도체 지수).
-2. 등록 시점 — 충격 다음 거래일 장 마감 뒤(= 오늘 봉이 충격 다음 날). 실행이 빠졌으면 하루 늦게까지(늦은 등록 표시 · 알림), 그보다 늦으면 하지 않는다.
+2. 등록 시점 — 충격 난 날 장 마감 뒤(= 오늘 봉이 충격 날). 판정은 다음 거래일부터라 충격 다음 날 움직임도 판정에 들어간다
+   (기록상 횟수 _record 도 충격 다음 날부터 센다 — 등록 · 판정 · 기록이 같은 날부터).
+   실행이 빠졌으면 하루 늦게까지(늦은 등록 표시 · 알림 — 그 하루는 판정 밖), 그보다 늦으면 하지 않는다.
 3. 막는 장치 — 크기(평소의 몇 배) 순 · 같은 계열에 판정 안 난 전망이 있으면 건너뜀 · 같은 계열 5일 안 충격 = 같은 묶음 ·
    판정 안 난 공개 전망 지수 · 업종 MAX_OPEN · 종목 MAX_OPEN_STOCK 개 — 넘치면 skipped 기록만(기획 8-1).
 4. 틀 — 이름 · 자 · 기준 · 고리 · 문장 전부 규칙(8-2). 기준(금) = 그 자의 20거래일 움직임 1σ(최근 10년) 정수.
@@ -582,7 +584,7 @@ def build(eid, w, today, shock_day, base_day, gap, z, line, rec, late, why=None)
         "no": 1, "slug": slug, "kind": "after", "auto": True, "publish": True, "target": "stock" if stock else "index", "market": "kr" if kr else "us",
         "title": f"{subject} {shock}, " + ("조정 올까 더 오를까?" if s > 0 else "반등할까 더 빠질까?"),
         "event": f"{_md(shock_day)} {subject} {shock}", "registered": today, "registered_display": _md(today), "posted": _md(today),
-        "what": f"{_md(shock_day)} {subject}의 큰 {dw} 뒤 {rw}하는지, 더 이어지는지를 다음 거래일({_md(today)}) 장 마감 뒤에 두 갈래로 적어 두었습니다."
+        "what": f"{_md(shock_day)} {subject}의 큰 {dw} 뒤 {rw}하는지, 더 이어지는지를 {'그날' if today == shock_day else _md(today)} 장 마감 뒤에 두 갈래로 적어 두었습니다."
                 + (" 종목은 어느 쪽이 맞을지 고르지 않고, 어느 쪽이 일어나는지만 적습니다." if stock else ""),
         "ruler": f"{subject} vs {mkt_name} 상대수익" if mkt else f"{subject} 수익률",
         "ruler_plain": f"{_md(base_day)} 종가부터 {subj_ga} {vs}. {shock} 폭의 절반을 되찾으면 {rw}, 기준만큼 더 가면 지속으로 가른다",
@@ -607,7 +609,7 @@ def build(eid, w, today, shock_day, base_day, gap, z, line, rec, late, why=None)
                    "cooccur": {"note": "창 안 상위 3일 이슈 코드 개수 — 매일 갱신 단계에서 채움", "days": []}},
     }
     reg = {"id": eid, "rules": H.RULES, "event": fc["event"], "kind": "shock", "auto": True, "registered_at": today,
-           "late_registration": "충격 다음 날 실행이 없어 하루 늦게 등록" if late else None, "forecasts": [fc]}
+           "late_registration": "충격 날 실행이 없어 하루 늦게 등록" if late else None, "forecasts": [fc]}
     return reg, fc
 
 
@@ -652,7 +654,7 @@ def register(px, today, pubs, states, reg_dir, read_dirs=(), alert=None, state_d
         elif len(days) < 4 or days[-1] != today:   # 긴 일봉에 오늘 봉이 아직 없으면 다음 실행에서
             continue
         hit_days = {h.date().isoformat() for h in hits}
-        shock = next(((d, k) for k, d in ((1, days[-2]), (2, days[-3])) if d in hit_days), None)
+        shock = next(((d, k) for k, d in ((0, days[-1]), (1, days[-2])) if d in hit_days), None)   # k = 충격 뒤 며칠 만의 등록 (0 = 그날, 1 = 늦은 등록)
         if shock:
             found.append((abs(float(z[pd.Timestamp(shock[0])])), w, c, m, z, hits, line, shock[0], shock[1], days[days.index(shock[0]) - 1], days[-1]))
     for _az, w, c, m, z, hits, line, shock_day, lag, base_day, reg_day in sorted(found, key=lambda x: -x[0]):   # 2) 등록
@@ -683,7 +685,7 @@ def register(px, today, pubs, states, reg_dir, read_dirs=(), alert=None, state_d
             print(f"[register] 이유 모으기 실패: {type(e).__name__}")
             why = None
         eid = _next_id(reg_day[:4], [reg_dir, *read_dirs])
-        reg, fc = build(eid, w, reg_day, shock_day, base_day, gap, zv, line, rec, late=lag > 1, why=why)
+        reg, fc = build(eid, w, reg_day, shock_day, base_day, gap, zv, line, rec, late=lag > 0, why=why)
         try:
             os.makedirs(reg_dir, exist_ok=True)
             with open(os.path.join(reg_dir, f"{eid}.json"), "w", encoding="utf-8") as f:
@@ -693,10 +695,10 @@ def register(px, today, pubs, states, reg_dir, read_dirs=(), alert=None, state_d
                 alert.save_failed("자동 등록 파일", e)
             continue
         log.append({"day": reg_day, "event": "registered", "id": eid, "slug": fc["slug"], "series": sym, "target": fc["target"], "shock_day": shock_day,
-                    "gap": fc["gap"], "z": fc["z"], "line": line, "pick": fc["pick"], "record": list(rec), "late": lag > 1, "rules": H.RULES})
+                    "gap": fc["gap"], "z": fc["z"], "line": line, "pick": fc["pick"], "record": list(rec), "late": lag > 0, "rules": H.RULES})
         print(f"[register] {eid} 등록 — {fc['title']} (충격 {shock_day} {fc['gap']:+.1f}{fc['unit']} · 평소의 {abs(fc['z']):.1f}배 · 기준 {line} · 기록 {rec[1]}번 중 {rec[0]}번)")
         if alert:
-            if lag > 1:
+            if lag > 0:
                 alert.registration_missed(fc["event"], late=True)
             alert.status_changed(fc["title"], "자동 등록")
         out.append((reg, fc))
