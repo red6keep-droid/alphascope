@@ -141,7 +141,7 @@ if os.environ.get("LLM_ALLOW_NVIDIA", "").strip() == "0":
 # 예비 모델이 남긴 ai_model 은 "공급자:모델" (nvidia:… · groq:…). Gemini("gemini-…") · 규칙("rule") 에는 콜론이 없다
 PROVISIONAL_SQL = "ai_model LIKE '%:%'"
 
-USAGE = defaultdict(lambda: {"ok": 0, "fail": 0, "req": 0, "tok": 0})   # 단계 → 성공 · 실패 수 · 보낸 요청(HTTP 응답을 받은 것, 재시도 포함) · 쓴 토큰(입력 + 출력) (이번 실행)
+USAGE = defaultdict(lambda: {"ok": 0, "fail": 0, "req": 0, "tok": 0, "busy": 0})   # 단계 → 성공 · 실패 수 · 보낸 요청(HTTP 응답을 받은 것, 재시도 포함) · 쓴 토큰(입력 + 출력) · 503 혼잡 응답 수 (이번 실행)
 # req · tok 은 운영 대시보드의 하루 한도 칸(Gemini 하루 요청 · Groq 하루 토큰)용 — ops_log 가 실행 끝에 KV 로
 EVENTS = Counter()   # 알릴 일 (이번 실행): "한도 Gemini 키 #1" · "예비 nvda-narrate → nvidia-nemotron" · "전부 실패 …" · "검사 탈락 …"
 # Slack 알림 — 실행이 끝날 때 EVENTS 가 비어 있지 않으면 한 번만, SLACK_WEBHOOK_URL 로.
@@ -350,6 +350,8 @@ class LLMPool:
                 print(f"[{self.label}] Gemini 키 {_mask(key)} 분당 한도({quota}) → {KEY_COOLDOWN_SECONDS}s 휴식")
                 continue
             if r.status_code in (500, 502, 503, 504):
+                if r.status_code == 503:
+                    USAGE[self._step]["busy"] += 1   # 운영 현황 AI 탭 `Gemini 혼잡` — 시간대별 503 비율 (요청 수 req 와 견줌)
                 last = f"{r.status_code} 서버 과부하"
                 wait = RETRY_SLEEP_SECONDS * (2 ** (attempt - 1))
                 print(f"[{self.label}] Gemini {r.status_code} — {wait}s 뒤 재시도 ({attempt}/{attempts})")

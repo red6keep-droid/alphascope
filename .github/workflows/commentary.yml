@@ -116,6 +116,9 @@ jobs:
           YTB_FIRESTORE_KEY: ${{ secrets.YTB_FIRESTORE_KEY }}
           CF_ACCOUNT_ID: ${{ secrets.OPS_CF_ACCOUNT_ID }}
           CF_AI_TOKEN: ${{ secrets.CF_AI_TOKEN }}
+          OPS_CF_ACCOUNT_ID: ${{ secrets.OPS_CF_ACCOUNT_ID }}         # 운영 기록 — 수집기 혼잡 건너뜀 · 늦은 발행 (발행 시간 탭 원인)
+          OPS_CF_KV_NAMESPACE_ID: ${{ secrets.OPS_CF_KV_NAMESPACE_ID }}
+          OPS_CF_API_TOKEN: ${{ secrets.OPS_CF_API_TOKEN }}
           HF_TOKEN: ${{ secrets.HF_TOKEN }}
         run: python experiments/market-commentary/publish_commentary.py prepare --slot "${{ steps.slot.outputs.slot }}" --date "${{ steps.slot.outputs.date }}" ${{ inputs.redraw && '--redraw' || '' }}
 

@@ -14,6 +14,7 @@
 - 글이 없거나 status 가 ready 가 아니면(draft-test · skip) 조용히 끝 (exit 0, 수집기가 skip 이유를 남긴다).
 - 일요일 아침 편은 없다(no_edition) — 토요일 미국장이 없어 묶음 파일을 만들지 않는다. 조용히 끝, 빠진 편 메우기도 보지 않는다.
 - 발행 시각이 한참 지난 글은 내지 않는다(아침 12:00 · 저녁 23:59 KST 뒤) — 늦은 예비 실행이 지난 글을 뒤늦게 내지 않게(11-19 수집기 24절).
+  단 수집기가 글을 막 저장하고 부른 실행은 마감 뒤라도 낸다 — 혼잡으로 건너뛴 편을 다시 쓴 글(늦은 발행).
 - 검사에 걸리면 내지 않고 exit 1 (워크플로가 Slack 으로 알린다) — 독자가 먼저 보지 않게.
 - 배너는 실패해도 글은 나간다(banner.py 가 기본 배너로 대신, 그것도 실패하면 배너 없이).
 """
@@ -30,6 +31,7 @@ sys.path.insert(0, BASE)
 sys.path.insert(0, os.path.join(BASE, ".."))
 sys.path.insert(0, os.path.join(BASE, "..", "daily-report"))
 import famous_names as FN  # noqa: E402
+import ops_log  # noqa: E402,F401  — 운영 기록(KV): 수집기가 혼잡으로 건너뛴 편 · 늦은 발행을 운영 현황 발행 시간 탭 원인 `Gemini 혼잡` 으로
 
 KST = datetime.timezone(datetime.timedelta(hours=9))
 RAW = "https://raw.githubusercontent.com/red6keep-droid/alphascope/gh-pages"
@@ -38,6 +40,7 @@ LATE = {"am": (12, 0), "pm": (23, 59)}   # 이 시각(KST) 뒤엔 그 편을 내
 # 저녁 편은 그날 이 시각(KST) 뒤에 저장된 글만 낸다 — 한국장 마감 재료 없이 낮에 미리 써진 rev
 # (11-20 12:58 rev 1)가 17:00 · 21:00 에 나가지 않게. 수집기는 저장할 때마다 createdAt 을 서버 시각으로 새로 찍는다(= 그 rev 를 쓴 시각)
 PM_MIN_WRITTEN = (16, 30)
+BUSY_REASON = re.compile(r"호출 실패|503|혼잡|과부하")   # 수집기 skip 이유 가운데 Gemini 혼잡으로 보는 것 (수집기 24 · 44절: `호출 실패`)
 
 # 검사 낱말 — 수집기도 거르지만 독자에게 나가기 전 마지막 한 번 (요청 문서 12절 Q13 · Q14, 메모 no-buy-sell-labels-computed)
 ADVICE = re.compile(r"(?:매수|매도|사|팔|담으)세요|(?:매수|매도|투자|손절)하(?:세요|십시오|라)|비중을? ?(?:늘리|줄이)(?:세요|십시오)|추천합니다|권합니다|권유합니다|지금이 기회")
@@ -168,7 +171,13 @@ def stage_prepare(a):
     if no_edition(day, slot) and not a.column_json:
         log(f"{key} — {no_edition(day, slot)}, 내지 않음")
         return 0
-    if not a.column_json and os.environ.get("IS_SCHEDULED") == "true":   # 정시 · 예비 실행만 — 사람이 손으로 돌릴 땐 시각 상관없이 준비
+    # 정시 · 예비 실행만 — 사람이 손으로 돌릴 땐 시각 상관없이 준비.
+    # 수집기가 부른 실행(CALLER=collector)도 막지 않는다: 수집기는 글을 막 저장한 직후에만 부르므로 옛 글이 아니다 —
+    # Gemini 혼잡(503)으로 건너뛴 편을 수집기가 마감 뒤에 다시 쓰면 그 자리에서 늦게라도 낸다(늦은 예비 실행만 막는다)
+    h, mi = LATE[slot]
+    if not a.column_json and os.environ.get("CALLER") == "collector" and             kst_now() > datetime.datetime.fromisoformat(day).replace(hour=h, minute=mi, tzinfo=KST):
+        log(f"{key} 늦은 발행 — 마감({h:02d}:{mi:02d}) 뒤 수집기가 다시 쓴 글(Gemini 혼잡으로 건너뛴 편)")
+    if not a.column_json and os.environ.get("IS_SCHEDULED") == "true" and os.environ.get("CALLER") != "collector":
         h, mi = LATE[slot]
         # 그 편 날짜의 마감 시각과 비교 — 자정을 넘겨 온 예비(11-19 저녁 예비가 11-20 05:53)도 막는다
         deadline = datetime.datetime.fromisoformat(day).replace(hour=h, minute=mi, tzinfo=KST)
@@ -183,6 +192,8 @@ def stage_prepare(a):
     status = col.get("status") or ("ready" if a.column_json else "")
     if status != "ready":
         log(f"columns/{key} status {status!r} — 내지 않음" + (f" (이유: {col.get('reason')})" if col.get("reason") else ""))
+        if status == "skip" and BUSY_REASON.search(str(col.get("reason") or "")):
+            log(f"{key} 수집기 호출 실패 — Gemini 혼잡으로 건너뜀(수집기가 덜 붐빌 때 다시 쓰면 그때 냄)")   # 운영 기록 → 발행 시간 원인 `Gemini 혼잡`
         return 0
     written = col.get("createdAt")
     if isinstance(written, datetime.datetime) and written.tzinfo is None:

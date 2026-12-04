@@ -276,7 +276,7 @@ def judge(svc, first, now):
 
 
 # ---------------------------------------------------------------- 원인
-TAGS = ["앞 단계 늦음", "실행 없음", "수집기 부름 없음", "실패", "늦게 시작", "여유 부족", "오래 걸림", "다시 돌림", "원인 못 찾음"]
+TAGS = ["앞 단계 늦음", "Gemini 혼잡", "실행 없음", "수집기 부름 없음", "실패", "늦게 시작", "여유 부족", "오래 걸림", "다시 돌림", "원인 못 찾음"]
 
 
 def _steps(run_id):
@@ -288,6 +288,11 @@ CALLED_SVCS = {"us_brief", "kr_brief"}   # 수집기가 글 저장 직후 블로
 CALL_FROM = dt.date(2026, 11, 27)        # 수집기 부르기를 켠 날 — 그 전 실행 이름엔 부른 곳이 없다
 CALLED = {}   # (서비스 key, 날짜) → "수집기 부름" · "안전망 실행" — build 가 채우고 `오늘` 줄에 붙인다
 OPS_RECS = []   # 운영 기록(KV ops:…) — build(…, recs) 가 채운다. 실행이 `성공` 인데 스크립트가 멈춘 것(continue-on-error)을 여기서 본다
+# Gemini 혼잡(503) — 수집기가 시황 글을 쓰지 못하고 건너뛴 편. 시황 발행기가 운영 기록에 남기는 줄(publish_commentary BUSY_REASON)로 찾는다.
+# 그 줄을 남기기 전의 날은 수집기 작업기록(12-04 집계: 503으로 빠진 편)을 그대로 옮긴다 — 11-24 아침은 코드 오류로 제외된 날
+BUSY_LINE = "Gemini 혼잡으로 건너뜀"
+BUSY_KNOWN = {("kr_brief", dt.date(2026, 11, 21)), ("us_brief", dt.date(2026, 11, 22)), ("us_brief", dt.date(2026, 11, 24)),
+              ("kr_brief", dt.date(2026, 12, 3))}
 
 
 def why(svc, d, st, t, res_by_key, runs):
@@ -307,7 +312,13 @@ def why(svc, d, st, t, res_by_key, runs):
         rs = [r for r in rs if r["title"].endswith(svc["src"][2])]
     if runs.get(svc["wf"]) is None:
         return (tags or ["원인 못 찾음"]), (" · ".join(bits) or "실행 기록을 읽지 못함")
-    if svc["key"] in CALLED_SVCS and d >= CALL_FROM and not any("collector" in r["title"] for r in rs):
+    ids0 = {str(r["id"]) for r in rs}
+    busy = (svc["key"], d) in BUSY_KNOWN or any(
+        str(x.get("run_id")) in ids0 and any(BUSY_LINE in str(w.get("text", "")) for w in x.get("warnings") or []) for x in OPS_RECS)
+    if svc["key"] in CALLED_SVCS and busy:
+        tags.append("Gemini 혼잡")
+        bits.append("수집기가 Gemini 503(혼잡)으로 글을 쓰지 못하고 그 편을 건너뜀" + (" — 다시 쓴 글이 늦게 나감" if t else ""))
+    if svc["key"] in CALLED_SVCS and d >= CALL_FROM and not busy and not any("collector" in r["title"] for r in rs):
         # 수집 완료 즉시 발행 — 수집기가 블로그를 부르지 않았으면 Worker 안전망(08:40 · 17:00 · 21:00)으로만 나간다
         tags.append("수집기 부름 없음")
         bits.append("수집기가 글 저장 뒤 블로그를 부르지 않음(토큰 만료 · 수집기 실패 · 1차만 저장) — 정시 안전망 실행으로 나감")
@@ -740,7 +751,8 @@ def build(now, cache=None, recs=None):
             if st not in ("late", "miss"):
                 continue
             k = f"{svc['key']}|{d}"
-            if k in cache and d < now.date():
+            stale = (svc["key"], d) in BUSY_KNOWN and "Gemini 혼잡" not in (cache.get(k) or [[]])[0]   # 혼잡 원인을 넣기 전에 저장된 원인은 다시
+            if k in cache and d < now.date() and not stale:
                 reasons[k] = cache[k]
                 continue
             rs = runs_for(svc["wf"])

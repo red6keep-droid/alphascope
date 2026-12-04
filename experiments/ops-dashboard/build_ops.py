@@ -198,6 +198,95 @@ def raw(path):
     return r.json()
 
 
+# ---------------------------------------------------------------- Gemini 혼잡(503)
+# 블로그 실행의 Gemini 요청 가운데 503(혼잡) 응답 비율 — 시간대(KST) · 날짜별. llm_chain USAGE 의 req(보낸 요청) · busy(503 응답)를
+# 실행 시작 시각으로 묶는다. 지난 날은 바뀌지 않으므로 KV dash:gemini-busy 에 날짜별로 쌓고(자르지 않음), 매시 어제 · 오늘만 다시 센다.
+# busy 칸이 없는 옛 실행(12-04 전)은 세지 않는다 — 요청만 늘어 비율이 낮게 보이지 않게.
+BUSY_KEY = "dash:gemini-busy"
+BUSY_DAY = 0.30   # 하루 503 비율이 이 위면 `혼잡한 날`
+# 수집기 시황 해설 집계(로그 601개, 11-15 ~ 12-04, 수집기 요청 문서 2-1절) — 블로그 기록이 쌓이기 전의 비교 대상
+COLLECTOR_BUSY = [("22시 ~ 06시", "58 ~ 87%", "01 ~ 02시 가장 심함 · 미국 동부 업무 시간"),
+                  ("07 · 08시", "45% · 36%", "아침 편 07:10 · 08:10"),
+                  ("09시", "14%", "가장 한가"),
+                  ("16 ~ 17시", "42 ~ 51%", "저녁 1차 16:40"),
+                  ("20 ~ 21시", "50 ~ 57%", "저녁 2차 20:30")]
+
+
+def busy_count(recs):
+    """운영 기록 → {날짜: {시: [요청, 503]}} (Gemini · Gemma 단계만, busy 칸이 있는 실행만)."""
+    out = defaultdict(lambda: defaultdict(lambda: [0, 0]))
+    for x in recs or []:
+        t = parse_time(x.get("started"))
+        if not t:
+            continue
+        t = t.astimezone(KST)
+        for step, u in ((x.get("llm") or {}).get("usage") or {}).items():
+            if not step.startswith(("gemini", "gemma")) or "busy" not in u:
+                continue
+            c = out[t.date().isoformat()][f"{t.hour:02d}"]
+            c[0] += u.get("req", 0)
+            c[1] += u.get("busy", 0)
+    return {d: dict(h) for d, h in out.items()}
+
+
+def busy_merge(hist, recs2, days):
+    """쌓아 둔 기록에 어제 · 오늘을 새로 센 값으로 덮어쓴다(그날 기록이 아직 없으면 그대로)."""
+    hist = dict(hist or {})
+    fresh = busy_count(recs2)
+    for d in days:
+        if d in fresh:
+            hist[d] = fresh[d]
+    return hist
+
+
+def busy_section(now, hist, why_cache):
+    """AI 탭 `Gemini 혼잡` — 오늘 503 비율 vs 최근 14일 · 시간대별 비율 · 혼잡한 날 · 혼잡으로 늦거나 빠진 시황 · 수집기 집계."""
+    today = now.date()
+    days14 = [(today - dt.timedelta(days=i)).isoformat() for i in range(14)]
+
+    def tot(ds):
+        r = b = 0
+        for d in ds:
+            for rq, bz in (hist.get(d) or {}).values():
+                r, b = r + rq, b + bz
+        return r, b
+    r0, b0 = tot([today.isoformat()])
+    r14, b14 = tot(days14[1:])
+    pct = lambda b, r: f"{b / r * 100:.0f}%" if r else "—"
+    per_day = [(d, *tot([d])) for d in days14[1:]]
+    busy_days = [d for d, r, b in per_day if r and b / r > BUSY_DAY]
+    counted = [d for d, r, b in per_day if r]
+    hot = bool(r0) and b0 / r0 > max(BUSY_DAY, (b14 / r14 if r14 else 0) * 1.5)
+    lead = (f"오늘 블로그의 Gemini 요청 {r0:,}번 가운데 {b0:,}번이 503(혼잡)으로 돌아왔습니다({pct(b0, r0)}). 지난 13일 평균은 {pct(b14, r14)}입니다."
+            if r0 else "오늘은 Gemini 요청 기록이 아직 없습니다.")
+    head = QC.question_card("Gemini 가 혼잡한가?", ("혼잡" if hot else "보통") if r0 else "기록 쌓는 중", "neutral", "#111",
+                            [(lead, "plain"),
+                             ("row", "오늘 503 비율", over(pct(b0, r0)) if hot else V(pct(b0, r0)), f"요청 {r0:,} · 503 {b0:,} · 한국 시간 자정부터"),
+                             ("row", "지난 13일 평균", V(pct(b14, r14)), f"요청 {r14:,} · 503 {b14:,} · 비교 대상")], opened=True)
+    hrs = defaultdict(lambda: [0, 0])
+    for d in days14:
+        for h, (rq, bz) in (hist.get(d) or {}).items():
+            hrs[h][0] += rq
+            hrs[h][1] += bz
+    bars = [(str(int(h)), [round(bz / rq * 100)]) for h, (rq, bz) in sorted(hrs.items()) if rq]
+    chart = chart_top(QC.chart_card(f"시간대별 503 비율 (%, 한국 시간 · 최근 {len(counted) + (1 if r0 else 0)}일)", bars, [QC.amber],
+                                    [lambda v: "#111"], [], fmt=lambda v: f"{v:.0f}")) if bars else ""
+    late = sorted(((k.split("|")[1], ontime.BY_KEY.get(k.split("|")[0], {}).get("short", k)) for k, v in (why_cache or {}).items()
+                   if "Gemini 혼잡" in (v[0] if v else [])), reverse=True)
+    rows = [("혼잡한 날", V(f"{len(busy_days)}일 / {len(counted)}일"),
+             f"하루 503 비율 {BUSY_DAY * 100:.0f}% 넘은 날 · 지난 13일 중 기록 있는 날" + (f" · {', '.join(d[5:].replace('-', '.') for d in busy_days)}" if busy_days else "")),
+            ("혼잡으로 늦거나 빠진 시황", over(f"{len(late)}편") if late else V("0편"),
+             (" · ".join(f"{d[5:].replace('-', '.')} {n}" for d, n in late) + " · 원인은 `발행 시간` 탭") if late else "`발행 시간` 탭 원인 `Gemini 혼잡`")]
+    coll = [(a, V(b), c) for a, b, c in COLLECTOR_BUSY]
+    return (dk.sub_label("Gemini 혼잡") + head + chart + white_card(rows, fold_at=2, noun="항목")
+            + _busy_note("수집기 시황 503 비율 — 11.15 ~ 12.04 로그 601개 집계(수집기). 시황은 마감 시각에 묶여 시각을 옮겨 피할 수 없습니다.")
+            + white_card(coll, fold_at=2, noun="시간대"))
+
+
+def _busy_note(text):
+    return f'<div style="font-size:12px;color:{dk.NOTE};margin:10px 2px 4px;">{esc(text)}</div>'
+
+
 def kv_conf():
     c = [os.environ.get(k, "").strip() for k in ("OPS_CF_ACCOUNT_ID", "OPS_CF_KV_NAMESPACE_ID", "OPS_CF_API_TOKEN")]
     return c if all(c) else None
@@ -543,8 +632,8 @@ def collect_tab(recs, I, feeds=None, now=None):
                + white_card(every, fold_at=3, noun="소스") if every else ""))
 
 
-def ai_tab(now, recs2, I):
-    """recs2 = 어제 · 오늘 운영 기록 (Gemini 창은 태평양 자정부터, Groq · NVIDIA 는 최근 24시간)."""
+def ai_tab(now, recs2, I, busy=""):
+    """recs2 = 어제 · 오늘 운영 기록 (Gemini 창은 태평양 자정부터, Groq · NVIDIA 는 최근 24시간). busy = `Gemini 혼잡` 묶음(busy_section)."""
     if recs2 is None:
         I.area["AI 한도"] = (warn("읽지 못함"), "운영 기록")
         return dk.h2("AI", tab="AI", line=False) + white_card([("운영 기록", warn("읽지 못함"), "OPS_CF 설정 확인")])
@@ -620,7 +709,7 @@ def ai_tab(now, recs2, I):
         I.add("AI 사슬 전체 실패", over(f"{events['전부 실패']}번"), "AI 탭 → 예비전환")
     return (dk.h2("AI", tab="AI", line=False) + head
             + dk.sub_label("모델별") + dk.card_of(mrows, fold_at=2, noun="모델") + hour_chart
-            + dk.sub_label("예비전환") + white_card(ev, fold_at=3, noun="항목"))
+            + dk.sub_label("예비전환") + white_card(ev, fold_at=3, noun="항목") + busy)
 
 
 def record_tab(now, heads, I):
@@ -925,14 +1014,21 @@ def main():
     if err:
         print(f"[ops] 주기 자료 기록 읽기 실패 {err}")
     collect = collect_tab(recs_today, I, feeds, now)
-    ai = ai_tab(now, recs2, I)
+    busy_hist = None
+    if recs2 is not None:
+        old_hist = (safe(kv_get_json, BUSY_KEY)[0] or {}) if kv_conf() else {}
+        busy_hist = busy_merge(old_hist, recs2, [yday, today])
+    busy, err = safe(busy_section, now, busy_hist or {}, why_cache) if busy_hist is not None else ("", None)
+    if err:
+        print(f"[ops] Gemini 혼잡 만들기 실패 {err}")
+    ai = ai_tab(now, recs2, I, busy or "")
     record, hist = record_tab(now, heads, I)
     forecast = forecast_tab(now, I)
     fails, err = safe(week_fails, now)
     if err:
         print(f"[ops] 최근 7일 실패 읽기 실패 {err}")
     # KV 쓰기 추정 = 오늘 운영 기록 건수 + 대시보드(시간마다 4건) — 주기 자료 · 메모는 드물어 뺌
-    kv_writes = None if recs_today is None else len(recs_today) + 4 * (now.hour + 1)
+    kv_writes = None if recs_today is None else len(recs_today) + 5 * (now.hour + 1)   # dash:html · hist · ontime · ontime-why · gemini-busy
     risk = risk_tab(now, I, fails, kv_writes)
     memos = (safe(kv_memos)[0] or {}) if kv_conf() else None
     memo, n_open = memo_tab(memos)
@@ -963,6 +1059,8 @@ def main():
         if ontime_page:
             kv_put("dash:ontime", ontime_page)
             kv_put("dash:ontime-why", json.dumps(why_cache, ensure_ascii=False))
+        if busy_hist is not None:
+            kv_put(BUSY_KEY, json.dumps(busy_hist, ensure_ascii=False))
         print("[ops] KV dash:html 올림")
 
 
