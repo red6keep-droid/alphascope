@@ -1,168 +1,151 @@
 {
-  "updated_at": "2026-12-03 21:47:22 UTC",
+  "updated_at": "2026-12-04 12:46:56 UTC",
   "items": [
     {
-      "title": "Robot startup Foundation CEO fires co-founder Mike LeBlanc after dispute over $4.6M loan",
+      "title": "Jensen Huang’s brutal congressional hearing was just the start for Nvidia. Here’s what comes next",
       "source": "CNBC",
-      "link": "https://www.cnbc.com/2026/12/03/foundation-mike-leblanc-loan-dispute.html",
-      "published": "2026-12-03 21:45:58",
-      "title_ko": "로봇 스타트업 파운데이션 CEO, 460만 달러 대출 분쟁 끝에 공동 창업자 마이크 르블랑 해고",
-      "summary_ko": "파운데이션 CEO 산카에트 파탁이 스타트업의 460만 달러 대출 상환 요구 후 공동 창업자 마이크 르블랑 해고",
+      "link": "https://www.cnbc.com/2026/12/04/jensen-huang-hearing-nvidia-tech-download.html",
+      "published": "2026-12-04 12:26:31",
+      "title_ko": "젠슨 황의 혹독한 의회 청문회는 엔비디아에게 시작일 뿐이었다. 다음은 무엇인가",
+      "summary_ko": "상무장관 하워드 루트닉, 12월 17일 상원 은행위원회 선서 증언 예정",
       "lines": [
-        "파운데이션 최고경영자 샌카에트 파태크의 공동창업자 마이크 르블랑 해고",
-        "파운데이션의 460만 달러 대출금 상환 요구를 둘러싼 갈등 발생",
-        "파운데이션의 로스앤젤레스 사무소 직원 4명 추가 해고"
+        "하워드 루트닉 상무장관의 12월 17일 상원 은행위원회 증언 예정",
+        "엔비디아 CEO 젠슨 황과 법률 고문 팀 테터의 의회 질의 증언 진행"
       ]
     },
     {
-      "title": "Jensen Huang hearing takeaways: Nvidia CEO's interrogation shows probe ramping up",
+      "title": "Tesla CEO Elon Musk warns of Cybercab risks: ‘Taxi life is a hard life’",
       "source": "CNBC",
-      "link": "https://www.cnbc.com/2026/12/03/jensen-huang-senate-testimony-takeaways.html",
-      "published": "2026-12-03 21:43:57",
-      "title_ko": "젠슨 황 청문회 주요 시사점: 엔비디아 최고경영자 심문으로 조사 강화 양상 보여",
-      "summary_ko": "트럼프가 트루스 소셜을 통해 엔비디아 최고경영자를 칭찬하고 민주당을 비판한 가운데, 황은 양당 의원들로부터 강도 높은 질문을 받음",
+      "link": "https://www.cnbc.com/2026/12/03/tesla-ceo-elon-musk-warns-of-cybercab-risk-taxi-life-is-a-hard-life.html",
+      "published": "2026-12-04 12:21:01",
+      "title_ko": "테슬라 CEO 일론 머스크, 사이버캐브 위험성 경고: '택시의 삶은 험난하다'",
+      "summary_ko": "머스크, 테슬라 주주들에게 무인 자율주행 차량 대중 판매 미준수 언급",
       "lines": [
-        "엔비디아 최고경영자 젠슨 황의 상원 은행위원회 청문회 출석",
-        "상원의원들의 엔비디아 관련 조사 진행 시사"
+        "테슬라의 텍사스주 오스틴 사이버캡 무인 택시 서비스 운행 개시",
+        "테슬라의 연례 주주총회 개최"
       ]
     },
     {
-      "title": "Anthropic rises 8%, closing above $111.50 debut price",
+      "title": "Bitcoin flirts with breaking $50,000 mark after 'largest capitulation' ever",
       "source": "CNBC",
-      "link": "https://www.cnbc.com/2026/12/03/anthropic-rises-8percent-closing-above-111point50-debut-price-.html",
-      "published": "2026-12-03 21:40:08",
-      "title_ko": "앤트로픽, 8% 상승하며 111.50달러 데뷔가 이상으로 마감",
-      "summary_ko": "11월에 사상 최대 규모의 기업공개(IPO)를 완료했으나 변동성이 큰 거래로 출발",
+      "link": "https://www.cnbc.com/2026/12/04/bitcoin-price-today-quantum-fears.html",
+      "published": "2026-12-04 12:04:29",
+      "title_ko": "사상 최대 규모의 항복 매물 사태 이후 5만 달러 선 돌파 눈앞에 둔 비트코인",
+      "summary_ko": "데이터 플랫폼 글래스노드에 따르면 목요일 비트코인이 사상 최대 규모의 항복 매물 일을 맞이하며 보유자들이 40억 달러의 손실 확정",
       "lines": [
-        "앤트로픽 주가 8% 상승 마감",
-        "앤트로픽의 양자 암호화 보안 도구 강화 공동 성명 발표",
-        "베어드의 앤트로픽 커버리지 개시 및 목표주가 125달러 제시"
+        "목요일 비트코인 보유자들의 40억 달러 손실 실현 기록",
+        "금요일 오전 5시 26분 기준 비트코인 거래 가격 5만 1343달러"
       ]
     },
     {
-      "title": "Tesla Chair Robyn Denholm says company hasn't reached merger agreement with SpaceX",
+      "title": "CNBC’s Official Formula 1 Team Valuations 2026: Ferrari leads the pack at $10 billion, average team worth $5.4 billion",
       "source": "CNBC",
-      "link": "https://www.cnbc.com/2026/12/03/tesla-sa.html",
-      "published": "2026-12-03 21:37:14",
-      "title_ko": "테슬라 이사장 로빈 덴홈, 스페이스엑스와 합병 합의에 도달하지 않았다고 밝혀",
-      "summary_ko": "테슬라 연례 주주총회에서 로빈 덴홈 이사장이 자동차 제조사가 스페이스엑스와 합의에 이르지 못했다고 발언",
+      "link": "https://www.cnbc.com/2026/12/04/formula-1-team-valuations-2026-ferrari-leads-at-10-billion.html",
+      "published": "2026-12-04 11:57:37",
+      "title_ko": "CNBC 선정 2026년 공식 포뮬러 1 팀 가치 평가: 페라리 100억 달러로 선두, 전체 팀 평균 54억 달러",
+      "summary_ko": "페라리가 100억 달러로 1위를 차지했으며 11개 팀 평균 가치는 54억 달러 기록",
       "lines": [
-        "테슬라 이사장 로빈 덴홀름이 스페이스엑스와의 합병 합의 미도달 사실을 주주총회에서 언급",
-        "머스크가 스페이스엑스 지분 약 80%와 테슬라 지분 20%를 보유"
+        "2026년 F1 페라리 기업가치 100억 달러 기록",
+        "11개 F1 팀 평균 가치 54억 달러 집계",
+        "2020년 12월 MSP스포츠캐피털 주도 투자자 그룹 맥라렌 지분 29% 인수"
       ]
     },
     {
-      "title": "The big November jobs report will be released Friday. Here's what to expect",
+      "title": "Bitcoin sell-off tests Trump Media’s new $200 million loan",
       "source": "CNBC",
-      "link": "https://www.cnbc.com/2026/12/03/jobs-report-november-2026-expectation.html",
-      "published": "2026-12-03 21:28:10",
-      "title_ko": "커다란 11월 고용 보고서가 금요일에 발표될 예정이며, 예상되는 내용은 이렇다",
-      "summary_ko": "10월 165,000명 급증 이후 11월 비농업 고용은 86,000명 증가했을 것으로 예상",
+      "link": "https://www.cnbc.com/2026/12/04/bitcoin-sell-off-tests-trump-media-new-200-million-loan.html",
+      "published": "2026-12-04 11:52:59",
+      "title_ko": "비트코인 매도세, 트럼프 미디어의 신규 2억 달러 대출 시험에 들어",
+      "summary_ko": "비트코인 하락으로 대출 기관이 2억 달러 대출의 담보인 비트코인을 청산할 위험 발생",
       "lines": [
-        "11월 비농업 고용이 8만 6000개 증가할 것으로 전망",
-        "10월 비농업 고용이 16만 5000개 급증"
+        "트럼프 미디어 주가 목요일 7.6% 하락",
+        "금요일 비트코인 가격 5만18.15달러 기록",
+        "트럼프 미디어 블록체인닷컴 계열사 및 코인베이스 자회사로부터 2억 달러 차입"
       ]
     },
     {
-      "title": "YouTube to pay $415 million to air the Oscars in a multiyear deal",
+      "title": "Why the Russian exclave of Kaliningrad is back in the spotlight as a NATO flashpoint",
+      "title_ko": "러시아의 역외 영토 칼리닌그라드가 나토의 화약고로 다시 주목받는 이유",
+      "summary_ko": "AI 불안감으로 인해 올해 '빅토리아 시대' 시장이 미국 주식을 앞지르는 이유",
       "source": "CNBC",
-      "link": "https://www.cnbc.com/2026/12/03/youtube-oscars-rights-deal.html",
-      "published": "2026-12-03 21:22:49",
-      "title_ko": "유튜브, 다년 계약으로 아카데미 시상식 중계에 4억 1,500만 달러 지급",
-      "summary_ko": "유튜브가 디즈니가 현재 지불하는 금액보다 낮은 연평균 금액을 아카데미 영화 과학 아카데미에 지급 예정",
-      "lines": [
-        "유튜브가 오스카상 중계권 확보를 위해 다년간 총 4억 1500만 달러를 지급할 예정",
-        "2026년 ABC와 훌루의 오스카 시상식 시청자 수가 9% 감소한 1790만 명을 기록"
-      ]
-    },
-    {
-      "title": "Trump says he received phone call from Warsh ahead of Fed meeting",
-      "title_ko": "트럼프, 연방준비제도 회의 앞두고 워시로부터 전화 받았다고 언급",
-      "summary_ko": "트럼프, 에너지 사업 속도를 내고 환경 검토를 간소화하는 허가 개혁법 서명",
-      "source": "CNBC",
-      "link": "https://www.cnbc.com/2026/12/03/trump-says-he-received-phone-call-from-warsh-ahead-of-fed-meeting.html",
-      "published": "2026-12-03 21:13:49",
+      "link": "https://www.cnbc.com/2026/12/04/kaliningrad-russia-nato-burnham-macron-call.html",
+      "published": "2026-12-04 11:45:30",
       "tag": "그 밖",
-      "bundle": 2,
+      "bundle": 4,
       "lines": [
-        "트럼프, 연방준비제도 회의 앞두고 워시로부터 전화 받았다고 언급",
-        "트럼프, 에너지 사업 속도를 내고 환경 검토를 간소화하는 허가 개혁법 서명"
+        "러시아의 역외 영토 칼리닌그라드가 나토의 화약고로 다시 주목받는 이유",
+        "AI 불안감으로 인해 올해 '빅토리아 시대' 시장이 미국 주식을 앞지르는 이유",
+        "인공지능, 양자 컴퓨팅 및 암호화 보안 해설",
+        "인도네시아, 2,000억 달러 넘는 희토류 매장량 발견"
       ]
     },
     {
-      "title": "Michael Saylor’s Strategy plummets as security scare sends bitcoin far below company's purchase levels",
-      "source": "CNBC",
-      "link": "https://www.cnbc.com/2026/12/03/strategy-bitcoin-quantum-security.html",
-      "published": "2026-12-03 21:09:30",
-      "title_ko": "마이클 세일러의 스트래티지, 보안 우려로 비트코인이 매수 수준을 크게 밑돌며 급락",
-      "summary_ko": "양자 컴퓨팅 우려로 비트코인 가격 12% 하락한 5만2124.24달러 기록",
-      "lines": [
-        "양자 컴퓨팅 우려로 비트코인 가격 12% 하락한 5만2124.24달러 기록",
-        "스트래티지 주가 15% 하락",
-        "스트라이브 주가 20% 하락",
-        "코인베이스 주가 9% 하락",
-        "로빈후드 주가 3% 하락"
-      ]
-    },
-    {
-      "title": "Bitcoin drops 12% as quantum security worries grow",
-      "source": "CNBC",
-      "link": "https://www.cnbc.com/2026/12/03/bitcoin-btc-crypto-quantum-security-risks.html",
-      "published": "2026-12-03 21:06:53",
-      "title_ko": "비트코인, 양자 보안 우려로 13% 급락",
-      "summary_ko": "양자 컴퓨팅과 AI 발전이 보안 위협",
-      "lines": [
-        "비트코인 가격 13% 급락",
-        "암호화 보안 우려에 따른 디지털 자산 하락",
-        "비트코인 거래가 51359달러 기록"
-      ]
-    },
-    {
-      "title": "양자 컴퓨팅 및 AI 위협에 따른 암호화폐 하락",
-      "title_ko": "양자 컴퓨팅 및 AI 위협에 따른 암호화폐 하락",
-      "summary_ko": "AI 모델이 암호화폐 보안 기술을 위협할 수 있다는 우려로 비트코인이 급락함",
-      "source": "CNBC",
-      "link": "https://www.youtube.com/watch?v=oQ8jTcxZI5w",
-      "published": "2026-12-03 18:13:32",
+      "title": "양자 컴퓨팅 위협에 따른 비트코인 급락",
+      "title_ko": "양자 컴퓨팅 위협에 따른 비트코인 급락",
+      "summary_ko": "AI와 양자 컴퓨팅의 발전으로 암호화폐 보안에 대한 우려가 커지면서 비트코인 가격이 2년 만에 최저 수준으로 급락",
+      "source": "블룸버그",
+      "link": "https://www.youtube.com/watch?v=YjhJuP8ecAQ",
+      "published": "2026-12-04 11:27:38",
       "kind": "media",
       "tag": "암호화폐",
       "direction": "negative",
+      "n_channels": 4,
+      "lines": [
+        "비트코인 가격은 암호화폐 보안 체계가 깨질 수 있다는 공포 속에 5만 1천 달러 선 아래로 하락함",
+        "암호화폐 시장 전체 시가총액은 2년 만에 처음으로 2조 달러 아래로 떨어짐"
+      ]
+    },
+    {
+      "title": "오픈에이아이 매출 목표 달성 차질",
+      "title_ko": "오픈에이아이 매출 목표 달성 차질",
+      "summary_ko": "오픈에이아이의 매출 성장이 내부 목표치를 밑돌면서 AI 기술의 수익성에 대한 시장의 우려가 다시 커지고 있음",
+      "source": "블룸버그",
+      "link": "https://www.youtube.com/watch?v=YjhJuP8ecAQ",
+      "published": "2026-12-04 11:27:38",
+      "kind": "media",
+      "tag": "실적 · 가이던스",
+      "direction": "negative",
       "n_channels": 2,
       "lines": [
-        "개발 중인 AI 모델이 암호화폐 등 현재의 보안 기술을 위협할 수 있다고 경고함",
-        "비트코인은 보안 우려 속에서 11% 이상 하락해 52,966달러를 기록함"
+        "월스트리트저널은 오픈에이아이가 매출 목표 달성에 어려움을 겪고 있다고 보도함",
+        "오픈에이아이는 전분기 대비 20%의 야심 찬 내부 성장 목표를 세웠으나 최근 두 달간 정체 양상을 보임",
+        "UBS 글로벌 웰스 마이그레이션 CIO 발언 : 막대한 설비투자(CAPEX)와 수익화 사이의 미스매치로 인해 과잉 설비와 가격"
       ]
     },
     {
-      "title": "미국 10년물 국채 금리 5% 상회",
-      "title_ko": "미국 10년물 국채 금리 5% 상회",
-      "summary_ko": "미국 10년물 국채 금리가 5.07%를 기록하며 시장은 고금리 환경의 장기화를 소화 중",
-      "source": "블룸버그",
-      "link": "https://www.youtube.com/watch?v=MNy8wNJCbmw",
-      "published": "2026-12-03 11:21:00",
-      "kind": "media",
-      "tag": "금리 · 연준",
-      "direction": "negative",
-      "n_channels": 3,
+      "title": "Neoclouds, chip stocks plunge as WSJ reports OpenAI fourth-quarter revenue weakness",
+      "source": "CNBC",
+      "link": "https://www.cnbc.com/2026/12/04/openai-revenue-target-wsj.html",
+      "published": "2026-12-04 10:35:14",
+      "title_ko": "WSJ의 오픈에이아이 4분기 매출 부진 보도로 네오클라우드 및 반도체 주가 급락",
+      "summary_ko": "챗GPT 개발사 오픈에이아이가 4분기 내부 매출 목표를 밑돌고 있으며 이는 2027년 잠재적 기업공개에 부담으로 작용할 가능성 제기",
       "lines": [
-        "미국 10년물 국채 금리는 5.07%를 기록함",
-        "블룸버그 진행자 발언 : 시장이 5%를 웃도는 금리 환경에 적응해야 한다는 점을 받아들이고 있는 것으로 봄"
+        "오픈에이아이 4분기 내부 매출 목표치 미달",
+        "앤스로픽 완전희석 가치 1조 5000억 달러 규모 기업공개 완료"
       ]
     },
     {
-      "title": "일본 엔화 환율 및 160엔 상회",
-      "title_ko": "일본 엔화 환율 및 160엔 상회",
-      "summary_ko": "엔화가 달러당 160엔 선 위에서 거래되는 가운데 일본의 대미 통화 공조가 주목받고 있음",
-      "source": "블룸버그",
-      "link": "https://www.youtube.com/watch?v=lp11t5cZifk",
-      "published": "2026-12-03 08:48:43",
-      "kind": "media",
-      "tag": "환율 · 해외 시장",
-      "direction": "neutral",
-      "n_channels": 3,
+      "title": "U.S. soldiers' accounts reportedly dispute Army findings on deadly Iranian drone strike in Kuwait",
+      "source": "CNBC",
+      "link": "https://www.cnbc.com/2026/12/04/iran-war-trump-hormuz-oil-.html",
+      "published": "2026-12-04 06:57:20",
+      "title_ko": "쿠웨이트 내 치명적인 이란 드론 공습 관련 미 군인들의 증언, 육군 조사 결과에 반박",
+      "summary_ko": "이란 공격에서 생존한 미 군인들, 부실한 군 방어와 혼란스러운 의료 대응 묘사",
       "lines": [
-        "엔화가 달러당 160엔 선 바로 위에서 거래됨",
-        "BNP 파리바 전략가 발언 : 내년 말 달러-엔 환율이 155 수준으로 소폭 낮아질 것으로 예상"
+        "미군 생존자, 쿠웨이트 이란 드론 공격 당시 군 방어 및 의료 대응 부실 증언",
+        "미 육군, 3월 1일 쿠웨이트 공습 당시 모든 보호 노력 기울였다는 기존 입장 유지"
+      ]
+    },
+    {
+      "title": "How much data is too much? Inside Max Verstappen's data-driven approach to Formula 1",
+      "source": "CNBC",
+      "link": "https://www.cnbc.com/2026/12/04/max-verstappen-f1-data-driven-ai.html",
+      "published": "2026-12-04 06:55:42",
+      "title_ko": "데이터가 너무 많을 때는 언제일까? 맥스 페르스타펜의 데이터 중심 포뮬러 1 접근법 집중 조명",
+      "summary_ko": "포뮬러 1 팀들이 방대한 정보 처리하는 가운데 데이터와 경험, 직감 균형 유지 방식 설명",
+      "lines": [
+        "맥스 베르스타펜, F1 레이싱에서 데이터와 경험 및 직관의 균형 강조",
+        "베르스타펜, 라스베이그 그랑프리 우승 직후 인터뷰 진행"
       ]
     }
   ]
