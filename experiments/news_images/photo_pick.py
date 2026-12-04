@@ -6,12 +6,17 @@
 
 재료: photo_index.json (photo_store.py — 사진마다 분류 cat · 나라 nation · 예비 · 방향 · AI) · ../ref/quick_ref.json (853종목 세부 업종) · categories.py (분류표).
 규칙 = 운영지침 4-6 · 비공개 기획/자료-사진-이어가기.md 4절. 고르는 순서(위에서 먼저 맞는 것 — 틀린 사진보다 사진 없음):
+  제목이 기준이다(12-04) — 글 종목 · 수집기 분류는 제목과 맞을 때만 쓴다. 검수표 = photo_check.py(고친 뒤 꼭 돌린다).
   1 인물  제목에 인물 이름(뒤에 '장남 · 가족' 이면 X)
   2 한국거래소  한국거래소가 한 일(제목 · 첫 문장 주어) = 한국거래소 건물 사진만, 회사보다 먼저
-  2 회사  글 종목 첫째만 — 회사 사진 있음 = 회사 사진만 · 없음 = 세부 업종 분류 사진(공통 먼저) + 이름표 · 그것도 없으면 기업 건물 + 이름표
+  2 그룹  제목에 `○○그룹` = 기업 건물 + 그룹 이름표(계열사 하나의 업종 사진 X — SK그룹 임원 인사에 2차전지 사진)
+  2 증시  증시 기사(MARKET_STRUCTURE)이고 제목에 코스피 · 코스닥 = 시세 화면(글 종목의 업종 사진 X)
+  2 회사  글 종목 중 제목에 이름이 나온 첫 종목만 — 회사 사진 있음 = 회사 사진만 · 없음 = 세부 업종 분류 사진(공통 먼저) + 이름표 · 그것도 없으면 기업 건물 + 이름표
+          제목에 이름이 나온 종목이 없으면 이 단계를 건너뛴다(수집기가 나열한 관련 종목 첫째를 주인공으로 삼지 않는다)
   3 기관 · 국제 · 시장  제목 낱말(코스피 · 증시 = 시세 화면 · 한국거래소 · 여의도 · AI, 글 방향과 반대 화면 X)
   4 기업 사건 · 실적인데 종목 없음 = 글 업종 사진
   5 사건  제목 낱말(파업 · 폐점 · 관세 · 선거 · 원자재) → 수집기 분류(categories.EVENT_CAT) — 같은 나라 사진 먼저, 없으면 공통
+          수집기 분류 사진은 제목에 그 분류 낱말이 있을 때만(CAT_NEED). 없으면 도시 전경(국내총생산 기사에 채용 박람회 · 금값 기사에 석유 사진 X)
   6 없음
 나라 규칙(11-29 사용자): 기사 나라 = 글 종목 시장 → 제목 나라 낱말 → 한국. 한국 기사 = 공통 · 한국 표지만, 미국 기사 = 공통 · 미국 표지만, 그 밖 표지는 어느 쪽에도 X.
 예비 사진은 같은 분류 · 나라에 다른 사진이 없을 때만. 같은 글 = 늘 같은 사진(글 번호 해시로 고정), 같은 분류 기사끼리는 돌려 쓴다.
@@ -76,6 +81,37 @@ BORROW = {"증권": {"kr": ["여의도"]}}   # 분류 사진이 그 나라에 �
 HANGUL = "가-힣A-Za-z0-9"
 NO_CREDIT = ("Unsplash License", "Pixabay License", "퍼블릭 도메인", "CC0", "")   # 표시 의무 없는 이용 조건(11-29 사용자: 의무 없으면 표시 안 함)
 
+GROUP_RE = re.compile(r"(?<![가-힣A-Za-z0-9])([가-힣A-Za-z][가-힣A-Za-z0-9&]{0,9})\s?그룹(?![가-힣])")   # `SK그룹` · `현대차그룹` · `하나금융그룹`. `4대 그룹` 처럼 이름이 아닌 것은 아래에서 거름
+GROUP_STOP = r"^(\d+대|대|주요|재계|국내|해외|글로벌|각|전|타|동|이|그|한|두|세|일부|상위|하위|소|대형|중견|단체|연령|실무|자문|워킹|스터디)$"
+GROUP_LOGO = {   # 이름표 로고 = 그룹 지주사 · 대표 회사(없는 그룹은 로고 없이 이름만)
+    "SK": "034730", "삼성": "005930", "현대차": "005380", "현대자동차": "005380", "LG": "003550", "롯데": "004990", "한화": "000880",
+    "GS": "078930", "포스코": "005490", "HD현대": "267250", "신세계": "004170", "CJ": "001040", "두산": "000150", "한진": "180640",
+    "LS": "006260", "효성": "004800", "DL": "000210", "HDC": "294870", "KT": "030200", "카카오": "035720", "네이버": "035420",
+    "KB금융": "105560", "신한금융": "055550", "하나금융": "086790", "우리금융": "316140",
+}
+ALIAS = {   # 제목에서 흔히 줄여 쓰는 이름(수집기 종목 이름 → 제목 속 표기). 양쪽 다 낱말로 찾는다
+    "한국항공우주산업": ["KAI", "한국항공우주"], "한국항공우주": ["KAI"], "피에스케이": ["PSK"], "현대자동차": ["현대차"], "현대차": ["현대자동차"],
+    "한화에어로스페이스": ["한화에어로"], "에쓰오일": ["S-OIL", "S-Oil", "에스오일"], "S-OIL": ["에쓰오일", "에스오일"], "S-Oil": ["에쓰오일", "에스오일"],
+    "LG에너지솔루션": ["LG엔솔", "엘지에너지솔루션"], "삼성바이오로직스": ["삼성바이오", "삼바"], "SK하이닉스": ["하이닉스"], "삼성전자": ["삼전"],
+    "NAVER": ["네이버"], "네이버": ["NAVER"], "POSCO홀딩스": ["포스코홀딩스", "포스코"], "포스코홀딩스": ["POSCO홀딩스", "포스코"],
+    "한국전력": ["한전"], "한국전력공사": ["한전"], "HD현대중공업": ["현대중공업"], "두산에너빌리티": ["두산에너빌"], "현대모비스": ["모비스"],
+    "LG전자": ["엘지전자"], "KT&G": ["케이티앤지"], "IPARK현대산업개발": ["HDC현대산업개발", "현대산업개발"], "HDC현대산업개발": ["현대산업개발"],
+    "알파벳": ["구글"], "메타": ["메타플랫폼스", "페이스북"], "마이크로소프트": ["MS"],
+}
+MARKET_WORD = r"코스피|코스닥"   # 한국 증시 기사 제목 낱말 — 있으면 글 종목보다 먼저
+CAT_NEED = {   # 수집기 분류 사진을 쓰려면 제목에 있어야 하는 낱말(수집기 분류가 제목과 어긋나는 글 · 한 분류에 여러 주제가 든 글 거르기, 12-04 점검 556건)
+    "GROWTH_JOBS": r"고용|일자리|실업|취업|채용|구인|임금|근로|노동|정년",
+    "CREDIT_BANKS": r"은행|금융|대출|연체|채권|카드|저축|신용|예금|적금|뱅크|여신|증안|퇴직연금|보험|부실",
+    "REAL_ESTATE": r"부동산|주택|아파트|집값|분양|재건축|재개발|정비사업|종부세|전세|월세|임대|상가|공실|미분양|청약|착공|입주|택지|오피스텔",
+    "FX_GLOBAL": r"환율|달러|외환|원화|엔화|위안|유로|통화|외화",
+    "OIL_ENERGY": r"유가|원유|석유|휘발유|경유|기름값|주유|정유|OPEC|WTI|브렌트|화석연료",
+    "INFLATION": r"물가|PCE|CPI|PPI|인플레|디플레",
+    "TARIFF_TRADE": r"수출|수입|무역|관세|통상|교역|세관",
+    "AI_CAPEX": r"AI|인공지능|데이터 ?센터|GPU|반도체|칩|엔비디아|오픈AI|앤트로픽|AMD|브로드컴|클라우드",
+    "CRYPTO": r"비트코인|이더리움|코인|가상 ?자산|암호 ?화폐|스테이블|업비트|빗썸|코빗|블록체인",
+}
+NEUTRAL = "도시 전경"   # 분류 낱말이 제목에 없을 때 쓰는 사진 — 어느 업종 · 사건도 가리키지 않는다
+
 _DATA = {}
 
 
@@ -101,6 +137,41 @@ def _load():
 def word_re(name):
     # 앞: 글자 아님 · 뒤: 글자 아님 또는 조사 하나 — '파월'이 '파월스'에 붙지 않게
     return re.compile(rf"(?<![{HANGUL}]){re.escape(name)}(?=$|[^{HANGUL}]|[은는이가을를의에과와도로만](?:$|[^{HANGUL}]))")
+
+
+def _nm(s):
+    return re.sub(r"[\s·,.\-_()㈜]", "", s or "").upper()
+
+
+def in_title(title, *names):
+    """종목 이름(수집기 이름 · 853종목 한글 이름 · 줄임 이름)이 제목에 나오나 — 띄어쓰기 · 대소문자는 무시."""
+    t = _nm(title)
+    for n in names:
+        for a in [n] + ALIAS.get(n or "", []):
+            a = _nm(a)
+            if not a:
+                continue
+            if re.fullmatch(r"[A-Z0-9&]{1,4}", a):   # 짧은 영문(KAI · GS · MS) = 낱말로 떨어져 있을 때만
+                if re.search(rf"(?<![A-Za-z0-9]){re.escape(a)}(?![A-Za-z0-9])", title, re.I):
+                    return True
+            elif a in t:
+                return True
+        stem = re.sub(r"(지주|홀딩스|테크놀로지|테크놀로지스|그룹|인더스트리)$", "", (n or "").strip())   # `우리금융지주` ↔ 제목 `우리금융` · `신한지주` ↔ `신한은행` · `마벨 테크놀로지` ↔ `마벨`
+        stem = re.sub(r"\s+(테크놀로지|홀딩스|그룹).*$", "", stem).strip()
+        if stem and stem != (n or "").strip() and len(_nm(stem)) >= 2:
+            if len(_nm(stem)) >= 4 and _nm(stem) in t:
+                return True
+            if re.search(rf"(?<![{HANGUL}]){re.escape(stem)}", title):   # 짧은 줄기(신한 · 마벨) = 낱말 첫머리일 때만
+                return True
+    return False
+
+
+def group_of(title):
+    """제목 속 `○○그룹` → 그룹 이름(`SK` · `현대차` · `하나금융`) 또는 None."""
+    for m in GROUP_RE.finditer(title or ""):
+        if not re.search(GROUP_STOP, m.group(1)):
+            return m.group(1)
+    return None
 
 
 def _choose(photos, key):
@@ -229,15 +300,25 @@ def pick(post, stocks=()):
     if not us and _krx_actor(post) and _krx_building():   # 한국거래소가 한 일 = 건물 사진(종목 · 증시 묶음보다 먼저 — 12-01 사이드카 기사에 여의도 사진)
         return out(_krx_building(), "기관", "한국거래소(건물)", mk="kr")
 
-    first = (post.get("stocks") or [None])[0]   # 수집기 글 첫 종목 = 주인공(블로그 목록 밖이어도 둘째로 넘어가지 않는다)
-    hit = None
-    if first:
-        code, nm = str(first.get("code") or ""), (first.get("name") or "").strip()
-        hit = next(((t, n, mk) for t, n, mk in stocks if t == code or n == nm), None)
-        if not hit:
-            hit = _ref_find(code, nm) or (code, nm, "kr" if re.fullmatch(r"\d{6}", code) else "")
-    elif stocks:
-        hit = stocks[0]
+    cat = post.get("cat") or ""
+    grp = group_of(title)
+    if grp:   # 그룹 기사 = 기업 건물 + 그룹 이름표(12-04 — 계열사 첫째의 업종 사진이 붙던 것). 회장 이름이 제목에 있으면 위 인물 단계에서 이미 끝났다
+        logo = GROUP_LOGO.get(grp, "")
+        return out(_cat_pool(CT.FALLBACK, mk_title), "그룹", f"{grp}그룹 → {CT.FALLBACK}", ((logo + ".KS") if logo else "", grp + "그룹"), mk=mk_title)
+
+    if cat == "MARKET_STRUCTURE" and not us and re.search(MARKET_WORD, title):   # 한국 증시 기사 = 시세 화면(12-04 — `코스피 상승 마감` 에 삼성전자 반도체 사진이 붙던 것)
+        return out(_board("kr", post), "시장", "증시 기사 · 제목 " + re.search(MARKET_WORD, title).group(0), mk="kr")
+
+    hit = None   # 주인공 = 글 종목 중 제목에 이름이 나온 첫 종목. 제목에 없는 종목(수집기가 나열한 관련 종목)은 주인공으로 삼지 않는다(12-04)
+    for st in post.get("stocks") or []:
+        code, nm = str(st.get("code") or ""), (st.get("name") or "").strip()
+        h = next(((t, n, mk) for t, n, mk in stocks if t == code or n == nm), None) or _ref_find(code, nm) \
+            or (code, nm, "kr" if re.fullmatch(r"\d{6}", code) else "")
+        if in_title(title, nm, h[1]):
+            hit = h
+            break
+    if not hit and not post.get("stocks"):
+        hit = next(((t, n, mk) for t, n, mk in stocks if in_title(title, n)), None)
     if hit:
         t, name, mk = hit
         mk = mk or mk_title
@@ -265,7 +346,6 @@ def pick(post, stocks=()):
                     return out(_board("kr", post), kind, k, mk="kr")
                 return out(folders.get(f) or [], kind, k)   # 낱말은 맞았는데 폴더가 비면 사진 없음(아래 분류로 내려가 엉뚱한 사진 X — 11-28 한국은행 → 연준 건물)
 
-    cat = post.get("cat") or ""
     if cat in ("CORP_EVENT", "EARNINGS"):   # 회사 이름 없는 기업 사건 · 실적 = 글 업종 사진(공통 먼저)
         c = CT.industry(post.get("sector"))
         if c and c != CT.FALLBACK and _cat_pool(c, mk_title):
@@ -287,6 +367,10 @@ def pick(post, stocks=()):
     if cat == "REGULATION" and not us and not re.search(LAWSUIT, title):   # 한국 규제 · 정책 발표 = 정부청사(법정 · 판사봉은 소송 기사만, 11-29 사용자)
         return out(_folder(["정부세종청사", "정부서울청사"]), "기관", "규제(한국 · 소송 낱말 없음) → 정부청사", mk="kr")
     c = CT.EVENT_CAT.get(cat)
+    if c and cat == "REGULATION" and not re.search(LAWSUIT, title):   # 미국 규제 기사인데 소송 낱말 없음 = 판사봉 X
+        return out(_cat_pool(NEUTRAL, mk_title, "own"), "분류", f"{cat}(소송 낱말 없음) → {NEUTRAL}")
+    if c and cat in CAT_NEED and not re.search(CAT_NEED[cat], title):   # 수집기 분류가 제목과 안 맞음 = 어느 업종도 가리키지 않는 사진
+        return out(_cat_pool(NEUTRAL, mk_title, "own"), "분류", f"{cat}(제목에 분류 낱말 없음) → {NEUTRAL}")
     if c:
         pool = _cat_pool(c, mk_title, "own")
         if c == "인수합병" and not re.search(MNA, title):   # 인수합병 낱말 없는 기업 사건 = 악수 X(12-01 사용자: 증권시장안정펀드 기사에 악수 손)
@@ -299,6 +383,36 @@ def pick(post, stocks=()):
     return None
 
 
+def doubts(post, pick):
+    """고른 사진을 한 번 더 본다 — 고르는 규칙과 따로, 제목과 사진이 어긋나 보이는 꼴을 찾는다(12-04). → [의심 이름]. 빈 목록 = 걸린 것 없음.
+    발행기가 기록(records photo.doubt)에 남기고, photo_check.py 가 지난 기사 전체에 돌려 유형별로 센다. 글 발행은 막지 않는다."""
+    title = post.get("title") or ""
+    if not pick:
+        return ["사진 없음"]
+    out, p, kind = [], pick["photo"], pick["kind"]
+    us = bool(re.search(US_WORDS, title))
+    label = (pick.get("label") or ("", ""))[1]
+    names = [(s.get("name") or "") for s in post.get("stocks") or []]
+    if label and kind != "그룹" and not in_title(title, label, *names):
+        out.append("이름표 회사가 제목에 없음")
+    if kind == "회사 사진" and not in_title(title, pick["why"], *names):
+        out.append("회사 사진의 회사가 제목에 없음")
+    if group_of(title) and kind not in ("그룹", "인물"):
+        out.append("그룹 기사인데 그룹 사진 아님")
+    if re.match(rf"\s*({MARKET_WORD})", title) and kind not in ("시장", "기관", "인물"):
+        out.append("제목 첫 낱말이 코스피 · 코스닥인데 시세 화면 아님")
+    if p.get("nation") in ("한국", "미국") and p["nation"] != ("미국" if us else "한국") and kind not in ("회사 사진",):
+        out.append("기사 나라와 사진 나라가 다름")
+    if p.get("nation") == "그 밖":
+        out.append("나라 표지가 그 밖인 사진")
+    if not us and _foreign_text(p) and kind not in ("회사 사진", "인물"):
+        out.append("한국 기사에 외국 글자 사진")
+    cat = post.get("cat") or ""
+    if kind == "분류" and cat in CAT_NEED and p.get("cat") == CT.EVENT_CAT.get(cat) and not re.search(CAT_NEED[cat], title):
+        out.append("분류 사진인데 제목에 분류 낱말 없음")
+    return out
+
+
 def figure(pick, logo_html=None):
     """제목 아래 사진 칸(운영지침 4-6): 높이 200 · 모서리 10 · 출처 줄 11/16 #9CA3AF 오른쪽 · 요약 상자와 8(11-29 사용자 26 → 8).
     logo_html = 이름표 로고 그리는 함수(design_kit.ticker_logo) — 이름표가 있을 때만."""
@@ -308,8 +422,8 @@ def figure(pick, logo_html=None):
     chip = ""
     if pick.get("label") and logo_html:
         sym, name = pick["label"]
-        logo = logo_html(sym, 24).replace("vertical-align:-4px;", "flex:none;")
-        chip = (f'<span style="position:absolute;right:12px;bottom:12px;display:flex;align-items:center;gap:6px;height:32px;padding:0 12px 0 4px;'
+        logo = logo_html(sym, 24).replace("vertical-align:-4px;", "flex:none;") if sym else ""
+        chip = (f'<span style="position:absolute;right:12px;bottom:12px;display:flex;align-items:center;gap:6px;height:32px;padding:0 12px 0 {4 if logo else 12}px;'
                 f'border-radius:16px;background:#fff;font-size:14px;line-height:20px;font-weight:700;color:#111;">{logo}{_h.escape(name)}</span>')
     a = 'style="color:inherit;text-decoration:none;"'
     pos = "object-position:center 30%;" if p["h"] > p["w"] * 0.8 else ""   # 세로에 가까운 사진 = 위쪽 1/3 기준으로 잘라 얼굴 · 간판이 남게

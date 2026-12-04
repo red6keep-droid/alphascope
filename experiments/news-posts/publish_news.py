@@ -184,6 +184,13 @@ def draw(post, lists, themes, issues, forecasts, now):
     stored, html, meta = NR.render(post, market, lists, issues, forecasts, photo_html=PP.figure(pick, NR.dk.ticker_logo) if pick else "")
     rows = [{"t": x["ticker"], "chg": x["chg_pct"], "vs": x.get("vs"), "base": x.get("base")} for x in market.get("stocks") or []]
     photo = {"id": pick["photo"]["id"], "kind": pick["kind"], "why": pick["why"]} if pick else None   # 사진 없음 = None → records.jsonl 로 하루 몇 편인지 센다
+    try:   # 고른 사진을 한 번 더 본 결과(제목과 어긋나 보이는 꼴) — 기록만, 발행은 막지 않는다
+        doubt = PP.doubts(post, pick) if pick else []
+    except Exception:   # noqa: BLE001
+        doubt = []
+    if photo and doubt:
+        photo["doubt"] = doubt
+        print(f"[자료 사진] 다시 볼 것 — {post.get('slug')}: {' · '.join(doubt)}")
     return stored, html, {**meta, "us_basis": market.get("us_basis"), "rows": rows, "photo": photo}
 
 
