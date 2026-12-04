@@ -1,0 +1,291 @@
+"""그림 자산 대장 — 모든 화면의 캐릭터 그림 · 스티커 · 소품 아이콘 · 선 아이콘 · 배너를 한 표로 모은다.
+
+    python experiments/asset_catalog.py            # 목업(찾아보기 화면) + 비공개 문서 저장소의 표(doc/운영/그림-자산-대장.md)
+    python experiments/asset_catalog.py --no-md    # 목업만
+
+- 왜: 그림이 여덟 군데(강좌 · 댓글 · 차트 읽기 · 전장 · 소개 · 전망 등급 · 시황 배너 · 코드 안 선 아이콘)에 흩어져 있어
+  새 글을 쓸 때 이미 있는 그림을 못 찾고 새로 만들었다. 새 글 · 새 화면은 이 표에서 먼저 찾아 다시 쓴다.
+- 표는 폴더를 훑어 만든다 — 그림을 더하면 이 스크립트를 다시 돌리면 된다. 뜻(한글)은 아래 KO 에 한 줄 더한다(없으면 `뜻 없음` 으로 보임).
+- 새 묶음(폴더)을 만들면 GROUPS 에 한 줄. 발행 주소가 필요하면 img_store.py SOURCES 에도 한 줄.
+- 목업 = experiments/asset-catalog/output/mock_asset_catalog.html (작은 그림을 파일 안에 넣어 혼자 열림). AI 0.
+"""
+import base64
+import glob
+import html
+import io
+import os
+import sys
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.argv, ARGS = sys.argv[:1], sys.argv[1:]   # render_course 가 첫 인자를 초안 폴더로 읽지 않게
+sys.path.insert(0, HERE)
+sys.path.insert(0, os.path.join(HERE, "course"))
+import design_kit as dk  # noqa: E402
+import render_course as RC  # noqa: E402
+from PIL import Image  # noqa: E402
+
+OUT = os.path.join(HERE, "asset-catalog", "output", "mock_asset_catalog.html")
+MD = os.path.normpath(os.path.join(HERE, "..", "..", "alphascope-docs", "doc", "운영", "그림-자산-대장.md"))
+IMG = "https://img.newfact.app/"
+WHO = {"up": "상승이", "down": "하락이", "mid": "분석이", "pair": "함께", "duo": "함께"}
+
+# 뜻(한글) — 파일 이름 열쇠 → 무엇을 하는 그림인지. 찾기 말로 쓴다(감정 · 행동 · 소품).
+KO = {
+    # 강좌 캐릭터 컷
+    "up_buy": "매수 · 신나서 삼", "up_surprised": "놀람", "up_sweat": "식은땀", "up_cry": "울상", "up_rush": "다급 · 허둥지둥", "up_regret": "후회",
+    "up_wait": "기다림", "up_wonder": "갸웃 · 의아", "up_relief": "홀가분 · 안도", "down_grumpy": "못마땅", "down_happy": "밝게 웃음", "down_sulky": "시무룩",
+    "down_calm": "담담", "down_coin": "동전 던지기", "down_calendar": "눈 가리고 달력 찍기", "mid_think": "고민 · 생각", "mid_explain": "설명",
+    "mid_cards": "카드 섞기", "mid_caution": "주의 · 경고", "mid_magnifier": "돋보기 · 살펴봄", "mid_ruler": "줄자 · 재기(가로 컷)", "mid_scale": "저울 · 견주기(가로 컷)",
+    "pair_box": "둘이 같은 상자(가로 컷)",
+    # 댓글 스티커
+    "down_airport": "공항 · 여행 떠남", "down_bye": "손수건 흔들며 작별", "down_extinguish": "불 끄기 · 진화", "down_float": "둥둥 뜸 · 가벼움", "down_frown": "찌푸림 · 언짢음",
+    "down_hammock": "해먹 휴식 · 먹구름 무시", "down_nap": "이불 속 낮잠", "down_noear": "귀 막기 · 안 들어", "down_piggy": "저금통 · 모으기", "down_shrug": "으쓱 · 모르겠음",
+    "down_spa": "온천 휴식", "down_thumb": "엄지 척 · 윙크",
+    "mid_balance": "저울 위 균형(오름 · 내림 사이)", "mid_chalk": "칠판에 쓰기 · 정리", "mid_clap": "박수", "mid_eat": "햄버거 먹기", "mid_egg": "알에서 나옴 · 처음",
+    "mid_gavel": "판사봉 · 판정", "mid_hourglass": "모래시계 · 기다림", "mid_map": "지도 보기 · 길 찾기", "mid_measure": "줄자로 불 재기 · 과열 재기", "mid_music": "음악 듣기 · 여유",
+    "mid_peace": "싸움 말리기(빨강 · 파랑 사이)", "mid_photo": "사진 찍기 · 기록", "mid_proof": "돋보기로 증거 확인", "mid_question": "물음표 가득 · 궁금", "mid_sleep": "잠",
+    "mid_stretch": "스트레칭", "mid_thanks": "꾸벅 감사", "mid_travel": "여행 · 휴가", "mid_whistle": "심판 호루라기 · 옐로카드", "mid_workout": "운동 · 아령",
+    "pair_cheer": "둘이 응원", "pair_game": "둘이 게임", "pair_gym": "둘이 운동", "pair_play": "둘이 공놀이", "pair_race": "달리기 시합 · 경쟁", "pair_study": "둘이 공부",
+    "pair_trip": "둘이 여행", "pair_wonder": "둘이 갸웃",
+    "up_book": "차트 책 읽기 · 공부", "up_box": "상자에 숨기", "up_cheer": "환호 · 꽃가루", "up_chicken": "치킨 먹으며 울기", "up_coffee": "커피 한 잔", "up_flat": "납작 엎드림 · 녹초",
+    "up_flip": "밥상 뒤엎기 · 분노", "up_flowers": "꽃다발 축하", "up_laptop": "노트북으로 차트 보기", "up_news": "신문 읽기", "up_night": "밤샘 · 이불 속 폰", "up_panic": "머리 쥐고 당황",
+    "up_ponder": "턱 괴고 고민", "up_pray": "기도 · 제발", "up_recheck": "다시 확인(노트북)", "up_search": "돋보기로 찾기", "up_tablet": "태블릿 보기", "up_throw": "폰 창밖으로 던지기",
+    "up_treadmill": "러닝머신 · 제자리 달리기", "up_walk": "가방 메고 걷기",
+    # 차트 읽기
+    "up_hello": "인사(시작)", "up_mid": "설명 중", "down_hello": "인사(시작)", "down_mid": "설명 중", "mid_hello": "인사(시작)", "mid_mid": "설명 중", "mid_bye": "끝인사", "up_bye": "끝인사",
+    "down_bye_umbrella": "우산 든 끝인사(안 씀)", "mid_mid_scale": "저울 설명(안 씀)", "mid_mid_seesaw": "시소 설명(안 씀)", "up_hello_telescope": "망원경 인사(안 씀)", "up_hello_window": "창가 인사(안 씀)",
+    # 소품 아이콘
+    "bulb": "전구 · 알아둘 것", "calendars": "달력 두 장 · 날짜 · 기간", "chart": "막대 그래프 · 결과", "check": "체크 · 확인", "hook": "낚싯바늘 · 물림", "hourglass": "모래시계 · 기다림",
+    "magnifier": "돋보기 · 정리 · 무엇을 보나", "map": "지도 · 길잡이", "memo": "메모 · 적기", "question": "물음표 말풍선 · 왜", "ruler": "자 · 재 봤습니다", "scale": "저울 · 견주기", "theater": "무대 · 이런 장면",
+    # 소개 페이지
+    "about_daily": "우체통 앞 상승이(낮) · 날마다 소식", "about_daily_night": "우체통 앞 상승이(밤)", "about_hero": "분석이 · 상승이 차트 탁자", "about_hero_v2": "셋이 나무 아래 탁자",
+    "about_pick": "종이 더미 앞 상승이 · 고르기", "about_record": "서가 앞 하락이 · 상승이 · 기록", "about_rule": "해바라기 키 재기 · 규칙", "about_wait": "노을 길 상승이 · 하락이 · 기다림",
+    "ic_compare": "견주기(막대와 점선)", "ic_data": "자료(원통)", "ic_fact": "사실(도장)", "ic_forecast": "전망(망원경)", "ic_issue": "이슈(확성기)", "ic_news": "뉴스(신문)",
+    "ic_people": "인물 발언(말풍선)", "ic_record": "기록(책 더미)", "ic_report": "리포트(차트 문서)", "ic_rule": "규칙(계산기)", "ic_shield": "원칙(방패)", "ic_sprout": "앞으로(새싹)",
+    "ic_stock": "종목(막대)", "ic_story": "글(연필)", "ic_study": "공부(학사모)", "ic_tools": "만드는 법(톱니)", "say_down": "모래시계 든 하락이(강조 줄)", "say_up": "돋보기 든 상승이(강조 줄)",
+    # 전망 등급
+    "g1": "1단계 구겨진 원고", "g2": "2단계 첫 책", "g3": "3단계 돋보기 캠코더", "g4": "4단계 잠수 헬멧", "g5": "5단계 박수", "g6": "6단계 극장 간판", "g7": "7단계 서치라이트", "g8": "8단계 거장",
+    # 배너
+    "home_banner": "홈 주식 공부 배너", "top_banner": "글 위 주식 공부 띠 배너", "study_head": "강좌 목록 머리 그림", "share_study": "강좌 공유 썸네일(1200×600)",
+    "market-up": "시황 분위기 — 오름", "market-flat": "시황 분위기 — 보합", "market-down": "시황 분위기 — 내림",
+    "strong_up": "시황 기본 배너 — 크게 오름", "up": "시황 기본 배너 — 오름", "flat": "시황 기본 배너 — 보합", "down": "시황 기본 배너 — 내림", "plunge": "시황 기본 배너 — 급락",
+    "logo": "Newfact 로고(SVG)", "share_logo": "공유 썸네일 로고", "icon-192": "앱 아이콘 192", "icon-512": "앱 아이콘 512", "apple-touch-icon": "애플 홈 화면 아이콘", "favicon-48": "파비콘",
+}
+KO_WAR = {   # 전장 일지 컷(군모 · 배낭 차림) — 강좌 컷과 열쇠가 겹쳐 따로
+    "down_arms": "팔짱 · 눈 감음", "down_box": "상자 나르기", "down_grumpy": "못마땅", "down_nod": "끄덕", "down_pack": "짐 싸기", "down_point": "가리키기", "down_shrug": "으쓱",
+    "down_sky": "하늘 올려다봄", "down_smile": "미소", "down_stop": "멈춰 손짓", "down_tea": "그루터기에서 차 한 잔", "down_walk": "걷기", "down_wave": "손 흔들기", "down_wide": "놀란 눈",
+    "duo_carry": "둘이 짐 나르기", "duo_five": "하이파이브", "duo_rest": "둘이 쉬기",
+    "mid_chalk": "지시봉으로 짚기", "mid_clap": "박수", "mid_halt": "정지 손짓", "mid_lamp": "등불 들기", "mid_ledger": "장부 쓰기", "mid_map": "지도 보기", "mid_nod": "끄덕",
+    "mid_pointer": "지휘봉", "mid_radio": "무전기", "mid_scope": "망원경", "mid_sigh": "한숨", "mid_think": "생각",
+    "up_bandage": "붕대 · 다침", "up_doze": "졸음", "up_flag": "깃발 들고 전진", "up_go": "돌격 가리킴", "up_head": "머리 쥠", "up_hurray": "만세", "up_jump": "깜짝 뜀",
+    "up_listen": "귀 기울임", "up_lookback": "뒤돌아봄 · 식은땀", "up_pant": "헐떡임", "up_sit": "주저앉아 한숨", "up_sweat": "식은땀", "up_tilt": "갸웃", "up_tiptoe": "살금살금",
+}
+AVATAR = {"a": "동물", "p": "히어로", "f": "음식", "g": "식물"}
+GLYPH_KO = {"calendar": "달력", "news": "뉴스", "trend": "오름 추세", "trend_down": "내림 추세", "pulse": "맥박 · 변동", "bars": "막대", "volume": "거래량", "target": "과녁 · 목표가",
+            "gauge": "계기판", "range": "범위", "pie": "원그래프 · 비중", "building": "건물 · 기업", "scale": "저울 · 비교", "clock": "시계", "person": "사람 · 인물",
+            "t_air": "항공", "t_travel": "여행", "t_chem": "화학", "t_build": "건설", "t_defense": "방산", "t_oil": "원유", "t_refine": "정유", "t_ship": "조선 · 해운", "t_car": "자동차",
+            "t_phone": "휴대폰", "t_shop": "쇼핑 · 경기소비재", "t_steel": "철강", "t_solar": "태양광", "t_chip": "반도체 · 기술", "t_tool": "기계 · 산업재",
+            "s_fin": "금융", "s_health": "헬스케어", "s_estate": "부동산", "s_comm": "커뮤니케이션", "s_staples": "필수소비재", "s_util": "유틸리티", "s_material": "소재"}
+
+GROUP_USE = {   # 묶음 → 지금 쓰는 화면(표 머리 요약)
+    "강좌 캐릭터 컷": "주식 공부 강좌 글 · 칼럼(강조 줄 · 대결 · 말풍선) · 댓글 스티커", "댓글 스티커": "댓글 · 토론 스티커, 강좌 입문 과정 강조 줄 일부",
+    "입문 과정 혼자 컷": "주식 처음 시작하기(입문) 대사 줄", "입문 과정 장면": "주식 처음 시작하기(입문) 이야기 그림", "소품 아이콘": "강좌 · 칼럼 소제목 · 체크 목록, 소개 페이지 일부",
+    "강좌 편 아이콘": "주식 공부 목록 페이지", "차트 읽기 컷": "종목 페이지 `차트 읽기` · 댓글 스티커(인사 · 중간 · 끝인사)", "전장 일지 컷": "가상 전장 지도 삽화 재료(발행 전)",
+    "소개 삽화": "Newfact 소개 페이지", "소개 아이콘": "Newfact 소개 페이지 항목 아이콘", "댓글 프로필": "댓글 · 토론 프로필(회원 · 캐릭터)", "전망 등급": "내가 생각한 전망 시나리오(발행 전)",
+    "배너": "홈 · 글 위 띠 · 강좌 목록 · 시황 해설 · 앱 아이콘", "선 아이콘 — 카드 머리": "리포트 · 종목 페이지 카드 제목 옆(dk 카드 머리)", "선 아이콘 — 업종": "수혜 테마 · 업종 카드",
+}
+TOKEN = {v: k for k, v in RC.CHARS.items()}                       # up_buy → 상승이-매수
+TOKEN.update({v[0]: k for k, v in RC.WIDE.items()})                # pair_box → 둘-같은상자
+EMOJI = {}
+for e, n in RC.ICONS.items():
+    EMOJI.setdefault(n, []).append(e)
+STK_DIR = os.path.join(HERE, "comments", "output", "stickers")
+
+
+def who_of(key):
+    return WHO.get(key.split("_")[0], "")
+
+
+def rows():
+    """[(묶음, 누구, 뜻, 글에서 쓰는 말, 파일(저장소 기준), 발행 주소, 그림 경로 또는 SVG)]"""
+    R = []
+    add = lambda *a: R.append(a)   # noqa: E731
+    C = os.path.join(HERE, "course", "chars")
+    # 1 강좌 캐릭터 컷(원본 있는 것) — 초안 `{이름}` 으로 부름
+    for f in sorted(glob.glob(os.path.join(C, "*.webp"))):
+        k = os.path.basename(f)[:-5]
+        if k.startswith(("c_", "t_", "solo_", "scene_")):
+            continue
+        tok = TOKEN.get(k)
+        use = (f"[컷] {{{tok}}} | 한 줄 글" if k in {v[0] for v in RC.WIDE.values()} else f"{{{tok}}}") if tok else "CHARS 표에 줄을 더해야 씀"
+        add("강좌 캐릭터 컷", who_of(k), KO.get(k, ""), use, f"experiments/course/chars/{k}.webp", IMG + f"study/{k}.webp", f)
+    # 2 스티커(c_ 만 있는 것 + 위 컷의 스티커 판)
+    for f in sorted(glob.glob(os.path.join(C, "c_*.webp"))):
+        k = os.path.basename(f)[2:-5]
+        base = os.path.exists(os.path.join(C, k + ".webp"))
+        if base:
+            continue   # 위 묶음과 같은 그림 — 스티커 판 주소는 문서 머리말에 규칙으로
+        tok = TOKEN.get(k)
+        use = f"댓글 스티커 `{k}`" + (f" · 강좌 강조 줄 `> {{{tok}}} 문장`" if tok else " · 글에 쓰려면 CHARS 표에 줄 더하기(강조 줄만)")
+        stk = os.path.exists(os.path.join(STK_DIR, f"c_{k}.webp"))
+        add("댓글 스티커", who_of(k), KO.get(k, ""), use, f"experiments/course/chars/c_{k}.webp", (IMG + f"board/stickers/c_{k}.webp") if stk else IMG + f"study/c_{k}.webp", f)
+    # 3 입문 과정 혼자 컷 · 장면
+    for f in sorted(glob.glob(os.path.join(C, "solo_*.webp"))):
+        k = os.path.basename(f)[5:-5]
+        add("입문 과정 혼자 컷", k.split("-")[0], k.split("-", 1)[1], f"{{{k}}}", f"experiments/course/chars/solo_{k}.webp", IMG + f"study/solo_{k}.webp", f)
+    for f in sorted(glob.glob(os.path.join(C, "scene_*.webp"))):
+        k = os.path.basename(f)[6:-5]
+        add("입문 과정 장면(가로 16:9)", "장면", k.replace("-", " "), f"[장면] {k} | 그림 설명", f"experiments/course/chars/scene_{k}.webp", IMG + f"study/scene_{k}.webp", f)
+    # 4 소품 아이콘
+    for f in sorted(glob.glob(os.path.join(HERE, "course", "icons", "*.webp"))):
+        k = os.path.basename(f)[:-5]
+        if k.startswith("ep_"):
+            add("강좌 편 아이콘", "소품", "강좌 목록 " + k[3:] + "편", "강좌 목록(render_list.py)이 편 번호로 부름", f"experiments/course/icons/{k}.webp", IMG + f"study/{k}.webp", f)
+        else:
+            add("소품 아이콘(소제목)", "소품", KO.get(k, ""), "`## " + " ".join(EMOJI.get(k, ["?"])) + " 제목` · `- [v]` 는 check", f"experiments/course/icons/{k}.webp", IMG + f"study/{k}.webp", f)
+    # 5 차트 읽기
+    for sub, note in (("", ""), ("unused", " (올리지 않음)")):
+        for f in sorted(glob.glob(os.path.join(HERE, "chart-talk", "chars", sub, "*.webp"))):
+            k = os.path.basename(f)[:-5]
+            add("차트 읽기 컷" + note, who_of(k), KO.get(k, ""), "종목 페이지 `차트 읽기`(chart_talk.FACE) · 댓글 스티커 hello · middle · byebye", f"experiments/chart-talk/chars/{sub + '/' if sub else ''}{k}.webp",
+                "" if sub else IMG + f"chart/{k}.webp", f)
+    # 6 전장 컷
+    for f in sorted(glob.glob(os.path.join(HERE, "war-map", "cells", "*.webp"))):
+        k = os.path.basename(f)[:-5]
+        add("전장 일지 컷(군모 · 배낭)", who_of(k), KO_WAR.get(k, ""), "전장 일지 삽화 재료(war-map) — 발행 주소 없음", f"experiments/war-map/cells/{k}.webp", "", f)
+    # 7 소개 페이지
+    for f in sorted(glob.glob(os.path.join(HERE, "site-pages", "output", "about", "*.webp"))):
+        k = os.path.basename(f)[:-5]
+        g = "소개 아이콘(주황 · 굵은 선)" if k.startswith("ic_") else "소개 삽화 · 강조 캐릭터"
+        add(g, "소품" if k.startswith("ic_") else "장면", KO.get(k, ""), "소개 페이지(render_site_pages.ABOUT_IMG)", f"experiments/site-pages/output/about/{k}.webp", IMG + f"about/{k}.webp", f)
+    # 8 댓글 프로필
+    for f in sorted(glob.glob(os.path.join(HERE, "comments", "output", "avatars", "*.webp"))):
+        k = os.path.basename(f)[:-5]
+        add("댓글 프로필 그림", "프로필", AVATAR.get(k[0], "") + " " + k[1:], f"프로필 id `{k}`", f"experiments/comments/output/avatars/{k}.webp", IMG + f"board/avatars/{k}.webp", f)
+    # 9 전망 등급 · 배역
+    G = os.path.join(HERE, "my-forecast", "output", "grade")
+    for f in sorted(glob.glob(os.path.join(G, "g[1-8].png"))) + sorted(glob.glob(os.path.join(G, "cast_[1-8].webp"))):
+        k = os.path.splitext(os.path.basename(f))[0]
+        add("전망 등급 아이콘 · 배역 그림", "소품" if k.startswith("g") else "장면", KO.get(k, "등급 " + k[-1] + "단계 배역 그림"), "내가 생각한 전망 시나리오(grade_icons.py · cast)", f"experiments/my-forecast/output/grade/{os.path.basename(f)}", "", f)
+    # 10 배너
+    for pat, where in (("course/banner/*.webp", "study/"), ("course/banner/share_*.jpg", "study/"), ("market-commentary/static/mood/*.webp", ""), ("market-commentary/static/default/*.webp", "")):
+        for f in sorted(glob.glob(os.path.join(HERE, pat))):
+            k = os.path.splitext(os.path.basename(f))[0]
+            add("배너", "배너", KO.get(k, ""), "강좌 · 홈 배너" if "course" in pat else "시황 해설 배너(banner.py)", "experiments/" + pat.rsplit("/", 1)[0] + "/" + os.path.basename(f), (IMG + where + os.path.basename(f)) if where else "", f)
+    for f in sorted(glob.glob(os.path.join(HERE, "..", "pwa", "*.png"))):
+        k = os.path.splitext(os.path.basename(f))[0]
+        add("배너", "로고", KO.get(k, ""), "앱 아이콘 · 공유 그림(pwa/)", "pwa/" + os.path.basename(f), "", f)
+    # 11 선 아이콘(코드 안 SVG)
+    svg = lambda inner: (f'<svg viewBox="0 0 16 16" width="44" height="44" fill="none" stroke="#111" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round">{inner}</svg>')   # noqa: E731
+    for k, inner in dk.ICON_GLYPHS.items():
+        g = "선 아이콘 — 업종 · 테마" if k[:2] in ("t_", "s_") else "선 아이콘 — 카드 머리"
+        add(g, "선", GLYPH_KO.get(k, ""), f"dk.ICON_GLYPHS[\"{k}\"]", "experiments/design_kit.py", "", svg(inner))
+    for name, ko in (("INFO_ICON", "안내 i"), ("QUESTION_ICON", "물음표"), ("LINK_ICON", "링크"), ("EXCL_ICON", "느낌표"), ("OUT_ICON", "바깥 링크")):
+        add("선 아이콘 — 카드 머리", "선", ko, f"dk.{name}", "experiments/design_kit.py", "", getattr(dk, name))
+    return R
+
+
+def thumb(path, px=96):
+    im = Image.open(path).convert("RGBA")
+    im.thumbnail((px * 2, px), Image.LANCZOS)
+    buf = io.BytesIO()
+    im.save(buf, "WEBP", quality=70)
+    return "data:image/webp;base64," + base64.b64encode(buf.getvalue()).decode()
+
+
+CSS = """
+*{box-sizing:border-box}body{margin:0;font-family:'Noto Sans KR',system-ui,sans-serif;color:#111;background:#F8FAFC}
+.top{position:sticky;top:0;z-index:5;background:#fff;border-bottom:1px solid #E2E8F0;padding:12px 14px}
+h1{font-size:19px;line-height:26px;margin:0 0 4px}.sub{font-size:13px;line-height:19px;color:#64748B;margin:0 0 10px}
+#q{width:100%;font-size:16px;padding:9px 12px;border:1px solid #CBD5E1;border-radius:9px;background:#fff}
+.chips{display:flex;gap:6px;overflow-x:auto;padding:9px 0 0}.chip{flex:none;font-size:13px;line-height:18px;padding:5px 10px;border:1px solid #E2E8F0;border-radius:14px;background:#fff;color:#475569;cursor:pointer}
+.chip[aria-pressed=true]{border-color:#111;color:#111;font-weight:700}
+h2{font-size:16px;line-height:22px;margin:22px 14px 8px}.cnt{font-weight:400;color:#64748B;font-size:13px;margin-left:5px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(158px,1fr));gap:8px;padding:0 14px}
+.card{background:#fff;border:1px solid #E2E8F0;border-radius:11px;padding:9px;display:flex;flex-direction:column;gap:5px;min-width:0}
+.pic{height:96px;display:flex;align-items:center;justify-content:center;background:#F8FAFC;border-radius:8px}.pic img{max-width:100%;max-height:96px;display:block}
+.ko{font-size:14px;line-height:19px;font-weight:700}.who{font-size:12px;line-height:16px;color:#64748B}
+.use{font-size:12px;line-height:17px;color:#0F766E;background:#F0FDFA;border:1px solid #CCFBF1;border-radius:6px;padding:4px 6px;cursor:pointer;overflow-wrap:anywhere;text-align:left;font-family:inherit}
+.f{font-size:11px;line-height:15px;color:#94A3B8;overflow-wrap:anywhere}.none{color:#B45309}
+#toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:#fff;border:1px solid #111;border-radius:9px;padding:8px 14px;font-size:14px;display:none}
+"""
+JS = """
+var q=document.getElementById('q'),chips=[].slice.call(document.querySelectorAll('.chip')),cur='';
+function run(){var t=q.value.trim().toLowerCase();document.querySelectorAll('section').forEach(function(s){var n=0;s.querySelectorAll('.card').forEach(function(c){
+var ok=(!t||c.getAttribute('data-s').indexOf(t)>=0)&&(!cur||c.getAttribute('data-w')===cur);c.style.display=ok?'':'none';if(ok)n++;});s.style.display=n?'':'none';s.querySelector('.cnt').textContent=n+'개';});}
+q.addEventListener('input',run);chips.forEach(function(b){b.addEventListener('click',function(){cur=b.getAttribute('data-w');chips.forEach(function(x){x.setAttribute('aria-pressed',x===b);});run();});});
+document.addEventListener('click',function(e){var u=e.target.closest('.use');if(!u)return;var v=u.getAttribute('data-copy');(navigator.clipboard?navigator.clipboard.writeText(v):Promise.reject()).catch(function(){});
+var t=document.getElementById('toast');t.textContent='복사: '+v;t.style.display='block';clearTimeout(window._tt);window._tt=setTimeout(function(){t.style.display='none';},1400);});
+"""
+
+
+def page(R):
+    groups, order = {}, []
+    for r in R:
+        if r[0] not in groups:
+            order.append(r[0])
+        groups.setdefault(r[0], []).append(r)
+    whos = ["상승이", "하락이", "분석이", "함께", "장면", "소품", "선", "프로필", "배너"]
+    chips = '<button class="chip" type="button" data-w="" aria-pressed="true">전체</button>' + "".join(f'<button class="chip" type="button" data-w="{w}" aria-pressed="false">{w}</button>' for w in whos)
+    secs = []
+    for g in order:
+        cards = []
+        for (_, who, ko, use, path, url, src) in groups[g]:
+            pic = src if src.lstrip().startswith("<svg") else f'<img loading="lazy" src="{thumb(src)}" alt="">'
+            copy = use.split("`")[1] if "`" in use and not use.startswith("{") else use
+            w = who if who in whos else ("배너" if who == "로고" else who)
+            s = html.escape(" ".join([g, who, ko, use, path]).lower(), quote=True)
+            cards.append(f'<div class="card" data-w="{w}" data-s="{s}"><div class="pic">{pic}</div><div class="ko{"" if ko else " none"}">{html.escape(ko or "뜻 없음 — KO 에 한 줄")}</div>'
+                         f'<div class="who">{html.escape(who)}</div><button class="use" type="button" data-copy="{html.escape(copy, quote=True)}">{html.escape(use)}</button>'
+                         f'<div class="f">{html.escape(path)}</div>' + (f'<div class="f">{html.escape(url)}</div>' if url else '<div class="f none">발행 주소 없음</div>') + "</div>")
+        secs.append(f'<section><h2>{html.escape(g)}<span class="cnt">{len(cards)}개</span></h2><div class="grid">{"".join(cards)}</div></section>')
+    return ('<!DOCTYPE html><html lang="ko"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>그림 자산 대장 — 목업</title>'
+            '<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;700&display=swap" rel="stylesheet">'
+            f"<style>{CSS}</style></head><body><div class=\"top\"><h1>그림 자산 대장</h1><p class=\"sub\">모든 화면의 캐릭터 그림 · 스티커 · 아이콘 {len(R)}개. 새 글 · 새 화면은 여기서 먼저 찾아 다시 씁니다. "
+            '청록 칸을 누르면 글에 적는 말이 복사됩니다.</p><input id="q" type="search" placeholder="뜻 · 이름으로 찾기 (예: 기다림, 돋보기, 축하, 반도체)" autocomplete="off">'
+            f'<div class="chips">{chips}</div></div>{"".join(secs)}<div style="height:40px"></div><div id="toast"></div><script>{JS}</script></body></html>')
+
+
+def markdown(R):
+    groups, order = {}, []
+    for r in R:
+        if r[0] not in groups:
+            order.append(r[0])
+        groups.setdefault(r[0], []).append(r)
+    out = ["# 그림 자산 대장 — 캐릭터 그림 · 스티커 · 아이콘 통합 표", "",
+           "**이 파일은 `python experiments/asset_catalog.py` 가 만든다 — 손으로 고치지 않는다.** 뜻(한글)을 고치려면 그 스크립트의 `KO` 표를, 묶음을 더하려면 `rows()` 를 고치고 다시 돌린다.",
+           "그림으로 보기 = 목업 목록(http://localhost:8800/) → `그림 자산 대장`(찾기 · 누구별 고르기 · 누르면 복사).", "",
+           "## 쓰는 법", "",
+           "1. 새 글 · 새 화면에 그림이 필요하면 **이 표에서 먼저 찾는다**(뜻 칸으로 찾기). 있으면 다시 쓴다.",
+           "2. 강좌 문법으로 쓰는 글(강좌 · 칼럼)은 `글에서 쓰는 말` 칸을 초안에 그대로 적는다 — `> {상승이-기다림} 문장`(강조 줄) · `> 💬{분석이-설명} 문장`(말풍선) · `[대결]` · `[컷]` · `[장면]` · `## 🔍 제목`(소품 아이콘).",
+           "3. 스티커뿐인 그림(`c_` 만 있음)을 글에 쓰려면 `render_course.py` `CHARS` 에 `\"상승이-뜻\": \"up_열쇠\"` 한 줄 — 강조 줄에서만 쓸 수 있다(대결 · 말풍선용 `t_` · 원본 그림이 없다).",
+           "4. 같은 그림의 세 판: 원본 `이름.webp`(말풍선 아래) · `c_이름.webp`(가운데 맞춤 = 강조 줄 · 스티커) · `t_이름.webp`(위 여백 자름 = 대결). 발행 주소는 모두 `img.newfact.app/study/`.",
+           "5. 없어서 새로 만들면: 원본을 해당 폴더에 → (발행할 묶음이면 `img_store.py` `SOURCES` 확인) → 이 스크립트 `KO` 에 뜻 한 줄 → 다시 돌려 표 · 목업 갱신 → 같은 커밋.",
+           "6. 색 규칙: 상승이 = 주황(빨간 캐릭터) · 하락이 = 파랑 · 분석이 = 노랑. 강좌 역할 = 상승이(신호 보고 산 사람) · 하락이(아무 날 산 사람) · 분석이(안내역). 다른 글에서 역할이 다르면 초안 `발행 전 확인`에 적는다.", "",
+           f"모두 {len(R)}개. 묶음 {len(order)}개.", "",
+           "| 묶음 | 개수 | 쓰는 화면 |", "|---|---|---|"]
+    for g in order:
+        out.append(f"| {g} | {len(groups[g])} | {next((v for k, v in GROUP_USE.items() if g.startswith(k)), '')} |")
+    for g in order:
+        out += ["", f"## {g} ({len(groups[g])})", "", "| 누구 | 뜻 | 글에서 쓰는 말 | 파일 | 발행 주소 |", "|---|---|---|---|---|"]
+        for (_, who, ko, use, path, url, _src) in groups[g]:
+            out.append(f"| {who} | {ko or '뜻 없음'} | {use.replace('|', '¦')} | `{path}` | {url or '없음'} |")
+    return "\n".join(out) + "\n"
+
+
+def main():
+    R = rows()
+    os.makedirs(os.path.dirname(OUT), exist_ok=True)
+    open(OUT, "w", encoding="utf-8").write(page(R))
+    print(f"[자산 대장] {len(R)}개 → {OUT}")
+    miss = [r[4] for r in R if not r[2]]
+    if miss:
+        print(f"  뜻 없는 그림 {len(miss)}개: " + ", ".join(os.path.basename(m) for m in miss[:20]))
+    if "--no-md" not in ARGS and os.path.isdir(os.path.dirname(MD)):
+        open(MD, "w", encoding="utf-8", newline="\n").write(markdown(R))
+        print(f"  표 → {MD}")
+
+
+if __name__ == "__main__":
+    sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+    main()
