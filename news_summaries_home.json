@@ -1,24 +1,4 @@
 {
- "35460b7c3efe": {
-  "lines": [
-   "2026년 미국 소비자들의 식품, 여행, 선물 비용 증가 전망"
-  ],
-  "tags": [
-   {
-    "scope": "market",
-    "tickers": [],
-    "sector": null,
-    "issue": "MARKET_STRUCTURE",
-    "dir": "neutral",
-    "stage": "talk",
-    "price": true
-   }
-  ],
-  "model": "gemini-3.5-flash-lite",
-  "at": "2026-11-27T21:46:23.109133+00:00",
-  "n_src": 900,
-  "retry": true
- },
  "6c48b6b88eca": {
   "lines": [
    "젠슨 황의 복귀에 따른 일시적 인공지능 주가 상승",
@@ -50,108 +30,6 @@
   "n_src": 360,
   "retry": true
  },
- "1a6172d83cec": {
-  "lines": [
-   "노스 아틀란틱, 자금 조달 실패로 유럽에서 파산 신청",
-   "연중 연료 비용 상승으로 인한 노스 아틀란틱 운영 차질",
-   "수요일 수요일 노스 아틀란틱 주가 85% 하락 마감"
-  ],
-  "tags": [
-   {
-    "scope": "sector",
-    "tickers": [],
-    "sector": "XLY",
-    "issue": "CORP_EVENT",
-    "dir": "negative",
-    "stage": "done"
-   },
-   {
-    "scope": "sector",
-    "tickers": [],
-    "sector": "XLY",
-    "issue": "OIL_ENERGY",
-    "dir": "negative",
-    "stage": "done"
-   },
-   {
-    "scope": "sector",
-    "tickers": [],
-    "sector": "XLY",
-    "issue": "MARKET_STRUCTURE",
-    "dir": "neutral",
-    "stage": "done",
-    "price": true
-   }
-  ],
-  "model": "gemini-3.5-flash-lite",
-  "at": "2026-11-27T21:46:23.109133+00:00",
-  "n_src": 900
- },
- "d2aa545b6c5c": {
-  "lines": [
-   "메타·오픈아이·구글의 인공지능 쇼핑 에이전트 출시",
-   "아마존 등의 차단으로 인한 오토존 상품 주문 취소 발생"
-  ],
-  "tags": [
-   {
-    "scope": "sector",
-    "tickers": [],
-    "sector": "XLK",
-    "issue": "CORP_EVENT",
-    "dir": "positive",
-    "stage": "done"
-   },
-   {
-    "scope": "stock",
-    "tickers": [
-     "AMZN"
-    ],
-    "sector": "XLY",
-    "issue": "CORP_EVENT",
-    "dir": "negative",
-    "stage": "done"
-   }
-  ],
-  "model": "gemini-3.5-flash-lite",
-  "at": "2026-11-27T21:46:24.759348+00:00",
-  "n_src": 900
- },
- "b0afa8013bf9": {
-  "lines": [
-   "2월 12일 기준 3년 차 자동차 모델 100대당 204건의 문제 발생",
-   "10월 29일 기준 식기세척기 100대당 92건의 문제 기록",
-   "10월 29일 기준 드럼세탁기 100대당 91건의 문제 보고"
-  ],
-  "tags": [
-   {
-    "scope": "sector",
-    "tickers": [],
-    "sector": "XLY",
-    "issue": "GROWTH_JOBS",
-    "dir": "negative",
-    "stage": "done"
-   },
-   {
-    "scope": "sector",
-    "tickers": [],
-    "sector": "XLY",
-    "issue": "GROWTH_JOBS",
-    "dir": "negative",
-    "stage": "done"
-   },
-   {
-    "scope": "sector",
-    "tickers": [],
-    "sector": "XLY",
-    "issue": "GROWTH_JOBS",
-    "dir": "negative",
-    "stage": "done"
-   }
-  ],
-  "model": "gemini-3.5-flash-lite",
-  "at": "2026-11-27T21:46:24.759348+00:00",
-  "n_src": 900
- },
  "f3a4333dccd4": {
   "lines": [
    "NBC 방송의 프로그램 '더 트레이터스: 뉴 블러드' 결선에서 셰인 비티가 상금 24만6300달러 획득"
@@ -170,60 +48,6 @@
   "at": "2026-11-28T12:46:23.806875+00:00",
   "n_src": 900,
   "retry": true
- },
- "c94df6fa2ace": {
-  "lines": [
-   "유럽연합 예산안 타협 결렬",
-   "예산 협상 12월 재개 예정",
-   "1조 7,300억 달러 규모의 예산안 편성"
-  ],
-  "tags": [
-   {
-    "scope": "market",
-    "tickers": [],
-    "sector": null,
-    "issue": "FISCAL_POLITICS",
-    "dir": "negative",
-    "stage": "done"
-   },
-   {
-    "scope": "market",
-    "tickers": [],
-    "sector": null,
-    "issue": "FISCAL_POLITICS",
-    "dir": "neutral",
-    "stage": "talk"
-   },
-   {
-    "scope": "market",
-    "tickers": [],
-    "sector": null,
-    "issue": "FISCAL_POLITICS",
-    "dir": "neutral",
-    "stage": "talk"
-   }
-  ],
-  "model": "gemini-3.5-flash-lite",
-  "at": "2026-11-27T21:46:26.084375+00:00",
-  "n_src": 900
- },
- "60d3ee50b135": {
-  "lines": [
-   "S&P 500 지수 11월 20일 조정 장세 진입"
-  ],
-  "tags": [
-   {
-    "scope": "market",
-    "tickers": [],
-    "sector": null,
-    "issue": "MARKET_STRUCTURE",
-    "dir": "neutral",
-    "stage": "done"
-   }
-  ],
-  "model": "gemini-3.5-flash-lite",
-  "at": "2026-11-27T21:46:26.084375+00:00",
-  "n_src": 900
  },
  "89a758bd0c0f": {
   "lines": [
@@ -3540,6 +3364,314 @@
   ],
   "model": "groq:qwen/qwen3.8-27b",
   "at": "2026-12-04T12:46:56.936820+00:00",
+  "n_src": 900
+ },
+ "f29af8c7d36a": {
+  "lines": [
+   "CCC 등급 이하 정크본드 수익률 18% 상회",
+   "고수익 채권 시장 전체 수익률 약 6%에서 8%로 상승",
+   "CCC 등급 이하 부채가 고수익 채권 시장에서 차지하는 비중 약 7.6%"
+  ],
+  "tags": [
+   {
+    "scope": "sector",
+    "tickers": [],
+    "sector": "XLF",
+    "issue": "CREDIT_BANKS",
+    "dir": "negative",
+    "stage": "done"
+   },
+   {
+    "scope": "sector",
+    "tickers": [],
+    "sector": "XLF",
+    "issue": "CREDIT_BANKS",
+    "dir": "negative",
+    "stage": "done"
+   },
+   {
+    "scope": "sector",
+    "tickers": [],
+    "sector": "XLF",
+    "issue": "CREDIT_BANKS",
+    "dir": "neutral",
+    "stage": "done"
+   }
+  ],
+  "model": "gemini-3.5-flash-lite",
+  "at": "2026-12-04T21:46:54.728703+00:00",
+  "n_src": 900
+ },
+ "58bf9e314569": {
+  "lines": [
+   "목요일 미국 국가안보국의 양자 암호화 전환 경고로 암호화폐 부문 매도세 발생",
+   "비트코인 가격 2년 만의 최저치 기록"
+  ],
+  "tags": [
+   null,
+   null
+  ],
+  "model": "gemini-3.5-flash-lite",
+  "at": "2026-12-04T21:46:54.728703+00:00",
+  "n_src": 900
+ },
+ "9b7d6063d236": {
+  "lines": [
+   "2026 호프 글로벌 포럼 수요일과 목요일 애틀랜타에서 개최"
+  ],
+  "tags": [
+   {
+    "scope": "sector",
+    "tickers": [],
+    "sector": "XLI",
+    "issue": "OTHER",
+    "dir": "neutral",
+    "stage": "done"
+   }
+  ],
+  "model": "gemini-3.5-flash-lite",
+  "at": "2026-12-04T21:46:54.728703+00:00",
+  "n_src": 900
+ },
+ "8283d0512902": {
+  "lines": [
+   "11월 비농업 고용 6000개 감소 기록",
+   "10년물 국채 금리 5.016%로 6베이시스포인트 하락",
+   "2년물 국채 금리 4.804%로 5베이시스포인트 하락 (예상)",
+   "30년물 국채 금리 5.373%로 4베이시스포인트 하락"
+  ],
+  "tags": [
+   {
+    "scope": "market",
+    "tickers": [],
+    "sector": null,
+    "issue": "GROWTH_JOBS",
+    "dir": "negative",
+    "stage": "done"
+   },
+   {
+    "scope": "market",
+    "tickers": [],
+    "sector": null,
+    "issue": "RATES_FED",
+    "dir": "positive",
+    "stage": "done"
+   },
+   {
+    "scope": "market",
+    "tickers": [],
+    "sector": null,
+    "issue": "RATES_FED",
+    "dir": "positive",
+    "stage": "done"
+   },
+   {
+    "scope": "market",
+    "tickers": [],
+    "sector": null,
+    "issue": "RATES_FED",
+    "dir": "positive",
+    "stage": "done"
+   }
+  ],
+  "model": "gemini-3.5-flash-lite",
+  "at": "2026-12-04T21:47:04.514560+00:00",
+  "n_src": 900
+ },
+ "3fb5e027e8c1": {
+  "lines": [
+   "애리조나 캠퍼스 직접 일자리 1만 8000개 창출 예정",
+   "간접 지원 일자리 2만 개 추가 창출 예정"
+  ],
+  "tags": [
+   {
+    "scope": "sector",
+    "tickers": [],
+    "sector": "SMH",
+    "issue": "GROWTH_JOBS",
+    "dir": "positive",
+    "stage": "talk"
+   },
+   {
+    "scope": "sector",
+    "tickers": [],
+    "sector": "SMH",
+    "issue": "GROWTH_JOBS",
+    "dir": "positive",
+    "stage": "talk"
+   }
+  ],
+  "model": "gemini-3.5-flash-lite",
+  "at": "2026-12-04T21:47:04.514560+00:00",
+  "n_src": 900
+ },
+ "030107df84a4": {
+  "lines": [
+   "상품선물거래위원회, 예측시장 이벤트 계약 검토 규정 확정",
+   "연방 관보 게재 60일 후 발효 예정"
+  ],
+  "tags": [
+   {
+    "scope": "market",
+    "tickers": [],
+    "sector": null,
+    "issue": "REGULATION",
+    "dir": "neutral",
+    "stage": "done"
+   },
+   {
+    "scope": "market",
+    "tickers": [],
+    "sector": null,
+    "issue": "REGULATION",
+    "dir": "neutral",
+    "stage": "talk"
+   }
+  ],
+  "model": "gemini-3.5-flash-lite",
+  "at": "2026-12-04T21:47:04.514560+00:00",
+  "n_src": 900
+ },
+ "792a92208237": {
+  "lines": [
+   "오픈에이아이 내년 기업공개 추진",
+   "최고경영진 직원들에게 상장 대비 주문"
+  ],
+  "tags": [
+   {
+    "scope": "sector",
+    "tickers": [],
+    "sector": "XLK",
+    "issue": "CORP_EVENT",
+    "dir": "positive",
+    "stage": "talk"
+   },
+   {
+    "scope": "sector",
+    "tickers": [],
+    "sector": "XLK",
+    "issue": "CORP_EVENT",
+    "dir": "positive",
+    "stage": "done"
+   }
+  ],
+  "model": "gemini-3.5-flash-lite",
+  "at": "2026-12-04T21:47:06.315661+00:00",
+  "n_src": 900
+ },
+ "f3f9d5218a0d": {
+  "lines": [
+   "젠슨 황 엔비디아 최고경영자 퇴임 예측 확률 상승",
+   "미국 상원 은행위원회 청문회 증언 실시"
+  ],
+  "tags": [
+   {
+    "scope": "stock",
+    "tickers": [
+     "NVDA"
+    ],
+    "sector": "SMH",
+    "issue": "MARKET_STRUCTURE",
+    "dir": "uncertain",
+    "stage": "talk"
+   },
+   {
+    "scope": "stock",
+    "tickers": [
+     "NVDA"
+    ],
+    "sector": "SMH",
+    "issue": "REGULATION",
+    "dir": "neutral",
+    "stage": "done"
+   }
+  ],
+  "model": "gemini-3.5-flash-lite",
+  "at": "2026-12-04T21:47:06.315661+00:00",
+  "n_src": 900
+ },
+ "2a86b0e50bb7": {
+  "lines": [
+   "존 볼턴 전 백악관 국가안보보좌관 징역 6개월 선고",
+   "225만 달러 벌금 부과"
+  ],
+  "tags": [
+   {
+    "scope": "sector",
+    "tickers": [],
+    "sector": "XLI",
+    "issue": "REGULATION",
+    "dir": "negative",
+    "stage": "done"
+   },
+   {
+    "scope": "sector",
+    "tickers": [],
+    "sector": "XLI",
+    "issue": "REGULATION",
+    "dir": "negative",
+    "stage": "done"
+   }
+  ],
+  "model": "gemini-3.5-flash-lite",
+  "at": "2026-12-04T21:47:06.315661+00:00",
+  "n_src": 900
+ },
+ "78b1dde82e1a": {
+  "lines": [
+   "사이버보안 ETF 옵션 거래량 급증",
+   "앰플리파이 사이버보안 ETF 3년간 약 150% 상승"
+  ],
+  "tags": [
+   {
+    "scope": "sector",
+    "tickers": [],
+    "sector": "XLK",
+    "issue": "MARKET_STRUCTURE",
+    "dir": "neutral",
+    "stage": "done"
+   },
+   {
+    "scope": "sector",
+    "tickers": [],
+    "sector": "XLK",
+    "issue": "MARKET_STRUCTURE",
+    "dir": "neutral",
+    "stage": "done",
+    "price": true
+   }
+  ],
+  "model": "gemini-3.5-flash-lite",
+  "at": "2026-12-04T21:47:24.710201+00:00",
+  "n_src": 900
+ },
+ "06c118d27b09": {
+  "lines": [
+   "워런 버핏의 자택 매입가 3만 1,500달러 기록"
+  ],
+  "tags": [
+   null
+  ],
+  "model": "gemini-3.5-flash-lite",
+  "at": "2026-12-04T21:47:24.710201+00:00",
+  "n_src": 900
+ },
+ "6d532d36f05f": {
+  "lines": [
+   "무설탕 식품 대상 소송 100건 이상 제기"
+  ],
+  "tags": [
+   {
+    "scope": "sector",
+    "tickers": [],
+    "sector": "XLP",
+    "issue": "REGULATION",
+    "dir": "negative",
+    "stage": "done"
+   }
+  ],
+  "model": "gemini-3.5-flash-lite",
+  "at": "2026-12-04T21:47:24.710201+00:00",
   "n_src": 900
  }
 }
