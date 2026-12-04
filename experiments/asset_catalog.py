@@ -71,6 +71,13 @@ KO = {
     "strong_up": "시황 기본 배너 — 크게 오름", "up": "시황 기본 배너 — 오름", "flat": "시황 기본 배너 — 보합", "down": "시황 기본 배너 — 내림", "plunge": "시황 기본 배너 — 급락",
     "logo": "Newfact 로고(SVG)", "share_logo": "공유 썸네일 로고", "icon-192": "앱 아이콘 192", "icon-512": "앱 아이콘 512", "apple-touch-icon": "애플 홈 화면 아이콘", "favicon-48": "파비콘",
 }
+COLUMN = {   # 칼럼 홈 카드 컷 — 이름 → (누구, 뜻)
+    "santa": ("상승이", "산타 · 선물 자루(산타 랠리)"), "selfdrive": ("상승이", "자율주행 자동차 · 운전대에서 손 뗌"), "glasses": ("상승이", "똑똑한 안경 · 떠 있는 화면"),
+    "robot": ("상승이", "사람 모양 로봇과 하이파이브"), "bio": ("상승이", "실험 가운 · 주사기 · 플라스크(새 약)"), "quantum": ("상승이", "양자 컴퓨터 · 금 간 자물쇠"),
+    "newyear": ("상승이", "수정 구슬 · 고깔 모자(새해 전망)"), "santa_no": ("하락이", "빈 자루 산타(산타가 오지 않음)"), "tariff": ("하락이", "세관원 · 차단봉 · 컨테이너(관세)"),
+    "agent": ("하락이", "의자에서 쉼 · 비서 로봇이 대신 일함"), "peace_oil": ("하락이", "올리브 가지 · 기름 드럼통 · 비둘기(종전 · 유가)"),
+    "peace_wheat": ("하락이", "밀 이삭 · 벗은 철모에 해바라기(종전 · 곡물)"), "congress": ("하락이", "의사당 · 의사봉 · 투표함(의회)"),
+}
 KO_WAR = {   # 전장 일지 컷(군모 · 배낭 차림) — 강좌 컷과 열쇠가 겹쳐 따로
     "down_arms": "팔짱 · 눈 감음", "down_box": "상자 나르기", "down_grumpy": "못마땅", "down_nod": "끄덕", "down_pack": "짐 싸기", "down_point": "가리키기", "down_shrug": "으쓱",
     "down_sky": "하늘 올려다봄", "down_smile": "미소", "down_stop": "멈춰 손짓", "down_tea": "그루터기에서 차 한 잔", "down_walk": "걷기", "down_wave": "손 흔들기", "down_wide": "놀란 눈",
@@ -114,7 +121,7 @@ def rows():
     # 1 강좌 캐릭터 컷(원본 있는 것) — 초안 `{이름}` 으로 부름
     for f in sorted(glob.glob(os.path.join(C, "*.webp"))):
         k = os.path.basename(f)[:-5]
-        if k.startswith(("c_", "t_", "solo_", "scene_")):
+        if k.startswith(("c_", "t_", "solo_", "scene_", "column_")):
             continue
         tok = TOKEN.get(k)
         use = (f"[컷] {{{tok}}} | 한 줄 글" if k in {v[0] for v in RC.WIDE.values()} else f"{{{tok}}}") if tok else "CHARS 표에 줄을 더해야 씀"
@@ -129,6 +136,11 @@ def rows():
         use = f"댓글 스티커 `{k}`" + (f" · 강좌 강조 줄 `> {{{tok}}} 문장`" if tok else " · 글에 쓰려면 CHARS 표에 줄 더하기(강조 줄만)")
         stk = os.path.exists(os.path.join(STK_DIR, f"c_{k}.webp"))
         add("댓글 스티커", who_of(k), KO.get(k, ""), use, f"experiments/course/chars/c_{k}.webp", (IMG + f"board/stickers/c_{k}.webp") if stk else IMG + f"study/c_{k}.webp", f)
+    # 칼럼 홈 카드 컷 — 홈 `Newfact 칼럼` 카드 오른쪽 그림(칼럼 한 편에 한 장)
+    for f in sorted(glob.glob(os.path.join(C, "column_*.webp"))):
+        k = os.path.basename(f)[7:-5]
+        who, ko = COLUMN.get(k, ("", ""))
+        add("칼럼 홈 카드 컷", who, ko, "홈 `Newfact 칼럼` 카드 그림(future-diary/mock_home_column.py CARDS img)", f"experiments/course/chars/column_{k}.webp", IMG + f"study/column_{k}.webp", f)
     # 3 입문 과정 혼자 컷 · 장면
     for f in sorted(glob.glob(os.path.join(C, "solo_*.webp"))):
         k = os.path.basename(f)[5:-5]

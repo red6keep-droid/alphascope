@@ -148,7 +148,7 @@ def candidates(scene, date, mkt, bases, log, n=2, per=4):
         s = b.get("season")
         sr = 0 if s in ("안쪽", season) else 1 if s in NEAR.get(season, []) else 2
         clash = bool(set(b["place_words"]) & prev_places) + (b.get("camera") in prev_cams)
-        return (last.get(card_id(b), {}).get("i", -1), clash, sr, card_id(b))
+        return (b["group"] != group, last.get(card_id(b), {}).get("i", -1), clash, sr, card_id(b))  # 제 묶음 먼저, 빌린 카드는 뒤
 
     def places(cards):  # 장소가 서로 다른 카드가 몇 장까지 나오나(욕심껏 셈)
         seen, k = set(), 0
