@@ -15,7 +15,7 @@ ALLOW = ("post-nav-list",)
 
 
 def main():
-    out = subprocess.run(["git", "diff", "--cached", "-U0", "--no-color"], capture_output=True, text=True).stdout
+    out = subprocess.run(["git", "diff", "--cached", "-U0", "--no-color"], capture_output=True, text=True, encoding="utf-8", errors="replace").stdout
     path, bad = "", []
     for line in out.split("\n"):
         if line.startswith("+++ "):
