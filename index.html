@@ -415,6 +415,7 @@ body.menu-open { overflow: hidden; }
    그림: Hot Issue = 반원 계기판(바늘 = 그 주 뉴스 방향) · 증시 전망 = 연한 꺾은선 + 끝 안쪽 점(lean: 상승 빨강 · 하락 파랑 · 횡보 회색) */
 #issue-col { grid-column: 1 / -1; }
 #issue-col[hidden] { display: none; }
+#hypo-col[hidden] { display: none; }   /* 지켜보는 전망이 없으면 카드째 숨김 */
 .ib { position: relative; margin: 0 16px; padding: 14px 0; touch-action: pan-y; -webkit-user-select: none; user-select: none; }
 .ib-head { display: flex; align-items: center; gap: 8px; height: 20px; margin-bottom: 16px; }
 .home-cards .ib-head .report-card-date { margin-left: auto; margin-right: 0; }
@@ -3667,11 +3668,14 @@ body, body * { word-break: normal !important; overflow-wrap: break-word !importa
           if (!j) { ibRoll(tr, [ibNote(LOAD_FAILED, list)]); return; }
           /* 미국 · 한국 화면이면 그 나라 전망만 — market 없는 옛 자료는 미국 */
           var rows = (j.open || []).filter(function (q) { return !HOME_MKT || (q.market || 'us') === HOME_MKT; });
-          ibRoll(tr, rows.length ? rows.map(function (q) {
+          var col = document.getElementById('hypo-col');
+          if (!rows.length) { if (col) col.hidden = true; return; }   /* 그 나라 전망이 없으면 카드 숨김 */
+          if (col) col.hidden = false;
+          ibRoll(tr, rows.map(function (q) {
             var m = String(q.event || '').match(/^\S+\s+(.*?)\s*실적$/), lead = m ? m[1] + ' 실적' : '';   /* 강조 = `엔비디아 실적` 처럼 사건 이름으로 시작하면 그 부분, 아니면 쉼표 앞 */
             var ln = q.lean > 0 ? 1 : (q.lean < 0 ? -1 : 0);
             return ibSlide(q.url || list, ibQ(q.title, lead), FC_ART[ln], '');
-          }) : [ibNote('지금 지켜보는 전망이 없습니다', list)]);
+          }));
           if (j.generated) setDate('hypo-card', genKo(j.generated));   /* 한국 날짜 — generated 는 UTC 라 아침 실행이 하루 앞으로 보였다 (2026-11-12) */
         }
         fetch(GH + 'hypo.json?v=' + Date.now())
