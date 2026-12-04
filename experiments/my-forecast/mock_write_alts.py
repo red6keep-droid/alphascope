@@ -716,34 +716,50 @@ def types_page():
 
 def news_check_page():
     """기사 풀이 1번 규칙 자동 결과(12-03 밤 사용자: 손대지 않은 결과를 보고 F 를 둘지 정함) — news_check.json(build_news_check.py) 그대로.
-    쪽마다 언론사 수 위 3건 = 근거 찾기 창에 오르는 줄, 나머지 = 규칙은 통과했지만 밖(접어 둠)."""
+    12-04 고침 다섯: 시황 결과 뺌 · 꼬리표 안 씀(두 문장 다 둠) · 숫자 든 사실 문장 · 문장에 그대로 있는 숫자만 · 뺀 사건과 까닭."""
     nc = json.load(open(os.path.join(M.HERE, "news_check.json"), encoding="utf-8"))
-    why, c = {}, nc["count"]
+    why, c, win = {}, nc["count"], nc["win"]
+    md = lambda d: f"{int(d[5:7])}.{d[8:10]}"
     for r in nc["rows"]:
+        gone = ", ".join(f"{n} {v}" for n, v in r["gone"][:3]) + (f" 외 {len(r['gone']) - 3}개" if len(r["gone"]) > 3 else "")
         why[r["event"]] = {"kind": "article", "lead": r["lead"] + ("" if r["formal"] else " (끝말 못 바꿈)"), "rows": r["nums"],
-                           "note": f'{r["who"] + " · " if r["who"] else ""}언론사 {r["outlets"]}곳이 보도했습니다. 숫자는 두 곳 이상이 같게 쓴 것만 실었습니다.' + (f' (같게 쓴 숫자 {r["more"]}개 더 있음)' if r["more"] else ""),
-                           "src": f'{int(r["day"][5:7])}.{r["day"][8:10]} 기사 기준 · Newfact 뉴스 수집'}
+                           "note": f'{r["who"] + " · " if r["who"] else ""}언론사 {r["outlets"]}곳이 보도했습니다. 숫자는 두 곳 이상이 같게 쓰고 사실 문장에 그대로 있는 것만 실었습니다.'
+                                   + (f' (실을 숫자 {r["more"]}개 더 있음)' if r["more"] else "") + (f' · 문장에 없어 뺀 숫자: {gone}' if gone else ""),
+                           "src": f'{md(r["day"])} 기사 기준 · Newfact 뉴스 수집'}
 
     def card(r, op):
-        return (f'<button type="button" class="mfx-c is-{r["side"]} has-go{" is-open" if op else ""}" aria-pressed="false">'
-                f'<span class="mfx-c-n">시장 뉴스 ({int(r["day"][5:7])}.{r["day"][8:10]}) · 언론사 {r["outlets"]}곳</span>'
-                f'<span class="mfx-c-t">{html.escape(r["event"])}</span><span class="mfx-c-s">{r["cat"]}</span>'
+        e = html.escape(r["event"])
+        return (f'<button type="button" class="mfx-c is-up has-go{" is-open" if op else ""}" aria-pressed="false">'
+                f'<span class="mfx-c-n">시장 뉴스 ({md(r["day"])}) · 언론사 {r["outlets"]}곳 · {r["cat"]}</span>'
+                f'<span class="mfx-c-t">{e}</span>'
+                f'<span class="mfx-c-s">오를 만한 이유 창: {e} 소식이 시장에 긍정적으로 작용할 것 같습니다</span>'
+                f'<span class="mfx-c-s">내릴 만한 이유 창: {e} 소식이 시장에 부정적으로 작용할 것 같습니다</span>'
                 f'<span class="mfx-go is-fold" role="button" tabindex="0" aria-label="근거 자세히" aria-expanded="{"true" if op else "false"}"></span></button>'
-                f'<div class="mfx-more" data-why="{html.escape(r["event"])}"{"" if op else " hidden"}></div>')
-    body = (TYPES_CSS + '<div class="mf-w mfx">'
-            f'<p class="mfx-ty-d">최근 {nc["days"]}일 한국 뉴스 수집 기록에 1번 규칙을 그대로 돌린 결과입니다. 사람이 고치지 않았습니다 — 문장 끝말(합니다체)만 기계로 바꿨습니다.</p>'
+                f'<div class="mfx-more" data-why="{e}"{"" if op else " hidden"}></div>')
+    rs, dr = nc["rows"], nc["drop"]
+    body = (TYPES_CSS + '<style>.mfx-dr{margin:12px 0 0;padding:0;list-style:none;}.mfx-dr li{padding:10px 0;border-top:1px solid #E2E8F0;}'
+            '.mfx-dr li:first-child{border-top:0;}.mfx-dr b{display:block;font-size:15px;line-height:22px;color:#111;}'
+            '.mfx-dr span{display:block;margin:2px 0 0;font-size:13px;line-height:19px;color:#6B7280;}</style>'
+            '<div class="mf-w mfx">'
+            f'<p class="mfx-ty-d">최근 {nc["days"]}일({md(nc["today"])}까지) 한국 뉴스 수집 기록에 1번 규칙을 그대로 돌린 결과입니다. 사람이 고치지 않았습니다. 문장 끝말(합니다체)만 기계로 바꿨습니다.</p>'
             '<div class="mfx-ty-toc">'
             f'<p><b>1</b> · 시장 전체 일 · 언론사 2곳 이상 — {c["all"]}건</p>'
-            f'<p><b>2</b> · 긍정 · 부정 꼬리표 있음 — {c["dir"]}건</p>'
-            f'<p><b>3</b> · 두 곳 이상이 같게 쓴 숫자 있음 — {c["num"]}건</p>'
-            '<p><b>4</b> · 쪽마다 언론사 수 위 3건만 근거 찾기 창에</p></div>')
-    for side, nm in (("up", "오를 만한 이유 창 (긍정 기사)"), ("dn", "내릴 만한 이유 창 (부정 기사)")):
-        rs = [r for r in nc["rows"] if r["side"] == side]
-        body += f'<section class="mfx-ty"><h3>{nm}<span class="mfx-ty-st">{len(rs)}건</span></h3><p class="mfx-ty-cap">창에 오르는 3건</p><div class="mfx-cards">'
-        body += "".join(card(r, False) for r in rs[:3]) + "</div>"
-        if rs[3:]:
-            body += f'<p class="mfx-ty-cap">규칙은 통과했지만 3위 밖 — {len(rs) - 3}건</p><div class="mfx-cards">' + "".join(card(r, False) for r in rs[3:]) + "</div>"
-        body += "</section>"
+            f'<p><b>2</b> · 시황 결과 기사 뺌(주가 움직임은 다른 풀이가 다룸) — {c["market"]}건</p>'
+            f'<p><b>3</b> · 두 곳 이상이 같게 쓴 숫자 있음 — {c["agreed"]}건</p>'
+            f'<p><b>4</b> · 그 숫자가 사실 문장에 그대로 있음 — {c["num"]}건</p>'
+            f'<p><b>5</b> · 언론사 수 위 {win}건만 근거 찾기 창에(오를 · 내릴 만한 이유 창 둘 다, 쪽은 독자가 고름)</p></div>')
+    body += f'<section class="mfx-ty"><h3>근거 찾기 창에 오르는 기사<span class="mfx-ty-st">{min(win, len(rs))}건</span></h3><div class="mfx-cards">'
+    body += "".join(card(r, False) for r in rs[:win]) + "</div>"
+    if rs[win:]:
+        body += f'<p class="mfx-ty-cap">규칙은 통과했지만 {win}위 밖 — {len(rs) - win}건</p><div class="mfx-cards">' + "".join(card(r, False) for r in rs[win:]) + "</div>"
+    body += "</section>"
+    if dr:
+        body += f'<section class="mfx-ty"><h3>뺀 사건과 까닭<span class="mfx-ty-st">{len(dr)}건</span></h3><ul class="mfx-dr">'
+        for r in dr:
+            g = ", ".join(f"{n} {v}" for n, v in r.get("gone") or [])
+            body += (f'<li><b>{html.escape(r["event"])}</b><span>{md(r["day"])} · 언론사 {r["outlets"]}곳 · {r["why"]}'
+                     + (f" ({html.escape(g)})" if g else "") + "</span></li>")
+        body += "</ul></section>"
     body += "</div>"
     a, b = JS.index("function el("), JS.index("\n", JS.index("function el("))
     c0, d = JS.index("var NS="), JS.index("function detail(")
