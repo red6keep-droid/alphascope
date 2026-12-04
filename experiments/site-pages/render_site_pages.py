@@ -188,7 +188,7 @@ def about(style="b"):
             '<span data-headline="1" data-news-post="about" hidden></span>')
     lead_p = lead(NF + " 는 미국 · 한국 주식시장에서 오늘 무엇이 달라졌는지를 데이터로 찾아 알리고, 그 변화가 어떻게 이어졌는지를 기록하는 주식 데이터 리포트입니다.")
     body = (
-        mark + lead_p + pic("hero", "풀 언덕 탁자 앞에서 종이를 들여다보는 캐릭터들")
+        mark + lead_p + pic("hero_v2", "큰 나무 아래 탁자에 둘러앉아 종이를 들여다보는 상승이 · 분석이 · 하락이")
         + h("Newfact 란", big=True)
         + para("Newfact = " + B("New") + " + " + B("Fact") + ".<br>새로 생긴 변화 가운데 확인할 수 있는 사실이라는 뜻입니다. "
                "뉴스가 무슨 일이 일어났는지를 말한다면, " + NF + " 는 무엇이 평소와 달라졌는지를 말합니다.")
@@ -251,7 +251,7 @@ def about(style="b"):
             + (f'<img src="{ABOUT_IMG}/{SAY.get(who, "ref_c_" + who)}.webp" alt="" width="72" height="72" style="flex:none;width:72px;height:72px;object-fit:contain;">' if ABOUT_PICS else "")
             + f'<span style="{DECO["char_text"]}">{t}</span></div>')
         body = (
-            mark + lead_p + pic("hero", "풀 언덕 탁자 앞에서 종이를 들여다보는 캐릭터들")
+            mark + lead_p + pic("hero_v2", "큰 나무 아래 탁자에 둘러앉아 종이를 들여다보는 상승이 · 분석이 · 하락이")
             + hi("bulb", "Newfact 란", big=True)
             + para("Newfact = " + B("New") + " + " + B("Fact") + ".<br>" + M("새로 생긴 변화 가운데 확인할 수 있는 사실") + "이라는 뜻입니다.")
             + para("뉴스는 무슨 일이 일어났는지를 말합니다. " + NF + " 는 " + B("무엇이 평소와 달라졌는지") + "를 말합니다.")
