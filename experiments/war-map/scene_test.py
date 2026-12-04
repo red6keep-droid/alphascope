@@ -325,13 +325,88 @@ def run(model_id, extra, prompt, seed, refs, account, token):
     return base64.b64decode(img)
 
 
+# NVIDIA Build 무료 그림 모델(12-04) — Workers AI 뉴런을 쓰지 않는 시험 몫. 약관상 시험 전용(운영 배너 · 일지에 쓰지 않음).
+# 문서상 미리 보기 API 는 예시 그림(example_id)만 받는다고 적혀 있어, 우리 그림(base64)이 들어가는지가 첫 확인 거리.
+# qwen 주소는 문서에서 못 찾아 추정 — 404 면 로그에 남고 다음 모델로 넘어간다.
+NV_BASE = "https://ai.api.nvidia.com/v1/genai/"
+NV_MODELS = {   # 짧은 이름 → (주소 끝, 첨부 방식) — list = 그림 여러 장 목록, one = 바탕 한 장만
+    "klein3": ("black-forest-labs/flux-3-image-klein", "list"),
+    "kontext": ("black-forest-labs/flux.1-kontext-dev", "one"),
+    "qwen": ("qwen/qwen-image-edit", "one"),
+}
+
+
+def nv_uri(b):
+    """PNG 바이트 → JPEG data URI (요청 크기를 줄인다)."""
+    buf = io.BytesIO()
+    Image.open(io.BytesIO(b)).convert("RGB").save(buf, "JPEG", quality=90)
+    return "data:image/jpeg;base64," + base64.b64encode(buf.getvalue()).decode()
+
+
+def run_nv(name, prompt, seed, refs, key):
+    path, how = NV_MODELS[name]
+    uris = [nv_uri(b) for b in refs]
+    if how == "list":
+        body = {"prompt": prompt[:2000], "mode": "Image Editing", "image": uris,
+                "width": W, "height": H, "steps": 16, "seed": seed}
+    else:   # 바탕 한 장 — 캐릭터 기준 그림은 못 붙인다(글로만 유지)
+        body = {"prompt": prompt, "image": uris[0], "aspect_ratio": "match_input_image",
+                "steps": 30, "cfg_scale": 3.5, "seed": seed}
+    r = requests.post(NV_BASE + path, headers={"Authorization": f"Bearer {key}", "Accept": "application/json"},
+                      json=body, timeout=300)
+    if r.status_code != 200:
+        raise RuntimeError(f"HTTP {r.status_code}: {r.text[:200]}")
+    art = (r.json().get("artifacts") or [{}])[0]
+    if art.get("finishReason") not in (None, "SUCCESS") or not art.get("base64"):
+        raise RuntimeError(f"그림 없음: {art.get('finishReason')}")
+    return base64.b64decode(art["base64"])
+
+
+def main_nv(a):
+    """8차 장면(v8)을 NVIDIA 모델로 — 결과는 output/scene-test/v8-nv/{모델}/{번호}.webp + log.json.
+    --probe = 모델마다 첫 장(D3a) 한 장만: 우리 그림을 받는지부터 본다."""
+    key = os.environ.get("NVIDIA_API_KEY", "").strip()
+    if not key:
+        sys.exit("NVIDIA_API_KEY 가 없습니다 (GitHub Secrets).")
+    names = [m.strip() for m in a.nv_models.split(",") if m.strip() in NV_MODELS]
+    jobs = v8_jobs()[:1] if a.probe else v8_jobs()
+    log = []
+    for name in names:
+        out = os.path.join(OUT, "v8-nv", name)
+        os.makedirs(out, exist_ok=True)
+        fails = 0
+        for key_, files, text, mirror in jobs:
+            refs = [ref_bytes(n, mirror) for n in files]
+            t = time.time()
+            row = {"set": "v8-nv", "model": name, "scene": key_, "refs": files if NV_MODELS[name][1] == "list" else files[:1], "mirror": mirror}
+            try:
+                raw = run_nv(name, text, 1, refs, key)
+                Image.open(io.BytesIO(raw)).convert("RGB").save(os.path.join(out, f"{key_}.webp"), quality=88)
+                row.update(ok=True, sec=round(time.time() - t, 1))
+                fails = 0
+            except Exception as e:
+                row.update(ok=False, err=str(e)[:300], sec=round(time.time() - t, 1))
+                fails += 1
+            print(json.dumps(row, ensure_ascii=False))
+            log.append(row)
+            if fails >= 2 and not any(r["ok"] for r in log if r["model"] == name):   # 처음부터 두 번 연달아 실패 = 이 모델은 그만
+                print(f"[그만] {name}: 처음 두 장 실패")
+                break
+    os.makedirs(os.path.join(OUT, "v8-nv"), exist_ok=True)
+    json.dump(log, open(os.path.join(OUT, "v8-nv", "log.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--models", default="klein-4b,klein-9b")
     ap.add_argument("--seeds", type=int, default=2)
-    ap.add_argument("--set", default="v1", choices=["v1", "v2", "v3", "v4a", "v4b", "v4c", "v5", "v5c", "v6", "v6-9b", "v6-dev", "v7", "v8"])
+    ap.add_argument("--set", default="v1", choices=["v1", "v2", "v3", "v4a", "v4b", "v4c", "v5", "v5c", "v6", "v6-9b", "v6-dev", "v7", "v8", "v8-nv"])
     ap.add_argument("--only", default="", help="(v6) 번호만, 쉼표 — 예: U3,M4")
+    ap.add_argument("--nv-models", default="klein3,qwen,kontext", help="(v8-nv) " + ", ".join(NV_MODELS))
+    ap.add_argument("--probe", action="store_true", help="(v8-nv) 모델마다 한 장만")
     a = ap.parse_args()
+    if a.set == "v8-nv":
+        return main_nv(a)
     account, token = os.environ.get("CF_ACCOUNT_ID", "").strip(), os.environ.get("CF_AI_TOKEN", "").strip()
     if not account or not token:
         sys.exit("CF_ACCOUNT_ID · CF_AI_TOKEN 이 없습니다 (GitHub Secrets).")

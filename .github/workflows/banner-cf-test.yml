@@ -5,6 +5,7 @@ name: Banner Workers AI Test
 #   mode=compare : 목업 6장면을 모델별로 (banner_cf.py) — 모델당 6장, 최대 3모델
 #   mode=scene   : 전장 이야기 장면 시험(experiments/war-map/scene_test.py) — 캐릭터 참고 그림 + FLUX.2, klein-4b 한 장 약 75 뉴런 · klein-9b 약 1,400 · dev 약 4,500
 #                  v6(12-03) = 사용자 바탕 그림(cells/src/base_*.png)을 디테일만 고치는 검증
+#                  v8-nv(12-04) = v8 장면을 NVIDIA Build 무료 그림 모델로(시험 전용, 뉴런 안 씀) · NVIDIA_API_KEY(있음)
 #   mode=banner  : 운영 모듈(banner.py)로 그날 묶음 파일 배너 1장 (Lucid Origin → FLUX schnell → HF → 기본 배너)
 # 필요한 비밀 값: OPS_CF_ACCOUNT_ID(있음) · CF_AI_TOKEN(Workers AI 권한만) · HF_TOKEN(있음, 예비).
 # 한도: Workers AI 하루 1만 뉴런.
@@ -23,9 +24,9 @@ on:
         required: false
         default: 'flux-1-schnell,lucid-origin'
       scene_set:
-        description: '(scene) v8 = 극적 바탕 고치기 12장 · v7 = 두 캐릭터 바탕 고치기 13장 · v6 = 바탕 고치기 klein-4b 24장 · v6-9b · v6-dev = scene_only 번호만 · v5 = 전장 장면 넷 · v5c · v4b · v4a · v4c · v3 · v2 · v1'
+        description: '(scene) v8-nv = v8 을 NVIDIA 무료 그림 모델로(뉴런 안 씀) · v8 = 극적 바탕 고치기 12장 · v7 = 두 캐릭터 바탕 고치기 13장 · v6 = 바탕 고치기 klein-4b 24장 · v6-9b · v6-dev = scene_only 번호만 · v5 = 전장 장면 넷 · v5c · v4b · v4a · v4c · v3 · v2 · v1'
         type: choice
-        options: [v8, v7, v6, v6-9b, v6-dev, v5, v5c, v4b, v4a, v4c, v3, v2, v1]
+        options: [v8, v8-nv, v7, v6, v6-9b, v6-dev, v5, v5c, v4b, v4a, v4c, v3, v2, v1]
         default: v8
       scene_only:
         description: '(scene, v6) 번호만 (쉼표, 예: U3,M4) — v6-9b · v6-dev 는 하나 · 둘'
@@ -37,6 +38,15 @@ on:
         type: string
         required: false
         default: 'klein-4b,klein-9b'
+      nv_models:
+        description: '(scene, v8-nv) 모델 (쉼표): klein3, qwen, kontext'
+        type: string
+        required: false
+        default: 'klein3,qwen,kontext'
+      nv_probe:
+        description: '(scene, v8-nv) 모델마다 한 장만 — 우리 그림을 받는지 먼저 확인'
+        type: boolean
+        default: true
       briefing:
         description: '(banner) 묶음 파일 이름 (비우면 오늘 KST am)'
         type: string
@@ -90,9 +100,16 @@ jobs:
           MODELS: ${{ inputs.scene_models }}
           SET: ${{ inputs.scene_set }}
           ONLY: ${{ inputs.scene_only }}
+          NVIDIA_API_KEY: ${{ secrets.NVIDIA_API_KEY }}
+          NV_MODELS: ${{ inputs.nv_models }}
+          NV_PROBE: ${{ inputs.nv_probe }}
         run: |
           case "$ONLY" in *[!A-Za-z0-9,]*) echo "번호가 이상합니다"; exit 1;; esac
-          if [ "$SET" = "v7" ] || [ "$SET" = "v8" ]; then python experiments/war-map/scene_test.py --set "$SET"
+          case "$NV_MODELS" in *[!a-z0-9,]*) echo "모델 이름이 이상합니다"; exit 1;; esac
+          if [ "$SET" = "v8-nv" ]; then
+            if [ "$NV_PROBE" = "true" ]; then python experiments/war-map/scene_test.py --set v8-nv --nv-models "$NV_MODELS" --probe
+            else python experiments/war-map/scene_test.py --set v8-nv --nv-models "$NV_MODELS"; fi
+          elif [ "$SET" = "v7" ] || [ "$SET" = "v8" ]; then python experiments/war-map/scene_test.py --set "$SET"
           elif [ "${SET#v6}" != "$SET" ]; then python experiments/war-map/scene_test.py --set "$SET" --only "$ONLY"
           elif [ "$SET" != "v1" ]; then python experiments/war-map/scene_test.py --set "$SET" --seeds 3
           else python experiments/war-map/scene_test.py --models "$MODELS" --seeds 2; fi
