@@ -287,6 +287,8 @@ def _steps(run_id):
 CALLED_SVCS = {"us_brief", "kr_brief"}   # 수집기가 글 저장 직후 블로그 commentary.yml 을 부르는 서비스 (실행 이름에 `collector`)
 CALL_FROM = dt.date(2026, 11, 27)        # 수집기 부르기를 켠 날 — 그 전 실행 이름엔 부른 곳이 없다
 CALLED = {}   # (서비스 key, 날짜) → "수집기 부름" · "안전망 실행" — build 가 채우고 `오늘` 줄에 붙인다
+RESULTS = {}    # (서비스 key, 날짜) → (상태, 실제 시각, 늦은 분, 주소, 글 제목) — build 가 채운다. 운영 현황 AI 탭 `Gemini 혼잡` 이 다시 발행된 글을 보여 줄 때
+REASONS = {}    # "key|날짜" → [태그, 글] — build 가 채운 늦음 · 안 나감 원인(오늘 것 포함)
 OPS_RECS = []   # 운영 기록(KV ops:…) — build(…, recs) 가 채운다. 실행이 `성공` 인데 스크립트가 멈춘 것(continue-on-error)을 여기서 본다
 # Gemini 혼잡(503) — 수집기가 시황 글을 쓰지 못하고 건너뛴 편. 시황 발행기가 운영 기록에 남기는 줄(publish_commentary BUSY_REASON)로 찾는다.
 # 그 줄을 남기기 전의 날은 수집기 작업기록(12-04 집계: 503으로 빠진 편)을 그대로 옮긴다 — 11-24 아침은 코드 오류로 제외된 날
@@ -759,6 +761,11 @@ def build(now, cache=None, recs=None):
             reasons[k] = list(why(svc, d, st, t, res_by_key, {svc["wf"]: rs}))
             if d < now.date() and rs is not None:
                 cache[k] = reasons[k]
+    titles = {p["url"]: p["title"] for p in posts}
+    RESULTS.clear()
+    RESULTS.update({(svc["key"], d): (st, t, m, url, titles.get(url, "")) for svc, ds in res for d, st, t, m, url in ds})
+    REASONS.clear()
+    REASONS.update(reasons)
     return page_body(res, reasons, now), page_body(res, reasons, now, in_tab=True), summary(res, now, reasons), cache
 
 

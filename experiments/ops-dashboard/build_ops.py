@@ -271,14 +271,30 @@ def busy_section(now, hist, why_cache):
     bars = [(str(int(h)), [round(bz / rq * 100)]) for h, (rq, bz) in sorted(hrs.items()) if rq]
     chart = chart_top(QC.chart_card(f"시간대별 503 비율 (%, 한국 시간 · 최근 {len(counted) + (1 if r0 else 0)}일)", bars, [QC.amber],
                                     [lambda v: "#111"], [], fmt=lambda v: f"{v:.0f}")) if bars else ""
-    late = sorted(((k.split("|")[1], ontime.BY_KEY.get(k.split("|")[0], {}).get("short", k)) for k, v in (why_cache or {}).items()
-                   if "Gemini 혼잡" in (v[0] if v else [])), reverse=True)
+    # 혼잡으로 늦거나 빠진 시황 — 발행 시간 원인(오늘 것까지, 없으면 저장된 지난 원인) · 다시 발행됐으면 그 시각 · 늦은 정도 · 글 제목 · 주소
+    reasons = {**(why_cache or {}), **ontime.REASONS}
+    late = sorted((k for k, v in reasons.items() if "Gemini 혼잡" in (v[0] if v else [])), key=lambda k: k.split("|")[1], reverse=True)
+    ed_rows = []
+    for k in late:
+        key, d = k.split("|")
+        dd = dt.date.fromisoformat(d)
+        name = f"{dd.month}.{dd.day:02d} {ontime.BY_KEY.get(key, {}).get('short', key)}"
+        st, t, m, url, title = ontime.RESULTS.get((key, dd), ("miss", None, 0, "", ""))
+        due = ontime.at_on(key, dd) if key in ontime.BY_KEY else "?"
+        if t:
+            ed_rows.append((name, ok("다시 발행"),
+                            f"기준 {dd.month}.{dd.day:02d} {due} → 발행 {t.month}.{t.day:02d} {t:%H:%M} ({ontime._late_text(m)} 늦음)"
+                            + (f" · {ontime._link(url, title or '글 보기')}" if url else "")))
+        else:
+            ed_rows.append((name, over("안 나감"), f"기준 {dd.month}.{dd.day:02d} {due} · 수집기가 아직 다시 쓰지 않음"))
+    n_re = sum(1 for r in ed_rows if "다시 발행" in r[1])
     rows = [("혼잡한 날", V(f"{len(busy_days)}일 / {len(counted)}일"),
              f"하루 503 비율 {BUSY_DAY * 100:.0f}% 넘은 날 · 지난 13일 중 기록 있는 날" + (f" · {', '.join(d[5:].replace('-', '.') for d in busy_days)}" if busy_days else "")),
-            ("혼잡으로 늦거나 빠진 시황", over(f"{len(late)}편") if late else V("0편"),
-             (" · ".join(f"{d[5:].replace('-', '.')} {n}" for d, n in late) + " · 원인은 `발행 시간` 탭") if late else "`발행 시간` 탭 원인 `Gemini 혼잡`")]
+            ("혼잡으로 늦거나 빠진 시황", over(f"{len(late)}편") if len(late) > n_re else V(f"{len(late)}편"),
+             f"다시 발행 {n_re}편 · 안 나감 {len(late) - n_re}편 · 아래 목록, 원인은 `발행 시간` 탭" if late else "`발행 시간` 탭 원인 `Gemini 혼잡`")]
     coll = [(a, V(b), c) for a, b, c in COLLECTOR_BUSY]
-    return (dk.sub_label("Gemini 혼잡") + head + chart + white_card(rows, fold_at=2, noun="항목")
+    eds = (_busy_note("혼잡으로 늦거나 빠진 시황 — 다시 발행됐으면 발행 시각 · 글") + white_card(ed_rows, fold_at=5, noun="편")) if ed_rows else ""
+    return (dk.sub_label("Gemini 혼잡") + head + chart + white_card(rows, fold_at=2, noun="항목") + eds
             + _busy_note("수집기 시황 503 비율 — 11.15 ~ 12.04 로그 601개 집계(수집기). 시황은 마감 시각에 묶여 시각을 옮겨 피할 수 없습니다.")
             + white_card(coll, fold_at=2, noun="시간대"))
 
