@@ -92,7 +92,7 @@ KO = {
     "home_banner": "홈 주식 공부 배너", "top_banner": "글 위 주식 공부 띠 배너", "study_head": "강좌 목록 머리 그림", "share_study": "강좌 공유 썸네일(1200×600)",
     "market-up": "시황 분위기 — 오름", "market-flat": "시황 분위기 — 보합", "market-down": "시황 분위기 — 내림",
     "strong_up": "시황 기본 배너 — 크게 오름", "up": "시황 기본 배너 — 오름", "flat": "시황 기본 배너 — 보합", "down": "시황 기본 배너 — 내림", "plunge": "시황 기본 배너 — 급락",
-    "logo": "Newfact 로고(SVG)", "share_logo": "공유 썸네일 로고", "icon-192": "앱 아이콘 192", "icon-512": "앱 아이콘 512", "apple-touch-icon": "애플 홈 화면 아이콘", "favicon-48": "파비콘",
+    "logo": "Newfact 로고 표시(SVG)", "share_logo": "공유 썸네일(로고 + Newfact, 1200×600)", "icon-192": "앱 아이콘 192", "icon-512": "앱 아이콘 512", "apple-touch-icon": "애플 홈 화면 아이콘", "favicon-48": "파비콘",
 }
 COLUMN = {   # 칼럼 홈 카드 컷 — 이름 → (누구, 뜻)
     "santa": ("상승이", "산타 · 선물 자루(산타 랠리)"), "selfdrive": ("상승이", "자율주행 자동차 · 운전대에서 손 뗌"), "glasses": ("상승이", "똑똑한 안경 · 떠 있는 화면"),
@@ -211,7 +211,7 @@ def rows():
             add("배너", "배너", KO.get(k, ""), "강좌 · 홈 배너" if "course" in pat else "시황 해설 배너(banner.py)", "experiments/" + pat.rsplit("/", 1)[0] + "/" + os.path.basename(f), (IMG + where + os.path.basename(f)) if where else "", f)
     for f in sorted(glob.glob(os.path.join(HERE, "..", "pwa", "*.png"))):
         k = os.path.splitext(os.path.basename(f))[0]
-        add("배너", "로고", KO.get(k, ""), "앱 아이콘 · 공유 그림(pwa/)", "pwa/" + os.path.basename(f), "", f)
+        add("로고 · 앱 아이콘", "로고", KO.get(k, ""), "앱 아이콘 · 공유 그림(pwa/)", "pwa/" + os.path.basename(f), "", f)
     # 11 선 아이콘(코드 안 SVG)
     svg = lambda inner: (f'<svg viewBox="0 0 16 16" width="44" height="44" fill="none" stroke="#111" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round">{inner}</svg>')   # noqa: E731
     for k, inner in dk.ICON_GLYPHS.items():
@@ -248,18 +248,18 @@ def rows():
 
 
 TABS = [   # (큰 탭, [작은 탭]) — 순서 = 화면 순서. 아이콘이 먼저(12-05 사용자)
-    ("아이콘", ["강좌 소품", "선", "원형", "네모", "안내", "소개", "등급"]),
+    ("아이콘", ["선", "원형", "네모", "컬러면", "등급"]),   # 선 = 안내 아이콘 포함 · 컬러면 = 강좌 소품 · 소개 아이콘(색이 칠해진 그림 아이콘)
     ("캐릭터", ["상승이", "하락이", "분석이", "함께"]),
     ("프로필", []),
-    ("배경 그림", ["강좌", "전망", "전장 일지", "소개", "시황"]),
+    ("배경 그림", ["전장 일지", "전망", "시황", "강좌", "소개"]),   # 만드는 중인 것 앞 · 끝난 것 뒤(12-05)
     ("로고", []),
 ]
 
 
 def place(group, who, path):
     """묶음 → (큰 탭, 작은 탭). 새 묶음을 rows() 에 더하면 여기 한 줄."""
-    if group.startswith(("소품 아이콘", "강좌 편 아이콘")):
-        return "아이콘", "강좌 소품"
+    if group.startswith(("소품 아이콘", "강좌 편 아이콘", "소개 아이콘")):
+        return "아이콘", "컬러면"
     if group.startswith("선 아이콘"):
         return "아이콘", "선"
     if group.startswith("원형 아이콘"):
@@ -267,9 +267,7 @@ def place(group, who, path):
     if group.startswith("네모 아이콘"):
         return "아이콘", "네모"
     if group.startswith("안내 아이콘"):
-        return "아이콘", "안내"
-    if group.startswith("소개 아이콘"):
-        return "아이콘", "소개"
+        return "아이콘", "선"
     if group.startswith("전망 등급"):
         return ("아이콘", "등급") if who == "소품" else ("배경 그림", "전망")
     if group.startswith("댓글 프로필"):
@@ -280,9 +278,9 @@ def place(group, who, path):
         return "배경 그림", "전장 일지"
     if group.startswith("소개 삽화"):
         return "배경 그림", "소개"
+    if group.startswith("로고"):
+        return "로고", ""
     if group == "배너":
-        if path.startswith("pwa/"):
-            return "로고", ""
         return "배경 그림", ("시황" if "market-commentary" in path else "강좌")
     return "캐릭터", (who if who in ("상승이", "하락이", "분석이") else "함께")   # 강좌 · 스티커 · 칼럼 · 입문 혼자 · 차트 읽기 · 전장 컷
 
@@ -314,14 +312,15 @@ h2{font-size:16px;line-height:22px;margin:22px 14px 8px}.cnt{font-weight:400;col
 """
 JS = """
 var q=document.getElementById('q'),tabs=[].slice.call(document.querySelectorAll('.chips .chip')),T=tabs.length?tabs[0].getAttribute('data-t'):'',S='';
+function firstSub(){var d=document.querySelector('.subs[data-t="'+T+'"]');S='';if(d){var c=d.querySelectorAll('.chip');c.forEach(function(x,i){x.setAttribute('aria-pressed',i===0);});if(c.length)S=c[0].getAttribute('data-s');}}   // 작은 탭 = 첫 칸을 고른 채로(전체 없음)
 function run(){var t=q.value.trim().toLowerCase();document.querySelectorAll('section').forEach(function(s){
 var on=t?true:(s.getAttribute('data-t')===T&&(!S||s.getAttribute('data-sb')===S)),n=0;   // 찾기 = 모든 탭에서
 s.querySelectorAll('.card').forEach(function(c){var ok=on&&(!t||c.getAttribute('data-s').indexOf(t)>=0);c.style.display=ok?'':'none';if(ok)n++;});
 s.style.display=n?'':'none';s.querySelector('.cnt').textContent=n+'개';});}
 tabs.forEach(function(b){b.addEventListener('click',function(){T=b.getAttribute('data-t');S='';tabs.forEach(function(x){x.setAttribute('aria-pressed',x===b);});
-document.querySelectorAll('.subs').forEach(function(d){var me=d.getAttribute('data-t')===T;d.hidden=!me;if(me)d.querySelectorAll('.chip').forEach(function(x,i){x.setAttribute('aria-pressed',i===0);});});run();window.scrollTo(0,0);});});
+document.querySelectorAll('.subs').forEach(function(d){var me=d.getAttribute('data-t')===T;d.hidden=!me;});firstSub();run();window.scrollTo(0,0);});});
 document.querySelectorAll('.subs .chip').forEach(function(b){b.addEventListener('click',function(){S=b.getAttribute('data-s');b.parentNode.querySelectorAll('.chip').forEach(function(x){x.setAttribute('aria-pressed',x===b);});run();window.scrollTo(0,0);});});
-q.addEventListener('input',run);run();
+q.addEventListener('input',run);firstSub();run();
 document.addEventListener('click',function(e){var u=e.target.closest('.use');if(!u)return;var v=u.getAttribute('data-copy');(navigator.clipboard?navigator.clipboard.writeText(v):Promise.reject()).catch(function(){});
 var t=document.getElementById('toast');t.textContent='복사: '+v;t.style.display='block';clearTimeout(window._tt);window._tt=setTimeout(function(){t.style.display='none';},1400);});
 """
@@ -342,8 +341,7 @@ def page(R):
         n_sub[(k[0], k[1])] = n_sub.get((k[0], k[1]), 0) + len(groups[k])
     tabs = "".join(f'<button class="chip" type="button" data-t="{t}" aria-pressed="{str(i == 0).lower()}">{t}<span class="n">{n_tab[t]}</span></button>'
                    for i, (t, _) in enumerate(TABS) if n_tab[t])
-    subs = "".join(f'<div class="subs" data-t="{t}"{"" if i == 0 else " hidden"}><button class="chip sm" type="button" data-s="" aria-pressed="true">전체</button>'
-                   + "".join(f'<button class="chip sm" type="button" data-s="{sb}" aria-pressed="false">{sb}<span class="n">{n_sub[(t, sb)]}</span></button>' for sb in sb_list if n_sub.get((t, sb)))
+    subs = "".join(f'<div class="subs" data-t="{t}"{"" if i == 0 else " hidden"}>' + "".join(f'<button class="chip sm" type="button" data-s="{sb}" aria-pressed="false">{sb}<span class="n">{n_sub[(t, sb)]}</span></button>' for sb in sb_list if n_sub.get((t, sb)))
                    + "</div>" for i, (t, sb_list) in enumerate(TABS) if sb_list and n_tab[t])
     secs = []
     for key in order:
