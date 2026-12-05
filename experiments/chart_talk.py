@@ -254,8 +254,9 @@ def picture(p, mood):
 def rich(text):
     """문장 틀의 표시 → 화면. `**굵게**` · `{+상승 색}`(▲) · `{-하락 색}`(▼)."""
     t = html.escape(text)
-    t = re.sub(r"\{\+(.+?)\}", r'<span class="ct-up"><i>▲</i>\1</span>', t)
-    t = re.sub(r"\{-(.+?)\}", r'<span class="ct-dn"><i>▼</i>\1</span>', t)
+    # data-said = 페이지 마무리(design_kit.fix_colons)가 안의 `9.5% 상승` 에 증감 색 · ▲ 를 또 붙이지 않게 — 이미 ▲ · 색이 있다 (삼각형 두 번 나오던 것)
+    t = re.sub(r"\{\+(.+?)\}", r'<span class="ct-up" data-said="1"><i>▲</i>\1</span>', t)
+    t = re.sub(r"\{-(.+?)\}", r'<span class="ct-dn" data-said="1"><i>▼</i>\1</span>', t)
     return re.sub(r"\*\*(.+?)\*\*", r"<b>\1</b>", t)
 
 
