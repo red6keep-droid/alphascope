@@ -1,0 +1,153 @@
+"""증시 시황 글 + 떠 있는 캐릭터 원(전장 일지 열기) 목업.
+
+    python experiments/war-map/mock_float_story.py
+
+- 재료 = 시황 목업(market-commentary/output/mock_story_us.html — 미국 아침 편, S&P 500 하락한 날).
+  없으면 market-commentary/mock_story.py 를 먼저 돌린다.
+- 원 = 배너 아래 끝과 제목 영역 경계의 오른쪽 끝, 원 가운데가 경계에 걸침. 화면에 고정돼 떠 있다가
+  `한눈에 보기` 카드가 원 자리까지 올라오면 숨고(그 아래 본문 내내 숨김), 위로 올리면 다시 나타난다.
+- 원을 누르면 배너가 위로 올라가며 사라지고, 제목 영역이 아래로 벌어지며 그 사이에 전장 일지가 펼쳐진다.
+  일지 맨 아래 `닫기` = 시황 글로 돌아감.
+- 원 안 그림 = 하락이 걷기 A안 루프(output/img/float_down_a.gif). 일지 글 = 일지 시험 글(diary-test 5차) 한 편을 자리 채우기로.
+- 출력: output/mock_float_story.html (커밋 안 함). AI 0 · 네트워크 0.
+"""
+import os
+import subprocess
+import sys
+
+BASE = os.path.dirname(os.path.abspath(__file__))
+EXP = os.path.dirname(BASE)
+SRC = os.path.join(EXP, "market-commentary", "output", "mock_story_us.html")
+OUT = os.path.join(BASE, "output", "mock_float_story.html")
+
+D = 60   # 원 지름(px)
+GUT = 14   # 화면 오른쪽 여백(px) — 글 영역 바깥선과 같게
+
+DIARY = {   # 자리 채우기 — 일지 글은 전장 일지 창 몫
+    "title": "전선에서 불어온 찬 바람",
+    "img": "img/float_diary_X01.webp",
+    "text": "바다 건너서 AI 투자 불안이라는 센 바람이 우리 전선에 불어왔다. 참호에 있던 하락이가 눈 휘둥그레지며 몸을 던졌고, 배낭은 날아갔다. 삼성전자와 SK하이닉스가 그 바람에 휩쓸려 쓰러졌다.",
+    "question": "오늘 밤 미국 기술주는 진정될까?",
+    "say": "바람이 너무 세서 배낭이 날아갔다.",
+}
+
+CSS = f"""
+<style>
+#wf-btn{{position:fixed;z-index:40;width:{D}px;height:{D}px;padding:0;border:1px solid #E5E7EB;border-radius:50%;
+  background:#fff;box-shadow:0 2px 8px rgba(0,0,0,.12);overflow:hidden;cursor:pointer;
+  transition:opacity .2s,transform .2s;-webkit-tap-highlight-color:transparent;}}
+#wf-btn img{{display:block;width:100%;height:100%;object-fit:cover;}}
+#wf-btn:active{{transform:scale(.94);}}
+#wf-btn.wf-hide{{opacity:0;transform:scale(.8);pointer-events:none;}}
+figure[data-bleed].wf-fig{{overflow:hidden;transition:height .45s cubic-bezier(.4,0,.2,1),margin-bottom .45s;}}
+figure[data-bleed].wf-fig img{{transition:transform .45s cubic-bezier(.4,0,.2,1),opacity .45s;}}
+figure[data-bleed].wf-up img{{transform:translateY(-100%);opacity:0;}}
+#wf-diary{{overflow:hidden;height:0;transition:height .5s cubic-bezier(.4,0,.2,1);}}
+#wf-diary .wf-in{{padding:4px 0 24px;}}
+#wf-diary .wf-label{{margin:0 0 4px;font-size:13px;line-height:19px;color:#6B7280;}}
+#wf-diary h3{{margin:0 0 12px;font-size:20px;line-height:30px;font-weight:700;color:#111;word-break:keep-all;}}
+#wf-diary figure{{margin:0 -14px 12px;}}
+#wf-diary figure img{{display:block;width:100%;height:auto;}}
+#wf-diary p{{margin:0 0 12px;font-size:17px;line-height:29px;color:#333;word-break:keep-all;}}
+#wf-diary .wf-q{{margin:16px 0 8px;padding:12px 14px;border-radius:12px;background:#F3F4F6;font-size:16px;line-height:24px;font-weight:700;color:#111;}}
+#wf-diary .wf-say{{font-size:15px;line-height:23px;color:#4B5563;}}
+#wf-close{{display:block;width:100%;height:48px;margin:20px 0 0;border:1px solid #D1D5DB;border-radius:12px;background:#fff;
+  font-size:16px;font-weight:700;color:#111;cursor:pointer;}}
+#wf-close:active{{background:#F3F4F6;}}
+</style>
+"""
+
+
+def diary_html():
+    d = DIARY
+    return (f'<div id="wf-diary" aria-hidden="true"><div class="wf-in">'
+            f'<p class="wf-label">전장 일지</p><h3>{d["title"]}</h3>'
+            f'<figure><img src="{d["img"]}" alt="AI 생성 이미지" width="900" height="506"></figure>'
+            f'<p>{d["text"]}</p>'
+            f'<div class="wf-q">{d["question"]}</div>'
+            f'<p class="wf-say">하락이: {d["say"]}</p>'
+            f'<button id="wf-close" type="button">닫기</button></div></div>')
+
+
+JS = """
+<script>
+(function(){
+  var D=%(D)d, GUT=%(GUT)d;
+  var fig=document.querySelector('figure[data-bleed]');
+  var head=document.querySelector('h2[data-headline]');
+  if(!fig||!head) return;
+  var ov=null; document.querySelectorAll('h2').forEach(function(h){ if(!ov && h.textContent.trim()==='한눈에 보기') ov=h; });
+  fig.classList.add('wf-fig');
+  fig.insertAdjacentHTML('afterend', %(DIARY)s);
+  var diary=document.getElementById('wf-diary');
+  var btn=document.createElement('button');
+  btn.id='wf-btn'; btn.type='button'; btn.setAttribute('aria-label','전장 일지 열기');
+  btn.innerHTML='<img src="img/float_down_a.gif" alt="">';
+  document.body.appendChild(btn);
+  var top0=0, open=false;
+  function place(){   // 원 자리 = 배너 아래 끝(문서 기준) - 반지름, 화면 오른쪽 끝
+    var r=fig.getBoundingClientRect();
+    top0=r.bottom+window.scrollY-D/2;
+    btn.style.top=top0+'px';
+    btn.style.left=(Math.min(r.right,document.documentElement.clientWidth)-GUT-D)+'px';
+    check();
+  }
+  function check(){   // 한눈에 보기 카드 윗선이 원 아래 끝까지 올라오면 숨김(그 아래 내내)
+    if(open){ btn.classList.add('wf-hide'); return; }
+    var hide = ov && ov.getBoundingClientRect().top < top0+D;
+    btn.classList.toggle('wf-hide', !!hide);
+  }
+  function toTop(cb){
+    if(window.scrollY<2){ cb(); return; }
+    window.scrollTo({top:0,behavior:'smooth'});
+    var t=setInterval(function(){ if(window.scrollY<2){ clearInterval(t); cb(); } },30);
+  }
+  btn.addEventListener('click', function(){
+    open=true; check();
+    toTop(function(){
+      var h=fig.offsetHeight;
+      fig.style.height=h+'px'; fig.offsetHeight;
+      fig.classList.add('wf-up'); fig.style.height='0px'; fig.style.marginBottom='0px';
+      diary.style.height=diary.scrollHeight+'px'; diary.setAttribute('aria-hidden','false');
+      setTimeout(function(){ diary.style.height='auto'; },520);
+    });
+  });
+  document.getElementById('wf-close').addEventListener('click', function(){
+    toTop(function(){
+      diary.style.height=diary.scrollHeight+'px'; diary.offsetHeight;
+      diary.style.height='0px'; diary.setAttribute('aria-hidden','true');
+      var img=fig.querySelector('img');
+      fig.style.height=img.offsetHeight+'px'; fig.style.marginBottom='';
+      fig.classList.remove('wf-up');
+      setTimeout(function(){ fig.style.height=''; open=false; place(); },520);
+    });
+  });
+  window.addEventListener('scroll', check, {passive:true});
+  window.addEventListener('resize', function(){ if(!open) place(); });
+  window.addEventListener('load', place);
+  place();
+  var q=new URLSearchParams(location.search);   // 확인용: ?y=스크롤 · ?open=1 누른 뒤 · ?close=1 닫은 뒤
+  if(q.get('y')) setTimeout(function(){ window.scrollTo(0,+q.get('y')); check(); },300);
+  if(q.get('open')) setTimeout(function(){ btn.click(); if(q.get('close')) setTimeout(function(){ document.getElementById('wf-close').click(); },900); },300);
+})();
+</script>
+"""
+
+
+def main():
+    sys.stdout.reconfigure(encoding="utf-8")
+    if not os.path.exists(SRC):
+        subprocess.run([sys.executable, os.path.join(EXP, "market-commentary", "mock_story.py")], check=True)
+    h = open(SRC, encoding="utf-8").read()
+    h = h.replace("story-mock/", "../../market-commentary/output/story-mock/")   # 시황 목업의 그림 = 그 폴더 것 그대로
+    import json
+    js = JS % {"D": D, "GUT": GUT, "DIARY": json.dumps(diary_html(), ensure_ascii=False)}
+    h = h.replace("</head>", CSS + "</head>", 1).replace("</body>", js + "</body>", 1)
+    h = h.replace("<title>", "<title>[떠 있는 일지 원] ", 1)
+    os.makedirs(os.path.dirname(OUT), exist_ok=True)
+    open(OUT, "w", encoding="utf-8").write(h)
+    print(OUT)
+
+
+if __name__ == "__main__":
+    main()
