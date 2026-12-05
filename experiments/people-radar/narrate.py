@@ -15,6 +15,7 @@ import config
 sys.path.insert(0, os.path.join(config.BASE_DIR, ".."))
 import fact_check
 import hedge_check  # noqa: E402
+import number_style  # noqa: E402
 from llm_chain import LLMPool, usage_line  # noqa: E402
 
 HEAD_MAX = 48
@@ -57,6 +58,7 @@ path: 입력에 "channel"(경로 이름) 과 "assets"(연결 자산) 가 있는 
 "direction" 은 이 신호에 붙는 긍정 · 부정 · 중립 라벨이다 — headline 이 이 라벨과 반대로 읽히면 안 된다 (2026-11-11 사용자: 라벨 부정인데 "사이버트럭 주문 급증").
   positive 면 좋은 쪽 사실, negative 면 나쁜 쪽 사실을 headline 에. neutral 이면 엇갈리는 두 사실을 함께 (예: "머스크, 사이버트럭 주문 적체 속 생산 종료").
 종목은 회사 이름을 한국어로 쓰고 티커는 괄호 (예: 테슬라(TSLA)). 사람 이름은 한국어 표기.
+- 수를 세는 말은 아라비아 숫자 + 단위로 쓴다: `3번` · `2곳` · `5개` · `3가지` · `2명` · `3개월` · `3거래일` · `2번째`. `세 번` · `두 곳` · `석 달` · `사흘` · `셋` · `둘째` 같은 한글 수사와 `3회` 는 쓰지 않는다(`한 번` · `한 달` · `둘 다` 는 그대로).
 
 INPUT:
 """
@@ -130,6 +132,7 @@ def _validate(v, src, min_ratio=0.7):
             if hw1 or hw2:
                 print(f"[narrate] 말투 바로잡음 {it['id']}: {', '.join(hw1 + hw2)}")
             h, d = (h2 if len(h2) <= HEAD_MAX + 5 else h), d2
+        h, d = number_style.fix(h)[0], number_style.fix(d)[0]   # 수를 세는 말 = 숫자 + 단위 (숫자 검사 뒤)
         if why:
             bad.append((it["id"], why))
             continue

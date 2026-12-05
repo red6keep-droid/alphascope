@@ -447,7 +447,7 @@ def bsi_state(s):
 
 
 def card_industry_mood(s):
-    """이 업종 경기는 좋아지고 있나? — 한국은행 기업경기조사(BSI) 업황 실적. 답 = 석 달 전보다 3p 넘게 오르면 좋아지는 중, 내리면 나빠지는 중."""
+    """이 업종 경기는 좋아지고 있나? — 한국은행 기업경기조사(BSI) 업황 실적. 답 = 3개월 전보다 3p 넘게 오르면 좋아지는 중, 내리면 나빠지는 중."""
     b = s.get("bsi")
     if not b or not b.get("rows"):
         return ""
@@ -458,8 +458,8 @@ def card_industry_mood(s):
     v0 = f"{f0['v']:.0f}"
     mix = U.biz_mix_note(s["sym"], 0)
     tip = _dk.with_src("한국은행이 매달 기업에 경기가 좋은지 나쁜지 물어 만든 지수(BSI). 100보다 낮으면 나쁘다고 답한 회사가 더 많다는 뜻\n"
-                       "· 좋아지는 중 · 나빠지는 중 : 한 달씩 오르내림이 잦아 석 달 전과 견줘 3p 넘게 바뀔 때", "한국은행 ECOS 기업경기조사")
-    lines = [(f"{b['industry_name']} 회사들이 느끼는 {f0['name']} 경기(BSI)는 {_mo_txt(f0['month'])} {_dk.josa(v0, '로')} 전달보다 {_sgn(f0['chg'], 0)}p, 석 달 전보다 {_sgn(d3, 0)}p, "
+                       "· 좋아지는 중 · 나빠지는 중 : 한 달씩 오르내림이 잦아 3개월 전과 견줘 3p 넘게 바뀔 때", "한국은행 ECOS 기업경기조사")
+    lines = [(f"{b['industry_name']} 회사들이 느끼는 {f0['name']} 경기(BSI)는 {_mo_txt(f0['month'])} {_dk.josa(v0, '로')} 전달보다 {_sgn(f0['chg'], 0)}p, 3개월 전보다 {_sgn(d3, 0)}p, "
               f"2009년 이후 아래에서 {f0['pct_all']:.0f}% 지점입니다."   # 합니다체 · 최근 한 달 먼저 — 판정은 석 달 전 기준 그대로(한 달은 1년에 5번 되돌림, doc/검증/업계카드-판정-기간.md)
               + (R.small_note(mix.strip()) if mix else ""), "plain")]   # 늘 같은 안내(100 의 뜻 · 판정 기준)는 툴팁으로 — 카드에는 이 종목에만 붙는 안내만
     lines += _yoy_chart(f"{f0['name']} 경기(BSI), 올해와 작년 같은 달", _yoy_groups(ser, "month", _mo, n=12), lambda v: f"{v:.0f}")   # `업황 BSI` → `업황 경기(BSI)` (P66) · 선 그래프 12개월 (P161)
@@ -1805,7 +1805,7 @@ def sec_funds(m):
     if not fm:
         return ""
     names = (("credit_loan", "신용융자 잔고", "빚내서 산 주식 — 많을수록 급락 때 반대매매 압력"),
-             ("margin_unpaid", "위탁매매 미수금", "결제 못 한 외상 — 이틀 뒤 반대매매 대상"),
+             ("margin_unpaid", "위탁매매 미수금", "결제 못 한 외상 — 2거래일 뒤 반대매매 대상"),
              ("deposits", "투자자 예탁금", "증권 계좌에 대기 중인 돈"))
     rows = ""
     for i, (k, n, note) in enumerate(names):

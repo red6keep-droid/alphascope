@@ -192,7 +192,7 @@ def _flow(fc, days, ctx):
         big = med and abs(v) >= med * FLOW_MULT
         if not (big or streak >= FLOW_STREAK):
             continue
-        tail = f" ({['', '', '이틀', '사흘', '나흘', '닷새'][streak] if streak <= 5 else f'{streak}거래일'}째)" if streak >= 2 else ""
+        tail = f" ({streak}거래일째)" if streak >= 2 else ""
         out.append({"t": f"외국인 {name} {_eok(v)} {'순매수' if v > 0 else '순매도'}{tail}" + (" · 평소보다 많음" if big else ""),
                     "dir": "positive" if v > 0 else "negative", "day": d, "lv": 1 if kind != "stock" else 1, "kind": "수급", "src": "한국거래소"})
     return out

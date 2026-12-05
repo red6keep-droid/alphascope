@@ -677,7 +677,7 @@ def news_section():
     except Exception as e:  # noqa: BLE001
         print(f"[kr-report] 뉴스 못 읽음 (목업은 자리만): {str(e)[:120]}")
     # 독자 화면에 내부 안내(`뉴스 자리 — 발행 때 …`)가 나가던 것 → 독자 말 한 줄
-    return facts + _dk.section(head, _dk.muted("최근 나흘 동안 실을 Newfact 가 없습니다."), tab=TAB_NEWS)
+    return facts + _dk.section(head, _dk.muted("최근 4일 동안 실을 Newfact 가 없습니다."), tab=TAB_NEWS)
 
 
 SORT_BTN = R.SORT_BTN
@@ -1481,7 +1481,7 @@ def money_card(m):
         lines.append(("row", "같은 기간 코스피", f"{ks[-1][1]:,.0f}", f"비교 대상 · {_mo(tm)} 말 {tk:,.0f}보다 {_s((ks[-1][1] / tk - 1) * 100, 1)}"))
     rule = mn["rule"]
     tip = ("주식시장에 들어와 있는 돈이 늘고 있는지 줄고 있는지, 몇 달 흐름으로 봅니다\n"
-           f"· 나누는 법 : 대기 자금이 12개월 고점보다 {rule['drop_pct']:.0f}% 넘게 줄었나, 외국인이 {rule['streak']}개월 이상 이어서 순매도했나, 빚투가 고점보다 {rule['drop_pct']:.0f}% 넘게 줄었나. 셋 중 둘 이상이면 빠져나가는 중\n"
+           f"· 나누는 법 : 대기 자금이 12개월 고점보다 {rule['drop_pct']:.0f}% 넘게 줄었나, 외국인이 {rule['streak']}개월 이상 이어서 순매도했나, 빚투가 고점보다 {rule['drop_pct']:.0f}% 넘게 줄었나. 3가지 중 2가지 이상이면 빠져나가는 중\n"
            "· 거래대금은 산 금액과 판 금액이 같아 돈이 빠졌는지를 말하지 않습니다. 활기로 같이 보여 줍니다\n"
            "· 지금 상태를 말하며, 앞으로의 주가를 말하지 않습니다")
     st = mn["state"]
@@ -1878,7 +1878,7 @@ def mood_card(r):
            f"· 오늘 {regime} : 코스피가 {where}, 200일 평균보다 {'위' if c[-1] >= ma else '아래'}\n"
            f"· 나누는 법 : 고점에서 {pb:.0f}% 안이면 상승 추세, {pb:.0f}~{cr:.0f}% 아래면 단기 조정, {cr:.0f}% 넘게 빠지거나 200일 평균 아래면 조정장")
     if ms:
-        tip += "\n· 흔한 범위 : 1997년부터 거래일 셋 중 둘이 있던 고점 −20% 안쪽, 그 아래로 사흘 이어서 마감하면 큰 하락"
+        tip += "\n· 흔한 범위 : 1997년부터 거래일 3일 중 2일이 있던 고점 −20% 안쪽, 그 아래로 3거래일 이어서 마감하면 큰 하락"
     return MS.marks(C.question_card("한국 증시 분위기는?", regime, theme, ink, lines, tip=_dk.with_src(tip, "Yahoo Finance")))
 
 

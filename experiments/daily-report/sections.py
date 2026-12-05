@@ -64,7 +64,7 @@ def normal_card(a, opened=True, parts=False):
     elif len(outs) == len(keys) and len(keys) > 1:
         state = "모두 평소 밖"
     elif len(outs) == 3:
-        state = "세 개 지수 평소 밖"
+        state = "지수 3개 평소 밖"
     elif len(outs) == 2:
         state = " · ".join(INDEX_SHORT[k] for k in outs) + " 평소 밖"   # 한 줄
     else:

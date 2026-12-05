@@ -727,7 +727,7 @@ def cash_rows(rows, cq):
     out = []
     for k, nm, note in (("inv_cf", "투자 활동 현금", "설비 · 회사 인수 · 증권 사고팔기 합 · +는 들어옴, −는 나감"),
                         ("fin_cf", "재무 활동 현금", "빚 · 증자 · 자사주 · 배당 합 · +는 들어옴, −는 나감"),
-                        ("net_cf", "현금 순변동", "영업 · 투자 · 재무를 다 더한 석 달 현금 증감")):
+                        ("net_cf", "현금 순변동", "영업 · 투자 · 재무를 다 더한 3개월 현금 증감")):
         if r.get(k) is not None:
             out.append(("row", nm, RP._bil(r[k]), note))
     return out

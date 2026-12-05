@@ -13,6 +13,7 @@ import sys
 import config
 import render_report as rr
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
+import number_style  # noqa: E402
 from llm_chain import LLMPool, usage_line  # noqa: E402  — 모든 리포트 공용 LLM 사슬 (experiments/llm_chain.py, 2026-10-14)
 import fact_check  # noqa: E402  — 서술 숫자 · 방향 검사 (2026-10-14, Groq 가 +18.4% 를 "18.4% 감소" 로 쓴 뒤)
 
@@ -66,7 +67,7 @@ def validate(narrative, source=None):
         problems = fact_check.check(out, source)
         if problems:
             raise ValueError("숫자 검사 — " + " / ".join(problems))
-    return {"today": out}
+    return {"today": [number_style.fix(s)[0] for s in out]}   # 수를 세는 말 = 숫자 + 단위 (숫자 검사 뒤에 — 바꾼 `2번` 이 원문 대조에 걸리지 않게)
 
 
 def narrate(analysis_path=None, output_path=None):

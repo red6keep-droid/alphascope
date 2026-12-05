@@ -186,7 +186,7 @@ def summary_card(qcard, sm=None, faces=None):
         if len(iss) > 1:
             first += f" 다음은 {' · '.join(t['name'] for t in iss[1:])} 순입니다." if not ties else f" {' · '.join(t['name'] for t in ties)}도 비슷하게 많이 나왔습니다."
         lines = [(first, "plain")] + [("row", t["name"], _dir_val(t["dirs"]), " · ".join(t["who"])) for t in iss]
-        lines.append((f"오늘 인물 {sm.get('n_people', 0)}명 · 발언 {sm.get('n', 0)}건 기준, 두 명 이상이 말한 이슈만", "note"))
+        lines.append((f"오늘 인물 {sm.get('n_people', 0)}명 · 발언 {sm.get('n', 0)}건 기준, 2명 이상이 말한 이슈만", "note"))
         out.append(qcard("인물들이 많이 말한 이슈는?", state, theme, ink, lines))   # 닫힌 채로 — 데일리 인물 발언 탭 카드 모두 닫힘
     # ② 의견이 갈린 이슈 — 같은 이슈 · 같은 종목을 두고 다른 사람이 긍정 · 부정. 회색 (갈림 = 방향 없음)
     sp = sm.get("split") or []

@@ -14,6 +14,7 @@ import config
 
 sys.path.insert(0, os.path.join(config.BASE_DIR, ".."))
 import fact_check  # noqa: E402
+import number_style  # noqa: E402
 from llm_chain import LLMPool, usage_line  # noqa: E402
 
 DETAIL_MAX = 140
@@ -30,6 +31,7 @@ detail: 묶음마다 한 문장, 합니다체, 140자 이내. **무슨 일이 �
         시장 전망 · 투자 판단 · "~할 것" 예측 · 매수 · 매도 권유를 쓰지 말 것. 방송의 주장은 "방송은 ~로 봤습니다" 처럼 방송의 것으로 둔다.
         "~고 말했습니다" · "~고 보도했습니다" 같은 인용 꼬리를 반복하지 말 것.
 종목은 회사 이름을 한국어로 쓰고 티커는 괄호 (예: 엔비디아(NVDA)). 사람 이름은 한국어 표기.
+- 수를 세는 말은 아라비아 숫자 + 단위로 쓴다: `3번` · `2곳` · `5개` · `3가지` · `2명` · `3개월` · `3거래일` · `2번째`. `세 번` · `두 곳` · `석 달` · `사흘` · `셋` · `둘째` 같은 한글 수사와 `3회` 는 쓰지 않는다(`한 번` · `한 달` · `둘 다` 는 그대로).
 
 INPUT:
 """
@@ -51,7 +53,7 @@ def _ok(text, limit, source):
         return None
     if fact_check.check([t], source):   # 문제 목록 — 비어 있으면 통과 (2026-10-22 두 번째 CI: 반환값을 잘못 봐서 5/5 를 버렸다)
         return None
-    return t
+    return number_style.fix(t)[0]   # 수를 세는 말 = 숫자 + 단위
 
 
 def narrate(media_path=None, out_path=None):

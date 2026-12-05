@@ -217,7 +217,7 @@ def body_insider(t, a, day, guide):
         st4 = "느는 종목이 더 많음" if sh["rising"] > sh["falling"] else "주는 종목이 더 많음" if sh["falling"] > sh["rising"] else "반반"
         k4 = "negative" if sh["rising"] > sh["falling"] else "positive" if sh["falling"] > sh["rising"] else "neutral"
         lines = [("row", "공매도 비율이 늘어난 종목", f"{sh['rising']}/{sh['n']}", "직전 집계 대비"), ("row", "줄어든 종목", f"{sh['falling']}/{sh['n']}", "")]
-        cards += R._state_card("하락에 거는 돈은?", st4, k4, KIND_COLOR[k4], lines, "", tip=dk.with_src("FINRA 공매도 잔고(월 2회)의 유통주식 대비 비율이 직전 집계보다 늘었는지", "FINRA · Yahoo Finance"), fold=True)
+        cards += R._state_card("하락에 거는 돈은?", st4, k4, KIND_COLOR[k4], lines, "", tip=dk.with_src("FINRA 공매도 잔고(한 달에 2번)의 유통주식 대비 비율이 직전 집계보다 늘었는지", "FINRA · Yahoo Finance"), fold=True)
     out += _cards(cards)
     # 누가 샀나 · 팔았나 — 한 그래프, 회사마다 순매수 금액(매수 − 계획 외 매도): 위 빨강 · 아래 파랑, 백만 달러
     net = {}
@@ -236,7 +236,7 @@ def body_insider(t, a, day, guide):
 def reading_guide(t):
     """읽는 법 — 머리 카드 제목 옆 ? 툴팁."""
     items = {
-        "ai": ["세 갈래 : 반도체(만드는 쪽) · 데이터 센터(짓고 쓰는 쪽 — 클라우드 사업자 · 데이터센터 리츠) · 전력 설비(전기 · 냉각 · 네트워크). 세 쪽이 같이 가면 AI 투자 자체로 돈이 오는 것",
+        "ai": ["3갈래 : 반도체(만드는 쪽) · 데이터 센터(짓고 쓰는 쪽 — 클라우드 사업자 · 데이터센터 리츠) · 전력 설비(전기 · 냉각 · 네트워크). 3쪽이 같이 가면 AI 투자 자체로 돈이 오는 것",
                f"유입 · 유출 : 갈래 바스켓(동일가중)의 {T.FLOW_DAYS}거래일 수익률 − S&P 500. ±{T.FLOW_PP:.0f}%p 가 기준",
                "사실 기록이다 — 오를지 내릴지를 말하지 않는다. 상태가 바뀐 뒤 어땠는지는 30건이 쌓인 뒤 기록으로"],
         "fed": ["2년물 국채 금리 ≈ 시장이 보는 앞으로 2년의 기준금리 평균. 기준금리보다 낮으면 인하를, 높으면 인상 · 동결 장기화를 보는 것",

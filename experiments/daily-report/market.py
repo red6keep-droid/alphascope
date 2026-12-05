@@ -183,7 +183,7 @@ def sector_card(a):
     w = dk.bar_widths([b[0] for b in bars], [b[3] for b in bars])
     rows = [dk.bar_row(n, f, c, v, w, sb, first=(i == 0)) for i, (n, f, c, v, sb) in enumerate(bars)]
     names = lambda rs: " · ".join(r["theme"] for r in rs)  # noqa: E731
-    lines = [(first, "plain"), (f"오늘 앞선 세 업종은 {names(ranked[:3])}, 뒤처진 세 업종은 {names(ranked[-3:][::-1])}입니다.", "plain"),
+    lines = [(first, "plain"), (f"오늘 앞선 3개 업종은 {names(ranked[:3])}, 뒤처진 3개 업종은 {names(ranked[-3:][::-1])}입니다.", "plain"),
              (_rows_fold(rows, 1, f"업종 {len(ranked) - 1}개 더 보기", _dir(max(ranked, key=lambda r: abs(r["ret_1d"]))["ret_1d"])[0]), "html")]
     big = max(ranked, key=lambda r: abs(r["ret_1d"]))   # 답 = 가장 크게 움직인 업종 (한국 리포트 `어느 테마가 움직였나?` 와 같은 기준) · 카드 색 = 그 방향
     theme, ink = _dir(big["ret_1d"])
@@ -819,7 +819,7 @@ def mood_card(a, prev):
             "미국 시장 전체(S&P 500)가 오르는 흐름인지, 쉬어 가는지, 흔들리는지 — 오늘 · 최근 몇 주 · 큰 흐름 순서로\n"
             f"· 나누는 법 : 고점에서 {abs(m['pullback']):.0f}% 안이면 상승 추세, {abs(m['pullback']):.0f}~{abs(m['correction']):.0f}% 아래면 단기 조정, "
             f"{abs(m['correction']):.0f}% 넘게 빠지거나 200일 평균 아래면 조정장, 변동성 지수 {m['vix_high']:.0f} 이상이면 불안 국면\n"
-            "· 큰 흐름 : 1990년부터 거래일 셋 중 둘이 있던 고점 −10% 안이 흔한 범위, 그 아래로 사흘 이어서 마감하면 큰 하락", SRC_PRICE)))
+            "· 큰 흐름 : 1990년부터 거래일 3일 중 2일이 있던 고점 −10% 안이 흔한 범위, 그 아래로 3거래일 이어서 마감하면 큰 하락", SRC_PRICE)))
     if m.get("low_1y") is not None and m.get("high_1y", 0) > m["low_1y"]:   # 1년 범위 막대 + 200일 평균 눈금 (: 종목 페이지 `가격 범위 (1년)` 막대 · 목표가 막대 눈금처럼)
         lo, hi = m["low_1y"], m["high_1y"]
         at = lambda v: (v - lo) / (hi - lo) * 100  # noqa: E731
@@ -844,5 +844,5 @@ def mood_card(a, prev):
            f"· 오늘 {m['regime']} : S&P 500이 {where}, 200일 평균보다 {'위' if m['above_ma200'] else '아래'}\n"
            f"· 나누는 법 : 고점에서 {pb:.0f}% 안이면 상승 추세, {pb:.0f}~{cr:.0f}% 아래면 단기 조정, {cr:.0f}% 넘게 빠지거나 200일 평균 아래면 조정장, 변동성 지수 {m['vix_high']:.0f} 이상이면 불안 국면")
     if ms:
-        tip += f"\n· 흔한 범위 : 1990년부터 거래일 셋 중 둘이 있던 고점 −10% 안쪽, 그 아래로 사흘 이어서 마감하면 큰 하락"
+        tip += f"\n· 흔한 범위 : 1990년부터 거래일 3일 중 2일이 있던 고점 −10% 안쪽, 그 아래로 3거래일 이어서 마감하면 큰 하락"
     return MS.marks(C.question_card("미국 증시 분위기는?", m["regime"], theme, ink, lines, tip=dk.with_src(tip, SRC_PRICE)))

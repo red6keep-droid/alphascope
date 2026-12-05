@@ -138,7 +138,7 @@ def balance_card(name, rows, money_note="회사가 금융감독원 전자공시(
         lines.append(("row", nm, _won(r[k]), note))
     if r.get("src"):
         lines.append((R.src_line(money_note, r["src"], f'DART {r.get("form") or "분기보고서"}'), "html"))
-    tip = ("분기 말 하루의 잔액(재무상태표)이다. 위 카드들의 석 달 동안 움직인 돈과 다르다.\n"
+    tip = ("분기 말 하루의 잔액(재무상태표)이다. 위 카드들의 3개월 동안 움직인 돈과 다르다.\n"
            "· 부채비율 : 갚아야 할 돈 전부(부채)를 주주 몫(자본)으로 나눈 것. 업종마다 보통 수준이 다르다\n"
            "· 바로 쓸 수 있는 돈 · 빌린 돈 : 현금 · 단기 예금 · 단기 투자와, 이자를 내고 빌린 차입금 · 사채. 리스 부채는 넣지 않았다\n"
            "· 재고 · 받을 돈 : 매출보다 빨리 늘면 덜 팔리거나 돈 받기가 늦어진 것일 수 있다. 그래프에 분기 매출을 함께 그렸다\n"
@@ -210,7 +210,7 @@ def backlog_card(name, biz, rows):
     chg = (bl / prev_bl - 1) * 100
     state, theme, col = ("늘고 있음", "positive", R.UP) if chg > 3 else ("줄고 있음", "negative", R.DOWN) if chg < -3 else ("그대로", "neutral", "#111")
     yrs = bl / rev4[end] if rev4.get(end) else None
-    first = (f"{R._fd(end)} 기준 {name}의 수주잔고(받아 놓고 아직 만들지 않은 일감)는 {_won(bl)}으로, 석 달 전보다 "
+    first = (f"{R._fd(end)} 기준 {name}의 수주잔고(받아 놓고 아직 만들지 않은 일감)는 {_won(bl)}으로, 3개월 전보다 "
              + (f"{abs(chg):.0f}% {'늘었다' if chg > 0 else '줄었다'}." if round(chg) else "거의 그대로다."))
     if yrs:
         first += f" 최근 4분기 매출로 나누면 약 {yrs:.1f}년치 일감이다."
@@ -223,7 +223,7 @@ def backlog_card(name, biz, rows):
     lines = [(first, "plain")]
     if chart:
         lines.append((f'{_dk.CHART_TITLE_M}분기 말 수주잔고 · 최근 4분기 매출 ({unit})</span>{chart}', "html"))
-    lines.append(("row", "수주잔고", _won(bl), f"{R._fd(end)} 기준 · 석 달 전 {_won(prev_bl)}"))
+    lines.append(("row", "수주잔고", _won(bl), f"{R._fd(end)} 기준 · 3개월 전 {_won(prev_bl)}"))
     if yrs:
         lines.append(("row", "몇 년치 일감", f"약 {yrs:.1f}년", "수주잔고 ÷ 최근 4분기 매출"))
     items = [it for it in (biz[-1].get("backlog") or {}).get("items") or [] if it.get("v")]
@@ -233,5 +233,5 @@ def backlog_card(name, biz, rows):
     R.add_small_note(lines, "회사가 분기보고서 `매출 및 수주상황`에 적은 수주잔고입니다.")
     tip = ("수주잔고 : 계약은 했지만 아직 만들어 넘기지 않은 일의 남은 금액. 배 · 무기 · 발전 설비처럼 몇 년에 걸쳐 만드는 회사는 이 값이 앞으로의 매출이 된다.\n"
            "· 몇 년치 일감 : 수주잔고를 최근 4분기 매출로 나눈 것. 지금 속도로 만들면 몇 년 걸릴 일이 쌓였는지\n"
-           "· 늘고 있음 · 줄고 있음 : 석 달 전보다 3% 넘게 늘거나 줄면")
+           "· 늘고 있음 · 줄고 있음 : 3개월 전보다 3% 넘게 늘거나 줄면")
     return R._state_card("일감은 얼마나 쌓였나?", state, theme, col, lines, "", tip=_dk.with_src(tip, "금융감독원 전자공시(OpenDART) 분기보고서"), fold=True)

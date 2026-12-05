@@ -1310,9 +1310,6 @@ def _day_label(prev, day):
     return "어제" if (b - a).days == 1 else f"{a.month}월 {a.day}일"
 
 
-STREAK_WORD = {2: "이틀째", 3: "사흘째", 4: "나흘째", 5: "닷새째"}
-
-
 def opinions_summary(name, cells, close, ps, broker, news_ops, items, money, closes=None, span=PICK_SPAN, broker_days=None, change=None):
     """의견 탭 맨 위 요약 문단 — 지난 기록일과 달라진 것부터 (2026-11-27, 옛 P295 ~ P299 = 전문가 · 방송 · 신호의 수준을 차례로).
 
@@ -1382,7 +1379,7 @@ def opinions_summary(name, cells, close, ps, broker, news_ops, items, money, clo
                 if v != sg:
                     break
                 n += 1
-            streak = STREAK_WORD.get(n) or (f"{n}일째" if n > 5 else "")
+            streak = f"{n}일째" if n >= 2 else ""   # 연속 = 숫자 + 일째 (이틀째 X)
             s_stem = f"{brand_mark(19)} 신호는 {streak + ' ' if streak else ''}{word[sg]}이"
     # 달라진 것 먼저 — 목표가 문장, 방송 · 신호는 같은 쪽(달라짐 · 그대로)끼리 한 문장
     sents = []
@@ -2486,7 +2483,7 @@ def bollinger_lines(bb):
     if bb.get("days", 0) > 1:
         lines.append(("row", "연속", f"{bb['days']}일째", f"{zone} 범위에 머문 날"))
     if st and base:
-        lines.append(("row", f"{_span_label(bb.get('stats'))} 같은 날", f"{st['n']}회", f"{zone} 범위에 처음 도달한 날"))
+        lines.append(("row", f"{_span_label(bb.get('stats'))} 같은 날", f"{st['n']}번", f"{zone} 범위에 처음 도달한 날"))
         lines.append(("row", "20일 뒤 오른 비율", f"{st['up20']}%", f"일반적인 날 {base['up20']}%"))
         lines.append(("row", "60일 뒤 오른 비율", f"{st['up60']}%", f"일반적인 날 {base['up60']}% · 예측 아님"))
     return lines
@@ -2497,7 +2494,7 @@ OVERHEAT_TIP_NAME = {"rsi80": "오르는 힘 {v:.0f}점", "ma200_40": "200일 �
 
 def overheat_rule(oh):
     names = ", ".join(OVERHEAT_TIP_NAME[k].format(v=oh["values"].get(k) or 0) for k in oh["active"])
-    return (f"최근 너무 빨리 올랐는지 세 가지로 본다. 2주 오르는 힘 {config.OVERHEAT_RSI:.0f}점 이상, 200일 평균보다 {config.OVERHEAT_MA200_PCT:.0f}% 넘게 위, "
+    return (f"최근 너무 빨리 올랐는지 3가지로 본다. 2주 오르는 힘 {config.OVERHEAT_RSI:.0f}점 이상, 200일 평균보다 {config.OVERHEAT_MA200_PCT:.0f}% 넘게 위, "
             f"한 달에 {config.OVERHEAT_RET20_PCT:.0f}% 넘게 상승\n"
             f"· 오늘 {len(oh['active'])}개 해당 : {names}")
 
@@ -2523,7 +2520,7 @@ def overheat_lines(oh):
         lines.append(("row", name, (f"{v:+.1f}{unit}" if unit else f"{v:.1f}"), f"기준 {rule} · {note}"))
         st = stats.get(k) or {}
         if st and base:
-            lines.append(("row", f"{_span_label(stats)} 같은 날", f"{st['n']}회", "이 조건에 처음 들어간 날"))
+            lines.append(("row", f"{_span_label(stats)} 같은 날", f"{st['n']}번", "이 조건에 처음 들어간 날"))
             lines.append(("row", "20일 뒤 오른 비율", f"{st['up20']}%", f"일반적인 날 {base['up20']}%"))
             lines.append(("row", "60일 뒤 오른 비율", f"{st['up60']}%", f"일반적인 날 {base['up60']}% · 예측 아님"))
     return lines
@@ -2916,7 +2913,7 @@ def _status_value(c, st):
 
 # 묶음 설명 — 카드 아래 ⓘ 한 줄 (디자인-가이드라인 3-4, 2026-10-11). 뜻만 적고 평가하지 않는다
 GROUP_NOTE = {   # 제목 있는 안내 (_guide) — 짧으면 한 줄, 길면 글머리표
-    "options": ("옵션", [("뜻", "옵션 시장이 가격에 담은 기대치"), ("수집", "미국 장 마감 후 1회 스냅샷")]),
+    "options": ("옵션", [("뜻", "옵션 시장이 가격에 담은 기대치"), ("수집", "미국 장 마감 뒤 하루 1번 받음")]),
     "estimates": ("예상 실적", [("값", "애널리스트 예상치의 평균"), ("7일 변화", "예상치가 일주일 사이 움직인 폭")]),
     "flows": ("수급", [("ETF 발행주식수", "자금 유입·유출 (yfinance)"), ("공매도 잔고", "격주 집계"),
                       ("장외 공매도 비율", "FINRA에 보고된 장외 거래만, 거래소 체결 제외 · 당일 파일이 늦으면 다음 실행에 채움")]),
@@ -3303,7 +3300,7 @@ def _pp(v, d=0):
 
 def card_revenue(c):
     p = c.get("peers_last")
-    first = f"최근 분기({_fd(c['end'])}까지 석 달) 매출은 {_ok(c['rev'])}로 1년 전보다 {abs(c['yoy']):.0f}% {'늘었다' if c['yoy'] >= 0 else '줄었다'}."
+    first = f"최근 분기({_fd(c['end'])}까지 3개월) 매출은 {_ok(c['rev'])}로 1년 전보다 {abs(c['yoy']):.0f}% {'늘었다' if c['yoy'] >= 0 else '줄었다'}."
     if p is not None:
         first += f" 같은 때 기술주 15개는 보통 {_sgn(p, 0)}%였다."
     if c.get("beat") is not None and c.get("guide_next"):
@@ -3315,7 +3312,7 @@ def card_revenue(c):
     if p is not None:
         lines.append(("row", "기술주 15개와 차이", _pp(c["yoy"] - p), "같은 달력 분기 중앙값과 비교"))
     if c.get("qoq") is not None:
-        lines.append(("row", "직전 분기 대비", f"{_sgn(c['qoq'])}%", "석 달 전 분기보다"))
+        lines.append(("row", "직전 분기 대비", f"{_sgn(c['qoq'])}%", "3개월 전 분기보다"))
     if c.get("dc_yoy") is not None:
         lines.append(("row", "데이터센터 매출 (1년 전 대비)", f"{_sgn(c['dc_yoy'], 0)}%", "매출의 대부분을 차지하는 사업"))
     if c.get("beat") is not None:
@@ -3324,7 +3321,7 @@ def card_revenue(c):
         lines.append(("row", "다음 분기 회사 전망", _ok(c["guide_next"]), f"이번 분기보다 {_sgn((c['guide_next'] / c['rev'] - 1) * 100, 0)}%"))
     if c.get("margin") is not None:
         lines.append(("row", "총이익률", f"{c['margin']:.1f}%", "매출에서 만드는 데 든 돈을 뺀 몫"))
-    tip = ("회사가 물건 · 서비스를 팔아 들어온 돈(매출)이 1년 전 같은 석 달보다 늘었는지\n"
+    tip = ("회사가 물건 · 서비스를 팔아 들어온 돈(매출)이 1년 전 같은 3개월보다 늘었는지\n"
            f"· 최근 분기 {_sgn(c['yoy'], 0)}% : " + (f"기술주 15개 보통 {_sgn(p, 0)}%보다 {abs(c['yoy'] - p):.0f}%p {'앞섰다' if c['yoy'] >= p else '뒤처졌다'}" if p is not None else "비교 묶음 값 없음") + "\n"
            "· 나누는 법 : 1년 전보다 5% 넘게 늘면 늘고 있음, 5% 넘게 줄면 줄고 있음, 그 사이는 비슷함")   # 회계 분기 메모는 뺐다 (batch 7 g)
     return lines, _dk.with_src(tip, "SEC EDGAR")   # 매출 = 회사 공시 (2026-10-20 툴팁 출처)
@@ -3397,7 +3394,7 @@ def card_short(c):
              ("row", "잔고 변화 (한 달)", f"{_sgn(c['chg'])}%", "10% 넘게 늘면 늘어나는 중")]
     if c.get("peers_pct") is not None:
         lines.append(("row", "기술주 15개 보통", f"{c['peers_pct']:.2f}%", "같은 집계일 중앙값"))
-    lines.append(("row", "집계 기준일", lab(c.get("asof")), "한 달에 두 번 집계, 약 2주 늦게 나온다"))
+    lines.append(("row", "집계 기준일", lab(c.get("asof")), "한 달에 2번 집계, 약 2주 늦게 나온다"))
     return lines, ""   # 툴팁 없음 — 첫 문장이 공매도 뜻을, 근거 줄이 나누는 법 · `약 2주 늦게` 를 말한다
 
 

@@ -449,7 +449,7 @@ def fx_card(sym, bars_all, us_bars):
               f"{name}의 실제 1년 수익률은 {_p(me)}입니다.", "plain"),
              ("row", f"{E.BY_SYM[twin][2].replace(' 지수', '')} (미국 {twin}, 달러)", _p(us), "최근 1년"),
              ("row", "원/달러 환율", _p(fx), "원화 값이 오르면 −"),
-             ("row", "원화로 바꾸면", _p(won), "두 줄을 곱한 값"),
+             ("row", "원화로 바꾸면", _p(won), "위 2줄을 곱한 값"),
              ("row", f"{name} (이 ETF)", _p(me), "실제, 분배금 제외"),
              ("환율을 막아 둔 상품(이름 끝 `(H)`)은 이 차이가 거의 없습니다", "note")]
     return C.question_card(f"미국 {twin}와 수익률이 왜 다른가?", f"환율 {_p(fx)}", "neutral", "#111", lines)

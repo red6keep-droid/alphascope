@@ -177,7 +177,7 @@ _RE_X = _re.compile(r"(\d+(?:\.\d+)?)\s*배")
 def wordify(text, L=3.0):
     """독자 문장에 남은 수치를 말로 — 'n번 중 m번' → 비율 말, 수치 괄호는 지움, 남은 %·%p 는 세기 말. 날짜(11.18) · 이름은 그대로. HTML 이 아닌 글에만."""
     t = _RE_NN.sub(lambda m: "과거 기록에서 " + share_word(int(m.group(2)), int(m.group(1))).replace("이었습니다", ""), text or "")   # 옛 `기록상` (P523)
-    for a_, b_ in (("60거래일", "석 달"), ("40거래일", "두 달"), ("20거래일", "한 달"), ("10거래일", "2주"), ("5거래일", "일주일")):
+    for a_, b_ in (("60거래일", "3개월"), ("40거래일", "2개월"), ("20거래일", "한 달"), ("10거래일", "2주"), ("5거래일", "일주일")):
         t = t.replace(a_, b_)
     t = _re.sub(r"(\d+(?:\.\d+)?)\s*%로", lambda m: prob_word(float(m.group(1))), t)                                  # '87%로 봤다' → '거의 확실하게 봤다'
     t = _re.sub(r"(시장 예상[^·\d]*?)\s*(\d+(?:\.\d+)?)\s*%", lambda m: f"{m.group(1)} {prob_word(float(m.group(2)))}", t)   # '시장 예상 82%' → '시장 예상 대체로'
@@ -492,7 +492,7 @@ def judge(fc, days, rel, cond=None, vix=None):
                 log.append(_entry(day, "watch", "지켜보는 중", 0, f"{move_text(fc, r)}. {SHOCK[s]} 뒤 아직 어느 쪽으로도 기울지 않았습니다.{ahead}", r))
         if fc.get("end_day") and day >= fc["end_day"] and not result:
             result = {"word": RESULT["neither"], "crossed": None, "day": day}
-            log[-1] = _entry(day, "neither", RESULT["neither"], 0, f'정해 둔 기간({"두 달" if fc.get("window", 60) <= 40 else "석 달"} 가까이) 안에 기준을 넘지 않았습니다. {move_text(fc, r)}. 제자리입니다.', r)
+            log[-1] = _entry(day, "neither", RESULT["neither"], 0, f'정해 둔 기간({"2개월" if fc.get("window", 60) <= 40 else "3개월"} 가까이) 안에 기준을 넘지 않았습니다. {move_text(fc, r)}. 제자리입니다.', r)
             break
     if fc["kind"] == "after":   # 틀 R 타임라인 숫자 = 충격 날 종가부터 (: 조정 조짐인데 ▲ — 기준일(충격 전날)부터 재면 반납 중에도 ▲ 로 보였다)
         for e in log:
@@ -1374,7 +1374,7 @@ def _history_card(fc):
             rows.append((wordify(r[0], L), wordify(r[1], L), ""))
         else:
             k, m, rng = r
-            rows.append((f"{k.replace('5거래일', '일주일').replace('20거래일', '한 달').replace('60거래일', '석 달')} 올랐다", f'10번 중 {round(m / h["n"] * 10)}번', ""))   # 숫자로 통일
+            rows.append((f"{k.replace('5거래일', '일주일').replace('20거래일', '한 달').replace('60거래일', '3개월')} 올랐다", f'10번 중 {round(m / h["n"] * 10)}번', ""))   # 숫자로 통일
     for when, name, val in h.get("alike", []):   # 가장 비슷했던 때 셋 — 이름 + 그 뒤 한 달의 말
         try:
             v = float(str(val).replace("−", "-").replace("%p", "").replace("%", ""))
@@ -1406,7 +1406,7 @@ def _odds_history(fc):
             f'그 뒤 20거래일 안에 {"오른 폭의 절반을 되돌렸는지" if up else "내린 폭의 절반을 되찾았는지"} 셌습니다.')
     rows = [(back, f"{n}번 중 {m}번", ""), (back.replace("되찾음", "되찾지 못함").replace("되돌림", "되돌리지 않음"), f"{n}번 중 {n - m}번", "")]
     even = not odds_meaningful(m, n) and not odds_meaningful(n - m, n)
-    note = ("두 쪽 횟수가 비슷해 기록만으로는 어느 쪽이 될지 가르기 어렵습니다. " if even else "") + "기록은 눈금일 뿐 이번이 그대로 되풀이된다는 뜻은 아닙니다."
+    note = ("양쪽 횟수가 비슷해 기록만으로는 어느 쪽이 될지 가르기 어렵습니다. " if even else "") + "기록은 눈금일 뿐 이번이 그대로 되풀이된다는 뜻은 아닙니다."
     return _plain_sec("과거 기록에서 비슷한 때는?", lead, rows, note, icon="clock")
 
 
@@ -1552,7 +1552,7 @@ def _event_chart(reg):
     sox = {r[0][:5]: r[3] for r in rows}
     c1 = qc.question_card("선거 전후 반도체는?", f"11.05 {sox['11.05']}%", "negative", dk.DOWN, [
         ("SENT1", "plain"), (f'<span data-end-chart="1" style="display:block;margin:0 0 -{END_PULL}px;">{chart}</span>', "html")], fold=True, opened=False)
-    return c1.replace("SENT1", num_html("선거 결과가 나온 다음 날(11.05) 반도체는 하루 -12.25% 빠져 1994년 이후 두 번째로 큰 하락이었습니다. "
+    return c1.replace("SENT1", num_html("선거 결과가 나온 다음 날(11.05) 반도체는 하루 -12.25% 빠져 1994년 이후 2번째로 큰 하락이었습니다. "
                                         "선거 전인 10.30 에도 이미 -7.2% 빠졌습니다."))
 
 
@@ -2210,11 +2210,11 @@ def _reversal_card(fc):
         m = _re.match(r"^(\d{2}\.\d{2})\s+(.*)$", ev)
         day, name = (m.group(1), m.group(2)) if m else ("", ev)
         if key == "reversal_of":
-            text = f'{day} {name}로 같은 사건이 뒤집혀 {n}회차로 적었습니다. 앞 회차 ‘{title_o}’ 는 판정대로 두고, 성적표에서는 두 회차를 한 건으로 셉니다.'.strip()
-            ans, link_name = f"{n}회차", f"{n - 1}회차 전망"
+            text = f'{day} {name}로 같은 사건이 뒤집혀 {n}번째 전망으로 적었습니다. 앞 전망 ‘{title_o}’ 는 판정대로 두고, 성적표에서는 두 전망을 한 건으로 셉니다.'.strip()
+            ans, link_name = f"{n}번째", f"{n - 1}번째 전망"
         else:
-            text = f'{day} {name}로 같은 사건이 뒤집혀 {n}회차 ‘{title_o}’ 로 이어 적었습니다. 이 전망은 판정대로 두고, 성적표에서는 두 회차를 한 건으로 셉니다.'.strip()
-            ans, link_name = f"{n}회차로 이어짐", f"{n}회차 전망"
+            text = f'{day} {name}로 같은 사건이 뒤집혀 {n}번째 전망 ‘{title_o}’ 로 이어 적었습니다. 이 전망은 판정대로 두고, 성적표에서는 두 전망을 한 건으로 셉니다.'.strip()
+            ans, link_name = f"{n}번째로 이어짐", f"{n}번째 전망"
         lines = [(text, "plain")] + ([_link_btn(f"{link_name} : {title_o}", slug)] if slug else [])   # 날짜 줄 삭제(제목 앞 날짜) · 링크 = 긴 버튼 (P444)
         head = f"{day} {name}".strip()   # 제목 앞 날짜 (P444)
         html = qc.end_fix(qc.question_card(head, ans, "neutral", "#111", lines, fold=True, opened=False))

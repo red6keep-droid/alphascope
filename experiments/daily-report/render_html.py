@@ -361,11 +361,11 @@ def regime_rule(regime):
         hi = max(comps, key=lambda c: c[1] / c[2])
         lo = min(comps, key=lambda c: c[1] / c[2])
         if hi[1] / hi[2] == lo[1] / lo[2]:
-            now = f"\n· 오늘 {int(regime['score'])}점 : 다섯 항목이 고르게 {hi[1] / hi[2] * 100:.0f}% 수준"
+            now = f"\n· 오늘 {int(regime['score'])}점 : 5개 항목이 고르게 {hi[1] / hi[2] * 100:.0f}% 수준"
         else:
             now = (f"\n· 오늘 {int(regime['score'])}점 : 가장 탄탄한 항목은 {hi[0]}({int(hi[2])}점 중 {int(hi[1])}점), "
                    f"가장 약한 항목은 {lo[0]}({int(lo[2])}점 중 {int(lo[1])}점)")
-    return ("추세 · 시장 폭 · 변동성 · 금리 환경 · 위험 선호 다섯 항목의 점수를 더한 것" + now +
+    return ("추세 · 시장 폭 · 변동성 · 금리 환경 · 위험 선호 5개 항목의 점수를 더한 것" + now +
             "\n· 점수 매기는 법 : 지수가 평균 가격선 위에 있을수록, 상승 비율이 높을수록, VIX가 낮을수록, 금리가 내릴수록, "
             "성장주 · 소형주처럼 위험한 자산이 강할수록 점수가 오른다"
             "\n· 참고 : 정해 둔 규칙으로 계산한 값이라, 앞으로 오를지를 맞힌다는 뜻은 아니다"
@@ -682,10 +682,10 @@ def _story_item(g, built, reaction, known, compact=False):
 
 def news_tip():
     """구획 제목 `뉴스` 옆 읽는 법 ?."""
-    return ("주요 뉴스 = 우리 데이터로 매긴 점수 순 5건입니다. AI 가 고르지 않습니다.\n· 다룬 방송 수 = 두 곳 이상이면 한 곳마다 2점\n· 관련 자산의 그날 움직임 = 1% 마다 1점 (4점까지)\n"
+    return ("주요 뉴스 = 우리 데이터로 매긴 점수 순 5건입니다. AI 가 고르지 않습니다.\n· 다룬 방송 수 = 2곳 이상이면 1곳마다 2점\n· 관련 자산의 그날 움직임 = 1% 마다 1점 (4점까지)\n"
             "· 예상 밖 표시 = 2점\n· 시장에 좋거나 나쁜 방향이 있는 뉴스 = 1점\n· 최근 12시간 안 = 1점\n"
             "분야 칩을 누르면 그 분야 뉴스가 최신 순으로 나옵니다. 같은 사건을 다룬 기사 · 방송은 한 줄로 묶고 몇 곳이 다뤘는지(n곳) 적습니다.\n"
-            "줄을 누르면 요약이 뜹니다. 요약이 두 줄이 안 되는 뉴스는 싣지 않습니다. N = 지난 글 뒤에 새로 나온 뉴스.")
+            "줄을 누르면 요약이 뜹니다. 요약이 2줄이 안 되는 뉴스는 싣지 않습니다. N = 지난 글 뒤에 새로 나온 뉴스.")
 
 
 def sec_news(input_data, report, analysis):
@@ -776,7 +776,7 @@ def _overall_text(overall, items):
     if overall == "🔴":
         return f"경계 {len(warn)}개 ({' · '.join(warn)})", "경계가 하나라도 있으면 종합은 경계입니다"
     if overall == "🟡":
-        return f"주의 {len(caution)}개 ({' · '.join(caution)})", "주의가 둘 이상이라 종합은 주의입니다"
+        return f"주의 {len(caution)}개 ({' · '.join(caution)})", "주의가 2개 이상이라 종합은 주의입니다"
     if caution:
         return f"주의 {len(caution)}개 ({' · '.join(caution)}), 나머지는 정상", "주의가 하나뿐이라 종합은 정상입니다"
     return f"{len(items)}개 항목이 모두 정상입니다", "지금 켜진 위험 신호가 없습니다"

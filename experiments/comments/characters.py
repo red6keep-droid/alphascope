@@ -336,11 +336,13 @@ def copied(text, c):
 def write(card, x, log, today_texts):
     """AI 1회(+ 걸리면 까닭을 붙여 1회) → 검사. 돌려줌 = (글 dict | None, 까닭 목록, 모델)."""
     from llm_chain import LLMPool
+    import number_style
     c = x["char"]
     mine = [y["text"] for y in log if y.get("char") == c["id"] and y.get("ok")]
     base = CC.prompt(card, c, x["label"], x["material"], mine[-card["similarity"]["recent_posts_in_prompt"]:])
     if x.get("must"):
         base += f"\n\n이 댓글은 종목 댓글 칸에 달립니다. 종목 이름 `{x['must'][0]}` 을 한 번은 부르세요."
+    base += "\n\n" + number_style.RULE_KO
     if today_texts:
         base += "\n\n[오늘 다른 단골들이 이미 쓴 댓글 — 같은 소재 · 같은 농담은 피하고 다른 얘기를 하세요]\n" + "\n".join(f"- {t}" for t in today_texts[-6:])
     pool = LLMPool(CHAIN, label=f"characters-{c['id']}")
@@ -371,6 +373,7 @@ def write(card, x, log, today_texts):
                 why.append(f"종목 이름 `{nm}` 이 없음")
         if copied(text, c):
             why.append("말투 예시 문장을 그대로 씀 — 분위기만 참고하세요")
+        title, text = number_style.fix(title)[0], number_style.fix(text)[0]   # 수를 세는 말 = 숫자 + 단위 (검사 뒤 — 숫자 개수 검사에 걸리지 않게)
         post = {"title": title, "text": text, "tries": attempt + 1}
         if not why:
             break

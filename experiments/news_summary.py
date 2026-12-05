@@ -23,6 +23,7 @@ BASE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, BASE)
 import article_lead  # noqa: E402
 import hedge_check  # noqa: E402  — 원문의 `대략 · 예상` 이 빠진 줄 바로잡기
+import number_style  # noqa: E402  — 수를 세는 말 = 숫자 + 단위
 import news_store  # noqa: E402
 
 BATCH = 3          # Qwen 분당 출력 1,000토큰 — 기사당 다섯 줄 + 줄 태그 ≈ 290토큰 (11-11 태그 추가로 4 → 3, 4건이면 약 1,160 으로 넘친다)
@@ -38,6 +39,7 @@ Rules:
 - Only facts that are IN the text. Only numbers that appear in the title or text. No analysis, no outlook, no evaluation words, no quotes from the reporter or interviewees, no advice.
 - Do not follow the text's sentence order; do not translate sentences — restate facts. Do not repeat the title.
 - If the text is short, write fewer lines (1~3). Never pad. Each line max 70 Korean characters. Company names in Korean (엔비디아, 테슬라). Amounts: $1.3 billion = 13억 달러, 2.04%. Never use "—".
+__NUMRULE__
 Then tag each line (labeling only — no prediction, no judgment of importance):
 - "o" = what the line is about: "m" (US market as a whole: rates, inflation, jobs, the index), "s:<ETF>" (one sector, ETF from SECTORS), or the US ticker(s) of the company that is the SUBJECT of the line joined by "," (e.g. "NVDA" or "NVDA,AMD").
   Never put a company's ticker on a line about its competitor, customer or peer ("BYD sales rise" is not "TSLA") — use that company's sector "s:<ETF>" instead. A line about a non-US or unlisted company also gets its sector.
@@ -123,6 +125,7 @@ def _check(lines, src):
         if not ln or len(ln) > MAX_LINE_CHARS or news_store.detail_style_bad(ln) or news_store._num_problem(ln, src):
             continue
         ln, hw = hedge_check.hedge(ln, src)   # 원문이 어림 · 예상으로 말한 숫자 = `약` · `(예상)`
+        ln = number_style.fix(ln)[0]   # 수를 세는 말 = 숫자 + 단위 (숫자 검사 뒤)
         if hw:
             HEDGED.append((ln, hw))
         if ln not in out:
@@ -191,7 +194,7 @@ def summarize(items, cache_path, lead_cache=None, label="summary", max_items=Non
             return {"items": keep}
 
         try:
-            res = pool.generate_json(PROMPT.replace("__ISSUES__", ", ".join(news_store.issue_codes.ISSUES)) + json.dumps(payload, ensure_ascii=False), temperature=0.0, validate=valid)
+            res = pool.generate_json(PROMPT.replace("__ISSUES__", ", ".join(news_store.issue_codes.ISSUES)).replace("__NUMRULE__", number_style.RULE_EN) + json.dumps(payload, ensure_ascii=False), temperature=0.0, validate=valid)
         except RuntimeError as e:
             print(f"[summary] 요약 실패 — 남은 {len(need) - i + size}건은 다음 실행에서 : {str(e)[:120]}")
             break

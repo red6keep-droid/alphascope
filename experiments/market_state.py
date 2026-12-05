@@ -2,7 +2,7 @@
 
 화면이 답하는 질문 하나 = 지금 이 하락은 흔한 일인가, 큰 일인가. 선별표(무엇을 싣고 무엇을 빼나) = 비공개 doc/기획/거시-흐름-지도.md 0-7.
   답(고점 대비 %) · 한 문단 · 2년 그래프 · 흔한 범위면 `큰 하락까지 남은 폭` · 큰 하락이면 `지난 큰 하락과 견준 깊이` · `지난 비슷한 하락의 회복`.
-기준선 = 시장마다 `거래일 셋 중 둘이 그 안에 있는 선`(LINE) — S&P 500 고점 −10% · 코스피 −20%. 선을 사흘 이어서 넘어야 범위를 바꾼다.
+기준선 = 시장마다 `거래일 3일 중 2일이 그 안에 있는 선`(LINE) — S&P 500 고점 −10% · 코스피 −20%. 선을 3거래일 이어서 넘어야 범위를 바꾼다.
 
 자료 = 야후 일봉 전체 기간(실행마다 다시 받음 — 다시 모을 수 있는 자료라 보관하지 않는다). 마지막 날은 리포트가 쓰는 그날 종가로 덮어쓴다.
 AI 0 · Blogger 쓰기 0. 받지 못하면 카드만 빠진다(리포트는 그대로).
@@ -36,7 +36,7 @@ SYM = {"us": "^GSPC", "kr": "^KS11"}
 NM = {"us": "S&P 500", "kr": "코스피"}
 SINCE = {"us": "1990", "kr": "1997"}   # 비교 대상 = 이 해부터의 전체 거래일 (헌법 제1조 6항)
 LINE = {"us": 0.10, "kr": 0.20}   # 큰 하락으로 보는 선 — 거래일 셋 중 둘이 그 안에 있는 선(S&P 500 10% 안 = 65% · 코스피 20% 안 = 63%)
-CONFIRM = 3   # 선을 사흘 이어서 넘어야 범위를 바꾼다
+CONFIRM = 3   # 선을 3거래일 이어서 넘어야 범위를 바꾼다
 ASIA = {"^N225": "일본", "^HSI": "홍콩", "000001.SS": "중국", "^TWII": "대만"}   # 한국 문단 끝 한 문장 — 아시아가 같이 빠지나
 SCROLL_PX = 720   # 2년 일별 그래프 그림 폭 — 폰에서 넘겨 보기
 VAL_W = 84   # 근거 줄 값 칸 고정 폭
@@ -188,7 +188,7 @@ def _months(a, b):
 
 
 def _share_word(x):
-    return "셋 중 둘" if 0.6 <= x < 0.72 else "넷 중 셋" if 0.72 <= x < 0.8 else "절반" if 0.45 <= x < 0.55 else f"{x * 100:.0f}%"
+    return "3일 중 2일" if 0.6 <= x < 0.72 else "4일 중 3일" if 0.72 <= x < 0.8 else "절반" if 0.45 <= x < 0.55 else f"{x * 100:.0f}%"
 
 
 def sentences(m):
@@ -224,7 +224,7 @@ def chart(m):
 def rows(m):
     if not m["big"]:
         need = m["line"] / m["c"].iloc[-1] - 1
-        return [("row", "큰 하락까지 남은 폭", pct(need), f"{m['line']:,.0f} 아래로 사흘 마감하면 {NB0}큰 하락{NB1}")]
+        return [("row", "큰 하락까지 남은 폭", pct(need), f"{m['line']:,.0f} 아래로 3거래일 마감하면 {NB0}큰 하락{NB1}")]
     out = []
     deeper = sorted({t.year for d, t, _ in m["recs"] if d < m["mdd"]})
     out.append(("row", "지난 큰 하락과 견준 깊이", "가장 깊음" if m["rank"] == 1 else f"{m['n_runs']}번 중{BR}{m['rank']}번째",
@@ -242,7 +242,7 @@ def card(m):
     lines = [(sentences(m), "plain"), (chart(m), "html")] + rows(m)
     lines.append((f'<span style="display:block;font-size:13px;line-height:19px;color:{dk.NOTE};">비교 대상은 {SINCE[mk]}년부터의 전체 거래일({m["n_days"]:,}일)입니다.</span>', "html"))
     tip = ("지금 하락이 흔한 범위인지 큰 하락인지를, 고점에서 얼마나 내려왔는지로 봅니다\n"
-           f"· 큰 하락 : 고점보다 {L} 넘게 아래로 사흘 이어서 마감\n"
+           f"· 큰 하락 : 고점보다 {L} 넘게 아래로 3거래일 이어서 마감\n"
            "· 기간 : 몇 달에 걸친 큰 흐름이고, 하루 · 한 주 오르내림은 다루지 않습니다")
     col = dk.DOWN if m["big"] else "#111"
     ans = (f'<span style="display:inline-block;text-align:right;">'
