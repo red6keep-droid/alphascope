@@ -50,7 +50,8 @@ H2_ICON = {
     "올해 2번의 급등은 60거래일 뒤 모두 더 낮았다": ("pulse", 30),
     "암호를 바꾸는 회사가 득을 보고 비트코인 회사가 잃는다": ("scale", 30),
 }
-RC.CHARS.setdefault("상승이-양자", "column_quantum")   # 그림 자산 대장 `칼럼 홈 카드 컷`
+RC.CHARS.setdefault("상승이-양자", "column_quantum")
+RC.CHARS.setdefault("하락이-양자", "column_quantum_no")   # 그림 자산 대장 `칼럼 홈 카드 컷`
 
 
 # 그래프 = 공용 함수만(가이드라인 9절): 시간 순서 선 = dk.trend_card, 세로 막대 = daily-report cards.chart_card.
