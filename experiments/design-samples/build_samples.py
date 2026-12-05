@@ -21,7 +21,7 @@ OUT = os.path.join(HERE, "output", "mock_icons_labels.html")
 
 # 기본형 그림 — 어디에 쓰나 (이름은 design_kit.ICON_GLYPHS 키)
 SOFT_USES = [
-    ("calendar", "증시 전망 팝업 `단기` · `중기` · 검색 `실적 발표일`"),
+    ("calendar", "증시 전망 팝업 `단기` · `중기` · 검색 `실적 발표일` · 칼럼 소제목"),
     ("news", "증시 전망 팝업 `뉴스 기사` · 검색 `최근 소식`"),
     ("pulse", "검색 `오늘 주가`"),
     ("trend", "검색 `기간별 등락`"),
@@ -34,7 +34,8 @@ SOFT_USES = [
     ("pie", "검색 `시가총액`"),
     ("clock", "(예비) 시각 · 경과"),
     ("person", "(예비) 인물"),
-    ("scale", "(예비) 전망"),
+    ("gift", "(예비) 선물 · 연말"),
+    ("scale", "Newfact 칼럼 소제목 `기대는 높지 않다`"),
 ]
 # 수혜 테마 그림 — Hot Issue `수혜주는?` 테마 이름 앞. 이름 = mock_issue_watch.THEME_ICON
 THEME_USES = [("t_air", "항공"), ("t_travel", "여행 · 크루즈"), ("t_chem", "화학"), ("t_build", "중동 재건 · 건설"), ("t_defense", "방산"),
@@ -92,7 +93,7 @@ def main():
     body = (sec("아이콘 · 기본형", "회색 면 원 22(#E5E7EB) 안 진회색 선 그림(#4B5563, 원의 0.55 · 선 1.6). 소제목 · 구획 제목 앞. 색을 쓰지 않는다 — 뜻이 아니라 칸 구분.", soft + soft_demo)
             + sec("아이콘 · 기본형 — 수혜 테마", "Hot Issue `수혜주는?` 테마 이름(16 굵게) 앞, 글자와 6. 같은 기본형 회색 원 22 · 그림 12. 오른쪽 = 3배 확대(그림 확인용).",
                   "".join(row(dk.soft_icon(k), k, f'{u} <span style="display:inline-block;vertical-align:middle;margin-left:8px;">{dk.soft_icon(k, 66)}</span>') for k, u in THEME_USES))
-            + sec("아이콘 · 기본형 — 업종", "시황 해설 `업종과 주요 종목` 업종 줄 앞(종목 로고와 같은 35 · 이름과 11). 같은 기본형 회색 원 · 그림 = 원의 0.55. 국제 업종 분류 11개 (dk.SECTOR_ICON, 2026-11-19 사용자). 오른쪽 = 66 확대.",
+            + sec("아이콘 · 기본형 — 업종", "시황 해설 `업종과 주요 종목` 업종 줄 앞(종목 로고와 같은 35 · 이름과 11). 같은 기본형 회색 원 · 그림 = 원의 0.55. 국제 업종 분류 11개 (dk.SECTOR_ICON). 오른쪽 = 66 확대.",
                   "".join(row(dk.soft_icon(k, 35), k, f'{u} <span style="display:inline-block;vertical-align:middle;margin-left:8px;">{dk.soft_icon(k, 66)}</span>') for u, k in dk.SECTOR_ICON.items()))
             + sec("아이콘 · 강조형", "색 면 네모(24 · 모서리 6, 목록 줄 18 · 모서리 4~5) 안 흰 선 그림(크기의 2/3). 강조 카드 · 질문 줄 · 홈 카드 제목 앞, 글자와 8. 색 = 그 기능 하나의 색.", solid)
             + sec("안내 아이콘", "글과 같은 색의 외곽선 원. 면 없음.", guide)

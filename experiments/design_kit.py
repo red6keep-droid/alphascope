@@ -2621,7 +2621,7 @@ ICON_GLYPHS = {
     "bars": '<path d="M2.5 13.5h11M4.5 11V8M8 11V5M11.5 11V3"/>',
     "volume": '<path d="M3 13V10M6 13V7M9 13V9M12 13V5"/>',
     "target": '<circle cx="8" cy="8" r="5.5"/><circle cx="8" cy="8" r="2.5"/>',
-    "gauge": '<path d="M2.8 11.5a5.2 5.2 0 1 1 10.4 0"/><path d="M8 11.5l2.6-3"/>',
+    "gauge": '<path d="M2.5 10.7a5.5 5.5 0 1 1 11 0"/><path d="M8 10.7l2-2.3"/>',   # 12-05 위로 1 — 반원이 원 아래로 치우쳤다(위아래 가운데 = 8)
     "range": '<path d="M5 3v10M3 5l2-2 2 2M11 13V3M9 11l2 2 2-2"/>',
     "pie": '<circle cx="8" cy="8" r="5.5"/><path d="M8 2.5V8h5.5"/>',
     "building": '<path d="M3.5 14V3h6v11M9.5 7h3v7M2 14h12M5.5 5.5h2M5.5 8h2M5.5 10.5h2"/>',
@@ -2655,6 +2655,8 @@ ICON_GLYPHS.update({
     "s_util": '<path d="M9 1.8 3.8 9h4l-1 5.2L12.2 7h-4z"/>',   # 유틸리티 = 번개(전기)
     "s_material": '<path d="M8 2 13.5 5v6L8 14 2.5 11V5z"/><path d="M2.5 5 8 8l5.5-3M8 8v6"/>',   # 소재 = 상자(원자재)
 })
+# 칼럼 소제목 그림 (2026-12-05) — 있는 그림에 없는 것만 새로
+ICON_GLYPHS["gift"] = '<rect x="2.5" y="5.5" width="11" height="7" rx="1"/><path d="M1.5 5.5h13M8 5.5v7"/><path d="M8 5.5C6.5 3 3.5 3 4 4.7 4.3 5.5 8 5.5 8 5.5zM8 5.5c1.5-2.5 4.5-2.5 4-.8-.3.8-4 .8-4 .8z"/>'   # 선물 상자(위아래 가운데 = 8)
 SECTOR_ICON = {"기술": "t_chip", "금융": "s_fin", "헬스케어": "s_health", "부동산": "s_estate", "커뮤니케이션": "s_comm",
                "필수소비재": "s_staples", "경기소비재": "t_shop", "유틸리티": "s_util", "소재": "s_material", "산업재": "t_tool", "에너지": "t_oil"}   # 이름은 띄어쓰기 없이 찾는다 (`경기 소비재` = `경기소비재`)
 

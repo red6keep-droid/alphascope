@@ -381,7 +381,7 @@
     earnDate: '<rect x="2.5" y="3.5" width="11" height="10" rx="1.5"/><path d="M2.5 7h11M5.5 2v3M10.5 2v3"/>',
     earnings: '<path d="M2.5 13.5h11M4.5 11V8M8 11V5M11.5 11V3"/>',
     valuation: '<circle cx="8" cy="8" r="5.5"/><circle cx="8" cy="8" r="2.5"/>',
-    tech: '<path d="M2.8 11.5a5.2 5.2 0 1 1 10.4 0"/><path d="M8 11.5l2.6-3"/>',
+    tech: '<path d="M2.5 10.7a5.5 5.5 0 1 1 11 0"/><path d="M8 10.7l2-2.3"/>',
     company: '<path d="M3.5 14V3h6v11M9.5 7h3v7M2 14h12M5.5 5.5h2M5.5 8h2M5.5 10.5h2"/>',
     news: '<path d="M3 3h8v10H4a1 1 0 0 1-1-1V3z"/><path d="M11 6h2v6a1 1 0 0 1-1 1"/><path d="M5 6h4M5 9h4"/>'
   };
