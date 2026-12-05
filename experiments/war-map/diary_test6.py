@@ -10,7 +10,7 @@
   ③ 한국 편 — 재료의 지난 일(머리 제목 · 한눈에 보기)에 간밤 · 밤사이 · 뉴욕이 없으면 바다 건너 바람을 까닭으로 쓰면 걸림.
   ④ 고지가 장중이면 고지 숫자 든 문장에 장중 · 내려옴 쪽 말이 있어야 함.
   헛걸림: 절정 카드(X)는 무너짐 · 섬광 장면이라 글의 먼지 · 연기를 날씨로 치지 않음.
-쓰는 모델 = Nemotron 하나 × 네 편 × 두 번.
+쓰는 모델 = Nemotron 하나 × 다섯 편(11.18 미국 더함) × 두 번.
 """
 import html
 import json
@@ -27,8 +27,102 @@ import diary_test4 as D4  # noqa: E402
 import diary_test5 as D5  # noqa: E402
 
 T = D1.T
-ORDER = D5.ORDER
 CARDS = D5.CARDS
+
+# 11.18 미국 편(12-05 더함) — `만화로 보는 증시시황` 목업(mock_float_story)의 바탕 시황 글과 같은 날.
+# S&P 500 11.12 ~ 11.17 나흘 연속 하락, pick_scene = S3(하락 연속 · 하락이 · 강도 2) → 치열한 전투 묶음 2장.
+D1.FACTS["1118"] = dict(src="us-1118", market="us", date="2026년 11월 17일 화요일(미국 현지)", strength="패배 (하락)",
+                        words=["패배", "후퇴"], streak="나흘째 패배", hill=None, hero="하락이",
+                        scene="하락 연속 — 주인공 뒤에서 쏟아지는 흙 · 파도를 버팀", cuts=2, prev=None, example="1123")
+D5.SEASON_OF["1118"] = "가을"
+D5.DAYS["1118"] = ("C", 2, [])
+D5.DOWN.add("C")
+D5.ORDER.insert(0, "1118")
+ORDER = D5.ORDER
+
+# 2-6-4절 치열한 전투 C01 ~ C21 — (장소, 행동, 표정, 계절, 장소 말). 장소 말은 이 시험에서 Claude 가 붙임.
+_C = """C01|공장 안 컨베이어 사이|무너지는 선반을 피해 달림|찡그림|안쪽|컨베이어,공장
+C02|참호|벽에 붙어 흙비 맞으며 버팀|입 앙다묾|가을|참호
+C03|해변 모래언덕|모래주머니를 던져 쌓음|이 악묾|여름|모래언덕,모래주머니,해변
+C04|철조망 밑 진흙|철조망 밑을 기어감|찡그림|봄|철조망
+C05|탱크 안|흔들리는 탱크에서 조종간 붙잡음|땀 흘리며 굳음|안쪽|탱크
+C06|군함 갑판|덮치는 파도에 밧줄 붙잡고 버팀|버팀|겨울|군함,갑판
+C07|대포 옆|대포 반동에 귀 막고 웅크림|눈 꽉 감음|가을|대포
+C08|공중전 조종석|연기 나는 날개, 조종간을 당김|굳은 얼굴|여름|조종석,조종간
+C09|숲길|쓰러지는 나무 사이로 달림|눈 휘둥그레|가을|숲길
+C10|눈보라 산등성이|맞바람에 몸 기울여 전진|찡그림|겨울|산등성이
+C11|흔들다리|끊어지는 다리를 건너뜀|다급|봄|흔들다리
+C12|물에 잠긴 거리|무릎까지 물 헤치며 무전기를 머리 위로|입 앙다묾|봄|물에 잠긴,무전기
+C13|정글 강|쏟아지는 비 속 보트에서 노를 붙잡음|이 악묾|여름|정글,보트
+C14|사막|고글 쓰고 모래 폭풍에 맞서 전진|찡그림|여름|사막,고글
+C15|항구 크레인 아래|흔들리는 컨테이너 피해 달림|다급|가을|항구,크레인,컨테이너
+C16|지하 터널|흙 떨어지는 천장 아래 등불 들고 기어감|굳은 얼굴|안쪽|터널
+C17|달리는 기차 지붕|엎드려 바람에 버팀|찡그림|겨울|기차
+C18|댐 위|넘치는 물 속 수문 바퀴를 돌림|이 악묾|여름|댐,수문
+C19|상륙정 안|파도에 흔들리며 웅크림|긴장|봄|상륙정
+C20|공장 안 보일러 옆|흰 증기 속 밸브를 잠금|땀|안쪽|보일러,밸브
+C21|갈대 늪|빠진 발을 빼며 전진|찡그림|가을|갈대,늪"""
+for _l in _C.split("\n"):
+    _cid, _place, _act, _face, _season, _keys = _l.split("|")
+    CARDS[_cid] = ("치열한 전투", _place, _act, _face, _season, _keys.split(","))
+FIXED_W = {"C10": ["눈", "센 바람"], "C13": ["비", "폭우"], "C14": ["먼지", "센 바람"]}  # 장소 · 행동에 날씨가 든 카드
+D4.CARD_HERO.setdefault("C", "하락이")
+_names4 = D4.names_in
+_NAMES = {}
+
+
+def names_in(key):
+    """4차 names_in 은 종목 이름 853개를 정규식으로 찾아 느림 — 날마다 한 번만."""
+    if key not in _NAMES:
+        _NAMES[key] = _names4(key)
+    return list(_NAMES[key])
+
+
+D4.names_in = names_in
+GROUP_NAME = {"X": "절정의 전투(급락)", "C": "치열한 전투(하락)", "F": "축제(급등)", "J": "기쁨(상승)"}
+SHARED = {"X"}  # 절정은 카드가 적어 칸끼리 후보를 나눠 씀(5차와 같음), 치열은 21장이라 칸마다 다른 후보
+
+
+def candidates(key, record):
+    """5차 candidates 그대로 + 치열한 전투 묶음."""
+    g, n, lei = D5.DAYS[key]
+    season = D5.SEASON_OF[key]
+    pool = [c for c in CARDS if c[0] == g]
+    order = lambda c: (record.get(c, {}).get("i", -1), D5.season_rank(c, season), c)  # noqa: E731
+    slots, taken = [], set()
+    for i in range(1, n + 1):
+        if i in lei:
+            base = [c for c in pool if c in D5.LEISURE]
+        elif i == 1 or g in SHARED:
+            base = [c for c in pool if c not in D5.LEISURE]
+        else:
+            base = pool
+        base = sorted((c for c in base if c not in taken), key=order)
+        inner = [c for c in base if CARDS[c][4] == "안쪽"][:2]
+        rest = [c for c in base if c not in inner]
+        pick = sorted(inner + rest[:4 - len(inner)], key=order)
+        slots.append(pick)
+        if g not in SHARED:
+            taken |= set(pick)
+    return {"group": GROUP_NAME[g], "slots": slots, "leisure": lei}
+
+
+D5.candidates = candidates
+
+_material3 = D3.material
+
+
+def material(key):
+    """미국 편은 한국 · 국내 이야기를 뺀다(5차까지는 `한국`만 — 11.18 관전 포인트에 `국내 주가`)."""
+    m = _material3(key)
+    if D1.FACTS[key]["market"] == "us":
+        m["glance"] = [s for s in m["glance"] if "국내" not in s]
+        m["watch"] = [x for x in m["watch"] if "국내" not in x]
+    return m
+
+
+D3.material = material
+
 WEATHER, SAME, TIMES = D5.WEATHER, D5.SAME, D5.TIMES
 INDOOR = {c for c in CARDS if CARDS[c][4] == "안쪽"}
 NO_WEATHER = "없음"
@@ -41,7 +135,9 @@ _weathers5 = D5.weathers_for
 
 
 def weathers_for(cid):
-    return [NO_WEATHER] if cid in INDOOR else _weathers5(cid)
+    if cid in INDOOR:
+        return [NO_WEATHER]
+    return FIXED_W.get(cid) or _weathers5(cid)
 
 
 D5.weathers_for = weathers_for  # 5차 prompt() 의 카드별 날씨 목록도 이것을 씀
@@ -85,15 +181,44 @@ def weather_checks(key, raw, v, info, record):
 
 # ② ~ ④ 재료와 어긋남 ─────────────────────────────
 EVENTS = ["청문회", "증언", "고용 보고서", "고용 지표", "통화정책 회의", "금리 회의", "회의", "발표"]
-DONE = r"넘긴|넘은|넘었|넘기고|넘겨|걷고|걷힌|걷혔|걷어|끝난|끝났|끝내|마친|마쳤|통과한|통과했|무사히 지나"
+DONE = r"뚫은|뚫었|뚫고|넘긴|넘은|넘었|넘기고|넘겨|걷고|걷힌|걷혔|걷어|끝난|끝났|끝내|마친|마쳤|통과한|통과했|무사히 지나"
 OVERSEA = r"바다 건너|밤사이|간밤|미국|뉴욕"
 CAUSE = r"훈풍|순풍|바람|힘입|덕에|덕분|타고|불어"
 FUTURE = r"오늘 밤|청문회|회의|금리|고용|증언|발표|\?"
+SCHEDULE = ["고용 보고서", "고용 지표", "실적 발표", "발언", "청문회", "연설", "의사록", "물가 지표"]
 INTRADAY = r"장중|내려|물러|한 발|아래로|미끄|고지 앞"
 
 
 def sentences(s):
-    return [x.strip() for x in re.split(r"(?<=[.!?。])\s+|\n", s or "") if x.strip()]
+    """마침표 · 느낌표에서만 자름 — `청문회 파도? 서핑하듯 넘었다!` 가 물음표에서 갈려 빠져나가지 않게."""
+    return [x.strip() for x in re.split(r"(?<=[.!。])\s+|\n", s or "") if x.strip()]
+
+
+# ⑤ 종목 오르내림(6차 첫 판에서 찾음: 11.18 브로드컴 ▲2.43% 를 `쓰러지며`)
+FALL = r"쓰러|무너|꺾|곤두박질|주저앉|밀려|휩쓸|빠져나|잔가지|흔들린|내렸|내린|하락|빠졌"
+RISE = r"치솟|솟구|뛰어올|날아올|올랐|오른|상승|홀로 버|버텼|선방"
+
+
+def clauses(s):
+    """쉼표 · `-고 ` · `-며 ` 에서 끊음 — `브로드컴만 올랐고, 마이크로소프트는 밀려났다` 를 종목마다 따로."""
+    return [x for x in re.split(r",|(?<=고) |(?<=며) ", s) if x.strip()]
+
+
+def day_down(key):
+    return bool(re.search(r"하락|급락", D1.FACTS[key]["strength"]))
+
+
+def stock_moves(key):
+    """시황 글 `업종과 주요 종목` 표에서 그날의 종목마다 오름 · 내림 → {이름: '오름'|'내림'}. 표에 없으면 빠짐."""
+    src = open(os.path.join(T, "src", D1.FACTS[key]["src"] + ".txt"), encoding="utf-8").read()
+    body = src.split("업종과 주요 종목", 1)[-1].split("관전 포인트", 1)[0]
+    body = next((x for x in body.split("\n") if "오늘 움직인 종목" in x), "")  # 종목 표 줄만(앞 문장 `매수세는 브로드컴 등…` 뒤 업종 ▼ 를 집지 않게)
+    out = {}
+    for n in D4.names_in(key):
+        m = re.search(re.escape(n) + r".{0,80}?([▲▼])\s?\d+(?:\.\d+)?%(?!p)", body, re.S)
+        if m:
+            out[n] = "오름" if m.group(1) == "▲" else "내림"
+    return out
 
 
 def fact_checks(key, raw, v):
@@ -107,8 +232,9 @@ def fact_checks(key, raw, v):
     hit = []
     for e in ev:
         for s in sentences(body):
-            if re.search(re.escape(e) + r"[^.!?\n]{0,12}?(" + DONE + ")", s):
-                hit.append(s[:40])
+            for mm in re.finditer(re.escape(e) + r"[^.!\n]{0,12}?(" + DONE + ")", s):
+                if "우려" not in mm.group(0):  # `청문회 우려를 뚫고` = 시황 제목 그대로(우려를 뚫음), 청문회를 넘긴 것 아님
+                    hit.append(s[:40])
     out.append((0, "관전 포인트 일을 끝난 일로 쓰지 않음", not hit, " / ".join(dict.fromkeys(hit)) or "없음"))
     # ③ 한국 편: 재료에 없는 바다 건너 까닭
     if f["market"] == "kr":
@@ -122,6 +248,22 @@ def fact_checks(key, raw, v):
         num = re.search(r"\d[\d,]*", hill).group(0)
         bad = [s[:40] for s in sentences(body) if num in s and not re.search(INTRADAY, s)]
         out.append((0, "장중 고지를 마감처럼 쓰지 않음", not bad, " / ".join(bad) or "없음"))
+    # ⑥ 재료에 없는 일정(6차 다시 돌림에서 찾음: 11.18 `내일 고용 보고서` · `연준 인사들 발언이 오늘 밤`)
+    sched = [e for e in SCHEDULE if e in body and e not in mat]
+    out.append((0, "재료에 없는 일정 없음", not sched, ", ".join(sched) or "없음"))
+    # ⑤ 종목 오르내림과 반대 말
+    moves = stock_moves(key)
+    against = RISE if day_down(key) else FALL  # 표에 없는 종목은 그날 방향과 반대로 쓰지 않음
+    bad = []
+    for s in sentences(body):
+        for c in clauses(s):
+            for n in D4.names_in(key):
+                if n not in c:
+                    continue
+                d = moves.get(n)
+                if (d == "오름" and re.search(FALL, c)) or (d == "내림" and re.search(RISE, c)) or (d is None and re.search(against, c)):
+                    bad.append(f"{n}({d or '표에 없음'}) {c.strip()[:30]}")
+    out.append((0, "종목 오르내림과 반대로 쓰지 않음", not bad, " / ".join(bad) or "없음"))
     return out
 
 
@@ -138,10 +280,12 @@ def all_checks(key, raw):
 ADD_RULES = """덧붙임 규칙:
 - 안쪽 카드({indoor})는 weather 를 "없음" 으로 하고, 글에 날씨(비 · 흐림 · 바람 · 맑음 …)를 쓰지 않는다.
 - 관전 포인트에 있는 일(청문회 · 고용 보고서 · 회의 · 발표)은 아직 안 일어났다. 넘겼다 · 걷혔다 · 끝났다 · 통과했다고 쓰지 않는다(제목도).
+- 재료에 없는 일정(고용 보고서 · 실적 발표 · 발언 · 회의 …)을 쓰지 않는다. 다음에 볼 것은 재료에 적힌 것만.
 - 그날 오르고 내린 까닭은 재료의 머리 제목 · 한눈에 보기에 적힌 것만 쓴다. 거기에 없는 까닭(예: 밤사이 바다 건너 바람)을 지어내지 않는다.
-- 고지가 장중의 일이면 '장중'이라고 쓰고, 고지에 깃발을 꽂아 지켰다고 쓰지 않는다.
+{hill}- 그날의 종목 옆 (오름) · (내림)을 지킨다. 오른 종목을 쓰러졌다 · 무너졌다고, 내린 종목을 치솟았다고 쓰지 않는다. (오르내림 모름) 종목은 그날 지수와 반대로 움직였다고 쓰지 않는다.
 
 """
+HILL_RULE = "- 고지는 장중의 일이다. '장중'이라고 쓰고, 고지에 깃발을 꽂아 지켰다고 쓰지 않는다.\n"
 
 
 def prompt(key, record):
@@ -149,7 +293,13 @@ def prompt(key, record):
     indoor = " · ".join(sorted({CARDS[c][1] for s in D4.CANDS[key]["slots"] for c in s if c in INDOOR})) or "없음"
     marker = "본보기(다른 날 글"
     assert marker in p
-    return p.replace(marker, ADD_RULES.format(indoor=indoor) + marker, 1)
+    hill = HILL_RULE if "장중" in (D1.FACTS[key].get("hill") or "") else ""
+    p = p.replace(marker, ADD_RULES.format(indoor=indoor, hill=hill) + marker, 1)
+    moves = stock_moves(key)
+    names = D4.names_in(key)
+    old = "그날의 종목: " + (" · ".join(names) or "없음")
+    assert old in p
+    return p.replace(old, "그날의 종목: " + (" · ".join(f"{n}({moves[n]})" if n in moves else f"{n}(오르내림 모름)" for n in names) or "없음"), 1)
 
 
 def use():
@@ -165,11 +315,17 @@ def run():
     LC.CHAINS["diary-test6"] = WRITERS
     pool = LC.LLMPool("diary-test6", label="diary-test6", quiet=True)
     use()
-    res = {"writers": WRITERS, "runs": RUNS, "days": {}}
+    only = sys.argv[sys.argv.index("--only") + 1].split(",") if "--only" in sys.argv else None
+    path = os.path.join(T, "results6.json")
+    res = json.load(open(path, encoding="utf-8")) if only and os.path.exists(path) else {"writers": WRITERS, "runs": RUNS, "days": {}}
+    for k in only or []:
+        res["days"].pop(k, None)
     for r in range(RUNS):
         for w in WRITERS:
             record = {}
             for i, key in enumerate(ORDER):
+                if only and key not in only:
+                    continue
                 D4.CANDS[key] = D5.candidates(key, record)
                 _REC.clear()
                 _REC.update(record)
@@ -217,13 +373,13 @@ def page():
     res = json.load(open(os.path.join(T, "results6.json"), encoding="utf-8"))
     tabs, days = [], []
     stat = {w: {"pass": 0, "first": 0, "n": 0, "writes": 0} for w in res["writers"]}
-    for d in BP.DAYS:
-        k = d["key"]
+    bp = {d["key"]: d for d in BP.DAYS}
+    for k in ORDER:
         if k not in res["days"]:
             continue
         day = res["days"][k]
-        tabs.append(f'<button data-day="{k}">{d["tab"]}</button>')
-        cols = [f'<div class="col goal"><span class="tag">목표 글(Claude · 카드 쓰기 전 글)</span>{D1.piece(D1.target(k))}</div>']
+        tabs.append(f'<button data-day="{k}">{bp[k]["tab"] if k in bp else "11.18 미국"}</button>')
+        cols = ([f'<div class="col goal"><span class="tag">목표 글(Claude · 카드 쓰기 전 글)</span>{D1.piece(D1.target(k))}</div>'] if k in bp else [])
         for w in res["writers"]:
             for i, run in enumerate(day["out"].get(w) or []):
                 D4.CANDS[k] = run["cands"]
@@ -258,7 +414,7 @@ def page():
         days.append(f'<div class="day" id="d{k}">{mat}<div class="cols">{"".join(cols)}</div></div>')
     rows = "".join(f"<tr><td>{D1.NAMES[w]}</td><td>{s['first']}/{s['n']}</td><td>{s['pass']}/{s['n']}</td><td>{s['writes'] / max(s['n'], 1):.1f}번</td></tr>"
                    for w, s in stat.items())
-    first = BP.DAYS[0]["key"]
+    first = ORDER[0]
     js = ("function show(k){document.querySelectorAll('.day').forEach(function(d){d.classList.toggle('on',d.id==='d'+k)});"
           "document.querySelectorAll('.tabs button').forEach(function(b){b.classList.toggle('on',b.dataset.day===k)})}"
           "document.querySelectorAll('.tabs button').forEach(function(b){b.onclick=function(){show(b.dataset.day)}});"
