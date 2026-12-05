@@ -39,18 +39,19 @@ SOURCES = {   # 검색 앞머리 — 이용 조건이 분명한 정부 사진만
 }
 TOPICS = {   # 분류 → 검색 낱말(한글 · 영어 둘 다 — 공용 파일 제목이 영어인 경우가 많다)
     "철도": ["KTX", "고속철도", "SRT", "열차", "train station Korea", "EMU-320"],
-    "파업": ["파업", "strike Korea", "노동조합"],
+    "파업": ["파업", "strike Korea", "노동조합", "집회", "rally Seoul", "노동자대회"],   # 12-05 사용자: 멀리서 · 뒷모습
     "조선": ["조선소", "shipyard", "선박 진수"],
     "해운": ["컨테이너선", "container terminal", "부산항"],
     "2차전지": ["배터리", "battery factory", "이차전지"],
-    "반도체 · 전자 부품": ["반도체", "semiconductor", "wafer"],
-    "선거": ["투표", "election", "polling station"],
+    "반도체 · 전자 부품": ["반도체", "semiconductor", "wafer", "전자부품", "생산라인", "factory Korea", "조립"],   # 12-05 사용자: 조립 공장도 됨
+    "선거": ["투표", "election", "polling station", "사전투표", "개표", "선거관리위원회", "ballot"],
+    "정부 건물": ["청와대", "Cheong Wa Dae", "Blue House", "정부서울청사", "Government Complex Seoul", "정부세종청사", "Government Complex Sejong", "대통령실"],   # 12-05 사용자: 선거 사진이 모자라면 정부 건물
     "국회 · 정치": ["국회 본회의", "National Assembly plenary", "국회의사당"],
     "한국은행 · 금융": ["한국은행", "Bank of Korea", "한국거래소"],
     "관세 · 무역": ["수출", "export port", "관세청"],
     "공항": ["인천국제공항", "Incheon Airport"],
     "병원 · 의료": ["병원", "hospital Korea", "의료진"],
-    "유통": ["전통시장", "traditional market"],
+    "유통": ["전통시장", "traditional market", "대형마트", "물류센터", "logistics center", "택배", "쇼핑", "shopping mall"],   # 12-05 사용자: 마트 아니어도 상품 · 쌓인 짐
     "자동차": ["자동차 공장", "car factory Korea", "전기차"],
 }
 MUST = {   # 제목에 이 낱말이 있어야 후보(12-05 세어 보니 '선박 진수' → 로켓 발사 · '투표' → 경주 APEC 행사가 걸림)
@@ -59,14 +60,15 @@ MUST = {   # 제목에 이 낱말이 있어야 후보(12-05 세어 보니 '선�
     "조선": r"(?i)조선소|shipyard|선박|ship|진수식",
     "해운": r"(?i)항만|port|container|컨테이너|부산항",
     "2차전지": r"(?i)배터리|battery|이차전지|2차전지",
-    "반도체 · 전자 부품": r"(?i)반도체|semiconductor|wafer|chip",
+    "반도체 · 전자 부품": r"(?i)반도체|semiconductor|wafer|chip|전자|electronic|생산 ?라인|production line|factory|공장|조립",
     "선거": r"(?i)투표|선거|election|vote|polling|ballot",
+    "정부 건물": r"(?i)청와대|Cheong ?Wa ?Dae|Blue House|청사|Government Complex|대통령실",
     "국회 · 정치": r"(?i)국회|National Assembly",
     "한국은행 · 금융": r"(?i)한국은행|Bank of Korea|거래소|Exchange",
     "관세 · 무역": r"(?i)수출|export|관세|customs|trade|무역",
     "공항": r"(?i)공항|airport",
     "병원 · 의료": r"(?i)병원|hospital|의료|medical",
-    "유통": r"(?i)시장|market",
+    "유통": r"(?i)시장|market|마트|mart|물류|logistics|택배|parcel|쇼핑|shopping|백화점|department store",
     "자동차": r"(?i)자동차|car|vehicle|전기차|EV",
 }
 SERIES_MAX = 3

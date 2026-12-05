@@ -3,6 +3,7 @@
     <clip venv>/bin/python experiments/news_images/find_similar.py            # 모으기 + 점수 + 검수표
     <clip venv>/bin/python experiments/news_images/find_similar.py --score    # 모은 것 그대로 점수 · 검수표만 다시
     <clip venv>/bin/python experiments/news_images/find_similar.py --group 부족   # 사진이 0~2장인 분류(12-05) → 부족-검수표.html
+    <clip venv>/bin/python experiments/news_images/find_similar.py --group 부족2  # 그래도 모자란 넷(파업 · 유통 · 전자 부품 · 선거) 다른 장면으로
     (clip venv: python3 -m venv <경로> && <경로>/bin/pip install torch open_clip_torch pillow certifi)
 
 - 왜(12-05): 기사가 몰리는 분류(기업 건물 30% · 도시 전경 11% · 인수합병 1.7%)는 한국 기사에 쓸 사진이 14 · 2~5 · 1장이라 같은 사진이 2주 안에 다시 나온다.
@@ -84,7 +85,26 @@ SHORT = {   # 부족 묶음(12-05): 사진이 0~2장인 분류. 장면 = 지금 
                  "farmers market vegetables", "grocery store shelves"],   # 미국 물가 글 = 채소 노점 1장뿐
            "pos": ["a photo of a supermarket aisle with groceries on shelves", "a photo of fresh produce at a grocery store"]},
 }
-GROUPS = {"여유": CATS, "부족": SHORT}
+SHORT2 = {   # 부족 2차(12-05 사용자): 파업 = 멀리서 · 뒷모습 · 유통 = 마트 아니어도 상품 · 쌓인 짐 · 전자 부품 = 조립 공장 · 선거 = 정부 건물도
+    "파업": {"q": ["protest crowd from behind", "rally crowd seen from above", "demonstration crowd distance", "Gwanghwamun rally",
+                 "Seoul protest crowd", "labor rally Korea", "crowd marching street flags", "protesters backs"],
+           "pos": ["a photo of a protest crowd seen from behind or from far away with flags, no faces visible", "a wide aerial photo of a large rally in a city square"],
+           "neg": ["a close-up photo of people's faces"]},
+    "유통": {"q": ["warehouse shelves boxes", "distribution center pallets", "stacked cardboard boxes", "logistics warehouse interior",
+                 "parcel sorting center", "goods on pallets", "store shelves products blurred", "shopping mall interior wide", "traditional market Seoul",
+                 "department store escalator"],
+           "pos": ["a photo of a large warehouse with tall shelves of boxed goods", "a photo of stacked boxes and pallets in a distribution center",
+                   "a wide photo of a shopping mall or market with goods seen from a distance"],
+           "neg": ["a close-up photo of product packaging with brand names"]},
+    "전자 부품": {"q": ["electronics assembly line", "SMT production line", "electronics factory workers", "clean room factory",
+                    "circuit board assembly factory", "electronics manufacturing", "factory production line Korea"],
+              "pos": ["a photo of workers on an electronics assembly line in a factory", "a photo of an automated circuit board production line"],
+              "neg": ["a photo with printed part numbers, letters or brand names"]},
+    "선거": {"q": ["Cheong Wa Dae", "Blue House Seoul", "Government Complex Seoul", "Government Complex Sejong", "Korea polling station",
+                 "early voting Korea", "ballot counting", "voters line polling place"],
+           "pos": ["a photo of a government building exterior in Korea", "a photo of voters at a polling station", "a photo of a ballot box"]},
+}
+GROUPS = {"여유": CATS, "부족": SHORT, "부족2": SHORT2}
 NEG = ["a photo with large text, signs or a company logo", "a photo at night", "a close-up portrait of a face", "an illustration or drawing",
        "a black and white photo", "a screenshot or chart"]
 
