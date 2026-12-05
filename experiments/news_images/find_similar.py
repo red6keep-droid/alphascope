@@ -2,12 +2,14 @@
 
     <clip venv>/bin/python experiments/news_images/find_similar.py            # 모으기 + 점수 + 검수표
     <clip venv>/bin/python experiments/news_images/find_similar.py --score    # 모은 것 그대로 점수 · 검수표만 다시
+    <clip venv>/bin/python experiments/news_images/find_similar.py --group 부족   # 사진이 0~2장인 분류(12-05) → 부족-검수표.html
     (clip venv: python3 -m venv <경로> && <경로>/bin/pip install torch open_clip_torch pillow certifi)
 
 - 왜(12-05): 기사가 몰리는 분류(기업 건물 30% · 도시 전경 11% · 인수합병 1.7%)는 한국 기사에 쓸 사진이 14 · 2~5 · 1장이라 같은 사진이 2주 안에 다시 나온다.
 - 후보 = Openverse(플리커 · 위키미디어 · rawpixel 등 CC 사진 모음) 중 license_type=commercial,modification — CC0 · 퍼블릭 도메인 · CC BY · CC BY-SA 만.
 - 점수 = CLIP(ViT-B-32, 맥에서 돌림 · AI 호출 0): 장면 문장과 닮음 − 피할 장면(간판 · 글자 · 밤 · 얼굴 크게) + 정답 샘플(~/Desktop/Newfact-그림-검수/정답-샘플/정답/<분류>) 중 가장 닮은 3장 평균.
-- 결과: ~/Desktop/Newfact-그림-검수/여유-후보/<분류>/*.jpg · 후보.json · 바탕화면 검수 폴더의 여유-검수표.html → 고른 것 ~/Downloads/여유-결정.json
+- 결과: ~/Desktop/Newfact-그림-검수/<묶음>-후보/<분류>/*.jpg · 후보.json · 바탕화면 검수 폴더의 <묶음>-검수표.html → 고른 것 ~/Downloads/<묶음>-결정.json
+- 부족 묶음 = 한국 글에 쓸 사진이 0~2장인 분류(관세 · 전자 부품 0장 등, 12-05). 정답 샘플 폴더가 없으면 완료 폴더의 그 분류 사진(나라 상관없이 · 뺀 것 제외)을 기준으로 쓴다.
 - 바깥 요청: Openverse 검색 3초 간격(익명 한도 안) + 미리 보기 1초 간격.
 """
 import argparse
@@ -23,7 +25,9 @@ import urllib.request
 import certifi
 
 ROOT = os.path.expanduser("~/Desktop/Newfact-그림-검수")
-OUT = os.path.join(ROOT, "여유-후보")
+OUT = os.path.join(ROOT, "여유-후보")   # --group 으로 바뀜
+GROUP = "여유"
+PAGES = 2
 ANSWER = os.path.join(ROOT, "정답-샘플", "정답")
 UA = {"User-Agent": "newfact-photo-review/0.1 (photo licensing research)"}
 CTX = ssl.create_default_context(cafile=certifi.where())
@@ -46,6 +50,41 @@ CATS = {
         "neg": ["a close-up photo of only two hands shaking"],   # 12-01 규칙: 손 클로즈업 악수 X(핸드폰 200 띠에 손만 크게)
     },
 }
+SHORT = {   # 부족 묶음(12-05): 사진이 0~2장인 분류. 장면 = 지금 완료 폴더 사진 · photo_pick 쓰임새 기준
+    "파업": {"q": ["labor union rally Seoul", "Korean workers protest", "KCTU rally", "labor strike rally crowd", "union demonstration flags",
+                 "workers march protest", "strike protest crowd"],
+           "pos": ["a photo of a large crowd at a labor union rally with flags, seen from behind or from a distance", "a photo of workers marching in a street protest"]},
+    "관세": {"q": ["container terminal cranes", "shipping containers port", "Busan port container", "customs inspection cargo", "cargo containers stacked",
+                 "container ship loading", "Incheon port containers"],
+           "pos": ["a photo of stacked shipping containers at a port terminal", "a photo of gantry cranes loading containers onto a cargo ship"]},
+    "병원": {"q": ["hospital corridor", "hospital ward beds", "hospital building Korea", "emergency room hospital", "hospital hallway", "Seoul hospital",
+                 "medical staff hospital"],
+           "pos": ["a photo of a clean hospital corridor or ward", "a photo of a hospital building exterior"]},
+    "의료기기": {"q": ["MRI scanner", "CT scanner hospital", "medical equipment", "surgical robot", "ultrasound machine", "operating room equipment"],
+             "pos": ["a photo of medical imaging equipment such as an MRI or CT scanner in a hospital room", "a photo of medical devices in an operating room"]},
+    "정치": {"q": ["National Assembly Korea", "Korean National Assembly building", "parliament plenary session", "parliament chamber",
+                 "Yeouido National Assembly", "US Capitol building"],
+           "pos": ["a photo of a parliament building exterior", "a photo of a parliament plenary chamber seen from above"]},
+    "선거": {"q": ["polling station", "ballot box voting", "voters polling place", "election voting booth", "US election polling place",
+                 "election day voters line", "Korea election vote"],
+           "pos": ["a photo of people voting at a polling station with voting booths", "a photo of a ballot box at a polling place"]},
+    "전자 부품": {"q": ["circuit board macro", "printed circuit board", "semiconductor wafer", "electronic components", "microchip close up",
+                    "PCB assembly", "silicon wafer"],
+              "pos": ["a close-up photo of a green printed circuit board with electronic components", "a photo of a silicon wafer"],
+              "neg": ["a photo with printed part numbers, letters or brand names"]},   # 지금 2장 모두 부품 번호 글자 → 한국 기사 0장
+    "2차전지": {"q": ["lithium ion battery cells", "battery factory", "EV battery pack", "battery cell production", "electric vehicle battery",
+                  "battery module"],
+             "pos": ["a photo of lithium-ion battery cells or an electric vehicle battery pack", "a photo of a battery production line in a factory"]},
+    "조선": {"q": ["shipyard", "ship under construction", "shipbuilding dock", "Ulsan shipyard", "dry dock ship", "LNG carrier", "shipyard crane"],
+           "pos": ["a photo of a large ship under construction in a shipyard dock with cranes"]},
+    "유통": {"q": ["shopping mall interior", "department store interior", "supermarket aisle", "Seoul shopping street", "retail store shoppers",
+                 "shopping center Korea"],
+           "pos": ["a photo of shoppers inside a shopping mall or department store", "a photo of a supermarket aisle"]},
+    "물가": {"q": ["American supermarket aisle", "grocery store produce", "supermarket shopping cart", "grocery shopping USA",
+                 "farmers market vegetables", "grocery store shelves"],   # 미국 물가 글 = 채소 노점 1장뿐
+           "pos": ["a photo of a supermarket aisle with groceries on shelves", "a photo of fresh produce at a grocery store"]},
+}
+GROUPS = {"여유": CATS, "부족": SHORT}
 NEG = ["a photo with large text, signs or a company logo", "a photo at night", "a close-up portrait of a face", "an illustration or drawing",
        "a black and white photo", "a screenshot or chart"]
 
@@ -63,13 +102,13 @@ def gather(known):
     for cat, c in CATS.items():
         got = 0
         for q in c["q"]:
-            for page in (1, 2):
+            for page in range(1, PAGES + 1):
                 qs = urllib.parse.urlencode({"q": q, "license_type": "commercial,modification", "page_size": 20, "page": page,
                                              "mature": "false"})
                 try:
                     d = json.loads(get(f"https://api.openverse.org/v1/images/?{qs}", 3.0))
                 except Exception as e:
-                    print(f"[여유] {cat} · {q} {page}쪽 실패 — {e}")
+                    print(f"[{GROUP}] {cat} · {q} {page}쪽 실패 — {e}")
                     break
                 for r in d.get("results", []):
                     if r["id"] in rows or r.get("foreign_landing_url") in known or (r.get("width") or 0) < 1000:
@@ -89,7 +128,7 @@ def gather(known):
                     got += 1
                 if not d.get("results"):
                     break
-        print(f"[여유] {cat} 새 후보 {got}장")
+        print(f"[{GROUP}] {cat} 새 후보 {got}장", flush=True)
     json.dump(list(rows.values()), open(jp, "w"), ensure_ascii=False, indent=1)
     return list(rows.values())
 
@@ -129,8 +168,7 @@ def score(rows):
             continue
         ie = img_emb([r["file"] for r in rs])
         pos = txt_emb(c["pos"])
-        ad = os.path.join(ANSWER, cat)
-        af = [os.path.join(ad, f) for f in sorted(os.listdir(ad)) if f.endswith(".jpg")] if os.path.isdir(ad) else []
+        af = answers(cat)
         ae = img_emb(af) if af else None
         sp = (ie @ pos.T).max(dim=1).values
         n2 = torch.cat([neg, txt_emb(c["neg"])]) if c.get("neg") else neg
@@ -153,16 +191,14 @@ def sheet(rows, top=80):
     parts = []
     for cat in CATS:
         rs = sorted([r for r in rows if r["cat"] == cat and "score" in r and not r.get("dup_of")], key=lambda r: -r["score"])[:top]
-        ad = os.path.join(ANSWER, cat)
-        ans = "".join(f'<img class=a src="{html.escape(os.path.relpath(os.path.join(ad, f), ROOT))}">'
-                      for f in sorted(os.listdir(ad)) if f.endswith(".jpg")) if os.path.isdir(ad) else ""
+        ans = "".join(f'<img class=a src="{html.escape(os.path.relpath(f, ROOT))}">' for f in answers(cat))
         cards = "".join(
             f'<label class=c><input type=checkbox data-id="{r["id"]}" data-cat="{cat}"><img src="{html.escape(os.path.relpath(r["file"], ROOT))}" loading=lazy>'
             f'<span class=t>{i + 1}위 · 점수 {r["score"]:.2f} · {html.escape(r["license"])} · {html.escape(r["site"])}</span>'
             f'<span class=t>{html.escape(r["title"][:40])} · <a href="{html.escape(r["source"])}" target=_blank>원본</a></span></label>'
             for i, r in enumerate(rs))
         parts.append(f'<h2>{cat} <small>후보 상위 {len(rs)}장</small></h2><div class=ans><span>정답 샘플</span>{ans}</div><div class=g>{cards}</div>')
-    open(os.path.join(ROOT, "여유-검수표.html"), "w", encoding="utf-8").write(f"""<!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>여유 사진 후보</title>
+    open(os.path.join(ROOT, f"{GROUP}-검수표.html"), "w", encoding="utf-8").write(f"""<!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>{GROUP} 사진 후보</title>
 <style>body{{font-family:-apple-system,sans-serif;margin:16px;color:#111;background:#fff}}h2{{font-size:18px;margin:32px 0 8px}}small{{font-size:13px;color:#64748B;font-weight:400}}
 .ans{{display:flex;gap:6px;overflow-x:auto;padding:8px;background:#F8FAFC;border-radius:10px;margin-bottom:10px;align-items:center}}.ans span{{font-size:12px;color:#64748B;white-space:nowrap}}.a{{height:64px;border-radius:6px}}
 .g{{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px}}.c{{display:flex;flex-direction:column;gap:4px;border:1px solid #E2E8F0;border-radius:10px;padding:6px;cursor:pointer}}
@@ -170,10 +206,20 @@ def sheet(rows, top=80):
 .c:has(input:checked){{border:2px solid #111;background:#F8FAFC}}#bar{{position:sticky;top:0;z-index:2;display:flex;gap:10px;align-items:center;padding:8px 0;background:#fff}}
 #save{{height:40px;padding:0 16px;border:1px solid #111;border-radius:8px;background:#fff;font-weight:700;font-size:14px}}#sum{{font-size:13px;color:#64748B}}</style>
 <p style="font-size:13px;color:#64748B;margin:0 0 8px">무료 사진(CC0 · 퍼블릭 도메인 · CC BY · CC BY-SA) 중 정답 샘플 · 장면 문장과 닮은 순서. 쓸 사진을 눌러 고르고 맨 위 저장.</p>
-<div id=bar><button id=save>고른 것 저장(여유-결정.json)</button><span id=sum>고른 것 0장</span></div>{"".join(parts)}
+<div id=bar><button id=save>고른 것 저장({GROUP}-결정.json)</button><span id=sum>고른 것 0장</span></div>{"".join(parts)}
 <script>document.addEventListener('change',()=>{{document.getElementById('sum').textContent='고른 것 '+document.querySelectorAll('input:checked').length+'장'}});
 document.getElementById('save').onclick=()=>{{const p=[...document.querySelectorAll('input:checked')].map(i=>({{id:i.dataset.id,cat:i.dataset.cat}}));
-const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(p,null,1)],{{type:'application/json'}}));a.download='여유-결정.json';a.click();}};</script>""")
+const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(p,null,1)],{{type:'application/json'}}));a.download='{GROUP}-결정.json';a.click();}};</script>""")
+
+
+def answers(cat):
+    """정답 샘플 = 정답-샘플/정답/<분류>, 없으면 완료 폴더의 그 분류 사진(뺀 것 제외)."""
+    ad = os.path.join(ANSWER, cat)
+    if os.path.isdir(ad):
+        return [os.path.join(ad, f) for f in sorted(os.listdir(ad)) if f.endswith(".jpg")]
+    nat = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "photo_nation.json"), encoding="utf-8"))
+    return [os.path.join(ROOT, "완료", k) for k, v in sorted(nat.items())
+            if v.get("cat") == cat and not v.get("off") and os.path.exists(os.path.join(ROOT, "완료", k))]
 
 
 def known_sources():
@@ -185,9 +231,13 @@ def known_sources():
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("--score", action="store_true", help="모으기 건너뛰고 점수 · 검수표만")
+    ap.add_argument("--group", default="여유", choices=list(GROUPS))
     a = ap.parse_args()
+    GROUP, CATS = a.group, GROUPS[a.group]
+    OUT = os.path.join(ROOT, f"{GROUP}-후보")
+    PAGES = 2 if GROUP == "여유" else 1   # 부족 = 분류가 많아 낱말마다 1쪽(20장)
     jp = os.path.join(OUT, "후보.json")
     rows = json.load(open(jp)) if a.score and os.path.exists(jp) else gather(known_sources())
     rows = score(rows)
     sheet(rows)
-    print(f"[여유] 검수표 → {os.path.join(ROOT, '여유-검수표.html')}")
+    print(f"[{GROUP}] 검수표 → {os.path.join(ROOT, GROUP + '-검수표.html')}")
