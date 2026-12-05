@@ -172,7 +172,10 @@ def day_file(day, at, run, docs, head_docs):
             u, t = it.get("url"), it.get("publishedAt") or it.get("foundAt") or ""
             if u and u not in urls and t.startswith(day):
                 urls.add(u)
-                heads.append({k: it.get(k) for k in ("event", "title", "outlet", "url", "cat", "stocks", "publishedAt", "foundAt")})
+                row = {k: it.get(k) for k in ("event", "title", "outlet", "url", "cat", "stocks", "publishedAt", "foundAt")}
+                if it.get("dirs"):   # 대상별 방향 [{who, dir: up · down · mixed}] — 중립은 수집기가 적지 않음(없는 대상 = 중립), 12-05 부터
+                    row["dirs"] = it["dirs"]
+                heads.append(row)
     heads.sort(key=lambda x: x.get("publishedAt") or x.get("foundAt") or "", reverse=True)
     # facts_section(fact_docs, head_docs, day) 에 그대로 넣을 수 있는 꼴 — facts = 문서 하나, headlines = 문서 하나
     return {"version": 1, "day": day, "run": run, "at": at,

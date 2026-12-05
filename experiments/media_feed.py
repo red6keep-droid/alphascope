@@ -394,6 +394,7 @@ def rows(items):
                         "lines": [str(x) for x in (iss.get("lines") or []) if x][:5],   # 수집기 요약 다섯 줄 — 데일리 뉴스 팝업 (2026-11-05 요청, yutb-sub doc/요청-이슈-요약-다섯-줄.md)
                         "category": issue_codes.FROM_YTB_CATEGORY.get(iss.get("category") or "OTHER", "OTHER"), "scope": iss.get("scope") or "",
                         "direction": DIRECTION.get(iss.get("stance"), "neutral"), "surprise": iss.get("surprise") == "surprise",
+                        "dirs": [d for d in (iss.get("dirs") or []) if isinstance(d, dict) and d.get("who") and d.get("dir") in ("up", "down", "mixed")],   # 대상별 방향(중립 없음 — 없는 대상 = 중립, 12-05 부터)
                         "tickers": [_ticker(t) for t in iss.get("tickers") or []], "country": iss.get("country") or "",
                         "channel": MC.CHANNEL_SHORT.get(ch, ch), "url": it.get("url"), "group": channel_groups().get(it.get("channelId"), "main"),
                         "published_at": pub.isoformat() if hasattr(pub, "isoformat") else str(pub or "")})
