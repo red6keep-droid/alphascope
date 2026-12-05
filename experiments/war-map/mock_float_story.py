@@ -7,8 +7,8 @@
 - 원 = 배너 아래 끝과 제목 영역 경계의 오른쪽 끝, 원 가운데가 경계에 걸침. 화면에 고정돼 떠 있다가
   `한눈에 보기` 카드가 원 자리까지 올라오면 숨고(그 아래 본문 내내 숨김), 위로 올리면 다시 나타난다.
 - 원을 누르면 배너가 위로 올라가며 사라지고, 제목 영역이 아래로 벌어지며 그 사이에 `만화로 보는 증시시황`(가칭)이 펼쳐진다.
-  펼친 칸 = 어두운 네이비 바탕(#141D33) · 그림은 글 폭(좌우 14 · 둥글기 8) · 강조 문장 굵게 · 맨 위 캐릭터 그림 32(자리 채우기 = 하락이 걷기, 사용자가 GIF 를 만듦) + `만화로 보는 증시시황`(20/30, 아래 여백 23) + 오른쪽 원 × 닫기(그래프 전체 보기 닫기와 같은 크기 30 · × 14 · 원 #31467D · × 흰색) → 편 제목(강좌 제목 크기 26/36 · 800) → 그림 2장(둘째 그림엔 작은 제목) → 끝 물음.
-  맨 아래 `접기`(더 보기 버튼과 같은 크기 dk.FOLD_BTN, 바탕 · 테두리 = 원 × 닫기와 같은 #31467D · 글자 흰색) = 시황 글로 돌아감.
+  펼친 칸 = 다크 모드 수준 네이비 바탕(#0F1626) · 펼쳤을 때 시황 제목 위 여백 +20 · 그림은 글 폭(좌우 14 · 둥글기 8) · 강조 문장 굵게 · 맨 위 캐릭터 그림 32(자리 채우기 = 하락이 걷기, 사용자가 GIF 를 만듦) + `만화로 보는 증시시황`(20/30, 아래 여백 23) + 오른쪽 원 × 닫기(그래프 전체 보기 닫기와 같은 크기 30 · × 14 · 원 #26365F · × 흰색) → 편 제목(강좌 제목 크기 26/36 · 800) → 그림 2장(둘째 그림엔 작은 제목) → 끝 물음.
+  맨 아래 `접기`(더 보기 버튼과 같은 크기 dk.FOLD_BTN, 바탕 · 테두리 #1F2C4E = 원 × 닫기보다 조금 어둡게(넓어서) · 글자 흰색) = 시황 글로 돌아감.
 - 원 안 그림 = 하락이 걷기 A안 루프(output/img/float_down_a.gif, 좌우 뒤집어 왼쪽으로 걷게). 일지 글 = 일지 시험 글(diary-test 5차) 한 편을 자리 채우기로.
 - 출력: output/mock_float_story.html (커밋 안 함). AI 0 · 네트워크 0.
 """
@@ -107,12 +107,13 @@ CSS = f"""
 figure[data-bleed].wf-fig{{overflow:hidden;transition:height .45s cubic-bezier(.4,0,.2,1),margin-bottom .45s;}}
 figure[data-bleed].wf-fig img{{transition:transform .45s cubic-bezier(.4,0,.2,1),opacity .45s;}}
 figure[data-bleed].wf-up img{{transform:translateY(-100%);opacity:0;}}
-#wf-diary{{overflow:hidden;height:0;margin:0 -14px;background:#141D33;transition:height .5s cubic-bezier(.4,0,.2,1);}}
+#wf-diary{{overflow:hidden;height:0;margin:0 -14px;background:#0F1626;transition:height .5s cubic-bezier(.4,0,.2,1),margin-bottom .5s;}}
+#wf-diary.wf-on{{margin-bottom:20px;}}
 #wf-diary .wf-in{{padding:24px 14px 28px;}}
 #wf-diary .wf-top{{display:flex;align-items:center;gap:8px;margin:0 0 23px;}}
 #wf-diary .wf-char{{flex:none;display:block;width:32px;height:32px;object-fit:cover;}}
 #wf-diary .wf-series{{flex:1;min-width:0;margin:0;font-size:20px;line-height:30px;font-weight:700;color:#E5E9F2;word-break:keep-all;}}
-#wf-x{{flex:none;display:flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:50%;background:#31467D;border:0;padding:0;cursor:pointer;-webkit-tap-highlight-color:transparent;}}
+#wf-x{{flex:none;display:flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:50%;background:#26365F;border:0;padding:0;cursor:pointer;-webkit-tap-highlight-color:transparent;}}
 #wf-x:active{{transform:scale(.92);}}
 #wf-diary h3{{margin:0 0 16px;font-size:26px;line-height:36px;font-weight:800;color:#fff;word-break:keep-all;}}
 #wf-diary h4{{margin:24px 0 10px;font-size:17px;line-height:26px;font-weight:700;color:#E5E9F2;word-break:keep-all;}}
@@ -120,11 +121,11 @@ figure[data-bleed].wf-up img{{transform:translateY(-100%);opacity:0;}}
 #wf-diary figure img{{display:block;width:100%;height:auto;border-radius:8px;}}
 #wf-diary p b{{font-weight:700;color:#fff;}}
 #wf-diary p{{margin:0 0 12px;font-size:17px;line-height:29px;color:#C9D1E0;word-break:keep-all;}}
-#wf-diary .wf-q{{margin:20px 0 8px;padding:12px 14px;border-radius:12px;background:#222D48;font-size:16px;line-height:24px;font-weight:700;color:#fff;}}
+#wf-diary .wf-q{{margin:20px 0 8px;padding:12px 14px;border-radius:12px;background:#1A2440;font-size:16px;line-height:24px;font-weight:700;color:#fff;}}
 #wf-diary .wf-say{{font-size:15px;line-height:23px;color:#9AA6BD;}}
-#wf-close{{width:100%;margin:20px 0 0;font-family:inherit;{dk.FOLD_BTN}background:#31467D;border-color:#31467D;color:#fff;}}
+#wf-close{{width:100%;margin:20px 0 0;font-family:inherit;{dk.FOLD_BTN}background:#1F2C4E;border-color:#1F2C4E;color:#fff;}}
 #wf-close svg{{transform:rotate(180deg);}}
-#wf-close:active{{background:#3B5290;}}
+#wf-close:active{{background:#26365F;}}
 </style>
 """
 
@@ -210,14 +211,14 @@ JS = """
       var h=fig.offsetHeight;
       fig.style.height=h+'px'; fig.offsetHeight;
       fig.classList.add('wf-up'); fig.style.height='0px'; fig.style.marginBottom='0px';
-      diary.style.height=diary.scrollHeight+'px'; diary.setAttribute('aria-hidden','false');
+      diary.style.height=diary.scrollHeight+'px'; diary.classList.add('wf-on'); diary.setAttribute('aria-hidden','false');
       setTimeout(function(){ diary.style.height='auto'; },520);
     });
   });
   function closeDiary(){
     toTop(function(){
       diary.style.height=diary.scrollHeight+'px'; diary.offsetHeight;
-      diary.style.height='0px'; diary.setAttribute('aria-hidden','true');
+      diary.style.height='0px'; diary.classList.remove('wf-on'); diary.setAttribute('aria-hidden','true');
       var img=fig.querySelector('img');
       fig.style.height=img.offsetHeight+'px'; fig.style.marginBottom='';
       fig.classList.remove('wf-up');
