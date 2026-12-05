@@ -4,7 +4,7 @@
 
 - 카드 꼴 = Hot Issue · 증시 전망과 같은 배너 카드(.ib): 라벨 상자 + 날짜, 질문 한 줄(20 / 28, 두 줄까지), 오른쪽 그림 자리 100 × 56.
 - 오른쪽 그림 = 그 홈 시장의 칼럼 결론 캐릭터(정사각 · 바탕 없음, 56 × 56). 결론이 시장마다 갈리면 한국 홈 · 미국 홈 그림이 다르다.
-- 홈 목업을 먼저 그려 둔다(home-split/mock_menu.py). 테마(index.html)는 건드리지 않는다 — 확정 뒤 옮김. AI 0.
+- 홈 목업을 먼저 그려 둔다(home-split/mock_menu.py). 테마 = index.html · alphaflow-home.html `column-col` · renderColumns(자료 = gh-pages columns.json, publish_column.py). AI 0.
 """
 import base64
 import os
@@ -22,14 +22,6 @@ CARDS = [
     {"q": "올 연말 <b>산타 랠리</b>, 정말 올까?", "date": "12.05", "href": "mock_future_santa.html",
      "img": {"kr": "column_santa_no.webp", "us": "column_santa_hat.webp"}},
 ]
-# 시안 — 확정되면 지우고 CARDS 만 남긴다
-VARIANTS = [
-    ("A안 (추천) — 그 시장 결론 캐릭터 하나: 한국 홈 = 하락이 빈 자루 산타(코스피 안 온다) · 미국 홈 = 상승이 산타 모자(미국 온다)", None),
-    ("B안 — 두 결론 캐릭터 나란히(두 홈 같음, 그림 48 × 48 둘)", ["column_santa_hat.webp", "column_santa_no.webp"]),
-    ("지금 — 상승이 산타(선물 자루)", "column_santa.webp"),
-]
-
-
 def _b64(name):
     with open(os.path.join(CHARS, name), "rb") as f:
         return base64.b64encode(f.read()).decode()
@@ -67,7 +59,7 @@ def main():
         mark = '<div class="report-col" id="radar-col"'
         if html.count(mark) != 1:
             sys.exit("끼울 자리(증시 전망 카드 아래)를 못 찾음")
-        html = html.replace(mark, "".join(card(mkt, img, lab) for lab, img in VARIANTS) + mark, 1)
+        html = html.replace(mark, card(mkt) + mark, 1)
         name = "한국" if mkt == "kr" else "미국"
         html = re.sub(r"<title>.*?</title>", f"<title>홈 Newfact 칼럼 카드 — {name} 홈 (증시 전망 아래)</title>", html, count=1, flags=re.S)
         dst = os.path.join(OUT, f"mock_future_home_{mkt}.html")

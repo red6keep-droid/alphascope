@@ -416,6 +416,10 @@ body.menu-open { overflow: hidden; }
 #issue-col { grid-column: 1 / -1; }
 #issue-col[hidden] { display: none; }
 #hypo-col[hidden] { display: none; }   /* 지켜보는 전망이 없으면 카드째 숨김 */
+/* 홈 Newfact 칼럼 = 같은 배너 카드(라벨 녹색 #15803D). 전폭 · 자료가 없으면 숨김. 그림 = 그 홈 시장의 칼럼 결론 캐릭터 56 × 56(그림 자리 100 × 56 오른쪽) */
+#column-col { grid-column: 1 / -1; }
+#column-col[hidden] { display: none; }
+.ib-art.ib-pic { left: auto; width: 56px; height: 56px; object-fit: contain; }
 .ib { position: relative; margin: 0 16px; padding: 14px 0; touch-action: pan-y; -webkit-user-select: none; user-select: none; }
 .ib-head { display: flex; align-items: center; gap: 8px; height: 20px; margin-bottom: 16px; }
 .home-cards .ib-head .report-card-date { margin-left: auto; margin-right: 0; }
@@ -2256,6 +2260,14 @@ body, body * { word-break: normal !important; overflow-wrap: break-word !importa
                 </div>
               </div>
 
+              <!-- Newfact 칼럼 — 한 편 = 한 장(질문 + 그 시장 결론 캐릭터), 누르면 글. 자료 = gh-pages columns.json(experiments/future-diary/publish_column.py) -->
+              <div class='report-col' id='column-col' hidden='hidden'>
+                <div class='ib' role='region' aria-roledescription='carousel' aria-label='Newfact 칼럼'>
+                  <div class='ib-head'><span class='ib-box' style='background:#15803D;'>Newfact 칼럼</span><span class='ib-dots' aria-hidden='true'></span><span class='report-card-date' data-date='column-card'></span></div>
+                  <div class='ib-view'><div class='ib-track' data-hook='column-rows'></div></div>
+                </div>
+              </div>
+
               <!-- 인물 발언 레이더. 인물마다 가장 강한 발언 한 줄 — 발언 글자만 세 줄, 라벨 · 강도 · 구분선 없음 -->
               <div class='report-col' id='radar-col'>
               <h3 class='report-title'><span class='report-icon' style='background:#0F766E;' aria-hidden='true'><svg viewBox='0 0 16 16' fill='none' stroke='currentColor' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'><circle cx='8' cy='5.5' r='2.5'/><path d='M3 13.5c.6-2.6 2.6-4 5-4s4.4 1.4 5 4'/></svg></span>주요 인물 발언<span class='report-card-date' data-date='radar-card'></span></h3>
@@ -3712,6 +3724,28 @@ body, body * { word-break: normal !important; overflow-wrap: break-word !importa
           .then(renderHypo)
           .catch(function () { renderHypo(null); });
   
+        /* Newfact 칼럼 (columns.json) — experiments/future-diary/publish_column.py 가 발행 · 판정 때 gh-pages 에 올린다.
+           j = { generated, columns: [{ q, bold, url, date, img: { kr, us } }] } 최신 편 먼저. 그림 = 그 홈 시장 결론 캐릭터(두 시장 홈이면 미국). 날짜 = 맨 앞 편 게시일. 자료가 없으면 카드 숨김 */
+        function renderColumns(j) {
+          var col = document.getElementById('column-col'), tr = document.querySelector('[data-hook="column-rows"]');
+          if (!col || !tr) return;
+          var rows = (j && j.columns) || [];
+          if (!rows.length) { col.hidden = true; return; }
+          col.hidden = false;
+          ibRoll(tr, rows.map(function (c) {
+            var t = String(c.q || ''), b = c.bold || '', i = b ? t.indexOf(b) : -1;
+            var q = i < 0 ? ibEsc(t) : ibEsc(t.slice(0, i)) + '<b>' + ibEsc(b) + '</b>' + ibEsc(t.slice(i + b.length));
+            var im = c.img || {}, src = im[HOME_MKT] || im.us || im.kr || '';
+            return ibSlide(c.url || '#', q, src ? '<img class="ib-art ib-pic" alt="" loading="lazy" src="' + ibEsc(src) + '">' : '', '');
+          }));
+          var d = String(rows[0].date || '').match(/^\d{4}-(\d{2})-(\d{2})/), el = document.querySelector('[data-date="column-card"]');
+          if (el && d) el.textContent = d[1] + '.' + d[2];
+        }
+        fetch(GH + 'columns.json?v=' + Date.now())
+          .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
+          .then(renderColumns)
+          .catch(function () { renderColumns(null); });
+
         /* Hot Issue (issues.json) — experiments/issue_store/issue_watch_daily.py 가 07:30 본 실행에 gh-pages 에 올린다.
            j = { generated, issues: [{ id, name, q, url, gauge, kind, hot }] }. 한 장 = 이슈 질문 + 반원 계기판(바늘 = kind · gauge). 자료가 없으면 카드 숨김(빈 카드 X) */
         function renderIssues(j) {

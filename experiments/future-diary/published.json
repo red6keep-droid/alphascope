@@ -4,6 +4,12 @@
     "id": "6704413416721903211",
     "title": "올 연말 산타 랠리, 정말 올까?",
     "slug": "santa rally 2026",
-    "published": "2026-12-05"
+    "published": "2026-12-05",
+    "q": "올 연말 산타 랠리, 정말 올까?",
+    "bold": "산타 랠리",
+    "img": {
+      "kr": "column_santa_no.webp",
+      "us": "column_santa_hat.webp"
+    }
   }
 }

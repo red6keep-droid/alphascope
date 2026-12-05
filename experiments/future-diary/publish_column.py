@@ -7,7 +7,9 @@
   → 이미 나간 편이면 같은 글을 고쳐 쓰고(주소 · 게시 시각 그대로), 없으면 영문 주소(SLUGS)로 먼저 올린 뒤 한글 제목으로.
 - 새 편은 파일 이름을 꼭 적어야 올린다(초안 폴더에 다른 편 원고가 있어도 같이 나가지 않게).
 - 그림은 먼저 img_store.py 로 그림 서버에 올린다(새 그림이 없으면 할 일 없음).
-- 발행한 편 = published.json(파일 이름 → 주소 · 글 id). 홈 칼럼 카드 · 판정 기록이 읽는다.
+- 발행한 편 = published.json(파일 이름 → 주소 · 글 id · 홈 카드 칸 q · bold · img{kr, us}). 새 편은 게시 전에 홈 카드 칸(CARD)을 적는다.
+- 홈 카드 자료 = gh-pages `columns.json`(published.json 에서 만듦, 최신 편 먼저). 게시 뒤 저절로 올리고, `--home` 은 그것만(바뀐 것 없으면 커밋 안 함).
+  테마(index.html) renderColumns 가 읽는다. 그림 = img.newfact.app/study/(그 홈 시장 결론 캐릭터).
 - 라벨 `Newfact 칼럼` 하나. AI · 수집 0. Blogger 쓰기 = 손으로 실행할 때 편당 1 ~ 2번.
 """
 import json
@@ -28,7 +30,11 @@ LABELS = ["Newfact 칼럼"]
 SLUGS = {   # 초안 파일 이름 → 영문 주소 이름 (한 번 정하면 바꾸지 않는다 — 검색 · 공유 링크가 끊긴다)
     "산타-랠리-2026-초안.md": "santa rally 2026",
 }
+CARD = {   # 새 편 홈 카드 칸 — 게시 때 published.json 으로 옮긴다. q = 글 제목(홈 카드 문장), bold = 굵게 할 말, img = 시장별 결론 캐릭터(course/chars)
+}
 PJ = os.path.join(HERE, "published.json")
+IMG = "https://img.newfact.app/study/"
+GH_BRANCH = "gh-pages"
 OUT = os.path.join(HERE, "output")
 
 
@@ -51,6 +57,42 @@ def _find(NP, rec):
     return {"id": r.json()["id"], "url": r.json().get("url")} if r.ok else None
 
 
+def columns_json(done):
+    """published.json → 홈 카드 자료. 최신 편 먼저."""
+    rows = sorted(done.values(), key=lambda r: r.get("published", ""), reverse=True)
+    cols = [{"q": r.get("q") or r.get("title"), "bold": r.get("bold", ""), "url": r["url"], "date": r.get("published", ""),
+             "img": {k: IMG + v for k, v in (r.get("img") or {}).items()}} for r in rows if r.get("url")]
+    return {"generated": __import__("datetime").datetime.now(__import__("datetime").timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"), "columns": cols}
+
+
+def push_home(done):
+    """columns.json → gh-pages 맨 위. 내용(generated 빼고)이 같으면 커밋 안 함."""
+    import tempfile
+    data = columns_json(done)
+    subprocess.run(["git", "-C", ROOT, "fetch", "-q", "origin", GH_BRANCH], check=True)
+    with tempfile.TemporaryDirectory() as tmp:
+        wt = os.path.join(tmp, "ghp")
+        subprocess.run(["git", "-C", ROOT, "worktree", "add", "-q", "--detach", wt, f"origin/{GH_BRANCH}"], check=True)
+        try:
+            dst = os.path.join(wt, "columns.json")
+            if os.path.exists(dst):
+                old = json.load(open(dst, encoding="utf-8"))
+                if old.get("columns") == data["columns"]:
+                    print("[홈 카드] columns.json 바뀐 것 없음")
+                    return True
+            json.dump(data, open(dst, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+            subprocess.run(["git", "-C", wt, "add", "columns.json"], check=True)
+            subprocess.run(["git", "-C", wt, "commit", "-q", "-m", f"Newfact 칼럼 홈 카드 {len(data['columns'])}편 (publish_column.py) [skip ci]"], check=True)
+            for _ in range(3):
+                if subprocess.run(["git", "-C", wt, "push", "-q", "origin", f"HEAD:{GH_BRANCH}"]).returncode == 0:
+                    print(f"[홈 카드] gh-pages columns.json 올림 ({len(data['columns'])}편)")
+                    return True
+                subprocess.run(["git", "-C", wt, "pull", "-q", "--rebase", "origin", GH_BRANCH], check=True)
+            return False
+        finally:
+            subprocess.run(["git", "-C", ROOT, "worktree", "remove", "--force", wt])
+
+
 def main(names, dry):
     r = subprocess.run([sys.executable, os.path.join(HERE, "mock_future_diary.py"), "--publish"], capture_output=True, text=True)
     print(r.stdout.strip())
@@ -68,6 +110,8 @@ def main(names, dry):
             sys.exit(f"초안 또는 발행용 본문 없음: {name}")
         if name not in SLUGS:
             sys.exit(f"SLUGS 에 영문 주소 이름이 없음: {name}")
+        if name not in done and not CARD.get(name, {}).get("img"):
+            sys.exit(f"CARD 에 홈 카드 칸(q · bold · img)이 없음: {name}")
         md, body = open(src, encoding="utf-8").read(), open(out, encoding="utf-8").read()
         errs, notes = CC.check_draft(md)
         errs += CC.check_html(body)
@@ -97,11 +141,14 @@ def main(names, dry):
         else:
             url = PB.publish(t, body, labels=LABELS, slug_title=SLUGS[name])
             print(f"[새 글] {t} → {url}")
-            done[name] = {"url": url, "title": t, "slug": SLUGS[name]}
+            done[name] = {"url": url, "title": t, "slug": SLUGS[name], "published": __import__("datetime").date.today().isoformat(), **CARD.get(name, {})}
         json.dump(done, open(PJ, "w", encoding="utf-8"), ensure_ascii=False, indent=2)
+    push_home(done)
 
 
 if __name__ == "__main__":
     sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+    if "--home" in sys.argv:
+        sys.exit(0 if push_home(json.load(open(PJ, encoding="utf-8"))) else 1)
     args = [a for a in sys.argv[1:] if not a.startswith("--")]
     main(args, "--dry" in sys.argv)
