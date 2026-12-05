@@ -5939,5 +5939,195 @@
   "off": false,
   "cat": "물가",
   "check": ""
+ },
+ "8_사건-분류/파업_·_노동/파업_부족03.jpg": {
+  "nation": "미국",
+  "where": "",
+  "people": "",
+  "text": "",
+  "note": "#1 Black Lives Matter protest shuts down In · 12-05 부족 2차",
+  "off": false,
+  "cat": "파업",
+  "check": ""
+ },
+ "8_사건-분류/파업_·_노동/파업_부족04.jpg": {
+  "nation": "한국",
+  "where": "",
+  "people": "",
+  "text": "",
+  "note": "#2 cops nervous · 12-05 부족 2차",
+  "off": false,
+  "cat": "파업",
+  "check": ""
+ },
+ "3_업종/유통_·_대형마트/유통_부족07.jpg": {
+  "nation": "공통",
+  "where": "",
+  "people": "",
+  "text": "",
+  "note": "#3 20140910-FNS-RBN-0076 · 12-05 부족 2차",
+  "off": false,
+  "cat": "유통",
+  "check": ""
+ },
+ "3_업종/유통_·_대형마트/유통_부족08.jpg": {
+  "nation": "공통",
+  "where": "",
+  "people": "",
+  "text": "",
+  "note": "#4 Boston Food Bank · 12-05 부족 2차",
+  "off": false,
+  "cat": "유통",
+  "check": ""
+ },
+ "3_업종/유통_·_대형마트/유통_부족09.jpg": {
+  "nation": "공통",
+  "where": "",
+  "people": "",
+  "text": "",
+  "note": "#5 20140910-FNS-RBN-0087 · 12-05 부족 2차",
+  "off": false,
+  "cat": "유통",
+  "check": ""
+ },
+ "3_업종/유통_·_대형마트/유통_부족10.jpg": {
+  "nation": "공통",
+  "where": "",
+  "people": "",
+  "text": "",
+  "note": "#6 20110826-FS-LSC-0063 · 12-05 부족 2차",
+  "off": false,
+  "cat": "유통",
+  "check": ""
+ },
+ "3_업종/유통_·_대형마트/유통_부족11.jpg": {
+  "nation": "공통",
+  "where": "",
+  "people": "",
+  "text": "",
+  "note": "#7 20161005-FNS-LSC-0215 · 12-05 부족 2차",
+  "off": false,
+  "cat": "유통",
+  "check": ""
+ },
+ "3_업종/메모리_·_반도체_장비/전자부품_부족05.jpg": {
+  "nation": "공통",
+  "where": "",
+  "people": "",
+  "text": "",
+  "note": "#8 Підвищення навичок · 12-05 부족 2차",
+  "off": false,
+  "cat": "전자 부품",
+  "check": ""
+ },
+ "3_업종/메모리_·_반도체_장비/전자부품_부족06.jpg": {
+  "nation": "공통",
+  "where": "",
+  "people": "",
+  "text": "",
+  "note": "#9 Patience. · 12-05 부족 2차",
+  "off": false,
+  "cat": "전자 부품",
+  "check": ""
+ },
+ "3_업종/메모리_·_반도체_장비/전자부품_부족07.jpg": {
+  "nation": "공통",
+  "where": "",
+  "people": "",
+  "text": "",
+  "note": "#10 Seagate's clean room · 12-05 부족 2차",
+  "off": false,
+  "cat": "전자 부품",
+  "check": ""
+ },
+ "3_업종/메모리_·_반도체_장비/전자부품_부족08.jpg": {
+  "nation": "공통",
+  "where": "",
+  "people": "",
+  "text": "",
+  "note": "#11 A worker weighs and sorts · 12-05 부족 2차",
+  "off": false,
+  "cat": "전자 부품",
+  "check": ""
+ },
+ "3_업종/메모리_·_반도체_장비/전자부품_부족09.jpg": {
+  "nation": "공통",
+  "where": "",
+  "people": "",
+  "text": "",
+  "note": "#12 In a clean-room environment at Astrotech · 12-05 부족 2차",
+  "off": false,
+  "cat": "전자 부품",
+  "check": ""
+ },
+ "8_사건-분류/재정_·_정치_·_선거/정부건물_부족01.jpg": {
+  "nation": "한국",
+  "where": "",
+  "people": "",
+  "text": "",
+  "note": "#13 Korea_Government_Flag_Hoisting_Ceremony_ · 12-05 부족 2차 · 정부 건물(선거 사진 모자라서, 사용자)",
+  "off": false,
+  "cat": "선거",
+  "check": ""
+ },
+ "8_사건-분류/재정_·_정치_·_선거/정부건물_부족02.jpg": {
+  "nation": "한국",
+  "where": "",
+  "people": "",
+  "text": "",
+  "note": "#14 Gpvernment_Complex_Seoul_20220506_01 · 12-05 부족 2차 · 정부 건물(선거 사진 모자라서, 사용자)",
+  "off": false,
+  "cat": "선거",
+  "check": ""
+ },
+ "3_업종/메모리_·_반도체_장비/전자부품_부족10.jpg": {
+  "nation": "한국",
+  "where": "",
+  "people": "",
+  "text": "",
+  "note": "#15 File:천리안 2B 조립 (977).jpeg · 12-05 부족 2차",
+  "off": false,
+  "cat": "전자 부품",
+  "check": ""
+ },
+ "3_업종/메모리_·_반도체_장비/전자부품_부족11.jpg": {
+  "nation": "한국",
+  "where": "",
+  "people": "",
+  "text": "",
+  "note": "#16 File:나로호(KSLV-I) 위성 페어링 조립 (66).jpeg · 12-05 부족 2차",
+  "off": false,
+  "cat": "전자 부품",
+  "check": ""
+ },
+ "8_사건-분류/재정_·_정치_·_선거/정부건물_부족03.jpg": {
+  "nation": "한국",
+  "where": "",
+  "people": "",
+  "text": "",
+  "note": "#17 File:CheongWaDae 청와대 14.jpg · 12-05 부족 2차 · 정부 건물(선거 사진 모자라서, 사용자)",
+  "off": false,
+  "cat": "선거",
+  "check": ""
+ },
+ "8_사건-분류/재정_·_정치_·_선거/정부건물_부족04.jpg": {
+  "nation": "한국",
+  "where": "",
+  "people": "",
+  "text": "",
+  "note": "#18 File:Fully Opened CheongWaDae 20220526 1 · 12-05 부족 2차 · 정부 건물(선거 사진 모자라서, 사용자)",
+  "off": false,
+  "cat": "선거",
+  "check": ""
+ },
+ "8_사건-분류/재정_·_정치_·_선거/정부건물_부족05.jpg": {
+  "nation": "한국",
+  "where": "",
+  "people": "",
+  "text": "",
+  "note": "#19 File:CheongWaDae 청와대 25.jpg · 12-05 부족 2차 · 정부 건물(선거 사진 모자라서, 사용자)",
+  "off": false,
+  "cat": "선거",
+  "check": ""
  }
 }
