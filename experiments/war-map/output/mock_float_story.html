@@ -2064,7 +2064,7 @@ body, body * { word-break: normal !important; overflow-wrap: break-word !importa
 <style>
 #wf-diary figure.wf-ph{aspect-ratio:900/506;display:flex;align-items:center;justify-content:center;border:1px dashed #3A4868;border-radius:8px;}
 #wf-diary figure.wf-ph span{font-size:13px;line-height:20px;color:#9AA6BD;padding:0 12px;text-align:center;word-break:keep-all;}
-#wf-btn{position:fixed;z-index:40;width:66px;height:66px;padding:0;border:1px solid #E5E7EB;border-radius:50%;
+#wf-btn{position:fixed;z-index:40;width:59px;height:59px;padding:0;border:0;border-radius:50%;
   background:#fff;box-shadow:0 2px 8px rgba(0,0,0,.12);overflow:hidden;cursor:pointer;
   transition:opacity .2s,transform .2s;-webkit-tap-highlight-color:transparent;}
 #wf-btn{display:flex;align-items:center;justify-content:center;}
@@ -5907,7 +5907,7 @@ figure[data-bleed].wf-up img{transform:translateY(-100%);opacity:0;}
       </script>
 <script>
 (function(){
-  var D=66, GUT=6, GAP=2;
+  var D=59, GUT=6, GAP=2;
   var fig=document.querySelector('figure[data-bleed]');
   var head=document.querySelector('h2[data-headline]');
   if(!fig||!head) return;
@@ -5946,7 +5946,7 @@ figure[data-bleed].wf-up img{transform:translateY(-100%);opacity:0;}
   }
   function place(){   // 원 자리 = 배너 아래 끝(문서 기준) - 반지름, 화면 오른쪽 끝
     var r=fig.getBoundingClientRect();
-    top0=r.bottom+window.scrollY-D/2;
+    top0=Math.round(r.bottom+window.scrollY-D/2);   // 정수 px
     btn.style.top=top0+'px';
     var left=Math.min(r.right,document.documentElement.clientWidth)-GUT-D;
     btn.style.left=left+'px';

@@ -24,7 +24,7 @@ EXP = os.path.dirname(BASE)
 SRC = os.path.join(EXP, "market-commentary", "output", "mock_story_us.html")
 OUT = os.path.join(BASE, "output", "mock_float_story.html")
 
-D = 66   # 원 지름(px) — 12-05 60 → 72(원만 20% 크게) → 66(원 · 그림 8% 작게, 정수)
+D = 59   # 원 지름(px) — 12-05 60 → 72 → 66 → 59(B안 밤 배경이 눈에 띄어 10% 작게, 정수)
 IMG = 55   # 옛 A안(흰 배경) 원 안 그림 크기(px) — B안은 원을 다 채워 쓰지 않음
 GUT = 6   # 화면 오른쪽 여백(px) — 12-05 글 영역 바깥선(14)에서 3 → 5 더 오른쪽
 GAP = 2   # 제목 글자와 원 사이(px) — 원이 차지한 칸에 제목 두 줄이 들어오지 않게(첫 줄은 원 왼쪽 끝 앞에서 끊고, 닿으면 제목을 내림)
@@ -97,7 +97,7 @@ CSS = f"""
 <style>
 #wf-diary figure.wf-ph{{aspect-ratio:900/506;display:flex;align-items:center;justify-content:center;border:1px dashed #3A4868;border-radius:8px;}}
 #wf-diary figure.wf-ph span{{font-size:13px;line-height:20px;color:#9AA6BD;padding:0 12px;text-align:center;word-break:keep-all;}}
-#wf-btn{{position:fixed;z-index:40;width:{D}px;height:{D}px;padding:0;border:1px solid #E5E7EB;border-radius:50%;
+#wf-btn{{position:fixed;z-index:40;width:{D}px;height:{D}px;padding:0;border:0;border-radius:50%;
   background:#fff;box-shadow:0 2px 8px rgba(0,0,0,.12);overflow:hidden;cursor:pointer;
   transition:opacity .2s,transform .2s;-webkit-tap-highlight-color:transparent;}}
 #wf-btn{{display:flex;align-items:center;justify-content:center;}}
@@ -188,7 +188,7 @@ JS = """
   }
   function place(){   // 원 자리 = 배너 아래 끝(문서 기준) - 반지름, 화면 오른쪽 끝
     var r=fig.getBoundingClientRect();
-    top0=r.bottom+window.scrollY-D/2;
+    top0=Math.round(r.bottom+window.scrollY-D/2);   // 정수 px
     btn.style.top=top0+'px';
     var left=Math.min(r.right,document.documentElement.clientWidth)-GUT-D;
     btn.style.left=left+'px';
