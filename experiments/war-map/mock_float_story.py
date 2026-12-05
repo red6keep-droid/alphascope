@@ -20,8 +20,10 @@ EXP = os.path.dirname(BASE)
 SRC = os.path.join(EXP, "market-commentary", "output", "mock_story_us.html")
 OUT = os.path.join(BASE, "output", "mock_float_story.html")
 
-D = 60   # 원 지름(px)
-GUT = 14   # 화면 오른쪽 여백(px) — 글 영역 바깥선과 같게
+D = 72   # 원 지름(px) — 12-05 60 → 72(원만 20% 크게)
+IMG = 60   # 원 안 캐릭터 그림 크기(px) — 그대로
+GUT = 11   # 화면 오른쪽 여백(px) — 12-05 글 영역 바깥선(14)보다 3 더 오른쪽
+GAP = 2   # 제목 글자와 원 사이(px) — 원이 차지한 칸에 제목 두 줄이 들어오지 않게(첫 줄은 원 가운데 앞에서 끊고, 닿으면 제목을 내림)
 
 DIARY = {   # 자리 채우기 — 일지 글은 전장 일지 창 몫
     "title": "전선에서 불어온 찬 바람",
@@ -36,7 +38,8 @@ CSS = f"""
 #wf-btn{{position:fixed;z-index:40;width:{D}px;height:{D}px;padding:0;border:1px solid #E5E7EB;border-radius:50%;
   background:#fff;box-shadow:0 2px 8px rgba(0,0,0,.12);overflow:hidden;cursor:pointer;
   transition:opacity .2s,transform .2s;-webkit-tap-highlight-color:transparent;}}
-#wf-btn img{{display:block;width:100%;height:100%;object-fit:cover;}}
+#wf-btn{{display:flex;align-items:center;justify-content:center;}}
+#wf-btn img{{display:block;width:{IMG}px;height:{IMG}px;object-fit:cover;}}
 #wf-btn:active{{transform:scale(.94);}}
 #wf-btn.wf-hide{{opacity:0;transform:scale(.8);pointer-events:none;}}
 figure[data-bleed].wf-fig{{overflow:hidden;transition:height .45s cubic-bezier(.4,0,.2,1),margin-bottom .45s;}}
@@ -72,7 +75,7 @@ def diary_html():
 JS = """
 <script>
 (function(){
-  var D=%(D)d, GUT=%(GUT)d;
+  var D=%(D)d, GUT=%(GUT)d, GAP=%(GAP)d;
   var fig=document.querySelector('figure[data-bleed]');
   var head=document.querySelector('h2[data-headline]');
   if(!fig||!head) return;
@@ -85,11 +88,37 @@ JS = """
   btn.innerHTML='<img src="img/float_down_a.gif" alt="">';
   document.body.appendChild(btn);
   var top0=0, open=false;
+  var tspan=head.querySelector('span>span:last-child'), orig=tspan?tspan.textContent:'';
+  function esc(t){ var d=document.createElement('div'); d.textContent=t; return d.innerHTML; }
+  function fitHead(left, cy){   // 제목 두 줄이 원 안으로 들어오지 않게: 첫 줄 = 원 가운데보다 왼쪽에서 끝나는 마지막 낱말까지, 그래도 원 아래쪽에 닿는 글자가 있으면 제목을 그만큼 내림
+    if(!tspan) return;
+    tspan.textContent=orig; head.style.paddingTop='';
+    var cx=left+D/2, R=D/2, node=tspan.firstChild, words=orig.split(' '), pos=0, cut=-1, top1=null;
+    for(var i=0;i<words.length;i++){
+      pos+=words[i].length;
+      var rg=document.createRange(); rg.setStart(node,pos-1); rg.setEnd(node,pos); var q=rg.getBoundingClientRect();
+      if(top1===null) top1=q.top; else if(q.top>top1+4) break;
+      if(q.right<=cx) cut=pos;
+      pos+=1;
+    }
+    if(cut>0 && cut<orig.length) tspan.innerHTML=esc(orig.slice(0,cut))+'<br>'+esc(orig.slice(cut+1));
+    var t1=tspan.firstChild, need=0;
+    for(var k=0;k<t1.length;k++){
+      var rr=document.createRange(); rr.setStart(t1,k); rr.setEnd(t1,k+1); var c=rr.getBoundingClientRect();
+      var dx=Math.max(0, Math.max(c.left-cx, cx-c.right));
+      if(dx>=R+GAP) continue;
+      var bottom=cy+Math.sqrt(Math.max(0,(R+GAP)*(R+GAP)-dx*dx));   // 원(+GAP) 아래 끝, 그 글자 자리에서
+      need=Math.max(need, bottom-(c.top+3));   // 글자 윗선 ≈ 글자 칸 위 + 3
+    }
+    if(need>0) head.style.paddingTop=(parseFloat(getComputedStyle(head).paddingTop)+Math.ceil(need))+'px';
+  }
   function place(){   // 원 자리 = 배너 아래 끝(문서 기준) - 반지름, 화면 오른쪽 끝
     var r=fig.getBoundingClientRect();
     top0=r.bottom+window.scrollY-D/2;
     btn.style.top=top0+'px';
-    btn.style.left=(Math.min(r.right,document.documentElement.clientWidth)-GUT-D)+'px';
+    var left=Math.min(r.right,document.documentElement.clientWidth)-GUT-D;
+    btn.style.left=left+'px';
+    fitHead(left, r.bottom);
     check();
   }
   function check(){   // 한눈에 보기 카드 윗선이 원 아래 끝까지 올라오면 숨김(그 아래 내내)
@@ -141,7 +170,7 @@ def main():
     h = open(SRC, encoding="utf-8").read()
     h = h.replace("story-mock/", "../../market-commentary/output/story-mock/")   # 시황 목업의 그림 = 그 폴더 것 그대로
     import json
-    js = JS % {"D": D, "GUT": GUT, "DIARY": json.dumps(diary_html(), ensure_ascii=False)}
+    js = JS % {"D": D, "GUT": GUT, "GAP": GAP, "DIARY": json.dumps(diary_html(), ensure_ascii=False)}
     h = h.replace("</head>", CSS + "</head>", 1).replace("</body>", js + "</body>", 1)
     h = h.replace("<title>", "<title>[떠 있는 일지 원] ", 1)
     os.makedirs(os.path.dirname(OUT), exist_ok=True)
