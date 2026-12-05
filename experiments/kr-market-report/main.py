@@ -422,7 +422,47 @@ def _prev_run_kst(now=None):
     return {"links": set(), "at": t.strftime("%Y-%m-%dT%H:%M")}
 
 
-def _home_news(media):
+def _post_score(p, recent):
+    """Newfact 글의 이슈 점수 — 글이 흡수한 방송 · 사실로 news_pick.build 와 같은 무게(방송 곳 수 · 보도 곳 수 ×2, 방향 +1, 12시간 안 +1)."""
+    ab = p.get("_absorbed") or []
+    chans = {c for k, x in ab if k == "m" for c in (x.get("channels") or [x.get("channel")]) if c}
+    n_out = max([x.get("n_out") or 0 for k, x in ab if k == "a"] + [p.get("_n_out") or 0])
+    score = (min(len(chans), 10) * 2 if len(chans) >= 2 else 0) + (min(n_out, 10) * 2 if n_out >= 2 else 0)
+    mv = max((abs(float(KR_PRICES[c][1])) for c in (p.get("stocks") or []) if c in KR_PRICES and KR_PRICES[c][1] is not None), default=0.0)
+    if mv >= 1:   # 관련 종목 움직임 — news_pick 과 같은 상한
+        score += min(mv, 4.0)
+    if any((x.get("direction") if k == "m" else x.get("market_dir")) in ("positive", "negative") for k, x in ab):
+        score += 1
+    if _utc16(p.get("published")) >= recent:
+        score += 1
+    return score
+
+
+def _strip_top(built, posts):
+    """홈 띠(일정 없는 날) 순위 — 뉴스 탭과 같은 재료(방송 + 사실 기사 + Newfact 글)를 이슈 점수 순으로, 같으면 최근 것."""
+    now = datetime.datetime.now(datetime.timezone.utc)
+    recent = (now - datetime.timedelta(hours=12)).strftime("%Y-%m-%dT%H:%M")
+    rows = []
+    for g in (built.get("picks") or []) + (built.get("rest") or []):
+        r = g["rep"]
+        ls = [x for x in (r.get("lines") or []) if x]
+        rows.append({"title": str(r.get("text") or r.get("title") or "").strip(), "kind": r.get("kind"), "score": g.get("score") or 0,
+                     "published": str(g.get("latest") or r.get("published_at") or "")[:16],
+                     "lines": [_line_text(x) for x in ls], "bys": [x[1] if isinstance(x, (tuple, list)) and len(x) > 1 else "" for x in ls],
+                     "link": r.get("url") or None})
+    for p in posts or []:
+        t = _utc16(p.get("published"))
+        rows.append({"title": str(p.get("title") or "").strip(), "kind": "post", "score": _post_score(p, recent), "published": t,
+                     "lines": [], "bys": [], "link": p.get("url")})
+    rows = [x for x in rows if x["title"]]
+    rows.sort(key=lambda x: x["published"], reverse=True)
+    rows.sort(key=lambda x: -x["score"])
+    for x in rows:
+        x["published"] = (x["published"] + ":00Z") if x["published"] else ""
+    return rows
+
+
+def _home_news(media, top=None):
     """홈 실적 한 줄 자리 — 일정이 없는 날 주요 뉴스 줄 롤링의 한국 재료. 뉴스 탭과 같은 방송 이슈(최근 순) 제목만 output/kr_news.json 에.
     워크플로가 홈 파일 묶음(deploy-home)에 얹어 gh-pages kr-news.json 으로 — 푸시 추가 없음. 홈은 24시간 안 · 최신 5줄만 쓴다. AI · 수집 0"""
     try:
@@ -431,7 +471,10 @@ def _home_news(media):
                   "lines": [str(l).strip() for l in (x.get("lines") or []) if str(l).strip()]}   # 홈 팝업 = 방송 요약 줄 · 영상 링크
                  for x in media if str(x.get("topic") or "").strip()]   # 전부 — 홈 아래 주요 뉴스가 5줄 + 더 보기로 다 싣는다(옛 30건 상한, 2026-11-24)
         with open(os.path.join(OUT, "kr_news.json"), "w", encoding="utf-8") as f:
-            json.dump({"generated": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"), "items": items}, f, ensure_ascii=False)
+            doc = {"generated": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"), "items": items}
+            if top is not None:
+                doc["top"] = top   # 홈 띠 = 이슈 순위(_strip_top). items(방송)는 홈 아래 뉴스 목록이 그대로 쓴다
+            json.dump(doc, f, ensure_ascii=False)
     except Exception as e:  # noqa: BLE001 — 홈 줄은 덤, 리포트를 막지 않는다
         print(f"[kr-report] 홈 뉴스 파일 못 씀: {str(e)[:120]}")
 
@@ -548,6 +591,9 @@ def _drop_post_dupes(posts, media, articles):
                 up[root(j)] = root(i)
     with_post = {root(i) for i, r in enumerate(rows) if r[0] == "p"}
     drop = {id(r[1]) for i, r in enumerate(rows) if r[0] != "p" and root(i) in with_post}
+    for i, r in enumerate(rows):   # 글이 흡수한 방송 · 사실 = 띠 순위에서 글의 무게(_post_score)
+        if r[0] == "p":
+            r[1]["_absorbed"] = [(q[0], q[1]) for j, q in enumerate(rows) if q[0] != "p" and root(j) == root(i)]
     m2 = [x for x in media if id(x) not in drop]
     a2 = [x for x in articles if id(x) not in drop]
     if drop:
@@ -575,6 +621,8 @@ def news_section():
         import news_render as NR
         posts = [dict(p, html=NR.post_row(p)) for p in NR.recent_posts(NEWS_HOURS)]
         slugs = {p.get("slug") for p in posts}
+        for p in posts:   # 같은 사건 사실 기사(facts.post = 글 slug)의 보도 곳 수 = 띠 순위에서 글의 무게
+            p["_n_out"] = max((x.get("n_out") or 0 for x in articles if x.get("post") == p.get("slug")), default=0)
         articles = [x for x in articles if not (x.get("post") and x["post"] in slugs)]
         print(f"[kr-report] Newfact 글 줄 {len(posts)}편")
     except Exception as e:  # noqa: BLE001
@@ -613,6 +661,7 @@ def news_section():
             for x in g.get("items") or []:
                 if x.get("kind") == "media":
                     x["url"], x["source"] = None, ""   # 방송 라벨도 뺌 — 메타 = 시각만
+        _home_news(media, top=_strip_top(built, posts))
         if not built["stories"]:
             raise ValueError("뉴스 없음")
         dirs = mf.direction_counts(media)

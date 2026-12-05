@@ -1917,7 +1917,7 @@ function newsStrip(box, track, dotBox) {
   p.then(function (j) {
     if (pickEvents().length) return;   /* 그 사이 일정이 왔으면 일정이 먼저 */
     var since = Date.now() - 24 * 3600e3;
-    var items = (j.items || []).filter(function (it) {
+    var items = ((mk === 'kr' && j.top) || j.items || []).filter(function (it) {   /* 한국 = 방송 + 사실 기사 + Newfact 글을 이슈 점수 순으로 매긴 top, 없으면 옛 방송 줄 */
       var s = String(it.published || it.at || '').replace(' ', 'T'), t = s ? Date.parse(/[Z+]/.test(s.slice(10)) ? s : s + 'Z') : 0;   /* 두 파일 모두 UTC 시각 */
       return (it.title_ko || it.title) && (!t || t >= since);
     }).slice(0, NEWS_STRIP_N);
@@ -1926,11 +1926,12 @@ function newsStrip(box, track, dotBox) {
     items.forEach(function (it, i) {
       var a = el('a', 'eb-slide eb-news');
       /* 누르면 홈 주요 뉴스와 같은 팝업(요약 줄 · 원문/영상 링크) — 요약이 두 줄 넘는 줄만. 한국 = 방송 요약 다섯 줄 · 영상 링크 */
-      var pop = (it.lines || []).length >= 2 ? { title: it.title_ko || it.title, lines: it.lines, link: it.link || it.url, source: it.source || it.channel, kind: it.kind || (mk === 'kr' ? 'media' : '') } : null;
+      var pop = (it.lines || []).length >= 2 ? { title: it.title_ko || it.title, lines: it.lines, link: it.link || it.url, source: it.source || it.channel, bys: it.bys, kind: it.kind || (mk === 'kr' ? 'media' : '') } : null;
       if (pop) {
         a.href = '#'; a.setAttribute('aria-haspopup', 'dialog');
         a.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); homeNewsPop(pop, a); });
       }
+      else if (it.kind === 'post' && it.link) a.href = it.link;   /* Newfact 글 = 그 글로 */
       else if (mk === 'kr') { a.href = '/search/label/' + encodeURIComponent('한국 증시 리포트'); a.setAttribute('data-latest', '한국 증시 리포트'); }
       else {
         a.href = '#news-list';
