@@ -97,7 +97,7 @@ KO = {
 COLUMN = {   # 칼럼 홈 카드 컷 — 이름 → (누구, 뜻)
     "santa": ("상승이", "산타 · 선물 자루(산타 랠리)"), "selfdrive": ("상승이", "자율주행 자동차 · 운전대에서 손 뗌"), "glasses": ("상승이", "똑똑한 안경 · 떠 있는 화면"),
     "robot": ("상승이", "사람 모양 로봇과 하이파이브"), "bio": ("상승이", "실험 가운 · 주사기 · 플라스크(새 약)"), "quantum": ("상승이", "양자 컴퓨터 · 금 간 자물쇠"),
-    "newyear": ("상승이", "수정 구슬 · 고깔 모자(새해 전망)"), "santa_no": ("하락이", "빈 자루 산타(산타가 오지 않음)"), "tariff": ("하락이", "세관원 · 차단봉 · 컨테이너(관세)"),
+    "newyear": ("상승이", "수정 구슬 · 고깔 모자(새해 전망)"), "santa_no": ("하락이", "빈 자루 산타(산타가 오지 않음)"), "santa_hat": ("상승이", "산타 모자만 · 손 들어 인사(칼럼 결론 말풍선)"), "tariff": ("하락이", "세관원 · 차단봉 · 컨테이너(관세)"),
     "agent": ("하락이", "의자에서 쉼 · 비서 로봇이 대신 일함"), "peace_oil": ("하락이", "올리브 가지 · 기름 드럼통 · 비둘기(종전 · 유가)"),
     "peace_wheat": ("하락이", "밀 이삭 · 벗은 철모에 해바라기(종전 · 곡물)"), "congress": ("하락이", "의사당 · 의사봉 · 투표함(의회)"),
 }
@@ -165,7 +165,8 @@ def rows():
     for f in sorted(glob.glob(os.path.join(C, "column_*.webp"))):
         k = os.path.basename(f)[7:-5]
         who, ko = COLUMN.get(k, ("", ""))
-        add("칼럼 홈 카드 컷", who, ko, "홈 `Newfact 칼럼` 카드 그림(future-diary/mock_home_column.py CARDS img)", f"experiments/course/chars/column_{k}.webp", IMG + f"study/column_{k}.webp", f)
+        use = "칼럼 1편 본문 결론 말풍선 왼쪽(`[대결]` `{상승이-산타모자}`)" if k == "santa_hat" else "칼럼 1편 본문 결론 말풍선 오른쪽 · 홈 `Newfact 칼럼` 카드 예비" if k == "santa_no" else "홈 `Newfact 칼럼` 카드 그림(future-diary/mock_home_column.py CARDS img)"
+        add("칼럼 홈 카드 컷", who, ko, use, f"experiments/course/chars/column_{k}.webp", IMG + f"study/column_{k}.webp", f)
     # 3 입문 과정 혼자 컷 · 장면
     for f in sorted(glob.glob(os.path.join(C, "solo_*.webp"))):
         k = os.path.basename(f)[5:-5]

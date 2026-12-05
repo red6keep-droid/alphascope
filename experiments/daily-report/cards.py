@@ -168,7 +168,7 @@ def col_chart(groups, colors, label_colors, height=CHART_H, fmt=None, right=True
     n, ns = len(groups), len(groups[0][1])
     txt = lambda v: fmt(v) if fmt else f"{v:+.2f}".replace("-", "−")   # noqa: E731
     label_px = max(dk.text_px(txt(v), fs) for v in vals) + 4
-    axis_px = max(dk.text_px(g, int(dk.TINY[:-2])) for g, _ in groups) + 8
+    axis_px = min(max(dk.text_px(x, int(dk.TINY[:-2])) for g, _ in groups for x in g.split("\n")) + 8, dk.AXIS_MAX)   # 긴 이름은 묶음을 넓히는 대신 두 줄로 — 엔비디아 _col_chart · peer_cards 와 같게(가이드라인 9절 84px). 상한이 빠져 가장 긴 이름 폭이 모든 칸 폭이 됐다 (2026-12-05)
     bw, lw, min_w = dk.col_layout(n, ns, label_px, axis_px)   # 막대 고정 폭
     parts = []   # 0 기준선 · 눈금선 · 세로축 숫자는 col_frame 이
     for i, (_, vs) in enumerate(groups):

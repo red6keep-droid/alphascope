@@ -64,6 +64,8 @@ CHARS = {
     "하락이-동전": "down_coin", "하락이-달력찍기": "down_calendar", "상승이-갸웃": "up_wonder", "상승이-홀가분": "up_relief", "분석이-카드섞기": "mid_cards",   # SVG — 상황을 직접 만드는 컷(동전 던지기 · 눈 가리고 달력 찍기 · 카드 섞기)
     "분석이-주의": "mid_caution", "분석이-돋보기": "mid_magnifier",   # SVG(chars/src/*.svg) → 320 WebP
     # 댓글 스티커(c_*.webp 만 있음 → 강조 줄 `> {이름} 글` 에서만) — 입문 과정 이야기 꼴 대사 줄
+    # Newfact 칼럼 그림(chars/column_*.webp) — 칼럼 결론 카드 `> {이름} 결론` (2026-12-05)
+    "상승이-산타": "column_santa", "상승이-산타모자": "column_santa_hat", "하락이-빈자루산타": "column_santa_no",
     "상승이-환호": "up_cheer", "상승이-축하": "up_flowers", "상승이-당황": "up_panic", "하락이-으쓱": "down_shrug", "하락이-저금통": "down_piggy", "분석이-칠판": "mid_chalk", "둘-갸웃": "pair_wonder",
 }
 # 가로 컷 — 여럿이 나오는 그림(네모 칸에 안 들어감). 초안 `[컷] {이름} | 한 줄 글` → 노란 상자에 그림(가로 280) + 아래 굵은 한 줄
