@@ -26,6 +26,8 @@ _DAY = re.compile(r"(?<![가-힣])(" + "|".join(_DAYS) + r")")
 _ORD = {"둘째": 2, "셋째": 3, "넷째": 4, "다섯째": 5}
 _ORDRE = re.compile(r"(?<![가-힣])(" + "|".join(_ORD) + r")(?! 날)")
 _ONE = re.compile(r"(\d+(번|명|곳|개|가지|일|개월|년) ?(중|가운데)) 한 ?(번|명|곳|개|가지)")
+_TENOF = re.compile(r"(?<![가-힣])열에 (하나|둘|셋|넷|다섯|여섯|일곱|여덟|아홉)(?: ?번)?")   # `열에 여덟` → `10번 중 8번`
+_TENN = {"하나": 1, "둘": 2, "셋": 3, "넷": 4, "다섯": 5, "여섯": 6, "일곱": 7, "여덟": 8, "아홉": 9}
 _HOE = re.compile(r"(\d+)회(차)?(?![사의계복원장견담전귀피수식선고])")
 _MON = {"두": 2, "석": 3, "넉": 4, "다섯": 5, "여섯": 6, "열": 10}
 
@@ -50,7 +52,8 @@ def fix(text):
                 done.append(f"{m.group(0)} → {r}")
             return r
         return g
-    t = _HOE.sub(rec(lambda m: f"{m.group(1)}번째" if m.group(2) else f"{m.group(1)}번"), text)
+    t = _TENOF.sub(rec(lambda m: f"10번 중 {_TENN[m.group(1)]}번"), text)
+    t = _HOE.sub(rec(lambda m: f"{m.group(1)}번째" if m.group(2) else f"{m.group(1)}번"), t)
     t = _MONTH.sub(rec(lambda m: f"{_MON[m.group(1)]}개월"), t)
     t = _HAE.sub(rec(lambda m: f"{_NUM[m.group(1)]}년"), t)
     t = _DAY.sub(rec(lambda m: f"{_DAYS[m.group(1)]}일"), t)
