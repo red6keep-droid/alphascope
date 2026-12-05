@@ -249,7 +249,7 @@ def fact_checks(key, raw, v):
         bad = [s[:40] for s in sentences(body) if num in s and not re.search(INTRADAY, s)]
         out.append((0, "장중 고지를 마감처럼 쓰지 않음", not bad, " / ".join(bad) or "없음"))
     # ⑥ 재료에 없는 일정(6차 다시 돌림에서 찾음: 11.18 `내일 고용 보고서` · `연준 인사들 발언이 오늘 밤`)
-    sched = [e for e in SCHEDULE if e in body and e not in mat]
+    sched = [e for e in SCHEDULE if e in body and e.replace(" ", "") not in mat.replace(" ", "")]  # `고용 보고서` = 재료 `고용보고서`(7차 헛걸림)
     out.append((0, "재료에 없는 일정 없음", not sched, ", ".join(sched) or "없음"))
     # ⑤ 종목 오르내림과 반대 말
     moves = stock_moves(key)

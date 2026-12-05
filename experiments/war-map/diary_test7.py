@@ -195,8 +195,10 @@ ADD7 = """더한 규칙(7차):
 - 일정의 때(오늘 밤 · 내일 밤 · 다음 주)는 재료에 적힌 그대로 쓴다. 그날 밤 일을 '내일'로 바꾸지 않는다.
 - 연속 일수(이틀째 · 닷새 연속 …)는 쓰지 않는다. 코드가 cut1 끝에 붙인다.
 - 날씨 · 밤낮 값 이름(맑음 · 흐림 · 한낮 · 땅거미)을 그대로 이어 붙이지 않고 장면 말로 풀어 쓴다(예: 맑음 → 햇살이 쨍한).
-{us}{hill}
+- (오르내림 모름) 종목엔 오름 · 내림 · 힘 보탬 · 앞장 · 제자리 같은 움직임 말을 붙이지 않는다. 재료 문장이 그 종목의 움직임을 직접 적었을 때만 그대로 쓴다.
+{us}{hill}{titles}
 """
+TITLES_RULE = "- 같은 시장 앞 편 제목: {t}. 제목은 이 제목들과 이어진 두 낱말이 겹치지 않게 새로 짓는다.\n"
 US_RULE = "- 미국 편이다. '다음 볼 일' 줄은 한국 독자에게 쓴 문장이라 한국 · 국내 이야기는 빼고 미국의 일만 쓴다.\n"
 HILL7 = "- 제목 · 다른 제목에도 고지를 넘었다 · 정복했다고 쓰지 않는다(장중의 일).\n"
 
@@ -208,7 +210,9 @@ def prompt(key, record):
     assert n == 1
     marker = "본보기(다른 날 글"
     assert marker in p
-    add = ADD7.format(us=US_RULE if f["market"] == "us" else "", hill=HILL7 if "장중" in (f.get("hill") or "") else "")
+    pt = (LINK.get(key) or {}).get("prev_titles") or []
+    add = ADD7.format(us=US_RULE if f["market"] == "us" else "", hill=HILL7 if "장중" in (f.get("hill") or "") else "",
+                      titles=TITLES_RULE.format(t=" · ".join(f"『{t}』" for t in pt)) if pt else "")
     p = p.replace(marker, TOPIC_RULE + add + marker, 1)
     old = '"question": "...?",'
     assert old in p
@@ -232,6 +236,16 @@ def times_in(s):
             s = s.replace(w, " ")
     out |= {(a or b) + "요일" for a, b in re.findall(DAYW, s)}
     return out
+
+
+MOVE = D6.RISE + "|" + D6.FALL + r"|반등|보탰|보태|이끌|앞장|선두|선봉|따라|보폭|제자리|맴돌|맴돈|가라앉|끌어올|밀어 올|치고 나|힘을|진격|뒷걸음|주춤"
+JOSA = re.compile(r"(이|가|을|를|은|는|의|에|도|로|와|과)$")
+
+
+def pairs(title):
+    """제목의 이어진 두 낱말(조사 뗌) — `잃었던 고지, 깃발이 다시 섰다` → (잃었던, 고지) …"""
+    w = [JOSA.sub("", x) if len(x) > 2 else x for x in re.findall(r"[가-힣A-Za-z0-9]+", title or "")]
+    return {(a, b) for a, b in zip(w, w[1:])}
 
 
 def model_texts(raw, v, info):
@@ -285,10 +299,35 @@ def checks7(key, raw, v, info):
     # ④ 값 이름 그대로
     lit = [mm.group(0) for t in cuts for mm in re.finditer(LITERAL, t)]
     out.append((0, "날씨 · 밤낮 값 이름을 그대로 쓰지 않음", not lit, ", ".join(dict.fromkeys(lit)) or "없음"))
-    # ⑤ 연속 일수
-    allowed = set(re.findall(COUNTW, f["streak"] + " " + (f.get("hill") or "")))
-    cnt = [w for t in allt for w in re.findall(COUNTW, t) if w not in allowed]
+    # ⑤ 연속 일수 — 낱말 + 꼴: `N 만에`는 코드 값이 `N 만의`일 때만(7차 `닷새 만에 되찾다` — 코드 = 닷새째)
+    code = f["streak"] + " " + (f.get("hill") or "")
+    allowed = set(re.findall(COUNTW, code))
+    after = {w for w, _ in re.findall(rf"({COUNTW})\s?(만)", code)}
+    cnt = []
+    for t in allt:
+        for w, k in re.findall(rf"({COUNTW})(\s?만)?", t):
+            if w not in allowed or (k and w not in after):
+                cnt.append(w + (" 만에" if k else ""))
     out.append((0, "연속 일수가 코드 값과 같음", not cnt, (", ".join(dict.fromkeys(cnt)) + f" (코드 = {f['streak']})") if cnt else "없음"))
+    # 7차 ① 같은 시장 앞 편 제목과 이어진 두 낱말 겹침
+    prev_t = (LINK.get(key) or {}).get("prev_titles") or []
+    mine = pairs(titles[0]) if titles else set()
+    dup = sorted({" ".join(p) for t in prev_t for p in pairs(t) & mine})
+    out.append((0, "앞 편 제목과 겹치지 않음", not dup, ", ".join(dup) or "없음"))
+    # 7차 ② 오르내림 모름 종목에 움직임 말(재료 문장이 그 종목 움직임을 적었으면 봐줌)
+    moves = D6.stock_moves(key)
+    msents = D6.sentences(mat)
+    bad = []
+    for n in D4.names_in(key):
+        if n in moves or any(n in s and re.search(MOVE, s) for s in msents):
+            continue
+        nm = {n, n.split()[0]} if len(n.split()[0]) >= 2 else {n}  # `버크셔 해서웨이` → 버크셔
+        for t in cuts + titles + [say]:
+            for s in D6.sentences(t):
+                for c in D6.clauses(s):
+                    if any(x in c for x in nm) and re.search(MOVE, c):
+                        bad.append(f"{n} {c.strip()[:30]}")
+    out.append((0, "오르내림 모름 종목에 움직임 말 없음", not bad, " / ".join(dict.fromkeys(bad)) or "없음"))
     # 미국 편에 한국 이야기
     if f["market"] == "us":
         kr = sorted({mm.group(0) for t in allt for mm in re.finditer(US_KR, t)})
@@ -334,11 +373,12 @@ def run():
     res = {"writers": WRITERS, "runs": RUNS, "days": {}}
     for r in range(RUNS):
         for w in WRITERS:
-            record, prev = {}, {"us": (None, None), "kr": (None, None)}
+            record, prev, ptitles = {}, {"us": (None, None), "kr": (None, None)}, {"us": [], "kr": []}
             for i, key in enumerate(ORDER):
                 f = D1.FACTS[key]
                 pq, pt = prev[f["market"]]
-                LINK[key] = {"prev_q": pq, "prev_topic": pt, "tok": link_token(key, pt) if pt else None}
+                LINK[key] = {"prev_q": pq, "prev_topic": pt, "tok": link_token(key, pt) if pt else None,
+                             "prev_titles": list(ptitles[f["market"]])}
                 f["prev"] = pq  # 3차 검사 `끝 물음이 앞 편 물음과 다름`
                 D4.CANDS[key] = D5.candidates(key, record)
                 _REC.clear()
@@ -359,8 +399,9 @@ def run():
                     if isinstance(rc, dict) and (rc.get("card") or "")[:3].upper() in CARDS:
                         record[rc["card"][:3].upper()] = {"i": i * 10 + n, "w": rc.get("weather"), "t": rc.get("time"), "day": key}
                 q, tp = final(out, key)
-                if q:
-                    prev[f["market"]] = (q, tp)
+                prev[f["market"]] = (q, tp) if (q and out["pass"]) else (None, None)  # 7차 ③ 걸린 채 끝난 편의 물음은 넘기지 않음
+                if last and (last["raw"].get("title") or "").strip():
+                    ptitles[f["market"]].append(last["raw"]["title"].strip())
                 print(f"    → 물음 {q} · 소재 {tp} · 이음 {LINK[key]['tok'] or '없음'}", flush=True)
                 d = res["days"].setdefault(key, {"names": D4.names_in(key), "out": {}})
                 d["out"].setdefault(w, []).append(out)
