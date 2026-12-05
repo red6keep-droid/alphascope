@@ -21,7 +21,7 @@ ART = 80   # 캐릭터 80 × 80(72 에서 10% 키워 정수로) — 카드 세�
 # 한 편 = 한 장. q = 홈 카드 문장(강조만 <b>), img = 칼럼 캐릭터 그림(시장별 dict 또는 한 장 · 여러 장 list), href = 글
 # 그림 = 그 홈 시장의 결론 캐릭터 — 칼럼 결론이 시장마다 갈리면 한국 홈 · 미국 홈 그림이 다르다(글 본문 결론 말풍선과 같은 그림)
 CARDS = [
-    {"q": "<b>양자 컴퓨터 공포</b>, 비트코인 급락은 계속될까?", "href": "mock_future_quantum.html", "img": "column_quantum_no.webp"},
+    {"q": "<b>양자 컴퓨터 공포</b>, 비트코인 급락은 계속될까?", "href": "mock_future_quantum.html", "img": "column_quantum_coin.webp"},
     {"q": "올 연말 <b>산타 랠리</b>, 정말 올까?", "href": "mock_future_santa.html", "img": "column_santa_hat.webp"},
 ]
 # 한 편 = 캐릭터 하나, 편마다 상승이 · 하락이를 번갈아(넘어갈 때 같은 캐릭터가 이어 나오지 않게, 2026-12-05). 최신 편 먼저(테마 columns.json 순서)
