@@ -26,11 +26,7 @@ MC = os.path.join(EXP, "market-commentary", "output")
 MOODS = {
     "down": (os.path.join(MC, "mock_story_us.html"), "img/float_down_b.gif", os.path.join(BASE, "output", "mock_float_story.html")),
     "up":   (os.path.join(MC, "mock_story.html"), "img/float_up_b.gif", os.path.join(BASE, "output", "mock_float_story_up.html")),
-    "flat": (os.path.join(MC, "mock_story_theme_flat_a.html"), "img/float_mid_ph.png", os.path.join(BASE, "output", "mock_float_story_flat.html")),
-}
-# 상승 · 보합 원 그림이 오기 전 자리 채우기 = 기준 그림을 제안한 하늘 색 위에 얹은 정지 그림(색 확인용).
-PH_SKY = {   # (위 하늘, 지평선 빛, 땅)
-    "flat": ("float_mid_ph.png", "ref_mid.png", ((36, 21, 68), (80, 48, 120), (150, 110, 190)), (38, 40, 58)),  # 땅거미: 짙은 보라 → 연보라
+    "flat": (os.path.join(MC, "mock_story_theme_flat_a.html"), "img/float_mid_b.gif", os.path.join(BASE, "output", "mock_float_story_flat.html")),
 }
 
 D = 59   # 원 지름(px) — 12-05 60 → 72 → 66 → 59(B안 밤 배경이 눈에 띄어 10% 작게, 정수)
@@ -248,27 +244,6 @@ JS = """
 """
 
 
-def placeholder(mood):
-    """상승 · 보합 원 자리 채우기 그림(176 정사각형) — 하늘 그러데이션 + 땅 + 기준 그림."""
-    from PIL import Image
-    name, ref, (top, mid, glow), ground = PH_SKY[mood]
-    N, H0 = 176, 140   # 지평선 높이
-    im = Image.new("RGB", (N, N))
-    px = im.load()
-    for y in range(N):
-        if y >= H0:
-            c = ground
-        else:
-            t = y / H0
-            a, b, u = (top, mid, t / 0.6) if t < 0.6 else (mid, glow, (t - 0.6) / 0.4)
-            c = tuple(int(a[i] + (b[i] - a[i]) * u) for i in range(3))
-        for x in range(N):
-            px[x, y] = c
-    ch = Image.open(os.path.join(BASE, "cells", "src", ref)).convert("RGBA").resize((150, 150), Image.LANCZOS)
-    im.paste(ch, (13, 22), ch)
-    im.save(os.path.join(BASE, "output", "img", name))
-
-
 def main():
     sys.stdout.reconfigure(encoding="utf-8")
     for mood in ("down", "up", "flat"):
@@ -277,8 +252,6 @@ def main():
 
 def build(mood):
     SRC, IMGSRC, OUT = MOODS[mood]
-    if mood in PH_SKY:
-        placeholder(mood)
     if not os.path.exists(SRC):
         script = "mock_story_theme.py" if mood == "flat" else "mock_story.py"
         subprocess.run([sys.executable, os.path.join(EXP, "market-commentary", script)], check=True)
