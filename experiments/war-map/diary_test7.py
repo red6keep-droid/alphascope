@@ -153,12 +153,23 @@ D3.material = material
 D3.material_text = material_text
 
 # ── 이어 쓰기 ─────────────────────────────────────────
-GENERIC = {"미국", "오늘", "내일", "다음", "이번", "여부", "지표", "발표", "확인", "흐름", "향방", "시장", "증시"}
+GENERIC = {"미국", "오늘", "내일", "다음", "이번", "여부", "지표", "발표", "확인", "흐름", "향방", "시장", "증시", "보고서", "결과", "청구", "신규"}
 LINK = {}   # key → {"prev_q", "prev_topic", "tok"(이을 낱말 · 없으면 None)} — 사슬을 돌 때 채움
 
 
+SUFFIX = ("보고서", "지표", "발표", "결과", "청구")  # 일의 이름 꼬리 — 답이 난 날엔 `고용 감소` · `실업수당` 처럼 꼬리 없이 나옴(7차: 고용보고서 → 12.05 고용 감소를 놓침)
+
+
 def tokens(topic):
-    return [t for t in re.split(r"[\s·,()/]+", topic or "") if len(t) >= 2 and t not in GENERIC]
+    out = []
+    for t in re.split(r"[\s·,()/]+", topic or ""):
+        if len(t) < 2 or t in GENERIC:
+            continue
+        out.append(t)
+        for s in SUFFIX:
+            if t.endswith(s) and len(t) - len(s) >= 2 and t[:-len(s)] not in GENERIC:
+                out.append(t[:-len(s)])  # 줄기는 뒤에 — 온 낱말이 먼저 맞으면 그것을 씀
+    return out
 
 
 def link_token(key, prev_topic):
