@@ -92,7 +92,7 @@ KO = {
     "home_banner": "홈 주식 공부 배너", "top_banner": "글 위 주식 공부 띠 배너", "study_head": "강좌 목록 머리 그림", "share_study": "강좌 공유 썸네일(1200×600)",
     "market-up": "시황 분위기 — 오름", "market-flat": "시황 분위기 — 보합", "market-down": "시황 분위기 — 내림",
     "strong_up": "시황 기본 배너 — 크게 오름", "up": "시황 기본 배너 — 오름", "flat": "시황 기본 배너 — 보합", "down": "시황 기본 배너 — 내림", "plunge": "시황 기본 배너 — 급락",
-    "logo": "Newfact 로고 표시(SVG)", "share_logo": "공유 썸네일(로고 + Newfact, 1200×600)", "icon-192": "앱 아이콘 192", "icon-512": "앱 아이콘 512", "apple-touch-icon": "애플 홈 화면 아이콘", "favicon-48": "파비콘",
+    "logo": "Newfact 로고 표시(SVG)", "logo_newfact": "Newfact 공식 로고(표시 + 글자, SVG 원본)", "share_logo": "공유 썸네일(로고 + Newfact, 1200×600)", "icon-192": "앱 아이콘 192", "icon-512": "앱 아이콘 512", "apple-touch-icon": "애플 홈 화면 아이콘", "favicon-48": "파비콘",
 }
 COLUMN = {   # 칼럼 홈 카드 컷 — 이름 → (누구, 뜻)
     "santa": ("상승이", "산타 · 선물 자루(산타 랠리)"), "selfdrive": ("상승이", "자율주행 자동차 · 운전대에서 손 뗌"), "glasses": ("상승이", "똑똑한 안경 · 떠 있는 화면"),
@@ -115,7 +115,7 @@ GLYPH_KO = {"calendar": "달력", "news": "뉴스", "trend": "오름 추세", "t
             "gauge": "계기판", "range": "범위", "pie": "원그래프 · 비중", "building": "건물 · 기업", "scale": "저울 · 비교", "clock": "시계", "person": "사람 · 인물",
             "t_air": "항공", "t_travel": "여행", "t_chem": "화학", "t_build": "건설", "t_defense": "방산", "t_oil": "원유", "t_refine": "정유", "t_ship": "조선 · 해운", "t_car": "자동차",
             "t_phone": "휴대폰", "t_shop": "쇼핑 · 경기소비재", "t_steel": "철강", "t_solar": "태양광", "t_chip": "반도체 · 기술", "t_tool": "기계 · 산업재",
-            "s_fin": "금융", "s_health": "헬스케어", "s_estate": "부동산", "s_comm": "커뮤니케이션", "s_staples": "필수소비재", "s_util": "유틸리티", "s_material": "소재"}
+            "s_fin": "금융", "s_health": "헬스케어", "s_estate": "부동산", "s_comm": "커뮤니케이션", "s_staples": "필수소비재", "s_util": "유틸리티", "s_material": "소재", "gift": "선물 · 연말"}
 
 GROUP_USE = {   # 묶음 → 지금 쓰는 화면(표 머리 요약)
     "강좌 캐릭터 컷": "주식 공부 강좌 글 · 칼럼(강조 줄 · 대결 · 말풍선) · 댓글 스티커", "댓글 스티커": "댓글 · 토론 스티커, 강좌 입문 과정 강조 줄 일부",
@@ -209,9 +209,10 @@ def rows():
         for f in sorted(glob.glob(os.path.join(HERE, pat))):
             k = os.path.splitext(os.path.basename(f))[0]
             add("배너", "배너", KO.get(k, ""), "강좌 · 홈 배너" if "course" in pat else "시황 해설 배너(banner.py)", "experiments/" + pat.rsplit("/", 1)[0] + "/" + os.path.basename(f), (IMG + where + os.path.basename(f)) if where else "", f)
-    for f in sorted(glob.glob(os.path.join(HERE, "..", "pwa", "*.png"))):
+    for f in sorted(glob.glob(os.path.join(HERE, "..", "pwa", "*.png")) + glob.glob(os.path.join(HERE, "..", "pwa", "logo_newfact.svg"))):
         k = os.path.splitext(os.path.basename(f))[0]
-        add("로고 · 앱 아이콘", "로고", KO.get(k, ""), "앱 아이콘 · 공유 그림(pwa/)", "pwa/" + os.path.basename(f), "", f)
+        src = f'<img src="data:image/svg+xml;base64,{base64.b64encode(open(f, "rb").read()).decode()}" alt="" style="max-width:100%;max-height:60px">' if f.endswith(".svg") else f
+        add("로고 · 앱 아이콘", "로고", KO.get(k, ""), "공식 로고 원본 — 새 로고 그림은 여기서 만든다" if k == "logo_newfact" else "앱 아이콘 · 공유 그림(pwa/)", "pwa/" + os.path.basename(f), "", src)
     # 11 선 아이콘(코드 안 SVG)
     svg = lambda inner: (f'<svg viewBox="0 0 16 16" width="44" height="44" fill="none" stroke="#111" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round">{inner}</svg>')   # noqa: E731
     for k, inner in dk.ICON_GLYPHS.items():
@@ -348,7 +349,7 @@ def page(R):
         t, sb, g = key
         cards = []
         for (_, who, ko, use, path, url, src) in groups[key]:
-            pic = src if src.lstrip().startswith(("<svg", "<span")) else f'<img loading="lazy" src="{thumb(src)}" alt="">'
+            pic = src if src.lstrip().startswith(("<svg", "<span", "<img")) else f'<img loading="lazy" src="{thumb(src)}" alt="">'
             copy = use.split("`")[1] if "`" in use and not use.startswith(("{", "dk.")) else use.split(" — ")[0]
             s = html.escape(" ".join([g, t, sb, who, ko, use, path]).lower(), quote=True)
             cards.append(f'<div class="card" data-s="{s}"><div class="pic">{pic}</div><div class="ko{"" if ko else " none"}">{html.escape(ko or "뜻 없음 — KO 에 한 줄")}</div>'
