@@ -8,7 +8,7 @@
   `한눈에 보기` 카드가 원 자리까지 올라오면 숨고(그 아래 본문 내내 숨김), 위로 올리면 다시 나타난다.
 - 원을 누르면 배너가 위로 올라가며 사라지고, 제목 영역이 아래로 벌어지며 그 사이에 전장 일지가 펼쳐진다.
   일지 맨 아래 `닫기` = 시황 글로 돌아감.
-- 원 안 그림 = 하락이 걷기 A안 루프(output/img/float_down_a.gif). 일지 글 = 일지 시험 글(diary-test 5차) 한 편을 자리 채우기로.
+- 원 안 그림 = 하락이 걷기 A안 루프(output/img/float_down_a.gif, 좌우 뒤집어 왼쪽으로 걷게). 일지 글 = 일지 시험 글(diary-test 5차) 한 편을 자리 채우기로.
 - 출력: output/mock_float_story.html (커밋 안 함). AI 0 · 네트워크 0.
 """
 import os
@@ -23,7 +23,7 @@ OUT = os.path.join(BASE, "output", "mock_float_story.html")
 D = 72   # 원 지름(px) — 12-05 60 → 72(원만 20% 크게)
 IMG = 60   # 원 안 캐릭터 그림 크기(px) — 그대로
 GUT = 11   # 화면 오른쪽 여백(px) — 12-05 글 영역 바깥선(14)보다 3 더 오른쪽
-GAP = 2   # 제목 글자와 원 사이(px) — 원이 차지한 칸에 제목 두 줄이 들어오지 않게(첫 줄은 원 가운데 앞에서 끊고, 닿으면 제목을 내림)
+GAP = 2   # 제목 글자와 원 사이(px) — 원이 차지한 칸에 제목 두 줄이 들어오지 않게(첫 줄은 원 왼쪽 끝 앞에서 끊고, 닿으면 제목을 내림)
 
 DIARY = {   # 자리 채우기 — 일지 글은 전장 일지 창 몫
     "title": "전선에서 불어온 찬 바람",
@@ -90,7 +90,7 @@ JS = """
   var top0=0, open=false;
   var tspan=head.querySelector('span>span:last-child'), orig=tspan?tspan.textContent:'';
   function esc(t){ var d=document.createElement('div'); d.textContent=t; return d.innerHTML; }
-  function fitHead(left, cy){   // 제목 두 줄이 원 안으로 들어오지 않게: 첫 줄 = 원 가운데보다 왼쪽에서 끝나는 마지막 낱말까지, 그래도 원 아래쪽에 닿는 글자가 있으면 제목을 그만큼 내림
+  function fitHead(left, cy){   // 제목 두 줄이 원 영역에 들어오지 않게: 첫 줄 = 원 왼쪽 끝 - GAP 앞에서 끝나는 마지막 낱말까지(12-05 원 72 로 키운 뒤 `3대`가 원 아래로 들어가 고침), 그래도 원 아래쪽에 닿는 글자가 있으면 제목을 그만큼 내림
     if(!tspan) return;
     tspan.textContent=orig; head.style.paddingTop='';
     var cx=left+D/2, R=D/2, node=tspan.firstChild, words=orig.split(' '), pos=0, cut=-1, top1=null;
@@ -98,7 +98,7 @@ JS = """
       pos+=words[i].length;
       var rg=document.createRange(); rg.setStart(node,pos-1); rg.setEnd(node,pos); var q=rg.getBoundingClientRect();
       if(top1===null) top1=q.top; else if(q.top>top1+4) break;
-      if(q.right<=cx) cut=pos;
+      if(q.right<=left-GAP) cut=pos;
       pos+=1;
     }
     if(cut>0 && cut<orig.length) tspan.innerHTML=esc(orig.slice(0,cut))+'<br>'+esc(orig.slice(cut+1));
