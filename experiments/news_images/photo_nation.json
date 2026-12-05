@@ -5239,5 +5239,705 @@
   "off": false,
   "cat": "병원",
   "check": ""
+ },
+ "8_사건-분류/파업_·_노동/파업_부족01.jpg": {
+  "nation": "미국",
+  "where": "",
+  "people": "",
+  "text": "",
+  "note": "#1 Strike and protest rally and march for a · 12-05 부족 분류 · 뺌(맥도날드 간판)",
+  "off": true,
+  "cat": "파업",
+  "check": "맥도날드 간판"
+ },
+ "8_사건-분류/파업_·_노동/파업_부족02.jpg": {
+  "nation": "미국",
+  "where": "",
+  "people": "",
+  "text": "",
+  "note": "#2 Fast food workers on strike for higher m · 12-05 부족 분류",
+  "off": false,
+  "cat": "파업",
+  "check": ""
+ },
+ "8_사건-분류/관세_·_무역/관세_부족01.jpg": {
+  "nation": "공통",
+  "where": "",
+  "people": "",
+  "text": "",
+  "note": "#3 Cargo Containers Stack up · 12-05 부족 분류",
+  "off": false,
+  "cat": "관세",
+  "check": ""
+ },
+ "8_사건-분류/관세_·_무역/관세_부족02.jpg": {
+  "nation": "공통",
+  "where": "",
+  "people": "",
+  "text": "",
+  "note": "#4 Freeport; Malta · 12-05 부족 분류",
+  "off": false,
+  "cat": "관세",
+  "check": ""
+ },
+ "8_사건-분류/관세_·_무역/관세_부족03.jpg": {
+  "nation": "공통",
+  "where": "",
+  "people": "",
+  "text": "",
+  "note": "#5 Multicolored containers · 12-05 부족 분류",
+  "off": false,
+  "cat": "관세",
+  "check": ""
+ },
+ "8_사건-분류/관세_·_무역/관세_부족04.jpg": {
+  "nation": "공통",
+  "where": "",
+  "people": "",
+  "text": "",
+  "note": "#6 IMG_2012 copy · 12-05 부족 분류",
+  "off": false,
+  "cat": "관세",
+  "check": ""
+ },
+ "8_사건-분류/관세_·_무역/관세_부족05.jpg": {
+  "nation": "공통",
+  "where": "",
+  "people": "",
+  "text": "",
+  "note": "#7 Stacks shipping containers Port Barcelon · 12-05 부족 분류",
+  "off": false,
+  "cat": "관세",
+  "check": ""
+ },
+ "8_사건-분류/관세_·_무역/관세_부족06.jpg": {
+  "nation": "공통",
+  "where": "",
+  "people": "",
+  "text": "",
+  "note": "#8 Shipping containers port · 12-05 부족 분류",
+  "off": false,
+  "cat": "관세",
+  "check": ""
+ },
+ "8_사건-분류/관세_·_무역/관세_부족07.jpg": {
+  "nation": "공통",
+  "where": "",
+  "people": "",
+  "text": "",
+  "note": "#9 TICT Tokyo International Container Termi · 12-05 부족 분류",
+  "off": false,
+  "cat": "관세",
+  "check": ""
+ },
+ "8_사건-분류/관세_·_무역/관세_부족08.jpg": {
+  "nation": "공통",
+  "where": "",
+  "people": "",
+  "text": "",
+  "note": "#10 Stacking · 12-05 부족 분류 · 뺌(HYUNDAI 상표 컨테이너)",
+  "off": true,
+  "cat": "관세",
+  "check": "HYUNDAI 상표 컨테이너"
+ },
+ "3_업종/의료기기_·_병원/병원_부족01.jpg": {
+  "nation": "공통",
+  "where": "",
+  "people": "",
+  "text": "",
+  "note": "#11 Ward at Alpha Hospital · 12-05 부족 분류",
+  "off": false,
+  "cat": "병원",
+  "check": ""
+ },
+ "3_업종/의료기기_·_병원/병원_부족02.jpg": {
+  "nation": "한국",
+  "where": "",
+  "people": "",
+  "text": "",
+  "note": "#12 New 'toy' · 12-05 부족 분류",
+  "off": false,
+  "cat": "병원",
+  "check": ""
+ },
+ "3_업종/의료기기_·_병원/병원_부족03.jpg": {
+  "nation": "미국",
+  "where": "",
+  "people": "",
+  "text": "",
+  "note": "#13 EMT/Nursing Pediatric Emergency Simulati · 12-05 부족 분류",
+  "off": false,
+  "cat": "병원",
+  "check": ""
+ },
+ "3_업종/의료기기_·_병원/병원_부족04.jpg": {
+  "nation": "그 밖",
+  "where": "",
+  "people": "",
+  "text": "",
+  "note": "#14 British medics help earthquake-hit hospi · 12-05 부족 분류",
+  "off": false,
+  "cat": "병원",
+  "check": ""
+ },
+ "3_업종/의료기기_·_병원/병원_부족05.jpg": {
+  "nation": "공통",
+  "where": "",
+  "people": "",
+  "text": "",
+  "note": "#15 095408 · 12-05 부족 분류",
+  "off": false,
+  "cat": "병원",
+  "check": ""
+ },
+ "3_업종/의료기기_·_병원/병원_부족06.jpg": {
+  "nation": "한국",
+  "where": "",
+  "people": "",
+  "text": "",
+  "note": "#16 John_Linton_MD_02 · 12-05 부족 분류",
+  "off": false,
+  "cat": "병원",
+  "check": ""
+ },
+ "3_업종/의료기기_·_병원/병원_부족07.jpg": {
+  "nation": "공통",
+  "where": "",
+  "people": "",
+  "text": "",
+  "note": "#17 Army trainers teach NHS medics how to pu · 12-05 부족 분류",
+  "off": false,
+  "cat": "병원",
+  "check": ""
+ },
+ "3_업종/의료기기_·_병원/병원_부족08.jpg": {
+  "nation": "공통",
+  "where": "",
+  "people": "",
+  "text": "",
+  "note": "#18 MEDFLAG 2009 - Swaziland DENCAP - U.S. A · 12-05 부족 분류",
+  "off": false,
+  "cat": "병원",
+  "check": ""
+ },
+ "3_업종/의료기기_·_병원/병원_부족09.jpg": {
+  "nation": "공통",
+  "where": "",
+  "people": "",
+  "text": "",
+  "note": "#19 Medical supplies and equipment · 12-05 부족 분류",
+  "off": false,
+  "cat": "병원",
+  "check": ""
+ },
+ "3_업종/의료기기_·_병원/의료기기_부족01.jpg": {
+  "nation": "공통",
+  "where": "",
+  "people": "",
+  "text": "",
+  "note": "#20 bone scan · 12-05 부족 분류",
+  "off": false,
+  "cat": "의료기기",
+  "check": ""
+ },
+ "3_업종/의료기기_·_병원/의료기기_부족02.jpg": {
+  "nation": "공통",
+  "where": "",
+  "people": "",
+  "text": "",
+  "note": "#21 CT and PET Scanner · 12-05 부족 분류",
+  "off": false,
+  "cat": "의료기기",
+  "check": ""
+ },
+ "3_업종/의료기기_·_병원/의료기기_부족03.jpg": {
+  "nation": "공통",
+  "where": "",
+  "people": "",
+  "text": "",
+  "note": "#22 120519-O-ZZ999-006.jpg · 12-05 부족 분류",
+  "off": false,
+  "cat": "의료기기",
+  "check": ""
+ },
+ "3_업종/의료기기_·_병원/의료기기_부족04.jpg": {
+  "nation": "그 밖",
+  "where": "",
+  "people": "",
+  "text": "",
+  "note": "#23 2015_10_14_Breast_Cancer-15 · 12-05 부족 분류",
+  "off": false,
+  "cat": "의료기기",
+  "check": ""
+ },
+ "3_업종/의료기기_·_병원/의료기기_부족05.jpg": {
+  "nation": "미국",
+  "where": "",
+  "people": "",
+  "text": "",
+  "note": "#24 180504-N-RM689-0079 · 12-05 부족 분류",
+  "off": false,
+  "cat": "의료기기",
+  "check": ""
+ },
+ "3_업종/의료기기_·_병원/의료기기_부족06.jpg": {
+  "nation": "공통",
+  "where": "",
+  "people": "",
+  "text": "",
+  "note": "#25 DSC01388 - Operating Theatre · 12-05 부족 분류",
+  "off": false,
+  "cat": "의료기기",
+  "check": ""
+ },
+ "3_업종/의료기기_·_병원/의료기기_부족07.jpg": {
+  "nation": "공통",
+  "where": "",
+  "people": "",
+  "text": "",
+  "note": "#26 All ok with da brain... for now. · 12-05 부족 분류",
+  "off": false,
+  "cat": "의료기기",
+  "check": ""
+ },
+ "3_업종/의료기기_·_병원/의료기기_부족08.jpg": {
+  "nation": "그 밖",
+  "where": "",
+  "people": "",
+  "text": "",
+  "note": "#27 444 (309) · 12-05 부족 분류",
+  "off": false,
+  "cat": "의료기기",
+  "check": ""
+ },
+ "3_업종/의료기기_·_병원/의료기기_부족09.jpg": {
+  "nation": "공통",
+  "where": "",
+  "people": "",
+  "text": "",
+  "note": "#28 Ultrasound Therapy · 12-05 부족 분류",
+  "off": false,
+  "cat": "의료기기",
+  "check": ""
+ },
+ "3_업종/의료기기_·_병원/의료기기_부족10.jpg": {
+  "nation": "공통",
+  "where": "",
+  "people": "",
+  "text": "",
+  "note": "#29 rows and rows · 12-05 부족 분류",
+  "off": false,
+  "cat": "의료기기",
+  "check": ""
+ },
+ "3_업종/의료기기_·_병원/의료기기_부족11.jpg": {
+  "nation": "공통",
+  "where": "",
+  "people": "",
+  "text": "",
+  "note": "#30 Ultrasound Therapy · 12-05 부족 분류",
+  "off": false,
+  "cat": "의료기기",
+  "check": ""
+ },
+ "8_사건-분류/재정_·_정치_·_선거/정치_부족01.jpg": {
+  "nation": "미국",
+  "where": "",
+  "people": "",
+  "text": "",
+  "note": "#31 US Capitol Building · 12-05 부족 분류",
+  "off": false,
+  "cat": "정치",
+  "check": ""
+ },
+ "8_사건-분류/재정_·_정치_·_선거/정치_부족02.jpg": {
+  "nation": "미국",
+  "where": "",
+  "people": "",
+  "text": "",
+  "note": "#32 US Capitol Building · 12-05 부족 분류",
+  "off": false,
+  "cat": "정치",
+  "check": ""
+ },
+ "8_사건-분류/재정_·_정치_·_선거/정치_부족03.jpg": {
+  "nation": "한국",
+  "where": "",
+  "people": "",
+  "text": "",
+  "note": "#33 President Trump's Trip to Asia · 12-05 부족 분류",
+  "off": false,
+  "cat": "정치",
+  "check": ""
+ },
+ "8_사건-분류/재정_·_정치_·_선거/정치_부족04.jpg": {
+  "nation": "한국",
+  "where": "",
+  "people": "",
+  "text": "",
+  "note": "#34 President Trump's Trip to Asia · 12-05 부족 분류 · 뺌(트럼프 얼굴 화면)",
+  "off": true,
+  "cat": "정치",
+  "check": "트럼프 얼굴 화면"
+ },
+ "8_사건-분류/재정_·_정치_·_선거/정치_부족05.jpg": {
+  "nation": "그 밖",
+  "where": "",
+  "people": "",
+  "text": "",
+  "note": "#35 In the Parliament Chamber EU · 12-05 부족 분류",
+  "off": false,
+  "cat": "정치",
+  "check": ""
+ },
+ "8_사건-분류/재정_·_정치_·_선거/정치_부족06.jpg": {
+  "nation": "한국",
+  "where": "",
+  "people": "",
+  "text": "",
+  "note": "#36 President Trump's Trip to Asia · 12-05 부족 분류",
+  "off": false,
+  "cat": "정치",
+  "check": ""
+ },
+ "8_사건-분류/재정_·_정치_·_선거/정치_부족07.jpg": {
+  "nation": "미국",
+  "where": "",
+  "people": "",
+  "text": "",
+  "note": "#37 US Capitol Building-1 · 12-05 부족 분류",
+  "off": false,
+  "cat": "정치",
+  "check": ""
+ },
+ "8_사건-분류/재정_·_정치_·_선거/정치_부족08.jpg": {
+  "nation": "미국",
+  "where": "",
+  "people": "",
+  "text": "",
+  "note": "#38 US Capitol Building · 12-05 부족 분류",
+  "off": false,
+  "cat": "정치",
+  "check": ""
+ },
+ "8_사건-분류/재정_·_정치_·_선거/정치_부족09.jpg": {
+  "nation": "미국",
+  "where": "",
+  "people": "",
+  "text": "",
+  "note": "#39 US Capitol Building · 12-05 부족 분류",
+  "off": false,
+  "cat": "정치",
+  "check": ""
+ },
+ "8_사건-분류/재정_·_정치_·_선거/정치_부족10.jpg": {
+  "nation": "그 밖",
+  "where": "",
+  "people": "",
+  "text": "",
+  "note": "#40 Austria-00130 - Austrian Parliament · 12-05 부족 분류",
+  "off": false,
+  "cat": "정치",
+  "check": ""
+ },
+ "8_사건-분류/재정_·_정치_·_선거/정치_부족11.jpg": {
+  "nation": "한국",
+  "where": "",
+  "people": "",
+  "text": "",
+  "note": "#41 21762602_1436200179801044_16630092935234 · 12-05 부족 분류 · 뺌(한미일 정상 회의 · 실제 인물)",
+  "off": true,
+  "cat": "정치",
+  "check": "한미일 정상 회의 · 실제 인물"
+ },
+ "8_사건-분류/재정_·_정치_·_선거/선거_부족01.jpg": {
+  "nation": "공통",
+  "where": "",
+  "people": "",
+  "text": "",
+  "note": "#42 Ballot boxes from the 2008 London electi · 12-05 부족 분류",
+  "off": false,
+  "cat": "선거",
+  "check": ""
+ },
+ "3_업종/메모리_·_반도체_장비/전자부품_부족01.jpg": {
+  "nation": "공통",
+  "where": "",
+  "people": "",
+  "text": "",
+  "note": "#43 JTAG board 1 · 12-05 부족 분류",
+  "off": false,
+  "cat": "전자 부품",
+  "check": ""
+ },
+ "3_업종/메모리_·_반도체_장비/전자부품_부족02.jpg": {
+  "nation": "공통",
+  "where": "",
+  "people": "",
+  "text": "",
+  "note": "#44 Computer Circuit Board Macro · 12-05 부족 분류",
+  "off": false,
+  "cat": "전자 부품",
+  "check": ""
+ },
+ "3_업종/메모리_·_반도체_장비/전자부품_부족03.jpg": {
+  "nation": "공통",
+  "where": "",
+  "people": "",
+  "text": "",
+  "note": "#45 wafer - 3 · 12-05 부족 분류",
+  "off": false,
+  "cat": "전자 부품",
+  "check": ""
+ },
+ "3_업종/메모리_·_반도체_장비/전자부품_부족04.jpg": {
+  "nation": "공통",
+  "where": "",
+  "people": "",
+  "text": "",
+  "note": "#46 Free circuit board macro image · 12-05 부족 분류",
+  "off": false,
+  "cat": "전자 부품",
+  "check": ""
+ },
+ "3_업종/2차전지/2차전지_부족01.jpg": {
+  "nation": "공통",
+  "where": "",
+  "people": "",
+  "text": "",
+  "note": "#47 Santa’s Electric · 12-05 부족 분류",
+  "off": false,
+  "cat": "2차전지",
+  "check": ""
+ },
+ "3_업종/2차전지/2차전지_부족02.jpg": {
+  "nation": "공통",
+  "where": "",
+  "people": "",
+  "text": "",
+  "note": "#48 Plug-In 2010 · 12-05 부족 분류",
+  "off": false,
+  "cat": "2차전지",
+  "check": ""
+ },
+ "3_업종/2차전지/2차전지_부족03.jpg": {
+  "nation": "공통",
+  "where": "",
+  "people": "",
+  "text": "",
+  "note": "#49 Automated disassembly methods for electr · 12-05 부족 분류",
+  "off": false,
+  "cat": "2차전지",
+  "check": ""
+ },
+ "3_업종/2차전지/2차전지_부족04.jpg": {
+  "nation": "공통",
+  "where": "",
+  "people": "",
+  "text": "",
+  "note": "#50 Balzac Fresh Food Distribution Center -  · 12-05 부족 분류",
+  "off": false,
+  "cat": "2차전지",
+  "check": ""
+ },
+ "3_업종/조선/조선_부족01.jpg": {
+  "nation": "공통",
+  "where": "",
+  "people": "",
+  "text": "",
+  "note": "#51 LNG Carrier Excel at Wickham Point in Ap · 12-05 부족 분류",
+  "off": false,
+  "cat": "조선",
+  "check": ""
+ },
+ "3_업종/조선/조선_부족02.jpg": {
+  "nation": "공통",
+  "where": "",
+  "people": "",
+  "text": "",
+  "note": "#52 Milburn Carrier 2.Cement Carrier. · 12-05 부족 분류",
+  "off": false,
+  "cat": "조선",
+  "check": ""
+ },
+ "3_업종/조선/조선_부족03.jpg": {
+  "nation": "공통",
+  "where": "",
+  "people": "",
+  "text": "",
+  "note": "#53 M V Irvinga Dry Dock. · 12-05 부족 분류",
+  "off": false,
+  "cat": "조선",
+  "check": ""
+ },
+ "3_업종/조선/조선_부족04.jpg": {
+  "nation": "공통",
+  "where": "",
+  "people": "",
+  "text": "",
+  "note": "#54 LNG Carrier · 12-05 부족 분류",
+  "off": false,
+  "cat": "조선",
+  "check": ""
+ },
+ "3_업종/유통_·_대형마트/유통_부족01.jpg": {
+  "nation": "미국",
+  "where": "",
+  "people": "",
+  "text": "",
+  "note": "#55 Supermarket · 12-05 부족 분류",
+  "off": false,
+  "cat": "유통",
+  "check": ""
+ },
+ "3_업종/유통_·_대형마트/유통_부족02.jpg": {
+  "nation": "그 밖",
+  "where": "",
+  "people": "",
+  "text": "",
+  "note": "#56 supermarket · 12-05 부족 분류",
+  "off": false,
+  "cat": "유통",
+  "check": ""
+ },
+ "3_업종/유통_·_대형마트/유통_부족03.jpg": {
+  "nation": "공통",
+  "where": "",
+  "people": "",
+  "text": "",
+  "note": "#57 Last weekend, I went to an organic super · 12-05 부족 분류",
+  "off": false,
+  "cat": "유통",
+  "check": ""
+ },
+ "3_업종/유통_·_대형마트/유통_부족04.jpg": {
+  "nation": "공통",
+  "where": "",
+  "people": "",
+  "text": "",
+  "note": "#58 A supermarket aisle with shelves filled  · 12-05 부족 분류",
+  "off": false,
+  "cat": "유통",
+  "check": ""
+ },
+ "3_업종/유통_·_대형마트/유통_부족05.jpg": {
+  "nation": "미국",
+  "where": "",
+  "people": "",
+  "text": "",
+  "note": "#59 FBCENC at Durham · 12-05 부족 분류",
+  "off": false,
+  "cat": "유통",
+  "check": ""
+ },
+ "3_업종/유통_·_대형마트/유통_부족06.jpg": {
+  "nation": "미국",
+  "where": "",
+  "people": "",
+  "text": "",
+  "note": "#60 Walmart Shopper Selects Frozen Food Item · 12-05 부족 분류",
+  "off": false,
+  "cat": "유통",
+  "check": ""
+ },
+ "8_사건-분류/물가/물가_부족01.jpg": {
+  "nation": "공통",
+  "where": "",
+  "people": "",
+  "text": "",
+  "note": "#61 produce · 12-05 부족 분류",
+  "off": false,
+  "cat": "물가",
+  "check": ""
+ },
+ "8_사건-분류/물가/물가_부족02.jpg": {
+  "nation": "공통",
+  "where": "",
+  "people": "",
+  "text": "",
+  "note": "#62 from @healthgivinginspirations - Love th · 12-05 부족 분류",
+  "off": false,
+  "cat": "물가",
+  "check": ""
+ },
+ "8_사건-분류/물가/물가_부족03.jpg": {
+  "nation": "미국",
+  "where": "",
+  "people": "",
+  "text": "",
+  "note": "#63 86/365 Groceries · 12-05 부족 분류",
+  "off": false,
+  "cat": "물가",
+  "check": ""
+ },
+ "8_사건-분류/물가/물가_부족04.jpg": {
+  "nation": "공통",
+  "where": "",
+  "people": "",
+  "text": "",
+  "note": "#64 Farmers market vegetables · 12-05 부족 분류",
+  "off": false,
+  "cat": "물가",
+  "check": ""
+ },
+ "8_사건-분류/물가/물가_부족05.jpg": {
+  "nation": "그 밖",
+  "where": "",
+  "people": "",
+  "text": "",
+  "note": "#65 Produce market. Batac City. Philippines. · 12-05 부족 분류",
+  "off": false,
+  "cat": "물가",
+  "check": ""
+ },
+ "8_사건-분류/물가/물가_부족06.jpg": {
+  "nation": "미국",
+  "where": "",
+  "people": "",
+  "text": "",
+  "note": "#66 Produce · 12-05 부족 분류",
+  "off": false,
+  "cat": "물가",
+  "check": ""
+ },
+ "8_사건-분류/물가/물가_부족07.jpg": {
+  "nation": "미국",
+  "where": "",
+  "people": "",
+  "text": "",
+  "note": "#67 145-SAM_8770 · 12-05 부족 분류",
+  "off": false,
+  "cat": "물가",
+  "check": ""
+ },
+ "8_사건-분류/물가/물가_부족08.jpg": {
+  "nation": "미국",
+  "where": "",
+  "people": "",
+  "text": "",
+  "note": "#68 Grand Canyon_South Rim Marketplace_2714 · 12-05 부족 분류",
+  "off": false,
+  "cat": "물가",
+  "check": ""
+ },
+ "8_사건-분류/물가/물가_부족09.jpg": {
+  "nation": "미국",
+  "where": "",
+  "people": "",
+  "text": "",
+  "note": "#69 Supermarket - WP_20130720_002 · 12-05 부족 분류",
+  "off": false,
+  "cat": "물가",
+  "check": ""
+ },
+ "8_사건-분류/물가/물가_부족10.jpg": {
+  "nation": "미국",
+  "where": "",
+  "people": "",
+  "text": "",
+  "note": "#70 'Mexican' and Authentic Mexican · 12-05 부족 분류",
+  "off": false,
+  "cat": "물가",
+  "check": ""
  }
 }
