@@ -20,9 +20,9 @@ EXP = os.path.dirname(BASE)
 SRC = os.path.join(EXP, "market-commentary", "output", "mock_story_us.html")
 OUT = os.path.join(BASE, "output", "mock_float_story.html")
 
-D = 72   # 원 지름(px) — 12-05 60 → 72(원만 20% 크게)
-IMG = 60   # 원 안 캐릭터 그림 크기(px) — 그대로
-GUT = 11   # 화면 오른쪽 여백(px) — 12-05 글 영역 바깥선(14)보다 3 더 오른쪽
+D = 66   # 원 지름(px) — 12-05 60 → 72(원만 20% 크게) → 66(원 · 그림 8% 작게, 정수)
+IMG = 55   # 원 안 캐릭터 그림 크기(px) — 60 → 55(8% 작게, 정수)
+GUT = 6   # 화면 오른쪽 여백(px) — 12-05 글 영역 바깥선(14)에서 3 → 5 더 오른쪽
 GAP = 2   # 제목 글자와 원 사이(px) — 원이 차지한 칸에 제목 두 줄이 들어오지 않게(첫 줄은 원 왼쪽 끝 앞에서 끊고, 닿으면 제목을 내림)
 
 DIARY = {   # 자리 채우기 — 일지 글은 전장 일지 창 몫
