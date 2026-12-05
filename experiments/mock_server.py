@@ -120,7 +120,6 @@ ARCHIVE_SEED = [
 # 11-26 대조: 업계상황 탭 · Newfact 뉴스(글 · 홈 카드 · 사실) · 종목 새 카드 넷 · 회사 소개 안내 줄 · 늦은 날 상자 · 푸터 링크 = 블로그에 있음 → 발행 예정에서 뺌.
 PLAN = [   # (기능 이름, 남은 일 — 한 줄, 파일 패턴 "폴더/파일")
     ("이 종목을 말한다 — 엔비디아 2026년 11월 (종목 심층 리포트 1편, 글 화면)", "초안 확인(길이 · 지난 비슷한 자리 표 · 제목 · 그래프 · 한 곳 보도 목록) → 틀 확정 → 숫자를 build.py 로 → 발행 + 기록 대장 한 줄 (기획 = 비공개 종목-심층-리포트-기획.md 0절)", ["stock-monthly/mock_monthly_*"]),
-    ("그림 자산 대장 — 모든 화면의 캐릭터 그림 · 스티커 · 아이콘 통합 표 (찾기 · 누구별 고르기 · 누르면 글에 적는 말 복사)", "확인 → 뜻 · 묶음 고칠 것 알려 주기. 그림을 더하면 python experiments/asset_catalog.py 다시 (표 = 비공개 운영/그림-자산-대장.md)", ["asset-catalog/mock_asset_catalog.html"]),
     ("Newfact 칼럼 — 1편 올해도 산타는 올까(글 화면) · 홈 `Newfact 칼럼` 카드(증시 전망 아래)", "홈 카드 확인 · 캐릭터 그림 받으면 넣기 → 발행 → 판정 2027-01-05 (기획 = 비공개 미래-일기-기획.md 0절)", ["future-diary/mock_future_*"]),
     ("주간 시황 (주말 편 — 한국 돌아보기 · 한국 미리 보기 · 미국 돌아보기 · 미국 미리 보기)", "화면 확인 → 수집기 답(요청 57절 Q46 ~ Q51) → 발행기 · 예약 (기획 = 비공개 주간-시황-기획.md 0절)", ["market-commentary/mock_weekly_*"]),
     ("가상 전장 지도 — 전장 이야기 위 한 장 시험 (캐릭터 참고 그림 + FLUX.2) · 네 칸 만화(거둔 시안)", "장면 시험 결과 확인 → 날마다 그리기 vs 미리 뽑은 장면 묶음 정하기 → 전선 지도 · 주인공 일지 (기획 = 비공개 뉴팩트-실험실/가상-전장-지도로-보기.md)", ["war-map/mock_*"]),
@@ -179,6 +178,7 @@ LIVE = [
     ("디자인 기준표 (그래프 · 팝업 · 아이콘)", ["design-samples/*"]),
     ("운영 현황 (관리자)", ["ops-dashboard/*"]),
 ]
+PINNED = ["asset-catalog/mock_asset_catalog.html"]   # 늘 진행 중 목록 맨 아래(휴지통 · 보관 버튼 위) — 보관 · 휴지통 · 개수에서 뺀다
 STALE_H = 24   # 같은 묶음의 가장 최근 파일보다 이만큼(시간) 먼저 만든 파일 = 지난 버전 → 자동 보관
 
 
@@ -739,8 +739,8 @@ def index_page(mode="main"):
         prefs = load_prefs()
     stars = prefs["star"]
     arch = set(prefs["archive"]) | {f"{d}/{f}" for d, f, _ in items if stage_of(d, f) is None} | stale_keys(items)   # 표에 없는 파일 · 지난 버전 = 자동 보관
-    old = [x for x in items if f"{x[0]}/{x[1]}" in arch]
-    kept = [x for x in items if f"{x[0]}/{x[1]}" not in arch]
+    old = [x for x in items if f"{x[0]}/{x[1]}" in arch and f"{x[0]}/{x[1]}" not in PINNED]
+    kept = [x for x in items if f"{x[0]}/{x[1]}" not in arch and f"{x[0]}/{x[1]}" not in PINNED]
     lc = last_change(every, prefs)
     wk = prefs["week"]   # --week 로 넘긴 목업 = 그 뒤에 다시 고치기 전까지 `보관 중인 목업`
     # 첫 화면 = 진행 중인 것(발행 예정)만 — 확정 · 발행된 목업(LIVE)은 날짜와 상관없이 `보관 중인 목업`
@@ -807,6 +807,9 @@ def index_page(mode="main"):
                 parts += block(LIVE[i][0], "", live[i], False)
         if not items and mode == "main":
             parts.append('<div class="meta">진행 중인 목업이 없습니다</div>')
+        pin = [every_key[k] for k in PINNED if k in every_key]
+        if mode == "main" and pin:   # 그림 자산 대장 = 목록 맨 아래 고정(그림을 등록하면 열 때 저절로 다시 만든다)
+            parts += ['<h2 class="zone">그림 자산</h2>', *(row(*x, names=names, ref=ref, when_t=W(x)) for x in pin)]
         parts.append('<div class="foot">')
         parts.append(nav_week if mode == "main" else nav_main)
         parts.append(nav_trash)
@@ -1450,6 +1453,12 @@ class Handler(SimpleHTTPRequestHandler):
             self.send_error(404)
             return
         fp = os.path.join(BASE, *seg)
+        if f"{seg[0]}/{seg[-1]}" in PINNED and seg[0] == "asset-catalog":   # 그림 자산 대장 = 새 그림이 있으면 열 때 다시 만든다(asset_catalog --if-stale)
+            py = os.path.join(BASE, "..", ".venv", "bin", "python")
+            try:
+                subprocess.run([py if os.path.exists(py) else sys.executable, os.path.join(BASE, "asset_catalog.py"), "--if-stale", "--no-md"], timeout=120, capture_output=True)
+            except Exception as e:   # noqa: BLE001
+                print(f"[자산 대장] 다시 만들기 실패 — 있는 파일로: {e}", flush=True)
         if len(seg) == 3 and fp.endswith(".html") and os.path.isfile(fp):
             with open(fp, encoding="utf-8", errors="replace") as fh:
                 page = fh.read()

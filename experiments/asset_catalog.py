@@ -8,6 +8,9 @@
 - 표는 폴더를 훑어 만든다 — 그림을 더하면 이 스크립트를 다시 돌리면 된다. 뜻(한글)은 아래 KO 에 한 줄 더한다(없으면 `뜻 없음` 으로 보임).
 - 새 묶음(폴더)을 만들면 GROUPS 에 한 줄. 발행 주소가 필요하면 img_store.py SOURCES 에도 한 줄.
 - 목업 = experiments/asset-catalog/output/mock_asset_catalog.html (작은 그림을 파일 안에 넣어 혼자 열림). AI 0.
+- 화면 = 큰 탭(아이콘 → 캐릭터 → 프로필 → 배경 그림 → 로고) + 작은 탭(아이콘 = 꼴별, 캐릭터 = 누구별, 배경 그림 = 쓰는 곳별). 탭 = TABS · 묶음 → 탭 = place() (12-05 사용자).
+- 목업 서버가 목록을 열 때 `--if-stale` 로 부른다 — 아래 WATCH 폴더의 그림이 목업보다 새로우면 다시 만든다(새 그림을 등록하면 목록이 저절로 갱신).
+    python experiments/asset_catalog.py --if-stale --no-md
 """
 import base64
 import glob
@@ -18,13 +21,33 @@ import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.argv, ARGS = sys.argv[:1], sys.argv[1:]   # render_course 가 첫 인자를 초안 폴더로 읽지 않게
+OUT = os.path.join(HERE, "asset-catalog", "output", "mock_asset_catalog.html")
+WATCH = [   # 그림이 들어오는 폴더 · 파일 — 새 그림 폴더를 rows() 에 더하면 여기에도 한 줄
+    "course/chars", "course/icons", "course/banner", "chart-talk/chars", "chart-talk/chars/unused", "war-map/cells", "war-map/cells/src", "war-map/cells/bases.json",
+    "site-pages/output/about", "comments/output/avatars", "comments/output/stickers", "my-forecast/output/grade", "market-commentary/static/mood",
+    "market-commentary/static/default", "../pwa", "design_kit.py", "../alphaflow-home.html", "design-samples/build_samples.py", "asset_catalog.py",
+]
+
+
+def newest():
+    t = 0
+    for w in WATCH:
+        p = os.path.join(HERE, w)
+        if os.path.exists(p):
+            t = max(t, os.path.getmtime(p))   # 폴더 = 파일을 더하거나 빼면 바뀐다
+            if os.path.isdir(p):
+                t = max([t] + [os.path.getmtime(os.path.join(p, f)) for f in os.listdir(p)])
+    return t
+
+
+if "--if-stale" in ARGS and os.path.exists(OUT) and os.path.getmtime(OUT) >= newest():
+    sys.exit(0)   # 목업이 그림보다 새로움 — 다시 만들 것 없음
 sys.path.insert(0, HERE)
 sys.path.insert(0, os.path.join(HERE, "course"))
 import design_kit as dk  # noqa: E402
 import render_course as RC  # noqa: E402
 from PIL import Image  # noqa: E402
 
-OUT = os.path.join(HERE, "asset-catalog", "output", "mock_asset_catalog.html")
 MD = os.path.normpath(os.path.join(HERE, "..", "..", "alphascope-docs", "doc", "운영", "그림-자산-대장.md"))
 IMG = "https://img.newfact.app/"
 WHO = {"up": "상승이", "down": "하락이", "mid": "분석이", "pair": "함께", "duo": "함께"}
@@ -100,6 +123,8 @@ GROUP_USE = {   # 묶음 → 지금 쓰는 화면(표 머리 요약)
     "강좌 편 아이콘": "주식 공부 목록 페이지", "차트 읽기 컷": "종목 페이지 `차트 읽기` · 댓글 스티커(인사 · 중간 · 끝인사)", "전장 일지 컷": "가상 전장 지도 삽화 재료(발행 전)",
     "소개 삽화": "Newfact 소개 페이지", "소개 아이콘": "Newfact 소개 페이지 항목 아이콘", "댓글 프로필": "댓글 · 토론 프로필(회원 · 캐릭터)", "전망 등급": "내가 생각한 전망 시나리오(발행 전)",
     "배너": "홈 · 글 위 띠 · 강좌 목록 · 시황 해설 · 앱 아이콘", "선 아이콘 — 카드 머리": "리포트 · 종목 페이지 카드 제목 옆(dk 카드 머리)", "선 아이콘 — 업종": "수혜 테마 · 업종 카드",
+    "원형 아이콘": "소제목 · 구획 제목 앞(기본형 회색 원) · 검색 · 수혜 테마 · 시황 업종 줄", "네모 아이콘": "강조 카드 · 질문 줄 · 홈 카드 제목 앞(강조형 색 네모)",
+    "안내 아이콘": "안내 글 · 주의 · 툴팁 · 링크", "전장 일지 바탕": "전장 일지 삽화 바탕 카드(발행 전)",
 }
 TOKEN = {v: k for k, v in RC.CHARS.items()}                       # up_buy → 상승이-매수
 TOKEN.update({v[0]: k for k, v in RC.WIDE.items()})                # pair_box → 둘-같은상자
@@ -192,9 +217,74 @@ def rows():
     for k, inner in dk.ICON_GLYPHS.items():
         g = "선 아이콘 — 업종 · 테마" if k[:2] in ("t_", "s_") else "선 아이콘 — 카드 머리"
         add(g, "선", GLYPH_KO.get(k, ""), f"dk.ICON_GLYPHS[\"{k}\"]", "experiments/design_kit.py", "", svg(inner))
-    for name, ko in (("INFO_ICON", "안내 i"), ("QUESTION_ICON", "물음표"), ("LINK_ICON", "링크"), ("EXCL_ICON", "느낌표"), ("OUT_ICON", "바깥 링크")):
-        add("선 아이콘 — 카드 머리", "선", ko, f"dk.{name}", "experiments/design_kit.py", "", getattr(dk, name))
+    # 12 원형 아이콘(기본형 — 회색 면 원 안 선 그림) · 네모 아이콘(강조형 — 색 면 네모 안 흰 그림) · 안내 아이콘(가이드라인 8절)
+    sys.path.insert(0, os.path.join(HERE, "design-samples"))
+    sys.path.insert(0, os.path.join(HERE, "issue_store"))
+    import build_samples as BS  # noqa: E402 — 기본형 쓰는 곳 표 · 홈 카드 제목 아이콘
+    big = lambda h: h.replace('width="22px"', "").replace("width:22px;height:22px", "width:44px;height:44px")   # noqa: E731
+    for k, u in BS.SOFT_USES:
+        add("원형 아이콘 — 소제목 · 검색", "원형", GLYPH_KO.get(k, k), f"dk.soft_icon(\"{k}\") — {u}", "experiments/design_kit.py", "", dk.soft_icon(k, size=44))
+    for k, u in BS.THEME_USES:
+        add("원형 아이콘 — 수혜 테마", "원형", u, f"dk.soft_icon(\"{k}\") — Hot Issue `수혜주는?` 테마 이름 앞", "experiments/design_kit.py", "", dk.soft_icon(k, size=44))
+    for name, k in dk.SECTOR_ICON.items():
+        add("원형 아이콘 — 업종", "원형", name, f"dk.soft_icon(\"{k}\") — 시황 해설 업종 줄 앞(dk.SECTOR_ICON)", "experiments/design_kit.py", "", dk.soft_icon(k, size=44))
+    import hypo_pages as HP  # noqa: E402
+    add("네모 아이콘 — 강조", "네모", "증시 전망 저울", "hypo_pages.scale_icon(24) — 질문 줄 · 목록 줄(18)", "experiments/issue_store/hypo_pages.py", "", HP.scale_icon(44))
+    for c, h in BS.home_icons():
+        add("네모 아이콘 — 강조", "네모", "홈 카드 제목 " + c, "홈 카드 제목 앞(.report-icon) — 새로 만들 때 dk.solid_icon(그림, 색)", "alphaflow-home.html", "",
+            h.replace("width:24px;height:24px;border-radius:6px", "width:44px;height:44px;border-radius:11px").replace('width="16" height="16"', 'width="29" height="29"'))
+    for name, ko, use in (("INFO_ICON", "안내 i", "안내 글 앞(dk.guide)"), ("EXCL_ICON", "느낌표", "주의 · 한계 한 줄 앞"), ("QUESTION_ICON", "물음표", "툴팁 — 누르면 팝업"),
+                          ("LINK_ICON", "링크", "링크 줄"), ("OUT_ICON", "바깥 링크", "바깥 사이트로")):
+        icon = getattr(dk, name, None) or getattr(HP, name, "")
+        add("안내 아이콘", "안내", ko, f"dk.{name} — {use}", "experiments/design_kit.py", "", f'<span style="display:inline-flex;color:#4B5563;transform:scale(2.4);">{icon}</span>')
+    # 13 전장 일지 바탕 카드(삽화 바탕 — 칸마다 고르는 후보, war-map/cells/bases.json)
+    import json
+    for b in json.load(open(os.path.join(HERE, "war-map", "cells", "bases.json"), encoding="utf-8"))["bases"]:
+        f = os.path.join(HERE, "war-map", "cells", b["file"])
+        if os.path.exists(f):
+            add("전장 일지 바탕 카드", "장면", f"{b.get('id', '')} {b.get('group', '')} · {b.get('place', '')} · {b.get('action') or b.get('pose', '')}" + ("" if b.get("valid") else " (안 씀)"),
+                "전장 일지 삽화 바탕(pick_cards.py 가 칸마다 고름)", f"experiments/war-map/cells/{b['file']}", "", f)
     return R
+
+
+TABS = [   # (큰 탭, [작은 탭]) — 순서 = 화면 순서. 아이콘이 먼저(12-05 사용자)
+    ("아이콘", ["강좌 소품", "선", "원형", "네모", "안내", "소개", "등급"]),
+    ("캐릭터", ["상승이", "하락이", "분석이", "함께"]),
+    ("프로필", []),
+    ("배경 그림", ["강좌", "전망", "전장 일지", "소개", "시황"]),
+    ("로고", []),
+]
+
+
+def place(group, who, path):
+    """묶음 → (큰 탭, 작은 탭). 새 묶음을 rows() 에 더하면 여기 한 줄."""
+    if group.startswith(("소품 아이콘", "강좌 편 아이콘")):
+        return "아이콘", "강좌 소품"
+    if group.startswith("선 아이콘"):
+        return "아이콘", "선"
+    if group.startswith("원형 아이콘"):
+        return "아이콘", "원형"
+    if group.startswith("네모 아이콘"):
+        return "아이콘", "네모"
+    if group.startswith("안내 아이콘"):
+        return "아이콘", "안내"
+    if group.startswith("소개 아이콘"):
+        return "아이콘", "소개"
+    if group.startswith("전망 등급"):
+        return ("아이콘", "등급") if who == "소품" else ("배경 그림", "전망")
+    if group.startswith("댓글 프로필"):
+        return "프로필", ""
+    if group.startswith(("입문 과정 장면",)):
+        return "배경 그림", "강좌"
+    if group.startswith("전장 일지 바탕"):
+        return "배경 그림", "전장 일지"
+    if group.startswith("소개 삽화"):
+        return "배경 그림", "소개"
+    if group == "배너":
+        if path.startswith("pwa/"):
+            return "로고", ""
+        return "배경 그림", ("시황" if "market-commentary" in path else "강좌")
+    return "캐릭터", (who if who in ("상승이", "하락이", "분석이") else "함께")   # 강좌 · 스티커 · 칼럼 · 입문 혼자 · 차트 읽기 · 전장 컷
 
 
 def thumb(path, px=96):
@@ -211,7 +301,8 @@ CSS = """
 h1{font-size:19px;line-height:26px;margin:0 0 4px}.sub{font-size:13px;line-height:19px;color:#64748B;margin:0 0 10px}
 #q{width:100%;font-size:16px;padding:9px 12px;border:1px solid #CBD5E1;border-radius:9px;background:#fff}
 .chips{display:flex;gap:6px;overflow-x:auto;padding:9px 0 0}.chip{flex:none;font-size:13px;line-height:18px;padding:5px 10px;border:1px solid #E2E8F0;border-radius:14px;background:#fff;color:#475569;cursor:pointer}
-.chip[aria-pressed=true]{border-color:#111;color:#111;font-weight:700}
+.chip[aria-pressed=true]{border-color:#111;color:#111;font-weight:700}.chip .n{margin-left:5px;color:#94A3B8;font-weight:400}
+.subs{display:flex;gap:6px;overflow-x:auto;padding:7px 0 0}.subs[hidden]{display:none}.chip.sm{font-size:12px;line-height:16px;padding:4px 9px;background:#F8FAFC}
 h2{font-size:16px;line-height:22px;margin:22px 14px 8px}.cnt{font-weight:400;color:#64748B;font-size:13px;margin-left:5px}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(158px,1fr));gap:8px;padding:0 14px}
 .card{background:#fff;border:1px solid #E2E8F0;border-radius:11px;padding:9px;display:flex;flex-direction:column;gap:5px;min-width:0}
@@ -222,10 +313,15 @@ h2{font-size:16px;line-height:22px;margin:22px 14px 8px}.cnt{font-weight:400;col
 #toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:#fff;border:1px solid #111;border-radius:9px;padding:8px 14px;font-size:14px;display:none}
 """
 JS = """
-var q=document.getElementById('q'),chips=[].slice.call(document.querySelectorAll('.chip')),cur='';
-function run(){var t=q.value.trim().toLowerCase();document.querySelectorAll('section').forEach(function(s){var n=0;s.querySelectorAll('.card').forEach(function(c){
-var ok=(!t||c.getAttribute('data-s').indexOf(t)>=0)&&(!cur||c.getAttribute('data-w')===cur);c.style.display=ok?'':'none';if(ok)n++;});s.style.display=n?'':'none';s.querySelector('.cnt').textContent=n+'개';});}
-q.addEventListener('input',run);chips.forEach(function(b){b.addEventListener('click',function(){cur=b.getAttribute('data-w');chips.forEach(function(x){x.setAttribute('aria-pressed',x===b);});run();});});
+var q=document.getElementById('q'),tabs=[].slice.call(document.querySelectorAll('.chips .chip')),T=tabs.length?tabs[0].getAttribute('data-t'):'',S='';
+function run(){var t=q.value.trim().toLowerCase();document.querySelectorAll('section').forEach(function(s){
+var on=t?true:(s.getAttribute('data-t')===T&&(!S||s.getAttribute('data-sb')===S)),n=0;   // 찾기 = 모든 탭에서
+s.querySelectorAll('.card').forEach(function(c){var ok=on&&(!t||c.getAttribute('data-s').indexOf(t)>=0);c.style.display=ok?'':'none';if(ok)n++;});
+s.style.display=n?'':'none';s.querySelector('.cnt').textContent=n+'개';});}
+tabs.forEach(function(b){b.addEventListener('click',function(){T=b.getAttribute('data-t');S='';tabs.forEach(function(x){x.setAttribute('aria-pressed',x===b);});
+document.querySelectorAll('.subs').forEach(function(d){var me=d.getAttribute('data-t')===T;d.hidden=!me;if(me)d.querySelectorAll('.chip').forEach(function(x,i){x.setAttribute('aria-pressed',i===0);});});run();window.scrollTo(0,0);});});
+document.querySelectorAll('.subs .chip').forEach(function(b){b.addEventListener('click',function(){S=b.getAttribute('data-s');b.parentNode.querySelectorAll('.chip').forEach(function(x){x.setAttribute('aria-pressed',x===b);});run();window.scrollTo(0,0);});});
+q.addEventListener('input',run);run();
 document.addEventListener('click',function(e){var u=e.target.closest('.use');if(!u)return;var v=u.getAttribute('data-copy');(navigator.clipboard?navigator.clipboard.writeText(v):Promise.reject()).catch(function(){});
 var t=document.getElementById('toast');t.textContent='복사: '+v;t.style.display='block';clearTimeout(window._tt);window._tt=setTimeout(function(){t.style.display='none';},1400);});
 """
@@ -234,31 +330,43 @@ var t=document.getElementById('toast');t.textContent='복사: '+v;t.style.displa
 def page(R):
     groups, order = {}, []
     for r in R:
-        if r[0] not in groups:
-            order.append(r[0])
-        groups.setdefault(r[0], []).append(r)
-    whos = ["상승이", "하락이", "분석이", "함께", "장면", "소품", "선", "프로필", "배너"]
-    chips = '<button class="chip" type="button" data-w="" aria-pressed="true">전체</button>' + "".join(f'<button class="chip" type="button" data-w="{w}" aria-pressed="false">{w}</button>' for w in whos)
+        key = place(r[0], r[1], r[4]) + (r[0],)
+        if key not in groups:
+            order.append(key)
+        groups.setdefault(key, []).append(r)
+    rank = {t: (i, {sb: j for j, sb in enumerate(subs)}) for i, (t, subs) in enumerate(TABS)}
+    order.sort(key=lambda k: (rank[k[0]][0], rank[k[0]][1].get(k[1], 99)))   # 큰 탭 → 작은 탭 순, 같은 칸 안은 rows() 순
+    n_tab = {t: sum(len(groups[k]) for k in order if k[0] == t) for t, _ in TABS}
+    n_sub = {}
+    for k in order:
+        n_sub[(k[0], k[1])] = n_sub.get((k[0], k[1]), 0) + len(groups[k])
+    tabs = "".join(f'<button class="chip" type="button" data-t="{t}" aria-pressed="{str(i == 0).lower()}">{t}<span class="n">{n_tab[t]}</span></button>'
+                   for i, (t, _) in enumerate(TABS) if n_tab[t])
+    subs = "".join(f'<div class="subs" data-t="{t}"{"" if i == 0 else " hidden"}><button class="chip sm" type="button" data-s="" aria-pressed="true">전체</button>'
+                   + "".join(f'<button class="chip sm" type="button" data-s="{sb}" aria-pressed="false">{sb}<span class="n">{n_sub[(t, sb)]}</span></button>' for sb in sb_list if n_sub.get((t, sb)))
+                   + "</div>" for i, (t, sb_list) in enumerate(TABS) if sb_list and n_tab[t])
     secs = []
-    for g in order:
+    for key in order:
+        t, sb, g = key
         cards = []
-        for (_, who, ko, use, path, url, src) in groups[g]:
-            pic = src if src.lstrip().startswith("<svg") else f'<img loading="lazy" src="{thumb(src)}" alt="">'
-            copy = use.split("`")[1] if "`" in use and not use.startswith("{") else use
-            w = who if who in whos else ("배너" if who == "로고" else who)
-            s = html.escape(" ".join([g, who, ko, use, path]).lower(), quote=True)
-            cards.append(f'<div class="card" data-w="{w}" data-s="{s}"><div class="pic">{pic}</div><div class="ko{"" if ko else " none"}">{html.escape(ko or "뜻 없음 — KO 에 한 줄")}</div>'
+        for (_, who, ko, use, path, url, src) in groups[key]:
+            pic = src if src.lstrip().startswith(("<svg", "<span")) else f'<img loading="lazy" src="{thumb(src)}" alt="">'
+            copy = use.split("`")[1] if "`" in use and not use.startswith(("{", "dk.")) else use.split(" — ")[0]
+            s = html.escape(" ".join([g, t, sb, who, ko, use, path]).lower(), quote=True)
+            cards.append(f'<div class="card" data-s="{s}"><div class="pic">{pic}</div><div class="ko{"" if ko else " none"}">{html.escape(ko or "뜻 없음 — KO 에 한 줄")}</div>'
                          f'<div class="who">{html.escape(who)}</div><button class="use" type="button" data-copy="{html.escape(copy, quote=True)}">{html.escape(use)}</button>'
                          f'<div class="f">{html.escape(path)}</div>' + (f'<div class="f">{html.escape(url)}</div>' if url else '<div class="f none">발행 주소 없음</div>') + "</div>")
-        secs.append(f'<section><h2>{html.escape(g)}<span class="cnt">{len(cards)}개</span></h2><div class="grid">{"".join(cards)}</div></section>')
+        head = f"{sb} · {g}" if t == "캐릭터" else g   # 캐릭터 = 같은 묶음이 누구별로 나뉘어 이름 앞에 누구
+        secs.append(f'<section data-t="{t}" data-sb="{sb}"><h2>{html.escape(head)}<span class="cnt">{len(cards)}개</span></h2><div class="grid">{"".join(cards)}</div></section>')
     return ('<!DOCTYPE html><html lang="ko"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>그림 자산 대장 — 목업</title>'
             '<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;700&display=swap" rel="stylesheet">'
-            f"<style>{CSS}</style></head><body><div class=\"top\"><h1>그림 자산 대장</h1><p class=\"sub\">모든 화면의 캐릭터 그림 · 스티커 · 아이콘 {len(R)}개. 새 글 · 새 화면은 여기서 먼저 찾아 다시 씁니다. "
+            f"<style>{CSS}</style></head><body><div class=\"top\"><h1>그림 자산 대장</h1><p class=\"sub\">모든 화면의 아이콘 · 캐릭터 · 배경 그림 {len(R)}개. 새 글 · 새 화면은 여기서 먼저 찾아 다시 씁니다. "
             '청록 칸을 누르면 글에 적는 말이 복사됩니다.</p><input id="q" type="search" placeholder="뜻 · 이름으로 찾기 (예: 기다림, 돋보기, 축하, 반도체)" autocomplete="off">'
-            f'<div class="chips">{chips}</div></div>{"".join(secs)}<div style="height:40px"></div><div id="toast"></div><script>{JS}</script></body></html>')
+            f'<div class="chips">{tabs}</div>{subs}</div>{"".join(secs)}<div style="height:40px"></div><div id="toast"></div><script>{JS}</script></body></html>')
 
 
 def markdown(R):
+    R = sorted(R, key=lambda r: (lambda k: ([t for t, _ in TABS].index(k[0]), dict(TABS)[k[0]].index(k[1]) if k[1] in dict(TABS)[k[0]] else 99))(place(r[0], r[1], r[4])))
     groups, order = {}, []
     for r in R:
         if r[0] not in groups:
