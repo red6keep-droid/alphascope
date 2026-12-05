@@ -416,10 +416,12 @@ body.menu-open { overflow: hidden; }
 #issue-col { grid-column: 1 / -1; }
 #issue-col[hidden] { display: none; }
 #hypo-col[hidden] { display: none; }   /* 지켜보는 전망이 없으면 카드째 숨김 */
-/* 홈 Newfact 칼럼 = 같은 배너 카드(라벨 녹색 #15803D). 전폭 · 자료가 없으면 숨김. 그림 = 그 홈 시장의 칼럼 결론 캐릭터 56 × 56(그림 자리 100 × 56 오른쪽) */
+/* 홈 Column(칼럼) = 같은 배너 카드 — 라벨 영어 `Column`(녹색 #15803D) · 날짜 없음. 전폭 · 자료가 없으면 숨김.
+   그림 = 그 홈 시장의 칼럼 결론 캐릭터 80 × 80, 카드(.ib) 세로 가운데 · 오른쪽 끝(글 칸 안이 아니라 카드 기준 — 카드 높이는 다른 배너 카드와 같음). 여러 편이면 넘길 때 그림도 바뀜 */
 #column-col { grid-column: 1 / -1; }
 #column-col[hidden] { display: none; }
-.ib-art.ib-pic { left: auto; width: 56px; height: 56px; object-fit: contain; }
+#column-col .ib-slide { padding-right: 92px; }
+.ib-pic { position: absolute; right: 0; top: 50%; width: 80px; height: 80px; transform: translateY(-50%); object-fit: contain; pointer-events: none; }
 .ib { position: relative; margin: 0 16px; padding: 14px 0; touch-action: pan-y; -webkit-user-select: none; user-select: none; }
 .ib-head { display: flex; align-items: center; gap: 8px; height: 20px; margin-bottom: 16px; }
 .home-cards .ib-head .report-card-date { margin-left: auto; margin-right: 0; }
@@ -2260,11 +2262,11 @@ body, body * { word-break: normal !important; overflow-wrap: break-word !importa
                 </div>
               </div>
 
-              <!-- Newfact 칼럼 — 한 편 = 한 장(질문 + 그 시장 결론 캐릭터), 누르면 글. 자료 = gh-pages columns.json(experiments/future-diary/publish_column.py) -->
+              <!-- Column(칼럼) — 한 편 = 한 장(질문 + 그 시장 결론 캐릭터), 누르면 글. 자료 = gh-pages columns.json(experiments/future-diary/publish_column.py) -->
               <div class='report-col' id='column-col' hidden='hidden'>
-                <div class='ib' role='region' aria-roledescription='carousel' aria-label='Newfact 칼럼'>
-                  <div class='ib-head'><span class='ib-box' style='background:#15803D;'>Newfact 칼럼</span><span class='ib-dots' aria-hidden='true'></span><span class='report-card-date' data-date='column-card'></span></div>
-                  <div class='ib-view'><div class='ib-track' data-hook='column-rows'></div></div>
+                <div class='ib' role='region' aria-roledescription='carousel' aria-label='Column'>
+                  <div class='ib-head'><span class='ib-box' style='background:#15803D;'>Column</span><span class='ib-dots' aria-hidden='true'></span></div>
+                  <div class='ib-view'><div class='ib-track' data-hook='column-rows'></div></div><img class='ib-pic' data-hook='column-pic' alt='' hidden='hidden'/>
                 </div>
               </div>
 
@@ -3724,22 +3726,28 @@ body, body * { word-break: normal !important; overflow-wrap: break-word !importa
           .then(renderHypo)
           .catch(function () { renderHypo(null); });
   
-        /* Newfact 칼럼 (columns.json) — experiments/future-diary/publish_column.py 가 발행 · 판정 때 gh-pages 에 올린다.
-           j = { generated, columns: [{ q, bold, url, date, img: { kr, us } }] } 최신 편 먼저. 그림 = 그 홈 시장 결론 캐릭터(두 시장 홈이면 미국). 날짜 = 맨 앞 편 게시일. 자료가 없으면 카드 숨김 */
+        /* Column(칼럼) (columns.json) — experiments/future-diary/publish_column.py 가 발행 · 판정 때 gh-pages 에 올린다.
+           j = { generated, columns: [{ q, bold, url, date, img: { kr, us } }] } 최신 편 먼저. 그림 = 그 홈 시장 결론 캐릭터(두 시장 홈이면 미국) — 카드 기준 세로 가운데 한 장(.ib-pic), 넘기면 점(.on) 따라 바꿈. 날짜 없음 · 자료가 없으면 카드 숨김 */
         function renderColumns(j) {
-          var col = document.getElementById('column-col'), tr = document.querySelector('[data-hook="column-rows"]');
+          var col = document.getElementById('column-col'), tr = document.querySelector('[data-hook="column-rows"]'), pic = document.querySelector('[data-hook="column-pic"]');
           if (!col || !tr) return;
           var rows = (j && j.columns) || [];
           if (!rows.length) { col.hidden = true; return; }
           col.hidden = false;
+          var srcs = rows.map(function (c) { var im = c.img || {}; return im[HOME_MKT] || im.us || im.kr || ''; });
           ibRoll(tr, rows.map(function (c) {
             var t = String(c.q || ''), b = c.bold || '', i = b ? t.indexOf(b) : -1;
             var q = i < 0 ? ibEsc(t) : ibEsc(t.slice(0, i)) + '<b>' + ibEsc(b) + '</b>' + ibEsc(t.slice(i + b.length));
-            var im = c.img || {}, src = im[HOME_MKT] || im.us || im.kr || '';
-            return ibSlide(c.url || '#', q, src ? '<img class="ib-art ib-pic" alt="" loading="lazy" src="' + ibEsc(src) + '">' : '', '');
+            return ibSlide(c.url || '#', q, '', '');
           }));
-          var d = String(rows[0].date || '').match(/^\d{4}-(\d{2})-(\d{2})/), el = document.querySelector('[data-date="column-card"]');
-          if (el && d) el.textContent = d[1] + '.' + d[2];
+          if (!pic) return;
+          function show() {
+            var ds = [].slice.call(col.querySelectorAll('.ib-dots i')), k = Math.max(0, ds.findIndex(function (d) { return d.classList.contains('on'); }));
+            var s = srcs[k] || ''; pic.hidden = !s; if (s && pic.getAttribute('src') !== s) pic.setAttribute('src', s);
+          }
+          show();
+          var dotBox = col.querySelector('.ib-dots');
+          if (dotBox && rows.length > 1 && window.MutationObserver) new MutationObserver(show).observe(dotBox, { subtree: true, attributes: true, attributeFilter: ['class'] });
         }
         fetch(GH + 'columns.json?v=' + Date.now())
           .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
