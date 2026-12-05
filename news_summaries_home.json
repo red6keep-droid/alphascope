@@ -1,108 +1,4 @@
 {
- "6c48b6b88eca": {
-  "lines": [
-   "젠슨 황의 복귀에 따른 일시적 인공지능 주가 상승",
-   "지속적인 시장 변동성 발생"
-  ],
-  "tags": [
-   {
-    "scope": "stock",
-    "tickers": [
-     "NVDA"
-    ],
-    "sector": "SMH",
-    "issue": "MARKET_STRUCTURE",
-    "dir": "neutral",
-    "stage": "done",
-    "price": true
-   },
-   {
-    "scope": "market",
-    "tickers": [],
-    "sector": null,
-    "issue": "MARKET_STRUCTURE",
-    "dir": "negative",
-    "stage": "done"
-   }
-  ],
-  "model": "gemini-3.5-flash-lite",
-  "at": "2026-11-28T12:46:23.193982+00:00",
-  "n_src": 360,
-  "retry": true
- },
- "f3a4333dccd4": {
-  "lines": [
-   "NBC 방송의 프로그램 '더 트레이터스: 뉴 블러드' 결선에서 셰인 비티가 상금 24만6300달러 획득"
-  ],
-  "tags": [
-   {
-    "scope": "sector",
-    "tickers": [],
-    "sector": "XLC",
-    "issue": "CORP_EVENT",
-    "dir": "neutral",
-    "stage": "done"
-   }
-  ],
-  "model": "gemini-3.5-flash-lite",
-  "at": "2026-11-28T12:46:23.806875+00:00",
-  "n_src": 900,
-  "retry": true
- },
- "89a758bd0c0f": {
-  "lines": [
-   "사우디아라비아의 경제 다각화 전략 지출 기조 전환",
-   "후티 반군의 민간 및 에너지 기반시설 공격 지속"
-  ],
-  "tags": [
-   {
-    "scope": "sector",
-    "tickers": [],
-    "sector": "XLE",
-    "issue": "OIL_ENERGY",
-    "dir": "neutral",
-    "stage": "done"
-   },
-   {
-    "scope": "sector",
-    "tickers": [],
-    "sector": "XLE",
-    "issue": "GEOPOLITICS",
-    "dir": "negative",
-    "stage": "done"
-   }
-  ],
-  "model": "gemini-3.5-flash-lite",
-  "at": "2026-11-28T12:46:23.193982+00:00",
-  "n_src": 900
- },
- "80bfbe6f5c07": {
-  "lines": [
-   "단고테 정유소 기업공개 추진 및 470억 달러 규모 기업가치 평가 (예상)",
-   "라고스 증권거래소 12월 1일 상장 예정"
-  ],
-  "tags": [
-   {
-    "scope": "sector",
-    "tickers": [],
-    "sector": "XLE",
-    "issue": "CORP_EVENT",
-    "dir": "positive",
-    "stage": "talk"
-   },
-   {
-    "scope": "sector",
-    "tickers": [],
-    "sector": "XLE",
-    "issue": "CORP_EVENT",
-    "dir": "neutral",
-    "stage": "talk"
-   }
-  ],
-  "model": "gemini-3.5-flash-lite",
-  "at": "2026-11-28T12:46:23.193982+00:00",
-  "n_src": 900
- },
  "ea9e26ff630f": {
   "lines": [
    "월드 리버티 파이낸셜이 바이낸스를 하락 원인으로 지목"
@@ -3417,21 +3313,22 @@
  },
  "9b7d6063d236": {
   "lines": [
-   "2026 호프 글로벌 포럼 수요일과 목요일 애틀랜타에서 개최"
+   "인공지능 발전이 소외계층에 미치는 영향 우려"
   ],
   "tags": [
    {
     "scope": "sector",
     "tickers": [],
-    "sector": "XLI",
-    "issue": "OTHER",
-    "dir": "neutral",
+    "sector": "XLK",
+    "issue": "AI_CAPEX",
+    "dir": "negative",
     "stage": "done"
    }
   ],
   "model": "gemini-3.5-flash-lite",
-  "at": "2026-12-04T21:46:54.728703+00:00",
-  "n_src": 900
+  "at": "2026-12-05T12:46:27.407184+00:00",
+  "n_src": 900,
+  "retry": true
  },
  "8283d0512902": {
   "lines": [
@@ -3672,6 +3569,134 @@
   ],
   "model": "gemini-3.5-flash-lite",
   "at": "2026-12-04T21:47:24.710201+00:00",
+  "n_src": 900
+ },
+ "50b731346d2a": {
+  "lines": [
+   "호르무즈 해협 운송 차질로 카타르에 수십억 달러 손실 발생",
+   "핵심 장비 선적 지연으로 카타르에너지의 노스필드 확장 사업 차질"
+  ],
+  "tags": [
+   {
+    "scope": "sector",
+    "tickers": [],
+    "sector": "XLE",
+    "issue": "OIL_ENERGY",
+    "dir": "negative",
+    "stage": "done"
+   },
+   {
+    "scope": "sector",
+    "tickers": [],
+    "sector": "XLE",
+    "issue": "OIL_ENERGY",
+    "dir": "negative",
+    "stage": "done"
+   }
+  ],
+  "model": "gemini-3.5-flash-lite",
+  "at": "2026-12-05T12:46:23.472413+00:00",
+  "n_src": 900
+ },
+ "9fabec21cd35": {
+  "lines": [
+   "도널드 트럼프 미국 대통령이 마이클 왈츠 유엔대사를 백악관 대변인으로 지명",
+   "마이클 왈츠 백악관 대변인 지명자의 업무 시작일 1월 1일 예정"
+  ],
+  "tags": [
+   {
+    "scope": "market",
+    "tickers": [],
+    "sector": null,
+    "issue": "GEOPOLITICS",
+    "dir": "neutral",
+    "stage": "done"
+   },
+   {
+    "scope": "market",
+    "tickers": [],
+    "sector": null,
+    "issue": "GEOPOLITICS",
+    "dir": "neutral",
+    "stage": "talk"
+   }
+  ],
+  "model": "gemini-3.5-flash-lite",
+  "at": "2026-12-05T12:46:23.472413+00:00",
+  "n_src": 900
+ },
+ "8b4d2f15222e": {
+  "lines": [
+   "엔비디아 젠슨 황 CEO의 워싱턴 청문회 출석"
+  ],
+  "tags": [
+   {
+    "scope": "stock",
+    "tickers": [
+     "NVDA"
+    ],
+    "sector": "SMH",
+    "issue": "REGULATION",
+    "dir": "uncertain",
+    "stage": "done"
+   }
+  ],
+  "model": "gemini-3.5-flash-lite",
+  "at": "2026-12-05T12:46:23.472413+00:00",
+  "n_src": 900
+ },
+ "5f799b2773f4": {
+  "lines": [
+   "2015년 베이징의 초미세먼지 위험수위 기록",
+   "2019년 중국의 온실가스 배출량 선진국 전체 추월"
+  ],
+  "tags": [
+   {
+    "scope": "sector",
+    "tickers": [],
+    "sector": "XLB",
+    "issue": "OTHER",
+    "dir": "negative",
+    "stage": "done"
+   },
+   {
+    "scope": "sector",
+    "tickers": [],
+    "sector": "XLB",
+    "issue": "OTHER",
+    "dir": "negative",
+    "stage": "done"
+   }
+  ],
+  "model": "gemini-3.5-flash-lite",
+  "at": "2026-12-05T12:46:27.407184+00:00",
+  "n_src": 900
+ },
+ "68b8fac1a2aa": {
+  "lines": [
+   "8월 취미용품 지출 전년 동기 대비 7.9% 증가",
+   "취미 관련 거래 건수 3.4% 증가"
+  ],
+  "tags": [
+   {
+    "scope": "sector",
+    "tickers": [],
+    "sector": "XLY",
+    "issue": "GROWTH_JOBS",
+    "dir": "positive",
+    "stage": "done"
+   },
+   {
+    "scope": "sector",
+    "tickers": [],
+    "sector": "XLY",
+    "issue": "GROWTH_JOBS",
+    "dir": "positive",
+    "stage": "done"
+   }
+  ],
+  "model": "gemini-3.5-flash-lite",
+  "at": "2026-12-05T12:46:27.407184+00:00",
   "n_src": 900
  }
 }
