@@ -8,7 +8,7 @@
     "q": "올 연말 산타 랠리, 정말 올까?",
     "bold": "산타 랠리",
     "img": {
-      "kr": "column_santa_no.webp",
+      "kr": "column_santa_hat.webp",
       "us": "column_santa_hat.webp"
     }
   },
@@ -21,7 +21,7 @@
     "bold": "양자 컴퓨터 공포",
     "img": {
       "kr": "column_quantum_no.webp",
-      "us": "column_quantum.webp"
+      "us": "column_quantum_no.webp"
     },
     "id": "6661998176766814588"
   }

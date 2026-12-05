@@ -170,7 +170,7 @@ def solo_verdict(md):
         if lines[i].strip() == "[대결]" and i + 1 < len(lines) and lines[i + 1].startswith("- ") and not (i + 2 < len(lines) and lines[i + 2].startswith("- ")):
             who, _, rest = lines[i + 1][2:].strip().partition(" ")
             say = rest.partition("|")[2].strip() or rest.strip()
-            bg, fg = RC.VS_TONES[0]
+            bg, fg = RC.VS_TONES[1 if who.strip('{}').startswith('하락이') else 0]   # 말풍선 색 = 캐릭터 따라(상승이 주황 · 하락이 청록)
             key = f"칼럼결론자리{len(slots)}"
             slots[key] = (f'<div data-col-verdict="1" style="margin:44px 0 44px;display:flex;flex-direction:column;align-items:center;">'
                           f'<div style="box-sizing:border-box;max-width:340px;padding:16px 18px;border-radius:16px;background:{bg};text-align:center;font-size:17px;line-height:26px;font-weight:700;color:{fg};{KEEP}">{RC.inline(say, {})}</div>'
