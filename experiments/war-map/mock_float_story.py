@@ -25,12 +25,11 @@ MC = os.path.join(EXP, "market-commentary", "output")
 # 장 분위기마다 바탕 시황 · 원 그림 · 출력. 상승 = 한국 저녁 편(코스피 +1.99%, 주황 테마) · 보합 = 시황 색 시안의 보합 편(보라 테마).
 MOODS = {
     "down": (os.path.join(MC, "mock_story_us.html"), "img/float_down_b.gif", os.path.join(BASE, "output", "mock_float_story.html")),
-    "up":   (os.path.join(MC, "mock_story.html"), "img/float_up_ph.png", os.path.join(BASE, "output", "mock_float_story_up.html")),
+    "up":   (os.path.join(MC, "mock_story.html"), "img/float_up_b.gif", os.path.join(BASE, "output", "mock_float_story_up.html")),
     "flat": (os.path.join(MC, "mock_story_theme_flat_a.html"), "img/float_mid_ph.png", os.path.join(BASE, "output", "mock_float_story_flat.html")),
 }
 # 상승 · 보합 원 그림이 오기 전 자리 채우기 = 기준 그림을 제안한 하늘 색 위에 얹은 정지 그림(색 확인용).
 PH_SKY = {   # (위 하늘, 지평선 빛, 땅)
-    "up":   ("float_up_ph.png", "ref_up.png", ((27, 31, 74), (104, 48, 92), (240, 138, 60)), (46, 40, 34)),     # 동틀 녘: 짙은 남보라 → 지평선 주황
     "flat": ("float_mid_ph.png", "ref_mid.png", ((36, 21, 68), (80, 48, 120), (150, 110, 190)), (38, 40, 58)),  # 땅거미: 짙은 보라 → 연보라
 }
 
