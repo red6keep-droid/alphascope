@@ -9,7 +9,7 @@
 - 원을 누르면 배너가 위로 올라가며 사라지고, 제목 영역이 아래로 벌어지며 그 사이에 `만화로 보는 증시시황`(가칭)이 펼쳐진다.
   펼친 칸 = 다크 모드 수준 네이비 바탕(#0F1626) · 펼쳤을 때 시황 제목 위 여백 +20 · 그림은 글 폭(좌우 14 · 둥글기 8) · 강조 문장 굵게 · 맨 위 캐릭터 그림 32(자리 채우기 = 하락이 걷기, 사용자가 GIF 를 만듦) + `만화로 보는 증시시황`(20/30, 아래 여백 23) + 오른쪽 원 × 닫기(그래프 전체 보기 닫기와 같은 크기 30 · × 14 · 원 #26365F · × 흰색) → 편 제목(강좌 제목 크기 26/36 · 800) → 그림 2장(둘째 그림엔 작은 제목) → 끝 물음.
   맨 아래 `접기`(더 보기 버튼과 같은 크기 dk.FOLD_BTN, 바탕 · 테두리 #1F2C4E = 원 × 닫기보다 조금 어둡게(넓어서) · 글자 흰색) = 시황 글로 돌아감.
-- 원 안 그림 = 하락이 걷기 A안 루프(output/img/float_down_a.gif, 좌우 뒤집어 왼쪽으로 걷게). 일지 글 = 일지 시험 글(diary-test 5차) 한 편을 자리 채우기로.
+- 원 안 그림 = 하락이 밤 들판 걷기 B안 루프(output/img/float_down_b.gif, 원을 다 채움 · 처음부터 왼쪽으로 걸음). 펼친 칸 이름 줄 32 는 아직 A안 자리 채우기. 일지 글 = 일지 시험 글(diary-test 5차) 한 편을 자리 채우기로.
 - 출력: output/mock_float_story.html (커밋 안 함). AI 0 · 네트워크 0.
 """
 import os
@@ -25,7 +25,7 @@ SRC = os.path.join(EXP, "market-commentary", "output", "mock_story_us.html")
 OUT = os.path.join(BASE, "output", "mock_float_story.html")
 
 D = 66   # 원 지름(px) — 12-05 60 → 72(원만 20% 크게) → 66(원 · 그림 8% 작게, 정수)
-IMG = 55   # 원 안 캐릭터 그림 크기(px) — 60 → 55(8% 작게, 정수)
+IMG = 55   # 옛 A안(흰 배경) 원 안 그림 크기(px) — B안은 원을 다 채워 쓰지 않음
 GUT = 6   # 화면 오른쪽 여백(px) — 12-05 글 영역 바깥선(14)에서 3 → 5 더 오른쪽
 GAP = 2   # 제목 글자와 원 사이(px) — 원이 차지한 칸에 제목 두 줄이 들어오지 않게(첫 줄은 원 왼쪽 끝 앞에서 끊고, 닿으면 제목을 내림)
 
@@ -101,7 +101,7 @@ CSS = f"""
   background:#fff;box-shadow:0 2px 8px rgba(0,0,0,.12);overflow:hidden;cursor:pointer;
   transition:opacity .2s,transform .2s;-webkit-tap-highlight-color:transparent;}}
 #wf-btn{{display:flex;align-items:center;justify-content:center;}}
-#wf-btn img{{display:block;width:{IMG}px;height:{IMG}px;object-fit:cover;}}
+#wf-btn img{{display:block;width:100%;height:100%;object-fit:cover;}}   /* B안 = 밤 들판 그림이 원을 다 채움 */
 #wf-btn:active{{transform:scale(.94);}}
 #wf-btn.wf-hide{{opacity:0;transform:scale(.8);pointer-events:none;}}
 figure[data-bleed].wf-fig{{overflow:hidden;transition:height .45s cubic-bezier(.4,0,.2,1),margin-bottom .45s;}}
@@ -159,7 +159,7 @@ JS = """
   var diary=document.getElementById('wf-diary');
   var btn=document.createElement('button');
   btn.id='wf-btn'; btn.type='button'; btn.setAttribute('aria-label','만화로 보는 증시시황 열기');
-  btn.innerHTML='<img src="img/float_down_a.gif" alt="">';
+  btn.innerHTML='<img src="img/float_down_b.gif" alt="">';
   document.body.appendChild(btn);
   var top0=0, open=false;
   var tspan=head.querySelector('span>span:last-child'), orig=tspan?tspan.textContent:'';
