@@ -2096,7 +2096,7 @@ def build_preview(parts):
     out = out.replace("__JS__", parts["js"])
     out = out.replace("__SWITCH__", PREVIEW_SWITCH_JS)
 
-    left = re.findall(r"__[A-Z_]+__", out)
+    left = [x for x in re.findall(r"__[A-Z_]+__", out) if x != "__NF_FIREBASE_KEY__"]   # 웹 키 자리표시는 목업 서버(fill_key)가 보여 줄 때 채운다
     if left:
         sys.exit(f"[build_theme] 치환되지 않은 플레이스홀더: {set(left)}")
 

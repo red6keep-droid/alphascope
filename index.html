@@ -3206,6 +3206,29 @@ body, body * { word-break: normal !important; overflow-wrap: break-word !importa
         function dayKo(day, part) { var p = String(day || '').split(/[-.]/); return p.length === 3 ? ('0' + Number(p[1])).slice(-2) + '.' + ('0' + Number(p[2])).slice(-2) + ' ' + (part || '기준') : ''; }   /* 날짜 표기 `11월 14일 아침` — 독자는 한국 시간 기준, 날짜 뒤 = 아침 · 오후 */
         function closeKo(day, mkt) { if (!day) return ''; if (mkt !== 'us') return dayKo(day, '오후'); var d = new Date(String(day).slice(0, 10) + 'T00:00:00Z'); if (isNaN(d)) return ''; d.setUTCDate(d.getUTCDate() + 1); return dayKo(d.toISOString().slice(0, 10), '아침'); }   /* 시장 종가일 → 한국 시간: 미국 장은 한국 다음 날 새벽에 끝남 = 다음 날 아침, 한국 = 그날 오후 */
         function genKo(iso) { var t = Date.parse(iso || ''); if (!(t > 0)) return ''; var k = new Date(t + 9 * 3600000); return dayKo(k.toISOString().slice(0, 10), k.getUTCHours() < 12 ? '아침' : '오후'); }   /* 만든 시각(UTC) → 한국 날짜 + 아침 · 오후 */
+        /* 카드 머리 날짜 — 한 화면 날짜는 하나(D = 카드 자료 중 가장 늦은 한국 날짜). 꼬리 = 그 시각 기준 가장 새 자료: 아침 · 오후, 시세 카드가 D 보다 앞이면
+           그 시장이 D 에 쉬면 `휴장`, 한국이 D 에 열리는 날이면 `아침`(아직 새 종가 없음). 뉴스 카드가 D 보다 앞이면(갱신 실패) 날짜를 비운다.
+           휴장 표 원본 = experiments/market_calendar.py KR_HOLIDAYS · US_HOLIDAYS — 해마다 그 표를 고치면 여기도 같이 */
+        var KR_HOL = ["2026-12-25", "2026-12-31", "2027-01-01", "2027-02-08", "2027-02-09", "2027-03-01", "2027-05-05", "2027-05-13", "2027-08-16", "2027-09-14", "2027-09-15", "2027-09-16", "2027-10-04", "2027-10-11", "2027-12-27", "2027-12-31"], US_HOL = ["2026-11-26", "2026-12-25", "2027-01-01", "2027-01-18", "2027-02-15", "2027-03-26", "2027-05-31", "2027-06-18", "2027-07-05", "2027-09-06", "2027-11-25", "2027-12-24"];
+        var CARD_DATES = {};
+        function isoDay(day) { var p = String(day || '').split(/[-.T ]/); return p.length >= 3 && p[0].length === 4 ? p[0] + '-' + ('0' + Number(p[1])).slice(-2) + '-' + ('0' + Number(p[2])).slice(-2) : ''; }
+        function mktOpen(mkt, d) { var w = new Date(d + 'T00:00:00Z').getUTCDay(); return w !== 0 && w !== 6 && (mkt === 'us' ? US_HOL : KR_HOL).indexOf(d) < 0; }
+        function dayBefore(d) { var x = new Date(d + 'T00:00:00Z'); x.setUTCDate(x.getUTCDate() - 1); return x.toISOString().slice(0, 10); }
+        function paintDates() {
+          var D = '', id, c;
+          for (id in CARD_DATES) if (CARD_DATES[id].d > D) D = CARD_DATES[id].d;
+          for (id in CARD_DATES) {
+            c = CARD_DATES[id];
+            var t = c.d === D ? dayKo(D, c.part)
+              : !c.d || !c.mkt ? ''
+              : c.mkt === 'kr' ? dayKo(D, mktOpen('kr', D) ? '아침' : '휴장')
+              : mktOpen('us', dayBefore(D)) ? '' : dayKo(D, '휴장');   /* 미국 = 한국 아침에 끝나는 장(뉴욕 전날) */
+            setDate(id, t);
+          }
+        }
+        function cardDate(id, day, part, mkt) { CARD_DATES[id] = { d: isoDay(day), part: part, mkt: mkt || '' }; paintDates(); }
+        function cardGen(id, iso, mkt) { var t = Date.parse(iso || ''); if (!(t > 0)) return; var k = new Date(t + 9 * 3600000); cardDate(id, k.toISOString().slice(0, 10), k.getUTCHours() < 12 ? '아침' : '오후', mkt); }
+        function cardClose(id, day, mkt) { if (!day) return; if (mkt !== 'us') { cardDate(id, day, '오후', mkt); return; } var d = new Date(isoDay(day) + 'T00:00:00Z'); d.setUTCDate(d.getUTCDate() + 1); cardDate(id, d.toISOString().slice(0, 10), '아침', mkt); }
         function nyDay(iso) { var t = Date.parse(iso || ''); return t > 0 ? new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_York', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date(t)) : ''; }   /* 미국 리포트 = 뉴욕 날짜(장 마감 뒤 실행) = 종가 날짜 */
         var liveOn = false, liveData = null, liveTimer = null;
         try { liveOn = LIVE_ENABLED && localStorage.getItem(LIVE_KEY) === '1'; } catch (e) {}
@@ -3654,10 +3677,10 @@ body, body * { word-break: normal !important; overflow-wrap: break-word !importa
             box.appendChild(more);
           }
           ntDays[market] = mktDay[market] || n.day;   /* 머리 날짜 = 그 시장 종가 날짜(통일, 2026-11-12) — 급락일은 카드 안 `마지막 급락일` */
-          var days = Object.keys(ntDays).filter(function (k) { return ntDays[k]; }).map(function (k) {   /* 한국 시간으로 바꿔 가장 늦은 것 — 미국 = 다음 날 아침, 한국 = 그날 오후 (2026-11-14) */
+          var days = Object.keys(ntDays).filter(function (k) { return ntDays[k] && (!HOME_MKT || k === HOME_MKT); })   /* 화면 시장 것만 */.map(function (k) {   /* 한국 시간으로 바꿔 가장 늦은 것 — 미국 = 다음 날 아침, 한국 = 그날 오후 (2026-11-14) */
             var d = new Date(String(ntDays[k]).slice(0, 10) + 'T00:00:00Z'); if (k === 'us') d.setUTCDate(d.getUTCDate() + 1); return [d.toISOString().slice(0, 10) + (k === 'us' ? '0' : '1'), k];
           }).sort();
-          if (days.length) { var lastNt = days[days.length - 1][1]; setDate('notable-card', closeKo(ntDays[lastNt], lastNt)); }
+          if (days.length) { var lastNt = days[days.length - 1][1]; cardClose('notable-card', ntDays[lastNt], lastNt); }
         }
 
         fetch(KR_URL + '?v=' + Date.now())
@@ -3682,7 +3705,7 @@ body, body * { word-break: normal !important; overflow-wrap: break-word !importa
             var ln = q.lean > 0 ? 1 : (q.lean < 0 ? -1 : 0);
             return ibSlide(q.url || list, ibQ(q.title, lead), FC_ART[ln], '');
           }));
-          if (j.generated) setDate('hypo-card', genKo(j.generated));   /* 한국 날짜 — generated 는 UTC 라 아침 실행이 하루 앞으로 보였다 (2026-11-12) */
+          if (j.generated) cardGen('hypo-card', j.generated);   /* 한국 날짜 — generated 는 UTC 라 아침 실행이 하루 앞으로 보였다 (2026-11-12) */
         }
         fetch(GH + 'hypo.json?v=' + Date.now())
           .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
@@ -3698,7 +3721,7 @@ body, body * { word-break: normal !important; overflow-wrap: break-word !importa
           if (!rows.length) { col.hidden = true; return; }
           col.hidden = false;
           ibRoll(tr, rows.map(function (q) { return ibSlide(q.url || '#', ibQ(q.q || q.name, ''), ibGauge(q), q.kind || 'neutral'); }));
-          if (j.generated) setDate('issue-card', genKo(j.generated));
+          if (j.generated) cardGen('issue-card', j.generated);
         }
         fetch(GH + 'issues.json?v=' + Date.now())
           .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
@@ -4672,7 +4695,8 @@ body, body * { word-break: normal !important; overflow-wrap: break-word !importa
         /* 카드 그리기 — p = { title, href, day, sec, chart, body } (JSON 경로 · 피드 경로 공통) */
         function renderCard(card, p) {
           var title = p.title, href = p.href, sec = p.sec, body = p.body;
-          setDate(card.id, p.gen ? genKo(p.gen) : dayKo(p.day, card.id === 'kr-report-card' ? '오후' : '아침'));   /* `11월 11일 기준` — 미국 리포트는 종가 날짜(뉴욕), 나머지는 글 날짜 */
+          var cmk = card.id === 'kr-report-card' ? 'kr' : (card.id === 'report-card' ? 'us' : '');   /* 시세 카드 = 시장, 인물 발언 = 뉴스 카드 */
+          if (p.gen) cardGen(card.id, p.gen, cmk); else cardDate(card.id, p.day, cmk === 'kr' ? '오후' : '아침', cmk);   /* `11월 11일 기준` — 미국 리포트는 종가 날짜(뉴욕), 나머지는 글 날짜 */
 
           /* 카드를 누르면 그 글로 간다 */
           var a = document.getElementById(card.id);
@@ -7179,7 +7203,7 @@ body, body * { word-break: normal !important; overflow-wrap: break-word !importa
           earnDate: '<rect x="2.5" y="3.5" width="11" height="10" rx="1.5"/><path d="M2.5 7h11M5.5 2v3M10.5 2v3"/>',
           earnings: '<path d="M2.5 13.5h11M4.5 11V8M8 11V5M11.5 11V3"/>',
           valuation: '<circle cx="8" cy="8" r="5.5"/><circle cx="8" cy="8" r="2.5"/>',
-          tech: '<path d="M2.8 11.5a5.2 5.2 0 1 1 10.4 0"/><path d="M8 11.5l2.6-3"/>',
+          tech: '<path d="M2.8 10.5a5.2 5.2 0 1 1 10.4 0"/><path d="M8 10.5l2.6-3"/>',
           company: '<path d="M3.5 14V3h6v11M9.5 7h3v7M2 14h12M5.5 5.5h2M5.5 8h2M5.5 10.5h2"/>',
           news: '<path d="M3 3h8v10H4a1 1 0 0 1-1-1V3z"/><path d="M11 6h2v6a1 1 0 0 1-1 1"/><path d="M5 6h4M5 9h4"/>'
         };
