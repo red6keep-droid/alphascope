@@ -286,10 +286,12 @@ def pick(post, stocks=()):
     us = bool(re.search(US_WORDS, title))
     mk_title = "us" if us else "kr"
 
-    def out(photos, kind, why, label=None, mk=None):
+    def out(photos, kind, why, label=None, mk=None, text_ok=False):
         mk = mk or mk_title
         if not photos:
             return None
+        if text_ok:   # 글자 규칙 풀기 = 철도(열차 이름 · KORAIL 은 외국 상표가 아님, 12-05 사용자)
+            return {"photo": _choose(photos, key), "label": label, "kind": kind, "why": why}
         shared = [p for p in photos if p.get("nation")]
         if shared:   # 같이 쓰는 사진 = 글자(상표 · 회사 이름)가 읽히면 뒤로 — 글자가 특정 회사를 가리킴(11-28 크래프톤 → BLACKPINK)
             photos = [p for p in photos if not (p.get("nation") and p.get("text"))] or photos
@@ -344,7 +346,7 @@ def pick(post, stocks=()):
         for pat, c in TRANSPORT:
             m = re.search(pat, title)
             if m:
-                return out(_cat_pool(c, mk_title, "own"), "교통 시설", f"제목 {m.group(0)} → {c}")   # 같은 나라 시설 먼저(12-05 한국 KTX 사진 등록) · 낱말은 맞았는데 사진이 없으면 사진 없음
+                return out(_cat_pool(c, mk_title, "own"), "교통 시설", f"제목 {m.group(0)} → {c}", text_ok=(c == "철도"))   # 같은 나라 시설 먼저(12-05 한국 KTX 사진 등록) · 낱말은 맞았는데 사진이 없으면 사진 없음
 
     for kind, table in (("기관", INST), ("국제", WORLD), ("시장", MARKET)):
         for k, f in table.items():
