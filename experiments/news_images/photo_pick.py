@@ -13,6 +13,7 @@
   2 증시  증시 기사(MARKET_STRUCTURE)이고 제목에 코스피 · 코스닥 = 시세 화면(글 종목의 업종 사진 X)
   2 회사  글 종목 중 제목에 이름이 나온 첫 종목만 — 회사 사진 있음 = 회사 사진만 · 없음 = 세부 업종 분류 사진(공통 먼저) + 이름표 · 그것도 없으면 기업 건물 + 이름표
           제목에 이름이 나온 종목이 없으면 이 단계를 건너뛴다(수집기가 나열한 관련 종목 첫째를 주인공으로 삼지 않는다)
+  3 교통 시설  제목에 철도 · KTX · GTX · 지하철 = 철도 · 공항 = 항공 · 항만 = 해운 사진(사진 없으면 사진 없음 — 글 업종 '건설' 크레인 X). 파업 낱말이 있으면 건너뜀
   3 기관 · 국제 · 시장  제목 낱말(코스피 · 증시 = 시세 화면 · 한국거래소 · 여의도 · AI, 글 방향과 반대 화면 X)
   4 기업 사건 · 실적인데 종목 없음 = 글 업종 사진
   5 사건  제목 낱말(파업 · 폐점 · 관세 · 선거 · 원자재) → 수집기 분류(categories.EVENT_CAT) — 같은 나라 사진 먼저, 없으면 공통
@@ -110,6 +111,12 @@ CAT_NEED = {   # 수집기 분류 사진을 쓰려면 제목에 있어야 하는
     "AI_CAPEX": r"AI|인공지능|데이터 ?센터|GPU|반도체|칩|엔비디아|오픈AI|앤트로픽|AMD|브로드컴|클라우드",
     "CRYPTO": r"비트코인|이더리움|코인|가상 ?자산|암호 ?화폐|스테이블|업비트|빗썸|코빗|블록체인",
 }
+TRANSPORT = [   # 교통 시설 기사 = 그 시설 사진(12-05 사용자: 5차 국가철도망 글에 미국 공사장 크레인 — 글 업종 '건설' 사진). 회사 다음 · 기관 낱말보다 먼저(국토부 · 당정 철도망 계획 = 철도가 주제)
+    (r"철도|고속철|지하철|전철|열차|트램|(?<![A-Za-z])(KTX|SRT|GTX|JTX|CTX)(?![A-Za-z])", "철도"),   # 철도 사진 없음 = 사진 없음(공사장 · 정부청사 X)
+    (r"공항|활주로", "항공"),
+    (r"항만|신항|부두", "해운"),
+]
+TRANSPORT_SKIP = r"총파업|파업|노조|쟁의"   # 철도노조 파업 = 파업 사진(사건 낱말이 더 구체적)
 NEUTRAL = "도시 전경"   # 분류 낱말이 제목에 없을 때 쓰는 사진 — 어느 업종 · 사건도 가리키지 않는다
 
 _DATA = {}
@@ -333,6 +340,12 @@ def pick(post, stocks=()):
             c, pool = CT.FALLBACK + "(빌림)", _cat_pool(CT.FALLBACK, mk)
         return out(pool, "업종 사진 + 이름표", f"{name} → {c}" + ("" if rec else " (글 업종)"), (logo, name), mk=mk)
 
+    if not re.search(TRANSPORT_SKIP, title):
+        for pat, c in TRANSPORT:
+            m = re.search(pat, title)
+            if m:
+                return out(_cat_pool(c, mk_title), "교통 시설", f"제목 {m.group(0)} → {c}")   # 낱말은 맞았는데 사진이 없으면 사진 없음
+
     for kind, table in (("기관", INST), ("국제", WORLD), ("시장", MARKET)):
         for k, f in table.items():
             if word_re(k).search(title) and (k not in NEED or re.search(NEED[k], title)):
@@ -407,6 +420,8 @@ def doubts(post, pick):
         out.append("나라 표지가 그 밖인 사진")
     if not us and _foreign_text(p) and kind not in ("회사 사진", "인물"):
         out.append("한국 기사에 외국 글자 사진")
+    if kind != "교통 시설" and kind not in ("회사 사진", "인물") and not re.search(TRANSPORT_SKIP, title) and any(re.search(pt, title) for pt, _ in TRANSPORT):
+        out.append("교통 시설 기사인데 그 시설 사진 아님")
     cat = post.get("cat") or ""
     if kind == "분류" and cat in CAT_NEED and p.get("cat") == CT.EVENT_CAT.get(cat) and not re.search(CAT_NEED[cat], title):
         out.append("분류 사진인데 제목에 분류 낱말 없음")
