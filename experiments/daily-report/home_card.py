@@ -2,7 +2,7 @@
 
 왜: 홈 리포트 카드 4개(데일리 · 한국 증시 · 트럼프 · 인물 발언)는 방문자 브라우저가 라벨 피드 + 글 페이지 HTML(각 600KB)을
 받아 몇 줄만 뽑아 썼다. 이 모듈이 게시 시점에 같은 규칙으로 구획을 뽑아 2~20KB JSON 으로 두면 홈은 JSON 만 읽는다.
-글 전문은 싣지 않는다(짧은 피드 H29 · 공개 브랜치 규칙 D4-2). 기획: alphascope-docs/doc/기획/홈-카드-JSON-전환-기획.md
+글 전문은 싣지 않는다(짧은 피드 H29 · 공개 브랜치 규칙 D4-2). 기획: alphascope-docs/doc/보관/기획/홈-카드-JSON-전환-기획.md
 
 규칙은 alphaflow-home.html 의 reportSections · fillChart 를 그대로 옮긴 것이다 — 홈 JS 쪽 linesOf · trumpRows · radarRows ·
 fillPicks 는 JSON 의 구획 HTML 을 DOMParser 로 다시 요소로 만들어 전과 같은 코드로 그린다. 그래서 여기서는 "어느 구획을
