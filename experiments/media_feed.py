@@ -4,7 +4,7 @@
 - 시장 · 업종 이슈(scope=market · sector) → 미국 데일리 뉴스 · 홈 주요 뉴스 (market())
 - 한국 증시 내용(is_korea — 채널이 아니라 이슈의 국가 · 중심 종목으로, 2026-10-30) → 데일리 한국장 탭 · 한국 증시 리포트 (korea()) · 한국 종목 페이지 (kr_stocks_for)
 사실 · 의견을 거르지 않는다. 의견이 섞이므로 채널 이름(그 영상 링크)과 `방송` 라벨을 늘 붙인다.
-재료 = 수집기(red9keep/yutb-sub)의 Firestore `summaries` — media-daily/collect.py 와 같은 읽기 전용 키(YTB_FIRESTORE_KEY, 없으면 gcloud 기본 인증).
+재료 = 수집기(red9keep/News-sub)의 Firestore `summaries` — media-daily/collect.py 와 같은 읽기 전용 키(YTB_FIRESTORE_KEY, 없으면 gcloud 기본 인증).
 못 읽으면 빈 목록 — 받는 리포트는 방송 줄 없이 그대로 돈다. 시험용 = 환경 변수 MEDIA_FEED_JSON(수집기 모양 영상 목록 JSON 파일).
 
     python experiments/media_feed.py --day 2026-10-23            # 종목별 · 시장 줄 수 확인
@@ -391,7 +391,7 @@ def rows(items):
             if re.search("[가-힣]", ch):   # 한국어 채널만 — 미국 방송 줄은 그대로
                 iss = dict(iss, lines=[kr_line_no_name(x, MC.CHANNEL_SHORT.get(ch, ch)) for x in (iss.get("lines") or []) if x])
             out.append({"id": f"{it.get('id')}/{i}", "topic": iss["topic"], "note": iss.get("note") or "",
-                        "lines": [str(x) for x in (iss.get("lines") or []) if x][:5],   # 수집기 요약 다섯 줄 — 데일리 뉴스 팝업 (2026-11-05 요청, yutb-sub doc/요청-이슈-요약-다섯-줄.md)
+                        "lines": [str(x) for x in (iss.get("lines") or []) if x][:5],   # 수집기 요약 다섯 줄 — 데일리 뉴스 팝업 (2026-11-05 요청, News-doc 요청-이슈-요약-다섯-줄.md)
                         "category": issue_codes.FROM_YTB_CATEGORY.get(iss.get("category") or "OTHER", "OTHER"), "scope": iss.get("scope") or "",
                         "direction": DIRECTION.get(iss.get("stance"), "neutral"), "surprise": iss.get("surprise") == "surprise",
                         "dirs": [d for d in (iss.get("dirs") or []) if isinstance(d, dict) and d.get("who") and d.get("dir") in ("up", "down", "mixed")],   # 대상별 방향(중립 없음 — 없는 대상 = 중립, 12-05 부터)

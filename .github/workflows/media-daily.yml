@@ -1,6 +1,6 @@
 name: Media Daily
 
-# 미디어 데일리 (experiments/media-daily) — 유튜브 수집기(red9keep/yutb-sub) 요약으로 "방송이 본 미국장" 글.
+# 미디어 데일리 (experiments/media-daily) — 유튜브 수집기(red9keep/News-sub) 요약으로 "방송이 본 미국장" 글.
 # 평일 KST 08:00 1차 발행(밤사이 클립 + 당잠사), 10:15 같은 글 갱신(Mad Money · 증시각도기). 기획: doc/기획/유튜브-자막-기사-검토.md 11절.
 #
 # 정시 실행은 Cloudflare Worker 가 KST 표로 건다 (infra/cron-trigger, 한국 방송 시각에 묶여 있어 서머타임을 따르지 않는다). 아래 cron 은 예비.

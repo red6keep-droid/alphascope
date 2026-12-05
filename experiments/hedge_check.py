@@ -9,7 +9,7 @@
 - 예상 말인데 한국어 줄에 `예상 · 전망 · 추정 · 목표 · 계획 · 예정 · 가이던스` 같은 말이 없으면 줄 끝에 ` (예상)`.
 - 어림 말인데 그 숫자 앞뒤에 `약 · 가량 · 안팎 · 정도 · 이상 · 넘게 · 가까이 · 수준` 이 없으면 숫자 앞에 `약 `.
 - 원문에 없는 숫자는 여기서 보지 않는다 — 그건 news_store._num_problem · fact_check 가 이미 뺀다.
-쓰는 곳: news_summary._check (기사 요약 다섯 줄) · people-radar/narrate (인물 발언 헤드라인 · 설명). 방송 요약은 자막을 가진 수집기(yutb-sub)에 같은 규칙.
+쓰는 곳: news_summary._check (기사 요약 다섯 줄) · people-radar/narrate (인물 발언 헤드라인 · 설명). 방송 요약은 자막을 가진 수집기(News-sub)에 같은 규칙.
 """
 
 import re
