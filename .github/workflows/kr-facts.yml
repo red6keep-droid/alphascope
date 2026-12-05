@@ -8,7 +8,7 @@
 #       ② gh-pages kr-facts.json = 가장 최근 날 파일 하나(약 100KB, 같은 이름 덮어씀) — 미국 news.json · 방송 kr-news.json 과 같은 자리 · 같은 jsDelivr 길.
 #          한국 홈 · 한국 증시 리포트 뉴스 탭이 읽는다. 날짜 파일은 gh-pages 에 쌓지 않는다(상자 50MB · 이력) — 기록은 ①.
 #
-# AI 0 · Blogger 0 · gh-pages 푸시 하루 2회(평일 4회). 실패해도 다른 실행에 영향 없음 — 화면은 지난 파일을 그대로 읽는다.
+# AI 0 · Blogger 0 · gh-pages 푸시 하루 2회(평일 4회). 쉬는 날은 같은 푸시에 kr-news.json(홈 띠 순위)도 얹는다. 실패해도 다른 실행에 영향 없음 — 화면은 지난 파일을 그대로 읽는다.
 name: 한국 기사 공용 저장소
 
 on:
@@ -80,6 +80,14 @@ jobs:
           PYTHONIOENCODING: utf-8
         run: python experiments/news-posts/kr_facts_raw.py --out "$STORE"
 
+      # 홈 띠 순위 — 한국 장이 쉬는 날(주말 · 휴장일)만 kr-news.json top 칸을 그날 사실 기사 · Newfact 글로 다시 매긴다. 평일은 kr-stocks 15:50 한국 증시 리포트가 매김.
+      # 장 여는 날 · 실패면 파일을 만들지 않아 아래 배포가 kr-facts.json 하나만 올린다. AI 0
+      - name: Home strip ranking (쉬는 날)
+        continue-on-error: true
+        env:
+          PYTHONIOENCODING: utf-8
+        run: python experiments/kr-market-report/strip_refresh.py --facts "$STORE/kr/facts/latest.json" --out deploy-home/kr-news.json
+
       - name: Save store (alphascope-state kr-facts)
         if: inputs.deploy || inputs.scheduled
         run: |
@@ -110,6 +118,7 @@ jobs:
         run: |
           sleep 10   # 푸시 직후 퍼지는 jsDelivr 가 옛 커밋을 다시 붙잡는다(11-05) — 잠깐 기다린다
           bash .github/scripts/jsd_purge.sh kr-facts.json deploy-home/kr-facts.json || true
+          [ -f deploy-home/kr-news.json ] && bash .github/scripts/jsd_purge.sh kr-news.json deploy-home/kr-news.json || true
 
       - name: Upload result
         if: always()
