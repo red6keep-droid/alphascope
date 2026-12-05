@@ -26,7 +26,8 @@ OUT = os.path.join(BASE, "output")
 # 표 = 강좌의 색 칸 표(첫 칸 흰색 · 나머지 칸 녹색 · 보라 · 주황 차례) — 입문 과정 표와 같은 꼴
 _table = RC.table
 RC.table = lambda lines, links, top=30, title="", intro=False: _table(lines, links, top, title, True)
-NAMES = {"산타-랠리-2026-초안.md": "mock_future_santa.html", "양자-컴퓨터-2026-초안.md": "mock_future_quantum.html"}
+NAMES = {"산타-랠리-2026-초안.md": "mock_future_santa.html", "양자-컴퓨터-2026-초안.md": "mock_future_quantum.html",
+         "테슬라-스페이스X-2026-초안.md": "mock_future_tesla_spacex.html"}
 
 
 # 소제목 앞 아이콘 = 기본형(회색 면 원 · 진회색 선 그림, dk.soft_icon — 가이드라인 8절). 모든 소제목에 하나씩.
@@ -49,9 +50,21 @@ H2_ICON = {
     "한국에서는 미국 권고 뒤 작은 종목만 상승했다": ("bars", 30),
     "올해 2번의 급등은 60거래일 뒤 모두 더 낮았다": ("pulse", 30),
     "암호를 바꾸는 회사가 득을 보고 비트코인 회사가 잃는다": ("scale", 30),
+    # 3편 테슬라 · 스페이스X 합병
+    "웃돈을 받는 쪽은 테슬라 주주다": ("gift", 30),
+    "테슬라는 자동차로 벌고 이익은 줄었다": ("t_car", 30),
+    "스페이스X는 스타링크로 벌어 AI에 쓴다": ("pie", 30),
+    "합치면 스페이스X의 돈 걱정이 줄어든다": ("building", 30),
+    "합의는 아직 없고 테슬라 주주의 표는 약해진다": ("news", 30),
+    "2016년 솔라시티 합병은 5개월이 걸렸다": ("clock", 30),
+    "위성 인터넷과 통신에는 더 큰 경쟁자가 생긴다": ("t_phone", 30),
+    "전기차와 자율주행 경쟁사에는 달라지는 것이 적다": ("bars", 30),
+    "한국에서는 스페이스X와 이어진 종목이 상승했다": ("trend", 30),
+    "주식을 받는 쪽이 득을 보고 웃돈을 주는 쪽과 겨루는 쪽이 잃는다": ("scale", 30),
 }
 RC.CHARS.setdefault("상승이-양자", "column_quantum")
-RC.CHARS.setdefault("하락이-양자", "column_quantum_no")   # 그림 자산 대장 `칼럼 홈 카드 컷`
+RC.CHARS.setdefault("하락이-양자", "column_quantum_no")
+RC.CHARS.setdefault("상승이-합병", "column_selfdrive")   # 3편 — 새 그림 받기 전 자리(상승이 + 자율주행차)   # 그림 자산 대장 `칼럼 홈 카드 컷`
 
 
 # 그래프 = 공용 함수만(가이드라인 9절): 시간 순서 선 = dk.trend_card, 세로 막대 = daily-report cards.chart_card.
@@ -59,7 +72,8 @@ RC.CHARS.setdefault("하락이-양자", "column_quantum_no")   # 그림 자산 �
 sys.path.insert(0, os.path.join(BASE, "..", "daily-report"))
 import cards as C  # noqa: E402
 
-CHART_JSON = {"산타-랠리-2026-초안.md": "산타-랠리-2026-그래프.json", "양자-컴퓨터-2026-초안.md": "양자-컴퓨터-2026-그래프.json"}
+CHART_JSON = {"산타-랠리-2026-초안.md": "산타-랠리-2026-그래프.json", "양자-컴퓨터-2026-초안.md": "양자-컴퓨터-2026-그래프.json",
+              "테슬라-스페이스X-2026-초안.md": "테슬라-스페이스X-2026-그래프.json"}
 pct1 = lambda v: f"{v:+.1f}%".replace("-", "−")   # noqa: E731
 
 
@@ -71,6 +85,8 @@ def charts_for(fname):
     d = json.load(open(os.path.join(DOCS, src), encoding="utf-8"))
     if fname.startswith("양자"):
         return quantum_charts(d)
+    if fname.startswith("테슬라"):
+        return tesla_charts(d)
     us, ks = d["us_ytd"], d["kospi"]
     out = {
         # 비교 대상 = 같은 비중 지수(같은 500종목을 같은 무게로) — 지수 하락이 몇 종목 몫인지 가른다
@@ -153,6 +169,37 @@ def quantum_charts(d):
     }
 
 
+def tesla_charts(d):
+    """3편 테슬라 · 스페이스X 합병 — 값 = 비공개 재료-스크립트/tsla_charts.py."""
+    day = lambda x: f"{int(x[5:7])}.{int(x[8:10])}"   # noqa: E731
+    days = lambda xs, k=5: [day(x) if (len(xs) - 1 - i) % k == 0 else "" for i, x in enumerate(xs)]   # noqa: E731
+    m, so = d["moves"], d["solar"]
+    num = lambda v: f"{v:,.1f}".replace("-", "−")   # noqa: E731
+    S = dk.CHART_SERIES
+    col = lambda c: (lambda v: c)   # noqa: E731
+    grp = lambda title, rows, names: C.chart_card(title, [(q, vs) for q, vs in rows], [col(S[i]) for i in range(len(names))],   # noqa: E731
+                                                  [C.note_fg] * len(names), [(n, S[i]) for i, n in enumerate(names)], fmt=num, keep_legend=True)
+    return {
+        # 비교 대상 = S&P 500(지수)
+        "moves": dk.trend_card("10월 20일 종가 이후 등락 (%)", days(m["days"]),
+                               [("테슬라", m["tsla"], dk.CHART_MAIN, "solid"),
+                                ("스페이스X", m["spcx"], S[1], "solid"),
+                                ("S&P 500", m["sp500"], dk.CHART_CMP, "dash")], pct1, ends_only=True),
+        "tsla_rev": grp("테슬라 분기 매출 (억 달러)", d["tsla_rev"], ["자동차", "에너지 저장", "서비스 · 기타"]),
+        "tsla_margin": C.chart_card("테슬라 매출 대비 영업이익 (%)", [(q, [v]) for q, v in d["tsla_margin"]], [C.amber], [C.note_fg], [], fmt=lambda v: f"{v:.1f}%"),
+        "spcx_rev": grp("스페이스X 분기 매출 (억 달러)", d["spcx_rev"], ["AI", "스타링크", "발사"]),
+        "spcx_op": C.chart_card("스페이스X 분기 영업이익 (억 달러)", [(q, [v]) for q, v in d["spcx_op"]], [C.sign_bg], [C.sign_fg], [], fmt=lambda v: f"{v:+.1f}".replace("-", "−")),
+        "capex": grp("올해 분기 설비투자 (억 달러)", d["capex"], ["테슬라", "스페이스X"]),
+        "mix": C.chart_card("테슬라와 스페이스X의 3분기 매출을 더했을 때 사업별 비중 (%)", [(n, [v]) for n, v in d["mix"]], [C.amber], [C.note_fg], [], fmt=lambda v: f"{v:.0f}%"),
+        # 비교 대상 = S&P 500
+        "peers": C.chart_card("10월 20일 종가 이후 등락 (%)", [(n, [v]) for n, v in d["peers"]], [C.sign_bg], [C.sign_fg], [], fmt=pct1),
+        # 비교 대상 = S&P 500
+        "solar": dk.trend_card("솔라시티 인수 제안 뒤 12개월 (2016년 6월 21일 종가 이후 등락, %)", dk.month_ticks(so["days"], every=3),
+                               [("테슬라", so["tsla"], dk.CHART_MAIN, "solid"),
+                                ("S&P 500", so["sp500"], dk.CHART_CMP, "dash")], pct1),
+    }
+
+
 def put_charts(body, fname):
     cs = charts_for(fname)
     return re.sub(r"<p[^>]*>\s*\[차트:(\w+)\]\s*</p>",
@@ -189,6 +236,8 @@ LINKS = {
     "산타-랠리-2026-초안.md": {"005930": ["삼성전자"], "000660": ["SK하이닉스"], "MU": ["마이크론"]},
     "양자-컴퓨터-2026-초안.md": {"MSTR": ["스트래티지"], "COIN": ["코인베이스"], "PANW": ["팰로앨토 네트웍스"], "FTNT": ["포티넷"],
                             "IONQ": ["아이온큐"], "RGTI": ["리게티 컴퓨팅"], "053800": ["안랩"], "064400": ["LG씨엔에스"]},
+    "테슬라-스페이스X-2026-초안.md": {"TSLA": ["테슬라"], "T": ["AT&T"], "TMUS": ["T모바일"], "VZ": ["버라이즌"], "GOOGL": ["알파벳"], "006800": ["미래에셋증권"],
+                              "006400": ["삼성SDI"], "373220": ["LG에너지솔루션"], "005930": ["삼성전자"]},
 }
 
 
