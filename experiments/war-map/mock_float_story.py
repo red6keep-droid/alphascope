@@ -23,6 +23,14 @@ BASE = os.path.dirname(os.path.abspath(__file__))
 EXP = os.path.dirname(BASE)
 MC = os.path.join(EXP, "market-commentary", "output")
 # 장 분위기마다 바탕 시황 · 원 그림 · 출력. 상승 = 한국 저녁 편(코스피 +1.99%, 주황 테마) · 보합 = 시황 색 시안의 보합 편(보라 테마).
+# 펼친 칸 색(바탕 · 원 × 닫기 · 접기) — 12-05 사용자: 하락 = 지금 네이비 그대로 · 상승 = 다크 모드 회색 + 주황 5% · 보합 = 회색 + 보라 10%
+# (시안 mock_diary_tint.py — 회색 #161616 · #333333 · #2A2A2A 에 시황 테마 색 #EA580C · #7C3AED 를 섞음)
+NAVY = ("#0F1626", "#26365F", "#1F2C4E")
+PANEL = {
+    "down": NAVY,
+    "up":   ("#211916", "#3C3531", "#342C28"),
+    "flat": ("#201A2C", "#3A3446", "#322C3E"),
+}
 MOODS = {
     "down": (os.path.join(MC, "mock_story_us.html"), "img/float_down_b.gif", os.path.join(BASE, "output", "mock_float_story.html")),
     "up":   (os.path.join(MC, "mock_story.html"), "img/float_up_b.gif", os.path.join(BASE, "output", "mock_float_story_up.html")),
@@ -260,7 +268,10 @@ def build(mood):
     h = h.replace("story-mock/", "../../market-commentary/output/story-mock/")   # 시황 목업의 그림 = 그 폴더 것 그대로
     import json
     js = JS % {"D": D, "GUT": GUT, "GAP": GAP, "IMGSRC": IMGSRC, "DIARY": json.dumps(diary_html(), ensure_ascii=False)}
-    h = h.replace("</head>", CSS + "</head>", 1).replace("</body>", js + "</body>", 1)
+    css = CSS
+    for old, new in zip(NAVY, PANEL[mood]):
+        css = css.replace(old, new)
+    h = h.replace("</head>", css + "</head>", 1).replace("</body>", js + "</body>", 1)
     h = h.replace("<title>", "<title>[떠 있는 일지 원] ", 1)
     os.makedirs(os.path.dirname(OUT), exist_ok=True)
     open(OUT, "w", encoding="utf-8").write(h)
