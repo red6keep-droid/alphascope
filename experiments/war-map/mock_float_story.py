@@ -21,8 +21,18 @@ import design_kit as dk   # 접기 버튼 = 더 보기 버튼 꼴(FOLD_BTN · AC
 
 BASE = os.path.dirname(os.path.abspath(__file__))
 EXP = os.path.dirname(BASE)
-SRC = os.path.join(EXP, "market-commentary", "output", "mock_story_us.html")
-OUT = os.path.join(BASE, "output", "mock_float_story.html")
+MC = os.path.join(EXP, "market-commentary", "output")
+# 장 분위기마다 바탕 시황 · 원 그림 · 출력. 상승 = 한국 저녁 편(코스피 +1.99%, 주황 테마) · 보합 = 시황 색 시안의 보합 편(보라 테마).
+MOODS = {
+    "down": (os.path.join(MC, "mock_story_us.html"), "img/float_down_b.gif", os.path.join(BASE, "output", "mock_float_story.html")),
+    "up":   (os.path.join(MC, "mock_story.html"), "img/float_up_ph.png", os.path.join(BASE, "output", "mock_float_story_up.html")),
+    "flat": (os.path.join(MC, "mock_story_theme_flat_a.html"), "img/float_mid_ph.png", os.path.join(BASE, "output", "mock_float_story_flat.html")),
+}
+# 상승 · 보합 원 그림이 오기 전 자리 채우기 = 기준 그림을 제안한 하늘 색 위에 얹은 정지 그림(색 확인용).
+PH_SKY = {   # (위 하늘, 지평선 빛, 땅)
+    "up":   ("float_up_ph.png", "ref_up.png", ((27, 31, 74), (104, 48, 92), (240, 138, 60)), (46, 40, 34)),     # 동틀 녘: 짙은 남보라 → 지평선 주황
+    "flat": ("float_mid_ph.png", "ref_mid.png", ((36, 21, 68), (80, 48, 120), (150, 110, 190)), (38, 40, 58)),  # 땅거미: 짙은 보라 → 연보라
+}
 
 D = 59   # 원 지름(px) — 12-05 60 → 72 → 66 → 59(B안 밤 배경이 눈에 띄어 10% 작게, 정수)
 IMG = 55   # 옛 A안(흰 배경) 원 안 그림 크기(px) — B안은 원을 다 채워 쓰지 않음
@@ -159,7 +169,7 @@ JS = """
   var diary=document.getElementById('wf-diary');
   var btn=document.createElement('button');
   btn.id='wf-btn'; btn.type='button'; btn.setAttribute('aria-label','만화로 보는 증시시황 열기');
-  btn.innerHTML='<img src="img/float_down_b.gif" alt="">';
+  btn.innerHTML='<img src="%(IMGSRC)s" alt="">';
   document.body.appendChild(btn);
   var top0=0, open=false;
   var tspan=head.querySelector('span>span:last-child'), orig=tspan?tspan.textContent:'';
@@ -239,14 +249,45 @@ JS = """
 """
 
 
+def placeholder(mood):
+    """상승 · 보합 원 자리 채우기 그림(176 정사각형) — 하늘 그러데이션 + 땅 + 기준 그림."""
+    from PIL import Image
+    name, ref, (top, mid, glow), ground = PH_SKY[mood]
+    N, H0 = 176, 140   # 지평선 높이
+    im = Image.new("RGB", (N, N))
+    px = im.load()
+    for y in range(N):
+        if y >= H0:
+            c = ground
+        else:
+            t = y / H0
+            a, b, u = (top, mid, t / 0.6) if t < 0.6 else (mid, glow, (t - 0.6) / 0.4)
+            c = tuple(int(a[i] + (b[i] - a[i]) * u) for i in range(3))
+        for x in range(N):
+            px[x, y] = c
+    ch = Image.open(os.path.join(BASE, "cells", "src", ref)).convert("RGBA").resize((150, 150), Image.LANCZOS)
+    im.paste(ch, (13, 22), ch)
+    im.save(os.path.join(BASE, "output", "img", name))
+
+
 def main():
     sys.stdout.reconfigure(encoding="utf-8")
+    for mood in ("down", "up", "flat"):
+        build(mood)
+
+
+def build(mood):
+    SRC, IMGSRC, OUT = MOODS[mood]
+    if mood in PH_SKY:
+        placeholder(mood)
     if not os.path.exists(SRC):
-        subprocess.run([sys.executable, os.path.join(EXP, "market-commentary", "mock_story.py")], check=True)
+        script = "mock_story_theme.py" if mood == "flat" else "mock_story.py"
+        subprocess.run([sys.executable, os.path.join(EXP, "market-commentary", script)], check=True)
     h = open(SRC, encoding="utf-8").read()
+    h = h.replace("[보합 · 시안 A 업종과 주요 종목까지] ", "")   # 색 시안 파일 제목 머리 빼기
     h = h.replace("story-mock/", "../../market-commentary/output/story-mock/")   # 시황 목업의 그림 = 그 폴더 것 그대로
     import json
-    js = JS % {"D": D, "GUT": GUT, "GAP": GAP, "DIARY": json.dumps(diary_html(), ensure_ascii=False)}
+    js = JS % {"D": D, "GUT": GUT, "GAP": GAP, "IMGSRC": IMGSRC, "DIARY": json.dumps(diary_html(), ensure_ascii=False)}
     h = h.replace("</head>", CSS + "</head>", 1).replace("</body>", js + "</body>", 1)
     h = h.replace("<title>", "<title>[떠 있는 일지 원] ", 1)
     os.makedirs(os.path.dirname(OUT), exist_ok=True)
