@@ -30,53 +30,6 @@
   "n_src": 900,
   "retry": true
  },
- "a83f2825b8c0": {
-  "lines": [
-   "11월 브렌트유 선물 가격 약 20% 하락",
-   "서부텍사스산원유 약 21% 하락",
-   "금요일 브렌트유 배럴당 95.44달러 마감",
-   "서부텍사스산원유 배럴당 83.08달러 마감"
-  ],
-  "tags": [
-   {
-    "scope": "sector",
-    "tickers": [],
-    "sector": "XLE",
-    "issue": "MARKET_STRUCTURE",
-    "dir": "neutral",
-    "stage": "done",
-    "price": true
-   },
-   {
-    "scope": "sector",
-    "tickers": [],
-    "sector": "XLE",
-    "issue": "MARKET_STRUCTURE",
-    "dir": "neutral",
-    "stage": "done",
-    "price": true
-   },
-   {
-    "scope": "sector",
-    "tickers": [],
-    "sector": "XLE",
-    "issue": "OIL_ENERGY",
-    "dir": "neutral",
-    "stage": "done"
-   },
-   {
-    "scope": "sector",
-    "tickers": [],
-    "sector": "XLE",
-    "issue": "OIL_ENERGY",
-    "dir": "neutral",
-    "stage": "done"
-   }
-  ],
-  "model": "gemini-3.5-flash-lite",
-  "at": "2026-11-28T21:46:19.158643+00:00",
-  "n_src": 900
- },
  "e4566371f24b": {
   "lines": [
    "미국 중부사령부의 이란 해군 주장 부인"
@@ -96,33 +49,6 @@
   "n_src": 900,
   "retry": true
  },
- "4313ae38c2bc": {
-  "lines": [
-   "미국 인공지능 데이터센터 건설 현장의 숙련 노동자 부족 심화",
-   "도널드 트럼프 대통령의 해외 데이터센터 건설 미국기업 상대 세금 부과 발언"
-  ],
-  "tags": [
-   {
-    "scope": "sector",
-    "tickers": [],
-    "sector": "XLK",
-    "issue": "GROWTH_JOBS",
-    "dir": "negative",
-    "stage": "done"
-   },
-   {
-    "scope": "sector",
-    "tickers": [],
-    "sector": "XLK",
-    "issue": "REGULATION",
-    "dir": "negative",
-    "stage": "talk"
-   }
-  ],
-  "model": "gemini-3.5-flash-lite",
-  "at": "2026-11-28T21:46:20.303481+00:00",
-  "n_src": 900
- },
  "c9111fc0a90f": {
   "lines": [
    "오리건주 대법원의 버크셔 해서웨이 자회사 태피코프 산불 손해배상 소송 심리 확대 결정"
@@ -134,35 +60,6 @@
   "at": "2026-11-29T12:46:19.650557+00:00",
   "n_src": 900,
   "retry": true
- },
- "57fa648df9e3": {
-  "lines": [
-   "미국인들의 건강 데이터 수집을 위한 스마트워치 및 피트니스 트래커 사용 증가",
-   "뉴욕시 내과 의사 린다 E. 테퍼의 환자가 애플워치 덕분에 목숨을 건진 사례 발생"
-  ],
-  "tags": [
-   {
-    "scope": "sector",
-    "tickers": [],
-    "sector": "XLV",
-    "issue": "MARKET_STRUCTURE",
-    "dir": "positive",
-    "stage": "done"
-   },
-   {
-    "scope": "stock",
-    "tickers": [
-     "AAPL"
-    ],
-    "sector": "XLK",
-    "issue": "MARKET_STRUCTURE",
-    "dir": "positive",
-    "stage": "done"
-   }
-  ],
-  "model": "gemini-3.5-flash-lite",
-  "at": "2026-11-28T21:46:21.206340+00:00",
-  "n_src": 900
  },
  "b9521c3d85f4": {
   "lines": [
@@ -3697,6 +3594,304 @@
   ],
   "model": "gemini-3.5-flash-lite",
   "at": "2026-12-05T12:46:27.407184+00:00",
+  "n_src": 900
+ },
+ "a865acc389f6": {
+  "lines": [
+   "미국 육군, 2009년 총기 난사범 니달 하산 사형 집행",
+   "1945년 이후 처음으로 총기 난사 방식의 사형 집행"
+  ],
+  "tags": [
+   {
+    "scope": "market",
+    "tickers": [],
+    "sector": null,
+    "issue": "OTHER",
+    "dir": "neutral",
+    "stage": "done"
+   },
+   {
+    "scope": "market",
+    "tickers": [],
+    "sector": null,
+    "issue": "OTHER",
+    "dir": "neutral",
+    "stage": "done"
+   }
+  ],
+  "model": "gemini-3.5-flash-lite",
+  "at": "2026-12-05T21:46:28.882479+00:00",
+  "n_src": 900
+ },
+ "29200d88ff03": {
+  "lines": [
+   "엔비디아, 분기보고서 Form 10-Q 제출 지연"
+  ],
+  "tags": [
+   {
+    "scope": "stock",
+    "tickers": [
+     "NVDA"
+    ],
+    "sector": "SMH",
+    "issue": "CORP_EVENT",
+    "dir": "negative",
+    "stage": "done"
+   }
+  ],
+  "model": "gemini-3.5-flash-lite",
+  "at": "2026-12-05T21:46:28.882479+00:00",
+  "n_src": 900
+ },
+ "0d670274faa4": {
+  "lines": [
+   "사이버보안 관련 주가 상승",
+   "엔비디아 주가 하락",
+   "세일즈포스 실적 기대감 하회"
+  ],
+  "tags": [
+   {
+    "scope": "sector",
+    "tickers": [],
+    "sector": "SMH",
+    "issue": "MARKET_STRUCTURE",
+    "dir": "neutral",
+    "stage": "done",
+    "price": true
+   },
+   {
+    "scope": "stock",
+    "tickers": [
+     "NVDA"
+    ],
+    "sector": "SMH",
+    "issue": "MARKET_STRUCTURE",
+    "dir": "neutral",
+    "stage": "done",
+    "price": true
+   },
+   null
+  ],
+  "model": "gemini-3.5-flash-lite",
+  "at": "2026-12-05T21:46:28.882479+00:00",
+  "n_src": 327
+ },
+ "7237978754f1": {
+  "lines": [
+   "워런 버핏, 옴aha 포레스트 로우 메모리얼 파크에 안장",
+   "워런 버핏, 소규모 장례식 치러",
+   "하워드 버핏, 버크셔 해서웨이 이사회 의장 취임",
+   "버크셔 해서웨이, 봄 연례 주주총회에서 워런 버핏 추모 예정"
+  ],
+  "tags": [
+   null,
+   null,
+   null,
+   null
+  ],
+  "model": "groq:qwen/qwen3.8-27b",
+  "at": "2026-12-05T21:46:35.179033+00:00",
+  "n_src": 900
+ },
+ "4ddbfadb7070": {
+  "lines": [
+   "트럼프, 에너지 프로젝트 연방 인허가 절차 단축 법안 서명",
+   "리오 틴토, 애리조나 리졸루션 구리 광산 환경 승인 13년 만에 획득",
+   "마운틴 밸리 파이프라인, 건설 비용 35억 달러에서 96억 달러로 증가"
+  ],
+  "tags": [
+   {
+    "scope": "sector",
+    "tickers": [],
+    "sector": "XLE",
+    "issue": "REGULATION",
+    "dir": "positive",
+    "stage": "done"
+   },
+   {
+    "scope": "sector",
+    "tickers": [],
+    "sector": "XLE",
+    "issue": "REGULATION",
+    "dir": "neutral",
+    "stage": "done"
+   },
+   {
+    "scope": "sector",
+    "tickers": [],
+    "sector": "XLE",
+    "issue": "REGULATION",
+    "dir": "negative",
+    "stage": "done"
+   }
+  ],
+  "model": "groq:qwen/qwen3.8-27b",
+  "at": "2026-12-05T21:46:35.179033+00:00",
+  "n_src": 900
+ },
+ "b61a4d35d9dd": {
+  "lines": [
+   "비트코인, AI 암호 해독 우려로 1개월간 약 50% 하락",
+   "비트코인, 40,906.74달러까지 하락 후 42,886.86달러 거래",
+   "미국 NSA, AI 모델 수학 문제 해결 능력 경고"
+  ],
+  "tags": [
+   null,
+   null,
+   null
+  ],
+  "model": "groq:qwen/qwen3.8-27b",
+  "at": "2026-12-05T21:46:35.179033+00:00",
+  "n_src": 900
+ },
+ "35280d98549f": {
+  "lines": [
+   "사촌의 미청구 자금 약 3만 달러 회수"
+  ],
+  "tags": [
+   {
+    "scope": "sector",
+    "tickers": [],
+    "sector": "XLF",
+    "issue": "OTHER",
+    "dir": "positive",
+    "stage": "done"
+   }
+  ],
+  "model": "gemini-3.5-flash-lite",
+  "at": "2026-12-05T21:46:37.029927+00:00",
+  "n_src": 900
+ },
+ "edfafeeac600": {
+  "lines": [
+   "법안을 통한 대학원생 연방 학자금 대출 한도 설정",
+   "7월 1일 발효된 새로운 학자금 대출 규정"
+  ],
+  "tags": [
+   {
+    "scope": "sector",
+    "tickers": [],
+    "sector": "XLF",
+    "issue": "REGULATION",
+    "dir": "negative",
+    "stage": "done"
+   },
+   {
+    "scope": "sector",
+    "tickers": [],
+    "sector": "XLF",
+    "issue": "REGULATION",
+    "dir": "neutral",
+    "stage": "done"
+   }
+  ],
+  "model": "gemini-3.5-flash-lite",
+  "at": "2026-12-05T21:46:37.029927+00:00",
+  "n_src": 900
+ },
+ "d04f09d3b911": {
+  "lines": [
+   "인공지능 회의록 작성 서비스 상대로 한 집단소송 제기",
+   "동의 없는 녹음 및 음성 모델 학습 혐의로 연방법원 제소"
+  ],
+  "tags": [
+   {
+    "scope": "sector",
+    "tickers": [],
+    "sector": "XLK",
+    "issue": "REGULATION",
+    "dir": "negative",
+    "stage": "done"
+   },
+   {
+    "scope": "sector",
+    "tickers": [],
+    "sector": "XLK",
+    "issue": "REGULATION",
+    "dir": "negative",
+    "stage": "done"
+   }
+  ],
+  "model": "gemini-3.5-flash-lite",
+  "at": "2026-12-05T21:46:37.029927+00:00",
+  "n_src": 900
+ },
+ "1011bb35b005": {
+  "lines": [
+   "엔비디아 CEO 젠슨 황의 하원 비공개 청문회 녹취록 공개",
+   "화요일 하원 위원회에 출석한 젠슨 황의 녹취록 공개",
+   "253페이지 분량의 하원 위원회 청문회 녹취록 공개"
+  ],
+  "tags": [
+   {
+    "scope": "stock",
+    "tickers": [
+     "NVDA"
+    ],
+    "sector": "SMH",
+    "issue": "REGULATION",
+    "dir": "neutral",
+    "stage": "done"
+   },
+   {
+    "scope": "stock",
+    "tickers": [
+     "NVDA"
+    ],
+    "sector": "SMH",
+    "issue": "REGULATION",
+    "dir": "neutral",
+    "stage": "done"
+   },
+   {
+    "scope": "stock",
+    "tickers": [
+     "NVDA"
+    ],
+    "sector": "SMH",
+    "issue": "REGULATION",
+    "dir": "neutral",
+    "stage": "done"
+   }
+  ],
+  "model": "gemini-3.5-flash-lite",
+  "at": "2026-12-05T21:46:38.817069+00:00",
+  "n_src": 900
+ },
+ "291d4dc2418b": {
+  "lines": [
+   "국무부의 캔자스시티 여권 대행사 12월 14일 개소 예정",
+   "2028년까지 신규 여권 대행사 6곳 개설 계획",
+   "미국 내 기존 여권 접수 시설 약 7500곳 운영"
+  ],
+  "tags": [
+   {
+    "scope": "sector",
+    "tickers": [],
+    "sector": "XLI",
+    "issue": "FISCAL_POLITICS",
+    "dir": "neutral",
+    "stage": "talk"
+   },
+   {
+    "scope": "sector",
+    "tickers": [],
+    "sector": "XLI",
+    "issue": "FISCAL_POLITICS",
+    "dir": "neutral",
+    "stage": "talk"
+   },
+   {
+    "scope": "sector",
+    "tickers": [],
+    "sector": "XLI",
+    "issue": "FISCAL_POLITICS",
+    "dir": "neutral",
+    "stage": "done"
+   }
+  ],
+  "model": "gemini-3.5-flash-lite",
+  "at": "2026-12-05T21:46:38.817069+00:00",
   "n_src": 900
  }
 }
