@@ -17,7 +17,7 @@ _NUM = {"두": 2, "세": 3, "네": 4, "다섯": 5, "여섯": 6, "일곱": 7, "�
 _UNIT = ["번째", "번", "곳", "개", "가지", "명", "건", "차례", "배", "종목", "편", "단계", "줄", "칸", "장", "주"]   # `분기`(3분기 = 셋째 분기) · `날` 은 뜻이 바뀌어 뺌
 _GAE = ["업종", "항목", "지수", "회사", "시장", "테마", "나라", "분기"]   # `세 업종` → `3개 업종` (숫자만 붙이면 `3분기` 처럼 뜻이 바뀌거나 어색)
 _UNIT_TEN = {"번째", "번", "곳", "개", "가지", "명", "건", "차례", "배"}                                          # `열` 은 동사(열 줄 · 열 장)와 헷갈려 좁게
-_KR = re.compile(r"(?<![가-힣])(" + "|".join(sorted(_NUM, key=len, reverse=True)) + r") ?(" + "|".join(_UNIT) + r")(?![가-힣]*(?:다|요)\b)")
+_KR = re.compile(r"(?<![가-힣])(" + "|".join(sorted(_NUM, key=len, reverse=True)) + r") ?(" + "|".join(_UNIT) + r")")
 _KRG = re.compile(r"(?<![가-힣])(" + "|".join(sorted(_NUM, key=len, reverse=True)) + r") (" + "|".join(_GAE) + r")")
 _HAE = re.compile(r"(?<![가-힣])(두|세|네|다섯|열|스무|서른) 해(?![가-힣])")
 _MONTH = re.compile(r"(?<![가-힣])(두|석|넉|다섯|여섯|열) ?달")
@@ -25,6 +25,7 @@ _DAYS = {"이틀": 2, "사흘": 3, "나흘": 4, "닷새": 5, "엿새": 6, "열�
 _DAY = re.compile(r"(?<![가-힣])(" + "|".join(_DAYS) + r")")
 _ORD = {"둘째": 2, "셋째": 3, "넷째": 4, "다섯째": 5}
 _ORDRE = re.compile(r"(?<![가-힣])(" + "|".join(_ORD) + r")(?! 날)")
+_ONE = re.compile(r"(\d+(번|명|곳|개|가지|일|개월|년) ?(중|가운데)) 한 ?(번|명|곳|개|가지)")
 _HOE = re.compile(r"(\d+)회(차)?(?![사의계복원장견담전귀피수식선고])")
 _MON = {"두": 2, "석": 3, "넉": 4, "다섯": 5, "여섯": 6, "열": 10}
 
@@ -55,6 +56,7 @@ def fix(text):
     t = _DAY.sub(rec(lambda m: f"{_DAYS[m.group(1)]}일"), t)
     t = _ORDRE.sub(rec(lambda m: f"{_ORD[m.group(1)]}번째"), t)
     t = _KR.sub(rec(_kr), t)
+    t = _ONE.sub(rec(lambda m: f"{m.group(1)} 1{m.group(4)}"), t)
     t = _KRG.sub(rec(lambda m: f"{_NUM[m.group(1)]}개 {m.group(2)}"), t)
     return t, done
 

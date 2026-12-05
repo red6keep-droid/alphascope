@@ -72,7 +72,7 @@ def peak_view(idx, peak_day, pct):
 
 
 def hot_view(nm, r):
-    fact = f'지금 {r["state"]} · 최근 이틀 뉴스 {r["n48"]}건(평소 {round(r["base48"])}건)'
+    fact = f'지금 {r["state"]} · 최근 2일 뉴스 {r["n48"]}건(평소 {round(r["base48"])}건)'
     quiet = r["state"] == "조용함"
     return (fact, f'{nm} 이슈가 {"계속 조용할" if quiet else "곧 가라앉을"} 것 같습니다', f'{nm} 이슈가 {"다시 커질" if quiet else "더 커질"} 것 같습니다')
 
