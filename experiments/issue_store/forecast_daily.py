@@ -57,6 +57,10 @@ def fetch(start, extra=()):
                 out[k] = {d: float(c) for d, c in price_source.daily_closes(sym, start)}
             except Exception as e:  # noqa: BLE001
                 print(f"[forecast] 예비 사슬 실패 {sym}: {type(e).__name__}")
+    try:
+        fill_holes(out, syms)
+    except Exception as e:  # noqa: BLE001
+        print(f"[forecast] 빈 날 채우기 실패: {type(e).__name__}")
     part = R.kst_partial_day()
     if part:   # 한국 장중(13:00 KST 실행) 봉은 빼다 — 장중 값으로 판정 · 등록하지 않는다 (2026-11-12)
         for k, sym in syms.items():
@@ -65,6 +69,54 @@ def fetch(start, extra=()):
     for k, sym in syms.items():
         out[sym] = out[k]
     return out
+
+
+HOLE_DAYS = 10   # 최근 몇 거래일 안의 빈 날을 채우나
+
+
+def _chart_closes(sym):
+    """야후 차트 주소(v8)의 최근 한 달 종가 {날짜: 종가} — 일괄 받기(yfinance download)가 어느 날만 비울 때의 예비."""
+    import urllib.parse
+    import urllib.request
+    url = f"https://query1.finance.yahoo.com/v8/finance/chart/{urllib.parse.quote(sym)}?range=1mo&interval=1d"
+    req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
+    with urllib.request.urlopen(req, timeout=15) as r:
+        res = json.loads(r.read().decode("utf-8"))["chart"]["result"][0]
+    meta = res["meta"]
+    off = int(meta.get("gmtoffset") or 0)
+    day = lambda t: dt.datetime.fromtimestamp(t + off, dt.timezone.utc)   # noqa: E731  거래소 현지 시각
+    ts, closes = res["timestamp"], res["indicators"]["quote"][0]["close"]
+    got = {day(t).date().isoformat(): float(c) for t, c in zip(ts, closes) if c is not None}
+    # 마지막 날 종가 칸이 비어도 마지막 시세(meta)는 있는 때가 있다 (2026-12-05: 코스피 · 엔비디아 12.04) — 시세 시각이 그날 현지 15:30 뒤면 종가로 쓴다
+    px, mt = meta.get("regularMarketPrice"), meta.get("regularMarketTime")
+    if ts and closes[-1] is None and px and mt:
+        last, at = day(ts[-1]).date(), day(mt)
+        if at.date() == last and (at.hour, at.minute) >= (15, 30):
+            got[last.isoformat()] = float(px)
+    return got
+
+
+def fill_holes(out, syms):
+    """같은 시장(한국 · 미국)의 다른 계열엔 있는 최근 날이 한 계열에만 빠졌으면 그 계열만 차트 주소로 다시 받아 빈 날만 채운다.
+    빈 날이 끝에 있으면 판정이 '아직 안 온 날' 로 보고 멈춘다 (2026-12-05: 야후 일괄 받기에서 코스피 12.04 만 비어 두산에너빌리티 판정이 멈춤)."""
+    for kr in (True, False):
+        keys = [k for k, sym in syms.items() if R.is_kr(sym) == kr and out.get(k)]
+        open_days = sorted({d for k in keys for d in out[k]})[-HOLE_DAYS:]
+        for k in keys:
+            lack = [d for d in open_days if d not in out[k] and d > min(out[k])]
+            if not lack:
+                continue
+            try:
+                got = _chart_closes(syms[k])
+            except Exception as e:  # noqa: BLE001
+                print(f"[forecast] 빈 날 다시 받기 실패 {syms[k]}: {type(e).__name__}")
+                continue
+            filled = [d for d in lack if d in got]
+            for d in filled:
+                out[k][d] = got[d]
+            if filled:
+                out[k] = dict(sorted(out[k].items()))
+                print(f"[forecast] 빈 날 채움 {syms[k]}: {', '.join(filled)}")
 
 
 def series(px, base_day, beta, sub="sox", mkt="spx"):
