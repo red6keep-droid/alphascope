@@ -26,7 +26,7 @@ OUT = os.path.join(BASE, "output")
 # 표 = 강좌의 색 칸 표(첫 칸 흰색 · 나머지 칸 녹색 · 보라 · 주황 차례) — 입문 과정 표와 같은 꼴
 _table = RC.table
 RC.table = lambda lines, links, top=30, title="", intro=False: _table(lines, links, top, title, True)
-NAMES = {"산타-랠리-2026-초안.md": "mock_future_santa.html"}
+NAMES = {"산타-랠리-2026-초안.md": "mock_future_santa.html", "양자-컴퓨터-2026-초안.md": "mock_future_quantum.html"}
 
 
 # 소제목 앞 아이콘 = 기본형(회색 면 원 · 진회색 선 그림, dk.soft_icon — 가이드라인 8절). 모든 소제목에 하나씩.
@@ -41,7 +41,16 @@ H2_ICON = {
     "연말 거래 방향은 특별하지 않다": ("calendar", 30),
     "비슷한 해는 한쪽으로 갔다": ("clock", 30),
     "만약 결론이 다르다면": ("range", 30),
+    # 2편 양자 컴퓨터
+    "경고문이 겨눈 것은 미국 정부의 암호였다": ("news", 30),
+    "비트코인은 그 전부터 하락하고 있었다": ("trend_down", 30),
+    "급락 90일 뒤에는 6번 중 5번 더 높았다": ("clock", 30),
+    "미국에서는 암호를 바꿔 주는 회사가 상승했다": ("building", 30),
+    "한국에서는 미국 권고 뒤 작은 종목만 상승했다": ("bars", 30),
+    "올해 2번의 급등은 60거래일 뒤 모두 더 낮았다": ("pulse", 30),
+    "암호를 바꾸는 회사가 득을 보고 비트코인 회사가 잃는다": ("scale", 30),
 }
+RC.CHARS.setdefault("상승이-양자", "column_quantum")   # 그림 자산 대장 `칼럼 홈 카드 컷`
 
 
 # 그래프 = 공용 함수만(가이드라인 9절): 시간 순서 선 = dk.trend_card, 세로 막대 = daily-report cards.chart_card.
@@ -49,7 +58,7 @@ H2_ICON = {
 sys.path.insert(0, os.path.join(BASE, "..", "daily-report"))
 import cards as C  # noqa: E402
 
-CHART_JSON = {"산타-랠리-2026-초안.md": "산타-랠리-2026-그래프.json"}
+CHART_JSON = {"산타-랠리-2026-초안.md": "산타-랠리-2026-그래프.json", "양자-컴퓨터-2026-초안.md": "양자-컴퓨터-2026-그래프.json"}
 pct1 = lambda v: f"{v:+.1f}%".replace("-", "−")   # noqa: E731
 
 
@@ -59,6 +68,8 @@ def charts_for(fname):
     if not src or not os.path.exists(os.path.join(DOCS, src)):
         return {}
     d = json.load(open(os.path.join(DOCS, src), encoding="utf-8"))
+    if fname.startswith("양자"):
+        return quantum_charts(d)
     us, ks = d["us_ytd"], d["kospi"]
     out = {
         # 비교 대상 = 같은 비중 지수(같은 500종목을 같은 무게로) — 지수 하락이 몇 종목 몫인지 가른다
@@ -98,10 +109,103 @@ def charts_for(fname):
     return out
 
 
+def quantum_charts(d):
+    """2편 양자 컴퓨터 — 값 = 비공개 재료-스크립트/quantum_charts.py."""
+    day = lambda x: f"{int(x[5:7])}.{int(x[8:10])}"   # noqa: E731
+    days = lambda xs: [day(x) if (len(xs) - 1 - i) % 2 == 0 else "" for i, x in enumerate(xs)]   # noqa: E731 — 가로축 이름은 마지막 날부터 한 칸 건너(겹침 방지)
+    b, us, kr = d["btc"], d["us"], d["kr"]
+    ym = lambda x: f"{x[:4]}년 {int(x[5:7])}월"   # noqa: E731
+    bar = lambda title, rows: C.chart_card(title, [(ym(x["day"]), [x["pct"]]) for x in rows],   # noqa: E731
+                                           [C.sign_bg], [C.sign_fg], [], fmt=pct1)
+    ul, kl = d["us_ytd"], d["kr_long"]
+    return {
+        # 하락한 쪽 · 상승한 쪽을 한 줄에. 비교 대상 = S&P 500(지수)
+        "moves": C.chart_card("12월 2일 종가 이후 등락 (%)", [(n, [v]) for n, v in d["moves"] if n not in ("스트래티지", "코인베이스", "팰로앨토\n네트웍스")], [C.sign_bg], [C.sign_fg], [], fmt=pct1),
+        # 비교 대상 = 200일 평균선(추세)
+        "btc": dk.trend_card("올해 비트코인 (달러)", dk.month_ticks(b["days"], every=3),
+                             [("비트코인", b["close"], dk.CHART_MAIN, "solid"),
+                              ("200일 평균선", b["ma200"], dk.CHART_CMP, "dash")], lambda v: f"{v:,.0f}"),
+        # 같은 약점이 알려진 다른 날과 견줌
+        "known": C.chart_card("비트코인의 약점이 알려진 날의 하루 등락 (%)", [(n, [v]) for n, v in d["known"]], [C.sign_bg], [C.sign_fg], [], fmt=pct1),
+        "btc_recover": C.chart_card("급락 전 값을 되찾기까지 걸린 날 수 (일)", [(ym(x["day"]), [x["days"]]) for x in d["btc_recover"]],
+                                    [C.gray], [C.note_fg], [], fmt=lambda v: f"{v:.0f}").replace("text-align:right;font-size:10px;", "text-align:right;white-space:nowrap;font-size:10px;"),   # 세 자리 눈금(400)이 두 줄로 꺾이지 않게
+        "btc_past": bar("비트코인이 3일 동안 20% 넘게 하락한 날부터 90일 뒤 등락 (%)", d["btc_past"]),
+        # 비교 대상 = S&P 500(지수) · 같은 날 함께 상승했던 양자 컴퓨터 주식
+        "us": dk.trend_card("11월 24일 종가 이후 등락 (%)", days(us["days"]),
+                            [("보안 상장지수펀드", us["cibr"], dk.CHART_MAIN, "solid"),
+                             ("아이온큐", us["ionq"], dk.CHART_SERIES[1], "solid"),
+                             ("S&P 500", us["sp500"], dk.CHART_CMP, "dash")], pct1, ends_only=True),
+        # 급등 전부터 상승하던 업종인지 — 비교 대상 = S&P 500
+        "us_ytd": dk.trend_card("올해 연초 대비 등락 (%)", dk.month_ticks(ul["days"], every=3),
+                                [("보안 상장지수펀드", ul["cibr"], dk.CHART_MAIN, "solid"),
+                                 ("S&P 500", ul["sp500"], dk.CHART_CMP, "dash")], pct1),
+        # 비교 대상 = 코스닥(지수) · 실적 있는 보안 6종목
+        "kr": dk.trend_card("11월 24일 종가 이후 등락 (%)", days(kr["days"]),
+                            [("양자 보안 10종목", kr["q10"], dk.CHART_MAIN, "solid"),
+                             ("실적 있는 보안 6종목", kr["s6"], dk.CHART_SERIES[1], "solid"),
+                             ("코스닥", kr["kosdaq"], dk.CHART_CMP, "dash")], pct1, ends_only=True),
+        # 급등과 되돌림이 한눈에 — 비교 대상 = 코스닥
+        "kr_long": dk.trend_card("양자 보안 10종목 묶음 (2024년 1월 첫 거래일 = 100)", dk.month_ticks(kl["days"], every=6),
+                                 [("양자 보안 10종목", kl["q10"], dk.CHART_MAIN, "solid"),
+                                  ("코스닥", kl["kosdaq"], dk.CHART_CMP, "dash")], lambda v: f"{v:,.0f}"),
+        "kr_past": bar("양자 보안 10종목이 2거래일 동안 15% 넘게 상승한 날부터 60거래일 뒤 등락 (%)", d["kr_past"]),
+    }
+
+
 def put_charts(body, fname):
     cs = charts_for(fname)
     return re.sub(r"<p[^>]*>\s*\[차트:(\w+)\]\s*</p>",
                   lambda m: f'<div data-col-chart="{m.group(1)}" style="margin:24px 0;">{cs.get(m.group(1), "")}</div>', body)
+
+
+KEEP = "word-break:keep-all !important;"   # 테마의 `글자 단위 줄바꿈`(body * word-break:normal !important)을 이 요소만 덮는다 — 맨 위 제목 · 소제목 · 결론 말풍선 = 띄어쓰기에서 줄바꿈
+
+
+def solo_verdict(md):
+    """`[대결]` 아래 줄이 하나면(`- {캐릭터} | 문장`) 캐릭터 하나 + 말풍선 하나로 그린다. 렌더 전에 자리표로 바꾸고 → (md, {자리표: html})."""
+    lines, out, slots = md.split("\n"), [], {}
+    i = 0
+    while i < len(lines):
+        if lines[i].strip() == "[대결]" and i + 1 < len(lines) and lines[i + 1].startswith("- ") and not (i + 2 < len(lines) and lines[i + 2].startswith("- ")):
+            who, _, rest = lines[i + 1][2:].strip().partition(" ")
+            say = rest.partition("|")[2].strip() or rest.strip()
+            bg, fg = RC.VS_TONES[0]
+            key = f"칼럼결론자리{len(slots)}"
+            slots[key] = (f'<div data-col-verdict="1" style="margin:44px 0 44px;display:flex;flex-direction:column;align-items:center;">'
+                          f'<div style="box-sizing:border-box;max-width:340px;padding:16px 18px;border-radius:16px;background:{bg};text-align:center;font-size:17px;line-height:26px;font-weight:700;color:{fg};{KEEP}">{RC.inline(say, {})}</div>'
+                          f'<div style="width:0;height:0;border:10px solid transparent;border-top-color:{bg};border-bottom:0;"></div>'
+                          f'<div aria-hidden="true" style="margin:2px 0 0;">{RC.char(who, "vs")}</div></div>')
+            out.append(key)
+            i += 2
+            continue
+        out.append(lines[i])
+        i += 1
+    return "\n".join(out), slots
+
+
+# 종목 이름 링크(doc/기획/종목-이름-링크.md) — 그 글에 실제로 나온 종목만. 종목 페이지가 없는 회사는 link_names 가 건너뛴다
+LINKS = {
+    "산타-랠리-2026-초안.md": {"005930": ["삼성전자"], "000660": ["SK하이닉스"], "MU": ["마이크론"]},
+    "양자-컴퓨터-2026-초안.md": {"MSTR": ["스트래티지"], "COIN": ["코인베이스"], "PANW": ["팰로앨토 네트웍스"], "FTNT": ["포티넷"],
+                            "IONQ": ["아이온큐"], "RGTI": ["리게티 컴퓨팅"], "053800": ["안랩"], "064400": ["LG씨엔에스"]},
+}
+
+
+def column_polish(body, slots):
+    for key, htm in slots.items():
+        body = re.sub(r"<p[^>]*>\s*" + key + r"\s*</p>", lambda m: htm, body)
+    body = re.sub(r"(<h2 style=\"[^\"]*?)word-break:keep-all;", lambda m: m.group(1) + KEEP, body)   # 소제목
+    body = re.sub(r"<span>([^<]*)</span></h2>", lambda m: f'<span style="{KEEP}">{m.group(1)}</span></h2>', body)   # 소제목 글자 칸(테마 규칙이 자식마다 걸려 물려받지 못한다)
+    body = re.sub(r"(<div data-course-vs=\"1\".*?</div></div>)", lambda m: m.group(1).replace("word-break:keep-all;", KEEP), body, flags=re.S)   # 말풍선 두 칸
+    # 소제목 아이콘 = 첫째 줄의 가운데(둘째 줄은 아래로 흐른다) — 한 줄 소제목과 같은 자리 (2026-12-05).
+    # 아이콘 칸 높이 = 글자 한 줄(1lh — 테마가 소제목 행간을 26px 로 바꾸므로 값을 박지 않는다, 옛 브라우저는 26px). 위아래 2px = 아이콘(30px)이 한 줄보다 큰 만큼
+    body = re.sub(r"(<h2 style=\"[^\"]*?)align-items:center;", lambda m: m.group(1) + "align-items:flex-start;", body)
+    body = re.sub(r"(<h2 [^>]*>)(.*?)(<span style=\"" + re.escape(KEEP) + r"\">)",
+                  lambda m: (m.group(1) + (f'<span style="flex:none;display:flex;align-items:center;height:26px;height:1lh;margin:2px 0;">{m.group(2)}</span>' if m.group(2) else "") + m.group(3).replace(KEEP, KEEP + "margin:2px 0;")), body, flags=re.S)
+    # 그래프 제목(※ 제목) — 둘째 줄이 ※ 아래로 들어가지 않게 내어쓰기, 제목도 띄어쓰기 줄바꿈
+    body = re.sub(r'(<div data-col-chart="\w+"[^>]*>)<span style="display:block;([^"]*)">(<span [^>]*>※</span>) ([^<]*)</span>',
+                  lambda m: f'{m.group(1)}<span style="display:flex;align-items:flex-start;gap:4px;{m.group(2)}">{m.group(3)}<span style="flex:1 1 auto;min-width:0;{KEEP}">{m.group(4)}</span></span>', body)
+    return body
 
 
 def h2_icons(body):
@@ -127,7 +231,7 @@ def title_with_art(title, fname):
     return (f'<div data-course-title="1" style="padding:24px {dk.ALIGN_PX}px 0;margin:0 0 20px;display:flex;align-items:center;gap:12px;">'
             '<div style="flex:1 1 auto;min-width:0;">'
             f'<div style="font-size:15px;line-height:22px;font-weight:700;color:#0F766E;margin:0 0 6px;">{_h.escape(series)}</div>'
-            f'<h1 style="margin:0;font-size:26px;line-height:36px;font-weight:800;color:#111;word-break:keep-all;">{_h.escape(ep or title)}</h1></div>'
+            f'<h1 style="margin:0;font-size:26px;line-height:36px;font-weight:800;color:#111;{KEEP}">{_h.escape(ep or title)}</h1></div>'
             f'{img}</div>')
 
 
@@ -140,10 +244,11 @@ def main():
         sys.exit(f"초안이 없다: {DOCS} (alphascope-docs 를 pull 했는지)")
     for f in files:
         RC.CUR_FILE = os.path.basename(f)
-        title, body = RC.render(open(f, encoding="utf-8").read(), {}, "#")
+        md, slots = solo_verdict(open(f, encoding="utf-8").read())
+        title, body = RC.render(md, {}, "#")
         # 칼럼은 소제목 앞 아이콘을 쓰지 않는다 — 렌더러가 아이콘 없는 소제목에 붙이는 기본 아이콘(📖)을 뺀다
         body = re.sub(r'<span aria-hidden="true"[^>]*>📖</span>', "", body)
-        body = h2_icons(put_charts(body, os.path.basename(f)))
+        body = dk.link_names(column_polish(h2_icons(put_charts(body, os.path.basename(f))), slots), LINKS.get(os.path.basename(f), {}))
         # 결론 말풍선([대결]) 이름 앞 점 빼기 — 강좌에서는 아래 그래프 막대 색을 잇는 표시지만 칼럼 결론에는 이어지는 그래프가 없다 (2026-12-05)
         body = re.sub(r'<span style="flex:none;width:10px;height:10px;border-radius:5px;background:[^"]*;"></span>', "", body)
         body = re.sub(r'<div aria-hidden="true" style="grid-column:2;grid-row:1 / 5;[^"]*">VS</div>', "", body)   # 가운데 VS 빼기 (2026-12-05)   # 본문 채점 카드 없음 — 판정은 기록에만 (2026-12-05)
