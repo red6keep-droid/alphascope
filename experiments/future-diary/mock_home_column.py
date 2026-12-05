@@ -21,12 +21,13 @@ ART = 80   # 캐릭터 80 × 80(72 에서 10% 키워 정수로) — 카드 세�
 # 한 편 = 한 장. q = 홈 카드 문장(강조만 <b>), img = 칼럼 캐릭터 그림(시장별 dict 또는 한 장 · 여러 장 list), href = 글
 # 그림 = 그 홈 시장의 결론 캐릭터 — 칼럼 결론이 시장마다 갈리면 한국 홈 · 미국 홈 그림이 다르다(글 본문 결론 말풍선과 같은 그림)
 CARDS = [
-    {"q": "<b>양자 컴퓨터 공포</b>, 비트코인 급락은 계속될까?", "href": "mock_future_quantum.html", "img": "column_quantum_coin.webp"},
+    {"q": "<b>양자 컴퓨터 공포</b>, 비트코인 급락은 계속될까?", "href": "mock_future_quantum.html", "img": "column_quantum_coin.webp", "size": 88},
     {"q": "올 연말 <b>산타 랠리</b>, 정말 올까?", "href": "mock_future_santa.html", "img": "column_santa_hat.webp"},
 ]
+# size = 그림 한 변(px, 없으면 80) — 하락이 동전 그림은 10% 크게 88 (2026-12-05).
 # 한 편 = 캐릭터 하나, 편마다 상승이 · 하락이를 번갈아(넘어갈 때 같은 캐릭터가 이어 나오지 않게, 2026-12-05). 최신 편 먼저(테마 columns.json 순서)
-ROLL_JS = """<script>(function(){var col=document.getElementById('column-col');if(!col)return;var tr=col.querySelector('.ib-track'),ds=[].slice.call(col.querySelectorAll('.ib-dots i')),pics=[].slice.call(col.querySelectorAll('[data-col-pic]')),n=ds.length,cur=0;if(n<2)return;
-function go(i,anim){tr.style.transition=anim===false?'none':'';cur=i;tr.style.transform='translateX('+(-100*i)+'%)';ds.forEach(function(d,k){d.classList.toggle('on',k===i%n);});pics.forEach(function(p,k){p.style.opacity=k===i%n?1:0;});}
+ROLL_JS = """<script>(function(){var col=document.getElementById('column-col');if(!col)return;var tr=col.querySelector('.ib-track'),ds=[].slice.call(col.querySelectorAll('.ib-dots i')),n=ds.length,cur=0;if(n<2)return;
+function go(i,anim){tr.style.transition=anim===false?'none':'';cur=i;tr.style.transform='translateX('+(-100*i)+'%)';ds.forEach(function(d,k){d.classList.toggle('on',k===i%n);});}
 tr.addEventListener('transitionend',function(){if(cur===n){go(0,false);void tr.offsetHeight;tr.style.transition='';}});
 if(!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches))setInterval(function(){go(cur+1);},4000);})();</script>"""
 def _b64(name):
@@ -34,28 +35,28 @@ def _b64(name):
         return base64.b64encode(f.read()).decode()
 
 
-def art(img, mkt):
+def art(img, mkt, size=ART):   # 글 칸(.ib-slide) 안 — 넘길 때 글과 같이 움직인다(Hot Issue 계기판처럼). top 10 = 카드 세로 가운데 (2026-12-05)
     if isinstance(img, dict):
         img = img[mkt]
     if isinstance(img, list):   # 둘 나란히 — 오른쪽 그림 자리(100 × 56) 안에 48 × 48 둘
         return ('<span class="ib-art" style="left:auto;width:100px;height:56px;display:flex;align-items:center;justify-content:flex-end;gap:4px;">'
                 + "".join(f'<img alt="" src="data:image/webp;base64,{_b64(n)}" style="width:48px;height:48px;object-fit:contain;">' for n in img)
                 + "</span>")
-    return (f'<img alt="" data-col-pic="1" src="data:image/webp;base64,{_b64(img)}" '
-            f'style="position:absolute;right:0;top:50%;transform:translateY(-50%);width:{ART}px;height:{ART}px;object-fit:contain;pointer-events:none;transition:opacity .3s;">')
+    return (f'<img alt="" src="data:image/webp;base64,{_b64(img)}" '
+            f'style="position:absolute;right:0;top:10px;transform:translateY(-50%);width:{size}px;height:{size}px;object-fit:contain;pointer-events:none;">')
 
 
 def card(mkt, img=None, label=""):
-    one = [f'<a class="ib-slide" href="{c["href"]}" style="padding-right:{ART + 12}px;"><p class="ib-q">{c["q"]}</p></a>' for c in CARDS]
+    one = [f'<a class="ib-slide" href="{c["href"]}" style="padding-right:{c.get("size", ART) + 12}px;"><p class="ib-q">{c["q"]}</p>{art(c["img"], mkt, c.get("size", ART))}</a>' for c in CARDS]
     slides = "".join(one + (one[:1] if len(one) > 1 else []))   # 끝에 첫 장을 한 번 더 — 테마 ibRoll 과 같은 이어 넘김
-    pic = "".join(art(c["img"], mkt).replace('pointer-events:none;', f'pointer-events:none;opacity:{0 if k else 1};') for k, c in enumerate(CARDS)) if not img else art(img, mkt)   # 그림 = 카드(.ib) 기준 세로 가운데 — 글 칸(.ib-slide) 안에 두면 카드 가운데로 못 옴. 여러 편이면 테마에서 넘길 때 그림도 바꾼다
+    pic = ""
     dots = "".join(f'<i{" class=\'on\'" if k == 0 else ""}></i>' for k in range(len(CARDS))) if len(CARDS) > 1 else ""
     tag = (f'<p style="margin:0 0 8px;font-size:13px;line-height:20px;font-weight:700;color:#B45309;">{label}</p>' if label else "")
     return ('<div class="report-col" id="column-col" style="grid-column:1 / -1;">' + tag +
             f'<div class="ib" role="region" aria-label="{LABEL}">'
             f'<div class="ib-head"><span class="ib-box" style="background:{COLOR};">{LABEL}</span>'
             f'<span class="ib-dots" aria-hidden="true">{dots}</span></div>'
-            f'<div class="ib-view"><div class="ib-track">{slides}</div></div>{pic}</div></div>\n' + ROLL_JS)
+            f'<div class="ib-view" style="overflow:visible;-webkit-clip-path:inset(-60px 0 -20px 0);clip-path:inset(-60px 0 -20px 0);"><div class="ib-track">{slides}</div></div>{pic}</div></div>\n' + ROLL_JS)
 
 
 def main():

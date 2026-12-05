@@ -372,7 +372,8 @@ body.menu-open { overflow: hidden; }
 #column-col { grid-column: 1 / -1; }
 #column-col[hidden] { display: none; }
 #column-col .ib-slide { padding-right: 92px; }
-.ib-pic { position: absolute; right: 0; top: 50%; width: 80px; height: 80px; transform: translateY(-50%); object-fit: contain; pointer-events: none; }
+#column-col .ib-view { overflow: visible; -webkit-clip-path: inset(-60px 0 -20px 0); clip-path: inset(-60px 0 -20px 0); }   /* 그림이 글 칸보다 커서 위로 나온다 — 옆으로만 자른다 */
+.ib-pic { position: absolute; right: 0; top: 10px; width: 80px; height: 80px; transform: translateY(-50%); object-fit: contain; pointer-events: none; }   /* 글 칸(.ib-slide) 안 — 넘길 때 글과 같이 움직인다. top 10 = 카드 세로 가운데 */
 .ib { position: relative; margin: 0 16px; padding: 14px 0; touch-action: pan-y; -webkit-user-select: none; user-select: none; }
 .ib-head { display: flex; align-items: center; gap: 8px; height: 20px; margin-bottom: 16px; }
 .home-cards .ib-head .report-card-date { margin-left: auto; margin-right: 0; }
@@ -1267,7 +1268,7 @@ a.is-pressed:not(.report-card), button.is-pressed, summary.is-pressed, .tab.is-p
               <div class='report-col' id='column-col' hidden='hidden'>
                 <div class='ib' role='region' aria-roledescription='carousel' aria-label='Column'>
                   <div class='ib-head'><span class='ib-box' style='background:#15803D;'>Column</span><span class='ib-dots' aria-hidden='true'></span></div>
-                  <div class='ib-view'><div class='ib-track' data-hook='column-rows'></div></div><img class='ib-pic' data-hook='column-pic' alt='' hidden='hidden'/>
+                  <div class='ib-view'><div class='ib-track' data-hook='column-rows'></div></div>
                 </div>
               </div>
 
@@ -2126,27 +2127,20 @@ function newsStrip(box, track, dotBox) {
     .catch(function () { renderHypo(null); });
   
   /* Column(칼럼) (columns.json) — experiments/future-diary/publish_column.py 가 발행 · 판정 때 gh-pages 에 올린다.
-           j = { generated, columns: [{ q, bold, url, date, img: { kr, us } }] } 최신 편 먼저. 그림 = 그 홈 시장 결론 캐릭터(두 시장 홈이면 미국) — 카드 기준 세로 가운데 한 장(.ib-pic), 넘기면 점(.on) 따라 바꿈. 날짜 없음 · 자료가 없으면 카드 숨김 */
+           j = { generated, columns: [{ q, bold, url, date, img: { kr, us } }] } 최신 편 먼저. 그림 = 그 편의 캐릭터(.ib-pic, size = 한 변 px · 없으면 80) — 글 칸 안에 두어 넘길 때 글과 같이 움직인다(Hot Issue 계기판처럼). 날짜 없음 · 자료가 없으면 카드 숨김 */
         function renderColumns(j) {
-          var col = document.getElementById('column-col'), tr = document.querySelector('[data-hook="column-rows"]'), pic = document.querySelector('[data-hook="column-pic"]');
+          var col = document.getElementById('column-col'), tr = document.querySelector('[data-hook="column-rows"]');
           if (!col || !tr) return;
           var rows = (j && j.columns) || [];
           if (!rows.length) { col.hidden = true; return; }
           col.hidden = false;
           var srcs = rows.map(function (c) { var im = c.img || {}; return im[HOME_MKT] || im.us || im.kr || ''; });
-          ibRoll(tr, rows.map(function (c) {
+          ibRoll(tr, rows.map(function (c, k) {
             var t = String(c.q || ''), b = c.bold || '', i = b ? t.indexOf(b) : -1;
             var q = i < 0 ? ibEsc(t) : ibEsc(t.slice(0, i)) + '<b>' + ibEsc(b) + '</b>' + ibEsc(t.slice(i + b.length));
-            return ibSlide(c.url || '#', q, '', '');
+            var z = Math.round(+c.size) || 80, art = srcs[k] ? '<img class="ib-pic" alt="" src="' + ibEsc(srcs[k]) + '" style="width:' + z + 'px;height:' + z + 'px;"/>' : '';
+            return ibSlide(c.url || '#', q, art, '').replace('class="ib-slide"', 'class="ib-slide" style="padding-right:' + (z + 12) + 'px;"');
           }));
-          if (!pic) return;
-          function show() {
-            var ds = [].slice.call(col.querySelectorAll('.ib-dots i')), k = Math.max(0, ds.findIndex(function (d) { return d.classList.contains('on'); }));
-            var s = srcs[k] || ''; pic.hidden = !s; if (s && pic.getAttribute('src') !== s) pic.setAttribute('src', s);
-          }
-          show();
-          var dotBox = col.querySelector('.ib-dots');
-          if (dotBox && rows.length > 1 && window.MutationObserver) new MutationObserver(show).observe(dotBox, { subtree: true, attributes: true, attributeFilter: ['class'] });
         }
         fetch(GH + 'columns.json?v=' + Date.now())
           .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })

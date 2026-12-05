@@ -32,7 +32,7 @@ SLUGS = {   # 초안 파일 이름 → 영문 주소 이름 (한 번 정하면 �
     "양자-컴퓨터-2026-초안.md": "quantum computer bitcoin 2026",
 }
 CARD = {   # 새 편 홈 카드 칸 — 게시 때 published.json 으로 옮긴다. q = 글 제목(홈 카드 문장), bold = 굵게 할 말, img = 시장별 결론 캐릭터(course/chars)
-    "양자-컴퓨터-2026-초안.md": {"q": "양자 컴퓨터 공포, 비트코인 급락은 계속될까?", "bold": "양자 컴퓨터 공포", "img": {"kr": "column_quantum_coin.webp", "us": "column_quantum_coin.webp"}},
+    "양자-컴퓨터-2026-초안.md": {"q": "양자 컴퓨터 공포, 비트코인 급락은 계속될까?", "bold": "양자 컴퓨터 공포", "img": {"kr": "column_quantum_coin.webp", "us": "column_quantum_coin.webp"}, "size": 88},
 }
 PJ = os.path.join(HERE, "published.json")
 IMG = "https://img.newfact.app/study/"
@@ -64,7 +64,7 @@ def columns_json(done):
     order = list(done.values())   # 같은 날 낸 편은 나중에 적힌(나중에 낸) 편이 먼저
     rows = sorted(order, key=lambda r: (r.get("published", ""), order.index(r)), reverse=True)
     cols = [{"q": r.get("q") or r.get("title"), "bold": r.get("bold", ""), "url": r["url"], "date": r.get("published", ""),
-             "img": {k: IMG + v for k, v in (r.get("img") or {}).items()}} for r in rows if r.get("url")]
+             "img": {k: IMG + v for k, v in (r.get("img") or {}).items()}, **({"size": r["size"]} if r.get("size") else {})} for r in rows if r.get("url")]   # size = 홈 카드 그림 한 변(px, 없으면 80)
     return {"generated": __import__("datetime").datetime.now(__import__("datetime").timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"), "columns": cols}
 
 
