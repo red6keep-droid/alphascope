@@ -7,8 +7,8 @@
 - 원 = 배너 아래 끝과 제목 영역 경계의 오른쪽 끝, 원 가운데가 경계에 걸침. 화면에 고정돼 떠 있다가
   `한눈에 보기` 카드가 원 자리까지 올라오면 숨고(그 아래 본문 내내 숨김), 위로 올리면 다시 나타난다.
 - 원을 누르면 배너가 위로 올라가며 사라지고, 제목 영역이 아래로 벌어지며 그 사이에 `만화로 보는 증시시황`(가칭)이 펼쳐진다.
-  펼친 칸 = 적당한 네이비 다크 바탕 · 맨 위 타이틀 `만화로 보는 증시시황` → 편 제목 → 그림 2장(둘째 그림엔 작은 제목) → 끝 물음.
-  맨 아래 `접기`(더 보기 버튼과 같은 꼴 · 크기, dk.FOLD_BTN) = 시황 글로 돌아감.
+  펼친 칸 = 어두운 네이비 바탕(#141D33) · 그림은 글 폭(좌우 14 · 둥글기 8) · 강조 문장 굵게 · 맨 위 타이틀 `만화로 보는 증시시황` → 편 제목 → 그림 2장(둘째 그림엔 작은 제목) → 끝 물음.
+  맨 아래 `접기`(더 보기 버튼과 같은 크기 dk.FOLD_BTN, 다크에 맞춰 투명 바탕 · 테두리 #3A4868 · 글자 #E5E9F2) = 시황 글로 돌아감.
 - 원 안 그림 = 하락이 걷기 A안 루프(output/img/float_down_a.gif, 좌우 뒤집어 왼쪽으로 걷게). 일지 글 = 일지 시험 글(diary-test 5차) 한 편을 자리 채우기로.
 - 출력: output/mock_float_story.html (커밋 안 함). AI 0 · 네트워크 0.
 """
@@ -34,8 +34,8 @@ DIARY = {   # 자리 채우기 — 일지 글은 전장 일지 창 몫
     "img": "img/float_diary_X01.webp",   # 첫 그림 = 그날 전투(X01 참호)
     "img2": "img/float_diary_M03.webp",   # 둘째 그림 = 다음에 볼 것(M03 망루 · 분석이)
     "sub2": "망루에서 바다 건너를 살피다",
-    "text2": "분석이는 망루에 올라 바다 건너 전선을 살폈다. 바람이 어디서 멎을지는 아직 보이지 않았다.",
-    "text": "바다 건너서 AI 투자 불안이라는 센 바람이 우리 전선에 불어왔다. 참호에 있던 하락이가 눈 휘둥그레지며 몸을 던졌고, 배낭은 날아갔다. 삼성전자와 SK하이닉스가 그 바람에 휩쓸려 쓰러졌다.",
+    "text2": "분석이는 망루에 올라 바다 건너 전선을 살폈다. <b>바람이 어디서 멎을지는 아직 보이지 않았다.</b>",
+    "text": "바다 건너서 <b>AI 투자 불안이라는 센 바람</b>이 우리 전선에 불어왔다. 참호에 있던 하락이가 눈 휘둥그레지며 몸을 던졌고, 배낭은 날아갔다. <b>삼성전자와 SK하이닉스가 그 바람에 휩쓸려 쓰러졌다.</b>",
     "question": "오늘 밤 미국 기술주는 진정될까?",
     "say": "바람이 너무 세서 배낭이 날아갔다.",
 }
@@ -52,19 +52,20 @@ CSS = f"""
 figure[data-bleed].wf-fig{{overflow:hidden;transition:height .45s cubic-bezier(.4,0,.2,1),margin-bottom .45s;}}
 figure[data-bleed].wf-fig img{{transition:transform .45s cubic-bezier(.4,0,.2,1),opacity .45s;}}
 figure[data-bleed].wf-up img{{transform:translateY(-100%);opacity:0;}}
-#wf-diary{{overflow:hidden;height:0;margin:0 -14px;background:#1E2A44;transition:height .5s cubic-bezier(.4,0,.2,1);}}
+#wf-diary{{overflow:hidden;height:0;margin:0 -14px;background:#141D33;transition:height .5s cubic-bezier(.4,0,.2,1);}}
 #wf-diary .wf-in{{padding:24px 14px 28px;}}
 #wf-diary .wf-series{{margin:0 0 16px;font-size:24px;line-height:32px;font-weight:800;color:#fff;letter-spacing:-.3px;word-break:keep-all;}}
 #wf-diary h3{{margin:0 0 12px;font-size:20px;line-height:30px;font-weight:700;color:#E5E9F2;word-break:keep-all;}}
 #wf-diary h4{{margin:24px 0 10px;font-size:17px;line-height:26px;font-weight:700;color:#E5E9F2;word-break:keep-all;}}
-#wf-diary figure{{margin:0 -14px 12px;}}
-#wf-diary figure img{{display:block;width:100%;height:auto;}}
+#wf-diary figure{{margin:0 0 12px;}}
+#wf-diary figure img{{display:block;width:100%;height:auto;border-radius:8px;}}
+#wf-diary p b{{font-weight:700;color:#fff;}}
 #wf-diary p{{margin:0 0 12px;font-size:17px;line-height:29px;color:#C9D1E0;word-break:keep-all;}}
-#wf-diary .wf-q{{margin:20px 0 8px;padding:12px 14px;border-radius:12px;background:#2A3858;font-size:16px;line-height:24px;font-weight:700;color:#fff;}}
+#wf-diary .wf-q{{margin:20px 0 8px;padding:12px 14px;border-radius:12px;background:#222D48;font-size:16px;line-height:24px;font-weight:700;color:#fff;}}
 #wf-diary .wf-say{{font-size:15px;line-height:23px;color:#9AA6BD;}}
-#wf-close{{width:100%;margin:20px 0 0;font-family:inherit;{dk.FOLD_BTN}}}
+#wf-close{{width:100%;margin:20px 0 0;font-family:inherit;{dk.FOLD_BTN}background:transparent;border-color:#3A4868;color:#E5E9F2;}}
 #wf-close svg{{transform:rotate(180deg);}}
-#wf-close:active{{background:#F3F4F6;}}
+#wf-close:active{{background:#222D48;}}
 </style>
 """
 
