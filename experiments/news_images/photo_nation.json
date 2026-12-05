@@ -4629,5 +4629,485 @@
   "off": false,
   "cat": "철도",
   "check": ""
+ },
+ "8_사건-분류/도시_전경/도시전경_여유01.jpg": {
+  "nation": "그 밖",
+  "where": "",
+  "people": "",
+  "text": "",
+  "note": "여유 사진(12-05 Openverse · flickr) 1번 · daytime skyline final",
+  "off": false,
+  "cat": "도시 전경",
+  "check": ""
+ },
+ "8_사건-분류/도시_전경/도시전경_여유02.jpg": {
+  "nation": "그 밖",
+  "where": "",
+  "people": "",
+  "text": "",
+  "note": "여유 사진(12-05 Openverse · flickr) 2번 · Picture 059",
+  "off": false,
+  "cat": "도시 전경",
+  "check": ""
+ },
+ "8_사건-분류/도시_전경/도시전경_여유03.jpg": {
+  "nation": "한국",
+  "where": "",
+  "people": "",
+  "text": "",
+  "note": "여유 사진(12-05 Openverse · flickr) 3번 · Seoul",
+  "off": false,
+  "cat": "도시 전경",
+  "check": ""
+ },
+ "8_사건-분류/도시_전경/도시전경_여유04.jpg": {
+  "nation": "미국",
+  "where": "",
+  "people": "",
+  "text": "",
+  "note": "여유 사진(12-05 Openverse · flickr) 4번 · My Los Angeles",
+  "off": false,
+  "cat": "도시 전경",
+  "check": ""
+ },
+ "8_사건-분류/도시_전경/도시전경_여유05.jpg": {
+  "nation": "한국",
+  "where": "",
+  "people": "",
+  "text": "",
+  "note": "여유 사진(12-05 Openverse · flickr) 5번 · Seoul",
+  "off": false,
+  "cat": "도시 전경",
+  "check": ""
+ },
+ "8_사건-분류/도시_전경/도시전경_여유06.jpg": {
+  "nation": "한국",
+  "where": "",
+  "people": "",
+  "text": "",
+  "note": "여유 사진(12-05 Openverse · flickr) 6번 · Seoul",
+  "off": false,
+  "cat": "도시 전경",
+  "check": ""
+ },
+ "8_사건-분류/도시_전경/도시전경_여유07.jpg": {
+  "nation": "그 밖",
+  "where": "",
+  "people": "",
+  "text": "",
+  "note": "여유 사진(12-05 Openverse · flickr) 7번 · Kuala Lumpur at daytime",
+  "off": false,
+  "cat": "도시 전경",
+  "check": ""
+ },
+ "8_사건-분류/도시_전경/도시전경_여유08.jpg": {
+  "nation": "한국",
+  "where": "",
+  "people": "",
+  "text": "",
+  "note": "여유 사진(12-05 Openverse · flickr) 8번 · Seoul Skyline",
+  "off": false,
+  "cat": "도시 전경",
+  "check": ""
+ },
+ "8_사건-분류/도시_전경/도시전경_여유09.jpg": {
+  "nation": "그 밖",
+  "where": "",
+  "people": "",
+  "text": "",
+  "note": "여유 사진(12-05 Openverse · flickr) 9번 · Architectural design architecture buildi",
+  "off": false,
+  "cat": "도시 전경",
+  "check": ""
+ },
+ "8_사건-분류/도시_전경/도시전경_여유10.jpg": {
+  "nation": "그 밖",
+  "where": "",
+  "people": "",
+  "text": "",
+  "note": "여유 사진(12-05 Openverse · flickr) 10번 · The development continues...",
+  "off": false,
+  "cat": "도시 전경",
+  "check": ""
+ },
+ "8_사건-분류/도시_전경/도시전경_여유11.jpg": {
+  "nation": "미국",
+  "where": "",
+  "people": "",
+  "text": "",
+  "note": "여유 사진(12-05 Openverse · flickr) 11번 · Daytime Boston",
+  "off": false,
+  "cat": "도시 전경",
+  "check": ""
+ },
+ "8_사건-분류/도시_전경/도시전경_여유12.jpg": {
+  "nation": "한국",
+  "where": "",
+  "people": "",
+  "text": "",
+  "note": "여유 사진(12-05 Openverse · flickr) 12번 · Seoul Apartment Buildings",
+  "off": false,
+  "cat": "도시 전경",
+  "check": ""
+ },
+ "8_사건-분류/도시_전경/도시전경_여유13.jpg": {
+  "nation": "한국",
+  "where": "",
+  "people": "",
+  "text": "",
+  "note": "여유 사진(12-05 Openverse · flickr) 13번 · Seoul City Core from N-Seoul Tower",
+  "off": false,
+  "cat": "도시 전경",
+  "check": ""
+ },
+ "8_사건-분류/도시_전경/도시전경_여유14.jpg": {
+  "nation": "한국",
+  "where": "",
+  "people": "",
+  "text": "",
+  "note": "여유 사진(12-05 Openverse · flickr) 14번 · Seoul",
+  "off": false,
+  "cat": "도시 전경",
+  "check": ""
+ },
+ "8_사건-분류/도시_전경/도시전경_여유15.jpg": {
+  "nation": "한국",
+  "where": "",
+  "people": "",
+  "text": "",
+  "note": "여유 사진(12-05 Openverse · flickr) 15번 · ",
+  "off": false,
+  "cat": "도시 전경",
+  "check": ""
+ },
+ "8_사건-분류/도시_전경/도시전경_여유16.jpg": {
+  "nation": "한국",
+  "where": "",
+  "people": "",
+  "text": "",
+  "note": "여유 사진(12-05 Openverse · flickr) 16번 · Seoul",
+  "off": false,
+  "cat": "도시 전경",
+  "check": ""
+ },
+ "8_사건-분류/도시_전경/도시전경_여유17.jpg": {
+  "nation": "한국",
+  "where": "",
+  "people": "",
+  "text": "",
+  "note": "여유 사진(12-05 Openverse · flickr) 17번 · Gwangalli Beach skyline",
+  "off": false,
+  "cat": "도시 전경",
+  "check": ""
+ },
+ "8_사건-분류/도시_전경/도시전경_여유18.jpg": {
+  "nation": "한국",
+  "where": "",
+  "people": "",
+  "text": "",
+  "note": "여유 사진(12-05 Openverse · flickr) 18번 · Seoul Skyline",
+  "off": false,
+  "cat": "도시 전경",
+  "check": ""
+ },
+ "8_사건-분류/도시_전경/도시전경_여유19.jpg": {
+  "nation": "불분명",
+  "where": "",
+  "people": "",
+  "text": "",
+  "note": "여유 사진(12-05 Openverse · flickr) 19번 · 7 Uhr 30, -13°C",
+  "off": false,
+  "cat": "도시 전경",
+  "check": ""
+ },
+ "8_사건-분류/기업_건물/기업건물_여유01.jpg": {
+  "nation": "공통",
+  "where": "",
+  "people": "",
+  "text": "",
+  "note": "여유 사진(12-05 Openverse · flickr) 1번 · wings",
+  "off": false,
+  "cat": "기업 건물",
+  "check": ""
+ },
+ "8_사건-분류/기업_건물/기업건물_여유02.jpg": {
+  "nation": "공통",
+  "where": "",
+  "people": "",
+  "text": "",
+  "note": "여유 사진(12-05 Openverse · flickr) 2번 · Tokyo space.",
+  "off": false,
+  "cat": "기업 건물",
+  "check": ""
+ },
+ "8_사건-분류/기업_건물/기업건물_여유03.jpg": {
+  "nation": "공통",
+  "where": "",
+  "people": "",
+  "text": "",
+  "note": "여유 사진(12-05 Openverse · flickr) 3번 · vanishing point",
+  "off": false,
+  "cat": "기업 건물",
+  "check": ""
+ },
+ "8_사건-분류/기업_건물/기업건물_여유04.jpg": {
+  "nation": "공통",
+  "where": "",
+  "people": "",
+  "text": "",
+  "note": "여유 사진(12-05 Openverse · flickr) 4번 · 100 Eleventh Ave. New York City",
+  "off": false,
+  "cat": "기업 건물",
+  "check": ""
+ },
+ "8_사건-분류/기업_건물/기업건물_여유05.jpg": {
+  "nation": "공통",
+  "where": "",
+  "people": "",
+  "text": "",
+  "note": "여유 사진(12-05 Openverse · flickr) 5번 · Modern office building",
+  "off": false,
+  "cat": "기업 건물",
+  "check": ""
+ },
+ "8_사건-분류/기업_건물/기업건물_여유06.jpg": {
+  "nation": "한국",
+  "where": "",
+  "people": "",
+  "text": "",
+  "note": "여유 사진(12-05 Openverse · flickr) 6번 · Seoul, Korea",
+  "off": false,
+  "cat": "기업 건물",
+  "check": ""
+ },
+ "8_사건-분류/기업_건물/기업건물_여유07.jpg": {
+  "nation": "공통",
+  "where": "",
+  "people": "",
+  "text": "",
+  "note": "여유 사진(12-05 Openverse · flickr) 7번 · Singapore Blues",
+  "off": false,
+  "cat": "기업 건물",
+  "check": ""
+ },
+ "8_사건-분류/기업_건물/기업건물_여유08.jpg": {
+  "nation": "공통",
+  "where": "",
+  "people": "",
+  "text": "",
+  "note": "여유 사진(12-05 Openverse · flickr) 8번 · Sony RX1 sample - 2",
+  "off": false,
+  "cat": "기업 건물",
+  "check": ""
+ },
+ "8_사건-분류/기업_건물/기업건물_여유09.jpg": {
+  "nation": "공통",
+  "where": "",
+  "people": "",
+  "text": "",
+  "note": "여유 사진(12-05 Openverse · flickr) 9번 · I was made at right angles to the world ",
+  "off": false,
+  "cat": "기업 건물",
+  "check": ""
+ },
+ "8_사건-분류/기업_건물/기업건물_여유10.jpg": {
+  "nation": "한국",
+  "where": "",
+  "people": "",
+  "text": "",
+  "note": "여유 사진(12-05 Openverse · flickr) 10번 · Seoul, South Korea",
+  "off": false,
+  "cat": "기업 건물",
+  "check": ""
+ },
+ "8_사건-분류/기업_건물/기업건물_여유11.jpg": {
+  "nation": "공통",
+  "where": "",
+  "people": "",
+  "text": "",
+  "note": "여유 사진(12-05 Openverse · flickr) 11번 · Atlanta 24-27 Feb 2010",
+  "off": false,
+  "cat": "기업 건물",
+  "check": ""
+ },
+ "8_사건-분류/기업_건물/기업건물_여유12.jpg": {
+  "nation": "공통",
+  "where": "",
+  "people": "",
+  "text": "",
+  "note": "여유 사진(12-05 Openverse · flickr) 12번 · spotted",
+  "off": false,
+  "cat": "기업 건물",
+  "check": ""
+ },
+ "8_사건-분류/기업_건물/기업건물_여유13.jpg": {
+  "nation": "한국",
+  "where": "",
+  "people": "",
+  "text": "",
+  "note": "여유 사진(12-05 Openverse · flickr) 13번 · Gangam / 강남구",
+  "off": false,
+  "cat": "기업 건물",
+  "check": ""
+ },
+ "8_사건-분류/기업_건물/기업건물_여유14.jpg": {
+  "nation": "",
+  "where": "",
+  "people": "",
+  "text": "",
+  "note": "여유 사진(12-05 Openverse · flickr) 14번 · IBM",
+  "off": true,
+  "cat": "기업 건물",
+  "check": "회사 로고(IBM)"
+ },
+ "8_사건-분류/기업_건물/기업건물_여유15.jpg": {
+  "nation": "그 밖",
+  "where": "",
+  "people": "",
+  "text": "",
+  "note": "여유 사진(12-05 Openverse · flickr) 15번 · Hong Kong Towers at Sunset",
+  "off": false,
+  "cat": "기업 건물",
+  "check": ""
+ },
+ "8_사건-분류/기업_건물/기업건물_여유16.jpg": {
+  "nation": "그 밖",
+  "where": "",
+  "people": "",
+  "text": "",
+  "note": "여유 사진(12-05 Openverse · flickr) 16번 · City of Melbourne",
+  "off": false,
+  "cat": "기업 건물",
+  "check": ""
+ },
+ "8_사건-분류/기업_건물/기업건물_여유17.jpg": {
+  "nation": "한국",
+  "where": "",
+  "people": "",
+  "text": "",
+  "note": "여유 사진(12-05 Openverse · flickr) 17번 · Seoul, South Korea",
+  "off": false,
+  "cat": "기업 건물",
+  "check": ""
+ },
+ "8_사건-분류/기업_건물/기업건물_여유18.jpg": {
+  "nation": "한국",
+  "where": "",
+  "people": "",
+  "text": "",
+  "note": "여유 사진(12-05 Openverse · flickr) 18번 · Quartier de Gangnam",
+  "off": false,
+  "cat": "기업 건물",
+  "check": ""
+ },
+ "8_사건-분류/기업_건물/기업건물_여유19.jpg": {
+  "nation": "한국",
+  "where": "",
+  "people": "",
+  "text": "",
+  "note": "여유 사진(12-05 Openverse · flickr) 19번 · 강남역 쌍용플래티넘 빌딩",
+  "off": false,
+  "cat": "기업 건물",
+  "check": ""
+ },
+ "8_사건-분류/기업_건물/기업건물_여유20.jpg": {
+  "nation": "그 밖",
+  "where": "",
+  "people": "",
+  "text": "",
+  "note": "여유 사진(12-05 Openverse · flickr) 20번 · Legal & General Assurance Society Limite",
+  "off": false,
+  "cat": "기업 건물",
+  "check": ""
+ },
+ "8_사건-분류/기업_건물/기업건물_여유21.jpg": {
+  "nation": "그 밖",
+  "where": "",
+  "people": "",
+  "text": "",
+  "note": "여유 사진(12-05 Openverse · flickr) 21번 · Parque Biblioteca España",
+  "off": false,
+  "cat": "기업 건물",
+  "check": ""
+ },
+ "8_사건-분류/기업_건물/기업건물_여유22.jpg": {
+  "nation": "미국",
+  "where": "",
+  "people": "",
+  "text": "",
+  "note": "여유 사진(12-05 Openverse · flickr) 22번 · North Beach San Francisco 1",
+  "off": false,
+  "cat": "기업 건물",
+  "check": ""
+ },
+ "8_사건-분류/기업_건물/기업건물_여유23.jpg": {
+  "nation": "그 밖",
+  "where": "",
+  "people": "",
+  "text": "",
+  "note": "여유 사진(12-05 Openverse · flickr) 23번 · james stirling, cambridge university his",
+  "off": false,
+  "cat": "기업 건물",
+  "check": ""
+ },
+ "8_사건-분류/기업_사건_·_인수합병/인수합병_여유01.jpg": {
+  "nation": "공통",
+  "where": "",
+  "people": "",
+  "text": "",
+  "note": "여유 사진(12-05 Openverse · flickr) 1번 · Agreement business businessmen - Credit ",
+  "off": false,
+  "cat": "인수합병",
+  "check": ""
+ },
+ "8_사건-분류/기업_사건_·_인수합병/인수합병_여유02.jpg": {
+  "nation": "공통",
+  "where": "",
+  "people": "",
+  "text": "",
+  "note": "여유 사진(12-05 Openverse · flickr) 2번 · Handshake - Man and Woman",
+  "off": false,
+  "cat": "인수합병",
+  "check": ""
+ },
+ "8_사건-분류/기업_사건_·_인수합병/인수합병_여유03.jpg": {
+  "nation": "공통",
+  "where": "",
+  "people": "",
+  "text": "",
+  "note": "여유 사진(12-05 Openverse · flickr) 3번 · dc_two_successful_professionals_male_and",
+  "off": false,
+  "cat": "인수합병",
+  "check": ""
+ },
+ "8_사건-분류/기업_사건_·_인수합병/인수합병_여유04.jpg": {
+  "nation": "공통",
+  "where": "",
+  "people": "",
+  "text": "",
+  "note": "여유 사진(12-05 Openverse · flickr) 4번 · Business people shaking hands in agreeme",
+  "off": false,
+  "cat": "인수합병",
+  "check": ""
+ },
+ "8_사건-분류/기업_사건_·_인수합병/인수합병_여유05.jpg": {
+  "nation": "공통",
+  "where": "",
+  "people": "",
+  "text": "",
+  "note": "여유 사진(12-05 Openverse · flickr) 5번 · handshake sealing the deal",
+  "off": false,
+  "cat": "인수합병",
+  "check": ""
+ },
+ "8_사건-분류/기업_사건_·_인수합병/인수합병_여유06.jpg": {
+  "nation": "공통",
+  "where": "",
+  "people": "",
+  "text": "",
+  "note": "여유 사진(12-05 Openverse · rawpixel) 6번 · Man signing contract",
+  "off": false,
+  "cat": "인수합병",
+  "check": ""
  }
 }

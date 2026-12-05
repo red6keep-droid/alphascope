@@ -1,0 +1,193 @@
+"""여유 사진 후보 찾기 — 무료 사진(상업 이용 · 변경 가능)을 모아 '장면 문장' + '완료 폴더 정답'과 닮은 순서로 줄 세운다. 집 Mac mini 전용.
+
+    <clip venv>/bin/python experiments/news_images/find_similar.py            # 모으기 + 점수 + 검수표
+    <clip venv>/bin/python experiments/news_images/find_similar.py --score    # 모은 것 그대로 점수 · 검수표만 다시
+    (clip venv: python3 -m venv <경로> && <경로>/bin/pip install torch open_clip_torch pillow certifi)
+
+- 왜(12-05): 기사가 몰리는 분류(기업 건물 30% · 도시 전경 11% · 인수합병 1.7%)는 한국 기사에 쓸 사진이 14 · 2~5 · 1장이라 같은 사진이 2주 안에 다시 나온다.
+- 후보 = Openverse(플리커 · 위키미디어 · rawpixel 등 CC 사진 모음) 중 license_type=commercial,modification — CC0 · 퍼블릭 도메인 · CC BY · CC BY-SA 만.
+- 점수 = CLIP(ViT-B-32, 맥에서 돌림 · AI 호출 0): 장면 문장과 닮음 − 피할 장면(간판 · 글자 · 밤 · 얼굴 크게) + 정답 샘플(~/Desktop/Newfact-그림-검수/정답-샘플/정답/<분류>) 중 가장 닮은 3장 평균.
+- 결과: ~/Desktop/Newfact-그림-검수/여유-후보/<분류>/*.jpg · 후보.json · 바탕화면 검수 폴더의 여유-검수표.html → 고른 것 ~/Downloads/여유-결정.json
+- 바깥 요청: Openverse 검색 3초 간격(익명 한도 안) + 미리 보기 1초 간격.
+"""
+import argparse
+import html
+import json
+import os
+import re
+import ssl
+import time
+import urllib.parse
+import urllib.request
+
+import certifi
+
+ROOT = os.path.expanduser("~/Desktop/Newfact-그림-검수")
+OUT = os.path.join(ROOT, "여유-후보")
+ANSWER = os.path.join(ROOT, "정답-샘플", "정답")
+UA = {"User-Agent": "newfact-photo-review/0.1 (photo licensing research)"}
+CTX = ssl.create_default_context(cafile=certifi.where())
+
+CATS = {
+    "기업 건물": {
+        "q": ["office building glass facade", "modern office tower exterior", "business district skyscrapers", "corporate headquarters building",
+              "office buildings looking up", "Seoul office building", "Gangnam office towers", "glass skyscraper blue sky"],
+        "pos": ["a photo of a modern glass office building exterior with no signs", "a photo of office skyscrapers in a business district"],
+    },
+    "도시 전경": {
+        "q": ["Seoul skyline", "Seoul cityscape", "Seoul downtown", "Han River Seoul city", "Korea city skyline", "city skyline daytime",
+              "urban skyline aerial", "Busan skyline"],
+        "pos": ["a daytime photo of a city skyline seen from a distance", "a wide photo of a dense city with high-rise buildings under the sky"],
+    },
+    "인수합병": {
+        "q": ["business handshake", "businessmen shaking hands", "handshake suits", "handshake office", "business agreement handshake",
+              "signing contract", "contract signing business"],
+        "pos": ["a photo of two business people in suits shaking hands in an office, upper bodies visible", "a photo of business people signing a contract at a table"],
+        "neg": ["a close-up photo of only two hands shaking"],   # 12-01 규칙: 손 클로즈업 악수 X(핸드폰 200 띠에 손만 크게)
+    },
+}
+NEG = ["a photo with large text, signs or a company logo", "a photo at night", "a close-up portrait of a face", "an illustration or drawing",
+       "a black and white photo", "a screenshot or chart"]
+
+
+def get(url, gap):
+    time.sleep(gap)
+    with urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=30, context=CTX) as r:
+        return r.read()
+
+
+def gather(known):
+    os.makedirs(OUT, exist_ok=True)
+    jp = os.path.join(OUT, "후보.json")
+    rows = {r["id"]: r for r in json.load(open(jp))} if os.path.exists(jp) else {}
+    for cat, c in CATS.items():
+        got = 0
+        for q in c["q"]:
+            for page in (1, 2):
+                qs = urllib.parse.urlencode({"q": q, "license_type": "commercial,modification", "page_size": 20, "page": page,
+                                             "mature": "false"})
+                try:
+                    d = json.loads(get(f"https://api.openverse.org/v1/images/?{qs}", 3.0))
+                except Exception as e:
+                    print(f"[여유] {cat} · {q} {page}쪽 실패 — {e}")
+                    break
+                for r in d.get("results", []):
+                    if r["id"] in rows or r.get("foreign_landing_url") in known or (r.get("width") or 0) < 1000:
+                        continue   # 이미 있음 · 우리 완료 폴더에 있는 사진 · 가로 1000 못 됨
+                    folder = os.path.join(OUT, cat)
+                    os.makedirs(folder, exist_ok=True)
+                    f = os.path.join(folder, r["id"] + ".jpg")
+                    try:
+                        open(f, "wb").write(get(r["thumbnail"], 1.0))
+                    except Exception:
+                        continue
+                    rows[r["id"]] = {"id": r["id"], "cat": cat, "q": q, "file": f, "title": r.get("title") or "", "creator": r.get("creator") or "",
+                                     "license": f'CC {r["license"].upper()} {r.get("license_version") or ""}'.strip() if r["license"] not in ("cc0", "pdm") else
+                                     ("CC0" if r["license"] == "cc0" else "퍼블릭 도메인"),
+                                     "license_url": r.get("license_url") or "", "source": r.get("foreign_landing_url") or "", "site": r.get("source") or "",
+                                     "url": r.get("url") or "", "w": r.get("width"), "h": r.get("height")}
+                    got += 1
+                if not d.get("results"):
+                    break
+        print(f"[여유] {cat} 새 후보 {got}장")
+    json.dump(list(rows.values()), open(jp, "w"), ensure_ascii=False, indent=1)
+    return list(rows.values())
+
+
+def score(rows):
+    import open_clip
+    import torch
+    from PIL import Image
+    dev = "mps" if torch.backends.mps.is_available() else "cpu"
+    model, _, prep = open_clip.create_model_and_transforms("ViT-B-32", pretrained="laion2b_s34b_b79k", device=dev)
+    tok = open_clip.get_tokenizer("ViT-B-32")
+    model.eval()
+
+    @torch.no_grad()
+    def img_emb(files):
+        out = []
+        for i in range(0, len(files), 32):
+            ims = []
+            for f in files[i:i + 32]:
+                try:
+                    ims.append(prep(Image.open(f).convert("RGB")))
+                except Exception:
+                    ims.append(torch.zeros(3, 224, 224))
+            e = model.encode_image(torch.stack(ims).to(dev))
+            out.append(e / e.norm(dim=-1, keepdim=True))
+        return torch.cat(out) if out else torch.zeros(0, 512, device=dev)
+
+    @torch.no_grad()
+    def txt_emb(t):
+        e = model.encode_text(tok(t).to(dev))
+        return e / e.norm(dim=-1, keepdim=True)
+
+    neg = txt_emb(NEG)
+    for cat, c in CATS.items():
+        rs = [r for r in rows if r["cat"] == cat and os.path.exists(r["file"])]
+        if not rs:
+            continue
+        ie = img_emb([r["file"] for r in rs])
+        pos = txt_emb(c["pos"])
+        ad = os.path.join(ANSWER, cat)
+        af = [os.path.join(ad, f) for f in sorted(os.listdir(ad)) if f.endswith(".jpg")] if os.path.isdir(ad) else []
+        ae = img_emb(af) if af else None
+        sp = (ie @ pos.T).max(dim=1).values
+        n2 = torch.cat([neg, txt_emb(c["neg"])]) if c.get("neg") else neg
+        sn = (ie @ n2.T).max(dim=1).values
+        sa = (ie @ ae.T).topk(min(3, len(af)), dim=1).values.mean(dim=1) if ae is not None else torch.zeros_like(sp)
+        total = sp - 0.5 * sn + sa
+        order = total.argsort(descending=True).tolist()
+        kept = []
+        for i in order:   # 같은 촬영의 거의 같은 사진(닮음 0.93 넘음) = 점수 높은 1장만
+            dup = next((j for j in kept if float(ie[i] @ ie[j]) > 0.93), None)
+            rs[i].update(score=round(total[i].item(), 4), s_text=round(sp[i].item(), 3), s_neg=round(sn[i].item(), 3), s_answer=round(sa[i].item(), 3),
+                         dup_of=rs[dup]["id"] if dup is not None else "")
+            if dup is None:
+                kept.append(i)
+    json.dump(rows, open(os.path.join(OUT, "후보.json"), "w"), ensure_ascii=False, indent=1)
+    return rows
+
+
+def sheet(rows, top=80):
+    parts = []
+    for cat in CATS:
+        rs = sorted([r for r in rows if r["cat"] == cat and "score" in r and not r.get("dup_of")], key=lambda r: -r["score"])[:top]
+        ad = os.path.join(ANSWER, cat)
+        ans = "".join(f'<img class=a src="{html.escape(os.path.relpath(os.path.join(ad, f), ROOT))}">'
+                      for f in sorted(os.listdir(ad)) if f.endswith(".jpg")) if os.path.isdir(ad) else ""
+        cards = "".join(
+            f'<label class=c><input type=checkbox data-id="{r["id"]}" data-cat="{cat}"><img src="{html.escape(os.path.relpath(r["file"], ROOT))}" loading=lazy>'
+            f'<span class=t>{i + 1}위 · 점수 {r["score"]:.2f} · {html.escape(r["license"])} · {html.escape(r["site"])}</span>'
+            f'<span class=t>{html.escape(r["title"][:40])} · <a href="{html.escape(r["source"])}" target=_blank>원본</a></span></label>'
+            for i, r in enumerate(rs))
+        parts.append(f'<h2>{cat} <small>후보 상위 {len(rs)}장</small></h2><div class=ans><span>정답 샘플</span>{ans}</div><div class=g>{cards}</div>')
+    open(os.path.join(ROOT, "여유-검수표.html"), "w", encoding="utf-8").write(f"""<!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>여유 사진 후보</title>
+<style>body{{font-family:-apple-system,sans-serif;margin:16px;color:#111;background:#fff}}h2{{font-size:18px;margin:32px 0 8px}}small{{font-size:13px;color:#64748B;font-weight:400}}
+.ans{{display:flex;gap:6px;overflow-x:auto;padding:8px;background:#F8FAFC;border-radius:10px;margin-bottom:10px;align-items:center}}.ans span{{font-size:12px;color:#64748B;white-space:nowrap}}.a{{height:64px;border-radius:6px}}
+.g{{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px}}.c{{display:flex;flex-direction:column;gap:4px;border:1px solid #E2E8F0;border-radius:10px;padding:6px;cursor:pointer}}
+.c input{{display:none}}.c img{{width:100%;height:150px;object-fit:cover;border-radius:6px}}.t{{font-size:12px;color:#64748B;line-height:16px}}
+.c:has(input:checked){{border:2px solid #111;background:#F8FAFC}}#bar{{position:sticky;top:0;z-index:2;display:flex;gap:10px;align-items:center;padding:8px 0;background:#fff}}
+#save{{height:40px;padding:0 16px;border:1px solid #111;border-radius:8px;background:#fff;font-weight:700;font-size:14px}}#sum{{font-size:13px;color:#64748B}}</style>
+<p style="font-size:13px;color:#64748B;margin:0 0 8px">무료 사진(CC0 · 퍼블릭 도메인 · CC BY · CC BY-SA) 중 정답 샘플 · 장면 문장과 닮은 순서. 쓸 사진을 눌러 고르고 맨 위 저장.</p>
+<div id=bar><button id=save>고른 것 저장(여유-결정.json)</button><span id=sum>고른 것 0장</span></div>{"".join(parts)}
+<script>document.addEventListener('change',()=>{{document.getElementById('sum').textContent='고른 것 '+document.querySelectorAll('input:checked').length+'장'}});
+document.getElementById('save').onclick=()=>{{const p=[...document.querySelectorAll('input:checked')].map(i=>({{id:i.dataset.id,cat:i.dataset.cat}}));
+const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(p,null,1)],{{type:'application/json'}}));a.download='여유-결정.json';a.click();}};</script>""")
+
+
+def known_sources():
+    import csv
+    f = os.path.join(ROOT, "완료", "출처.csv")
+    return {r.get("source") for r in csv.DictReader(open(f, encoding="utf-8-sig"))} if os.path.exists(f) else set()
+
+
+if __name__ == "__main__":
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--score", action="store_true", help="모으기 건너뛰고 점수 · 검수표만")
+    a = ap.parse_args()
+    jp = os.path.join(OUT, "후보.json")
+    rows = json.load(open(jp)) if a.score and os.path.exists(jp) else gather(known_sources())
+    rows = score(rows)
+    sheet(rows)
+    print(f"[여유] 검수표 → {os.path.join(ROOT, '여유-검수표.html')}")
