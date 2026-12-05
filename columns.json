@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-05T08:35:29Z",
+ "generated": "2026-12-05T12:26:10Z",
  "columns": [
   {
    "q": "올 연말 산타 랠리, 정말 올까?",
@@ -9,6 +9,16 @@
    "img": {
     "kr": "https://img.newfact.app/study/column_santa_no.webp",
     "us": "https://img.newfact.app/study/column_santa_hat.webp"
+   }
+  },
+  {
+   "q": "양자 컴퓨터 공포, 비트코인 급락은 계속될까?",
+   "bold": "양자 컴퓨터 공포",
+   "url": "https://www.newfact.app/2026/12/quantum-computer-bitcoin-2026.html",
+   "date": "2026-12-05",
+   "img": {
+    "kr": "https://img.newfact.app/study/column_quantum.webp",
+    "us": "https://img.newfact.app/study/column_quantum.webp"
    }
   }
  ]
