@@ -7,7 +7,7 @@
 - 원 = 배너 아래 끝과 제목 영역 경계의 오른쪽 끝, 원 가운데가 경계에 걸침. 화면에 고정돼 떠 있다가
   `한눈에 보기` 카드가 원 자리까지 올라오면 숨고(그 아래 본문 내내 숨김), 위로 올리면 다시 나타난다.
 - 원을 누르면 배너가 위로 올라가며 사라지고, 제목 영역이 아래로 벌어지며 그 사이에 `만화로 보는 증시시황`(가칭)이 펼쳐진다.
-  펼친 칸 = 어두운 네이비 바탕(#141D33) · 그림은 글 폭(좌우 14 · 둥글기 8) · 강조 문장 굵게 · 맨 위 `만화로 보는 증시시황`(20/30) + 오른쪽 원 × 닫기(검색 지우기 꼴 · 원 = 바탕보다 밝기 10% 높은 #20315A · × 흰색) → 편 제목(강좌 제목 크기 26/36 · 800) → 그림 2장(둘째 그림엔 작은 제목) → 끝 물음.
+  펼친 칸 = 어두운 네이비 바탕(#141D33) · 그림은 글 폭(좌우 14 · 둥글기 8) · 강조 문장 굵게 · 맨 위 `만화로 보는 증시시황`(20/30) + 오른쪽 원 × 닫기(그래프 전체 보기 닫기와 같은 크기 30 · × 14 · 원 #31467D · × 흰색) → 편 제목(강좌 제목 크기 26/36 · 800) → 그림 2장(둘째 그림엔 작은 제목) → 끝 물음.
   맨 아래 `접기`(더 보기 버튼과 같은 크기 dk.FOLD_BTN, 다크에 맞춰 투명 바탕 · 테두리 #3A4868 · 글자 #E5E9F2) = 시황 글로 돌아감.
 - 원 안 그림 = 하락이 걷기 A안 루프(output/img/float_down_a.gif, 좌우 뒤집어 왼쪽으로 걷게). 일지 글 = 일지 시험 글(diary-test 5차) 한 편을 자리 채우기로.
 - 출력: output/mock_float_story.html (커밋 안 함). AI 0 · 네트워크 0.
@@ -56,10 +56,7 @@ figure[data-bleed].wf-up img{{transform:translateY(-100%);opacity:0;}}
 #wf-diary .wf-in{{padding:24px 14px 28px;}}
 #wf-diary .wf-top{{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 8px;}}
 #wf-diary .wf-series{{margin:0;font-size:20px;line-height:30px;font-weight:700;color:#E5E9F2;word-break:keep-all;}}
-#wf-x{{flex:none;display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;margin:-8px -8px -8px 0;padding:0;border:0;background:none;cursor:pointer;-webkit-tap-highlight-color:transparent;}}
-#wf-x svg{{width:24px;height:24px;}}
-#wf-x circle{{fill:#20315A;stroke:none;}}
-#wf-x path{{fill:none;stroke:#fff;stroke-width:1.8;stroke-linecap:round;}}
+#wf-x{{flex:none;display:flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:50%;background:#31467D;border:0;padding:0;cursor:pointer;-webkit-tap-highlight-color:transparent;}}
 #wf-x:active{{transform:scale(.92);}}
 #wf-diary h3{{margin:0 0 16px;font-size:26px;line-height:36px;font-weight:800;color:#fff;word-break:keep-all;}}
 #wf-diary h4{{margin:24px 0 10px;font-size:17px;line-height:26px;font-weight:700;color:#E5E9F2;word-break:keep-all;}}
@@ -80,7 +77,7 @@ def diary_html():
     d = DIARY
     return (f'<div id="wf-diary" aria-hidden="true"><div class="wf-in">'
             f'<div class="wf-top"><p class="wf-series">만화로 보는 증시시황</p>'
-            f'<button id="wf-x" type="button" aria-label="닫기"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="10"/><path d="M7 7l6 6M13 7l-6 6"/></svg></button></div><h3>{d["title"]}</h3>'
+            f'<button id="wf-x" type="button" aria-label="닫기"><svg width="14" height="14" viewBox="0 0 10 10" fill="none" stroke="#fff" stroke-width="1.4" stroke-linecap="round" aria-hidden="true"><path d="M2 2l6 6M8 2L2 8"/></svg></button></div><h3>{d["title"]}</h3>'
             f'<figure><img src="{d["img"]}" alt="AI 생성 이미지" width="900" height="506"></figure>'
             f'<p>{d["text"]}</p>'
             f'<h4>{d["sub2"]}</h4>'
