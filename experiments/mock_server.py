@@ -121,7 +121,7 @@ ARCHIVE_SEED = [
 PLAN = [   # (기능 이름, 남은 일 — 한 줄, 파일 패턴 "폴더/파일")
     ("이 종목을 말한다 — 엔비디아 2026년 11월 (종목 심층 리포트 1편, 글 화면)", "초안 확인(길이 · 지난 비슷한 자리 표 · 제목 · 그래프 · 한 곳 보도 목록) → 틀 확정 → 숫자를 build.py 로 → 발행 + 기록 대장 한 줄 (기획 = 비공개 종목-심층-리포트-기획.md 0절)", ["stock-monthly/mock_monthly_*"]),
     ("그림 자산 대장 — 모든 화면의 캐릭터 그림 · 스티커 · 아이콘 통합 표 (찾기 · 누구별 고르기 · 누르면 글에 적는 말 복사)", "확인 → 뜻 · 묶음 고칠 것 알려 주기. 그림을 더하면 python experiments/asset_catalog.py 다시 (표 = 비공개 운영/그림-자산-대장.md)", ["asset-catalog/mock_asset_catalog.html"]),
-    ("칼럼 1편 — 올해도 산타는 올까 (가칭 미래 일기 · 뉴스 칼럼 문체, 글 화면)", "글 확인 · 초안 맨 아래 확인할 것 7개 답 → 손질 → 발행 → 판정 2027-01-05 (기획 = 비공개 미래-일기-기획.md 0절)", ["future-diary/mock_future_*"]),
+    ("Newfact 칼럼 — 1편 올해도 산타는 올까(글 화면) · 홈 `Newfact 칼럼` 카드(증시 전망 아래)", "홈 카드 확인 · 캐릭터 그림 받으면 넣기 → 발행 → 판정 2027-01-05 (기획 = 비공개 미래-일기-기획.md 0절)", ["future-diary/mock_future_*"]),
     ("주간 시황 (주말 편 — 한국 돌아보기 · 한국 미리 보기 · 미국 돌아보기 · 미국 미리 보기)", "화면 확인 → 수집기 답(요청 57절 Q46 ~ Q51) → 발행기 · 예약 (기획 = 비공개 주간-시황-기획.md 0절)", ["market-commentary/mock_weekly_*"]),
     ("가상 전장 지도 — 전장 이야기 위 한 장 시험 (캐릭터 참고 그림 + FLUX.2) · 네 칸 만화(거둔 시안)", "장면 시험 결과 확인 → 날마다 그리기 vs 미리 뽑은 장면 묶음 정하기 → 전선 지도 · 주인공 일지 (기획 = 비공개 뉴팩트-실험실/가상-전장-지도로-보기.md)", ["war-map/mock_*"]),
     ("한국 홈 `오늘의 Newfact` · 한국 증시 리포트 뉴스 탭 — 한 줄짜리 사실 = 분야 묶음(미국 규칙) · 방송 줄 보조 줄", "확인 → 커밋 · 테마 붙여넣기(홈) · 15:50 리포트부터(뉴스 탭), 확인 뒤 이 줄 지움", ["home-split/mock_home_kr.html", "kr-market-report/kr_report_mock.html"]),
@@ -754,9 +754,9 @@ def index_page(mode="main"):
     n_old = sum(1 for x in items if x[2] < ref)
     W = lambda x: lc[f"{x[0]}/{x[1]}"][0]
     parts = []
-    nav_week = '<a class="big" href="/week">보관 중인 목업 ›</a>'
+    nav_week = f'<a class="big" href="/week">보관 중인 목업<span class="cnt">{len(stale)}개 ›</span></a>'   # 오른쪽 = 들어 있는 목업 수(12-05)
     nav_main = '<a class="big" href="/">← 진행 중인 목업</a>'
-    nav_trash = f'<a class="big" href="/archive"><b class="ti">{TRASH_ICON}휴지통</b> ›</a>'
+    nav_trash = f'<a class="big" href="/archive"><b class="ti">{TRASH_ICON}휴지통</b><span class="cnt">{len(old)}개 ›</span></a>'
     if archive:
         parts.append('<a class="big" href="/">← 목업 목록으로</a>')
         tn = prefs["trash_note"]
