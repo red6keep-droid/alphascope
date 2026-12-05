@@ -344,7 +344,7 @@ def pick(post, stocks=()):
         for pat, c in TRANSPORT:
             m = re.search(pat, title)
             if m:
-                return out(_cat_pool(c, mk_title), "교통 시설", f"제목 {m.group(0)} → {c}")   # 낱말은 맞았는데 사진이 없으면 사진 없음
+                return out(_cat_pool(c, mk_title, "own"), "교통 시설", f"제목 {m.group(0)} → {c}")   # 같은 나라 시설 먼저(12-05 한국 KTX 사진 등록) · 낱말은 맞았는데 사진이 없으면 사진 없음
 
     for kind, table in (("기관", INST), ("국제", WORLD), ("시장", MARKET)):
         for k, f in table.items():

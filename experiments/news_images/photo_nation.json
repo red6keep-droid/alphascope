@@ -5109,5 +5109,135 @@
   "off": false,
   "cat": "인수합병",
   "check": ""
+ },
+ "3_업종/철도/철도_정부01.jpg": {
+  "nation": "한국",
+  "where": "",
+  "people": "",
+  "text": "",
+  "note": "KTX-Cheongryong.jpg · 12-05 정부 사진",
+  "off": false,
+  "cat": "철도",
+  "check": ""
+ },
+ "3_업종/철도/철도_정부02.jpg": {
+  "nation": "한국",
+  "where": "",
+  "people": "",
+  "text": "",
+  "note": "20200327 동해선 부산원동역 개통식(원동역사) 02.jpg · 12-05 정부 사진",
+  "off": false,
+  "cat": "철도",
+  "check": ""
+ },
+ "3_업종/철도/철도_정부03.jpg": {
+  "nation": "한국",
+  "where": "",
+  "people": "",
+  "text": "",
+  "note": "20200327 동해선 부산원동역 개통식(원동역사) 05.jpg · 12-05 정부 사진",
+  "off": false,
+  "cat": "철도",
+  "check": ""
+ },
+ "3_업종/철도/철도_정부04.jpg": {
+  "nation": "한국",
+  "where": "",
+  "people": "",
+  "text": "",
+  "note": "Jeongseon Arirang Train 20150116 11 (16289465281).jpg · 12-05 정부 사진",
+  "off": false,
+  "cat": "철도",
+  "check": ""
+ },
+ "3_업종/철도/철도_정부05.jpg": {
+  "nation": "한국",
+  "where": "",
+  "people": "",
+  "text": "",
+  "note": "Korea DMZ Train 36 (14245204821).jpg · 12-05 정부 사진",
+  "off": false,
+  "cat": "철도",
+  "check": ""
+ },
+ "3_업종/철도/철도_정부06.jpg": {
+  "nation": "한국",
+  "where": "",
+  "people": "",
+  "text": "",
+  "note": "Jeongseon Arirang Train 20150116 12 (15671376913).jpg · 12-05 정부 사진",
+  "off": false,
+  "cat": "철도",
+  "check": ""
+ },
+ "8_사건-분류/재정_·_정치_·_선거/선거_정부01.jpg": {
+  "nation": "한국",
+  "where": "",
+  "people": "",
+  "text": "",
+  "note": "Korea 20th Presidential Election Day 02.jpg · 12-05 정부 사진",
+  "off": false,
+  "cat": "선거",
+  "check": ""
+ },
+ "8_사건-분류/재정_·_정치_·_선거/선거_정부02.jpg": {
+  "nation": "한국",
+  "where": "",
+  "people": "",
+  "text": "",
+  "note": "Korea 20th Presidential Election Day 07.jpg · 12-05 정부 사진",
+  "off": false,
+  "cat": "선거",
+  "check": ""
+ },
+ "4_정부-기관/한국_국회/한국_국회_정부01.jpg": {
+  "nation": "한국",
+  "where": "",
+  "people": "",
+  "text": "",
+  "note": "2025 Gyeongju APEC Special Act Passes National Assembly · 12-05 정부 사진",
+  "off": false,
+  "cat": "한국 국회",
+  "check": ""
+ },
+ "8_사건-분류/재정_·_정치_·_선거/정치_정부01.jpg": {
+  "nation": "한국",
+  "where": "",
+  "people": "",
+  "text": "",
+  "note": "22nd National Assembly First-Elected Members’ Legislati · 12-05 정부 사진",
+  "off": false,
+  "cat": "정치",
+  "check": ""
+ },
+ "4_정부-기관/한국_국회/한국_국회_정부02.jpg": {
+  "nation": "한국",
+  "where": "",
+  "people": "",
+  "text": "",
+  "note": "Korea National Assembly 01.jpg · 12-05 정부 사진",
+  "off": false,
+  "cat": "한국 국회",
+  "check": ""
+ },
+ "4_정부-기관/한국_국회/한국_국회_정부03.jpg": {
+  "nation": "한국",
+  "where": "",
+  "people": "",
+  "text": "",
+  "note": "국회의사당 야경 (2007-12-12).jpg · 12-05 정부 사진",
+  "off": false,
+  "cat": "한국 국회",
+  "check": ""
+ },
+ "3_업종/의료기기_·_병원/병원_정부01.jpg": {
+  "nation": "한국",
+  "where": "",
+  "people": "",
+  "text": "",
+  "note": "20200311 현장방문 코로나19 관련 코호트 격리해제 병원 등(나눔과행복병원) 11.jpg · 12-05 정부 사진",
+  "off": false,
+  "cat": "병원",
+  "check": ""
  }
 }
