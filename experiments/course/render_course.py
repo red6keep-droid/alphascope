@@ -233,7 +233,8 @@ TABLE_JS = ("<script>(function(){function u(w){var b=w.querySelector('[data-tscr
             "function all(){var ws=document.querySelectorAll('[data-course-table]');for(var i=0;i<ws.length;i++){var w=ws[i],b=w.querySelector('[data-tscroll]');u(w);"
             "if(b&&!b._t){b._t=1;b.addEventListener('scroll',(function(x){return function(){u(x);};})(w),{passive:true});}}}"
             "if(document.readyState!=='loading')all();else document.addEventListener('DOMContentLoaded',all);window.addEventListener('load',all);"
-            "window.addEventListener('resize',function(){setTimeout(all,30);});})();</script>")
+            "window.addEventListener('resize',function(){setTimeout(all,30);});"
+            "document.addEventListener('toggle',function(){setTimeout(all,30);},true);})();</script>")   # 접기 안의 표 = 닫혀 있을 땐 폭이 0 이라 못 잰다 → 펼칠 때 다시 잰다
 
 
 KOME_UP = {"15": 1, "14": 1}   # ※ 를 1px 올림. 실측(노토 · 나눔바른 · 애플SD 15px 굵게): ※ 위아래 끝 가운데 = 글자 가운데지만 한글이 ※ 보다 위아래로 1.5px 길어 ※ 가 낮아 보인다

@@ -224,8 +224,22 @@ def tesla_charts(d):
 
 def put_folds(body):
     """초안의 `[접기:라벨]` ~ `[/접기]` 사이를 펼침 버튼(dk.fold) 안으로 — 전문 재료는 빼지 않고 접는다 (2026-12-06)."""
-    return re.sub(r"<p[^>]*>\s*\[접기:([^\]]+)\]\s*</p>(.*?)<p[^>]*>\s*\[/접기\]\s*</p>",
+    body = re.sub(r"<p[^>]*>\s*\[접기:([^\]]+)\]\s*</p>(.*?)<p[^>]*>\s*\[/접기\]\s*</p>",
                   lambda m: f'<div data-col-fold="1" style="margin:20px {dk.ALIGN_PX}px 28px;">{dk.fold(m.group(1).strip(), m.group(2))}</div>', body, flags=re.S)
+    # 접기 버튼이 바로 이어지면 사이 = 20(28 에서 30% 줄임) — 위 여백을 −8 로 해 겹친 여백을 줄인다
+    return re.sub(r'(</details></div>\s*<div data-col-fold="1" style="margin:)20px', r"\g<1>-8px", body)
+
+
+LINK_W = "font-weight:500;"   # 칼럼 문장 속 종목 링크 굵기 — 이름이 여러 번 나와 굵은 글씨(700)가 넘치지 않게, 본문(400)보다 조금만 굵게
+
+
+def soft_links(body):
+    """문장 속 종목 링크의 굵기를 700 → 500. 굵게(**…**) · 형광펜 · 강조색 안의 링크는 둘레 글자 굵기를 물려받는다."""
+    soft = dk.STOCK_LINK_STYLE.replace("font-weight:700;", LINK_W)
+    keep = dk.STOCK_LINK_STYLE.replace("font-weight:700;", "font-weight:inherit;")
+    body = body.replace(dk.STOCK_LINK_STYLE, soft)
+    body = re.sub(r"<(b|strong)\b[^>]*>.*?</\1>", lambda m: m.group(0).replace(soft, keep), body, flags=re.S)
+    return re.sub(r'<span style="color:#[0-9A-Fa-f]{6};font-weight:700;">.*?</span>', lambda m: m.group(0).replace(soft, keep), body, flags=re.S)   # 강조색 문장
 
 
 def put_charts(body, fname):
@@ -274,7 +288,7 @@ LINKS = {
     "산타-랠리-2026-초안.md": {"005930": ["삼성전자"], "000660": ["SK하이닉스"], "MU": ["마이크론"]},
     "양자-컴퓨터-2026-초안.md": {"MSTR": ["스트래티지"], "COIN": ["코인베이스"], "PANW": ["팰로앨토 네트웍스"], "FTNT": ["포티넷"],
                             "IONQ": ["아이온큐"], "RGTI": ["리게티 컴퓨팅"], "053800": ["안랩"], "064400": ["LG씨엔에스"]},
-    "테슬라-스페이스X-시장-2026-초안.md": {"TSLA": ["테슬라"], "SPCX": ["스페이스X"], "RKLB": ["로켓랩"], "BE": ["블룸에너지"], "ECHO": ["에코스타"], "UBER": ["우버"], "GOOGL": ["알파벳"], "NVDA": ["엔비디아"], "100790": ["미래에셋벤처투자"], "347700": ["스피어"], "006800": ["미래에셋증권"], "005930": ["삼성전자"], "373220": ["LG에너지솔루션"]},
+    "테슬라-스페이스X-시장-2026-초안.md": {"TSLA": ["테슬라"], "SPCX": ["스페이스X"], "RKLB": ["로켓랩"], "BE": ["블룸에너지"], "ECHO": ["에코스타"], "UBER": ["우버"], "GOOGL": ["알파벳"], "NVDA": ["엔비디아"], "AAPL": ["애플"], "MSFT": ["마이크로소프트"], "100790": ["미래에셋벤처투자"], "347700": ["스피어"], "006800": ["미래에셋증권"], "005930": ["삼성전자"], "373220": ["LG에너지솔루션"]},
     "테슬라-스페이스X-2026-초안.md": {"TSLA": ["테슬라"], "SPCX": ["스페이스X"], "T": ["AT&T"], "TMUS": ["T모바일"], "VZ": ["버라이즌"], "GOOGL": ["알파벳"], "006800": ["미래에셋증권"],
                               "006400": ["삼성SDI"], "373220": ["LG에너지솔루션"], "005930": ["삼성전자"]},
 }
@@ -336,7 +350,7 @@ def main():
         title, body = RC.render(md, {}, "#")
         # 칼럼은 소제목 앞 아이콘을 쓰지 않는다 — 렌더러가 아이콘 없는 소제목에 붙이는 기본 아이콘(📖)을 뺀다
         body = re.sub(r'<span aria-hidden="true"[^>]*>📖</span>', "", body)
-        body = dk.link_names(column_polish(h2_icons(put_folds(put_charts(body, os.path.basename(f)))), slots), LINKS.get(os.path.basename(f), {}))
+        body = soft_links(dk.link_names(column_polish(h2_icons(put_folds(put_charts(body, os.path.basename(f)))), slots), LINKS.get(os.path.basename(f), {})))
         # 결론 말풍선([대결]) 이름 앞 점 빼기 — 강좌에서는 아래 그래프 막대 색을 잇는 표시지만 칼럼 결론에는 이어지는 그래프가 없다 (2026-12-05)
         body = re.sub(r'<span style="flex:none;width:10px;height:10px;border-radius:5px;background:[^"]*;"></span>', "", body)
         body = re.sub(r'<div aria-hidden="true" style="grid-column:2;grid-row:1 / 5;[^"]*">VS</div>', "", body)   # 가운데 VS 빼기 (2026-12-05)   # 본문 채점 카드 없음 — 판정은 기록에만 (2026-12-05)
