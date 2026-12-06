@@ -64,44 +64,69 @@ AM_SAFETY = (8, 40)   # 아침 편 1차가 그대로 나가는 시각(시황 Wor
 
 
 def material_from_column(key, col_json=None, briefing_json=None, strict=False):
-    """수집기 글 + 묶음 → (상태, 재료 글). 상태 = ready 아니면 그 값(내지 않음).
+    """수집기 글 + 묶음 → (상태, 재료 글, 묶음). 상태 = ready 아니면 그 값(내지 않음).
     strict(정시 실행) = 시황이 실제로 낼 판만: 저녁 편은 16:30 KST 뒤 저장된 글, 아침 편 1차는 08:40 안전망 뒤에만 —
     시황 워크플로가 1차를 거르고 `성공`으로 끝나도 일지가 덜 된 글로 먼저 쓰지 않게(그 편은 `이른 글`로 남고 다음 부름에 씀)."""
     import publish_commentary as PC
     from story_render import render
     col = json.load(open(col_json, encoding="utf-8")) if col_json else PC.read_column(key)
     if not col:
-        return "없음", None
+        return "없음", None, None
     col = PC.FN.clean_obj(col)
     status = col.get("status") or ("ready" if col_json else "")
     if status != "ready":
-        return status or "없음", None
+        return status or "없음", None, None
     if strict:
         day, slot = key[:10], key[11:]
         now = dt.datetime.now(KST)
         if slot == "am" and str(col.get("round")) == "1" and now < dt.datetime.fromisoformat(day).replace(hour=AM_SAFETY[0], minute=AM_SAFETY[1], tzinfo=KST):
-            return "이른 글(아침 1차)", None
+            return "이른 글(아침 1차)", None, None
         w = col.get("createdAt")
         if isinstance(w, dt.datetime) and w.tzinfo is None:
             w = w.replace(tzinfo=dt.timezone.utc)
         if slot == "pm" and (not isinstance(w, dt.datetime) or w < dt.datetime.fromisoformat(day).replace(hour=PC.PM_MIN_WRITTEN[0], minute=PC.PM_MIN_WRITTEN[1], tzinfo=KST)):
-            return "이른 글(저녁 마감 전)", None
+            return "이른 글(저녁 마감 전)", None, None
     briefing = json.load(open(briefing_json, encoding="utf-8")) if briefing_json else PC._get_json(f"{PC.RAW}/briefing/{key}.json")
     title, html, _ = render(col, briefing)
-    return "ready", title + "\n" + page_text(html)   # 첫 줄 = 글 제목(`12.04 증시 시황 : 머리 제목`) — 시험 재료와 같은 꼴, 재료의 머리 제목이 여기서 나옴
+    return "ready", title + "\n" + page_text(html), briefing   # 첫 줄 = 글 제목(`12.04 증시 시황 : 머리 제목`) — 시험 재료와 같은 꼴, 재료의 머리 제목이 여기서 나옴
 
 
 # ── ② 코드 값 ───────────────────────────────────────────
 
-def bars(mkt, period="2y"):
-    """지수 일봉 → pick_scene.load 와 같은 칸(ret · prev · up_run · down_run · hi250 · rng · close_pos · open_pos · dipped · popped)."""
+def ohlc(mkt, period="2y"):
+    """야후 지수 일봉(시가 · 고가 · 저가 · 종가)."""
     import pandas as pd
     import yfinance as yf
     df = yf.Ticker(INDEX[mkt]).history(period=period, interval="1d", auto_adjust=False)
     df = df.rename(columns=str.lower)[["open", "high", "low", "close"]].dropna()
     df.index = pd.to_datetime(df.index).tz_localize(None).normalize()
     df = df[~df.index.duplicated(keep="last")].sort_index()
-    df = df[df.close > 0]
+    return df[df.close > 0]
+
+
+BRIEF_INDEX = {"us": "S&P 500", "kr": "코스피"}
+
+
+def with_briefing(raw, briefing, mkt):
+    """야후에 그 장 일봉이 아직 없으면(12-06: 12.05 한국 · 미국 둘 다 이틀 뒤에도 없음) 시황 묶음의 종가로 한 줄 메움.
+    고가 · 저가는 없어 종가로 둠 → 장중 반전(R3 · R4) · 장중 고지는 그날 못 고름. 메웠으면 (표, True)."""
+    import pandas as pd
+    td = (briefing or {}).get("trade_date")
+    row = next((x for x in ((briefing or {}).get("close") or {}).get("indices") or [] if x.get("name") == BRIEF_INDEX[mkt]), None)
+    if not td or not row or row.get("close") is None or pd.Timestamp(td) in raw.index or pd.Timestamp(td) <= raw.index[-1]:
+        return raw, False
+    c = float(row["close"])
+    add = pd.DataFrame({"open": [c], "high": [c], "low": [c], "close": [c]}, index=[pd.Timestamp(td)])
+    return pd.concat([raw, add]), True
+
+
+def bars(mkt, period="2y"):
+    return derive(ohlc(mkt, period))
+
+
+def derive(df):
+    """지수 일봉 → pick_scene.load 와 같은 칸(ret · prev · up_run · down_run · hi250 · rng · close_pos · open_pos · dipped · popped)."""
+    df = df.copy()
     df["ret"] = df.close.pct_change() * 100
     df["prev"] = df.ret.shift(1)
     sign = (df.ret > 0).astype(int)
@@ -430,18 +455,22 @@ def run_keys(keys, state_dir, col_dir=None, src_text=None, dry=False, strict=Fal
             print(f"{key} 이미 씀 — 건너뜀")
             continue
         mkt = "us" if key.endswith("-am") else "kr"
+        briefing = None
         if src_text:
             status, text = "ready", open(src_text, encoding="utf-8").read()
         else:
             cj = os.path.join(col_dir, f"{key}.column.json") if col_dir else None
             bj = os.path.join(col_dir, f"{key}.briefing.json") if col_dir else None
-            status, text = material_from_column(key, cj if cj and os.path.exists(cj) else None, bj if bj and os.path.exists(bj) else None, strict=strict)
+            status, text, briefing = material_from_column(key, cj if cj and os.path.exists(cj) else None, bj if bj and os.path.exists(bj) else None, strict=strict)
         if status != "ready":
             print(f"{key} 수집기 글 {status} — 쓰지 않음(시황도 안 나간 편)")
             continue
         if mkt not in dfs:
-            dfs[mkt] = bars(mkt)
-        e = one_edition(key, text, dfs[mkt], st, dry=dry)
+            dfs[mkt] = ohlc(mkt)
+        raw, filled = with_briefing(dfs[mkt], briefing, mkt)
+        e = one_edition(key, text, derive(raw), st, dry=dry)
+        if filled:
+            e["bars_note"] = "야후 일봉 없음 → 시황 묶음 종가로 메움(고가 · 저가 없음)"
         e["at"] = dt.datetime.now(KST).isoformat(timespec="seconds")
         print(f"{key} → {e['status']} · 장면 {e.get('scene')} · {e.get('streak')} · 고지 {e.get('hill') or '없음'} · 카드 {e.get('cands', {}).get('slots')}"
               + (f" · 쓰기 {e.get('writes')} · 걸림 {len(e.get('fails') or [])}" if not dry else ""), flush=True)
