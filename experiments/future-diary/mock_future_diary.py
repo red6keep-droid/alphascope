@@ -27,9 +27,10 @@ OUT = os.path.join(BASE, "output")
 _table = RC.table
 RC.table = lambda lines, links, top=30, title="", intro=False: _table(lines, links, top, title, True)
 NAMES = {"산타-랠리-2026-초안.md": "mock_future_santa.html", "양자-컴퓨터-2026-초안.md": "mock_future_quantum.html",
-         "테슬라-스페이스X-2026-초안.md": "mock_future_tesla_spacex.html"}
+         "테슬라-스페이스X-2026-초안.md": "mock_future_tesla_spacex.html",
+         "테슬라-스페이스X-시장-2026-초안.md": "mock_future_tesla_spacex_market.html"}
 # 시안 이름표(목업에만) — 확정 전 글
-VARIANT = {"테슬라-스페이스X-2026-초안.md": "연재 1편 · 짧은 본문 + 접기"}
+VARIANT = {"테슬라-스페이스X-2026-초안.md": "연재 1편 · 주주의 계산", "테슬라-스페이스X-시장-2026-초안.md": "연재 2편 · 시장의 계산"}
 
 
 # 소제목 앞 아이콘 = 기본형(회색 면 원 · 진회색 선 그림, dk.soft_icon — 가이드라인 8절). 모든 소제목에 하나씩.
@@ -54,6 +55,11 @@ H2_ICON = {
     "암호를 바꾸는 회사가 득을 보고 비트코인 회사가 잃는다": ("scale", 30),
     # 3편 테슬라 · 스페이스X 합병
     "웃돈을 받는 쪽은 테슬라 주주다": ("gift", 30),
+    # 4편 테슬라 · 스페이스X 합병 — 시장
+    "합치면 미국에서 3번째로 큰 회사가 된다": ("building", 30),
+    "지수 펀드를 가진 사람은 스페이스X를 갖게 된다": ("pie", 30),
+    "경쟁사 주가는 합병보다 자기 사정으로 움직였다": ("bars", 30),
+    "한국에서는 스페이스X와 이어진 종목 6개 가운데 4개가 상승했다": ("trend", 30),
     "테슬라는 자동차로 벌고 이익은 줄었다": ("t_car", 30),
     "스페이스X는 스타링크로 벌어 AI에 쓴다": ("pie", 30),
     "합치면 스페이스X의 돈 걱정이 줄어든다": ("building", 30),
@@ -69,6 +75,7 @@ H2_ICON = {
 }
 RC.CHARS.setdefault("상승이-양자", "column_quantum")
 RC.CHARS.setdefault("하락이-양자", "column_quantum_no")
+RC.CHARS.setdefault("하락이-합병", "column_quantum_coin")   # 4편 — 새 그림 받기 전 자리
 RC.CHARS.setdefault("상승이-합병", "column_selfdrive")   # 3편 — 새 그림 받기 전 자리(상승이 + 자율주행차)   # 그림 자산 대장 `칼럼 홈 카드 컷`
 
 
@@ -78,7 +85,8 @@ sys.path.insert(0, os.path.join(BASE, "..", "daily-report"))
 import cards as C  # noqa: E402
 
 CHART_JSON = {"산타-랠리-2026-초안.md": "산타-랠리-2026-그래프.json", "양자-컴퓨터-2026-초안.md": "양자-컴퓨터-2026-그래프.json",
-              "테슬라-스페이스X-2026-초안.md": "테슬라-스페이스X-2026-그래프.json"}
+              "테슬라-스페이스X-2026-초안.md": "테슬라-스페이스X-2026-그래프.json",
+              "테슬라-스페이스X-시장-2026-초안.md": "테슬라-스페이스X-2026-그래프.json"}
 pct1 = lambda v: f"{v:+.1f}%".replace("-", "−")   # noqa: E731
 
 
@@ -196,6 +204,13 @@ def tesla_charts(d):
         "spcx_op": C.chart_card("스페이스X 분기 영업이익 (억 달러)", [(q, [v]) for q, v in d["spcx_op"]], [C.sign_bg], [C.sign_fg], [], fmt=lambda v: f"{v:+.1f}".replace("-", "−")),
         "capex": grp("올해 분기 설비투자 (억 달러)", d["capex"], ["테슬라", "스페이스X"]),
         "mix": C.chart_card("테슬라와 스페이스X의 3분기 매출을 더했을 때 사업별 비중 (%)", [(n, [v]) for n, v in d["mix"]], [C.amber], [C.note_fg], [], fmt=lambda v: f"{v:.0f}%"),
+        # 4편 — 합친 값의 미국 시가총액 순위 · 묶음 여섯(비교 대상 = S&P 500) · 한국 관련 종목(비교 대상 = 코스닥). 막대 6개까지 = 넘겨 보기 없이 한 화면
+        "caps": C.chart_card("미국 시가총액 순위 (12월 4일 종가, 조 달러)", [(n.replace("마이크로소프트", "마이크로\n소프트"), [v]) for n, v in d.get("caps", []) if n not in ("테슬라", "스페이스X")],
+                             [lambda v, _n=None: dk.CHART_MAIN], [C.note_fg], [], fmt=lambda v: f"{v:.2f}"),
+        "kr": C.chart_card("10월 20일 종가 이후 등락 (%) · 비교 대상 : 코스닥",
+                           [(n.replace("미래에셋벤처투자", "미래에셋\n벤처투자").replace("인텔리안테크", "인텔리안\n테크").replace("에이치브이엠", "에이치\n브이엠").replace("미래에셋증권", "미래에셋\n증권"), [d["kr"][n][0]])
+                            for n in ("쎄트렉아이", "미래에셋벤처투자", "인텔리안테크", "스피어", "에이치브이엠", "코스닥")], [C.sign_bg], [C.sign_fg], [], fmt=pct1),
+        "baskets": C.chart_card("10월 20일 종가 이후 등락 (%) · 비교 대상 : S&P 500 " + pct1(d["one"]["^GSPC"]), [(n, [v]) for n, v in d["peers"][3:]], [C.sign_bg], [C.sign_fg], [], fmt=pct1),
         # 비교 대상 = S&P 500
         "peers": C.chart_card("10월 20일 종가 이후 등락 (%)", [(n, [v]) for n, v in d["peers"]], [C.sign_bg], [C.sign_fg], [], fmt=pct1),
         # 비교 대상 = S&P 500
@@ -222,7 +237,7 @@ def put_charts(body, fname):
 import re as _re0
 _svg = _re0.search(r"<svg class='logo-full'.*?</svg>", open(os.path.join(BASE, "..", "..", "index.html"), encoding="utf-8").read(), _re0.S)
 LOGO_TPL = f"<template data-nf-logo>{_svg.group(0)}</template>" if _svg else ""
-# 목업 전용 — 머리 줄 글자 `칼럼` 을 Newfact 로고 + 작은 글씨 `칼럼` 으로(테마에는 확정 뒤 같은 동작을 넣는다: [data-head-logo])
+# 목업 전용 — 테마의 data-head-logo 동작과 같은 것(목업에는 테마 스크립트가 없다): 머리 줄 = Newfact 로고 | 작은 글씨 `칼럼`
 HEAD_LOGO_JS = ("<script>(function(){function go(){var b=document.querySelector('[data-head-logo]');if(!b)return;"
                 "var l=document.querySelector('.post-title-label')||document.querySelector('.post-title');var tp=document.querySelector('template[data-nf-logo]');"
                 "var logo=document.querySelector('svg.logo-full')||(tp&&tp.content.querySelector('svg'));if(!l||!logo||l.querySelector('.nf-title-logo'))return;"
@@ -259,6 +274,7 @@ LINKS = {
     "산타-랠리-2026-초안.md": {"005930": ["삼성전자"], "000660": ["SK하이닉스"], "MU": ["마이크론"]},
     "양자-컴퓨터-2026-초안.md": {"MSTR": ["스트래티지"], "COIN": ["코인베이스"], "PANW": ["팰로앨토 네트웍스"], "FTNT": ["포티넷"],
                             "IONQ": ["아이온큐"], "RGTI": ["리게티 컴퓨팅"], "053800": ["안랩"], "064400": ["LG씨엔에스"]},
+    "테슬라-스페이스X-시장-2026-초안.md": {"TSLA": ["테슬라"], "SPCX": ["스페이스X"], "RKLB": ["로켓랩"], "BE": ["블룸에너지"], "ECHO": ["에코스타"], "UBER": ["우버"], "GOOGL": ["알파벳"], "NVDA": ["엔비디아"], "100790": ["미래에셋벤처투자"], "347700": ["스피어"], "006800": ["미래에셋증권"], "005930": ["삼성전자"], "373220": ["LG에너지솔루션"]},
     "테슬라-스페이스X-2026-초안.md": {"TSLA": ["테슬라"], "SPCX": ["스페이스X"], "T": ["AT&T"], "TMUS": ["T모바일"], "VZ": ["버라이즌"], "GOOGL": ["알파벳"], "006800": ["미래에셋증권"],
                               "006400": ["삼성SDI"], "373220": ["LG에너지솔루션"], "005930": ["삼성전자"]},
 }
@@ -303,7 +319,6 @@ def title_with_art(title, fname):
                    'style="flex:none;width:96px;height:96px;object-fit:contain;">')
     return (f'<div data-course-title="1" style="padding:24px {dk.ALIGN_PX}px 0;margin:0 0 20px;display:flex;align-items:center;gap:12px;">'
             '<div style="flex:1 1 auto;min-width:0;">'
-            f'<div style="font-size:15px;line-height:22px;font-weight:700;color:#0F766E;margin:0 0 6px;">{_h.escape(series)}</div>'
             f'<h1 style="margin:0;font-size:26px;line-height:36px;font-weight:800;color:#111;{KEEP}">{_h.escape(ep or title)}</h1></div>'
             f'{img}</div>')
 
@@ -326,10 +341,12 @@ def main():
         body = re.sub(r'<span style="flex:none;width:10px;height:10px;border-radius:5px;background:[^"]*;"></span>', "", body)
         body = re.sub(r'<div aria-hidden="true" style="grid-column:2;grid-row:1 / 5;[^"]*">VS</div>', "", body)   # 가운데 VS 빼기 (2026-12-05)   # 본문 채점 카드 없음 — 판정은 기록에만 (2026-12-05)
         name = os.path.basename(f)
-        logo_head = name in VARIANT   # 머리 줄 로고 시안 = 3편만(확정 전) — 1 · 2편은 발행된 그대로
-        body = ('<span data-head-label="칼럼"' + (' data-head-logo="칼럼"' if logo_head else '') + ' hidden></span>' + title_with_art(title, name) + body)
+        # 머리 줄 = 로고 | 칼럼(테마가 data-head-logo 를 보고 그린다, 옛 테마에선 글자 `칼럼`)
+        body = '<span data-head-label="칼럼" data-head-logo="칼럼" hidden></span>' + title_with_art(title, name) + body
+        if not PUBLISH:
+            body = LOGO_TPL + body   # 목업엔 머리 줄 로고가 없어 본문 template 로
         if name in VARIANT and not PUBLISH:
-            body = (LOGO_TPL + f'<div style="margin:12px {dk.ALIGN_PX}px 0;padding:6px 10px;border-radius:8px;background:#FEF3C7;color:#92400E;font-size:13px;line-height:19px;font-weight:700;">시안 — {VARIANT[name]}</div>' + body)
+            body = (f'<div style="margin:12px {dk.ALIGN_PX}px 0;padding:6px 10px;border-radius:8px;background:#FEF3C7;color:#92400E;font-size:13px;line-height:19px;font-weight:700;">시안 — {VARIANT[name]}</div>' + body)
         if PUBLISH:
             assert "data:image" not in body, "목업 그림(data URI)이 남았다"
             out = os.path.join(OUT, "publish_" + os.path.splitext(os.path.basename(f))[0] + ".html")
