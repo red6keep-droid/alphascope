@@ -8,6 +8,7 @@
 - 결과 = output/mock_future_*.html (커밋하지 않음 — 발행 전 글). AI 0.
 """
 import glob
+import json
 import re
 import os
 import sys
@@ -29,6 +30,27 @@ RC.table = lambda lines, links, top=30, title="", intro=False: _table(lines, lin
 NAMES = {"산타-랠리-2026-초안.md": "mock_future_santa.html", "양자-컴퓨터-2026-초안.md": "mock_future_quantum.html",
          "테슬라-스페이스X-2026-초안.md": "mock_future_tesla_spacex.html",
          "테슬라-스페이스X-시장-2026-초안.md": "mock_future_tesla_spacex_market.html"}
+# 연재 잇기 — 초안 `## 다음 편` · `## 앞 편` 구획(편 제목 한 줄) → 강좌의 회색 다음 편 카드. 주소 = 목업은 그 편 목업, 발행용은 published.json 주소.
+# 상대 편이 아직 발행 전이면 구획을 통째로 뺀다(준비 중 카드를 띄우지 않음)
+SERIES = {"테슬라-스페이스X-2026-초안.md": {"다음 편": "테슬라-스페이스X-시장-2026-초안.md"},
+          "테슬라-스페이스X-시장-2026-초안.md": {"앞 편": "테슬라-스페이스X-2026-초안.md"}}
+
+
+def series_links(name, md):
+    """→ (md, next_href, prev_href). 갈 곳이 없는 구획은 md 에서 뺀다."""
+    pj = os.path.join(BASE, "published.json")
+    done = json.load(open(pj, encoding="utf-8")) if os.path.exists(pj) else {}
+    href = {}
+    for label in ("다음 편", "앞 편"):
+        to = SERIES.get(name, {}).get(label)
+        h = (done.get(to, {}).get("url") if PUBLISH else NAMES.get(to)) if to else None
+        if h:
+            href[label] = h
+        else:
+            md = re.sub(rf"^## {label}\n.*?(?=^## |\Z)", "", md, flags=re.S | re.M)
+    return md, href.get("다음 편", "#"), href.get("앞 편", "#")
+
+
 # 시안 이름표(목업에만) — 확정 전 글
 VARIANT = {"테슬라-스페이스X-2026-초안.md": "연재 1편 · 주주의 계산", "테슬라-스페이스X-시장-2026-초안.md": "연재 2편 · 시장의 계산"}
 
@@ -349,8 +371,9 @@ def main():
         sys.exit(f"초안이 없다: {DOCS} (alphascope-docs 를 pull 했는지)")
     for f in files:
         RC.CUR_FILE = os.path.basename(f)
-        md, slots = solo_verdict(open(f, encoding="utf-8").read())
-        title, body = RC.render(md, {}, "#")
+        md, nxt, prv = series_links(os.path.basename(f), open(f, encoding="utf-8").read())
+        md, slots = solo_verdict(md)
+        title, body = RC.render(md, {}, nxt, prev_href=prv)
         # 칼럼은 소제목 앞 아이콘을 쓰지 않는다 — 렌더러가 아이콘 없는 소제목에 붙이는 기본 아이콘(📖)을 뺀다
         body = re.sub(r'<span aria-hidden="true"[^>]*>📖</span>', "", body)
         body = soft_links(dk.link_names(column_polish(h2_icons(put_folds(put_charts(body, os.path.basename(f)))), slots), LINKS.get(os.path.basename(f), {})))
