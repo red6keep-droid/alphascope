@@ -244,6 +244,20 @@ def cards_for(key, cv, day, mkt, n, usage):
     return c, rec, back, files
 
 
+# ── 숫자 지우기: 날짜 말은 낱말만 ───────────────────────────
+_strip3 = D3.strip_numbers
+DATE_WORD = re.compile(r"\d{1,2}월(?:\s*\d{1,2}일)?\s*(?:\([월화수목금토일]\)\s*)?|\d{1,2}일\s*(?:\([월화수목금토일]\)\s*)?")
+
+
+def strip_numbers(text, ok, streak):
+    """시험 숫자 지우기는 숫자가 든 문장을 통째로 지움 → `예상 깬 11월 고용 감소가 …` 처럼 날짜만 든 문장이 사라져
+    앞 편 물음(고용)을 받은 첫 문장이 없어짐(8차 lite 미국 12.05 두 번 · 12-06 백테스트). 날짜 말(`11월` · `4일`)은 그 낱말만 빼고 문장은 남긴다."""
+    return _strip3(DATE_WORD.sub("", text), ok, streak)
+
+
+D3.strip_numbers = strip_numbers
+
+
 # ── ④ 상태 ──────────────────────────────────────────────
 
 def load_state(d):
@@ -308,7 +322,7 @@ def assemble_out(key, raw, fails):
         cuts.append((i, c))
     if q:
         cuts[-1][1]["text"] = (cuts[-1][1]["text"] + " " + q).strip()
-    v = dict(v, cuts=[c for _, c in cuts])
+    v = dict(v, cuts=[c for _, c in cuts], say={})   # 한마디는 뺀 칸 장면을 가리킬 수 있어 뺌(12-02 아침: 치킨 칸을 뺐는데 한마디 `치킨의 고소함`)
     info = dict(info, kept=keep)
     return "cut", v, info, drop
 
