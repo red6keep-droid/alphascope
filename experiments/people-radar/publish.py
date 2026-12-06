@@ -1,4 +1,4 @@
-"""인물 발언 레이더 글 게시 (trump-trend/publish.py 와 같은 방식 — daily-report 의 publish_blogger 를 쓴다).
+"""인물 발언 레이더 글 게시 (daily-report 의 publish_blogger 를 쓴다).
 
 신호 0개면 게시하지 않는다 (기획 5절). 같은 날 글이 있으면 본문 · 제목 갱신.
 실제 게시는 --publish 로만. 첫 게시 · 트럼프 리포트 대체 · 워크플로 연결은 사용자 확인 뒤 (기획 6절 진행).
@@ -59,11 +59,7 @@ def publish(output_dir=None, do_publish=False):
     if not do_publish:
         print(f"[publish dry-run] 제목: {title} · 본문 {len(body):,}자 · 라벨 {labels()}")
         return None
-    sys.path.append(os.path.abspath(os.path.join(config.BASE_DIR, "..", "trump-trend")))
-    from importlib import util
-    spec = util.spec_from_file_location("trump_publish", os.path.join(config.BASE_DIR, "..", "trump-trend", "publish.py"))
-    tp = util.module_from_spec(spec)
-    spec.loader.exec_module(tp)   # find_post_id · update_post 를 그대로 쓴다
+    tp = publish_blogger   # _api · update_post
     existing = find_same_day(tp, day)   # 제목(날짜 없음)으로 찾지 않는다
     if existing:
         url = tp.update_post(existing["id"], title, publish_blogger.with_related(body, labels(), match_titles(day)), labels())

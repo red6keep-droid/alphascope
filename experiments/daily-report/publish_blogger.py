@@ -184,3 +184,19 @@ def publish(title, content, labels=None, blog_url=None, dry_run=False, slug_titl
             r.raise_for_status()
     print(f"[게시 완료] {post_url}")
     return post_url
+
+
+def _api(blog_url=None):
+    """(requests, 글 API 바탕 주소, 인증 헤더) — 같은 날 글 찾기 · 고쳐 쓰기에 쓴다."""
+    blog_url = blog_url or os.environ.get("BLOG_URL", DEFAULT_BLOG_URL)
+    creds = _credentials()
+    blog_id = _blog_id(creds, blog_url)
+    return requests, f"{BLOGGER_API}/blogs/{blog_id}", {"Authorization": f"Bearer {creds.token}", "Content-Type": "application/json"}
+
+
+def update_post(post_id, title, content, labels):
+    """이미 있는 글의 제목 · 본문 · 라벨을 고쳐 쓴다."""
+    _, base, headers = _api()
+    r = requests.put(f"{base}/posts/{post_id}", headers=headers, json={"kind": "blogger#post", "id": post_id, "title": title, "content": content, "labels": labels}, timeout=60)
+    r.raise_for_status()
+    return r.json().get("url")

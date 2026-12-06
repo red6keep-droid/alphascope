@@ -2885,44 +2885,6 @@ function newsStrip(box, track, dotBox) {
     return li;
   }
 
-  /* 엔비디아 가격 — NVDA 한 줄 + 시가 갭 · 일중 변동폭 · 거래량 한 줄 + 과열(과열 지표 카드가 있으면 그것, 없으면 RSI) */
-  function nvdaLines(sec) {
-    var all = [];   /* 카드의 줄(이름 왼쪽 · 값 오른쪽 한 줄) 단위로 읽는다 — 글자 단위로 읽으면 이름과 값이 따로 나뉜다 */
-    (sec['(가격)'] || []).forEach(function (n) {
-      if (!n.querySelectorAll) return;
-      [].slice.call(n.querySelectorAll('span, div')).forEach(function (r) {
-        if (!/justify-content:\s*space-between/.test(r.getAttribute('style') || '')) return;
-        var t = String(r.textContent || '').replace(/\s+/g, ' ').trim(); if (t) all.push(t);
-      });
-    });
-    function pick(re) { for (var i = 0; i < all.length; i++) if (re.test(all[i])) return all[i]; return ''; }
-    function strip(t) { return t.replace(/\s*\([^)]*\)/g, '').replace(/\s안내\s/g, ' ').replace(/\s+/g, ' ').trim(); }
-    var price = pick(/^NVDA\b/);
-    var mid = [pick(/^시가 갭/), pick(/^일중 변동폭/), pick(/^거래량/)].filter(Boolean).map(strip).join(' · ');
-    var heat = pick(/^과열 지표/), rsi = pick(/^RSI/);
-    var last = heat ? strip(heat) : (rsi ? 'RSI ' + rsi.split(' ').pop() + ' · 과열 기준 70' : '');
-    return [price, mid, last].filter(Boolean);
-  }
-
-  /* 홈 엔비디아 카드 줄 — 본문 카드의 줄(왼쪽 이름 · 오른쪽 값)을 그대로 읽어 정보명 · 값으로 */
-  function nvdaRows(sec) {
-    var kv = {};
-    (sec['(가격)'] || []).forEach(function (n) {
-      if (!n.querySelectorAll) return;
-      [].slice.call(n.querySelectorAll('span, div')).forEach(function (r) {
-        if (!/justify-content:\s*space-between/.test(r.getAttribute('style') || '') || r.children.length < 2) return;
-        /* 툴팁 아이콘(svg 안 "?" 글자) · data-tip 은 글자에서 뺀다. 칸이 셋이면(이름 · 값 · 아래 한 줄 — 2026-10-17 엔비디아 가격 줄의 평소 범위 줄)
-           값은 둘째 칸 — 마지막 칸을 값으로 읽어 가격 대신 "?평소 범위 안 …" 이 나오던 것 */
-        function txt(x) { var c = x.cloneNode(true); [].slice.call(c.querySelectorAll('svg, [data-tip]')).forEach(function (t) { t.parentNode.removeChild(t); }); return String(c.textContent || '').replace(/\s+/g, ' ').trim(); }
-        var name = txt(r.children[0]);
-        var val = txt(r.children[r.children.length > 2 ? 1 : r.children.length - 1]);
-        if (name && val && !(name in kv)) kv[name.replace(/\s*\(.*$/, '')] = val;
-      });
-    });
-    /* 가격 줄 + 네 정보(거래량 · 변동폭 · 20일 평균 · RSI 14). 시가 갭은 홈에서 뺐다 */
-    var rows = [['가격', kv['NVDA']], ['SPY 대비', kv['SPY 대비']], ['거래량', kv['거래량']], ['변동폭', kv['일중 변동폭']], ['20일 평균', kv['20일 평균']], ['RSI 14', kv['RSI 14'] || kv['단기 과열 온도']]];   /* 2026-10-16 리포트는 '단기 과열 온도 (RSI 14 …)' 로 바뀜 — 홈 이름은 그대로 */
-    return rows.filter(function (r) { return r[1]; });
-  }
   /* 홈 인물 발언 카드 — 레이더 글 '발언' 구획(people-radar render_html.sec_people)을 읽는다.
      구조: 인물 소제목(data-sub, "이름 (직함)") 뒤에 발언 목록(li — 첫 칸 = 헤드라인, 라벨 줄에 `강도 N`). 인물마다 첫 발언(가장 강한 것) 하나씩 4명까지 */
   function radarRows(sec) {
@@ -3079,7 +3041,7 @@ function newsStrip(box, track, dotBox) {
      gh-pages cards/<파일>.json — 글 게시 직후 experiments/daily-report/home_card.py 가 카드가 쓰는 구획만 써 둔다(2~5KB).
      전에는 방문자마다 라벨 피드 + 글 페이지 HTML(각 600KB)을 받아 몇 줄만 썼다(홈 1회 = Blogger 요청 8건 · 약 2MB).
      JSON 이 없거나(404) 깨졌거나 생성 4일 넘게 오래됐으면(푸시 실패 뒤 옛 파일) 전처럼 피드로 — 피드 경로는 예비로 남긴다.
-     구획 HTML 은 DOMParser 로 다시 요소 배열로 만들어 reportSections 결과와 같은 모양 → linesOf · trumpRows · radarRows · fillPicks 는 그대로 */
+     구획 HTML 은 DOMParser 로 다시 요소 배열로 만들어 reportSections 결과와 같은 모양 → linesOf · radarRows · fillPicks 는 그대로 */
   var CARD_MAX_AGE = 4 * 86400000;
   function cardJson(card) {
     if (!card.file) return Promise.reject(new Error('no file'));
@@ -3184,13 +3146,6 @@ function newsStrip(box, track, dotBox) {
      목록 화면의 글들을 피드로 한 번에 받아, 홈 카드와 같은 함수로 글마다 2줄을 뽑아 바꿔 단다. 못 받으면 원래 요약을 2줄로 자른 채 둔다(테마 CSS).
      피드가 "짧게"(2026-11-04 H29)면 content 가 없어 늘 원래 요약 — 목록 글마다 페이지를 받는 것은 무거워 하지 않는다. */
   function summaryLines(labels, sec) {
-    if (labels.indexOf('엔비디아') >= 0) {
-      var out = [];
-      nvdaRows(sec).forEach(function (r) { if (r[0] === '가격') out.push('NVDA ' + r[1]); });
-      var issue = linesOf(sec['중요 이슈'] || [])[0];
-      if (issue) out.push(issue);
-      return out;
-    }
     /* 홈 카드의 구획(훅)마다 첫 줄 — 데일리는 요약 · 핵심 인사이트, 트럼프는 발언 · 내일 볼 것 */
     var card = CARDS.filter(function (c) { return labels.indexOf(c.label) >= 0; })[0] || CARDS[0];
     var picked = Object.keys(card.map).map(function (hook) {
@@ -4547,7 +4502,7 @@ function newsStrip(box, track, dotBox) {
 
 /* ============================================================ 리포트 탭 (글 보기)
    디자인-가이드라인 11절. 렌더러가 h2 에 단 data-tab 을 읽어 탭을 만든다 —
-   세 리포트 공통(엔비디아·데일리·트럼프). data-tab 이 하나도 없는 옛 엔비디아 글은 고정 그룹(groups)으로, 그 밖의 옛 글은 세로 그대로.
+   data-tab 이 하나도 없는 옛 글은 세로 그대로.
    머리(data-cards 또는 data-lead 부터 첫 h2 전까지)는 첫 탭으로. 탭 이름과 같은 구획 제목은 숨기고 제목 옆 요약은 안내 줄로.
    패널 안에 소제목(data-sub)이 셋 이상이면 서브탭. 선택 탭은 URL 해시 #tab-n 에 남긴다. */
 (function () {
@@ -4583,15 +4538,6 @@ function newsStrip(box, track, dotBox) {
       if (!g) { g = { name: name, secs: [] }; groups.push(g); }
       g.secs.push(s);
     });
-  } else if (root.querySelector('[data-cards]') && !root.querySelector('[data-lead]') && h2s.length >= 4) {
-    /* 옛 엔비디아 글 (data-tab 이전) */
-    var legacy = [
-      { name: '오늘',     match: ['중요 이슈', '목표가', '기술', '뉴스', '오늘 한 줄', '오늘 바뀐 것', '오늘의 해석'] },
-      { name: '일정',     match: ['캘린더', '일정', '예정', '진행 중 사안'] },   /* 탭 이름 캘린더 → 일정 */
-      { name: '기술지표', match: ['기술지표', '상태판'] },
-      { name: '재무',     match: ['재무', '보유 논리 점검표'] }
-    ];
-    legacy.forEach(function (l) { groups.push({ name: l.name, secs: secs.filter(function (s) { return l.match.indexOf(s.key) >= 0; }) }); });
   } else {
     return;
   }

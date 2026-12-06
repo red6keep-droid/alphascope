@@ -37,7 +37,7 @@ import publish_blogger
 import report_title
 
 EXPERIMENTS = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-SERIES_DIRS = {"trump": "trump-trend", "nvda": "nvda-report"}
+SERIES_DIRS = {"nvda": "nvda-report"}
 
 
 def _set_output(already_published):
@@ -75,7 +75,7 @@ def _find_people():
     people_dir = os.path.join(EXPERIMENTS, "people-radar")
     sys.path.insert(0, people_dir)   # publish.py 가 같은 폴더의 config · render_html 을 import 한다
     pp = _load("people_publish", os.path.join(people_dir, "publish.py"))
-    tp = _load("trump_publish", os.path.join(EXPERIMENTS, "trump-trend", "publish.py"))
+    tp = publish_blogger   # _api
     day = pp.render_html.today_kst()
     print(f"확인할 주소 날짜: {day}")
     hit = pp.find_same_day(tp, day)

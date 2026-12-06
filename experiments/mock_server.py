@@ -55,7 +55,6 @@ LABELS = {
     "stock-radar": "미국 종목",
     "nvda-report": "엔비디아 리포트",
     "daily-report": "데일리 리포트",
-    "trump-trend": "트럼프 트렌드",
     "people-radar": "주요 인물 발언",
     "theme-monitor": "테마",
     "media-daily": "미디어 데일리",

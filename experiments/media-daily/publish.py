@@ -1,4 +1,4 @@
-"""미디어 데일리 게시 (people-radar/publish.py 와 같은 방식 — daily-report 의 publish_blogger · trump-trend 의 update_post).
+"""미디어 데일리 게시 (people-radar/publish.py 와 같은 방식 — daily-report 의 publish_blogger).
 
 같은 날 글이 있으면(2차 10:15) 본문 갱신, 없으면(1차 08:00) 새 글. 재료가 MIN_ITEMS 미만이면 게시하지 않는다.
 주소는 slug_title "media daily YYYY-MM-DD" 로 고정 → 같은 날 글 찾기는 주소의 날짜로.
@@ -57,10 +57,7 @@ def publish(output_dir=None, do_publish=False):
     if not do_publish:
         print(f"[publish dry-run] 제목: {title} · 본문 {len(body):,}자 · 라벨 {labels()}")
         return None
-    from importlib import util
-    spec = util.spec_from_file_location("trump_publish", os.path.join(config.BASE_DIR, "..", "trump-trend", "publish.py"))
-    tp = util.module_from_spec(spec)
-    spec.loader.exec_module(tp)   # _api · update_post 를 그대로 쓴다
+    tp = publish_blogger   # _api · update_post
     existing = find_same_day(tp, day)
     if existing:
         url = tp.update_post(existing["id"], title, publish_blogger.with_related(body, labels(), [title]), labels())

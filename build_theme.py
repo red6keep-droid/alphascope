@@ -814,21 +814,17 @@ __DASHBOARD__
                     <b:include data='post' name='post'/>
                   </article>
                   <p class='post-nav'>
-                    <b:comment>목록 버튼은 글의 연재(라벨)로 간다 — 트럼프 트렌드 글이면 그 라벨 목록, 고정 페이지는 홈으로(종목 상세는 테마 JS 가 온 곳 따라 목록으로 · 홈으로, 2026-10-29 P94), 아니면 데일리 리포트 목록.
+                    <b:comment>목록 버튼은 글의 연재(라벨)로 간다 — 고정 페이지는 홈으로(종목 상세는 테마 JS 가 온 곳 따라 목록으로 · 홈으로, 2026-10-29 P94), 아니면 데일리 리포트 목록.
                       오른쪽 끝 TOP 은 맨 위로. 이전 글 · 다음 글은 같은 날 삭제.</b:comment>
-                    <b:if cond='data:post.labels any (l =&gt; l.name == &quot;__TRUMP_LABEL__&quot;)'>
-                      <a class='post-nav-list' href='/__TRUMP_LIST_PATH__'>목록</a>
-                    <b:elseif cond='data:post.labels any (l =&gt; l.name == &quot;__NVDA_LABEL__&quot;)'/>
-                      <a class='post-nav-list' href='/__NVDA_LIST_PATH__'>목록</a>
-                    <b:elseif cond='data:post.labels any (l =&gt; l.name == &quot;__KR_REPORT_LABEL__&quot;)'/>
+                    <b:if cond='data:post.labels any (l =&gt; l.name == &quot;__KR_REPORT_LABEL__&quot;)'>
                       <a class='post-nav-list' href='/__KR_REPORT_LIST_PATH__'>목록</a>
                     <b:elseif cond='data:post.labels any (l =&gt; l.name == &quot;__PEOPLE_LABEL__&quot;)'/>
                       <a class='post-nav-list' href='/__PEOPLE_LIST_PATH__'>목록</a>
                     <b:elseif cond='data:post.labels any (l =&gt; l.name == &quot;주식 공부&quot;)'/>
                       <b:comment>주식 공부 = 댓글 · TOP 사이 가운데 `주식 공부 목록` 버튼 — 다른 글의 검은 목록 버튼은 숨긴 채</b:comment>
                       <a class='post-nav-list post-nav-study' href='/p/study.html'>주식 제대로 알기 목록</a>
-                    <b:elseif cond='data:view.isPage or data:post.labels any (l =&gt; l.name == &quot;__MEDIA_LABEL__&quot;)'/>
-                      <b:comment>인물 발언 = 인물 발언 목록 · 미디어 데일리(방송) = 홈으로 — 둘 다 미국 증시 리포트 목록으로 가던 것</b:comment>
+                    <b:elseif cond='data:view.isPage'/>
+                      <b:comment>고정 페이지 = 홈으로</b:comment>
                       <a class='post-nav-list' expr:href='data:blog.homepageUrl'>홈으로</a>
                     <b:else/>
                       <a class='post-nav-list' href='/__LIST_PATH__'>목록</a>
@@ -845,9 +841,7 @@ __DASHBOARD__
               <section class='reports'>
                 <div class='section-head'>
                   <h2 class='section-title'>
-                    <b:if cond='data:view.isLabelSearch and data:view.search.label == &quot;__TRUMP_LABEL__&quot;'>트럼프 SNS 트렌드 목록
-                    <b:elseif cond='data:view.isLabelSearch and data:view.search.label == &quot;__NVDA_LABEL__&quot;'/>엔비디아 리포트 목록
-                    <b:elseif cond='data:view.isLabelSearch and data:view.search.label == &quot;__KR_REPORT_LABEL__&quot;'/>한국 증시 리포트 목록
+                    <b:if cond='data:view.isLabelSearch and data:view.search.label == &quot;__KR_REPORT_LABEL__&quot;'>한국 증시 리포트 목록
                     <b:elseif cond='data:view.isLabelSearch and data:view.search.label == &quot;__PEOPLE_LABEL__&quot;'/>인물 발언 목록
                     <b:elseif cond='data:view.isLabelSearch'/>미국 증시 리포트 목록
                     <b:else/><data:view.title.escaped/></b:if>
