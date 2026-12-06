@@ -13,7 +13,7 @@ from PIL import Image, ImageDraw, ImageFilter
 
 BASE = os.path.dirname(os.path.abspath(__file__))
 SRC = os.path.join(BASE, "cells", "src")
-TEXT_SCALE = 1.117   # 12-06 상승이 왼쪽 15 · 하락이 오른쪽 3 옮긴 만큼(화면 18px) 글자를 키움
+TEXT_SCALE = 1.149   # 12-06 상승이 왼쪽 15 · 하락이 오른쪽 3 → 하락이 오른쪽 5 더, 그만큼(화면 18 + 5px) 글자만 키움 — 글자 왼쪽 · 캐릭터 크기 · 틈은 그대로
 TEXT_X = (526, 1611)   # 첫 판에서 글자 가로 범위
 DOWN_GAP = 10   # 글자 ↔ 하락이 틈(첫 판 그대로)
 DOWN_H, FLOOR = 590, 658   # 하락이 키 · 바닥선(첫 판 하락이와 같게)

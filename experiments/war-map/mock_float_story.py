@@ -7,7 +7,7 @@
 - 원 = 배너 아래 끝과 제목 영역 경계의 오른쪽 끝, 원 가운데가 경계에 걸침. 화면에 고정돼 떠 있다가
   `한눈에 보기` 카드가 원 자리까지 올라오면 숨고(그 아래 본문 내내 숨김), 위로 올리면 다시 나타난다.
 - 원을 누르면 배너가 위로 올라가며 사라지고, 제목 영역이 아래로 벌어지며 그 사이에 `만화로 보는 증시시황`(가칭)이 펼쳐진다.
-  펼친 칸 = 다크 모드 수준 네이비 바탕(#0F1626) · 펼쳤을 때 시황 제목 위 여백 +20 · 그림은 글 폭(좌우 14 · 둥글기 8) · 강조 문장 굵게 · 맨 위 `쩐의 전쟁` 배너(바탕 없는 그림 한 장 = 글자 + 작은 글씨 `만화로 보는 증시시황` + 맞선 두 캐릭터, 글 칸 왼쪽 17 · 폭 329, 위 20 · 아래 23) + 오른쪽 위 원 × 닫기(가운데 = 상단 전체 메뉴 버튼 가운데). 상단 = 실제 앱(폰)처럼 뒤로 · 제목 · `11.17 종가`(나라 이름 뺌) · 공유 · 전체 메뉴(그래프 전체 보기 닫기와 같은 크기 30 · × 14 · 원 #26365F · × 흰색) → 편 제목(강좌 제목 크기 26/36 · 800, 위 여백 25) → 그림 2장(둘째 그림 제목 27/37 · 800) · 일지 글 = 21/39(블로그 본문 19 보다 2 크게) → 끝 물음(색 칸 없이 점선 테두리 — 펼친 칸 색이 장마다 달라서).
+  펼친 칸 = 다크 모드 수준 네이비 바탕(#0F1626) · 펼쳤을 때 시황 제목 위 여백 +20 · 그림은 글 폭(좌우 14 · 둥글기 8) · 강조 문장 굵게 · 맨 위 `쩐의 전쟁` 배너(바탕 없는 그림 한 장 = 글자 + 작은 글씨 `만화로 보는 증시시황` + 맞선 두 캐릭터, 글 칸 왼쪽 17 · 폭 334, 위 20 · 아래 48) + 오른쪽 위 원 × 닫기(가운데 = 상단 전체 메뉴 버튼 가운데). 상단 = 실제 앱(폰)처럼 뒤로 · 제목 · `11.17 종가`(나라 이름 뺌) · 공유 · 전체 메뉴(그래프 전체 보기 닫기와 같은 크기 30 · × 14 · 원 #26365F · × 흰색) → 편 제목(강좌 제목 크기 26/36 · 800, 배너와 사이 48) → 그림 2장(둘째 그림 제목 27/37 · 800) · 일지 글 = 22/41(블로그 본문 19 보다 3 크게) → 끝 물음(색 칸 없이 점선 테두리 — 펼친 칸 색이 장마다 달라서).
   맨 아래 `접기`(더 보기 버튼과 같은 크기 dk.FOLD_BTN, 바탕 · 테두리 #1F2C4E = 원 × 닫기보다 조금 어둡게(넓어서) · 글자 흰색) = 시황 글로 돌아감.
 - 원 안 그림 = 하락이 밤 들판 걷기 B안 루프(output/img/float_down_b.gif, 원을 다 채움 · 처음부터 왼쪽으로 걸음). 펼친 칸 이름 줄 32 는 아직 A안 자리 채우기. 일지 글 = 일지 시험 글(diary-test 5차) 한 편을 자리 채우기로.
 - 출력: output/mock_float_story.html (커밋 안 함). AI 0 · 네트워크 0.
@@ -126,15 +126,15 @@ figure[data-bleed].wf-up img{{transform:translateY(-100%);opacity:0;}}
 #wf-diary{{overflow:hidden;height:0;margin:0 -14px;background:#0F1626;transition:height .5s cubic-bezier(.4,0,.2,1),margin-bottom .5s;}}
 #wf-diary.wf-on{{margin-bottom:20px;}}
 #wf-diary .wf-in{{position:relative;padding:24px 14px 28px;}}
-#wf-diary .wf-banner{{display:block;width:329px;max-width:calc(100% - 17px);height:auto;margin:20px 0 23px 17px;}}   /* 바탕 없는 배너(banner_jjeon.py). 12-06 상승이 왼쪽 15 · 하락이 오른쪽 3 옮기고 그만큼 글자를 키움 → 글 칸 왼쪽 17 · 폭 329. 위 20 = × 닫기와 하락이 귀가 안 겹치게 */
+#wf-diary .wf-banner{{display:block;width:334px;max-width:calc(100% - 17px);height:auto;margin:20px 0 48px 17px;}}   /* 바탕 없는 배너(banner_jjeon.py). 12-06 상승이 왼쪽 15 · 하락이 오른쪽 3 옮기고 그만큼 글자를 키움 → 하락이 오른쪽 5 더 · 글자 그만큼 → 글 칸 왼쪽 17 · 폭 334. 위 20 = × 닫기와 하락이 귀가 안 겹치게 · 아래 48 = 편 제목 위 여백(23 + 10 + 15, 제목 쪽 여백은 겹쳐 사라져서 배너 쪽에 줌) */
 #wf-x{{position:absolute;top:10px;right:10px;z-index:1;display:flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:50%;background:#26365F;border:0;padding:0;cursor:pointer;-webkit-tap-highlight-color:transparent;}}
 #wf-x:active{{transform:scale(.92);}}
-#wf-diary h3{{margin:25px 0 16px;font-size:26px;line-height:36px;font-weight:800;color:#fff;word-break:keep-all;}}
+#wf-diary h3{{margin:0 0 16px;font-size:26px;line-height:36px;font-weight:800;color:#fff;word-break:keep-all;}}
 #wf-diary h4{{margin:24px 0 10px;font-size:27px;line-height:37px;font-weight:800;color:#E5E9F2;word-break:keep-all;}}
 #wf-diary figure{{margin:0 0 12px;}}
 #wf-diary figure img{{display:block;width:100%;height:auto;border-radius:8px;}}
 #wf-diary p b{{font-weight:700;color:#fff;}}
-#wf-diary p{{margin:0 0 12px;font-size:21px;line-height:39px;color:#C9D1E0;word-break:keep-all;}}
+#wf-diary p{{margin:0 0 12px;font-size:22px;line-height:41px;color:#C9D1E0;word-break:keep-all;}}
 #wf-diary .wf-q{{margin:20px 0 8px;padding:11px 13px;border-radius:12px;border:1px dashed rgba(255,255,255,.32);font-size:16px;line-height:24px;font-weight:700;color:#fff;}}
 #wf-diary .wf-say{{font-size:15px;line-height:23px;color:#9AA6BD;}}
 #wf-close{{width:100%;margin:20px 0 0;font-family:inherit;{dk.FOLD_BTN}background:#1F2C4E;border-color:#1F2C4E;color:#fff;}}
@@ -147,7 +147,7 @@ figure[data-bleed].wf-up img{{transform:translateY(-100%);opacity:0;}}
 def diary_html():
     d = DIARY
     return (f'<div id="wf-diary" aria-hidden="true"><div class="wf-in">'
-            f'<img class="wf-banner" src="{BANNER}" alt="쩐의 전쟁 만화로 보는 증시시황" width="1086" height="295">'
+            f'<img class="wf-banner" src="{BANNER}" alt="쩐의 전쟁 만화로 보는 증시시황" width="1086" height="291">'
             f'<button id="wf-x" type="button" aria-label="닫기"><svg width="14" height="14" viewBox="0 0 10 10" fill="none" stroke="#fff" stroke-width="1.4" stroke-linecap="round" aria-hidden="true"><path d="M2 2l6 6M8 2L2 8"/></svg></button><h3>{d["title"]}</h3>'
             f'{fig(d["img"], d.get("ph"))}'
             f'<p>{d["text"]}</p>'
