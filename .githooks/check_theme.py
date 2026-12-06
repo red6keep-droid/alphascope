@@ -2,9 +2,14 @@
 
 index.html 은 원본(alphaflow-home.html · build_theme.py · 검색 CSS/JS · index.indie-backup.html)으로 만든 결과물이다.
 index.html 만 고쳤거나, 원본만 고치고 index.html 을 다시 만들지 않았으면 커밋을 멈춘다.
+
+테마는 블로그 방문자 누구나 소스 보기로 읽는다 — 비밀값이 들어가면 안 된다.
+들어가도 되는 공개용 값은 둘뿐: Firebase 웹 키(apiKey — 구글 콘솔에서 newfact 도메인만 허용) · 카카오 JavaScript 키(카카오 콘솔에 도메인 등록).
+그 밖의 키 · 토큰 · 비밀번호 꼴(check_public.SECRET)이나 두 번째 Google 키가 보이면 멈춘다.
 """
 import difflib
 import os
+import re
 import subprocess
 import sys
 import tempfile
@@ -15,6 +20,23 @@ FILES = ["index.html", "alphaflow-home.html", "build_theme.py", "index.indie-bac
 
 def git(*a):
     return subprocess.run(["git", *a], capture_output=True)
+
+
+def secrets_in(theme):
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    from check_public import SECRET
+    bad = []
+    for name, pat in SECRET:
+        for m in re.finditer(pat, theme):
+            line = theme[theme.rfind("\n", 0, m.start()) + 1:theme.find("\n", m.end())]
+            if name == "Google API 키" and re.search(r"apiKey\s*:\s*'" + re.escape(m.group(0)) + "'", line):
+                continue   # Firebase 웹 키 자리
+            if name == "비밀 이름에 값" and re.search(r"KAKAO_JS_KEY|apiKey", m.group(0)):
+                continue
+            bad.append(f"{name} ({theme.count(chr(10), 0, m.start()) + 1}줄)")
+    if len(set(re.findall(r"AIza[0-9A-Za-z_\-]{35}", theme))) > 1:
+        bad.append("Google 키가 둘 이상")
+    return bad
 
 
 def main():
@@ -40,6 +62,13 @@ def main():
             sys.exit(1)
         with open(idx, encoding="utf-8") as fh:
             got = fh.read()    # 원본으로 다시 만든 것
+    bad = secrets_in(got)
+    if bad:
+        print("[테마 검사] 커밋을 멈춥니다 — 테마에 비밀값 꼴이 있습니다(테마는 방문자 누구나 읽는다). 값은 찍지 않음:")
+        for b in bad:
+            print("  " + b)
+        print("  키 · 토큰은 .env · GitHub 시크릿 · Worker 비밀값에 두고, 브라우저가 직접 쓰지 않게 서버(Worker)를 거친다")
+        sys.exit(1)
     if got != want:
         a, b = want.split("\n"), got.split("\n")
         hunks = [o for o in difflib.SequenceMatcher(None, a, b, autojunk=False).get_opcodes() if o[0] != "equal"]
