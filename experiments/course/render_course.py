@@ -337,7 +337,7 @@ def is_emoji(tok):
     return bool(tok) and all(ord(c) in (0x200D, 0xFE0F) or 0x2300 <= ord(c) <= 0x23FF or ord(c) >= 0x2600 and not 0x3000 <= ord(c) <= 0xD7FF for c in tok)
 
 
-def next_card(text, href, links, label="다음 편"):
+def next_card(text, href, links, label="다음 편", art=""):
     """`## 다음 편` 구획 → 누르는 카드. 문단 = `**#N 제목** — 소개`."""
     text = re.sub(r"^👉\s*", "", text.strip())
     head, _, teaser = text.partition(" — ")
@@ -353,7 +353,8 @@ def next_card(text, href, links, label="다음 편"):
         chev = ""
     return (f'<{tag}{href_attr} data-next="1" style="display:flex;align-items:center;gap:12px;margin:36px 0 8px;padding:16px 16px 16px 18px;'
             'background:#F8FAFC;border:1px solid #E2E8F0;border-radius:10px;text-decoration:none;color:inherit;">'   # 사이트 회색 카드(design_kit CARD)와 같은 색 · 테두리 · 모서리
-            '<span style="flex:1 1 auto;min-width:0;">'
+            + art   # 칼럼 연재 카드 = 맨 앞에 그 편 캐릭터(홈 배너 그림)
+            + '<span style="flex:1 1 auto;min-width:0;">'
             f'<span style="display:block;font-size:13px;line-height:18px;font-weight:700;color:#6B7280;margin:0 0 4px;">{label}</span>'
             f'<span style="display:block;font-size:18px;line-height:27px;font-weight:700;color:#111;word-break:keep-all;">{inline(head, links)}{soon}</span>'
             + (f'<span style="display:block;margin-top:6px;font-size:15px;line-height:24px;color:#333;word-break:keep-all;">{inline(teaser, links)}</span>' if teaser else "")
@@ -445,7 +446,7 @@ def two_line(x, links):
     return dk.tint(inline(m.group(1), links)) + f'<span style="display:block;line-height:{RESULT_LH}px;margin-top:2px;">{dk.tint(inline(m.group(2), links))}</span>'
 
 
-def render(md, links, next_href="#", piece=False, pieces=None, used=None, prev_href="#"):
+def render(md, links, next_href="#", piece=False, pieces=None, used=None, prev_href="#", next_art="", prev_art=""):
     """piece=True = 조각 하나(팝업 글) — 맨 위 요약 · 감싸개 없이, 본문 왼쪽 여백 0. pieces · used = 본문에 조각 팝업 붙이기(기준 페이지 자신은 안 붙임)."""
     md = md.split("### 발행 전 확인")[0]
     lines = [ln for ln in md.splitlines() if not ln.startswith("> 초안")]
@@ -461,7 +462,7 @@ def render(md, links, next_href="#", piece=False, pieces=None, used=None, prev_h
         ln = lines[i].rstrip()
         if ln.startswith("# "):
             title = ln[2:].strip()
-        elif ln.strip() in ("## 다음 편", "## 앞 편"):   # 앞 편 = 칼럼 연재 뒤 편에서 앞 편으로 (같은 카드, 머리 글자만)
+        elif ln.strip() in ("## 다음 편", "## 이전 편"):   # 이전 편 = 칼럼 연재 뒤 편에서 앞 편으로 (같은 카드, 머리 글자만)
             label = ln.strip()[3:]
             note_mode = False
             i += 1
@@ -470,7 +471,7 @@ def render(md, links, next_href="#", piece=False, pieces=None, used=None, prev_h
                 if lines[i].strip():
                     para.append(lines[i].strip())
                 i += 1
-            out.append(next_card(" ".join(para), next_href if label == "다음 편" else prev_href, links, label))
+            out.append(next_card(" ".join(para), next_href if label == "다음 편" else prev_href, links, label, next_art if label == "다음 편" else prev_art))
             continue
         elif ln.startswith("## "):
             icon, _, rest = ln[3:].strip().partition(" ")

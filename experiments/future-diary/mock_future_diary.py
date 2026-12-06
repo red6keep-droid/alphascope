@@ -30,25 +30,35 @@ RC.table = lambda lines, links, top=30, title="", intro=False: _table(lines, lin
 NAMES = {"산타-랠리-2026-초안.md": "mock_future_santa.html", "양자-컴퓨터-2026-초안.md": "mock_future_quantum.html",
          "테슬라-스페이스X-2026-초안.md": "mock_future_tesla_spacex.html",
          "테슬라-스페이스X-시장-2026-초안.md": "mock_future_tesla_spacex_market.html"}
-# 연재 잇기 — 초안 `## 다음 편` · `## 앞 편` 구획(편 제목 한 줄) → 강좌의 회색 다음 편 카드. 주소 = 목업은 그 편 목업, 발행용은 published.json 주소.
+# 연재 잇기 — 초안 `## 다음 편` · `## 이전 편` 구획(편 제목 한 줄) → 강좌의 회색 다음 편 카드. 주소 = 목업은 그 편 목업, 발행용은 published.json 주소.
 # 상대 편이 아직 발행 전이면 구획을 통째로 뺀다(준비 중 카드를 띄우지 않음)
 SERIES = {"테슬라-스페이스X-2026-초안.md": {"다음 편": "테슬라-스페이스X-시장-2026-초안.md"},
-          "테슬라-스페이스X-시장-2026-초안.md": {"앞 편": "테슬라-스페이스X-2026-초안.md"}}
+          "테슬라-스페이스X-시장-2026-초안.md": {"이전 편": "테슬라-스페이스X-2026-초안.md"}}
+
+
+SERIES_ART = 56   # 카드 맨 앞 캐릭터 한 변(px) — 그 편의 홈 배너 그림(published.json img · 발행 전은 publish_column.CARD)
 
 
 def series_links(name, md):
-    """→ (md, next_href, prev_href). 갈 곳이 없는 구획은 md 에서 뺀다."""
+    """→ (md, next_href, prev_href, next_art, prev_art). 갈 곳이 없는 구획은 md 에서 뺀다."""
     pj = os.path.join(BASE, "published.json")
     done = json.load(open(pj, encoding="utf-8")) if os.path.exists(pj) else {}
-    href = {}
-    for label in ("다음 편", "앞 편"):
+    sys.path.insert(0, BASE)
+    import publish_column as PCOL
+    href, art = {}, {}
+    for label in ("다음 편", "이전 편"):
         to = SERIES.get(name, {}).get(label)
         h = (done.get(to, {}).get("url") if PUBLISH else NAMES.get(to)) if to else None
         if h:
             href[label] = h
+            img = (done.get(to) or PCOL.CARD.get(to) or {}).get("img", {})
+            img = img.get("kr") if isinstance(img, dict) else img
+            if img:
+                art[label] = (f'<img src="{RC.img_src(RC.CHAR_DIR, os.path.splitext(img)[0])}" alt="" width="{SERIES_ART}" height="{SERIES_ART}" '
+                              f'style="flex:none;display:block;width:{SERIES_ART}px;height:{SERIES_ART}px;max-width:none;border-radius:0;">')
         else:
             md = re.sub(rf"^## {label}\n.*?(?=^## |\Z)", "", md, flags=re.S | re.M)
-    return md, href.get("다음 편", "#"), href.get("앞 편", "#")
+    return md, href.get("다음 편", "#"), href.get("이전 편", "#"), art.get("다음 편", ""), art.get("이전 편", "")
 
 
 # 시안 이름표(목업에만) — 확정 전 글
@@ -371,9 +381,9 @@ def main():
         sys.exit(f"초안이 없다: {DOCS} (alphascope-docs 를 pull 했는지)")
     for f in files:
         RC.CUR_FILE = os.path.basename(f)
-        md, nxt, prv = series_links(os.path.basename(f), open(f, encoding="utf-8").read())
+        md, nxt, prv, nart, part = series_links(os.path.basename(f), open(f, encoding="utf-8").read())
         md, slots = solo_verdict(md)
-        title, body = RC.render(md, {}, nxt, prev_href=prv)
+        title, body = RC.render(md, {}, nxt, prev_href=prv, next_art=nart, prev_art=part)
         # 칼럼은 소제목 앞 아이콘을 쓰지 않는다 — 렌더러가 아이콘 없는 소제목에 붙이는 기본 아이콘(📖)을 뺀다
         body = re.sub(r'<span aria-hidden="true"[^>]*>📖</span>', "", body)
         body = soft_links(dk.link_names(column_polish(h2_icons(put_folds(put_charts(body, os.path.basename(f)))), slots), LINKS.get(os.path.basename(f), {})))

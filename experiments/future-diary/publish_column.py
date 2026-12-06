@@ -10,6 +10,7 @@
 - 발행한 편 = published.json(파일 이름 → 주소 · 글 id · 홈 카드 칸 q · bold · img{kr, us}). 새 편은 게시 전에 홈 카드 칸(CARD)을 적는다.
 - 홈 카드 자료 = gh-pages `columns.json`(published.json 에서 만듦, 최신 편 먼저). 게시 뒤 저절로 올리고, `--home` 은 그것만(바뀐 것 없으면 커밋 안 함).
   테마(index.html) renderColumns 가 읽는다. 그림 = img.newfact.app/study/(그 홈 시장 결론 캐릭터).
+- 게시 뒤 칼럼 목록 페이지(render_column_list.py --publish)도 고친다.
 - 라벨 `Newfact 칼럼` 하나. AI · 수집 0. Blogger 쓰기 = 손으로 실행할 때 편당 1 ~ 2번.
 """
 import json
@@ -162,6 +163,8 @@ def main(names, dry):
             done[name] = {"url": url, "title": t, "slug": SLUGS[name], "published": __import__("datetime").date.today().isoformat(), **CARD.get(name, {})}
         json.dump(done, open(PJ, "w", encoding="utf-8"), ensure_ascii=False, indent=2)
     push_home(done)
+    # 칼럼 목록 페이지(/p/columns.html, 전체 메뉴 `Newfact 칼럼`) — 새 편이 들어간 판으로 고친다(내용이 같으면 게시기가 건너뜀)
+    subprocess.run([sys.executable, os.path.join(HERE, "render_column_list.py"), "--publish"])
 
 
 if __name__ == "__main__":
