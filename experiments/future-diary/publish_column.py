@@ -30,9 +30,11 @@ LABELS = ["Newfact 칼럼"]
 SLUGS = {   # 초안 파일 이름 → 영문 주소 이름 (한 번 정하면 바꾸지 않는다 — 검색 · 공유 링크가 끊긴다)
     "산타-랠리-2026-초안.md": "santa rally 2026",
     "양자-컴퓨터-2026-초안.md": "quantum computer bitcoin 2026",
+    "테슬라-스페이스X-2026-초안.md": "tesla spacex merger 2026",
 }
 CARD = {   # 새 편 홈 카드 칸 — 게시 때 published.json 으로 옮긴다. q = 글 제목(홈 카드 문장), bold = 굵게 할 말, img = 시장별 결론 캐릭터(course/chars)
     "양자-컴퓨터-2026-초안.md": {"q": "양자 컴퓨터 공포, 비트코인 급락은 계속될까?", "bold": "양자 컴퓨터 공포", "img": {"kr": "column_quantum_coin.webp", "us": "column_quantum_coin.webp"}, "size": 88},
+    "테슬라-스페이스X-2026-초안.md": {"q": "테슬라 · 스페이스X 합병, 테슬라 주주에게 득이 될까?", "bold": "테슬라 · 스페이스X 합병", "img": {"kr": "column_merger_gift.webp", "us": "column_merger_gift.webp"}},
 }
 PJ = os.path.join(HERE, "published.json")
 IMG = "https://img.newfact.app/study/"
