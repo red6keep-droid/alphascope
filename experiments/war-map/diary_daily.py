@@ -46,6 +46,7 @@ LETTER = {"축제": "F", "기쁨": "J", "치열": "C", "절정": "X", "역전": 
 DOWN_GROUPS = {"치열", "절정", "되밀림"}
 KEEP_TITLES = 5     # 앞 편 제목은 같은 시장 마지막 다섯 편만(겹침 검사)
 KEEP_LINES = 5      # 고지 선 = 이 편 + 같은 시장 앞 다섯 편 재료에 나온 `N선`
+DONE = ("ok", "cut", "held", "none")   # 다시 쓰지 않는 편(휴장 · 이른 글 · 묶음 없음은 다음 부름에 다시 봄)
 ALERT_DAYS = 3      # 사흘 연속 못 내면 Slack 한 줄(2-8절)
 
 
@@ -60,6 +61,7 @@ def page_text(html):
     return "\n".join(l.strip() for l in x.split("\n") if l.strip())
 
 
+PM_FINAL = (21, 0)    # 저녁 편 2차가 늦어도 1차가 그대로 남는 시각(시황 Worker 21:00 안전망)
 AM_SAFETY = (8, 40)   # 아침 편 1차가 그대로 나가는 시각(시황 Worker 안전망) — 그 전엔 1차로 쓰지 않음
 
 
@@ -84,6 +86,8 @@ def material_from_column(key, col_json=None, briefing_json=None, strict=False):
         w = col.get("createdAt")
         if isinstance(w, dt.datetime) and w.tzinfo is None:
             w = w.replace(tzinfo=dt.timezone.utc)
+        if slot == "pm" and str(col.get("round")) == "1" and now < dt.datetime.fromisoformat(day).replace(hour=PM_FINAL[0], minute=PM_FINAL[1], tzinfo=KST):
+            return "이른 글(저녁 1차)", None, None   # 17:00 1차가 먼저 나가고 21:00 에 저녁 방송을 더한 2차로 고쳐 씀 — 일지는 2차(또는 21:00 안전망 뒤 1차)로
         if slot == "pm" and (not isinstance(w, dt.datetime) or w < dt.datetime.fromisoformat(day).replace(hour=PC.PM_MIN_WRITTEN[0], minute=PC.PM_MIN_WRITTEN[1], tzinfo=KST)):
             return "이른 글(저녁 마감 전)", None, None
     briefing = json.load(open(briefing_json, encoding="utf-8")) if briefing_json else PC._get_json(f"{PC.RAW}/briefing/{key}.json")
@@ -295,6 +299,11 @@ def load_state(d):
     st.setdefault("lines", {"us": [], "kr": []})
     st.setdefault("editions", [])
     st.setdefault("alerted", None)
+    for e in st["editions"]:   # 12-06 앞 기록엔 장 · 시장 칸이 없음 → 편 파일에서 채움(같은 장 두 번 쓰기 막기용)
+        f = os.path.join(d, "editions", f"{e['key']}.json")
+        if "session" not in e and os.path.exists(f):
+            full = json.load(open(f, encoding="utf-8"))
+            e["market"], e["session"] = full.get("market"), full.get("session")
     return st
 
 
@@ -364,6 +373,10 @@ def one_edition(key, text, df, st, dry=False):
     ts = session_of(df, day, slot)
     if ts is None:
         return {"key": key, "status": "휴장", "note": "그 편이 다룬 장이 일봉에 없음"}
+    same = next((e for e in st["editions"] if e.get("market", "us" if e["key"].endswith("-am") else "kr") == mkt and e.get("session") == str(ts)[:10]
+                 and e.get("status") in DONE and e["key"] != key), None)
+    if same:   # 월요일 아침 편 = 토요일 아침 편과 같은 금요일 장 — 같은 장을 두 번 쓰지 않음(주간 편은 따로, 기획 2-3절)
+        return {"key": key, "status": "같은 장", "session": str(ts)[:10], "note": f"{same['key']} 가 이미 쓴 장"}
     levels = sorted(set(lines_in(text)) | {L for _, ls in st["lines"][mkt][-KEEP_LINES:] for L in ls})
     cv = code_values(df, ts, mkt, levels)
     src = os.path.join(OUTDIR, "src", key)
@@ -450,7 +463,7 @@ def run_keys(keys, state_dir, col_dir=None, src_text=None, dry=False, strict=Fal
     D4.MAX_WRITES = MAX_WRITES
     st = load_state(state_dir)
     dfs = {}
-    done = {e["key"] for e in st["editions"] if e.get("status") in ("ok", "cut", "held", "none")}
+    done = {e["key"] for e in st["editions"] if e.get("status") in DONE + ("같은 장",)}
     results = []
     for key in keys:
         if key in done and not dry:
@@ -481,7 +494,7 @@ def run_keys(keys, state_dir, col_dir=None, src_text=None, dry=False, strict=Fal
             os.makedirs(os.path.join(state_dir, "editions"), exist_ok=True)
             json.dump(e, open(os.path.join(state_dir, "editions", f"{key}.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
             st["editions"] = [x for x in st["editions"] if x["key"] != key] + [
-                {k: e.get(k) for k in ("key", "status", "scene", "streak", "writes", "title", "at")}]
+                {k: e.get(k) for k in ("key", "market", "session", "status", "scene", "streak", "writes", "title", "at")}]
             save_state(state_dir, st)
     if not dry and keys:
         alert_if_dry_spell(st, dt.datetime.now(KST).date().isoformat())
