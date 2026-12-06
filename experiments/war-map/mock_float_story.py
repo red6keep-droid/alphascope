@@ -126,11 +126,11 @@ figure[data-bleed].wf-up img{{transform:translateY(-100%);opacity:0;}}
 #wf-diary{{overflow:hidden;height:0;margin:0 -14px;background:#0F1626;transition:height .5s cubic-bezier(.4,0,.2,1),margin-bottom .5s;}}
 #wf-diary.wf-on{{margin-bottom:20px;}}
 #wf-diary .wf-in{{position:relative;padding:24px 14px 28px;}}
-#wf-diary .wf-banner{{display:block;width:334px;max-width:calc(100% - 17px);height:auto;margin:20px 0 48px 17px;}}   /* 바탕 없는 배너(banner_jjeon.py). 12-06 상승이 왼쪽 15 · 하락이 오른쪽 3 옮기고 그만큼 글자를 키움 → 하락이 오른쪽 5 더 · 글자 그만큼 → 글 칸 왼쪽 17 · 폭 334. 위 20 = × 닫기와 하락이 귀가 안 겹치게 · 아래 48 = 편 제목 위 여백(23 + 10 + 15, 제목 쪽 여백은 겹쳐 사라져서 배너 쪽에 줌) */
+#wf-diary .wf-banner{{display:block;width:349px;max-width:calc(100% + 2px)!important;height:auto;margin:20px 0 43px 17px;}}   /* 바탕 없는 배너(banner_jjeon.py). 12-06 상승이 왼쪽 15 · 하락이 오른쪽 3 옮기고 그만큼 글자를 키움 → 하락이 오른쪽 5 더 · 글자 그만큼 → 최종판에서 하락이 오른쪽 15 · 글자 그만큼 → 글 칸 왼쪽 17 · 폭 349(오른쪽 끝 380, 테마의 그림 폭 100% 고정을 !important 로 2px 넘김). 위 20 = × 닫기와 하락이 귀가 안 겹치게 · 아래 43 = 편 제목 위 여백(48 - 5, 제목 쪽 여백은 겹쳐 사라져서 배너 쪽에 줌) */
 #wf-x{{position:absolute;top:10px;right:10px;z-index:1;display:flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:50%;background:#26365F;border:0;padding:0;cursor:pointer;-webkit-tap-highlight-color:transparent;}}
 #wf-x:active{{transform:scale(.92);}}
 #wf-diary h3{{margin:0 0 16px;font-size:26px;line-height:36px;font-weight:800;color:#fff;word-break:keep-all;}}
-#wf-diary h4{{margin:24px 0 10px;font-size:27px;line-height:37px;font-weight:800;color:#E5E9F2;word-break:keep-all;}}
+#wf-diary h4{{margin:34px 0 10px;font-size:27px;line-height:37px;font-weight:800;color:#E5E9F2;word-break:keep-all;}}
 #wf-diary figure{{margin:0 0 12px;}}
 #wf-diary figure img{{display:block;width:100%;height:auto;border-radius:8px;}}
 #wf-diary p b{{font-weight:700;color:#fff;}}
@@ -147,11 +147,11 @@ figure[data-bleed].wf-up img{{transform:translateY(-100%);opacity:0;}}
 def diary_html():
     d = DIARY
     return (f'<div id="wf-diary" aria-hidden="true"><div class="wf-in">'
-            f'<img class="wf-banner" src="{BANNER}?v={int(os.path.getmtime(os.path.join(BASE, "output", BANNER)))}" alt="쩐의 전쟁 만화로 보는 증시시황" width="1086" height="291">'
-            f'<button id="wf-x" type="button" aria-label="닫기"><svg width="14" height="14" viewBox="0 0 10 10" fill="none" stroke="#fff" stroke-width="1.4" stroke-linecap="round" aria-hidden="true"><path d="M2 2l6 6M8 2L2 8"/></svg></button><h3>{d["title"]}</h3>'
+            f'<img class="wf-banner" src="{BANNER}?v={int(os.path.getmtime(os.path.join(BASE, "output", BANNER)))}" alt="쩐의 전쟁 만화로 보는 증시시황" width="1134" height="290">'
+            f'<button id="wf-x" type="button" aria-label="닫기"><svg width="14" height="14" viewBox="0 0 10 10" fill="none" stroke="#fff" stroke-width="1.4" stroke-linecap="round" aria-hidden="true"><path d="M2 2l6 6M8 2L2 8"/></svg></button><h3>#1 {d["title"]}</h3>'
             f'{fig(d["img"], d.get("ph"))}'
             f'<p>{d["text"]}</p>'
-            f'<h4>{d["sub2"]}</h4>'
+            f'<h4>#2 {d["sub2"]}</h4>'
             f'{fig(d["img2"], d.get("ph2"))}'
             f'<p>{d["text2"]}</p>'
             f'<div class="wf-q">{d["question"]}</div>'

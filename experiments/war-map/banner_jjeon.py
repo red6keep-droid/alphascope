@@ -13,7 +13,7 @@ from PIL import Image, ImageDraw, ImageFilter
 
 BASE = os.path.dirname(os.path.abspath(__file__))
 SRC = os.path.join(BASE, "cells", "src")
-TEXT_SCALE = 1.149   # 12-06 상승이 왼쪽 15 · 하락이 오른쪽 3 → 하락이 오른쪽 5 더, 그만큼(화면 18 + 5px) 글자만 키움 — 글자 왼쪽 · 캐릭터 크기 · 틈은 그대로
+TEXT_SCALE = 1.2453   # 12-06 최종판에서 하락이 오른쪽 15 → 그만큼(화면 15px = 원본 106px) 글자만 키움 — 글자 왼쪽 · 캐릭터 크기 · 틈은 그대로
 TEXT_X = (526, 1611)   # 첫 판에서 글자 가로 범위
 DOWN_GAP = 10   # 글자 ↔ 하락이 틈(첫 판 그대로)
 DOWN_H, FLOOR = 590, 658   # 하락이 키 · 바닥선(첫 판 하락이와 같게)
@@ -74,7 +74,7 @@ def main():
     print("상승이", ub, "글자", tb, "글자 폭", text.width)
     o = clean(can)
     o.save(os.path.join(SRC, "jj_banner2.png"))
-    w = 1086
+    w = round(o.width * 1086 / 2355)   # 캐릭터 화면 크기 그대로 = 원본 2355 → 1086 비율 유지
     o.convert("RGBa").resize((w, round(o.height * w / o.width)), Image.LANCZOS).convert("RGBA").save(
         os.path.join(BASE, "output", "img", "banner_jjeon.webp"), quality=90, method=6)
     print("원본", o.size, "→ 목업", (w, round(o.height * w / o.width)))
