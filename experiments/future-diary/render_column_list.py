@@ -73,7 +73,8 @@ def page(rows):
             + "".join(lines).replace("border-top:1px solid #E2E8F0;", "border-top:0;", 1) + '</div>'
             '<div data-col-pager="1" hidden style="display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:20px 0 0;"></div>')
     # 머리 줄 = 칼럼 글 화면과 같은 `로고 | 칼럼`(테마 data-head-logo) — 큰 제목 없음
-    return ('<span data-head-label="칼럼" data-head-logo="칼럼" hidden></span>'
+    # data-nf-board-off = 목록 화면이라 댓글 칸 · 글 끝 `댓글` 버튼을 끈다(테마 푸터 앞 스크립트가 읽음)
+    return ('<span data-head-label="칼럼" data-head-logo="칼럼" data-nf-board-off="1" hidden></span>'
             + dk.WRAP_OPEN + body + dk.WRAP_CLOSE + PAGER_JS)
 
 
