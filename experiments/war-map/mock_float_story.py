@@ -100,7 +100,7 @@ def diary_from_test6():
 DIARY = diary_from_test6() or dict(DIARY, who="하락이")
 # 12-06 디자인 확인용: 글과 상관없이 그림 2장을 자리 채우기로 넣음(점선 자리 대신)
 DIARY = dict(DIARY, img="img/float_diary_X01.webp", img2="img/float_diary_M03.webp")
-BANNER = "img/banner_jjeon.webp"   # 쩐의 전쟁 머리 배너(cells/src/jj_banner.png 바탕 없는 판 — 옅은 빛 번짐 지우고 여백 잘라 1086×323)
+BANNER = "img/banner_jjeon.webp"   # 쩐의 전쟁 머리 배너(cells/src/jj_banner2.png = 합친 판(jj_banner.png)에 새 하락이(jj_down.png)를 바꿔 넣고 가장자리 다듬어 1086×298)
 
 
 def fig(img, ph):
@@ -147,7 +147,7 @@ figure[data-bleed].wf-up img{{transform:translateY(-100%);opacity:0;}}
 def diary_html():
     d = DIARY
     return (f'<div id="wf-diary" aria-hidden="true"><div class="wf-in">'
-            f'<img class="wf-banner" src="{BANNER}" alt="쩐의 전쟁 만화로 보는 증시시황" width="1086" height="323">'
+            f'<img class="wf-banner" src="{BANNER}" alt="쩐의 전쟁 만화로 보는 증시시황" width="1086" height="298">'
             f'<button id="wf-x" type="button" aria-label="닫기"><svg width="14" height="14" viewBox="0 0 10 10" fill="none" stroke="#fff" stroke-width="1.4" stroke-linecap="round" aria-hidden="true"><path d="M2 2l6 6M8 2L2 8"/></svg></button><h3>{d["title"]}</h3>'
             f'{fig(d["img"], d.get("ph"))}'
             f'<p>{d["text"]}</p>'
