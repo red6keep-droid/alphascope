@@ -30,7 +30,7 @@ fetch() {   # 0 = 받음 · 2 = 가지 없음(처음) · 그 밖 = 멈춤
 }
 
 if [ "$MODE" = load ]; then
-  set +e; fetch; rc=$?; set -e
+  rc=0; fetch || rc=$?   # `||` 안이라 반환 2(처음)가 set -e 에 걸리지 않음 — 확인 실패는 fetch 안에서 exit 1
   if [ "$rc" = 0 ]; then
     (cd "$TMP" && tar --exclude=.git -cf - .) | tar -xf - -C "$DIR_ABS"
     echo "상태 불러옴 — 편 $(ls "$DIR_ABS/editions" 2>/dev/null | wc -l)개"
@@ -42,7 +42,7 @@ fi
 
 [ -f "$DIR_ABS/state.json" ] || { echo "state.json 없음 — 올릴 것 없음"; exit 0; }
 for try in 1 2 3; do
-  set +e; fetch; set -e
+  fetch || true
   (cd "$DIR_ABS" && tar -cf - .) | tar -xf - -C "$TMP"
   cd "$TMP"
   git config user.name "github-actions[bot]" && git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
