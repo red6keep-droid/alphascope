@@ -337,7 +337,7 @@ def checks7(key, raw, v, info):
     # 지시문 말 베끼기(`버크셔 해서웨이는 오르내림이 없다`) · 고지 값 이름꼴 그대로(`5,300 고지에 다시 올라섬.`)
     echo = [w for w in ("오르내림", "모름") if any(w in t for t in allt)]
     hv = (f.get("hill") or "").strip()
-    if hv and re.search(r"[음섬남]$", hv) and any(hv + "." in t or t.rstrip().endswith(hv) for t in cuts):
+    if hv and "가" <= hv[-1] <= "힣" and (ord(hv[-1]) - 0xAC00) % 28 == 16 and any(hv + "." in t or t.rstrip().endswith(hv) for t in cuts):
         echo.append(hv)
     out.append((0, "지시문 · 코드 값 말을 그대로 쓰지 않음", not echo, ", ".join(echo) or "없음"))
     # ② 일정의 때

@@ -11,6 +11,10 @@ on:
         description: '사슬 몇 번'
         type: string
         default: '2'
+      writers:
+        description: '글쓴이(JSON 목록)'
+        type: string
+        default: '["gemma-31b", "gemini-lite31"]'
 
 permissions:
   contents: read
@@ -22,7 +26,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        writer: [gemma-31b, gemini-lite31]
+        writer: ${{ fromJSON(inputs.writers) }}
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-python@v6

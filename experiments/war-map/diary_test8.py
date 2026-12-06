@@ -11,6 +11,7 @@ Gemini 키는 GitHub 시크릿에만 있어 워크플로 `war-diary-test.yml`(�
   ① 걸린 칸만 다시 쓰면 한마디가 옛 칸을 가리킴(7차 미국 12.02 — 칸은 시장 산책, 한마디 `이 인형, 내 방에 둘 거다`)
      → 칸을 다시 쓰면 한마디도 새 글에서 가져오고, 다시 쓰기 지시에 한마디도 맞추라고 적음
   ② 둘째 칸 작은 제목이 장면과 어긋남(쇼핑 · 길거리 음식에 `승전 회식을 열었다`) → 지시 + 검사(회식 · 잔치 말은 먹고 마시는 카드만)
+  ③ (8차 첫 회 뒤) Gemini 3.1 lite 가 분석이 편에서 `~습니다` 를 섞음(2 / 20) → 지시 + 검사(칸 글 · 작은 제목만, 한마디 뺌)
 비교: 7차 Nemotron 결과(results7.json)도 같은 검사로 다시 재서 한 표에.
 """
 import argparse
@@ -69,7 +70,8 @@ D4.FIX = D4.FIX + "\n- 칸을 고쳤으면 say(한마디)도 고친 칸의 장�
 # ── ② 작은 제목 = 장면 ─────────────────────────────────
 PARTY = r"회식|잔치|잔칫|만찬|건배|파티|연회"
 EAT = r"잔칫상|치킨|음료|식탁|만찬|술|잔을|건배|회식|먹"
-SUB_RULE = "- 둘째 · 셋째 칸 subtitle 은 그 칸 카드의 장소 · 행동에 맞는 말로 짓는다. 먹고 마시는 카드가 아니면 회식 · 잔치 · 만찬이라 하지 않는다(쇼핑 · 산책 · 스키 = 그 일 그대로).\n"
+SUB_RULE = "- 칸 글(text) · subtitle 은 `~다` 로 맺는다. `~습니다 · ~합니다` 를 섞지 않는다(한마디는 캐릭터 말투 그대로).\n" \
+    "- 둘째 · 셋째 칸 subtitle 은 그 칸 카드의 장소 · 행동에 맞는 말로 짓는다. 먹고 마시는 카드가 아니면 회식 · 잔치 · 만찬이라 하지 않는다(쇼핑 · 산책 · 스키 = 그 일 그대로).\n"
 
 _prompt7 = D7.prompt
 
@@ -94,6 +96,9 @@ def sub_checks(key, raw):
                 out.append((n, "작은 제목이 장면과 맞음", False, f"{sub} — 카드 {place} · {act}"))
                 continue
         out.append((n, "작은 제목이 장면과 맞음", True, sub or "없음"))
+    polite = [f"{n}칸" for n in range(1, D1.FACTS[key]["cuts"] + 1)
+              if isinstance(raw.get(f"cut{n}"), dict) and re.search(r"[습합]니다|니다[.!]?$", (raw[f"cut{n}"].get("text") or "") + " " + (raw[f"cut{n}"].get("subtitle") or ""))]
+    out.append((0, "칸 글 문체 = ~다(습니다 섞지 않음)", not polite, ", ".join(polite) or "없음"))
     return out
 
 
