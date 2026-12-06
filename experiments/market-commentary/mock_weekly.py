@@ -241,6 +241,9 @@ window.addEventListener('resize',grid);grid();window.addEventListener('load',gri
 })();</script>"""
 
 
+EN = {"코스피": "KOSPI", "코스닥": "KOSDAQ"}   # 지수 차트 머리 · 버튼 글자
+
+
 def index_charts(to, prev_to, names=("코스피", "코스닥")):
     """머리글 아래 지수 봉차트 한 칸 = 관심 종목 `두 칸씩` 크기(종목 페이지 봉차트 candle_chart.js 그림만, 1년 일봉).
     머리 = 이름 · 한 주 등락 · 종가 | `코스닥 보기`(누르면 코스닥 차트로, 글자는 `코스피 보기`) · 전체 화면. 전체 화면에서는 봉차트의 머리 · 버튼이 다 나온다."""
@@ -257,22 +260,22 @@ def index_charts(to, prev_to, names=("코스피", "코스닥")):
         ink = dk.UP if cp > 0 else dk.DOWN if cp < 0 else "#9CA3AF"
         tri = "▲" if cp > 0 else "▼" if cp < 0 else ""
         heads[nm] = (f'<span style="color:{ink};font-weight:700;white-space:nowrap;"><span style="font-size:12px;vertical-align:1px;margin-right:2px;">{tri}</span>{abs(cp):.2f}%</span>', f"{cl:,.2f}")
-        roots.append(f'<div data-wg-c="{nm}" data-candle=\'{json.dumps({"name": nm, "dec": 2, "bars": bars}, ensure_ascii=False, separators=(",", ":"))}\''
+        roots.append(f'<div data-wg-c="{nm}" data-candle=\'{json.dumps({"name": EN[nm], "dec": 2, "bars": bars}, ensure_ascii=False, separators=(",", ":"))}\''
                      f' style="min-height:300px;{"" if i == 0 else "display:none;"}"></div>')
     FSI = ('<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="#111" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'
            '<path d="M10 2h4v4M14 2l-4 4M6 2H2v4M2 2l4 4M10 14h4v-4M14 14l-4-4M6 14H2v-4M2 14l4-4"/></svg>')
     a, b = names
     sw = ('<button type="button" data-wk-sw="1" style="flex:none;height:30px;padding:0 10px;box-sizing:border-box;border:1px solid #CAD1DC;border-radius:6px;background:#fff;'
-          f'font:inherit;font-size:13px;line-height:19px;color:#111;cursor:pointer;-webkit-tap-highlight-color:transparent;">{b} 보기</button>')
+          f'font:inherit;font-size:13px;line-height:19px;color:#111;cursor:pointer;-webkit-tap-highlight-color:transparent;">{EN[b]} 보기</button>')
     cell = ('<div class="wg-grid" data-wk-idx="1" style="grid-template-columns:1fr;margin:0 0 8px;"><div class="wg-cell wg-big">'
-            f'<span class="wg-ch"><span class="wg-nm"><span class="wg-l1"><b data-wk-n>{a}</b><span class="wg-pc" data-wk-p>{heads[a][0]}</span><span class="wg-x1" data-wk-x>{heads[a][1]}</span></span></span>'
+            f'<span class="wg-ch"><span class="wg-nm"><span class="wg-l1"><b data-wk-n>{EN[a]}</b><span class="wg-pc" data-wk-p>{heads[a][0]}</span><span class="wg-x1" data-wk-x>{heads[a][1]}</span></span></span>'
             f'{sw}<button type="button" class="wg-fs" data-wk-fs="1" aria-label="전체 화면">{FSI}</button></span>' + "".join(roots) + "</div></div>")
-    sw_js = ("<script>(function(){var H=" + json.dumps(heads, ensure_ascii=False) + ",N=" + json.dumps(list(names), ensure_ascii=False) + ",cur=0;"
+    sw_js = ("<script>(function(){var H=" + json.dumps(heads, ensure_ascii=False) + ",N=" + json.dumps(list(names), ensure_ascii=False) + ",E=" + json.dumps(EN, ensure_ascii=False) + ",cur=0;"
              "var box=document.querySelector('[data-wk-idx]');if(!box)return;if(window.__asCandleInit)window.__asCandleInit();"
              "function root(i){return box.querySelector('[data-wg-c=\"'+N[i]+'\"]');}"
              "box.querySelector('[data-wk-sw]').onclick=function(){root(cur).style.display='none';cur=1-cur;var r=root(cur);r.style.display='';"
-             "box.querySelector('[data-wk-n]').textContent=N[cur];box.querySelector('[data-wk-p]').innerHTML=H[N[cur]][0];box.querySelector('[data-wk-x]').textContent=H[N[cur]][1];"
-             "this.textContent=N[1-cur]+' 보기';if(r.__c)requestAnimationFrame(function(){r.__c.draw();});};"
+             "box.querySelector('[data-wk-n]').textContent=E[N[cur]];box.querySelector('[data-wk-p]').innerHTML=H[N[cur]][0];box.querySelector('[data-wk-x]').textContent=H[N[cur]][1];"
+             "this.textContent=E[N[1-cur]]+' 보기';if(r.__c)requestAnimationFrame(function(){r.__c.draw();});};"
              "box.querySelector('[data-wk-fs]').onclick=function(){var r=root(cur);if(r.__c)r.__c.toggleFull();};})();</script>")
     return css + cell + "<script>" + js + "</script>" + sw_js
 
@@ -280,8 +283,8 @@ def index_charts(to, prev_to, names=("코스피", "코스닥")):
 def trend_row(name, was, now, text, first):
     arrow = '<span style="color:#9CA3AF;font-size:14px;">→</span>'
     return (f'<span style="display:block;padding:16px 14px;{"" if first else "border-top:1px solid #E2E8F0;"}">'
-            f'<span style="display:flex;justify-content:space-between;align-items:center;gap:10px;">'
-            f'<b style="flex:1 1 0;min-width:0;font-size:17px;line-height:24px;color:#111;word-break:keep-all;">{dk.esc(name)}</b>'
+            f'<span style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px 10px;">'   # 이름 + 이름표가 한 줄에 안 들어가면 이름표가 이름 아래 줄로
+            f'<b style="flex:0 1 auto;font-size:17px;line-height:24px;color:#111;word-break:keep-all;">{dk.esc(name)}</b>'
             f'<span style="flex:none;display:flex;align-items:center;gap:5px;">{chip(was)}{arrow}{chip(now, "#111", "#F3F4F6", True)}</span></span>'
             f'<span style="display:block;margin-top:8px;font-size:16px;line-height:26px;color:#333;{SR.BODY_WRAP}">{SR.directional(dk.tint(dk.esc(text)))}</span></span>')
 
@@ -365,7 +368,7 @@ def days_chart(b, notes, th):
     for i, nm in enumerate(names):   # 가로축 날짜 = 눌러서 고르기
         chart = chart.replace(f">{nm}<", f' data-wk-ax="{i}">{nm}<', 1)
     notes_html = "".join(f'<span data-wk-note="{i}" style="display:none;">{dk.esc(notes.get(x["date"], ""))}</span>' for i, x in enumerate(days))
-    bubble = ('<div data-wk-bubble="1" style="position:absolute;z-index:3;left:0;top:0;max-width:260px;box-sizing:border-box;padding:7px 10px;border-radius:8px;border:1px solid #E2E8F0;background:#fff;'
+    bubble = ('<div data-wk-bubble="1" style="position:absolute;z-index:3;left:0;top:0;max-width:290px;box-sizing:border-box;padding:7px 10px;border-radius:8px;border:1px solid #E2E8F0;background:#fff;'
               f'font-size:14px;line-height:21px;color:#111;pointer-events:none;{SR.BODY_WRAP}"><span data-wk-text="1"></span>'
               '<span data-wk-tail="1" style="position:absolute;bottom:-6px;left:20px;width:10px;height:10px;box-sizing:border-box;border-right:1px solid #E2E8F0;border-bottom:1px solid #E2E8F0;background:#fff;transform:rotate(45deg);"></span></div>')
     js = ('<script>(function(){var r=document.getElementById("wk-days");if(!r)return;var cur="0";function sel(i){cur=i;'
@@ -375,7 +378,7 @@ def days_chart(b, notes, th):
           'r.querySelectorAll("[data-wk-bar]").forEach(function(e){e.style.boxShadow=e===bar?"inset 0 0 0 2px "+e.getAttribute("data-wk-ink"):"";});'
           'r.querySelectorAll("[data-wk-ax]").forEach(function(e){var on=e.getAttribute("data-wk-ax")==i;e.style.fontWeight=on?"700":"";e.style.color=on?"#111":"";});'
           'var R=r.getBoundingClientRect(),a=bar.getBoundingClientRect(),top=Infinity;r.querySelectorAll("[data-wk-bar],[data-wk-lab]").forEach(function(e){var t=e.getBoundingClientRect().top;if(t<top)top=t;});'
-          'var cx=a.left+a.width/2-R.left,w=bb.offsetWidth,x=Math.round(Math.max(0,Math.min(R.width-w,cx-w/2)));'
+          'bb.style.left="0px";var cx=a.left+a.width/2-R.left,w=bb.offsetWidth,x=Math.round(Math.max(0,Math.min(R.width-w,cx-w/2)));'
           'bb.style.left=x+"px";bb.style.top=Math.round(top-R.top-bb.offsetHeight-9)+"px";tail.style.left=Math.round(Math.max(8,Math.min(w-18,cx-x-5)))+"px";}'
           'r.addEventListener("click",function(ev){var t=ev.target.closest("[data-wk],[data-wk-ax]");if(t)sel(t.getAttribute("data-wk")||t.getAttribute("data-wk-ax"));});'
           'window.addEventListener("resize",function(){sel(cur);});sel("0");setTimeout(function(){sel(cur);},300);window.addEventListener("load",function(){sel(cur);});})();</script>')
@@ -504,7 +507,7 @@ def page(col, b, market, mood, banner=None):
                 p_open = html[p0:html.find(">", p0) + 1]
                 html = html[:k].rstrip() + "</p>" + chart + '<div style="height:12px;"></div>' + p_open + html[k + len(token):]   # 그래프 ~ 이어지는 문단 12
             body, js = days_chart(b, col.get("day_notes") or {}, th)
-            days = gsection("요일별 흐름", body, "calendar")
+            days = gsection("지수 변화 분석", body, "calendar")
             k = html.find('</p></div>', html.find('data-lead="1"')) + len('</p></div>')   # 순서 = 한눈에 보기 → 요일별 흐름 → 한 주 분석 → 주간 업종 → 전문가 의견 → 기록
             html = html[:k] + dk.fix_colons(days) + html[k:]
             days = ""
@@ -512,7 +515,7 @@ def page(col, b, market, mood, banner=None):
             days = section("요일별 흐름", days_card(b, market), "calendar", th["solid"])
         k = html.find('<div data-related')
         extra = sector_section(col, b, th) if deep else ""
-        extra += gsection("전문가 의견, 맞았을까", thoughts_card(col["thoughts"], th["ink"]), "scale") if deep else ""
+        extra += gsection("이번 주 전문가 의견, 맞았을까", thoughts_card(col["thoughts"], th["ink"]), "scale") if deep else ""
         extra += ((gsection("Newfact 기록으로 본 한 주", records_card(col["records"], th), "news") if col.get("records") else "")
                   + days + (tail_section(col["tail"], b["us_last"], th["ink"]) if col.get("tail") and b.get("us_last") else "")
                   + (next_card(col["next"]) if col.get("next") else ""))
