@@ -78,6 +78,8 @@ def material_from_column(key, col_json=None, briefing_json=None, strict=False):
     status = col.get("status") or ("ready" if col_json else "")
     if status != "ready":
         return status or "없음", None, None
+    if col.get("kind") not in (None, "", "평일", "daily", "weekday"):   # 주간 시황(돌아보기 · 미리 보기)이 같은 자리를 씀(주간-시황-기획 6-2) — 주간 일지는 따로(2-3절)
+        return "주간 편", None, None
     if strict:
         day, slot = key[:10], key[11:]
         now = dt.datetime.now(KST)
