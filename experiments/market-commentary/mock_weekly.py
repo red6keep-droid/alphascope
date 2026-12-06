@@ -522,6 +522,48 @@ def page(col, b, market, mood, banner=None):
         ev = section("이번 주 일정", events_card(b["next_week"]["items"]), "calendar", th["solid"])
         k = html.find('</p></div>', html.find('data-lead="1"')) + len('</p></div>')   # 한눈에 보기 카드 바로 뒤
         html = html[:k] + dk.fix_colons(ev) + html[k:]
+    return alts(html, col, review, market)
+
+
+# 답 대기 시안 — 목업 안에 이름표로 나란히(확정되면 이 함수와 부르는 줄을 지운다)
+def alt_tag(text, sub=False):
+    return (f'<div style="margin:16px 0 6px;"><span style="display:inline-block;padding:2px 8px;border-radius:4px;background:{"#64748B" if sub else "#111"};'
+            f'color:#fff;font-size:12px;line-height:18px;font-weight:700;">{text}</span></div>')
+
+
+PREVIEW_ICONS = {"화요일 11월 수출입 동향": "t_ship", "금요일 밤 미국 고용보고서": "person", "증안펀드 집행과 외국인 수급": "scale"}
+
+
+def alts(html, col, review, market):
+    if review and col.get("thoughts") and market == "kr":
+        # ① 한눈에 보기 카드 — 지금(장 분위기 색) · A안 회색
+        a = html.rfind('<div style="background:', 0, html.find('data-lead="1"'))
+        b = html.find('</p></div>', a) + len('</p></div>')
+        card = html[a:b]
+        n_bg, n_bd = dk.CARD_DIR["neutral"]
+        gray = re.sub(r'background:#[0-9A-Fa-f]{6};border-radius:10px;', f'background:{n_bg};border-radius:10px;', card, count=1)
+        gray = re.sub(r'background:#[0-9A-Fa-f]{6};color:#[0-9A-Fa-f]{6};"><svg', 'background:#E5E7EB;color:#4B5563;"><svg', gray, count=1)
+        html = (html[:a] + alt_tag("지금 (추천) · 장 분위기 색 — 평일 시황과 같음") + card
+                + alt_tag("A안 · 회색 — 아래 구획들과 같은 톤", True) + gray + html[b:])
+        # ② 지수 차트 머리 — 지금(한 주 등락 있음) · B안 등락 뺌
+        k = html.find('<div class="wg-grid" data-wk-idx="1"')
+        if k > 0:
+            m = re.search(r'<b data-wk-n>(.*?)</b>.*?<span class="wg-x1" data-wk-x>(.*?)</span>', html[k:], re.S)
+            html = html[:k] + alt_tag("지금 (추천) · 머리에 한 주 등락 ▲0.94%") + html[k:]
+            if m:
+                strip = (f'{alt_tag("B안 · 등락 뺌 — 이름 · 종가만 (머리만 보임)", True)}<div class="wg-grid" style="grid-template-columns:1fr;margin:0 0 8px;">'
+                         f'<div class="wg-cell wg-big"><span class="wg-ch"><span class="wg-nm"><span class="wg-l1"><b>{m.group(1)}</b>'
+                         f'<span class="wg-x1">{m.group(2)}</span></span></span></span></div></div>')
+                e = html.find('</div></div><script>', html.find('data-wk-idx="1"')) + len('</div></div>')
+                html = html[:e] + strip + html[e:]
+    if not review and market == "kr":
+        # ③ 미리 보기 `이번 주 볼 것` 소제목 — 지금(번호) · A안(기본형 아이콘, 돌아보기 한 주 분석과 같은 꼴)
+        h = html.find(">이번 주 볼 것</h2>") + len(">이번 주 볼 것</h2>")
+        rows = "".join(f'<div style="font-size:19px;line-height:29px;color:#111;font-weight:700;padding-left:6px;margin:10px 0;display:flex;align-items:flex-start;gap:7px;">'
+                       f'<span style="flex:none;display:flex;align-items:center;height:29px;">{dk.soft_icon(ic, 30)}</span>'
+                       f'<span style="word-break:keep-all;">{dk.esc(t)}</span></div>' for t, ic in PREVIEW_ICONS.items())
+        html = (html[:h] + alt_tag("A안 (추천) · 아이콘 — 돌아보기 소제목과 같은 꼴") + rows
+                + alt_tag("지금 · 번호", True) + html[h:])
     return html
 
 
