@@ -378,11 +378,12 @@ def days_chart(b, notes, th):
           'r.querySelectorAll("[data-wk-bar]").forEach(function(e){e.style.boxShadow=e===bar?"inset 0 0 0 2px "+e.getAttribute("data-wk-ink"):"";});'
           'r.querySelectorAll("[data-wk-ax]").forEach(function(e){var on=e.getAttribute("data-wk-ax")==i;e.style.fontWeight=on?"700":"";e.style.color=on?"#111":"";});'
           'var R=r.getBoundingClientRect(),a=bar.getBoundingClientRect(),top=Infinity;r.querySelectorAll("[data-wk-bar],[data-wk-lab]").forEach(function(e){var t=e.getBoundingClientRect().top;if(t<top)top=t;});'
-          'bb.style.left="0px";var cx=a.left+a.width/2-R.left,w=bb.offsetWidth,x=Math.round(Math.max(0,Math.min(R.width-w,cx-w/2)));'
+          'bb.style.left="0px";var P=r.parentElement.getBoundingClientRect(),h=r;while(h&&h.tagName!=="H2")h=h.previousElementSibling;var ic=h&&h.querySelector("span"),L0=(ic?ic.getBoundingClientRect().left:P.left+6)-R.left,R0=P.right-R.left;'
+          'var cx=a.left+a.width/2-R.left,w=bb.offsetWidth,x=Math.round(Math.max(L0,Math.min(R0-w,cx-w/2)));'
           'bb.style.left=x+"px";bb.style.top=Math.round(top-R.top-bb.offsetHeight-9)+"px";tail.style.left=Math.round(Math.max(8,Math.min(w-18,cx-x-5)))+"px";}'
           'r.addEventListener("click",function(ev){var t=ev.target.closest("[data-wk],[data-wk-ax]");if(t)sel(t.getAttribute("data-wk")||t.getAttribute("data-wk-ax"));});'
           'window.addEventListener("resize",function(){sel(cur);});sel("0");setTimeout(function(){sel(cur);},300);window.addEventListener("load",function(){sel(cur);});})();</script>')
-    return (f'<style>#wk-days [data-wk-ax]{{cursor:pointer;}}</style><div id="wk-days" style="position:relative;padding-top:39px;margin:0 -10px;">' + chart + bubble + notes_html + '</div>'), js
+    return (f'<style>#wk-days [data-wk-ax]{{cursor:pointer;}}</style><div id="wk-days" style="position:relative;padding-top:39px;margin:0 -8px;">' + chart + bubble + notes_html + '</div>'), js   # 카드 폭 = 본문보다 넓게, 그래프 카드 자체 바깥 5 + 8 = 화면 끝 1px 안쪽(390 폭) — 더 넓히면 화면을 넘어 좌우로 흔들림
 
 
 def next_card(items):
