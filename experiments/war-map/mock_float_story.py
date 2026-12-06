@@ -7,7 +7,7 @@
 - 원 = 배너 아래 끝과 제목 영역 경계의 오른쪽 끝, 원 가운데가 경계에 걸침. 화면에 고정돼 떠 있다가
   `한눈에 보기` 카드가 원 자리까지 올라오면 숨고(그 아래 본문 내내 숨김), 위로 올리면 다시 나타난다.
 - 원을 누르면 배너가 위로 올라가며 사라지고, 제목 영역이 아래로 벌어지며 그 사이에 `만화로 보는 증시시황`(가칭)이 펼쳐진다.
-  펼친 칸 = 다크 모드 수준 네이비 바탕(#0F1626) · 펼쳤을 때 시황 제목 위 여백 +20 · 그림은 글 폭(좌우 14 · 둥글기 8) · 강조 문장 굵게 · 맨 위 `쩐의 전쟁` 배너(바탕 없는 그림 한 장 = 글자 + 작은 글씨 `만화로 보는 증시시황` + 맞선 두 캐릭터, 글 폭의 90% 가운데, 위 20 · 아래 23) + 오른쪽 위 원 × 닫기(배너 위에 얹음)(그래프 전체 보기 닫기와 같은 크기 30 · × 14 · 원 #26365F · × 흰색) → 편 제목(강좌 제목 크기 26/36 · 800, 위 여백 10) → 그림 2장(둘째 그림 제목도 26/36 · 800) · 일지 글 = 20/37(블로그 본문 19 보다 1 크게) → 끝 물음(색 칸 없이 점선 테두리 — 펼친 칸 색이 장마다 달라서).
+  펼친 칸 = 다크 모드 수준 네이비 바탕(#0F1626) · 펼쳤을 때 시황 제목 위 여백 +20 · 그림은 글 폭(좌우 14 · 둥글기 8) · 강조 문장 굵게 · 맨 위 `쩐의 전쟁` 배너(바탕 없는 그림 한 장 = 글자 + 작은 글씨 `만화로 보는 증시시황` + 맞선 두 캐릭터, 글 폭의 90% 가운데, 위 20 · 아래 23) + 오른쪽 위 원 × 닫기(가운데 = 상단 전체 메뉴 버튼 가운데). 상단 = 실제 앱(폰)처럼 뒤로 · 제목 · `11.17 종가`(나라 이름 뺌) · 공유 · 전체 메뉴(그래프 전체 보기 닫기와 같은 크기 30 · × 14 · 원 #26365F · × 흰색) → 편 제목(강좌 제목 크기 26/36 · 800, 위 여백 10) → 그림 2장(둘째 그림 제목도 26/36 · 800) · 일지 글 = 20/37(블로그 본문 19 보다 1 크게) → 끝 물음(색 칸 없이 점선 테두리 — 펼친 칸 색이 장마다 달라서).
   맨 아래 `접기`(더 보기 버튼과 같은 크기 dk.FOLD_BTN, 바탕 · 테두리 #1F2C4E = 원 × 닫기보다 조금 어둡게(넓어서) · 글자 흰색) = 시황 글로 돌아감.
 - 원 안 그림 = 하락이 밤 들판 걷기 B안 루프(output/img/float_down_b.gif, 원을 다 채움 · 처음부터 왼쪽으로 걸음). 펼친 칸 이름 줄 32 는 아직 A안 자리 채우기. 일지 글 = 일지 시험 글(diary-test 5차) 한 편을 자리 채우기로.
 - 출력: output/mock_float_story.html (커밋 안 함). AI 0 · 네트워크 0.
@@ -163,6 +163,20 @@ JS = """
 <script>
 (function(){
   var D=%(D)d, GUT=%(GUT)d, GAP=%(GAP)d;
+  function addMenu(){   // 상단 = 실제 앱(폰)처럼 공유 버튼 뒤 전체 메뉴 버튼(테마 .nav-toggle 같은 꼴 · body.detail-nav)
+    var meta=document.querySelector('.pr-sticky .post-title-meta');
+    if(!meta||meta.querySelector('.nav-toggle')) return !!meta;
+    var t=document.createElement('button'); t.className='nav-toggle'; t.type='button'; t.setAttribute('aria-label','메뉴 열기');
+    t.innerHTML='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 6h18M3 12h18M3 18h18"/></svg>';
+    meta.appendChild(t); document.body.classList.add('detail-nav'); return true;
+  }
+  if(!addMenu()) window.addEventListener('load', addMenu);
+  function alignX(){   // × 닫기 가운데 = 전체 메뉴 버튼 가운데(세로선)
+    var t=document.querySelector('.pr-sticky .nav-toggle'), x=document.getElementById('wf-x'), inn=document.querySelector('#wf-diary .wf-in');
+    if(!t||!x||!inn) return;
+    var tr=t.getBoundingClientRect(), ir=inn.getBoundingClientRect();
+    x.style.right='auto'; x.style.left=Math.round(tr.left+tr.width/2-ir.left-x.offsetWidth/2)+'px';
+  }
   var fig=document.querySelector('figure[data-bleed]');
   var head=document.querySelector('h2[data-headline]');
   if(!fig||!head) return;
@@ -219,7 +233,7 @@ JS = """
     var t=setInterval(function(){ if(window.scrollY<2){ clearInterval(t); cb(); } },30);
   }
   btn.addEventListener('click', function(){
-    open=true; check();
+    open=true; check(); addMenu(); alignX();
     toTop(function(){
       var h=fig.offsetHeight;
       fig.style.height=h+'px'; fig.offsetHeight;
@@ -241,7 +255,7 @@ JS = """
   document.getElementById('wf-close').addEventListener('click', closeDiary);
   document.getElementById('wf-x').addEventListener('click', closeDiary);
   window.addEventListener('scroll', check, {passive:true});
-  window.addEventListener('resize', function(){ if(!open) place(); });
+  window.addEventListener('resize', function(){ alignX(); if(!open) place(); });
   window.addEventListener('load', place);
   place();
   var q=new URLSearchParams(location.search);   // 확인용: ?y=스크롤 · ?open=1 누른 뒤 · ?close=1 닫은 뒤
@@ -265,6 +279,8 @@ def build(mood):
         subprocess.run([sys.executable, os.path.join(EXP, "market-commentary", script)], check=True)
     h = open(SRC, encoding="utf-8").read()
     h = h.replace("[보합 · 시안 A 업종과 주요 종목까지] ", "")   # 색 시안 파일 제목 머리 빼기
+    import re
+    h = re.sub(r'(data-title-basis="1"[^>]*>[^<]*?)(?:미국|한국) 종가', r'\1종가', h)   # 제목 줄 날짜 `11.17 미국 종가` → `11.17 종가`(메뉴 버튼이 들어와 좁음)
     h = h.replace("story-mock/", "../../market-commentary/output/story-mock/")   # 시황 목업의 그림 = 그 폴더 것 그대로
     import json
     js = JS % {"D": D, "GUT": GUT, "GAP": GAP, "IMGSRC": IMGSRC, "DIARY": json.dumps(diary_html(), ensure_ascii=False)}
