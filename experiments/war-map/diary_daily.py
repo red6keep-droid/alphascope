@@ -87,6 +87,8 @@ def material_from_column(key, col_json=None, briefing_json=None, strict=False):
         if slot == "pm" and (not isinstance(w, dt.datetime) or w < dt.datetime.fromisoformat(day).replace(hour=PC.PM_MIN_WRITTEN[0], minute=PC.PM_MIN_WRITTEN[1], tzinfo=KST)):
             return "이른 글(저녁 마감 전)", None, None
     briefing = json.load(open(briefing_json, encoding="utf-8")) if briefing_json else PC._get_json(f"{PC.RAW}/briefing/{key}.json")
+    if not briefing:   # 묶음이 없으면 시황이 안 나간 편(12-05 저녁: 시황 세 번 실패 · 묶음 없음) — 손 실행도 쓰지 않음
+        return "시황 묶음 없음", None, None
     title, html, _ = render(col, briefing)
     return "ready", title + "\n" + page_text(html), briefing   # 첫 줄 = 글 제목(`12.04 증시 시황 : 머리 제목`) — 시험 재료와 같은 꼴, 재료의 머리 제목이 여기서 나옴
 
