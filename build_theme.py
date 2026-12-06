@@ -5,6 +5,9 @@
 
     python build_theme.py              # index.html   — 블로거에 올리는 테마 XML
     python build_theme.py --preview    # preview.html — 브라우저로 여는 디자인 확인용
+    python build_theme.py --check      # 만들기만 하고 지금 index.html 과 대조 (다르면 종료 코드 1, 커밋 훅이 쓴다)
+
+index.html 은 결과물이다 — 손으로 고치지 않는다. 고치면 원본과 어긋나 다시 만들 때 그 수정이 지워진다.
 
 Blogger 전용 부분(위젯 선언, 뷰 분기, 글 보기·댓글 스타일)은 이 파일이 갖는다.
 그 영역은 블로거에 올리기 전에는 눈으로 볼 수 없으므로, preview.html 이
@@ -1195,7 +1198,7 @@ def firebase_web_key():
     return key
 
 
-def build_theme(parts):
+def build_theme(parts, check=False):
     """블로거에 붙여넣는 테마 XML 을 만든다."""
     includables, n = blog_includables()
     # 공유 버튼: 제목 아래(headerByline)에는 두지 않고 본문 아래(postFooter)에만
@@ -1248,8 +1251,34 @@ def build_theme(parts):
         line = out.split("<!DOCTYPE html>", 1)[1].split("\n")[ln - 1]
         sys.exit(f"[build_theme] XML 오류 {e}\n  {line[max(0, col - 70):col + 70]!r}")
 
+    if check:
+        check_theme(out)
+        return
     io.open(TARGET, "w", encoding="utf-8", newline="\n").write(out)
     print(f"{TARGET} 생성 완료 — {out.count(chr(10)) + 1}줄, Blog1 includable {n}개 재사용, XML 검증 통과")
+
+
+def check_theme(out):
+    """다시 만든 테마와 지금 index.html 을 대조한다. 다르면 다른 곳을 보여 주고 종료 코드 1."""
+    import difflib
+    now = io.open(TARGET, encoding="utf-8").read() if os.path.exists(TARGET) else ""
+    if now == out:
+        print(f"[build_theme] {TARGET} = 원본으로 다시 만든 것과 같음")
+        return
+    a, b = now.split("\n"), out.split("\n")
+    hunks = [o for o in difflib.SequenceMatcher(None, a, b, autojunk=False).get_opcodes() if o[0] != "equal"]
+    print(f"[build_theme] {TARGET} 이 원본으로 다시 만든 것과 {len(hunks)}군데 다릅니다 (< 지금 index.html · > 원본으로 만든 것)")
+    for tag, i1, i2, j1, j2 in hunks[:8]:
+        print(f"  --- {TARGET} {i1 + 1}줄")
+        for x in a[i1:i2][:3]:
+            print("  < " + x.strip()[:110])
+        for x in b[j1:j2][:3]:
+            print("  > " + x.strip()[:110])
+    if len(hunks) > 8:
+        print(f"  … 나머지 {len(hunks) - 8}군데")
+    print("  index.html 만 고쳤으면 → 그 수정을 원본(alphaflow-home.html · build_theme.py · experiments/site-search/)에 옮기고 python build_theme.py")
+    print("  원본만 고쳤으면 → python build_theme.py 로 index.html 을 다시 만들어 같이 커밋")
+    sys.exit(1)
 
 
 def footer_with_attribution(footer_html):
@@ -2157,7 +2186,7 @@ def main():
     if "--preview" in sys.argv[1:]:
         build_preview(parts)
     else:
-        build_theme(parts)
+        build_theme(parts, check="--check" in sys.argv[1:])
 
 
 if __name__ == "__main__":

@@ -2,5 +2,7 @@
 # 헌법 제11조 검사 — 이번 커밋에 더한 줄
 PY="$(command -v python3 || command -v python)"
 "$PY" .githooks/check_public.py pre-commit || exit 1
+# 테마 원본 대조 — index.html 은 build_theme.py 결과물
+"$PY" .githooks/check_theme.py || exit 1
 # 버튼 공통 규칙 — 검은 바탕 버튼 막기(가이드라인 10절)
 exec "$PY" .githooks/check_buttons.py
