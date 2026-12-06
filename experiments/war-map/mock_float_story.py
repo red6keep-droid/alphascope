@@ -7,7 +7,7 @@
 - 원 = 배너 아래 끝과 제목 영역 경계의 오른쪽 끝, 원 가운데가 경계에 걸침. 화면에 고정돼 떠 있다가
   `한눈에 보기` 카드가 원 자리까지 올라오면 숨고(그 아래 본문 내내 숨김), 위로 올리면 다시 나타난다.
 - 원을 누르면 배너가 위로 올라가며 사라지고, 제목 영역이 아래로 벌어지며 그 사이에 `만화로 보는 증시시황`(가칭)이 펼쳐진다.
-  펼친 칸 = 다크 모드 수준 네이비 바탕(#0F1626) · 펼쳤을 때 시황 제목 위 여백 +20 · 그림은 글 폭(좌우 14 · 둥글기 8) · 강조 문장 굵게 · 맨 위 캐릭터 그림 32(자리 채우기 = 하락이 걷기, 사용자가 GIF 를 만듦) + `만화로 보는 증시시황`(20/30, 아래 여백 23) + 오른쪽 원 × 닫기(그래프 전체 보기 닫기와 같은 크기 30 · × 14 · 원 #26365F · × 흰색) → 편 제목(강좌 제목 크기 26/36 · 800) → 그림 2장(둘째 그림엔 작은 제목) → 끝 물음.
+  펼친 칸 = 다크 모드 수준 네이비 바탕(#0F1626) · 펼쳤을 때 시황 제목 위 여백 +20 · 그림은 글 폭(좌우 14 · 둥글기 8) · 강조 문장 굵게 · 맨 위 `쩐의 전쟁` 배너(글 폭 · 가장자리를 바탕에 녹임) + 그 아래 작은 글씨 `만화로 보는 증시시황`(14/20 가운데, 아래 여백 23) + 오른쪽 위 원 × 닫기(배너 위에 얹음)(그래프 전체 보기 닫기와 같은 크기 30 · × 14 · 원 #26365F · × 흰색) → 편 제목(강좌 제목 크기 26/36 · 800) → 그림 2장(둘째 그림엔 작은 제목) → 끝 물음(색 칸 없이 점선 테두리 — 펼친 칸 색이 장마다 달라서).
   맨 아래 `접기`(더 보기 버튼과 같은 크기 dk.FOLD_BTN, 바탕 · 테두리 #1F2C4E = 원 × 닫기보다 조금 어둡게(넓어서) · 글자 흰색) = 시황 글로 돌아감.
 - 원 안 그림 = 하락이 밤 들판 걷기 B안 루프(output/img/float_down_b.gif, 원을 다 채움 · 처음부터 왼쪽으로 걸음). 펼친 칸 이름 줄 32 는 아직 A안 자리 채우기. 일지 글 = 일지 시험 글(diary-test 5차) 한 편을 자리 채우기로.
 - 출력: output/mock_float_story.html (커밋 안 함). AI 0 · 네트워크 0.
@@ -98,6 +98,9 @@ def diary_from_test6():
 
 
 DIARY = diary_from_test6() or dict(DIARY, who="하락이")
+# 12-06 디자인 확인용: 글과 상관없이 그림 2장을 자리 채우기로 넣음(점선 자리 대신)
+DIARY = dict(DIARY, img="img/float_diary_X01.webp", img2="img/float_diary_M03.webp")
+BANNER = "img/banner_jjeon.webp"   # 쩐의 전쟁 머리 배너(cells/src/banner_jjeon.png 를 위아래 잘라 1086×388)
 
 
 def fig(img, ph):
@@ -122,11 +125,10 @@ figure[data-bleed].wf-fig img{{transition:transform .45s cubic-bezier(.4,0,.2,1)
 figure[data-bleed].wf-up img{{transform:translateY(-100%);opacity:0;}}
 #wf-diary{{overflow:hidden;height:0;margin:0 -14px;background:#0F1626;transition:height .5s cubic-bezier(.4,0,.2,1),margin-bottom .5s;}}
 #wf-diary.wf-on{{margin-bottom:20px;}}
-#wf-diary .wf-in{{padding:24px 14px 28px;}}
-#wf-diary .wf-top{{display:flex;align-items:center;gap:8px;margin:0 0 23px;}}
-#wf-diary .wf-char{{flex:none;display:block;width:32px;height:32px;object-fit:cover;}}
-#wf-diary .wf-series{{flex:1;min-width:0;margin:0;font-size:20px;line-height:30px;font-weight:700;color:#E5E9F2;word-break:keep-all;}}
-#wf-x{{flex:none;display:flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:50%;background:#26365F;border:0;padding:0;cursor:pointer;-webkit-tap-highlight-color:transparent;}}
+#wf-diary .wf-in{{position:relative;padding:24px 14px 28px;}}
+#wf-diary .wf-banner{{display:block;width:100%;height:auto;margin:0;-webkit-mask-image:linear-gradient(90deg,transparent,#000 4%,#000 96%,transparent),linear-gradient(transparent,#000 6%,#000 94%,transparent);-webkit-mask-composite:source-in;mask-image:linear-gradient(90deg,transparent,#000 4%,#000 96%,transparent),linear-gradient(transparent,#000 6%,#000 94%,transparent);mask-composite:intersect;}}   /* 가장자리를 바탕에 녹임 — 그림 바탕(#0E182D)과 펼친 칸 색이 달라도 상자로 안 보이게 */
+#wf-diary .wf-series{{margin:4px 0 23px;font-size:14px;line-height:20px;font-weight:500;color:#9AA6BD;text-align:center;}}
+#wf-x{{position:absolute;top:10px;right:10px;z-index:1;display:flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:50%;background:#26365F;border:0;padding:0;cursor:pointer;-webkit-tap-highlight-color:transparent;}}
 #wf-x:active{{transform:scale(.92);}}
 #wf-diary h3{{margin:0 0 16px;font-size:26px;line-height:36px;font-weight:800;color:#fff;word-break:keep-all;}}
 #wf-diary h4{{margin:24px 0 10px;font-size:17px;line-height:26px;font-weight:700;color:#E5E9F2;word-break:keep-all;}}
@@ -134,7 +136,7 @@ figure[data-bleed].wf-up img{{transform:translateY(-100%);opacity:0;}}
 #wf-diary figure img{{display:block;width:100%;height:auto;border-radius:8px;}}
 #wf-diary p b{{font-weight:700;color:#fff;}}
 #wf-diary p{{margin:0 0 12px;font-size:17px;line-height:29px;color:#C9D1E0;word-break:keep-all;}}
-#wf-diary .wf-q{{margin:20px 0 8px;padding:12px 14px;border-radius:12px;background:#1A2440;font-size:16px;line-height:24px;font-weight:700;color:#fff;}}
+#wf-diary .wf-q{{margin:20px 0 8px;padding:11px 13px;border-radius:12px;border:1px dashed rgba(255,255,255,.32);font-size:16px;line-height:24px;font-weight:700;color:#fff;}}
 #wf-diary .wf-say{{font-size:15px;line-height:23px;color:#9AA6BD;}}
 #wf-close{{width:100%;margin:20px 0 0;font-family:inherit;{dk.FOLD_BTN}background:#1F2C4E;border-color:#1F2C4E;color:#fff;}}
 #wf-close svg{{transform:rotate(180deg);}}
@@ -146,9 +148,9 @@ figure[data-bleed].wf-up img{{transform:translateY(-100%);opacity:0;}}
 def diary_html():
     d = DIARY
     return (f'<div id="wf-diary" aria-hidden="true"><div class="wf-in">'
-            f'<div class="wf-top"><img class="wf-char" src="img/float_down_a.gif" alt="">'   # 자리 채우기 — 사용자가 만들 GIF 로 바꿈
+            f'<img class="wf-banner" src="{BANNER}" alt="쩐의 전쟁" width="1086" height="388">'
             f'<p class="wf-series">만화로 보는 증시시황</p>'
-            f'<button id="wf-x" type="button" aria-label="닫기"><svg width="14" height="14" viewBox="0 0 10 10" fill="none" stroke="#fff" stroke-width="1.4" stroke-linecap="round" aria-hidden="true"><path d="M2 2l6 6M8 2L2 8"/></svg></button></div><h3>{d["title"]}</h3>'
+            f'<button id="wf-x" type="button" aria-label="닫기"><svg width="14" height="14" viewBox="0 0 10 10" fill="none" stroke="#fff" stroke-width="1.4" stroke-linecap="round" aria-hidden="true"><path d="M2 2l6 6M8 2L2 8"/></svg></button><h3>{d["title"]}</h3>'
             f'{fig(d["img"], d.get("ph"))}'
             f'<p>{d["text"]}</p>'
             f'<h4>{d["sub2"]}</h4>'
