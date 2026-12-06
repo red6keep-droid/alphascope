@@ -1,0 +1,58 @@
+name: 전장 일지 시험
+
+# 전장 일지 자동화 8차 시험 — 운영 글쓴이 고르기(experiments/war-map/diary_test8.py). 손 실행만.
+# Gemini 키가 GitHub 시크릿에만 있어 여기서 돈다. 글쓴이마다 한 잡(동시에): Gemma 4 31B · Gemini 3.1 Flash Lite.
+# 호출 = 글쓴이마다 열 편 × 사슬 두 번 × 평균 약 1.6번 ≈ 30회. Groq · Gemini flash · NVIDIA 0.
+# 쓰기 없음(Blogger · gh-pages · 상태 저장소 0) · Slack 없음 — 결과는 artifact(results8_*.json)로만, 집 PC 에서 받아 목업을 만든다.
+on:
+  workflow_dispatch:
+    inputs:
+      runs:
+        description: '사슬 몇 번'
+        type: string
+        default: '2'
+
+permissions:
+  contents: read
+
+jobs:
+  write:
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    strategy:
+      fail-fast: false
+      matrix:
+        writer: [gemma-31b, gemini-lite31]
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+          cache: pip
+      - name: Install dependencies
+        run: pip install -r experiments/daily-report/requirements.txt
+      - name: Gemma 4 31B model name
+        if: matrix.writer == 'gemma-31b'
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: |
+          python - <<'PY' >> "$GITHUB_ENV"
+          import os, requests
+          r = requests.get("https://generativelanguage.googleapis.com/v1beta/models", params={"key": os.environ["GEMINI_API_KEY"], "pageSize": 1000}, timeout=30)
+          names = [m["name"].split("/")[-1] for m in r.json().get("models", []) if "gemma-4-31b" in m["name"]]
+          import sys
+          print("gemma 4 31b 후보:", names, file=sys.stderr)
+          if names:
+              print("GEMMA31_MODEL=" + sorted(names, key=lambda n: ("-it" not in n, len(n)))[0])
+          PY
+      - name: Write
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          PYTHONIOENCODING: utf-8
+        run: python experiments/war-map/diary_test8.py --writer ${{ matrix.writer }} --runs ${{ inputs.runs }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: results8-${{ matrix.writer }}
+          path: experiments/war-map/diary-test/results8_${{ matrix.writer }}.json
+          if-no-files-found: ignore

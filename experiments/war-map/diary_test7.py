@@ -537,9 +537,9 @@ def show_material():
 
 
 # ── 목업 ─────────────────────────────────────────────
-def page():
+def page(src="results7.json", dst="mock_diary_test7.html", title="전장 일지 자동화 7차 시험", head="전장 일지 자동화 7차 시험 — 이어지는 열 편 사슬, 이어 쓰기는 소재가 있을 때만"):
     use()
-    res = json.load(open(os.path.join(T, "results7.json"), encoding="utf-8"))
+    res = json.load(open(os.path.join(T, src), encoding="utf-8"))
     tabs, days = [], []
     stat = {w: {"pass": 0, "first": 0, "n": 0, "writes": 0} for w in res["writers"]}
     links = {"yes": 0, "no": 0}
@@ -605,15 +605,15 @@ def page():
           "document.querySelectorAll('.tabs button').forEach(function(b){b.onclick=function(){show(b.dataset.day)}});"
           f"show('{ORDER[0]}');")
     out = f"""<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>전장 일지 자동화 7차 시험</title><style>{D4.CSS}.cols{{grid-template-columns:repeat(2,minmax(280px,1fr))}}</style></head><body><div class="wrap">
-<h1>전장 일지 자동화 7차 시험 — 이어지는 열 편 사슬, 이어 쓰기는 소재가 있을 때만</h1>
+<title>{title}</title><style>{D4.CSS}.cols{{grid-template-columns:repeat(2,minmax(280px,1fr))}}</style></head><body><div class="wrap">
+<h1>{head}</h1>
 <table class="sumt"><tr><th>쓰는 모델</th><th>첫 번에 통과</th><th>걸린 칸 다시 써서 통과</th><th>평균 쓰기 횟수</th><th>이어 쓰기</th></tr>{rows}</table>
 <div class="tabs">{"".join(tabs)}</div>{"".join(days)}
 <p class="cap">목업 — 사슬 두 번(1번째 · 2번째), 발행 순서로 같은 시장끼리 앞 편 끝 물음을 넘김. 이음 = 앞 편 소재 낱말이 오늘 머리 제목 · 변수 제목에 있을 때.
 6차에서 더한 검사: 일정의 때 · 제목의 장중 고지 · 날씨 · 밤낮 값 이름 · 연속 일수 · 미국 편 한국 이야기 · 끝 물음 소재. 점선 상자 = 고른 카드 · 날씨 · 밤낮(그림은 안 그림).
 <span class="add">노란 바탕</span> = 코드가 붙인 문장.</p>
 </div><script>{js}</script></body></html>"""
-    open(os.path.join(HERE, "output", "mock_diary_test7.html"), "w", encoding="utf-8").write(out)
+    open(os.path.join(HERE, "output", dst), "w", encoding="utf-8").write(out)
     print(re.sub(r"<[^>]+>", " ", rows))
 
 
