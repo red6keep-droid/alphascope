@@ -453,21 +453,26 @@ def week_label(monday):
 
 def icon_heads(html, col, first_gap=False):
     """소제목 = 칼럼 소제목 아이콘 꼴(기본형 원 30, 둘째 줄은 아래로 흐르고 아이콘은 첫 줄 가운데). 돌아보기 `한 주 분석` · 미리 보기 `이번 주 볼 것` 같이.
-    first_gap = 첫 소제목 위 여백 = TITLE_TOP · 그다음 소제목 +15 (구획 제목을 뺀 돌아보기)."""
+    first_gap = 소제목 위 여백 = TITLE_TOP (구획 제목을 뺀 돌아보기)."""
     KEEP = "word-break:keep-all !important;"   # 테마의 글자 단위 줄바꿈을 덮음 = 띄어쓰기에서 줄바꿈
     for x in col.get("drivers") or []:
         if not x.get("icon"):
             continue
         for i in range(1, 6):
             old = f'<span style="display:flex;align-items:center;gap:7px;"><span>{i}. {dk.esc(x["heading"])}</span>'
-            if old in html:
-                if first_gap:   # 첫 소제목 = 구획 제목과 같은 위 여백(TITLE_TOP) · 그다음 소제목 +15
-                    j = html.rfind("margin:24px 0 10px;", 0, html.find(old))
-                    html = html[:j] + f"margin:{TITLE_TOP if i == 1 else 39}px 0 10px;" + html[j + len("margin:24px 0 10px;"):]
-                html = html.replace(old, '<span style="display:flex;align-items:flex-start;gap:7px;">'
-                                    f'<span style="flex:none;display:flex;align-items:center;height:29px;height:1lh;">{dk.soft_icon(x["icon"], 30)}</span>'
-                                    f'<span style="{KEEP}">{dk.esc(x["heading"])}</span>', 1)
-                break
+            if old not in html:
+                continue
+            while old in html:   # 같은 글이 화면에 두 번 그려지는 자리까지 모두
+                k = html.find(old)
+                if first_gap:   # 한 주 분석 소제목 위 여백 = 구획 제목과 같은 TITLE_TOP — 그 소제목 칸(data-sub)의 여백만 바꿈
+                    d = html.rfind("<div data-sub", 0, k)
+                    tag = re.sub(r"margin:\d+px 0 10px;", f"margin:{TITLE_TOP}px 0 10px;", html[d:k], count=1)
+                    html = html[:d] + tag + html[k:]
+                    k = html.find(old)
+                html = (html[:k] + '<span style="display:flex;align-items:flex-start;gap:7px;">'
+                        f'<span style="flex:none;display:flex;align-items:center;height:29px;height:1lh;">{dk.soft_icon(x["icon"], 30)}</span>'
+                        f'<span style="{KEEP}">{dk.esc(x["heading"])}</span>' + html[k + len(old):])
+            break
     return html
 
 
