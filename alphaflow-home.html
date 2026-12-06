@@ -3581,6 +3581,130 @@ function newsStrip(box, track, dotBox) {
   b.parentNode.removeChild(b);
 })();
 
+/* ============================================================ 만화로 보는 증시시황(전장 일지) = 시황 글의 떠 있는 원 (12-06 정식 발행)
+   시황 머리글 [data-edition="YYYY-MM-DD-am|pm"] 의 편 파일(newfact-diary.pages.dev/e/{편}.json, 전장 일지 워크플로가 올림)이 있을 때만 원을 띄운다 — 없으면(404 · 아직 안 씀 · 안 낸 편) 아무것도 안 함.
+   화면 = 목업 experiments/war-map/mock_float_story.py 와 같은 값: 원 지름 59 · 화면 오른쪽 6 · 배너 아래 끝에 원 가운데 · 제목 두 줄이 원 영역에 안 들어오게 줄바꿈/내림 ·
+   `한눈에 보기` 줄이 원 아래 끝까지 올라오면 숨김 · 누르면 맨 위로 → 배너가 위로 사라지고 그 자리에 일지가 펼쳐짐 · 바탕색 = 그날 주인공(하락 네이비 · 상승 주황 섞음 · 보합 보라 섞음) */
+(function () {
+  'use strict';
+  var head = document.querySelector('.post-body h2[data-headline][data-edition]');
+  var fig = document.querySelector('.post-body figure[data-bleed]');
+  if (!head || !fig || !window.fetch) return;
+  var key = head.getAttribute('data-edition');
+  if (!/^\d{4}-\d{2}-\d{2}-(am|pm)$/.test(key)) return;
+  var IMG = 'https://img.newfact.app/diary/', D = 59, GUT = 6, GAP = 2;
+  var PANEL = { down: ['#0F1626', '#26365F', '#1F2C4E'], up: ['#211916', '#3C3531', '#342C28'], mid: ['#201A2C', '#3A3446', '#322C3E'] };
+  var GIF = { down: 'float_down_b.gif', up: 'float_up_b.gif', mid: 'float_mid_b.gif' };
+  var CHEV = '<svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex:none;transform:rotate(180deg);"><path d="M4 6l4 4 4-4"/></svg>';
+  function esc(t) { var d = document.createElement('div'); d.textContent = t == null ? '' : String(t); return d.innerHTML; }
+  function css(p) {
+    return '#wf-btn{position:fixed;z-index:40;width:' + D + 'px;height:' + D + 'px;padding:0;border:0;border-radius:50%;background:#fff;box-shadow:0 2px 8px rgba(0,0,0,.12);overflow:hidden;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:opacity .2s,transform .2s;-webkit-tap-highlight-color:transparent;}' +
+      '#wf-btn img{display:block;width:100%;height:100%;object-fit:cover;}#wf-btn:active{transform:scale(.94);}#wf-btn.wf-hide{opacity:0;transform:scale(.8);pointer-events:none;}' +
+      'figure[data-bleed].wf-fig{overflow:hidden;transition:height .45s cubic-bezier(.4,0,.2,1),margin-bottom .45s;}figure[data-bleed].wf-fig img{transition:transform .45s cubic-bezier(.4,0,.2,1),opacity .45s;}figure[data-bleed].wf-up img{transform:translateY(-100%);opacity:0;}' +
+      '#wf-diary{overflow:hidden;height:0;margin:0 -14px;background:' + p[0] + ';transition:height .5s cubic-bezier(.4,0,.2,1),margin-bottom .5s;}#wf-diary.wf-on{margin-bottom:20px;}#wf-diary .wf-in{position:relative;padding:24px 14px 28px;}' +
+      '#wf-diary .wf-banner{display:block;width:369px;max-width:calc(100% + 7px)!important;height:auto;margin:20px 0 43px 7px;}' +
+      '#wf-x{position:absolute;top:10px;right:10px;z-index:1;display:flex;align-items:center;justify-content:center;width:35px;height:35px;border-radius:50%;background:' + p[1] + ';border:0;padding:0;cursor:pointer;-webkit-tap-highlight-color:transparent;}#wf-x:active{transform:scale(.92);}' +
+      '#wf-diary h3{margin:0 0 16px;font-size:26px;line-height:36px;font-weight:800;color:#fff;word-break:keep-all;}#wf-diary h4{margin:34px 0 16px;font-size:27px;line-height:37px;font-weight:800;color:#E5E9F2;word-break:keep-all;}' +
+      '#wf-diary figure{margin:0 0 12px;}#wf-diary figure img{display:block;width:100%;height:auto;border-radius:8px;}#wf-diary p b{font-weight:700;color:#fff;}' +
+      '#wf-diary p{margin:0 0 12px;font-size:22px;line-height:41px;color:#C9D1E0;word-break:keep-all;}' +
+      '#wf-diary .wf-q{margin:20px 0 8px;padding:11px 13px;border-radius:12px;border:1px dashed rgba(255,255,255,.32);font-size:16px;line-height:24px;font-weight:700;color:#fff;}#wf-diary .wf-say{font-size:15px;line-height:23px;color:#9AA6BD;}' +
+      '#wf-close{width:100%;margin:20px 0 0;font-family:inherit;cursor:pointer;display:flex;justify-content:center;align-items:center;gap:6px;padding:8px 12px;background:' + p[2] + ';border:1px solid ' + p[2] + ';border-radius:8px;color:#fff;font-size:14px;line-height:20px;font-weight:700;}#wf-close:active{background:' + p[1] + ';}';
+  }
+  function panel(d) {
+    var h = '<div class="wf-in"><img class="wf-banner" src="' + IMG + 'banner_jjeon.webp" alt="쩐의 전쟁 만화로 보는 증시시황" width="1199" height="306">' +
+      '<button id="wf-x" type="button" aria-label="닫기"><svg width="14" height="14" viewBox="0 0 10 10" fill="none" stroke="#fff" stroke-width="1.4" stroke-linecap="round" aria-hidden="true"><path d="M2 2l6 6M8 2L2 8"/></svg></button>';
+    (d.cuts || []).forEach(function (c, i) {
+      h += i === 0 ? '<h3>#1 ' + esc(d.title) + '</h3>' : '<h4>#' + (i + 1) + ' ' + esc(c.sub || '') + '</h4>';
+      h += '<figure><img src="' + esc(c.img) + '" alt="AI 생성 이미지" width="1000" height="563" loading="lazy" decoding="async"></figure><p>' + c.html + '</p>';   /* c.html = diary_public.py 가 이스케이프한 글 + <b> 만 */
+    });
+    if (d.question) h += '<div class="wf-q">' + esc(d.question) + '</div>';
+    if (d.say && d.say.line) h += '<p class="wf-say">' + esc(d.say.who) + ': ' + esc(d.say.line) + '</p>';
+    return h + '<button id="wf-close" type="button"><span>접기</span> ' + CHEV + '</button></div>';
+  }
+  fetch('https://newfact-diary.pages.dev/e/' + key + '.json').then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
+    if (!d || d.key !== key || !d.cuts || !d.cuts.length) return;
+    var p = PANEL[d.mood] || PANEL.mid;
+    var st = document.createElement('style'); st.textContent = css(p); document.head.appendChild(st);
+    var ov = null; document.querySelectorAll('.post-body h2').forEach(function (h) { if (!ov && h.textContent.trim() === '한눈에 보기') ov = h; });
+    fig.classList.add('wf-fig');
+    var diary = document.createElement('div'); diary.id = 'wf-diary'; diary.setAttribute('aria-hidden', 'true'); diary.innerHTML = panel(d);
+    fig.parentNode.insertBefore(diary, fig.nextSibling);
+    var btn = document.createElement('button');
+    btn.id = 'wf-btn'; btn.type = 'button'; btn.setAttribute('aria-label', '만화로 보는 증시시황 열기');
+    btn.innerHTML = '<img src="' + IMG + (GIF[d.mood] || GIF.mid) + '" alt="">';
+    document.body.appendChild(btn);
+    var top0 = 0, open = false;
+    var tspan = head.querySelector('span>span:last-child') || head, orig = tspan.textContent;
+    function fitHead(left, cy) {   /* 제목 두 줄이 원(+GAP)에 안 들어오게: 첫 줄 = 원 왼쪽 끝 - GAP 앞에서 끝나는 마지막 낱말까지, 그래도 닿으면 제목을 내림 */
+      tspan.textContent = orig; head.style.paddingTop = '';
+      var cx = left + D / 2, R = D / 2, node = tspan.firstChild, words = orig.split(' '), pos = 0, cut = -1, top1 = null;
+      if (!node) return;
+      for (var i = 0; i < words.length; i++) {
+        pos += words[i].length;
+        if (!words[i].length) { pos += 1; continue; }
+        var rg = document.createRange(); rg.setStart(node, pos - 1); rg.setEnd(node, pos); var q = rg.getBoundingClientRect();
+        if (top1 === null) top1 = q.top; else if (q.top > top1 + 4) break;
+        if (q.right <= left - GAP) cut = pos;
+        pos += 1;
+      }
+      if (cut > 0 && cut < orig.length) tspan.innerHTML = esc(orig.slice(0, cut)) + '<br>' + esc(orig.slice(cut + 1));
+      var t1 = tspan.firstChild, need = 0;
+      for (var k = 0; k < t1.length; k++) {
+        var rr = document.createRange(); rr.setStart(t1, k); rr.setEnd(t1, k + 1); var c = rr.getBoundingClientRect();
+        var dx = Math.max(0, Math.max(c.left - cx, cx - c.right));
+        if (dx >= R + GAP) continue;
+        need = Math.max(need, cy + Math.sqrt(Math.max(0, (R + GAP) * (R + GAP) - dx * dx)) - (c.top + 3));
+      }
+      if (need > 0) head.style.paddingTop = (parseFloat(getComputedStyle(head).paddingTop) + Math.ceil(need)) + 'px';
+    }
+    function check() {
+      if (open) { btn.classList.add('wf-hide'); return; }
+      btn.classList.toggle('wf-hide', !!(ov && ov.getBoundingClientRect().top < top0 + D));
+    }
+    function place() {   /* 원 자리 = 배너 아래 끝(문서 기준) - 반지름, 화면 오른쪽 끝 - GUT */
+      var r = fig.getBoundingClientRect();
+      top0 = Math.round(r.bottom + window.scrollY - D / 2);
+      btn.style.top = top0 + 'px';
+      var left = Math.round(Math.min(r.right, document.documentElement.clientWidth) - GUT - D);
+      btn.style.left = left + 'px';
+      fitHead(left, r.bottom);
+      check();
+    }
+    function toTop(cb) {
+      if (window.scrollY < 2) { cb(); return; }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      var t = setInterval(function () { if (window.scrollY < 2) { clearInterval(t); cb(); } }, 30);
+      setTimeout(function () { clearInterval(t); }, 3000);
+    }
+    btn.addEventListener('click', function () {
+      open = true; check();
+      toTop(function () {
+        fig.style.height = fig.offsetHeight + 'px'; fig.offsetHeight;
+        fig.classList.add('wf-up'); fig.style.height = '0px'; fig.style.marginBottom = '0px';
+        diary.style.height = diary.scrollHeight + 'px'; diary.classList.add('wf-on'); diary.setAttribute('aria-hidden', 'false');
+        setTimeout(function () { diary.style.height = 'auto'; }, 520);
+      });
+    });
+    function closeDiary() {
+      toTop(function () {
+        diary.style.height = diary.scrollHeight + 'px'; diary.offsetHeight;
+        diary.style.height = '0px'; diary.classList.remove('wf-on'); diary.setAttribute('aria-hidden', 'true');
+        var img = fig.querySelector('img');
+        fig.style.height = (img ? img.offsetHeight : 0) + 'px'; fig.style.marginBottom = '';
+        fig.classList.remove('wf-up');
+        setTimeout(function () { fig.style.height = ''; open = false; place(); }, 520);
+      });
+    }
+    document.getElementById('wf-close').addEventListener('click', closeDiary);
+    document.getElementById('wf-x').addEventListener('click', closeDiary);
+    window.addEventListener('scroll', check, { passive: true });
+    window.addEventListener('resize', function () { if (!open) place(); });
+    window.addEventListener('load', function () { if (!open) place(); });
+    var im = fig.querySelector('img'); if (im && !im.complete) im.addEventListener('load', function () { if (!open) place(); });
+    place();
+  }).catch(function () {});
+})();
+
 /* ============================================================ 제목 줄 구분선 = 바로 아래가 그림 · 카드면 뺀다
    본문의 첫 보이는 요소(꾸밈 없는 감싸개는 안으로 들어가 봄)가 그림(img · figure · svg · canvas · video)이거나
    네 변 외곽선 카드 · 색 바탕 카드면 body.pr-flat → .pr-sticky 아래 선을 지운다(카드 테두리와 선이 겹쳐 보이지 않게).

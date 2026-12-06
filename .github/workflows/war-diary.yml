@@ -102,6 +102,21 @@ jobs:
           STATE_DEPLOY_KEY: ${{ secrets.STATE_DEPLOY_KEY }}
         run: bash .github/scripts/war_diary_state.sh save "$STATE_DIR"
 
+      # 정식 발행(12-06 사용자): 낸 편(ok · cut)을 독자 칸만 골라 Pages `newfact-diary` 에 — 시황 글의 떠 있는 원이 읽음.
+      # 배포 = 전체 교체라 낸 편 전부를 매번 싣는다(편당 약 2KB). 실패해도 시황 · 상태는 그대로(원이 안 뜰 뿐).
+      - name: Publish diary
+        if: always() && env.BACKTEST == '' && steps.load.outcome == 'success'
+        continue-on-error: true
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CF_PAGES_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: a8718df7edc5f8f6ce88e75b6545e5cb
+        run: |
+          [ -z "$CLOUDFLARE_API_TOKEN" ] && { echo "CF_PAGES_API_TOKEN 없음 — 발행 건너뜀"; exit 0; }
+          python experiments/war-map/diary_public.py --state "$STATE_DIR" --out /tmp/wdp
+          npx --yes wrangler@4.162.0 pages deploy /tmp/wdp --project-name newfact-diary --branch main --commit-dirty=true
+          K="${{ steps.ed.outputs.date }}-${{ steps.ed.outputs.slot }}"
+          [ -f "/tmp/wdp/e/$K.json" ] && echo "확인 e/$K.json → $(curl -s -o /dev/null -w '%{http_code}' "https://newfact-diary.pages.dev/e/$K.json")" || echo "이번 편($K)은 낸 편이 아님 — 지난 편만 다시 올림"
+
       - name: Upload backtest
         if: always() && env.BACKTEST != ''
         uses: actions/upload-artifact@v4

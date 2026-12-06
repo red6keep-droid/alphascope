@@ -29,7 +29,8 @@ SOURCES = [
     ("chart", ["chart-talk/chars/*.webp"]),
     ("board/stickers", ["comments/output/stickers/c_*.webp"]),   # 댓글 스티커(목업 사본 = 스티커 목록 그대로, 2026-11-29)
     ("about", ["site-pages/output/about/*.webp"]),   # 소개 페이지 삽화 · 캐릭터 · 아이콘(render_site_pages.ABOUT_IMG)
-    ("board/avatars", ["comments/output/avatars/*.webp"]),        # 댓글 프로필 그림 48종(a · p · f · g × 01~12)   # 종목 페이지 `차트 읽기` 캐릭터 컷 9장(chars/unused 는 올리지 않음) — chart_talk.IMG_BASE
+    ("board/avatars", ["comments/output/avatars/*.webp"]),
+    ("diary", ["war-map/web/*.webp", "war-map/output/img/float_*_b.gif", "war-map/output/img/banner_jjeon.webp"]),   # 만화로 보는 증시시황(전장 일지): 바탕 그림(cells/bases.json valid, 폭 1000 webp — diary_public.py web) · 떠 있는 원 루프 · 머리 배너        # 댓글 프로필 그림 48종(a · p · f · g × 01~12)   # 종목 페이지 `차트 읽기` 캐릭터 컷 9장(chars/unused 는 올리지 않음) — chart_talk.IMG_BASE
 ]
 HEADERS = "/*\n  Cache-Control: public, max-age=604800\n"   # 댓글 코드(board.js · css)는 여기 말고 board.newfact.app/ui/ — 도메인 브라우저 캐시 4시간이 짧은 값을 덮어씀(11-29 실측)   # 일주일 — 같은 이름으로 그림을 바꿔도 길어야 일주일 뒤 반영
 

@@ -396,7 +396,8 @@ def render(column, briefing, banner_url=None, banner_alt="", lists_live=True, li
         head_txt = (f'<span style="display:flex;align-items:flex-start;gap:{MOOD_GAP}px;"><span style="flex:none;display:flex;align-items:center;height:32px;">'
                     f'<img src="{dk.esc(mood_base)}market-{mood}.webp" alt="{MOOD_NAME[mood]}" title="{MOOD_NAME[mood]}" width="{MOOD_PX}" height="{MOOD_PX}" '
                     f'style="display:block;position:relative;top:{MOOD_TOP}px;width:{MOOD_PX}px;height:{MOOD_PX}px;border-radius:0;"></span><span style="min-width:0;">{head_txt}</span></span>')
-    body.append(f'<h2 data-headline="1" style="margin:0 0 22px;padding:10px 0 0 {dk.ALIGN_PX}px;font-size:22px;line-height:32px;font-weight:700;color:{head_ink};'
+    # data-edition = 만화로 보는 증시시황(전장 일지)의 편 이름 — 테마의 떠 있는 원이 newfact-diary.pages.dev/e/{편}.json 을 읽음(없으면 원 없음, 12-06)
+    body.append(f'<h2 data-headline="1" data-edition="{dk.esc(col["date"])}-{slot}" style="margin:0 0 22px;padding:10px 0 0 {dk.ALIGN_PX}px;font-size:22px;line-height:32px;font-weight:700;color:{head_ink};'
                 f'word-break:keep-all;">{head_txt}</h2>')
     # 같은 말 되풀이 없애기: 머리글 = 주제 한 번. 요약 문장(summary) · 핵심 한 줄(oneLine)은 화면에 올리지 않는다(머리글과 같은 말).
     # 글 머리 문단 표시(data-seo-lead · data-lead)는 `한눈에 보기` 문단이 맡는다. 한눈에 보기가 없는 글만 요약 문장을 올린다.

@@ -1,0 +1,118 @@
+"""만화로 보는 증시시황(전장 일지) 공개 파일 — 시황 글의 떠 있는 원이 읽는 편 파일을 만든다.
+
+    python experiments/war-map/diary_public.py --state <상태 폴더> --out <배포 폴더>   # 편 파일 모으기
+    python experiments/war-map/diary_public.py --web                                   # 바탕 그림 화면용(폭 1000 webp) 다시 만들기
+
+- 원본 = 비공개 상태(war-diary-state)의 editions/{편}.json 중 낸 편(ok · cut). 독자 화면에 쓰는 칸만 옮긴다
+  (제목 · 칸 그림 · 칸 제목 · 칸 글 · 끝 물음 · 한마디 · 주인공). 쓰기 기록 · 검사 · 모델 이름 · 원문 재료는 싣지 않는다.
+- 배포 = Cloudflare Pages 프로젝트 `newfact-diary`(새 공개 데이터 = Pages, 11-17 결정). 배포는 전체 교체라 낸 편 전부를 매번 싣는다.
+  주소 = https://newfact-diary.pages.dev/e/{YYYY-MM-DD-am|pm}.json · 없는 편 404(원을 띄우지 않음).
+- 그림 = 고정 그림 저장소 https://img.newfact.app/diary/ (img_store.py SOURCES `diary`) — 1단계는 바탕 그림 그대로(기획 2-8절 7).
+- 굵게 = 첫 칸은 시황 글의 종목 이름이 든 문장, 다른 칸은 마지막 문장(목업 mock_float_story 와 같은 규칙). 끝 물음은 칸 글에서 떼어 따로.
+- AI 0 · 네트워크 0.
+"""
+import argparse
+import glob
+import html
+import json
+import os
+import re
+import sys
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+IMG = "https://img.newfact.app/diary/"
+MOOD = {"하락이": "down", "상승이": "up", "분석이": "mid"}
+SHOW = ("ok", "cut")
+HEADERS = """/e/*
+  Access-Control-Allow-Origin: *
+  Cache-Control: public, max-age=300
+  X-Robots-Tag: noindex
+/*
+  X-Robots-Tag: noindex
+"""
+
+
+def sentences(t):
+    return [x for x in re.split(r"(?<=[.!?])\s+", (t or "").strip()) if x]
+
+
+def bold(t, names=None):
+    ss = sentences(t)
+    if names is None:
+        keep = {len(ss) - 1}
+    else:
+        keep = {i for i, x in enumerate(ss) if any(n in x for n in names)}
+    return " ".join(f"<b>{html.escape(x)}</b>" if i in keep else html.escape(x) for i, x in enumerate(ss))
+
+
+def names_of(e, state_dir):
+    """시황 글(그 편 재료)의 종목 이름 — diary_test4.names_in 과 같은 셈. 못 구하면 빈 목록."""
+    src = os.path.join(state_dir, "src", e["key"])
+    if not os.path.exists(src + ".txt"):
+        return []
+    try:
+        sys.path.insert(0, HERE)
+        import diary_test as D1
+        import diary_test4 as D4
+        D1.FACTS[e["key"]] = dict(src=src, market=e.get("market") or ("us" if e["key"].endswith("-am") else "kr"))
+        return D4.names_in(e["key"])
+    except Exception as x:   # 굵게 못 해도 편은 낸다
+        print(f"[일지 공개] {e['key']} 종목 이름 못 구함 — {x}")
+        return []
+
+
+def public_of(e, names):
+    q = (e.get("question") or "").strip()
+    cuts = []
+    for i, c in enumerate(e.get("cuts") or []):
+        t = (c.get("text") or "").strip()
+        if q and t.endswith(q):
+            t = t[: -len(q)].rstrip()
+        cuts.append({"img": IMG + c["card"] + ".webp", "sub": (c.get("subtitle") or "").strip() if i else "",
+                     "html": bold(t, names if i == 0 else None)})
+    say = e.get("say") or {}
+    return {"v": 1, "key": e["key"], "market": e.get("market"), "session": e.get("session"),
+            "mood": MOOD.get(e.get("hero"), "mid"), "title": e["title"], "cuts": cuts, "question": q,
+            "say": {"who": say.get("who"), "line": say.get("line")} if say.get("line") else None}
+
+
+def build(state_dir, out):
+    os.makedirs(os.path.join(out, "e"), exist_ok=True)
+    n = 0
+    for f in sorted(glob.glob(os.path.join(state_dir, "editions", "*.json"))):
+        e = json.load(open(f, encoding="utf-8"))
+        if e.get("status") not in SHOW or not e.get("cuts"):
+            continue
+        p = public_of(e, names_of(e, state_dir))
+        json.dump(p, open(os.path.join(out, "e", f"{e['key']}.json"), "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
+        n += 1
+    open(os.path.join(out, "_headers"), "w", encoding="utf-8").write(HEADERS)
+    open(os.path.join(out, "robots.txt"), "w", encoding="utf-8").write("User-agent: *\nDisallow: /\n")
+    open(os.path.join(out, "index.html"), "w", encoding="utf-8").write("<!doctype html><meta charset=utf-8><title>Newfact</title>")
+    open(os.path.join(out, "404.html"), "w", encoding="utf-8").write("not found")   # 없으면 Pages 가 없는 편에도 첫 화면을 200 으로 냄(원이 빈 편을 띄움)
+    print(f"[일지 공개] 편 {n}개 → {out}")
+    return n
+
+
+def web():
+    """바탕 그림(valid) → web/{id}.webp 폭 1000 · q80 (편당 그림 2 ~ 3장, 장당 30 ~ 70KB)."""
+    from PIL import Image
+    os.makedirs(os.path.join(HERE, "web"), exist_ok=True)
+    for x in json.load(open(os.path.join(HERE, "cells", "bases.json"), encoding="utf-8"))["bases"]:
+        if x.get("valid"):
+            im = Image.open(os.path.join(HERE, "cells", x["file"])).convert("RGB").resize((1000, 563), Image.LANCZOS)
+            im.save(os.path.join(HERE, "web", f"{x['id']}.webp"), "WEBP", quality=80, method=6)
+            print(x["id"])
+
+
+if __name__ == "__main__":
+    sys.stdout.reconfigure(encoding="utf-8")
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--state")
+    ap.add_argument("--out")
+    ap.add_argument("--web", action="store_true")
+    a = ap.parse_args()
+    if a.web:
+        web()
+    else:
+        build(os.path.abspath(a.state), a.out)
