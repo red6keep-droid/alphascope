@@ -70,6 +70,16 @@ def columns_json(done):
     return {"generated": __import__("datetime").datetime.now(__import__("datetime").timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"), "columns": cols}
 
 
+def purge():
+    """홈은 jsDelivr(@gh-pages)로 읽는다 — 그쪽 사본이 12시간 남아 새 편이 안 보이므로 올린 뒤 바로 지운다."""
+    import urllib.request
+    try:
+        urllib.request.urlopen("https://purge.jsdelivr.net/gh/red6keep-droid/alphascope@gh-pages/columns.json", timeout=30).read()
+        print("[홈 카드] jsDelivr 사본 지움")
+    except Exception as e:
+        print(f"[홈 카드] jsDelivr 사본 지우기 실패 — 12시간 안에 저절로 바뀜: {e}")
+
+
 def push_home(done):
     """columns.json → gh-pages 맨 위. 내용(generated 빼고)이 같으면 커밋 안 함."""
     import tempfile
@@ -91,6 +101,7 @@ def push_home(done):
             for _ in range(3):
                 if subprocess.run(["git", "-C", wt, "push", "-q", "origin", f"HEAD:{GH_BRANCH}"]).returncode == 0:
                     print(f"[홈 카드] gh-pages columns.json 올림 ({len(data['columns'])}편)")
+                    purge()
                     return True
                 subprocess.run(["git", "-C", wt, "pull", "-q", "--rebase", "origin", GH_BRANCH], check=True)
             return False
