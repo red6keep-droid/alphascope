@@ -75,8 +75,8 @@ H2_ICON = {
 }
 RC.CHARS.setdefault("상승이-양자", "column_quantum")
 RC.CHARS.setdefault("하락이-양자", "column_quantum_no")
-RC.CHARS.setdefault("하락이-합병", "column_quantum_coin")   # 4편 — 새 그림 받기 전 자리
-RC.CHARS.setdefault("상승이-합병", "column_selfdrive")   # 3편 — 새 그림 받기 전 자리(상승이 + 자율주행차)   # 그림 자산 대장 `칼럼 홈 카드 컷`
+RC.CHARS.setdefault("하락이-합병", "column_merger_look")   # 4편
+RC.CHARS.setdefault("상승이-합병", "column_merger_gift")   # 3편   # 그림 자산 대장 `칼럼 홈 카드 컷`
 
 
 # 그래프 = 공용 함수만(가이드라인 9절): 시간 순서 선 = dk.trend_card, 세로 막대 = daily-report cards.chart_card.
