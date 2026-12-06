@@ -1,4 +1,4 @@
-/* AlphaScope 검색 즉답 · 질문하기 (2026-11-10 목업) — 테마 변수(--ink · --up · --down · --border …)를 그대로 쓴다 */
+/* AlphaScope 검색 즉답 · 질문하기 — 테마 변수(--ink · --up · --down · --border …)를 그대로 쓴다 */
 .as-search-btn { display: inline-flex; align-items: center; justify-content: center; width: 40px; height: 40px; border: 0; border-radius: 50%;
   background: transparent; color: var(--ink, #0F172A); cursor: pointer; }
 .as-search-btn:hover { background: var(--surface-sub, #F8FAFC); }
@@ -45,7 +45,7 @@ html.as-lock, html.as-lock body { overflow: hidden; }
 .as-sg-pg svg { width: 12px; height: 12px; fill: none; stroke: #6B7280; stroke-width: 1.5; stroke-linecap: round; }   /* 고정 페이지 · 강좌 글 = 회색 원 + 줄 셋 (아이콘 기본형) */
 .as-day { margin-left: auto; color: #6B7280; font-size: 13px; }
 .as-say { margin: 4px 0 8px; font-size: 16px; line-height: 27px; }
-.as-say b, .as-v, .as-grid b, .as-bars b { font-family: var(--num); }
+.as-say b, .as-v, .as-grid b { font-family: var(--num); }
 .as-up { color: var(--up, #E53E3E); }
 .as-dn { color: var(--down, #1A73E8); }
 /* 증감 삼각형 = 옆 숫자의 80% 정수 px · 위로 1 */
@@ -54,7 +54,7 @@ html.as-lock, html.as-lock body { overflow: hidden; }
 .as-bot .as-say .as-tri, .as-bot .as-msg .as-tri { font-size: 12px; }   /* 질문하기 문장 15 → 12 */
 .as-bot .as-grid .as-tri { font-size: 10px; }                            /* 질문하기 기간별 등락 13 → 10 */
 .as-sec { border-top: 1px solid var(--border, #F0F0F0); margin-top: 10px; padding-top: 10px; }
-.as-sec.as-first { border-top: 0; margin-top: 0; padding-top: 0; }   /* 검색한 내용이 카드 첫 칸 — 머리 바로 아래 (2026-11-10) */
+.as-sec.as-first { border-top: 0; margin-top: 0; padding-top: 0; }   /* 검색한 내용이 카드 첫 칸 — 머리 바로 아래 */
 .as-sec h4 { display: flex; align-items: center; gap: 6px; margin: 0 0 8px; font-size: 15px; line-height: 22px; color: #111; font-weight: 700; }   /* 증시 전망 팝업 소제목과 같은 글씨 15/22 */
 .as-sec h4 small { font-size: 13px; font-weight: 400; color: #6B7280; }   /* 같은 기간 비교 (최근 1주) */
 .as-lv, .as-open { font-style: normal; font-size: 12px; line-height: 18px; padding: 0 5px; border: 1px solid #E2E8F0; border-radius: 4px; color: #6B7280; white-space: nowrap; }   /* 업종 기사 · 향방미정 = 회색 외곽선 라벨 (증시 전망 `논의중` 과 같은 꼴) */
@@ -84,8 +84,8 @@ html.as-lock, html.as-lock body { overflow: hidden; }
 .as-line-unit { text-align: right; font-size: 12px; line-height: 18px; color: #6B7280; margin-bottom: 2px; }
 .as-line-box { position: relative; padding-right: 34px; }
 .as-line-plot { position: relative; }
-.as-dot { position: absolute; box-sizing: border-box; border-radius: 50%; background: #fff; border: 2px solid #F59E0B; }   /* 주황 = dk.CHART_MAIN (2026-11-14 진하게) */
-.as-val { position: absolute; transform: translateX(-50%); white-space: nowrap; font-family: var(--num); font-size: 12px; line-height: 14px; color: #111; }   /* 값 글자 = 모두 검정 (2026-11-14 그래프 통일) */
+.as-dot { position: absolute; box-sizing: border-box; border-radius: 50%; background: #fff; border: 2px solid #F59E0B; }   /* 주황 = dk.CHART_MAIN */
+.as-val { position: absolute; transform: translateX(-50%); white-space: nowrap; font-family: var(--num); font-size: 12px; line-height: 14px; color: #111; }   /* 값 글자 = 모두 검정 */
 .as-val.as-last { font-size: 13px; font-weight: 700; color: #111; }
 .as-val.as-end { transform: none; }   /* 마지막 날 = 점 오른쪽 (가운데 맞춤 없음) */
 .as-line-x { position: relative; height: 40px; margin-top: 6px; }
@@ -93,11 +93,9 @@ html.as-lock, html.as-lock body { overflow: hidden; }
 .as-line-x span.as-last { color: #D97706; }   /* 최신 가로축 이름 = 진한 주황 (dk.CHART_MAIN_TEXT, 가이드라인 9절) */
 .as-line-y { position: absolute; right: 0; top: 0; width: 30px; }
 .as-line-y span { position: absolute; right: 0; font-family: var(--num); font-size: 12px; line-height: 18px; color: #6B7280; }
-.as-news, .as-posts { list-style: none; margin: 0; padding: 0; }
+.as-news { list-style: none; margin: 0; padding: 0; }
 .as-news li { padding: 5px 0; font-size: 15px; line-height: 24px; }
 .as-news li > span { color: #6B7280; font-family: var(--num); font-size: 13px; margin-right: 8px; }
-.as-more { display: inline-block; margin-top: 10px; font-size: 14px; font-weight: 700; color: var(--ink, #0F172A); text-decoration: none; }
-.as-more:hover { text-decoration: underline; }
 .as-notice { background: #FFF7ED; border: 1px solid #FED7AA; border-radius: 10px; padding: 12px 14px; margin-bottom: 12px; font-size: 15px; line-height: 24px; }
 .as-empty { background: var(--surface-sub, #F8FAFC); border-radius: 10px; padding: 14px; font-size: 15px; line-height: 26px; margin-bottom: 12px; }
 /* 못 찾음 = 실패 안내 → 찡그린 하락이(알림창 실수와 같은 그림) + 굵은 제목 한 묶음 가운데, 풀이는 그 아래 카드 폭 꽉 (12-03) */
@@ -125,10 +123,6 @@ html.as-lock, html.as-lock body { overflow: hidden; }
 .as-out:hover { border-color: #111; }
 .as-out small { display: block; font-weight: 400; color: #7A7A7A; font-size: 13px; line-height: 18px; }
 .as-out svg { flex: none; width: 16px; height: 16px; fill: none; stroke: #7A7A7A; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
-.as-posts li { display: flex; justify-content: space-between; gap: 12px; padding: 8px 0; border-bottom: 1px solid var(--border, #F0F0F0); font-size: 15px; }
-.as-posts a { color: var(--ink, #0F172A); text-decoration: none; }
-.as-posts a:hover { text-decoration: underline; }
-.as-posts span { color: #94A3B8; font-family: var(--num); font-size: 13px; flex: none; }
 
 /* 질문하기 — 포인트 = 청록 그라데이션(C5): 질문하기 버튼 · 내 질문 말풍선 · 보내기 · 입력칸 테두리. 옛 주황 #F5B971 + 검정 글자는 안 어울림 */
 :root { --as-point: linear-gradient(135deg, #0E7490 0%, #0369A1 100%); --as-point-ink: #fff; --as-point-icon: currentColor; --as-point-line: transparent;

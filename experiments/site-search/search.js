@@ -8,7 +8,7 @@
 (function () {
   'use strict';
   var BLOG = 'https://www.newfact.app';
-  /* 색인 = 시장마다 한 파일 (2026-11-11): 미국은 nvda-report 실행, 한국은 kr-stocks 실행이 gh-pages 에 올린다.
+  /* 색인 = 시장마다 한 파일: 미국은 nvda-report 실행, 한국은 kr-stocks 실행이 gh-pages 에 올린다.
      둘 중 하나만 받아도 그 시장으로 답한다 — 둘 다 실패해야 "불러오지 못했습니다" */
   var INDEX_BASE = 'https://cdn.jsdelivr.net/gh/red6keep-droid/alphascope@gh-pages/search/';
   var INDEX_FILES = ['us.json', 'kr.json'];
@@ -19,7 +19,7 @@
   var indexP = null;
   function fetchJson(u) { return fetch(u).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }); }
   function fetchIndex() {
-    /* ?v=시간 — jsDelivr 가 브라우저에 7일(max-age=604800) 캐시를 주어, 한 번 연 사람은 일주일 옛 값을 봤다(2026-11-20 엔비디아 11.13 가격).
+    /* ?v=시간 — jsDelivr 가 브라우저에 7일(max-age=604800) 캐시를 주어, 한 번 연 사람은 일주일 옛 값을 봤다.
        색인은 하루 2~3번 바뀌므로 한 시간 단위로 새로 받고, 그 시간 안에는 브라우저 캐시를 쓴다 */
     var v = '?v=' + Math.floor(Date.now() / 3600000);
     var got = INDEX_FILES.map(function (f) { return fetchJson(INDEX_BASE + f + v).catch(function () { return null; }); });
@@ -239,9 +239,6 @@
     var jong = (ch - 0xAC00) % 28;
     return jong && !(b === '로' && jong === 8) ? a : b;   // ㄹ 받침 + 로 → '로'
   }
-  function short(n) {   // 막대 밑 숫자 — 962억 · 1.3조
-    return n >= 1e12 ? (n / 1e12).toFixed(n >= 1e13 ? 0 : 1) + '조' : Math.round(n / 1e8).toLocaleString('ko-KR') + '억';
-  }
   function moveWord(v) { return v > 0 ? '올랐습니다' : v < 0 ? '내렸습니다' : '같았습니다'; }
   /* 카드 머리 = 시장 라벨(한국 · 미국) 대신 종목 로고 28px. 우리 gh-pages 로고(색인 lg),
      없으면 dk.name_logo 와 같은 원 배지 — 미국 = 티커 두 글자 · 한국 = 이름 첫 글자, 바탕 = dk.BADGE_COLORS(코드 글자 합 % 3) */
@@ -262,7 +259,7 @@
   function cur(s) { return s.m === 'us' ? '달러' : '원'; }
 
   /* 분기 매출 = 시간 순서 값 → 선 그래프.
-     주인공 주황 #F59E0B 선 2 · 속 빈 점 3/2 · 최신 점 5/4 · 값 글자 모두 #111(최신만 13 굵게) · 최신 가로축 이름 진한 주황 #D97706 (2026-11-14 그래프 통일) · 세로축 = 오른쪽 12px · 가로 눈금선 #ECF0F5.
+     주인공 주황 #F59E0B 선 2 · 속 빈 점 3/2 · 최신 점 5/4 · 값 글자 모두 #111(최신만 13 굵게) · 최신 가로축 이름 진한 주황 #D97706 · 세로축 = 오른쪽 12px · 가로 눈금선 #ECF0F5.
      점이 적으면(250px 아래) 카드 폭에 고르게 편다 — 선은 SVG(굵기 고정), 점 · 숫자 · 이름은 % 위치 */
   var CHART_MAIN = '#F59E0B', GRID_LINE = '#ECF0F5', NOTE = '#6B7280';
   function niceStep(span) {

@@ -91,13 +91,6 @@ BLOGGER_CSS = """
   transform: translateY(-2px);
 }
 
-.post-card-img {
-  display: block;
-  width: 100%;
-  aspect-ratio: 16 / 9;
-  object-fit: cover;
-  background: linear-gradient(140deg, #16324F 0%, #26506F 55%, #3E7396 100%);
-}
 
 .post-card-body { display: flex; flex-direction: column; gap: 8px; padding: 18px 20px 20px; }
 .post-card-meta {
@@ -109,7 +102,7 @@ BLOGGER_CSS = """
 .post-card-title {
   margin: 0;
   font-weight: 700;
-  font-size: 20px;   /* 목록 카드 제목 +1 (2026-10-13) */
+  font-size: 20px;   /* 목록 카드 제목 +1 */
   line-height: 1.45;
   letter-spacing: -.3px;
   color: var(--ink);
@@ -122,7 +115,7 @@ BLOGGER_CSS = """
 .blog-pager { display: flex; justify-content: center; gap: 12px; padding-top: 4px; }
 /* 글 더 보기 — 목록 버튼과 같은 검은 테마 버튼, 가로 30% 넓게 */
 .blog-pager a {
-  padding: 9px 42px;   /* 글 아래 `목록` 버튼과 같은 크기 14px · 9 42 (2026-11-07 가이드라인 10절) */
+  padding: 9px 42px;   /* 글 아래 `목록` 버튼과 같은 크기 14px · 9 42 */
   background: #111;
   border: 1px solid #111;
   border-radius: 8px;
@@ -154,7 +147,7 @@ body.item-view .main-content { max-width: calc(var(--shell) + var(--gutter) * 2)
   margin: 0 0 10px;
   font-weight: 700;
   font-size: 34px;   /* 제목 +1 → −1 */
-  line-height: 48px;   /* 홀짝 — 줄 높이 − 글자 = 짝수 (2026-11-07 가이드라인 3절) */
+  line-height: 48px;   /* 홀짝 — 줄 높이 − 글자 = 짝수 */
   letter-spacing: -.6px;
   color: var(--ink);
 }
@@ -162,7 +155,7 @@ body.item-view .main-content { max-width: calc(var(--shell) + var(--gutter) * 2)
 .post-title, .post-card-title { word-break: keep-all; overflow-wrap: break-word; }   /* 글 제목 · 목록 카드 제목도 낱말 단위 줄바꿈 */
 .post-title .title-logo { width: 32px; height: 32px; border-radius: 50%; margin-right: 5px; vertical-align: -5px; background: #F1F5F9; }   /* 엔비디아 리포트 제목 앞 티커 로고 */
 .title-badge { display: inline-flex; align-items: center; justify-content: center; background: #E2E8F0; color: #334155; font-weight: 700; font-size: 13px; line-height: 1; }   /* 2026-10-21: 로고 핫링크 대신 티커 두 글자 배지 (운영지침 4-6) */
-.post-card-title .title-logo { width: 24px; height: 24px; border-radius: 50%; margin-right: 5px; vertical-align: -5px; background: #F1F5F9; }   /* 목록 카드 제목 앞 로고 (2026-10-22) */
+.post-card-title .title-logo { width: 24px; height: 24px; border-radius: 50%; margin-right: 5px; vertical-align: -5px; background: #F1F5F9; }   /* 목록 카드 제목 앞 로고 */
 .post-card-title .title-badge { width: 24px; height: 24px; border-radius: 50%; margin-right: 5px; vertical-align: -5px; font-size: 11px; }
 @media (max-width: 680px) { .post-title { --logo-size: 26px; } .post-title .title-logo { width: 26px; height: 26px; vertical-align: -4px; } .post-title .title-badge { font-size: 11px; } }
 /* 글 제목 끝의 날짜는 16px, 볼드 없이 — 모든 리포트·모든 화면 폭. 테마 JS가 span.post-title-date 로 감싼다.
@@ -170,8 +163,8 @@ body.item-view .main-content { max-width: calc(var(--shell) + var(--gutter) * 2)
 .post-title .post-title-date, .post-card-title .post-title-date { font-size: 16px; font-weight: 400; white-space: nowrap; }
 .post-card-title a:has(.post-title-date) { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 8px; }
 .post-card-title .post-title-date { margin-left: auto; }
-.post-title .post-title-date { font-size: 14px; line-height: 20px; }   /* 제목 행간(49 · 37 · 33)을 물려받으면 홀짝이 어긋난다 (2026-11-07) */
-.post-title-sub { font-size: 13px; line-height: 19px; font-weight: 400; letter-spacing: 0; color: #6B7280; white-space: nowrap; margin-left: 9px; }   /* 13/19 = 기준 상자 글씨와 같은 가장 작은 글씨 · 종목 제목 꼬리 `주가 실적 일정` — 숨기지 않고 작게만 · 14px = `넘겨 보기` 와 같게 (P29) */
+.post-title .post-title-date { font-size: 14px; line-height: 20px; }   /* 제목 행간(49 · 37 · 33)을 물려받으면 홀짝이 어긋난다 */
+.post-title-sub { font-size: 13px; line-height: 19px; font-weight: 400; letter-spacing: 0; color: #6B7280; white-space: nowrap; margin-left: 9px; }   /* 13/19 = 기준 상자 글씨와 같은 가장 작은 글씨 · 종목 제목 꼬리 `주가 실적 일정` — 숨기지 않고 작게만 · 14px = `넘겨 보기` 와 같게 */
 /* 이름 ~ 꼬리 사이 = 띄어쓰기의 1.5배(실측 5.7 · 5.1 · 4.6px → 9 · 8 · 7px), 꼬리는 이름 줄의 세로 가운데. 칸이 flex 라 띄어쓰기는 접히고 여백만 남는다 */
 .post-title-label:has(> .post-title-sub) { display: flex; flex-wrap: wrap; align-items: center; }
 @media (max-width: 900px) { .post-title-sub { margin-left: 8px; } }
@@ -201,7 +194,6 @@ body.item-view .main-content { max-width: calc(var(--shell) + var(--gutter) * 2)
 .share-pop .share-buttons li:not(.share-main) { min-width: 0; }
 .share-pop .share-buttons li:not(.share-main) .sharing-platform-button { display: flex; flex-direction: column; width: 100%; justify-content: center; gap: 4px; padding: 10px 4px 8px; font-size: 12px; line-height: 18px; font-weight: 400; }
 .share-pop .share-buttons li:not(.share-main) svg { width: 22px !important; height: 22px !important; }
-/* 제목 아래 날짜 줄(October 11, 2026) 삭제 */
 .post-timestamp { display: none !important; }
 /* 글 보기: 첫 제목 위 여백 70% 줄임 — 위 32+40 → 10+12 */
 body.item-view .main-content, body.item-view.no-dashboard .main-content { padding-top: 25px; }   /* 상세 제목 줄 위 여백 −5 */
@@ -220,11 +212,11 @@ body.item-view .post-outer-container { padding-top: 13px; }
 .post-body table { display: block; max-width: 100%; overflow-x: auto; }
 /* 표 칸은 글자 중간에서 끊지 않는다 — 좁은 화면에서 칸을 쥐어짜지 말고 표가 옆으로 넘쳐 스크롤되게 */
 .post-body td, .post-body th { word-break: keep-all; overflow-wrap: normal; }
-/* 아코디언 (리포트 details[data-acc]): 기본 삼각형 숨기고 화살표 아이콘을 펼치면 위로 (2026-10-11) */
+/* 아코디언 (리포트 details[data-acc]): 기본 삼각형 숨기고 화살표 아이콘을 펼치면 위로 */
 .post-body details[data-acc] > summary::-webkit-details-marker { display: none; }
 .post-body details[data-acc][open] > summary .acc-chev { transform: rotate(180deg); }
 /* 가격 정보 강조 카드 펼침 = 가격 범위 (1년)가 카드 안으로 이어진다 — 머리 줄 아래 모서리를 편다 */
-.post-body details[data-acc][open] > summary:has(+ [data-in-card]) > span:first-child { border-bottom-left-radius: 0 !important; border-bottom-right-radius: 0 !important; border-bottom-color: transparent !important; }   /* 머리 아래 선은 펼침 맨 위에 좌우 12px 안쪽으로 그린다 (2026-10-27 P22, render_html.price_in) */
+.post-body details[data-acc][open] > summary:has(+ [data-in-card]) > span:first-child { border-bottom-left-radius: 0 !important; border-bottom-right-radius: 0 !important; border-bottom-color: transparent !important; }   /* 머리 아래 선은 펼침 맨 위에 좌우 12px 안쪽으로 그린다 */
 /* 카드 안 펼침: 테마 JS가 펼친 줄을 버튼 위로 옮기고 글자를 '접기'로 — .is-open 이면 화살표 위로 */
 .post-body details[data-fold] > summary::-webkit-details-marker { display: none; }
 .post-body details[data-fold].is-open > summary .acc-chev { transform: rotate(180deg); }
@@ -245,19 +237,19 @@ html.pop-lock, html.pop-lock body { overflow: hidden !important; }   /* 팝업�
 .rt-pop-body, .share-pop-body { flex: 1 1 auto; min-height: 0; overflow-y: auto; padding: 12px 20px 22px; }
 .rt-pop-title { margin: 0; font-size: 19px; font-weight: 700; line-height: 25px; color: #111; word-break: keep-all; overflow-wrap: anywhere; }   /* 줄바꿈 = 띄어쓰기 기준 */
 .rt-pop-body { overscroll-behavior: contain; font-size: 19px; font-weight: 400; line-height: 28px; color: #333; word-break: keep-all; }   /* 팝업 글 = 이슈 날짜 팝업과 같은 19/28, 폰도 같다 */
-/* 툴팁 내용 행간 = 본문 35px(2026-11-06 34 → 35, 19/35 홀짝 맞춤). 팝업 글머리표: 점 칸(3px, 첫 줄 가운데 = (34 − 3) / 2 → 15px)과 글 칸을 나눠 둘째 줄이 점 아래로 들어가지 않게 */
+/* 툴팁 내용 행간 = 본문 35px. 팝업 글머리표: 점 칸(3px, 첫 줄 가운데 = (34 − 3) / 2 → 15px)과 글 칸을 나눠 둘째 줄이 점 아래로 들어가지 않게 */
 .rt-pop-li { display: flex; align-items: flex-start; gap: 7px; margin: 21px 0 11px; padding-left: 7px; }   /* 줄 사이 보이는 간격 = 이슈 날짜 팝업(행간 28 · 여백 21)과 같게 — 행간 35 라 여백 14 · 들여쓰기 7 */   /* 팝업 글머리표 들여쓰기 8px */   /* 글머리표 사이 +6 */
 .rt-pop-dot { flex: none; width: 3px; height: 3px; margin-top: 12px; border-radius: 50%; background: #111; }   /* 행간 28 가운데 · 점 색 #111 = 다른 팝업과 같게 */
 .rt-pop-li > span:last-child { min-width: 0; }
 .rt-pop-p.has-label:not(:first-child), .rt-pop-li + .rt-pop-p { margin-top: 21px; }   /* 묶음 사이 21 = 이슈 날짜 팝업 기사 사이 */
 .rt-pop-body > .rt-pop-p:first-child, .rt-pop-body > .rt-pop-li:first-child { margin-top: 14px; }   /* 툴팁 내용 시작 = 구분선 아래 26(위 12 + 14), 이슈 날짜 팝업과 같다 */
 .share-pop .share-buttons { margin-top: 14px; }   /* 공유 · 계정 내용 시작 = 구분선 아래 26 (위 12 + 14), 이슈 날짜 팝업 기준 */
-.as-acct .rt-pop-body > :first-child { margin-top: 14px; }   /* 용어 묶음 사이 · 글머리표 뒤 문단 띄움 (2026-10-12) */
+.as-acct .rt-pop-body > :first-child { margin-top: 14px; }   /* 용어 묶음 사이 · 글머리표 뒤 문단 띄움 */
 .rt-pop-p b { color: #111; }
 .rt-pop-src { margin-top: 14px; padding-top: 10px; border-top: 1px solid #E2E8F0; font-size: 13px; line-height: 19px; color: #6B7280; }   /* 팝업 맨 아래 작은 글자 = 원문 보기 링크와 같은 13/19 #6B7280 */   /* 툴팁 맨 아래 데이터 출처 한 줄 — 매번 같은 말이라 작은 회색 */
 /* 기사 번역 안내 — 기사 제목은 원문, 옆 '번역 방법' 14px 회색 밑줄 글자 버튼. 누르면 브라우저 번역법 팝업(툴팁 팝업과 같은 상자).
    구글 번역 주소로 여는 방식은 한국에서 막혀 있어 뺐다 (같은 날) */
-/* 뉴스 팝업 (2026-11-05 batch 8 ⑤ ⑥ ⑦) — 툴팁 팝업 상자 그대로, 글만 16px · 행간 26. 분야 칩은 눌린 것만 검정 */
+/* 뉴스 팝업 — 툴팁 팝업 상자 그대로, 글만 16px · 행간 26. 분야 칩은 눌린 것만 검정 */
 .news-pop-body { font-size: 16px; line-height: 26px; }
 .post-body [data-news-chips] { scrollbar-width: none; }
 .post-body [data-news-chips]::-webkit-scrollbar { display: none; }
@@ -295,7 +287,7 @@ body.pr-flat .pr-sticky { border-bottom: 0; }   /* 제목 줄 바로 아래가 �
 .pr-back { display: inline-flex; flex: none; align-items: center; justify-content: center; width: 36px; height: 36px; padding: 0; background: #fff; border: 1px solid #E2E8F0; border-radius: 8px; color: #111 !important; cursor: pointer; text-decoration: none; }   /* 네모 박스 안 화살표 — 공식 접기 버튼과 같은 상자 */
 .pr-back svg { width: 20px; height: 20px; }
 .pr-sticky .post-title { display: flex; align-items: center; }
-.pr-sticky .post-title { flex: 1 1 auto; }   /* 날짜가 든 제목(미디어 데일리, 2026-10-23)도 날짜는 오른쪽 끝 — 가이드라인 3-1 */
+.pr-sticky .post-title { flex: 1 1 auto; }   /* 날짜가 든 제목도 날짜는 오른쪽 끝 — 가이드라인 3-1 */
 .pr-sticky .post-title .post-title-date, .pr-sticky .post-title .post-title-meta { margin-left: auto; }
 .pr-sticky .post-title .pr-photo { flex: none; width: 36px; height: 36px; margin-right: 10px; border-radius: 50%; object-fit: cover; background: #F1F5F9; border: 1px solid #E2E8F0; }   /* 상세 제목 앞 공직자 얼굴 */
 @media (max-width: 680px) { .pr-sticky { background: var(--bg); padding-top: 2px; } .pr-sticky .post-title .pr-role { font-size: 14px; line-height: 20px; margin-left: 8px; } }
@@ -309,7 +301,7 @@ body.pr-flat .pr-sticky { border-bottom: 0; }   /* 제목 줄 바로 아래가 �
 .rt-pop-close { position: absolute; top: 12px; right: 12px; display: flex; align-items: center; justify-content: center; width: 32px; height: 32px; padding: 0; border: 1px solid #E2E8F0; border-radius: 8px; background: #fff; color: #111; font-size: 0; cursor: pointer; }
 .rt-pop-close::before { content: ""; width: 14px; height: 14px; background: currentColor; -webkit-mask: url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14' fill='none' stroke='black' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M3 3l8 8M11 3l-8 8'/%3E%3C/svg%3E") center / contain no-repeat; mask: url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14' fill='none' stroke='black' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M3 3l8 8M11 3l-8 8'/%3E%3C/svg%3E") center / contain no-repeat; }
 .rt-pop-close:hover { border-color: #111; }   /* 닫기 = 테두리 네모 32 · #E2E8F0 · 모서리 8 · 흰 바탕 · #111 × 선 2 — 모든 닫기 통일. 글자 × 는 font-size 0 으로 숨기고 그림만 */
-/* 리포트 탭 (엔비디아 글 보기, 가이드라인 11절): 상단 탭은 액센트 빨강 밑줄 3px, 서브탭은 밑줄형 14px 회색 (2026-10-11) */
+/* 리포트 탭 (엔비디아 글 보기, 가이드라인 11절): 상단 탭은 액센트 빨강 밑줄 3px, 서브탭은 밑줄형 14px 회색 */
 .post-body .rt-tabs { display: flex; gap: 7px; overflow-x: auto; scrollbar-width: none; margin: 12px 0 14px; padding-bottom: 2px; border-bottom: 2px solid #eee; }
 .post-body .rt-tabs::-webkit-scrollbar { display: none; }
 /* 탭이 폭을 넘으면 가로로 넘겨 본다 — 넘길 것이 남은 쪽에 흐린 그림자 32px */
@@ -344,14 +336,14 @@ body.pr-flat .pr-sticky { border-bottom: 0; }   /* 제목 줄 바로 아래가 �
   /* 읽는 법 카드의 글머리표 2열 */
   .post-body ul[data-guide-grid] { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 28px; }
 }
-/* 전환 버튼 (data-switch, 당일 · 5일 그래프): 회색 바탕 알약 둘, 선택은 흰 바탕 · 검정 굵게 (2026-10-11) */
+/* 전환 버튼 (data-switch, 당일 · 5일 그래프): 회색 바탕 알약 둘, 선택은 흰 바탕 · 검정 굵게 */
 .post-body .rt-segs { display: inline-flex; gap: 2px; padding: 3px; margin: 4px 0 8px; background: #F1F5F9; border-radius: 8px; }
 .post-body .rt-segs[hidden] { display: none; }
 .post-body .rt-seg { padding: 6px 15px; font: inherit; font-size: 19px; line-height: 25px; font-weight: 400; color: #6B7280; background: none; border: 0; border-radius: 6px; cursor: pointer; }
 .post-body .rt-seg[aria-pressed="true"] { background: #fff; color: #111; font-weight: 700; box-shadow: 0 1px 3px rgba(0,0,0,.12); }
 .post-body [data-switch-panel][hidden], .post-body [data-hz-panel][hidden] { display: none; }
 .post-body .rt-segs--in-sub { margin: 0 0 4px auto; flex: none; }
-/* 하위탭 (부정 발언 · 긍정 발언 · 전체): 서브탭보다 한 단계 아래 — 16px, 밑줄 2px 검정, 줄 아래 선 없음. 표본이 모자란 탭은 흐리게 (2026-10-11) */
+/* 하위탭 (부정 발언 · 긍정 발언 · 전체): 서브탭보다 한 단계 아래 — 16px, 밑줄 2px 검정, 줄 아래 선 없음. 표본이 모자란 탭은 흐리게 */
 .post-body .rt-dirs { display: flex; gap: 4px; overflow-x: auto; scrollbar-width: none; margin: 0 0 8px; }
 .post-body .rt-dirs[hidden] { display: none; }
 .post-body .rt-dir { flex: none; padding: 4px 9px; font: inherit; font-size: 19px; line-height: 25px; font-weight: 400; color: #6B7280; background: none; border: 0; border-bottom: 2px solid transparent; white-space: nowrap; cursor: pointer; }
@@ -362,7 +354,7 @@ body.pr-flat .pr-sticky { border-bottom: 0; }   /* 제목 줄 바로 아래가 �
 @media (max-width: 680px) {
   .post-body [data-pair] > span > span:last-child { flex-basis: 100% !important; text-align: right; }
 }
-/* 테마가 ul 을 전역 초기화(list-style:none, padding 0)하므로 글 본문의 목록은 글머리표를 되살린다 (2026-10-11).
+/* 테마가 ul 을 전역 초기화(list-style:none, padding 0)하므로 글 본문의 목록은 글머리표를 되살린다.
    글머리표는 글 바깥 칸에(outside) — 줄이 바뀌어도 글이 글머리표 아래로 들어가지 않는다.
    리포트 목록은 인라인 padding:0 · list-style:none + 점 칸(dot_li)이라 이 규칙을 받지 않는다 — 옛 글 목록용 */
 .post-body ul { list-style: disc outside; padding-left: 20px; }
@@ -401,8 +393,8 @@ body.pr-flat .pr-sticky { border-bottom: 0; }   /* 제목 줄 바로 아래가 �
   background: #111;
   border: 1px solid #111;
   border-radius: 8px;
-  font-size: 14px;   /* 16 → 14 한 단계 작게 (P213) */
-  line-height: 20px;   /* 홀짝 14/20 (2026-11-07, 옛 물려받은 21) */
+  font-size: 14px;   /* 16 → 14 한 단계 작게 */
+  line-height: 20px;   /* 홀짝 14/20 */
   font-weight: 700;
   color: #fff;
 }
@@ -442,7 +434,7 @@ body.item-view .post-bottom, body.item-view .post-footer { margin: 0; padding: 0
 .post-body div[style*="font-size:14px"] { font-size: 17px !important; }
 .post-body p[style*="font-size:12px"] { font-size: 14px !important; }
 .post-body img[style*="max-width:760px"] { max-width: 1024px !important; }
-/* 새 디자인 글(data-design="2", 2026-10-11 디자인 가이드라인 적용분)은 위 보정에서 제외 — 안내 글 14px·표를 그대로 둔다 */
+/* 새 디자인 글은 위 보정에서 제외 — 안내 글 14px·표를 그대로 둔다 */
 .post-body [data-design="2"] div[style*="font-size:14px"] { font-size: 14px !important; }
 .post-body [data-design="2"] table[style*="font-size:14px"] { font-size: 14px !important; }
 .post-body [data-design="2"] > div[style*="font-size:15px"] { font-size: 15px !important; }
@@ -470,7 +462,7 @@ body.item-view .post-bottom, body.item-view .post-footer { margin: 0; padding: 0
   display: inline-flex; align-items: center; gap: 6px;
   padding: 8px 12px;
   background: var(--surface-sub); border: 1px solid var(--border-strong); border-radius: 8px;
-  font-size: 14px; line-height: 20px; font-weight: 700; color: var(--gray-600); cursor: pointer;   /* 홀짝 14/20 (2026-11-07) */
+  font-size: 14px; line-height: 20px; font-weight: 700; color: var(--gray-600); cursor: pointer;   /* 홀짝 14/20 */
 }
 .sharing-platform-button:hover { border-color: #111; color: #111; }
 .platform-sharing-text { white-space: nowrap; }
@@ -498,10 +490,6 @@ body.item-view .post-bottom, body.item-view .post-footer { margin: 0; padding: 0
 body.item-view .main-content { padding-bottom: 0; }   /* 글 끝 → 푸터 제목 76 → 38 = 본문 아래 40 → 0 · 푸터 위 36 → 38. 홈 · 목록은 그대로 */
 body.item-view .site-footer { padding-top: 19px; }   /* 38 → 19 */   /* 제목 = 아래 줄 글씨(16)와 같은 크기 · 굵게 — 게시된 글 인라인 값을 덮는다 */
 /* 공식 접기 버튼 (가이드 10-6) — 31px 네모 · 모서리 7 · 화살표 18 · 왼쪽 4 */
-.fold-box { display: inline-flex; flex: none; align-items: center; justify-content: center; width: 31px; height: 31px; box-sizing: border-box; margin-left: 4px; border: 1px solid #E2E8F0; border-radius: 7px; background: #fff; color: #111; }
-.comments-toggle .fold-box { border: 0; }   /* 댓글 열기 화살표는 테두리 없이 */
-.comments-toggle .fold-box .acc-chev { transition: transform .15s; }
-.comments.is-open .comments-toggle .fold-box .acc-chev { transform: rotate(180deg); }
 /* 댓글 목록 — 댓글 사이 1px 구분선(위아래 14), 첫 댓글은 선 없이 위 18 */
 .comments .cm-list, .comments .cm-replies { list-style: none; margin: 0; padding: 0; }
 .comments .cm-list > .cm-item { padding: 18px 0; border-top: 1px solid #E2E8F0; }   /* 댓글 사이 위아래 14 → 18 */
@@ -515,7 +503,6 @@ body.item-view .site-footer { padding-top: 19px; }   /* 38 → 19 */   /* 제목
 .comments .cm-body { grid-column: 2; grid-row: 1; min-width: 0; }
 .comments .cm-head { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 10px; margin: 0; line-height: 24px; }
 .comments .cm-name { font-size: 14px; line-height: 20px; font-weight: 400; color: #111; }   /* 작성자 이름 = 가장 작은 글씨 14/20 보통 */
-.comments .cm-tag { display: inline-block; margin: 0; padding: 3px 5px 2px; border: 1px solid #CBD5E1; border-radius: 4px; background: #fff; font-size: 14px; font-weight: 400; line-height: 1; color: #334155; vertical-align: middle; position: relative; top: -1px; }   /* 운영자 라벨 — 영역 라벨 모양 (가이드 5절) */
 .comments .cm-date { font-family: var(--num); font-size: 14px; line-height: 20px; color: #7A7A7A; white-space: nowrap; }
 .comments .cm-text { margin: 4px 0 0; font-size: 16px; line-height: 26px; color: #333; white-space: pre-wrap; overflow-wrap: anywhere; }   /* 댓글 글 16/26 어디서나 */
 .comments .cm-text.is-deleted { color: #94A3B8; font-size: 14px; line-height: 20px; }   /* 원 댓글이 지워진 답글 묶음의 자리 */
@@ -529,7 +516,7 @@ body.item-view .site-footer { padding-top: 19px; }   /* 38 → 19 */   /* 제목
 .comments .cm-replies > .cm-item { padding: 18px 0 0; border-top: 0; }
 .comments .cm-replybox { grid-column: 2; margin-top: 10px; }
 .comments .cm-replybox:empty { display: none; }
-.comments .cm-more { display: block; width: 100%; margin: 14px 0 0; padding: 11px 12px; background: #fff; border: 1px solid #B5BAC0; border-radius: 8px; color: #111; font: inherit; font-size: 16px; line-height: 24px; font-weight: 700; text-align: center; cursor: pointer; -webkit-tap-highlight-color: transparent; }   /* `이전 댓글 n개 더 보기` — 목록 위, 로그인 버튼과 같은 공식 흰 버튼 (2026-11-09 댓글 20개씩) */
+.comments .cm-more { display: block; width: 100%; margin: 14px 0 0; padding: 11px 12px; background: #fff; border: 1px solid #B5BAC0; border-radius: 8px; color: #111; font: inherit; font-size: 16px; line-height: 24px; font-weight: 700; text-align: center; cursor: pointer; -webkit-tap-highlight-color: transparent; }   /* `이전 댓글 n개 더 보기` — 목록 위, 로그인 버튼과 같은 공식 흰 버튼 */
 .comments .cm-more:hover { border-color: #111; }
 .comments .cm-more[disabled] { opacity: .5; cursor: default; }
 .comments .cm-more[hidden] { display: none; }
@@ -576,13 +563,13 @@ body.no-dashboard .main-content { padding-top: 32px; }
 }
 @media (max-width: 680px) {
   .post-grid { grid-template-columns: minmax(0, 1fr); }
-  /* 글 보기(모바일): 화면 가장자리에서 본문까지 정확히 20px. 카드 테두리·안쪽 패딩은 없앤다 (2026-10-10) */
+  /* 글 보기(모바일): 화면 가장자리에서 본문까지 정확히 20px. 카드 테두리·안쪽 패딩은 없앤다 */
   body.item-view .main-content { padding-left: 14px; padding-right: 14px; }   /*: 콘텐츠 영역 좌우 14px — 인물 발언의 기사 목록만 +6 */
   .post-outer-container { padding: 16px 0 24px; border: 0; border-radius: 0; background: transparent; }
   body.item-view .post-outer-container { padding-top: 0; }
   body.item-view .main-content, body.item-view.no-dashboard .main-content { padding-top: 26px; }   /* 헤더 → 제목 글자 보이는 30 → −5 */
-  .post-title { font-size: 22px; line-height: 32px; letter-spacing: -.3px; }   /* 22 → 23 (+1, 2026-10-13) → 22 */   /* 폰 제목 2px 작게 24 → 22 */
-  .post-body h2 { font-size: 20px !important; line-height: 26px !important; }   /* 폰 구획 제목 20 (공식 22 − 2, 2026-10-13) */   /* 리포트 구획 제목 21 → 19 — 렌더러 인라인 크기를 덮는다 */
+  .post-title { font-size: 22px; line-height: 32px; letter-spacing: -.3px; }   /* 22 → 23 → 22 */   /* 폰 제목 2px 작게 24 → 22 */
+  .post-body h2 { font-size: 20px !important; line-height: 26px !important; }   /* 폰 구획 제목 20 */   /* 리포트 구획 제목 21 → 19 — 렌더러 인라인 크기를 덮는다 */
   .post-body { font-size: 19px; line-height: 35px; }   /* 본문 19 */
   .post-body [data-sent] { display: inline; }   /* 모바일: 문장 줄바꿈 없이 이어 흐른다 — 문단(빈 줄)만 남는다 */
   /* 데스크톱용 커버 이미지 확대 규칙(1024px !important)이 모바일에서 글 폭을 벌리지 않게 */
