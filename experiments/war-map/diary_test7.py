@@ -20,6 +20,11 @@
   관전 포인트는 `한국장 첫 반응` 줄만 빼고 국내 말이 든 줄은 앞 이름만 남김. 미국 편 글에 한국 이야기가 나오면 걸림.
 실내 카드 = 안쪽 + 치킨집 · 카페 · 잔칫상 · 작전 천막(pick_cards 와 같게) — 6차 남은 물음 J09.
 대치 묶음(보합 날 · 분석이) M01 ~ M27 을 시험 카드로.
+7차 마무리(12-06):
+  ① 제목은 코드가 고름 — 제목 · 다른 제목 가운데 걸림이 가장 적은 것, 걸림을 더하는 다른 제목은 뺌(fix_titles, 모델 원래 제목 = raw["_code_titles"])
+  ② 이음 지시에 오늘 재료에서 그 낱말이 든 줄을 그대로 줌 + 앞 물음 낱말이 이음 문장에 있는데 오늘 사실 재료에 없으면 걸림(12.05 `금리 인하 기대`)
+  ③ 첫 칸에 그날 종목 이름 · 머리 제목 · 변수 제목 낱말 하나 이상(12.04 미국 `잠수함 소나실 … 제자리 대치다.`만)
+  숫자 검사 = 고지 값만, 고지 값 수까지(12.04 한국 5,500 · 5,300 이 1개 제한에 걸리던 것)
 """
 import html
 import json
@@ -179,11 +184,25 @@ def link_token(key, prev_topic):
     return next((t for t in reversed(tokens(prev_topic)) if t.replace(" ", "") in today), None)  # 뒤 낱말 먼저(엔비디아 청문회 → 청문회)
 
 
+def fact_lines(key):
+    """오늘 일어난 일만 적힌 재료 줄 — 머리 제목 · 한눈에 보기 · 변수 제목(관전 포인트 · 다음 볼 일은 아직 안 일어난 일이라 뺌)."""
+    m = D3.material(key)
+    return [m["head"]] + m["glance"] + m["vars"]
+
+
+def link_lines(key, tok):
+    """오늘 재료에서 이을 낱말이 든 줄 — 이음 문장의 답은 이 줄에서만(8차 전 ②: 12.05 `금리 인하 기대` 지어냄)."""
+    t = tok.replace(" ", "")
+    return [x for x in fact_lines(key) if t in x.replace(" ", "")]
+
+
 def link_rule(key):
     lk = LINK.get(key) or {}
     if lk.get("tok"):
-        return (f"11. 앞 편(같은 시장)의 끝 물음은 \"{lk['prev_q']}\" 이다. 오늘 재료에 그 소재({lk['tok']})가 나온다. "
-                f"cut1 첫 문장은 오늘 재료로 그 물음에 답하며 시작하고, 그 문장에 낱말 '{lk['tok']}' 를 그대로 쓴다. 답은 재료에 적힌 것만. 오늘 question 은 그 물음과 달라야 한다.")
+        lines = " / ".join(f"「{x}」" for x in link_lines(key, lk["tok"]))
+        return (f"11. 앞 편(같은 시장)의 끝 물음은 \"{lk['prev_q']}\" 이다. 오늘 재료에 그 소재({lk['tok']})가 나온다: {lines}. "
+                f"cut1 첫 문장은 이 줄에 적힌 것만으로 그 물음에 답하며 시작하고, 그 문장에 낱말 '{lk['tok']}' 를 그대로 쓴다. "
+                f"앞 물음의 나머지(소재 말고 물은 것)가 이 줄에 없으면 쓰지 않는다 — 물음에 다 답하지 못해도 된다. 오늘 question 은 그 물음과 달라야 한다.")
     return "11. 앞 편과 잇지 않는다. 앞 편 · 어제 물음 이야기를 꺼내지 않는다."
 
 
@@ -260,6 +279,28 @@ def model_texts(raw, v, info):
     return cuts, [v.get("title") or ""] + list(v.get("alts") or []), info.get("q") or "", say
 
 
+NOSTORY = {"코스피", "코스닥", "나스닥", "다우", "S&P", "종합", "상승", "하락", "급등", "급락", "마감", "돌파", "회복", "연속", "거래일"} | GENERIC
+VERB_END = re.compile(r"(까|나|지|냐|가|다|며|고|요)\??$")
+
+
+def words(text):
+    """낱말(조사 뗌, 2자 이상, 숫자 · 흔한 말 · 물음꼴 끝 뺌)."""
+    out = []
+    for x in re.findall(r"[가-힣A-Za-z&]+", text or ""):
+        x = JOSA.sub("", x) if len(x) > 2 else x
+        if len(x) < 2 or x in NOSTORY or VERB_END.search(x) and not x.endswith(("국가", "평가", "주가", "물가", "유가")):
+            continue
+        out.append(x)
+    return list(dict.fromkeys(out))
+
+
+def story_words(key):
+    """그날 이야기 낱말 = 종목 이름(앞 낱말도) + 머리 제목 · 변수 제목 낱말."""
+    m = D3.material(key)
+    names = [y for n in D4.names_in(key) for y in {n, n.split()[0]} if len(y) >= 2]
+    return list(dict.fromkeys(names + words(m["head"] + " " + " ".join(m["vars"]))))
+
+
 def checks7(key, raw, v, info):
     out = []
     f = D1.FACTS[key]
@@ -277,9 +318,28 @@ def checks7(key, raw, v, info):
     first = (D6.sentences(cuts[0]) or [""])[0] if cuts else ""
     if lk.get("tok"):
         out.append((1, "첫 문장이 앞 편 물음을 받음", lk["tok"] in first, f"'{lk['tok']}' · 첫 문장 {first[:30]}"))
+        # 8차 전 ② 앞 물음의 나머지를 재료 없이 메움 — 앞 물음 낱말이 첫 문장에 있는데 오늘 사실 재료엔 없음
+        facts = " ".join(fact_lines(key)).replace(" ", "")
+        extra = [w for w in words(lk.get("prev_q") or "") if w in first and w.replace(" ", "") not in facts
+                 and not any(w in t or t in w for t in tokens(lk.get("prev_topic")))]
+        out.append((1, "이음 문장에 재료에 없는 앞 물음 낱말 없음", not extra, ", ".join(extra) or "없음"))
     else:
         bad = bool(re.search(r"어제.{0,8}(물음|질문|궁금)|앞 편", " ".join(allt)))
         out.append((0, "잇지 않는 날 앞 편 이야기 없음", not bad, "있음" if bad else "없음"))
+    # 8차 전 ③ 첫 칸에 그날 이야기 — 종목 이름 · 머리 제목 · 변수 제목 낱말 하나 이상(숫자 문장 뺀 뒤, 코드가 붙인 세기 말 뺌)
+    mw = story_words(key)
+    c1 = cuts[0] if cuts else ""
+    has = [w for w in mw if w in c1]
+    out.append((1, "첫 칸에 그날 재료 낱말(종목 · 변수)", bool(has), ", ".join(has[:3]) or f"없음 — {c1.strip()[:40]}"))
+    # 7차 마무리 읽기에서 찾음: 다른 제목의 금지 낱말(`적진 한가운데` — 1차 검사는 다른 제목을 안 봄, 코드가 다른 제목을 제목으로 올리므로)
+    fb = sorted({w for t in titles[1:] for w in re.findall(D3.FORBID, t)})
+    out.append((0, "다른 제목에 금지 낱말 없음", not fb, ", ".join(fb) or "없음"))
+    # 지시문 말 베끼기(`버크셔 해서웨이는 오르내림이 없다`) · 고지 값 이름꼴 그대로(`5,300 고지에 다시 올라섬.`)
+    echo = [w for w in ("오르내림", "모름") if any(w in t for t in allt)]
+    hv = (f.get("hill") or "").strip()
+    if hv and re.search(r"[음섬남]$", hv) and any(hv + "." in t or t.rstrip().endswith(hv) for t in cuts):
+        echo.append(hv)
+    out.append((0, "지시문 · 코드 값 말을 그대로 쓰지 않음", not echo, ", ".join(echo) or "없음"))
     # ② 일정의 때
     items = m["watch"] + m["glance"] + m.get("next", []) + m["vars"] + [m["head"]]
     hit = []
@@ -338,9 +398,44 @@ def checks7(key, raw, v, info):
 _all6 = D6.all_checks
 
 
-def all_checks(key, raw):
+def _checks(key, raw):
     v, info, r = _all6(key, raw)
+    ok = D3.allowed_numbers(D1.FACTS[key])
+    for i, (c, a, y, x) in enumerate(r):
+        if a == "숫자 0 ~ 1개":  # 고지 값이 둘인 날(12.04 한국 5,500 · 5,300)은 둘까지 — 1차 검사는 늘 1개로 셈
+            nums = re.findall(r"\d[\d,]*", " ".join(cc.get("text") or "" for cc in v["cuts"]))
+            y = all(n in ok for n in nums) and len(nums) <= max(1, len(ok))
+            r[i] = (c, "숫자 = 고지 값만", y, f"{len(nums)}개 (고지 값 {' · '.join(sorted(ok)) or '없음'})")
     return v, info, r + checks7(key, raw, v, info)
+
+
+def _fails(key, raw, title, alts):
+    r = dict(raw, title=title, alts=alts)
+    return {(c, a, str(x)) for c, a, y, x in _checks(key, r)[2] if not y}
+
+
+def fix_titles(key, raw):
+    """8차 전 ① 제목은 코드가 고름 — 제목 · 다른 제목 가운데 걸림이 가장 적은 것(같으면 모델 제목), 걸림을 더하는 다른 제목은 뺌.
+    모델에게 다시 쓰라 하면 또 겹쳤다(7차 한국 12.02 두 사슬 `반도체 훈풍`). 바꾼 기록 = raw["_code_titles"](모델 원래 제목 · 다른 제목)."""
+    note = raw.get("_code_titles")
+    title = (note or {}).get("title", raw.get("title")) or ""
+    alts = [a.strip() for a in ((note or {}).get("alts", raw.get("alts")) or []) if isinstance(a, str) and a.strip()]
+    cands = list(dict.fromkeys([t for t in [title.strip()] + alts if t]))
+    if not cands:
+        return
+    score = {t: _fails(key, raw, t, []) for t in cands}
+    best = min(cands, key=lambda t: (len(score[t]), cands.index(t)))
+    keep = [a for a in cands if a != best and len(_fails(key, raw, best, [a])) <= len(score[best])]
+    if best != title.strip() or keep != alts:
+        raw["_code_titles"] = {"title": title, "alts": alts}
+        raw["title"], raw["alts"] = best, keep
+    else:
+        raw.pop("_code_titles", None)
+
+
+def all_checks(key, raw):
+    fix_titles(key, raw)
+    return _checks(key, raw)
 
 
 def use():
@@ -482,6 +577,11 @@ def page():
                 earlier = "".join(f"<li class='n'>{j + 1}번째 쓰기 걸림: " + html.escape(" · ".join(f"{('cut' + str(c) + ' ') if c else ''}{a}" for c, a, _ in t["fails"])) + "</li>"
                                   for j, t in enumerate(tries[:-1]) if t.get("raw") and t["fails"])
                 topic = html.escape(last["raw"].get("topic") or "빈칸")
+                ct = last["raw"].get("_code_titles")
+                if ct:
+                    gone = [a for a in [ct["title"]] + ct["alts"] if a and a != v["title"] and a not in v["alts"]]
+                    topic += ("<br><span class='add'>코드가 제목을 고름</span> 모델 제목 『" + html.escape(ct["title"]) + "』 → 『" + html.escape(v["title"]) + "』"
+                              + (" · 뺀 다른 제목 " + " / ".join("『" + html.escape(a) + "』" for a in gone) if gone else ""))
                 cols.append(f'<div class="col"><span class="tag">{D1.NAMES[w]} · {i + 1}번째 사슬</span><div class="run">'
                             f'<b><span class="{"pass" if ok else "fail"}">{"통과" if ok else "끝내 못 통과"}</span></b>'
                             f'<div class="tries">쓰기 {run["writes"]}번: {html.escape(hist)}</div>'

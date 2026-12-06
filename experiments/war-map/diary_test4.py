@@ -292,7 +292,7 @@ def one_run(pool, key, writer):
         scope_cuts = sorted({c for c, _, _ in fails if c}) if all(c for c, _, _ in fails) else []
         scope = (f"걸린 칸({', '.join(f'cut{c}' for c in scope_cuts)})만 고치고," if scope_cuts else "걸린 것만 고치고 나머지 좋은 부분은 살려,")
         issues = "\n".join(f"- {('cut' + str(c) + ' ') if c else ''}{a}: {x}" for c, a, x in fails)
-        p = base + FIX.format(prev=json.dumps(raw, ensure_ascii=False), scope=scope, issues=issues)
+        p = base + FIX.format(prev=json.dumps({k: x for k, x in raw.items() if not k.startswith("_")}, ensure_ascii=False), scope=scope, issues=issues)  # `_` = 코드 기록(7차 제목 바꿈)
     last = next((t for t in reversed(tries) if t.get("raw")), None)
     return {"tries": tries, "pass": bool(last and not last["fails"]), "writes": len(tries)}
 
