@@ -27,10 +27,9 @@ OUT = os.path.join(BASE, "output")
 _table = RC.table
 RC.table = lambda lines, links, top=30, title="", intro=False: _table(lines, links, top, title, True)
 NAMES = {"산타-랠리-2026-초안.md": "mock_future_santa.html", "양자-컴퓨터-2026-초안.md": "mock_future_quantum.html",
-         "테슬라-스페이스X-2026-초안.md": "mock_future_tesla_spacex.html",
-         "테슬라-스페이스X-2026-줄인판-초안.md": "mock_future_tesla_spacex_short.html"}
-# 시안 이름표(목업에만) — 같은 글의 두 판을 견줄 때
-VARIANT = {"테슬라-스페이스X-2026-초안.md": "긴 판 (지금)", "테슬라-스페이스X-2026-줄인판-초안.md": "줄인 판 (추천)"}
+         "테슬라-스페이스X-2026-초안.md": "mock_future_tesla_spacex.html"}
+# 시안 이름표(목업에만) — 확정 전 글
+VARIANT = {"테슬라-스페이스X-2026-초안.md": "연재 1편 · 짧은 본문 + 접기"}
 
 
 # 소제목 앞 아이콘 = 기본형(회색 면 원 · 진회색 선 그림, dk.soft_icon — 가이드라인 8절). 모든 소제목에 하나씩.
@@ -79,8 +78,7 @@ sys.path.insert(0, os.path.join(BASE, "..", "daily-report"))
 import cards as C  # noqa: E402
 
 CHART_JSON = {"산타-랠리-2026-초안.md": "산타-랠리-2026-그래프.json", "양자-컴퓨터-2026-초안.md": "양자-컴퓨터-2026-그래프.json",
-              "테슬라-스페이스X-2026-초안.md": "테슬라-스페이스X-2026-그래프.json",
-              "테슬라-스페이스X-2026-줄인판-초안.md": "테슬라-스페이스X-2026-그래프.json"}
+              "테슬라-스페이스X-2026-초안.md": "테슬라-스페이스X-2026-그래프.json"}
 pct1 = lambda v: f"{v:+.1f}%".replace("-", "−")   # noqa: E731
 
 
@@ -206,10 +204,13 @@ def tesla_charts(d):
                                 ("S&P 500", so["sp500"], dk.CHART_CMP, "dash")], pct1),
     }
     out = {k: v.replace("text-align:right;font-size:10px;", "text-align:right;white-space:nowrap;font-size:10px;") for k, v in out.items()}   # 두 자리 눈금(60)이 두 줄로 꺾이지 않게
-    # 줄인 판 — 분기 실적 그래프는 접기 하나 안에(어려운 것은 접기 안으로)
-    gap = '<div style="height:24px;"></div>'
-    out["detail"] = dk.fold("테슬라 · 스페이스X 실적 자세히 보기", gap.join(out[k] for k in ("tsla_rev", "tsla_margin", "spcx_rev", "spcx_op", "capex")))
     return out
+
+
+def put_folds(body):
+    """초안의 `[접기:라벨]` ~ `[/접기]` 사이를 펼침 버튼(dk.fold) 안으로 — 전문 재료는 빼지 않고 접는다 (2026-12-06)."""
+    return re.sub(r"<p[^>]*>\s*\[접기:([^\]]+)\]\s*</p>(.*?)<p[^>]*>\s*\[/접기\]\s*</p>",
+                  lambda m: f'<div data-col-fold="1" style="margin:20px {dk.ALIGN_PX}px 28px;">{dk.fold(m.group(1).strip(), m.group(2))}</div>', body, flags=re.S)
 
 
 def put_charts(body, fname):
@@ -258,8 +259,7 @@ LINKS = {
     "산타-랠리-2026-초안.md": {"005930": ["삼성전자"], "000660": ["SK하이닉스"], "MU": ["마이크론"]},
     "양자-컴퓨터-2026-초안.md": {"MSTR": ["스트래티지"], "COIN": ["코인베이스"], "PANW": ["팰로앨토 네트웍스"], "FTNT": ["포티넷"],
                             "IONQ": ["아이온큐"], "RGTI": ["리게티 컴퓨팅"], "053800": ["안랩"], "064400": ["LG씨엔에스"]},
-    "테슬라-스페이스X-2026-줄인판-초안.md": {"TSLA": ["테슬라"], "006800": ["미래에셋증권"], "373220": ["LG에너지솔루션"], "005930": ["삼성전자"]},
-    "테슬라-스페이스X-2026-초안.md": {"TSLA": ["테슬라"], "T": ["AT&T"], "TMUS": ["T모바일"], "VZ": ["버라이즌"], "GOOGL": ["알파벳"], "006800": ["미래에셋증권"],
+    "테슬라-스페이스X-2026-초안.md": {"TSLA": ["테슬라"], "SPCX": ["스페이스X"], "T": ["AT&T"], "TMUS": ["T모바일"], "VZ": ["버라이즌"], "GOOGL": ["알파벳"], "006800": ["미래에셋증권"],
                               "006400": ["삼성SDI"], "373220": ["LG에너지솔루션"], "005930": ["삼성전자"]},
 }
 
@@ -321,7 +321,7 @@ def main():
         title, body = RC.render(md, {}, "#")
         # 칼럼은 소제목 앞 아이콘을 쓰지 않는다 — 렌더러가 아이콘 없는 소제목에 붙이는 기본 아이콘(📖)을 뺀다
         body = re.sub(r'<span aria-hidden="true"[^>]*>📖</span>', "", body)
-        body = dk.link_names(column_polish(h2_icons(put_charts(body, os.path.basename(f))), slots), LINKS.get(os.path.basename(f), {}))
+        body = dk.link_names(column_polish(h2_icons(put_folds(put_charts(body, os.path.basename(f)))), slots), LINKS.get(os.path.basename(f), {}))
         # 결론 말풍선([대결]) 이름 앞 점 빼기 — 강좌에서는 아래 그래프 막대 색을 잇는 표시지만 칼럼 결론에는 이어지는 그래프가 없다 (2026-12-05)
         body = re.sub(r'<span style="flex:none;width:10px;height:10px;border-radius:5px;background:[^"]*;"></span>', "", body)
         body = re.sub(r'<div aria-hidden="true" style="grid-column:2;grid-row:1 / 5;[^"]*">VS</div>', "", body)   # 가운데 VS 빼기 (2026-12-05)   # 본문 채점 카드 없음 — 판정은 기록에만 (2026-12-05)
