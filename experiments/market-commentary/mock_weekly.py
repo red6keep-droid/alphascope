@@ -95,11 +95,11 @@ KR_PREVIEW = {
     "title": "11월 수출과 미국 고용보고서, 반등이 이어질지 가를 한 주",
     "overview": "지난주 코스피는 급등락 끝에 4,915선에서, 코스닥은 한 주 10% 가까이 오른 채 마쳤습니다. 이번 주에는 **화요일 11월 수출입 동향과 금요일 밤 미국 고용보고서**가 가장 큰 일정입니다. ==반도체 수출이 숫자로 버텨 주는지, 미국 금리 경로가 흔들리는지==가 지난주 반등의 다음 걸음을 가를 갈림길입니다.",
     "drivers": [
-        {"heading": "화요일 11월 수출입 동향",
+        {"heading": "화요일 11월 수출입 동향", "icon": "t_ship",
          "body": "화요일 아침 9시 산업통상자원부가 **11월 수출입 동향**을 발표합니다. 지난주 지수를 하루씩 뒤집은 것이 반도체였던 만큼, ==반도체 수출이 전년보다 얼마나 늘었는지==가 삼성전자 · SK하이닉스 흐름의 첫 확인이 됩니다. 수출이 버티면 외국인 매도가 잦아들지, 미국 기술주에 계속 끌려다닐지가 함께 갈립니다."},
-        {"heading": "금요일 밤 미국 고용보고서",
+        {"heading": "금요일 밤 미국 고용보고서", "icon": "person",
          "body": "금요일 밤 10시 30분에는 미국 11월 **고용보고서**가 나옵니다. 12월 9일 FOMC 를 앞둔 마지막 큰 지표라 ==고용이 강하면 금리 인하 기대가 줄고, 약하면 경기 걱정이 커지는== 양쪽 해석이 모두 열려 있습니다. 한국장에는 다음 주 월요일 첫 반응으로 이어집니다."},
-        {"heading": "증안펀드 집행과 외국인 수급",
+        {"heading": "증안펀드 집행과 외국인 수급", "icon": "scale",
          "body": "지난주 후반 반등을 부른 **증시안정펀드는 규모와 시점이 아직 정해지지 않았습니다**. 외국인은 목요일까지 코스피에서 1조 6천억 원 넘게 팔았고, ==펀드 집행이 외국인 매도를 받아낼 만큼 빠르고 큰지==가 이번 주 수급을 가를 일입니다."},
     ],
 }
@@ -122,9 +122,9 @@ US_PREVIEW = {
     "title": "12월 FOMC 앞 마지막 고용보고서가 나오는 한 주",
     "overview": "지난주 S&P 500 은 5.60% 오르며 그 전 주 급락을 대부분 되찾았습니다. 이번 주에는 **목요일 실업수당 청구와 금요일 11월 고용보고서**가 나옵니다. ==12월 9일 FOMC 를 앞두고 금리 경로를 가를 마지막 큰 지표==라, 반등이 이어질지는 이 숫자에 달려 있습니다.",
     "drivers": [
-        {"heading": "금요일 11월 고용보고서",
+        {"heading": "금요일 11월 고용보고서", "icon": "person",
          "body": "금요일 오전 8시 30분(한국 시각 밤 10시 30분)에 **11월 고용보고서**가 나옵니다. ==고용이 강하면 금리 인하 기대가 줄고, 약하면 경기 걱정이 커지는== 양쪽 해석이 모두 열려 있습니다. 지난주 반등이 AI 와 연휴 소비에 기댄 만큼, 이 숫자가 소비의 바탕을 확인해 줄지가 갈림길입니다."},
-        {"heading": "엔비디아와 반도체 규제",
+        {"heading": "엔비디아와 반도체 규제", "icon": "t_chip",
          "body": "지난주 지수를 위아래로 흔든 것은 **엔비디아와 대중국 수출 규제**였습니다. 이번 주에도 ==규제 세부 내용과 엔비디아 경영 소식==이 나오면 반도체가 다시 지수를 끌고 갈 수 있습니다."},
     ],
 }
@@ -285,7 +285,7 @@ def trend_row(name, was, now, text, first):
     return (f'<span style="display:block;padding:16px 14px;{"" if first else "border-top:1px solid #E2E8F0;"}">'
             f'<span style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px 10px;">'   # 이름 + 이름표가 한 줄에 안 들어가면 이름표가 이름 아래 줄로
             f'<b style="flex:0 1 auto;font-size:17px;line-height:24px;color:#111;word-break:keep-all;">{dk.esc(name)}</b>'
-            f'<span style="flex:none;display:flex;align-items:center;gap:5px;">{chip(was)}{arrow}{chip(now, "#111", "#F3F4F6", True)}</span></span>'
+            f'<span style="flex:none;margin-left:auto;display:flex;align-items:center;gap:5px;">{chip(was)}{arrow}{chip(now, "#111", "#F3F4F6", True)}</span></span>'
             f'<span style="display:block;margin-top:8px;font-size:16px;line-height:26px;color:#333;{SR.BODY_WRAP}">{SR.directional(dk.tint(dk.esc(text)))}</span></span>')
 
 
@@ -382,7 +382,7 @@ def days_chart(b, notes, th):
           'bb.style.left=x+"px";bb.style.top=Math.round(top-R.top-bb.offsetHeight-9)+"px";tail.style.left=Math.round(Math.max(8,Math.min(w-18,cx-x-5)))+"px";}'
           'r.addEventListener("click",function(ev){var t=ev.target.closest("[data-wk],[data-wk-ax]");if(t)sel(t.getAttribute("data-wk")||t.getAttribute("data-wk-ax"));});'
           'window.addEventListener("resize",function(){sel(cur);});sel("0");setTimeout(function(){sel(cur);},300);window.addEventListener("load",function(){sel(cur);});})();</script>')
-    return (f'<style>#wk-days [data-wk-ax]{{cursor:pointer;}}</style><div id="wk-days" style="position:relative;padding-top:56px;">' + chart + bubble + notes_html + '</div>'), js
+    return (f'<style>#wk-days [data-wk-ax]{{cursor:pointer;}}</style><div id="wk-days" style="position:relative;padding-top:39px;">' + chart + bubble + notes_html + '</div>'), js
 
 
 def next_card(items):
@@ -396,7 +396,7 @@ def next_card(items):
                     f'<span style="flex:1 1 auto;min-width:0;"><b style="display:block;font-size:17px;line-height:26px;color:#111;">{dk.esc(name)}</b>'
                     f'<span style="display:block;margin-top:2px;font-size:17px;line-height:28px;color:#333;{SR.BODY_WRAP}">{dk.esc(what)}</span></span></span>')
     head = SR.head_row(dk.soft_icon("target"), "다음 주 지켜볼 것", margin="0 0 18px")
-    return (f'<div style="background:{nb};border:1px solid {nd};border-radius:10px;padding:{23 - dk.VP}px 19px;margin:{TITLE_TOP}px 0 0;">'
+    return (f'<div style="background:{nb};border:1px solid {nd};border-radius:10px;padding:{23 - dk.VP}px 19px;margin:{TITLE_TOP // 2}px 0 0;">'
             + head + "".join(rows) + '</div>')
 
 
@@ -451,6 +451,26 @@ def week_label(monday):
     return f'{th.month}월 {["첫째", "둘째", "셋째", "넷째", "다섯째"][(th.day - 1) // 7]} 주'
 
 
+def icon_heads(html, col, first_gap=False):
+    """소제목 = 칼럼 소제목 아이콘 꼴(기본형 원 30, 둘째 줄은 아래로 흐르고 아이콘은 첫 줄 가운데). 돌아보기 `한 주 분석` · 미리 보기 `이번 주 볼 것` 같이.
+    first_gap = 첫 소제목 위 여백 +30 (구획 제목을 뺀 돌아보기)."""
+    KEEP = "word-break:keep-all !important;"   # 테마의 글자 단위 줄바꿈을 덮음 = 띄어쓰기에서 줄바꿈
+    for x in col.get("drivers") or []:
+        if not x.get("icon"):
+            continue
+        for i in range(1, 6):
+            old = f'<span style="display:flex;align-items:center;gap:7px;"><span>{i}. {dk.esc(x["heading"])}</span>'
+            if old in html:
+                if i == 1 and first_gap:
+                    j = html.rfind("margin:24px 0 10px;", 0, html.find(old))
+                    html = html[:j] + "margin:54px 0 10px;" + html[j + len("margin:24px 0 10px;"):]
+                html = html.replace(old, '<span style="display:flex;align-items:flex-start;gap:7px;">'
+                                    f'<span style="flex:none;display:flex;align-items:center;height:29px;height:1lh;">{dk.soft_icon(x["icon"], 30)}</span>'
+                                    f'<span style="{KEEP}">{dk.esc(x["heading"])}</span>', 1)
+                break
+    return html
+
+
 def page(col, b, market, mood, banner=None):
     br = week_brief(b)
     deep0 = bool(col.get("thoughts"))
@@ -476,20 +496,7 @@ def page(col, b, market, mood, banner=None):
         html = html.replace(">업종과 주요 종목<", ">한 주 업종 흐름<", 1)
         js = ""
         if deep:
-            KEEP = "word-break:keep-all !important;"   # 테마의 글자 단위 줄바꿈을 덮음 = 띄어쓰기에서 줄바꿈
-            for x in col.get("drivers") or []:   # 한 주 분석 소제목 = 칼럼 소제목 아이콘 꼴(기본형 원 30, 둘째 줄은 아래로 흐르고 아이콘은 첫 줄 가운데)
-                if not x.get("icon"):
-                    continue
-                for i in range(1, 6):
-                    old = f'<span style="display:flex;align-items:center;gap:7px;"><span>{i}. {dk.esc(x["heading"])}</span>'
-                    if old in html:
-                        if i == 1:   # 첫 소제목 위 여백 +30 (구획 제목을 뺀 자리)
-                            j = html.rfind("margin:24px 0 10px;", 0, html.find(old))
-                            html = html[:j] + "margin:54px 0 10px;" + html[j + len("margin:24px 0 10px;"):]
-                        html = html.replace(old, '<span style="display:flex;align-items:flex-start;gap:7px;">'
-                                            f'<span style="flex:none;display:flex;align-items:center;height:29px;height:1lh;">{dk.soft_icon(x["icon"], 30)}</span>'
-                                            f'<span style="{KEEP}">{dk.esc(x["heading"])}</span>', 1)
-                        break
+            html = icon_heads(html, col, first_gap=True)
             h0 = html.find(">한 주 분석<")   # 구획 제목 없이 소제목부터
             if h0 > 0:
                 a0 = html.rfind("<h2", 0, h0)
@@ -522,51 +529,10 @@ def page(col, b, market, mood, banner=None):
         html = html[:k] + dk.fix_colons(extra) + js + html[k:]
     else:
         html = html.replace(">장을 움직인 변수<", ">이번 주 볼 것<", 1)
+        html = icon_heads(html, col)
         ev = section("이번 주 일정", events_card(b["next_week"]["items"]), "calendar", th["solid"])
         k = html.find('</p></div>', html.find('data-lead="1"')) + len('</p></div>')   # 한눈에 보기 카드 바로 뒤
         html = html[:k] + dk.fix_colons(ev) + html[k:]
-    return alts(html, col, review, market)
-
-
-# 답 대기 시안 — 목업 안에 이름표로 나란히(확정되면 이 함수와 부르는 줄을 지운다)
-def alt_tag(text, sub=False):
-    return (f'<div style="margin:16px 0 6px;"><span style="display:inline-block;padding:2px 8px;border-radius:4px;background:{"#64748B" if sub else "#111"};'
-            f'color:#fff;font-size:12px;line-height:18px;font-weight:700;">{text}</span></div>')
-
-
-PREVIEW_ICONS = {"화요일 11월 수출입 동향": "t_ship", "금요일 밤 미국 고용보고서": "person", "증안펀드 집행과 외국인 수급": "scale"}
-
-
-def alts(html, col, review, market):
-    if review and col.get("thoughts") and market == "kr":
-        # ① 한눈에 보기 카드 — 지금(장 분위기 색) · A안 회색
-        a = html.rfind('<div style="background:', 0, html.find('data-lead="1"'))
-        b = html.find('</p></div>', a) + len('</p></div>')
-        card = html[a:b]
-        n_bg, n_bd = dk.CARD_DIR["neutral"]
-        gray = re.sub(r'background:#[0-9A-Fa-f]{6};border-radius:10px;', f'background:{n_bg};border-radius:10px;', card, count=1)
-        gray = re.sub(r'background:#[0-9A-Fa-f]{6};color:#[0-9A-Fa-f]{6};"><svg', 'background:#E5E7EB;color:#4B5563;"><svg', gray, count=1)
-        html = (html[:a] + alt_tag("지금 (추천) · 장 분위기 색 — 평일 시황과 같음") + card
-                + alt_tag("A안 · 회색 — 아래 구획들과 같은 톤", True) + gray + html[b:])
-        # ② 지수 차트 머리 — 지금(한 주 등락 있음) · B안 등락 뺌
-        k = html.find('<div class="wg-grid" data-wk-idx="1"')
-        if k > 0:
-            m = re.search(r'<b data-wk-n>(.*?)</b>.*?<span class="wg-x1" data-wk-x>(.*?)</span>', html[k:], re.S)
-            html = html[:k] + alt_tag("지금 (추천) · 머리에 한 주 등락 ▲0.94%") + html[k:]
-            if m:
-                strip = (f'{alt_tag("B안 · 등락 뺌 — 이름 · 종가만 (머리만 보임)", True)}<div class="wg-grid" style="grid-template-columns:1fr;margin:0 0 8px;">'
-                         f'<div class="wg-cell wg-big"><span class="wg-ch"><span class="wg-nm"><span class="wg-l1"><b>{m.group(1)}</b>'
-                         f'<span class="wg-x1">{m.group(2)}</span></span></span></span></div></div>')
-                e = html.find('</div></div><script>', html.find('data-wk-idx="1"')) + len('</div></div>')
-                html = html[:e] + strip + html[e:]
-    if not review and market == "kr":
-        # ③ 미리 보기 `이번 주 볼 것` 소제목 — 지금(번호) · A안(기본형 아이콘, 돌아보기 한 주 분석과 같은 꼴)
-        h = html.find(">이번 주 볼 것</h2>") + len(">이번 주 볼 것</h2>")
-        rows = "".join(f'<div style="font-size:19px;line-height:29px;color:#111;font-weight:700;padding-left:6px;margin:10px 0;display:flex;align-items:flex-start;gap:7px;">'
-                       f'<span style="flex:none;display:flex;align-items:center;height:29px;">{dk.soft_icon(ic, 30)}</span>'
-                       f'<span style="word-break:keep-all;">{dk.esc(t)}</span></div>' for t, ic in PREVIEW_ICONS.items())
-        html = (html[:h] + alt_tag("A안 (추천) · 아이콘 — 돌아보기 소제목과 같은 꼴") + rows
-                + alt_tag("지금 · 번호", True) + html[h:])
     return html
 
 
