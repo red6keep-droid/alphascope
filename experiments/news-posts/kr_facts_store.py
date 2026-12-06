@@ -27,7 +27,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 sys.path.insert(0, os.path.join(HERE, ".."))
 import design_kit as dk  # noqa: E402
-import famous_names as FN  # noqa: E402  누구나 아는 인물은 이름만
+import famous_names as FN  # noqa: E402  누구나 아는 인물은 이름 + 짧은 직함
 
 KST = datetime.timezone(datetime.timedelta(hours=9))
 MIN_SOURCES = 2   # news_render.FACTS_MIN_SOURCES 와 같은 값 — 화면과 저장 규칙을 하나로
@@ -125,7 +125,7 @@ def clean_event(e, at):
         if (f.get("sources") or 0) < MIN_SOURCES or not (f.get("what") or "").strip():
             continue
         g = {k: f.get(k) for k in ("what", "who", "when", "origin", "sources", "numbers", "stocks", "sector", "cat", "direction", "stage")}
-        g["what"], g["who"] = FN.plain(g["what"]), FN.plain(g["who"])   # 누구나 아는 인물은 이름만(원본 기록 kr/raw 는 그대로)
+        g["what"], g["who"] = FN.plain(g["what"]), FN.plain(g["who"])   # 누구나 아는 인물은 이름 + 짧은 직함(원본 기록 kr/raw 는 그대로)
         g["quote"] = _quote(f.get("quote"))
         g["line"], g["by"] = fact_parts(g)
         facts.append(g)
@@ -137,7 +137,7 @@ def clean_event(e, at):
     out = {k: e.get(k) for k in ("event", "cat", "direction", "stage", "sourceCount", "outletCount", "stocks", "sector", "numbers",
                                  "scheduled", "surprise", "post")}   # 수집기 19 · 20절 scheduled · surprise(리포트 `예상 밖` 점수) · 28 · 30절 post(그 사건으로 쓴 Newfact 글 slug — 같은 사건 두 줄 합치기), 2026-11-25 — 전엔 버려졌다
     out.update(tag=dk.ISSUE_KO.get(e.get("cat"), "그 밖"), dir=DIR_KIND.get(e.get("direction"), "neutral"), at=at, facts=facts,
-               event=FN.plain(out["event"]))   # 사건 이름도 인물은 이름만
+               event=FN.plain(out["event"]))   # 사건 이름도 인물은 이름 + 짧은 직함
     return out
 
 
