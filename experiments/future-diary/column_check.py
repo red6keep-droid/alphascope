@@ -10,6 +10,7 @@
   4. 짜임 — 제목 줄 · 결론(첫 소제목 앞에 `[대결]` 또는 `쪽` · `엇갈림`) · `## 만약 결론이 다르다면` · `## 📌 자료 및 한계`
   5. 내부 말 — A안 · B안 · 가설 번호(EH-) · 재료표 · 목업 · 초안
   6. 발행용 본문 — 그래프 자리(`[차트:`)가 남음 · 목업 그림(data URI)이 남음
+  7. 유명 인물 직함 꼴 — famous_names.plain 이 바꿀 곳(`트럼프 미국 대통령` → `트럼프 대통령`, 수집기 글과 같은 꼴, 12-06)
 글자 수 기준은 없다.
 AI 0 · 수집 0.
 """
@@ -21,6 +22,7 @@ import sys
 BASE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(BASE, ".."))
 import number_style  # noqa: E402
+import famous_names as FN  # noqa: E402
 
 DOC = os.path.normpath(os.path.join(BASE, "..", "..", "..", "alphascope-docs", "doc"))
 DRAFTS = os.path.join(DOC, "기획", "미래-일기")
@@ -69,6 +71,9 @@ def check_draft(md):
                 errs.append(f"쓰지 않는 표현 {n}번 `{p}` — `{m.group(0)}`")
     for w in number_style.problems(text):
         errs.append(f"숫자 표기 — {w}")
+    for ln in text.splitlines():
+        if FN.plain(ln) != ln:
+            errs.append(f"유명 인물 직함 꼴 — `{ln.strip()[:60]}` → `{FN.plain(ln).strip()[:60]}`")
     for m in TERM.finditer(text):
         errs.append(f"용어 — `{m.group(0)}` → 상승 · 하락")
     for m in INTERNAL.finditer(text):

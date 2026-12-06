@@ -3,7 +3,7 @@
 AI 글 프롬프트에 넣는 규칙 문장(RULE_KO · RULE_EN)과, 글이 나온 뒤 기계적으로 바로잡는 fix() · 남은 것을 찾는 problems().
 `한 ~`(한 번 · 한 달 · 한 줄)과 `둘 다` · `둘 중 하나` 는 그대로 둔다 — 수를 세는 말이 아니라 우리말 관용.
 
-    python experiments/number_style.py "세 번 오르고 석 달 뒤 사흘째"   → 3번 오르고 3개월 뒤 3일째
+    python experiments/number_style.py "세 번 오르고 석 달 뒤 사흘째"   → 3번 오르고 3개월 뒤 3거래일째
 """
 import re
 import sys
@@ -28,6 +28,8 @@ _HAE = re.compile(r"(?<![가-힣])(두|세|네|다섯|열|스무|서른) 해(?![
 _MONTH = re.compile(r"(?<![가-힣])(두|석|넉|다섯|여섯|열) ?달")
 _DAYS = {"이틀": 2, "사흘": 3, "나흘": 4, "닷새": 5, "엿새": 6, "열흘": 10}
 _DAY = re.compile(r"(?<![가-힣])(" + "|".join(_DAYS) + r")")
+# 장 날짜 수(`사흘 연속` · `나흘째` · `이틀 만에`)는 거래일 — `이틀 뒤 FOMC` 같은 달력 날짜는 `2일`로 (수집기 News-sub num_fix 와 같음, 12-06)
+_TRADE = re.compile(r"(?<![가-힣])(" + "|".join(_DAYS) + r")(?=째| ?연속| 만에)")
 _ORD = {"둘째": 2, "셋째": 3, "넷째": 4, "다섯째": 5}
 _ORDRE = re.compile(r"(?<![가-힣])(" + "|".join(_ORD) + r")(?! 날)")
 _ONE = re.compile(r"(\d+(번|명|곳|개|가지|일|개월|년) ?(중|가운데)) 한 ?(번|명|곳|개|가지)")
@@ -44,8 +46,9 @@ def _kr(m):
     return f"{n}{u}"
 
 
-def fix(text):
-    """기계적으로 바꿀 수 있는 것만 바꾼다 → (고친 글, 바꾼 것 목록)."""
+def fix(text, trade_days=True):
+    """기계적으로 바꿀 수 있는 것만 바꾼다 → (고친 글, 바꾼 것 목록).
+    trade_days=False = 장과 상관없는 날 수(인물 발언처럼 주말에도 생기는 일) — `사흘 연속`도 `3일 연속`."""
     if not text:
         return text, []
     done = []
@@ -61,6 +64,8 @@ def fix(text):
     t = _HOE.sub(rec(lambda m: f"{m.group(1)}번째" if m.group(2) else f"{m.group(1)}번"), t)
     t = _MONTH.sub(rec(lambda m: f"{_MON[m.group(1)]}개월"), t)
     t = _HAE.sub(rec(lambda m: f"{_NUM[m.group(1)]}년"), t)
+    if trade_days:
+        t = _TRADE.sub(rec(lambda m: f"{_DAYS[m.group(1)]}거래일"), t)
     t = _DAY.sub(rec(lambda m: f"{_DAYS[m.group(1)]}일"), t)
     t = _ORDRE.sub(rec(lambda m: f"{_ORD[m.group(1)]}번째"), t)
     t = _KR.sub(rec(_kr), t)
@@ -69,9 +74,9 @@ def fix(text):
     return t, done
 
 
-def problems(text):
+def problems(text, trade_days=True):
     """fix() 가 바꿀 곳 = 규칙에 어긋난 곳 목록 (검사만)."""
-    return fix(text)[1]
+    return fix(text, trade_days)[1]
 
 
 if __name__ == "__main__":

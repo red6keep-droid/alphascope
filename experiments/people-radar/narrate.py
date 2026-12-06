@@ -132,7 +132,7 @@ def _validate(v, src, min_ratio=0.7):
             if hw1 or hw2:
                 print(f"[narrate] 말투 바로잡음 {it['id']}: {', '.join(hw1 + hw2)}")
             h, d = (h2 if len(h2) <= HEAD_MAX + 5 else h), d2
-        h, d = number_style.fix(h)[0], number_style.fix(d)[0]   # 수를 세는 말 = 숫자 + 단위 (숫자 검사 뒤)
+        h, d = number_style.fix(h, trade_days=False)[0], number_style.fix(d, trade_days=False)[0]   # 수를 세는 말 = 숫자 + 단위 (숫자 검사 뒤) · 발언은 주말에도 → 거래일 아님
         if why:
             bad.append((it["id"], why))
             continue
