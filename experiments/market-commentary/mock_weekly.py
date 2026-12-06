@@ -5,7 +5,7 @@
 - 숫자 = build_weekly.build(11-28 토요일) — 11-23 ~ 27 주 실제 평일 묶음(공개 주소 또는 --src-dir).
 - 글 = 그 주에 나간 평일 시황 글의 제목 · 첫 문단 사실로 블로그가 손으로 쓴 보기(수집기 글이 아님). 칸은 요청 57절 짜임.
 - 그리기 = 평일 시황과 같은 story_render.render + 주간 구획(요일별 흐름 · 이번 주 일정 · 금요일 밤 미국장)을 덧붙임.
-- 배너는 넣지 않는다(시황 배너는 미리 만든 그림 돌려 쓰기로 따로 정함). AI 0.
+- 위 = 평일 만화 시황 목업 틀 그대로(제목 줄 `주간 시황` + 몇째 주 · 배너 자리 채우기 그림 · 떠 있는 캐릭터 원 → 쩐의 전쟁 칸). 지수 칸 없음 · 색 글씨 강조 = 검정 굵게. AI 0.
 """
 import argparse
 import os
@@ -44,20 +44,20 @@ KR_REVIEW = {
     "overview": "코스피는 하루 6%대 급등과 급락을 오간 끝에 **지난주 금요일과 거의 같은 자리에서 한 주를 마쳤습니다**. 그런데 같은 한 주 동안 코스닥은 10% 가까이 올랐습니다. ==반도체 대형주가 제자리로 돌아오는 동안 매수세가 2차전지와 바이오로 옮겨간 것==이 두 지수를 갈랐습니다. 다만 외국인은 목요일까지 코스피에서 1조 6천억 원 넘게 팔아, 주 후반 반등은 외국인 매수보다 정책 기대가 받친 반등이었습니다.",
     # 주 초의 생각 → 한 주 뒤 결과: 그 주 평일 시황 글에 실린 시각(누가 · 무엇을)을 주말 숫자와 맞대어 본다. 평일 글 문장을 옮기지 않는다
     "thoughts": [   # verdict = 맞음 · 빗나감 · 지켜볼 일, line = 한 줄 결론
-        {"when": "11월 23일 월요일", "said": "증시안정펀드 준비 소식이 나오자 유진투자증권 상무는 정부가 움직였다는 점에서 바닥이 가깝다는 신호로 봤습니다. 펀드 규모가 작아 효과가 낮다는 우려도 함께 나왔습니다.",
+        {"when": "11.23 월", "said": "증시안정펀드 준비 소식이 나오자 유진투자증권 상무는 정부가 움직였다는 점에서 바닥이 가깝다는 신호로 봤습니다. 펀드 규모가 작아 효과가 낮다는 우려도 함께 나왔습니다.",
          "verdict": "지켜볼 일", "line": "금요일 종가는 월요일보다 높지만, 바닥인지는 아직 확인되지 않았습니다.",
          "result": "코스피는 수요일 4,697.51까지 한 번 더 밀린 뒤 **금요일 4,915.68로 마쳐 월요일 종가보다 4.40% 높았습니다**. 반등의 계기도 증시안정펀드 확대 논의였습니다. 다만 펀드는 아직 가동되지 않았고 외국인은 목요일까지 1조 6,404억 원을 순매도해, ==바닥 여부는 기대가 아닌 실제 자금으로 확인할 일==로 남았습니다."},
-        {"when": "11월 24일 화요일", "said": "젠슨 황 복귀 소식에 코스피가 6.32% 뛴 날, iM증권 이사와 SK증권 차장은 수급에 따른 급반등이라며 V자 반등보다 눌림목을 먼저 확인해야 한다고 봤습니다.",
+        {"when": "11.24 화", "said": "젠슨 황 복귀 소식에 코스피가 6.32% 뛴 날, iM증권 이사와 SK증권 차장은 수급에 따른 급반등이라며 V자 반등보다 눌림목을 먼저 확인해야 한다고 봤습니다.",
          "verdict": "맞음", "line": "급반등은 하루 만에 꺾였고, 금요일 종가도 화요일보다 낮았습니다.",
          "result": "하루 뒤 수요일 **코스피는 6.16% 내려 화요일 오름폭을 거의 그대로 내줬습니다**. 삼성전자가 10.19%, SK하이닉스가 11.57% 내렸습니다. 금요일 반등 뒤에도 코스피 종가는 화요일보다 1.80% 낮았습니다."},
-        {"when": "11월 24일 화요일", "said": "반도체에서 시작한 매수세가 로봇과 자동차로 번지며 현대차가 11.11% 급등했고, 한국투자증권 애널리스트는 로봇 사업 가치가 부각되고 있다고 분석했습니다.",
+        {"when": "11.24 화", "said": "반도체에서 시작한 매수세가 로봇과 자동차로 번지며 현대차가 11.11% 급등했고, 한국투자증권 애널리스트는 로봇 사업 가치가 부각되고 있다고 분석했습니다.",
          "verdict": "빗나감", "line": "매수세는 자동차에 머물지 않고 2차전지와 바이오로 옮겨갔습니다.",
          "result": "현대차는 목요일 3.90% 내리는 등 뒤로 밀려 한 주 오름폭이 6.34%로 줄었습니다. **주 후반 매수세가 실제로 옮겨간 곳은 2차전지와 바이오**였습니다. 삼성SDI가 한 주 13.30%, 에코프로가 12.89% 올랐고, 헬스케어는 13.87% 올라 업종 가운데 가장 크게 올랐습니다."},
     ],
     "drivers": [
-        {"heading": "코스피는 제자리, 코스닥은 10% 가까이 오른 까닭",
+        {"heading": "코스피는 제자리, 코스닥은 10% 가까이 오른 까닭", "icon": "bars",
          "body": "두 지수의 차이는 반도체에서 나왔습니다. 수요일 하루 10% 넘게 내렸던 **삼성전자는 한 주로 보면 0.84% 내렸고, SK하이닉스는 2.55% 올랐습니다**. @@CHART0@@하루하루는 크게 흔들렸지만 한 주를 합치면 거의 제자리입니다. 반면 삼성SDI · 에코프로 · LG전자는 한 주 11 ~ 13% 올랐고, 헬스케어 업종도 13.87% 올랐습니다. ==코스피는 반도체 두 종목의 몫이 커서 지수가 묶였고, 2차전지와 바이오의 몫이 큰 코스닥은 그대로 올랐습니다==. 하루씩 보면 반도체 급등락이 전부였던 한 주가, 합쳐 보면 반도체 밖으로 돈이 옮겨간 한 주였습니다."},
-        {"heading": "외국인이 판 한 주에 지수가 오른 까닭",
+        {"heading": "외국인이 판 한 주에 지수가 오른 까닭", "icon": "person",
          "body": "외국인은 월요일부터 목요일까지 **코스피에서 1조 6,404억 원을 순매도**했고, 수요일 하루에만 1조 9,068억 원을 팔았습니다. @@CHART1@@20거래일 누적 순매도는 지난주 금요일 14조 8천억 원에서 목요일 17조 5천억 원으로 불어났고, 원/달러 환율도 한 주 사이 11.9원 올랐습니다. 그런데도 지수가 오른 배경으로는 ==증시안정펀드 확대 논의와 거버넌스 개혁 기대==가 꼽혔습니다. 한편 목요일 한국은행은 기준금리를 3.25%로 올리고 추가 인상 가능성도 열어 두었습니다. 외국인 매도와 금리 부담은 그대로인 채 기대가 먼저 움직인 반등이어서, 다음 주에는 외국인 매도가 줄어드는지가 먼저 확인할 숫자입니다."},
     ],
     "takeaway": "주간 업종은 헬스케어와 소재 · 산업재가 크게 올랐고, 부동산만 내렸습니다.",
@@ -147,13 +147,26 @@ def md(iso):
     return f"{m}.{d:02d}"
 
 
+GRAY_ICON = "#6B7280"   # 보합 대신 회색 톤 구획(요일별 흐름 · 한 주 분석 · 주간 업종 흐름 · 금요일 밤 미국장): 제목 검정 · 강조형 아이콘 회색
+
+
+def gsection(title, inner, icon):
+    return section(title, inner, icon, "#111").replace(dk.solid_icon(icon, "#111"), dk.solid_icon(icon, GRAY_ICON), 1)
+
+
+TITLE_TOP = SR.BIG_TOP + 15   # 주간 편 구획 제목 위 여백 = 평일보다 15 넓게
+
+
 def section(title, inner, icon, color):
     return SR.tinted(SR.iconed(dk.section(title, inner, line=False), dk.solid_icon(icon, color)), color).replace(
-        f"margin:{SR.H2_TOP}px 0 11px;", f"margin:{SR.BIG_TOP}px 0 11px;", 1)
+        f"margin:{SR.H2_TOP}px 0 11px;", f"margin:{TITLE_TOP}px 0 11px;", 1)
+
+
+EMPH_INK = "#111;font-weight:700"   # 색 글씨 강조(==말==) = 검정 굵게 — 테마 색을 쓰지 않는다
 
 
 def rich(text, color):
-    return SR.who(SR.emph(SR.directional(dk.tint(dk.esc(text))), True, color))
+    return SR.who(SR.emph(SR.directional(dk.tint(dk.esc(text))), True, EMPH_INK))
 
 
 VERDICT = {"맞음": ("#047857", "#ECFDF5"), "빗나감": ("#4B5563", "#F3F4F6"), "지켜볼 일": ("#B45309", "#FFFBEB")}
@@ -165,37 +178,120 @@ def chip(text, ink="#4B5563", bg="#F3F4F6", bold=False):
 
 
 def thoughts_card(items, color):
-    """전문가 의견, 맞았을까 — 위 = `전문가 의견` + 오른쪽 날짜 · 요일, 아래 = 판정 이름표 + `결과` → 다음 줄 한 줄 결론 → 풀이."""
+    """전문가 의견, 맞았을까 — 접힌 꼴 = `전문가 의견` · 오른쪽 날짜(`11.23 월`) · 공식 접기 버튼 + 의견 글.
+    누르면 아래에 판정 이름표(맞음 · 빗나감 · 지켜볼 일) → 한 줄 결론 → 풀이."""
     out = []
     tag = f"font-size:{dk.TINY};line-height:{dk.LH_TINY};"
     txt = f"display:block;margin-top:4px;font-size:17px;line-height:28px;color:#333;{SR.BODY_WRAP}"
     for x in items:
         ink, bg = VERDICT[x["verdict"]]
-        out.append('<div data-cards="1" style="margin:0 0 8px;"><span style="display:block;background:#fff;border:1px solid #E2E8F0;border-radius:8px;padding:18px 16px;">'
-                   f'<span style="display:flex;justify-content:space-between;align-items:center;{tag}"><b style="color:#111;">전문가 의견</b><span style="color:#6B7280;">{dk.esc(x["when"])}</span></span>'
-                   f'<span style="{txt}">{rich(x["said"], color)}</span>'
-                   f'<span style="display:flex;align-items:center;gap:8px;margin-top:14px;padding-top:14px;border-top:1px solid #E2E8F0;{tag}">{chip(x["verdict"], ink, bg, True)}<b style="color:#111;">결과</b></span>'
+        out.append('<div data-cards="1" style="margin:0 0 8px;"><details data-acc="1" style="display:block;background:#fff;border:1px solid #E2E8F0;border-radius:8px;padding:18px 16px;">'
+                   '<summary style="display:block;list-style:none;cursor:pointer;-webkit-tap-highlight-color:transparent;">'
+                   f'<span style="display:flex;align-items:center;gap:8px;{tag}"><b style="flex:1 1 auto;color:#111;">전문가 의견</b><span style="color:#6B7280;">{dk.esc(x["when"])}</span>{dk.fold_btn()}</span>'
+                   f'<span style="{txt}">{rich(x["said"], color)}</span></summary>'
+                   f'<span style="display:block;margin-top:14px;padding-top:14px;border-top:1px solid #E2E8F0;">{chip(x["verdict"], ink, bg, True)}'
                    f'<span style="display:block;margin-top:8px;font-size:17px;line-height:26px;font-weight:700;color:#111;{SR.BODY_WRAP}">{dk.esc(x["line"])}</span>'
-                   f'<span style="{txt}margin-top:6px;">{rich(x["result"], color)}</span></span></div>')
-    return "".join(out)
+                   f'<span style="{txt}margin-top:6px;">{rich(x["result"], color)}</span></span></details></div>')
+    if len(out) <= 2:
+        return "".join(out)
+    return "".join(out[:2]) + dk.fold(f"전문가 의견 {len(out) - 2}개 더 보기", "".join(out[2:]))   # 2장 먼저, 나머지는 카드 아래 더 보기
 
 
-def trend_rows(rows, th):
-    """경향 줄 — 왼쪽 이름(길면 줄바꿈) · 오른쪽 `앞 → 뒤` 상태 이름표(뒤 = 색) · 아래 한 주 동안 어떻게 바뀌었나."""
-    out = []
+# 코스피 · 코스닥 = 관심 종목 `네 칸씩` 작은 봉차트 그대로(experiments/stock-lists/stock_lists.js thumb — 봉 · 이동평균 20 · 60 · 격자 · 날짜,
+# 옆으로 밀면 지난 구간 · 손을 떼면 미끄러지다 멈춤). 자료 = 1년 일봉(목업 = static/weekly-mock/index_bars_2026-11-27.json, 운영에서는 주간 묶음이 실어야 함)
+IDX_BARS = os.path.join(BASE, "static", "weekly-mock", "index_bars_2026-11-27.json")
+WG_CSS = ("<style>.wk-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 8px;}"
+          ".wk-cell{display:block;min-width:0;margin:0;padding:8px 6px 4px;overflow:hidden;touch-action:pan-y;-webkit-user-select:none;user-select:none;border:1px solid #E2E8F0;border-radius:8px;box-sizing:border-box;background:#fff;cursor:grab;}"
+          ".wk-cell b{display:block;font-size:15px;line-height:22px;font-weight:700;color:#111;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}"
+          ".wk-cell .wk-l2{display:flex;align-items:baseline;gap:4px;font-size:13px;line-height:19px;white-space:nowrap;overflow:hidden;margin:0 0 4px;}"
+          ".wk-cell svg{display:block;}</style>")
+WG_JS = r"""<script>(function(){
+var C_UP='#d93025',C_DOWN='#1a73e8',PAN={},DRAG=null,GLIDE=0;
+function src(c){return c.__b||(c.__b=JSON.parse(c.getAttribute('data-bars')));}
+function thumb(c,w,H){var s=src(c),t=c.getAttribute('data-cell');
+ var SLOT=4,BW=3,AX=16,h=H-AX,n=Math.min(Math.floor(w/SLOT),s.length),mx=s.length-n,pan=Math.max(0,Math.min(PAN[t]||0,mx));PAN[t]=pan;
+ var off=s.length-n-pan,v=s.slice(off,off+n),ma=[20,60],MC=['#E5534B','#F08C2E'];
+ var lo=Infinity,hi=-Infinity;v.forEach(function(b){if(b[3]<lo)lo=b[3];if(b[2]>hi)hi=b[2];});var rg=hi-lo||1;
+ function Y(p){return Math.round((5+(h-10)*(1-(p-lo)/rg))*10)/10;}function X(i){return i*SLOT+(SLOT-1)/2+.5;}
+ var o='',g='',tx='',STEP=13;for(var q=1;q<=3;q++){var gy=Math.round(h*q/4)+.5;g+='M0 '+gy+'H'+w;}
+ v.forEach(function(b,i){if((off+i)%STEP)return;var x=Math.round(X(i))+.5;g+='M'+x+' 0V'+h;
+  var pv=s[off+i-STEP],ny=pv&&pv[0].slice(0,4)!==b[0].slice(0,4),lab=(ny?b[0].slice(2,4)+'/':'')+b[0].slice(5,7)+'/'+b[0].slice(8,10),ed=ny?26:16;
+  if(x>ed&&x<w-ed)tx+='<text x="'+x+'" y="'+(h+13)+'" text-anchor="middle" font-size="12" fill="#6B7280"'+(ny?' font-weight="700"':'')+'>'+lab+'</text>';});
+ g+='M0 '+(h+.5)+'H'+w;o+='<path d="'+g+'" stroke="#ECF0F5" stroke-width="1" fill="none"/>'+tx;
+ ma.forEach(function(pn,mi){var d='';for(var i=0;i<n;i++){var j=off+i;if(j<pn-1)continue;var sum=0;for(var k=j-pn+1;k<=j;k++)sum+=s[k][4];
+  var y=Y(sum/pn);if(y<0||y>h)continue;d+=(d?'L':'M')+X(i)+' '+y;}if(d)o+='<path d="'+d+'" fill="none" stroke="'+MC[mi]+'" stroke-width="1" opacity=".8"/>';});
+ var wu='',wd='',wf='',bu='',bd='';
+ v.forEach(function(b,i){var x=Math.round(X(i))+.5,t1='M'+x+' '+Y(b[2])+'V'+Y(b[3]);var y1=Y(Math.max(b[1],b[4])),y2=Y(Math.min(b[1],b[4]));if(y2-y1<1)y2=y1+1;
+  var r='M'+(x-BW/2)+' '+y1+'h'+BW+'V'+y2+'h-'+BW+'z';if(b[4]>b[1]){wu+=t1;bu+=r;}else if(b[4]<b[1]){wd+=t1;bd+=r;}else wf+=t1+'M'+(x-BW/2)+' '+(y1+.5)+'h'+BW;});
+ o+='<path d="'+wu+'" stroke="'+C_UP+'" stroke-width="1"/><path d="'+wd+'" stroke="'+C_DOWN+'" stroke-width="1"/><path d="'+wf+'" stroke="#9CA3AF" stroke-width="1"/><path d="'+bu+'" fill="'+C_UP+'"/><path d="'+bd+'" fill="'+C_DOWN+'"/>';
+ return '<svg viewBox="0 0 '+w+' '+H+'" width="'+w+'" height="'+H+'" aria-hidden="true">'+o+'</svg>';}
+function draw(c){c.querySelector('[data-th]').innerHTML=thumb(c,+c.getAttribute('data-w'),+c.getAttribute('data-h'));}
+function grid(){var box=document.querySelector('[data-wk-grid]');if(!box)return;var bw=box.clientWidth||358,cw=(Math.floor((bw-8)/2)-14)&~1,ch=230,sh=ch-66;
+ [].forEach.call(box.querySelectorAll('[data-cell]'),function(c){c.setAttribute('data-w',cw);c.setAttribute('data-h',sh);c.style.height=ch+'px';draw(c);});}
+function panTo(c,v){PAN[c.getAttribute('data-cell')]=v;draw(c);return PAN[c.getAttribute('data-cell')];}
+document.addEventListener('pointerdown',function(e){var c=e.target.closest('[data-wk-grid] [data-cell]');if(!c)return;var t=c.getAttribute('data-cell');
+ cancelAnimationFrame(GLIDE);DRAG={c:c,x:e.clientX,p:PAN[t]||0,mv:false,lx:e.clientX,lt:e.timeStamp,vx:0};try{c.setPointerCapture(e.pointerId);}catch(_){}});
+document.addEventListener('pointermove',function(e){if(!DRAG)return;var dx=e.clientX-DRAG.x;if(!DRAG.mv&&Math.abs(dx)<6)return;DRAG.mv=true;
+ var dt=e.timeStamp-DRAG.lt;if(dt>0){DRAG.vx=.6*DRAG.vx+.4*(e.clientX-DRAG.lx)/dt;DRAG.lx=e.clientX;DRAG.lt=e.timeStamp;}panTo(DRAG.c,DRAG.p+Math.round(dx/4));});
+function end(e){var d=DRAG;DRAG=null;if(!d||!d.mv||e.type==='pointercancel'||e.timeStamp-d.lt>80)return;var t=d.c.getAttribute('data-cell'),vx=d.vx,pos=(PAN[t]||0)*4,t0=0;if(Math.abs(vx)<.15)return;
+ (function step(ts){if(!t0){t0=ts;GLIDE=requestAnimationFrame(step);return;}var dt=Math.min(40,ts-t0);t0=ts;pos+=vx*dt;vx*=Math.pow(.996,dt);
+  var want=Math.round(pos/4),got=panTo(d.c,want);if(got!==want||Math.abs(vx)<.02)return;GLIDE=requestAnimationFrame(step);})(0);}
+document.addEventListener('pointerup',end);document.addEventListener('pointercancel',end);
+window.addEventListener('resize',grid);grid();window.addEventListener('load',grid);
+})();</script>"""
+
+
+def index_charts(to, prev_to, names=("코스피", "코스닥")):
+    """머리글 아래 지수 봉차트 한 칸 = 관심 종목 `두 칸씩` 크기(종목 페이지 봉차트 candle_chart.js 그림만, 1년 일봉).
+    머리 = 이름 · 한 주 등락 · 종가 | `코스닥 보기`(누르면 코스닥 차트로, 글자는 `코스피 보기`) · 전체 화면. 전체 화면에서는 봉차트의 머리 · 버튼이 다 나온다."""
+    import json
+    data = json.load(open(IDX_BARS, encoding="utf-8"))
+    css = re.search(r'WATCH_CSS = """(.*?)"""', open(os.path.join(BASE, "..", "stock-lists", "publish_stock_lists_page.py"), encoding="utf-8").read(), re.S).group(1)
+    js = open(os.path.join(BASE, "..", "candle_chart.js"), encoding="utf-8").read()
+    heads, roots = {}, []
+    for i, nm in enumerate(names):
+        bars = [b for b in data[nm] if b[0] <= to]
+        cl = bars[-1][4]
+        prev = next(b[4] for b in reversed(bars) if b[0] <= prev_to)
+        cp = (cl / prev - 1) * 100
+        ink = dk.UP if cp > 0 else dk.DOWN if cp < 0 else "#9CA3AF"
+        tri = "▲" if cp > 0 else "▼" if cp < 0 else ""
+        heads[nm] = (f'<span style="color:{ink};font-weight:700;white-space:nowrap;"><span style="font-size:12px;vertical-align:1px;margin-right:2px;">{tri}</span>{abs(cp):.2f}%</span>', f"{cl:,.2f}")
+        roots.append(f'<div data-wg-c="{nm}" data-candle=\'{json.dumps({"name": nm, "dec": 2, "bars": bars}, ensure_ascii=False, separators=(",", ":"))}\''
+                     f' style="min-height:300px;{"" if i == 0 else "display:none;"}"></div>')
+    FSI = ('<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="#111" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'
+           '<path d="M10 2h4v4M14 2l-4 4M6 2H2v4M2 2l4 4M10 14h4v-4M14 14l-4-4M6 14H2v-4M2 14l4-4"/></svg>')
+    a, b = names
+    sw = ('<button type="button" data-wk-sw="1" style="flex:none;height:30px;padding:0 10px;box-sizing:border-box;border:1px solid #CAD1DC;border-radius:6px;background:#fff;'
+          f'font:inherit;font-size:13px;line-height:19px;color:#111;cursor:pointer;-webkit-tap-highlight-color:transparent;">{b} 보기</button>')
+    cell = ('<div class="wg-grid" data-wk-idx="1" style="grid-template-columns:1fr;margin:0 0 8px;"><div class="wg-cell wg-big">'
+            f'<span class="wg-ch"><span class="wg-nm"><span class="wg-l1"><b data-wk-n>{a}</b><span class="wg-pc" data-wk-p>{heads[a][0]}</span><span class="wg-x1" data-wk-x>{heads[a][1]}</span></span></span>'
+            f'{sw}<button type="button" class="wg-fs" data-wk-fs="1" aria-label="전체 화면">{FSI}</button></span>' + "".join(roots) + "</div></div>")
+    sw_js = ("<script>(function(){var H=" + json.dumps(heads, ensure_ascii=False) + ",N=" + json.dumps(list(names), ensure_ascii=False) + ",cur=0;"
+             "var box=document.querySelector('[data-wk-idx]');if(!box)return;if(window.__asCandleInit)window.__asCandleInit();"
+             "function root(i){return box.querySelector('[data-wg-c=\"'+N[i]+'\"]');}"
+             "box.querySelector('[data-wk-sw]').onclick=function(){root(cur).style.display='none';cur=1-cur;var r=root(cur);r.style.display='';"
+             "box.querySelector('[data-wk-n]').textContent=N[cur];box.querySelector('[data-wk-p]').innerHTML=H[N[cur]][0];box.querySelector('[data-wk-x]').textContent=H[N[cur]][1];"
+             "this.textContent=N[1-cur]+' 보기';if(r.__c)requestAnimationFrame(function(){r.__c.draw();});};"
+             "box.querySelector('[data-wk-fs]').onclick=function(){var r=root(cur);if(r.__c)r.__c.toggleFull();};})();</script>")
+    return css + cell + "<script>" + js + "</script>" + sw_js
+
+
+def trend_row(name, was, now, text, first):
     arrow = '<span style="color:#9CA3AF;font-size:14px;">→</span>'
-    for i, (name, was, now, text) in enumerate(rows):
-        out.append(f'<span style="display:block;padding:16px 14px;{"" if i == 0 else "border-top:1px solid #E2E8F0;"}">'
-                   f'<span style="display:flex;justify-content:space-between;align-items:center;gap:10px;">'
-                   f'<b style="flex:1 1 0;min-width:0;font-size:17px;line-height:24px;color:#111;word-break:keep-all;">{dk.esc(name)}</b>'
-                   f'<span style="flex:none;display:flex;align-items:center;gap:5px;">{chip(was)}{arrow}{chip(now, th["soft"][1], th["card"], True)}</span></span>'
-                   f'<span style="display:block;margin-top:8px;font-size:16px;line-height:26px;color:#333;{SR.BODY_WRAP}">{SR.directional(dk.tint(dk.esc(text)))}</span></span>')
-    return SR.white_card("".join(out))
+    return (f'<span style="display:block;padding:16px 14px;{"" if first else "border-top:1px solid #E2E8F0;"}">'
+            f'<span style="display:flex;justify-content:space-between;align-items:center;gap:10px;">'
+            f'<b style="flex:1 1 0;min-width:0;font-size:17px;line-height:24px;color:#111;word-break:keep-all;">{dk.esc(name)}</b>'
+            f'<span style="flex:none;display:flex;align-items:center;gap:5px;">{chip(was)}{arrow}{chip(now, "#111", "#F3F4F6", True)}</span></span>'
+            f'<span style="display:block;margin-top:8px;font-size:16px;line-height:26px;color:#333;{SR.BODY_WRAP}">{SR.directional(dk.tint(dk.esc(text)))}</span></span>')
 
 
-def records_card(r, th):
-    """Newfact 기록으로 본 한 주 — 이슈(지난주 → 이번 주) · 열려 있는 증시 전망(주 초 → 주말)을 한 카드에."""
-    return trend_rows(r["issues"] + r["forecasts"], th)
+def records_card(r, th, show=2):
+    """Newfact 기록으로 본 한 주 — 이슈(지난주 → 이번 주) · 열려 있는 증시 전망(주 초 → 주말). 앞 두 줄(관세 · 반도체 수출 통제) + 나머지는 카드 아래 더 보기."""
+    rows = r["issues"] + r["forecasts"]
+    shown = "".join(trend_row(*x, i == 0) for i, x in enumerate(rows[:show]))
+    more = "".join(trend_row(*x, i == 0) for i, x in enumerate(rows[show:]))
+    return dk.fold_card(shown, more, f"{len(rows) - show}개 더 보기") if more else SR.white_card(shown)
 
 
 def cum(xs):
@@ -229,17 +325,17 @@ def sector_bars(secs, base_name, base_chg):
 
 
 def sector_section(col, b, th):
-    tb, ti = th["take"]
+    tb, ti = dk.CARD_DIR["neutral"][0], "#111"
     w = b["week"]
     base = w["indices"][0]
     take = (f'<div style="background:{tb};border-radius:10px;padding:{18 - dk.VP}px 14px {18 - dk.VP}px 22px;margin:0 0 8px;">'
             f'<p style="margin:0;{SR.BODY_WRAP}font-size:{SR.FLOW_FS};line-height:{SR.FLOW_LH};font-weight:700;color:{ti};">{SR.directional(dk.tint(dk.esc(col["takeaway"])))}</p></div>')
-    return section("주간 업종 흐름", take + caption("지난주 금요일 종가 대비 한 주 등락 (%)") + sector_bars(w["sectors"], base["name"], base["chg_pct"]), "bars", th["solid"])
+    return gsection("주간 업종 흐름", take + sector_bars(w["sectors"], base["name"], base["chg_pct"]), "bars")
 
 
 def days_chart(b, notes, th):
-    """요일별 흐름 — 대표 지수 하루 등락 세로 막대(월 ~ 금) 위에 말풍선 하나. 꼬리가 고른 요일 막대를 가리키고 안에는 그날의 까닭만.
-    막대를 누르면 꼬리 · 글이 그 요일로 옮겨 가고, 그 막대 테두리와 아래 날짜가 진해진다. 처음 = 월요일. 막대는 흐리게 하지 않는다."""
+    """요일별 흐름 — 대표 지수 하루 등락 세로 막대(월 ~ 금). 고른 요일 막대(오른 날 = 숫자 위) 바로 위에 작은 말풍선이 떠서 그날의 까닭.
+    막대나 아래 날짜를 누르면 그 요일로 옮겨 간다. 말풍선 바탕 = 그날 방향의 테마 바탕 톤, 테두리 = 바탕보다 10% 진하게. 처음 = 월요일."""
     first = b["week"]["indices"][0]["name"]
     days = b["week"]["days"]
     vals = [next(i["chg_pct"] for i in x["indices"] if i["name"] == first) for x in days]
@@ -247,7 +343,7 @@ def days_chart(b, notes, th):
     names = [f'{x["weekday"]} {md(x["date"])}' for x in days]
     frame = dk.col_frame
 
-    def hit(bars_html, *a, **k):   # 막대 칸마다 누르는 자리(칸 전체 높이)를 얹는다
+    def hit(bars_html, *a, **k):   # 막대 칸마다 누르는 자리(칸 전체 높이)
         hits = "".join(f'<span data-wk="{i}" style="position:absolute;left:{i * 100 / n:.3f}%;width:{100 / n:.3f}%;top:0;bottom:0;cursor:pointer;"></span>' for i in range(n))
         return frame(bars_html + hits, *a, **k)
     dk.col_frame = hit
@@ -257,32 +353,48 @@ def days_chart(b, notes, th):
         dk.col_frame = frame
     k = [0]
 
-    def mark(m):   # 막대(짝수 번째)에 요일 번호 · 테두리 색(오름 빨강 · 내림 파랑)
+    def mark(m):   # 막대 · 숫자 짝 — 막대에 요일 번호 · 테두리 색 · 말풍선 색, 숫자에 요일 번호
         i, bar = k[0] // 2, k[0] % 2 == 0
         k[0] += 1
-        return (f'<span data-wk-bar="{i}" data-wk-ink="{dk.UP if vals[i] >= 0 else dk.DOWN}" ' if bar else '<span ') + 'style="position:absolute;left:calc('
+        if not bar:
+            return f'<span data-wk-lab="{i}" style="position:absolute;left:calc('
+        tone = SR.MOOD_THEME["up" if vals[i] >= 0 else "down"]["card"]
+        return (f'<span data-wk-bar="{i}" data-wk-ink="{dk.UP if vals[i] >= 0 else dk.DOWN}" data-wk-bg="{tone}" data-wk-bd="{dk.darken(tone, 0.1)}" '
+                'style="position:absolute;left:calc(')
     chart = re.sub(r'<span style="position:absolute;left:calc\(', mark, chart, count=2 * n)
-    for i, nm in enumerate(names):   # 가로축 날짜
+    for i, nm in enumerate(names):   # 가로축 날짜 = 눌러서 고르기
         chart = chart.replace(f">{nm}<", f' data-wk-ax="{i}">{nm}<', 1)
     notes_html = "".join(f'<span data-wk-note="{i}" style="display:none;">{dk.esc(notes.get(x["date"], ""))}</span>' for i, x in enumerate(days))
-    bubble = ('<div data-wk-bubble="1" style="position:relative;margin:0 0 12px;padding:12px 14px;min-height:52px;box-sizing:border-box;background:#111;border-radius:10px;'
-              f'font-size:16px;line-height:26px;color:#fff;{SR.BODY_WRAP}"><span data-wk-text="1"></span>{notes_html}'
-              '<span data-wk-tail="1" style="position:absolute;bottom:-6px;left:20px;width:12px;height:12px;background:#111;transform:rotate(45deg);border-radius:2px;"></span></div>')
+    bubble = ('<div data-wk-bubble="1" style="position:absolute;z-index:3;left:0;top:0;max-width:260px;box-sizing:border-box;padding:7px 10px;border-radius:8px;border:1px solid #E2E8F0;background:#fff;'
+              f'font-size:14px;line-height:21px;color:#111;pointer-events:none;{SR.BODY_WRAP}"><span data-wk-text="1"></span>'
+              '<span data-wk-tail="1" style="position:absolute;bottom:-6px;left:20px;width:10px;height:10px;box-sizing:border-box;border-right:1px solid #E2E8F0;border-bottom:1px solid #E2E8F0;background:#fff;transform:rotate(45deg);"></span></div>')
     js = ('<script>(function(){var r=document.getElementById("wk-days");if(!r)return;var cur="0";function sel(i){cur=i;'
-          'var bb=r.querySelector("[data-wk-bubble]"),tail=r.querySelector("[data-wk-tail]");'
+          'var bb=r.querySelector("[data-wk-bubble]"),tail=r.querySelector("[data-wk-tail]"),bar=r.querySelector("[data-wk-bar=\\""+i+"\\"]"),lab=r.querySelector("[data-wk-lab=\\""+i+"\\"]");'
           'r.querySelector("[data-wk-text]").textContent=r.querySelector("[data-wk-note=\\""+i+"\\"]").textContent;'
-          'r.querySelectorAll("[data-wk-bar]").forEach(function(e){var on=e.getAttribute("data-wk-bar")==i;e.style.boxShadow=on?"inset 0 0 0 2px "+e.getAttribute("data-wk-ink"):"";'
-          'if(on){var a=e.getBoundingClientRect(),c=bb.getBoundingClientRect();var x=Math.round(a.left+a.width/2-c.left-6);tail.style.left=Math.max(12,Math.min(c.width-24,x))+"px";}});'
-          'r.querySelectorAll("[data-wk-ax]").forEach(function(e){var on=e.getAttribute("data-wk-ax")==i;e.style.fontWeight=on?"700":"";e.style.color=on?"#111":"";});}'
-          'r.addEventListener("click",function(ev){var t=ev.target.closest("[data-wk]");if(t)sel(t.getAttribute("data-wk"));});'
-          'window.addEventListener("resize",function(){sel(cur);});sel("0");setTimeout(function(){sel(cur);},300);})();</script>')
-    return (f'<div id="wk-days">' + caption(f"{dk.esc(first)} 하루 등락 (%) · 막대를 누르면 그날의 까닭") + bubble + chart + '</div>'), js
+          'var bg=bar.getAttribute("data-wk-bg"),bd=bar.getAttribute("data-wk-bd");bb.style.background=bg;bb.style.borderColor=bd;tail.style.background=bg;tail.style.borderColor=bd;'
+          'r.querySelectorAll("[data-wk-bar]").forEach(function(e){e.style.boxShadow=e===bar?"inset 0 0 0 2px "+e.getAttribute("data-wk-ink"):"";});'
+          'r.querySelectorAll("[data-wk-ax]").forEach(function(e){var on=e.getAttribute("data-wk-ax")==i;e.style.fontWeight=on?"700":"";e.style.color=on?"#111":"";});'
+          'var R=r.getBoundingClientRect(),a=bar.getBoundingClientRect(),top=Infinity;r.querySelectorAll("[data-wk-bar],[data-wk-lab]").forEach(function(e){var t=e.getBoundingClientRect().top;if(t<top)top=t;});'
+          'var cx=a.left+a.width/2-R.left,w=bb.offsetWidth,x=Math.round(Math.max(0,Math.min(R.width-w,cx-w/2)));'
+          'bb.style.left=x+"px";bb.style.top=Math.round(top-R.top-bb.offsetHeight-9)+"px";tail.style.left=Math.round(Math.max(8,Math.min(w-18,cx-x-5)))+"px";}'
+          'r.addEventListener("click",function(ev){var t=ev.target.closest("[data-wk],[data-wk-ax]");if(t)sel(t.getAttribute("data-wk")||t.getAttribute("data-wk-ax"));});'
+          'window.addEventListener("resize",function(){sel(cur);});sel("0");setTimeout(function(){sel(cur);},300);window.addEventListener("load",function(){sel(cur);});})();</script>')
+    return (f'<style>#wk-days [data-wk-ax]{{cursor:pointer;}}</style><div id="wk-days" style="position:relative;padding-top:56px;">' + chart + bubble + notes_html + '</div>'), js
 
 
 def next_card(items):
+    """다음 주 지켜볼 것 — 제목 앞 아이콘 없음. 줄마다 굵은 이름 → 다음 줄 풀이."""
     nb, nd = dk.CARD_DIR["neutral"]
-    return (f'<div style="background:{nb};border:1px solid {nd};border-radius:10px;padding:{23 - dk.VP}px 19px;margin:{SR.BIG_TOP}px 0 0;">'
-            + SR.head_row(dk.soft_icon("target"), "다음 주 지켜볼 것", margin="0 0 27px") + SR.points(items, lambda t: t, pad=0) + '</div>')
+    rows = []
+    for i, it in enumerate(items):
+        name, _, what = it.partition(" — ")
+        rows.append(f'<span style="display:flex;align-items:flex-start;gap:7px;{"" if i == 0 else "margin-top:16px;"}">'
+                    '<span style="flex:none;width:3px;height:3px;border-radius:50%;background:#111;margin-top:12px;"></span>'   # 점 = 첫 줄(26) 가운데
+                    f'<span style="flex:1 1 auto;min-width:0;"><b style="display:block;font-size:17px;line-height:26px;color:#111;">{dk.esc(name)}</b>'
+                    f'<span style="display:block;margin-top:2px;font-size:17px;line-height:28px;color:#333;{SR.BODY_WRAP}">{dk.esc(what)}</span></span></span>')
+    head = SR.head_row(dk.soft_icon("target"), "다음 주 지켜볼 것", margin="0 0 18px")
+    return (f'<div style="background:{nb};border:1px solid {nd};border-radius:10px;padding:{23 - dk.VP}px 19px;margin:{TITLE_TOP}px 0 0;">'
+            + head + "".join(rows) + '</div>')
 
 
 def days_card(b, market):
@@ -323,31 +435,66 @@ def events_card(items):
 def tail_section(t, us_last, color):
     idx = SR.index_row(us_last["indices"])
     body = SR.para(SR.who(SR.emph(SR.directional(dk.tint(dk.esc(t["body"]))), True, color)))
-    return section(t["heading"], caption(f'{md(us_last["trade_date"])} 미국 종가') + idx + body, "clock", "#6B7280")
+    sec = gsection(t["heading"], idx + body, "clock")
+    k = sec.find("</h2>")   # 제목 줄 오른쪽 = `11.27 미국 종가`
+    return sec[:k] + (f'<span style="margin-left:auto;font-size:{dk.TINY};line-height:{dk.LH_TINY};font-weight:400;color:#6B7280;white-space:nowrap;">'
+                      f'{md(us_last["trade_date"])} 미국 종가</span>') + sec[k:]
 
 
-def page(col, b, market, mood):
+def week_label(monday):
+    """`11월 넷째 주` — 그 주 목요일이 든 달 · 그 달의 몇째 목요일인가(달을 걸친 주는 날이 더 많은 달로)."""
+    import datetime as _dt
+    th = _dt.date.fromisoformat(monday) + _dt.timedelta(days=3)
+    return f'{th.month}월 {["첫째", "둘째", "셋째", "넷째", "다섯째"][(th.day - 1) // 7]} 주'
+
+
+def page(col, b, market, mood, banner=None):
     br = week_brief(b)
     deep0 = bool(col.get("thoughts"))
     if deep0:
         br["close"]["sectors"] = []
-    _, html, _ = SR.render(dict(col, sectors=[], points=[], **({"takeaway": ""} if deep0 else {})), br, lists_live=False, mood_base=mood)
+    _, html, _ = SR.render(dict(col, sectors=[], points=[], **({"takeaway": ""} if deep0 else {})), br, lists_live=False, mood_base=mood,
+                           banner_url=banner, banner_alt="AI 생성 이미지")
     w = b["week"]
     basis_old = f'{md(w["to"])} {"미국" if col["slot"] == "am" else "한국"} 종가'
     review = col["kind"] == "week-review"
-    html = html.replace(f">{basis_old}<", f'>{md(w["from"])} ~ {md(w["to"])} {"미국" if market == "us" else "한국"} 한 주<', 1)
+    import datetime as _dt
+    monday = w["from"] if review else (_dt.date.fromisoformat(w["to"]) + _dt.timedelta(days=3)).isoformat()   # 미리 보기 = 다가오는 주
+    html = html.replace(f">{basis_old}<", f'>{week_label(monday)}<', 1)   # 제목 줄 오른쪽 작은 글씨 = 몇째 주
     th = SR.MOOD_THEME[SR.mood_of(br["close"]["indices"]) or "flat"]
-    # 지수 칸 위 = 무엇과 견준 숫자인지
-    cap = caption("지난주 금요일 종가 대비 한 주 등락" if review else "지난주 한 주 등락(그 전 주 금요일 종가 대비)")
-    html = html.replace('<div data-cards="1"', cap + '<div data-cards="1"', 1)
+    html = html.replace(f'<span style="color:{th["ink"]};">', f'<span style="color:{EMPH_INK};">')   # 한눈에 보기 · 분석 글의 색 글씨 강조도 검정 굵게
+    i = html.find("data-idx-cell")   # 지수 칸(지난주 금요일 종가 대비) 뺌 — 머리글 바로 아래 첫 지수 칸 ~ 한눈에 보기 카드 앞
+    if i > 0:
+        a = html.rfind('<div data-cards="1"', 0, i)
+        html = html[:a] + html[html.find('<div style="background:', i):]
     if review:
         deep = bool(col.get("thoughts"))   # 깊이 보는 새 짜임(12-03 사용자: 나열 말고 분석 · 전문가 의견 → 결과 판정 · 그래프 · 우리 기록의 경향 · 다음 주 지켜볼 것)
         html = html.replace(">장을 움직인 변수<", ">한 주 분석<" if deep else ">한 주를 움직인 변수<", 1)
         html = html.replace(">업종과 주요 종목<", ">한 주 업종 흐름<", 1)
         js = ""
         if deep:
-            k = html.find('</p></div>', html.find('data-lead="1"')) + len('</p></div>')
-            html = html[:k] + dk.fix_colons(section("전문가 의견, 맞았을까", thoughts_card(col["thoughts"], th["ink"]), "scale", th["solid"])) + html[k:]
+            KEEP = "word-break:keep-all !important;"   # 테마의 글자 단위 줄바꿈을 덮음 = 띄어쓰기에서 줄바꿈
+            for x in col.get("drivers") or []:   # 한 주 분석 소제목 = 칼럼 소제목 아이콘 꼴(기본형 원 30, 둘째 줄은 아래로 흐르고 아이콘은 첫 줄 가운데)
+                if not x.get("icon"):
+                    continue
+                for i in range(1, 6):
+                    old = f'<span style="display:flex;align-items:center;gap:7px;"><span>{i}. {dk.esc(x["heading"])}</span>'
+                    if old in html:
+                        if i == 1:   # 첫 소제목 위 여백 +30 (구획 제목을 뺀 자리)
+                            j = html.rfind("margin:24px 0 10px;", 0, html.find(old))
+                            html = html[:j] + "margin:54px 0 10px;" + html[j + len("margin:24px 0 10px;"):]
+                        html = html.replace(old, '<span style="display:flex;align-items:flex-start;gap:7px;">'
+                                            f'<span style="flex:none;display:flex;align-items:center;height:29px;height:1lh;">{dk.soft_icon(x["icon"], 30)}</span>'
+                                            f'<span style="{KEEP}">{dk.esc(x["heading"])}</span>', 1)
+                        break
+            h0 = html.find(">한 주 분석<")   # 구획 제목 없이 소제목부터
+            if h0 > 0:
+                a0 = html.rfind("<h2", 0, h0)
+                html = html[:a0] + html[html.find("</h2>", h0) + len("</h2>"):]
+            if market == "kr":   # 머리글 아래 = 코스피 · 코스닥 한 주 봉차트 나란히
+                k = html.find("</h2>", html.find("data-headline")) + len("</h2>")
+                import datetime as _d2
+                html = html[:k] + index_charts(w["to"], (_d2.date.fromisoformat(w["from"]) - _d2.timedelta(days=3)).isoformat()) + html[k:]
             ch = col.get("charts") or {}
             for token, chart in (("@@CHART0@@", cum_chart(ch["cum"]) if ch.get("cum") else ""), ("@@CHART1@@", foreign_chart(ch["foreign"]) if ch.get("foreign") else "")):
                 k = html.find(token)   # 문단을 그 자리에서 끊고 그래프를 끼운 뒤 같은 모양의 문단으로 잇는다
@@ -357,12 +504,16 @@ def page(col, b, market, mood):
                 p_open = html[p0:html.find(">", p0) + 1]
                 html = html[:k].rstrip() + "</p>" + chart + '<div style="height:12px;"></div>' + p_open + html[k + len(token):]   # 그래프 ~ 이어지는 문단 12
             body, js = days_chart(b, col.get("day_notes") or {}, th)
-            days = section("요일별 흐름", body, "calendar", th["solid"])
+            days = gsection("요일별 흐름", body, "calendar")
+            k = html.find('</p></div>', html.find('data-lead="1"')) + len('</p></div>')   # 순서 = 한눈에 보기 → 요일별 흐름 → 한 주 분석 → 주간 업종 → 전문가 의견 → 기록
+            html = html[:k] + dk.fix_colons(days) + html[k:]
+            days = ""
         else:
             days = section("요일별 흐름", days_card(b, market), "calendar", th["solid"])
         k = html.find('<div data-related')
         extra = sector_section(col, b, th) if deep else ""
-        extra += ((section("Newfact 기록으로 본 한 주", records_card(col["records"], th), "news", th["solid"]) if col.get("records") else "")
+        extra += gsection("전문가 의견, 맞았을까", thoughts_card(col["thoughts"], th["ink"]), "scale") if deep else ""
+        extra += ((gsection("Newfact 기록으로 본 한 주", records_card(col["records"], th), "news") if col.get("records") else "")
                   + days + (tail_section(col["tail"], b["us_last"], th["ink"]) if col.get("tail") and b.get("us_last") else "")
                   + (next_card(col["next"]) if col.get("next") else ""))
         html = html[:k] + dk.fix_colons(extra) + js + html[k:]
@@ -388,10 +539,34 @@ def main():
             ("mock_weekly_us_review.html", US_REVIEW, "2026-11-29-am.json", "us", mood, "미국 지난 한 주"),
             ("mock_weekly_us_preview.html", US_PREVIEW, "2026-11-30-am.json", "us", None, "미국 이번 주")]
     for fn, col, bn, market, md_, what in jobs:
-        html = page(col, bundles[bn], market, md_)
-        m, d = SR.md(col["date"])
-        # 화면 제목 줄 = `11.28 주간 시황 · 한국 지난 한 주` — 같은 날 두 편(일요일 한국 · 미국)이 제목으로 갈리게
-        print(dk.write_mock(html, os.path.join(OUT, fn), f"{m}.{d:02d} 주간 시황 · {what}") or "index.html 없음")
+        mood_ = SR.mood_of(week_brief(bundles[bn])["close"]["indices"]) or "flat"
+        html = page(col, bundles[bn], market, md_, BANNERS[mood_])
+        out = os.path.join(OUT, fn)
+        print(dk.write_mock(html, out, "주간 시황") or "index.html 없음")   # 제목 줄 = `주간 시황` + 오른쪽 작은 글씨 몇째 주
+        if os.path.exists(out):
+            float_wrap(out, SR.mood_of(week_brief(bundles[bn])["close"]["indices"]) or "flat")
+
+
+# 배너 자리 채우기 — 장 분위기 색이 맞는 평일 목업 배너(상승 = 주황 · 하락 = 파랑 · 보합 = 보라). 주간 편 배너는 미리 만든 그림을 돌려 쓰기로(따로 정함)
+BANNERS = {"up": "story-mock/images/commentary-2026-11-18-pm.webp", "down": "story-mock/images/commentary-2026-11-18-am.webp", "flat": "story-mock/images/commentary-2026-11-16-pm.webp"}
+WAR = "../../war-map/output/"   # 만화 시황(쩐의 전쟁) 그림 · 원 그림 — 전장 일지 목업 폴더 것 그대로
+
+
+def float_wrap(path, mood):
+    """평일 만화 시황 목업(war-map/mock_float_story.py)의 상단 틀을 그대로 — 전체 메뉴 버튼 · 떠 있는 캐릭터 원 · 누르면 펼쳐지는 `쩐의 전쟁` 칸.
+    일지 글 · 그림은 그 목업의 자리 채우기 그대로(주간 일지는 전장 일지 창 몫)."""
+    import json
+    sys.path.insert(0, os.path.join(BASE, "..", "war-map"))
+    import mock_float_story as F
+    img = {"down": "img/float_down_b.gif", "up": "img/float_up_b.gif", "flat": "img/float_mid_b.gif"}[mood]
+    diary = F.diary_html().replace('src="img/', f'src="{WAR}img/')
+    js = F.JS % {"D": F.D, "GUT": F.GUT, "GAP": F.GAP, "IMGSRC": WAR + img, "DIARY": json.dumps(diary, ensure_ascii=False)}
+    css = F.CSS
+    for old, new in zip(F.NAVY, F.PANEL[mood]):
+        css = css.replace(old, new)
+    h = open(path, encoding="utf-8").read()
+    h = h.replace("</head>", css + "</head>", 1).replace("</body>", js + "</body>", 1)
+    open(path, "w", encoding="utf-8").write(h)
 
 
 if __name__ == "__main__":
