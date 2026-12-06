@@ -135,8 +135,8 @@ figure[data-bleed].wf-up img{{transform:translateY(-100%);opacity:0;}}
 #wf-diary figure img{{display:block;width:100%;height:auto;border-radius:8px;}}
 #wf-diary p b{{font-weight:700;color:#fff;}}
 #wf-diary p{{margin:0 0 12px;font-size:22px;line-height:41px;color:#C9D1E0;word-break:keep-all;}}
-#wf-diary .wf-q{{margin:20px 0 8px;padding:11px 13px;border-radius:12px;border:1px dashed rgba(255,255,255,.32);font-size:16px;line-height:24px;font-weight:700;color:#fff;}}
-#wf-diary .wf-say{{font-size:15px;line-height:23px;color:#9AA6BD;}}
+#wf-diary .wf-q{{margin:20px 0 8px;padding:11px 13px;border-radius:12px;border:1px dashed rgba(255,255,255,.32);font-size:22px;line-height:41px;font-weight:700;color:#fff;}}
+#wf-diary .wf-say{{font-size:22px;line-height:41px;color:#9AA6BD;}}
 #wf-close{{width:100%;margin:20px 0 0;font-family:inherit;{dk.FOLD_BTN}background:#1F2C4E;border-color:#1F2C4E;color:#fff;}}
 #wf-close svg{{transform:rotate(180deg);}}
 #wf-close:active{{background:#26365F;}}

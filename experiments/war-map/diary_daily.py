@@ -405,6 +405,10 @@ def one_edition(key, text, df, st, dry=False):
     base = {"key": key, "market": mkt, "session": cv["session"], "ret": cv["ret"], "scene": cv["scene"], "group": c["group"],
             "borrowed": c["borrowed"], "hero": cv["hero"], "strength": cv["strength"], "streak": cv["streak"], "hill": cv["hill"],
             "levels": levels, "cands": D4.CANDS[key], "link": dict(D7.LINK[key])}
+    try:   # 시황 글의 종목 이름 — 공개 파일이 첫 칸 굵게 고를 때 씀(공개 단계엔 종목 목록 파일이 없음)
+        base["names"] = D4.names_in(key)
+    except Exception:
+        base["names"] = []
     st["lines"][mkt] = ([x for x in st["lines"][mkt] if x[0] != key] + [[key, lines_in(text)]])[-KEEP_LINES:]   # 다시 쓰는 편은 한 줄만
     if dry:
         return dict(base, status="dry", prompt_chars=len(p), names=D4.names_in(key))

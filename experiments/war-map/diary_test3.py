@@ -142,6 +142,14 @@ def prompt(key):
 
 # ── ⓒ 숫자 문장 빼기 · 조립 ──────────────────────────────────
 
+DATE_NUM = re.compile(r"\d{1,2}월(?:\s?\d{1,2}일)?")   # 날짜는 숫자로 쓴다(12월 17일 · 12월 중순) — 숫자 검사에서 뺌
+
+
+def nums_of(s):
+    """날짜(N월 · N월 N일)를 뺀 숫자들."""
+    return re.findall(r"\d[\d,]*", DATE_NUM.sub(" ", s or ""))
+
+
 def allowed_numbers(f):
     return set(re.findall(r"\d[\d,]*", f["hill"] or ""))
 
@@ -150,7 +158,7 @@ def strip_numbers(text, ok, streak):
     """숫자 문장 빼기 + 모델이 스스로 쓴 세기 말 문장 빼기(코드가 붙이므로)."""
     keep, cut, dup = [], [], []
     for s in sentences(text):
-        nums = re.findall(r"\d[\d,]*", s)
+        nums = nums_of(s)
         if streak in s:
             dup.append(s)
         elif "%" in s or any(n not in ok for n in nums):

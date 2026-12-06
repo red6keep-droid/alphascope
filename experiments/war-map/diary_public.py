@@ -8,7 +8,8 @@
 - 배포 = Cloudflare Pages 프로젝트 `newfact-diary`(새 공개 데이터 = Pages, 11-17 결정). 배포는 전체 교체라 낸 편 전부를 매번 싣는다.
   주소 = https://newfact-diary.pages.dev/e/{YYYY-MM-DD-am|pm}.json · 없는 편 404(원을 띄우지 않음).
 - 그림 = 고정 그림 저장소 https://img.newfact.app/diary/ (img_store.py SOURCES `diary`) — 1단계는 바탕 그림 그대로(기획 2-8절 7).
-- 굵게 = 첫 칸은 시황 글의 종목 이름이 든 문장, 다른 칸은 마지막 문장(목업 mock_float_story 와 같은 규칙). 끝 물음은 칸 글에서 떼어 따로.
+- 굵게 = 칸마다 하나 이상: 첫 칸은 시황 글의 종목 이름이 든 문장(편 기록 names, 없으면 가장 긴 문장), 다른 칸은 마지막 문장. 끝 물음은 칸 글에서 떼어 따로.
+- 낱말 고침 = fix_words(오픈에이아이 → 오픈AI · 십이월 중순 → 12월 중순), 이미 쓴 편에도 공개 때 적용.
 - AI 0 · 네트워크 0.
 """
 import argparse
@@ -36,12 +37,29 @@ def sentences(t):
     return [x for x in re.split(r"(?<=[.!?])\s+", (t or "").strip()) if x]
 
 
+# 독자 문장 고침 — 회사 이름은 시황과 같은 꼴(한글 + 영어), 날짜는 숫자. 이미 쓴 편에도 공개 때 같이 적용된다.
+NAME_FIX = {"오픈에이아이": "오픈AI"}
+MONTH_KO = {"시": 10, "십일": 11, "십이": 12, "일": 1, "이": 2, "삼": 3, "사": 4, "오": 5, "유": 6, "육": 6, "칠": 7, "팔": 8, "구": 9}
+MONTH_RE = re.compile(r"(?<![가-힣])(십이|십일|시|구|팔|칠|육|유|오|사|삼|이|일)월(?=\s?(?:초|상순|중순|하순|말|첫|둘째|셋째|넷째|마지막|[0-9]))")
+
+
+def fix_words(t):
+    if not t:
+        return t
+    for a, b in NAME_FIX.items():
+        t = t.replace(a, b)
+    return MONTH_RE.sub(lambda m: f"{MONTH_KO[m.group(1)]}월", t)
+
+
 def bold(t, names=None):
+    """칸마다 굵은 문장 하나 이상 — 첫 칸 = 종목 이름 든 문장(없으면 가장 긴 문장), 다른 칸 = 마지막 문장."""
     ss = sentences(t)
+    if not ss:
+        return ""
     if names is None:
         keep = {len(ss) - 1}
     else:
-        keep = {i for i, x in enumerate(ss) if any(n in x for n in names)}
+        keep = {i for i, x in enumerate(ss) if any(n in x for n in names)} or {max(range(len(ss)), key=lambda i: len(ss[i]))}
     return " ".join(f"<b>{html.escape(x)}</b>" if i in keep else html.escape(x) for i, x in enumerate(ss))
 
 
@@ -63,17 +81,18 @@ def names_of(e, state_dir):
 
 def public_of(e, names):
     q = (e.get("question") or "").strip()
+    names = [fix_words(n) for n in (e.get("names") or names or [])]
     cuts = []
     for i, c in enumerate(e.get("cuts") or []):
         t = (c.get("text") or "").strip()
         if q and t.endswith(q):
             t = t[: -len(q)].rstrip()
-        cuts.append({"img": IMG + c["card"] + ".webp", "sub": (c.get("subtitle") or "").strip() if i else "",
-                     "html": bold(t, names if i == 0 else None)})
+        cuts.append({"img": IMG + c["card"] + ".webp", "sub": fix_words((c.get("subtitle") or "").strip()) if i else "",
+                     "html": bold(fix_words(t), names if i == 0 else None)})
     say = e.get("say") or {}
     return {"v": 1, "key": e["key"], "market": e.get("market"), "session": e.get("session"),
-            "mood": MOOD.get(e.get("hero"), "mid"), "title": e["title"], "cuts": cuts, "question": q,
-            "say": {"who": say.get("who"), "line": say.get("line")} if say.get("line") else None}
+            "mood": MOOD.get(e.get("hero"), "mid"), "title": fix_words(e["title"]), "cuts": cuts, "question": fix_words(q),
+            "say": {"who": say.get("who"), "line": fix_words(say.get("line"))} if say.get("line") else None}
 
 
 def build(state_dir, out):
