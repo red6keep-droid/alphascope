@@ -457,6 +457,35 @@ def alert_if_dry_spell(st, today):
     st["alerted"] = last or "없음"
 
 
+def edition_name(key):
+    """2026-12-07-pm → 12.07 저녁(한국 장) · -am → 12.07 아침(미국 장)."""
+    return f"{key[5:7]}.{key[8:10]} " + ("아침(미국 장)" if key.endswith("-am") else "저녁(한국 장)")
+
+
+def edition_alert(e, prev):
+    """편마다 못 낸 일 → Slack 한 줄. 안 냄 · AI 실패 첫 번 · AI 실패 뒤 다시 써서 냄. 같은 편 같은 일은 한 번만(상태가 바뀔 때만)."""
+    s, name = e.get("status"), edition_name(e["key"])
+    if s == "held":
+        msg = f"[전장 일지] {name} 안 냄 — 첫 칸이나 편 전체가 검사에 {MAX_WRITES}번 모두 걸림(걸림 {len(e.get('fails') or [])}건)"
+    elif s == "none":
+        msg = f"[전장 일지] {name} 안 냄 — AI 글쓴이(Gemini · NVIDIA)가 {e.get('attempts') or 1}번 모두 실패"
+    elif s == BUSY and (e.get("attempts") or 1) == 1:
+        msg = f"[전장 일지] {name} AI 실패 — Gemini · NVIDIA 모두 안 됨, 30분마다 다시 씀"
+    elif s in ("ok", "cut") and prev == BUSY:
+        who = "NVIDIA 예비" if any("nvidia" in (m or "") for m in (e.get("models") or [])[-1:]) else "Gemini"
+        msg = f"[전장 일지] {name} 다시 써서 냄({who}, {e.get('attempts') or 2}번째 실행)"
+    else:
+        return
+    print(msg)
+    url = os.environ.get("SLACK_WEBHOOK_URL")
+    if url:
+        try:
+            import requests
+            requests.post(url, json={"text": msg}, timeout=20)
+        except Exception as x:   # 알림 실패로 편 기록을 멈추지 않음
+            print(f"Slack 실패: {type(x).__name__}")
+
+
 OUTDIR = os.path.join(HERE, "output", "diary-daily")
 
 
@@ -490,8 +519,11 @@ def run_keys(keys, state_dir, col_dir=None, src_text=None, dry=False, strict=Fal
         raw, filled = with_briefing(dfs[mkt], briefing, mkt)
         chain0 = json.loads(json.dumps(st["chain"][mkt]))
         e = one_edition(key, text, derive(raw), st, dry=dry)
+        prev = next((x for x in st["editions"] if x["key"] == key), {})
+        if prev.get("status") == BUSY and not dry:
+            e["attempts"] = 1 + (prev.get("attempts") or 1)   # AI 실패 뒤 다시 쓴 편 — 몇 번째 실행에 냈는지 남김
         if e.get("status") == "none" and not dry:
-            n = 1 + next((x.get("attempts") or 0 for x in st["editions"] if x["key"] == key), 0)
+            n = 1 + (prev.get("attempts") or 0)
             e["attempts"] = n
             if n < MAX_TRIES:   # 다시 쓸 편 — 앞 편 물음 사슬을 끊지 않게 되돌림
                 e["status"] = BUSY
@@ -508,6 +540,7 @@ def run_keys(keys, state_dir, col_dir=None, src_text=None, dry=False, strict=Fal
             st["editions"] = [x for x in st["editions"] if x["key"] != key] + [
                 {k: e.get(k) for k in ("key", "market", "session", "status", "scene", "streak", "writes", "title", "attempts", "at")}]
             save_state(state_dir, st)
+            edition_alert(e, prev.get("status"))
     if not dry and keys:
         alert_if_dry_spell(st, dt.datetime.now(KST).date().isoformat())
         save_state(state_dir, st)

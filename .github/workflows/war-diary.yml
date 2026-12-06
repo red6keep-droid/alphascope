@@ -6,7 +6,7 @@ name: 전장 일지
 # AI 실패(Gemini 과부하 등) = 30분 간격 다시 시도 + 다음 실행이 직전 두 편 메우기(--catchup 2).
 # 글쓴이 = Gemini 3.1 Flash Lite → Nemotron(예비 맨 뒤). 한 편 = 호출 1 ~ 3번. Groq · Gemini flash · Workers AI 0. Blogger · gh-pages 쓰기 0.
 # 결과 · 상태 = 비공개 alphascope-state 의 war-diary-state 가지만(.github/scripts/war_diary_state.sh — 받아서 이어 쌓는 일반 push).
-# 공개 저장소 artifact 에 운영 글을 남기지 않는다. Slack = 사흘 연속 못 낸 때만 한 줄.
+# 공개 저장소 artifact 에 운영 글을 남기지 않는다. Slack = 편마다 안 냄 · AI 실패 첫 번 · 다시 써서 냄 한 줄 + 사흘 연속 못 낸 때 한 줄.
 # 손 실행: 편 · 날짜 지정(운영 상태에 씀), 또는 backtest(지난 편들을 새 상태로 — 결과는 artifact, 운영 상태 안 건드림).
 
 run-name: "전장 일지 · ${{ github.event_name == 'workflow_run' && github.event.workflow_run.display_title || inputs.backtest || inputs.slot }}"
