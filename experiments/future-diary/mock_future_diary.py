@@ -27,7 +27,10 @@ OUT = os.path.join(BASE, "output")
 _table = RC.table
 RC.table = lambda lines, links, top=30, title="", intro=False: _table(lines, links, top, title, True)
 NAMES = {"산타-랠리-2026-초안.md": "mock_future_santa.html", "양자-컴퓨터-2026-초안.md": "mock_future_quantum.html",
-         "테슬라-스페이스X-2026-초안.md": "mock_future_tesla_spacex.html"}
+         "테슬라-스페이스X-2026-초안.md": "mock_future_tesla_spacex.html",
+         "테슬라-스페이스X-2026-줄인판-초안.md": "mock_future_tesla_spacex_short.html"}
+# 시안 이름표(목업에만) — 같은 글의 두 판을 견줄 때
+VARIANT = {"테슬라-스페이스X-2026-초안.md": "긴 판 (지금)", "테슬라-스페이스X-2026-줄인판-초안.md": "줄인 판 (추천)"}
 
 
 # 소제목 앞 아이콘 = 기본형(회색 면 원 · 진회색 선 그림, dk.soft_icon — 가이드라인 8절). 모든 소제목에 하나씩.
@@ -57,10 +60,13 @@ H2_ICON = {
     "합치면 스페이스X의 돈 걱정이 줄어든다": ("building", 30),
     "합의는 아직 없고 테슬라 주주의 표는 약해진다": ("news", 30),
     "2016년 솔라시티 합병은 5개월이 걸렸다": ("clock", 30),
-    "위성 인터넷과 통신에는 더 큰 경쟁자가 생긴다": ("t_phone", 30),
+    "위성 인터넷과 통신 경쟁사의 주가는 갈렸다": ("t_phone", 30),
     "전기차와 자율주행 경쟁사에는 달라지는 것이 적다": ("bars", 30),
     "한국에서는 스페이스X와 이어진 종목이 상승했다": ("trend", 30),
-    "주식을 받는 쪽이 득을 보고 웃돈을 주는 쪽과 겨루는 쪽이 잃는다": ("scale", 30),
+    "주식을 받는 쪽이 득을 보고 웃돈을 주는 쪽이 잃는다": ("scale", 30),
+    "테슬라는 현금이 있고 스페이스X는 쓸 곳이 많다": ("pie", 30),
+    "2016년 솔라시티 때는 조건이 깎였다": ("clock", 30),
+    "경쟁사 주가는 합병보다 다른 이유로 움직였다": ("bars", 30),
 }
 RC.CHARS.setdefault("상승이-양자", "column_quantum")
 RC.CHARS.setdefault("하락이-양자", "column_quantum_no")
@@ -73,7 +79,8 @@ sys.path.insert(0, os.path.join(BASE, "..", "daily-report"))
 import cards as C  # noqa: E402
 
 CHART_JSON = {"산타-랠리-2026-초안.md": "산타-랠리-2026-그래프.json", "양자-컴퓨터-2026-초안.md": "양자-컴퓨터-2026-그래프.json",
-              "테슬라-스페이스X-2026-초안.md": "테슬라-스페이스X-2026-그래프.json"}
+              "테슬라-스페이스X-2026-초안.md": "테슬라-스페이스X-2026-그래프.json",
+              "테슬라-스페이스X-2026-줄인판-초안.md": "테슬라-스페이스X-2026-그래프.json"}
 pct1 = lambda v: f"{v:+.1f}%".replace("-", "−")   # noqa: E731
 
 
@@ -179,7 +186,7 @@ def tesla_charts(d):
     col = lambda c: (lambda v: c)   # noqa: E731
     grp = lambda title, rows, names: C.chart_card(title, [(q, vs) for q, vs in rows], [col(S[i]) for i in range(len(names))],   # noqa: E731
                                                   [C.note_fg] * len(names), [(n, S[i]) for i, n in enumerate(names)], fmt=num, keep_legend=True)
-    return {
+    out = {
         # 비교 대상 = S&P 500(지수)
         "moves": dk.trend_card("10월 20일 종가 이후 등락 (%)", days(m["days"]),
                                [("테슬라", m["tsla"], dk.CHART_MAIN, "solid"),
@@ -198,6 +205,11 @@ def tesla_charts(d):
                                [("테슬라", so["tsla"], dk.CHART_MAIN, "solid"),
                                 ("S&P 500", so["sp500"], dk.CHART_CMP, "dash")], pct1),
     }
+    out = {k: v.replace("text-align:right;font-size:10px;", "text-align:right;white-space:nowrap;font-size:10px;") for k, v in out.items()}   # 두 자리 눈금(60)이 두 줄로 꺾이지 않게
+    # 줄인 판 — 분기 실적 그래프는 접기 하나 안에(어려운 것은 접기 안으로)
+    gap = '<div style="height:24px;"></div>'
+    out["detail"] = dk.fold("테슬라 · 스페이스X 실적 자세히 보기", gap.join(out[k] for k in ("tsla_rev", "tsla_margin", "spcx_rev", "spcx_op", "capex")))
+    return out
 
 
 def put_charts(body, fname):
@@ -206,6 +218,16 @@ def put_charts(body, fname):
                   lambda m: f'<div data-col-chart="{m.group(1)}" style="margin:24px 0;">{cs.get(m.group(1), "")}</div>', body)
 
 
+import re as _re0
+_svg = _re0.search(r"<svg class='logo-full'.*?</svg>", open(os.path.join(BASE, "..", "..", "index.html"), encoding="utf-8").read(), _re0.S)
+LOGO_TPL = f"<template data-nf-logo>{_svg.group(0)}</template>" if _svg else ""
+# 목업 전용 — 머리 줄 글자 `칼럼` 을 Newfact 로고 + 작은 글씨 `칼럼` 으로(테마에는 확정 뒤 같은 동작을 넣는다: [data-head-logo])
+HEAD_LOGO_JS = ("<script>(function(){function go(){var b=document.querySelector('[data-head-logo]');if(!b)return;"
+                "var l=document.querySelector('.post-title-label')||document.querySelector('.post-title');var tp=document.querySelector('template[data-nf-logo]');"
+                "var logo=document.querySelector('svg.logo-full')||(tp&&tp.content.querySelector('svg'));if(!l||!logo||l.querySelector('.nf-title-logo'))return;"
+                "var box=document.createElement('span');box.className='nf-title';var lg=logo.cloneNode(true);lg.setAttribute('class','nf-title-logo');box.appendChild(lg);"
+                "var sub=document.createElement('span');sub.className='nf-title-sub';sub.textContent=b.getAttribute('data-head-logo');box.appendChild(sub);"
+                "l.textContent='';l.appendChild(box);}go();window.addEventListener('load',function(){go();setTimeout(go,50);});})();</script>")
 KEEP = "word-break:keep-all !important;"   # 테마의 `글자 단위 줄바꿈`(body * word-break:normal !important)을 이 요소만 덮는다 — 맨 위 제목 · 소제목 · 결론 말풍선 = 띄어쓰기에서 줄바꿈
 
 
@@ -236,6 +258,7 @@ LINKS = {
     "산타-랠리-2026-초안.md": {"005930": ["삼성전자"], "000660": ["SK하이닉스"], "MU": ["마이크론"]},
     "양자-컴퓨터-2026-초안.md": {"MSTR": ["스트래티지"], "COIN": ["코인베이스"], "PANW": ["팰로앨토 네트웍스"], "FTNT": ["포티넷"],
                             "IONQ": ["아이온큐"], "RGTI": ["리게티 컴퓨팅"], "053800": ["안랩"], "064400": ["LG씨엔에스"]},
+    "테슬라-스페이스X-2026-줄인판-초안.md": {"TSLA": ["테슬라"], "006800": ["미래에셋증권"], "373220": ["LG에너지솔루션"], "005930": ["삼성전자"]},
     "테슬라-스페이스X-2026-초안.md": {"TSLA": ["테슬라"], "T": ["AT&T"], "TMUS": ["T모바일"], "VZ": ["버라이즌"], "GOOGL": ["알파벳"], "006800": ["미래에셋증권"],
                               "006400": ["삼성SDI"], "373220": ["LG에너지솔루션"], "005930": ["삼성전자"]},
 }
@@ -302,7 +325,11 @@ def main():
         # 결론 말풍선([대결]) 이름 앞 점 빼기 — 강좌에서는 아래 그래프 막대 색을 잇는 표시지만 칼럼 결론에는 이어지는 그래프가 없다 (2026-12-05)
         body = re.sub(r'<span style="flex:none;width:10px;height:10px;border-radius:5px;background:[^"]*;"></span>', "", body)
         body = re.sub(r'<div aria-hidden="true" style="grid-column:2;grid-row:1 / 5;[^"]*">VS</div>', "", body)   # 가운데 VS 빼기 (2026-12-05)   # 본문 채점 카드 없음 — 판정은 기록에만 (2026-12-05)
-        body = ('<span data-head-label="칼럼" hidden></span>' + title_with_art(title, os.path.basename(f)) + body)
+        name = os.path.basename(f)
+        logo_head = name in VARIANT   # 머리 줄 로고 시안 = 3편만(확정 전) — 1 · 2편은 발행된 그대로
+        body = ('<span data-head-label="칼럼"' + (' data-head-logo="칼럼"' if logo_head else '') + ' hidden></span>' + title_with_art(title, name) + body)
+        if name in VARIANT and not PUBLISH:
+            body = (LOGO_TPL + f'<div style="margin:12px {dk.ALIGN_PX}px 0;padding:6px 10px;border-radius:8px;background:#FEF3C7;color:#92400E;font-size:13px;line-height:19px;font-weight:700;">시안 — {VARIANT[name]}</div>' + body)
         if PUBLISH:
             assert "data:image" not in body, "목업 그림(data URI)이 남았다"
             out = os.path.join(OUT, "publish_" + os.path.splitext(os.path.basename(f))[0] + ".html")
@@ -312,7 +339,7 @@ def main():
         dst = NAMES.get(os.path.basename(f), "mock_future_" + os.path.splitext(os.path.basename(f))[0] + ".html")
         path = dk.write_mock(body, os.path.join(OUT, dst), title)
         if path:
-            pg = open(path, encoding="utf-8").read().replace("</body>", RC.MOCK_HEAD_JS + "</body>", 1)
+            pg = open(path, encoding="utf-8").read().replace("</body>", RC.MOCK_HEAD_JS + HEAD_LOGO_JS + "</body>", 1)
             open(path, "w", encoding="utf-8").write(pg)
         print(f"[칼럼] {title} → {path}")
 
