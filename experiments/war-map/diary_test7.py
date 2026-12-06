@@ -307,7 +307,7 @@ def checks7(key, raw, v, info):
     m = D3.material(key)
     mat = D3.material_text(m)
     cuts, titles, q, say = model_texts(raw, v, info)
-    allt = cuts + titles + [q, say]
+    allt = cuts + titles + [q]  # 한마디 = 만화 대사(12-06 사용자) — 사실 검사에서 뺌, 금지 낱말 · 숫자만 1차 검사가 봄
     # 이어 쓰기: 소재 낱말
     topic = (raw.get("topic") or "").strip()
     toks = tokens(topic)
@@ -382,7 +382,7 @@ def checks7(key, raw, v, info):
         if n in moves or any(n in s and re.search(MOVE, s) for s in msents):
             continue
         nm = {n, n.split()[0]} if len(n.split()[0]) >= 2 else {n}  # `버크셔 해서웨이` → 버크셔
-        for t in cuts + titles + [say]:
+        for t in cuts + titles:
             for s in D6.sentences(t):
                 for c in D6.clauses(s):
                     if any(x in c for x in nm) and re.search(MOVE, c):
@@ -438,8 +438,12 @@ def all_checks(key, raw):
     return _checks(key, raw)
 
 
+_fact6 = D6.fact_checks
+
+
 def use():
     D6.use()
+    D6.fact_checks = lambda key, raw, v: _fact6(key, raw, dict(v, say={}))  # 6차 사실 검사도 한마디는 뺌(12-06 사용자: 한마디 = 대사)
     D4.all_checks = all_checks
     D5.all_checks = all_checks
 
