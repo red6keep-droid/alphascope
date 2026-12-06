@@ -368,7 +368,7 @@ def days_chart(b, notes, th):
     for i, nm in enumerate(names):   # 가로축 날짜 = 눌러서 고르기
         chart = chart.replace(f">{nm}<", f' data-wk-ax="{i}">{nm}<', 1)
     notes_html = "".join(f'<span data-wk-note="{i}" style="display:none;">{dk.esc(notes.get(x["date"], ""))}</span>' for i, x in enumerate(days))
-    bubble = ('<div data-wk-bubble="1" style="position:absolute;z-index:3;left:0;top:0;max-width:290px;box-sizing:border-box;padding:7px 10px;border-radius:8px;border:1px solid #E2E8F0;background:#fff;'
+    bubble = ('<div data-wk-bubble="1" style="position:absolute;z-index:3;left:0;top:0;max-width:290px;box-sizing:border-box;padding:7px 10px;border-radius:8px;border:1px solid #E2E8F0;background:#fff;box-shadow:0 2px 6px rgba(15,23,42,.06);'
               f'font-size:14px;line-height:21px;color:#111;pointer-events:none;{SR.BODY_WRAP}"><span data-wk-text="1"></span>'
               '<span data-wk-tail="1" style="position:absolute;bottom:-6px;left:20px;width:10px;height:10px;box-sizing:border-box;border-right:1px solid #E2E8F0;border-bottom:1px solid #E2E8F0;background:#fff;transform:rotate(45deg);"></span></div>')
     js = ('<script>(function(){var r=document.getElementById("wk-days");if(!r)return;var cur="0";function sel(i){cur=i;'
@@ -382,7 +382,7 @@ def days_chart(b, notes, th):
           'bb.style.left=x+"px";bb.style.top=Math.round(top-R.top-bb.offsetHeight-9)+"px";tail.style.left=Math.round(Math.max(8,Math.min(w-18,cx-x-5)))+"px";}'
           'r.addEventListener("click",function(ev){var t=ev.target.closest("[data-wk],[data-wk-ax]");if(t)sel(t.getAttribute("data-wk")||t.getAttribute("data-wk-ax"));});'
           'window.addEventListener("resize",function(){sel(cur);});sel("0");setTimeout(function(){sel(cur);},300);window.addEventListener("load",function(){sel(cur);});})();</script>')
-    return (f'<style>#wk-days [data-wk-ax]{{cursor:pointer;}}</style><div id="wk-days" style="position:relative;padding-top:39px;">' + chart + bubble + notes_html + '</div>'), js
+    return (f'<style>#wk-days [data-wk-ax]{{cursor:pointer;}}</style><div id="wk-days" style="position:relative;padding-top:39px;margin:0 -10px;">' + chart + bubble + notes_html + '</div>'), js
 
 
 def next_card(items):
@@ -453,7 +453,7 @@ def week_label(monday):
 
 def icon_heads(html, col, first_gap=False):
     """소제목 = 칼럼 소제목 아이콘 꼴(기본형 원 30, 둘째 줄은 아래로 흐르고 아이콘은 첫 줄 가운데). 돌아보기 `한 주 분석` · 미리 보기 `이번 주 볼 것` 같이.
-    first_gap = 첫 소제목 위 여백 +30 (구획 제목을 뺀 돌아보기)."""
+    first_gap = 첫 소제목 위 여백 +30 · 그다음 소제목 +15 (구획 제목을 뺀 돌아보기)."""
     KEEP = "word-break:keep-all !important;"   # 테마의 글자 단위 줄바꿈을 덮음 = 띄어쓰기에서 줄바꿈
     for x in col.get("drivers") or []:
         if not x.get("icon"):
@@ -461,9 +461,9 @@ def icon_heads(html, col, first_gap=False):
         for i in range(1, 6):
             old = f'<span style="display:flex;align-items:center;gap:7px;"><span>{i}. {dk.esc(x["heading"])}</span>'
             if old in html:
-                if i == 1 and first_gap:
+                if first_gap:   # 첫 소제목 +30 (구획 제목을 뺀 자리) · 그다음 소제목 +15
                     j = html.rfind("margin:24px 0 10px;", 0, html.find(old))
-                    html = html[:j] + "margin:54px 0 10px;" + html[j + len("margin:24px 0 10px;"):]
+                    html = html[:j] + f"margin:{54 if i == 1 else 39}px 0 10px;" + html[j + len("margin:24px 0 10px;"):]
                 html = html.replace(old, '<span style="display:flex;align-items:flex-start;gap:7px;">'
                                     f'<span style="flex:none;display:flex;align-items:center;height:29px;height:1lh;">{dk.soft_icon(x["icon"], 30)}</span>'
                                     f'<span style="{KEEP}">{dk.esc(x["heading"])}</span>', 1)
