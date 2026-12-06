@@ -261,6 +261,9 @@ HEAD_LOGO_JS = ("<script>(function(){function go(){var b=document.querySelector(
 KEEP = "word-break:keep-all !important;"   # 테마의 `글자 단위 줄바꿈`(body * word-break:normal !important)을 이 요소만 덮는다 — 맨 위 제목 · 소제목 · 결론 말풍선 = 띄어쓰기에서 줄바꿈
 
 
+DOWN_TONE = ("#EFF6FF", "#1E3A8A")   # 하락이 결론 말풍선 바탕 · 글자 — 바탕 = 사이트 하락 줄 바탕(design_kit ROW_DOWN)
+
+
 def solo_verdict(md):
     """`[대결]` 아래 줄이 하나면(`- {캐릭터} | 문장`) 캐릭터 하나 + 말풍선 하나로 그린다. 렌더 전에 자리표로 바꾸고 → (md, {자리표: html})."""
     lines, out, slots = md.split("\n"), [], {}
@@ -269,7 +272,7 @@ def solo_verdict(md):
         if lines[i].strip() == "[대결]" and i + 1 < len(lines) and lines[i + 1].startswith("- ") and not (i + 2 < len(lines) and lines[i + 2].startswith("- ")):
             who, _, rest = lines[i + 1][2:].strip().partition(" ")
             say = rest.partition("|")[2].strip() or rest.strip()
-            bg, fg = RC.VS_TONES[1 if who.strip('{}').startswith('하락이') else 0]   # 말풍선 색 = 캐릭터 따라(상승이 주황 · 하락이 청록)
+            bg, fg = DOWN_TONE if who.strip('{}').startswith('하락이') else RC.VS_TONES[0]   # 말풍선 색 = 캐릭터 따라(상승이 주황 · 하락이 파랑)
             key = f"칼럼결론자리{len(slots)}"
             slots[key] = (f'<div data-col-verdict="1" style="margin:44px 0 44px;display:flex;flex-direction:column;align-items:center;">'
                           f'<div style="box-sizing:border-box;max-width:340px;padding:16px 18px;border-radius:16px;background:{bg};text-align:center;font-size:17px;line-height:26px;font-weight:700;color:{fg};{KEEP}">{RC.inline(say, {})}</div>'
