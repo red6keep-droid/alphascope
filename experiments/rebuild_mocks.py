@@ -31,6 +31,8 @@ QUICK_INLINE = ("import shutil, subprocess, sys, tempfile, os; src = 'experiment
 
 # (묶음 이름, 명령) — 명령은 저장소 맨 위에서 돈다
 JOBS = [
+    ("Newfact 칼럼 · 글 화면", ["experiments/future-diary/mock_future_diary.py"]),   # 초안 = 비공개 alphascope-docs (없으면 멈춤)
+    ("Newfact 칼럼 · 홈 카드", ["experiments/future-diary/mock_home_column.py"]),
     ("미국 종목 · 목록", ["experiments/stock-radar/main.py", "--cached"]),
     ("한국 종목 · 목록", ["experiments/kr-stocks/main_kr.py", "--cached"]),
     ("ETF · 미국", ["experiments/stock-etf/etf_pages.py", "--market", "us"]),   # 발행 코드 그대로(mock_etf.py 는 옛 A안 시안 4개 — 같은 파일 이름을 덮어써서 쓰지 않는다)
