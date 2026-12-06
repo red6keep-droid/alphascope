@@ -95,3 +95,6 @@ experiments/comments/output/characters_log.jsonl
 experiments/comments/output/characters_state.json
 # 사이트 기본 페이지 발행 본문 — 발행(--publish) 때마다 새로 만들고 문의 이메일이 들어감
 experiments/site-pages/output/*_page.html
+
+# 지운 트럼프 트렌드 기능의 남은 자료(로컬만)
+experiments/trump-trend/

@@ -3678,7 +3678,7 @@ body, body * { word-break: normal !important; overflow-wrap: break-word !importa
                 return load(need - es.length, got.concat(es));
               });
           }
-          var NOUN = { 'Newfact 뉴스': '뉴스', '증시 시황': '시황', '인물 발언': '발언' }, noun = NOUN[decodeURIComponent(lm[1])] || '리포트';
+          var NOUN = { 'Newfact 뉴스': '뉴스', 'Newfact 칼럼': '칼럼', '증시 시황': '시황', '인물 발언': '발언' }, noun = NOUN[decodeURIComponent(lm[1])] || '리포트';
           var DATED = /^(데일리 브리핑|한국 증시 리포트|인물 발언)$/.test(decodeURIComponent(lm[1]));
           if (DATED) grid.classList.add('dated-list');
           var NODATE = DATED || decodeURIComponent(lm[1]) === '증시 시황';   /* 제목에 날짜가 있는 목록(증시 시황 `11.28 증시 시황 : …`)도 위 작은 날짜 줄 없음 */
