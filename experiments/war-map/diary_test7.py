@@ -337,9 +337,9 @@ def checks7(key, raw, v, info):
     # 지시문 말 베끼기(`버크셔 해서웨이는 오르내림이 없다`) · 고지 값 이름꼴 그대로(`5,300 고지에 다시 올라섬.`)
     echo = [w for w in ("오르내림", "모름") if any(w in t for t in allt)]
     hv = (f.get("hill") or "").strip()
-    # 끝말(`밀려남` · `올라섬`)이 낱말 그대로 나오면 베낀 것 — 숫자를 한글로 바꿔 써도(`오천오백 고지를 내주고 … 밀려남.`, 12-06 운영 백테스트) · `올라섬이라는`
+    # 끝말(`밀려남` · `올라섬`)이 낱말 그대로 나오면 베낀 것 — 숫자를 한글로 바꿔 써도(`오천오백 고지를 내주고 … 밀려남.`, 12-06 운영 백테스트) · `올라섬이라는` · `올라섬을`
     tail = hv.split()[-1] if hv else ""
-    if tail and "가" <= tail[-1] <= "힣" and (ord(tail[-1]) - 0xAC00) % 28 == 16 and any(re.search(re.escape(tail) + r"(?![가-힣])|" + re.escape(tail) + "이라", t) for t in cuts):
+    if tail and "가" <= tail[-1] <= "힣" and (ord(tail[-1]) - 0xAC00) % 28 == 16 and any(re.search(re.escape(tail) + r"(?:(?![가-힣])|이라|을|이|은|으로|의)", t) for t in cuts):
         echo.append(hv)
     out.append((0, "지시문 · 코드 값 말을 그대로 쓰지 않음", not echo, ", ".join(echo) or "없음"))
     # ② 일정의 때

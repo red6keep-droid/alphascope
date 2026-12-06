@@ -303,10 +303,13 @@ def pool():
     return _POOL
 
 
+SOFT = {"그 카드 지난번과 다른 조합"}   # 다시 쓰기 지시엔 넣되 내지 않는 이유로는 안 씀 — 1단계 그림 = 바탕 그대로(날씨 안 바꿈) · 바탕 11장이라 같은 카드가 잦음(12-06 백테스트 12.02 아침)
+
+
 def assemble_out(key, raw, fails):
     """마지막 판 → 낼 글. 첫 칸 · 편 전체 걸림 = held, 둘째 · 셋째 칸만 = 그 칸 빼고."""
     v, info = D3.assemble(key, raw)
-    bad = {c for c, _, _ in fails}
+    bad = {c for c, a, _ in fails if a not in SOFT}
     if bad & {0, 1}:
         return "held", v, info, []
     drop = sorted(bad)
