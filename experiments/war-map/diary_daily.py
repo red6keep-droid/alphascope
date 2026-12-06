@@ -1,0 +1,467 @@
+"""전장 일지 운영 — 시황 글이 나간 뒤 그날 재료로 일지 한 편(기획 2-8절, 12-06 확정).
+
+    python experiments/war-map/diary_daily.py --date 2026-12-04 --slot pm --state DIR      # 한 편(시황 수집기 글 → 일지)
+    python experiments/war-map/diary_daily.py --backtest 2026-11-30-pm,2026-12-01-am,... --state DIR   # 지난 편을 발행 순서대로
+    python experiments/war-map/diary_daily.py --date ... --slot ... --src-text FILE --dry  # 재료 · 코드 값 · 카드 후보만(호출 없음)
+
+짜임 = 8차 시험 그대로(diary_test ~ diary_test8 의 덧씌우기를 불러 씀 — 지시문 · 검사 · 다시 쓰기 · 제목 고르기 · 한마디는 사실 검사 밖).
+이 모듈이 새로 하는 것 넷:
+  ① 재료 = 수집기 글 columns/{날짜}-{am|pm}(Firestore 1건) + 묶음 briefing → 발행 화면과 같은 렌더러(story_render)로 그려 글자만 → 시험 재료 꼴
+  ② 코드 값 = 지수 일봉(야후 ^GSPC · ^KS11) → pick_scene.pick_b 장면 · 주인공 · 세기 말 · 연속 · 고지(재료에 나온 `N선`) · 그림 수
+  ③ 카드 후보 = pick_cards.candidates(bases.json valid 바탕만, 이웃 묶음 빌리기 · 모자라면 그림 수 줄임)
+  ④ 상태 = 같은 시장 앞 편 끝 물음 · 소재 · 제목 · 카드 사용 기록 · 고지 선 → --state 폴더(운영 = 비공개 alphascope-state 의 war-diary-state 가지)
+글쓴이 = Gemini 3.1 Flash Lite → Nemotron(예비 맨 뒤). 쓰기 최대 3번.
+끝내 걸린 편: 첫 칸 · 편 전체 검사(물음 · 제목 · 일수 …)에 걸리면 내지 않음(held). 둘째 · 셋째 칸만 걸리면 그 칸을 빼고 냄(끝 물음은 남은 마지막 칸 끝으로).
+그림(1단계) = 바탕 그림 그대로(Workers AI 0). 날씨 · 밤낮 고치기는 2단계(삽화 창).
+"""
+import argparse
+import datetime as dt
+import html as H
+import json
+import os
+import re
+import sys
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.abspath(os.path.join(HERE, "..", ".."))
+sys.path.insert(0, HERE)
+sys.path.insert(0, os.path.join(ROOT, "experiments"))
+sys.path.insert(0, os.path.join(ROOT, "experiments", "market-commentary"))
+import diary_test as D1  # noqa: E402
+import diary_test3 as D3  # noqa: E402
+import diary_test4 as D4  # noqa: E402
+import diary_test5 as D5  # noqa: E402
+import diary_test6 as D6  # noqa: E402
+import diary_test7 as D7  # noqa: E402
+import diary_test8 as D8  # noqa: E402  (CI 길 · 한마디 다시 쓰기 · 작은 제목 · 문체 검사)
+import pick_cards as PK  # noqa: E402
+import pick_scene as PS  # noqa: E402
+
+KST = dt.timezone(dt.timedelta(hours=9))
+WRITERS = ["gemini-lite31", "nvidia-nemotron"]
+MAX_WRITES = 3
+INDEX = {"us": "^GSPC", "kr": "^KS11"}
+WEEK = "월화수목금토일"
+LETTER = {"축제": "F", "기쁨": "J", "치열": "C", "절정": "X", "역전": "V", "되밀림": "B", "대치": "M"}
+DOWN_GROUPS = {"치열", "절정", "되밀림"}
+KEEP_TITLES = 5     # 앞 편 제목은 같은 시장 마지막 다섯 편만(겹침 검사)
+KEEP_LINES = 5      # 고지 선 = 이 편 + 같은 시장 앞 다섯 편 재료에 나온 `N선`
+ALERT_DAYS = 3      # 사흘 연속 못 내면 Slack 한 줄(2-8절)
+
+
+# ── ① 재료 ──────────────────────────────────────────────
+
+def page_text(html):
+    """발행 화면 HTML → 시험 재료(src/*.txt)와 같은 줄글. 로고 글자 배지(aria-hidden)는 뺀다 — 종목 이름 앞에 붙어 이름 찾기를 막음."""
+    x = re.sub(r"(?is)<(script|style)\b.*?</\1>", "", html)
+    x = re.sub(r'(?is)<span[^>]*aria-hidden="true"[^>]*>.*?</span>', "", x)
+    x = re.sub(r"(?i)</?(div|p|h[1-6]|li|ul|ol|br|tr|table|section|summary|details|header|footer)\b[^>]*>", "\n", x)
+    x = H.unescape(re.sub(r"<[^>]+>", "", x))
+    return "\n".join(l.strip() for l in x.split("\n") if l.strip())
+
+
+AM_SAFETY = (8, 40)   # 아침 편 1차가 그대로 나가는 시각(시황 Worker 안전망) — 그 전엔 1차로 쓰지 않음
+
+
+def material_from_column(key, col_json=None, briefing_json=None, strict=False):
+    """수집기 글 + 묶음 → (상태, 재료 글). 상태 = ready 아니면 그 값(내지 않음).
+    strict(정시 실행) = 시황이 실제로 낼 판만: 저녁 편은 16:30 KST 뒤 저장된 글, 아침 편 1차는 08:40 안전망 뒤에만 —
+    시황 워크플로가 1차를 거르고 `성공`으로 끝나도 일지가 덜 된 글로 먼저 쓰지 않게(그 편은 `이른 글`로 남고 다음 부름에 씀)."""
+    import publish_commentary as PC
+    from story_render import render
+    col = json.load(open(col_json, encoding="utf-8")) if col_json else PC.read_column(key)
+    if not col:
+        return "없음", None
+    col = PC.FN.clean_obj(col)
+    status = col.get("status") or ("ready" if col_json else "")
+    if status != "ready":
+        return status or "없음", None
+    if strict:
+        day, slot = key[:10], key[11:]
+        now = dt.datetime.now(KST)
+        if slot == "am" and str(col.get("round")) == "1" and now < dt.datetime.fromisoformat(day).replace(hour=AM_SAFETY[0], minute=AM_SAFETY[1], tzinfo=KST):
+            return "이른 글(아침 1차)", None
+        w = col.get("createdAt")
+        if isinstance(w, dt.datetime) and w.tzinfo is None:
+            w = w.replace(tzinfo=dt.timezone.utc)
+        if slot == "pm" and (not isinstance(w, dt.datetime) or w < dt.datetime.fromisoformat(day).replace(hour=PC.PM_MIN_WRITTEN[0], minute=PC.PM_MIN_WRITTEN[1], tzinfo=KST)):
+            return "이른 글(저녁 마감 전)", None
+    briefing = json.load(open(briefing_json, encoding="utf-8")) if briefing_json else PC._get_json(f"{PC.RAW}/briefing/{key}.json")
+    title, html, _ = render(col, briefing)
+    return "ready", title + "\n" + page_text(html)   # 첫 줄 = 글 제목(`12.04 증시 시황 : 머리 제목`) — 시험 재료와 같은 꼴, 재료의 머리 제목이 여기서 나옴
+
+
+# ── ② 코드 값 ───────────────────────────────────────────
+
+def bars(mkt, period="2y"):
+    """지수 일봉 → pick_scene.load 와 같은 칸(ret · prev · up_run · down_run · hi250 · rng · close_pos · open_pos · dipped · popped)."""
+    import pandas as pd
+    import yfinance as yf
+    df = yf.Ticker(INDEX[mkt]).history(period=period, interval="1d", auto_adjust=False)
+    df = df.rename(columns=str.lower)[["open", "high", "low", "close"]].dropna()
+    df.index = pd.to_datetime(df.index).tz_localize(None).normalize()
+    df = df[~df.index.duplicated(keep="last")].sort_index()
+    df = df[df.close > 0]
+    df["ret"] = df.close.pct_change() * 100
+    df["prev"] = df.ret.shift(1)
+    sign = (df.ret > 0).astype(int)
+    grp = (sign != sign.shift()).cumsum()
+    run = sign.groupby(grp).cumcount() + 1
+    df["up_run"] = run.where(df.ret > 0, 0)
+    df["down_run"] = run.where(df.ret < 0, 0)
+    df["hi250"] = df.close.rolling(250, min_periods=120).max()
+    span = (df.high - df.low).replace(0, float("nan"))
+    df["rng"] = span / df.close.shift(1) * 100
+    df["close_pos"] = (df.close - df.low) / span
+    df["open_pos"] = (df.open - df.low) / span
+    pc = df.close.shift(1)
+    df["dipped"] = df.low < pc
+    df["popped"] = df.high > pc
+    return df
+
+
+def session_of(df, day, slot):
+    """편 → 그 편이 다룬 장. 아침 편(미국) = KST 날짜 앞의 마지막 미국 장, 저녁 편(한국) = 그 날짜 장(없으면 None = 휴장)."""
+    import pandas as pd
+    d = pd.Timestamp(day)
+    idx = df.index[df.index < d] if slot == "am" else df.index[df.index == d]
+    return idx[-1] if len(idx) else None
+
+
+DAYS_KO = {1: "하루", 2: "이틀", 3: "사흘", 4: "나흘", 5: "닷새", 6: "엿새", 7: "이레", 8: "여드레", 9: "아흐레", 10: "열흘"}
+
+
+def days_ko(n):
+    return DAYS_KO.get(int(n), f"{int(n)}일")
+
+
+def lines_in(text):
+    """재료에 나온 지수 선(`5,300선` · `5500선`) → 숫자 목록."""
+    return sorted({int(m.replace(",", "")) for m in re.findall(r"(?<![\d,.])(\d{1,2},?\d{3})선", text or "")})
+
+
+def hill_of(df, i, levels):
+    """그날 고가 · 종가 · 전날 종가와 선 → 고지 말(시험 FACTS 꼴) 또는 None."""
+    row, pc = df.iloc[i], df.close.iloc[i - 1]
+    past = df.close.iloc[max(0, i - 10):i]
+    up = [L for L in levels if pc < L <= row.close]
+    if up:
+        L = max(up)
+        return f"{L:,} 고지에 다시 올라섬" if (past >= L).any() else f"{L:,} 고지를 넘어섬"
+    down = sorted((L for L in levels if row.close < L <= pc), reverse=True)
+    if len(down) >= 2:
+        return f"{down[0]:,} 고지를 내주고 {down[-1]:,} 고지 아래로 밀려남"
+    if down:
+        return f"{down[0]:,} 고지 아래로 밀려남"
+    touch = [L for L in levels if pc < L <= row.high and row.close < L]
+    if touch:
+        return f"장중 {max(touch):,} 고지에 올랐다가 한 발 아래로 내려옴"
+    return None
+
+
+def code_values(df, ts, mkt, levels):
+    """장면 번호 · 주인공 · 세기 말 · 연속 · 고지."""
+    i = df.index.get_loc(ts)
+    row = df.iloc[i]
+    scene = PS.pick_b(row)
+    hero = PS.SCENES[scene][0]
+    r = float(row.ret)
+    if hero == "mid":
+        strength, words, streak = "제자리 대치 (보합)", ["대치", "제자리"], "제자리 대치"
+    elif hero == "up":
+        strength, words = (("대승 (급등)", ["대승", "승리", "전진"]) if r >= 3 else ("승리 (상승)", ["승리", "전진"]))
+        n, before = int(row.up_run), int(df.down_run.iloc[i - 1])
+        streak = f"{days_ko(n)}째 승리" if n >= 2 else f"{days_ko(before)} 만의 승리" if before >= 3 else "승리"
+    else:
+        strength, words = (("크게 진 하루 (급락)", ["크게", "패배", "진 하루", "후퇴"]) if r <= -3 else ("패배 (하락)", ["패배", "후퇴"]))
+        n, before = int(row.down_run), int(df.up_run.iloc[i - 1])
+        streak = f"{days_ko(n)}째 패배" if n >= 2 else f"{days_ko(before)} 만의 패배" if before >= 3 else "패배"
+    return {"scene": scene, "hero": PS.NAME[hero], "strength": strength, "words": words, "streak": streak,
+            "hill": hill_of(df, i, levels), "ret": round(r, 2), "session": str(ts)[:10]}
+
+
+def date_label(ts, mkt):
+    d = ts.to_pydatetime()
+    s = f"{d.year}년 {d.month}월 {d.day}일 {WEEK[d.weekday()]}요일"
+    return s + ("(미국 현지)" if mkt == "us" else "")
+
+
+# ── ③ 카드 후보 ─────────────────────────────────────────
+
+def alias_map(bases):
+    """바탕 id → 시험 검사가 읽는 세 글자 번호(F01 꼴). D1a · M1a 처럼 표 밖 판은 묶음 글자 + 9x."""
+    out, k = {}, {}
+    for b in bases:
+        cid = PK.card_id(b)
+        if re.fullmatch(r"[A-Z]\d\d", cid):
+            out[cid] = cid
+        else:
+            L = LETTER.get(b["group"], "M")
+            k[L] = k.get(L, 0) + 1
+            out[cid] = f"{L}9{k[L]}"
+    return out
+
+
+def register(bases, amap):
+    """실제 바탕을 시험 카드 표(CARDS)에 올림 — (묶음, 장소, 행동, 표정, 계절, 장소 말)."""
+    for b in bases:
+        a = amap[PK.card_id(b)]
+        lei = b.get("kind") == "여가"
+        D5.CARDS[a] = (b["group"] + (" · 여가" if lei else ""), b.get("place") or "", b.get("action") or b.get("pose") or "",
+                       b.get("face") or "", b.get("season") or "", list(b.get("place_words") or [b.get("place") or ""]))
+        if lei:
+            D5.LEISURE.add(a)
+        else:
+            D5.LEISURE.discard(a)
+        if b.get("season") == "안쪽" or b.get("indoor"):
+            D6.INDOOR.add(a)
+        if b.get("night_only"):
+            D5.NIGHT_ONLY[a] = list(PK.NIGHT)
+    if D4.CARDS is not D5.CARDS:
+        D4.CARDS = D5.CARDS
+
+
+def cards_for(key, cv, day, mkt, n, usage):
+    """pick_cards 후보 → 시험 꼴 CANDS · DAYS · 사용 기록(_REC)."""
+    bases = PK.load_bases()
+    amap = alias_map(bases)
+    register(bases, amap)
+    c = PK.candidates(cv["scene"], day, mkt, bases, usage, n=n, per=4)
+    kind = {PK.card_id(b): b.get("kind") for b in bases}
+    slots = [[amap[x["id"]] for x in s["cards"]] for s in c["slots"]]
+    lei = [s["slot"] for s in c["slots"] if s["kind"] == "여가" and all(kind.get(x["id"]) == "여가" for x in s["cards"])]
+    g = LETTER[c["group"]]
+    D6.GROUP_NAME.setdefault(g, c["group"])
+    D5.DAYS[key] = (g, len(slots), lei)
+    D5.SEASON_OF[key] = c["season"]
+    D4.CANDS[key] = {"group": c["group"] + (" · 빌림 " + " · ".join(c["borrowed"]) if c["borrowed"] else ""), "slots": slots, "leisure": lei}
+    rec = {}
+    for i, r in enumerate(usage):
+        if r["card"] in amap:
+            rec[amap[r["card"]]] = {"i": i, "w": r["weather"], "t": r["time"], "day": f"{r['date']}-{r['mkt']}"}
+    back = {v: k for k, v in amap.items()}
+    files = {amap[PK.card_id(b)]: b["file"] for b in bases}
+    return c, rec, back, files
+
+
+# ── ④ 상태 ──────────────────────────────────────────────
+
+def load_state(d):
+    p = os.path.join(d, "state.json")
+    st = json.load(open(p, encoding="utf-8")) if os.path.exists(p) else {}
+    st.setdefault("chain", {"us": {}, "kr": {}})
+    st.setdefault("usage", [])
+    st.setdefault("lines", {"us": [], "kr": []})
+    st.setdefault("editions", [])
+    st.setdefault("alerted", None)
+    return st
+
+
+def save_state(d, st):
+    os.makedirs(d, exist_ok=True)
+    json.dump(st, open(os.path.join(d, "state.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+
+
+# ── 쓰기 ────────────────────────────────────────────────
+
+class Chain:
+    """시험 one_run 은 steps=[글쓴이] 로 부름 → 운영은 사슬 전체(lite → Nemotron)."""
+
+    def __init__(self, pool):
+        self.pool, self.models = pool, []
+
+    def generate_json(self, p, steps=None, **kw):
+        v = self.pool.generate_json(p, **kw)
+        self.models.append(getattr(self.pool, "last_model", None))
+        return v
+
+
+_POOL = None
+
+
+def pool():
+    global _POOL
+    if _POOL is None:
+        D1.load_keys()
+        import llm_chain as LC
+        LC.CHAINS["war-diary"] = WRITERS
+        _POOL = Chain(LC.LLMPool("war-diary", label="war-diary", quiet=True))
+    return _POOL
+
+
+def assemble_out(key, raw, fails):
+    """마지막 판 → 낼 글. 첫 칸 · 편 전체 걸림 = held, 둘째 · 셋째 칸만 = 그 칸 빼고."""
+    v, info = D3.assemble(key, raw)
+    bad = {c for c, _, _ in fails}
+    if bad & {0, 1}:
+        return "held", v, info, []
+    drop = sorted(bad)
+    if not drop:
+        return "ok", v, info, []
+    q = info["q"]
+    keep = [i for i in range(1, len(v["cuts"]) + 1) if i not in drop]
+    cuts = []
+    for i in keep:
+        c = dict(v["cuts"][i - 1])
+        if q and c["text"].endswith(q):
+            c["text"] = c["text"][: -len(q)].rstrip()
+        cuts.append((i, c))
+    if q:
+        cuts[-1][1]["text"] = (cuts[-1][1]["text"] + " " + q).strip()
+    v = dict(v, cuts=[c for _, c in cuts])
+    info = dict(info, kept=keep)
+    return "cut", v, info, drop
+
+
+def one_edition(key, text, df, st, dry=False):
+    """한 편. 돌려줌 = 편 기록(dict). 상태(st)는 여기서 바꿈."""
+    day, slot = key[:10], key[11:]
+    mkt = "us" if slot == "am" else "kr"
+    ts = session_of(df, day, slot)
+    if ts is None:
+        return {"key": key, "status": "휴장", "note": "그 편이 다룬 장이 일봉에 없음"}
+    levels = sorted(set(lines_in(text)) | {L for _, ls in st["lines"][mkt][-KEEP_LINES:] for L in ls})
+    cv = code_values(df, ts, mkt, levels)
+    src = os.path.join(OUTDIR, "src", key)
+    os.makedirs(os.path.dirname(src), exist_ok=True)
+    open(src + ".txt", "w", encoding="utf-8").write(text)
+    D1.FACTS[key] = dict(src=src, market=mkt, date=date_label(ts, mkt), strength=cv["strength"], words=cv["words"],
+                         streak=cv["streak"], hill=cv["hill"], hero=cv["hero"], scene=cv["scene"], cuts=2, prev=None,
+                         example="1123" if PK.SCENE_GROUP.get(cv["scene"]) in DOWN_GROUPS else "1130")
+    nvars = len(D3.material(key)["vars"])
+    want = 3 if nvars >= 3 else 2
+    c, rec, back, files = cards_for(key, cv, day, mkt, want, st["usage"])
+    D1.FACTS[key]["cuts"] = len(D4.CANDS[key]["slots"])
+    ch = st["chain"][mkt]
+    pq, pt = ch.get("q"), ch.get("topic")
+    D7.LINK[key] = {"prev_q": pq, "prev_topic": pt, "tok": D7.link_token(key, pt) if pt else None,
+                    "prev_titles": list(ch.get("titles") or [])}
+    D1.FACTS[key]["prev"] = pq
+    D7._REC.clear()
+    D7._REC.update(rec)
+    p = D8.prompt(key, rec)
+    base = {"key": key, "market": mkt, "session": cv["session"], "ret": cv["ret"], "scene": cv["scene"], "group": c["group"],
+            "borrowed": c["borrowed"], "hero": cv["hero"], "strength": cv["strength"], "streak": cv["streak"], "hill": cv["hill"],
+            "levels": levels, "cands": D4.CANDS[key], "link": dict(D7.LINK[key])}
+    st["lines"][mkt] = (st["lines"][mkt] + [[key, lines_in(text)]])[-KEEP_LINES:]
+    if dry:
+        return dict(base, status="dry", prompt_chars=len(p), names=D4.names_in(key))
+    orig = D4.prompt
+    D4.prompt = lambda k, _p=p: _p
+    try:
+        out = D4.one_run(pool(), key, WRITERS[0])
+    finally:
+        D4.prompt = orig
+    last = next((t for t in reversed(out["tries"]) if t.get("raw")), None)
+    rec_out = dict(base, writes=out["writes"], models=list(pool().models[-out["writes"]:]))
+    if not last:
+        st["chain"][mkt] = dict(ch, q=None, topic=None)
+        return dict(rec_out, status="none", error=(out["tries"][-1] or {}).get("error"))
+    raw = last["raw"]
+    status, v, info, drop = assemble_out(key, raw, last["fails"])
+    rec_out.update(status=status, dropped=drop, fails=[[c2, a, str(x)] for c2, a, x in last["fails"]], raw=raw)
+    if status == "held":
+        st["chain"][mkt] = dict(ch, q=None, topic=None)
+        return rec_out
+    kept = info.get("kept") or list(range(1, len(v["cuts"]) + 1))
+    cuts = []
+    for (n, c2) in zip(kept, v["cuts"]):
+        rc = raw.get(f"cut{n}") if isinstance(raw.get(f"cut{n}"), dict) else {}
+        a = (rc.get("card") or "")[:3].upper()
+        cuts.append({"n": n, "card": back.get(a, a), "file": files.get(a), "weather": rc.get("weather"), "time": rc.get("time"),
+                     "subtitle": c2.get("subtitle"), "text": c2["text"]})
+    rec_out.update(title=v["title"], alts=v["alts"], cuts=cuts, say=v["say"], question=info["q"], topic=(raw.get("topic") or "").strip())
+    st["usage"] = [r for r in st["usage"] if (r["date"], r["mkt"]) != (day, mkt)] + [
+        dict(date=day, mkt=mkt, slot=i + 1, card=x["card"], weather=x["weather"] or PK.KEEP, time=x["time"] or PK.KEEP) for i, x in enumerate(cuts)]
+    q, tp = D7.final(out, key)
+    st["chain"][mkt] = {"q": q, "topic": tp, "titles": ((ch.get("titles") or []) + [v["title"]])[-KEEP_TITLES:]}
+    return rec_out
+
+
+def alert_if_dry_spell(st, today):
+    """사흘 연속 못 냄 → Slack 한 줄(실패마다 X, 한 번만)."""
+    ok = [e["key"][:10] for e in st["editions"] if e.get("status") in ("ok", "cut")]
+    last = max(ok) if ok else None
+    since = st["editions"][0]["key"][:10] if st["editions"] else today
+    gap = (dt.date.fromisoformat(today) - dt.date.fromisoformat(last or since)).days
+    if gap < ALERT_DAYS or st.get("alerted") == (last or "없음"):
+        return
+    url = os.environ.get("SLACK_WEBHOOK_URL")
+    msg = f"[전장 일지] {gap}일째 못 냄 — 마지막 낸 편 {last or '없음'} · 운영 현황은 상태 저장소 war-diary-state"
+    print(msg)
+    if url:
+        import requests
+        requests.post(url, json={"text": msg}, timeout=20)
+    st["alerted"] = last or "없음"
+
+
+OUTDIR = os.path.join(HERE, "output", "diary-daily")
+
+
+def run_keys(keys, state_dir, col_dir=None, src_text=None, dry=False, strict=False):
+    global OUTDIR
+    OUTDIR = state_dir
+    D8.use()
+    D7.prompt = D8.prompt
+    D4.MAX_WRITES = MAX_WRITES
+    st = load_state(state_dir)
+    dfs = {}
+    done = {e["key"] for e in st["editions"] if e.get("status") in ("ok", "cut", "held", "none")}
+    results = []
+    for key in keys:
+        if key in done and not dry:
+            print(f"{key} 이미 씀 — 건너뜀")
+            continue
+        mkt = "us" if key.endswith("-am") else "kr"
+        if src_text:
+            status, text = "ready", open(src_text, encoding="utf-8").read()
+        else:
+            cj = os.path.join(col_dir, f"{key}.column.json") if col_dir else None
+            bj = os.path.join(col_dir, f"{key}.briefing.json") if col_dir else None
+            status, text = material_from_column(key, cj if cj and os.path.exists(cj) else None, bj if bj and os.path.exists(bj) else None, strict=strict)
+        if status != "ready":
+            print(f"{key} 수집기 글 {status} — 쓰지 않음(시황도 안 나간 편)")
+            continue
+        if mkt not in dfs:
+            dfs[mkt] = bars(mkt)
+        e = one_edition(key, text, dfs[mkt], st, dry=dry)
+        e["at"] = dt.datetime.now(KST).isoformat(timespec="seconds")
+        print(f"{key} → {e['status']} · 장면 {e.get('scene')} · {e.get('streak')} · 고지 {e.get('hill') or '없음'} · 카드 {e.get('cands', {}).get('slots')}"
+              + (f" · 쓰기 {e.get('writes')} · 걸림 {len(e.get('fails') or [])}" if not dry else ""), flush=True)
+        results.append(e)
+        if not dry:
+            os.makedirs(os.path.join(state_dir, "editions"), exist_ok=True)
+            json.dump(e, open(os.path.join(state_dir, "editions", f"{key}.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+            st["editions"] = [x for x in st["editions"] if x["key"] != key] + [
+                {k: e.get(k) for k in ("key", "status", "scene", "streak", "writes", "title", "at")}]
+            save_state(state_dir, st)
+    if not dry and keys:
+        alert_if_dry_spell(st, dt.datetime.now(KST).date().isoformat())
+        save_state(state_dir, st)
+    if not dry and _POOL is not None:
+        import llm_chain as LC
+        print(LC.usage_line())
+    return results
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--date", default="")
+    ap.add_argument("--slot", choices=["am", "pm"])
+    ap.add_argument("--backtest", default="", help="쉼표로 편 이름(2026-11-30-pm,...) — 발행 순서대로")
+    ap.add_argument("--state", default=OUTDIR, help="상태 · 편 기록 폴더")
+    ap.add_argument("--columns", default="", help="(손 시험) {편}.column.json · {편}.briefing.json 이 있는 폴더 — 없으면 Firestore")
+    ap.add_argument("--src-text", default="", help="(손 시험) 재료 글 파일 — 수집기 글 대신")
+    ap.add_argument("--dry", action="store_true", help="재료 · 코드 값 · 카드 후보만(호출 없음)")
+    ap.add_argument("--strict", action="store_true", help="정시 실행 — 시황이 실제로 낼 판(저녁 16:30 뒤 · 아침 1차는 08:40 뒤)만")
+    a = ap.parse_args()
+    if a.backtest:
+        keys = [k.strip() for k in a.backtest.split(",") if k.strip()]
+    else:
+        day = a.date or dt.datetime.now(KST).date().isoformat()
+        keys = [f"{day}-{a.slot or ('am' if dt.datetime.now(KST).hour < 15 else 'pm')}"]
+    run_keys(keys, a.state, a.columns or None, a.src_text or None, a.dry, a.strict)
+
+
+if __name__ == "__main__":
+    main()

@@ -1,0 +1,51 @@
+name: 전장 일지
+
+# 전장 일지(만화 시황) 운영 1단계 — 기획 2-8절(12-06 확정). experiments/war-map/diary_daily.py
+# 지금 = 손 실행 백테스트만(지난 편들을 새 상태로 쓰고 결과는 artifact). 시황 발행 뒤 자동 실행 · 비공개 상태 저장소 연결은 다음에 붙인다.
+# 글쓴이 = Gemini 3.1 Flash Lite → Nemotron(예비 맨 뒤). 한 편 = 호출 1 ~ 3번. Groq · Gemini flash · Workers AI 0. 쓰기(Blogger · gh-pages) 0 · Slack 0.
+
+run-name: "전장 일지 · ${{ inputs.backtest }}"
+
+on:
+  workflow_dispatch:
+    inputs:
+      backtest:
+        description: '지난 편들 쉼표로 — 예 2026-11-30-pm,2026-12-01-am'
+        type: string
+        required: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: war-diary
+  cancel-in-progress: false
+
+jobs:
+  write:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    env:
+      PYTHONIOENCODING: utf-8
+      STATE_DIR: experiments/war-map/output/diary-daily
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+          cache: pip
+      - name: Install dependencies
+        run: pip install -r experiments/daily-report/requirements.txt
+      - name: Write
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          NVIDIA_API_KEY: ${{ secrets.NVIDIA_API_KEY }}
+          YTB_FIRESTORE_KEY: ${{ secrets.YTB_FIRESTORE_KEY }}
+        run: python experiments/war-map/diary_daily.py --backtest "${{ inputs.backtest }}" --state "$STATE_DIR"
+      - name: Upload backtest
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: war-diary-backtest
+          path: experiments/war-map/output/diary-daily/
+          if-no-files-found: ignore
