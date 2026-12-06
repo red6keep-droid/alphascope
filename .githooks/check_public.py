@@ -26,7 +26,7 @@ SECRET = [
 ]
 # ② 개인 정보 — 이메일 · 공인 IP
 EMAIL = re.compile(r"[A-Za-z0-9._%+\-]+@[A-Za-z0-9.\-]+\.[A-Za-z]{2,}")
-EMAIL_OK = re.compile(r"noreply|no-reply|@users\.noreply\.github\.com|@example\.(?:com|org)|@anthropic\.com$|@[\w.-]*\.iam\.gserviceaccount\.com$", re.I)
+EMAIL_OK = re.compile(r"noreply|no-reply|@users\.noreply\.github\.com|@example\.(?:com|org)|@anthropic\.com$|@[\w.-]*\.iam\.gserviceaccount\.com$|^git@github\.com$", re.I)   # git@github.com = GitHub SSH 주소(사람 이메일 아님, 12-06 사용자 확인)
 IPV4 = re.compile(r"(?<![\d.])(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})(?![\d.])")
 # ③ 커밋 메시지 · 더한 줄 — 사용자 말 인용 · 결정 경위 (까닭 · 경위는 비공개 문서에)
 QUOTE = [

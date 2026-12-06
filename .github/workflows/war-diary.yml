@@ -1,18 +1,34 @@
 name: 전장 일지
 
-# 전장 일지(만화 시황) 운영 1단계 — 기획 2-8절(12-06 확정). experiments/war-map/diary_daily.py
-# 지금 = 손 실행 백테스트만(지난 편들을 새 상태로 쓰고 결과는 artifact). 시황 발행 뒤 자동 실행 · 비공개 상태 저장소 연결은 다음에 붙인다.
-# 글쓴이 = Gemini 3.1 Flash Lite → Nemotron(예비 맨 뒤). 한 편 = 호출 1 ~ 3번. Groq · Gemini flash · Workers AI 0. 쓰기(Blogger · gh-pages) 0 · Slack 0.
+# 전장 일지(만화 시황) 운영 1단계 — 비공개 운영(기획 2-8절, 12-06 확정). experiments/war-map/diary_daily.py
+# 부르는 때 = 시황 발행 워크플로(Market Commentary)가 성공으로 끝난 뒤. 시황을 늦추거나 막지 않는다(일지가 실패해도 시황은 그대로).
+# 시황은 한 편에 여러 번 돈다(수집기 부름 · Worker 안전망) → 이미 쓴 편은 바로 끝남. 1차 · 마감 전 글이면 `이른 글`로 남기고 다음 부름에 씀.
+# 글쓴이 = Gemini 3.1 Flash Lite → Nemotron(예비 맨 뒤). 한 편 = 호출 1 ~ 3번. Groq · Gemini flash · Workers AI 0. Blogger · gh-pages 쓰기 0.
+# 결과 · 상태 = 비공개 alphascope-state 의 war-diary-state 가지만(.github/scripts/war_diary_state.sh — 받아서 이어 쌓는 일반 push).
+# 공개 저장소 artifact 에 운영 글을 남기지 않는다. Slack = 사흘 연속 못 낸 때만 한 줄.
+# 손 실행: 편 · 날짜 지정(운영 상태에 씀), 또는 backtest(지난 편들을 새 상태로 — 결과는 artifact, 운영 상태 안 건드림).
 
-run-name: "전장 일지 · ${{ inputs.backtest }}"
+run-name: "전장 일지 · ${{ github.event_name == 'workflow_run' && github.event.workflow_run.display_title || inputs.backtest || inputs.slot }}"
 
 on:
+  workflow_run:
+    workflows: ["Market Commentary"]
+    types: [completed]
   workflow_dispatch:
     inputs:
-      backtest:
-        description: '지난 편들 쉼표로 — 예 2026-11-30-pm,2026-12-01-am'
+      slot:
+        description: 'am = 아침(미국 마감) · pm = 저녁(한국 마감)'
+        type: choice
+        options: [am, pm]
+        default: pm
+      date:
+        description: 'KST 날짜 YYYY-MM-DD (비우면 오늘)'
         type: string
-        required: true
+        default: ''
+      backtest:
+        description: '(시험) 지난 편들 쉼표로 — 예 2026-11-30-pm,2026-12-01-am. 새 상태로 쓰고 결과는 artifact'
+        type: string
+        default: ''
 
 permissions:
   contents: read
@@ -23,27 +39,71 @@ concurrency:
 
 jobs:
   write:
+    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-latest
     timeout-minutes: 40
     env:
       PYTHONIOENCODING: utf-8
       STATE_DIR: experiments/war-map/output/diary-daily
+      BACKTEST: ${{ inputs.backtest }}
     steps:
       - uses: actions/checkout@v5
+
+      - name: Edition
+        id: ed
+        env:
+          TITLE: ${{ github.event.workflow_run.display_title }}
+          IN_SLOT: ${{ inputs.slot }}
+          IN_DATE: ${{ inputs.date }}
+        run: |
+          D=$(TZ=Asia/Seoul date +%F)
+          if [ "${{ github.event_name }}" = "workflow_run" ]; then
+            # 시황 run-name = "Market Commentary · {부른 곳} {am|pm}" — 편이 안 적힌 실행(GitHub 예비 cron)은 KST 시각으로
+            S=$(printf '%s' "$TITLE" | grep -oE '\b(am|pm)\b' | tail -1 || true)
+            [ -z "$S" ] && S=$([ "$(TZ=Asia/Seoul date +%H)" -lt 15 ] && echo am || echo pm)
+            echo "strict=--strict" >> "$GITHUB_OUTPUT"
+          else
+            S="$IN_SLOT"; [ -n "$IN_DATE" ] && D="$IN_DATE"
+            echo "$D" | grep -qE '^[0-9]{4}-[0-9]{2}-[0-9]{2}$' || { echo "::error::date 형식 = YYYY-MM-DD"; exit 1; }
+          fi
+          echo "slot=$S" >> "$GITHUB_OUTPUT"; echo "date=$D" >> "$GITHUB_OUTPUT"
+          cat "$GITHUB_OUTPUT"
+
+      - name: Load state
+        id: load
+        if: env.BACKTEST == ''
+        env:
+          STATE_DEPLOY_KEY: ${{ secrets.STATE_DEPLOY_KEY }}
+        run: bash .github/scripts/war_diary_state.sh load "$STATE_DIR"
+
       - uses: actions/setup-python@v6
         with:
           python-version: '3.12'
           cache: pip
       - name: Install dependencies
         run: pip install -r experiments/daily-report/requirements.txt
+
       - name: Write
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           NVIDIA_API_KEY: ${{ secrets.NVIDIA_API_KEY }}
           YTB_FIRESTORE_KEY: ${{ secrets.YTB_FIRESTORE_KEY }}
-        run: python experiments/war-map/diary_daily.py --backtest "${{ inputs.backtest }}" --state "$STATE_DIR"
+          SLACK_WEBHOOK_URL: ${{ inputs.backtest == '' && secrets.SLACK_WEBHOOK_URL || '' }}
+        run: |
+          if [ -n "$BACKTEST" ]; then
+            python experiments/war-map/diary_daily.py --backtest "$BACKTEST" --state "$STATE_DIR"
+          else
+            python experiments/war-map/diary_daily.py --date "${{ steps.ed.outputs.date }}" --slot "${{ steps.ed.outputs.slot }}" --state "$STATE_DIR" ${{ steps.ed.outputs.strict }}
+          fi
+
+      - name: Save state
+        if: always() && env.BACKTEST == '' && steps.load.outcome == 'success'   # 못 받은 채로 올리면 앞 상태를 덮음
+        env:
+          STATE_DEPLOY_KEY: ${{ secrets.STATE_DEPLOY_KEY }}
+        run: bash .github/scripts/war_diary_state.sh save "$STATE_DIR"
+
       - name: Upload backtest
-        if: always()
+        if: always() && env.BACKTEST != ''
         uses: actions/upload-artifact@v4
         with:
           name: war-diary-backtest
