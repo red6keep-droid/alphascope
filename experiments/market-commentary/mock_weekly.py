@@ -490,6 +490,10 @@ def page(col, b, market, mood, banner=None):
     monday = w["from"] if review else (_dt.date.fromisoformat(w["to"]) + _dt.timedelta(days=3)).isoformat()   # 미리 보기 = 다가오는 주
     html = html.replace(f">{basis_old}<", f'>{week_label(monday)}<', 1)   # 제목 줄 오른쪽 작은 글씨 = 몇째 주
     th = SR.MOOD_THEME[SR.mood_of(br["close"]["indices"]) or "flat"]
+    h0 = html.find('<h2 data-headline="1"')   # 머리글 위 여백 +5 — 바깥 여백(margin)으로: 떠 있는 원 스크립트가 제목 칸 안 여백(padding-top)을 다시 잰다며 지우므로
+    if h0 >= 0:
+        e0 = html.find(">", h0)
+        html = html[:h0] + html[h0:e0].replace("margin:0 0 22px;", "margin:5px 0 22px;", 1) + html[e0:]
     html = html.replace(f'<span style="color:{th["ink"]};">', f'<span style="color:{EMPH_INK};">')   # 한눈에 보기 · 분석 글의 색 글씨 강조도 검정 굵게
     i = html.find("data-idx-cell")   # 지수 칸(지난주 금요일 종가 대비) 뺌 — 머리글 바로 아래 첫 지수 칸 ~ 한눈에 보기 카드 앞
     if i > 0:
