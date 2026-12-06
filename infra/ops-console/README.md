@@ -61,6 +61,11 @@ npx wrangler deploy
 
 배포 직후에는 로그인 설정이 비어 있어 모든 요청이 403 이다 (정상).
 
+### 주소
+
+- `https://ops.newfact.app` — 블로그 메뉴 `운영 현황`이 여는 주소(Cloudflare Workers 맞춤 도메인). 블로그 구글 로그인(/fb-login)으로 들어온다.
+- workers.dev 주소는 예비 — GitHub 로그인은 OAuth 앱에 등록한 되돌아올 주소(`…workers.dev/callback`)에서만 된다. 새 주소에서도 GitHub 로그인을 쓰려면 OAuth 앱의 Authorization callback URL 을 `https://ops.newfact.app/callback` 으로 바꾼다.
+
 ### 2. GitHub 로그인 (잠금)
 
 1. GitHub(`red6keep-droid`) → Settings → Developer settings → OAuth Apps → **New OAuth App**
