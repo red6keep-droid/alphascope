@@ -322,7 +322,7 @@ body.menu-open { overflow: hidden; }
 #column-col { grid-column: 1 / -1; }
 #column-col[hidden] { display: none; }
 #column-col .ib-slide { padding-right: 92px; }
-#column-col .ib-view { overflow: visible; -webkit-clip-path: inset(-60px 0 -20px 0); clip-path: inset(-60px 0 -20px 0); }   /* 그림이 글 칸보다 커서 위로 나온다 — 옆으로만 자른다 */
+#column-col .ib-view { overflow: visible; overflow-x: clip; overflow-y: visible; -webkit-clip-path: inset(-60px 0 -20px 0); clip-path: inset(-60px 0 -20px 0); }   /* 그림이 글 칸보다 커서 위로 나온다 — 옆으로만 자른다. clip-path 는 그리기만 가리고 자리는 남아 페이지가 옆으로 넓어지므로 overflow-x: clip 으로 자리까지 자른다 */
 .ib-pic { position: absolute; right: 0; top: 10px; width: 80px; height: 80px; transform: translateY(-50%); object-fit: contain; pointer-events: none; }   /* 글 칸(.ib-slide) 안 — 넘길 때 글과 같이 움직인다. top 10 = 카드 세로 가운데 */
 .ib { position: relative; margin: 0 16px; padding: 14px 0; touch-action: pan-y; -webkit-user-select: none; user-select: none; }
 .ib-head { display: flex; align-items: center; gap: 8px; height: 20px; margin-bottom: 16px; }
