@@ -46,7 +46,10 @@ LETTER = {"축제": "F", "기쁨": "J", "치열": "C", "절정": "X", "역전": 
 DOWN_GROUPS = {"치열", "절정", "되밀림"}
 KEEP_TITLES = 5     # 앞 편 제목은 같은 시장 마지막 다섯 편만(겹침 검사)
 KEEP_LINES = 5      # 고지 선 = 이 편 + 같은 시장 앞 다섯 편 재료에 나온 `N선`
-DONE = ("ok", "cut", "held", "none")   # 다시 쓰지 않는 편(휴장 · 이른 글 · 묶음 없음은 다음 부름에 다시 봄)
+DONE = ("ok", "cut", "held", "none")   # 다시 쓰지 않는 편(휴장 · 이른 글 · 묶음 없음 · AI 실패는 다음 부름에 다시 봄)
+BUSY = "AI 실패"   # 글쓴이 사슬 전부 실패(Gemini 과부하 503 · 형식 깨짐 · Nemotron 도 실패) — 끝난 편으로 치지 않고 다시 씀
+MAX_TRIES = 12   # 한 편을 AI 실패로 다시 부르는 상한(실행 안 30분 간격 + 다음 시황 실행의 메우기 합) — 넘으면 none(안 냄)
+EXIT_BUSY = 75   # 이번 실행의 편이 AI 실패로 남음 → 워크플로가 30분 뒤 다시 부름(시황의 Blogger 429 와 같은 코드)
 ALERT_DAYS = 3      # 사흘 연속 못 내면 Slack 한 줄(2-8절)
 
 
@@ -402,7 +405,7 @@ def one_edition(key, text, df, st, dry=False):
     base = {"key": key, "market": mkt, "session": cv["session"], "ret": cv["ret"], "scene": cv["scene"], "group": c["group"],
             "borrowed": c["borrowed"], "hero": cv["hero"], "strength": cv["strength"], "streak": cv["streak"], "hill": cv["hill"],
             "levels": levels, "cands": D4.CANDS[key], "link": dict(D7.LINK[key])}
-    st["lines"][mkt] = (st["lines"][mkt] + [[key, lines_in(text)]])[-KEEP_LINES:]
+    st["lines"][mkt] = ([x for x in st["lines"][mkt] if x[0] != key] + [[key, lines_in(text)]])[-KEEP_LINES:]   # 다시 쓰는 편은 한 줄만
     if dry:
         return dict(base, status="dry", prompt_chars=len(p), names=D4.names_in(key))
     orig = D4.prompt
@@ -485,7 +488,14 @@ def run_keys(keys, state_dir, col_dir=None, src_text=None, dry=False, strict=Fal
         if mkt not in dfs:
             dfs[mkt] = ohlc(mkt)
         raw, filled = with_briefing(dfs[mkt], briefing, mkt)
+        chain0 = json.loads(json.dumps(st["chain"][mkt]))
         e = one_edition(key, text, derive(raw), st, dry=dry)
+        if e.get("status") == "none" and not dry:
+            n = 1 + next((x.get("attempts") or 0 for x in st["editions"] if x["key"] == key), 0)
+            e["attempts"] = n
+            if n < MAX_TRIES:   # 다시 쓸 편 — 앞 편 물음 사슬을 끊지 않게 되돌림
+                e["status"] = BUSY
+                st["chain"][mkt] = chain0
         if filled:
             e["bars_note"] = "야후 일봉 없음 → 시황 묶음 종가로 메움(고가 · 저가 없음)"
         e["at"] = dt.datetime.now(KST).isoformat(timespec="seconds")
@@ -496,7 +506,7 @@ def run_keys(keys, state_dir, col_dir=None, src_text=None, dry=False, strict=Fal
             os.makedirs(os.path.join(state_dir, "editions"), exist_ok=True)
             json.dump(e, open(os.path.join(state_dir, "editions", f"{key}.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
             st["editions"] = [x for x in st["editions"] if x["key"] != key] + [
-                {k: e.get(k) for k in ("key", "market", "session", "status", "scene", "streak", "writes", "title", "at")}]
+                {k: e.get(k) for k in ("key", "market", "session", "status", "scene", "streak", "writes", "title", "attempts", "at")}]
             save_state(state_dir, st)
     if not dry and keys:
         alert_if_dry_spell(st, dt.datetime.now(KST).date().isoformat())
@@ -517,13 +527,41 @@ def main():
     ap.add_argument("--src-text", default="", help="(손 시험) 재료 글 파일 — 수집기 글 대신")
     ap.add_argument("--dry", action="store_true", help="재료 · 코드 값 · 카드 후보만(호출 없음)")
     ap.add_argument("--strict", action="store_true", help="정시 실행 — 시황이 실제로 낼 판(저녁 16:30 뒤 · 아침 1차는 08:40 뒤)만")
+    ap.add_argument("--catchup", type=int, default=0, help="직전 N편 중 못 쓴 편(AI 실패 · 기록 없음)을 이번 편 앞에 먼저 씀 — 시황의 빠진 편 메우기와 같은 일")
     a = ap.parse_args()
     if a.backtest:
         keys = [k.strip() for k in a.backtest.split(",") if k.strip()]
     else:
         day = a.date or dt.datetime.now(KST).date().isoformat()
         keys = [f"{day}-{a.slot or ('am' if dt.datetime.now(KST).hour < 15 else 'pm')}"]
-    run_keys(keys, a.state, a.columns or None, a.src_text or None, a.dry, a.strict)
+        if a.catchup:
+            keys = catchup_keys(keys[0], a.catchup, load_state(os.path.abspath(a.state))) + keys
+    res = run_keys(keys, a.state, a.columns or None, a.src_text or None, a.dry, a.strict)
+    if not a.dry and not a.backtest and any(e.get("status") == BUSY for e in res):
+        print(f"AI 실패로 남은 편 — 30분 뒤 다시(종료 코드 {EXIT_BUSY})")
+        sys.exit(EXIT_BUSY)
+
+
+def catchup_keys(key, n, st):
+    """key 직전 n편(아침 = 그날 아침 · 저녁 = 그날 저녁, 거꾸로) 중 다시 쓸 편 — 오래된 것부터.
+    다시 쓸 편 = AI 실패로 남은 편 · 기록이 아예 없는 편(일지 실행이 통째로 실패). 같은 시장에 더 뒤 편을 이미 냈으면 건너뜀(물음 사슬 순서)."""
+    day, slot = dt.date.fromisoformat(key[:10]), key[11:]
+    rec = {e["key"]: e for e in st["editions"]}
+    first = min(rec) if rec else key   # 운영 시작 전 편은 메우지 않음
+    out = []
+    for _ in range(n):
+        day, slot = (day - dt.timedelta(days=1), "pm") if slot == "am" else (day, "am")
+        k = f"{day.isoformat()}-{slot}"
+        if k < first:
+            break
+        e = rec.get(k)
+        if e and e.get("status") != BUSY:
+            continue
+        mkt = "us" if slot == "am" else "kr"
+        if any(x["key"] > k and x.get("status") in ("ok", "cut") and (x.get("market") or ("us" if x["key"].endswith("-am") else "kr")) == mkt for x in st["editions"]):
+            continue
+        out.append(k)
+    return out[::-1]
 
 
 if __name__ == "__main__":
