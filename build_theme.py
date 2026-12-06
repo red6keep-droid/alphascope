@@ -106,8 +106,8 @@ body.label-view .reports .section-title { margin-left: 10px; }   /* 글 목록 �
 .post-card-title {
   margin: 0;
   font-weight: 700;
-  font-size: 17px;   /* 목록 카드 제목 17 */
-  line-height: 1.45;
+  font-size: 18px;   /* 목록 카드 제목 18 (칼럼 목록 페이지와 같음) */
+  line-height: 26px;
   letter-spacing: -.3px;
   color: var(--ink);
 }
