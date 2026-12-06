@@ -3,7 +3,7 @@
     .venv/bin/python experiments/future-diary/render_column_list.py              # output/mock_column_list.html (+ _pages 시연판)
     .venv/bin/python experiments/future-diary/render_column_list.py --publish    # Blogger 고정 페이지 만들기 · 고치기 (publish_column.py 가 발행 뒤 부름)
 
-- 머리 줄 = 칼럼 글 화면과 같은 `로고 | 칼럼`. 줄 = 날짜 · 제목 · 첫 문단 2줄 + 오른쪽에 그 편의 홈 배너 캐릭터, 최신 편 먼저. 첫 문단 = 초안(비공개 문서 저장소). 자료 = published.json(발행기가 씀) — 편이 나올 때만 갱신.
+- 머리 줄 = 칼럼 글 화면과 같은 `로고 | 칼럼`. 줄 = 날짜 · 제목 · 첫 문단 2줄, 최신 편 먼저. 첫 문단 = 초안(비공개 문서 저장소). 자료 = published.json(발행기가 씀) — 편이 나올 때만 갱신.
 - 10편이 넘으면 아래에 페이지 번호. 모든 줄은 HTML 에 다 있고(검색엔진이 읽음) 글 안 스크립트가 10줄씩 보여 준다.
 - AI · 수집 0. Blogger 쓰기 = 편 하나 발행 때 1번(내용이 같으면 건너뜀).
 """
@@ -23,7 +23,6 @@ PJ = os.path.join(HERE, "published.json")
 OUT = os.path.join(HERE, "output", "mock_column_list.html")
 KEY, TITLE = "columns", "Newfact 칼럼"   # 주소 /p/columns.html (처음 만들 때 정해짐 — 바꾸지 않음)
 PER_PAGE = 10
-ART = 72   # 줄 오른쪽 캐릭터 한 변 — 날짜 · 제목 · 본문 2줄 높이에 맞춤
 # 페이지 넘김 — 번호 단추(정사각 40, 지금 쪽 = 검정 바탕). 스크립트가 없으면 모든 줄이 보인다
 PAGER_JS = ("<script>(function(){var box=document.querySelector('[data-col-list]');if(!box)return;var rows=box.querySelectorAll('[data-col-row]'),per=%d,n=Math.ceil(rows.length/per);"
             "if(n<2)return;var nav=document.querySelector('[data-col-pager]');function go(p){for(var i=0;i<rows.length;i++)rows[i].style.display=(Math.floor(i/per)===p)?'flex':'none';"
@@ -63,15 +62,13 @@ def rows_of(done):
 def page(rows):
     lines = []
     for t, url, img, day, txt in rows:
-        art = (f'<img src="{RC.img_src(RC.CHAR_DIR, os.path.splitext(img)[0])}" alt="" width="{ART}" height="{ART}" '
-               f'style="flex:none;display:block;width:{ART}px;height:{ART}px;margin:0 0 0 12px;max-width:none;border-radius:0;">') if img else ""
-        # 글 목록 화면(테마 .post-card)과 같은 글자: 날짜 14 Inter 회색 · 제목 17 굵게 · 본문 16 회색 2줄(넘치면 …)
+        # 날짜 14 Inter 회색 · 제목 18 굵게(글 목록 화면 17 보다 1 크게) · 본문 16 회색 2줄(넘치면 …) — 캐릭터 그림 없음
         lines.append(f'<a data-col-row="1" href="{html.escape(url)}" style="display:flex;align-items:center;padding:18px {dk.ALIGN_PX}px;border-top:1px solid #E2E8F0;text-decoration:none;color:inherit;">'
                      '<span style="flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:8px;">'
                      f'<span style="font-family:Inter,sans-serif;font-size:14px;line-height:20px;color:#94A3B8;">{html.escape(day)}</span>'
-                     f'<span style="font-size:17px;line-height:25px;font-weight:700;letter-spacing:-.3px;color:#111;word-break:keep-all;">{html.escape(t)}</span>'
+                     f'<span style="font-size:18px;line-height:26px;font-weight:700;letter-spacing:-.3px;color:#111;word-break:keep-all;">{html.escape(t)}</span>'
                      f'<span style="display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;font-size:16px;line-height:27px;color:#6B7280;">{html.escape(txt)}</span>'
-                     f'</span>{art}</a>')
+                     '</span></a>')
     body = (f'<div data-col-list="1" style="margin:12px 0 0;background:#fff;border:1px solid #E2E8F0;border-radius:12px;overflow:hidden;padding:0 10px;">'
             + "".join(lines).replace("border-top:1px solid #E2E8F0;", "border-top:0;", 1) + '</div>'
             '<div data-col-pager="1" hidden style="display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:20px 0 0;"></div>')
