@@ -103,18 +103,18 @@ body.label-view .reports .section-title { margin-left: 10px; }   /* 글 목록 �
 .post-card-title {
   margin: 0;
   font-weight: 700;
-  font-size: 17px;   /* 목록 카드 제목 20 → 17 */
+  font-size: 17px;   /* 목록 카드 제목 17 */
   line-height: 1.45;
   letter-spacing: -.3px;
   color: var(--ink);
 }
-.post-card-title a:hover, .post-card-title a:active, .post-card-title a:focus-visible { color: #6D28D9; }   /* 목록 카드 제목 누를 때 = 보라(VIOLET) — 옛 빨강 accent */
+.post-card-title a:hover, .post-card-title a:active, .post-card-title a:focus-visible { color: #6D28D9; }   /* 목록 카드 제목 누를 때 = 보라(VIOLET) */
 .post-card-snippet, .post-card-snippet p { margin: 0; font-size: 16px; line-height: 1.7; color: var(--gray-500); }
 /* 목록 카드 요약: 테마 JS가 홈 카드와 같은 2줄 요약(.report-columns)으로 바꾼다. 바꾸기 전 · 실패 시 블로거 기본 요약은 2줄에서 자른다 */
 .post-card-snippet:not(.report-columns) { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
 
 .blog-pager { display: flex; justify-content: center; gap: 12px; padding-top: 4px; }
-/* 글 더 보기 = 기본 버튼(가이드라인 10절 — 흰 바탕 · 1px #111 · #111 굵은 글자 · 모서리 8 · 화살표 없음 — 옛 검은 바탕) */
+/* 글 더 보기 = 기본 버튼(가이드라인 10절 — 흰 바탕 · 1px #111 · #111 굵은 글자 · 모서리 8 · 화살표 없음) */
 .blog-pager a {
   padding: 9px 42px;
   background: #fff;
@@ -132,7 +132,7 @@ body.label-view .reports .section-title { margin-left: 10px; }   /* 글 목록 �
    ========================================================================== */
 
 /* main-content 는 border-box 라 좌우 gutter 가 안쪽 폭을 그만큼 깎는다. gutter 를 더해 콘텐츠 폭이 정확히 --shell(980).
-   2026-10-15 부터 홈 · 목록도 테마 .main-content 가 같은 식이라 이 줄은 글 보기용 중복 (지워도 같다) */
+   홈 · 목록도 테마 .main-content 가 같은 식이라 이 줄은 글 보기용 중복 (지워도 같다) */
 body.item-view .main-content { max-width: calc(var(--shell) + var(--gutter) * 2); }
 
 .post-shell { width: 100%; max-width: var(--shell); margin: 0 auto; min-width: 0; }
@@ -147,7 +147,7 @@ body.item-view .main-content { max-width: calc(var(--shell) + var(--gutter) * 2)
 .post-title {
   margin: 0 0 10px;
   font-weight: 700;
-  font-size: 34px;   /* 제목 +1 → −1 */
+  font-size: 34px;
   line-height: 48px;   /* 홀짝 — 줄 높이 − 글자 = 짝수 */
   letter-spacing: -.6px;
   color: var(--ink);
@@ -155,7 +155,7 @@ body.item-view .main-content { max-width: calc(var(--shell) + var(--gutter) * 2)
 .post-title a { color: inherit; }
 .post-title, .post-card-title { word-break: keep-all; overflow-wrap: break-word; }   /* 글 제목 · 목록 카드 제목도 낱말 단위 줄바꿈 */
 .post-title .title-logo { width: 32px; height: 32px; border-radius: 50%; margin-right: 5px; vertical-align: -5px; background: #F1F5F9; }   /* 엔비디아 리포트 제목 앞 티커 로고 */
-.title-badge { display: inline-flex; align-items: center; justify-content: center; background: #E2E8F0; color: #334155; font-weight: 700; font-size: 13px; line-height: 1; }   /* 2026-10-21: 로고 핫링크 대신 티커 두 글자 배지 (운영지침 4-6) */
+.title-badge { display: inline-flex; align-items: center; justify-content: center; background: #E2E8F0; color: #334155; font-weight: 700; font-size: 13px; line-height: 1; }   /* 로고 핫링크 대신 티커 두 글자 배지 (운영지침 4-6) */
 .post-card-title .title-logo { width: 24px; height: 24px; border-radius: 50%; margin-right: 5px; vertical-align: -5px; background: #F1F5F9; }   /* 목록 카드 제목 앞 로고 */
 .post-card-title .title-badge { width: 24px; height: 24px; border-radius: 50%; margin-right: 5px; vertical-align: -5px; font-size: 11px; }
 @media (max-width: 680px) { .post-title { --logo-size: 26px; } .post-title .title-logo { width: 26px; height: 26px; vertical-align: -4px; } .post-title .title-badge { font-size: 11px; } }
@@ -179,7 +179,7 @@ body.item-view .main-content { max-width: calc(var(--shell) + var(--gutter) * 2)
 .post-title-text { flex: 1 1 auto; min-width: 0; display: flex; align-items: flex-start; gap: 5px; }   /* 로고(왼쪽 따로) + 글자 칸 — 줄바꿈된 둘째 줄은 로고 아래가 아니라 첫 글자 선에 맞는다 */
 .post-title-label { flex: 1 1 auto; min-width: 0; }
 .post-title-text .title-logo { flex: none; margin-right: 0; vertical-align: top; margin-top: calc((1lh - var(--logo-size, 32px)) / 2); }   /* 로고는 첫 줄 글자 높이의 가운데에 — 가운데 정렬 아님 */
-.post-title-text .title-badge { line-height: inherit; }   /* 글자 배지(한국 종목 · ETF `T`)는 line-height:1 이라 1lh 가 배지 글자 크기가 되어 위로 떴다 → 제목 줄 높이를 물려받아 첫 줄 가운데 */
+.post-title-text .title-badge { line-height: inherit; }   /* 글자 배지(한국 종목 · ETF `T`)는 line-height:1 이라 1lh 가 배지 글자 크기가 되어 위로 뜬다 → 제목 줄 높이를 물려받아 첫 줄 가운데 */
 .post-title-meta { flex: none; margin-left: auto; display: flex; align-items: center; justify-content: flex-end; gap: 8px; letter-spacing: 0; }
 .post-title-meta .title-share { margin-left: 0; }
 .title-share { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; margin-left: auto; padding: 0;
@@ -196,7 +196,7 @@ body.item-view .main-content { max-width: calc(var(--shell) + var(--gutter) * 2)
 .share-pop .share-buttons li:not(.share-main) .sharing-platform-button { display: flex; flex-direction: column; width: 100%; justify-content: center; gap: 4px; padding: 10px 4px 8px; font-size: 12px; line-height: 18px; font-weight: 400; }
 .share-pop .share-buttons li:not(.share-main) svg { width: 22px !important; height: 22px !important; }
 .post-timestamp { display: none !important; }
-/* 글 보기: 첫 제목 위 여백 70% 줄임 — 위 32+40 → 10+12 */
+/* 글 보기: 첫 제목 위 여백 10 + 12 */
 body.item-view .main-content, body.item-view.no-dashboard .main-content { padding-top: 25px; }   /* 상세 제목 줄 위 여백 −5 */
 /* 글 제목 위 보이는 여백 30px. 행간 반쪽만큼 뺀 값 */
 body.item-view .post-outer-container { padding-top: 13px; }
@@ -248,13 +248,12 @@ html.pop-lock, html.pop-lock body { overflow: hidden !important; }   /* 팝업�
 .as-acct .rt-pop-body > :first-child { margin-top: 14px; }   /* 용어 묶음 사이 · 글머리표 뒤 문단 띄움 */
 .rt-pop-p b { color: #111; }
 .rt-pop-src { margin-top: 14px; padding-top: 10px; border-top: 1px solid #E2E8F0; font-size: 13px; line-height: 19px; color: #6B7280; }   /* 팝업 맨 아래 작은 글자 = 원문 보기 링크와 같은 13/19 #6B7280 */   /* 툴팁 맨 아래 데이터 출처 한 줄 — 매번 같은 말이라 작은 회색 */
-/* 기사 번역 안내 — 기사 제목은 원문, 옆 '번역 방법' 14px 회색 밑줄 글자 버튼. 누르면 브라우저 번역법 팝업(툴팁 팝업과 같은 상자).
-   구글 번역 주소로 여는 방식은 한국에서 막혀 있어 뺐다 (같은 날) */
+/* 기사 번역 안내 — 기사 제목은 원문, 옆 '번역 방법' 14px 회색 밑줄 글자 버튼. 누르면 브라우저 번역법 팝업(툴팁 팝업과 같은 상자). 구글 번역 주소로 여는 방식은 한국에서 막혀 있어 쓰지 않는다 */
 /* 뉴스 팝업 — 툴팁 팝업 상자 그대로, 글만 16px · 행간 26. 분야 칩은 눌린 것만 검정 */
 .news-pop-body { font-size: 16px; line-height: 26px; }
 .post-body [data-news-chips] { scrollbar-width: none; }
 .post-body [data-news-chips]::-webkit-scrollbar { display: none; }
-.post-body [data-chip][aria-pressed="true"] { color: #111 !important; font-weight: 700 !important; box-shadow: inset 0 0 0 1px #111; }   /* !important — 버튼 인라인 font:inherit 이 굵기를 덮었다 */   /* 분야 탭 선택 = 홈 테마 종목 묶음 탭과 같게: 굵은 검정 + 1px 검정 외곽선 */
+.post-body [data-chip][aria-pressed="true"] { color: #111 !important; font-weight: 700 !important; box-shadow: inset 0 0 0 1px #111; }   /* !important — 버튼 인라인 font:inherit 이 굵기를 덮지 않게 */   /* 분야 탭 선택 = 홈 테마 종목 묶음 탭과 같게: 굵은 검정 + 1px 검정 외곽선 */
 .post-body [data-news-more] .acc-chev { transition: transform .2s; }
 /* 그래프 확대 팝업 — 전체 화면 어두운 배경, 위 제목 줄 + 닫기, 가운데 가로 스크롤 그림, 아래 안내. 가이드 8절 */
 .img-pop { position: fixed; inset: 0; z-index: 1000; display: flex; flex-direction: column; background: rgba(15,23,42,.92); cursor: pointer; }   /* cursor:pointer — 아이폰은 누를 수 있는 모양이 없는 요소의 탭을 click 으로 올리지 않아 바깥 탭이 두 번째에야 닫혔다 */
@@ -272,7 +271,7 @@ html.pop-lock, html.pop-lock body { overflow: hidden !important; }   /* 팝업�
 /* 글 보기: 제목 오른쪽 날짜는 숨긴다 — 날짜는 요약글 맨 앞. 글 제목 자체(검색 결과 · 목록 · 탭 이름)에는 날짜가 그대로 있다 */
 body.item-view .post-title .post-title-date { display: none; }
 body.item-view .navbar { position: static; }
-/* 상세 페이지(폰 680px 이하) = 로고 줄 없음, 메뉴 버튼은 제목 줄 공유 버튼 뒤, 공유 버튼 32 → 36 = 메뉴 · 뒤로 버튼과 같은 상자.
+/* 상세 페이지(폰 680px 이하) = 로고 줄 없음, 메뉴 버튼은 제목 줄 공유 버튼 뒤, 공유 버튼 36 = 메뉴 · 뒤로 버튼과 같은 상자.
    body.detail-nav 는 테마 JS 가 폰 폭 + 고정 제목 줄일 때만 붙인다 */
 @media (max-width: 680px) { body.item-view .title-share { width: 36px; height: 36px; } }
 /* 종목 페이지 공유 버튼 = 제목 아래 회색 기준 상자 오른쪽 — 31 상자 · 아이콘 19, 위아래 −6 · 오른쪽 −6 이라 상자(위아래 10 + 글 19 = 39) 높이는 그대로, 상자 세로 가운데 */
@@ -282,10 +281,10 @@ body.item-view .post-title-meta .post-title-basis { font-size: 13px; line-height
 body.detail-nav .navbar { display: none; }
 body.detail-nav .pr-sticky .nav-toggle { display: flex; align-items: center; justify-content: center; width: 36px; height: 36px; flex: none; padding: 0; background: #fff; border: 1px solid var(--border-strong); border-radius: 8px; color: var(--gray-600); }   /* 글 보기: 로고 줄은 스크롤되어 사라지고 제목 줄(.pr-sticky)만 맨 위에 고정 */
 .pr-sticky { position: sticky; top: 0; z-index: 40; display: flex; align-items: center; gap: 12px; margin: 0 0 14px; padding: 4px 0 12px; background: var(--surface, #fff); border-bottom: 1px solid #E2E8F0; }
-body.pr-flat .pr-sticky { border-bottom: 0; }   /* 제목 줄 바로 아래가 그림 · 카드 = 선 없음 (11-28, 본문 첫 요소 판정 JS) */
+body.pr-flat .pr-sticky { border-bottom: 0; }   /* 제목 줄 바로 아래가 그림 · 카드 = 선 없음 (본문 첫 요소 판정 JS) */
 .pr-sticky .post-title { margin: 0; min-width: 0; }
 .nf-title { display: inline-flex; align-items: center; gap: 8px; }
-.post-title:has(.nf-title) .post-title-text, .post-title:has(.nf-title) .post-title-label { display: flex; align-items: center; line-height: 22px; }   /* 로고 · 주요 기사 · 오른쪽 11.23 기사를 한 가로선에 — 제목 줄 행간(48)이 로고 칸을 아래로 밀던 것 */
+.post-title:has(.nf-title) .post-title-text, .post-title:has(.nf-title) .post-title-label { display: flex; align-items: center; line-height: 22px; }   /* 로고 · 주요 기사 · 오른쪽 11.23 기사를 한 가로선에 — 제목 줄 행간(48)이 로고 칸을 아래로 밀지 않게 */
 @media (min-width: 681px) { .post-title:has(.nf-title) .post-title-text, .post-title:has(.nf-title) .post-title-label { line-height: 28px; } }
 .nf-title-logo { width: 122px; height: 28px; flex: none; display: block; }   /* Newfact 주요 기사 제목 줄 로고 = 머리 줄 로고 144 × 33 의 85% */
 .nf-title-sub { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; line-height: 19px; font-weight: 400; letter-spacing: 0; color: #6B7280; white-space: nowrap; }
@@ -326,8 +325,8 @@ body.pr-flat .pr-sticky { border-bottom: 0; }   /* 제목 줄 바로 아래가 �
 .post-body .rt-tabs-wrap::before { left: 0; background: linear-gradient(to right, var(--bg), rgba(255,255,255,0)); }
 .post-body .rt-tabs-wrap::after { right: 0; background: linear-gradient(to left, var(--bg), rgba(255,255,255,0)); }
 .post-body .rt-tabs-wrap[data-more*="l"]::before, .post-body .rt-tabs-wrap[data-more*="r"]::after { opacity: 1; }
-/* 탭 이름 사이 간격 +10% — 탭 30 → 33, 서브탭 22 → 24, 전환 30 → 32, 하위탭 20 → 22 */
-.post-body .rt-tab { flex: none; padding: 8px 13px; font: inherit; font-size: 18px; line-height: 24px; font-weight: 700; color: #6B7280; border: 0; background: none; border-bottom: 4px solid transparent; position: relative; white-space: nowrap; cursor: pointer; }   /* 탭 18px → 19 → 18 한 단계 작게 */
+/* 탭 이름 사이 간격 — 탭 33, 서브탭 24, 전환 32, 하위탭 22 */
+.post-body .rt-tab { flex: none; padding: 8px 13px; font: inherit; font-size: 18px; line-height: 24px; font-weight: 700; color: #6B7280; border: 0; background: none; border-bottom: 4px solid transparent; position: relative; white-space: nowrap; cursor: pointer; }   /* 탭 18px */
 .post-body .rt-tab[aria-selected="true"] { color: var(--accent); }
 .post-body .rt-tab[aria-selected="true"]::after { content: ""; position: absolute; left: 5%; right: 5%; bottom: -4px; height: 4px; background: var(--accent); }   /* 선택 밑줄 4px · 회색 선과 아래 끝 맞춤 · 길이 = 탭 폭 90% */
 .post-body .rt-panel[hidden] { display: none; }
@@ -360,14 +359,14 @@ body.pr-flat .pr-sticky { border-bottom: 0; }   /* 제목 줄 바로 아래가 �
 .post-body .rt-dir { flex: none; padding: 4px 9px; font: inherit; font-size: 19px; line-height: 25px; font-weight: 400; color: #6B7280; background: none; border: 0; border-bottom: 2px solid transparent; white-space: nowrap; cursor: pointer; }
 .post-body .rt-dir[aria-selected="true"] { color: #111; font-weight: 700; border-bottom-color: #111; }
 .post-body .rt-dir[data-empty] { color: #CBD5E1; }
-/* E 2열 카드는 폰에서도 2열 — 예전의 폰 한 칸 쌓기 규칙 삭제.
+/* E 2열 카드는 폰에서도 2열.
    반 폭 칸에는 이름과 값이 한 줄에 들었다 안 들었다 해서, 폰에서는 칸마다 이름 위 · 값 아래 오른쪽으로 고르게 둔다 */
 @media (max-width: 680px) {
   .post-body [data-pair] > span > span:last-child { flex-basis: 100% !important; text-align: right; }
 }
 /* 테마가 ul 을 전역 초기화(list-style:none, padding 0)하므로 글 본문의 목록은 글머리표를 되살린다.
    글머리표는 글 바깥 칸에(outside) — 줄이 바뀌어도 글이 글머리표 아래로 들어가지 않는다.
-   리포트 목록은 인라인 padding:0 · list-style:none + 점 칸(dot_li)이라 이 규칙을 받지 않는다 — 옛 글 목록용 */
+   리포트 목록은 인라인 padding:0 · list-style:none + 점 칸(dot_li)이라 이 규칙을 받지 않는다 — 점 칸이 없는 글 목록용 */
 .post-body ul { list-style: disc outside; padding-left: 20px; }
 .post-body ol { list-style: decimal outside; padding-left: 24px; }
 .post-body a { color: var(--down); }
@@ -400,11 +399,11 @@ body.pr-flat .pr-sticky { border-bottom: 0; }   /* 제목 줄 바로 아래가 �
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  padding: 9px clamp(42px, calc((100vw - 238px) / 2), 70px);   /* 가로 50% 넓게 42 → 70. 폰이 좁으면 양옆 댓글 · TOP 자리를 남기고 줄어든다 — 375 폭 ≈ 167 · 360 ≈ 152 · 320 이하 = 옛 42. 높이 −6(위아래 3씩, 홀수면 글자가 반 px 치우침) */
+  padding: 9px clamp(42px, calc((100vw - 238px) / 2), 70px);   /* 가로 70. 폰이 좁으면 양옆 댓글 · TOP 자리를 남기고 줄어든다 — 375 폭 ≈ 167 · 360 ≈ 152 · 320 이하 = 42. 위아래 안쪽은 짝수(홀수면 글자가 반 px 치우침) */
   background: #111;
   border: 1px solid #111;
   border-radius: 8px;
-  font-size: 14px;   /* 16 → 14 한 단계 작게 */
+  font-size: 14px;   /* 14 */
   line-height: 20px;   /* 홀짝 14/20 */
   font-weight: 700;
   color: #fff;
@@ -414,7 +413,7 @@ body.pr-flat .pr-sticky { border-bottom: 0; }   /* 제목 줄 바로 아래가 �
 .post-nav { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 8px; }
 .post-nav .post-nav-list { grid-column: 2; }
 .post-nav-top { grid-column: 3; justify-self: end; display: inline-flex; align-items: center; gap: 4px; padding: 8px 0; background: none; border: 0;
-  font: inherit; font-size: 14px; line-height: 24px; font-weight: 700; color: #111; cursor: pointer; -webkit-tap-highlight-color: transparent; }   /* `TOP` 글자 16 → 14 — 화살표 원 22 그대로 */
+  font: inherit; font-size: 14px; line-height: 24px; font-weight: 700; color: #111; cursor: pointer; -webkit-tap-highlight-color: transparent; }   /* `TOP` 글자 14 — 화살표 원 22 */
 .post-nav-top:hover { color: var(--accent); }
 .as-star { display: inline-flex; flex: none; align-items: center; justify-content: center; width: 22px; height: 22px; margin: 0 0 0 5px; position: relative; top: 1px; vertical-align: middle; padding: 0; border: 0; background: none; cursor: pointer; color: #9CA3AF; -webkit-tap-highlight-color: transparent; }   /* 종목 제목 옆 관심 종목 ☆ 22 · 이름과 5 · 아래선 = 글자 아래선 — 담기면 채운 노랑 */
 .as-star svg { width: 22px; height: 22px; display: block; }
@@ -428,7 +427,7 @@ body.pr-flat .pr-sticky { border-bottom: 0; }   /* 제목 줄 바로 아래가 �
 .post-nav-top { gap: 6px; }   /* 화살표는 원형 외곽선 22px 안 */
 .post-nav .post-nav-top { margin-right: 10px; }   /* 오른쪽 끝에서 10px 안쪽 */
 .post-nav-cm { grid-column: 1; grid-row: 1; justify-self: start; display: inline-flex; align-items: center; gap: 6px; margin-left: 10px; padding: 8px 0; background: none; border: 0;
-  font: inherit; font-size: 14px; line-height: 24px; font-weight: 700; color: #111; cursor: pointer; -webkit-tap-highlight-color: transparent; }   /* 글자 16 → 14 = TOP 과 같게 · 댓글 = 왼쪽 끝 글자 버튼, 말풍선 · 댓글 — TOP 과 거울 */
+  font: inherit; font-size: 14px; line-height: 24px; font-weight: 700; color: #111; cursor: pointer; -webkit-tap-highlight-color: transparent; }   /* 글자 14 = TOP 과 같게 · 댓글 = 왼쪽 끝 글자 버튼, 말풍선 · 댓글 — TOP 과 거울 */
 .post-nav-cm:hover { color: var(--accent); }   /* TOP 과 같은 규칙 — 열린 상태 색은 두지 않는다(빨강 = ▲상승과 겹침) */
 .post-nav .post-nav-list, .post-nav .post-nav-top { grid-row: 1; }
 /* 목록 버튼 위: 본문과 40px. 본문이 카드 밖 글로 끝나면 20px · 구분선 · 20px */
@@ -438,8 +437,8 @@ body.item-view .post-bottom, body.item-view .post-footer { margin: 0; padding: 0
 .post-shell.ends-text .post-nav { margin-top: 17px; padding-top: 20px; border-top: 1px solid #E2E8F0; }   /* 끝 글자 → 구분선 20 (행간 반쪽 3 을 뺌) */
 
 /* 이미 게시된 글 보정 — 리포트 본문은 인라인 font-size 를 달고 나오므로 CSS 가 밀린다.
-   옛 글(15/14/12px)만 골라 덮어쓰도록 태그 종류까지 지정한다. 새 글은 렌더러가
-   이미 18/17/14px 로 내보내므로 아래 선택자에 걸리지 않는다. */
+   15/14/12px 로 나온 지난 글만 골라 덮어쓰도록 태그 종류까지 지정한다. 지금 렌더러는
+   18/17/14px 로 내보내므로 아래 선택자에 걸리지 않는다. */
 .post-body > div[style*="font-size:15px"] { font-size: 18px !important; }
 .post-body table[style*="font-size:14px"] { font-size: 17px !important; }
 .post-body div[style*="font-size:14px"] { font-size: 17px !important; }
@@ -495,18 +494,18 @@ body.item-view .post-bottom, body.item-view .post-footer { margin: 0; padding: 0
 .comments .comments-title[hidden] { display: none; }
 .post-nav ~ .comments .comments-panel { padding-top: 2px; }   /* 버튼 줄 바로 아래에 열린다 — 첫 댓글(위 18) · 로그인 버튼(위 14)까지 20px대 */
 .post-shell .post-nav { padding-bottom: 20px; border-bottom: 1px solid #E2E8F0; }   /* 목록 · 홈으로 버튼 줄 아래 구분선 — 버튼 → 20 · 선 · 20 → 다음(함께 보는 페이지 · 열린 댓글), 위쪽 `20 · 구분선 · 20`(.ends-text)과 같은 모양 */
-.post-shell > [data-related].is-moved { margin-top: 65px !important; }   /* 버튼 줄(+ 댓글 판) 아래 `함께 보는 페이지` — 40 → 55 → 65 */
+.post-shell > [data-related].is-moved { margin-top: 65px !important; }   /* 버튼 줄(+ 댓글 판) 아래 `함께 보는 페이지` — 65 */
 .post-shell > [data-related].is-moved > div:first-child { font-size: 14px !important; line-height: 20px !important; padding-bottom: 8px !important; color: #6B7280 !important; }   /* 제목 = 푸터 제목과 같은 14/20 굵게 */
-.post-shell > [data-related].is-moved > a { font-size: 14px !important; line-height: 20px !important; padding-top: 9px !important; padding-bottom: 9px !important; }   /* 줄 = 14/20 · 위아래 9 (옛 16/26 · 12) — 이미 게시된 글의 인라인 값을 덮는다 */
-body.item-view .main-content { padding-bottom: 0; }   /* 글 끝 → 푸터 제목 76 → 38 = 본문 아래 40 → 0 · 푸터 위 36 → 38. 홈 · 목록은 그대로 */
-body.no-dashboard .site-footer, body.item-view .site-footer { padding-top: 19px; }   /* 38 → 19 */   /* 제목 = 아래 줄 글씨(16)와 같은 크기 · 굵게 — 게시된 글 인라인 값을 덮는다 */
+.post-shell > [data-related].is-moved > a { font-size: 14px !important; line-height: 20px !important; padding-top: 9px !important; padding-bottom: 9px !important; }   /* 줄 = 14/20 · 위아래 9 — 이미 게시된 글의 인라인 값을 덮는다 */
+body.item-view .main-content { padding-bottom: 0; }   /* 글 끝 → 푸터 제목 38 = 본문 아래 0 · 푸터 위 38. 홈 · 목록은 그대로 */
+body.no-dashboard .site-footer, body.item-view .site-footer { padding-top: 19px; }   /* 위 19 */   /* 제목 = 아래 줄 글씨(16)와 같은 크기 · 굵게 — 게시된 글 인라인 값을 덮는다 */
 /* 공식 접기 버튼 (가이드 10-6) — 31px 네모 · 모서리 7 · 화살표 18 · 왼쪽 4 */
 /* 댓글 목록 — 댓글 사이 1px 구분선(위아래 14), 첫 댓글은 선 없이 위 18 */
 .comments .cm-list, .comments .cm-replies { list-style: none; margin: 0; padding: 0; }
-.comments .cm-list > .cm-item { padding: 18px 0; border-top: 1px solid #E2E8F0; }   /* 댓글 사이 위아래 14 → 18 */
+.comments .cm-list > .cm-item { padding: 18px 0; border-top: 1px solid #E2E8F0; }   /* 댓글 사이 위아래 18 */
 .comments .cm-list > .cm-item:first-child { border-top: 0; padding-top: 18px; }
 /* 댓글 한 개 = 두 칸 grid(사진 | 글). 답글 묶음 · 답글 쓰기 칸은 글 칸 아래 줄 */
-.comments .cm-item { display: grid; grid-template-columns: 24px minmax(0, 1fr); column-gap: 7px; align-items: start; }   /* 사진 · 이름 10 → 7 */
+.comments .cm-item { display: grid; grid-template-columns: 24px minmax(0, 1fr); column-gap: 7px; align-items: start; }   /* 사진 · 이름 7 */
 .comments .cm-avatar { grid-column: 1; grid-row: 1; display: flex; align-items: center; justify-content: center; width: 24px; height: 24px; margin-top: 0; border-radius: 50%; overflow: hidden; background: #94A3B8; color: #fff; font-family: var(--num); font-weight: 700; font-size: 12px; line-height: 24px; }   /* 사진 24px — 사진이 없으면 머리글자 원 */
 .comments .cm-avatar img { width: 24px; height: 24px; display: block; }
 .comments .cm-avatar.is-owner { background: #fff; border: 1px solid #E2E8F0; box-sizing: border-box; }   /* 운영자 = AlphaScope 로고 */
@@ -540,7 +539,7 @@ body.no-dashboard .site-footer, body.item-view .site-footer { padding-top: 19px;
 .comments .cm-write-row { display: flex; justify-content: flex-end; }
 .comments .cm-write-btn { display: inline-flex; align-items: center; gap: 4px; margin: 0; padding: 5px 12px; background: #fff; border: 1px solid #E2E8F0; border-radius: 8px; font: inherit; font-size: 14px; line-height: 22px; font-weight: 700; color: #111; cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .comments .cm-write-btn:hover { border-color: #111; }
-.comments .cm-login { display: block; width: 100%; padding: 11px 12px; background: #fff; border: 1px solid #B5BAC0; border-radius: 8px; color: #111; font: inherit; font-size: 16px; line-height: 24px; font-weight: 700; text-align: center; cursor: pointer; -webkit-tap-highlight-color: transparent; }   /* 공식 흰 버튼 — 외곽선 #E2E8F0 → 20% 진하게 #B5BAC0 */
+.comments .cm-login { display: block; width: 100%; padding: 11px 12px; background: #fff; border: 1px solid #B5BAC0; border-radius: 8px; color: #111; font: inherit; font-size: 16px; line-height: 24px; font-weight: 700; text-align: center; cursor: pointer; -webkit-tap-highlight-color: transparent; }   /* 공식 흰 버튼 — 외곽선 #B5BAC0 */
 .comments .cm-login:hover { border-color: #111; }
 .comments .cm-login[disabled] { opacity: .5; cursor: default; }
 .comments .cm-me { display: flex; align-items: center; gap: 7px; margin-bottom: 10px; line-height: 24px; }
@@ -578,9 +577,9 @@ body.no-dashboard .main-content { padding-top: 32px; }
   body.item-view .main-content { padding-left: 14px; padding-right: 14px; }   /*: 콘텐츠 영역 좌우 14px — 인물 발언의 기사 목록만 +6 */
   .post-outer-container { padding: 16px 0 24px; border: 0; border-radius: 0; background: transparent; }
   body.item-view .post-outer-container { padding-top: 0; }
-  body.item-view .main-content, body.item-view.no-dashboard .main-content { padding-top: 26px; }   /* 헤더 → 제목 글자 보이는 30 → −5 */
-  .post-title { font-size: 22px; line-height: 32px; letter-spacing: -.3px; }   /* 22 → 23 → 22 */   /* 폰 제목 2px 작게 24 → 22 */
-  .post-body h2 { font-size: 20px !important; line-height: 26px !important; }   /* 폰 구획 제목 20 */   /* 리포트 구획 제목 21 → 19 — 렌더러 인라인 크기를 덮는다 */
+  body.item-view .main-content, body.item-view.no-dashboard .main-content { padding-top: 26px; }   /* 헤더 → 제목 글자 보이는 30 − 5 */
+  .post-title { font-size: 22px; line-height: 32px; letter-spacing: -.3px; }   /* 폰 제목 22 */
+  .post-body h2 { font-size: 20px !important; line-height: 26px !important; }   /* 폰 구획 제목 20 */   /* 리포트 구획 제목 19 — 렌더러 인라인 크기를 덮는다 */
   .post-body { font-size: 19px; line-height: 35px; }   /* 본문 19 */
   .post-body [data-sent] { display: inline; }   /* 모바일: 문장 줄바꿈 없이 이어 흐른다 — 문단(빈 줄)만 남는다 */
   /* 데스크톱용 커버 이미지 확대 규칙(1024px !important)이 모바일에서 글 폭을 벌리지 않게 */
@@ -657,7 +656,7 @@ __SEARCH_CSS__
 /* ==========================================================================
    하단 고정 메뉴 · 전체 메뉴 · 글 끝 순서
    ========================================================================== */
-/* 전체 메뉴(서랍) 다시 짬: 가로 320 → 360(폰 화면의 90%까지) · 맨 위 프로필 · 미국 증시 · 한국 증시 버튼(위 간격 36 → 18 · 높이 40 → 35) · 줄 앞 아이콘 20 회색 · Hot Issue 접기 · 맨 아래 소개 줄 */
+/* 전체 메뉴(서랍): 가로 360(폰 화면의 90%까지) · 맨 위 프로필 · 미국 증시 · 한국 증시 버튼(위 간격 18 · 높이 35) · 줄 앞 아이콘 20 회색 · Hot Issue 접기 · 맨 아래 소개 줄 */
 .menu-items, body.has-bar .menu-items { width: min(360px, 90vw); padding-top: 61px; }
 .menu-items > * { flex-shrink: 0; }
 .menu-items .menu-mk { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding: 7px 20px 14px; border-bottom: 1px solid var(--border); }
@@ -681,7 +680,7 @@ __SEARCH_CSS__
 .menu-items .menu-site { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; margin-top: auto; padding: 12px 14px 0; border-top: 1px solid var(--border); }   /* 서랍 맨 아래(메뉴가 짧으면 화면 아래, 길면 마지막 메뉴 다음) · 아이콘 없음 · 개인정보처리방침만 굵게 · 검정 */
 .menu-items .menu-site a { display: block; padding: 6px; font-size: 14px; line-height: 20px; color: #6B7280; text-decoration: none; }
 .menu-items .menu-site i { font-style: normal; font-size: 14px; line-height: 20px; color: #CBD5E1; }
-.menu-items .menu-site a.fl-privacy { color: #6B7280; font-weight: 400; }   /* 12-01: 개인정보처리방침도 다른 링크와 같은 보통 글씨 · 회색 */
+.menu-items .menu-site a.fl-privacy { color: #6B7280; font-weight: 400; }   /* 개인정보처리방침도 다른 링크와 같은 보통 글씨 · 회색 */
 .menu-items .menu-site a:active, .menu-items .menu-acc summary:active, .menu-items .menu-acc-b .nav-item:active { background: #F1F5F9; }
 .menu-items .menu-row .nav-item:active, .menu-items .menu-past:active { background: #F1F5F9; }
 .menu-items .nav-item.is-here { background: #F8FAFC; box-shadow: inset 3px 0 0 #111; font-weight: 700; }   /* 지금 보는 메뉴 — 빨강은 ▲상승과 겹쳐 안 씀 */
@@ -724,7 +723,7 @@ __SEARCH_CSS__
 
 /* 글 끝 — 본문 → 함께 보는 페이지 → [댓글 · TOP] → 푸터. 검은 `목록` · `홈으로` 버튼은 숨김(주소는 위쪽 뒤로 가기가 읽는다), 버튼 줄 위아래 구분선 없음 */
 .post-shell .post-nav .post-nav-list { display: none !important; }
-.post-shell .post-nav .post-nav-list.post-nav-study { display: inline-flex !important; padding: 9px 25px; }   /* 주식 공부 글만 가운데 `주식 공부 목록` — 댓글 · TOP 사이, 높이 40 = 양옆 글자 버튼과 같게 · 양옆 16 → 25(가로 15% 넓게, 실측 폭 약 117 → 135, 폰 375 에서 세 버튼이 한 줄 그대로) */
+.post-shell .post-nav .post-nav-list.post-nav-study { display: inline-flex !important; padding: 9px 25px; }   /* 주식 공부 글만 가운데 `주식 공부 목록` — 댓글 · TOP 사이, 높이 40 = 양옆 글자 버튼과 같게 · 양옆 안쪽 25(폰 375 에서 세 버튼이 한 줄) */
 .post-shell .post-nav, .post-shell.ends-text .post-nav { border-top: 0 !important; border-bottom: 1px solid #E2E8F0 !important; padding-top: 0 !important; padding-bottom: 12px !important; }   /* 버튼 줄 아래 구분선 — 버튼 글자 → 선 20(버튼 안쪽 8 + 12), 그 아래 푸터 · 열린 댓글 */
 .post-shell:has(.post-body [data-head-sub]) .post-nav, .post-shell:has(.post-body [data-head-sub]) .post-share-buttons-bottom { border-top: 0 !important; border-bottom: 0 !important; }   /* 주식 공부 글(머리 줄 옆 `- 주식공부` 표시 data-head-sub)만 버튼 줄 아래 · 푸터 위 구분선 없음 */
 html.no-comments .comments, html.no-comments .post-nav-cm { display: none !important; }   /* 댓글이 필요 없는 화면(푸터 앞 스크립트가 정함) */
@@ -752,7 +751,7 @@ body, body * { word-break: normal !important; overflow-wrap: break-word !importa
 
   <body>
     <b:comment>홈 나누기: 홈(/) = 미국 화면, 고정 페이지 /p/__KR_HOME_SLUG__.html(제목 __KR_HOME_TITLE__) = 한국 화면.
-      두 화면 모두 대시보드를 그리고 body data-home-mkt 로 시장을 알린다 — 카드 거르기 · 국기 스위치는 alphaflow-home.html 의 H35 장치. 한국 화면은 글 보기(item-view)가 아니다</b:comment>
+      두 화면 모두 대시보드를 그리고 body data-home-mkt 로 시장을 알린다 — 카드 거르기 · 국기 스위치는 alphaflow-home.html 쪽. 한국 화면은 글 보기(item-view)가 아니다</b:comment>
     <b:class cond='data:view.isSingleItem and !(data:view.isPage and data:view.title == &quot;__KR_HOME_TITLE__&quot;)' name='item-view'/>
     <b:class cond='data:view.isArchive' name='archive-view'/>
     <b:class cond='data:view.isLabelSearch' name='label-view'/>
@@ -776,10 +775,10 @@ body, body * { word-break: normal !important; overflow-wrap: break-word !importa
         </b:section>
 
         <nav class='menu-items' id='primary-menu'>
-          <b:comment>메뉴 = 미국 · 한국(data-bar · data-flag → 로고 오른쪽 국기 스위치) · 증시 전망(서랍만) — H35 목업 그대로. 옛 홈 · 미국 증시 리포트 · 시총 TOP 10 메뉴는 뺐다(홈 카드 · 글 아래 함께 보는 페이지로 간다)</b:comment>
+          <b:comment>메뉴 = 미국 · 한국(data-bar · data-flag → 로고 오른쪽 국기 스위치) · 증시 전망(서랍만). 홈 · 미국 증시 리포트 · 시총 TOP 10 은 홈 카드 · 글 아래 함께 보는 페이지로 간다</b:comment>
           <b:comment>전체 메뉴 (목업 experiments/home-split/mock_menu.py): 맨 위 왼쪽 프로필(로그인 · 계정 창, 닫기 버튼과 같은 줄) →
-            미국 증시 · 한국 증시(data-bar — 국기 스위치가 읽는다, 글자 그대로 스위치 이름) → 메뉴 줄마다 앞 아이콘 · 이름(오늘, data-latest) · 오른쪽 작은 `지난 …` → Hot Issue 접기 → 맨 아래 소개 · 개인정보처리방침 · 문의 한 줄.
-            순서 = 리포트 둘 · 증시 시황 · 증시 전망 · Hot Issue · 종목 목록 · Newfact 뉴스 · 주요 인물 발언 · 주식 공부. 시가총액 상위 10 · 방송 브리핑 · 테마는 뺌</b:comment>
+            미국 증시 · 한국 증시(data-bar — 국기 스위치가 읽는다, 글자 그대로 스위치 이름) → 메뉴 줄마다 앞 아이콘 · 이름(오늘, data-latest) · 오른쪽 작은 `지난 …` → Hot Issue 접기 → 맨 아래 소개 · 이용약관 · 개인정보처리방침 · 문의 한 줄.
+            순서 = 리포트 둘 · 증시 시황 · 증시 전망 · Hot Issue · 종목 목록 · Newfact 뉴스 · 주요 인물 발언 · 주식 공부</b:comment>
           <div class='menu-me'><button aria-label='로그인' class='menu-me-btn' type='button'><span class='menu-me-pic'><svg aria-hidden='true' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><circle cx='12' cy='8.5' r='3.5'/><path d='M5 19.5c.9-3.3 3.6-5 7-5s6.1 1.7 7 5'/></svg></span><span class='menu-me-n'>로그인</span></button></div>
           <div class='menu-mk'>
           <a class='nav-item' data-bar='1' data-flag='us' href='/'>
@@ -794,15 +793,15 @@ __NAV_ITEMS__
       <div class='nav-right'>
         <b:section class='search-holder' id='search_top' maxwidgets='1' name='Search' showaddelement='false'>
           <b:widget id='BlogSearch1' locked='true' title='Search This Blog' type='BlogSearch' visible='true'>
-            <b:includable id='main'><b:comment>검색 버튼 삭제 — 위젯 틀만 남기고 아무것도 그리지 않는다</b:comment></b:includable>
+            <b:includable id='main'><b:comment>위젯 틀만 남기고 아무것도 그리지 않는다</b:comment></b:includable>
           </b:widget>
         </b:section>
 
-        <!-- 알림 · 검색 버튼 삭제 — 헤더 오른쪽은 메뉴 버튼만 -->
+        <!-- 헤더 오른쪽은 메뉴 버튼만 -->
         <!-- 검색 즉답 아이콘 — search.js 가 국기 스위치 줄 맨 앞으로 옮긴다 -->
         <button aria-label='종목 검색 (단축키 /)' class='as-search-btn' data-as-search='' type='button'><svg aria-hidden='true' viewBox='0 0 24 24'><circle cx='11' cy='11' r='7'/><path d='M20 20l-3.5-3.5'/></svg>종목</button>
 
-        <!-- 로그인 · 계정 버튼 = 전체 메뉴 맨 위 왼쪽(.menu-me-btn)으로 옮김 -->
+        <!-- 로그인 · 계정 버튼 = 전체 메뉴 맨 위 왼쪽(.menu-me-btn) -->
 
         <button class='nav-toggle' type='button' aria-controls='primary-menu' aria-expanded='false'>
           <svg viewBox='0 0 24 24' width='20' height='20' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round'>
@@ -838,7 +837,7 @@ __DASHBOARD__
                   </article>
                   <p class='post-nav'>
                     <b:comment>목록 버튼은 글의 연재(라벨)로 간다 — 고정 페이지는 홈으로, 아니면 데일리 리포트 목록.
-                      오른쪽 끝 TOP 은 맨 위로. 이전 글 · 다음 글은 같은 날 삭제.</b:comment>
+                      오른쪽 끝 TOP 은 맨 위로.</b:comment>
                     <b:if cond='data:post.labels any (l =&gt; l.name == &quot;__KR_REPORT_LABEL__&quot;)'>
                       <a class='post-nav-list' href='/__KR_REPORT_LIST_PATH__'>목록</a>
                     <b:elseif cond='data:post.labels any (l =&gt; l.name == &quot;__PEOPLE_LABEL__&quot;)'/>
@@ -859,7 +858,7 @@ __DASHBOARD__
                 </b:loop>
               </div>
             <b:elseif cond='data:view.isHomepage or (data:view.isPage and data:view.title == &quot;__KR_HOME_TITLE__&quot;)'/>
-              <b:comment>홈 아래 최근 리포트 링크 영역은 삭제. 홈 · 한국 홈은 위 대시보드만 — 한국 홈 페이지 본문은 그리지 않는다.</b:comment>
+              <b:comment>홈 · 한국 홈은 위 대시보드만 — 한국 홈 페이지 본문은 그리지 않는다.</b:comment>
             <b:else/>
               <section class='reports'>
                 <div class='section-head'>
@@ -869,12 +868,12 @@ __DASHBOARD__
                     <b:elseif cond='data:view.isLabelSearch'/><data:view.search.label/> 목록
                     <b:else/><data:view.title.escaped/></b:if>
                   </h2>
-                  <b:comment>제목 옆 안내 줄(AI 자동 생성 · 매 거래일 아침 …)은 없앰 — 제목 = 라벨 이름 + 목록(데일리 브리핑 = 미국 증시 리포트) — 옛: 모르는 라벨이 전부 `미국 증시 리포트 목록`</b:comment>
+                  <b:comment>제목 = 라벨 이름 + 목록(데일리 브리핑 = 미국 증시 리포트), 제목 옆 안내 줄 없음</b:comment>
                 </div>
                 <div class='post-grid'>
                   <b:loop values='data:posts' var='post'>
                     <article class='post-card'>
-                      <b:comment>목록 카드 위 이미지는 두지 않는다 — 날짜 · 제목 · 요약만. 트럼프 · 엔비디아 → 모든 리포트</b:comment>
+                      <b:comment>목록 카드 위 이미지는 두지 않는다 — 날짜 · 제목 · 요약만</b:comment>
                       <div class='post-card-body'>
                         <div class='post-card-meta'>
                           <b:eval expr='data:post.date format &quot;yyyy.MM.dd&quot;'/>
@@ -902,8 +901,8 @@ __BLOG_INCLUDABLES__
       </b:section>
     </main>
 
-    <!-- 댓글 · 푸터 안내 문단(매수 · 매도 권유 안 함)이 필요 없는 화면 — 사이트 안내 · 목록 · 본인 화면(2026-11-30).
-         no-comments = 옛 댓글 칸 · 글 끝 `댓글` 버튼 · 새 댓글(board.js, NF_BOARD_OFF) 모두 끔 / no-disclaimer = 푸터 안내 문단만 숨김.
+    <!-- 댓글 · 푸터 안내 문단(매수 · 매도 권유 안 함)이 필요 없는 화면 — 사이트 안내 · 목록 · 본인 화면.
+         no-comments = 테마 댓글 칸 · 글 끝 `댓글` 버튼 · 새 댓글(board.js, NF_BOARD_OFF) 모두 끔 / no-disclaimer = 푸터 안내 문단만 숨김.
          본문이 이미 그려진 뒤 · 푸터 · 댓글 코드보다 먼저 돌아야 해서 이 자리. 새 화면은 본문에 data-nf-board-off 를 넣으면 같이 꺼진다.
          CDATA 없이 쓴다(꺾쇠 · 앰퍼샌드 안 씀) — 목업 틀 · 팝업 기준표가 테마의 첫 CDATA 스크립트를 테마 JS 로 집는다 -->
     <script>
@@ -975,7 +974,7 @@ __JS__
     </script>
     <script>
       //<![CDATA[
-      window.AS_SEARCH_OPTS = { chat: false };   // 질문하기 버튼은 목업에서만 (2026-11-11 검색만 반영)
+      window.AS_SEARCH_OPTS = { chat: false };   // 질문하기 버튼은 목업에서만
 __SEARCH_JS__
       //]]>
     </script>

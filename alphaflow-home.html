@@ -112,12 +112,12 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 .nav-right { display: flex; align-items: center; gap: 20px; flex: none; }
 
 .logo { display: flex; align-items: center; gap: 8px; flex: none; }
-.logo-mark { width: 36px; height: 33px; flex: none; display: block; }   /* 로고 313:286. 36 → 32.4 → 34 → 36 */
-.logo-full { width: 145px; height: 33px; flex: none; display: block; }   /* 로고 = 마크 + newfact 글자 한 그림 510:116. 높이 = 옛 마크 33 그대로 */
+.logo-mark { width: 36px; height: 33px; flex: none; display: block; }   /* 로고 313:286 */
+.logo-full { width: 145px; height: 33px; flex: none; display: block; }   /* 로고 = 마크 + newfact 글자 한 그림 510:116 */
 .logo-word {
   font-family: 'Noto Sans KR', sans-serif;
   font-weight: 900;
-  font-size: 22px;   /* 24 → 19.2 → 21 → 22 */
+  font-size: 22px;
   line-height: 30px;
   letter-spacing: -0.2px;
   color: #000;
@@ -151,7 +151,7 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
   border-radius: 3px 3px 0 0;
 }
 
-/* 헤더 안쪽 980 에 로고 · 메뉴 · 검색창이 다 들어가도록 검색창은 남는 폭만큼 (264 → 최소 150) — 검색창이 보이는 PC 폭에서만 */
+/* 헤더 안쪽 980 에 로고 · 메뉴 · 검색창이 다 들어가도록 검색창은 남는 폭만큼(최소 150) — 검색창이 보이는 PC 폭에서만 */
 @media (min-width: 1181px) {
   .nav-left { flex: none; }   /* 메뉴는 줄지 않고 검색창이 준다 — 메뉴가 검색창 위로 겹치던 원인 */
   .nav-right { flex: 0 1 auto; min-width: 0; }
@@ -176,18 +176,18 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
   border: 1px solid #E2E8F0; border-radius: 8px; background: #fff; color: #111;
 }
 .nav-close:hover { border-color: #111; }
-.nav-close svg { width: 14px; height: 14px; }   /* 서랍 닫기도 테두리 네모 32. 옛 36 — 가운데 자리는 그대로(16 + 18) */
+.nav-close svg { width: 14px; height: 14px; }   /* 서랍 닫기도 테두리 네모 32 — 가운데 자리 16 + 18 */
 .nav-overlay { position: fixed; inset: 0; z-index: 49; background: transparent; }   /* 헤더(50) 아래 — 서랍은 헤더 안에 있어 55로 두면 가림막이 서랍을 덮어 메뉴가 눌리지 않았다   /* 가림막은 바깥 누르기용 — 어둡게 하지 않는다 */
 .nav-overlay[hidden] { display: none; }
 body.menu-open { overflow: hidden; }
-/* 미국 ⇄ 한국 스위치 — 지금 화면이 아닌 쪽 국기 + 이름 하나.: 이름 `미국 증시` · `한국 증시`, 알약 → 메뉴 버튼과 같은 둥근 사각(반지름 8) */
+/* 미국 ⇄ 한국 스위치 — 지금 화면이 아닌 쪽 국기 + 이름(`미국 증시` · `한국 증시`) 하나, 메뉴 버튼과 같은 둥근 사각(반지름 8) */
 .nav-switch { display: inline-flex; align-items: center; gap: 6px; flex: none; padding: 7px 10px 7px 8px; border: 1px solid var(--border-strong); border-radius: 8px; background: #fff; color: #111; font-size: 14px; font-weight: 700; line-height: 20px; white-space: nowrap; -webkit-tap-highlight-color: transparent; transition: border-color .15s ease, background-color .15s ease; }
 .nav-switch:hover { border-color: #94A3B8; background: #F8FAFC; }
-/* 높이 36 = 메뉴 아이콘 테두리 36 과 같게 (국기 23 + 위아래 5.5 + 테두리 1). 국기 26 → 23 으로 10% 줄임 */
-.nav-switch svg { width: 18px; height: 18px; flex: none; display: block; border-radius: 50%; }   /* 국기 23 → 18 (20%) · 글자 15/22 → 14/20 · 위아래 안쪽 5.5 → 7 · 왼쪽 8 = 스위치 높이 36 그대로 */
+/* 높이 36 = 메뉴 아이콘 테두리 36 과 같게 (국기 23 + 위아래 5.5 + 테두리 1) */
+.nav-switch svg { width: 18px; height: 18px; flex: none; display: block; border-radius: 50%; }   /* 국기 18 · 글자 14/20 · 위아래 안쪽 7 · 왼쪽 8 = 스위치 높이 36 */
 /* 바로 보이는 메뉴 · 서랍 메뉴 나누기.
    서랍 메뉴 링크 가운데 data-bar 가 붙은 것만 로고 오른쪽 줄에 복사하고 body.has-bar 를 붙인다(JS). 그때는 PC 에서도 메뉴 아이콘 · 서랍을 쓴다.
-   data-bar 가 하나도 없으면(지금 테마) 예전 그대로: PC 는 메뉴 전부 줄로, 폰은 전부 복사 */
+   data-bar 가 하나도 없으면: PC 는 메뉴 전부 줄로, 폰은 전부 복사 */
 @media (min-width: 901px) {
   body.has-bar .menu-quick { display: flex; align-items: center; gap: 12px; align-self: stretch; }
   body.has-bar .nav-toggle {
@@ -220,7 +220,7 @@ body.menu-open { overflow: hidden; }
   gap: 27px;
   max-width: calc(var(--shell) + var(--gutter) * 2);   /* 좌우 여백을 빼고 콘텐츠가 정확히 --shell */
   margin: 0 auto;
-  padding: 36px var(--gutter) 16px;   /* 위: 헤더 → 홈 제목 글자 보이는 35 · 아래: 마지막 콘텐츠 아래 40 → 16 */
+  padding: 36px var(--gutter) 16px;   /* 위: 헤더 → 홈 제목 글자 보이는 35 · 아래: 마지막 콘텐츠 아래 16 */
 }
 
 /* section heading */
@@ -239,7 +239,7 @@ body.menu-open { overflow: hidden; }
   font-weight: 700;
   font-size: 22px;   /* 공식 구획 제목 크기 22 (폰 20): +1. 처음 21 (폰 19) — 미국 증시 리포트 구획 제목과 같게 */
   line-height: 28px;
-  font-family: var(--report-font);   /* 리포트 구획 제목과 같은 글꼴 · 자간 0 — Noto Sans KR · 자간 −0.3 이라 같은 21px 이 더 커 보였다 */
+  font-family: var(--report-font);   /* 리포트 구획 제목과 같은 글꼴 · 자간 0 — Noto Sans KR · 자간 −0.3 이면 같은 21px 이 더 커 보인다 */
   letter-spacing: 0;
   color: var(--ink);
   white-space: nowrap;
@@ -262,12 +262,11 @@ body.menu-open { overflow: hidden; }
 
 .briefing { display: flex; flex-direction: column; gap: 20px; }   /* 홈 제목 줄 ↔ 리포트 제목 20 */
 
-/* 제목 옆 날짜 — 데일리 리포트 기준일 `2026.10.11`, 16px 보통 굵기.
-   안내 문장(핵심만 추렸습니다 …)과 따로 있던 "… 리포트 기준" 줄은 삭제 */
+/* 제목 옆 날짜 — 데일리 리포트 기준일 `2026.10.11`, 16px 보통 굵기 */
 .briefing-date { font-size: 16px; font-weight: 400; line-height: 30px; letter-spacing: 0; color: var(--gray-500); white-space: nowrap; }
 
 
-/* 오늘의 급등주는 홈에서 삭제 — 리포트 카드 셋만 */
+/* 홈 = 리포트 카드만 */
 .briefing-body { display: flex; align-items: stretch; gap: 20px; }
 /* 미국 증시 리포트 · 트럼프 SNS 트렌드 · 인물 발언 — 두 칸 + 셋째(인물 발언)는 전폭 */
 .briefing-main {
@@ -277,7 +276,7 @@ body.menu-open { overflow: hidden; }
   flex: 1;
   min-width: 0;
 }
-/* 카드 넷(미국 · 한국 · 트럼프 · 인물)은 2 × 2 — 셋일 때의 "셋째 전폭" 규칙은 뺐다 (10-23 넷이 된 뒤). 미디어 데일리 카드는 10-30 뺌 */
+/* 카드 넷은 2 × 2 */
 
 /* 리포트 이름은 카드 밖 제목(21px 굵게 · 행간 27 = 구획 제목 글자) + 앞에 컬러 아이콘 */
 .report-col { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
@@ -297,7 +296,7 @@ body.menu-open { overflow: hidden; }
   color: inherit;
 }
 /* 카드 머리: 어느 연재인지와 그 글의 날짜. 날짜는 피드에서 채운다. */
-.report-card-date { margin-left: auto; margin-right: 8px; font-family: var(--num); font-size: 13px; font-weight: 400; line-height: 19px; color: #7A7A7A; white-space: nowrap; }   /* 발행 날짜 — 리포트 제목 줄 오른쪽 · 14/20 → 13/19 = 증시 시황 기준 줄 글씨 */
+.report-card-date { margin-left: auto; margin-right: 8px; font-family: var(--num); font-size: 13px; font-weight: 400; line-height: 19px; color: #7A7A7A; white-space: nowrap; }   /* 발행 날짜 — 리포트 제목 줄 오른쪽 · 13/19 = 증시 시황 기준 줄 글씨 */
 .report-block { display: flex; flex-direction: column; gap: 8px; }
 .report-chart { display: block; width: 100%; height: auto; border: 1px solid #eee; border-radius: 8px; }   /* 홈 미국 · 한국 증시 카드 그래프. 확대 없음 — 눌러도 카드처럼 상세 리포트로 */
 .report-chart[hidden] { display: none; }
@@ -308,8 +307,8 @@ body.menu-open { overflow: hidden; }
 .day-num { font-size: 16px; line-height: 22px; font-weight: 700; }
 .day-mark { position: absolute; white-space: nowrap; font-family: var(--num); font-size: 12px; line-height: 18px; font-weight: 700; font-variant-numeric: tabular-nums; }
 .day-mark .k { font-weight: 400; }
-/* 홈 인물 발언 카드 — 트럼프 카드와 같은 줄. 엔비디아 카드는 삭제 (같은 날) */
-/* #radar-col 전폭 규칙은 뺐다: 넷째 카드 `증시 전망` 이 들어와 미국 · 한국 / 인물 · 증시 전망 2 × 2 */
+/* 홈 인물 발언 카드 */
+/* 카드 넷 = 미국 · 한국 / 인물 · 증시 전망 2 × 2 */
 /* 홈 Hot Issue · 증시 전망 = 좌우로 넘어가는 배너 카드
    카드 틀 = 홈 카드 기본(.home-cards .report-col) · 안쪽 좌우 16 더(글자 왼쪽 = 카드 끝에서 26) · 위아래 14(카드 끝에서 30).
    머리 줄 = 라벨 상자(Hot Issue 빨강 · 증시 전망 보라, 모서리 6) + 점(바로 옆) … 날짜(.report-card-date 공통 자리) · 라벨 ↔ 질문 16.
@@ -344,7 +343,7 @@ body.menu-open { overflow: hidden; }
 .ib-dots i { display: block; width: 6px; height: 6px; border-radius: 3px; background: currentColor; opacity: .3; transition: width .3s, opacity .3s; }
 .ib-dots i.on { width: 16px; opacity: 1; }
 @media (prefers-reduced-motion: reduce) { .ib-track, .ib-dots i { transition: none; } }
-/* 미국 · 한국 증시 카드 여백 — 제목 ↔ 그래프 16 → 11 · 그래프 ↔ 요약 18 → 13 · 요약 아래 33 → 28 */
+/* 미국 · 한국 증시 카드 여백 — 제목 ↔ 그래프 11 · 그래프 ↔ 요약 13 · 요약 아래 28 */
 #report-card, #kr-report-card { padding-top: 11px; padding-bottom: 11px; gap: 13px; }
 #radar-card { padding: 0 16px; gap: 0; }
 /* 인물 발언 · 미디어 데일리 줄 = 글자만. 18 · 행간 34 · 보통 굵기, 줄 사이 위아래 4 */
@@ -389,7 +388,7 @@ body[data-home-mkt] .nt-grid { grid-template-columns: minmax(0, 1fr); }
 .cm-pill { position: absolute; left: 8.0%; bottom: calc(74.9% + 5px); padding: 2px 8px; border-radius: 0; background: rgba(6,18,26,.72);
   color: #fff; font-size: 11px; line-height: 16px; font-weight: 600; }
 /* 실적 발표 배너를 한 줄로(같은 일정 배너, 모양만): 로고 24 · 종목 이름 · 실적 발표 · D-n, 날짜 · 시각 줄은 숨김. 높이 47 */
-#event-banner.cm-strip .eb-slide { gap: 8px; padding: 11.5px 72px 11.5px 7px; }   /* 높이 54 → 47 */
+#event-banner.cm-strip .eb-slide { gap: 8px; padding: 11.5px 72px 11.5px 7px; }   /* 높이 47 */
 #event-banner.cm-strip .stock-avatar { width: 24px; height: 24px; font-size: 10px; }
 #event-banner.cm-strip .eb-text { flex-direction: row; align-items: center; gap: 8px; }
 #event-banner.cm-strip .eb-kicker, #event-banner.cm-strip .eb-title-line { display: contents; }
@@ -461,8 +460,8 @@ body[data-home-mkt] .nt-grid { grid-template-columns: minmax(0, 1fr); }
   display: flex;
   flex-direction: column;
   align-items: center;
-  padding: 8px 22px 0;   /* 탭 사이 40 → 44 */
-  font-size: 17px;   /* 탭 +1 은 같은 날 원복 */
+  padding: 8px 22px 0;   /* 탭 사이 44 */
+  font-size: 17px;
   line-height: 23px;
   color: var(--gray-400);
   white-space: nowrap;
@@ -584,7 +583,7 @@ img[src$="/CEG.svg"], img[src$="/CRCL.svg"], img[src$="/CRWV.svg"], img[src$="/C
 .news-list { display: flex; flex-direction: column; }
 .news-item { margin: 0; padding: 18px 0 19px; border-top: 1px solid #E2E8F0; font-size: 17px; line-height: 31px; color: #111; word-break: keep-all; }   /* 종목 페이지 뉴스(design_kit.news_item · item_rules)와 같은 폼 — 위 19(선 1 + 18) · 아래 19 */
 .news-item:first-child { padding-top: 2px; border-top: 0; }
-.news-item a { display: block; color: #111; font-weight: 700; font-size: 17px; line-height: 31px; }   /* 제목 17/31 블록 = 종목 페이지. 마우스 강조색은 뺐다(종목 페이지에 없음) */
+.news-item a { display: block; color: #111; font-weight: 700; font-size: 17px; line-height: 31px; }   /* 제목 17/31 블록 = 종목 페이지와 같게, 마우스 강조색 없음 */
 .news-tag {   /* 영역 라벨 (가이드 5절): 회색 외곽선 · 흰 바탕 · 14px, 줄에 홀로 놓여 여백 없음 */
   display: inline-block; padding: 3px 5px 2px;
   border: 1px solid #CBD5E1; border-radius: 4px; background: #fff;
@@ -595,22 +594,22 @@ img[src$="/CEG.svg"], img[src$="/CRCL.svg"], img[src$="/CRWV.svg"], img[src$="/C
 .news-sum { display: block; margin-top: 4px; font-size: 16px; line-height: 26px; font-weight: 400; color: #333; word-break: keep-all; }   /* 기사 소개 — 제목 아래, 선정 이유 위 */
 .news-sub .num { margin-left: 6px; }
 .news-labels > .news-sub:first-child { margin-left: 0; }   /* 라벨 없는 줄(Newfact 글)은 메타가 맨 앞 — 왼쪽 띄움 없음 */
-/* 한국 홈 `오늘의 Newfact` — 제목 위 +8(15 → 23) · 제목 한 줄 … ("한 줄로 하고 점점점") · 보조 글 두 줄까지 … (세 줄 안 됨) */
+/* 한국 홈 `오늘의 Newfact` — 제목 위 23 · 제목 한 줄 … · 보조 글 두 줄까지 … */
 body[data-home-mkt] .news-section { margin-top: 23px; }   /* 미국 홈도 같은 `오늘의 Newfact` 제목 · 위 23 */
 body[data-home-mkt] .main-content > .news-section { margin-top: -4px; }   /* 블로그 = .main-content 가 세로 간격 27 을 두고 쌓음 → 23 − 27. 목업(간격 없는 칸)과 같은 자리 */
 body[data-home-mkt="kr"] #news-list .news-item a:not(.nf-post), body[data-home-mkt="kr"] #news-list .nf-post > span:last-child { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 body[data-home-mkt="kr"] #news-list .news-sum { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
 .news-item.load-status { color: var(--gray-400); }
 .news-item[hidden] { display: none; }
-/* 뉴스 더 보기 = 외곽선 있는 버튼(기본 .fold-btn), 버튼 위 구분선 없음. 옛: 윗선만 있는 줄 */
-.news-section .fold-btn { margin-top: 6px; margin-bottom: 15px; }   /* 뉴스 더 보기 아래 +10 → +15 — 푸터와 사이 */
+/* 뉴스 더 보기 = 외곽선 있는 버튼(기본 .fold-btn), 버튼 위 구분선 없음 */
+.news-section .fold-btn { margin-top: 6px; margin-bottom: 15px; }   /* 뉴스 더 보기 아래 +15 — 푸터와 사이 */
 
 /* ==========================================================================
    6. footer
    ========================================================================== */
 
 .site-footer {
-  padding: 7px var(--gutter) 19px;   /* 위 36 → 18 → 7 · 아래 38 → 19 — 옛 아래 48 → 38 (11-10) */
+  padding: 7px var(--gutter) 19px;   /* 위 7 · 아래 19 */
   text-align: center;
   background: var(--bg);
 }
@@ -619,25 +618,25 @@ body[data-home-mkt="kr"] #news-list .news-sum { display: -webkit-box; -webkit-bo
   align-items: center;
   justify-content: center;
   text-align: center;   /* 제목은 가운데 · 그 오른쪽에 접기 버튼 */
-  margin: 0 0 9px;   /* 제목 아래 14 → 11 → 9 */
+  margin: 0 0 9px;   /* 제목 아래 9 */
   font-weight: 700;
-  font-size: 14px;   /* 17 (PC 16) → 14 어디서나 — 아래 설명 13 보다 한 단계 위 */
+  font-size: 14px;   /* 14 어디서나 — 아래 설명 13 보다 한 단계 위 */
   line-height: 20px;   /* 홀짝 14/20 */
-  color: #6B7280;   /* 회색 = 글자 세 톤 셋째 — 옛 var(--ink-2) */
+  color: #6B7280;   /* 회색 = 글자 세 톤 셋째 */
 }
 .footer-disclaimer {
   max-width: 880px;
   text-align: left;   /* 설명글만 좌측 정렬 — 제목 · 저작권 줄은 가운데 */
-  margin: 0 auto 11px;   /* 저작권 줄 위 16 → 11 */
+  margin: 0 auto 11px;   /* 저작권 줄 위 11 */
   font-size: 13px;
   line-height: 1.8;
   color: var(--gray-350);
 }
-.footer-lead { display: block; margin: 0; }   /*: 펼침 버튼 · 접힌 글 없앰 → 한 문단 */
+.footer-lead { display: block; margin: 0; }   /* 한 문단 */
 /* 상세 화면(글 · 고정 페이지) = 작은 푸터 — 제목 `Newfact` · 저작권 줄 없이 문단 + 개인정보처리방침. 홈 · 목록 = 제목 + 문단 + 개인정보처리방침 + 저작권 */
 /* 푸터 제목 = Newfact 로고(헤더 로고 그대로) */
-.footer-logo { display: block; width: 84px; height: 19px; }   /* 20 → 19 · 510:116 → 가로 84 */
-.footer-logo path { fill: #A1A7B3; }   /* 색 빼고 연한 회색 하나 — 빨강 · 검정 → 회색, #9CA3AF 에서 5% 더 연하게 */
+.footer-logo { display: block; width: 84px; height: 19px; }   /* 높이 19 · 510:116 → 가로 84 */
+.footer-logo path { fill: #A1A7B3; }   /* 연한 회색 하나 */
 .footer-logo path[fill='white'] { fill: var(--bg); }   /* e · a 속 구멍 = 푸터 바탕색 */
 .footer-title { display: none; }
 .footer-lead .fl-short { display: none; }   /* 상세 화면 = 핵심 한 문장(권유 안 함 · 판단과 책임)만, 긴 문단(자료 · AI · 로고)은 홈에 */
@@ -657,13 +656,13 @@ body.no-dashboard .footer-disclaimer, body.item-view .footer-disclaimer { margin
 /* 푸터 링크 줄 — 개인정보처리방침 하나.
    13/19 회색, 개인정보처리방침만 굵게 · 검정(개인정보위 작성지침: 다른 고지와 구분). 누르는 칸 높이 31. 홈 · 목록 = 저작권 줄 위, 상세 = 면책 줄 아래 */
 /* 저작권(왼쪽) · 개인정보처리방침(오른쪽) 한 줄. 상세 화면은 저작권 줄을 숨겨 개인정보처리방침만 오른쪽 */
-.footer-row { display: flex; flex-direction: column; align-items: center; gap: 2px; max-width: 880px; margin: 0 auto; text-align: center; }   /* 12-01: 링크 줄(소개 · 이용약관 · 개인정보처리방침 · 문의) 가운데 → 그 아래 저작권 가운데 */
+.footer-row { display: flex; flex-direction: column; align-items: center; gap: 2px; max-width: 880px; margin: 0 auto; text-align: center; }   /* 링크 줄(소개 · 이용약관 · 개인정보처리방침 · 문의) 가운데 → 그 아래 저작권 가운데 */
 .footer-links { flex: none; margin: -6px 0 0; font-size: 13px; line-height: 19px; color: #CBD5E1; white-space: nowrap; }
 .footer-links i { font-style: normal; color: #CBD5E1; }   /* 링크 사이 가운뎃점 — 전체 메뉴 맨 아래 줄과 같은 꼴 */   /* 개인정보처리방침은 줄바꿈 없이 — 좁으면 왼쪽 저작권이 먼저 줄어든다 */
 .footer-row .footer-copy { min-width: 0; }
 .footer-links a { display: inline-block; padding: 6px 6px; color: #6B7280; text-decoration: none; -webkit-tap-highlight-color: transparent; }
 .footer-links a:active { opacity: .55; }
-.footer-links a.fl-privacy { color: #6B7280; font-weight: 400; }   /* 굵게 · 검정 → 보통 · 회색. 저작권(#9CA3AF)보다 한 단계 진하게 */
+.footer-links a.fl-privacy { color: #6B7280; font-weight: 400; }   /* 보통 · 회색. 저작권(#9CA3AF)보다 한 단계 진하게 */
 body.no-dashboard .footer-row, body.item-view .footer-row { display: none; }   /* 상세 화면 = 저작권 · 개인정보처리방침 줄 없이 한 문단만 */
 
 /* ==========================================================================
@@ -674,9 +673,9 @@ body.no-dashboard .footer-row, body.item-view .footer-row { display: none; }   /
 .home-cards {
   display: flex;
   flex-direction: column;
-  gap: var(--card-gap);   /* 카드 사이 = 화면 좌우 여백. 옛 20 */
+  gap: var(--card-gap);   /* 카드 사이 = 화면 좌우 여백 */
   margin-top: -36px;   /* main-content 위 여백까지 회색으로 — 헤더 바로 아래부터 */
-  padding: var(--card-gap) 0 20px;   /* 맨 위 카드 위 = 카드 사이 · 맨 아래 카드(주식 공부 배너) 아래 40 → 20 */
+  padding: var(--card-gap) 0 20px;   /* 맨 위 카드 위 = 카드 사이 · 맨 아래 카드(주식 공부 배너) 아래 20 */
   background: #F3F4F6;
   box-shadow: 0 0 0 100vmax #F3F4F6;   /* 화면 전체 폭으로 — 가로 스크롤 없이 */
   clip-path: inset(0 -100vmax);
@@ -690,7 +689,7 @@ body.no-dashboard .footer-row, body.item-view .footer-row { display: none; }   /
 .eb-viewport { overflow: hidden; touch-action: pan-y; }   /* 옆으로 미는 손짓은 JS 가 받는다 */
 .eb-track { display: flex; transition: transform .45s ease; }
 .eb-track.is-drag { transition: none; }
-.eb-slide { flex: 0 0 100%; min-width: 0; display: flex; align-items: center; gap: 14px; padding: 28px 8px 36px;   /* 높이 102 → 122 */ color: inherit; text-decoration: none; }
+.eb-slide { flex: 0 0 100%; min-width: 0; display: flex; align-items: center; gap: 14px; padding: 28px 8px 36px;   /* 높이 122 */ color: inherit; text-decoration: none; }
 .eb-slide .stock-avatar { flex: none; width: 44px; height: 44px; font-size: 16px; }
 /* 짙은 바탕에서는 로고 뒤 밝은 원이 가장자리로 새어 나와 테두리가 깨져 보인다 — 로고가 뜨면 뒤 원을 지운다 */
 .eb-slide .stock-avatar.has-logo { background: transparent !important; }
@@ -708,7 +707,7 @@ body.no-dashboard .footer-row, body.item-view .footer-row { display: none; }   /
 .eb-dots[hidden] { display: none; }
 .eb-dot { height: 12px; padding: 0 2px; border: 0; background: none; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; }
 .eb-dot::before { content: ''; width: 5px; height: 5px; border-radius: 50%; background: rgba(255, 255, 255, .35); transition: background .25s; }   /* 점 5×5 */
-.eb-dot[aria-selected="true"]::before { background: #fff; }   /* 바탕색이 바뀌므로 파랑 대신 흰색 */
+.eb-dot[aria-selected="true"]::before { background: #fff; }   /* 바탕이 색이라 글자는 흰색 */
 /* 일정이 없을 때 = 주식 공부 배너 — 그림 1110 × 291(폰 칸 370 × 97 의 3배), 그림 바탕 #48427F 를 띠 바탕으로 이어 붙인다.
    그림 높이 = 칸 높이(폰 97 · 태블릿 122 · PC 115), 넓은 화면은 양옆 바탕색. PC 는 재설계 전 임시.
    그림 글자 왼쪽 끝 = 아래 카드 제목 아이콘(.report-icon) 왼쪽 끝 — 카드 안쪽 27 − 그림 속 글자 여백 1 = 26 오른쪽으로, 오른쪽 26 은 잘림(장식 원만) */
@@ -716,7 +715,7 @@ body.no-dashboard .footer-row, body.item-view .footer-row { display: none; }   /
 .eb-study img { display: block; flex: none; width: 100%; margin-left: 26px; height: auto; max-width: 465px; aspect-ratio: 1110 / 291; border-radius: 0; }
 @media (min-width: 901px) { .eb-study img { max-width: 438px; } }   /* PC 칸 높이 115 */
 @media (max-width: 680px) {
-  .eb-slide { gap: 10px; padding: 20px 4px 28px; }   /* 높이 81 → 97 */
+  .eb-slide { gap: 10px; padding: 20px 4px 28px; }   /* 높이 97 */
   .eb-slide .stock-avatar { width: 36px; height: 36px; font-size: 14px; }
   .eb-name { font-size: 17px; line-height: 24px; }
   .eb-dday { font-size: 12px; line-height: 19px; padding: 0 6px; }
@@ -735,7 +734,7 @@ body.no-dashboard .footer-row, body.item-view .footer-row { display: none; }   /
   background: var(--surface);
   border: 1px solid #f3f4f6;
   border-radius: 12px;
-  box-shadow: 0 10px 22.5px -5px rgba(0, 0, 0, .029), 0 8px 9px -6px rgba(0, 0, 0, .029);   /* 그림자 20% 옅게 (.04 → .032) → 퍼짐 · 진하기 각 10% 더 (25 → 22.5 · 10 → 9, .032 → .029) */
+  box-shadow: 0 10px 22.5px -5px rgba(0, 0, 0, .029), 0 8px 9px -6px rgba(0, 0, 0, .029);   /* 그림자 퍼짐 22.5 · 9, 진하기 .029 */
 }
 /* 카드 머리 — 제목 줄 + 구분선.
    카드 안 구분선은 모두 엔비디아 카드 '가격' 아래 선과 같은 폭 — 카드 안쪽에서 좌우 16 더 들어간다 */
@@ -748,18 +747,18 @@ body.no-dashboard .footer-row, body.item-view .footer-row { display: none; }   /
 }
 #us-report-col > .report-title, #kr-report-col > .report-title { border-bottom: 0; padding-bottom: 0; }   /* 미국 · 한국 증시 카드 = 제목 아래 구분선 없이 바로 그래프, 구분선 자리(아래 13)만큼 그래프를 올림 */
 /* Newfact 기사 배지 — 한국 `오늘의 Newfact` 목록에서 상세 글이 있는 줄의 제목 앞. 흰 둥근 네모 22 · 회색 테두리 · 로고 마크(빨강 · 검정 사선) 14x13.
-   제목 첫 줄 가운데: 위 = (행간 − 22) ÷ 2 — PC 행간 31 → 4 · 폰 32 → 5 (정수 px) */
+   제목 첫 줄 가운데: 위 = (행간 − 22) ÷ 2 (정수 px) */
 .nf-badge { flex: none; display: inline-flex; align-items: center; justify-content: center; box-sizing: border-box; width: 22px; height: 22px; border-radius: 6px; background: #fff; border: 1px solid #CBD5E1; margin: 4px 6px 0 0; }
 .nf-badge svg { display: block; width: 14px; height: 13px; }
 /* 배지 줄 = 배지 칸 + 글 칸 — 두 번째 줄도 배지 오른쪽에서 시작 */
 .news-item a.nf-post { display: flex; align-items: flex-start; }
-/* 한국 홈 `오늘의 Newfact` 제목 행간 5% 줄임 — PC 31 → 29 · 폰 32 → 30(폰 구획). 배지 위 = (행간 − 22) ÷ 2 → 폰 4 · PC 3.5 → 4 */
+/* 한국 홈 `오늘의 Newfact` 제목 행간 — PC 29 · 폰 30(폰 구획). 배지 위 = (행간 − 22) ÷ 2 → 폰 4 · PC 4 */
 body[data-home-mkt="kr"] #news-list .news-item a { line-height: 29px; }
 .home-cards .rank-card { margin: 0 16px; }
 .home-cards .rank-card .tabs { padding-left: 0; padding-right: 0; }
 .home-cards .rank-table th:first-child, .home-cards .rank-table td:first-child { padding-left: 0; }
 .home-cards .rank-table th:last-child, .home-cards .rank-table td:last-child { padding-right: 0; }
-.home-cards .theme-list { margin: 0; }   /* 시장 흐름 줄도 탭 · 표와 같은 왼쪽 기준선 — 옛 좌우 16 */
+.home-cards .theme-list { margin: 0; }   /* 시장 흐름 줄도 탭 · 표와 같은 왼쪽 기준선 */
 .home-cards .seg-row:not(.mkt-tabs) { padding-left: 0; padding-right: 0; }   /* 테마 종목 묶음 알약도 같은 기준선 */
 /* 테마 종목 묶음 탭 = 하나로 이은 둥근 박스, 메뉴 사이는 세로 구분선만. 선택: 글자 굵은 검정 + 진한 외곽선 */
 /* 가로로 밀면 박스(테두리 · 둥근 모서리)째 움직이게 — 테두리를 스크롤 상자가 아니라 버튼들이 나눠 가진다 */
@@ -769,12 +768,12 @@ body[data-home-mkt="kr"] #news-list .news-item a { line-height: 29px; }
 .home-cards #watch-tabs .seg:first-child, .home-cards #sector-tabs .seg:first-child { border-radius: 7px 0 0 7px; }   /* 모서리는 바깥 네 귀퉁이만 둥글고 안쪽은 직선 */
 .home-cards #watch-tabs .seg:last-child, .home-cards #sector-tabs .seg:last-child { border-radius: 0 7px 7px 0; }
 .home-cards #watch-tabs .seg:only-child, .home-cards #sector-tabs .seg:only-child { border-radius: 7px; }
-.home-cards #watch-tabs .seg[aria-selected="true"], .home-cards #sector-tabs .seg[aria-selected="true"] { background: #fff; color: #111; font-weight: 700; box-shadow: inset 0 0 0 1px #111; }   /* 선택 외곽선 2 → 1px, 높이 −4 (패딩 8 → 6) */
+.home-cards #watch-tabs .seg[aria-selected="true"], .home-cards #sector-tabs .seg[aria-selected="true"] { background: #fff; color: #111; font-weight: 700; box-shadow: inset 0 0 0 1px #111; }   /* 선택 외곽선 1px, 패딩 6 */
 .home-cards .report-card-date { margin-right: 0; }
 /* 안쪽 카드는 테두리 · 모서리를 겉 카드에 맡긴다 */
 .home-cards .rank-card { border: 0; border-radius: 0; background: transparent; }
 .home-cards .rank-card .fold-btn { border-radius: 0; padding-top: 13px; }   /* 더 보기 위 +5 */
-.home-cards .briefing, .home-cards .briefing-body, .home-cards .briefing-main { gap: var(--card-gap); }   /* 리포트 카드 묶음 안쪽도 카드 사이 = 좌우 여백. 옛 20 */
+.home-cards .briefing, .home-cards .briefing-body, .home-cards .briefing-main { gap: var(--card-gap); }   /* 리포트 카드 묶음 안쪽도 카드 사이 = 좌우 여백 */
 /* 미국 증시 리포트 카드 내용은 글머리표 없이 */
 #report-card .report-columns li, #kr-report-card .report-columns li { gap: 0; }
 #report-card .report-columns li::before, #kr-report-card .report-columns li::before { content: none; }   /* 한국 증시 카드도 같게 */
@@ -805,7 +804,7 @@ body[data-home-mkt="kr"] #news-list .news-item a { line-height: 29px; }
 @media (max-width: 900px) {
   .home-cards .rank-card .rank-table { min-width: 0; }
   .home-cards .rank-card thead, .home-cards .rank-card td.col-sector, .home-cards .rank-card td.col-vol, .home-cards .rank-card td.col-turn { display: none; }
-  .home-cards .rank-card td.col-name + td { padding-right: 0; }   /* 숨긴 칸 대신 가격 칸이 오른쪽 끝 */
+  .home-cards .rank-card td.col-name + td { padding-right: 0; }   /* 숨긴 칸 자리에 가격 칸이 오른쪽 끝 */
 }
 .picks-section .tabs { align-items: flex-end; }
 .picks-day { padding: 8px 16px 0; font-family: var(--num); font-size: 14px; line-height: 20px; color: var(--gray-400); text-align: right; }   /* 기준일 — 탭 아래 오른쪽 한 줄 (탭 줄에 두면 폰에서 잘린다) */
@@ -816,8 +815,8 @@ body[data-home-mkt="kr"] #news-list .news-item a { line-height: 29px; }
   .picks-section .rank-table th, .picks-section .rank-table td { white-space: normal; }
   .picks-section .cell-price small { display: block; margin-left: 0; }
   .picks-section .cell-price { display: inline-flex; flex-direction: column-reverse; align-items: flex-end; }   /* 두 줄 = 증감 위 · 가격 아래 */
-}   /* 3칸 표는 폰 폭에 맞춘다 — 시총 TOP 10 의 min-width 760 을 물려받으면 종가 · 업종 칸이 오른쪽으로 밀려 안 보였다 */
-/* 종목명은 늘 한 줄, 업종 글자도 한 줄 — 업종 · 종가 칸 좌우 여백 8 → 4, 업종 글자 13px로 자리를 만든다. 폭 374px 이하 폰에서만 업종이 공백 자리에서 두 줄 */
+}   /* 3칸 표는 폰 폭에 맞춘다 — 시총 TOP 10 의 min-width 760 을 물려받으면 종가 · 업종 칸이 오른쪽으로 밀려 안 보인다 */
+/* 종목명은 늘 한 줄, 업종 글자도 한 줄 — 업종 · 종가 칸 좌우 여백 4, 업종 글자 13px. 폭 374px 이하 폰에서만 업종이 공백 자리에서 두 줄 */
 .picks-section .stock-name { white-space: nowrap; }
 .picks-section #sector-top-body td.col-sector { white-space: nowrap; padding-left: 4px; padding-right: 4px; }
 .picks-section #sector-top-body .cell-sector { font-size: 13px; }
@@ -832,7 +831,7 @@ body[data-home-mkt="kr"] #news-list .news-item a { line-height: 29px; }
 .mkt-tabs .seg { padding: 4px 12px; border: 0; border-radius: 6px; background: none; font-size: 14px; line-height: 20px; font-weight: 400; color: #6B7280; }
 .mkt-tabs .seg[aria-selected="true"] { background: #fff; border: 0; color: #111; font-weight: 700; box-shadow: 0 1px 3px rgba(0,0,0,.12); }
 .home-cards .section-head .mkt-tabs { margin: 0 0 0 auto; }
-/* 종목 정렬 텍스트 버튼 — 시장 흐름 탭 오른쪽 끝, 글자 앞 삼각형(글자 크기의 70%). 처음엔 탭 글자와 같은 회색(비활성), 누르면 상승 빨강 · 하락 파랑 */
+/* 종목 정렬 텍스트 버튼 — 시장 흐름 탭 오른쪽 끝, 글자 앞 삼각형(글자 크기의 70%). 고르기 전엔 탭 글자와 같은 회색(비활성), 누르면 상승 빨강 · 하락 파랑 */
 .sort-toggle { display: flex; flex-direction: column; align-items: center; margin-left: auto; padding: 9px 0 0; border: 0; background: none; font: inherit; font-size: 14px; line-height: 20px;   /* 글자 크기 = 묶음 탭(데이터 센터 · 반도체) 14px */ color: var(--gray-400); white-space: nowrap; cursor: pointer; flex: none; }
 .sort-toggle[hidden] { display: none; }
 .sort-toggle::after { content: ''; display: block; height: 2px; margin-top: 10px; background: transparent; }   /* 탭과 같은 높이 자리 */
@@ -920,9 +919,9 @@ a.theme-row:hover .theme-name { text-decoration: underline; }
   .navbar { gap: 6px; }
   .nav-right { gap: 4px; }
   .logo { gap: 6px; }
-  .logo-mark { width: 28px; height: 26px; }   /* 28 → 25.2 → 27 → 28 */
-  .logo-full { width: 114px; height: 26px; }   /* 폰 = 옛 마크 높이 26 그대로 (510:116 → 114, 옛 505 → 113) */
-  .logo-word { font-size: 18px; line-height: 26px; letter-spacing: -0.3px; }   /* 19 → 15.2 → 17 → 18 */
+  .logo-mark { width: 28px; height: 26px; }
+  .logo-full { width: 114px; height: 26px; }   /* 폰 = 로고 높이 26 (510:116 → 가로 114) */
+  .logo-word { font-size: 18px; line-height: 26px; letter-spacing: -0.3px; }
   .menu-quick .nav-item { padding: 6px 5px; font-size: 15px; letter-spacing: -0.3px; }
 }
 
@@ -934,8 +933,8 @@ a.theme-row:hover .theme-name { text-decoration: underline; }
   body:not(.item-view) .main-content { padding-left: 10px; padding-right: 10px; }
   :root { --card-gap: 10px; }   /* 폰 홈 카드 사이 = 좌우 10 */
   .tabs { overflow-x: auto; }
-  .tab { padding: 8px 13px 0; }   /* 폰 탭 사이 24 → 26 (+10%) */
-  /* 폰 제목은 모두 2px 작게 — 홈 · 목록 구획 제목 22 → 20, 홈 리포트 카드 제목 21 → 19 */
+  .tab { padding: 8px 13px 0; }   /* 폰 탭 사이 26 */
+  /* 폰 제목은 모두 2px 작게 — 홈 · 목록 구획 제목 20, 홈 리포트 카드 제목 19 */
   .section-title { font-size: 20px; line-height: 26px; }
   .report-title { font-size: 20px; line-height: 26px; }
 }
@@ -968,7 +967,7 @@ a.theme-row:hover .theme-name { text-decoration: underline; }
 .a2hs-step svg { width: 18px; height: 18px; margin: 0 2px; vertical-align: -3px; }
 
 /* ================================================================ 터치
-   "터치하는 영역이 너무 작다 — 종목은 한 행, 독립 링크 카드는 카드 전체" · "눌렀는지 모르겠다 — 터치 효과, 느리면 로딩 표시".
+   누르는 영역 = 종목은 한 행, 독립 링크 카드는 카드 전체. 누르면 터치 효과, 느리면 로딩 표시.
    행 · 카드 전체 이동은 아래 스크립트(터치 장치)가 한다. 여기는 모양만. 가이드라인 10-9 */
 .rank-table tbody tr, .post-card, .news-item:not(.load-status), [data-row-link] { cursor: pointer; -webkit-tap-highlight-color: transparent; }
 a, button, summary, .tab { -webkit-tap-highlight-color: transparent; }
@@ -1040,12 +1039,12 @@ a[data-stock]:active, a[data-stock].is-pressed { background-color: #EDE9FE !impo
     <nav class="menu-items" id="primary-menu" aria-label="주 메뉴">
       <a class="nav-item" href="/" aria-current="page">홈</a>
       <a class="nav-item" href="/search/label/데일리%20브리핑">미국 증시</a>
-      <a class="nav-item" href="/p/forecast-list.html">증시 전망</a>   <!-- (홈 수정 H34) — 전망 목록 고정 페이지 -->
+      <a class="nav-item" href="/p/forecast-list.html">증시 전망</a>   <!-- 전망 목록 고정 페이지 -->
     </nav>
   </div>
 
   <div class="nav-right">
-    <!-- 검색 · 알림 버튼 삭제 — 헤더 오른쪽은 메뉴 버튼만 -->
+    <!-- 헤더 오른쪽은 메뉴 버튼만 -->
 
     <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="primary-menu">
       <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
@@ -1082,7 +1081,7 @@ a[data-stock]:active, a[data-stock].is-pressed { background-color: #EDE9FE !impo
         <div class="report-col" id="us-report-col">
         <h3 class="report-title"><span class="report-icon" style="background:#E53E3E;" aria-hidden="true"><svg viewBox="0 0 16 16" fill="currentColor"><rect x="2" y="9" width="3" height="5" rx=".5"/><rect x="6.5" y="5" width="3" height="9" rx=".5"/><rect x="11" y="2" width="3" height="12" rx=".5"/></svg></span>미국 증시<span class="report-card-date" data-date="report-card"></span></h3>
         <a class="report-card" id="report-card" href="#">
-          <!-- 리포트 본문 맨 위 S&P 500 그래프를 그대로 복제해 카드 안에. 그래프를 눌러도 카드 전체처럼 글로 간다 — 확대 팝업 없앰 -->
+          <!-- 리포트 본문 맨 위 S&P 500 그래프를 그대로 복제해 카드 안에. 그래프를 눌러도 카드 전체처럼 글로 간다(확대 팝업 없음) -->
           <img class="report-chart" data-hook="report-chart" alt="" hidden="hidden"/>
           <div class="report-block" data-hook="summary">
             <!-- 첫 구획 라벨은 두지 않는다 -->
@@ -1106,9 +1105,9 @@ a[data-stock]:active, a[data-stock].is-pressed { background-color: #EDE9FE !impo
         </a>
         </div>
 
-        <!-- 옛 `Newfact 주요 기사` 홈 카드 = 지움 — 글은 한국 `오늘의 Newfact` 목록 줄로(제목 앞 Newfact 네모 배지 · 누르면 상세 글) -->
+        <!-- Newfact 글은 한국 `오늘의 Newfact` 목록 줄로(제목 앞 Newfact 네모 배지 · 누르면 상세 글) -->
 
-              <!-- 엔비디아 리포트 카드는 삭제. 2026-11-01 부터 엔비디아도 종목 고정 페이지(nvidia-nvda-stock) -->
+              <!-- 엔비디아는 종목 고정 페이지(nvidia-nvda-stock) -->
 
         <div class="report-col" id="issue-col" hidden="hidden">
           <div class="ib" role="region" aria-roledescription="carousel" aria-label="Hot Issue">
@@ -1154,13 +1153,11 @@ a[data-stock]:active, a[data-stock].is-pressed { background-color: #EDE9FE !impo
         </a>
         </div>
 
-        <!-- 미디어 데일리 카드는 뺐다: 방송 이슈는 종목 페이지 · 미국 데일리 · 한국 증시 리포트로 전부 나뉘고 글도 더 내지 않는다. 카드 다섯 = 미국 · 한국 · 트럼프 · 인물 · 주목할 종목(11-04 H28) -->
       </div>
 
     </div>
   </section>
 
-  <!-- 주요 지수 · 섹터 현황 카드는 삭제 — 미국 증시 리포트에 나온다 -->
 
   <!-- ====================================================================
        4. 테마 · 관심 종목 · 섹터 종목 — 카드 하나에 탭 셋, 카드 제목 없음
@@ -1168,7 +1165,7 @@ a[data-stock]:active, a[data-stock].is-pressed { background-color: #EDE9FE !impo
        줄 전체가 그 테마 · 종목 페이지 링크. 페이지가 아직 없는 종목(하루 10개씩 만드는 중)은 목록 페이지로.
        ==================================================================== -->
   <section class="rankings picks-section" aria-labelledby="picks-title">
-    <!-- 묶음 제목 + 나침반 아이콘 · 미국 · 한국 탭. 탭 이름도 같은 날: 테마 → 시장 흐름 · 관심 종목 → 테마 종목 · 섹터 종목 → 섹터 대표주 -->
+    <!-- 묶음 제목 + 나침반 아이콘 · 미국 · 한국 탭 -->
     <div class="section-head">
       <h2 class="section-title" id="picks-title">
         <span class="report-icon" style="background:#0E7490;" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="8" r="6"/><path d="M10.6 5.4 9.2 9.2 5.4 10.6 6.8 6.8z" fill="currentColor" stroke="none"/></svg></span>시장 흐름과 종목
@@ -1177,9 +1174,9 @@ a[data-stock]:active, a[data-stock].is-pressed { background-color: #EDE9FE !impo
     </div>
     <div class="card rank-card">
       <div class="tabs" role="tablist" id="picks-tabs">
-        <!-- 탭 순서 테마 종목 · 섹터 대표주 · 시장 흐름. 옛: 시장 흐름이 첫 탭 -->
+        <!-- 탭 순서 테마 종목 · 섹터 대표주 · 시장 흐름 -->
         <button class="tab" role="tab" aria-selected="true"  data-pick="watch">테마 종목</button>
-        <button class="tab" role="tab" aria-selected="false" data-pick="sector">업종 종목</button>   <!-- 옛 섹터 대표주 — 업종 탭 + 그 업종 우리 종목 전부 -->
+        <button class="tab" role="tab" aria-selected="false" data-pick="sector">업종 종목</button>   <!-- 섹터 대표주 — 업종 탭 + 그 업종 우리 종목 전부 -->
         <button class="tab" role="tab" aria-selected="false" data-pick="theme">시장 흐름</button>
         <!-- 정렬 버튼 하나 — 처음 ▲ 상승순(회색, 비활성), 누르면 빨강 상승순 → 다시 누르면 파랑 ▼ 하락순 → 다시 누르면 상승순. 테마 종목 · 섹터 대표주 탭에서만 보인다 -->
         <button type="button" class="sort-toggle" id="sort-toggle" data-state="" aria-label="정렬"><span class="sort-in"><svg class="sort-tri" viewBox="0 0 10 10" aria-hidden="true"><path d="M5 1.5 9.5 8.5H.5z"/></svg><span class="sort-txt">상승순</span></span></button>
@@ -1221,14 +1218,14 @@ a[data-stock]:active, a[data-stock].is-pressed { background-color: #EDE9FE !impo
   </section>
 
   <!-- ====================================================================
-       3. 시총 TOP 10  (data.json 연동) — 옛 이름 실시간 랭킹
+       3. 시총 TOP 10  (data.json 연동)
        ==================================================================== -->
   <section class="rankings" aria-labelledby="rankings-title">
     <div class="section-head">
       <h2 class="section-title" id="rankings-title">
         <span class="report-icon" style="background:#6D28D9;" aria-hidden="true"><svg viewBox="0 0 16 16" fill="currentColor"><rect x="2" y="8" width="3" height="6" rx=".5"/><rect x="6.5" y="3" width="3" height="11" rx=".5"/><rect x="11" y="10" width="3" height="4" rx=".5"/></svg></span>시총 TOP 10
       </h2>
-      <!-- 오른쪽 "10.21 종가 기준" 표시는 뺐다. 그 자리에 미국 · 한국 탭 -->
+      <!-- 제목 오른쪽 = 미국 · 한국 탭 -->
       <div class="head-right"><span class="day-note" data-day-note="rank"></span><span class="live-note" data-live-note="rank" hidden="hidden"></span><label class="live-switch" data-live-switch="rank" hidden="hidden" title="한국 종목 가격 · 등락률 · 거래량을 장중 지연 시세로"><input type="checkbox"/><span class="live-knob" aria-hidden="true"></span><span class="t">장중 가격</span></label><div class="seg-row mkt-tabs" role="tablist" aria-label="시장 고르기" data-mkt-for="rank"><button type="button" class="seg" role="tab" aria-selected="true" data-mkt="us">미국</button><button type="button" class="seg" role="tab" aria-selected="false" data-mkt="kr">한국</button></div></div>
     </div>
 
@@ -1244,7 +1241,7 @@ a[data-stock]:active, a[data-stock].is-pressed { background-color: #EDE9FE !impo
       <table class="rank-table">
         <thead>
           <tr>
-            <th class="col-name">종목명</th>   <!-- 순위 구분명 삭제 · 종목명이 구분 영역 맨 왼쪽 -->
+            <th class="col-name">종목명</th>   <!-- 종목명이 구분 영역 맨 왼쪽 -->
             <th id="rank-th-price">종가 · 전일 대비</th>
             <th class="col-sector">업종</th>
             <th>거래량</th>
@@ -1291,15 +1288,11 @@ a[data-stock]:active, a[data-stock].is-pressed { background-color: #EDE9FE !impo
 </main>
 
 <footer class="site-footer">
-  <!-- 문구 수정 · 리포트 꼬리말의 출처 · 투자 권유 안내를 이 푸터 하나로 모은다 (Claude 문안).
-       "의사 결정 보조"는 투자 자문처럼 읽히고, "AI 모델의 가공적 연산"은 사실과 다르다(계산은 정해진 규칙). 2026-10-18 밤: AI 해설 문장(데일리 · 엔비디아 · 트럼프 서술)도 있어 "뉴스 분류와 해설 문장"으로 고침, 글마다의 꼬리말은 모두 뺐다(중복 안내 금지).
-       2026-10-24 Claude 정리: AI 쓰임을 실제대로(분류 · 번역 · 해설 · 표지 그림 · 댓글), "사실 기록" → "기록"(해설은 해석), 공급처 이름(Yahoo) 빼고 종류로, 데이터 지연 · 오류 문장 추가, 보장 문장 하나로, 개별 상담 없음(운영지침 5절) -->
-  <!--(홈 수정 H19): 접기 버튼을 제목 "ALPHASCOPE 미국 주식 데이터 리포트" 오른쪽으로 — 제목도 summary 안에 넣어 제목 · 첫 문장은 늘 보이고 JS 없이 접힌다.
-: 첫 문장만 보이고 화살표(더 보기)로 나머지를 연다. "면책 사항 :" 이름표는 뺐다(법적 의무 아님).
-       첫 줄에 "권유하지 않습니다"까지 둔다 — 투자 권유 아님은 접지 않는다(운영지침 5절). 접힌 글도 HTML 에 있어 검색엔진이 읽는다(details, JS 없음).
-은 첫 문장과 중복이라 뺌, AI 는 목록 대신 한 줄(AI 기본법 생성형 AI 고지), "늦거나 틀릴 수" → 참고용 한 문장. 문구 확정: "해설 문장 일부는 AI 가 씁니다." · "모든 정보는 참고용이며, 앞으로의 결과는 지난 기록과 다를 수 있습니다." -->
-  <!--: 펼침 버튼 · 접힌 글 없앰 → 한 문단(권유 안 함 · 판단과 책임을 한 문장으로), 제목 `Newfact`. 뺀 문장(지난 기록과 다를 수 있음 · 애널리스트 의견 · 개별 상담)은 소개 페이지에 있다.
-       소개 · 문의는 전체 메뉴로, 개인정보처리방침만 작게 남김(모든 화면에서 바로 보이게 — 개인정보보호법 30조 · 애드센스) -->
+  <!-- 리포트 꼬리말의 출처 · 투자 권유 안내를 이 푸터 하나로 모은다(글마다 꼬리말을 두지 않는다 — 중복 안내 금지).
+       투자 자문처럼 읽히는 말("의사 결정 보조")과 사실과 다른 말("AI 모델의 가공적 연산" — 계산은 정해진 규칙)은 쓰지 않는다.
+       AI 쓰임은 실제대로(분류 · 번역 · 해설 · 표지 그림 · 댓글), 공급처는 이름 대신 종류로, 개별 상담 없음(운영지침 5절) -->
+  <!-- 한 문단(권유 안 함 · 판단과 책임을 한 문장으로), 제목 `Newfact`. 지난 기록과 다를 수 있음 · 애널리스트 의견 · 개별 상담 문장은 소개 페이지에 있다.
+       소개 · 문의는 전체 메뉴로, 개인정보처리방침은 모든 화면에서 바로 보이게(개인정보보호법 30조 · 애드센스) -->
   <div class='footer-disclaimer'><div class='footer-title'><span class='footer-name'><svg class='footer-logo' viewBox='0 0 510 116' role='img' aria-label='Newfact'><title>Newfact</title><path d='M126 53.9424L66.4091 115.131H14.0898L76.0954 53.9424H126Z' fill='#DD0000'/> <path d='M66.228 0H115.534L51.9111 59.1757H0L66.228 0Z' fill='black'/><g transform='translate(5 0)'> <path d='M151.012 21.7601C151.012 21.7601 162.153 18.3535 169.298 28.067C179.821 42.3732 185.785 50.1492 196.016 64.6673C195.638 50.375 195.532 36.0771 195.696 21.7809L210.016 21.7601L210.004 66.0935C210.005 73.5849 210.219 82.0147 209.962 89.3999L209.588 89.5911H196.944C193.488 84.5453 189.292 79.1862 185.631 74.2212L165.039 46.1654C165.583 60.7354 165.458 75.0219 165.454 89.5862L151 89.5886L151.012 21.7601Z' fill='black'/> <path d='M325.899 38.8512C330.505 38.8141 335.111 38.8287 339.717 38.8947L336.017 51.7443C334.631 55.3061 333.009 61.8938 331.878 65.8313L324.93 89.585L310.76 89.5919C307.925 78.7753 304.517 67.748 301.715 56.9495C300.589 60.7604 299.626 64.9358 298.508 68.8249C296.573 75.5581 294.439 82.7785 292.852 89.5838L278.533 89.5874C277.299 84.8051 275.757 80.2845 274.385 75.5832L265.851 46.1993C265.515 45.0509 263.646 39.6768 263.849 38.8746C268.446 38.7886 273.271 38.8499 277.885 38.8421C278.71 41.8614 279.457 45.161 280.226 48.2279C282.224 56.1955 284.565 64.571 286.26 72.5841C287.648 68.3643 288.932 62.8758 290.084 58.5135C291.826 51.943 293.645 45.3933 295.541 38.8655C299.766 38.8145 303.992 38.8261 308.217 38.8999C309.401 42.0923 310.945 48.8042 311.88 52.3412L317.391 72.5468C318.057 68.7152 319.58 64.0169 320.51 60.1576C322.229 53.0213 323.955 45.9312 325.899 38.8512Z' fill='black'/> <path d='M237.517 37.8668C239.514 37.6377 242.66 37.6586 244.671 37.9914C260.146 40.5512 264.991 53.4441 262.995 67.6847H229.404C230.25 73.5623 232.972 77.9553 239.157 79.1933C246.62 80.6873 253.081 78.7702 259.24 74.7477L259.506 74.6716C259.809 75.1737 259.87 84.5345 259.897 85.9773C250.145 92.2875 233.831 92.6222 224.527 85.2478C213.475 76.4874 212.55 57.4641 220.949 46.6195C224.973 41.4236 231.098 38.5854 237.517 37.8668Z' fill='black'/> <path d='M237.584 48.1142C245.133 47.6973 248.312 51.213 248.883 58.5671L240.197 58.5713L228.49 58.5569C229.626 53.0715 231.609 49.235 237.584 48.1142Z' fill='white'/> <path d='M396.832 37.8711C397.91 37.8042 398.989 37.7651 400.067 37.7534C406.17 37.7218 412.649 39.1666 417.157 43.5345C423.335 49.5228 422.014 59.5886 422.012 67.4958L422.01 89.5916L410.078 89.5932L409.204 84.2531C402.223 91.9497 390.483 93.0655 382.379 86.4962L382.268 86.3877C377.167 81.31 376.206 72.4019 380.448 66.5342C386.526 58.1284 399.08 58.3305 408.376 58.3518C408.053 50.967 404.226 48.4647 397.089 48.6854C391.905 48.8457 387.73 50.6349 383.087 52.7283C382.673 49.2186 382.234 45.712 381.771 42.2086C386.47 39.8212 391.583 38.3491 396.832 37.8711Z' fill='black'/> <path d='M403.107 66.9374C404.67 66.834 406.719 66.8843 408.321 66.8807C408.34 69.7738 408.329 72.6669 408.287 75.5599C405.655 79.7325 402.006 80.7368 397.38 80.681C392.002 79.8278 389.706 74.7627 393.055 70.2042C395.009 67.5422 399.939 67.1112 403.107 66.9374Z' fill='white'/> <path d='M367.283 15.1324C370.017 14.77 374.294 15.2164 376.98 15.6917C375.527 19.044 373.047 23.2588 371.332 26.9459C371.025 26.9306 370.717 26.919 370.41 26.9105C363.182 26.726 363.822 33.7 363.832 38.8712C367.833 38.8212 371.89 38.8493 375.894 38.8438L375.898 49.4388L363.826 49.4349V89.0428L363.757 89.3808C363.037 89.7764 351.474 89.5902 349.787 89.5857L349.793 49.4408L342.762 49.4347L342.797 38.8552L349.785 38.8297C349.779 32.5107 349.638 26.4977 353.926 21.354C357.411 17.1746 362.086 15.6555 367.283 15.1324Z' fill='black'/> <path d='M490.654 25.7241L490.795 25.7546C491.058 26.1875 490.957 37.5293 490.957 38.8594L504.417 38.843L504.419 49.44C499.969 49.39 495.413 49.4353 490.957 49.4365C490.957 54.1743 490.464 71.9873 491.43 75.039C491.918 76.5874 492.873 78.0077 494.359 78.7441C497.436 80.2703 501.907 79.1589 505.001 78.1502C505.003 81.7624 504.916 85.4482 504.868 89.0657C503.308 89.6483 501.083 90.0886 499.447 90.3585C490.981 91.8373 479.801 89.7353 477.69 79.9603C476.727 75.5066 477.002 70.5556 477.006 66.005L476.994 49.4276L470.236 49.4181L470.317 44.307C477.006 37.846 483.726 31.5397 490.654 25.7241Z' fill='black'/> <path d='M450.737 37.8689C456.121 37.1016 462.635 38.6231 467.558 40.7086C465.56 44.0096 463.669 47.3737 461.886 50.7956C457.966 49.0053 453.814 48.4019 449.634 49.7743C438.622 53.3894 438.135 73.6553 448.425 78.2609C453.12 80.3626 459.107 79.2887 463.753 77.5557C464.644 80.0641 465.517 82.5788 466.371 85.0997L467.21 87.5039C458.407 92.5764 443.718 91.7186 435.772 85.1902C424.973 76.3171 424.297 57.7503 432.736 47.0996C437.237 41.4186 443.659 38.5391 450.737 37.8689Z' fill='black'/></g></svg></span></div><p class='footer-lead'><span class='fl-full'>공개된 시세 · 공시 · 경제 지표 · 뉴스를 정해진 규칙으로 정리한 기록이며, 해설 일부는 AI 가 씁니다. 자료는 늦거나 틀릴 수 있고, 댓글과 전망 시나리오는 쓴 회원의 의견입니다. 모든 정보는 참고용으로, 매수 · 매도를 권유하지 않으며 투자 판단과 책임은 투자자 본인에게 있습니다. 종목 로고는 각 회사의 상표입니다.</span><span class='fl-short'>매수 · 매도를 권유하지 않으며, 투자 판단과 책임은 투자자 본인에게 있습니다.</span></p></div>
   <div class='footer-row'><nav aria-label='사이트 안내' class='footer-links'><a href='/p/about.html'>소개</a><i>·</i><a href='/p/terms.html'>이용약관</a><i>·</i><a class='fl-privacy' href='/p/privacy.html'>개인정보처리방침</a><i>·</i><a href='/p/contact.html'>문의</a></nav><p class='footer-copy'>© 2026 <span class='brand-word'>Newfact</span>. All rights reserved.</p></div>
 </footer>
@@ -1310,7 +1303,7 @@ a[data-stock]:active, a[data-stock].is-pressed { background-color: #EDE9FE !impo
 
   var GH = 'https://cdn.jsdelivr.net/gh/red6keep-droid/alphascope@gh-pages/';
   var DATA_URL = GH + 'data.json';
-  /* 티커 로고 핫링크(financialmodelingprep)는 2026-10-21 뺐다 — 운영지침 4-6 (로고 금지 · 제3자 약관). 아바타는 머리글자 원 */
+  /* 티커 로고 핫링크는 쓰지 않는다 — 운영지침 4-6 (로고 금지 · 제3자 약관). 아바타는 머리글자 원 */
   var THEMES_URL = GH + 'themes.json';   /* 테마 카드 (experiments/theme-monitor/home_feed.py, 하루 1회) */
   var STOCKS_URL = GH + 'stocks.json';   /* 관심 종목 · 섹터 상위 종목 (experiments/stock-radar/home_feed.py, 하루 1회) */
   var NEWS_URL = GH + 'news.json';
@@ -1375,8 +1368,8 @@ a[data-stock]:active, a[data-stock].is-pressed { background-color: #EDE9FE !impo
     TSLA:   { name: '테슬라',           sector: '자동차 및 트럭 제조', color: '#C0392B' },
     'BRK-B':{ name: '버크셔 해서웨이',  sector: '보험',              color: '#5D6D7E' },
     AVGO:   { name: '브로드컴',         sector: '반도체',            color: '#B03A48' },
-    LLY:    { name: '일라이 릴리',      sector: '제약',              color: '#C8102E' },   /* 2026-10-18 시총 10위로 들어옴 */
-    JPM:    { name: 'JP모간 체이스',    sector: '은행',              color: '#7A5EA8' }   /* 옛 data.json 용 */
+    LLY:    { name: '일라이 릴리',      sector: '제약',              color: '#C8102E' },
+    JPM:    { name: 'JP모간 체이스',    sector: '은행',              color: '#7A5EA8' }   /* data.json 에 이 칸이 없을 때 */
   };
 
   /* 종목 상세 주소 — experiments/stock-radar/universe.py CANDIDATES 의 slug (한 번 정하면 바꾸지 않는 주소) */
@@ -1465,7 +1458,7 @@ a[data-stock]:active, a[data-stock].is-pressed { background-color: #EDE9FE !impo
      신호 · 의견 · 주목할 종목은 전날 종가 기준 그대로. 미국 종목은 종가만(한국 독자 기준, 새벽 장중 시세 불필요).
      `장중 차트` 버튼은 누를 때만 우리 15분봉(live_bars.json)을 그 줄 아래에 그린다 — TradingView 무료 위젯은 KRX 종목을 막아 쓰지 않는다. */
   var LIVE_URL = GH + 'live.json', LIVE_BARS_URL = GH + 'live_bars.json', LIVE_KEY = 'as_live_kr';
-  var LIVE_ENABLED = false;   /* 한국 장중 가격 · 장중 차트 끔. kr-live 수집도 멈춤. 켜려면 true + kr-live.yml 되살리기 */
+  var LIVE_ENABLED = false;   /* 한국 장중 가격 · 장중 차트 끔(kr-live 수집도 멈춤). 켜려면 true + kr-live.yml 다시 켜기 */
   var mktDay = { us: '', kr: '' };   /* 시장별 종가 날짜 — stocks.json · kr.json 의 day */
   function dayKo(day, part) { var p = String(day || '').split(/[-.]/); return p.length === 3 ? ('0' + Number(p[1])).slice(-2) + '.' + ('0' + Number(p[2])).slice(-2) + ' ' + (part || '기준') : ''; }   /* 날짜 표기 `11월 14일 아침` — 독자는 한국 시간 기준, 날짜 뒤 = 아침 · 오후 */
   function closeKo(day, mkt) { if (!day) return ''; if (mkt !== 'us') return dayKo(day, '오후'); var d = new Date(String(day).slice(0, 10) + 'T00:00:00Z'); if (isNaN(d)) return ''; d.setUTCDate(d.getUTCDate() + 1); return dayKo(d.toISOString().slice(0, 10), '아침'); }   /* 시장 종가일 → 한국 시간: 미국 장은 한국 다음 날 새벽에 끝남 = 다음 날 아침, 한국 = 그날 오후 */
@@ -1602,7 +1595,7 @@ a[data-stock]:active, a[data-stock].is-pressed { background-color: #EDE9FE !impo
   }
   function krPage(r) { return r.page && r.slug ? BLOG_HOME + 'p/' + r.slug + '.html' : ((krHome && krHome.list_url) || BLOG_HOME + 'p/stock-lists.html?m=kr#tab-%EC%8B%9C%EA%B0%80%EC%B4%9D%EC%95%A1'); }
   var activeSort = 'cap';   /* 시총 TOP 10 이라 기본은 시가총액 순 */
-  /* data.json 에 시총(mc)이 없던 때의 순서 — fetch_stocks.TICKERS 와 같은 2026-10-18 장 마감 순위 */
+  /* data.json 에 시총(mc)이 없을 때의 순서 — fetch_stocks.TICKERS 와 같은 순위 */
   var CAP_ORDER = ['NVDA', 'AAPL', 'GOOGL', 'MSFT', 'AMZN', 'META', 'AVGO', 'TSLA', 'BRK-B', 'LLY'];
   function capRank(x) { var i = CAP_ORDER.indexOf(x.s); return i < 0 ? 99 : i; }
 
@@ -1650,7 +1643,7 @@ a[data-stock]:active, a[data-stock].is-pressed { background-color: #EDE9FE !impo
       var label = el('span', 'stock-label');
       label.appendChild(el('span', 'stock-name', meta.name));
       var tail = activeSort === 'volume' ? '거래량 ' + Number(vOf(s) || 0).toLocaleString('en-US') + '주'
-        : activeSort === 'turnover' ? '거래대금 ' + (kr ? eokWon(turnover) : eok(turnover)) : meta.sector;   /* 거래상위 · 거래대금 탭은 그 값을 보조 줄에 — 폰에서 숨긴 칸 대신 */
+        : activeSort === 'turnover' ? '거래대금 ' + (kr ? eokWon(turnover) : eok(turnover)) : meta.sector;   /* 거래상위 · 거래대금 탭은 그 값을 보조 줄에 — 폰에서 숨긴 칸 자리 */
       label.appendChild(el('span', 'stock-ticker', stockSub(s.s, tail, kr)));
       cell.appendChild(av);
       cell.appendChild(label);
@@ -1721,8 +1714,8 @@ a[data-stock]:active, a[data-stock].is-pressed { background-color: #EDE9FE !impo
   /* ================================================= 일정 배너
      stocks.json · kr.json 의 events 를 합쳐 오늘(KST) 이후 가까운 6개 — 같은 날은 각 파일 순서(큰 시총 먼저)대로 미국 · 한국을 번갈아.
      4초마다 다음 장, 마우스를 올리거나 초점이 있으면 멈춘다. 점을 누르면 그 장으로. 누르면 그 종목 페이지 캘린더 탭(#tab-캘린더) */
-  var EVENT_COUNT = 6, EVENT_MS = 4000, CAL_TAB = '일정';   /* 캘린더 → 일정 */
-  var EVENT_BGS = ['#1E3A8A', '#4C1D95', '#065F46', '#155E75', '#312E81'];   /* 장마다 바탕색 — 파랑 · 보라 · 초록 · 청록 · 남보라. 검정에 가까운 남색(#111827)은 뺐다 — 검은 로고(삼성 등)가 묻힌다 */
+  var EVENT_COUNT = 6, EVENT_MS = 4000, CAL_TAB = '일정';
+  var EVENT_BGS = ['#1E3A8A', '#4C1D95', '#065F46', '#155E75', '#312E81'];   /* 장마다 바탕색 — 파랑 · 보라 · 초록 · 청록 · 남보라. 검정에 가까운 색은 쓰지 않는다(검은 로고가 묻힘) */
   var eventFeeds = { us: [], kr: [] };
   var ebIndex = 0, ebTimer = null;
   function kstToday() { return new Date(Date.now() + 9 * 3600 * 1000).toISOString().slice(0, 10); }
@@ -1795,7 +1788,7 @@ function newsStrip(box, track, dotBox) {
     if (pickEvents().length) return;   /* 그 사이 일정이 왔으면 일정이 먼저 */
     var since = Date.now() - 24 * 3600e3;
     var tOf = function (it) { var s = String(it.published || it.at || '').replace(' ', 'T'); return s ? Date.parse(/[Z+]/.test(s.slice(10)) ? s : s + 'Z') : 0; };   /* 두 파일 모두 UTC 시각 */
-    var all = ((mk === 'kr' && j.top) || j.items || []).filter(function (it) { return it.title_ko || it.title; });   /* 한국 = 방송 + 사실 기사 + Newfact 글을 이슈 점수 순으로 매긴 top, 없으면 옛 방송 줄 */
+    var all = ((mk === 'kr' && j.top) || j.items || []).filter(function (it) { return it.title_ko || it.title; });   /* 한국 = 방송 + 사실 기사 + Newfact 글을 이슈 점수 순으로 매긴 top, 없으면 방송 줄 */
     var items = all.filter(function (it) { var t = tOf(it); return !t || t >= since; });
     if (!items.length) {   /* 24시간 안 줄이 없으면(주말 · 휴일 · 늦은 수집) 가장 최근 날(한국 시간) 줄 — 칸을 비우지 않는다 */
       var kd = function (it) { var t = tOf(it); return t ? new Date(t + 9 * 36e5).toISOString().slice(0, 10) : ''; };
@@ -1948,7 +1941,7 @@ function newsStrip(box, track, dotBox) {
     if (!tr) return;
     var list = HOME_MKT === 'kr' ? '/p/forecast-list.html#tab-1' : '/p/forecast-list.html';   /* 한국 화면 = 목록 한국 탭 */
     if (!j) { ibRoll(tr, [ibNote(LOAD_FAILED, list)]); return; }
-    /* 미국 · 한국 화면이면 그 나라 전망만 — market 없는 옛 자료는 미국 */
+    /* 미국 · 한국 화면이면 그 나라 전망만 — market 이 없는 자료는 미국 */
     var rows = (j.open || []).filter(function (q) { return !HOME_MKT || (q.market || 'us') === HOME_MKT; });
     var col = document.getElementById('hypo-col');
     if (!rows.length) { if (col) col.hidden = true; return; }   /* 그 나라 전망이 없으면 카드 숨김 */
@@ -1958,7 +1951,7 @@ function newsStrip(box, track, dotBox) {
       var ln = q.lean > 0 ? 1 : (q.lean < 0 ? -1 : 0);
       return ibSlide(q.url || list, ibQ(q.title, lead), FC_ART[ln], '');
     }));
-    if (j.generated) cardGen('hypo-card', j.generated);   /* 한국 날짜 — generated 는 UTC 라 아침 실행이 하루 앞으로 보였다 */
+    if (j.generated) cardGen('hypo-card', j.generated);   /* 한국 날짜 — generated 는 UTC 라 그대로 쓰면 아침 실행이 하루 앞으로 보인다 */
   }
   fetch(GH + 'hypo.json?v=' + Date.now())
     .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
@@ -2160,7 +2153,7 @@ function newsStrip(box, track, dotBox) {
     var rows = g ? g.syms.map(function (s) { return F.stocks[s]; }).filter(Boolean) : [];
     if (!rows.length) { feedEmpty(body, 2, '데이터를 불러올 수 없습니다.'); return; }
     body.textContent = '';
-    rows.sort(pickCmp());   /* 기본 시총순, 상승순 · 하락순 버튼으로 오늘 등락 정렬 (옛: 많이 오른 순) */
+    rows.sort(pickCmp());   /* 기본 시총순, 상승순 · 하락순 버튼으로 오늘 등락 정렬 */
     rows.forEach(function (r, i) {
       var tr = el('tr');
       if (i >= PICK_SHOWN) { tr.className = 'rank-more'; tr.hidden = i >= PICK_SHOWN + watchOpen; }   /* 처음 3개, 나머지 더 보기 */
@@ -2246,7 +2239,7 @@ function newsStrip(box, track, dotBox) {
   })();
   function setPicksDay(day) {   /* 탭 줄 오른쪽 기준일 — stocks.json · themes.json 둘 다 같은 날(종가 기준). 먼저 온 쪽이 채운다 */
     var note = document.querySelector('[data-note="picks-day"]');
-    if (note && day && !note.textContent) { var p = day.split('-'); note.textContent = p[0] + '.' + Number(p[1]) + '.' + Number(p[2]) + ' 종가 기준'; }   /* 홈에서는 표시 자리를 뺐다 — note 가 없으면 아무것도 하지 않는다 */
+    if (note && day && !note.textContent) { var p = day.split('-'); note.textContent = p[0] + '.' + Number(p[1]) + '.' + Number(p[2]) + ' 종가 기준'; }   /* 홈에는 표시 자리가 없다 — note 가 없으면 아무것도 하지 않는다 */
   }
   fetch(STOCKS_URL + '?v=' + Date.now())
     .then(function (r) { return r.json(); })
@@ -2338,7 +2331,7 @@ function newsStrip(box, track, dotBox) {
     it.lines.forEach(function (ln, i) {
       var row = el('span'); row.style.cssText = 'display:flex;align-items:flex-start;gap:7px;margin:' + (i ? 21 : 14) + 'px 0 11px;padding-left:7px;';   /* 행간 28 · 첫 줄 위 14 · 줄 사이 21 · 들여쓰기 7 = 이슈 날짜 팝업 기준 */
       var dot = el('span'); dot.style.cssText = 'flex:none;width:3px;height:3px;margin-top:12px;border-radius:50%;background:#111;';
-      /* 발언자 = 내용 뒤 작은 회색 `- 이름`, 이름 없으면 `- 방송 의견` (P353, design_kit.speaker_split 과 같은 규칙) */
+      /* 발언자 = 내용 뒤 작은 회색 `- 이름`, 이름 없으면 `- 방송 의견` (design_kit.speaker_split 과 같은 규칙) */
       var m = /^\s*([^:：]{0,30}?)\s*(진행자 발언|기자 보도|발언|진행자|앵커|보도|발표)\s*[:：]\s*(.+)$/.exec(ln), who = '';   /* 접두 꼴 넓힘 */
       if (m) { ln = m[3]; who = /^(진행자|앵커|방송|패널|출연자|기자)?$/.test(m[1].trim()) ? (HOME_MKT === 'kr' ? '' : '방송 의견') : m[1].trim() + (m[2] === '기자 보도' ? ' 기자' : ''); }
       if (!who && it.bys && it.bys[i]) who = it.bys[i];   /* 사실 줄 출처(정부 발표 · 공시 · 말한 사람) = 발언자와 같은 꼴 */
@@ -2435,7 +2428,7 @@ function newsStrip(box, track, dotBox) {
   if (HOME_MKT) {   /* 미국 · 한국 목록 제목 = `오늘의 Newfact` — 브랜드는 로고 글꼴(.brand-word) */
     var nt = document.getElementById('news-title');
     if (nt && nt.lastChild && nt.lastChild.nodeType === 3) { var ic = nt.querySelector('.report-icon'); if (ic) nt.removeChild(ic);   /* 미국 · 한국 = 제목 앞 아이콘 없음 */
-    var tt = el('span', null, '오늘의 '); tt.appendChild(el('span', 'brand-word', 'Newfact')); nt.replaceChild(tt, nt.lastChild); }   /* 한 조각으로 — 제목 칸(flex)이 조각마다 세로 가운데를 따로 잡아 Newfact 가 내려가던 것 */
+    var tt = el('span', null, '오늘의 '); tt.appendChild(el('span', 'brand-word', 'Newfact')); nt.replaceChild(tt, nt.lastChild); }   /* 한 조각으로 — 제목 칸(flex)이 조각마다 세로 가운데를 따로 잡으면 Newfact 가 내려간다 */
   }
   var NEWS_SHOWN = 5, NEWS_STEP = 10;   /* 홈 주요 뉴스 5건 + 누를 때마다 10건씩 */
   /* 한국 홈 = 한국 증시 방송 이슈(kr-news.json) + 한국 기사 공용 저장소의 사건별 사실(kr-facts.json, 보도 2곳 이상) — 시각 순으로 섞음.
@@ -2443,9 +2436,9 @@ function newsStrip(box, track, dotBox) {
   (HOME_MKT === 'kr' ? Promise.all([
       fetch(GH + 'kr-news.json?v=' + Date.now()).then(function (r) { return r.json(); }).catch(function () { return { items: [] }; }),
       fetch(KR_FACTS_URL + '?v=' + Date.now()).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }),
-      /* Newfact 글(news-posts.json, publish_news.py) = 오늘(한국 시간) 공개 글만 — 옛 홈 카드 규칙 그대로, 10분 캐시 깨기 */
+      /* Newfact 글(news-posts.json, publish_news.py) = 오늘(한국 시간) 공개 글만, 10분 캐시 깨기 */
       fetch(GH + 'news-posts.json?v=' + Math.floor(Date.now() / 6e5)).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; })
-    ]).then(function (p) { var po = nfPostItems(p[2]), sl = {}; po.forEach(function (x) { if (x.slug) sl[x.slug] = 1; });   /* 같은 사건 = 글 줄만: 사실 줄의 post(수집기 facts.post = 그 사건으로 쓴 Newfact 글 slug)가 오늘 글과 맞으면 사실 줄을 뺌 — post 가 없거나 안 맞으면 둘 다(잘못 지우는 것보다 겹쳐 보이는 게 낫다). 종목 페이지 · 한국 리포트와 같은 규칙(2ceccc8d) */
+    ]).then(function (p) { var po = nfPostItems(p[2]), sl = {}; po.forEach(function (x) { if (x.slug) sl[x.slug] = 1; });   /* 같은 사건 = 글 줄만: 사실 줄의 post(수집기 facts.post = 그 사건으로 쓴 Newfact 글 slug)가 오늘 글과 맞으면 사실 줄을 뺌 — post 가 없거나 안 맞으면 둘 다(잘못 지우는 것보다 겹쳐 보이는 게 낫다). 종목 페이지 · 한국 리포트와 같은 규칙 */
       return { items: (p[0].items || []).concat(krFactItems(p[1]).filter(function (f) { return !(f.post && sl[f.post]); })).concat(po) }; })
     : fetch(NEWS_URL + '?v=' + Date.now()).then(function (r) { return r.json(); }))
     .then(function (json) {
@@ -2482,9 +2475,9 @@ function newsStrip(box, track, dotBox) {
         var media = it.kind === 'media';   /* 방송 줄 — 미디어 데일리 재료의 시장 이슈. 한국어 주제 + 유튜브라 번역 안내 없음 */
         if (media) a.setAttribute('data-trhelp', 'skip');
         /* 제목 아래 기사 소개 한 줄 — RSS 요약을 한국어로 옮긴 것. fetch_news.py 가 summary_ko 를 채운다.
-           명사형으로 끝낸다 "… 애널리스트가 선정" — 옛 "기사는 … 전한다" 문장은 다음 수집에서 바뀔 때까지 싣지 않는다 */
+           명사형으로 끝낸다 "… 애널리스트가 선정" — "기사는 … 전한다" 꼴 문장은 싣지 않는다 */
         if (it.summary_ko && (it.kind === 'fact' || HOME_MKT === 'kr' || !/^기사는|전한다\.?$|본다\.?$/.test(it.summary_ko))) card.appendChild(el('span', 'news-sum', it.summary_ko));
-        /* 선정 이유(why_ko)는 홈에 보이지 않는다. 옛: 제목 아래 14px 회색 */
+        /* 선정 이유(why_ko)는 홈에 보이지 않는다 */
         var labs = el('span', 'news-labels');   /* 라벨 줄: 분류 라벨 뒤에 출처 · 시각 */
         if (it.kind !== 'post') labs.appendChild(el('span', 'news-tag', media ? (it.tag || '시장') : (it.tag || newsCategory(it))));   /* Newfact 글 = 분야 라벨 없이(배지 · `Newfact 기사`) */   /* 한국 사실 줄 = 분야 이름(tag) */
         if (media && HOME_MKT !== 'kr') labs.appendChild(el('span', 'news-tag', '방송'));   /* 한국 = 방송 라벨 없음 */   /* 기사가 아니라 방송 내용(의견 포함) — 채널이 매체 자리 */
@@ -2519,15 +2512,13 @@ function newsStrip(box, track, dotBox) {
 
   /* ====================================================== 오늘의 데일리 리포트
 
-     블로거 피드에서 라벨별 최신 글 1건씩 받아 상단 카드 셋을 채운다 —
-     데일리 브리핑 → 데일리 리포트 카드(+ 급등주), 트럼프 트렌드 → 트럼프 SNS 트렌드 카드,
-     엔비디아 → 엔비디아 데일리 카드.
+     블로거 피드에서 라벨별 최신 글 1건씩 받아 홈 카드를 채운다.
      라벨로 거르지 않으면 다른 연재 글이 최신일 때 그 글을 읽는다.
 
      리포트 본문은 h2 로 구획이 나뉘어 있어 제목 글자로 구간을 찾는다. 카드는
      '불러오는 중' 으로 시작하고, 피드를 못 받거나 구간을 못 찾으면 '불러올 수 없습니다',
      피드는 왔는데 글이 없으면 '아직 발행된 … 없습니다' 로 바꾼다 — 예시 문구를 남기면
-     방문자가 오늘 내용으로 오해한다. 그러니 두 리포트 템플릿의 h2 를 바꾸면 CARDS 도 고친다. */
+     방문자가 오늘 내용으로 오해한다. 그러니 리포트 템플릿의 h2 를 바꾸면 CARDS 도 고친다. */
 
   /* 라벨별 최신 글 1건 */
   function feedUrl(label) {
@@ -2562,19 +2553,15 @@ function newsStrip(box, track, dotBox) {
 
      데일리 리포트 — experiments/daily-report/templates/report.html 의 h2:
        시장 요약 = 한 줄 결론 + 지수 해설, 핵심 인사이트 = 종합 판단.
-     트럼프 트렌드 — experiments/trump-trend/render_html.py build_body 의 h2:
-       오늘의 발언 = 한 줄 결론 + 무엇이 달라졌나, 내일 볼 것 = 관찰 대상.
-     엔비디아 데일리 — experiments/nvda-report/render_html.py. 가격 카드·그래프는 제목 없이 첫 h2 앞에 오므로
-       "(가격)" 가짜 구획(data-cards 요소부터 첫 h2 전까지)으로 읽는다. 옛 글은 "오늘 한 줄" h2. 제목의 번호·괄호는 sectionKey 로 뗀다.
-       오늘의 해석 = 3문장 (이벤트가 없는 날은 없다 → 오늘 바뀐 것으로 대신).
-       any: 훅의 후보 가운데 처음으로 줄이 나오는 구획만 쓴다 (이어 붙이지 않는다). */
+     제목의 번호 · 괄호는 sectionKey 로 뗀다.
+     any: 훅의 후보 가운데 처음으로 줄이 나오는 구획만 쓴다 (이어 붙이지 않는다). */
   var CARDS = [
     {
       id: 'report-card',
       file: 'report.json',   /* 카드 재료 JSON gh-pages cards/ */
       label: '데일리 브리핑',
       chart: 'report-chart',   /* 본문 맨 위 그래프(a[data-zoom] img)를 카드에 복제 */
-      map: { summary: ['(머리)', '오늘 한 줄'] },   /* 주요 지수 수치는 홈에 싣지 않는다 — 한 줄 결론만 */   /* 2026-10-11 새 디자인: 머리는 제목 없음(data-lead), 구획은 짧은 명사. 옛 이름은 옛 글용 */
+      map: { summary: ['(머리)', '오늘 한 줄'] },   /* 주요 지수 수치는 홈에 싣지 않는다 — 한 줄 결론만 */   /* 머리는 제목 없음(data-lead), 구획은 짧은 명사. 긴 이름은 지난 글용 */
       lines: { summary: 1 },
       picks: true,
       empty: '아직 발행된 리포트가 없습니다.'
@@ -2582,9 +2569,9 @@ function newsStrip(box, track, dotBox) {
     {
       id: 'kr-report-card',
       file: 'kr-report.json',   /* 카드 재료 JSON gh-pages cards/ */
-      label: '한국 증시 리포트',   /* 홈 수정 H24 — 미국 카드와 같은 틀: 글 맨 위 코스피 봉차트 + 머리 첫 줄 */
+      label: '한국 증시 리포트',   /* 미국 카드와 같은 틀: 글 맨 위 코스피 봉차트 + 머리 첫 줄 */
       chart: 'kr-report-chart',
-      map: { 'kr-summary': ['(요약)'] },   /* H27: 한국 글은 data-lead 가 없고 data-cards 는 그래프라 범례가 뽑혔다 → 검색용 요약(data-seo-lead) 첫 문장. 훅 이름도 미국 카드와 분리 */
+      map: { 'kr-summary': ['(요약)'] },   /* 한국 글은 data-lead 가 없고 data-cards 는 그래프(범례가 뽑힘) → 검색용 요약(data-seo-lead) 첫 문장. 훅 이름도 미국 카드와 따로 */
       lines: { 'kr-summary': 1 },
       picks: false,
       empty: '아직 발행된 리포트가 없습니다.'
@@ -2594,13 +2581,12 @@ function newsStrip(box, track, dotBox) {
       file: 'radar.json',   /* 카드 재료 JSON gh-pages cards/ */
       label: '인물 발언',
       map: { lead: ['(머리)'] },   /* 목록 화면 요약용 — `발언 N건 · M명` · 가장 강한 발언. 홈 카드는 fill 이 그린다 */
-      fill: fillRadar, rows: 'radar-rows',   /* 인물 발언 레이더. 엔비디아 카드는 삭제 (같은 날) */
+      fill: fillRadar, rows: 'radar-rows',   /* 인물 발언 레이더 */
       picks: false,
       empty: '아직 발행된 인물 발언 리포트가 없습니다.'
     }
-    /* 미디어 데일리 카드는 뺐다 — 방송 이슈는 종목 페이지 · 데일리 · 한국 증시 리포트로 */
   ];
-  var PICKS_HEADS = ['급등주', '오늘의 급등주 TOP 5'];   /* 새 디자인 제목 · 옛 글 제목 */
+  var PICKS_HEADS = ['급등주', '오늘의 급등주 TOP 5'];   /* 지금 제목 · 지난 글 제목 */
   /* 구획 하나에 싣는 최대 줄 수 — 카드는 요약이고 전체는 글에서 읽는다 */
   var MAX_LINES = 2;
   var MAX_CHARS = 120;
@@ -2648,7 +2634,7 @@ function newsStrip(box, track, dotBox) {
       while (m && m.tagName !== 'H2') { ln.push(m); m = m.nextElementSibling; }
       out['(가격)'] = ln; out['(머리)'] = ln;
     }
-    /* 데일리 종합은 2026-10-12부터 머리 카드 구분선 아래 data-insight 문단 — 구획 제목이 없다 */
+    /* 데일리 종합 = 머리 카드 구분선 아래 data-insight 문단 — 구획 제목이 없다 */
     var ins = doc.querySelector('[data-insight]');
     if (ins) out['(종합)'] = [ins];
     /* 검색용 요약 문단(data-seo-lead, 글의 보이는 첫 요소)의 첫 문장 — 한국 증시 카드용.
@@ -2764,7 +2750,7 @@ function newsStrip(box, track, dotBox) {
     if (d) d.textContent = text;
   }
 
-  /* 급등주 — 새 디자인은 카드 행(data-pick 속성)에서, 옛 글은 표의 세 칸에서 종목 / 가격 / 등락률을 읽는다 */
+  /* 급등주 — 카드 행(data-pick 속성)에서, 지난 글은 표의 세 칸에서 종목 / 가격 / 등락률을 읽는다 */
   function fillPicks(nodes) {
     var list = document.getElementById('picks-list');
     if (!list) return;
@@ -2807,7 +2793,7 @@ function newsStrip(box, track, dotBox) {
     fillChartSrc(hook, src.getAttribute('src'), src.getAttribute('alt'));
   }
   /* 홈 증시 카드 하루(장중) 그래프.
-     재료 = 카드 JSON intraday {sym, prev, close, h, l, m:[장 시작부터 분], c:[값]} (home_card.py --intraday, 5분봉). 없거나 모자라면 false → 옛 그림.
+     재료 = 카드 JSON intraday {sym, prev, close, h, l, m:[장 시작부터 분], c:[값]} (home_card.py --intraday, 5분봉). 없거나 모자라면 false → 예비 그림.
      선 = 전날 종가 위 빨강 · 아래 파랑 + 옅은 면, 점선 = 전날 종가, 배경 가로 눈금 3줄. 글자는 모두 HTML:
      오른쪽 위 = ▲▼ 전날 대비 %(14) · 종가(16), 둘 다 그날 등락 색 / 최고(빨강) · 최저(파랑) 12 — 점 옆, 상자 끝에서 10 띄움 */
   function fillDayChart(hook, d) {
@@ -2846,7 +2832,7 @@ function newsStrip(box, track, dotBox) {
       if (x < 20) { hx = 'left:10px;'; tx = '0'; }
       else if (x > 80) { hx = 'right:10px;'; tx = '0'; }
       else { hx = 'left:' + f1(x) + '%;'; tx = '-50%'; }
-      if (kind === '최고' && x > 50 && p[1] - 23 < 39) { hx = 'right:' + f1(100 - x) + '%;'; tx = '-8px'; ty = '-50%'; }   /* 오른쪽 위 숫자 자리 → 점 왼쪽 옆 */
+      if (kind === '최고' && x > 50 && p[1] - 23 < 39) { hx = 'right:' + f1(100 - x) + '%;'; tx = '-8px'; ty = '-50%'; }   /* 숫자 자리 = 점 왼쪽 옆 */
       return '<span class="day-mark" style="' + hx + 'top:' + f1(y) + '%;transform:translate(' + tx + ',' + ty + ');color:' + col + ';"><span class="k">' + kind + '</span> ' + money(val) + '</span>';
     }
     var ch = close - pc, col = ch > 0 ? UP : ch < 0 ? DN : '#111', tri = ch > 0 ? '▲' : ch < 0 ? '▼' : '';
@@ -2878,8 +2864,8 @@ function newsStrip(box, track, dotBox) {
 
   /* ---- 카드 재료 JSON 먼저 ----
      gh-pages cards/<파일>.json — 글 게시 직후 experiments/daily-report/home_card.py 가 카드가 쓰는 구획만 써 둔다(2~5KB).
-     전에는 방문자마다 라벨 피드 + 글 페이지 HTML(각 600KB)을 받아 몇 줄만 썼다(홈 1회 = Blogger 요청 8건 · 약 2MB).
-     JSON 이 없거나(404) 깨졌거나 생성 4일 넘게 오래됐으면(푸시 실패 뒤 옛 파일) 전처럼 피드로 — 피드 경로는 예비로 남긴다.
+     피드로 읽으면 방문자마다 라벨 피드 + 글 페이지 HTML(각 600KB)을 받는다(홈 1회 = Blogger 요청 8건 · 약 2MB).
+     JSON 이 없거나(404) 깨졌거나 생성 4일 넘게 오래됐으면(푸시 실패) 피드로 — 피드 경로는 예비.
      구획 HTML 은 DOMParser 로 다시 요소 배열로 만들어 reportSections 결과와 같은 모양 → linesOf · radarRows · fillPicks 는 그대로 */
   var CARD_MAX_AGE = 4 * 86400000;
   function cardJson(card) {
@@ -2899,7 +2885,7 @@ function newsStrip(box, track, dotBox) {
       });
   }
 
-  /* 예비 경로(전 방식): 라벨 피드 → 글 본문 → 구획. 피드는 왔는데 글이 없으면 "아직 발행 전" 으로 알리고 null */
+  /* 예비 경로: 라벨 피드 → 글 본문 → 구획. 피드는 왔는데 글이 없으면 "아직 발행 전" 으로 알리고 null */
   function cardFeed(card) {
     return fetch(feedUrl(card.label))
       .then(function (r) { return r.json(); })
@@ -2917,7 +2903,7 @@ function newsStrip(box, track, dotBox) {
   }
 
   /* 날짜 표기 2026.10.9 (점, 앞자리 0 없음 — 디자인-가이드라인 3-3)
-     글 제목의 날짜(한국 날짜)를 먼저 — 피드 published 는 블로그 시간대(미국 태평양)라 제목보다 하루 이르게 나왔다. 제목에 날짜가 없으면 published
+     글 제목의 날짜(한국 날짜)를 먼저 — 피드 published 는 블로그 시간대(미국 태평양)라 제목보다 하루 이르게 나온다. 제목에 날짜가 없으면 published
      제목에 날짜가 없는 글은 본문 첫 줄의 "M월 D일 기준"을 읽는다 — 발행일(블로그 시간대, 하루 이름)보다 먼저.
      JSON 경로는 home_card.py 가 같은 순서로 정한 date 를 쓴다 */
   function dayOf(title, body, published) {
@@ -2942,7 +2928,7 @@ function newsStrip(box, track, dotBox) {
     if (head && href) { head.setAttribute('data-row-link', '1'); head.setAttribute('data-href', href); }
 
     if (!sec) throw new Error('unparsable');
-    if (card.chart && !fillDayChart(card.chart, p.intraday)) { if (p.chart) fillChartSrc(card.chart, p.chart.src, p.chart.alt); else fillChart(card.chart, body); }   /* 하루 그래프 먼저, 없으면 옛 그림 */
+    if (card.chart && !fillDayChart(card.chart, p.intraday)) { if (p.chart) fillChartSrc(card.chart, p.chart.src, p.chart.alt); else fillChart(card.chart, body); }   /* 하루 그래프 먼저, 없으면 예비 그림 */
 
     if (card.fill) card.fill(sec);
     Object.keys(card.map).forEach(function (hook) {
@@ -2982,8 +2968,8 @@ function newsStrip(box, track, dotBox) {
 
   /* ====================================================== 목록 카드 요약 = 홈 카드 요약
      블로거 기본 요약(postSnippet)은 본문 앞 약 860자를 통째로 자른 것이라 카드 숫자가 한 덩어리로 이어진다.
-     목록 화면의 글들을 피드로 한 번에 받아, 홈 카드와 같은 함수로 글마다 2줄을 뽑아 바꿔 단다. 못 받으면 원래 요약을 2줄로 자른 채 둔다(테마 CSS).
-     피드가 "짧게"면 content 가 없어 늘 원래 요약 — 목록 글마다 페이지를 받는 것은 무거워 하지 않는다. */
+     목록 화면의 글들을 피드로 한 번에 받아, 홈 카드와 같은 함수로 글마다 2줄을 뽑아 바꿔 단다. 못 받으면 블로거 요약을 2줄로 자른 채 둔다(테마 CSS).
+     피드가 "짧게"면 content 가 없어 늘 블로거 요약 — 목록 글마다 페이지를 받는 것은 무거워 하지 않는다. */
   function summaryLines(labels, sec) {
     /* 홈 카드의 구획(훅)마다 첫 줄 — 데일리는 요약 · 핵심 인사이트, 트럼프는 발언 · 내일 볼 것 */
     var card = CARDS.filter(function (c) { return labels.indexOf(c.label) >= 0; })[0] || CARDS[0];
@@ -3057,7 +3043,7 @@ function newsStrip(box, track, dotBox) {
     function card(e) {
       var link = (e.link || []).filter(function (l) { return l.rel === 'alternate'; })[0];
       if (!link) return null;
-      var p = String((e.published || {}).$t || '');   /* 2026-11-10T16:22:00.000+09:00 — 블로그 시간대 그대로 */
+      var p = String((e.published || {}).$t || '');   /* 2026-11-10T16:22:00.000+09:00 꼴 — 블로그 시간대 그대로 */
       var art = el('article', 'post-card'), body = el('div', 'post-card-body');
       var meta = el('div', 'post-card-meta'); meta.textContent = p.slice(0, 10).replace(/-/g, '.');
       var tt = ((e.title || {}).$t || '').replace(/^Newfact 주요 기사\s*:\s*/, '');
@@ -3066,13 +3052,13 @@ function newsStrip(box, track, dotBox) {
         tt = day + ' ' + tt.replace(/\s*(\d{4})년\s*\d{1,2}월\s*\d{1,2}일\s*/, ' ').trim();
       }
       var h = el('h3', 'post-card-title'), a = el('a'); a.href = link.href; triText(a, tt);   /* 목록에선 제목 앞 `Newfact 주요 기사 :` 를 뺀다(글 제목 자체는 검색용으로 그대로) */
-      var sn = el('div', 'post-card-snippet'), st = ((e.summary || {}).$t || '').replace(/[^{}]*\{[^{}]*\}/g, ' ').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/\s+/g, ' ').trim().replace(/^\d{2}\.\d{2}\s*(기사|종가|미국 종가|한국 종가)\s*/, '');   /* 요약 피드에 본문 <style> 글자(body:has(…){…})가 섞여 나오던 것 · HTML 글자 코드 · 맨 앞 `11.29 기사` 날짜 줄도 뺌 */
-      if (DATED) {   /* 날짜만 다르고 같은 안내 문장(`… 기준 · 매 거래일 장을 마감한 뒤 발행되는 리포트입니다. (… 무렵)`)이 반복되던 것 → 그날 결과 첫 문장부터. 날짜는 제목에 있어 앞의 `11월 28일 (새벽)` 도 뺀다 */
+      var sn = el('div', 'post-card-snippet'), st = ((e.summary || {}).$t || '').replace(/[^{}]*\{[^{}]*\}/g, ' ').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/\s+/g, ' ').trim().replace(/^\d{2}\.\d{2}\s*(기사|종가|미국 종가|한국 종가)\s*/, '');   /* 요약 피드에 섞여 나오는 본문 <style> 글자(body:has(…){…}) · HTML 글자 코드 · 맨 앞 `11.29 기사` 날짜 줄을 뺀다 */
+      if (DATED) {   /* 날짜만 다르고 같은 안내 문장(`… 기준 · 매 거래일 장을 마감한 뒤 발행되는 리포트입니다. (… 무렵)`)은 빼고 그날 결과 첫 문장부터. 날짜는 제목에 있어 앞의 `11월 28일 (새벽)` 도 뺀다 */
         st = st.replace(/\/\*[\s\S]*$/, '').replace(/^\d{1,2}월 \d{1,2}일[^.]*?발행되는 리포트입니다\.\s*(\([^)]*\))?\s*/, '').replace(/^\d{1,2}월 \d{1,2}일\s*(새벽\s*|기준\s*)?/, '').replace(/(의견이 갈린 이슈는\?|많이 언급된 종목은\?|인물들이 많이 말한 이슈는\?)[\s\S]*$/, '').trim();
       }
       var tail = tt.split(' : ').pop();   /* 시황 `11.28 증시 시황 : 머리 줄` → 머리 줄 */
       if (st.indexOf(tt) === 0) st = st.slice(tt.length).trim(); else if (st.indexOf(tail) === 0) st = st.slice(tail.length).trim();   /* 요약이 제목 글자로 시작하면 제목만큼 뺀다 */
-      if (st.indexOf('한눈에 보기') >= 0) st = st.slice(st.indexOf('한눈에 보기') + 6).trim();   /* 시황: 지수 칸 숫자가 붙어 나오던 것 → `한눈에 보기` 다음 해설부터 */
+      if (st.indexOf('한눈에 보기') >= 0) st = st.slice(st.indexOf('한눈에 보기') + 6).trim();   /* 시황: 요약 앞에 지수 칸 숫자가 붙어 나와 `한눈에 보기` 다음 해설부터 */
       st = st.replace(/^자료 사진(\s*·\s*[^·가-힣]+){0,2}\s*/, '');   /* 제목 아래 사진의 출처 줄(`자료 사진 · 저작자 · 조건`) */
       triText(sn, st);
       h.appendChild(a); if (!NODATE) body.appendChild(meta); body.appendChild(h); body.appendChild(sn); art.appendChild(body);
@@ -3136,7 +3122,7 @@ function newsStrip(box, track, dotBox) {
     showRow();
     var fb = null, au = null, user = null, readyP = null, pop = null, from = null, hear = [];
     var ICON = pic ? pic.innerHTML : '';
-    function gProvider(fb) { var p = new fb.auth.GoogleAuthProvider(); p.setCustomParameters({ prompt: 'select_account' }); return p; }   /* 매번 계정 고르는 창 — 계정이 둘 이상이면 마지막 계정으로 바로 들어가던 것 */
+    function gProvider(fb) { var p = new fb.auth.GoogleAuthProvider(); p.setCustomParameters({ prompt: 'select_account' }); return p; }   /* 매번 계정 고르는 창 — 계정이 둘 이상이어도 마지막 계정으로 바로 들어가지 않게 */
     function load(src) { return new Promise(function (ok, no) { var s = document.createElement('script'); s.src = src; s.async = true; s.onload = ok; s.onerror = no; document.head.appendChild(s); }); }
     function ready() {
       if (readyP) return readyP;
@@ -3234,9 +3220,9 @@ function newsStrip(box, track, dotBox) {
       token: function (force) { return user ? user.getIdToken(!!force) : Promise.reject({ status: 401 }); },
       onChange: function (cb) { hear.push(cb); }
     };
-    /* 새 댓글(board.js · board.css = board.newfact.app/ui) — 모두에게 여는 날 BOARD_ALL = true. 그 전엔 주소 끝 ?board=1 로 켠 기기만(?board=0 끔) */
+    /* 새 댓글(board.js · board.css = board.newfact.app/ui) — BOARD_ALL = true 면 모두에게. false 면 주소 끝 ?board=1 로 켠 기기만(?board=0 끔) */
     (function () {
-      var BOARD_ALL = true;   /* 12-01 모두에게 열기 */
+      var BOARD_ALL = true;
       try { var m = /[?&]board=([01])/.exec(location.search); if (m) flag('nf-board', m[1] === '1'); } catch (e) {}
       if (!BOARD_ALL && !flag('nf-board')) return;
       window.NF_BOARD_ON = true;
@@ -3269,11 +3255,11 @@ function newsStrip(box, track, dotBox) {
       [0, 2, 4, 6, 8, 10, 12].map(function (i) { return '<rect y="' + (i * 22 / 13).toFixed(2) + '" width="22" height="' + (22 / 13).toFixed(2) + '" fill="#B22234"/>'; }).join('') +
       '<rect width="11" height="' + (7 * 22 / 13).toFixed(2) + '" fill="#3C3B6E"/><g fill="#fff"><circle cx="3" cy="3" r=".8"/><circle cx="6.5" cy="3" r=".8"/><circle cx="4.75" cy="5.6" r=".8"/><circle cx="8.25" cy="5.6" r=".8"/><circle cx="3" cy="8.2" r=".8"/><circle cx="6.5" cy="8.2" r=".8"/></g></g><circle cx="11" cy="11" r="10.5" fill="none" stroke="rgba(0,0,0,.12)"/></svg>',
     kr: '<svg viewBox="0 0 22 22" aria-hidden="true">' +
-      /* 태극 = 원 넷(파랑 바탕 · 빨강 위 반원 · 작은 빨강 · 작은 파랑) — 경로 틈으로 흰 물결이 비치던 것 고침 */
+      /* 태극 = 원 넷(파랑 바탕 · 빨강 위 반원 · 작은 빨강 · 작은 파랑) — 경로 하나로 그리면 틈으로 흰 물결이 비친다 */
       '<g transform="rotate(33.7 11 11)"><circle cx="11" cy="11" r="11" fill="#0047A0"/><path d="M0 11a11 11 0 0 1 22 0z" fill="#CD2E3A"/><circle cx="5.5" cy="11" r="5.5" fill="#CD2E3A"/><circle cx="16.5" cy="11" r="5.5" fill="#0047A0"/></g></svg>'
   };
   /* 바로 보이는 메뉴 줄 — 서랍 메뉴 링크를 복사. data-bar 가 붙은 링크만(미국 · 한국) → 로고 오른쪽, PC 도 서랍 사용(body.has-bar).
-     data-bar 가 없으면 전부 복사해 폰에서만 아이콘 앞에 (PC 는 예전 메뉴 줄) */
+     data-bar 가 없으면 전부 복사해 폰에서만 아이콘 앞에 */
   var quick = document.createElement('nav'); quick.className = 'menu-quick'; quick.setAttribute('aria-label', '주 메뉴 바로가기');
   var barLinks = [].slice.call(menu.querySelectorAll('a.nav-item[data-bar]'));
   var hasBar = barLinks.length > 0;
@@ -3282,7 +3268,7 @@ function newsStrip(box, track, dotBox) {
     /* 고른 홈 기억.
        한국 홈을 열거나 미국 · 한국 버튼(스위치 · 서랍)을 누르면 그 시장을 브라우저에 적는다. 미국 홈(/)을 그냥 여는 것만으로는 바꾸지 않는다.
        시장 화면이 아닌 곳(글 · 종목 · 전망)에서는 기억이 한국이면 홈으로 가는 링크(로고 · 홈으로 버튼)를 한국 홈으로, 스위치는 미국으로.
-       기억을 못 읽으면(사생활 보호 창 등) 예전 그대로 미국 홈 */
+       기억을 못 읽으면(사생활 보호 창 등) 미국 홈 */
     var HOME_KEY = 'as-home-mkt';
     var homePref = ''; try { homePref = localStorage.getItem(HOME_KEY) || ''; } catch (e) {}
     function setHomePref(m) { try { localStorage.setItem(HOME_KEY, m); } catch (e) {} }
@@ -3367,7 +3353,7 @@ function newsStrip(box, track, dotBox) {
 
       /* ============================================================ 글 제목 끝의 날짜
    "엔비디아 NVDA 주가 2026년 10월 19일" → 날짜 부분을 span.post-title-date 로 감싼다. 모양 · 오른쪽 정렬은 테마 CSS.
-   옛 글 "엔비디아 리포트 — 2026년 10월 11일" 도 줄표를 떼고 날짜만 감싼다. */
+   "엔비디아 리포트 — 2026년 10월 11일" 꼴은 줄표를 떼고 날짜만 감싼다. */
 (function () {
   'use strict';
   [].slice.call(document.querySelectorAll('.post-title, .post-card-title')).forEach(function (h) {
@@ -3383,7 +3369,7 @@ function newsStrip(box, track, dotBox) {
 
 /* ============================================================ 공유 버튼
    블로거의 공유 위젯은 마크업만 내보내고, 눌렀을 때 창을 여는 JS는 블로거 기본 테마 스크립트(b:template-script)에 있다.
-   이 테마는 그 스크립트를 쓰지 않아 눌러도 아무 일이 없었다. 여기서 직접 연다: data-href 를 새 창으로, "링크 가져오기"는 주소 복사. */
+   이 테마는 그 스크립트를 쓰지 않으므로 여기서 직접 연다: data-href 를 새 창으로, "링크 가져오기"는 주소 복사. */
 (function () {
   'use strict';
   [].slice.call(document.querySelectorAll('.post-share-buttons .sharing')).forEach(function (box) {
@@ -3417,8 +3403,8 @@ function newsStrip(box, track, dotBox) {
   });
 })();
 
-/* ============================================================ 공유 → 제목 날짜 줄 (: "페이지 하단의 공유 아이콘은 상단 타이틀 날짜 줄에 우측 정렬, 공유 아이콘만으로 버튼,
-   클릭 시 팝업으로"). 글 아래 공유 위젯의 플랫폼 버튼 목록을 팝업(툴팁 팝업과 같은 상자)으로 옮기고, 제목의 날짜 옆에 아이콘 버튼을 둔다.
+/* ============================================================ 공유 → 제목 날짜 줄
+   공유 아이콘은 제목 날짜 줄 오른쪽, 아이콘만으로 버튼, 누르면 팝업. 글 아래 공유 위젯의 플랫폼 버튼 목록을 팝업(툴팁 팝업과 같은 상자)으로 옮기고, 제목의 날짜 옆에 아이콘 버튼을 둔다.
    플랫폼 이름은 한국어로. 창 열기 · 주소 복사는 위 "공유 버튼" IIFE 가 단 동작 그대로. */
 (function () {
   'use strict';
@@ -3595,10 +3581,10 @@ function newsStrip(box, track, dotBox) {
   b.parentNode.removeChild(b);
 })();
 
-/* ============================================================ 제목 줄 구분선 = 바로 아래가 그림 · 카드면 뺀다 (11-28)
+/* ============================================================ 제목 줄 구분선 = 바로 아래가 그림 · 카드면 뺀다
    본문의 첫 보이는 요소(꾸밈 없는 감싸개는 안으로 들어가 봄)가 그림(img · figure · svg · canvas · video)이거나
-   네 변 외곽선 카드 · 색 바탕 카드면 body.pr-flat → .pr-sticky 아래 선을 지운다. 카드 테두리와 선이 겹쳐 보이던 것.
-   글마다 따로 지우던 것(시황 · 기사 렌더러의 :has 스타일)은 그대로 둔다 */
+   네 변 외곽선 카드 · 색 바탕 카드면 body.pr-flat → .pr-sticky 아래 선을 지운다(카드 테두리와 선이 겹쳐 보이지 않게).
+   글마다 따로 지우는 것(시황 · 기사 렌더러의 :has 스타일)은 그대로 둔다 */
 (function () {
   'use strict';
   var body = document.querySelector('.post-body');
@@ -3643,8 +3629,8 @@ function newsStrip(box, track, dotBox) {
   var shell = document.querySelector('.post-shell'), nav = shell && shell.querySelector('.post-nav');
   if (!nav) return;
   var after = shell.querySelector('.comments') || nav;
-  /* 게시 때 붙던 옛 `함께 보는 리포트`(data-related="report", 11-10 없앰)는 `함께 보는 페이지`가 있는 글에서 지운다 — 블록이 두 개 보이던 것.
-     옛 블록 하나뿐인 글(인물 발언 등)은 남겨 옮긴다. 다음 게시 · 갱신 때 publish_blogger.with_related 가 본문에서도 지운다 */
+  /* 게시 때 붙은 `함께 보는 리포트`(data-related="report")는 `함께 보는 페이지`가 있는 글에서 지운다 — 블록이 두 개 보이지 않게.
+     그 블록 하나뿐인 글(인물 발언 등)은 남겨 옮긴다. 다음 게시 · 갱신 때 publish_blogger.with_related 가 본문에서도 지운다 */
   var olds = [].slice.call(shell.querySelectorAll('.post-body [data-related="report"]'));
   if (olds.length && shell.querySelector('.post-body [data-related]:not([data-related="report"])')) olds.forEach(function (r) { r.parentNode.removeChild(r); });
   [].slice.call(shell.querySelectorAll('.post-body [data-related]')).forEach(function (r) {
@@ -3689,7 +3675,7 @@ function newsStrip(box, track, dotBox) {
 })();
 
 /* ============================================================ 댓글 — 우리 것
-   블로거 댓글은 blogger.com iframe 이라 아이폰 사파리가 로그인을 못 보고(다른 도메인 쿠키), 전체 페이지는 구글 CSS 라 폰에서 입력창이 좁았다(좌 48 · 우 16).
+   블로거 댓글은 blogger.com iframe 이라 아이폰 사파리가 로그인을 못 보고(다른 도메인 쿠키), 전체 페이지는 구글 CSS 라 폰에서 입력창이 좁다(좌 48 · 우 16).
    그래서 댓글을 우리 페이지 안에서 Firebase 로 돌린다 — 저장은 Firestore(REST, SDK 없이 fetch), 로그인은 Firebase Auth 의 Google 팝업(우리 페이지가 받는 토큰이라 아이폰에서도 된다).
    Auth SDK(app + auth compat, 약 60KB gz)는 댓글을 펼칠 때만 불러온다 — 글 읽기에는 영향 없음. 규칙은 리포 firestore.rules. 디자인 가이드 10-2.
    마크업: 템플릿의 <section class="comments" data-post-id> 안에 이 코드가 그린다 — 열기 버튼(카드) → 목록(구분선) → 쓰기 칸(로그인 버튼 또는 이름 줄 + 입력창 + 등록).
@@ -3703,7 +3689,7 @@ function newsStrip(box, track, dotBox) {
 
   var box = document.querySelector('.comments[data-post-id]');
   if (!box) return;
-  if (window.NF_BOARD_ON) { box.hidden = true; return; }   /* 새 댓글(board.js)을 켠 기기 — 옛 칸은 그리지 않는다 */
+  if (window.NF_BOARD_ON) { box.hidden = true; return; }   /* 새 댓글(board.js)을 켠 기기 — 이 칸은 그리지 않는다 */
   if (document.documentElement.classList.contains('no-comments')) { box.hidden = true; return; }   /* 댓글이 필요 없는 화면 — 칸 · 버튼을 만들지 않고 댓글도 읽지 않는다 */
   var MOCK = window.PV_COMMENTS_MOCK || null;
   if (!MOCK && !CFG.projectId) { box.hidden = true; return; }   /* 설정 전에는 댓글 영역을 두지 않는다 */
@@ -3751,9 +3737,8 @@ function newsStrip(box, track, dotBox) {
     return { id: d.name.split('/').pop(), uid: s('uid'), name: s('name'), photo: s('photo'), text: s('text'), parent: s('parent') || '', created: (f.created && f.created.timestampValue) || d.createTime || '' };
   }
   function newId() { var s = '', A = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789'; for (var i = 0; i < 20; i++) s += A.charAt(Math.floor(Math.random() * A.length)); return s; }
-  /* 댓글은 최신 PAGE 개씩 읽는다. 전에는 글을 볼 때마다 그 글 댓글을 전부(최대 500) 읽어
-     방문자 × 댓글 수만큼 무료 읽기 한도(하루 5만)를 썼고, 오래된 순 500개라 501번째부터 새 댓글이 안 보였다.
-     이제 최신 10개(+1개로 더 있는지만 확인) → `이전 댓글 n개 더 보기` 로 10개씩. 더 있을 때만 개수 질의 1회(읽기 1회). */
+  /* 댓글은 최신 PAGE 개씩 읽는다 — 글마다 전부 읽으면 방문자 × 댓글 수만큼 무료 읽기 한도(하루 5만)를 쓴다.
+     최신 10개(+1개로 더 있는지만 확인) → `이전 댓글 n개 더 보기` 로 10개씩. 더 있을 때만 개수 질의 1회(읽기 1회). */
   var PAGE = 10;   /* 더 보기 = 10개씩 */
   var store = MOCK ? {
     page: function () { return MOCK.list().then(function (rows) { return { rows: rows, more: false }; }); },
@@ -3816,8 +3801,8 @@ function newsStrip(box, track, dotBox) {
     if (/unauthorized-domain|operation-not-allowed/.test(m)) return '지금은 로그인을 준비하고 있어요. 잠시 뒤에 다시 시도해 주세요.';
     if (/network|Failed to fetch|load |UNAVAILABLE/.test(m)) return '인터넷 연결이 잠시 불안정해요. 잠시 뒤에 다시 시도해 주세요.';
     if (what === 'list') return '댓글을 잠시 불러오지 못했어요. 잠시 뒤에 다시 열어 주세요.';
-    /* 로그인 만료(401)와 규칙 거절(403)을 나눈다. 전에는 둘 다 `로그인이 풀린 것 같아요` 라
-       20초 제한 · 규칙 미게시로 막힌 것도 로그인 문제로 보였다. 401 은 토큰을 새로 받아 한 번 더 시도한 뒤에만 여기 온다 */
+    /* 로그인 만료(401)와 규칙 거절(403)을 나눈다 — 20초 제한 · 규칙 미게시로 막힌 것이 로그인 문제로 보이지 않게.
+       401 은 토큰을 새로 받아 한 번 더 시도한 뒤에만 여기 온다 */
     if (/UNAUTHENTICATED/.test(m) || (e && e.status === 401)) return '로그인이 풀린 것 같아요. 다시 로그인한 뒤 시도해 주세요.';
     if (/RESOURCE_EXHAUSTED/.test(m) || (e && e.status === 429)) return '지금은 댓글이 많이 몰려 잠시 쉬고 있어요. 잠시 뒤에 다시 시도해 주세요.';
     if (what === 'del') return '댓글을 지우지 못했어요. 잠시 뒤에 다시 시도해 주세요.';
@@ -3831,7 +3816,7 @@ function newsStrip(box, track, dotBox) {
   var GAP = 20000;   /* 같은 사람 20초에 한 번 — firestore.rules notTooFast 와 같다. 미리 막아 거절(403)까지 가지 않게 */
   box.classList.add('is-foldable');
   /* 열기 버튼 = 글 아래 버튼 줄 왼쪽 끝 글자 버튼 `💬 댓글` — TOP 과 짝.
-     버튼 줄이 없는 화면이면 옛 자리(댓글 제목) 에 둔다 */
+     버튼 줄이 없는 화면이면 댓글 제목 자리에 둔다 */
   var head = box.querySelector('.comments-title') || box.appendChild(el('h3', 'comments-title'));
   head.textContent = '';
   var navRow = box.parentNode && box.parentNode.querySelector('.post-nav');
@@ -3898,7 +3883,7 @@ function newsStrip(box, track, dotBox) {
       list.appendChild(li);
     });
     status.hidden = tops.length > 0 || more;
-    if (!tops.length) status.textContent = '댓글이 없습니다.';   /* 옛 `첫 댓글을 남겨 보세요.` */
+    if (!tops.length) status.textContent = '댓글이 없습니다.';
     write.classList.toggle('is-first', !tops.length);
     renderWrite();
     setCount();
@@ -3994,9 +3979,9 @@ function newsStrip(box, track, dotBox) {
       .catch(function (e) { b.disabled = false; window.alert(errText(e, 'del')); });
   }
 
-  /* 댓글은 늦게 읽는다. 전에는 글을 열면 바로 Firestore 를 읽어 페이지뷰 1 = 읽기 1회 이상이었다(빈 질의도 1회) —
-     무료 한도(하루 5만 읽기)가 방문자 수에 그대로 묶인다. 이제 댓글 칸이 화면 가까이 오거나(IntersectionObserver, 200px 앞) 열 때 한 번만 읽는다.
-     닫힌 버튼의 `댓글 n` 숫자는 읽은 뒤에 붙는다. 주소가 #comments · #c… 면 바로 열고 읽는다. 옛 브라우저(IO 없음)는 전처럼 바로 읽는다 */
+  /* 댓글은 늦게 읽는다 — 글을 열자마자 읽으면 페이지뷰 1 = 읽기 1회 이상(빈 질의도 1회)이라 무료 한도(하루 5만 읽기)가 방문자 수에 묶인다.
+     댓글 칸이 화면 가까이 오거나(IntersectionObserver, 200px 앞) 열 때 한 번만 읽는다.
+     닫힌 버튼의 `댓글 n` 숫자는 읽은 뒤에 붙는다. 주소가 #comments · #c… 면 바로 열고 읽는다. IO 가 없는 브라우저는 바로 읽는다 */
   var loadDone = false;
   function loadOnce() { if (loadDone) return; loadDone = true; load(); }
   setOpen(/^#(comments|comment-form|c[A-Za-z0-9]+)$/.test(location.hash));
@@ -4049,16 +4034,16 @@ function newsStrip(box, track, dotBox) {
 })();
 
 /* ============================================================ 종목 제목 앞 티커 로고 — 글 보기 · 목록 카드 제목
-   제목의 "티커 주가" · "(티커) 주가" 에서 티커를 읽는다: "엔비디아 NVDA 주가 …" · "테슬라(TSLA) 주가 · 실적 일정". 옛 "엔비디아 리포트 — …" 는 NVDA */
+   제목의 "티커 주가" · "(티커) 주가" 에서 티커를 읽는다: "엔비디아 NVDA 주가 …" · "테슬라(TSLA) 주가 · 실적 일정". "엔비디아 리포트 — …" 는 NVDA */
 (function () {
   'use strict';
   [].slice.call(document.querySelectorAll('.post-title, .post-card-title')).forEach(function (h) {
     if (h.querySelector('.title-logo')) return;
-    /* 머리 줄 글자를 본문이 정한 글(증시 전망 — data-head-title)은 종목 글이 아니다 — "엔비디아 실적 뒤 반도체는?" 이 아래 `엔비디아` 규칙에 걸려 NVDA 로고가 붙던 것 */
+    /* 머리 줄 글자를 본문이 정한 글(증시 전망 — data-head-title)은 종목 글이 아니다 — "엔비디아 실적 뒤 반도체는?" 이 아래 `엔비디아` 규칙에 걸려 NVDA 로고가 붙지 않게 */
     if (h.classList.contains('post-title') && document.querySelector('.post-body [data-head-title]')) return;
     var m = /(?:\(|\s)([A-Z][A-Z.\-]{0,5})\)?\s+주가/.exec(h.textContent) || /\(([A-Z][A-Z.\-]{0,5})\)\s*주가/.exec(h.textContent);
     var sym = m ? m[1] : (/^\s*엔비디아/.test(h.textContent) ? 'NVDA' : '');
-    var kr = /(?:^|\s)(\d{6})\s+주가/.exec(h.textContent);   /* 한국 종목 옛 제목 "삼성전자 005930 주가" — 배지는 한글 첫 글자, 로고는 KR_<코드> */
+    var kr = /(?:^|\s)(\d{6})\s+주가/.exec(h.textContent);   /* 한국 종목 제목 "삼성전자 005930 주가" 꼴 — 배지는 한글 첫 글자, 로고는 KR_<코드> */
     var krMark = h.classList.contains('post-title') && document.querySelector('.post-body [data-kr-code]');   /* 새 제목 "삼성전자 주가" — 코드는 본문 숨은 표시에서 */
     if (!kr && krMark) kr = [null, krMark.getAttribute('data-kr-code')];
     if (!sym && !kr) return;
@@ -4098,14 +4083,14 @@ function newsStrip(box, track, dotBox) {
       })();
     }
     var host = h.querySelector('.post-title-text') || h.querySelector('a') || h;   /* 제목 글자 칸이 있으면 그 안 맨 앞 — 로고가 첫 글자 앞에 붙는다 */
-    /* 2026-10-21: 제3자 로고 핫링크(financialmodelingprep) 중단 — 운영지침 4-6. 티커 두 글자 둥근 배지(리포트 design_kit.ticker_logo 와 같은 모양) */
+    /* 제3자 로고 핫링크는 쓰지 않는다 — 운영지침 4-6. 티커 두 글자 둥근 배지(리포트 design_kit.ticker_logo 와 같은 모양) */
     var b = document.createElement('span'); b.className = 'title-logo title-badge'; b.setAttribute('aria-hidden', 'true');
     b.textContent = kr ? h.textContent.trim().charAt(0) : sym.replace(/[^A-Z]/g, '').slice(0, 2);
           /* 배지 바탕 = 차분한 세 가지 돌려 쓰기 — design_kit.badge_color 와 같은 셈(티커 · 코드 글자 코드 합 % 3) */
           (function () { var key = kr ? kr[1] : sym.split('.')[0], n = 0, C = [['#2F6F68', '#FFFFFF'], ['#5B6B3A', '#FFFFFF'], ['#86683A', '#FFFFFF']];
             for (var i = 0; i < key.length; i++) n += key.charCodeAt(i); b.style.background = C[n % 3][0]; b.style.color = C[n % 3][1]; })();   /* 크기 · 여백은 테마 CSS .post-title .title-logo (build_theme.py) */
     host.insertBefore(b, host.firstChild);
-    /*: 로고는 신뢰도 — 우리 gh-pages 사본이 있으면 배지 자리를 로고로 바꾼다. 없으면 배지 그대로 (운영지침 4-6) */
+    /* 로고는 신뢰도 — 우리 gh-pages 사본이 있으면 배지 자리를 로고로 바꾼다. 없으면 배지 그대로 (운영지침 4-6) */
     var img = document.createElement('img'); img.alt = ''; img.className = 'title-logo';
     img.onload = function () { if (b.parentNode) b.parentNode.replaceChild(img, b); };
     var lb = 'https://cdn.jsdelivr.net/gh/red6keep-droid/alphascope@gh-pages/images/logos/' + (kr ? 'KR_' + kr[1] : encodeURIComponent(sym.replace('.', '-')));
@@ -4152,7 +4137,7 @@ function newsStrip(box, track, dotBox) {
     if (!hint) { var card = b.closest('span[style*="border-radius:8px"]'); hint = card && card.querySelector('[data-lhint]'); }
     if (hint) {
       if (hint.closest('[data-chart-top]')) hint.style.visibility = max > 1 ? 'visible' : 'hidden';   /* 범례와 한 줄 — 범례 자리는 그대로 두고 글자만 숨김 */
-      else hint.style.display = max > 1 ? 'block' : 'none';   /* 혼자 한 줄(범례 없는 그래프) — 줄째 없앤다, 그래프 위가 휑하던 것 */
+      else hint.style.display = max > 1 ? 'block' : 'none';   /* 혼자 한 줄(범례 없는 그래프) — 줄째 없애 그래프 위가 비지 않게 */
     }
   }
   function all() {
@@ -4171,7 +4156,7 @@ function newsStrip(box, track, dotBox) {
 })();
 
 /* ============================================================ 그래프 확대
-   리포트의 그래프 링크(a[data-zoom], 옛 글은 aria-label "그래프 확대 보기")를 누르면 새 창 대신 전체 화면 팝업에
+   리포트의 그래프 링크(a[data-zoom], aria-label "그래프 확대 보기")를 누르면 새 창 대신 전체 화면 팝업에
    그림을 화면 폭의 2.2배(최소 원본 폭, 최대 원본의 2배)로 띄우고 가로 스크롤 — 처음 위치는 오른쪽 끝(최근 봉). 닫기 × · 바깥 · Esc. 디자인 가이드 8절 */
 (function () {
   'use strict';
@@ -4202,8 +4187,8 @@ function newsStrip(box, track, dotBox) {
     if (last) { try { last.focus({ preventScroll: true }); } catch (e) { last.focus(); } }
   }
   [].slice.call(links).forEach(function (a) { a.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); open(a); }); });   /* stopPropagation: 홈 카드(글 링크) 안의 그래프는 글로 가지 않고 팝업만 */
-  /* 폰에서 두 번 눌러야 닫히던 문제:
-     ① 아이폰은 누를 수 있는 모양(cursor:pointer)이 없는 요소에서 click 을 조상 리스너로 올리지 않는다 — 바깥(어두운 곳)을 눌러도 첫 탭은 '가리키기'로 끝났다 → 테마 CSS 에 .img-pop { cursor:pointer }.
+  /* 폰에서 한 번에 닫히게:
+     ① 아이폰은 누를 수 있는 모양(cursor:pointer)이 없는 요소에서 click 을 조상 리스너로 올리지 않는다 — 바깥(어두운 곳) 첫 탭이 '가리키기'로 끝난다 → 테마 CSS 에 .img-pop { cursor:pointer }.
      ② 그림을 밀고 나면 관성 스크롤이 도는 동안 첫 탭은 click 이 안 오고 멈춤에만 쓰인다.
      그래서 팝업 어디든(그림 자체만 빼고) touchend 에서 바로 닫는다 — 손가락이 10px 넘게 움직였으면(밀기) 닫지 않는다. preventDefault 로 뒤따르는 click 이 아래 그래프 링크를 다시 여는 것도 막는다 */
   var x = pop.querySelector('.rt-pop-close'), t0 = null;
@@ -4323,7 +4308,7 @@ function newsStrip(box, track, dotBox) {
 })();
 
 /* ============================================================ 뉴스 팝업 · 분야 칩
-   옛 `번역 방법` 버튼은 뺐다 — 기사를 누르면 우리 요약(다섯 줄)이 화면 가운데 팝업(툴팁 팝업과 같은 상자)으로 뜨고,
+   기사를 누르면 우리 요약(다섯 줄)이 화면 가운데 팝업(툴팁 팝업과 같은 상자)으로 뜨고,
    원문은 팝업 안 작은 글자 링크로만 (독자를 원문으로 내보내도록 유도하지 않는다). 글은 리포트가 [data-news-pop-body=id] 숨긴 div 로 준다.
    분야 칩 [data-news-chips] [data-chip] 은 [data-news-list] li[data-theme] 을 거른다. `뉴스 n건 더 보기` [data-news-more] 는 li[data-more] 를 편다. */
 (function () {
@@ -4375,7 +4360,7 @@ function newsStrip(box, track, dotBox) {
   var chips = root.querySelector('[data-news-chips]'), list = root.querySelector('[data-news-list]'), more = root.querySelector('[data-news-more]');
   if (!chips || !list) return;
   var items = [].slice.call(list.querySelectorAll('li[data-theme]')), shown = parseInt(list.getAttribute('data-shown') || '10', 10), opened = false, extra = 0, current = '주요 뉴스';
-  /* 한국 리포트: 첫 칩 이름 = 렌더러가 준 것(`Newfact` = 전체 보기), data-step 이 있으면 누를 때마다 그만큼(10건씩), 버튼 글자 = data-more-label. 없으면 옛 동작(미국) */
+  /* 한국 리포트: 첫 칩 이름 = 렌더러가 준 것(`Newfact` = 전체 보기), data-step 이 있으면 누를 때마다 그만큼(10건씩), 버튼 글자 = data-more-label. 없으면 기본 동작(미국) */
   var firstChip = chips.querySelector('[data-chip]'), step = parseInt(list.getAttribute('data-step') || '10', 10), moreLabel = list.getAttribute('data-more-label') || '뉴스';
   if (firstChip) current = firstChip.getAttribute('data-chip');
   var pickChip = current;
@@ -4405,7 +4390,7 @@ function newsStrip(box, track, dotBox) {
 
 /* ============================================================ 리포트 탭 (글 보기)
    디자인-가이드라인 11절. 렌더러가 h2 에 단 data-tab 을 읽어 탭을 만든다 —
-   data-tab 이 하나도 없는 옛 글은 세로 그대로.
+   data-tab 이 하나도 없는 글은 세로 그대로.
    머리(data-cards 또는 data-lead 부터 첫 h2 전까지)는 첫 탭으로. 탭 이름과 같은 구획 제목은 숨기고 제목 옆 요약은 안내 줄로.
    패널 안에 소제목(data-sub)이 셋 이상이면 서브탭. 선택 탭은 URL 해시 #tab-n 에 남긴다. */
 (function () {
@@ -4490,7 +4475,7 @@ function newsStrip(box, track, dotBox) {
   }
   var hm = /^#tab-(\d)$/.exec(location.hash || ''), hn = /^#tab-(.+)$/.exec(location.hash || ''), byName = -1;
   /* #tab-캘린더 처럼 탭 이름으로도 연다 — 홈 일정 배너 → 종목 페이지 캘린더 탭. 탭 순서가 종목마다 달라 번호 대신 이름 */
-  if (!hm && hn) { try { var want = decodeURIComponent(hn[1]); var alias = { '일정': '캘린더', '캘린더': '일정' }[want];   /* 탭 이름을 바꾼 뒤에도 옛 글 · 옛 링크가 열리게 */
+  if (!hm && hn) { try { var want = decodeURIComponent(hn[1]); var alias = { '일정': '캘린더', '캘린더': '일정' }[want];   /* 탭 이름이 바뀌어도 지난 글 · 지난 링크가 열리게 */
     panels.forEach(function (x, j) { if (byName < 0 && x.b.textContent === want) byName = j; });
     if (byName < 0 && alias) panels.forEach(function (x, j) { if (byName < 0 && x.b.textContent === alias) byName = j; }); } catch (e) {} }
   select(hm ? Math.min(parseInt(hm[1], 10), panels.length - 1) : byName >= 0 ? byName : 0, true);
@@ -4512,7 +4497,7 @@ function newsStrip(box, track, dotBox) {
       row.classList.remove('goto-flash'); void row.offsetWidth; row.classList.add('goto-flash');
       return;
     }
-    if (!hit) {   /* 접기 카드가 아니면 같은 이름의 구획 제목(h2 — 오늘 탭 `뉴스`)으로 (P264, 옛: 탭 맨 위에서 멈췄다) */
+    if (!hit) {   /* 접기 카드가 아니면 같은 이름의 구획 제목(h2 — 오늘 탭 `뉴스`)으로 */
       var h = [].slice.call(panels[idx].p.querySelectorAll('h2')).filter(function (x) { return x.textContent.trim().indexOf(card) === 0 && x.offsetParent; })[0];
       if (h) window.scrollTo(0, Math.max(0, h.getBoundingClientRect().top + window.pageYOffset - stickH() - 12));
       return;
@@ -4614,7 +4599,7 @@ window.asTitleBack = function (ev, fallback) {
     var strip = host.querySelector('[data-person-strip="' + key + '"]');
     if (strip) take(strip);
     take(page);
-    var sub = page.querySelector('[data-sub]'); if (sub) sub.style.display = 'none';   /* 소제목(이름 · 직함)은 제목 줄이 대신한다 */
+    var sub = page.querySelector('[data-sub]'); if (sub) sub.style.display = 'none';   /* 소제목(이름 · 직함)은 제목 줄이 맡는다 */
     detail.hidden = false;
     try { history.replaceState(null, '', location.pathname + location.search + '#person-' + key); } catch (e) {}   /* 인물 화면 주소 — 홈 카드 줄 · 공유가 여기로 온다 */
     try { window.scrollTo(0, 0); } catch (e) {}
@@ -4629,8 +4614,8 @@ window.asTitleBack = function (ev, fallback) {
   if (hm) { var pa = list.querySelector('[data-person="' + hm[1] + '"]'); if (pa) openPerson(pa); }
 })();
 
-/* ============================================================ 상세 페이지 고정 제목 줄 (: "모든 상세 페이지 — 로고 영역은 스크롤되어 사라지고 제목 영역만 최상단 고정,
-   제목 왼쪽에 뒤로 가기 버튼, 오른쪽에 공유 버튼")
+/* ============================================================ 상세 페이지 고정 제목 줄
+   모든 상세 페이지 — 로고 줄은 스크롤되어 사라지고 제목 줄만 맨 위 고정, 제목 왼쪽에 뒤로 가기, 오른쪽에 공유.
    글 보기(.item-view)의 제목을 고정 줄(.pr-sticky)로 감싸고 네모 화살표(.pr-back)를 붙인다. 화살표 주소 = 본문 [data-title-back] → 아래 [목록] 버튼 주소 → 홈.
    공유 버튼은 위 공유 IIFE 가 제목 오른쪽에 둔다. 인물 발언 글은 그 IIFE 가 이미 줄을 만들었으므로 건너뛴다. 로고 줄은 CSS(body.item-view .navbar)가 고정을 푼다. */
 (function () {
@@ -4646,7 +4631,7 @@ window.asTitleBack = function (ev, fallback) {
   back.href = (mark && mark.getAttribute('data-title-back')) || (lu && lu.getAttribute('href')) || '/';
   back.setAttribute('aria-label', (mark && mark.getAttribute('data-title-back-label')) || (mark ? '홈' : '목록'));
   back.innerHTML = '<svg viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 3.5L5.5 8 10 12.5"/></svg>';
-  /* 밖에서 바로 들어왔을 때 갈 곳 = 본문 [data-title-back] → 아래 버튼의 최종 주소(종목 상세: 시총 목록 · 홈) → 홈. 예전엔 버튼 주소가 정해지기 전에 읽어 종목 상세 화살표가 늘 홈이었다 */
+  /* 밖에서 바로 들어왔을 때 갈 곳 = 본문 [data-title-back] → 아래 버튼의 최종 주소(종목 상세: 시총 목록 · 홈) → 홈. 버튼 주소가 정해진 뒤에 읽는다 */
   back.addEventListener('click', function (e) {
     window.asTitleBack(e, function () { var b = document.querySelector('.post-nav-list'); return (mark && mark.getAttribute('data-title-back')) || (b && b.href) || '/'; });
   });
@@ -4697,8 +4682,8 @@ window.asTitleBack = function (ev, fallback) {
   if (mq.addEventListener) mq.addEventListener('change', apply); else if (mq.addListener) mq.addListener(apply);
 })();
 
-/* ============================================================ 전환 버튼 (data-switch) · 오늘·5일 (data-hz-control) — 2026-10-11
-   data-switch: 렌더러가 버튼 줄([data-switch-bar])과 패널([data-switch-panel])을 둔다 — 트럼프 시장 반응의 부정·긍정·전체 하위탭.
+/* ============================================================ 전환 버튼 (data-switch) · 오늘·5일 (data-hz-control)
+   data-switch: 렌더러가 버튼 줄([data-switch-bar])과 패널([data-switch-panel])을 둔다 — 하위탭.
    data-hz-control: 오늘 · 5일 버튼 한 쌍 — 같은 탭 패널 안의 모든 [data-hz-panel]을 함께 바꾼다. 서브탭 줄(.rt-sub)이 있으면 그 오른쪽으로 옮긴다.
    JS가 없으면 버튼은 숨고 패널은 세로로 다 보인다. */
 (function () {
@@ -4733,8 +4718,8 @@ window.asTitleBack = function (ev, fallback) {
   });
 })();
 
-/* ============================================================ 글 본문 정렬 버튼 (data-sort-for) — 2026-10-26 한국 증시 리포트 M3
-   홈 H12 버튼과 같은 모양. 순환: 처음 회색(렌더러 순서 그대로) → 상승순(빨강) → 하락순(파랑) → 회색(처음 순서로) → 상승순 …
+/* ============================================================ 글 본문 정렬 버튼 (data-sort-for)
+   홈 정렬 버튼과 같은 모양. 순환: 처음 회색(렌더러 순서 그대로) → 상승순(빨강) → 하락순(파랑) → 회색(처음 순서로) → 상승순 …
    목록 [data-sort-list="이름"] 바로 아래 줄([data-ret] = 오늘 등락 %)을 다시 놓는다. 첫 줄은 위 구분선 없음. JS가 없으면 버튼은 숨은 채(hidden).
    쓰는 곳: 한국 증시 리포트 시총 상위 10 · 한국 · 미국 시가총액 순위 목록 페이지 */
 (function () {
@@ -4758,13 +4743,13 @@ window.asTitleBack = function (ev, fallback) {
 })();
 
 /* ============================================================ TOP 버튼
-   글 아래 목록 줄 오른쪽 끝의 .post-nav-top — 누르면 맨 위로 부드럽게. 이전 글 · 다음 글 버튼은 같은 날 삭제 */
+   글 아래 목록 줄 오른쪽 끝의 .post-nav-top — 누르면 맨 위로 부드럽게 */
 (function () {
   'use strict';
   /* 목록 화면 맨 아래 '더 많은 게시물'(블로그 언어가 영어라 More posts)은 한국어로 */
   [].slice.call(document.querySelectorAll('.blog-pager-older-link')).forEach(function (a) { if (!/개 더 보기$/.test(a.textContent)) a.textContent = '더 보기'; });   /* 피드로 다시 그린 목록은 `뉴스 10개 더 보기` 꼴을 그대로 둔다 */
   /* 목록 버튼이 갈 곳을 본문이 정할 때 —
-     본문의 [data-list-url] 이 있으면 그 주소로. 고정 페이지는 라벨이 없어 테마 기본값(데일리 목록)으로 가던 것을 바로잡는다 */
+     본문의 [data-list-url] 이 있으면 그 주소로. 고정 페이지는 라벨이 없어 테마 기본값(데일리 목록)으로 가지 않게 */
   var lu = document.querySelector('.post-body [data-list-url]');
   var navs = [].slice.call(document.querySelectorAll('.post-nav-list:not(.post-nav-study)'));   /* 주식 공부 목록 버튼은 이름 · 주소 고정 */
   var setNav = function (text, href) { navs.forEach(function (a) { a.textContent = text; a.href = href; }); };
@@ -5006,7 +4991,7 @@ window.asTitleBack = function (ev, fallback) {
     if ((here && a.getAttribute('data-latest') === here) || (!a.hasAttribute('data-latest') && h === path)) a.classList.add('is-here');
   });
   /* 최신 글 찾기 = 손가락이 닿는 순간 시작(누를 때 기다림을 줄인다), 찾는 동안 맨 위 진행 막대 · 0.4초 넘으면 가운데 돌기(startNav).
-     6초 안에 못 찾으면 목록 주소로 — 폰 통신에서 피드가 2.5초를 넘겨 미국 리포트가 목록으로 가던 것 */
+     6초 안에 못 찾으면 목록 주소로 — 폰 통신에서는 피드가 2.5초를 넘기기도 한다 */
   var pre = {};
   function latest(lbl) {
     if (!pre[lbl]) pre[lbl] = fetch('/feeds/posts/summary/-/' + encodeURIComponent(lbl).replace(/%2F/g, '/') + '?alt=json&max-results=1')

@@ -12,14 +12,14 @@
      둘 중 하나만 받아도 그 시장으로 답한다 — 둘 다 실패해야 "불러오지 못했습니다" */
   var INDEX_BASE = 'https://cdn.jsdelivr.net/gh/red6keep-droid/alphascope@gh-pages/search/';
   var INDEX_FILES = ['us.json', 'kr.json'];
-  var OPTS = window.AS_SEARCH_OPTS || {};   // 테마: { chat: false } — 질문하기 버튼은 목업에서만 (2026-11-11 검색만 반영)
+  var OPTS = window.AS_SEARCH_OPTS || {};   // 테마: { chat: false } — 질문하기 버튼은 목업에서만
   var MINUS = '−';
 
   /* ---------- 색인 ---------- */
   var indexP = null;
   function fetchJson(u) { return fetch(u).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }); }
   function fetchIndex() {
-    /* ?v=시간 — jsDelivr 가 브라우저에 7일(max-age=604800) 캐시를 주어, 한 번 연 사람은 일주일 옛 값을 봤다.
+    /* ?v=시간 — jsDelivr 가 브라우저에 7일(max-age=604800) 캐시를 주어 그대로 두면 일주일 옛 값을 본다.
        색인은 하루 2~3번 바뀌므로 한 시간 단위로 새로 받고, 그 시간 안에는 브라우저 캐시를 쓴다 */
     var v = '?v=' + Math.floor(Date.now() / 3600000);
     var got = INDEX_FILES.map(function (f) { return fetchJson(INDEX_BASE + f + v).catch(function () { return null; }); });
@@ -448,7 +448,7 @@
     }
     if (other.length) out += '<p class="as-note">같은 기간 ' + (down ? '좋은' : '나쁜') + ' 소식도 ' + other.length + '건 있었습니다.</p>';
     if (sec) out += (mine.length || anTxt || open.length ? '<p class="as-note">기사 · 애널리스트에서 모은 것입니다. 원인을 판단한 것은 아닙니다.</p>' : '') + '</div>';   // 빈 칸엔 안내를 붙이지 않는다
-    // ③ 시장 · 업종도 같이 움직였나 — 화면 순서는 `무엇이 이유로 꼽혔나?` 다음 (2026-11-12 제안 순서)
+    // ③ 시장 · 업종도 같이 움직였나 — 화면 순서는 `무엇이 이유로 꼽혔나?` 다음
     var cmpHtml = '';
     if (peers.length && me != null) {
       var mkt = peers[0], sec = peers[1], vm = moveOf(mkt[1].p, w[0]), vs = sec ? moveOf(sec[1].p, w[0]) : null;
@@ -601,7 +601,7 @@
   /* 함께 보는 페이지.
      Blogger 피드 검색은 고정 페이지(종목 페이지)를 못 찾고, 종목 이름이 한 번 나온 날짜별 리포트만 돌려준다 → 종목을 찾았으면 쓰지 않는다.
      종목을 찾았으면 = 그 시장 시총 TOP 10 · 그 시장 증시 리포트(이름 · 주소 = design_kit.REPORT_LINKS).
-     못 찾았으면 = 그 말이 나온 글(피드 검색, 최대 3) + 두 시장 리포트. `블로그에서 더 찾기`(Blogger /search)는 없앤다 — 그 화면이 옛 글 하나만 보인다 */
+     못 찾았으면 = 그 말이 나온 글(피드 검색, 최대 3) + 두 시장 리포트. `블로그에서 더 찾기`(Blogger /search)는 두지 않는다 — 그 화면은 지난 글 하나만 보인다 */
   var LINKS = {
     us: ['미국 증시 리포트', BLOG + '/search/label/%EB%8D%B0%EC%9D%BC%EB%A6%AC%20%EB%B8%8C%EB%A6%AC%ED%95%91'],
     kr: ['한국 증시 리포트', BLOG + '/search/label/%ED%95%9C%EA%B5%AD%20%EC%A6%9D%EC%8B%9C%20%EB%A6%AC%ED%8F%AC%ED%8A%B8'],
@@ -685,7 +685,7 @@
         if (!a.stocks.length && a.c.market) {   // 지수 · 환율 · 금리 즉답 — 못 읽으면 안내 한 줄 그대로
           marketCard(q).then(function (h) { if (h && input.value.trim() === q) out.querySelector('.as-answer').innerHTML = h; }, function () {});
         }
-        if (!a.stocks.length && !a.c.market) {   // 즉답 색인 밖 종목(간단 종목) — 그 종목 페이지로 (2026-11-16)
+        if (!a.stocks.length && !a.c.market) {   // 즉답 색인 밖 종목(간단 종목) — 그 종목 페이지로
           loadNames().then(function (rows) {
             var hit = pageMatches(rows, q);
             if (hit.length && input.value.trim() === q) {
@@ -746,7 +746,7 @@
       log.scrollTop = log.scrollHeight;
       return b;
     }
-    say('bot', '<p>궁금한 종목을 물어보세요. 주가 · 등락 · 실적 · 기술 지표 · 회사 정보를 바로 답해 드립니다.</p>' + chips('as-chips'));   // 옛 `종목 숫자를 물어보세요` — 숫자를 아는 독자는 없다
+    say('bot', '<p>궁금한 종목을 물어보세요. 주가 · 등락 · 실적 · 기술 지표 · 회사 정보를 바로 답해 드립니다.</p>' + chips('as-chips'));   // 숫자(종목 코드)로 묻게 하지 않는다 — 숫자를 아는 독자는 없다
 
     function ask(q) {
       q = q.trim();
