@@ -118,7 +118,6 @@ ARCHIVE_SEED = [
 # 발행 여부는 블로그 실제 페이지(www.newfact.app 글자 · 피드)와 origin/main 코드로 확인해 옮긴다 — 발행된 기능은 LIVE 로, 대표가 아닌 지난 시안은 표에서 빼 휴지통으로.
 # 11-26 대조: 업계상황 탭 · Newfact 뉴스(글 · 홈 카드 · 사실) · 종목 새 카드 넷 · 회사 소개 안내 줄 · 늦은 날 상자 · 푸터 링크 = 블로그에 있음 → 발행 예정에서 뺌.
 PLAN = [   # (기능 이름, 남은 일 — 한 줄, 파일 패턴 "폴더/파일")
-    ("Newfact 칼럼 목록 페이지 (/p/columns.html — 전체 메뉴 Newfact 칼럼, 줄 앞 배너 캐릭터 · 10편 넘으면 아래 페이지 번호) · 연재 카드 다음 편 · 이전 편 앞 캐릭터", "미확정 — 사용자 확인 → 목록 페이지 게시 · 3 · 4편 다시 올림 · 테마 붙여넣기(메뉴 → 목록)", ["future-diary/mock_column_list*"]),
     ("홈 카드 날짜 — 한 화면 한 날짜 (아침 · 오후 · 휴장, 상황 8개 지금 ↔ 바뀐 뒤)", "날짜 확인 → 테마 붙여넣기 → 블로그 홈 두 화면 확인", ["home-split/mock_card_dates.html"]),
     ("이 종목을 말한다 — 엔비디아 2026년 11월 (종목 심층 리포트 1편, 글 화면)", "초안 확인(길이 · 지난 비슷한 자리 표 · 제목 · 그래프 · 한 곳 보도 목록) → 틀 확정 → 숫자를 build.py 로 → 발행 + 기록 대장 한 줄 (기획 = 비공개 종목-심층-리포트-기획.md 0절)", ["stock-monthly/mock_monthly_*"]),
     ("주간 시황 (주말 편 — 한국 돌아보기 · 한국 미리 보기 · 미국 돌아보기 · 미국 미리 보기)", "화면 확인 → 수집기 답(요청 57절 Q46 ~ Q51) → 발행기 · 예약 (기획 = 비공개 주간-시황-기획.md 0절)", ["market-commentary/mock_weekly_*"]),
@@ -143,7 +142,7 @@ PLAN_NOMOCK = [   # 목업 파일이 이 PC 에 없는 발행 예정 기능 — 
 # 블로그에 있는 기능 — 대표 목업만.
 # 종목 100여 개 · 지난 시안 · 게시용 본문은 표에 안 적어 자동으로 `쓰지 않는 목업` (주소로는 그대로 열림).
 LIVE = [
-    ("Newfact 칼럼 (글 화면 = 4편 시장의 계산 · 홈 Newfact 칼럼 카드) — 12-06 1 ~ 4편 발행", ["future-diary/mock_future_tesla_spacex_market.html", "future-diary/mock_future_home_*"]),   # 기획 = 비공개 미래-일기-기획.md 0절 · 새 편 시안은 같은 폴더 mock_future_* 로 생김
+    ("Newfact 칼럼 (글 화면 = 4편 시장의 계산 · 홈 Newfact 칼럼 카드 · 목록 페이지 /p/columns.html) — 12-06 1 ~ 4편 발행 · 목록 게시", ["future-diary/mock_future_tesla_spacex_market.html", "future-diary/mock_future_home_*", "future-diary/mock_column_list.html"]),   # 기획 = 비공개 미래-일기-기획.md 0절 · 새 편 시안은 같은 폴더 mock_future_* 로 생김
     ("글 목록 화면 (지난 기록 페이지 — 미국 · 한국 증시 리포트 · 증시 시황 · Newfact 뉴스 · 인물 발언) — 11-29 확정", ["list-pages/mock_list_*"]),
     ("Newfact 캐릭터 소개 (캐릭터 10명 · 히어로 그림) — 11-27 확정", ["comments/mock_comments_characters.html"]),   # 기획 댓글-캐릭터-기획.md 4번 확정 · 블로그 적용 = 토론 저장소 Cloudflare 적용 뒤
     ("댓글 보기 화면 (Newfact 기사 · 리포트 · Hot Issue · 증시 전망 · 시황 · 종목 카드 · 글쓰기 · 글 화면 · 알림창 · 프로필 등) — 11-28 · 11-29 확정",
