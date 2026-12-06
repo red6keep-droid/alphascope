@@ -147,7 +147,7 @@ figure[data-bleed].wf-up img{{transform:translateY(-100%);opacity:0;}}
 def diary_html():
     d = DIARY
     return (f'<div id="wf-diary" aria-hidden="true"><div class="wf-in">'
-            f'<img class="wf-banner" src="{BANNER}" alt="쩐의 전쟁 만화로 보는 증시시황" width="1086" height="291">'
+            f'<img class="wf-banner" src="{BANNER}?v={int(os.path.getmtime(os.path.join(BASE, "output", BANNER)))}" alt="쩐의 전쟁 만화로 보는 증시시황" width="1086" height="291">'
             f'<button id="wf-x" type="button" aria-label="닫기"><svg width="14" height="14" viewBox="0 0 10 10" fill="none" stroke="#fff" stroke-width="1.4" stroke-linecap="round" aria-hidden="true"><path d="M2 2l6 6M8 2L2 8"/></svg></button><h3>{d["title"]}</h3>'
             f'{fig(d["img"], d.get("ph"))}'
             f'<p>{d["text"]}</p>'
