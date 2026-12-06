@@ -676,7 +676,8 @@ def terms():
         + NO_TOP_LINE)
     # 본문 행간 29 → 28(12-01 사용자 — 개인정보처리방침 초안과 같게, 16px 글자와 홀짝 맞음). 호 번호 칸 14px = 28 + 위 1 → 27 + 위 1
     out = out.replace(f"line-height:{PRIV_LH - 1}px;padding-top:1px;", f"line-height:{PRIV_LH - 2}px;padding-top:1px;")
-    return out.replace(f"line-height:{PRIV_LH}px;", f"line-height:{PRIV_LH - 1}px;")
+    # data-nf-board-off = 이용약관은 사이트 안내라 댓글 칸 · 글 끝 `댓글` 버튼을 끈다(테마 푸터 앞 스크립트가 읽음 — 테마 QUIET 목록에 빠져 있던 것)
+    return '<span data-nf-board-off="1" hidden></span>' + out.replace(f"line-height:{PRIV_LH}px;", f"line-height:{PRIV_LH - 1}px;")
 
 
 def comment_page():
