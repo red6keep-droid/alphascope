@@ -107,14 +107,47 @@ KR_PREVIEW = {
 US_REVIEW = {
     "date": "2026-11-29", "slot": "am", "kind": "week-review",
     "title": "젠슨 황 복귀로 시작해 블랙프라이데이로 끝난 반등의 한 주",
-    "overview": "지난주 나스닥이 5% 넘게 급락한 뒤 맞은 이번 주, **뉴욕 증시는 S&P 500 이 5.60% 오르며 한 주 만에 낙폭을 거의 되찾았습니다**. 월요일 ==젠슨 황의 엔비디아 복귀==가 반도체를 끌어올렸고, 추수감사절 뒤 금요일에는 ==블랙프라이데이 소비 호조==가 11개 업종을 모두 밀어 올렸습니다. 다만 화요일 · 수요일에는 수출 규제와 물가 · 관세 부담에 기술주가 밀려, 반등의 힘이 AI 한 축에 기대고 있다는 점이 다음 주에 남았습니다.",
+    "overview": "지난주 나스닥이 5% 넘게 급락한 뒤 맞은 이번 주, **S&P 500 은 5.60%, 나스닥은 6.68% 올랐습니다**. 다만 오름폭의 대부분은 ==젠슨 황의 엔비디아 복귀 소식이 나온 월요일 하루==에 나왔습니다. 화 · 수요일에는 물가와 수출 통제 부담에 나스닥이 밀렸지만 다우와 소형주가 버텼고, 추수감사절 뒤 금요일에는 블랙프라이데이 소비 호조에 11개 업종이 모두 올랐습니다.",
+    # 주 초 전문가 의견 → 한 주 뒤 결과: 그 주 평일 미국 시황 글(11.25 · 11.26 아침 편)에 실린 의견을 주말 숫자와 맞댐. 월요일 장 글은 발행되지 않아 화요일부터
+    "thoughts": [
+        {"when": "11.24 화", "said": "엔비디아가 5.98% 내린 날, 트리바리에이트 대표 애덤 파커는 기술주가 내린 만큼 가격 매력이 높아졌다고 봤습니다.",
+         "verdict": "맞음", "line": "나스닥은 금요일 화요일 종가보다 1.67% 높게 마쳤습니다.",
+         "result": "수요일까지 한 번 더 밀린 나스닥은 **금요일 기술 업종이 2.66% 오르며 24,129.50 으로 마쳤습니다**. 브로드컴이 금요일 3.55% 올랐고 메타는 수요일과 금요일에 3.87%, 2.94% 올랐습니다. 다만 ==엔비디아는 이 반등에 끼지 못했습니다==."},
+        {"when": "11.24 화", "said": "같은 날 로슈포트 자산운용 대표 카일 배스는 엔비디아 매출에서 중국 · 동남아 비중이 약 40%라 수출 제한이 부담이라고 짚었습니다.",
+         "verdict": "맞음", "line": "엔비디아는 기술 업종이 반등한 금요일에도 홀로 내렸습니다.",
+         "result": "수요일 말레이시아 등 동남아 칩 선적 중단 소식에 **엔비디아는 2.22% 내렸고**, 금요일에는 최신 블랙웰 칩이 중국 시설에서 발견된 정황이 알려지며 0.02% 내렸습니다. 금요일 종가는 화요일보다 2.24% 낮았습니다."},
+        {"when": "11.25 수", "said": "10월 PCE 물가가 3.8% 오른 날, 알리안츠 수석 경제 자문 모하메드 엘에리언은 12월 금리 인상이 불가피하다고 봤습니다.",
+         "verdict": "지켜볼 일", "line": "판단은 12월 9일 FOMC 에서 나옵니다.",
+         "result": "목요일 휴장 뒤 금요일 증시는 금리보다 **소비와 AI 심리에 반응해 11개 업종이 모두 올랐습니다**. 금리 인상 여부는 다음 주 고용보고서를 거쳐 ==12월 9일 FOMC 에서 확인할 일==로 남았습니다."},
+    ],
     "drivers": [
-        {"heading": "엔비디아 리더십과 반도체",
-         "body": "월요일 **젠슨 황의 엔비디아 복귀 소식에 S&P 500 이 4.61% 뛰었습니다**. 그러나 화요일에는 ==기술주 차익 매도와 대중국 수출 규제==가 겹쳐 나스닥이 1.49% 밀렸고, 수요일에도 엔비디아 약세가 이어졌습니다. 반도체가 지수를 끌어올리고 다시 끌어내린, 한 종목의 소식에 크게 흔들린 한 주였습니다."},
-        {"heading": "물가 · 관세 부담과 연휴 소비",
-         "body": "기술주가 흔들리는 사이, 시장의 다른 축은 소비였습니다. 수요일에는 ==물가와 관세 부담==에 장중 크게 밀렸다가 장 후반 매수로 혼조 마감했고, 금요일에는 **블랙프라이데이 소비 호조가 확인되며 11개 업종이 모두 올랐습니다**. 연휴 소비가 버텨 준 만큼, 다음 주 고용 지표가 이 흐름을 이어 줄지가 관건입니다."},
+        {"heading": "엔비디아는 한 주 17% 올랐는데, 화요일부터는 내리기만 한 까닭", "icon": "t_chip",
+         "body": "**엔비디아는 한 주로 보면 17.25% 올랐습니다**. 그런데 오름폭은 모두 월요일 하루(27.56%)에서 나왔고, 화요일부터 금요일까지 세 거래일은 모두 내렸습니다. @@CHART0@@화요일에는 차익 매도에 5.98% 내렸고, 수요일에는 동남아 칩 선적 중단과 S&P 글로벌의 신용등급 하향 검토 소식이 겹쳐 2.22% 내렸습니다. 금요일에는 기술 업종이 2.66% 오르는 동안에도 홀로 0.02% 내렸습니다. ==젠슨 황 복귀라는 한 번의 소식이 한 주 오름폭을 만들었고, 그 뒤로는 수출 통제가 발목을 잡았습니다==. 같은 기간 메타는 수요일과 금요일에 더 올라 한 주 11.22% 올랐습니다."},
+        {"heading": "나스닥이 내린 이틀, 다우와 소형주는 오른 까닭", "icon": "bars",
+         "body": "화요일과 수요일 **나스닥은 1.49%, 0.63% 내렸지만, 다우와 러셀 2000 은 이틀 모두 올랐습니다**. @@CHART1@@기술주에서 나온 돈이 화요일에는 일라이 릴리(2.82% 상승) 등 헬스케어와 필수소비재로, 수요일에는 소재와 부동산으로 옮겨갔습니다. 10월 PCE 물가가 3.8% 오르며 12월 금리 인상 경계가 커진 이틀이었지만, ==기술주가 쉬는 날에는 다른 업종이 지수를 받쳐== S&P 500 은 이틀을 합쳐 0.76% 내리는 데 그쳤습니다. 금요일에는 블랙프라이데이 소비 호조로 아마존이 3.34% 오르는 등 11개 업종이 모두 올랐습니다."},
     ],
     "takeaway": "한 주 동안 소재 · 기술 · 커뮤니케이션이 크게 올랐고, 에너지와 필수소비재는 오름폭이 가장 작았습니다.",
+    # Newfact 기록 = 미국 증시 전망(증시 전망 페이지 Timeline 11.23 ~ 27 실제 기록). 이슈 줄은 한국 편과 같은 이슈 기록이라 미국 편에는 싣지 않음
+    "records": {
+        "issues": [],
+        "forecasts": [
+            ("엔비디아 급등, 조정 올까 더 오를까?", "개시", "조정 조짐", "화요일에 전망을 열었고, 수요일에는 지켜보는 중이었습니다. 금요일에는 급등 폭의 39%를 반납해 조정 쪽으로 기울었습니다. 1.9%p 더 반납하면 조정으로 판정됩니다."),
+            ("S&P 500 급락, 반등할까 더 빠질까?", "개시", "맞음", "11.20 급락 뒤 주 초에 전망을 열었고, 하루 만에 급락 폭의 109%를 되찾아 ‘반등’이 맞았습니다."),
+            ("브로드컴 급락, 반등할까 더 빠질까?", "개시", "반등 조짐", "수요일에는 급락 폭의 절반 가까이 회복했다가 금요일에는 40% 회복한 자리로 조금 물러섰습니다. 1.2%p 더 회복하면 반등으로 판정됩니다."),
+            ("에너지 업종 급락, 반등할까 더 빠질까?", "개시", "반등 조짐", "급락 폭의 37%를 회복한 채 한 주를 마쳤습니다. 0.8%p 더 회복하면 반등으로 판정됩니다."),
+        ],
+    },
+    "day_notes": {"2026-11-23": "젠슨 황의 엔비디아 복귀 소식에 엔비디아가 27.56% 뛰며 나스닥이 6.35% 올랐습니다.",
+                  "2026-11-24": "엔비디아 차익 매도와 수출 블랙리스트 추가에 기술주가 내렸고, 돈은 헬스케어로 옮겨갔습니다.",
+                  "2026-11-25": "10월 PCE 물가가 3.8% 오르며 금리 인상 경계가 커졌지만, 장 후반 매수에 낙폭을 줄였습니다.",
+                  "2026-11-27": "블랙프라이데이 소비 호조와 AI 심리 회복에 11개 업종이 모두 올랐습니다."},
+    # 한 주 분석 그래프 재료 — 평일 묶음 실제 값(하루 등락 %, 월 ~ 금, 목요일 휴장 = 0)
+    "charts": {"cum": [("엔비디아", [27.56, -5.98, -2.22, 0.0, -0.02]), ("메타", [5.46, -1.37, 3.87, 0.0, 2.94]), ("S&P 500", [4.61, -0.49, -0.27, 0.0, 1.6])],
+               "idx": {"names": ("나스닥", "러셀 2000"), "rows": [("월", [6.35, 3.38]), ("화", [-1.49, 0.60]), ("수", [-0.63, 0.73]), ("금", [2.33, 1.73])]}},
+    "next": ["고용보고서 — 금요일 11월 고용이 12월 금리 인상 경계를 키우는지 덜어 주는지",
+             "엔비디아 의회 청문회 — 한 주 내내 엔비디아를 누른 수출 통제가 어디까지 가는지",
+             "블랙프라이데이 뒤 소비 — 연휴 소비 호조가 이어지는지",
+             "국제 유가 — 중동 공급 차질이 물가로 이어지는지"],
 }
 
 US_PREVIEW = {
@@ -200,6 +233,7 @@ def thoughts_card(items, color):
 # 코스피 · 코스닥 = 관심 종목 `네 칸씩` 작은 봉차트 그대로(experiments/stock-lists/stock_lists.js thumb — 봉 · 이동평균 20 · 60 · 격자 · 날짜,
 # 옆으로 밀면 지난 구간 · 손을 떼면 미끄러지다 멈춤). 자료 = 1년 일봉(목업 = static/weekly-mock/index_bars_2026-11-27.json, 운영에서는 주간 묶음이 실어야 함)
 IDX_BARS = os.path.join(BASE, "static", "weekly-mock", "index_bars_2026-11-27.json")
+IDX_BARS_US = os.path.join(BASE, "static", "weekly-mock", "index_bars_us_2026-11-27.json")   # S&P 500 · 나스닥 1년 일봉(목업 자리 채우기 — 운영은 주간 묶음에)
 WG_CSS = ("<style>.wk-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 8px;}"
           ".wk-cell{display:block;min-width:0;margin:0;padding:8px 6px 4px;overflow:hidden;touch-action:pan-y;-webkit-user-select:none;user-select:none;border:1px solid #E2E8F0;border-radius:8px;box-sizing:border-box;background:#fff;cursor:grab;}"
           ".wk-cell b{display:block;font-size:15px;line-height:22px;font-weight:700;color:#111;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}"
@@ -241,14 +275,14 @@ window.addEventListener('resize',grid);grid();window.addEventListener('load',gri
 })();</script>"""
 
 
-EN = {"코스피": "KOSPI", "코스닥": "KOSDAQ"}   # 지수 차트 머리 · 버튼 글자
+EN = {"코스피": "KOSPI", "코스닥": "KOSDAQ", "S&P 500": "S&P 500", "나스닥": "NASDAQ"}   # 지수 차트 머리 · 버튼 글자
 
 
-def index_charts(to, prev_to, names=("코스피", "코스닥")):
+def index_charts(to, prev_to, names=("코스피", "코스닥"), bars_file=IDX_BARS):
     """머리글 아래 지수 봉차트 한 칸 = 관심 종목 `두 칸씩` 크기(종목 페이지 봉차트 candle_chart.js 그림만, 1년 일봉).
     머리 = 이름 · 한 주 등락 · 종가 | `코스닥 보기`(누르면 코스닥 차트로, 글자는 `코스피 보기`) · 전체 화면. 전체 화면에서는 봉차트의 머리 · 버튼이 다 나온다."""
     import json
-    data = json.load(open(IDX_BARS, encoding="utf-8"))
+    data = json.load(open(bars_file, encoding="utf-8"))
     css = re.search(r'WATCH_CSS = """(.*?)"""', open(os.path.join(BASE, "..", "stock-lists", "publish_stock_lists_page.py"), encoding="utf-8").read(), re.S).group(1)
     js = open(os.path.join(BASE, "..", "candle_chart.js"), encoding="utf-8").read()
     heads, roots = {}, []
@@ -317,6 +351,14 @@ def foreign_chart(rows):
     g = [(wd, [round(v / 10000, 2)]) for wd, v in rows]
     return (C.chart_card("외국인 코스피 순매수 (조 원)", g, [C.sign_bg], [C.sign_fg], [], fmt=lambda v: f"{v:+.2f}".replace("-", "−"))
             + caption("위 = 산 날 · 아래 = 판 날 · 금요일 값은 다음 거래일에 나옵니다"))
+
+
+def idx_day_chart(d):
+    """두 지수 하루 등락 세로 막대 나란히 — 미국 돌아보기(나스닥 = 주인공 색 · 러셀 2000 = 청록). 휴장일은 칸 없음."""
+    a, b = d["names"]
+    cols = [dk.CHART_MAIN, "#14B8A6"]
+    return (C.chart_card(f"{a} · {b} 하루 등락 (%)", d["rows"], [lambda v: cols[0], lambda v: cols[1]], [C.sign_fg, C.sign_fg],
+                         [(a, cols[0]), (b, cols[1])], fmt=lambda v: f"{v:+.2f}".replace("-", "−")))
 
 
 def sector_bars(secs, base_name, base_chg):
@@ -460,9 +502,12 @@ def icon_heads(html, col, first_gap=False):
         if not x.get("icon"):
             continue
         for i in range(1, 6):
-            old = f'<span style="display:flex;align-items:center;gap:7px;"><span>{i}. {dk.esc(x["heading"])}</span>'
-            if old not in html:
+            # 소제목 안 숫자에 방향 색(▲17%)이 입혀져도 찾도록 — 글자만 비교하고, 바꿀 때는 색 없는 소제목으로
+            pat = re.compile(r'<span style="display:flex;align-items:center;gap:7px;"><span>' + f"{i}. " + r'((?:(?!</?span[ >]).|<span[^>]*>(?:[^<]|<span[^>]*>[^<]*</span>)*</span>)*?)</span>')
+            hits = [m.group(0) for m in pat.finditer(html) if re.sub(r"<[^>]+>|[▲▼]", "", m.group(1)) == re.sub(r"[▲▼]", "", dk.esc(x["heading"]))]
+            if not hits:
                 continue
+            old = hits[0]
             while old in html:   # 같은 글이 화면에 두 번 그려지는 자리까지 모두
                 k = html.find(old)
                 if first_gap:   # 한 주 분석 소제목 위 여백 = 구획 제목과 같은 TITLE_TOP — 그 소제목 칸(data-sub)의 여백만 바꿈
@@ -511,12 +556,12 @@ def page(col, b, market, mood, banner=None):
             if h0 > 0:
                 a0 = html.rfind("<h2", 0, h0)
                 html = html[:a0] + html[html.find("</h2>", h0) + len("</h2>"):]
-            if market == "kr":   # 머리글 아래 = 코스피 · 코스닥 한 주 봉차트 나란히
-                k = html.find("</h2>", html.find("data-headline")) + len("</h2>")
-                import datetime as _d2
-                html = html[:k] + index_charts(w["to"], (_d2.date.fromisoformat(w["from"]) - _d2.timedelta(days=3)).isoformat()) + html[k:]
+            k = html.find("</h2>", html.find("data-headline")) + len("</h2>")   # 머리글 아래 = 대표 지수 1년 봉차트 한 칸(두 번째 지수로 바꿔 보기)
+            import datetime as _d2
+            prev_fri = (_d2.date.fromisoformat(w["from"]) - _d2.timedelta(days=3)).isoformat()
+            html = html[:k] + (index_charts(w["to"], prev_fri) if market == "kr" else index_charts(w["to"], prev_fri, ("S&P 500", "나스닥"), IDX_BARS_US)) + html[k:]
             ch = col.get("charts") or {}
-            for token, chart in (("@@CHART0@@", cum_chart(ch["cum"]) if ch.get("cum") else ""), ("@@CHART1@@", foreign_chart(ch["foreign"]) if ch.get("foreign") else "")):
+            for token, chart in (("@@CHART0@@", cum_chart(ch["cum"]) if ch.get("cum") else ""), ("@@CHART1@@", foreign_chart(ch["foreign"]) if ch.get("foreign") else idx_day_chart(ch["idx"]) if ch.get("idx") else "")):
                 k = html.find(token)   # 문단을 그 자리에서 끊고 그래프를 끼운 뒤 같은 모양의 문단으로 잇는다
                 if k < 0:
                     continue
