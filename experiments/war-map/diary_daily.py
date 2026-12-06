@@ -400,7 +400,7 @@ OUTDIR = os.path.join(HERE, "output", "diary-daily")
 
 def run_keys(keys, state_dir, col_dir=None, src_text=None, dry=False, strict=False):
     global OUTDIR
-    OUTDIR = state_dir
+    OUTDIR = state_dir = os.path.abspath(state_dir)   # 재료 경로는 시험 모듈이 diary-test/src 에 붙여 읽음 — 절대 경로여야 그 자리를 덮음
     D8.use()
     D7.prompt = D8.prompt
     D4.MAX_WRITES = MAX_WRITES
