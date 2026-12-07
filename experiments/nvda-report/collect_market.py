@@ -8,6 +8,7 @@ import datetime
 import os
 import sys
 import time
+from zoneinfo import ZoneInfo
 
 import pandas as pd
 import yfinance as yf
@@ -233,9 +234,7 @@ def collect_options(conn, t, day, spot, next_earnings_day):
         """INSERT INTO option_snapshots(day, expiry, strike, call_oi, put_oi, call_iv, put_iv, call_vol, put_vol, call_mid, put_mid)
            VALUES (:day, :expiry, :strike, :call_oi, :put_oi, :call_iv, :put_iv, :call_vol, :put_vol, :call_mid, :put_mid)""",
         snap_rows)
-    cutoff = (datetime.date.fromisoformat(day) - datetime.timedelta(days=config.OPTION_SNAPSHOT_KEEP_DAYS)).isoformat()
-    conn.execute("DELETE FROM option_snapshots WHERE day < ?", (cutoff,))
-    conn.commit()
+    conn.commit()   # 지난 날짜 스냅샷은 지우지 않는다 — 기록(상태 브랜치 option_snapshots.jsonl)으로 쌓는다
 
     gex, flip = indicators.gex_approx(snap_rows, spot, day)
     by_call = max(snap_rows, key=lambda r: r["call_oi"])
@@ -438,6 +437,11 @@ def collect_state(conn, day, next_earnings_day=None, skip_options=False):
     t = yf.Ticker(config.SYMBOL)
     close = close_on(conn, config.SYMBOL, day)
     merged = {}
+    # 그날 스냅샷은 장 마감 뒤 ~ 미국 자정 사이에만 고쳐 받는다. 미국 날짜가 지나면(다음 날 · 주말 실행) 체인이 바뀌어 그날 기록이 아니다.
+    et_today = datetime.datetime.now(ZoneInfo("America/New_York")).date().isoformat()
+    if not skip_options and et_today > day and conn.execute("SELECT 1 FROM option_snapshots WHERE day = ? LIMIT 1", (day,)).fetchone():
+        print(f"[options] {day} 스냅샷이 이미 있고 미국 날짜가 {et_today} — 다시 받지 않는다")
+        skip_options = True
     if not skip_options and close:
         try:
             m, _ = collect_options(conn, t, day, close, next_earnings_day)

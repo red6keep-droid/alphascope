@@ -31,6 +31,7 @@ sys.path.insert(0, BASE)
 sys.path.insert(0, os.path.join(BASE, ".."))
 sys.path.insert(0, os.path.join(BASE, "..", "daily-report"))
 import famous_names as FN  # noqa: E402
+import market_calendar as MCAL  # noqa: E402
 import ops_log  # noqa: E402,F401  — 운영 기록(KV): 수집기가 혼잡으로 건너뛴 편 · 늦은 발행을 운영 현황 발행 시간 탭 원인 `Gemini 혼잡` 으로
 
 KST = datetime.timezone(datetime.timedelta(hours=9))
@@ -107,8 +108,13 @@ def no_edition(day, slot):
     미국 리포트 실행과 토요일 실행의 월요일 묶음(Q18)만 만든다. 미국 휴장 다음 날 아침(11-27)은 묶음이 있어 여기에 넣지 않는다.
     수집기는 일요일 아침에도 글을 ready 로 써서, 11-29 am 이 검사(묶음 파일 없음)에 걸리고 빠진 편 메우기가 실행마다 다시 불러
     Slack 실패 알림이 7번 갔다(11-29~30)."""
-    if slot == "am" and datetime.date.fromisoformat(day).weekday() == 6:
+    d = datetime.date.fromisoformat(day)
+    if slot == "am" and d.weekday() == 6:
         return "일요일 아침 편 — 토요일 미국장이 없어 묶음 파일이 없는 날"
+    # 저녁 편 = 한국장 마감 글. 주말 · 한국 휴장일은 KR Stocks(15:50)가 묶음을 만들지 않는다.
+    # 주간 시황(토 · 일 pm = 주간 한국 편)을 붙일 때 이 줄을 글의 kind 로 가른다.
+    if slot == "pm" and not MCAL.is_session("kr", d):
+        return "한국장이 없는 날 저녁 편 — 묶음 파일을 만들지 않는 날"
     return None
 
 

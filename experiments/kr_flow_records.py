@@ -53,6 +53,12 @@ KIND = "kr_flows"
 FEED_NAME = "한국 업종 · 테마 ETF 순자산 (운용사)"
 
 
+def _last_session():
+    """오늘이 한국 장날이면 오늘, 주말 · 휴장일이면 그 전 마지막 장날 — 집 IP 실행(평일 14:30)이 받았어야 할 날."""
+    import market_calendar as MCAL
+    return MCAL.on_or_before("kr", datetime.datetime.now(KST).date().isoformat())
+
+
 def _mirae_rows(path):
     """집 IP 실행이 받아 둔 미래에셋 목록 {got, rows}. GitHub 이 아니면 직접 받는다. (rows, 받은 시각 | None, 오류)"""
     on_gh = os.environ.get("GITHUB_ACTIONS") == "true"
@@ -67,9 +73,9 @@ def _mirae_rows(path):
     except (OSError, ValueError, TypeError):
         return [], None, "미래에셋 집 IP 목록 없음"
     got = d.get("got") or ""
-    today = datetime.datetime.now(KST).date().isoformat()
-    if not got.startswith(today):   # 오늘 14:30 에 못 받았으면 지난 파일을 오늘 값으로 쓰지 않는다
-        return [], None, f"미래에셋 집 IP 목록이 오늘 것 아님({got[:10] or '없음'})"
+    today = _last_session()
+    if not got.startswith(today):   # 마지막 장날 14:30 에 못 받았으면 지난 파일을 그날 값으로 쓰지 않는다
+        return [], None, f"미래에셋 집 IP 목록이 마지막 장날({today}) 것 아님({got[:10] or '없음'})"
     return d.get("rows") or [], got, ""
 
 
@@ -88,13 +94,13 @@ def _home_lists(mirae_path):
             d = json.load(f)
     except (OSError, ValueError, TypeError):
         d = {}
-    today = datetime.datetime.now(KST).date().isoformat()
+    today = _last_session()
     out = {}
     for b in HOME_BRANDS:
         x = d.get(b) or {}
         got = x.get("got") or ""
-        if not got.startswith(today):   # 오늘 14:30 에 못 받았으면 지난 것을 오늘 값으로 쓰지 않는다 → 네이버 예비로
-            out[b] = ([], None, f"{b} 집 IP 목록이 오늘 것 아님({got[:10] or '없음'})")
+        if not got.startswith(today):   # 마지막 장날 14:30 에 못 받았으면 지난 것을 그날 값으로 쓰지 않는다 → 네이버 예비로
+            out[b] = ([], None, f"{b} 집 IP 목록이 마지막 장날({today}) 것 아님({got[:10] or '없음'})")
         else:
             out[b] = (x.get("rows") or [], got, "")
     return out
