@@ -93,10 +93,16 @@ def card(data, unit):
         c = data["close"][t]
         series.append((data["names"][t], [(c[i] / c[0] - 1) * 100 for i in idx], dk.CHART_SERIES[k], "solid"))
     pct = lambda v: f"{v:+.1f}%".replace("-", "−")  # noqa: E731
-    labels = dk.month_ticks(days, every=3)
+    labels = dk.month_ticks(days, every=2)   # 넘겨 보기 가로축 = 두 달마다 (가이드라인 9절)
     tail = 30 if unit == "D" else 6   # 끝 30거래일(주 단위 = 6주) 안 달 이름은 뺀다 — 오른쪽 끝에 붙어 겹침 (가이드라인 9절)
     labels = labels[:-tail] + [""] * tail
-    return dk.trend_card("1년 전 종가 대비 등락 (%)", labels, series, pct)
+    # 넘겨 보기: 처음 화면(오른쪽 끝)에 일 단위 = 최근 60거래일, 주 단위 = 같은 비율 12주.
+    # 폰(본문 320) 선 칸 = 카드 안 306 − 세로축 숫자 칸 − 끝 값 칸(10 + 숫자 폭 + 13) ≈ 208px.
+    end_w = 10 + max(dk.text_px(pct(s[1][-1]), 13) for s in series) + 13
+    axis_w = 30
+    view = 306 - axis_w - end_w
+    step = view / (60 if unit == "D" else 12)
+    return dk.trend_card("1년 전 종가 대비 등락 (%)", labels, series, pct, scroll_px=int(round(step * (len(idx) - 1) + end_w)))
 
 
 # 하위 탭 · 단위 스위치만 화면에서 — 그래프 HTML 은 위 card() 가 미리 그린 두 장(일 · 주)을 바꿔 보인다.
