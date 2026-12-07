@@ -347,10 +347,18 @@ def pool():
 SOFT = {"그 카드 지난번과 다른 조합"}   # 다시 쓰기 지시엔 넣되 내지 않는 이유로는 안 씀 — 1단계 그림 = 바탕 그대로(날씨 안 바꿈) · 바탕 11장이라 같은 카드가 잦음(12-06 백테스트 12.02 아침)
 
 
+# 끝 물음(다음 편 예고) 검사 — 여기만 걸리면 편을 막지 않고 물음만 빼고 낸다. 다음 편은 앞 편과 잇지 않고 시작(12-07 사용자:
+# "다음 편 때문에 에러가 나면 다음 편 예고를 안 하면 되잖아" · 12.07 저녁 편이 topic FOMC · 물음 증시 반등으로 어긋나 통째로 안 나감)
+Q_CHECKS = {"끝 물음 소재(topic)가 재료에 있고 물음과 같음", "물음 칸이 물음꼴", "끝 물음이 앞 편 물음과 다름"}
+
+
 def assemble_out(key, raw, fails):
-    """마지막 판 → 낼 글. 첫 칸 · 편 전체 걸림 = held, 둘째 · 셋째 칸만 = 그 칸 빼고."""
-    v, info = D3.assemble(key, raw)
-    bad = {c for c, a, _ in fails if a not in SOFT}
+    """마지막 판 → 낼 글. 첫 칸 · 편 전체 걸림 = held, 둘째 · 셋째 칸만 = 그 칸 빼고. 끝 물음 검사만 걸리면 물음을 뺌(info q_dropped)."""
+    q_dropped = any(a in Q_CHECKS for _, a, _ in fails)
+    v, info = D3.assemble(key, dict(raw, question="", topic="") if q_dropped else raw)
+    if q_dropped:
+        info = dict(info, q_dropped=True)
+    bad = {c for c, a, _ in fails if a not in SOFT and a not in Q_CHECKS}
     if bad & {0, 1}:
         return "held", v, info, []
     drop = sorted(bad)
@@ -436,10 +444,12 @@ def one_edition(key, text, df, st, dry=False):
         a = (rc.get("card") or "")[:3].upper()
         cuts.append({"n": n, "card": back.get(a, a), "file": files.get(a), "weather": rc.get("weather"), "time": rc.get("time"),
                      "subtitle": c2.get("subtitle"), "text": c2["text"]})
-    rec_out.update(title=v["title"], alts=v["alts"], cuts=cuts, say=v["say"], question=info["q"], topic=(raw.get("topic") or "").strip())
+    no_q = info.get("q_dropped")
+    rec_out.update(title=v["title"], alts=v["alts"], cuts=cuts, say=v["say"], question=info["q"],
+                   topic="" if no_q else (raw.get("topic") or "").strip(), q_dropped=bool(no_q))
     st["usage"] = [r for r in st["usage"] if (r["date"], r["mkt"]) != (day, mkt)] + [
         dict(date=day, mkt=mkt, slot=i + 1, card=x["card"], weather=x["weather"] or PK.KEEP, time=x["time"] or PK.KEEP) for i, x in enumerate(cuts)]
-    q, tp = D7.final(out, key)
+    q, tp = (None, None) if no_q else D7.final(out, key)   # 물음을 뺀 편 다음은 잇지 않음(첫 편과 같은 길)
     st["chain"][mkt] = {"q": q, "topic": tp, "titles": ((ch.get("titles") or []) + [v["title"]])[-KEEP_TITLES:]}
     return rec_out
 
