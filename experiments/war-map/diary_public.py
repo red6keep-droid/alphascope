@@ -72,6 +72,7 @@ def names_of(e, state_dir):
         sys.path.insert(0, HERE)
         import diary_test as D1
         import diary_test4 as D4
+        import diary_test8  # noqa: F401 — units.json 이 없는 GitHub 실행에선 저장소의 unit_names.json 으로 (글쓰기 쪽과 같은 길)
         D1.FACTS[e["key"]] = dict(src=src, market=e.get("market") or ("us" if e["key"].endswith("-am") else "kr"))
         return D4.names_in(e["key"])
     except Exception as x:   # 굵게 못 해도 편은 낸다
