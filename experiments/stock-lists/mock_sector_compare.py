@@ -84,6 +84,22 @@ def weekly(dates):
 SHOW, STEP_PX = 60, 12   # 일 단위 = 최근 60거래일 · 주 단위 = 최근 60주, 점 사이 12px · 점마다 눈금 · 넘겨 보기
 
 
+def pick_shown(chg):
+    """화면에 그리는 값 그대로 고른다 — chg = {ETF: 보이는 60점의 전일(전주) 대비 등락}.
+    쌍마다 벌어짐 = 점마다 (A − B) 의 제곱 평균의 제곱근. 1등 쌍 = A · B, 양 끝에서 각자 그다음으로 벌어진 업종 중
+    더 벌어진 쪽 끝 = A, 그 업종 = C. 같이 움직인 쌍만 작게 나온다."""
+    def gap(a, b):
+        return float(np.sqrt(np.mean([(x - y) ** 2 for x, y in zip(chg[a], chg[b])])))
+    sc = {k: gap(*k) for k in itertools.combinations(chg, 2)}
+    a, b = max(sc, key=sc.get)
+
+    def nxt(x, skip):
+        return max((v, [y for y in k if y != x][0]) for k, v in sc.items() if x in k and skip not in k)
+
+    ca, cb = nxt(a, b), nxt(b, a)
+    return [a, b, ca[1]] if ca[0] >= cb[0] else [b, a, cb[1]]
+
+
 def card(data, unit):
     """선 그래프 = 공용 dk.trend_card(가이드라인 9절 `촘촘한 선` — 끝 값만 · 세로축 오른쪽 · 범례 위 오른쪽 · 가로축 `25.11`).
     색 = dk.CHART_SERIES(주황 · 청록 · 연보라, 여러 계열 — 회색 · 빨강 · 파랑과 헷갈리지 않게). 셋 다 실선 2.
@@ -92,10 +108,8 @@ def card(data, unit):
     full = list(range(len(data["dates"]))) if unit == "D" else weekly(data["dates"])
     idx, prev = full[-SHOW:], full[-SHOW - 1:-1]
     days = [data["dates"][i] for i in idx]
-    series = []
-    for k, t in enumerate(data["pick"]):
-        c = data["close"][t]
-        series.append((data["names"][t], [(c[i] / c[j] - 1) * 100 for i, j in zip(idx, prev)], dk.CHART_SERIES[k], "solid"))
+    chg = {t: [(c[i] / c[j] - 1) * 100 for i, j in zip(idx, prev)] for t, c in data["close"].items()}
+    series = [(data["names"][t], chg[t], dk.CHART_SERIES[k], "solid") for k, t in enumerate(pick_shown(chg))]
     pct = lambda v: f"{v:+.2f}%".replace("-", "−")  # noqa: E731
     labels = date_labels(days)   # 점마다 날짜 60개 전부
     step = max(STEP_PX, max(dk.text_px(lb, 14) for lb in labels[1:]) + 10)   # 날짜 글자(14px) + 사이 10 — 글자가 겹치지 않는 간격(첫 점 `25.9.9` 는 왼쪽 끝에 붙어 셈에서 뺌)
