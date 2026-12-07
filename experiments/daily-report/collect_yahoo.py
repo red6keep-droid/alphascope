@@ -7,8 +7,8 @@
 급등주·관심종목은 Yahoo screener API를 우선 시도하고,
 실패하면 정적 유니버스 리스트로 대체 수집한다.
 
-시계열은 analyze.py 전용이다. 지수의 당일 가격·등락률은 여전히 fast_info에서
-받는다 — 게시되는 표의 숫자 소스를 바꾸지 않기 위해서다.
+시계열은 analyze.py 전용이다. 지수의 당일 가격은 fast_info, 등락률의 바닥(전날 종가)은
+일봉 기록(price_source.yahoo_prev_closes) — fast_info.previous_close 가 실제 전날 종가와 어긋나는 날이 있다.
 """
 
 import datetime
@@ -75,11 +75,12 @@ HEADERS = {
 }
 
 
-def _ticker_info(symbol):
+def _ticker_info(symbol, prev_close=None):
+    """prev_close = 일봉 기록의 전날 종가(price_source.yahoo_prev_closes) — 있으면 fast_info.previous_close 대신(어긋나는 날이 있다)."""
     t = yf.Ticker(symbol)
     info = t.fast_info
     last = info.last_price
-    prev = info.previous_close
+    prev = prev_close or info.previous_close
     if not (last and prev):
         return None
     change_pct = (last - prev) / prev * 100
@@ -96,9 +97,10 @@ def collect_indices():
     tickers = yf.Tickers(symbols_str)
 
     result = {}
+    prev = price_source.yahoo_prev_closes([m["symbol"] for m in INDICES.values()])
     for key, meta in INDICES.items():
         try:
-            rec = _ticker_info(meta["symbol"])
+            rec = _ticker_info(meta["symbol"], prev.get(meta["symbol"]))
         except Exception as e:
             print(f"{meta['symbol']} 지수 수집 실패: {e}")
             rec = None

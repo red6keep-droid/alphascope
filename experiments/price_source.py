@@ -390,3 +390,31 @@ def daily_closes(symbol, start=None):
 def available():
     """키가 있는 공급자 이름 — 로그 · 진단용 (값은 안 보인다)."""
     return [k for k, f in KEYS.items() if f()]
+
+
+def yahoo_prev_closes(symbols):
+    """야후 일봉 기록의 전날 종가 {심볼: 값} — 마지막 봉(장중이면 오늘 봉, 장 뒤 · 장 전이면 마지막 장날 봉) 바로 앞 봉의 종가.
+    등락률의 바닥은 이것을 먼저 쓴다. yfinance fast_info.previous_close 는 실제 전날 종가와 어긋나는 날이 있다
+    (12-04 XLY 120.25 ↔ 일봉 12-03 종가 120.77 → −0.25% ↔ −0.68%, NVDA 149.82 ↔ 150.57). 한 번에 묶어 받는다(야후 호출 1회).
+    마지막 봉이 다른 심볼보다 이른(오늘 봉이 아직 없는) 심볼은 빼고 — 그 심볼은 부르는 쪽이 받은 값 그대로. 못 받으면 {}."""
+    import yfinance as yf
+    try:
+        df = yf.download(list(symbols), period="10d", interval="1d", auto_adjust=False, progress=False, threads=False)["Close"]
+    except Exception as e:  # noqa: BLE001
+        print(f"[price_source] 일봉 전날 종가 받기 실패 — 받은 값으로: {e}")
+        return {}
+    if hasattr(df, "to_frame") and not hasattr(df, "columns"):
+        df = df.to_frame(list(symbols)[0])
+    df = df.dropna(how="all")
+    if df.empty:
+        return {}
+    last = df.index[-1]
+    out = {}
+    for s in symbols:
+        if s not in df.columns:
+            continue
+        c = df[s].dropna()
+        if len(c) >= 2 and c.index[-1] == last:
+            out[s] = float(c.iloc[-2])
+    print(f"[price_source] 일봉 전날 종가 {len(out)}/{len(symbols)}개")
+    return out

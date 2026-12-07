@@ -74,6 +74,15 @@ def num(v, digits=2):
     return round(f, digits)
 
 
+PREV = {}   # {심볼: 일봉 기록의 전날 종가} — fetch_data 가 price_source.yahoo_prev_closes 로 한 번에 채운다(fast_info.previous_close 가 어긋나는 날이 있다)
+
+
+def prev_of(symbol, fallback):
+    """전날 종가 = 일봉 기록 먼저, 없으면 받은 값(fast_info · 예비 사슬)."""
+    v = PREV.get(symbol)
+    return v if v else fallback
+
+
 def fetch_indices():
     """지수 카드용 시세 + 52주 고저 + 당일 고저를 수집한다."""
     print(f"{len(INDICES)}개 지수 수집 시작...")
@@ -98,6 +107,7 @@ def fetch_indices():
         if rec is None:
             print(f"{symbol} 시세 없음 — 건너뜀")
             continue
+        rec["prev"] = num(prev_of(symbol, rec["prev"]))
         change = rec["p"] - rec["prev"]
         index_list.append({
             "s": symbol,
@@ -133,6 +143,7 @@ def fetch_sectors():
         if price is None or not prev:
             print(f"{symbol} 시세 없음 — 건너뜀")
             continue
+        prev = prev_of(symbol, prev)
         out.append({"s": symbol, "name": name, "p": price, "cp": round((price - prev) / prev * 100, 2)})
     return out
 
@@ -149,6 +160,7 @@ def fetch_data():
     print(f"[{datetime.datetime.now()}] {len(TICKERS)}개 종목 15분봉 수집 시작...")
     tickers_str = " ".join(TICKERS)
     data = yf.Tickers(tickers_str)
+    PREV.update(price_source.yahoo_prev_closes(TICKERS + [s for s, _ in INDICES] + [s for s, _ in SECTORS]))
 
     stock_list = []
     failed = []
@@ -175,6 +187,7 @@ def fetch_data():
             failed.append(symbol)
             continue
 
+        prev_close = prev_of(symbol, prev_close)
         change = last_price - prev_close
         change_pct = (change / prev_close) * 100
         stock_list.append({
