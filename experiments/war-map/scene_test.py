@@ -447,7 +447,10 @@ def main():
         model_id, extra, _ = MODELS["klein-4b"]
         out = os.path.join(OUT, a.set)
         os.makedirs(out, exist_ok=True)
+        only = [k.strip().upper() for k in a.only.split(",") if k.strip()]   # (v9) 다시 뽑은 카드만 다시 확인할 때
         for key, files, text, mirror in {"v8": v8_jobs, "v9": v9_jobs, "v9b": v9b_jobs}[a.set]():
+            if only and key not in only:
+                continue
             refs = [ref_bytes(n, mirror) for n in files]
             t = time.time()
             row = {"set": a.set, "scene": key, "refs": files, "mirror": mirror}

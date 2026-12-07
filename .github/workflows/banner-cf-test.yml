@@ -29,7 +29,7 @@ on:
         options: [v9b, v9, v8, v8-nv, v7, v6, v6-9b, v6-dev, v5, v5c, v4b, v4a, v4c, v3, v2, v1]
         default: v8
       scene_only:
-        description: '(scene, v6) 번호만 (쉼표, 예: U3,M4) — v6-9b · v6-dev 는 하나 · 둘'
+        description: '(scene, v6 · v9) 번호만 (쉼표, 예: U3,M4) — v6-9b · v6-dev 는 하나 · 둘'
         type: string
         required: false
         default: ''
@@ -109,7 +109,8 @@ jobs:
           if [ "$SET" = "v8-nv" ]; then
             if [ "$NV_PROBE" = "true" ]; then python experiments/war-map/scene_test.py --set v8-nv --nv-models "$NV_MODELS" --probe
             else python experiments/war-map/scene_test.py --set v8-nv --nv-models "$NV_MODELS"; fi
-          elif [ "$SET" = "v7" ] || [ "$SET" = "v8" ] || [ "$SET" = "v9" ] || [ "$SET" = "v9b" ]; then python experiments/war-map/scene_test.py --set "$SET"
+          elif [ "$SET" = "v9" ]; then python experiments/war-map/scene_test.py --set v9 --only "$ONLY"
+          elif [ "$SET" = "v7" ] || [ "$SET" = "v8" ] || [ "$SET" = "v9b" ]; then python experiments/war-map/scene_test.py --set "$SET"
           elif [ "${SET#v6}" != "$SET" ]; then python experiments/war-map/scene_test.py --set "$SET" --only "$ONLY"
           elif [ "$SET" != "v1" ]; then python experiments/war-map/scene_test.py --set "$SET" --seeds 3
           else python experiments/war-map/scene_test.py --models "$MODELS" --seeds 2; fi
