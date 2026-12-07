@@ -96,11 +96,16 @@ def card(data, unit):
         c = data["close"][t]
         series.append((data["names"][t], [(c[i] / c[idx[0]] - 1) * 100 for i in idx], dk.CHART_SERIES[k], "solid"))
     pct = lambda v: f"{v:+.1f}%".replace("-", "−")  # noqa: E731
-    labels = dk.month_ticks(days, every=1 if unit == "D" else 2)   # 일 단위 = 달마다 · 주 단위 = 두 달마다(가이드라인 9절 넘겨 보기)
-    labels = labels[:-2] + ["", ""]   # 맨 끝 두 점 = 오른쪽 끝에 붙어 끝 값과 겹침
+    labels = date_labels(days)   # 점마다 날짜 60개 전부
+    step = max(STEP_PX, max(dk.text_px(lb, 14) for lb in labels[1:]) + 10)   # 날짜 글자(14px) + 사이 10 — 글자가 겹치지 않는 간격(첫 점 `25.9.9` 는 왼쪽 끝에 붙어 셈에서 뺌)
     end_w = 10 + max(dk.text_px(pct(s[1][-1]), 13) for s in series) + 13   # 끝 값 칸(trend_card 의 padding-right)
     title = f"{SHOW}거래일 전 종가 대비 등락 (%)" if unit == "D" else f"{SHOW}주 전 종가 대비 등락 (%)"
-    return dk.trend_card(title, labels, series, pct, scroll_px=int(STEP_PX * (len(idx) - 1) + end_w), point_ticks=True)
+    return dk.trend_card(title, labels, series, pct, scroll_px=int(step * (len(idx) - 1) + end_w), point_ticks=True)
+
+
+def date_labels(days):
+    """점마다 `12.4` — 첫 점만 `25.10.17` 처럼 해를 붙인다."""
+    return [f"{d[2:4]}.{int(d[5:7])}.{int(d[8:10])}" if i == 0 else f"{int(d[5:7])}.{int(d[8:10])}" for i, d in enumerate(days)]
 
 # 하위 탭 · 단위 스위치만 화면에서 — 그래프 HTML 은 위 card() 가 미리 그린 두 장(일 · 주)을 바꿔 보인다.
 JS = r"""
