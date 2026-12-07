@@ -319,6 +319,15 @@ def v9_jobs():
     return jobs
 
 
+# 9차 b(12-07): v9 에서 걸린 12장 — 바탕 한 장만, 가장 짧은 문장, 같은 씨앗(1). 단어 탓인지 그림 탓인지 가린다(약 900 뉴런).
+V9B = "J03 C04 C07 C21 X03 X04 X06 X08 X09 X12 V03 V05".split()
+
+
+def v9b_jobs():
+    text = "Keep this image exactly as it is and make it very slightly brighter."
+    return [(card, [f"src/base_{card}.webp"], text, False) for card in V9B]
+
+
 def ref_bytes(name, mirror=False):
     im = Image.open(os.path.join(CELLS, name)).convert("RGBA")
     if mirror and name.startswith("src/ref_"):
@@ -423,7 +432,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--models", default="klein-4b,klein-9b")
     ap.add_argument("--seeds", type=int, default=2)
-    ap.add_argument("--set", default="v1", choices=["v1", "v2", "v3", "v4a", "v4b", "v4c", "v5", "v5c", "v6", "v6-9b", "v6-dev", "v7", "v8", "v8-nv", "v9"])
+    ap.add_argument("--set", default="v1", choices=["v1", "v2", "v3", "v4a", "v4b", "v4c", "v5", "v5c", "v6", "v6-9b", "v6-dev", "v7", "v8", "v8-nv", "v9", "v9b"])
     ap.add_argument("--only", default="", help="(v6) 번호만, 쉼표 — 예: U3,M4")
     ap.add_argument("--nv-models", default="klein3,qwen,kontext", help="(v8-nv) " + ", ".join(NV_MODELS))
     ap.add_argument("--probe", action="store_true", help="(v8-nv) 모델마다 한 장만")
@@ -434,11 +443,11 @@ def main():
     if not account or not token:
         sys.exit("CF_ACCOUNT_ID · CF_AI_TOKEN 이 없습니다 (GitHub Secrets).")
     log = []
-    if a.set in ("v8", "v9"):   # 8차: 극적인 바탕 고치기 klein-4b 12장(약 1,100) · 9차: 새 바탕 44장 안전 필터 확인(약 3,300)
+    if a.set in ("v8", "v9", "v9b"):   # 8차: 극적인 바탕 고치기 klein-4b 12장(약 1,100) · 9차: 새 바탕 44장 안전 필터 확인(약 3,300) · 9b: 걸린 12장 짧은 문장(약 900)
         model_id, extra, _ = MODELS["klein-4b"]
         out = os.path.join(OUT, a.set)
         os.makedirs(out, exist_ok=True)
-        for key, files, text, mirror in (v8_jobs() if a.set == "v8" else v9_jobs()):
+        for key, files, text, mirror in {"v8": v8_jobs, "v9": v9_jobs, "v9b": v9b_jobs}[a.set]():
             refs = [ref_bytes(n, mirror) for n in files]
             t = time.time()
             row = {"set": a.set, "scene": key, "refs": files, "mirror": mirror}
