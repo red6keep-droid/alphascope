@@ -13,7 +13,7 @@
   A · B 양 끝에서 각자 그다음으로 벌어진 업종을 찾아, 더 벌어진 쪽 끝 = A, 그 업종 = C.
   같이 움직인 쌍만 낮게 나오고, 번갈아 앞선 쌍 · 한쪽이 계속 앞선 쌍은 둘 다 높게 나온다.
 그래프 = 일 단위 최근 60거래일 · 주 단위 최근 60주(주마다 마지막 거래일), 첫 점 = 0% 누적 등락률,
-  공용 dk.trend_card(가이드라인 9절 선 그래프) 넘겨 보기 · 점 사이 12px · 점마다 눈금(point_ticks).
+  공용 dk.trend_card(가이드라인 9절 선 그래프) 넘겨 보기 · 점 사이 12px · 점마다 세로 기준선(point_ticks).
 """
 import itertools
 import json
@@ -81,7 +81,7 @@ def weekly(dates):
     return [i for i in range(len(ds)) if i in (0, len(ds) - 1) or ds[i].isocalendar()[:2] != ds[i + 1].isocalendar()[:2]]
 
 
-SHOW, STEP_PX = 60, 12   # 일 단위 = 최근 60거래일 · 주 단위 = 최근 60주, 점 사이 12px · 점마다 눈금 · 넘겨 보기
+SHOW, STEP_PX = 60, 12   # 일 단위 = 최근 60거래일 · 주 단위 = 최근 60주, 점 사이 12px · 점마다 세로 기준선 · 넘겨 보기
 
 
 def pick_shown(chg):

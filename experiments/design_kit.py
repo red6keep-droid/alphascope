@@ -2130,7 +2130,7 @@ def _trend_ticks(lo, hi, n=4):
     return out
 
 
-def trend_card(title, labels, series, fmt, legend_note="", height=TREND_H, bare=False, ends_only=False, end_right=True, small_end=False, legend_plain=False, scroll_px=0, point_ticks=False):   # point_ticks = 넘겨 보기 가로축에 점(날 · 주)마다 눈금   # 선 굵기 · 점선 · 끝 값 = 종목 페이지 line_chart 와 같게(2 · 1 · 6 5 · 13/17 · 점 3/2 · 최신 점 5/4 — 정수 px, 2026-11-07 0-5)
+def trend_card(title, labels, series, fmt, legend_note="", height=TREND_H, bare=False, ends_only=False, end_right=True, small_end=False, legend_plain=False, scroll_px=0, point_ticks=False):   # point_ticks = 넘겨 보기에서 점(날 · 주)마다 연한 회색 세로 기준선   # 선 굵기 · 점선 · 끝 값 = 종목 페이지 line_chart 와 같게(2 · 1 · 6 5 · 13/17 · 점 3/2 · 최신 점 5/4 — 정수 px, 2026-11-07 0-5)
     """흐름을 보는 선 그래프 흰 카드.
     labels = 가로축 이름(오래된 것 → 최신, 최신 오른쪽 P164). series = [(이름, 값 목록(None 허용), 색, 모양)] 모양 = "solid" · "dash"(비교 대상 · 기준선) · "step" · "stepdash"(계단 점선 — 기준금리).
     첫 계열이 주인공. 점선 계열은 범례에서 `비교 대상 : 이름`.
@@ -2265,15 +2265,17 @@ def trend_card(title, labels, series, fmt, legend_note="", height=TREND_H, bare=
             grid = ""
             long_grid = "".join(f'<span aria-hidden="true" style="position:absolute;left:0;right:{axis_w - 4}px;top:{y(t) - 0.5:.1f}px;height:1px;background:{GRID_LINE};"></span>' for t in ticks)
         if scroll_px:   # 넘겨 보기 — 세로축 숫자는 오른쪽에 고정, 그림만 가로로 넘긴다(시간 순서 막대 _col_frame_right 와 같은 틀)
-            if point_ticks:   # 점마다 눈금 5px(CHART_CMP_LINE), 이름 있는 자리는 8px NOTE — 이름은 눈금 아래로
-                xl = "".join(f'<span aria-hidden="true" style="position:absolute;left:calc({P(i):.2f}% - 0.5px);top:0;width:1px;height:{8 if labels[i] else 5}px;background:{NOTE if labels[i] else CHART_CMP_LINE};"></span>'
-                             for i in range(n)) + xl.replace("top:0;transform", "top:9px;transform")
+            vg = ""
+            if point_ticks:   # 점(날짜)마다 세로 기준선 — 가로 눈금선과 같은 연한 회색(GRID_LINE), 맨 위 ~ 맨 아래 눈금선
+                vt, vb = y(ticks[-1]), y(ticks[0])
+                vg = "".join(f'<span aria-hidden="true" style="position:absolute;left:calc({P(i):.2f}% - 0.5px);top:{vt:.1f}px;width:1px;height:{vb - vt:.1f}px;background:{GRID_LINE};"></span>'
+                             for i in range(n))
             g2 ="".join(f'<span aria-hidden="true" style="position:absolute;left:0;right:0;top:{y(t) - 0.5:.1f}px;height:1px;background:{GRID_LINE};"></span>' for t in ticks)
             f2 = re.sub(r"right:\d+px;top:", "right:0;top:", flats)
             inner = (f'<span style="display:block;position:relative;box-sizing:border-box;width:{scroll_px}px;padding-right:{10 + end_w}px;">'
-                     f'{g2}{f2}<span style="display:block;position:relative;height:{H}px;">'
+                     f'{g2}{f2}<span style="display:block;position:relative;height:{H}px;">{vg}'
                      f'<svg viewBox="0 0 1000 {H}" preserveAspectRatio="none" width="100%" height="{H}" aria-hidden="true" style="display:block;overflow:visible;">{paths}</svg>'
-                     f'{dots}{labs}</span><span style="display:block;position:relative;height:{35 if point_ticks else 26}px;margin-top:2px;">{xl}</span></span>')
+                     f'{dots}{labs}</span><span style="display:block;position:relative;height:26px;margin-top:2px;">{xl}</span></span>')
             scroll = (f'<span data-lscroll="1" style="display:block;overflow-x:auto;direction:rtl;scrollbar-width:none;-webkit-overflow-scrolling:touch;margin-right:{axis_w}px;">'
                       f'<span style="display:inline-block;vertical-align:top;direction:ltr;">{inner}</span></span>')
             shade = ('<span data-sh="l" aria-hidden="true" style="position:absolute;top:0;bottom:0;left:0;width:14px;pointer-events:none;transition:opacity .15s;'
