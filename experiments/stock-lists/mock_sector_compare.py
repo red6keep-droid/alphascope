@@ -87,19 +87,20 @@ SHOW, STEP_PX = 60, 12   # 일 단위 = 최근 60거래일 · 주 단위 = 최�
 def card(data, unit):
     """선 그래프 = 공용 dk.trend_card(가이드라인 9절 `촘촘한 선` — 끝 값만 · 세로축 오른쪽 · 범례 위 오른쪽 · 가로축 `25.11`).
     색 = dk.CHART_SERIES(주황 · 청록 · 연보라, 여러 계열 — 회색 · 빨강 · 파랑과 헷갈리지 않게). 셋 다 실선 2.
-    첫 점(60거래일 전 · 60주 전 종가) = 0%."""
+    점마다 = 히트맵 숫자와 같은 뜻 — 일 단위 = 전일 종가 대비 등락, 주 단위 = 전주 마지막 종가 대비 등락(소수 둘째 자리)."""
     import design_kit as dk
-    idx = (list(range(len(data["dates"]))) if unit == "D" else weekly(data["dates"]))[-SHOW:]
+    full = list(range(len(data["dates"]))) if unit == "D" else weekly(data["dates"])
+    idx, prev = full[-SHOW:], full[-SHOW - 1:-1]
     days = [data["dates"][i] for i in idx]
     series = []
     for k, t in enumerate(data["pick"]):
         c = data["close"][t]
-        series.append((data["names"][t], [(c[i] / c[idx[0]] - 1) * 100 for i in idx], dk.CHART_SERIES[k], "solid"))
-    pct = lambda v: f"{v:+.1f}%".replace("-", "−")  # noqa: E731
+        series.append((data["names"][t], [(c[i] / c[j] - 1) * 100 for i, j in zip(idx, prev)], dk.CHART_SERIES[k], "solid"))
+    pct = lambda v: f"{v:+.2f}%".replace("-", "−")  # noqa: E731
     labels = date_labels(days)   # 점마다 날짜 60개 전부
     step = max(STEP_PX, max(dk.text_px(lb, 14) for lb in labels[1:]) + 10)   # 날짜 글자(14px) + 사이 10 — 글자가 겹치지 않는 간격(첫 점 `25.9.9` 는 왼쪽 끝에 붙어 셈에서 뺌)
     end_w = 10 + max(dk.text_px(pct(s[1][-1]), 13) for s in series) + 13   # 끝 값 칸(trend_card 의 padding-right)
-    title = f"{SHOW}거래일 전 종가 대비 등락 (%)" if unit == "D" else f"{SHOW}주 전 종가 대비 등락 (%)"
+    title = "전일 대비 등락 (%)" if unit == "D" else "전주 대비 등락 (%)"
     return dk.trend_card(title, labels, series, pct, scroll_px=int(step * (len(idx) - 1) + end_w), point_ticks=True)
 
 
