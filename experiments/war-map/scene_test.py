@@ -296,6 +296,29 @@ def v8_jobs():
     return jobs
 
 
+# 9차(12-07): 새 바탕 카드 44장 안전 필터 확인 — 바탕마다 빛만 바꾸는 고치기 한 번(klein-4b, 약 3,300 뉴런).
+# 위험 카드만 = 탈것 · 무기 · 물놀이 · 찡그림 · 재난. 걸리면 그 카드는 valid 로 넣지 않는다.
+V9 = ("F02 F04 F06 F14 F16 F17 F18 J02 J03 J04 J10 J13 J17 J18 J19 J21 J23 J26 "
+      "C02 C04 C06 C07 C08 C12 C13 C16 C19 C21 X02 X03 X04 X05 X06 X07 X08 X09 X10 X11 X12 "
+      "V02 V03 V05 V07 B01").split()
+V9_CAST = {"F": ("up", None), "J": ("up", None), "C": ("down", None), "X": ("down", None),
+           "V": ("up", "down"), "B": ("down", "up"), "M": ("mid", None)}
+
+
+def v9_jobs():
+    jobs = []
+    for card in V9:
+        hero, sup = V9_CAST[card[0]]
+        files = [f"src/base_{card}.webp", f"src/ref_{hero}.png"] + ([f"src/ref_{sup}.png"] if sup else [])
+        text = ("Keep image 0 exactly as it is and change only the light: make it warm late-afternoon golden light."
+                " Everything else stays the same: the characters' look, pose, position and size, the camera angle and the composition."
+                f" Image 1 shows exactly how {LOOK[hero]} looks; keep the character matching image 1.")
+        if sup:
+            text += f" Image 2 shows exactly how {LOOK[sup]} looks; keep that character matching image 2 and do not mix the two characters' colors or outfits."
+        jobs.append((card, files, text + " " + V6_STYLE, False))
+    return jobs
+
+
 def ref_bytes(name, mirror=False):
     im = Image.open(os.path.join(CELLS, name)).convert("RGBA")
     if mirror and name.startswith("src/ref_"):
@@ -400,7 +423,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--models", default="klein-4b,klein-9b")
     ap.add_argument("--seeds", type=int, default=2)
-    ap.add_argument("--set", default="v1", choices=["v1", "v2", "v3", "v4a", "v4b", "v4c", "v5", "v5c", "v6", "v6-9b", "v6-dev", "v7", "v8", "v8-nv"])
+    ap.add_argument("--set", default="v1", choices=["v1", "v2", "v3", "v4a", "v4b", "v4c", "v5", "v5c", "v6", "v6-9b", "v6-dev", "v7", "v8", "v8-nv", "v9"])
     ap.add_argument("--only", default="", help="(v6) 번호만, 쉼표 — 예: U3,M4")
     ap.add_argument("--nv-models", default="klein3,qwen,kontext", help="(v8-nv) " + ", ".join(NV_MODELS))
     ap.add_argument("--probe", action="store_true", help="(v8-nv) 모델마다 한 장만")
@@ -411,14 +434,14 @@ def main():
     if not account or not token:
         sys.exit("CF_ACCOUNT_ID · CF_AI_TOKEN 이 없습니다 (GitHub Secrets).")
     log = []
-    if a.set == "v8":   # 8차: 극적인 바탕 고치기 klein-4b 12장(약 1,100)
+    if a.set in ("v8", "v9"):   # 8차: 극적인 바탕 고치기 klein-4b 12장(약 1,100) · 9차: 새 바탕 44장 안전 필터 확인(약 3,300)
         model_id, extra, _ = MODELS["klein-4b"]
-        out = os.path.join(OUT, "v8")
+        out = os.path.join(OUT, a.set)
         os.makedirs(out, exist_ok=True)
-        for key, files, text, mirror in v8_jobs():
+        for key, files, text, mirror in (v8_jobs() if a.set == "v8" else v9_jobs()):
             refs = [ref_bytes(n, mirror) for n in files]
             t = time.time()
-            row = {"set": "v8", "scene": key, "refs": files, "mirror": mirror}
+            row = {"set": a.set, "scene": key, "refs": files, "mirror": mirror}
             try:
                 raw = run(model_id, extra, text, 1, refs, account, token)
                 Image.open(io.BytesIO(raw)).convert("RGB").save(os.path.join(out, f"{key}.webp"), quality=88)
