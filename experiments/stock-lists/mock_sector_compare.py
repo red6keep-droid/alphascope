@@ -12,7 +12,8 @@
   제곱 평균의 제곱근 ÷ √n = 그 기간의 벌어짐. 55쌍을 기간마다 줄 세운 네 순위의 평균 1등 = A · B.
   A · B 양 끝에서 각자 그다음으로 벌어진 업종을 찾아, 더 벌어진 쪽 끝 = A, 그 업종 = C.
   같이 움직인 쌍만 낮게 나오고, 번갈아 앞선 쌍 · 한쪽이 계속 앞선 쌍은 둘 다 높게 나온다.
-그래프 = 늘 1년, 1년 전 종가 = 0% 누적 등락률, 공용 dk.trend_card(가이드라인 9절 선 그래프). 주 단위 = 주마다 마지막 거래일만.
+그래프 = 일 단위 최근 60거래일 · 주 단위 최근 60주(주마다 마지막 거래일), 첫 점 = 0% 누적 등락률,
+  공용 dk.trend_card(가이드라인 9절 선 그래프) 넘겨 보기 · 점 사이 12px · 점마다 눈금(point_ticks).
 """
 import itertools
 import json
@@ -66,14 +67,12 @@ def pick(df):
 
 
 def data_file(df, abc):
-    y = df.iloc[-YEAR - 1:]   # 첫날 = 1년 전 종가(0%) + 252 거래일
-    return {"d": y.index[-1].strftime("%Y-%m-%d"),
-            "dates": [t.strftime("%Y-%m-%d") for t in y.index],
+    """받은 2년 일봉 전부 — 일 단위 60거래일 · 주 단위 60주를 그린다(고르기는 최근 1년 기준 그대로)."""
+    return {"d": df.index[-1].strftime("%Y-%m-%d"),
+            "dates": [t.strftime("%Y-%m-%d") for t in df.index],
             "names": ETF,
-            "close": {s: [round(float(v), 2) for v in y[s]] for s in ETF},
+            "close": {s: [round(float(v), 2) for v in df[s]] for s in ETF},
             "pick": abc}
-
-
 
 def weekly(dates):
     """주마다 마지막 거래일의 자리(첫날 · 마지막 날은 늘 넣음) — 주 단위 선."""
@@ -82,28 +81,26 @@ def weekly(dates):
     return [i for i in range(len(ds)) if i in (0, len(ds) - 1) or ds[i].isocalendar()[:2] != ds[i + 1].isocalendar()[:2]]
 
 
+SHOW, STEP_PX = 60, 12   # 일 단위 = 최근 60거래일 · 주 단위 = 최근 60주, 점 사이 12px · 점마다 눈금 · 넘겨 보기
+
+
 def card(data, unit):
     """선 그래프 = 공용 dk.trend_card(가이드라인 9절 `촘촘한 선` — 끝 값만 · 세로축 오른쪽 · 범례 위 오른쪽 · 가로축 `25.11`).
-    색 = dk.CHART_SERIES(주황 · 청록 · 연보라, 여러 계열 — 회색 · 빨강 · 파랑과 헷갈리지 않게). 셋 다 실선 2."""
+    색 = dk.CHART_SERIES(주황 · 청록 · 연보라, 여러 계열 — 회색 · 빨강 · 파랑과 헷갈리지 않게). 셋 다 실선 2.
+    첫 점(60거래일 전 · 60주 전 종가) = 0%."""
     import design_kit as dk
-    idx = list(range(len(data["dates"]))) if unit == "D" else weekly(data["dates"])
+    idx = (list(range(len(data["dates"]))) if unit == "D" else weekly(data["dates"]))[-SHOW:]
     days = [data["dates"][i] for i in idx]
     series = []
     for k, t in enumerate(data["pick"]):
         c = data["close"][t]
-        series.append((data["names"][t], [(c[i] / c[0] - 1) * 100 for i in idx], dk.CHART_SERIES[k], "solid"))
+        series.append((data["names"][t], [(c[i] / c[idx[0]] - 1) * 100 for i in idx], dk.CHART_SERIES[k], "solid"))
     pct = lambda v: f"{v:+.1f}%".replace("-", "−")  # noqa: E731
-    labels = dk.month_ticks(days, every=2)   # 넘겨 보기 가로축 = 두 달마다 (가이드라인 9절)
-    tail = 30 if unit == "D" else 6   # 끝 30거래일(주 단위 = 6주) 안 달 이름은 뺀다 — 오른쪽 끝에 붙어 겹침 (가이드라인 9절)
-    labels = labels[:-tail] + [""] * tail
-    # 넘겨 보기: 처음 화면(오른쪽 끝)에 일 단위 = 최근 60거래일, 주 단위 = 같은 비율 12주.
-    # 폰(본문 320) 선 칸 = 카드 안 306 − 세로축 숫자 칸 − 끝 값 칸(10 + 숫자 폭 + 13) ≈ 208px.
-    end_w = 10 + max(dk.text_px(pct(s[1][-1]), 13) for s in series) + 13
-    axis_w = 30
-    view = 306 - axis_w - end_w
-    step = view / (60 if unit == "D" else 12)
-    return dk.trend_card("1년 전 종가 대비 등락 (%)", labels, series, pct, scroll_px=int(round(step * (len(idx) - 1) + end_w)))
-
+    labels = dk.month_ticks(days, every=1 if unit == "D" else 2)   # 일 단위 = 달마다 · 주 단위 = 두 달마다(가이드라인 9절 넘겨 보기)
+    labels = labels[:-2] + ["", ""]   # 맨 끝 두 점 = 오른쪽 끝에 붙어 끝 값과 겹침
+    end_w = 10 + max(dk.text_px(pct(s[1][-1]), 13) for s in series) + 13   # 끝 값 칸(trend_card 의 padding-right)
+    title = f"{SHOW}거래일 전 종가 대비 등락 (%)" if unit == "D" else f"{SHOW}주 전 종가 대비 등락 (%)"
+    return dk.trend_card(title, labels, series, pct, scroll_px=int(STEP_PX * (len(idx) - 1) + end_w), point_ticks=True)
 
 # 하위 탭 · 단위 스위치만 화면에서 — 그래프 HTML 은 위 card() 가 미리 그린 두 장(일 · 주)을 바꿔 보인다.
 JS = r"""
