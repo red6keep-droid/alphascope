@@ -1,0 +1,67 @@
+name: gh-pages history squash
+
+# gh-pages 이력 접기 (12-08). 파일은 그대로 두고 이력만 한 커밋으로 줄인다.
+#   - 왜: 배포마다 커밋이 쌓여, 공개 저장소를 받으면 날짜별 기록(kr-facts · data.json 등)을 지난 판까지 꺼낼 수 있었다.
+#   - 화면 영향 0: 트리(파일 전체)가 같은 커밋으로 바꿀 뿐 — jsDelivr @gh-pages 는 같은 파일을 내보낸다.
+#   - 언제: 매주 월요일 KST 02:30. 지난 배포 시각을 보면 월요일 00 ~ 05시에 gh-pages 배포가 없다.
+#   - 겹침 막기: (1) 다른 실행이 돌고 있거나 대기 중이면 건너뜀 (2) 마지막 배포가 15분 안이면 건너뜀
+#     (3) --force-with-lease — 접는 사이 새 배포가 끼면 덮어쓰지 않고 실패(다음 주에 다시).
+#   - 쓰기: gh-pages 강제 푸시 1회/주. AI 0 · Blogger 0 · 상태 저장소 0.
+
+on:
+  schedule:
+    - cron: '30 17 * * 0'   # 일 17:30 UTC = 월 02:30 KST
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  actions: read
+
+concurrency:
+  group: gh-pages-squash
+  cancel-in-progress: false
+
+jobs:
+  squash:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Skip if other runs are active
+        id: busy
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
+          SELF: ${{ github.run_id }}
+        run: |
+          n=0
+          for st in in_progress queued waiting; do
+            c=$(gh api "repos/$REPO/actions/runs?status=$st&per_page=100" --jq "[.workflow_runs[] | select(.id != $SELF)] | length")
+            n=$((n + c))
+          done
+          echo "다른 실행: $n"
+          if [ "$n" -gt 0 ]; then echo "skip=1" >> "$GITHUB_OUTPUT"; echo "::notice::다른 실행이 돌고 있어 이번 주는 건너뜀"; fi
+
+      - name: Squash gh-pages
+        if: steps.busy.outputs.skip != '1'
+        env:
+          TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
+        run: |
+          set -e
+          git init -q w && cd w
+          git config user.name "alphascope-bot"
+          git config user.email "bot@users.noreply.github.com"
+          git remote add origin "https://x-access-token:${TOKEN}@github.com/${REPO}.git"
+          git fetch -q --depth=1 origin gh-pages
+          OLD=$(git rev-parse FETCH_HEAD)
+          if ! git cat-file -p "$OLD" | grep -q '^parent '; then echo "이미 한 커밋 — 할 일 없음"; exit 0; fi
+          AGE=$(( $(date +%s) - $(git log -1 --format=%ct "$OLD") ))
+          if [ "$AGE" -lt 900 ]; then echo "::notice::마지막 배포가 $((AGE / 60))분 전 — 이번 주는 건너뜀"; exit 0; fi
+          TREE=$(git rev-parse "$OLD^{tree}")
+          NEW=$(git commit-tree "$TREE" -m "gh-pages: 이력 접기 $(TZ=Asia/Seoul date '+%F %H:%M') (직전 ${OLD:0:8})")
+          git push --force-with-lease="refs/heads/gh-pages:$OLD" origin "$NEW:refs/heads/gh-pages"
+          # 확인: 원격 끝 = 새 커밋, 파일 트리 = 접기 전과 같음
+          git fetch -q --depth=1 origin gh-pages
+          [ "$(git rev-parse FETCH_HEAD)" = "$NEW" ] || { echo "::error::원격 끝이 새 커밋이 아님"; exit 1; }
+          [ "$(git rev-parse FETCH_HEAD^{tree})" = "$TREE" ] || { echo "::error::파일 트리가 달라짐"; exit 1; }
+          echo "접음: ${OLD:0:8} → ${NEW:0:8} · 트리 같음 ${TREE:0:8}"

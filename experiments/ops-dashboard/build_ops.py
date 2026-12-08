@@ -68,6 +68,7 @@ WORKFLOWS = [
     ("Newfact 뉴스 발행", "news-posts.yml", "09:50", (0, 1, 2, 3, 4, 5, 6)),   # 09:50 · 13:50 · 16:10(평일, 기준일 고치기) · 18:50 · 22:50
     ("간단 종목 새 페이지", "quick-shells-new.yml", "23:40", (0, 1, 2, 3, 4, 5, 6)),
     ("기록 사본", "state-backup.yml", "23:40", (0, 1, 2, 3, 4, 5, 6)),
+    ("gh-pages 이력 접기", "gh-pages-squash.yml", "02:30", (0,)),   # 12-08 — 월요일 새벽 주 1회, 파일은 그대로 이력만 한 커밋으로
     ("소송 조사", "court-survey.yml", "", ()),
     ("Gemini 모델 점검", "gemini-model-check.yml", "", ()),
     ("캐릭터 댓글 (비공개 관찰)", "characters.yml", "", ()),   # 2026-11-30 — 간단 종목 자료 · 저녁 시황이 끝나면 이어서(정해진 시각 없음), 올리지 않음
@@ -115,7 +116,7 @@ SOURCES = [
 ]
 
 # 기록 브랜치 — (이름, 브랜치, 늦음 기준 시간 · 0 = 정기 실행 없음). *-state 7개는 비공개 상태 저장소(alphascope-state, 워크플로가 --state-heads 로),
-# 소송 조사 · 그림 브랜치는 공개 저장소(GitHub API /branches 3회)
+# 소송 조사도 비공개 상태 저장소(12-08), 그림 브랜치는 공개 저장소(GitHub API /branches 2회)
 BRANCHES = [
     ("미국 증시 리포트", "report-state", 30), ("엔비디아 · 종목", "nvda-state", 30), ("한국 종목", "kr-state", 30),
     ("인물 발언", "radar-state", 30), ("방송 기록", "media-state", 30), ("댓글", "comment-state", 30),
@@ -730,7 +731,7 @@ def ai_tab(now, recs2, I, busy=""):
 def record_tab(now, heads, I):
     rows, late = [], []
     heads = dict(heads or {}) if heads is not None else None
-    for br in ("court-survey", "kr-images", "radar-images"):
+    for br in ("kr-images", "radar-images"):
         d, _ = safe(lambda b: gh(f"/branches/{b}")["commit"]["commit"]["committer"]["date"], br)
         if d and heads is not None:
             heads[br] = d
