@@ -644,7 +644,7 @@
   }
 
   /* ---------- 검색 창 (헤더 아이콘) ---------- */
-  var EXAMPLES = ['엔비디아 주가', '삼성전자 실적', '테슬라 RSI', '애플 시총', '하이닉스 목표가', '엔비디아 왜 떨어졌어?'];
+  var EXAMPLES = ['엔비디아 주가', '삼성전자 실적', '테슬라 RSI', '애플 시총', '하이닉스 목표가', '엔비디아 한 달 수익률'];
   function chips(cls) { return '<div class="' + cls + '">' + EXAMPLES.map(function (e) { return '<button type="button" data-q="' + esc(e) + '">' + esc(e) + '</button>'; }).join('') + '</div>'; }
 
   function buildSearch() {
