@@ -24,7 +24,7 @@ on:
         required: false
         default: 'flux-1-schnell,lucid-origin'
       scene_set:
-        description: '(scene) v9b = v9 에서 걸린 12장 짧은 문장 · 바탕만(약 900 뉴런) · v9 =바탕 카드 안전 필터 확인(한 장 약 300 뉴런 — 하루 15장까지, scene_only 로 V9 밖 카드도) · v8-nv =v8 을 NVIDIA 무료 그림 모델로(뉴런 안 씀) · v8 = 극적 바탕 고치기 12장 · v7 = 두 캐릭터 바탕 고치기 13장 · v6 = 바탕 고치기 klein-4b 24장 · v6-9b · v6-dev = scene_only 번호만 · v5 = 전장 장면 넷 · v5c · v4b · v4a · v4c · v3 · v2 · v1'
+        description: '(scene) v9b = v9 에서 걸린 12장 짧은 문장 · 바탕만(약 900 뉴런) · v9 =바탕 카드 안전 필터 확인(한 장 어림 약 91 뉴런 · 하루 합 1만을 넘기지 않게 — 그림-생성-모델-기준표, scene_only 로 V9 밖 카드도) · v8-nv =v8 을 NVIDIA 무료 그림 모델로(뉴런 안 씀) · v8 = 극적 바탕 고치기 12장 · v7 = 두 캐릭터 바탕 고치기 13장 · v6 = 바탕 고치기 klein-4b 24장 · v6-9b · v6-dev = scene_only 번호만 · v5 = 전장 장면 넷 · v5c · v4b · v4a · v4c · v3 · v2 · v1'
         type: choice
         options: [v9b, v9, v8, v8-nv, v7, v6, v6-9b, v6-dev, v5, v5c, v4b, v4a, v4c, v3, v2, v1]
         default: v8
