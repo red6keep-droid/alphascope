@@ -14,9 +14,9 @@ on:
   workflow_dispatch:
     inputs:
       mode:
-        description: 'compare = 모델 비교 · banner = 운영 모듈 1장 · scene = 전장 장면 시험'
+        description: 'compare = 모델 비교 · banner = 운영 모듈 1장 · scene = 전장 장면 시험 · usage = 뉴런 사용량 · 스키마 보기(그림 안 부름)'
         type: choice
-        options: [banner, compare, scene]
+        options: [banner, compare, scene, usage]
         default: banner
       models:
         description: '(compare) 모델 (쉼표): flux-1-schnell, lucid-origin, phoenix-1.0'
@@ -97,6 +97,14 @@ jobs:
             --briefing "https://raw.githubusercontent.com/${{ github.repository }}/gh-pages/briefing/$NAME" \
             --column experiments/market-commentary/static/sample_column.json \
             --out experiments/market-commentary/output/banner-cf
+      - name: Neuron usage (no image calls)
+        if: inputs.mode == 'usage'
+        env:
+          CF_ACCOUNT_ID: ${{ secrets.OPS_CF_ACCOUNT_ID }}
+          CF_AI_TOKEN: ${{ secrets.CF_AI_TOKEN }}
+        run: |
+          python experiments/cf_usage.py --probe
+          python experiments/cf_usage.py || true
       - name: Draw scenes (war-map test)
         if: inputs.mode == 'scene'
         env:
