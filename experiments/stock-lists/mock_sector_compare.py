@@ -118,6 +118,56 @@ def card(data, unit):
     return dk.trend_card(title, labels, series, pct, scroll_px=int(step * (len(idx) - 1) + end_w), point_ticks=True)
 
 
+def _changes(data, unit):
+    """보이는 60점 — (날짜들, {ETF: 전일(전주) 대비 등락})."""
+    full = list(range(len(data["dates"]))) if unit == "D" else weekly(data["dates"])
+    idx, prev = full[-SHOW:], full[-SHOW - 1:-1]
+    return [data["dates"][i] for i in idx], {t: [(c[i] / c[j] - 1) * 100 for i, j in zip(idx, prev)] for t, c in data["close"].items()}
+
+
+def _md(d):
+    return f"{int(d[5:7])}.{int(d[8:10])}"
+
+
+def spread_card(data, unit):
+    """시안 A — 점마다 `가장 상승한 업종 등락 − 가장 하락한 업종 등락`(%p) 세로 막대 + 아래 날짜별 두 업종 줄(최신부터, 5줄 뒤 접기).
+    공용 세로 막대(daily-report cards.chart_card, 가이드라인 9절) · 부호 없는 크기 = 주황."""
+    import design_kit as dk
+    sys.path.insert(0, os.path.join(EXP, "daily-report"))
+    import cards as C
+    days, chg = _changes(data, unit)
+    rows, groups = [], []
+    for k, d in enumerate(days):
+        top = max(chg, key=lambda t: chg[t][k])
+        bot = min(chg, key=lambda t: chg[t][k])
+        gap = chg[top][k] - chg[bot][k]
+        groups.append((_md(d), [gap]))
+        rows.append((_md(d), f'{gap:.2f}%p', f'{data["names"][top]} {dk.arrow(chg[top][k])} · {data["names"][bot]} {dk.arrow(chg[bot][k])}', None, False, True))
+    title = "가장 상승한 업종과 가장 하락한 업종의 차이 (%p)"
+    chart = C.chart_card(title, groups, [C.amber], [lambda v: "#111"], [], fmt=lambda v: f"{v:.2f}")
+    return chart + dk.ccard(rows[::-1], fold_at=5, noun="날짜" if unit == "D" else "주")
+
+
+def pair_card(data, unit):
+    """시안 B — 가장 벌어진 두 업종(pick_shown 1등 쌍)의 점마다 `A 등락 − B 등락`(%p) 세로 막대. 위 = A 가 더 상승(주황) · 아래 = B 가 더 상승(청록)."""
+    import design_kit as dk
+    sys.path.insert(0, os.path.join(EXP, "daily-report"))
+    import cards as C
+    days, chg = _changes(data, unit)
+    a, b = pick_shown(chg)[:2]
+    na, nb = data["names"][a], data["names"][b]
+    groups = [(_md(d), [chg[a][k] - chg[b][k]]) for k, d in enumerate(days)]
+    col = lambda v: dk.CHART_SERIES[0] if v >= 0 else dk.CHART_SERIES[1]  # noqa: E731
+    legend = [(f"{na} 더 상승", dk.CHART_SERIES[0]), (f"{nb} 더 상승", dk.CHART_SERIES[1])]
+    return C.chart_card(f"{na}와 {nb}의 등락 차이 (%p)" if not dk._jong(na[-1]) else f"{na}과 {nb}의 등락 차이 (%p)", groups, [col], [lambda v: "#111"], legend,
+                        fmt=lambda v: f"{abs(v):.2f}", keep_legend=True)
+
+
+def tag(t):
+    """시안 이름표 — 목업에서만."""
+    return f'<p style="font-size:13px;line-height:19px;font-weight:700;color:#7C3AED;margin:18px 0 6px;padding-left:6px;">{t}</p>'
+
+
 def date_labels(days):
     """점마다 `12.4` — 첫 점만 `25.10.17` 처럼 해를 붙인다."""
     return [f"{d[2:4]}.{int(d[5:7])}.{int(d[8:10])}" if i == 0 else f"{int(d[5:7])}.{int(d[8:10])}" for i, d in enumerate(days)]
@@ -165,7 +215,7 @@ JS = r"""
 def mock(data):
     import design_kit as dk
     import publish_stock_lists_page as P
-    graphs = {"D": card(data, "D"), "W": card(data, "W")}
+    graphs = {u: tag("A안 (추천)") + spread_card(data, u) + tag("B안") + pair_card(data, u) + tag("지금") + card(data, u) for u in "DW"}
     b = P.body(local="lists/").replace("location.pathname+location.search+", "location.pathname+'?m=us'+")
     b = b.replace("#tab-'+(k?0:1)", "#tab-'+3")   # 목업은 업종 탭으로 열기
     b += "\n<script>\n" + JS.replace("__GRAPHS__", json.dumps(graphs, ensure_ascii=False).replace("</", "<\\/")) + "\n</script>\n"
