@@ -81,6 +81,7 @@ jobs:
         env:
           CF_ACCOUNT_ID: ${{ secrets.OPS_CF_ACCOUNT_ID }}
           CF_AI_TOKEN: ${{ secrets.CF_AI_TOKEN }}
+          CF_ANALYTICS_TOKEN: ${{ secrets.CF_ANALYTICS_TOKEN }}
           MODELS: ${{ inputs.models }}
         run: python experiments/market-commentary/banner_cf.py --models "$MODELS"
       - name: Draw banner (production module)
@@ -88,6 +89,7 @@ jobs:
         env:
           CF_ACCOUNT_ID: ${{ secrets.OPS_CF_ACCOUNT_ID }}
           CF_AI_TOKEN: ${{ secrets.CF_AI_TOKEN }}
+          CF_ANALYTICS_TOKEN: ${{ secrets.CF_ANALYTICS_TOKEN }}
           HF_TOKEN: ${{ secrets.HF_TOKEN }}
           BRIEFING: ${{ inputs.briefing }}
         run: |
@@ -102,6 +104,7 @@ jobs:
         env:
           CF_ACCOUNT_ID: ${{ secrets.OPS_CF_ACCOUNT_ID }}
           CF_AI_TOKEN: ${{ secrets.CF_AI_TOKEN }}
+          CF_ANALYTICS_TOKEN: ${{ secrets.CF_ANALYTICS_TOKEN }}
         run: |
           python experiments/cf_usage.py --probe
           python experiments/cf_usage.py || true
@@ -110,6 +113,7 @@ jobs:
         env:
           CF_ACCOUNT_ID: ${{ secrets.OPS_CF_ACCOUNT_ID }}
           CF_AI_TOKEN: ${{ secrets.CF_AI_TOKEN }}
+          CF_ANALYTICS_TOKEN: ${{ secrets.CF_ANALYTICS_TOKEN }}
           MODELS: ${{ inputs.scene_models }}
           SET: ${{ inputs.scene_set }}
           ONLY: ${{ inputs.scene_only }}

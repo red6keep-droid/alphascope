@@ -20,6 +20,8 @@ import requests
 from PIL import Image
 
 HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, os.path.dirname(HERE))
+import cf_usage as CU  # noqa: E402  Workers AI 뉴런 사용량 확인(넘칠 것 같으면 시험을 멈춤)
 CELLS = os.path.join(HERE, "cells")
 OUT = os.path.join(HERE, "output", "scene-test")
 W, H = 1024, 576
@@ -444,6 +446,8 @@ def main():
     account, token = os.environ.get("CF_ACCOUNT_ID", "").strip(), os.environ.get("CF_AI_TOKEN", "").strip()
     if not account or not token:
         sys.exit("CF_ACCOUNT_ID · CF_AI_TOKEN 이 없습니다 (GitHub Secrets).")
+    if a.set not in ("v8", "v9", "v9b"):   # 그 밖의 세트도 어제 넘침 · 오늘 몫 넘김이면 멈춤(이번 어림은 0 으로 셈)
+        CU.check(0)
     log = []
     if a.set in ("v8", "v9", "v9b"):   # 8차: 극적인 바탕 고치기 klein-4b 12장(약 1,100) · 9차: 새 바탕 44장 안전 필터 확인(약 3,300) · 9b: 걸린 12장 짧은 문장(약 900)
         model_id, extra, _ = MODELS["klein-4b"]
@@ -452,6 +456,8 @@ def main():
         only = [k.strip().upper() for k in a.only.split(",") if k.strip()]   # (v9) 다시 뽑은 카드만 다시 확인할 때
         seeds = [int(x) for x in a.seed_list.split(",") if x.strip()] if a.set == "v9" else [1]
         jobs = v9_jobs(only or None) if a.set == "v9" else {"v8": v8_jobs, "v9b": v9b_jobs}[a.set]()
+        n = sum(1 for j in jobs if not only or j[0] in only) * len(seeds)
+        CU.check(n * CU.PER_IMAGE["klein-4b"])   # 넘칠 것 같거나 사용량을 못 읽으면 여기서 멈춤
         for (key, files, text, mirror), seed in [(j, sd) for j in jobs for sd in seeds]:
             if only and key not in only:
                 continue

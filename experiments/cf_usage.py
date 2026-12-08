@@ -8,7 +8,8 @@
 
     python experiments/cf_usage.py --probe      # GraphQL 스키마에서 AI 사용량 자리 찾기(뉴런 안 씀)
     python experiments/cf_usage.py              # 오늘 · 어제 뉴런 합 보기
-환경 = CF_ACCOUNT_ID · CF_AI_TOKEN (토큰에 Account Analytics 읽기 권한 필요)
+환경 = CF_ACCOUNT_ID · CF_ANALYTICS_TOKEN(Account Analytics 읽기 전용 토큰, 없으면 CF_AI_TOKEN)
+12-08 확인: 스키마 = account.aiInferenceAdaptiveGroups · sum.totalNeurons. CF_AI_TOKEN 은 분석 읽기 권한이 없어 `not authorized`.
 """
 import datetime as dt
 import json
@@ -20,6 +21,7 @@ API = "https://api.cloudflare.com/client/v4/graphql"
 DAILY = 10_000
 TEST_BUDGET = 5_000          # 배너 몫(하루 약 5,200)을 남긴 시험 몫
 DATASET = "aiInferenceAdaptiveGroups"
+PER_IMAGE = {"klein-4b": 91, "klein-9b": 1_400, "dev": 4_500}   # 한 장 어림(그림-생성-모델-기준표 2절 · 12-03 실측)
 NEURON_FIELD = "totalNeurons"
 
 
@@ -73,10 +75,14 @@ def neurons(account, token, day):
     return round(sum(r["sum"][NEURON_FIELD] or 0 for r in rows))
 
 
+def _token():
+    return (os.environ.get("CF_ANALYTICS_TOKEN") or os.environ.get("CF_AI_TOKEN") or "").strip()
+
+
 def check(plan, account=None, token=None):
     """이번 시험 어림(plan 뉴런)을 돌려도 되는지. 안 되면 까닭을 찍고 SystemExit."""
     account = account or os.environ.get("CF_ACCOUNT_ID", "").strip()
-    token = token or os.environ.get("CF_AI_TOKEN", "").strip()
+    token = token or _token()
     today = dt.datetime.now(dt.timezone.utc).date()
     try:
         used, prev = neurons(account, token, today), neurons(account, token, today - dt.timedelta(days=1))
@@ -92,7 +98,7 @@ def check(plan, account=None, token=None):
 
 if __name__ == "__main__":
     sys.stdout.reconfigure(encoding="utf-8")
-    acc, tok = os.environ.get("CF_ACCOUNT_ID", "").strip(), os.environ.get("CF_AI_TOKEN", "").strip()
+    acc, tok = os.environ.get("CF_ACCOUNT_ID", "").strip(), _token()
     if not acc or not tok:
         sys.exit("CF_ACCOUNT_ID · CF_AI_TOKEN 이 없습니다.")
     if "--probe" in sys.argv:
