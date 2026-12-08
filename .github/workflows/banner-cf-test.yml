@@ -24,7 +24,7 @@ on:
         required: false
         default: 'flux-1-schnell,lucid-origin'
       scene_set:
-        description: '(scene) v9b = v9 에서 걸린 12장 짧은 문장 · 바탕만(약 900 뉴런) · v9 =새 바탕 카드 44장 안전 필터 확인(약 3,300 뉴런) · v8-nv =v8 을 NVIDIA 무료 그림 모델로(뉴런 안 씀) · v8 = 극적 바탕 고치기 12장 · v7 = 두 캐릭터 바탕 고치기 13장 · v6 = 바탕 고치기 klein-4b 24장 · v6-9b · v6-dev = scene_only 번호만 · v5 = 전장 장면 넷 · v5c · v4b · v4a · v4c · v3 · v2 · v1'
+        description: '(scene) v9b = v9 에서 걸린 12장 짧은 문장 · 바탕만(약 900 뉴런) · v9 =바탕 카드 안전 필터 확인(한 장 약 75 뉴런, scene_only 로 V9 밖 카드도) · v8-nv =v8 을 NVIDIA 무료 그림 모델로(뉴런 안 씀) · v8 = 극적 바탕 고치기 12장 · v7 = 두 캐릭터 바탕 고치기 13장 · v6 = 바탕 고치기 klein-4b 24장 · v6-9b · v6-dev = scene_only 번호만 · v5 = 전장 장면 넷 · v5c · v4b · v4a · v4c · v3 · v2 · v1'
         type: choice
         options: [v9b, v9, v8, v8-nv, v7, v6, v6-9b, v6-dev, v5, v5c, v4b, v4a, v4c, v3, v2, v1]
         default: v8
@@ -33,6 +33,11 @@ on:
         type: string
         required: false
         default: ''
+      scene_seed:
+        description: '(scene, v9) 씨앗 (쉼표, 예: 2,3,4) — 한 장마다 씨앗 수만큼 돎'
+        type: string
+        required: false
+        default: '1'
       scene_models:
         description: '(scene, v1) 모델 (쉼표): klein-4b, klein-9b, dev'
         type: string
@@ -100,16 +105,18 @@ jobs:
           MODELS: ${{ inputs.scene_models }}
           SET: ${{ inputs.scene_set }}
           ONLY: ${{ inputs.scene_only }}
+          SEED: ${{ inputs.scene_seed }}
           NVIDIA_API_KEY: ${{ secrets.NVIDIA_API_KEY }}
           NV_MODELS: ${{ inputs.nv_models }}
           NV_PROBE: ${{ inputs.nv_probe }}
         run: |
           case "$ONLY" in *[!A-Za-z0-9,]*) echo "번호가 이상합니다"; exit 1;; esac
+          case "$SEED" in ""|*[!0-9,]*) echo "씨앗이 이상합니다"; exit 1;; esac
           case "$NV_MODELS" in *[!a-z0-9,]*) echo "모델 이름이 이상합니다"; exit 1;; esac
           if [ "$SET" = "v8-nv" ]; then
             if [ "$NV_PROBE" = "true" ]; then python experiments/war-map/scene_test.py --set v8-nv --nv-models "$NV_MODELS" --probe
             else python experiments/war-map/scene_test.py --set v8-nv --nv-models "$NV_MODELS"; fi
-          elif [ "$SET" = "v9" ]; then python experiments/war-map/scene_test.py --set v9 --only "$ONLY"
+          elif [ "$SET" = "v9" ]; then python experiments/war-map/scene_test.py --set v9 --only "$ONLY" --seed-list "$SEED"
           elif [ "$SET" = "v7" ] || [ "$SET" = "v8" ] || [ "$SET" = "v9b" ]; then python experiments/war-map/scene_test.py --set "$SET"
           elif [ "${SET#v6}" != "$SET" ]; then python experiments/war-map/scene_test.py --set "$SET" --only "$ONLY"
           elif [ "$SET" != "v1" ]; then python experiments/war-map/scene_test.py --set "$SET" --seeds 3

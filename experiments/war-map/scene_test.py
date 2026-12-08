@@ -305,9 +305,10 @@ V9_CAST = {"F": ("up", None), "J": ("up", None), "C": ("down", None), "X": ("dow
            "V": ("up", "down"), "B": ("down", "up"), "M": ("mid", None)}
 
 
-def v9_jobs():
+def v9_jobs(cards=None):
+    """cards = 확인할 카드(없으면 V9 46장). V9 밖 카드도 바탕 파일만 있으면 확인한다(12-08 나머지 68장)."""
     jobs = []
-    for card in V9:
+    for card in cards or V9:
         hero, sup = V9_CAST[card[0]]
         files = [f"src/base_{card}.webp", f"src/ref_{hero}.png"] + ([f"src/ref_{sup}.png"] if sup else [])
         text = ("Keep image 0 exactly as it is and change only the light: make it warm late-afternoon golden light."
@@ -436,6 +437,7 @@ def main():
     ap.add_argument("--only", default="", help="(v6) 번호만, 쉼표 — 예: U3,M4")
     ap.add_argument("--nv-models", default="klein3,qwen,kontext", help="(v8-nv) " + ", ".join(NV_MODELS))
     ap.add_argument("--probe", action="store_true", help="(v8-nv) 모델마다 한 장만")
+    ap.add_argument("--seed-list", default="1", help="(v9) 씨앗들, 쉼표 — 예: 2,3,4 (필터가 씨앗 따라 막는지 볼 때)")
     a = ap.parse_args()
     if a.set == "v8-nv":
         return main_nv(a)
@@ -448,15 +450,17 @@ def main():
         out = os.path.join(OUT, a.set)
         os.makedirs(out, exist_ok=True)
         only = [k.strip().upper() for k in a.only.split(",") if k.strip()]   # (v9) 다시 뽑은 카드만 다시 확인할 때
-        for key, files, text, mirror in {"v8": v8_jobs, "v9": v9_jobs, "v9b": v9b_jobs}[a.set]():
+        seeds = [int(x) for x in a.seed_list.split(",") if x.strip()] if a.set == "v9" else [1]
+        jobs = v9_jobs(only or None) if a.set == "v9" else {"v8": v8_jobs, "v9b": v9b_jobs}[a.set]()
+        for (key, files, text, mirror), seed in [(j, sd) for j in jobs for sd in seeds]:
             if only and key not in only:
                 continue
             refs = [ref_bytes(n, mirror) for n in files]
             t = time.time()
-            row = {"set": a.set, "scene": key, "refs": files, "mirror": mirror}
+            row = {"set": a.set, "scene": key, "seed": seed, "refs": files, "mirror": mirror}
             try:
-                raw = run(model_id, extra, text, 1, refs, account, token)
-                Image.open(io.BytesIO(raw)).convert("RGB").save(os.path.join(out, f"{key}.webp"), quality=88)
+                raw = run(model_id, extra, text, seed, refs, account, token)
+                Image.open(io.BytesIO(raw)).convert("RGB").save(os.path.join(out, f"{key}.webp" if seed == 1 else f"{key}-{seed}.webp"), quality=88)
                 row.update(ok=True, sec=round(time.time() - t, 1))
             except Exception as e:
                 row.update(ok=False, err=str(e)[:300], sec=round(time.time() - t, 1))
