@@ -77,17 +77,15 @@ const KST_JOBS = {
   // 21:00 실행이 rev 가 올랐으면 같은 주소에 고쳐 쓴다(publish_commentary.py). 한국장 날만. :00 에 다른 gh-pages 푸시 없음(한국 종목 16:28 끝 · 간단 17:40)
   "17:00": [{ workflow: "commentary.yml", inputs: { scheduled: "true", slot: "pm" }, when: WEEKDAY }],
   "14:30": [{ workflow: "home-ip.yml" }], // 낮 갱신 — 종목 페이지만 다시 그린다 (check.mode=refresh, 2026-11-04 P290). GitHub cron 04:00 UTC 는 예비
-  // 한국 기사 공용 저장소 — 뉴스 수집기 정기 실행 07:00 · 16:30 이 facts 를 쓴 뒤(07:46 · 17:1x 쯤). 매일.
-  // gh-pages kr-facts.json 푸시 하루 2회 + 평일 장중 2회(아래, + 상태 저장소) — 09:20 · 18:20 에 다른 gh-pages 푸시 없음. 분 :20 은 Worker 가 깨는 분.
+  // 한국 기사 공용 저장소 — 뉴스 수집기(12-08 44절: GitHub 예약 → 전용 Worker 정시) 회차가 facts 를 쓴 뒤 받는다.
+  //   수집기 회차(끝 어림): 매일 07:00(07:25) · 평일 11:50(12:10) · 평일 15:45 장 마감 기사(16:05) · 매일 17:30(17:55)
+  //   받기: 07:50 · 09:20(예비 — 07:00 회차가 늦은 날, 주말은 다음 받기가 18:20) · 12:20 · 16:15 · 18:20. 15:20 은 받을 새것이 없어 뺌(44절 Q41)
+  //   16:15 · 18:20 은 그날 저녁 시황 묶음 news 칸도 다시 쓴다(--refresh-news) — 방송 수집기 저녁 1차(16:40) · 2차 재료
+  "07:50": [{ workflow: "kr-facts.yml", inputs: { scheduled: "true" } }],
   "09:20": [{ workflow: "kr-facts.yml", inputs: { scheduled: "true" } }],
-  "18:20": [{ workflow: "kr-facts.yml", inputs: { scheduled: "true" } }],
-  // 장중 사실 — 뉴스 수집기 평일 가벼운 회차 11:40 · 14:40 에 사실 뽑기(보도 2곳 이상 사건 · 본문 20건, 수집기 31절)가 끝난 뒤.
-  // 15:20 = 15:50 한국 증시 리포트 · 한국 종목 전에. :20 에 다른 gh-pages 푸시 없음(12:20 · 15:20 KST 표 · 미국 표 모두 빈 자리)
   "12:20": [{ workflow: "kr-facts.yml", inputs: { scheduled: "true" }, when: WEEKDAY }],
-  "15:20": [{ workflow: "kr-facts.yml", inputs: { scheduled: "true" }, when: WEEKDAY }],
-  // 장 마감 사실(12-08, 수집기 43절 R70 — 전용 Worker 평일 15:45 정시 시작 · 보통 15:58 ~ 16:05 끝) → 그날 저녁 시황 묶음 news 칸을 다시 씀(--refresh-news),
-  // 방송 수집기 저녁 1차(16:40)가 마감 기사로 쓰이게. 16:12 를 넘긴 날은 그 회차분이 18:20 받기(2차)로 밀린다
   "16:15": [{ workflow: "kr-facts.yml", inputs: { scheduled: "true" }, when: WEEKDAY }],
+  "18:20": [{ workflow: "kr-facts.yml", inputs: { scheduled: "true" } }],
   // Newfact 뉴스 발행 — 수집기 글을 블로그 공개 글로(새 글 사이 10분) + 홈 카드 자료 gh-pages news-posts.json. 매일.
   // 수집기 07:00 · 16:30 실행이 글을 쓴 뒤(08시 · 17시 무렵). 분 :50 — 09:20 · 18:20 공용 저장소 gh-pages 푸시와 비킨다(:50 은 Worker 가 깨는 분, 다른 gh-pages 푸시 없음).
   "09:50": [{ workflow: "news-posts.yml", inputs: { scheduled: "true", stage: "publish", draft: "false" } }],

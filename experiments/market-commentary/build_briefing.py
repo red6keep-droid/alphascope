@@ -302,7 +302,7 @@ def build_pm(day_kst, kr_path):
                   "figures": kr.get("figures") or []},
         "signals": signals,
         "hypotheses": _hypotheses(hypo, "kr"),
-        "news": _kr_news(day_kst, _get_json(f"{RAW}/kr-facts.json")),   # 1차(16:40) 재료 = 15:20 갱신분(수집기 14:40 회차까지), 18:20 갱신 뒤 kr-facts.yml 이 이 칸만 다시 씀(2차용)
+        "news": _kr_news(day_kst, _get_json(f"{RAW}/kr-facts.json")),   # 16:10 판 = 12:20 받기분, 16:15 받기(장 마감 기사, 1차 16:40 재료) · 18:20 받기(2차)에 kr-facts.yml 이 이 칸만 다시 씀
         "news_at": datetime.datetime.now(KST).isoformat(timespec="seconds"),
         "next_session": {"market": "US", "items": _event_rows(am.get("calendar"), day_kst)},
         "links": {"report": f"{SITE}/search/label/%ED%95%9C%EA%B5%AD%20%EC%A6%9D%EC%8B%9C%20%EB%A6%AC%ED%8F%AC%ED%8A%B8",
