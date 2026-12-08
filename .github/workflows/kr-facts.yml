@@ -88,6 +88,15 @@ jobs:
           PYTHONIOENCODING: utf-8
         run: python experiments/kr-market-report/strip_refresh.py --facts "$STORE/kr/facts/latest.json" --out deploy-home/kr-news.json
 
+      # 저녁 시황 2차 재료 — 그날 pm 묶음(briefing/{날짜}-pm.json, kr-stocks 16:10 이 만듦)의 news 칸만 방금 받은 사건으로 다시 쓴다(12-08).
+      # 묶음이 아직 없으면(12:20 · 15:20 · 주말) 파일을 만들지 않는다. 아래 gh-pages 푸시에 얹는다(푸시 추가 없음). AI 0
+      - name: Briefing pm news refresh
+        if: inputs.deploy || inputs.scheduled
+        continue-on-error: true
+        env:
+          PYTHONIOENCODING: utf-8
+        run: python experiments/market-commentary/build_briefing.py --slot pm --refresh-news "$STORE/kr/facts/latest.json" --out-dir deploy-home
+
       - name: Save store (alphascope-state kr-facts)
         if: inputs.deploy || inputs.scheduled
         run: |

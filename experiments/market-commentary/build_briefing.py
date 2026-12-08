@@ -130,6 +130,57 @@ def _news(news):
     return rows
 
 
+KR_FACTS_MIN_SOURCES = 2   # news_render.FACTS_MIN_SOURCES 와 같은 값 — 2곳 이상이 보도한 사건 · 사실 줄만
+
+
+def _kr_news(day_kst, facts_doc):
+    """pm 묶음 news = 한국 기사 공용 저장소(kr-facts.json)의 그날 사건(보도 2곳 이상) — 12-08 전에는 빈 칸이었다.
+    news_render.fact_events 와 같은 고르기(그날 가장 늦은 실행 문서만 · 많이 보도된 순)를 여기서 다시 한다:
+    kr-facts.yml(설치 가벼움)에서도 돌게 news_render 를 부르지 않는다. 줄 꼴 = am 묶음 news 와 같게(title · lines · source · published).
+    언론사 이름은 넣지 않는다(한국 화면 규칙 — 출처 = `보도 n곳`)."""
+    d = facts_doc or {}
+    if d.get("day") != day_kst:
+        return []
+    docs = d.get("facts") or []
+    runs = {}
+    for doc in docs:
+        r = str(doc.get("run"))
+        runs[r] = max(runs.get(r, ""), str(doc.get("createdAt") or ""))
+    if not runs:
+        return []
+    last = max(runs, key=runs.get)
+    seen, evs = set(), []
+    for doc in docs:
+        if str(doc.get("run")) != last:
+            continue
+        for e in doc.get("events") or []:
+            if e.get("event") in seen or (e.get("sourceCount") or 0) < KR_FACTS_MIN_SOURCES:
+                continue
+            seen.add(e.get("event"))
+            evs.append(dict(e, at=str(doc.get("createdAt") or "")))
+    evs.sort(key=lambda e: -(e.get("sourceCount") or 0))
+    rows = []
+    for e in evs:
+        lines = []
+        for f in e.get("facts") or []:
+            if (f.get("sources") or 1) < KR_FACTS_MIN_SOURCES:
+                continue
+            line = (f.get("what") or "").strip()
+            q = f.get("quote") or {}
+            if q.get("verified") and not q.get("anonymous") and q.get("text"):
+                line += f' "{q["text"]}"'
+            if line:
+                lines.append(line)
+        if not lines:
+            continue
+        try:
+            at = datetime.datetime.fromisoformat(e["at"].replace("Z", "+00:00")).astimezone(KST).isoformat(timespec="minutes")
+        except ValueError:
+            at = e["at"]
+        rows.append({"title": e.get("event"), "lines": lines, "source": f"보도 {e.get('sourceCount')}곳", "published": at})
+    return rows
+
+
 def _hypotheses(hypo, market):
     rows = []
     for x in (hypo or {}).get("open") or []:
@@ -251,7 +302,8 @@ def build_pm(day_kst, kr_path):
                   "figures": kr.get("figures") or []},
         "signals": signals,
         "hypotheses": _hypotheses(hypo, "kr"),
-        "news": [],
+        "news": _kr_news(day_kst, _get_json(f"{RAW}/kr-facts.json")),   # 1차(16:40) 재료 = 15:20 갱신분(수집기 14:40 회차까지), 18:20 갱신 뒤 kr-facts.yml 이 이 칸만 다시 씀(2차용)
+        "news_at": datetime.datetime.now(KST).isoformat(timespec="seconds"),
         "next_session": {"market": "US", "items": _event_rows(am.get("calendar"), day_kst)},
         "links": {"report": f"{SITE}/search/label/%ED%95%9C%EA%B5%AD%20%EC%A6%9D%EC%8B%9C%20%EB%A6%AC%ED%8F%AC%ED%8A%B8",
                   "forecast": (hypo or {}).get("list_url")},
@@ -265,9 +317,28 @@ def main():
     ap.add_argument("--report-input", help="am: 데일리 리포트 report_input.json (일정 · VIX)")
     ap.add_argument("--kr", help="pm: 방금 만든 kr.json (없으면 공개 주소)")
     ap.add_argument("--out-dir", default="deploy-briefing")
+    ap.add_argument("--refresh-news", metavar="KR_FACTS_JSON",
+                    help="pm: 이미 올라간 그날 묶음의 news 칸만 이 kr-facts 파일로 다시 씀(kr-facts.yml 18:20 — 저녁 2차 재료). 묶음이 없거나 사건이 늘지 않으면 파일을 만들지 않는다")
     a = ap.parse_args()
 
     day = a.date or datetime.datetime.now(KST).date().isoformat()
+    if a.refresh_news:
+        old = _get_json(f"{RAW}/briefing/{day}-pm.json")
+        if not old or old.get("date") != day:
+            print(f"[묶음] {day}-pm 묶음이 아직 없음 — news 다시 쓰기 건너뜀")
+            return 0
+        with open(a.refresh_news, encoding="utf-8") as f:
+            news = _kr_news(day, json.load(f))
+        if news == (old.get("news") or []):
+            print(f"[묶음] {day}-pm news 그대로({len(news)}건) — 올리지 않음")
+            return 0
+        old["news"], old["news_at"] = news, datetime.datetime.now(KST).isoformat(timespec="seconds")   # generated 는 그대로(묶음 숫자는 16:10 판)
+        path = os.path.join(a.out_dir, "briefing", f"{day}-pm.json")
+        os.makedirs(os.path.dirname(path), exist_ok=True)
+        with open(path, "w", encoding="utf-8") as f:
+            f.write(json.dumps(old, ensure_ascii=False, separators=(",", ":")))
+        print(f"[묶음] {path} news {len(old.get('news') or [])}건으로 다시 씀")
+        return 0
     outs = []
     if a.slot == "am":
         ri = None
