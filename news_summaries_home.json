@@ -1,305 +1,4 @@
 {
- "bfb3b1baeccb": {
-  "lines": [
-   "옥타 3분기 실적 예상치 상회",
-   "옥타 4분기 매출 전망치 시장 기대 하회",
-   "옥타 4분기 주당 순이익 전망치 예상 하회"
-  ],
-  "tags": [
-   null,
-   null,
-   null
-  ],
-  "model": "gemini-3.5-flash-lite",
-  "at": "2026-12-01T21:46:29.942184+00:00",
-  "n_src": 900
- },
- "f168777f9a64": {
-  "lines": [
-   "엔비디아 최고경영자 젠슨 황 콘퍼런스 증언"
-  ],
-  "tags": [
-   {
-    "scope": "stock",
-    "tickers": [
-     "NVDA"
-    ],
-    "sector": "SMH",
-    "issue": "CORP_EVENT",
-    "dir": "neutral",
-    "stage": "done"
-   }
-  ],
-  "model": "gemini-3.5-flash-lite",
-  "at": "2026-12-01T21:46:29.942184+00:00",
-  "n_src": 281
- },
- "c27a16621d83": {
-  "lines": [
-   "트럼프 관련 암호화폐 주말 동안 2시간 만에 가치 절반 이상 하락"
-  ],
-  "tags": [
-   null
-  ],
-  "model": "gemini-3.5-flash-lite",
-  "at": "2026-12-01T21:46:29.942184+00:00",
-  "n_src": 900
- },
- "960bb592f6ee": {
-  "lines": [
-   "미 GDP 성장률 올해 약 0.2%p 감소 전망",
-   "이민 감소가 경제 성장 둔화 원인 지적",
-   "2025~2026년 순이민 인구 감소 예상"
-  ],
-  "tags": [
-   {
-    "scope": "market",
-    "tickers": [],
-    "sector": null,
-    "issue": "GROWTH_JOBS",
-    "dir": "negative",
-    "stage": "done"
-   },
-   {
-    "scope": "market",
-    "tickers": [],
-    "sector": null,
-    "issue": "GROWTH_JOBS",
-    "dir": "negative",
-    "stage": "done"
-   },
-   {
-    "scope": "market",
-    "tickers": [],
-    "sector": null,
-    "issue": "GROWTH_JOBS",
-    "dir": "negative",
-    "stage": "done"
-   }
-  ],
-  "model": "groq:qwen/qwen3.8-27b",
-  "at": "2026-12-01T21:46:33.445654+00:00",
-  "n_src": 900
- },
- "a3950b5a36f7": {
-  "lines": [
-   "젠슨 황, 앨리스 황 스파이 혐의 부인",
-   "엔비디아, 수출통제 및 안보법 준수 입장",
-   "젠슨 황, 의회 청문회 증언 진행"
-  ],
-  "tags": [
-   {
-    "scope": "stock",
-    "tickers": [
-     "NVDA"
-    ],
-    "sector": "SMH",
-    "issue": "REGULATION",
-    "dir": "positive",
-    "stage": "done"
-   },
-   {
-    "scope": "stock",
-    "tickers": [
-     "NVDA"
-    ],
-    "sector": "SMH",
-    "issue": "REGULATION",
-    "dir": "positive",
-    "stage": "done"
-   },
-   {
-    "scope": "stock",
-    "tickers": [
-     "NVDA"
-    ],
-    "sector": "SMH",
-    "issue": "REGULATION",
-    "dir": "neutral",
-    "stage": "done"
-   }
-  ],
-  "model": "groq:qwen/qwen3.8-27b",
-  "at": "2026-12-01T21:46:33.445654+00:00",
-  "n_src": 900
- },
- "ccd1a50762c9": {
-  "lines": [
-   "척 슈머, 상원 민주당 원내대표 선출",
-   "민주당, 1월 상원 56석 과반 확보",
-   "슈머, 38대 12 득표로 재선출"
-  ],
-  "tags": [
-   {
-    "scope": "market",
-    "tickers": [],
-    "sector": null,
-    "issue": "FISCAL_POLITICS",
-    "dir": "neutral",
-    "stage": "done"
-   },
-   {
-    "scope": "market",
-    "tickers": [],
-    "sector": null,
-    "issue": "FISCAL_POLITICS",
-    "dir": "neutral",
-    "stage": "done"
-   },
-   {
-    "scope": "market",
-    "tickers": [],
-    "sector": null,
-    "issue": "FISCAL_POLITICS",
-    "dir": "neutral",
-    "stage": "done"
-   }
-  ],
-  "model": "groq:qwen/qwen3.8-27b",
-  "at": "2026-12-01T21:46:33.445654+00:00",
-  "n_src": 900
- },
- "055bc3133ba1": {
-  "lines": [
-   "디즈니 주가 4년 만에 최고치 기록",
-   "디즈니 시가총액 2240억 달러",
-   "넷플릭스 시가총액 2500억 달러"
-  ],
-  "tags": [
-   {
-    "scope": "stock",
-    "tickers": [
-     "DIS"
-    ],
-    "sector": "XLC",
-    "issue": "MARKET_STRUCTURE",
-    "dir": "neutral",
-    "stage": "done",
-    "price": true
-   },
-   {
-    "scope": "stock",
-    "tickers": [
-     "DIS"
-    ],
-    "sector": "XLC",
-    "issue": "MARKET_STRUCTURE",
-    "dir": "neutral",
-    "stage": "done"
-   },
-   {
-    "scope": "stock",
-    "tickers": [
-     "NFLX"
-    ],
-    "sector": "XLC",
-    "issue": "MARKET_STRUCTURE",
-    "dir": "neutral",
-    "stage": "done"
-   }
-  ],
-  "model": "gemini-3.5-flash-lite",
-  "at": "2026-12-01T21:46:34.903214+00:00",
-  "n_src": 900
- },
- "aa3978792d4c": {
-  "lines": [
-   "세일즈포스 월요일 종가 193.56달러",
-   "세일즈포스 3분기 실적 발표 예정",
-   "에이전트포스 AI 제품 연환산 매출 240% 증가 (예상)"
-  ],
-  "tags": [
-   null,
-   null,
-   null
-  ],
-  "model": "gemini-3.5-flash-lite",
-  "at": "2026-12-01T21:46:34.903214+00:00",
-  "n_src": 900
- },
- "9664fd6f8384": {
-  "lines": [
-   "닉 핑크 콘스텔레이션 최고경영자 신규 취임"
-  ],
-  "tags": [
-   null
-  ],
-  "model": "gemini-3.5-flash-lite",
-  "at": "2026-12-01T21:46:34.903214+00:00",
-  "n_src": 354
- },
- "44b8edaf04ec": {
-  "lines": [
-   "스페이스엑스와 코어위브의 특수목적법인 및 칩 담보 대출 활용",
-   "2027년 AI 자본 지출 조달을 위한 발행액 4500억 달러 전망"
-  ],
-  "tags": [
-   {
-    "scope": "sector",
-    "tickers": [],
-    "sector": "XLC",
-    "issue": "AI_CAPEX",
-    "dir": "neutral",
-    "stage": "done"
-   },
-   {
-    "scope": "market",
-    "tickers": [],
-    "sector": null,
-    "issue": "AI_CAPEX",
-    "dir": "neutral",
-    "stage": "talk"
-   }
-  ],
-  "model": "gemini-3.5-flash-lite",
-  "at": "2026-12-01T21:46:36.393016+00:00",
-  "n_src": 900
- },
- "e9fbad5f248b": {
-  "lines": [
-   "트럼프 계좌 자산 총액 90억 달러 돌파",
-   "마이클 및 수전 델 부부의 62.5억 달러 기부 약속",
-   "가족 및 친구들의 기부금 10억 달러 초과",
-   "스페이스엑스의 자사주 1주 기부 발표"
-  ],
-  "tags": [
-   {
-    "scope": "market",
-    "tickers": [],
-    "sector": null,
-    "issue": "FISCAL_POLITICS",
-    "dir": "positive",
-    "stage": "done"
-   },
-   {
-    "scope": "market",
-    "tickers": [],
-    "sector": null,
-    "issue": "FISCAL_POLITICS",
-    "dir": "positive",
-    "stage": "done"
-   },
-   {
-    "scope": "market",
-    "tickers": [],
-    "sector": null,
-    "issue": "FISCAL_POLITICS",
-    "dir": "positive",
-    "stage": "done"
-   },
-   {
-    "scope": "sector",
-    "tickers": [],
-    "sector": "XLC",
-    "issue": "CORP_EVENT",
-    "dir": "positive",
-    "stage": "done"
-   }
-  ],
-  "model": "gemini-3.5-flash-lite",
-  "at": "2026-12-01T21:46:36.393016+00:00",
-  "n_src": 900
- },
  "05da4c07a151": {
   "lines": [
    "러시아·우크라이나 전쟁 확전 위험에 에스토니아 러시아 국경 폐쇄 및 라트비아 국경 통제 강화",
@@ -3718,6 +3417,281 @@
   ],
   "model": "gemini-3.5-flash-lite",
   "at": "2026-12-08T12:51:16.199768+00:00",
+  "n_src": 900
+ },
+ "651e2dd8ccbd": {
+  "lines": [
+   "미 정부 셧다운 임박, 연방 자금 금요일 자정 만료",
+   "하원, 3월 19일까지 연장하는 임시예산안 통과 추진",
+   "상원, 농업법과 방위권한법 포함 메가빌 추진"
+  ],
+  "tags": [
+   {
+    "scope": "market",
+    "tickers": [],
+    "sector": null,
+    "issue": "FISCAL_POLITICS",
+    "dir": "negative",
+    "stage": "done"
+   },
+   {
+    "scope": "market",
+    "tickers": [],
+    "sector": null,
+    "issue": "FISCAL_POLITICS",
+    "dir": "positive",
+    "stage": "talk"
+   },
+   {
+    "scope": "market",
+    "tickers": [],
+    "sector": null,
+    "issue": "FISCAL_POLITICS",
+    "dir": "positive",
+    "stage": "talk"
+   }
+  ],
+  "model": "groq:qwen/qwen3.8-27b",
+  "at": "2026-12-08T21:46:47.984303+00:00",
+  "n_src": 900
+ },
+ "849bbd30bba8": {
+  "lines": [
+   "루루레몬, 2027년 상반기까지 신발 사업 철수 발표",
+   "신발 부문 철수로 4분기 약 3000만~3500만 달러 비용 발생",
+   "루루레몬, 3분기 실적 발표와 함께 매출 감소 보고"
+  ],
+  "tags": [
+   null,
+   null,
+   null
+  ],
+  "model": "groq:qwen/qwen3.8-27b",
+  "at": "2026-12-08T21:46:47.984303+00:00",
+  "n_src": 900
+ },
+ "b2ec55402925": {
+  "lines": [
+   "S&P, 엔비디아 AA 신용등급 부정적 검토에 돌입",
+   "엔비디아, 내부 통제 취약성 이유로 10-Q 보고 지연"
+  ],
+  "tags": [
+   {
+    "scope": "stock",
+    "tickers": [
+     "NVDA"
+    ],
+    "sector": "SMH",
+    "issue": "CREDIT_BANKS",
+    "dir": "negative",
+    "stage": "done"
+   },
+   {
+    "scope": "stock",
+    "tickers": [
+     "NVDA"
+    ],
+    "sector": "SMH",
+    "issue": "REGULATION",
+    "dir": "negative",
+    "stage": "done"
+   }
+  ],
+  "model": "groq:qwen/qwen3.8-27b",
+  "at": "2026-12-08T21:46:47.984303+00:00",
+  "n_src": 900
+ },
+ "363f6e56b6cf": {
+  "lines": [
+   "의원 주식 거래 금지 법안 통과 추진"
+  ],
+  "tags": [
+   {
+    "scope": "market",
+    "tickers": [],
+    "sector": null,
+    "issue": "REGULATION",
+    "dir": "positive",
+    "stage": "talk"
+   }
+  ],
+  "model": "gemini-3.5-flash-lite",
+  "at": "2026-12-08T21:46:48.943946+00:00",
+  "n_src": 900
+ },
+ "ab16aaa3466b": {
+  "lines": [],
+  "tags": [],
+  "model": "gemini-3.5-flash-lite",
+  "at": "2026-12-08T21:46:48.943946+00:00",
+  "n_src": 361
+ },
+ "abc34e212fae": {
+  "lines": [
+   "프린시파멀 파이낸셜 그룹 사이버 보안 문제로 시스템 중단"
+  ],
+  "tags": [
+   null
+  ],
+  "model": "gemini-3.5-flash-lite",
+  "at": "2026-12-08T21:46:48.943946+00:00",
+  "n_src": 900
+ },
+ "5d1df51dba09": {
+  "lines": [
+   "2026년 3월 스키 장비 대여 및 강습 진행"
+  ],
+  "tags": [
+   {
+    "scope": "sector",
+    "tickers": [],
+    "sector": "XLY",
+    "issue": "OTHER",
+    "dir": "neutral",
+    "stage": "done"
+   }
+  ],
+  "model": "gemini-3.5-flash-lite",
+  "at": "2026-12-08T21:46:52.529715+00:00",
+  "n_src": 900
+ },
+ "f837f54ae97d": {
+  "lines": [
+   "노동부의 401(k) 대체자산 최종 규정 발표"
+  ],
+  "tags": [
+   {
+    "scope": "market",
+    "tickers": [],
+    "sector": null,
+    "issue": "REGULATION",
+    "dir": "positive",
+    "stage": "done"
+   }
+  ],
+  "model": "gemini-3.5-flash-lite",
+  "at": "2026-12-08T21:46:52.529715+00:00",
+  "n_src": 900
+ },
+ "31952803a4b1": {
+  "lines": [
+   "스티븐 청 백악관 공보국장의 내년 초 사임",
+   "마이크 왈츠의 백악관 대변인 임명",
+   "스티븐 밀러의 비서실장 교체"
+  ],
+  "tags": [
+   {
+    "scope": "market",
+    "tickers": [],
+    "sector": null,
+    "issue": "OTHER",
+    "dir": "neutral",
+    "stage": "done"
+   },
+   {
+    "scope": "market",
+    "tickers": [],
+    "sector": null,
+    "issue": "OTHER",
+    "dir": "neutral",
+    "stage": "done"
+   },
+   {
+    "scope": "market",
+    "tickers": [],
+    "sector": null,
+    "issue": "OTHER",
+    "dir": "neutral",
+    "stage": "done"
+   }
+  ],
+  "model": "gemini-3.5-flash-lite",
+  "at": "2026-12-08T21:46:52.529715+00:00",
+  "n_src": 900
+ },
+ "754c6dfe620c": {
+  "lines": [
+   "앤스로픽, 사이버 보안 강화 조치 발표",
+   "앤스로픽과 오픈아이, 인터넷 암호화 약점 발견"
+  ],
+  "tags": [
+   {
+    "scope": "sector",
+    "tickers": [],
+    "sector": "XLK",
+    "issue": "REGULATION",
+    "dir": "positive",
+    "stage": "done"
+   },
+   {
+    "scope": "sector",
+    "tickers": [],
+    "sector": "XLK",
+    "issue": "AI_CAPEX",
+    "dir": "negative",
+    "stage": "done"
+   }
+  ],
+  "model": "gemini-3.5-flash-lite",
+  "at": "2026-12-08T21:46:54.073270+00:00",
+  "n_src": 900
+ },
+ "1e36e76532bd": {
+  "lines": [
+   "뉴욕시 세컨드홈 세금 첫 고지서 5억 1,600만 달러 발송 (예상)",
+   "세컨드홈 세금 부과 대상 약 6,400곳 집계"
+  ],
+  "tags": [
+   {
+    "scope": "sector",
+    "tickers": [],
+    "sector": "XLRE",
+    "issue": "REAL_ESTATE",
+    "dir": "negative",
+    "stage": "done"
+   },
+   {
+    "scope": "sector",
+    "tickers": [],
+    "sector": "XLRE",
+    "issue": "REAL_ESTATE",
+    "dir": "negative",
+    "stage": "done"
+   }
+  ],
+  "model": "gemini-3.5-flash-lite",
+  "at": "2026-12-08T21:46:54.073270+00:00",
+  "n_src": 900
+ },
+ "8433b21d747e": {
+  "lines": [
+   "미국 법무부, 엔비디아 기술 중국 밀반출 공모 혐의 기소",
+   "중국 기업인 포함 피고인 3명 기소"
+  ],
+  "tags": [
+   {
+    "scope": "stock",
+    "tickers": [
+     "NVDA"
+    ],
+    "sector": "SMH",
+    "issue": "GEOPOLITICS",
+    "dir": "negative",
+    "stage": "done"
+   },
+   {
+    "scope": "stock",
+    "tickers": [
+     "NVDA"
+    ],
+    "sector": "SMH",
+    "issue": "GEOPOLITICS",
+    "dir": "negative",
+    "stage": "done"
+   }
+  ],
+  "model": "gemini-3.5-flash-lite",
+  "at": "2026-12-08T21:46:54.073270+00:00",
   "n_src": 900
  }
 }
