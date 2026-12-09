@@ -29,11 +29,13 @@ _table = RC.table
 RC.table = lambda lines, links, top=30, title="", intro=False: _table(lines, links, top, title, True)
 NAMES = {"산타-랠리-2026-초안.md": "mock_future_santa.html", "양자-컴퓨터-2026-초안.md": "mock_future_quantum.html",
          "테슬라-스페이스X-2026-초안.md": "mock_future_tesla_spacex.html",
-         "테슬라-스페이스X-시장-2026-초안.md": "mock_future_tesla_spacex_market.html"}
+         "테슬라-스페이스X-시장-2026-초안.md": "mock_future_tesla_spacex_market.html",
+         "테슬라-스페이스X-무산-2026-초안.md": "mock_future_tesla_spacex_off.html"}
 # 연재 잇기 — 초안 `## 다음 편` · `## 이전 편` 구획(편 제목 한 줄) → 강좌의 회색 다음 편 카드. 주소 = 목업은 그 편 목업, 발행용은 published.json 주소.
 # 상대 편이 아직 발행 전이면 구획을 통째로 뺀다(준비 중 카드를 띄우지 않음)
 SERIES = {"테슬라-스페이스X-2026-초안.md": {"다음 편": "테슬라-스페이스X-시장-2026-초안.md"},
-          "테슬라-스페이스X-시장-2026-초안.md": {"이전 편": "테슬라-스페이스X-2026-초안.md"}}
+          "테슬라-스페이스X-시장-2026-초안.md": {"이전 편": "테슬라-스페이스X-2026-초안.md"},
+          "테슬라-스페이스X-무산-2026-초안.md": {"이전 편": "테슬라-스페이스X-시장-2026-초안.md"}}
 
 
 SERIES_ART = 56   # 카드 맨 앞 캐릭터 한 변(px) — 그 편의 홈 배너 그림(published.json img · 발행 전은 publish_column.CARD)
@@ -62,7 +64,7 @@ def series_links(name, md):
 
 
 # 시안 이름표(목업에만) — 확정 전 글
-VARIANT = {"테슬라-스페이스X-2026-초안.md": "연재 1편 · 주주의 계산", "테슬라-스페이스X-시장-2026-초안.md": "연재 2편 · 시장의 계산"}
+VARIANT = {"테슬라-스페이스X-무산-2026-초안.md": "연재 3편 · 무산 뒤 (초안 1판)"}
 
 
 # 소제목 앞 아이콘 = 기본형(회색 면 원 · 진회색 선 그림, dk.soft_icon — 가이드라인 8절). 모든 소제목에 하나씩.
@@ -104,10 +106,17 @@ H2_ICON = {
     "테슬라는 현금이 있고 스페이스X는 쓸 곳이 많다": ("pie", 30),
     "2016년 솔라시티 때는 조건이 깎였다": ("clock", 30),
     "경쟁사 주가는 합병보다 다른 이유로 움직였다": ("bars", 30),
+    # 5편 테슬라 · 스페이스X 합병 무산
+    "테슬라는 합병으로 상승한 만큼을 하루에 잃었다": ("trend_down", 30),
+    "스페이스X 주주는 웃돈을 내지 않게 됐다": ("gift", 30),
+    "스페이스X는 테슬라의 현금 없이 돈을 마련해야 한다": ("scale", 30),
+    "테슬라를 많이 담은 펀드는 지수보다 더 하락했다": ("pie", 30),
+    "한국 관련 종목은 무산 다음 날 6개 모두 상승했다": ("trend", 30),
 }
 RC.CHARS.setdefault("상승이-양자", "column_quantum")
 RC.CHARS.setdefault("하락이-양자", "column_quantum_no")
 RC.CHARS.setdefault("하락이-합병", "column_merger_look")   # 4편
+RC.CHARS.setdefault("상승이-무산", "column_merger_gift")   # 5편 — 새 그림 전 자리만
 RC.CHARS.setdefault("상승이-합병", "column_merger_gift")   # 3편   # 그림 자산 대장 `칼럼 홈 카드 컷`
 
 
@@ -118,7 +127,8 @@ import cards as C  # noqa: E402
 
 CHART_JSON = {"산타-랠리-2026-초안.md": "산타-랠리-2026-그래프.json", "양자-컴퓨터-2026-초안.md": "양자-컴퓨터-2026-그래프.json",
               "테슬라-스페이스X-2026-초안.md": "테슬라-스페이스X-2026-그래프.json",
-              "테슬라-스페이스X-시장-2026-초안.md": "테슬라-스페이스X-2026-그래프.json"}
+              "테슬라-스페이스X-시장-2026-초안.md": "테슬라-스페이스X-2026-그래프.json",
+              "테슬라-스페이스X-무산-2026-초안.md": "테슬라-스페이스X-무산-2026-그래프.json"}
 pct1 = lambda v: f"{v:+.1f}%".replace("-", "−")   # noqa: E731
 
 
@@ -130,6 +140,8 @@ def charts_for(fname):
     d = json.load(open(os.path.join(DOCS, src), encoding="utf-8"))
     if fname.startswith("양자"):
         return quantum_charts(d)
+    if "무산" in fname:
+        return tesla_off_charts(d)
     if fname.startswith("테슬라"):
         return tesla_charts(d)
     us, ks = d["us_ytd"], d["kospi"]
@@ -254,6 +266,27 @@ def tesla_charts(d):
     return out
 
 
+def tesla_off_charts(d):
+    """5편 테슬라 · 스페이스X 합병 무산 — 값 = 비공개 재료-스크립트/tsla_after_charts.py."""
+    day = lambda x: f"{int(x[5:7])}.{int(x[8:10])}"   # noqa: E731
+    m = d["moves"]
+    days = [day(x) if (len(m["days"]) - 1 - i) % 5 == 0 else "" for i, x in enumerate(m["days"])]
+    end = f'{int(d["as_of"][5:7])}월 {int(d["as_of"][8:10])}일'
+    wrap = lambda n: n.replace("미래에셋벤처투자", "미래에셋\n벤처투자").replace("인텔리안테크", "인텔리안\n테크").replace("에이치브이엠", "에이치\n브이엠").replace("미래에셋증권", "미래에셋\n증권")   # noqa: E731
+    bars = lambda title, rows: C.chart_card(title, [(wrap(n), [v]) for n, v in rows], [C.sign_bg], [C.sign_fg], [], fmt=pct1)   # noqa: E731
+    out = {
+        # 비교 대상 = S&P 500(지수)
+        "moves": dk.trend_card("10월 20일 종가 이후 등락 (%)", days,
+                               [("테슬라", m["tsla"], dk.CHART_MAIN, "solid"),
+                                ("스페이스X", m["spcx"], dk.CHART_SERIES[1], "solid"),
+                                ("S&P 500", m["sp500"], dk.CHART_CMP, "dash")], pct1, ends_only=True),
+        "since": bars(f"12월 4일 종가 이후 등락 ({end}까지, %) · 비교 대상 : S&P 500", d["since_pre"]),
+        "etf": bars("12월 7일 하루 등락 (%) · 비교 대상 : VOO(S&P 500)", sorted(d["etf_day"], key=lambda r: r[1])),
+        "kr": bars("12월 8일 하루 등락 (%) · 비교 대상 : 코스닥", [(r[0], r[1]) for r in sorted(d["kr_day"][:6], key=lambda r: -r[1])] + [(d["kr_day"][6][0], d["kr_day"][6][1])]),
+    }
+    return {k: v.replace("text-align:right;font-size:10px;", "text-align:right;white-space:nowrap;font-size:10px;") for k, v in out.items()}
+
+
 def put_folds(body):
     """초안의 `[접기:라벨]` ~ `[/접기]` 사이를 펼침 버튼(dk.fold) 안으로 — 전문 재료는 빼지 않고 접는다 (2026-12-06)."""
     body = re.sub(r"<p[^>]*>\s*\[접기:([^\]]+)\]\s*</p>(.*?)<p[^>]*>\s*\[/접기\]\s*</p>",
@@ -318,32 +351,17 @@ def solo_verdict(md):
     return "\n".join(out), slots
 
 
-NOTICE_LIVE = False   # 발행용 본문에도 알림 줄을 넣는다 — 자리(제목 아래 · 글 끝)를 정한 뒤 켠다
-NOTICE_AT = "top"     # 발행용 자리: top = 제목 아래 · end = 글 끝(연재 카드 앞)
-
-
 def take_notice(md):
     """초안의 `[알림] 문장` 한 줄을 본문에서 떼어 낸다 → (md, 문장). 발행 뒤 글의 전제가 바뀐 사실을 알리는 줄 — 본문 · 결론은 그대로 둔다."""
     m = re.search(r"^\[알림\] (.+)\n+", md, flags=re.M)
     return (md[:m.start()] + md[m.end():], m.group(1).strip()) if m else (md, "")
 
 
-def notice_card(text, name, top=True):
-    """회색 면 카드(외곽선 없음 · 모서리 10 · 15 / 24). 종목 이름 링크는 본문과 같은 규칙."""
-    card = (f'<div data-col-notice="1" style="margin:{"4px" if top else "36px"} {dk.ALIGN_PX}px 28px;padding:14px 16px;border-radius:10px;background:#F8FAFC;'
+def notice_card(text, name):
+    """알림 줄 = 제목 아래 회색 면 카드(외곽선 없음 · 모서리 10 · 15 / 24). 종목 이름 링크는 본문과 같은 규칙."""
+    card = (f'<div data-col-notice="1" style="margin:4px {dk.ALIGN_PX}px 28px;padding:14px 16px;border-radius:10px;background:#F8FAFC;'
             f'font-size:15px;line-height:24px;color:#374151;">{RC.inline(text, {})}</div>')
     return soft_links(dk.link_names(card, LINKS.get(name, {})))
-
-
-def put_end(body, block):
-    """글 끝 = 연재 카드(다음 편 · 이전 편) 앞, 없으면 `자료 및 한계` 앞."""
-    i = max(body.find(">다음 편</span>"), body.find(">이전 편</span>"))
-    at = body.rfind("<a ", 0, i) if i > 0 else body.find('<div data-course-note="1"')
-    return body[:at] + block + body[at:] if at > 0 else body + block
-
-
-MOCK_TAG = ('<div style="margin:12px {px}px 6px;padding:4px 10px;border-radius:8px;background:#FEF3C7;color:#92400E;font-size:13px;line-height:19px;font-weight:700;'
-            'display:inline-block;">{t}</div>')
 
 
 # 종목 이름 링크(doc/기획/종목-이름-링크.md) — 그 글에 실제로 나온 종목만. 종목 페이지가 없는 회사는 link_names 가 건너뛴다
@@ -352,6 +370,7 @@ LINKS = {
     "양자-컴퓨터-2026-초안.md": {"MSTR": ["스트래티지"], "COIN": ["코인베이스"], "PANW": ["팰로앨토 네트웍스"], "FTNT": ["포티넷"],
                             "IONQ": ["아이온큐"], "RGTI": ["리게티 컴퓨팅"], "053800": ["안랩"], "064400": ["LG씨엔에스"]},
     "테슬라-스페이스X-시장-2026-초안.md": {"TSLA": ["테슬라"], "SPCX": ["스페이스X"], "RKLB": ["로켓랩"], "BE": ["블룸에너지"], "ECHO": ["에코스타"], "UBER": ["우버"], "GOOGL": ["알파벳"], "NVDA": ["엔비디아"], "AAPL": ["애플"], "MSFT": ["마이크로소프트"], "100790": ["미래에셋벤처투자"], "347700": ["스피어"], "006800": ["미래에셋증권"], "005930": ["삼성전자"], "373220": ["LG에너지솔루션"]},
+    "테슬라-스페이스X-무산-2026-초안.md": {"TSLA": ["테슬라"], "SPCX": ["스페이스X"], "NVDA": ["엔비디아"], "100790": ["미래에셋벤처투자"], "347700": ["스피어"], "006800": ["미래에셋증권"]},
     "테슬라-스페이스X-2026-초안.md": {"TSLA": ["테슬라"], "SPCX": ["스페이스X"], "T": ["AT&T"], "TMUS": ["T모바일"], "VZ": ["버라이즌"], "GOOGL": ["알파벳"], "006800": ["미래에셋증권"],
                               "006400": ["삼성SDI"], "373220": ["LG에너지솔루션"], "005930": ["삼성전자"]},
 }
@@ -421,16 +440,7 @@ def main():
         body = re.sub(r'<div aria-hidden="true" style="grid-column:2;grid-row:1 / 5;[^"]*">VS</div>', "", body)   # 가운데 VS 빼기 (2026-12-05)   # 본문 채점 카드 없음 — 판정은 기록에만 (2026-12-05)
         name = os.path.basename(f)
         # 머리 줄 = 로고 | 칼럼(테마가 data-head-logo 를 보고 그린다, 옛 테마에선 글자 `칼럼`)
-        top = end = ""
-        if notice and not PUBLISH:   # 목업 = 두 자리를 이름표와 함께 나란히
-            tag = lambda t: MOCK_TAG.format(px=dk.ALIGN_PX, t=t)   # noqa: E731
-            top = tag("A안 (추천) — 제목 아래") + notice_card(notice, name)
-            end = tag("B안 — 글 끝") + notice_card(notice, name, top=False).replace("margin:36px", "margin:0")
-        elif notice and NOTICE_LIVE:
-            top, end = (notice_card(notice, name), "") if NOTICE_AT == "top" else ("", notice_card(notice, name, top=False))
-        if end:
-            body = put_end(body, end)
-        body = '<span data-head-label="칼럼" data-head-logo="칼럼" hidden></span>' + title_with_art(title, name) + top + body
+        body = '<span data-head-label="칼럼" data-head-logo="칼럼" hidden></span>' + title_with_art(title, name) + (notice_card(notice, name) if notice else "") + body
         if not PUBLISH:
             body = LOGO_TPL + body   # 목업엔 머리 줄 로고가 없어 본문 template 로
         if name in VARIANT and not PUBLISH:
