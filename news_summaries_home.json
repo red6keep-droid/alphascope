@@ -1,320 +1,4 @@
 {
- "05da4c07a151": {
-  "lines": [
-   "러시아·우크라이나 전쟁 확전 위험에 에스토니아 러시아 국경 폐쇄 및 라트비아 국경 통제 강화",
-   "나토 외교장관들의 벨기에 브뤼셀 안보 현안 논의 회의 개최"
-  ],
-  "tags": [
-   {
-    "scope": "market",
-    "tickers": [],
-    "sector": null,
-    "issue": "GEOPOLITICS",
-    "dir": "negative",
-    "stage": "done"
-   },
-   {
-    "scope": "market",
-    "tickers": [],
-    "sector": null,
-    "issue": "GEOPOLITICS",
-    "dir": "neutral",
-    "stage": "done"
-   }
-  ],
-  "model": "gemini-3.5-flash-lite",
-  "at": "2026-12-02T12:46:28.571702+00:00",
-  "n_src": 900
- },
- "7b0cbf25ac18": {
-  "lines": [
-   "엔비디아 칩의 중국 우회 수출 사실에 대한 젠슨 황 CEO의 시인"
-  ],
-  "tags": [
-   {
-    "scope": "stock",
-    "tickers": [
-     "NVDA"
-    ],
-    "sector": "SMH",
-    "issue": "REGULATION",
-    "dir": "negative",
-    "stage": "done"
-   }
-  ],
-  "model": "gemini-3.5-flash-lite",
-  "at": "2026-12-02T12:46:28.571702+00:00",
-  "n_src": 900
- },
- "5eff824d7bad": {
-  "lines": [
-   "메이시스의 회계 3분기 동일점포 매출 1% 증가 기록 (예상)"
-  ],
-  "tags": [
-   {
-    "scope": "market",
-    "tickers": [],
-    "sector": null,
-    "issue": "EARNINGS",
-    "dir": "positive",
-    "stage": "done"
-   }
-  ],
-  "model": "gemini-3.5-flash-lite",
-  "at": "2026-12-02T12:46:28.571702+00:00",
-  "n_src": 900
- },
- "7ebe8a9d127e": {
-  "lines": [
-   "엔비디아 CEO 젠슨 황의 국방 관련 고의적 묵인 발언",
-   "하원 위원회 증인으로 출석한 엔비디아 최고경영자"
-  ],
-  "tags": [
-   {
-    "scope": "stock",
-    "tickers": [
-     "NVDA"
-    ],
-    "sector": "SMH",
-    "issue": "REGULATION",
-    "dir": "negative",
-    "stage": "done"
-   },
-   {
-    "scope": "stock",
-    "tickers": [
-     "NVDA"
-    ],
-    "sector": "SMH",
-    "issue": "REGULATION",
-    "dir": "neutral",
-    "stage": "done"
-   }
-  ],
-  "model": "gemini-3.5-flash-lite",
-  "at": "2026-12-02T12:46:30.193152+00:00",
-  "n_src": 900
- },
- "eded1fb3e120": {
-  "lines": [
-   "스페이스엑스의 스타링크 모바일 주파수 인수 계획 반대 청원 제출",
-   "미국 연방통신위원회에 접수된 스페이스엑스의 주파수 허가 거부 요청",
-   "스페이스엑스의 800MHz 대역 최대 14메가허츠 주파수 매입 합의"
-  ],
-  "tags": [
-   {
-    "scope": "sector",
-    "tickers": [],
-    "sector": "XLC",
-    "issue": "REGULATION",
-    "dir": "negative",
-    "stage": "talk"
-   },
-   {
-    "scope": "sector",
-    "tickers": [],
-    "sector": "XLC",
-    "issue": "REGULATION",
-    "dir": "negative",
-    "stage": "talk"
-   },
-   {
-    "scope": "sector",
-    "tickers": [],
-    "sector": "XLC",
-    "issue": "CORP_EVENT",
-    "dir": "positive",
-    "stage": "done"
-   }
-  ],
-  "model": "gemini-3.5-flash-lite",
-  "at": "2026-12-02T12:46:30.193152+00:00",
-  "n_src": 900
- },
- "2d78682ad20c": {
-  "lines": [
-   "지난주 주택담보대출 신청 건수 3.6% 감소",
-   "30년 만기 고정금리형 주택담보대출 평균 금리 7.28%로 하락",
-   "주택담보대출 재융자 신청 건수 13% 급감"
-  ],
-  "tags": [
-   {
-    "scope": "sector",
-    "tickers": [],
-    "sector": "XLRE",
-    "issue": "RATES_FED",
-    "dir": "negative",
-    "stage": "done"
-   },
-   {
-    "scope": "sector",
-    "tickers": [],
-    "sector": "XLRE",
-    "issue": "RATES_FED",
-    "dir": "negative",
-    "stage": "done"
-   },
-   {
-    "scope": "sector",
-    "tickers": [],
-    "sector": "XLRE",
-    "issue": "RATES_FED",
-    "dir": "negative",
-    "stage": "done"
-   }
-  ],
-  "model": "gemini-3.5-flash-lite",
-  "at": "2026-12-02T12:46:30.193152+00:00",
-  "n_src": 900
- },
- "73026f697450": {
-  "lines": [
-   "북중 정상회담 개최",
-   "양국 협력 강화 합의"
-  ],
-  "tags": [
-   {
-    "scope": "market",
-    "tickers": [],
-    "sector": null,
-    "issue": "GEOPOLITICS",
-    "dir": "neutral",
-    "stage": "done"
-   },
-   {
-    "scope": "market",
-    "tickers": [],
-    "sector": null,
-    "issue": "GEOPOLITICS",
-    "dir": "positive",
-    "stage": "done"
-   }
-  ],
-  "model": "gemini-3.5-flash-lite",
-  "at": "2026-12-02T12:46:31.587846+00:00",
-  "n_src": 900
- },
- "5e353cb19790": {
-  "lines": [
-   "시장 예상치 하회"
-  ],
-  "tags": [
-   {
-    "scope": "market",
-    "tickers": [],
-    "sector": null,
-    "issue": "GROWTH_JOBS",
-    "dir": "negative",
-    "stage": "done"
-   }
-  ],
-  "model": "gemini-3.5-flash-lite",
-  "at": "2026-12-02T12:46:31.587846+00:00",
-  "n_src": 900
- },
- "53e674c5cfb2": {
-  "lines": [
-   "미 상원 민주당 이란 군사작전 자금 제한 추진",
-   "호르무즈 해협 봉쇄 관련 국방 예산 차단 법안 발의"
-  ],
-  "tags": [
-   {
-    "scope": "market",
-    "tickers": [],
-    "sector": null,
-    "issue": "GEOPOLITICS",
-    "dir": "positive",
-    "stage": "talk"
-   },
-   {
-    "scope": "market",
-    "tickers": [],
-    "sector": null,
-    "issue": "GEOPOLITICS",
-    "dir": "positive",
-    "stage": "talk"
-   }
-  ],
-  "model": "gemini-3.5-flash-lite",
-  "at": "2026-12-02T12:46:31.587846+00:00",
-  "n_src": 900
- },
- "90eb10902e27": {
-  "lines": [
-   "얼리전트 에어의 아마존 레오 와이파이 도입 및 2028년 서비스 시작",
-   "프런티어 항공의 에어버스 기단 스페이스X 스타링크 설치 및 2027년 서비스 개시",
-   "델타항공의 아마존 레오 와이파이 도입 및 2028년 서비스 시작 예정"
-  ],
-  "tags": [
-   {
-    "scope": "sector",
-    "tickers": [],
-    "sector": "XLY",
-    "issue": "CORP_EVENT",
-    "dir": "positive",
-    "stage": "talk"
-   },
-   {
-    "scope": "sector",
-    "tickers": [],
-    "sector": "XLY",
-    "issue": "CORP_EVENT",
-    "dir": "positive",
-    "stage": "done"
-   },
-   null
-  ],
-  "model": "gemini-3.5-flash-lite",
-  "at": "2026-12-02T12:46:33.307405+00:00",
-  "n_src": 900
- },
- "8867574abf80": {
-  "lines": [
-   "메이저리그 야구의 신규 단체협약 체결 실패에 따른 선수단 직장 폐쇄 돌입"
-  ],
-  "tags": [
-   {
-    "scope": "sector",
-    "tickers": [],
-    "sector": "XLC",
-    "issue": "CORP_EVENT",
-    "dir": "negative",
-    "stage": "done"
-   }
-  ],
-  "model": "gemini-3.5-flash-lite",
-  "at": "2026-12-02T12:46:33.307405+00:00",
-  "n_src": 900
- },
- "ca6e514a6e2c": {
-  "lines": [
-   "상원 은행위원회 위원장의 하워드 루트닉 상무장관 증언 강제화 추진",
-   "상무부의 엔비디아 및 메가스피드 관련 문서 보존 요구"
-  ],
-  "tags": [
-   {
-    "scope": "market",
-    "tickers": [],
-    "sector": null,
-    "issue": "REGULATION",
-    "dir": "negative",
-    "stage": "talk"
-   },
-   {
-    "scope": "stock",
-    "tickers": [
-     "NVDA"
-    ],
-    "sector": "SMH",
-    "issue": "REGULATION",
-    "dir": "negative",
-    "stage": "talk"
-   }
-  ],
-  "model": "gemini-3.5-flash-lite",
-  "at": "2026-12-02T12:46:33.307405+00:00",
-  "n_src": 900
- },
  "1b1e3013190a": {
   "lines": [
    "스노우플레이크 3분기 매출 43% 증가",
@@ -3692,6 +3376,290 @@
   ],
   "model": "gemini-3.5-flash-lite",
   "at": "2026-12-08T21:46:54.073270+00:00",
+  "n_src": 900
+ },
+ "3dac07057dcc": {
+  "lines": [
+   "인벤티바 간질환 치료제 임상 3상 결과 발표 연기 (예상)",
+   "인벤티바 파리 증시 주가 86% 폭락 기록"
+  ],
+  "tags": [
+   {
+    "scope": "sector",
+    "tickers": [],
+    "sector": "XLV",
+    "issue": "EARNINGS",
+    "dir": "negative",
+    "stage": "talk"
+   },
+   {
+    "scope": "sector",
+    "tickers": [],
+    "sector": "XLV",
+    "issue": "MARKET_STRUCTURE",
+    "dir": "neutral",
+    "stage": "done",
+    "price": true
+   }
+  ],
+  "model": "gemini-3.5-flash-lite",
+  "at": "2026-12-09T12:46:41.239957+00:00",
+  "n_src": 900
+ },
+ "6a41da00341f": {
+  "lines": [
+   "제이미 다이먼 및 데이비드 솔로몬 백악관 인공지능 보안 회의 참석 예정"
+  ],
+  "tags": [
+   {
+    "scope": "stock",
+    "tickers": [
+     "JPM",
+     "IBM"
+    ],
+    "sector": null,
+    "issue": "REGULATION",
+    "dir": "positive",
+    "stage": "talk"
+   }
+  ],
+  "model": "gemini-3.5-flash-lite",
+  "at": "2026-12-09T12:46:41.239957+00:00",
+  "n_src": 900
+ },
+ "d6863ac53be8": {
+  "lines": [
+   "인공지능 기반 사이버 공격 증가 및 고액 자산가 대상 피해 발생"
+  ],
+  "tags": [
+   {
+    "scope": "sector",
+    "tickers": [],
+    "sector": "XLK",
+    "issue": "OTHER",
+    "dir": "negative",
+    "stage": "done"
+   }
+  ],
+  "model": "gemini-3.5-flash-lite",
+  "at": "2026-12-09T12:46:41.239957+00:00",
+  "n_src": 900
+ },
+ "b4eda1850274": {
+  "lines": [
+   "오라클 옵션 시장, 다음 주 실적 발표 시 역사적 수준의 주가 변동성 반영"
+  ],
+  "tags": [
+   {
+    "scope": "stock",
+    "tickers": [
+     "ORCL"
+    ],
+    "sector": "XLK",
+    "issue": "EARNINGS",
+    "dir": "neutral",
+    "stage": "done"
+   }
+  ],
+  "model": "groq:qwen/qwen3.8-27b",
+  "at": "2026-12-09T12:46:43.729338+00:00",
+  "n_src": 308
+ },
+ "3576c0ed0eac": {
+  "lines": [
+   "트럼프 대통령 AI 리더들과의 점심 이후 10주 사이 규제 전망 급격히 강화",
+   "AI 사이버 보안 우려 및 대규모 장애 발생으로 정부 개입 요구 급증"
+  ],
+  "tags": [
+   {
+    "scope": "sector",
+    "tickers": [],
+    "sector": "XLK",
+    "issue": "REGULATION",
+    "dir": "negative",
+    "stage": "done"
+   },
+   {
+    "scope": "sector",
+    "tickers": [],
+    "sector": "XLK",
+    "issue": "REGULATION",
+    "dir": "negative",
+    "stage": "done"
+   }
+  ],
+  "model": "groq:qwen/qwen3.8-27b",
+  "at": "2026-12-09T12:46:43.729338+00:00",
+  "n_src": 900
+ },
+ "008e6cefc9cf": {
+  "lines": [
+   "지난주 총 모기지 신청량, 전주 대비 0.8% 감소",
+   "30년 고정 모기지 평균 금리, 7.28%에서 7.35%로 상승",
+   "주택 대출 재융자 신청량, 주간 8% 증가했으나 전년 동기 대비 58% 감소"
+  ],
+  "tags": [
+   {
+    "scope": "market",
+    "tickers": [],
+    "sector": null,
+    "issue": "RATES_FED",
+    "dir": "negative",
+    "stage": "done"
+   },
+   {
+    "scope": "market",
+    "tickers": [],
+    "sector": null,
+    "issue": "RATES_FED",
+    "dir": "negative",
+    "stage": "done"
+   },
+   {
+    "scope": "market",
+    "tickers": [],
+    "sector": null,
+    "issue": "RATES_FED",
+    "dir": "negative",
+    "stage": "done"
+   }
+  ],
+  "model": "groq:qwen/qwen3.8-27b",
+  "at": "2026-12-09T12:46:43.729338+00:00",
+  "n_src": 900
+ },
+ "f7d64c572810": {
+  "lines": [
+   "프랑스 10년물 국채 금리 이번 주 7bp 하락",
+   "프랑스 10년물 국채 금리 4.5% 아래로 하락"
+  ],
+  "tags": [
+   {
+    "scope": "market",
+    "tickers": [],
+    "sector": null,
+    "issue": "MARKET_STRUCTURE",
+    "dir": "neutral",
+    "stage": "done"
+   },
+   {
+    "scope": "market",
+    "tickers": [],
+    "sector": null,
+    "issue": "MARKET_STRUCTURE",
+    "dir": "neutral",
+    "stage": "done"
+   }
+  ],
+  "model": "gemini-3.5-flash-lite",
+  "at": "2026-12-09T12:46:45.116621+00:00",
+  "n_src": 900
+ },
+ "8efb77c0669b": {
+  "lines": [
+   "스포티파이 전체 인력 5% 감축 계획 발표",
+   "스포티파이 감축으로 약 400명 영향",
+   "스포티파이 2027년 추가 감축 제안"
+  ],
+  "tags": [
+   {
+    "scope": "sector",
+    "tickers": [],
+    "sector": "XLC",
+    "issue": "CORP_EVENT",
+    "dir": "negative",
+    "stage": "talk"
+   },
+   {
+    "scope": "sector",
+    "tickers": [],
+    "sector": "XLC",
+    "issue": "CORP_EVENT",
+    "dir": "negative",
+    "stage": "talk"
+   },
+   {
+    "scope": "sector",
+    "tickers": [],
+    "sector": "XLC",
+    "issue": "CORP_EVENT",
+    "dir": "negative",
+    "stage": "talk"
+   }
+  ],
+  "model": "gemini-3.5-flash-lite",
+  "at": "2026-12-09T12:46:45.116621+00:00",
+  "n_src": 900
+ },
+ "6eaa7c49e1fe": {
+  "lines": [
+   "FDA 임상 우려로 갈락토세미아 치료제 승인 거부"
+  ],
+  "tags": [
+   {
+    "scope": "sector",
+    "tickers": [],
+    "sector": "XLV",
+    "issue": "REGULATION",
+    "dir": "negative",
+    "stage": "done"
+   }
+  ],
+  "model": "gemini-3.5-flash-lite",
+  "at": "2026-12-09T12:46:45.116621+00:00",
+  "n_src": 900
+ },
+ "6f0a9c07fa47": {
+  "lines": [
+   "스텔란티스 신용등급 전망 부정적으로 하향",
+   "스텔란티스 주가 2021년 합병 이후 최저치 기록"
+  ],
+  "tags": [
+   null,
+   null
+  ],
+  "model": "gemini-3.5-flash-lite",
+  "at": "2026-12-09T12:46:46.584249+00:00",
+  "n_src": 900
+ },
+ "1162ff5bba12": {
+  "lines": [
+   "폭스바겐 자발적 인력 감축 가속 위한 스프린트 보너스 도입",
+   "폭스바겐 2월 말 이전 퇴직 합의 직원에게 5만 유로 지급"
+  ],
+  "tags": [
+   null,
+   null
+  ],
+  "model": "gemini-3.5-flash-lite",
+  "at": "2026-12-09T12:46:46.584249+00:00",
+  "n_src": 900
+ },
+ "9fe289e1310f": {
+  "lines": [
+   "인공지능 활용한 해커 사이버 공격 속도 단축",
+   "사이버 침해 공격 시간 3시간 미만으로 단축"
+  ],
+  "tags": [
+   {
+    "scope": "sector",
+    "tickers": [],
+    "sector": "XLK",
+    "issue": "REGULATION",
+    "dir": "negative",
+    "stage": "done"
+   },
+   {
+    "scope": "sector",
+    "tickers": [],
+    "sector": "XLK",
+    "issue": "REGULATION",
+    "dir": "negative",
+    "stage": "done"
+   }
+  ],
+  "model": "gemini-3.5-flash-lite",
+  "at": "2026-12-09T12:46:46.584249+00:00",
   "n_src": 900
  }
 }
