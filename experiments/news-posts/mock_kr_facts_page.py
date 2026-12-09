@@ -122,14 +122,15 @@ def stock_line(e, px, kospi):
 ONE_LINE = "display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;"   # 목록의 사실 줄 = 한 줄, 넘치면 …
 
 
+POP_DOT = '<span style="flex:none;width:3px;height:3px;margin-top:12px;border-radius:50%;background:#111;"></span>'   # dk.news_pop_body 글머리표
+
+
 def event_item(e, day, px, kospi, urls):
     """목록 한 줄 = 제목(길어도 그대로) + 첫 사실 줄 한 줄(넘치면 …). 줄 전체를 누르면 팝업에 사실 줄 전부 · 관련 종목 · 기사 연결 · 메타."""
     facts = lines_of(e)
     title = NR.FN.plain(e["event"])
     first = NR.fact_parts(facts[0])[0]
-    row = (f'<span style="display:flex;align-items:flex-start;gap:8px;margin:4px 0 0;">'
-           f'<span style="flex:none;width:3px;height:3px;margin-top:12px;border-radius:50%;background:#111;"></span>'
-           f'<span style="{SUM}{ONE_LINE}margin-top:0;min-width:0;flex:1;">{dk.esc(first)}</span></span>')
+    row = f'<span style="{SUM}{ONE_LINE}margin:1px 0 0;min-width:0;">{dk.esc(first)}</span>'   # 글머리표 없음 · 제목과 보이는 사이 16 → 13(20% 좁게, 위 여백 4 → 1) (사용자 12-09)
     item = dk.news_item(dk.esc(title), None, "", [row], "", [])
     pid = dk.news_pop_id("krf", e["event"])
     body = dk.news_pop_body(pid, title, [(NR.fact_parts(f)[0], " · ".join(x for x in (NR.fact_parts(f)[1], past_day(f.get("when"), day)) if x)) for f in facts])
@@ -140,6 +141,7 @@ def event_item(e, day, px, kospi, urls):
     meta = " · ".join(x for x in ((e.get("sector") or "").strip(), f'보도 {e.get("sourceCount")}곳') if x)
     extra += f'<span style="display:block;margin:8px 0 0;{META}">{dk.esc(meta)}</span>'
     body = body[:-len("</div>")] + extra + "</div>"
+    body = body.replace(POP_DOT, "")   # 팝업 사실 줄도 글머리표 없음 (사용자 12-09)
     return dk.news_pop_wrap(item, pid) + body
 
 
@@ -180,8 +182,15 @@ def prev_events(past, day):
     return events(json.load(open(p, encoding="utf-8"))) if p and os.path.exists(p) else None
 
 
+TIGHT = 10   # 구분선과 글 사이 10px 좁게 (사용자 12-09) — 목록 줄 위아래 · 사건 수 줄 선 아래
+
+
 def rules(items, noun):
-    return dk.more_list(items, noun=noun, indent=dk.ALIGN_PX)
+    html = dk.more_list(items, noun=noun, indent=dk.ALIGN_PX)
+    def cut(mo):   # 줄 위(첫 줄 제외) · 아래 여백에서 TIGHT 만큼
+        top, side, bot = (int(x) for x in mo.group(2, 3, 4))
+        return f'{mo.group(1)}padding:{top - TIGHT if top > TIGHT else top}px {side}px {max(bot - TIGHT, 0)}px;'
+    return re.sub(r'(<li(?: hidden)? style="margin:0;)padding:(\d+)px (\d+)px (\d+)px;', cut, html)
 
 
 def main():
@@ -197,9 +206,11 @@ def main():
     urls = post_urls()
     items = [event_item(e, day, px, kospi, urls) for e in evs]
     groups = kind_groups(evs, prev_events(past, day))
-    title = f"{m}월 {dd}일 한국증시 뉴팩트"   # 페이지 이름
-    page = (dk.emph_list(summary_lines(evs, groups))
-            + dk.section(f"{m}월 {dd}일 사건 {len(items)}건", rules(items, "사건")))
+    title = f"{m}.{dd} 증시 Newfact"   # 페이지 이름 — 날짜는 점 표기, Newfact 영어 (사용자 12-09)
+    count = (f'<h2 data-krfacts="1" style="{dk.H2}{dk.H2_LINE}justify-content:flex-end;text-align:right;font-size:16px;line-height:26px;margin-bottom:{11 - TIGHT}px;">'
+             f'{m}.{dd} {len(items)}건</h2>')   # 사건 수 줄 = 오른쪽 정렬 · 사실 줄(보조 글) 크기 16/26 · 아래 구분선 유지 (사용자 12-09)
+    no_title_rule = '<style>body:has([data-krfacts]) .pr-sticky{border-bottom:0;}</style>'   # 페이지 제목 줄 아래 구분선 없음 (사용자 12-09, news_render 머리 기사와 같은 방법)
+    page = no_title_rule + dk.emph_list(summary_lines(evs, groups)) + count + rules(items, "사건")
     body = dk.WRAP_OPEN + page + dk.WRAP_CLOSE
     out = os.path.join(OUT, "mock_kr_facts_day.html")
     print(dk.write_mock(body, out, title), "· 사건", len(items), "· 묶음", len(groups), "· 코스피", kospi)
