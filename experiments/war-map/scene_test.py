@@ -440,6 +440,7 @@ def main():
     ap.add_argument("--nv-models", default="klein3,qwen,kontext", help="(v8-nv) " + ", ".join(NV_MODELS))
     ap.add_argument("--probe", action="store_true", help="(v8-nv) 모델마다 한 장만")
     ap.add_argument("--seed-list", default="1", help="(v9) 씨앗들, 쉼표 — 예: 2,3,4 (필터가 씨앗 따라 막는지 볼 때)")
+    ap.add_argument("--small", action="store_true", help="(v8 · v9 · v9b) 작게 돌리기 — 8장 이하면 사용량을 못 읽어도 돌림")
     a = ap.parse_args()
     if a.set == "v8-nv":
         return main_nv(a)
@@ -457,7 +458,7 @@ def main():
         seeds = [int(x) for x in a.seed_list.split(",") if x.strip()] if a.set == "v9" else [1]
         jobs = v9_jobs(only or None) if a.set == "v9" else {"v8": v8_jobs, "v9b": v9b_jobs}[a.set]()
         n = sum(1 for j in jobs if not only or j[0] in only) * len(seeds)
-        CU.check(n * CU.PER_IMAGE["klein-4b"])   # 넘칠 것 같거나 사용량을 못 읽으면 여기서 멈춤
+        CU.check(n * CU.PER_IMAGE["klein-4b"], small=n if a.small else 0)   # 넘칠 것 같거나 사용량을 못 읽으면 여기서 멈춤(작게 돌리기 = 8장 이하면 못 읽어도 돌림)
         for (key, files, text, mirror), seed in [(j, sd) for j in jobs for sd in seeds]:
             if only and key not in only:
                 continue

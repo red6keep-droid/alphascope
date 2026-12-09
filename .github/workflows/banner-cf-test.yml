@@ -38,6 +38,10 @@ on:
         type: string
         required: false
         default: '1'
+      scene_small:
+        description: '(scene, v8 · v9 · v9b) 작게 돌리기 — 8장 이하면 뉴런 사용량을 못 읽어도 돌림(읽히면 평소대로 판단)'
+        type: boolean
+        default: false
       scene_models:
         description: '(scene, v1) 모델 (쉼표): klein-4b, klein-9b, dev'
         type: string
@@ -118,6 +122,7 @@ jobs:
           SET: ${{ inputs.scene_set }}
           ONLY: ${{ inputs.scene_only }}
           SEED: ${{ inputs.scene_seed }}
+          SMALL: ${{ inputs.scene_small && '--small' || '' }}
           NVIDIA_API_KEY: ${{ secrets.NVIDIA_API_KEY }}
           NV_MODELS: ${{ inputs.nv_models }}
           NV_PROBE: ${{ inputs.nv_probe }}
@@ -128,8 +133,8 @@ jobs:
           if [ "$SET" = "v8-nv" ]; then
             if [ "$NV_PROBE" = "true" ]; then python experiments/war-map/scene_test.py --set v8-nv --nv-models "$NV_MODELS" --probe
             else python experiments/war-map/scene_test.py --set v8-nv --nv-models "$NV_MODELS"; fi
-          elif [ "$SET" = "v9" ]; then python experiments/war-map/scene_test.py --set v9 --only "$ONLY" --seed-list "$SEED"
-          elif [ "$SET" = "v7" ] || [ "$SET" = "v8" ] || [ "$SET" = "v9b" ]; then python experiments/war-map/scene_test.py --set "$SET"
+          elif [ "$SET" = "v9" ]; then python experiments/war-map/scene_test.py --set v9 --only "$ONLY" --seed-list "$SEED" $SMALL
+          elif [ "$SET" = "v7" ] || [ "$SET" = "v8" ] || [ "$SET" = "v9b" ]; then python experiments/war-map/scene_test.py --set "$SET" $SMALL
           elif [ "${SET#v6}" != "$SET" ]; then python experiments/war-map/scene_test.py --set "$SET" --only "$ONLY"
           elif [ "$SET" != "v1" ]; then python experiments/war-map/scene_test.py --set "$SET" --seeds 3
           else python experiments/war-map/scene_test.py --models "$MODELS" --seeds 2; fi

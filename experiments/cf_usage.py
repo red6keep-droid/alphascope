@@ -20,6 +20,7 @@ import urllib.request
 API = "https://api.cloudflare.com/client/v4/graphql"
 DAILY = 10_000
 TEST_BUDGET = 5_000          # 배너 몫(하루 약 5,200)을 남긴 시험 몫
+SMALL_MAX = 8                # 사용량을 못 읽어도 돌려도 되는 장 수(12-09 사용자: 시험 몫의 절반씩 이틀로 나눠 돌림)
 DATASET = "aiInferenceAdaptiveGroups"
 PER_IMAGE = {"klein-4b": 91, "klein-9b": 1_400, "dev": 4_500}   # 한 장 어림(그림-생성-모델-기준표 2절 · 12-03 실측)
 NEURON_FIELD = "totalNeurons"
@@ -79,14 +80,20 @@ def _token():
     return (os.environ.get("CF_ANALYTICS_TOKEN") or os.environ.get("CF_AI_TOKEN") or "").strip()
 
 
-def check(plan, account=None, token=None):
-    """이번 시험 어림(plan 뉴런)을 돌려도 되는지. 안 되면 까닭을 찍고 SystemExit."""
+def check(plan, account=None, token=None, small=0):
+    """이번 시험 어림(plan 뉴런)을 돌려도 되는지. 안 되면 까닭을 찍고 SystemExit.
+    small = 장 수(작게 돌리기를 켰을 때만): SMALL_MAX 장 이하면 사용량을 못 읽어도 돌린다(읽히면 평소대로 판단)."""
     account = account or os.environ.get("CF_ACCOUNT_ID", "").strip()
     token = token or _token()
     today = dt.datetime.now(dt.timezone.utc).date()
+    if small > SMALL_MAX:
+        sys.exit(f"[뉴런 확인] 작게 돌리기는 {SMALL_MAX}장까지입니다(이번 {small}장) → 멈춤")
     try:
         used, prev = neurons(account, token, today), neurons(account, token, today - dt.timedelta(days=1))
     except Exception as e:
+        if small:
+            print(f"[뉴런 확인] 사용량을 못 읽음 — 작게 돌리기 {small}장(≤ {SMALL_MAX})라 그대로 돌림: {str(e)[:200]}")
+            return
         sys.exit(f"[뉴런 확인] 사용량을 못 읽어 시험을 멈춥니다(모르면 돌리지 않음): {str(e)[:300]}")
     line = f"[뉴런 확인] 오늘(UTC {today}) {used:,} · 어제 {prev:,} · 이번 어림 {plan:,} · 시험 몫 {TEST_BUDGET:,}"
     if prev > DAILY:
