@@ -78,6 +78,8 @@ def copied(piece: str, source_sq: str, n: int = OVERLAP) -> str | None:
 
 
 def validate(v: dict) -> dict:
+    if isinstance(v, list) and len(v) == 1 and isinstance(v[0], dict):
+        v = v[0]   # Gemini 3.1 lite 는 답 객체를 목록 한 겹으로 싸서 돌려주는 때가 있다 — 내용은 같으니 벗긴다
     if not isinstance(v, dict) or not isinstance(v.get("claims"), list):
         raise ValueError("claims 목록 없음")
     bad = [c for c in v["claims"] if not isinstance(c, dict) or not c.get("point") or c.get("dir") not in DIRS]
@@ -129,6 +131,7 @@ def analyze(pdf, pool, steps=None, facts: dict | None = None) -> dict:
     text = page_text(pdf)
     src = text[:MAX_CHARS]
     v = pool.generate_json(PROMPT.format(tags=" · ".join(TAGS), text=src), validate=validate, steps=steps)
+    model, rewrite_model = pool.last_model, None   # 논리를 뽑은 모델 — 고쳐 쓰기 호출이 last_model 을 바꾸기 전에 잡는다
     src_sq = _squash(text)
     src_digits = re.sub(r"[,\s]", "", text)
 
@@ -143,6 +146,7 @@ def analyze(pdf, pool, steps=None, facts: dict | None = None) -> dict:
     if bad:  # 옮긴 줄은 한 번 고쳐 쓰게 — 그래도 겹치면 버리고 개수만 남김
         try:
             w = pool.generate_json(REWRITE.format(rows=json.dumps({"claims": bad}, ensure_ascii=False)), validate=validate, steps=steps)
+            rewrite_model = pool.last_model
             k2, bad = split([{k: x for k, x in c.items() if k != "copied"} for c in w["claims"]])
             keep += k2
         except Exception as e:  # noqa: BLE001
@@ -154,7 +158,8 @@ def analyze(pdf, pool, steps=None, facts: dict | None = None) -> dict:
     kind = v.get("kind") or ""
     if facts is not None and facts.get("text_ok") and not facts.get("rating") and not facts.get("target") and kind == "기업":
         kind = "이슈"  # 의견 · 목표가 없는 종목 글 = 이슈 노트
-    return {"kind": kind, "claims": keep, "dropped_copied": len(bad), "dropped_numbers": gone, "dropped_invalid": v.get("invalid", 0), "model": pool.last_model}
+    return {"kind": kind, "claims": keep, "dropped_copied": len(bad), "dropped_numbers": gone, "dropped_invalid": v.get("invalid", 0), "model": model,
+            **({"rewrite_model": rewrite_model} if rewrite_model else {})}
 
 
 def _load_env(path: str) -> None:

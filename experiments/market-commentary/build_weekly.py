@@ -20,6 +20,7 @@
 사용:
   python build_weekly.py --sat 2026-11-28 --out-dir deploy-briefing            # 공개 주소에서 평일 묶음을 읽음
   python build_weekly.py --sat 2026-11-28 --src-dir <받아 둔 briefing 폴더> --out-dir out
+  python build_weekly.py --saturday-only --out-dir deploy-cards                # 미국 리포트 실행(test-daily-report.yml) — 토요일에만
 """
 
 import argparse
@@ -42,8 +43,14 @@ def _day(s):
     return datetime.date.fromisoformat(s)
 
 
+# 같은 실행이 방금 쓴 묶음 폴더(out-dir/briefing). 토요일 am 묶음(금요일 미국 장 · 14일 치 일정)은 아직 gh-pages 에 없어 여기서 먼저 읽는다
+LOCAL_DIR = None
+
+
 def _read(src_dir, name):
-    """평일 묶음 하나 — 받아 둔 폴더가 있으면 그것, 없으면 공개 주소. 없으면 None."""
+    """평일 묶음 하나 — 받아 둔 폴더가 있으면 그것, 없으면 같은 실행이 쓴 파일 → 공개 주소. 없으면 None."""
+    if not src_dir and LOCAL_DIR and os.path.exists(os.path.join(LOCAL_DIR, name)):
+        src_dir = LOCAL_DIR
     if src_dir:
         p = os.path.join(src_dir, name)
         if not os.path.exists(p):
@@ -320,10 +327,18 @@ def main():
     ap.add_argument("--sat", help="토요일 날짜 YYYY-MM-DD (기본 = 오늘이나 그 전 가장 가까운 토요일)")
     ap.add_argument("--src-dir", help="평일 묶음을 받아 둔 폴더(없으면 공개 주소)")
     ap.add_argument("--out-dir", default="deploy-briefing")
+    ap.add_argument("--saturday-only", action="store_true",
+                    help="오늘(KST)이 토요일일 때만 만든다 — 평일 실행이 지난 토요일 치를 다시 만들어 월요일 묶음을 덮지 않게")
     a = ap.parse_args()
-    sat = _day(a.sat) if a.sat else datetime.datetime.now(KST).date()
+    today = datetime.datetime.now(KST).date()
+    if a.saturday_only and not a.sat and today.weekday() != 5:
+        print(f"[주간 묶음] 오늘({today} {WD[today.weekday()]})은 토요일이 아님 — 건너뜀")
+        return 0
+    sat = _day(a.sat) if a.sat else today
     while sat.weekday() != 5:
         sat -= datetime.timedelta(days=1)
+    global LOCAL_DIR
+    LOCAL_DIR = os.path.join(a.out_dir, "briefing")
     # 같은 실행의 build_briefing 이 방금 쓴 월요일 묶음이 있으면 그것에 더한다
     mon_path = os.path.join(a.out_dir, "briefing", f"{(sat + datetime.timedelta(days=2)).isoformat()}-am.json")
     mon_local = None

@@ -420,7 +420,7 @@ def render(column, briefing, banner_url=None, banner_alt="", lists_live=True, li
     drivers = [x for x in col.get("drivers") or [] if x.get("heading") and x.get("body")]
     if drivers:
         def sub(i, x):   # 소제목 시작 = 본문 글자 시작선 6
-            h = dk.sub_label(f'{i}. {dk.esc(x["heading"])}').replace("font-weight:700;margin:", f"font-weight:700;padding-left:{dk.ALIGN_PX}px;margin:", 1)
+            h = dk.sub_label(f'{i}. {x["heading"]}').replace("font-weight:700;margin:", f"font-weight:700;padding-left:{dk.ALIGN_PX}px;margin:", 1)
             return h if i == 1 else h.replace("margin:24px 0 10px;", f"margin:{24 + GROUP_GAP}px 0 10px;", 1)
         drv = "".join(sub(i, x)
                       + para(prose(x["body"], True)) for i, x in enumerate(drivers, 1))

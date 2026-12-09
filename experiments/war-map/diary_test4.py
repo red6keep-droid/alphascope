@@ -260,6 +260,16 @@ FIX = """
 {issues}"""
 
 
+def issue_line(key, c, a, x):
+    """고쳐 쓰기 지시 한 줄. 카드가 후보 밖이면 그 칸 후보를 다시 보여 준다 — 걸림 이름만 주면 같은 카드를 또 골랐다(12-09 저녁 편 cut2 C20 세 번)."""
+    line = f"- {('cut' + str(c) + ' ') if c else ''}{a}: {x}"
+    slots = (CANDS.get(key) or {}).get("slots") or []
+    if a == "카드가 후보 안" and c and c <= len(slots):
+        line += (f" → cut{c} 카드는 이 가운데서만 고르고, 글도 고른 카드 장소 · 행동에 맞게 다시 쓴다(다른 칸 후보 카드는 쓰지 않는다):\n"
+                 + "\n".join(f"     · {card_text(y)}" for y in slots[c - 1]))
+    return line
+
+
 def merge(old, new, cuts):
     """걸린 칸만 새 글에서 가져온다. cuts 가 비면 새 글 통째."""
     if not cuts:
@@ -292,7 +302,7 @@ def one_run(pool, key, writer):
             break
         scope_cuts = sorted({c for c, _, _ in fails if c}) if all(c for c, _, _ in fails) else []
         scope = (f"걸린 칸({', '.join(f'cut{c}' for c in scope_cuts)})만 고치고," if scope_cuts else "걸린 것만 고치고 나머지 좋은 부분은 살려,")
-        issues = "\n".join(f"- {('cut' + str(c) + ' ') if c else ''}{a}: {x}" for c, a, x in fails)
+        issues = "\n".join(issue_line(key, c, a, x) for c, a, x in fails)
         p = base + FIX.format(prev=json.dumps({k: x for k, x in raw.items() if not k.startswith("_")}, ensure_ascii=False), scope=scope, issues=issues)  # `_` = 코드 기록(7차 제목 바꿈)
     last = next((t for t in reversed(tries) if t.get("raw")), None)
     return {"tries": tries, "pass": bool(last and not last["fails"]), "writes": len(tries)}

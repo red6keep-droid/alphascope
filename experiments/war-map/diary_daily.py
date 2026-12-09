@@ -392,7 +392,7 @@ def fix_cuts(key, p, raw, fails):
     cuts = sorted({c for c, a, _ in fails if c and a not in SOFT and a not in Q_CHECKS})
     if not cuts:
         return raw, fails, None
-    issues = "\n".join(f"- cut{c} {a}: {x}" for c, a, x in fails if c in cuts and a not in SOFT)
+    issues = "\n".join(D4.issue_line(key, c, a, x) for c, a, x in fails if c in cuts and a not in SOFT)
     q = p + D4.FIX.format(prev=json.dumps({k: x for k, x in raw.items() if not k.startswith("_")}, ensure_ascii=False),
                           scope=f"걸린 칸({', '.join(f'cut{c}' for c in cuts)})만 고치고,", issues=issues)
     try:
