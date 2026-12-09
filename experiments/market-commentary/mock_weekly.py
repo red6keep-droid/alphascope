@@ -95,7 +95,7 @@ KR_PREVIEW = {
         {"heading": "화요일 11월 수출입 동향", "icon": "t_ship",
          "body": "화요일 아침 9시 산업통상자원부가 **11월 수출입 동향**을 발표합니다. 지난주 지수를 하루씩 뒤집은 것이 반도체였던 만큼, ==반도체 수출이 전년보다 얼마나 늘었는지==가 삼성전자 · SK하이닉스 흐름의 첫 확인이 됩니다. 수출이 버티면 외국인 매도가 잦아들지, 미국 기술주에 계속 끌려다닐지가 함께 갈립니다."},
         {"heading": "금요일 밤 미국 고용보고서", "icon": "person",
-         "body": "금요일 밤 10시 30분에는 미국 11월 **고용보고서**가 나옵니다. 12월 9일 FOMC 를 앞둔 마지막 큰 지표라 ==고용이 강하면 금리 인하 기대가 줄고, 약하면 경기 걱정이 커지는== 양쪽 해석이 모두 열려 있습니다. 한국장에는 다음 주 월요일 첫 반응으로 이어집니다."},
+         "body": "금요일 밤 10시 30분에는 미국 11월 **고용보고서**가 나옵니다. 12월 9일 FOMC 를 앞둔 마지막 큰 지표라 ==고용이 강하면 금리 인하 기대가 줄고, 약하면 경기 걱정이 커지는== 양쪽 해석이 모두 열려 있습니다. 앞서 목요일 밤 10시 30분에는 **주간 실업수당 청구**가 나와 금요일 아침 한국장에 먼저 닿고, 고용보고서는 ==다음 주 월요일(12.07) 아침 한국장의 첫 반응==으로 이어집니다."},
     ],
     # 지난주에서 넘어온 질문 = 돌아보기에서 `지켜볼 일`로 판정된 전문가 의견(when 으로 짝) + 이번 주 확인할 것
     "carry": {"11.23 월": "증시안정펀드의 규모와 가동 시점이 정해지는지, 그리고 목요일까지 1조 6천억 원 넘게 판 외국인 매도가 줄어드는지가 이번 주 확인할 숫자입니다."},
@@ -105,7 +105,6 @@ KR_PREVIEW = {
         "forecasts": [("기아 급락, 반등할까 더 빠질까?", None, "지켜보는 중", "급락 폭에서 1.5%p 더 회복하면 반등으로 판정됩니다. 지난주 금요일 다시 밀린 자리에서 출발합니다."),
                       ("알테오젠 급락, 반등할까 더 빠질까?", None, "지켜보는 중", "급락 뒤 1.9%p 빠진 자리에서 한 주를 마쳐, 어느 쪽으로도 기울지 않은 채 이번 주로 넘어왔습니다.")],
     },
-    "us_night": True,   # 한국 편만: 밤사이 미국 일정이 한국장에 언제 닿는지
 }
 
 US_REVIEW = {
@@ -157,7 +156,7 @@ US_PREVIEW = {
     "overview": "지난주 S&P 500 은 5.60% 오르며 그 전 주 급락을 대부분 되찾았습니다. 이번 주에는 **목요일 실업수당 청구와 금요일 11월 고용보고서**가 나옵니다. ==12월 9일 FOMC 를 앞두고 금리 경로를 가를 마지막 큰 지표==라, 반등이 이어질지는 이 숫자에 달려 있습니다.",
     "drivers": [
         {"heading": "금요일 11월 고용보고서", "icon": "person",
-         "body": "금요일 오전 8시 30분(한국 시각 밤 10시 30분)에 **11월 고용보고서**가 나옵니다. ==고용이 강하면 금리 인하 기대가 줄고, 약하면 경기 걱정이 커지는== 양쪽 해석이 모두 열려 있습니다. 지난주 반등이 AI 와 연휴 소비에 기댄 만큼, 이 숫자가 소비의 바탕을 확인해 줄지가 갈림길입니다."},
+         "body": "목요일에는 **주간 실업수당 청구**가, 금요일 오전 8시 30분(한국 시각 밤 10시 30분)에는 **11월 고용보고서**가 나옵니다. ==고용이 강하면 금리 인하 기대가 줄고, 약하면 경기 걱정이 커지는== 양쪽 해석이 모두 열려 있습니다. 지난주 반등이 AI 와 연휴 소비에 기댄 만큼, 이 숫자가 소비의 바탕을 확인해 줄지가 갈림길입니다."},
         {"heading": "엔비디아와 반도체 규제", "icon": "t_chip",
          "body": "지난주 지수를 위아래로 흔든 것은 **엔비디아와 대중국 수출 규제**였습니다. 이번 주에도 ==규제 세부 내용과 엔비디아 경영 소식==이 나오면 반도체가 다시 지수를 끌고 갈 수 있습니다."},
     ],
@@ -467,25 +466,6 @@ def carry_card(review, checks, color):
     return "".join(out)
 
 
-def us_night_card(items):
-    """(한국 편) 밤사이 미국 일정 — 한국 시각 발표 → 한국장 첫 반응(다음 거래일 09:00). 휴장일은 목업에서 주말만 건너뜀."""
-    import datetime as _dt
-    rows = []
-    for x in items:
-        if x["market"] != "US":
-            continue
-        d = _dt.date.fromisoformat(x["day"]) + _dt.timedelta(days=1)
-        while d.weekday() >= 5:
-            d += _dt.timedelta(days=1)
-        wd = "월화수목금토일"[d.weekday()]
-        name = (f'<span style="display:block;font-weight:400;font-size:{dk.TINY};line-height:{dk.LH_TINY};color:#6B7280;">{x["weekday"]}요일 {md(x["day"])} {dk.esc(x["time"])} 발표</span>'
-                f'<span style="display:block;margin-top:2px;color:#111;white-space:normal;">{dk.esc(x["what"])}</span>')
-        rows.append((name, f'<span style="font-size:15px;color:#111;white-space:nowrap;">{wd} 09:00</span>', "", 75))
-    if not rows:
-        return ""
-    return caption("오른쪽 = 한국장이 처음 반응하는 때(한국 시각)") + dk.ccard(rows, pad=dk.SEP_GAP - 5 - 1)
-
-
 def earnings_card(e):
     """실적 발표 예정 — 이번 주 대형주 실적(묶음 calendar). 없는 주는 다음 첫 순서를 한 줄로."""
     body = "".join(f'<p style="margin:0;{SR.BODY_WRAP}font-size:17px;line-height:28px;color:#333;">{rich(t, "#111")}</p>' for t in ([e["after"]] if not e["items"] else e["items"]))
@@ -512,19 +492,6 @@ def days_card(b, market):
         rows.append((name, f'<span style="font-size:16px;">{SR.chg(cp)}</span>' if cp is not None else "", "", 70))
     pad = dk.SEP_GAP - 5 - 1
     return caption(f"{dk.esc(first)} 하루 등락 · 줄을 누르면 그날 시황") + dk.ccard(rows, pad=pad)
-
-
-def events_card(items):
-    """이번 주 일정 — 줄마다 왼쪽 = `요일 날짜` 작은 회색 + 무엇(굵게) │ 오른쪽 = 한국 시각. 한국 · 미국이 섞이면 무엇 앞에 나라."""
-    both = len({x["market"] for x in items}) > 1
-    rows = []
-    for x in items:
-        flag = (("한국 " if x["market"] == "KR" else "미국 ") if both and not x["what"].startswith(("한국", "미국")) else "")
-        name = (f'<span style="display:block;font-weight:400;font-size:{dk.TINY};line-height:{dk.LH_TINY};color:#6B7280;">{x["weekday"]}요일 {md(x["day"])}</span>'
-                f'<span style="display:block;margin-top:2px;color:#111;white-space:normal;">{dk.esc(flag + x["what"])}</span>')
-        rows.append((name, f'<span style="font-size:15px;color:#111;">{dk.esc(x["time"])}</span>', "", 75))
-    pad = dk.SEP_GAP - 5 - 1
-    return caption("시각은 한국 시각") + dk.ccard(rows, pad=pad)
 
 
 def tail_section(t, us_last, color):
@@ -634,12 +601,7 @@ def page(col, b, market, mood, banner=None):
     else:
         html = html.replace(">장을 움직인 변수<", ">이번 주 볼 것<", 1)
         html = icon_heads(html, col)
-        ev = section("이번 주 일정", events_card(b["next_week"]["items"]), "calendar", th["solid"])
-        if col.get("us_night"):   # 한국 편: 일정 표 바로 아래 = 밤사이 미국 일정이 한국장에 닿는 때
-            night = us_night_card(b["next_week"]["items"])
-            ev += gsection("밤사이 미국 일정, 한국장에는 언제", night, "clock") if night else ""
-        k = html.find('</p></div>', html.find('data-lead="1"')) + len('</p></div>')   # 한눈에 보기 카드 바로 뒤
-        html = html[:k] + dk.fix_colons(ev) + html[k:]
+        # 12-09 사용자: 일정 표 · 밤사이 미국 일정 표는 `이번 주 볼 것`과 겹친다 → 싣지 않고 볼 것 문장(요일 · 한국 시각 · 한국장 반응 때)으로 통일
         review_col = KR_REVIEW if market == "kr" else US_REVIEW   # 지난주 돌아보기 = 넘어온 질문의 출처
         extra = ""
         if col.get("carry"):
