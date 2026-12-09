@@ -45,6 +45,9 @@ from urllib.parse import quote, unquote, urlparse
 
 BASE = os.path.dirname(os.path.abspath(__file__))
 PORT = int(sys.argv[1]) if len(sys.argv) > 1 and sys.argv[1].isdigit() else 8800
+IS_WIN = os.name == "nt"
+# 윈도우: 작업 스케줄러가 창 없는 pythonw 로 켜므로, git 등을 부를 때마다 콘솔 창이 깜빡이지 않게 숨긴다(Mac 은 그대로)
+NOWIN = {"creationflags": subprocess.CREATE_NO_WINDOW} if IS_WIN else {}
 
 # 폴더 이름 → 인덱스에 보일 이름. 없는 폴더는 폴더 이름 그대로.
 LABELS = {
@@ -204,8 +207,8 @@ def git_changes():
     root = os.path.dirname(BASE)
     try:
         out = subprocess.run(["git", "-C", root, "log", "--no-merges", "--format=@%ct %s", "--name-only", "--", "experiments/*/output/*.html"],
-                             capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=20).stdout
-        tracked = set(subprocess.run(["git", "-C", root, "ls-files", "experiments/*/output/*.html"], capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=20).stdout.split())
+                             capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=20, **NOWIN).stdout
+        tracked = set(subprocess.run(["git", "-C", root, "ls-files", "experiments/*/output/*.html"], capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=20, **NOWIN).stdout.split())
     except (OSError, subprocess.SubprocessError):
         return _GIT
     t, cur, real = {}, 0, False
@@ -377,7 +380,7 @@ def save_prefs(p):
 
 
 def _git(*a, timeout=60):
-    return subprocess.run(["git", "-C", DOCS, *a], capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=timeout)
+    return subprocess.run(["git", "-C", DOCS, *a], capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=timeout, **NOWIN)
 
 
 _sync_lock = threading.Lock()
@@ -420,7 +423,7 @@ _CHECK = {"behind": 0, "ahead": 0, "fetch_err": "", "files": [], "gone": [], "at
 
 
 def _rgit(*a, timeout=60):
-    return subprocess.run(["git", "-C", ROOT, *a], capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=timeout)
+    return subprocess.run(["git", "-C", ROOT, *a], capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=timeout, **NOWIN)
 
 
 def check_repo(fetch=True):
@@ -1455,9 +1458,9 @@ class Handler(SimpleHTTPRequestHandler):
             return
         fp = os.path.join(BASE, *seg)
         if f"{seg[0]}/{seg[-1]}" in PINNED and seg[0] == "asset-catalog":   # 그림 자산 대장 = 새 그림이 있으면 열 때 다시 만든다(asset_catalog --if-stale)
-            py = os.path.join(BASE, "..", ".venv", "bin", "python")
+            py = os.path.join(BASE, "..", ".venv", "Scripts", "pythonw.exe") if IS_WIN else os.path.join(BASE, "..", ".venv", "bin", "python")
             try:
-                subprocess.run([py if os.path.exists(py) else sys.executable, os.path.join(BASE, "asset_catalog.py"), "--if-stale", "--no-md"], timeout=120, capture_output=True)
+                subprocess.run([py if os.path.exists(py) else sys.executable, os.path.join(BASE, "asset_catalog.py"), "--if-stale", "--no-md"], timeout=120, capture_output=True, **NOWIN)
             except Exception as e:   # noqa: BLE001
                 print(f"[자산 대장] 다시 만들기 실패 — 있는 파일로: {e}", flush=True)
         if len(seg) == 3 and fp.endswith(".html") and os.path.isfile(fp):
@@ -1566,8 +1569,8 @@ if __name__ == "__main__":
         mark_trash([x for x in (a[:a.index("--note")] if "--note" in a else a)], note)
         sync_now()
         sys.exit(0)
-    try:
-        host = subprocess.run(["scutil", "--get", "LocalHostName"], capture_output=True, text=True).stdout.strip()
+    try:   # scutil = Mac 전용 — 윈도우에서는 부르지 않는다
+        host = "" if IS_WIN else subprocess.run(["scutil", "--get", "LocalHostName"], capture_output=True, text=True).stdout.strip()
     except OSError:
         host = ""
     print("목업 목록:")
