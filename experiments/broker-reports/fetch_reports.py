@@ -410,7 +410,7 @@ def main() -> int:
         row = {**base, "title": rec.get("title", ""), "analyst": rec.get("analyst", ""), "sector": rec.get("sector", ""),
                "kind": (claims or {}).get("kind", ""), "facts": facts,
                "claims_n": len((claims or {}).get("claims") or []),
-               **({k: claims[k] for k in ("dropped_copied", "dropped_numbers", "dropped_invalid", "model")} if claims else {}),
+               **({k: claims[k] for k in ("dropped_copied", "dropped_numbers", "dropped_invalid", "model", "rewrite_model") if k in claims} if claims else {}),
                "pdf_url": rec["pdf_url"], "page_url": rec.get("page_url", ""), "sha256": rec["sha256"],
                "ver": VER, "analyzed_at": now}
         append(a.store, "reports", month, [row])
