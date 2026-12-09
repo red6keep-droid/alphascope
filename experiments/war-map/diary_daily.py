@@ -64,7 +64,7 @@ def page_text(html):
     return "\n".join(l.strip() for l in x.split("\n") if l.strip())
 
 
-PM_FINAL = (21, 0)    # 저녁 편 2차가 늦어도 1차가 그대로 남는 시각(시황 Worker 21:00 안전망)
+PM_FINAL = (19, 0)    # 저녁 편 2차가 늦어도 1차가 그대로 남는 시각(시황 Worker 19:00 안전망 — 2차 18:30, 시황 67절)
 AM_SAFETY = (8, 40)   # 아침 편 1차가 그대로 나가는 시각(시황 Worker 안전망) — 그 전엔 1차로 쓰지 않음
 
 
@@ -92,7 +92,7 @@ def material_from_column(key, col_json=None, briefing_json=None, strict=False):
         if isinstance(w, dt.datetime) and w.tzinfo is None:
             w = w.replace(tzinfo=dt.timezone.utc)
         if slot == "pm" and str(col.get("round")) == "1" and now < dt.datetime.fromisoformat(day).replace(hour=PM_FINAL[0], minute=PM_FINAL[1], tzinfo=KST):
-            return "이른 글(저녁 1차)", None, None   # 17:00 1차가 먼저 나가고 21:00 에 저녁 방송을 더한 2차로 고쳐 씀 — 일지는 2차(또는 21:00 안전망 뒤 1차)로
+            return "이른 글(저녁 1차)", None, None   # 17:00 1차가 먼저 나가고 18:30 에 저녁 방송을 더한 2차로 고쳐 씀 — 일지는 2차(또는 19:00 안전망 뒤 1차)로
         if slot == "pm" and (not isinstance(w, dt.datetime) or w < dt.datetime.fromisoformat(day).replace(hour=PC.PM_MIN_WRITTEN[0], minute=PC.PM_MIN_WRITTEN[1], tzinfo=KST)):
             return "이른 글(저녁 마감 전)", None, None
     briefing = json.load(open(briefing_json, encoding="utf-8")) if briefing_json else PC._get_json(f"{PC.RAW}/briefing/{key}.json")
