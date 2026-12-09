@@ -97,6 +97,10 @@ KR_PREVIEW = {
         {"heading": "금요일 밤 미국 고용보고서", "icon": "person",
          "body": "금요일 밤 10시 30분에는 미국 11월 **고용보고서**가 나옵니다. 12월 9일 FOMC 를 앞둔 마지막 큰 지표라 ==고용이 강하면 금리 인하 기대가 줄고, 약하면 경기 걱정이 커지는== 양쪽 해석이 모두 열려 있습니다. 앞서 목요일 밤 10시 30분에는 **주간 실업수당 청구**가 나와 금요일 아침 한국장에 먼저 닿고, 고용보고서는 ==다음 주 월요일(12.07) 아침 한국장의 첫 반응==으로 이어집니다."},
     ],
+    # 이번 주 볼 종목 · 업종 — events = 일정과 닿는 업종(업종 이름 · 일정 이름표 · 볼 까닭 한 문장). 업종 · 종목 한 주 등락 줄은 주간 묶음(week.sectors · week.movers)에서 그림
+    "watch": {"events": [("기술", "화 09:00 수출입 동향", "11월 반도체 수출이 전년보다 얼마나 늘었는지가 나옵니다. 삼성전자와 SK하이닉스가 든 업종입니다."),
+                         ("경기 소비재", "화 09:00 수출입 동향", "자동차 수출과 대미 수출 숫자가 함께 나옵니다. 현대차와 기아가 든 업종입니다."),
+                         ("금융", "금 22:30 미국 고용보고서", "미국 금리 전망이 움직이면 먼저 반응하는 업종입니다. 한국장에는 다음 주 월요일 아침에 닿습니다.")]},
     # 지난주에서 넘어온 질문 = 돌아보기에서 `지켜볼 일`로 판정된 전문가 의견(when 으로 짝) + 이번 주 확인할 것
     "carry": {"11.23 월": "증시안정펀드의 규모와 가동 시점이 정해지는지, 그리고 목요일까지 1조 6천억 원 넘게 판 외국인 매도가 줄어드는지가 이번 주 확인할 숫자입니다."},
     # 이번 주 Newfact 기록 — 이슈(지금 상태) · 열려 있는 증시 전망(지금 상태 + 판정까지 남은 거리). 값 = 지난주 돌아보기 기록과 같은 출처
@@ -160,6 +164,8 @@ US_PREVIEW = {
         {"heading": "엔비디아와 반도체 규제", "icon": "t_chip",
          "body": "지난주 지수를 위아래로 흔든 것은 **엔비디아와 대중국 수출 규제**였습니다. 이번 주에도 ==규제 세부 내용과 엔비디아 경영 소식==이 나오면 반도체가 다시 지수를 끌고 갈 수 있습니다."},
     ],
+    "watch": {"events": [("금융", "금 08:30 고용보고서", "금리 전망이 움직이면 먼저 반응하는 업종입니다. 한국 시각으로는 금요일 밤 10시 30분입니다."),
+                         ("부동산", "금 08:30 고용보고서", "금리가 오를 것으로 보이면 부담이 커지는 업종입니다.")]},
     "carry": {"11.25 수": "FOMC 전 마지막 큰 지표인 금요일 11월 고용보고서가 이번 주 확인할 숫자입니다."},
     "records": {
         "issues": [],
@@ -466,6 +472,55 @@ def carry_card(review, checks, color):
     return "".join(out)
 
 
+def vs_text(v, base_name, base):
+    """비교 대상(대표 지수) 대비 한 문장 — `코스피(+0.94%)보다 12.4%p 더 상승`. 말 = 더 상승 · 덜 상승 · 더 하락 · 덜 하락."""
+    d = v - base
+    b = f'{base_name}({base:+.2f}%)'.replace("-", "−")
+    if (v >= 0) != (base >= 0):
+        return f'{b}와 반대로 {"상승" if v > 0 else "하락"}'
+    word = ("더 상승" if d > 0 else "덜 상승") if v >= 0 else ("더 하락" if d < 0 else "덜 하락")
+    return f'{b}보다 {abs(d):.1f}%p {word}'
+
+
+def watch_row(name, right, text, first):
+    return (f'<span style="display:block;padding:14px 14px;{"" if first else "border-top:1px solid #E2E8F0;"}">'
+            f'<span style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:6px 10px;">'
+            f'<b style="flex:0 1 auto;font-size:17px;line-height:24px;color:#111;">{dk.esc(name)}</b>'
+            f'<span style="flex:none;margin-left:auto;font-size:16px;line-height:24px;">{right}</span></span>'
+            f'<span style="display:block;margin-top:4px;font-size:15px;line-height:24px;color:#4B5563;{SR.BODY_WRAP}">{dk.esc(text)}</span></span>')
+
+
+def watch_section(watch, b):
+    """이번 주 볼 종목 · 업종 — 우리가 고른 종목이 아니라 볼 까닭이 사실로 있는 것만: ① 일정과 닿는 업종 ② 지난주 크게 움직인 업종 ③ 지난주 크게 움직인 종목.
+    ② · ③ = 비교 대상(대표 지수)보다 위 · 아래로 많이 벌어진 것을 같은 무게로(업종 2 + 2 · 종목 3 + 2), 나머지는 전부 접기 안에. 숫자 = 지난주 등락 하나, 아래 줄 = 비교 대상 대비."""
+    w = b["week"]
+    base = w["indices"][0]
+    bn, bv = base["name"], base["chg_pct"]
+    sec = {x["name"]: x["chg_pct"] for x in w["sectors"]}
+    label = lambda t, top=18: f'<div style="margin:{top}px 0 8px;font-size:{dk.TINY};line-height:{dk.LH_TINY};font-weight:700;color:#111;">{t}</div>'   # noqa: E731
+    ev = "".join(watch_row(n, chip(when, "#111", "#F3F4F6", True), f'{why} 지난주 {SR_plain(sec.get(n))}', i == 0)
+                 for i, (n, when, why) in enumerate(watch.get("events") or []))
+    out = (label("이번 주 일정과 닿는 업종", 0) + SR.white_card(ev)) if ev else ""
+
+    def block(items, show, more_word):
+        up = sorted((x for x in items if x[1] >= bv), key=lambda x: -(x[1] - bv))   # 비교 대상보다 위 · 아래를 같은 무게로 — 보이는 줄 = 위쪽 먼저, 아래쪽 이어서
+        dn = sorted((x for x in items if x[1] < bv), key=lambda x: x[1] - bv)
+        n_dn = min(len(dn), show // 2)
+        n_up = min(len(up), show - n_dn)
+        rows = up[:n_up] + dn[:n_dn] + sorted(up[n_up:] + dn[n_dn:], key=lambda x: -abs(x[1] - bv))
+        show = n_up + n_dn
+        mk = lambda xs: "".join(watch_row(n, SR.chg(v), vs_text(v, bn, bv), i == 0) for i, (n, v) in enumerate(xs))   # noqa: E731
+        return dk.fold_card(mk(rows[:show]), mk(rows[show:]), f"{more_word} {len(rows) - show}개 더 보기") if rows[show:] else SR.white_card(mk(rows))
+    out += label("지난주 크게 움직인 업종") + block([(x["name"], x["chg_pct"]) for x in w["sectors"]], 4, "업종")
+    out += label("지난주 크게 움직인 종목") + block([(x["name"], x["chg_pct"]) for x in w.get("movers") or []], 5, "종목")
+    return out
+
+
+def SR_plain(v):
+    """문장 속 업종 등락 — `5.56% 상승했습니다` (값이 없으면 빈 말)."""
+    return "" if v is None else f'{abs(v):.2f}% {"상승" if v >= 0 else "하락"}했습니다.'
+
+
 def earnings_card(e):
     """실적 발표 예정 — 이번 주 대형주 실적(묶음 calendar). 없는 주는 다음 첫 순서를 한 줄로."""
     body = "".join(f'<p style="margin:0;{SR.BODY_WRAP}font-size:17px;line-height:28px;color:#333;">{rich(t, "#111")}</p>' for t in ([e["after"]] if not e["items"] else e["items"]))
@@ -604,6 +659,8 @@ def page(col, b, market, mood, banner=None):
         # 12-09 사용자: 일정 표 · 밤사이 미국 일정 표는 `이번 주 볼 것`과 겹친다 → 싣지 않고 볼 것 문장(요일 · 한국 시각 · 한국장 반응 때)으로 통일
         review_col = KR_REVIEW if market == "kr" else US_REVIEW   # 지난주 돌아보기 = 넘어온 질문의 출처
         extra = ""
+        if col.get("watch"):
+            extra += gsection("이번 주 볼 종목 · 업종", watch_section(col["watch"], b), "target")
         if col.get("carry"):
             c = carry_card(review_col, col["carry"], th["ink"])
             extra += gsection("지난주에서 넘어온 질문", c, "scale") if c else ""
