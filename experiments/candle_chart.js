@@ -340,7 +340,8 @@
       if ((c - a) / 864e5 > 1 && c.getUTCDay() <= 2) add(j, b[0].slice(5).replace('-', '.'), false, 62);
     });
     if (this.unit === 'M') B.forEach(function (b, j) { if (/-(04|07|10)$/.test(b[0].slice(0, 7))) add(j, +b[0].slice(5, 7) + '월', false, 46); });
-    labs.forEach(function (l) { g.strokeStyle = gridC; g.lineWidth = 1; g.beginPath(); g.moveTo(Math.round(l[0]) + 0.5, TOPS); g.lineTo(Math.round(l[0]) + 0.5, H - XH); g.stroke(); });
+    var gTop = gridC === GRID_BG ? TOPS - MBG_LIFT : TOPS;   // 세로 격자 = MACD 배경이 깔리면 배경 위 끝부터
+    labs.forEach(function (l) { g.strokeStyle = gridC; g.lineWidth = 1; g.beginPath(); g.moveTo(Math.round(l[0]) + 0.5, gTop); g.lineTo(Math.round(l[0]) + 0.5, H - XH); g.stroke(); });
     // 가로 격자 · 오른쪽 눈금
     g.font = KFS + 'px ' + font; g.textBaseline = 'middle';
     var tagB = this.bars[this.end - 1], tagY = tagB ? Y(tagB[4]) : -99;
@@ -409,7 +410,7 @@
     // 거래량 칸 — 범례(`거래량 987,136` + 닫기) · 막대 · 오른쪽 눈금(250k · 1.5m)
     var top2 = TOPS + priceH + gap;
     if (lowerH) {
-      g.strokeStyle = '#D7DCE4'; g.beginPath(); g.moveTo(0, TOPS + priceH + 0.5); g.lineTo(W, TOPS + priceH + 0.5); g.stroke();
+      g.strokeStyle = '#CCD1D9'; g.beginPath(); g.moveTo(0, TOPS + priceH + 0.5); g.lineTo(W, TOPS + priceH + 0.5); g.stroke();
       g.font = FS + 'px ' + font;
       if (this.on.lower === 'vol') {
         var vm = Math.max.apply(null, B.map(function (b) { return b[5]; })) || 1, vt = ticks(0, vm, 3).filter(function (v) { return v > 0; });
