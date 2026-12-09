@@ -12,6 +12,9 @@
   var VIO = '#6D28D9', UP = '#d93025', DN = '#1a73e8', UPL = '#F2A9A3', DNL = '#9DC2F2', FLAT = '#9CA3AF', GRID = '#ECF0F5', NOTE = '#6B7280', INK = '#111';
   var MA_COL = { 5: '#5BB450', 20: '#E5534B', 60: '#F08C2E', 120: '#9B59D0', 200: '#E879A6' };   // 네이버와 같은 색
   var UNITS = ['D', 'W', 'M', 'Q', 'Y'], UNIT_KO = { D: '일', W: '주', M: '월', Q: '분기', Y: '년' };
+  var MBG_UP = '#FAE2D8', MBG_DN = '#EAF6FB';   // MACD 를 고르면 배경도 — MACD선(12 · 26)이 0 위 = 키움 강세색(#FAE6DE)을 흰색 쪽으로 5% 두 번 밝게 + 테마 주황(#F97316) 5% 섞음, 아래 = 옅은 하늘색. 막대(MACD − 시그널)와 따로 바뀐다
+  var PKEY = 'as-chart';   // 전체 화면 지표 설정을 이 브라우저에 저장 — {ma:{5:…}, maOn, boll, lower}
+  function prefLoad() { try { var o = JSON.parse(localStorage.getItem(PKEY) || 'null'); return o && typeof o === 'object' && o.ma ? o : null; } catch (e) { return null; } }
   var VIEW = { D: 60, W: 52, M: 36, Q: 24, Y: 15 }, MIN_SLOT = 7, AXIS_W = 66, FS = 13, TOPS = 22, XH = 22;   // MIN_SLOT = 봉 한 칸 최소 폭(몸통 5) · TOPS = 위 띠(범례 · 축 방식 · 위 날짜 칸)
 
   function qkey(s) { return s.slice(0, 4) + 'Q' + (Math.floor((+s.slice(5, 7) - 1) / 3) + 1); }
@@ -154,8 +157,8 @@
       });
       var bb = pick(btn('볼린저 밴드', false), this.on.boll, INK); bb.onclick = function () { self.on.boll = !self.on.boll; self.topBar(); self.draw(); }; m.appendChild(bb);
       m.appendChild(el('span', 'flex-basis:100%;height:0;'));
-      if (!this.isLand()) [['vol', '거래량'], ['macd', 'MACD'], ['rsi', 'RSI'], ['none', '없음']].forEach(function (x) {   // 가로 폰 = 아래 칸이 없으니 버튼도 없음
-        var b = pick(btn('아래 : ' + x[1], false), self.on.lower === x[0], INK); b.onclick = function () { self.on.lower = x[0]; self.topBar(); self.draw(); }; m.appendChild(b);
+      if (!this.isLand()) [['macd', 'MACD'], ['vol', '거래량'], ['rsi', 'RSI'], ['none', '없음']].forEach(function (x) {   // 가로 폰 = 아래 칸이 없으니 버튼도 없음
+        var b = pick(btn(x[1], false), self.on.lower === x[0], INK); b.onclick = function () { self.on.lower = x[0]; self.topBar(); self.draw(); }; m.appendChild(b);   // MACD = 아래 칸 + 배경, 다른 것을 고르면 배경 없음
       });
     }
   };
@@ -181,10 +184,14 @@
       this.ov.appendChild(head);
       this.ov.appendChild(this.root); this.minH = this.root.style.minHeight; this.root.style.minHeight = '0';   // 카드의 min-height 300 이 가로 화면에서 스크롤을 만들던 것
       document.body.appendChild(this.ov); document.documentElement.style.overflow = 'hidden';
+      this.small = { on: JSON.parse(JSON.stringify(this.on)), maOn: this.maOn };   // 닫을 때 작은 화면 설정으로 되돌림
+      var pf = prefLoad();   // 저장해 둔 전체 화면 설정이 있으면 그대로, 없으면 아래 칸 = MACD(배경 같이)
+      if (!pf) this.on.lower = 'macd';
+      if (pf) { [5, 20, 60, 120, 200].forEach(function (n) { self.on.ma[n] = !!pf.ma[n]; }); this.maOn = pf.maOn !== false; this.on.boll = !!pf.boll; this.on.lower = ['vol', 'macd', 'rsi', 'none'].indexOf(pf.lower) >= 0 ? pf.lower : 'vol'; }
       this.full = true; this.on.ma[200] = this.on.ma[200] || false; this.n = Math.min(this.unit === 'D' ? 120 : VIEW[this.unit] * 2, this.bars.length);
     } else {
       this.ph.parentNode.insertBefore(this.root, this.ph); this.root.style.minHeight = this.minH || ''; this.ph.remove(); this.ov.remove(); document.documentElement.style.overflow = '';
-      this.full = false; this.menu = false; this.on.boll = false; this.on.ma[200] = false; this.on.lower = 'vol';   // 닫으면 지표 = 기본 this.n = Math.min(VIEW[this.unit], this.bars.length); this.end = this.bars.length;
+      this.full = false; this.menu = false; if (this.small) { this.on = this.small.on; this.maOn = this.small.maOn; } this.on.boll = false; this.on.ma[200] = false; this.on.lower = 'vol';   // 닫으면 지표 = 기본 this.n = Math.min(VIEW[this.unit], this.bars.length); this.end = this.bars.length;
     }
     this.cross = null; this.topBar(); this.draw();
   };
@@ -298,6 +305,15 @@
     var tlo = T(lo), thi = T(hi), y0p = TOPS + (this.full ? 28 : 22), y1p = TOPS + priceH - 32;   // 아래 = 최저 글자 밑 여백 10 더 · 전체 화면 위 = 최고 글자를 검은 날짜 칸 아래로
     var Y = function (v) { return Math.round(y0p + (thi - T(v)) / ((thi - tlo) || 1) * (y1p - y0p)) + 0.5; };
     var vOf = function (y) { return iT(thi - (y - y0p) / (y1p - y0p) * (thi - tlo)); };
+    if (this.full) {   // 지표 설정 저장 — 바뀐 때만 씀
+      var ps = JSON.stringify({ ma: this.on.ma, maOn: this.maOn, boll: this.on.boll, lower: this.on.lower });
+      if (ps !== this._ps) { this._ps = ps; try { localStorage.setItem(PKEY, ps); } catch (e) {} }
+    }
+    if (this.full && this.on.lower === 'macd') for (var ib = s; ib < this.end; ib++) {   // MACD 배경 — 봉 한 칸 폭 세로 띠, 가격 칸 위부터 아래 칸 끝까지
+      var mv = this.mc.line[ib]; if (mv === null) continue;
+      var bx0 = Math.round((ib - s) * slot), bx1 = Math.round((ib - s + 1) * slot);
+      g.fillStyle = mv >= 0 ? MBG_UP : MBG_DN; g.fillRect(bx0, TOPS, bx1 - bx0, H - XH - TOPS);
+    }
     // 날짜 축 칸 — 달이 바뀌는 첫 봉 `N월`(1월은 `YYYY년`) 굵게, 사이엔 주의 첫 봉 `MM/DD` (일봉) — 세로 격자도 이 자리
     var labs = [], placed = [], add = function (j, txt, bold, minGap) {
       var x = X(s + j); if (placed.some(function (p) { return Math.abs(p - x) < minGap; })) return; placed.push(x); labs.push([x, txt, bold]);
@@ -385,7 +401,7 @@
     // 거래량 칸 — 범례(`거래량 987,136` + 닫기) · 막대 · 오른쪽 눈금(250k · 1.5m)
     var top2 = TOPS + priceH + gap;
     if (lowerH) {
-      g.strokeStyle = '#E2E8F0'; g.beginPath(); g.moveTo(0, TOPS + priceH + 0.5); g.lineTo(W, TOPS + priceH + 0.5); g.stroke();
+      g.strokeStyle = '#D7DCE4'; g.beginPath(); g.moveTo(0, TOPS + priceH + 0.5); g.lineTo(W, TOPS + priceH + 0.5); g.stroke();
       g.font = FS + 'px ' + font;
       if (this.on.lower === 'vol') {
         var vm = Math.max.apply(null, B.map(function (b) { return b[5]; })) || 1, vt = ticks(0, vm, 3).filter(function (v) { return v > 0; });
