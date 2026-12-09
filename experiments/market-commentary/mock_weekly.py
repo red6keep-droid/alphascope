@@ -509,45 +509,6 @@ def views_card(items, color):
         f'<span style="{txt}">{rich(x["check"], color)}</span></div>' for x in items)
 
 
-def _num(v, n=2):
-    return f"{v:,.{n}f}"
-
-
-def start_section(b, market):
-    """이번 주가 출발하는 자리 — 지수마다 종가 · 1년 고점 대비 · 몇 주 연속 상승(하락), 한국은 외국인 수급 · 원/달러. 예측 없이 지금 자리만.
-    지수 = 1년 일봉(목업 자리 채우기 파일), 수급 · 환율 = 그 주 마지막 평일 묶음 figures."""
-    import datetime as _dt
-    import json as _json
-    bars = _json.load(open(IDX_BARS if market == "kr" else IDX_BARS_US, encoding="utf-8"))
-    rows = []
-    for name, xs in bars.items():
-        last = xs[-1]
-        hi = max(xs, key=lambda r: r[4])
-        gap = (last[4] / hi[4] - 1) * 100
-        wk = {}   # 주마다 마지막 종가(월요일 날짜로 묶음)
-        for r in xs:
-            d = _dt.date.fromisoformat(r[0])
-            wk[(d - _dt.timedelta(days=d.weekday())).isoformat()] = r[4]
-        cl = [wk[k] for k in sorted(wk)]
-        sign = 1 if cl[-1] >= cl[-2] else -1
-        n = 1
-        while n < len(cl) - 1 and (cl[-n - 1] - cl[-n - 2]) * sign > 0:
-            n += 1
-        where = "1년 가운데 가장 높은 자리" if hi[0] == last[0] else f'1년 고점({_num(hi[4])} · {md(hi[0])})보다 {abs(gap):.1f}% 낮은 자리'
-        rows.append((EN.get(name, name), f'<b style="color:#111;">{_num(last[4])}</b>', f'{where}입니다. ' + (f'주간으로는 {n}주 연속 {"상승" if sign > 0 else "하락"}했습니다.' if n > 1 else f'지난주에 {"상승" if sign > 0 else "하락"}으로 돌아섰습니다.')))
-    if market == "kr":
-        fig = {f["name"]: f for f in b["week"].get("last_figures") or []}
-        f20, seq = fig.get("외국인 순매수 코스피 20거래일 누적"), next((f for k, f in fig.items() if k.startswith("외국인 코스피 연속")), None)
-        if f20:
-            word = "순매도" if f20["v"] < 0 else "순매수"
-            tail = f' 최근 {seq["v"]}거래일 연속 {seq["name"].split()[-1]}입니다.' if seq else ""
-            rows.append(("외국인", f'<b style="color:#111;">{abs(f20["v"]) / 10000:.1f}조 원 {word}</b>', f'코스피 20거래일 누적입니다({md(f20["day"])} 기준).{tail}'))
-        fx = next((f for f in b["week"].get("figures") or [] if f["name"] == "원/달러 환율"), None)
-        if fx:
-            rows.append(("원/달러", f'<b style="color:#111;">{_num(fx["v"], 1)}원</b>', f'지난주 {abs(fx["chg_week"]):.1f}원 {"올랐" if fx["chg_week"] > 0 else "내렸"}습니다.'))
-    return SR.white_card("".join(watch_row(n, r, t, i == 0) for i, (n, r, t) in enumerate(rows)))
-
-
 def SR_plain(v):
     """문장 속 업종 등락 — `5.56% 상승했습니다` (값이 없으면 빈 말)."""
     return "" if v is None else f'{abs(v):.2f}% {"상승" if v >= 0 else "하락"}했습니다.'
@@ -691,10 +652,9 @@ def page(col, b, market, mood, banner=None):
         # 12-09 사용자: 일정 표 · 밤사이 미국 일정 표는 `이번 주 볼 것`과 겹친다 → 싣지 않고 볼 것 문장(요일 · 한국 시각 · 한국장 반응 때)으로 통일
         review_col = KR_REVIEW if market == "kr" else US_REVIEW   # 지난주 돌아보기 = 넘어온 질문의 출처
         extra = ""
-        # 순서 = 이번 주 볼 것 → 일정과 닿는 업종 → 출발하는 자리 → 전문가들이 본 이번 주 → 넘어온 질문 → Newfact 기록 → 실적 발표 예정
+        # 순서 = 이번 주 볼 것 → 일정과 닿는 업종 → 전문가들이 본 이번 주 → 넘어온 질문 → Newfact 기록 → 실적 발표 예정
         if col.get("watch"):
             extra += gsection("이번 주 일정과 닿는 업종", watch_section(col["watch"], b), "target")
-        extra += gsection("이번 주가 출발하는 자리", start_section(b, market), "bars")
         if col.get("views"):
             extra += gsection("전문가들이 본 이번 주", views_card(col["views"], th["ink"]), "person")
         if col.get("carry"):
