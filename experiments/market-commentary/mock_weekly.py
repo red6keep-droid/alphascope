@@ -688,7 +688,7 @@ def main():
         out = os.path.join(OUT, fn)
         title = "주간 시황" if col["kind"] == "week-review" else "주간 미리 보기"   # 12-09 사용자 결정: 미리 보기 편 제목 줄
         print(dk.write_mock(html, out, title) or "index.html 없음")   # 제목 줄 = 편 이름 + 오른쪽 작은 글씨 몇째 주(미리 보기 = 다가오는 주)
-        if os.path.exists(out):
+        if os.path.exists(out) and col["kind"] == "week-review":   # 떠 있는 일지 원 = 돌아보기만. 미리 보기에는 전장 일지를 붙이지 않는다(일정을 한 번 더 말하게 돼 글과 겹침)
             float_wrap(out, SR.mood_of(week_brief(bundles[bn])["close"]["indices"]) or "flat")
 
 
