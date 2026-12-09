@@ -67,11 +67,11 @@ def _find(NP, rec):
 
 
 def columns_json(done):
-    """published.json → 홈 카드 자료. 최신 편 먼저."""
+    """published.json → 홈 카드 자료. 최신 편 먼저. `home: false` 인 편은 홈 카드에 싣지 않는다(글 · 칼럼 목록 페이지에는 그대로)."""
     order = list(done.values())   # 같은 날 낸 편은 나중에 적힌(나중에 낸) 편이 먼저
     rows = sorted(order, key=lambda r: (r.get("published", ""), order.index(r)), reverse=True)
     cols = [{"q": r.get("q") or r.get("title"), "bold": r.get("bold", ""), "url": r["url"], "date": r.get("published", ""),
-             "img": {k: IMG + v for k, v in (r.get("img") or {}).items()}, **({"size": r["size"]} if r.get("size") else {})} for r in rows if r.get("url")]   # size = 홈 카드 그림 한 변(px, 없으면 80)
+             "img": {k: IMG + v for k, v in (r.get("img") or {}).items()}, **({"size": r["size"]} if r.get("size") else {})} for r in rows if r.get("url") and r.get("home", True)]   # size = 홈 카드 그림 한 변(px, 없으면 80)
     return {"generated": __import__("datetime").datetime.now(__import__("datetime").timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"), "columns": cols}
 
 

@@ -21,8 +21,7 @@ ART = 80   # 캐릭터 80 × 80(72 에서 10% 키워 정수로) — 카드 세�
 # 한 편 = 한 장. q = 홈 카드 문장(강조만 <b>), img = 칼럼 캐릭터 그림(시장별 dict 또는 한 장 · 여러 장 list), href = 글
 # 그림 = 그 홈 시장의 결론 캐릭터 — 칼럼 결론이 시장마다 갈리면 한국 홈 · 미국 홈 그림이 다르다(글 본문 결론 말풍선과 같은 그림)
 CARDS = [
-    {"q": "테슬라 · 스페이스X 합병, <b>주식시장</b>에서는 무엇이 달라질까?", "href": "mock_future_tesla_spacex_market.html", "img": "column_merger_look.webp"},
-    {"q": "<b>테슬라 · 스페이스X 합병</b>, 테슬라 주주에게 득이 될까?", "href": "mock_future_tesla_spacex.html", "img": "column_merger_gift.webp"},
+    {"q": "테슬라 · 스페이스X <b>합병 무산</b>, 득을 본 쪽은 누구일까?", "href": "mock_future_tesla_spacex_off.html", "img": "column_merger_keep.webp"},   # 3 · 4편(합병 전에 쓴 두 편)은 홈 카드에 싣지 않는다 — published.json home: false
     {"q": "<b>양자 컴퓨터 공포</b>, 비트코인 급락은 계속될까?", "href": "mock_future_quantum.html", "img": "column_quantum_coin.webp", "size": 88},
     {"q": "올 연말 <b>산타 랠리</b>, 정말 올까?", "href": "mock_future_santa.html", "img": "column_santa_hat.webp"},
 ]
