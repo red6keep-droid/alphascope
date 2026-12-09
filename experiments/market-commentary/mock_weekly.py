@@ -5,7 +5,7 @@
 - 숫자 = build_weekly.build(11-28 토요일) — 11-23 ~ 27 주 실제 평일 묶음(공개 주소 또는 --src-dir).
 - 글 = 그 주에 나간 평일 시황 글의 제목 · 첫 문단 사실로 블로그가 손으로 쓴 보기(수집기 글이 아님). 칸은 요청 57절 짜임.
 - 그리기 = 평일 시황과 같은 story_render.render + 주간 구획(요일별 흐름 · 이번 주 일정 · 금요일 밤 미국장)을 덧붙임.
-- 위 = 평일 만화 시황 목업 틀 그대로(제목 줄 `주간 시황` + 몇째 주 · 배너 자리 채우기 그림 · 떠 있는 캐릭터 원 → 쩐의 전쟁 칸). 지수 칸 없음 · 색 글씨 강조 = 검정 굵게. AI 0.
+- 위 = 평일 만화 시황 목업 틀 그대로(제목 줄 = 돌아보기 `주간 시황` · 미리 보기 `주간 미리 보기` + 몇째 주 · 배너 자리 채우기 그림 · 떠 있는 캐릭터 원 → 쩐의 전쟁 칸). 지수 칸 없음 · 색 글씨 강조 = 검정 굵게. AI 0.
 """
 import argparse
 import os
@@ -608,7 +608,8 @@ def main():
         mood_ = SR.mood_of(week_brief(bundles[bn])["close"]["indices"]) or "flat"
         html = page(col, bundles[bn], market, md_, BANNERS[mood_])
         out = os.path.join(OUT, fn)
-        print(dk.write_mock(html, out, "주간 시황") or "index.html 없음")   # 제목 줄 = `주간 시황` + 오른쪽 작은 글씨 몇째 주
+        title = "주간 시황" if col["kind"] == "week-review" else "주간 미리 보기"   # 12-09 사용자 결정: 미리 보기 편 제목 줄
+        print(dk.write_mock(html, out, title) or "index.html 없음")   # 제목 줄 = 편 이름 + 오른쪽 작은 글씨 몇째 주(미리 보기 = 다가오는 주)
         if os.path.exists(out):
             float_wrap(out, SR.mood_of(week_brief(bundles[bn])["close"]["indices"]) or "flat")
 
