@@ -129,6 +129,11 @@
   var VIO = '#6D28D9', UP = '#d93025', DN = '#1a73e8', UPL = '#F2A9A3', DNL = '#9DC2F2', FLAT = '#9CA3AF', GRID = '#ECF0F5', NOTE = '#6B7280', INK = '#111';
   var MA_COL = { 5: '#5BB450', 20: '#E5534B', 60: '#F08C2E', 120: '#9B59D0', 200: '#E879A6' };   // 네이버와 같은 색
   var UNITS = ['D', 'W', 'M', 'Q', 'Y'], UNIT_KO = { D: '일', W: '주', M: '월', Q: '분기', Y: '년' };
+  var MBG_LIFT = 15;   // MACD 배경만 가격 칸 위(TOPS)보다 15 위에서 시작 — 이동평균 범례 줄과 배경 사이 틈 30 → 15, 그래프 자리는 그대로
+  var GRID_BG = 'rgba(30,58,95,0.068)';   // MACD 배경 위 격자 = 반투명 짙은 색 — 빨강 · 파랑 어느 배경에서도 배경보다 조금 짙게 (흰 바탕에선 GRID 와 거의 같음)
+  var MBG_UP = '#FBEBD9', MBG_DN = '#EFF6FF';   // MACD 를 고르면 배경도 — MACD선(12 · 26)이 0 위 = 키움 강세색(#FAE6DE)을 밝게 하고 테마 주황(#F97316) · 노랑(#FFFF00)을 조금 섞은 옅은 살구색, 아래 = 차트 읽기 하락 쪽 바탕(chart_talk TONE · design_kit.CARD_DIR)과 같은 옅은 파랑. 막대(MACD − 시그널)와 따로 바뀐다
+  var PKEY = 'as-chart';   // 전체 화면 지표 설정을 이 브라우저에 저장 — {ma:{5:…}, maOn, boll, lower}
+  function prefLoad() { try { var o = JSON.parse(localStorage.getItem(PKEY) || 'null'); return o && typeof o === 'object' && o.ma ? o : null; } catch (e) { return null; } }
   var VIEW = { D: 60, W: 52, M: 36, Q: 24, Y: 15 }, MIN_SLOT = 7, AXIS_W = 66, FS = 13, TOPS = 22, XH = 22;   // MIN_SLOT = 봉 한 칸 최소 폭(몸통 5) · TOPS = 위 띠(범례 · 축 방식 · 위 날짜 칸)
 
   function qkey(s) { return s.slice(0, 4) + 'Q' + (Math.floor((+s.slice(5, 7) - 1) / 3) + 1); }
@@ -271,8 +276,8 @@
       });
       var bb = pick(btn('볼린저 밴드', false), this.on.boll, INK); bb.onclick = function () { self.on.boll = !self.on.boll; self.topBar(); self.draw(); }; m.appendChild(bb);
       m.appendChild(el('span', 'flex-basis:100%;height:0;'));
-      if (!this.isLand()) [['vol', '거래량'], ['macd', 'MACD'], ['rsi', 'RSI'], ['none', '없음']].forEach(function (x) {   // 가로 폰 = 아래 칸이 없으니 버튼도 없음
-        var b = pick(btn('아래 : ' + x[1], false), self.on.lower === x[0], INK); b.onclick = function () { self.on.lower = x[0]; self.topBar(); self.draw(); }; m.appendChild(b);
+      if (!this.isLand()) [['macd', 'MACD'], ['vol', '거래량'], ['rsi', 'RSI'], ['none', '없음']].forEach(function (x) {   // 가로 폰 = 아래 칸이 없으니 버튼도 없음
+        var b = pick(btn(x[1], false), self.on.lower === x[0], INK); b.onclick = function () { self.on.lower = x[0]; self.topBar(); self.draw(); }; m.appendChild(b);   // MACD = 아래 칸 + 배경, 다른 것을 고르면 배경 없음
       });
     }
   };
@@ -298,10 +303,14 @@
       this.ov.appendChild(head);
       this.ov.appendChild(this.root); this.minH = this.root.style.minHeight; this.root.style.minHeight = '0';   // 카드의 min-height 300 이 가로 화면에서 스크롤을 만들던 것
       document.body.appendChild(this.ov); document.documentElement.style.overflow = 'hidden';
+      this.small = { on: JSON.parse(JSON.stringify(this.on)), maOn: this.maOn };   // 닫을 때 작은 화면 설정으로 되돌림
+      var pf = prefLoad();   // 저장해 둔 전체 화면 설정이 있으면 그대로, 없으면 아래 칸 = MACD(배경 같이)
+      if (!pf) this.on.lower = 'macd';
+      if (pf) { [5, 20, 60, 120, 200].forEach(function (n) { self.on.ma[n] = !!pf.ma[n]; }); this.maOn = pf.maOn !== false; this.on.boll = !!pf.boll; this.on.lower = ['vol', 'macd', 'rsi', 'none'].indexOf(pf.lower) >= 0 ? pf.lower : 'vol'; }
       this.full = true; this.on.ma[200] = this.on.ma[200] || false; this.n = Math.min(this.unit === 'D' ? 120 : VIEW[this.unit] * 2, this.bars.length);
     } else {
       this.ph.parentNode.insertBefore(this.root, this.ph); this.root.style.minHeight = this.minH || ''; this.ph.remove(); this.ov.remove(); document.documentElement.style.overflow = '';
-      this.full = false; this.menu = false; this.on.boll = false; this.on.ma[200] = false; this.on.lower = 'vol';   // 닫으면 지표 = 기본 this.n = Math.min(VIEW[this.unit], this.bars.length); this.end = this.bars.length;
+      this.full = false; this.menu = false; if (this.small) { this.on = this.small.on; this.maOn = this.small.maOn; } this.on.boll = false; this.on.ma[200] = false; this.on.lower = 'vol';   // 닫으면 지표 = 기본 this.n = Math.min(VIEW[this.unit], this.bars.length); this.end = this.bars.length;
     }
     this.cross = null; this.topBar(); this.draw();
   };
@@ -415,6 +424,21 @@
     var tlo = T(lo), thi = T(hi), y0p = TOPS + (this.full ? 28 : 22), y1p = TOPS + priceH - 32;   // 아래 = 최저 글자 밑 여백 10 더 · 전체 화면 위 = 최고 글자를 검은 날짜 칸 아래로
     var Y = function (v) { return Math.round(y0p + (thi - T(v)) / ((thi - tlo) || 1) * (y1p - y0p)) + 0.5; };
     var vOf = function (y) { return iT(thi - (y - y0p) / (y1p - y0p) * (thi - tlo)); };
+    if (this.full) {   // 지표 설정 저장 — 바뀐 때만 씀
+      var ps = JSON.stringify({ ma: this.on.ma, maOn: this.maOn, boll: this.on.boll, lower: this.on.lower });
+      if (ps !== this._ps) { this._ps = ps; try { localStorage.setItem(PKEY, ps); } catch (e) {} }
+    }
+    if (this.full && this.on.lower === 'macd') for (var ib = s; ib < this.end; ib++) {   // MACD 배경 — 봉 한 칸 폭 세로 띠, 가격 칸 위부터 아래 칸 끝까지
+      var mv = this.mc.line[ib]; if (mv === null) continue;
+      var bx0 = Math.round((ib - s) * slot), bx1 = Math.round((ib - s + 1) * slot);
+      g.fillStyle = mv >= 0 ? MBG_UP : MBG_DN; g.fillRect(bx0, TOPS - MBG_LIFT, bx1 - bx0, H - XH - TOPS + MBG_LIFT);
+    }
+    // 전체 화면 왼쪽 여백(바깥 틀 안쪽 여백)까지 맨 왼쪽 봉의 MACD 배경을 이어 화면 끝까지 채운다 — 그림 좌표는 그대로
+    if (!this.edgeL) { this.edgeL = el('div', 'position:absolute;pointer-events:none;'); this.wrap.appendChild(this.edgeL); }
+    var mv0 = this.full && this.on.lower === 'macd' ? this.mc.line[s] : null, padL = Math.round(this.wrap.getBoundingClientRect().left);
+    if (mv0 === null || mv0 === undefined || padL <= 0) this.edgeL.style.display = 'none';
+    else { var es = this.edgeL.style; es.display = ''; es.left = -padL + 'px'; es.width = padL + 'px'; es.top = (TOPS - MBG_LIFT) + 'px'; es.height = (H - XH - TOPS + MBG_LIFT) + 'px'; es.background = mv0 >= 0 ? MBG_UP : MBG_DN; }
+    var gridC = this.full && this.on.lower === 'macd' ? GRID_BG : GRID;   // 격자 색 — 배경이 깔리면 반투명
     // 날짜 축 칸 — 달이 바뀌는 첫 봉 `N월`(1월은 `YYYY년`) 굵게, 사이엔 주의 첫 봉 `MM/DD` (일봉) — 세로 격자도 이 자리
     var labs = [], placed = [], add = function (j, txt, bold, minGap) {
       var x = X(s + j); if (placed.some(function (p) { return Math.abs(p - x) < minGap; })) return; placed.push(x); labs.push([x, txt, bold]);
@@ -433,14 +457,15 @@
       if ((c - a) / 864e5 > 1 && c.getUTCDay() <= 2) add(j, b[0].slice(5).replace('-', '.'), false, 62);
     });
     if (this.unit === 'M') B.forEach(function (b, j) { if (/-(04|07|10)$/.test(b[0].slice(0, 7))) add(j, +b[0].slice(5, 7) + '월', false, 46); });
-    labs.forEach(function (l) { g.strokeStyle = GRID; g.lineWidth = 1; g.beginPath(); g.moveTo(Math.round(l[0]) + 0.5, TOPS); g.lineTo(Math.round(l[0]) + 0.5, H - XH); g.stroke(); });
+    var gTop = gridC === GRID_BG ? TOPS - MBG_LIFT : TOPS;   // 세로 격자 = MACD 배경이 깔리면 배경 위 끝부터
+    labs.forEach(function (l) { g.strokeStyle = gridC; g.lineWidth = 1; g.beginPath(); g.moveTo(Math.round(l[0]) + 0.5, gTop); g.lineTo(Math.round(l[0]) + 0.5, H - XH); g.stroke(); });
     // 가로 격자 · 오른쪽 눈금
     g.font = KFS + 'px ' + font; g.textBaseline = 'middle';
     var tagB = this.bars[this.end - 1], tagY = tagB ? Y(tagB[4]) : -99;
     var tk = ticks(lo, hi, this.full ? 6 : 5);
     tk.forEach(function (t) {
       var y = Y(t); if (y < TOPS || y > TOPS + priceH) return;
-      g.strokeStyle = GRID; g.lineWidth = 1; g.beginPath(); g.moveTo(0, y); g.lineTo(pw, y); g.stroke();
+      g.strokeStyle = gridC; g.lineWidth = 1; g.beginPath(); g.moveTo(0, y); g.lineTo(pw, y); g.stroke();
       if (Math.abs(y - tagY) < 14) return;
       g.fillStyle = NOTE; g.textAlign = 'left'; g.fillText(fmt(t, self.dec), pw + TX, y);
     });
@@ -502,7 +527,7 @@
     // 거래량 칸 — 범례(`거래량 987,136` + 닫기) · 막대 · 오른쪽 눈금(250k · 1.5m)
     var top2 = TOPS + priceH + gap;
     if (lowerH) {
-      g.strokeStyle = '#E2E8F0'; g.beginPath(); g.moveTo(0, TOPS + priceH + 0.5); g.lineTo(W, TOPS + priceH + 0.5); g.stroke();
+      g.strokeStyle = '#CCD1D9'; g.beginPath(); g.moveTo(0, TOPS + priceH + 0.5); g.lineTo(W, TOPS + priceH + 0.5); g.stroke();
       g.font = FS + 'px ' + font;
       if (this.on.lower === 'vol') {
         var vm = Math.max.apply(null, B.map(function (b) { return b[5]; })) || 1, vt = ticks(0, vm, 3).filter(function (v) { return v > 0; });

@@ -36,6 +36,7 @@ JOBS = [
     ("Newfact 칼럼 · 목록 페이지", ["experiments/future-diary/render_column_list.py"]),
     ("미국 종목 · 목록", ["experiments/stock-radar/main.py", "--cached"]),
     ("한국 종목 · 목록", ["experiments/kr-stocks/main_kr.py", "--cached"]),
+    ("종목 차트 전체 화면 MACD 배경", ["experiments/chart-settings/mock_chart_settings.py"]),   # 바탕 = 바로 위 한국 종목 · 목록이 만든 NAVER(035420) 페이지
     ("ETF · 미국", ["experiments/stock-etf/etf_pages.py", "--market", "us"]),   # 발행 코드 그대로(mock_etf.py 는 옛 A안 시안 4개 — 같은 파일 이름을 덮어써서 쓰지 않는다)
     ("ETF · 한국", ["experiments/stock-etf/etf_pages.py", "--market", "kr"]),   # ETF 만 야후 시세 · 운용사 구성을 읽는다(읽기만 · 쓰기 · AI 0)
     ("간단 종목", ["-c", QUICK_INLINE]),   # 카드 조각은 collect_quick(인터넷)이 만든다 — 여기선 받아 둔 조각(output/quick-data)으로 겉 페이지만 다시 감싼다
