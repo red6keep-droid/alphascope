@@ -1,153 +1,169 @@
 {
-  "updated_at": "2026-12-09 12:46:46 UTC",
+  "updated_at": "2026-12-09 21:46:58 UTC",
   "items": [
     {
-      "title": "French biotech Inventiva stock falls 86% after liver disease trial setback",
+      "title": "Nvidia files delayed 10-Q report after missing last week’s deadline",
       "source": "CNBC",
-      "link": "https://www.cnbc.com/2026/12/09/inventiva-stock-mash-trial-biotech.html",
-      "published": "2026-12-09 12:44:52",
-      "title_ko": "프랑스 바이오기업 인벤티바, 간질환 임상 시험 차질 후 주가 86% 폭락",
-      "summary_ko": "인벤티바 간질환 치료제 라니피라노르 임상 3상 결과 발표 4분기 이후로 연기",
+      "link": "https://www.cnbc.com/2026/12/09/nvidia-files-delayed-10-q-after-jensen-huang-return.html",
+      "published": "2026-12-09 21:42:59",
+      "title_ko": "엔비디아, 지난주 마감일 놓친 후 지연된 10-Q 보고서 제출",
+      "summary_ko": "엔비디아 재무팀, 마감일 준수 위해 야간 작업 수행",
       "lines": [
-        "인벤티바 간질환 치료제 임상 3상 결과 발표 연기 (예상)",
-        "인벤티바 파리 증시 주가 86% 폭락 기록"
+        "엔비디아 증권거래위원회 지연 보고서 제출",
+        "엔비디아 주가 11월 25% 하락 기록"
       ]
     },
     {
-      "title": "Jamie Dimon, David Solomon to attend White House AI security meeting",
-      "title_ko": "제이미 다이먼, 데이비드 솔로몬 백악관 AI 보안 회의 참석 예정",
-      "summary_ko": "고액 자산가 가구가 AI 기반 사이버 공격의 표적이 되고 있으며, 상당수가 기본 보호조치 부족",
+      "title": "OpenAI announces ChatGPT interventions to limit potentially harmful situations",
       "source": "CNBC",
-      "link": "https://www.cnbc.com/2026/12/09/white-house-ai-security-meeting.html",
-      "published": "2026-12-09 12:26:13",
+      "link": "https://www.cnbc.com/2026/12/09/openai-chatgpt-violence-safeguards.html",
+      "published": "2026-12-09 21:40:03",
+      "title_ko": "오픈AI, 잠재적 유해 상황 제한하는 챗GPT 개입 발표",
+      "summary_ko": "오픈AI, 학대 및 폭력 식별·차단 기술 개발 기업 문샷과 공동 개발",
+      "lines": [
+        "오픈에이아이 챗지피티 유해 상호작용 차단 개입 발표",
+        "오픈에이아이 문샷과 공동 기술 개발 진행"
+      ]
+    },
+    {
+      "title": "The closely watched CPI inflation report will be released Thursday. Here's what to expect",
+      "source": "CNBC",
+      "link": "https://www.cnbc.com/2026/12/09/cpi-inflation-november-2026.html",
+      "published": "2026-12-09 21:38:45",
+      "title_ko": "목요일 이목이 집중된 CPI 인플레이션 보고서 발표 예정, 예상치는",
+      "summary_ko": "월간 소비자물가지수 헤드라인 하락률 0.1% 예상",
+      "lines": [
+        "소비자물가지수 헤드라인 0.1% 하락 전망",
+        "근원 소비자물가지수 0.3% 상승 예상"
+      ]
+    },
+    {
+      "title": "Broadcom beats on earnings and issues strong guidance as AI chip sales soar 245%",
+      "source": "CNBC",
+      "link": "https://www.cnbc.com/2026/12/09/broadcom-avgo-q4-2026-earnings-report.html",
+      "published": "2026-12-09 21:38:39",
+      "title_ko": "브로드컴, 실적 호조 및 AI 칩 매출 245% 급증에 따른 강력한 가이드라인 제시",
+      "summary_ko": "AI 인프라 구축 우려로 인한 장기 매도세 지속 속에서 실적 발표",
+      "lines": [
+        "브로드컴 4분기 순이익 157억 달러 기록",
+        "브로드컴 1분기 매출 전망치 387억 달러 제시",
+        "브로드컴 200억 달러 자사주 매입 승인"
+      ]
+    },
+    {
+      "title": "House passes bill to ban Chinese vehicles in the U.S. through at least 2042",
+      "title_ko": "하원, 최소 2042년까지 미국 내 중국산 차량 금지 법안 통과",
+      "summary_ko": "셧다운 가능성 며칠 앞두고 국방예산안에 AI 칩 수출 통제 포함",
+      "source": "CNBC",
+      "link": "https://www.cnbc.com/2026/12/09/connected-vehicle-security-act-china-cars.html",
+      "published": "2026-12-09 21:32:30",
+      "tag": "규제 · 산업정책",
+      "bundle": 2,
+      "lines": [
+        "하원, 최소 2042년까지 미국 내 중국산 차량 금지 법안 통과",
+        "셧다운 가능성 며칠 앞두고 국방예산안에 AI 칩 수출 통제 포함"
+      ]
+    },
+    {
+      "title": "Canadian car trips to U.S. in 2026 remain far below pre-Trump period, Democrats say",
+      "title_ko": "2026년 캐나다인의 미국 자동차 여행, 트럼프 이전 시기보다 여전히 크게 밑돌아",
+      "summary_ko": "더블라인 건들락, 연준의 추가 금리 인상 전망 속 '신용 악화 전형적 신호' 경고",
+      "source": "CNBC",
+      "link": "https://www.cnbc.com/2026/12/09/trump-tariffs-canada-tourism-congress.html",
+      "published": "2026-12-09 21:17:47",
       "tag": "그 밖",
-      "bundle": 4,
+      "bundle": 3,
       "lines": [
-        "제이미 다이먼, 데이비드 솔로몬 백악관 AI 보안 회의 참석 예정",
-        "고액 자산가 가구가 AI 기반 사이버 공격의 표적이 되고 있으며, 상당수가 기본 보호조치 부족",
-        "옵션 트레이더들, 이 엔비디아 연관 거대 기업의 역사적인 실적 변동 예상",
-        "갈락토스혈증 환아들, FDA 승인에 못 미친 잠재적 치료제로 효과 보았으나 이제 접근 불가"
+        "2026년 캐나다인의 미국 자동차 여행, 트럼프 이전 시기보다 여전히 크게 밑돌아",
+        "더블라인 건들락, 연준의 추가 금리 인상 전망 속 '신용 악화 전형적 신호' 경고",
+        "루비오, 베네수엘라 야권에 미국의 석유 거래 취소 경고"
       ]
     },
     {
-      "title": "The AI industry’s era of ‘tremendous self-policing’ is over",
+      "title": "How Lowe's plans to gain more market share in a slow housing market",
       "source": "CNBC",
-      "link": "https://www.cnbc.com/2026/12/09/the-ai-industrys-era-of-tremendous-self-policing-is-over.html",
-      "published": "2026-12-09 12:00:02",
-      "title_ko": "AI 산업의 '엄청난 자율 규제' 시대는 끝났다",
-      "summary_ko": "참석자들을 둘러싼 규제 전망이 급격히 강화됨",
+      "link": "https://www.cnbc.com/2026/12/09/lowes-market-share-home-improvement.html",
+      "published": "2026-12-09 20:48:20",
+      "title_ko": "로우스, 침체된 주택 시장에서 시장 점유율 확대 계획",
+      "summary_ko": "침체된 주택 시장과 무관하게 성장을 목표로 한다고 발표",
       "lines": [
-        "트럼프 대통령 AI 리더들과의 점심 이후 10주 사이 규제 전망 급격히 강화",
-        "AI 사이버 보안 우려 및 대규모 장애 발생으로 정부 개입 요구 급증"
+        "로우스의 주택시장 침체 속 점유율 확대 전략 발표",
+        "전문가 쇼퍼 매출 성장과 풀필먼트 확대를 포함한 5가지 전략"
       ]
     },
     {
-      "title": "Weekly mortgage demand stalls ahead of Fed interest rate decision",
+      "title": "Options Action live trading: Fed, Nvidia 10-Q, Broadcom earnings",
       "source": "CNBC",
-      "link": "https://www.cnbc.com/2026/12/09/weekly-mortgage-demand-stalls-ahead-of-fed-interest-rate-decision.html",
-      "published": "2026-12-09 12:00:02",
-      "title_ko": "연준 금리 결정을 앞두고 주간 모기지 수요 정체",
-      "summary_ko": "재융자 수요는 전주 대비 증가했으나 여전히 역사적 저점 수준 유지",
+      "link": "https://www.cnbc.com/2026/12/09/options-action-live-trading-fed-nvidia-10-q-broadcom-earnings.html",
+      "published": "2026-12-09 20:29:48",
+      "title_ko": "옵션스 액션 라이브 거래: 연준, 엔비디아 10-Q, 브로드컴 실적",
+      "summary_ko": "S&P 500, 어도비, 엔비디아 및 기타 기술주 거래 다뤄",
       "lines": [
-        "지난주 총 모기지 신청량, 전주 대비 0.8% 감소",
-        "30년 고정 모기지 평균 금리, 7.28%에서 7.35%로 상승",
-        "주택 대출 재융자 신청량, 주간 8% 증가했으나 전년 동기 대비 58% 감소"
+        "엔비디아 10-Q 보고서 발표",
+        "브로드컴 실적 발표 예정"
       ]
     },
     {
-      "title": "Turbulence returns to French bond markets amid political uncertainty and crunch budget debate",
+      "title": "Federal hemp ban puts THC drinks, brewers and farmers in limbo",
       "source": "CNBC",
-      "link": "https://www.cnbc.com/2026/12/09/france-bonds-lisnard-election-budget.html",
-      "published": "2026-12-09 11:39:59",
-      "title_ko": "정치적 불확실성과 예산안 공방 속 프랑스 채권 시장에 혼란 재발",
-      "summary_ko": "다비드 리스나르의 선거 여론조사 상승 및 예산안 갈등 고조",
+      "link": "https://www.cnbc.com/2026/12/09/federal-hemp-ban-threatens-thc-drinks-gummies-and-farmers.html",
+      "published": "2026-12-09 20:15:16",
+      "title_ko": "연방 헴프 금지 조치로 THC 음료, 양조업자 및 농가 불확실성 직면",
+      "summary_ko": "빠르게 성장해 온 산업에 광범위한 파급효과 예상",
       "lines": [
-        "프랑스 10년물 국채 금리 이번 주 7bp 하락",
-        "프랑스 10년물 국채 금리 4.5% 아래로 하락"
+        "금요일 연방 규제 시행으로 햄프 기반 THC 제품 제한",
+        "2018년 농업 법안 허점으로 햄프 파생 상품 판매 허용"
       ]
     },
     {
-      "title": "Spotify to cut 5% of its workforce, sees more reductions in 2027",
+      "title": "연준 금리 0.25%포인트 인상",
+      "title_ko": "연준 금리 0.25%포인트 인상",
+      "summary_ko": "연준은 만장일치로 연방기금금리를 0.25%포인트 인상하여 4~4.25%로 조정함",
       "source": "CNBC",
-      "link": "https://www.cnbc.com/2026/12/09/spotify-layoff-workforce-job-cuts.html",
-      "published": "2026-12-09 11:06:49",
-      "title_ko": "스포티파이, 인력 5% 감축 및 2027년 추가 감원 시사",
-      "summary_ko": "조직 개편의 일환으로 내년 추가 감원 가능성 시사",
-      "lines": [
-        "스포티파이 전체 인력 5% 감축 계획 발표",
-        "스포티파이 감축으로 약 400명 영향",
-        "스포티파이 2027년 추가 감축 제안"
-      ]
-    },
-    {
-      "title": "Auto giant Stellantis shares hit lowest level since 2021 merger as investors question its comeback",
-      "source": "CNBC",
-      "link": "https://www.cnbc.com/2026/12/09/stellantis-shares-turnaround-plan.html",
-      "published": "2026-12-09 10:48:36",
-      "title_ko": "스텔란티스 주가, 투자자들의 부활 회의론 속 2021년 합병 이후 최저치 기록",
-      "summary_ko": "무디스, 지속되는 현금 소모로 인한 재무구조 압박 경고",
-      "lines": [
-        "스텔란티스 신용등급 전망 부정적으로 하향",
-        "스텔란티스 주가 2021년 합병 이후 최저치 기록"
-      ]
-    },
-    {
-      "title": "Volkswagen offers ‘sprint’ bonus of around $54,000 to speed up voluntary job cuts",
-      "source": "CNBC",
-      "link": "https://www.cnbc.com/2026/12/09/volkswagen-vw-autos-bonus-job-cuts.html",
-      "published": "2026-12-09 10:27:38",
-      "title_ko": "폭스바겐, 자발적 감원 가속화를 위해 약 5만 4,000달러의 '스프린트' 보너스 제시",
-      "summary_ko": "독일 내 비용 절감 및 중국 자동차 제조업체와의 경쟁 대응 차원",
-      "lines": [
-        "폭스바겐 자발적 인력 감축 가속 위한 스프린트 보너스 도입",
-        "폭스바겐 2월 말 이전 퇴직 합의 직원에게 5만 유로 지급"
-      ]
-    },
-    {
-      "title": "FOMC 경계감과 증시 영향",
-      "title_ko": "FOMC 경계감과 증시 영향",
-      "summary_ko": "내일 FOMC를 앞두고 시장의 경계감이 커진 가운데 개인 투자자들의 매수세가 유입되며 코스피가 5200선을 방어",
-      "source": "SBS Biz 증시인사이트",
-      "link": "https://www.youtube.com/watch?v=Q3pHbM5AYrA",
-      "published": "2026-12-09 09:00:02",
-      "kind": "media",
-      "tag": "금리 · 연준",
-      "direction": "neutral",
-      "n_channels": 3,
-      "lines": [
-        "개인 투자자들 코스피와 코스닥 시장에서 각각 3441억 원, 642억 원 순매수 기록",
-        "코스피 5200선 방어",
-        "이지스탁 대표 발언 : 고용 지표 부진으로 초매파적 발언 나오기 어려울 것으로 봄",
-        "초화 파트너스 대표 발언 : 매파적 결과가 나오더라도 시장이 급락하기보다 빠르게 자정 작용을 강화할 것으로 예상"
-      ]
-    },
-    {
-      "title": "Hackers can now strike in under three hours as AI speeds up attacks, FBI warns",
-      "source": "CNBC",
-      "link": "https://www.cnbc.com/2026/12/09/fbi-ai-cyberattacks-machine-speed.html",
-      "published": "2026-12-09 08:47:51",
-      "title_ko": "AI가 공격 속도를 높이면서 해커들이 이제 3시간 안에 타격을 줄 수 있다고 FBI가 경고",
-      "summary_ko": "기계 속도에 맞춰 방어하는 것의 중요성 강조",
-      "lines": [
-        "인공지능 활용한 해커 사이버 공격 속도 단축",
-        "사이버 침해 공격 시간 3시간 미만으로 단축"
-      ]
-    },
-    {
-      "title": "연준 12월 금리 인하 기대",
-      "title_ko": "연준 12월 금리 인하 기대",
-      "summary_ko": "미국 기준 금리 결정과 점도표 변화가 국내 증시 변동성에 큰 영향을 줄 것으로 보입니",
-      "source": "매경TV 뉴스",
-      "link": "https://www.youtube.com/watch?v=a68tStaWjCE",
-      "published": "2026-12-09 08:09:25",
+      "link": "https://www.youtube.com/watch?v=41vs3gsT7hQ",
+      "published": "2026-12-09 20:08:02",
       "kind": "media",
       "tag": "금리 · 연준",
       "direction": "negative",
-      "n_channels": 5,
+      "n_channels": 7,
       "lines": [
-        "시장 0.25% 포인트 인상 확률 95.2% 반영",
-        "미국 10월 근원 개인 소비 지출 물가 3.3% 기록",
-        "매경TV 뉴스 진행자 발언 : 내년 금리 인상 횟수 전망에 따라 시장 충격 여부 결정될 것으로 봄"
+        "인상된 연방기금금리 4에서 4.25% 기록",
+        "연방준비제도 케빈 워시 발언 : 이번 정책 행동은 인플레이션을 위원회의 2% 목표로 적시에 되돌리는 데 도움 될 것으로 봄"
+      ]
+    },
+    {
+      "title": "대중국 반도체 수출 통제",
+      "title_ko": "대중국 반도체 수출 통제",
+      "summary_ko": "미국 무역대표부는 중국에 대한 반도체 수출 통제가 오랜 기간 지속되어 왔으며 핵심 첨단 품목을 중심으로 유지되고 있다고 밝힘",
+      "source": "CNBC",
+      "link": "https://www.youtube.com/watch?v=UyVIB0nSGXY",
+      "published": "2026-12-09 19:41:35",
+      "kind": "media",
+      "tag": "규제 · 산업정책",
+      "direction": "negative",
+      "n_channels": 3,
+      "lines": [
+        "미국은 오랫동안 중국과 여러 국가에 다양한 AI 칩 수출 통제를 시행 중",
+        "미국 무역대표부 제임슨 그리어 발언 : 수출 통제 정책은 기술 가용성에 따라 결정되며 블랙웰 등 핵심 칩에 제한이 유지됨",
+        "미국 무역대표부 제임슨 그리어 발언 : 미국이 수출하지 않으면 중국은 화웨이 등의 저급 칩을 구매하게 됨"
+      ]
+    },
+    {
+      "title": "AI 인프라 및 데이터 센터 구축",
+      "title_ko": "AI 인프라 및 데이터 센터 구축",
+      "summary_ko": "AI 인프라 구축과 데이터 센터 투자는 일시적 장애물이 있어도 장기적으로 계속 진행될 것임",
+      "source": "CNBC",
+      "link": "https://www.youtube.com/watch?v=qZYlrqgtADk",
+      "published": "2026-12-09 19:38:54",
+      "kind": "media",
+      "tag": "AI 투자 · 반도체 수요",
+      "direction": "positive",
+      "n_channels": 3,
+      "lines": [
+        "블랙스톤 포트폴리오 기업들의 모델 지출 10월 전년 동기 대비 14배 증가",
+        "블랙스톤 존 그레이 발언 : AI는 변혁적 기술이며 아직 도입 초기 단계로 봄",
+        "블랙스톤 존 그레이 발언 : 엔비디아 관련 이슈가 일부 지연을 초래할 수 있으나 칩 금융 등 핵심 인프라 투자는 계속될 것으로",
+        "블랙스톤 존 그레이 발언 : 데이터 센터 구축이 더 오래 걸리더라도 자본력이 탄탄한 우량 기업들에게는 더 많은 기회가 될"
       ]
     }
   ]
