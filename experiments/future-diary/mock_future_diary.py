@@ -318,6 +318,34 @@ def solo_verdict(md):
     return "\n".join(out), slots
 
 
+NOTICE_LIVE = False   # 발행용 본문에도 알림 줄을 넣는다 — 자리(제목 아래 · 글 끝)를 정한 뒤 켠다
+NOTICE_AT = "top"     # 발행용 자리: top = 제목 아래 · end = 글 끝(연재 카드 앞)
+
+
+def take_notice(md):
+    """초안의 `[알림] 문장` 한 줄을 본문에서 떼어 낸다 → (md, 문장). 발행 뒤 글의 전제가 바뀐 사실을 알리는 줄 — 본문 · 결론은 그대로 둔다."""
+    m = re.search(r"^\[알림\] (.+)\n+", md, flags=re.M)
+    return (md[:m.start()] + md[m.end():], m.group(1).strip()) if m else (md, "")
+
+
+def notice_card(text, name, top=True):
+    """회색 면 카드(외곽선 없음 · 모서리 10 · 15 / 24). 종목 이름 링크는 본문과 같은 규칙."""
+    card = (f'<div data-col-notice="1" style="margin:{"4px" if top else "36px"} {dk.ALIGN_PX}px 28px;padding:14px 16px;border-radius:10px;background:#F8FAFC;'
+            f'font-size:15px;line-height:24px;color:#374151;">{RC.inline(text, {})}</div>')
+    return soft_links(dk.link_names(card, LINKS.get(name, {})))
+
+
+def put_end(body, block):
+    """글 끝 = 연재 카드(다음 편 · 이전 편) 앞, 없으면 `자료 및 한계` 앞."""
+    i = max(body.find(">다음 편</span>"), body.find(">이전 편</span>"))
+    at = body.rfind("<a ", 0, i) if i > 0 else body.find('<div data-course-note="1"')
+    return body[:at] + block + body[at:] if at > 0 else body + block
+
+
+MOCK_TAG = ('<div style="margin:12px {px}px 6px;padding:4px 10px;border-radius:8px;background:#FEF3C7;color:#92400E;font-size:13px;line-height:19px;font-weight:700;'
+            'display:inline-block;">{t}</div>')
+
+
 # 종목 이름 링크(doc/기획/종목-이름-링크.md) — 그 글에 실제로 나온 종목만. 종목 페이지가 없는 회사는 link_names 가 건너뛴다
 LINKS = {
     "산타-랠리-2026-초안.md": {"005930": ["삼성전자"], "000660": ["SK하이닉스"], "MU": ["마이크론"]},
@@ -382,6 +410,7 @@ def main():
     for f in files:
         RC.CUR_FILE = os.path.basename(f)
         md, nxt, prv, nart, part = series_links(os.path.basename(f), open(f, encoding="utf-8").read())
+        md, notice = take_notice(md)
         md, slots = solo_verdict(md)
         title, body = RC.render(md, {}, nxt, prev_href=prv, next_art=nart, prev_art=part)
         # 칼럼은 소제목 앞 아이콘을 쓰지 않는다 — 렌더러가 아이콘 없는 소제목에 붙이는 기본 아이콘(📖)을 뺀다
@@ -392,7 +421,16 @@ def main():
         body = re.sub(r'<div aria-hidden="true" style="grid-column:2;grid-row:1 / 5;[^"]*">VS</div>', "", body)   # 가운데 VS 빼기 (2026-12-05)   # 본문 채점 카드 없음 — 판정은 기록에만 (2026-12-05)
         name = os.path.basename(f)
         # 머리 줄 = 로고 | 칼럼(테마가 data-head-logo 를 보고 그린다, 옛 테마에선 글자 `칼럼`)
-        body = '<span data-head-label="칼럼" data-head-logo="칼럼" hidden></span>' + title_with_art(title, name) + body
+        top = end = ""
+        if notice and not PUBLISH:   # 목업 = 두 자리를 이름표와 함께 나란히
+            tag = lambda t: MOCK_TAG.format(px=dk.ALIGN_PX, t=t)   # noqa: E731
+            top = tag("A안 (추천) — 제목 아래") + notice_card(notice, name)
+            end = tag("B안 — 글 끝") + notice_card(notice, name, top=False).replace("margin:36px", "margin:0")
+        elif notice and NOTICE_LIVE:
+            top, end = (notice_card(notice, name), "") if NOTICE_AT == "top" else ("", notice_card(notice, name, top=False))
+        if end:
+            body = put_end(body, end)
+        body = '<span data-head-label="칼럼" data-head-logo="칼럼" hidden></span>' + title_with_art(title, name) + top + body
         if not PUBLISH:
             body = LOGO_TPL + body   # 목업엔 머리 줄 로고가 없어 본문 template 로
         if name in VARIANT and not PUBLISH:
