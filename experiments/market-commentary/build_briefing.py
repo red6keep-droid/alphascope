@@ -177,7 +177,9 @@ def _kr_news(day_kst, facts_doc):
             at = datetime.datetime.fromisoformat(e["at"].replace("Z", "+00:00")).astimezone(KST).isoformat(timespec="minutes")
         except ValueError:
             at = e["at"]
-        rows.append({"title": e.get("event"), "lines": lines, "source": f"보도 {e.get('sourceCount')}곳", "published": at})
+        # sources(보도한 곳 수) · cat(분야 코드) · direction(up · down · neutral) = 받는 쪽이 사건 무게를 셈하는 칸(공용 저장소 사건 값 그대로)
+        rows.append({"title": e.get("event"), "lines": lines, "source": f"보도 {e.get('sourceCount')}곳", "published": at,
+                     "sources": e.get("sourceCount"), "cat": e.get("cat"), "direction": e.get("direction")})
     return rows
 
 
