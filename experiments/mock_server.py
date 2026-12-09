@@ -124,7 +124,6 @@ ARCHIVE_SEED = [
 # 11-26 대조: 업계상황 탭 · Newfact 뉴스(글 · 홈 카드 · 사실) · 종목 새 카드 넷 · 회사 소개 안내 줄 · 늦은 날 상자 · 푸터 링크 = 블로그에 있음 → 발행 예정에서 뺌.
 PLAN = [   # (기능 이름, 남은 일 — 한 줄, 파일 패턴 "폴더/파일")
     ("한국 사실 날짜별 페이지 (검색에 나가는 독립 페이지 — 맨 위 `오늘 같은 종류 사건이 여럿` · `앞으로 날짜가 정해진 일`, 아래 그날 2곳 이상 보도 사건 · 사실 줄)", "맨 위 두 구획 확인 → 주소 · 제목 틀 · 발행 방식 · 한도 표 → 사건 누적 페이지(수집기 thread 뒤) (기획 = 비공개 한국-사실-페이지-기획.md 0절)", ["news-posts/mock_kr_facts_day.html"]),
-    ("Newfact 칼럼 — 5편 테슬라 · 스페이스X 합병 무산, 득을 본 쪽은 누구일까? (글 화면 · 초안 1판)", "초안 확인 · 손질 → 결론 그림 → 발행 전 원문 확인 · 값 다시 뽑기 → 발행 (기획 = 비공개 미래-일기-기획.md 0절)", ["future-diary/mock_future_tesla_spacex_off.html"]),
     ("업종별 그래프 비교 (종목 페이지 업종 탭 하위 탭 `히트맵 보기` · `업종별 그래프 비교`, 미국 · 1년 · 일 단위 / 주 단위, 선 셋 = 실제 시세에서 뽑음)", "목업 확인 → 데일리 리포트 prices.json 재사용 코드 · 목록 파일 옆 sector_compare.json → 기록 대장 한 줄 (기획 = 비공개 업종-그래프-비교-기획.md 0절)", ["stock-lists/mock_sector_compare.html"]),
     ("이 종목을 말한다 — 엔비디아 2026년 11월 (종목 심층 리포트 1편, 글 화면)", "초안 확인(길이 · 지난 비슷한 자리 표 · 제목 · 그래프 · 한 곳 보도 목록) → 틀 확정 → 숫자를 build.py 로 → 발행 + 기록 대장 한 줄 (기획 = 비공개 종목-심층-리포트-기획.md 0절)", ["stock-monthly/mock_monthly_*"]),
     ("주간 시황 (주말 편 — 한국 돌아보기 · 한국 미리 보기 · 미국 돌아보기 · 미국 미리 보기)", "수집기 새 짜임 요청 → 시험 글 네 편 확인 → 발행기 · 예약 (기획 = 비공개 주간-시황-기획.md 0절)", ["market-commentary/mock_weekly_*"], "확정"),
@@ -150,7 +149,7 @@ PLAN_NOMOCK = [   # 목업 파일이 이 PC 에 없는 발행 예정 기능 — 
 LIVE = [
     ("운영 현황 AI 탭 `Gemini 혼잡` (오늘 503 비율 vs 지난 13일 · 시간대별 비율 · 혼잡한 날 · 혼잡으로 늦거나 빠진 시황 · 수집기 집계) — 12-09 확정", ["ops-dashboard/mock_ai_busy.html"]),
     ("홈 카드 날짜 — 한 화면 한 날짜 (아침 · 오후 · 휴장, 상황 8개 지금 ↔ 바뀐 뒤) — 12-09 확정", ["home-split/mock_card_dates.html"]),
-    ("Newfact 칼럼 (글 화면 = 4편 시장의 계산 · 홈 Newfact 칼럼 카드 · 목록 페이지 /p/columns.html) — 12-06 1 ~ 4편 발행 · 목록 게시", ["future-diary/mock_future_tesla_spacex_market.html", "future-diary/mock_future_home_*", "future-diary/mock_column_list.html"]),   # 기획 = 비공개 미래-일기-기획.md 0절 · 새 편 시안은 같은 폴더 mock_future_* 로 생김
+    ("Newfact 칼럼 (글 화면 = 5편 합병 무산 · 홈 Newfact 칼럼 카드 · 목록 페이지 /p/columns.html) — 12-09 5편 발행 · 3 · 4편 제목 아래 알림 줄", ["future-diary/mock_future_tesla_spacex_off.html", "future-diary/mock_future_home_*", "future-diary/mock_column_list.html"]),   # 기획 = 비공개 미래-일기-기획.md 0절 · 새 편 시안은 같은 폴더 mock_future_* 로 생김
     ("글 목록 화면 (지난 기록 페이지 — 미국 · 한국 증시 리포트 · 증시 시황 · Newfact 뉴스 · 인물 발언) — 11-29 확정", ["list-pages/mock_list_*"]),
     ("Newfact 캐릭터 소개 (캐릭터 10명 · 히어로 그림) — 11-27 확정", ["comments/mock_comments_characters.html"]),   # 기획 댓글-캐릭터-기획.md 4번 확정 · 블로그 적용 = 토론 저장소 Cloudflare 적용 뒤
     ("댓글 보기 화면 (Newfact 기사 · 리포트 · Hot Issue · 증시 전망 · 시황 · 종목 카드 · 글쓰기 · 글 화면 · 알림창 · 프로필 등) — 11-28 · 11-29 확정",
