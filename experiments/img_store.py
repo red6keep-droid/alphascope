@@ -67,7 +67,8 @@ def main():
         env = dict(os.environ, CLOUDFLARE_ACCOUNT_ID=ACCOUNT_ID)
         if env.get("CF_PAGES_API_TOKEN") and not env.get("CLOUDFLARE_API_TOKEN"):
             env["CLOUDFLARE_API_TOKEN"] = env["CF_PAGES_API_TOKEN"]
-        cmd = ["npx", "--yes", "wrangler", "pages", "deploy", out, "--project-name", PROJECT, "--branch", "main", "--commit-dirty=true"]
+        # Windows 는 npx.cmd 라 이름만으로는 못 찾는다 → 경로를 찾아 넣는다
+        cmd = [shutil.which("npx") or "npx", "--yes", "wrangler", "pages", "deploy", out, "--project-name", PROJECT, "--branch", "main", "--commit-dirty=true"]
         r = subprocess.run(cmd, env=env, cwd=HERE)
         if r.returncode:
             raise SystemExit(f"[그림 저장소] 배포 실패 {r.returncode}")

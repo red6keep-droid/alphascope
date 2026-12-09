@@ -39,7 +39,7 @@ CARD = {   # 새 편 홈 카드 칸 — 게시 때 published.json 으로 옮긴�
     "양자-컴퓨터-2026-초안.md": {"q": "양자 컴퓨터 공포, 비트코인 급락은 계속될까?", "bold": "양자 컴퓨터 공포", "img": {"kr": "column_quantum_coin.webp", "us": "column_quantum_coin.webp"}, "size": 88},
     "테슬라-스페이스X-2026-초안.md": {"q": "테슬라 · 스페이스X 합병, 테슬라 주주에게 득이 될까?", "bold": "테슬라 · 스페이스X 합병", "img": {"kr": "column_merger_gift.webp", "us": "column_merger_gift.webp"}},
     "테슬라-스페이스X-시장-2026-초안.md": {"q": "테슬라 · 스페이스X 합병, 주식시장에서는 무엇이 달라질까?", "bold": "주식시장", "img": {"kr": "column_merger_look.webp", "us": "column_merger_look.webp"}},
-    "테슬라-스페이스X-무산-2026-초안.md": {"q": "테슬라 · 스페이스X 합병 무산, 득을 본 쪽은 누구일까?", "bold": "합병 무산", "img": {"kr": "column_merger_gift.webp", "us": "column_merger_gift.webp"}},   # 새 그림 column_merger_keep 을 받으면 바꾼다
+    "테슬라-스페이스X-무산-2026-초안.md": {"q": "테슬라 · 스페이스X 합병 무산, 득을 본 쪽은 누구일까?", "bold": "합병 무산", "img": {"kr": "column_merger_keep.webp", "us": "column_merger_keep.webp"}},
 }
 PJ = os.path.join(HERE, "published.json")
 IMG = "https://img.newfact.app/study/"

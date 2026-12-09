@@ -64,7 +64,7 @@ def series_links(name, md):
 
 
 # 시안 이름표(목업에만) — 확정 전 글
-VARIANT = {"테슬라-스페이스X-무산-2026-초안.md": "연재 3편 · 무산 뒤 (초안 2판 · 결론 그림은 자리만)"}
+VARIANT = {}
 
 
 # 소제목 앞 아이콘 = 기본형(회색 면 원 · 진회색 선 그림, dk.soft_icon — 가이드라인 8절). 모든 소제목에 하나씩.
@@ -117,7 +117,7 @@ H2_ICON = {
 RC.CHARS.setdefault("상승이-양자", "column_quantum")
 RC.CHARS.setdefault("하락이-양자", "column_quantum_no")
 RC.CHARS.setdefault("하락이-합병", "column_merger_look")   # 4편
-RC.CHARS.setdefault("상승이-무산", "column_merger_gift")   # 5편 — 새 그림 전 자리만
+RC.CHARS.setdefault("상승이-무산", "column_merger_keep")   # 5편
 RC.CHARS.setdefault("상승이-합병", "column_merger_gift")   # 3편   # 그림 자산 대장 `칼럼 홈 카드 컷`
 
 
