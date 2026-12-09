@@ -281,6 +281,7 @@ def build(sat, src_dir=None, monday_bundle=None):
     kr_week, kr_days = _week("kr", mon, src_dir)
     kr_week["figures"] = _kr_figures(kr_days, mon)
     kr_week["foreign_days"] = _foreign_days(kr_days, mon)
+    kr_week["last_figures"] = (kr_days[-1]["close"].get("figures") or []) if kr_days else []   # 주 마지막 묶음 숫자 그대로(20거래일 누적 · 연속 일수 — 다음 주가 출발하는 자리)
     sat_am = _read(src_dir, f"{sat.isoformat()}-am.json") or {}
     us_ev = _us_events(sat_am.get("calendar"), nmon)
     kr_ev = _kr_events(nmon)
