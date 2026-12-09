@@ -12,6 +12,7 @@
   var VIO = '#6D28D9', UP = '#d93025', DN = '#1a73e8', UPL = '#F2A9A3', DNL = '#9DC2F2', FLAT = '#9CA3AF', GRID = '#ECF0F5', NOTE = '#6B7280', INK = '#111';
   var MA_COL = { 5: '#5BB450', 20: '#E5534B', 60: '#F08C2E', 120: '#9B59D0', 200: '#E879A6' };   // 네이버와 같은 색
   var UNITS = ['D', 'W', 'M', 'Q', 'Y'], UNIT_KO = { D: '일', W: '주', M: '월', Q: '분기', Y: '년' };
+  var GRID_BG = 'rgba(30,58,95,0.08)';   // MACD 배경 위 격자 = 반투명 짙은 색 — 빨강 · 파랑 어느 배경에서도 배경보다 조금 짙게 (흰 바탕에선 GRID 와 거의 같음)
   var MBG_UP = '#FAE2D8', MBG_DN = '#EAF6FB';   // MACD 를 고르면 배경도 — MACD선(12 · 26)이 0 위 = 키움 강세색(#FAE6DE)을 흰색 쪽으로 5% 두 번 밝게 + 테마 주황(#F97316) 5% 섞음, 아래 = 옅은 하늘색. 막대(MACD − 시그널)와 따로 바뀐다
   var PKEY = 'as-chart';   // 전체 화면 지표 설정을 이 브라우저에 저장 — {ma:{5:…}, maOn, boll, lower}
   function prefLoad() { try { var o = JSON.parse(localStorage.getItem(PKEY) || 'null'); return o && typeof o === 'object' && o.ma ? o : null; } catch (e) { return null; } }
@@ -314,6 +315,7 @@
       var bx0 = Math.round((ib - s) * slot), bx1 = Math.round((ib - s + 1) * slot);
       g.fillStyle = mv >= 0 ? MBG_UP : MBG_DN; g.fillRect(bx0, TOPS, bx1 - bx0, H - XH - TOPS);
     }
+    var gridC = this.full && this.on.lower === 'macd' ? GRID_BG : GRID;   // 격자 색 — 배경이 깔리면 반투명
     // 날짜 축 칸 — 달이 바뀌는 첫 봉 `N월`(1월은 `YYYY년`) 굵게, 사이엔 주의 첫 봉 `MM/DD` (일봉) — 세로 격자도 이 자리
     var labs = [], placed = [], add = function (j, txt, bold, minGap) {
       var x = X(s + j); if (placed.some(function (p) { return Math.abs(p - x) < minGap; })) return; placed.push(x); labs.push([x, txt, bold]);
@@ -332,14 +334,14 @@
       if ((c - a) / 864e5 > 1 && c.getUTCDay() <= 2) add(j, b[0].slice(5).replace('-', '.'), false, 62);
     });
     if (this.unit === 'M') B.forEach(function (b, j) { if (/-(04|07|10)$/.test(b[0].slice(0, 7))) add(j, +b[0].slice(5, 7) + '월', false, 46); });
-    labs.forEach(function (l) { g.strokeStyle = GRID; g.lineWidth = 1; g.beginPath(); g.moveTo(Math.round(l[0]) + 0.5, TOPS); g.lineTo(Math.round(l[0]) + 0.5, H - XH); g.stroke(); });
+    labs.forEach(function (l) { g.strokeStyle = gridC; g.lineWidth = 1; g.beginPath(); g.moveTo(Math.round(l[0]) + 0.5, TOPS); g.lineTo(Math.round(l[0]) + 0.5, H - XH); g.stroke(); });
     // 가로 격자 · 오른쪽 눈금
     g.font = KFS + 'px ' + font; g.textBaseline = 'middle';
     var tagB = this.bars[this.end - 1], tagY = tagB ? Y(tagB[4]) : -99;
     var tk = ticks(lo, hi, this.full ? 6 : 5);
     tk.forEach(function (t) {
       var y = Y(t); if (y < TOPS || y > TOPS + priceH) return;
-      g.strokeStyle = GRID; g.lineWidth = 1; g.beginPath(); g.moveTo(0, y); g.lineTo(pw, y); g.stroke();
+      g.strokeStyle = gridC; g.lineWidth = 1; g.beginPath(); g.moveTo(0, y); g.lineTo(pw, y); g.stroke();
       if (Math.abs(y - tagY) < 14) return;
       g.fillStyle = NOTE; g.textAlign = 'left'; g.fillText(fmt(t, self.dec), pw + TX, y);
     });
