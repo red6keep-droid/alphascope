@@ -48,6 +48,8 @@ PORT = int(sys.argv[1]) if len(sys.argv) > 1 and sys.argv[1].isdigit() else 8800
 IS_WIN = os.name == "nt"
 # 윈도우: 작업 스케줄러가 창 없는 pythonw 로 켜므로, git 등을 부를 때마다 콘솔 창이 깜빡이지 않게 숨긴다(Mac 은 그대로)
 NOWIN = {"creationflags": subprocess.CREATE_NO_WINDOW} if IS_WIN else {}
+# 윈도우(회사 PC) = 이 PC 안에서만(127.0.0.1) — 사내망의 다른 기기가 목업 · 휴지통 비우기에 닿지 않게. Mac = 태블릿으로 보니 그대로 0.0.0.0
+HOST = os.environ.get("MOCK_HOST") or ("127.0.0.1" if IS_WIN else "0.0.0.0")
 
 # 폴더 이름 → 인덱스에 보일 이름. 없는 폴더는 폴더 이름 그대로.
 LABELS = {
@@ -1576,7 +1578,7 @@ if __name__ == "__main__":
     print("목업 목록:")
     if host:
         print(f"  http://{host}.local:{PORT}/   ← 즐겨찾기 추천 (와이파이 IP 가 바뀌어도 그대로)")
-    print(f"  http://{lan_ip()}:{PORT}/")
+    print(f"  http://{lan_ip()}:{PORT}/" if HOST == "0.0.0.0" else f"  http://localhost:{PORT}/   (이 PC 안에서만)")
     print(f"목업 기록: {MINE if SYNC else PREFS}" + (" — 켤 때 · 10분마다 다른 PC 기록 받기, 누르면 3초 뒤 올리기 · 끌 때 올리기" if SYNC else ""))
     print("끄기: Ctrl+C", flush=True)
     if SYNC:
@@ -1585,7 +1587,7 @@ if __name__ == "__main__":
     else:
         threading.Thread(target=lambda: (check_repo(), print_warnings()), daemon=True).start()
     try:
-        ThreadingHTTPServer(("0.0.0.0", PORT), Handler).serve_forever()
+        ThreadingHTTPServer((HOST, PORT), Handler).serve_forever()
     except KeyboardInterrupt:
         if SYNC:
             if _sync_timer[0]:
