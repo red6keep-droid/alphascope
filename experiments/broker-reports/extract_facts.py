@@ -144,21 +144,61 @@ def parse_hmsec(t: str) -> dict:
     return out
 
 
-PARSERS = {"kiwoom": parse_kiwoom, "hmsec": parse_hmsec}
+def parse_kiwoom_ai(t: str) -> dict:
+    """키움증권 AI 리포트(미국 종목 실적 리뷰) — 증권사 자신의 의견 · 목표가가 없다. 첫 장 숫자는 시장 컨센서스(자료: Refinitiv).
+    그래서 rating · target 은 비우고 consensus_* 칸에 따로 담는다 — 사람이 쓴 리포트의 의견과 섞어 세지 않는다."""
+    out: dict = {"rating": None, "rating_action": None, "target": None, "target_dir": None}
+    m = re.search(r"현재주가\s*\(\s*['‘’]?(\d\d)\.(\d{1,2})\.(\d{1,2})\s*\)\s*:\s*\$?\s*(" + NUM + ")", t)
+    out["price_date"], out["price"] = (f"{int(m.group(2))}/{int(m.group(3))}", _num(m.group(4))) if m else (None, None)   # '26.12.7 → 12/7
+    out["price_currency"] = "USD"
+    m = re.search(r"목표주가\s*컨센서스\s*:\s*\$?\s*(" + NUM + ")", t)
+    out["consensus_target"] = _num(m.group(1)) if m else None
+    head = t[:400]
+    out["consensus_rating"] = {k: int(v) for k, v in re.findall(r"(매수|보유|매도)\s*(\d{1,3})\s*%", head)} or None
+    m = re.search(r"자료\s*:\s*([A-Za-z]+)\s*컨센서스", t)
+    out["est_source"] = f"{m.group(1)} 컨센서스" if m else "컨센서스(출처 못 읽음)"
+    # (백만 $) FY24 FY25 FY26E FY27E — 외화는 바꾸지 않고 단위를 같이 남긴다
+    m = re.search(r"\(\s*(백만|십억)\s*([$A-Z]{1,3})\s*\)\s*((?:FY\s*\d\d[A-Z]?\s*){2,6})", t)
+    est: dict = {}
+    if m:
+        out["est_unit"] = f"{m.group(1)} {m.group(2)}"
+        years = [re.sub(r"\s", "", y) for y in re.findall(r"FY\s*\d\d[A-Z]?", m.group(3))]
+        for line in t[m.end(): m.end() + 800].splitlines():
+            line = line.strip()
+            for label, key in _ROW_KEYS.items():
+                if line.startswith(label + " ") or line == label:
+                    vals = re.findall(NUM + r"|-(?=\s|$)", line[len(label):])[-len(years):]
+                    if len(vals) == len(years):
+                        for y, v in zip(years, vals):
+                            est.setdefault(y, {}).setdefault(key, _num(v))
+    out["est"] = est
+    return out
+
+
+PARSERS = {"kiwoom": parse_kiwoom, "hmsec": parse_hmsec, "kiwoom_ai": parse_kiwoom_ai}
+AI_MARK = re.compile(r"당사\s*AI\s*서비스를\s*사용하여\s*생성")
 
 
 def extract(broker: str, pdf: bytes | str) -> dict:
     t = page_text(pdf)
     if len(re.sub(r"\s", "", t)) < 200:
         return {"text_ok": False, "missing": ["text"]}
+    ai = bool(AI_MARK.search(t))
+    if broker == "kiwoom" and ai:
+        broker = "kiwoom_ai"
     out = PARSERS[broker](t)
+    out["ai"] = ai
     out["stock_name"], out["stock_code"] = _stock(t)
+    m = re.search(r"([가-힣A-Za-z0-9&.\-() ]{1,40}?)\s*\(\s*([A-Z][A-Z0-9.\-]{0,9})\.US\s*\)", t)
+    if m and not out["stock_code"]:
+        out["stock_name"], out["stock_code"] = re.sub(r"^\[[^\]]*\]\s*", "", m.group(1)).strip(), m.group(2)
     out["target_prev"] = _target_prev(t)
     if not out.get("target_dir") and out["target_prev"] and out.get("target"):
         out["target_dir"] = "상향" if out["target"] > out["target_prev"] else "하향" if out["target"] < out["target_prev"] else "유지"
     out["valuation"] = _valuation(t)
     out["text_ok"] = True
-    out["missing"] = [k for k in ("rating", "target", "price", "est", "stock_code") if not out.get(k)]
+    need = ("consensus_target", "price", "est", "stock_code") if broker == "kiwoom_ai" else ("rating", "target", "price", "est", "stock_code")
+    out["missing"] = [k for k in need if not out.get(k)]
     return out
 
 
