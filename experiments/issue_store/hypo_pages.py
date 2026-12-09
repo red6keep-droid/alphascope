@@ -2640,13 +2640,35 @@ def lean_of(state):
     return 1 if d > 0 else (-1 if d < 0 else 0)
 
 
-def home_card(pairs, generated="", done_count=0, states=None):
+def home_card(pairs, generated="", done_count=0, states=None, closed=None):
+    """closed = 요즘 판정 난 전망 [{title, url, market, day, result, happened, note}] — 시황 묶음(주간 시황의 한 주 변화)이 읽는다. 홈 화면은 쓰지 않는다."""
     out = {"id": "hypo-card", "label": CARD_NAME, "generated": generated, "list_url": page_url(LIST_SLUG), "open": [], "done_count": done_count}
     for reg, fc in pairs:   # market = 홈 미국 · 한국 화면이 제 나라 전망만 거른다
+        st = (states or {}).get(fc["slug"]) or {}
+        e = (st.get("log") or [{}])[-1]
         out["open"].append({"no": fc["no"], "eh": reg["id"], "title": fc["title"], "url": page_url(fc["slug"]),
                             "posted": fc["posted"], "tags": fc.get("tags", []), "event": fc["event"], "market": mkt_of(fc),
-                            "lean": lean_of((states or {}).get(fc["slug"]))})   # 홈 배너 그림 방향 (2026-11-18)
+                            "lean": lean_of(st),   # 홈 배너 그림 방향
+                            # 아래 넷 = 시황 묶음이 읽는 그날 상태(타임라인 마지막 줄) · 판정 기한
+                            "state": e.get("label"), "state_day": e.get("day"), "note": e.get("text"), "end_day": fc.get("end_day")})
+    if closed is not None:
+        out["closed"] = closed
     return out
+
+
+def closed_rows(pub, states, today, days=10):
+    """판정 난 날이 today 에서 days 일 안인 전망 → home_card closed. 한 주 치 시황 묶음이 주 안에 끝난 전망을 놓치지 않게 넉넉히 둔다."""
+    lo = (date.fromisoformat(today) - timedelta(days=days)).isoformat()
+    rows = []
+    for _, fc in pub:
+        st = states.get(fc["slug"]) or {}
+        res = st.get("result")
+        if not res or not (lo <= str(res.get("day") or "") <= today):
+            continue
+        c, e = res.get("crossed"), (st.get("log") or [{}])[-1]
+        rows.append({"title": fc["title"], "url": page_url(fc["slug"]), "market": mkt_of(fc), "day": res["day"],
+                     "result": res.get("word"), "happened": fc["scenarios"][c - 1]["name"] if c else None, "note": e.get("text")})
+    return rows
 
 
 # ---------------------------------------------------------------- EH-2026-001 목업 (실제 시세 표본)

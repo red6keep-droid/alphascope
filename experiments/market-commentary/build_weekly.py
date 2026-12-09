@@ -13,6 +13,8 @@
 - 주간 등락: 지수 = 그 주 첫 장의 전날 종가(종가 ÷ (1 + 그날 등락)) → 마지막 장 종가. 업종 = 날마다 등락을 곱해 이은 값.
   한 주 안에 묶음이 빠진 장 날짜는 `missing_days` 로 알린다(그 주 숫자를 쓸지는 수집기가 고른다).
 - 한국 일정 = 날짜가 정해진 것만 셈으로(휴장 · 옵션 만기 · 수출입 통계 발표일 · 금통위 표). 새 수집 없음.
+- 한 주 분석 재료: `week.movers`(종목 한 주 등락 = 날마다 등락을 곱해 이은 값 + 하루씩 값) · `week.foreign_days`(한국, 외국인 순매수 하루씩)
+  · `records.forecasts`(증시 전망의 주 초 → 주말 국면 · 주 안에 난 판정 · 판정 기한) · `earnings`(미국, 다음 주 실적 발표 + 그 뒤 첫 순서).
 - 상한 · 자르기 없음.
 
 사용:
@@ -30,7 +32,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import build_briefing as BB  # noqa: E402
 from build_briefing import MC, KST, RAW  # noqa: E402
 
-V = 1
+V = 2
 WD = "월화수목금토일"
 # 한국은행 금융통화위원회 통화정책방향 결정 회의 — 한국은행이 공지한 날짜만 넣는다(비어 있으면 줄이 없다)
 BOK_MPC = []
@@ -106,6 +108,7 @@ def _week(market, mon, src_dir):
         week["indices"].append({"name": i["name"], "close": i["close"], "prev_close": BB._r(prev),
                                 "chg_pct": BB._r((i["close"] / prev - 1) * 100),
                                 "prev_basis": "bundle" if i["name"] in prev_ix else "derived"})
+    week["movers"] = _movers(days)
     acc = {}
     for b in days:
         for s in b["close"].get("sectors") or []:
@@ -117,6 +120,81 @@ def _week(market, mon, src_dir):
     week["sectors"] = sorted(({"name": k, "chg_pct": BB._r((v[0] - 1) * 100), "days": v[1]} for k, v in acc.items()),
                              key=lambda s: s["chg_pct"])
     return week, days
+
+
+def _movers(days):
+    """종목 한 주 등락 — 평일 묶음 movers 의 하루 등락을 곱해 이은 값. daily = 하루씩(그래프 재료), days = 값이 있던 장 날 수.
+    묶음에 빠진 날이 있는 종목은 days 가 주의 장 날 수보다 작다(그 종목을 쓸지는 받는 쪽이 고른다)."""
+    acc = {}
+    for b in days:
+        for m in b["close"].get("movers") or []:
+            if m.get("chg_pct") is None or not m.get("ticker"):
+                continue
+            a = acc.setdefault(m["ticker"], {"name": m.get("name"), "ticker": m["ticker"], "f": 1.0, "daily": []})
+            a["f"] *= 1 + m["chg_pct"] / 100
+            a["daily"].append({"date": b["trade_date"], "chg_pct": m["chg_pct"]})
+    return sorted(({"name": a["name"], "ticker": a["ticker"], "chg_pct": BB._r((a["f"] - 1) * 100),
+                    "days": len(a["daily"]), "daily": a["daily"]} for a in acc.values()), key=lambda m: m["chg_pct"])
+
+
+def _foreign_days(days, mon):
+    """외국인 순매수 하루씩 [{day, kospi, kosdaq, cum20}] — 평일 묶음 figures 를 칸의 day 로 모음(ECOS 가 하루 늦어 금요일 값은 토요일에 없을 수 있다)."""
+    fri = (mon + datetime.timedelta(days=4)).isoformat()
+    key = {"외국인 순매수 코스피": "kospi", "외국인 순매수 코스닥": "kosdaq", "외국인 순매수 코스피 20거래일 누적": "cum20"}
+    rows = {}
+    for b in days:
+        for f in b["close"].get("figures") or []:
+            d = f.get("day")
+            if f.get("name") in key and d and mon.isoformat() <= d <= fri and f.get("v") is not None:
+                rows.setdefault(d, {"day": d, "weekday": WD[_day(d).weekday()]})[key[f["name"]]] = f["v"]
+    return [rows[d] for d in sorted(rows)]
+
+
+def _forecasts(market, mon, days, src_dir):
+    """증시 전망의 한 주 — 주 초 → 주말 국면. 평일 묶음 hypotheses(그날 국면) · hypotheses_closed(판정 난 전망)를 url 로 이음.
+    start = 지난주 마지막 묶음의 국면(그 주에 새로 연 전망은 None, opened = 처음 보인 장 날짜) · end = 주 마지막 묶음의 국면 · closed = 주 안에 난 판정.
+    국면 칸이 없는 옛 묶음이면 state 가 None 이다."""
+    def snap(h, b):
+        return {"day": h.get("state_day") or b["trade_date"], "state": h.get("state"), "note": h.get("note")}
+    fri = (mon + datetime.timedelta(days=4)).isoformat()
+    prev = _bundle_of(market, _day(MC.prev_session(market, mon.isoformat())), src_dir) or {}
+    rows = {}
+    for h in prev.get("hypotheses") or []:
+        rows[h["url"]] = {"label": h.get("label"), "event": h.get("event"), "url": h["url"], "end_day": h.get("end_day"),
+                          "opened": None, "start": snap(h, prev), "end": None, "closed": None}
+    for b in days:
+        for h in b.get("hypotheses") or []:
+            r = rows.setdefault(h["url"], {"label": h.get("label"), "event": h.get("event"), "url": h["url"], "end_day": h.get("end_day"),
+                                           "opened": b["trade_date"], "start": None, "end": None, "closed": None})
+            r["end"], r["end_day"] = snap(h, b), h.get("end_day") or r["end_day"]
+        for c in b.get("hypotheses_closed") or []:
+            if not (mon.isoformat() <= str(c.get("day") or "") <= fri):
+                continue
+            r = rows.setdefault(c["url"], {"label": c.get("title"), "event": None, "url": c["url"], "end_day": None,
+                                           "opened": None, "start": None, "end": None, "closed": None})
+            r["closed"] = {k: c.get(k) for k in ("day", "result", "happened", "note")}
+    last = days[-1] if days else {}
+    still = {h["url"] for h in last.get("hypotheses") or []}
+    for r in rows.values():   # open = 주 마지막 묶음에도 열려 있음(다음 주로 넘어가는 전망)
+        r["open"] = r["url"] in still
+    return list(rows.values())
+
+
+def _earnings(calendar, mon):
+    """다음 주(월 ~ 금) 미국 실적 발표 + 그 뒤 첫 순서(다음 주에 없을 때 `다음 첫 순서` 한 줄 재료). calendar = 14일 치."""
+    fri = (mon + datetime.timedelta(days=4)).isoformat()
+    items, after = [], None
+    for r in sorted((calendar or {}).get("items") or [], key=lambda r: r.get("day") or ""):
+        if r.get("kind") != "EARNINGS" or not r.get("day") or r["day"] < mon.isoformat():
+            continue
+        sym = r.get("symbol", "")
+        row = {"day": r["day"], "weekday": WD[_day(r["day"]).weekday()], "symbol": sym, "name": BB.US_NAME.get(sym, sym),
+               "time": "장 마감 뒤" if r.get("after_close") else "장 시작 전"}
+        if r["day"] <= fri:
+            items.append(row)
+        elif after is None:
+            after = row
+    return {"items": items, "after": after, "calendar_to": (calendar or {}).get("to")}
 
 
 def _kr_figures(days, mon):
@@ -202,6 +280,7 @@ def build(sat, src_dir=None, monday_bundle=None):
     us_week, us_days = _week("us", mon, src_dir)
     kr_week, kr_days = _week("kr", mon, src_dir)
     kr_week["figures"] = _kr_figures(kr_days, mon)
+    kr_week["foreign_days"] = _foreign_days(kr_days, mon)
     sat_am = _read(src_dir, f"{sat.isoformat()}-am.json") or {}
     us_ev = _us_events(sat_am.get("calendar"), nmon)
     kr_ev = _kr_events(nmon)
@@ -210,13 +289,17 @@ def build(sat, src_dir=None, monday_bundle=None):
     us_last = ({"trade_date": us_days[-1]["trade_date"], "indices": us_days[-1]["close"]["indices"],
                 "sectors": us_days[-1]["close"]["sectors"]} if us_days else None)
     hyp = {"us": (us_days[-1] if us_days else {}).get("hypotheses") or [], "kr": (kr_days[-1] if kr_days else {}).get("hypotheses") or []}
+    # Newfact 기록의 한 주 — 증시 전망만. 이슈 기록은 날마다 쌓는 운영 파일이 아직 없어 빈 칸(생기면 issues 에 `지난주 → 이번 주`)
+    rec = {"us": {"issues": [], "forecasts": _forecasts("us", mon, us_days, src_dir)},
+           "kr": {"issues": [], "forecasts": _forecasts("kr", mon, kr_days, src_dir)}}
+    earn = _earnings(sat_am.get("calendar"), nmon)
     lnk = {"us": (us_days[-1] if us_days else {}).get("links") or {}, "kr": (kr_days[-1] if kr_days else {}).get("links") or {}}
 
     def doc(date, slot, kind, m, week, events, **more):
         return dict({"v": V, "kind": kind, "date": date.isoformat(), "slot": slot, "market": m.upper(),
                      "session": "open" if week["days"] else "closed",   # 그 주에 장이 하루도 없었으면(묶음이 하나도 없으면) 그 편 skip
                      "week": week, "next_week": dict(span, items=events),
-                     "hypotheses": hyp[m], "links": lnk[m]}, **more)
+                     "records": rec[m], "hypotheses": hyp[m], "links": lnk[m]}, **more)
 
     outs = [
         (f"{sat.isoformat()}-pm.json", doc(sat, "pm", "week-review", "kr", kr_week, kr_ev + us_ev, us_last=us_last)),
@@ -226,7 +309,8 @@ def build(sat, src_dir=None, monday_bundle=None):
     # 월요일 미국 미리 보기 = 토요일 실행이 미리 만든 월요일 묶음(금요일 마감 숫자 · 월요일 밤 일정 · 한국장 시작 줄)에 주간 칸을 더한다
     base = monday_bundle or _read(src_dir, f"{nmon.isoformat()}-am.json")
     if base:
-        outs.append((f"{nmon.isoformat()}-am.json", dict(base, kind="week-preview", week=us_week, next_week=dict(span, items=us_ev))))
+        outs.append((f"{nmon.isoformat()}-am.json", dict(base, kind="week-preview", week=us_week, next_week=dict(span, items=us_ev),
+                                                               records=rec["us"], earnings=earn)))
     return outs
 
 
@@ -254,7 +338,7 @@ def main():
             f.write(body)
         w = out["week"]
         print(f"[주간 묶음] {name} {len(body.encode('utf-8')):,}B {out['kind']} 장 {len(w['days'])}일 · 빠진 날 {len(w['missing_days'])}"
-              f" · 다음 주 일정 {len(out['next_week']['items'])}")
+              f" · 다음 주 일정 {len(out['next_week']['items'])} · 종목 {len(w.get('movers') or [])} · 증시 전망 {len(out['records']['forecasts'])}")
     return 0
 
 

@@ -186,8 +186,16 @@ def _hypotheses(hypo, market):
     for x in (hypo or {}).get("open") or []:
         if x.get("market") != market:
             continue
-        rows.append({"label": x.get("title"), "event": x.get("event"), "url": x.get("url"), "dir": None})
+        # state · state_day · note = 그날 증시 전망 타임라인 마지막 줄(국면 이름 · 날짜 · 문장), end_day = 판정 기한 — 주간 묶음이 주 초 → 주말로 잇는다
+        rows.append({"label": x.get("title"), "event": x.get("event"), "url": x.get("url"), "dir": None,
+                     "state": x.get("state"), "state_day": x.get("state_day"), "note": x.get("note"), "end_day": x.get("end_day")})
     return rows
+
+
+def _hypo_closed(hypo, market):
+    """요즘 판정 난 전망(hypo.json closed) 가운데 그 나라 것 — 주간 묶음이 주 안에 끝난 전망을 읽는다."""
+    return [{k: x.get(k) for k in ("title", "url", "day", "result", "happened", "note")}
+            for x in (hypo or {}).get("closed") or [] if x.get("market") == market]
 
 
 def build_am(day_kst, report_input, data=None, hypo=None, news=None):
@@ -231,6 +239,7 @@ def build_am(day_kst, report_input, data=None, hypo=None, news=None):
         "close": {"indices": indices, "sectors": sectors, "movers": movers},
         "signals": signals,
         "hypotheses": _hypotheses(hypo, "us"),
+        "hypotheses_closed": _hypo_closed(hypo, "us"),
         "news": _news(news),
         # 아침 편 관전 포인트 = 오늘 한국장. 한국 일정 재료는 아직 없어 오늘 밤(KST) 미국 일정을 같이 준다.
         "next_session": {"market": "KR", "items": nxt},
@@ -302,6 +311,7 @@ def build_pm(day_kst, kr_path):
                   "figures": kr.get("figures") or []},
         "signals": signals,
         "hypotheses": _hypotheses(hypo, "kr"),
+        "hypotheses_closed": _hypo_closed(hypo, "kr"),
         "news": _kr_news(day_kst, _get_json(f"{RAW}/kr-facts.json")),   # 16:10 판 = 12:40 받기분, 16:15 받기(장 마감 기사, 1차 16:40 재료) · 18:20 받기(2차)에 kr-facts.yml 이 이 칸만 다시 씀
         "news_at": datetime.datetime.now(KST).isoformat(timespec="seconds"),
         "next_session": {"market": "US", "items": _event_rows(am.get("calendar"), day_kst)},
