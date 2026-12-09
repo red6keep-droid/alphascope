@@ -219,6 +219,18 @@ def stage_prepare(a):
             log(f"{key} — {h:02d}:{mi:02d} KST 전에 저장된 글(rev {col.get('rev')})이라 내지 않음 · 마감 뒤 수집기 1차를 기다림")
             return 0
 
+    if not a.column_json and os.environ.get("IS_SCHEDULED") == "true":
+        # 같은 편 · 같은(또는 높은) rev 가 이미 나갔으면 검사 전에 끝낸다 — 12-09 저녁 편: 16:43 발행 뒤 묶음 업종 숫자가
+        # 목록 전체 평균으로 다시 계산돼, 17:00 예비가 이미 나간 글을 바뀐 묶음과 견주다 '업종 숫자 다름' 거짓 실패 알림
+        pub = _published_rev(key)
+        try:
+            new_rev = int(col.get("rev"))
+        except (TypeError, ValueError):
+            new_rev = None
+        if pub is not None and new_rev is not None and pub >= new_rev:
+            log(f"{key} 이미 발행됨 (rev {pub}) — 검사 · 준비 건너뜀")
+            return 0
+
     briefing = (json.load(open(a.briefing_json, encoding="utf-8")) if a.briefing_json
                 else _get_json(f"{RAW}/briefing/{key}.json"))
     bad = check(col, briefing, day, slot)
@@ -291,6 +303,22 @@ def already(creds, blog_id, key):
         if f'data-commentary="{key}"' in (p.get("content") or ""):
             return p
     return None
+
+
+def _published_rev(key):
+    """이미 나간 같은 편의 rev(없거나 확인 못 하면 None — 그때는 원래대로 검사 · 준비를 이어 간다)."""
+    try:
+        import publish_blogger as PB
+        creds = PB._credentials()
+        blog_id = PB._blog_id(creds, os.environ.get("BLOG_URL", PB.DEFAULT_BLOG_URL))
+        old = already(creds, blog_id, key)
+    except Exception as e:  # noqa: BLE001
+        log(f"발행 여부 확인 못 함 — 검사를 이어 감 ({str(e)[:80]})")
+        return None
+    if not old:
+        return None
+    m = re.search(r'data-rev="(\d+)"', old.get("content") or "")
+    return int(m.group(1)) if m else None
 
 
 def stage_publish(a):

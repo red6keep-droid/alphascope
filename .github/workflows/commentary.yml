@@ -120,6 +120,9 @@ jobs:
           OPS_CF_KV_NAMESPACE_ID: ${{ secrets.OPS_CF_KV_NAMESPACE_ID }}
           OPS_CF_API_TOKEN: ${{ secrets.OPS_CF_API_TOKEN }}
           HF_TOKEN: ${{ secrets.HF_TOKEN }}
+          BLOGGER_CLIENT_ID: ${{ secrets.BLOGGER_CLIENT_ID }}           # 같은 편 · 같은 rev 가 이미 나갔는지 — 나갔으면 검사 전에 끝냄(읽기만)
+          BLOGGER_CLIENT_SECRET: ${{ secrets.BLOGGER_CLIENT_SECRET }}
+          BLOGGER_REFRESH_TOKEN: ${{ secrets.BLOGGER_REFRESH_TOKEN }}
         run: python experiments/market-commentary/publish_commentary.py prepare --slot "${{ steps.slot.outputs.slot }}" --date "${{ steps.slot.outputs.date }}" ${{ inputs.redraw && '--redraw' || '' }}
 
       - name: Deploy banner to gh-pages
