@@ -10,7 +10,7 @@
   ② 코드 값 = 지수 일봉(야후 ^GSPC · ^KS11) → pick_scene.pick_b 장면 · 주인공 · 세기 말 · 연속 · 고지(재료에 나온 `N선`) · 그림 수
   ③ 카드 후보 = pick_cards.candidates(bases.json valid 바탕만, 이웃 묶음 빌리기 · 모자라면 그림 수 줄임)
   ④ 상태 = 같은 시장 앞 편 끝 물음 · 소재 · 제목 · 카드 사용 기록 · 고지 선 → --state 폴더(운영 = 비공개 alphascope-state 의 war-diary-state 가지)
-글쓴이 = Gemini 3.1 Flash Lite → Nemotron(예비 맨 뒤). 쓰기 최대 3번.
+글쓴이 = Gemini 3.1 Flash Lite → Nemotron(예비 맨 뒤). 쓰기 최대 3번 + 그래도 칸 검사에 걸린 칸이 있으면 그 칸만 한 번 더(fix_cuts, 12-09).
 끝내 걸린 편: 첫 칸 · 편 전체 검사(물음 · 제목 · 일수 …)에 걸리면 내지 않음(held). 둘째 · 셋째 칸만 걸리면 그 칸을 빼고 냄(끝 물음은 남은 마지막 칸 끝으로).
 그림(1단계) = 바탕 그림 그대로(Workers AI 0). 날씨 · 밤낮 고치기는 2단계(삽화 창).
 """
@@ -379,6 +379,35 @@ def assemble_out(key, raw, fails):
     return "cut", v, info, drop
 
 
+def _hard(fails):
+    """내지 않거나 칸을 빼게 만드는 걸림 → (첫 칸 · 편 전체 걸림?, 걸린 칸 수). 작을수록 낫다."""
+    bad = {c for c, a, _ in fails if a not in SOFT and a not in Q_CHECKS}
+    return (bool(bad & {0, 1}), len(bad))
+
+
+def fix_cuts(key, p, raw, fails):
+    """쓰기 MAX_WRITES 번 뒤에도 칸 검사에 걸린 칸이 있으면 그 칸만 한 번 더 고쳐 쓴다(12-09 사용자: 칸을 빼고 내기 전에 한 번 더).
+    앞 쓰기는 편 전체 검사(끝 물음 등)가 섞이면 편을 통째로 다시 써서 같은 칸이 또 걸렸다 — 여기서는 걸린 칸의 걸림만 보여 주고 그 칸만 가져온다.
+    돌려줌 = (raw, fails, 기록). 고친 판이 낫지 않으면 앞 판 그대로."""
+    cuts = sorted({c for c, a, _ in fails if c and a not in SOFT and a not in Q_CHECKS})
+    if not cuts:
+        return raw, fails, None
+    issues = "\n".join(f"- cut{c} {a}: {x}" for c, a, x in fails if c in cuts and a not in SOFT)
+    q = p + D4.FIX.format(prev=json.dumps({k: x for k, x in raw.items() if not k.startswith("_")}, ensure_ascii=False),
+                          scope=f"걸린 칸({', '.join(f'cut{c}' for c in cuts)})만 고치고,", issues=issues)
+    try:
+        new = pool().generate_json(q, temperature=0.7, steps=[WRITERS[0]], quiet=True)
+    except Exception as e:  # noqa: BLE001
+        return raw, fails, {"cuts": cuts, "used": False, "error": str(e)[:200]}
+    new = D4.merge(raw, new, cuts)
+    _, _, ch = D4.all_checks(key, new)
+    nf = [(c, a, x) for c, a, y, x in ch if not y]
+    used = _hard(nf) < _hard(fails)
+    print(f"  {key} 걸린 칸 {cuts} 한 번 더: 걸림 {len(fails)} → {len(nf)} · {'씀' if used else '앞 판 그대로'}", flush=True)
+    rec = {"cuts": cuts, "used": used, "fails": [[c, a, str(x)] for c, a, x in nf]}
+    return (new, nf, rec) if used else (raw, fails, rec)
+
+
 def one_edition(key, text, df, st, dry=False):
     """한 편. 돌려줌 = 편 기록(dict). 상태(st)는 여기서 바꿈."""
     day, slot = key[:10], key[11:]
@@ -431,9 +460,11 @@ def one_edition(key, text, df, st, dry=False):
     if not last:
         st["chain"][mkt] = dict(ch, q=None, topic=None)
         return dict(rec_out, status="none", error=(out["tries"][-1] or {}).get("error"))
-    raw = last["raw"]
-    status, v, info, drop = assemble_out(key, raw, last["fails"])
-    rec_out.update(status=status, dropped=drop, fails=[[c2, a, str(x)] for c2, a, x in last["fails"]], raw=raw)
+    raw, fails, extra = fix_cuts(key, p, last["raw"], last["fails"])
+    if extra:
+        rec_out.update(writes=out["writes"] + 1, models=list(pool().models[-(out["writes"] + 1):]), extra=extra)
+    status, v, info, drop = assemble_out(key, raw, fails)
+    rec_out.update(status=status, dropped=drop, fails=[[c2, a, str(x)] for c2, a, x in fails], raw=raw)
     if status == "held":
         st["chain"][mkt] = dict(ch, q=None, topic=None)
         return rec_out

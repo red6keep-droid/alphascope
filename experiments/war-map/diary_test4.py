@@ -196,8 +196,9 @@ def card_checks(key, raw, v, added=None):
         used.append(place)
         keys = CARDS[cid][5]
         out.append((n, "카드 장소 말이 글에", any(k in text for k in keys), "/".join(keys)))
+        # 이 카드 장소 글에 든 말은 빼고 셈 — C20 `공장 안 보일러 옆` 칸에 `공장`(C01 장소 말)을 써서 걸린 일(12-09 저녁 편 둘째 칸 빠짐)
         other = sorted({k for o in pool if o != cid and CARDS[o][1] != place for k in CARDS[o][5]
-                        if k in text and k not in keys})
+                        if k in text and k not in keys and k not in place})
         out.append((n, "다른 카드 장소 말 없음", not other, ", ".join(other) or "없음"))
         w, t = (cut.get("weather") or "").strip(), (cut.get("time") or "").strip()
         bad_w = [x for x, rx in WEATHER.items() if x != w and re.search(rx, text)]
