@@ -1,10 +1,11 @@
 """한국 사실 날짜별 페이지 목업 — gh-pages kr-facts.json(그날 사건별 사실) 하나로 그린다.
 
 화면이 답하는 질문 = "오늘 한국 시장 소식 가운데 여러 곳이 같이 보도한 일은 무엇이고, 확인된 사실은 무엇인가".
-사건 이름 · 보도 n곳 · 사실 줄(2곳 이상이 전한 줄, 받은 순서 그대로)에 작은 글자 넷을 더한다:
-  분야(`보도 n곳` 앞) · 지난 날 사실의 날짜(줄 끝) · 관련 종목 그날 등락과 코스피 대비(같은 날 종가가 있는 종목만 숫자) · 같은 사건 Newfact 기사 연결.
-사건 목록 위에 그날 자료를 모아 봐야 보이는 것 둘:
-  같은 종류 사건이 여럿(어제 건수와 견줌 — --past 폴더에 어제 파일이 있을 때) · 앞으로 날짜가 정해진 일(사실의 날짜가 그날 뒤).
+모양 = 가이드라인 10절 뉴스 목록(dk.news_item: 제목 17/31 · 줄 16/26 · 맨 아래 메타 14/20, 구분선 목록 dk.more_list · item_rules) — 리포트 `한국 주요 뉴스` 와 같은 꼴.
+  사건 = 이름 · 사실 줄(2곳 이상이 전한 줄, 받은 순서 그대로 · 줄 끝 출처 기관과 지난 날 날짜) · 관련 종목 그날 등락과 코스피 대비 · Newfact 기사 연결 · 메타(분야 · 보도 n곳).
+사건 목록 위에 그날 자료를 모아 봐야 보이는 것:
+  주요 내용(강조 카드 dk.emph_list) · 같은 종류 사건이 여럿(어제 건수와 견줌 — --past 폴더에 어제 파일이 있을 때) · 여러 곳이 가장 많이 전한 사실 ·
+  분야별 사실 수(막대 줄 dk.bar_row) · 앞으로 날짜가 정해진 일(사실의 날짜가 그날 뒤).
   같은 종류 묶음은 수집기 `topic` 값이 오기 전이라 아래 KINDS 낱말로 묶는다(목업용 — 놓치는 사건이 있을 수 있다).
 AI 0 · 블로그 쓰기 0 — 로컬 HTML 만. 시세 = gh-pages kr.json(코스피) · search/kr.json · quick-kr 브랜치(있으면).
 
@@ -19,7 +20,9 @@ import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.dirname(HERE))
+sys.path.insert(0, HERE)
 import design_kit as dk  # noqa: E402
+import news_render as NR  # noqa: E402  사건 고르기 · 사실 줄 글 = 리포트와 같은 함수
 
 OUT = os.path.join(HERE, "output")
 WEEK = "월화수목금토일"
@@ -60,8 +63,12 @@ def post_urls():
 
 
 def events(d):
-    evs = [e for doc in d.get("facts") or [] for e in doc.get("events") or []]
-    return sorted(evs, key=lambda e: -(e.get("sourceCount") or 0))   # 보도 많은 순 (홈 · 리포트와 같은 순서)
+    """화면에 나가는 사건 = 2곳 이상 보도 · 2곳 이상이 전한 사실 줄이 있는 사건, 보도 많은 순 (리포트 NR.fact_events 와 같은 고르기)."""
+    return [e for e in NR.fact_events(d.get("facts") or []) if lines_of(e)]
+
+
+def lines_of(e):
+    return [f for f in e.get("facts") or [] if (f.get("sources") or 0) >= NR.FACTS_MIN_SOURCES]
 
 
 def past_day(when, day):
@@ -75,15 +82,25 @@ def past_day(when, day):
     return "" if when >= day[:7] else (f"{int(mo)}월" if y == day[:4] else f"{y}.{mo}")
 
 
-def fact_line(f, day):
-    by = (f.get("origin") or "").strip()
-    past = past_day(f.get("when"), day)
-    tail = f"- {dk.esc(by)}" if by else ""
-    tail += ((" · " if by else "") + past) if past else ""
-    tail = f' <span style="color:{dk.SUB};font-size:{dk.TINY};white-space:nowrap;">{tail}</span>' if tail else ""
-    return (f'<span style="display:flex;align-items:flex-start;gap:9px;margin:6px 0 0;">'
-            f'<span style="flex:none;width:4px;height:4px;margin-top:15px;border-radius:50%;background:#111;"></span>'
-            f'<span style="min-width:0;font-size:{dk.BODY};line-height:34px;color:#333;{WRAP}">{dk.esc(f.get("what") or "")}{tail}</span></span>')
+SUM = dk.NEWS_SUM + WRAP                      # 사실 줄 = 뉴스 요약 줄 16/26 #333
+META = f"color:{dk.SUB};font-size:{dk.TINY};line-height:{dk.LH_TINY};"   # 메타 · 꼬리 14/20 회색
+
+
+def tail(by, extra=""):
+    t = " · ".join(x for x in (by, extra) if x)
+    return f' <span style="color:{dk.SUB};font-size:{dk.TINY};white-space:nowrap;">- {dk.esc(t)}</span>' if t else ""
+
+
+def dot_line(html):
+    """사실 한 줄 — 3px 점 + 16/26."""
+    return (f'<span style="display:flex;align-items:flex-start;gap:8px;margin:4px 0 0;">'
+            f'<span style="flex:none;width:3px;height:3px;margin-top:12px;border-radius:50%;background:#111;"></span>'
+            f'<span style="{SUM}margin-top:0;min-width:0;">{html}</span></span>')
+
+
+def fact_html(f, day):
+    line, by = NR.fact_parts(f)
+    return dk.esc(line) + tail(by, past_day(f.get("when"), day))
 
 
 def stock_line(e, px, kospi):
@@ -101,23 +118,16 @@ def stock_line(e, px, kospi):
                 d = chg - kospi
                 name += f' <span style="white-space:nowrap;">(코스피 대비 {"+" if d > 0 else "−" if d < 0 else ""}{abs(d):.2f}%p)</span>'
         parts.append(name)
-    if not parts:
-        return ""
-    return f'<span style="display:block;margin:8px 0 0 13px;font-size:{dk.TINY};line-height:{dk.LH_TINY};color:{dk.SUB};">{" · ".join(parts)}</span>'
+    return f'<span data-no-tri="1" style="display:block;margin:8px 0 0;{META}">{" · ".join(parts)}</span>' if parts else ""
 
 
 def event_item(e, day, px, kospi, urls):
-    facts = [f for f in e.get("facts") or [] if (f.get("sources") or 0) >= 2]
-    if not facts:
-        return ""
-    sector = (dk.esc(e["sector"]) + " · ") if (e.get("sector") or "").strip() else ""
-    head = (f'<div style="display:flex;align-items:baseline;gap:10px;">'
-            f'<span style="flex:1;min-width:0;font-size:20px;line-height:30px;font-weight:700;color:#111;{WRAP}">{dk.esc(e["event"])}</span>'
-            f'<span style="flex:none;font-size:{dk.TINY};color:{dk.SUB};">{sector}보도 {e.get("sourceCount")}곳</span></div>')
+    subs = [dot_line(fact_html(f, day)) for f in lines_of(e)] + [stock_line(e, px, kospi)]
     url = urls.get(e.get("post") or "")
-    more = (f'<a href="{dk.esc(url)}" style="display:block;margin:8px 0 0 13px;font-size:{dk.TINY};line-height:{dk.LH_TINY};color:#111;font-weight:700;text-decoration:none;">'
-            f'Newfact 기사 보기 ›</a>') if url else ""
-    return head + "".join(fact_line(f, day) for f in facts) + stock_line(e, px, kospi) + more
+    if url:
+        subs.append(f'<a href="{dk.esc(url)}" style="display:block;margin:8px 0 0;font-size:{dk.TINY};line-height:{dk.LH_TINY};color:#111;font-weight:700;text-decoration:none;">Newfact 기사 보기 ›</a>')
+    meta = [(e.get("sector") or "").strip(), f'보도 {e.get("sourceCount")}곳']
+    return dk.news_item(dk.esc(NR.FN.plain(e["event"])), None, "", subs, "", meta)
 
 
 KINDS = (("해킹 · 개인정보 유출", ("해킹", "사이버 공격", "개인정보 유출", "정보 유출", "랜섬웨어")),
@@ -125,56 +135,94 @@ KINDS = (("해킹 · 개인정보 유출", ("해킹", "사이버 공격", "개�
          ("품목 허가", ("품목허가", "품목 허가")))   # topic 값이 오면 이 표를 지운다
 
 
-def shown(d):
-    """화면에 나가는 사건 = 2곳 이상이 전한 사실 줄이 있는 사건."""
-    return [e for e in events(d) if any((f.get("sources") or 0) >= 2 for f in e.get("facts") or [])]
-
-
 def kind_of(e, words):
-    text = e["event"] + " " + " ".join(f.get("what") or "" for f in e.get("facts") or [] if (f.get("sources") or 0) >= 2)
+    text = e["event"] + " " + " ".join(f.get("what") or "" for f in lines_of(e))
     return any(w in text for w in words)
 
 
-def same_kind(evs, prev):
-    """같은 종류 사건이 그날 둘 이상인 묶음 — 건수 많은 순. prev = 어제 사건(없으면 None → 견줌 없이)."""
-    items = []
+def kind_groups(evs, prev):
+    """같은 종류 사건이 그날 둘 이상인 묶음 [(이름, 사건들, 어제 건수 또는 None)] — 건수 많은 순. prev = 어제 사건(없으면 None)."""
+    out = []
     for name, words in KINDS:
         hit = [e for e in evs if kind_of(e, words)]
-        if len(hit) < 2:
-            continue
-        was = f'어제 {sum(1 for e in prev if kind_of(e, words))}건' if prev is not None else ""
-        head = (f'<div style="display:flex;align-items:baseline;gap:10px;">'
-                f'<span style="flex:1;min-width:0;font-size:20px;line-height:30px;font-weight:700;color:#111;{WRAP}">{dk.esc(name)} {len(hit)}건</span>'
-                f'<span style="flex:none;font-size:{dk.TINY};color:{dk.SUB};">{was}</span></div>')
-        rows = "".join(f'<span style="display:flex;align-items:flex-start;gap:9px;margin:6px 0 0;">'
-                       f'<span style="flex:none;width:4px;height:4px;margin-top:15px;border-radius:50%;background:#111;"></span>'
-                       f'<span style="min-width:0;font-size:{dk.BODY};line-height:34px;color:#333;{WRAP}">{dk.esc(e["event"])}'
-                       f' <span style="color:{dk.SUB};font-size:{dk.TINY};white-space:nowrap;">보도 {e.get("sourceCount")}곳</span></span></span>' for e in hit)
-        items.append((len(hit), head + rows))
-    return [h for _, h in sorted(items, key=lambda x: -x[0])]
+        if len(hit) >= 2:
+            out.append((name, hit, sum(1 for e in prev if kind_of(e, words)) if prev is not None else None))
+    return sorted(out, key=lambda g: -len(g[1]))
+
+
+def kind_item(name, hit, was):
+    subs = [dot_line(dk.esc(e["event"]) + f' <span style="color:{dk.SUB};font-size:{dk.TINY};white-space:nowrap;">보도 {e.get("sourceCount")}곳</span>') for e in hit]
+    return dk.news_item(dk.esc(f"{name} {len(hit)}건"), None, "", subs, "", [f"어제 {was}건"] if was is not None else [])
+
+
+def top_facts(evs, day):
+    """여러 곳이 가장 많이 전한 사실 — 전한 곳 수 많은 순, 같으면 사건 순서."""
+    rows = [(f, e) for e in evs for f in lines_of(e)]
+    rows.sort(key=lambda x: -(x[0].get("sources") or 0))
+    return rows
+
+
+def top_fact_item(f, e, day):
+    line, by = NR.fact_parts(f)
+    body = f'<span style="{SUM}margin-top:0;">{dk.esc(line)}{tail(by, past_day(f.get("when"), day))}</span>'
+    meta = f'<span style="display:block;margin:8px 0 1px;{META}">{f.get("sources")}곳이 전함 · {dk.esc(e["event"])}</span>'
+    return body + meta
+
+
+def sector_bars(evs):
+    """분야별 사실 수 — 막대 줄 카드(가이드라인 7-4 dk.bar_row), 많은 순 5줄 + 같은 카드 안 더 보기."""
+    n = {}
+    for e in evs:
+        k = (e.get("sector") or "").strip() or "분야 없음"
+        n[k] = n.get(k, 0) + len(lines_of(e))
+    rows = sorted(n.items(), key=lambda x: -x[1])
+    top = rows[0][1]
+    vals = [f'{v}줄' for _, v in rows]
+    w = dk.bar_widths([dk.esc(k) for k, _ in rows], vals)
+    return dk.card_of([dk.bar_row(dk.esc(k), v / top, dk.GAUGE_BLACK, f'{v}줄', w, first=(i == 0)) for i, (k, v) in enumerate(rows)], fold_at=dk.MORE_SHOWN, noun="분야"), rows
 
 
 def ahead(evs, day):
     """앞으로 날짜가 정해진 일 — 사실의 날짜가 그날 뒤인 줄, 가까운 날부터."""
     rows = []
     for e in evs:
-        for f in e.get("facts") or []:
+        for f in lines_of(e):
             w = f.get("when") or ""
-            if (f.get("sources") or 0) < 2 or not re.fullmatch(r"\d{4}(-\d{2}(-\d{2})?)?", w) or w[:len(day)] <= day[:len(w)]:
+            if not re.fullmatch(r"\d{4}(-\d{2}(-\d{2})?)?", w) or w[:len(day)] <= day[:len(w)]:
                 continue
             y, mo, dd = (w.split("-") + ["", ""])[:3]
             label = (f"{int(mo)}월 {int(dd)}일" if dd else f"{int(mo)}월" if mo else "") if y == day[:4] else (f"{y}년" + (f" {int(mo)}월" if mo else "") + (f" {int(dd)}일" if dd else ""))
-            by = (f.get("origin") or "").strip()
-            tail = f' <span style="color:{dk.SUB};font-size:{dk.TINY};white-space:nowrap;">- {dk.esc(by)}</span>' if by else ""
-            rows.append((w, f'<span style="display:block;font-size:20px;line-height:30px;font-weight:700;color:#111;">{label}</span>'
-                            f'<span style="display:block;margin:6px 0 0;font-size:{dk.BODY};line-height:34px;color:#333;{WRAP}">{dk.esc(f.get("what") or "")}{tail}</span>'))
+            line, by = NR.fact_parts(f)
+            rows.append((w, dk.news_item(dk.esc(label), None, "", [f'<span style="{SUM}">{dk.esc(line)}{tail(by)}</span>'], "", [])))
     return [h for _, h in sorted(rows, key=lambda x: x[0])]
+
+
+def summary_lines(evs, groups, sectors, soon_n, facts):
+    """주요 내용 — 아래 구획들의 첫 값을 한 줄씩(코드로 만든 문장, AI 0)."""
+    out = []
+    if evs:
+        out.append(f'가장 많이 보도된 사건은 {evs[0]["event"]}(보도 {evs[0].get("sourceCount")}곳)입니다.')
+    for name, hit, was in groups[:1]:
+        out.append(f'{name} 사건이 {len(hit)}건입니다' + (f"(어제 {was}건)." if was is not None else "."))
+    if facts:
+        f, e = facts[0]
+        out.append(f'여러 곳이 가장 많이 전한 사실은 {f.get("sources")}곳이 전한 {e["event"]} 관련 내용입니다.')
+    named = [r for r in sectors if r[0] != "분야 없음"]
+    if named:
+        out.append(f'사실이 가장 많은 분야는 {named[0][0]}({named[0][1]}줄)입니다.')
+    if soon_n:
+        out.append(f'앞으로 날짜가 정해진 일은 {soon_n}건입니다.')
+    return out
 
 
 def prev_events(past, day):
     import datetime
     p = os.path.join(past, f"{datetime.date.fromisoformat(day) - datetime.timedelta(days=1)}.json") if past else ""
-    return shown(json.load(open(p, encoding="utf-8"))) if p and os.path.exists(p) else None
+    return events(json.load(open(p, encoding="utf-8"))) if p and os.path.exists(p) else None
+
+
+def rules(items, noun):
+    return dk.more_list(items, noun=noun, indent=dk.ALIGN_PX)
 
 
 def main():
@@ -189,15 +237,21 @@ def main():
     evs = events(d)
     px, kospi = prices(day, {st["code"] for e in evs for st in e.get("stocks") or [] if st.get("code")})
     urls = post_urls()
-    items = [x for x in (event_item(e, day, px, kospi, urls) for e in evs) if x]
+    items = [event_item(e, day, px, kospi, urls) for e in evs]
+    groups, facts, soon = kind_groups(evs, prev_events(past, day)), top_facts(evs, day), ahead(evs, day)
+    bars, sectors = sector_bars(evs)
     lead = (f'<p data-seo-lead="1" style="{dk.SEO_LEAD}{WRAP}">{m}월 {dd}일({wd}) 한국 시장 소식 가운데 두 곳 이상이 보도한 사건 '
-            f'{len(items)}건과, 그 안에서 여러 곳이 같이 전한 사실입니다.</p>')
-    kinds, soon = same_kind(shown(d), prev_events(past, day)), ahead(evs, day)
-    page = lead + (dk.section("오늘 같은 종류 사건이 여럿", dk.item_rules(kinds)) if kinds else "") + (dk.section("앞으로 날짜가 정해진 일", dk.item_rules(soon)) if soon else "") + dk.section(f"{m}월 {dd}일 사건 {len(items)}건", dk.more_list(items, noun="사건"))
+            f'{len(items)}건과, 그 안에서 여러 곳이 같이 전한 사실 {len(facts)}줄입니다.</p>')
+    page = (lead + dk.section("주요 내용", dk.emph_list(summary_lines(evs, groups, sectors, len(soon), facts)))
+            + (dk.section("오늘 같은 종류 사건이 여럿", rules([kind_item(*g) for g in groups], "묶음")) if groups else "")
+            + dk.section("여러 곳이 가장 많이 전한 사실", rules([top_fact_item(f, e, day) for f, e in facts], "사실"))
+            + dk.section("분야별 사실 수", bars)
+            + (dk.section("앞으로 날짜가 정해진 일", rules(soon, "일정")) if soon else "")
+            + dk.section(f"{m}월 {dd}일 사건 {len(items)}건", rules(items, "사건")))
     body = dk.WRAP_OPEN + page + dk.WRAP_CLOSE
     out = os.path.join(OUT, "mock_kr_facts_day.html")
-    print(dk.write_mock(body, out, f"{m}월 {dd}일 한국 시장 사실 정리"), "· 사건", len(items), "· 같은 종류 묶음", len(kinds), "· 앞날 줄", len(soon), "· 코스피", kospi,
-          "· 그날 등락 있는 종목", sum(1 for v in px.values() if v[0] is not None))
+    print(dk.write_mock(body, out, f"{m}월 {dd}일 한국 시장 사실 정리"), "· 사건", len(items), "· 사실", len(facts), "· 묶음", len(groups), "· 분야", len(sectors),
+          "· 앞날 줄", len(soon), "· 코스피", kospi)
 
 
 if __name__ == "__main__":
