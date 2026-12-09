@@ -186,7 +186,10 @@ def extract(broker: str, pdf: bytes | str) -> dict:
     ai = bool(AI_MARK.search(t))
     if broker == "kiwoom" and ai:
         broker = "kiwoom_ai"
-    out = PARSERS[broker](t)
+    parser = PARSERS.get(broker)
+    out = parser(t) if parser else {"rating": None, "rating_action": None, "target": None, "target_dir": None, "price": None, "price_date": None, "est": {}}
+    if not parser:
+        out["parser"] = "없음"   # 이 증권사 숫자 틀이 아직 없다 — 종목 · 이전 목표가 · 계산법만 공통으로 찾는다
     out["ai"] = ai
     out["stock_name"], out["stock_code"] = _stock(t)
     m = re.search(r"([가-힣A-Za-z0-9&.\-() ]{1,40}?)\s*\(\s*([A-Z][A-Z0-9.\-]{0,9})\.US\s*\)", t)

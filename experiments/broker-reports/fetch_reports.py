@@ -1,19 +1,19 @@
-"""증권사 해외(미국) 종목 리포트 받기 — 로그인 없이 · robots 에 걸리지 않는 네 곳만.
+"""증권사 종목 리포트 받기 → 숫자 · 논리 뽑기 → 정보만 기록 (PDF 는 저장하지 않음).
 
-    python experiments/broker-reports/fetch_reports.py --store DIR [--days 14] [--only mirae,kiwoom] [--dry]
+    python experiments/broker-reports/fetch_reports.py --store DIR [--days 14] [--only kiwoom_kr,hmsec_kr] [--ai-max 40] [--dry]
 
-받는 곳 (2026-12-09 조사, 비공개 시장-전망-리포트-기획.md 0절 표)
-  mirae   미래에셋증권  기업분석 게시판(categoryId=1800)을 제목 "US" 로 검색 → /bbs/download/{번호}.pdf
-  kiwoom  키움증권      AI 보고서 게시판 목록 JSON → bbn.kiwoom.com/rf{메뉴}{번호}   (제목이 「[AI …」 면 ai=true)
-  ibk     IBK투자증권   해외기업분석 목록 HTML → 상세 페이지의 PDF 이름 → /files/tradeinfo/overseasreport/{이름}
-  hmsec   현대차증권    해외주식 리포트 목록 JSON → /documents/research/{이름}
+받는 곳 (로그인 없이 · robots 에 걸리지 않는 곳만, 비공개 시장-전망-리포트-기획.md 0절 표)
+  미국 종목  mirae     미래에셋증권  기업분석 게시판(categoryId=1800)을 제목 "US" 로 검색 (PDF 에 글자가 없어 숫자 · 논리 못 뽑음 — 목록 칸만)
+             kiwoom    키움증권      AI 보고서 게시판 (제목이 「[AI …」 면 ai=true — 증권사 의견이 아니라 컨센서스)
+             ibk       IBK투자증권   해외기업분석 (숫자 틀 없음 — 공통 칸 · 논리만)
+             hmsec     현대차증권    해외주식 리포트 (숫자 틀 없음 — 공통 칸 · 논리만)
+  한국 종목  kiwoom_kr 키움증권      기업분석(CR)
+             hmsec_kr  현대차증권    기업 리포트 · 기업 노트 (산업 리포트는 나중)
 
-쓰는 자리 = --store (워크플로에선 비공개 상태 저장소 alphascope-state 의 broker-reports 브랜치)
-  index.json                          받은 리포트 전부(한 줄 = 한 리포트). 키 = "{증권사}:{번호}" — 이미 있으면 다시 받지 않는다
-  pdf/{증권사}/{YYYY-MM}/{날짜}_{번호}.pdf   원문 PDF
-PDF 는 저작물이라 공개 저장소 · gh-pages · 실행 artifact 에 올리지 않는다. 내부 분석 재료로만(원문을 싣지 않음).
-
-AI 0 · Blogger 0 · gh-pages 0. 요청 사이 2초 쉼. 한 곳이 실패해도 나머지는 받는다(실패 줄은 ::warning::).
+한 건마다: PDF 를 메모리로 받기 → extract_facts(숫자, AI 0) → analyze_claims(논리, AI 사슬 "broker" = 3.1 lite → 3.5 lite → Nemotron)
+→ 원문 겹침 · 없는 숫자 거르기 → reports/ · claims/ 월별 jsonl 에 덧붙임 → PDF 버림.
+AI 는 실행마다 --ai-max 건까지, 넘거나 사슬이 막히면 `대기` 로 남겨 다음 실행이 이어 한다(버리지 않음).
+로그에는 건수 · 제목만 찍는다(실행 로그는 공개 — 뽑은 논리 글은 찍지 않음). 요청 사이 2초 쉼.
 """
 from __future__ import annotations
 
@@ -38,7 +38,10 @@ UA = {
     "Accept-Language": "ko-KR,ko;q=0.9",
 }
 PAUSE = 2.0
-BROKERS = {"mirae": "미래에셋증권", "kiwoom": "키움증권", "ibk": "IBK투자증권", "hmsec": "현대차증권"}
+BROKERS = {"mirae": "미래에셋증권", "kiwoom": "키움증권", "ibk": "IBK투자증권", "hmsec": "현대차증권",
+           "kiwoom_kr": "키움증권", "hmsec_kr": "현대차증권"}
+MARKET = {"kiwoom_kr": "kr", "hmsec_kr": "kr"}             # 나머지는 미국 종목 리포트
+PARSER = {"kiwoom": "kiwoom", "kiwoom_kr": "kiwoom", "hmsec_kr": "hmsec"}   # extract_facts 숫자 틀. 없는 곳은 공통 칸만
 # 제목 속 미국 종목 표시: "(CRDO US/매수)" · "(SBUX.US)" · "[NVIDIA]" 는 못 잡음(빈 칸으로 둔다)
 TICKER_RE = re.compile(r"\b([A-Z][A-Z0-9.\-]{0,9})(?:\.| )US\b")
 
@@ -206,10 +209,75 @@ def list_hmsec(since: dt.date) -> list[dict]:
     return out
 
 
-LISTERS = {"mirae": list_mirae, "kiwoom": list_kiwoom, "ibk": list_ibk, "hmsec": list_hmsec}
+def list_kiwoom_kr(since: dt.date) -> list[dict]:
+    """키움증권 기업분석(CR) — AI 보고서와 같은 목록 몸통. 제목 꼴 「종목 (코드): …」."""
+    out, page = [], 1
+    today = dt.datetime.now(KST).date()
+    while True:
+        r = _get("POST", "https://bbn.kiwoom.com/research/SResearchCRListAjax",
+                 data={"pageNo": page, "stdate": since.strftime("%Y%m%d"), "eddate": today.strftime("%Y%m%d"),
+                       "f_keyField": "", "f_key": ""},
+                 headers={"X-Requested-With": "XMLHttpRequest", "Referer": "https://bbn.kiwoom.com/research/VAnalCorpView"})
+        lst = r.json().get("researchList") or []
+        for x in lst:
+            day = dt.datetime.strptime(x["makeDt"], "%Y.%m.%d").date()
+            if day < since:
+                continue
+            out.append({"id": f'{x["rMenuGb"]}{x["sqno"]}', "date": day.isoformat(), "title": (x.get("titl") or "").strip(),
+                        "analyst": (x.get("workId") or "").strip(),
+                        "pdf_url": f'https://bbn.kiwoom.com/rf{x["rMenuGb"]}{x["sqno"]}',
+                        "page_url": "https://www3.kiwoom.com/h/invest/research/VAnalCorpView",
+                        "extra": {"sector": (x.get("tpobNm") or "").strip()}})
+        if len(lst) < 15 or page >= 50:
+            break
+        page += 1
+    return out
 
 
-# ---------------------------------------------------------------- 받기 · 기록
+def list_hmsec_kr(since: dt.date) -> list[dict]:
+    """현대차증권 국내 기업분석 — categoryMenu 1 = 기업 리포트 · 2 = 기업 노트 (산업 7 · 8 은 나중)."""
+    out = []
+    for menu in ("1", "2"):
+        page = 1
+        while True:
+            body = json.dumps({"category": "기업산업분석", "categoryMenu": menu, "query": "", "pageNum": page, "pageSize": 30},
+                              ensure_ascii=False).encode("utf-8")
+            r = _get("POST", "https://www.hmsec.com/api/v2/investor/domestic/list", data=body,
+                     headers={"Content-Type": "application/json; charset=utf-8"})
+            res = (r.json().get("data") or {}).get("result") or []
+            lst = res[0].get("items", []) if res else []
+            old = False
+            for x in lst:
+                day = dt.date.fromisoformat(x["date"][:10])
+                if day < since:
+                    old = True
+                    continue
+                if not x.get("pdf_file_name"):
+                    continue
+                out.append({"id": x["document_id"], "date": day.isoformat(), "title": (x.get("title") or "").strip(),
+                            "analyst": (x.get("analyst") or "").strip(),
+                            "pdf_url": f'https://www.hmsec.com/documents/research/{x["pdf_file_name"]}',
+                            "page_url": "https://www.hmsec.com/",
+                            "extra": {"category": x.get("category") or "", "stock_name": (x.get("stk_name") or "").strip()}})
+            if old or len(lst) < 30 or page >= 50:
+                break
+            page += 1
+    return out
+
+
+LISTERS = {"mirae": list_mirae, "kiwoom": list_kiwoom, "ibk": list_ibk, "hmsec": list_hmsec,
+           "kiwoom_kr": list_kiwoom_kr, "hmsec_kr": list_hmsec_kr}
+
+
+# ---------------------------------------------------------------- 분석 · 기록
+#
+# index.json            받은 리포트 목록(한 줄 = 한 리포트, 키 "{곳}:{번호}"). status = 끝 · 대기(AI 못 돌림 → 다음 실행에 다시) · 받기 실패
+# reports/{YYYY-MM}.jsonl  리포트 표 ① — 한 줄 = 한 리포트(숫자 칸 · 원문 주소 · sha256). 덧붙이기만
+# claims/{YYYY-MM}.jsonl   논리 표 ② — 한 줄 = 주장 하나(우리 말 요지 · 근거 숫자 · 확인 지표). 덧붙이기만
+# 달 = 리포트 날짜의 달. PDF 는 메모리에서만 읽고 버린다(저장 X). 리포트 문장 · 브로커 요약 글은 남기지 않는다.
+
+VER = "1"   # 뽑는 틀 버전 — 칸 · 정의를 바꾸면 올리고 비공개 정의-변경-이력에 한 줄
+
 
 def load_index(store: str) -> dict:
     p = os.path.join(store, "index.json")
@@ -226,64 +294,136 @@ def save_index(store: str, idx: dict) -> None:
     os.replace(tmp, os.path.join(store, "index.json"))
 
 
+def append(store: str, kind: str, month: str, rows: list[dict]) -> None:
+    if not rows:
+        return
+    p = os.path.join(store, kind, f"{month}.jsonl")
+    os.makedirs(os.path.dirname(p), exist_ok=True)
+    with open(p, "a", encoding="utf-8") as f:
+        for r in rows:
+            f.write(json.dumps(r, ensure_ascii=False) + "\n")
+
+
+def _pool():
+    try:
+        from llm_chain import LLMPool
+        return LLMPool("broker", label="broker-claims")
+    except Exception as e:  # noqa: BLE001
+        print(f"::warning::[broker] AI 사슬을 못 엶 — 숫자만 담고 논리는 대기 ({type(e).__name__}: {str(e)[:120]})")
+        return None
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--store", required=True, help="index.json · pdf/ 를 두는 폴더")
+    ap.add_argument("--store", required=True, help="index.json · reports/ · claims/ 를 두는 폴더")
     ap.add_argument("--days", type=int, default=14, help="며칠 전 글까지 볼지(이미 받은 것은 건너뜀)")
-    ap.add_argument("--only", default="", help="쉼표로 증권사 고르기: " + ",".join(BROKERS))
-    ap.add_argument("--dry", action="store_true", help="목록만 보고 PDF 는 받지 않음")
+    ap.add_argument("--only", default="", help="쉼표로 고르기: " + ",".join(BROKERS))
+    ap.add_argument("--ai-max", type=int, default=40, help="이번 실행 AI 호출 상한(리포트 수). 넘는 것은 대기 → 다음 실행")
+    ap.add_argument("--dry", action="store_true", help="목록만 보고 받지 않음")
     a = ap.parse_args()
+
+    sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    from extract_facts import extract          # noqa: E402
+    from analyze_claims import analyze         # noqa: E402
 
     os.makedirs(a.store, exist_ok=True)
     idx = load_index(a.store)
     since = dt.datetime.now(KST).date() - dt.timedelta(days=a.days)
     pick = [b for b in (a.only.split(",") if a.only else BROKERS) if b]
     now = dt.datetime.now(KST).isoformat(timespec="seconds")
-    total_new = fails = 0
+    fails = 0
 
+    # 1) 목록 → 새 항목을 index 에 `대기` 로
     for b in pick:
         name = BROKERS[b]
         try:
             items = LISTERS[b](since)
         except Exception as e:  # 한 곳이 막혀도 나머지는 받는다
             fails += 1
-            print(f"::warning::[broker] {name} 목록 실패 — {type(e).__name__}: {str(e)[:200]}")
+            print(f"::warning::[broker] {name}({b}) 목록 실패 — {type(e).__name__}: {str(e)[:200]}")
             continue
         new = [it for it in items if f"{b}:{it['id']}" not in idx]
-        print(f"[broker] {name} 목록 {len(items)}건 (since {since}) · 새로 {len(new)}건")
+        print(f"[broker] {name}({b}) 목록 {len(items)}건 (since {since}) · 새로 {len(new)}건")
         for it in new:
-            if not it.get("pdf_url"):
-                print(f"::warning::[broker] {name} {it['id']} PDF 주소 없음 — {it['title'][:40]}")
-                continue
-            rec = {"broker": b, "broker_name": name, **{k: v for k, v in it.items() if k != "extra"},
-                   "tickers": _tickers(it["title"]), "ai": bool(it.get("ai")), "fetched_at": now, **({"extra": it["extra"]} if it.get("extra") else {})}
             if a.dry:
                 print(f"  (dry) {it['date']} {it['title'][:70]}")
                 continue
-            try:
-                r = _get("GET", it["pdf_url"], headers={"Referer": it.get("page_url") or ""})
-            except Exception as e:
-                fails += 1
-                print(f"::warning::[broker] {name} {it['id']} PDF 받기 실패 — {type(e).__name__}: {str(e)[:150]}")
-                continue
+            idx[f"{b}:{it['id']}"] = {"broker": b, "broker_name": name, "market": MARKET.get(b, "us"),
+                                      **{k: v for k, v in it.items() if k != "extra"},
+                                      "tickers": _tickers(it["title"]), "ai": bool(it.get("ai")),
+                                      **({"sector": it["extra"]["sector"]} if (it.get("extra") or {}).get("sector") else {}),
+                                      "fetched_at": now, "status": "대기"}
+    if a.dry:
+        return 0
+
+    # 2) 대기 줄(새 것 + 지난 실행에서 남은 것 + status 없는 옛 줄) — 최근 것부터 받아 분석
+    todo = sorted([k for k, x in idx.items() if x.get("status", "대기") == "대기"], key=lambda k: idx[k]["date"], reverse=True)
+    pool, ai_used, ai_fail_run = None, 0, 0
+    done = waiting = 0
+    for key in todo:
+        rec = idx[key]
+        if not rec.get("pdf_url"):
+            rec["status"] = "받기 실패"
+            print(f"::warning::[broker] {key} PDF 주소 없음")
+            continue
+        try:
+            r = _get("GET", rec["pdf_url"], headers={"Referer": rec.get("page_url") or ""})
             data = r.content
             if not data.startswith(b"%PDF"):
-                fails += 1
-                print(f"::warning::[broker] {name} {it['id']} PDF 아님({r.headers.get('content-type')}, {len(data)}B) — 건너뜀")
-                continue
-            rel = f"pdf/{b}/{it['date'][:7]}/{it['date']}_{re.sub(r'[^0-9A-Za-z_-]', '_', it['id'])}.pdf"
-            path = os.path.join(a.store, rel)
-            os.makedirs(os.path.dirname(path), exist_ok=True)
-            with open(path, "wb") as f:
-                f.write(data)
-            rec.update({"pdf": rel, "bytes": len(data), "sha256": hashlib.sha256(data).hexdigest()})
-            idx[f"{b}:{it['id']}"] = rec
-            total_new += 1
-            print(f"  + {it['date']} {it['title'][:70]} ({len(data) // 1024}KB)")
+                raise ValueError(f"PDF 아님({r.headers.get('content-type')}, {len(data)}B)")
+        except Exception as e:  # noqa: BLE001
+            fails += 1
+            print(f"::warning::[broker] {key} PDF 받기 실패 — {type(e).__name__}: {str(e)[:150]}")
+            continue   # 대기 그대로 — 다음 실행에 다시
+        rec.update({"bytes": len(data), "sha256": hashlib.sha256(data).hexdigest()})
+        rec.pop("pdf", None)    # 옛 실행이 저장하던 PDF 경로 — 이제 PDF 를 두지 않는다
+        rec.pop("extra", None)  # 옛 실행이 담던 증권사 요약 글 — 원문 문장은 남기지 않는다
 
-    if not a.dry:
-        save_index(a.store, idx)
-    print(f"[broker] 새로 받음 {total_new}건 · 실패 {fails}곳/건 · 전체 기록 {len(idx)}건")
+        try:
+            facts = extract(PARSER.get(rec["broker"], rec["broker"]), data)
+        except Exception as e:  # noqa: BLE001
+            facts = {"text_ok": False, "missing": ["text"], "error": f"{type(e).__name__}: {str(e)[:120]}"}
+
+        claims = None
+        if facts.get("text_ok"):
+            if ai_used >= a.ai_max or ai_fail_run >= 3:
+                waiting += 1
+                continue   # 대기 그대로 — 숫자도 다음 실행에 같이 담는다(한 리포트 = 한 줄)
+            pool = pool or _pool()
+            if pool is None:
+                waiting += 1
+                continue
+            ai_used += 1
+            try:
+                claims = analyze(data, pool, facts=facts)
+                ai_fail_run = 0
+            except Exception as e:  # noqa: BLE001
+                ai_fail_run += 1
+                print(f"::warning::[broker] {key} 논리 뽑기 실패 — {type(e).__name__}: {str(e)[:150]}")
+                waiting += 1
+                continue
+
+        month = rec["date"][:7]
+        base = {"key": key, "broker": rec["broker_name"], "market": rec["market"] if "market" in rec else MARKET.get(rec["broker"], "us"),
+                "date": rec["date"], "ai": bool(facts.get("ai") or rec.get("ai")), "stock_code": facts.get("stock_code"), "stock_name": facts.get("stock_name")}
+        row = {**base, "title": rec.get("title", ""), "analyst": rec.get("analyst", ""), "sector": rec.get("sector", ""),
+               "kind": (claims or {}).get("kind", ""), "facts": facts,
+               "claims_n": len((claims or {}).get("claims") or []),
+               **({k: claims[k] for k in ("dropped_copied", "dropped_numbers", "dropped_invalid", "model")} if claims else {}),
+               "pdf_url": rec["pdf_url"], "page_url": rec.get("page_url", ""), "sha256": rec["sha256"],
+               "ver": VER, "analyzed_at": now}
+        append(a.store, "reports", month, [row])
+        append(a.store, "claims", month, [{**base, "kind": claims.get("kind", ""), "model": claims.get("model"), "ver": VER, **c}
+                                          for c in (claims or {}).get("claims") or []])
+        rec.update({"status": "끝", "analyzed_at": now, "text_ok": bool(facts.get("text_ok")), "claims_n": row["claims_n"]})
+        done += 1
+        print(f"  + {rec['date']} {rec['broker_name']} {(facts.get('stock_name') or rec.get('title', ''))[:30]} — "
+              f"숫자 빈칸 {len(facts.get('missing') or [])} · 논리 {row['claims_n']}줄" + ("" if facts.get("text_ok") else " (글자 없음)"))
+
+    save_index(a.store, idx)
+    left = sum(1 for x in idx.values() if x.get("status") == "대기")
+    print(f"[broker] 분석 담음 {done}건 · AI 호출 {ai_used}회(상한 {a.ai_max}) · 대기 {left}건 · 실패 {fails}곳/건 · 전체 기록 {len(idx)}건")
     return 0
 
 

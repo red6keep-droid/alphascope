@@ -129,6 +129,8 @@ CHAINS = {
     "news-alt": ["gemini-lite", "groq", "groq-qwen", "nvidia-nemotron"],
     # 기록용 작은 검사(뉴스 글 방향, news-posts/dir_check.py) — 글 쓴 회사(Google)와 다른 회사 모델 하나만. 실패하면 건너뛰고 예비로 넘기지 않는다
     "check-small": ["groq-oss20"],
+    # 증권사 리포트 논리 표(broker-reports/analyze_claims.py) — 리포트당 출력 1.5 ~ 3천 토큰이라 Qwen(호출당 출력 1,000) · Groq 는 넣지 않는다. flash X
+    "broker": ["gemini-lite31", "gemini-lite", "nvidia-nemotron"],
 }
 
 # NVIDIA(build.nvidia.com) 무료 엔드포인트는 공식 FAQ 상 개발 · 테스트 · 연구 · 평가 전용 — "실제 최종 사용자에게 서비스하는 활동" 은

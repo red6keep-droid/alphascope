@@ -1,10 +1,10 @@
-# 증권사 해외(미국) 종목 리포트 받기 — 미래에셋증권 · 키움증권 · IBK투자증권 · 현대차증권 (로그인 없이 · robots 에 걸리지 않는 네 곳, 12-09 조사)
+# 증권사 종목 리포트 받기 · 분석 — 미국(미래에셋증권 · 키움증권 AI · IBK투자증권 · 현대차증권) · 한국(키움증권 기업분석 · 현대차증권 기업 리포트 · 노트)
 #
-# 실행: 매일 19:30 KST(GitHub cron) — 그날 낮에 올라온 리포트 + 지난 14일 중 못 받은 것. 사람은 Run workflow 버튼(deploy 끄면 받기 시험만).
-# 쓰기: 비공개 상태 저장소 alphascope-state 의 broker-reports 브랜치만 — index.json(받은 리포트 목록) · pdf/{증권사}/{YYYY-MM}/*.pdf
-#       PDF 는 증권사 저작물이라 공개 저장소 · gh-pages · 실행 artifact 에 올리지 않는다(내부 분석 재료로만).
-#       브랜치는 index.json 만 받아(sparse · blob:none) 이어 쓴다 — 쌓인 PDF 를 매번 내려받지 않음.
-# AI 0 · Blogger 0 · gh-pages 0. 크기 = 한 달 약 45MB(추정, 12-09) — 밤 기록 사본(state-backup)도 그만큼 는다.
+# 실행: 매일 19:30 KST(GitHub cron) — 지난 14일 중 못 받은 것 + 지난 실행에서 `대기` 로 남은 것. 사람은 Run workflow 버튼.
+# 한 건마다 PDF 를 메모리로 받아 숫자(파이썬) · 논리(AI 사슬 broker = Gemini 3.1 lite → 3.5 lite → Nemotron)를 뽑고 PDF 는 버린다.
+# 쓰기: 비공개 상태 저장소 alphascope-state 의 broker-reports 브랜치만 — index.json(받은 목록 · 상태) · reports/{YYYY-MM}.jsonl · claims/{YYYY-MM}.jsonl(덧붙이기만)
+#       뽑은 정보는 공개 저장소 · gh-pages · 실행 artifact · 로그에 올리지 않는다(로그 = 건수 · 제목만).
+# AI = 실행마다 최대 --ai-max(40)회, 평소 하루 약 8 ~ 15회. Blogger 0 · gh-pages 0. 크기 = 한 달 약 2MB(추정).
 name: 증권사 리포트 받기
 
 on:
@@ -13,7 +13,7 @@ on:
   workflow_dispatch:
     inputs:
       deploy:
-        description: '상태 저장소에 올리기 (끄면 받기 시험만 — 결과는 로그 줄 수로만)'
+        description: '상태 저장소에 올리기 (끄면 받기 · 분석 시험만 — AI 는 쓰고 결과는 버림, 로그는 건수만)'
         type: boolean
         default: true
       days:
@@ -30,7 +30,7 @@ concurrency:
 jobs:
   fetch:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 45
     env:
       STORE: /tmp/broker-reports
       DEPLOY: ${{ github.event_name == 'schedule' || inputs.deploy }}
@@ -42,7 +42,7 @@ jobs:
           python-version: '3.12'
 
       - name: Install
-        run: pip install requests
+        run: pip install requests pypdf
 
       # 브랜치가 있는데 못 받으면 멈춘다 — 빈 index 로 올려 기록을 덮지 않게
       - name: Previous index (alphascope-state broker-reports)
@@ -57,7 +57,7 @@ jobs:
           set +e; git ls-remote --exit-code --heads "$REPO" broker-reports >/dev/null; rc=$?; set -e
           if [ "$rc" = 0 ]; then
             git clone -q --depth 1 --filter=blob:none --no-checkout -b broker-reports "$REPO" "$STORE"
-            cd "$STORE" && git sparse-checkout set --no-cone /index.json && git checkout -q broker-reports
+            cd "$STORE" && git sparse-checkout set --no-cone /index.json /reports/ /claims/ && git checkout -q broker-reports
             echo "지난 기록 $(python -c 'import json;print(len(json.load(open("index.json",encoding="utf-8"))))') 건"
           elif [ "$rc" = 2 ]; then
             echo "broker-reports 브랜치 없음 — 처음 실행"
@@ -66,9 +66,11 @@ jobs:
             echo "::error::상태 저장소 확인 실패 ($rc)"; exit 1
           fi
 
-      - name: Fetch reports
+      - name: Fetch · analyze reports
         env:
           PYTHONIOENCODING: utf-8
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          NVIDIA_API_KEY: ${{ secrets.NVIDIA_API_KEY }}
         run: python experiments/broker-reports/fetch_reports.py --store "$STORE" --days "${{ inputs.days || '14' }}"
 
       - name: Save (alphascope-state broker-reports)
@@ -79,9 +81,9 @@ jobs:
           git config core.sshCommand "ssh -i ~/.ssh/state_key -o IdentitiesOnly=yes"
           git add --sparse -A
           if git diff --cached --quiet; then echo "바뀐 것 없음"; else
-            n=$(git diff --cached --name-only -- pdf | wc -l)
+            n=$(git diff --cached -U0 -- reports | grep -c '^+{' || true)
             git commit -q -m "broker reports $(date -u +%FT%H:%MZ) +${n} [skip ci]" && git push -q origin HEAD:broker-reports
-            echo "올림: PDF ${n}개"
+            echo "올림: 리포트 ${n}줄"
           fi
 
       - name: Clean key
