@@ -12,7 +12,7 @@
   var VIO = '#6D28D9', UP = '#d93025', DN = '#1a73e8', UPL = '#F2A9A3', DNL = '#9DC2F2', FLAT = '#9CA3AF', GRID = '#ECF0F5', NOTE = '#6B7280', INK = '#111';
   var MA_COL = { 5: '#5BB450', 20: '#E5534B', 60: '#F08C2E', 120: '#9B59D0', 200: '#E879A6' };   // 네이버와 같은 색
   var UNITS = ['D', 'W', 'M', 'Q', 'Y'], UNIT_KO = { D: '일', W: '주', M: '월', Q: '분기', Y: '년' };
-  var MBG_UP = '#FAE6DE', MBG_DN = '#EAF6FB';   // MACD 배경 — MACD선(12 · 26)이 0 위 = 옅은 빨강, 아래 = 옅은 파랑. 막대(MACD − 시그널)와 따로 바뀐다
+  var MBG_UP = '#FDE8E8', MBG_DN = '#EAF6FB';   // MACD 배경 — MACD선(12 · 26)이 0 위 = 카드 상승 상자 바탕색, 아래 = 옅은 파랑. 막대(MACD − 시그널)와 따로 바뀐다
   var PKEY = 'as-chart';   // 전체 화면 지표 설정을 이 브라우저에 저장 — {ma:{5:…}, maOn, boll, lower, mbg}
   function prefLoad() { try { var o = JSON.parse(localStorage.getItem(PKEY) || 'null'); return o && typeof o === 'object' && o.ma ? o : null; } catch (e) { return null; } }
   var VIEW = { D: 60, W: 52, M: 36, Q: 24, Y: 15 }, MIN_SLOT = 7, AXIS_W = 66, FS = 13, TOPS = 22, XH = 22;   // MIN_SLOT = 봉 한 칸 최소 폭(몸통 5) · TOPS = 위 띠(범례 · 축 방식 · 위 날짜 칸)
