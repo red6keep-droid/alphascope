@@ -207,8 +207,8 @@ def main():
     items = [event_item(e, day, px, kospi, urls) for e in evs]
     groups = kind_groups(evs, prev_events(past, day))
     title = f"{m}.{dd} 증시 Newfact"   # 페이지 이름 — 날짜는 점 표기, Newfact 영어 (사용자 12-09)
-    count = (f'<h2 data-krfacts="1" style="{dk.H2}{dk.H2_LINE}justify-content:flex-end;text-align:right;font-size:16px;line-height:26px;margin-bottom:{11 - TIGHT}px;">'
-             f'{m}.{dd} {len(items)}건</h2>')   # 사건 수 줄 = 오른쪽 정렬 · 사실 줄(보조 글) 크기 16/26 · 아래 구분선 유지 (사용자 12-09)
+    count = (f'<div data-krfacts="1" style="color:#111;font-size:16px;line-height:26px;font-weight:700;text-align:right;margin:28px 0 {11 - TIGHT}px;{dk.H2_LINE}">'
+             f'{m}.{dd} {len(items)}건</div>')   # h2 가 아닌 div — 테마가 .post-body h2 를 20px !important 로 덮는다   # 사건 수 줄 = 오른쪽 정렬 · 사실 줄(보조 글) 크기 16/26 · 아래 구분선 유지 (사용자 12-09)
     no_title_rule = '<style>body:has([data-krfacts]) .pr-sticky{border-bottom:0;}</style>'   # 페이지 제목 줄 아래 구분선 없음 (사용자 12-09, news_render 머리 기사와 같은 방법)
     page = no_title_rule + dk.emph_list(summary_lines(evs, groups)) + count + rules(items, "사건")
     body = dk.WRAP_OPEN + page + dk.WRAP_CLOSE
