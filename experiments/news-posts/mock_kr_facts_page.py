@@ -24,7 +24,6 @@ import design_kit as dk  # noqa: E402
 import news_render as NR  # noqa: E402  사건 고르기 · 사실 줄 글 = 리포트와 같은 함수
 
 OUT = os.path.join(HERE, "output")
-WEEK = "월화수목금토일"
 WRAP = "word-break:normal;overflow-wrap:break-word;"   # 본문 줄바꿈 = 글자 단위 (뉴스 · 시황 본문과 같게)
 
 
@@ -181,21 +180,6 @@ def prev_events(past, day):
     return events(json.load(open(p, encoding="utf-8"))) if p and os.path.exists(p) else None
 
 
-def name_options(m, dd, wd, n):
-    """페이지 이름 시안 — [(이름표, 이름)], 첫째(추천)를 목업 제목으로 쓴다. 정해지면 하나만 남긴다."""
-    return [("A안 (추천)", f"{m}월 {dd}일({wd}) 한국 증시, 여러 곳이 함께 전한 사건 {n}건"),
-            ("B안", f"{m}월 {dd}일({wd}) 한국 증시 사건과 확인된 사실"),
-            ("C안", f"{m}월 {dd}일 한국 증시 팩트 체크"),
-            ("지금", f"{m}월 {dd}일 한국 시장 사실 정리")]
-
-
-def name_box(names):
-    """목업에만 — 이름 시안 상자(발행 화면에는 없음)."""
-    rows = "".join(f'<span style="display:block;"><b style="color:#111;">{dk.esc(k)}</b> {dk.esc(v)}</span>' for k, v in names)
-    return (f'<div style="margin:0 0 20px;padding:10px 12px;border:1px dashed #CBD5E1;border-radius:8px;font-size:{dk.TINY};line-height:{dk.LH_TINY};color:#333;">'
-            f'<span style="display:block;color:{dk.SUB};margin-bottom:4px;">페이지 이름 시안 (목업에만)</span>{rows}</div>')
-
-
 def rules(items, noun):
     return dk.more_list(items, noun=noun, indent=dk.ALIGN_PX)
 
@@ -208,18 +192,17 @@ def main():
     day = d["day"]
     y, m, dd = (int(x) for x in day.split("-"))
     import datetime
-    wd = WEEK[datetime.date(y, m, dd).weekday()]
     evs = events(d)
     px, kospi = prices(day, {st["code"] for e in evs for st in e.get("stocks") or [] if st.get("code")})
     urls = post_urls()
     items = [event_item(e, day, px, kospi, urls) for e in evs]
     groups = kind_groups(evs, prev_events(past, day))
-    names = name_options(m, dd, wd, len(items))
-    page = (name_box(names) + dk.emph_list(summary_lines(evs, groups))
+    title = f"{m}월 {dd}일 한국증시 뉴팩트"   # 페이지 이름
+    page = (dk.emph_list(summary_lines(evs, groups))
             + dk.section(f"{m}월 {dd}일 사건 {len(items)}건", rules(items, "사건")))
     body = dk.WRAP_OPEN + page + dk.WRAP_CLOSE
     out = os.path.join(OUT, "mock_kr_facts_day.html")
-    print(dk.write_mock(body, out, names[0][1]), "· 사건", len(items), "· 묶음", len(groups), "· 코스피", kospi)
+    print(dk.write_mock(body, out, title), "· 사건", len(items), "· 묶음", len(groups), "· 코스피", kospi)
 
 
 if __name__ == "__main__":
