@@ -2,8 +2,8 @@
 
 화면이 답하는 질문 = "오늘 한국 시장 소식 가운데 여러 곳이 같이 보도한 일은 무엇이고, 확인된 사실은 무엇인가".
 모양 = 가이드라인 10절 뉴스 목록(dk.news_item: 제목 17/31 · 줄 16/26 · 맨 아래 메타 14/20, 구분선 목록 dk.more_list · item_rules) — 리포트 `한국 주요 뉴스` 와 같은 꼴.
-  사건 = 이름 · 사실 줄(2곳 이상이 전한 줄, 받은 순서 그대로 · 줄 끝 출처 기관과 지난 날 날짜) · 관련 종목 그날 등락과 코스피 대비 · Newfact 기사 연결 · 메타(분야 · 보도 n곳).
-사건 목록 위 = 주요 내용 카드 하나(dk.emph_list): 가장 많이 보도된 사건 · 같은 종류 사건 묶음(어제 건수와 견줌 — --past 폴더에 어제 파일이 있을 때).
+  목록 = 사건 이름(길어도 그대로) + 첫 사실 줄 한 줄(넘치면 …). 줄을 누르면 팝업(dk.news_pop_body)에 사실 줄 전부(줄 끝 출처 기관 · 지난 날 날짜) ·\n  관련 종목 그날 등락과 코스피 대비 · Newfact 기사 연결 · 메타(분야 · 보도 n곳). 사실 줄이 하나여도 팝업.
+사건 목록 위 = 머리 없는 강조 카드 하나(dk.emph_list): 가장 많이 보도된 사건 · 같은 종류 사건 묶음(어제 건수와 견줌 — --past 폴더에 어제 파일이 있을 때).
   머리 문장 · 따로 떼어 낸 구획(가장 많이 전한 사실 · 분야별 막대 · 앞날 일정)은 사건 목록과 겹쳐 두지 않는다.
   같은 종류 묶음은 수집기 `topic` 값이 오기 전이라 아래 KINDS 낱말로 묶는다(목업용 — 놓치는 사건이 있을 수 있다).
 AI 0 · 블로그 쓰기 0 — 로컬 HTML 만. 시세 = gh-pages kr.json(코스피) · search/kr.json · quick-kr 브랜치(있으면).
@@ -120,13 +120,28 @@ def stock_line(e, px, kospi):
     return f'<span data-no-tri="1" style="display:block;margin:8px 0 0;{META}">{" · ".join(parts)}</span>' if parts else ""
 
 
+ONE_LINE = "display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;"   # 목록의 사실 줄 = 한 줄, 넘치면 …
+
+
 def event_item(e, day, px, kospi, urls):
-    subs = [dot_line(fact_html(f, day)) for f in lines_of(e)] + [stock_line(e, px, kospi)]
+    """목록 한 줄 = 제목(길어도 그대로) + 첫 사실 줄 한 줄(넘치면 …). 줄 전체를 누르면 팝업에 사실 줄 전부 · 관련 종목 · 기사 연결 · 메타."""
+    facts = lines_of(e)
+    title = NR.FN.plain(e["event"])
+    first = NR.fact_parts(facts[0])[0]
+    row = (f'<span style="display:flex;align-items:flex-start;gap:8px;margin:4px 0 0;">'
+           f'<span style="flex:none;width:3px;height:3px;margin-top:12px;border-radius:50%;background:#111;"></span>'
+           f'<span style="{SUM}{ONE_LINE}margin-top:0;min-width:0;flex:1;">{dk.esc(first)}</span></span>')
+    item = dk.news_item(dk.esc(title), None, "", [row], "", [])
+    pid = dk.news_pop_id("krf", e["event"])
+    body = dk.news_pop_body(pid, title, [(NR.fact_parts(f)[0], " · ".join(x for x in (NR.fact_parts(f)[1], past_day(f.get("when"), day)) if x)) for f in facts])
+    extra = stock_line(e, px, kospi)
     url = urls.get(e.get("post") or "")
     if url:
-        subs.append(f'<a href="{dk.esc(url)}" style="display:block;margin:8px 0 0;font-size:{dk.TINY};line-height:{dk.LH_TINY};color:#111;font-weight:700;text-decoration:none;">Newfact 기사 보기 ›</a>')
-    meta = [(e.get("sector") or "").strip(), f'보도 {e.get("sourceCount")}곳']
-    return dk.news_item(dk.esc(NR.FN.plain(e["event"])), None, "", subs, "", meta)
+        extra += f'<a href="{dk.esc(url)}" style="display:block;margin:8px 0 0;font-size:{dk.TINY};line-height:{dk.LH_TINY};color:#111;font-weight:700;text-decoration:none;">Newfact 기사 보기 ›</a>'
+    meta = " · ".join(x for x in ((e.get("sector") or "").strip(), f'보도 {e.get("sourceCount")}곳') if x)
+    extra += f'<span style="display:block;margin:8px 0 0;{META}">{dk.esc(meta)}</span>'
+    body = body[:-len("</div>")] + extra + "</div>"
+    return dk.news_pop_wrap(item, pid) + body
 
 
 KINDS = (("해킹 · 개인정보 유출", ("해킹", "사이버 공격", "개인정보 유출", "정보 유출", "랜섬웨어")),
@@ -166,6 +181,21 @@ def prev_events(past, day):
     return events(json.load(open(p, encoding="utf-8"))) if p and os.path.exists(p) else None
 
 
+def name_options(m, dd, wd, n):
+    """페이지 이름 시안 — [(이름표, 이름)], 첫째(추천)를 목업 제목으로 쓴다. 정해지면 하나만 남긴다."""
+    return [("A안 (추천)", f"{m}월 {dd}일({wd}) 한국 증시, 여러 곳이 함께 전한 사건 {n}건"),
+            ("B안", f"{m}월 {dd}일({wd}) 한국 증시 사건과 확인된 사실"),
+            ("C안", f"{m}월 {dd}일 한국 증시 팩트 체크"),
+            ("지금", f"{m}월 {dd}일 한국 시장 사실 정리")]
+
+
+def name_box(names):
+    """목업에만 — 이름 시안 상자(발행 화면에는 없음)."""
+    rows = "".join(f'<span style="display:block;"><b style="color:#111;">{dk.esc(k)}</b> {dk.esc(v)}</span>' for k, v in names)
+    return (f'<div style="margin:0 0 20px;padding:10px 12px;border:1px dashed #CBD5E1;border-radius:8px;font-size:{dk.TINY};line-height:{dk.LH_TINY};color:#333;">'
+            f'<span style="display:block;color:{dk.SUB};margin-bottom:4px;">페이지 이름 시안 (목업에만)</span>{rows}</div>')
+
+
 def rules(items, noun):
     return dk.more_list(items, noun=noun, indent=dk.ALIGN_PX)
 
@@ -184,11 +214,12 @@ def main():
     urls = post_urls()
     items = [event_item(e, day, px, kospi, urls) for e in evs]
     groups = kind_groups(evs, prev_events(past, day))
-    page = (dk.section("주요 내용", dk.emph_list(summary_lines(evs, groups)))
+    names = name_options(m, dd, wd, len(items))
+    page = (name_box(names) + dk.emph_list(summary_lines(evs, groups))
             + dk.section(f"{m}월 {dd}일 사건 {len(items)}건", rules(items, "사건")))
     body = dk.WRAP_OPEN + page + dk.WRAP_CLOSE
     out = os.path.join(OUT, "mock_kr_facts_day.html")
-    print(dk.write_mock(body, out, f"{m}월 {dd}일 한국 시장 사실 정리"), "· 사건", len(items), "· 묶음", len(groups), "· 코스피", kospi)
+    print(dk.write_mock(body, out, names[0][1]), "· 사건", len(items), "· 묶음", len(groups), "· 코스피", kospi)
 
 
 if __name__ == "__main__":
