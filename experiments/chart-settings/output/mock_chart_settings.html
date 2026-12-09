@@ -2236,6 +2236,11 @@ body, body * { word-break: normal !important; overflow-wrap: break-word !importa
       var bx0 = Math.round((ib - s) * slot), bx1 = Math.round((ib - s + 1) * slot);
       g.fillStyle = mv >= 0 ? MBG_UP : MBG_DN; g.fillRect(bx0, TOPS, bx1 - bx0, H - XH - TOPS);
     }
+    // 전체 화면 왼쪽 여백(바깥 틀 안쪽 여백)까지 맨 왼쪽 봉의 MACD 배경을 이어 화면 끝까지 채운다 — 그림 좌표는 그대로
+    if (!this.edgeL) { this.edgeL = el('div', 'position:absolute;pointer-events:none;'); this.wrap.appendChild(this.edgeL); }
+    var mv0 = this.full && this.on.lower === 'macd' ? this.mc.line[s] : null, padL = Math.round(this.wrap.getBoundingClientRect().left);
+    if (mv0 === null || mv0 === undefined || padL <= 0) this.edgeL.style.display = 'none';
+    else { var es = this.edgeL.style; es.display = ''; es.left = -padL + 'px'; es.width = padL + 'px'; es.top = TOPS + 'px'; es.height = (H - XH - TOPS) + 'px'; es.background = mv0 >= 0 ? MBG_UP : MBG_DN; }
     var gridC = this.full && this.on.lower === 'macd' ? GRID_BG : GRID;   // 격자 색 — 배경이 깔리면 반투명
     // 날짜 축 칸 — 달이 바뀌는 첫 봉 `N월`(1월은 `YYYY년`) 굵게, 사이엔 주의 첫 봉 `MM/DD` (일봉) — 세로 격자도 이 자리
     var labs = [], placed = [], add = function (j, txt, bold, minGap) {
