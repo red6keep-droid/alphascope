@@ -17,7 +17,7 @@
   var MBG_UP = '#FBEBD9', MBG_DN = '#EFF6FF';   // MACD 를 고르면 배경도 — MACD선(12 · 26)이 0 위 = 키움 강세색(#FAE6DE)을 밝게 하고 테마 주황(#F97316) · 노랑(#FFFF00)을 조금 섞은 옅은 살구색, 아래 = 차트 읽기 하락 쪽 바탕(chart_talk TONE · design_kit.CARD_DIR)과 같은 옅은 파랑. 막대(MACD − 시그널)와 따로 바뀐다
   var PKEY = 'as-chart';   // 전체 화면 지표 설정을 이 브라우저에 저장 — {ma:{5:…}, maOn, boll, lower}
   function prefLoad() { try { var o = JSON.parse(localStorage.getItem(PKEY) || 'null'); return o && typeof o === 'object' && o.ma ? o : null; } catch (e) { return null; } }
-  var VIEW = { D: 60, W: 52, M: 36, Q: 24, Y: 15 }, MIN_SLOT = 7, AXIS_W = 66, FS = 13, TOPS = 22, XH = 22;   // MIN_SLOT = 봉 한 칸 최소 폭(몸통 5) · TOPS = 위 띠(범례 · 축 방식 · 위 날짜 칸)
+  var VIEW = { D: 60, W: 52, M: 36, Q: 24, Y: 15 }, MIN_SLOT = 5.6, AXIS_W = 66, FS = 13, TOPS = 22, XH = 22;   // MIN_SLOT = 봉 한 칸 최소 폭(7 → 5.6, 12-10 축소 20% 더 · 몸통 3) · TOPS = 위 띠(범례 · 축 방식 · 위 날짜 칸)
 
   function qkey(s) { return s.slice(0, 4) + 'Q' + (Math.floor((+s.slice(5, 7) - 1) / 3) + 1); }
   function agg(d, u) {
@@ -352,7 +352,7 @@
       if (Math.abs(y - tagY) < 14) return;
       g.fillStyle = NOTE; g.textAlign = 'left'; g.fillText(fmt(t, self.dec), pw + TX, y);
     });
-    g.strokeStyle = '#E2E8F0'; g.beginPath(); g.moveTo(pw + 0.5, TOPS); g.lineTo(pw + 0.5, H - XH); g.stroke();
+    g.strokeStyle = '#E2E8F0'; g.beginPath(); g.moveTo(pw + 0.5, gTop); g.lineTo(pw + 0.5, H - XH); g.stroke();   // 가격 칸 경계선도 MACD 배경 위 끝부터
     var tag = function (y, txt, bg) {
       y = Math.round(y); g.fillStyle = bg; g.beginPath(); g.moveTo(pw + 1, y); g.lineTo(pw + 8, y - 10); g.lineTo(W, y - 10); g.lineTo(W, y + 10); g.lineTo(pw + 8, y + 10); g.closePath(); g.fill();
       g.fillStyle = '#fff'; g.font = '600 ' + TFS + 'px ' + font; g.textAlign = 'left'; g.fillText(txt, pw + TX, y + 0.5); g.font = FS + 'px ' + font;
@@ -367,7 +367,7 @@
     if (this.on.boll) { line(this.bb.up, '#94A3B8', 1); line(this.bb.lo, '#94A3B8', 1); line(this.bb.mid, '#CBD5E1', 1); }
     [200, 120, 60, 20, 5].forEach(function (k) { if (maShow(k)) line(self.ma[k], MA_COL[k], 1); });
     // 봉 — 보합(시가 = 종가)은 회색 십자
-    var bw = Math.max(5, Math.min(Math.floor(slot) - 2, Math.floor(slot * 0.7))); if (bw % 2 === 0) bw -= 1;
+    var bw = Math.max(3, Math.min(Math.floor(slot) - 2, Math.floor(slot * 0.7))); if (bw % 2 === 0) bw -= 1;
     B.forEach(function (b, j) {
       var i = s + j, x = X(i), flat = b[4] === b[1], col = flat ? FLAT : b[4] > b[1] ? UP : DN;
       g.strokeStyle = col; g.fillStyle = col; g.lineWidth = 1;
