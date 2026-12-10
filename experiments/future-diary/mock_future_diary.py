@@ -344,7 +344,7 @@ TALK_PX = 72
 
 def solo_verdict(md):
     """`[대결]` 아래 줄이 하나면(`- {캐릭터} | 문장`) 캐릭터 하나 + 말풍선 하나로 그린다. 렌더 전에 자리표로 바꾸고 → (md, {자리표: html}).
-    `- {하락이-말하기} | 문장` = 본문 폭을 다 쓰는 넓은 말풍선 + 오른쪽 아래 작은 캐릭터(그 편을 위해 그린 그림이 없는 편 — 리포트를 재료로 쓴 칼럼).
+    `- {하락이-말하기} | 문장` = 넓은 말풍선 + 같은 줄 오른쪽 끝의 작은 캐릭터(꼬리는 캐릭터 쪽으로)(그 편을 위해 그린 그림이 없는 편 — 리포트를 재료로 쓴 칼럼).
     `- {결론} | 문장` = 캐릭터 없이 결론 상자만."""
     lines, out, slots = md.split("\n"), [], {}
     i = 0
@@ -364,11 +364,12 @@ def solo_verdict(md):
                         f'{tail}</div>')
 
             talk = TALK.get(who.strip('{}'))
-            if talk:   # 넓은 말풍선(본문 폭) + 오른쪽 아래 작은 캐릭터 — 그림은 말풍선 쪽(왼쪽)을 보게 뒤집는다
-                slots[key] = (f'<div data-col-verdict="1" style="margin:44px {dk.ALIGN_PX}px 44px;display:flex;flex-direction:column;align-items:flex-end;">'
-                              f'<div style="box-sizing:border-box;width:100%;padding:16px 18px;border-radius:16px;background:{bg};font-size:17px;line-height:26px;font-weight:700;color:{fg};{KEEP}">{RC.inline(say, {})}</div>'
-                              f'<div style="margin-right:{TALK_PX // 2 - 9}px;width:0;height:0;border:9px solid transparent;border-top-color:{bg};border-bottom:0;"></div>'
-                              f'<img aria-hidden="true" alt="" src="{RC.img_src(TALK_DIR, talk)}" width="{TALK_PX}" height="{TALK_PX}" style="display:block;margin:2px 0 0;object-fit:contain;transform:scaleX(-1);"></div>')
+            if talk:   # 말풍선과 작은 캐릭터를 한 줄에 — 말풍선이 남는 폭을 다 쓰고, 꼬리는 말풍선 오른쪽 변에서 캐릭터 입 높이로 뻗는다. 그림은 말풍선 쪽(왼쪽)을 보게 뒤집는다
+                tail = (f'<span aria-hidden="true" style="position:absolute;right:-11px;bottom:{TALK_PX // 2 - 4}px;width:0;height:0;'
+                        f'border-style:solid;border-width:4px 0 12px 12px;border-color:transparent transparent transparent {bg};"></span>')
+                slots[key] = (f'<div data-col-verdict="1" style="margin:44px {dk.ALIGN_PX}px 44px;display:flex;flex-wrap:nowrap;align-items:flex-end;gap:12px;">'
+                              f'<div style="position:relative;flex:1 1 auto;min-width:0;box-sizing:border-box;padding:16px 18px;border-radius:16px;background:{bg};font-size:17px;line-height:26px;font-weight:700;color:{fg};{KEEP}">{RC.inline(say, {})}{tail}</div>'
+                              f'<img aria-hidden="true" alt="" src="{RC.img_src(TALK_DIR, talk)}" width="{TALK_PX}" height="{TALK_PX}" style="flex:none;display:block;width:{TALK_PX}px;height:{TALK_PX}px;object-fit:contain;transform:scaleX(-1);"></div>')
             else:
                 slots[key] = draw(None if plain else who)
             out.append(key)

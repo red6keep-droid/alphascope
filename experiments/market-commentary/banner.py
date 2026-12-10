@@ -251,7 +251,10 @@ def compose(bg, sc, banner, emph_rgb=None, emph_glow=EMPH_GLOW, shade_max=SHADE_
     glow = Image.new("RGBA", (OUT_W, OUT_H), (0, 0, 0, 0))
     dg = ImageDraw.Draw(glow)
     canvas = Image.new("RGB", (OUT_W, OUT_H), CANVAS_BG)
-    photo = _cover(bg.convert("RGB"), PHOTO_W, PHOTO_H)
+    # 배너 비율(2.4 : 1)에 가까운 그림(미리 만든 그림 묶음, 12-10) = 배너에 바로 맞춰 전부 보이게.
+    # 16:9 · 정사각(AI 그림)은 옛 방식 그대로 — 사진 칸 917 × 463 왼쪽 위(아래 약 20% 잘림)
+    wide = bg.width / bg.height >= 2.2
+    photo = _cover(bg.convert("RGB"), *((OUT_W, OUT_H) if wide else (PHOTO_W, PHOTO_H)))
     if photo_dim:
         from PIL import ImageEnhance
         photo = ImageEnhance.Brightness(photo).enhance(1 - photo_dim)
