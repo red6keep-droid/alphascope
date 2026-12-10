@@ -115,18 +115,18 @@ def stock_line(e, px, kospi):
             continue
         chg, url = px.get(c) or (None, None)
         logo = dk.name_logo(SYMS.get(c) or f"{c}.KS", st["name"], size=20)
-        nm = f'<a href="{dk.esc(url)}" style="color:#111;text-decoration:underline;text-underline-offset:3px;font-weight:700;">{dk.esc(st["name"])}</a>' if url else f'<b style="color:#111;">{dk.esc(st["name"])}</b>'
+        nm = f'<a href="{dk.esc(url)}" style="color:#111;text-decoration:none;font-weight:700;">{dk.esc(st["name"])}</a>' if url else f'<b style="color:#111;">{dk.esc(st["name"])}</b>'
         tail_ = ""
         if chg is not None:
             tail_ = " " + dk.arrow(chg)
             if kospi is not None:
                 d = chg - kospi
                 tail_ += f' <span style="white-space:nowrap;">(코스피 대비 {"+" if d > 0 else "−" if d < 0 else ""}{abs(d):.2f}%p)</span>'
-        parts.append(f'<span style="display:inline-flex;align-items:center;white-space:nowrap;">{logo}{nm}</span>{tail_}')
+        parts.append(f'<span style="display:inline-flex;align-items:center;white-space:nowrap;">{logo}{nm}{tail_}</span>')
     if not parts:
         return ""
-    return (f'<span data-no-tri="1" style="display:block;margin:14px 0 0;font-size:15px;line-height:24px;color:#333;">'
-            f'<span style="color:{dk.SUB};">관련 종목 :</span> ' + " · ".join(parts) + "</span>")
+    return (f'<span data-no-tri="1" style="display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;margin:14px 0 0;font-size:15px;line-height:24px;color:#333;">'
+            f'<span style="color:{dk.SUB};">관련 종목 :</span>' + "".join(parts) + "</span>")   # `관련 종목 :` · 로고 · 이름 = 세로 가운데 맞춤 (사용자 12-10)
 
 
 ONE_LINE = "display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;"   # 목록의 사실 줄 = 한 줄, 넘치면 …
@@ -217,7 +217,7 @@ def main():
     title = f"{m}.{dd} 증시 Newfact"   # 페이지 이름 — 날짜는 점 표기, Newfact 영어 (사용자 12-09)
     count = (f'<div data-krfacts="1" style="color:#111;font-size:16px;line-height:26px;font-weight:400;text-align:right;margin:28px 0 0;border-bottom:2px solid #eee;padding-bottom:{GAP_BOT}px;">'
              f'{m}.{dd} ({len(items)}건)</div>')   # h2 가 아닌 div — 테마가 .post-body h2 를 20px !important 로 덮는다   # 사건 수 줄 = 오른쪽 정렬 · 보통 굵기 · 사실 줄 크기 16/26 · `12.9 (31건)` 꼴 · 선 위아래 사이 = 목록 줄과 같게 (사용자 12-10)
-    no_title_rule = '<style>body:has([data-krfacts]) .pr-sticky{border-bottom:0;}body:has([data-krfacts]) .news-pop .rt-pop-head{padding-top:30px;}body:has([data-krfacts]) .news-pop .rt-pop-head::after{display:none;}</style>'   # 페이지 제목 줄 아래 구분선 없음 (사용자 12-09, news_render 머리 기사와 같은 방법) · 사건 팝업 = 제목 위 +10 · 제목 아래 구분선 없음 (사용자 12-10)
+    no_title_rule = '<style>body:has([data-krfacts]) .pr-sticky{border-bottom:0;}body:has([data-krfacts]) .news-pop .rt-pop-head{padding:30px 80px 9px 20px;}body:has([data-krfacts]) .news-pop .rt-pop-body{padding-top:0;}body:has([data-krfacts]) .news-pop .rt-pop-head::after{display:none;}</style>'   # 페이지 제목 줄 아래 구분선 없음 (사용자 12-09, news_render 머리 기사와 같은 방법) · 사건 팝업 = 제목 위 +10 · 제목 아래 구분선 없음 · 제목 ~ 닫기 사이 +20(오른쪽 60 → 80) · 제목 ~ 첫 사실 줄 −15(제목 아래 12 → 9 · 본문 위 12 → 0) (사용자 12-10)
     page = no_title_rule + dk.emph_list(summary_lines(evs, groups)) + count + rules(items, "사건")
     body = dk.WRAP_OPEN + page + dk.WRAP_CLOSE
     out = os.path.join(OUT, "mock_kr_facts_day.html")
