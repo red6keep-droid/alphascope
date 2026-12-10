@@ -3,7 +3,7 @@
     FIREBASE_SERVICE_ACCOUNT=<블로그 서비스 계정 키> python experiments/news-posts/kr_facts_raw.py --out store
     python experiments/news-posts/kr_facts_raw.py --out store --gcloud <계정>        # 로컬 시험
 
-왜: kr_facts_store.py 의 날짜 파일은 그날 가장 늦은 실행 하나만 남긴다(16:30 실행이 같은 날 07:00 을 덮음).
+왜: kr_facts_store.py 의 날짜 파일은 그날 실행 하나만 남긴다(늦은 실행 가운데 사건이 있는 것 — 다른 실행은 날짜 파일에 없음).
     수집기는 30일 뒤 문서를 지운다. 헌법 제4조 4항 — 다시 모을 수 없는 자료(그날의 사건 묶음 · 기사 제목)를 먼저 지킨다.
 무엇을: --out/kr/raw/facts/{문서id}.json.gz · --out/kr/raw/headlines/{문서id}.json.gz — 받은 그대로(거르지 않음, 1곳 보도 사건 포함).
     이미 있는 파일은 다시 쓰지 않는다(지우지 않고 · 덮지 않고 쌓기). 비공개 상태 저장소(kr-facts 브랜치)에만 — gh-pages 에 올리지 않는다.

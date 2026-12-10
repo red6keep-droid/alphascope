@@ -6,7 +6,8 @@
 
 - 읽기만: news-text-blog `facts`(정기 실행 07:00 · 16:30, 30일 보관) · `headlines`(07:00 · 14:40 · 16:30). 블로그 서비스 계정 = roles/datastore.viewer.
 - 쓰는 것(--out 폴더 = 상태 브랜치 kr-facts 를 꺼낸 자리 → Cloudflare Pages `newfact-news` 에 통째로):
-    kr/facts/{YYYY-MM-DD}.json  그날(KST) 가장 늦은 정기 실행의 사건 + 그날 기사 제목 전부. 수집기가 30일 뒤 지워도 여기엔 남는다(기록).
+    kr/facts/{YYYY-MM-DD}.json  그날(KST) 가장 늦은 정기 실행 가운데 싣는 조건을 넘은 사건이 있는 실행의 사건 + 그날 기사 제목 전부. 수집기가 30일 뒤 지워도 여기엔 남는다(기록).
+                                늦은 실행이 0건이면(수집기가 사실마다 sources 를 모두 1로 보낸 실행 — 12-01 · 12-03 · 12-05 등) 그 앞 실행으로. 실행끼리 합치지는 않는다(아래 runs_by_day).
     kr/facts/latest.json        가장 최근 날 파일과 같은 내용 — 한국 홈 · 한국 증시 리포트 뉴스 탭이 읽는다
     kr/facts/index.json         날짜 목록(사건 수 · 제목 수)
     _headers                    CORS(블로그 도메인에서 읽기) · 캐시 10분
@@ -142,17 +143,28 @@ def clean_event(e, at):
 
 
 def runs_by_day(fact_docs):
-    """facts 문서(part 여럿) → {날짜: 그날 가장 늦은 실행의 문서들}. ⑤ 가 지난 36시간을 다시 묶으므로 같은 날 실행끼리 합치지 않는다(사건 이름이 실행마다 달라 겹침)."""
+    """facts 문서(part 여럿) → {날짜: [(시각, 실행, 문서들) …] 늦은 순}. ⑤ 가 지난 36시간을 다시 묶으므로 같은 날 실행끼리 합치지 않는다(사건 이름이 실행마다 달라 겹침)."""
     runs = {}
     for d in fact_docs:
         runs.setdefault(str(d.get("run")), []).append(d)
     days = {}
     for run, ds in runs.items():
         at = max(str(x.get("createdAt") or "") for x in ds)
-        day = _kst(at).strftime("%Y-%m-%d")
-        if day not in days or at > days[day][0]:
-            days[day] = (at, run, sorted(ds, key=lambda x: x.get("part") or 1))
-    return days
+        days.setdefault(_kst(at).strftime("%Y-%m-%d"), []).append((at, run, sorted(ds, key=lambda x: x.get("part") or 1)))
+    return {day: sorted(rs, key=lambda r: r[0], reverse=True) for day, rs in days.items()}
+
+
+def pick_day(day, rs, head_docs):
+    """그날 쓸 실행 = 늦은 실행부터, 싣는 조건을 넘은 사건이 하나라도 있는 첫 실행. 모두 0건이면 가장 늦은 실행(0건 그대로).
+    → (날짜 파일, 건너뛴 0건 실행 수)."""
+    skipped = 0
+    for at, run, docs in rs:
+        d = day_file(day, at, run, docs, head_docs)
+        if d["count"]:
+            return d, skipped
+        skipped += 1
+    at, run, docs = rs[0]
+    return day_file(day, at, run, docs, head_docs), skipped - 1
 
 
 def day_file(day, at, run, docs, head_docs):
@@ -189,9 +201,12 @@ def write_store(out, fact_docs, head_docs):
     fdir = os.path.join(out, "kr", "facts")
     os.makedirs(fdir, exist_ok=True)
     days = runs_by_day(fact_docs)
-    for day, (at, run, docs) in sorted(days.items()):
+    for day, rs in sorted(days.items()):
+        d, skipped = pick_day(day, rs, head_docs)
+        if skipped:
+            print(f"  {day}: 늦은 실행 {skipped}개가 싣는 조건을 넘은 사건 0건 — 그 앞 실행({d['at'][:16]}Z, 사건 {d['count']})으로")
         with open(os.path.join(fdir, f"{day}.json"), "w", encoding="utf-8") as f:
-            json.dump(day_file(day, at, run, docs, head_docs), f, ensure_ascii=False)
+            json.dump(d, f, ensure_ascii=False)
     # 목록 · 최신 = 폴더에 있는 날짜 파일 전부(지난 실행이 남긴 것 포함)로 다시
     index = []
     for name in sorted(os.listdir(fdir)):
