@@ -129,6 +129,20 @@ jobs:
           bash .github/scripts/jsd_purge.sh kr-facts.json deploy-home/kr-facts.json || true
           [ -f deploy-home/kr-news.json ] && bash .github/scripts/jsd_purge.sh kr-news.json deploy-home/kr-news.json || true
 
+      # 오늘의 Newfact(한국 사실 날짜별 페이지) — 방금 만든 그날 사실 + gh-pages 방송 · Newfact 글로 그리고, 그날 글이 없으면 새로 · 있으면 바뀐 때만 고쳐 씀. AI 0
+      # Blogger 쓰기 = 하루 새 글 1편 + 실행마다 PUT 0 ~ 1회
+      - name: Publish 오늘의 Newfact page
+        if: inputs.deploy || inputs.scheduled
+        env:
+          BLOGGER_CLIENT_ID: ${{ secrets.BLOGGER_CLIENT_ID }}
+          BLOGGER_CLIENT_SECRET: ${{ secrets.BLOGGER_CLIENT_SECRET }}
+          BLOGGER_REFRESH_TOKEN: ${{ secrets.BLOGGER_REFRESH_TOKEN }}
+          PYTHONIOENCODING: utf-8
+        run: |
+          git fetch -q --depth 1 origin gh-pages:refs/remotes/origin/gh-pages
+          git fetch -q --depth 1 origin quick-kr:refs/remotes/origin/quick-kr || true
+          python experiments/news-posts/publish_kr_facts_page.py --facts "$STORE/kr/facts/latest.json" --past "$STORE/kr/facts"
+
       - name: Upload result
         if: always()
         uses: actions/upload-artifact@v4
