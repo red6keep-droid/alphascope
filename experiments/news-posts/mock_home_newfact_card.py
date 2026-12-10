@@ -29,8 +29,8 @@ def page_url(day):
     return f"https://www.newfact.app/{y}/{m}/kr-market-news-{day}.html"
 
 
-def rows(d):
-    """[(한국 시각, 줄 HTML, 팝업 id 또는 None, 글 주소 또는 None)] 최근 순."""
+def rows(d, keys=False):
+    """[(한국 시각, 줄 HTML, 팝업 id 또는 None, 글 주소 또는 None)] 최근 순. keys=True 면 끝에 (글 slug, 사건의 글 slug) 를 더 붙인다."""
     day = d["day"]
     evs = KP.events(d)
     px, kospi = KP.prices(day, {st["code"] for e in evs for st in e.get("stocks") or [] if st.get("code")})
@@ -42,14 +42,42 @@ def rows(d):
         p = by_slug.get(e.get("post"))
         if p:   # Newfact 기사가 있는 사건 = 기사 줄 · 누르면 기사로 (사용자 12-10)
             used.add(p["slug"])
-            out.append((KP.kst(p["published"]), KP.post_item(p, e), None, p["url"]))
+            out.append((KP.kst(p["published"]), KP.post_item(p, e), None, p["url"], p["slug"], None))
         else:
             t = KP.kst(e.get("at") or day + "T00:00:00Z")
-            out.append((t, KP.event_item(e, day, px, kospi, urls, None, t), dk.news_pop_id("krf", e["event"]), None))
-    out += [(KP.kst(it["at"]), KP.media_item(it), dk.news_pop_id("krm", it["title"] + it["at"]), None) for it in KP.media_of(day)]
-    out += [(KP.kst(p["published"]), KP.post_item(p), None, p["url"]) for p in posts if p["slug"] not in used]
+            out.append((t, KP.event_item(e, day, px, kospi, urls, None, t), dk.news_pop_id("krf", e["event"]), None, None, e.get("post") or None))
+    out += [(KP.kst(it["at"]), KP.media_item(it), dk.news_pop_id("krm", it["title"] + it["at"]), None, None, None) for it in KP.media_of(day)]
+    out += [(KP.kst(p["published"]), KP.post_item(p), None, p["url"], p["slug"], None) for p in posts if p["slug"] not in used]
     out.sort(key=lambda r: -r[0].timestamp())
-    return out
+    return out if keys else [r[:4] for r in out]
+
+
+HOME_ROWS = 10   # 홈 자료에 싣는 줄 = 최근 10줄(홈은 5줄 + 새 Newfact 글이 끼면 아래로 밀리는 몫). 전체는 `전체 보기` 날짜별 페이지 — 홈 파일 크기(방문자마다 받음)를 작게
+
+
+def home_data(d):
+    """한국 홈 `오늘의 Newfact` 자료(gh-pages kr-facts-home.json) — 줄 HTML · 팝업은 날짜별 페이지와 같은 코드로 미리 그린다.
+    테마는 이 줄에 news-posts.json 의 새 Newfact 글(이 파일 뒤에 나온 것)을 tpl · labels 로 같은 꼴로 끼우고, 시각 순 5줄만 그린다."""
+    import datetime
+    rs = rows(d, keys=True)
+    out = [{"at": t.isoformat(timespec="seconds"), "html": h, "pop": pid, "href": href, "slug": slug, "post": ev_post}
+           for t, h, pid, href, slug, ev_post in rs[:HOME_ROWS]]
+    stamp = KP.kst("2000-01-02T03:04:00+09:00")
+    tpl = KP.post_item({"title": "@@T@@", "summary": "@@S@@", "published": stamp.isoformat()}).replace(KP.hm(stamp), "@@W@@")
+    labels = {}
+    for cat in dk.ISSUE_KO:
+        for dd in ("up", "down", "neutral"):
+            tab, dk_dir = KP.post_tab_dir({"cat": cat, "direction": dd})
+            labels[f"{cat}|{dd}"] = dk.pill_row(dk.pill_row(KP.labels_html(tab, dk_dir)))   # news_item 이 한 번 더 pill_row
+    tpl_l = KP.post_item({"title": "@@T@@", "summary": "@@S@@", "published": stamp.isoformat(), "cat": "OTHER", "direction": "neutral"}).replace(KP.hm(stamp), "@@W@@")
+    assert labels["OTHER|neutral"] in tpl_l
+    tpl_l = tpl_l.replace(labels["OTHER|neutral"], "@@L@@")
+    css = KP.POP_CSS.replace("body:has([data-krfacts]) .pr-sticky{border-bottom:0;}", "").replace("[data-krfacts]", "[data-krfacts-home]")
+    return {"generated": datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="seconds"), "day": d["day"],
+            "page": page_url(d["day"]) if KP.events(d) else None, "rows": out, "li": LI, "tpl": tpl, "tpl_labels": tpl_l, "labels": labels, "css": css}
+
+
+LI = f"margin:0;padding:{KP.GAP_TOP}px {dk.ALIGN_PX}px {KP.GAP_TOP}px;line-height:{dk.LH_BODY};box-shadow:inset 0 1px 0 #E2E8F0;"   # 줄 칸 = 날짜별 페이지 목록 줄
 
 
 def card(d):
@@ -57,7 +85,7 @@ def card(d):
     lis = []
     for _, h, pid, href in rs:
         attr = f' data-news-pop="{dk.esc(pid)}"' if pid else f' data-row-link="1" data-href="{dk.esc(href)}"'
-        lis.append(f'<li{attr} style="margin:0;padding:{KP.GAP_TOP}px {dk.ALIGN_PX}px {KP.GAP_TOP}px;line-height:{dk.LH_BODY};box-shadow:inset 0 1px 0 #E2E8F0;">{h}</li>')
+        lis.append(f'<li{attr} style="{LI}">{h}</li>')
     head = (f'<div style="display:flex;align-items:center;gap:12px;padding:0 0 6px;border-bottom:2px solid #eee;">'
             f'<h2 style="margin:0;font-size:20px;line-height:26px;font-weight:700;color:#111;">오늘의 Newfact</h2>'
             f'<a href="{page_url(d["day"])}" style="{ALL_LINK}">전체 보기{CHEV}</a></div>')
@@ -66,7 +94,6 @@ def card(d):
 
 
 def main():
-    KP.use_updown()   # 시안 — 방향 라벨 `상승 쪽 · 하락 쪽`
     d = KP.load(sys.argv[1] if len(sys.argv) > 1 else None)
     html, n = card(d)
     out = os.path.join(KP.OUT, "mock_home_newfact_card.html")

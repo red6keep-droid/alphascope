@@ -613,12 +613,19 @@ def _dir_pill(g):
     return dk.pill(dk.DIR_KO[d], d, bare=True)
 
 
+KR_ONE_LINE = "display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;"   # 한국 = 보조 줄 한 줄, 넘치면 …
+
+
 def _story_row(g, built, first, kr=False):
-    """주요 뉴스 한 줄 — 대표 기사 제목 · 보조 한 줄 · 사건 이름 + `n곳 / 전체` 칸 막대 · 시각 · 매체."""
+    """주요 뉴스 한 줄 — 대표 기사 제목 · 보조 한 줄 · 사건 이름 + `n곳 / 전체` 칸 막대 · 시각 · 매체.
+    한국 = 오늘의 Newfact 날짜별 페이지와 같은 줄: 제목 · 보조 한 줄(…) · [분야] [▲ 상승 / ▼ 하락 / — 중립] 시각 (사용자 12-10). 곳 수는 팝업 · 날짜별 페이지에."""
     n_ch = built["n_channels_all"]
     rep = g["rep"]
     lines = _pop_lines(g, built)
     sub = _first_text(lines[0]) if lines else ""
+    if kr:
+        row = dk.keep_tone(f'<span style="{dk.NEWS_SUM}{KR_ONE_LINE}margin:1px 0 0;min-width:0;">{dk.speaker_html(sub, tail=False)}</span>') if sub else ""
+        return dk.news_item(_esc(rep["text"]), None, "", [row] if row else [], dk.pill_row(dk.pill(g["theme"], bare=True) + " " + dk.dir_box(_story_dir(g))), [_kst(rep["published_at"])])
     attrs = (f' data-news-pop="{_esc(g["id"])}"' if _has_pop(g, built) else "") + ' data-trhelp="skip"'
     head = dk.keep_tone(f'<a href="{_esc(rep.get("url") or "#")}" target="_blank" rel="noopener"{attrs} style="color:#111;font-weight:700;text-decoration:none;font-size:{dk.NEWS_TITLE_FS};line-height:{dk.NEWS_TITLE_LH};display:block;">'
                         f'{NEW_LEAD if g.get("new") and not kr else ""}{_esc(rep["text"])}</a>')   # 한국 = N 없음   # 헤드라인은 합니다체로 바꾸지 않는다 (공용 카드와 같게)
@@ -725,7 +732,7 @@ def sec_news(input_data, report, analysis):
 def news_tab(built, dirs, week, reaction=None, known=(), pick_name="주요 뉴스", kr=False, posts=()):
     """뉴스 탭 내용 — 분야 칩 · 방향 막대 · 주요 뉴스 · 칩별 목록 · 팝업. 미국 증시 · 한국 증시 리포트 공용."""
     reaction = reaction or (lambda s: "")
-    bars = dk.direction_bars(dirs, week)   # 뉴스 방향 막대 오늘 · 최근 7일 (P143 의 `오늘` 만 → 둘, 2026-11-07) — 분야 탭 아래 (P334)
+    bars = dk.direction_bars(dirs, week, names=dk.DIR_UD if kr else None)   # 한국 = 상승 · 하락 (사용자 12-10) · 뉴스 방향 막대 오늘 · 최근 7일 (P143 의 `오늘` 만 → 둘, 2026-11-07) — 분야 탭 아래 (P334)
     out = ""
     # `유튜브 방송이 많이 다룬 분야는?` 카드 · `여러 방송이 같이 다룬 뉴스` 5줄은 뺐다 — 분야 칩이 많은 순이고 주요 뉴스 5건과 같았다. 막대 바로 아래 칩
     picks, rest = built["picks"], built["rest"]
@@ -759,7 +766,7 @@ def news_tab(built, dirs, week, reaction=None, known=(), pick_name="주요 뉴�
                        f'line-height:{dk.LH_BODY};box-shadow:inset 0 1px 0 #E2E8F0;">{item}</li>')   # 첫 줄 구분선은 테마 JS 가 지운다. 주요 뉴스 외는 숨김 — 칩이 켠다
             if _has_pop(g, built):
                 pops.append(_news_pop_body(g, built))
-        more_attrs = f' data-shown="5" data-step="10" data-more-label="{_esc(pick_name)}"' if kr else f' data-shown="{news_pick.LIST_SHOWN}"'   # 한국 = 5건 + `Newfact 10건 더 보기` (홈과 같은 규칙)
+        more_attrs = f' data-shown="5" data-step="10" data-more-label="{_esc(pick_name)}" data-more-fmt="of-total"' if kr else f' data-shown="{news_pick.LIST_SHOWN}"'   # 한국 = 5건 + `Newfact 10건 더 보기` (홈과 같은 규칙)
         out += f'<ul data-news-list="1"{more_attrs} style="margin:0 0 8px;padding:0;list-style:none;font-size:{dk.SMALL};">{"".join(lis)}</ul>'
         out += (f'<button type="button" data-news-more="1" style="{dk.FOLD_BTN}width:100%;margin:0 0 8px;display:none;">'
                 f'<span>{_esc(pick_name) if kr else "뉴스"} 더 보기</span> {dk.ACC_CHEV}</button>')   # 글자 · 보임은 테마 JS (분야 칩마다 LIST_SHOWN 넘는 만큼)

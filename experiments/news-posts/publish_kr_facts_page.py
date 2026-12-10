@@ -4,6 +4,7 @@
 지난 날 비교 = 상태 저장소 kr-facts 브랜치 kr/facts 폴더(--past). AI 0.
 
     python experiments/news-posts/publish_kr_facts_page.py --past <kr/facts 폴더> [--facts <파일>] [--draft | --dry]
+    python experiments/news-posts/publish_kr_facts_page.py --facts <파일> --home-out deploy-home/kr-facts-home.json   # 한국 홈 카드 자료
 
 주소 = /YYYY/MM/kr-market-news-YYYY-MM-DD.html (처음 올릴 때 영문 제목으로 주소를 정하고 바로 한국어 제목으로 바꾼다).
 제목 = `오늘의 Newfact — 2026년 12월 10일 한국 증시 주요 뉴스` · 라벨 = `오늘의 Newfact`(Newfact 뉴스 글 라벨과 따로 — 뉴스 글 목록에 섞이지 않게).
@@ -54,11 +55,19 @@ def main():
     ap.add_argument("--facts", help="그날 사실 파일 (없으면 gh-pages kr-facts.json)")
     ap.add_argument("--draft", action="store_true", help="새 글을 초안으로")
     ap.add_argument("--dry", action="store_true", help="Blogger 없이 output/publish/ 에 본문만")
+    ap.add_argument("--home-out", help="한국 홈 `오늘의 Newfact` 자료(kr-facts-home.json)를 여기에 쓰고 끝낸다(Blogger 없음)")
     a = ap.parse_args()
 
     d = KP.load(a.facts)
     if not d or not d.get("day"):
         print("[오늘의 Newfact] 사실 파일 없음 — 건너뜀")
+        return
+    if a.home_out:
+        import mock_home_newfact_card as HC
+        j = HC.home_data(d)
+        os.makedirs(os.path.dirname(a.home_out) or ".", exist_ok=True)
+        json.dump(j, open(a.home_out, "w", encoding="utf-8"), ensure_ascii=False)
+        print(f"[오늘의 Newfact] 홈 자료 {a.home_out} · 줄 {len(j['rows'])} · {os.path.getsize(a.home_out) // 1024}KB")
         return
     body, n = KP.build(d, a.past)
     day = n["day"]

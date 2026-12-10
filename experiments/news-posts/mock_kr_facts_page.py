@@ -156,28 +156,9 @@ ONE_LINE = "display:block;white-space:nowrap;overflow:hidden;text-overflow:ellip
 
 
 
-UPDOWN_KO = {"positive": "상승", "negative": "하락", "uncertain": "판단 유보", "neutral": "중립"}   # 방향 라벨 = 인물 레이더 상자(▲ · ▼ · —) + 블로그 판정 말 상승 · 하락 · 중립 (사용자 12-10)
-UPDOWN = False   # True = 방향 라벨을 인물 레이더 상자(▲ 상승 · ▼ 하락 · — 중립)로 — 목업만, 확정되면 기본값으로
-
-
-def use_updown():
-    """목업에서만 방향 라벨 · 방향 막대 범례를 인물 레이더 말로 — 확정되면 기본값으로 옮기고 이 함수를 지운다(발행기는 부르지 않음)."""
-    global UPDOWN
-    UPDOWN = True
-    dk.DIR_KO = UPDOWN_KO
-
-
-def dir_label(d):
-    if not UPDOWN:
-        return dk.pill(dk.DIR_KO[d], d, bare=True)
-    import people_section as PS   # 인물 발언 레이더 쪽 라벨 상자 = tech_signals.box 작은 꼴(분야 라벨과 같은 크기)
-    kind, word = {"positive": ("up", "상승"), "negative": ("down", "하락"), "uncertain": ("flat", "판단 유보")}.get(d, ("flat", "중립"))
-    return PS._box(kind, word, small=True)
-
-
 def labels_html(tab, d):
-    """줄 라벨 = 분야 탭 이름 · 방향(긍정 · 부정 · 불확실 · 중립) — 한국 증시 리포트 뉴스 줄과 같은 알약 (사용자 12-10)."""
-    return dk.pill(tab, bare=True) + " " + dir_label(d)
+    """줄 라벨 = 분야 탭 이름 · 방향(▲ 상승 · ▼ 하락 · — 판단 유보 · — 중립) — 한국 증시 리포트 뉴스 줄과 같은 알약 (사용자 12-10)."""
+    return dk.pill(tab, bare=True) + " " + dk.dir_box(d)   # 방향 = ▲ 상승 · ▼ 하락 · — 중립 (인물 레이더 상자, 사용자 12-10)
 
 
 def fact_tab(e):
@@ -200,6 +181,8 @@ def hm(t):
 def post_tab_dir(p, e=None):
     """Newfact 글 줄 라벨 = 글의 분야 · 방향(news-posts.json cat · direction) — 없으면(옛 글) 같은 사건 사실의 값, 그것도 없으면 None (사용자 12-10)."""
     cat = p.get("cat") or (e or {}).get("cat")
+    if not cat and (e or {}).get("theme"):   # 한국 리포트 기사 줄(_kr_articles: theme = 분야 이름 · market_dir) 에서 온 같은 사건
+        return NP.tab_of(e["theme"]), e.get("market_dir") or "neutral"
     if not cat:
         return None, None
     return NP.tab_of(dk.ISSUE_KO.get(cat, "그 밖")), NR.DIR_KIND.get(p.get("direction") or (e or {}).get("direction"), "neutral")
@@ -425,7 +408,7 @@ def build(d, past=None):
     for it in media:
         today[media_dir(it)] = today.get(media_dir(it), 0) + 1
     chip_html, list_html = news_list(items)
-    bars = dk.direction_bars(today, week_dirs(past, day, media_of(day, 7)))   # 방향 막대 오늘 · 최근 7일 = 리포트 뉴스 탭과 같은 dk.direction_bars, 분야 탭 아래 (사용자 12-10)
+    bars = dk.direction_bars(today, week_dirs(past, day, media_of(day, 7)), names=dk.DIR_UD)   # 방향 막대 오늘 · 최근 7일 = 리포트 뉴스 탭과 같은 dk.direction_bars, 분야 탭 아래 (사용자 12-10)
     groups = kind_groups(evs, prev_events(past, day))
     title = "오늘의 Newfact"   # 화면 머리 줄 이름 (사용자 12-10) — 날짜는 공유 버튼 앞 작은 글자(data-head-date)
     css = POP_CSS
@@ -436,7 +419,6 @@ def build(d, past=None):
 
 
 def main():
-    use_updown()   # 시안 — 발행 전 사용자 확인
     args = sys.argv[1:]
     past = args.pop(args.index("--past") + 1) if "--past" in args else None
     want = args.pop(args.index("--day") + 1) if "--day" in args else None

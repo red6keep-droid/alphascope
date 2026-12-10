@@ -619,10 +619,13 @@ def news_section():
     try:
         sys.path.insert(0, os.path.join(_HERE, "..", "news-posts"))
         import news_render as NR
-        posts = [dict(p, html=NR.post_row(p)) for p in NR.recent_posts(NEWS_HOURS)]
+        import mock_kr_facts_page as KP   # 글 줄 = 오늘의 Newfact 날짜별 페이지와 같은 줄(배지 · 제목 · 요약 한 줄 · 분야 · ▲ 상승 / ▼ 하락 · 시각) (사용자 12-10)
+        posts = [dict(p) for p in NR.recent_posts(NEWS_HOURS)]
         slugs = {p.get("slug") for p in posts}
         for p in posts:   # 같은 사건 사실 기사(facts.post = 글 slug)의 보도 곳 수 = 띠 순위에서 글의 무게
-            p["_n_out"] = max((x.get("n_out") or 0 for x in articles if x.get("post") == p.get("slug")), default=0)
+            same = [x for x in articles if x.get("post") == p.get("slug")]
+            p["_n_out"] = max((x.get("n_out") or 0 for x in same), default=0)
+            p["html"] = KP.post_item(p, same[0] if same else None)   # 글에 분야 · 방향이 없으면(옛 글) 같은 사건 기사 줄의 값
         articles = [x for x in articles if not (x.get("post") and x["post"] in slugs)]
         print(f"[kr-report] Newfact 글 줄 {len(posts)}편")
     except Exception as e:  # noqa: BLE001

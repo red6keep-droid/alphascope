@@ -163,6 +163,12 @@ def split_html(src, mkt, files=FILES):
         kf = kr_facts()
         if kf:
             html = html.replace("<head>", "<head>\n<script>window.PV_KR_FACTS = " + json.dumps(kf, ensure_ascii=False).replace("</", "<\\/") + ";</script>", 1)
+            try:   # 한국 홈 `오늘의 Newfact` 자료(kr-facts-home.json) = 운영과 같은 코드(news-posts/mock_home_newfact_card.home_data)
+                sys.path.insert(0, os.path.join(ROOT, "experiments", "news-posts"))
+                import mock_home_newfact_card as HC
+                html = html.replace("<head>", "<head>\n<script>window.PV_KR_HOME = " + json.dumps(HC.home_data(kf), ensure_ascii=False).replace("</", "<\\/") + ";</script>", 1)
+            except Exception as e:  # noqa: BLE001
+                print("[home-split] 홈 오늘의 Newfact 자료 못 만듦:", str(e)[:160])
     # 주식 공부 배너 — gh-pages 에 올리기 전에는 로컬 그림을 그대로 넣어 본다 (2026-11-15)
     bp = os.path.join(ROOT, "experiments", "course", "banner", "home_banner.webp")
     if os.path.exists(bp):

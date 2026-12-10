@@ -645,6 +645,8 @@ img[src$="/CEG.svg"], img[src$="/CRCL.svg"], img[src$="/CRWV.svg"], img[src$="/C
 .news-labels > .news-sub:first-child { margin-left: 0; }   /* 라벨 없는 줄(Newfact 글)은 메타가 맨 앞 — 왼쪽 띄움 없음 */
 /* 한국 홈 `오늘의 Newfact` — 제목 위 23 · 제목 한 줄 … · 보조 글 두 줄까지 … */
 body[data-home-mkt] .news-section { margin-top: 23px; }   /* 미국 홈도 같은 `오늘의 Newfact` 제목 · 위 23 */
+.news-all { display: inline-flex; align-items: center; gap: 2px; margin-left: auto; align-self: center; font-size: 14px; line-height: 20px; font-weight: 700; color: #111; text-decoration: none; white-space: nowrap; }   /* 한국 홈 `전체 보기 ›` = 날짜별 페이지 팝업 `Newfact 기사 보기 ›` 와 같은 꼴 */
+.news-all[hidden] { display: none; }
 body[data-home-mkt] .main-content > .news-section { margin-top: -4px; }   /* 블로그 = .main-content 가 세로 간격 27 을 두고 쌓음 → 23 − 27. 목업(간격 없는 칸)과 같은 자리 */
 body[data-home-mkt="kr"] #news-list .news-item a:not(.nf-post), body[data-home-mkt="kr"] #news-list .nf-post > span:last-child { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 body[data-home-mkt="kr"] #news-list .news-sum { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
@@ -2251,6 +2253,8 @@ body, body * { word-break: normal !important; overflow-wrap: break-word !importa
             <h2 class='section-title' id='news-title'>
               <span class='report-icon' style='background:#475569;' aria-hidden='true'><svg viewBox='0 0 16 16' fill='none' stroke='currentColor' stroke-width='1.6' stroke-linecap='round'><rect x='2' y='2.5' width='12' height='11' rx='1.5'/><path d='M5 6h6M5 8.5h6M5 11h4'/></svg></span>주요 뉴스
             </h2>
+            <!-- 한국 홈 = 그날 오늘의 Newfact 날짜별 페이지로 (주소는 kr-facts-home.json page, krNewfactCard 가 켠다) -->
+            <a class='news-all' id='news-all' hidden='hidden'>전체 보기<svg viewBox='0 0 16 16' width='14' height='14' aria-hidden='true' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M6 4l4 4-4 4'/></svg></a>
           </div>
           <div class='news-list' id='news-list'>
             <article class='news-item load-status'>뉴스를 불러오는 중…</article>
@@ -3925,80 +3929,53 @@ body, body * { word-break: normal !important; overflow-wrap: break-word !importa
         }
 
               var NF_MARK = "<svg viewBox='0 0 126 116' aria-hidden='true'><path d='M126 53.9424L66.4091 115.131H14.0898L76.0954 53.9424H126Z' fill='#DD0000'/><path d='M66.228 0H115.534L51.9111 59.1757H0L66.228 0Z' fill='#000'/></svg>";   /* 머리 줄 로고 앞 두 사선 */
-              var KR_FACTS_URL = GH + 'kr-facts.json';   /* 한국 기사 공용 저장소 (kr-facts.yml 09:20 · 18:20) — 미국 news.json · 방송 kr-news.json 과 같은 gh-pages */
-        function krFactItems(d) {   /* 사건 하나 = 줄 하나: 제목 = 사건 이름 · 요약 = 첫 사실 · 팝업 = 사실 줄 전부 · 출처 자리 = 보도 n곳(비교 대상) */
-          var evs = (d && d.facts && d.facts[0] && d.facts[0].events) || [];
-          return evs.map(function (e) { var fs = e.facts || []; return { title: e.event, summary_ko: (fs[0] && fs[0].what) || '', kind: 'fact', post: e.post || '', tag: e.tag, source: '보도 ' + e.sourceCount + '곳', published: e.at, lines: fs.map(function (f) { return f.line; }), bys: fs.map(function (f) { return f.by || ''; }) };   /* by = 출처 · 발언자, 팝업에서 작은 회색 - 출처 */ });
-        }
-        function nfPostItems(j) {   /* Newfact 글 → 목록 줄: 제목 앞 네모 배지 · 같은 창 상세 글 · 출처 자리 `Newfact 기사` · 팝업 없음 */
-          var kday = function (t) { var d = new Date(t); return isNaN(d) ? '' : new Date(d.getTime() + 9 * 36e5).toISOString().slice(0, 10); };
-          var today = kday(Date.now());
-          return ((j && j.items) || []).filter(function (it) { return it.url; })   /* 날짜 거르기 = krTidy(오늘, 없으면 가장 최근 날) */
-            .map(function (it) { return { title: it.title, summary_ko: it.summary || '', kind: 'post', slug: it.slug || '', tag: it.tag || '', source: 'Newfact', published: new Date(it.published).toISOString().slice(0, 19) + 'Z', link: it.url }; });
-        }
-        /* 한국 홈 정리:
-           ① 오늘(한국 시간)만 — 방송 · 사실 · 글 모두. 오늘 줄이 아직 없으면(자정 ~ 아침 첫 자료) 가장 최근 날 줄을 그대로 둔다
-           ② 같은 사건 = 한 줄 — 두 글자 조각 겹침(짧은 쪽 기준): 제목끼리 1/3 이상, Newfact 글과는 제목 + 요약 전체가 1/5 이상(엉뚱한 짝은 0.11 아래).
-              글이 있으면 글 줄만, 없으면 보도 많은 사실을 대표로 하고 나머지 줄은 팝업 안으로
-           ③ 한 줄짜리 = 묶음(아래) */
-        function krTidy(items) {
-          var kday = function (t) { var d = new Date(t); return isNaN(d) ? '' : new Date(d.getTime() + 9 * 36e5).toISOString().slice(0, 10); };
-          var today = kday(Date.now());
-          items.forEach(function (i) {   /* 방송 줄 보조 줄 = 팝업 첫 줄(발언자 접두 뗌) — 미국 방송 줄 summary_ko 와 같은 자리. kr-news.json 엔 요약 칸이 없다 */
-            if (i.kind !== 'media' || i.summary_ko || !(i.lines && i.lines[0])) return;
-            var m = /^\s*([^:：]{0,30}?)\s*(진행자 발언|기자 보도|발언|진행자|앵커|보도|발표)\s*[:：]\s*(.+)$/.exec(i.lines[0]);
-            i.summary_ko = (m ? m[3] : i.lines[0]).trim();
-          });
-          var day = items.some(function (i) { return kday(i.published) === today; }) ? today : items.map(function (i) { return kday(i.published); }).sort().pop();
-          items = items.filter(function (i) { return kday(i.published) === day; });
-          var bg = function (s) { s = String(s || '').replace(/\[[^\]]*\]|\([^)]*\)/g, '').replace(/[^0-9A-Za-z가-힣]/g, ''); var o = {}, n = 0; for (var k = 0; k + 1 < s.length; k++) if (!o[s.substr(k, 2)]) { o[s.substr(k, 2)] = 1; n++; } return { o: o, n: n }; };
-          var sim = function (a, b) { if (!a.n || !b.n) return 0; var c = 0; for (var k in a.o) if (b.o[k]) c++; return c / Math.min(a.n, b.n); };
-          var gs = items.map(function (i) { return bg(i.title); }), up = items.map(function (_, k) { return k; });
-          var gt = items.map(function (i) { return bg([i.title, i.summary_ko || ''].concat(i.lines || []).join(' ')); });
-          var root = function (k) { while (up[k] !== k) k = up[k] = up[up[k]]; return k; };
-          for (var a = 0; a < items.length; a++) for (var b = a + 1; b < items.length; b++) {
-            var pa = items[a].kind === 'post', pb = items[b].kind === 'post';
-            if (pa && pb) continue;
-            if ((pa || pb) ? sim(gt[a], gt[b]) >= 0.2 : sim(gs[a], gs[b]) >= 1 / 3) up[root(b)] = root(a);
-          }
-          var groups = {}, order = [];
-          items.forEach(function (i, k) { var r = root(k); if (!groups[r]) { groups[r] = []; order.push(r); } groups[r].push(i); });
-          var n = function (i) { return parseInt(String(i.source || '').replace(/\D/g, ''), 10) || 0; };
-          var out = order.map(function (r) {
-            var g = groups[r]; if (g.length === 1) return g[0];
-            var posts = g.filter(function (i) { return i.kind === 'post'; });
-            if (posts.length) return posts;   /* 같은 사건 = 글 줄만 (post 열쇠 + 내용 겹침) */
-            var facts = g.filter(function (i) { return i.kind === 'fact'; }).sort(function (x, y) { return n(y) - n(x); });
-            var rep = facts[0] || g[0], lines = [], bys = [], seen = {};
-            facts.concat(g.filter(function (i) { return i.kind !== 'fact'; })).forEach(function (i) {
-              (i.lines || []).forEach(function (ln, k) { var key = String(ln).replace(/\s/g, ''); if (!ln || seen[key]) return; seen[key] = 1; lines.push(ln); bys.push((i.bys && i.bys[k]) || ''); });
-            });
-            var last = g.map(function (i) { return String(i.published || ''); }).sort().pop();
-            return { title: rep.title, summary_ko: rep.summary_ko, kind: rep.kind, tag: rep.tag, source: rep.source, link: rep.link, published: last, lines: lines, bys: bys };
-          });
-          out = [].concat.apply([], out);
-          /* ③ 한 줄짜리 묶음 — design_kit `한 줄짜리 묶음` · 미국 종목 페이지(_bundles)와 같은 규칙: 같은 분야 2 ~ 10건 한 줄, 분야에 하나뿐이면 `그 밖` 으로.
-             굵은 제목 = 대표(보도 많은 사건) · 보조 줄 = 둘째 사건 · 메타 = 대표의 보도 n곳 · 팝업 = 묶인 사건의 사실 줄 전부 */
-          var thin = function (i) { return i.kind !== 'post' && (i.lines || []).length < 2; };
-          var pool = {}, keys = [], etc = [];
-          out.forEach(function (i) { if (!thin(i)) return; var k = i.tag || '그 밖'; if (!pool[k]) { pool[k] = []; keys.push(k); } pool[k].push(i); });
-          keys.forEach(function (k) { if (k !== '그 밖' && pool[k].length === 1) { etc.push(pool[k][0]); delete pool[k]; } });
-          if (etc.length) { if (!pool['그 밖']) { pool['그 밖'] = []; keys.push('그 밖'); } pool['그 밖'] = pool['그 밖'].concat(etc); }
-          var res = out.filter(function (i) { return !thin(i); });
-          keys.forEach(function (k) {
-            var L = pool[k]; if (!L) return;
-            if (L.length === 1) { res.push(L[0]); return; }   /* 한 줄짜리가 전체에 하나뿐 = 그대로 */
-            L.sort(function (x, y) { return n(y) - n(x) || String(y.published || '').localeCompare(String(x.published || '')); });
-            var parts = Math.ceil(L.length / 10), s = 0;   /* 같은 분야 = 한 줄, 10건 넘으면 나눔 — 15 → 8 · 7 (design_kit.bundle_sizes · BUNDLE_MAX) */
-            for (var q = 0; q < parts; q++) {
-              var size = Math.floor(L.length / parts) + (q < L.length % parts ? 1 : 0), part = L.slice(s, s + size); s += size;
-              res.push({ title: part[0].title, summary_ko: part[1].title, kind: 'fact', tag: k, source: part[0].kind === 'fact' ? part[0].source : '',
-                         published: part.map(function (x) { return String(x.published || ''); }).sort().pop(),
-                         lines: part.map(function (x) { return (x.lines && x.lines[0]) || x.summary_ko || x.title; }), bys: part.map(function (x) { return (x.bys && x.bys[0]) || ''; }) });
+        /* 한국 홈 `오늘의 Newfact` = 날짜별 페이지(오늘의 Newfact, publish_kr_facts_page.py)와 같은 줄 · 같은 팝업, 시각 순(최근이 위) 5줄 + 제목 줄 `전체 보기 ›`(그날 페이지).
+           줄 · 팝업 = kr-facts.yml 이 날짜별 페이지와 같은 코드로 미리 그린 kr-facts-home.json(최근 10줄 · 줄 칸 li · 글 줄 틀 tpl · 라벨 labels · 팝업 css).
+           그 파일 뒤에 나온 Newfact 글(news-posts.json items, 10분 캐시 깨기)은 틀로 같은 꼴을 만들어 끼우고, 그 글로 쓴 사건 줄(post = 글 slug)은 뺀다.
+           Newfact 글 줄 = 누르면 그 글로(data-row-link), 그 밖 = 사건 · 방송 팝업(아래 `뉴스 팝업` 장치가 문서 어디서나 [data-news-pop] 을 연다) */
+        function krNewfactCard() {
+          var list = document.getElementById('news-list'), all = document.getElementById('news-all');
+          if (!list) return;
+          var esc = function (x) { return String(x == null ? '' : x).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
+          var hm = function (t) { var d = new Date(new Date(t).getTime() + 9 * 36e5), z = function (n) { return (n < 10 ? '0' : '') + n; };
+            return z(d.getUTCMonth() + 1) + '.' + z(d.getUTCDate()) + ' ' + z(d.getUTCHours()) + ':' + z(d.getUTCMinutes()); };   /* `12.10 19:01` 한국 시각 = 페이지 줄과 같은 꼴 */
+          var put = function (tpl, k, v) { return tpl.split(k).join(v); };   /* 글자 그대로 바꾸기 */
+          var get = function (u) { return fetch(u).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }); };
+          Promise.all([get(GH + 'kr-facts-home.json?v=' + Date.now()), get(GH + 'news-posts.json?v=' + Math.floor(Date.now() / 6e5))]).then(function (p) {
+            var j = p[0];
+            if (!j || !j.rows) throw new Error('no kr-facts-home');
+            var rows = j.rows.slice(), have = {};
+            rows.forEach(function (r) { if (r.slug) have[r.slug] = 1; });
+            var fresh = ((p[1] && p[1].items) || []).filter(function (it) { return it.url && it.slug && it.title && !have[it.slug]; });
+            if (fresh.length) {
+              var gone = {}; fresh.forEach(function (it) { gone[it.slug] = 1; });
+              rows = rows.filter(function (r) { return !(r.post && gone[r.post]); });
+              fresh.forEach(function (it) {
+                var d = it.direction === 'up' || it.direction === 'down' ? it.direction : 'neutral';
+                var lab = it.cat ? (j.labels[it.cat + '|' + d] || j.labels['OTHER|' + d]) : '';
+                var h = lab ? put(j.tpl_labels, '@@L@@', lab) : j.tpl;
+                h = put(put(put(h, '@@T@@', esc(it.title)), '@@S@@', esc(it.summary || '')), '@@W@@', hm(it.published));
+                rows.push({ at: it.published, html: h, href: it.url });
+              });
             }
+            rows.sort(function (a, b) { return new Date(b.at) - new Date(a.at); });
+            rows = rows.slice(0, 5);
+            if (!rows.length) throw new Error('no rows');
+            list.textContent = '';
+            var css = document.createElement('style'); css.textContent = j.css || ''; list.appendChild(css);
+            var mark = document.createElement('span'); mark.hidden = true; mark.setAttribute('data-krfacts-home', '1'); list.appendChild(mark);
+            rows.forEach(function (r, k) {
+              var li = document.createElement('div');
+              li.style.cssText = j.li + (k ? '' : 'box-shadow:none;');   /* 첫 줄 위 = 제목 아래 선이 대신 */
+              if (r.pop) li.setAttribute('data-news-pop', r.pop);
+              else if (r.href) { li.setAttribute('data-row-link', '1'); li.setAttribute('data-href', r.href); }
+              li.innerHTML = r.html;
+              list.appendChild(li);
+            });
+            if (all && j.page) { all.href = j.page; all.hidden = false; }
+          }).catch(function () {
+            list.textContent = ''; list.appendChild(el('article', 'news-item load-status', 'Newfact 를 불러올 수 없습니다.'));
           });
-          res.sort(function (a, b) { return String(b.published || '').localeCompare(String(a.published || '')); });
-          return res;
         }
         if (HOME_MKT) {   /* 미국 · 한국 목록 제목 = `오늘의 Newfact` — 브랜드는 로고 글꼴(.brand-word) */
           var nt = document.getElementById('news-title');
@@ -4006,21 +3983,11 @@ body, body * { word-break: normal !important; overflow-wrap: break-word !importa
           var tt = el('span', null, '오늘의 '); tt.appendChild(el('span', 'brand-word', 'Newfact')); nt.replaceChild(tt, nt.lastChild); }   /* 한 조각으로 — 제목 칸(flex)이 조각마다 세로 가운데를 따로 잡으면 Newfact 가 내려간다 */
         }
         var NEWS_SHOWN = 5, NEWS_STEP = 10;   /* 홈 주요 뉴스 5건 + 누를 때마다 10건씩 */
-        /* 한국 홈 = 한국 증시 방송 이슈(kr-news.json) + 한국 기사 공용 저장소의 사건별 사실(kr-facts.json, 보도 2곳 이상) — 시각 순으로 섞음.
-           사실 파일을 못 받으면 방송만, 방송을 못 받으면 사실만 */
-        (HOME_MKT === 'kr' ? Promise.all([
-            fetch(GH + 'kr-news.json?v=' + Date.now()).then(function (r) { return r.json(); }).catch(function () { return { items: [] }; }),
-            fetch(KR_FACTS_URL + '?v=' + Date.now()).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }),
-            /* Newfact 글(news-posts.json, publish_news.py) = 오늘(한국 시간) 공개 글만, 10분 캐시 깨기 */
-            fetch(GH + 'news-posts.json?v=' + Math.floor(Date.now() / 6e5)).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; })
-          ]).then(function (p) { var po = nfPostItems(p[2]), sl = {}; po.forEach(function (x) { if (x.slug) sl[x.slug] = 1; });   /* 같은 사건 = 글 줄만: 사실 줄의 post(수집기 facts.post = 그 사건으로 쓴 Newfact 글 slug)가 오늘 글과 맞으면 사실 줄을 뺌 — post 가 없거나 안 맞으면 둘 다(잘못 지우는 것보다 겹쳐 보이는 게 낫다). 종목 페이지 · 한국 리포트와 같은 규칙 */
-            return { items: (p[0].items || []).concat(krFactItems(p[1]).filter(function (f) { return !(f.post && sl[f.post]); })).concat(po) }; })
-          : fetch(NEWS_URL + '?v=' + Date.now()).then(function (r) { return r.json(); }))
+        if (HOME_MKT === 'kr') krNewfactCard();   /* 한국 = 위 함수 · 아래는 미국 홈 */
+        else fetch(NEWS_URL + '?v=' + Date.now()).then(function (r) { return r.json(); })
           .then(function (json) {
             var items = (json.items || []).filter(function (i) { return i && i.title; });
                   items.forEach(function (i) { if (!i.published && i.at) i.published = /[Z+]/.test(String(i.at).slice(10)) ? i.at : i.at + 'Z'; });   /* kr-news.json 은 시각이 at(UTC) */
-                  if (HOME_MKT === 'kr') items.sort(function (a, b) { return String(b.published || '').localeCompare(String(a.published || '')); });   /* 방송 · 사실을 시각 순으로 */
-            if (HOME_MKT === 'kr') items = krTidy(items);   /* 오늘만 · 같은 사건 한 줄 · 한 줄짜리 분야 묶음 */
             /* 번역된 제목이 있으면 그것을 쓴다 (fetch_news.py 가 Gemini 로 채운 title_ko). 분류는 영문 원제로 한다. */
             items.forEach(function (i) { i.title_en = i.title; if (i.title_ko) i.title = i.title_ko; });
             if (!items.length) throw new Error('no items');
@@ -6013,8 +5980,7 @@ body, body * { word-break: normal !important; overflow-wrap: break-word !importa
          분야 칩 [data-news-chips] [data-chip] 은 [data-news-list] li[data-theme] 을 거른다. `뉴스 n건 더 보기` [data-news-more] 는 li[data-more] 를 편다. */
       (function () {
         'use strict';
-        var root = document.querySelector('.post-body');
-        if (!root) return;
+        var root = document.querySelector('.post-body') || document.body;   /* 한국 홈 `오늘의 Newfact` 줄(본문 밖)도 같은 팝업 */
         /* 팝업 위 팝업: 팝업 안의 [data-news-pop](예: 증시 전망 `관련 주식 정보` 목록의 기사 줄)을 누르면 위에 한 겹 더 띄우고,
            닫으면(× · 바깥 · Esc) 맨 위 한 겹만 닫혀 아래 목록 팝업으로 돌아간다. 겹마다 상자를 따로 둔다(pool) */
         var stack = [], pool = [];
@@ -6037,7 +6003,7 @@ body, body * { word-break: normal !important; overflow-wrap: break-word !importa
         }
         document.addEventListener('keydown', function (e) { if (stack.length && e.key === 'Escape') closeTop(); });
         function open(id, from) {
-          var src = root.querySelector('[data-news-pop-body="' + id + '"]');
+          var src = document.querySelector('[data-news-pop-body="' + id + '"]');
           if (!src) return;
           var depth = stack.length, pop = pool[depth] || (pool[depth] = make(depth));
           pop.querySelector('.rt-pop-title').textContent = src.getAttribute('data-news-pop-title') || '';
@@ -6048,9 +6014,9 @@ body, body * { word-break: normal !important; overflow-wrap: break-word !importa
           stack.push({ p: pop, from: from });
           pop.querySelector('.rt-pop-close').focus();
         }
-        root.addEventListener('click', function (e) {
+        document.addEventListener('click', function (e) {
           var a = e.target.closest('[data-news-pop]');
-          if (!a || !root.contains(a)) return;
+          if (!a || a.closest('.news-pop')) return;   /* 팝업 안 줄은 팝업 상자가 연다(팝업 위 팝업) */
           e.preventDefault(); e.stopPropagation();
           open(a.getAttribute('data-news-pop'), a);
         }, true);

@@ -107,6 +107,17 @@ jobs:
           if git diff --cached --quiet; then echo "바뀐 것 없음"; else git commit -q -m "kr facts $(date -u +%FT%H:%MZ) [skip ci]" && git push -q origin HEAD:kr-facts; fi
           echo "저장소 $(du -sh --exclude=.git . | cut -f1)"
 
+      # 한국 홈 `오늘의 Newfact` 자료 — 날짜별 페이지와 같은 줄 · 팝업(최근 10줄)을 미리 그려 아래 gh-pages 푸시에 얹는다(푸시 추가 없음). 실패하면 홈은 지난 파일. AI 0
+      - name: Home Newfact card (kr-facts-home.json)
+        if: inputs.deploy || inputs.scheduled
+        continue-on-error: true
+        env:
+          PYTHONIOENCODING: utf-8
+        run: |
+          git fetch -q --depth 1 origin gh-pages:refs/remotes/origin/gh-pages
+          git fetch -q --depth 1 origin quick-kr:refs/remotes/origin/quick-kr || true
+          python experiments/news-posts/publish_kr_facts_page.py --facts "$STORE/kr/facts/latest.json" --home-out deploy-home/kr-facts-home.json
+
       # 다른 홈 파일과 같은 방식(kr-stocks.yml Deploy kr.json) — keep_files 로 이 파일 하나만 덮는다. 09:20 · 18:20 에 다른 gh-pages 푸시 없음
       - name: Deploy kr-facts.json to gh-pages
         if: inputs.deploy || inputs.scheduled
@@ -127,6 +138,7 @@ jobs:
         run: |
           sleep 10   # 푸시 직후 퍼지는 jsDelivr 가 옛 커밋을 다시 붙잡는다(11-05) — 잠깐 기다린다
           bash .github/scripts/jsd_purge.sh kr-facts.json deploy-home/kr-facts.json || true
+          [ -f deploy-home/kr-facts-home.json ] && bash .github/scripts/jsd_purge.sh kr-facts-home.json deploy-home/kr-facts-home.json || true
           [ -f deploy-home/kr-news.json ] && bash .github/scripts/jsd_purge.sh kr-news.json deploy-home/kr-news.json || true
 
       # 오늘의 Newfact(한국 사실 날짜별 페이지) — 방금 만든 그날 사실 + gh-pages 방송 · Newfact 글로 그리고, 그날 글이 없으면 새로 · 있으면 바뀐 때만 고쳐 씀. AI 0
@@ -140,7 +152,6 @@ jobs:
           PYTHONIOENCODING: utf-8
         run: |
           git fetch -q --depth 1 origin gh-pages:refs/remotes/origin/gh-pages
-          git fetch -q --depth 1 origin quick-kr:refs/remotes/origin/quick-kr || true
           python experiments/news-posts/publish_kr_facts_page.py --facts "$STORE/kr/facts/latest.json" --past "$STORE/kr/facts"
 
       - name: Upload result

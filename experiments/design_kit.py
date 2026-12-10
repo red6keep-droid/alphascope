@@ -1952,6 +1952,14 @@ LEGEND_CHIP = 9      # 범례 색 사각형 11 → 9px
 LEGEND_INDENT = 10   # 범례 왼쪽 들여쓰기
 BAR_GROUP_GAP = 24   # 뉴스 막대 묶음(오늘 · 최근 7일) 사이 보이는 여백
 DIR_KO = {"positive": "긍정", "negative": "부정", "uncertain": "불확실", "neutral": "중립"}
+DIR_UD = {"positive": "상승", "negative": "하락", "uncertain": "판단 유보", "neutral": "중립"}   # 한국 뉴스 방향(수집기 direction = 가격에 주는 방향) — 날짜별 페이지 · 홈 · 한국 리포트 뉴스 탭. 인물 레이더 상자와 같은 꼴 (사용자 12-10)
+
+
+def dir_box(d):
+    """한국 뉴스 방향 라벨 = 인물 발언 레이더 상자(tech_signals.box 작은 꼴: ▲ 상승 · ▼ 하락 · — 중립), 분야 라벨(pill)과 같은 크기."""
+    import tech_signals as TS
+    kind = {"positive": "up", "negative": "down"}.get(d, "flat")
+    return TS.box(kind, DIR_UD.get(d, "중립"), esc, fit=True, small=True)
 MICRO = "14px"
 
 
@@ -1974,11 +1982,12 @@ def legend_bar(title, segs):
 BARS_EMPTY_PAD = 12 - (SEP_GAP - 3 - 10)   # 오늘 0건 카드: 버튼 아래 보이는 여백 = 위 12 (카드 아래 안쪽 여백을 채운다)
 
 
-def direction_bars(today, week, empty_text=""):
+def direction_bars(today, week, empty_text="", names=None):
     """뉴스 방향 막대 두 개 (오늘 · 최근 7일) 를 흰 카드 하나에 — today · week = {positive · negative · uncertain · neutral: 건수}. 둘 다 0건이면 빈 문자열."""
     if not sum((today or {}).values()) and not sum((week or {}).values()):
         return ""
-    bar = lambda label, c: legend_bar(f"{label} {sum(c.values())}건", [(DIR_KO[d], c.get(d, 0), *BAR_PASTEL[d]) for d in ("positive", "negative", "uncertain", "neutral")])   # noqa: E731
+    names = names or DIR_KO   # 한국 뉴스 = DIR_UD (상승 · 하락)
+    bar = lambda label, c: legend_bar(f"{label} {sum(c.values())}건", [(names[d], c.get(d, 0), *BAR_PASTEL[d]) for d in ("positive", "negative", "uncertain", "neutral")])   # noqa: E731
     # 두 막대 묶음 사이 보이는 24px — 앞 묶음 비율 글자 → 다음 라벨 글자, 행간 반쪽 3 + 3 을 뺀 값
     gap = f'<span style="display:block;height:{BAR_GROUP_GAP - 5}px;"></span>' if sum((today or {}).values()) and sum((week or {}).values()) else ""   # 한쪽이 비면 그 막대 · 사이 여백 없이 (데일리 = 오늘만)
     box = f'<div data-cards="1" style="margin:0 0 8px;background:#fff;border:1px solid #E2E8F0;border-radius:8px;padding:{SEP_GAP - 3}px 12px {SEP_GAP - 3 - 10}px;">'   # 두 막대를 카드 하나에
