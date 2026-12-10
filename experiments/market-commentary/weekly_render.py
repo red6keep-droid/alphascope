@@ -22,6 +22,8 @@ import story_render as SR  # noqa: E402
 sys.path.insert(0, os.path.join(BASE, "..", "daily-report"))
 import cards as C  # noqa: E402 — 세로 막대 그래프(col_chart · chart_card)
 
+WD = "월화수목금토일"
+
 WEEKLY_KINDS = ("week-review", "week-preview")
 EDITION = {"week-review": "주간 시황", "week-preview": "주간 미리 보기"}   # 12-09 사용자 결정: 편 이름(제목 줄)
 LABELS = {"am": ["증시 시황", "주간 시황", "미국 증시"], "pm": ["증시 시황", "주간 시황", "한국 증시"]}   # `증시 시황` = 평일과 같이 모아 봄(이미 나갔나 확인도 이 라벨) · `주간 시황` = 주간 두 편만
@@ -167,11 +169,14 @@ def cum_chart(series, labels=None):
     return dk.trend_card("한 주 누적 등락 (전주 금요일 종가 = 0)", labels, ss, lambda v: f"{v:+.1f}%".replace("-", "−"), ends_only=True)
 
 
-def foreign_chart(rows):
-    """외국인 코스피 순매수 세로 막대 — 조 원, 금요일 값은 하루 늦게 나와 없음."""
+def foreign_chart(rows, pending=None):
+    """외국인 코스피 순매수 세로 막대 — 조 원. 아직 안 나온 날(묶음 week.foreign_pending, 금요일은 늘)은 요일만 알린다."""
     g = [(wd, [round(v / 10000, 2)]) for wd, v in rows]
+    note = "위 = 산 날 · 아래 = 판 날"
+    if pending:
+        note += f" · {'·'.join(pending)}요일 값은 다음 거래일에 나옵니다"
     return (C.chart_card("외국인 코스피 순매수 (조 원)", g, [C.sign_bg], [C.sign_fg], [], fmt=lambda v: f"{v:+.2f}".replace("-", "−"))
-            + caption("위 = 산 날 · 아래 = 판 날 · 금요일 값은 다음 거래일에 나옵니다"))
+            + caption(note))
 
 
 def idx_day_chart(d):
@@ -451,7 +456,8 @@ def chart_html(spec, b):
         return cum_chart(series, ["전주"] + [d["weekday"] for d in days])
     if kind == "foreign":
         rows = [(x["weekday"], x["kospi"]) for x in w.get("foreign_days") or [] if x.get("kospi") is not None]
-        return foreign_chart(rows) if rows else ""
+        pend = [WD[datetime.date.fromisoformat(d).weekday()] for d in w.get("foreign_pending") or []]
+        return foreign_chart(rows, pend) if rows else ""
     if kind == "idx":
         if not days:
             return ""

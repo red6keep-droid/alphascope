@@ -259,6 +259,12 @@ jobs:
         run: |
           python "$KR_DIR/home_feed_kr.py"
           python experiments/market-commentary/build_briefing.py --slot pm --kr "$KR_DIR/output/home/kr.json" --out-dir deploy-brief
+      # 주간 시황 외국인 보강 — 토요일 주간 묶음(토 pm · 일 pm)이 1차에 못 담은 날(금요일 · ECOS 가 늦은 날, week.foreign_pending)을
+      # 이 실행이 받은 ECOS 일별(data/flows.json)로 채워 같은 푸시에 얹는다. 채울 것이 없으면 파일을 안 쓴다(푸시 추가 없음). 이미 낸 글은 고치지 않는다
+      - name: Weekly foreign fill
+        if: steps.gate.outputs.go == 'true'
+        continue-on-error: true
+        run: python experiments/market-commentary/build_weekly.py --fill-foreign "$KR_DIR/data/flows.json" --out-dir deploy-brief
       - name: Deploy briefing early to gh-pages
         id: brief_push
         if: steps.gate.outputs.go == 'true' && hashFiles('deploy-brief/briefing/*.json') != ''

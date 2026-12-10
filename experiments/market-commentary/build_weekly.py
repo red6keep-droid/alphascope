@@ -13,7 +13,7 @@
 - 주간 등락: 지수 = 그 주 첫 장의 전날 종가(종가 ÷ (1 + 그날 등락)) → 마지막 장 종가. 업종 = 날마다 등락을 곱해 이은 값.
   한 주 안에 묶음이 빠진 장 날짜는 `missing_days` 로 알린다(그 주 숫자를 쓸지는 수집기가 고른다).
 - 한국 일정 = 날짜가 정해진 것만 셈으로(휴장 · 옵션 만기 · 수출입 통계 발표일 · 금통위 표). 새 수집 없음.
-- 한 주 분석 재료: `week.movers`(종목 한 주 등락 = 날마다 등락을 곱해 이은 값 + 하루씩 값) · `week.foreign_days`(한국, 외국인 순매수 하루씩)
+- 한 주 분석 재료: `week.movers`(종목 한 주 등락 = 날마다 등락을 곱해 이은 값 + 하루씩 값) · `week.foreign_days`(한국, 외국인 순매수 하루씩 — 1차에 없는 날 = `foreign_pending`, 평일 한국 실행이 ECOS 값으로 채우고 `foreign_filled` 에 남김)
   · `records.forecasts`(증시 전망의 주 초 → 주말 국면 · 주 안에 난 판정 · 판정 기한) · `earnings`(미국, 다음 주 실적 발표 + 그 뒤 첫 순서).
 - 상한 · 자르기 없음.
 
@@ -21,6 +21,7 @@
   python build_weekly.py --sat 2026-11-28 --out-dir deploy-briefing            # 공개 주소에서 평일 묶음을 읽음
   python build_weekly.py --sat 2026-11-28 --src-dir <받아 둔 briefing 폴더> --out-dir out
   python build_weekly.py --saturday-only --out-dir deploy-cards                # 미국 리포트 실행(test-daily-report.yml) — 토요일에만
+  python build_weekly.py --fill-foreign <flows.json> --out-dir deploy-brief      # 한국 평일 실행(kr-stocks.yml) — 외국인 빠진 날 보강
 """
 
 import argparse
@@ -157,6 +158,63 @@ def _foreign_days(days, mon):
     return [rows[d] for d in sorted(rows)]
 
 
+def _foreign_pending(rows, mon):
+    """그 주 한국 장 날짜 가운데 외국인 값이 아직 없는 날 — 1차(토요일)에 적고, 평일 한국 실행이 ECOS 값으로 보강한다(fill_foreign)."""
+    have = {r["day"] for r in rows if r.get("kospi") is not None}
+    return [d.isoformat() for d in (mon + datetime.timedelta(days=i) for i in range(5))
+            if MC.is_session("kr", d) and d.isoformat() not in have]
+
+
+FLOW_WINDOW = 20   # 20거래일 누적 — analyze_kr.FLOW_WINDOW 와 같게
+
+
+def _flow_rows(flows, days):
+    """ECOS 일별 자료(kr-stocks data/flows.json) → 그날 {day, weekday, kospi, kosdaq, cum20}. 평일 묶음 figures 와 같은 셈(억원 · 반올림)."""
+    d = (flows or {}).get("daily") or {}
+    fk, fq = d.get("foreign_kospi") or [], {x["day"]: x["v"] for x in d.get("foreign_kosdaq") or []}
+    out = {}
+    for i, x in enumerate(fk):
+        if x["day"] not in days or x.get("v") is None:
+            continue
+        r = {"day": x["day"], "weekday": WD[_day(x["day"]).weekday()], "kospi": round(x["v"])}
+        if fq.get(x["day"]) is not None:
+            r["kosdaq"] = round(fq[x["day"]])
+        r["cum20"] = round(sum(y["v"] for y in fk[max(0, i - FLOW_WINDOW + 1):i + 1]))
+        out[x["day"]] = r
+    return out
+
+
+def fill_foreign(today, flows, out_dir, src_dir=None):
+    """보강 — 가장 가까운 지난 토요일의 한국 주간 묶음 두 개(토 pm 돌아보기 · 일 pm 미리 보기)에서 `week.foreign_pending` 날을 ECOS 값으로 채운다.
+    채운 날은 `week.foreign_filled` [{day, at}] 에 남긴다. 채울 것이 없거나 바뀐 것이 없으면 쓰지 않는다(gh-pages 쓰기 0). 이미 낸 글은 고치지 않는다."""
+    sat = today - datetime.timedelta(days=(today.weekday() - 5) % 7)
+    if sat == today:
+        return 0
+    now = datetime.datetime.now(KST).isoformat(timespec="seconds")
+    n = 0
+    for name in (f"{sat.isoformat()}-pm.json", f"{(sat + datetime.timedelta(days=1)).isoformat()}-pm.json"):
+        b = _read(src_dir, name)
+        w = (b or {}).get("week") or {}
+        pend = w.get("foreign_pending") or []
+        if not pend:
+            continue
+        got = _flow_rows(flows, set(pend))
+        if not got:
+            print(f"[외국인 보강] {name} 기다림 {', '.join(pend)} — ECOS 에 아직 없음")
+            continue
+        rows = {r["day"]: r for r in w.get("foreign_days") or []}
+        rows.update(got)
+        w["foreign_days"] = [rows[d] for d in sorted(rows)]
+        w["foreign_pending"] = [d for d in pend if d not in got]
+        w["foreign_filled"] = (w.get("foreign_filled") or []) + [{"day": d, "at": now} for d in sorted(got)]
+        os.makedirs(os.path.join(out_dir, "briefing"), exist_ok=True)
+        with open(os.path.join(out_dir, "briefing", name), "w", encoding="utf-8") as f:
+            f.write(json.dumps(b, ensure_ascii=False, separators=(",", ":")))
+        n += 1
+        print(f"[외국인 보강] {name} 채움 {', '.join(sorted(got))} · 남음 {len(w['foreign_pending'])}")
+    return n
+
+
 def _forecasts(market, mon, days, src_dir):
     """증시 전망의 한 주 — 주 초 → 주말 국면. 평일 묶음 hypotheses(그날 국면) · hypotheses_closed(판정 난 전망)를 url 로 이음.
     start = 지난주 마지막 묶음의 국면(그 주에 새로 연 전망은 None, opened = 처음 보인 장 날짜) · end = 주 마지막 묶음의 국면 · closed = 주 안에 난 판정.
@@ -288,6 +346,7 @@ def build(sat, src_dir=None, monday_bundle=None):
     kr_week, kr_days = _week("kr", mon, src_dir)
     kr_week["figures"] = _kr_figures(kr_days, mon)
     kr_week["foreign_days"] = _foreign_days(kr_days, mon)
+    kr_week["foreign_pending"] = _foreign_pending(kr_week["foreign_days"], mon)   # 1차에 없는 날(금요일은 늘 · ECOS 가 늦은 날) — 평일 한국 실행이 보강
     kr_week["last_figures"] = (kr_days[-1]["close"].get("figures") or []) if kr_days else []   # 주 마지막 묶음 숫자 그대로(20거래일 누적 · 연속 일수 — 다음 주가 출발하는 자리)
     sat_am = _read(src_dir, f"{sat.isoformat()}-am.json") or {}
     us_ev = _us_events(sat_am.get("calendar"), nmon)
@@ -329,8 +388,18 @@ def main():
     ap.add_argument("--out-dir", default="deploy-briefing")
     ap.add_argument("--saturday-only", action="store_true",
                     help="오늘(KST)이 토요일일 때만 만든다 — 평일 실행이 지난 토요일 치를 다시 만들어 월요일 묶음을 덮지 않게")
+    ap.add_argument("--fill-foreign", metavar="FLOWS_JSON",
+                    help="보강만 — 지난 토요일 한국 주간 묶음의 빠진 외국인 날을 이 ECOS 파일(kr-stocks data/flows.json)로 채움(평일 한국 실행)")
     a = ap.parse_args()
     today = datetime.datetime.now(KST).date()
+    if a.fill_foreign:
+        if not os.path.exists(a.fill_foreign):
+            print(f"[외국인 보강] {a.fill_foreign} 없음 — 건너뜀")
+            return 0
+        with open(a.fill_foreign, encoding="utf-8") as f:
+            flows = json.load(f)
+        fill_foreign(_day(a.sat) + datetime.timedelta(days=2) if a.sat else today, flows, a.out_dir, a.src_dir)
+        return 0
     if a.saturday_only and not a.sat and today.weekday() != 5:
         print(f"[주간 묶음] 오늘({today} {WD[today.weekday()]})은 토요일이 아님 — 건너뜀")
         return 0
