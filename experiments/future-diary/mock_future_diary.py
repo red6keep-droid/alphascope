@@ -369,9 +369,9 @@ KEEP = "word-break:keep-all !important;"   # 테마의 `글자 단위 줄바꿈`
 DOWN_TONE = ("#EFF6FF", "#1E3A8A")   # 하락이 결론 말풍선 바탕 · 글자 — 바탕 = 사이트 하락 줄 바탕(design_kit ROW_DOWN)
 
 
-# 말하는 포즈(작은 캐릭터) — 그림 자산 대장 `전장 일지 삽화 재료` 의 가리키기 컷. 발행 전 img_store 로 올려야 한다(지금 발행 주소 없음)
-TALK = {"하락이-말하기": "down_point"}   # 상승이 가리키기 컷은 아직 없다
-TALK_DIR = os.path.join(BASE, "..", "war-map", "cells")
+# 말하는 포즈(작은 캐릭터) — 칼럼 말하기 컷(왼쪽 = 말풍선 쪽을 보고 그림). 발행 전 img_store 로 올려야 한다(지금 발행 주소 없음)
+TALK = {"하락이-말하기": "column_down_talk"}   # 상승이 말하기 컷은 아직 없다
+TALK_DIR = os.path.join(BASE, "..", "course", "chars")
 TALK_PX = 72
 
 
@@ -402,7 +402,7 @@ def solo_verdict(md):
                         f'border-style:solid;border-width:4px 0 12px 12px;border-color:transparent transparent transparent {bg};"></span>')
                 slots[key] = (f'<div data-col-verdict="1" style="margin:44px {dk.ALIGN_PX}px 44px;display:flex;flex-wrap:nowrap;align-items:flex-end;gap:12px;">'
                               f'<div style="position:relative;flex:1 1 auto;min-width:0;box-sizing:border-box;padding:16px 18px;border-radius:16px;background:{bg};font-size:17px;line-height:26px;font-weight:700;color:{fg};{KEEP}">{RC.inline(say, {})}{tail}</div>'
-                              f'<img aria-hidden="true" alt="" src="{RC.img_src(TALK_DIR, talk)}" width="{TALK_PX}" height="{TALK_PX}" style="flex:none;display:block;width:{TALK_PX}px;height:{TALK_PX}px;object-fit:contain;transform:scaleX(-1);"></div>')
+                              f'<img aria-hidden="true" alt="" src="{RC.img_src(TALK_DIR, talk)}" width="{TALK_PX}" height="{TALK_PX}" style="flex:none;display:block;width:{TALK_PX}px;height:{TALK_PX}px;object-fit:contain;"></div>')
             else:
                 slots[key] = draw(None if plain else who)
             out.append(key)
