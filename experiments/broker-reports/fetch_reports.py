@@ -52,6 +52,8 @@ MARKET = {"mirae_kr": "kr", "kiwoom_kr": "kr", "hmsec_kr": "kr", **{b: "kr" for 
 PARSER = {"kiwoom": "kiwoom", "kiwoom_kr": "kiwoom", "hmsec_kr": "hmsec"}   # extract_facts 숫자 틀. 없는 곳은 공통 칸만
 # 제목 속 미국 종목 표시: "(CRDO US/매수)" · "(SBUX.US)" · "[NVIDIA]" 는 못 잡음(빈 칸으로 둔다)
 TICKER_RE = re.compile(r"\b([A-Z][A-Z0-9.\-]{0,9})(?:\.| )US\b")
+REDO = {"mirae_kr:2148974", "mirae_kr:2148952", "mirae_kr:2148951"}
+REDO_BEFORE = "2026-12-10T16:00"
 # 미래에셋증권 제목: "LS (006260/매수)" · "크레도 테크놀로지 (CRDO US/매수)" → 이름 · 코드 · 의견
 MIRAE_TITLE = re.compile(r"^(.+?)\s*\(\s*([0-9][0-9A-Z]{5}|[A-Z][A-Z0-9.\-]{0,9} US)\s*/\s*([^)]+?)\s*\)")
 
@@ -429,6 +431,9 @@ def main() -> int:
     for x in idx.values():
         if x.get("broker") in READ_PDF and x.get("status") == "끝" and x.get("text_ok") is False:
             x["status"] = "대기"
+    for k in REDO:   # 종목 · 의견 칸이 빈 채 담긴 줄(글자가 나오는 미래에셋증권 PDF 에 제목을 안 읽던 때) — 한 번 다시
+        if k in idx and idx[k].get("status") == "끝" and idx[k].get("analyzed_at", "") < REDO_BEFORE:
+            idx[k]["status"] = "대기"
 
     # 2) 대기 줄(새 것 + 지난 실행에서 남은 것 + status 없는 옛 줄) — 최근 것부터 받아 분석
     todo = sorted([k for k, x in idx.items() if x.get("status", "대기") == "대기"], key=lambda k: idx[k]["date"], reverse=True)
@@ -459,7 +464,7 @@ def main() -> int:
             facts = {"text_ok": False, "missing": ["text"], "error": f"{type(e).__name__}: {str(e)[:120]}"}
         text = None
         if not facts.get("text_ok") and rec["broker"] in READ_PDF:
-            if ai_used >= a.ai_max or ai_fail_run >= 3:
+            if ai_used + 2 > a.ai_max or ai_fail_run >= 3:   # 읽기 + 논리 = 2회 — 읽기만 하고 상한에 걸려 버리지 않게
                 waiting += 1
                 continue
             ai_used += 1
@@ -471,11 +476,11 @@ def main() -> int:
                 continue   # 대기 그대로 — 다음 실행에 다시
             facts = extract(PARSER.get(rec["broker"], rec["broker"]), None, text=text)
             facts.update({"read": "pdf_read", "read_model": read_model})
-            m = MIRAE_TITLE.match(rec.get("title", ""))
-            if m:   # 제목 = 게시판이 적은 종목 · 의견 — 읽은 글자에서 찾은 것보다 먼저
-                facts["stock_name"], facts["stock_code"] = m.group(1).strip(), m.group(2).removesuffix(" US")
-                facts["rating"] = facts.get("rating") or m.group(3)
-                facts["missing"] = [k for k in facts.get("missing") or [] if not facts.get(k)]
+        m = MIRAE_TITLE.match(rec.get("title", "")) if rec["broker"] in READ_PDF and facts.get("text_ok") else None
+        if m:   # 제목 = 게시판이 적은 종목 · 의견 — 글자에서 찾은 것보다 먼저(글자가 나오는 PDF 도 같다)
+            facts["stock_name"], facts["stock_code"] = m.group(1).strip(), m.group(2).removesuffix(" US")
+            facts["rating"] = facts.get("rating") or m.group(3)
+            facts["missing"] = [k for k in facts.get("missing") or [] if not facts.get(k)]
         industry = rec["broker"] in INDUSTRY
         if industry and facts.get("text_ok"):
             # 산업 리포트 — 종목 하나의 의견 · 목표가가 아니다. 본문에 나온 아무 종목이 잡히지 않게 숫자 칸을 비운다
