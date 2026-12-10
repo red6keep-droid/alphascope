@@ -6062,6 +6062,7 @@ body, body * { word-break: normal !important; overflow-wrap: break-word !importa
         var items = [].slice.call(list.querySelectorAll('li[data-theme]')), shown = parseInt(list.getAttribute('data-shown') || '10', 10), opened = false, extra = 0, current = '주요 뉴스';
         /* 한국 리포트: 첫 칩 이름 = 렌더러가 준 것(`Newfact` = 전체 보기), data-step 이 있으면 누를 때마다 그만큼(10건씩), 버튼 글자 = data-more-label. 없으면 기본 동작(미국) */
         var firstChip = chips.querySelector('[data-chip]'), step = parseInt(list.getAttribute('data-step') || '10', 10), moreLabel = list.getAttribute('data-more-label') || '뉴스';
+        var ofTotal = list.getAttribute('data-more-fmt') === 'of-total';
         if (firstChip) current = firstChip.getAttribute('data-chip');
         var pickChip = current;
         function apply() {
@@ -6073,7 +6074,7 @@ body, body * { word-break: normal !important; overflow-wrap: break-word !importa
             if (hit && hide) hidden++;
             li.hidden = hide;
           });
-          if (more) { more.style.display = hidden ? '' : 'none'; var t = more.querySelector('span'); if (t) t.textContent = moreLabel + ' ' + (step ? Math.min(step, hidden) : hidden) + '건 더 보기'; }
+          if (more) { more.style.display = hidden ? '' : 'none'; var t = more.querySelector('span'); if (t) t.textContent = ofTotal ? Math.min(step || hidden, hidden) + '/' + n + ' 건 더보기' : moreLabel + ' ' + (step ? Math.min(step, hidden) : hidden) + '건 더 보기'; }   /* data-more-fmt="of-total" = `10/59 건 더보기`(다음에 펼칠 수 / 그 탭 전체) */
           var first = true;
           items.forEach(function (li) { if (li.hidden) return; li.style.boxShadow = first ? 'none' : 'inset 0 1px 0 #E2E8F0'; first = false; });
         }

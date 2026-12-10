@@ -22,6 +22,8 @@ sys.path.insert(0, os.path.dirname(HERE))
 sys.path.insert(0, HERE)
 import design_kit as dk  # noqa: E402
 import news_render as NR  # noqa: E402  사건 고르기 · 사실 줄 글 = 리포트와 같은 함수
+sys.path.insert(0, os.path.join(os.path.dirname(HERE), "daily-report"))
+import news_pick as NP  # noqa: E402  분야 탭 = 한국 증시 리포트 뉴스 탭과 같은 묶음(NP.tab_of · TAB_GROUP)
 
 OUT = os.path.join(HERE, "output")
 WRAP = "word-break:normal;overflow-wrap:break-word;"   # 본문 줄바꿈 = 글자 단위 (뉴스 · 시황 본문과 같게)
@@ -137,6 +139,23 @@ ONE_LINE = "display:block;white-space:nowrap;overflow:hidden;text-overflow:ellip
 
 
 
+def labels_html(tab, d):
+    """줄 라벨 = 분야 탭 이름 · 방향(긍정 · 부정 · 불확실 · 중립) — 한국 증시 리포트 뉴스 줄과 같은 알약 (사용자 12-10)."""
+    return dk.pill(tab, bare=True) + " " + dk.pill(dk.DIR_KO[d], d, bare=True)
+
+
+def fact_tab(e):
+    return NP.tab_of(dk.ISSUE_KO.get(e.get("cat"), "그 밖"))
+
+
+def fact_dir(e):
+    return NR.DIR_KIND.get(e.get("direction"), "neutral")
+
+
+def media_dir(it):
+    return it.get("dir") if it.get("dir") in ("positive", "negative", "uncertain") else "neutral"
+
+
 def event_item(e, day, px, kospi, urls, post=None):
     """목록 한 줄 = 제목(길어도 그대로) + 첫 사실 줄 한 줄(넘치면 …). 줄 전체를 누르면 팝업에 사실 줄 전부 · 관련 종목 · 기사 연결 · 메타."""
     facts = lines_of(e)
@@ -145,7 +164,7 @@ def event_item(e, day, px, kospi, urls, post=None):
     if post:   # 같은 사건으로 쓴 그날 Newfact 글이 있으면 줄 = 글 제목 · 글 요약(홈 `오늘의 Newfact` 와 같은 규칙: 같은 사건은 글 줄만), 누르면 사건 팝업
         title, first = post["title"], NR._first_sentence(post.get("summary"))
     row = f'<span style="{SUM}{ONE_LINE}margin:1px 0 0;min-width:0;">{dk.esc(first)}</span>'   # 글머리표 없음 · 제목과 보이는 사이 16 → 13(20% 좁게, 위 여백 4 → 1) (사용자 12-09)
-    item = dk.news_item(nf_title(title) if post else dk.esc(title), None, "", [row], "", [])
+    item = dk.news_item(nf_title(title) if post else dk.esc(title), None, "", [row], dk.pill_row(labels_html(fact_tab(e), fact_dir(e))), [])
     pid = dk.news_pop_id("krf", e["event"])
     body = dk.news_pop_body(pid, title, [(NR.fact_parts(f)[0], " · ".join(x for x in (NR.fact_parts(f)[1], past_day(f.get("when"), day)) if x)) for f in facts])
     extra = stock_line(e, px, kospi)
@@ -174,9 +193,14 @@ def kst(at):
     return t.astimezone(datetime.timezone(datetime.timedelta(hours=9)))
 
 
-def media_of(day):
+MEDIA_TAB = "시장 · 기타"   # 홈 방송 파일(kr-news.json)엔 분야 값이 없어 모두 이 탭 — 리포트는 방송 원본(분야 있음)을 읽는다
+
+
+def media_of(day, days=1):
     """그날(한국 날짜) 한국 증시 방송 이슈 — gh-pages kr-news.json(홈 `오늘의 Newfact` 재료 ①)."""
-    return [i for i in (_git("origin/gh-pages:kr-news.json") or {}).get("items") or [] if i.get("title") and kst(i["at"]).date().isoformat() == day]
+    import datetime
+    lo = (datetime.date.fromisoformat(day) - datetime.timedelta(days=days - 1)).isoformat()
+    return [i for i in (_git("origin/gh-pages:kr-news.json") or {}).get("items") or [] if i.get("title") and lo <= kst(i["at"]).date().isoformat() <= day]
 
 
 def posts_of(day):
@@ -188,7 +212,7 @@ def media_item(it):
     """방송 줄 = 제목 + 첫 줄 한 줄, 누르면 팝업(줄 전부 · 맨 아래 `방송`). 방송 이름 · 영상 링크는 싣지 않는다(11-26 한국 화면 결정 · 헌법 제13조 ③)."""
     lines = [l for l in it.get("lines") or [] if l]
     row = f'<span style="{SUM}{ONE_LINE}margin:1px 0 0;min-width:0;">{dk.esc(lines[0])}</span>' if lines else ""
-    item = dk.news_item(dk.esc(it["title"]), None, "", [row] if row else [], "", [])
+    item = dk.news_item(dk.esc(it["title"]), None, "", [row] if row else [], dk.pill_row(labels_html(MEDIA_TAB, media_dir(it))), [])
     pid = dk.news_pop_id("krm", it["title"] + it["at"])
     body = dk.news_pop_body(pid, it["title"], lines)
     body = body.replace(f"padding-left:{dk.POP_LI_PAD}px;", f"padding-left:{dk.POP_LI_PAD + 5}px;")
@@ -199,7 +223,7 @@ def media_item(it):
 def post_item(p):
     """사건과 안 맞는 Newfact 글 줄 = 배지 + 제목 + 요약 첫 줄, 누르면 글로 바로(홈과 같음)."""
     row = f'<span style="{SUM}{ONE_LINE}margin:1px 0 0;min-width:0;">{dk.esc(p.get("summary") or "")}</span>'
-    return f'<a href="{dk.esc(p["url"])}" style="display:block;color:inherit;text-decoration:none;">' + dk.news_item(nf_title(p["title"]), None, "", [row], "", []) + "</a>"
+    return dk.news_item(nf_title(p["title"]), None, "", [row], "", []).replace(EMPTY_META, "", 1)
 
 
 KINDS = (("해킹", ("해킹", "사이버 공격", "개인정보 유출", "정보 유출", "랜섬웨어")),
@@ -264,14 +288,44 @@ GAP_BOT = GAP_TOP + 2                # 아래 = 21 + 사실 줄 반행간 5 — 
 EMPTY_META = '<span style="display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin:8px 0 1px;line-height:1;"></span>'   # 메타 없는 news_item 끝 빈 줄(아래 여백 9 만 더함)
 
 
-def rules(items, noun):
-    html = dk.more_list([h.replace(EMPTY_META, "", 1) for h in items], noun=noun, indent=dk.ALIGN_PX)
-    rest = len(items) - dk.MORE_SHOWN   # 더 보기 글자 = `10/32 건 더보기`(다음에 펼칠 수 / 전체, 테마 data-more-fmt="of-total") (사용자 12-10)
-    html = html.replace('<ul data-more-list="1"', '<ul data-more-list="1" data-more-fmt="of-total"', 1)
-    if rest > 0:
-        html = html.replace(f'<span>{dk.esc(noun)} {min(dk.MORE_STEP, rest)}건 더 보기</span>', f'<span>{min(dk.MORE_STEP, rest)}/{len(items)} 건 더보기</span>', 1)
-    return re.sub(r'(<li(?: hidden)? style="margin:0;)padding:(\d+)px (\d+)px (\d+)px;',
-                  lambda mo: f'{mo.group(1)}padding:{GAP_TOP}px {mo.group(3)}px {GAP_BOT}px;', html)
+CHIP_MIN, CHIPS = 3, 3   # 분야 탭 = 3건 넘는 분야만 · 많은 순 3개까지 (리포트 render_html.KR_CHIP_MIN · KR_CHIPS 와 같음)
+
+
+def news_list(rows):
+    """리포트 뉴스 탭 꼴: 분야 탭(첫 탭 `Newfact` = 전체) → (막대는 main 이 끼움) → 목록. 테마 JS = [data-news-chips] · [data-news-list] · [data-news-more].
+    rows = [(줄 HTML, 분야 탭 또는 None(Newfact 탭에만), 팝업 id 또는 None, 글 주소 또는 None)]."""
+    counts = {}
+    for _, tab, _, _ in rows:
+        if tab:
+            counts[tab] = counts.get(tab, 0) + 1
+    chips = [("Newfact", len(rows))] + sorted([c for c in counts.items() if c[1] >= CHIP_MIN], key=lambda c: -c[1])[:CHIPS]
+    last = len(chips) - 1
+    css = lambda i: (f"flex:1 0 auto;padding:6px 14px;margin:0;background:#fff;color:#333;font:inherit;font-size:{dk.TINY};line-height:{dk.LH_TINY};cursor:pointer;white-space:nowrap;"  # noqa: E731
+                     f"border:1px solid #E2E8F0;{'border-left:0;' if i else ''}border-radius:{'7px' if i == 0 else '0'} {'7px' if i == last else '0'} {'7px' if i == last else '0'} {'7px' if i == 0 else '0'};")
+    chip_html = (f'<div data-news-chips="1" style="display:flex;overflow-x:auto;margin:0 0 12px;padding:0;-webkit-overflow-scrolling:touch;scrollbar-width:none;">'
+                 + "".join(f'<button type="button" data-chip="{dk.esc("주요 뉴스" if i == 0 else k)}" aria-pressed="{"true" if i == 0 else "false"}" style="{css(i)}">{dk.esc(k)} <span style="color:{dk.SUB};">{n}</span></button>'
+                           for i, (k, n) in enumerate(chips)) + "</div>")
+    lis = []
+    for h, tab, pid, href in rows:
+        attr = f' data-news-pop="{dk.esc(pid)}"' if pid else f' data-row-link="1" data-href="{dk.esc(href or "#")}"'
+        lis.append(f'<li data-theme="{dk.esc(tab or "Newfact")}" data-pick="1"{attr} style="margin:0;padding:{GAP_TOP}px {dk.ALIGN_PX}px {GAP_TOP}px;line-height:{dk.LH_BODY};box-shadow:inset 0 1px 0 #E2E8F0;">{h}</li>')
+    ul = (f'<ul data-news-list="1" data-shown="5" data-step="10" data-more-label="Newfact" data-more-fmt="of-total" style="margin:0 0 8px;padding:0;list-style:none;font-size:{dk.SMALL};">{"".join(lis)}</ul>'
+          f'<button type="button" data-news-more="1" style="{dk.FOLD_BTN}width:100%;margin:0 0 8px;display:none;"><span>Newfact 더 보기</span> {dk.ACC_CHEV}</button>')   # 글자 = 테마 JS `10/59 건 더보기`
+    return chip_html, ul
+
+
+def week_dirs(past, day, media7):
+    """최근 7일 방향 건수 = 그 이레의 사실 사건(상태 저장소 날짜 파일) + 방송(홈 방송 파일에 남은 날만)."""
+    import datetime
+    out = {}
+    for i in range(7):
+        f = os.path.join(past or "", f"{datetime.date.fromisoformat(day) - datetime.timedelta(days=i)}.json")
+        if past and os.path.exists(f):
+            for e in events(json.load(open(f, encoding="utf-8"))):
+                out[fact_dir(e)] = out.get(fact_dir(e), 0) + 1
+    for it in media7:
+        out[media_dir(it)] = out.get(media_dir(it), 0) + 1
+    return out
 
 
 def main():
@@ -294,12 +348,20 @@ def main():
         p = by_slug.get(e.get("post"))
         if p:
             used.add(p["slug"])
-        rows.append((e.get("sourceCount") or 0, kst(p["published"] if p else e.get("at") or day + "T00:00:00Z"), event_item(e, day, px, kospi, urls, p)))
+        rows.append((e.get("sourceCount") or 0, kst(p["published"] if p else e.get("at") or day + "T00:00:00Z"),
+                     (event_item(e, day, px, kospi, urls, p), fact_tab(e), dk.news_pop_id("krf", e["event"]), None)))
     media = media_of(day)
-    rows += [(1, kst(it["at"]), media_item(it)) for it in media]
-    rows += [(1, kst(p["published"]), post_item(p)) for p in posts if p["slug"] not in used]
+    rows += [(1, kst(it["at"]), (media_item(it), MEDIA_TAB, dk.news_pop_id("krm", it["title"] + it["at"]), None)) for it in media]
+    rows += [(1, kst(p["published"]), (post_item(p), None, None, p["url"])) for p in posts if p["slug"] not in used]
     rows.sort(key=lambda r: (-r[0], -r[1].timestamp()))
     items = [r[2] for r in rows]
+    today = {}
+    for e in evs:
+        today[fact_dir(e)] = today.get(fact_dir(e), 0) + 1
+    for it in media:
+        today[media_dir(it)] = today.get(media_dir(it), 0) + 1
+    chip_html, list_html = news_list(items)
+    bars = dk.direction_bars(today, week_dirs(past, day, media_of(day, 7)))   # 방향 막대 오늘 · 최근 7일 = 리포트 뉴스 탭과 같은 dk.direction_bars, 분야 탭 아래 (사용자 12-10)
     groups = kind_groups(evs, prev_events(past, day))
     title = "오늘의 Newfact"   # 화면 머리 줄 이름 (사용자 12-10) — 날짜는 공유 버튼 앞 작은 글자(data-head-date)
     css = ('body:has([data-krfacts]) .pr-sticky{border-bottom:0;}'
@@ -309,7 +371,7 @@ def main():
            'body:has([data-krfacts]) .news-pop .rt-pop-body{padding-top:0;}'
            'body:has([data-krfacts]) .news-pop .rt-pop-head::after{display:none;}')
     no_title_rule = f'<style>{css}</style>'   # 페이지 제목 줄 아래 구분선 없음 (사용자 12-09) · 사건 팝업 = 제목 위 +10 · 제목 아래 구분선 없음 · 제목 ~ 닫기 사이 +20(오른쪽 60 → 80) · 제목 ~ 첫 사실 줄 −15(제목 아래 12 → 9 · 본문 위 12 → 0) (사용자 12-10)
-    page = f'<span data-krfacts="1" data-head-title="{title}" data-head-date="{m}.{dd}" hidden></span>' + no_title_rule + issue_card(evs, groups) + rules(items, "사건")   # 사건 수 줄 · 그 아래 구분선 없음 (사용자 12-10) — data-krfacts 는 이 페이지 CSS 표지 · data-head-date = 테마가 공유 버튼 앞에 회색 날짜(.post-title-asof 14/20, Hot Issue · 증시 전망과 같은 자리 · 크기) (사용자 12-10)
+    page = f'<span data-krfacts="1" data-head-title="{title}" data-head-date="{m}.{dd}" hidden></span>' + no_title_rule + issue_card(evs, groups) + chip_html + bars + list_html   # 사건 수 줄 · 그 아래 구분선 없음 (사용자 12-10) — data-krfacts 는 이 페이지 CSS 표지 · data-head-date = 테마가 공유 버튼 앞에 회색 날짜(.post-title-asof 14/20, Hot Issue · 증시 전망과 같은 자리 · 크기) (사용자 12-10)
     body = dk.WRAP_OPEN + page + dk.WRAP_CLOSE
     out = os.path.join(OUT, "mock_kr_facts_day.html")
     print(dk.write_mock(body, out, title), "· 줄", len(items), "(사건", len(evs), "· 방송", len(media), "· 글", len(posts), f"중 사건과 맞음 {len(used)})", "· 묶음", len(groups), "· 코스피", kospi)
