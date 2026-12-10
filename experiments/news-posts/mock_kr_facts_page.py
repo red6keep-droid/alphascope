@@ -182,15 +182,14 @@ def prev_events(past, day):
     return events(json.load(open(p, encoding="utf-8"))) if p and os.path.exists(p) else None
 
 
-TIGHT = 10   # 구분선과 글 사이 10px 좁게 (사용자 12-09) — 목록 줄 위아래 · 사건 수 줄 선 아래
+GAP_TOP, GAP_BOT = 9, 11   # 구분선 ~ 글 보이는 사이를 위아래 같게(16px): 위 = 9 + 제목 반행간 7 · 아래 = 11 + 사실 줄 반행간 5 (사용자 12-10)
+EMPTY_META = '<span style="display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin:8px 0 1px;line-height:1;"></span>'   # 메타 없는 news_item 끝 빈 줄(아래 여백 9 만 더함)
 
 
 def rules(items, noun):
-    html = dk.more_list(items, noun=noun, indent=dk.ALIGN_PX)
-    def cut(mo):   # 줄 위(첫 줄 제외) · 아래 여백에서 TIGHT 만큼
-        top, side, bot = (int(x) for x in mo.group(2, 3, 4))
-        return f'{mo.group(1)}padding:{top - TIGHT if top > TIGHT else top}px {side}px {max(bot - TIGHT, 0)}px;'
-    return re.sub(r'(<li(?: hidden)? style="margin:0;)padding:(\d+)px (\d+)px (\d+)px;', cut, html)
+    html = dk.more_list([h.replace(EMPTY_META, "", 1) for h in items], noun=noun, indent=dk.ALIGN_PX)
+    return re.sub(r'(<li(?: hidden)? style="margin:0;)padding:(\d+)px (\d+)px (\d+)px;',
+                  lambda mo: f'{mo.group(1)}padding:{GAP_TOP}px {mo.group(3)}px {GAP_BOT}px;', html)
 
 
 def main():
@@ -207,8 +206,8 @@ def main():
     items = [event_item(e, day, px, kospi, urls) for e in evs]
     groups = kind_groups(evs, prev_events(past, day))
     title = f"{m}.{dd} 증시 Newfact"   # 페이지 이름 — 날짜는 점 표기, Newfact 영어 (사용자 12-09)
-    count = (f'<div data-krfacts="1" style="color:#111;font-size:16px;line-height:26px;font-weight:700;text-align:right;margin:28px 0 {11 - TIGHT}px;{dk.H2_LINE}">'
-             f'{m}.{dd} {len(items)}건</div>')   # h2 가 아닌 div — 테마가 .post-body h2 를 20px !important 로 덮는다   # 사건 수 줄 = 오른쪽 정렬 · 사실 줄(보조 글) 크기 16/26 · 아래 구분선 유지 (사용자 12-09)
+    count = (f'<div data-krfacts="1" style="color:#111;font-size:16px;line-height:26px;font-weight:700;text-align:right;margin:28px 0 0;border-bottom:2px solid #eee;padding-bottom:{GAP_BOT}px;">'
+             f'{m}.{dd} ({len(items)}건)</div>')   # h2 가 아닌 div — 테마가 .post-body h2 를 20px !important 로 덮는다   # 사건 수 줄 = 오른쪽 정렬 · 사실 줄 크기 16/26 · `12.9 (31건)` 꼴 · 선 위아래 사이 = 목록 줄과 같게 (사용자 12-10)
     no_title_rule = '<style>body:has([data-krfacts]) .pr-sticky{border-bottom:0;}</style>'   # 페이지 제목 줄 아래 구분선 없음 (사용자 12-09, news_render 머리 기사와 같은 방법)
     page = no_title_rule + dk.emph_list(summary_lines(evs, groups)) + count + rules(items, "사건")
     body = dk.WRAP_OPEN + page + dk.WRAP_CLOSE
