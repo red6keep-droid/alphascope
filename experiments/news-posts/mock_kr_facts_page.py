@@ -197,6 +197,10 @@ EMPTY_META = '<span style="display:flex;flex-wrap:wrap;align-items:center;gap:6p
 
 def rules(items, noun):
     html = dk.more_list([h.replace(EMPTY_META, "", 1) for h in items], noun=noun, indent=dk.ALIGN_PX)
+    rest = len(items) - dk.MORE_SHOWN   # 더 보기 글자 = `10/32 건 더보기`(다음에 펼칠 수 / 전체, 테마 data-more-fmt="of-total") (사용자 12-10)
+    html = html.replace('<ul data-more-list="1"', '<ul data-more-list="1" data-more-fmt="of-total"', 1)
+    if rest > 0:
+        html = html.replace(f'<span>{dk.esc(noun)} {min(dk.MORE_STEP, rest)}건 더 보기</span>', f'<span>{min(dk.MORE_STEP, rest)}/{len(items)} 건 더보기</span>', 1)
     return re.sub(r'(<li(?: hidden)? style="margin:0;)padding:(\d+)px (\d+)px (\d+)px;',
                   lambda mo: f'{mo.group(1)}padding:{GAP_TOP}px {mo.group(3)}px {GAP_BOT}px;', html)
 
@@ -215,10 +219,8 @@ def main():
     items = [event_item(e, day, px, kospi, urls) for e in evs]
     groups = kind_groups(evs, prev_events(past, day))
     title = f"{m}.{dd} 증시 Newfact"   # 페이지 이름 — 날짜는 점 표기, Newfact 영어 (사용자 12-09)
-    count = (f'<div data-krfacts="1" style="color:#111;font-size:16px;line-height:26px;font-weight:400;text-align:right;margin:28px 0 0;border-bottom:2px solid #eee;padding-bottom:{GAP_BOT}px;">'
-             f'{m}.{dd} ({len(items)}건)</div>')   # h2 가 아닌 div — 테마가 .post-body h2 를 20px !important 로 덮는다   # 사건 수 줄 = 오른쪽 정렬 · 보통 굵기 · 사실 줄 크기 16/26 · `12.9 (31건)` 꼴 · 선 위아래 사이 = 목록 줄과 같게 (사용자 12-10)
     no_title_rule = '<style>body:has([data-krfacts]) .pr-sticky{border-bottom:0;}body:has([data-krfacts]) .news-pop .rt-pop-head{padding:30px 80px 9px 20px;}body:has([data-krfacts]) .news-pop .rt-pop-body{padding-top:0;}body:has([data-krfacts]) .news-pop .rt-pop-head::after{display:none;}</style>'   # 페이지 제목 줄 아래 구분선 없음 (사용자 12-09, news_render 머리 기사와 같은 방법) · 사건 팝업 = 제목 위 +10 · 제목 아래 구분선 없음 · 제목 ~ 닫기 사이 +20(오른쪽 60 → 80) · 제목 ~ 첫 사실 줄 −15(제목 아래 12 → 9 · 본문 위 12 → 0) (사용자 12-10)
-    page = no_title_rule + dk.emph_list(summary_lines(evs, groups)) + count + rules(items, "사건")
+    page = '<span data-krfacts="1" hidden></span>' + no_title_rule + dk.emph_list(summary_lines(evs, groups)) + rules(items, "사건")   # 사건 수 줄 · 그 아래 구분선 없음 (사용자 12-10) — data-krfacts 는 이 페이지 CSS 표지
     body = dk.WRAP_OPEN + page + dk.WRAP_CLOSE
     out = os.path.join(OUT, "mock_kr_facts_day.html")
     print(dk.write_mock(body, out, title), "· 사건", len(items), "· 묶음", len(groups), "· 코스피", kospi)

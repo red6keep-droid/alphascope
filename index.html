@@ -5995,7 +5995,8 @@ body, body * { word-break: normal !important; overflow-wrap: break-word !importa
           var lis = [].slice.call(ul.children), shown = parseInt(ul.getAttribute('data-shown') || '5', 10), step = parseInt(ul.getAttribute('data-step') || '10', 10);
           var noun = ul.getAttribute('data-noun') || '뉴스', label = btn.querySelector('span');
           function hiddenN() { return lis.filter(function (li) { return li.hidden; }).length; }
-          function paint() { var h = hiddenN(); label.textContent = h ? noun + ' ' + Math.min(step, h) + '건 더 보기' : '접기'; btn.setAttribute('aria-expanded', String(!h)); }
+          var ofTotal = ul.getAttribute('data-more-fmt') === 'of-total';   /* `10/32 건 더보기` = 다음에 펼칠 수 / 전체 수 (한국 사실 날짜별 페이지) */
+          function paint() { var h = hiddenN(); label.textContent = !h ? '접기' : ofTotal ? Math.min(step, h) + '/' + lis.length + ' 건 더보기' : noun + ' ' + Math.min(step, h) + '건 더 보기'; btn.setAttribute('aria-expanded', String(!h)); }
           btn.addEventListener('click', function () {
             var h = hiddenN();
             if (!h) { lis.forEach(function (li, i) { li.hidden = i >= shown; }); ul.scrollIntoView({ block: 'nearest' }); }
