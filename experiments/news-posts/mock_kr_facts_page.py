@@ -38,9 +38,13 @@ def load(path=None):
     return _git("origin/gh-pages:kr-facts.json")
 
 
+SYMS = {}   # 종목 코드 → 야후 꼴 기호(005930.KS) — 로고 찾기용, prices() 가 채운다
+
+
 def prices(day, codes):
     """그날 종가 등락 {코드: (등락 %, 종목 페이지 주소)} · 코스피 등락. 기준일이 그날과 다른 값은 쓰지 않는다."""
     out, kospi = {}, None
+    SYMS.clear()
     kr = _git("origin/gh-pages:kr.json") or {}
     for i in kr.get("indices") or []:
         if i.get("name") == "코스피" and i.get("day") == day:
@@ -48,6 +52,7 @@ def prices(day, codes):
     for st in (_git("origin/gh-pages:search/kr.json") or {}).get("stocks") or []:
         c, p = st["s"].split(".")[0], st.get("p") or {}
         out[c] = (p.get("chg") if p.get("d") == day else None, st.get("u"))
+        SYMS[c] = st["s"]
     for c in codes:
         if (out.get(c) or (None,))[0] is None:
             q = _git(f"origin/quick-kr:kr/{c}.json") or {}
@@ -102,27 +107,31 @@ def fact_html(f, day):
 
 
 def stock_line(e, px, kospi):
-    """관련 종목(한국 코드가 있는 것) 그날 등락 · 코스피 대비. 그날 종가가 아직 없으면 이름만."""
+    """팝업 `관련 종목 : [로고]삼성전자 ▲1.2% (코스피 대비 …)` — 한국 코드가 있는 종목만, 이름 = 종목 페이지 링크(있으면). 그날 종가가 아직 없으면 이름만."""
     parts = []
     for st in e.get("stocks") or []:
         c = st.get("code")
         if not c:
             continue
         chg, url = px.get(c) or (None, None)
-        name = f'<a href="{dk.esc(url)}" style="color:#111;text-decoration:none;font-weight:700;">{dk.esc(st["name"])}</a>' if url else f'<b style="color:#111;">{dk.esc(st["name"])}</b>'
+        logo = dk.name_logo(SYMS.get(c) or f"{c}.KS", st["name"], size=20)
+        nm = f'<a href="{dk.esc(url)}" style="color:#111;text-decoration:underline;text-underline-offset:3px;font-weight:700;">{dk.esc(st["name"])}</a>' if url else f'<b style="color:#111;">{dk.esc(st["name"])}</b>'
+        tail_ = ""
         if chg is not None:
-            name += " " + dk.arrow(chg)
+            tail_ = " " + dk.arrow(chg)
             if kospi is not None:
                 d = chg - kospi
-                name += f' <span style="white-space:nowrap;">(코스피 대비 {"+" if d > 0 else "−" if d < 0 else ""}{abs(d):.2f}%p)</span>'
-        parts.append(name)
-    return f'<span data-no-tri="1" style="display:block;margin:8px 0 0;{META}">{" · ".join(parts)}</span>' if parts else ""
+                tail_ += f' <span style="white-space:nowrap;">(코스피 대비 {"+" if d > 0 else "−" if d < 0 else ""}{abs(d):.2f}%p)</span>'
+        parts.append(f'<span style="display:inline-flex;align-items:center;white-space:nowrap;">{logo}{nm}</span>{tail_}')
+    if not parts:
+        return ""
+    return (f'<span data-no-tri="1" style="display:block;margin:14px 0 0;font-size:15px;line-height:24px;color:#333;">'
+            f'<span style="color:{dk.SUB};">관련 종목 :</span> ' + " · ".join(parts) + "</span>")
 
 
 ONE_LINE = "display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;"   # 목록의 사실 줄 = 한 줄, 넘치면 …
 
 
-POP_DOT = '<span style="flex:none;width:3px;height:3px;margin-top:12px;border-radius:50%;background:#111;"></span>'   # dk.news_pop_body 글머리표
 
 
 def event_item(e, day, px, kospi, urls):
@@ -136,12 +145,11 @@ def event_item(e, day, px, kospi, urls):
     body = dk.news_pop_body(pid, title, [(NR.fact_parts(f)[0], " · ".join(x for x in (NR.fact_parts(f)[1], past_day(f.get("when"), day)) if x)) for f in facts])
     extra = stock_line(e, px, kospi)
     url = urls.get(e.get("post") or "")
-    if url:
-        extra += f'<a href="{dk.esc(url)}" style="display:block;margin:8px 0 0;font-size:{dk.TINY};line-height:{dk.LH_TINY};color:#111;font-weight:700;text-decoration:none;">Newfact 기사 보기 ›</a>'
     meta = " · ".join(x for x in ((e.get("sector") or "").strip(), f'보도 {e.get("sourceCount")}곳') if x)
-    extra += f'<span style="display:block;margin:8px 0 0;{META}">{dk.esc(meta)}</span>'
-    body = body[:-len("</div>")] + extra + "</div>"
-    body = body.replace(POP_DOT, "")   # 팝업 사실 줄도 글머리표 없음 (사용자 12-09)
+    link = (f'<a href="{dk.esc(url)}" style="flex:none;font-size:{dk.TINY};line-height:{dk.LH_TINY};color:#111;font-weight:700;text-decoration:none;">Newfact 기사 보기 ›</a>' if url else "")
+    extra += (f'<span style="display:flex;justify-content:space-between;align-items:center;gap:12px;margin:14px 0 0;padding:12px 0 0;border-top:1px solid #E2E8F0;">'
+              f'<span style="{META}min-width:0;">{dk.esc(meta)}</span>{link}</span>')   # 관련 종목 아래 가로 구분선 → 한 줄: 왼쪽 분야 · 보도 n곳, 오른쪽 기사 보기 (사용자 12-10)
+    body = body[:-len("</div>")] + extra + "</div>"   # 팝업 사실 줄 = 글머리표 있음 (사용자 12-10)
     return dk.news_pop_wrap(item, pid) + body
 
 
@@ -209,7 +217,7 @@ def main():
     title = f"{m}.{dd} 증시 Newfact"   # 페이지 이름 — 날짜는 점 표기, Newfact 영어 (사용자 12-09)
     count = (f'<div data-krfacts="1" style="color:#111;font-size:16px;line-height:26px;font-weight:400;text-align:right;margin:28px 0 0;border-bottom:2px solid #eee;padding-bottom:{GAP_BOT}px;">'
              f'{m}.{dd} ({len(items)}건)</div>')   # h2 가 아닌 div — 테마가 .post-body h2 를 20px !important 로 덮는다   # 사건 수 줄 = 오른쪽 정렬 · 보통 굵기 · 사실 줄 크기 16/26 · `12.9 (31건)` 꼴 · 선 위아래 사이 = 목록 줄과 같게 (사용자 12-10)
-    no_title_rule = '<style>body:has([data-krfacts]) .pr-sticky{border-bottom:0;}</style>'   # 페이지 제목 줄 아래 구분선 없음 (사용자 12-09, news_render 머리 기사와 같은 방법)
+    no_title_rule = '<style>body:has([data-krfacts]) .pr-sticky{border-bottom:0;}body:has([data-krfacts]) .news-pop .rt-pop-head{padding-top:30px;}body:has([data-krfacts]) .news-pop .rt-pop-head::after{display:none;}</style>'   # 페이지 제목 줄 아래 구분선 없음 (사용자 12-09, news_render 머리 기사와 같은 방법) · 사건 팝업 = 제목 위 +10 · 제목 아래 구분선 없음 (사용자 12-10)
     page = no_title_rule + dk.emph_list(summary_lines(evs, groups)) + count + rules(items, "사건")
     body = dk.WRAP_OPEN + page + dk.WRAP_CLOSE
     out = os.path.join(OUT, "mock_kr_facts_day.html")
