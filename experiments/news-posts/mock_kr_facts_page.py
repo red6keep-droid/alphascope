@@ -41,7 +41,7 @@ def load(path=None):
 
 
 SYMS = {}   # 종목 코드 → 야후 꼴 기호(005930.KS) — 로고 찾기용, prices() 가 채운다
-NOW = {}    # 종목 코드 → (현재 가격, 등락 %, 기준일) — 블로그 검색 목록 search/kr.json 의 최신 값, 팝업 관련 종목 (사용자 12-10)
+NOW = {}    # 종목 코드 → (현재 가격, 등락 %, 기준일) — 블로그 검색 목록 search/kr.json → 없으면 간단 종목 quick-kr 최신 값, 팝업 관련 종목 (사용자 12-10)
 CAPS = {}   # 종목 코드 → 시가총액 — `중요 이슈` 묶음 대표 고르기용, prices() 가 채운다
 
 
@@ -67,6 +67,8 @@ def prices(day, codes):
             q = _git(f"origin/quick-kr:kr/{c}.json") or {}
             v = (q.get("chg") or {}).get("1d") if q.get("d") == day else past_chg(q, day)
             out[c] = (v, (out.get(c) or (None, None))[1])
+            if c not in NOW and q.get("c") is not None:   # 검색 목록(35종목) 밖 = 간단 종목 파일의 최신 값
+                NOW[c] = (float(q["c"]), (q.get("chg") or {}).get("1d"), q.get("d"))
     return out, kospi
 
 
