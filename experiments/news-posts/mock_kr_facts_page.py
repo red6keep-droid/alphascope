@@ -222,8 +222,10 @@ def kind_groups(evs, prev):
     return sorted(out, key=lambda g: -len(g[1]))
 
 
-def group_rep(hit):
-    """묶음 대표 사건 = 시간순(먼저 나온 것) → 같으면 관련 종목 시가총액 큰 순 (사용자 12-10)."""
+def group_rep(hit, skip=None):
+    """묶음 대표 사건 = 시간순(먼저 나온 것) → 같으면 관련 종목 시가총액 큰 순 (사용자 12-10).
+    skip = 카드 첫 줄(가장 많이 보도된 사건) — 대표 후보에서 뺀다(같은 사건 두 줄 방지, 사용자 12-10). 건수는 그대로."""
+    hit = [e for e in hit if e is not skip] or hit
     cap = lambda e: max([CAPS.get(st.get("code"), 0) for st in e.get("stocks") or []] or [0])
     return sorted(hit, key=lambda e: (e.get("at") or "", -cap(e)))[0]
 
@@ -241,7 +243,7 @@ def issue_card(evs, groups):
         e = evs[0]
         rows.append((e, dk.esc(NR.FN.plain(e["event"])) + small(f'보도 {e.get("sourceCount")}곳')))
     for name, hit, _ in groups:
-        e = group_rep(hit)
+        e = group_rep(hit, evs[0] if evs else None)
         rows.append((e, dk.esc(NR.FN.plain(e["event"])) + f' <span style="font-size:{int(dk.SMALL[:-2]) - 2}px;">({dk.esc(name)})</span>' + small(f"{len(hit)}건")))
     if not rows:
         return ""
