@@ -218,8 +218,13 @@ def main():
     urls = post_urls()
     items = [event_item(e, day, px, kospi, urls) for e in evs]
     groups = kind_groups(evs, prev_events(past, day))
-    title = f"{m}.{dd} 증시 Newfact"   # 페이지 이름 — 날짜는 점 표기, Newfact 영어 (사용자 12-09)
-    no_title_rule = '<style>body:has([data-krfacts]) .pr-sticky{border-bottom:0;}body:has([data-krfacts]) .news-pop .rt-pop-head{padding:30px 80px 9px 20px;}body:has([data-krfacts]) .news-pop .rt-pop-body{padding-top:0;}body:has([data-krfacts]) .news-pop .rt-pop-head::after{display:none;}</style>'   # 페이지 제목 줄 아래 구분선 없음 (사용자 12-09, news_render 머리 기사와 같은 방법) · 사건 팝업 = 제목 위 +10 · 제목 아래 구분선 없음 · 제목 ~ 닫기 사이 +20(오른쪽 60 → 80) · 제목 ~ 첫 사실 줄 −15(제목 아래 12 → 9 · 본문 위 12 → 0) (사용자 12-10)
+    title = "오늘의 Newfact"   # 페이지 이름 (사용자 12-10) — 날짜는 제목 줄 오른쪽 작은 글자(아래 CSS)
+    css = ('body:has([data-krfacts]) .pr-sticky{border-bottom:0;}'
+           'body:has([data-krfacts]) .post-title{display:flex;justify-content:space-between;align-items:baseline;gap:12px;}'
+           'body:has([data-krfacts]) .post-title::after{content:"%s";flex:none;font-size:%s;font-weight:400;color:%s;}'   # 제목 줄 오른쪽 작은 날짜 `12.10` (사용자 12-10)
+           'body:has([data-krfacts]) .news-pop .rt-pop-head{padding:30px 80px 9px 20px;}body:has([data-krfacts]) .news-pop .rt-pop-body{padding-top:0;}'
+           'body:has([data-krfacts]) .news-pop .rt-pop-head::after{display:none;}') % (f"{m}.{dd}", dk.TINY, dk.SUB)
+    no_title_rule = f'<style>{css}</style>'   # 페이지 제목 줄 아래 구분선 없음 (사용자 12-09) · 사건 팝업 = 제목 위 +10 · 제목 아래 구분선 없음 · 제목 ~ 닫기 사이 +20(오른쪽 60 → 80) · 제목 ~ 첫 사실 줄 −15(제목 아래 12 → 9 · 본문 위 12 → 0) (사용자 12-10)
     page = '<span data-krfacts="1" hidden></span>' + no_title_rule + dk.emph_list(summary_lines(evs, groups)) + rules(items, "사건")   # 사건 수 줄 · 그 아래 구분선 없음 (사용자 12-10) — data-krfacts 는 이 페이지 CSS 표지
     body = dk.WRAP_OPEN + page + dk.WRAP_CLOSE
     out = os.path.join(OUT, "mock_kr_facts_day.html")
