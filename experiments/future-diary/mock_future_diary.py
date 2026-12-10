@@ -336,6 +336,19 @@ KEEP = "word-break:keep-all !important;"   # 테마의 `글자 단위 줄바꿈`
 DOWN_TONE = ("#EFF6FF", "#1E3A8A")   # 하락이 결론 말풍선 바탕 · 글자 — 바탕 = 사이트 하락 줄 바탕(design_kit ROW_DOWN)
 
 
+# 결론 자리 시안 — {초안 파일: [(이름표, 캐릭터 이름표 · None = 캐릭터 없음 · "지금" = 초안에 적힌 캐릭터)]}. 고르면 줄을 지운다
+VERDICT_OPTIONS = {"증권사-리포트-시범-2026-초안.md": [("A안 (추천) — 캐릭터 없이 결론 상자만", None), ("B안 — 포즈를 바꿈: 저금통", "{하락이-저금통}"),
+                                             ("지금 — 담담", "지금")]}
+
+
+def pose(name):
+    """결론 말풍선 아래 캐릭터. 큰 그림이 없고 댓글 스티커(c_*.webp)만 있는 포즈는 스티커 그림으로(시안 견주기용)."""
+    f = RC.CHARS.get(name.strip("{}"), "")
+    if f and not os.path.exists(os.path.join(RC.CHAR_DIR, f + ".webp")) and os.path.exists(os.path.join(RC.CHAR_DIR, "c_" + f + ".webp")):
+        return f'<img src="{RC.img_src(RC.CHAR_DIR, "c_" + f)}" alt="" width="120" height="120" style="display:block;object-fit:contain;">'
+    return RC.char(name, "vs")
+
+
 def solo_verdict(md):
     """`[대결]` 아래 줄이 하나면(`- {캐릭터} | 문장`) 캐릭터 하나 + 말풍선 하나로 그린다. 렌더 전에 자리표로 바꾸고 → (md, {자리표: html})."""
     lines, out, slots = md.split("\n"), [], {}
@@ -346,10 +359,20 @@ def solo_verdict(md):
             say = rest.partition("|")[2].strip() or rest.strip()
             bg, fg = DOWN_TONE if who.strip('{}').startswith('하락이') else RC.VS_TONES[0]   # 말풍선 색 = 캐릭터 따라(상승이 주황 · 하락이 파랑)
             key = f"칼럼결론자리{len(slots)}"
-            slots[key] = (f'<div data-col-verdict="1" style="margin:44px 0 44px;display:flex;flex-direction:column;align-items:center;">'
-                          f'<div style="box-sizing:border-box;max-width:340px;padding:16px 18px;border-radius:16px;background:{bg};text-align:center;font-size:17px;line-height:26px;font-weight:700;color:{fg};{KEEP}">{RC.inline(say, {})}</div>'
-                          f'<div style="width:0;height:0;border:10px solid transparent;border-top-color:{bg};border-bottom:0;"></div>'
-                          f'<div aria-hidden="true" style="margin:2px 0 0;">{RC.char(who, "vs")}</div></div>')
+
+            def draw(char):   # char = 캐릭터 이름표(`{하락이-담담}`) · None 이면 캐릭터 없이 결론 상자만
+                tail = (f'<div style="width:0;height:0;border:10px solid transparent;border-top-color:{bg};border-bottom:0;"></div>'
+                        f'<div aria-hidden="true" style="margin:2px 0 0;">{pose(char)}</div>') if char else ""
+                return (f'<div data-col-verdict="1" style="margin:44px 0 44px;display:flex;flex-direction:column;align-items:center;">'
+                        f'<div style="box-sizing:border-box;max-width:340px;padding:16px 18px;border-radius:16px;background:{bg};text-align:center;font-size:17px;line-height:26px;font-weight:700;color:{fg};{KEEP}">{RC.inline(say, {})}</div>'
+                        f'{tail}</div>')
+
+            opts = [] if PUBLISH else VERDICT_OPTIONS.get(RC.CUR_FILE, [])
+            if opts:   # 시안 견주기 — 목업에서만, 이름표를 붙여 차례로
+                tag = 'margin:28px 16px -28px;padding:6px 10px;border-radius:8px;background:#FEF3C7;color:#92400E;font-size:13px;line-height:19px;font-weight:700;'
+                slots[key] = "".join(f'<div style="{tag}">{label}</div>{draw(who if c == "지금" else c)}' for label, c in opts)
+            else:
+                slots[key] = draw(who)
             out.append(key)
             i += 2
             continue
