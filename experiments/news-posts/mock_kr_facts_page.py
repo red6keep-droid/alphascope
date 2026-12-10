@@ -148,6 +148,10 @@ def stock_line(e, px, kospi):
                      f'<span style="display:block;font-weight:700;padding-left:26px;white-space:nowrap;">{val}</span></span>')
     if not cells:
         return ""
+    if len(cells) == 1:   # 관련 종목 하나 = 한 줄: 로고 · 이름 · 가격 · 등락 (사용자 12-10)
+        cells = [cells[0].replace('<span style="display:block;min-width:0;padding:6px 0;"><span style="display:flex;', '<span style="display:flex;align-items:center;flex-wrap:wrap;gap:0 10px;min-width:0;padding:6px 0;"><span style="display:flex;', 1)
+                 .replace("display:block;font-weight:700;padding-left:26px;", "display:block;font-weight:700;", 1)]
+        return (f'<div data-no-tri="1" style="margin:34px 0 0 10px;padding:8px 12px;background:#F8FAFC;border-radius:8px;font-size:15px;line-height:23px;">{cells[0]}</div>')
     return (f'<div data-no-tri="1" style="margin:34px 0 0 10px;padding:8px 12px;background:#F8FAFC;border-radius:8px;font-size:15px;line-height:23px;">'
             f'<span style="display:grid;grid-template-columns:1fr 1fr;column-gap:16px;">{"".join(cells[:6])}</span></div>')
 
@@ -190,7 +194,7 @@ def event_item(e, day, px, kospi, urls, post=None):
     meta = " · ".join(x for x in ((e.get("sector") or "").strip(), f'보도 {e.get("sourceCount")}곳') if x)
     link = (f'<a href="{dk.esc(url)}" style="flex:none;display:inline-flex;align-items:center;gap:5px;font-size:{dk.TINY};line-height:{dk.LH_TINY};color:#111;font-weight:700;text-decoration:none;">'
             f'{NR.NF_MARK.replace("display:block;", "display:block;position:relative;top:1px;", 1)}Newfact 기사 보기 ›</a>' if url else "")   # 표시 1px 아래 = 글자와 세로 가운데 (사용자 12-10)   # 앞에 Newfact 표시(기사 글 · 홈 배지와 같은 NF_MARK 14×13) (사용자 12-10)
-    extra += (f'<span style="display:flex;justify-content:space-between;align-items:center;gap:12px;margin:14px 0 0 10px;padding:12px 0 0;border-top:1px solid #E2E8F0;">'
+    extra += (f'<span style="display:flex;justify-content:space-between;align-items:center;gap:12px;margin:{14 if extra else 34}px 0 0 10px;padding:12px 0 0;border-top:1px solid #E2E8F0;">'
               f'<span style="{META}min-width:0;">{dk.esc(meta)}</span>{link}</span>')   # 관련 종목 아래 가로 구분선 → 한 줄: 왼쪽 분야 · 보도 n곳, 오른쪽 기사 보기 (사용자 12-10)
     body = body.replace(f"padding-left:{dk.POP_LI_PAD}px;", f"padding-left:{dk.POP_LI_PAD + 5}px;")   # 글머리표 왼쪽 +5 (사용자 12-10)
     body = body[:-len("</div>")] + extra + "</div>"   # 팝업 사실 줄 = 글머리표 있음 · 관련 종목 위 +20 · 관련 종목 · 구분선 · 맨 아래 줄 왼쪽 +10 (사용자 12-10)
@@ -383,12 +387,12 @@ def main():
     groups = kind_groups(evs, prev_events(past, day))
     title = "오늘의 Newfact"   # 화면 머리 줄 이름 (사용자 12-10) — 날짜는 공유 버튼 앞 작은 글자(data-head-date)
     css = ('body:has([data-krfacts]) .pr-sticky{border-bottom:0;}'
-           'body:has([data-krfacts]) .news-pop .rt-pop-head{padding:30px 80px 9px 30px;}body:has([data-krfacts]) .news-pop .rt-pop-head::after{left:30px;}'
+           'body:has([data-krfacts]) .news-pop .rt-pop-head{padding:30px 95px 9px 30px;}body:has([data-krfacts]) .news-pop .rt-pop-head::after{left:30px;}'
            'body:has([data-krfacts]) .news-pop .rt-pop-title{word-break:keep-all !important;font-size:21px;line-height:27px;}'
            'body:has([data-krfacts]) .news-pop .rt-pop-body{padding-right:30px;}'   # 제목 한 단계 크게(19 → 21) · 오른쪽 내용 여백 = 왼쪽(30)과 같게, 닫기 버튼 자리는 그대로 (사용자 12-10)   # 제목 왼쪽 +10 · 제목 줄바꿈 = 낱말 단위(테마 전체 규칙 body * 글자 단위의 예외, 사용자 12-10)
            'body:has([data-krfacts]) .news-pop .rt-pop-body{padding-top:0;}'
            'body:has([data-krfacts]) .news-pop .rt-pop-head::after{display:none;}')
-    no_title_rule = f'<style>{css}</style>'   # 페이지 제목 줄 아래 구분선 없음 (사용자 12-09) · 사건 팝업 = 제목 위 +10 · 제목 아래 구분선 없음 · 제목 ~ 닫기 사이 +20(오른쪽 60 → 80) · 제목 ~ 첫 사실 줄 −15(제목 아래 12 → 9 · 본문 위 12 → 0) (사용자 12-10)
+    no_title_rule = f'<style>{css}</style>'   # 페이지 제목 줄 아래 구분선 없음 (사용자 12-09) · 사건 팝업 = 제목 위 +10 · 제목 아래 구분선 없음 · 제목 ~ 닫기 사이 +35(오른쪽 60 → 95) · 제목 ~ 첫 사실 줄 −15(제목 아래 12 → 9 · 본문 위 12 → 0) (사용자 12-10)
     page = f'<span data-krfacts="1" data-head-title="{title}" data-head-date="{m}.{dd}" hidden></span>' + no_title_rule + issue_card(evs, groups) + chip_html + bars + list_html   # 사건 수 줄 · 그 아래 구분선 없음 (사용자 12-10) — data-krfacts 는 이 페이지 CSS 표지 · data-head-date = 테마가 공유 버튼 앞에 회색 날짜(.post-title-asof 14/20, Hot Issue · 증시 전망과 같은 자리 · 크기) (사용자 12-10)
     body = dk.WRAP_OPEN + page + dk.WRAP_CLOSE
     out = os.path.join(OUT, "mock_kr_facts_day.html")
