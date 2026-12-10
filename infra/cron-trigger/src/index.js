@@ -253,8 +253,12 @@ async function watch(at, env) {
     const from = new Date(at.getTime() - LOOKBACK_H * 3600 * 1000).toISOString().slice(0, 19) + "Z";
     const rb = await gh(`/actions/workflows/${wf}/runs?created=%3E%3D${from}&status=success&per_page=20`, env.GITHUB_TOKEN);
     if (rb.status === 200) {
+      // 같은 실행 이름(· us / · kr 같은 시장 표시 포함)을 먼저 본다 — 다른 시장의 건너뛴 실행이 사이에 많아도 본 실행이 밀려나지 않게
       const seen = new Set(succ.map((r) => r.id));
-      for (const r of ((await rb.json()).workflow_runs || []).filter((x) => !seen.has(x.id)).slice(0, 5)) {
+      const title = succ[0].display_title;
+      const cand = ((await rb.json()).workflow_runs || []).filter((x) => !seen.has(x.id));
+      cand.sort((a, b) => (b.display_title === title) - (a.display_title === title));
+      for (const r of cand.slice(0, 10)) {
         if ((await realRun(r, env)) !== "skipped") { ok = true; break; }
       }
     } else ok = true;   // 확인 못 하면 잘못 알리지 않는다
