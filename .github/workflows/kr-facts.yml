@@ -114,8 +114,8 @@ jobs:
         env:
           PYTHONIOENCODING: utf-8
         run: |
-          git fetch -q --depth 1 origin gh-pages:refs/remotes/origin/gh-pages
-          git fetch -q --depth 1 origin quick-kr:refs/remotes/origin/quick-kr || true
+          git fetch -q --depth 1 origin +gh-pages:refs/remotes/origin/gh-pages
+          git fetch -q --depth 1 origin +quick-kr:refs/remotes/origin/quick-kr || true
           python experiments/news-posts/publish_kr_facts_page.py --facts "$STORE/kr/facts/latest.json" --home-out deploy-home/kr-facts-home.json
 
       # 다른 홈 파일과 같은 방식(kr-stocks.yml Deploy kr.json) — keep_files 로 이 파일 하나만 덮는다. 09:20 · 18:20 에 다른 gh-pages 푸시 없음
@@ -151,7 +151,7 @@ jobs:
           BLOGGER_REFRESH_TOKEN: ${{ secrets.BLOGGER_REFRESH_TOKEN }}
           PYTHONIOENCODING: utf-8
         run: |
-          git fetch -q --depth 1 origin gh-pages:refs/remotes/origin/gh-pages
+          git fetch -q --depth 1 origin +gh-pages:refs/remotes/origin/gh-pages
           python experiments/news-posts/publish_kr_facts_page.py --facts "$STORE/kr/facts/latest.json" --past "$STORE/kr/facts"
 
       - name: Upload result
