@@ -5,7 +5,7 @@
 바뀌는 것(지금 홈 카드 대비):
 - 제목 줄 오른쪽 `전체 보기 ›` → 그날 날짜별 페이지(/YYYY/MM/kr-market-news-YYYY-MM-DD.html). 꼴 = 페이지 팝업 `Newfact 기사 보기 ›` 와 같은 14 굵게 검정.
 - 5줄만, `Newfact 10건 더 보기` 없음.
-- 줄 = 날짜별 페이지 목록 줄(사건 이름 + 첫 사실 줄 한 줄 + 분야 · 방향 라벨), 순서 = 시각(최근이 위).
+- 줄 = 날짜별 페이지 목록 줄(사건 이름 + 첫 사실 줄 한 줄 + 분야 · 방향 라벨 · 시각 — Newfact 기사 줄도), 순서 = 시각(최근이 위).
 - 누르면: Newfact 기사가 있는 사건 · 글 = 그 기사로 바로(팝업 없음) / 그 밖 = 날짜별 페이지와 같은 팝업.
 AI 0 · 로컬 HTML 만.
 """
@@ -42,9 +42,10 @@ def rows(d):
         p = by_slug.get(e.get("post"))
         if p:   # Newfact 기사가 있는 사건 = 기사 줄 · 누르면 기사로 (사용자 12-10)
             used.add(p["slug"])
-            out.append((KP.kst(p["published"]), KP.post_item(p), None, p["url"]))
+            out.append((KP.kst(p["published"]), KP.post_item(p, e), None, p["url"]))
         else:
-            out.append((KP.kst(e.get("at") or day + "T00:00:00Z"), KP.event_item(e, day, px, kospi, urls, None), dk.news_pop_id("krf", e["event"]), None))
+            t = KP.kst(e.get("at") or day + "T00:00:00Z")
+            out.append((t, KP.event_item(e, day, px, kospi, urls, None, t), dk.news_pop_id("krf", e["event"]), None))
     out += [(KP.kst(it["at"]), KP.media_item(it), dk.news_pop_id("krm", it["title"] + it["at"]), None) for it in KP.media_of(day)]
     out += [(KP.kst(p["published"]), KP.post_item(p), None, p["url"]) for p in posts if p["slug"] not in used]
     out.sort(key=lambda r: -r[0].timestamp())

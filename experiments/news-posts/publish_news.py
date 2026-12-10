@@ -360,6 +360,16 @@ def _text(html, attr):
     return re.sub(r"\s+", " ", re.sub(r"<[^>]+>", "", m.group(1))).strip() if m else ""
 
 
+def _cat_dir(content):
+    """글 본문 data-news-cat · data-news-dir(수집기 cat · direction) → {"cat", "direction"} — 오늘의 Newfact 줄 라벨(분야 · 방향). 옛 글은 빈 칸."""
+    out = {}
+    for k, attr in (("cat", "data-news-cat"), ("direction", "data-news-dir")):
+        m = re.search(attr + r'="([^"]*)"', content or "")
+        if m and m.group(1):
+            out[k] = m.group(1)
+    return out
+
+
 def write_card(blog):
     """홈 카드 `Newfact 주요 기사` 자료 = 오늘(한국 시간) 공개 글 전부(제목 · 요약 한 줄 · 주소 · 발행 시각) → output/publish/news-posts.json.
     워크플로가 gh-pages news-posts.json 으로 올린다 — 방문자는 이 파일 하나만 읽는다(jsDelivr, 다른 홈 카드와 같은 방식). 자르지 않는다(화면이 5개 + 접기)."""
@@ -378,7 +388,7 @@ def write_card(blog):
             continue
         title = re.sub(r"^" + re.escape(NR.NAME) + r"\s*:\s*", "", bp.get("title") or "")
         items.append({"slug": slug, "title": H.unescape(title), "summary": H.unescape(_text(bp.get("content"), "data-seo-lead")),
-                      "url": bp.get("url"), "published": pub, "date": nd.group(1)})
+                      "url": bp.get("url"), "published": pub, "date": nd.group(1), **_cat_dir(bp.get("content"))})
     items.sort(key=lambda x: x["published"], reverse=True)
     # recent = 최근 48시간 공개 글 + 관련 정보에 나온 한국 종목 코드 — 종목 페이지 · 한국 리포트 뉴스에 Newfact 글 줄로. 홈은 items 만 읽는다(그대로)
     recent, cut = [], datetime.datetime.now(datetime.timezone.utc) - datetime.timedelta(hours=48)
@@ -394,7 +404,7 @@ def write_card(blog):
         codes = [x for x in (m.group(1).split(",") if m else re.findall(r'data-href="[^"]*-(\d{6})-stock\.html"', c)) if re.fullmatch(r"\d{6}", x)]   # 옛 글(칸 없음) = 관련 정보 종목 줄 주소
         title = re.sub(r"^" + re.escape(NR.NAME) + r"\s*:\s*", "", bp.get("title") or "")
         recent.append({"slug": slug, "title": H.unescape(title), "summary": H.unescape(_text(c, "data-seo-lead")), "url": bp.get("url"),
-                       "published": bp.get("published"), "stocks": list(dict.fromkeys(codes))})
+                       "published": bp.get("published"), "stocks": list(dict.fromkeys(codes)), **_cat_dir(c)})
     recent.sort(key=lambda x: x["published"], reverse=True)
     os.makedirs(OUT, exist_ok=True)
     json.dump({"generated": datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="seconds"), "items": items, "recent": recent},

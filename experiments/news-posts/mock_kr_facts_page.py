@@ -173,6 +173,19 @@ def media_dir(it):
     return it.get("dir") if it.get("dir") in ("positive", "negative", "uncertain") else "neutral"
 
 
+def hm(t):
+    """줄 시각 = `12.10 14:05` (한국 시각) — 홈 `오늘의 Newfact` 줄 메타와 같은 꼴, 라벨 옆 (사용자 12-10)."""
+    return t.strftime("%m.%d %H:%M") if t else ""
+
+
+def post_tab_dir(p, e=None):
+    """Newfact 글 줄 라벨 = 글의 분야 · 방향(news-posts.json cat · direction) — 없으면(옛 글) 같은 사건 사실의 값, 그것도 없으면 None (사용자 12-10)."""
+    cat = p.get("cat") or (e or {}).get("cat")
+    if not cat:
+        return None, None
+    return NP.tab_of(dk.ISSUE_KO.get(cat, "그 밖")), NR.DIR_KIND.get(p.get("direction") or (e or {}).get("direction"), "neutral")
+
+
 POP_LH = dk.POP_LH + 3   # 팝업 글머리 줄 행간 28 → 31 (사용자 12-10)
 
 
@@ -182,7 +195,7 @@ def pop_lines(body):
             .replace("margin-top:12px;border-radius:50%", "margin-top:13px;border-radius:50%"))
 
 
-def event_item(e, day, px, kospi, urls, post=None):
+def event_item(e, day, px, kospi, urls, post=None, when=None):
     """목록 한 줄 = 제목(길어도 그대로) + 첫 사실 줄 한 줄(넘치면 …). 줄 전체를 누르면 팝업에 사실 줄 전부 · 관련 종목 · 기사 연결 · 메타."""
     facts = lines_of(e)
     title = NR.FN.plain(e["event"])
@@ -190,7 +203,7 @@ def event_item(e, day, px, kospi, urls, post=None):
     if post:   # 같은 사건으로 쓴 그날 Newfact 글이 있으면 줄 = 글 제목 · 글 요약(홈 `오늘의 Newfact` 와 같은 규칙: 같은 사건은 글 줄만), 누르면 사건 팝업
         title, first = post["title"], NR._first_sentence(post.get("summary"))
     row = f'<span style="{SUM}{ONE_LINE}margin:1px 0 0;min-width:0;">{dk.esc(first)}</span>'   # 글머리표 없음 · 제목과 보이는 사이 16 → 13(20% 좁게, 위 여백 4 → 1) (사용자 12-09)
-    item = dk.news_item(nf_title(title) if post else dk.esc(title), None, "", [row], dk.pill_row(labels_html(fact_tab(e), fact_dir(e))), [])
+    item = dk.news_item(nf_title(title) if post else dk.esc(title), None, "", [row], dk.pill_row(labels_html(fact_tab(e), fact_dir(e))), [hm(when)])   # 라벨 옆 시각 (사용자 12-10)
     pid = dk.news_pop_id("krf", e["event"])
     body = dk.news_pop_body(pid, title, [(NR.fact_parts(f)[0], " · ".join(x for x in (NR.fact_parts(f)[1], past_day(f.get("when"), day)) if x)) for f in facts])
     extra = stock_line(e, px, kospi)
@@ -238,7 +251,7 @@ def media_item(it):
     """방송 줄 = 제목 + 첫 줄 한 줄, 누르면 팝업(줄 전부 · 맨 아래 `방송`). 방송 이름 · 영상 링크는 싣지 않는다(11-26 한국 화면 결정 · 헌법 제13조 ③)."""
     lines = [l for l in it.get("lines") or [] if l]
     row = f'<span style="{SUM}{ONE_LINE}margin:1px 0 0;min-width:0;">{dk.esc(lines[0])}</span>' if lines else ""
-    item = dk.news_item(dk.esc(it["title"]), None, "", [row] if row else [], dk.pill_row(labels_html(MEDIA_TAB, media_dir(it))), [])
+    item = dk.news_item(dk.esc(it["title"]), None, "", [row] if row else [], dk.pill_row(labels_html(MEDIA_TAB, media_dir(it))), [hm(kst(it["at"]))])
     pid = dk.news_pop_id("krm", it["title"] + it["at"])
     body = dk.news_pop_body(pid, it["title"], lines)
     body = pop_lines(body.replace(f"padding-left:{dk.POP_LI_PAD}px;", f"padding-left:{dk.POP_LI_PAD + 5}px;"))
@@ -246,10 +259,12 @@ def media_item(it):
     return dk.news_pop_wrap(item, pid) + body
 
 
-def post_item(p):
-    """사건과 안 맞는 Newfact 글 줄 = 배지 + 제목 + 요약 첫 줄, 누르면 글로 바로(홈과 같음)."""
+def post_item(p, e=None):
+    """Newfact 글 줄 = 배지 + 제목 + 요약 첫 줄 + 라벨(분야 · 방향) · 시각, 누르면 글로 바로(홈과 같음). e = 같은 사건 사실(라벨 대신 쓰기)."""
     row = f'<span style="{SUM}{ONE_LINE}margin:1px 0 0;min-width:0;">{dk.esc(p.get("summary") or "")}</span>'
-    return dk.news_item(nf_title(p["title"]), None, "", [row], "", []).replace(EMPTY_META, "", 1)
+    tab, d = post_tab_dir(p, e)
+    labels = dk.pill_row(labels_html(tab, d)) if tab else ""
+    return dk.news_item(nf_title(p["title"]), None, "", [row], labels, [hm(kst(p["published"]))])
 
 
 KINDS = (("해킹", ("해킹", "사이버 공격", "개인정보 유출", "정보 유출", "랜섬웨어")),
@@ -379,10 +394,10 @@ def build(d, past=None):
         if p:
             used.add(p["slug"])
         rows.append((e.get("sourceCount") or 0, kst(p["published"] if p else e.get("at") or day + "T00:00:00Z"),
-                     (event_item(e, day, px, kospi, urls, p), fact_tab(e), dk.news_pop_id("krf", e["event"]), None)))
+                     (event_item(e, day, px, kospi, urls, p, kst(p["published"] if p else e.get("at") or day + "T00:00:00Z")), fact_tab(e), dk.news_pop_id("krf", e["event"]), None)))
     media = media_of(day)
     rows += [(1, kst(it["at"]), (media_item(it), MEDIA_TAB, dk.news_pop_id("krm", it["title"] + it["at"]), None)) for it in media]
-    rows += [(1, kst(p["published"]), (post_item(p), None, None, p["url"])) for p in posts if p["slug"] not in used]
+    rows += [(1, kst(p["published"]), (post_item(p), post_tab_dir(p)[0], None, p["url"])) for p in posts if p["slug"] not in used]
     rows.sort(key=lambda r: (-r[0], -r[1].timestamp()))
     items = [r[2] for r in rows]
     today = {}
