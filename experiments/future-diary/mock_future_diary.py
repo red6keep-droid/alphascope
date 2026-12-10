@@ -135,7 +135,8 @@ import cards as C  # noqa: E402
 CHART_JSON = {"산타-랠리-2026-초안.md": "산타-랠리-2026-그래프.json", "양자-컴퓨터-2026-초안.md": "양자-컴퓨터-2026-그래프.json",
               "테슬라-스페이스X-2026-초안.md": "테슬라-스페이스X-2026-그래프.json",
               "테슬라-스페이스X-시장-2026-초안.md": "테슬라-스페이스X-2026-그래프.json",
-              "테슬라-스페이스X-무산-2026-초안.md": "테슬라-스페이스X-무산-2026-그래프.json"}
+              "테슬라-스페이스X-무산-2026-초안.md": "테슬라-스페이스X-무산-2026-그래프.json",
+              "증권사-리포트-시범-2026-초안.md": "증권사-리포트-시범-2026-그래프.json"}
 pct1 = lambda v: f"{v:+.1f}%".replace("-", "−")   # noqa: E731
 
 
@@ -147,6 +148,8 @@ def charts_for(fname):
     d = json.load(open(os.path.join(DOCS, src), encoding="utf-8"))
     if fname.startswith("양자"):
         return quantum_charts(d)
+    if fname.startswith("증권사"):
+        return broker_pilot_charts(d)
     if "무산" in fname:
         return tesla_off_charts(d)
     if fname.startswith("테슬라"):
@@ -290,6 +293,36 @@ def tesla_off_charts(d):
         "since": bars(f"12월 4일 종가 이후 등락 ({end}까지, %) · 비교 대상 : S&P 500", d["since_pre"]),
         "etf": bars("12월 7일 하루 등락 (%) · 비교 대상 : VOO(S&P 500)", sorted(d["etf_day"], key=lambda r: r[1])),
         "kr": bars("12월 8일 하루 등락 (%) · 비교 대상 : 코스닥", [(r[0], r[1]) for r in sorted(d["kr_day"][:6], key=lambda r: -r[1])] + [(d["kr_day"][6][0], d["kr_day"][6][1])]),
+    }
+    return {k: v.replace("text-align:right;font-size:10px;", "text-align:right;white-space:nowrap;font-size:10px;") for k, v in out.items()}
+
+
+def broker_pilot_charts(d):
+    """증권사 리포트 칼럼 시범 2판 — 값 = 비공개 재료-스크립트/broker_pilot_charts.py."""
+    p, dp, tv = d["periods"], d["dept"], d["turnover"]
+    mon = lambda xs: [f"{int(x[5:7])}월" for x in xs]   # noqa: E731
+    jo = lambda v: f"{v:,.0f}"   # noqa: E731
+    pct0 = lambda v: f"{v:+.0f}%".replace("-", "−")   # noqa: E731 — 칼럼은 소수점 없이(칼럼-규칙 2절 11번)
+    wrap = lambda n: n.replace("현대백화점", "현대\n백화점")   # noqa: E731
+    S = dk.CHART_SERIES
+    out = {
+        # 비교 대상 = KOSPI
+        "moves": C.chart_card("6월 22일 종가 이후 등락 (12월 9일까지, %) · 비교 대상 : KOSPI", [(wrap(n), [v]) for n, v in d["moves"]],
+                              [C.sign_bg], [C.sign_fg], [], fmt=pct0),
+        # 비교 대상 = KOSPI
+        "periods": dk.trend_card("6월 22일 종가 이후 등락 (%)", dk.month_ticks(p["days"], every=1),
+                                 [("화장품 ETF", p["화장품 ETF"], dk.CHART_MAIN, "solid"),
+                                  ("삼양식품", p["삼양식품"], S[1], "solid"),
+                                  ("신세계", p["신세계"], S[2], "solid"),
+                                  ("KOSPI", p["KOSPI"], dk.CHART_CMP, "dash")], pct0),
+        # 기준선 = 작년 같은 달과 같음(0)
+        "dept": dk.trend_card("백화점 판매, 작년 같은 달 대비 (%)", mon(dp["months"]),
+                              [("백화점 판매", dp["yoy"], dk.CHART_MAIN, "solid"),
+                               ("작년과 같음", [0] * len(dp["months"]), dk.CHART_CMP, "guide")], pct0),
+        # 비교 대상 = 작년 같은 달
+        "turnover": dk.trend_card("KOSPI 하루 평균 거래대금 (조원)", mon(tv["months"]),
+                                  [("올해", tv["y2026"], dk.CHART_MAIN, "solid"),
+                                   ("작년 같은 달", tv["y2025"], dk.CHART_CMP, "dash")], jo),
     }
     return {k: v.replace("text-align:right;font-size:10px;", "text-align:right;white-space:nowrap;font-size:10px;") for k, v in out.items()}
 
