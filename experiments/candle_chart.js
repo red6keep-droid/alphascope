@@ -17,7 +17,7 @@
   var MBG_UP = '#FBEBD9', MBG_DN = '#EFF6FF';   // MACD 를 고르면 배경도 — MACD선(12 · 26)이 0 위 = 키움 강세색(#FAE6DE)을 밝게 하고 테마 주황(#F97316) · 노랑(#FFFF00)을 조금 섞은 옅은 살구색, 아래 = 차트 읽기 하락 쪽 바탕(chart_talk TONE · design_kit.CARD_DIR)과 같은 옅은 파랑. 막대(MACD − 시그널)와 따로 바뀐다
   var PKEY = 'as-chart';   // 전체 화면 지표 설정을 이 브라우저에 저장 — {ma:{5:…}, maOn, boll, lower}
   function prefLoad() { try { var o = JSON.parse(localStorage.getItem(PKEY) || 'null'); return o && typeof o === 'object' && o.ma ? o : null; } catch (e) { return null; } }
-  var VIEW = { D: 60, W: 52, M: 36, Q: 24, Y: 15 }, MIN_SLOT = 5.6, AXIS_W = 66, FS = 13, TOPS = 22, XH = 22;   // MIN_SLOT = 봉 한 칸 최소 폭(7 → 5.6, 12-10 축소 20% 더 · 몸통 3) · TOPS = 위 띠(범례 · 축 방식 · 위 날짜 칸)
+  var VIEW = { D: 60, W: 52, M: 36, Q: 24, Y: 15 }, MIN_SLOT = 5.6, DEF_SLOT = 7, AXIS_W = 66, FS = 13, TOPS = 22, XH = 22;   // MIN_SLOT = 봉 한 칸 최소 폭(7 → 5.6, 12-10 축소 20% 더 · 몸통 3) · DEF_SLOT = 처음 열 때 봉 한 칸(옛 최소 7 = 기본 크기, 마우스 · 손가락으로 줄여야 5.6 까지) · TOPS = 위 띠(범례 · 축 방식 · 위 날짜 칸)
 
   function qkey(s) { return s.slice(0, 4) + 'Q' + (Math.floor((+s.slice(5, 7) - 1) / 3) + 1); }
   function agg(d, u) {
@@ -122,7 +122,7 @@
     var c = this.bars.map(function (b) { return b[4]; });
     this.ma = {}; [5, 20, 60, 120, 200].forEach(function (n) { self.ma[n] = sma(c, n); });
     this.bb = boll(c, 20, 2); this.mc = macd(c); this.rs = rsi(c, 14);
-    this.n = Math.min(VIEW[this.unit], this.bars.length); this.end = this.bars.length; this.cross = null;
+    this.n = Math.min(VIEW[this.unit], this.bars.length); this.end = this.bars.length; this.cross = null; this.fresh = true;
     this.topBar();
   };
   Chart.prototype.minN = function () { return Math.min(10, this.bars.length); };
@@ -190,7 +190,7 @@
       var pf = prefLoad();   // 저장해 둔 전체 화면 설정이 있으면 그대로, 없으면 아래 칸 = MACD(배경 같이)
       if (!pf) this.on.lower = 'macd';
       if (pf) { [5, 20, 60, 120, 200].forEach(function (n) { self.on.ma[n] = !!pf.ma[n]; }); this.maOn = pf.maOn !== false; this.on.boll = !!pf.boll; this.on.lower = ['vol', 'macd', 'rsi', 'none'].indexOf(pf.lower) >= 0 ? pf.lower : 'vol'; }
-      this.full = true; this.on.ma[200] = this.on.ma[200] || false; this.n = Math.min(this.unit === 'D' ? 120 : VIEW[this.unit] * 2, this.bars.length);
+      this.full = true; this.on.ma[200] = this.on.ma[200] || false; this.n = Math.min(this.unit === 'D' ? 120 : VIEW[this.unit] * 2, this.bars.length); this.fresh = true;
     } else {
       this.ph.parentNode.insertBefore(this.root, this.ph); this.root.style.minHeight = this.minH || ''; this.ph.remove(); this.ov.remove(); document.documentElement.style.overflow = '';
       this.full = false; this.menu = false; if (this.small) { this.on = this.small.on; this.maOn = this.small.maOn; } this.on.boll = false; this.on.ma[200] = false; this.on.lower = 'vol';   // 닫으면 지표 = 기본 this.n = Math.min(VIEW[this.unit], this.bars.length); this.end = this.bars.length;
@@ -271,6 +271,7 @@
     // 작은 화면 = 그림을 카드 오른쪽 · 아래 안쪽 여백만큼 넓혀 종가 칸이 카드 외곽선에 붙게
     var box = getComputedStyle(this.root.parentNode), padR = Math.round(parseFloat(box.paddingRight) || 0), padB = this.full ? 0 : Math.round(parseFloat(box.paddingBottom) || 0);
     this.wrap.style.marginRight = -padR + 'px'; this.root.style.marginBottom = -padB + 'px'; W += padR;
+    if (this.fresh) { this.fresh = false; var defN = Math.max(this.minN(), Math.floor((this.root.clientWidth - (this.axisW || AXIS_W)) / DEF_SLOT)); if (this.n > defN) { this.n = Math.min(defN, this.bars.length); this.end = Math.max(this.end, this.n); } }   // 처음 = 옛 기본 크기
     if (this.n > this.maxN()) { this.n = Math.min(this.maxN(), this.bars.length); this.end = Math.max(this.end, this.n); }
     var land = this.isLand();   // 가로로 돌린 전체 화면 = 아래 칸 없음 · 머리 한 줄 · 화면에 꽉
     var maRows = 1;   // 누른 날 이동평균 값은 정보 창으로 옮김 — 범례는 늘 한 줄
