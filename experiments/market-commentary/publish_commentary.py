@@ -17,6 +17,11 @@
   단 수집기가 글을 막 저장하고 부른 실행은 마감 뒤라도 낸다 — 혼잡으로 건너뛴 편을 다시 쓴 글(늦은 발행).
 - 검사에 걸리면 내지 않고 exit 1 (워크플로가 Slack 으로 알린다) — 독자가 먼저 보지 않게.
 - 배너는 실패해도 글은 나간다(banner.py 가 기본 배너로 대신, 그것도 실패하면 배너 없이).
+
+주간 시황(글에 kind = week-review · week-preview, News-doc 시황 57 · 58 · 69절):
+- 자리 = 토 pm(한국 돌아보기) · 일 am(미국 돌아보기) · 일 pm(한국 미리 보기) · 월 am(미국 미리 보기). 주말 자리는 kind 가 붙은 글만 낸다.
+- publishAt(토 09:00 · 일 07:00) 전에는 준비(검사 · 배너 · 본문)만 하고 내지 않는다 — 부르기 · 안전망 · 빠진 편 메우기 모두. 손 실행만 --force.
+- 저녁 편 16:30 뒤 저장 검사 · 아침 편 1차 거르기는 kind 가 없는 글(평일)만. 화면 = weekly_render.render.
 """
 import argparse
 import datetime
@@ -118,6 +123,91 @@ def no_edition(day, slot):
     return None
 
 
+def weekly_slot(day, slot):
+    """주간 시황 주말 자리 — 토 pm(한국 돌아보기) · 일 am(미국 돌아보기) · 일 pm(한국 미리 보기). 평일 편이 없는 자리라
+    no_edition 이 걸려도 글을 읽어 kind 가 붙어 있으면 낸다(월 am 미국 미리 보기는 평일 자리 그대로)."""
+    wd = datetime.date.fromisoformat(day).weekday()
+    return (wd == 5 and slot == "pm") or wd == 6
+
+
+def weekly_on():
+    """블로그 쪽 주간 발행 스위치 — 저장소 변수 COMMENTARY_WEEKLY_PUBLISH = 1 (워크플로가 WEEKLY_PUBLISH 로 넘김). 꺼져 있으면 정시 · 부르기 · 메우기가
+    주간 글을 내지 않는다(사람이 손으로 돌린 준비만 됨). 켜는 날 = 수집기 COMMENTARY_WEEKLY 와 같은 날(59절)."""
+    return os.environ.get("WEEKLY_PUBLISH", "").strip().lower() in ("1", "true", "on")
+
+
+def is_weekly(col):
+    return bool(col) and col.get("kind") in ("week-review", "week-preview")
+
+
+def _publish_at(col):
+    """publishAt(KST ISO) → 시각. 없거나 못 읽으면 None(= 바로 낼 수 있음)."""
+    v = (col or {}).get("publishAt")
+    if isinstance(v, datetime.datetime):
+        return v if v.tzinfo else v.replace(tzinfo=KST)
+    try:
+        t = datetime.datetime.fromisoformat(str(v))
+        return t if t.tzinfo else t.replace(tzinfo=KST)
+    except (TypeError, ValueError):
+        return None
+
+
+INDEX_SYMBOLS = {"kr": (("코스피", "^KS11"), ("코스닥", "^KQ11")), "us": (("S&P 500", "^GSPC"), ("나스닥", "^IXIC"))}
+
+
+def index_bars(market):
+    """주간 돌아보기 머리 봉차트 재료 — 두 지수 1년 일봉 {이름: [[날짜, 시, 고, 저, 종, 거래량]]}(야후, 요청 2건). 못 받으면 None(봉차트 없이 낸다)."""
+    try:
+        import yfinance as yf
+        out = {}
+        for name, sym in INDEX_SYMBOLS[market]:
+            df = yf.Ticker(sym).history(period="1y", interval="1d", auto_adjust=False)
+            rows = [[i.strftime("%Y-%m-%d"), round(float(r["Open"]), 2), round(float(r["High"]), 2), round(float(r["Low"]), 2), round(float(r["Close"]), 2), int(r["Volume"]) if r["Volume"] == r["Volume"] else 0]
+                    for i, r in df.iterrows() if r["Close"] == r["Close"]]
+            if len(rows) < 20:
+                log(f"지수 일봉 모자람 {name} {len(rows)}개 — 봉차트 없이")
+                return None
+            out[name] = rows
+        log("지수 1년 일봉 " + " · ".join(f"{k} {len(v)}개" for k, v in out.items()))
+        return out
+    except Exception as e:  # noqa: BLE001
+        log(f"지수 일봉 못 받음 — 봉차트 없이 ({str(e)[:100]})")
+        return None
+
+
+def check_weekly(col, b, day, slot):
+    """주간 글 검사 — 빈 칸 · 편 짝 · 권유 말투 · 제목 금지 낱말. 숫자는 수집기가 주간 묶음과 대조해 쓴다(58 · 70절)."""
+    bad = []
+    if col.get("format") != "story":
+        bad.append(f"format {col.get('format')!r} — story 만 낸다")
+    if col.get("date") != day or col.get("slot") != slot:
+        bad.append(f"날짜 · 편이 다름 {col.get('date')}-{col.get('slot')}")
+    for k in ("title", "overview"):
+        if not str(col.get(k) or "").strip():
+            bad.append(f"빈 칸 {k}")
+    if not [d for d in col.get("drivers") or [] if d.get("heading") and d.get("body")]:
+        bad.append("한 주 분석 · 이번 주 볼 것 없음")
+    if not b:
+        bad.append("묶음 파일 없음 — 주간 묶음(토요일 아침 미국 리포트 실행) 확인")
+    elif b.get("kind") != col.get("kind") or not (b.get("week") or {}).get("indices"):
+        bad.append(f"주간 묶음 짝이 다름 — 묶음 {b.get('kind')!r} · 글 {col.get('kind')!r}")
+    texts = [("제목", col.get("title")), ("한눈에 보기", col.get("overview")), ("업종 한 줄", col.get("takeaway")),
+             ("금요일 밤 미국장", (col.get("tail") or {}).get("body")), ("실적 한 줄", col.get("earnings_note"))]
+    texts += [(f"분석 {i}", f'{d.get("heading", "")} {d.get("body", "")}') for i, d in enumerate(col.get("drivers") or [], 1)]
+    texts += [("요일 한 줄", " ".join(str(v) for v in (col.get("day_notes") or {}).values()))]
+    texts += [("전문가 의견", " ".join(f'{x.get("said", "")} {x.get("line", "")} {x.get("result", "")} {x.get("check", "")}' for x in (col.get("thoughts") or []) + (col.get("views") or [])))]
+    texts += [("일정과 닿는 업종", " ".join(str(x.get("why") or "") for x in col.get("watch") or []))]
+    texts += [("넘어온 질문 · 기록", " ".join(str(v) for v in list((col.get("carry") or {}).values()) + list((col.get("records_notes") or {}).values())))]
+    for where, t in texts:
+        m = ADVICE.search(str(t or ""))
+        if m:
+            bad.append(f"권유 말투 ({where}): {m.group(0)}")
+    m = BAD_TITLE.search(str(col.get("title") or ""))
+    if m:
+        bad.append(f"제목 금지 낱말: {m.group(0)}")
+    return bad
+
+
 def check(col, briefing, day, slot):
     """문제 목록(빈 목록 = 통과). 숫자는 묶음에 있는 것만 대조한다(Q9) — 지수 줄 · 업종 표."""
     bad = []
@@ -174,8 +264,9 @@ def stage_prepare(a):
         if os.path.isfile(p):
             os.remove(p)
 
-    if no_edition(day, slot) and not a.column_json:
-        log(f"{key} — {no_edition(day, slot)}, 내지 않음")
+    ne = no_edition(day, slot)
+    if ne and not a.column_json and not weekly_slot(day, slot):
+        log(f"{key} — {ne}, 내지 않음")
         return 0
     # 정시 · 예비 실행만 — 사람이 손으로 돌릴 땐 시각 상관없이 준비.
     # 수집기가 부른 실행(CALLER=collector)도 막지 않는다: 수집기는 글을 막 저장한 직후에만 부르므로 옛 글이 아니다 —
@@ -193,8 +284,17 @@ def stage_prepare(a):
     col = json.load(open(a.column_json, encoding="utf-8")) if a.column_json else read_column(key)
     col = FN.clean_obj(col) if col else col   # 누구나 아는 인물은 이름 + 짧은 직함 — 직함 앞 나라 · 회사 이름 뺌(수집기 글에 남아 있을 때의 안전망)
     if not col:
-        log(f"columns/{key} 없음 — 수집기가 아직 안 썼거나 skip 문서도 없음")
+        log(f"columns/{key} 없음 — 수집기가 아직 안 썼거나 skip 문서도 없음" + (f" ({ne})" if ne else ""))
         return 0
+    weekly = is_weekly(col)
+    if ne and not weekly and not a.column_json:   # 주말 자리에 주간 글이 아닌 것(평일 틀 · skip 문서) — 평일 편이 없는 날이라 내지 않는다
+        log(f"{key} — {ne}, 주간 글 아님(kind {col.get('kind')!r}) · 내지 않음")
+        return 0
+    if weekly:
+        log(f"{key} 주간 글 — {col['kind']} · publishAt {col.get('publishAt') or '없음'}")
+        if not a.column_json and os.environ.get("IS_SCHEDULED") == "true" and not weekly_on():
+            log(f"{key} — 주간 발행 꺼짐(저장소 변수 COMMENTARY_WEEKLY_PUBLISH) · 내지 않음. 켜는 날 = 수집기 COMMENTARY_WEEKLY 와 같은 날")
+            return 0
     status = col.get("status") or ("ready" if a.column_json else "")
     if status != "ready":
         log(f"columns/{key} status {status!r} — 내지 않음" + (f" (이유: {col.get('reason')})" if col.get("reason") else ""))
@@ -207,12 +307,12 @@ def stage_prepare(a):
     log(f"columns/{key} 읽음 — rev {col.get('rev')} · 저장 {written.astimezone(KST):%m-%d %H:%M} KST" if isinstance(written, datetime.datetime)
         else f"columns/{key} 읽음 — rev {col.get('rev')} · 저장 시각 없음")
     log(f"  모델 {col.get('model')} · 요청 {col.get('calls')}")
-    if slot == "am" and os.environ.get("CALLER") == "collector" and str(col.get("round")) == "1":
+    if slot == "am" and not weekly and os.environ.get("CALLER") == "collector" and str(col.get("round")) == "1":
         # 아침 편은 완성본(2차)만 — 수집기가 1차 저장 뒤 불러도 내지 않는다.
         # 2차가 실패해 1차만 남은 날은 Worker 08:40 안전망이 그 1차를 낸다(그때는 CALLER 가 비어 있음)
         log(f"{key} — 아침 편 1차(rev {col.get('rev')})라 내지 않음 · 2차 또는 08:40 안전망을 기다림")
         return 0
-    if slot == "pm" and not a.column_json and os.environ.get("IS_SCHEDULED") == "true":   # 정시 · 예비만 — 사람이 손으로 돌릴 땐 막지 않음
+    if slot == "pm" and not weekly and not a.column_json and os.environ.get("IS_SCHEDULED") == "true":   # 정시 · 예비만(주간 글 pm 은 아침에 저장 — 59절) — 사람이 손으로 돌릴 땐 막지 않음
         h, mi = PM_MIN_WRITTEN
         floor = datetime.datetime.fromisoformat(day).replace(hour=h, minute=mi, tzinfo=KST)
         if not isinstance(written, datetime.datetime) or written < floor:
@@ -233,7 +333,7 @@ def stage_prepare(a):
 
     briefing = (json.load(open(a.briefing_json, encoding="utf-8")) if a.briefing_json
                 else _get_json(f"{RAW}/briefing/{key}.json"))
-    bad = check(col, briefing, day, slot)
+    bad = check_weekly(col, briefing, day, slot) if weekly else check(col, briefing, day, slot)
     if bad:
         for b in bad:
             log(f"검사 걸림: {b}")
@@ -245,6 +345,9 @@ def stage_prepare(a):
     if not a.column_json and not a.redraw and _exists(f"{RAW}/{ref}"):   # 앞 실행(정시 · 예비 겹침)이 이미 그려 올렸으면 다시 그리지 않는다 — Workers AI 하루 1만 뉴런 지키기
         info = {"ref": None, "url": f"https://cdn.jsdelivr.net/gh/red6keep-droid/alphascope@gh-pages/{ref}", "source": "gh-pages 기존"}
         log(f"배너 이미 있음 — 다시 안 그림 ({ref})")
+    elif weekly:   # 주간 편 배너 = 기본 배너(분위기 색) + 글자 — AI 0. 미리 만든 그림 돌려 쓰기는 따로 정함(기획 0절 ⑦)
+        import weekly_render as WR
+        info = BN.make(WR.week_brief(briefing), col, deploy, use_ai=False)
     else:
         info = BN.make(briefing, col, deploy, use_ai=not a.no_ai)   # deploy/images/commentary-{key}.webp
     banner_url = info["url"] if info else None
@@ -267,6 +370,8 @@ def stage_prepare(a):
         b = BN.banner_text(col)
         first = (b.get("titles") or [[]])[0] if b.get("titles") else (b.get("lines") or [])
         alt = "AI 생성 이미지 — " + " ".join(first) if first else alt
+    if weekly:
+        return _prepare_weekly(a, col, briefing, key, banner_url, alt, info)
     if slot == "pm" and briefing and (briefing.get("close") or {}).get("sectors_basis") != "lists":
         # 묶음을 만들 때(16:40 무렵) 목록 파일이 아직 없었으면 지금 목록 파일로 업종 표를 다시 셈 — 업종 탭과 같은 숫자.
         # 검사(check)는 위에서 수집기 글과 묶음 원래 숫자로 이미 끝났다. 여기선 화면 표만 바꾼다
@@ -289,6 +394,43 @@ def stage_prepare(a):
     if info and info.get("ref"):
         open(os.path.join(OUT, "banner_ref.txt"), "w").write(info["ref"])
     log(f"준비 끝 — {title} · 배너 {post['banner_source']} · 종목 링크 {', '.join(meta['linked']) or '없음'}")
+    return 0
+
+
+def _prepare_weekly(a, col, briefing, key, banner_url, alt, info):
+    """주간 글 본문 — weekly_render. 미리 보기 = 전날 같은 편 자리의 돌아보기 글(넘어온 질문 출처), 돌아보기 = 지수 1년 일봉(머리 봉차트)."""
+    import weekly_render as WR
+    from story_render import MOOD_BASE
+    review_col = None
+    if col["kind"] == "week-preview":   # 한국 = 일 pm ← 토 pm · 미국 = 월 am ← 일 am (같은 편 자리의 전날)
+        rkey = f"{(datetime.date.fromisoformat(a.date) - datetime.timedelta(days=1)).isoformat()}-{a.slot}"
+        try:
+            review_col = json.load(open(a.review_json, encoding="utf-8")) if a.review_json else (None if a.column_json else read_column(rkey))
+        except Exception as e:  # noqa: BLE001
+            log(f"돌아보기 글 {rkey} 못 읽음 — 넘어온 질문 구획 없이 ({str(e)[:80]})")
+        if review_col and (review_col.get("kind") != "week-review" or review_col.get("status") != "ready"):
+            review_col = None
+        log(f"넘어온 질문 출처 {rkey} — {'있음' if review_col else '없음(구획 없이)'}")
+    bars = None
+    if col["kind"] == "week-review":
+        bars = json.load(open(a.bars_json, encoding="utf-8")) if a.bars_json else index_bars("us" if a.slot == "am" else "kr")
+    mood_ok = _exists(MOOD_BASE + "market-up.webp")
+    title, html, meta = WR.render(col, briefing, review_col=review_col, bars=bars, banner_url=banner_url, banner_alt=alt,
+                                  mood_base=MOOD_BASE if mood_ok else None)
+    left = WR.leftover_tokens(html)
+    if left:
+        log(f"검사 걸림: 그래프 자리 표시가 남음 {left}")
+        json.dump({"key": key, "problems": [f"그래프 자리 표시가 남음 {left}"]}, open(os.path.join(OUT, "blocked.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+        return 1
+    pa = _publish_at(col)
+    post = {"key": key, "kind": col["kind"], "publish_at": pa.isoformat() if pa else None, "title": title, "labels": meta["labels"],
+            "banner_ref": info["ref"] if info else None, "banner_source": info["source"] if info else None, "linked": meta["linked"],
+            "model": col.get("model"), "rev": col.get("rev")}
+    open(os.path.join(OUT, "body.html"), "w", encoding="utf-8").write(html)
+    json.dump(post, open(os.path.join(OUT, "post.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+    if info and info.get("ref"):
+        open(os.path.join(OUT, "banner_ref.txt"), "w").write(info["ref"])
+    log(f"준비 끝(주간) — {title} · 배너 {post['banner_source']}" + (f" · 발행 시각 {pa:%m-%d %H:%M} KST" if pa else ""))
     return 0
 
 
@@ -328,6 +470,11 @@ def stage_publish(a):
         log("낼 글 없음 (준비 단계에서 멈춤)")
         return 0
     post = json.load(open(pj, encoding="utf-8"))
+    if post.get("publish_at") and not a.force:   # 주간 편 — 발행 시각(토 09:00 · 일 07:00) 전이면 준비만 하고 끝. 그 시각 예약 실행이 낸다
+        at = datetime.datetime.fromisoformat(post["publish_at"])
+        if kst_now() < at:
+            log(f"{post['key']} 발행 시각 전({at.astimezone(KST):%m-%d %H:%M} KST) — 준비만 하고 내지 않음")
+            return 0
     html = open(os.path.join(OUT, "body.html"), encoding="utf-8").read()
     if post.get("banner_ref") and a.banner_failed:   # CDN 확인 실패 — 깨진 그림 대신 배너 없이
         html = re.sub(r'<figure[^>]*><img [^>]*></figure>', "", html, count=1)   # 배너 figure 모양이 바뀌어도(화면 끝까지 data-bleed) 지워지게
@@ -391,14 +538,26 @@ def stage_missing(a):
     found = None
     for day, slot in previous_editions(a.date, a.slot):
         key = f"{day}-{slot}"
-        if no_edition(day, slot):
-            log(f"{key} — {no_edition(day, slot)}, 메울 것 없음")
+        ne = no_edition(day, slot)
+        if ne and not weekly_slot(day, slot):
+            log(f"{key} — {ne}, 메울 것 없음")
             continue
         col = read_column(key)
         if not col or col.get("status") != "ready":
             log(f"{key} — 수집기 글 없음 · ready 아님, 메울 것 없음")
             continue
-        if slot == "pm":   # 정시 실행과 같은 조건 — 16:30 전에 쓴 글(한국장 마감 재료 없음)은 일부러 안 낸 것이라 메우지 않는다
+        weekly = is_weekly(col)
+        if weekly and not weekly_on():
+            log(f"{key} — 주간 발행 꺼짐, 메우지 않음")
+            continue
+        if ne and not weekly:
+            log(f"{key} — {ne}, 주간 글 아님 · 메울 것 없음")
+            continue
+        pa = _publish_at(col) if weekly else None
+        if pa and kst_now() < pa:   # 일요일 두 편은 토요일 저녁부터 ready — 발행 시각 전에 메우지 않는다(58절)
+            log(f"{key} — 발행 시각 전({pa.astimezone(KST):%m-%d %H:%M} KST), 메우지 않음")
+            continue
+        if slot == "pm" and not weekly:   # 정시 실행과 같은 조건 — 16:30 전에 쓴 글(한국장 마감 재료 없음)은 일부러 안 낸 것이라 메우지 않는다
             w = col.get("createdAt")
             if isinstance(w, datetime.datetime) and w.tzinfo is None:
                 w = w.replace(tzinfo=datetime.timezone.utc)
@@ -431,7 +590,7 @@ def stage_alert(a):
         blocked = json.load(open(os.path.join(OUT, "blocked.json"), encoding="utf-8"))
     except Exception:  # noqa: BLE001
         blocked = None
-    ed = f"{a.date[5:7]}-{a.date[8:10]} {'아침' if a.slot == 'am' else '저녁'} 편"
+    ed = f"{a.date[5:7]}-{a.date[8:10]} {'주간' if weekly_slot(a.date, a.slot) else '아침' if a.slot == 'am' else '저녁'} 편"
     if blocked and blocked.get("problems"):
         parts = []
         for p in blocked["problems"][:3]:
@@ -462,6 +621,9 @@ def main():
     ap.add_argument("--banner-failed", action="store_true", help="publish: 배너 CDN 확인 실패 — 배너 빼고 낸다")
     ap.add_argument("--redraw", action="store_true", help="prepare: 그 편 배너가 gh-pages 에 있어도 다시 그린다(사람이 손으로 부를 때만, Workers AI 1장)")
     ap.add_argument("--replace", action="store_true", help="publish: 같은 편이 이미 나갔으면 그 글을 고쳐 쓴다(사람이 손으로 부를 때만)")
+    ap.add_argument("--force", action="store_true", help="publish: 주간 편 발행 시각(publishAt) 전이라도 낸다(사람이 손으로 부를 때만 — 시험용)")
+    ap.add_argument("--review-json", help="시험: 주간 미리 보기의 넘어온 질문 출처 돌아보기 글 JSON (Firestore 대신)")
+    ap.add_argument("--bars-json", help="시험: 주간 돌아보기 지수 1년 일봉 JSON {이름: [[날짜, 시, 고, 저, 종, 거래량]]} (야후 대신)")
     a = ap.parse_args()
     a.date = a.date or kst_now().date().isoformat()
     sys.exit({"prepare": stage_prepare, "publish": stage_publish, "missing": stage_missing, "alert": stage_alert}[a.stage](a))

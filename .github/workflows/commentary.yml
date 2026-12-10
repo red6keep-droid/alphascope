@@ -65,6 +65,7 @@ concurrency:
 env:
   IS_SCHEDULED: ${{ github.event_name == 'schedule' || inputs.scheduled }}
   CALLER: ${{ inputs.caller }}
+  WEEKLY_PUBLISH: ${{ vars.COMMENTARY_WEEKLY_PUBLISH }}   # 주간 시황 발행 스위치 — 1 이면 주간 글(kind)을 낸다. 비면 꺼짐(켜는 날 = 수집기 COMMENTARY_WEEKLY 와 같은 날)
   PYTHONIOENCODING: utf-8
   SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
 
