@@ -41,6 +41,7 @@ def load(path=None):
 
 
 SYMS = {}   # 종목 코드 → 야후 꼴 기호(005930.KS) — 로고 찾기용, prices() 가 채운다
+NOW = {}    # 종목 코드 → (현재 가격, 등락 %, 기준일) — 블로그 검색 목록 search/kr.json 의 최신 값, 팝업 관련 종목 (사용자 12-10)
 CAPS = {}   # 종목 코드 → 시가총액 — `중요 이슈` 묶음 대표 고르기용, prices() 가 채운다
 
 
@@ -49,6 +50,7 @@ def prices(day, codes):
     out, kospi = {}, None
     SYMS.clear()
     CAPS.clear()
+    NOW.clear()
     kr = _git("origin/gh-pages:kr.json") or {}
     for i in kr.get("indices") or []:
         if i.get("name") == "코스피" and i.get("day") == day:
@@ -58,6 +60,8 @@ def prices(day, codes):
         out[c] = (p.get("chg") if p.get("d") == day else None, st.get("u"))
         SYMS[c] = st["s"]
         CAPS[c] = st.get("cap") or 0
+        if p.get("c") is not None:
+            NOW[c] = (p["c"], p.get("chg"), p.get("d"))
     for c in codes:
         if (out.get(c) or (None,))[0] is None:
             q = _git(f"origin/quick-kr:kr/{c}.json") or {}
@@ -125,19 +129,21 @@ def fact_html(f, day):
 
 
 def stock_line(e, px, kospi):
-    """팝업 관련 종목 = 리포트 뉴스 탭 팝업과 같은 꼴(dk.related_box: 연한 바탕 두 열, 칸마다 종목명 · 그 아래 등락) + 이름 앞 로고 · 이름 = 종목 페이지 링크 (사용자 12-10).
-    한국 코드가 있는 종목만, 그날 등락이 없는 종목은 뺀다(리포트와 같음)."""
+    """팝업 관련 종목 = 리포트 뉴스 탭 팝업과 같은 꼴(dk.related_box: 연한 바탕 두 열) + 이름 앞 로고 · 이름 = 종목 페이지 링크 · 아래 줄 = 현재 가격 + 등락 (사용자 12-10).
+    한국 코드가 있고 블로그 검색 목록에 시세가 있는 종목만."""
     cells = []
     for st in e.get("stocks") or []:
         c = st.get("code")
-        chg, url = px.get(c) or (None, None) if c else (None, None)
-        if not c or chg is None:
+        if not c or c not in NOW:
             continue
+        price, chg, _ = NOW[c]
+        url = (px.get(c) or (None, None))[1]
         logo = dk.name_logo(SYMS.get(c) or f"{c}.KS", st["name"], size=20).replace("margin-right:8px;", "margin-right:6px;", 1)
         nm = f'<a href="{dk.esc(url)}" style="color:#111;text-decoration:none;min-width:0;overflow:hidden;text-overflow:ellipsis;">{dk.esc(st["name"])}</a>' if url else f'<span style="min-width:0;overflow:hidden;text-overflow:ellipsis;">{dk.esc(st["name"])}</span>'
+        val = f'<span style="color:#111;">{price:,.0f}원</span> ' + dk.emph_tri(dk.arrow(chg), px=dk.tri_px(15))   # 현재 가격 + 등락, 삼각형 = 글자 15 의 tri_px(디자인 규칙 80%) (사용자 12-10)
         cells.append(f'<span style="display:block;min-width:0;padding:6px 0;">'
                      f'<span style="display:flex;align-items:center;color:#111;white-space:nowrap;">{logo}{nm}</span>'
-                     f'<span style="display:block;font-weight:700;padding-left:26px;">{dk.arrow(chg)}</span></span>')
+                     f'<span style="display:block;font-weight:700;padding-left:26px;white-space:nowrap;">{val}</span></span>')
     if not cells:
         return ""
     return (f'<div data-no-tri="1" style="margin:34px 0 0 10px;padding:8px 12px;background:#F8FAFC;border-radius:8px;font-size:15px;line-height:23px;">'
