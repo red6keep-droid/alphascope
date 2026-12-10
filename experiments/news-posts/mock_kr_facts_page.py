@@ -61,9 +61,22 @@ def prices(day, codes):
     for c in codes:
         if (out.get(c) or (None,))[0] is None:
             q = _git(f"origin/quick-kr:kr/{c}.json") or {}
-            v = (q.get("chg") or {}).get("1d") if q.get("d") == day else None
+            v = (q.get("chg") or {}).get("1d") if q.get("d") == day else past_chg(q, day)
             out[c] = (v, (out.get(c) or (None, None))[1])
     return out, kospi
+
+
+def past_chg(q, day):
+    """지난 날 등락(목업용) — quick-kr 일봉 종가 px(끝 = q["d"])에서 평일 수만큼 거슬러 그날 · 전날 종가로. 휴장일이 끼면 하루 어긋날 수 있다."""
+    import datetime
+    px, d = q.get("px") or [], q.get("d")
+    if not d or day > d:
+        return None
+    a, b = datetime.date.fromisoformat(day), datetime.date.fromisoformat(d)
+    k = sum(1 for i in range((b - a).days) if (a + datetime.timedelta(days=i + 1)).weekday() < 5)   # 그날 뒤 ~ d 까지 평일 수
+    if len(px) < k + 2 or not px[-2 - k]:
+        return None
+    return round((px[-1 - k] / px[-2 - k] - 1) * 100, 2)
 
 
 def post_urls():
@@ -112,26 +125,23 @@ def fact_html(f, day):
 
 
 def stock_line(e, px, kospi):
-    """팝업 `관련 종목 : [로고]삼성전자 ▲1.2% (코스피 대비 …)` — 한국 코드가 있는 종목만, 이름 = 종목 페이지 링크(있으면). 그날 종가가 아직 없으면 이름만."""
-    parts = []
+    """팝업 관련 종목 = 리포트 뉴스 탭 팝업과 같은 꼴(dk.related_box: 연한 바탕 두 열, 칸마다 종목명 · 그 아래 등락) + 이름 앞 로고 · 이름 = 종목 페이지 링크 (사용자 12-10).
+    한국 코드가 있는 종목만, 그날 등락이 없는 종목은 뺀다(리포트와 같음)."""
+    cells = []
     for st in e.get("stocks") or []:
         c = st.get("code")
-        if not c:
+        chg, url = px.get(c) or (None, None) if c else (None, None)
+        if not c or chg is None:
             continue
-        chg, url = px.get(c) or (None, None)
-        logo = dk.name_logo(SYMS.get(c) or f"{c}.KS", st["name"], size=20).replace("margin-right:8px;", "margin-right:6px;position:relative;top:2px;", 1)   # 로고 2px 아래(글자와 세로 가운데) · 이름과 사이 8 → 6 (사용자 12-10)
-        nm = f'<a href="{dk.esc(url)}" style="color:#111;text-decoration:none;font-weight:700;">{dk.esc(st["name"])}</a>' if url else f'<b style="color:#111;">{dk.esc(st["name"])}</b>'
-        tail_ = ""
-        if chg is not None:
-            tail_ = " " + dk.arrow(chg)
-            if kospi is not None:
-                d = chg - kospi
-                tail_ += f' <span style="white-space:nowrap;">(코스피 대비 {"+" if d > 0 else "−" if d < 0 else ""}{abs(d):.2f}%p)</span>'
-        parts.append(f'<span style="display:inline-flex;align-items:center;white-space:nowrap;">{logo}{nm}{tail_}</span>')
-    if not parts:
+        logo = dk.name_logo(SYMS.get(c) or f"{c}.KS", st["name"], size=20).replace("margin-right:8px;", "margin-right:6px;", 1)
+        nm = f'<a href="{dk.esc(url)}" style="color:#111;text-decoration:none;min-width:0;overflow:hidden;text-overflow:ellipsis;">{dk.esc(st["name"])}</a>' if url else f'<span style="min-width:0;overflow:hidden;text-overflow:ellipsis;">{dk.esc(st["name"])}</span>'
+        cells.append(f'<span style="display:block;min-width:0;padding:6px 0;">'
+                     f'<span style="display:flex;align-items:center;color:#111;white-space:nowrap;">{logo}{nm}</span>'
+                     f'<span style="display:block;font-weight:700;padding-left:26px;">{dk.arrow(chg)}</span></span>')
+    if not cells:
         return ""
-    return (f'<span data-no-tri="1" style="display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;margin:34px 0 0 10px;font-size:15px;line-height:24px;color:#333;">'
-            f'<span style="color:{dk.SUB};">관련 종목 :</span>' + "".join(parts) + "</span>")   # `관련 종목 :` · 로고 · 이름 = 세로 가운데 맞춤 (사용자 12-10)
+    return (f'<div data-no-tri="1" style="margin:34px 0 0 10px;padding:8px 12px;background:#F8FAFC;border-radius:8px;font-size:15px;line-height:23px;">'
+            f'<span style="display:grid;grid-template-columns:1fr 1fr;column-gap:16px;">{"".join(cells[:6])}</span></div>')
 
 
 ONE_LINE = "display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;"   # 목록의 사실 줄 = 한 줄, 넘치면 …
@@ -171,7 +181,7 @@ def event_item(e, day, px, kospi, urls, post=None):
     url = urls.get(e.get("post") or "")
     meta = " · ".join(x for x in ((e.get("sector") or "").strip(), f'보도 {e.get("sourceCount")}곳') if x)
     link = (f'<a href="{dk.esc(url)}" style="flex:none;display:inline-flex;align-items:center;gap:5px;font-size:{dk.TINY};line-height:{dk.LH_TINY};color:#111;font-weight:700;text-decoration:none;">'
-            f'{NR.NF_MARK}Newfact 기사 보기 ›</a>' if url else "")   # 앞에 Newfact 표시(기사 글 · 홈 배지와 같은 NF_MARK 14×13) (사용자 12-10)
+            f'{NR.NF_MARK.replace("display:block;", "display:block;position:relative;top:1px;", 1)}Newfact 기사 보기 ›</a>' if url else "")   # 표시 1px 아래 = 글자와 세로 가운데 (사용자 12-10)   # 앞에 Newfact 표시(기사 글 · 홈 배지와 같은 NF_MARK 14×13) (사용자 12-10)
     extra += (f'<span style="display:flex;justify-content:space-between;align-items:center;gap:12px;margin:14px 0 0 10px;padding:12px 0 0;border-top:1px solid #E2E8F0;">'
               f'<span style="{META}min-width:0;">{dk.esc(meta)}</span>{link}</span>')   # 관련 종목 아래 가로 구분선 → 한 줄: 왼쪽 분야 · 보도 n곳, 오른쪽 기사 보기 (사용자 12-10)
     body = body.replace(f"padding-left:{dk.POP_LI_PAD}px;", f"padding-left:{dk.POP_LI_PAD + 5}px;")   # 글머리표 왼쪽 +5 (사용자 12-10)
