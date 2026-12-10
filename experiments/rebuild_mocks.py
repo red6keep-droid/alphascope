@@ -31,6 +31,7 @@ QUICK_INLINE = ("import shutil, subprocess, sys, tempfile, os; src = 'experiment
 
 # (묶음 이름, 명령) — 명령은 저장소 맨 위에서 돈다
 JOBS = [
+    ("오늘의 Newfact 날짜별 페이지", ["experiments/news-posts/mock_kr_facts_page.py"]),   # 발행 = publish_kr_facts_page.py(같은 build) · --past 없으면 `어제 n건` 만 빠짐
     ("Newfact 칼럼 · 글 화면", ["experiments/future-diary/mock_future_diary.py"]),   # 초안 = 비공개 alphascope-docs (없으면 멈춤)
     ("Newfact 칼럼 · 홈 카드", ["experiments/future-diary/mock_home_column.py"]),
     ("Newfact 칼럼 · 목록 페이지", ["experiments/future-diary/render_column_list.py"]),
