@@ -182,10 +182,33 @@ def check(post):
     return bad
 
 
-def draw(post, lists, themes, issues, forecasts, now):
+PHOTO_SRC = re.compile(r'src="https://photo\.newfact\.app/([0-9a-f]+)\.webp"')
+
+
+def _utc(ts):
+    try:
+        return datetime.datetime.fromisoformat((ts or "").replace("Z", "+00:00")).astimezone(datetime.timezone.utc).isoformat(timespec="seconds")
+    except ValueError:
+        return ""
+
+
+def used_photos(have, skip=None):
+    """블로그 글(existing 결과)에 붙은 자료 사진 → {사진 id: 마지막 쓴 시각(UTC)}. 같은 분류 글끼리 돌려 쓰기(photo_pick._choose, 12-10). skip = 고칠 글 자신."""
+    used = {}
+    for slug, bp in have.items():
+        m = PHOTO_SRC.search(bp.get("content") or "")
+        if not m or slug == skip:
+            continue
+        at = _utc(bp.get("published") or bp.get("updated"))
+        if at > used.get(m.group(1), ""):
+            used[m.group(1)] = at
+    return used
+
+
+def draw(post, lists, themes, issues, forecasts, now, used=None, keep=None):
     market = NR.same_day(post, lists, closes_of, closed_through(now), now_kst=now, themes=themes)
     try:   # 사진 고르기가 실패해도 글은 사진 없이 낸다(빠진 자료는 빼고 발행)
-        pick = PP.pick(post, NR.match_stocks(post, lists))
+        pick = PP.pick(post, NR.match_stocks(post, lists), used=used, keep=keep)
     except Exception as e:   # noqa: BLE001
         print(f"[자료 사진] 고르기 실패 — 사진 없이: {post.get('slug')} {e}")
         pick = None
@@ -270,6 +293,7 @@ def stage_publish(a):
     log(f"수집기 글 {len(posts)}편")
     blog = None if a.dry else Blog()
     done = blog.existing(drafts=True) if blog else {}
+    used = used_photos(done)   # 다른 글에 붙은 자료 사진 — 안 쓴 · 오래전 쓴 사진 먼저(12-10)
     # 공개 발행 때 같은 글의 시험 초안이 있으면 지우고 공개로 다시 낸다(영문 주소 · 홈 카드) — 공개 글이 이미 있으면 건너뜀
     drafts = {} if a.draft else {s: bp for s, bp in done.items() if str(bp.get("status") or "").upper() == "DRAFT"}
     done = {s: bp for s, bp in done.items() if s not in drafts}
@@ -295,7 +319,9 @@ def stage_publish(a):
             log(f"검사 걸림 — {p['slug']}: " + " · ".join(bad))
             record("blocked", p, {}, {"problems": bad})
             continue
-        title, html, meta = draw(p, lists, themes, issues, forecasts, now)
+        title, html, meta = draw(p, lists, themes, issues, forecasts, now, used=used)
+        if meta.get("photo"):   # 이번 실행에 낸 글끼리도 돌려 쓴다
+            used[meta["photo"]["id"]] = _utc(kst_now().isoformat())
         if a.dry:
             open(os.path.join(OUT, f"{p['slug']}.html"), "w", encoding="utf-8").write(html)
             log(f"dry — {title} · 기준 {meta['basis']} · 관련 종목 {len(meta['rows'])}")
@@ -400,13 +426,17 @@ def stage_refresh(a):
     posts = {p["slug"]: p for p in read_posts(a) if p.get("slug") in stale}
     lists, themes = read_lists()
     issues, forecasts = read_links()
-    fixed = 0
+    fixed, picked = 0, {}
     for slug, (bp, old_basis) in stale.items():
         p = posts.get(slug)
         if not p:
             log(f"수집기에 글이 없어 못 고침 — {slug}")
             continue
-        title, html, meta = draw(p, lists, themes, issues, forecasts, now)
+        cur = PHOTO_SRC.search(bp.get("content") or "")   # 기준일 고치기 = 붙은 사진 그대로 · 다시 그리기 = 다른 글과 안 겹치게 새로 고름
+        title, html, meta = draw(p, lists, themes, issues, forecasts, now, used={**used_photos(have, skip=slug), **picked},
+                                 keep=None if a.redraw else (cur.group(1) if cur else None))
+        if meta.get("photo"):   # 이번 실행에 다시 그린 글끼리도 돌려 쓴다
+            picked[meta["photo"]["id"]] = _utc(kst_now().isoformat())
         if not a.redraw and (not meta.get("basis") or meta["basis"] <= old_basis):
             log(f"기준일 그대로 {old_basis or '없음'} — {slug}")
             continue

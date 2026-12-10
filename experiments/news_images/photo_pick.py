@@ -12,6 +12,7 @@
   2 그룹  제목에 `○○그룹` = 기업 건물 + 그룹 이름표(계열사 하나의 업종 사진 X — SK그룹 임원 인사에 2차전지 사진)
   2 증시  증시 기사(MARKET_STRUCTURE)이고 제목에 코스피 · 코스닥 = 시세 화면(글 종목의 업종 사진 X)
   2 회사  글 종목 중 제목에 이름이 나온 첫 종목만 — 회사 사진 있음 = 회사 사진만 · 없음 = 세부 업종 분류 사진(공통 먼저) + 이름표 · 그것도 없으면 기업 건물 + 이름표
+          회사 사진이 없고 제목의 일이 회사 업종과 다르면(categories.TOPIC_WORD — 네이버 새벽배송 = 물류) 그 일 사진 + 이름표(12-10)
           제목에 이름이 나온 종목이 없으면 이 단계를 건너뛴다(수집기가 나열한 관련 종목 첫째를 주인공으로 삼지 않는다)
   3 교통 시설  제목에 철도 · KTX · GTX · 지하철 = 철도 · 공항 = 항공 · 항만 = 해운 사진(사진 없으면 사진 없음 — 글 업종 '건설' 크레인 X). 파업 낱말이 있으면 건너뜀
   3 기관 · 국제 · 시장  제목 낱말(코스피 · 증시 = 시세 화면 · 한국거래소 · 여의도 · AI, 글 방향과 반대 화면 X)
@@ -20,7 +21,8 @@
           수집기 분류 사진은 제목에 그 분류 낱말이 있을 때만(CAT_NEED). 없으면 도시 전경(국내총생산 기사에 채용 박람회 · 금값 기사에 석유 사진 X)
   6 없음
 나라 규칙(11-29 사용자): 기사 나라 = 글 종목 시장 → 제목 나라 낱말 → 한국. 한국 기사 = 공통 · 한국 표지만, 미국 기사 = 공통 · 미국 표지만, 그 밖 표지는 어느 쪽에도 X.
-예비 사진은 같은 분류 · 나라에 다른 사진이 없을 때만. 같은 글 = 늘 같은 사진(글 번호 해시로 고정), 같은 분류 기사끼리는 돌려 쓴다.
+예비 사진은 같은 분류 · 나라에 다른 사진이 없을 때만. 같은 분류 기사끼리는 돌려 쓴다 — 발행기가 다른 글에 붙은 사진(used)을 넘기면 안 쓴 · 가장 오래전 쓴 사진 먼저(12-10),
+이미 붙은 사진(keep)은 기준일 고치기 때 그대로. 넘기지 않으면 글 번호 해시(검수표).
 """
 import hashlib
 import html as _h
@@ -181,9 +183,18 @@ def group_of(title):
     return None
 
 
-def _choose(photos, key):
-    """글 번호로 고정 — 같은 글은 늘 같은 사진, 같은 분류 글끼리는 해시로 흩어진다."""
+def _choose(photos, key, used=None, keep=None):
+    """같은 분류 글끼리 돌려 쓰기(12-10 사용자: 6장 분류에서 같은 사진이 다시 나옴 — 해시만으로는 최근 쓴 사진을 피하지 못함).
+    keep = 이 글에 이미 붙은 사진(기준일 고치기) — 후보에 있으면 그대로. used = {사진 id: 마지막 쓴 시각} 다른 글 기록 —
+    안 쓴 사진 먼저, 다 썼으면 가장 오래전에 쓴 사진. 같은 조건끼리는 글 번호 해시(같은 입력 = 같은 사진)."""
     photos = sorted(photos, key=lambda p: p["id"])
+    if keep:
+        k = next((p for p in photos if p["id"] == keep), None)
+        if k:
+            return k
+    if used:
+        last = min(used.get(p["id"], "") for p in photos)
+        photos = [p for p in photos if used.get(p["id"], "") == last]
     return photos[int(hashlib.sha1(str(key).encode()).hexdigest(), 16) % len(photos)]
 
 
@@ -276,8 +287,9 @@ def _krx_building():
     return [p for p in _folder(["한국거래소_·_코스피"], "kr") if re.search(r"한국거래소|KRX|Korea Exchange", p.get("title") or "", re.I)]
 
 
-def pick(post, stocks=()):
+def pick(post, stocks=(), used=None, keep=None):
     """post = 수집기 글(title · cat · sector · direction · id) · stocks = [(ticker, name, mk)] 글 종목(블로그 목록에 맞은 것).
+    used = {사진 id: 마지막 쓴 시각} 다른 글에 붙은 사진(돌려 쓰기) · keep = 이 글에 이미 붙은 사진 id(_choose).
     → {photo, label: (로고 심볼, 이름) | None, kind, why} 또는 None."""
     d = _load()
     folders = d["folder"]
@@ -291,13 +303,13 @@ def pick(post, stocks=()):
         if not photos:
             return None
         if text_ok:   # 글자 규칙 풀기 = 철도(열차 이름 · KORAIL 은 외국 상표가 아님, 12-05 사용자)
-            return {"photo": _choose(photos, key), "label": label, "kind": kind, "why": why}
+            return {"photo": _choose(photos, key, used, keep), "label": label, "kind": kind, "why": why}
         shared = [p for p in photos if p.get("nation")]
         if shared:   # 같이 쓰는 사진 = 글자(상표 · 회사 이름)가 읽히면 뒤로 — 글자가 특정 회사를 가리킴(11-28 크래프톤 → BLACKPINK)
             photos = [p for p in photos if not (p.get("nation") and p.get("text"))] or photos
         if mk == "kr":   # 한국 기사 = 외국 글자(간판 · 상품 · 시세)가 읽히는 사진 빼기(11-28 홈플러스), 다 빠지면 그대로
             photos = [p for p in photos if not _foreign_text(p)] or photos
-        return {"photo": _choose(photos, key), "label": label, "kind": kind, "why": why}
+        return {"photo": _choose(photos, key, used, keep), "label": label, "kind": kind, "why": why}
 
     for k, f in PEOPLE.items():
         m = word_re(k).search(title)
@@ -337,6 +349,13 @@ def pick(post, stocks=()):
         rec = _stock_rec(t, mk) if t else None
         c = CT.industry((rec or {}).get("sub"), t) if rec else (CT.industry(post.get("sector")) or CT.FALLBACK)
         logo = ((t + ".KS") if mk == "kr" else t) if t else ""
+        for pat, tc in CT.TOPIC_WORD:   # 제목의 일이 회사 업종과 다르면(네이버 새벽배송 = 물류) 그 일 사진 + 회사 이름표. 사진이 없거나 같은 갈래(반도체 장비 ↔ 반도체)면 회사 업종 그대로
+            m = re.search(pat, title)
+            if m and tc != c and not (c or "").startswith(tc) and not tc.startswith(c or "-"):
+                tp = _cat_pool(tc, mk, "own" if tc in CT.TOPIC_OWN else "common")
+                if tp:
+                    return out(tp, "주제 사진 + 이름표", f"{name} → 제목 {m.group(0)} → {tc} (회사 업종 {c})", (logo, name), mk=mk)
+                break
         pool = _cat_pool(c, mk) or _folder(BORROW.get(c, {}).get(mk, []), mk)
         if not pool and c != CT.FALLBACK:
             c, pool = CT.FALLBACK + "(빌림)", _cat_pool(CT.FALLBACK, mk)
