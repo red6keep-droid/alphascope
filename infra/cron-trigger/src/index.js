@@ -30,6 +30,8 @@ function nyTime(d) {
 
 const WEEKDAY = (ny) => !["Sat", "Sun"].includes(ny.weekday); // 뉴욕 월~금 = 미국장이 열린 날
 const KST_TUE_SAT = (k) => !["Sun", "Mon"].includes(k.weekday); // 한국 화~토 아침 = 미국 월~금 장 마감 뒤
+const KST_SAT = (k) => k.weekday === "Sat";
+const KST_SUN = (k) => k.weekday === "Sun";
 
 function kstTime(d) {
   const p = Object.fromEntries(
@@ -76,6 +78,15 @@ const KST_JOBS = {
   // 저녁 편 1차: 수집기가 16:40 에 1차, 18:30 에 rev 2. 블로그는 17:00 에 1차를 내고
   // 19:00 실행이 rev 가 올랐으면 같은 주소에 고쳐 쓴다(publish_commentary.py). 한국장 날만. :00 에 다른 gh-pages 푸시 없음(한국 종목 16:28 끝 · 간단 17:40)
   "17:00": [{ workflow: "commentary.yml", inputs: { scheduled: "true", slot: "pm" }, when: WEEKDAY }],
+  // 주간 시황 — 수집기가 주말 글을 발행 시각(publishAt) 전에 ready 로 써 두면, 그 시각에 낸다(전엔 publish 단계가 멈춤).
+  // 토 09:00 한국 돌아보기(pm 자리) · 일 07:00 미국 돌아보기(am) · 한국 미리 보기(pm, 같은 concurrency 라 앞 실행 뒤 이어서).
+  // 월 07:00 미국 미리 보기는 publishAt 이 없어 평소 08:40 아침 실행이 낸다. 블로그 스위치(COMMENTARY_WEEKLY_PUBLISH)가 꺼져 있으면 아무것도 안 낸다.
+  // 놓치면 같은 날 08:40(am) · 19:00(pm) 실행이 예비. :00 에 다른 gh-pages 푸시 없음(토 09:00 = 시세 위젯 정시와 겹치지 않음 — 주말 장 없음)
+  "09:00": [{ workflow: "commentary.yml", inputs: { scheduled: "true", slot: "pm" }, when: KST_SAT }],
+  "07:00": [
+    { workflow: "commentary.yml", inputs: { scheduled: "true", slot: "am" }, when: KST_SUN },
+    { workflow: "commentary.yml", inputs: { scheduled: "true", slot: "pm" }, when: KST_SUN },
+  ],
   "14:30": [{ workflow: "home-ip.yml" }], // 낮 갱신 — 종목 페이지만 다시 그린다 (check.mode=refresh, 2026-11-04 P290). GitHub cron 04:00 UTC 는 예비
   // 한국 기사 공용 저장소 — 뉴스 수집기(12-08 44절: GitHub 예약 → 전용 Worker 정시) 회차가 facts 를 쓴 뒤 받는다.
   //   수집기 회차(끝 어림): 매일 07:00(07:25) · 평일 11:50(12:10) · 평일 15:45 장 마감 기사(16:05) · 매일 17:30(17:55)
