@@ -216,8 +216,13 @@ def _ref_find(code, name):
     return None
 
 
+CODE_SCREEN = {"e0703a792b", "2930834de7", "8c0e1b8857"}   # 화면 속 글자 = 프로그램 코드(간판 · 상표 아님) — 외국 글자 규칙에서 뺀다(12-10 사용자: 소프트웨어 6장 중 2장만 돌던 것). 눈으로 본 사진만 · 위키미디어 로고 티셔츠(1a8208a665)는 그대로 뺌
+
+
 def _foreign_text(p):
-    """사진 속 읽히는 외국 글자(photo_text.py) — 한국 회사 이름 로마자(KOREAN AIR · I PARK · Hana · LG …)는 괜찮다."""
+    """사진 속 읽히는 외국 글자(photo_text.py) — 한국 회사 이름 로마자(KOREAN AIR · I PARK · Hana · LG …)는 괜찮다. 코드 화면(CODE_SCREEN)도 괜찮다."""
+    if p.get("id") in CODE_SCREEN:
+        return []
     return [t for t in p.get("text") or [] if not re.search(KR_BRAND, t, re.I)]
 
 
@@ -306,7 +311,7 @@ def pick(post, stocks=(), used=None, keep=None):
             return {"photo": _choose(photos, key, used, keep), "label": label, "kind": kind, "why": why}
         shared = [p for p in photos if p.get("nation")]
         if shared:   # 같이 쓰는 사진 = 글자(상표 · 회사 이름)가 읽히면 뒤로 — 글자가 특정 회사를 가리킴(11-28 크래프톤 → BLACKPINK)
-            photos = [p for p in photos if not (p.get("nation") and p.get("text"))] or photos
+            photos = [p for p in photos if not (p.get("nation") and p.get("text") and p.get("id") not in CODE_SCREEN)] or photos
         if mk == "kr":   # 한국 기사 = 외국 글자(간판 · 상품 · 시세)가 읽히는 사진 빼기(11-28 홈플러스), 다 빠지면 그대로
             photos = [p for p in photos if not _foreign_text(p)] or photos
         return {"photo": _choose(photos, key, used, keep), "label": label, "kind": kind, "why": why}
