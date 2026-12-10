@@ -19,6 +19,10 @@ on:
       days:
         description: '며칠 전 글까지 볼지 (이미 받은 것은 건너뜀)'
         default: '14'
+      read_test:
+        description: '글자 없는 PDF 읽기 시험만 (미래에셋증권 2건 × 모델 둘 = AI 4회, 받기 · 올리기 없음)'
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -45,7 +49,16 @@ jobs:
         run: pip install requests pypdf
 
       # 브랜치가 있는데 못 받으면 멈춘다 — 빈 index 로 올려 기록을 덮지 않게
+      # 글자가 도형으로 그려진 PDF 를 Gemini 에 쪽째 넘겨 읽히는지 — 로그는 글자 수 · 숫자 수 · 비율만
+      - name: Read test
+        if: inputs.read_test
+        env:
+          PYTHONIOENCODING: utf-8
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: python experiments/broker-reports/read_test.py --n 2
+
       - name: Previous index (alphascope-state broker-reports)
+        if: ${{ !inputs.read_test }}
         env:
           STATE_DEPLOY_KEY: ${{ secrets.STATE_DEPLOY_KEY }}
         run: |
@@ -67,6 +80,7 @@ jobs:
           fi
 
       - name: Fetch · analyze reports
+        if: ${{ !inputs.read_test }}
         env:
           PYTHONIOENCODING: utf-8
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
@@ -74,7 +88,7 @@ jobs:
         run: python experiments/broker-reports/fetch_reports.py --store "$STORE" --days "${{ inputs.days || '14' }}"
 
       - name: Save (alphascope-state broker-reports)
-        if: env.DEPLOY == 'true'
+        if: ${{ env.DEPLOY == 'true' && !inputs.read_test }}
         run: |
           cd "$STORE"
           git config user.name "github-actions[bot]" && git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
