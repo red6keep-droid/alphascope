@@ -239,7 +239,14 @@ def _check_recent(editions, got, today):
     return len(recent), late
 
 
-def load(day, days=7):
+def load(day, days=7, ib=False):
+    """방송 요약 목록. 투자은행 공식 채널 요약(수집기가 `group: "ib"` 로 표시 — 모건스탠리 · 골드만삭스 · JP모건 자산운용)은
+    칼럼 · 시장 전망 재료라 기본으로 뺀다 — 홈 · 리포트 · 종목 화면의 방송 줄에 섞지 않는다. 재료로 읽는 쪽만 ib=True."""
+    items = _load_all(day, days)
+    return items if ib else [it for it in items if not (isinstance(it, dict) and it.get("group") == "ib")]
+
+
+def _load_all(day, days=7):
     """edition(KST 묶음 날짜)이 day 부터 days 일 전까지인 영상 목록. 실패하면 [].
     수집기 Storage 파일을 받는다 — 날짜 파일 캐시의 updatedAt 이 index.json 과 같으면 받지 않는다(위 주석)."""
     path = os.environ.get("MEDIA_FEED_JSON")
