@@ -336,9 +336,16 @@ KEEP = "word-break:keep-all !important;"   # 테마의 `글자 단위 줄바꿈`
 DOWN_TONE = ("#EFF6FF", "#1E3A8A")   # 하락이 결론 말풍선 바탕 · 글자 — 바탕 = 사이트 하락 줄 바탕(design_kit ROW_DOWN)
 
 
+# 말하는 포즈(작은 캐릭터) — 그림 자산 대장 `전장 일지 삽화 재료` 의 가리키기 컷. 발행 전 img_store 로 올려야 한다(지금 발행 주소 없음)
+TALK = {"하락이-말하기": "down_point"}   # 상승이 가리키기 컷은 아직 없다
+TALK_DIR = os.path.join(BASE, "..", "war-map", "cells")
+TALK_PX = 72
+
+
 def solo_verdict(md):
     """`[대결]` 아래 줄이 하나면(`- {캐릭터} | 문장`) 캐릭터 하나 + 말풍선 하나로 그린다. 렌더 전에 자리표로 바꾸고 → (md, {자리표: html}).
-    `- {결론} | 문장` = 캐릭터 없이 결론 상자만(그 편을 위해 그린 그림이 없는 편 — 리포트를 재료로 쓴 칼럼)."""
+    `- {하락이-말하기} | 문장` = 본문 폭을 다 쓰는 넓은 말풍선 + 오른쪽 아래 작은 캐릭터(그 편을 위해 그린 그림이 없는 편 — 리포트를 재료로 쓴 칼럼).
+    `- {결론} | 문장` = 캐릭터 없이 결론 상자만."""
     lines, out, slots = md.split("\n"), [], {}
     i = 0
     while i < len(lines):
@@ -356,7 +363,14 @@ def solo_verdict(md):
                         f'<div style="box-sizing:border-box;max-width:340px;padding:16px 18px;border-radius:16px;background:{bg};text-align:center;font-size:17px;line-height:26px;font-weight:700;color:{fg};{KEEP}">{RC.inline(say, {})}</div>'
                         f'{tail}</div>')
 
-            slots[key] = draw(None if plain else who)
+            talk = TALK.get(who.strip('{}'))
+            if talk:   # 넓은 말풍선(본문 폭) + 오른쪽 아래 작은 캐릭터 — 그림은 말풍선 쪽(왼쪽)을 보게 뒤집는다
+                slots[key] = (f'<div data-col-verdict="1" style="margin:44px {dk.ALIGN_PX}px 44px;display:flex;flex-direction:column;align-items:flex-end;">'
+                              f'<div style="box-sizing:border-box;width:100%;padding:16px 18px;border-radius:16px;background:{bg};font-size:17px;line-height:26px;font-weight:700;color:{fg};{KEEP}">{RC.inline(say, {})}</div>'
+                              f'<div style="margin-right:{TALK_PX // 2 - 9}px;width:0;height:0;border:9px solid transparent;border-top-color:{bg};border-bottom:0;"></div>'
+                              f'<img aria-hidden="true" alt="" src="{RC.img_src(TALK_DIR, talk)}" width="{TALK_PX}" height="{TALK_PX}" style="display:block;margin:2px 0 0;object-fit:contain;transform:scaleX(-1);"></div>')
+            else:
+                slots[key] = draw(None if plain else who)
             out.append(key)
             i += 2
             continue
