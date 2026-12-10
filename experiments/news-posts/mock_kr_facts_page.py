@@ -156,17 +156,28 @@ ONE_LINE = "display:block;white-space:nowrap;overflow:hidden;text-overflow:ellip
 
 
 
-UPDOWN_KO = {"positive": "상승 쪽", "negative": "하락 쪽", "uncertain": "불확실", "neutral": "중립"}   # 방향 라벨 시안 — 수집기 direction = 가격에 주는 방향(up · down)이라 잰 것 그대로 (사용자 12-10 목업 요청)
+UPDOWN_KO = {"positive": "상승 의견", "negative": "하락 의견", "uncertain": "판단 유보", "neutral": "중립"}   # 인물 발언 레이더와 같은 말(people_section · trump_bridge.DIR_KO) — 방향 라벨 시안 (사용자 12-10)
+UPDOWN = False   # True = 방향 라벨을 인물 레이더 상자(▲ 상승 의견 · ▼ 하락 의견 · — 중립)로 — 목업만, 확정되면 기본값으로
 
 
 def use_updown():
-    """목업에서만 방향 라벨 · 방향 막대 범례를 `상승 쪽 · 하락 쪽` 으로 — 확정되면 기본값으로 옮기고 이 함수를 지운다(발행기는 부르지 않음)."""
+    """목업에서만 방향 라벨 · 방향 막대 범례를 인물 레이더 말로 — 확정되면 기본값으로 옮기고 이 함수를 지운다(발행기는 부르지 않음)."""
+    global UPDOWN
+    UPDOWN = True
     dk.DIR_KO = UPDOWN_KO
+
+
+def dir_label(d):
+    if not UPDOWN:
+        return dk.pill(dk.DIR_KO[d], d, bare=True)
+    import people_section as PS   # 인물 발언 레이더 쪽 라벨 상자 = tech_signals.box 작은 꼴(분야 라벨과 같은 크기)
+    kind, word = {"positive": ("up", "상승 의견"), "negative": ("down", "하락 의견"), "uncertain": ("flat", "판단 유보")}.get(d, ("flat", "중립"))
+    return PS._box(kind, word, small=True)
 
 
 def labels_html(tab, d):
     """줄 라벨 = 분야 탭 이름 · 방향(긍정 · 부정 · 불확실 · 중립) — 한국 증시 리포트 뉴스 줄과 같은 알약 (사용자 12-10)."""
-    return dk.pill(tab, bare=True) + " " + dk.pill(dk.DIR_KO[d], d, bare=True)
+    return dk.pill(tab, bare=True) + " " + dir_label(d)
 
 
 def fact_tab(e):
