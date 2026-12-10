@@ -92,7 +92,6 @@ def themes(groups):
         idx = next((g["index"] for g in gs if g["index"]), {})
         gap = 0
         if idx:
-            i1 = list(idx.values())[0]["m1"]
             ms = [m["m1"] for m in moves.values()]
             gap = (max(ms) - min(ms)) if len(ms) >= 2 else 0   # 주제 묶음 = 업종끼리 벌어진 폭
         score = min(5, len(gs)) + (2 if len(brokers) >= 2 else 0) + (2 if dirs.get("상승 쪽") and dirs.get("하락 쪽") else 0) + min(2, int(gap // 10))
