@@ -156,8 +156,8 @@ ONE_LINE = "display:block;white-space:nowrap;overflow:hidden;text-overflow:ellip
 
 
 
-UPDOWN_KO = {"positive": "상승 의견", "negative": "하락 의견", "uncertain": "판단 유보", "neutral": "중립"}   # 인물 발언 레이더와 같은 말(people_section · trump_bridge.DIR_KO) — 방향 라벨 시안 (사용자 12-10)
-UPDOWN = False   # True = 방향 라벨을 인물 레이더 상자(▲ 상승 의견 · ▼ 하락 의견 · — 중립)로 — 목업만, 확정되면 기본값으로
+UPDOWN_KO = {"positive": "상승", "negative": "하락", "uncertain": "판단 유보", "neutral": "중립"}   # 방향 라벨 = 인물 레이더 상자(▲ · ▼ · —) + 블로그 판정 말 상승 · 하락 · 중립 (사용자 12-10)
+UPDOWN = False   # True = 방향 라벨을 인물 레이더 상자(▲ 상승 · ▼ 하락 · — 중립)로 — 목업만, 확정되면 기본값으로
 
 
 def use_updown():
@@ -171,7 +171,7 @@ def dir_label(d):
     if not UPDOWN:
         return dk.pill(dk.DIR_KO[d], d, bare=True)
     import people_section as PS   # 인물 발언 레이더 쪽 라벨 상자 = tech_signals.box 작은 꼴(분야 라벨과 같은 크기)
-    kind, word = {"positive": ("up", "상승 의견"), "negative": ("down", "하락 의견"), "uncertain": ("flat", "판단 유보")}.get(d, ("flat", "중립"))
+    kind, word = {"positive": ("up", "상승"), "negative": ("down", "하락"), "uncertain": ("flat", "판단 유보")}.get(d, ("flat", "중립"))
     return PS._box(kind, word, small=True)
 
 
