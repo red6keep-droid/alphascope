@@ -8,7 +8,11 @@
              ibk       IBK투자증권   해외기업분석 (숫자 틀 없음 — 공통 칸 · 논리만)
              hmsec     현대차증권    해외주식 리포트 (숫자 틀 없음 — 공통 칸 · 논리만)
   한국 종목  kiwoom_kr 키움증권      기업분석(CR)
-             hmsec_kr  현대차증권    기업 리포트 · 기업 노트 (산업 리포트는 나중)
+             hmsec_kr  현대차증권    기업 리포트 · 기업 노트
+  한국 산업  kiwoom_ind 키움증권     산업분석(CI)
+             hmsec_ind  현대차증권   산업 리포트 · 산업 노트
+             ibk_ind    IBK투자증권  기업분석 게시판(이름과 달리 업종 · 이슈 리포트)
+             산업 리포트는 종목 · 의견 · 목표가 칸이 없다 — 기록에 board="산업", 숫자 칸은 비우고 논리만 담는다.
 
 한 건마다: PDF 를 메모리로 받기 → extract_facts(숫자, AI 0) → analyze_claims(논리, AI 사슬 "broker" = 3.1 lite → 3.5 lite → Nemotron)
 → 원문 겹침 · 없는 숫자 거르기 → reports/ · claims/ 월별 jsonl 에 덧붙임 → PDF 버림.
@@ -39,8 +43,10 @@ UA = {
 }
 PAUSE = 2.0
 BROKERS = {"mirae": "미래에셋증권", "kiwoom": "키움증권", "ibk": "IBK투자증권", "hmsec": "현대차증권",
-           "kiwoom_kr": "키움증권", "hmsec_kr": "현대차증권"}
-MARKET = {"kiwoom_kr": "kr", "hmsec_kr": "kr"}             # 나머지는 미국 종목 리포트
+           "kiwoom_kr": "키움증권", "hmsec_kr": "현대차증권",
+           "kiwoom_ind": "키움증권", "hmsec_ind": "현대차증권", "ibk_ind": "IBK투자증권"}
+INDUSTRY = {"kiwoom_ind", "hmsec_ind", "ibk_ind"}          # 산업 리포트 게시판 — 종목 칸 없이 논리만
+MARKET = {"kiwoom_kr": "kr", "hmsec_kr": "kr", **{b: "kr" for b in INDUSTRY}}   # 나머지는 미국 종목 리포트
 PARSER = {"kiwoom": "kiwoom", "kiwoom_kr": "kiwoom", "hmsec_kr": "hmsec"}   # extract_facts 숫자 틀. 없는 곳은 공통 칸만
 # 제목 속 미국 종목 표시: "(CRDO US/매수)" · "(SBUX.US)" · "[NVIDIA]" 는 못 잡음(빈 칸으로 둔다)
 TICKER_RE = re.compile(r"\b([A-Z][A-Z0-9.\-]{0,9})(?:\.| )US\b")
@@ -209,15 +215,15 @@ def list_hmsec(since: dt.date) -> list[dict]:
     return out
 
 
-def list_kiwoom_kr(since: dt.date) -> list[dict]:
-    """키움증권 기업분석(CR) — AI 보고서와 같은 목록 몸통. 제목 꼴 「종목 (코드): …」."""
+def list_kiwoom_kr(since: dt.date, menu: str = "CR", view: str = "VAnalCorpView") -> list[dict]:
+    """키움증권 기업분석(CR) · 산업분석(CI) — AI 보고서와 같은 목록 몸통. 기업분석 제목 꼴 「종목 (코드): …」."""
     out, page = [], 1
     today = dt.datetime.now(KST).date()
     while True:
-        r = _get("POST", "https://bbn.kiwoom.com/research/SResearchCRListAjax",
+        r = _get("POST", f"https://bbn.kiwoom.com/research/SResearch{menu}ListAjax",
                  data={"pageNo": page, "stdate": since.strftime("%Y%m%d"), "eddate": today.strftime("%Y%m%d"),
                        "f_keyField": "", "f_key": ""},
-                 headers={"X-Requested-With": "XMLHttpRequest", "Referer": "https://bbn.kiwoom.com/research/VAnalCorpView"})
+                 headers={"X-Requested-With": "XMLHttpRequest", "Referer": f"https://bbn.kiwoom.com/research/{view}"})
         lst = r.json().get("researchList") or []
         for x in lst:
             day = dt.datetime.strptime(x["makeDt"], "%Y.%m.%d").date()
@@ -226,7 +232,7 @@ def list_kiwoom_kr(since: dt.date) -> list[dict]:
             out.append({"id": f'{x["rMenuGb"]}{x["sqno"]}', "date": day.isoformat(), "title": (x.get("titl") or "").strip(),
                         "analyst": (x.get("workId") or "").strip(),
                         "pdf_url": f'https://bbn.kiwoom.com/rf{x["rMenuGb"]}{x["sqno"]}',
-                        "page_url": "https://www3.kiwoom.com/h/invest/research/VAnalCorpView",
+                        "page_url": f"https://www3.kiwoom.com/h/invest/research/{view}",
                         "extra": {"sector": (x.get("tpobNm") or "").strip()}})
         if len(lst) < 15 or page >= 50:
             break
@@ -234,10 +240,10 @@ def list_kiwoom_kr(since: dt.date) -> list[dict]:
     return out
 
 
-def list_hmsec_kr(since: dt.date) -> list[dict]:
-    """현대차증권 국내 기업분석 — categoryMenu 1 = 기업 리포트 · 2 = 기업 노트 (산업 7 · 8 은 나중)."""
+def list_hmsec_kr(since: dt.date, menus: tuple = ("1", "2")) -> list[dict]:
+    """현대차증권 국내 기업산업분석 — categoryMenu 1 = 기업 리포트 · 2 = 기업 노트 · 7 = 산업 리포트 · 8 = 산업 노트."""
     out = []
-    for menu in ("1", "2"):
+    for menu in menus:
         page = 1
         while True:
             body = json.dumps({"category": "기업산업분석", "categoryMenu": menu, "query": "", "pageNum": page, "pageSize": 30},
@@ -265,18 +271,60 @@ def list_hmsec_kr(since: dt.date) -> list[dict]:
     return out
 
 
+def list_ibk_ind(since: dt.date) -> list[dict]:
+    """IBK투자증권 기업분석 게시판 — 올라오는 글은 업종 · 이슈 리포트(제목 머리 「[업종]」). 아침 묶음(Morning Brief)은 받지 않는다. 한 쪽 10건, 기간을 벗어날 때까지 쪽을 넘긴다."""
+    base = "https://www.ibks.com/investment/research/enterpriseAnalysis"
+    items, page, seen = [], 1, set()
+    while True:
+        r = _get("GET", f"{base}_list.do") if page == 1 else _get("POST", f"{base}_list.do?popup=null", data={"current_page": page})
+        h = r.content.decode("euc-kr", "replace")
+        got, old = 0, False
+        for row in re.findall(r"<tr[^>]*>(.*?)</tr>", h, re.S):
+            m_seq = re.search(r"enterpriseAnalysisView\('(\d+)'\)", row)
+            m_day = re.search(r'td_type_day">\s*(\d{4}-\d{2}-\d{2})', row)
+            if not (m_seq and m_day) or m_seq.group(1) in seen:
+                continue
+            seen.add(m_seq.group(1))
+            got += 1
+            day = dt.date.fromisoformat(m_day.group(1))
+            if day < since:
+                old = True
+                continue
+            m_t = re.search(r"enterpriseAnalysisView\('\d+'\);\">(.*?)</a>", row, re.S)
+            m_w = re.search(r'td_type_wrt">(.*?)</td>', row, re.S)
+            title = _text(m_t.group(1)) if m_t else ""
+            if "Morning Brief" in title:   # 그날 낸 리포트를 다시 모은 아침 묶음 — 같은 논리가 두 번 담긴다
+                continue
+            m_sec = re.match(r"\[([^\]]{1,20})\]", title)
+            items.append({"id": f"EA{m_seq.group(1)}", "date": day.isoformat(), "title": title,
+                          "analyst": _text(m_w.group(1)) if m_w else "",
+                          "page_url": f"{base}_view.do?seq={m_seq.group(1)}",
+                          "extra": {"sector": m_sec.group(1) if m_sec else ""}})
+        if old or got == 0 or page >= 20:   # 새 글이 하나도 없으면(같은 쪽 반복) 멈춤
+            break
+        page += 1
+    for it in items:
+        v = _get("GET", it["page_url"]).content.decode("euc-kr", "replace")
+        m = re.search(r"download\.jsp\?filepath=([^&\"]+)&(?:amp;)?filename=([^\"&]+\.pdf)", v)
+        it["pdf_url"] = f"https://www.ibks.com{m.group(1)}/{m.group(2)}" if m else ""
+    return items
+
+
 LISTERS = {"mirae": list_mirae, "kiwoom": list_kiwoom, "ibk": list_ibk, "hmsec": list_hmsec,
-           "kiwoom_kr": list_kiwoom_kr, "hmsec_kr": list_hmsec_kr}
+           "kiwoom_kr": list_kiwoom_kr, "hmsec_kr": list_hmsec_kr,
+           "kiwoom_ind": lambda since: list_kiwoom_kr(since, "CI", "VAnalIndustryView"),
+           "hmsec_ind": lambda since: list_hmsec_kr(since, ("7", "8")),
+           "ibk_ind": list_ibk_ind}
 
 
 # ---------------------------------------------------------------- 분석 · 기록
 #
 # index.json            받은 리포트 목록(한 줄 = 한 리포트, 키 "{곳}:{번호}"). status = 끝 · 대기(AI 못 돌림 → 다음 실행에 다시) · 받기 실패
-# reports/{YYYY-MM}.jsonl  리포트 표 ① — 한 줄 = 한 리포트(숫자 칸 · 원문 주소 · sha256). 덧붙이기만
+# reports/{YYYY-MM}.jsonl  리포트 표 ① — 한 줄 = 한 리포트(숫자 칸 · 원문 주소 · sha256). 덧붙이기만. board = 기업 · 산업(ver 1 줄은 칸 없음 = 기업)
 # claims/{YYYY-MM}.jsonl   논리 표 ② — 한 줄 = 주장 하나(우리 말 요지 · 근거 숫자 · 확인 지표). 덧붙이기만
 # 달 = 리포트 날짜의 달. PDF 는 메모리에서만 읽고 버린다(저장 X). 리포트 문장 · 브로커 요약 글은 남기지 않는다.
 
-VER = "1"   # 뽑는 틀 버전 — 칸 · 정의를 바꾸면 올리고 비공개 정의-변경-이력에 한 줄
+VER = "2"   # 뽑는 틀 버전(2 = board 칸 · 산업 리포트 게시판 더함) — 칸 · 정의를 바꾸면 올리고 비공개 정의-변경-이력에 한 줄
 
 
 def load_index(store: str) -> dict:
@@ -384,6 +432,10 @@ def main() -> int:
             facts = extract(PARSER.get(rec["broker"], rec["broker"]), data)
         except Exception as e:  # noqa: BLE001
             facts = {"text_ok": False, "missing": ["text"], "error": f"{type(e).__name__}: {str(e)[:120]}"}
+        industry = rec["broker"] in INDUSTRY
+        if industry and facts.get("text_ok"):
+            # 산업 리포트 — 종목 하나의 의견 · 목표가가 아니다. 본문에 나온 아무 종목이 잡히지 않게 숫자 칸을 비운다
+            facts = {"text_ok": True, "ai": bool(facts.get("ai")), "stock_name": None, "stock_code": None, "missing": []}
 
         claims = None
         if facts.get("text_ok"):
@@ -406,7 +458,8 @@ def main() -> int:
 
         month = rec["date"][:7]
         base = {"key": key, "broker": rec["broker_name"], "market": rec["market"] if "market" in rec else MARKET.get(rec["broker"], "us"),
-                "date": rec["date"], "ai": bool(facts.get("ai") or rec.get("ai")), "stock_code": facts.get("stock_code"), "stock_name": facts.get("stock_name")}
+                "date": rec["date"], "ai": bool(facts.get("ai") or rec.get("ai")), "stock_code": facts.get("stock_code"), "stock_name": facts.get("stock_name"),
+                "board": "산업" if industry else "기업", **({"sector": rec["sector"]} if industry and rec.get("sector") else {})}
         row = {**base, "title": rec.get("title", ""), "analyst": rec.get("analyst", ""), "sector": rec.get("sector", ""),
                "kind": (claims or {}).get("kind", ""), "facts": facts,
                "claims_n": len((claims or {}).get("claims") or []),

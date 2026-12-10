@@ -4,7 +4,7 @@
 # 한 건마다 PDF 를 메모리로 받아 숫자(파이썬) · 논리(AI 사슬 broker = Gemini 3.1 lite → 3.5 lite → Nemotron)를 뽑고 PDF 는 버린다.
 # 쓰기: 비공개 상태 저장소 alphascope-state 의 broker-reports 브랜치만 — index.json(받은 목록 · 상태) · reports/{YYYY-MM}.jsonl · claims/{YYYY-MM}.jsonl(덧붙이기만)
 #       뽑은 정보는 공개 저장소 · gh-pages · 실행 artifact · 로그에 올리지 않는다(로그 = 건수 · 제목만).
-# AI = 실행마다 최대 --ai-max(40)회, 평소 하루 약 8 ~ 15회. Blogger 0 · gh-pages 0. 크기 = 한 달 약 2MB(추정).
+# AI = 실행마다 최대 --ai-max(40)회, 평소 하루 약 12 ~ 20회(종목 + 산업 리포트). Blogger 0 · gh-pages 0. 크기 = 한 달 약 2MB(추정).
 name: 증권사 리포트 받기
 
 on:
