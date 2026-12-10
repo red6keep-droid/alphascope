@@ -82,7 +82,13 @@ jobs:
           git add --sparse -A
           if git diff --cached --quiet; then echo "바뀐 것 없음"; else
             n=$(git diff --cached -U0 -- reports | grep -c '^+{' || true)
-            git commit -q -m "broker reports $(date -u +%FT%H:%MZ) +${n} [skip ci]" && git push -q origin HEAD:broker-reports
+            git commit -q -m "broker reports $(date -u +%FT%H:%MZ) +${n} [skip ci]"
+            # GitHub 쪽 일시 오류(500)로 올리기가 실패하면 그 실행의 분석이 통째로 사라진다 — 세 번까지 다시
+            for i in 1 2 3; do
+              git push -q origin HEAD:broker-reports && break
+              [ "$i" = 3 ] && exit 1
+              echo "올리기 실패 — ${i}번째, 30초 뒤 다시"; sleep 30
+            done
             echo "올림: 리포트 ${n}줄"
           fi
 
