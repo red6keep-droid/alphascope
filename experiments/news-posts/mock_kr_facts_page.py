@@ -157,9 +157,9 @@ def event_item(e, day, px, kospi, urls):
     return dk.news_pop_wrap(item, pid) + body
 
 
-KINDS = (("해킹 · 개인정보 유출", ("해킹", "사이버 공격", "개인정보 유출", "정보 유출", "랜섬웨어")),
-         ("수주 · 공급 계약", ("수주", "공급 계약", "공급계약", "건조 계약")),
-         ("품목 허가", ("품목허가", "품목 허가")))   # topic 값이 오면 이 표를 지운다
+KINDS = (("해킹", ("해킹", "사이버 공격", "개인정보 유출", "정보 유출", "랜섬웨어")),
+         ("수주", ("수주", "공급 계약", "공급계약", "건조 계약")),
+         ("허가", ("품목허가", "품목 허가")))   # topic 값이 오면 이 표를 지운다 · 묶음 이름 = 괄호에 들어가는 짧은 말 (사용자 12-10)
 
 
 def kind_of(e, words):
@@ -183,6 +183,10 @@ def group_rep(hit):
     return sorted(hit, key=lambda e: (e.get("at") or "", -cap(e)))[0]
 
 
+ISSUE_BG, ISSUE_BD = dk.CARD_DIR["uncertain"]   # 기사 글 보라 테마(news_render th["card"] #F5F3FF · 강조 카드 보라 테두리 #E8E4FE) (사용자 12-10)
+ISSUE_INK = "#5012BB"   # 기사 글 보라 글씨(story_render.INK) — 카드 이름 `중요 이슈`
+
+
 def issue_card(evs, groups):
     """`중요 이슈` 강조 카드 — 글머리표 줄: 가장 많이 보도된 사건 `- 보도 n곳` · 같은 종류 묶음마다 대표 사건 제목 (묶음 이름) `- n건`.
     작은 글자 = 회색 14. 줄을 누르면 그 사건 팝업(아래 목록과 같은 팝업). 코드로 만든 줄(AI 0)."""
@@ -193,12 +197,12 @@ def issue_card(evs, groups):
         rows.append((e, dk.esc(NR.FN.plain(e["event"])) + small(f'보도 {e.get("sourceCount")}곳')))
     for name, hit, _ in groups:
         e = group_rep(hit)
-        rows.append((e, dk.esc(NR.FN.plain(e["event"])) + f' ({dk.esc(name)})' + small(f"{len(hit)}건")))
+        rows.append((e, dk.esc(NR.FN.plain(e["event"])) + f' <span style="font-size:{int(dk.SMALL[:-2]) - 2}px;">({dk.esc(name)})</span>' + small(f"{len(hit)}건")))
     if not rows:
         return ""
     lis = "".join(dk.dot_li(dk.news_pop_wrap(h, dk.news_pop_id("krf", e["event"])), size=3, lh=dk.LH_EMPH) for e, h in rows)
-    return (f'<div style="background:{dk.EMPH_BG};border:1px solid {dk.EMPH_BD};border-radius:10px;padding:{dk.EMPH_PAD - dk.VP_EMPH}px 14px;margin:0 0 8px;line-height:{dk.LH_EMPH};">'
-            f'<span style="display:block;font-size:16px;line-height:24px;font-weight:700;color:#111;margin:0 0 6px;">중요 이슈</span>'
+    return (f'<div style="background:{ISSUE_BG};border:1px solid {ISSUE_BD};border-radius:10px;padding:{dk.EMPH_PAD - dk.VP_EMPH}px 14px;margin:0 0 8px;line-height:{dk.LH_EMPH};">'
+            f'<span style="display:block;font-size:16px;line-height:24px;font-weight:700;color:{ISSUE_INK};margin:0 0 6px;">중요 이슈</span>'
             f"<ul style='margin:0 0 -9px;padding:0;list-style:none;font-size:{dk.SMALL};color:#111;'>{lis}</ul></div>")
 
 
@@ -239,7 +243,8 @@ def main():
     title = "오늘의 Newfact"   # 화면 머리 줄 이름 (사용자 12-10) — 날짜는 공유 버튼 앞 작은 글자(data-head-date)
     css = ('body:has([data-krfacts]) .pr-sticky{border-bottom:0;}'
            'body:has([data-krfacts]) .news-pop .rt-pop-head{padding:30px 80px 9px 30px;}body:has([data-krfacts]) .news-pop .rt-pop-head::after{left:30px;}'
-           'body:has([data-krfacts]) .news-pop .rt-pop-title{word-break:keep-all !important;}'   # 제목 왼쪽 +10 · 제목 줄바꿈 = 낱말 단위(테마 전체 규칙 body * 글자 단위의 예외, 사용자 12-10)
+           'body:has([data-krfacts]) .news-pop .rt-pop-title{word-break:keep-all !important;font-size:21px;line-height:27px;}'
+           'body:has([data-krfacts]) .news-pop .rt-pop-body{padding-right:30px;}'   # 제목 한 단계 크게(19 → 21) · 오른쪽 내용 여백 = 왼쪽(30)과 같게, 닫기 버튼 자리는 그대로 (사용자 12-10)   # 제목 왼쪽 +10 · 제목 줄바꿈 = 낱말 단위(테마 전체 규칙 body * 글자 단위의 예외, 사용자 12-10)
            'body:has([data-krfacts]) .news-pop .rt-pop-body{padding-top:0;}'
            'body:has([data-krfacts]) .news-pop .rt-pop-head::after{display:none;}')
     no_title_rule = f'<style>{css}</style>'   # 페이지 제목 줄 아래 구분선 없음 (사용자 12-09) · 사건 팝업 = 제목 위 +10 · 제목 아래 구분선 없음 · 제목 ~ 닫기 사이 +20(오른쪽 60 → 80) · 제목 ~ 첫 사실 줄 −15(제목 아래 12 → 9 · 본문 위 12 → 0) (사용자 12-10)
