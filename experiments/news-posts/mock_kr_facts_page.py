@@ -137,13 +137,15 @@ ONE_LINE = "display:block;white-space:nowrap;overflow:hidden;text-overflow:ellip
 
 
 
-def event_item(e, day, px, kospi, urls):
+def event_item(e, day, px, kospi, urls, post=None):
     """목록 한 줄 = 제목(길어도 그대로) + 첫 사실 줄 한 줄(넘치면 …). 줄 전체를 누르면 팝업에 사실 줄 전부 · 관련 종목 · 기사 연결 · 메타."""
     facts = lines_of(e)
     title = NR.FN.plain(e["event"])
     first = NR.fact_parts(facts[0])[0]
+    if post:   # 같은 사건으로 쓴 그날 Newfact 글이 있으면 줄 = 글 제목 · 글 요약(홈 `오늘의 Newfact` 와 같은 규칙: 같은 사건은 글 줄만), 누르면 사건 팝업
+        title, first = post["title"], NR._first_sentence(post.get("summary"))
     row = f'<span style="{SUM}{ONE_LINE}margin:1px 0 0;min-width:0;">{dk.esc(first)}</span>'   # 글머리표 없음 · 제목과 보이는 사이 16 → 13(20% 좁게, 위 여백 4 → 1) (사용자 12-09)
-    item = dk.news_item(dk.esc(title), None, "", [row], "", [])
+    item = dk.news_item(nf_title(title) if post else dk.esc(title), None, "", [row], "", [])
     pid = dk.news_pop_id("krf", e["event"])
     body = dk.news_pop_body(pid, title, [(NR.fact_parts(f)[0], " · ".join(x for x in (NR.fact_parts(f)[1], past_day(f.get("when"), day)) if x)) for f in facts])
     extra = stock_line(e, px, kospi)
@@ -156,6 +158,48 @@ def event_item(e, day, px, kospi, urls):
     body = body.replace(f"padding-left:{dk.POP_LI_PAD}px;", f"padding-left:{dk.POP_LI_PAD + 5}px;")   # 글머리표 왼쪽 +5 (사용자 12-10)
     body = body[:-len("</div>")] + extra + "</div>"   # 팝업 사실 줄 = 글머리표 있음 · 관련 종목 위 +20 · 관련 종목 · 구분선 · 맨 아래 줄 왼쪽 +10 (사용자 12-10)
     return dk.news_pop_wrap(item, pid) + body
+
+
+def nf_title(title):
+    """Newfact 글 줄 제목 = 앞에 Newfact 네모 배지(홈 `오늘의 Newfact` 글 줄과 같은 news_render.nf_badge)."""
+    return f'<span style="display:flex;align-items:flex-start;">{NR.nf_badge()}<span style="min-width:0;">{dk.esc(title)}</span></span>'
+
+
+def kst(at):
+    """시각 글자 → 한국 시각 datetime. 끝에 시간대가 없으면 UTC(kr-news.json at)."""
+    import datetime
+    t = datetime.datetime.fromisoformat(str(at).replace("Z", "+00:00"))
+    if t.tzinfo is None:
+        t = t.replace(tzinfo=datetime.timezone.utc)
+    return t.astimezone(datetime.timezone(datetime.timedelta(hours=9)))
+
+
+def media_of(day):
+    """그날(한국 날짜) 한국 증시 방송 이슈 — gh-pages kr-news.json(홈 `오늘의 Newfact` 재료 ①)."""
+    return [i for i in (_git("origin/gh-pages:kr-news.json") or {}).get("items") or [] if i.get("title") and kst(i["at"]).date().isoformat() == day]
+
+
+def posts_of(day):
+    """그날(한국 날짜) 공개된 Newfact 글 — gh-pages news-posts.json recent(홈 재료 ③)."""
+    return [p for p in (_git("origin/gh-pages:news-posts.json") or {}).get("recent") or [] if p.get("title") and kst(p["published"]).date().isoformat() == day]
+
+
+def media_item(it):
+    """방송 줄 = 제목 + 첫 줄 한 줄, 누르면 팝업(줄 전부 · 맨 아래 `방송`). 방송 이름 · 영상 링크는 싣지 않는다(11-26 한국 화면 결정 · 헌법 제13조 ③)."""
+    lines = [l for l in it.get("lines") or [] if l]
+    row = f'<span style="{SUM}{ONE_LINE}margin:1px 0 0;min-width:0;">{dk.esc(lines[0])}</span>' if lines else ""
+    item = dk.news_item(dk.esc(it["title"]), None, "", [row] if row else [], "", [])
+    pid = dk.news_pop_id("krm", it["title"] + it["at"])
+    body = dk.news_pop_body(pid, it["title"], lines)
+    body = body.replace(f"padding-left:{dk.POP_LI_PAD}px;", f"padding-left:{dk.POP_LI_PAD + 5}px;")
+    body = body[:-len("</div>")] + f'<span style="display:block;margin:34px 0 0 10px;padding:12px 0 0;border-top:1px solid #E2E8F0;{META}">방송</span></div>'
+    return dk.news_pop_wrap(item, pid) + body
+
+
+def post_item(p):
+    """사건과 안 맞는 Newfact 글 줄 = 배지 + 제목 + 요약 첫 줄, 누르면 글로 바로(홈과 같음)."""
+    row = f'<span style="{SUM}{ONE_LINE}margin:1px 0 0;min-width:0;">{dk.esc(p.get("summary") or "")}</span>'
+    return f'<a href="{dk.esc(p["url"])}" style="display:block;color:inherit;text-decoration:none;">' + dk.news_item(nf_title(p["title"]), None, "", [row], "", []) + "</a>"
 
 
 KINDS = (("해킹", ("해킹", "사이버 공격", "개인정보 유출", "정보 유출", "랜섬웨어")),
@@ -231,15 +275,29 @@ def rules(items, noun):
 def main():
     args = sys.argv[1:]
     past = args.pop(args.index("--past") + 1) if "--past" in args else None
-    args = [x for x in args if x != "--past"]
-    d = load(args[0] if args else None)
+    want = args.pop(args.index("--day") + 1) if "--day" in args else None
+    args = [x for x in args if x not in ("--past", "--day")]
+    d = load(os.path.join(past, f"{want}.json") if want and past else (args[0] if args else None))
     day = d["day"]
     y, m, dd = (int(x) for x in day.split("-"))
     import datetime
     evs = events(d)
     px, kospi = prices(day, {st["code"] for e in evs for st in e.get("stocks") or [] if st.get("code")})
     urls = post_urls()
-    items = [event_item(e, day, px, kospi, urls) for e in evs]
+    posts = posts_of(day)
+    by_slug = {p.get("slug"): p for p in posts}
+    rows = []   # (보도 · 방송 곳 수, 한국 시각, 줄 HTML) — 많은 순 → 같으면 최근 순. 방송 · 사건 없는 글 = 1곳
+    used = set()
+    for e in evs:
+        p = by_slug.get(e.get("post"))
+        if p:
+            used.add(p["slug"])
+        rows.append((e.get("sourceCount") or 0, kst(p["published"] if p else e.get("at") or day + "T00:00:00Z"), event_item(e, day, px, kospi, urls, p)))
+    media = media_of(day)
+    rows += [(1, kst(it["at"]), media_item(it)) for it in media]
+    rows += [(1, kst(p["published"]), post_item(p)) for p in posts if p["slug"] not in used]
+    rows.sort(key=lambda r: (-r[0], -r[1].timestamp()))
+    items = [r[2] for r in rows]
     groups = kind_groups(evs, prev_events(past, day))
     title = "오늘의 Newfact"   # 화면 머리 줄 이름 (사용자 12-10) — 날짜는 공유 버튼 앞 작은 글자(data-head-date)
     css = ('body:has([data-krfacts]) .pr-sticky{border-bottom:0;}'
@@ -252,7 +310,7 @@ def main():
     page = f'<span data-krfacts="1" data-head-title="{title}" data-head-date="{m}.{dd}" hidden></span>' + no_title_rule + issue_card(evs, groups) + rules(items, "사건")   # 사건 수 줄 · 그 아래 구분선 없음 (사용자 12-10) — data-krfacts 는 이 페이지 CSS 표지 · data-head-date = 테마가 공유 버튼 앞에 회색 날짜(.post-title-asof 14/20, Hot Issue · 증시 전망과 같은 자리 · 크기) (사용자 12-10)
     body = dk.WRAP_OPEN + page + dk.WRAP_CLOSE
     out = os.path.join(OUT, "mock_kr_facts_day.html")
-    print(dk.write_mock(body, out, title), "· 사건", len(items), "· 묶음", len(groups), "· 코스피", kospi)
+    print(dk.write_mock(body, out, title), "· 줄", len(items), "(사건", len(evs), "· 방송", len(media), "· 글", len(posts), f"중 사건과 맞음 {len(used)})", "· 묶음", len(groups), "· 코스피", kospi)
 
 
 if __name__ == "__main__":
