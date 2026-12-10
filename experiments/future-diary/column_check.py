@@ -11,6 +11,7 @@
   5. 내부 말 — A안 · B안 · 가설 번호(EH-) · 재료표 · 목업 · 초안
   6. 발행용 본문 — 그래프 자리(`[차트:`)가 남음 · 목업 그림(data URI)이 남음
   7. 유명 인물 직함 꼴 — famous_names.plain 이 바꿀 곳(`트럼프 미국 대통령` → `트럼프 대통령`, 수집기 글과 같은 꼴, 12-06)
+알리는 것(막지 않음): 소수점이 붙은 숫자 — 칼럼은 `130조원` · `42%` 처럼 소수점 없이 쓴다(이미 나간 편은 그대로 두므로 알림만).
 글자 수 기준은 없다.
 AI 0 · 수집 0.
 """
@@ -29,6 +30,7 @@ DRAFTS = os.path.join(DOC, "기획", "미래-일기")
 FIX_LOG = os.path.join(DOC, "운영", "문장-고침-기록.md")
 
 INTERNAL = re.compile(r"(?<![가-힣A-Za-z])(A안|B안|C안|EH-\d|재료표|목업|초안)")
+DECIMAL = re.compile(r"(?<![\d.])\d[\d,]*\.\d+")
 TERM = re.compile(r"(?<![가-힣])(오름|내림)(?![가-힣])")
 
 
@@ -78,6 +80,9 @@ def check_draft(md):
         errs.append(f"용어 — `{m.group(0)}` → 상승 · 하락")
     for m in INTERNAL.finditer(text):
         errs.append(f"내부 말 — `{m.group(0)}`")
+    dec = DECIMAL.findall(text)
+    if dec:
+        notes.append(f"소수점 숫자 {len(dec)}곳 — " + " · ".join(dec[:8]) + (" …" if len(dec) > 8 else ""))
     if not re.match(r"#\s+\S", text.lstrip()):
         errs.append("짜임 — 맨 위 제목 줄(`# …`)이 없다")
     lead = text.split("\n## ", 1)[0]
