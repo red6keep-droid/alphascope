@@ -3674,5 +3674,288 @@
   "model": "gemini-3.5-flash-lite",
   "at": "2026-12-09T21:46:58.202372+00:00",
   "n_src": 900
+ },
+ "cd059b920b0b": {
+  "lines": [
+   "바이낸스 해킹으로 60억 달러 이상 탈취"
+  ],
+  "tags": [
+   null
+  ],
+  "model": "gemini-3.5-flash-lite",
+  "at": "2026-12-10T12:46:33.820477+00:00",
+  "n_src": 900
+ },
+ "55c9ed906309": {
+  "lines": [
+   "유럽연합, AI의 해고 결정 금지 검토",
+   "유럽 집행위원회 양질의 일자리법 초안 12월 15일 발표 예정"
+  ],
+  "tags": [
+   {
+    "scope": "sector",
+    "tickers": [],
+    "sector": "XLK",
+    "issue": "REGULATION",
+    "dir": "negative",
+    "stage": "talk"
+   },
+   {
+    "scope": "sector",
+    "tickers": [],
+    "sector": "XLK",
+    "issue": "REGULATION",
+    "dir": "neutral",
+    "stage": "talk"
+   }
+  ],
+  "model": "gemini-3.5-flash-lite",
+  "at": "2026-12-10T12:46:33.820477+00:00",
+  "n_src": 900
+ },
+ "7fdb3f979201": {
+  "lines": [
+   "미국 11월 소매판매 0.2% 증가",
+   "11월 소매판매액 5628억 달러 기록",
+   "핵심 소매 지출 전월 대비 0.3% 증가",
+   "연휴 관련 지출 전년 대비 4.6% 증가"
+  ],
+  "tags": [
+   {
+    "scope": "market",
+    "tickers": [],
+    "sector": null,
+    "issue": "GROWTH_JOBS",
+    "dir": "positive",
+    "stage": "done"
+   },
+   {
+    "scope": "market",
+    "tickers": [],
+    "sector": null,
+    "issue": "GROWTH_JOBS",
+    "dir": "positive",
+    "stage": "done"
+   },
+   {
+    "scope": "market",
+    "tickers": [],
+    "sector": null,
+    "issue": "GROWTH_JOBS",
+    "dir": "positive",
+    "stage": "done"
+   },
+   {
+    "scope": "sector",
+    "tickers": [],
+    "sector": "XLY",
+    "issue": "GROWTH_JOBS",
+    "dir": "positive",
+    "stage": "done"
+   }
+  ],
+  "model": "gemini-3.5-flash-lite",
+  "at": "2026-12-10T12:46:33.820477+00:00",
+  "n_src": 900
+ },
+ "44fbdb26d3cd": {
+  "lines": [
+   "스위스 국립은행의 기준금리 0% 유지 발표",
+   "스위스의 11월 연간 인플레이션율 1.4% 기록"
+  ],
+  "tags": [
+   {
+    "scope": "market",
+    "tickers": [],
+    "sector": null,
+    "issue": "RATES_FED",
+    "dir": "positive",
+    "stage": "done"
+   },
+   {
+    "scope": "market",
+    "tickers": [],
+    "sector": null,
+    "issue": "INFLATION",
+    "dir": "negative",
+    "stage": "done"
+   }
+  ],
+  "model": "gemini-3.5-flash-lite",
+  "at": "2026-12-10T12:46:39.372809+00:00",
+  "n_src": 900
+ },
+ "3d644b1a36ac": {
+  "lines": [
+   "유비소프트 주가의 17% 급등 기록"
+  ],
+  "tags": [
+   {
+    "scope": "sector",
+    "tickers": [],
+    "sector": "XLC",
+    "issue": "MARKET_STRUCTURE",
+    "dir": "neutral",
+    "stage": "done",
+    "price": true
+   }
+  ],
+  "model": "gemini-3.5-flash-lite",
+  "at": "2026-12-10T12:46:39.372809+00:00",
+  "n_src": 900
+ },
+ "c116a397e92a": {
+  "lines": [
+   "엔비디아의 지연된 분기 실적 보고서 제출",
+   "엔비디아 주가의 시간외 거래 2% 이상 상승"
+  ],
+  "tags": [
+   {
+    "scope": "stock",
+    "tickers": [
+     "NVDA"
+    ],
+    "sector": "SMH",
+    "issue": "EARNINGS",
+    "dir": "positive",
+    "stage": "done"
+   },
+   {
+    "scope": "stock",
+    "tickers": [
+     "NVDA"
+    ],
+    "sector": "SMH",
+    "issue": "MARKET_STRUCTURE",
+    "dir": "neutral",
+    "stage": "done",
+    "price": true
+   }
+  ],
+  "model": "gemini-3.5-flash-lite",
+  "at": "2026-12-10T12:46:39.372809+00:00",
+  "n_src": 900
+ },
+ "b3f94ea5d848": {
+  "lines": [],
+  "tags": [],
+  "model": "gemini-3.5-flash-lite",
+  "at": "2026-12-10T12:46:40.279684+00:00",
+  "n_src": 900
+ },
+ "f02312616514": {
+  "lines": [],
+  "tags": [],
+  "model": "gemini-3.5-flash-lite",
+  "at": "2026-12-10T12:46:40.279684+00:00",
+  "n_src": 900
+ },
+ "c4cabd3c7c9e": {
+  "lines": [
+   "푸틴 러시아 대통령의 칼리닌그라드 방위 강화 공약",
+   "러시아의 우크라이나 동부 돈바스 지역 점령 전망"
+  ],
+  "tags": [
+   {
+    "scope": "market",
+    "tickers": [],
+    "sector": null,
+    "issue": "GEOPOLITICS",
+    "dir": "positive",
+    "stage": "talk"
+   },
+   {
+    "scope": "market",
+    "tickers": [],
+    "sector": null,
+    "issue": "GEOPOLITICS",
+    "dir": "negative",
+    "stage": "talk"
+   }
+  ],
+  "model": "gemini-3.5-flash-lite",
+  "at": "2026-12-10T12:46:40.279684+00:00",
+  "n_src": 900
+ },
+ "c12c652803f0": {
+  "lines": [
+   "마코 루비오 미국 국무장관의 볼로디미르 젤렌스키 우크라이나 대통령 비판 발언",
+   "우크라이나의 대미 지원 의구심 제기에 대한 감사의 표현 촉구",
+   "미국의 우크라이나 지원 규모가 세계 최다라는 루비오 장관의 언급"
+  ],
+  "tags": [
+   {
+    "scope": "market",
+    "tickers": [],
+    "sector": null,
+    "issue": "GEOPOLITICS",
+    "dir": "negative",
+    "stage": "done"
+   },
+   {
+    "scope": "market",
+    "tickers": [],
+    "sector": null,
+    "issue": "GEOPOLITICS",
+    "dir": "neutral",
+    "stage": "done"
+   },
+   {
+    "scope": "market",
+    "tickers": [],
+    "sector": null,
+    "issue": "GEOPOLITICS",
+    "dir": "positive",
+    "stage": "done"
+   }
+  ],
+  "model": "gemini-3.5-flash-lite",
+  "at": "2026-12-10T12:46:41.946760+00:00",
+  "n_src": 900
+ },
+ "ae4acd9f520b": {
+  "lines": [
+   "인도 남부 텔랑가나주에서의 닙파 바이러스 확산으로 인한 사망자 5명 발생",
+   "닙파 바이러스 확산 방지를 위한 약 700명의 격리 조치",
+   "세계보건기구의 닙파 바이러스 치사율 40%에서 75% 추정치 발표",
+   "세계보건기구의 닙파 바이러스 치료제 및 백신 부재 확인"
+  ],
+  "tags": [
+   {
+    "scope": "sector",
+    "tickers": [],
+    "sector": "XLV",
+    "issue": "OTHER",
+    "dir": "negative",
+    "stage": "done"
+   },
+   {
+    "scope": "sector",
+    "tickers": [],
+    "sector": "XLV",
+    "issue": "OTHER",
+    "dir": "negative",
+    "stage": "done"
+   },
+   {
+    "scope": "sector",
+    "tickers": [],
+    "sector": "XLV",
+    "issue": "OTHER",
+    "dir": "negative",
+    "stage": "done"
+   },
+   {
+    "scope": "sector",
+    "tickers": [],
+    "sector": "XLV",
+    "issue": "OTHER",
+    "dir": "negative",
+    "stage": "done"
+   }
+  ],
+  "model": "gemini-3.5-flash-lite",
+  "at": "2026-12-10T12:46:41.946760+00:00",
+  "n_src": 900
  }
 }
