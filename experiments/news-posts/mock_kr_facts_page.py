@@ -39,12 +39,14 @@ def load(path=None):
 
 
 SYMS = {}   # 종목 코드 → 야후 꼴 기호(005930.KS) — 로고 찾기용, prices() 가 채운다
+CAPS = {}   # 종목 코드 → 시가총액 — `중요 이슈` 묶음 대표 고르기용, prices() 가 채운다
 
 
 def prices(day, codes):
     """그날 종가 등락 {코드: (등락 %, 종목 페이지 주소)} · 코스피 등락. 기준일이 그날과 다른 값은 쓰지 않는다."""
     out, kospi = {}, None
     SYMS.clear()
+    CAPS.clear()
     kr = _git("origin/gh-pages:kr.json") or {}
     for i in kr.get("indices") or []:
         if i.get("name") == "코스피" and i.get("day") == day:
@@ -53,6 +55,7 @@ def prices(day, codes):
         c, p = st["s"].split(".")[0], st.get("p") or {}
         out[c] = (p.get("chg") if p.get("d") == day else None, st.get("u"))
         SYMS[c] = st["s"]
+        CAPS[c] = st.get("cap") or 0
     for c in codes:
         if (out.get(c) or (None,))[0] is None:
             q = _git(f"origin/quick-kr:kr/{c}.json") or {}
@@ -125,7 +128,7 @@ def stock_line(e, px, kospi):
         parts.append(f'<span style="display:inline-flex;align-items:center;white-space:nowrap;">{logo}{nm}{tail_}</span>')
     if not parts:
         return ""
-    return (f'<span data-no-tri="1" style="display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;margin:14px 0 0;font-size:15px;line-height:24px;color:#333;">'
+    return (f'<span data-no-tri="1" style="display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;margin:34px 0 0 10px;font-size:15px;line-height:24px;color:#333;">'
             f'<span style="color:{dk.SUB};">관련 종목 :</span>' + "".join(parts) + "</span>")   # `관련 종목 :` · 로고 · 이름 = 세로 가운데 맞춤 (사용자 12-10)
 
 
@@ -147,9 +150,10 @@ def event_item(e, day, px, kospi, urls):
     url = urls.get(e.get("post") or "")
     meta = " · ".join(x for x in ((e.get("sector") or "").strip(), f'보도 {e.get("sourceCount")}곳') if x)
     link = (f'<a href="{dk.esc(url)}" style="flex:none;font-size:{dk.TINY};line-height:{dk.LH_TINY};color:#111;font-weight:700;text-decoration:none;">Newfact 기사 보기 ›</a>' if url else "")
-    extra += (f'<span style="display:flex;justify-content:space-between;align-items:center;gap:12px;margin:14px 0 0;padding:12px 0 0;border-top:1px solid #E2E8F0;">'
+    extra += (f'<span style="display:flex;justify-content:space-between;align-items:center;gap:12px;margin:14px 0 0 10px;padding:12px 0 0;border-top:1px solid #E2E8F0;">'
               f'<span style="{META}min-width:0;">{dk.esc(meta)}</span>{link}</span>')   # 관련 종목 아래 가로 구분선 → 한 줄: 왼쪽 분야 · 보도 n곳, 오른쪽 기사 보기 (사용자 12-10)
-    body = body[:-len("</div>")] + extra + "</div>"   # 팝업 사실 줄 = 글머리표 있음 (사용자 12-10)
+    body = body.replace(f"padding-left:{dk.POP_LI_PAD}px;", f"padding-left:{dk.POP_LI_PAD + 5}px;")   # 글머리표 왼쪽 +5 (사용자 12-10)
+    body = body[:-len("</div>")] + extra + "</div>"   # 팝업 사실 줄 = 글머리표 있음 · 관련 종목 위 +20 · 관련 종목 · 구분선 · 맨 아래 줄 왼쪽 +10 (사용자 12-10)
     return dk.news_pop_wrap(item, pid) + body
 
 
@@ -173,15 +177,29 @@ def kind_groups(evs, prev):
     return sorted(out, key=lambda g: -len(g[1]))
 
 
-def summary_lines(evs, groups):
-    """주요 내용 — 가장 많이 보도된 사건 · 같은 종류 사건 묶음(어제 건수와 견줌) 두 줄(코드로 만든 문장, AI 0)."""
-    out = []
+def group_rep(hit):
+    """묶음 대표 사건 = 시간순(먼저 나온 것) → 같으면 관련 종목 시가총액 큰 순 (사용자 12-10)."""
+    cap = lambda e: max([CAPS.get(st.get("code"), 0) for st in e.get("stocks") or []] or [0])
+    return sorted(hit, key=lambda e: (e.get("at") or "", -cap(e)))[0]
+
+
+def issue_card(evs, groups):
+    """`중요 이슈` 강조 카드 — 글머리표 줄: 가장 많이 보도된 사건 `- 보도 n곳` · 같은 종류 묶음마다 대표 사건 제목 (묶음 이름) `- n건`.
+    작은 글자 = 회색 14. 줄을 누르면 그 사건 팝업(아래 목록과 같은 팝업). 코드로 만든 줄(AI 0)."""
+    small = lambda t: f' <span style="color:{dk.SUB};font-size:{dk.TINY};white-space:nowrap;">- {dk.esc(t)}</span>'
+    rows = []
     if evs:
-        out.append(f'가장 많이 보도된 사건은 {evs[0]["event"]}(보도 {evs[0].get("sourceCount")}곳)입니다.')
-    if groups:
-        parts = [f"{name} {len(hit)}건" + (f"(어제 {was}건)" if was is not None else "") for name, hit, was in groups]
-        out.append("같은 종류 사건이 여럿인 것은 " + ", ".join(parts) + "입니다.")
-    return out
+        e = evs[0]
+        rows.append((e, dk.esc(NR.FN.plain(e["event"])) + small(f'보도 {e.get("sourceCount")}곳')))
+    for name, hit, _ in groups:
+        e = group_rep(hit)
+        rows.append((e, dk.esc(NR.FN.plain(e["event"])) + f' ({dk.esc(name)})' + small(f"{len(hit)}건")))
+    if not rows:
+        return ""
+    lis = "".join(dk.dot_li(dk.news_pop_wrap(h, dk.news_pop_id("krf", e["event"])), size=3, lh=dk.LH_EMPH) for e, h in rows)
+    return (f'<div style="background:{dk.EMPH_BG};border:1px solid {dk.EMPH_BD};border-radius:10px;padding:{dk.EMPH_PAD - dk.VP_EMPH}px 14px;margin:0 0 8px;line-height:{dk.LH_EMPH};">'
+            f'<span style="display:block;font-size:16px;line-height:24px;font-weight:700;color:#111;margin:0 0 6px;">중요 이슈</span>'
+            f"<ul style='margin:0 0 -9px;padding:0;list-style:none;font-size:{dk.SMALL};color:#111;'>{lis}</ul></div>")
 
 
 def prev_events(past, day):
@@ -220,10 +238,12 @@ def main():
     groups = kind_groups(evs, prev_events(past, day))
     title = "오늘의 Newfact"   # 화면 머리 줄 이름 (사용자 12-10) — 날짜는 공유 버튼 앞 작은 글자(data-head-date)
     css = ('body:has([data-krfacts]) .pr-sticky{border-bottom:0;}'
-           'body:has([data-krfacts]) .news-pop .rt-pop-head{padding:30px 80px 9px 20px;}body:has([data-krfacts]) .news-pop .rt-pop-body{padding-top:0;}'
+           'body:has([data-krfacts]) .news-pop .rt-pop-head{padding:30px 80px 9px 30px;}body:has([data-krfacts]) .news-pop .rt-pop-head::after{left:30px;}'
+           'body:has([data-krfacts]) .news-pop .rt-pop-title{word-break:keep-all !important;}'   # 제목 왼쪽 +10 · 제목 줄바꿈 = 낱말 단위(테마 전체 규칙 body * 글자 단위의 예외, 사용자 12-10)
+           'body:has([data-krfacts]) .news-pop .rt-pop-body{padding-top:0;}'
            'body:has([data-krfacts]) .news-pop .rt-pop-head::after{display:none;}')
     no_title_rule = f'<style>{css}</style>'   # 페이지 제목 줄 아래 구분선 없음 (사용자 12-09) · 사건 팝업 = 제목 위 +10 · 제목 아래 구분선 없음 · 제목 ~ 닫기 사이 +20(오른쪽 60 → 80) · 제목 ~ 첫 사실 줄 −15(제목 아래 12 → 9 · 본문 위 12 → 0) (사용자 12-10)
-    page = f'<span data-krfacts="1" data-head-title="{title}" data-head-date="{m}.{dd}" hidden></span>' + no_title_rule + dk.emph_list(summary_lines(evs, groups)) + rules(items, "사건")   # 사건 수 줄 · 그 아래 구분선 없음 (사용자 12-10) — data-krfacts 는 이 페이지 CSS 표지 · data-head-date = 테마가 공유 버튼 앞에 회색 날짜(.post-title-asof 14/20, Hot Issue · 증시 전망과 같은 자리 · 크기) (사용자 12-10)
+    page = f'<span data-krfacts="1" data-head-title="{title}" data-head-date="{m}.{dd}" hidden></span>' + no_title_rule + issue_card(evs, groups) + rules(items, "사건")   # 사건 수 줄 · 그 아래 구분선 없음 (사용자 12-10) — data-krfacts 는 이 페이지 CSS 표지 · data-head-date = 테마가 공유 버튼 앞에 회색 날짜(.post-title-asof 14/20, Hot Issue · 증시 전망과 같은 자리 · 크기) (사용자 12-10)
     body = dk.WRAP_OPEN + page + dk.WRAP_CLOSE
     out = os.path.join(OUT, "mock_kr_facts_day.html")
     print(dk.write_mock(body, out, title), "· 사건", len(items), "· 묶음", len(groups), "· 코스피", kospi)
