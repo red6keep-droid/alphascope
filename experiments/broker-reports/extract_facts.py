@@ -179,8 +179,9 @@ PARSERS = {"kiwoom": parse_kiwoom, "hmsec": parse_hmsec, "kiwoom_ai": parse_kiwo
 AI_MARK = re.compile(r"당사\s*AI\s*서비스를\s*사용하여\s*생성")
 
 
-def extract(broker: str, pdf: bytes | str) -> dict:
-    t = page_text(pdf)
+def extract(broker: str, pdf: bytes | str | None, text: str | None = None) -> dict:
+    """text = PDF 에서 글자가 안 나와 다른 길(pdf_read)로 읽은 글자 — 주면 PDF 대신 이것에서 뽑는다."""
+    t = text if text is not None else page_text(pdf)
     if len(re.sub(r"\s", "", t)) < 200:
         return {"text_ok": False, "missing": ["text"]}
     ai = bool(AI_MARK.search(t))

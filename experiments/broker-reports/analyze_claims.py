@@ -127,8 +127,8 @@ def _check_numbers(c: dict, src_digits: str) -> int:
     return gone
 
 
-def analyze(pdf, pool, steps=None, facts: dict | None = None) -> dict:
-    text = page_text(pdf)
+def analyze(pdf, pool, steps=None, facts: dict | None = None, text: str | None = None) -> dict:
+    text = text if text is not None else page_text(pdf)   # text = pdf_read 로 읽은 글자(글자 없는 PDF)
     src = text[:MAX_CHARS]
     v = pool.generate_json(PROMPT.format(tags=" · ".join(TAGS), text=src), validate=validate, steps=steps)
     model, rewrite_model = pool.last_model, None   # 논리를 뽑은 모델 — 고쳐 쓰기 호출이 last_model 을 바꾸기 전에 잡는다

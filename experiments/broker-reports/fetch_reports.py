@@ -3,18 +3,19 @@
     python experiments/broker-reports/fetch_reports.py --store DIR [--days 14] [--only kiwoom_kr,hmsec_kr] [--ai-max 40] [--dry]
 
 받는 곳 (로그인 없이 · robots 에 걸리지 않는 곳만, 비공개 시장-전망-리포트-기획.md 0절 표)
-  미국 종목  mirae     미래에셋증권  기업분석 게시판(categoryId=1800)을 제목 "US" 로 검색 (PDF 에 글자가 없어 숫자 · 논리 못 뽑음 — 목록 칸만)
+  미국 종목  mirae     미래에셋증권  기업분석 게시판(categoryId=1800)을 제목 "US" 로 검색 (PDF 글자가 도형 — pdf_read 로 Gemini 에 쪽째 넘겨 읽는다)
              kiwoom    키움증권      AI 보고서 게시판 (제목이 「[AI …」 면 ai=true — 증권사 의견이 아니라 컨센서스)
              ibk       IBK투자증권   해외기업분석 (숫자 틀 없음 — 공통 칸 · 논리만)
              hmsec     현대차증권    해외주식 리포트 (숫자 틀 없음 — 공통 칸 · 논리만)
-  한국 종목  kiwoom_kr 키움증권      기업분석(CR)
+  한국 종목  mirae_kr  미래에셋증권  같은 게시판에서 제목에 한국 종목 코드가 있는 글 (읽는 길은 mirae 와 같음)
+             kiwoom_kr 키움증권      기업분석(CR)
              hmsec_kr  현대차증권    기업 리포트 · 기업 노트
   한국 산업  kiwoom_ind 키움증권     산업분석(CI)
              hmsec_ind  현대차증권   산업 리포트 · 산업 노트
              ibk_ind    IBK투자증권  기업분석 게시판(이름과 달리 업종 · 이슈 리포트)
              산업 리포트는 종목 · 의견 · 목표가 칸이 없다 — 기록에 board="산업", 숫자 칸은 비우고 논리만 담는다.
 
-한 건마다: PDF 를 메모리로 받기 → extract_facts(숫자, AI 0) → analyze_claims(논리, AI 사슬 "broker" = 3.1 lite → 3.5 lite → Nemotron)
+한 건마다: PDF 를 메모리로 받기 → (글자 없는 PDF 면 pdf_read 로 첫 두 쪽 읽기, AI 1회) → extract_facts(숫자, AI 0) → analyze_claims(논리, AI 사슬 "broker" = 3.1 lite → 3.5 lite → Nemotron)
 → 원문 겹침 · 없는 숫자 거르기 → reports/ · claims/ 월별 jsonl 에 덧붙임 → PDF 버림.
 AI 는 실행마다 --ai-max 건까지, 넘거나 사슬이 막히면 `대기` 로 남겨 다음 실행이 이어 한다(버리지 않음).
 로그에는 건수 · 제목만 찍는다(실행 로그는 공개 — 뽑은 논리 글은 찍지 않음). 요청 사이 2초 쉼.
@@ -43,13 +44,16 @@ UA = {
 }
 PAUSE = 2.0
 BROKERS = {"mirae": "미래에셋증권", "kiwoom": "키움증권", "ibk": "IBK투자증권", "hmsec": "현대차증권",
-           "kiwoom_kr": "키움증권", "hmsec_kr": "현대차증권",
+           "mirae_kr": "미래에셋증권", "kiwoom_kr": "키움증권", "hmsec_kr": "현대차증권",
            "kiwoom_ind": "키움증권", "hmsec_ind": "현대차증권", "ibk_ind": "IBK투자증권"}
 INDUSTRY = {"kiwoom_ind", "hmsec_ind", "ibk_ind"}          # 산업 리포트 게시판 — 종목 칸 없이 논리만
-MARKET = {"kiwoom_kr": "kr", "hmsec_kr": "kr", **{b: "kr" for b in INDUSTRY}}   # 나머지는 미국 종목 리포트
+READ_PDF = {"mirae", "mirae_kr"}                           # PDF 글자가 도형(글꼴 0개) — pypdf 로 안 나오면 pdf_read 로 읽는다
+MARKET = {"mirae_kr": "kr", "kiwoom_kr": "kr", "hmsec_kr": "kr", **{b: "kr" for b in INDUSTRY}}   # 나머지는 미국 종목 리포트
 PARSER = {"kiwoom": "kiwoom", "kiwoom_kr": "kiwoom", "hmsec_kr": "hmsec"}   # extract_facts 숫자 틀. 없는 곳은 공통 칸만
 # 제목 속 미국 종목 표시: "(CRDO US/매수)" · "(SBUX.US)" · "[NVIDIA]" 는 못 잡음(빈 칸으로 둔다)
 TICKER_RE = re.compile(r"\b([A-Z][A-Z0-9.\-]{0,9})(?:\.| )US\b")
+# 미래에셋증권 제목: "LS (006260/매수)" · "크레도 테크놀로지 (CRDO US/매수)" → 이름 · 코드 · 의견
+MIRAE_TITLE = re.compile(r"^(.+?)\s*\(\s*([0-9][0-9A-Z]{5}|[A-Z][A-Z0-9.\-]{0,9} US)\s*/\s*([^)]+?)\s*\)")
 
 
 class _LegacyTLS(HTTPAdapter):
@@ -92,12 +96,27 @@ def _text(s: str) -> str:
 # ---------------------------------------------------------------- 증권사별 목록 → 항목 [{id, date, title, analyst, pdf_url, page_url, extra}]
 
 def list_mirae(since: dt.date) -> list[dict]:
+    return [x for x in _list_mirae(since, "US") if _tickers(x["title"])]   # "US" 검색은 본문 · 다른 말에도 걸린다 — 제목에 미국 종목 표시가 있는 것만
+
+
+def list_mirae_kr(since: dt.date) -> list[dict]:
+    out, seen = [], set()
+    for x in _list_mirae(since, ""):
+        m = MIRAE_TITLE.match(x["title"])
+        if not m or not m.group(2)[0].isdigit() or (x["date"], x["title"]) in seen:   # 같은 날 같은 제목으로 두 번 올라온 글은 하나만
+            continue
+        seen.add((x["date"], x["title"]))
+        out.append(x)
+    return out
+
+
+def _list_mirae(since: dt.date, search: str) -> list[dict]:
     out, page, seen = [], 1, set()
     today = dt.datetime.now(KST).date()
     while True:
         # 쪽 넘김은 사이트 쪽 링크와 같은 묶음(listType · startId · startPage · curPage · direction)이 있어야 먹는다 — curPage 만 주면 늘 첫 쪽
         r = _get("GET", "https://securities.miraeasset.com/bbs/board/message/list.do",
-                 params={"categoryId": "1800", "searchType": "2", "searchText": "US",
+                 params={"categoryId": "1800", "searchType": "2", "searchText": search,
                          "searchStartYear": since.year, "searchStartMonth": f"{since.month:02d}", "searchStartDay": f"{since.day:02d}",
                          "searchEndYear": today.year, "searchEndMonth": f"{today.month:02d}", "searchEndDay": f"{today.day:02d}",
                          "listType": "1", "startId": "zzzzz~", "startPage": "1", "curPage": page, "direction": "1"})
@@ -130,7 +149,7 @@ def list_mirae(since: dt.date) -> list[dict]:
         if got < 10 or len(seen) < page * 10 or page >= 50:
             break
         page += 1
-    return [x for x in out if _tickers(x["title"])]   # "US" 검색은 본문 · 다른 말에도 걸린다 — 제목에 미국 종목 표시가 있는 것만
+    return out
 
 
 def list_kiwoom(since: dt.date) -> list[dict]:
@@ -310,7 +329,7 @@ def list_ibk_ind(since: dt.date) -> list[dict]:
     return items
 
 
-LISTERS = {"mirae": list_mirae, "kiwoom": list_kiwoom, "ibk": list_ibk, "hmsec": list_hmsec,
+LISTERS = {"mirae": list_mirae, "mirae_kr": list_mirae_kr, "kiwoom": list_kiwoom, "ibk": list_ibk, "hmsec": list_hmsec,
            "kiwoom_kr": list_kiwoom_kr, "hmsec_kr": list_hmsec_kr,
            "kiwoom_ind": lambda since: list_kiwoom_kr(since, "CI", "VAnalIndustryView"),
            "hmsec_ind": lambda since: list_hmsec_kr(since, ("7", "8")),
@@ -324,7 +343,7 @@ LISTERS = {"mirae": list_mirae, "kiwoom": list_kiwoom, "ibk": list_ibk, "hmsec":
 # claims/{YYYY-MM}.jsonl   논리 표 ② — 한 줄 = 주장 하나(우리 말 요지 · 근거 숫자 · 확인 지표). 덧붙이기만
 # 달 = 리포트 날짜의 달. PDF 는 메모리에서만 읽고 버린다(저장 X). 리포트 문장 · 브로커 요약 글은 남기지 않는다.
 
-VER = "2"   # 뽑는 틀 버전(2 = board 칸 · 산업 리포트 게시판 더함) — 칸 · 정의를 바꾸면 올리고 비공개 정의-변경-이력에 한 줄
+VER = "3"   # 뽑는 틀 버전(2 = board 칸 · 산업 리포트 게시판 더함, 3 = 글자 없는 PDF 를 pdf_read 로 읽음 · 미래에셋증권 한국 종목 더함) — 칸 · 정의를 바꾸면 올리고 비공개 정의-변경-이력에 한 줄
 
 
 def load_index(store: str) -> dict:
@@ -374,6 +393,7 @@ def main() -> int:
     sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
     from extract_facts import extract          # noqa: E402
     from analyze_claims import analyze         # noqa: E402
+    from pdf_read import read_text             # noqa: E402
 
     os.makedirs(a.store, exist_ok=True)
     idx = load_index(a.store)
@@ -405,6 +425,11 @@ def main() -> int:
     if a.dry:
         return 0
 
+    # 글자가 없어 빈 줄로 끝났던 리포트 — 이제 읽을 수 있으니 다시 대기로(기록은 덧붙이기라 같은 key 의 새 줄이 생긴다 — ver 가 큰 줄이 맞는 줄)
+    for x in idx.values():
+        if x.get("broker") in READ_PDF and x.get("status") == "끝" and x.get("text_ok") is False:
+            x["status"] = "대기"
+
     # 2) 대기 줄(새 것 + 지난 실행에서 남은 것 + status 없는 옛 줄) — 최근 것부터 받아 분석
     todo = sorted([k for k, x in idx.items() if x.get("status", "대기") == "대기"], key=lambda k: idx[k]["date"], reverse=True)
     pool, ai_used, ai_fail_run = None, 0, 0
@@ -432,6 +457,25 @@ def main() -> int:
             facts = extract(PARSER.get(rec["broker"], rec["broker"]), data)
         except Exception as e:  # noqa: BLE001
             facts = {"text_ok": False, "missing": ["text"], "error": f"{type(e).__name__}: {str(e)[:120]}"}
+        text = None
+        if not facts.get("text_ok") and rec["broker"] in READ_PDF:
+            if ai_used >= a.ai_max or ai_fail_run >= 3:
+                waiting += 1
+                continue
+            ai_used += 1
+            text, read_model, err = read_text(data)
+            if err or len(re.sub(r"\s", "", text)) < 200:
+                ai_fail_run += 1
+                print(f"::warning::[broker] {key} PDF 읽기 실패 — {err or '읽은 글자가 적음'}")
+                waiting += 1
+                continue   # 대기 그대로 — 다음 실행에 다시
+            facts = extract(PARSER.get(rec["broker"], rec["broker"]), None, text=text)
+            facts.update({"read": "pdf_read", "read_model": read_model})
+            m = MIRAE_TITLE.match(rec.get("title", ""))
+            if m:   # 제목 = 게시판이 적은 종목 · 의견 — 읽은 글자에서 찾은 것보다 먼저
+                facts["stock_name"], facts["stock_code"] = m.group(1).strip(), m.group(2).removesuffix(" US")
+                facts["rating"] = facts.get("rating") or m.group(3)
+                facts["missing"] = [k for k in facts.get("missing") or [] if not facts.get(k)]
         industry = rec["broker"] in INDUSTRY
         if industry and facts.get("text_ok"):
             # 산업 리포트 — 종목 하나의 의견 · 목표가가 아니다. 본문에 나온 아무 종목이 잡히지 않게 숫자 칸을 비운다
@@ -448,7 +492,7 @@ def main() -> int:
                 continue
             ai_used += 1
             try:
-                claims = analyze(data, pool, facts=facts)
+                claims = analyze(data, pool, facts=facts, text=text)
                 ai_fail_run = 0
             except Exception as e:  # noqa: BLE001
                 ai_fail_run += 1

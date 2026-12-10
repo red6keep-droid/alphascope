@@ -11,71 +11,24 @@
 from __future__ import annotations
 
 import argparse
-import base64
 import datetime as dt
 import io
 import os
 import re
 import sys
-import time
 from collections import Counter
 
 import pypdf
-import requests
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.dirname(HERE))
 sys.path.insert(0, HERE)
 import fetch_reports as FR  # noqa: E402
 import llm_chain  # noqa: E402
+import pdf_read  # noqa: E402
 
-MODELS = ["gemini-3.1-flash-lite", llm_chain.GEMINI_LITE_MODEL]
-PAGES = 2
-PROMPT = ("이 PDF 쪽에 보이는 글자를 빠짐없이 그대로 옮겨 적어라. 표는 줄마다 칸을 ` | ` 로 나눠 적는다. "
-          "숫자는 보이는 그대로(쉼표 · 소수점 · 부호 포함). 그래프 안의 눈금 숫자는 적지 않는다. 설명 · 머리말 없이 옮긴 글자만.")
+STEPS = ["gemini-lite31", "gemini-lite"]
 NUM = re.compile(r"\d[\d,]*(?:\.\d+)?")
-STATUS = re.compile(r'"status":\s*"([A-Z_]+)"')
-
-
-def head_pages(pdf: bytes, n: int = PAGES) -> tuple[bytes, int, int]:
-    r = pypdf.PdfReader(io.BytesIO(pdf))
-    w = pypdf.PdfWriter()
-    for p in r.pages[:n]:
-        w.add_page(p)
-    buf = io.BytesIO()
-    w.write(buf)
-    plain = sum(len((p.extract_text() or "").strip()) for p in r.pages[:n])
-    return buf.getvalue(), len(r.pages), plain
-
-
-def read(model: str, pdf: bytes) -> tuple[str, int, str]:
-    """→ (읽은 글자, 쓴 토큰, 오류). 503 · 429 는 세 번까지 다시."""
-    keys = llm_chain.gemini_keys()
-    if not keys:
-        return "", 0, "GEMINI_API_KEY 없음"
-    body = {"contents": [{"role": "user", "parts": [
-        {"inline_data": {"mime_type": "application/pdf", "data": base64.b64encode(pdf).decode()}}, {"text": PROMPT}]}],
-        "generationConfig": {"temperature": 0, "maxOutputTokens": 8000}}
-    last = ""
-    for i in range(3):
-        try:
-            r = requests.post(llm_chain.GEMINI_URL.format(model=model), params={"key": keys[0]}, json=body, timeout=300)
-        except requests.RequestException as e:
-            last = f"네트워크 {type(e).__name__}"
-            time.sleep(20 * (i + 1))
-            continue
-        if r.status_code == 200:
-            d = r.json()
-            try:
-                text = "".join(p.get("text", "") for p in d["candidates"][0]["content"]["parts"] if not p.get("thought"))
-            except Exception:  # noqa: BLE001
-                return "", 0, f"빈 응답 {str(d.get('promptFeedback') or '')[:80]}"
-            return text, int((d.get("usageMetadata") or {}).get("totalTokenCount") or 0), ""
-        last = f"{r.status_code} " + (STATUS.findall(r.text) or [""])[0]
-        if r.status_code not in (429, 500, 502, 503, 504):
-            break
-        time.sleep(20 * (i + 1))
-    return "", 0, last
 
 
 def nums(text: str) -> Counter:
@@ -98,11 +51,15 @@ def main() -> int:
             print(f"::warning::[read-test] PDF 아님 — {it['title'][:50]}")
             bad += 1
             continue
-        part, total, plain = head_pages(r.content)
+        part = pdf_read.head_pages(r.content)
+        rd = pypdf.PdfReader(io.BytesIO(r.content))
+        total, plain = len(rd.pages), sum(len((p.extract_text() or '').strip()) for p in rd.pages[:pdf_read.PAGES])
         print(f"[read-test] {it['date']} {it['title'][:60]} · 전체 {total}쪽 · 보낸 크기 {len(part) // 1024}KB · pypdf 로 나온 글자 {plain}자")
         got = {}
-        for m in MODELS:
-            text, tok, err = read(m, part)
+        for m in STEPS:
+            t0 = llm_chain.USAGE[m]['tok']
+            text, err = pdf_read._call(m, part)
+            tok = llm_chain.USAGE[m]['tok'] - t0
             if err:
                 print(f"::warning::[read-test]   {m}: 실패 — {err}")
                 bad += 1
@@ -114,7 +71,7 @@ def main() -> int:
             print(f"[read-test]   {m}: 글자 {len(sq)}자(한글 {len(re.findall('[가-힣]', sq))}) · 숫자 {sum(got[m].values())}개 · 토큰 {tok} · "
                   f"종목 표시 {'있음' if tick else '없음'} · 분석가 이름 {'있음' if who and who in sq else '없음'}")
         if len(got) == 2:
-            x, y = got[MODELS[0]], got[MODELS[1]]
+            x, y = got[STEPS[0]], got[STEPS[1]]
             same, most = sum((x & y).values()), max(sum(x.values()), sum(y.values()), 1)
             print(f"[read-test]   두 모델이 같이 읽은 숫자 {same}/{most} = {same * 100 // most}% · 한쪽만 읽은 숫자 {sum((x - y).values())} · {sum((y - x).values())}개")
     return 1 if bad and not items else 0
