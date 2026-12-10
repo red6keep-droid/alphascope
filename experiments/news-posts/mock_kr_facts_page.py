@@ -149,7 +149,8 @@ def event_item(e, day, px, kospi, urls):
     extra = stock_line(e, px, kospi)
     url = urls.get(e.get("post") or "")
     meta = " · ".join(x for x in ((e.get("sector") or "").strip(), f'보도 {e.get("sourceCount")}곳') if x)
-    link = (f'<a href="{dk.esc(url)}" style="flex:none;font-size:{dk.TINY};line-height:{dk.LH_TINY};color:#111;font-weight:700;text-decoration:none;">Newfact 기사 보기 ›</a>' if url else "")
+    link = (f'<a href="{dk.esc(url)}" style="flex:none;display:inline-flex;align-items:center;gap:5px;font-size:{dk.TINY};line-height:{dk.LH_TINY};color:#111;font-weight:700;text-decoration:none;">'
+            f'{NR.NF_MARK}Newfact 기사 보기 ›</a>' if url else "")   # 앞에 Newfact 표시(기사 글 · 홈 배지와 같은 NF_MARK 14×13) (사용자 12-10)
     extra += (f'<span style="display:flex;justify-content:space-between;align-items:center;gap:12px;margin:14px 0 0 10px;padding:12px 0 0;border-top:1px solid #E2E8F0;">'
               f'<span style="{META}min-width:0;">{dk.esc(meta)}</span>{link}</span>')   # 관련 종목 아래 가로 구분선 → 한 줄: 왼쪽 분야 · 보도 n곳, 오른쪽 기사 보기 (사용자 12-10)
     body = body.replace(f"padding-left:{dk.POP_LI_PAD}px;", f"padding-left:{dk.POP_LI_PAD + 5}px;")   # 글머리표 왼쪽 +5 (사용자 12-10)
