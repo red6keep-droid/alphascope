@@ -239,11 +239,10 @@ def _check_recent(editions, got, today):
     return len(recent), late
 
 
-def load(day, days=7, ib=False):
-    """방송 요약 목록. 투자은행 공식 채널 요약(수집기가 `group: "ib"` 로 표시 — 모건스탠리 · 골드만삭스 · JP모건 자산운용)은
-    칼럼 · 시장 전망 재료라 기본으로 뺀다 — 홈 · 리포트 · 종목 화면의 방송 줄에 섞지 않는다. 재료로 읽는 쪽만 ib=True."""
-    items = _load_all(day, days)
-    return items if ib else [it for it in items if not (isinstance(it, dict) and it.get("group") == "ib")]
+def load(day, days=7):
+    """방송 요약 목록. 투자은행 공식 채널 요약(수집기가 `group: "ib"` 로 표시 — 모건스탠리 · 골드만삭스 · JP모건 자산운용)도
+    다른 방송과 같이 싣는다 — 홈 · 리포트 · 종목 화면의 방송 줄에 함께 나온다. 따로 가려 읽을 쪽은 `group` 칸으로."""
+    return _load_all(day, days)
 
 
 def _load_all(day, days=7):
