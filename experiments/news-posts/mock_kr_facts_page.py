@@ -117,7 +117,7 @@ def stock_line(e, px, kospi):
         if not c:
             continue
         chg, url = px.get(c) or (None, None)
-        logo = dk.name_logo(SYMS.get(c) or f"{c}.KS", st["name"], size=20)
+        logo = dk.name_logo(SYMS.get(c) or f"{c}.KS", st["name"], size=20).replace("margin-right:8px;", "margin-right:6px;position:relative;top:2px;", 1)   # 로고 2px 아래(글자와 세로 가운데) · 이름과 사이 8 → 6 (사용자 12-10)
         nm = f'<a href="{dk.esc(url)}" style="color:#111;text-decoration:none;font-weight:700;">{dk.esc(st["name"])}</a>' if url else f'<b style="color:#111;">{dk.esc(st["name"])}</b>'
         tail_ = ""
         if chg is not None:
@@ -184,7 +184,7 @@ def group_rep(hit):
 
 
 ISSUE_BG, ISSUE_BD = dk.CARD_DIR["uncertain"]   # 기사 글 보라 테마(news_render th["card"] #F5F3FF · 강조 카드 보라 테두리 #E8E4FE) (사용자 12-10)
-ISSUE_INK = "#5012BB"   # 기사 글 보라 글씨(story_render.INK) — 카드 이름 `중요 이슈`
+ISSUE_INK = "#111"   # 카드 이름 `중요 이슈` = 검정 (사용자 12-10)
 
 
 def issue_card(evs, groups):
