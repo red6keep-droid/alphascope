@@ -115,6 +115,12 @@ def unit_names():
     return names | {"엔비디아", "알파벳", "애플", "마이크론", "브로드컴", "테슬라", "삼성생명", "한화오션", "SK스퀘어"}
 
 
+def name_in(n, text):
+    """종목 이름이 낱말로 나왔나 — 앞이 비고, 뒤는 비거나 조사(diary_test4.names_in 과 같은 경계).
+    `번지며`의 번지(미국 Bunge) · `실효성`의 효성을 종목으로 잡지 않게(12-10 저녁 편이 이것으로 안 나감)."""
+    return bool(re.search(r"(?<![가-힣A-Za-z])" + re.escape(n) + r"(?=$|[^가-힣A-Za-z]|[와과가이는은을를의도만에로])", text))
+
+
 def check(key, out):
     """코드 검사 — [(이름, 통과?, 설명)]"""
     f = FACTS[key]
@@ -123,7 +129,7 @@ def check(key, out):
     body = " ".join(c.get("text") or "" for c in cuts)
     allt = body + " " + (out.get("title") or "") + " " + " ".join(out.get("alts") or []) + " " + (out.get("say") or {}).get("line", "")
     nums = re.findall(r"\d[\d,.]*", body)
-    bad_names = sorted(n for n in unit_names() if len(n) >= 2 and n in allt and n not in src)
+    bad_names = sorted(n for n in unit_names() if len(n) >= 2 and name_in(n, allt) and n not in src)
     forbid = [w for w in ["적군", "적의", "적진", "사망", "전사", "죽", " 피를", " 피가", "테러", "사세요", "파세요", "팔아라", "사라 "] if w in allt]
     last = (cuts[-1].get("text") or "").strip() if cuts else ""
     r = [
