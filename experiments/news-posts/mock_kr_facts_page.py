@@ -156,6 +156,14 @@ ONE_LINE = "display:block;white-space:nowrap;overflow:hidden;text-overflow:ellip
 
 
 
+UPDOWN_KO = {"positive": "상승 쪽", "negative": "하락 쪽", "uncertain": "불확실", "neutral": "중립"}   # 방향 라벨 시안 — 수집기 direction = 가격에 주는 방향(up · down)이라 잰 것 그대로 (사용자 12-10 목업 요청)
+
+
+def use_updown():
+    """목업에서만 방향 라벨 · 방향 막대 범례를 `상승 쪽 · 하락 쪽` 으로 — 확정되면 기본값으로 옮기고 이 함수를 지운다(발행기는 부르지 않음)."""
+    dk.DIR_KO = UPDOWN_KO
+
+
 def labels_html(tab, d):
     """줄 라벨 = 분야 탭 이름 · 방향(긍정 · 부정 · 불확실 · 중립) — 한국 증시 리포트 뉴스 줄과 같은 알약 (사용자 12-10)."""
     return dk.pill(tab, bare=True) + " " + dk.pill(dk.DIR_KO[d], d, bare=True)
@@ -417,6 +425,7 @@ def build(d, past=None):
 
 
 def main():
+    use_updown()   # 시안 — 발행 전 사용자 확인
     args = sys.argv[1:]
     past = args.pop(args.index("--past") + 1) if "--past" in args else None
     want = args.pop(args.index("--day") + 1) if "--day" in args else None

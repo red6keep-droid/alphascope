@@ -66,6 +66,7 @@ def card(d):
 
 
 def main():
+    KP.use_updown()   # 시안 — 방향 라벨 `상승 쪽 · 하락 쪽`
     d = KP.load(sys.argv[1] if len(sys.argv) > 1 else None)
     html, n = card(d)
     out = os.path.join(KP.OUT, "mock_home_newfact_card.html")
