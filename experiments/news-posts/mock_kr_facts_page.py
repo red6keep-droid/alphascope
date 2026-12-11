@@ -247,6 +247,11 @@ def media_of(day, days=1):
     return [i for i in (_git("origin/gh-pages:kr-news.json") or {}).get("items") or [] if i.get("title") and lo <= kst(i["at"]).date().isoformat() <= day]
 
 
+def recent_posts():
+    """gh-pages news-posts.json recent 전부(제목 있는 글)."""
+    return [p for p in (_git("origin/gh-pages:news-posts.json") or {}).get("recent") or [] if p.get("title")]
+
+
 def posts_of(day):
     """그날(한국 날짜) 공개된 Newfact 글 — gh-pages news-posts.json recent(홈 재료 ③)."""
     return [p for p in (_git("origin/gh-pages:news-posts.json") or {}).get("recent") or [] if p.get("title") and kst(p["published"]).date().isoformat() == day]
@@ -391,7 +396,7 @@ def build(d, past=None):
     px, kospi = prices(day, {st["code"] for e in evs for st in e.get("stocks") or [] if st.get("code")})
     urls = post_urls()
     posts = posts_of(day)
-    by_slug = {p.get("slug"): p for p in posts}
+    by_slug = {p.get("slug"): p for p in recent_posts()}   # 사건의 글은 날짜와 상관없이(전날 저녁 글이 오늘 사건과 맞는 일) — 홈 카드와 같음
     rows = []   # (보도 · 방송 곳 수, 한국 시각, 줄 HTML) — 많은 순 → 같으면 최근 순. 방송 · 사건 없는 글 = 1곳
     used = set()
     for e in evs:

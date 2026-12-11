@@ -36,13 +36,16 @@ def rows(d, keys=False):
     px, kospi = KP.prices(day, {st["code"] for e in evs for st in e.get("stocks") or [] if st.get("code")})
     urls = KP.post_urls()
     posts = KP.posts_of(day)
-    by_slug = {p.get("slug"): p for p in posts}
+    by_slug = {p.get("slug"): p for p in KP.recent_posts()}   # 사건의 글은 날짜와 상관없이 — 전날 저녁에 쓴 글이 오늘 사건과 맞는 일이 있다
     out, used = [], set()
     for e in evs:
         p = by_slug.get(e.get("post"))
-        if p:   # Newfact 기사가 있는 사건 = 기사 줄 · 누르면 기사로 (사용자 12-10)
+        if p and p.get("url"):   # Newfact 기사가 있는 사건 = 기사 줄 · 누르면 기사로 (사용자 12-10)
             used.add(p["slug"])
-            out.append((KP.kst(p["published"]), KP.post_item(p, e), None, p["url"], p["slug"], None))
+            t = KP.kst(p["published"])
+            if t.date().isoformat() != day:   # 전날 글 = 줄 자리는 오늘 사건 시각으로(글 시각이면 오늘 줄 아래로 밀려 홈 10줄에서 빠짐), 줄에 보이는 시각은 글 시각
+                t = KP.kst(e.get("at") or day + "T00:00:00Z")
+            out.append((t, KP.post_item(p, e), None, p["url"], p["slug"], None))
         else:
             t = KP.kst(e.get("at") or day + "T00:00:00Z")
             out.append((t, KP.event_item(e, day, px, kospi, urls, None, t), dk.news_pop_id("krf", e["event"]), None, None, e.get("post") or None))
