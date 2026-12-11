@@ -3,7 +3,7 @@
 화면이 답하는 질문 = "이 일은 어디서 시작해 지금 어디까지 왔고, 그 사이 주가는 어떻게 움직였나".
 모양 = Newfact 글(news_render.render)과 같은 머리(작은 날짜 줄 · 제목 26/38 · 보라 요약 상자) + 구획 둘.
   ① 날짜순 사실 — 날짜 칸 + 사실 줄 16/26, 줄 끝 회색 낸 곳(공시 · 회사) · 방향 라벨은 값이 있는 줄만.
-  ② 주가 — 같은 기간 종목 · 같은 업종 종목 · 코스피 막대(dk.bar_row), 기간 둘.
+  ② 주가 — 같은 기간 종목 · 같은 업종 종목 선 + 코스피(비교 대상) 선 그래프(dk.trend_card).
 값은 손으로 넣은 표본(THREAD) — 틀 확인용. AI 0 · 블로그 쓰기 0 · 받기 0, 로컬 HTML 만.
 
     python experiments/news-posts/mock_news_thread.py
@@ -38,10 +38,14 @@ THREAD = {
                    ("경찰 정식 수사 전환", "", None)]),
         ("12.09", [("87시간 만에 15곳 모두 정상 가동", "LG에너지솔루션", None)]),
     ],
-    "moves": [   # (기간 이름, [(이름, 등락 %)])
-        ("가동 중단 뒤 첫 거래일 12.07", [("LG에너지솔루션", -2.72), ("삼성SDI", -2.42), ("포스코퓨처엠", -3.27), ("코스피", -0.34)]),
-        ("12.04 종가 → 12.11 종가", [("LG에너지솔루션", 7.03), ("삼성SDI", 1.10), ("포스코퓨처엠", 1.94), ("코스피", -3.38)]),
-    ],
+    "chart": {   # 종가 — 첫 날 = 사건 앞 마지막 거래일(0 기준), 네이버 일봉
+        "title": "12월 4일 종가 대비 등락 (12월 4일 종가 = 0)",
+        "labels": ["4일", "7일", "8일", "9일", "10일", "11일"],
+        "series": [("LG에너지솔루션", [313000, 304500, 324500, 331500, 338000, 335000]),
+                   ("삼성SDI", [455000, 444000, 472500, 461000, 473000, 460000]),
+                   ("포스코퓨처엠", [180400, 174500, 187500, 184400, 188500, 183900])],
+        "base": ("코스피", [5241.55, 5223.94, 5328.41, 5260.88, 5351.09, 5064.32]),
+    },
     "react": [("12.09", "S&P, 신용도 불확실성 경고", "S&P")],
 }
 
@@ -65,11 +69,15 @@ def day_block(day, facts, first):
             f'<span style="flex:1 1 0;min-width:0;">{rows}</span></div>')
 
 
-def move_card(name, rows):
-    mx = max(abs(v) for _, v in rows)
-    widths = dk.bar_widths([dk.esc(n) for n, _ in rows], [dk.arrow(v) for _, v in rows])
-    bars = [dk.bar_row(dk.esc(n), abs(v) / mx, dk.UP if v > 0 else dk.DOWN, dk.arrow(v), widths, first=i == 0) for i, (n, v) in enumerate(rows)]
-    return dk.sub_label(name) + dk.card_of(bars)
+def pct(xs):
+    return [round((x / xs[0] - 1) * 100, 2) for x in xs]
+
+
+def price_chart(c):
+    """같은 기간 선 그래프(dk.trend_card) — 종목 · 같은 업종 종목 = 색 선, 지수 = 비교 대상(회색). 주간 시황 누적 등락 그래프와 같은 꼴."""
+    ss = [(n, pct(xs), dk.CHART_SERIES[i], "solid") for i, (n, xs) in enumerate(c["series"])]
+    ss.append((c["base"][0], pct(c["base"][1]), dk.CHART_CMP, "dash"))
+    return dk.trend_card(c["title"], c["labels"], ss, lambda v: f"{v:+.1f}%".replace("-", "−"), ends_only=True)
 
 
 def build(t):
@@ -82,7 +90,7 @@ def build(t):
             f'<div style="background:{th["card"]};border-radius:10px;padding:{23 - dk.VP}px 19px;margin:0 0 26px;">'
             f'<p data-seo-lead="1" data-lead="1" style="margin:0;{SR.BODY_WRAP}font-weight:700;color:#111;">{dk.esc(t["lead"])}</p></div>')
     flow = "".join(day_block(d, fs, i == 0) for i, (d, fs) in enumerate(t["days"]))
-    moves = "".join(move_card(n, rows) for n, rows in t["moves"])
+    moves = price_chart(t["chart"])
     react = "".join(day_block(d, [(x, by, None)], True) for d, x, by in t["react"])
     body = (head + dk.section("지금 어디까지 왔나", flow, line=True)
             + dk.section("주가는 어떻게 움직였나", moves + react, line=False))
