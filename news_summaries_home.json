@@ -3760,5 +3760,292 @@
   "model": "groq:qwen/qwen3.8-27b",
   "at": "2026-12-11T12:50:40.071671+00:00",
   "n_src": 900
+ },
+ "dd9aee296fde": {
+  "lines": [
+   "연방 대법원의 트럼프 행정부 임명 검사 적법성 심리 승인",
+   "뉴욕 북부와 네바다 연방검찰청 소속 검사 2명 관련 사건 심리"
+  ],
+  "tags": [
+   {
+    "scope": "market",
+    "tickers": [],
+    "sector": null,
+    "issue": "REGULATION",
+    "dir": "uncertain",
+    "stage": "done"
+   },
+   {
+    "scope": "market",
+    "tickers": [],
+    "sector": null,
+    "issue": "REGULATION",
+    "dir": "uncertain",
+    "stage": "done"
+   }
+  ],
+  "model": "gemini-3.5-flash-lite",
+  "at": "2026-12-11T21:46:28.901143+00:00",
+  "n_src": 812
+ },
+ "aa6c019c1574": {
+  "lines": [
+   "프린시파일 파이낸셜 그룹의 시스템 장애 발생",
+   "아메리칸 익스프레스와 매코믹의 직원 대상 장애 경고"
+  ],
+  "tags": [
+   null,
+   null
+  ],
+  "model": "gemini-3.5-flash-lite",
+  "at": "2026-12-11T21:46:28.901143+00:00",
+  "n_src": 900
+ },
+ "e319cc5002fa": {
+  "lines": [
+   "릭 스콧 의원의 전국 표준 일광절약시간제 도입 요구",
+   "정부 예산안 합의의 차질 발생"
+  ],
+  "tags": [
+   {
+    "scope": "market",
+    "tickers": [],
+    "sector": null,
+    "issue": "FISCAL_POLITICS",
+    "dir": "uncertain",
+    "stage": "talk"
+   },
+   {
+    "scope": "market",
+    "tickers": [],
+    "sector": null,
+    "issue": "FISCAL_POLITICS",
+    "dir": "negative",
+    "stage": "done"
+   }
+  ],
+  "model": "gemini-3.5-flash-lite",
+  "at": "2026-12-11T21:46:28.901143+00:00",
+  "n_src": 900
+ },
+ "69e6e6fac260": {
+  "lines": [
+   "등록 유권자 48%의 정부 고위직 주식 거래 금지 찬성",
+   "12월 4일부터 12월 8일까지 1000명 유권자 대상 조사 진행"
+  ],
+  "tags": [
+   {
+    "scope": "market",
+    "tickers": [],
+    "sector": null,
+    "issue": "REGULATION",
+    "dir": "neutral",
+    "stage": "done"
+   },
+   {
+    "scope": "market",
+    "tickers": [],
+    "sector": null,
+    "issue": "GROWTH_JOBS",
+    "dir": "neutral",
+    "stage": "done"
+   }
+  ],
+  "model": "gemini-3.5-flash-lite",
+  "at": "2026-12-11T21:46:30.383676+00:00",
+  "n_src": 900
+ },
+ "8042b3c72d9b": {
+  "lines": [
+   "이란의 호르무즈 해협 선박 공격 강화",
+   "7월 미국의 해봉쇄 조치 이후 이란의 원유 수출 중단"
+  ],
+  "tags": [
+   {
+    "scope": "sector",
+    "tickers": [],
+    "sector": "XLE",
+    "issue": "GEOPOLITICS",
+    "dir": "negative",
+    "stage": "done"
+   },
+   {
+    "scope": "sector",
+    "tickers": [],
+    "sector": "XLE",
+    "issue": "OIL_ENERGY",
+    "dir": "negative",
+    "stage": "done"
+   }
+  ],
+  "model": "gemini-3.5-flash-lite",
+  "at": "2026-12-11T21:46:30.383676+00:00",
+  "n_src": 900
+ },
+ "e7d303bdad41": {
+  "lines": [
+   "기준금리 목표 범위 4%-4.25%로 조정"
+  ],
+  "tags": [
+   {
+    "scope": "market",
+    "tickers": [],
+    "sector": null,
+    "issue": "RATES_FED",
+    "dir": "neutral",
+    "stage": "done"
+   }
+  ],
+  "model": "gemini-3.5-flash-lite",
+  "at": "2026-12-11T21:46:30.383676+00:00",
+  "n_src": 900
+ },
+ "051586ca73da": {
+  "lines": [
+   "넷플릭스 2030·2034 월드컵 미국 중계권 약 38억 달러에 낙찰",
+   "넷플릭스 아마존·폭스 컨소시엄 입찰가 상회",
+   "폭스 2026년까지 3번 연속 월드컵 중계권 보유"
+  ],
+  "tags": [
+   {
+    "scope": "stock",
+    "tickers": [
+     "NFLX"
+    ],
+    "sector": "XLC",
+    "issue": "CORP_EVENT",
+    "dir": "positive",
+    "stage": "done"
+   },
+   {
+    "scope": "stock",
+    "tickers": [
+     "NFLX"
+    ],
+    "sector": "XLC",
+    "issue": "CORP_EVENT",
+    "dir": "positive",
+    "stage": "done"
+   },
+   {
+    "scope": "sector",
+    "tickers": [],
+    "sector": "XLC",
+    "issue": "CORP_EVENT",
+    "dir": "neutral",
+    "stage": "done"
+   }
+  ],
+  "model": "groq:qwen/qwen3.8-27b",
+  "at": "2026-12-11T21:46:33.502018+00:00",
+  "n_src": 900
+ },
+ "f5619e3a51c7": {
+  "lines": [
+   "헴프 기반 THC 제품 연방 규제 금요일 발효",
+   "2025년 11월 지출법안에 THC 판매 금지 조항 포함",
+   "헴프 THC 음료·캔디 등 무허가 판매 사실상 금지"
+  ],
+  "tags": [
+   {
+    "scope": "sector",
+    "tickers": [],
+    "sector": "XLY",
+    "issue": "REGULATION",
+    "dir": "negative",
+    "stage": "done"
+   },
+   {
+    "scope": "sector",
+    "tickers": [],
+    "sector": "XLY",
+    "issue": "REGULATION",
+    "dir": "negative",
+    "stage": "done"
+   },
+   {
+    "scope": "sector",
+    "tickers": [],
+    "sector": "XLY",
+    "issue": "REGULATION",
+    "dir": "negative",
+    "stage": "done"
+   }
+  ],
+  "model": "groq:qwen/qwen3.8-27b",
+  "at": "2026-12-11T21:46:33.502018+00:00",
+  "n_src": 900
+ },
+ "e10f8e72c378": {
+  "lines": [],
+  "tags": [],
+  "model": "groq:qwen/qwen3.8-27b",
+  "at": "2026-12-11T21:46:33.502018+00:00",
+  "n_src": 361
+ },
+ "420aff369b5b": {
+  "lines": [
+   "12월 10일 기준 아이셰어즈 러셀 1000 가치 ETF 약 20% 상승",
+   "12월 10일 기준 아이셰어즈 러셀 1000 성장 ETF 약 10.5% 하락",
+   "10년 만기 미 국채 금리 5% 육박"
+  ],
+  "tags": [
+   {
+    "scope": "sector",
+    "tickers": [],
+    "sector": "XLF",
+    "issue": "MARKET_STRUCTURE",
+    "dir": "neutral",
+    "stage": "done",
+    "price": true
+   },
+   {
+    "scope": "sector",
+    "tickers": [],
+    "sector": "XLK",
+    "issue": "MARKET_STRUCTURE",
+    "dir": "neutral",
+    "stage": "done",
+    "price": true
+   },
+   {
+    "scope": "market",
+    "tickers": [],
+    "sector": null,
+    "issue": "RATES_FED",
+    "dir": "negative",
+    "stage": "done"
+   }
+  ],
+  "model": "gemini-3.5-flash-lite",
+  "at": "2026-12-11T21:46:34.735459+00:00",
+  "n_src": 900
+ },
+ "73296596269d": {
+  "lines": [
+   "오픈에이아이 인공지능 모델 GPT-6.3 아스트라 발표",
+   "GPT-6.2 아스트라 출시 한 달 만의 신모델 공개"
+  ],
+  "tags": [
+   {
+    "scope": "sector",
+    "tickers": [],
+    "sector": "XLK",
+    "issue": "AI_CAPEX",
+    "dir": "positive",
+    "stage": "done"
+   },
+   {
+    "scope": "sector",
+    "tickers": [],
+    "sector": "XLK",
+    "issue": "AI_CAPEX",
+    "dir": "neutral",
+    "stage": "done"
+   }
+  ],
+  "model": "gemini-3.5-flash-lite",
+  "at": "2026-12-11T21:46:34.735459+00:00",
+  "n_src": 900
  }
 }

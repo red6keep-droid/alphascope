@@ -1,62 +1,71 @@
 {
-  "updated_at": "2026-12-11 12:50:40 UTC",
+  "updated_at": "2026-12-11 21:46:34 UTC",
   "items": [
     {
-      "title": "Nvidia-backed Nscale signed $100 billion in AI deals. Now it’s scrambling for financing",
+      "title": "Supreme Court to weigh dispute over Trump-appointed prosecutors in New York, Nevada",
       "source": "CNBC",
-      "link": "https://www.cnbc.com/2026/12/11/the-tech-download-nscale-financing.html",
-      "published": "2026-12-11 12:42:27",
-      "title_ko": "엔비디아 지원 엔스케일, 1,000억 달러 규모 AI 계약 체결 후 자금 조달 난항",
-      "summary_ko": "엔스케일은 자금 조달을 모색하며 웨스트버지니아 AI 캠퍼스 건설을 중단함",
+      "link": "https://www.cnbc.com/2026/12/11/supreme-court-trump-prosecutors-doj-new-york-nevada.html",
+      "published": "2026-12-11 21:45:24",
+      "title_ko": "대법원, 뉴욕과 네바다주의 트럼프 임명 검사 관련 분쟁 심리 예정",
+      "summary_ko": "뉴욕과 네바다주에서의 트럼프 임명 검사 관련 분쟁에 대한 대법원 심리 진행",
       "lines": [
-        "엔스크레일, 웨스트버지니아 인공지능 캠퍼스 공사 중단",
-        "앤스로픽, 모나크 컴퓨트 캠퍼스 용량 임대 계약 체결"
+        "연방 대법원의 트럼프 행정부 임명 검사 적법성 심리 승인",
+        "뉴욕 북부와 네바다 연방검찰청 소속 검사 2명 관련 사건 심리"
       ]
     },
     {
-      "title": "Bill Gates says cyberattacks will be ‘happening every week’ as AI proliferates",
-      "title_ko": "빌 게이츠, AI 확산으로 사이버 공격 매주 발생할 것",
-      "summary_ko": "금리 상승 속 사모신용 1,070억 달러 재융자 시험대",
+      "title": "Principal outage: American Express, McCormick warn of ongoing disruptions from 401(k) provider",
       "source": "CNBC",
-      "link": "https://www.cnbc.com/2026/12/11/bill-gates-cyberattacks-warning.html",
-      "published": "2026-12-11 12:35:55",
-      "tag": "그 밖",
-      "bundle": 2,
+      "link": "https://www.cnbc.com/2026/12/11/principal-401k-outage-company-notices.html",
+      "published": "2026-12-11 21:41:41",
+      "title_ko": "주요 서비스 중단: 아메리칸 익스프레스·매코믹, 401(k) 공급업체의 지속적인 차질 경고",
+      "summary_ko": "아메리칸 익스프레스와 매코믹 등 다수 기업이 직원들에게 서비스 중단 통지서 발송",
       "lines": [
-        "빌 게이츠, AI 확산으로 사이버 공격 매주 발생할 것",
-        "금리 상승 속 사모신용 1,070억 달러 재융자 시험대"
+        "프린시파일 파이낸셜 그룹의 시스템 장애 발생",
+        "아메리칸 익스프레스와 매코믹의 직원 대상 장애 경고"
       ]
     },
     {
-      "title": "Last-mile delivery companies gain ground as retailers diversify carriers",
+      "title": "Daylight saving push jeopardizes government funding deal",
       "source": "CNBC",
-      "link": "https://www.cnbc.com/2026/12/11/why-retailers-are-turning-to-more-last-mile-delivery-companies.html",
-      "published": "2026-12-11 12:00:01",
-      "title_ko": "소매업체 운송사 다변화 속 마지막 마일 배송사 지분 확대",
-      "summary_ko": "UPS·FedEx·USPS·아마존 등 물류 거대 기업들이最后一公里 배송 시장 점유율 대부분 보유",
+      "link": "https://www.cnbc.com/2026/12/11/government-shutdown-senate.html",
+      "published": "2026-12-11 21:10:38",
+      "title_ko": "일광 절약 시간제 추진으로 정부 예산안 합의 위태로워져",
+      "summary_ko": "릭 스콧 상원의원이 전국적 일광 절약 시간제 표준을 요구하며 법안 투표 없이는 정부 예산안 처리에 동의하지 않겠다고 밝힘",
       "lines": [
-        "UPS·FedEx·USPS·아마존 등 물류 거대 기업들이最后一公里 배송 시장 점유율 대부분 보유",
-        "2일 배송이 보편화되며最后一公里 배송 시장 신규 진입 기업 수 증가"
+        "릭 스콧 의원의 전국 표준 일광절약시간제 도입 요구",
+        "정부 예산안 합의의 차질 발생"
       ]
     },
     {
-      "title": "‘Tis the season for cord adding. Why are some TV viewers plugging back in now?",
+      "title": "Government stock-trading ban tops voters’ priorities as corruption concerns grip U.S.: CNBC survey",
       "source": "CNBC",
-      "link": "https://www.cnbc.com/2026/12/11/tis-the-season-for-cord-adding-why-are-tv-viewers-plugging-back-in.html",
-      "published": "2026-12-11 11:34:34",
-      "title_ko": "‘시즌’ 케이블 TV 시청 증가, 일부 시청자 플러그인 회복",
-      "summary_ko": "축구 팬, 3분기 TV 시청 증가",
+      "link": "https://www.cnbc.com/2026/12/11/government-stock-trading-ban-cnbc-survey.html",
+      "published": "2026-12-11 20:37:45",
+      "title_ko": "부패 우려 속 정부의 주식 거래 금지가 유권자 최우선 과제로 부상: CNBC 설문조사",
+      "summary_ko": "등록 유권자 48%의 정부 고위직 주식 거래 금지 찬성",
       "lines": [
-        "2025년과 2026년 3분기 미국 유료 TV 가입자 순증가 기록",
-        "2026년 3분기 미국 가계 약 30만 가구 유료 TV 신규 가입",
-        "유튜브 TV·슬링 TV 등 디지털 번들 제공사가 유료 TV 가입 증가 대부분 차지"
+        "등록 유권자 48%의 정부 고위직 주식 거래 금지 찬성",
+        "12월 4일부터 12월 8일까지 1000명 유권자 대상 조사 진행"
       ]
     },
     {
-      "title": "Oil prices fall 4% as political shifts in the U.S. and Israel raise hopes of Iran war de-escalation",
+      "title": "U.S. naval blockade against Iran could trigger escalation as Tehran runs out of oil revenue",
+      "source": "CNBC",
+      "link": "https://www.cnbc.com/2026/12/11/iran-oil-trump-blockade-strait-hormuz.html",
+      "published": "2026-12-11 20:23:20",
+      "title_ko": "이란에 대한 미국의 해상 봉쇄, 테헤란의 석유 수익 고갈 속 긴장 고조 촉발 가능",
+      "summary_ko": "중동의 주요 군사적 긴장이 원유 가격을 낮춰온 공급 전망을 지울 수 있음",
+      "lines": [
+        "이란의 호르무즈 해협 선박 공격 강화",
+        "7월 미국의 해봉쇄 조치 이후 이란의 원유 수출 중단"
+      ]
+    },
+    {
+      "title": "Oil falls 6% as political shifts in the U.S. and Israel raise hopes of Iran war de-escalation",
       "source": "CNBC",
       "link": "https://www.cnbc.com/2026/12/11/oil-price-today-wti-brent.html",
-      "published": "2026-12-11 10:43:59",
+      "published": "2026-12-11 19:58:33",
       "title_ko": "석유 가격, 미국·이스라엘 정치 변화로 4% 하락",
       "summary_ko": "이란 전쟁 완화 기대",
       "lines": [
@@ -67,15 +76,75 @@
       ]
     },
     {
-      "title": "IEA dims hopes for a 2027 oil supply rebound as tanker attacks threaten recovery",
+      "title": "Fed's Goolsbee worries that inflation is 'getting worse'; Waller presses case for more hikes",
+      "title_ko": "연준 굴스비, 인플레이션 악화 우려… 월러는 추가 금리 인상 주장",
+      "summary_ko": "시장의 힘든 한 주 속 급등한 메타",
       "source": "CNBC",
-      "link": "https://www.cnbc.com/2026/12/11/iea-oil-supply-demand-iran-russia-prices.html",
-      "published": "2026-12-11 10:32:28",
-      "title_ko": "IEA, 2027년 석유 공급 회복 기대감 감소·탱커 공격 우려",
-      "summary_ko": "IEA의 2027년 글로벌 석유 공급 전망치 하루 130만 배럴 하향 조정",
+      "link": "https://www.cnbc.com/2026/12/11/chicago-fed-president-goolsbee-worries-that-inflation-is-getting-worse.html",
+      "published": "2026-12-11 19:52:02",
+      "tag": "그 밖",
+      "bundle": 2,
       "lines": [
-        "IEA의 2027년 글로벌 석유 공급 전망치 하루 130만 배럴 하향 조정",
-        "중동 및 러시아의 유조선과 에너지 인프라 공격 증가"
+        "연준 굴스비, 인플레이션 악화 우려… 월러는 추가 금리 인상 주장",
+        "시장의 힘든 한 주 속 급등한 메타"
+      ]
+    },
+    {
+      "title": "Netflix outbids Amazon, Fox-Univision for U.S. rights to 2030 and 2034 World Cups",
+      "source": "CNBC",
+      "link": "https://www.cnbc.com/2026/12/11/netflix-outbids-amazon-fox-univision-for-us-rights-to-2030-2034-world-cups.html",
+      "published": "2026-12-11 19:48:24",
+      "title_ko": "넷플릭스, 2030·2034년 월드컵 미국 중계권 경쟁에서 아마존·폭스-유비시온 제쳐",
+      "summary_ko": "아마존과 폭스-유비시온을 제치고 중계권 확보",
+      "lines": [
+        "넷플릭스 2030·2034 월드컵 미국 중계권 약 38억 달러에 낙찰",
+        "넷플릭스 아마존·폭스 컨소시엄 입찰가 상회",
+        "폭스 2026년까지 3번 연속 월드컵 중계권 보유"
+      ]
+    },
+    {
+      "title": "U.S. hemp THC restrictions take effect after shoppers rush to stock up",
+      "source": "CNBC",
+      "link": "https://www.cnbc.com/2026/12/11/federal-hemp-thc-limits-take-effect.html",
+      "published": "2026-12-11 19:25:30",
+      "title_ko": "쇼핑객들의 사재기 이후 미국 헴프 THC 규제 발효",
+      "summary_ko": "최근 급성장한 헴프 기반 THC 제품 산업이 규제로 위협받는 중",
+      "lines": [
+        "헴프 기반 THC 제품 연방 규제 금요일 발효",
+        "2025년 11월 지출법안에 THC 판매 금지 조항 포함",
+        "헴프 THC 음료·캔디 등 무허가 판매 사실상 금지"
+      ]
+    },
+    {
+      "title": "Value investing has a huge lead over growth stocks in 2026 market. Is there still time to make a shift?",
+      "source": "CNBC",
+      "link": "https://www.cnbc.com/2026/12/11/value-growth-stocks-investing.html",
+      "published": "2026-12-11 19:21:19",
+      "title_ko": "2026년 시장에서 가치주가 성장주에 큰 우위. 전환할 시간이 아직 남았는가",
+      "summary_ko": "12월 10일 기준 아이셰어즈 러셀 1000 가치 ETF 약 20% 상승",
+      "lines": [
+        "12월 10일 기준 아이셰어즈 러셀 1000 가치 ETF 약 20% 상승",
+        "12월 10일 기준 아이셰어즈 러셀 1000 성장 ETF 약 10.5% 하락",
+        "10년 만기 미 국채 금리 5% 육박"
+      ]
+    },
+    {
+      "title": "AI 인프라 투자 과열과 데이터 센터 조정",
+      "title_ko": "AI 인프라 투자 과열과 데이터 센터 조정",
+      "summary_ko": "AI 투자와 데이터 센터 구축을 둘러싼 거품 우려와 프로젝트 지연이 반도체 및 관련 하드웨어 주가에 하방 압력을 가 중",
+      "source": "CNBC",
+      "link": "https://www.youtube.com/watch?v=Mxt3y5QS_E8",
+      "published": "2026-12-11 18:39:17",
+      "kind": "media",
+      "tag": "AI 투자 · 반도체 수요",
+      "direction": "negative",
+      "n_channels": 6,
+      "lines": [
+        "JP모건 발표 : 대형 하이퍼스케러어 지난해 9000억 달러 지출 및 내년 1조 7000억 달러 전망",
+        "CNBC 출연자 발언 : 바클레이즈 분석 : 연준 긴축과 성장 둔화로 매수 유인 부족 및 20% 안팎의 조정 가능성",
+        "미즈호 트레이딩 데스크 발언 : 엔비디아의 자금줄이 공식적으로 닫힌 첫 번째 신호",
+        "CNBC 출연자 발언 : UBS 분석 : AI 투자 사이클이 단기적으로 더 큰 도전에 직면할 것으로 봄",
+        "웰스파고 발언 : 신용 리스크가 프로젝트 지연으로 번지기 시작함"
       ]
     },
     {
@@ -88,82 +157,10 @@
       "kind": "media",
       "tag": "금리 · 연준",
       "direction": "negative",
-      "n_channels": 6,
+      "n_channels": 4,
       "lines": [
         "올해 마지막 연방공개시장위원회 회의에서 2번째 금리 인상 단행",
         "골드만삭스 임원 발언 : 연준의 인플레이션 대응 의지와 긴축적 금융 여건 속에서 채권 금리가 고점을 지나 하향 안정될 것으로"
-      ]
-    },
-    {
-      "title": "AI 인프라 투자 및 자금 조달",
-      "title_ko": "AI 인프라 투자 및 자금 조달",
-      "summary_ko": "AI 인프라 투자와 관련 부채 발행이 크게 늘었으나 고품질 기업들의 채권은 안전할 것으로 평가함",
-      "source": "Goldman Sachs",
-      "link": "https://www.youtube.com/watch?v=MdIqESp1K5U",
-      "published": "2026-12-11 10:30:27",
-      "kind": "media",
-      "tag": "AI 투자 · 반도체 수요",
-      "direction": "negative",
-      "n_channels": 5,
-      "lines": [
-        "스페이스X와 앤트로픽이 상장 기업으로 전환되며 시장에 막대한 기대감을 제공함",
-        "골드만삭스 임원 발언 : 엔비디아가 고점에서 약 3분의 1 수준의 가치를 상실했으나 AI 관련 밸류에이션 조정은 오히려 매수"
-      ]
-    },
-    {
-      "title": "Nissan to invest $1.4 billion in U.S. plants for new hybrid SUVs, trucks",
-      "source": "CNBC",
-      "link": "https://www.cnbc.com/2026/12/11/nissan-us-manufacturing-investment.html",
-      "published": "2026-12-11 09:00:01",
-      "title_ko": "닛산, 미국 하이브리드 SUV·트럭 공장에 14억 달러 투자",
-      "summary_ko": "테네시 7억 달러, 미시시피 7억 달러 배정",
-      "lines": [
-        "닛산의 미국 공장 하이브리드 및 신차 생산 관련 14억 달러 투자 발표",
-        "테네시주 공장 2곳에 약 7억 달러 배정",
-        "미시시피주 캔턴 공장에 7억 달러 투입 예정",
-        "양 주에 걸쳐 1,500개 새로운 일자리 창출 기대"
-      ]
-    },
-    {
-      "title": "미국 11월 물가 지표 및 인플레이션 둔화",
-      "title_ko": "미국 11월 물가 지표 및 인플레이션 둔화",
-      "summary_ko": "물가 상승률이 둔화되고 있으며 인플레이션이 추세적으로 상승하지는 않을 것이라는 전망",
-      "source": "한국투자증권 리서치톡톡",
-      "link": "https://www.youtube.com/watch?v=aog5eUVsEOw",
-      "published": "2026-12-11 07:56:04",
-      "kind": "media",
-      "tag": "물가",
-      "direction": "positive",
-      "n_channels": 5,
-      "lines": [
-        "한국투자증권 애널리스트 발언 : 에너지 기여도가 빠지고 유가와 가솔린 가격이 빠져 12월 헤드라인 물가 둔화 예상",
-        "한국투자증권 애널리스트 발언 : 공급 제약 완화와 유가 하락으로 인플레이션이 과도하게 높지 않음을 확인"
-      ]
-    },
-    {
-      "title": "U.S. House advances resolution to halt Iran war as government shutdown looms",
-      "source": "CNBC",
-      "link": "https://www.cnbc.com/2026/12/11/trump-iran-war-hormuz-oil.html",
-      "published": "2026-12-11 07:26:54",
-      "title_ko": "미 하원, 정부 셧다운 임박 속 이란 전쟁 중단 결의안 통과",
-      "summary_ko": "백악관, 미군 및 임무에 대한 즉각적 실질적 위험을 이유로 결의안 반대",
-      "lines": [
-        "미국 하원의 이란 적대행위 미군 철구 결의안 통과",
-        "찬성 213표 대 반대 208표 기록"
-      ]
-    },
-    {
-      "title": "Indian investors pull out from domestic stock market as foreign capital makes record comeback",
-      "source": "CNBC",
-      "link": "https://www.cnbc.com/2026/12/11/india-nifty-50-foreign-capital-ai.html",
-      "published": "2026-12-11 07:02:01",
-      "title_ko": "인도 투자자, 국내 주식시장 이탈 · 외국인 자본 사상 최대 복귀",
-      "summary_ko": "국내 투자자, 인도 주요 거래소 상장사 유통 주식 시가총액 43% 이상 보유",
-      "lines": [
-        "인도 국내 기관투자자 11월 62억 달러 주식 순매도",
-        "인도 개인투자자 11월 40억 달러 주식 매도",
-        "외국인 투자자 11월 인도 주식 166억 달러 순매수",
-        "외국인 투자자 월간 인도 주식 투자액 사상 최고 기록"
       ]
     }
   ]
