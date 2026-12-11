@@ -110,11 +110,12 @@ def price_chart(c):
 POST = os.path.join(HERE, "samples", "thread_post_lges.html")   # 발행된 기사 본문 칸(www.newfact.app/2026/12/lg-energy-solution-resumes-global-plants.html)
 
 
-def build(t, card=False):
+def build(t, card=False, label=True):
     post = open(POST, encoding="utf-8").read()
     mark = '<span style="display:block;font-size:26px;line-height:38px;">'   # 제목 바로 위에 재료 종류 라벨(맨 위 작은 줄은 테마가 머리 줄로 옮겨 가 자리가 없다)
     assert post.count(mark) == 1
-    post = post.replace(mark, f'<span style="display:block;margin:0 0 8px;line-height:1;font-weight:400;">{dk.pill(t["kind"], bare=True)}</span>' + mark, 1)
+    if label:
+        post = post.replace(mark, f'<span style="display:block;margin:0 0 8px;line-height:1;font-weight:400;">{dk.pill(t["kind"], bare=True)}</span>' + mark, 1)
     i = post.index("관련 정보</span>")
     i = post.rindex("<h2", 0, i)   # 본문 끝 ~ `관련 정보` 사이에 끼운다
     chart = f'<div style="margin:0 0 8px;">{price_chart(t["chart"])}</div>'
@@ -176,7 +177,7 @@ def build_cut(t):
     import copy
     t = copy.deepcopy(t)
     t["days"][-1][1].append(("S&P, 신용도 불확실성 경고", "S&P", "negative"))
-    post = build(t, card=True)
+    post = build(t, card=True, label=False)   # 제목 위 재료 종류 라벨 없음 — 종류 값은 기록에만
     c = dict(t["chart"], title="가동 중단 전 마지막 종가(12월 4일) 대비 등락")
     old = f'<div style="margin:0 0 8px;">{price_chart(t["chart"])}</div>'
     assert post.count(old) == 1
