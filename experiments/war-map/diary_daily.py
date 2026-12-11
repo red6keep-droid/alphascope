@@ -200,7 +200,8 @@ def code_values(df, ts, mkt, levels):
     i = df.index.get_loc(ts)
     row = df.iloc[i]
     scene = PS.pick_b(row)
-    hero = PS.SCENES[scene][0]
+    # 주인공 = 그림 카드 묶음의 주인공(그림에 없는 캐릭터 검사와 같은 기준). 12-11: R4 는 장면 표에선 분석이인데 되밀림 카드엔 하락이 — 두 검사가 서로 막아 늘 held
+    hero = PK.GROUP_HERO[PK.SCENE_GROUP[scene]]
     r = float(row.ret)
     # 세기 말 · 연속은 주인공이 아니라 그날 등락 방향으로(12-11: R4 는 주인공 분석이인데 −2.91% 날에 `제자리 대치`가 붙어 세 번 모두 검사에 걸림)
     if scene == "M1" or r == 0:
