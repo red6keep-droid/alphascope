@@ -221,6 +221,56 @@ def build_top(t):
     return post[:i] + body + post[j:]
 
 
+# ── 종류가 다른 기사 두 편 — 같은 틀(기사 본문 → Timeline → 그 기사에만 있는 문단 → 주가 그래프)에 재료 종류마다 다른 내용 ──
+KINDS = {
+    "hanwha": {   # 수주 = 회사에 얼마나 큰 돈인가
+        "post": "thread_post_hanwha.html",   # www.newfact.app/2026/12/hanwha-ocean-lng-carrier-facility-orders.html
+        "head": "한화오션, 미주 · 아시아서 액화천연가스 운반선 · 설비 수주",
+        "days": [("12.09", [("미주 지역 선주와 LNG 운반선 10척 3조 2,222억 원 계약", "공시", "positive")]),
+                 ("12.10", [("아시아 지역 선주와 부유식 LNG 저장 · 재기화 설비 1척 4,724억 원 계약", "공시", "positive")])],
+        "paras": [
+            f"{B}두 계약을 합치면 지난해 매출의 28.9%입니다.</b> LNG 운반선 10척 3조 2,222억 원은 지난해 매출 12조 7,835억 원의 25.2%, "
+            "부유식 저장 · 재기화 설비 1척 4,724억 원은 3.7%입니다. 대금은 공사 진척에 따라 받습니다.",
+            f"{B}두 계약에는 취소 조건이 있습니다.</b> 공시에는 LNG 운반선 계약은 상대방이 일부를 취소할 수 있고, 부유식 설비 계약은 상대방이 특정 조건에서 취소할 수 있다고 적혀 있습니다.",
+            f"{B}올해 수주 공시는 20건입니다.</b> 12월 9일과 10일 공시가 19번째, 20번째입니다.",
+            f"{B}수주 공시 뒤 한화오션은 상승했고 같은 업종 두 종목은 하락했습니다.</b> 공시 전날인 8일 종가와 견주면 한화오션은 9일 1.97%, 10일 2.96% 높았고 11일 종가는 0.59% 높습니다. "
+            "11일까지 HD한국조선해양은 0.96%, 삼성중공업은 1.44%, 코스피는 4.96% 하락했습니다. 10일 거래량은 200만 주로 앞선 5거래일 평균의 2.7배였습니다.",
+            "chart",
+        ],
+        "chart": {"title": "수주 공시 전날(12월 8일) 종가 대비 등락", "labels": ["8일", "9일", "10일", "11일"],
+                  "series": [("한화오션", [50700, 51700, 52200, 51000]), ("HD한국조선해양", [259500, 256500, 253000, 257000]), ("삼성중공업", [15930, 15770, 15880, 15700])],
+                  "base": ("코스피", [5328.41, 5260.88, 5351.09, 5064.32])},
+    },
+    "kolon": {   # 증자 = 내 주식 몫이 달라지나
+        "post": "thread_post_kolon.html",   # www.newfact.app/2026/12/kolon-tissuegene-funding-exchangeable.html
+        "head": "코오롱티슈진 1,000억원 규모 유상증자 결의 및 코오롱 교환사채 발행",
+        "days": [("12.07", [("미국 임상 3상(TGC-12301) 공동 1차 평가지표 미충족", "공시", "negative")]),
+                 ("12.09", [("코오롱, 코오롱티슈진 주식을 교환 대상으로 1,000억 원 교환사채 발행 결정", "공시", None),
+                            ("1,000억 원 제3자 배정 유상증자 결의, 코오롱 전액 참여", "공시", None)])],
+        "paras": [
+            f"{B}새로 발행하는 주식은 지금 주식의 13.5%입니다.</b> 유상증자로 229만 688주를 새로 발행하고, 발행 전 주식은 1,699만 4,032주입니다. 새 주식은 제3자 배정으로 코오롱이 모두 받습니다.",
+            f"{B}유상증자는 올해 두 번째입니다.</b> 3월 6일에도 제3자 배정으로 600억 원을 모았고, 같은 날 코오롱이 교환사채 발행을 결정했습니다. "
+            "임상 3상 결과 공시도 7월 20일에 이어 12월 7일이 올해 두 번째입니다.",
+            f"{B}11일 종가는 임상 결과 발표 전보다 26.0% 낮습니다.</b> 코오롱티슈진은 결과 발표를 앞둔 4일 16.2% 하락했고, 3상 1차 평가지표를 충족하지 못했다고 공시한 7일 31.9% 하락했습니다. "
+            "유상증자를 공시한 9일에는 16.7%, 10일에는 30.1% 상승했고 11일에는 13.2% 하락했습니다. 3일부터 11일까지 코오롱은 1.6%, 코스닥은 6.4% 하락했습니다. "
+            "9일 거래량은 1,885만 주로 12월 첫 사흘 평균의 27배였습니다.",
+            "chart",
+        ],
+        "chart": {"title": "임상 결과 발표 전(12월 3일) 종가 대비 등락", "labels": ["3일", "4일", "7일", "8일", "9일", "10일", "11일"],
+                  "series": [("코오롱티슈진", [15560, 13040, 8880, 8730, 10190, 13260, 11510]), ("코오롱", [22000, 19750, 19030, 22450, 22250, 22900, 21650])],
+                  "base": ("코스닥", [756.13, 711.39, 707.27, 729.53, 724.63, 733.78, 707.88])},
+    },
+}
+
+
+def build_kind(k):
+    """기사 본문은 그대로, `관련 정보` 앞에 Timeline(회색 카드 · 두 날 넘게 이어질 때만) → 그 기사에만 있는 문단 → 주가 그래프."""
+    post = open(os.path.join(HERE, "samples", k["post"]), encoding="utf-8").read()
+    j = post.rindex("<h2", 0, post.index("관련 정보</span>"))
+    para = lambda x: f'<div style="margin:6px 0 8px;">{price_chart(k["chart"])}</div>' if x == "chart" else P + x + "</p>"   # noqa: E731
+    return post[:j] + timeline(k, card=True) + "".join(para(x) for x in k["paras"]) + post[j:]
+
+
 def main():
     import re
     svg = re.search(r"<svg class='logo-full'.*?</svg>", open(os.path.join(HERE, "..", "..", "index.html"), encoding="utf-8").read(), re.S)
@@ -237,6 +287,11 @@ def main():
     if svg:
         body = body.replace(dk.WRAP_OPEN, dk.WRAP_OPEN + f"<template data-nf-logo>{svg.group(0)}</template>", 1)
     print(dk.write_mock(body, os.path.join(OUT, "mock_news_thread_cut.html"), "Newfact 주요 기사 : LG에너지솔루션 — 나눠 그린 판"))
+    for key, k in KINDS.items():
+        body = build_kind(k)
+        if svg:
+            body = body.replace(dk.WRAP_OPEN, dk.WRAP_OPEN + f"<template data-nf-logo>{svg.group(0)}</template>", 1)
+        print(dk.write_mock(body, os.path.join(OUT, f"mock_news_thread_{key}.html"), "Newfact 주요 기사 : " + k["head"]))
     body = build_top(THREAD)
     if svg:
         body = body.replace(dk.WRAP_OPEN, dk.WRAP_OPEN + f"<template data-nf-logo>{svg.group(0)}</template>", 1)
