@@ -2,7 +2,7 @@
 
 화면이 답하는 질문 = "이 일은 어디서 시작해 지금 어디까지 왔고, 그 사이 주가는 어떻게 움직였나".
 모양 = Newfact 글(news_render.render)과 같은 머리(작은 날짜 줄 · 제목 26/38 · 보라 요약 상자) + 구획 둘.
-  ① 날짜순 사실 — 날짜 칸 + 사실 줄 16/26, 줄 끝 회색 낸 곳(공시 · 회사) · 방향 라벨은 값이 있는 줄만.
+  ① 타임라인 — 최근 날이 맨 위, 세로 점선 · 마디(증시 전망 타임라인 꼴) + 날짜 줄 · 사실 줄 16/26, 줄 끝 회색 낸 곳(공시 · 회사) · 방향 라벨은 값이 있는 줄만.
   ② 주가 — 같은 기간 종목 · 같은 업종 종목 선 + 코스피(비교 대상) 선 그래프(dk.trend_card).
 값은 손으로 넣은 표본(THREAD) — 틀 확인용. AI 0 · 블로그 쓰기 0 · 받기 0, 로컬 HTML 만.
 
@@ -59,14 +59,27 @@ def tail(by):
 
 def fact_row(text, by, d):
     label = (" " + dk.dir_box(d, dk.DIR_FACT)) if d else ""
-    return f'<span style="display:block;{FACT}margin:0 0 6px;">{dk.esc(text)}{tail(by)}{label}</span>'
+    return f'<span style="display:block;{FACT}margin:0 0 4px;">{dk.esc(text)}{tail(by)}{label}</span>'
 
 
-def day_block(day, facts, first):
+TL_LINE, TL_RAIL, TL_DOT = "#CBD5E1", 20, 8   # 세로 점선 · 레일 폭 · 지난 날 점 = 증시 전망 타임라인(hypo_pages._tl_row)과 같은 값
+CLOCK = ('<svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true" '
+         'style="flex:none;color:#111;"><circle cx="8" cy="8" r="6.5"/><path d="M8 4.5V8l2.5 1.5"/></svg>')
+DOT = f'<span style="display:block;width:{TL_DOT}px;height:{TL_DOT}px;box-sizing:border-box;border:2px solid {TL_LINE};border-radius:50%;background:#fff;"></span>'
+
+
+def day_block(day, facts, first, last=False, rail=True):
+    """타임라인 한 날 = 왼쪽 레일(위 점선 · 마디 · 아래 점선) + 오른쪽 날짜 줄 · 사실 줄. 맨 위(가장 최근 날) 마디 = 시계, 지난 날 = 점."""
     rows = "".join(fact_row(*f) for f in facts)
-    return (f'<div style="display:flex;align-items:flex-start;padding:{14 if first else 16}px {dk.ALIGN_PX}px 10px;{"" if first else "box-shadow:inset 0 1px 0 #E2E8F0;"}">'
-            f'<span style="flex:0 0 {DAY_W}px;font-size:{dk.TINY};line-height:26px;color:#111;font-weight:700;">{dk.esc(day)}</span>'
-            f'<span style="flex:1 1 0;min-width:0;">{rows}</span></div>')
+    body = (f'<span style="display:block;font-size:16px;line-height:26px;color:#111;font-weight:700;">{dk.esc(day)}</span>'
+            f'<span style="display:block;padding:2px 0 {0 if last else 18}px;">{rows}</span>')
+    if not rail:
+        return f'<div style="padding:14px {dk.ALIGN_PX}px 0;">{body}</div>'
+    seg = f"width:0;border-left:1px dashed {TL_LINE};"
+    r = (f'<span aria-hidden="true" style="display:flex;flex-direction:column;align-items:center;flex:none;width:{TL_RAIL}px;">'
+         f'<span style="display:flex;align-items:center;justify-content:center;height:26px;flex:none;">{CLOCK if first else DOT}</span>'
+         f'<span style="{"width:0;" if last else seg}flex:1;min-height:0;"></span></span>')
+    return f'<div style="display:flex;align-items:stretch;gap:8px;padding:0 {dk.ALIGN_PX}px;">{r}<div style="flex:1;min-width:0;">{body}</div></div>'
 
 
 def pct(xs):
@@ -89,9 +102,10 @@ def build(t):
             f'<span style="display:block;font-size:26px;line-height:38px;">{dk.esc(t["title"])}</span></h2>'
             f'<div style="background:{th["card"]};border-radius:10px;padding:{23 - dk.VP}px 19px;margin:0 0 26px;">'
             f'<p data-seo-lead="1" data-lead="1" style="margin:0;{SR.BODY_WRAP}font-weight:700;color:#111;">{dk.esc(t["lead"])}</p></div>')
-    flow = "".join(day_block(d, fs, i == 0) for i, (d, fs) in enumerate(t["days"]))
+    days = [(d, fs[::-1]) for d, fs in t["days"][::-1]]   # 최근 날이 맨 위 · 날 안에서도 최근 사실이 위
+    flow = '<div style="margin:14px 0 8px;">' + "".join(day_block(d, fs, i == 0, i == len(days) - 1) for i, (d, fs) in enumerate(days)) + "</div>"
     moves = price_chart(t["chart"])
-    react = "".join(day_block(d, [(x, by, None)], True) for d, x, by in t["react"])
+    react = "".join(day_block(d, [(x, by, None)], True, True, rail=False) for d, x, by in t["react"])
     body = (head + dk.section("지금 어디까지 왔나", flow, line=True)
             + dk.section("주가는 어떻게 움직였나", moves + react, line=False))
     return dk.WRAP_OPEN + body + dk.WRAP_CLOSE
