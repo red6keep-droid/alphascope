@@ -1,289 +1,4 @@
 {
- "d4bd73fb2865": {
-  "lines": [
-   "하워드 루트닉 상무장관의 12월 17일 상원 은행위원회 증언 예정",
-   "엔비디아 CEO 젠슨 황과 법률 고문 팀 테터의 의회 질의 증언 진행"
-  ],
-  "tags": [
-   {
-    "scope": "market",
-    "tickers": [],
-    "sector": null,
-    "issue": "REGULATION",
-    "dir": "neutral",
-    "stage": "talk"
-   },
-   {
-    "scope": "stock",
-    "tickers": [
-     "NVDA"
-    ],
-    "sector": "SMH",
-    "issue": "REGULATION",
-    "dir": "negative",
-    "stage": "done"
-   }
-  ],
-  "model": "gemini-3.5-flash-lite",
-  "at": "2026-12-04T12:46:36.628139+00:00",
-  "n_src": 900
- },
- "233de698fd78": {
-  "lines": [
-   "테슬라의 텍사스주 오스틴 사이버캡 무인 택시 서비스 운행 개시",
-   "테슬라의 연례 주주총회 개최"
-  ],
-  "tags": [
-   {
-    "scope": "stock",
-    "tickers": [
-     "TSLA"
-    ],
-    "sector": "XLY",
-    "issue": "CORP_EVENT",
-    "dir": "positive",
-    "stage": "done"
-   },
-   {
-    "scope": "stock",
-    "tickers": [
-     "TSLA"
-    ],
-    "sector": "XLY",
-    "issue": "CORP_EVENT",
-    "dir": "neutral",
-    "stage": "done"
-   }
-  ],
-  "model": "gemini-3.5-flash-lite",
-  "at": "2026-12-04T12:46:36.628139+00:00",
-  "n_src": 900
- },
- "f72950c6793c": {
-  "lines": [
-   "목요일 비트코인 보유자들의 40억 달러 손실 실현 기록",
-   "금요일 오전 5시 26분 기준 비트코인 거래 가격 5만 1343달러"
-  ],
-  "tags": [
-   null,
-   null
-  ],
-  "model": "gemini-3.5-flash-lite",
-  "at": "2026-12-04T12:46:36.628139+00:00",
-  "n_src": 900
- },
- "57031a6cbddf": {
-  "lines": [
-   "2026년 F1 페라리 기업가치 100억 달러 기록",
-   "11개 F1 팀 평균 가치 54억 달러 집계",
-   "2020년 12월 MSP스포츠캐피털 주도 투자자 그룹 맥라렌 지분 29% 인수"
-  ],
-  "tags": [
-   {
-    "scope": "sector",
-    "tickers": [],
-    "sector": "XLY",
-    "issue": "CORP_EVENT",
-    "dir": "neutral",
-    "stage": "done"
-   },
-   {
-    "scope": "sector",
-    "tickers": [],
-    "sector": "XLY",
-    "issue": "CORP_EVENT",
-    "dir": "neutral",
-    "stage": "done"
-   },
-   {
-    "scope": "sector",
-    "tickers": [],
-    "sector": "XLY",
-    "issue": "CORP_EVENT",
-    "dir": "neutral",
-    "stage": "done"
-   }
-  ],
-  "model": "gemini-3.5-flash-lite",
-  "at": "2026-12-04T12:46:42.927805+00:00",
-  "n_src": 900
- },
- "c68a62385f3f": {
-  "lines": [
-   "트럼프 미디어 주가 목요일 7.6% 하락",
-   "금요일 비트코인 가격 5만18.15달러 기록",
-   "트럼프 미디어 블록체인닷컴 계열사 및 코인베이스 자회사로부터 2억 달러 차입"
-  ],
-  "tags": [
-   null,
-   {
-    "scope": "sector",
-    "tickers": [],
-    "sector": "XLF",
-    "issue": "CRYPTO",
-    "dir": "negative",
-    "stage": "done"
-   },
-   null
-  ],
-  "model": "gemini-3.5-flash-lite",
-  "at": "2026-12-04T12:46:42.927805+00:00",
-  "n_src": 900
- },
- "b7925657ca1f": {
-  "lines": [
-   "러시아 유럽 정부들의 칼리닌그라드 봉쇄 및 병합 계획 논의 비난"
-  ],
-  "tags": [
-   {
-    "scope": "market",
-    "tickers": [],
-    "sector": null,
-    "issue": "GEOPOLITICS",
-    "dir": "negative",
-    "stage": "talk"
-   }
-  ],
-  "model": "gemini-3.5-flash-lite",
-  "at": "2026-12-04T12:46:42.927805+00:00",
-  "n_src": 900
- },
- "e6928d919a04": {
-  "lines": [
-   "오픈에이아이 4분기 내부 매출 목표치 미달",
-   "앤스로픽 완전희석 가치 1조 5000억 달러 규모 기업공개 완료"
-  ],
-  "tags": [
-   {
-    "scope": "sector",
-    "tickers": [],
-    "sector": "SMH",
-    "issue": "EARNINGS",
-    "dir": "negative",
-    "stage": "done"
-   },
-   {
-    "scope": "sector",
-    "tickers": [],
-    "sector": "SMH",
-    "issue": "CORP_EVENT",
-    "dir": "positive",
-    "stage": "done"
-   }
-  ],
-  "model": "gemini-3.5-flash-lite",
-  "at": "2026-12-04T12:46:48.800717+00:00",
-  "n_src": 900
- },
- "9b95a5d85948": {
-  "lines": [
-   "런던 증시 에프티에스이 100 지수 사상 최고치 마감"
-  ],
-  "tags": [
-   {
-    "scope": "market",
-    "tickers": [],
-    "sector": null,
-    "issue": "MARKET_STRUCTURE",
-    "dir": "neutral",
-    "stage": "done",
-    "price": true
-   }
-  ],
-  "model": "gemini-3.5-flash-lite",
-  "at": "2026-12-04T12:46:48.800717+00:00",
-  "n_src": 900
- },
- "465b67aa4049": {
-  "lines": [
-   "미국 정보기관과 대형 기술기업의 암호화 기술 부각"
-  ],
-  "tags": [
-   {
-    "scope": "sector",
-    "tickers": [],
-    "sector": "XLK",
-    "issue": "REGULATION",
-    "dir": "uncertain",
-    "stage": "done"
-   }
-  ],
-  "model": "gemini-3.5-flash-lite",
-  "at": "2026-12-04T12:46:48.800717+00:00",
-  "n_src": 900
- },
- "a9cdf631b679": {
-  "lines": [
-   "미군 생존자, 쿠웨이트 이란 드론 공격 당시 군 방어 및 의료 대응 부실 증언",
-   "미 육군, 3월 1일 쿠웨이트 공습 당시 모든 보호 노력 기울였다는 기존 입장 유지"
-  ],
-  "tags": [
-   {
-    "scope": "market",
-    "tickers": [],
-    "sector": null,
-    "issue": "GEOPOLITICS",
-    "dir": "negative",
-    "stage": "done"
-   },
-   {
-    "scope": "market",
-    "tickers": [],
-    "sector": null,
-    "issue": "GEOPOLITICS",
-    "dir": "neutral",
-    "stage": "done"
-   }
-  ],
-  "model": "groq:qwen/qwen3.8-27b",
-  "at": "2026-12-04T12:46:56.936820+00:00",
-  "n_src": 900
- },
- "cafc5465970a": {
-  "lines": [
-   "맥스 베르스타펜, F1 레이싱에서 데이터와 경험 및 직관의 균형 강조",
-   "베르스타펜, 라스베이그 그랑프리 우승 직후 인터뷰 진행"
-  ],
-  "tags": [
-   {
-    "scope": "sector",
-    "tickers": [],
-    "sector": "XLY",
-    "issue": "OTHER",
-    "dir": "neutral",
-    "stage": "done"
-   },
-   {
-    "scope": "sector",
-    "tickers": [],
-    "sector": "XLY",
-    "issue": "OTHER",
-    "dir": "neutral",
-    "stage": "done"
-   }
-  ],
-  "model": "groq:qwen/qwen3.8-27b",
-  "at": "2026-12-04T12:46:56.936820+00:00",
-  "n_src": 900
- },
- "4ee3d956d0e0": {
-  "lines": [
-   "인도네시아, 단일 광업 면허에서 3000억 달러 규모 구리 및 금 매장량 발견 언급"
-  ],
-  "tags": [
-   {
-    "scope": "sector",
-    "tickers": [],
-    "sector": "XLB",
-    "issue": "OTHER",
-    "dir": "positive",
-    "stage": "done"
-   }
-  ],
-  "model": "groq:qwen/qwen3.8-27b",
-  "at": "2026-12-04T12:46:56.936820+00:00",
-  "n_src": 900
- },
  "f29af8c7d36a": {
   "lines": [
    "CCC 등급 이하 정크본드 수익률 18% 상회",
@@ -3674,6 +3389,376 @@
   ],
   "model": "gemini-3.5-flash-lite",
   "at": "2026-12-10T21:47:53.082636+00:00",
+  "n_src": 900
+ },
+ "05e33a811896": {
+  "lines": [
+   "엔스크레일, 웨스트버지니아 인공지능 캠퍼스 공사 중단",
+   "앤스로픽, 모나크 컴퓨트 캠퍼스 용량 임대 계약 체결"
+  ],
+  "tags": [
+   {
+    "scope": "sector",
+    "tickers": [],
+    "sector": "SMH",
+    "issue": "CORP_EVENT",
+    "dir": "negative",
+    "stage": "done"
+   },
+   {
+    "scope": "sector",
+    "tickers": [],
+    "sector": "SMH",
+    "issue": "CORP_EVENT",
+    "dir": "positive",
+    "stage": "done"
+   }
+  ],
+  "model": "gemini-3.5-flash-lite",
+  "at": "2026-12-11T12:48:41.101185+00:00",
+  "n_src": 900
+ },
+ "dcdad7fd8886": {
+  "lines": [
+   "빌 게이츠, 인공지능 발전으로 매주 사이버 공격 발생 전망"
+  ],
+  "tags": [
+   {
+    "scope": "stock",
+    "tickers": [
+     "MSFT"
+    ],
+    "sector": "XLK",
+    "issue": "REGULATION",
+    "dir": "negative",
+    "stage": "talk"
+   }
+  ],
+  "model": "gemini-3.5-flash-lite",
+  "at": "2026-12-11T12:48:41.101185+00:00",
+  "n_src": 900
+ },
+ "81bc0723e7e4": {
+  "lines": [
+   "2027년 만기 채권 규모, 2026년의 4배 수준"
+  ],
+  "tags": [
+   {
+    "scope": "sector",
+    "tickers": [],
+    "sector": "XLF",
+    "issue": "CREDIT_BANKS",
+    "dir": "negative",
+    "stage": "done"
+   }
+  ],
+  "model": "gemini-3.5-flash-lite",
+  "at": "2026-12-11T12:48:41.101185+00:00",
+  "n_src": 900
+ },
+ "be12528e47e8": {
+  "lines": [
+   "UPS·FedEx·USPS·아마존 등 물류 거대 기업들이最后一公里 배송 시장 점유율 대부분 보유",
+   "2일 배송이 보편화되며最后一公里 배송 시장 신규 진입 기업 수 증가"
+  ],
+  "tags": [
+   {
+    "scope": "stock",
+    "tickers": [
+     "AMZN"
+    ],
+    "sector": "XLY",
+    "issue": "MARKET_STRUCTURE",
+    "dir": "neutral",
+    "stage": "done"
+   },
+   {
+    "scope": "sector",
+    "tickers": [],
+    "sector": "XLI",
+    "issue": "MARKET_STRUCTURE",
+    "dir": "neutral",
+    "stage": "done"
+   }
+  ],
+  "model": "groq:qwen/qwen3.8-27b",
+  "at": "2026-12-11T12:49:38.500355+00:00",
+  "n_src": 900
+ },
+ "b15725933b88": {
+  "lines": [
+   "2025년과 2026년 3분기 미국 유료 TV 가입자 순증가 기록",
+   "2026년 3분기 미국 가계 약 30만 가구 유료 TV 신규 가입",
+   "유튜브 TV·슬링 TV 등 디지털 번들 제공사가 유료 TV 가입 증가 대부분 차지"
+  ],
+  "tags": [
+   {
+    "scope": "sector",
+    "tickers": [],
+    "sector": "XLC",
+    "issue": "MARKET_STRUCTURE",
+    "dir": "positive",
+    "stage": "done"
+   },
+   {
+    "scope": "sector",
+    "tickers": [],
+    "sector": "XLC",
+    "issue": "MARKET_STRUCTURE",
+    "dir": "positive",
+    "stage": "done"
+   },
+   {
+    "scope": "sector",
+    "tickers": [],
+    "sector": "XLC",
+    "issue": "MARKET_STRUCTURE",
+    "dir": "neutral",
+    "stage": "done"
+   }
+  ],
+  "model": "groq:qwen/qwen3.8-27b",
+  "at": "2026-12-11T12:49:38.500355+00:00",
+  "n_src": 900
+ },
+ "936afef992d2": {
+  "lines": [
+   "미국·이스라엘 정치 변화로 이란 전쟁 긴장 완화 기대감에 유가 급락",
+   "브렌트유 선물 4.6% 하락한 배럴당 85.75달러 거래",
+   "미국 WTI 원유 선물 4.8% 하락한 배럴당 78.02달러 기록",
+   "미국 하원, 의회 승인 없이 이란 군사 행동 중단 결의안 가결"
+  ],
+  "tags": [
+   {
+    "scope": "sector",
+    "tickers": [],
+    "sector": "XLE",
+    "issue": "GEOPOLITICS",
+    "dir": "negative",
+    "stage": "done"
+   },
+   {
+    "scope": "sector",
+    "tickers": [],
+    "sector": "XLE",
+    "issue": "MARKET_STRUCTURE",
+    "dir": "neutral",
+    "stage": "done",
+    "price": true
+   },
+   {
+    "scope": "sector",
+    "tickers": [],
+    "sector": "XLE",
+    "issue": "MARKET_STRUCTURE",
+    "dir": "neutral",
+    "stage": "done",
+    "price": true
+   },
+   {
+    "scope": "market",
+    "tickers": [],
+    "sector": null,
+    "issue": "GEOPOLITICS",
+    "dir": "positive",
+    "stage": "done"
+   }
+  ],
+  "model": "groq:qwen/qwen3.8-27b",
+  "at": "2026-12-11T12:49:38.500355+00:00",
+  "n_src": 900
+ },
+ "f93becede667": {
+  "lines": [
+   "IEA의 2027년 글로벌 석유 공급 전망치 하루 130만 배럴 하향 조정",
+   "중동 및 러시아의 유조선과 에너지 인프라 공격 증가"
+  ],
+  "tags": [
+   {
+    "scope": "sector",
+    "tickers": [],
+    "sector": "XLE",
+    "issue": "OIL_ENERGY",
+    "dir": "negative",
+    "stage": "done"
+   },
+   {
+    "scope": "sector",
+    "tickers": [],
+    "sector": "XLE",
+    "issue": "GEOPOLITICS",
+    "dir": "negative",
+    "stage": "done"
+   }
+  ],
+  "model": "gemini-3.5-flash-lite",
+  "at": "2026-12-11T12:49:45.160389+00:00",
+  "n_src": 900
+ },
+ "db8dcf5d7678": {
+  "lines": [
+   "닛산의 미국 공장 하이브리드 및 신차 생산 관련 14억 달러 투자 발표",
+   "테네시주 공장 2곳에 약 7억 달러 배정",
+   "미시시피주 캔턴 공장에 7억 달러 투입 예정",
+   "양 주에 걸쳐 1,500개 새로운 일자리 창출 기대"
+  ],
+  "tags": [
+   {
+    "scope": "sector",
+    "tickers": [],
+    "sector": "XLY",
+    "issue": "CORP_EVENT",
+    "dir": "positive",
+    "stage": "talk"
+   },
+   {
+    "scope": "sector",
+    "tickers": [],
+    "sector": "XLY",
+    "issue": "CORP_EVENT",
+    "dir": "neutral",
+    "stage": "talk"
+   },
+   {
+    "scope": "sector",
+    "tickers": [],
+    "sector": "XLY",
+    "issue": "CORP_EVENT",
+    "dir": "neutral",
+    "stage": "talk"
+   },
+   {
+    "scope": "sector",
+    "tickers": [],
+    "sector": "XLY",
+    "issue": "GROWTH_JOBS",
+    "dir": "positive",
+    "stage": "talk"
+   }
+  ],
+  "model": "gemini-3.5-flash-lite",
+  "at": "2026-12-11T12:49:45.160389+00:00",
+  "n_src": 900
+ },
+ "cdce9b46c1d3": {
+  "lines": [
+   "미국 하원의 이란 적대행위 미군 철구 결의안 통과",
+   "찬성 213표 대 반대 208표 기록"
+  ],
+  "tags": [
+   {
+    "scope": "market",
+    "tickers": [],
+    "sector": null,
+    "issue": "GEOPOLITICS",
+    "dir": "positive",
+    "stage": "done"
+   },
+   {
+    "scope": "market",
+    "tickers": [],
+    "sector": null,
+    "issue": "GEOPOLITICS",
+    "dir": "neutral",
+    "stage": "done"
+   }
+  ],
+  "model": "gemini-3.5-flash-lite",
+  "at": "2026-12-11T12:49:45.160389+00:00",
+  "n_src": 900
+ },
+ "be43405ea648": {
+  "lines": [
+   "인도 국내 기관투자자 11월 62억 달러 주식 순매도",
+   "인도 개인투자자 11월 40억 달러 주식 매도",
+   "외국인 투자자 11월 인도 주식 166억 달러 순매수",
+   "외국인 투자자 월간 인도 주식 투자액 사상 최고 기록"
+  ],
+  "tags": [
+   {
+    "scope": "sector",
+    "tickers": [],
+    "sector": "XLK",
+    "issue": "MARKET_STRUCTURE",
+    "dir": "negative",
+    "stage": "done"
+   },
+   {
+    "scope": "sector",
+    "tickers": [],
+    "sector": "XLK",
+    "issue": "MARKET_STRUCTURE",
+    "dir": "negative",
+    "stage": "done"
+   },
+   {
+    "scope": "sector",
+    "tickers": [],
+    "sector": "XLK",
+    "issue": "MARKET_STRUCTURE",
+    "dir": "positive",
+    "stage": "done"
+   },
+   {
+    "scope": "sector",
+    "tickers": [],
+    "sector": "XLK",
+    "issue": "MARKET_STRUCTURE",
+    "dir": "positive",
+    "stage": "done"
+   }
+  ],
+  "model": "groq:qwen/qwen3.8-27b",
+  "at": "2026-12-11T12:50:40.071671+00:00",
+  "n_src": 900
+ },
+ "d53bbe907f31": {
+  "lines": [
+   "안트로픽 AI 모델 양자 내성 암호 표준 수학적 단축 경로 발견",
+   "영국 사이버보안센터 단축 경로 실현 불가능 평가",
+   "비트코인 41,000달러 하회 후 50,000달러 상회"
+  ],
+  "tags": [
+   null,
+   {
+    "scope": "sector",
+    "tickers": [],
+    "sector": "XLK",
+    "issue": "REGULATION",
+    "dir": "positive",
+    "stage": "done"
+   },
+   null
+  ],
+  "model": "groq:qwen/qwen3.8-27b",
+  "at": "2026-12-11T12:50:40.071671+00:00",
+  "n_src": 900
+ },
+ "992ab9890df0": {
+  "lines": [
+   "영국 포워드 디플로이드 엔지니어 약 2,800명 활동",
+   "영국 포워드 디플로이드 엔지니어 평균 연봉 13만 500달러"
+  ],
+  "tags": [
+   {
+    "scope": "sector",
+    "tickers": [],
+    "sector": "XLK",
+    "issue": "GROWTH_JOBS",
+    "dir": "neutral",
+    "stage": "done"
+   },
+   {
+    "scope": "sector",
+    "tickers": [],
+    "sector": "XLK",
+    "issue": "GROWTH_JOBS",
+    "dir": "neutral",
+    "stage": "done"
+   }
+  ],
+  "model": "groq:qwen/qwen3.8-27b",
+  "at": "2026-12-11T12:50:40.071671+00:00",
   "n_src": 900
  }
 }

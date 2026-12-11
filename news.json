@@ -1,171 +1,169 @@
 {
-  "updated_at": "2026-12-10 21:47:53 UTC",
+  "updated_at": "2026-12-11 12:50:40 UTC",
   "items": [
     {
-      "title": "Chip export control bills in peril as House fails to advance defense authorization measure",
+      "title": "Nvidia-backed Nscale signed $100 billion in AI deals. Now it’s scrambling for financing",
       "source": "CNBC",
-      "link": "https://www.cnbc.com/2026/12/10/congress-tries-to-squeeze-chip-export-controls-through-year-end-logjam.html",
-      "published": "2026-12-10 21:36:33",
-      "title_ko": "하원 국방수권법안 처리 불발로 칩 수출 통제 법안 위기",
-      "summary_ko": "엔비디아와 AMD의 AI 칩 대중국 판매 차단 법안, 국방법안 통과 난항으로 정체",
+      "link": "https://www.cnbc.com/2026/12/11/the-tech-download-nscale-financing.html",
+      "published": "2026-12-11 12:42:27",
+      "title_ko": "엔비디아 지원 엔스케일, 1,000억 달러 규모 AI 계약 체결 후 자금 조달 난항",
+      "summary_ko": "엔스케일은 자금 조달을 모색하며 웨스트버지니아 AI 캠퍼스 건설을 중단함",
       "lines": [
-        "하원, 엔비디아와 AMD의 대중국 AI 칩 수출 통제안 포함한 국방수권법안 부결",
-        "하원 표결에서 197대 224로 국방수권법안 부결"
+        "엔스크레일, 웨스트버지니아 인공지능 캠퍼스 공사 중단",
+        "앤스로픽, 모나크 컴퓨트 캠퍼스 용량 임대 계약 체결"
       ]
     },
     {
-      "title": "Jensen Huang apologizes to Congress for affair, says Nvidia will overhaul chip sales",
-      "title_ko": "젠슨 황, 의회에 불륜 사과하고 엔비디아 칩 판매 전면 개편 시사",
-      "summary_ko": "트럼프 사이버 국장 지명자 커스틴 데이비스, 위협 수준 역사상 최고라고 발언",
+      "title": "Bill Gates says cyberattacks will be ‘happening every week’ as AI proliferates",
+      "title_ko": "빌 게이츠, AI 확산으로 사이버 공격 매주 발생할 것",
+      "summary_ko": "금리 상승 속 사모신용 1,070억 달러 재융자 시험대",
       "source": "CNBC",
-      "link": "https://www.cnbc.com/2026/12/10/nvidia-jensen-huang-capitol-hill-classified.html",
-      "published": "2026-12-10 21:15:52",
+      "link": "https://www.cnbc.com/2026/12/11/bill-gates-cyberattacks-warning.html",
+      "published": "2026-12-11 12:35:55",
       "tag": "그 밖",
       "bundle": 2,
       "lines": [
-        "젠슨 황, 의회에 불륜 사과하고 엔비디아 칩 판매 전면 개편 시사",
-        "트럼프 사이버 국장 지명자 커스틴 데이비스, 위협 수준 역사상 최고라고 발언"
+        "빌 게이츠, AI 확산으로 사이버 공격 매주 발생할 것",
+        "금리 상승 속 사모신용 1,070억 달러 재융자 시험대"
       ]
     },
     {
-      "title": "Prediction markets whiff on Time ‘Person of the Year’ after Dario Amodei revealed as winner",
+      "title": "Last-mile delivery companies gain ground as retailers diversify carriers",
       "source": "CNBC",
-      "link": "https://www.cnbc.com/2026/12/10/time-person-year-dario-amodei-prediction-markets.html",
-      "published": "2026-12-10 21:12:47",
-      "title_ko": "다리오 아모데이 선정 속 예측 시장, 타임 올해의 인물 맞추기 실패",
-      "summary_ko": "다리오 아모데이의 선정 확률은 1퍼센트였던 반면 뉴욕 시장 조란 만다니는 90퍼센트 이상 기록",
+      "link": "https://www.cnbc.com/2026/12/11/why-retailers-are-turning-to-more-last-mile-delivery-companies.html",
+      "published": "2026-12-11 12:00:01",
+      "title_ko": "소매업체 운송사 다변화 속 마지막 마일 배송사 지분 확대",
+      "summary_ko": "UPS·FedEx·USPS·아마존 등 물류 거대 기업들이最后一公里 배송 시장 점유율 대부분 보유",
       "lines": [
-        "타임지 올해의 인물로 앤트로픽 CEO 다리오 아모데이 선정",
-        "예측시장에서 아모데이 선정 확률 1%로 낮게 전망",
-        "뉴욕시장장관 조란 마마다니 예측 확률 90% 이상으로 급등"
+        "UPS·FedEx·USPS·아마존 등 물류 거대 기업들이最后一公里 배송 시장 점유율 대부분 보유",
+        "2일 배송이 보편화되며最后一公里 배송 시장 신규 진입 기업 수 증가"
       ]
     },
     {
-      "title": "Michigan auto industry under pressure from China, Southern states",
-      "title_ko": "미시간 자동차 산업, 중국과 남부 주의 압박에 직면",
-      "summary_ko": "미국 11월 재정적자 급증, 부채 조달 부담으로 전년 동기 대비 28% 증가",
+      "title": "‘Tis the season for cord adding. Why are some TV viewers plugging back in now?",
       "source": "CNBC",
-      "link": "https://www.cnbc.com/2026/12/10/michigan-auto-industry-competition.html",
-      "published": "2026-12-10 21:00:01",
-      "tag": "경기 · 고용 · 소비",
-      "bundle": 2,
+      "link": "https://www.cnbc.com/2026/12/11/tis-the-season-for-cord-adding-why-are-tv-viewers-plugging-back-in.html",
+      "published": "2026-12-11 11:34:34",
+      "title_ko": "‘시즌’ 케이블 TV 시청 증가, 일부 시청자 플러그인 회복",
+      "summary_ko": "축구 팬, 3분기 TV 시청 증가",
       "lines": [
-        "미시간 자동차 산업, 중국과 남부 주의 압박에 직면",
-        "미국 11월 재정적자 급증, 부채 조달 부담으로 전년 동기 대비 28% 증가"
+        "2025년과 2026년 3분기 미국 유료 TV 가입자 순증가 기록",
+        "2026년 3분기 미국 가계 약 30만 가구 유료 TV 신규 가입",
+        "유튜브 TV·슬링 TV 등 디지털 번들 제공사가 유료 TV 가입 증가 대부분 차지"
       ]
     },
     {
-      "title": "Nasdaq, Cboe accelerate Wall Street’s push into tokenized securities",
+      "title": "Oil prices fall 4% as political shifts in the U.S. and Israel raise hopes of Iran war de-escalation",
       "source": "CNBC",
-      "link": "https://www.cnbc.com/2026/12/10/nasdaq-cboe-tokenized-securities.html",
-      "published": "2026-12-10 20:59:16",
-      "title_ko": "나스닥과 시보, 월스트리트의 토큰화 증권 진출 가속화",
-      "summary_ko": "나스닥은 2027년 2분기 플랫폼 출시 목표",
+      "link": "https://www.cnbc.com/2026/12/11/oil-price-today-wti-brent.html",
+      "published": "2026-12-11 10:43:59",
+      "title_ko": "석유 가격, 미국·이스라엘 정치 변화로 4% 하락",
+      "summary_ko": "이란 전쟁 완화 기대",
       "lines": [
-        "Cboe, 온도 파이낸스와 협력해 ETF 및 주식 토큰화 추진",
-        "Cboe, 토큰화 주식 미국 거래소 개발 가능성 검토"
+        "미국·이스라엘 정치 변화로 이란 전쟁 긴장 완화 기대감에 유가 급락",
+        "브렌트유 선물 4.6% 하락한 배럴당 85.75달러 거래",
+        "미국 WTI 원유 선물 4.8% 하락한 배럴당 78.02달러 기록",
+        "미국 하원, 의회 승인 없이 이란 군사 행동 중단 결의안 가결"
       ]
     },
     {
-      "title": "Skydance strikes exclusive partnership with James Cameron’s Lightstorm",
+      "title": "IEA dims hopes for a 2027 oil supply rebound as tanker attacks threaten recovery",
       "source": "CNBC",
-      "link": "https://www.cnbc.com/2026/12/10/skydance-james-cameron-lightstorm-deal.html",
-      "published": "2026-12-10 20:48:22",
-      "title_ko": "스카이댄스, 제임스 카메론의 라이트스톰과 독점 파트너십 체결",
-      "summary_ko": "카메론은 영화 및 TV 집필·제작을 맡고 대형 연극 영화 2편 연출 예정",
+      "link": "https://www.cnbc.com/2026/12/11/iea-oil-supply-demand-iran-russia-prices.html",
+      "published": "2026-12-11 10:32:28",
+      "title_ko": "IEA, 2027년 석유 공급 회복 기대감 감소·탱커 공격 우려",
+      "summary_ko": "IEA의 2027년 글로벌 석유 공급 전망치 하루 130만 배럴 하향 조정",
       "lines": [
-        "스카이댄스, 제임스 카메론 라이트스톰과 독점 파트너십 체결",
-        "카메론, 스카이댄스 영화 및 TV 제작과 2편의 대작 연출 담당",
-        "카메론, HBO 맥스 및 파라마운트+ 배급 네트워크 접근 권한 확보"
+        "IEA의 2027년 글로벌 석유 공급 전망치 하루 130만 배럴 하향 조정",
+        "중동 및 러시아의 유조선과 에너지 인프라 공격 증가"
       ]
     },
     {
-      "title": "IBM sees $30 billion in annual quantum revenue potential within a decade",
-      "source": "CNBC",
-      "link": "https://www.cnbc.com/2026/12/10/ibm-quantum-revenue-projection.html",
-      "published": "2026-12-10 20:37:02",
-      "title_ko": "IBM, 10년 내 연간 300억 달러 양자 매출 전망",
-      "summary_ko": "양자 데이 투자자 행사 개최 및 양자 전략 업데이트 제공",
-      "lines": [
-        "IBM, 10년 내 연 300억 달러 양자 매출 잠재력 전망",
-        "크리슈나 CEO, 2035년 매출 범위 300억~1000억 달러 제시",
-        "IBM, 양자 전략 업데이트 및 로드맵 공개"
-      ]
-    },
-    {
-      "title": "Stellantis' Maserati turnaround plan includes Chinese tie-ups, new products and an island in Dubai",
-      "source": "CNBC",
-      "link": "https://www.cnbc.com/2026/12/10/new-maserati-plan-includes-chinese-tie-ups-and-an-island-in-dubai.html",
-      "published": "2026-12-10 20:17:50",
-      "title_ko": "스텔란티스의 마세라티 턴어라운드 계획, 중국 제휴·신제품 및 두바이 섬 포함",
-      "summary_ko": "2030년형 쿠트로포르테 영감 크로스오버 출시 예정",
-      "lines": [
-        "스텔란티스, 마세라티 중국 파트너십 및 신제품 중심 턴어라운드 계획 발표",
-        "마세라티, JAC·HIMA·인왕과 장기 산업 및 기술 협력 체결",
-        "마세라티, 협력 통해 투자 50% 절감 및 생산비 20% 인하 목표",
-        "마세라티, 2028년 레반테 SUV 및 2030년 크로스오버 출시 예정"
-      ]
-    },
-    {
-      "title": "Art Basel Miami Beach sales signal a top-heavy art market",
-      "source": "CNBC",
-      "link": "https://www.cnbc.com/2026/12/10/art-basel-miami-beach-sales-signal-a-top-heavy-art-market.html",
-      "published": "2026-12-10 20:00:01",
-      "title_ko": "아트 바젤 마이애미 비치 판매량, 상층부 편중된 미술 시장 시사",
-      "summary_ko": "상층부 가격 급등 및 하층부 수요 부진",
-      "lines": [
-        "아트 바젤 마이애미 비치에 272개 화랑 참가",
-        "피카소 작품 1200만 달러 기록",
-        "조안 미로 작품 600만 달러 판매"
-      ]
-    },
-    {
-      "title": "연준 기준금리 0.25%p 인상 및 추가 인상 시사",
-      "title_ko": "연준 기준금리 0.25%p 인상 및 추가 인상 시사",
-      "summary_ko": "FOMC가 기준금리를 0.25%포인트 인상하고 내년 추가 인상을 시사함",
-      "source": "CNBC",
-      "link": "https://www.youtube.com/watch?v=8AgRHoGwld8",
-      "published": "2026-12-10 18:46:09",
+      "title": "연준 금리 인하 기대 변화",
+      "title_ko": "연준 금리 인하 기대 변화",
+      "summary_ko": "연준이 인플레이션 대응을 위해 금리 인상을 단행했으나 금융 여건이 긴축되면서 채권 시장에 유리한 환경이 조성됨",
+      "source": "Goldman Sachs",
+      "link": "https://www.youtube.com/watch?v=MdIqESp1K5U",
+      "published": "2026-12-11 10:30:27",
       "kind": "media",
       "tag": "금리 · 연준",
       "direction": "negative",
-      "n_channels": 9,
+      "n_channels": 6,
       "lines": [
-        "CNBC 수석 경제 기자 발언 : 연준 내년 2차례 추가 금리 인상 예상",
-        "CNBC 수석 경제 기자 발언 : 케빈 워시 의장 연준 신뢰성 확립"
+        "올해 마지막 연방공개시장위원회 회의에서 2번째 금리 인상 단행",
+        "골드만삭스 임원 발언 : 연준의 인플레이션 대응 의지와 긴축적 금융 여건 속에서 채권 금리가 고점을 지나 하향 안정될 것으로"
       ]
     },
     {
-      "title": "연준 금리 인상과 인플레이션 우려",
-      "title_ko": "연준 금리 인상과 인플레이션 우려",
-      "summary_ko": "연준의 금리 인상과 추가 인상 시그널로 인해 차입 비용 증가 및 대출 기관에 대한 부담 가중",
-      "source": "CNBC",
-      "link": "https://www.youtube.com/watch?v=LWha6J5awhE",
-      "published": "2026-12-10 17:36:25",
+      "title": "AI 인프라 투자 및 자금 조달",
+      "title_ko": "AI 인프라 투자 및 자금 조달",
+      "summary_ko": "AI 인프라 투자와 관련 부채 발행이 크게 늘었으나 고품질 기업들의 채권은 안전할 것으로 평가함",
+      "source": "Goldman Sachs",
+      "link": "https://www.youtube.com/watch?v=MdIqESp1K5U",
+      "published": "2026-12-11 10:30:27",
       "kind": "media",
-      "tag": "금리 · 연준",
+      "tag": "AI 투자 · 반도체 수요",
+      "direction": "negative",
+      "n_channels": 5,
+      "lines": [
+        "스페이스X와 앤트로픽이 상장 기업으로 전환되며 시장에 막대한 기대감을 제공함",
+        "골드만삭스 임원 발언 : 엔비디아가 고점에서 약 3분의 1 수준의 가치를 상실했으나 AI 관련 밸류에이션 조정은 오히려 매수"
+      ]
+    },
+    {
+      "title": "Nissan to invest $1.4 billion in U.S. plants for new hybrid SUVs, trucks",
+      "source": "CNBC",
+      "link": "https://www.cnbc.com/2026/12/11/nissan-us-manufacturing-investment.html",
+      "published": "2026-12-11 09:00:01",
+      "title_ko": "닛산, 미국 하이브리드 SUV·트럭 공장에 14억 달러 투자",
+      "summary_ko": "테네시 7억 달러, 미시시피 7억 달러 배정",
+      "lines": [
+        "닛산의 미국 공장 하이브리드 및 신차 생산 관련 14억 달러 투자 발표",
+        "테네시주 공장 2곳에 약 7억 달러 배정",
+        "미시시피주 캔턴 공장에 7억 달러 투입 예정",
+        "양 주에 걸쳐 1,500개 새로운 일자리 창출 기대"
+      ]
+    },
+    {
+      "title": "미국 11월 물가 지표 및 인플레이션 둔화",
+      "title_ko": "미국 11월 물가 지표 및 인플레이션 둔화",
+      "summary_ko": "물가 상승률이 둔화되고 있으며 인플레이션이 추세적으로 상승하지는 않을 것이라는 전망",
+      "source": "한국투자증권 리서치톡톡",
+      "link": "https://www.youtube.com/watch?v=aog5eUVsEOw",
+      "published": "2026-12-11 07:56:04",
+      "kind": "media",
+      "tag": "물가",
       "direction": "positive",
-      "n_channels": 3,
+      "n_channels": 5,
       "lines": [
-        "11월 소비자물가지수 전년 동비 3.7% 상승 기록",
-        "솔루스 인베스트먼트 댄 그린하우스 발언 : 추가 금리 인상이 식료품과 전력 가격에 미치는 영향에 의문"
+        "한국투자증권 애널리스트 발언 : 에너지 기여도가 빠지고 유가와 가솔린 가격이 빠져 12월 헤드라인 물가 둔화 예상",
+        "한국투자증권 애널리스트 발언 : 공급 제약 완화와 유가 하락으로 인플레이션이 과도하게 높지 않음을 확인"
       ]
     },
     {
-      "title": "미국 AI 기술 수출 통제 강화",
-      "title_ko": "미국 AI 기술 수출 통제 강화",
-      "summary_ko": "미국은 AI 기술의 우위를 유지하고 경쟁국에 추월당하지 않기 위해 수출 통제법을 엄격히 집행해야 함",
-      "source": "블룸버그",
-      "link": "https://www.youtube.com/watch?v=g6QEK1vzjQc",
-      "published": "2026-12-10 14:57:51",
-      "kind": "media",
-      "tag": "규제 · 산업정책",
-      "direction": "negative",
-      "n_channels": 3,
+      "title": "U.S. House advances resolution to halt Iran war as government shutdown looms",
+      "source": "CNBC",
+      "link": "https://www.cnbc.com/2026/12/11/trump-iran-war-hormuz-oil.html",
+      "published": "2026-12-11 07:26:54",
+      "title_ko": "미 하원, 정부 셧다운 임박 속 이란 전쟁 중단 결의안 통과",
+      "summary_ko": "백악관, 미군 및 임무에 대한 즉각적 실질적 위험을 이유로 결의안 반대",
       "lines": [
-        "미국이 AI 모델과 기술력에서 세계를 선도하는 중",
-        "마르코 루비오 발언 : 미국이 혁신에 투자한 기술을 경쟁국에 넘겨주는 것은 국가 이익에 반하는 일",
-        "마르코 루비오 발언 : 수출 통제법을 엄격히 집행해 경제적 우위와 국가 안보를 보호해야 함"
+        "미국 하원의 이란 적대행위 미군 철구 결의안 통과",
+        "찬성 213표 대 반대 208표 기록"
+      ]
+    },
+    {
+      "title": "Indian investors pull out from domestic stock market as foreign capital makes record comeback",
+      "source": "CNBC",
+      "link": "https://www.cnbc.com/2026/12/11/india-nifty-50-foreign-capital-ai.html",
+      "published": "2026-12-11 07:02:01",
+      "title_ko": "인도 투자자, 국내 주식시장 이탈 · 외국인 자본 사상 최대 복귀",
+      "summary_ko": "국내 투자자, 인도 주요 거래소 상장사 유통 주식 시가총액 43% 이상 보유",
+      "lines": [
+        "인도 국내 기관투자자 11월 62억 달러 주식 순매도",
+        "인도 개인투자자 11월 40억 달러 주식 매도",
+        "외국인 투자자 11월 인도 주식 166억 달러 순매수",
+        "외국인 투자자 월간 인도 주식 투자액 사상 최고 기록"
       ]
     }
   ]
