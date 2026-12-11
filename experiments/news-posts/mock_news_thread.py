@@ -9,6 +9,7 @@
     python experiments/news-posts/mock_news_thread.py
 """
 import os
+import re
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -59,14 +60,14 @@ def fact_row(text, by, d):
 DOT = f'<span style="display:block;width:{HP.TL_DOT}px;height:{HP.TL_DOT}px;box-sizing:border-box;border:2px solid {HP.TL_LINE};border-radius:50%;background:#fff;"></span>'
 LH = int(dk.LH_CARD.rstrip("px"))
 TL_CSS = ('<style>.nf-tl>summary{list-style:none;cursor:pointer;display:block;}.nf-tl>summary::-webkit-details-marker{display:none;}'
-          '.nf-tl:not([open]) .nf-tl-seg{border-left-color:transparent !important;}</style>')   # 접힌 채 = 최근 날 아래 점선 숨김
+          '.nf-tl:not([open]) .nf-tl-seg{border-left-color:transparent !important;}.nf-tl:not([open]) .nf-tl-gap{padding-bottom:0 !important;}</style>')   # 접힌 채 = 최근 날 아래 점선 숨김
 
 
 def day_block(day, facts, last):
     """타임라인 한 날 = 왼쪽 레일(마디 · 아래 점선) + 오른쪽 날짜 줄 · 사실 줄 — 증시 전망 타임라인(hypo_pages._tl_row)과 같은 레일 폭 · 점 · 점선."""
     rows = "".join(fact_row(*f) for f in facts)
     body = (f'<span style="display:block;font-size:{dk.NAME};line-height:{dk.LH_CARD};color:#111;font-weight:700;">{dk.esc(day)}</span>'
-            f'<span style="display:block;padding:4px 0 {0 if last else HP.TL_DAY_GAP + 6}px;">{rows}</span>')
+            f'<span class="nf-tl-gap" style="display:block;padding:4px 0 {0 if last else HP.TL_DAY_GAP + 6}px;">{rows}</span>')
     seg = "width:0;" if last else f"width:0;border-left:1px dashed {HP.TL_LINE};"
     rail = (f'<span aria-hidden="true" style="display:flex;flex-direction:column;align-items:center;flex:none;width:{HP.TL_RAIL}px;">'
             f'<span style="display:flex;align-items:center;justify-content:center;height:{LH}px;flex:none;">{DOT}</span>'
@@ -74,11 +75,22 @@ def day_block(day, facts, last):
     return f'<div style="display:flex;align-items:stretch;gap:8px;">{rail}<div style="flex:1;min-width:0;">{body}</div></div>'
 
 
-def timeline(t):
-    """`Timeline` 제목(오른쪽 접기 버튼) + 최근 날 하나 = 늘 보임, 나머지 날 = 펼치면."""
+def timeline(t, card=False):
+    """`Timeline` 제목(오른쪽 접기 버튼) + 최근 날 하나 = 늘 보임, 나머지 날 = 펼치면. 사실이 두 날 넘게 이어질 때만 그린다(하루뿐이면 "").
+    card=True = 회색 강조 카드(dk.CARD_DIR neutral) 안에, 접기 버튼 = 카드 바탕을 밝힌 색 · 카드 테두리(dk.fold_btn 규칙)."""
+    if len(t["days"]) < 2:
+        return ""
     days = [(d, fs[::-1]) for d, fs in t["days"][::-1]]   # 최근 날이 맨 위 · 날 안에서도 최근 사실이 위
-    title = HP.timeline_title().replace("</h2>", f'<span style="margin-left:auto;display:inline-flex;">{dk.fold_btn()}</span></h2>', 1)
+    bg, bd = dk.CARD_DIR["neutral"]
+    btn = dk.fold_btn(dk.lighten(bg, 0.2), bd) if card else dk.fold_btn()
+    title = HP.timeline_title().replace("</h2>", f'<span style="margin-left:auto;display:inline-flex;">{btn}</span></h2>', 1)
     rows = [day_block(d, fs, i == len(days) - 1) for i, (d, fs) in enumerate(days)]
+    if card:
+        title = re.sub(r"margin:\d+px 0 \d+px;", "margin:0 0 8px;", title.replace(f"padding-top:{HP.TL_TITLE_GAP}px;", "padding-top:0;", 1), count=1)   # 카드 안 = 구획 제목 위 여백 없이
+        return (TL_CSS + f'<div style="background:{bg};border:1px solid {bd};border-radius:10px;padding:14px 14px 16px 8px;margin:26px 0 26px;">'
+                f'<details data-acc="1" class="nf-tl" style="margin:0;"><summary>{title}'
+                f'<div style="padding:6px {dk.ALIGN_PX}px 0;">{rows[0]}</div></summary>'
+                f'<div style="padding:0 {dk.ALIGN_PX}px;">{"".join(rows[1:])}</div></details></div>')
     return (TL_CSS + f'<details data-acc="1" class="nf-tl" style="margin:20px 0 24px;"><summary>{title}'
             f'<div style="padding:6px {dk.ALIGN_PX}px 0;">{rows[0]}</div></summary>'
             f'<div style="padding:0 {dk.ALIGN_PX}px;">{"".join(rows[1:])}</div></details>')
@@ -98,7 +110,7 @@ def price_chart(c):
 POST = os.path.join(HERE, "samples", "thread_post_lges.html")   # 발행된 기사 본문 칸(www.newfact.app/2026/12/lg-energy-solution-resumes-global-plants.html)
 
 
-def build(t):
+def build(t, card=False):
     post = open(POST, encoding="utf-8").read()
     mark = '<span style="display:block;font-size:26px;line-height:38px;">'   # 제목 바로 위에 재료 종류 라벨(맨 위 작은 줄은 테마가 머리 줄로 옮겨 가 자리가 없다)
     assert post.count(mark) == 1
@@ -106,7 +118,7 @@ def build(t):
     i = post.index("관련 정보</span>")
     i = post.rindex("<h2", 0, i)   # 본문 끝 ~ `관련 정보` 사이에 끼운다
     chart = f'<div style="margin:0 0 8px;">{price_chart(t["chart"])}</div>'
-    return post[:i] + timeline(t) + chart + post[i:]
+    return post[:i] + timeline(t, card) + chart + post[i:]
 
 
 P = '<p style="margin:0 0 14px;padding:0 0 0 6px;word-break:normal;">'   # 기사 본문 문단과 같은 꼴
@@ -152,30 +164,24 @@ CUT_PARAS = [   # 나눠 그린 판 — 이 기사에만 있는 것 = 본문 문
     "12월 3일에는 미국 2조 원 투자 연기와 중국 새 법인 설립 보도가 있었습니다.",
     f"{B}같은 그룹 회사도 점검에 들어갔습니다.</b> LG CNS 는 6일 일부 계열사의 클라우드 PC 에서 침해가 의심되는 접속을 차단했고, LG전자는 긴급 보안 점검을 했습니다.",
 ]
-CUT_ROWS = [   # 어느 종목에나 있는 숫자 = 그래프 아래 접기 안 카드 줄 (이름, 값, 보조 줄)
+CUT_ROWS = [   # 그래프 아래 카드 줄 (이름, 값, 보조 줄) — 종목 페이지에 있는 값(1년 범위 · 목표가 · 이익 예상 · ETF 비중 · 기사 수 · 하락팩트 수)은 싣지 않는다
     ("가동 중단 뒤 첫 거래일", dk.arrow(-2.72), "12.07 · 코스피 ▼0.34%"),
     ("가동 중단 전 일주일", dk.arrow(2.96), "11.26 ~ 12.04 · 코스피 ▲11.26%"),
-    ("최근 1년 가격 범위(원)", "293,000 ~ 484,500", "12.11 종가 335,000원"),
-    ("증권사 목표가 평균", "475,000원", "12.11 종가의 1.42배"),
-    ("이익 예상 변경", "하향 16건 · 상향 3건", "최근 30일"),
-    ("2차전지 ETF 2개 비중", "21% · 15%", "코스피200 ETF 0.56%"),
-    ("관련 기사", "40건 → 4건", "12.07 → 12.10"),
-    ("하락팩트 수", "2건", "11.24 부터 · 상승팩트 0건"),
 ]
 
 
 def build_cut(t):
-    """시안 3 = 나눠 그린 판. 이 기사에만 있는 것 = 본문 문단 셋, 어느 종목에나 있는 숫자 = 그래프 하나 + 접기 안 카드 줄, 겹치는 것(가동 단계 문단 · 평소와 같은 거래량)은 뺌.
+    """시안 3 = 나눠 그린 판. 이 기사에만 있는 것 = 본문 문단 셋, 사건 앞뒤 주가 = 그래프 하나 + 카드 줄 둘, Timeline = 회색 강조 카드 안, 겹치는 것(가동 단계 문단 · 평소와 같은 거래량)은 뺌.
     S&P 신용도 경고는 Timeline 12.09 칸에."""
     import copy
     t = copy.deepcopy(t)
     t["days"][-1][1].append(("S&P, 신용도 불확실성 경고", "S&P", "negative"))
-    post = build(t)
+    post = build(t, card=True)
     c = dict(t["chart"], title="가동 중단 전 마지막 종가(12월 4일) 대비 등락")
     old = f'<div style="margin:0 0 8px;">{price_chart(t["chart"])}</div>'
     assert post.count(old) == 1
     rows = dk.ccard([(dk.esc(n), v if v.startswith("<") else dk.esc(v), dk.esc(sub), 45, True, True) for n, v, sub in CUT_ROWS])
-    new = ("".join(P + x + "</p>" for x in CUT_PARAS) + f'<div style="margin:6px 0 8px;">{price_chart(c)}</div>' + dk.fold("숫자 8개 더 보기", rows))
+    new = ("".join(P + x + "</p>" for x in CUT_PARAS) + f'<div style="margin:6px 0 8px;">{price_chart(c)}</div>' + rows)
     return post.replace(old, new, 1)
 
 
