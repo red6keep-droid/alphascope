@@ -394,10 +394,14 @@ def rows(items):
                 continue
             seen.add(key)
             pub = it.get("publishedAt")
+            lk = iss.get("line_kinds") if isinstance(iss.get("line_kinds"), list) else []
+            pairs = [(x, lk[j] if j < len(lk) and lk[j] in ("fact", "opinion") else "") for j, x in enumerate(iss.get("lines") or [])]
+            pairs = [(x, k) for x, k in pairs if x]   # 줄을 거를 때 kind 도 같이 — 줄마다 fact · opinion (News-doc 요청-방송-요약-사실-의견-나누기.md, 12-11)
             if re.search("[가-힣]", ch):   # 한국어 채널만 — 미국 방송 줄은 그대로
-                iss = dict(iss, lines=[kr_line_no_name(x, MC.CHANNEL_SHORT.get(ch, ch)) for x in (iss.get("lines") or []) if x])
+                pairs = [(kr_line_no_name(x, MC.CHANNEL_SHORT.get(ch, ch)), k) for x, k in pairs]
+            pairs = [(str(x), k) for x, k in pairs if x][:5]   # 수집기 요약 다섯 줄 — 데일리 뉴스 팝업 (2026-11-05 요청, News-doc 요청-이슈-요약-다섯-줄.md)
             out.append({"id": f"{it.get('id')}/{i}", "topic": iss["topic"], "note": iss.get("note") or "",
-                        "lines": [str(x) for x in (iss.get("lines") or []) if x][:5],   # 수집기 요약 다섯 줄 — 데일리 뉴스 팝업 (2026-11-05 요청, News-doc 요청-이슈-요약-다섯-줄.md)
+                        "lines": [str(x) for x, _ in pairs], "line_kinds": [k for _, k in pairs],   # 수집기 요약 다섯 줄 — 데일리 뉴스 팝업 (2026-11-05 요청, News-doc 요청-이슈-요약-다섯-줄.md)
                         "category": issue_codes.FROM_YTB_CATEGORY.get(iss.get("category") or "OTHER", "OTHER"), "scope": iss.get("scope") or "",
                         "direction": DIRECTION.get(iss.get("stance"), "neutral"), "surprise": iss.get("surprise") == "surprise",
                         "dirs": [d for d in (iss.get("dirs") or []) if isinstance(d, dict) and d.get("who") and d.get("dir") in ("up", "down", "mixed")],   # 대상별 방향(중립 없음 — 없는 대상 = 중립, 12-05 부터)
