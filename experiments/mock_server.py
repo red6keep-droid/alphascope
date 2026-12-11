@@ -124,7 +124,7 @@ ARCHIVE_SEED = [
 # 발행 여부는 블로그 실제 페이지(www.newfact.app 글자 · 피드)와 origin/main 코드로 확인해 옮긴다 — 발행된 기능은 LIVE 로, 대표가 아닌 지난 시안은 표에서 빼 휴지통으로.
 # 11-26 대조: 업계상황 탭 · Newfact 뉴스(글 · 홈 카드 · 사실) · 종목 새 카드 넷 · 회사 소개 안내 줄 · 늦은 날 상자 · 푸터 링크 = 블로그에 있음 → 발행 예정에서 뺌.
 PLAN = [   # (기능 이름, 남은 일 — 한 줄, 파일 패턴 "폴더/파일")
-    ("Newfact 기사 다시 짜기 (LG에너지솔루션 사이버 공격 기사 — 시안 1 = 발행된 기사 본문 + Timeline 접기 + 주가 선 그래프 · 시안 2 = 전부 쏟아낸 판: 답이 나온 것 전부를 문단으로)", "시안 2 에서 걷어낼 것 고르기 → 기사 본문을 어떻게 바꿀지 → 확정 (기획 = 비공개 뉴스-새-묶음-기획.md 0절 · 3-4)", ["news-posts/mock_news_thread.html", "news-posts/mock_news_thread_all.html"]),
+    ("Newfact 기사 다시 짜기 — 최종본 (코오롱티슈진 유상증자)", "틀 완성(12-12) → 기사 고르는 기준 비교 표 · Timeline 줄 방향 규칙 · 조각을 발행 코드로 (기획 = 비공개 뉴스-새-묶음-기획.md 0절 · 3-4)", ["news-posts/mock_news_thread_kolon.html"], "완료"),
     ("시황 배너 — 미리 만든 그림 묶음 (그림 하나 = 시장 × 분위기 5단계 중 하나, 그 분류 문구만 · 사용자 샘플 5장)", "시안 확인 → 사용자가 56장(미국 · 한국 × 분위기 5단계) 만들어 줌 → 고정 그림 저장소 올리기 → banner.py 가 묶음에서 고르게 (기획 = 비공개 주간-시황-기획.md 12-10 줄)", ["market-commentary/mock_banner_pool.html"]),
     ("한국 홈 `오늘의 Newfact` · 한국 증시 리포트 뉴스 탭 — 날짜별 페이지 줄 꼴(분야 · ▲ 상승 / ▼ 하락 · 시각) · 홈 5줄 시각 순 + 전체 보기", "확정 · main — 테마 붙여넣기(홈) 대기 · 리포트 뉴스 탭은 다음 15:50 실행부터 (기획 = 비공개 한국-사실-페이지-기획.md 0절)", ["home-split/mock_home_kr.html", "kr-market-report/kr_report_mock.html"]),
     ("미국 사실 날짜별 페이지 (오늘의 Newfact 미국판 — 중요 이슈 · 분야 탭 · 방향 막대 · CNBC 기사 요약 · 방송 · 누르면 팝업)", "목업 확인 대기 (한국판과 같은 꼴, 재료 = 미국 홈 공용 기사 · 방송)", ["news-posts/mock_us_facts_day.html"]),
@@ -800,7 +800,7 @@ def index_page(mode="main"):
             last = max(W(x) for x in rows)
             note = next((lc[f"{x[0]}/{x[1]}"][1] for x in rows if lc[f"{x[0]}/{x[1]}"][1]), "")
             when = f'{ago(last)} 고침' if last else "고친 기록 없음"
-            out = [f'<details{" open" if opened else ""}><summary>{f"""<span class="st{" hold" if tag == "보류" else " done" if tag == "확정" else ""}">{tag}</span>""" if tag else ""}{html.escape(name)}</summary>']
+            out = [f'<details{" open" if opened else ""}><summary>{f"""<span class="st{" hold" if tag == "보류" else " done" if tag in ("확정", "완료") else ""}">{tag}</span>""" if tag else ""}{html.escape(name)}</summary>']
             out += [row(*x, stars=stars, names=names, ref=ref, when_t=W(x)) for x in rows]
             out.append("</details>")
             return out
@@ -809,7 +809,7 @@ def index_page(mode="main"):
         if plan or (mode == "main" and PLAN_NOMOCK):
             parts.append('<h2 class="zone">발행 예정</h2>')
             tag_of = lambda i: PLAN[i][3] if len(PLAN[i]) > 3 else "미확정"
-            rank = {"미확정": 0, "보류": 1, "확정": 2}   # 첫 화면 = 확인용 — 미확정 위 · 확정 맨 아래(11-29), 같은 칸 안은 최근 고친 순
+            rank = {"미확정": 0, "보류": 1, "확정": 2, "완료": 3}   # 첫 화면 = 확인용 — 미확정 위 · 확정 맨 아래(11-29), 같은 칸 안은 최근 고친 순
             for n, i in enumerate(sorted(order(plan), key=lambda i: rank.get(tag_of(i), 0))):
                 parts += block(PLAN[i][0], PLAN[i][1], plan[i], mode == "main" and n == 0, tag=PLAN[i][3] if len(PLAN[i]) > 3 else "미확정")
             if mode == "main":
