@@ -87,6 +87,7 @@ def timeline(t, card=False):
     title = title.replace("</h2>", f'<span style="margin-left:auto;display:inline-flex;">{btn}</span></h2>', 1)
     rows = [day_block(d, fs, i == len(days) - 1) for i, (d, fs) in enumerate(days)]
     if card:
+        title = title.replace(f"font-size:{HP.TL_TITLE_FS}px;", f"font-size:{dk.NAME};", 1).replace(f'width="{HP.TL_TITLE_ICON}" height="{HP.TL_TITLE_ICON}"', 'width="18" height="18"', 1)   # 카드 제목 = 한 단계 작게(18 → 16)
         title = re.sub(r"margin:\d+px 0 \d+px;", "margin:0 0 8px;", title.replace(f"padding-top:{HP.TL_TITLE_GAP}px;", "padding-top:0;", 1), count=1)   # 카드 안 = 구획 제목 위 여백 없이
         return (TL_CSS + f'<div style="background:{bg};border:1px solid {bd};border-radius:10px;padding:14px 14px 16px 8px;margin:26px 0 26px;">'
                 f'<details data-acc="1" class="nf-tl" style="margin:0;"><summary>{title}'
@@ -126,13 +127,13 @@ def build(t, card=False, label=True):
 P = '<p style="margin:0 0 14px;padding:0 0 0 6px;word-break:normal;">'   # 기사 본문 문단과 같은 꼴
 B = '<b style="font-weight:700;color:#111;">'
 
-HEAD = "display:block;color:#111;font-size:16px;line-height:26px;font-weight:700;word-break:normal;"
+HEAD = f"display:block;color:#111;font-size:{dk.BODY};line-height:{dk.LH_BODY};font-weight:700;word-break:normal;"   # 본문 문단과 같은 글자 크기 · 행간
 
 
 def ipara(icon, x):
     """그 기사에만 있는 문단 = 회색 원 아이콘(dk.soft_icon) + 굵은 첫 문장 한 줄, 줄을 바꿔 나머지 문장."""
     head, body = x.split("</b> ", 1)
-    return (f'<div style="display:flex;align-items:flex-start;gap:6px;margin:0 0 4px;padding:0 0 0 6px;"><span style="display:inline-flex;margin-top:2px;">{dk.soft_icon(icon)}</span>'
+    return (f'<div style="display:flex;align-items:flex-start;gap:6px;margin:10px 0 0;padding:0 0 0 6px;"><span style="display:inline-flex;margin-top:6px;">{dk.soft_icon(icon)}</span>'
             f'<span style="{HEAD}">{head[len(B):]}</span></div>' + P.replace("0 0 14px", "0 0 18px") + body + "</p>")
 
 
