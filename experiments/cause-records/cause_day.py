@@ -1,0 +1,655 @@
+"""가격 원인 판정 기록부 — 미국 장 마감 뒤 하루치(또는 지난 날 여럿)를 같은 규칙으로 판정해 한 줄씩 적는다.
+
+    python experiments/cause-records/cause_day.py 2026-11-10 2026-11-27 --out out.jsonl
+        [--days 2026-11-10,2026-11-11]   그 범위 안에서 이 날들만
+        [--news-ref state/news-records]  뉴스 분류 기록(records/quick · home)을 읽을 git 참조
+        [--prev prev.jsonl]              앞서 적은 판정(이어짐 칸)
+
+규칙 판 = v1. 단계(AI 0 · 웹 검색 0, 판정은 파이썬만):
+ 0 기계적   수정 종가와 원래 종가의 등락 차이(배당락 · 분할)가 그날 움직임의 절반을 넘으면 `기계적`.
+ 1 크기     평소 = 직전 60거래일 표준편차.
+            종목 = 같은 묶음 다른 종목 중앙값을 뺀 값이 평소 2배 넘음 + 자기 등락도 평소 1배 넘음.
+            층   = 시장 · 업종 − S&P · 세부 − 업종 · 다른 자산 중 평소 1배 넘음.
+ 2 범위     업종 · 세부 · 종목에서 위층 뺀 값과 자기 등락의 부호가 다르거나 자기 등락이 평소 1배 안이면 `거울`
+            (덜 움직여 걸린 줄) — 원인을 찾지 않음.
+ 3 모양     1시간 봉(장 밖 포함, 동부): 밤사이 갭 · 장중 두 덩어리, 가장 크게 움직인 칸.
+            두 덩어리가 방향이 다르고 둘 다 평소 1배를 넘으면 덩어리마다 판정(줄의 판정 = 종가 방향 덩어리).
+ 4 후보     전날 16:00 ~ 그날 16:00. 종목 = SEC 접수(시각 UTC → 동부) · 야후 실적 시각 · 야후 등급 변경 · 뉴스 분류 기록.
+            층 = 연준 · FRED 발표 일정(시각 = 표). 같은 사건(실적 8-K + 실적 시각)은 하나로.
+            뉴스 분류 기록(종목 · 홈)은 `articles` 칸에 표시만 — 기사를 사건으로 묶는 일은 이 판(v0)에서 하지 않는다.
+ 5 시험     시각: 밤사이 덩어리 = 전날 16:00 ~ 그날 09:30 / 장중 = 몰린 칸 시작 3시간 전 ~ 칸 끝(보도는 칸 끝 2시간 뒤까지).
+            모르는 시각 = △. 거시 일정은 가장 크게 움직인 칸 하나로 잼(24시간 자산의 밤사이 창이 하루 전체라서).
+            몰린 칸이 정규장 첫 칸이면 창 시작 = 전날 16:00. 범위: 종목 후보는 그 종목 자신 ○ · 등급 변경은 의견 쪽이
+            움직임과 반대면 ×, 거시 일정은 시장 · 다른 자산 ○ · 금리 민감 묶음(리츠 · 유틸리티 · 금융 · 은행 · 주택) △ · 그 밖 업종 ×.
+ 6 판정     깨끗(공식 · 시각 ○ · 범위 ○ · 일상 서류 아님) 하나 = 명확 · 둘 이상 = 쌓인 압력 · 약한 것만 = 유력 · 없음 = 못 찾음.
+            떨어진 후보는 까닭과 함께 남김.
+ 영향       같은 날 같은 묶음에서 원인이 난 줄(출발점)이 있으면, 직전 60거래일 기울기의 부호로 방향이 맞는지 보고
+            맞으면 `대상 등락 ÷ 출발점 등락 ÷ 기울기`(1 = 평소만큼)를 적음. 맞지 않으면 떨어진 까닭으로.
+ 이어짐     직전 5거래일 같은 대상에 원인 판정이 있으면 표시.
+ 뒤 값      다음 1 · 5 · 10거래일 위층 뺀 값 합 × 그날 방향 ÷ 평소 — `after` 줄로 따로 덧붙임(판정 줄은 고치지 않음).
+"""
+import argparse
+import gzip
+import json
+import os
+import subprocess
+import sys
+import time
+
+import numpy as np
+import pandas as pd
+import requests
+import yfinance as yf
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.abspath(os.path.join(HERE, "..", ".."))
+sys.path.insert(0, os.path.join(ROOT, "experiments", "issue_store"))
+from fetch_calendar import RELEASES  # noqa: E402
+
+RULE = "v1"
+ET = "America/New_York"
+
+SECTOR = {"Information Technology": "XLK", "Financials": "XLF", "Energy": "XLE", "Health Care": "XLV",
+          "Consumer Staples": "XLP", "Consumer Discretionary": "XLY", "Utilities": "XLU", "Industrials": "XLI",
+          "Materials": "XLB", "Real Estate": "XLRE", "Communication Services": "XLC"}
+SUB_GICS = {"Semiconductors": "SMH", "Semiconductor Materials & Equipment": "SMH", "Application Software": "IGV",
+            "Systems Software": "IGV", "Diversified Banks": "KBE", "Regional Banks": "KRE", "Biotechnology": "XBI",
+            "Oil & Gas Exploration & Production": "XOP", "Oil & Gas Equipment & Services": "OIH",
+            "Aerospace & Defense": "ITA", "Passenger Airlines": "JETS", "Homebuilding": "ITB", "Gold": "GDX",
+            "Health Care Equipment": "IHI", "Pharmaceuticals": "IHE", "Investment Banking & Brokerage": "IAI",
+            "Financial Exchanges & Data": "IAI"}
+MKT = {"^GSPC": "S&P 500", "QQQ": "나스닥 100", "IWM": "러셀 2000"}
+SEC_NAME = {"XLK": "기술", "XLF": "금융", "XLE": "에너지", "XLV": "헬스케어", "XLP": "필수 소비재", "XLY": "경기 소비재",
+            "XLU": "유틸리티", "XLI": "산업재", "XLB": "소재", "XLRE": "부동산", "XLC": "커뮤니케이션"}
+SUB = {"SMH": ("반도체", "XLK"), "IGV": ("소프트웨어", "XLK"), "CIBR": ("사이버 보안", "XLK"), "SKYY": ("클라우드", "XLK"),
+       "KBE": ("은행", "XLF"), "KRE": ("지역 은행", "XLF"), "KIE": ("보험", "XLF"), "IAI": ("증권 · 거래소", "XLF"),
+       "XBI": ("바이오", "XLV"), "IHI": ("의료 기기", "XLV"), "IHE": ("제약", "XLV"), "XOP": ("석유 · 가스 개발", "XLE"),
+       "OIH": ("유전 서비스", "XLE"), "ITA": ("항공 우주 · 방산", "XLI"), "IYT": ("운송", "XLI"), "JETS": ("항공사", "XLI"),
+       "ITB": ("주택 건설", "XLY"), "XRT": ("소매", "XLY"), "GDX": ("금 채굴", "XLB"), "XME": ("금속 · 광산", "XLB")}
+OTH = {"^TNX": ("10년 금리", "diff"), "^FVX": ("5년 금리", "diff"), "^IRX": ("3개월 금리", "diff"),
+       "^VIX": ("변동성 지수", "diff"), "HYG": ("하이일드", "pct"), "DX-Y.NYB": ("달러 지수", "pct"),
+       "CL=F": ("유가", "pct"), "GC=F": ("금", "pct"), "HG=F": ("구리", "pct"), "NG=F": ("천연가스", "pct"),
+       "BTC-USD": ("비트코인", "pct")}
+
+# SEC 서류 — 빼는 것(대량 · 일상 거래 신고)과 약한 것(큰 움직임을 낸 적 거의 없는 일상 서류)
+SKIP_FORMS = {"4", "3", "5", "144", "S-8", "S-8 POS", "FWP", "13F-HR", "SC 13G", "SC 13G/A", "11-K", "424B2", "424B3",
+              "SD", "CORRESP", "UPLOAD", "DEFA14A", "ARS", "25-NSE", "CERT",
+              "SCHEDULE 13G", "SCHEDULE 13G/A"}
+ROUTINE_ITEMS = {"5.07", "9.01", "2.03", "3.02", "5.03", "5.08"}
+ITEM_KIND = {"2.02": ("A1", "실적"), "1.01": ("A", "중요 계약"), "1.02": ("A", "계약 종료"), "2.01": ("A", "인수 · 매각 끝"),
+             "2.05": ("A", "구조 조정 비용"), "2.06": ("A", "자산 손상"), "3.01": ("A", "상장 요건"), "4.02": ("A", "재무제표 정정"),
+             "5.02": ("A11", "임원 변경"), "7.01": ("A", "공정 공시"), "8.01": ("A", "기타 발표"), "1.05": ("A", "보안 사고")}
+RATE_SENSITIVE = {"XLRE", "XLU", "XLF", "KBE", "KRE", "ITB"}
+NEWS_SKIP_AREA = {"Flows", "Other", None}
+NEWS_SKIP_ISSUE = {"MARKET_STRUCTURE", "INVESTOR_CALLS", None}
+
+WT = os.path.abspath(os.path.join(ROOT, ".."))  # 데이터(data/store)는 본 폴더에 있다(무시 파일)
+
+
+def _env(name):
+    v = os.environ.get(name, "").strip()
+    for base in (ROOT, os.path.join(WT, "AlphaScope")):
+        p = os.path.join(base, ".env")
+        if not v and os.path.exists(p):
+            for line in open(p, encoding="utf-8"):
+                if line.startswith(name + "="):
+                    v = line.split("=", 1)[1].strip().strip('"').strip("'")
+    return v
+
+
+# ---------------------------------------------------------------- 시세
+def daily(syms, d0, d1):
+    px = yf.download(sorted(syms), start=(d0 - pd.Timedelta(days=130)).strftime("%Y-%m-%d"),
+                     end=(d1 + pd.Timedelta(days=20)).strftime("%Y-%m-%d"), interval="1d",
+                     auto_adjust=False, progress=False, threads=True)
+    adj, raw = px["Adj Close"], px["Close"]
+    for f in (adj, raw):
+        f.index = pd.to_datetime(f.index).tz_localize(None)
+    cal = adj["^GSPC"].dropna().index
+    return adj.loc[cal], raw.loc[cal]
+
+
+def hourly(syms, d0, d1):
+    out = {}
+    syms = sorted(syms)
+    for i in range(0, len(syms), 40):
+        part = syms[i:i + 40]
+        h = yf.download(part, start=(d0 - pd.Timedelta(days=6)).strftime("%Y-%m-%d"),
+                        end=(d1 + pd.Timedelta(days=2)).strftime("%Y-%m-%d"), interval="60m", prepost=True,
+                        auto_adjust=True, progress=False, threads=True, group_by="ticker")
+        if h.empty:
+            continue
+        h.index = h.index.tz_convert(ET).tz_localize(None)
+        for s in part:
+            try:
+                f = h[s][["Open", "Close"]].dropna()
+            except KeyError:
+                continue
+            if not f.empty:
+                out[s] = f
+    return out
+
+
+def shape(h, d, prev, pc, sd, sign, unit="%"):
+    """1시간 봉으로 덩어리 나누기. pc = 전날 종가(원래 값), sd = 평소(자기 등락 — % 또는 포인트)."""
+    chg = (lambda a, b: (a / b - 1) * 100) if unit == "%" else (lambda a, b: a - b)
+    if h is None:
+        return {"note": "1시간 없음"}
+    lo, hi = prev + pd.Timedelta(hours=16), d + pd.Timedelta(hours=16)
+    w = h[(h.index >= lo) & (h.index < hi)]
+    if w.empty:
+        return {"note": "1시간 없음"}
+    reg = w[w.index >= d + pd.Timedelta(hours=9, minutes=30)]
+    op = reg["Open"].iloc[0] if not reg.empty else None
+    cl = w["Close"].iloc[-1]
+    gap = chg(op, pc) if op else None
+    intra = chg(cl, op) if op else None
+    cum = chg(w["Close"], pc)
+    steps = cum.diff().fillna(cum.iloc[0])
+    big = steps.abs().idxmax()
+    chunks = []
+    if gap is not None:
+        chunks = [{"part": "밤사이", "move": round(gap, 2)}, {"part": "장중", "move": round(intra, 2)}]
+    split = bool(gap is not None and np.sign(gap) != np.sign(intra) and abs(gap) > sd and abs(intra) > sd)
+    if gap is None:
+        main = "장중"
+    elif split:
+        main = "밤사이" if np.sign(gap) == sign else "장중"
+    else:
+        main = "밤사이" if abs(gap) >= abs(intra) else "장중"
+    # 장중 덩어리의 몰린 칸 = 정규장 칸 중 가장 큰 칸
+    rsteps = steps[steps.index >= d + pd.Timedelta(hours=9, minutes=30)]
+    rbig = rsteps.abs().idxmax() if not rsteps.empty else big
+    return {"gap": None if gap is None else round(gap, 2), "intra": None if intra is None else round(intra, 2),
+            "big": big.strftime("%m-%d %H:%M"), "big_move": round(float(steps[big]), 2),
+            "intra_big": rbig.strftime("%m-%d %H:%M"), "split": split, "main": main, "chunks": chunks,
+            "_rbig": rbig, "_big": big, "_first": not reg.empty and rbig == reg.index[0]}
+
+
+def time_test(t, part, d, prev, rbig, is_news, first=False, big=None):
+    """○ · △ · × 와 앞섬(분, + = 사건이 칸보다 앞).
+    big 을 주면(거시 재료) 덩어리 창 대신 가장 크게 움직인 칸 하나로 잰다 — 24시간 거래 자산의 밤사이 창이 하루 전체라서.
+    first = 장중 몰린 칸이 정규장 첫 칸(09:30) — 장 밖 사건을 처음 받는 칸이라 창 시작을 전날 16:00 으로."""
+    if t is None:
+        return "△", None
+    if big is not None:
+        lo, hi = big - pd.Timedelta(hours=3), big + pd.Timedelta(hours=1) + (pd.Timedelta(hours=2) if is_news else pd.Timedelta(0))
+        return ("○" if lo <= t <= hi else "×"), int((big - t).total_seconds() // 60)
+    if part == "밤사이":
+        lo, hi = prev + pd.Timedelta(hours=16), d + pd.Timedelta(hours=9, minutes=30)
+        ok = lo <= t <= hi + (pd.Timedelta(hours=2) if is_news else pd.Timedelta(0))
+        return ("○" if ok else "×"), int((hi - t).total_seconds() // 60)
+    lo, hi = rbig - pd.Timedelta(hours=3), rbig + pd.Timedelta(hours=1) + (pd.Timedelta(hours=2) if is_news else pd.Timedelta(0))
+    if first:
+        lo = prev + pd.Timedelta(hours=16)
+    return ("○" if lo <= t <= hi else "×"), int((rbig - t).total_seconds() // 60)
+
+
+# ---------------------------------------------------------------- 후보
+_CIK = None
+
+
+def edgar(url):
+    ua = _env("EDGAR_USER_AGENT")
+    for wait in (0, 2, 10):
+        time.sleep(0.2 + wait)
+        r = requests.get(url, headers={"User-Agent": ua, "Accept-Encoding": "gzip, deflate"}, timeout=30)
+        if r.status_code == 200:
+            return r.json()
+        if r.status_code not in (429, 503):
+            break
+    raise RuntimeError(f"EDGAR {r.status_code}")
+
+
+def cik(sym):
+    global _CIK
+    if _CIK is None:
+        p = os.path.join(WT, "AlphaScope", "data", "store", "character", "earn_raw", "us_cik.json")
+        if os.path.exists(p):
+            _CIK = json.load(open(p))
+        else:
+            d = edgar("https://www.sec.gov/files/company_tickers.json")
+            _CIK = {v["ticker"].upper(): int(v["cik_str"]) for v in d.values()}
+    return _CIK.get(sym) or _CIK.get(sym.replace(".", "-"))
+
+
+_SUBS = {}
+
+
+def sec_candidates(sym, lo, hi):
+    c = cik(sym)
+    if not c:
+        return [], "CIK 없음"
+    if sym not in _SUBS:
+        try:
+            _SUBS[sym] = edgar(f"https://data.sec.gov/submissions/CIK{int(c):010d}.json")["filings"]["recent"]
+        except Exception as e:  # noqa: BLE001
+            return [], f"SEC 못 받음({e})"
+    rec = _SUBS[sym]
+    out = []
+    for f, t, it in zip(rec["form"], rec["acceptanceDateTime"], rec.get("items", [""] * len(rec["form"]))):
+        if f in SKIP_FORMS:
+            continue
+        t = pd.Timestamp(t).tz_convert(ET).tz_localize(None)
+        if not (lo <= t <= hi):
+            continue
+        items = [x.strip() for x in (it or "").split(",") if x.strip()]
+        main = [x for x in items if x not in ROUTINE_ITEMS]
+        if f.startswith("8-K"):
+            kind, label = ITEM_KIND.get(main[0], ("A", f"8-K {main[0]}")) if main else ("A", "8-K 일상(" + ",".join(items) + ")")
+            routine = not main
+        elif f in ("10-Q", "10-K"):
+            kind, label, routine = "A", f"정기 보고서 {f}", True
+        elif f in ("424B5", "424B7"):
+            kind, label, routine = "A", "증권 발행(투자 설명서)", False
+        elif f.startswith(("SC 13D", "SCHEDULE 13D")):
+            kind, label, routine = "A", "5% 넘는 지분 신고(13D)", False
+        elif f.startswith(("S-4", "DEFM14A", "PREM14A", "425")):
+            kind, label, routine = "A", f"인수 · 합병 서류 {f}", False
+        else:
+            kind, label, routine = "A", f"서류 {f}", True
+        out.append({"src": "SEC", "form": f, "items": items, "t": t, "kind": kind, "label": label,
+                    "official": True, "routine": routine, "event": "실적" if "2.02" in items else f"{f}:{label}"})
+    return out, None
+
+
+_EARN = {}
+
+
+def earnings_candidates(sym, lo, hi):
+    if sym not in _EARN:
+        try:
+            e = yf.Ticker(sym.replace(".", "-")).get_earnings_dates(limit=12)
+            _EARN[sym] = [] if e is None else [pd.Timestamp(x).tz_convert(ET).tz_localize(None) for x in e.index]
+        except Exception:  # noqa: BLE001
+            _EARN[sym] = []
+    out = []
+    for t in _EARN[sym]:
+        if lo <= t <= hi:
+            out.append({"src": "실적 일정", "t": t, "kind": "A1", "label": "실적", "official": True, "routine": False,
+                        "event": "실적"})
+    return out
+
+
+_UD = {}
+
+
+def broker_candidates(sym, lo, hi):
+    if sym not in _UD:
+        try:
+            u = yf.Ticker(sym.replace(".", "-")).upgrades_downgrades
+            _UD[sym] = u if u is not None else pd.DataFrame()
+        except Exception:  # noqa: BLE001
+            _UD[sym] = pd.DataFrame()
+    u = _UD[sym]
+    out = []
+    if u.empty:
+        return out
+    for gd, r in u.iterrows():
+        t = pd.Timestamp(gd)
+        t = (t.tz_localize("UTC") if t.tzinfo is None else t).tz_convert(ET).tz_localize(None)
+        if not (lo <= t <= hi):
+            continue
+        act = str(r.get("Action", "")).lower()
+        if act not in ("up", "down", "init"):
+            continue  # 목표가만 · 유지 = 시장의 반응(후보 아님)
+        opdir = {"up": 1, "down": -1}.get(act, 0)
+        if act == "init":
+            g = str(r.get("ToGrade", "")).lower()
+            opdir = 1 if any(w in g for w in ("buy", "outperform", "overweight")) else (-1 if any(w in g for w in ("sell", "underperform", "underweight")) else 0)
+        out.append({"src": "등급 변경", "t": t if (t.hour, t.minute) != (19, 0) else None, "kind": "C", "opdir": opdir,
+                    "label": f"{r.get('Firm')} {act} {r.get('FromGrade', '')}→{r.get('ToGrade', '')}",
+                    "official": False, "routine": False, "event": f"등급:{r.get('Firm')}"})
+    return out
+
+
+_NEWS = {}
+
+
+def news_items(ref, source, day):
+    key = (source, day)
+    if key in _NEWS:
+        return _NEWS[key]
+    p = f"{ref}:records/{source}/{day[:4]}/{day[5:]}.jsonl.gz"
+    try:
+        raw = subprocess.run(["git", "-C", os.path.join(WT, "AlphaScope"), "show", p], capture_output=True, check=True).stdout
+        rows = [json.loads(x) for x in gzip.decompress(raw).decode("utf-8").splitlines() if x.strip()]
+    except Exception:  # noqa: BLE001
+        rows = None
+    _NEWS[key] = rows
+    return rows
+
+
+def news_window(ref, source, lo, hi):
+    days = sorted({lo.strftime("%Y-%m-%d"), (lo + pd.Timedelta(hours=8)).strftime("%Y-%m-%d"),
+                   hi.strftime("%Y-%m-%d"), (hi + pd.Timedelta(hours=8)).strftime("%Y-%m-%d")})
+    got, missing = [], True
+    for dd in days:
+        rows = news_items(ref, source, dd)
+        if rows is None:
+            continue
+        missing = False
+        for x in rows:
+            t = pd.Timestamp(x.get("published_at")).tz_convert(ET).tz_localize(None)
+            if lo <= t <= hi:
+                got.append((t, x))
+    return got, missing
+
+
+def stock_news_candidates(ref, sym, lo, hi):
+    got, missing = news_window(ref, "quick", lo, hi)
+    out = []
+    for t, x in got:
+        if not any(s.get("ticker") == sym for s in x.get("scores") or []):
+            continue
+        if x.get("area") in NEWS_SKIP_AREA or x.get("issue") in NEWS_SKIP_ISSUE or x.get("scope") != "stock":
+            continue
+        ev = "실적" if x.get("issue") == "EARNINGS" else f"보도:{x.get('issue')}"
+        out.append({"src": "뉴스", "t": t, "kind": "A", "label": (x.get("title_ko") or x.get("title") or "")[:80],
+                    "official": False, "routine": False, "event": ev, "news": True})
+    return out, missing
+
+
+def macro_candidates(ref, lo, hi, cal):
+    out = [dict(c) for c in cal if lo <= c["t"] <= hi]
+    got, missing = news_window(ref, "home", lo, hi)
+    for t, x in got:
+        if x.get("area") not in ("Macro",) or x.get("scope") not in (None, "market"):
+            continue
+        out.append({"src": "뉴스", "t": t, "kind": "B", "label": (x.get("title_ko") or x.get("title") or "")[:80],
+                    "official": False, "routine": False, "event": f"거시보도:{x.get('item_id')}", "news": True, "macro": True})
+    return out, missing
+
+
+def macro_calendar(d0, d1):
+    cal = []
+    key = _env("FRED_API_KEY")
+    for rid, (sub, t) in RELEASES.items():
+        try:
+            r = requests.get("https://api.stlouisfed.org/fred/release/dates", params={
+                "release_id": rid, "api_key": key, "file_type": "json",
+                "realtime_start": (d0 - pd.Timedelta(days=10)).strftime("%Y-%m-%d"),
+                "realtime_end": (d1 + pd.Timedelta(days=3)).strftime("%Y-%m-%d"),
+                "include_release_dates_with_no_data": "true"}, timeout=60)
+            ds = [x["date"] for x in r.json().get("release_dates", [])]
+        except Exception:  # noqa: BLE001
+            ds = []
+        for dd in ds:
+            hh, mm = map(int, t.split(":"))
+            cal.append({"src": "발표 일정", "t": pd.Timestamp(dd) + pd.Timedelta(hours=hh, minutes=mm), "kind": "B2",
+                        "label": sub, "official": True, "routine": False, "event": f"지표:{sub}", "macro": True})
+    fomc = os.path.join(WT, "AlphaScope", "data", "store", "calendar", "fomc.csv")
+    if os.path.exists(fomc):
+        f = pd.read_csv(fomc)
+        for _, r in f.iterrows():
+            day = pd.Timestamp(r["day"])
+            if d0 - pd.Timedelta(days=5) <= day <= d1 + pd.Timedelta(days=3):
+                hh, mm = map(int, str(r.get("time_et") or "14:00").split(":"))
+                cal.append({"src": "발표 일정", "t": day + pd.Timedelta(hours=hh, minutes=mm), "kind": "B2",
+                            "label": "연준 결정", "official": True, "routine": False, "event": "지표:연준", "macro": True})
+    return cal
+
+
+# ---------------------------------------------------------------- 판정
+def judge(cands, part, d, prev, rbig, layer_kind, first=False, big=None, layer_sym=None, move_dir=0):
+    """후보마다 시각 · 범위 시험 → 같은 사건 묶기 → 판정."""
+    tested = []
+    for c in cands:
+        tt, lead = time_test(c["t"], part, d, prev, rbig, c.get("news", False), first and part == "장중",
+                             big if c.get("macro") else None)
+        if c.get("macro"):
+            # 업종 · 세부 줄은 S&P(또는 위 업종)를 뺀 값 — 시장 전체 재료는 이미 빠졌다. 금리에 민감하다고 널리 알려진 묶음만 △
+            rng = "○" if layer_kind in ("시장", "다른 자산") else ("△" if layer_sym in RATE_SENSITIVE else "×")
+        else:
+            rng = "○"
+        clean = tt == "○" and rng == "○" and c["official"] and not c["routine"]
+        tested.append({**c, "time": tt, "lead_min": lead, "range": rng, "clean": clean,
+                       "t": None if c["t"] is None else c["t"].strftime("%m-%d %H:%M")})
+    for c in tested:  # 등급 변경은 의견 쪽이 그날 움직임과 반대면 떨어뜨림
+        if c.get("opdir") and move_dir and c["opdir"] != move_dir:
+            c["range"] = "×"
+            c["why"] = "의견 방향 반대"
+    alive = [c for c in tested if c["time"] != "×" and c["range"] != "×"]
+    dropped = [{"label": c["label"], "src": c["src"], "t": c["t"],
+                "why": c.get("why") or ("시각 ×" if c["time"] == "×" else "범위 ×")}
+               for c in tested if c["time"] == "×" or c["range"] == "×"]
+    events = {}
+    for c in alive:
+        e = events.setdefault(c["event"], [])
+        e.append(c)
+    clean_ev = {k: v for k, v in events.items() if any(c["clean"] for c in v)}
+    pick = lambda v: sorted(v, key=lambda c: (not c["clean"], not c["official"], c["t"] or "99"))[0]  # noqa: E731
+    if len(clean_ev) == 1:
+        verdict, main = "명확", pick(next(iter(clean_ev.values())))
+    elif len(clean_ev) > 1:
+        verdict, main = "쌓인 압력", None
+    elif events:
+        verdict = "유력"
+        order = sorted(events.values(), key=lambda v: (not pick(v)["official"], pick(v)["src"] == "뉴스",
+                                                       pick(v)["time"] != "○", pick(v)["t"] or "99"))
+        main = pick(order[0])
+    else:
+        verdict, main = "못 찾음", None
+    side = [pick(v) for k, v in events.items() if main is None or k != main["event"]]
+    cause = main["label"] if main else (" · ".join(pick(v)["label"] for v in clean_ev.values()) if clean_ev else None)
+    kind = main["kind"] if main else (" · ".join(sorted({pick(v)["kind"] for v in clean_ev.values()})) if clean_ev else None)
+    slim = lambda c: {k: c[k] for k in ("src", "label", "t", "time", "range", "lead_min", "clean", "kind")}  # noqa: E731
+    return {"verdict": verdict, "cause": cause, "kind": kind, "main": slim(main) if main else None,
+            "side": [slim(c) for c in side][:8], "dropped": dropped[:12], "n_cand": len(tested)}
+
+
+def slope(a, b, i):
+    x, y = b.iloc[max(0, i - 60):i], a.iloc[max(0, i - 60):i]
+    m = x.notna() & y.notna()
+    if m.sum() < 20 or x[m].var() == 0:
+        return None
+    return float(np.cov(y[m], x[m])[0, 1] / x[m].var())
+
+
+def main():
+    sys.stdout.reconfigure(encoding="utf-8")
+    ap = argparse.ArgumentParser()
+    ap.add_argument("d0")
+    ap.add_argument("d1", nargs="?")
+    ap.add_argument("--days")
+    ap.add_argument("--out", required=True)
+    ap.add_argument("--news-ref", default="state/news-records")
+    ap.add_argument("--prev")
+    a = ap.parse_args()
+    d0 = pd.Timestamp(a.d0)
+    d1 = pd.Timestamp(a.d1 or a.d0)
+    only = set(a.days.split(",")) if a.days else None
+
+    u = json.load(open(os.path.join(ROOT, "experiments", "ref", "universe_all.json"), encoding="utf-8"))["us"]
+    for r in u:
+        r["ysym"] = r["sym"].replace(".", "-")
+        r["etf"] = SUB_GICS.get(r.get("sub"), SECTOR.get(r["sector"]))
+    syms = {r["ysym"] for r in u} | set(MKT) | set(SEC_NAME) | set(SUB) | set(OTH)
+    print("일봉 받기", len(syms))
+    adj, raw = daily(syms, d0, d1)
+    ret = adj.pct_change(fill_method=None) * 100
+    rret = raw.pct_change(fill_method=None) * 100
+    dif = adj.diff()
+    cal = list(adj.index)
+    days = [d for d in cal if d0 <= d <= d1 and (only is None or d.strftime("%Y-%m-%d") in only)]
+
+    # 줄(시계열) — 대상 · 위층 뺀 값 · 자기 등락
+    lines = {}
+    members = {}
+    for r in u:
+        if r["ysym"] in ret and not ret[r["ysym"]].dropna().empty:
+            members.setdefault(r["etf"], []).append(r["ysym"])
+    for r in u:
+        s, e = r["ysym"], r["etf"]
+        if s not in ret or ret[s].dropna().empty:
+            continue
+        peers = [m for m in members[e] if m != s]
+        base = ret[peers].median(axis=1) if peers else ret[e]
+        lines[s] = {"layer": "종목", "kind": "종목", "sym": r["sym"], "name": r["name"], "group": e,
+                    "resid": ret[s] - base, "own": ret[s], "unit": "%"}
+    for s, n in MKT.items():
+        lines[s] = {"layer": "층", "kind": "시장", "sym": s, "name": n, "group": "시장", "resid": ret[s], "own": ret[s], "unit": "%"}
+    for s, n in SEC_NAME.items():
+        lines[s] = {"layer": "층", "kind": "업종", "sym": s, "name": n, "group": s, "resid": ret[s] - ret["^GSPC"], "own": ret[s], "unit": "%"}
+    for s, (n, p) in SUB.items():
+        lines[s] = {"layer": "층", "kind": "세부", "sym": s, "name": n, "group": s, "parent": p,
+                    "resid": ret[s] - ret[p], "own": ret[s], "unit": "%"}
+    for s, (n, how) in OTH.items():
+        v = dif[s] if how == "diff" else ret[s]
+        lines[s] = {"layer": "층", "kind": "다른 자산", "sym": s, "name": n, "group": "다른 자산", "resid": v, "own": v,
+                    "unit": "p" if how == "diff" else "%"}
+
+    # 1 크기 · 2 거울
+    rows = []
+    for d in days:
+        i = cal.index(d)
+        for s, L in lines.items():
+            res, own = L["resid"], L["own"]
+            v = res.iloc[i]
+            if pd.isna(v):
+                continue
+            sd = res.iloc[max(0, i - 60):i].std()
+            k = abs(v) / sd if sd else 0
+            sd0 = own.iloc[max(0, i - 60):i].std()
+            k0 = abs(own.iloc[i]) / sd0 if sd0 else 0
+            need = 2 if L["kind"] == "종목" else 1
+            if k <= need:
+                continue
+            if L["kind"] == "종목" and k0 <= 1:
+                continue
+            row = {"day": d.strftime("%Y-%m-%d"), "market": "us", "rule": RULE, "layer": L["layer"], "kind_layer": L["kind"],
+                   "sym": L["sym"], "ysym": s, "name": L["name"], "group": L["group"],
+                   "dir": int(np.sign(v)), "move": round(float(own.iloc[i]), 2), "resid": round(float(v), 2),
+                   "k": round(float(k), 2), "k_own": round(float(k0), 2), "unit": L["unit"]}
+            if L["kind"] in ("종목", "업종", "세부") and (np.sign(v) != np.sign(own.iloc[i]) or k0 <= 1):
+                row["verdict"] = "거울"  # 덜 움직여 걸린 줄 · 자기 등락이 평소 안
+            # 0 기계적
+            if s in rret and L["unit"] == "%":
+                mech = abs(rret[s].iloc[i] - ret[s].iloc[i])
+                if mech > abs(own.iloc[i]) / 2 and mech > 0.3:
+                    row["verdict"] = "기계적"
+                    row["mech"] = round(float(rret[s].iloc[i] - ret[s].iloc[i]), 2)
+            rows.append(row)
+    print("거른 줄", len(rows))
+
+    # 3 모양
+    need_h = {r["ysym"] for r in rows if "verdict" not in r}
+    print("1시간 받기", len(need_h))
+    H = hourly(need_h, d0, d1)
+    cands_cal = macro_calendar(d0, d1)
+    prev_rec = []
+    if a.prev and os.path.exists(a.prev):
+        prev_rec = [json.loads(x) for x in open(a.prev, encoding="utf-8") if x.strip()]
+
+    for n, r in enumerate(rows):
+        if "verdict" in r:
+            continue
+        d = pd.Timestamp(r["day"])
+        i = cal.index(d)
+        prev = cal[i - 1]
+        s = r["ysym"]
+        pc = raw[s].iloc[i - 1]
+        sd_own = lines[s]["own"].iloc[max(0, i - 60):i].std()
+        sh = shape(H.get(s), d, prev, pc, sd_own, int(np.sign(lines[s]["own"].iloc[i])), lines[s]["unit"])
+        part = sh.get("main", "장중")
+        rbig = sh.pop("_rbig", None)
+        big = sh.pop("_big", None)
+        first = sh.pop("_first", False)
+        r["shape"] = sh
+        lo, hi = prev + pd.Timedelta(hours=16), d + pd.Timedelta(hours=16)
+        if r["kind_layer"] == "종목":
+            c1, err = sec_candidates(r["sym"], lo, hi)
+            c2 = earnings_candidates(r["sym"], lo, hi)
+            c3 = broker_candidates(r["sym"], lo, hi)
+            c4, nmiss = stock_news_candidates(a.news_ref, r["sym"], lo, hi)
+            cands = c1 + c2 + c3
+            r["articles"] = [{"t": c["t"].strftime("%m-%d %H:%M"), "title": c["label"], "issue": c["event"]} for c in c4][:8]
+            r["sources"] = {"SEC": err or len(c1), "실적 일정": len(c2), "등급 변경": len(c3),
+                            "뉴스": "기록 없음" if nmiss else len(c4)}
+        else:
+            allc, nmiss = macro_candidates(a.news_ref, lo, hi, cands_cal)
+            cands = [c for c in allc if c["src"] != "뉴스"]
+            arts = [c for c in allc if c["src"] == "뉴스"]
+            r["articles"] = [{"t": c["t"].strftime("%m-%d %H:%M"), "title": c["label"]} for c in arts][:8]
+            r["sources"] = {"발표 일정": len(cands), "뉴스": "기록 없음" if nmiss else len(arts)}
+        if rbig is None:  # 1시간 없음 → 몰린 칸을 모름 = 시각 △
+            jr = judge([{**c, "t": None} for c in cands], "장중", d, prev, d, r["kind_layer"], layer_sym=s,
+                       move_dir=r["dir"] if r["kind_layer"] == "종목" else 0)
+            jr["note"] = "1시간 없음 — 시각 △"
+        else:
+            jr = judge(cands, part, d, prev, rbig, r["kind_layer"], first, big, s, r["dir"] if r["kind_layer"] == "종목" else 0)
+        r.update({"verdict": jr["verdict"], "cause": jr["cause"], "kind": jr["kind"], "part": part,
+                  "main": jr["main"], "side": jr["side"], "dropped": jr["dropped"], "n_cand": jr["n_cand"]})
+        if jr.get("note"):
+            r["note"] = jr["note"]
+        if sh.get("split"):
+            other = "장중" if part == "밤사이" else "밤사이"
+            jo = judge(cands, other, d, prev, rbig, r["kind_layer"], first, big, s, r["dir"] if r["kind_layer"] == "종목" else 0) if rbig is not None else None
+            if jo:
+                r["other_chunk"] = {"part": other, "verdict": jo["verdict"], "cause": jo["cause"]}
+        print(f"{n + 1}/{len(rows)} {r['day']} {r['sym']} {r['verdict']} {r['cause'] or ''}", flush=True)
+
+    # 영향 · 이어짐
+    by_day = {}
+    for r in rows:
+        by_day.setdefault(r["day"], []).append(r)
+    for r in rows:
+        if r.get("verdict") in ("거울", "기계적"):
+            continue
+        d = pd.Timestamp(r["day"])
+        i = cal.index(d)
+        srcs = []
+        for o in by_day[r["day"]]:
+            if o is r or o.get("verdict") not in ("명확", "유력", "쌓인 압력"):
+                continue
+            same = (o["group"] == r["group"] or o["group"] == lines[r["ysym"]].get("parent")
+                    or (r["kind_layer"] in ("업종", "세부") and o["kind_layer"] == "종목" and (o["group"] == r["ysym"] or SUB.get(o["group"], (None, None))[1] == r["ysym"]))
+                    or (r["kind_layer"] == "종목" and o["kind_layer"] in ("업종", "세부") and o["ysym"] in (r["group"], SUB.get(r["group"], (None, None))[1])))
+            if same:
+                srcs.append(o)
+        infl, infl_drop = [], []
+        for o in srcs:
+            tgt, src = lines[r["ysym"]]["own"], lines[o["ysym"]]["own"]
+            b = slope(tgt, src, i)
+            if b is None or src.iloc[i] == 0:
+                continue
+            ok = np.sign(tgt.iloc[i]) == np.sign(b * src.iloc[i])
+            item = {"from": o["sym"], "cause": o["cause"], "slope": round(b, 2),
+                    "size": round(float(tgt.iloc[i] / src.iloc[i] / b), 2) if b else None}
+            (infl if ok else infl_drop).append(item if ok else {**item, "why": "출발점 방향이 평소 관계와 맞지 않음"})
+        if infl:
+            r["infl"] = infl
+        if infl_drop:
+            r["infl_dropped"] = infl_drop
+        past = [x for x in prev_rec + rows if x.get("sym") == r["sym"] and x.get("verdict") in ("명확", "유력", "쌓인 압력")
+                and cal.index(pd.Timestamp(x["day"])) in range(max(0, i - 5), i) if pd.Timestamp(x["day"]) in cal]
+        if past:
+            r["cont"] = [{"day": x["day"], "cause": x["cause"]} for x in past]
+        if r["verdict"] == "못 찾음":
+            r["nf_kind"] = "4 영향 · 이어짐만" if (infl or past) else ("3 후보 떨어짐" if r["dropped"] else "1 우리 기록에 없음")
+
+    # 뒤 값
+    after = []
+    for r in rows:
+        d = pd.Timestamp(r["day"])
+        i = cal.index(d)
+        res = lines[r["ysym"]]["resid"]
+        sd = res.iloc[max(0, i - 60):i].std()
+        for k in (1, 5, 10):
+            if i + k < len(cal) and not res.iloc[i + 1:i + k + 1].isna().all():
+                v = float(res.iloc[i + 1:i + k + 1].sum()) * r["dir"]
+                after.append({"type": "after", "day": r["day"], "sym": r["sym"], "n": k, "pp": round(v, 2),
+                              "x": round(v / sd, 2) if sd else None, "upto": cal[i + k].strftime("%Y-%m-%d")})
+
+    with open(a.out, "w", encoding="utf-8") as f:
+        for r in rows:
+            f.write(json.dumps({"type": "verdict", **r}, ensure_ascii=False, default=str) + "\n")
+        for x in after:
+            f.write(json.dumps(x, ensure_ascii=False) + "\n")
+    c = pd.Series([r["verdict"] for r in rows]).value_counts()
+    print(c.to_string())
+    print("저장", a.out, len(rows), "줄 + 뒤 값", len(after))
+
+
+if __name__ == "__main__":
+    main()
