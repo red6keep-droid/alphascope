@@ -119,6 +119,17 @@ TITLE_MARK = '<span style="display:block;font-size:26px;line-height:38px;">'
 POST = os.path.join(HERE, "samples", "thread_post_lges.html")   # 발행된 기사 본문 칸(www.newfact.app/2026/12/lg-energy-solution-resumes-global-plants.html)
 
 
+REL_INK = "#7C3AED"   # 발행 기사 관련 정보 제목 색(보라) — 기사 다시 짜기에서는 기본 색으로
+
+
+def plain_related(post):
+    """관련 정보 제목 = 기본 색 — 글자 #111, 아이콘 네모 = Timeline 제목 아이콘과 같은 회색(#6B7280). 보라 쓰지 않음(사용자 12-12)."""
+    i = post.index("관련 정보</span>")
+    j = post.rindex("<h2", 0, i)
+    h = post[j:i].replace(f"color:{REL_INK};", "color:#111;", 1).replace(f"background:{REL_INK};", "background:#6B7280;", 1)
+    return post[:j] + h + post[i:]
+
+
 def keep_title(post):
     """기사 제목(26px) = 단어로 줄바꿈 — 테마 규칙보다 앞서게 !important."""
     return post.replace("word-break:keep-all;\">", "word-break:keep-all !important;\">").replace(TITLE_MARK, TITLE_MARK.replace('line-height:38px;"', 'line-height:38px;word-break:keep-all !important;"'), 1)
@@ -133,13 +144,13 @@ def build(t, card=False, label=True):
     i = post.index("관련 정보</span>")
     i = post.rindex("<h2", 0, i)   # 본문 끝 ~ `관련 정보` 사이에 끼운다
     chart = f'<div style="margin:0 0 8px;">{price_chart(t["chart"])}</div>'
-    return keep_title(post[:i] + timeline(t, card) + chart + post[i:])
+    return plain_related(keep_title(post[:i] + timeline(t, card) + chart + post[i:]))
 
 
 P = '<p style="margin:0 0 14px;padding:0 0 0 6px;word-break:normal;">'   # 기사 본문 문단과 같은 꼴
 B = '<b style="font-weight:700;color:#111;">'
 
-COL_ICON = 30   # 회색 원 아이콘 = 칼럼 소제목 아이콘과 같은 크기(30) · 글자와 간격 10. 행간 35 안 가운데 = 위 3
+LEAD_SLACK = (int(dk.LH_BODY.rstrip("px")) - int(dk.BODY.rstrip("px"))) // 2   # 본문 행간 35 · 글자 19 → 글줄 위아래 빈 곳 8
 HEAD_TOP = 30   # 소제목 위 = 보이는 여백 30. 앞 문단 아래 여백(18)과 margin 이 겹쳐 큰 쪽만 남는다 — 더하지 않고 이 값이 곧 보이는 여백
 HEAD = f"display:block;color:#111;font-size:{dk.BODY};line-height:{dk.LH_BODY};font-weight:700;word-break:keep-all !important;"   # 본문 문단과 같은 글자 크기 · 행간, 단어로 줄바꿈(테마 규칙보다 앞서게 !important)
 PURPLE = "#5012BB"   # 기사 본문 강조 글씨와 같은 보라
@@ -166,12 +177,13 @@ def mv(x):
     return "".join(out)
 
 
-def ipara(icon, x, chart=""):
-    """그 기사에만 있는 문단 = 회색 원 아이콘(dk.soft_icon) + 굵은 첫 문장 한 줄, 줄을 바꿔 나머지 문장.
-    chart = 그 문장이 설명하는 그래프(제목 없이) — 첫 문장과 나머지 문장 사이에."""
+def ipara(icon, x, chart="", first=False):
+    """그 기사에만 있는 문단 = 굵은 첫 문장 한 줄(아이콘 없음), 줄을 바꿔 나머지 문장. icon 은 쓰지 않는다(사용자 12-12 — 회색 원 아이콘 뺌).
+    chart = 그 문장이 설명하는 그래프(제목 있음) — 첫 문장과 나머지 문장 사이에.
+    first = Timeline 카드 바로 아래 — 카드는 테두리에서 끝나고 문단은 글줄 아래 행간 여백(8)이 있으니 8 더해 눈에 같은 간격으로."""
     head, body = x.split("</b> ", 1)
     mid = f'<div style="margin:10px 0 14px;">{chart}</div>' if chart else ""
-    return (f'<div style="display:flex;align-items:flex-start;gap:10px;margin:{HEAD_TOP}px 0 0;padding:0 0 0 6px;"><span style="display:inline-flex;margin-top:3px;">{dk.soft_icon(icon, COL_ICON)}</span>'
+    return (f'<div style="margin:{HEAD_TOP + (LEAD_SLACK if first else 0)}px 0 0;padding:0 0 0 6px;">'
             f'<span style="{HEAD}">{mv(head[len(B):])}</span></div>' + mid + P.replace("0 0 14px", "0 0 18px") + mv(body) + "</p>")
 
 
@@ -242,7 +254,7 @@ def build_cut(t):
     c = {"title": "12월 4일 종가 기준 주가 변화", "labels": t["chart"]["labels"][:-1],   # 기사 발행 = 11일 10:01 → 10일 종가까지
          "series": [(n, xs[:-1]) for n, xs in t["chart"]["series"]], "base": (t["chart"]["base"][0], t["chart"]["base"][1][:-1])}
     rows = dk.ccard([(dk.esc(n), v if v.startswith("<") else dk.esc(v), dk.esc(sub), 45, True, True) for n, v, sub in CUT_ROWS])
-    new = ("".join(ipara(i, x) for i, x in zip(CUT_ICONS, CUT_PARAS)) + f'<div style="margin:6px 0 8px;">{price_chart(c)}</div>' + rows)
+    new = ("".join(ipara(i, x, first=n == 0) for n, (i, x) in enumerate(zip(CUT_ICONS, CUT_PARAS))) + f'<div style="margin:6px 0 8px;">{price_chart(c)}</div>' + rows)
     return post.replace(old, new, 1)
 
 
@@ -327,13 +339,13 @@ KINDS = {
 
 def build_kind(k):
     """기사 본문은 그대로, `관련 정보` 앞에 Timeline(회색 카드 · 두 날 넘게 이어질 때만) → 그 기사에만 있는 문단 → 주가 그래프."""
-    post = keep_title(open(os.path.join(HERE, "samples", k["post"]), encoding="utf-8").read())   # 방향 라벨은 제목 위가 아니라 Timeline 줄마다
+    post = plain_related(keep_title(open(os.path.join(HERE, "samples", k["post"]), encoding="utf-8").read()))   # 방향 라벨은 제목 위가 아니라 Timeline 줄마다
     icons = iter(k["icons"])
     j = post.rindex("<h2", 0, post.index("관련 정보</span>"))
     xs, out = k["paras"], []
-    for n, x in enumerate(xs):   # "chart" = 바로 앞 문단의 첫 문장이 설명하는 그래프 → 그 문단 안(첫 문장 ~ 나머지 사이), 그래프 제목 없음
+    for n, x in enumerate(xs):   # "chart" = 바로 앞 문단의 첫 문장이 설명하는 그래프 → 그 문단 안(첫 문장 ~ 나머지 사이), 그래프 제목 있음
         if x != "chart":
-            out.append(ipara(next(icons), x, price_chart(dict(k["chart"], title="")) if n + 1 < len(xs) and xs[n + 1] == "chart" else ""))
+            out.append(ipara(next(icons), x, price_chart(k["chart"]) if n + 1 < len(xs) and xs[n + 1] == "chart" else "", first=not out))
     return post[:j] + timeline(k, card=True) + "".join(out) + post[j:]
 
 
