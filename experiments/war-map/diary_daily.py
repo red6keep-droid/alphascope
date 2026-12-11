@@ -202,9 +202,10 @@ def code_values(df, ts, mkt, levels):
     scene = PS.pick_b(row)
     hero = PS.SCENES[scene][0]
     r = float(row.ret)
-    if hero == "mid":
+    # 세기 말 · 연속은 주인공이 아니라 그날 등락 방향으로(12-11: R4 는 주인공 분석이인데 −2.91% 날에 `제자리 대치`가 붙어 세 번 모두 검사에 걸림)
+    if scene == "M1" or r == 0:
         strength, words, streak = "제자리 대치 (보합)", ["대치", "제자리"], "제자리 대치"
-    elif hero == "up":
+    elif r > 0:
         strength, words = (("대승 (급등)", ["대승", "승리", "전진"]) if r >= 3 else ("승리 (상승)", ["승리", "전진"]))
         n, before = int(row.up_run), int(df.down_run.iloc[i - 1])
         streak = f"{days_ko(n)}째 승리" if n >= 2 else f"{days_ko(before)} 만의 승리" if before >= 3 else "승리"
@@ -534,7 +535,7 @@ def edition_alert(e, prev):
 OUTDIR = os.path.join(HERE, "output", "diary-daily")
 
 
-def run_keys(keys, state_dir, col_dir=None, src_text=None, dry=False, strict=False):
+def run_keys(keys, state_dir, col_dir=None, src_text=None, dry=False, strict=False, redo=False):
     global OUTDIR
     OUTDIR = state_dir = os.path.abspath(state_dir)   # 재료 경로는 시험 모듈이 diary-test/src 에 붙여 읽음 — 절대 경로여야 그 자리를 덮음
     D8.use()
@@ -543,6 +544,17 @@ def run_keys(keys, state_dir, col_dir=None, src_text=None, dry=False, strict=Fal
     st = load_state(state_dir)
     dfs = {}
     done = {e["key"] for e in st["editions"] if e.get("status") in DONE + ("같은 장",)}
+    if redo and not dry:   # 손 실행 --redo: 안 낸 편(held)만 다시 씀 — 낸 편(ok · cut)은 두 번 내지 않음
+        for key in keys:
+            if next((x.get("status") for x in st["editions"] if x["key"] == key), None) != "held":
+                continue
+            done.discard(key)
+            p = os.path.join(state_dir, "editions", f"{key}.json")
+            lk = (json.load(open(p, encoding="utf-8")).get("link") or {}) if os.path.exists(p) else {}
+            mkt = "us" if key.endswith("-am") else "kr"
+            if lk.get("prev_q"):   # held 가 끊은 앞 편 물음 사슬을 되살림
+                st["chain"][mkt] = dict(st["chain"][mkt], q=lk["prev_q"], topic=lk.get("prev_topic"))
+            print(f"{key} 안 낸 편 — 다시 씀(--redo)")
     results = []
     for key in keys:
         if key in done and not dry:
@@ -606,6 +618,7 @@ def main():
     ap.add_argument("--dry", action="store_true", help="재료 · 코드 값 · 카드 후보만(호출 없음)")
     ap.add_argument("--strict", action="store_true", help="정시 실행 — 시황이 실제로 낼 판(저녁 16:30 뒤 · 아침 1차는 08:40 뒤)만")
     ap.add_argument("--catchup", type=int, default=0, help="직전 N편 중 못 쓴 편(AI 실패 · 기록 없음)을 이번 편 앞에 먼저 씀 — 시황의 빠진 편 메우기와 같은 일")
+    ap.add_argument("--redo", action="store_true", help="(손 실행) 안 낸 편(held)을 다시 씀 — 낸 편은 건드리지 않음")
     a = ap.parse_args()
     if a.backtest:
         keys = [k.strip() for k in a.backtest.split(",") if k.strip()]
@@ -614,7 +627,7 @@ def main():
         keys = [f"{day}-{a.slot or ('am' if dt.datetime.now(KST).hour < 15 else 'pm')}"]
         if a.catchup:
             keys = catchup_keys(keys[0], a.catchup, load_state(os.path.abspath(a.state))) + keys
-    res = run_keys(keys, a.state, a.columns or None, a.src_text or None, a.dry, a.strict)
+    res = run_keys(keys, a.state, a.columns or None, a.src_text or None, a.dry, a.strict, a.redo)
     if not a.dry and not a.backtest and any(e.get("status") == BUSY for e in res):
         print(f"AI 실패로 남은 편 — 30분 뒤 다시(종료 코드 {EXIT_BUSY})")
         sys.exit(EXIT_BUSY)

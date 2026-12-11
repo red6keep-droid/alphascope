@@ -26,6 +26,10 @@ on:
         description: 'KST 날짜 YYYY-MM-DD (비우면 오늘)'
         type: string
         default: ''
+      redo:
+        description: '안 낸 편(검사에 걸려 보류)을 다시 씀 — 낸 편은 건드리지 않음'
+        type: boolean
+        default: false
       backtest:
         description: '(시험) 지난 편들 쉼표로 — 예 2026-11-30-pm,2026-12-01-am. 새 상태로 쓰고 결과는 artifact'
         type: string
@@ -100,7 +104,7 @@ jobs:
             END_TS=$(TZ=Asia/Seoul date -d "$END" +%s)
             while true; do
               RC=0
-              python experiments/war-map/diary_daily.py --date "${{ steps.ed.outputs.date }}" --slot "${{ steps.ed.outputs.slot }}" --state "$STATE_DIR" --catchup 2 ${{ steps.ed.outputs.strict }} || RC=$?
+              python experiments/war-map/diary_daily.py --date "${{ steps.ed.outputs.date }}" --slot "${{ steps.ed.outputs.slot }}" --state "$STATE_DIR" --catchup 2 ${{ steps.ed.outputs.strict }} ${{ inputs.redo && '--redo' || '' }} || RC=$?
               [ $RC -ne 75 ] && exit $RC
               [ $(( $(date +%s) + 1800 )) -gt "$END_TS" ] && { echo "다시 시도 마감($END KST) — 다음 시황 실행이 메움"; exit 0; }
               echo "30분 뒤 다시 ($(TZ=Asia/Seoul date -d @$(( $(date +%s) + 1800 )) +%H:%M) KST)"; sleep 1800
