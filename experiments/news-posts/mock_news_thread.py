@@ -24,16 +24,16 @@ OUT = os.path.join(HERE, "output")
 
 THREAD = {
     "kind": "사고 · 해킹 · 생산 중단",
-    "days": [   # (날짜, [(사실, 낸 곳, 방향)])
+    "days": [   # (날짜, [(사실, 낸 곳, 방향)]) — 방향 = 줄마다(손으로 매긴 값. 수집기 direction 은 사건 단위라 줄마다 없다)
         ("12.06", [("새벽 외부 사이버 공격으로 전 세계 생산시설 15곳 가동 중단", "공시", "negative"),
-                   ("LG CNS, 일부 계열사 클라우드 PC 침해 의심 접속 차단", "LG CNS", None)]),
-        ("12.07", [("15곳 가운데 10곳 가동 재개", "LG에너지솔루션", None),
-                   ("경찰 내사 착수", "", None),
-                   ("과학기술정보통신부 현장 조사", "", None),
-                   ("개인정보 유출 신고", "", None)]),
-        ("12.08", [("49시간 만에 13곳 가동, 재개 대부분 완료", "정정 공시", None),
-                   ("경찰 정식 수사 전환", "", None)]),
-        ("12.09", [("87시간 만에 15곳 모두 정상 가동", "LG에너지솔루션", None)]),
+                   ("LG CNS, 일부 계열사 클라우드 PC 침해 의심 접속 차단", "LG CNS", "neutral")]),
+        ("12.07", [("15곳 가운데 10곳 가동 재개", "LG에너지솔루션", "positive"),
+                   ("경찰 내사 착수", "", "negative"),
+                   ("과학기술정보통신부 현장 조사", "", "neutral"),
+                   ("개인정보 유출 신고", "", "negative")]),
+        ("12.08", [("49시간 만에 13곳 가동, 재개 대부분 완료", "정정 공시", "positive"),
+                   ("경찰 정식 수사 전환", "", "negative")]),
+        ("12.09", [("87시간 만에 15곳 모두 정상 가동", "LG에너지솔루션", "positive")]),
     ],
     "chart": {   # 종가 — 첫 날 = 사건 앞 마지막 거래일(0 기준), 네이버 일봉
         "title": "12월 4일 종가 대비 등락 (12월 4일 종가 = 0)",
@@ -75,6 +75,9 @@ def day_block(day, facts, last):
     return f'<div style="display:flex;align-items:stretch;gap:8px;">{rail}<div style="flex:1;min-width:0;">{body}</div></div>'
 
 
+TL_FS = 15   # 카드 안 `Newfact Timeline` 제목 = 전망 Timeline 18 보다 작게
+
+
 def timeline(t, card=False):
     """`Timeline` 제목(오른쪽 접기 버튼) + 최근 날 하나 = 늘 보임, 나머지 날 = 펼치면. 사실이 두 날 넘게 이어질 때만 그린다(하루뿐이면 "").
     card=True = 회색 강조 카드(dk.CARD_DIR neutral) 안에, 접기 버튼 = 카드 바탕을 밝힌 색 · 카드 테두리(dk.fold_btn 규칙)."""
@@ -83,11 +86,12 @@ def timeline(t, card=False):
     days = [(d, fs[::-1]) for d, fs in t["days"][::-1]]   # 최근 날이 맨 위 · 날 안에서도 최근 사실이 위
     bg, bd = dk.CARD_DIR["neutral"]
     btn = dk.fold_btn(dk.lighten(bg, 0.2), bd) if card else dk.fold_btn()
-    title = HP.timeline_title().replace("Timeline</h2>", "Newfact Timeline</h2>", 1) if card else HP.timeline_title()
+    title = (HP.timeline_title().replace("Timeline</h2>", f'<span style="font-size:{TL_FS}px;line-height:{dk.LH_CARD};">Newfact Timeline</span></h2>', 1)   # 폰 테마 h2 20px !important 를 피해 안쪽 span 이 크기를 갖는다(관련 정보 제목과 같은 방식)
+             if card else HP.timeline_title())
     title = title.replace("</h2>", f'<span style="margin-left:auto;display:inline-flex;">{btn}</span></h2>', 1)
     rows = [day_block(d, fs, i == len(days) - 1) for i, (d, fs) in enumerate(days)]
     if card:
-        title = title.replace(f"font-size:{HP.TL_TITLE_FS}px;", f"font-size:{dk.NAME};", 1).replace(f'width="{HP.TL_TITLE_ICON}" height="{HP.TL_TITLE_ICON}"', 'width="18" height="18"', 1)   # 카드 제목 = 한 단계 작게(18 → 16)
+        title = title.replace(f"font-size:{HP.TL_TITLE_FS}px;", f"font-size:{TL_FS}px;", 1).replace(f'width="{HP.TL_TITLE_ICON}" height="{HP.TL_TITLE_ICON}"', 'width="18" height="18"', 1)   # 카드 제목 = 전망 Timeline 18 보다 작게 15
         title = re.sub(r"margin:\d+px 0 \d+px;", "margin:0 0 8px;", title.replace(f"padding-top:{HP.TL_TITLE_GAP}px;", "padding-top:0;", 1), count=1)   # 카드 안 = 구획 제목 위 여백 없이
         return (TL_CSS + f'<div style="background:{bg};border:1px solid {bd};border-radius:10px;padding:14px 14px 16px 8px;margin:26px 0 26px;">'
                 f'<details data-acc="1" class="nf-tl" style="margin:0;"><summary>{title}'
@@ -106,7 +110,8 @@ def price_chart(c):
     """같은 기간 선 그래프(dk.trend_card) — 종목 · 같은 업종 종목 = 색 선, 지수 = 비교 대상(회색). 주간 시황 누적 등락 그래프와 같은 꼴."""
     ss = [(n, pct(xs), dk.CHART_SERIES[i], "solid") for i, (n, xs) in enumerate(c["series"])]
     ss.append((c["base"][0], pct(c["base"][1]), dk.CHART_CMP, "dash"))
-    return dk.trend_card(c["title"], c["labels"], ss, lambda v: f"{v:+.1f}%".replace("-", "−"), ends_only=True)
+    html = dk.trend_card(c["title"], c["labels"], ss, lambda v: f"{v:+.1f}%".replace("-", "−"), ends_only=True)
+    return html.replace(f"margin:0 {dk.CHART_CARD_X}px;", "margin:0;", 1)   # 기사 안 = 관련 정보 · Timeline 카드와 같은 폭(공용 그래프는 양쪽 5 넓게)
 
 
 POST = os.path.join(HERE, "samples", "thread_post_lges.html")   # 발행된 기사 본문 칸(www.newfact.app/2026/12/lg-energy-solution-resumes-global-plants.html)
@@ -127,13 +132,14 @@ def build(t, card=False, label=True):
 P = '<p style="margin:0 0 14px;padding:0 0 0 6px;word-break:normal;">'   # 기사 본문 문단과 같은 꼴
 B = '<b style="font-weight:700;color:#111;">'
 
+COL_ICON = 30   # 회색 원 아이콘 = 칼럼 소제목 아이콘과 같은 크기(30) · 글자와 간격 10. 행간 35 안 가운데 = 위 3
 HEAD = f"display:block;color:#111;font-size:{dk.BODY};line-height:{dk.LH_BODY};font-weight:700;word-break:normal;"   # 본문 문단과 같은 글자 크기 · 행간
 
 
 def ipara(icon, x):
     """그 기사에만 있는 문단 = 회색 원 아이콘(dk.soft_icon) + 굵은 첫 문장 한 줄, 줄을 바꿔 나머지 문장."""
     head, body = x.split("</b> ", 1)
-    return (f'<div style="display:flex;align-items:flex-start;gap:6px;margin:10px 0 0;padding:0 0 0 6px;"><span style="display:inline-flex;margin-top:6px;">{dk.soft_icon(icon)}</span>'
+    return (f'<div style="display:flex;align-items:flex-start;gap:10px;margin:20px 0 0;padding:0 0 0 6px;"><span style="display:inline-flex;margin-top:3px;">{dk.soft_icon(icon, COL_ICON)}</span>'
             f'<span style="{HEAD}">{head[len(B):]}</span></div>' + P.replace("0 0 14px", "0 0 18px") + body + "</p>")
 
 
@@ -202,9 +208,8 @@ def build_cut(t):
     post = build(t, card=True, label=False)   # 제목 위 재료 종류 라벨 없음 — 종류 값은 기록에만
     old = f'<div style="margin:0 0 8px;">{price_chart(t["chart"])}</div>'
     assert post.count(old) == 1
-    c = {"title": "12월 4일 ~ 10일 주가 변화", "labels": t["chart"]["labels"][:-1],   # 기사 발행 = 11일 10:01 → 10일 종가까지
+    c = {"title": "12월 4일 종가 기준 주가 변화", "labels": t["chart"]["labels"][:-1],   # 기사 발행 = 11일 10:01 → 10일 종가까지
          "series": [(n, xs[:-1]) for n, xs in t["chart"]["series"]], "base": (t["chart"]["base"][0], t["chart"]["base"][1][:-1])}
-    post = with_dir(post, "negative")   # 사실 파일 12-11 그 글의 사건 direction = down
     rows = dk.ccard([(dk.esc(n), v if v.startswith("<") else dk.esc(v), dk.esc(sub), 45, True, True) for n, v, sub in CUT_ROWS])
     new = ("".join(ipara(i, x) for i, x in zip(CUT_ICONS, CUT_PARAS)) + f'<div style="margin:6px 0 8px;">{price_chart(c)}</div>' + rows)
     return post.replace(old, new, 1)
@@ -262,7 +267,7 @@ KINDS = {
             "10일까지 HD한국조선해양은 2.50%, 삼성중공업은 0.31% 하락했고 코스피는 0.43% 상승했습니다. 10일 거래량은 200만 주로 앞선 5거래일 평균의 2.7배였습니다.",
             "chart",
         ],
-        "chart": {"title": "12월 8일 ~ 10일 주가 변화", "labels": ["8일", "9일", "10일"],   # 기사 발행 = 11일 09:51 → 10일 종가까지
+        "chart": {"title": "12월 8일 종가 기준 주가 변화", "labels": ["8일", "9일", "10일"],   # 기사 발행 = 11일 09:51 → 10일 종가까지
                   "series": [("한화오션", [50700, 51700, 52200]), ("HD한국조선해양", [259500, 256500, 253000]), ("삼성중공업", [15930, 15770, 15880])],
                   "base": ("코스피", [5328.41, 5260.88, 5351.09])},
     },
@@ -271,8 +276,8 @@ KINDS = {
         "dir": "neutral", "icons": ["bars", "calendar", "trend_down"],
         "head": "코오롱티슈진 1,000억원 규모 유상증자 결의 및 코오롱 교환사채 발행",
         "days": [("12.07", [("미국 임상 3상(TGC-12301) 공동 1차 평가지표 미충족", "공시", "negative")]),
-                 ("12.09", [("코오롱, 코오롱티슈진 주식을 교환 대상으로 1,000억 원 교환사채 발행 결정", "공시", None),
-                            ("1,000억 원 제3자 배정 유상증자 결의, 코오롱 전액 참여", "공시", None)])],
+                 ("12.09", [("코오롱, 코오롱티슈진 주식을 교환 대상으로 1,000억 원 교환사채 발행 결정", "공시", "neutral"),
+                            ("1,000억 원 제3자 배정 유상증자 결의, 코오롱 전액 참여", "공시", "neutral")])],
         "paras": [
             f"{B}새로 발행하는 주식은 지금 주식의 13.5%입니다.</b> 유상증자로 229만 688주를 새로 발행하고, 발행 전 주식은 1,699만 4,032주입니다. 새 주식은 제3자 배정으로 코오롱이 모두 받습니다.",
             f"{B}유상증자는 올해 두 번째입니다.</b> 3월 6일에도 제3자 배정으로 600억 원을 모았고, 같은 날 코오롱이 교환사채 발행을 결정했습니다. "
@@ -282,7 +287,7 @@ KINDS = {
             "9일 거래량은 1,885만 주로 12월 첫 사흘 평균의 27배였습니다.",
             "chart",
         ],
-        "chart": {"title": "12월 3일 ~ 9일 주가 변화", "labels": ["3일", "4일", "7일", "8일", "9일"],   # 기사 발행 = 9일 19:01 → 9일 종가까지
+        "chart": {"title": "12월 3일 종가 기준 주가 변화", "labels": ["3일", "4일", "7일", "8일", "9일"],   # 기사 발행 = 9일 19:01 → 9일 종가까지
                   "series": [("코오롱티슈진", [15560, 13040, 8880, 8730, 10190]), ("코오롱", [22000, 19750, 19030, 22450, 22250])],
                   "base": ("코스닥", [756.13, 711.39, 707.27, 729.53, 724.63])},
     },
@@ -291,7 +296,7 @@ KINDS = {
 
 def build_kind(k):
     """기사 본문은 그대로, `관련 정보` 앞에 Timeline(회색 카드 · 두 날 넘게 이어질 때만) → 그 기사에만 있는 문단 → 주가 그래프."""
-    post = with_dir(open(os.path.join(HERE, "samples", k["post"]), encoding="utf-8").read(), k["dir"])
+    post = open(os.path.join(HERE, "samples", k["post"]), encoding="utf-8").read()   # 방향 라벨은 제목 위가 아니라 Timeline 줄마다
     icons = iter(k["icons"])
     j = post.rindex("<h2", 0, post.index("관련 정보</span>"))
     para = lambda x: f'<div style="margin:6px 0 8px;">{price_chart(k["chart"])}</div>' if x == "chart" else ipara(next(icons), x)   # noqa: E731
