@@ -1952,14 +1952,15 @@ LEGEND_CHIP = 9      # 범례 색 사각형 11 → 9px
 LEGEND_INDENT = 10   # 범례 왼쪽 들여쓰기
 BAR_GROUP_GAP = 24   # 뉴스 막대 묶음(오늘 · 최근 7일) 사이 보이는 여백
 DIR_KO = {"positive": "긍정", "negative": "부정", "uncertain": "불확실", "neutral": "중립"}
-DIR_UD = {"positive": "상승", "negative": "하락", "uncertain": "판단 유보", "neutral": "중립"}   # 한국 뉴스 방향(수집기 direction = 가격에 주는 방향) — 날짜별 페이지 · 홈 · 한국 리포트 뉴스 탭. 인물 레이더 상자와 같은 꼴 (사용자 12-10)
+DIR_UD = {"positive": "상승", "negative": "하락", "uncertain": "판단 유보", "neutral": "중립"}
+DIR_FACT = {"positive": "상승팩트", "negative": "하락팩트", "uncertain": "판단 유보", "neutral": "중립"}   # `오늘의 Newfact`(날짜별 페이지 · 홈 카드) 방향 라벨 · 막대 범례   # 한국 뉴스 방향(수집기 direction = 가격에 주는 방향) — 날짜별 페이지 · 홈 · 한국 리포트 뉴스 탭. 인물 레이더 상자와 같은 꼴 (사용자 12-10)
 
 
-def dir_box(d):
+def dir_box(d, names=None):
     """한국 뉴스 방향 라벨 = 인물 발언 레이더 상자(tech_signals.box 작은 꼴: ▲ 상승 · ▼ 하락 · — 중립), 분야 라벨(pill)과 같은 크기."""
     import tech_signals as TS
     kind = {"positive": "up", "negative": "down"}.get(d, "flat")
-    return TS.box(kind, DIR_UD.get(d, "중립"), esc, fit=True, small=True)
+    return TS.box(kind, (names or DIR_UD).get(d, "중립"), esc, fit=True, small=True)
 MICRO = "14px"
 
 
@@ -1982,7 +1983,7 @@ def legend_bar(title, segs):
 BARS_EMPTY_PAD = 12 - (SEP_GAP - 3 - 10)   # 오늘 0건 카드: 버튼 아래 보이는 여백 = 위 12 (카드 아래 안쪽 여백을 채운다)
 
 
-def direction_bars(today, week, empty_text="", names=None):
+def direction_bars(today, week, empty_text="", names=None, today_label="오늘"):
     """뉴스 방향 막대 두 개 (오늘 · 최근 7일) 를 흰 카드 하나에 — today · week = {positive · negative · uncertain · neutral: 건수}. 둘 다 0건이면 빈 문자열."""
     if not sum((today or {}).values()) and not sum((week or {}).values()):
         return ""
@@ -1994,12 +1995,12 @@ def direction_bars(today, week, empty_text="", names=None):
     if sum((week or {}).values()):   # 오늘이 0건이어도 같은 꼴 — `오늘 0건` + 안내 한 줄, 펼치면 최근 7일
         # 처음엔 `오늘` 막대만 — 제목 줄 오른쪽 작은 접기 버튼(공식 화살표, 같은 크기)을 누르면 `최근 7일` 막대가 펼쳐진다
         n_today = sum((today or {}).values())
-        title = f"오늘 {n_today}건"
+        title = f"{today_label} {n_today}건"
         plain = f'<span style="display:block;font-size:{TINY};line-height:{LH_TINY};margin:0 0 3px;color:#111;font-weight:700;">{esc(title)}</span>'
         # 오늘 0건 = 제목 줄(`오늘 0건` · 최근 7일 버튼)만 — `오늘은 새 뉴스가 없습니다` 는 아래 목록 자리가 이미 말한다. 아래 여백 = 위 12 (BARS_EMPTY_PAD)
         # empty_text = 오늘 0건일 때 막대 자리에 쓰는 한 줄
         empty = (f'<span style="display:block;margin:4px 0 0;font-size:{TINY};line-height:{LH_TINY};color:{NOTE};">{esc(empty_text)}</span>' if empty_text else "")
-        t = bar("오늘", today) if n_today else plain + empty + f'<span style="display:block;height:{BARS_EMPTY_PAD}px;"></span>'
+        t = bar(today_label, today) if n_today else plain + empty + f'<span style="display:block;height:{BARS_EMPTY_PAD}px;"></span>'
         gap = gap if n_today else ""
         # 제목 줄 높이 = 버튼 높이(31), 카드 위 안쪽 여백 = 오른쪽 여백 12 — 버튼 위 · 오른쪽 간격이 같다
         # 버튼 왼쪽 `최근 7일` 글자 = 분야 탭 비활성 글자(14px · #4B5563 · 보통 굵기), 글자 · 버튼 한 덩어리를 눌러도 펼침 (P363)
@@ -2010,7 +2011,7 @@ def direction_bars(today, week, empty_text="", names=None):
         box = box.replace(f"padding:{SEP_GAP - 3}px 12px", "padding:12px 12px", 1)
         return (box + f'<details data-acc="1" data-bars="1"><summary style="list-style:none;cursor:pointer;display:block;" aria-label="최근 7일 막대 보기">{t}</summary>'
                 f'{gap}{bar("최근 7일", week)}</details></div>')
-    return box + f'{bar("오늘", today or {})}{gap}{bar("최근 7일", week or {})}</div>'
+    return box + f'{bar(today_label, today or {})}{gap}{bar("최근 7일", week or {})}</div>'
 
 
 def kst_close_day(day, market):

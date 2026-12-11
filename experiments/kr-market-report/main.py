@@ -620,6 +620,7 @@ def news_section():
         sys.path.insert(0, os.path.join(_HERE, "..", "news-posts"))
         import news_render as NR
         import mock_kr_facts_page as KP   # 글 줄 = 오늘의 Newfact 날짜별 페이지와 같은 줄(배지 · 제목 · 요약 한 줄 · 분야 · ▲ 상승 / ▼ 하락 · 시각) (사용자 12-10)
+        KP.LABEL_NAMES = KP.dk.DIR_UD   # 리포트 뉴스 탭의 다른 줄과 같은 말(상승 · 하락)
         posts = [dict(p) for p in NR.recent_posts(NEWS_HOURS)]
         slugs = {p.get("slug") for p in posts}
         for p in posts:   # 같은 사건 사실 기사(facts.post = 글 slug)의 보도 곳 수 = 띠 순위에서 글의 무게

@@ -1,4 +1,4 @@
-"""오늘의 Newfact 미국판 날짜별 페이지 목업 — 한국판(mock_kr_facts_page)과 같은 꼴: 중요 이슈 카드 · 분야 탭 · 방향 막대 · 목록 · 팝업.
+"""오늘의 Newfact 미국판 날짜별 페이지 목업 — 한국판(mock_kr_facts_page)과 같은 꼴: 중요 Newfact 카드 · 분야 탭 · 방향 막대 · 목록 · 팝업.
 
     python experiments/news-posts/mock_us_facts_page.py [--day YYYY-MM-DD] [--state <report-state 폴더>]
 
@@ -8,7 +8,7 @@
 - 방송 = gh-pages news.json 의 방송 줄(kind=media: 제목 · 줄 · 분야 · 방향 · 방송 n곳 · 채널).
 - 관련 종목 값 = gh-pages search/us.json(블로그 검색 목록 최신 값).
 한국판과 다른 점: 기사마다 출처가 한 곳(CNBC 기사 요약)이라 `보도 n곳` 이 없다 — 팝업 맨 아래에 `CNBC 기사` 출처 + 작은 원문 링크(헌법 제13조 ②).
-중요 이슈 = 여러 방송이 다룬 소식(`방송 n곳`) · 같은 분야 기사 묶음(`n건`). 목록 순서 = 시각(최근이 위). AI 0 · 로컬 HTML 만.
+중요 Newfact = 여러 방송이 다룬 소식(`방송 n곳`) · 같은 분야 기사 묶음(`n건`). 목록 순서 = 시각(최근이 위). AI 0 · 로컬 HTML 만.
 """
 import datetime
 import hashlib
@@ -116,7 +116,7 @@ def item(a, px):
 
 
 def issue_card(items, arts):
-    """중요 이슈 — 여러 방송이 다룬 소식(`방송 n곳`, 많은 순) · 같은 분야 기사 2건 넘는 묶음마다 가장 최근 기사 (분야) `n건`. 줄을 누르면 그 팝업."""
+    """중요 Newfact — 여러 방송이 다룬 소식(`방송 n곳`, 많은 순) · 같은 분야 기사 2건 넘는 묶음마다 가장 최근 기사 (분야) `n건`. 줄을 누르면 그 팝업."""
     small = lambda t: f' <span style="color:{dk.SUB};font-size:{dk.TINY};white-space:nowrap;">- {dk.esc(t)}</span>'   # noqa: E731
     rows = [(a, dk.esc(a["title"]) + small(f'방송 {a["n_ch"]}곳')) for a in sorted((x for x in items if x.get("media") and x["n_ch"] > 1), key=lambda x: -x["n_ch"])]
     by = {}
@@ -131,7 +131,7 @@ def issue_card(items, arts):
         return ""
     lis = "".join(dk.dot_li(dk.news_pop_wrap(h, dk.news_pop_id("usf", a["id"])), size=3, lh=dk.LH_EMPH) for a, h in rows[:5])
     return (f'<div style="background:{KP.ISSUE_BG};border:1px solid {KP.ISSUE_BD};border-radius:10px;padding:{dk.EMPH_PAD - dk.VP_EMPH}px 14px;margin:0 0 8px;line-height:{dk.LH_EMPH};">'
-            f'<span style="display:block;font-size:16px;line-height:24px;font-weight:700;color:{KP.ISSUE_INK};margin:0 0 6px;">중요 이슈</span>'
+            f'<span style="display:block;font-size:16px;line-height:24px;font-weight:700;color:{KP.ISSUE_INK};margin:0 0 6px;">중요 Newfact</span>'
             f"<ul style='margin:0 0 -9px;padding:0;list-style:none;font-size:{dk.SMALL};color:#111;'>{lis}</ul></div>")
 
 
@@ -164,7 +164,7 @@ def build(day, state=None):
     for a in items:
         today[a["dir"]] = today.get(a["dir"], 0) + 1
     chip_html, list_html = KP.news_list(rows)
-    bars = dk.direction_bars(today, week_dirs(day), names=dk.DIR_UD)
+    bars = dk.direction_bars(today, week_dirs(day), names=dk.DIR_FACT, today_label="오늘 Newfact")
     y, m, dd = (int(x) for x in day.split("-"))
     page = (f'<span data-krfacts="1" data-head-title="오늘의 Newfact" data-head-date="{m}.{dd}" hidden></span><style>{KP.POP_CSS}</style>'
             + issue_card(items, arts) + chip_html + bars + list_html)

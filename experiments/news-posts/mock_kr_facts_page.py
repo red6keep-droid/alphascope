@@ -42,7 +42,7 @@ def load(path=None):
 
 SYMS = {}   # 종목 코드 → 야후 꼴 기호(005930.KS) — 로고 찾기용, prices() 가 채운다
 NOW = {}    # 종목 코드 → (현재 가격, 등락 %, 기준일) — 블로그 검색 목록 search/kr.json → 없으면 간단 종목 quick-kr 최신 값, 팝업 관련 종목 (사용자 12-10)
-CAPS = {}   # 종목 코드 → 시가총액 — `중요 이슈` 묶음 대표 고르기용, prices() 가 채운다
+CAPS = {}   # 종목 코드 → 시가총액 — `중요 Newfact` 묶음 대표 고르기용, prices() 가 채운다
 
 
 def prices(day, codes):
@@ -156,9 +156,12 @@ ONE_LINE = "display:block;white-space:nowrap;overflow:hidden;text-overflow:ellip
 
 
 
+LABEL_NAMES = dk.DIR_FACT   # 방향 라벨 말 — 이 페이지 · 홈 카드 = 상승팩트 · 하락팩트, 한국 증시 리포트(kr-market-report)는 DIR_UD 로 바꿔 쓴다
+
+
 def labels_html(tab, d):
-    """줄 라벨 = 분야 탭 이름 · 방향(▲ 상승 · ▼ 하락 · — 판단 유보 · — 중립) — 한국 증시 리포트 뉴스 줄과 같은 알약 (사용자 12-10)."""
-    return dk.pill(tab, bare=True) + " " + dk.dir_box(d)   # 방향 = ▲ 상승 · ▼ 하락 · — 중립 (인물 레이더 상자, 사용자 12-10)
+    """줄 라벨 = 분야 탭 이름 · 방향(▲ 상승팩트 · ▼ 하락팩트 · — 판단 유보 · — 중립) — 한국 증시 리포트 뉴스 줄과 같은 알약 (사용자 12-10)."""
+    return dk.pill(tab, bare=True) + " " + dk.dir_box(d, LABEL_NAMES)   # 방향 = ▲ 상승팩트 · ▼ 하락팩트 · — 중립 (인물 레이더 상자)
 
 
 def fact_tab(e):
@@ -298,11 +301,11 @@ def group_rep(hit, skip=None):
 
 
 ISSUE_BG, ISSUE_BD = dk.CARD_DIR["uncertain"]   # 기사 글 보라 테마(news_render th["card"] #F5F3FF · 강조 카드 보라 테두리 #E8E4FE) (사용자 12-10)
-ISSUE_INK = "#111"   # 카드 이름 `중요 이슈` = 검정 (사용자 12-10)
+ISSUE_INK = "#111"   # 카드 이름 `중요 Newfact` = 검정 (사용자 12-10)
 
 
 def issue_card(evs, groups):
-    """`중요 이슈` 강조 카드 — 글머리표 줄: 가장 많이 보도된 사건 `- 보도 n곳` · 같은 종류 묶음마다 대표 사건 제목 (묶음 이름) `- n건`.
+    """`중요 Newfact` 강조 카드 — 글머리표 줄: 가장 많이 보도된 사건 `- 보도 n곳` · 같은 종류 묶음마다 대표 사건 제목 (묶음 이름) `- n건`.
     작은 글자 = 회색 14. 줄을 누르면 그 사건 팝업(아래 목록과 같은 팝업). 코드로 만든 줄(AI 0)."""
     small = lambda t: f' <span style="color:{dk.SUB};font-size:{dk.TINY};white-space:nowrap;">- {dk.esc(t)}</span>'
     rows = []
@@ -316,7 +319,7 @@ def issue_card(evs, groups):
         return ""
     lis = "".join(dk.dot_li(dk.news_pop_wrap(h, dk.news_pop_id("krf", e["event"])), size=3, lh=dk.LH_EMPH) for e, h in rows)
     return (f'<div style="background:{ISSUE_BG};border:1px solid {ISSUE_BD};border-radius:10px;padding:{dk.EMPH_PAD - dk.VP_EMPH}px 14px;margin:0 0 8px;line-height:{dk.LH_EMPH};">'
-            f'<span style="display:block;font-size:16px;line-height:24px;font-weight:700;color:{ISSUE_INK};margin:0 0 6px;">중요 이슈</span>'
+            f'<span style="display:block;font-size:16px;line-height:24px;font-weight:700;color:{ISSUE_INK};margin:0 0 6px;">중요 Newfact</span>'
             f"<ul style='margin:0 0 -9px;padding:0;list-style:none;font-size:{dk.SMALL};color:#111;'>{lis}</ul></div>")
 
 
@@ -408,7 +411,7 @@ def build(d, past=None):
     for it in media:
         today[media_dir(it)] = today.get(media_dir(it), 0) + 1
     chip_html, list_html = news_list(items)
-    bars = dk.direction_bars(today, week_dirs(past, day, media_of(day, 7)), names=dk.DIR_UD)   # 방향 막대 오늘 · 최근 7일 = 리포트 뉴스 탭과 같은 dk.direction_bars, 분야 탭 아래 (사용자 12-10)
+    bars = dk.direction_bars(today, week_dirs(past, day, media_of(day, 7)), names=dk.DIR_FACT, today_label="오늘 Newfact")   # 방향 막대 오늘 · 최근 7일 = 리포트 뉴스 탭과 같은 dk.direction_bars, 분야 탭 아래 (사용자 12-10)
     groups = kind_groups(evs, prev_events(past, day))
     title = "오늘의 Newfact"   # 화면 머리 줄 이름 (사용자 12-10) — 날짜는 공유 버튼 앞 작은 글자(data-head-date)
     css = POP_CSS
