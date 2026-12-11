@@ -83,7 +83,8 @@ def timeline(t, card=False):
     days = [(d, fs[::-1]) for d, fs in t["days"][::-1]]   # 최근 날이 맨 위 · 날 안에서도 최근 사실이 위
     bg, bd = dk.CARD_DIR["neutral"]
     btn = dk.fold_btn(dk.lighten(bg, 0.2), bd) if card else dk.fold_btn()
-    title = HP.timeline_title().replace("</h2>", f'<span style="margin-left:auto;display:inline-flex;">{btn}</span></h2>', 1)
+    title = HP.timeline_title().replace("Timeline</h2>", "Newfact Timeline</h2>", 1) if card else HP.timeline_title()
+    title = title.replace("</h2>", f'<span style="margin-left:auto;display:inline-flex;">{btn}</span></h2>', 1)
     rows = [day_block(d, fs, i == len(days) - 1) for i, (d, fs) in enumerate(days)]
     if card:
         title = re.sub(r"margin:\d+px 0 \d+px;", "margin:0 0 8px;", title.replace(f"padding-top:{HP.TL_TITLE_GAP}px;", "padding-top:0;", 1), count=1)   # 카드 안 = 구획 제목 위 여백 없이
@@ -125,6 +126,25 @@ def build(t, card=False, label=True):
 P = '<p style="margin:0 0 14px;padding:0 0 0 6px;word-break:normal;">'   # 기사 본문 문단과 같은 꼴
 B = '<b style="font-weight:700;color:#111;">'
 
+HEAD = "display:block;color:#111;font-size:16px;line-height:26px;font-weight:700;word-break:normal;"
+
+
+def ipara(icon, x):
+    """그 기사에만 있는 문단 = 회색 원 아이콘(dk.soft_icon) + 굵은 첫 문장 한 줄, 줄을 바꿔 나머지 문장."""
+    head, body = x.split("</b> ", 1)
+    return (f'<div style="display:flex;align-items:flex-start;gap:6px;margin:0 0 4px;padding:0 0 0 6px;"><span style="display:inline-flex;margin-top:2px;">{dk.soft_icon(icon)}</span>'
+            f'<span style="{HEAD}">{head[len(B):]}</span></div>' + P.replace("0 0 14px", "0 0 18px") + body + "</p>")
+
+
+TITLE_MARK = '<span style="display:block;font-size:26px;line-height:38px;">'
+
+
+def with_dir(post, d):
+    """제목 위에 기사 방향 라벨(상승팩트 · 하락팩트 · 중립 — 오늘의 Newfact 와 같은 상자). 값 = 사실 파일의 그 사건 direction."""
+    assert post.count(TITLE_MARK) == 1
+    return post.replace(TITLE_MARK, f'<span style="display:block;margin:0 0 8px;line-height:1;font-weight:400;">{dk.dir_box(d, dk.DIR_FACT)}</span>' + TITLE_MARK, 1)
+
+
 ALL = [   # 전부 쏟아낸 판 — 이 기사에서 답이 나온 것을 문단으로. ("chart" = 그 자리에 선 그래프)
     f"{B}가동은 사흘에 걸쳐 돌아왔습니다.</b> 7일 15곳 가운데 10곳이 다시 가동했고, 8일에는 49시간 만에 13곳, 9일에는 87시간 만에 15곳 모두 가동했습니다. "
     "경찰은 7일 내사에 착수해 8일 정식 수사로 바꿨습니다. 과학기술정보통신부는 현장 조사를 했고, 개인정보 유출 신고도 접수됐습니다.",
@@ -165,6 +185,7 @@ CUT_PARAS = [   # 나눠 그린 판 — 이 기사에만 있는 것 = 본문 문
     "12월 3일에는 미국 2조 원 투자 연기와 중국 새 법인 설립 보도가 있었습니다.",
     f"{B}같은 그룹 회사도 점검에 들어갔습니다.</b> LG CNS 는 6일 일부 계열사의 클라우드 PC 에서 침해가 의심되는 접속을 차단했고, LG전자는 긴급 보안 점검을 했습니다.",
 ]
+CUT_ICONS = ["news", "calendar", "building"]
 CUT_ROWS = [   # 그래프 아래 카드 줄 (이름, 값, 보조 줄) — 종목 페이지에 있는 값(1년 범위 · 목표가 · 이익 예상 · ETF 비중 · 기사 수 · 하락팩트 수)은 싣지 않는다
     ("가동 중단 뒤 첫 거래일", dk.arrow(-2.72), "12.07 · 코스피 ▼0.34%"),
     ("가동 중단 전 일주일", dk.arrow(2.96), "11.26 ~ 12.04 · 코스피 ▲11.26%"),
@@ -178,11 +199,13 @@ def build_cut(t):
     t = copy.deepcopy(t)
     t["days"][-1][1].append(("S&P, 신용도 불확실성 경고", "S&P", "negative"))
     post = build(t, card=True, label=False)   # 제목 위 재료 종류 라벨 없음 — 종류 값은 기록에만
-    c = dict(t["chart"], title="가동 중단 전 마지막 종가(12월 4일) 대비 등락")
     old = f'<div style="margin:0 0 8px;">{price_chart(t["chart"])}</div>'
     assert post.count(old) == 1
+    c = {"title": "12월 4일 ~ 10일 주가 변화", "labels": t["chart"]["labels"][:-1],   # 기사 발행 = 11일 10:01 → 10일 종가까지
+         "series": [(n, xs[:-1]) for n, xs in t["chart"]["series"]], "base": (t["chart"]["base"][0], t["chart"]["base"][1][:-1])}
+    post = with_dir(post, "negative")   # 사실 파일 12-11 그 글의 사건 direction = down
     rows = dk.ccard([(dk.esc(n), v if v.startswith("<") else dk.esc(v), dk.esc(sub), 45, True, True) for n, v, sub in CUT_ROWS])
-    new = ("".join(P + x + "</p>" for x in CUT_PARAS) + f'<div style="margin:6px 0 8px;">{price_chart(c)}</div>' + rows)
+    new = ("".join(ipara(i, x) for i, x in zip(CUT_ICONS, CUT_PARAS)) + f'<div style="margin:6px 0 8px;">{price_chart(c)}</div>' + rows)
     return post.replace(old, new, 1)
 
 
@@ -225,6 +248,7 @@ def build_top(t):
 KINDS = {
     "hanwha": {   # 수주 = 회사에 얼마나 큰 돈인가
         "post": "thread_post_hanwha.html",   # www.newfact.app/2026/12/hanwha-ocean-lng-carrier-facility-orders.html
+        "dir": "positive", "icons": ["bars", "scale", "calendar", "trend"],
         "head": "한화오션, 미주 · 아시아서 액화천연가스 운반선 · 설비 수주",
         "days": [("12.09", [("미주 지역 선주와 LNG 운반선 10척 3조 2,222억 원 계약", "공시", "positive")]),
                  ("12.10", [("아시아 지역 선주와 부유식 LNG 저장 · 재기화 설비 1척 4,724억 원 계약", "공시", "positive")])],
@@ -233,16 +257,17 @@ KINDS = {
             "부유식 저장 · 재기화 설비 1척 4,724억 원은 3.7%입니다. 대금은 공사 진척에 따라 받습니다.",
             f"{B}두 계약에는 취소 조건이 있습니다.</b> 공시에는 LNG 운반선 계약은 상대방이 일부를 취소할 수 있고, 부유식 설비 계약은 상대방이 특정 조건에서 취소할 수 있다고 적혀 있습니다.",
             f"{B}올해 수주 공시는 20건입니다.</b> 12월 9일과 10일 공시가 19번째, 20번째입니다.",
-            f"{B}수주 공시 뒤 한화오션은 상승했고 같은 업종 두 종목은 하락했습니다.</b> 공시 전날인 8일 종가와 견주면 한화오션은 9일 1.97%, 10일 2.96% 높았고 11일 종가는 0.59% 높습니다. "
-            "11일까지 HD한국조선해양은 0.96%, 삼성중공업은 1.44%, 코스피는 4.96% 하락했습니다. 10일 거래량은 200만 주로 앞선 5거래일 평균의 2.7배였습니다.",
+            f"{B}수주 공시 뒤 한화오션은 상승했고 같은 업종 두 종목은 하락했습니다.</b> 공시 전날인 8일 종가와 견주면 한화오션은 9일 1.97%, 10일 2.96% 높았습니다. "
+            "10일까지 HD한국조선해양은 2.50%, 삼성중공업은 0.31% 하락했고 코스피는 0.43% 상승했습니다. 10일 거래량은 200만 주로 앞선 5거래일 평균의 2.7배였습니다.",
             "chart",
         ],
-        "chart": {"title": "수주 공시 전날(12월 8일) 종가 대비 등락", "labels": ["8일", "9일", "10일", "11일"],
-                  "series": [("한화오션", [50700, 51700, 52200, 51000]), ("HD한국조선해양", [259500, 256500, 253000, 257000]), ("삼성중공업", [15930, 15770, 15880, 15700])],
-                  "base": ("코스피", [5328.41, 5260.88, 5351.09, 5064.32])},
+        "chart": {"title": "12월 8일 ~ 10일 주가 변화", "labels": ["8일", "9일", "10일"],   # 기사 발행 = 11일 09:51 → 10일 종가까지
+                  "series": [("한화오션", [50700, 51700, 52200]), ("HD한국조선해양", [259500, 256500, 253000]), ("삼성중공업", [15930, 15770, 15880])],
+                  "base": ("코스피", [5328.41, 5260.88, 5351.09])},
     },
     "kolon": {   # 증자 = 내 주식 몫이 달라지나
         "post": "thread_post_kolon.html",   # www.newfact.app/2026/12/kolon-tissuegene-funding-exchangeable.html
+        "dir": "neutral", "icons": ["bars", "calendar", "trend_down"],
         "head": "코오롱티슈진 1,000억원 규모 유상증자 결의 및 코오롱 교환사채 발행",
         "days": [("12.07", [("미국 임상 3상(TGC-12301) 공동 1차 평가지표 미충족", "공시", "negative")]),
                  ("12.09", [("코오롱, 코오롱티슈진 주식을 교환 대상으로 1,000억 원 교환사채 발행 결정", "공시", None),
@@ -251,23 +276,24 @@ KINDS = {
             f"{B}새로 발행하는 주식은 지금 주식의 13.5%입니다.</b> 유상증자로 229만 688주를 새로 발행하고, 발행 전 주식은 1,699만 4,032주입니다. 새 주식은 제3자 배정으로 코오롱이 모두 받습니다.",
             f"{B}유상증자는 올해 두 번째입니다.</b> 3월 6일에도 제3자 배정으로 600억 원을 모았고, 같은 날 코오롱이 교환사채 발행을 결정했습니다. "
             "임상 3상 결과 공시도 7월 20일에 이어 12월 7일이 올해 두 번째입니다.",
-            f"{B}11일 종가는 임상 결과 발표 전보다 26.0% 낮습니다.</b> 코오롱티슈진은 결과 발표를 앞둔 4일 16.2% 하락했고, 3상 1차 평가지표를 충족하지 못했다고 공시한 7일 31.9% 하락했습니다. "
-            "유상증자를 공시한 9일에는 16.7%, 10일에는 30.1% 상승했고 11일에는 13.2% 하락했습니다. 3일부터 11일까지 코오롱은 1.6%, 코스닥은 6.4% 하락했습니다. "
+            f"{B}9일 종가는 임상 결과 발표 전보다 34.5% 낮습니다.</b> 코오롱티슈진은 결과 발표를 앞둔 4일 16.2% 하락했고, 3상 1차 평가지표를 충족하지 못했다고 공시한 7일 31.9% 하락했습니다. "
+            "유상증자를 공시한 9일에는 16.7% 상승했습니다. 3일부터 9일까지 코오롱은 1.1% 상승했고 코스닥은 4.2% 하락했습니다. "
             "9일 거래량은 1,885만 주로 12월 첫 사흘 평균의 27배였습니다.",
             "chart",
         ],
-        "chart": {"title": "임상 결과 발표 전(12월 3일) 종가 대비 등락", "labels": ["3일", "4일", "7일", "8일", "9일", "10일", "11일"],
-                  "series": [("코오롱티슈진", [15560, 13040, 8880, 8730, 10190, 13260, 11510]), ("코오롱", [22000, 19750, 19030, 22450, 22250, 22900, 21650])],
-                  "base": ("코스닥", [756.13, 711.39, 707.27, 729.53, 724.63, 733.78, 707.88])},
+        "chart": {"title": "12월 3일 ~ 9일 주가 변화", "labels": ["3일", "4일", "7일", "8일", "9일"],   # 기사 발행 = 9일 19:01 → 9일 종가까지
+                  "series": [("코오롱티슈진", [15560, 13040, 8880, 8730, 10190]), ("코오롱", [22000, 19750, 19030, 22450, 22250])],
+                  "base": ("코스닥", [756.13, 711.39, 707.27, 729.53, 724.63])},
     },
 }
 
 
 def build_kind(k):
     """기사 본문은 그대로, `관련 정보` 앞에 Timeline(회색 카드 · 두 날 넘게 이어질 때만) → 그 기사에만 있는 문단 → 주가 그래프."""
-    post = open(os.path.join(HERE, "samples", k["post"]), encoding="utf-8").read()
+    post = with_dir(open(os.path.join(HERE, "samples", k["post"]), encoding="utf-8").read(), k["dir"])
+    icons = iter(k["icons"])
     j = post.rindex("<h2", 0, post.index("관련 정보</span>"))
-    para = lambda x: f'<div style="margin:6px 0 8px;">{price_chart(k["chart"])}</div>' if x == "chart" else P + x + "</p>"   # noqa: E731
+    para = lambda x: f'<div style="margin:6px 0 8px;">{price_chart(k["chart"])}</div>' if x == "chart" else ipara(next(icons), x)   # noqa: E731
     return post[:j] + timeline(k, card=True) + "".join(para(x) for x in k["paras"]) + post[j:]
 
 
