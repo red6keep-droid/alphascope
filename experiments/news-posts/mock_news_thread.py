@@ -186,6 +186,41 @@ def build_cut(t):
     return post.replace(old, new, 1)
 
 
+TOP = {   # 시안 4 = 우리만의 것을 위로 — 제목 · 요약 · 본문 순서를 다시 짠 판
+    "title": "LG에너지솔루션 사이버 공격 87시간 만에 정상화, 주가는 가동 중단 전보다 7% 상승",
+    "lead": "LG에너지솔루션은 사이버 공격으로 멈춘 생산시설 15곳을 87시간 만에 모두 다시 가동했습니다. 피해 금액은 아직 공개되지 않았고, 11일 종가는 가동 중단 전보다 7.03% 높습니다.",
+    "before": [   # Timeline 위 문단 ("chart" = 그 자리에 선 그래프)
+        CUT_PARAS[0],
+        f"{B}주가는 첫 거래일에 하락한 뒤 가동 중단 전 가격을 넘었습니다.</b> 가동 중단 뒤 첫 거래일인 7일 LG에너지솔루션은 2.72% 하락했습니다. "
+        "같은 날 삼성SDI는 2.42%, 포스코퓨처엠은 3.27%, 코스피는 0.34% 하락했습니다. 8일 종가는 가동 중단 전 마지막 종가(4일)를 넘었고, 11일 종가는 4일보다 7.03% 높습니다. "
+        "같은 기간 삼성SDI는 1.10%, 포스코퓨처엠은 1.94% 상승했고 코스피는 3.38% 하락했습니다.",
+        "chart",
+    ],
+    "after": [CUT_PARAS[1], CUT_PARAS[2]],   # Timeline 아래 문단
+}
+
+
+def build_top(t):
+    """시안 4 — 다른 기사에 없는 것(피해 금액과 숫자 바로잡기 · 같은 업종과 견준 주가)을 제목 · 요약 · 본문 맨 앞에, 여러 곳이 같이 쓴 사실은 Timeline 에.
+    기사의 원래 본문 두 문단(정상화 · 6일 새벽 공격)은 빼고 그 사실을 Timeline 줄로 옮긴다."""
+    import copy
+    t = copy.deepcopy(t)
+    t["days"][-1][1].append(("S&P, 신용도 불확실성 경고", "S&P", "negative"))
+    t["days"][0][1][0] = ("새벽 랜섬웨어로 추정되는 외부 공격으로 6개 나라 생산시설 15곳 가동 중단", "공시", "negative")
+    post = open(POST, encoding="utf-8").read()
+    mark = '<span style="display:block;font-size:26px;line-height:38px;">'
+    i = post.index(mark) + len(mark)
+    post = post[:i] + dk.esc(TOP["title"]) + post[post.index("</span></h2>", i):]
+    i = post.index(">", post.index('data-seo-lead="1"')) + 1
+    post = post[:i] + dk.esc(TOP["lead"]) + post[post.index("</p>", i):]
+    i = post.index(P, i)   # 원래 본문 첫 문단 ~ `관련 정보` 앞까지를 새 본문으로
+    j = post.rindex("<h2", 0, post.index("관련 정보</span>"))
+    c = dict(t["chart"], title="가동 중단 전 마지막 종가(12월 4일) 대비 등락")
+    para = lambda x: f'<div style="margin:6px 0 20px;">{price_chart(c)}</div>' if x == "chart" else P + x + "</p>"   # noqa: E731
+    body = "".join(para(x) for x in TOP["before"]) + timeline(t, card=True) + "".join(para(x) for x in TOP["after"])
+    return post[:i] + body + post[j:]
+
+
 def main():
     import re
     svg = re.search(r"<svg class='logo-full'.*?</svg>", open(os.path.join(HERE, "..", "..", "index.html"), encoding="utf-8").read(), re.S)
@@ -202,6 +237,10 @@ def main():
     if svg:
         body = body.replace(dk.WRAP_OPEN, dk.WRAP_OPEN + f"<template data-nf-logo>{svg.group(0)}</template>", 1)
     print(dk.write_mock(body, os.path.join(OUT, "mock_news_thread_cut.html"), "Newfact 주요 기사 : LG에너지솔루션 — 나눠 그린 판"))
+    body = build_top(THREAD)
+    if svg:
+        body = body.replace(dk.WRAP_OPEN, dk.WRAP_OPEN + f"<template data-nf-logo>{svg.group(0)}</template>", 1)
+    print(dk.write_mock(body, os.path.join(OUT, "mock_news_thread_top.html"), "Newfact 주요 기사 : " + TOP["title"]))
 
 
 if __name__ == "__main__":
