@@ -181,12 +181,12 @@ def prompt(key, record):
             extra.append("날씨 = " + " · ".join(w))
             if cid in NIGHT_ONLY:
                 extra.append("밤낮은 " + " · ".join(NIGHT_ONLY[cid]) + "만")
+            if cid[:1] in DOWN:   # 12-11: 그날 묶음이 아니라 카드 묶음으로(빌린 치열 카드도 막음 — pick_cards.options 와 같은 기준)
+                extra.append("맑음 + 한낮 조합은 쓰지 않음")
             last = record.get(cid)
             if last:
                 extra.append(f"지난번 이 카드의 {last['w']} + {last['t']} 조합은 쓰지 않음")
             rules.append(f"     · {cid}: " + " / ".join(extra))
-    if DAYS[key][0] in DOWN:
-        rules.append("     · 오늘은 크게 진 날이다 — 맑음 + 한낮 조합은 쓰지 않는다.")
     assert WEATHER_LINE_OLD in p
     return p.replace(WEATHER_LINE_OLD, "\n".join(rules).replace("\n", "\n", 1))
 
@@ -214,8 +214,8 @@ def weather_checks(key, raw, v, info, record):
         bad_t = [x for x, rx in TIMES.items() if x != t and re.search(rx, text)]
         out.append((n, "밤낮이 목록 안 · 글과 같음", ok_t and not bad_t,
                     f"고름 {t or '없음'}" + ("" if ok_t else " (목록 밖)") + (f" · 글에 {', '.join(bad_t)}" if bad_t else "")))
-        if DAYS[key][0] in DOWN:
-            out.append((n, "크게 진 날 맑음 + 한낮 아님", not (w == "맑음" and t == "한낮"), f"{w} + {t}"))
+        if cid[:1] in DOWN:
+            out.append((n, "하락 쪽 카드 맑음 + 한낮 아님", not (w == "맑음" and t == "한낮"), f"{w} + {t}"))
         last = record.get(cid)
         if last:
             out.append((n, "그 카드 지난번과 다른 조합", (w, t) != (last["w"], last["t"]), f"지난번 {last['w']} + {last['t']}"))

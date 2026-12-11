@@ -171,8 +171,8 @@ def weather_checks(key, raw, v, info, record):
         bad_t = [x for x, rx in TIMES.items() if x != t and re.search(rx, text)]
         out.append((n, "밤낮이 목록 안 · 글과 같음", ok_t and not bad_t,
                     f"고름 {t or '없음'}" + ("" if ok_t else " (목록 밖)") + (f" · 글에 {', '.join(bad_t)}" if bad_t else "")))
-        if D5.DAYS[key][0] in D5.DOWN:
-            out.append((n, "크게 진 날 맑음 + 한낮 아님", not (w == "맑음" and t == "한낮"), f"{w} + {t}"))
+        if cid[:1] in D5.DOWN:   # 12-11: 카드 묶음으로(되밀림 날에 빌린 치열 카드가 맑음 + 한낮으로 나감)
+            out.append((n, "하락 쪽 카드 맑음 + 한낮 아님", not (w == "맑음" and t == "한낮"), f"{w} + {t}"))
         last = record.get(cid)
         if last:
             out.append((n, "그 카드 지난번과 다른 조합", (w, t) != (last["w"], last["t"]), f"지난번 {last['w']} + {last['t']}"))
