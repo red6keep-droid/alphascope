@@ -164,7 +164,7 @@ def build(day, state=None):
     for a in items:
         today[a["dir"]] = today.get(a["dir"], 0) + 1
     chip_html, list_html = KP.news_list(rows)
-    bars = dk.direction_bars(today, week_dirs(day), names=dk.DIR_FACT, today_label="오늘 Newfact")
+    bars = dk.direction_bars(today, week_dirs(day), names=dk.DIR_FACT, today_label="오늘 Newfact", week_label="최근 7일 Newfact")
     y, m, dd = (int(x) for x in day.split("-"))
     page = (f'<span data-krfacts="1" data-head-title="오늘의 Newfact" data-head-date="{m}.{dd}" hidden></span><style>{KP.POP_CSS}</style>'
             + issue_card(items, arts) + chip_html + bars + list_html)

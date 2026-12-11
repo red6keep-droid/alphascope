@@ -411,7 +411,7 @@ def build(d, past=None):
     for it in media:
         today[media_dir(it)] = today.get(media_dir(it), 0) + 1
     chip_html, list_html = news_list(items)
-    bars = dk.direction_bars(today, week_dirs(past, day, media_of(day, 7)), names=dk.DIR_FACT, today_label="오늘 Newfact")   # 방향 막대 오늘 · 최근 7일 = 리포트 뉴스 탭과 같은 dk.direction_bars, 분야 탭 아래 (사용자 12-10)
+    bars = dk.direction_bars(today, week_dirs(past, day, media_of(day, 7)), names=dk.DIR_FACT, today_label="오늘 Newfact", week_label="최근 7일 Newfact")   # 방향 막대 오늘 · 최근 7일 = 리포트 뉴스 탭과 같은 dk.direction_bars, 분야 탭 아래 (사용자 12-10)
     groups = kind_groups(evs, prev_events(past, day))
     title = "오늘의 Newfact"   # 화면 머리 줄 이름 (사용자 12-10) — 날짜는 공유 버튼 앞 작은 글자(data-head-date)
     css = POP_CSS

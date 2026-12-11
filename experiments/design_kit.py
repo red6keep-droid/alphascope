@@ -1983,7 +1983,7 @@ def legend_bar(title, segs):
 BARS_EMPTY_PAD = 12 - (SEP_GAP - 3 - 10)   # 오늘 0건 카드: 버튼 아래 보이는 여백 = 위 12 (카드 아래 안쪽 여백을 채운다)
 
 
-def direction_bars(today, week, empty_text="", names=None, today_label="오늘"):
+def direction_bars(today, week, empty_text="", names=None, today_label="오늘", week_label="최근 7일"):
     """뉴스 방향 막대 두 개 (오늘 · 최근 7일) 를 흰 카드 하나에 — today · week = {positive · negative · uncertain · neutral: 건수}. 둘 다 0건이면 빈 문자열."""
     if not sum((today or {}).values()) and not sum((week or {}).values()):
         return ""
@@ -2010,8 +2010,8 @@ def direction_bars(today, week, empty_text="", names=None, today_label="오늘")
         t = t.replace(plain, head, 1)
         box = box.replace(f"padding:{SEP_GAP - 3}px 12px", "padding:12px 12px", 1)
         return (box + f'<details data-acc="1" data-bars="1"><summary style="list-style:none;cursor:pointer;display:block;" aria-label="최근 7일 막대 보기">{t}</summary>'
-                f'{gap}{bar("최근 7일", week)}</details></div>')
-    return box + f'{bar(today_label, today or {})}{gap}{bar("최근 7일", week or {})}</div>'
+                f'{gap}{bar(week_label, week)}</details></div>')
+    return box + f'{bar(today_label, today or {})}{gap}{bar(week_label, week or {})}</div>'
 
 
 def kst_close_day(day, market):
