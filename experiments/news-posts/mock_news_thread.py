@@ -145,6 +145,40 @@ def build_all(t):
     return post.replace(old, "".join(chart if x == "chart" else P + x + "</p>" for x in ALL), 1)
 
 
+CUT_PARAS = [   # 나눠 그린 판 — 이 기사에만 있는 것 = 본문 문단
+    f"{B}피해 금액은 아직 나오지 않았습니다.</b> LG에너지솔루션은 공시에서 경영실적에 미치는 영향을 확인 중이라고 밝혔습니다. "
+    "여러 기사에 나온 매출 대비 32.4%는 전 세계 매출이 아니라 국내 법인 매출을 기준으로 한 값입니다.",
+    f"{B}생산 중단 공시는 최근 1년 100건의 공시 가운데 처음입니다.</b> 앞서 10월 14일 횡령 · 배임 혐의가 발생했고, 한국거래소의 조회공시 요구를 거쳐 11월 2일 불성실공시법인으로 지정됐습니다. "
+    "12월 3일에는 미국 2조 원 투자 연기와 중국 새 법인 설립 보도가 있었습니다.",
+    f"{B}같은 그룹 회사도 점검에 들어갔습니다.</b> LG CNS 는 6일 일부 계열사의 클라우드 PC 에서 침해가 의심되는 접속을 차단했고, LG전자는 긴급 보안 점검을 했습니다.",
+]
+CUT_ROWS = [   # 어느 종목에나 있는 숫자 = 그래프 아래 접기 안 카드 줄 (이름, 값, 보조 줄)
+    ("가동 중단 뒤 첫 거래일", dk.arrow(-2.72), "12.07 · 코스피 ▼0.34%"),
+    ("가동 중단 전 일주일", dk.arrow(2.96), "11.26 ~ 12.04 · 코스피 ▲11.26%"),
+    ("최근 1년 가격 범위(원)", "293,000 ~ 484,500", "12.11 종가 335,000원"),
+    ("증권사 목표가 평균", "475,000원", "12.11 종가의 1.42배"),
+    ("이익 예상 변경", "하향 16건 · 상향 3건", "최근 30일"),
+    ("2차전지 ETF 2개 비중", "21% · 15%", "코스피200 ETF 0.56%"),
+    ("관련 기사", "40건 → 4건", "12.07 → 12.10"),
+    ("하락팩트 수", "2건", "11.24 부터 · 상승팩트 0건"),
+]
+
+
+def build_cut(t):
+    """시안 3 = 나눠 그린 판. 이 기사에만 있는 것 = 본문 문단 셋, 어느 종목에나 있는 숫자 = 그래프 하나 + 접기 안 카드 줄, 겹치는 것(가동 단계 문단 · 평소와 같은 거래량)은 뺌.
+    S&P 신용도 경고는 Timeline 12.09 칸에."""
+    import copy
+    t = copy.deepcopy(t)
+    t["days"][-1][1].append(("S&P, 신용도 불확실성 경고", "S&P", "negative"))
+    post = build(t)
+    c = dict(t["chart"], title="가동 중단 전 마지막 종가(12월 4일) 대비 등락")
+    old = f'<div style="margin:0 0 8px;">{price_chart(t["chart"])}</div>'
+    assert post.count(old) == 1
+    rows = dk.ccard([(dk.esc(n), v if v.startswith("<") else dk.esc(v), dk.esc(sub), 45, True, True) for n, v, sub in CUT_ROWS])
+    new = ("".join(P + x + "</p>" for x in CUT_PARAS) + f'<div style="margin:6px 0 8px;">{price_chart(c)}</div>' + dk.fold("숫자 8개 더 보기", rows))
+    return post.replace(old, new, 1)
+
+
 def main():
     import re
     svg = re.search(r"<svg class='logo-full'.*?</svg>", open(os.path.join(HERE, "..", "..", "index.html"), encoding="utf-8").read(), re.S)
@@ -157,6 +191,10 @@ def main():
     if svg:
         body = body.replace(dk.WRAP_OPEN, dk.WRAP_OPEN + f"<template data-nf-logo>{svg.group(0)}</template>", 1)
     print(dk.write_mock(body, os.path.join(OUT, "mock_news_thread_all.html"), "Newfact 주요 기사 : LG에너지솔루션 — 전부 쏟아낸 판"))
+    body = build_cut(THREAD)
+    if svg:
+        body = body.replace(dk.WRAP_OPEN, dk.WRAP_OPEN + f"<template data-nf-logo>{svg.group(0)}</template>", 1)
+    print(dk.write_mock(body, os.path.join(OUT, "mock_news_thread_cut.html"), "Newfact 주요 기사 : LG에너지솔루션 — 나눠 그린 판"))
 
 
 if __name__ == "__main__":
