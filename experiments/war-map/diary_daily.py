@@ -81,7 +81,10 @@ def material_from_column(key, col_json=None, briefing_json=None, strict=False):
     status = col.get("status") or ("ready" if col_json else "")
     if status != "ready":
         return status or "없음", None, None
-    if col.get("kind") not in (None, "", "평일", "daily", "weekday"):   # 주간 시황(돌아보기 · 미리 보기)이 같은 자리를 씀(주간-시황-기획 6-2) — 주간 일지는 따로(2-3절)
+    if col.get("kind") == "week-review":   # 주간 돌아보기(토 pm 한국 · 일 am 미국) = 한 주 일지(12-11 사용자: 주간 시황과 같이 냄). 미리 보기는 일지 없음(12-09)
+        WEEKLY.add(key)
+        return "ready", weekly_material(col), None
+    if col.get("kind") not in (None, "", "평일", "daily", "weekday"):
         return "주간 편", None, None
     if strict:
         day, slot = key[:10], key[11:]
@@ -100,6 +103,29 @@ def material_from_column(key, col_json=None, briefing_json=None, strict=False):
         return "시황 묶음 없음", None, None
     title, html, _ = render(col, briefing)
     return "ready", title + "\n" + page_text(html), briefing   # 첫 줄 = 글 제목(`12.04 증시 시황 : 머리 제목`) — 시험 재료와 같은 꼴, 재료의 머리 제목이 여기서 나옴
+
+
+WEEKLY = set()   # 이번 실행에서 주간 돌아보기로 읽은 편
+
+
+def _plain(t):
+    return re.sub(r"==|\*\*", "", str(t or "")).strip()
+
+
+def weekly_material(col):
+    """주간 돌아보기 글 → 평일 시험 재료와 같은 꼴(D3.material 이 읽는 칸 이름). 변수 = 한 주 분석 + 요일별 한 줄."""
+    vars_ = [f"{_plain(x.get('heading'))} — {_plain(x.get('body'))}" for x in col.get("drivers") or [] if isinstance(x, dict) and x.get("heading")]
+    for d, note in sorted((col.get("day_notes") or {}).items()):
+        try:
+            wd = WEEK[dt.date.fromisoformat(d).weekday()]
+        except ValueError:
+            continue
+        vars_.append(f"{wd}요일 — {_plain(note)}")
+    glance = " ".join(x for x in (_plain(col.get("overview")), _plain(col.get("takeaway"))) if x)
+    lines = [f"주간 시황 : 한 주 돌아보기 — {_plain(col.get('title'))}", "한눈에 보기", glance, "장을 움직인 변수"]
+    lines += [f"{i}. {v}" for i, v in enumerate(vars_, 1)]
+    lines += ["업종과 주요 종목", "다음 주 관전 포인트", "함께 보는 페이지"]
+    return "\n".join(lines)
 
 
 # ── ② 코드 값 ───────────────────────────────────────────
@@ -216,6 +242,44 @@ def code_values(df, ts, mkt, levels):
         streak = f"{days_ko(n)}째 패배" if n >= 2 else f"{days_ko(before)} 만의 패배" if before >= 3 else "패배"
     return {"scene": scene, "hero": PS.NAME[hero], "strength": strength, "words": words, "streak": streak,
             "hill": hill_of(df, i, levels), "ret": round(r, 2), "session": str(ts)[:10]}
+
+
+def week_session(df, day, slot):
+    """주간 돌아보기가 다룬 주의 마지막 장(한국 토 pm = 그 주 금요일까지 · 미국 일 am = 그 앞 금요일 장)."""
+    import pandas as pd
+    d = pd.Timestamp(day)
+    idx = df.index[df.index < d] if slot == "am" else df.index[df.index <= d]
+    return idx[-1] if len(idx) else None
+
+
+def week_code_values(df, ts):
+    """한 주 = 지난주 마지막 종가 → 이번 주 마지막 종가. 장면 = 한 주 방향과 같은 쪽으로 가장 크게 움직인 날의 장면(없으면 보합 M1) —
+    주인공은 그 장면 카드 묶음의 주인공(평일과 같은 기준). 연속 일수 말 대신 `한 주 승리 · 패배`."""
+    import pandas as pd
+    mon = ts - pd.Timedelta(days=ts.weekday())
+    wk = df[(df.index >= mon) & (df.index <= ts)]
+    before = df[df.index < mon]
+    base = float(before.close.iloc[-1]) if len(before) else float(wk.open.iloc[0])
+    r = (float(wk.close.iloc[-1]) / base - 1) * 100
+    same = wk[wk.ret > 0] if r > 0.5 else wk[wk.ret < 0] if r < -0.5 else wk.iloc[0:0]
+    scene = PS.pick_b(same.loc[same.ret.abs().idxmax()]) if len(same) else "M1"
+    hero = PK.GROUP_HERO[PK.SCENE_GROUP[scene]]
+    if scene == "M1" or abs(r) <= 0.5:
+        strength, words, streak = "제자리 대치 (보합)", ["대치", "제자리"], "제자리 대치"
+    elif r > 0:
+        strength, words = (("대승 (급등)", ["대승", "승리", "전진"]) if r >= 3 else ("승리 (상승)", ["승리", "전진"]))
+        streak = "한 주 승리"
+    else:
+        strength, words = (("크게 진 한 주 (급락)", ["크게", "패배", "후퇴"]) if r <= -3 else ("패배 (하락)", ["패배", "후퇴"]))
+        streak = "한 주 패배"
+    return {"scene": scene, "hero": PS.NAME[hero], "strength": strength, "words": words, "streak": streak,
+            "hill": None, "ret": round(r, 2), "session": "주간 " + str(ts)[:10], "from": str(wk.index[0])[:10]}
+
+
+def week_label(frm, ts, mkt):
+    a, b = dt.date.fromisoformat(frm), ts.to_pydatetime().date()
+    s = f"{a.month}월 {a.day}일 ~ {'' if a.month == b.month else f'{b.month}월 '}{b.day}일 한 주"
+    return s + ("(미국 현지)" if mkt == "us" else "")
 
 
 def date_label(ts, mkt):
@@ -414,19 +478,20 @@ def one_edition(key, text, df, st, dry=False):
     """한 편. 돌려줌 = 편 기록(dict). 상태(st)는 여기서 바꿈."""
     day, slot = key[:10], key[11:]
     mkt = "us" if slot == "am" else "kr"
-    ts = session_of(df, day, slot)
+    weekly = key in WEEKLY
+    ts = week_session(df, day, slot) if weekly else session_of(df, day, slot)
     if ts is None:
         return {"key": key, "status": "휴장", "note": "그 편이 다룬 장이 일봉에 없음"}
-    same = next((e for e in st["editions"] if e.get("market", "us" if e["key"].endswith("-am") else "kr") == mkt and e.get("session") == str(ts)[:10]
+    same = None if weekly else next((e for e in st["editions"] if e.get("market", "us" if e["key"].endswith("-am") else "kr") == mkt and e.get("session") == str(ts)[:10]
                  and e.get("status") in DONE and e["key"] != key), None)
     if same:   # 월요일 아침 편 = 토요일 아침 편과 같은 금요일 장 — 같은 장을 두 번 쓰지 않음(주간 편은 따로, 기획 2-3절)
         return {"key": key, "status": "같은 장", "session": str(ts)[:10], "note": f"{same['key']} 가 이미 쓴 장"}
     levels = sorted(set(lines_in(text)) | {L for _, ls in st["lines"][mkt][-KEEP_LINES:] for L in ls})
-    cv = code_values(df, ts, mkt, levels)
+    cv = week_code_values(df, ts) if weekly else code_values(df, ts, mkt, levels)
     src = os.path.join(OUTDIR, "src", key)
     os.makedirs(os.path.dirname(src), exist_ok=True)
     open(src + ".txt", "w", encoding="utf-8").write(text)
-    D1.FACTS[key] = dict(src=src, market=mkt, date=date_label(ts, mkt), strength=cv["strength"], words=cv["words"],
+    D1.FACTS[key] = dict(src=src, market=mkt, date=week_label(cv["from"], ts, mkt) if weekly else date_label(ts, mkt), strength=cv["strength"], words=cv["words"],
                          streak=cv["streak"], hill=cv["hill"], hero=cv["hero"], scene=cv["scene"], cuts=2, prev=None,
                          example="1123" if PK.SCENE_GROUP.get(cv["scene"]) in DOWN_GROUPS else "1130")
     nvars = len(D3.material(key)["vars"])
@@ -441,7 +506,7 @@ def one_edition(key, text, df, st, dry=False):
     D7._REC.clear()
     D7._REC.update(rec)
     p = D8.prompt(key, rec)
-    base = {"key": key, "market": mkt, "session": cv["session"], "ret": cv["ret"], "scene": cv["scene"], "group": c["group"],
+    base = {"key": key, "market": mkt, "weekly": weekly, "session": cv["session"], "ret": cv["ret"], "scene": cv["scene"], "group": c["group"],
             "borrowed": c["borrowed"], "hero": cv["hero"], "strength": cv["strength"], "streak": cv["streak"], "hill": cv["hill"],
             "levels": levels, "cands": D4.CANDS[key], "link": dict(D7.LINK[key])}
     try:   # 시황 글의 종목 이름 — 공개 파일이 첫 칸 굵게 고를 때 씀(공개 단계엔 종목 목록 파일이 없음)
