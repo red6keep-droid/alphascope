@@ -305,7 +305,7 @@ def group_rep(hit, skip=None):
     return sorted(hit, key=lambda e: (e.get("at") or "", -cap(e)))[0]
 
 
-ISSUE_BG, ISSUE_BD = dk.CARD_DIR["uncertain"]   # 기사 글 보라 테마(news_render th["card"] #F5F3FF · 강조 카드 보라 테두리 #E8E4FE) (사용자 12-10)
+ISSUE_BG, ISSUE_BD = dk.CARD_DIR["neutral"]   # 회색 카드 테마(#F8FAFC · 테두리 #E2E8F0) — 강조 카드 기본
 ISSUE_INK = "#111"   # 카드 이름 `중요 Newfact` = 검정 (사용자 12-10)
 
 

@@ -55,14 +55,14 @@ def rows(d, keys=False):
     return out if keys else [r[:4] for r in out]
 
 
-HOME_ROWS = 10   # 홈 자료에 싣는 줄 = 최근 10줄(홈은 5줄 + 새 Newfact 글이 끼면 아래로 밀리는 몫). 전체는 `전체 보기` 날짜별 페이지 — 홈 파일 크기(방문자마다 받음)를 작게
+HOME_ROWS = 10   # 홈 자료에 싣는 줄 = 최근 팝업 줄 10(홈은 5줄). 전체는 `전체 보기` 날짜별 페이지 — 홈 파일 크기(방문자마다 받음)를 작게
 
 
 def home_data(d):
-    """한국 홈 `오늘의 Newfact` 자료(gh-pages kr-facts-home.json) — 줄 HTML · 팝업은 날짜별 페이지와 같은 코드로 미리 그린다.
-    테마는 이 줄에 news-posts.json 의 새 Newfact 글(이 파일 뒤에 나온 것)을 tpl · labels 로 같은 꼴로 끼우고, 시각 순 5줄만 그린다."""
+    """한국 홈 `Newfact 브리핑` 자료(gh-pages kr-facts-home.json) — 줄 HTML · 팝업은 날짜별 페이지와 같은 코드로 미리 그린다.
+    Newfact 기사(페이지가 있는 글)는 홈 `Newfact 주요 기사` 카드에 있어 뺀다: 글 줄(slug) · 글로 쓴 사건 줄(post). 남는 = 팝업 줄, 테마가 시각 순 5줄."""
     import datetime
-    rs = rows(d, keys=True)
+    rs = [r for r in rows(d, keys=True) if r[2] and not r[4] and not r[5]]
     out = [{"at": t.isoformat(timespec="seconds"), "html": h, "pop": pid, "href": href, "slug": slug, "post": ev_post}
            for t, h, pid, href, slug, ev_post in rs[:HOME_ROWS]]
     stamp = KP.kst("2000-01-02T03:04:00+09:00")

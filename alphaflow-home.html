@@ -2416,34 +2416,15 @@ function newsStrip(box, track, dotBox) {
 
         var NF_MARK = "<svg viewBox='0 0 126 116' aria-hidden='true'><path d='M126 53.9424L66.4091 115.131H14.0898L76.0954 53.9424H126Z' fill='#DD0000'/><path d='M66.228 0H115.534L51.9111 59.1757H0L66.228 0Z' fill='#000'/></svg>";   /* 머리 줄 로고 앞 두 사선 */
   /* 한국 홈 `Newfact 브리핑` = 날짜별 페이지(Newfact 브리핑, publish_kr_facts_page.py)와 같은 줄 · 같은 팝업, 시각 순(최근이 위) 5줄 + 제목 줄 `전체 보기 ›`(그날 페이지).
-     줄 · 팝업 = kr-facts.yml 이 날짜별 페이지와 같은 코드로 미리 그린 kr-facts-home.json(최근 10줄 · 줄 칸 li · 글 줄 틀 tpl · 라벨 labels · 팝업 css).
-     그 파일 뒤에 나온 Newfact 글(news-posts.json items, 10분 캐시 깨기)은 틀로 같은 꼴을 만들어 끼우고, 그 글로 쓴 사건 줄(post = 글 slug)은 뺀다.
-     Newfact 글 줄 = 누르면 그 글로(data-row-link), 그 밖 = 사건 · 방송 팝업(아래 `뉴스 팝업` 장치가 문서 어디서나 [data-news-pop] 을 연다) */
+     줄 · 팝업 = kr-facts.yml 이 날짜별 페이지와 같은 코드로 미리 그린 kr-facts-home.json(최근 10줄 · 줄 칸 li · 라벨 labels · 팝업 css).
+     Newfact 기사(페이지가 있는 글)는 위 `Newfact 주요 기사` 카드에 있다 → 여기서는 뺀다: 글 줄(slug · href) · 글로 쓴 사건 줄(post = 글 slug).
+     남는 줄 = 사건 · 방송 팝업(아래 `뉴스 팝업` 장치가 문서 어디서나 [data-news-pop] 을 연다) */
   function krNewfactCard() {
     var list = document.getElementById('news-list'), all = document.getElementById('news-all');
     if (!list) return;
-    var esc = function (x) { return String(x == null ? '' : x).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
-    var hm = function (t) { var d = new Date(new Date(t).getTime() + 9 * 36e5), z = function (n) { return (n < 10 ? '0' : '') + n; };
-      return z(d.getUTCMonth() + 1) + '.' + z(d.getUTCDate()) + ' ' + z(d.getUTCHours()) + ':' + z(d.getUTCMinutes()); };   /* `12.10 19:01` 한국 시각 = 페이지 줄과 같은 꼴 */
-    var put = function (tpl, k, v) { return tpl.split(k).join(v); };   /* 글자 그대로 바꾸기 */
-    var get = function (u) { return fetch(u).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }); };
-    Promise.all([get(GH + 'kr-facts-home.json?v=' + Date.now()), get(GH + 'news-posts.json?v=' + Math.floor(Date.now() / 6e5))]).then(function (p) {
-      var j = p[0];
+    fetch(GH + 'kr-facts-home.json?v=' + Date.now()).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }).then(function (j) {
       if (!j || !j.rows) throw new Error('no kr-facts-home');
-      var rows = j.rows.slice(), have = {};
-      rows.forEach(function (r) { if (r.slug) have[r.slug] = 1; });
-      var fresh = ((p[1] && p[1].items) || []).filter(function (it) { return it.url && it.slug && it.title && !have[it.slug]; });
-      if (fresh.length) {
-        var gone = {}; fresh.forEach(function (it) { gone[it.slug] = 1; });
-        rows = rows.filter(function (r) { return !(r.post && gone[r.post]); });
-        fresh.forEach(function (it) {
-          var d = it.direction === 'up' || it.direction === 'down' ? it.direction : 'neutral';
-          var lab = it.cat ? (j.labels[it.cat + '|' + d] || j.labels['OTHER|' + d]) : '';
-          var h = lab ? put(j.tpl_labels, '@@L@@', lab) : j.tpl;
-          h = put(put(put(h, '@@T@@', esc(it.title)), '@@S@@', esc(it.summary || '')), '@@W@@', hm(it.published));
-          rows.push({ at: it.published, html: h, href: it.url });
-        });
-      }
+      var rows = j.rows.filter(function (r) { return r.pop && !r.post && !r.slug && !r.href; });
       rows.sort(function (a, b) { return new Date(b.at) - new Date(a.at); });
       rows = rows.slice(0, 5);
       if (!rows.length) throw new Error('no rows');
@@ -2453,8 +2434,7 @@ function newsStrip(box, track, dotBox) {
       rows.forEach(function (r, k) {
         var li = document.createElement('div');
         li.style.cssText = j.li + (k ? '' : 'box-shadow:none;');   /* 첫 줄 위 = 제목 아래 선이 대신 */
-        if (r.pop) li.setAttribute('data-news-pop', r.pop);
-        else if (r.href) { li.setAttribute('data-row-link', '1'); li.setAttribute('data-href', r.href); }
+        li.setAttribute('data-news-pop', r.pop);
         li.innerHTML = r.html;
         list.appendChild(li);
       });
@@ -3080,14 +3060,14 @@ function newsStrip(box, track, dotBox) {
         tt = day + ' ' + tt.replace(/\s*(\d{4})년\s*\d{1,2}월\s*\d{1,2}일\s*/, ' ').trim();
       }
       var h = el('h3', 'post-card-title'), a = el('a'); a.href = link.href; triText(a, tt);   /* 목록에선 제목 앞 `Newfact 주요 기사 :` 를 뺀다(글 제목 자체는 검색용으로 그대로) */
-      var sn = el('div', 'post-card-snippet'), st = ((e.summary || {}).$t || '').replace(/[^{}]*\{[^{}]*\}/g, ' ').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/\s+/g, ' ').trim().replace(/^\d{2}\.\d{2}\s*(기사|종가|미국 종가|한국 종가)\s*/, '');   /* 요약 피드에 섞여 나오는 본문 <style> 글자(body:has(…){…}) · HTML 글자 코드 · 맨 앞 `11.29 기사` 날짜 줄을 뺀다 */
+      var sn = el('div', 'post-card-snippet'), st = ((e.summary || {}).$t || '').replace(/\(function\s*\(\)[\s\S]*$/, ' ').replace(/[^{}]*\{[^{}]*\}/g, ' ').replace(/[^{}]*\{[^{}]*\}/g, ' ').replace(/[^{}]*\{[^{}]*$/, ' ').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/\s+/g, ' ').trim().replace(/^\d{2}\.\d{2}\s*(기사|종가|미국 종가|한국 종가)\s*/, '');   /* 요약 피드에 섞여 나오는 본문 <style> 글자(body:has(…){…}) · HTML 글자 코드 · 맨 앞 `11.29 기사` 날짜 줄을 뺀다 */
       if (DATED) {   /* 날짜만 다르고 같은 안내 문장(`… 기준 · 매 거래일 장을 마감한 뒤 발행되는 리포트입니다. (… 무렵)`)은 빼고 그날 결과 첫 문장부터. 날짜는 제목에 있어 앞의 `11월 28일 (새벽)` 도 뺀다 */
         st = st.replace(/\/\*[\s\S]*$/, '').replace(/^\d{1,2}월 \d{1,2}일[^.]*?발행되는 리포트입니다\.\s*(\([^)]*\))?\s*/, '').replace(/^\d{1,2}월 \d{1,2}일\s*(새벽\s*|기준\s*)?/, '').replace(/(의견이 갈린 이슈는\?|많이 언급된 종목은\?|인물들이 많이 말한 이슈는\?)[\s\S]*$/, '').trim();
       }
       var tail = tt.split(' : ').pop();   /* 시황 `11.28 증시 시황 : 머리 줄` → 머리 줄 */
       if (st.indexOf(tt) === 0) st = st.slice(tt.length).trim(); else if (st.indexOf(tail) === 0) st = st.slice(tail.length).trim();   /* 요약이 제목 글자로 시작하면 제목만큼 뺀다 */
       if (st.indexOf('한눈에 보기') >= 0) st = st.slice(st.indexOf('한눈에 보기') + 6).trim();   /* 시황: 요약 앞에 지수 칸 숫자가 붙어 나와 `한눈에 보기` 다음 해설부터 */
-      st = st.replace(/^자료 사진(\s*·\s*[^·가-힣]+){0,2}\s*/, '');   /* 제목 아래 사진의 출처 줄(`자료 사진 · 저작자 · 조건`) */
+      st = st.replace(/^[^·.]{0,30}?자료 사진(\s*·\s*[^·가-힣]+){0,2}\s*/, '');   /* 제목 아래 사진의 출처 줄(`자료 사진 · 저작자 · 조건`, 앞에 사진 속 회사 이름표가 붙기도) */
       triText(sn, st);
       h.appendChild(a); if (!NODATE) body.appendChild(meta); body.appendChild(h); body.appendChild(sn); art.appendChild(body);
       return art;

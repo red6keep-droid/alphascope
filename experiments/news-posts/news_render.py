@@ -811,7 +811,7 @@ def render(post, market, lists=None, issues=(), forecasts=(), photo_html=""):
     _, stored = titles(post)
     y, m, d = post["date"].split("-")
     style = COL_PAGE + '<style>body:has([data-headline]) .pr-sticky{border-bottom:0;margin-bottom:0;}</style>'
-    body = [style + f'<p data-title-basis="1" data-news-post="{dk.esc(post.get("slug") or "")}" data-news-date="{dk.esc(post["date"])}" data-news-stocks="{dk.esc(",".join(x["ticker"] for x in market.get("stocks") or [] if x.get("mk") == "kr"))}" data-post-id="{dk.esc(post.get("id") or "")}" data-news-cat="{dk.esc(post.get("cat") or "")}" data-news-dir="{dk.esc(post.get("direction") or "")}" data-news-main="{dk.esc(thread_key(market)[0])}" data-news-kind="{dk.esc(thread_key(market)[1])}" data-news-ev="{dk.esc(thread_day(post))}" data-news-also="{dk.esc(",".join(post.get("_also") or []))}" style="margin:0 0 14px;font-size:13px;line-height:19px;color:#6B7280;">{int(m)}.{d} 기사</p>']
+    body = [f'<p data-title-basis="1" data-news-post="{dk.esc(post.get("slug") or "")}" data-news-date="{dk.esc(post["date"])}" data-news-stocks="{dk.esc(",".join(x["ticker"] for x in market.get("stocks") or [] if x.get("mk") == "kr"))}" data-post-id="{dk.esc(post.get("id") or "")}" data-news-cat="{dk.esc(post.get("cat") or "")}" data-news-dir="{dk.esc(post.get("direction") or "")}" data-news-main="{dk.esc(thread_key(market)[0])}" data-news-kind="{dk.esc(thread_key(market)[1])}" data-news-ev="{dk.esc(thread_day(post))}" data-news-also="{dk.esc(",".join(post.get("_also") or []))}" style="margin:0 0 14px;font-size:13px;line-height:19px;color:#6B7280;">{int(m)}.{d} 기사</p>']
     body.append(f'<h2 data-headline="1" style="margin:0 0 18px;padding:25px 0 0 {dk.ALIGN_PX}px;font-size:26px;line-height:38px;font-weight:700;color:#111;word-break:keep-all !important;">'
                 f'<span style="display:block;font-size:26px;line-height:36px;font-weight:800;font-family:{COL_FONT};word-break:keep-all !important;">{money_title(SR.emph(dk.esc(post["title"]), False))}</span></h2>')   # 제목 = 칼럼 제목(26 · 36 · 800 · 글꼴), 단어로 줄바꿈 · 금액 한 덩어리   # 폰 테마가 h2 에 20/26 !important — 크기는 안쪽 span 이 갖는다
     # 제목 아래 라벨(분야 `기업 사건` · 방향 `긍정적`) 뺌. 제목 아래 = 18 로 요약 상자와 띄움
@@ -831,7 +831,7 @@ def render(post, market, lists=None, issues=(), forecasts=(), photo_html=""):
     rel = follow_links(post, market, lists, issues, forecasts)   # 이어서 보기 칸을 따로 두지 않고 함께 보는 페이지에 합친다
     rel += [("한국 증시 리포트", KR_REPORT), (f"지난 {LABEL}", f"{BLOG}search/label/{LABEL_Q}")]
     body.append(f'<div data-related="1" data-related-all="1" style="margin-top:49px;">{dk.related_title("함께 보는 페이지")}{dk.related_rows(rel)}</div>')   # 이 글만 3줄 상한 없이(테마도 data-related-all 은 안 자름) — 연결되는 서비스 전부
-    html = dk.WRAP_OPEN + dk.fix_colons("".join(body)).replace("<!--nf-trail-->", trail, 1) + dk.WRAP_CLOSE
+    html = dk.WRAP_OPEN + dk.fix_colons("".join(body)).replace("<!--nf-trail-->", trail, 1) + style + dk.WRAP_CLOSE   # 페이지 규칙(style · script) = 글 맨 끝 — 피드 요약(글 앞 400자)이 코드가 아닌 기사 글로 시작하게
     return stored, html, {"labels": [LABEL], "slug": post.get("slug"), "basis": market.get("basis"), "linked": sorted(link.seen)}
 
 
