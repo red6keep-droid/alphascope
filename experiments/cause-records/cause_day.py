@@ -283,7 +283,7 @@ _EARN = {}
 def earnings_candidates(sym, lo, hi):
     if sym not in _EARN:
         try:
-            e = yf.Ticker(sym.replace(".", "-")).get_earnings_dates(limit=12)
+            e = _ticker(sym.replace(".", "-")).get_earnings_dates(limit=12)
             _EARN[sym] = [] if e is None else [pd.Timestamp(x).tz_convert(ET).tz_localize(None) for x in e.index]
         except Exception:  # noqa: BLE001
             _EARN[sym] = []
@@ -298,12 +298,26 @@ def earnings_candidates(sym, lo, hi):
 
 
 _UD = {}
+_TK = None
+
+
+def _ticker(sym):
+    """종목별 야후 요청(등급 변경 · 실적 일정). HOME_SOURCE_ADDRESS(집 VPN 주소)가 있으면 그 주소로 내보낸다 —
+    GitHub 실행기 주소로 받은 등급 변경 표는 11월 중순 뒤 줄이 비어 있었다(12-12 시험)."""
+    global _TK
+    ip = os.environ.get("HOME_SOURCE_ADDRESS", "").strip()
+    if not ip:
+        return yf.Ticker(sym)
+    if _TK is None:
+        from curl_cffi import requests as cr
+        _TK = cr.Session(impersonate="chrome", interface=ip)
+    return yf.Ticker(sym, session=_TK)
 
 
 def broker_candidates(sym, lo, hi):
     if sym not in _UD:
         try:
-            u = yf.Ticker(sym.replace(".", "-")).upgrades_downgrades
+            u = _ticker(sym.replace(".", "-")).upgrades_downgrades
             _UD[sym] = u if u is not None else pd.DataFrame()
         except Exception:  # noqa: BLE001
             _UD[sym] = pd.DataFrame()
