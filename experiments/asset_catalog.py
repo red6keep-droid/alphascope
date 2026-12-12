@@ -21,6 +21,9 @@ import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.argv, ARGS = sys.argv[:1], sys.argv[1:]   # render_course 가 첫 인자를 초안 폴더로 읽지 않게
+sys.path.insert(0, os.path.join(HERE, "future-diary"))
+from column_icons import by_name as _ci_names
+CI_NAMES = _ci_names()
 OUT = os.path.join(HERE, "asset-catalog", "output", "mock_asset_catalog.html")
 WATCH = [   # 그림이 들어오는 폴더 · 파일 — 새 그림 폴더를 rows() 에 더하면 여기에도 한 줄
     "course/chars", "course/icons", "course/banner", "chart-talk/chars", "chart-talk/chars/unused", "war-map/cells", "war-map/cells/src", "war-map/cells/bases.json",
@@ -181,7 +184,11 @@ def rows():
     # 4 소품 아이콘
     for f in sorted(glob.glob(os.path.join(HERE, "course", "icons", "*.webp"))):
         k = os.path.basename(f)[:-5]
-        if k.startswith("ep_"):
+        if k.startswith("col_"):
+            n = k[4:]
+            d, w = CI_NAMES.get(n, ("", []))
+            add("칼럼 소품 아이콘", "소품", d.split(" — ")[0], "홈 칼럼 카드 그림 64px(column_icons.pick) · 낱말: " + " · ".join(w), f"experiments/course/icons/{k}.webp", IMG + f"study/{k}.webp", f)
+        elif k.startswith("ep_"):
             add("강좌 편 아이콘", "소품", "강좌 목록 " + k[3:] + "편", "강좌 목록(render_list.py)이 편 번호로 부름", f"experiments/course/icons/{k}.webp", IMG + f"study/{k}.webp", f)
         else:
             add("소품 아이콘(소제목)", "소품", KO.get(k, ""), "`## " + " ".join(EMOJI.get(k, ["?"])) + " 제목` · `- [v]` 는 check", f"experiments/course/icons/{k}.webp", IMG + f"study/{k}.webp", f)
@@ -254,7 +261,7 @@ def rows():
 
 
 TABS = [   # (큰 탭, [작은 탭]) — 순서 = 화면 순서. 아이콘이 먼저(12-05 사용자)
-    ("아이콘", ["선", "원형", "네모", "컬러면", "등급"]),   # 선 = 안내 아이콘 포함 · 컬러면 = 강좌 소품 · 소개 아이콘(색이 칠해진 그림 아이콘)
+    ("아이콘", ["선", "원형", "네모", "컬러면", "외곽선 없음", "등급"]),   # 선 = 안내 아이콘 포함 · 컬러면 = 강좌 소품 · 소개 아이콘(색이 칠해진 그림 아이콘) · 외곽선 없음 = 칼럼 소품 아이콘(캐릭터 그림체)
     ("캐릭터", ["상승이", "하락이", "분석이", "함께"]),
     ("프로필", []),
     ("배경 그림", ["전장 일지", "전망", "시황", "강좌", "소개"]),   # 만드는 중인 것 앞 · 끝난 것 뒤(12-05)
@@ -266,6 +273,8 @@ def place(group, who, path):
     """묶음 → (큰 탭, 작은 탭). 새 묶음을 rows() 에 더하면 여기 한 줄."""
     if group.startswith(("소품 아이콘", "강좌 편 아이콘", "소개 아이콘")):
         return "아이콘", "컬러면"
+    if group.startswith("칼럼 소품 아이콘"):
+        return "아이콘", "외곽선 없음"
     if group.startswith("선 아이콘"):
         return "아이콘", "선"
     if group.startswith("원형 아이콘"):

@@ -7,7 +7,8 @@
 - 검사 = column_check(초안 · 본문). 걸리면 그 회차는 내지 않고 까닭을 state 에 적는다(publish_block).
 - 낸 뒤: broker-column/published.json(자동 편 목록 — 공개 저장소에 두지 않음) · records/future/<주소>.json(판정 기록)
   · 홈 카드 columns.json(gh-pages, 손 편과 합쳐) · 칼럼 목록 페이지(/p/columns.html).
-- 영문 주소 = column_draft.slug_of(AI 낱말 + 날짜). 그림 = 결론 캐릭터 말하기 컷(column_draft.CUT, 그림 서버에 있는 것만 고름).
+- 영문 주소 = column_draft.slug_of(AI 낱말 + 날짜). 결론 말풍선 옆 = 결론 캐릭터 말하기 컷(column_draft.CUT, 그림 서버에 있는 것만 고름).
+- 홈 카드 그림 = 미리 만든 소품 아이콘(column_icons.pick — 묶음 · 제목 · 결론 낱말, 64px) · 맞는 아이콘이 없으면 결론 캐릭터 컷(80px).
 AI 0. Blogger 쓰기 = 편당 2번(만들기 · 제목 바꾸기) + 목록 페이지 1번.
 """
 import argparse
@@ -136,6 +137,7 @@ def main():
     import mock_future_diary as MFD   # sys.argv 를 줄이므로 인자를 먼저 읽은 뒤에
     import column_check as CC
     import column_index
+    import column_icons as CI
     import publish_column as PCOL
     MFD.PUBLISH = True
     MFD.RC.IMG_BASE = IMG
@@ -184,9 +186,12 @@ def main():
         url = PB.publish(title, body, labels=LABELS, slug_title=run["slug"])
         print(f"[auto] 새 글 → {url}")
         run["url"], run["published"] = url, today
-        cut = __import__("column_draft").CUT[run["char"]] + ".webp"
+        icon = CI.pick(run["groups"], title + " " + run.get("verdict", ""))   # 홈 카드 그림 = 소품 아이콘(64), 맞는 아이콘이 없으면 결론 캐릭터 컷(80)
+        cut = f"col_{icon}.webp" if icon else __import__("column_draft").CUT[run["char"]] + ".webp"
+        run["icon"] = icon or ""
         auto[f"auto-{run['date']}-{run['pick']}"] = {"url": url, "title": title, "slug": run["slug"], "published": today, "q": title,
                                                      "bold": bold_of(title, run["groups"]), "img": {"kr": cut, "us": cut}, "char": run["char"],
+                                                     **({"size": CI.SIZE} if icon else {}),
                                                      "broker_groups": run["groups"], "lead": run.get("lead", "")}
         rec_dir = os.path.join(os.path.dirname(a.state), "records", "future")
         os.makedirs(rec_dir, exist_ok=True)
