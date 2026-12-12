@@ -1884,8 +1884,8 @@ body#layout .main-content { display: block; max-width: none; padding: 0; }
 <style>.news-pop .rt-pop-box { position: relative; }
 .news-pop .pop-shade { position: absolute; left: 0; right: 0; height: 14px; pointer-events: none; background: radial-gradient(farthest-side at 50% 100%, rgba(15,23,42,.18), rgba(15,23,42,0)); }
 .news-pop .pop-shade[hidden], .news-pop .pop-more[hidden] { display: none; }
-.news-pop .pop-more { flex: none; display: flex; align-items: center; justify-content: center; gap: 2px; padding: 16px 0 22px; font-size: 13px; line-height: 18px; color: #9CA3AF; }   /* 영역 높이 36 → 56(위아래 +10씩) */
-.news-pop .pop-more svg { width: 16px; height: 16px; display: block; }   /* 화살표 12 → 16, 글자와 세로 가운데 */
+.news-pop .pop-more { flex: none; display: flex; align-items: center; justify-content: center; gap: 2px; padding: 16px 0 22px; font-size: 13px; line-height: 18px; color: #848B97; }   /* 영역 높이 36 → 56(위아래 +10씩) · 글자색 = 넘겨 보기(#9CA3AF)와 #6B7280 사이 */
+.news-pop .pop-more svg { width: 16px; height: 16px; display: block; position: relative; top: 1px; }   /* 화살표 12 → 16, 글자와 세로 가운데 */
 .news-pop.is-scrolled .rt-pop-head::after { display: block !important; }   /* 팝업 안을 내리면 제목 아래 선 — 맨 위에서 선을 뺀 화면(Newfact 브리핑)도 */
 body:has([data-krfacts]) .news-pop .rt-pop-head::after { right: 30px; }</style></head>
 <body class='item-view no-dashboard'>
