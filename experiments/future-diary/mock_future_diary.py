@@ -363,6 +363,13 @@ HEAD_LOGO_JS = ("<script>(function(){function go(){var b=document.querySelector(
                 "var box=document.createElement('span');box.className='nf-title';var lg=logo.cloneNode(true);lg.setAttribute('class','nf-title-logo');box.appendChild(lg);"
                 "var sub=document.createElement('span');sub.className='nf-title-sub';sub.textContent=b.getAttribute('data-head-logo');box.appendChild(sub);"
                 "l.textContent='';l.appendChild(box);}go();window.addEventListener('load',function(){go();setTimeout(go,50);});})();</script>")
+# 칼럼 화면 규칙 — ① 머리 줄(.pr-sticky) 아래 구분선은 맨 위에선 없고 스크롤하면 나온다
+# ② 그래프 흰 카드는 본문 폭 안에(공용 CHART_CARD_X −5 내밈을 칼럼에서만 0 — 칼럼은 강조 카드 없이 글이 바로 이어져 카드가 글 밖으로 보인다)
+COL_PAGE = ('<style>body:has([data-head-logo="칼럼"]) .pr-sticky{border-bottom-color:transparent !important;}'
+            'body.col-scrolled:has([data-head-logo="칼럼"]) .pr-sticky{border-bottom-color:#E2E8F0 !important;}'
+            '[data-col-chart] > span + span{margin-left:0 !important;margin-right:0 !important;}</style>'
+            "<script>(function(){function f(){document.body.classList.toggle('col-scrolled',(window.scrollY||document.documentElement.scrollTop||0)>0);}"
+            "window.addEventListener('scroll',f,{passive:true});f();})();</script>")
 KEEP = "word-break:keep-all !important;"   # 테마의 `글자 단위 줄바꿈`(body * word-break:normal !important)을 이 요소만 덮는다 — 맨 위 제목 · 소제목 · 결론 말풍선 = 띄어쓰기에서 줄바꿈
 
 
@@ -504,7 +511,7 @@ def main():
         body = re.sub(r'<div aria-hidden="true" style="grid-column:2;grid-row:1 / 5;[^"]*">VS</div>', "", body)   # 가운데 VS 빼기 (2026-12-05)   # 본문 채점 카드 없음 — 판정은 기록에만 (2026-12-05)
         name = os.path.basename(f)
         # 머리 줄 = 로고 | 칼럼(테마가 data-head-logo 를 보고 그린다, 옛 테마에선 글자 `칼럼`)
-        body = '<span data-head-label="칼럼" data-head-logo="칼럼" hidden></span>' + title_with_art(title, name) + (notice_card(notice, name) if notice else "") + body
+        body = '<span data-head-label="칼럼" data-head-logo="칼럼" hidden></span>' + COL_PAGE + title_with_art(title, name) + (notice_card(notice, name) if notice else "") + body
         if not PUBLISH:
             body = LOGO_TPL + body   # 목업엔 머리 줄 로고가 없어 본문 template 로
         if name in VARIANT and not PUBLISH:
