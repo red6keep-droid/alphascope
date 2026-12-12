@@ -325,6 +325,14 @@ body.menu-open { overflow: hidden; }
    그림 = 그 홈 시장의 칼럼 결론 캐릭터 80 × 80, 카드(.ib) 세로 가운데 · 오른쪽 끝(글 칸 안이 아니라 카드 기준 — 카드 높이는 다른 배너 카드와 같음). 여러 편이면 넘길 때 그림도 바뀜 */
 #column-col { grid-column: 1 / -1; overflow: hidden; }   /* 옆 슬라이드가 페이지를 옆으로 넓히지 않게 카드에서 자른다 — 캐릭터 그림은 카드 안쪽이라 잘리지 않는다. 슬라이드 창(.ib-view)에 overflow-x: clip 을 주면 Safari 가 위아래까지 잘라 머리가 잘린다 */
 #column-col[hidden] { display: none; }
+/* 홈 Newfact 주요 기사(한국) = 같은 배너 카드 — 라벨 `Newfact` 네이비 #1E3A8A(맨 위 일정 띠와 같은 색) · 전폭 · 자료가 없으면 숨김.
+   한 장 = 제목(20 · 28 두 줄까지 …, 쉼표 앞 굵게) + 오른쪽 자료 사진 정사각형 68(가운데 잘라 채움, 모서리 8) · 사진 ↔ 제목 22 · 글 칸 높이 = 68(제목 세로 가운데) */
+#nfpost-col { grid-column: 1 / -1; }
+#nfpost-col[hidden] { display: none; }
+#nfpost-col .ib-slide { height: 68px; padding-right: 90px; display: flex; align-items: center; }
+#nfpost-col .ib-note { display: block; height: auto; padding-right: 0; }
+#nfpost-col .ib-q { word-break: keep-all !important; overflow-wrap: anywhere; }   /* 낱말 단위 줄바꿈 — 다른 규칙이 normal 로 덮어 낱말 가운데서 줄이 바뀌던 것 */
+#nfpost-col .nfp-pic { position: absolute; right: 0; top: 0; width: 68px; height: 68px; object-fit: cover; border-radius: 8px; background: #F1F5F9; pointer-events: none; }
 #column-col .ib-slide { padding-right: 92px; }
 #column-col .ib-view { overflow: visible; -webkit-clip-path: inset(-60px 0 -20px 0); clip-path: inset(-60px 0 -20px 0); }   /* 그림이 글 칸보다 커서 위로 나온다 — 그리기는 옆으로만 자른다(자리는 위 #column-col 이 자른다) */
 .ib-pic { position: absolute; right: 0; top: 10px; width: 80px; height: 80px; transform: translateY(-50%); object-fit: contain; pointer-events: none; }   /* 글 칸(.ib-slide) 안 — 넘길 때 글과 같이 움직인다. top 10 = 카드 세로 가운데 */
@@ -1114,6 +1122,13 @@ a[data-stock]:active, a[data-stock].is-pressed { background-color: #EDE9FE !impo
         </a>
         </div>
 
+        <!-- Newfact 주요 기사(한국 홈만) — 페이지가 있는 뉴스(Newfact 기사)만, 한 장 = 기사 하나(왼쪽 제목 · 오른쪽 자료 사진 정사각형). 자료 = gh-pages news-posts.json, nfPostCard 가 켠다 -->
+        <div class="report-col" id="nfpost-col" hidden="hidden">
+          <div class="ib" role="region" aria-roledescription="carousel" aria-label="Newfact 주요 기사">
+            <div class="ib-head"><span class="ib-box" style="background:#1E3A8A;">Newfact</span><span class="ib-dots" aria-hidden="true"></span><span class="report-card-date" data-date="nfpost-card"></span></div>
+            <div class="ib-view"><div class="ib-track" data-hook="nfpost-rows"><span class="ib-slide ib-note">불러오는 중…</span></div></div>
+          </div>
+        </div>
         <!-- Newfact 글은 한국 `Newfact 브리핑` 목록 줄로(제목 앞 Newfact 네모 배지 · 누르면 상세 글) -->
 
               <!-- 엔비디아는 종목 고정 페이지(nvidia-nvda-stock) -->
@@ -2015,6 +2030,35 @@ function newsStrip(box, track, dotBox) {
     .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
     .then(renderIssues)
     .catch(function () { renderIssues(null); });
+
+  /* Newfact 주요 기사(한국 홈만) — gh-pages news-posts.json(publish_news.write_card, 하루 4번). 오늘 글(items)이 없으면 최근 48시간 글(recent)의 가장 최근 날.
+     한 장 = 기사 하나 · 시각 순(최근이 먼저) · 자르지 않음. 날짜 = 가장 최근 글 시각(아침 · 오후). 글이 없으면 카드 숨김 */
+  function nfPostCard() {
+    var col = document.getElementById('nfpost-col'), tr = document.querySelector('[data-hook="nfpost-rows"]');
+    if (!col || !tr) return;
+    var kday = function (t) { var d = Date.parse(t || ''); return d > 0 ? new Date(d + 9 * 36e5).toISOString().slice(0, 10) : ''; };
+    fetch(GH + 'news-posts.json?v=' + Math.floor(Date.now() / 6e5))   /* 아래 Newfact 브리핑 카드와 같은 주소(같은 캐시) */
+      .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
+      .then(function (j) {
+        var rows = ((j && j.items) || []).filter(function (it) { return it.url && it.title; });
+        if (!rows.length) {
+          var rec = ((j && j.recent) || []).filter(function (it) { return it.url && it.title; }), last = '';
+          rec.forEach(function (it) { var d = kday(it.published); if (d > last) last = d; });
+          rows = rec.filter(function (it) { return kday(it.published) === last; });
+        }
+        rows.sort(function (a, b) { return Date.parse(b.published || '') - Date.parse(a.published || ''); });
+        if (!rows.length) { col.hidden = true; return; }
+        col.hidden = false;
+        ibRoll(tr, rows.map(function (it) {
+          var pic = it.img ? '<img class="nfp-pic" alt="" loading="lazy" src="' + ibEsc(it.img) + '"/>' : '';
+          var h = ibSlide(it.url, ibQ(it.title, ''), pic, '');
+          return pic ? h : h.replace('class="ib-slide"', 'class="ib-slide" style="padding-right:0;"');   /* 사진 주소가 없는 글(img 칸 전 자료) = 제목만 전폭 */
+        }));
+        cardGen('nfpost-card', rows[0].published);
+      })
+      .catch(function () { col.hidden = true; });
+  }
+  if (HOME_MKT === 'kr') nfPostCard();
   
   /* ---- 배너 카드 공통 ---- */
   function ibEsc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
