@@ -5,7 +5,10 @@
         [--news-ref state/news-records]  뉴스 분류 기록(records/quick · home)을 읽을 git 참조
         [--prev prev.jsonl]              앞서 적은 판정(이어짐 칸)
 
-규칙 판 = v1. 단계(AI 0 · 웹 검색 0, 판정은 파이썬만):
+규칙 판 = v2(기본, `--rule v1` 로 지난 판). v2 = v1 + 하위 `다른 자산 시험`(거시 지표):
+            발표 일정 지표(연준 결정 뺌)는 5년 국채 선물(ZF=F)의 발표가 든 1시간 칸 움직임이 직전 20거래일 같은
+            시간대(08 ~ 15시) 칸 평소의 1배를 넘을 때만 범위 ○, 아니면 × `금리(5년) 발표 칸 평소 1배 안`.
+단계(AI 0 · 웹 검색 0, 판정은 파이썬만):
  0 기계적   수정 종가와 원래 종가의 등락 차이(배당락 · 분할)가 그날 움직임의 절반을 넘으면 `기계적`.
  1 크기     평소 = 직전 60거래일 표준편차.
             종목 = 같은 묶음 다른 종목 중앙값을 뺀 값이 평소 2배 넘음 + 자기 등락도 평소 1배 넘음.
@@ -46,7 +49,8 @@ ROOT = os.path.abspath(os.path.join(HERE, "..", ".."))
 sys.path.insert(0, os.path.join(ROOT, "experiments", "issue_store"))
 from fetch_calendar import RELEASES  # noqa: E402
 
-RULE = "v1"
+RULE = "v2"
+RATE = "ZF=F"  # 5년 국채 선물 — 24시간 · 정각 1시간 칸
 ET = "America/New_York"
 
 SECTOR = {"Information Technology": "XLK", "Financials": "XLF", "Energy": "XLE", "Health Care": "XLV",
@@ -390,8 +394,33 @@ def macro_calendar(d0, d1):
     return cal
 
 
+def rate_test(cal, d0, d1):
+    """발표 일정 지표마다 5년 국채 선물의 발표 칸 움직임 ÷ 평소(직전 20거래일 08 ~ 15시 칸 표준편차)."""
+    h = yf.download(RATE, start=(d0 - pd.Timedelta(days=40)).strftime("%Y-%m-%d"),
+                    end=(d1 + pd.Timedelta(days=2)).strftime("%Y-%m-%d"), interval="60m", prepost=True,
+                    auto_adjust=True, progress=False)
+    if h.empty:
+        return
+    c = h["Close"].squeeze()
+    c.index = c.index.tz_convert(ET).tz_localize(None)
+    st = (c.pct_change(fill_method=None) * 100).dropna()
+    st = st[(st.index.hour >= 8) & (st.index.hour <= 15)]
+    days = sorted({t.normalize() for t in st.index})
+    for x in cal:
+        if x["event"] == "지표:연준":
+            continue
+        bar = x["t"].floor("h")
+        if bar not in st.index:
+            x["rate_k"] = None
+            continue
+        before = [dd for dd in days if dd < bar.normalize()][-20:]
+        base = st[(st.index.normalize() >= before[0]) & (st.index < bar.normalize())] if before else st.iloc[0:0]
+        sd = base.std()
+        x["rate_k"] = round(float(abs(st[bar]) / sd), 2) if sd else None
+
+
 # ---------------------------------------------------------------- 판정
-def judge(cands, part, d, prev, rbig, layer_kind, first=False, big=None, layer_sym=None, move_dir=0):
+def judge(cands, part, d, prev, rbig, layer_kind, first=False, big=None, layer_sym=None, move_dir=0, rule="v2"):
     """후보마다 시각 · 범위 시험 → 같은 사건 묶기 → 판정."""
     tested = []
     for c in cands:
@@ -402,8 +431,11 @@ def judge(cands, part, d, prev, rbig, layer_kind, first=False, big=None, layer_s
             rng = "○" if layer_kind in ("시장", "다른 자산") else ("△" if layer_sym in RATE_SENSITIVE else "×")
         else:
             rng = "○"
+        why = None
+        if rule != "v1" and c.get("macro") and c["src"] == "발표 일정" and c.get("rate_k") is not None and c["rate_k"] <= 1:
+            rng, why = "×", f"금리(5년) 발표 칸 평소 1배 안({c['rate_k']})"
         clean = tt == "○" and rng == "○" and c["official"] and not c["routine"]
-        tested.append({**c, "time": tt, "lead_min": lead, "range": rng, "clean": clean,
+        tested.append({**c, **({"why": why} if why else {}), "time": tt, "lead_min": lead, "range": rng, "clean": clean,
                        "t": None if c["t"] is None else c["t"].strftime("%m-%d %H:%M")})
     for c in tested:  # 등급 변경은 의견 쪽이 그날 움직임과 반대면 떨어뜨림
         if c.get("opdir") and move_dir and c["opdir"] != move_dir:
@@ -433,7 +465,7 @@ def judge(cands, part, d, prev, rbig, layer_kind, first=False, big=None, layer_s
     side = [pick(v) for k, v in events.items() if main is None or k != main["event"]]
     cause = main["label"] if main else (" · ".join(pick(v)["label"] for v in clean_ev.values()) if clean_ev else None)
     kind = main["kind"] if main else (" · ".join(sorted({pick(v)["kind"] for v in clean_ev.values()})) if clean_ev else None)
-    slim = lambda c: {k: c[k] for k in ("src", "label", "t", "time", "range", "lead_min", "clean", "kind")}  # noqa: E731
+    slim = lambda c: {k: c[k] for k in ("src", "label", "t", "time", "range", "lead_min", "clean", "kind", "rate_k") if k in c}  # noqa: E731
     return {"verdict": verdict, "cause": cause, "kind": kind, "main": slim(main) if main else None,
             "side": [slim(c) for c in side][:8], "dropped": dropped[:12], "n_cand": len(tested)}
 
@@ -455,6 +487,7 @@ def main():
     ap.add_argument("--out", required=True)
     ap.add_argument("--news-ref", default="state/news-records")
     ap.add_argument("--prev")
+    ap.add_argument("--rule", default=RULE, choices=["v1", "v2"])
     a = ap.parse_args()
     d0 = pd.Timestamp(a.d0)
     d1 = pd.Timestamp(a.d1 or a.d0)
@@ -517,7 +550,7 @@ def main():
                 continue
             if L["kind"] == "종목" and k0 <= 1:
                 continue
-            row = {"day": d.strftime("%Y-%m-%d"), "market": "us", "rule": RULE, "layer": L["layer"], "kind_layer": L["kind"],
+            row = {"day": d.strftime("%Y-%m-%d"), "market": "us", "rule": a.rule, "layer": L["layer"], "kind_layer": L["kind"],
                    "sym": L["sym"], "ysym": s, "name": L["name"], "group": L["group"],
                    "dir": int(np.sign(v)), "move": round(float(own.iloc[i]), 2), "resid": round(float(v), 2),
                    "k": round(float(k), 2), "k_own": round(float(k0), 2), "unit": L["unit"]}
@@ -537,6 +570,8 @@ def main():
     print("1시간 받기", len(need_h))
     H = hourly(need_h, d0, d1)
     cands_cal = macro_calendar(d0, d1)
+    if a.rule != "v1":
+        rate_test(cands_cal, d0, d1)
     prev_rec = []
     if a.prev and os.path.exists(a.prev):
         prev_rec = [json.loads(x) for x in open(a.prev, encoding="utf-8") if x.strip()]
@@ -574,17 +609,17 @@ def main():
             r["sources"] = {"발표 일정": len(cands), "뉴스": "기록 없음" if nmiss else len(arts)}
         if rbig is None:  # 1시간 없음 → 몰린 칸을 모름 = 시각 △
             jr = judge([{**c, "t": None} for c in cands], "장중", d, prev, d, r["kind_layer"], layer_sym=s,
-                       move_dir=r["dir"] if r["kind_layer"] == "종목" else 0)
+                       move_dir=r["dir"] if r["kind_layer"] == "종목" else 0, rule=a.rule)
             jr["note"] = "1시간 없음 — 시각 △"
         else:
-            jr = judge(cands, part, d, prev, rbig, r["kind_layer"], first, big, s, r["dir"] if r["kind_layer"] == "종목" else 0)
+            jr = judge(cands, part, d, prev, rbig, r["kind_layer"], first, big, s, r["dir"] if r["kind_layer"] == "종목" else 0, a.rule)
         r.update({"verdict": jr["verdict"], "cause": jr["cause"], "kind": jr["kind"], "part": part,
                   "main": jr["main"], "side": jr["side"], "dropped": jr["dropped"], "n_cand": jr["n_cand"]})
         if jr.get("note"):
             r["note"] = jr["note"]
         if sh.get("split"):
             other = "장중" if part == "밤사이" else "밤사이"
-            jo = judge(cands, other, d, prev, rbig, r["kind_layer"], first, big, s, r["dir"] if r["kind_layer"] == "종목" else 0) if rbig is not None else None
+            jo = judge(cands, other, d, prev, rbig, r["kind_layer"], first, big, s, r["dir"] if r["kind_layer"] == "종목" else 0, a.rule) if rbig is not None else None
             if jo:
                 r["other_chunk"] = {"part": other, "verdict": jo["verdict"], "cause": jo["cause"]}
         print(f"{n + 1}/{len(rows)} {r['day']} {r['sym']} {r['verdict']} {r['cause'] or ''}", flush=True)
