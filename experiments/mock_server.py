@@ -124,16 +124,12 @@ ARCHIVE_SEED = [
 # 발행 여부는 블로그 실제 페이지(www.newfact.app 글자 · 피드)와 origin/main 코드로 확인해 옮긴다 — 발행된 기능은 LIVE 로, 대표가 아닌 지난 시안은 표에서 빼 휴지통으로.
 # 11-26 대조: 업계상황 탭 · Newfact 뉴스(글 · 홈 카드 · 사실) · 종목 새 카드 넷 · 회사 소개 안내 줄 · 늦은 날 상자 · 푸터 링크 = 블로그에 있음 → 발행 예정에서 뺌.
 PLAN = [   # (기능 이름, 남은 일 — 한 줄, 파일 패턴 "폴더/파일")
-    ("목록 페이지 통일 B안 — 줄마다 상자 (미국 · 한국 증시 리포트 · 증시 시황 · 증시 전망 · Newfact 뉴스 · Newfact 칼럼 · 주요 인물 발언)", "확정(12-12) · 코드 적용 — 라벨 목록 = 테마(붙여넣기 대기) · 칼럼 목록 = 고정 페이지 다시 게시 · 증시 전망 = 다음 정기 실행 (만들기 = list-pages/mock_list_unify.py)", ["list-pages/unify_us-report_b.html", "list-pages/unify_kr-report_b.html", "list-pages/unify_commentary_b.html", "list-pages/unify_forecast_b.html", "list-pages/unify_newfact-news_b.html", "list-pages/unify_columns_b.html", "list-pages/unify_people_b.html"], "확정"),
-    ("Newfact 기사 자동 발행 — 확정 목업 · 발행 코드 (한화오션 처음 판 · 이어 쓴 판 · 코오롱티슈진)", "확정 · main 합침(12-12) — 다음 발행 회차 블로그 확인 뒤 LIVE 로 (기획 = 비공개 뉴스-새-묶음-기획.md 0절)", ["news-posts/mock_news_form_compare.html", "news-posts/mock_news_form_hanwha_first.html", "news-posts/mock_news_form_hanwha.html", "news-posts/mock_news_form_kolon.html"], "확정"),
-    ("Newfact 기사 다시 짜기 — 칼럼 꼴 최종본 (한화오션 처음 판 · 이어 쓴 판 · 코오롱)", "확정(12-12) → 발행 코드로 옮기기 (기획 = 비공개 뉴스-새-묶음-기획.md 0절 · 3-4)", ["news-posts/mock_news_thread_hanwha_first.html", "news-posts/mock_news_thread_hanwha.html", "news-posts/mock_news_thread_kolon.html"], "확정"),
     ("시황 배너 — 미리 만든 그림 묶음 (그림 하나 = 시장 × 분위기 5단계 중 하나, 그 분류 문구만 · 사용자 샘플 5장)", "시안 확인 → 사용자가 56장(미국 · 한국 × 분위기 5단계) 만들어 줌 → 고정 그림 저장소 올리기 → banner.py 가 묶음에서 고르게 (기획 = 비공개 주간-시황-기획.md 12-10 줄)", ["market-commentary/mock_banner_pool.html"]),
     ("한국 홈 `오늘의 Newfact` · 한국 증시 리포트 뉴스 탭 — 날짜별 페이지 줄 꼴(분야 · ▲ 상승 / ▼ 하락 · 시각) · 홈 5줄 시각 순 + 전체 보기", "확정 · main — 테마 붙여넣기(홈) 대기 · 리포트 뉴스 탭은 다음 15:50 실행부터 (기획 = 비공개 한국-사실-페이지-기획.md 0절)", ["home-split/mock_home_kr.html", "kr-market-report/kr_report_mock.html"]),
     ("미국 사실 날짜별 페이지 (오늘의 Newfact 미국판 — 중요 이슈 · 분야 탭 · 방향 막대 · CNBC 기사 요약 · 방송 · 누르면 팝업)", "목업 확인 대기 (한국판과 같은 꼴, 재료 = 미국 홈 공용 기사 · 방송)", ["news-posts/mock_us_facts_day.html"]),
     ("한국 사실 날짜별 페이지 (검색에 나가는 독립 페이지 — 주요 내용 카드 · 사건 목록 · 누르면 사실 팝업)", "발행 중 (오늘의 Newfact — 날마다 /YYYY/MM/kr-market-news-YYYY-MM-DD.html) → 사건 누적 페이지(수집기 thread 뒤) (기획 = 비공개 한국-사실-페이지-기획.md 0절)", ["news-posts/mock_kr_facts_day.html"]),
     ("업종별 그래프 비교 (종목 페이지 업종 탭 하위 탭 `히트맵 보기` · `업종별 그래프 비교`, 미국 · 1년 · 일 단위 / 주 단위, 선 셋 = 실제 시세에서 뽑음)", "목업 확인 → 데일리 리포트 prices.json 재사용 코드 · 목록 파일 옆 sector_compare.json → 기록 대장 한 줄 (기획 = 비공개 업종-그래프-비교-기획.md 0절)", ["stock-lists/mock_sector_compare.html"]),
     ("이 종목을 말한다 — 엔비디아 2026년 11월 (종목 심층 리포트 1편, 글 화면)", "초안 확인(길이 · 지난 비슷한 자리 표 · 제목 · 그래프 · 한 곳 보도 목록) → 틀 확정 → 숫자를 build.py 로 → 발행 + 기록 대장 한 줄 (기획 = 비공개 종목-심층-리포트-기획.md 0절)", ["stock-monthly/mock_monthly_*"]),
-    ("주간 시황 (주말 편 — 한국 돌아보기 · 한국 미리 보기 · 미국 돌아보기 · 미국 미리 보기)", "발행기 시험 화면(mock_weekly_pub_*) 확인 → 12-12 수집기 시험 글 네 편 → 예약 · 기록 대장 (기획 = 비공개 주간-시황-기획.md 0절)", ["market-commentary/mock_weekly_*"], "확정"),
     ("가상 전장 지도 — 전장 이야기 위 한 장 시험 (캐릭터 참고 그림 + FLUX.2) · 네 칸 만화(거둔 시안) · 시황 글 떠 있는 일지 원(mock_float_story — 원을 누르면 만화로 보는 증시시황이 펼쳐짐)", "떠 있는 원 확인(하락이 걷기 A안 · 자리 · 숨김 · 네이비 다크 펼침 · 그림 2장 · 접기) → B안 · 상승이 · 분석이 루프 → 장면 시험 결과 확인 → 전선 지도 · 주인공 일지 (기획 = 비공개 뉴팩트-실험실/가상-전장-지도로-보기.md)", ["war-map/mock_*"]),
     ("내가 생각한 전망 시나리오 (모아 보기 · 전망을 연 화면 · 내 기록 · 전망 글쓰기 과정, 시안 = 맞힌 전망 라벨 문구 · 메뉴 이름 · 다른 전망 영역 모양)", "목업 확인 · 시안 셋 고르기 → 댓글 공개 뒤 코드 (기획 내가-생각한-전망-시나리오-기획.md 0절 · 9절)", ["my-forecast/mock_myfc_*"]),
     ("개성 있는 아이 찾기 게임 — 평범의 범위 · 설정으로 나온 답 · 그림 확인", "기준 설정(80% · 20일 간격)에서 나온 그룹 후보를 여덟 명씩 그림으로 확인 · 길잡이 = 비공개 doc/기획/종목-그래프-패턴-분류-목적.md", ["stock-character/mock_*.html"]),
@@ -142,7 +138,6 @@ PLAN = [   # (기능 이름, 남은 일 — 한 줄, 파일 패턴 "폴더/파�
     ("증권사 리포트로 쓴 글 — 시범 2판 (증시 23% 하락 · 원화 3.4% 강세, 실적으로 이어지는 두 길)", "글 꼴 확인(우리 데이터 앞 · 증권사는 묶어서 한 줄 + 출처 줄) → 분석 모듈 매일 받기에 붙이기 → 쌓인 표로 다음 시범 (기획 = 비공개 시장-전망-리포트-기획.md 0절)", ["broker-reports/mock_broker_post.html"]),
     ("홈 칼럼 카드 소품 아이콘 — 81개 전부 받음 · 카드 여섯 장 + 81개 모음 (64 크기 · 위 20 · 글 간격 18, 제목은 시험용)", "전체 확인 → 그림 서버 올리기 · 테마 아이콘 위치 · 간격 반영 (프롬프트 = 비공개 칼럼-아이콘-프롬프트.md)", ["future-diary/mock_column_icon_trial.html"]),
     ("리포트 칼럼 결론 말하기 컷 셋 (하락이 · 상승이 · 분석이 — 12-12 바이오 편 결론으로 그림, 말풍선 색 = 파랑 · 연한 주황 · 회색)", "분석이 말풍선 색(회색) 확인 → 12-15(화) 자동 회차부터 셋 차례 (기획 = 비공개 시장-전망-리포트-기획.md 15-9)", ["future-diary/mock_column_talk_chars.html"]),
-    ("증권사 리포트로 쓴 칼럼 — 시범 2판 (KOSPI가 42% 하락하는 동안, 화장품과 라면은 왜 상승했을까?)", "칼럼 꼴 확정(12-10) → 횟수 · 주제 고르는 법 정하기 → 초안 자동 쓰기(반자동) 설계 · 그래프 붙이기 (기획 = 비공개 시장-전망-리포트-기획.md 0절)", ["future-diary/mock_future_broker_pilot.html"], "확정"),
     ("시장 전망 지도(가칭) — 미국 (투자회사 S&P 500 연말 목표 · 작년 전망과 지금)", "목업 확인 → 며칠 그림자 실행(구글 뉴스 제목만 · AI 0) → 기록 records/outlooks · 고정 페이지. 한국 = 수집기 요청 25절 답 대기", ["market-outlook/mock_outlook_us*"]),
     ("오늘 달라진 것 (홈 맨 위 카드 · 증시 리포트 첫 구획, 미국 · 한국 따로)", "목업 배치 확인(사용자 판단) → 며칠 계산만 돌려 줄 다듬기 → 테마 · 리포트에 붙이기", ["today-changes/mock_today_*"]),
     ("종목 페이지 `오늘의 변화` (탭 위 단추 → 캐릭터가 그날 달라진 것만 채팅으로, 금요일은 이번 주 결산 덧붙임 — 가격 변화는 말하지 않음 · 이름 `오늘의 특별한 변화` · mock_today_cases = 평소 날 · 특별한 날 · 금요일 · 달 · 분기 상황의 글만 모아 보기)", "목업 확인 → 기존 탭 내용과 겹치는 줄 판단(사용자) → 달 · 분기 정보가 새로 나온 날 문장 → 문장 함수 · 기록 그림자 실행 → 테마 · 발행 (기획 = 비공개 종목-상세-개선-이어가기)", ["stock-today/mock_today_*"]),
@@ -157,6 +152,10 @@ PLAN_NOMOCK = [   # 목업 파일이 이 PC 에 없는 발행 예정 기능 — 
 # 블로그에 있는 기능 — 대표 목업만.
 # 종목 100여 개 · 지난 시안 · 게시용 본문은 표에 안 적어 자동으로 `쓰지 않는 목업` (주소로는 그대로 열림).
 LIVE = [
+    ("목록 페이지 통일 B안 — 줄마다 상자 (미국 · 한국 증시 리포트 · 증시 시황 · 증시 전망 · Newfact 뉴스 · Newfact 칼럼 · 주요 인물 발언) — 12-12 확정", ["list-pages/unify_*_b.html"]),   # 만들기 = list-pages/mock_list_unify.py(출력 gitignore) · 라벨 목록 = 테마 붙여넣기 뒤 블로그 반영
+    ("Newfact 기사 자동 발행 (한화오션 처음 판 · 이어 쓴 판 · 코오롱티슈진, 발행 코드가 그린 판) — 12-12 확정 · 자동 발행 중", ["news-posts/mock_news_form_hanwha_first.html", "news-posts/mock_news_form_hanwha.html", "news-posts/mock_news_form_kolon.html"]),   # 기획 = 비공개 뉴스-새-묶음-기획.md 0절
+    ("주간 시황 (주말 편 — 한국 돌아보기 · 한국 미리 보기 · 미국 돌아보기 · 미국 미리 보기) — 확정", ["market-commentary/mock_weekly_*"]),   # 남은 일 = 수집기 시험 글 확인 → 예약 · 기록 대장 (기획 = 비공개 주간-시황-기획.md 0절)
+    ("증권사 리포트로 쓴 칼럼 — 시범 2판 (KOSPI가 42% 하락하는 동안, 화장품과 라면은 왜 상승했을까?) — 12-10 칼럼 꼴 확정", ["future-diary/mock_future_broker_pilot.html"]),   # 남은 일 = 주제 고르는 법 · 반자동 초안 (기획 = 비공개 시장-전망-리포트-기획.md 0절)
     ("한국 홈 `Newfact 주요 기사` 카드 (페이지가 있는 Newfact 기사만 · 왼쪽 제목 · 오른쪽 정사각형 사진 68 · 라벨 Newfact 네이비 · 한국 증시 카드 아래) — 12-12 발행", ["news-posts/mock_home_nf_articles.html"]),   # 발행 = 테마 nfPostCard · news-posts.json img 칸. rebuild_mocks JOBS 에 넣지 않음 — 바탕(실제 한국 홈)에 이제 카드가 있어 다시 만들면 두 장. 지금 화면 = `홈 (미국 · 한국)` 대표
     ("종목 차트 전체 화면 `MACD 배경` · 지표 설정 저장 (NAVER — MACD선이 0 위 = 옅은 살구색 · 아래 = 옅은 파랑, 고른 지표는 다음 방문에도 그대로) — 12-09 확정", ["chart-settings/mock_chart_settings.html"]),
     ("운영 현황 AI 탭 `Gemini 혼잡` (오늘 503 비율 vs 지난 13일 · 시간대별 비율 · 혼잡한 날 · 혼잡으로 늦거나 빠진 시황 · 수집기 집계) — 12-09 확정", ["ops-dashboard/mock_ai_busy.html"]),
