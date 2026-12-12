@@ -124,7 +124,7 @@ ARCHIVE_SEED = [
 # 발행 여부는 블로그 실제 페이지(www.newfact.app 글자 · 피드)와 origin/main 코드로 확인해 옮긴다 — 발행된 기능은 LIVE 로, 대표가 아닌 지난 시안은 표에서 빼 휴지통으로.
 # 11-26 대조: 업계상황 탭 · Newfact 뉴스(글 · 홈 카드 · 사실) · 종목 새 카드 넷 · 회사 소개 안내 줄 · 늦은 날 상자 · 푸터 링크 = 블로그에 있음 → 발행 예정에서 뺌.
 PLAN = [   # (기능 이름, 남은 일 — 한 줄, 파일 패턴 "폴더/파일")
-    ("한국 홈 `Newfact 주요 기사` 카드 — 페이지가 있는 뉴스(Newfact 기사)만 · Hot Issue 같은 배너 카드 · 왼쪽 제목 · 오른쪽 정사각형 사진 (시안 A ~ D)", "시안 고르기 대기 — 자리 = 한국 증시 카드 아래 (기획 = 비공개 뉴스-새-묶음-기획.md 4-1)", ["news-posts/mock_home_nf_articles.html"]),
+    ("한국 홈 `Newfact 주요 기사` 카드 — 페이지가 있는 뉴스(Newfact 기사)만 · Hot Issue 같은 배너 카드 · 왼쪽 제목 · 오른쪽 정사각형 사진 (A안 확정 · 사진 62 · 68)", "사진 크기 고르기 대기 — 자리 = 한국 증시 카드 아래 (기획 = 비공개 뉴스-새-묶음-기획.md 4-1)", ["news-posts/mock_home_nf_articles.html"]),
     ("Newfact 기사 자동 발행 — 확정 목업 · 발행 코드 (한화오션 처음 판 · 이어 쓴 판 · 코오롱티슈진)", "확정 · main 합침(12-12) — 다음 발행 회차 블로그 확인 뒤 LIVE 로 (기획 = 비공개 뉴스-새-묶음-기획.md 0절)", ["news-posts/mock_news_form_compare.html", "news-posts/mock_news_form_hanwha_first.html", "news-posts/mock_news_form_hanwha.html", "news-posts/mock_news_form_kolon.html"], "확정"),
     ("Newfact 기사 다시 짜기 — 칼럼 꼴 최종본 (한화오션 처음 판 · 이어 쓴 판 · 코오롱)", "확정(12-12) → 발행 코드로 옮기기 (기획 = 비공개 뉴스-새-묶음-기획.md 0절 · 3-4)", ["news-posts/mock_news_thread_hanwha_first.html", "news-posts/mock_news_thread_hanwha.html", "news-posts/mock_news_thread_kolon.html"], "확정"),
     ("시황 배너 — 미리 만든 그림 묶음 (그림 하나 = 시장 × 분위기 5단계 중 하나, 그 분류 문구만 · 사용자 샘플 5장)", "시안 확인 → 사용자가 56장(미국 · 한국 × 분위기 5단계) 만들어 줌 → 고정 그림 저장소 올리기 → banner.py 가 묶음에서 고르게 (기획 = 비공개 주간-시황-기획.md 12-10 줄)", ["market-commentary/mock_banner_pool.html"]),
@@ -140,7 +140,7 @@ PLAN = [   # (기능 이름, 남은 일 — 한 줄, 파일 패턴 "폴더/파�
     ("주식마을 3D (날씨 도시 · 마을 · 행성 시안)", "날씨 도시 판 모델링 · 연출 다듬기(물에 잠김 · 남은 날씨 7가지) → 방향 확정 뒤 휴대폰 발열 줄이기 5가지 · 날씨 기준 정하기 · Blogger 모듈 스크립트 시험 (흰 도시 · 3D 시험 1판은 11-24 사용자 삭제)", ["fantasy-world/mock_city_weather.html", "fantasy-world/mock_village_flat.html", "fantasy-world/mock_village_polish.html", "fantasy-world/mock_village_3d_v2.html"]),
     ("시장 지도 (업종 · 종목 네모 칸 지도, 손가락 확대 · 축소 · 전체 화면, 미국 · 한국 따로)", "목업 확인(사용자 판단) → 어디에 둘지 · 색 기준 정하기 → 한국 시가총액을 목록 파일에 채우기", ["market-map/mock_market_map_*"]),
     ("증권사 리포트로 쓴 글 — 시범 2판 (증시 23% 하락 · 원화 3.4% 강세, 실적으로 이어지는 두 길)", "글 꼴 확인(우리 데이터 앞 · 증권사는 묶어서 한 줄 + 출처 줄) → 분석 모듈 매일 받기에 붙이기 → 쌓인 표로 다음 시범 (기획 = 비공개 시장-전망-리포트-기획.md 0절)", ["broker-reports/mock_broker_post.html"]),
-    ("홈 칼럼 카드 오른쪽 그림 — 캐릭터 대신 소품 아이콘 시안 셋 (외곽선 없는 캐릭터 그림체 · 바이오 편 갈라진 알약, 지금 꼴과 견줌)", "시안 하나 고르기 → 칼럼마다 아이콘 만드는 규칙(주제 소품 · 색) 정하기 → 홈 카드 · columns.json img 바꾸기 (프롬프트 = 비공개 칼럼-캐릭터-그림-프롬프트.md 끝 절)", ["future-diary/mock_column_icon_trial.html"]),
+    ("홈 칼럼 카드 소품 아이콘 — 시트 1(기술) 다섯 개를 64 크기 카드에 (갈라진 알약과 입체감 견줌 · 제목은 시험용)", "입체감 더할지 눈으로 보기 → 프롬프트 고침 → 나머지 8장 (프롬프트 = 비공개 칼럼-아이콘-프롬프트.md)", ["future-diary/mock_column_icon_trial.html"]),
     ("리포트 칼럼 결론 말하기 컷 셋 (하락이 · 상승이 · 분석이 — 12-12 바이오 편 결론으로 그림, 말풍선 색 = 파랑 · 연한 주황 · 회색)", "분석이 말풍선 색(회색) 확인 → 12-15(화) 자동 회차부터 셋 차례 (기획 = 비공개 시장-전망-리포트-기획.md 15-9)", ["future-diary/mock_column_talk_chars.html"]),
     ("증권사 리포트로 쓴 칼럼 — 시범 2판 (KOSPI가 42% 하락하는 동안, 화장품과 라면은 왜 상승했을까?)", "칼럼 꼴 확정(12-10) → 횟수 · 주제 고르는 법 정하기 → 초안 자동 쓰기(반자동) 설계 · 그래프 붙이기 (기획 = 비공개 시장-전망-리포트-기획.md 0절)", ["future-diary/mock_future_broker_pilot.html"], "확정"),
     ("시장 전망 지도(가칭) — 미국 (투자회사 S&P 500 연말 목표 · 작년 전망과 지금)", "목업 확인 → 며칠 그림자 실행(구글 뉴스 제목만 · AI 0) → 기록 records/outlooks · 고정 페이지. 한국 = 수집기 요청 25절 답 대기", ["market-outlook/mock_outlook_us*"]),
