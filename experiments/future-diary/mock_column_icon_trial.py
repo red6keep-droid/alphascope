@@ -21,9 +21,9 @@ QS = [("반도체 칩", "<b>반도체</b> 목표가가 한 달 사이 세 번 �
       ("서버", "<b>데이터센터</b> 투자가 늘어난다는데, 한국 서버 부품주는 왜 갈렸을까?", "server"),
       ("AI 두뇌", "<b>AI</b> 소프트웨어 리포트가 쏟아진 한 주, 증권사는 무엇을 봤을까?", "ai_spark"),
       ("로봇 팔", "<b>로봇</b> 관련주가 일주일 만에 오른 까닭, 증권사 리포트는 같은 말을 했을까?", "robot_arm")]
-ROWS = [("견줌 — 갈라진 알약(바이오 편, 지금 발행)", "KOSPI가 하락한 한 달, <b>바이오</b> 주가는 왜 회사마다 갈렸을까?", "bio_3.webp")]
-for _l, _q, _n in QS:   # 12-12 사용자: 둘째 판(두 톤 · 덜 둥글게 · 더 정교하게)을 첫 판(납작 · 둥긂) 바로 아래에 견줌
-    ROWS += [(f"둘째 판 — {_l}", _q, f"tech2/col_{_n}.webp"), (f"첫 판 — {_l}", _q, f"tech/col_{_n}.webp")]
+ROWS = [("KOSPI가 하락한 한 달, <b>바이오</b> 주가는 왜 회사마다 갈렸을까?", "bio_3.webp")] + [(_q, f"tech2/col_{_n}.webp") for _l, _q, _n in QS]
+# 12-12 사용자: 둘째 판(두 톤 · 덜 둥글게 · 더 정교하게)으로 확정 · 카드 위 이름표 빼고 실제 홈처럼 여백만 보이게 · 아이콘 10px 아래로
+TOP = 20   # 지금 홈 = 10(카드 세로 가운데에 맞춘 값) → 아이콘은 +10
 SIZE = 64   # 12-12 사용자: 시트 1(기술 9개)이 알약보다 너무 납작한지 카드에서 눈으로 견줌 — 제목은 시험용 임의 문장
 
 
@@ -44,9 +44,9 @@ def main():
     if html.count(mark) != 1:
         sys.exit("끼울 자리(증시 전망 카드 아래)를 못 찾음")
     cards = ""
-    for label, q, img in ROWS:
+    for q, img in ROWS:
         H.CARDS = [{"q": q, "href": "#", "img": img, "size": SIZE}]
-        cards += H.card("kr", label=label).replace('id="column-col"', "")
+        cards += H.card("kr").replace('id="column-col"', "").replace("right:0;top:10px;", f"right:0;top:{TOP}px;")
     html = html.replace(mark, cards + mark, 1)
     html = re.sub(r"<title>.*?</title>", "<title>홈 칼럼 카드 소품 아이콘 시안</title>", html, count=1, flags=re.S)
     out = os.path.join(H.OUT, "mock_column_icon_trial.html")
