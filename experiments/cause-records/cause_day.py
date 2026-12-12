@@ -5,9 +5,13 @@
         [--news-ref state/news-records]  뉴스 분류 기록(records/quick · home)을 읽을 git 참조
         [--prev prev.jsonl]              앞서 적은 판정(이어짐 칸)
 
-규칙 판 = v2(기본, `--rule v1` 로 지난 판). v2 = v1 + 하위 `다른 자산 시험`(거시 지표):
-            발표 일정 지표(연준 결정 뺌)는 5년 국채 선물(ZF=F)의 발표가 든 1시간 칸 움직임이 직전 20거래일 같은
-            시간대(08 ~ 15시) 칸 평소의 1배를 넘을 때만 범위 ○, 아니면 × `금리(5년) 발표 칸 평소 1배 안`.
+규칙 판 = v2(기본, `--rule v1` 로 지난 판). v2 = v1 + 하위 `발표 칸 시험`(정기 일정 재료):
+            발표 일정 재료(연준 결정 뺌)는 그 줄의 대상이 발표가 든 1시간 칸에서 그날 방향으로, 직전 20거래일
+            같은 시각 칸 평소의 1배를 넘게 움직였을 때만 범위 ○, 아니면 × `대상 발표 칸 평소 1배 안`.
+            장 전 · 1시간 칸이 성긴 대상은 선물로 잼(OWN_PROXY). 칸이 없으면 시험 안 함(note).
+            참고 값 = 5년 국채 선물(ZF=F) 발표 칸 움직임(rate_k, 거르지 않음).
+            발표 일정 = FRED · 연준 + 국채 입찰(TreasuryDirect, 이표채) · EIA 원유 재고(수요일 10:30, 그 주
+            공휴일이면 하루 뒤 11:00 — 추정) · 소비자 신뢰지수(마지막 화요일 10:00). EIA 는 유가 ○ · 에너지 묶음 △.
 단계(AI 0 · 웹 검색 0, 판정은 파이썬만):
  0 기계적   수정 종가와 원래 종가의 등락 차이(배당락 · 분할)가 그날 움직임의 절반을 넘으면 `기계적`.
  1 크기     평소 = 직전 60거래일 표준편차.
@@ -51,6 +55,11 @@ from fetch_calendar import RELEASES  # noqa: E402
 
 RULE = "v2"
 RATE = "ZF=F"  # 5년 국채 선물 — 24시간 · 정각 1시간 칸
+# 발표 칸 시험에서 장 전 칸이 없거나 성긴 대상 → 선물(부호 -1 = 가격과 금리가 반대)
+OWN_PROXY = {"^GSPC": ("ES=F", 1), "QQQ": ("NQ=F", 1), "IWM": ("RTY=F", 1),
+             "^TNX": ("ZN=F", -1), "^FVX": ("ZF=F", -1), "^IRX": ("ZT=F", -1)}
+OIL = {"CL=F"}
+OIL_GROUP = {"XLE", "XOP", "OIH"}
 ET = "America/New_York"
 
 SECTOR = {"Information Technology": "XLK", "Financials": "XLF", "Energy": "XLE", "Health Care": "XLV",
@@ -382,6 +391,30 @@ def macro_calendar(d0, d1):
             hh, mm = map(int, t.split(":"))
             cal.append({"src": "발표 일정", "t": pd.Timestamp(dd) + pd.Timedelta(hours=hh, minutes=mm), "kind": "B2",
                         "label": sub, "official": True, "routine": False, "event": f"지표:{sub}", "macro": True})
+    ev = lambda t, label, **k: {"src": "발표 일정", "t": t, "kind": "B2", "label": label, "official": True,  # noqa: E731
+                                "routine": False, "event": f"지표:{label}", "macro": True, **k}
+    try:  # 국채 입찰(이표채) — 마감 시각 그대로
+        r = requests.get("https://www.treasurydirect.gov/TA_WS/securities/auctioned",
+                         params={"format": "json", "days": str((pd.Timestamp.now() - d0).days + 15)}, timeout=60,
+                         headers={"User-Agent": "research-script"})
+        for x in r.json():
+            if x.get("securityType") not in ("Note", "Bond", "TIPS"):
+                continue
+            day = pd.Timestamp((x.get("competitiveAuctionCloseDate") or x.get("auctionDate"))[:10])
+            tm = pd.to_datetime(x.get("competitiveAuctionCloseTime") or "01:00 PM", format="%I:%M %p")
+            if d0 - pd.Timedelta(days=5) <= day <= d1 + pd.Timedelta(days=3):
+                cal.append(ev(day + pd.Timedelta(hours=tm.hour, minutes=tm.minute), f"{x['securityTerm']} 국채 입찰"))
+    except Exception:  # noqa: BLE001
+        pass
+    from pandas.tseries.holiday import USFederalHolidayCalendar
+    hol = set(USFederalHolidayCalendar().holidays(d0 - pd.Timedelta(days=10), d1 + pd.Timedelta(days=10)))
+    for day in pd.date_range(d0 - pd.Timedelta(days=5), d1 + pd.Timedelta(days=3)):
+        if day.weekday() == 2:  # EIA 원유 재고
+            wk = {day - pd.Timedelta(days=k) for k in range(3)}
+            t = day + (pd.Timedelta(days=1, hours=11) if wk & hol else pd.Timedelta(hours=10, minutes=30))
+            cal.append(ev(t, "EIA 원유 재고", scope="oil", guess=bool(wk & hol)))
+        if day.weekday() == 1 and (day + pd.Timedelta(days=7)).month != day.month:
+            cal.append(ev(day + pd.Timedelta(hours=10), "소비자 신뢰지수"))
     fomc = os.path.join(WT, "AlphaScope", "data", "store", "calendar", "fomc.csv")
     if os.path.exists(fomc):
         f = pd.read_csv(fomc)
@@ -419,6 +452,52 @@ def rate_test(cal, d0, d1):
         x["rate_k"] = round(float(abs(st[bar]) / sd), 2) if sd else None
 
 
+def own_hourly(syms, d0, d1):
+    """발표 칸 시험용 — 직전 20거래일 평소를 재려고 40일 앞부터. 칸 시작 시각(동부) → 종가."""
+    want = {s: OWN_PROXY.get(s, (s, 1)) for s in syms}
+    got = {}
+    ps = sorted({p for p, _ in want.values()})
+    for i in range(0, len(ps), 40):
+        part = ps[i:i + 40]
+        h = yf.download(part, start=(d0 - pd.Timedelta(days=40)).strftime("%Y-%m-%d"),
+                        end=(d1 + pd.Timedelta(days=2)).strftime("%Y-%m-%d"), interval="60m", prepost=True,
+                        auto_adjust=True, progress=False, threads=True, group_by="ticker")
+        if h.empty:
+            continue
+        h.index = h.index.tz_convert(ET).tz_localize(None)
+        for p in part:
+            try:
+                c = h[p]["Close"].dropna()
+            except KeyError:
+                continue
+            if not c.empty:
+                got[p] = c
+    return {s: (got.get(p), sign, p) for s, (p, sign) in want.items()}
+
+
+def own_bar_k(ser, sign, t, move_dir, etf=False):
+    """발표가 든 칸의 움직임(그날 방향 쪽 +) ÷ 직전 20거래일 같은 시각 칸의 평소. 칸이 없으면 None.
+    정각이 아닌 발표(08:30 · 09:15 · 10:30)는 칸의 앞부분이 발표 전이라 다음 칸까지 보고 큰 쪽.
+    ETF 는 장 전(09:30 앞) 칸이 성겨 시험하지 않음."""
+    if ser is None or t is None or (etf and t < t.normalize() + pd.Timedelta(hours=9, minutes=30)):
+        return None
+    idx = ser.index[ser.index <= t]
+    if len(idx) < 2 or t - idx[-1] >= pd.Timedelta(hours=1) or idx[-1].normalize() != t.normalize():
+        return None
+    st = ser.pct_change(fill_method=None) * 100
+    pos = ser.index.get_loc(idx[-1])
+    bars = [idx[-1]]
+    if t != idx[-1] and pos + 1 < len(ser.index) and ser.index[pos + 1].normalize() == t.normalize():
+        bars.append(ser.index[pos + 1])
+    ks = []
+    for bar in bars:
+        same = st[(st.index.time == bar.time()) & (st.index.normalize() < bar.normalize())].dropna().iloc[-20:]
+        sd = same.std()
+        if sd and len(same) >= 10:
+            ks.append(float(st[bar] * sign * (move_dir or 1) / sd))
+    return round(max(ks), 2) if ks else None
+
+
 # ---------------------------------------------------------------- 판정
 def judge(cands, part, d, prev, rbig, layer_kind, first=False, big=None, layer_sym=None, move_dir=0, rule="v2"):
     """후보마다 시각 · 범위 시험 → 같은 사건 묶기 → 판정."""
@@ -426,14 +505,17 @@ def judge(cands, part, d, prev, rbig, layer_kind, first=False, big=None, layer_s
     for c in cands:
         tt, lead = time_test(c["t"], part, d, prev, rbig, c.get("news", False), first and part == "장중",
                              big if c.get("macro") else None)
-        if c.get("macro"):
+        if c.get("scope") == "oil":
+            rng = "○" if layer_sym in OIL else ("△" if layer_sym in OIL_GROUP else "×")
+        elif c.get("macro"):
             # 업종 · 세부 줄은 S&P(또는 위 업종)를 뺀 값 — 시장 전체 재료는 이미 빠졌다. 금리에 민감하다고 널리 알려진 묶음만 △
             rng = "○" if layer_kind in ("시장", "다른 자산") else ("△" if layer_sym in RATE_SENSITIVE else "×")
         else:
             rng = "○"
         why = None
-        if rule != "v1" and c.get("macro") and c["src"] == "발표 일정" and c.get("rate_k") is not None and c["rate_k"] <= 1:
-            rng, why = "×", f"금리(5년) 발표 칸 평소 1배 안({c['rate_k']})"
+        if (rule != "v1" and rng != "×" and c.get("macro") and c["src"] == "발표 일정" and c["event"] != "지표:연준"
+                and c.get("own_k") is not None and not c.get("own_ok")):
+            rng, why = "×", f"대상 발표 칸 평소 1배 안({c['own_k']:+.2f})"
         clean = tt == "○" and rng == "○" and c["official"] and not c["routine"]
         tested.append({**c, **({"why": why} if why else {}), "time": tt, "lead_min": lead, "range": rng, "clean": clean,
                        "t": None if c["t"] is None else c["t"].strftime("%m-%d %H:%M")})
@@ -465,7 +547,7 @@ def judge(cands, part, d, prev, rbig, layer_kind, first=False, big=None, layer_s
     side = [pick(v) for k, v in events.items() if main is None or k != main["event"]]
     cause = main["label"] if main else (" · ".join(pick(v)["label"] for v in clean_ev.values()) if clean_ev else None)
     kind = main["kind"] if main else (" · ".join(sorted({pick(v)["kind"] for v in clean_ev.values()})) if clean_ev else None)
-    slim = lambda c: {k: c[k] for k in ("src", "label", "t", "time", "range", "lead_min", "clean", "kind", "rate_k") if k in c}  # noqa: E731
+    slim = lambda c: {k: c[k] for k in ("src", "label", "t", "time", "range", "lead_min", "clean", "kind", "rate_k", "own_k") if k in c}  # noqa: E731
     return {"verdict": verdict, "cause": cause, "kind": kind, "main": slim(main) if main else None,
             "side": [slim(c) for c in side][:8], "dropped": dropped[:12], "n_cand": len(tested)}
 
@@ -570,8 +652,8 @@ def main():
     print("1시간 받기", len(need_h))
     H = hourly(need_h, d0, d1)
     cands_cal = macro_calendar(d0, d1)
-    if a.rule != "v1":
-        rate_test(cands_cal, d0, d1)
+    rate_test(cands_cal, d0, d1)  # 참고 값만
+    OWNH = own_hourly({r["ysym"] for r in rows if "verdict" not in r and r["kind_layer"] != "종목"}, d0, d1) if a.rule != "v1" else {}
     prev_rec = []
     if a.prev and os.path.exists(a.prev):
         prev_rec = [json.loads(x) for x in open(a.prev, encoding="utf-8") if x.strip()]
@@ -605,6 +687,12 @@ def main():
             allc, nmiss = macro_candidates(a.news_ref, lo, hi, cands_cal)
             cands = [c for c in allc if c["src"] != "뉴스"]
             arts = [c for c in allc if c["src"] == "뉴스"]
+            if s in OWNH:
+                ser, sgn, proxy = OWNH[s]
+                for c in cands:
+                    k = own_bar_k(ser, sgn, c["t"], r["dir"], etf=proxy == s and not (s.endswith("=F") or s in ("BTC-USD", "DX-Y.NYB", "^VIX")))
+                    c["own_k"], c["own_ok"] = k, (k is not None and k > 1)
+                r["own_proxy"] = proxy
             r["articles"] = [{"t": c["t"].strftime("%m-%d %H:%M"), "title": c["label"]} for c in arts][:8]
             r["sources"] = {"발표 일정": len(cands), "뉴스": "기록 없음" if nmiss else len(arts)}
         if rbig is None:  # 1시간 없음 → 몰린 칸을 모름 = 시각 △
