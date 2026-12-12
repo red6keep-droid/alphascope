@@ -24,6 +24,7 @@ QS = [("반도체 칩", "<b>반도체</b> 목표가가 한 달 사이 세 번 �
 ROWS = [("KOSPI가 하락한 한 달, <b>바이오</b> 주가는 왜 회사마다 갈렸을까?", "bio_3.webp")] + [(_q, f"tech2/col_{_n}.webp") for _l, _q, _n in QS]
 # 12-12 사용자: 둘째 판(두 톤 · 덜 둥글게 · 더 정교하게)으로 확정 · 카드 위 이름표 빼고 실제 홈처럼 여백만 보이게 · 아이콘 10px 아래로
 TOP = 20   # 지금 홈 = 10(카드 세로 가운데에 맞춘 값) → 아이콘은 +10
+GAP = 18   # 아이콘 ↔ 글 사이 — 지금 12 에 아이콘 64 의 10%(6) 더함 (12-12 사용자: 여백 10% 더)
 SIZE = 64   # 12-12 사용자: 시트 1(기술 9개)이 알약보다 너무 납작한지 카드에서 눈으로 견줌 — 제목은 시험용 임의 문장
 
 
@@ -46,7 +47,7 @@ def main():
     cards = ""
     for q, img in ROWS:
         H.CARDS = [{"q": q, "href": "#", "img": img, "size": SIZE}]
-        cards += H.card("kr").replace('id="column-col"', "").replace("right:0;top:10px;", f"right:0;top:{TOP}px;")
+        cards += H.card("kr").replace('id="column-col"', "").replace("right:0;top:10px;", f"right:0;top:{TOP}px;").replace(f"padding-right:{SIZE + 12}px;", f"padding-right:{SIZE + GAP}px;")
     html = html.replace(mark, cards + mark, 1)
     html = re.sub(r"<title>.*?</title>", "<title>홈 칼럼 카드 소품 아이콘 시안</title>", html, count=1, flags=re.S)
     out = os.path.join(H.OUT, "mock_column_icon_trial.html")

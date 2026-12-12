@@ -117,6 +117,7 @@ ICONS = [
     ("sprout", "흙더미에서 올라온 새싹 하나(잎 둘) — 잎 #F47A20 · 흙 진한 노랑", ["반등", "바닥", "회복 조짐"]),
 ]
 SHEET = 9
+BOXY, BOXY_SCALE = 0.7, 0.8   # 12-12 사용자: 네모 느낌 물건은 물건만 80% — 칸 넓이 70% 이상 채우면(서버 0.84 · 칩 · 화면 · 폰 0.63 은 그대로)
 SPLIT_WORDS = ("갈렸", "갈린", "갈라", "엇갈")
 
 
@@ -212,8 +213,14 @@ def cut(path, sheet):
                 b = np.asarray(rgb)
                 al = np.where((b == (255, 0, 255)).all(axis=2), 0, 255).astype("uint8")
                 c = Image.fromarray(np.dstack([np.asarray(c)[..., :3], al]), "RGBA")
+            px = np.asarray(c).copy()
+            px[px[..., :3].min(axis=2) > 238, 3] = 0   # 칸 안에 갇힌 흰 틈(칩 다리 사이 · 서버 층 사이)도 투명으로 — 아이콘 색에 흰색 없음
+            c = Image.fromarray(px, "RGBA")
             c = c.crop(c.getbbox())
             sc = min(300 / c.width, 300 / c.height)
+            fill = (np.asarray(c)[..., 3] > 40).sum() * sc * sc / (300 * 300)   # 300 칸 안에서 그림이 차지하는 넓이
+            if fill >= BOXY:   # 네모난 물건(서버 등)은 눈에 더 커 보임 → 80% 로(그림 크기는 320 그대로, 여백만 늘림)
+                sc *= BOXY_SCALE
             c = c.resize((round(c.width * sc), round(c.height * sc)), Image.LANCZOS)
             cv = Image.new("RGBA", (320, 320), (0, 0, 0, 0))
             cv.paste(c, ((320 - c.width) // 2, (320 - c.height) // 2), c)
