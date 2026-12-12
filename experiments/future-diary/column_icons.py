@@ -131,7 +131,7 @@ def ready():
     out = []
     for n, _d, _w in ICONS:
         try:
-            with urllib.request.urlopen(urllib.request.Request(IMG + f"col_{n}.webp", method="HEAD"), timeout=20) as r:
+            with urllib.request.urlopen(urllib.request.Request(IMG + f"col_{n}.webp", method="HEAD", headers={"User-Agent": "Mozilla/5.0"}), timeout=20) as r:
                 if r.status == 200:
                     out.append(n)
         except Exception:  # noqa: BLE001
@@ -193,6 +193,9 @@ def cut(path, sheet):
                 if x - s >= minlen:
                     out.append((s, x))
             x += 1
+        while len(out) > 3:   # 한 칸 그림이 떨어진 조각(전구 옆 번개 · 크림 옆 립스틱)이면 가장 가까운 둘을 합침
+            k = min(range(len(out) - 1), key=lambda i: out[i + 1][0] - out[i][1])
+            out[k:k + 2] = [(out[k][0], out[k + 1][1])]
         return out
     rows = runs(ink.sum(axis=1) > 2, 40)
     if len(rows) != 3:

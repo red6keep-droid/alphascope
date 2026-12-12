@@ -21,7 +21,7 @@ QS = [("반도체 칩", "<b>반도체</b> 목표가가 한 달 사이 세 번 �
       ("서버", "<b>데이터센터</b> 투자가 늘어난다는데, 한국 서버 부품주는 왜 갈렸을까?", "server"),
       ("AI 두뇌", "<b>AI</b> 소프트웨어 리포트가 쏟아진 한 주, 증권사는 무엇을 봤을까?", "ai_spark"),
       ("로봇 팔", "<b>로봇</b> 관련주가 일주일 만에 오른 까닭, 증권사 리포트는 같은 말을 했을까?", "robot_arm")]
-ROWS = [("KOSPI가 하락한 한 달, <b>바이오</b> 주가는 왜 회사마다 갈렸을까?", "bio_3.webp")] + [(_q, f"tech2/col_{_n}.webp") for _l, _q, _n in QS]
+ROWS = [("KOSPI가 하락한 한 달, <b>바이오</b> 주가는 왜 회사마다 갈렸을까?", "col_pill_split.webp")] + [(_q, f"col_{_n}.webp") for _l, _q, _n in QS]
 # 12-12 사용자: 둘째 판(두 톤 · 덜 둥글게 · 더 정교하게)으로 확정 · 카드 위 이름표 빼고 실제 홈처럼 여백만 보이게 · 아이콘 10px 아래로
 TOP = 20   # 지금 홈 = 10(카드 세로 가운데에 맞춘 값) → 아이콘은 +10
 GAP = 18   # 아이콘 ↔ 글 사이 — 지금 12 에 아이콘 64 의 10%(6) 더함 (12-12 사용자: 여백 10% 더)
@@ -29,7 +29,9 @@ SIZE = 64   # 12-12 사용자: 시트 1(기술 9개)이 알약보다 너무 납�
 
 
 def _b64(name):
-    for d in (TRIAL, H.CHARS):
+    if not name.endswith(".webp"):
+        name = f"col_{name}.webp"
+    for d in (TRIAL, os.path.join(BASE, "..", "course", "icons"), H.CHARS):
         p = os.path.join(d, name)
         if os.path.exists(p):
             with open(p, "rb") as f:
@@ -48,6 +50,11 @@ def main():
     for q, img in ROWS:
         H.CARDS = [{"q": q, "href": "#", "img": img, "size": SIZE}]
         cards += H.card("kr").replace('id="column-col"', "").replace("right:0;top:10px;", f"right:0;top:{TOP}px;").replace(f"padding-right:{SIZE + 12}px;", f"padding-right:{SIZE + GAP}px;")
+    import column_icons as CI   # 81개 전체를 64 크기로 — 카드 하나 안에 9 × 9
+    cells = "".join(f'<figure style="margin:0;text-align:center;"><img alt="" src="data:image/webp;base64,{_b64(n)}" style="width:{SIZE}px;height:{SIZE}px;"><figcaption style="font-size:12px;line-height:16px;color:#6B7280;">{w[0]}</figcaption></figure>'
+                    for n, _d, w in CI.ICONS)
+    cards += (f'<div class="report-col" style="grid-column:1 / -1;"><div class="ib" style="padding:20px 16px;"><p style="margin:0 0 12px;font-size:15px;line-height:22px;font-weight:700;">칼럼 소품 아이콘 {len(CI.ICONS)}개</p>'
+              f'<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:12px 8px;">{cells}</div></div></div>')
     html = html.replace(mark, cards + mark, 1)
     html = re.sub(r"<title>.*?</title>", "<title>홈 칼럼 카드 소품 아이콘 시안</title>", html, count=1, flags=re.S)
     out = os.path.join(H.OUT, "mock_column_icon_trial.html")

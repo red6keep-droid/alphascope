@@ -1986,8 +1986,9 @@ function newsStrip(box, track, dotBox) {
           ibRoll(tr, rows.map(function (c, k) {
             var t = String(c.q || ''), b = c.bold || '', i = b ? t.indexOf(b) : -1;
             var q = i < 0 ? ibEsc(t) : ibEsc(t.slice(0, i)) + '<b>' + ibEsc(b) + '</b>' + ibEsc(t.slice(i + b.length));
-            var z = Math.round(+c.size) || 80, art = srcs[k] ? '<img class="ib-pic" alt="" src="' + ibEsc(srcs[k]) + '" style="width:' + z + 'px;height:' + z + 'px;"/>' : '';
-            return ibSlide(c.url || '#', q, art, '').replace('class="ib-slide"', 'class="ib-slide" style="padding-right:' + (z + 12) + 'px;"');
+            // 소품 아이콘(size 있음) = 64 · 위 20 · 글 간격 18, 캐릭터 = 80 · 위 10 · 간격 12 (12-12 사용자 확정)
+            var z = Math.round(+c.size) || 80, ic = !!c.size, art = srcs[k] ? '<img class="ib-pic" alt="" src="' + ibEsc(srcs[k]) + '" style="width:' + z + 'px;height:' + z + 'px;' + (ic ? 'top:20px;' : '') + '"/>' : '';
+            return ibSlide(c.url || '#', q, art, '').replace('class="ib-slide"', 'class="ib-slide" style="padding-right:' + (z + (ic ? 18 : 12)) + 'px;"');
           }));
         }
         fetch(GH + 'columns.json?v=' + Date.now())
