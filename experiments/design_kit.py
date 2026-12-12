@@ -2069,41 +2069,17 @@ if os.path.dirname(os.path.abspath(__file__)) not in _sys.path:   # 파일 경�
 from market_calendar import KR_HOLIDAYS  # noqa: E402,F401
 
 
-# 미국 정규장(뉴욕 평일 09:30~16:00, 단축일 13:00) 판정 — 장중 차트 버튼 · 안내 문구를 그 시간에만 보인다.
+# 미국 정규장(뉴욕 평일 09:30~16:00, 단축일 13:00) 판정 — 미국 `실시간 가격은 네이버 증권에서 보기`(candle_chart.us_live, data-us-live="1")를 그 시간에만 보인다.
 # 페이지는 하루 한 번 만들어지므로 보는 사람 브라우저에서 1분마다 다시 판정한다. 휴장일 · 단축일 = market_calendar 표(NYSE 공지, 해마다 그 파일에 더한다).
+# 옛 쓰임 = TradingView `장중 차트 보기 (15분봉)` 접힘 줄(tv_chart_fold, 12-12 지움 — 사용자: TradingView 는 쓰지 않는다).
 from market_calendar import US_HOLIDAYS, US_HALF_DAYS  # noqa: E402  휴장 · 단축 장 표 원본 = market_calendar 하나
-_US_LIVE_JS = ('function o(){var p={};try{new Intl.DateTimeFormat("en-US",{timeZone:"America/New_York",year:"numeric",month:"2-digit",day:"2-digit",'
-               'weekday:"short",hour:"2-digit",minute:"2-digit",hourCycle:"h23"}).formatToParts(new Date()).forEach(function(x){p[x.type]=x.value;});}catch(e){return false;}'
-               'var k=p.year+"-"+p.month+"-"+p.day;if(p.weekday=="Sat"||p.weekday=="Sun"||' + json.dumps(US_HOLIDAYS) + '.indexOf(k)>=0)return false;'
-               'var m=+p.hour*60+ +p.minute;return m>=570&&m<(' + json.dumps(US_HALF_DAYS) + '.indexOf(k)>=0?780:960);}'
-               'function u(){var on=o();d.style.display=on?"":"none";if(!on)d.open=false;'
-               'document.querySelectorAll("[data-us-live]").forEach(function(e){e.style.display=(e.getAttribute("data-us-live")=="1")==on?"":"none";});}'
-               'u();setInterval(u,60000);')
-
-
-def tv_chart_fold(symbol, tz, key):
-    """종목 페이지 봉차트 PNG 아래 `장중 차트 보기` 접힘 줄 — 펼칠 때만 TradingView 15분봉 위젯을 불러온다(그 전엔 통신 없음).
-    위젯은 표시 전용(TradingView 약관) — 숫자를 꺼내 쓰지 않는다. 우리 봉차트 PNG 가 그날 기록이고, 위젯은 독자가 원할 때 보는 참고.
-    한국 종목은 거래소 규정상 TradingView 무료도 지연이라 `실시간` 이라 부르지 않는다. RSS · 검색 미리보기처럼 스크립트가 안 도는 곳에서는 접힌 줄만 남는다.
-    symbol: TradingView 표기(KRX:005930 · AAPL · BRK.B) · tz: 차트 시간대 · key: 페이지 안 고유 id 조각(종목 코드)."""
-    sid = "tv-" + re.sub(r"[^A-Za-z0-9]", "", str(key))
-    ico = ('<svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'
-           '<path d="M2 12l3.5-4 3 2.5L14 4"/><path d="M10.5 4H14v3.5"/></svg>')
-    cfg = json.dumps({"width": "100%", "height": 360, "symbol": symbol, "interval": "15", "range": "1D", "timezone": tz, "theme": "light", "style": "1", "locale": "kr",
-                      "hide_top_toolbar": True, "hide_legend": False, "allow_symbol_change": False, "save_image": False, "withdateranges": False,
-                      "calendar": False, "support_host": "https://www.tradingview.com"}, ensure_ascii=False)
-    return (f'<details id="{sid}" data-tv="1" style="display:none;margin:-8px 0 16px;max-width:1024px;text-align:right;">'   # 처음엔 숨김 — 정규장이면 스크립트가 보인다 (P314)   # 버튼은 오른쪽
-            f'<summary style="list-style:none;cursor:pointer;display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border:1px solid #E2E8F0;border-radius:8px;'
-            f'font-size:13px;font-weight:600;color:#333;background:#fff;">{ico}장중 차트 보기 (15분봉)</summary>'
-            f'<div data-tv-box="1" style="margin-top:8px;min-height:360px;border:1px solid #E2E8F0;border-radius:8px;overflow:hidden;background:#fff;text-align:left;">'
-            f'<div style="display:flex;align-items:center;justify-content:center;height:360px;color:#9CA3AF;font-size:13px;">TradingView 차트를 불러오는 중…</div></div></details>'
-            f'<script>(function(){{var d=document.getElementById("{sid}");if(!d||d.__tv)return;d.__tv=1;'
-            f'{_US_LIVE_JS}'
-            f'd.addEventListener("toggle",function(){{if(!d.open||d.__done)return;d.__done=1;var b=d.querySelector("[data-tv-box]");'
-            f'var c=document.createElement("div");c.className="tradingview-widget-container";c.style.height="360px";'
-            f'var w=document.createElement("div");w.className="tradingview-widget-container__widget";w.style.height="100%";c.appendChild(w);'
-            f'var s=document.createElement("script");s.src="https://s3.tradingview.com/external-embedding/embed-widget-advanced-chart.js";s.async=true;'
-            f's.text={json.dumps(cfg)};c.appendChild(s);b.textContent="";b.appendChild(c);}});}})();</script>')
+US_LIVE_SCRIPT = ('<script>(function(){if(window.__usLive)return;window.__usLive=1;'
+                  'function o(){var p={};try{new Intl.DateTimeFormat("en-US",{timeZone:"America/New_York",year:"numeric",month:"2-digit",day:"2-digit",'
+                  'weekday:"short",hour:"2-digit",minute:"2-digit",hourCycle:"h23"}).formatToParts(new Date()).forEach(function(x){p[x.type]=x.value;});}catch(e){return false;}'
+                  'var k=p.year+"-"+p.month+"-"+p.day;if(p.weekday=="Sat"||p.weekday=="Sun"||' + json.dumps(US_HOLIDAYS) + '.indexOf(k)>=0)return false;'
+                  'var m=+p.hour*60+ +p.minute;return m>=570&&m<(' + json.dumps(US_HALF_DAYS) + '.indexOf(k)>=0?780:960);}'
+                  'function u(){var on=o();document.querySelectorAll("[data-us-live=\'1\']").forEach(function(e){e.style.display=on?"flex":"none";});}'
+                  'if(document.readyState=="loading")document.addEventListener("DOMContentLoaded",u);else u();setInterval(u,60000);})();</script>')
 
 
 # ── 그래프 색 ──

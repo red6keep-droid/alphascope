@@ -261,7 +261,7 @@ def chart_ref(sym):
 
 def sec_chart(s):
     """가격 그래프 — 페이지 안 실제 봉차트. 일봉이 없을 때만 옛 그림(PNG)."""
-    block = CDL.page_block(s["name"], BARS.get(s["sym"]) or [], 2) if BARS.get(s["sym"]) else ""
+    block = CDL.page_block(s["name"], BARS.get(s["sym"]) or [], 2, us_sym=s["sym"]) if BARS.get(s["sym"]) else ""
     if block:
         return block
     if not s.get("chart"):
@@ -274,7 +274,7 @@ def sec_chart(s):
             f'<img src="{_esc(url)}" alt="{_esc(s["sym"])} {CP.WINDOW}거래일 봉차트" style="width:100%;display:block;border:1px solid #eee;border-radius:8px;"/>'
             f'<span style="position:absolute;right:8px;bottom:8px;display:flex;align-items:center;justify-content:center;width:32px;height:32px;'
             f'background:rgba(255,255,255,.92);border:1px solid #E2E8F0;border-radius:8px;color:#111;">{zoom}</span></a>'
-            + _dk.tv_chart_fold(s["sym"].replace("-", "."), "America/New_York", s["sym"]))   # 장중 차트 접힘 줄 — 펼칠 때만 TradingView (2026-11-05). BRK-B → BRK.B
+            + CDL.us_live(s["sym"]) + CDL.SCRIPT)   # 미국 정규장 네이버 링크 — 옛 TradingView 접힘 줄 자리 (12-12)
 
 
 def draw_charts(snap, stocks, out_dir):

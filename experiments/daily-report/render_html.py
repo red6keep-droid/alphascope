@@ -281,7 +281,7 @@ def sec_chart(output_dir):
     if not real:
         return ""
     talk = CDL.chart_talk.block(c.get("bars") or [], "S&P 500", "us") if MS.merged() else ""   # 차트 카드 바로 아래 `차트 읽기` 버튼 — 종목 페이지와 같은 것(AI 0), 시안 스위치와 함께 켠다
-    return real + talk + CDL.GAP + CDL.SCRIPT + dk.tv_chart_fold("AMEX:SPY", "America/New_York", "SPY")   # 장중 차트 접힘 줄 — 종목 페이지 · 한국 증시 리포트와 같은 자리, 미국 정규장에만 보임
+    return real + talk + CDL.us_live(None, url=CDL.NAVER_SPX) + CDL.GAP + CDL.SCRIPT   # 미국 정규장 네이버 S&P 500 링크 — 한국 증시 리포트 코스피 링크와 같은 자리 (12-12, 옛 TradingView 접힘 줄)
 
 
 def _cover_image(cover_url):
