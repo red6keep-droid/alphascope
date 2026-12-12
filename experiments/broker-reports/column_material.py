@@ -139,16 +139,23 @@ def price_moves(syms, until):
     end = (dt.date.fromisoformat(until) + dt.timedelta(days=1)).isoformat()
     start = (dt.date.fromisoformat(until) - dt.timedelta(days=110)).isoformat()
     out = {}
-    for s in sorted(set(syms)):
+    def get(sym):
         try:
-            c = yf.download(s, start=start, end=end, interval="1d", auto_adjust=True, progress=False)["Close"].squeeze().dropna()
+            return yf.download(sym, start=start, end=end, interval="1d", auto_adjust=True, progress=False)["Close"].squeeze().dropna()
         except Exception:
-            continue
+            return []
+
+    for s in sorted(set(syms)):
+        c = get(s)
+        if len(c) < 30 and s.endswith(".KS"):   # 코스닥 종목은 .KQ — 한국 종목은 모두 .KS 로 묶어 두고 여기서 다시 찾는다
+            c = get(s[:-3] + ".KQ")
         if len(c) < 30:
             continue
         last = float(c.iloc[-1])
-        at = lambda days: float(c[:(c.index[-1] - dt.timedelta(days=days))].iloc[-1])   # noqa: E731
-        out[s] = {"m1": round((last / at(30) - 1) * 100, 1), "m3": round((last / at(91) - 1) * 100, 1), "date": str(c.index[-1].date())}
+        base = lambda days: c[:(c.index[-1] - dt.timedelta(days=days))]   # noqa: E731
+        b1, b3 = base(30), base(91)
+        out[s] = {"m1": round((last / float(b1.iloc[-1]) - 1) * 100, 1), "m3": round((last / float(b3.iloc[-1]) - 1) * 100, 1),
+                  "date": str(c.index[-1].date()), "d1": str(b1.index[-1].date()), "d3": str(b3.index[-1].date())}
     return out
 
 
