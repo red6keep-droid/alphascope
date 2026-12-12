@@ -408,7 +408,7 @@ JSON 만 답한다: {{"title": "", "lead": "", "verdict": "", "highlight": "", "
 """
 
 FIX_PROMPT = """너는 Newfact 칼럼의 고침 담당이다. 아래 문장들이 검사에 걸렸다. 걸린 까닭을 고친 새 문장만 답한다.
-- replace: 문장 번호 → 새 문장 하나(⟦F1⟧ 같은 표시가 있었으면 그대로 둔다). 지울 문장이면 빈 글자.
+- replace: 문장 번호(`title` = 제목 — 질문 꼴 유지) → 새 문장 하나(⟦F1⟧ 같은 표시가 있었으면 그대로 둔다). 지울 문장이면 빈 글자.
 - add: 구획 번호 → 그 구획 끝에 더할 문장 하나(빠진 회사 이야기). 그 구획 증권사 까닭 · 고정 문장에 있는 것만.
 규칙은 처음 쓸 때와 같다: 숫자는 쓰지 않음, 없는 사실 · 해석 X, 쉬운 말, `~다` 체, 증권사 말은 누구 것인지 밝힘, 독자에게 권하는 말 X.
 
@@ -441,7 +441,8 @@ def split_sents(text):
 
 def sentences(d):
     """AI 가 쓴 칸 → [(번호, 문장)]. 번호 = lead-1 · S1-h · S1-2 · flip-1 …"""
-    out = [(f"lead-{n}", s) for n, s in enumerate(split_sents(d.get("lead")), 1)]
+    out = [("title", (d.get("title") or "").strip())]
+    out += [(f"lead-{n}", s) for n, s in enumerate(split_sents(d.get("lead")), 1)]
     out += [("verdict", (d.get("verdict") or "").strip()), ("highlight", (d.get("highlight") or "").strip("= ").strip())]
     for sec in d.get("sections", []):
         out.append((f"{sec['id']}-h", (sec.get("heading") or "").strip()))
@@ -577,7 +578,7 @@ def apply_fix(d, fix):
         return "\n\n".join(paras)
     d["lead"] = redo("lead", d.get("lead"))
     d["flip"] = redo("flip", d.get("flip"))
-    for k in ("verdict", "highlight"):
+    for k in ("title", "verdict", "highlight"):
         d[k] = rep.get(k, d.get(k))
     for sec in d.get("sections", []):
         sec["heading"] = rep.get(f"{sec['id']}-h", sec.get("heading"))
@@ -733,9 +734,13 @@ def cmd_candidates(a):
 
 
 def auto_pick(mat, cands):
-    """사람이 고르지 않는다(12-12 사용자) — 후보가 쓰는 묶음의 재료 점수 합이 가장 큰 것. 같으면 앞 번호."""
-    score = {g["group"]: g["score"] for g in mat["groups"]}
-    best = max(range(len(cands)), key=lambda i: (sum(score.get(x, 0) for x in cands[i]["groups"]), -i))
+    """사람이 고르지 않는다(12-12 사용자) — 초안에 실제로 들어갈 재료가 가장 두꺼운 후보.
+    점수 = 후보가 쓰는 업종(같은 업종은 한 번)마다 리포트 수 + 증권사 수 × 2 + 주가가 있는 회사 수. 같으면 앞 번호.
+    (묶음 점수 합은 묶음을 여럿 쓰는 후보를 부풀려, 회사 1곳 리포트뿐인 반도체 후보가 뽑혔다)"""
+    def thick(c):
+        bl = facts_of(mat, c["groups"], c.get("sectors"))["묶음"]
+        return sum(b["리포트"] + 2 * len(b["증권사"]) + len(b["주가 등락"]) for b in bl)
+    best = max(range(len(cands)), key=lambda i: (thick(cands[i]), -i))
     return best + 1
 
 
