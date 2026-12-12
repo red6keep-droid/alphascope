@@ -283,8 +283,7 @@ body.item-view .post-body [data-report-stamp].has-share .title-share svg { width
 body.item-view .post-title-meta .post-title-basis { font-size: 13px; line-height: 19px; font-weight: 400; letter-spacing: 0; color: #6B7280; white-space: nowrap; }   /* 시황 해설 기준 날짜 = 제목 줄 오른쪽 · 공유 버튼 앞, 13/19 = 기준 상자 글씨 */
 body.detail-nav .navbar { display: none; }
 body.detail-nav .pr-sticky .nav-toggle { display: flex; align-items: center; justify-content: center; width: 36px; height: 36px; flex: none; padding: 0; background: #fff; border: 1px solid var(--border-strong); border-radius: 8px; color: var(--gray-600); }   /* 글 보기: 로고 줄은 스크롤되어 사라지고 제목 줄(.pr-sticky)만 맨 위에 고정 */
-.pr-sticky { position: sticky; top: 0; z-index: 40; display: flex; align-items: center; gap: 12px; margin: 0 0 14px; padding: 4px 0 12px; background: var(--surface, #fff); border-bottom: 1px solid #E2E8F0; }
-body.pr-flat .pr-sticky { border-bottom: 0; }   /* 제목 줄 바로 아래가 그림 · 카드 = 선 없음 (본문 첫 요소 판정 JS) */
+.pr-sticky { position: sticky; top: 0; z-index: 40; display: flex; align-items: center; gap: 12px; margin: 0 0 14px; padding: 4px 0 12px; background: var(--surface, #fff); border-bottom: 1px solid transparent; }
 .pr-sticky .post-title { margin: 0; min-width: 0; }
 .nf-title { display: inline-flex; align-items: center; gap: 8px; }
 .post-title:has(.nf-title) .post-title-text, .post-title:has(.nf-title) .post-title-label { display: flex; align-items: center; line-height: 22px; }   /* 로고 · 주요 기사 · 오른쪽 11.23 기사를 한 가로선에 — 제목 줄 행간(48)이 로고 칸을 아래로 밀지 않게 */
@@ -303,16 +302,15 @@ body.pr-flat .pr-sticky { border-bottom: 0; }   /* 제목 줄 바로 아래가 �
 .pr-sticky .post-title > .post-title-asof { margin-left: auto; }
 .pr-sticky .post-title .pr-photo { flex: none; width: 36px; height: 36px; margin-right: 10px; border-radius: 50%; object-fit: cover; background: #F1F5F9; border: 1px solid #E2E8F0; }   /* 상세 제목 앞 공직자 얼굴 */
 @media (max-width: 680px) { .pr-sticky { background: var(--bg); padding-top: 2px; } .pr-sticky .post-title .pr-role { font-size: 14px; line-height: 20px; margin-left: 8px; } }
-/* 폰: 고정 제목 줄 · 탭 줄의 흰 면과 아래 선을 화면 양 끝까지 — 양옆 여백으로 아래 글이 비치지 않게.
-   border-image 바깥 그리기(outset)는 칸 크기 · 가로 스크롤에 들어가지 않는다. 선 = 제목 줄 1px #E2E8F0 · 탭 줄 2px #eee(같은 자리 · 같은 색) */
+/* 고정 제목 줄 아래 선 = 모든 상세 페이지 같은 규칙: 맨 위에서는 없고, 내리면(html.nf-scrolled = 테마 JS) 나온다.
+   선은 border-image 로만 그린다 — 글마다 넣은 border-bottom 덮어쓰기(칼럼 · 기사 · 시황 · 댓글 배너)와 상관없이 같은 자리 · 같은 색 1px #E2E8F0.
+   폰 = 흰 면과 선을 화면 양 끝까지(outset) — 양옆 여백으로 아래 글이 비치지 않게. outset 은 칸 크기 · 가로 스크롤에 들어가지 않는다.
+   탭 줄(2px #eee)은 늘 같은 방식으로 끝까지 */
+html.nf-scrolled .pr-sticky { border-image: linear-gradient(to top, #E2E8F0 1px, transparent 1px) fill 0 / 0 / 0; }
 @media (max-width: 680px) {
-  .pr-sticky { border-image: linear-gradient(to top, #E2E8F0 1px, var(--bg) 1px) fill 0 / 0 / 0 100vmax; }
-  body.pr-flat .pr-sticky { border-image: linear-gradient(var(--bg), var(--bg)) fill 0 / 0 / 0 100vmax; }
+  html.nf-scrolled .pr-sticky { border-image: linear-gradient(to top, #E2E8F0 1px, var(--bg) 1px) fill 0 / 0 / 0 100vmax; }
   .post-body .rt-tabs-wrap { border-image: linear-gradient(to top, #eee 2px, var(--bg) 2px) fill 0 / 0 / 0 100vmax; }
 }
-/* 종목 페이지(제목 줄에 관심 종목 ☆) = 맨 위에서는 제목 줄 아래 선 없음, 내리면 선(html.nf-scrolled = 테마 JS) */
-html:not(.nf-scrolled) .pr-sticky:has(.as-star) { border-bottom-color: transparent; }
-@media (max-width: 680px) { html:not(.nf-scrolled) .pr-sticky:has(.as-star) { border-image: linear-gradient(var(--bg), var(--bg)) fill 0 / 0 / 0 100vmax; } }
 .img-pop[hidden] { display: none; }
 .img-pop-head { position: relative; flex: none; display: flex; align-items: center; min-height: 56px; padding: 12px 60px 12px 16px; color: #fff; }
 .img-pop-title { font-size: 16px; line-height: 24px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
