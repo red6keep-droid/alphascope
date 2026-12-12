@@ -105,6 +105,7 @@ experiments/list-pages/output/mock_list_kr-report.html
 experiments/list-pages/output/mock_list_newfact-news.html
 experiments/list-pages/output/mock_list_people.html
 experiments/list-pages/output/mock_list_us-report.html
+experiments/list-pages/output/unify_*.html
 experiments/news-posts/output/mock_news_facts.html
 
 experiments/stock-lists/output/sector_closes.csv
