@@ -25,6 +25,9 @@ import design_kit as dk  # noqa: E402
 import famous_names as FN  # noqa: E402  누구나 아는 인물은 이름 + 짧은 직함
 import story_render as SR  # noqa: E402  시황 해설과 같은 꾸밈(강조 · 증감 색 · 종목 줄 · 지수 칸)
 import universe_kr as UKR  # noqa: E402
+import news_material as NM  # noqa: E402  재료 묶음 문단 · Timeline(DART 공시)
+sys.path.insert(0, os.path.join(BASE, "..", "issue_store"))
+import hypo_pages as HP  # noqa: E402  Timeline 제목 · 레일 값 = 증시 전망 타임라인
 
 BLOG = SR.BLOG
 NAME = "Newfact 주요 기사"   # 글 이름 = 제목 줄 (요청 12 · 14절)
@@ -191,6 +194,13 @@ def same_day(post, lists, closes_of, closed_through, now_kst=None, themes=None):
     if RELATED_FILTER:
         out["sectors"] = sector_moves(out["stocks"], lists, closes_of, {"kr": out.get("basis"), "us": out.get("us_basis")})
     out["trail"] = price_trail(post, out, lists, closes_of)
+    out["material"] = None
+    main = next((x for x in out["stocks"] if x.get("why") == "기사" and x.get("mk") == "kr"), None)
+    if main:
+        try:   # 공시를 못 받아도 기사는 나간다(재료 문단 · Timeline 없이)
+            out["material"] = NM.material(main["ticker"], thread_day(post), out.get("basis") or post["date"], post.get("_thread_ev"))
+        except Exception as e:  # noqa: BLE001
+            print(f"[재료] 공시 못 받음 {main['ticker']}: {str(e)[:80]}")
     return out
 
 
@@ -233,13 +243,19 @@ def event_day(post):
     return str(min(days)) if days else post["date"]
 
 
+def thread_day(post):
+    """줄기의 첫 사건 날 — 이어 쓰는 글이면 앞 글의 사건 날(publish_news 가 _thread_ev 로 넘김)과 이 글 사건 날 중 이른 날."""
+    ev = event_day(post)
+    return min(ev, post["_thread_ev"]) if post.get("_thread_ev") else ev
+
+
 def price_trail(post, market, lists, closes_of):
     """→ {"ev", "d0", "days", "main": (이름, [값]), "peers": [(이름, [값])], "base": ("코스피", [값])} 또는 None. 값 = 종가 그대로(그리는 쪽이 % 로)."""
     basis = market.get("basis")
     main = next((x for x in market.get("stocks") or [] if x.get("why") == "기사" and x.get("mk") == "kr"), None)
     if not basis or not main:
         return None
-    ev = min(event_day(post), basis)
+    ev = min(thread_day(post), basis)
     cl = closes_of(kr_symbol(main["ticker"]))
     before = [d for d, _ in cl if d < ev]
     if not before:
@@ -482,6 +498,7 @@ def _col(word, num=""):
 
 def mv(x):
     """문장 꾸밈 — `n% 상승 · 하락` 과 맨 `상승 · 하락` = ▲ 빨강 · ▼ 파랑(확정 목업과 같음)."""
+    x = re.sub(r"==(.+?)==", lambda m: f'<span style="color:{PURPLE};">{m.group(1)}</span>', x)   # 보라 강조(기사 본문과 같음)
     parts = re.split(r"(\d[\d,.]*% (?:상승|하락))", x)
     out = []
     for i, part in enumerate(parts):
@@ -586,6 +603,79 @@ def trail_section(t):
     return (f'<div data-trail="{dk.esc(t["d0"])}" data-trail-ev="{dk.esc(t["ev"])}">' + COL_HEAD.format(icon=icon, text=mv(dk.esc(head)))
             + COL_P + mv(dk.esc(first)) + "</p>" + f'<div style="margin:0 0 16px;">{trail_chart(t)}</div>'
             + (COL_P + mv(dk.esc(rest)) + "</p>" if rest else "") + "</div>")
+
+
+# ── Timeline 카드 · 재료 문단 — 확정 목업(mock_news_thread.py timeline(card=True) · col_para)과 같은 꼴 ──
+TL_DOT = f'<span style="display:block;width:{HP.TL_DOT}px;height:{HP.TL_DOT}px;box-sizing:border-box;border:2px solid {HP.TL_LINE};border-radius:50%;background:#fff;"></span>'
+TL_LH = int(dk.LH_CARD.rstrip("px"))
+TL_CSS = ('<style>.nf-tl>summary{list-style:none;cursor:pointer;display:block;}.nf-tl>summary::-webkit-details-marker{display:none;}'
+          '.nf-tl:not([open]) .nf-tl-seg{border-left-color:transparent !important;}.nf-tl:not([open]) .nf-tl-gap{padding-bottom:0 !important;}</style>')   # 접힌 채 = 최근 날 아래 점선 숨김
+TL_FS = 15   # 카드 안 `Newfact Timeline` 제목
+TL_FACT = "color:#333;font-size:16px;line-height:26px;font-weight:400;word-break:normal;overflow-wrap:break-word;"
+
+
+def _tl_fact(text, by, d):
+    tail = f' <span style="color:{dk.SUB};font-size:{dk.TINY};white-space:nowrap;">- {dk.esc(by)}</span>' if by else ""
+    label = (" " + dk.dir_box(d, dk.DIR_FACT)) if d else ""   # 방향 = 공시 종류만으로 정해지는 줄만(news_material.DIR_OF)
+    return f'<span style="display:block;{TL_FACT}margin:0 0 4px;">{dk.esc(text)}{tail}{label}</span>'
+
+
+def _tl_day(day, facts, last):
+    rows = "".join(_tl_fact(*f) for f in facts)
+    body = (f'<span style="display:block;font-size:{dk.NAME};line-height:{dk.LH_CARD};color:#111;font-weight:700;">{dk.esc(day)}</span>'
+            f'<span class="nf-tl-gap" style="display:block;padding:4px 0 {0 if last else HP.TL_DAY_GAP + 6}px;">{rows}</span>')
+    seg = "width:0;" if last else f"width:0;border-left:1px dashed {HP.TL_LINE};"
+    rail = (f'<span aria-hidden="true" style="display:flex;flex-direction:column;align-items:center;flex:none;width:{HP.TL_RAIL}px;">'
+            f'<span style="display:flex;align-items:center;justify-content:center;height:{TL_LH}px;flex:none;">{TL_DOT}</span>'
+            f'<span class="nf-tl-seg" style="{seg}flex:1;min-height:0;"></span></span>')
+    return f'<div style="display:flex;align-items:stretch;gap:8px;">{rail}<div style="flex:1;min-width:0;">{body}</div></div>'
+
+
+def timeline_card(m):
+    """회색 강조 카드 안 `Newfact Timeline` — 최근 날 하나 늘 보임, 나머지는 펼치면. 사실이 두 날 넘게 이어질 때만(하루뿐이면 "")."""
+    days = (m or {}).get("timeline") or []
+    if len(days) < 2:
+        return ""
+    days = [(d, fs[::-1]) for d, fs in days]   # 최근 날이 맨 위 · 날 안에서도 최근 공시가 위
+    bg, bd = dk.CARD_DIR["neutral"]
+    btn = dk.fold_btn(dk.lighten(bg, 0.2), bd)
+    title = HP.timeline_title().replace("Timeline</h2>", f'<span style="font-size:{TL_FS}px;line-height:{dk.LH_CARD};">Newfact Timeline</span></h2>', 1)
+    title = title.replace("</h2>", f'<span style="margin-left:auto;display:inline-flex;">{btn}</span></h2>', 1)
+    title = title.replace(f"font-size:{HP.TL_TITLE_FS}px;", f"font-size:{TL_FS}px;", 1).replace(f'width="{HP.TL_TITLE_ICON}" height="{HP.TL_TITLE_ICON}"', 'width="18" height="18"', 1)
+    title = re.sub(r"margin:\d+px 0 \d+px;", "margin:0 0 8px;", title.replace(f"padding-top:{HP.TL_TITLE_GAP}px;", "padding-top:0;", 1), count=1)
+    rows = [_tl_day(d, fs, i == len(days) - 1) for i, (d, fs) in enumerate(days)]
+    return (TL_CSS + f'<div data-timeline="1" style="background:{bg};border:1px solid {bd};border-radius:10px;padding:14px 14px 16px 8px;margin:26px 0 26px;">'
+            f'<details data-acc="1" class="nf-tl" style="margin:0;"><summary>{title}'
+            f'<div style="padding:6px {dk.ALIGN_PX}px 0;">{rows[0]}</div></summary>'
+            f'<div style="padding:0 {dk.ALIGN_PX}px;">{"".join(rows[1:])}</div></details></div>')
+
+
+MAT_ICON = {"수주": "bars", "증자": "bars"}
+
+
+def material_section(m):
+    """재료 묶음 문단 — 칼럼 소제목 + 본문(소제목 규칙: 받쳐 줄 문장이 있는 문단만, news_material.paragraphs 가 그렇게 짠다)."""
+    out = []
+    for i, (head, body) in enumerate(NM.paragraphs(m)):
+        icon = dk.soft_icon("calendar" if i else MAT_ICON.get(m.get("kind"), "bars"), 30)
+        out.append(COL_HEAD.format(icon=icon, text=mv(dk.esc(head))) + COL_P + mv(dk.esc(body)) + "</p>")
+    return f'<div data-material="{dk.esc(m.get("kind") or "")}">' + "".join(out) + "</div>" if out else ""
+
+
+def thread_key(market):
+    """같은 일 판정 열쇠 = (기사 첫 한국 종목, 재료 종류 수주 · 증자). 종류를 모르면 ("", "") — 이어 쓰지 않는다."""
+    main = next((x for x in market.get("stocks") or [] if x.get("why") == "기사" and x.get("mk") == "kr"), None)
+    kind = (market.get("material") or {}).get("kind") or ""
+    return (main["ticker"], kind) if main and kind else ("", "")
+
+
+def our_lead(market):
+    """맨 위 요약 상자에 덧붙이는 우리 내용(다른 기사에 없는 것) — 재료 문단 · 주가 문단 소제목 문장. 없으면 ""."""
+    heads = [h for h, _ in NM.paragraphs(market.get("material"))][:1]
+    t = market.get("trail")
+    if t and t.get("main") and t["main"][1]:
+        heads.append(trail_texts(t)[0])
+    return " ".join(re.sub(r"==(.+?)==", r"\1", h) for h in heads)
 
 
 def market_section(market, lists, ink):
@@ -705,18 +795,21 @@ def render(post, market, lists=None, issues=(), forecasts=(), photo_html=""):
     _, stored = titles(post)
     y, m, d = post["date"].split("-")
     style = COL_PAGE + '<style>body:has([data-headline]) .pr-sticky{border-bottom:0;margin-bottom:0;}</style>'
-    body = [style + f'<p data-title-basis="1" data-news-post="{dk.esc(post.get("slug") or "")}" data-news-date="{dk.esc(post["date"])}" data-news-stocks="{dk.esc(",".join(x["ticker"] for x in market.get("stocks") or [] if x.get("mk") == "kr"))}" data-post-id="{dk.esc(post.get("id") or "")}" data-news-cat="{dk.esc(post.get("cat") or "")}" data-news-dir="{dk.esc(post.get("direction") or "")}" style="margin:0 0 14px;font-size:13px;line-height:19px;color:#6B7280;">{int(m)}.{d} 기사</p>']
+    body = [style + f'<p data-title-basis="1" data-news-post="{dk.esc(post.get("slug") or "")}" data-news-date="{dk.esc(post["date"])}" data-news-stocks="{dk.esc(",".join(x["ticker"] for x in market.get("stocks") or [] if x.get("mk") == "kr"))}" data-post-id="{dk.esc(post.get("id") or "")}" data-news-cat="{dk.esc(post.get("cat") or "")}" data-news-dir="{dk.esc(post.get("direction") or "")}" data-news-main="{dk.esc(thread_key(market)[0])}" data-news-kind="{dk.esc(thread_key(market)[1])}" data-news-ev="{dk.esc(thread_day(post))}" data-news-also="{dk.esc(",".join(post.get("_also") or []))}" style="margin:0 0 14px;font-size:13px;line-height:19px;color:#6B7280;">{int(m)}.{d} 기사</p>']
     body.append(f'<h2 data-headline="1" style="margin:0 0 18px;padding:25px 0 0 {dk.ALIGN_PX}px;font-size:26px;line-height:38px;font-weight:700;color:#111;word-break:keep-all !important;">'
                 f'<span style="display:block;font-size:26px;line-height:36px;font-weight:800;font-family:{COL_FONT};word-break:keep-all !important;">{money_title(SR.emph(dk.esc(post["title"]), False))}</span></h2>')   # 제목 = 칼럼 제목(26 · 36 · 800 · 글꼴), 단어로 줄바꿈 · 금액 한 덩어리   # 폰 테마가 h2 에 20/26 !important — 크기는 안쪽 span 이 갖는다
     # 제목 아래 라벨(분야 `기업 사건` · 방향 `긍정적`) 뺌. 제목 아래 = 18 로 요약 상자와 띄움
     if photo_html:   # 자료 사진(운영지침 4-6) — 제목 바로 아래 · 요약 상자와 8 (news_images/photo_pick.figure)
         body.append(photo_html)
     summary = (post.get("summary") or "").strip() or _first_sentence(post.get("body"))
+    ours = our_lead(market)   # 요약 상자에 우리 내용도(매출 대비 · 몇 번째 · 주가 — 다른 기사에 없는 것)
+    if ours:
+        summary = f"{summary} {ours}"
     body.append(f'<div style="background:{th["card"]};border-radius:10px;padding:{23 - dk.VP}px 19px;margin:0 0 26px;">'
                 f'<p data-seo-lead="1" data-lead="1" style="margin:0;{SR.BODY_WRAP}font-weight:700;color:#111;">{prose(SR.emph(summary, False), False)}</p></div>')
     for p in _paras(post.get("body")):
         body.append(SR.para(prose(p)))
-    trail = trail_section(market.get("trail"))   # 주가 문단 — 사건 날 뒤 마감한 날이 있을 때만
+    trail = timeline_card(market.get("material")) + material_section(market.get("material")) + trail_section(market.get("trail"))   # Timeline(두 날 넘게) → 재료 문단 → 주가 문단
     body.append("<!--nf-trail-->" if trail else "")   # fix_colons 뒤에 끼운다 — 이미 ▲ · ▼ · 색을 붙인 문단에 공용 꾸밈이 한 번 더 붙지 않게
     body.append(market_section(market, lists, th["solid"]))
     rel = follow_links(post, market, lists, issues, forecasts)   # 이어서 보기 칸을 따로 두지 않고 함께 보는 페이지에 합친다

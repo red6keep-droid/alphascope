@@ -222,7 +222,10 @@ def draw(post, lists, themes, issues, forecasts, now, used=None, keep=None):
     if photo and doubt:
         photo["doubt"] = doubt
         print(f"[자료 사진] 다시 볼 것 — {post.get('slug')}: {' · '.join(doubt)}")
-    return stored, html, {**meta, "us_basis": market.get("us_basis"), "rows": rows, "photo": photo}
+    m = market.get("material") or {}
+    mat = {"kind": m.get("kind"), "nth": m.get("nth"), "timeline_days": len(m.get("timeline") or [])} if m else None   # 기록 — 재료 종류 · 올해 n번째
+    return stored, html, {**meta, "us_basis": market.get("us_basis"), "rows": rows, "photo": photo, "thread": NR.thread_key(market),
+                          "material": mat, "trail": (market.get("trail") or {}).get("d0")}
 
 
 def record(kind, post, meta, extra=None):
@@ -230,7 +233,8 @@ def record(kind, post, meta, extra=None):
     os.makedirs(OUT, exist_ok=True)
     row = {"kind": kind, "at": kst_now().isoformat(timespec="seconds"), "postId": post.get("id"), "slug": post.get("slug"),
            "date": post.get("date"), "cat": post.get("cat"), "direction": post.get("direction"),
-           "basis": meta.get("basis"), "us_basis": meta.get("us_basis"), "stocks": meta.get("rows"), "photo": meta.get("photo"), **(extra or {})}
+           "basis": meta.get("basis"), "us_basis": meta.get("us_basis"), "stocks": meta.get("rows"), "photo": meta.get("photo"),
+           "thread": meta.get("thread"), "material": meta.get("material"), "trail_d0": meta.get("trail"), "ev": post.get("_thread_ev"), **(extra or {})}
     with open(os.path.join(OUT, "records.jsonl"), "a", encoding="utf-8") as f:
         f.write(json.dumps(row, ensure_ascii=False) + "\n")
 
@@ -263,6 +267,9 @@ class Blog:
                 m = re.search(r'data-news-post="([^"]+)"', p.get("content") or "")
                 if m and m.group(1) not in out:
                     out[m.group(1)] = p
+                a = re.search(r'data-news-also="([^"]*)"', p.get("content") or "")   # 이어 쓴 글 = 앞 글 slug 들도 이 글로(다시 새 글로 내지 않게)
+                for old in filter(None, (a.group(1) if a else "").split(",")):
+                    out.setdefault(old, p)
             tok = j.get("nextPageToken")
             if not tok or len(out) >= 300:   # 최근 300편이면 사흘 치를 넉넉히 덮는다
                 return out
@@ -279,13 +286,46 @@ class Blog:
         r = self.PB._write("delete", f"{self.PB.BLOGGER_API}/blogs/{self.id}/posts/{post_id}", headers=self._h(), timeout=60)
         r.raise_for_status()
 
-    def update(self, old, html):
+    def update(self, old, html, title=None):
         r = self.PB._write("put", f"{self.PB.BLOGGER_API}/blogs/{self.id}/posts/{old['id']}", headers=self._h(),
-                           json={"kind": "blogger#post", "id": old["id"], "title": old.get("title"), "content": html, "labels": old.get("labels") or [NR.LABEL]}, timeout=60)
+                           json={"kind": "blogger#post", "id": old["id"], "title": title or old.get("title"), "content": html, "labels": old.get("labels") or [NR.LABEL]}, timeout=60)
         r.raise_for_status()
 
 
 # ── 단계 ────────────────────────────────────────────────────────────
+
+CONT_DAYS = 7   # 같은 일 판정 — 같은 종목 · 같은 재료 종류(수주 · 증자) 글이 7일 안에 있으면 그 주소를 이어 쓴다
+
+
+def _attr(content, name):
+    m = re.search(name + r'="([^"]*)"', content or "")
+    return m.group(1) if m else ""
+
+
+def thread_of(p, meta, have):
+    """같은 일로 이어 쓸 앞 글(Blogger 글) — 열쇠(종목, 재료 종류)가 같고 글 날짜가 7일 안 · 공개 글 · 자기 자신 아님. 여럿이면 가장 최근."""
+    main, kind = meta.get("thread") or ("", "")
+    if not main or not kind:
+        return None
+    lo = (datetime.date.fromisoformat(p["date"]) - datetime.timedelta(days=CONT_DAYS)).isoformat()
+    best = None
+    for slug, bp in have.items():
+        c = bp.get("content") or ""
+        if slug == p["slug"] or str(bp.get("status") or "").upper() == "DRAFT" or _attr(c, "data-news-post") != slug:
+            continue
+        if _attr(c, "data-news-main") == main and _attr(c, "data-news-kind") == kind and lo <= _attr(c, "data-news-date") <= p["date"]:
+            if not best or _attr(c, "data-news-date") > _attr(best[1].get("content"), "data-news-date"):
+                best = (slug, bp)
+    return best
+
+
+def carry_thread(p, bp, old_slug):
+    """앞 글에서 줄기 값을 넘겨받는다 — 첫 사건 날(Timeline · 재료 창 · 주가 기준일을 거기서부터) · 앞 글 slug 들."""
+    c = bp.get("content") or ""
+    also = [x for x in _attr(c, "data-news-also").split(",") if x]
+    p = dict(p, _thread_ev=_attr(c, "data-news-ev") or None, _also=list(dict.fromkeys(also + [old_slug])))
+    return p
+
 
 def stage_publish(a):
     now = kst_now()
@@ -320,11 +360,26 @@ def stage_publish(a):
             record("blocked", p, {}, {"problems": bad})
             continue
         title, html, meta = draw(p, lists, themes, issues, forecasts, now, used=used)
+        cont = thread_of(p, meta, done)   # 같은 일이면 새 글 대신 앞 글 주소를 이어 쓴다(기획 4절 ③)
+        if cont:
+            p = carry_thread(p, cont[1], cont[0])
+            keep = PHOTO_SRC.search(cont[1].get("content") or "")
+            title, html, meta = draw(p, lists, themes, issues, forecasts, now, used=used, keep=keep.group(1) if keep else None)
         if meta.get("photo"):   # 이번 실행에 낸 글끼리도 돌려 쓴다
             used[meta["photo"]["id"]] = _utc(kst_now().isoformat())
+        if cont and not a.dry:
+            if a.limit and sent >= a.limit:
+                log(f"이번 실행 상한 {a.limit}편 — 나머지는 다음 실행")
+                break
+            blog.update(cont[1], html, title=title)
+            done[p["slug"]] = dict(cont[1], content=html)
+            sent += 1
+            record("continue", p, meta, {"url": cont[1].get("url"), "into": cont[0], "dir_check": DC.ask(p, log)})
+            log(f"이어 씀 — {title} · 앞 글 {cont[0]} · {cont[1].get('url')}")
+            continue
         if a.dry:
             open(os.path.join(OUT, f"{p['slug']}.html"), "w", encoding="utf-8").write(html)
-            log(f"dry — {title} · 기준 {meta['basis']} · 관련 종목 {len(meta['rows'])}")
+            log(f"dry — {title} · 기준 {meta['basis']} · 관련 종목 {len(meta['rows'])}" + (f" · 이어 씀 → {cont[0]}" if cont else ""))
             if a.dir_check:
                 DC.ask(p, log)
             continue
@@ -378,7 +433,9 @@ def write_card(blog):
     today = kst_now().date().isoformat()
     items = []
     for slug, bp in live.items():
-        pub = bp.get("published") or ""
+        if _attr(bp.get("content"), "data-news-post") != slug:   # 이어 쓴 글의 앞 글 slug 줄 — 한 번만
+            continue
+        pub = (bp.get("updated") if _attr(bp.get("content"), "data-news-also") else None) or bp.get("published") or ""   # 이어 쓴 글 = 이어 쓴 시각
         try:
             pday = datetime.datetime.fromisoformat(pub.replace("Z", "+00:00")).astimezone(KST).date().isoformat()
         except ValueError:
@@ -393,8 +450,10 @@ def write_card(blog):
     # recent = 최근 48시간 공개 글 + 관련 정보에 나온 한국 종목 코드 — 종목 페이지 · 한국 리포트 뉴스에 Newfact 글 줄로. 홈은 items 만 읽는다(그대로)
     recent, cut = [], datetime.datetime.now(datetime.timezone.utc) - datetime.timedelta(hours=48)
     for slug, bp in live.items():
+        if _attr(bp.get("content"), "data-news-post") != slug:
+            continue
         try:
-            pt = datetime.datetime.fromisoformat((bp.get("published") or "").replace("Z", "+00:00"))
+            pt = datetime.datetime.fromisoformat(((bp.get("updated") if _attr(bp.get("content"), "data-news-also") else None) or bp.get("published") or "").replace("Z", "+00:00"))
         except ValueError:
             continue
         if pt < cut:
@@ -421,6 +480,8 @@ def stage_refresh(a):
     stale = {}
     for slug, bp in have.items():
         c = bp.get("content") or ""
+        if _attr(c, "data-news-post") != slug:   # 이어 쓴 글의 앞 글 slug 줄 — 글은 지금 slug 줄에서 한 번만 고친다
+            continue
         d = re.search(r'data-news-date="([\d-]+)"', c)
         b = re.search(r'data-basis="([\d-]*)"', c)
         if a.redraw:   # 손으로: 그 날짜(YYYY-MM-DD) 또는 그 slug 글을 지금 규칙으로 다시 그림(11-29 자료 사진 붙여 보기) — 기준일 비교 안 함
@@ -442,6 +503,9 @@ def stage_refresh(a):
         if not p:
             log(f"수집기에 글이 없어 못 고침 — {slug}")
             continue
+        c = bp.get("content") or ""
+        if _attr(c, "data-news-also"):   # 이어 쓴 글 = 줄기 값(첫 사건 날 · 앞 글 slug) 그대로
+            p = dict(p, _thread_ev=_attr(c, "data-news-ev") or None, _also=[x for x in _attr(c, "data-news-also").split(",") if x])
         cur = PHOTO_SRC.search(bp.get("content") or "")   # 기준일 고치기 = 붙은 사진 그대로 · 다시 그리기 = 다른 글과 안 겹치게 새로 고름
         title, html, meta = draw(p, lists, themes, issues, forecasts, now, used={**used_photos(have, skip=slug), **picked},
                                  keep=None if a.redraw else (cur.group(1) if cur else None))

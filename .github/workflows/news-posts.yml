@@ -61,6 +61,7 @@ jobs:
           BLOGGER_CLIENT_SECRET: ${{ secrets.BLOGGER_CLIENT_SECRET }}
           BLOGGER_REFRESH_TOKEN: ${{ secrets.BLOGGER_REFRESH_TOKEN }}
           GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}   # 방향 검사(기록만) — 없으면 건너뜀
+          DART_API_KEY: ${{ secrets.DART_API_KEY }}   # 재료 문단 · Timeline · 같은 일 판정(news_material.py) — 없으면 그 칸 없이 발행
           PYTHONIOENCODING: utf-8
         run: |
           python experiments/news-posts/publish_news.py ${{ inputs.stage }} \
