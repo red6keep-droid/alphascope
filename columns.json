@@ -1,6 +1,16 @@
 {
- "generated": "2026-12-12T01:19:22Z",
+ "generated": "2026-12-12T05:24:49Z",
  "columns": [
+  {
+   "q": "KOSPI가 하락한 한 달, 바이오 주가는 왜 회사마다 갈렸을까?",
+   "bold": "바이오",
+   "url": "https://www.newfact.app/2026/12/korea-bio-stocks-clinical-results.html",
+   "date": "2026-12-12",
+   "img": {
+    "kr": "https://img.newfact.app/study/column_down_talk.webp",
+    "us": "https://img.newfact.app/study/column_down_talk.webp"
+   }
+  },
   {
    "q": "KOSPI가 44% 하락하는 동안, 화장품과 라면은 왜 상승했을까?",
    "bold": "화장품과 라면",
