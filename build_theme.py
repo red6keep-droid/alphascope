@@ -73,7 +73,8 @@ BLOGGER_CSS = """
    ========================================================================== */
 
 .reports { display: flex; flex-direction: column; gap: 16px; }
-body.label-view .reports .section-title { margin-left: 10px; }   /* 글 목록 머리 제목 왼쪽 +10 */
+body.label-view .reports .section-title { margin-left: 10px; }   /* 글 목록 머리 제목 왼쪽 +10 (테마 JS 가 머리 줄 .pr-sticky 로 바꾸기 전 · 스크립트가 꺼진 화면) */
+body.label-view .reports > .pr-sticky { margin: 0; }   /* 라벨 목록 머리 줄 — 아래 카드와 사이는 .reports gap */
 
 .post-grid {
   display: grid;
@@ -86,7 +87,7 @@ body.label-view .reports .section-title { margin-left: 10px; }   /* 글 목록 �
   flex-direction: column;
   background: var(--surface);
   border: 1px solid var(--border);
-  border-radius: 16px;
+  border-radius: 12px;   /* 목록 페이지 통일(B안 — 줄마다 상자): 칼럼 · 증시 전망 목록 카드와 같은 12 */
   overflow: hidden;
   transition: box-shadow .18s ease, transform .18s ease;
 }
@@ -96,7 +97,7 @@ body.label-view .reports .section-title { margin-left: 10px; }   /* 글 목록 �
 }
 
 
-.post-card-body { display: flex; flex-direction: column; gap: 8px; padding: 18px 20px 20px; }
+.post-card-body { display: flex; flex-direction: column; gap: 8px; padding: 18px 20px; }
 .post-card-meta {
   display: flex; align-items: center; gap: 8px;
   font-family: var(--num);
@@ -112,7 +113,7 @@ body.label-view .reports .section-title { margin-left: 10px; }   /* 글 목록 �
   color: var(--ink);
 }
 .post-card-title a:hover, .post-card-title a:active, .post-card-title a:focus-visible { color: #6D28D9; }   /* 목록 카드 제목 누를 때 = 보라(VIOLET) */
-.post-card-snippet, .post-card-snippet p { margin: 0; font-size: 16px; line-height: 1.7; color: var(--gray-500); }
+.post-card-snippet, .post-card-snippet p { margin: 0; font-size: 16px; line-height: 27px; color: var(--gray-500); }
 /* 목록 카드 요약: 테마 JS가 홈 카드와 같은 2줄 요약(.report-columns)으로 바꾼다. 바꾸기 전 · 실패 시 블로거 기본 요약은 2줄에서 자른다 */
 .post-card-snippet:not(.report-columns) { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
 
@@ -585,7 +586,7 @@ body.no-dashboard .main-content { padding-top: 32px; }
   .post-title { font-size: 26px; line-height: 36px; }   /* −1 */
 }
 @media (max-width: 680px) {
-  .post-grid { grid-template-columns: minmax(0, 1fr); }
+  .post-grid { grid-template-columns: minmax(0, 1fr); gap: 12px; }   /* 목록 카드 사이 12 (B안) */
   /* 글 보기(모바일): 화면 가장자리에서 본문까지 정확히 20px. 카드 테두리·안쪽 패딩은 없앤다 */
   body.item-view .main-content { padding-left: 14px; padding-right: 14px; }   /*: 콘텐츠 영역 좌우 14px — 인물 발언의 기사 목록만 +6 */
   .post-outer-container { padding: 16px 0 24px; border: 0; border-radius: 0; background: transparent; }

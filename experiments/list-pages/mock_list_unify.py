@@ -1,4 +1,4 @@
-"""전체 메뉴 목록 페이지 통일 목업 — 목록마다 A안 · B안 페이지 한 장씩.
+"""전체 메뉴 목록 페이지 통일 목업 — 확정 B안(줄마다 상자), 목록마다 한 장.
 
     python experiments/list-pages/mock_list_unify.py    # 목록마다 A · B 페이지 output/unify_<목록>_a|b.html
 
@@ -183,7 +183,7 @@ def main():
     os.makedirs(OUT, exist_ok=True)
     for key, name, label, path, dated in LISTS:
         rows = rows_of(key, label, dated)
-        print(f"[목록 통일] {name} — 줄 {len(rows)} · {write_page(key, name, rows, dated, False)} · {write_page(key, name, rows, dated, True)}")
+        print(f"[목록 통일] {name} — 줄 {len(rows)} · {write_page(key, name, rows, dated, True)}")   # 확정 = B안(줄마다 상자, 12-12) — A안은 휴지통
 
 
 if __name__ == "__main__":

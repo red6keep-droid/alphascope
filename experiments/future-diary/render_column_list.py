@@ -63,15 +63,15 @@ def rows_of(done):
 def page(rows):
     lines = []
     for t, url, img, day, txt in rows:
-        # 날짜 14 Inter 회색 · 제목 18 굵게(글 목록 화면 17 보다 1 크게) · 본문 16 회색 2줄(넘치면 …) — 캐릭터 그림 없음
-        lines.append(f'<a data-col-row="1" href="{html.escape(url)}" style="display:flex;align-items:center;padding:18px {dk.ALIGN_PX}px;border-top:1px solid #E2E8F0;text-decoration:none;color:inherit;">'
+        # 날짜 14 Inter 회색 · 제목 18 굵게 · 본문 16 회색 2줄(넘치면 …) — 캐릭터 그림 없음
+        lines.append(f'<a data-col-row="1" href="{html.escape(url)}" style="display:flex;align-items:center;margin:0 0 12px;padding:18px 20px;background:#fff;border:1px solid #E2E8F0;border-radius:12px;text-decoration:none;color:inherit;">'
                      '<span style="flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:8px;">'
                      f'<span style="font-family:Inter,sans-serif;font-size:14px;line-height:20px;color:#94A3B8;">{html.escape(day)}</span>'
                      f'<span style="font-size:18px;line-height:26px;font-weight:700;letter-spacing:-.3px;color:#111;word-break:keep-all;">{html.escape(t)}</span>'
                      f'<span style="display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;font-size:16px;line-height:27px;color:#6B7280;">{html.escape(txt)}</span>'
                      '</span></a>')
-    body = (f'<div data-col-list="1" style="margin:12px 0 0;background:#fff;border:1px solid #E2E8F0;border-radius:12px;overflow:hidden;padding:0 10px;">'
-            + "".join(lines).replace("border-top:1px solid #E2E8F0;", "border-top:0;", 1) + '</div>'
+    body = (f'<div data-col-list="1" style="margin:12px 0 0;">'   # 줄마다 상자(목록 페이지 통일 B안 — 라벨 목록 카드와 같은 꼴: 모서리 12 · 사이 12 · 안쪽 18/20)
+            + "".join(lines) + '</div>'
             '<div data-col-pager="1" hidden style="display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:20px 0 0;"></div>')
     # 머리 줄 = 칼럼 글 화면과 같은 `로고 | 칼럼`(테마 data-head-logo) — 큰 제목 없음
     # data-nf-board-off = 목록 화면이라 댓글 칸 · 글 끝 `댓글` 버튼을 끈다(테마 푸터 앞 스크립트가 읽음)

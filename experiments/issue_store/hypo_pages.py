@@ -43,7 +43,7 @@ PROOF_REPO = "red6keep-droid/alphascope"   # 공개 저장소 — gh-pages/proof
 LIST_SLUG = "forecast-list"
 CARD_NAME = "증시 전망"
 # 글 보기 고정 머리 줄 글자 — 테마가 본문 [data-head-title] 로 바꾼다. 블로그 글 제목(검색)은 그대로
-HEAD_FORECAST, HEAD_LIST = "증시 전망 보기", "증시 전망 목록"
+HEAD_FORECAST, HEAD_LIST = "증시 전망 보기", "증시 전망"   # 목록 머리 줄 = 전체 메뉴 이름 그대로(목록 페이지 통일)
 RELATED = dk.related_buttons(dk.report_links("us", "kr", "people"))   # 글 끝 `함께 보는 페이지` — 모든 리포트 공통
 
 
@@ -2354,24 +2354,24 @@ def forecast_title(fc):
 # ---------------------------------------------------------------- 목록 페이지
 
 def _row(fc, st):
-    """목록 한 장 = 제목(18px 굵게 · 행간 34) + 분류 라벨 · 게시일 + 오른쪽 국면 한 마디. 카드 색 = 국면 테마."""
+    """목록 한 장(목록 페이지 통일 B안 = 줄마다 상자) — 위 줄 = 분류 라벨 · 게시일(왼쪽) + 국면 한 마디(오른쪽), 아래 = 제목(18 굵게 · 행간 26).
+    상자 = 모서리 12 · 안쪽 18/20 · 사이 12(라벨 목록 · 칼럼 목록 카드와 같음), 색 = 국면 테마."""
     log = st.get("log") or [_entry("", "start", "지켜보는 중", 0, "", 0.0)]
     e = log[-1]
     sub = fc.get("follow_of") or fc.get("reversal_of") or any(o.get("role") == "parent" for o in fc.get("overlap", []))   # 번복 n회차도 세부 전망 (2026-11-08)   # 이어받았거나 겹쳐서 따로 적은 전망 = 세부 전망 (P464)
     tags = dk.pill_row((violet_box("세부 전망") if sub else "") + "".join(dk.pill(t, kind="area", bare=True) for t in fc.get("tags", [])))
-    left = (f'<a href="{page_url(fc["slug"])}" style="display:block;color:#111;font-weight:400;font-size:18px;line-height:28px;text-decoration:none;word-break:keep-all;overflow-wrap:anywhere;">'   # 보통 굵기 · 긴 낱말도 카드 안에서 줄 바꿈
-            + ("" if is_stock_fc(fc) else f'<span style="display:inline-flex;vertical-align:-3px;margin-right:6px;">{scale_icon(18)}</span>')   # 거시 · 업종 줄 앞 저울 = 종목 줄 로고 자리
-            + f'{title_for(fc, 18)}</a>'
-            f'<span style="display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin:8px 0 1px;line-height:1;min-width:0;">{tags.replace("white-space:nowrap;", "flex-wrap:wrap;", 1)}'
-            f'<span style="color:{dk.SUB};font-size:{dk.TINY};line-height:{dk.LH_TINY};">{dk.esc(fc["posted"])} 게시'
-            + (f' · {end_txt(fc)}까지 봄' if fc.get("end_day") else "") + '</span>'
-            # `등록 기록` 링크 삭제
-            + "</span>")
     lab = e["label"][len(fc["subject"]) + 1:] if fc.get("subject") and e["label"].startswith(fc["subject"] + " ") else e["label"]   # 대상 이름은 제목에 있으니 뺀다 — `에너지 업종 조정 우세` 이 카드 밖으로 넘쳤다 (P464, 타임라인 P440 과 같은 규칙)
-    right = f'<span style="color:{INK[e["dir"]]};font-size:16px;line-height:24px;font-weight:400;word-break:keep-all;overflow-wrap:anywhere;">{dk.esc(lab)}</span>'   # 보통 굵기 · 줄 바꿈 허용 — `조정 조짐이 보임` 이 오른쪽 칸 밖으로 나가던 것 (2026-11-08)
-    inner = (f'<div data-row-link="1" style="display:flex;justify-content:space-between;align-items:center;gap:12px;">'
-             f'<div style="{dk.COL_L}">{left}</div><div style="{dk.COL_R}">{right}</div></div>')
-    return dk.dcard(inner, theme=e["theme"])
+    top = (f'<span style="display:flex;align-items:center;justify-content:space-between;gap:10px;min-width:0;">'
+           f'<span style="display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;min-width:0;line-height:1;">{tags.replace("white-space:nowrap;", "flex-wrap:wrap;", 1)}'
+           f'<span style="color:{dk.SUB};font-size:{dk.TINY};line-height:{dk.LH_TINY};">{dk.esc(fc["posted"])} 게시'
+           + (f' · {end_txt(fc)}까지 봄' if fc.get("end_day") else "") + '</span></span>'
+           f'<span style="flex:none;color:{INK[e["dir"]]};font-size:{dk.TINY};line-height:{dk.LH_TINY};white-space:nowrap;">{dk.esc(lab)}</span></span>')
+    title = (f'<a href="{page_url(fc["slug"])}" style="display:block;margin:8px 0 0;color:#111;font-weight:700;font-size:18px;line-height:26px;letter-spacing:-.3px;text-decoration:none;word-break:keep-all;overflow-wrap:anywhere;">'
+             + ("" if is_stock_fc(fc) else f'<span style="display:inline-flex;vertical-align:-3px;margin-right:6px;">{scale_icon(18)}</span>')   # 거시 · 업종 줄 앞 저울 = 종목 줄 로고 자리
+             + f'{title_for(fc, 18)}</a>')
+    bg, bd = dk.CARD_DIR.get(e["theme"], dk.CARD_DIR["neutral"])
+    return (f'<div data-row-link="1" style="background:{bg};border:1px solid {bd};border-radius:12px;padding:18px 20px;margin:0 0 12px;">'
+            f'{top}{title}</div>')
 
 
 def chain_track(fc, st):

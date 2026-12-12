@@ -1101,7 +1101,8 @@ a[data-stock]:active, a[data-stock].is-pressed { background-color: #EDE9FE !impo
    ========================================================================== */
 
 .reports { display: flex; flex-direction: column; gap: 16px; }
-body.label-view .reports .section-title { margin-left: 10px; }   /* 글 목록 머리 제목 왼쪽 +10 */
+body.label-view .reports .section-title { margin-left: 10px; }   /* 글 목록 머리 제목 왼쪽 +10 (테마 JS 가 머리 줄 .pr-sticky 로 바꾸기 전 · 스크립트가 꺼진 화면) */
+body.label-view .reports > .pr-sticky { margin: 0; }   /* 라벨 목록 머리 줄 — 아래 카드와 사이는 .reports gap */
 
 .post-grid {
   display: grid;
@@ -1114,7 +1115,7 @@ body.label-view .reports .section-title { margin-left: 10px; }   /* 글 목록 �
   flex-direction: column;
   background: var(--surface);
   border: 1px solid var(--border);
-  border-radius: 16px;
+  border-radius: 12px;   /* 목록 페이지 통일(B안 — 줄마다 상자): 칼럼 · 증시 전망 목록 카드와 같은 12 */
   overflow: hidden;
   transition: box-shadow .18s ease, transform .18s ease;
 }
@@ -1124,7 +1125,7 @@ body.label-view .reports .section-title { margin-left: 10px; }   /* 글 목록 �
 }
 
 
-.post-card-body { display: flex; flex-direction: column; gap: 8px; padding: 18px 20px 20px; }
+.post-card-body { display: flex; flex-direction: column; gap: 8px; padding: 18px 20px; }
 .post-card-meta {
   display: flex; align-items: center; gap: 8px;
   font-family: var(--num);
@@ -1140,7 +1141,7 @@ body.label-view .reports .section-title { margin-left: 10px; }   /* 글 목록 �
   color: var(--ink);
 }
 .post-card-title a:hover, .post-card-title a:active, .post-card-title a:focus-visible { color: #6D28D9; }   /* 목록 카드 제목 누를 때 = 보라(VIOLET) */
-.post-card-snippet, .post-card-snippet p { margin: 0; font-size: 16px; line-height: 1.7; color: var(--gray-500); }
+.post-card-snippet, .post-card-snippet p { margin: 0; font-size: 16px; line-height: 27px; color: var(--gray-500); }
 /* 목록 카드 요약: 테마 JS가 홈 카드와 같은 2줄 요약(.report-columns)으로 바꾼다. 바꾸기 전 · 실패 시 블로거 기본 요약은 2줄에서 자른다 */
 .post-card-snippet:not(.report-columns) { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
 
@@ -1613,7 +1614,7 @@ body.no-dashboard .main-content { padding-top: 32px; }
   .post-title { font-size: 26px; line-height: 36px; }   /* −1 */
 }
 @media (max-width: 680px) {
-  .post-grid { grid-template-columns: minmax(0, 1fr); }
+  .post-grid { grid-template-columns: minmax(0, 1fr); gap: 12px; }   /* 목록 카드 사이 12 (B안) */
   /* 글 보기(모바일): 화면 가장자리에서 본문까지 정확히 20px. 카드 테두리·안쪽 패딩은 없앤다 */
   body.item-view .main-content { padding-left: 14px; padding-right: 14px; }   /*: 콘텐츠 영역 좌우 14px — 인물 발언의 기사 목록만 +6 */
   .post-outer-container { padding: 16px 0 24px; border: 0; border-radius: 0; background: transparent; }
@@ -4652,6 +4653,11 @@ body, body * { word-break: normal !important; overflow-wrap: break-word !importa
             }
             var h = el('h3', 'post-card-title'), a = el('a'); a.href = link.href; triText(a, tt);   /* 목록에선 제목 앞 `Newfact 주요 기사 :` 를 뺀다(글 제목 자체는 검색용으로 그대로) */
             var sn = el('div', 'post-card-snippet'), st = ((e.summary || {}).$t || '').replace(/\(function\s*\(\)[\s\S]*$/, ' ').replace(/(^|[\s가-힣])[^{}가-힣\s"](?:[^{}가-힣"]|"[^"]*")*\{[^{}]*\}/g, '$1 ').replace(/(^|[\s가-힣])[^{}가-힣\s"](?:[^{}가-힣"]|"[^"]*")*\{[^{}]*\}/g, '$1 ').replace(/(^|[\s가-힣])[^{}가-힣\s"](?:[^{}가-힣"]|"[^"]*")*\{[^{}]*$/, '$1 ').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/\s+/g, ' ').trim().replace(/^\d{2}\.\d{2}\s*(기사|종가|미국 종가|한국 종가)\s*/, '');   /* 요약 피드에 섞여 나오는 본문 <script> 글자(끝까지) · <style> 글자(한글 없는 선택자 + {…}, 잘려 닫히지 않은 것도 — 앞 문장은 남김) · HTML 글자 코드 · 맨 앞 `11.29 기사` 날짜 줄을 뺀다 */
+            if (decodeURIComponent(lm[1]) === '인물 발언' && st.indexOf('?') >= 0) {   /* 인물 발언 = 그날 첫 이슈 질문의 답 한 문장(`엔비디아를 두고 … 냈습니다.`) — 질문 뒤 이슈 이름을 건너뛴다 */
+              var pa = st.slice(st.indexOf('?') + 1).trim(), pk = pa.search(/오늘 |인물들이 /), w0 = pa.split(' ')[0], w2 = w0 ? pa.indexOf(w0, w0.length) : -1;
+              pa = pk >= 0 && pk < 20 ? pa.slice(pk) : (w2 > 0 && w2 < 30 ? pa.slice(w2) : pa.replace(/^\S+\s+/, ''));
+              var pm = /^(.+?다\.)/.exec(pa); st = pm ? pm[1] : '';
+            }
             if (DATED) {   /* 날짜만 다르고 같은 안내 문장(`… 기준 · 매 거래일 장을 마감한 뒤 발행되는 리포트입니다. (… 무렵)`)은 빼고 그날 결과 첫 문장부터. 날짜는 제목에 있어 앞의 `11월 28일 (새벽)` 도 뺀다 */
               st = st.replace(/\/\*[\s\S]*$/, '').replace(/^\d{1,2}월 \d{1,2}일[^.]*?발행되는 리포트입니다\.\s*(\([^)]*\))?\s*/, '').replace(/^\d{1,2}월 \d{1,2}일\s*(새벽\s*|기준\s*)?/, '').replace(/(의견이 갈린 이슈는\?|많이 언급된 종목은\?|인물들이 많이 말한 이슈는\?)[\s\S]*$/, '').trim();
             }
@@ -6370,13 +6376,56 @@ body, body * { word-break: normal !important; overflow-wrap: break-word !importa
         }
       })();
 
+      /* ============================================================ 글 목록(라벨) 고정 제목 줄
+         전체 메뉴 목록 페이지 통일 — 라벨 목록도 상세 페이지 · 칼럼 · 증시 전망 목록과 같은 머리 줄: 뒤로 · 메뉴 이름 · 공유 · (폰) 메뉴.
+         이름 = 전체 메뉴 이름 그대로(데일리 브리핑 = 미국 증시 리포트, 인물 발언 = 주요 인물 발언), Newfact 목록은 로고 | 작은 글씨.
+         `○○ 목록` 제목 칸(.section-head)을 이 줄로 바꾼다. 폰 메뉴 버튼 자리 = 아래 상세 페이지(폰) 블록이 공유 버튼 뒤로 옮긴다 */
+      (function () {
+        'use strict';
+        if (!document.body.classList.contains('label-view') || document.querySelector('.pr-sticky')) return;
+        var sh = document.querySelector('.reports .section-head');
+        var lm = /\/search\/label\/([^/?#]+)/.exec(location.pathname);
+        if (!sh || !lm) return;
+        var label = decodeURIComponent(lm[1]);
+        var NAME = { '데일리 브리핑': '미국 증시 리포트', '인물 발언': '주요 인물 발언' }, name = NAME[label] || label;
+        var head = document.createElement('div'); head.className = 'pr-sticky';
+        var back = document.createElement('a'); back.className = 'pr-back'; back.href = '/'; back.setAttribute('aria-label', '홈');
+        back.innerHTML = '<svg viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 3.5L5.5 8 10 12.5"/></svg>';
+        back.addEventListener('click', function (e) { if (window.asTitleBack) window.asTitleBack(e, function () { return '/'; }); });
+        var title = document.createElement('h1'); title.className = 'post-title';
+        var txt = document.createElement('span'); txt.className = 'post-title-text';
+        var lab = document.createElement('span'); lab.className = 'post-title-label';
+        var logo = /^Newfact /.test(name) && document.querySelector('.navbar svg.logo-full');
+        if (logo) {   /* Newfact 뉴스 = 로고 | 뉴스 (칼럼 목록 머리 줄과 같은 꼴) */
+          var box = document.createElement('span'); box.className = 'nf-title';
+          var lg = logo.cloneNode(true); lg.setAttribute('class', 'nf-title-logo'); box.appendChild(lg);
+          var sub = document.createElement('span'); sub.className = 'nf-title-sub'; sub.textContent = name.replace(/^Newfact /, ''); box.appendChild(sub);
+          lab.appendChild(box);
+        } else lab.textContent = name;
+        txt.appendChild(lab); title.appendChild(txt);
+        var meta = document.createElement('span'); meta.className = 'post-title-meta';
+        var btn = document.createElement('button'); btn.type = 'button'; btn.className = 'title-share'; btn.setAttribute('aria-label', '공유');
+        btn.innerHTML = '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' +
+          '<circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 10.7l6.8-4M8.6 13.3l6.8 4"/></svg>';
+        btn.addEventListener('click', function () {   /* 목록 페이지 = 주소 공유(폰 공유 창) · 안 되면 주소 복사 */
+          var url = location.href.replace(/[?&]m=1\b/, '');
+          if (navigator.share) { navigator.share({ title: name, url: url }).catch(function () {}); return; }
+          if (navigator.clipboard) navigator.clipboard.writeText(url).then(function () { btn.setAttribute('aria-label', '주소 복사됨'); }, function () { window.prompt('주소를 복사하세요', url); });
+          else window.prompt('주소를 복사하세요', url);
+        });
+        meta.appendChild(btn); title.appendChild(meta);
+        head.appendChild(back); head.appendChild(title);
+        sh.parentNode.replaceChild(head, sh);
+        document.title = name + ' - Newfact';
+      })();
+
       /* ============================================================ 상세 페이지(폰) = 로고 줄 없음 · 메뉴 버튼은 제목 줄 공유 버튼 뒤.
          폰 폭(680px 이하)에서만 — PC 는 그대로. 고정 제목 줄(.pr-sticky)이 있는 글 보기에서
          메뉴 버튼(.nav-toggle)을 공유 버튼 바로 뒤로, 서랍(#primary-menu)은 body 로 꺼내(로고 줄을 숨겨도 열리게) body.detail-nav 를 붙인다 — 로고 줄 숨김은 CSS(build_theme).
          폭이 PC 로 바뀌면 둘 다 제자리로 */
       (function () {
         'use strict';
-        var head = document.querySelector('body.item-view .pr-sticky');
+        var head = document.querySelector('body.item-view .pr-sticky, body.label-view .pr-sticky');   /* 라벨 목록도 같은 머리 줄(위 글 목록 블록) */
         var toggle = document.querySelector('.navbar .nav-toggle'), menu = document.getElementById('primary-menu');
         if (!head || !toggle || !menu || !window.matchMedia) return;
         var tHome = { p: toggle.parentNode, n: toggle.nextSibling }, mHome = { p: menu.parentNode, n: menu.nextSibling };
