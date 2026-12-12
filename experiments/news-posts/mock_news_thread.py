@@ -112,6 +112,9 @@ def price_chart(c):
     ss.append((c["base"][0], pct(c["base"][1]), dk.CHART_CMP, "dash"))
     html = dk.trend_card(c["title"], c["labels"], ss, lambda v: f"{v:+.1f}%".replace("-", "−"), ends_only=True)
     html = html.replace(f"margin:0 {dk.CHART_CARD_X}px;", "margin:0;", 1)   # 기사 안 = 관련 정보 · Timeline 카드와 같은 폭(공용 그래프는 양쪽 5 넓게)
+    t = '<span style="display:block;font-weight:700;color:#111;font-size:16px;line-height:24px;margin:0 0 4px;">'
+    assert html.count(t) == 1
+    html = html.replace(t, t.replace("font-weight:700;", "font-weight:400;text-align:right;"), 1)   # 기사 안 그래프 제목 = 굵기 없이 오른쪽 정렬(공통 규칙)
     return re.sub(r'color:#111;">([+−])', lambda m: f'color:{dk.UP if m.group(1) == "+" else dk.DOWN};">{m.group(1)}', html)   # 끝 값 숫자 = 상승 빨강 · 하락 파랑(공용은 검정)
 
 
@@ -130,8 +133,23 @@ def plain_related(post):
     return post[:j] + h + post[i:]
 
 
+MONEY = re.compile(r"\d[\d,.]*\s?(?:조|억|만)(?:\s?\d[\d,.]*\s?(?:억|만))*\s?원")
+
+
+def money_title(t):
+    """제목 속 금액 = `3조 2,222억 원` 처럼 숫자와 단위를 띄어 쓰고, 금액 가운데서 줄을 바꾸지 않는다(공통 규칙)."""
+    def one(m):
+        x = re.sub(r"(조|억|만)\s?(?=\d)", r"\1 ", m.group(0))
+        x = re.sub(r"\s?원$", " 원", x)
+        return f'<span style="white-space:nowrap;">{x}</span>'
+    return MONEY.sub(one, t)
+
+
 def keep_title(post):
-    """기사 제목(26px) = 단어로 줄바꿈 — 테마 규칙보다 앞서게 !important."""
+    """기사 제목(26px) = 단어로 줄바꿈 — 테마 규칙보다 앞서게 !important. 금액은 한 덩어리(money_title)."""
+    i = post.index(TITLE_MARK) + len(TITLE_MARK)
+    j = post.index("</span>", i)
+    post = post[:i] + money_title(post[i:j]) + post[j:]
     return post.replace("word-break:keep-all;\">", "word-break:keep-all !important;\">").replace(TITLE_MARK, TITLE_MARK.replace('line-height:38px;"', 'line-height:38px;word-break:keep-all !important;"'), 1)
 
 
@@ -182,9 +200,13 @@ def ipara(icon, x, chart="", first=False):
     chart = 그 문장이 설명하는 그래프(제목 있음) — 첫 문장과 나머지 문장 사이에.
     first = Timeline 카드 바로 아래 — 카드는 테두리에서 끝나고 문단은 글줄 아래 행간 여백(8)이 있으니 8 더해 눈에 같은 간격으로."""
     head, body = x.split("</b> ", 1)
-    mid = f'<div style="margin:10px 0 14px;">{chart}</div>' if chart else ""
-    return (f'<div style="margin:{HEAD_TOP + (LEAD_SLACK if first else 0)}px 0 0;padding:0 0 0 6px;">'
-            f'<span style="{HEAD}">{mv(head[len(B):])}</span></div>' + mid + P.replace("0 0 14px", "0 0 18px") + mv(body) + "</p>")
+    h = (f'<div style="margin:{HEAD_TOP + (LEAD_SLACK if first else 0)}px 0 0;padding:0 0 0 6px;">'
+         f'<span style="{HEAD}">{mv(head[len(B):])}</span></div>')
+    pp = P.replace("0 0 14px", "0 0 18px")
+    if not chart:
+        return h + pp + mv(body) + "</p>"
+    one, rest = split_first(body)   # 공통 규칙 — 첫 문장 → 그래프 → 나머지 문장
+    return h + pp + mv(one) + "</p>" + f'<div style="margin:0 0 14px;">{chart}</div>' + (pp + mv(rest) + "</p>" if rest else "")
 
 
 
@@ -198,8 +220,17 @@ COL_P = '<p style="font-size:19px;line-height:35px;color:#333;margin:0 0 16px;wo
 def col_para(icon, x, chart=""):
     """칼럼 꼴 문단 — 굵은 첫 문장을 칼럼 소제목(회색 원 아이콘)으로, 나머지 = 칼럼 본문 문단."""
     head, body = x.split("</b> ", 1)
-    mid = f'<div style="margin:0 0 16px;">{chart}</div>' if chart else ""
-    return COL_HEAD.format(icon=dk.soft_icon(icon, 30), text=mv(head[len(B):])) + mid + COL_P + mv(body) + "</p>"
+    h = COL_HEAD.format(icon=dk.soft_icon(icon, 30), text=mv(head[len(B):]))
+    if not chart:
+        return h + COL_P + mv(body) + "</p>"
+    first, rest = split_first(body)   # 공통 규칙 — 그래프가 있는 문단 = 소제목 → 첫 문장 → 그래프 → 나머지 문장
+    return h + COL_P + mv(first) + "</p>" + f'<div style="margin:0 0 16px;">{chart}</div>' + (COL_P + mv(rest) + "</p>" if rest else "")
+
+
+def split_first(body):
+    """본문 첫 문장과 나머지 — 문장 끝 = `다.` 뒤 빈칸."""
+    m = re.search(r"다\. ", body)
+    return (body[:m.end() - 1], body[m.end():]) if m else (body, "")
 
 
 # 칼럼과 같은 페이지 규칙 — 제목 = 칼럼 맨 위 제목(26 · 행간 36 · 굵기 800), 머리 줄 아래 구분선 = 맨 위에선 없고 스크롤하면 나옴
