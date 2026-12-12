@@ -395,9 +395,11 @@ DRAFT_PROMPT = """너는 Newfact 의 칼럼 필자다. 파이썬이 숫자 문�
 
 [쓸 것]
 - lead: 첫 문단 2 ~ 4문장. 첫 문단 고정 문장을 넣고, 이 글이 무엇을 묻는지 이어 주는 문장으로 끝낸다.
-- verdict: 제목 질문에 대한 답 한 문장. 단서 없이 확실하게. 숫자 없이.
-- highlight: 결론을 받치는 한 문장. 숫자 없이.
-- sections: 구획마다 heading · body. heading = 그 구획의 주장 한 문장(명사 덩어리 X, 질문 X, 숫자 없이).
+- verdict: 제목 질문에 대한 답 한 문장. 숫자 없이. 단서 없이 분명하게 쓰되, 주가가 움직인 까닭을 우리 말로 단정하지 않는다 —
+  까닭은 누구 말인지 밝히거나(`증권사들은 ○○를 까닭으로 든다`) 사실끼리 맞대어 쓴다(`수출은 늘었지만 주가는 하락했다`).
+  `○○가 주가를 이끌었다` · `○○ 덕분에 상승했다` · `○○가 방향을 결정했다` 같은 인과 단정 X.
+- highlight: 결론을 받치는 한 문장. 숫자 없이. 같은 규칙(인과 단정 X).
+- sections: 구획마다 heading · body. heading = 그 구획의 주장 한 문장(명사 덩어리 X, 질문 X, 숫자 없이, 인과 단정 X — 사실 대조나 증권사 말로).
   body = 두세 문단(문단마다 2 ~ 4문장, 문단 사이는 빈 줄). 그 구획의 고정 문장 표시를 모두 넣는다. 증권사 까닭은 누가 한 말인지 밝혀(`현대차증권은 ○○를 까닭으로 들었다`)
   그 회사 이야기로만 쓴다. `반드시 이름을 쓸 회사`는 모두 한 번은 이름으로 쓴다. 결론과 반대 쪽 사실이 있으면 같이 둔다.
   구획마다 **굵게** 1곳, ==형광펜== 또는 !!강조색!! 1곳.
@@ -473,6 +475,9 @@ def py_checks(sents, plan, facts):
         for t in TOKEN.findall(s):
             seen[t] = seen.get(t, 0) + 1
         nums = [n for n in re.findall(r"\d[\d,]*", re.sub(r"\d{4}년|\d+월|\d+일|\d+곳|\d+개|\d+명|\d+분기", "", plain))]
+        if k == "title":   # 제목은 재료에 있는 숫자면 된다(시범 편 `KOSPI가 44% 하락하는 동안` — 후보 제목에서 온 숫자)
+            have = set(re.findall(r"\d[\d,]*", json.dumps(facts, ensure_ascii=False) + " ".join(plan["fixed"].values())))
+            nums = [n for n in nums if n not in have]
         if nums:
             bad.append({"id": k, "why": f"숫자를 직접 씀({', '.join(nums)}) — 숫자는 고정 문장에만"})
         hit = [w for w in words if w and w in plain]
@@ -730,7 +735,7 @@ def draft(mat, cand, pool, check_pool, char, budget=lambda: 9):
         items += [f"{m['sec']} 끝에 더하기: {m['company']} 이야기가 빠짐" for m in missing]
         try:
             fix = pool.generate_json(FIX_PROMPT.format(items="\n".join(items), sections=section_text(plan, facts)),
-                                     temperature=0.3, max_tokens=6000)
+                                     temperature=0.3, max_tokens=16000)   # 생각 토큰이 출력 한도를 같이 써서 6000 이면 JSON 이 잘렸다(12-12)
             d = apply_fix(d, fix if isinstance(fix, dict) else {})
             log["calls"].append(("고쳐 쓰기", pool.last_model))
             fixed = True
@@ -752,7 +757,7 @@ def fix_struct(d, last, plan, facts, pool, check_pool, log):
     items = [f"{b['id']}: {sd.get(b['id'], '')} ← {b['why']}" for b in sb]
     try:
         fix = pool.generate_json(FIX_PROMPT.format(items="\n".join(items), sections=section_text(plan, facts) + "\n숫자 문장:\n" + "\n".join(plan["fixed"].values())),
-                                 temperature=0.3, max_tokens=3000)
+                                 temperature=0.3, max_tokens=16000)
         d = apply_fix(d, fix if isinstance(fix, dict) else {})
         log["calls"].append(("제목 · 결론 고쳐 쓰기", pool.last_model))
     except Exception as e:  # noqa: BLE001
