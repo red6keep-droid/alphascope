@@ -42,6 +42,7 @@ REGISTRY = [
     ("한국 기사 원본 (실행마다)", "이슈", "kr-facts", r"^kr/raw/", "none"),
     ("미국 뉴스 분류 — 간단 종목 452", "이슈", "news-records", r"^records/quick/(\d{4})/(\d{2}-\d{2})\.jsonl\.gz$", "gzname"),
     ("미국 뉴스 분류 — 홈 CNBC", "이슈", "news-records", r"^records/home/(\d{4})/(\d{2}-\d{2})\.jsonl\.gz$", "gzname"),
+    ("가격 원인 판정 기록부 (미국) — 판정 · 뒤 1 · 5 · 10거래일", "결과 · 분포", "cause-records", r"^records/cause/us/\d{4}-\d{2}\.jsonl$", "line"),   # 2026-12-12 — 판정 0 인 날도 day 줄
     ("Newfact 칼럼 — 미리 적은 결론 · 판정 이력", "전망 · 결과", "columns-state", r"^records/future/[a-z0-9-]+\.json$", "none"),   # 2026-12-05 — 한 편 한 파일, 판정은 history[] 덧붙임
 ]
 
