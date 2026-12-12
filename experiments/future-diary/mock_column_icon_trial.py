@@ -2,8 +2,8 @@
 
     .venv/bin/python experiments/future-diary/mock_column_icon_trial.py     # output/mock_column_icon_trial.html
 
-- 한국 홈 목업의 칼럼 카드 자리에 카드를 위아래로: 지금(하락이 말하기 컷) · 사용자가 고른 시안 3(캐릭터 세 색)을 크기 80 · 72 · 64 · 56 으로.
-- 그림 = icon-trial/bio_1 ~ 3.webp(사용자 시트 sheet_bio.png 를 잘라 320 정사각, 투명 바탕). 프롬프트 = 비공개 칼럼-캐릭터-그림-프롬프트.md 끝 절.
+- 한국 홈 목업의 칼럼 카드 자리에 64 크기 카드를 위아래로: 견줌 = 갈라진 알약(시안 3) · 시트 1(기술) 아이콘 다섯(제목은 시험용 임의 문장).
+- 그림 = icon-trial/bio_3.webp · icon-trial/tech/col_*.webp(사용자 시트 sheet_tech.png 를 column_icons.cut 으로 자름, 확정 전이라 그림 서버 폴더 X). 프롬프트 = 비공개 칼럼-캐릭터-그림-프롬프트.md 끝 절.
 - 카드 꼴은 mock_home_column.card 그대로(그림 크기만 줄마다). AI 0.
 """
 import base64
@@ -16,16 +16,17 @@ sys.path.insert(0, BASE)
 import mock_home_column as H
 
 TRIAL = os.path.join(BASE, "icon-trial")
-Q = "KOSPI가 하락한 한 달, <b>바이오</b> 주가는 왜 회사마다 갈렸을까?"
-ROWS = [("지금 — 하락이 말하기 컷 80", "column_down_talk.webp", 80),
-        ("시안 3 — 80 (캐릭터와 같은 크기)", "bio_3.webp", 80),
-        ("시안 3 — 72", "bio_3.webp", 72),
-        ("시안 3 — 64", "bio_3.webp", 64),
-        ("시안 3 — 56", "bio_3.webp", 56)]   # 12-12 사용자: 시안 3 고름 · 크기 줄이기 — 크기 견줌
+ROWS = [("견줌 — 갈라진 알약(바이오 편, 지금 발행)", "KOSPI가 하락한 한 달, <b>바이오</b> 주가는 왜 회사마다 갈렸을까?", "bio_3.webp"),
+        ("시트 1 — 반도체 칩", "<b>반도체</b> 목표가가 한 달 사이 세 번 올랐는데, 주가는 왜 제자리일까?", "col_chip.webp"),
+        ("시트 1 — 배터리", "증권사들이 <b>2차전지</b> 목표가를 낮추는 동안, 어느 회사만 올렸을까?", "col_battery.webp"),
+        ("시트 1 — 서버", "<b>데이터센터</b> 투자가 늘어난다는데, 한국 서버 부품주는 왜 갈렸을까?", "col_server.webp"),
+        ("시트 1 — AI 두뇌", "<b>AI</b> 소프트웨어 리포트가 쏟아진 한 주, 증권사는 무엇을 봤을까?", "col_ai_spark.webp"),
+        ("시트 1 — 로봇 팔", "<b>로봇</b> 관련주가 일주일 만에 오른 까닭, 증권사 리포트는 같은 말을 했을까?", "col_robot_arm.webp")]
+SIZE = 64   # 12-12 사용자: 시트 1(기술 9개)이 알약보다 너무 납작한지 카드에서 눈으로 견줌 — 제목은 시험용 임의 문장
 
 
 def _b64(name):
-    for d in (TRIAL, H.CHARS):
+    for d in (TRIAL, os.path.join(TRIAL, "tech"), H.CHARS):
         p = os.path.join(d, name)
         if os.path.exists(p):
             with open(p, "rb") as f:
@@ -41,8 +42,8 @@ def main():
     if html.count(mark) != 1:
         sys.exit("끼울 자리(증시 전망 카드 아래)를 못 찾음")
     cards = ""
-    for label, img, size in ROWS:
-        H.CARDS = [{"q": Q, "href": "#", "img": img, "size": size}]
+    for label, q, img in ROWS:
+        H.CARDS = [{"q": q, "href": "#", "img": img, "size": SIZE}]
         cards += H.card("kr", label=label).replace('id="column-col"', "")
     html = html.replace(mark, cards + mark, 1)
     html = re.sub(r"<title>.*?</title>", "<title>홈 칼럼 카드 소품 아이콘 시안</title>", html, count=1, flags=re.S)
