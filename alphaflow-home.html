@@ -3753,6 +3753,15 @@ function newsStrip(box, track, dotBox) {
   }).catch(function () {});
 })();
 
+/* ============================================================ 내린 화면 표시 = html.nf-scrolled
+   맨 위에서 조금이라도 내리면 붙고, 맨 위로 돌아오면 뗀다 — 종목 페이지 제목 줄 아래 선을 내렸을 때만 그린다(CSS) */
+(function () {
+  'use strict';
+  var h = document.documentElement;
+  function mark() { h.classList.toggle('nf-scrolled', (window.scrollY || 0) > 0); }
+  mark(); window.addEventListener('scroll', mark, { passive: true });
+})();
+
 /* ============================================================ 제목 줄 구분선 = 바로 아래가 그림 · 카드면 뺀다
    본문의 첫 보이는 요소(꾸밈 없는 감싸개는 안으로 들어가 봄)가 그림(img · figure · svg · canvas · video)이거나
    네 변 외곽선 카드 · 색 바탕 카드면 body.pr-flat → .pr-sticky 아래 선을 지운다(카드 테두리와 선이 겹쳐 보이지 않게).

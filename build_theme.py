@@ -310,6 +310,9 @@ body.pr-flat .pr-sticky { border-bottom: 0; }   /* 제목 줄 바로 아래가 �
   body.pr-flat .pr-sticky { border-image: linear-gradient(var(--bg), var(--bg)) fill 0 / 0 / 0 100vmax; }
   .post-body .rt-tabs-wrap { border-image: linear-gradient(to top, #eee 2px, var(--bg) 2px) fill 0 / 0 / 0 100vmax; }
 }
+/* 종목 페이지(제목 줄에 관심 종목 ☆) = 맨 위에서는 제목 줄 아래 선 없음, 내리면 선(html.nf-scrolled = 테마 JS) */
+html:not(.nf-scrolled) .pr-sticky:has(.as-star) { border-bottom-color: transparent; }
+@media (max-width: 680px) { html:not(.nf-scrolled) .pr-sticky:has(.as-star) { border-image: linear-gradient(var(--bg), var(--bg)) fill 0 / 0 / 0 100vmax; } }
 .img-pop[hidden] { display: none; }
 .img-pop-head { position: relative; flex: none; display: flex; align-items: center; min-height: 56px; padding: 12px 60px 12px 16px; color: #fff; }
 .img-pop-title { font-size: 16px; line-height: 24px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
