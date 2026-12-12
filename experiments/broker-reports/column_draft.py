@@ -76,7 +76,7 @@ def avoid_list():
     """문장 고침 기록 1절 표 → `쓰지 않는 말 → 쓰는 말` 줄."""
     out = []
     try:
-        for ln in open(FIX_LOG, encoding="utf-8"):
+        for ln in open(FIX_LOG if os.path.exists(FIX_LOG) else os.environ.get("COLUMN_AVOID", FIX_LOG), encoding="utf-8"):
             cells = [c.strip() for c in ln.strip().strip("|").split("|")]
             if len(cells) >= 3 and cells[0].isdigit():
                 out.append(f"- {cells[1]} → {cells[2]}")
@@ -585,7 +585,8 @@ def apply_fix(d, fix):
     return d
 
 
-def draft(mat, cand, pool, check_pool, char):
+def draft(mat, cand, pool, check_pool, char, budget=lambda: 9):
+    """budget() = 오늘 남은 고급 모델 요청 수(하루 상한 CAP_DAY) — 사슬 길이를 그만큼으로 줄여 부른다."""
     facts = facts_of(mat, cand["groups"], cand.get("sectors"))
     charts = charts_of(facts)
     plan = plan_of(facts, charts)
@@ -600,6 +601,10 @@ def draft(mat, cand, pool, check_pool, char):
         return v
 
     log = {"prompt_chars": len(prompt), "calls": []}
+    chain = list(pool.chain)
+    pool.chain = chain[:max(0, budget())]
+    if not pool.chain:
+        raise RuntimeError("하루 상한 — 고급 모델 요청을 오늘 다 씀")
     d = pool.generate_json(prompt, temperature=0.5, validate=shape, max_tokens=16000)
     log["calls"].append(("초안", pool.last_model))
     # 검사 1 — 파이썬
@@ -618,7 +623,10 @@ def draft(mat, cand, pool, check_pool, char):
             log["calls"].append(("검사 실패", str(e)[:80]))
     first = {"bad": bad, "missing": missing, "tok": tok}
     # 고쳐 쓰기 — 걸린 문장만, 고급 모델 1회
-    if bad or missing:
+    pool.chain = chain[:max(0, budget())]
+    if (bad or missing) and not pool.chain:
+        log["calls"].append(("고쳐 쓰기 건너뜀", "하루 상한"))
+    elif bad or missing:
         sd = dict(sents)
         items = [f"{b['id']}: {sd.get(b['id'], '')} ← {b['why']}" for b in bad]
         items += [f"{m['sec']} 끝에 더하기: {m['company']} 이야기가 빠짐" for m in missing]
@@ -644,21 +652,174 @@ def draft(mat, cand, pool, check_pool, char):
     return d, plan, facts, charts, log, first, {"bad": bad, "missing": missing, "tok": tok}
 
 
+CAP_DAY = 6   # 고급 모델(3.8 Flash · 4 Hydrogen) 하루 요청 합 — 붐비는 날 계속 두드려 하루 20회를 다 쓰지 않게(503 도 횟수에 드는지 확인 전)
+PREMIUM = ["gemini-38", "gemini-h4"]
+KST = dt.timezone(dt.timedelta(hours=9))
+
+
+def render_md(d, plan, facts, charts, log, first, last, mat, cand, pick, char):
+    import llm_chain
+    body = assemble(d, plan, facts, mat, char)
+    stray = stray_numbers(body, facts)
+    keys = sorted({r["key"] for s in plan["sections"] for g in mat["groups"] for r in g["reports"]
+                   if r.get("stock_name") in s["회사"] or g["group"] == s["업종"]})
+    note = lambda xs: "없음" if not xs else ""   # noqa: E731
+    lines = [f"# Newfact 칼럼 — {d.get('title') or cand['title']}", "",
+             f"> 초안 자동 {dt.datetime.now(KST):%Y-%m-%d %H:%M} · 후보 {pick}번 · 호출 {' · '.join(f'{k} {m}' for k, m in log['calls'])} · 리포트 {mat['since']} ~ {mat['until']}", "",
+             body.strip(), "", "### 발행 전 확인", "",
+             f"1. 첫 검사에서 걸린 것 {len(first['bad'])}개 · 빠진 회사 {len(first['missing'])}곳 → 고쳐 쓰기 뒤 남은 것: {note(last['bad'] + last['missing'])}",
+             *[f"   - {b['id']}: {b['why']}" for b in last["bad"]], *[f"   - {m['sec']}: {m['company']} 빠짐" for m in last["missing"]],
+             f"2. 고정 문장 표시 — 빠져서 구획 끝에 붙임: {' · '.join(last['tok']['없음']) or '없음'} · 두 번 씀: {' · '.join(last['tok']['겹침']) or '없음'}",
+             "3. 사실에 없는 숫자: " + ("없음" if not stray else " · ".join(n for n, _ in stray)),
+             f"4. 원문 겹침 검사 대상 리포트 {len(keys)}건: " + " · ".join(keys),
+             f"5. 프롬프트 {log['prompt_chars']:,}자 · 사용량 {llm_chain.usage_line()}",
+             f"6. 결론 캐릭터 = {char} — 말하기 컷이 그림 자산에 있는지 손질 때 확인"]
+    return "\n".join(lines) + "\n", len(last["bad"]) + len(last["missing"])
+
+
+def next_char():
+    """편마다 상승이 · 하락이 번갈아(칼럼 규칙 3절) — 마지막에 낸 편의 그림이 down 이면 상승이."""
+    try:
+        pub = json.load(open(os.path.join(HERE, "..", "future-diary", "published.json"), encoding="utf-8"))
+        last = max(pub.values(), key=lambda v: v.get("published", ""))
+        return "상승이" if "down" in str(last.get("img", "")) else "하락이"
+    except (FileNotFoundError, ValueError):
+        return "상승이"
+
+
+def load_state(sd):
+    p = os.path.join(sd, "state.json")
+    return json.load(open(p, encoding="utf-8")) if os.path.exists(p) else {"pending": None, "last_candidates": None, "days": {}, "runs": []}
+
+
+def save_state(sd, st):
+    os.makedirs(sd, exist_ok=True)
+    json.dump(st, open(os.path.join(sd, "state.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+
+
+def premium_used():
+    import llm_chain
+    return sum(llm_chain.USAGE[s]["req"] for s in PREMIUM)
+
+
+def classify(msg):
+    """사슬 전부 실패 글 → (하루 한도에 걸린 모델들, 과부하인가). 503 = 과부하, 429 PerDay = 하루 한도(llm_chain 이 `하루 한도` 로 적음)."""
+    day = [s for s in PREMIUM if re.search(rf"{s}: [^/]*하루 한도", msg)]
+    return day, ("503" in msg or "과부하" in msg)
+
+
+def cmd_candidates(a):
+    """화 · 금 아침 — 지난 14일 리포트로 재료 묶기 → 후보(lite 1회). 결과는 상태 저장소 broker-column/{날짜}/."""
+    import column_material as CM
+    from llm_chain import LLMPool
+    now = dt.datetime.now(KST)
+    until, since = now.date().isoformat(), (now.date() - dt.timedelta(days=a.days)).isoformat()
+    mat = CM.build(CM.load_jsonl(a.reports), CM.load_jsonl(a.claims), json.load(open(a.flows, encoding="utf-8")), since, until)
+    pool = LLMPool("broker", label="broker-column")
+    pool.chain = [s for s in pool.chain if s in CHAIN] or CHAIN
+    res = run_candidates(mat, pool)
+    folder = os.path.join(a.state, until)
+    os.makedirs(folder, exist_ok=True)
+    json.dump(mat, open(os.path.join(folder, "material.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+    json.dump(res, open(os.path.join(folder, "candidates.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+    st = load_state(a.state)
+    st["last_candidates"] = until
+    save_state(a.state, st)
+    print(f"[column] 후보 {len(res['candidates'])}개 · 리포트 {mat['n_reports']}건 · 모델 {res['model']}")
+
+
+def cmd_pick(a):
+    """사용자가 고른 번호를 `대기` 로 적는다(AI 0). 초안은 다음 시도 칸(09 · 10 · 12 · 14시)이 쓴다."""
+    st = load_state(a.state)
+    date = a.date or st.get("last_candidates")
+    cj = os.path.join(a.state, date or "", "candidates.json")
+    if not date or not os.path.exists(cj):
+        sys.exit(f"[column] 후보 파일 없음 ({date})")
+    n = len(json.load(open(cj, encoding="utf-8"))["candidates"])
+    if not 1 <= a.pick <= n:
+        sys.exit(f"[column] 후보는 1 ~ {n}번")
+    st["pending"] = {"date": date, "pick": a.pick, "at": dt.datetime.now(KST).isoformat(timespec="minutes")}
+    save_state(a.state, st)
+    print(f"[column] {date} 후보 {a.pick}번 대기 — 다음 시도 칸에서 초안")
+
+
+def cmd_slot(a):
+    """시도 칸(09 · 10 · 12 · 14시) — 대기가 있으면 초안. 503 = 다음 칸에서 다시, 하루 한도 = 그 모델은 오늘 쉼, 하루 상한 CAP_DAY."""
+    from llm_chain import LLMPool
+    st = load_state(a.state)
+    p = st.get("pending")
+    if not p:
+        print("[column] 대기 없음")
+        return
+    now = dt.datetime.now(KST)
+    day = st["days"].setdefault(now.date().isoformat(), {"premium_req": 0, "day_out": [], "tries": []})
+    left = CAP_DAY - day["premium_req"]
+    avail = [s for s in PREMIUM if s not in day["day_out"]]
+    if left <= 0 or not avail:
+        why = "하루 상한" if left <= 0 else "두 모델 모두 하루 한도"
+        day["tries"].append({"at": f"{now:%H:%M}", "result": f"건너뜀 — {why}, 내일 09시"})
+        save_state(a.state, st)
+        print(f"[column] 건너뜀 — {why}")
+        return
+    folder = os.path.join(a.state, p["date"])
+    mat = json.load(open(os.path.join(folder, "material.json"), encoding="utf-8"))
+    cand = json.load(open(os.path.join(folder, "candidates.json"), encoding="utf-8"))["candidates"][p["pick"] - 1]
+    char = a.char or next_char()
+    pool = LLMPool("column", label="broker-column")
+    pool.chain = [s for s in pool.chain if s in avail]
+    check_pool = LLMPool("column-check", label="broker-column-check")
+    try:
+        d, plan, facts, charts, log, first, last = draft(mat, cand, pool, check_pool, char, budget=lambda: left - premium_used())
+    except RuntimeError as e:
+        dayout, busy = classify(str(e))
+        day["day_out"] = sorted(set(day["day_out"]) | set(dayout))
+        day["premium_req"] += premium_used()
+        res = " · ".join(x for x in [f"하루 한도({', '.join(dayout)} — 오늘 쉼)" if dayout else "", "과부하(503) — 다음 칸에서 다시" if busy else ""] if x) \
+            or f"실패 — {str(e)[:100]}"
+        day["tries"].append({"at": f"{now:%H:%M}", "result": res})
+        save_state(a.state, st)
+        print(f"[column] {res} · 오늘 고급 요청 {day['premium_req']}/{CAP_DAY}")
+        return
+    day["premium_req"] += premium_used()
+    md_text, left_issues = render_md(d, plan, facts, charts, log, first, last, mat, cand, p["pick"], char)
+    open(os.path.join(folder, "draft.md"), "w", encoding="utf-8").write(md_text)
+    json.dump({"facts": facts, "charts": charts, "plan": plan, "ai": d, "first_check": first, "last_check": last, "calls": log["calls"]},
+              open(os.path.join(folder, "draft-facts.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+    day["tries"].append({"at": f"{now:%H:%M}", "result": "초안 씀"})
+    st["runs"].append({"date": p["date"], "pick": p["pick"], "title": cand["title"], "done": now.isoformat(timespec="minutes"),
+                       "calls": log["calls"], "left_issues": left_issues})
+    st["pending"] = None
+    save_state(a.state, st)
+    print(f"[column] 초안 씀 · 남은 검사 걸림 {left_issues}개 · 오늘 고급 요청 {day['premium_req']}/{CAP_DAY}")
+
+
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("cmd", choices=["candidates", "draft"])
-    ap.add_argument("--material", required=True)
+    ap.add_argument("cmd", choices=["candidates", "pick", "slot", "draft"])
+    ap.add_argument("--state", help="상태 저장소 columns-state 의 broker-column 폴더(candidates · pick · slot)")
+    ap.add_argument("--reports", nargs="*")
+    ap.add_argument("--claims", nargs="*")
+    ap.add_argument("--flows")
+    ap.add_argument("--days", type=int, default=14)
+    ap.add_argument("--date")
+    ap.add_argument("--material")
     ap.add_argument("--candidates")
     ap.add_argument("--pick", type=int, default=1)
-    ap.add_argument("--char", default="하락이", choices=["상승이", "하락이"])
-    ap.add_argument("--out", required=True)
+    ap.add_argument("--char", choices=["상승이", "하락이"])
+    ap.add_argument("--out")
     ap.add_argument("--reuse", action="store_true", help="AI 를 다시 부르지 않고 지난 -facts.json 의 AI 답으로 다시 조립(파이썬 고침 확인용)")
     a = ap.parse_args()
     _load_env(os.path.join(HERE, "..", "..", ".env"))
+    sys.path.insert(0, HERE)
+    if a.cmd == "candidates" and a.state:
+        return cmd_candidates(a)
+    if a.cmd == "pick":
+        return cmd_pick(a)
+    if a.cmd == "slot":
+        return cmd_slot(a)
     from llm_chain import LLMPool  # noqa: E402
-    import llm_chain
     mat = json.load(open(a.material, encoding="utf-8"))
-    if a.cmd == "candidates":
+    if a.cmd == "candidates":   # 로컬 시험 — material.json 을 주고 후보만
         pool = LLMPool("broker", label="broker-column")
         pool.chain = [s for s in pool.chain if s in CHAIN] or CHAIN
         res = run_candidates(mat, pool)
@@ -666,6 +827,7 @@ def main():
         print(f"[column] 후보 {len(res['candidates'])}개 · 모델 {res['model']}")
         return
     cand = json.load(open(a.candidates, encoding="utf-8"))["candidates"][a.pick - 1]
+    char = a.char or next_char()
     if a.reuse:
         old = json.load(open(a.out.rsplit(".", 1)[0] + "-facts.json", encoding="utf-8"))
         facts = facts_of(mat, cand["groups"], cand.get("sectors"))
@@ -677,25 +839,12 @@ def main():
     else:
         pool = LLMPool("column", label="broker-column")
         check_pool = LLMPool("column-check", label="broker-column-check")
-        d, plan, facts, charts, log, first, last = draft(mat, cand, pool, check_pool, a.char)
-    body = assemble(d, plan, facts, mat, a.char)
-    stray = stray_numbers(body, facts)
-    keys = sorted({w_key for s in plan["sections"] for w_key in [r["key"] for g in mat["groups"] for r in g["reports"]
-                                                                 if r.get("stock_name") in s["회사"] or g["group"] == s["업종"]]})
-    note = lambda xs: "없음" if not xs else ""   # noqa: E731
-    lines = [f"# Newfact 칼럼 — {d.get('title') or cand['title']}", "",
-             f"> 초안 자동 시험 {dt.date.today()} · 후보 {a.pick}번 · 호출 {' · '.join(f'{k} {m}' for k, m in log['calls'])} · 리포트 {mat['since']} ~ {mat['until']}", "",
-             body.strip(), "", "### 발행 전 확인", "",
-             f"1. 첫 검사에서 걸린 것 {len(first['bad'])}개 · 빠진 회사 {len(first['missing'])}곳 → 고쳐 쓰기 뒤 남은 것: {note(last['bad'] + last['missing'])}",
-             *[f"   - {b['id']}: {b['why']}" for b in last["bad"]], *[f"   - {m['sec']}: {m['company']} 빠짐" for m in last["missing"]],
-             f"2. 고정 문장 표시 — 빠져서 구획 끝에 붙임: {' · '.join(last['tok']['없음']) or '없음'} · 두 번 씀: {' · '.join(last['tok']['겹침']) or '없음'}",
-             "3. 사실에 없는 숫자: " + ("없음" if not stray else " · ".join(n for n, _ in stray)),
-             f"4. 원문 겹침 검사 대상 리포트 {len(keys)}건: " + " · ".join(keys),
-             f"5. 프롬프트 {log['prompt_chars']:,}자 · 사용량 {llm_chain.usage_line()}"]
-    open(a.out, "w", encoding="utf-8").write("\n".join(lines) + "\n")
+        d, plan, facts, charts, log, first, last = draft(mat, cand, pool, check_pool, char)
+    md_text, n = render_md(d, plan, facts, charts, log, first, last, mat, cand, a.pick, char)
+    open(a.out, "w", encoding="utf-8").write(md_text)
     json.dump({"facts": facts, "charts": charts, "plan": plan, "ai": d, "first_check": first}, open(a.out.rsplit(".", 1)[0] + "-facts.json", "w", encoding="utf-8"),
               ensure_ascii=False, indent=1)
-    print(f"[column] 초안 {len(body)}자 · 첫 검사 {len(first['bad'])}개 · 남은 것 {len(last['bad']) + len(last['missing'])}개 · 호출 {log['calls']}")
+    print(f"[column] 초안 · 첫 검사 {len(first['bad'])}개 · 남은 것 {n}개 · 호출 {log['calls']}")
 
 
 NUM = re.compile(r"\d[\d,]*")

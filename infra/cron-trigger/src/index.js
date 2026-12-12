@@ -32,6 +32,7 @@ const WEEKDAY = (ny) => !["Sat", "Sun"].includes(ny.weekday); // 뉴욕 월~금 
 const KST_TUE_SAT = (k) => !["Sun", "Mon"].includes(k.weekday); // 한국 화~토 아침 = 미국 월~금 장 마감 뒤
 const KST_SAT = (k) => k.weekday === "Sat";
 const KST_SUN = (k) => k.weekday === "Sun";
+const KST_TUE_FRI = (k) => ["Tue", "Fri"].includes(k.weekday);
 
 function kstTime(d) {
   const p = Object.fromEntries(
@@ -82,8 +83,18 @@ const KST_JOBS = {
   // 토 09:00 한국 돌아보기(pm 자리) · 일 07:00 미국 돌아보기(am) · 한국 미리 보기(pm, 같은 concurrency 라 앞 실행 뒤 이어서).
   // 월 07:00 미국 미리 보기는 publishAt 이 없어 평소 08:40 아침 실행이 낸다. 블로그 스위치(COMMENTARY_WEEKLY_PUBLISH)가 꺼져 있으면 아무것도 안 낸다.
   // 놓치면 같은 날 08:40(am) · 19:00(pm) 실행이 예비. :00 에 다른 gh-pages 푸시 없음(토 09:00 = 시세 위젯 정시와 겹치지 않음 — 주말 장 없음)
-  "09:00": [{ workflow: "commentary.yml", inputs: { scheduled: "true", slot: "pm" }, when: KST_SAT }],
+  "09:00": [
+    { workflow: "commentary.yml", inputs: { scheduled: "true", slot: "pm" }, when: KST_SAT },
+    // 증권사 리포트 칼럼 초안 시도 칸 — 대기(사람이 고른 후보)가 있을 때만 고급 모델을 부른다. 09시 = Gemini 503 이 가장 적은 시각(방송 수집기 집계),
+    // 503 이면 10 · 12 · 14시 칸이 다시. 대기가 없으면 AI 0 으로 끝남. 매일. :00 에 gh-pages 쓰지 않음(상태 저장소만)
+    { workflow: "broker-column.yml", inputs: { mode: "slot", scheduled: "true" } },
+  ],
+  "10:00": [{ workflow: "broker-column.yml", inputs: { mode: "slot", scheduled: "true" } }],
+  "12:00": [{ workflow: "broker-column.yml", inputs: { mode: "slot", scheduled: "true" } }],
+  "14:00": [{ workflow: "broker-column.yml", inputs: { mode: "slot", scheduled: "true" } }],
   "07:00": [
+    // 증권사 리포트 칼럼 후보(3.1 lite 1회) — 화 · 금(월 · 목 19:30 리포트 받기 뒤). 사람이 번호를 고르면 다음 시도 칸에서 초안
+    { workflow: "broker-column.yml", inputs: { mode: "candidates", scheduled: "true" }, when: KST_TUE_FRI },
     { workflow: "commentary.yml", inputs: { scheduled: "true", slot: "am" }, when: KST_SUN },
     { workflow: "commentary.yml", inputs: { scheduled: "true", slot: "pm" }, when: KST_SUN },
   ],

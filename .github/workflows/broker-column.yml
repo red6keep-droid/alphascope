@@ -1,0 +1,102 @@
+# 증권사 리포트 칼럼 — 후보 · 고르기 · 초안 (반자동: 초안까지 자동, 발행은 사람이 손질 뒤)
+#
+# 세 가지 실행(mode):
+#   candidates — 화 · 금 07:00 KST(Worker) · 지난 14일 리포트로 재료 묶기 → 후보 2 ~ 3개(Gemini 3.1 lite 1회)
+#   pick       — 사람이 Run workflow 에 후보 번호를 넣음 → `대기` 로 적기만(AI 0)
+#   slot       — 매일 09 · 10 · 12 · 14시 KST(Worker) · 대기가 있으면 초안(고급 모델 3.8 Flash → 4 Hydrogen, 재시도 없음).
+#                503(과부하)이면 다음 칸에서 다시 · 하루 한도에 걸린 모델은 그날 쉼 · 고급 요청 하루 6회 상한. 09시 = Gemini 503 이 가장 적은 시각
+# 쓰기: 비공개 상태 저장소 alphascope-state 의 columns-state 브랜치 broker-column/ 만 — state.json · {날짜}/material · candidates · draft.
+#       초안 · 후보 · 리포트 논리는 공개 저장소 · gh-pages · artifact · 로그에 올리지 않는다(로그 = 개수 · 모델 · 결과만).
+# 읽기: 같은 저장소 broker-reports(reports · claims) · kr-state(flows.json). Blogger 0 · gh-pages 0.
+name: 증권사 리포트 칼럼
+
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: 'candidates = 후보 뽑기 · pick = 후보 번호 고르기 · slot = 대기 중인 초안 쓰기'
+        type: choice
+        options: [pick, candidates, slot]
+        default: pick
+      pick:
+        description: '고른 후보 번호 (mode = pick)'
+        default: '1'
+      scheduled:
+        description: 'Worker 예약 실행 표시'
+        default: 'false'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: broker-column
+  cancel-in-progress: false
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      STATE: /tmp/columns-state
+      SRC: /tmp/state-src
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+
+      - name: Install
+        if: inputs.mode != 'pick'
+        run: pip install requests yfinance pandas
+
+      - name: State (alphascope-state columns-state · broker-reports · kr-state)
+        env:
+          STATE_DEPLOY_KEY: ${{ secrets.STATE_DEPLOY_KEY }}
+        run: |
+          [ -z "$STATE_DEPLOY_KEY" ] && { echo "::error::STATE_DEPLOY_KEY 없음"; exit 1; }
+          mkdir -p ~/.ssh && printf '%s\n' "$STATE_DEPLOY_KEY" > ~/.ssh/state_key && chmod 600 ~/.ssh/state_key
+          ssh-keyscan -t ed25519 github.com >> ~/.ssh/known_hosts 2>/dev/null
+          export GIT_SSH_COMMAND="ssh -i ~/.ssh/state_key -o IdentitiesOnly=yes"
+          REPO=git@github.com:red6keep-droid/alphascope-state.git
+          git clone -q --depth 1 --filter=blob:none --no-checkout -b columns-state "$REPO" "$STATE"
+          (cd "$STATE" && git sparse-checkout set --no-cone /broker-column/ && git checkout -q columns-state)
+          if [ "${{ inputs.mode }}" = candidates ]; then
+            git clone -q --depth 1 --filter=blob:none --no-checkout -b broker-reports "$REPO" "$SRC/br"
+            (cd "$SRC/br" && git sparse-checkout set --no-cone /reports/ /claims/ && git checkout -q broker-reports)
+            git clone -q --depth 1 --filter=blob:none --no-checkout -b kr-state "$REPO" "$SRC/kr"
+            (cd "$SRC/kr" && git sparse-checkout set --no-cone /experiments/kr-stocks/data/flows.json && git checkout -q kr-state)
+          fi
+
+      - name: Run
+        env:
+          PYTHONIOENCODING: utf-8
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          COLUMN_AVOID: /tmp/columns-state/broker-column/문장-고침-기록.md   # 비공개 문서의 쓰지 않는 표현 표 사본
+        run: |
+          D=experiments/broker-reports/column_draft.py
+          case "${{ inputs.mode }}" in
+            candidates) python $D candidates --state "$STATE/broker-column" --reports $SRC/br/reports/*.jsonl --claims $SRC/br/claims/*.jsonl \
+                          --flows $SRC/kr/experiments/kr-stocks/data/flows.json ;;
+            pick)       python $D pick --state "$STATE/broker-column" --pick "${{ inputs.pick }}" ;;
+            slot)       python $D slot --state "$STATE/broker-column" ;;
+          esac
+
+      - name: Save (alphascope-state columns-state)
+        run: |
+          cd "$STATE"
+          git config user.name "github-actions[bot]" && git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git config core.sshCommand "ssh -i ~/.ssh/state_key -o IdentitiesOnly=yes"
+          git add --sparse -A broker-column
+          if git diff --cached --quiet; then echo "바뀐 것 없음"; else
+            git commit -q -m "broker column ${{ inputs.mode }} $(date -u +%FT%H:%MZ) [skip ci]"
+            for i in 1 2 3; do
+              git pull -q --rebase origin columns-state && git push -q origin HEAD:columns-state && break
+              [ "$i" = 3 ] && exit 1
+              echo "올리기 실패 — ${i}번째, 30초 뒤 다시"; sleep 30
+            done
+          fi
+
+      - name: Clean key
+        if: always()
+        run: rm -f ~/.ssh/state_key
