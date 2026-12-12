@@ -116,7 +116,7 @@ def _env(name):
 
 # ---------------------------------------------------------------- 시세
 def daily(syms, d0, d1):
-    px = yf.download(sorted(syms), start=(d0 - pd.Timedelta(days=130)).strftime("%Y-%m-%d"),
+    px = yf.download(sorted(syms), start=(d0 - pd.Timedelta(days=160)).strftime("%Y-%m-%d"),
                      end=(d1 + pd.Timedelta(days=20)).strftime("%Y-%m-%d"), interval="1d",
                      auto_adjust=False, progress=False, threads=True)
     adj, raw = px["Adj Close"], px["Close"]
@@ -599,6 +599,31 @@ def judge(cands, part, d, prev, rbig, layer_kind, first=False, big=None, layer_s
             "side": [slim(c) for c in side][:8], "dropped": dropped[:12], "n_cand": len(tested)}
 
 
+def spot(c, i):
+    """그날 앞(전날까지 종가)의 자리 — 60일선 · 60거래일 최고 · 최저 종가로. 위에서부터 먼저 맞는 것.
+    옆걸음 = 앞 20거래일 동안 60일선이 처음 값의 ±2% 안 · 고점 근처 = 60일선 위 · 최고 종가 3% 안 ·
+    눌림 = 60일선 위 · 3% 넘게 아래 · 첫 하락 = 60일선 아래 10거래일 이하 ·
+    이어진 하락 = 60일선 아래 15거래일 넘음 · 최저 종가 5% 안 · 나머지. 자료가 모자라면 None."""
+    c = c.iloc[:i].dropna()
+    if len(c) < 81:
+        return None
+    ma = c.rolling(60).mean()
+    w = ma.iloc[-21:]
+    if w.max() <= w.iloc[0] * 1.02 and w.min() >= w.iloc[0] * 0.98:
+        return "옆걸음"
+    last, m = c.iloc[-1], ma.iloc[-1]
+    if last > m:
+        return "고점 근처" if last >= c.iloc[-60:].max() * 0.97 else "눌림"
+    run = 0
+    while run < len(c) and c.iloc[-1 - run] <= ma.iloc[-1 - run]:
+        run += 1
+    if run <= 10:
+        return "첫 하락"
+    if run > 15 and last <= c.iloc[-60:].min() * 1.05:
+        return "이어진 하락"
+    return "나머지"
+
+
 def slope(a, b, i):
     x, y = b.iloc[max(0, i - 60):i], a.iloc[max(0, i - 60):i]
     m = x.notna() & y.notna()
@@ -685,6 +710,8 @@ def main():
                    "sym": L["sym"], "ysym": s, "name": L["name"], "group": L["group"],
                    "dir": int(np.sign(v)), "move": round(float(own.iloc[i]), 2), "resid": round(float(v), 2),
                    "k": round(float(k), 2), "k_own": round(float(k0), 2), "unit": L["unit"]}
+            if L["unit"] == "%" and s in adj:
+                row["spot"] = spot(adj[s], i)
             if L["kind"] in ("종목", "업종", "세부") and (np.sign(v) != np.sign(own.iloc[i]) or k0 <= 1):
                 row["verdict"] = "거울"  # 덜 움직여 걸린 줄 · 자기 등락이 평소 안
             # 0 기계적
