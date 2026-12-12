@@ -255,6 +255,13 @@ html.pop-lock, html.pop-lock body { overflow: hidden !important; }   /* 팝업�
 /* 기사 번역 안내 — 기사 제목은 원문, 옆 '번역 방법' 14px 회색 밑줄 글자 버튼. 누르면 브라우저 번역법 팝업(툴팁 팝업과 같은 상자). 구글 번역 주소로 여는 방식은 한국에서 막혀 있어 쓰지 않는다 */
 /* 뉴스 팝업 — 툴팁 팝업 상자 그대로, 글만 16px · 행간 26. 분야 칩은 눌린 것만 검정 */
 .news-pop-body { font-size: 16px; line-height: 26px; }
+.news-pop .rt-pop-box { position: relative; }
+.news-pop .pop-shade { position: absolute; left: 0; right: 0; height: 14px; pointer-events: none; background: radial-gradient(farthest-side at 50% 100%, rgba(15,23,42,.18), rgba(15,23,42,0)); }
+.news-pop .pop-shade[hidden], .news-pop .pop-more[hidden] { display: none; }
+.news-pop .pop-more { flex: none; display: flex; align-items: center; justify-content: center; gap: 2px; padding: 16px 0 22px; font-size: 13px; line-height: 18px; color: #848B97; }   /* 팝업 아래 안내 = 그래프 `넘겨 보기` 와 같은 13 · 그보다 조금 진한 회색, 영역 높이 56 */
+.news-pop .pop-more svg { width: 16px; height: 16px; display: block; position: relative; top: 1px; }   /* 아래 화살표 16 — 글자와 세로 가운데에서 1 아래 */
+.news-pop.is-scrolled .rt-pop-head::after { display: block !important; }   /* 팝업 안을 내리면 제목 아래 선 — 맨 위에서 선을 뺀 화면(Newfact 브리핑)도 */
+body:has([data-krfacts]) .news-pop .rt-pop-head::after { right: 30px; }   /* Newfact 브리핑 = 선 폭 = 내용 폭(왼쪽 30 · 오른쪽 30) */
 .post-body [data-news-chips] { scrollbar-width: none; }
 .post-body [data-news-chips]::-webkit-scrollbar { display: none; }
 .post-body [data-chip][aria-pressed="true"] { color: #111 !important; font-weight: 700 !important; box-shadow: inset 0 0 0 1px #111; }   /* !important — 버튼 인라인 font:inherit 이 굵기를 덮지 않게 */   /* 분야 탭 선택 = 홈 테마 종목 묶음 탭과 같게: 굵은 검정 + 1px 검정 외곽선 */

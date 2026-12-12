@@ -4443,9 +4443,10 @@ function newsStrip(box, track, dotBox) {
     var p = document.createElement('div'); p.className = 'rt-pop news-pop'; p.hidden = true; p.style.zIndex = String(1000 + depth);
     p.innerHTML = '<div class="rt-pop-box" role="dialog" aria-modal="true">' +
       '<div class="rt-pop-head"><div class="rt-pop-title"></div><button type="button" class="rt-pop-close" aria-label="닫기">×</button></div>' +
-      '<div class="rt-pop-body news-pop-body"></div></div>';
+      '<div class="rt-pop-body news-pop-body"></div><div class="pop-shade" hidden></div><div class="pop-more" hidden>스크롤해서 더보기<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 6.5l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></div></div>';
     document.body.appendChild(p);
     p.querySelector('.rt-pop-close').addEventListener('click', closeTop);
+    p.querySelector('.rt-pop-body').addEventListener('scroll', function () { sbar(p); }, { passive: true });
     p.addEventListener('click', function (e) {
       if (e.target === p) { closeTop(); return; }
       var a = e.target.closest('[data-news-pop]');
@@ -4455,16 +4456,28 @@ function newsStrip(box, track, dotBox) {
     });
     return p;
   }
-  document.addEventListener('keydown', function (e) { if (stack.length && e.key === 'Escape') closeTop(); });
+  /* 안에서 스크롤되는 팝업 = 아래쪽 그림자 + `스크롤해서 더보기 ⌄`(그래프 `넘겨 보기` 와 같은 13 · 흐린 회색) — 더 볼 것이 남았을 때만, 끝까지 내리면 숨김(안내 자리는 그대로) · 내리면 .is-scrolled(제목 아래 선) */
+  function sbar(p) {
+    var body = p.querySelector('.rt-pop-body'), shade = p.querySelector('.pop-shade'), more = p.querySelector('.pop-more');
+    p.classList.toggle('is-scrolled', body.scrollTop > 0);
+    if (body.scrollHeight - body.clientHeight < 2 && more.hidden) { shade.hidden = true; return; }
+    more.hidden = false;
+    var left = body.scrollHeight - body.clientHeight - body.scrollTop > 1;
+    more.style.visibility = left ? 'visible' : 'hidden';
+    shade.hidden = !left; shade.style.top = (body.offsetTop + body.clientHeight - 14) + 'px';
+  }
+  window.addEventListener('resize', function () { stack.forEach(function (t) { sbar(t.p); }); });
+        document.addEventListener('keydown', function (e) { if (stack.length && e.key === 'Escape') closeTop(); });
   function open(id, from) {
     var src = document.querySelector('[data-news-pop-body="' + id + '"]');
     if (!src) return;
     var depth = stack.length, pop = pool[depth] || (pool[depth] = make(depth));
     pop.querySelector('.rt-pop-title').textContent = src.getAttribute('data-news-pop-title') || '';
     pop.querySelector('.rt-pop-box').setAttribute('aria-label', src.getAttribute('data-news-pop-title') || '');
-    var body = pop.querySelector('.rt-pop-body'); body.innerHTML = src.innerHTML; body.scrollTop = 0;
+    var body = pop.querySelector('.rt-pop-body'); body.innerHTML = src.innerHTML; body.scrollTop = 0; pop.querySelector('.pop-more').hidden = true;
     [].slice.call(body.querySelectorAll('[data-news-pop]')).forEach(function (a) { a.setAttribute('aria-haspopup', 'dialog'); });
     pop.hidden = false;
+    sbar(pop); requestAnimationFrame(function () { sbar(pop); });   /* 그림 · 글꼴이 늦게 들어와 높이가 바뀌어도 한 번 더 */
     stack.push({ p: pop, from: from });
     pop.querySelector('.rt-pop-close').focus();
   }
