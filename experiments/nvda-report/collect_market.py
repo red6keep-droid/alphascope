@@ -434,6 +434,8 @@ STATE_FIELDS_LATER = ["news_count"]
 
 def collect_state(conn, day, next_earnings_day=None, skip_options=False):
     """옵션·추정치·애널리스트·보유를 모아 daily_state[day]에 쓴다. 가격·기술 칸은 judge가 일봉에서 채운다."""
+    import yahoo_asia   # 야후 미국 서버의 증권사 의견 변경 표는 11월 중순에 멈춤 — 아시아 서버로
+    yahoo_asia.use_for_yfinance()
     t = yf.Ticker(config.SYMBOL)
     close = close_on(conn, config.SYMBOL, day)
     merged = {}

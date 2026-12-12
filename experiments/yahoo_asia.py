@@ -12,8 +12,7 @@ DNS 로 정하므로 IP(VPN)를 바꿔도 미국에서는 미국 서버로 간�
 """
 import subprocess
 
-HOSTS = ("query1.finance.yahoo.com", "query2.finance.yahoo.com", "fc.yahoo.com",
-         "finance.yahoo.com", "guce.yahoo.com", "consent.yahoo.com")
+HOSTS = ("query1.finance.yahoo.com", "query2.finance.yahoo.com")   # 자료 주소만 — 웹페이지(finance.yahoo.com) · 쿠키는 다른 서버라 묶지 않는다
 _EDGE = "edge.gycpi.b.yahoodns.net"          # query1 · query2 가 가리키는 이름
 _KR_HOST = "kns.kornet.net"                  # 한국 통신사(KT) DNS — 이 주소의 /24 를 "한국에서 묻는다" 표시로 쓴다
 
@@ -47,3 +46,16 @@ def session(**kw):
     if not ips:
         raise RuntimeError("야후 아시아 서버 주소를 구하지 못함")
     return cr.Session(impersonate="chrome", curl_options={CurlOpt.RESOLVE: [f"{h}:443:{ips[0]}" for h in HOSTS]}, **kw)
+
+
+def use_for_yfinance():
+    """yfinance 가 이 프로세스에서 쓰는 세션을 아시아 서버 세션으로 바꾼다 — 첫 야후 요청 전에 한 번 부른다.
+    주소를 못 구하면 경고만 하고 그대로 둔다(화면 발행은 막지 않음 — 등급 변경이 옛 표일 수 있다는 것만 로그에)."""
+    try:
+        s = session()
+    except Exception as e:  # noqa: BLE001
+        print(f"::warning::야후 아시아 서버 주소를 못 구함 — 기본 서버로 받음(등급 변경이 옛 표일 수 있음): {e}")
+        return False
+    from yfinance.data import YfData
+    YfData(session=s)
+    return True

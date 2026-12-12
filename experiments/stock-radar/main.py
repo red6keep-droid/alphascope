@@ -72,6 +72,9 @@ OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "output")
 if __name__ == "__main__":
     sys.stdout.reconfigure(encoding="utf-8", errors="replace")
     cached = "--cached" in sys.argv
+    if not cached:   # 야후 미국 서버의 증권사 의견 변경 표는 11월 중순에 멈춤 — 아시아 서버로(experiments/yahoo_asia.py)
+        import yahoo_asia
+        yahoo_asia.use_for_yfinance()
     snap = collect.load() if cached else collect.run()
     extra = (collect_extra.load() if cached else collect_extra.run(snap)) or {}
     if not cached:   # 빈 값 막기 — 야후가 오류 없이 빈 값을 줄 때. 실패해도 페이지는 만든다
