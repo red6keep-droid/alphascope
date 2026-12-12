@@ -74,6 +74,11 @@ def kr_symbol(code):
     return f"{code}.KQ" if _CLS.get(code) == "K" else f"{code}.KS"
 
 
+NAME_ALIAS = {   # 블로그 목록 이름 → 기사 · 수집기가 흔히 쓰는 다른 이름(코드는 맞는데 이름이 달라 빠지던 것 — 12-12 한국투자금융지주 인수 기사에 신한지주만 붙음)
+    "한국금융지주": ("한국투자금융지주",),
+}
+
+
 def match_stocks(post, lists):
     """수집기 stocks → [(ticker, name, "kr" | "us")]. 한국 = 코드 · 이름이 블로그 한국 목록과 모두 맞을 때(요청 8절 Q9).
     미국 = 수집기가 코드를 비워 보내므로(6자리만 받음) 이름이 블로그 미국 목록의 한글 이름과 똑같을 때만. 목록에 없는 종목은 싣지 않는다."""
@@ -82,7 +87,7 @@ def match_stocks(post, lists):
     for st in post.get("stocks") or []:
         code, name = str(st.get("code") or ""), (st.get("name") or "").strip()
         row = lists.get(code)
-        if re.fullmatch(r"\d{6}", code) and row and row.get("n") == name:
+        if re.fullmatch(r"\d{6}", code) and row and (row.get("n") == name or name in NAME_ALIAS.get(row.get("n"), ())):
             hit = (code, name, "kr")
         elif name in by_name:
             hit = (by_name[name], name, "us")
@@ -136,7 +141,7 @@ def related_stocks(post, lists, themes=None):
         add(t, "기사")
     for t, r in sorted(lists.items(), key=lambda kv: -(kv[1].get("c") or 0)):
         n = r.get("n") or ""
-        if len(n) >= 3 and n not in NAME_STOP and n in text:
+        if any(len(x) >= 3 and x not in NAME_STOP and x in text for x in (n,) + NAME_ALIAS.get(n, ())):
             add(t, "기사")
     for mk, pats in THEME_PAT.items():
         for name, members in (themes or {}).get(mk, []):
@@ -195,7 +200,7 @@ def same_day(post, lists, closes_of, closed_through, now_kst=None, themes=None):
         out["sectors"] = sector_moves(out["stocks"], lists, closes_of, {"kr": out.get("basis"), "us": out.get("us_basis")})
     out["trail"] = price_trail(post, out, lists, closes_of)
     out["material"] = None
-    main = next((x for x in out["stocks"] if x.get("why") == "기사" and x.get("mk") == "kr"), None)
+    main = lead_stock(post, out)
     if main:
         try:   # 공시를 못 받아도 기사는 나간다(재료 문단 · Timeline 없이)
             out["material"] = NM.material(main["ticker"], thread_day(post), out.get("basis") or post["date"], post.get("_thread_ev"))
@@ -249,10 +254,18 @@ def thread_day(post):
     return min(ev, post["_thread_ev"]) if post.get("_thread_ev") else ev
 
 
+def lead_stock(post, market):
+    """주가 문단 · 재료 문단의 주인공 = 기사 종목(한국) 가운데 제목에 이름이 나온 첫 종목, 없으면 첫 종목.
+    수집기가 거래 상대(파는 쪽 은행 · 지주)를 먼저 적으면 그 종목이 주인공이 되던 것(12-12 인수 기사 → 신한지주)."""
+    kr = [x for x in market.get("stocks") or [] if x.get("why") == "기사" and x.get("mk") == "kr"]
+    title = post.get("title") or ""
+    return next((x for x in kr if any(n in title for n in (x["name"],) + NAME_ALIAS.get(x["name"], ()))), kr[0] if kr else None)
+
+
 def price_trail(post, market, lists, closes_of):
     """→ {"ev", "d0", "days", "main": (이름, [값]), "peers": [(이름, [값])], "base": ("코스피", [값])} 또는 None. 값 = 종가 그대로(그리는 쪽이 % 로)."""
     basis = market.get("basis")
-    main = next((x for x in market.get("stocks") or [] if x.get("why") == "기사" and x.get("mk") == "kr"), None)
+    main = lead_stock(post, market)
     if not basis or not main:
         return None
     ev = min(thread_day(post), basis)
@@ -550,7 +563,7 @@ def trail_texts(t):
         head = f"{period} {dk.josa(name, '은')} {w}했고 {tail}"
     elif len(pw) == 1:
         a = _word(pw[0][1])
-        head = f"{period} {dk.josa(name, '은')} {w}했고 같은 업종 {dk.josa(pw[0][0], '도' if a == w else '은') if a else dk.josa(pw[0][0], '은')} {a + '했습니다.' if a else '그대로였습니다.'}"
+        head = f"{period} {dk.josa(name, '은')} {w}했고 같은 업종 {pw[0][0] + '도' if a and a == w else dk.josa(pw[0][0], '은')} {a + '했습니다.' if a else '그대로였습니다.'}"
     elif bw is not None:
         a = _word(bw)
         head = f"{period} {dk.josa(name, '은')} {w}했고 코스피{'도' if a == w else '는'} {a + '했습니다.' if a else '그대로였습니다.'}"
@@ -601,7 +614,7 @@ def trail_section(t):
     head, first, rest = trail_texts(t)
     icon = dk.soft_icon("trend_down" if _rel(t["main"][1])[-1] < 0 else "trend", 30)
     return (f'<div data-trail="{dk.esc(t["d0"])}" data-trail-ev="{dk.esc(t["ev"])}">' + COL_HEAD.format(icon=icon, text=mv(dk.esc(head)))
-            + COL_P + mv(dk.esc(first)) + "</p>" + f'<div style="margin:0 0 16px;">{trail_chart(t)}</div>'
+            + COL_P + mv(dk.esc(first)) + "</p>" + (f'<div style="margin:0 0 16px;">{trail_chart(t)}</div>' if len(t["days"]) >= 3 else "")   # 점 둘(기준일 · 하루)이면 그래프 없이 문장만(12-12 사용자)
             + (COL_P + mv(dk.esc(rest)) + "</p>" if rest else "") + "</div>")
 
 
