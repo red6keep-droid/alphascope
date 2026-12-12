@@ -31,7 +31,7 @@ NAMES = {"산타-랠리-2026-초안.md": "mock_future_santa.html", "양자-컴�
          "테슬라-스페이스X-2026-초안.md": "mock_future_tesla_spacex.html",
          "테슬라-스페이스X-시장-2026-초안.md": "mock_future_tesla_spacex_market.html",
          "테슬라-스페이스X-무산-2026-초안.md": "mock_future_tesla_spacex_off.html",
-         "증권사-리포트-시범-2026-초안.md": "mock_future_broker_pilot.html"}   # 증권사 리포트를 재료로 쓴 칼럼 시범(발행 X)
+         "증권사-리포트-시범-2026-초안.md": "mock_future_broker_pilot.html"}   # 증권사 리포트를 재료로 쓴 칼럼 시범(12-12 발행)
 # 연재 잇기 — 초안 `## 다음 편` · `## 이전 편` 구획(편 제목 한 줄) → 강좌의 회색 다음 편 카드. 주소 = 목업은 그 편 목업, 발행용은 published.json 주소.
 # 상대 편이 아직 발행 전이면 구획을 통째로 뺀다(준비 중 카드를 띄우지 않음)
 SERIES = {"테슬라-스페이스X-2026-초안.md": {"다음 편": "테슬라-스페이스X-시장-2026-초안.md"},
@@ -307,7 +307,7 @@ def broker_pilot_charts(d):
     S = dk.CHART_SERIES
     out = {
         # 비교 대상 = KOSPI
-        "moves": C.chart_card("6월 22일 종가 이후 등락 (12월 9일까지, %) · 비교 대상 : KOSPI", [(wrap(n), [v]) for n, v in d["moves"]],
+        "moves": C.chart_card("6월 22일 종가 이후 등락 (12월 11일까지, %) · 비교 대상 : KOSPI", [(wrap(n), [v]) for n, v in d["moves"]],
                               [C.sign_bg], [C.sign_fg], [], fmt=pct0),
         # 비교 대상 = KOSPI
         "periods": dk.trend_card("6월 22일 종가 이후 등락 (%)", dk.month_ticks(p["days"], every=1),
