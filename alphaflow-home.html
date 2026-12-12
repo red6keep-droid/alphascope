@@ -446,6 +446,8 @@ body[data-home-mkt] .nt-grid { grid-template-columns: minmax(0, 1fr); }
   overflow-wrap: break-word;
 }
 .report-columns li::before { content: ''; flex: none; width: 3px; height: 3px; margin-top: 15px; border-radius: 50%; background: currentColor; }
+/* 불러오는 중 = 글자 없는 회색 막대 — 구글 수집기가 '불러오는 중' 글자를 읽어 "자료를 못 불러온다" 로 요약하던 것(12-12). 실패 글자는 data-nosnippet */
+.nf-sk { display: inline-block; width: 120px; max-width: 60%; height: 12px; border-radius: 6px; background: #EEF0F3; vertical-align: middle; }
 /* 불러오는 중 · 실패 안내 — 글머리표 없이 흐린 글자로 */
 .report-columns li.load-status { color: var(--gray-400); }
 .report-columns li.load-status { display: block; }
@@ -1105,7 +1107,7 @@ a[data-stock]:active, a[data-stock].is-pressed { background-color: #EDE9FE !impo
           <div class="report-block" data-hook="summary">
             <!-- 첫 구획 라벨은 두지 않는다 -->
             <div class="report-columns">
-              <ul><li class="load-status">리포트를 불러오는 중…</li></ul>
+              <ul><li class="load-status"><span class="nf-sk"></span></li></ul>
             </div>
           </div>
         </a>
@@ -1118,7 +1120,7 @@ a[data-stock]:active, a[data-stock].is-pressed { background-color: #EDE9FE !impo
           <img class="report-chart" data-hook="kr-report-chart" alt="" hidden="hidden"/>
           <div class="report-block" data-hook="kr-summary">   <!-- 미국 카드와 다른 이름 — 같은 이름이면 JS 가 첫 칸(미국)만 채운다 -->
             <div class="report-columns">
-              <ul><li class="load-status">리포트를 불러오는 중…</li></ul>
+              <ul><li class="load-status"><span class="nf-sk"></span></li></ul>
             </div>
           </div>
         </a>
@@ -1128,7 +1130,7 @@ a[data-stock]:active, a[data-stock].is-pressed { background-color: #EDE9FE !impo
         <div class="report-col" id="nfpost-col" hidden="hidden">
           <div class="ib" role="region" aria-roledescription="carousel" aria-label="Newfact 주요 기사">
             <div class="ib-head"><span class="ib-box" style="background:#1E3A8A;">Newfact</span><span class="ib-dots" aria-hidden="true"></span><span class="report-card-date" data-date="nfpost-card"></span></div>
-            <div class="ib-view"><div class="ib-track" data-hook="nfpost-rows"><span class="ib-slide ib-note">불러오는 중…</span></div></div>
+            <div class="ib-view"><div class="ib-track" data-hook="nfpost-rows"><span class="ib-slide ib-note"><span class="nf-sk"></span></span></div></div>
           </div>
         </div>
         <!-- Newfact 글은 한국 `Newfact 브리핑` 목록 줄로(제목 앞 Newfact 네모 배지 · 누르면 상세 글) -->
@@ -1138,7 +1140,7 @@ a[data-stock]:active, a[data-stock].is-pressed { background-color: #EDE9FE !impo
         <div class="report-col" id="issue-col" hidden="hidden">
           <div class="ib" role="region" aria-roledescription="carousel" aria-label="Hot Issue">
             <div class="ib-head"><span class="ib-box" style="background:#E53E3E;">Hot Issue</span><span class="ib-dots" aria-hidden="true"></span><span class="report-card-date" data-date="issue-card"></span></div>
-            <div class="ib-view"><div class="ib-track" data-hook="issue-rows"><span class="ib-slide ib-note">불러오는 중…</span></div></div>
+            <div class="ib-view"><div class="ib-track" data-hook="issue-rows"><span class="ib-slide ib-note"><span class="nf-sk"></span></span></div></div>
           </div>
         </div>
 
@@ -1146,7 +1148,7 @@ a[data-stock]:active, a[data-stock].is-pressed { background-color: #EDE9FE !impo
         <div class="report-col" id="hypo-col">
           <div class="ib" role="region" aria-roledescription="carousel" aria-label="증시 전망">
             <div class="ib-head"><span class="ib-box" style="background:#7C3AED;">증시 전망</span><span class="ib-dots" aria-hidden="true"></span><span class="report-card-date" data-date="hypo-card"></span></div>
-            <div class="ib-view"><div class="ib-track" data-hook="hypo-rows"><span class="ib-slide ib-note">불러오는 중…</span></div></div>
+            <div class="ib-view"><div class="ib-track" data-hook="hypo-rows"><span class="ib-slide ib-note"><span class="nf-sk"></span></span></div></div>
           </div>
         </div>
 
@@ -1162,7 +1164,7 @@ a[data-stock]:active, a[data-stock].is-pressed { background-color: #EDE9FE !impo
         <div class="report-col" id="radar-col">
         <h3 class="report-title"><span class="report-icon" style="background:#0F766E;" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="5.5" r="2.5"/><path d="M3 13.5c.6-2.6 2.6-4 5-4s4.4 1.4 5 4"/></svg></span>주요 인물 발언<span class="report-card-date" data-date="radar-card"></span></h3>
         <a class="report-card" id="radar-card" href="/search/label/인물%20발언">
-          <div class="kv-rows" data-hook="radar-rows"><div class="kv-row"><span class="kv-name">리포트를 불러오는 중…</span></div></div>
+          <div class="kv-rows" data-hook="radar-rows"><div class="kv-row"><span class="kv-name"><span class="nf-sk"></span></span></div></div>
         </a>
         </div>
 
@@ -1173,8 +1175,8 @@ a[data-stock]:active, a[data-stock].is-pressed { background-color: #EDE9FE !impo
         <h3 class="report-title"><span class="report-icon" style="background:#B45309;" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 11.5l4-4 3 3 5-6"/><path d="M10.5 4.5H14v3.5"/></svg></span>주목할 종목<span class="report-card-date" data-date="notable-card"></span></h3>
         <a class="report-card" id="notable-card" href="/p/stock-lists.html?m=us#tab-%EC%8B%9C%EA%B0%80%EC%B4%9D%EC%95%A1">
           <div class="nt-grid">
-            <div class="nt-mkt" data-hook="notable-us"><div class="nt-note">불러오는 중…</div></div>
-            <div class="nt-mkt" data-hook="notable-kr"><div class="nt-note">불러오는 중…</div></div>
+            <div class="nt-mkt" data-hook="notable-us"><div class="nt-note"><span class="nf-sk"></span></div></div>
+            <div class="nt-mkt" data-hook="notable-kr"><div class="nt-note"><span class="nf-sk"></span></div></div>
           </div>
         </a>
         </div>
@@ -1214,7 +1216,7 @@ a[data-stock]:active, a[data-stock].is-pressed { background-color: #EDE9FE !impo
         <div class="table-wrap">
         <table class="rank-table">
                     <tbody id="watch-body">
-            <tr><td colspan="2" style="text-align:center;padding:32px;color:var(--gray-400)">데이터를 불러오는 중…</td></tr>
+            <tr><td colspan="2" style="text-align:center;padding:32px;color:var(--gray-400)"><span class="nf-sk"></span></td></tr>
           </tbody>
         </table>
         </div>
@@ -1227,7 +1229,7 @@ a[data-stock]:active, a[data-stock].is-pressed { background-color: #EDE9FE !impo
         <div class="table-wrap">
         <table class="rank-table">
                     <tbody id="sector-top-body">
-            <tr><td colspan="2" style="text-align:center;padding:32px;color:var(--gray-400)">데이터를 불러오는 중…</td></tr>
+            <tr><td colspan="2" style="text-align:center;padding:32px;color:var(--gray-400)"><span class="nf-sk"></span></td></tr>
           </tbody>
         </table>
         </div>
@@ -1237,7 +1239,7 @@ a[data-stock]:active, a[data-stock].is-pressed { background-color: #EDE9FE !impo
 
       <div class="pick-panel" data-pick-panel="theme" hidden="hidden">
         <div class="theme-list" id="theme-list">
-          <div class="theme-row load-status">테마를 불러오는 중…</div>
+          <div class="theme-row load-status"><span class="nf-sk"></span></div>
         </div>
       </div>
     </div>
@@ -1276,7 +1278,7 @@ a[data-stock]:active, a[data-stock].is-pressed { background-color: #EDE9FE !impo
           </tr>
         </thead>
         <tbody id="rank-body">
-          <tr><td colspan="6" style="text-align:center;padding:32px;color:var(--gray-400)">데이터를 불러오는 중…</td></tr>
+          <tr><td colspan="6" style="text-align:center;padding:32px;color:var(--gray-400)"><span class="nf-sk"></span></td></tr>
         </tbody>
       </table>
       </div>
@@ -1306,7 +1308,7 @@ a[data-stock]:active, a[data-stock].is-pressed { background-color: #EDE9FE !impo
       <a class="news-all" id="news-all" hidden="hidden">전체 보기<svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 4l4 4-4 4"/></svg></a>
     </div>
     <div class="news-list" id="news-list">
-      <article class="news-item load-status">뉴스를 불러오는 중…</article>
+      <article class="news-item load-status"><span class="nf-sk"></span></article>
     </div>
     <!-- 5건까지 보이고 나머지는 10건씩 더 보기 -->
     <button type="button" class="fold-btn" id="news-toggle" aria-expanded="false" aria-controls="news-list" hidden="hidden"><span>뉴스 더 보기</span>
@@ -1379,8 +1381,15 @@ a[data-stock]:active, a[data-stock].is-pressed { background-color: #EDE9FE !impo
   function el(tag, cls, text) {
     var n = document.createElement(tag);
     if (cls) n.className = cls;
-    if (text !== undefined) n.textContent = text;
+    if (text !== undefined) loadText(n, text);
     return n;
+  }
+  /* 불러오는 중 · 실패 글자 — 구글 수집기는 자료가 오기 전 화면을 찍어 가서 이 글자를 "자료를 못 불러오는 사이트" 로 요약했다(12-12).
+     불러오는 중 = 글자 없이 회색 막대(nf-sk) · 실패 = 사람에게는 그대로 보이고 검색 요약(AI 요약 포함)에서는 빠지게 data-nosnippet */
+  function loadText(n, text) {
+    if (/불러오는 중/.test(text)) { n.textContent = ''; var k = document.createElement('span'); k.className = 'nf-sk'; n.appendChild(k); return; }
+    n.textContent = text;
+    if (/불러올 수 없|불러오지 못/.test(text)) n.setAttribute('data-nosnippet', '');
   }
 
   /* ------------------------------------------------- ticker → 한글 메타 */
@@ -2070,7 +2079,7 @@ function newsStrip(box, track, dotBox) {
     return n ? '<b>' + ibEsc(t.slice(0, n)) + '</b> ' + ibEsc(t.slice(n).trim()) : ibEsc(t);
   }
   function ibSlide(href, q, art, cls) { return '<a class="ib-slide' + (cls ? ' ' + cls : '') + '" href="' + ibEsc(href) + '"><p class="ib-q">' + q + '</p>' + art + '</a>'; }
-  function ibNote(text, href) { return '<a class="ib-slide ib-note" href="' + ibEsc(href) + '">' + ibEsc(text) + '</a>'; }
+  function ibNote(text, href) { return '<a class="ib-slide ib-note" href="' + ibEsc(href) + '"' + (/불러올 수 없|불러오지 못/.test(text) ? ' data-nosnippet' : '') + '>' + ibEsc(text) + '</a>'; }
   /* 반원 계기판 — 이슈 페이지 게이지를 줄인 그림. 왼쪽 나쁜 쪽 · 오른쪽 좋은 쪽, 뚜렷이면 끝까지. 바늘 29.8 = 반원 안쪽(36)과 여백 */
   function ibGauge(q) {
     var k = q.kind || 'neutral', s = /뚜렷/.test(q.gauge || '') ? 0.8 : 0.45, net = k === 'negative' ? -s : (k === 'positive' ? s : 0);
@@ -3816,7 +3825,7 @@ function newsStrip(box, track, dotBox) {
   var postId = box.getAttribute('data-post-id');
   var OWNER = MOCK ? MOCK.owner : CFG.owner;
 
-  function el(tag, cls, text) { var n = document.createElement(tag); if (cls) n.className = cls; if (text !== undefined) n.textContent = text; return n; }
+  function el(tag, cls, text) { var n = document.createElement(tag); if (cls) n.className = cls; if (text !== undefined) { n.textContent = text; if (/불러오는 중|불러올 수 없|불러오지 못/.test(text)) n.setAttribute('data-nosnippet', ''); } return n; }   /* 댓글 상태 글자는 검색 요약에서 빼기 */
   function btn(cls, text) { var b = el('button', cls, text); b.type = 'button'; return b; }
   function pad(n) { return (n < 10 ? '0' : '') + n; }
   /* 날짜 2026.10.14 09:12 — 점 표기 · 앞자리 0 없음 (가이드 3-3), 시각은 서울 */
