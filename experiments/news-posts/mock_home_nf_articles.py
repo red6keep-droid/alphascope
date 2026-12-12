@@ -15,6 +15,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 LIVE = "https://www.newfact.app/p/korea.html"   # 바탕 = 실제 블로그 한국 홈(받을 때마다 지금 화면)
 OUT = os.path.join(HERE, "output", "mock_home_nf_articles.html")
 
+# 라벨 = 영어 `Newfact` · 네이비 #1E3A8A(홈 맨 위 일정 띠와 같은 색) — 사용자 12-12
 DATE = "12.11"
 ROWS = [   # (제목, 쉼표 앞 강조, 우리 문장 또는 요약 첫 문장, 우리 문장인가, 시각, 이어 쓴 기사인가, 주소, 사진)
     ("한화오션, 미주 · 아시아서 액화천연가스 운반선 · 설비 수주", "한화오션,",
@@ -64,7 +65,7 @@ def card():
     dots = "".join("<i></i>" for _ in ROWS)
     return ('<div class="report-col nfv" id="nf-post-col">'
             '<div class="ib" role="region" aria-roledescription="carousel" aria-label="Newfact 주요 기사">'
-            f'<div class="ib-head"><span class="ib-box" style="background:#111;">News</span><span class="ib-dots" aria-hidden="true">{dots}</span>'
+            f'<div class="ib-head"><span class="ib-box" style="background:#1E3A8A;">Newfact</span><span class="ib-dots" aria-hidden="true">{dots}</span>'
             f'<span class="report-card-date">{DATE}</span></div>'
             f'<div class="ib-view"><div class="ib-track">{"".join(slide(r) for r in ROWS)}</div></div></div></div>\n')
 
