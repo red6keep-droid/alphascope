@@ -2,17 +2,17 @@
 
 한 장 = 기사 하나: 왼쪽 제목 · 오른쪽 기사 자료 사진을 정사각형으로 자른 그림(object-fit: cover). 4초마다 왼쪽으로 넘김 · 점.
 A안 확정(제목 20 두 줄 · 오른쪽 정사각형 사진) — 사진 한 변 62 · 68 두 시안(같은 파일 안, 카드 위 이름표).
-바탕 = 한국 홈 목업(home-split/output/mock_home_kr.html)에 끼운다 — 자리 = 한국 증시 카드 바로 아래. 그 밖은 손대지 않는다.
+바탕 = 실제 블로그 한국 홈(www.newfact.app/p/korea.html)을 받아 <base> 를 붙이고 카드 하나만 끼운다 — 자리 = 한국 증시 카드 바로 아래. 그 밖은 손대지 않는다.
+사진 크기 시안 = 화면 아래 단추(목업 전용)로 바꿔 본다.
 값 = 12월 11일 실제 발행 기사 셋(사진 = 그 글의 자료 사진 주소). AI 0 · 블로그 쓰기 0, 로컬 HTML 만.
 
-    python experiments/home-split/mock_home_split.py      # 바탕 먼저
     python experiments/news-posts/mock_home_nf_articles.py
 """
 import html
 import os
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-BASE = os.path.join(HERE, "..", "home-split", "output", "mock_home_kr.html")
+LIVE = "https://www.newfact.app/p/korea.html"   # 바탕 = 실제 블로그 한국 홈(받을 때마다 지금 화면)
 OUT = os.path.join(HERE, "output", "mock_home_nf_articles.html")
 
 DATE = "12.11"
@@ -28,22 +28,15 @@ ROWS = [   # (제목, 쉼표 앞 강조, 우리 문장 또는 요약 첫 문장,
      "https://www.newfact.app/2026/12/us-nov-cpi-slowdown-oil-price.html", "https://photo.newfact.app/3d0a3f58fb.webp"),
 ]
 
-VARIANTS = [   # (열쇠, 이름표, 설명) — 사용자 12-12: A안 확정, 사진만 키운 둘을 견줌
-    ("a62", "A안 · 사진 62", "A안에서 사진만 10% 키움(56 → 62) — 제목 20 두 줄"),
-    ("a68", "A안 · 사진 68", "거기서 10% 더(62 → 68) — 제목 20 두 줄"),
-]
+VARIANTS = [("62", "사진 62"), ("68", "사진 68")]   # 사용자 12-12: A안 확정 · 56 에서 10% (62) · 다시 10% (68)
 
 CSS = """<style>
-.nfv-tag { grid-column: 1 / -1; margin: 0 16px -2px; font-size: 13px; line-height: 19px; font-weight: 700; color: #B91C1C; }
-.nfv-tag span { font-weight: 400; color: #6B7280; }
 .nfv .ib-slide { padding-right: 0; height: auto; display: flex; align-items: center; gap: 12px; }
 .nfv .nfv-txt { flex: 1; min-width: 0; }
 .nfv .nfv-pic { flex: none; object-fit: cover; border-radius: 8px; background: #F1F5F9; display: block; }
 /* A = 제목 20 · 28 두 줄(쉼표 앞 굵게) · 사진 = 정사각형, 글 칸 높이 = 사진 한 변(글은 세로 가운데) */
-.nfv-a62 .ib-slide { height: 62px; }
-.nfv-a62 .nfv-pic { width: 62px; height: 62px; }
-.nfv-a68 .ib-slide { height: 68px; }
-.nfv-a68 .nfv-pic { width: 68px; height: 68px; }
+body[data-pic="62"] .nfv .ib-slide { height: 62px; } body[data-pic="62"] .nfv .nfv-pic { width: 62px; height: 62px; }
+body[data-pic="68"] .nfv .ib-slide { height: 68px; } body[data-pic="68"] .nfv .nfv-pic { width: 68px; height: 68px; }
 </style>"""
 
 ROLL = """<script>
@@ -61,30 +54,36 @@ def q(t, lead):
     return f"<b>{html.escape(lead)}</b> {html.escape(t[len(lead):].strip())}"
 
 
-def slide(key, r):
+def slide(r):
     t, lead, s, ours, at, cont, href, pic = r
     txt = f'<p class="ib-q">{q(t, lead)}</p>'
     return (f'<a class="ib-slide" href="{html.escape(href)}"><div class="nfv-txt">{txt}</div>'
             f'<img class="nfv-pic" alt="" src="{html.escape(pic)}"/></a>')
 
 
-def card(key, tag, note):
+def card():
     dots = "".join("<i></i>" for _ in ROWS)
-    date = f'<span class="report-card-date">{DATE}</span>'
-    return (f'<p class="nfv-tag">{tag} <span>{html.escape(note)}</span></p>\n'
-            f'        <div class="report-col nfv nfv-{key}" style="grid-column:1 / -1;">'
-            f'<div class="ib" role="region" aria-roledescription="carousel" aria-label="Newfact 주요 기사">'
-            f'<div class="ib-head"><span class="ib-box" style="background:#111;">News</span><span class="ib-dots" aria-hidden="true">{dots}</span>{date}</div>'
-            f'<div class="ib-view"><div class="ib-track">{"".join(slide(key, r) for r in ROWS)}</div></div></div></div>\n')
+    return ('<div class="report-col nfv" id="nf-post-col">'
+            '<div class="ib" role="region" aria-roledescription="carousel" aria-label="Newfact 주요 기사">'
+            f'<div class="ib-head"><span class="ib-box" style="background:#111;">News</span><span class="ib-dots" aria-hidden="true">{dots}</span>'
+            f'<span class="report-card-date">{DATE}</span></div>'
+            f'<div class="ib-view"><div class="ib-track">{"".join(slide(r) for r in ROWS)}</div></div></div></div>\n')
+
+
+BAR = ('<div style="position:fixed;left:50%;bottom:84px;transform:translateX(-50%);z-index:999;display:flex;gap:6px;padding:6px;background:#111;border-radius:12px;box-shadow:0 4px 16px rgba(0,0,0,.25);">'
+       + "".join(f'<button data-pic-btn="{k}" style="font:700 14px/20px sans-serif;padding:10px 14px;border:0;border-radius:8px;background:transparent;color:#fff;">{name}</button>' for k, name in VARIANTS)
+       + '</div><script>(function(){var set=function(v){document.body.setAttribute("data-pic",v);document.querySelectorAll("[data-pic-btn]").forEach(function(b){var on=b.getAttribute("data-pic-btn")===v;b.style.background=on?"#fff":"transparent";b.style.color=on?"#111":"#fff";});};'
+       'var m=/pic=(\\d+)/.exec(location.search);set(m?m[1]:"62");document.addEventListener("click",function(e){var b=e.target.closest("[data-pic-btn]");if(b)set(b.getAttribute("data-pic-btn"));});})();</script>')   # 목업 전용
 
 
 def main():
-    page = open(BASE, encoding="utf-8").read()
-    key = '<div class="report-col" id="issue-col"'   # 한국 증시 카드 다음 · Hot Issue 앞
+    import subprocess
+    page = subprocess.run(["curl", "-s", "-m", "30", LIVE], capture_output=True, check=True).stdout.decode("utf-8")   # 이 맥 파이썬은 인증서 묶음이 없어 curl
+    page = page.replace("<head>", '<head><base href="https://www.newfact.app/p/korea.html">', 1)   # 상대 주소 = 블로그
+    key = "<div class='report-col' hidden='hidden' id='issue-col'>"   # 한국 증시 카드 다음 · Hot Issue 앞
     i = page.index(key)
-    block = CSS + "\n        <!-- (목업) Newfact 주요 기사 A안 사진 크기 시안 -->\n" + "".join(card(*v) for v in VARIANTS)
-    page = page[:i] + block + page[i:]
-    page = page.replace("</body>", ROLL + "</body>", 1)
+    page = page[:i] + CSS + "\n<!-- (목업) Newfact 주요 기사 A안 -->\n" + card() + page[i:]
+    page = page.replace("</body>", ROLL + BAR + "</body>", 1)
     os.makedirs(os.path.dirname(OUT), exist_ok=True)
     open(OUT, "w", encoding="utf-8").write(page)
     print(OUT)

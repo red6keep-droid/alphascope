@@ -109,3 +109,6 @@ experiments/news-posts/output/mock_news_facts.html
 
 experiments/stock-lists/output/sector_closes.csv
 experiments/stock-lists/output/sector_compare.json
+
+# 실제 블로그 한국 홈을 받아 만드는 목업 — 테마 속 공개용 웹 키가 들어 있어 커밋하지 않는다(mock_home_nf_articles.py 로 다시 만듦)
+experiments/news-posts/output/mock_home_nf_articles.html
