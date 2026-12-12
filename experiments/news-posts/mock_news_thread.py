@@ -420,17 +420,6 @@ KINDS = {
 }
 
 
-CONTINUE = """<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>이어 쓰기 비교 — 한화오션 수주</title>
-<style>body{margin:0;background:#F3F4F6;font-family:-apple-system,'Apple SD Gothic Neo',sans-serif;color:#111;}
-.wrap{display:flex;gap:24px;padding:16px;overflow-x:auto;}.col{flex:none;width:390px;}
-.lab{font-size:15px;line-height:22px;font-weight:700;margin:0 0 4px;}.sub{font-size:13px;line-height:19px;color:#6B7280;margin:0 0 10px;}
-iframe{width:390px;height:2400px;border:1px solid #D1D5DB;border-radius:10px;background:#fff;}</style></head><body><div class="wrap">
-<div class="col"><p class="lab">처음 판 · 12월 10일 09:51</p><p class="sub">주소 …/hanwha-ocean-lng-carrier-order.html</p><iframe src="mock_news_thread_hanwha_first.html"></iframe></div>
-<div class="col"><p class="lab">이어 쓴 판 · 12월 11일 09:51</p><p class="sub">같은 주소 …/hanwha-ocean-lng-carrier-order.html</p><iframe src="mock_news_thread_hanwha.html"></iframe></div>
-</div></body></html>"""   # 실제 발행 = 12.10 · 12.11 두 글이 다른 주소. 이어 쓰기라면 왼쪽 화면이 오른쪽 화면으로 바뀌고 주소 하나만 남는다
-
-
 ALT_BAR = ('<div style="position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:99;display:flex;gap:6px;padding:6px;background:#111;border-radius:12px;box-shadow:0 4px 16px rgba(0,0,0,.25);">'
            '<button data-alt="now" style="font:700 14px/20px sans-serif;padding:10px 14px;border:0;border-radius:8px;background:#fff;color:#111;">지금</button>'
            '<button data-alt="a" style="font:700 14px/20px sans-serif;padding:10px 14px;border:0;border-radius:8px;background:transparent;color:#fff;">{a}</button></div>'
@@ -483,8 +472,6 @@ def main():
         if svg:
             body = body.replace(dk.WRAP_OPEN, dk.WRAP_OPEN + f"<template data-nf-logo>{svg.group(0)}</template>", 1)
         print(dk.write_mock(body, os.path.join(OUT, f"mock_news_thread_{key}.html"), "Newfact 주요 기사 : " + k["head"]))
-    open(os.path.join(OUT, "mock_news_thread_continue.html"), "w", encoding="utf-8").write(CONTINUE)
-    print(os.path.join(OUT, "mock_news_thread_continue.html"))
     body = build_top(THREAD)
     if svg:
         body = body.replace(dk.WRAP_OPEN, dk.WRAP_OPEN + f"<template data-nf-logo>{svg.group(0)}</template>", 1)

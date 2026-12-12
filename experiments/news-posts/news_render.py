@@ -363,6 +363,32 @@ STOCKS_SHOWN = 2   # 관련 종목 = 2개 펼침 + 카드 안 더 보기
 WHITE_BOX = "display:block;background:#fff;border:1px solid #E2E8F0;border-radius:8px;overflow:hidden;"
 
 
+REL_ICON = "#6B7280"          # `관련 정보` 아이콘 네모 = 회색(보라 쓰지 않음)
+MONEY = re.compile(r"\d[\d,.]*\s?(?:조|억|만)(?:\s?\d[\d,.]*\s?(?:억|만))*\s?원")
+
+
+def money_title(t):
+    """제목 속 금액 = `3조 2,222억 원` 처럼 숫자와 단위를 띄어 쓰고, 금액 가운데서 줄을 바꾸지 않는다."""
+    def one(m):
+        x = re.sub(r"(조|억|만)\s?(?=\d)", r"\1 ", m.group(0))
+        x = re.sub(r"\s?원$", " 원", x)
+        return f'<span style="white-space:nowrap;">{x}</span>'
+    return MONEY.sub(one, t)
+
+
+# 칼럼과 같은 페이지 규칙 — 머리 줄 아래 구분선 = 맨 위에선 없고 스크롤하면 나옴 · 폰에서 두 줄 넘게 감기는 소제목(h2[data-col-head]) 행간 28
+COL_PAGE = ('<style>body:has([data-headline]) .pr-sticky{border-bottom:1px solid transparent !important;}'
+            'body.col-scrolled:has([data-headline]) .pr-sticky{border-bottom-color:#E2E8F0 !important;}'
+            '@media (max-width:680px){.post-body h2[data-col-head][data-h2-loose]{line-height:28px !important;}}</style>'
+            "<script>(function(){function f(){document.body.classList.toggle('col-scrolled',(window.scrollY||document.documentElement.scrollTop||0)>0);}"
+            "window.addEventListener('scroll',f,{passive:true});f();"
+            "function lo(){var hs=document.querySelectorAll('h2[data-col-head]');for(var i=0;i<hs.length;i++){var h=hs[i],t=h.lastElementChild;if(!t)continue;"
+            "var lh=parseFloat(getComputedStyle(t).lineHeight)||26;h.toggleAttribute('data-h2-loose',t.getBoundingClientRect().height>lh*1.5);}}"
+            "document.addEventListener('DOMContentLoaded',lo);window.addEventListener('load',lo);window.addEventListener('resize',lo);"
+            "if(document.fonts&&document.fonts.ready)document.fonts.ready.then(lo);})();</script>")
+COL_FONT = "'AS Num','Noto Sans KR','Noto Sans',system-ui,-apple-system,'Segoe UI',sans-serif"   # 칼럼 제목과 같은 글꼴
+
+
 def market_section(market, lists, ink):
     idx, us_idx = market.get("indices") or [], market.get("us_indices") or []
     if not idx and not us_idx:
@@ -417,8 +443,10 @@ def market_section(market, lists, ink):
              f'{dk.esc(note)}</span>') if note else ""
     name = "관련 정보" if stocks else "같은 날 지수"   # 관련 종목 → 관련 정보
     sec = dk.section(name, inner, line=False, aside=aside).replace(name, f'<span style="font-size:{SEC_TITLE}px;line-height:{dk.LH_CARD};font-weight:700;">{name}</span>', 1)   # dk.h2 가 제목을 이스케이프 — span 을 넘기면 태그가 글자로 보였다. 이름만 넘기고 첫 자리(제목)에 끼움
-    sec = SR.tinted(SR.iconed(sec, dk.solid_icon("bars", ink, size=SEC_ICON)), ink).replace(f"margin:{SR.H2_TOP}px 0 11px;", f"margin:{SR.BIG_TOP}px 0 11px;", 1)
+    # 제목 글자 = 기본 #111(보라로 물들이지 않음) · 아이콘 네모 = 회색
+    sec = SR.iconed(sec, dk.solid_icon("bars", REL_ICON, size=SEC_ICON)).replace(f"margin:{SR.H2_TOP}px 0 11px;", f"margin:{SR.BIG_TOP}px 0 11px;", 1)
     sec = sec.replace("align-self:center;margin-right:1px;", "align-self:center;margin-right:-2px;", 1)   # 아이콘 ~ 관련 정보 글자 11 → 8 — 뉴스 글만
+    sec = sec.replace('word-break:keep-all;">', 'word-break:keep-all !important;">')   # 종목 아래 작은 줄 = 단어로 줄바꿈(테마 규칙보다 앞서게)
     return sec.replace("font-size:22px;font-weight:700;line-height:28px;", f"font-size:{SEC_TITLE}px;font-weight:700;line-height:{dk.LH_CARD};", 1)   # 제목 = 지수 칸 이름(코스피) 크기
 
 
@@ -477,10 +505,10 @@ def render(post, market, lists=None, issues=(), forecasts=(), photo_html=""):
 
     _, stored = titles(post)
     y, m, d = post["date"].split("-")
-    style = ('<style>body:has([data-headline]) .pr-sticky{border-bottom:0;margin-bottom:0;}</style>')
+    style = COL_PAGE + '<style>body:has([data-headline]) .pr-sticky{border-bottom:0;margin-bottom:0;}</style>'
     body = [style + f'<p data-title-basis="1" data-news-post="{dk.esc(post.get("slug") or "")}" data-news-date="{dk.esc(post["date"])}" data-news-stocks="{dk.esc(",".join(x["ticker"] for x in market.get("stocks") or [] if x.get("mk") == "kr"))}" data-post-id="{dk.esc(post.get("id") or "")}" data-news-cat="{dk.esc(post.get("cat") or "")}" data-news-dir="{dk.esc(post.get("direction") or "")}" style="margin:0 0 14px;font-size:13px;line-height:19px;color:#6B7280;">{int(m)}.{d} 기사</p>']
-    body.append(f'<h2 data-headline="1" style="margin:0 0 18px;padding:25px 0 0 {dk.ALIGN_PX}px;font-size:26px;line-height:38px;font-weight:700;color:#111;word-break:keep-all;">'
-                f'<span style="display:block;font-size:26px;line-height:38px;">{SR.emph(dk.esc(post["title"]), False)}</span></h2>')   # 폰 테마가 h2 에 20/26 !important — 크기는 안쪽 span 이 갖는다
+    body.append(f'<h2 data-headline="1" style="margin:0 0 18px;padding:25px 0 0 {dk.ALIGN_PX}px;font-size:26px;line-height:38px;font-weight:700;color:#111;word-break:keep-all !important;">'
+                f'<span style="display:block;font-size:26px;line-height:36px;font-weight:800;font-family:{COL_FONT};word-break:keep-all !important;">{money_title(SR.emph(dk.esc(post["title"]), False))}</span></h2>')   # 제목 = 칼럼 제목(26 · 36 · 800 · 글꼴), 단어로 줄바꿈 · 금액 한 덩어리   # 폰 테마가 h2 에 20/26 !important — 크기는 안쪽 span 이 갖는다
     # 제목 아래 라벨(분야 `기업 사건` · 방향 `긍정적`) 뺌. 제목 아래 = 18 로 요약 상자와 띄움
     if photo_html:   # 자료 사진(운영지침 4-6) — 제목 바로 아래 · 요약 상자와 8 (news_images/photo_pick.figure)
         body.append(photo_html)
