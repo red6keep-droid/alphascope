@@ -207,6 +207,10 @@ _CIK = None
 
 def edgar(url):
     ua = _env("EDGAR_USER_AGENT")
+    if not ua:  # 블로그 공개 문의 주소 — 사이트 페이지와 같은 값을 그대로 쓴다
+        sys.path.insert(0, os.path.join(ROOT, "experiments", "site-pages"))
+        from render_site_pages import CONTACT_EMAIL
+        ua = f"Newfact {CONTACT_EMAIL}"
     for wait in (0, 2, 10):
         time.sleep(0.2 + wait)
         r = requests.get(url, headers={"User-Agent": ua, "Accept-Encoding": "gzip, deflate"}, timeout=30)
