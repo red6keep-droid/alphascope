@@ -41,7 +41,9 @@
     <meta content='yes' name='apple-mobile-web-app-capable'/>
     <meta content='Newfact' name='apple-mobile-web-app-title'/>
     <meta content='default' name='apple-mobile-web-app-status-bar-style'/>
-    <link href='https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;700;900&amp;display=swap' rel='stylesheet'/>
+    <!-- 본문 글꼴 CSS 는 미리 받아 두었다가 다 받으면 입힌다 — 받는 동안 첫 화면을 막지 않게(그동안은 기본 글꼴) -->
+    <link as='style' href='https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;700;900&amp;display=swap' onload='this.onload=null;this.rel=&quot;stylesheet&quot;' rel='preload'/>
+    <noscript><link href='https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;700;900&amp;display=swap' rel='stylesheet'/></noscript>
 
     <b:skin version='1.0'><![CDATA[/*
 <Variable name="keycolor" description="Main Color" type="color" default="#FF3333" value="#FF3333"/>
