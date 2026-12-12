@@ -83,7 +83,9 @@ jobs:
           FRED_API_KEY: ${{ secrets.FRED_API_KEY }}
           CAUSE_MAIN: ${{ github.workspace }}
           HOME_SOURCE_ADDRESS: ${{ steps.vpn.outputs.ok == 'true' && steps.vpn.outputs.ip || '' }}
+          VPN_SERVER: ${{ secrets.VPN_SERVER }}
         run: |
+          export VPN_EXPECT=$(getent ahostsv4 "$VPN_SERVER" | awk 'NR==1{print $1}'); echo "::add-mask::$VPN_EXPECT"
           [ -z "$HOME_SOURCE_ADDRESS" ] && { echo "::error::집 IP(VPN) 연결 실패 — 판정하지 않음(빠진 날은 다음 실행이 이어 감)"; exit 1; }
           python experiments/cause-records/cause_daily.py --store "$STORE" --news-ref state/news-records
 

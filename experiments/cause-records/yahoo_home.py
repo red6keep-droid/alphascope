@@ -27,6 +27,15 @@ def main():
         sys.exit("HOME_SOURCE_ADDRESS 없음 — GitHub 주소로 몰래 받지 않는다")
     yf.set_tz_cache_location(tempfile.mkdtemp(prefix="yf-home-"))  # 쿠키 · 시간대 캐시를 새로
     s = cr.Session(impersonate="chrome", interface=ip)
+    # 나가는 주소 확인 — 주소는 공개 로그라 찍지 않고 같음 · 다름만
+    try:
+        home = s.get("https://api.ipify.org", timeout=20).text.strip()
+        plain = cr.Session(impersonate="chrome").get("https://api.ipify.org", timeout=20).text.strip()
+        want = os.environ.get("VPN_EXPECT", "").strip()
+        print("나가는 주소: 집 IP 연결 vs 기본 연결 =", "다름" if home != plain else "같음",
+              "· 집 IP 연결 vs 공유기 주소 =", ("같음" if home == want else "다름") if want else "모름", flush=True)
+    except Exception as e:  # noqa: BLE001
+        print("나가는 주소 확인 실패", type(e).__name__, flush=True)
     out = {}
     for sym in [x for x in a.syms.split(",") if x]:
         t = yf.Ticker(sym.replace(".", "-"), session=s)
