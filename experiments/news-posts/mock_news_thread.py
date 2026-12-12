@@ -189,6 +189,37 @@ def ipara(icon, x, chart="", first=False):
 
 
 
+COL_HEAD = ('<h2 data-col-head="1" style="scroll-margin-top:72px;display:flex;align-items:flex-start;gap:10px;margin:55px 0 16px;font-size:22px;line-height:32px;font-weight:700;color:#111;word-break:keep-all !important;padding-left:6px;">'
+            '<span style="flex:none;display:flex;align-items:center;height:26px;height:1lh;margin:2px 0;">{icon}</span>'
+            '<span style="word-break:keep-all !important;margin:2px 0;">{text}</span></h2>')   # = 칼럼 소제목(future-diary 칼럼 h2 · 회색 원 30 아이콘) 그대로
+COL_P = '<p style="font-size:19px;line-height:35px;color:#333;margin:0 0 16px;word-break:keep-all;padding-left:6px;">'   # = 칼럼 본문 문단
+
+
+def col_para(icon, x, chart=""):
+    """칼럼 꼴 문단 — 굵은 첫 문장을 칼럼 소제목(회색 원 아이콘)으로, 나머지 = 칼럼 본문 문단."""
+    head, body = x.split("</b> ", 1)
+    mid = f'<div style="margin:0 0 16px;">{chart}</div>' if chart else ""
+    return COL_HEAD.format(icon=dk.soft_icon(icon, 30), text=mv(head[len(B):])) + mid + COL_P + mv(body) + "</p>"
+
+
+# 칼럼과 같은 페이지 규칙 — 제목 = 칼럼 맨 위 제목(26 · 행간 36 · 굵기 800), 머리 줄 아래 구분선 = 맨 위에선 없고 스크롤하면 나옴
+COL_TITLE = ('<style>body:has([data-headline]) .pr-sticky{border-bottom:1px solid transparent !important;}'
+             'body.col-scrolled:has([data-headline]) .pr-sticky{border-bottom-color:#E2E8F0 !important;}'
+             '@media (max-width:680px){.post-body h2[data-col-head][data-h2-loose]{line-height:28px !important;}}</style>'
+             "<script>(function(){function f(){document.body.classList.toggle('col-scrolled',(window.scrollY||document.documentElement.scrollTop||0)>0);}"
+             "window.addEventListener('scroll',f,{passive:true});f();"
+             # 칼럼과 같음 — 폰에서 두 줄 넘게 감기는 소제목 = 행간 26 → 28(한 줄 소제목은 26). 칼럼 꼴 소제목에만
+             "function lo(){var hs=document.querySelectorAll('h2[data-col-head]');for(var i=0;i<hs.length;i++){var h=hs[i],t=h.lastElementChild;if(!t)continue;"
+             "var lh=parseFloat(getComputedStyle(t).lineHeight)||26;h.toggleAttribute('data-h2-loose',t.getBoundingClientRect().height>lh*1.5);}}"
+             "document.addEventListener('DOMContentLoaded',lo);window.addEventListener('load',lo);window.addEventListener('resize',lo);"
+             "if(document.fonts&&document.fonts.ready)document.fonts.ready.then(lo);})();</script>")
+
+
+def col_title(post):
+    assert post.count('<span style="display:block;font-size:26px;line-height:38px;') == 1   # 기사 제목 칸(keep_title 뒤 꼴)
+    return COL_TITLE + post.replace('<span style="display:block;font-size:26px;line-height:38px;', '<span style="display:block;font-size:26px;line-height:36px;font-weight:800;font-family:\'AS Num\',\'Noto Sans KR\',\'Noto Sans\',system-ui,-apple-system,\'Segoe UI\',sans-serif;', 1)   # 글꼴까지 칼럼 제목과 같게
+
+
 def with_dir(post, d):
     """제목 위에 기사 방향 라벨(상승팩트 · 하락팩트 · 중립 — 오늘의 Newfact 와 같은 상자). 값 = 사실 파일의 그 사건 direction."""
     assert post.count(TITLE_MARK) == 1
@@ -314,6 +345,24 @@ KINDS = {
                   "series": [("한화오션", [50700, 51700, 52200]), ("HD한국조선해양", [259500, 256500, 253000]), ("삼성중공업", [15930, 15770, 15880])],
                   "base": ("코스피", [5328.41, 5260.88, 5351.09])},
     },
+    "hanwha_first": {   # 이어 쓰기 비교 — 같은 일의 처음 판(12.10 09:51 발행 글). 이어 쓴 판 = "hanwha"(12.11 09:51 판을 같은 주소에)
+        "post": "thread_post_hanwha_first.html",   # www.newfact.app/2026/12/hanwha-ocean-lng-carrier-order.html
+        "dir": "positive", "icons": ["bars", "trend"],
+        "head": "한화오션, 미주 선주와 3조2,222억원 규모 액화천연가스 운반선 10척 수주",
+        # 칼럼 꼴(사용자 12-12 확정) — 소제목 = 받쳐 줄 내용이 있는 문단만. 사실 하나뿐인 19번째 · 취소 조건은 계약 금액 문단의 한 문장씩
+        "col": {"title": True, "heads": {"계약 금액은 지난해 매출의 25.2%입니다.", "수주 공시 날 한화오션은 상승했고 같은 업종 두 종목은 하락했습니다."}},
+        "days": [("12.09", [("미주 지역 선주와 LNG 운반선 10척 3조 2,222억 원 계약", "공시", "positive")])],
+        "paras": [
+            f"{B}계약 금액은 지난해 매출의 25.2%입니다.</b> LNG 운반선 10척 3조 2,222억 원은 지난해 매출 12조 7,835억 원의 25.2%입니다. "
+            "올해 ==19번째== 수주 공시입니다. 대금은 ==공사 진척에 따라== 받습니다. 공시에는 ==상대방이 일부를 취소할 수 있다==고 적혀 있습니다.",
+            f"{B}수주 공시 날 한화오션은 상승했고 같은 업종 두 종목은 하락했습니다.</b> 공시 전날인 8일 종가와 견주면 한화오션은 9일 1.97% 높았습니다. "
+            "같은 날 HD한국조선해양은 1.16% 하락, 삼성중공업은 1.00% 하락했고 코스피는 1.27% 하락했습니다.",
+            "chart",
+        ],
+        "chart": {"title": "12월 8일 종가 기준 주가 변화", "labels": ["8일", "9일"],   # 기사 발행 = 10일 09:51 → 9일 종가까지
+                  "series": [("한화오션", [50700, 51700]), ("HD한국조선해양", [259500, 256500]), ("삼성중공업", [15930, 15770])],
+                  "base": ("코스피", [5328.41, 5260.88])},
+    },
     "kolon": {   # 증자 = 내 주식 몫이 달라지나
         "post": "thread_post_kolon.html",   # www.newfact.app/2026/12/kolon-tissuegene-funding-exchangeable.html
         "dir": "neutral", "icons": ["bars", "calendar", "trend_down"],
@@ -337,16 +386,46 @@ KINDS = {
 }
 
 
+CONTINUE = """<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>이어 쓰기 비교 — 한화오션 수주</title>
+<style>body{margin:0;background:#F3F4F6;font-family:-apple-system,'Apple SD Gothic Neo',sans-serif;color:#111;}
+.wrap{display:flex;gap:24px;padding:16px;overflow-x:auto;}.col{flex:none;width:390px;}
+.lab{font-size:15px;line-height:22px;font-weight:700;margin:0 0 4px;}.sub{font-size:13px;line-height:19px;color:#6B7280;margin:0 0 10px;}
+iframe{width:390px;height:2400px;border:1px solid #D1D5DB;border-radius:10px;background:#fff;}</style></head><body><div class="wrap">
+<div class="col"><p class="lab">처음 판 · 12월 10일 09:51</p><p class="sub">주소 …/hanwha-ocean-lng-carrier-order.html</p><iframe src="mock_news_thread_hanwha_first.html"></iframe></div>
+<div class="col"><p class="lab">이어 쓴 판 · 12월 11일 09:51</p><p class="sub">같은 주소 …/hanwha-ocean-lng-carrier-order.html</p><iframe src="mock_news_thread_hanwha.html"></iframe></div>
+</div></body></html>"""   # 실제 발행 = 12.10 · 12.11 두 글이 다른 주소. 이어 쓰기라면 왼쪽 화면이 오른쪽 화면으로 바뀌고 주소 하나만 남는다
+
+
+ALT_BAR = ('<div style="position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:99;display:flex;gap:6px;padding:6px;background:#111;border-radius:12px;box-shadow:0 4px 16px rgba(0,0,0,.25);">'
+           '<button data-alt="now" style="font:700 14px/20px sans-serif;padding:10px 14px;border:0;border-radius:8px;background:#fff;color:#111;">지금</button>'
+           '<button data-alt="a" style="font:700 14px/20px sans-serif;padding:10px 14px;border:0;border-radius:8px;background:transparent;color:#fff;">{a}</button></div>'
+           "<script>document.addEventListener('click',function(e){{var b=e.target.closest('[data-alt]');if(!b)return;var v=b.getAttribute('data-alt');"
+           "document.querySelectorAll('[data-v]').forEach(function(d){{d.style.display=d.getAttribute('data-v')===v?'':'none';}});"
+           "document.querySelectorAll('[data-alt]').forEach(function(x){{var on=x===b;x.style.background=on?'#fff':'transparent';x.style.color=on?'#111':'#fff';}});"
+           "window.dispatchEvent(new Event('resize'));}});</script>")   # 목업 전용 — 발행 글에는 넣지 않음
+
+
 def build_kind(k):
     """기사 본문은 그대로, `관련 정보` 앞에 Timeline(회색 카드 · 두 날 넘게 이어질 때만) → 그 기사에만 있는 문단 → 주가 그래프."""
     post = plain_related(keep_title(open(os.path.join(HERE, "samples", k["post"]), encoding="utf-8").read()))   # 방향 라벨은 제목 위가 아니라 Timeline 줄마다
-    icons = iter(k["icons"])
     j = post.rindex("<h2", 0, post.index("관련 정보</span>"))
-    xs, out = k["paras"], []
-    for n, x in enumerate(xs):   # "chart" = 바로 앞 문단의 첫 문장이 설명하는 그래프 → 그 문단 안(첫 문장 ~ 나머지 사이), 그래프 제목 있음
-        if x != "chart":
-            out.append(ipara(next(icons), x, price_chart(k["chart"]) if n + 1 < len(xs) and xs[n + 1] == "chart" else "", first=not out))
-    return post[:j] + timeline(k, card=True) + "".join(out) + post[j:]
+    xs = k["paras"]
+    col = k.get("col") or {}
+
+    def paras(heads, xs=xs, icons=k["icons"]):
+        icons, out = iter(icons), []
+        for n, x in enumerate(xs):   # "chart" = 바로 앞 문단의 첫 문장이 설명하는 그래프 → 그 문단 안(첫 문장 ~ 나머지 사이), 그래프 제목 있음
+            if x != "chart":
+                ic, ch = next(icons), price_chart(k["chart"]) if n + 1 < len(xs) and xs[n + 1] == "chart" else ""
+                out.append(col_para(ic, x, ch) if x.split("</b> ", 1)[0][len(B):] in heads else ipara(ic, x, ch, first=not out))
+        return "".join(out)
+
+    body = paras(col.get("heads", ()))
+    if "alt" in col:   # 시안 비교 — 같은 목업 안에서 `지금` · A안 을 버튼으로 바꿔 봄(확정되면 alt 를 heads 로 옮기고 지움)
+        body = (f'<div data-v="now">{body}</div><div data-v="a" style="display:none;">{paras(col["alt"], col.get("alt_paras", xs), col.get("alt_icons", k["icons"]))}</div>' + ALT_BAR.format(a=col["alt_label"]))
+    post = post[:j] + timeline(k, card=True) + body + post[j:]
+    return col_title(post) if col.get("title") else post
 
 
 def main():
@@ -370,6 +449,8 @@ def main():
         if svg:
             body = body.replace(dk.WRAP_OPEN, dk.WRAP_OPEN + f"<template data-nf-logo>{svg.group(0)}</template>", 1)
         print(dk.write_mock(body, os.path.join(OUT, f"mock_news_thread_{key}.html"), "Newfact 주요 기사 : " + k["head"]))
+    open(os.path.join(OUT, "mock_news_thread_continue.html"), "w", encoding="utf-8").write(CONTINUE)
+    print(os.path.join(OUT, "mock_news_thread_continue.html"))
     body = build_top(THREAD)
     if svg:
         body = body.replace(dk.WRAP_OPEN, dk.WRAP_OPEN + f"<template data-nf-logo>{svg.group(0)}</template>", 1)
