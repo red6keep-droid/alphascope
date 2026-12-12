@@ -84,6 +84,9 @@ def _get(method: str, url: str, **kw) -> requests.Response:
     finally:
         _last[0] = time.time()
     r.raise_for_status()
+    # IBK투자증권은 영업일 08:00 ~ 19:00 밖이면 어느 주소든 200 으로 `이용시간 안내` 쪽을 준다 — 목록 0건으로 조용히 넘어가지 않게 실패로
+    if "ibks.com" in url and "이용시간 안내".encode("utf-8") in r.content[:4000]:
+        raise RuntimeError("IBK투자증권 홈페이지 이용시간 밖(영업일 08:00 ~ 19:00) — 다음 실행에 받음")
     return r
 
 
