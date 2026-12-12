@@ -387,6 +387,9 @@ body[data-home-mkt] .nt-grid { grid-template-columns: minmax(0, 1fr); }
 .cm-wide img { display: block; width: 100%; height: auto; aspect-ratio: 900 / 374; border-radius: 0; }   /* 배너 900×374 */
 .cm-pill { position: absolute; left: 8.0%; bottom: calc(74.9% + 5px); padding: 2px 8px; border-radius: 0; background: rgba(6,18,26,.72);
   color: #fff; font-size: 11px; line-height: 16px; font-weight: 600; }
+.post-body figure.cm-fig { position: relative; }   /* 시황 글 배너 = 홈과 같은 라벨 칸(12-12 사용자: 평일 · 주간 글 전부) */
+.post-body figure.cm-fig .cm-pill { transition: opacity .45s; }
+.post-body figure.cm-fig.wf-up .cm-pill { opacity: 0; }   /* 전장 일지가 펼쳐져 배너가 위로 사라질 때 같이 */
 /* 실적 발표 배너를 한 줄로(같은 일정 배너, 모양만): 로고 24 · 종목 이름 · 실적 발표 · D-n, 날짜 · 시각 줄은 숨김. 높이 47 */
 #event-banner.cm-strip .eb-slide { gap: 8px; padding: 11.5px 72px 11.5px 7px; }   /* 높이 47 */
 #event-banner.cm-strip .stock-avatar { width: 24px; height: 24px; font-size: 10px; }
@@ -3555,6 +3558,26 @@ function newsStrip(box, track, dotBox) {
   var s = document.createElement('span'); s.className = 'post-title-basis'; s.textContent = b.textContent.trim();
   meta.insertBefore(s, meta.querySelector('.title-share'));
   b.parentNode.removeChild(b);
+})();
+
+/* 시황 글 배너 라벨 — 홈 배너와 같은 이름(`한국 증시시황` · `미국 주간 시황` · `한국 주간 미리 보기` …)을 글 맨 위 배너에 얹는다.
+   이름 = 글의 라벨(증시 시황 · 주간 시황 · 한국 증시 / 미국 증시), 라벨이 없으면 머리글 data-edition 의 am(미국) · pm(한국). 미리 보기 = 제목 줄 `주간 미리 보기`.
+   테마에서 붙여 이미 나간 글에도 같이 보인다(다시 발행 없음). */
+(function () {
+  var fig = document.querySelector('.post-body figure[data-bleed]');
+  if (!fig || fig.querySelector('.cm-pill')) return;
+  var labs = [].map.call(document.querySelectorAll('.post-labels a'), function (a) { return a.textContent.trim(); });
+  function has(n) { return labs.indexOf(n) >= 0; }
+  var head = document.querySelector('.post-body h2[data-headline]');
+  var ed = head && head.getAttribute('data-edition') || '';
+  if (!has('증시 시황') && !/-(am|pm)$/.test(ed)) return;
+  var mk = has('한국 증시') ? '한국' : has('미국 증시') ? '미국' : /-pm$/.test(ed) ? '한국' : /-am$/.test(ed) ? '미국' : '';
+  if (!mk) return;
+  var t = document.querySelector('.post-title'), title = (t ? t.textContent : document.title) || '';
+  var weekly = has('주간 시황') || /\d 주간 (시황|미리 보기) :/.test(title);
+  var name = mk + (weekly ? (/\d 주간 미리 보기 :/.test(title) ? ' 주간 미리 보기' : ' 주간 시황') : ' 증시시황');
+  var pill = document.createElement('span'); pill.className = 'cm-pill'; pill.textContent = name;
+  fig.classList.add('cm-fig'); fig.appendChild(pill);
 })();
 
 /* ============================================================ 만화로 보는 증시시황(전장 일지) = 시황 글의 떠 있는 원 (12-06 정식 발행)
