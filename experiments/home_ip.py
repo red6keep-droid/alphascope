@@ -10,7 +10,7 @@
   - 국민연금 공시 게시판(fund.nps.or.kr)            11-17 엔 바로도 200 → 11-30 · 12-01 바로 접속 끊김 · 집 200 (2026-12-01 추가,
     주 1회 · 받기는 kr-stocks/collect_nps.py 가 HOME_SOURCE_ADDRESS 로 — home-ip.yml 의 국민연금 단계)
   - 야후 종목별 등급 변경 · 실적 일정                  바로 = 표는 오지만 11월 중순 뒤 줄이 빔 · 집 = 최신(12-12 시험). 가격 원인 판정
-    (cause-records.yml 09:00)이 판정할 종목만 하루 약 16요청 — 그 실행이 VPN 을 직접 연다(cause_day._ticker)
+    (cause-records.yml 09:00)이 판정할 종목만 하루 약 16요청 — 그 실행이 VPN 을 직접 열고 따로 프로세스로 받는다(cause-records/yahoo_home.py)
 
 흐름: 하루 한 번 14:30 KST `.github/workflows/home-ip.yml` 이 VPN 을 열어 이 곳들만 받아 비공개 상태 저장소
 `homeip-state` 브랜치(experiments/home-ip/data/)에 둔다 → 한국 종목(16:10) · 인물 발언(08:00) 실행은 그 파일만 읽는다.

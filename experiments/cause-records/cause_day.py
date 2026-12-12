@@ -302,16 +302,31 @@ _TK = None
 
 
 def _ticker(sym):
-    """종목별 야후 요청(등급 변경 · 실적 일정). HOME_SOURCE_ADDRESS(집 VPN 주소)가 있으면 그 주소로 내보낸다 —
-    GitHub 실행기 주소로 받은 등급 변경 표는 11월 중순 뒤 줄이 비어 있었다(12-12 시험)."""
-    global _TK
-    ip = os.environ.get("HOME_SOURCE_ADDRESS", "").strip()
-    if not ip:
-        return yf.Ticker(sym)
-    if _TK is None:
-        from curl_cffi import requests as cr
-        _TK = cr.Session(impersonate="chrome", interface=ip)
-    return yf.Ticker(sym, session=_TK)
+    return yf.Ticker(sym)
+
+
+def prefetch_home(syms):
+    """HOME_SOURCE_ADDRESS(집 VPN 주소)가 있으면 종목별 등급 변경 · 실적 일정을 따로 프로세스(yahoo_home.py)로 집 IP 에서 받아
+    _UD · _EARN 을 채운다. GitHub 주소로 받은 등급 변경 표는 11월 중순 뒤 줄이 비어 있었다(12-12 시험)."""
+    if not os.environ.get("HOME_SOURCE_ADDRESS", "").strip() or not syms:
+        return
+    import tempfile
+    out = os.path.join(tempfile.mkdtemp(), "yahoo_home.json")
+    subprocess.run([sys.executable, os.path.join(HERE, "yahoo_home.py"), ",".join(sorted(syms)), "--out", out], check=True)
+    for sym, row in json.load(open(out, encoding="utf-8")).items():
+        if "ud" in row:
+            u = pd.DataFrame(row["ud"])
+            if not u.empty:
+                u.index = pd.to_datetime(u.pop("t"))
+            _UD[sym] = u
+            if u.empty:
+                FAILED.add(("등급 변경", sym))
+        else:
+            _UD[sym] = pd.DataFrame()
+            FAILED.add(("등급 변경", sym))
+        _EARN[sym] = [pd.Timestamp(x).tz_convert(ET).tz_localize(None) for x in row.get("earn", [])]
+        if not _EARN[sym]:
+            FAILED.add(("실적 일정", sym))
 
 
 def broker_candidates(sym, lo, hi):
@@ -690,6 +705,7 @@ def main():
     if days:
         rate_test(cands_cal, h0, h1)  # 참고 값만
     OWNH = own_hourly({r["ysym"] for r in rows if "verdict" not in r and r["kind_layer"] != "종목"}, h0, h1) if a.rule != "v1" and days else {}
+    prefetch_home({r["sym"] for r in rows if "verdict" not in r and r["kind_layer"] == "종목"})
     prev_rec = []
     if a.prev and os.path.exists(a.prev):
         prev_rec = [json.loads(x) for x in open(a.prev, encoding="utf-8") if x.strip()]
