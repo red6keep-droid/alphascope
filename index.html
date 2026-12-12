@@ -4647,12 +4647,13 @@ body, body * { word-break: normal !important; overflow-wrap: break-word !importa
               tt = day + ' ' + tt.replace(/\s*(\d{4})년\s*\d{1,2}월\s*\d{1,2}일\s*/, ' ').trim();
             }
             var h = el('h3', 'post-card-title'), a = el('a'); a.href = link.href; triText(a, tt);   /* 목록에선 제목 앞 `Newfact 주요 기사 :` 를 뺀다(글 제목 자체는 검색용으로 그대로) */
-            var sn = el('div', 'post-card-snippet'), st = ((e.summary || {}).$t || '').replace(/\(function\s*\(\)[\s\S]*$/, ' ').replace(/[^{}]*\{[^{}]*\}/g, ' ').replace(/[^{}]*\{[^{}]*\}/g, ' ').replace(/[^{}]*\{[^{}]*$/, ' ').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/\s+/g, ' ').trim().replace(/^\d{2}\.\d{2}\s*(기사|종가|미국 종가|한국 종가)\s*/, '');   /* 요약 피드에 섞여 나오는 본문 <style> 글자(body:has(…){…}) · HTML 글자 코드 · 맨 앞 `11.29 기사` 날짜 줄을 뺀다 */
+            var sn = el('div', 'post-card-snippet'), st = ((e.summary || {}).$t || '').replace(/\(function\s*\(\)[\s\S]*$/, ' ').replace(/(^|[\s가-힣])[^{}가-힣\s"](?:[^{}가-힣"]|"[^"]*")*\{[^{}]*\}/g, '$1 ').replace(/(^|[\s가-힣])[^{}가-힣\s"](?:[^{}가-힣"]|"[^"]*")*\{[^{}]*\}/g, '$1 ').replace(/(^|[\s가-힣])[^{}가-힣\s"](?:[^{}가-힣"]|"[^"]*")*\{[^{}]*$/, '$1 ').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/\s+/g, ' ').trim().replace(/^\d{2}\.\d{2}\s*(기사|종가|미국 종가|한국 종가)\s*/, '');   /* 요약 피드에 섞여 나오는 본문 <script> 글자(끝까지) · <style> 글자(한글 없는 선택자 + {…}, 잘려 닫히지 않은 것도 — 앞 문장은 남김) · HTML 글자 코드 · 맨 앞 `11.29 기사` 날짜 줄을 뺀다 */
             if (DATED) {   /* 날짜만 다르고 같은 안내 문장(`… 기준 · 매 거래일 장을 마감한 뒤 발행되는 리포트입니다. (… 무렵)`)은 빼고 그날 결과 첫 문장부터. 날짜는 제목에 있어 앞의 `11월 28일 (새벽)` 도 뺀다 */
               st = st.replace(/\/\*[\s\S]*$/, '').replace(/^\d{1,2}월 \d{1,2}일[^.]*?발행되는 리포트입니다\.\s*(\([^)]*\))?\s*/, '').replace(/^\d{1,2}월 \d{1,2}일\s*(새벽\s*|기준\s*)?/, '').replace(/(의견이 갈린 이슈는\?|많이 언급된 종목은\?|인물들이 많이 말한 이슈는\?)[\s\S]*$/, '').trim();
             }
             var tail = tt.split(' : ').pop();   /* 시황 `11.28 증시 시황 : 머리 줄` → 머리 줄 */
-            if (st.indexOf(tt) === 0) st = st.slice(tt.length).trim(); else if (st.indexOf(tail) === 0) st = st.slice(tail.length).trim();   /* 요약이 제목 글자로 시작하면 제목만큼 뺀다 */
+            var cut = function (t) { var k = t.replace(/\s+/g, ''), i = 0, n = 0; while (i < st.length && n < k.length) { if (/\s/.test(st.charAt(i))) { i++; continue; } if (st.charAt(i) !== k.charAt(n)) return 0; i++; n++; } return n === k.length ? i : 0; };
+            var ct = cut(tt) || cut(tail); if (ct) st = st.slice(ct).trim();   /* 요약이 제목 글자로 시작하면 제목만큼 뺀다 — 띄어쓰기 차이(`코스피·코스닥` · `코스피 · 코스닥`)는 무시 */
             if (st.indexOf('한눈에 보기') >= 0) st = st.slice(st.indexOf('한눈에 보기') + 6).trim();   /* 시황: 요약 앞에 지수 칸 숫자가 붙어 나와 `한눈에 보기` 다음 해설부터 */
             st = st.replace(/^[^·.]{0,30}?자료 사진(\s*·\s*[^·가-힣]+){0,2}\s*/, '');   /* 제목 아래 사진의 출처 줄(`자료 사진 · 저작자 · 조건`, 앞에 사진 속 회사 이름표가 붙기도) */
             triText(sn, st);
