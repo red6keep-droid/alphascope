@@ -367,9 +367,12 @@ HEAD_LOGO_JS = ("<script>(function(){function go(){var b=document.querySelector(
 # ② 그래프 흰 카드는 본문 폭 안에(공용 CHART_CARD_X −5 내밈을 칼럼에서만 0 — 칼럼은 강조 카드 없이 글이 바로 이어져 카드가 글 밖으로 보인다)
 COL_PAGE = ('<style>body:has([data-head-logo="칼럼"]) .pr-sticky{border-bottom-color:transparent !important;}'
             'body.col-scrolled:has([data-head-logo="칼럼"]) .pr-sticky{border-bottom-color:#E2E8F0 !important;}'
-            '[data-col-chart] > span + span{margin-left:0 !important;margin-right:0 !important;}</style>'
+            '[data-col-chart] > span + span{margin-left:0 !important;margin-right:0 !important;}'
+            '@media (max-width:680px){.post-body h2[data-h2-loose]{line-height:28px !important;}}</style>'
             "<script>(function(){function f(){document.body.classList.toggle('col-scrolled',(window.scrollY||document.documentElement.scrollTop||0)>0);}"
             "window.addEventListener('scroll',f,{passive:true});f();})();</script>")
+# ③ 폰에서 두 줄로 넘어가는 소제목 — 행간 26 → 28(테마 폰 소제목 20/26 위에 이 소제목만, PC 22/32 는 그대로)
+H2_LOOSE = {"한국에 오는 외국인은 늘지만 호텔 · 카지노 주가는 하락했다"}
 KEEP = "word-break:keep-all !important;"   # 테마의 `글자 단위 줄바꿈`(body * word-break:normal !important)을 이 요소만 덮는다 — 맨 위 제목 · 소제목 · 결론 말풍선 = 띄어쓰기에서 줄바꿈
 
 
@@ -461,6 +464,8 @@ def column_polish(body, slots):
     # 그래프 제목(※ 제목) — 둘째 줄이 ※ 아래로 들어가지 않게 내어쓰기, 제목도 띄어쓰기 줄바꿈
     body = re.sub(r'(<div data-col-chart="\w+"[^>]*>)<span style="display:block;([^"]*)">(<span [^>]*>※</span>) ([^<]*)</span>',
                   lambda m: f'{m.group(1)}<span style="display:flex;align-items:flex-start;gap:4px;{m.group(2)}">{m.group(3)}<span style="flex:1 1 auto;min-width:0;{KEEP}">{m.group(4)}</span></span>', body)
+    for t in H2_LOOSE:
+        body = re.sub(r"<h2 (style=\"[^\"]*\">(?:(?!</h2>).)*?" + re.escape(t) + r"</span></h2>)", lambda m: "<h2 data-h2-loose=\"1\" " + m.group(1), body, count=1, flags=re.S)
     return body
 
 
