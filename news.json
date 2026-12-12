@@ -1,35 +1,120 @@
 {
-  "updated_at": "2026-12-11 21:46:34 UTC",
+  "updated_at": "2026-12-12 12:49:45 UTC",
   "items": [
     {
-      "title": "Supreme Court to weigh dispute over Trump-appointed prosecutors in New York, Nevada",
+      "title": "Border cybersecurity flaws exposed passport data of Sam Altman, Bill Gates and British royals, U.S. researcher finds",
+      "title_ko": "국경 사이버 보안 결함, 샘 올트만·빌 게이츠·영국 왕족 여권 데이터 노출",
+      "summary_ko": "친기업 시장, 프랑스 대선 판도 흔들어",
       "source": "CNBC",
-      "link": "https://www.cnbc.com/2026/12/11/supreme-court-trump-prosecutors-doj-new-york-nevada.html",
-      "published": "2026-12-11 21:45:24",
-      "title_ko": "대법원, 뉴욕과 네바다주의 트럼프 임명 검사 관련 분쟁 심리 예정",
-      "summary_ko": "뉴욕과 네바다주에서의 트럼프 임명 검사 관련 분쟁에 대한 대법원 심리 진행",
+      "link": "https://www.cnbc.com/2026/12/11/passport-data-cyber-hack-altman-gates-royals.html",
+      "published": "2026-12-12 12:06:27",
+      "tag": "그 밖",
+      "bundle": 3,
       "lines": [
-        "연방 대법원의 트럼프 행정부 임명 검사 적법성 심리 승인",
-        "뉴욕 북부와 네바다 연방검찰청 소속 검사 2명 관련 사건 심리"
+        "국경 사이버 보안 결함, 샘 올트만·빌 게이츠·영국 왕족 여권 데이터 노출",
+        "친기업 시장, 프랑스 대선 판도 흔들어",
+        "황 CEO 복귀에 트럼프 역할, 엔비디아 위기 심화 속 감시 강화"
       ]
     },
     {
-      "title": "Principal outage: American Express, McCormick warn of ongoing disruptions from 401(k) provider",
+      "title": "Why the largest used car auction in the U.S. isn't worried about Carvana",
       "source": "CNBC",
-      "link": "https://www.cnbc.com/2026/12/11/principal-401k-outage-company-notices.html",
-      "published": "2026-12-11 21:41:41",
-      "title_ko": "주요 서비스 중단: 아메리칸 익스프레스·매코믹, 401(k) 공급업체의 지속적인 차질 경고",
-      "summary_ko": "아메리칸 익스프레스와 매코믹 등 다수 기업이 직원들에게 서비스 중단 통지서 발송",
+      "link": "https://www.cnbc.com/2026/12/12/manheim-used-car-auctions-carvana.html",
+      "published": "2026-12-12 12:00:01",
+      "title_ko": "미국 최대 중고차 경매, 카바나 우려 없다",
+      "summary_ko": "맨하임, 경쟁사 대응 위해 투자 확대",
       "lines": [
-        "프린시파일 파이낸셜 그룹의 시스템 장애 발생",
-        "아메리칸 익스프레스와 매코믹의 직원 대상 장애 경고"
+        "2026년 미국 중고차 경매 시장 물동량 약 1200만 대 전망",
+        "맨하임, 온라인 경매 경쟁사 대응 위해 시설 투자 확대"
       ]
     },
     {
-      "title": "Daylight saving push jeopardizes government funding deal",
+      "title": "'Dunesday' tickets for $300? Movie resale listings surge ahead of 'Avengers' and 'Dune' premieres",
+      "source": "CNBC",
+      "link": "https://www.cnbc.com/2026/12/12/avengers-doomsday-dune-resale-tickets.html",
+      "published": "2026-12-12 12:00:01",
+      "title_ko": "300달러 '듄데이' 티켓? '어벤저스'·'듄' 개봉 앞둔 재판매 급증",
+      "summary_ko": "일부 관객, 300달러 재판매 티켓 구매 시도",
+      "lines": [
+        "어벤져스, 더 던 3편 개봉 앞두고 영화표 재판매 급증",
+        "뉴욕 AMC 극장 더 던 3편 2매 600달러에 거래"
+      ]
+    },
+    {
+      "title": "Cyberattack onslaught has companies shuffling staff and racing to hire",
+      "source": "CNBC",
+      "link": "https://www.cnbc.com/2026/12/12/cyberattack-onslaught-has-companies-shuffling-staff-and-racing-to-hire.html",
+      "published": "2026-12-12 12:00:01",
+      "title_ko": "사이버 공격 공세, 기업들 인력 재배치·채용 경쟁",
+      "summary_ko": "보안 기업, 인력 부족으로 비상 근무 체제",
+      "lines": [
+        "소포스, 33명 팀에 12개 채용 직무 추가",
+        "소포스, 향후 6주 동안 50명 규모로 인력 확대 계획"
+      ]
+    },
+    {
+      "title": "From sports combos to election contracts, here’s where Kalshi’s big block trades happen",
+      "source": "CNBC",
+      "link": "https://www.cnbc.com/2026/12/12/kalshi-block-trades-sports-contracts.html",
+      "published": "2026-12-12 11:05:01",
+      "title_ko": "스포츠 콤보부터 선거 계약까지, 칼시의 대형 블록 트레이드 발생지",
+      "summary_ko": "기관, 이벤트 특정 리스크 헤지 위해 플랫폼 활용",
+      "lines": [
+        "텍사스주지사 선거 관련 칼시 블록딜 5건 발생",
+        "그레그 애벗 승리 계약에 200만 달러 투입"
+      ]
+    },
+    {
+      "title": "Europe is betting on homegrown energy startups to power its AI ambitions",
+      "source": "CNBC",
+      "link": "https://www.cnbc.com/2026/12/12/-europe-energy-startups-ai-power-demand.html",
+      "published": "2026-12-12 06:00:01",
+      "title_ko": "유럽, 자국 에너지 스타트업에 AI 야심 실현 위한 전력 공급 기대",
+      "summary_ko": "AI 전력 수요 및 클린테크 공급 리스크 증가",
+      "lines": [
+        "유럽 에너지 저장 하드웨어 스타트업 지분 투자금 23억 1000만 달러 기록",
+        "중국 전 세계 폴리실리콘 및 웨이퍼·태양전지 생산 90% 이상 담당",
+        "중국 전 세계 리튬이온 배터리 생산 능력 80% 이상 차지"
+      ]
+    },
+    {
+      "title": "연준 점도표와 금리 정책",
+      "title_ko": "연준 점도표와 금리 정책",
+      "summary_ko": "점도표의 신뢰성에 과도하게 연연할 필요가 없으며, 인플레이션은 자연스럽게 둔화할 것으로 봄",
+      "source": "폭스",
+      "link": "https://www.youtube.com/watch?v=bapo2CrcRT0",
+      "published": "2026-12-12 05:00:02",
+      "kind": "media",
+      "tag": "금리 · 연준",
+      "direction": "negative",
+      "n_channels": 3,
+      "lines": [
+        "점도표 프로젝션에 시장이 민감하게 반응함",
+        "UBS 조던 리치아르디 발언 : 점도표 투사치는 신뢰성이 높지 않으며 시장이 과민 반응할 필요 없음",
+        "마이크 폴켄더 발언 : 12개월 인플레이션율이 자연스럽게 하락할 것으로 봄"
+      ]
+    },
+    {
+      "title": "AI 인프라 투자와 데이터센터 둔화 우려",
+      "title_ko": "AI 인프라 투자와 데이터센터 둔화 우려",
+      "summary_ko": "AI 수요 자체의 감소가 아닌 자금 조달 및 인프라 구축 측면의 속도 조절일 뿐이며 AI 트렌드는 여전히 유효함",
+      "source": "폭스",
+      "link": "https://www.youtube.com/watch?v=bapo2CrcRT0",
+      "published": "2026-12-12 05:00:02",
+      "kind": "media",
+      "tag": "AI 투자 · 반도체 수요",
+      "direction": "positive",
+      "n_channels": 3,
+      "lines": [
+        "미국의 AI 투자에 대한 경고 신호와 데이터센터 건설 둔화 우려가 제기됨",
+        "UBS 조던 리치아르디 발언 : AI 칩과 수익 창출에 대한 수요 감소가 아니므로 AI 트렌드는 여전히 강세를 유지함"
+      ]
+    },
+    {
+      "title": "Senate passes funding bill, averting government shutdown with hours to spare",
       "source": "CNBC",
       "link": "https://www.cnbc.com/2026/12/11/government-shutdown-senate.html",
-      "published": "2026-12-11 21:10:38",
+      "published": "2026-12-12 02:05:02",
       "title_ko": "일광 절약 시간제 추진으로 정부 예산안 합의 위태로워져",
       "summary_ko": "릭 스콧 상원의원이 전국적 일광 절약 시간제 표준을 요구하며 법안 투표 없이는 정부 예산안 처리에 동의하지 않겠다고 밝힘",
       "lines": [
@@ -38,129 +123,44 @@
       ]
     },
     {
-      "title": "Government stock-trading ban tops voters’ priorities as corruption concerns grip U.S.: CNBC survey",
+      "title": "Supreme Court to weigh dispute over Trump-appointed prosecutors in New York, Nevada",
       "source": "CNBC",
-      "link": "https://www.cnbc.com/2026/12/11/government-stock-trading-ban-cnbc-survey.html",
-      "published": "2026-12-11 20:37:45",
-      "title_ko": "부패 우려 속 정부의 주식 거래 금지가 유권자 최우선 과제로 부상: CNBC 설문조사",
-      "summary_ko": "등록 유권자 48%의 정부 고위직 주식 거래 금지 찬성",
+      "link": "https://www.cnbc.com/2026/12/11/supreme-court-trump-prosecutors-doj-new-york-nevada.html",
+      "published": "2026-12-12 00:45:12",
+      "title_ko": "대법원, 뉴욕과 네바다주의 트럼프 임명 검사 관련 분쟁 심리 예정",
+      "summary_ko": "뉴욕과 네바다주에서의 트럼프 임명 검사 관련 분쟁에 대한 대법원 심리 진행",
       "lines": [
-        "등록 유권자 48%의 정부 고위직 주식 거래 금지 찬성",
-        "12월 4일부터 12월 8일까지 1000명 유권자 대상 조사 진행"
+        "연방 대법원의 트럼프 행정부 임명 검사 적법성 심리 승인",
+        "뉴욕 북부와 네바다 연방검찰청 소속 검사 2명 관련 사건 심리"
       ]
     },
     {
-      "title": "U.S. naval blockade against Iran could trigger escalation as Tehran runs out of oil revenue",
-      "source": "CNBC",
-      "link": "https://www.cnbc.com/2026/12/11/iran-oil-trump-blockade-strait-hormuz.html",
-      "published": "2026-12-11 20:23:20",
-      "title_ko": "이란에 대한 미국의 해상 봉쇄, 테헤란의 석유 수익 고갈 속 긴장 고조 촉발 가능",
-      "summary_ko": "중동의 주요 군사적 긴장이 원유 가격을 낮춰온 공급 전망을 지울 수 있음",
+      "title": "원유 공급 회복 및 유가 하락",
+      "title_ko": "원유 공급 회복 및 유가 하락",
+      "summary_ko": "브렌트유가 배럴당 85달러 아래로 하락한 가운데 글로벌 원유 공급이 위기 이전 수준으로 회복되고 있음",
+      "source": "블룸버그",
+      "link": "https://www.youtube.com/watch?v=yI6NRbrG-KY",
+      "published": "2026-12-11 23:53:59",
+      "kind": "media",
+      "tag": "유가 · 에너지 · 원자재",
+      "direction": "positive",
+      "n_channels": 2,
       "lines": [
-        "이란의 호르무즈 해협 선박 공격 강화",
-        "7월 미국의 해봉쇄 조치 이후 이란의 원유 수출 중단"
-      ]
-    },
-    {
-      "title": "Oil falls 6% as political shifts in the U.S. and Israel raise hopes of Iran war de-escalation",
-      "source": "CNBC",
-      "link": "https://www.cnbc.com/2026/12/11/oil-price-today-wti-brent.html",
-      "published": "2026-12-11 19:58:33",
-      "title_ko": "석유 가격, 미국·이스라엘 정치 변화로 4% 하락",
-      "summary_ko": "이란 전쟁 완화 기대",
-      "lines": [
-        "미국·이스라엘 정치 변화로 이란 전쟁 긴장 완화 기대감에 유가 급락",
-        "브렌트유 선물 4.6% 하락한 배럴당 85.75달러 거래",
-        "미국 WTI 원유 선물 4.8% 하락한 배럴당 78.02달러 기록",
-        "미국 하원, 의회 승인 없이 이란 군사 행동 중단 결의안 가결"
-      ]
-    },
-    {
-      "title": "Fed's Goolsbee worries that inflation is 'getting worse'; Waller presses case for more hikes",
-      "title_ko": "연준 굴스비, 인플레이션 악화 우려… 월러는 추가 금리 인상 주장",
-      "summary_ko": "시장의 힘든 한 주 속 급등한 메타",
-      "source": "CNBC",
-      "link": "https://www.cnbc.com/2026/12/11/chicago-fed-president-goolsbee-worries-that-inflation-is-getting-worse.html",
-      "published": "2026-12-11 19:52:02",
-      "tag": "그 밖",
-      "bundle": 2,
-      "lines": [
-        "연준 굴스비, 인플레이션 악화 우려… 월러는 추가 금리 인상 주장",
-        "시장의 힘든 한 주 속 급등한 메타"
+        "브렌트유 8월 이후 처음으로 배럴당 85달러 아래로 하락",
+        "미국 에너지부 크리스 라이트 발언 : 전 세계 생산 증가로 원유 공급이 위기 이전 수준으로 회복 중"
       ]
     },
     {
       "title": "Netflix outbids Amazon, Fox-Univision for U.S. rights to 2030 and 2034 World Cups",
       "source": "CNBC",
       "link": "https://www.cnbc.com/2026/12/11/netflix-outbids-amazon-fox-univision-for-us-rights-to-2030-2034-world-cups.html",
-      "published": "2026-12-11 19:48:24",
+      "published": "2026-12-11 23:39:15",
       "title_ko": "넷플릭스, 2030·2034년 월드컵 미국 중계권 경쟁에서 아마존·폭스-유비시온 제쳐",
       "summary_ko": "아마존과 폭스-유비시온을 제치고 중계권 확보",
       "lines": [
         "넷플릭스 2030·2034 월드컵 미국 중계권 약 38억 달러에 낙찰",
         "넷플릭스 아마존·폭스 컨소시엄 입찰가 상회",
         "폭스 2026년까지 3번 연속 월드컵 중계권 보유"
-      ]
-    },
-    {
-      "title": "U.S. hemp THC restrictions take effect after shoppers rush to stock up",
-      "source": "CNBC",
-      "link": "https://www.cnbc.com/2026/12/11/federal-hemp-thc-limits-take-effect.html",
-      "published": "2026-12-11 19:25:30",
-      "title_ko": "쇼핑객들의 사재기 이후 미국 헴프 THC 규제 발효",
-      "summary_ko": "최근 급성장한 헴프 기반 THC 제품 산업이 규제로 위협받는 중",
-      "lines": [
-        "헴프 기반 THC 제품 연방 규제 금요일 발효",
-        "2025년 11월 지출법안에 THC 판매 금지 조항 포함",
-        "헴프 THC 음료·캔디 등 무허가 판매 사실상 금지"
-      ]
-    },
-    {
-      "title": "Value investing has a huge lead over growth stocks in 2026 market. Is there still time to make a shift?",
-      "source": "CNBC",
-      "link": "https://www.cnbc.com/2026/12/11/value-growth-stocks-investing.html",
-      "published": "2026-12-11 19:21:19",
-      "title_ko": "2026년 시장에서 가치주가 성장주에 큰 우위. 전환할 시간이 아직 남았는가",
-      "summary_ko": "12월 10일 기준 아이셰어즈 러셀 1000 가치 ETF 약 20% 상승",
-      "lines": [
-        "12월 10일 기준 아이셰어즈 러셀 1000 가치 ETF 약 20% 상승",
-        "12월 10일 기준 아이셰어즈 러셀 1000 성장 ETF 약 10.5% 하락",
-        "10년 만기 미 국채 금리 5% 육박"
-      ]
-    },
-    {
-      "title": "AI 인프라 투자 과열과 데이터 센터 조정",
-      "title_ko": "AI 인프라 투자 과열과 데이터 센터 조정",
-      "summary_ko": "AI 투자와 데이터 센터 구축을 둘러싼 거품 우려와 프로젝트 지연이 반도체 및 관련 하드웨어 주가에 하방 압력을 가 중",
-      "source": "CNBC",
-      "link": "https://www.youtube.com/watch?v=Mxt3y5QS_E8",
-      "published": "2026-12-11 18:39:17",
-      "kind": "media",
-      "tag": "AI 투자 · 반도체 수요",
-      "direction": "negative",
-      "n_channels": 6,
-      "lines": [
-        "JP모건 발표 : 대형 하이퍼스케러어 지난해 9000억 달러 지출 및 내년 1조 7000억 달러 전망",
-        "CNBC 출연자 발언 : 바클레이즈 분석 : 연준 긴축과 성장 둔화로 매수 유인 부족 및 20% 안팎의 조정 가능성",
-        "미즈호 트레이딩 데스크 발언 : 엔비디아의 자금줄이 공식적으로 닫힌 첫 번째 신호",
-        "CNBC 출연자 발언 : UBS 분석 : AI 투자 사이클이 단기적으로 더 큰 도전에 직면할 것으로 봄",
-        "웰스파고 발언 : 신용 리스크가 프로젝트 지연으로 번지기 시작함"
-      ]
-    },
-    {
-      "title": "연준 금리 인하 기대 변화",
-      "title_ko": "연준 금리 인하 기대 변화",
-      "summary_ko": "연준이 인플레이션 대응을 위해 금리 인상을 단행했으나 금융 여건이 긴축되면서 채권 시장에 유리한 환경이 조성됨",
-      "source": "Goldman Sachs",
-      "link": "https://www.youtube.com/watch?v=MdIqESp1K5U",
-      "published": "2026-12-11 10:30:27",
-      "kind": "media",
-      "tag": "금리 · 연준",
-      "direction": "negative",
-      "n_channels": 4,
-      "lines": [
-        "올해 마지막 연방공개시장위원회 회의에서 2번째 금리 인상 단행",
-        "골드만삭스 임원 발언 : 연준의 인플레이션 대응 의지와 긴축적 금융 여건 속에서 채권 금리가 고점을 지나 하향 안정될 것으로"
       ]
     }
   ]

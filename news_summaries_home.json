@@ -1,441 +1,4 @@
 {
- "f29af8c7d36a": {
-  "lines": [
-   "CCC 등급 이하 정크본드 수익률 18% 상회",
-   "고수익 채권 시장 전체 수익률 약 6%에서 8%로 상승",
-   "CCC 등급 이하 부채가 고수익 채권 시장에서 차지하는 비중 약 7.6%"
-  ],
-  "tags": [
-   {
-    "scope": "sector",
-    "tickers": [],
-    "sector": "XLF",
-    "issue": "CREDIT_BANKS",
-    "dir": "negative",
-    "stage": "done"
-   },
-   {
-    "scope": "sector",
-    "tickers": [],
-    "sector": "XLF",
-    "issue": "CREDIT_BANKS",
-    "dir": "negative",
-    "stage": "done"
-   },
-   {
-    "scope": "sector",
-    "tickers": [],
-    "sector": "XLF",
-    "issue": "CREDIT_BANKS",
-    "dir": "neutral",
-    "stage": "done"
-   }
-  ],
-  "model": "gemini-3.5-flash-lite",
-  "at": "2026-12-04T21:46:54.728703+00:00",
-  "n_src": 900
- },
- "58bf9e314569": {
-  "lines": [
-   "목요일 미국 국가안보국의 양자 암호화 전환 경고로 암호화폐 부문 매도세 발생",
-   "비트코인 가격 2년 만의 최저치 기록"
-  ],
-  "tags": [
-   null,
-   null
-  ],
-  "model": "gemini-3.5-flash-lite",
-  "at": "2026-12-04T21:46:54.728703+00:00",
-  "n_src": 900
- },
- "9b7d6063d236": {
-  "lines": [
-   "인공지능 발전이 소외계층에 미치는 영향 우려"
-  ],
-  "tags": [
-   {
-    "scope": "sector",
-    "tickers": [],
-    "sector": "XLK",
-    "issue": "AI_CAPEX",
-    "dir": "negative",
-    "stage": "done"
-   }
-  ],
-  "model": "gemini-3.5-flash-lite",
-  "at": "2026-12-05T12:46:27.407184+00:00",
-  "n_src": 900,
-  "retry": true
- },
- "8283d0512902": {
-  "lines": [
-   "11월 비농업 고용 6000개 감소 기록",
-   "10년물 국채 금리 5.016%로 6베이시스포인트 하락",
-   "2년물 국채 금리 4.804%로 5베이시스포인트 하락 (예상)",
-   "30년물 국채 금리 5.373%로 4베이시스포인트 하락"
-  ],
-  "tags": [
-   {
-    "scope": "market",
-    "tickers": [],
-    "sector": null,
-    "issue": "GROWTH_JOBS",
-    "dir": "negative",
-    "stage": "done"
-   },
-   {
-    "scope": "market",
-    "tickers": [],
-    "sector": null,
-    "issue": "RATES_FED",
-    "dir": "positive",
-    "stage": "done"
-   },
-   {
-    "scope": "market",
-    "tickers": [],
-    "sector": null,
-    "issue": "RATES_FED",
-    "dir": "positive",
-    "stage": "done"
-   },
-   {
-    "scope": "market",
-    "tickers": [],
-    "sector": null,
-    "issue": "RATES_FED",
-    "dir": "positive",
-    "stage": "done"
-   }
-  ],
-  "model": "gemini-3.5-flash-lite",
-  "at": "2026-12-04T21:47:04.514560+00:00",
-  "n_src": 900
- },
- "3fb5e027e8c1": {
-  "lines": [
-   "애리조나 캠퍼스 직접 일자리 1만 8000개 창출 예정",
-   "간접 지원 일자리 2만 개 추가 창출 예정"
-  ],
-  "tags": [
-   {
-    "scope": "sector",
-    "tickers": [],
-    "sector": "SMH",
-    "issue": "GROWTH_JOBS",
-    "dir": "positive",
-    "stage": "talk"
-   },
-   {
-    "scope": "sector",
-    "tickers": [],
-    "sector": "SMH",
-    "issue": "GROWTH_JOBS",
-    "dir": "positive",
-    "stage": "talk"
-   }
-  ],
-  "model": "gemini-3.5-flash-lite",
-  "at": "2026-12-04T21:47:04.514560+00:00",
-  "n_src": 900
- },
- "030107df84a4": {
-  "lines": [
-   "상품선물거래위원회, 예측시장 이벤트 계약 검토 규정 확정",
-   "연방 관보 게재 60일 후 발효 예정"
-  ],
-  "tags": [
-   {
-    "scope": "market",
-    "tickers": [],
-    "sector": null,
-    "issue": "REGULATION",
-    "dir": "neutral",
-    "stage": "done"
-   },
-   {
-    "scope": "market",
-    "tickers": [],
-    "sector": null,
-    "issue": "REGULATION",
-    "dir": "neutral",
-    "stage": "talk"
-   }
-  ],
-  "model": "gemini-3.5-flash-lite",
-  "at": "2026-12-04T21:47:04.514560+00:00",
-  "n_src": 900
- },
- "792a92208237": {
-  "lines": [
-   "오픈에이아이 내년 기업공개 추진",
-   "최고경영진 직원들에게 상장 대비 주문"
-  ],
-  "tags": [
-   {
-    "scope": "sector",
-    "tickers": [],
-    "sector": "XLK",
-    "issue": "CORP_EVENT",
-    "dir": "positive",
-    "stage": "talk"
-   },
-   {
-    "scope": "sector",
-    "tickers": [],
-    "sector": "XLK",
-    "issue": "CORP_EVENT",
-    "dir": "positive",
-    "stage": "done"
-   }
-  ],
-  "model": "gemini-3.5-flash-lite",
-  "at": "2026-12-04T21:47:06.315661+00:00",
-  "n_src": 900
- },
- "f3f9d5218a0d": {
-  "lines": [
-   "젠슨 황 엔비디아 최고경영자 퇴임 예측 확률 상승",
-   "미국 상원 은행위원회 청문회 증언 실시"
-  ],
-  "tags": [
-   {
-    "scope": "stock",
-    "tickers": [
-     "NVDA"
-    ],
-    "sector": "SMH",
-    "issue": "MARKET_STRUCTURE",
-    "dir": "uncertain",
-    "stage": "talk"
-   },
-   {
-    "scope": "stock",
-    "tickers": [
-     "NVDA"
-    ],
-    "sector": "SMH",
-    "issue": "REGULATION",
-    "dir": "neutral",
-    "stage": "done"
-   }
-  ],
-  "model": "gemini-3.5-flash-lite",
-  "at": "2026-12-04T21:47:06.315661+00:00",
-  "n_src": 900
- },
- "2a86b0e50bb7": {
-  "lines": [
-   "존 볼턴 전 백악관 국가안보보좌관 징역 6개월 선고",
-   "225만 달러 벌금 부과"
-  ],
-  "tags": [
-   {
-    "scope": "sector",
-    "tickers": [],
-    "sector": "XLI",
-    "issue": "REGULATION",
-    "dir": "negative",
-    "stage": "done"
-   },
-   {
-    "scope": "sector",
-    "tickers": [],
-    "sector": "XLI",
-    "issue": "REGULATION",
-    "dir": "negative",
-    "stage": "done"
-   }
-  ],
-  "model": "gemini-3.5-flash-lite",
-  "at": "2026-12-04T21:47:06.315661+00:00",
-  "n_src": 900
- },
- "78b1dde82e1a": {
-  "lines": [
-   "사이버보안 ETF 옵션 거래량 급증",
-   "앰플리파이 사이버보안 ETF 3년간 약 150% 상승"
-  ],
-  "tags": [
-   {
-    "scope": "sector",
-    "tickers": [],
-    "sector": "XLK",
-    "issue": "MARKET_STRUCTURE",
-    "dir": "neutral",
-    "stage": "done"
-   },
-   {
-    "scope": "sector",
-    "tickers": [],
-    "sector": "XLK",
-    "issue": "MARKET_STRUCTURE",
-    "dir": "neutral",
-    "stage": "done",
-    "price": true
-   }
-  ],
-  "model": "gemini-3.5-flash-lite",
-  "at": "2026-12-04T21:47:24.710201+00:00",
-  "n_src": 900
- },
- "06c118d27b09": {
-  "lines": [
-   "워런 버핏의 자택 매입가 3만 1,500달러 기록"
-  ],
-  "tags": [
-   null
-  ],
-  "model": "gemini-3.5-flash-lite",
-  "at": "2026-12-04T21:47:24.710201+00:00",
-  "n_src": 900
- },
- "6d532d36f05f": {
-  "lines": [
-   "무설탕 식품 대상 소송 100건 이상 제기"
-  ],
-  "tags": [
-   {
-    "scope": "sector",
-    "tickers": [],
-    "sector": "XLP",
-    "issue": "REGULATION",
-    "dir": "negative",
-    "stage": "done"
-   }
-  ],
-  "model": "gemini-3.5-flash-lite",
-  "at": "2026-12-04T21:47:24.710201+00:00",
-  "n_src": 900
- },
- "50b731346d2a": {
-  "lines": [
-   "호르무즈 해협 운송 차질로 카타르에 수십억 달러 손실 발생",
-   "핵심 장비 선적 지연으로 카타르에너지의 노스필드 확장 사업 차질"
-  ],
-  "tags": [
-   {
-    "scope": "sector",
-    "tickers": [],
-    "sector": "XLE",
-    "issue": "OIL_ENERGY",
-    "dir": "negative",
-    "stage": "done"
-   },
-   {
-    "scope": "sector",
-    "tickers": [],
-    "sector": "XLE",
-    "issue": "OIL_ENERGY",
-    "dir": "negative",
-    "stage": "done"
-   }
-  ],
-  "model": "gemini-3.5-flash-lite",
-  "at": "2026-12-05T12:46:23.472413+00:00",
-  "n_src": 900
- },
- "9fabec21cd35": {
-  "lines": [
-   "도널드 트럼프 미국 대통령이 마이클 왈츠 유엔대사를 백악관 대변인으로 지명",
-   "마이클 왈츠 백악관 대변인 지명자의 업무 시작일 1월 1일 예정"
-  ],
-  "tags": [
-   {
-    "scope": "market",
-    "tickers": [],
-    "sector": null,
-    "issue": "GEOPOLITICS",
-    "dir": "neutral",
-    "stage": "done"
-   },
-   {
-    "scope": "market",
-    "tickers": [],
-    "sector": null,
-    "issue": "GEOPOLITICS",
-    "dir": "neutral",
-    "stage": "talk"
-   }
-  ],
-  "model": "gemini-3.5-flash-lite",
-  "at": "2026-12-05T12:46:23.472413+00:00",
-  "n_src": 900
- },
- "8b4d2f15222e": {
-  "lines": [
-   "엔비디아 젠슨 황 CEO의 워싱턴 청문회 출석"
-  ],
-  "tags": [
-   {
-    "scope": "stock",
-    "tickers": [
-     "NVDA"
-    ],
-    "sector": "SMH",
-    "issue": "REGULATION",
-    "dir": "uncertain",
-    "stage": "done"
-   }
-  ],
-  "model": "gemini-3.5-flash-lite",
-  "at": "2026-12-05T12:46:23.472413+00:00",
-  "n_src": 900
- },
- "5f799b2773f4": {
-  "lines": [
-   "2015년 베이징의 초미세먼지 위험수위 기록",
-   "2019년 중국의 온실가스 배출량 선진국 전체 추월"
-  ],
-  "tags": [
-   {
-    "scope": "sector",
-    "tickers": [],
-    "sector": "XLB",
-    "issue": "OTHER",
-    "dir": "negative",
-    "stage": "done"
-   },
-   {
-    "scope": "sector",
-    "tickers": [],
-    "sector": "XLB",
-    "issue": "OTHER",
-    "dir": "negative",
-    "stage": "done"
-   }
-  ],
-  "model": "gemini-3.5-flash-lite",
-  "at": "2026-12-05T12:46:27.407184+00:00",
-  "n_src": 900
- },
- "68b8fac1a2aa": {
-  "lines": [
-   "8월 취미용품 지출 전년 동기 대비 7.9% 증가",
-   "취미 관련 거래 건수 3.4% 증가"
-  ],
-  "tags": [
-   {
-    "scope": "sector",
-    "tickers": [],
-    "sector": "XLY",
-    "issue": "GROWTH_JOBS",
-    "dir": "positive",
-    "stage": "done"
-   },
-   {
-    "scope": "sector",
-    "tickers": [],
-    "sector": "XLY",
-    "issue": "GROWTH_JOBS",
-    "dir": "positive",
-    "stage": "done"
-   }
-  ],
-  "model": "gemini-3.5-flash-lite",
-  "at": "2026-12-05T12:46:27.407184+00:00",
-  "n_src": 900
- },
  "a865acc389f6": {
   "lines": [
    "미국 육군, 2009년 총기 난사범 니달 하산 사형 집행",
@@ -4046,6 +3609,228 @@
   ],
   "model": "gemini-3.5-flash-lite",
   "at": "2026-12-11T21:46:34.735459+00:00",
+  "n_src": 900
+ },
+ "4e1d9ef95bc1": {
+  "lines": [
+   "샘 올트먼, 빌 게이츠 등 유명인 여권 및 생체 정보 유출 확인"
+  ],
+  "tags": [
+   {
+    "scope": "sector",
+    "tickers": [],
+    "sector": "XLC",
+    "issue": "REGULATION",
+    "dir": "negative",
+    "stage": "done"
+   }
+  ],
+  "model": "groq:qwen/qwen3.8-27b",
+  "at": "2026-12-12T12:49:41.211182+00:00",
+  "n_src": 900
+ },
+ "b88e8deaa686": {
+  "lines": [
+   "2026년 미국 중고차 경매 시장 물동량 약 1200만 대 전망",
+   "맨하임, 온라인 경매 경쟁사 대응 위해 시설 투자 확대"
+  ],
+  "tags": [
+   {
+    "scope": "sector",
+    "tickers": [],
+    "sector": "XLY",
+    "issue": "GROWTH_JOBS",
+    "dir": "neutral",
+    "stage": "talk"
+   },
+   {
+    "scope": "sector",
+    "tickers": [],
+    "sector": "XLY",
+    "issue": "CORP_EVENT",
+    "dir": "positive",
+    "stage": "done"
+   }
+  ],
+  "model": "groq:qwen/qwen3.8-27b",
+  "at": "2026-12-12T12:49:41.211182+00:00",
+  "n_src": 900
+ },
+ "20bff81543d8": {
+  "lines": [
+   "어벤져스, 더 던 3편 개봉 앞두고 영화표 재판매 급증",
+   "뉴욕 AMC 극장 더 던 3편 2매 600달러에 거래"
+  ],
+  "tags": [
+   {
+    "scope": "sector",
+    "tickers": [],
+    "sector": "XLC",
+    "issue": "OTHER",
+    "dir": "neutral",
+    "stage": "done"
+   },
+   {
+    "scope": "sector",
+    "tickers": [],
+    "sector": "XLC",
+    "issue": "OTHER",
+    "dir": "neutral",
+    "stage": "done"
+   }
+  ],
+  "model": "groq:qwen/qwen3.8-27b",
+  "at": "2026-12-12T12:49:41.211182+00:00",
+  "n_src": 900
+ },
+ "ec544206a021": {
+  "lines": [
+   "소포스, 33명 팀에 12개 채용 직무 추가",
+   "소포스, 향후 6주 동안 50명 규모로 인력 확대 계획"
+  ],
+  "tags": [
+   {
+    "scope": "sector",
+    "tickers": [],
+    "sector": "XLK",
+    "issue": "GROWTH_JOBS",
+    "dir": "positive",
+    "stage": "done"
+   },
+   {
+    "scope": "sector",
+    "tickers": [],
+    "sector": "XLK",
+    "issue": "GROWTH_JOBS",
+    "dir": "positive",
+    "stage": "talk"
+   }
+  ],
+  "model": "gemini-3.5-flash-lite",
+  "at": "2026-12-12T12:49:42.799981+00:00",
+  "n_src": 900
+ },
+ "a31ba76f09ec": {
+  "lines": [
+   "금요일 10년 만기 프랑스 국채 수익률 약 16.05bp 하락"
+  ],
+  "tags": [
+   {
+    "scope": "market",
+    "tickers": [],
+    "sector": null,
+    "issue": "RATES_FED",
+    "dir": "positive",
+    "stage": "done"
+   }
+  ],
+  "model": "gemini-3.5-flash-lite",
+  "at": "2026-12-12T12:49:42.799981+00:00",
+  "n_src": 900
+ },
+ "04fb7130e45d": {
+  "lines": [
+   "텍사스주지사 선거 관련 칼시 블록딜 5건 발생",
+   "그레그 애벗 승리 계약에 200만 달러 투입"
+  ],
+  "tags": [
+   {
+    "scope": "market",
+    "tickers": [],
+    "sector": null,
+    "issue": "MARKET_STRUCTURE",
+    "dir": "neutral",
+    "stage": "done"
+   },
+   {
+    "scope": "market",
+    "tickers": [],
+    "sector": null,
+    "issue": "MARKET_STRUCTURE",
+    "dir": "neutral",
+    "stage": "done"
+   }
+  ],
+  "model": "gemini-3.5-flash-lite",
+  "at": "2026-12-12T12:49:42.799981+00:00",
+  "n_src": 900
+ },
+ "10632b2de19b": {
+  "lines": [
+   "유럽 에너지 저장 하드웨어 스타트업 지분 투자금 23억 1000만 달러 기록",
+   "중국 전 세계 폴리실리콘 및 웨이퍼·태양전지 생산 90% 이상 담당",
+   "중국 전 세계 리튬이온 배터리 생산 능력 80% 이상 차지"
+  ],
+  "tags": [
+   {
+    "scope": "sector",
+    "tickers": [],
+    "sector": "XLE",
+    "issue": "MARKET_STRUCTURE",
+    "dir": "neutral",
+    "stage": "done"
+   },
+   {
+    "scope": "sector",
+    "tickers": [],
+    "sector": "XLE",
+    "issue": "MARKET_STRUCTURE",
+    "dir": "neutral",
+    "stage": "done"
+   },
+   {
+    "scope": "sector",
+    "tickers": [],
+    "sector": "XLE",
+    "issue": "MARKET_STRUCTURE",
+    "dir": "neutral",
+    "stage": "done"
+   }
+  ],
+  "model": "gemini-3.5-flash-lite",
+  "at": "2026-12-12T12:49:45.405098+00:00",
+  "n_src": 900
+ },
+ "e55af5d7507d": {
+  "lines": [
+   "엔비디아 CEO 젠슨 황 복귀 관련 도널드 트럼프 역할 조사 강화"
+  ],
+  "tags": [
+   null
+  ],
+  "model": "gemini-3.5-flash-lite",
+  "at": "2026-12-12T12:49:45.405098+00:00",
+  "n_src": 900
+ },
+ "8466be6570ce": {
+  "lines": [
+   "미국 식품의약국 일라이 릴리 파운다요 제2형 당뇨병 치료제 승인",
+   "미국 식품의약국 4월 파운다요 체중 관리 용도 최초 허가"
+  ],
+  "tags": [
+   {
+    "scope": "stock",
+    "tickers": [
+     "LLY"
+    ],
+    "sector": "XLV",
+    "issue": "REGULATION",
+    "dir": "positive",
+    "stage": "done"
+   },
+   {
+    "scope": "stock",
+    "tickers": [
+     "LLY"
+    ],
+    "sector": "XLV",
+    "issue": "REGULATION",
+    "dir": "positive",
+    "stage": "done"
+   }
+  ],
+  "model": "gemini-3.5-flash-lite",
+  "at": "2026-12-12T12:49:45.405098+00:00",
   "n_src": 900
  }
 }
