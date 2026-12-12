@@ -1,8 +1,8 @@
-# 증권사 리포트 칼럼 — 후보 · 고르기 · 초안 (반자동: 초안까지 자동, 발행은 사람이 손질 뒤)
+# 증권사 리포트 칼럼 — 후보 · 자동 고르기 · 초안 (초안까지 자동, 발행은 사람이 손질 뒤)
 #
 # 세 가지 실행(mode):
-#   candidates — 화 · 금 07:00 KST(Worker) · 지난 14일 리포트로 재료 묶기 → 후보 2 ~ 3개(Gemini 3.1 lite 1회)
-#   pick       — 사람이 Run workflow 에 후보 번호를 넣음 → `대기` 로 적기만(AI 0)
+#   candidates — 화 · 금 07:00 KST(Worker) · 지난 14일 리포트로 재료 묶기 → 후보 2 ~ 3개(Gemini 3.1 lite 1회) → 재료 점수가 가장 큰 후보를 자동으로 `대기`
+#   pick       — 자동으로 고른 번호를 사람이 바꿀 때만(AI 0)
 #   slot       — 매일 09 · 10 · 12 · 14시 KST(Worker) · 대기가 있으면 초안(고급 모델 3.8 Flash → 4 Hydrogen, 재시도 없음).
 #                503(과부하)이면 다음 칸에서 다시 · 하루 한도에 걸린 모델은 그날 쉼 · 고급 요청 하루 6회 상한. 09시 = Gemini 503 이 가장 적은 시각
 # 쓰기: 비공개 상태 저장소 alphascope-state 의 columns-state 브랜치 broker-column/ 만 — state.json · {날짜}/material · candidates · draft.
@@ -16,8 +16,8 @@ on:
       mode:
         description: 'candidates = 후보 뽑기 · pick = 후보 번호 고르기 · slot = 대기 중인 초안 쓰기'
         type: choice
-        options: [pick, candidates, slot]
-        default: pick
+        options: [candidates, slot, pick]
+        default: candidates
       pick:
         description: '고른 후보 번호 (mode = pick)'
         default: '1'

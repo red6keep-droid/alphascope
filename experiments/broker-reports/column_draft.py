@@ -724,12 +724,23 @@ def cmd_candidates(a):
     json.dump(res, open(os.path.join(folder, "candidates.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
     st = load_state(a.state)
     st["last_candidates"] = until
+    n = auto_pick(mat, res["candidates"])
+    st["pending"] = {"date": until, "pick": n, "at": now.isoformat(timespec="minutes"), "auto": True}
+    res["picked"] = n
+    json.dump(res, open(os.path.join(folder, "candidates.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
     save_state(a.state, st)
-    print(f"[column] 후보 {len(res['candidates'])}개 · 리포트 {mat['n_reports']}건 · 모델 {res['model']}")
+    print(f"[column] 후보 {len(res['candidates'])}개 · 리포트 {mat['n_reports']}건 · 모델 {res['model']} · 자동으로 {n}번 대기")
+
+
+def auto_pick(mat, cands):
+    """사람이 고르지 않는다(12-12 사용자) — 후보가 쓰는 묶음의 재료 점수 합이 가장 큰 것. 같으면 앞 번호."""
+    score = {g["group"]: g["score"] for g in mat["groups"]}
+    best = max(range(len(cands)), key=lambda i: (sum(score.get(x, 0) for x in cands[i]["groups"]), -i))
+    return best + 1
 
 
 def cmd_pick(a):
-    """사용자가 고른 번호를 `대기` 로 적는다(AI 0). 초안은 다음 시도 칸(09 · 10 · 12 · 14시)이 쓴다."""
+    """자동으로 고른 번호를 사람이 바꿀 때만 — `대기` 를 그 번호로 고쳐 적는다(AI 0). 초안은 다음 시도 칸이 쓴다."""
     st = load_state(a.state)
     date = a.date or st.get("last_candidates")
     cj = os.path.join(a.state, date or "", "candidates.json")

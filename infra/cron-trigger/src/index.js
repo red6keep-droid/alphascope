@@ -85,7 +85,7 @@ const KST_JOBS = {
   // 놓치면 같은 날 08:40(am) · 19:00(pm) 실행이 예비. :00 에 다른 gh-pages 푸시 없음(토 09:00 = 시세 위젯 정시와 겹치지 않음 — 주말 장 없음)
   "09:00": [
     { workflow: "commentary.yml", inputs: { scheduled: "true", slot: "pm" }, when: KST_SAT },
-    // 증권사 리포트 칼럼 초안 시도 칸 — 대기(사람이 고른 후보)가 있을 때만 고급 모델을 부른다. 09시 = Gemini 503 이 가장 적은 시각(방송 수집기 집계),
+    // 증권사 리포트 칼럼 초안 시도 칸 — 대기(자동으로 고른 후보)가 있을 때만 고급 모델을 부른다. 09시 = Gemini 503 이 가장 적은 시각(방송 수집기 집계),
     // 503 이면 10 · 12 · 14시 칸이 다시. 대기가 없으면 AI 0 으로 끝남. 매일. :00 에 gh-pages 쓰지 않음(상태 저장소만)
     { workflow: "broker-column.yml", inputs: { mode: "slot", scheduled: "true" } },
   ],
@@ -93,7 +93,7 @@ const KST_JOBS = {
   "12:00": [{ workflow: "broker-column.yml", inputs: { mode: "slot", scheduled: "true" } }],
   "14:00": [{ workflow: "broker-column.yml", inputs: { mode: "slot", scheduled: "true" } }],
   "07:00": [
-    // 증권사 리포트 칼럼 후보(3.1 lite 1회) — 화 · 금(월 · 목 19:30 리포트 받기 뒤). 사람이 번호를 고르면 다음 시도 칸에서 초안
+    // 증권사 리포트 칼럼 후보(3.1 lite 1회) — 화 · 금(월 · 목 19:30 리포트 받기 뒤). 재료 점수가 가장 큰 후보를 자동으로 대기 → 09시 칸부터 초안
     { workflow: "broker-column.yml", inputs: { mode: "candidates", scheduled: "true" }, when: KST_TUE_FRI },
     { workflow: "commentary.yml", inputs: { scheduled: "true", slot: "am" }, when: KST_SUN },
     { workflow: "commentary.yml", inputs: { scheduled: "true", slot: "pm" }, when: KST_SUN },
