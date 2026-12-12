@@ -305,14 +305,14 @@ def _ticker(sym):
     return yf.Ticker(sym)
 
 
-def prefetch_home(syms):
-    """HOME_SOURCE_ADDRESS(집 VPN 주소)가 있으면 종목별 등급 변경 · 실적 일정을 따로 프로세스(yahoo_home.py)로 집 IP 에서 받아
-    _UD · _EARN 을 채운다. GitHub 주소로 받은 등급 변경 표는 11월 중순 뒤 줄이 비어 있었다(12-12 시험)."""
-    if not os.environ.get("HOME_SOURCE_ADDRESS", "").strip() or not syms:
+def prefetch_tables(syms):
+    """종목별 등급 변경 · 실적 일정을 따로 프로세스(yahoo_tables.py)로 야후 아시아 서버에서 받아 _UD · _EARN 을 채운다.
+    미국 서버의 등급 변경 표는 11월 중순 뒤 줄이 비어 있다(experiments/yahoo_asia.py)."""
+    if not syms:
         return
     import tempfile
-    out = os.path.join(tempfile.mkdtemp(), "yahoo_home.json")
-    subprocess.run([sys.executable, os.path.join(HERE, "yahoo_home.py"), ",".join(sorted(syms)), "--out", out], check=True)
+    out = os.path.join(tempfile.mkdtemp(), "yahoo_tables.json")
+    subprocess.run([sys.executable, os.path.join(HERE, "yahoo_tables.py"), ",".join(sorted(syms)), "--out", out], check=True)
     for sym, row in json.load(open(out, encoding="utf-8")).items():
         if "ud" in row:
             u = pd.DataFrame(row["ud"])
@@ -705,7 +705,7 @@ def main():
     if days:
         rate_test(cands_cal, h0, h1)  # 참고 값만
     OWNH = own_hourly({r["ysym"] for r in rows if "verdict" not in r and r["kind_layer"] != "종목"}, h0, h1) if a.rule != "v1" and days else {}
-    prefetch_home({r["sym"] for r in rows if "verdict" not in r and r["kind_layer"] == "종목"})
+    prefetch_tables({r["sym"] for r in rows if "verdict" not in r and r["kind_layer"] == "종목"})
     prev_rec = []
     if a.prev and os.path.exists(a.prev):
         prev_rec = [json.loads(x) for x in open(a.prev, encoding="utf-8") if x.strip()]

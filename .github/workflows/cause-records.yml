@@ -1,7 +1,7 @@
 # 가격 원인 판정 기록부(미국) — 끝난 정규장 날의 큰 움직임을 같은 규칙(v2)으로 판정해 한 줄씩 쌓는다.
 #
 # 실행: 화 ~ 토 00:00 UTC = KST 09:00(미국 장 마감 뒤 · quick-data 08:20 과 안 겹침). 빠진 날(휴장 · 실패)은 다음 실행이 이어서 판정.
-# 읽기: 야후 일봉 · 1시간(GitHub 주소), 야후 등급 변경 · 실적 일정(집 IP VPN, 판정할 종목만 하루 약 16개), SEC 접수 목록(종목 줄마다 1회), FRED 발표 일정, 국채 입찰 · 연준 일정, 뉴스 분류 기록(news-records, 읽기만).
+# 읽기: 야후 일봉 · 1시간, 야후 등급 변경 · 실적 일정(아시아 서버, 판정할 종목만 하루 약 16개), SEC 접수 목록(종목 줄마다 1회), FRED 발표 일정, 국채 입찰 · 연준 일정, 뉴스 분류 기록(news-records, 읽기만).
 # 쓰기: 비공개 상태 저장소 alphascope-state 의 cause-records 브랜치(records/cause/us — 덧붙이기만) · 하루 푸시 1회 · 몇십 KB.
 # AI 0 · 웹 검색 0 · Blogger 0 · gh-pages 0. 실패해도 화면에 영향 없음(아직 읽는 화면 없음).
 name: 가격 원인 판정 기록부
@@ -65,33 +65,14 @@ jobs:
           pip install -q python-dotenv
           cd experiments/issue_store && python -c "import datetime, fetch_fomc; fetch_fomc.main(datetime.date.today().year - 1)"
 
-      # 종목별 야후 요청(등급 변경 · 실적 일정)은 집 IP 로 — GitHub 주소로 받은 등급 변경 표는 11월 중순 뒤 줄이 비어 있었다(12-12 시험).
-      # newfact 계정(유튜브 수집과 계정 · IP 따로). 09:00 에는 이 계정을 쓰는 다른 실행이 없다(14:30 집 IP 받기 · 15:50 · 16:40).
-      - name: 집 공유기 VPN 연결
-        id: vpn
-        continue-on-error: true
-        run: sudo env VPN_SERVER="$VPN_SERVER" VPN_PSK="$VPN_PSK" VPN_USER="$VPN_USER" VPN_PASSWORD="$VPN_PASSWORD" GITHUB_OUTPUT="$GITHUB_OUTPUT" bash scripts/vpn/vpn-up.sh
-        env:
-          VPN_SERVER: ${{ secrets.VPN_SERVER }}
-          VPN_PSK: ${{ secrets.VPN_PSK }}
-          VPN_USER: ${{ secrets.VPN_USER_NEWFACT }}
-          VPN_PASSWORD: ${{ secrets.VPN_PASSWORD_NEWFACT }}
-
-      # VPN 이 안 열린 날은 판정하지 않는다 — 등급 변경이 빠진 줄을 굳히지 않게. 빠진 날은 다음 실행이 이어서 판정
+      # 종목별 야후 요청(등급 변경 · 실적 일정)은 야후 아시아 서버로 — 미국 서버의 등급 변경 표는 11월 중순 뒤 줄이 비어 있다
+      # (experiments/yahoo_asia.py). 아시아 주소를 못 구한 날은 판정하지 않는다 — 빠진 날은 다음 실행이 이어서 판정
       - name: Judge
         env:
           FRED_API_KEY: ${{ secrets.FRED_API_KEY }}
           CAUSE_MAIN: ${{ github.workspace }}
-          HOME_SOURCE_ADDRESS: ${{ steps.vpn.outputs.ok == 'true' && steps.vpn.outputs.ip || '' }}
-          VPN_SERVER: ${{ secrets.VPN_SERVER }}
         run: |
-          export VPN_EXPECT=$(getent ahostsv4 "$VPN_SERVER" | awk 'NR==1{print $1}'); echo "::add-mask::$VPN_EXPECT"
-          [ -z "$HOME_SOURCE_ADDRESS" ] && { echo "::error::집 IP(VPN) 연결 실패 — 판정하지 않음(빠진 날은 다음 실행이 이어 감)"; exit 1; }
           python experiments/cause-records/cause_daily.py --store "$STORE" --news-ref state/news-records
-
-      - name: VPN 끊기
-        if: always() && steps.vpn.outcome != 'skipped'
-        run: sudo bash scripts/vpn/vpn-down.sh || true
 
       - name: Save records (alphascope-state cause-records)
         if: github.event_name == 'schedule' || inputs.deploy
