@@ -100,6 +100,7 @@ WT = os.path.abspath(os.path.join(ROOT, ".."))
 # 본 폴더(data/store · .env · 상태 참조) — worktree 에서는 옆의 AlphaScope, CI 에서는 체크아웃 폴더. CAUSE_MAIN 으로 정할 수 있다
 MAIN = os.environ.get("CAUSE_MAIN") or next((p for p in (os.path.join(WT, "AlphaScope"), ROOT) if os.path.isdir(os.path.join(p, ".git")) or os.path.exists(os.path.join(p, ".git"))), ROOT)
 MISSING = {}  # 못 받은 출처 — 줄의 sources 칸에 `못 받음`으로 적는다
+FAILED = set()  # (출처, 종목) — 종목마다 못 받은 출처
 
 
 def _env(name):
@@ -286,6 +287,8 @@ def earnings_candidates(sym, lo, hi):
             _EARN[sym] = [] if e is None else [pd.Timestamp(x).tz_convert(ET).tz_localize(None) for x in e.index]
         except Exception:  # noqa: BLE001
             _EARN[sym] = []
+        if not _EARN[sym]:  # 지난 실적 날이 하나도 없으면 받지 못한 것
+            FAILED.add(("실적 일정", sym))
     out = []
     for t in _EARN[sym]:
         if lo <= t <= hi:
@@ -304,6 +307,8 @@ def broker_candidates(sym, lo, hi):
             _UD[sym] = u if u is not None else pd.DataFrame()
         except Exception:  # noqa: BLE001
             _UD[sym] = pd.DataFrame()
+        if _UD[sym].empty:  # 큰 종목은 지난 등급 변경이 늘 있다 — 비었으면 받지 못한 것
+            FAILED.add(("등급 변경", sym))
     u = _UD[sym]
     out = []
     if u.empty:
@@ -698,7 +703,8 @@ def main():
             c4, nmiss = stock_news_candidates(a.news_ref, r["sym"], lo, hi)
             cands = c1 + c2 + c3
             r["articles"] = [{"t": c["t"].strftime("%m-%d %H:%M"), "title": c["label"], "issue": c["event"]} for c in c4][:8]
-            r["sources"] = {"SEC": err or len(c1), "실적 일정": len(c2), "등급 변경": len(c3),
+            r["sources"] = {"SEC": err or len(c1), "실적 일정": "못 받음" if ("실적 일정", r["sym"]) in FAILED else len(c2),
+                            "등급 변경": "못 받음" if ("등급 변경", r["sym"]) in FAILED else len(c3),
                             "뉴스": "기록 없음" if nmiss else len(c4)}
         else:
             allc, nmiss = macro_candidates(a.news_ref, lo, hi, cands_cal)
