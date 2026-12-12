@@ -236,7 +236,15 @@ def event_day(post):
     pd = datetime.date.fromisoformat(post["date"])
     text = " ".join([post.get("summary") or ""] + _paras(post.get("body"))[:1])
     days = []
-    for n in re.findall(r"(?<![\d.,])(\d{1,2})일(?![간째])", text):
+    # 달이 적힌 날(`11월 22일` · `2027년 3월 17일`) = 그 달 그대로 읽는다 — 달을 버리고 `17일` 만 읽으면 지난달 17일로 잡혔다(12-12 미국 기사 시험)
+    for y, mo, n in re.findall(r"(?:(\d{4})년\s*)?(?<!\d)(\d{1,2})월\s*(\d{1,2})일(?![간째])", text):
+        try:
+            d = datetime.date(int(y) if y else pd.year, int(mo), int(n))
+        except ValueError:
+            continue
+        if 0 <= (pd - d).days <= 14:   # 글 날짜 앞 14일 안만(Timeline 창과 같은 폭) — 앞으로 있을 일 · 오래된 배경 날짜(`지난 10월 14일`)는 사건 날이 아니다
+            days.append(d)
+    for n in re.findall(r"(?<![\d.,])(?<!월 )(?<!월)(\d{1,2})일(?![간째])", text):
         n = int(n)
         if not 1 <= n <= 31:
             continue
@@ -569,7 +577,7 @@ def trail_texts(t):
         head = f"{period} {dk.josa(name, '은')} {w}했고 같은 업종 {pw[0][0] + '도' if a and a == w else dk.josa(pw[0][0], '은')} {a + '했습니다.' if a else '그대로였습니다.'}"
     elif bw is not None:
         a = _word(bw)
-        head = f"{period} {dk.josa(name, '은')} {w}했고 코스피{'도' if a == w else '는'} {a + '했습니다.' if a else '그대로였습니다.'}"
+        head = f"{period} {dk.josa(name, '은')} {w}했고 {t['base'][0] + '도' if a == w else dk.josa(t['base'][0], '은')} {a + '했습니다.' if a else '그대로였습니다.'}"   # 비교 지수 이름 = base(한국 코스피 · 미국 S&P 500)
     else:
         head = f"{period} {dk.josa(name, '은')} {w}했습니다."
     # 첫 문장 — 기준일 종가와 견준 날마다 값(넷 이상이면 마지막 날만, 그래프에 전부 있음)
@@ -583,7 +591,7 @@ def trail_texts(t):
         body = "고, ".join(f"{_dd(d)} {_p2(v)} {hl(v)}" for d, v in shown) + "습니다."
     first = f"{int(t['d0'][5:7])}월 {_dd(t['d0'])} 종가와 견주면 {dk.josa(name, '은')} {body}"
     # 나머지 — 같은 날(까지) 같은 업종 두 종목 · 코스피
-    items = list(pw) + ([("코스피", bw)] if bw is not None else [])
+    items = list(pw) + ([(t["base"][0], bw)] if bw is not None else [])
     rest = ""
     if items:
         lead = "같은 날" if one else f"{_dd(after[-1])}까지"
