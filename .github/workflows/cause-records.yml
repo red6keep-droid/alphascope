@@ -1,0 +1,101 @@
+# 가격 원인 판정 기록부(미국) — 끝난 정규장 날의 큰 움직임을 같은 규칙(v2)으로 판정해 한 줄씩 쌓는다.
+#
+# 실행: 화 ~ 토 00:00 UTC = KST 09:00(미국 장 마감 뒤 · quick-data 08:20 과 안 겹침). 빠진 날(휴장 · 실패)은 다음 실행이 이어서 판정.
+# 읽기: 야후 일봉 · 1시간, SEC 접수 목록(종목 줄마다 1회), FRED 발표 일정, 국채 입찰 · 연준 일정, 뉴스 분류 기록(news-records, 읽기만).
+# 쓰기: 비공개 상태 저장소 alphascope-state 의 cause-records 브랜치(records/cause/us — 덧붙이기만) · 하루 푸시 1회 · 몇십 KB.
+# AI 0 · 웹 검색 0 · Blogger 0 · gh-pages 0. 실패해도 화면에 영향 없음(아직 읽는 화면 없음).
+name: 가격 원인 판정 기록부
+
+on:
+  schedule:
+    - cron: '0 0 * * 2-6'
+  workflow_dispatch:
+    inputs:
+      deploy:
+        description: '상태 저장소에 올리기 (끄면 만들기만, 결과는 artifact)'
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: cause-records
+  cancel-in-progress: false
+
+jobs:
+  cause-records:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    env:
+      STORE: /tmp/cause-store
+      PYTHONIOENCODING: utf-8
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+
+      - name: Install
+        run: pip install "yfinance>=1.3.0,<2" "pandas>=2.0" numpy requests
+
+      # 지난 기록부를 받아 이어 쓴다. 브랜치를 못 받으면 멈춘다 — 빈 기록부로 처음부터 다시 쓰지 않게.
+      - name: Previous records (alphascope-state cause-records · news-records)
+        env:
+          STATE_DEPLOY_KEY: ${{ secrets.STATE_DEPLOY_KEY }}
+        run: |
+          [ -z "$STATE_DEPLOY_KEY" ] && { echo "::error::STATE_DEPLOY_KEY 없음 — 기록을 이어 쓸 수 없어 멈춤"; exit 1; }
+          mkdir -p ~/.ssh && printf '%s\n' "$STATE_DEPLOY_KEY" > ~/.ssh/state_key && chmod 600 ~/.ssh/state_key
+          ssh-keyscan -t ed25519 github.com >> ~/.ssh/known_hosts 2>/dev/null
+          export GIT_SSH_COMMAND="ssh -i ~/.ssh/state_key -o IdentitiesOnly=yes"
+          REPO=git@github.com:red6keep-droid/alphascope-state.git
+          git clone -q --depth 1 -b cause-records "$REPO" "$STORE"
+          git remote add state "$REPO"
+          git fetch -q --depth 30 state news-records:refs/remotes/state/news-records || echo "::warning::news-records 못 받음 — 기사 칸은 기록 없음"
+
+      # 연준 일정(data/store/calendar/fomc.csv)은 저장소에 없다 — 실행마다 지난해부터만 받는다(연준 페이지 3쪽 · FRED 2회).
+      # 못 받으면 층 줄의 sources 에 `연준 일정: 못 받음`
+      - name: FOMC calendar
+        continue-on-error: true
+        env:
+          FRED_API_KEY: ${{ secrets.FRED_API_KEY }}
+        run: |
+          pip install -q python-dotenv
+          cd experiments/issue_store && python -c "import datetime, fetch_fomc; fetch_fomc.main(datetime.date.today().year - 1)"
+
+      - name: Judge
+        env:
+          FRED_API_KEY: ${{ secrets.FRED_API_KEY }}
+          EDGAR_USER_AGENT: ${{ secrets.EDGAR_USER_AGENT }}
+          CAUSE_MAIN: ${{ github.workspace }}
+        run: |
+          [ -z "$EDGAR_USER_AGENT" ] && echo "::warning::EDGAR_USER_AGENT 없음 — SEC 출처는 줄마다 못 받음으로 남음"
+          python experiments/cause-records/cause_daily.py --store "$STORE" --news-ref state/news-records
+
+      - name: Save records (alphascope-state cause-records)
+        if: github.event_name == 'schedule' || inputs.deploy
+        run: |
+          cd "$STORE"
+          git config user.name "github-actions[bot]" && git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git config core.sshCommand "ssh -i ~/.ssh/state_key -o IdentitiesOnly=yes"
+          git add -A
+          if git diff --cached --quiet; then echo "바뀐 것 없음"; else git commit -q -m "cause records $(date -u +%FT%H:%MZ) [skip ci]" && git push -q origin HEAD:cause-records; fi
+          echo "기록부 $(du -sh --exclude=.git . | cut -f1)"
+
+      - name: Upload result
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: cause-records
+          path: /tmp/cause-store/records
+          if-no-files-found: ignore
+          retention-days: 7
+
+      - name: Notify failure
+        if: failure()
+        env:
+          SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
+        run: |
+          [ -z "$SLACK_WEBHOOK_URL" ] && exit 0
+          curl -sS -X POST -H 'Content-type: application/json' --data "{\"text\":\"🚨 워크플로 실패 — 가격 원인 판정 기록부 (화면 영향 없음, 다음 실행이 빠진 날을 이어서 판정)\n🔗 https://github.com/${{ github.repository }}/actions/runs/${{ github.run_id }}\"}" "$SLACK_WEBHOOK_URL" || true

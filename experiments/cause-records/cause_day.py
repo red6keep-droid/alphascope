@@ -96,12 +96,15 @@ RATE_SENSITIVE = {"XLRE", "XLU", "XLF", "KBE", "KRE", "ITB"}
 NEWS_SKIP_AREA = {"Flows", "Other", None}
 NEWS_SKIP_ISSUE = {"MARKET_STRUCTURE", "INVESTOR_CALLS", None}
 
-WT = os.path.abspath(os.path.join(ROOT, ".."))  # 데이터(data/store)는 본 폴더에 있다(무시 파일)
+WT = os.path.abspath(os.path.join(ROOT, ".."))
+# 본 폴더(data/store · .env · 상태 참조) — worktree 에서는 옆의 AlphaScope, CI 에서는 체크아웃 폴더. CAUSE_MAIN 으로 정할 수 있다
+MAIN = os.environ.get("CAUSE_MAIN") or next((p for p in (os.path.join(WT, "AlphaScope"), ROOT) if os.path.isdir(os.path.join(p, ".git")) or os.path.exists(os.path.join(p, ".git"))), ROOT)
+MISSING = {}  # 못 받은 출처 — 줄의 sources 칸에 `못 받음`으로 적는다
 
 
 def _env(name):
     v = os.environ.get(name, "").strip()
-    for base in (ROOT, os.path.join(WT, "AlphaScope")):
+    for base in (ROOT, MAIN):
         p = os.path.join(base, ".env")
         if not v and os.path.exists(p):
             for line in open(p, encoding="utf-8"):
@@ -217,7 +220,7 @@ def edgar(url):
 def cik(sym):
     global _CIK
     if _CIK is None:
-        p = os.path.join(WT, "AlphaScope", "data", "store", "character", "earn_raw", "us_cik.json")
+        p = os.path.join(MAIN, "data", "store", "character", "earn_raw", "us_cik.json")
         if os.path.exists(p):
             _CIK = json.load(open(p))
         else:
@@ -325,7 +328,7 @@ def news_items(ref, source, day):
         return _NEWS[key]
     p = f"{ref}:records/{source}/{day[:4]}/{day[5:]}.jsonl.gz"
     try:
-        raw = subprocess.run(["git", "-C", os.path.join(WT, "AlphaScope"), "show", p], capture_output=True, check=True).stdout
+        raw = subprocess.run(["git", "-C", MAIN, "show", p], capture_output=True, check=True).stdout
         rows = [json.loads(x) for x in gzip.decompress(raw).decode("utf-8").splitlines() if x.strip()]
     except Exception:  # noqa: BLE001
         rows = None
@@ -387,6 +390,7 @@ def macro_calendar(d0, d1):
             ds = [x["date"] for x in r.json().get("release_dates", [])]
         except Exception:  # noqa: BLE001
             ds = []
+            MISSING["FRED 일정"] = "못 받음"
         for dd in ds:
             hh, mm = map(int, t.split(":"))
             cal.append({"src": "발표 일정", "t": pd.Timestamp(dd) + pd.Timedelta(hours=hh, minutes=mm), "kind": "B2",
@@ -415,8 +419,10 @@ def macro_calendar(d0, d1):
             cal.append(ev(t, "EIA 원유 재고", scope="oil", guess=bool(wk & hol)))
         if day.weekday() == 1 and (day + pd.Timedelta(days=7)).month != day.month:
             cal.append(ev(day + pd.Timedelta(hours=10), "소비자 신뢰지수"))
-    fomc = os.path.join(WT, "AlphaScope", "data", "store", "calendar", "fomc.csv")
-    if os.path.exists(fomc):
+    fomc = os.path.join(MAIN, "data", "store", "calendar", "fomc.csv")
+    if not os.path.exists(fomc):
+        MISSING["연준 일정"] = "못 받음"
+    else:
         f = pd.read_csv(fomc)
         for _, r in f.iterrows():
             day = pd.Timestamp(r["day"])
@@ -570,10 +576,12 @@ def main():
     ap.add_argument("--news-ref", default="state/news-records")
     ap.add_argument("--prev")
     ap.add_argument("--rule", default=RULE, choices=["v1", "v2"])
+    ap.add_argument("--after-for", help="뒤 값만 더 셀 지난 판정 [{day, sym}] json — 판정 줄은 다시 만들지 않는다")
+    ap.add_argument("--hourly-out", help="판정한 날의 1시간 시세를 날짜별 json.gz 로 남길 폴더")
     a = ap.parse_args()
     d0 = pd.Timestamp(a.d0)
     d1 = pd.Timestamp(a.d1 or a.d0)
-    only = set(a.days.split(",")) if a.days else None
+    only = set(a.days.split(",")) - {"-"} if a.days else None  # `-` = 판정할 날 없음(뒤 값만)
 
     u = json.load(open(os.path.join(ROOT, "experiments", "ref", "universe_all.json"), encoding="utf-8"))["us"]
     for r in u:
@@ -650,10 +658,12 @@ def main():
     # 3 모양
     need_h = {r["ysym"] for r in rows if "verdict" not in r}
     print("1시간 받기", len(need_h))
-    H = hourly(need_h, d0, d1)
-    cands_cal = macro_calendar(d0, d1)
-    rate_test(cands_cal, d0, d1)  # 참고 값만
-    OWNH = own_hourly({r["ysym"] for r in rows if "verdict" not in r and r["kind_layer"] != "종목"}, d0, d1) if a.rule != "v1" else {}
+    h0, h1 = (days[0], days[-1]) if days else (d1, d1)  # 1시간 · 일정은 판정할 날만(뒤 값 때문에 d0 이 앞당겨져도)
+    H = hourly(need_h, h0, h1) if need_h else {}
+    cands_cal = macro_calendar(h0, h1) if days else []
+    if days:
+        rate_test(cands_cal, h0, h1)  # 참고 값만
+    OWNH = own_hourly({r["ysym"] for r in rows if "verdict" not in r and r["kind_layer"] != "종목"}, h0, h1) if a.rule != "v1" and days else {}
     prev_rec = []
     if a.prev and os.path.exists(a.prev):
         prev_rec = [json.loads(x) for x in open(a.prev, encoding="utf-8") if x.strip()]
@@ -694,7 +704,7 @@ def main():
                     c["own_k"], c["own_ok"] = k, (k is not None and k > 1)
                 r["own_proxy"] = proxy
             r["articles"] = [{"t": c["t"].strftime("%m-%d %H:%M"), "title": c["label"]} for c in arts][:8]
-            r["sources"] = {"발표 일정": len(cands), "뉴스": "기록 없음" if nmiss else len(arts)}
+            r["sources"] = {"발표 일정": len(cands), "뉴스": "기록 없음" if nmiss else len(arts), **MISSING}
         if rbig is None:  # 1시간 없음 → 몰린 칸을 모름 = 시각 △
             jr = judge([{**c, "t": None} for c in cands], "장중", d, prev, d, r["kind_layer"], layer_sym=s,
                        move_dir=r["dir"] if r["kind_layer"] == "종목" else 0, rule=a.rule)
@@ -763,6 +773,38 @@ def main():
                 v = float(res.iloc[i + 1:i + k + 1].sum()) * r["dir"]
                 after.append({"type": "after", "day": r["day"], "sym": r["sym"], "n": k, "pp": round(v, 2),
                               "x": round(v / sd, 2) if sd else None, "upto": cal[i + k].strftime("%Y-%m-%d")})
+
+    # 지난 판정의 뒤 값 — 판정 줄은 고치지 않고 after 줄만(제4조). 셀 수 없는 대상은 pp 빈칸 + 까닭으로 닫는다
+    if a.after_for:
+        by_sym = {L["sym"]: L for L in lines.values()}
+        for q in json.load(open(a.after_for, encoding="utf-8")):
+            L = by_sym.get(q["sym"])
+            d = pd.Timestamp(q["day"])
+            if L is None or d not in cal:
+                for k in q.get("need", (1, 5, 10)):
+                    after.append({"type": "after", "day": q["day"], "sym": q["sym"], "n": k, "pp": None, "x": None,
+                                  "why": "일봉 줄 없음" if L is None else "거래일 아님"})
+                continue
+            i = cal.index(d)
+            res = L["resid"]
+            sd = res.iloc[max(0, i - 60):i].std()
+            for k in q.get("need", (1, 5, 10)):
+                if i + k < len(cal) and not res.iloc[i + 1:i + k + 1].isna().all():
+                    v = float(res.iloc[i + 1:i + k + 1].sum()) * q["dir"]
+                    after.append({"type": "after", "day": q["day"], "sym": q["sym"], "n": k, "pp": round(v, 2),
+                                  "x": round(v / sd, 2) if sd else None, "upto": cal[i + k].strftime("%Y-%m-%d")})
+
+    if a.hourly_out:
+        os.makedirs(a.hourly_out, exist_ok=True)
+        for d in days:
+            i = cal.index(d)
+            lo, hi = cal[i - 1] + pd.Timedelta(hours=16), d + pd.Timedelta(hours=16)
+            keep = {}
+            for s in sorted({r["ysym"] for r in rows if r["day"] == d.strftime("%Y-%m-%d")} & set(H)):
+                w = H[s][(H[s].index >= lo) & (H[s].index < hi)]
+                keep[s] = [[t.strftime("%m-%d %H:%M"), round(float(o), 4), round(float(c), 4)] for t, o, c in zip(w.index, w["Open"], w["Close"])]
+            with gzip.open(os.path.join(a.hourly_out, d.strftime("%Y-%m-%d") + ".json.gz"), "wt", encoding="utf-8") as f:
+                json.dump({"day": d.strftime("%Y-%m-%d"), "tz": "동부", "cols": ["t", "open", "close"], "bars": keep}, f, ensure_ascii=False)
 
     with open(a.out, "w", encoding="utf-8") as f:
         for r in rows:
