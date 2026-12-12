@@ -233,7 +233,10 @@ _SUBS = {}
 
 
 def sec_candidates(sym, lo, hi):
-    c = cik(sym)
+    try:
+        c = cik(sym)
+    except Exception as e:  # noqa: BLE001 — 종목 번호 목록을 못 받으면 줄마다 `못 받음`, 판정은 이어 간다
+        return [], f"SEC 못 받음({e})"
     if not c:
         return [], "CIK 없음"
     if sym not in _SUBS:

@@ -70,7 +70,8 @@ jobs:
           EDGAR_USER_AGENT: ${{ secrets.EDGAR_USER_AGENT }}
           CAUSE_MAIN: ${{ github.workspace }}
         run: |
-          [ -z "$EDGAR_USER_AGENT" ] && echo "::warning::EDGAR_USER_AGENT 없음 — SEC 출처는 줄마다 못 받음으로 남음"
+          # SEC 연락처가 없으면 판정하지 않고 멈춘다 — SEC 없이 굳은 줄을 남기지 않게. 시크릿을 넣은 뒤 첫 실행이 빠진 날을 이어서 판정
+          [ -z "$EDGAR_USER_AGENT" ] && { echo "::error::EDGAR_USER_AGENT 없음 — 판정하지 않음(빠진 날은 다음 실행이 이어 감)"; exit 1; }
           python experiments/cause-records/cause_daily.py --store "$STORE" --news-ref state/news-records
 
       - name: Save records (alphascope-state cause-records)
