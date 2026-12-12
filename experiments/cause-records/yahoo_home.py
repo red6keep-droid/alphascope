@@ -42,6 +42,8 @@ def main():
         except Exception as e:  # noqa: BLE001
             row["earn_err"] = str(e)[:200]
         out[sym] = row
+        top = (row.get("ud") or [{}])[0]
+        print(f"  {sym} 등급 변경 {len(row.get('ud') or [])}줄 · 맨 위 {top.get('t')} {top.get('Firm')} {top.get('Action')} · 실적 {len(row.get('earn') or [])}", flush=True)
     json.dump(out, open(a.out, "w", encoding="utf-8"), ensure_ascii=False, default=str)
     print("집 IP 야후", len(out), "종목 · 등급 변경 못 받음", sum("ud_err" in r for r in out.values()))
 
