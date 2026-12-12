@@ -3741,15 +3741,6 @@ function newsStrip(box, track, dotBox) {
   }).catch(function () {});
 })();
 
-/* ============================================================ 내린 화면 표시 = html.nf-scrolled
-   맨 위에서 조금이라도 내리면 붙고, 맨 위로 돌아오면 뗀다 — 고정 제목 줄 아래 선을 내렸을 때만 그린다(CSS, 모든 상세 페이지) */
-(function () {
-  'use strict';
-  var h = document.documentElement;
-  function mark() { h.classList.toggle('nf-scrolled', (window.scrollY || 0) > 0); }
-  mark(); window.addEventListener('scroll', mark, { passive: true });
-})();
-
 /* ============================================================ `함께 보는 페이지` 자리
    렌더러는 본문 맨 끝에 [data-related] 를 둔다 — 이미 게시된 글까지 테마가 버튼 줄(+ 댓글 판) 아래로 옮긴다.
    본문 끝 구분선 판정(아래 .ends-text)보다 먼저 옮겨야 옮긴 뒤 본문 끝으로 정한다 */

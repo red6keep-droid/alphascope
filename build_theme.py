@@ -610,6 +610,9 @@ TEMPLATE = """<?xml version="1.0" encoding="UTF-8" ?>
     <meta content='width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no' name='viewport'/>
     <!-- 화면 확대 · 축소 없음: 안드로이드 = 위 viewport, 아이폰 사파리 = viewport 를 무시해서 두 손가락 손짓(gesturestart)을 막음 -->
     <script>document.addEventListener('gesturestart', function (e) { e.preventDefault(); }, { passive: false });</script>
+    <!-- 내린 화면 표시(html.nf-scrolled) = 고정 제목 줄 아래 선을 내렸을 때만 화면 끝까지 그린다(CSS). 맨 앞 독립 스크립트 — 뒤 스크립트가 멈춰도 돈다.
+         홈 화면 앱 · 뒤로 가기로 돌아온 화면(pageshow)에서도 다시 잰다. 스크롤 값 = 창 · 문서 둘 중 큰 것 -->
+    <script>(function () { var h = document.documentElement; function m() { var y = Math.max(window.pageYOffset || 0, h.scrollTop || 0, document.body ? document.body.scrollTop : 0); h.classList.toggle('nf-scrolled', y > 0); } m(); window.addEventListener('scroll', m, { passive: true }); document.addEventListener('scroll', m, { passive: true, capture: true }); window.addEventListener('pageshow', m); window.addEventListener('load', m); document.addEventListener('DOMContentLoaded', m); })();</script>
     <title><data:view.title.escaped/></title>
     <!-- 홈 · 목록 페이지는 Blogger 가 목록 속 글 그림을 og:image 로 먼저 단다 → 로고를 그보다 앞에 -->
     <b:if cond='data:view.isMultipleItems'>
