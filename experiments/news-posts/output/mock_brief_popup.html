@@ -1884,8 +1884,8 @@ body#layout .main-content { display: block; max-width: none; padding: 0; }
 <style>.news-pop .rt-pop-box { position: relative; }
 .news-pop .pop-shade { position: absolute; left: 0; right: 0; height: 14px; pointer-events: none; background: radial-gradient(farthest-side at 50% 100%, rgba(15,23,42,.18), rgba(15,23,42,0)); }
 .news-pop .pop-shade[hidden], .news-pop .pop-more[hidden] { display: none; }
-.news-pop .pop-more { flex: none; display: flex; align-items: center; justify-content: center; gap: 2px; padding: 6px 0 12px; font-size: 13px; line-height: 18px; color: #9CA3AF; }
-.news-pop .pop-more svg { width: 12px; height: 12px; display: block; }
+.news-pop .pop-more { flex: none; display: flex; align-items: center; justify-content: center; gap: 2px; padding: 16px 0 22px; font-size: 13px; line-height: 18px; color: #9CA3AF; }   /* 영역 높이 36 → 56(위아래 +10씩) */
+.news-pop .pop-more svg { width: 16px; height: 16px; display: block; }   /* 화살표 12 → 16, 글자와 세로 가운데 */
 .news-pop.is-scrolled .rt-pop-head::after { display: block !important; }   /* 팝업 안을 내리면 제목 아래 선 — 맨 위에서 선을 뺀 화면(Newfact 브리핑)도 */
 body:has([data-krfacts]) .news-pop .rt-pop-head::after { right: 30px; }</style></head>
 <body class='item-view no-dashboard'>
@@ -5264,7 +5264,7 @@ Newfact 브리핑 &#8212; 2026년 12월 12일 한국 증시 주요 뉴스
           var p = document.createElement('div'); p.className = 'rt-pop news-pop'; p.hidden = true; p.style.zIndex = String(1000 + depth);
           p.innerHTML = '<div class="rt-pop-box" role="dialog" aria-modal="true">' +
             '<div class="rt-pop-head"><div class="rt-pop-title"></div><button type="button" class="rt-pop-close" aria-label="닫기">×</button></div>' +
-            '<div class="rt-pop-body news-pop-body"></div><div class="pop-shade" hidden></div><div class="pop-more" hidden>스크롤해서 더보기<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5l3 3 3-3" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></div></div>';
+            '<div class="rt-pop-body news-pop-body"></div><div class="pop-shade" hidden></div><div class="pop-more" hidden>스크롤해서 더보기<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 6.5l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></div></div>';
           document.body.appendChild(p);
           p.querySelector('.rt-pop-close').addEventListener('click', closeTop);
           p.querySelector('.rt-pop-body').addEventListener('scroll', function () { sbar(p); }, { passive: true });
