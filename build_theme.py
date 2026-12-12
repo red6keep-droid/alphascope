@@ -307,6 +307,10 @@ body.detail-nav .pr-sticky .nav-toggle { display: flex; align-items: center; jus
    흰 면과 선은 화면 양 끝까지(outset 100vmax) — 넓은 화면의 글 카드 여백 · 테두리까지 덮어 아래 글이 비치지 않게. outset 은 칸 크기 · 가로 스크롤에 들어가지 않는다.
    탭 줄(2px #eee)도 늘 같은 방식으로 끝까지 */
 html.nf-scrolled .pr-sticky { border-image: linear-gradient(to top, #E2E8F0 1px, var(--surface, #fff) 1px) fill 0 / 0 / 0 100vmax; }
+/* 아이폰 사파리는 선 스타일이 없는 칸의 border-image 를 그리지 않는다 — 제목 줄은 아래 1px 투명 선을 늘 두고(글마다 넣은 border-bottom:0 보다 앞서게),
+   탭 줄은 위 여백 12 중 1 을 투명 선으로 바꿔 높이는 그대로 */
+.pr-sticky { border-bottom: 1px solid transparent !important; }   /* 색도 투명 고정 — border-bottom:0 은 색을 글자색으로 되돌린다. 보이는 선은 위 border-image 만 */
+html .post-body .rt-tabs-wrap { padding-top: 11px; border-top: 1px solid transparent; }   /* 아래 기본 규칙(위 여백 12)보다 앞서게 html 붙임 */
 .post-body .rt-tabs-wrap { border-image: linear-gradient(to top, #eee 2px, var(--bg) 2px) fill 0 / 0 / 0 100vmax; }
 @media (max-width: 680px) { html.nf-scrolled .pr-sticky { border-image: linear-gradient(to top, #E2E8F0 1px, var(--bg) 1px) fill 0 / 0 / 0 100vmax; } }
 .img-pop[hidden] { display: none; }
