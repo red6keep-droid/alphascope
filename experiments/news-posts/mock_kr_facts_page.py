@@ -177,7 +177,7 @@ def media_dir(it):
 
 
 def hm(t):
-    """줄 시각 = `12.10 14:05` (한국 시각) — 홈 `오늘의 Newfact` 줄 메타와 같은 꼴, 라벨 옆 (사용자 12-10)."""
+    """줄 시각 = `12.10 14:05` (한국 시각) — 홈 `Newfact 브리핑` 줄 메타와 같은 꼴, 라벨 옆 (사용자 12-10)."""
     return t.strftime("%m.%d %H:%M") if t else ""
 
 
@@ -205,7 +205,7 @@ def event_item(e, day, px, kospi, urls, post=None, when=None):
     facts = lines_of(e)
     title = NR.FN.plain(e["event"])
     first = NR.fact_parts(facts[0])[0]
-    if post:   # 같은 사건으로 쓴 그날 Newfact 글이 있으면 줄 = 글 제목 · 글 요약(홈 `오늘의 Newfact` 와 같은 규칙: 같은 사건은 글 줄만), 누르면 사건 팝업
+    if post:   # 같은 사건으로 쓴 그날 Newfact 글이 있으면 줄 = 글 제목 · 글 요약(홈 `Newfact 브리핑` 와 같은 규칙: 같은 사건은 글 줄만), 누르면 사건 팝업
         title, first = post["title"], NR._first_sentence(post.get("summary"))
     row = f'<span style="{SUM}{ONE_LINE}margin:1px 0 0;min-width:0;">{dk.esc(first)}</span>'   # 글머리표 없음 · 제목과 보이는 사이 16 → 13(20% 좁게, 위 여백 4 → 1) (사용자 12-09)
     item = dk.news_item(nf_title(title) if post else dk.esc(title), None, "", [row], dk.pill_row(labels_html(fact_tab(e), fact_dir(e))), [hm(when)])   # 라벨 옆 시각 (사용자 12-10)
@@ -224,7 +224,7 @@ def event_item(e, day, px, kospi, urls, post=None, when=None):
 
 
 def nf_title(title):
-    """Newfact 글 줄 제목 = 앞에 Newfact 네모 배지(홈 `오늘의 Newfact` 글 줄과 같은 news_render.nf_badge)."""
+    """Newfact 글 줄 제목 = 앞에 Newfact 네모 배지(홈 `Newfact 브리핑` 글 줄과 같은 news_render.nf_badge)."""
     return f'<span style="display:flex;align-items:flex-start;">{NR.nf_badge()}<span style="min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">{dk.esc(title)}</span></span>'   # 한 줄, 넘치면 … (사용자 12-10)
 
 
@@ -241,7 +241,7 @@ MEDIA_TAB = "시장 · 기타"   # 홈 방송 파일(kr-news.json)엔 분야 값
 
 
 def media_of(day, days=1):
-    """그날(한국 날짜) 한국 증시 방송 이슈 — gh-pages kr-news.json(홈 `오늘의 Newfact` 재료 ①)."""
+    """그날(한국 날짜) 한국 증시 방송 이슈 — gh-pages kr-news.json(홈 `Newfact 브리핑` 재료 ①)."""
     import datetime
     lo = (datetime.date.fromisoformat(day) - datetime.timedelta(days=days - 1)).isoformat()
     return [i for i in (_git("origin/gh-pages:kr-news.json") or {}).get("items") or [] if i.get("title") and lo <= kst(i["at"]).date().isoformat() <= day]
@@ -384,7 +384,7 @@ POP_CSS = ('body:has([data-krfacts]) .pr-sticky{border-bottom:0;}'
            'body:has([data-krfacts]) .news-pop .rt-pop-title{word-break:keep-all !important;font-size:21px;line-height:31px;}'   # 팝업 제목 행간 27 → 31 (사용자 12-10)
            'body:has([data-krfacts]) .news-pop .rt-pop-body{padding-right:30px;}'   # 제목 한 단계 크게(19 → 21) · 오른쪽 내용 여백 = 왼쪽(30)과 같게, 닫기 버튼 자리는 그대로 (사용자 12-10)   # 제목 왼쪽 +10 · 제목 줄바꿈 = 낱말 단위(테마 전체 규칙 body * 글자 단위의 예외, 사용자 12-10)
            'body:has([data-krfacts]) .news-pop .rt-pop-body{padding-top:0;}'
-           'body:has([data-krfacts]) .news-pop .rt-pop-head::after{display:none;}')   # 이 페이지(data-krfacts) 머리 줄 · 사건 팝업 꼴 — 한국 홈 `오늘의 Newfact` 카드도 같은 팝업
+           'body:has([data-krfacts]) .news-pop .rt-pop-head::after{display:none;}')   # 이 페이지(data-krfacts) 머리 줄 · 사건 팝업 꼴 — 한국 홈 `Newfact 브리핑` 카드도 같은 팝업
 
 
 def build(d, past=None):
@@ -418,7 +418,7 @@ def build(d, past=None):
     chip_html, list_html = news_list(items)
     bars = dk.direction_bars(today, week_dirs(past, day, media_of(day, 7)), names=dk.DIR_FACT, today_label="오늘 Newfact", week_label="최근 7일 Newfact")   # 방향 막대 오늘 · 최근 7일 = 리포트 뉴스 탭과 같은 dk.direction_bars, 분야 탭 아래 (사용자 12-10)
     groups = kind_groups(evs, prev_events(past, day))
-    title = "오늘의 Newfact"   # 화면 머리 줄 이름 (사용자 12-10) — 날짜는 공유 버튼 앞 작은 글자(data-head-date)
+    title = "Newfact 브리핑"   # 화면 머리 줄 이름 (사용자 12-12) — 날짜는 공유 버튼 앞 작은 글자(data-head-date)
     css = POP_CSS
     no_title_rule = f'<style>{css}</style>'   # 페이지 제목 줄 아래 구분선 없음 (사용자 12-09) · 사건 팝업 = 제목 위 +10 · 제목 아래 구분선 없음 · 제목 ~ 닫기 사이 +35(오른쪽 60 → 95) · 제목 ~ 첫 사실 줄 −15(제목 아래 12 → 9 · 본문 위 12 → 0) (사용자 12-10)
     page = f'<span data-krfacts="1" data-head-title="{title}" data-head-date="{m}.{dd}" hidden></span>' + no_title_rule + issue_card(evs, groups) + chip_html + bars + list_html   # 사건 수 줄 · 그 아래 구분선 없음 (사용자 12-10) — data-krfacts 는 이 페이지 CSS 표지 · data-head-date = 테마가 공유 버튼 앞에 회색 날짜(.post-title-asof 14/20, Hot Issue · 증시 전망과 같은 자리 · 크기) (사용자 12-10)

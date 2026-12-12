@@ -1,4 +1,4 @@
-"""오늘의 Newfact 미국판 날짜별 페이지 목업 — 한국판(mock_kr_facts_page)과 같은 꼴: 중요 Newfact 카드 · 분야 탭 · 방향 막대 · 목록 · 팝업.
+"""Newfact 브리핑 미국판 날짜별 페이지 목업 — 한국판(mock_kr_facts_page)과 같은 꼴: 중요 Newfact 카드 · 분야 탭 · 방향 막대 · 목록 · 팝업.
 
     python experiments/news-posts/mock_us_facts_page.py [--day YYYY-MM-DD] [--state <report-state 폴더>]
 
@@ -166,7 +166,7 @@ def build(day, state=None):
     chip_html, list_html = KP.news_list(rows)
     bars = dk.direction_bars(today, week_dirs(day), names=dk.DIR_FACT, today_label="오늘 Newfact", week_label="최근 7일 Newfact")
     y, m, dd = (int(x) for x in day.split("-"))
-    page = (f'<span data-krfacts="1" data-head-title="오늘의 Newfact" data-head-date="{m}.{dd}" hidden></span><style>{KP.POP_CSS}</style>'
+    page = (f'<span data-krfacts="1" data-head-title="Newfact 브리핑" data-head-date="{m}.{dd}" hidden></span><style>{KP.POP_CSS}</style>'
             + issue_card(items, arts) + chip_html + bars + list_html)
     return dk.WRAP_OPEN + page + dk.WRAP_CLOSE, {"day": day, "arts": len(arts), "media": len(med), "with_lines5": sum(1 for a in arts if len(a["lines"]) >= 3),
                                                  "with_stocks": sum(1 for a in arts if any(t in px for t in a["tickers"]))}
@@ -178,7 +178,7 @@ def main():
     state = args[args.index("--state") + 1] if "--state" in args else None
     body, n = build(day, state)
     out = os.path.join(KP.OUT, "mock_us_facts_day.html")
-    print(dk.write_mock(body, out, "오늘의 Newfact 미국"), "·", n)
+    print(dk.write_mock(body, out, "Newfact 브리핑 미국"), "·", n)
 
 
 if __name__ == "__main__":

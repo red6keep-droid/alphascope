@@ -601,8 +601,8 @@ img[src$="/CEG.svg"], img[src$="/CRCL.svg"], img[src$="/CRWV.svg"], img[src$="/C
 .news-sum { display: block; margin-top: 4px; font-size: 16px; line-height: 26px; font-weight: 400; color: #333; word-break: keep-all; }   /* 기사 소개 — 제목 아래, 선정 이유 위 */
 .news-sub .num { margin-left: 6px; }
 .news-labels > .news-sub:first-child { margin-left: 0; }   /* 라벨 없는 줄(Newfact 글)은 메타가 맨 앞 — 왼쪽 띄움 없음 */
-/* 한국 홈 `오늘의 Newfact` — 제목 위 23 · 제목 한 줄 … · 보조 글 두 줄까지 … */
-body[data-home-mkt] .news-section { margin-top: 23px; }   /* 미국 홈도 같은 `오늘의 Newfact` 제목 · 위 23 */
+/* 한국 홈 `Newfact 브리핑` — 제목 위 23 · 제목 한 줄 … · 보조 글 두 줄까지 … */
+body[data-home-mkt] .news-section { margin-top: 23px; }   /* 미국 홈도 같은 `Newfact 브리핑` 제목 · 위 23 */
 .news-all { display: inline-flex; align-items: center; gap: 2px; margin-left: auto; align-self: center; font-size: 14px; line-height: 20px; font-weight: 700; color: #111; text-decoration: none; white-space: nowrap; }   /* 한국 홈 `전체 보기 ›` = 날짜별 페이지 팝업 `Newfact 기사 보기 ›` 와 같은 꼴 */
 .news-all[hidden] { display: none; }
 body[data-home-mkt] .main-content > .news-section { margin-top: -4px; }   /* 블로그 = .main-content 가 세로 간격 27 을 두고 쌓음 → 23 − 27. 목업(간격 없는 칸)과 같은 자리 */
@@ -755,13 +755,13 @@ body.no-dashboard .footer-row, body.item-view .footer-row { display: none; }   /
   border-bottom: 1px solid #E5E7EB;
 }
 #us-report-col > .report-title, #kr-report-col > .report-title { border-bottom: 0; padding-bottom: 0; }   /* 미국 · 한국 증시 카드 = 제목 아래 구분선 없이 바로 그래프, 구분선 자리(아래 13)만큼 그래프를 올림 */
-/* Newfact 기사 배지 — 한국 `오늘의 Newfact` 목록에서 상세 글이 있는 줄의 제목 앞. 흰 둥근 네모 22 · 회색 테두리 · 로고 마크(빨강 · 검정 사선) 14x13.
+/* Newfact 기사 배지 — 한국 `Newfact 브리핑` 목록에서 상세 글이 있는 줄의 제목 앞. 흰 둥근 네모 22 · 회색 테두리 · 로고 마크(빨강 · 검정 사선) 14x13.
    제목 첫 줄 가운데: 위 = (행간 − 22) ÷ 2 (정수 px) */
 .nf-badge { flex: none; display: inline-flex; align-items: center; justify-content: center; box-sizing: border-box; width: 22px; height: 22px; border-radius: 6px; background: #fff; border: 1px solid #CBD5E1; margin: 4px 6px 0 0; }
 .nf-badge svg { display: block; width: 14px; height: 13px; }
 /* 배지 줄 = 배지 칸 + 글 칸 — 두 번째 줄도 배지 오른쪽에서 시작 */
 .news-item a.nf-post { display: flex; align-items: flex-start; }
-/* 한국 홈 `오늘의 Newfact` 제목 행간 — PC 29 · 폰 30(폰 구획). 배지 위 = (행간 − 22) ÷ 2 → 폰 4 · PC 4 */
+/* 한국 홈 `Newfact 브리핑` 제목 행간 — PC 29 · 폰 30(폰 구획). 배지 위 = (행간 − 22) ÷ 2 → 폰 4 · PC 4 */
 body[data-home-mkt="kr"] #news-list .news-item a { line-height: 29px; }
 .home-cards .rank-card { margin: 0 16px; }
 .home-cards .rank-card .tabs { padding-left: 0; padding-right: 0; }
@@ -1114,7 +1114,7 @@ a[data-stock]:active, a[data-stock].is-pressed { background-color: #EDE9FE !impo
         </a>
         </div>
 
-        <!-- Newfact 글은 한국 `오늘의 Newfact` 목록 줄로(제목 앞 Newfact 네모 배지 · 누르면 상세 글) -->
+        <!-- Newfact 글은 한국 `Newfact 브리핑` 목록 줄로(제목 앞 Newfact 네모 배지 · 누르면 상세 글) -->
 
               <!-- 엔비디아는 종목 고정 페이지(nvidia-nvda-stock) -->
 
@@ -1285,7 +1285,7 @@ a[data-stock]:active, a[data-stock].is-pressed { background-color: #EDE9FE !impo
       <h2 class="section-title" id="news-title">
         <span class="report-icon" style="background:#475569;" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><rect x="2" y="2.5" width="12" height="11" rx="1.5"/><path d="M5 6h6M5 8.5h6M5 11h4"/></svg></span>주요 뉴스
       </h2>
-      <!-- 한국 홈 = 그날 오늘의 Newfact 날짜별 페이지로 (주소는 kr-facts-home.json page, krNewfactCard 가 켠다) -->
+      <!-- 한국 홈 = 그날 Newfact 브리핑 날짜별 페이지로 (주소는 kr-facts-home.json page, krNewfactCard 가 켠다) -->
       <a class="news-all" id="news-all" hidden="hidden">전체 보기<svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 4l4 4-4 4"/></svg></a>
     </div>
     <div class="news-list" id="news-list">
@@ -2371,7 +2371,7 @@ function newsStrip(box, track, dotBox) {
   }
 
         var NF_MARK = "<svg viewBox='0 0 126 116' aria-hidden='true'><path d='M126 53.9424L66.4091 115.131H14.0898L76.0954 53.9424H126Z' fill='#DD0000'/><path d='M66.228 0H115.534L51.9111 59.1757H0L66.228 0Z' fill='#000'/></svg>";   /* 머리 줄 로고 앞 두 사선 */
-  /* 한국 홈 `오늘의 Newfact` = 날짜별 페이지(오늘의 Newfact, publish_kr_facts_page.py)와 같은 줄 · 같은 팝업, 시각 순(최근이 위) 5줄 + 제목 줄 `전체 보기 ›`(그날 페이지).
+  /* 한국 홈 `Newfact 브리핑` = 날짜별 페이지(Newfact 브리핑, publish_kr_facts_page.py)와 같은 줄 · 같은 팝업, 시각 순(최근이 위) 5줄 + 제목 줄 `전체 보기 ›`(그날 페이지).
      줄 · 팝업 = kr-facts.yml 이 날짜별 페이지와 같은 코드로 미리 그린 kr-facts-home.json(최근 10줄 · 줄 칸 li · 글 줄 틀 tpl · 라벨 labels · 팝업 css).
      그 파일 뒤에 나온 Newfact 글(news-posts.json items, 10분 캐시 깨기)은 틀로 같은 꼴을 만들어 끼우고, 그 글로 쓴 사건 줄(post = 글 slug)은 뺀다.
      Newfact 글 줄 = 누르면 그 글로(data-row-link), 그 밖 = 사건 · 방송 팝업(아래 `뉴스 팝업` 장치가 문서 어디서나 [data-news-pop] 을 연다) */
@@ -2419,10 +2419,10 @@ function newsStrip(box, track, dotBox) {
       list.textContent = ''; list.appendChild(el('article', 'news-item load-status', 'Newfact 를 불러올 수 없습니다.'));
     });
   }
-  if (HOME_MKT) {   /* 미국 · 한국 목록 제목 = `오늘의 Newfact` — 브랜드는 로고 글꼴(.brand-word) */
+  if (HOME_MKT) {   /* 미국 · 한국 목록 제목 = `Newfact 브리핑` — 브랜드는 로고 글꼴(.brand-word) */
     var nt = document.getElementById('news-title');
     if (nt && nt.lastChild && nt.lastChild.nodeType === 3) { var ic = nt.querySelector('.report-icon'); if (ic) nt.removeChild(ic);   /* 미국 · 한국 = 제목 앞 아이콘 없음 */
-    var tt = el('span', null, '오늘의 '); tt.appendChild(el('span', 'brand-word', 'Newfact')); nt.replaceChild(tt, nt.lastChild); }   /* 한 조각으로 — 제목 칸(flex)이 조각마다 세로 가운데를 따로 잡으면 Newfact 가 내려간다 */
+    var tt = el('span'); tt.appendChild(el('span', 'brand-word', 'Newfact')); tt.appendChild(document.createTextNode(' 브리핑')); nt.replaceChild(tt, nt.lastChild); }   /* 한 조각으로 — 제목 칸(flex)이 조각마다 세로 가운데를 따로 잡으면 Newfact 가 내려간다 */
   }
   var NEWS_SHOWN = 5, NEWS_STEP = 10;   /* 홈 주요 뉴스 5건 + 누를 때마다 10건씩 */
   if (HOME_MKT === 'kr') krNewfactCard();   /* 한국 = 위 함수 · 아래는 미국 홈 */
@@ -4442,7 +4442,7 @@ function newsStrip(box, track, dotBox) {
    분야 칩 [data-news-chips] [data-chip] 은 [data-news-list] li[data-theme] 을 거른다. `뉴스 n건 더 보기` [data-news-more] 는 li[data-more] 를 편다. */
 (function () {
   'use strict';
-  var root = document.querySelector('.post-body') || document.body;   /* 한국 홈 `오늘의 Newfact` 줄(본문 밖)도 같은 팝업 */
+  var root = document.querySelector('.post-body') || document.body;   /* 한국 홈 `Newfact 브리핑` 줄(본문 밖)도 같은 팝업 */
   /* 팝업 위 팝업: 팝업 안의 [data-news-pop](예: 증시 전망 `관련 주식 정보` 목록의 기사 줄)을 누르면 위에 한 겹 더 띄우고,
      닫으면(× · 바깥 · Esc) 맨 위 한 겹만 닫혀 아래 목록 팝업으로 돌아간다. 겹마다 상자를 따로 둔다(pool) */
   var stack = [], pool = [];
