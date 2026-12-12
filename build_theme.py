@@ -303,6 +303,13 @@ body.pr-flat .pr-sticky { border-bottom: 0; }   /* 제목 줄 바로 아래가 �
 .pr-sticky .post-title > .post-title-asof { margin-left: auto; }
 .pr-sticky .post-title .pr-photo { flex: none; width: 36px; height: 36px; margin-right: 10px; border-radius: 50%; object-fit: cover; background: #F1F5F9; border: 1px solid #E2E8F0; }   /* 상세 제목 앞 공직자 얼굴 */
 @media (max-width: 680px) { .pr-sticky { background: var(--bg); padding-top: 2px; } .pr-sticky .post-title .pr-role { font-size: 14px; line-height: 20px; margin-left: 8px; } }
+/* 폰: 고정 제목 줄 · 탭 줄의 흰 면과 아래 선을 화면 양 끝까지 — 양옆 여백으로 아래 글이 비치지 않게.
+   border-image 바깥 그리기(outset)는 칸 크기 · 가로 스크롤에 들어가지 않는다. 선 = 제목 줄 1px #E2E8F0 · 탭 줄 2px #eee(같은 자리 · 같은 색) */
+@media (max-width: 680px) {
+  .pr-sticky { border-image: linear-gradient(to top, #E2E8F0 1px, var(--bg) 1px) fill 0 / 0 / 0 100vmax; }
+  body.pr-flat .pr-sticky { border-image: linear-gradient(var(--bg), var(--bg)) fill 0 / 0 / 0 100vmax; }
+  .post-body .rt-tabs-wrap { border-image: linear-gradient(to top, #eee 2px, var(--bg) 2px) fill 0 / 0 / 0 100vmax; }
+}
 .img-pop[hidden] { display: none; }
 .img-pop-head { position: relative; flex: none; display: flex; align-items: center; min-height: 56px; padding: 12px 60px 12px 16px; color: #fff; }
 .img-pop-title { font-size: 16px; line-height: 24px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -596,7 +603,9 @@ TEMPLATE = """<?xml version="1.0" encoding="UTF-8" ?>
 <!DOCTYPE html>
 <html b:css='false' b:defaultwidgetversion='2' b:layoutsVersion='3' b:responsive='true' b:templateUrl='indie.xml' b:templateVersion='1.3.3' expr:dir='data:blog.languageDirection' expr:lang='data:blog.locale' xmlns='http://www.w3.org/1999/xhtml' xmlns:b='http://www.google.com/2005/gml/b' xmlns:data='http://www.google.com/2005/gml/data' xmlns:expr='http://www.google.com/2005/gml/expr'>
   <head>
-    <meta content='width=device-width, initial-scale=1' name='viewport'/>
+    <meta content='width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no' name='viewport'/>
+    <!-- 화면 확대 · 축소 없음: 안드로이드 = 위 viewport, 아이폰 사파리 = viewport 를 무시해서 두 손가락 손짓(gesturestart)을 막음 -->
+    <script>document.addEventListener('gesturestart', function (e) { e.preventDefault(); }, { passive: false });</script>
     <title><data:view.title.escaped/></title>
     <!-- 홈 · 목록 페이지는 Blogger 가 목록 속 글 그림을 og:image 로 먼저 단다 → 로고를 그보다 앞에 -->
     <b:if cond='data:view.isMultipleItems'>

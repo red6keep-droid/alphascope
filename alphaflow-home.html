@@ -68,7 +68,7 @@
 
 *, *::before, *::after { box-sizing: border-box; }
 
-html { -webkit-text-size-adjust: 100%; }
+html { -webkit-text-size-adjust: 100%; touch-action: pan-x pan-y; }   /* 화면 전체 확대 · 축소 없음 — 두 손가락 · 두 번 누르기 확대를 막고 밀기만 (전체 화면 차트의 확대는 차트 JS 가 따로 받는다) */
 
 body {
   margin: 0;

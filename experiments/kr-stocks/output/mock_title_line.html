@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>종목 페이지 제목 아래 구분선</title>
+<style>
+:root { --bg: #F3F4F6; --ink: #111827; --sub: #6B7280; --line: #E5E7EB; }
+body { margin: 0; background: var(--bg); color: var(--ink); font-family: -apple-system, "Noto Sans KR", sans-serif; }
+.wrap { display: flex; flex-wrap: wrap; gap: 32px; justify-content: center; padding: 24px 16px 40px; }
+.col { display: flex; flex-direction: column; gap: 8px; }
+.tag { font-size: 16px; line-height: 24px; font-weight: 700; }
+.tag small { display: block; font-size: 13px; line-height: 20px; font-weight: 400; color: var(--sub); }
+iframe { width: 390px; height: 780px; border: 1px solid var(--line); border-radius: 16px; background: #fff; }
+@media (max-width: 440px) { iframe { width: 100%; } .col { width: 100%; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="col">
+    <div class="tag">지금<small>처음 들어왔을 때 제목 아래 구분선 있음</small></div>
+    <iframe data-v="now" src="mock_005930.html"></iframe>
+  </div>
+  <div class="col">
+    <div class="tag">A안<small>처음엔 구분선 없음 · 내리면 구분선이 나타남</small></div>
+    <iframe data-v="a" src="mock_005930.html"></iframe>
+  </div>
+</div>
+<script>
+/* 두 화면 모두 = 블로그 테마에 넣은 새 규칙(고정 제목 줄 · 탭 줄의 흰 면과 선이 화면 양 끝까지). A안만 맨 위에 있을 때 제목 줄 선을 뺀다 */
+var FULL = '@media (max-width: 680px) {' +
+  ' .pr-sticky { border-image: linear-gradient(to top, #E2E8F0 1px, var(--bg) 1px) fill 0 / 0 / 0 100vmax; }' +
+  ' body.pr-flat .pr-sticky { border-image: linear-gradient(var(--bg), var(--bg)) fill 0 / 0 / 0 100vmax; }' +
+  ' .post-body .rt-tabs-wrap { border-image: linear-gradient(to top, #eee 2px, var(--bg) 2px) fill 0 / 0 / 0 100vmax; } }';
+var TOP_NO_LINE = 'html.nf-top .pr-sticky { border-bottom-color: transparent; border-image: linear-gradient(var(--bg), var(--bg)) fill 0 / 0 / 0 100vmax; }';
+[].forEach.call(document.querySelectorAll('iframe'), function (f) {
+  f.addEventListener('load', function () {
+    var d = f.contentDocument, w = f.contentWindow; if (!d) return;
+    var s = d.createElement('style'); s.textContent = FULL + (f.dataset.v === 'a' ? TOP_NO_LINE : ''); d.head.appendChild(s);
+    if (f.dataset.v !== 'a') return;
+    function mark() { d.documentElement.classList.toggle('nf-top', w.scrollY <= 0); }
+    w.addEventListener('scroll', mark, { passive: true }); mark();
+  });
+});
+</script>
+</body>
+</html>

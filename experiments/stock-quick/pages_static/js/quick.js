@@ -315,7 +315,7 @@
     this.cross = null; this.topBar(); this.draw();
   };
   Chart.prototype.bind = function () {
-    // 옆으로 밀기 = 넘겨보기 · 두 손가락 = 확대 · 축소 · 짧게 누르기 = 그날 십자선(다시 누르면 끔) · 꾹 누르고 움직이기 = 십자선이 따라감
+    // 옆으로 밀기 = 넘겨보기 · 두 손가락 · 휠 = 확대 · 축소(전체 화면에서만, 작은 화면은 넘겨보기만) · 짧게 누르기 = 그날 십자선(다시 누르면 끔) · 꾹 누르고 움직이기 = 십자선이 따라감
     var self = this, cv = this.cv, pts = {}, start = null, moved = false, timer = null, crossMode = false, vel = 0, lastX = 0, lastT = 0, fling = 0;
     // 손을 뗀 뒤 관성으로 흘러가다 천천히 멈춤 — 폰 세로 스크롤과 비슷한 감속(1ms 마다 속도 × 0.997)
     function stopFling() { if (fling) cancelAnimationFrame(fling); fling = 0; }
@@ -339,6 +339,7 @@
       pts[e.pointerId] = e.clientX; cv.setPointerCapture(e.pointerId); moved = false;
       var ids = Object.keys(pts);
       clearTimeout(timer);
+      if (ids.length === 2 && !self.full) { start = null; return; }   // 작은 화면 = 두 번째 손가락은 무시(확대 · 축소 없음)
       if (ids.length === 2) { start = { pinch: Math.abs(pts[ids[0]] - pts[ids[1]]), n: self.n, end: self.end }; crossMode = false; self.cross = null; return; }
       start = { x: e.clientX, end: self.end };
       if (e.pointerType !== 'mouse') timer = setTimeout(function () { if (!moved) { crossMode = true; self.cross = at(e); self.draw(); } }, 280);
@@ -373,7 +374,8 @@
     cv.addEventListener('pointerleave', function (e) { if (e.pointerType === 'mouse' && !(e.pointerId in pts)) { self.cross = null; self.draw(); } });
     cv.addEventListener('wheel', function (e) {
       if (!self.full && !e.ctrlKey) return;
-      e.preventDefault(); self.n = Math.max(self.minN(), Math.min(self.maxN(), self.bars.length, Math.round(self.n * (e.deltaY > 0 ? 1.15 : 0.87)))); self.end = Math.max(self.end, self.n); self.draw();
+      e.preventDefault(); if (!self.full) return;   // 작은 화면 = 트랙패드 오므리기(ctrl + 휠)도 차트 · 화면 모두 확대하지 않음
+      self.n = Math.max(self.minN(), Math.min(self.maxN(), self.bars.length, Math.round(self.n * (e.deltaY > 0 ? 1.15 : 0.87)))); self.end = Math.max(self.end, self.n); self.draw();
     }, { passive: false });
   };
   Chart.prototype.dateText = function (s, full) {
