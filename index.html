@@ -1338,6 +1338,9 @@ body.detail-nav .pr-sticky .nav-toggle { display: flex; align-items: center; jus
    선은 border-image 로만 그린다 — 글마다 넣은 border-bottom 덮어쓰기(칼럼 · 기사 · 시황 · 댓글 배너)와 상관없이 같은 자리 · 같은 색 1px #E2E8F0.
    흰 면과 선은 화면 양 끝까지(outset 100vmax) — 넓은 화면의 글 카드 여백 · 테두리까지 덮어 아래 글이 비치지 않게. outset 은 칸 크기 · 가로 스크롤에 들어가지 않는다.
    탭 줄(2px #eee)도 늘 같은 방식으로 끝까지 */
+/* 맨 위에서도 같은 크기(outset 100vmax)의 투명 border-image 를 둔다 — 아이폰 사파리(홈 화면 앱)는 border-image 가 나중에 생기면 그리는 범위를 다시 재지 않아
+   글 폭에서 잘랐다(탭을 눌러 다시 배치해야 끝까지). 처음부터 같은 범위로 두고 내릴 때는 색만 바꾼다 */
+.pr-sticky { border-image: linear-gradient(transparent, transparent) fill 0 / 0 / 0 100vmax; }
 html.nf-scrolled .pr-sticky { border-image: linear-gradient(to top, #E2E8F0 1px, var(--surface, #fff) 1px) fill 0 / 0 / 0 100vmax; }
 /* 아이폰 사파리는 선 스타일이 없는 칸의 border-image 를 그리지 않는다 — 제목 줄은 아래 1px 투명 선을 늘 두고(글마다 넣은 border-bottom:0 보다 앞서게),
    탭 줄은 위 여백 12 중 1 을 투명 선으로 바꿔 높이는 그대로 */
