@@ -190,7 +190,83 @@ def same_day(post, lists, closes_of, closed_through, now_kst=None, themes=None):
     out["market_wide"] = post.get("cat") in MARKET_CATS   # 시장 전체 사건(금리 · 환율 · 증시 · 관세) — 종목이 없으면 지수 카드가 곧 관련 정보
     if RELATED_FILTER:
         out["sectors"] = sector_moves(out["stocks"], lists, closes_of, {"kr": out.get("basis"), "us": out.get("us_basis")})
+    out["trail"] = price_trail(post, out, lists, closes_of)
     return out
+
+
+# ── 주가 문단 (칼럼 꼴 — 소제목 → 첫 문장 → 그래프 → 나머지 문장) ──
+# 화면이 답하는 질문 = "이 일이 있은 뒤 이 종목 주가는 어떻게 움직였고, 같은 업종 · 시장 전체와 견주면 어떤가".
+# 기준(0) = 사건 날 앞 마지막 거래일 종가 · 끝 = 기준일(basis, 마감한 날). 사건 날 = 요약 · 본문 첫 문단에 나온 가장 이른 `n일`(글 날짜 이하),
+#   없으면 글 날짜. 수집기 date 는 글 날짜라 공시 다음 날 글이면 공시 날이 빠진다(한화오션 12-09 공시 · 12-10 글).
+# 같은 업종 = 업계 카드 사업 묶음(universe_kr.BIZ_OF + ref/kr_industry_fix.json card) 안 시가총액 큰 두 종목. 비교 대상 = 코스피(블로그 한국 종목 규칙).
+# 한국 종목만. 사건 날 뒤 마감한 날이 없으면(아침 글 · 주말 글) 문단 없음 — 장 마감 뒤 refresh 가 다시 그리며 붙는다. 새 받기 = 같은 업종 두 종목 일봉, AI 0.
+PEER_N = 2
+_GROUP = None
+
+
+def biz_group(code):
+    global _GROUP
+    if _GROUP is None:
+        _GROUP = dict(UKR.BIZ_OF)
+        try:
+            for c, v in json.load(open(os.path.join(BASE, "..", "ref", "kr_industry_fix.json"), encoding="utf-8")).get("card", {}).items():
+                _GROUP.setdefault(c, v.get("group"))
+        except (OSError, ValueError):
+            pass
+    return _GROUP.get(code)
+
+
+def event_day(post):
+    """사건 날 = 요약 · 본문 첫 문단의 가장 이른 `n일`(글 날짜 이하 — 글 날짜보다 큰 날은 지난달). 없으면 글 날짜."""
+    pd = datetime.date.fromisoformat(post["date"])
+    text = " ".join([post.get("summary") or ""] + _paras(post.get("body"))[:1])
+    days = []
+    for n in re.findall(r"(?<![\d.,])(\d{1,2})일(?![간째])", text):
+        n = int(n)
+        if not 1 <= n <= 31:
+            continue
+        y, m = (pd.year, pd.month) if n <= pd.day else ((pd.year, pd.month - 1) if pd.month > 1 else (pd.year - 1, 12))
+        try:
+            days.append(datetime.date(y, m, n))
+        except ValueError:
+            continue
+    return str(min(days)) if days else post["date"]
+
+
+def price_trail(post, market, lists, closes_of):
+    """→ {"ev", "d0", "days", "main": (이름, [값]), "peers": [(이름, [값])], "base": ("코스피", [값])} 또는 None. 값 = 종가 그대로(그리는 쪽이 % 로)."""
+    basis = market.get("basis")
+    main = next((x for x in market.get("stocks") or [] if x.get("why") == "기사" and x.get("mk") == "kr"), None)
+    if not basis or not main:
+        return None
+    ev = min(event_day(post), basis)
+    cl = closes_of(kr_symbol(main["ticker"]))
+    before = [d for d, _ in cl if d < ev]
+    if not before:
+        return None
+    d0 = before[-1]
+    days = [d for d, _ in cl if d0 <= d <= basis]
+    if len(days) < 2:
+        return None
+
+    def line(sym):
+        c = dict(closes_of(sym) or [])
+        return [c[d] for d in days] if all(d in c for d in days) else None
+    own = {x["ticker"] for x in market.get("stocks") or [] if x.get("why") == "기사"}
+    g = biz_group(main["ticker"])
+    peers = []
+    if g:
+        cands = sorted((t for t in lists if t != main["ticker"] and (lists[t].get("mk") == "kr") and biz_group(t) == g),
+                       key=lambda t: -(lists[t].get("c") or 0))
+        for t in cands:
+            v = line(kr_symbol(t))
+            if v:
+                peers.append((lists[t]["n"], v, t))
+            if len(peers) == PEER_N:
+                break
+    base = line("^KS11")
+    return {"ev": ev, "d0": d0, "days": days, "main": (main["name"], line(kr_symbol(main["ticker"])), main["ticker"]),
+            "peers": peers, "base": ("코스피", base) if base else None, "group": g, "own_peer": [t for _, _, t in peers if t in own]}
 
 
 # ── 관련 정보 거르기 — 코스피 · 코스닥은 기본 정보라 모든 기사에 같이 넣지 않는다 ──
@@ -389,6 +465,129 @@ COL_PAGE = ('<style>body:has([data-headline]) .pr-sticky{border-bottom:1px solid
 COL_FONT = "'AS Num','Noto Sans KR','Noto Sans',system-ui,-apple-system,'Segoe UI',sans-serif"   # 칼럼 제목과 같은 글꼴
 
 
+# ── 주가 문단 그리기 — 확정 목업(mock_news_thread.py col_para · price_chart · mv)과 같은 꼴 ──
+COL_HEAD = ('<h2 data-col-head="1" style="scroll-margin-top:72px;display:flex;align-items:flex-start;gap:10px;margin:55px 0 16px;font-size:22px;line-height:32px;font-weight:700;color:#111;word-break:keep-all !important;padding-left:6px;">'
+            '<span style="flex:none;display:flex;align-items:center;height:26px;height:1lh;margin:2px 0;">{icon}</span>'
+            '<span style="word-break:keep-all !important;margin:2px 0;">{text}</span></h2>')   # = 칼럼 소제목(회색 원 30 아이콘)
+COL_P = '<p style="font-size:19px;line-height:35px;color:#333;margin:0 0 16px;word-break:keep-all;padding-left:6px;">'   # = 칼럼 본문 문단
+PURPLE = "#5012BB"   # 기사 본문 강조 글씨와 같은 보라
+TRI = dk.tri_px(19)   # 본문 19px 옆 ▲ · ▼
+
+
+def _col(word, num=""):
+    up = word == "상승"
+    return (f'<span style="color:{dk.UP if up else dk.DOWN};white-space:nowrap;"><span style="font-size:{TRI}px;vertical-align:1px;">{"▲" if up else "▼"}</span>'
+            f'&nbsp;{num}{word}</span>')
+
+
+def mv(x):
+    """문장 꾸밈 — `n% 상승 · 하락` 과 맨 `상승 · 하락` = ▲ 빨강 · ▼ 파랑(확정 목업과 같음)."""
+    parts = re.split(r"(\d[\d,.]*% (?:상승|하락))", x)
+    out = []
+    for i, part in enumerate(parts):
+        if i % 2:
+            num, word = part.rsplit(" ", 1)
+            out.append(_col(word, num + " "))
+        else:
+            out.append(re.sub(r"(?<![팩덜더])(상승|하락)(?=[했한하])", lambda m: _col(m.group(1)), part))
+    return "".join(out)
+
+
+def _rel(xs):
+    return [(x / xs[0] - 1) * 100 for x in xs]
+
+
+def _p2(v):
+    return f"{abs(v):.2f}%"
+
+
+def _dd(d):
+    return f"{int(d[8:10])}일"
+
+
+def _word(v):
+    return "상승" if v > 0 else "하락" if v < 0 else ""
+
+
+def _did(v, end):
+    """`1.16% 하락했고` · `그대로였습니다` — end = 고 | 습니다."""
+    w = _word(v)
+    return (f"{_p2(v)} {w}했{end}" if w else f"그대로였{end}")
+
+
+def trail_texts(t):
+    """→ (소제목, 첫 문장, 나머지 문장). 인과 말 없이 견준 값만(헌법 제1조 비교 대상 = 같은 업종 두 종목 · 코스피)."""
+    name, vals = t["main"][0], _rel(t["main"][1])
+    after = t["days"][1:]
+    one = len(after) == 1
+    last = vals[-1]
+    period = _dd(after[0]) if one else f"{_dd(after[0])}부터 {_dd(after[-1])}까지"
+    pw = [(n, _rel(v)[-1]) for n, v, _ in t["peers"]]
+    bw = _rel(t["base"][1])[-1] if t.get("base") else None
+    w = _word(last)
+    if not w:
+        head = f"{period} {dk.josa(name, '은')} {int(t['d0'][5:7])}월 {_dd(t['d0'])} 종가와 같았습니다."
+    elif len(pw) == 2:
+        a, b = _word(pw[0][1]), _word(pw[1][1])
+        tail = (f"같은 업종 두 종목{'도' if a == w else '은'} {a}했습니다." if a and a == b else "같은 업종 두 종목은 엇갈렸습니다.")
+        head = f"{period} {dk.josa(name, '은')} {w}했고 {tail}"
+    elif len(pw) == 1:
+        a = _word(pw[0][1])
+        head = f"{period} {dk.josa(name, '은')} {w}했고 같은 업종 {dk.josa(pw[0][0], '도' if a == w else '은') if a else dk.josa(pw[0][0], '은')} {a + '했습니다.' if a else '그대로였습니다.'}"
+    elif bw is not None:
+        a = _word(bw)
+        head = f"{period} {dk.josa(name, '은')} {w}했고 코스피{'도' if a == w else '는'} {a + '했습니다.' if a else '그대로였습니다.'}"
+    else:
+        head = f"{period} {dk.josa(name, '은')} {w}했습니다."
+    # 첫 문장 — 기준일 종가와 견준 날마다 값(넷 이상이면 마지막 날만, 그래프에 전부 있음)
+    shown = list(zip(after, vals[1:]))
+    if len(shown) > 3:
+        shown = shown[-1:]
+    hl = lambda v: "높았" if v > 0 else "낮았" if v < 0 else "같았"   # noqa: E731
+    if len({hl(v) for _, v in shown}) == 1:
+        body = ", ".join(f"{_dd(d)} {_p2(v)}" if v else _dd(d) for d, v in shown) + f" {hl(shown[0][1])}습니다."
+    else:
+        body = "고, ".join(f"{_dd(d)} {_p2(v)} {hl(v)}" for d, v in shown) + "습니다."
+    first = f"{int(t['d0'][5:7])}월 {_dd(t['d0'])} 종가와 견주면 {dk.josa(name, '은')} {body}"
+    # 나머지 — 같은 날(까지) 같은 업종 두 종목 · 코스피
+    items = list(pw) + ([("코스피", bw)] if bw is not None else [])
+    rest = ""
+    if items:
+        lead = "같은 날" if one else f"{_dd(after[-1])}까지"
+        if len(items) == 1:
+            rest = f"{lead} {dk.josa(items[0][0], '은')} {_did(items[0][1], '습니다')}."
+        else:
+            mid = ", ".join(f"{dk.josa(n, '은')} {_p2(v)} {_word(v)}" if _word(v) else f"{dk.josa(n, '은')} 그대로" for n, v in items[:-2])
+            pen = f"{dk.josa(items[-2][0], '은')} {_did(items[-2][1], '고')}"
+            rest = f"{lead} " + (mid + ", " if mid else "") + f"{pen} {dk.josa(items[-1][0], '은')} {_did(items[-1][1], '습니다')}."
+    return head, first, rest
+
+
+def trail_chart(t):
+    """같은 기간 선 그래프(dk.trend_card) — 종목 · 같은 업종 종목 = 색 선, 코스피 = 비교 대상(회색 점선). 확정 목업 price_chart 와 같음."""
+    ss = [(n, [round(x, 2) for x in _rel(v)], dk.CHART_SERIES[i], "solid") for i, (n, v) in enumerate([t["main"][:2]] + [p[:2] for p in t["peers"]])]
+    if t.get("base"):
+        ss.append((t["base"][0], [round(x, 2) for x in _rel(t["base"][1])], dk.CHART_CMP, "dash"))
+    title = f"{int(t['d0'][5:7])}월 {_dd(t['d0'])} 종가 기준 주가 변화"
+    html = dk.trend_card(title, [_dd(d) for d in t["days"]], ss, lambda v: f"{v:+.1f}%".replace("-", "−"), ends_only=True)
+    html = html.replace(f"margin:0 {dk.CHART_CARD_X}px;", "margin:0;", 1)   # 기사 안 = 관련 정보 카드와 같은 폭
+    tt = '<span style="display:block;font-weight:700;color:#111;font-size:16px;line-height:24px;margin:0 0 4px;">'
+    if html.count(tt) == 1:
+        html = html.replace(tt, tt.replace("font-weight:700;", "font-weight:400;"), 1)   # 기사 안 그래프 제목 = 굵기 없이 왼쪽 정렬(공통 규칙)
+    return re.sub(r'color:#111;">([+−])', lambda m: f'color:{dk.UP if m.group(1) == "+" else dk.DOWN};">{m.group(1)}', html)   # 끝 값 = 상승 빨강 · 하락 파랑
+
+
+def trail_section(t):
+    """주가 문단 = 소제목(칼럼 꼴) → 첫 문장 → 그래프 → 나머지 문장(공통 규칙). 재료가 없으면 빈 문자열."""
+    if not t or not t.get("main") or not t["main"][1]:
+        return ""
+    head, first, rest = trail_texts(t)
+    icon = dk.soft_icon("trend_down" if _rel(t["main"][1])[-1] < 0 else "trend", 30)
+    return (f'<div data-trail="{dk.esc(t["d0"])}" data-trail-ev="{dk.esc(t["ev"])}">' + COL_HEAD.format(icon=icon, text=mv(dk.esc(head)))
+            + COL_P + mv(dk.esc(first)) + "</p>" + f'<div style="margin:0 0 16px;">{trail_chart(t)}</div>'
+            + (COL_P + mv(dk.esc(rest)) + "</p>" if rest else "") + "</div>")
+
+
 def market_section(market, lists, ink):
     idx, us_idx = market.get("indices") or [], market.get("us_indices") or []
     if not idx and not us_idx:
@@ -517,11 +716,13 @@ def render(post, market, lists=None, issues=(), forecasts=(), photo_html=""):
                 f'<p data-seo-lead="1" data-lead="1" style="margin:0;{SR.BODY_WRAP}font-weight:700;color:#111;">{prose(SR.emph(summary, False), False)}</p></div>')
     for p in _paras(post.get("body")):
         body.append(SR.para(prose(p)))
+    trail = trail_section(market.get("trail"))   # 주가 문단 — 사건 날 뒤 마감한 날이 있을 때만
+    body.append("<!--nf-trail-->" if trail else "")   # fix_colons 뒤에 끼운다 — 이미 ▲ · ▼ · 색을 붙인 문단에 공용 꾸밈이 한 번 더 붙지 않게
     body.append(market_section(market, lists, th["solid"]))
     rel = follow_links(post, market, lists, issues, forecasts)   # 이어서 보기 칸을 따로 두지 않고 함께 보는 페이지에 합친다
     rel += [("한국 증시 리포트", KR_REPORT), (f"지난 {LABEL}", f"{BLOG}search/label/{LABEL_Q}")]
     body.append(f'<div data-related="1" data-related-all="1" style="margin-top:49px;">{dk.related_title("함께 보는 페이지")}{dk.related_rows(rel)}</div>')   # 이 글만 3줄 상한 없이(테마도 data-related-all 은 안 자름) — 연결되는 서비스 전부
-    html = dk.WRAP_OPEN + dk.fix_colons("".join(body)) + dk.WRAP_CLOSE
+    html = dk.WRAP_OPEN + dk.fix_colons("".join(body)).replace("<!--nf-trail-->", trail, 1) + dk.WRAP_CLOSE
     return stored, html, {"labels": [LABEL], "slug": post.get("slug"), "basis": market.get("basis"), "linked": sorted(link.seen)}
 
 
