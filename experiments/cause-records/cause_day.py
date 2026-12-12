@@ -692,6 +692,7 @@ def main():
     rows = []
     for d in days:
         i = cal.index(d)
+        mspot = spot(adj["^GSPC"], i)  # 시장 국면 = S&P 500 에 같은 자리 기준(전날까지)
         for s, L in lines.items():
             res, own = L["resid"], L["own"]
             v = res.iloc[i]
@@ -709,7 +710,7 @@ def main():
             row = {"day": d.strftime("%Y-%m-%d"), "market": "us", "rule": a.rule, "layer": L["layer"], "kind_layer": L["kind"],
                    "sym": L["sym"], "ysym": s, "name": L["name"], "group": L["group"],
                    "dir": int(np.sign(v)), "move": round(float(own.iloc[i]), 2), "resid": round(float(v), 2),
-                   "k": round(float(k), 2), "k_own": round(float(k0), 2), "unit": L["unit"]}
+                   "k": round(float(k), 2), "k_own": round(float(k0), 2), "unit": L["unit"], "mkt_spot": mspot}
             if L["unit"] == "%" and s in adj:
                 row["spot"] = spot(adj[s], i)
             if L["kind"] in ("종목", "업종", "세부") and (np.sign(v) != np.sign(own.iloc[i]) or k0 <= 1):
