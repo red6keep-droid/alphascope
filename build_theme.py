@@ -255,6 +255,11 @@ html.pop-lock, html.pop-lock body { overflow: hidden !important; }   /* 팝업�
 /* 기사 번역 안내 — 기사 제목은 원문, 옆 '번역 방법' 14px 회색 밑줄 글자 버튼. 누르면 브라우저 번역법 팝업(툴팁 팝업과 같은 상자). 구글 번역 주소로 여는 방식은 한국에서 막혀 있어 쓰지 않는다 */
 /* 뉴스 팝업 — 툴팁 팝업 상자 그대로, 글만 16px · 행간 26. 분야 칩은 눌린 것만 검정 */
 .news-pop-body { font-size: 16px; line-height: 26px; }
+.news-pop .rt-pop-box { position: relative; }
+.news-pop .pop-sb { position: absolute; right: 4px; width: 4px; border-radius: 2px; background: rgba(15,23,42,.28); pointer-events: none; }   /* 팝업 안 스크롤 막대(테마 JS 가 크기 · 자리) */
+.news-pop .pop-sb[hidden] { display: none; }
+.news-pop.is-scrolled .rt-pop-head::after { display: block !important; }   /* 팝업 안을 내리면 제목 아래 선 — 맨 위에서 선을 뺀 화면(Newfact 브리핑)도 */
+body:has([data-krfacts]) .news-pop .rt-pop-head::after { right: 30px; }   /* Newfact 브리핑 = 선 폭 = 내용 폭(왼쪽 30 · 오른쪽 30) */
 .post-body [data-news-chips] { scrollbar-width: none; }
 .post-body [data-news-chips]::-webkit-scrollbar { display: none; }
 .post-body [data-chip][aria-pressed="true"] { color: #111 !important; font-weight: 700 !important; box-shadow: inset 0 0 0 1px #111; }   /* !important — 버튼 인라인 font:inherit 이 굵기를 덮지 않게 */   /* 분야 탭 선택 = 홈 테마 종목 묶음 탭과 같게: 굵은 검정 + 1px 검정 외곽선 */
@@ -937,7 +942,8 @@ __BLOG_INCLUDABLES__
                      '/p/nvda-report-guide.html', '/p/blog-page.html',                                /* 리포트 읽는 법 */
                      '/p/stock-lists.html', '/p/forecast-list.html', '/p/study.html',                 /* 목록 */
                      '/p/us-market-cap-top10.html', '/p/kr-market-cap-top10.html'];
-        var off = QUIET.indexOf(p) !== -1 ||!!document.querySelector('.post-body [data-nf-board-off], .post-body [data-no-share]');
+        var brief = /\\/kr-market-news-\\d{4}-\\d{2}-\\d{2}\\.html$/.test(p);   /* Newfact 브리핑(날짜별 뉴스 목록) = 목록 화면 */
+        var off = brief || QUIET.indexOf(p) !== -1 ||!!document.querySelector('.post-body [data-nf-board-off], .post-body [data-no-share]');
         var list = /^\\/search(\\/|$)/.test(p) || /^\\/\\d{4}\\/(\\d{2}\\/?)?$/.test(p);   /* 라벨 · 검색 목록 · 날짜 묶음 */
         if (off) { h.classList.add('no-comments'); window.NF_BOARD_OFF = true; }
         if (off || list || p === '/p/comment.html') h.classList.add('no-disclaimer');   /* 댓글 보기 화면 = 댓글은 그대로, 안내 문단만 뺌 */

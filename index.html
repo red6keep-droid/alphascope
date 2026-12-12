@@ -1286,6 +1286,11 @@ html.pop-lock, html.pop-lock body { overflow: hidden !important; }   /* 팝업�
 /* 기사 번역 안내 — 기사 제목은 원문, 옆 '번역 방법' 14px 회색 밑줄 글자 버튼. 누르면 브라우저 번역법 팝업(툴팁 팝업과 같은 상자). 구글 번역 주소로 여는 방식은 한국에서 막혀 있어 쓰지 않는다 */
 /* 뉴스 팝업 — 툴팁 팝업 상자 그대로, 글만 16px · 행간 26. 분야 칩은 눌린 것만 검정 */
 .news-pop-body { font-size: 16px; line-height: 26px; }
+.news-pop .rt-pop-box { position: relative; }
+.news-pop .pop-sb { position: absolute; right: 4px; width: 4px; border-radius: 2px; background: rgba(15,23,42,.28); pointer-events: none; }   /* 팝업 안 스크롤 막대(테마 JS 가 크기 · 자리) */
+.news-pop .pop-sb[hidden] { display: none; }
+.news-pop.is-scrolled .rt-pop-head::after { display: block !important; }   /* 팝업 안을 내리면 제목 아래 선 — 맨 위에서 선을 뺀 화면(Newfact 브리핑)도 */
+body:has([data-krfacts]) .news-pop .rt-pop-head::after { right: 30px; }   /* Newfact 브리핑 = 선 폭 = 내용 폭(왼쪽 30 · 오른쪽 30) */
 .post-body [data-news-chips] { scrollbar-width: none; }
 .post-body [data-news-chips]::-webkit-scrollbar { display: none; }
 .post-body [data-chip][aria-pressed="true"] { color: #111 !important; font-weight: 700 !important; box-shadow: inset 0 0 0 1px #111; }   /* !important — 버튼 인라인 font:inherit 이 굵기를 덮지 않게 */   /* 분야 탭 선택 = 홈 테마 종목 묶음 탭과 같게: 굵은 검정 + 1px 검정 외곽선 */
@@ -2843,7 +2848,8 @@ body, body * { word-break: normal !important; overflow-wrap: break-word !importa
                      '/p/nvda-report-guide.html', '/p/blog-page.html',                                /* 리포트 읽는 법 */
                      '/p/stock-lists.html', '/p/forecast-list.html', '/p/study.html',                 /* 목록 */
                      '/p/us-market-cap-top10.html', '/p/kr-market-cap-top10.html'];
-        var off = QUIET.indexOf(p) !== -1 ||!!document.querySelector('.post-body [data-nf-board-off], .post-body [data-no-share]');
+        var brief = /\/kr-market-news-\d{4}-\d{2}-\d{2}\.html$/.test(p);   /* Newfact 브리핑(날짜별 뉴스 목록) = 목록 화면 */
+        var off = brief || QUIET.indexOf(p) !== -1 ||!!document.querySelector('.post-body [data-nf-board-off], .post-body [data-no-share]');
         var list = /^\/search(\/|$)/.test(p) || /^\/\d{4}\/(\d{2}\/?)?$/.test(p);   /* 라벨 · 검색 목록 · 날짜 묶음 */
         if (off) { h.classList.add('no-comments'); window.NF_BOARD_OFF = true; }
         if (off || list || p === '/p/comment.html') h.classList.add('no-disclaimer');   /* 댓글 보기 화면 = 댓글은 그대로, 안내 문단만 뺌 */
@@ -6040,9 +6046,10 @@ body, body * { word-break: normal !important; overflow-wrap: break-word !importa
           var p = document.createElement('div'); p.className = 'rt-pop news-pop'; p.hidden = true; p.style.zIndex = String(1000 + depth);
           p.innerHTML = '<div class="rt-pop-box" role="dialog" aria-modal="true">' +
             '<div class="rt-pop-head"><div class="rt-pop-title"></div><button type="button" class="rt-pop-close" aria-label="닫기">×</button></div>' +
-            '<div class="rt-pop-body news-pop-body"></div></div>';
+            '<div class="rt-pop-body news-pop-body"></div><div class="pop-sb" hidden></div></div>';
           document.body.appendChild(p);
           p.querySelector('.rt-pop-close').addEventListener('click', closeTop);
+          p.querySelector('.rt-pop-body').addEventListener('scroll', function () { sbar(p); }, { passive: true });
           p.addEventListener('click', function (e) {
             if (e.target === p) { closeTop(); return; }
             var a = e.target.closest('[data-news-pop]');
@@ -6052,6 +6059,15 @@ body, body * { word-break: normal !important; overflow-wrap: break-word !importa
           });
           return p;
         }
+        /* 안에서 스크롤되는 팝업 = 오른쪽 얇은 스크롤 막대(늘 보임 — 아이폰은 스크롤 중에만 보여서 길다는 것을 모른다) · 내리면 .is-scrolled(제목 아래 선) */
+        function sbar(p) {
+          var body = p.querySelector('.rt-pop-body'), bar = p.querySelector('.pop-sb'), ch = body.clientHeight, sh = body.scrollHeight;
+          p.classList.toggle('is-scrolled', body.scrollTop > 0);
+          if (sh - ch < 2) { bar.hidden = true; return; }
+          var h = Math.max(24, Math.round(ch * ch / sh));
+          bar.style.height = h + 'px'; bar.style.top = Math.round(body.offsetTop + 4 + (ch - h - 8) * body.scrollTop / (sh - ch)) + 'px'; bar.hidden = false;
+        }
+        window.addEventListener('resize', function () { stack.forEach(function (t) { sbar(t.p); }); });
         document.addEventListener('keydown', function (e) { if (stack.length && e.key === 'Escape') closeTop(); });
         function open(id, from) {
           var src = document.querySelector('[data-news-pop-body="' + id + '"]');
@@ -6062,6 +6078,7 @@ body, body * { word-break: normal !important; overflow-wrap: break-word !importa
           var body = pop.querySelector('.rt-pop-body'); body.innerHTML = src.innerHTML; body.scrollTop = 0;
           [].slice.call(body.querySelectorAll('[data-news-pop]')).forEach(function (a) { a.setAttribute('aria-haspopup', 'dialog'); });
           pop.hidden = false;
+          sbar(pop); requestAnimationFrame(function () { sbar(pop); });   /* 그림 · 글꼴이 늦게 들어와 높이가 바뀌어도 한 번 더 */
           stack.push({ p: pop, from: from });
           pop.querySelector('.rt-pop-close').focus();
         }
