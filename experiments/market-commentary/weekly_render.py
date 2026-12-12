@@ -257,6 +257,12 @@ def days_chart(b, notes):
     return (f'<style>#wk-days [data-wk-ax]{{cursor:pointer;}}</style><div id="wk-days" style="position:relative;padding-top:39px;margin:0 -8px;">' + chart + bubble + notes_html + '</div>'), js   # 카드 폭 = 본문보다 넓게(390 폭에서 화면 끝 1px 안쪽)
 
 
+def index_tag(name):
+    """지수 변화 분석 제목 줄 오른쪽 — `코스피 하루 등락률` (안내 14 · 회색)."""
+    return (f'<span style="margin-left:auto;font-size:14px;line-height:20px;font-weight:400;color:{dk.NOTE};white-space:nowrap;">'
+            f'{dk.esc(name.replace(" 종합", ""))} 하루 등락률</span>')
+
+
 def next_link(href=None):
     """돌아보기 끝 한 줄 — 다음 주 볼 것은 다음 날 아침 `주간 미리 보기`(한국 = 토 → 일, 미국 = 일 → 월). 목록을 싣지 않아 두 편이 겹치지 않는다."""
     nb, nd = dk.CARD_DIR["neutral"]
@@ -558,6 +564,7 @@ def render(col, b, review_col=None, bars=None, banner_url=None, banner_alt="", m
             html = put_chart(html, f"@@CHART{j}@@", chart_html(x.get("chart"), b))
         body, js = days_chart(b, col.get("day_notes") or {})
         days = gsection("지수 변화 분석", body, "calendar")
+        days = days.replace("지수 변화 분석</h2>", "지수 변화 분석" + index_tag(b["week"]["indices"][0]["name"]) + "</h2>", 1)   # 어느 지수 막대인지 — 제목 줄 오른쪽 작은 회색(그래프 위는 말풍선 자리라 비움, 12-12)
         k = html.find('</p></div>', html.find('data-lead="1"')) + len('</p></div>')   # 순서 = 한눈에 보기 → 지수 변화 분석 → 한 주 분석 → …
         html = html[:k] + dk.fix_colons(days) + html[k:]
         k = html.find('<div data-related')
