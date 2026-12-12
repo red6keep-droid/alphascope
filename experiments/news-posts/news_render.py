@@ -259,7 +259,10 @@ def lead_stock(post, market):
     수집기가 거래 상대(파는 쪽 은행 · 지주)를 먼저 적으면 그 종목이 주인공이 되던 것(12-12 인수 기사 → 신한지주)."""
     kr = [x for x in market.get("stocks") or [] if x.get("why") == "기사" and x.get("mk") == "kr"]
     title = post.get("title") or ""
-    return next((x for x in kr if any(n in title for n in (x["name"],) + NAME_ALIAS.get(x["name"], ()))), kr[0] if kr else None)
+    hit = next((x for x in kr if any(n in title for n in (x["name"],) + NAME_ALIAS.get(x["name"], ()))), None)
+    if not hit and market.get("market_wide"):   # 시장 전체 기사(분류 MARKET_CATS)인데 제목에 종목이 없으면 주인공 없음 → 주가 · 재료 문단 없음(12-12 사용자: 코스피 급락 기사에 삼성전자 주가 문단)
+        return None
+    return hit or (kr[0] if kr else None)
 
 
 def price_trail(post, market, lists, closes_of):
