@@ -178,7 +178,7 @@ def build(reports, claims, flows, since, until, with_price=True):
             v["price_syms"] = [r["stock_code"] for r in v["reports"] if r.get("stock_code")][:1]
         else:
             codes = sorted({str(r["stock_code"])[:6] for r in v["reports"] if str(r.get("stock_code") or "")[:6].isdigit()})
-            v["price_syms"] = ([GROUP_ETF[g]] if g in GROUP_ETF else []) + [f"{c}.KS" for c in codes[:4]]
+            v["price_syms"] = ([GROUP_ETF[g]] if g in GROUP_ETF else []) + [f"{c}.KS" for c in codes]
         syms += v["price_syms"]
     px = price_moves(syms, until) if with_price else {}
     out = []

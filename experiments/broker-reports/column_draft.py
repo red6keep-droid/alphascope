@@ -252,99 +252,396 @@ def run_candidates(mat, pool):
             "groups_in": [g["묶음"] for g in groups], "groups_skipped": sorted(used), "candidates": v["candidates"], "picked": None, "prompt_chars": len(prompt)}
 
 
-# ── ④ 초안 ───────────────────────────────────────────────
+def strip_paren(s):
+    return re.sub(r"\s*\([^)]*\)", "", s).strip()
 
-DRAFT_PROMPT = """너는 Newfact 의 칼럼 필자다. 아래 [사실]만으로 칼럼 한 편을 마크다운으로 쓴다.
+
+# ── ④ 초안 — 파이썬 뼈대 · 고정 문장, AI 는 이음 문장만 ──────────────
+# 숫자가 든 문장 · 표 · 자료 및 한계는 파이썬이 쓰고, AI 는 ⟦F1⟧ 표시로 고정 문장을 끼워 넣기만 한다(바꿀 수 없음).
+# 고급 모델(column 사슬) = 초안 1회 + 걸린 문장 고쳐 쓰기 0 ~ 1회. 검사 = 파이썬 + lite 1회(문장 ↔ 증권사 까닭).
+
+STYLE_AVOID = ["면치 못", "심화", "시사", "지배적", "보증수표", "환호", "점쳤", "견조", "견고", "선반영", "업황", "외형", "역성장",
+               "모멘텀", "차별화", "하방", "상방", "폭등", "폭락", "급등", "급락", "날아", "판이", "귀추", "따로 놀", "조정을 받",
+               "올랐", "내렸", "오른 ", "내린 ", "오름세", "내림세"]   # 주가는 상승 · 하락, 목표가는 높임 · 낮춤
+TERMS = {"상승", "하락", "긍정", "부정"}   # 문장 고침 기록의 화면 이름표 줄(24 · 25번)에서 온 말 — 글 속 문장에서는 쓴다   # 12-12 시험 초안에서 나온 업계 말 · 과장
+ADVICE = re.compile(r"((아|어|여|해)야 한다|할 필요가 있다|눈여겨|주목해야)")
+UPDOWN = re.compile(r"(오르|오를|올라|올려|밀어올|끌어올|내려가|내려갈|떨어지|떨어진|떨어졌)")   # 주가 · 값 = 상승 · 하락으로
+GOOD = re.compile(r"(강세|호조|선전|좋은 흐름|탄탄)")
+BAD = re.compile(r"(약세|부진|나쁜 흐름|힘을 잃)")
+TOKEN = re.compile(r"⟦(F\d+)⟧")
+
+
+def _has_batchim(word):
+    ch = next((c for c in reversed(word) if c.strip() and c not in ")]"), "")
+    return "가" <= ch <= "힣" and (ord(ch) - 0xAC00) % 28 != 0
+
+
+def josa(word, a, b):
+    """받침 있으면 a(은 · 이), 없으면 b(는 · 가). 영문 · 숫자로 끝나면 b."""
+    return a if _has_batchim(word) else b
+
+
+def _num(s):
+    return int(str(s).rstrip("%").replace("+", ""))
+
+
+def _period(m):
+    p = (m.get("기간") or "").split("·")[0].replace("한 달 =", "").strip()
+    return p.split(" ~ ") if " ~ " in p else ("", "")
+
+
+def move_sentence(m):
+    v, (a, b) = _num(m["한 달 등락"]), _period(m)
+    span = f"{a}부터 {b}까지 " if a else "한 달 동안 "
+    name = m["이름"]
+    if v == 0:
+        return f"{name}{josa(name, '은', '는')} {span}거의 그대로였다."
+    return f"{name}{josa(name, '은', '는')} {span}{abs(v)}% {'상승' if v > 0 else '하락'}했다."
+
+
+def ind_sentences(i):
+    """지표 하나 → 마지막 달 값 문장(숫자 1개) + 몇 달 연속이면 숫자 없는 문장 하나."""
+    name = re.sub(r"\s*\([^)]*\)", "", i["이름"]).strip()
+    vals = [(int(x.split("월")[0]), _num(x.split()[-1])) for x in i["작년 같은 달 대비"]]
+    if not vals:
+        return []
+    up, down = ("높았다", "낮았다") if "물가" in name else ("많았다", "적았다")
+    mo, v = vals[-1]
+    year = i["마지막 달"].split("년")[0]
+    out = [f"{name}{josa(name, '은', '는')} {year}년 {mo}월에 작년 같은 달보다 {abs(v)}% {up if v > 0 else down}." if v
+           else f"{name}{josa(name, '은', '는')} {year}년 {mo}월에 작년 같은 달과 같았다."]
+    run = 0
+    for _, x in reversed(vals):
+        if v and (x > 0) == (v > 0) and x:
+            run += 1
+        else:
+            break
+    if run >= 3:
+        out.append(f"{name}{josa(name, '은', '는')} {vals[-run][0]}월부터 매달 작년보다 {up if v > 0 else down}.")
+    return out
+
+
+def plan_of(facts, charts):
+    """구획 나누기 · 고정 문장 · 표. 업종 범위 묶음 = 구획 하나, 회사 범위 묶음은 주가가 상승한 회사 / 하락한 회사로 나눔."""
+    fixed = {}
+
+    def add(s):
+        k = f"F{len(fixed) + 1}"
+        fixed[k] = s
+        return k
+
+    ind_chart = {v["title"].split(",")[0]: k for k, v in charts.items() if k.startswith("ind")}
+    lead = [add(move_sentence(i)) for i in facts["지수"]]
+    sections = []
+    for b in facts["묶음"]:
+        moves = {m["이름"]: m for m in b["주가 등락"]}
+        views = b["증권사 까닭 풀이"]
+        subj = sorted({w["대상"] for w in views})
+        if b["까닭의 범위"] == "업종" or len(subj) <= 2:
+            units = [(b["묶음"], subj)]
+        else:
+            def side(c):
+                if c in moves:
+                    return _num(moves[c]["한 달 등락"]) >= 0
+                ds = [w["주가 쪽"] for w in views if w["대상"] == c]
+                return ds.count("상승 쪽") >= ds.count("하락 쪽")
+            ups, downs = [c for c in subj if side(c)], [c for c in subj if not side(c)]
+            units = [(f"{b['묶음']} · 주가 상승", ups), (f"{b['묶음']} · 주가 하락", downs)]
+            units = [u for u in units if u[1]]
+        for n, (label, comps) in enumerate(units):
+            mv = [m for name, m in moves.items() if name in comps or b["까닭의 범위"] == "업종"]
+            toks = [add(move_sentence(m)) for m in mv]   # 번호는 받은 순서대로, 본문에는 가장 크게 움직인 회사 하나만
+            top = max(range(len(mv)), key=lambda n: abs(_num(mv[n]["한 달 등락"])), default=None)
+            sec = {"id": f"S{len(sections) + 1}", "업종": label, "회사": [c for c in comps if c != "업종"],
+                   "고정": [toks[top]] if top is not None else [], "표만": [t for n, t in enumerate(toks) if n != top], "지표": [],
+                   "까닭": [w for w in views if w["대상"] in comps],
+                   "목표가": [t for t in b["증권사 목표가"] if t["회사"] in comps],
+                   "주가": mv, "차트": []}
+            if n == 0:   # 업종 지표는 그 묶음 첫 구획에만
+                for j, i in enumerate(b["우리 지표"][:2]):
+                    ts = [add(s) for s in ind_sentences(i)]
+                    (sec["고정"] if j == 0 else sec["표만"]).extend(ts)
+                    sec["지표"].append(i)
+                    key = ind_chart.get(i["이름"])
+                    if key:
+                        sec["차트"].append(key)
+            sections.append(sec)
+    return {"fixed": fixed, "lead": lead, "sections": sections}
+
+
+DRAFT_PROMPT = """너는 Newfact 의 칼럼 필자다. 파이썬이 숫자 문장 · 표를 이미 만들었다. 너는 그 사이를 잇는 문장을 쓴다.
 독자 = 금융 지식이 없는 개인 투자자. 5분에 읽는 글.
 
 제목(질문): {title}
 쟁점: {issue}
-결론 방향(기획자): {answer}
+기획자가 본 결론 방향: {answer} (아래 사실과 맞지 않으면 사실 쪽을 따른다)
 
-[짜임 — 이 순서 그대로]
-1. 첫 문단(2 ~ 4문장): 무슨 일이 있었나를 사실로. 기간(날짜)을 적는다. 마지막에 다음으로 이어 주는 문장 하나.
-2. `[차트:moves]` 한 줄.
-3. `[대결]` 줄 다음 줄에 `- {{말하기}} | 결론 한 문장` — 제목 질문에 대한 답을 확실하게(단서 · 유보 없이).
-4. 결론을 받치는 `==형광펜==` 한 문장.
-5. 소제목(`## `) 2 ~ 4개. 소제목 = 그 구획의 주장 문장(명사 덩어리 X, 질문 X). 구획마다:
-   - 우리 지표 · 주가로 사실을 말하고, 증권사 풀이는 누구 것인지 밝혀(`키움증권은 ○○를 까닭으로 들었다`) 붙인다.
-   - 결론과 반대 쪽 근거도 한 구획 안에 나란히 둔다.
-   - **굵게** 1 ~ 2곳, `==형광펜==` 또는 `!!강조색!!` 1곳.
-   - 자세한 재료(목표가 표 · 달마다 값 표)는 `[접기:○○ 자세히 보기]` ~ `[/접기]` 안에. 표 = 마크다운 표, 회사마다 한 줄, 날짜 칸은 오래된 것이 왼쪽.
-   - 그래프가 맞는 곳에 `[차트:이름]` 한 줄(이름은 [그래프] 목록에 있는 것만).
-6. `## 만약 결론이 다르다면` — 결론이 뒤집히는 지표 · 일정을 구체적으로(다음 달 통계 · 실적 발표 등).
-7. `## 📌 자료 및 한계` — 자료 출처 · 기간 · 셈 정의만 목록으로. 증권사 리포트는 증권사 이름과 기간, `목표가 · 전망 · 까닭 풀이는 각 증권사의 것이다` 한 줄.
+[고정 문장] — 본문에는 ⟦F1⟧ 같은 표시로만 넣는다. 문장을 다시 쓰지 않는다. 표시마다 정확히 한 번, 정해진 자리에.
+{fixed}
 
-[숫자 규칙]
-- 숫자는 [사실]에 있는 값만 그대로 쓴다. 새로 계산하지 않는다(더하기 · 빼기 · 평균 X). 소수점 없이.
-- 정확한 값은 결론 · 구획마다 핵심 한두 개만. 나머지는 말로(`절반 넘게` · `지수보다 더` · `작년보다 적게` · `올해 들어 처음` · `몇 달 연속`).
-- 한 문장에 숫자를 둘 이상 넣지 않는다 — 둘 이상이면 표나 접기로.
-- 묶음마다 `까닭의 범위`를 지킨다: `회사`이면 그 회사 이야기로만 쓴다(업종 전체 · 업종 지표의 까닭으로 넓히지 않는다). 주가가 회사 하나뿐이면 그 회사 이름으로 쓴다.
-- 증권사 까닭 풀이에서 숫자를 가져오지 않는다. 증권사 목표가는 접기 안 표에만.
+[첫 문단 고정 문장] {lead}
 
-[문장 규칙]
-- 칼럼 글 `~다` 체. 짧은 문장. 쉬운 말(업계 말 · 영어 약어 X).
-- 오른 것은 `상승`, 내린 것은 `하락`(`오름` · `내림` X, `상승 쪽` · `하락 쪽` 같은 라벨 X).
-- 증권사 문장을 옮기지 않는다. 따옴표 인용 X. 우리 말로 다시 쓴다.
-- 종목 등급 · 순위 · 매수 · 매도 · 추천 말 X. 독자에게 권하거나 재촉하는 말 X.
-- 우리가 글을 어떻게 쓰는지(채점 · 기록 · 나중에 덧붙임) 설명하지 않는다. `다만` 으로 결론에 단서를 붙이지 않는다.
-- 회사 · 증권사 이름은 [사실]에 쓰인 그대로.
-- 아래 왼쪽 말은 쓰지 않는다(→ 오른쪽으로):
+[구획] — 구획마다 넣을 고정 문장 표시 · 증권사 까닭 풀이 · 반드시 이름을 쓸 회사
+{sections}
+
+[쓸 것]
+- lead: 첫 문단 2 ~ 4문장. 첫 문단 고정 문장을 넣고, 이 글이 무엇을 묻는지 이어 주는 문장으로 끝낸다.
+- verdict: 제목 질문에 대한 답 한 문장. 단서 없이 확실하게. 숫자 없이.
+- highlight: 결론을 받치는 한 문장. 숫자 없이.
+- sections: 구획마다 heading · body. heading = 그 구획의 주장 한 문장(명사 덩어리 X, 질문 X, 숫자 없이).
+  body = 두세 문단(문단마다 2 ~ 4문장, 문단 사이는 빈 줄). 그 구획의 고정 문장 표시를 모두 넣는다. 증권사 까닭은 누가 한 말인지 밝혀(`현대차증권은 ○○를 까닭으로 들었다`)
+  그 회사 이야기로만 쓴다. `반드시 이름을 쓸 회사`는 모두 한 번은 이름으로 쓴다. 결론과 반대 쪽 사실이 있으면 같이 둔다.
+  구획마다 **굵게** 1곳, ==형광펜== 또는 !!강조색!! 1곳.
+- flip: `만약 결론이 다르다면` 아래 문단(이 말로 시작하지 않는다). 두세 문장. 결론이 뒤집히는 다음 통계 · 실적 발표 · 임상 결과 같은 일을 구체적으로. 숫자 없이.
+
+[규칙]
+- 숫자는 고정 문장에만 있다. 네가 쓰는 문장에는 숫자를 쓰지 않는다(`12월` 같은 달 이름 · `3곳` 같은 수는 된다).
+- 고정 문장과 증권사 까닭에 없는 사실 · 해석을 만들지 않는다. 주가가 하락한 회사를 좋은 흐름으로, 상승한 회사를 나쁜 흐름으로 쓰지 않는다.
+- 모든 문장 칼럼 글 `~다` 체(`~습니다` X — 고정 문장과 같은 체). 짧은 문장. 쉬운 말.
+- 증권사 까닭은 위 목록의 말을 그대로 붙여 넣지 말고 문장으로 풀어 쓴다(굵게 강조로 까닭 덩어리를 감싸지 않는다). 같은 까닭을 두 번 쓰지 않는다. 오른 것은 상승 · 내린 것은 하락(`오름` · `내림` X).
+- 증권사 문장을 옮기지 않는다. 따옴표 X. 종목 등급 · 매수 · 매도 · 추천 X. 독자에게 하라고 권하는 말 X.
+  우리가 글을 어떻게 쓰는지 설명 X. `다만`으로 결론에 단서를 붙이지 않는다.
+- 쓰지 않는 말(→ 쓰는 말):
 {avoid}
 
-[그래프] (본문에 넣을 수 있는 이름)
-{charts}
+JSON 만 답한다: {{"title": "", "lead": "", "verdict": "", "highlight": "", "sections": [{{"id": "S1", "heading": "", "body": ""}}], "flip": ""}}
+"""
 
-[사실]
-{facts}
+FIX_PROMPT = """너는 Newfact 칼럼의 고침 담당이다. 아래 문장들이 검사에 걸렸다. 걸린 까닭을 고친 새 문장만 답한다.
+- replace: 문장 번호 → 새 문장 하나(⟦F1⟧ 같은 표시가 있었으면 그대로 둔다). 지울 문장이면 빈 글자.
+- add: 구획 번호 → 그 구획 끝에 더할 문장 하나(빠진 회사 이야기). 그 구획 증권사 까닭 · 고정 문장에 있는 것만.
+규칙은 처음 쓸 때와 같다: 숫자는 쓰지 않음, 없는 사실 · 해석 X, 쉬운 말, `~다` 체, 증권사 말은 누구 것인지 밝힘, 독자에게 권하는 말 X.
 
-JSON 만 답한다: {{"title": "제목", "body": "첫 문단부터 자료 및 한계까지 마크다운"}}
+걸린 문장:
+{items}
+
+구획 재료:
+{sections}
+
+JSON 만: {{"replace": {{"번호": "새 문장"}}, "add": {{"S1": "문장"}}}}
+"""
+
+CHECK_PROMPT = """아래 [문장]마다 [재료]와 맞는지 본다. [재료] = 숫자 문장 · 증권사 까닭 풀이.
+틀린 것 = 재료에 없는 사실 · 까닭 · 인과(예: `기대가 주가를 밀어올렸다` · `신중한 평가가 이어진다`처럼 재료가 말하지 않은 시장 해석)를 만든 것,
+다른 회사 · 다른 증권사의 까닭을 붙인 것, 주가 쪽(상승 쪽 · 하락 쪽)을 거꾸로 쓴 것.
+용어 풀이 · 이어 주는 말 · 질문을 던지는 말은 틀린 것이 아니다.
+맞는 문장은 답하지 않는다. JSON 만: {{"wrong": [{{"id": "문장 번호", "why": "짧게"}}]}}
+
+[재료]
+{views}
+
+[문장]
+{sents}
 """
 
 
-def draft(mat, cand, pool):
-    facts = facts_of(mat, cand["groups"], cand.get("sectors"))
-    charts = charts_of(facts)
-    chart_list = "\n".join(f"- {k}: {v['title']}" for k, v in charts.items())
-    prompt = DRAFT_PROMPT.format(title=cand["title"], issue=cand.get("issue", ""), answer=cand.get("answer", ""), avoid=avoid_list(),
-                                 charts=chart_list, facts=json.dumps(facts, ensure_ascii=False, indent=1))
-
-    def check(v):
-        if not isinstance(v, dict) or not v.get("body") or "## 만약 결론이 다르다면" not in v["body"]:
-            raise ValueError("본문 · 짜임 빠짐")
-        return v
-
-    v = pool.generate_json(prompt, temperature=0.5, validate=check, max_tokens=8000)
-    return v, facts, charts, len(prompt)
+def split_sents(text):
+    return [s.strip() for s in re.split(r"(?<=[.!?])\s+|\n+", text or "") if s.strip()]
 
 
-def fix_verdict(body, char):
-    """`[대결]` 다음 줄을 `- {캐릭터-말하기} | 결론` 꼴로 — AI 가 자리 글자를 빼고 문장 둘을 넣는 일이 있다(뒤 문장 = 결론)."""
-    out, after = [], False
-    for ln in body.splitlines():
-        if after and ln.strip().startswith("- "):
-            ln = f"- {{{char}-말하기}} | {ln.split('|')[-1].strip().lstrip('- ').strip()}"
-            after = False
-        elif ln.strip() == "[대결]":
-            after = True
-        out.append(ln)
+def sentences(d):
+    """AI 가 쓴 칸 → [(번호, 문장)]. 번호 = lead-1 · S1-h · S1-2 · flip-1 …"""
+    out = [(f"lead-{n}", s) for n, s in enumerate(split_sents(d.get("lead")), 1)]
+    out += [("verdict", (d.get("verdict") or "").strip()), ("highlight", (d.get("highlight") or "").strip("= ").strip())]
+    for sec in d.get("sections", []):
+        out.append((f"{sec['id']}-h", (sec.get("heading") or "").strip()))
+        out += [(f"{sec['id']}-{n}", s) for n, s in enumerate(split_sents(sec.get("body")), 1)]
+    out += [(f"flip-{n}", s) for n, s in enumerate(split_sents(d.get("flip")), 1)]
+    return [(k, s) for k, s in out if s]
+
+
+def py_checks(sents, plan, facts):
+    """파이썬 검사 → 걸린 것 [{id, why}] + 빠진 회사 [{sec, company}] + 표시 문제(빠짐 · 겹침)."""
+    avoid = [w for w in re.findall(r"`([^`]+)`", avoid_list().split("→")[0]) if "○" not in w]
+    words = STYLE_AVOID + [w for ln in avoid_list().splitlines() for w in re.findall(r"`([^`○]+)`", ln.split("→")[0]) if w not in TERMS]
+    moves = {m["이름"]: _num(m["한 달 등락"]) for b in facts["묶음"] for m in b["주가 등락"]}
+    bad, seen = [], {}
+    for k, s in sents:
+        plain = TOKEN.sub("", s)
+        for t in TOKEN.findall(s):
+            seen[t] = seen.get(t, 0) + 1
+        nums = [n for n in re.findall(r"\d[\d,]*", re.sub(r"\d{4}년|\d+월|\d+일|\d+곳|\d+개|\d+명|\d+분기", "", plain))]
+        if nums:
+            bad.append({"id": k, "why": f"숫자를 직접 씀({', '.join(nums)}) — 숫자는 고정 문장에만"})
+        hit = [w for w in words if w and w in plain]
+        if hit:
+            bad.append({"id": k, "why": f"쓰지 않는 말: {', '.join(hit)}"})
+        if re.search(r"(니다|세요)[.!?]?$", plain.strip()):
+            bad.append({"id": k, "why": "`~습니다` 체 — 칼럼은 `~다` 체"})
+        if UPDOWN.search(plain):
+            bad.append({"id": k, "why": f"`{UPDOWN.search(plain).group(1)}` — 상승 · 하락으로"})
+        if re.search(r"(^|\s)다만", plain):
+            bad.append({"id": k, "why": "`다만` 으로 단서를 붙임"})
+        if k.endswith("-h") and len(plain) > 40:
+            bad.append({"id": k, "why": f"소제목이 김({len(plain)}자) — 주장 한 문장을 짧게"})
+        if ADVICE.search(plain):
+            bad.append({"id": k, "why": "독자에게 권하는 말"})
+        for c, v in moves.items():
+            if c in plain and ((v < 0 and GOOD.search(plain)) or (v > 0 and BAD.search(plain))):
+                bad.append({"id": k, "why": f"{c} 주가 방향과 반대로 씀(한 달 {v}%)"})
+    _ = avoid
+    missing = []
+    for sec in plan["sections"]:
+        body = " ".join(s for k, s in sents if k.startswith(sec["id"] + "-"))
+        missing += [{"sec": sec["id"], "company": c} for c in sec["회사"] if c not in body]
+    body = set(plan["lead"]) | {t for s in plan["sections"] for t in s["고정"]}
+    tok = {"없음": [t for t in plan["fixed"] if t in body and t not in seen], "겹침": [t for t, n in seen.items() if n > 1]}
+    return bad, missing, tok
+
+
+def section_text(plan, facts):
+    out = []
+    for sec in plan["sections"]:
+        out.append(f"{sec['id']} ({sec['업종']}) — 고정 문장: {' '.join('⟦' + t + '⟧' for t in sec['고정']) or '없음'}"
+                   f" · 반드시 이름을 쓸 회사: {' · '.join(sec['회사']) or '없음'}")
+        for w in sec["까닭"]:
+            out.append(f"  - {w['증권사']}({w['날짜']}) · {w['대상']} · {w['주가 쪽']} · {w['까닭']}")
+        for t in sec["목표가"]:
+            out.append(f"  - {t['증권사']}({t['날짜']}) · {t['회사']} 목표가 {({'상향': '높임', '하향': '낮춤', '유지': '그대로'}).get(t['변경'], t['변경'] or '')}")
     return "\n".join(out)
 
 
-NUM = re.compile(r"\d[\d,]*")
+def tables(sec, facts):
+    rows = []
+    if sec["목표가"]:
+        rows += ["**증권사 목표가**", "", "| 회사 | 증권사 | 날짜 | 목표가 | 이전 목표가 | 변경 |", "|---|---|---|---|---|---|"]
+        rows += [f"| {t['회사']} | {t['증권사']} | {t['날짜']} | {t['목표가']} | {t['이전 목표가'] or '—'} | "
+                 f"{({'상향': '높임', '하향': '낮춤', '유지': '그대로'}).get(t['변경'], t['변경'] or '—')} |" for t in sec["목표가"]]
+        rows.append("")
+    if sec.get("지표"):
+        rows += ["**우리 지표, 작년 같은 달 대비**", "", "| 지표 | 달 | 작년 같은 달 대비 |", "|---|---|---|"]
+        rows += [f"| {strip_paren(i['이름'])} | {x.split()[0]} | {x.split()[-1].replace('-', '−')} |" for i in sec["지표"] for x in i["작년 같은 달 대비"][-3:]]
+        rows.append("")
+    if sec["주가"]:
+        rows += ["**주가 등락**", "", "| 회사 | 3개월 | 한 달 |", "|---|---|---|"]
+        rows += [f"| {m['이름']} | {m['3개월 등락'].replace('-', '−')} | {m['한 달 등락'].replace('-', '−')} |" for m in sec["주가"]]
+        rows += [f"| {i['이름']} | {i['3개월 등락'].replace('-', '−')} | {i['한 달 등락'].replace('-', '−')} |" for i in facts["지수"]]
+        rows.append("")
+    return rows
 
 
-def stray_numbers(body, facts):
-    """사실 묶음에 없는 숫자(날짜 · 12 이하 수 · 연도는 뺌) — 발행 전 확인에 적는다."""
-    allowed = set(NUM.findall(json.dumps(facts, ensure_ascii=False)))
+def sources(facts, mat):
     out = []
-    for ln in body.splitlines():
-        if ln.startswith("## 📌"):
-            break
-        for n in NUM.findall(re.sub(r"\d+월 \d+일|\d{4}년|\[차트:[^\]]*\]", "", ln)):
-            if n not in allowed and int(n.replace(",", "") or 0) > 12:
-                out.append((n, ln.strip()[:60]))
+    idx = facts["지수"][0] if facts["지수"] else None
+    if idx:
+        a, b = _period(idx)
+        out.append(f"- 주가 · 지수 = 야후 파이낸스 종가, {b}까지. 한 달 등락 = {a} 종가와 {b} 종가를 견준 값.")
+    seen = set()
+    for blk in facts["묶음"]:
+        for i in blk["우리 지표"][:2]:
+            if i["이름"] not in seen:
+                seen.add(i["이름"])
+                out.append(f"- {strip_paren(i['이름'])} = {i['출처']}, {i['마지막 달']}까지. 작년 같은 달 대비.")
+    brokers = sorted({b for blk in facts["묶음"] for b in blk["증권사"]})
+    out.append(f"- 증권사 리포트 = {' · '.join(brokers)}이 {md(mat['since'])} ~ {md(mat['until'])}에 낸 리포트. 목표가 · 전망 · 까닭 풀이는 각 증권사의 것이다.")
     return out
+
+
+def assemble(d, plan, facts, mat, char):
+    fx = plan["fixed"]
+    body_toks = set(plan["lead"]) | {t for s in plan["sections"] for t in s["고정"]}
+    put = lambda s: re.sub(r"  +", " ", TOKEN.sub(lambda m: fx.get(m.group(1), "") if m.group(1) in body_toks else "", s))   # noqa: E731
+    secs = {s["id"]: s for s in plan["sections"]}
+    lines = [put(d.get("lead", "")).strip(), "", "[차트:moves]", "", "[대결]", f"- {{{char}-말하기}} | {d.get('verdict', '').strip()}", "",
+             f"=={d.get('highlight', '').strip('= ').strip()}==", ""]
+    for sec in d.get("sections", []):
+        p = secs.get(sec.get("id"))
+        if not p:
+            continue
+        lines += [f"## {sec.get('heading', '').strip().rstrip('.')}", "", put(sec.get("body", "")).strip(), ""]
+        lines += [f"[차트:{k}]" for k in p["차트"]] + ([""] if p["차트"] else [])
+        t = tables(p, facts)
+        if t:
+            fold = ("주가가 상승한 회사" if p["업종"].endswith("주가 상승") else "주가가 하락한 회사" if p["업종"].endswith("주가 하락") else p["업종"])
+            lines += [f"[접기:{fold} 자세히 보기]", ""] + t + ["[/접기]", ""]
+    flip = re.sub(r"^만약 결론이 다르다면[,은는]?\s*", "", put(d.get("flip", "")).strip())
+    lines += ["## 만약 결론이 다르다면", "", flip, "", "## 📌 자료 및 한계", ""] + sources(facts, mat)
+    return "\n".join(lines)
+
+
+def apply_fix(d, fix):
+    """replace(문장 번호 → 새 문장) · add(구획 → 문장)를 AI 칸에 되돌려 넣는다."""
+    rep, add = fix.get("replace") or {}, fix.get("add") or {}
+
+    def redo(key, text):
+        n, paras = 0, []
+        for para in re.split(r"\n\s*\n", text or ""):
+            out = []
+            for s in split_sents(para):
+                n += 1
+                new = rep.get(f"{key}-{n}", s)
+                if new:
+                    out.append(new)
+            if out:
+                paras.append(" ".join(out))
+        return "\n\n".join(paras)
+    d["lead"] = redo("lead", d.get("lead"))
+    d["flip"] = redo("flip", d.get("flip"))
+    for k in ("verdict", "highlight"):
+        d[k] = rep.get(k, d.get(k))
+    for sec in d.get("sections", []):
+        sec["heading"] = rep.get(f"{sec['id']}-h", sec.get("heading"))
+        sec["body"] = redo(sec["id"], sec.get("body")) + ((" " + add[sec["id"]]) if add.get(sec["id"]) else "")
+    return d
+
+
+def draft(mat, cand, pool, check_pool, char):
+    facts = facts_of(mat, cand["groups"], cand.get("sectors"))
+    charts = charts_of(facts)
+    plan = plan_of(facts, charts)
+    fixed_text = "\n".join(f"⟦{k}⟧ {v}" for k, v in plan["fixed"].items())
+    words = avoid_list() + "\n" + "\n".join(f"- `{w}` → 쉬운 말" for w in STYLE_AVOID)
+    prompt = DRAFT_PROMPT.format(title=cand["title"], issue=cand.get("issue", ""), answer=cand.get("answer", ""), fixed=fixed_text,
+                                 lead=" ".join(f"⟦{t}⟧" for t in plan["lead"]), sections=section_text(plan, facts), avoid=words)
+
+    def shape(v):
+        if not isinstance(v, dict) or not v.get("sections") or not v.get("verdict"):
+            raise ValueError("칸 빠짐")
+        return v
+
+    log = {"prompt_chars": len(prompt), "calls": []}
+    d = pool.generate_json(prompt, temperature=0.5, validate=shape, max_tokens=16000)
+    log["calls"].append(("초안", pool.last_model))
+    # 검사 1 — 파이썬
+    sents = sentences(d)
+    bad, missing, tok = py_checks(sents, plan, facts)
+    # 검사 2 — lite: 증권사 이름이 든 문장 ↔ 그 구획 까닭
+    bsents = [(k, TOKEN.sub("", s).strip()) for k, s in sents if TOKEN.sub("", s).strip()]   # AI 가 쓴 문장 전부(고정 문장은 빼고)
+    views = section_text(plan, facts) + "\n숫자 문장:\n" + "\n".join(plan["fixed"].values())
+    if bsents and check_pool:
+        try:
+            v = check_pool.generate_json(CHECK_PROMPT.format(views=views, sents="\n".join(f"{k}: {s}" for k, s in bsents)),
+                                         temperature=0.0, max_tokens=2000)
+            bad += [{"id": w["id"], "why": "증권사 까닭과 다름 — " + w.get("why", "")} for w in (v.get("wrong") or []) if isinstance(w, dict) and w.get("id")]
+            log["calls"].append(("검사", check_pool.last_model))
+        except Exception as e:  # noqa: BLE001
+            log["calls"].append(("검사 실패", str(e)[:80]))
+    first = {"bad": bad, "missing": missing, "tok": tok}
+    # 고쳐 쓰기 — 걸린 문장만, 고급 모델 1회
+    if bad or missing:
+        sd = dict(sents)
+        items = [f"{b['id']}: {sd.get(b['id'], '')} ← {b['why']}" for b in bad]
+        items += [f"{m['sec']} 끝에 더하기: {m['company']} 이야기가 빠짐" for m in missing]
+        try:
+            fix = pool.generate_json(FIX_PROMPT.format(items="\n".join(items), sections=section_text(plan, facts)),
+                                     temperature=0.3, max_tokens=6000)
+            d = apply_fix(d, fix if isinstance(fix, dict) else {})
+            log["calls"].append(("고쳐 쓰기", pool.last_model))
+        except Exception as e:  # noqa: BLE001
+            log["calls"].append(("고쳐 쓰기 실패", str(e)[:80]))
+        sents = sentences(d)
+        bad, missing, tok = py_checks(sents, plan, facts)
+    # 빠진 고정 문장은 그 구획 끝에 붙인다(버리지 않음)
+    for t in tok["없음"]:
+        for sec in d.get("sections", []):
+            p = next((s for s in plan["sections"] if s["id"] == sec["id"]), None)
+            if p and t in p["고정"]:
+                sec["body"] = (sec.get("body") or "") + f" ⟦{t}⟧"
+                break
+        else:
+            if t in plan["lead"]:
+                d["lead"] = (d.get("lead") or "") + f" ⟦{t}⟧"
+    return d, plan, facts, charts, log, first, {"bad": bad, "missing": missing, "tok": tok}
 
 
 def main():
@@ -355,35 +652,66 @@ def main():
     ap.add_argument("--pick", type=int, default=1)
     ap.add_argument("--char", default="하락이", choices=["상승이", "하락이"])
     ap.add_argument("--out", required=True)
+    ap.add_argument("--reuse", action="store_true", help="AI 를 다시 부르지 않고 지난 -facts.json 의 AI 답으로 다시 조립(파이썬 고침 확인용)")
     a = ap.parse_args()
     _load_env(os.path.join(HERE, "..", "..", ".env"))
     from llm_chain import LLMPool  # noqa: E402
     import llm_chain
-    pool = LLMPool("broker", label="broker-column")
-    pool.chain = [s for s in pool.chain if s in CHAIN] or CHAIN
     mat = json.load(open(a.material, encoding="utf-8"))
     if a.cmd == "candidates":
+        pool = LLMPool("broker", label="broker-column")
+        pool.chain = [s for s in pool.chain if s in CHAIN] or CHAIN
         res = run_candidates(mat, pool)
         json.dump(res, open(a.out, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
         print(f"[column] 후보 {len(res['candidates'])}개 · 모델 {res['model']}")
         return
-    cj = json.load(open(a.candidates, encoding="utf-8"))
-    cand = cj["candidates"][a.pick - 1]
-    v, facts, charts, plen = draft(mat, cand, pool)
-    body = fix_verdict(v["body"], a.char)
+    cand = json.load(open(a.candidates, encoding="utf-8"))["candidates"][a.pick - 1]
+    if a.reuse:
+        old = json.load(open(a.out.rsplit(".", 1)[0] + "-facts.json", encoding="utf-8"))
+        facts = facts_of(mat, cand["groups"], cand.get("sectors"))
+        charts = charts_of(facts)
+        plan = plan_of(facts, charts)
+        d, first = old["ai"], old["first_check"]
+        bad, missing, tok = py_checks(sentences(d), plan, facts)
+        last, log = {"bad": bad, "missing": missing, "tok": tok}, {"prompt_chars": 0, "calls": [("다시 조립", "AI 0")]}
+    else:
+        pool = LLMPool("column", label="broker-column")
+        check_pool = LLMPool("column-check", label="broker-column-check")
+        d, plan, facts, charts, log, first, last = draft(mat, cand, pool, check_pool, a.char)
+    body = assemble(d, plan, facts, mat, a.char)
     stray = stray_numbers(body, facts)
-    keys = sorted({r["key"] for g in mat["groups"] if g["group"] in cand["groups"] or g["group"] in
-                   {s for x in cand["groups"] for s in ({gg["group"]: gg for gg in mat["groups"]}.get(x, {}).get("sectors") or [])}
-                   for r in g["reports"]})
-    lines = [f"# Newfact 칼럼 — {v.get('title') or cand['title']}", "",
-             f"> 초안 자동 시험 {dt.date.today()} · 후보 {a.pick}번 · 모델 {pool.last_model} · 리포트 {mat['since']} ~ {mat['until']}", "",
+    keys = sorted({w_key for s in plan["sections"] for w_key in [r["key"] for g in mat["groups"] for r in g["reports"]
+                                                                 if r.get("stock_name") in s["회사"] or g["group"] == s["업종"]]})
+    note = lambda xs: "없음" if not xs else ""   # noqa: E731
+    lines = [f"# Newfact 칼럼 — {d.get('title') or cand['title']}", "",
+             f"> 초안 자동 시험 {dt.date.today()} · 후보 {a.pick}번 · 호출 {' · '.join(f'{k} {m}' for k, m in log['calls'])} · 리포트 {mat['since']} ~ {mat['until']}", "",
              body.strip(), "", "### 발행 전 확인", "",
-             "1. 사실에 없는 숫자: " + ("없음" if not stray else ""), *[f"   - `{n}` — {ln}" for n, ln in stray],
-             f"2. 원문 겹침 검사 대상 리포트 {len(keys)}건: " + " · ".join(keys),
-             f"3. 프롬프트 {plen:,}자 · 사용량 {llm_chain.usage_line()}"]
+             f"1. 첫 검사에서 걸린 것 {len(first['bad'])}개 · 빠진 회사 {len(first['missing'])}곳 → 고쳐 쓰기 뒤 남은 것: {note(last['bad'] + last['missing'])}",
+             *[f"   - {b['id']}: {b['why']}" for b in last["bad"]], *[f"   - {m['sec']}: {m['company']} 빠짐" for m in last["missing"]],
+             f"2. 고정 문장 표시 — 빠져서 구획 끝에 붙임: {' · '.join(last['tok']['없음']) or '없음'} · 두 번 씀: {' · '.join(last['tok']['겹침']) or '없음'}",
+             "3. 사실에 없는 숫자: " + ("없음" if not stray else " · ".join(n for n, _ in stray)),
+             f"4. 원문 겹침 검사 대상 리포트 {len(keys)}건: " + " · ".join(keys),
+             f"5. 프롬프트 {log['prompt_chars']:,}자 · 사용량 {llm_chain.usage_line()}"]
     open(a.out, "w", encoding="utf-8").write("\n".join(lines) + "\n")
-    json.dump({"facts": facts, "charts": charts}, open(a.out.rsplit(".", 1)[0] + "-facts.json", "w", encoding="utf-8"), ensure_ascii=False, indent=1)
-    print(f"[column] 초안 {len(body)}자 · 사실에 없는 숫자 {len(stray)}개 · 모델 {pool.last_model}")
+    json.dump({"facts": facts, "charts": charts, "plan": plan, "ai": d, "first_check": first}, open(a.out.rsplit(".", 1)[0] + "-facts.json", "w", encoding="utf-8"),
+              ensure_ascii=False, indent=1)
+    print(f"[column] 초안 {len(body)}자 · 첫 검사 {len(first['bad'])}개 · 남은 것 {len(last['bad']) + len(last['missing'])}개 · 호출 {log['calls']}")
+
+
+NUM = re.compile(r"\d[\d,]*")
+
+
+def stray_numbers(body, facts):
+    """사실 묶음 · 고정 문장에 없는 숫자(날짜 · 12 이하 수 · 연도는 뺌)."""
+    allowed = set(NUM.findall(json.dumps(facts, ensure_ascii=False)))
+    out = []
+    for ln in body.splitlines():
+        if ln.startswith("## 📌"):
+            break
+        for n in NUM.findall(re.sub(r"\d+월 \d+일|\d{4}년|\[차트:[^\]]*\]", "", ln)):
+            if n not in allowed and int(n.replace(",", "") or 0) > 12:
+                out.append((n, ln.strip()[:60]))
+    return out
 
 
 if __name__ == "__main__":

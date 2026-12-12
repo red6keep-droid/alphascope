@@ -66,6 +66,9 @@ STEPS = {
                     "attempts": 4},   # 같은 키 · 다른 모델 — 3.5-flash 가 503 이거나 하루 한도여도 보통 바로 답한다 (2026-10-16)
     # 2026-11-15 할당량 화면(AI-모델-현황 7-1): 3.1 lite 하루 500 — 3.5 lite 와 따로 셈, 품질 같은 급(같은 조건 표시 여부 94% · 방향 92%, 7-2)
     "gemini-lite31": {"kind": "gemini", "env": "GEMINI_API_KEY", "model": "gemini-3.1-flash-lite", "timeout": 300, "attempts": 4},
+    # 고급 모델 두 개 — 하루 20회씩 따로 센다. 재시도 없이 한 번만 부르고, 막히면 다른 고급 모델로 (재시도도 하루 횟수에 드는 것으로 보여서)
+    "gemini-38": {"kind": "gemini", "env": "GEMINI_API_KEY", "model": "gemini-3.8-flash", "timeout": 300, "attempts": 1},
+    "gemini-h4": {"kind": "gemini", "env": "GEMINI_API_KEY", "model": "gemini-4-hydrogen", "timeout": 300, "attempts": 1},
     # Gemma 4 26B 하루 14,400 · 분당 토큰 1만 6천 — 생각 단계 최소 필수(없으면 255초 생각만 하고 답 없음), JSON 형식 지정 대신 답에서 뽑는다. 500 이 잦다 (7-1 · 7-2)
     "gemma-26b": {"kind": "gemini", "env": "GEMINI_API_KEY", "model": "gemma-4-26b-a4b-it", "timeout": 300, "attempts": 3,
                   "gen": {"thinkingConfig": {"thinkingLevel": "minimal"}}, "no_json_mime": True},
@@ -131,6 +134,10 @@ CHAINS = {
     "check-small": ["groq-oss20"],
     # 증권사 리포트 논리 표(broker-reports/analyze_claims.py) — 리포트당 출력 1.5 ~ 3천 토큰이라 Qwen(호출당 출력 1,000) · Groq 는 넣지 않는다. flash X
     "broker": ["gemini-lite31", "gemini-lite", "nvidia-nemotron"],
+    # 리포트 칼럼 초안 · 걸린 문장 고쳐 쓰기(broker-reports/column_draft.py) — 고급 모델만, lite 로 내려가지 않는다. 둘 다 막히면 그날은 멈춤
+    "column": ["gemini-38", "gemini-h4"],
+    # 리포트 칼럼 검사(문장 ↔ 증권사 까닭 맞춰 보기) — 좁은 일이라 lite
+    "column-check": ["gemini-lite31", "gemini-lite"],
 }
 
 # NVIDIA(build.nvidia.com) 무료 엔드포인트는 공식 FAQ 상 개발 · 테스트 · 연구 · 평가 전용 — "실제 최종 사용자에게 서비스하는 활동" 은
