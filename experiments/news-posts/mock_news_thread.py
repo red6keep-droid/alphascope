@@ -114,7 +114,7 @@ def price_chart(c):
     html = html.replace(f"margin:0 {dk.CHART_CARD_X}px;", "margin:0;", 1)   # 기사 안 = 관련 정보 · Timeline 카드와 같은 폭(공용 그래프는 양쪽 5 넓게)
     t = '<span style="display:block;font-weight:700;color:#111;font-size:16px;line-height:24px;margin:0 0 4px;">'
     assert html.count(t) == 1
-    html = html.replace(t, t.replace("font-weight:700;", "font-weight:400;text-align:right;"), 1)   # 기사 안 그래프 제목 = 굵기 없이 오른쪽 정렬(공통 규칙)
+    html = html.replace(t, t.replace("font-weight:700;", "font-weight:400;"), 1)   # 기사 안 그래프 제목 = 굵기 없이 왼쪽 정렬(공통 규칙)
     return re.sub(r'color:#111;">([+−])', lambda m: f'color:{dk.UP if m.group(1) == "+" else dk.DOWN};">{m.group(1)}', html)   # 끝 값 숫자 = 상승 빨강 · 하락 파랑(공용은 검정)
 
 
