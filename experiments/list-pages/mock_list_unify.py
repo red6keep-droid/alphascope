@@ -1,8 +1,8 @@
-"""전체 메뉴 목록 페이지 통일 목업 — 목록 하나를 고르면 `지금`(블로그 화면) · `A안` · `B안` 을 나란히.
+"""전체 메뉴 목록 페이지 통일 목업 — 목록마다 A안 · B안 페이지 한 장씩.
 
-    python experiments/list-pages/mock_list_unify.py    # output/mock_list_unify.html + 목록마다 A · B 페이지(unify_<목록>_a|b.html)
+    python experiments/list-pages/mock_list_unify.py    # 목록마다 A · B 페이지 output/unify_<목록>_a|b.html
 
-지금 = 실제 블로그 페이지를 그대로 띄움(iframe). A안 · B안 = 블로그 테마(index.html)로 감싼 글 보기 화면 — 머리 줄 · 아래 메뉴 · 푸터까지 실제와 같다.
+한 장 = 블로그 그대로 전체 화면(테마 index.html CSS · JS + 헤더 · 전체 메뉴 · 푸터, mock_menu.build_item 과 같은 끼우기). 비교판 없음 — 목업 목록에서 한 장씩 연다.
 
 대상 = 전체 메뉴에서 글 목록으로 가는 곳: 미국 · 한국 증시 리포트 · 증시 시황 · 증시 전망 · Newfact 뉴스 · Newfact 칼럼 · 주요 인물 발언.
 (종목 목록 = 표, 주식 공부 = 강좌 목차라 뺌)
@@ -113,6 +113,8 @@ sys.path[:0] = [os.path.dirname(HERE), os.path.join(os.path.dirname(HERE), "cour
 import design_kit as dk  # noqa: E402
 import render_course as RC  # noqa: E402
 import mock_future_diary as MFD  # noqa: E402
+sys.path.insert(0, os.path.join(os.path.dirname(HERE), "home-split"))
+import mock_menu as MM  # noqa: E402   # 헤더 · 전체 메뉴(서랍) · 푸터 = 상세 페이지 목업(build_item)과 같은 것
 
 # 목록 본문 꼴 — 글 보기 화면(테마) 안에 넣는다. A안 = 흰 상자 하나 + 구분선(지금 칼럼 목록), B안 = 줄마다 상자(지금 라벨 목록)
 LU_CSS = """<style>
@@ -162,54 +164,26 @@ def write_page(key, name, rows, dated, boxed):
     if not dk.write_mock(MFD.LOGO_TPL + body_of(key, name, rows, dated, boxed), path, name):
         return None
     pg = open(path, encoding="utf-8").read().replace("</body>", RC.MOCK_HEAD_JS + MFD.HEAD_LOGO_JS + "</body>", 1)
+    css, _, _, _, header, footer = MM.parts("kr", MM.HOME)   # 블로그 그대로 = 헤더 · 전체 메뉴 · 푸터까지(mock_menu.build_item 과 같은 끼우기)
+    b = '<body class="item-view no-dashboard">'
+    i = pg.index(b) + len(b)
+    j = pg.index("</main>", i) + len("</main>")
+    idx = open(os.path.join(ROOT, "index.html"), encoding="utf-8").read()
+    tab = re.search(r"<nav aria-label='주요 페이지' class='as-tabbar'>.*?</nav>", idx, re.S)   # 폰 하단 고정 메뉴(테마 템플릿에만 있음)
+    pg = pg[:i] + header + '<div class="header-bar"></div>' + pg[i:j] + footer + (tab.group(0) if tab else "") + pg[j:]
+    pg = pg.replace("</head>", f"<style>{MM.CSS}</style></head>", 1)
+    pg = re.sub(r'<p class="post-nav">.*?</p>', "", pg, count=1, flags=re.S)   # 목록 페이지 자체라 글 아래 [목록] · TOP 줄 없음
+    pg = re.sub(r"<title>.*?</title>", f"<title>{html.escape(name)} 목록 — {'B안 줄마다 상자' if boxed else 'A안 상자 하나 + 구분선'}</title>", pg, count=1, flags=re.S)
     open(path, "w", encoding="utf-8").write(pg)
     return os.path.basename(path)
-
-
-CSS = """
-body{margin:0;background:#F1F5F9;font-family:'Noto Sans KR',-apple-system,sans-serif;color:#111;}
-.top{position:sticky;top:0;z-index:5;background:#F1F5F9;padding:16px 16px 10px;border-bottom:1px solid #E2E8F0;}
-.top h1{margin:0 0 10px;font-size:18px;}
-.chips{display:flex;flex-wrap:wrap;gap:6px;}
-.chips button{font:inherit;font-size:14px;height:32px;padding:0 12px;border:1px solid #CBD5E1;border-radius:16px;background:#fff;cursor:pointer;}
-.chips button[aria-pressed=true]{border-color:#111;font-weight:700;}
-.cols{display:flex;gap:24px;padding:20px 16px 40px;overflow-x:auto;}
-.col{flex:none;width:390px;}
-.lab{font-size:15px;font-weight:700;margin:0 0 8px;}
-.lab small{font-weight:400;color:#64748B;margin-left:6px;}
-.lab a{font-weight:400;font-size:13px;color:#2563EB;margin-left:8px;}
-iframe{display:block;width:390px;height:780px;border:1px solid #CBD5E1;border-radius:16px;background:#fff;}
-.sec{display:none;}.sec.on{display:block;}
-"""
 
 
 def main():
     sys.stdout.reconfigure(encoding="utf-8")
     os.makedirs(OUT, exist_ok=True)
-    secs, chips = [], []
-    for i, (key, name, label, path, dated) in enumerate(LISTS):
+    for key, name, label, path, dated in LISTS:
         rows = rows_of(key, label, dated)
-        fa, fb = write_page(key, name, rows, dated, False), write_page(key, name, rows, dated, True)
-        live = f"{BLOG}{path}?m=1"
-        src = (lambda f: f' data-src="{f}"') if i else (lambda f: f' src="{f}"')   # 첫 목록만 바로, 나머지는 칩을 누를 때 불러온다
-        cols = (f'<div class="col"><p class="lab">지금<small>실제 블로그 페이지</small><a href="{live}" target="_blank">새 창</a></p><iframe{src(live)} title="지금"></iframe></div>'
-                f'<div class="col"><p class="lab">A안 (추천)<small>상자 하나 + 구분선</small><a href="{fa}" target="_blank">새 창</a></p><iframe{src(fa)} title="A안"></iframe></div>'
-                f'<div class="col"><p class="lab">B안<small>줄마다 상자</small><a href="{fb}" target="_blank">새 창</a></p><iframe{src(fb)} title="B안"></iframe></div>')
-        secs.append(f'<section class="sec{" on" if i == 0 else ""}" data-k="{key}"><div class="cols">{cols}</div></section>')
-        chips.append(f'<button type="button" data-k="{key}" aria-pressed="{"true" if i == 0 else "false"}">{html.escape(name)}</button>')
-        print(f"[목록 통일] {name} — 줄 {len(rows)} · {fa} · {fb}")
-    js = ("<script>document.querySelectorAll('.chips button').forEach(function(b){b.onclick=function(){var k=b.getAttribute('data-k');"
-          "document.querySelectorAll('.chips button').forEach(function(x){x.setAttribute('aria-pressed',x===b?'true':'false');});"
-          "document.querySelectorAll('.sec').forEach(function(s){var on=s.getAttribute('data-k')===k;s.classList.toggle('on',on);"
-          "if(on)s.querySelectorAll('iframe[data-src]').forEach(function(f){f.src=f.getAttribute('data-src');f.removeAttribute('data-src');});});};});"
-          "var h=location.hash.slice(1),b=h&&document.querySelector('.chips button[data-k=\"'+h+'\"]');if(b)b.click();</script>")
-    page = ('<!DOCTYPE html><html lang="ko"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">'
-            '<title>목록 페이지 통일 — 목업</title>'
-            f'<style>{CSS}</style></head><body><div class="top"><h1>전체 메뉴 목록 페이지 통일</h1><div class="chips">{"".join(chips)}</div></div>'
-            + "".join(secs) + js + "</body></html>")
-    out = os.path.join(OUT, "mock_list_unify.html")
-    open(out, "w", encoding="utf-8").write(page)
-    print(out)
+        print(f"[목록 통일] {name} — 줄 {len(rows)} · {write_page(key, name, rows, dated, False)} · {write_page(key, name, rows, dated, True)}")
 
 
 if __name__ == "__main__":
