@@ -274,7 +274,7 @@ STYLE_AVOID = ["면치 못", "심화", "시사", "지배적", "보증수표", "�
                "올랐", "내렸", "오른 ", "내린 ", "오름세", "내림세"]   # 주가는 상승 · 하락, 목표가는 높임 · 낮춤
 TERMS = {"상승", "하락", "긍정", "부정"}   # 문장 고침 기록의 화면 이름표 줄(24 · 25번)에서 온 말 — 글 속 문장에서는 쓴다   # 12-12 시험 초안에서 나온 업계 말 · 과장
 ADVICE = re.compile(r"((아|어|여|해)야 한다|할 필요가 있다|눈여겨|주목해야)")
-UPDOWN = re.compile(r"(오르|오를|올라|올려|밀어올|끌어올|내려가|내려갈|떨어지|떨어진|떨어졌)")   # 주가 · 값 = 상승 · 하락으로
+UPDOWN = re.compile(r"(오르|오를|올라|올려|밀어 ?올|끌어 ?올|내려가|내려갈|떨어지|떨어진|떨어졌)")   # 주가 · 값 = 상승 · 하락으로
 GOOD = re.compile(r"(강세|호조|선전|좋은 흐름|탄탄)")
 BAD = re.compile(r"(약세|부진|나쁜 흐름|힘을 잃)")
 TOKEN = re.compile(r"⟦(F\d+)⟧")
@@ -434,6 +434,7 @@ JSON 만: {{"replace": {{"번호": "새 문장"}}, "add": {{"S1": "문장"}}}}
 CHECK_PROMPT = """아래 [문장]마다 [재료]와 맞는지 본다. [재료] = 숫자 문장 · 증권사 까닭 풀이.
 틀린 것 = 재료에 없는 사실 · 까닭 · 인과(예: `기대가 주가를 밀어올렸다` · `신중한 평가가 이어진다`처럼 재료가 말하지 않은 시장 해석)를 만든 것,
 다른 회사 · 다른 증권사의 까닭을 붙인 것, 주가 쪽(상승 쪽 · 하락 쪽)을 거꾸로 쓴 것.
+결론(verdict) · 강조(highlight) · 소제목(-h)은 숫자 문장 전체와 맞는지 본다 — 지표와 주가가 반대로 움직였는데 지표가 주가를 정했다고 하면 틀린 것.
 용어 풀이 · 이어 주는 말 · 질문을 던지는 말은 틀린 것이 아니다.
 맞는 문장은 답하지 않는다. JSON 만: {{"wrong": [{{"id": "문장 번호", "why": "짧게"}}]}}
 
@@ -571,9 +572,17 @@ def assemble(d, plan, facts, mat, char):
     return "\n".join(lines)
 
 
+PLACEHOLDER = {"문장", "새 문장", "번호", "문장 번호"}   # 고쳐 쓰기 AI 가 답 틀의 글자를 그대로 돌려준 것(12-12 첫 자동 초안 `… 문장`)
+WORD_FIX = [("따로 놀까", "엇갈릴까"), ("따로 노는", "엇갈리는"), ("따로 놀았", "엇갈렸"), ("내렸을까", "하락했을까"), ("올랐을까", "상승했을까"), ("내렸는데", "하락했는데"), ("올랐는데", "상승했는데"),
+            ("내렸다", "하락했다"), ("올랐다", "상승했다"), ("내린 ", "하락한 "), ("오른 ", "상승한 ")]   # 파이썬이 바로 바꾸는 낱말(후보 제목에서 온 것 포함)
+CONJ = re.compile(r"^(하지만|그러나|반면|또한|그런데|그래서|이처럼)\s+")   # 칸 첫머리 접속어 — 앞 문장을 뺀 뒤 남으면 앞뒤가 안 맞는다
+STRUCT = ("title", "verdict", "highlight")
+
+
 def apply_fix(d, fix):
-    """replace(문장 번호 → 새 문장) · add(구획 → 문장)를 AI 칸에 되돌려 넣는다."""
-    rep, add = fix.get("replace") or {}, fix.get("add") or {}
+    """replace(문장 번호 → 새 문장) · add(구획 → 문장)를 AI 칸에 되돌려 넣는다. 답 틀 글자(`문장`)는 버린다."""
+    rep = {k: v for k, v in (fix.get("replace") or {}).items() if isinstance(v, str) and v.strip() not in PLACEHOLDER}
+    add = {k: v for k, v in (fix.get("add") or {}).items() if isinstance(v, str) and v.strip() not in PLACEHOLDER and len(v.strip()) >= 10}
 
     def redo(key, text):
         n, paras = 0, []
@@ -589,12 +598,98 @@ def apply_fix(d, fix):
         return "\n\n".join(paras)
     d["lead"] = redo("lead", d.get("lead"))
     d["flip"] = redo("flip", d.get("flip"))
-    for k in ("title", "verdict", "highlight"):
-        d[k] = rep.get(k, d.get(k))
+    for k in STRUCT:
+        d[k] = rep.get(k) or d.get(k)
     for sec in d.get("sections", []):
-        sec["heading"] = rep.get(f"{sec['id']}-h", sec.get("heading"))
+        sec["heading"] = rep.get(f"{sec['id']}-h") or sec.get("heading")
         sec["body"] = redo(sec["id"], sec.get("body")) + ((" " + add[sec["id"]]) if add.get(sec["id"]) else "")
     return d
+
+
+def tidy(d):
+    """파이썬이 바로잡는 것(AI 0): 정해진 낱말 바꾸기 · 칸 첫머리 접속어 떼기."""
+    def fx(t):
+        for a, b in WORD_FIX:
+            t = (t or "").replace(a, b)
+        return t
+
+    def head(t):
+        t = fx(t).strip()
+        return CONJ.sub("", t)
+    for k in STRUCT:
+        d[k] = fx(d.get(k))
+    d["lead"], d["flip"] = head(d.get("lead")), head(d.get("flip"))
+    for sec in d.get("sections", []):
+        sec["heading"], sec["body"] = fx(sec.get("heading")), head(sec.get("body"))
+    return d
+
+
+def lite_check(sents, plan, facts, check_pool, log, tag):
+    """AI 가 쓴 문장 전부 ↔ 재료(숫자 문장 · 증권사 까닭) — lite 1회. 실패하면 빈 목록(초안은 이어 감)."""
+    bsents = [(k, TOKEN.sub("", s).strip()) for k, s in sents if TOKEN.sub("", s).strip()]
+    if not bsents or not check_pool:
+        return []
+    views = section_text(plan, facts) + "\n숫자 문장:\n" + "\n".join(plan["fixed"].values())
+    try:
+        v = check_pool.generate_json(CHECK_PROMPT.format(views=views, sents="\n".join(f"{k}: {s}" for k, s in bsents)), temperature=0.0, max_tokens=2000)
+        log["calls"].append((tag, check_pool.last_model))
+        ids = dict(bsents)
+        out = [{"id": w["id"], "why": "재료와 다름 — " + w.get("why", "")} for w in (v.get("wrong") or []) if isinstance(w, dict) and w.get("id") in ids]
+    except Exception as e:  # noqa: BLE001
+        log["calls"].append((tag + " 실패", str(e)[:80]))
+        return []
+    # 제목 · 결론 · 강조 · 소제목은 빼지 못해 걸리면 회차를 막는다 — lite 하나의 판정은 흔들리므로(12-12 맞는 결론을 틀렸다고 함) 다른 lite 모델도 틀렸다고 할 때만
+    st = [b for b in out if b["id"] in STRUCT or b["id"].endswith("-h")]
+    if st:
+        import llm_chain
+        p2 = llm_chain.LLMPool("column-check", label="broker-column-check2")
+        p2.chain = [x for x in reversed(p2.chain) if llm_chain.STEPS[x]["model"] != check_pool.last_model] or p2.chain
+        try:
+            v2 = p2.generate_json(CHECK_PROMPT.format(views=views, sents="\n".join(f"{b['id']}: {ids[b['id']]}" for b in st)), temperature=0.0, max_tokens=1000)
+            log["calls"].append((tag + " 재확인", p2.last_model))
+            yes = {w.get("id") for w in (v2.get("wrong") or []) if isinstance(w, dict)}
+        except Exception as e:  # noqa: BLE001
+            log["calls"].append((tag + " 재확인 실패", str(e)[:80]))
+            yes = set()
+        out = [b for b in out if b not in st or b["id"] in yes]
+    return out
+
+
+def settle(d, plan, facts, check_pool, log, lite=True):
+    """고쳐 쓴 뒤 마무리(사람 손질 없음, 12-12): 낱말 바로잡기 → 파이썬 + lite 다시 검사 → 걸린 문장 빼기(고정 문장 표시는 남김)
+    → 빠진 고정 문장 붙이기. 제목 · 결론 · 강조 · 소제목은 뺄 수 없어 걸린 채 남긴다 → gate 가 그 회차를 막는다."""
+    d = tidy(d)
+    sents = sentences(d)
+    bad, missing, tok = py_checks(sents, plan, facts)
+    lite_bad = lite_check(sents, plan, facts, check_pool, log, "다시 검사") if lite else []
+    keep = lambda i: i in STRUCT or i.endswith("-h")   # noqa: E731
+    struct_lite = [b for b in lite_bad if keep(b["id"])]
+    bad += lite_bad
+    dropped = []
+    for _ in range(3):
+        drop = {b["id"] for b in bad if not keep(b["id"])}
+        if not drop:
+            break
+        sd = dict(sents)
+        dropped += [{"id": i, "text": sd.get(i, ""), "why": next(b["why"] for b in bad if b["id"] == i)} for i in sorted(drop)]
+        d = apply_fix(d, {"replace": {i: " ".join(f"⟦{t}⟧" for t in TOKEN.findall(sd.get(i, ""))) for i in drop}})
+        d = tidy(d)
+        sents = sentences(d)
+        bad, missing, tok = py_checks(sents, plan, facts)
+        bad += [b for b in struct_lite if b not in bad]
+    if dropped:
+        log["calls"].append(("문장 뺌", f"{len(dropped)}개"))
+    # 빠진 고정 문장은 그 구획 끝에 붙인다(버리지 않음)
+    for t in tok["없음"]:
+        for sec in d.get("sections", []):
+            p = next((x for x in plan["sections"] if x["id"] == sec["id"]), None)
+            if p and t in p["고정"]:
+                sec["body"] = (sec.get("body") or "") + f" ⟦{t}⟧"
+                break
+        else:
+            if t in plan["lead"]:
+                d["lead"] = (d.get("lead") or "") + f" ⟦{t}⟧"
+    return d, {"bad": bad, "missing": missing, "tok": tok, "dropped": dropped}
 
 
 def draft(mat, cand, pool, check_pool, char, budget=lambda: 9):
@@ -617,24 +712,15 @@ def draft(mat, cand, pool, check_pool, char, budget=lambda: 9):
     pool.chain = chain[:max(0, budget())]
     if not pool.chain:
         raise RuntimeError("하루 상한 — 고급 모델 요청을 오늘 다 씀")
-    d = pool.generate_json(prompt, temperature=0.5, validate=shape, max_tokens=16000)
+    d = tidy(pool.generate_json(prompt, temperature=0.5, validate=shape, max_tokens=16000))
     log["calls"].append(("초안", pool.last_model))
-    # 검사 1 — 파이썬
+    # 검사 1 — 파이썬, 검사 2 — lite(AI 문장 전부 ↔ 재료)
     sents = sentences(d)
     bad, missing, tok = py_checks(sents, plan, facts)
-    # 검사 2 — lite: 증권사 이름이 든 문장 ↔ 그 구획 까닭
-    bsents = [(k, TOKEN.sub("", s).strip()) for k, s in sents if TOKEN.sub("", s).strip()]   # AI 가 쓴 문장 전부(고정 문장은 빼고)
-    views = section_text(plan, facts) + "\n숫자 문장:\n" + "\n".join(plan["fixed"].values())
-    if bsents and check_pool:
-        try:
-            v = check_pool.generate_json(CHECK_PROMPT.format(views=views, sents="\n".join(f"{k}: {s}" for k, s in bsents)),
-                                         temperature=0.0, max_tokens=2000)
-            bad += [{"id": w["id"], "why": "증권사 까닭과 다름 — " + w.get("why", "")} for w in (v.get("wrong") or []) if isinstance(w, dict) and w.get("id")]
-            log["calls"].append(("검사", check_pool.last_model))
-        except Exception as e:  # noqa: BLE001
-            log["calls"].append(("검사 실패", str(e)[:80]))
+    bad += lite_check(sents, plan, facts, check_pool, log, "검사")
     first = {"bad": bad, "missing": missing, "tok": tok}
     # 고쳐 쓰기 — 걸린 문장만, 고급 모델 1회
+    fixed = False
     pool.chain = chain[:max(0, budget())]
     if (bad or missing) and not pool.chain:
         log["calls"].append(("고쳐 쓰기 건너뜀", "하루 상한"))
@@ -647,34 +733,34 @@ def draft(mat, cand, pool, check_pool, char, budget=lambda: 9):
                                      temperature=0.3, max_tokens=6000)
             d = apply_fix(d, fix if isinstance(fix, dict) else {})
             log["calls"].append(("고쳐 쓰기", pool.last_model))
+            fixed = True
         except Exception as e:  # noqa: BLE001
             log["calls"].append(("고쳐 쓰기 실패", str(e)[:80]))
-        sents = sentences(d)
-        bad, missing, tok = py_checks(sents, plan, facts)
-    # 고쳐 쓴 뒤에도 걸린 문장 = 뺀다(사람 손질 없음, 12-12). 제목 · 결론 · 강조 · 소제목은 뺄 수 없어 남긴다 → gate 가 그 회차를 막는다
-    dropped = []
-    for _ in range(3):
-        drop = {b["id"] for b in bad if b["id"] not in ("title", "verdict", "highlight") and not b["id"].endswith("-h")}
-        if not drop:
-            break
-        sd = dict(sents)
-        dropped += [{"id": i, "text": sd.get(i, ""), "why": next(b["why"] for b in bad if b["id"] == i)} for i in sorted(drop)]
-        d = apply_fix(d, {"replace": {i: "" for i in drop}})
-        sents = sentences(d)
-        bad, missing, tok = py_checks(sents, plan, facts)
-    if dropped:
-        log["calls"].append(("문장 뺌", f"{len(dropped)}개"))
-    # 빠진 고정 문장은 그 구획 끝에 붙인다(버리지 않음)
-    for t in tok["없음"]:
-        for sec in d.get("sections", []):
-            p = next((s for s in plan["sections"] if s["id"] == sec["id"]), None)
-            if p and t in p["고정"]:
-                sec["body"] = (sec.get("body") or "") + f" ⟦{t}⟧"
-                break
-        else:
-            if t in plan["lead"]:
-                d["lead"] = (d.get("lead") or "") + f" ⟦{t}⟧"
-    return d, plan, facts, charts, log, first, {"bad": bad, "missing": missing, "tok": tok, "dropped": dropped}
+    d, last = settle(d, plan, facts, check_pool, log, lite=fixed)   # 고쳐 쓴 문장은 lite 로 한 번 더 본다
+    pool.chain = chain[:max(0, budget())]
+    d, last = fix_struct(d, last, plan, facts, pool, check_pool, log)
+    return d, plan, facts, charts, log, first, last
+
+
+def fix_struct(d, last, plan, facts, pool, check_pool, log):
+    """제목 · 결론 · 강조 · 소제목이 걸린 채 남으면(빼면 글이 안 됨) 그것만 고급 모델로 한 번 더 고쳐 쓴다 — 아니면 초안 전체를 버리게 된다.
+    pool.chain 이 비면(하루 상한) 건너뜀 → gate 가 막는다."""
+    sb = [b for b in last["bad"] if b["id"] in STRUCT or b["id"].endswith("-h")]
+    if not sb or not pool.chain:
+        return d, last
+    sd = dict(sentences(d))
+    items = [f"{b['id']}: {sd.get(b['id'], '')} ← {b['why']}" for b in sb]
+    try:
+        fix = pool.generate_json(FIX_PROMPT.format(items="\n".join(items), sections=section_text(plan, facts) + "\n숫자 문장:\n" + "\n".join(plan["fixed"].values())),
+                                 temperature=0.3, max_tokens=3000)
+        d = apply_fix(d, fix if isinstance(fix, dict) else {})
+        log["calls"].append(("제목 · 결론 고쳐 쓰기", pool.last_model))
+    except Exception as e:  # noqa: BLE001
+        log["calls"].append(("제목 · 결론 고쳐 쓰기 실패", str(e)[:80]))
+        return d, last
+    d, again = settle(d, plan, facts, check_pool, log)
+    again["dropped"] = last["dropped"] + again["dropped"]
+    return d, again
 
 
 CAP_DAY = 6   # 고급 모델(3.8 Flash · 4 Hydrogen) 하루 요청 합 — 붐비는 날 계속 두드려 하루 20회를 다 쓰지 않게(503 도 횟수에 드는지 확인 전)
@@ -803,22 +889,42 @@ def cmd_candidates(a):
     st = load_state(a.state)
     st["last_candidates"] = until
     n = auto_pick(mat, res["candidates"])
-    st["pending"] = {"date": until, "pick": n, "at": now.isoformat(timespec="minutes"), "auto": True}
+    st["pending"] = {"date": until, "pick": n, "at": now.isoformat(timespec="minutes"), "auto": True} if n else None
     res["picked"] = n
     json.dump(res, open(os.path.join(folder, "candidates.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
     save_state(a.state, st)
-    print(f"[column] 후보 {len(res['candidates'])}개 · 리포트 {mat['n_reports']}건 · 모델 {res['model']} · 자동으로 {n}번 대기")
+    print(f"[column] 후보 {len(res['candidates'])}개 · 리포트 {mat['n_reports']}건 · 모델 {res['model']} · " + (f"자동으로 {n}번 대기" if n else "고를 후보 없음(제목 전제가 주가와 어긋남) — 이번 회차 쉼"))
 
 
-def auto_pick(mat, cands):
-    """사람이 고르지 않는다(12-12 사용자) — 초안에 실제로 들어갈 재료가 가장 두꺼운 후보.
+DOWN_Q = re.compile(r"(하락|내렸|내린|떨어)")
+UP_Q = re.compile(r"(상승|올랐|오른|뛰었)")
+
+
+def premise_ok(mat, c):
+    """제목이 한 방향만 전제로 묻는데(`주가는 왜 하락했을까`) 후보가 쓰는 회사 가운데 반대로 간 곳이 있으면 X.
+    12-12 첫 자동 회차: 로봇 두 곳이 상승했는데 `왜 하락했을까` — 고쳐 써도 제목 전제가 틀려 막혔다. 기준 = 한 달 등락(본문 그래프와 같음)."""
+    t = c.get("title", "")
+    mv = [int(m["한 달 등락"].rstrip("%")) for b in facts_of(mat, c["groups"], c.get("sectors"))["묶음"] for m in b["주가 등락"]]
+    down, up = DOWN_Q.search(t), UP_Q.search(t)
+    if down and not up:
+        return not any(v > 0 for v in mv)
+    if up and not down:
+        return not any(v < 0 for v in mv)
+    return True
+
+
+def auto_pick(mat, cands, skip=()):
+    """사람이 고르지 않는다(12-12 사용자) — 초안에 실제로 들어갈 재료가 가장 두꺼운 후보. 제목 전제가 주가와 어긋난 후보 · skip(이미 시도해 막힌 번호)은 뺀다.
+    고를 것이 없으면 None.
     점수 = 후보가 쓰는 업종(같은 업종은 한 번)마다 리포트 수 + 증권사 수 × 2 + 주가가 있는 회사 수. 같으면 앞 번호.
     (묶음 점수 합은 묶음을 여럿 쓰는 후보를 부풀려, 회사 1곳 리포트뿐인 반도체 후보가 뽑혔다)"""
     def thick(c):
         bl = facts_of(mat, c["groups"], c.get("sectors"))["묶음"]
         return sum(b["리포트"] + 2 * len(b["증권사"]) + len(b["주가 등락"]) for b in bl)
-    best = max(range(len(cands)), key=lambda i: (thick(cands[i]), -i))
-    return best + 1
+    ok = [i for i in range(len(cands)) if i + 1 not in skip and premise_ok(mat, cands[i])]
+    if not ok:
+        return None
+    return max(ok, key=lambda i: (thick(cands[i]), -i)) + 1
 
 
 def cmd_pick(a):
@@ -880,20 +986,61 @@ def cmd_slot(a):
     open(os.path.join(folder, "draft.md"), "w", encoding="utf-8").write(md_text)
     json.dump({"facts": facts, "charts": charts, "plan": plan, "ai": d, "first_check": first, "last_check": last, "calls": log["calls"]},
               open(os.path.join(folder, "draft-facts.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
-    day["tries"].append({"at": f"{now:%H:%M}", "result": "초안 씀"})
+    day["tries"].append({"at": f"{now:%H:%M}", "result": "초안 씀" + ("" if not block else " — 발행 막음")})
     st["runs"].append({"date": p["date"], "pick": p["pick"], "title": d.get("title") or cand["title"], "done": now.isoformat(timespec="minutes"),
                        "calls": log["calls"], "left_issues": left_issues, "dropped": len(last.get("dropped", [])),
                        "char": char, "slug": slug_of(d, mat["until"]), "lead": lead_text(body), "groups": cand["groups"],
                        "verdict": (d.get("verdict") or "").strip(), "ready": not block, "block": block})
     st["pending"] = None
+    if block:   # 막힌 회차 = 같은 후보로 다시 쓰지 않고 남은 후보 가운데 다음 것을 대기에(하루 상한 안에서 다음 칸이 씀)
+        tried = p.get("tried", []) + [p["pick"]]
+        cands = json.load(open(os.path.join(folder, "candidates.json"), encoding="utf-8"))["candidates"]
+        nxt = auto_pick(mat, cands, skip=tried)
+        if nxt:
+            st["pending"] = {"date": p["date"], "pick": nxt, "at": now.isoformat(timespec="minutes"), "auto": True, "tried": tried}
     save_state(a.state, st)
     print(f"[column] 초안 씀 · 뺀 문장 {len(last.get('dropped', []))}개 · " + ("발행 대기" if not block else f"발행 막음 {len(block)}개")
           + f" · 오늘 고급 요청 {day['premium_req']}/{CAP_DAY}")
 
 
+def cmd_regate(a):
+    """이미 쓴 회차를 고급 모델 없이 다시 마무리(검사 규칙을 고친 뒤) — 파이썬 바로잡기 + lite 다시 검사 + 문장 빼기 + gate."""
+    from llm_chain import LLMPool
+    st = load_state(a.state)
+    run = next(r for r in reversed(st["runs"]) if r["date"] == a.date)
+    if run.get("url"):
+        sys.exit("이미 낸 회차")
+    folder = os.path.join(a.state, a.date)
+    fx = json.load(open(os.path.join(folder, "draft-facts.json"), encoding="utf-8"))
+    mat = json.load(open(os.path.join(folder, "material.json"), encoding="utf-8"))
+    cand = json.load(open(os.path.join(folder, "candidates.json"), encoding="utf-8"))["candidates"][run["pick"] - 1]
+    plan, facts, charts = fx["plan"], fx["facts"], fx["charts"]
+    log = {"prompt_chars": 0, "calls": [tuple(c) for c in run["calls"]]}
+    check_pool = LLMPool("column-check", label="broker-column-check")
+    d, last = settle(fx["ai"], plan, facts, check_pool, log)
+    if a.premium:   # 제목 · 결론이 걸렸으면 고급 모델 1회(하루 상한 안에서)
+        day = st["days"].setdefault(dt.datetime.now(KST).date().isoformat(), {"premium_req": 0, "day_out": [], "tries": []})
+        pool = LLMPool("column", label="broker-column")
+        pool.chain = [x for x in pool.chain if x not in day["day_out"]][:max(0, CAP_DAY - day["premium_req"])]
+        d, last = fix_struct(d, last, plan, facts, pool, check_pool, log)
+        day["premium_req"] += premium_used()
+    char = run["char"]
+    md_text, left = render_md(d, plan, facts, charts, log, fx.get("first_check", {"bad": [], "missing": []}), last, mat, cand, run["pick"], char)
+    body = assemble(d, plan, facts, mat, char)
+    block = gate(d, last, body, facts)
+    open(os.path.join(folder, "draft.md"), "w", encoding="utf-8").write(md_text)
+    fx.update({"ai": d, "last_check": last, "calls": log["calls"]})
+    json.dump(fx, open(os.path.join(folder, "draft-facts.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+    run.update({"title": d.get("title") or run["title"], "calls": log["calls"], "left_issues": left, "dropped": len(last["dropped"]),
+                "slug": slug_of(d, mat["until"]), "lead": lead_text(body), "verdict": (d.get("verdict") or "").strip(), "ready": not block, "block": block})
+    run.pop("publish_block", None)
+    save_state(a.state, st)
+    print(f"[column] 다시 마무리 · 뺀 문장 {len(last['dropped'])}개 · " + ("발행 대기" if not block else f"발행 막음 {len(block)}개"))
+
+
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("cmd", choices=["candidates", "pick", "slot", "draft"])
+    ap.add_argument("cmd", choices=["candidates", "pick", "slot", "draft", "regate"])
     ap.add_argument("--state", help="상태 저장소 columns-state 의 broker-column 폴더(candidates · pick · slot)")
     ap.add_argument("--reports", nargs="*")
     ap.add_argument("--claims", nargs="*")
@@ -905,6 +1052,7 @@ def main():
     ap.add_argument("--pick", type=int, default=1)
     ap.add_argument("--char", choices=["상승이", "하락이", "분석이"])
     ap.add_argument("--out")
+    ap.add_argument("--premium", action="store_true", help="regate — 제목 · 결론이 걸리면 고급 모델 1회")
     ap.add_argument("--reuse", action="store_true", help="AI 를 다시 부르지 않고 지난 -facts.json 의 AI 답으로 다시 조립(파이썬 고침 확인용)")
     a = ap.parse_args()
     _load_env(os.path.join(HERE, "..", "..", ".env"))
@@ -915,6 +1063,8 @@ def main():
         return cmd_pick(a)
     if a.cmd == "slot":
         return cmd_slot(a)
+    if a.cmd == "regate":
+        return cmd_regate(a)
     from llm_chain import LLMPool  # noqa: E402
     mat = json.load(open(a.material, encoding="utf-8"))
     if a.cmd == "candidates":   # 로컬 시험 — material.json 을 주고 후보만
