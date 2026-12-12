@@ -3,7 +3,7 @@
 한 장 = 기사 하나: 왼쪽 제목 · 오른쪽 기사 자료 사진을 정사각형으로 자른 그림(object-fit: cover). 4초마다 왼쪽으로 넘김 · 점.
 A안 확정(제목 20 두 줄 · 오른쪽 정사각형 사진) — 사진 한 변 62 · 68 두 시안(같은 파일 안, 카드 위 이름표).
 바탕 = 실제 블로그 한국 홈(www.newfact.app/p/korea.html)을 받아 <base> 를 붙이고 카드 하나만 끼운다 — 자리 = 한국 증시 카드 바로 아래. 그 밖은 손대지 않는다.
-사진 크기 시안 = 화면 아래 단추(목업 전용)로 바꿔 본다.
+확정 = A안 · 사진 68 · 제목 두 줄까지(넘으면 …) · 사진 ↔ 제목 22 (사용자 12-12).
 값 = 12월 11일 실제 발행 기사 셋(사진 = 그 글의 자료 사진 주소). AI 0 · 블로그 쓰기 0, 로컬 HTML 만.
 
     python experiments/news-posts/mock_home_nf_articles.py
@@ -28,15 +28,14 @@ ROWS = [   # (제목, 쉼표 앞 강조, 우리 문장 또는 요약 첫 문장,
      "https://www.newfact.app/2026/12/us-nov-cpi-slowdown-oil-price.html", "https://photo.newfact.app/3d0a3f58fb.webp"),
 ]
 
-VARIANTS = [("62", "사진 62"), ("68", "사진 68")]   # 사용자 12-12: A안 확정 · 56 에서 10% (62) · 다시 10% (68)
 
 CSS = """<style>
-.nfv .ib-slide { padding-right: 0; height: auto; display: flex; align-items: center; gap: 12px; }
+.nfv .ib-slide { padding-right: 0; height: 68px; display: flex; align-items: center; gap: 22px; }   /* 사진 ↔ 제목 22 */
 .nfv .nfv-txt { flex: 1; min-width: 0; }
+.nfv .ib-q { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; word-break: keep-all !important; overflow-wrap: anywhere; }   /* 제목 두 줄까지, 넘으면 … · 낱말 단위 줄바꿈(테마 다른 규칙이 normal 로 덮음) */
 .nfv .nfv-pic { flex: none; object-fit: cover; border-radius: 8px; background: #F1F5F9; display: block; }
-/* A = 제목 20 · 28 두 줄(쉼표 앞 굵게) · 사진 = 정사각형, 글 칸 높이 = 사진 한 변(글은 세로 가운데) */
-body[data-pic="62"] .nfv .ib-slide { height: 62px; } body[data-pic="62"] .nfv .nfv-pic { width: 62px; height: 62px; }
-body[data-pic="68"] .nfv .ib-slide { height: 68px; } body[data-pic="68"] .nfv .nfv-pic { width: 68px; height: 68px; }
+/* A안 확정 = 제목 20 · 28 두 줄(쉼표 앞 굵게) · 사진 정사각형 68(사용자 12-12) · 글 칸 높이 = 사진 한 변(글은 세로 가운데) */
+.nfv .nfv-pic { width: 68px; height: 68px; }
 </style>"""
 
 ROLL = """<script>
@@ -70,10 +69,6 @@ def card():
             f'<div class="ib-view"><div class="ib-track">{"".join(slide(r) for r in ROWS)}</div></div></div></div>\n')
 
 
-BAR = ('<div style="position:fixed;left:50%;bottom:84px;transform:translateX(-50%);z-index:999;display:flex;gap:6px;padding:6px;background:#111;border-radius:12px;box-shadow:0 4px 16px rgba(0,0,0,.25);">'
-       + "".join(f'<button data-pic-btn="{k}" style="font:700 14px/20px sans-serif;padding:10px 14px;border:0;border-radius:8px;background:transparent;color:#fff;">{name}</button>' for k, name in VARIANTS)
-       + '</div><script>(function(){var set=function(v){document.body.setAttribute("data-pic",v);document.querySelectorAll("[data-pic-btn]").forEach(function(b){var on=b.getAttribute("data-pic-btn")===v;b.style.background=on?"#fff":"transparent";b.style.color=on?"#111":"#fff";});};'
-       'var m=/pic=(\\d+)/.exec(location.search);set(m?m[1]:"62");document.addEventListener("click",function(e){var b=e.target.closest("[data-pic-btn]");if(b)set(b.getAttribute("data-pic-btn"));});})();</script>')   # 목업 전용
 
 
 def main():
@@ -83,7 +78,7 @@ def main():
     key = "<div class='report-col' hidden='hidden' id='issue-col'>"   # 한국 증시 카드 다음 · Hot Issue 앞
     i = page.index(key)
     page = page[:i] + CSS + "\n<!-- (목업) Newfact 주요 기사 A안 -->\n" + card() + page[i:]
-    page = page.replace("</body>", ROLL + BAR + "</body>", 1)
+    page = page.replace("</body>", ROLL + "</body>", 1)
     os.makedirs(os.path.dirname(OUT), exist_ok=True)
     open(OUT, "w", encoding="utf-8").write(page)
     print(OUT)

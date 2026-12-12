@@ -124,7 +124,7 @@ ARCHIVE_SEED = [
 # 발행 여부는 블로그 실제 페이지(www.newfact.app 글자 · 피드)와 origin/main 코드로 확인해 옮긴다 — 발행된 기능은 LIVE 로, 대표가 아닌 지난 시안은 표에서 빼 휴지통으로.
 # 11-26 대조: 업계상황 탭 · Newfact 뉴스(글 · 홈 카드 · 사실) · 종목 새 카드 넷 · 회사 소개 안내 줄 · 늦은 날 상자 · 푸터 링크 = 블로그에 있음 → 발행 예정에서 뺌.
 PLAN = [   # (기능 이름, 남은 일 — 한 줄, 파일 패턴 "폴더/파일")
-    ("한국 홈 `Newfact 주요 기사` 카드 — 페이지가 있는 뉴스(Newfact 기사)만 · Hot Issue 같은 배너 카드 · 왼쪽 제목 · 오른쪽 정사각형 사진 (A안 확정 · 실제 홈에 끼움 · 아래 단추로 사진 62 · 68)", "사진 크기 고르기 대기 — 자리 = 한국 증시 카드 아래 (기획 = 비공개 뉴스-새-묶음-기획.md 4-1)", ["news-posts/mock_home_nf_articles.html"]),
+    ("한국 홈 `Newfact 주요 기사` 카드 — 페이지가 있는 뉴스(Newfact 기사)만 · Hot Issue 같은 배너 카드 · 왼쪽 제목 · 오른쪽 정사각형 사진 (A안 · 사진 68 · 제목 두 줄까지 … · 사진과 22, 실제 홈에 끼움)", "목업 확인 대기 → 확인되면 발행 코드 — 자리 = 한국 증시 카드 아래 (기획 = 비공개 뉴스-새-묶음-기획.md 4-1)", ["news-posts/mock_home_nf_articles.html"]),
     ("Newfact 기사 자동 발행 — 확정 목업 · 발행 코드 (한화오션 처음 판 · 이어 쓴 판 · 코오롱티슈진)", "확정 · main 합침(12-12) — 다음 발행 회차 블로그 확인 뒤 LIVE 로 (기획 = 비공개 뉴스-새-묶음-기획.md 0절)", ["news-posts/mock_news_form_compare.html", "news-posts/mock_news_form_hanwha_first.html", "news-posts/mock_news_form_hanwha.html", "news-posts/mock_news_form_kolon.html"], "확정"),
     ("Newfact 기사 다시 짜기 — 칼럼 꼴 최종본 (한화오션 처음 판 · 이어 쓴 판 · 코오롱)", "확정(12-12) → 발행 코드로 옮기기 (기획 = 비공개 뉴스-새-묶음-기획.md 0절 · 3-4)", ["news-posts/mock_news_thread_hanwha_first.html", "news-posts/mock_news_thread_hanwha.html", "news-posts/mock_news_thread_kolon.html"], "확정"),
     ("시황 배너 — 미리 만든 그림 묶음 (그림 하나 = 시장 × 분위기 5단계 중 하나, 그 분류 문구만 · 사용자 샘플 5장)", "시안 확인 → 사용자가 56장(미국 · 한국 × 분위기 5단계) 만들어 줌 → 고정 그림 저장소 올리기 → banner.py 가 묶음에서 고르게 (기획 = 비공개 주간-시황-기획.md 12-10 줄)", ["market-commentary/mock_banner_pool.html"]),
