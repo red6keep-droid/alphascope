@@ -44,13 +44,14 @@ def _ret(closes):
 
 
 def _move(closes, day):
-    """closes = [(날짜 'YYYY-MM-DD', 종가)] 오래된 날부터 → day 이하 마지막 거래일의 {day, chg, usual}."""
+    """closes = [(날짜 'YYYY-MM-DD', 종가)] 오래된 날부터 → day 이하 마지막 거래일의 {day, chg, usual, close}."""
     rets = [r for r in _ret(closes) if r[0] <= day]
     if not rets:
         return None
     d, chg = rets[-1]
     prev = [abs(v) for _, v in rets[-1 - USUAL_N:-1]]
-    return {"day": d, "chg": round(chg, 2), "usual": round(statistics.median(prev), 2) if len(prev) >= 20 else None}
+    return {"day": d, "chg": round(chg, 2), "usual": round(statistics.median(prev), 2) if len(prev) >= 20 else None,
+            "close": dict(closes).get(d)}
 
 
 _CLS = None
@@ -184,7 +185,7 @@ def same_day(post, lists, closes_of, closed_through, now_kst=None, themes=None):
         m = _move(cl, basis) if cl and basis else None
         if not m or m["day"] != basis:
             continue
-        out["stocks"].append({"ticker": t, "name": name, "mk": mk, "why": why, "chg_pct": m["chg"], "usual": m["usual"], "base": base,
+        out["stocks"].append({"ticker": t, "name": name, "mk": mk, "why": why, "chg_pct": m["chg"], "close": m["close"], "usual": m["usual"], "base": base,
                               "vs": round(m["chg"] - bchg, 2) if bchg is not None else None, "base_chg": bchg})
     out["market_wide"] = post.get("cat") in MARKET_CATS   # 시장 전체 사건(금리 · 환율 · 증시 · 관세) — 종목이 없으면 지수 카드가 곧 관련 정보
     if RELATED_FILTER:
@@ -382,7 +383,8 @@ def market_section(market, lists, ink):
             sec = secs.get((x.get("mk"), (lists.get(x["ticker"]) or {}).get("s"))) if x.get("why") == "기사" else None
             if sec and line:   # 업종 비교를 코스피 비교 바로 아래 줄로
                 line = line[:1] + [SR.cmp_bits(x["chg_pct"], f'{sec["name"]} 업종', sec["chg_pct"])[0]] + line[1:]
-            r = SR.stock_row(x, lists.get(x["ticker"]), "am" if x.get("mk") == "us" else "pm", i in (0, STOCKS_SHOWN), inline_sub=True, small=True,
+            # 가격 = 등락률과 같은 기준일 종가(목록의 p 는 발행 시각 값이라 장중 값이 `종가 기준` 줄에 섞였다). 없으면 가격 없이
+            r = SR.stock_row(x, dict(lists.get(x["ticker"]) or {}, p=x.get("close")), "am" if x.get("mk") == "us" else "pm", i in (0, STOCKS_SHOWN), inline_sub=True, small=True,
                              below="<br>".join(dk.esc(y) for y in line) if line else "")   # 미국 = 달러 · 티커 · 업종
             rows.append(r)
         if secs:   # 업종 줄 = 그 업종 기사 종목 바로 아래. 펼친 종목(STOCKS_SHOWN) 안이면 펼친 칸에(접히지 않음), 셋째 종목부터면 접힌 칸 그 종목 아래
