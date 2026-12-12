@@ -1,19 +1,133 @@
 {
-  "updated_at": "2026-12-12 12:49:45 UTC",
+  "updated_at": "2026-12-12 21:47:36 UTC",
   "items": [
     {
+      "title": "Trump expected to sign Vietnam trade deal and meet China's Xi at G20 summit",
+      "title_ko": "Trump expected to sign Vietnam trade deal and meet China's Xi at G20 summit",
+      "summary_ko": "핵심 고객: 며칠 동안 내 401(k)를 볼 수 없었다. 故 노름 맥도널드가 이를 이해하는 데 어떻게 도움을 주는가",
+      "source": "CNBC",
+      "link": "https://www.cnbc.com/2026/12/12/trump-expected-to-sign-vietnam-trade-deal-meet-xi-at-g20-summit.html",
+      "published": "2026-12-12 20:28:14",
+      "tag": "그 밖",
+      "bundle": 6,
+      "lines": [
+        "Trump expected to sign Vietnam trade deal and meet China's Xi at G20 summit",
+        "핵심 고객: 며칠 동안 내 401(k)를 볼 수 없었다. 故 노름 맥도널드가 이를 이해하는 데 어떻게 도움을 주는가",
+        "'비관적인 시장이 아니다': 핌코, 변동성 대응 핵심 도구로 채권 ETF 주목",
+        "AI 자금 조달 우려와 매파적 연준이 주식을 타격하다. 우리가 매도하고 매수하는 종목은 다음과 같다",
+        "16세 소년이 AI 부업을 만들기 위해 '밤을 새웠다' 하루 만에 2만 3,000달러 벌어들여",
+        "아마존의 파우나는 '모두를 위한 로봇' 구축을 원한다. 휴머노이드는 아직 갈 길이 멀다"
+      ]
+    },
+    {
+      "title": "'Not crawl under your desk' situation, but Janus Henderson Investors delivers bull market warning as growth scare concerns climb",
+      "source": "CNBC",
+      "link": "https://www.cnbc.com/2026/12/12/bull-market-warning-janus-henderson-reacts-to-fed-hikes-growth-scare.html",
+      "published": "2026-12-12 18:00:01",
+      "title_ko": "'책상 밑으로 숨을 상황은 아님', 야누스 헨더슨 인베스터스, 성장 둔화 우려 속 강세장 경고 전달",
+      "summary_ko": "마이클 콘토풀로스, 성장 둔화 우려 속 딜레마 발생 가능성 경고",
+      "lines": [
+        "제너시스 헨더슨, 이익 성장 정점 도달 및 둔화 경고",
+        "제너시스 헨더슨, 연준의 금리 인상 가능성 시사"
+      ]
+    },
+    {
+      "title": "From sports combos to election contracts, here’s where Kalshi’s big block trades happen",
+      "source": "CNBC",
+      "link": "https://www.cnbc.com/2026/12/12/kalshi-block-trades-sports-contracts.html",
+      "published": "2026-12-12 16:28:45",
+      "title_ko": "스포츠 콤보부터 선거 계약까지, 칼시의 대형 블록 트레이드 발생지",
+      "summary_ko": "기관, 이벤트 특정 리스크 헤지 위해 플랫폼 활용",
+      "lines": [
+        "텍사스주지사 선거 관련 칼시 블록딜 5건 발생",
+        "그레그 애벗 승리 계약에 200만 달러 투입"
+      ]
+    },
+    {
+      "title": "대중국 반도체 수출 통제",
+      "title_ko": "대중국 반도체 수출 통제",
+      "summary_ko": "의회에서 반도체 수출 통제를 위한 초당적 법안 추진 움직임이 나타나고 있음",
+      "source": "블룸버그",
+      "link": "https://www.youtube.com/watch?v=o2-BFF6qhAI",
+      "published": "2026-12-12 15:37:34",
+      "kind": "media",
+      "tag": "규제 · 산업정책",
+      "direction": "negative",
+      "n_channels": 2,
+      "lines": [
+        "의회 내 수출 통제 관련 초당적 입법 움직임 존재",
+        "블룸버그 텔레비전 워싱턴 담당 기자 발언 : 방위 정책 관련 메가 법안 등에 수출 통제 내용이 포함될 가능성 제기"
+      ]
+    },
+    {
+      "title": "연준 금리 인상과 경기 침체 우려",
+      "title_ko": "연준 금리 인상과 경기 침체 우려",
+      "summary_ko": "연준의 금리 인상 폭이 역사적 평균에 비해 과도하게 제한적이지 않으나 연준의 대응 시점에 대한 평가는 엇갈림",
+      "source": "블룸버그",
+      "link": "https://www.youtube.com/watch?v=gkLvqeFWmKQ",
+      "published": "2026-12-12 15:34:58",
+      "kind": "media",
+      "tag": "금리 · 연준",
+      "direction": "positive",
+      "n_channels": 3,
+      "lines": [
+        "빌 애크먼 발언 : 연준의 최근 금리 인상이 경제를 벼랑 끝으로 몰 수 있음",
+        "배리 리톨츠 발언 : 현재 4% 금리는 역사적 평균 이하로 아주 제한적이지는 않지만 연준은 항상 대응이 늦는 경향이 있음"
+      ]
+    },
+    {
+      "title": "AI 인프라 투자와 데이터 센터 붐",
+      "title_ko": "AI 인프라 투자와 데이터 센터 붐",
+      "summary_ko": "AI 성장에 따라 데이터 센터와 전력 등 실물 인프라 투자가 필수적이며 장기적으로 지속될 것임",
+      "source": "블룸버그",
+      "link": "https://www.youtube.com/watch?v=zO2P7GtD-uM",
+      "published": "2026-12-12 14:46:47",
+      "kind": "media",
+      "tag": "AI 투자 · 반도체 수요",
+      "direction": "positive",
+      "n_channels": 3,
+      "lines": [
+        "디지털 세계는 데이터 센터와 전력 등 물리적 인프라 없이 작동 불가",
+        "사데크 와바 발언 : AI는 장기적으로 비즈니스 방식을 근본적으로 혁신할 것이며 단기 이벤트와 상관없이 투자 유지 필요",
+        "사데크 와바 발언 : 시장이 과열을 지나 데이터 센터 프로젝트의 펀더멘털과 입지, 수요를 따지는 규율을 갖춰가는 중"
+      ]
+    },
+    {
+      "title": "New Medicaid work rules arrive in 2027. Here's who is affected and who may be exempt",
+      "source": "CNBC",
+      "link": "https://www.cnbc.com/2026/12/12/new-medicaid-work-rules-arrive-in-2027-whos-affected-who-may-be-exempt-.html",
+      "published": "2026-12-12 14:30:01",
+      "title_ko": "2027년에 새로운 메디케이드 근로 요건이 도입된다. 영향을 받는 사람과 면제될 수 있는 사람은 다음과 같다",
+      "summary_ko": "도널드 트럼프 대통령의 원 빅 뷰티풀 빌 법안에 새로운 근로 요건 추가",
+      "lines": [
+        "메디케이드 신규 노동 요건의 2027년 시행",
+        "메디케이드 수급 자격을 위한 월 80시간의 노동 또는 관련 활동 의무화",
+        "2026년 연방 최저임금 기준 80시간에 해당하는 월 580달러의 가계 소득 요건 설정",
+        "일반적인 시행 마감일의 1월 1일 도래"
+      ]
+    },
+    {
+      "title": "Buffett's death may leave Berkshire Hathaway more vulnerable to activists, WSJ reports",
+      "source": "CNBC",
+      "link": "https://www.cnbc.com/2026/12/12/buffetts-death-may-leave-berkshire-more-vulnerable-to-activists.html",
+      "published": "2026-12-12 14:07:16",
+      "title_ko": "버핏의 사망으로 버크셔 해서웨이가 행동주의자들의 공격에 더 취약해질 수 있다고 월스트리트저널이 보도했다",
+      "summary_ko": "월스트리트저널, 이사회 내부에서 취약성 우려 제기 보도",
+      "lines": [
+        "워런 버핏 사망 당시 버크셔 해서웨이 이사회 내부 우려 제기",
+        "행동주의 투자자 공격 취약성 대비 논의"
+      ]
+    },
+    {
       "title": "Border cybersecurity flaws exposed passport data of Sam Altman, Bill Gates and British royals, U.S. researcher finds",
-      "title_ko": "국경 사이버 보안 결함, 샘 올트만·빌 게이츠·영국 왕족 여권 데이터 노출",
-      "summary_ko": "친기업 시장, 프랑스 대선 판도 흔들어",
       "source": "CNBC",
       "link": "https://www.cnbc.com/2026/12/11/passport-data-cyber-hack-altman-gates-royals.html",
       "published": "2026-12-12 12:06:27",
-      "tag": "그 밖",
-      "bundle": 3,
+      "title_ko": "국경 사이버 보안 결함, 샘 올트만·빌 게이츠·영국 왕족 여권 데이터 노출",
+      "summary_ko": "여권 스캔·생체 데이터·여행 기록 접근",
       "lines": [
-        "국경 사이버 보안 결함, 샘 올트만·빌 게이츠·영국 왕족 여권 데이터 노출",
-        "친기업 시장, 프랑스 대선 판도 흔들어",
-        "황 CEO 복귀에 트럼프 역할, 엔비디아 위기 심화 속 감시 강화"
+        "샘 올트먼, 빌 게이츠, 유럽 왕실 등 수십 명 여권 및 생체 정보 노출",
+        "니제리아, 에티오피아, 피지, 스리랑카, 잠비아, 가나 정부 관리 포털 해킹"
       ]
     },
     {
@@ -26,141 +140,6 @@
       "lines": [
         "2026년 미국 중고차 경매 시장 물동량 약 1200만 대 전망",
         "맨하임, 온라인 경매 경쟁사 대응 위해 시설 투자 확대"
-      ]
-    },
-    {
-      "title": "'Dunesday' tickets for $300? Movie resale listings surge ahead of 'Avengers' and 'Dune' premieres",
-      "source": "CNBC",
-      "link": "https://www.cnbc.com/2026/12/12/avengers-doomsday-dune-resale-tickets.html",
-      "published": "2026-12-12 12:00:01",
-      "title_ko": "300달러 '듄데이' 티켓? '어벤저스'·'듄' 개봉 앞둔 재판매 급증",
-      "summary_ko": "일부 관객, 300달러 재판매 티켓 구매 시도",
-      "lines": [
-        "어벤져스, 더 던 3편 개봉 앞두고 영화표 재판매 급증",
-        "뉴욕 AMC 극장 더 던 3편 2매 600달러에 거래"
-      ]
-    },
-    {
-      "title": "Cyberattack onslaught has companies shuffling staff and racing to hire",
-      "source": "CNBC",
-      "link": "https://www.cnbc.com/2026/12/12/cyberattack-onslaught-has-companies-shuffling-staff-and-racing-to-hire.html",
-      "published": "2026-12-12 12:00:01",
-      "title_ko": "사이버 공격 공세, 기업들 인력 재배치·채용 경쟁",
-      "summary_ko": "보안 기업, 인력 부족으로 비상 근무 체제",
-      "lines": [
-        "소포스, 33명 팀에 12개 채용 직무 추가",
-        "소포스, 향후 6주 동안 50명 규모로 인력 확대 계획"
-      ]
-    },
-    {
-      "title": "From sports combos to election contracts, here’s where Kalshi’s big block trades happen",
-      "source": "CNBC",
-      "link": "https://www.cnbc.com/2026/12/12/kalshi-block-trades-sports-contracts.html",
-      "published": "2026-12-12 11:05:01",
-      "title_ko": "스포츠 콤보부터 선거 계약까지, 칼시의 대형 블록 트레이드 발생지",
-      "summary_ko": "기관, 이벤트 특정 리스크 헤지 위해 플랫폼 활용",
-      "lines": [
-        "텍사스주지사 선거 관련 칼시 블록딜 5건 발생",
-        "그레그 애벗 승리 계약에 200만 달러 투입"
-      ]
-    },
-    {
-      "title": "Europe is betting on homegrown energy startups to power its AI ambitions",
-      "source": "CNBC",
-      "link": "https://www.cnbc.com/2026/12/12/-europe-energy-startups-ai-power-demand.html",
-      "published": "2026-12-12 06:00:01",
-      "title_ko": "유럽, 자국 에너지 스타트업에 AI 야심 실현 위한 전력 공급 기대",
-      "summary_ko": "AI 전력 수요 및 클린테크 공급 리스크 증가",
-      "lines": [
-        "유럽 에너지 저장 하드웨어 스타트업 지분 투자금 23억 1000만 달러 기록",
-        "중국 전 세계 폴리실리콘 및 웨이퍼·태양전지 생산 90% 이상 담당",
-        "중국 전 세계 리튬이온 배터리 생산 능력 80% 이상 차지"
-      ]
-    },
-    {
-      "title": "연준 점도표와 금리 정책",
-      "title_ko": "연준 점도표와 금리 정책",
-      "summary_ko": "점도표의 신뢰성에 과도하게 연연할 필요가 없으며, 인플레이션은 자연스럽게 둔화할 것으로 봄",
-      "source": "폭스",
-      "link": "https://www.youtube.com/watch?v=bapo2CrcRT0",
-      "published": "2026-12-12 05:00:02",
-      "kind": "media",
-      "tag": "금리 · 연준",
-      "direction": "negative",
-      "n_channels": 3,
-      "lines": [
-        "점도표 프로젝션에 시장이 민감하게 반응함",
-        "UBS 조던 리치아르디 발언 : 점도표 투사치는 신뢰성이 높지 않으며 시장이 과민 반응할 필요 없음",
-        "마이크 폴켄더 발언 : 12개월 인플레이션율이 자연스럽게 하락할 것으로 봄"
-      ]
-    },
-    {
-      "title": "AI 인프라 투자와 데이터센터 둔화 우려",
-      "title_ko": "AI 인프라 투자와 데이터센터 둔화 우려",
-      "summary_ko": "AI 수요 자체의 감소가 아닌 자금 조달 및 인프라 구축 측면의 속도 조절일 뿐이며 AI 트렌드는 여전히 유효함",
-      "source": "폭스",
-      "link": "https://www.youtube.com/watch?v=bapo2CrcRT0",
-      "published": "2026-12-12 05:00:02",
-      "kind": "media",
-      "tag": "AI 투자 · 반도체 수요",
-      "direction": "positive",
-      "n_channels": 3,
-      "lines": [
-        "미국의 AI 투자에 대한 경고 신호와 데이터센터 건설 둔화 우려가 제기됨",
-        "UBS 조던 리치아르디 발언 : AI 칩과 수익 창출에 대한 수요 감소가 아니므로 AI 트렌드는 여전히 강세를 유지함"
-      ]
-    },
-    {
-      "title": "Senate passes funding bill, averting government shutdown with hours to spare",
-      "source": "CNBC",
-      "link": "https://www.cnbc.com/2026/12/11/government-shutdown-senate.html",
-      "published": "2026-12-12 02:05:02",
-      "title_ko": "일광 절약 시간제 추진으로 정부 예산안 합의 위태로워져",
-      "summary_ko": "릭 스콧 상원의원이 전국적 일광 절약 시간제 표준을 요구하며 법안 투표 없이는 정부 예산안 처리에 동의하지 않겠다고 밝힘",
-      "lines": [
-        "릭 스콧 의원의 전국 표준 일광절약시간제 도입 요구",
-        "정부 예산안 합의의 차질 발생"
-      ]
-    },
-    {
-      "title": "Supreme Court to weigh dispute over Trump-appointed prosecutors in New York, Nevada",
-      "source": "CNBC",
-      "link": "https://www.cnbc.com/2026/12/11/supreme-court-trump-prosecutors-doj-new-york-nevada.html",
-      "published": "2026-12-12 00:45:12",
-      "title_ko": "대법원, 뉴욕과 네바다주의 트럼프 임명 검사 관련 분쟁 심리 예정",
-      "summary_ko": "뉴욕과 네바다주에서의 트럼프 임명 검사 관련 분쟁에 대한 대법원 심리 진행",
-      "lines": [
-        "연방 대법원의 트럼프 행정부 임명 검사 적법성 심리 승인",
-        "뉴욕 북부와 네바다 연방검찰청 소속 검사 2명 관련 사건 심리"
-      ]
-    },
-    {
-      "title": "원유 공급 회복 및 유가 하락",
-      "title_ko": "원유 공급 회복 및 유가 하락",
-      "summary_ko": "브렌트유가 배럴당 85달러 아래로 하락한 가운데 글로벌 원유 공급이 위기 이전 수준으로 회복되고 있음",
-      "source": "블룸버그",
-      "link": "https://www.youtube.com/watch?v=yI6NRbrG-KY",
-      "published": "2026-12-11 23:53:59",
-      "kind": "media",
-      "tag": "유가 · 에너지 · 원자재",
-      "direction": "positive",
-      "n_channels": 2,
-      "lines": [
-        "브렌트유 8월 이후 처음으로 배럴당 85달러 아래로 하락",
-        "미국 에너지부 크리스 라이트 발언 : 전 세계 생산 증가로 원유 공급이 위기 이전 수준으로 회복 중"
-      ]
-    },
-    {
-      "title": "Netflix outbids Amazon, Fox-Univision for U.S. rights to 2030 and 2034 World Cups",
-      "source": "CNBC",
-      "link": "https://www.cnbc.com/2026/12/11/netflix-outbids-amazon-fox-univision-for-us-rights-to-2030-2034-world-cups.html",
-      "published": "2026-12-11 23:39:15",
-      "title_ko": "넷플릭스, 2030·2034년 월드컵 미국 중계권 경쟁에서 아마존·폭스-유비시온 제쳐",
-      "summary_ko": "아마존과 폭스-유비시온을 제치고 중계권 확보",
-      "lines": [
-        "넷플릭스 2030·2034 월드컵 미국 중계권 약 38억 달러에 낙찰",
-        "넷플릭스 아마존·폭스 컨소시엄 입찰가 상회",
-        "폭스 2026년까지 3번 연속 월드컵 중계권 보유"
       ]
     }
   ]

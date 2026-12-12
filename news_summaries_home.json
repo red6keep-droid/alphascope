@@ -1,31 +1,4 @@
 {
- "a865acc389f6": {
-  "lines": [
-   "미국 육군, 2009년 총기 난사범 니달 하산 사형 집행",
-   "1945년 이후 처음으로 총기 난사 방식의 사형 집행"
-  ],
-  "tags": [
-   {
-    "scope": "market",
-    "tickers": [],
-    "sector": null,
-    "issue": "OTHER",
-    "dir": "neutral",
-    "stage": "done"
-   },
-   {
-    "scope": "market",
-    "tickers": [],
-    "sector": null,
-    "issue": "OTHER",
-    "dir": "neutral",
-    "stage": "done"
-   }
-  ],
-  "model": "gemini-3.5-flash-lite",
-  "at": "2026-12-05T21:46:28.882479+00:00",
-  "n_src": 900
- },
  "29200d88ff03": {
   "lines": [
    "엔비디아, 분기 보고서 10-Q 기한 내 미제출",
@@ -69,107 +42,6 @@
   "n_src": 900,
   "retry": true
  },
- "0d670274faa4": {
-  "lines": [
-   "사이버보안 관련 주가 상승",
-   "엔비디아 주가 하락",
-   "세일즈포스 실적 기대감 하회"
-  ],
-  "tags": [
-   {
-    "scope": "sector",
-    "tickers": [],
-    "sector": "SMH",
-    "issue": "MARKET_STRUCTURE",
-    "dir": "neutral",
-    "stage": "done",
-    "price": true
-   },
-   {
-    "scope": "stock",
-    "tickers": [
-     "NVDA"
-    ],
-    "sector": "SMH",
-    "issue": "MARKET_STRUCTURE",
-    "dir": "neutral",
-    "stage": "done",
-    "price": true
-   },
-   null
-  ],
-  "model": "gemini-3.5-flash-lite",
-  "at": "2026-12-05T21:46:28.882479+00:00",
-  "n_src": 327
- },
- "7237978754f1": {
-  "lines": [
-   "워런 버핏, 옴aha 포레스트 로우 메모리얼 파크에 안장",
-   "워런 버핏, 소규모 장례식 치러",
-   "하워드 버핏, 버크셔 해서웨이 이사회 의장 취임",
-   "버크셔 해서웨이, 봄 연례 주주총회에서 워런 버핏 추모 예정"
-  ],
-  "tags": [
-   null,
-   null,
-   null,
-   null
-  ],
-  "model": "groq:qwen/qwen3.8-27b",
-  "at": "2026-12-05T21:46:35.179033+00:00",
-  "n_src": 900
- },
- "4ddbfadb7070": {
-  "lines": [
-   "트럼프, 에너지 프로젝트 연방 인허가 절차 단축 법안 서명",
-   "리오 틴토, 애리조나 리졸루션 구리 광산 환경 승인 13년 만에 획득",
-   "마운틴 밸리 파이프라인, 건설 비용 35억 달러에서 96억 달러로 증가"
-  ],
-  "tags": [
-   {
-    "scope": "sector",
-    "tickers": [],
-    "sector": "XLE",
-    "issue": "REGULATION",
-    "dir": "positive",
-    "stage": "done"
-   },
-   {
-    "scope": "sector",
-    "tickers": [],
-    "sector": "XLE",
-    "issue": "REGULATION",
-    "dir": "neutral",
-    "stage": "done"
-   },
-   {
-    "scope": "sector",
-    "tickers": [],
-    "sector": "XLE",
-    "issue": "REGULATION",
-    "dir": "negative",
-    "stage": "done"
-   }
-  ],
-  "model": "groq:qwen/qwen3.8-27b",
-  "at": "2026-12-05T21:46:35.179033+00:00",
-  "n_src": 900
- },
- "b61a4d35d9dd": {
-  "lines": [
-   "비트코인, AI 암호 해독 우려로 1개월간 약 50% 하락",
-   "비트코인, 40,906.74달러까지 하락 후 42,886.86달러 거래",
-   "미국 NSA, AI 모델 수학 문제 해결 능력 경고"
-  ],
-  "tags": [
-   null,
-   null,
-   null
-  ],
-  "model": "groq:qwen/qwen3.8-27b",
-  "at": "2026-12-05T21:46:35.179033+00:00",
-  "n_src": 900
- },
  "35280d98549f": {
   "lines": [
    "작년 뉴욕 미수령 자금 웹사이트에서 마운트 시나이 병원 수백 달러 발견",
@@ -183,138 +55,6 @@
   "at": "2026-12-06T12:47:31.266875+00:00",
   "n_src": 900,
   "retry": true
- },
- "edfafeeac600": {
-  "lines": [
-   "법안을 통한 대학원생 연방 학자금 대출 한도 설정",
-   "7월 1일 발효된 새로운 학자금 대출 규정"
-  ],
-  "tags": [
-   {
-    "scope": "sector",
-    "tickers": [],
-    "sector": "XLF",
-    "issue": "REGULATION",
-    "dir": "negative",
-    "stage": "done"
-   },
-   {
-    "scope": "sector",
-    "tickers": [],
-    "sector": "XLF",
-    "issue": "REGULATION",
-    "dir": "neutral",
-    "stage": "done"
-   }
-  ],
-  "model": "gemini-3.5-flash-lite",
-  "at": "2026-12-05T21:46:37.029927+00:00",
-  "n_src": 900
- },
- "d04f09d3b911": {
-  "lines": [
-   "인공지능 회의록 작성 서비스 상대로 한 집단소송 제기",
-   "동의 없는 녹음 및 음성 모델 학습 혐의로 연방법원 제소"
-  ],
-  "tags": [
-   {
-    "scope": "sector",
-    "tickers": [],
-    "sector": "XLK",
-    "issue": "REGULATION",
-    "dir": "negative",
-    "stage": "done"
-   },
-   {
-    "scope": "sector",
-    "tickers": [],
-    "sector": "XLK",
-    "issue": "REGULATION",
-    "dir": "negative",
-    "stage": "done"
-   }
-  ],
-  "model": "gemini-3.5-flash-lite",
-  "at": "2026-12-05T21:46:37.029927+00:00",
-  "n_src": 900
- },
- "1011bb35b005": {
-  "lines": [
-   "엔비디아 CEO 젠슨 황의 하원 비공개 청문회 녹취록 공개",
-   "화요일 하원 위원회에 출석한 젠슨 황의 녹취록 공개",
-   "253페이지 분량의 하원 위원회 청문회 녹취록 공개"
-  ],
-  "tags": [
-   {
-    "scope": "stock",
-    "tickers": [
-     "NVDA"
-    ],
-    "sector": "SMH",
-    "issue": "REGULATION",
-    "dir": "neutral",
-    "stage": "done"
-   },
-   {
-    "scope": "stock",
-    "tickers": [
-     "NVDA"
-    ],
-    "sector": "SMH",
-    "issue": "REGULATION",
-    "dir": "neutral",
-    "stage": "done"
-   },
-   {
-    "scope": "stock",
-    "tickers": [
-     "NVDA"
-    ],
-    "sector": "SMH",
-    "issue": "REGULATION",
-    "dir": "neutral",
-    "stage": "done"
-   }
-  ],
-  "model": "gemini-3.5-flash-lite",
-  "at": "2026-12-05T21:46:38.817069+00:00",
-  "n_src": 900
- },
- "291d4dc2418b": {
-  "lines": [
-   "국무부의 캔자스시티 여권 대행사 12월 14일 개소 예정",
-   "2028년까지 신규 여권 대행사 6곳 개설 계획",
-   "미국 내 기존 여권 접수 시설 약 7500곳 운영"
-  ],
-  "tags": [
-   {
-    "scope": "sector",
-    "tickers": [],
-    "sector": "XLI",
-    "issue": "FISCAL_POLITICS",
-    "dir": "neutral",
-    "stage": "talk"
-   },
-   {
-    "scope": "sector",
-    "tickers": [],
-    "sector": "XLI",
-    "issue": "FISCAL_POLITICS",
-    "dir": "neutral",
-    "stage": "talk"
-   },
-   {
-    "scope": "sector",
-    "tickers": [],
-    "sector": "XLI",
-    "issue": "FISCAL_POLITICS",
-    "dir": "neutral",
-    "stage": "done"
-   }
-  ],
-  "model": "gemini-3.5-flash-lite",
-  "at": "2026-12-05T21:46:38.817069+00:00",
-  "n_src": 900
  },
  "fc008fc4fb32": {
   "lines": [
@@ -3613,21 +3353,31 @@
  },
  "4e1d9ef95bc1": {
   "lines": [
-   "샘 올트먼, 빌 게이츠 등 유명인 여권 및 생체 정보 유출 확인"
+   "샘 올트먼, 빌 게이츠, 유럽 왕실 등 수십 명 여권 및 생체 정보 노출",
+   "니제리아, 에티오피아, 피지, 스리랑카, 잠비아, 가나 정부 관리 포털 해킹"
   ],
   "tags": [
    {
     "scope": "sector",
     "tickers": [],
-    "sector": "XLC",
+    "sector": "XLK",
+    "issue": "REGULATION",
+    "dir": "negative",
+    "stage": "done"
+   },
+   {
+    "scope": "sector",
+    "tickers": [],
+    "sector": "XLK",
     "issue": "REGULATION",
     "dir": "negative",
     "stage": "done"
    }
   ],
   "model": "groq:qwen/qwen3.8-27b",
-  "at": "2026-12-12T12:49:41.211182+00:00",
-  "n_src": 900
+  "at": "2026-12-12T21:47:36.510448+00:00",
+  "n_src": 900,
+  "retry": true
  },
  "b88e8deaa686": {
   "lines": [
@@ -3831,6 +3581,190 @@
   ],
   "model": "gemini-3.5-flash-lite",
   "at": "2026-12-12T12:49:45.405098+00:00",
+  "n_src": 900
+ },
+ "9fdb4455353a": {
+  "lines": [],
+  "tags": [],
+  "model": "groq:qwen/qwen3.8-27b",
+  "at": "2026-12-12T21:46:35.404596+00:00",
+  "n_src": 900
+ },
+ "35394845cebf": {
+  "lines": [
+   "프린시펄 파이낸셜 그룹 시스템 장애로 고객 계좌 접근 불가"
+  ],
+  "tags": [
+   {
+    "scope": "sector",
+    "tickers": [],
+    "sector": "XLF",
+    "issue": "OTHER",
+    "dir": "negative",
+    "stage": "done"
+   }
+  ],
+  "model": "groq:qwen/qwen3.8-27b",
+  "at": "2026-12-12T21:46:35.404596+00:00",
+  "n_src": 900
+ },
+ "d35b54192b93": {
+  "lines": [
+   "제너시스 헨더슨, 이익 성장 정점 도달 및 둔화 경고",
+   "제너시스 헨더슨, 연준의 금리 인상 가능성 시사"
+  ],
+  "tags": [
+   {
+    "scope": "market",
+    "tickers": [],
+    "sector": null,
+    "issue": "GROWTH_JOBS",
+    "dir": "negative",
+    "stage": "talk"
+   },
+   {
+    "scope": "market",
+    "tickers": [],
+    "sector": null,
+    "issue": "RATES_FED",
+    "dir": "negative",
+    "stage": "talk"
+   }
+  ],
+  "model": "groq:qwen/qwen3.8-27b",
+  "at": "2026-12-12T21:46:35.404596+00:00",
+  "n_src": 900
+ },
+ "246d810d92eb": {
+  "lines": [
+   "핌코의 단기 포트폴리오 관리 책임자인 제롬 슈나이더의 발언"
+  ],
+  "tags": [
+   {
+    "scope": "market",
+    "tickers": [],
+    "sector": null,
+    "issue": "MARKET_STRUCTURE",
+    "dir": "neutral",
+    "stage": "done"
+   }
+  ],
+  "model": "gemini-3.5-flash-lite",
+  "at": "2026-12-12T21:46:37.252253+00:00",
+  "n_src": 900
+ },
+ "6527fe2f5070": {
+  "lines": [
+   "실시간 데이터의 최소 15분 지연 제공"
+  ],
+  "tags": [
+   {
+    "scope": "market",
+    "tickers": [],
+    "sector": null,
+    "issue": "MARKET_STRUCTURE",
+    "dir": "neutral",
+    "stage": "done"
+   }
+  ],
+  "model": "gemini-3.5-flash-lite",
+  "at": "2026-12-12T21:46:37.252253+00:00",
+  "n_src": 312
+ },
+ "8cedf01ffd0c": {
+  "lines": [
+   "메디케이드 신규 노동 요건의 2027년 시행",
+   "메디케이드 수급 자격을 위한 월 80시간의 노동 또는 관련 활동 의무화",
+   "2026년 연방 최저임금 기준 80시간에 해당하는 월 580달러의 가계 소득 요건 설정",
+   "일반적인 시행 마감일의 1월 1일 도래"
+  ],
+  "tags": [
+   {
+    "scope": "sector",
+    "tickers": [],
+    "sector": "XLV",
+    "issue": "REGULATION",
+    "dir": "negative",
+    "stage": "talk"
+   },
+   {
+    "scope": "sector",
+    "tickers": [],
+    "sector": "XLV",
+    "issue": "REGULATION",
+    "dir": "negative",
+    "stage": "talk"
+   },
+   {
+    "scope": "sector",
+    "tickers": [],
+    "sector": "XLV",
+    "issue": "REGULATION",
+    "dir": "neutral",
+    "stage": "done"
+   },
+   {
+    "scope": "sector",
+    "tickers": [],
+    "sector": "XLV",
+    "issue": "REGULATION",
+    "dir": "neutral",
+    "stage": "talk"
+   }
+  ],
+  "model": "gemini-3.5-flash-lite",
+  "at": "2026-12-12T21:46:37.252253+00:00",
+  "n_src": 900
+ },
+ "18fa4e068010": {
+  "lines": [
+   "워런 버핏 사망 당시 버크셔 해서웨이 이사회 내부 우려 제기",
+   "행동주의 투자자 공격 취약성 대비 논의"
+  ],
+  "tags": [
+   null,
+   null
+  ],
+  "model": "gemini-3.5-flash-lite",
+  "at": "2026-12-12T21:46:38.679327+00:00",
+  "n_src": 900
+ },
+ "fb42fd433a0c": {
+  "lines": [
+   "아마존의 파우나 로보틱스 인수"
+  ],
+  "tags": [
+   {
+    "scope": "stock",
+    "tickers": [
+     "AMZN"
+    ],
+    "sector": "XLY",
+    "issue": "CORP_EVENT",
+    "dir": "positive",
+    "stage": "done"
+   }
+  ],
+  "model": "gemini-3.5-flash-lite",
+  "at": "2026-12-12T21:46:38.679327+00:00",
+  "n_src": 900
+ },
+ "8b02d85ba2f9": {
+  "lines": [
+   "10월 1일 하루 동안 2만 2700달러 이상의 매출 기록"
+  ],
+  "tags": [
+   {
+    "scope": "sector",
+    "tickers": [],
+    "sector": "XLK",
+    "issue": "EARNINGS",
+    "dir": "positive",
+    "stage": "done"
+   }
+  ],
+  "model": "gemini-3.5-flash-lite",
+  "at": "2026-12-12T21:46:38.679327+00:00",
   "n_src": 900
  }
 }
