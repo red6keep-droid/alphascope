@@ -166,7 +166,8 @@ def main(names, dry):
             print(f"[새 글] {t} → {url}")
             done[name] = {"url": url, "title": t, "slug": SLUGS[name], "published": __import__("datetime").date.today().isoformat(), **CARD.get(name, {})}
         json.dump(done, open(PJ, "w", encoding="utf-8"), ensure_ascii=False, indent=2)
-    push_home(done)
+    import column_index
+    push_home(column_index.all_published())   # 자동으로 낸 리포트 칼럼도 같이(빠지지 않게)
     # 칼럼 목록 페이지(/p/columns.html, 전체 메뉴 `Newfact 칼럼`) — 새 편이 들어간 판으로 고친다(내용이 같으면 게시기가 건너뜀)
     subprocess.run([sys.executable, os.path.join(HERE, "render_column_list.py"), "--publish"])
 
@@ -174,6 +175,7 @@ def main(names, dry):
 if __name__ == "__main__":
     sys.stdout.reconfigure(encoding="utf-8", errors="replace")
     if "--home" in sys.argv:
-        sys.exit(0 if push_home(json.load(open(PJ, encoding="utf-8"))) else 1)
+        import column_index
+        sys.exit(0 if push_home(column_index.all_published()) else 1)
     args = [a for a in sys.argv[1:] if not a.startswith("--")]
     main(args, "--dry" in sys.argv)

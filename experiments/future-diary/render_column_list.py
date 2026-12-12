@@ -19,6 +19,7 @@ sys.path.insert(0, os.path.join(ROOT, "experiments", "course"))
 import render_course as RC  # noqa: E402
 
 dk = RC.dk
+sys.path.insert(0, HERE)
 PJ = os.path.join(HERE, "published.json")
 OUT = os.path.join(HERE, "output", "mock_column_list.html")
 KEY, TITLE = "columns", "Newfact 칼럼"   # 주소 /p/columns.html (처음 만들 때 정해짐 — 바꾸지 않음)
@@ -55,7 +56,7 @@ def rows_of(done):
         c = done[keys[k]]
         img = c.get("img", {})
         out.append((c.get("title", ""), c.get("url", "#"), img.get("kr") if isinstance(img, dict) else img,
-                    c.get("published", "").replace("-", "."), lead(keys[k])))
+                    c.get("published", "").replace("-", "."), c.get("lead") or lead(keys[k])))   # 자동 편 = 기록에 적어 둔 첫 문단
     return out
 
 
@@ -89,7 +90,7 @@ def publish(dry=False):
     out = os.path.join(HERE, "output")
     os.makedirs(out, exist_ok=True)
     body = os.path.join(out, "column_list_page.html")
-    open(body, "w", encoding="utf-8").write(page(rows_of(json.load(open(PJ, encoding="utf-8")))))
+    open(body, "w", encoding="utf-8").write(page(rows_of(__import__("column_index").all_published())))
     PP.targets = lambda only=None: [(KEY, TITLE, KEY, f"{U.BLOG}/p/{KEY}.html", body)]
     PP.HASHES = os.path.join(out, "page_hashes.json")
     PP.PAGES_LIVE = os.path.join(out, "pages_live.json")

@@ -28,6 +28,8 @@ import famous_names as FN  # noqa: E402
 DOC = os.path.normpath(os.path.join(BASE, "..", "..", "..", "alphascope-docs", "doc"))
 DRAFTS = os.path.join(DOC, "기획", "미래-일기")
 FIX_LOG = os.path.join(DOC, "운영", "문장-고침-기록.md")
+if not os.path.exists(FIX_LOG) and os.environ.get("COLUMN_AVOID"):   # GitHub 실행(비공개 문서 없음) = 상태 저장소에 둔 사본
+    FIX_LOG = os.environ["COLUMN_AVOID"]
 
 INTERNAL = re.compile(r"(?<![가-힣A-Za-z])(A안|B안|C안|EH-\d|재료표|목업|초안)")
 DECIMAL = re.compile(r"(?<![\d.])\d[\d,]*\.\d+")

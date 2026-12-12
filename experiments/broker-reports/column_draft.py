@@ -8,7 +8,9 @@
 - 사실(숫자)은 파이썬이 만든다: 우리 업종 지표(작년 같은 달 대비) · 야후 종가 등락 — 모두 소수점 없이 반올림해서 넘긴다(칼럼 규칙 2절 11번).
   증권사에서 가져오는 것은 누구 것인지 밝힌 까닭 풀이 · 목표가 변경뿐(2절 13번). 리포트 속 숫자는 넘기지 않는다.
 - 쓰지 않는 표현 = 비공개 `doc/운영/문장-고침-기록.md` 1절 표를 읽어 프롬프트에 넣는다(표가 늘면 저절로 는다).
-- 초안 끝 `### 발행 전 확인` = 사실에 없는 숫자 · 재료 리포트 목록(원문 겹침 검사용) · 모델. 초안 · 후보는 공개 저장소에 두지 않는다.
+- 초안 끝 `### 발행 전 확인` = 자동 검사 기록(독자 화면에는 안 나감). 초안 · 후보는 공개 저장소에 두지 않는다.
+- 사람 손질 없음(12-12 사용자): 고쳐 쓴 뒤에도 걸린 문장은 빼고, 제목 · 결론 · 소제목이 걸리거나 짜임이 깨지면 그 회차는 내지 않는다(gate).
+  발행 = future-diary/publish_auto.py.
 - 로그에는 개수 · 모델만(공개 Actions 로그).
 사슬 = broker 와 같은 Gemini 3.1 lite → 3.5 lite (Groq 는 입력 · 출력 길이 때문에 못 받음, flash X).
 """
@@ -156,9 +158,16 @@ def charts_of(facts):
     return ch
 
 
+def _published():
+    """손으로 낸 편 + 자동으로 낸 리포트 칼럼(future-diary/column_index)."""
+    sys.path.insert(0, os.path.join(HERE, "..", "future-diary"))
+    import column_index
+    return column_index.all_published()
+
+
 def published_titles():
     try:
-        return [v["title"] for v in json.load(open(os.path.join(HERE, "..", "future-diary", "published.json"), encoding="utf-8")).values()]
+        return [v["title"] for v in _published().values()]
     except (FileNotFoundError, ValueError):
         return []
 
@@ -203,7 +212,7 @@ JSON 만 답한다: {{"candidates": [{{"title": "", "issue": "", "ours": "", "gr
 def recent_groups(until, days=28):
     """지난 4주 안에 낸 리포트 칼럼이 쓴 묶음 — 같은 구도를 다시 고르지 않게 후보에서 뺀다(published.json `broker_groups`)."""
     try:
-        pub = json.load(open(os.path.join(HERE, "..", "future-diary", "published.json"), encoding="utf-8"))
+        pub = _published()
     except (FileNotFoundError, ValueError):
         return set()
     lim = (dt.date.fromisoformat(until) - dt.timedelta(days=days)).isoformat()
@@ -392,6 +401,7 @@ DRAFT_PROMPT = """너는 Newfact 의 칼럼 필자다. 파이썬이 숫자 문�
   body = 두세 문단(문단마다 2 ~ 4문장, 문단 사이는 빈 줄). 그 구획의 고정 문장 표시를 모두 넣는다. 증권사 까닭은 누가 한 말인지 밝혀(`현대차증권은 ○○를 까닭으로 들었다`)
   그 회사 이야기로만 쓴다. `반드시 이름을 쓸 회사`는 모두 한 번은 이름으로 쓴다. 결론과 반대 쪽 사실이 있으면 같이 둔다.
   구획마다 **굵게** 1곳, ==형광펜== 또는 !!강조색!! 1곳.
+- slug: 이 글의 영문 주소에 쓸 영어 낱말 3 ~ 6개(소문자, 띄어쓰기로 구분). 업종 · 주제를 검색어 꼴로(예: `korea shipbuilding robot stocks`). 숫자 · 회사 이름 X.
 - flip: `만약 결론이 다르다면` 아래 문단(이 말로 시작하지 않는다). 두세 문장. 결론이 뒤집히는 다음 통계 · 실적 발표 · 임상 결과 같은 일을 구체적으로. 숫자 없이.
 
 [규칙]
@@ -404,7 +414,7 @@ DRAFT_PROMPT = """너는 Newfact 의 칼럼 필자다. 파이썬이 숫자 문�
 - 쓰지 않는 말(→ 쓰는 말):
 {avoid}
 
-JSON 만 답한다: {{"title": "", "lead": "", "verdict": "", "highlight": "", "sections": [{{"id": "S1", "heading": "", "body": ""}}], "flip": ""}}
+JSON 만 답한다: {{"title": "", "slug": "", "lead": "", "verdict": "", "highlight": "", "sections": [{{"id": "S1", "heading": "", "body": ""}}], "flip": ""}}
 """
 
 FIX_PROMPT = """너는 Newfact 칼럼의 고침 담당이다. 아래 문장들이 검사에 걸렸다. 걸린 까닭을 고친 새 문장만 답한다.
@@ -550,7 +560,8 @@ def assemble(d, plan, facts, mat, char):
         if not p:
             continue
         lines += [f"## {sec.get('heading', '').strip().rstrip('.')}", "", put(sec.get("body", "")).strip(), ""]
-        lines += [f"[차트:{k}]" for k in p["차트"]] + ([""] if p["차트"] else [])
+        for k in p["차트"]:   # 그래프마다 빈 줄 — 붙으면 한 문단으로 읽혀 그래프로 바뀌지 않는다
+            lines += [f"[차트:{k}]", ""]
         t = tables(p, facts)
         if t:
             fold = ("주가가 상승한 회사" if p["업종"].endswith("주가 상승") else "주가가 하락한 회사" if p["업종"].endswith("주가 하락") else p["업종"])
@@ -640,6 +651,19 @@ def draft(mat, cand, pool, check_pool, char, budget=lambda: 9):
             log["calls"].append(("고쳐 쓰기 실패", str(e)[:80]))
         sents = sentences(d)
         bad, missing, tok = py_checks(sents, plan, facts)
+    # 고쳐 쓴 뒤에도 걸린 문장 = 뺀다(사람 손질 없음, 12-12). 제목 · 결론 · 강조 · 소제목은 뺄 수 없어 남긴다 → gate 가 그 회차를 막는다
+    dropped = []
+    for _ in range(3):
+        drop = {b["id"] for b in bad if b["id"] not in ("title", "verdict", "highlight") and not b["id"].endswith("-h")}
+        if not drop:
+            break
+        sd = dict(sents)
+        dropped += [{"id": i, "text": sd.get(i, ""), "why": next(b["why"] for b in bad if b["id"] == i)} for i in sorted(drop)]
+        d = apply_fix(d, {"replace": {i: "" for i in drop}})
+        sents = sentences(d)
+        bad, missing, tok = py_checks(sents, plan, facts)
+    if dropped:
+        log["calls"].append(("문장 뺌", f"{len(dropped)}개"))
     # 빠진 고정 문장은 그 구획 끝에 붙인다(버리지 않음)
     for t in tok["없음"]:
         for sec in d.get("sections", []):
@@ -650,7 +674,7 @@ def draft(mat, cand, pool, check_pool, char, budget=lambda: 9):
         else:
             if t in plan["lead"]:
                 d["lead"] = (d.get("lead") or "") + f" ⟦{t}⟧"
-    return d, plan, facts, charts, log, first, {"bad": bad, "missing": missing, "tok": tok}
+    return d, plan, facts, charts, log, first, {"bad": bad, "missing": missing, "tok": tok, "dropped": dropped}
 
 
 CAP_DAY = 6   # 고급 모델(3.8 Flash · 4 Hydrogen) 하루 요청 합 — 붐비는 날 계속 두드려 하루 20회를 다 쓰지 않게(503 도 횟수에 드는지 확인 전)
@@ -672,20 +696,73 @@ def render_md(d, plan, facts, charts, log, first, last, mat, cand, pick, char):
              *[f"   - {b['id']}: {b['why']}" for b in last["bad"]], *[f"   - {m['sec']}: {m['company']} 빠짐" for m in last["missing"]],
              f"2. 고정 문장 표시 — 빠져서 구획 끝에 붙임: {' · '.join(last['tok']['없음']) or '없음'} · 두 번 씀: {' · '.join(last['tok']['겹침']) or '없음'}",
              "3. 사실에 없는 숫자: " + ("없음" if not stray else " · ".join(n for n, _ in stray)),
-             f"4. 원문 겹침 검사 대상 리포트 {len(keys)}건: " + " · ".join(keys),
+             f"4. 재료 리포트 {len(keys)}건: " + " · ".join(keys),
              f"5. 프롬프트 {log['prompt_chars']:,}자 · 사용량 {llm_chain.usage_line()}",
-             f"6. 결론 캐릭터 = {char} — 말하기 컷이 그림 자산에 있는지 손질 때 확인"]
+             f"6. 결론 캐릭터 = {char}",
+             f"7. 빼낸 문장 {len(last.get('dropped', []))}개", *[f"   - {x['id']}: {x['text']} ← {x['why']}" for x in last.get("dropped", [])]]
     return "\n".join(lines) + "\n", len(last["bad"]) + len(last["missing"])
 
 
+ORDER = ["상승이", "하락이", "분석이"]   # 리포트 칼럼 결론 캐릭터 — 편마다 차례로, 한 편에 하나(칼럼 규칙 3절, 12-12)
+CUT = {"상승이": "column_up_talk", "하락이": "column_down_talk", "분석이": "column_mid_talk"}
+IMG = "https://img.newfact.app/study/"
+
+
+def ready_chars():
+    """그림 서버에 말하기 컷이 올라간 캐릭터만(없는 그림으로 내지 않게)."""
+    import urllib.request
+    out = []
+    for c in ORDER:
+        try:
+            with urllib.request.urlopen(urllib.request.Request(IMG + CUT[c] + ".webp", method="HEAD"), timeout=20) as r:
+                if r.status == 200:
+                    out.append(c)
+        except Exception:  # noqa: BLE001
+            pass
+    return out or ["하락이"]
+
+
 def next_char():
-    """편마다 상승이 · 하락이 번갈아(칼럼 규칙 3절) — 마지막에 낸 편의 그림이 down 이면 상승이."""
+    """마지막에 낸 리포트 칼럼의 다음 캐릭터(ORDER 차례) — 컷이 아직 없는 캐릭터는 건너뛴다. 처음 = 시범 편(하락이) 다음."""
+    ready = ready_chars()
     try:
-        pub = json.load(open(os.path.join(HERE, "..", "future-diary", "published.json"), encoding="utf-8"))
-        last = max(pub.values(), key=lambda v: v.get("published", ""))
-        return "상승이" if "down" in str(last.get("img", "")) else "하락이"
-    except (FileNotFoundError, ValueError):
-        return "상승이"
+        rows = [v for v in _published().values() if v.get("char")]
+    except Exception:  # noqa: BLE001
+        rows = []
+    last = max(rows, key=lambda v: v.get("published", ""))["char"] if rows else "하락이"
+    i = ORDER.index(last) if last in ORDER else 1
+    for k in range(1, len(ORDER) + 1):
+        if ORDER[(i + k) % len(ORDER)] in ready:
+            return ORDER[(i + k) % len(ORDER)]
+    return ready[0]
+
+
+def slug_of(d, until):
+    """영문 주소 이름 = AI 가 준 낱말(소문자 영어만, 6개까지) + 재료 끝 날짜. 못 쓰면 기본 낱말."""
+    w = [x for x in re.sub(r"[^a-z ]", " ", str(d.get("slug") or "").lower()).split() if len(x) > 1][:6]
+    if len(w) < 2:
+        w = ["korea", "stocks", "broker", "reports"]
+    return " ".join(w + [until[:4], until[5:7], until[8:10]])
+
+
+def lead_text(body):
+    """칼럼 목록 페이지 첫 문단 — 강조 표시를 지운 글자."""
+    first = next((ln for ln in body.splitlines() if ln.strip()), "")
+    return re.sub(r"\*\*|==|!!", "", first).strip()
+
+
+def gate(d, last, body, facts):
+    """발행해도 되나 → 막는 까닭 목록(비면 발행). 문장 하나는 빼면 되지만 제목 · 결론 · 소제목 · 짜임은 뺄 수 없다."""
+    why = [f"{b['id']} — {b['why']}" for b in last["bad"]]
+    if not (d.get("title") or "").strip().endswith("?"):
+        why.append("제목이 질문 꼴이 아님")
+    if not (d.get("verdict") or "").strip():
+        why.append("결론 문장이 없음")
+    for sec in d.get("sections", []):
+        if not (sec.get("body") or "").strip():
+            why.append(f"{sec.get('id')} 본문이 비었음(문장을 다 뺌)")
+    why += [f"사실에 없는 숫자 {n} — {ln}" for n, ln in stray_numbers(body, facts)]
+    return why
 
 
 def load_state(sd):
@@ -798,15 +875,20 @@ def cmd_slot(a):
         return
     day["premium_req"] += premium_used()
     md_text, left_issues = render_md(d, plan, facts, charts, log, first, last, mat, cand, p["pick"], char)
+    body = assemble(d, plan, facts, mat, char)
+    block = gate(d, last, body, facts)
     open(os.path.join(folder, "draft.md"), "w", encoding="utf-8").write(md_text)
     json.dump({"facts": facts, "charts": charts, "plan": plan, "ai": d, "first_check": first, "last_check": last, "calls": log["calls"]},
               open(os.path.join(folder, "draft-facts.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
     day["tries"].append({"at": f"{now:%H:%M}", "result": "초안 씀"})
-    st["runs"].append({"date": p["date"], "pick": p["pick"], "title": cand["title"], "done": now.isoformat(timespec="minutes"),
-                       "calls": log["calls"], "left_issues": left_issues})
+    st["runs"].append({"date": p["date"], "pick": p["pick"], "title": d.get("title") or cand["title"], "done": now.isoformat(timespec="minutes"),
+                       "calls": log["calls"], "left_issues": left_issues, "dropped": len(last.get("dropped", [])),
+                       "char": char, "slug": slug_of(d, mat["until"]), "lead": lead_text(body), "groups": cand["groups"],
+                       "verdict": (d.get("verdict") or "").strip(), "ready": not block, "block": block})
     st["pending"] = None
     save_state(a.state, st)
-    print(f"[column] 초안 씀 · 남은 검사 걸림 {left_issues}개 · 오늘 고급 요청 {day['premium_req']}/{CAP_DAY}")
+    print(f"[column] 초안 씀 · 뺀 문장 {len(last.get('dropped', []))}개 · " + ("발행 대기" if not block else f"발행 막음 {len(block)}개")
+          + f" · 오늘 고급 요청 {day['premium_req']}/{CAP_DAY}")
 
 
 def main():
@@ -821,7 +903,7 @@ def main():
     ap.add_argument("--material")
     ap.add_argument("--candidates")
     ap.add_argument("--pick", type=int, default=1)
-    ap.add_argument("--char", choices=["상승이", "하락이"])
+    ap.add_argument("--char", choices=["상승이", "하락이", "분석이"])
     ap.add_argument("--out")
     ap.add_argument("--reuse", action="store_true", help="AI 를 다시 부르지 않고 지난 -facts.json 의 AI 답으로 다시 조립(파이썬 고침 확인용)")
     a = ap.parse_args()

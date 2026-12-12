@@ -383,7 +383,8 @@ DOWN_TONE = ("#EFF6FF", "#1E3A8A")   # 하락이 결론 말풍선 바탕 · 글�
 
 
 # 말하는 포즈(작은 캐릭터) — 칼럼 말하기 컷(왼쪽 = 말풍선 쪽을 보고 그림). 발행 전 img_store 로 올려야 한다(지금 발행 주소 없음)
-TALK = {"하락이-말하기": "column_down_talk"}   # 상승이 말하기 컷은 아직 없다
+TALK = {"하락이-말하기": "column_down_talk", "상승이-말하기": "column_up_talk", "분석이-말하기": "column_mid_talk"}   # 리포트 칼럼은 셋을 편마다 번갈아(12-12) — 상승이 · 분석이 컷은 받는 중
+MID_TONE = ("#F1F5F9", "#334155")   # 분석이 결론 말풍선 — 상승이 주황 · 하락이 파랑과 겹치지 않는 회색(쪽을 정하지 않는 캐릭터)
 TALK_DIR = os.path.join(BASE, "..", "course", "chars")
 TALK_PX = 72
 
@@ -399,7 +400,7 @@ def solo_verdict(md):
             who, _, rest = lines[i + 1][2:].strip().partition(" ")
             say = rest.partition("|")[2].strip() or rest.strip()
             plain = who.strip('{}') == '결론'
-            bg, fg = DOWN_TONE if plain or who.strip('{}').startswith('하락이') else RC.VS_TONES[0]   # 말풍선 색 = 캐릭터 따라(상승이 주황 · 하락이 파랑), 캐릭터 없는 결론 상자 = 파랑
+            bg, fg = DOWN_TONE if plain or who.strip('{}').startswith('하락이') else MID_TONE if who.strip('{}').startswith('분석이') else RC.VS_TONES[0]   # 말풍선 색 = 캐릭터 따라(상승이 주황 · 하락이 파랑), 캐릭터 없는 결론 상자 = 파랑
             key = f"칼럼결론자리{len(slots)}"
 
             def draw(char):   # char = 캐릭터 이름표(`{하락이-담담}`) · None 이면 캐릭터 없이 결론 상자만

@@ -1,13 +1,15 @@
-# 증권사 리포트 칼럼 — 후보 · 자동 고르기 · 초안 (초안까지 자동, 발행은 사람이 손질 뒤)
+# 증권사 리포트 칼럼 — 후보 · 자동 고르기 · 초안 · 발행 (사람 손질 없음, 12-12)
 #
 # 세 가지 실행(mode):
 #   candidates — 화 · 금 07:00 KST(Worker) · 지난 14일 리포트로 재료 묶기 → 후보 2 ~ 3개(Gemini 3.1 lite 1회) → 재료 점수가 가장 큰 후보를 자동으로 `대기`
 #   pick       — 자동으로 고른 번호를 사람이 바꿀 때만(AI 0)
 #   slot       — 매일 09 · 10 · 12 · 14시 KST(Worker) · 대기가 있으면 초안(고급 모델 3.8 Flash → 4 Hydrogen, 재시도 없음).
 #                503(과부하)이면 다음 칸에서 다시 · 하루 한도에 걸린 모델은 그날 쉼 · 고급 요청 하루 6회 상한. 09시 = Gemini 503 이 가장 적은 시각
-# 쓰기: 비공개 상태 저장소 alphascope-state 의 columns-state 브랜치 broker-column/ 만 — state.json · {날짜}/material · candidates · draft.
-#       초안 · 후보 · 리포트 논리는 공개 저장소 · gh-pages · artifact · 로그에 올리지 않는다(로그 = 개수 · 모델 · 결과만).
-# 읽기: 같은 저장소 broker-reports(reports · claims) · kr-state(flows.json). Blogger 0 · gh-pages 0.
+#                초안이 검사(gate · column_check)를 통과하면 바로 발행(future-diary/publish_auto.py) — 걸리면 내지 않고 까닭만 남김
+# 쓰기: 비공개 상태 저장소 alphascope-state 의 columns-state 브랜치 broker-column/ · records/future/ — state.json · {날짜}/material · candidates · draft
+#       · published.json(자동 편 목록) · 판정 기록. 초안 · 후보 · 리포트 논리는 공개 저장소 · artifact · 로그에 올리지 않는다(로그 = 개수 · 모델 · 결과만).
+#       발행 뒤: Blogger 글 1편 · gh-pages columns.json(홈 카드) · 칼럼 목록 페이지.
+# 읽기: 같은 저장소 broker-reports(reports · claims) · kr-state(flows.json).
 name: 증권사 리포트 칼럼
 
 on:
@@ -26,7 +28,7 @@ on:
         default: 'false'
 
 permissions:
-  contents: read
+  contents: write   # gh-pages columns.json(홈 카드) — 발행한 날만
 
 concurrency:
   group: broker-column
@@ -48,7 +50,7 @@ jobs:
 
       - name: Install
         if: inputs.mode != 'pick'
-        run: pip install requests yfinance pandas
+        run: pip install requests yfinance pandas -r experiments/daily-report/requirements.txt
 
       - name: State (alphascope-state columns-state · broker-reports · kr-state)
         env:
@@ -60,7 +62,10 @@ jobs:
           export GIT_SSH_COMMAND="ssh -i ~/.ssh/state_key -o IdentitiesOnly=yes"
           REPO=git@github.com:red6keep-droid/alphascope-state.git
           git clone -q --depth 1 --filter=blob:none --no-checkout -b columns-state "$REPO" "$STATE"
-          (cd "$STATE" && git sparse-checkout set --no-cone /broker-column/ && git checkout -q columns-state)
+          (cd "$STATE" && git sparse-checkout set --no-cone /broker-column/ /records/future/ && git checkout -q columns-state)
+          git -C "$STATE" config user.name "github-actions[bot]" && git -C "$STATE" config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git -C "$STATE" config core.sshCommand "ssh -i ~/.ssh/state_key -o IdentitiesOnly=yes"
+          git config user.name "github-actions[bot]" && git config user.email "41898282+github-actions[bot]@users.noreply.github.com"   # gh-pages 홈 카드
           if [ "${{ inputs.mode }}" = candidates ]; then
             git clone -q --depth 1 --filter=blob:none --no-checkout -b broker-reports "$REPO" "$SRC/br"
             (cd "$SRC/br" && git sparse-checkout set --no-cone /reports/ /claims/ && git checkout -q broker-reports)
@@ -73,21 +78,24 @@ jobs:
           PYTHONIOENCODING: utf-8
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           COLUMN_AVOID: /tmp/columns-state/broker-column/문장-고침-기록.md   # 비공개 문서의 쓰지 않는 표현 표 사본
+          COLUMN_AUTO_PJ: /tmp/columns-state/broker-column/published.json   # 자동으로 낸 편 목록(홈 카드 · 목록 · 다음 캐릭터)
+          BLOGGER_CLIENT_ID: ${{ secrets.BLOGGER_CLIENT_ID }}
+          BLOGGER_CLIENT_SECRET: ${{ secrets.BLOGGER_CLIENT_SECRET }}
+          BLOGGER_REFRESH_TOKEN: ${{ secrets.BLOGGER_REFRESH_TOKEN }}
         run: |
           D=experiments/broker-reports/column_draft.py
           case "${{ inputs.mode }}" in
             candidates) python $D candidates --state "$STATE/broker-column" --reports $SRC/br/reports/*.jsonl --claims $SRC/br/claims/*.jsonl \
                           --flows $SRC/kr/experiments/kr-stocks/data/flows.json ;;
             pick)       python $D pick --state "$STATE/broker-column" --pick "${{ inputs.pick }}" ;;
-            slot)       python $D slot --state "$STATE/broker-column" ;;
+            slot)       python $D slot --state "$STATE/broker-column"
+                        python experiments/future-diary/publish_auto.py --state "$STATE/broker-column" ;;
           esac
 
       - name: Save (alphascope-state columns-state)
         run: |
           cd "$STATE"
-          git config user.name "github-actions[bot]" && git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git config core.sshCommand "ssh -i ~/.ssh/state_key -o IdentitiesOnly=yes"
-          git add --sparse -A broker-column
+          git add --sparse -A broker-column records
           if git diff --cached --quiet; then echo "바뀐 것 없음"; else
             git commit -q -m "broker column ${{ inputs.mode }} $(date -u +%FT%H:%MZ) [skip ci]"
             for i in 1 2 3; do
