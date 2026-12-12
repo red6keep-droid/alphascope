@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="ko"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Newfact 칼럼 — 페이지 넘김 시연 — 같은 4편을 3번 되풀이한 12줄 — 목업</title><link href='https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;700;900&family=Inter:wght@400;500;600;700;800&display=swap' rel='stylesheet'/><style>/*
+<!DOCTYPE html><html lang="ko"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Newfact 칼럼 — 페이지 넘김 시연 — 같은 4편을 3번 되풀이한 12줄 — 목업</title><link as='style' href='https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;700;900&display=swap' onload='this.onload=null;this.rel=&quot;stylesheet&quot;' rel='preload'/><link href='https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;700;900&display=swap' rel='stylesheet'/><style>/*
 <Variable name="keycolor" description="Main Color" type="color" default="#FF3333" value="#FF3333"/>
 <Group description="Page Text">
   <Variable name="body.text.color" description="Text color" type="color" default="#0F172A" value="#0F172A"/>
@@ -22,6 +22,10 @@
 @font-face { font-family: 'AS Num'; font-style: normal; font-weight: 100 900; font-display: swap;
   src: url(https://fonts.gstatic.com/s/inter/v20/UcC73FwrK3iLTeHuS_nVMrMxCp50SjIa1ZL7W0Q5nw.woff2) format('woff2');
   unicode-range: U+0030-0039, U+0025, U+002B-002E, U+003A, U+0024, U+2212; }
+/* 'Inter'(숫자 칸의 영문 글자)도 같은 파일 — 구글 글꼴 주소로 따로 부르면 판(v20 · v21)이 달라 같은 글꼴을 두 번 받는다 */
+@font-face { font-family: 'Inter'; font-style: normal; font-weight: 100 900; font-display: swap;
+  src: url(https://fonts.gstatic.com/s/inter/v20/UcC73FwrK3iLTeHuS_nVMrMxCp50SjIa1ZL7W0Q5nw.woff2) format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
 .post-body [style*="font-family:-apple-system"] { font-family: var(--report-font) !important; }
 .post-body svg text { font-family: var(--report-font); }
 :root {
@@ -68,7 +72,7 @@
 
 *, *::before, *::after { box-sizing: border-box; }
 
-html { -webkit-text-size-adjust: 100%; }
+html { -webkit-text-size-adjust: 100%; touch-action: pan-x pan-y; }   /* 화면 전체 확대 · 축소 없음 — 두 손가락 · 두 번 누르기 확대를 막고 밀기만 (전체 화면 차트의 확대는 차트 JS 가 따로 받는다) */
 
 body {
   margin: 0;
@@ -207,6 +211,7 @@ body.menu-open { overflow: hidden; }
     transform: translateX(100%); transition: transform .22s ease; overflow-y: auto;
   }
   body.has-bar .menu-items.is-open { transform: none; }
+  html body.has-bar .menu-items:not(.is-open) { box-shadow: none; }   /* 닫힌 서랍 = 그림자 없음 */
   body.has-bar .menu-items .nav-item { padding: 14px 24px; font-size: 18px; line-height: 28px; border-bottom: 1px solid var(--border); }
   body.has-bar .menu-items .nav-item[aria-current="page"]::after { display: none; }
   body.has-bar .nav-close { display: flex; }
@@ -325,6 +330,14 @@ body.menu-open { overflow: hidden; }
    그림 = 그 홈 시장의 칼럼 결론 캐릭터 80 × 80, 카드(.ib) 세로 가운데 · 오른쪽 끝(글 칸 안이 아니라 카드 기준 — 카드 높이는 다른 배너 카드와 같음). 여러 편이면 넘길 때 그림도 바뀜 */
 #column-col { grid-column: 1 / -1; overflow: hidden; }   /* 옆 슬라이드가 페이지를 옆으로 넓히지 않게 카드에서 자른다 — 캐릭터 그림은 카드 안쪽이라 잘리지 않는다. 슬라이드 창(.ib-view)에 overflow-x: clip 을 주면 Safari 가 위아래까지 잘라 머리가 잘린다 */
 #column-col[hidden] { display: none; }
+/* 홈 Newfact 주요 기사(한국) = 같은 배너 카드 — 라벨 `Newfact` 네이비 #1E3A8A(맨 위 일정 띠와 같은 색) · 전폭 · 자료가 없으면 숨김.
+   한 장 = 제목(20 · 28 두 줄까지 …, 쉼표 앞 굵게) + 오른쪽 자료 사진 정사각형 68(가운데 잘라 채움, 모서리 8) · 사진 ↔ 제목 22 · 글 칸 높이 = 68(제목 세로 가운데) */
+#nfpost-col { grid-column: 1 / -1; }
+#nfpost-col[hidden] { display: none; }
+#nfpost-col .ib-slide { height: 68px; padding-right: 90px; display: flex; align-items: center; }
+#nfpost-col .ib-note { display: block; height: auto; padding-right: 0; }
+#nfpost-col .ib-q { word-break: keep-all !important; overflow-wrap: anywhere; }   /* 낱말 단위 줄바꿈 — 다른 규칙이 normal 로 덮어 낱말 가운데서 줄이 바뀌던 것 */
+#nfpost-col .nfp-pic { position: absolute; right: 0; top: 0; width: 68px; height: 68px; object-fit: cover; border-radius: 8px; background: #F1F5F9; pointer-events: none; }
 #column-col .ib-slide { padding-right: 92px; }
 #column-col .ib-view { overflow: visible; -webkit-clip-path: inset(-60px 0 -20px 0); clip-path: inset(-60px 0 -20px 0); }   /* 그림이 글 칸보다 커서 위로 나온다 — 그리기는 옆으로만 자른다(자리는 위 #column-col 이 자른다) */
 .ib-pic { position: absolute; right: 0; top: 10px; width: 80px; height: 80px; transform: translateY(-50%); object-fit: contain; pointer-events: none; }   /* 글 칸(.ib-slide) 안 — 넘길 때 글과 같이 움직인다. top 10 = 카드 세로 가운데 */
@@ -391,6 +404,9 @@ body[data-home-mkt] .nt-grid { grid-template-columns: minmax(0, 1fr); }
 .cm-wide img { display: block; width: 100%; height: auto; aspect-ratio: 900 / 374; border-radius: 0; }   /* 배너 900×374 */
 .cm-pill { position: absolute; left: 8.0%; bottom: calc(74.9% + 5px); padding: 2px 8px; border-radius: 0; background: rgba(6,18,26,.72);
   color: #fff; font-size: 11px; line-height: 16px; font-weight: 600; }
+.post-body figure.cm-fig { position: relative; }   /* 시황 글 배너 = 홈과 같은 라벨 칸(12-12 사용자: 평일 · 주간 글 전부) */
+.post-body figure.cm-fig .cm-pill { transition: opacity .45s; }
+.post-body figure.cm-fig.wf-up .cm-pill { opacity: 0; }   /* 전장 일지가 펼쳐져 배너가 위로 사라질 때 같이 */
 /* 실적 발표 배너를 한 줄로(같은 일정 배너, 모양만): 로고 24 · 종목 이름 · 실적 발표 · D-n, 날짜 · 시각 줄은 숨김. 높이 47 */
 #event-banner.cm-strip .eb-slide { gap: 8px; padding: 11.5px 72px 11.5px 7px; }   /* 높이 47 */
 #event-banner.cm-strip .stock-avatar { width: 24px; height: 24px; font-size: 10px; }
@@ -598,8 +614,10 @@ img[src$="/CEG.svg"], img[src$="/CRCL.svg"], img[src$="/CRWV.svg"], img[src$="/C
 .news-sum { display: block; margin-top: 4px; font-size: 16px; line-height: 26px; font-weight: 400; color: #333; word-break: keep-all; }   /* 기사 소개 — 제목 아래, 선정 이유 위 */
 .news-sub .num { margin-left: 6px; }
 .news-labels > .news-sub:first-child { margin-left: 0; }   /* 라벨 없는 줄(Newfact 글)은 메타가 맨 앞 — 왼쪽 띄움 없음 */
-/* 한국 홈 `오늘의 Newfact` — 제목 위 23 · 제목 한 줄 … · 보조 글 두 줄까지 … */
-body[data-home-mkt] .news-section { margin-top: 23px; }   /* 미국 홈도 같은 `오늘의 Newfact` 제목 · 위 23 */
+/* 한국 홈 `Newfact 브리핑` — 제목 위 23 · 제목 한 줄 … · 보조 글 두 줄까지 … */
+body[data-home-mkt] .news-section { margin-top: 23px; }   /* 미국 홈도 같은 `Newfact 브리핑` 제목 · 위 23 */
+.news-all { display: inline-flex; align-items: center; gap: 2px; margin-left: auto; align-self: center; font-size: 14px; line-height: 20px; font-weight: 700; color: #111; text-decoration: none; white-space: nowrap; }   /* 한국 홈 `전체 보기 ›` = 날짜별 페이지 팝업 `Newfact 기사 보기 ›` 와 같은 꼴 */
+.news-all[hidden] { display: none; }
 body[data-home-mkt] .main-content > .news-section { margin-top: -4px; }   /* 블로그 = .main-content 가 세로 간격 27 을 두고 쌓음 → 23 − 27. 목업(간격 없는 칸)과 같은 자리 */
 body[data-home-mkt="kr"] #news-list .news-item a:not(.nf-post), body[data-home-mkt="kr"] #news-list .nf-post > span:last-child { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 body[data-home-mkt="kr"] #news-list .news-sum { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
@@ -750,13 +768,13 @@ body.no-dashboard .footer-row, body.item-view .footer-row { display: none; }   /
   border-bottom: 1px solid #E5E7EB;
 }
 #us-report-col > .report-title, #kr-report-col > .report-title { border-bottom: 0; padding-bottom: 0; }   /* 미국 · 한국 증시 카드 = 제목 아래 구분선 없이 바로 그래프, 구분선 자리(아래 13)만큼 그래프를 올림 */
-/* Newfact 기사 배지 — 한국 `오늘의 Newfact` 목록에서 상세 글이 있는 줄의 제목 앞. 흰 둥근 네모 22 · 회색 테두리 · 로고 마크(빨강 · 검정 사선) 14x13.
+/* Newfact 기사 배지 — 한국 `Newfact 브리핑` 목록에서 상세 글이 있는 줄의 제목 앞. 흰 둥근 네모 22 · 회색 테두리 · 로고 마크(빨강 · 검정 사선) 14x13.
    제목 첫 줄 가운데: 위 = (행간 − 22) ÷ 2 (정수 px) */
 .nf-badge { flex: none; display: inline-flex; align-items: center; justify-content: center; box-sizing: border-box; width: 22px; height: 22px; border-radius: 6px; background: #fff; border: 1px solid #CBD5E1; margin: 4px 6px 0 0; }
 .nf-badge svg { display: block; width: 14px; height: 13px; }
 /* 배지 줄 = 배지 칸 + 글 칸 — 두 번째 줄도 배지 오른쪽에서 시작 */
 .news-item a.nf-post { display: flex; align-items: flex-start; }
-/* 한국 홈 `오늘의 Newfact` 제목 행간 — PC 29 · 폰 30(폰 구획). 배지 위 = (행간 − 22) ÷ 2 → 폰 4 · PC 4 */
+/* 한국 홈 `Newfact 브리핑` 제목 행간 — PC 29 · 폰 30(폰 구획). 배지 위 = (행간 − 22) ÷ 2 → 폰 4 · PC 4 */
 body[data-home-mkt="kr"] #news-list .news-item a { line-height: 29px; }
 .home-cards .rank-card { margin: 0 16px; }
 .home-cards .rank-card .tabs { padding-left: 0; padding-right: 0; }
@@ -901,6 +919,7 @@ a.theme-row:hover .theme-name { text-decoration: underline; }
     overflow-y: auto;
   }
   .menu-items.is-open { transform: none; }
+  html body .menu-items:not(.is-open) { box-shadow: none; }   /* 닫힌 서랍 = 화면 밖 — 그림자가 화면 오른쪽 끝을 덮지 않게 */
   .nav-item { padding: 14px 24px; font-size: 18px; line-height: 28px; border-bottom: 1px solid var(--border); }
   .nav-item[aria-current="page"]::after { display: none; }
   .nav-close { display: flex; }
@@ -1033,7 +1052,8 @@ a[data-stock]:active, a[data-stock].is-pressed { background-color: #EDE9FE !impo
    ========================================================================== */
 
 .reports { display: flex; flex-direction: column; gap: 16px; }
-body.label-view .reports .section-title { margin-left: 10px; }   /* 글 목록 머리 제목 왼쪽 +10 */
+body.label-view .reports .section-title { margin-left: 10px; }   /* 글 목록 머리 제목 왼쪽 +10 (테마 JS 가 머리 줄 .pr-sticky 로 바꾸기 전 · 스크립트가 꺼진 화면) */
+body.label-view .reports > .pr-sticky { margin: 0; }   /* 라벨 목록 머리 줄 — 아래 카드와 사이는 .reports gap */
 
 .post-grid {
   display: grid;
@@ -1046,7 +1066,7 @@ body.label-view .reports .section-title { margin-left: 10px; }   /* 글 목록 �
   flex-direction: column;
   background: var(--surface);
   border: 1px solid var(--border);
-  border-radius: 16px;
+  border-radius: 12px;   /* 목록 페이지 통일(B안 — 줄마다 상자): 칼럼 · 증시 전망 목록 카드와 같은 12 */
   overflow: hidden;
   transition: box-shadow .18s ease, transform .18s ease;
 }
@@ -1056,7 +1076,7 @@ body.label-view .reports .section-title { margin-left: 10px; }   /* 글 목록 �
 }
 
 
-.post-card-body { display: flex; flex-direction: column; gap: 8px; padding: 18px 20px 20px; }
+.post-card-body { display: flex; flex-direction: column; gap: 8px; padding: 18px 20px; }
 .post-card-meta {
   display: flex; align-items: center; gap: 8px;
   font-family: var(--num);
@@ -1066,13 +1086,13 @@ body.label-view .reports .section-title { margin-left: 10px; }   /* 글 목록 �
 .post-card-title {
   margin: 0;
   font-weight: 700;
-  font-size: 17px;   /* 목록 카드 제목 17 */
-  line-height: 1.45;
+  font-size: 18px;   /* 목록 카드 제목 18 (칼럼 목록 페이지와 같음) */
+  line-height: 26px;
   letter-spacing: -.3px;
   color: var(--ink);
 }
 .post-card-title a:hover, .post-card-title a:active, .post-card-title a:focus-visible { color: #6D28D9; }   /* 목록 카드 제목 누를 때 = 보라(VIOLET) */
-.post-card-snippet, .post-card-snippet p { margin: 0; font-size: 16px; line-height: 1.7; color: var(--gray-500); }
+.post-card-snippet, .post-card-snippet p { margin: 0; font-size: 16px; line-height: 27px; color: var(--gray-500); }
 /* 목록 카드 요약: 테마 JS가 홈 카드와 같은 2줄 요약(.report-columns)으로 바꾼다. 바꾸기 전 · 실패 시 블로거 기본 요약은 2줄에서 자른다 */
 .post-card-snippet:not(.report-columns) { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
 
@@ -1243,8 +1263,7 @@ body.item-view .post-body [data-report-stamp].has-share .title-share svg { width
 body.item-view .post-title-meta .post-title-basis { font-size: 13px; line-height: 19px; font-weight: 400; letter-spacing: 0; color: #6B7280; white-space: nowrap; }   /* 시황 해설 기준 날짜 = 제목 줄 오른쪽 · 공유 버튼 앞, 13/19 = 기준 상자 글씨 */
 body.detail-nav .navbar { display: none; }
 body.detail-nav .pr-sticky .nav-toggle { display: flex; align-items: center; justify-content: center; width: 36px; height: 36px; flex: none; padding: 0; background: #fff; border: 1px solid var(--border-strong); border-radius: 8px; color: var(--gray-600); }   /* 글 보기: 로고 줄은 스크롤되어 사라지고 제목 줄(.pr-sticky)만 맨 위에 고정 */
-.pr-sticky { position: sticky; top: 0; z-index: 40; display: flex; align-items: center; gap: 12px; margin: 0 0 14px; padding: 4px 0 12px; background: var(--surface, #fff); border-bottom: 1px solid #E2E8F0; }
-body.pr-flat .pr-sticky { border-bottom: 0; }   /* 제목 줄 바로 아래가 그림 · 카드 = 선 없음 (본문 첫 요소 판정 JS) */
+.pr-sticky { position: sticky; top: 0; z-index: 40; display: flex; align-items: center; gap: 12px; margin: 0 0 14px; padding: 4px 0 12px; background: var(--surface, #fff); border-bottom: 1px solid transparent; }
 .pr-sticky .post-title { margin: 0; min-width: 0; }
 .nf-title { display: inline-flex; align-items: center; gap: 8px; }
 .post-title:has(.nf-title) .post-title-text, .post-title:has(.nf-title) .post-title-label { display: flex; align-items: center; line-height: 22px; }   /* 로고 · 주요 기사 · 오른쪽 11.23 기사를 한 가로선에 — 제목 줄 행간(48)이 로고 칸을 아래로 밀지 않게 */
@@ -1263,6 +1282,17 @@ body.pr-flat .pr-sticky { border-bottom: 0; }   /* 제목 줄 바로 아래가 �
 .pr-sticky .post-title > .post-title-asof { margin-left: auto; }
 .pr-sticky .post-title .pr-photo { flex: none; width: 36px; height: 36px; margin-right: 10px; border-radius: 50%; object-fit: cover; background: #F1F5F9; border: 1px solid #E2E8F0; }   /* 상세 제목 앞 공직자 얼굴 */
 @media (max-width: 680px) { .pr-sticky { background: var(--bg); padding-top: 2px; } .pr-sticky .post-title .pr-role { font-size: 14px; line-height: 20px; margin-left: 8px; } }
+/* 고정 제목 줄 아래 선 = 모든 상세 페이지 · 모든 화면 폭 같은 규칙: 맨 위에서는 없고, 내리면(html.nf-scrolled = 테마 JS) 나온다.
+   선은 border-image 로만 그린다 — 글마다 넣은 border-bottom 덮어쓰기(칼럼 · 기사 · 시황 · 댓글 배너)와 상관없이 같은 자리 · 같은 색 1px #E2E8F0.
+   흰 면과 선은 화면 양 끝까지(outset 100vmax) — 넓은 화면의 글 카드 여백 · 테두리까지 덮어 아래 글이 비치지 않게. outset 은 칸 크기 · 가로 스크롤에 들어가지 않는다.
+   탭 줄(2px #eee)도 늘 같은 방식으로 끝까지 */
+html.nf-scrolled .pr-sticky { border-image: linear-gradient(to top, #E2E8F0 1px, var(--surface, #fff) 1px) fill 0 / 0 / 0 100vmax; }
+/* 아이폰 사파리는 선 스타일이 없는 칸의 border-image 를 그리지 않는다 — 제목 줄은 아래 1px 투명 선을 늘 두고(글마다 넣은 border-bottom:0 보다 앞서게),
+   탭 줄은 위 여백 12 중 1 을 투명 선으로 바꿔 높이는 그대로 */
+.pr-sticky { border-bottom: 1px solid transparent !important; }   /* 색도 투명 고정 — border-bottom:0 은 색을 글자색으로 되돌린다. 보이는 선은 위 border-image 만 */
+html .post-body .rt-tabs-wrap { padding-top: 11px; border-top: 1px solid transparent; }   /* 아래 기본 규칙(위 여백 12)보다 앞서게 html 붙임 */
+.post-body .rt-tabs-wrap { border-image: linear-gradient(to top, #eee 2px, var(--bg) 2px) fill 0 / 0 / 0 100vmax; }
+@media (max-width: 680px) { html.nf-scrolled .pr-sticky { border-image: linear-gradient(to top, #E2E8F0 1px, var(--bg) 1px) fill 0 / 0 / 0 100vmax; } }
 .img-pop[hidden] { display: none; }
 .img-pop-head { position: relative; flex: none; display: flex; align-items: center; min-height: 56px; padding: 12px 60px 12px 16px; color: #fff; }
 .img-pop-title { font-size: 16px; line-height: 24px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -1535,7 +1565,7 @@ body.no-dashboard .main-content { padding-top: 32px; }
   .post-title { font-size: 26px; line-height: 36px; }   /* −1 */
 }
 @media (max-width: 680px) {
-  .post-grid { grid-template-columns: minmax(0, 1fr); }
+  .post-grid { grid-template-columns: minmax(0, 1fr); gap: 12px; }   /* 목록 카드 사이 12 (B안) */
   /* 글 보기(모바일): 화면 가장자리에서 본문까지 정확히 20px. 카드 테두리·안쪽 패딩은 없앤다 */
   body.item-view .main-content { padding-left: 14px; padding-right: 14px; }   /*: 콘텐츠 영역 좌우 14px — 인물 발언의 기사 목록만 +6 */
   .post-outer-container { padding: 16px 0 24px; border: 0; border-radius: 0; background: transparent; }
@@ -1677,7 +1707,7 @@ html.as-lock, html.as-lock body { overflow: hidden; }
 @media (max-width: 680px) { .home-cards .cell-price small .as-tri { font-size: 11px; } }   /* 폰 16 → 11 */
 .day-chg .as-tri { font-size: 10px; }                               /* 홈 하루 그래프 머리 줄 14 → 10 */               /* 문장 16 → 11 (눈으로 숫자 높이의 80% = 글자 × 0.714, dk.TRI_RATIO) */
 .post-card-snippet .as-tri { font-size: 11px; }   /* 목록 요약 16 → 11 */
-.post-card-title .as-tri { font-size: 12px; }   /* 목록 카드 제목 17 → 눈으로 80% = 12 */
+.post-card-title .as-tri { font-size: 12px; }   /* 목록 카드 제목 18 → 삼각형은 작게 12 */
 @media (max-width: 680px) { .post-card-title .as-tri { font-size: 10px; } }   /* 폰 제목 14 → 10 */
 .as-grid .as-tri { font-size: 11px; }                                    /* 기간별 등락 15 → 11 */
 .as-bot .as-say .as-tri, .as-bot .as-msg .as-tri { font-size: 11px; }   /* 질문하기 문장 15 → 11 */
@@ -1897,7 +1927,7 @@ html.no-disclaimer .footer-disclaimer { display: none; }   /* 사이트 안내 �
 /* 줄바꿈 = 한글은 글자 단위, 숫자 · 영문은 통째로 — normal = 한글 음절 사이에서 끊고 숫자 · 영문 낱말 안에서는 안 끊는다.
    줄보다 긴 영문 · URL 만 break-word 로 넘긴다. 위의 keep-all · 글 안 인라인 keep-all 을 모두 덮는다 (break-all 은 숫자 · 영문까지 쪼개 쓰지 않는다) */
 body, body * { word-break: normal !important; overflow-wrap: break-word !important; }
-</style></head><body class="item-view no-dashboard"><main class="main-content"><div class="post-shell"><article class="post-outer-container"><div class="post"><h3 class="post-title">Newfact 칼럼 — 페이지 넘김 시연 — 같은 4편을 3번 되풀이한 12줄</h3><div class="post-body entry-content"><template data-nf-logo><svg class='logo-full' viewBox='0 0 510 116' role='img' aria-label='Newfact'><title>Newfact</title><path d='M126 53.9424L66.4091 115.131H14.0898L76.0954 53.9424H126Z' fill='#DD0000'/> <path d='M66.228 0H115.534L51.9111 59.1757H0L66.228 0Z' fill='black'/><g transform='translate(5 0)'> <path d='M151.012 21.7601C151.012 21.7601 162.153 18.3535 169.298 28.067C179.821 42.3732 185.785 50.1492 196.016 64.6673C195.638 50.375 195.532 36.0771 195.696 21.7809L210.016 21.7601L210.004 66.0935C210.005 73.5849 210.219 82.0147 209.962 89.3999L209.588 89.5911H196.944C193.488 84.5453 189.292 79.1862 185.631 74.2212L165.039 46.1654C165.583 60.7354 165.458 75.0219 165.454 89.5862L151 89.5886L151.012 21.7601Z' fill='black'/> <path d='M325.899 38.8512C330.505 38.8141 335.111 38.8287 339.717 38.8947L336.017 51.7443C334.631 55.3061 333.009 61.8938 331.878 65.8313L324.93 89.585L310.76 89.5919C307.925 78.7753 304.517 67.748 301.715 56.9495C300.589 60.7604 299.626 64.9358 298.508 68.8249C296.573 75.5581 294.439 82.7785 292.852 89.5838L278.533 89.5874C277.299 84.8051 275.757 80.2845 274.385 75.5832L265.851 46.1993C265.515 45.0509 263.646 39.6768 263.849 38.8746C268.446 38.7886 273.271 38.8499 277.885 38.8421C278.71 41.8614 279.457 45.161 280.226 48.2279C282.224 56.1955 284.565 64.571 286.26 72.5841C287.648 68.3643 288.932 62.8758 290.084 58.5135C291.826 51.943 293.645 45.3933 295.541 38.8655C299.766 38.8145 303.992 38.8261 308.217 38.8999C309.401 42.0923 310.945 48.8042 311.88 52.3412L317.391 72.5468C318.057 68.7152 319.58 64.0169 320.51 60.1576C322.229 53.0213 323.955 45.9312 325.899 38.8512Z' fill='black'/> <path d='M237.517 37.8668C239.514 37.6377 242.66 37.6586 244.671 37.9914C260.146 40.5512 264.991 53.4441 262.995 67.6847H229.404C230.25 73.5623 232.972 77.9553 239.157 79.1933C246.62 80.6873 253.081 78.7702 259.24 74.7477L259.506 74.6716C259.809 75.1737 259.87 84.5345 259.897 85.9773C250.145 92.2875 233.831 92.6222 224.527 85.2478C213.475 76.4874 212.55 57.4641 220.949 46.6195C224.973 41.4236 231.098 38.5854 237.517 37.8668Z' fill='black'/> <path d='M237.584 48.1142C245.133 47.6973 248.312 51.213 248.883 58.5671L240.197 58.5713L228.49 58.5569C229.626 53.0715 231.609 49.235 237.584 48.1142Z' fill='white'/> <path d='M396.832 37.8711C397.91 37.8042 398.989 37.7651 400.067 37.7534C406.17 37.7218 412.649 39.1666 417.157 43.5345C423.335 49.5228 422.014 59.5886 422.012 67.4958L422.01 89.5916L410.078 89.5932L409.204 84.2531C402.223 91.9497 390.483 93.0655 382.379 86.4962L382.268 86.3877C377.167 81.31 376.206 72.4019 380.448 66.5342C386.526 58.1284 399.08 58.3305 408.376 58.3518C408.053 50.967 404.226 48.4647 397.089 48.6854C391.905 48.8457 387.73 50.6349 383.087 52.7283C382.673 49.2186 382.234 45.712 381.771 42.2086C386.47 39.8212 391.583 38.3491 396.832 37.8711Z' fill='black'/> <path d='M403.107 66.9374C404.67 66.834 406.719 66.8843 408.321 66.8807C408.34 69.7738 408.329 72.6669 408.287 75.5599C405.655 79.7325 402.006 80.7368 397.38 80.681C392.002 79.8278 389.706 74.7627 393.055 70.2042C395.009 67.5422 399.939 67.1112 403.107 66.9374Z' fill='white'/> <path d='M367.283 15.1324C370.017 14.77 374.294 15.2164 376.98 15.6917C375.527 19.044 373.047 23.2588 371.332 26.9459C371.025 26.9306 370.717 26.919 370.41 26.9105C363.182 26.726 363.822 33.7 363.832 38.8712C367.833 38.8212 371.89 38.8493 375.894 38.8438L375.898 49.4388L363.826 49.4349V89.0428L363.757 89.3808C363.037 89.7764 351.474 89.5902 349.787 89.5857L349.793 49.4408L342.762 49.4347L342.797 38.8552L349.785 38.8297C349.779 32.5107 349.638 26.4977 353.926 21.354C357.411 17.1746 362.086 15.6555 367.283 15.1324Z' fill='black'/> <path d='M490.654 25.7241L490.795 25.7546C491.058 26.1875 490.957 37.5293 490.957 38.8594L504.417 38.843L504.419 49.44C499.969 49.39 495.413 49.4353 490.957 49.4365C490.957 54.1743 490.464 71.9873 491.43 75.039C491.918 76.5874 492.873 78.0077 494.359 78.7441C497.436 80.2703 501.907 79.1589 505.001 78.1502C505.003 81.7624 504.916 85.4482 504.868 89.0657C503.308 89.6483 501.083 90.0886 499.447 90.3585C490.981 91.8373 479.801 89.7353 477.69 79.9603C476.727 75.5066 477.002 70.5556 477.006 66.005L476.994 49.4276L470.236 49.4181L470.317 44.307C477.006 37.846 483.726 31.5397 490.654 25.7241Z' fill='black'/> <path d='M450.737 37.8689C456.121 37.1016 462.635 38.6231 467.558 40.7086C465.56 44.0096 463.669 47.3737 461.886 50.7956C457.966 49.0053 453.814 48.4019 449.634 49.7743C438.622 53.3894 438.135 73.6553 448.425 78.2609C453.12 80.3626 459.107 79.2887 463.753 77.5557C464.644 80.0641 465.517 82.5788 466.371 85.0997L467.21 87.5039C458.407 92.5764 443.718 91.7186 435.772 85.1902C424.973 76.3171 424.297 57.7503 432.736 47.0996C437.237 41.4186 443.659 38.5391 450.737 37.8689Z' fill='black'/></g></svg></template><span data-head-label="칼럼" data-head-logo="칼럼" hidden></span><div data-design="2" style="font-family:'AS Num',-apple-system,'Apple SD Gothic Neo','Malgun Gothic',sans-serif;font-size:19px;line-height:35px;color:#333;"><div data-col-list="1" style="margin:12px 0 0;background:#fff;border:1px solid #E2E8F0;border-radius:12px;overflow:hidden;padding:0 10px;"><a data-col-row="1" href="mock_future_tesla_spacex_market.html" style="display:flex;align-items:center;padding:18px 6px;border-top:0;text-decoration:none;color:inherit;"><span style="flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:8px;"><span style="font-family:Inter,sans-serif;font-size:14px;line-height:20px;color:#94A3B8;">2026.12.06</span><span style="font-size:18px;line-height:26px;font-weight:700;letter-spacing:-.3px;color:#111;word-break:keep-all;">테슬라 · 스페이스X 합병, 주식시장에서는 무엇이 달라질까?</span><span style="display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;font-size:16px;line-height:27px;color:#6B7280;">테슬라와 스페이스X가 합병을 검토하고 있다. 합의는 아직 없다. 12월 4일 종가로 테슬라의 시가총액은 1조 6,200억 달러, 스페이스X는 1조 7,900억 달러다. 합치면 3조 4,100억 달러다.</span></span></a><a data-col-row="1" href="mock_future_tesla_spacex.html" style="display:flex;align-items:center;padding:18px 6px;border-top:1px solid #E2E8F0;text-decoration:none;color:inherit;"><span style="flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:8px;"><span style="font-family:Inter,sans-serif;font-size:14px;line-height:20px;color:#94A3B8;">2026.12.06</span><span style="font-size:18px;line-height:26px;font-weight:700;letter-spacing:-.3px;color:#111;word-break:keep-all;">테슬라 · 스페이스X 합병, 테슬라 주주에게 득이 될까?</span><span style="display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;font-size:16px;line-height:27px;color:#6B7280;">10월 20일 일론 머스크가 테슬라와 스페이스X의 합병을 양쪽 이사회가 검토하고 있다고 밝혔다. 테슬라는 전기차 회사이고, 스페이스X는 로켓과 위성 인터넷 스타링크, 인공지능(AI) 사업을 하는 회사다. 지금까지 보도된 유력한 방식은 스페이스X가 테슬라를 합치고, 테슬라 주주는 가진 주식을 스페이스X 주식으로 바꿔 받는 것이다. 그날 뒤로 12월 4일까지 테슬라는 9.9% 상승했고 스페이스X는 10.7% 하락했다.</span></span></a><a data-col-row="1" href="mock_future_quantum.html" style="display:flex;align-items:center;padding:18px 6px;border-top:1px solid #E2E8F0;text-decoration:none;color:inherit;"><span style="flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:8px;"><span style="font-family:Inter,sans-serif;font-size:14px;line-height:20px;color:#94A3B8;">2026.12.05</span><span style="font-size:18px;line-height:26px;font-weight:700;letter-spacing:-.3px;color:#111;word-break:keep-all;">양자 컴퓨터 공포, 비트코인 급락은 계속될까?</span><span style="display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;font-size:16px;line-height:27px;color:#6B7280;">12월 2일 미국 국가안보국이 국가안보 시스템의 암호를 서둘러 새 암호로 바꾸라고 권고했다. 양자 컴퓨터는 지금의 암호를 풀 수 있다고 알려진 새 방식의 컴퓨터이고, 새 암호는 양자 컴퓨터로도 풀기 어렵게 만든 암호다. 권고 뒤 3일 동안 비트코인은 25.4% 하락했다. 같은 기간 미국 보안 주식은 1년 최고가를 새로 썼고, 한국에서는 양자 보안 종목이 잇달아 상한가로 마감했다.</span></span></a><a data-col-row="1" href="mock_future_santa.html" style="display:flex;align-items:center;padding:18px 6px;border-top:1px solid #E2E8F0;text-decoration:none;color:inherit;"><span style="flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:8px;"><span style="font-family:Inter,sans-serif;font-size:14px;line-height:20px;color:#94A3B8;">2026.12.05</span><span style="font-size:18px;line-height:26px;font-weight:700;letter-spacing:-.3px;color:#111;word-break:keep-all;">올 연말 산타 랠리, 정말 올까?</span><span style="display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;font-size:16px;line-height:27px;color:#6B7280;">12월이면 증권가에 산타 랠리라는 말이 돈다. 12월 마지막 5거래일과 1월 첫 2거래일, 이 7거래일 동안 주가가 상승하는 일을 말한다. 올해는 미국과 한국의 사정이 정반대다.</span></span></a><a data-col-row="1" href="mock_future_tesla_spacex_market.html" style="display:flex;align-items:center;padding:18px 6px;border-top:1px solid #E2E8F0;text-decoration:none;color:inherit;"><span style="flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:8px;"><span style="font-family:Inter,sans-serif;font-size:14px;line-height:20px;color:#94A3B8;">2026.12.06</span><span style="font-size:18px;line-height:26px;font-weight:700;letter-spacing:-.3px;color:#111;word-break:keep-all;">테슬라 · 스페이스X 합병, 주식시장에서는 무엇이 달라질까?</span><span style="display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;font-size:16px;line-height:27px;color:#6B7280;">테슬라와 스페이스X가 합병을 검토하고 있다. 합의는 아직 없다. 12월 4일 종가로 테슬라의 시가총액은 1조 6,200억 달러, 스페이스X는 1조 7,900억 달러다. 합치면 3조 4,100억 달러다.</span></span></a><a data-col-row="1" href="mock_future_tesla_spacex.html" style="display:flex;align-items:center;padding:18px 6px;border-top:1px solid #E2E8F0;text-decoration:none;color:inherit;"><span style="flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:8px;"><span style="font-family:Inter,sans-serif;font-size:14px;line-height:20px;color:#94A3B8;">2026.12.06</span><span style="font-size:18px;line-height:26px;font-weight:700;letter-spacing:-.3px;color:#111;word-break:keep-all;">테슬라 · 스페이스X 합병, 테슬라 주주에게 득이 될까?</span><span style="display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;font-size:16px;line-height:27px;color:#6B7280;">10월 20일 일론 머스크가 테슬라와 스페이스X의 합병을 양쪽 이사회가 검토하고 있다고 밝혔다. 테슬라는 전기차 회사이고, 스페이스X는 로켓과 위성 인터넷 스타링크, 인공지능(AI) 사업을 하는 회사다. 지금까지 보도된 유력한 방식은 스페이스X가 테슬라를 합치고, 테슬라 주주는 가진 주식을 스페이스X 주식으로 바꿔 받는 것이다. 그날 뒤로 12월 4일까지 테슬라는 9.9% 상승했고 스페이스X는 10.7% 하락했다.</span></span></a><a data-col-row="1" href="mock_future_quantum.html" style="display:flex;align-items:center;padding:18px 6px;border-top:1px solid #E2E8F0;text-decoration:none;color:inherit;"><span style="flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:8px;"><span style="font-family:Inter,sans-serif;font-size:14px;line-height:20px;color:#94A3B8;">2026.12.05</span><span style="font-size:18px;line-height:26px;font-weight:700;letter-spacing:-.3px;color:#111;word-break:keep-all;">양자 컴퓨터 공포, 비트코인 급락은 계속될까?</span><span style="display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;font-size:16px;line-height:27px;color:#6B7280;">12월 2일 미국 국가안보국이 국가안보 시스템의 암호를 서둘러 새 암호로 바꾸라고 권고했다. 양자 컴퓨터는 지금의 암호를 풀 수 있다고 알려진 새 방식의 컴퓨터이고, 새 암호는 양자 컴퓨터로도 풀기 어렵게 만든 암호다. 권고 뒤 3일 동안 비트코인은 25.4% 하락했다. 같은 기간 미국 보안 주식은 1년 최고가를 새로 썼고, 한국에서는 양자 보안 종목이 잇달아 상한가로 마감했다.</span></span></a><a data-col-row="1" href="mock_future_santa.html" style="display:flex;align-items:center;padding:18px 6px;border-top:1px solid #E2E8F0;text-decoration:none;color:inherit;"><span style="flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:8px;"><span style="font-family:Inter,sans-serif;font-size:14px;line-height:20px;color:#94A3B8;">2026.12.05</span><span style="font-size:18px;line-height:26px;font-weight:700;letter-spacing:-.3px;color:#111;word-break:keep-all;">올 연말 산타 랠리, 정말 올까?</span><span style="display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;font-size:16px;line-height:27px;color:#6B7280;">12월이면 증권가에 산타 랠리라는 말이 돈다. 12월 마지막 5거래일과 1월 첫 2거래일, 이 7거래일 동안 주가가 상승하는 일을 말한다. 올해는 미국과 한국의 사정이 정반대다.</span></span></a><a data-col-row="1" href="mock_future_tesla_spacex_market.html" style="display:flex;align-items:center;padding:18px 6px;border-top:1px solid #E2E8F0;text-decoration:none;color:inherit;"><span style="flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:8px;"><span style="font-family:Inter,sans-serif;font-size:14px;line-height:20px;color:#94A3B8;">2026.12.06</span><span style="font-size:18px;line-height:26px;font-weight:700;letter-spacing:-.3px;color:#111;word-break:keep-all;">테슬라 · 스페이스X 합병, 주식시장에서는 무엇이 달라질까?</span><span style="display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;font-size:16px;line-height:27px;color:#6B7280;">테슬라와 스페이스X가 합병을 검토하고 있다. 합의는 아직 없다. 12월 4일 종가로 테슬라의 시가총액은 1조 6,200억 달러, 스페이스X는 1조 7,900억 달러다. 합치면 3조 4,100억 달러다.</span></span></a><a data-col-row="1" href="mock_future_tesla_spacex.html" style="display:flex;align-items:center;padding:18px 6px;border-top:1px solid #E2E8F0;text-decoration:none;color:inherit;"><span style="flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:8px;"><span style="font-family:Inter,sans-serif;font-size:14px;line-height:20px;color:#94A3B8;">2026.12.06</span><span style="font-size:18px;line-height:26px;font-weight:700;letter-spacing:-.3px;color:#111;word-break:keep-all;">테슬라 · 스페이스X 합병, 테슬라 주주에게 득이 될까?</span><span style="display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;font-size:16px;line-height:27px;color:#6B7280;">10월 20일 일론 머스크가 테슬라와 스페이스X의 합병을 양쪽 이사회가 검토하고 있다고 밝혔다. 테슬라는 전기차 회사이고, 스페이스X는 로켓과 위성 인터넷 스타링크, 인공지능(AI) 사업을 하는 회사다. 지금까지 보도된 유력한 방식은 스페이스X가 테슬라를 합치고, 테슬라 주주는 가진 주식을 스페이스X 주식으로 바꿔 받는 것이다. 그날 뒤로 12월 4일까지 테슬라는 9.9% 상승했고 스페이스X는 10.7% 하락했다.</span></span></a><a data-col-row="1" href="mock_future_quantum.html" style="display:flex;align-items:center;padding:18px 6px;border-top:1px solid #E2E8F0;text-decoration:none;color:inherit;"><span style="flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:8px;"><span style="font-family:Inter,sans-serif;font-size:14px;line-height:20px;color:#94A3B8;">2026.12.05</span><span style="font-size:18px;line-height:26px;font-weight:700;letter-spacing:-.3px;color:#111;word-break:keep-all;">양자 컴퓨터 공포, 비트코인 급락은 계속될까?</span><span style="display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;font-size:16px;line-height:27px;color:#6B7280;">12월 2일 미국 국가안보국이 국가안보 시스템의 암호를 서둘러 새 암호로 바꾸라고 권고했다. 양자 컴퓨터는 지금의 암호를 풀 수 있다고 알려진 새 방식의 컴퓨터이고, 새 암호는 양자 컴퓨터로도 풀기 어렵게 만든 암호다. 권고 뒤 3일 동안 비트코인은 25.4% 하락했다. 같은 기간 미국 보안 주식은 1년 최고가를 새로 썼고, 한국에서는 양자 보안 종목이 잇달아 상한가로 마감했다.</span></span></a><a data-col-row="1" href="mock_future_santa.html" style="display:flex;align-items:center;padding:18px 6px;border-top:1px solid #E2E8F0;text-decoration:none;color:inherit;"><span style="flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:8px;"><span style="font-family:Inter,sans-serif;font-size:14px;line-height:20px;color:#94A3B8;">2026.12.05</span><span style="font-size:18px;line-height:26px;font-weight:700;letter-spacing:-.3px;color:#111;word-break:keep-all;">올 연말 산타 랠리, 정말 올까?</span><span style="display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;font-size:16px;line-height:27px;color:#6B7280;">12월이면 증권가에 산타 랠리라는 말이 돈다. 12월 마지막 5거래일과 1월 첫 2거래일, 이 7거래일 동안 주가가 상승하는 일을 말한다. 올해는 미국과 한국의 사정이 정반대다.</span></span></a></div><div data-col-pager="1" hidden style="display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:20px 0 0;"></div></div><script>(function(){var box=document.querySelector('[data-col-list]');if(!box)return;var rows=box.querySelectorAll('[data-col-row]'),per=10,n=Math.ceil(rows.length/per);if(n<2)return;var nav=document.querySelector('[data-col-pager]');function go(p){for(var i=0;i<rows.length;i++)rows[i].style.display=(Math.floor(i/per)===p)?'flex':'none';var b=nav.querySelectorAll('button');for(var k=0;k<b.length;k++){var on=k===p;b[k].style.background=on?'#111':'#fff';b[k].style.color=on?'#fff':'#111';b[k].setAttribute('aria-current',on?'page':'false');}}for(var p=0;p<n;p++){var b=document.createElement('button');b.type='button';b.textContent=p+1;b.style.cssText='width:40px;height:40px;border:1px solid #E2E8F0;border-radius:8px;font-size:15px;font-weight:700;cursor:pointer;';(function(q){b.addEventListener('click',function(){go(q);box.scrollIntoView({block:'start'});});})(p);nav.appendChild(b);}nav.hidden=false;go(0);})();</script></div><div class="post-share-buttons post-share-buttons-bottom"><div class="byline post-share-buttons goog-inline-block"><div class="sharing"><button class="sharing-button touch-icon-button"></button><div class="share-buttons-container"><ul class="share-buttons hidden"><li><span class="sharing-platform-button"><span class="platform-sharing-text">링크 가져오기</span></span></li><li><span class="sharing-platform-button"><span class="platform-sharing-text">Facebook</span></span></li><li><span class="sharing-platform-button"><span class="platform-sharing-text">X</span></span></li><li><span class="sharing-platform-button"><span class="platform-sharing-text">Pinterest</span></span></li><li><span class="sharing-platform-button"><span class="platform-sharing-text">이메일</span></span></li><li><span class="sharing-platform-button"><span class="platform-sharing-text">다른 앱</span></span></li></ul></div></div></div></div></div></article><p class="post-nav"><a class="post-nav-list" href="#">목록</a><button aria-label="맨 위로" class="post-nav-top" type="button">TOP<svg aria-hidden="true" fill="none" height="22" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6" viewBox="0 0 22 22" width="22"><circle cx="11" cy="11" r="10"/><path d="M11 15.5V7M7.5 10.5 11 7l3.5 3.5"/></svg></button></p></div></main><script>
+</style></head><body class="item-view no-dashboard"><main class="main-content"><div class="post-shell"><article class="post-outer-container"><div class="post"><h3 class="post-title">Newfact 칼럼 — 페이지 넘김 시연 — 같은 4편을 3번 되풀이한 12줄</h3><div class="post-body entry-content"><template data-nf-logo><svg class='logo-full' viewBox='0 0 510 116' role='img' aria-label='Newfact'><title>Newfact</title><path d='M126 53.9424L66.4091 115.131H14.0898L76.0954 53.9424H126Z' fill='#DD0000'/> <path d='M66.228 0H115.534L51.9111 59.1757H0L66.228 0Z' fill='black'/><g transform='translate(5 0)'> <path d='M151.012 21.7601C151.012 21.7601 162.153 18.3535 169.298 28.067C179.821 42.3732 185.785 50.1492 196.016 64.6673C195.638 50.375 195.532 36.0771 195.696 21.7809L210.016 21.7601L210.004 66.0935C210.005 73.5849 210.219 82.0147 209.962 89.3999L209.588 89.5911H196.944C193.488 84.5453 189.292 79.1862 185.631 74.2212L165.039 46.1654C165.583 60.7354 165.458 75.0219 165.454 89.5862L151 89.5886L151.012 21.7601Z' fill='black'/> <path d='M325.899 38.8512C330.505 38.8141 335.111 38.8287 339.717 38.8947L336.017 51.7443C334.631 55.3061 333.009 61.8938 331.878 65.8313L324.93 89.585L310.76 89.5919C307.925 78.7753 304.517 67.748 301.715 56.9495C300.589 60.7604 299.626 64.9358 298.508 68.8249C296.573 75.5581 294.439 82.7785 292.852 89.5838L278.533 89.5874C277.299 84.8051 275.757 80.2845 274.385 75.5832L265.851 46.1993C265.515 45.0509 263.646 39.6768 263.849 38.8746C268.446 38.7886 273.271 38.8499 277.885 38.8421C278.71 41.8614 279.457 45.161 280.226 48.2279C282.224 56.1955 284.565 64.571 286.26 72.5841C287.648 68.3643 288.932 62.8758 290.084 58.5135C291.826 51.943 293.645 45.3933 295.541 38.8655C299.766 38.8145 303.992 38.8261 308.217 38.8999C309.401 42.0923 310.945 48.8042 311.88 52.3412L317.391 72.5468C318.057 68.7152 319.58 64.0169 320.51 60.1576C322.229 53.0213 323.955 45.9312 325.899 38.8512Z' fill='black'/> <path d='M237.517 37.8668C239.514 37.6377 242.66 37.6586 244.671 37.9914C260.146 40.5512 264.991 53.4441 262.995 67.6847H229.404C230.25 73.5623 232.972 77.9553 239.157 79.1933C246.62 80.6873 253.081 78.7702 259.24 74.7477L259.506 74.6716C259.809 75.1737 259.87 84.5345 259.897 85.9773C250.145 92.2875 233.831 92.6222 224.527 85.2478C213.475 76.4874 212.55 57.4641 220.949 46.6195C224.973 41.4236 231.098 38.5854 237.517 37.8668Z' fill='black'/> <path d='M237.584 48.1142C245.133 47.6973 248.312 51.213 248.883 58.5671L240.197 58.5713L228.49 58.5569C229.626 53.0715 231.609 49.235 237.584 48.1142Z' fill='white'/> <path d='M396.832 37.8711C397.91 37.8042 398.989 37.7651 400.067 37.7534C406.17 37.7218 412.649 39.1666 417.157 43.5345C423.335 49.5228 422.014 59.5886 422.012 67.4958L422.01 89.5916L410.078 89.5932L409.204 84.2531C402.223 91.9497 390.483 93.0655 382.379 86.4962L382.268 86.3877C377.167 81.31 376.206 72.4019 380.448 66.5342C386.526 58.1284 399.08 58.3305 408.376 58.3518C408.053 50.967 404.226 48.4647 397.089 48.6854C391.905 48.8457 387.73 50.6349 383.087 52.7283C382.673 49.2186 382.234 45.712 381.771 42.2086C386.47 39.8212 391.583 38.3491 396.832 37.8711Z' fill='black'/> <path d='M403.107 66.9374C404.67 66.834 406.719 66.8843 408.321 66.8807C408.34 69.7738 408.329 72.6669 408.287 75.5599C405.655 79.7325 402.006 80.7368 397.38 80.681C392.002 79.8278 389.706 74.7627 393.055 70.2042C395.009 67.5422 399.939 67.1112 403.107 66.9374Z' fill='white'/> <path d='M367.283 15.1324C370.017 14.77 374.294 15.2164 376.98 15.6917C375.527 19.044 373.047 23.2588 371.332 26.9459C371.025 26.9306 370.717 26.919 370.41 26.9105C363.182 26.726 363.822 33.7 363.832 38.8712C367.833 38.8212 371.89 38.8493 375.894 38.8438L375.898 49.4388L363.826 49.4349V89.0428L363.757 89.3808C363.037 89.7764 351.474 89.5902 349.787 89.5857L349.793 49.4408L342.762 49.4347L342.797 38.8552L349.785 38.8297C349.779 32.5107 349.638 26.4977 353.926 21.354C357.411 17.1746 362.086 15.6555 367.283 15.1324Z' fill='black'/> <path d='M490.654 25.7241L490.795 25.7546C491.058 26.1875 490.957 37.5293 490.957 38.8594L504.417 38.843L504.419 49.44C499.969 49.39 495.413 49.4353 490.957 49.4365C490.957 54.1743 490.464 71.9873 491.43 75.039C491.918 76.5874 492.873 78.0077 494.359 78.7441C497.436 80.2703 501.907 79.1589 505.001 78.1502C505.003 81.7624 504.916 85.4482 504.868 89.0657C503.308 89.6483 501.083 90.0886 499.447 90.3585C490.981 91.8373 479.801 89.7353 477.69 79.9603C476.727 75.5066 477.002 70.5556 477.006 66.005L476.994 49.4276L470.236 49.4181L470.317 44.307C477.006 37.846 483.726 31.5397 490.654 25.7241Z' fill='black'/> <path d='M450.737 37.8689C456.121 37.1016 462.635 38.6231 467.558 40.7086C465.56 44.0096 463.669 47.3737 461.886 50.7956C457.966 49.0053 453.814 48.4019 449.634 49.7743C438.622 53.3894 438.135 73.6553 448.425 78.2609C453.12 80.3626 459.107 79.2887 463.753 77.5557C464.644 80.0641 465.517 82.5788 466.371 85.0997L467.21 87.5039C458.407 92.5764 443.718 91.7186 435.772 85.1902C424.973 76.3171 424.297 57.7503 432.736 47.0996C437.237 41.4186 443.659 38.5391 450.737 37.8689Z' fill='black'/></g></svg></template><span data-head-label="칼럼" data-head-logo="칼럼" data-nf-board-off="1" hidden></span><div data-design="2" style="font-family:'AS Num',-apple-system,'Apple SD Gothic Neo','Malgun Gothic',sans-serif;font-size:19px;line-height:35px;color:#333;"><div data-col-list="1" style="margin:12px 0 0;"><a data-col-row="1" href="https://www.newfact.app/2026/12/kospi-drop-cosmetics-ramen-2026.html" style="display:flex;align-items:center;margin:0 0 12px;padding:18px 20px;background:#fff;border:1px solid #E2E8F0;border-radius:12px;text-decoration:none;color:inherit;"><span style="flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:8px;"><span style="font-family:Inter,sans-serif;font-size:14px;line-height:20px;color:#94A3B8;">2026.12.12</span><span style="font-size:18px;line-height:26px;font-weight:700;letter-spacing:-.3px;color:#111;word-break:keep-all;">KOSPI가 44% 하락하는 동안, 화장품과 라면은 왜 상승했을까?</span><span style="display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;font-size:16px;line-height:27px;color:#6B7280;">KOSPI는 올해 가장 높았던 6월 22일부터 12월 11일까지 44% 하락했다. 같은 기간 원화 가치는 달러에 견줘 상승했다. 이 기간에 주가가 상승한 회사도 있다. 회사가 돈을 버는 곳에 따라 주가가 갈렸다.</span></span></a><a data-col-row="1" href="https://www.newfact.app/2026/12/tesla-spacex-merger-off-2026.html" style="display:flex;align-items:center;margin:0 0 12px;padding:18px 20px;background:#fff;border:1px solid #E2E8F0;border-radius:12px;text-decoration:none;color:inherit;"><span style="flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:8px;"><span style="font-family:Inter,sans-serif;font-size:14px;line-height:20px;color:#94A3B8;">2026.12.09</span><span style="font-size:18px;line-height:26px;font-weight:700;letter-spacing:-.3px;color:#111;word-break:keep-all;">테슬라 · 스페이스X 합병 무산, 득을 본 쪽은 누구일까?</span><span style="display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;font-size:16px;line-height:27px;color:#6B7280;">12월 7일 테슬라와 스페이스X가 합병 협상을 끝냈다고 공시했다. 서로의 회사 값을 얼마로 칠지 합의하지 못했다. 10월 20일 일론 머스크가 합병 검토를 밝힌 지 48일 만이다. 그날 테슬라는 10.4% 하락했고 스페이스X는 2.9% 하락했다. 다음 날 스페이스X는 5.4% 상승했고 테슬라는 0.9% 더 하락했다.</span></span></a><a data-col-row="1" href="mock_future_tesla_spacex_market.html" style="display:flex;align-items:center;margin:0 0 12px;padding:18px 20px;background:#fff;border:1px solid #E2E8F0;border-radius:12px;text-decoration:none;color:inherit;"><span style="flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:8px;"><span style="font-family:Inter,sans-serif;font-size:14px;line-height:20px;color:#94A3B8;">2026.12.06</span><span style="font-size:18px;line-height:26px;font-weight:700;letter-spacing:-.3px;color:#111;word-break:keep-all;">테슬라 · 스페이스X 합병, 주식시장에서는 무엇이 달라질까?</span><span style="display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;font-size:16px;line-height:27px;color:#6B7280;">테슬라와 스페이스X가 합병을 검토하고 있다. 합의는 아직 없다. 12월 4일 종가로 테슬라의 시가총액은 1조 6,200억 달러, 스페이스X는 1조 7,900억 달러다. 합치면 3조 4,100억 달러다.</span></span></a><a data-col-row="1" href="mock_future_tesla_spacex.html" style="display:flex;align-items:center;margin:0 0 12px;padding:18px 20px;background:#fff;border:1px solid #E2E8F0;border-radius:12px;text-decoration:none;color:inherit;"><span style="flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:8px;"><span style="font-family:Inter,sans-serif;font-size:14px;line-height:20px;color:#94A3B8;">2026.12.06</span><span style="font-size:18px;line-height:26px;font-weight:700;letter-spacing:-.3px;color:#111;word-break:keep-all;">테슬라 · 스페이스X 합병, 테슬라 주주에게 득이 될까?</span><span style="display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;font-size:16px;line-height:27px;color:#6B7280;">10월 20일 일론 머스크가 테슬라와 스페이스X의 합병을 양쪽 이사회가 검토하고 있다고 밝혔다. 테슬라는 전기차 회사이고, 스페이스X는 로켓과 위성 인터넷 스타링크, 인공지능(AI) 사업을 하는 회사다. 지금까지 보도된 유력한 방식은 스페이스X가 테슬라를 합치고, 테슬라 주주는 가진 주식을 스페이스X 주식으로 바꿔 받는 것이다. 그날 뒤로 12월 4일까지 테슬라는 9.9% 상승했고 스페이스X는 10.7% 하락했다.</span></span></a><a data-col-row="1" href="mock_future_quantum.html" style="display:flex;align-items:center;margin:0 0 12px;padding:18px 20px;background:#fff;border:1px solid #E2E8F0;border-radius:12px;text-decoration:none;color:inherit;"><span style="flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:8px;"><span style="font-family:Inter,sans-serif;font-size:14px;line-height:20px;color:#94A3B8;">2026.12.05</span><span style="font-size:18px;line-height:26px;font-weight:700;letter-spacing:-.3px;color:#111;word-break:keep-all;">양자 컴퓨터 공포, 비트코인 급락은 계속될까?</span><span style="display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;font-size:16px;line-height:27px;color:#6B7280;">12월 2일 미국 국가안보국이 국가안보 시스템의 암호를 서둘러 새 암호로 바꾸라고 권고했다. 양자 컴퓨터는 지금의 암호를 풀 수 있다고 알려진 새 방식의 컴퓨터이고, 새 암호는 양자 컴퓨터로도 풀기 어렵게 만든 암호다. 권고 뒤 3일 동안 비트코인은 25.4% 하락했다. 같은 기간 미국 보안 주식은 1년 최고가를 새로 썼고, 한국에서는 양자 보안 종목이 잇달아 상한가로 마감했다.</span></span></a><a data-col-row="1" href="mock_future_santa.html" style="display:flex;align-items:center;margin:0 0 12px;padding:18px 20px;background:#fff;border:1px solid #E2E8F0;border-radius:12px;text-decoration:none;color:inherit;"><span style="flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:8px;"><span style="font-family:Inter,sans-serif;font-size:14px;line-height:20px;color:#94A3B8;">2026.12.05</span><span style="font-size:18px;line-height:26px;font-weight:700;letter-spacing:-.3px;color:#111;word-break:keep-all;">올 연말 산타 랠리, 정말 올까?</span><span style="display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;font-size:16px;line-height:27px;color:#6B7280;">12월이면 증권가에 산타 랠리라는 말이 돈다. 12월 마지막 5거래일과 1월 첫 2거래일, 이 7거래일 동안 주가가 상승하는 일을 말한다. 올해는 미국과 한국의 사정이 정반대다.</span></span></a><a data-col-row="1" href="https://www.newfact.app/2026/12/kospi-drop-cosmetics-ramen-2026.html" style="display:flex;align-items:center;margin:0 0 12px;padding:18px 20px;background:#fff;border:1px solid #E2E8F0;border-radius:12px;text-decoration:none;color:inherit;"><span style="flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:8px;"><span style="font-family:Inter,sans-serif;font-size:14px;line-height:20px;color:#94A3B8;">2026.12.12</span><span style="font-size:18px;line-height:26px;font-weight:700;letter-spacing:-.3px;color:#111;word-break:keep-all;">KOSPI가 44% 하락하는 동안, 화장품과 라면은 왜 상승했을까?</span><span style="display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;font-size:16px;line-height:27px;color:#6B7280;">KOSPI는 올해 가장 높았던 6월 22일부터 12월 11일까지 44% 하락했다. 같은 기간 원화 가치는 달러에 견줘 상승했다. 이 기간에 주가가 상승한 회사도 있다. 회사가 돈을 버는 곳에 따라 주가가 갈렸다.</span></span></a><a data-col-row="1" href="https://www.newfact.app/2026/12/tesla-spacex-merger-off-2026.html" style="display:flex;align-items:center;margin:0 0 12px;padding:18px 20px;background:#fff;border:1px solid #E2E8F0;border-radius:12px;text-decoration:none;color:inherit;"><span style="flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:8px;"><span style="font-family:Inter,sans-serif;font-size:14px;line-height:20px;color:#94A3B8;">2026.12.09</span><span style="font-size:18px;line-height:26px;font-weight:700;letter-spacing:-.3px;color:#111;word-break:keep-all;">테슬라 · 스페이스X 합병 무산, 득을 본 쪽은 누구일까?</span><span style="display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;font-size:16px;line-height:27px;color:#6B7280;">12월 7일 테슬라와 스페이스X가 합병 협상을 끝냈다고 공시했다. 서로의 회사 값을 얼마로 칠지 합의하지 못했다. 10월 20일 일론 머스크가 합병 검토를 밝힌 지 48일 만이다. 그날 테슬라는 10.4% 하락했고 스페이스X는 2.9% 하락했다. 다음 날 스페이스X는 5.4% 상승했고 테슬라는 0.9% 더 하락했다.</span></span></a><a data-col-row="1" href="mock_future_tesla_spacex_market.html" style="display:flex;align-items:center;margin:0 0 12px;padding:18px 20px;background:#fff;border:1px solid #E2E8F0;border-radius:12px;text-decoration:none;color:inherit;"><span style="flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:8px;"><span style="font-family:Inter,sans-serif;font-size:14px;line-height:20px;color:#94A3B8;">2026.12.06</span><span style="font-size:18px;line-height:26px;font-weight:700;letter-spacing:-.3px;color:#111;word-break:keep-all;">테슬라 · 스페이스X 합병, 주식시장에서는 무엇이 달라질까?</span><span style="display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;font-size:16px;line-height:27px;color:#6B7280;">테슬라와 스페이스X가 합병을 검토하고 있다. 합의는 아직 없다. 12월 4일 종가로 테슬라의 시가총액은 1조 6,200억 달러, 스페이스X는 1조 7,900억 달러다. 합치면 3조 4,100억 달러다.</span></span></a><a data-col-row="1" href="mock_future_tesla_spacex.html" style="display:flex;align-items:center;margin:0 0 12px;padding:18px 20px;background:#fff;border:1px solid #E2E8F0;border-radius:12px;text-decoration:none;color:inherit;"><span style="flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:8px;"><span style="font-family:Inter,sans-serif;font-size:14px;line-height:20px;color:#94A3B8;">2026.12.06</span><span style="font-size:18px;line-height:26px;font-weight:700;letter-spacing:-.3px;color:#111;word-break:keep-all;">테슬라 · 스페이스X 합병, 테슬라 주주에게 득이 될까?</span><span style="display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;font-size:16px;line-height:27px;color:#6B7280;">10월 20일 일론 머스크가 테슬라와 스페이스X의 합병을 양쪽 이사회가 검토하고 있다고 밝혔다. 테슬라는 전기차 회사이고, 스페이스X는 로켓과 위성 인터넷 스타링크, 인공지능(AI) 사업을 하는 회사다. 지금까지 보도된 유력한 방식은 스페이스X가 테슬라를 합치고, 테슬라 주주는 가진 주식을 스페이스X 주식으로 바꿔 받는 것이다. 그날 뒤로 12월 4일까지 테슬라는 9.9% 상승했고 스페이스X는 10.7% 하락했다.</span></span></a><a data-col-row="1" href="mock_future_quantum.html" style="display:flex;align-items:center;margin:0 0 12px;padding:18px 20px;background:#fff;border:1px solid #E2E8F0;border-radius:12px;text-decoration:none;color:inherit;"><span style="flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:8px;"><span style="font-family:Inter,sans-serif;font-size:14px;line-height:20px;color:#94A3B8;">2026.12.05</span><span style="font-size:18px;line-height:26px;font-weight:700;letter-spacing:-.3px;color:#111;word-break:keep-all;">양자 컴퓨터 공포, 비트코인 급락은 계속될까?</span><span style="display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;font-size:16px;line-height:27px;color:#6B7280;">12월 2일 미국 국가안보국이 국가안보 시스템의 암호를 서둘러 새 암호로 바꾸라고 권고했다. 양자 컴퓨터는 지금의 암호를 풀 수 있다고 알려진 새 방식의 컴퓨터이고, 새 암호는 양자 컴퓨터로도 풀기 어렵게 만든 암호다. 권고 뒤 3일 동안 비트코인은 25.4% 하락했다. 같은 기간 미국 보안 주식은 1년 최고가를 새로 썼고, 한국에서는 양자 보안 종목이 잇달아 상한가로 마감했다.</span></span></a><a data-col-row="1" href="mock_future_santa.html" style="display:flex;align-items:center;margin:0 0 12px;padding:18px 20px;background:#fff;border:1px solid #E2E8F0;border-radius:12px;text-decoration:none;color:inherit;"><span style="flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:8px;"><span style="font-family:Inter,sans-serif;font-size:14px;line-height:20px;color:#94A3B8;">2026.12.05</span><span style="font-size:18px;line-height:26px;font-weight:700;letter-spacing:-.3px;color:#111;word-break:keep-all;">올 연말 산타 랠리, 정말 올까?</span><span style="display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;font-size:16px;line-height:27px;color:#6B7280;">12월이면 증권가에 산타 랠리라는 말이 돈다. 12월 마지막 5거래일과 1월 첫 2거래일, 이 7거래일 동안 주가가 상승하는 일을 말한다. 올해는 미국과 한국의 사정이 정반대다.</span></span></a><a data-col-row="1" href="https://www.newfact.app/2026/12/kospi-drop-cosmetics-ramen-2026.html" style="display:flex;align-items:center;margin:0 0 12px;padding:18px 20px;background:#fff;border:1px solid #E2E8F0;border-radius:12px;text-decoration:none;color:inherit;"><span style="flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:8px;"><span style="font-family:Inter,sans-serif;font-size:14px;line-height:20px;color:#94A3B8;">2026.12.12</span><span style="font-size:18px;line-height:26px;font-weight:700;letter-spacing:-.3px;color:#111;word-break:keep-all;">KOSPI가 44% 하락하는 동안, 화장품과 라면은 왜 상승했을까?</span><span style="display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;font-size:16px;line-height:27px;color:#6B7280;">KOSPI는 올해 가장 높았던 6월 22일부터 12월 11일까지 44% 하락했다. 같은 기간 원화 가치는 달러에 견줘 상승했다. 이 기간에 주가가 상승한 회사도 있다. 회사가 돈을 버는 곳에 따라 주가가 갈렸다.</span></span></a><a data-col-row="1" href="https://www.newfact.app/2026/12/tesla-spacex-merger-off-2026.html" style="display:flex;align-items:center;margin:0 0 12px;padding:18px 20px;background:#fff;border:1px solid #E2E8F0;border-radius:12px;text-decoration:none;color:inherit;"><span style="flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:8px;"><span style="font-family:Inter,sans-serif;font-size:14px;line-height:20px;color:#94A3B8;">2026.12.09</span><span style="font-size:18px;line-height:26px;font-weight:700;letter-spacing:-.3px;color:#111;word-break:keep-all;">테슬라 · 스페이스X 합병 무산, 득을 본 쪽은 누구일까?</span><span style="display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;font-size:16px;line-height:27px;color:#6B7280;">12월 7일 테슬라와 스페이스X가 합병 협상을 끝냈다고 공시했다. 서로의 회사 값을 얼마로 칠지 합의하지 못했다. 10월 20일 일론 머스크가 합병 검토를 밝힌 지 48일 만이다. 그날 테슬라는 10.4% 하락했고 스페이스X는 2.9% 하락했다. 다음 날 스페이스X는 5.4% 상승했고 테슬라는 0.9% 더 하락했다.</span></span></a><a data-col-row="1" href="mock_future_tesla_spacex_market.html" style="display:flex;align-items:center;margin:0 0 12px;padding:18px 20px;background:#fff;border:1px solid #E2E8F0;border-radius:12px;text-decoration:none;color:inherit;"><span style="flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:8px;"><span style="font-family:Inter,sans-serif;font-size:14px;line-height:20px;color:#94A3B8;">2026.12.06</span><span style="font-size:18px;line-height:26px;font-weight:700;letter-spacing:-.3px;color:#111;word-break:keep-all;">테슬라 · 스페이스X 합병, 주식시장에서는 무엇이 달라질까?</span><span style="display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;font-size:16px;line-height:27px;color:#6B7280;">테슬라와 스페이스X가 합병을 검토하고 있다. 합의는 아직 없다. 12월 4일 종가로 테슬라의 시가총액은 1조 6,200억 달러, 스페이스X는 1조 7,900억 달러다. 합치면 3조 4,100억 달러다.</span></span></a><a data-col-row="1" href="mock_future_tesla_spacex.html" style="display:flex;align-items:center;margin:0 0 12px;padding:18px 20px;background:#fff;border:1px solid #E2E8F0;border-radius:12px;text-decoration:none;color:inherit;"><span style="flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:8px;"><span style="font-family:Inter,sans-serif;font-size:14px;line-height:20px;color:#94A3B8;">2026.12.06</span><span style="font-size:18px;line-height:26px;font-weight:700;letter-spacing:-.3px;color:#111;word-break:keep-all;">테슬라 · 스페이스X 합병, 테슬라 주주에게 득이 될까?</span><span style="display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;font-size:16px;line-height:27px;color:#6B7280;">10월 20일 일론 머스크가 테슬라와 스페이스X의 합병을 양쪽 이사회가 검토하고 있다고 밝혔다. 테슬라는 전기차 회사이고, 스페이스X는 로켓과 위성 인터넷 스타링크, 인공지능(AI) 사업을 하는 회사다. 지금까지 보도된 유력한 방식은 스페이스X가 테슬라를 합치고, 테슬라 주주는 가진 주식을 스페이스X 주식으로 바꿔 받는 것이다. 그날 뒤로 12월 4일까지 테슬라는 9.9% 상승했고 스페이스X는 10.7% 하락했다.</span></span></a><a data-col-row="1" href="mock_future_quantum.html" style="display:flex;align-items:center;margin:0 0 12px;padding:18px 20px;background:#fff;border:1px solid #E2E8F0;border-radius:12px;text-decoration:none;color:inherit;"><span style="flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:8px;"><span style="font-family:Inter,sans-serif;font-size:14px;line-height:20px;color:#94A3B8;">2026.12.05</span><span style="font-size:18px;line-height:26px;font-weight:700;letter-spacing:-.3px;color:#111;word-break:keep-all;">양자 컴퓨터 공포, 비트코인 급락은 계속될까?</span><span style="display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;font-size:16px;line-height:27px;color:#6B7280;">12월 2일 미국 국가안보국이 국가안보 시스템의 암호를 서둘러 새 암호로 바꾸라고 권고했다. 양자 컴퓨터는 지금의 암호를 풀 수 있다고 알려진 새 방식의 컴퓨터이고, 새 암호는 양자 컴퓨터로도 풀기 어렵게 만든 암호다. 권고 뒤 3일 동안 비트코인은 25.4% 하락했다. 같은 기간 미국 보안 주식은 1년 최고가를 새로 썼고, 한국에서는 양자 보안 종목이 잇달아 상한가로 마감했다.</span></span></a><a data-col-row="1" href="mock_future_santa.html" style="display:flex;align-items:center;margin:0 0 12px;padding:18px 20px;background:#fff;border:1px solid #E2E8F0;border-radius:12px;text-decoration:none;color:inherit;"><span style="flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:8px;"><span style="font-family:Inter,sans-serif;font-size:14px;line-height:20px;color:#94A3B8;">2026.12.05</span><span style="font-size:18px;line-height:26px;font-weight:700;letter-spacing:-.3px;color:#111;word-break:keep-all;">올 연말 산타 랠리, 정말 올까?</span><span style="display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;font-size:16px;line-height:27px;color:#6B7280;">12월이면 증권가에 산타 랠리라는 말이 돈다. 12월 마지막 5거래일과 1월 첫 2거래일, 이 7거래일 동안 주가가 상승하는 일을 말한다. 올해는 미국과 한국의 사정이 정반대다.</span></span></a></div><div data-col-pager="1" hidden style="display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:20px 0 0;"></div></div><script>(function(){var box=document.querySelector('[data-col-list]');if(!box)return;var rows=box.querySelectorAll('[data-col-row]'),per=10,n=Math.ceil(rows.length/per);if(n<2)return;var nav=document.querySelector('[data-col-pager]');function go(p){for(var i=0;i<rows.length;i++)rows[i].style.display=(Math.floor(i/per)===p)?'flex':'none';var b=nav.querySelectorAll('button');for(var k=0;k<b.length;k++){var on=k===p;b[k].style.background=on?'#111':'#fff';b[k].style.color=on?'#fff':'#111';b[k].setAttribute('aria-current',on?'page':'false');}}for(var p=0;p<n;p++){var b=document.createElement('button');b.type='button';b.textContent=p+1;b.style.cssText='width:40px;height:40px;border:1px solid #E2E8F0;border-radius:8px;font-size:15px;font-weight:700;cursor:pointer;';(function(q){b.addEventListener('click',function(){go(q);box.scrollIntoView({block:'start'});});})(p);nav.appendChild(b);}nav.hidden=false;go(0);})();</script></div><div class="post-share-buttons post-share-buttons-bottom"><div class="byline post-share-buttons goog-inline-block"><div class="sharing"><button class="sharing-button touch-icon-button"></button><div class="share-buttons-container"><ul class="share-buttons hidden"><li><span class="sharing-platform-button"><span class="platform-sharing-text">링크 가져오기</span></span></li><li><span class="sharing-platform-button"><span class="platform-sharing-text">Facebook</span></span></li><li><span class="sharing-platform-button"><span class="platform-sharing-text">X</span></span></li><li><span class="sharing-platform-button"><span class="platform-sharing-text">Pinterest</span></span></li><li><span class="sharing-platform-button"><span class="platform-sharing-text">이메일</span></span></li><li><span class="sharing-platform-button"><span class="platform-sharing-text">다른 앱</span></span></li></ul></div></div></div></div></div></article><p class="post-nav"><a class="post-nav-list" href="#">목록</a><button aria-label="맨 위로" class="post-nav-top" type="button">TOP<svg aria-hidden="true" fill="none" height="22" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6" viewBox="0 0 22 22" width="22"><circle cx="11" cy="11" r="10"/><path d="M11 15.5V7M7.5 10.5 11 7l3.5 3.5"/></svg></button></p></div></main><script>
       (function () {
         'use strict';
 
@@ -2026,22 +2056,31 @@ body, body * { word-break: normal !important; overflow-wrap: break-word !importa
           var img = sec.querySelector('img'), a = sec.querySelector('a'), pill = sec.querySelector('.cm-pill');
           var BASE = 'https://cdn.jsdelivr.net/gh/red6keep-droid/alphascope@gh-pages/images/commentary-';
           var ED = { am: { at: 8 * 60 + 10, name: '미국 증시시황', lab: '증시 시황/미국 증시' }, pm: { at: 16 * 60 + 40, name: '한국 증시시황', lab: '증시 시황/한국 증시' } };   /* 찾기 시작 = 수집기 작성 시각(08:10 · 16:40) — 수집 완료 즉시 발행. 그림이 아직 없으면 onerror 로 지난 편 */
+          /* 주간 편(수집기 weekly.py PUBLISH_AT) — 토 pm 09:00 한국 돌아보기 · 일 am 07:00 미국 돌아보기 · 일 pm 07:00 한국 미리 보기 · 월 am 평소 시각 미국 미리 보기.
+             이름 = 한국 · 미국 + 글 제목 줄 말(주간 시황 · 주간 미리 보기), 누르면 `주간 시황` 라벨 글로. 요일 = 한국 시간 */
+          var WK = {
+            '6pm': { at: 9 * 60, name: '한국 주간 시황', lab: '주간 시황/한국 증시' },
+            '0am': { at: 7 * 60, name: '미국 주간 시황', lab: '주간 시황/미국 증시' },
+            '0pm': { at: 7 * 60, name: '한국 주간 미리 보기', lab: '주간 시황/한국 증시' },
+            '1am': { at: 8 * 60 + 10, name: '미국 주간 미리 보기', lab: '주간 시황/미국 증시' }
+          };
+          function edOf(wd, s) { return WK[wd + s] || ED[s]; }
           var slots = HOME_MKT === 'us' ? ['am'] : HOME_MKT === 'kr' ? ['pm'] : ['pm', 'am'];
           var kst = new Date(Date.now() + 9 * 3600000), mins = kst.getUTCHours() * 60 + kst.getUTCMinutes(), list = [];
           for (var d = 0; d < 4; d++) {
-            var t = new Date(kst.getTime() - d * 86400000);
+            var t = new Date(kst.getTime() - d * 86400000), wd = t.getUTCDay();
             var day = t.getUTCFullYear() + '-' + ('0' + (t.getUTCMonth() + 1)).slice(-2) + '-' + ('0' + t.getUTCDate()).slice(-2);
-            slots.forEach(function (s) { if (d > 0 || mins >= ED[s].at) list.push({ day: day, slot: s }); });
+            slots.forEach(function (s) { var e = edOf(wd, s); if (d > 0 || mins >= e.at) list.push({ day: day, slot: s, e: e }); });
           }
           var i = 0;
           function next() {
             if (i >= list.length) { sec.hidden = true; return; }
-            var c = list[i++], e = ED[c.slot];
+            var c = list[i++], e = c.e;
             img.onload = function () {
               pill.textContent = e.name;
               img.alt = e.name + ' 배너 (AI 생성 이미지)';
               a.setAttribute('data-latest', e.lab);
-              a.setAttribute('href', '/search/label/' + encodeURIComponent('증시 시황'));
+              a.setAttribute('href', '/search/label/' + encodeURIComponent(e.lab.split('/')[0]));
               sec.hidden = false;
             };
             img.onerror = next;
@@ -2570,8 +2609,9 @@ body, body * { word-break: normal !important; overflow-wrap: break-word !importa
                 ibRoll(tr, rows.map(function (c, k) {
                   var t = String(c.q || ''), b = c.bold || '', i = b ? t.indexOf(b) : -1;
                   var q = i < 0 ? ibEsc(t) : ibEsc(t.slice(0, i)) + '<b>' + ibEsc(b) + '</b>' + ibEsc(t.slice(i + b.length));
-                  var z = Math.round(+c.size) || 80, art = srcs[k] ? '<img class="ib-pic" alt="" src="' + ibEsc(srcs[k]) + '" style="width:' + z + 'px;height:' + z + 'px;"/>' : '';
-                  return ibSlide(c.url || '#', q, art, '').replace('class="ib-slide"', 'class="ib-slide" style="padding-right:' + (z + 12) + 'px;"');
+                  // 소품 아이콘(size 있음) = 64 · 위 20 · 글 간격 18, 캐릭터 = 80 · 위 10 · 간격 12 (12-12 사용자 확정)
+                  var z = Math.round(+c.size) || 80, ic = !!c.size, art = srcs[k] ? '<img class="ib-pic" alt="" src="' + ibEsc(srcs[k]) + '" style="width:' + z + 'px;height:' + z + 'px;' + (ic ? 'top:20px;' : '') + '"/>' : '';
+                  return ibSlide(c.url || '#', q, art, '').replace('class="ib-slide"', 'class="ib-slide" style="padding-right:' + (z + (ic ? 18 : 12)) + 'px;"');
                 }));
               }
               fetch(GH + 'columns.json?v=' + Date.now())
@@ -2594,6 +2634,35 @@ body, body * { word-break: normal !important; overflow-wrap: break-word !importa
           .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
           .then(renderIssues)
           .catch(function () { renderIssues(null); });
+
+        /* Newfact 주요 기사(한국 홈만) — gh-pages news-posts.json(publish_news.write_card, 하루 4번). 오늘 글(items)이 없으면 최근 48시간 글(recent)의 가장 최근 날.
+           한 장 = 기사 하나 · 시각 순(최근이 먼저) · 자르지 않음. 날짜 = 가장 최근 글 시각(아침 · 오후). 글이 없으면 카드 숨김 */
+        function nfPostCard() {
+          var col = document.getElementById('nfpost-col'), tr = document.querySelector('[data-hook="nfpost-rows"]');
+          if (!col || !tr) return;
+          var kday = function (t) { var d = Date.parse(t || ''); return d > 0 ? new Date(d + 9 * 36e5).toISOString().slice(0, 10) : ''; };
+          fetch(GH + 'news-posts.json?v=' + Math.floor(Date.now() / 6e5))   /* 아래 Newfact 브리핑 카드와 같은 주소(같은 캐시) */
+            .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
+            .then(function (j) {
+              var rows = ((j && j.items) || []).filter(function (it) { return it.url && it.title; });
+              if (!rows.length) {
+                var rec = ((j && j.recent) || []).filter(function (it) { return it.url && it.title; }), last = '';
+                rec.forEach(function (it) { var d = kday(it.published); if (d > last) last = d; });
+                rows = rec.filter(function (it) { return kday(it.published) === last; });
+              }
+              rows.sort(function (a, b) { return Date.parse(b.published || '') - Date.parse(a.published || ''); });
+              if (!rows.length) { col.hidden = true; return; }
+              col.hidden = false;
+              ibRoll(tr, rows.map(function (it) {
+                var pic = it.img ? '<img class="nfp-pic" alt="" loading="lazy" src="' + ibEsc(it.img) + '"/>' : '';
+                var h = ibSlide(it.url, ibQ(it.title, ''), pic, '');
+                return pic ? h : h.replace('class="ib-slide"', 'class="ib-slide" style="padding-right:0;"');   /* 사진 주소가 없는 글(img 칸 전 자료) = 제목만 전폭 */
+              }));
+              cardGen('nfpost-card', rows[0].published);
+            })
+            .catch(function () { col.hidden = true; });
+        }
+        if (HOME_MKT === 'kr') nfPostCard();
   
         /* ---- 배너 카드 공통 ---- */
         function ibEsc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
@@ -2950,102 +3019,45 @@ body, body * { word-break: normal !important; overflow-wrap: break-word !importa
         }
 
               var NF_MARK = "<svg viewBox='0 0 126 116' aria-hidden='true'><path d='M126 53.9424L66.4091 115.131H14.0898L76.0954 53.9424H126Z' fill='#DD0000'/><path d='M66.228 0H115.534L51.9111 59.1757H0L66.228 0Z' fill='#000'/></svg>";   /* 머리 줄 로고 앞 두 사선 */
-              var KR_FACTS_URL = GH + 'kr-facts.json';   /* 한국 기사 공용 저장소 (kr-facts.yml 09:20 · 18:20) — 미국 news.json · 방송 kr-news.json 과 같은 gh-pages */
-        function krFactItems(d) {   /* 사건 하나 = 줄 하나: 제목 = 사건 이름 · 요약 = 첫 사실 · 팝업 = 사실 줄 전부 · 출처 자리 = 보도 n곳(비교 대상) */
-          var evs = (d && d.facts && d.facts[0] && d.facts[0].events) || [];
-          return evs.map(function (e) { var fs = e.facts || []; return { title: e.event, summary_ko: (fs[0] && fs[0].what) || '', kind: 'fact', post: e.post || '', tag: e.tag, source: '보도 ' + e.sourceCount + '곳', published: e.at, lines: fs.map(function (f) { return f.line; }), bys: fs.map(function (f) { return f.by || ''; }) };   /* by = 출처 · 발언자, 팝업에서 작은 회색 - 출처 */ });
-        }
-        function nfPostItems(j) {   /* Newfact 글 → 목록 줄: 제목 앞 네모 배지 · 같은 창 상세 글 · 출처 자리 `Newfact 기사` · 팝업 없음 */
-          var kday = function (t) { var d = new Date(t); return isNaN(d) ? '' : new Date(d.getTime() + 9 * 36e5).toISOString().slice(0, 10); };
-          var today = kday(Date.now());
-          return ((j && j.items) || []).filter(function (it) { return it.url; })   /* 날짜 거르기 = krTidy(오늘, 없으면 가장 최근 날) */
-            .map(function (it) { return { title: it.title, summary_ko: it.summary || '', kind: 'post', slug: it.slug || '', tag: it.tag || '', source: 'Newfact', published: new Date(it.published).toISOString().slice(0, 19) + 'Z', link: it.url }; });
-        }
-        /* 한국 홈 정리:
-           ① 오늘(한국 시간)만 — 방송 · 사실 · 글 모두. 오늘 줄이 아직 없으면(자정 ~ 아침 첫 자료) 가장 최근 날 줄을 그대로 둔다
-           ② 같은 사건 = 한 줄 — 두 글자 조각 겹침(짧은 쪽 기준): 제목끼리 1/3 이상, Newfact 글과는 제목 + 요약 전체가 1/5 이상(엉뚱한 짝은 0.11 아래).
-              글이 있으면 글 줄만, 없으면 보도 많은 사실을 대표로 하고 나머지 줄은 팝업 안으로
-           ③ 한 줄짜리 = 묶음(아래) */
-        function krTidy(items) {
-          var kday = function (t) { var d = new Date(t); return isNaN(d) ? '' : new Date(d.getTime() + 9 * 36e5).toISOString().slice(0, 10); };
-          var today = kday(Date.now());
-          items.forEach(function (i) {   /* 방송 줄 보조 줄 = 팝업 첫 줄(발언자 접두 뗌) — 미국 방송 줄 summary_ko 와 같은 자리. kr-news.json 엔 요약 칸이 없다 */
-            if (i.kind !== 'media' || i.summary_ko || !(i.lines && i.lines[0])) return;
-            var m = /^\s*([^:：]{0,30}?)\s*(진행자 발언|기자 보도|발언|진행자|앵커|보도|발표)\s*[:：]\s*(.+)$/.exec(i.lines[0]);
-            i.summary_ko = (m ? m[3] : i.lines[0]).trim();
-          });
-          var day = items.some(function (i) { return kday(i.published) === today; }) ? today : items.map(function (i) { return kday(i.published); }).sort().pop();
-          items = items.filter(function (i) { return kday(i.published) === day; });
-          var bg = function (s) { s = String(s || '').replace(/\[[^\]]*\]|\([^)]*\)/g, '').replace(/[^0-9A-Za-z가-힣]/g, ''); var o = {}, n = 0; for (var k = 0; k + 1 < s.length; k++) if (!o[s.substr(k, 2)]) { o[s.substr(k, 2)] = 1; n++; } return { o: o, n: n }; };
-          var sim = function (a, b) { if (!a.n || !b.n) return 0; var c = 0; for (var k in a.o) if (b.o[k]) c++; return c / Math.min(a.n, b.n); };
-          var gs = items.map(function (i) { return bg(i.title); }), up = items.map(function (_, k) { return k; });
-          var gt = items.map(function (i) { return bg([i.title, i.summary_ko || ''].concat(i.lines || []).join(' ')); });
-          var root = function (k) { while (up[k] !== k) k = up[k] = up[up[k]]; return k; };
-          for (var a = 0; a < items.length; a++) for (var b = a + 1; b < items.length; b++) {
-            var pa = items[a].kind === 'post', pb = items[b].kind === 'post';
-            if (pa && pb) continue;
-            if ((pa || pb) ? sim(gt[a], gt[b]) >= 0.2 : sim(gs[a], gs[b]) >= 1 / 3) up[root(b)] = root(a);
-          }
-          var groups = {}, order = [];
-          items.forEach(function (i, k) { var r = root(k); if (!groups[r]) { groups[r] = []; order.push(r); } groups[r].push(i); });
-          var n = function (i) { return parseInt(String(i.source || '').replace(/\D/g, ''), 10) || 0; };
-          var out = order.map(function (r) {
-            var g = groups[r]; if (g.length === 1) return g[0];
-            var posts = g.filter(function (i) { return i.kind === 'post'; });
-            if (posts.length) return posts;   /* 같은 사건 = 글 줄만 (post 열쇠 + 내용 겹침) */
-            var facts = g.filter(function (i) { return i.kind === 'fact'; }).sort(function (x, y) { return n(y) - n(x); });
-            var rep = facts[0] || g[0], lines = [], bys = [], seen = {};
-            facts.concat(g.filter(function (i) { return i.kind !== 'fact'; })).forEach(function (i) {
-              (i.lines || []).forEach(function (ln, k) { var key = String(ln).replace(/\s/g, ''); if (!ln || seen[key]) return; seen[key] = 1; lines.push(ln); bys.push((i.bys && i.bys[k]) || ''); });
+        /* 한국 홈 `Newfact 브리핑` = 날짜별 페이지(Newfact 브리핑, publish_kr_facts_page.py)와 같은 줄 · 같은 팝업, 시각 순(최근이 위) 5줄 + 제목 줄 `전체 보기 ›`(그날 페이지).
+           줄 · 팝업 = kr-facts.yml 이 날짜별 페이지와 같은 코드로 미리 그린 kr-facts-home.json(최근 10줄 · 줄 칸 li · 라벨 labels · 팝업 css).
+           Newfact 기사(페이지가 있는 글)는 위 `Newfact 주요 기사` 카드에 있다 → 여기서는 뺀다: 글 줄(slug · href) · 글로 쓴 사건 줄(post = 글 slug).
+           남는 줄 = 사건 · 방송 팝업(아래 `뉴스 팝업` 장치가 문서 어디서나 [data-news-pop] 을 연다) */
+        function krNewfactCard() {
+          var list = document.getElementById('news-list'), all = document.getElementById('news-all');
+          if (!list) return;
+          fetch(GH + 'kr-facts-home.json?v=' + Date.now()).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }).then(function (j) {
+            if (!j || !j.rows) throw new Error('no kr-facts-home');
+            var rows = j.rows.filter(function (r) { return r.pop && !r.post && !r.slug && !r.href; });
+            rows.sort(function (a, b) { return new Date(b.at) - new Date(a.at); });
+            rows = rows.slice(0, 5);
+            if (!rows.length) throw new Error('no rows');
+            list.textContent = '';
+            var css = document.createElement('style'); css.textContent = j.css || ''; list.appendChild(css);
+            var mark = document.createElement('span'); mark.hidden = true; mark.setAttribute('data-krfacts-home', '1'); list.appendChild(mark);
+            rows.forEach(function (r, k) {
+              var li = document.createElement('div');
+              li.style.cssText = j.li + (k ? '' : 'box-shadow:none;');   /* 첫 줄 위 = 제목 아래 선이 대신 */
+              li.setAttribute('data-news-pop', r.pop);
+              li.innerHTML = r.html;
+              list.appendChild(li);
             });
-            var last = g.map(function (i) { return String(i.published || ''); }).sort().pop();
-            return { title: rep.title, summary_ko: rep.summary_ko, kind: rep.kind, tag: rep.tag, source: rep.source, link: rep.link, published: last, lines: lines, bys: bys };
+            if (all && j.page) { all.href = j.page; all.hidden = false; }
+          }).catch(function () {
+            list.textContent = ''; list.appendChild(el('article', 'news-item load-status', 'Newfact 를 불러올 수 없습니다.'));
           });
-          out = [].concat.apply([], out);
-          /* ③ 한 줄짜리 묶음 — design_kit `한 줄짜리 묶음` · 미국 종목 페이지(_bundles)와 같은 규칙: 같은 분야 2 ~ 10건 한 줄, 분야에 하나뿐이면 `그 밖` 으로.
-             굵은 제목 = 대표(보도 많은 사건) · 보조 줄 = 둘째 사건 · 메타 = 대표의 보도 n곳 · 팝업 = 묶인 사건의 사실 줄 전부 */
-          var thin = function (i) { return i.kind !== 'post' && (i.lines || []).length < 2; };
-          var pool = {}, keys = [], etc = [];
-          out.forEach(function (i) { if (!thin(i)) return; var k = i.tag || '그 밖'; if (!pool[k]) { pool[k] = []; keys.push(k); } pool[k].push(i); });
-          keys.forEach(function (k) { if (k !== '그 밖' && pool[k].length === 1) { etc.push(pool[k][0]); delete pool[k]; } });
-          if (etc.length) { if (!pool['그 밖']) { pool['그 밖'] = []; keys.push('그 밖'); } pool['그 밖'] = pool['그 밖'].concat(etc); }
-          var res = out.filter(function (i) { return !thin(i); });
-          keys.forEach(function (k) {
-            var L = pool[k]; if (!L) return;
-            if (L.length === 1) { res.push(L[0]); return; }   /* 한 줄짜리가 전체에 하나뿐 = 그대로 */
-            L.sort(function (x, y) { return n(y) - n(x) || String(y.published || '').localeCompare(String(x.published || '')); });
-            var parts = Math.ceil(L.length / 10), s = 0;   /* 같은 분야 = 한 줄, 10건 넘으면 나눔 — 15 → 8 · 7 (design_kit.bundle_sizes · BUNDLE_MAX) */
-            for (var q = 0; q < parts; q++) {
-              var size = Math.floor(L.length / parts) + (q < L.length % parts ? 1 : 0), part = L.slice(s, s + size); s += size;
-              res.push({ title: part[0].title, summary_ko: part[1].title, kind: 'fact', tag: k, source: part[0].kind === 'fact' ? part[0].source : '',
-                         published: part.map(function (x) { return String(x.published || ''); }).sort().pop(),
-                         lines: part.map(function (x) { return (x.lines && x.lines[0]) || x.summary_ko || x.title; }), bys: part.map(function (x) { return (x.bys && x.bys[0]) || ''; }) });
-            }
-          });
-          res.sort(function (a, b) { return String(b.published || '').localeCompare(String(a.published || '')); });
-          return res;
         }
-        if (HOME_MKT) {   /* 미국 · 한국 목록 제목 = `오늘의 Newfact` — 브랜드는 로고 글꼴(.brand-word) */
+        if (HOME_MKT) {   /* 미국 · 한국 목록 제목 = `Newfact 브리핑` — 브랜드는 로고 글꼴(.brand-word) */
           var nt = document.getElementById('news-title');
           if (nt && nt.lastChild && nt.lastChild.nodeType === 3) { var ic = nt.querySelector('.report-icon'); if (ic) nt.removeChild(ic);   /* 미국 · 한국 = 제목 앞 아이콘 없음 */
-          var tt = el('span', null, '오늘의 '); tt.appendChild(el('span', 'brand-word', 'Newfact')); nt.replaceChild(tt, nt.lastChild); }   /* 한 조각으로 — 제목 칸(flex)이 조각마다 세로 가운데를 따로 잡으면 Newfact 가 내려간다 */
+          var tt = el('span'); tt.appendChild(el('span', 'brand-word', 'Newfact')); tt.appendChild(document.createTextNode(' 브리핑')); nt.replaceChild(tt, nt.lastChild); }   /* 한 조각으로 — 제목 칸(flex)이 조각마다 세로 가운데를 따로 잡으면 Newfact 가 내려간다 */
         }
         var NEWS_SHOWN = 5, NEWS_STEP = 10;   /* 홈 주요 뉴스 5건 + 누를 때마다 10건씩 */
-        /* 한국 홈 = 한국 증시 방송 이슈(kr-news.json) + 한국 기사 공용 저장소의 사건별 사실(kr-facts.json, 보도 2곳 이상) — 시각 순으로 섞음.
-           사실 파일을 못 받으면 방송만, 방송을 못 받으면 사실만 */
-        (HOME_MKT === 'kr' ? Promise.all([
-            fetch(GH + 'kr-news.json?v=' + Date.now()).then(function (r) { return r.json(); }).catch(function () { return { items: [] }; }),
-            fetch(KR_FACTS_URL + '?v=' + Date.now()).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }),
-            /* Newfact 글(news-posts.json, publish_news.py) = 오늘(한국 시간) 공개 글만, 10분 캐시 깨기 */
-            fetch(GH + 'news-posts.json?v=' + Math.floor(Date.now() / 6e5)).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; })
-          ]).then(function (p) { var po = nfPostItems(p[2]), sl = {}; po.forEach(function (x) { if (x.slug) sl[x.slug] = 1; });   /* 같은 사건 = 글 줄만: 사실 줄의 post(수집기 facts.post = 그 사건으로 쓴 Newfact 글 slug)가 오늘 글과 맞으면 사실 줄을 뺌 — post 가 없거나 안 맞으면 둘 다(잘못 지우는 것보다 겹쳐 보이는 게 낫다). 종목 페이지 · 한국 리포트와 같은 규칙 */
-            return { items: (p[0].items || []).concat(krFactItems(p[1]).filter(function (f) { return !(f.post && sl[f.post]); })).concat(po) }; })
-          : fetch(NEWS_URL + '?v=' + Date.now()).then(function (r) { return r.json(); }))
+        if (HOME_MKT === 'kr') krNewfactCard();   /* 한국 = 위 함수 · 아래는 미국 홈 */
+        else fetch(NEWS_URL + '?v=' + Date.now()).then(function (r) { return r.json(); })
           .then(function (json) {
             var items = (json.items || []).filter(function (i) { return i && i.title; });
                   items.forEach(function (i) { if (!i.published && i.at) i.published = /[Z+]/.test(String(i.at).slice(10)) ? i.at : i.at + 'Z'; });   /* kr-news.json 은 시각이 at(UTC) */
-                  if (HOME_MKT === 'kr') items.sort(function (a, b) { return String(b.published || '').localeCompare(String(a.published || '')); });   /* 방송 · 사실을 시각 순으로 */
-            if (HOME_MKT === 'kr') items = krTidy(items);   /* 오늘만 · 같은 사건 한 줄 · 한 줄짜리 분야 묶음 */
             /* 번역된 제목이 있으면 그것을 쓴다 (fetch_news.py 가 Gemini 로 채운 title_ko). 분류는 영문 원제로 한다. */
             items.forEach(function (i) { i.title_en = i.title; if (i.title_ko) i.title = i.title_ko; });
             if (!items.length) throw new Error('no items');
@@ -3652,14 +3664,20 @@ body, body * { word-break: normal !important; overflow-wrap: break-word !importa
               tt = day + ' ' + tt.replace(/\s*(\d{4})년\s*\d{1,2}월\s*\d{1,2}일\s*/, ' ').trim();
             }
             var h = el('h3', 'post-card-title'), a = el('a'); a.href = link.href; triText(a, tt);   /* 목록에선 제목 앞 `Newfact 주요 기사 :` 를 뺀다(글 제목 자체는 검색용으로 그대로) */
-            var sn = el('div', 'post-card-snippet'), st = ((e.summary || {}).$t || '').replace(/[^{}]*\{[^{}]*\}/g, ' ').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/\s+/g, ' ').trim().replace(/^\d{2}\.\d{2}\s*(기사|종가|미국 종가|한국 종가)\s*/, '');   /* 요약 피드에 섞여 나오는 본문 <style> 글자(body:has(…){…}) · HTML 글자 코드 · 맨 앞 `11.29 기사` 날짜 줄을 뺀다 */
+            var sn = el('div', 'post-card-snippet'), st = ((e.summary || {}).$t || '').replace(/\(function\s*\(\)[\s\S]*$/, ' ').replace(/(^|[\s가-힣])[^{}가-힣\s"](?:[^{}가-힣"]|"[^"]*")*\{[^{}]*\}/g, '$1 ').replace(/(^|[\s가-힣])[^{}가-힣\s"](?:[^{}가-힣"]|"[^"]*")*\{[^{}]*\}/g, '$1 ').replace(/(^|[\s가-힣])[^{}가-힣\s"](?:[^{}가-힣"]|"[^"]*")*\{[^{}]*$/, '$1 ').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/\s+/g, ' ').trim().replace(/^\d{2}\.\d{2}\s*(기사|종가|미국 종가|한국 종가)\s*/, '');   /* 요약 피드에 섞여 나오는 본문 <script> 글자(끝까지) · <style> 글자(한글 없는 선택자 + {…}, 잘려 닫히지 않은 것도 — 앞 문장은 남김) · HTML 글자 코드 · 맨 앞 `11.29 기사` 날짜 줄을 뺀다 */
+            if (decodeURIComponent(lm[1]) === '인물 발언' && st.indexOf('?') >= 0) {   /* 인물 발언 = 그날 첫 이슈 질문의 답 한 문장(`엔비디아를 두고 … 냈습니다.`) — 질문 뒤 이슈 이름을 건너뛴다 */
+              var pa = st.slice(st.indexOf('?') + 1).trim(), pk = pa.search(/오늘 |인물들이 /), w0 = pa.split(' ')[0], w2 = w0 ? pa.indexOf(w0, w0.length) : -1;
+              pa = pk >= 0 && pk < 20 ? pa.slice(pk) : (w2 > 0 && w2 < 30 ? pa.slice(w2) : pa.replace(/^\S+\s+/, ''));
+              var pm = /^(.+?다\.)/.exec(pa); st = pm ? pm[1] : '';
+            }
             if (DATED) {   /* 날짜만 다르고 같은 안내 문장(`… 기준 · 매 거래일 장을 마감한 뒤 발행되는 리포트입니다. (… 무렵)`)은 빼고 그날 결과 첫 문장부터. 날짜는 제목에 있어 앞의 `11월 28일 (새벽)` 도 뺀다 */
               st = st.replace(/\/\*[\s\S]*$/, '').replace(/^\d{1,2}월 \d{1,2}일[^.]*?발행되는 리포트입니다\.\s*(\([^)]*\))?\s*/, '').replace(/^\d{1,2}월 \d{1,2}일\s*(새벽\s*|기준\s*)?/, '').replace(/(의견이 갈린 이슈는\?|많이 언급된 종목은\?|인물들이 많이 말한 이슈는\?)[\s\S]*$/, '').trim();
             }
             var tail = tt.split(' : ').pop();   /* 시황 `11.28 증시 시황 : 머리 줄` → 머리 줄 */
-            if (st.indexOf(tt) === 0) st = st.slice(tt.length).trim(); else if (st.indexOf(tail) === 0) st = st.slice(tail.length).trim();   /* 요약이 제목 글자로 시작하면 제목만큼 뺀다 */
+            var cut = function (t) { var k = t.replace(/\s+/g, ''), i = 0, n = 0; while (i < st.length && n < k.length) { if (/\s/.test(st.charAt(i))) { i++; continue; } if (st.charAt(i) !== k.charAt(n)) return 0; i++; n++; } return n === k.length ? i : 0; };
+            var ct = cut(tt) || cut(tail); if (ct) st = st.slice(ct).trim();   /* 요약이 제목 글자로 시작하면 제목만큼 뺀다 — 띄어쓰기 차이(`코스피·코스닥` · `코스피 · 코스닥`)는 무시 */
             if (st.indexOf('한눈에 보기') >= 0) st = st.slice(st.indexOf('한눈에 보기') + 6).trim();   /* 시황: 요약 앞에 지수 칸 숫자가 붙어 나와 `한눈에 보기` 다음 해설부터 */
-            st = st.replace(/^자료 사진(\s*·\s*[^·가-힣]+){0,2}\s*/, '');   /* 제목 아래 사진의 출처 줄(`자료 사진 · 저작자 · 조건`) */
+            st = st.replace(/^[^·.]{0,30}?자료 사진(\s*·\s*[^·가-힣]+){0,2}\s*/, '');   /* 제목 아래 사진의 출처 줄(`자료 사진 · 저작자 · 조건`, 앞에 사진 속 회사 이름표가 붙기도) */
             triText(sn, st);
             h.appendChild(a); if (!NODATE) body.appendChild(meta); body.appendChild(h); body.appendChild(sn); art.appendChild(body);
             return art;
@@ -4181,44 +4199,157 @@ body, body * { word-break: normal !important; overflow-wrap: break-word !importa
         b.parentNode.removeChild(b);
       })();
 
-      /* ============================================================ 제목 줄 구분선 = 바로 아래가 그림 · 카드면 뺀다
-         본문의 첫 보이는 요소(꾸밈 없는 감싸개는 안으로 들어가 봄)가 그림(img · figure · svg · canvas · video)이거나
-         네 변 외곽선 카드 · 색 바탕 카드면 body.pr-flat → .pr-sticky 아래 선을 지운다(카드 테두리와 선이 겹쳐 보이지 않게).
-         글마다 따로 지우는 것(시황 · 기사 렌더러의 :has 스타일)은 그대로 둔다 */
+      /* 시황 글 배너 라벨 — 홈 배너와 같은 이름(`한국 증시시황` · `미국 주간 시황` · `한국 주간 미리 보기` …)을 글 맨 위 배너에 얹는다.
+         이름 = 글의 라벨(증시 시황 · 주간 시황 · 한국 증시 / 미국 증시), 라벨이 없으면 머리글 data-edition 의 am(미국) · pm(한국). 미리 보기 = 제목 줄 `주간 미리 보기`.
+         테마에서 붙여 이미 나간 글에도 같이 보인다(다시 발행 없음). */
+      (function () {
+        var fig = document.querySelector('.post-body figure[data-bleed]');
+        if (!fig || fig.querySelector('.cm-pill')) return;
+        var labs = [].map.call(document.querySelectorAll('.post-labels a'), function (a) { return a.textContent.trim(); });
+        function has(n) { return labs.indexOf(n) >= 0; }
+        var head = document.querySelector('.post-body h2[data-headline]');
+        var ed = head && head.getAttribute('data-edition') || '';
+        if (!has('증시 시황') && !/-(am|pm)$/.test(ed)) return;
+        var mk = has('한국 증시') ? '한국' : has('미국 증시') ? '미국' : /-pm$/.test(ed) ? '한국' : /-am$/.test(ed) ? '미국' : '';
+        if (!mk) return;
+        var t = document.querySelector('.post-title'), title = (t ? t.textContent : document.title) || '';
+        var weekly = has('주간 시황') || /\d 주간 (시황|미리 보기) :/.test(title);
+        var name = mk + (weekly ? (/\d 주간 미리 보기 :/.test(title) ? ' 주간 미리 보기' : ' 주간 시황') : ' 증시시황');
+        var pill = document.createElement('span'); pill.className = 'cm-pill'; pill.textContent = name;
+        fig.classList.add('cm-fig'); fig.appendChild(pill);
+      })();
+
+      /* ============================================================ 만화로 보는 증시시황(전장 일지) = 시황 글의 떠 있는 원 (12-06 정식 발행)
+         시황 머리글 [data-edition="YYYY-MM-DD-am|pm"] 의 편 파일(newfact-diary.pages.dev/e/{편}.json, 전장 일지 워크플로가 올림)이 있을 때만 원을 띄운다 — 없으면(404 · 아직 안 씀 · 안 낸 편) 아무것도 안 함.
+         화면 = 목업 experiments/war-map/mock_float_story.py 와 같은 값: 원 지름 59 · 화면 오른쪽 6 · 배너 아래 끝에 원 가운데 · 제목 두 줄이 원 영역에 안 들어오게 줄바꿈/내림 ·
+         `한눈에 보기` 줄이 원 아래 끝까지 올라오면 숨김 · 누르면 맨 위로 → 배너가 위로 사라지고 그 자리에 일지가 펼쳐짐 · 바탕색 = 그날 주인공(하락 네이비 · 상승 주황 섞음 · 보합 보라 섞음) */
       (function () {
         'use strict';
-        var body = document.querySelector('.post-body');
-        if (!body || !document.querySelector('.pr-sticky')) return;
-        function shown(el) {
-          if (/^(STYLE|SCRIPT|TEMPLATE|LINK|META|BR)$/.test(el.tagName) || el.hidden) return false;
-          var cs = getComputedStyle(el);
-          return cs.display !== 'none' && cs.visibility !== 'hidden' && el.getBoundingClientRect().height > 0;
+        var head = document.querySelector('.post-body h2[data-headline][data-edition]');
+        var fig = document.querySelector('.post-body figure[data-bleed]');
+        if (!head || !fig || !window.fetch) return;
+        var key = head.getAttribute('data-edition');
+        if (!/^\d{4}-\d{2}-\d{2}-(am|pm)$/.test(key)) return;
+        var IMG = 'https://img.newfact.app/diary/', D = 59, GUT = 6, GAP = 2;
+        var PANEL = { down: ['#0F1626', '#26365F', '#1F2C4E'], up: ['#211916', '#3C3531', '#342C28'], mid: ['#201A2C', '#3A3446', '#322C3E'] };
+        var GIF = { down: 'float_down_b.gif', up: 'float_up_b.gif', mid: 'float_mid_b.gif' };
+        var CHEV = '<svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex:none;transform:rotate(180deg);"><path d="M4 6l4 4 4-4"/></svg>';
+        function esc(t) { var d = document.createElement('div'); d.textContent = t == null ? '' : String(t); return d.innerHTML; }
+        function css(p) {
+          return '#wf-btn{position:fixed;z-index:40;width:' + D + 'px;height:' + D + 'px;padding:0;border:0;border-radius:50%;background:#fff;box-shadow:0 2px 8px rgba(0,0,0,.12);overflow:hidden;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:opacity .2s,transform .2s;-webkit-tap-highlight-color:transparent;}' +
+            '#wf-btn img{display:block;width:100%;height:100%;object-fit:cover;}#wf-btn:active{transform:scale(.94);}#wf-btn.wf-hide{opacity:0;transform:scale(.8);pointer-events:none;}' +
+            'figure[data-bleed].wf-fig{overflow:hidden;transition:height .45s cubic-bezier(.4,0,.2,1),margin-bottom .45s;}figure[data-bleed].wf-fig img{transition:transform .45s cubic-bezier(.4,0,.2,1),opacity .45s;}figure[data-bleed].wf-up img{transform:translateY(-100%);opacity:0;}' +
+            '#wf-diary{overflow:hidden;height:0;margin:0 -14px;background:' + p[0] + ';transition:height .5s cubic-bezier(.4,0,.2,1),margin-bottom .5s;}#wf-diary.wf-on{margin-bottom:20px;}#wf-diary .wf-in{position:relative;padding:24px 14px 28px;}' +
+            '#wf-diary .wf-banner{display:block;width:369px;max-width:calc(100% + 7px)!important;height:auto;margin:20px 0 43px 7px;}' +
+            '#wf-x{position:absolute;top:10px;right:10px;z-index:1;display:flex;align-items:center;justify-content:center;width:35px;height:35px;border-radius:50%;background:' + p[1] + ';border:0;padding:0;cursor:pointer;-webkit-tap-highlight-color:transparent;}#wf-x:active{transform:scale(.92);}' +
+            '#wf-diary h3{margin:0 0 16px;font-size:26px;line-height:36px;font-weight:800;color:#fff;word-break:keep-all;}#wf-diary h4{margin:34px 0 16px;font-size:27px;line-height:37px;font-weight:800;color:#E5E9F2;word-break:keep-all;}' +
+            '#wf-diary figure{margin:0 0 12px;}#wf-diary figure img{display:block;width:100%;height:auto;border-radius:8px;}#wf-diary p b{font-weight:700;color:#fff;}' +
+            '#wf-diary p{margin:0 0 12px;font-size:22px;line-height:41px;color:#C9D1E0;word-break:keep-all;}' +
+            '#wf-diary .wf-q{margin:20px 0 8px;padding:11px 13px;border-radius:12px;border:1px dashed rgba(255,255,255,.32);font-size:22px;line-height:41px;font-weight:700;color:#fff;}#wf-diary .wf-say{font-size:22px;line-height:41px;color:#9AA6BD;}' +
+            '#wf-close{width:100%;margin:20px 0 0;font-family:inherit;cursor:pointer;display:flex;justify-content:center;align-items:center;gap:6px;padding:8px 12px;background:' + p[2] + ';border:1px solid ' + p[2] + ';border-radius:8px;color:#fff;font-size:14px;line-height:20px;font-weight:700;}#wf-close:active{background:' + p[1] + ';}';
         }
-        function first(p) { for (var c = p.firstElementChild; c; c = c.nextElementSibling) if (shown(c)) return c; return null; }
-        function painted(cs) { var b = cs.backgroundColor; return b && b !== 'transparent' && !/^rgba\(.*,\s*0\)$/.test(b) && !/^rgb\(255,\s*255,\s*255\)$/.test(b); }
-        function boxed(cs) { return parseFloat(cs.borderTopWidth) > 0 && parseFloat(cs.borderBottomWidth) > 0 && parseFloat(cs.borderLeftWidth) > 0; }
-        function check() {
-          var el = first(body), n = 0;
-          while (el && n++ < 8) {
-            if (el.getBoundingClientRect().width < body.getBoundingClientRect().width * 0.6) { el = null; break; }   /* 아이콘 · 배지 같은 작은 것은 카드가 아님 */
-            if (/^(IMG|FIGURE|PICTURE|SVG|svg|CANVAS|VIDEO)$/.test(el.tagName)) break;
-            var cs = getComputedStyle(el);
-            if (boxed(cs) || painted(cs)) break;
-            if (/^(H[1-6]|P|UL|OL|LI|TABLE|BLOCKQUOTE|SPAN|A|LABEL|BUTTON|DETAILS|SUMMARY)$/.test(el.tagName)) { el = null; break; }   /* 글자 요소 = 맨 위가 글자 */
-            if (parseFloat(cs.paddingTop) > 0 || parseFloat(cs.borderTopWidth) > 0 || el.textContent.trim() && !first(el)) { el = null; break; }
-            var c = first(el);
-            if (!c) { el = null; break; }
-            /* 감싸개 안 첫 요소 앞에 글자가 있으면 그 글자가 맨 위 */
-            var t = '', k = el.firstChild;
-            while (k && k !== c) { if (k.nodeType === 3) t += k.textContent; k = k.nextSibling; }
-            if (t.trim()) { el = null; break; }
-            el = c;
+        function panel(d) {
+          var h = '<div class="wf-in"><img class="wf-banner" src="' + IMG + 'banner_jjeon.webp" alt="쩐의 전쟁 만화로 보는 증시시황" width="1199" height="306">' +
+            '<button id="wf-x" type="button" aria-label="닫기"><svg width="14" height="14" viewBox="0 0 10 10" fill="none" stroke="#fff" stroke-width="1.4" stroke-linecap="round" aria-hidden="true"><path d="M2 2l6 6M8 2L2 8"/></svg></button>';
+          (d.cuts || []).forEach(function (c, i) {
+            h += i === 0 ? '<h3>#1 ' + esc(d.title) + '</h3>' : '<h4>#' + (i + 1) + ' ' + esc(c.sub || '') + '</h4>';
+            h += '<figure><img src="' + esc(c.img) + '" alt="AI 생성 이미지" width="1000" height="563" loading="lazy" decoding="async"></figure><p>' + c.html + '</p>';   /* c.html = diary_public.py 가 이스케이프한 글 + <b> 만 */
+          });
+          if (d.question) h += '<div class="wf-q">' + esc(d.question) + '</div>';
+          if (d.say && d.say.line) h += '<p class="wf-say">' + esc(d.say.who) + ': ' + esc(d.say.line) + '</p>';
+          return h + '<button id="wf-close" type="button"><span>접기</span> ' + CHEV + '</button></div>';
+        }
+        fetch('https://newfact-diary.pages.dev/e/' + key + '.json').then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
+          if (!d || d.key !== key || !d.cuts || !d.cuts.length) return;
+          var p = PANEL[d.mood] || PANEL.mid;
+          var st = document.createElement('style'); st.textContent = css(p); document.head.appendChild(st);
+          var ov = null; document.querySelectorAll('.post-body h2').forEach(function (h) { if (!ov && h.textContent.trim() === '한눈에 보기') ov = h; });
+          fig.classList.add('wf-fig');
+          var diary = document.createElement('div'); diary.id = 'wf-diary'; diary.setAttribute('aria-hidden', 'true'); diary.innerHTML = panel(d);
+          fig.parentNode.insertBefore(diary, fig.nextSibling);
+          var btn = document.createElement('button');
+          btn.id = 'wf-btn'; btn.type = 'button'; btn.setAttribute('aria-label', '만화로 보는 증시시황 열기');
+          btn.innerHTML = '<img src="' + IMG + (GIF[d.mood] || GIF.mid) + '" alt="">';
+          document.body.appendChild(btn);
+          var top0 = 0, open = false;
+          var tspan = head.querySelector('span>span:last-child') || head, orig = tspan.textContent;
+          function fitHead(left, cy) {   /* 제목 두 줄이 원(+GAP)에 안 들어오게: 첫 줄 = 원 왼쪽 끝 - GAP 앞에서 끝나는 마지막 낱말까지, 그래도 닿으면 제목을 내림 */
+            tspan.textContent = orig; head.style.paddingTop = '';
+            var cx = left + D / 2, R = D / 2, node = tspan.firstChild, words = orig.split(' '), pos = 0, cut = -1, top1 = null;
+            if (!node) return;
+            for (var i = 0; i < words.length; i++) {
+              pos += words[i].length;
+              if (!words[i].length) { pos += 1; continue; }
+              var rg = document.createRange(); rg.setStart(node, pos - 1); rg.setEnd(node, pos); var q = rg.getBoundingClientRect();
+              if (top1 === null) top1 = q.top; else if (q.top > top1 + 4) break;
+              if (q.right <= left - GAP) cut = pos;
+              pos += 1;
+            }
+            if (cut > 0 && cut < orig.length) tspan.innerHTML = esc(orig.slice(0, cut)) + '<br>' + esc(orig.slice(cut + 1));
+            var t1 = tspan.firstChild, need = 0;
+            for (var k = 0; k < t1.length; k++) {
+              var rr = document.createRange(); rr.setStart(t1, k); rr.setEnd(t1, k + 1); var c = rr.getBoundingClientRect();
+              var dx = Math.max(0, Math.max(c.left - cx, cx - c.right));
+              if (dx >= R + GAP) continue;
+              need = Math.max(need, cy + Math.sqrt(Math.max(0, (R + GAP) * (R + GAP) - dx * dx)) - (c.top + 3));
+            }
+            if (need > 0) head.style.paddingTop = (parseFloat(getComputedStyle(head).paddingTop) + Math.ceil(need)) + 'px';
           }
-          var s = getComputedStyle(el || body);
-          document.body.classList.toggle('pr-flat', !!el && (/^(IMG|FIGURE|PICTURE|SVG|svg|CANVAS|VIDEO)$/.test(el.tagName) || boxed(s) || painted(s)));
-        }
-        check();
-        window.addEventListener('load', check);
+          function check() {
+            if (open) { btn.classList.add('wf-hide'); return; }
+            btn.classList.toggle('wf-hide', !!(ov && ov.getBoundingClientRect().top < top0 + D));
+          }
+          function place() {   /* 원 자리 = 배너 아래 끝(문서 기준) - 반지름, 화면 오른쪽 끝 - GUT */
+            var r = fig.getBoundingClientRect();
+            top0 = Math.round(r.bottom + window.scrollY - D / 2);
+            btn.style.top = top0 + 'px';
+            var left = Math.round(Math.min(r.right, document.documentElement.clientWidth) - GUT - D);
+            btn.style.left = left + 'px';
+            fitHead(left, r.bottom);
+            check();
+          }
+          function toTop(cb) {
+            if (window.scrollY < 2) { cb(); return; }
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+            var t = setInterval(function () { if (window.scrollY < 2) { clearInterval(t); cb(); } }, 30);
+            setTimeout(function () { clearInterval(t); }, 3000);
+          }
+          btn.addEventListener('click', function () {
+            open = true; check();
+            toTop(function () {
+              fig.style.height = fig.offsetHeight + 'px'; fig.offsetHeight;
+              fig.classList.add('wf-up'); fig.style.height = '0px'; fig.style.marginBottom = '0px';
+              diary.style.height = diary.scrollHeight + 'px'; diary.classList.add('wf-on'); diary.setAttribute('aria-hidden', 'false');
+              setTimeout(function () { diary.style.height = 'auto'; }, 520);
+            });
+          });
+          function closeDiary() {
+            toTop(function () {
+              diary.style.height = diary.scrollHeight + 'px'; diary.offsetHeight;
+              diary.style.height = '0px'; diary.classList.remove('wf-on'); diary.setAttribute('aria-hidden', 'true');
+              var img = fig.querySelector('img');
+              fig.style.height = (img ? img.offsetHeight : 0) + 'px'; fig.style.marginBottom = '';
+              fig.classList.remove('wf-up');
+              setTimeout(function () { fig.style.height = ''; open = false; place(); }, 520);
+            });
+          }
+          document.getElementById('wf-close').addEventListener('click', closeDiary);
+          document.getElementById('wf-x').addEventListener('click', closeDiary);
+          window.addEventListener('scroll', check, { passive: true });
+          window.addEventListener('resize', function () { if (!open) place(); });
+          window.addEventListener('load', function () { if (!open) place(); });
+          var im = fig.querySelector('img'); if (im && !im.complete) im.addEventListener('load', function () { if (!open) place(); });
+          place();
+        }).catch(function () {});
+      })();
+
+      /* ============================================================ 내린 화면 표시 = html.nf-scrolled
+         맨 위에서 조금이라도 내리면 붙고, 맨 위로 돌아오면 뗀다 — 고정 제목 줄 아래 선을 내렸을 때만 그린다(CSS, 모든 상세 페이지) */
+      (function () {
+        'use strict';
+        var h = document.documentElement;
+        function mark() { h.classList.toggle('nf-scrolled', (window.scrollY || 0) > 0); }
+        mark(); window.addEventListener('scroll', mark, { passive: true });
       })();
 
       /* ============================================================ `함께 보는 페이지` 자리
@@ -4896,7 +5027,8 @@ body, body * { word-break: normal !important; overflow-wrap: break-word !importa
           var lis = [].slice.call(ul.children), shown = parseInt(ul.getAttribute('data-shown') || '5', 10), step = parseInt(ul.getAttribute('data-step') || '10', 10);
           var noun = ul.getAttribute('data-noun') || '뉴스', label = btn.querySelector('span');
           function hiddenN() { return lis.filter(function (li) { return li.hidden; }).length; }
-          function paint() { var h = hiddenN(); label.textContent = h ? noun + ' ' + Math.min(step, h) + '건 더 보기' : '접기'; btn.setAttribute('aria-expanded', String(!h)); }
+          var ofTotal = ul.getAttribute('data-more-fmt') === 'of-total';   /* `10/32 건 더보기` = 다음에 펼칠 수 / 전체 수 (한국 사실 날짜별 페이지) */
+          function paint() { var h = hiddenN(); label.textContent = !h ? '접기' : ofTotal ? Math.min(step, h) + '/' + lis.length + ' 건 더보기' : noun + ' ' + Math.min(step, h) + '건 더 보기'; btn.setAttribute('aria-expanded', String(!h)); }
           btn.addEventListener('click', function () {
             var h = hiddenN();
             if (!h) { lis.forEach(function (li, i) { li.hidden = i >= shown; }); ul.scrollIntoView({ block: 'nearest' }); }
@@ -4913,8 +5045,7 @@ body, body * { word-break: normal !important; overflow-wrap: break-word !importa
          분야 칩 [data-news-chips] [data-chip] 은 [data-news-list] li[data-theme] 을 거른다. `뉴스 n건 더 보기` [data-news-more] 는 li[data-more] 를 편다. */
       (function () {
         'use strict';
-        var root = document.querySelector('.post-body');
-        if (!root) return;
+        var root = document.querySelector('.post-body') || document.body;   /* 한국 홈 `Newfact 브리핑` 줄(본문 밖)도 같은 팝업 */
         /* 팝업 위 팝업: 팝업 안의 [data-news-pop](예: 증시 전망 `관련 주식 정보` 목록의 기사 줄)을 누르면 위에 한 겹 더 띄우고,
            닫으면(× · 바깥 · Esc) 맨 위 한 겹만 닫혀 아래 목록 팝업으로 돌아간다. 겹마다 상자를 따로 둔다(pool) */
         var stack = [], pool = [];
@@ -4937,7 +5068,7 @@ body, body * { word-break: normal !important; overflow-wrap: break-word !importa
         }
         document.addEventListener('keydown', function (e) { if (stack.length && e.key === 'Escape') closeTop(); });
         function open(id, from) {
-          var src = root.querySelector('[data-news-pop-body="' + id + '"]');
+          var src = document.querySelector('[data-news-pop-body="' + id + '"]');
           if (!src) return;
           var depth = stack.length, pop = pool[depth] || (pool[depth] = make(depth));
           pop.querySelector('.rt-pop-title').textContent = src.getAttribute('data-news-pop-title') || '';
@@ -4948,9 +5079,9 @@ body, body * { word-break: normal !important; overflow-wrap: break-word !importa
           stack.push({ p: pop, from: from });
           pop.querySelector('.rt-pop-close').focus();
         }
-        root.addEventListener('click', function (e) {
+        document.addEventListener('click', function (e) {
           var a = e.target.closest('[data-news-pop]');
-          if (!a || !root.contains(a)) return;
+          if (!a || a.closest('.news-pop')) return;   /* 팝업 안 줄은 팝업 상자가 연다(팝업 위 팝업) */
           e.preventDefault(); e.stopPropagation();
           open(a.getAttribute('data-news-pop'), a);
         }, true);
@@ -4962,6 +5093,7 @@ body, body * { word-break: normal !important; overflow-wrap: break-word !importa
         var items = [].slice.call(list.querySelectorAll('li[data-theme]')), shown = parseInt(list.getAttribute('data-shown') || '10', 10), opened = false, extra = 0, current = '주요 뉴스';
         /* 한국 리포트: 첫 칩 이름 = 렌더러가 준 것(`Newfact` = 전체 보기), data-step 이 있으면 누를 때마다 그만큼(10건씩), 버튼 글자 = data-more-label. 없으면 기본 동작(미국) */
         var firstChip = chips.querySelector('[data-chip]'), step = parseInt(list.getAttribute('data-step') || '10', 10), moreLabel = list.getAttribute('data-more-label') || '뉴스';
+        var ofTotal = list.getAttribute('data-more-fmt') === 'of-total';
         if (firstChip) current = firstChip.getAttribute('data-chip');
         var pickChip = current;
         function apply() {
@@ -4973,7 +5105,7 @@ body, body * { word-break: normal !important; overflow-wrap: break-word !importa
             if (hit && hide) hidden++;
             li.hidden = hide;
           });
-          if (more) { more.style.display = hidden ? '' : 'none'; var t = more.querySelector('span'); if (t) t.textContent = moreLabel + ' ' + (step ? Math.min(step, hidden) : hidden) + '건 더 보기'; }
+          if (more) { more.style.display = hidden ? '' : 'none'; var t = more.querySelector('span'); if (t) t.textContent = ofTotal ? Math.min(step || hidden, hidden) + '/' + n + ' 건 더보기' : moreLabel + ' ' + (step ? Math.min(step, hidden) : hidden) + '건 더 보기'; }   /* data-more-fmt="of-total" = `10/59 건 더보기`(다음에 펼칠 수 / 그 탭 전체) */
           var first = true;
           items.forEach(function (li) { if (li.hidden) return; li.style.boxShadow = first ? 'none' : 'inset 0 1px 0 #E2E8F0'; first = false; });
         }
@@ -5256,13 +5388,56 @@ body, body * { word-break: normal !important; overflow-wrap: break-word !importa
         }
       })();
 
+      /* ============================================================ 글 목록(라벨) 고정 제목 줄
+         전체 메뉴 목록 페이지 통일 — 라벨 목록도 상세 페이지 · 칼럼 · 증시 전망 목록과 같은 머리 줄: 뒤로 · 메뉴 이름 · 공유 · (폰) 메뉴.
+         이름 = 전체 메뉴 이름 그대로(데일리 브리핑 = 미국 증시 리포트, 인물 발언 = 주요 인물 발언), Newfact 목록은 로고 | 작은 글씨.
+         `○○ 목록` 제목 칸(.section-head)을 이 줄로 바꾼다. 폰 메뉴 버튼 자리 = 아래 상세 페이지(폰) 블록이 공유 버튼 뒤로 옮긴다 */
+      (function () {
+        'use strict';
+        if (!document.body.classList.contains('label-view') || document.querySelector('.pr-sticky')) return;
+        var sh = document.querySelector('.reports .section-head');
+        var lm = /\/search\/label\/([^/?#]+)/.exec(location.pathname);
+        if (!sh || !lm) return;
+        var label = decodeURIComponent(lm[1]);
+        var NAME = { '데일리 브리핑': '미국 증시 리포트', '인물 발언': '주요 인물 발언' }, name = NAME[label] || label;
+        var head = document.createElement('div'); head.className = 'pr-sticky';
+        var back = document.createElement('a'); back.className = 'pr-back'; back.href = '/'; back.setAttribute('aria-label', '홈');
+        back.innerHTML = '<svg viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 3.5L5.5 8 10 12.5"/></svg>';
+        back.addEventListener('click', function (e) { if (window.asTitleBack) window.asTitleBack(e, function () { return '/'; }); });
+        var title = document.createElement('h1'); title.className = 'post-title';
+        var txt = document.createElement('span'); txt.className = 'post-title-text';
+        var lab = document.createElement('span'); lab.className = 'post-title-label';
+        var logo = /^Newfact /.test(name) && document.querySelector('.navbar svg.logo-full');
+        if (logo) {   /* Newfact 뉴스 = 로고 | 뉴스 (칼럼 목록 머리 줄과 같은 꼴) */
+          var box = document.createElement('span'); box.className = 'nf-title';
+          var lg = logo.cloneNode(true); lg.setAttribute('class', 'nf-title-logo'); box.appendChild(lg);
+          var sub = document.createElement('span'); sub.className = 'nf-title-sub'; sub.textContent = name.replace(/^Newfact /, ''); box.appendChild(sub);
+          lab.appendChild(box);
+        } else lab.textContent = name;
+        txt.appendChild(lab); title.appendChild(txt);
+        var meta = document.createElement('span'); meta.className = 'post-title-meta';
+        var btn = document.createElement('button'); btn.type = 'button'; btn.className = 'title-share'; btn.setAttribute('aria-label', '공유');
+        btn.innerHTML = '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' +
+          '<circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 10.7l6.8-4M8.6 13.3l6.8 4"/></svg>';
+        btn.addEventListener('click', function () {   /* 목록 페이지 = 주소 공유(폰 공유 창) · 안 되면 주소 복사 */
+          var url = location.href.replace(/[?&]m=1\b/, '');
+          if (navigator.share) { navigator.share({ title: name, url: url }).catch(function () {}); return; }
+          if (navigator.clipboard) navigator.clipboard.writeText(url).then(function () { btn.setAttribute('aria-label', '주소 복사됨'); }, function () { window.prompt('주소를 복사하세요', url); });
+          else window.prompt('주소를 복사하세요', url);
+        });
+        meta.appendChild(btn); title.appendChild(meta);
+        head.appendChild(back); head.appendChild(title);
+        sh.parentNode.replaceChild(head, sh);
+        document.title = name + ' - Newfact';
+      })();
+
       /* ============================================================ 상세 페이지(폰) = 로고 줄 없음 · 메뉴 버튼은 제목 줄 공유 버튼 뒤.
          폰 폭(680px 이하)에서만 — PC 는 그대로. 고정 제목 줄(.pr-sticky)이 있는 글 보기에서
          메뉴 버튼(.nav-toggle)을 공유 버튼 바로 뒤로, 서랍(#primary-menu)은 body 로 꺼내(로고 줄을 숨겨도 열리게) body.detail-nav 를 붙인다 — 로고 줄 숨김은 CSS(build_theme).
          폭이 PC 로 바뀌면 둘 다 제자리로 */
       (function () {
         'use strict';
-        var head = document.querySelector('body.item-view .pr-sticky');
+        var head = document.querySelector('body.item-view .pr-sticky, body.label-view .pr-sticky');   /* 라벨 목록도 같은 머리 줄(위 글 목록 블록) */
         var toggle = document.querySelector('.navbar .nav-toggle'), menu = document.getElementById('primary-menu');
         if (!head || !toggle || !menu || !window.matchMedia) return;
         var tHome = { p: toggle.parentNode, n: toggle.nextSibling }, mHome = { p: menu.parentNode, n: menu.nextSibling };
