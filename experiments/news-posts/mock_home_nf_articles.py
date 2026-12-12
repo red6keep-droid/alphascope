@@ -72,6 +72,19 @@ def card():
 
 
 
+# 아래 `오늘의 Newfact` 구획 이름 시안(사용자 12-12: 사실만 빠르게 팝업으로 확인하는 자리 — 이름 후보) — 화면 아래 단추로 바꿔 봄(목업 전용)
+NAMES = [("now", "지금", "오늘의 @"), ("a", "A안 (추천)", "@ 한눈에"), ("b", "B안", "@ 한 줄 사실"), ("c", "C안", "@ 브리핑"), ("d", "D안", "@ 짧은 소식")]   # @ = Newfact(로고 글꼴)
+NAME_BAR = ('<div style="position:fixed;left:50%;bottom:84px;transform:translateX(-50%);z-index:999;display:flex;gap:4px;padding:6px;background:#111;border-radius:12px;box-shadow:0 4px 16px rgba(0,0,0,.25);white-space:nowrap;">'
+            + "".join(f'<button data-nm="{k}" data-nm-t="{html.escape(t)}" style="font:700 13px/18px sans-serif;padding:9px 9px;border:0;border-radius:8px;background:transparent;color:#fff;">{lab}</button>' for k, lab, t in NAMES)
+            + '</div><script>(function(){var set=function(b,go){var nt=document.getElementById("news-title");if(!nt)return;var t=b.getAttribute("data-nm-t").split("@");'
+            'var sp=document.createElement("span");sp.appendChild(document.createTextNode(t[0]));var w=document.createElement("span");w.className="brand-word";w.textContent="Newfact";sp.appendChild(w);sp.appendChild(document.createTextNode(t[1]));'
+            '[].slice.call(nt.childNodes).forEach(function(c){if(!(c.classList&&c.classList.contains("report-icon")))nt.removeChild(c);});nt.appendChild(sp);'
+            'document.querySelectorAll("[data-nm]").forEach(function(x){var on=x===b;x.style.background=on?"#fff":"transparent";x.style.color=on?"#111":"#fff";});'
+            'if(go)nt.scrollIntoView({block:"center"});};'
+            'document.addEventListener("click",function(e){var b=e.target.closest("[data-nm]");if(b)set(b,true);});'
+            'var m=/nm=(\\w+)/.exec(location.search);setTimeout(function(){set(document.querySelector("[data-nm=\\""+(m?m[1]:"now")+"\\"]"),!!m);},800);})();</script>')
+
+
 def main():
     import subprocess
     page = subprocess.run(["curl", "-s", "-m", "30", LIVE], capture_output=True, check=True).stdout.decode("utf-8")   # 이 맥 파이썬은 인증서 묶음이 없어 curl
@@ -79,7 +92,7 @@ def main():
     key = "<div class='report-col' hidden='hidden' id='issue-col'>"   # 한국 증시 카드 다음 · Hot Issue 앞
     i = page.index(key)
     page = page[:i] + CSS + "\n<!-- (목업) Newfact 주요 기사 A안 -->\n" + card() + page[i:]
-    page = page.replace("</body>", ROLL + "</body>", 1)
+    page = page.replace("</body>", ROLL + NAME_BAR + "</body>", 1)
     os.makedirs(os.path.dirname(OUT), exist_ok=True)
     open(OUT, "w", encoding="utf-8").write(page)
     print(OUT)
