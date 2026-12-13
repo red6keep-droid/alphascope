@@ -16,7 +16,7 @@ import re
 import subprocess
 import sys
 
-# (이름, 자산, 브랜치, 경로 정규식, 날짜 읽는 법) — 날짜 = name: 파일 이름의 날짜 · line: 줄의 date/day 칸 · keys: json 열쇠가 날짜 · gzname: {연}/{월-일}.jsonl.gz · none
+# (이름, 자산, 브랜치, 경로 정규식, 날짜 읽는 법) — 날짜 = name: 파일 이름의 날짜 · line: 줄의 date/day/at/published_at 칸 · keys: json 열쇠가 날짜 · rows: json 한 파일의 rows[] 줄 · gzname: {연}/{월-일}.jsonl.gz · none
 REGISTRY = [
     ("미국 시장 그날 상태", "시장 상태", "report-state", r"/history/(\d{4}-\d{2}-\d{2})\.json$", "name"),
     ("미국 시장 판정 · 스냅샷 · 고른 뉴스", "시장 상태", "report-state", r"/records/(verdicts|snapshots|issues)/\d{4}(-\d{2})?\.jsonl$", "line"),
@@ -35,6 +35,10 @@ REGISTRY = [
     ("한국 종목 · 시장 판정", "종목 · 시장 상태", "kr-state", r"/data/records/verdicts/\d{4}(-\d{2})?\.jsonl$", "line"),
     ("한국 종목 의견 요약 — 그날 보여 준 신호 · 목표가 · 방송 의견", "종목", "kr-state", r"/data/records/opinion/\d{4}-\d{2}\.jsonl$", "line"),   # 2026-11-27
     ("한국 이익 예상", "종목", "kr-state", r"/est_history\.json$", "keys"),
+    ("한국 증권사 목표가 (텔레그램)", "전망", "kr-state", r"/data/broker_tg\.json$", "rows"),   # 2026-12-13 대장 줄 — 10-17 ~, 지우지 않음
+    ("한국 업종 · 테마 ETF 순자산 (110개)", "테마 상태", "kr-state", r"/data/records/kr_flows(_hist)?/\d{4}-\d{2}\.jsonl$", "line"),   # 2026-12-13 대장 줄 — 12-02 ~ · 지난 값 2020-01 ~
+    ("미국 이익 예상", "종목", "nvda-state", r"/radar/est_history\.json$", "keys"),   # 2026-12-13 대장 줄 — 10-30 ~
+    ("엔비디아 원천 자료 — 공시 · 임원 거래 · 증권사 · 소송 · 분기 표", "종목 · 이슈", "nvda-state", r"/output/state/(items|cases|quarterly)\.jsonl$", "line"),   # 2026-12-13 대장 줄
     ("간단 종목 카드 판정 — 바뀐 날만 (한국 · 미국)", "종목", "quick-records", r"^records/verdicts/\d{4}-\d{2}\.jsonl$", "line"),   # 2026-12-01 — 마지막 날 = 마지막으로 바뀐 날
     ("방송 이슈 분류", "이슈", "media-state", r"/records/(issues|verdicts)/\d{4}(-\d{2})?\.jsonl$", "line"),
     ("인물 발언 분류", "이슈", "radar-state", r"/records/(issues|verdicts)/\d{4}(-\d{2})?\.jsonl$", "line"),
@@ -62,7 +66,7 @@ def _line_dates(raw):
             d = json.loads(line)
         except ValueError:
             continue
-        v = str(d.get("date") or d.get("day") or "")[:10]
+        v = str(d.get("date") or d.get("day") or d.get("at") or d.get("published_at") or "")[:10]
         if re.match(r"\d{4}-\d{2}-\d{2}$", v):
             first = v if first is None or v < first else first
             last = v if last is None or v > last else last
@@ -100,6 +104,11 @@ def compute(mirror):
                 it["n"] += sum(1 for x in raw.splitlines() if x.strip())
             elif how == "line":
                 f, l, n = _line_dates(git(mirror, "cat-file", "blob", meta.split()[2]))
+                dates += [x for x in (f, l) if x]
+                it["n"] += n
+            elif how == "rows":
+                rows = json.loads(git(mirror, "cat-file", "blob", meta.split()[2])).get("rows") or []
+                f, l, n = _line_dates("\n".join(json.dumps(r) for r in rows))
                 dates += [x for x in (f, l) if x]
                 it["n"] += n
             elif how == "keys":
