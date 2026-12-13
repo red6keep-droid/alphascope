@@ -146,6 +146,8 @@ def runs_by_day(fact_docs):
     """facts 문서(part 여럿) → {날짜: [(시각, 실행, 문서들) …] 늦은 순}. ⑤ 가 지난 36시간을 다시 묶으므로 같은 날 실행끼리 합치지 않는다(사건 이름이 실행마다 달라 겹침)."""
     runs = {}
     for d in fact_docs:
+        if (d.get("market") or "kr") != "kr":   # 미국 회차 문서(market "us", 59절 R77)는 한국 날짜 파일에 넣지 않는다 — 12-11 파일이 미국 회차 48801380144 로 채워졌던 것(12-13)
+            continue
         runs.setdefault(str(d.get("run")), []).append(d)
     days = {}
     for run, ds in runs.items():
