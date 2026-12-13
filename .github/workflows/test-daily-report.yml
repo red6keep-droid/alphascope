@@ -36,6 +36,7 @@ env:
   # workflow_dispatch를 건다 — 그 실행도 스케줄로 취급한다 (infra/cron-trigger).
   IS_SCHEDULED: ${{ github.event_name == 'schedule' || inputs.scheduled == true }}
   FRED_API_KEY: ${{ secrets.FRED_API_KEY }}
+  EDGAR_USER_AGENT: ${{ secrets.EDGAR_USER_AGENT }}   # SEC 상장 신고서 목록(feed_records) — SEC 는 연락처 있는 이름만 받는다. 없으면 SEC 목록만 건너뜀
   # yfinance 예비 사슬 (experiments/price_source.py, 2026-10-21). 없는 키는 그 단계를 건너뛴다
   POLYGON_API_KEY: ${{ secrets.POLYGON_API_KEY }}
   TWELVEDATA_API_KEY: ${{ secrets.TWELVEDATA_API_KEY }}

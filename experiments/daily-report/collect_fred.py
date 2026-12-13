@@ -98,6 +98,16 @@ RECORD_SERIES = {
     "hy_spread": "BAMLH0A0HYM2",   # 하이일드 채권 가산 금리 (ICE BofA, 일별)
     "ig_spread": "BAMLC0A0CM",     # 투자 등급 회사채 가산 금리 (ICE BofA, 일별)
     "baa_10y": "BAA10Y",           # Baa 회사채 − 10년 국채 (무디스, 일별)
+    # 업계 경기(재료 지도 B3-2a 미국) — 지역 연준 기업 설문, 월별
+    "philly_mfg": "GACDFSA066MSFRBPHI",   # 필라델피아 연준 제조업 현재 경기
+    "ny_mfg": "GACDISA066MSFRBNY",        # 뉴욕 연준 제조업 현재 경기(엠파이어)
+    "dallas_mfg": "BACTSAMFRBDAL",        # 댈러스 연준 제조업 경기
+    "dallas_svc": "TSSOSBACTSAMFRBDAL",   # 댈러스 연준 서비스업 경기
+    "cfnai": "CFNAI",                     # 시카고 연준 전국 활동 지수(85개 지표)
+    # 투자자 매매(C⑥ 미국) — 연준 자금순환, 미국 주식 순매수(분기, 백만 달러)
+    "flow_households": "BOGZ1FU153064105Q",   # 가계
+    "flow_foreign": "BOGZ1FU263064105Q",      # 외국인
+    "flow_mutual_funds": "BOGZ1FU653064100Q", # 뮤추얼 펀드
 }
 
 

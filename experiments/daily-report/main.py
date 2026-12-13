@@ -141,6 +141,11 @@ def record_day(input_data, history):
         items.update({f"index/{k}": x for k, x in ((input_data.get("market") or {}).get("indices") or {}).items()})
         items.update({f"news/{x.get('link') or x.get('title')}": x for x in input_data.get("news") or [] if isinstance(x, dict)})
         m = DR.append_changed(state, "values/daily", items, "daily")
+        try:   # 공식 발표 목록 — 한국은행 · 재정경제부 · SEC 상장 신고서 (새 글만)
+            import feed_records
+            feed_records.record(state)
+        except Exception as e:  # noqa: BLE001
+            print(f"::warning::[그날 기록] 발표 목록 실패: {e!r}")
         print(f"[그날 기록] 데일리 일봉 {n}줄 · 값 {len(items)}개 중 바뀐 것 {m}줄")
     except Exception as e:  # noqa: BLE001
         print(f"::warning::[그날 기록] 데일리 실패: {e!r}")

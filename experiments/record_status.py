@@ -50,6 +50,7 @@ REGISTRY = [
     ("그날 일봉 — 간단 종목 (한국 · 미국)", "종목", "quick-records", r"^records/bars/(kr|us)/\d{4}-\d{2}\.jsonl$", "line"),   # 2026-12-13
     ("그날 값 — 간단 종목 상세 · 실적 · 공시 재무 · 시총 순위", "종목", "quick-records", r"^records/values/quick/\d{4}-\d{2}\.jsonl$", "line"),   # 2026-12-13 — 바뀐 것만
     ("한국 종목 공매도 — 거래 · 잔고 (한국거래소)", "종목", "quick-records", r"^records/short/kr/\d{4}-\d{2}\.jsonl$", "line"),   # 2026-12-13 — 거래 = 다음 실행 · 잔고 = 이틀 늦게
+    ("공식 발표 목록 — 한국은행 · 재정경제부 · SEC 상장 신고서", "이슈", "report-state", r"/records/feeds/\d{4}-\d{2}\.jsonl$", "line"),   # 2026-12-13 — 새 글만
     ("방송 이슈 분류", "이슈", "media-state", r"/records/(issues|verdicts)/\d{4}(-\d{2})?\.jsonl$", "line"),
     ("인물 발언 분류", "이슈", "radar-state", r"/records/(issues|verdicts)/\d{4}(-\d{2})?\.jsonl$", "line"),
     ("한국 기사 사건별 사실 (날짜 파일)", "이슈", "kr-facts", r"^kr/facts/(\d{4}-\d{2}-\d{2})\.json$", "name"),

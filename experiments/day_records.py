@@ -176,6 +176,7 @@ PRESETS = {
             ("peer_fin.json", "peer_rows", 1, "rows"),
             ("peer_fin.json", "peer_shares", 1, "shares"),
             ("peer_fin.json", "peer_earn", 1, "earn"),
+            ("peer_fin.json", "peer_groups", 1, "groups"),   # 같은 업종 비교 묶음 = 경쟁사 목록(재료 지도 B5-1)
             ("rank_state.json", "rank", 1, None, ("history",)),
         ],
     },
