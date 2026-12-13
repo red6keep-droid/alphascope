@@ -7,6 +7,7 @@
 - 공매도 거래(vol) — 그날 공매도 수량 · 금액 · 전체 거래 대비 비중. 거래소는 그날 밤 10시 뒤 낸다 → 다음 실행이 받는다
 - 공매도 잔고(bal) — 잔고 수량 · 금액 · 상장 주식 대비 비중. 이틀 늦게 나온다(T+2)
 그래서 실행마다 최근 --days 일을 다시 묻고, (날짜, 종목/종류) 처음 본 값만 적는다(day_records.append_new).
+- 지수 구성 종목(코스피 200 · 코스닥 150, 재료 지도 A23-1 한국) — 같은 로그인으로, 바뀐 날만 {rec}/records/index/kr
 
 계정 = 환경 변수 KRX_ID · KRX_PW(무료 회원, 2025-12 부터 조회에 로그인 필요). 공개 저장소 실행 로그라
 아이디 · 비밀번호 · 쿠키는 어디에도 찍지 않는다. 로그인 실패 · 자료 없음이면 경고 한 줄 뒤 0(다른 수집은 계속).
@@ -90,6 +91,32 @@ def fetch_day(sess, ymd):
     return out
 
 
+INDEXES = {"kospi200": ("1", "028"), "kosdaq150": ("2", "203")}   # (indIdx 묶음, indIdx2 지수 번호)
+
+
+def index_members(sess):
+    """최근 거래일의 지수 구성 종목 {이름: [종목 코드]} — 오늘 것이 아직 없으면 하루씩 앞으로(최대 7일)."""
+    out = {}
+    day = datetime.datetime.now(DR.KST).date()
+    for name, (g, t) in INDEXES.items():
+        for i in range(8):
+            d = day - datetime.timedelta(days=i)
+            if d.weekday() >= 5:
+                continue
+            r = sess.post(DATA_URL, data={"bld": "dbms/MDC/STAT/standard/MDCSTAT00601", "indIdx": g, "indIdx2": t, "trdDd": d.strftime("%Y%m%d")},
+                          headers={"User-Agent": UA, "Referer": REFERER}, timeout=20)
+            time.sleep(GAP)
+            try:
+                rows = r.json().get("output") or []
+            except ValueError:
+                rows = []
+            codes = sorted(x["ISU_SRT_CD"] for x in rows if x.get("ISU_SRT_CD"))
+            if len(codes) >= 100:   # 덜 읽힌 날은 적지 않는다(가짜 편출 막기)
+                out[name] = codes
+                break
+    return out
+
+
 def record(rec, codes, days=7):
     """최근 days 일(주말 뺌)을 묻고 우리 종목만 덧붙인다. 쓴 줄 수."""
     codes = {c.split(".")[0] for c in codes if c}
@@ -118,6 +145,11 @@ def record(rec, codes, days=7):
             seen_days.append(d.strftime("%m-%d"))
     n = DR.append_new(rec, "short/kr", rows)
     print(f"[공매도] 받은 날 {' '.join(seen_days) or '없음'} · 우리 종목 줄 {len(rows)} · 새로 적음 {n}")
+    try:
+        mem = index_members(sess)
+        print(f"[지수 구성] {' · '.join(f'{k} {len(v)}' for k, v in mem.items()) or '없음'} · 바뀐 것 {DR.append_changed(rec, 'index/kr', mem, 'krx')}줄")
+    except Exception as e:  # noqa: BLE001
+        print(f"::warning::[지수 구성] 실패: {type(e).__name__}")
     return n
 
 

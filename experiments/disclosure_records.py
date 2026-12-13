@@ -31,13 +31,14 @@ def _load(path):
 def kr_rows(window):
     """dart_list.json {days: {YYYYMMDD: [{c, t, no, d}]}} → 기록 줄."""
     out = []
-    for rows in ((window or {}).get("days") or {}).values():
-        for r in rows or []:
-            no, d = r.get("no"), str(r.get("d") or "")
-            if not no or len(d) != 8:
-                continue
-            out.append({"date": f"{d[:4]}-{d[4:6]}-{d[6:]}", "source": "dart", "id": f"kr/{no}",
-                        "code": r.get("c"), "title": r.get("t"), "no": no})
+    for key, src in (("days", "dart"), ("stake_days", "dart_stake")):   # stake = 지분 공시(대량보유 · 임원 소유) — 화면엔 없음, 기록만
+        for rows in ((window or {}).get(key) or {}).values():
+            for r in rows or []:
+                no, d = r.get("no"), str(r.get("d") or "")
+                if not no or len(d) != 8:
+                    continue
+                out.append({"date": f"{d[:4]}-{d[4:6]}-{d[6:]}", "source": src, "id": f"kr/{no}",
+                            "code": r.get("c"), "title": r.get("t"), "no": no, **({"filer": r["f"]} if r.get("f") else {})})
     return out
 
 

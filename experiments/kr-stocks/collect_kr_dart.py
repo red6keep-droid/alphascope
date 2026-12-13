@@ -205,7 +205,7 @@ def filings(cache_path, codes, key=None, days=7, tag="kr"):
             continue   # 이틀 지난 날은 다 받은 것으로 — 오늘 · 어제만 다시
         if not key:
             break
-        rows, page = [], 1
+        rows, stake, page = [], [], 1   # stake = 화면에서 빼는 지분 공시(대량보유 · 임원 소유 등) — 기록용으로만 따로(재료 지도 A10 · N8)
         while True:
             try:
                 j = requests.get(f"{API}/list.json", timeout=60,
@@ -221,16 +221,20 @@ def filings(cache_path, codes, key=None, days=7, tag="kr"):
                 break
             for it in j.get("list", []) or []:
                 sc = it.get("stock_code") or ""
-                if sc in codes and not SKIP_DISC.search(it.get("report_nm", "")):
-                    rows.append({"c": sc, "t": re.sub(r"\s+", " ", it["report_nm"]).strip(), "no": it["rcept_no"], "d": it["rcept_dt"]})
+                if sc in codes:
+                    row = {"c": sc, "t": re.sub(r"\s+", " ", it["report_nm"]).strip(), "no": it["rcept_no"], "d": it["rcept_dt"],
+                           **({"f": it["flr_nm"]} if it.get("flr_nm") else {})}   # f = 제출인(지분 공시는 누가 샀나 · 팔았나의 주인)
+                    (stake if SKIP_DISC.search(it.get("report_nm", "")) else rows).append(row)
             if page >= int(j.get("total_page") or 1):
                 break
             page += 1
             time.sleep(0.3)
         if rows is not None:
             cache["days"][ds] = rows
+            cache.setdefault("stake_days", {})[ds] = stake
     keep = {d.strftime("%Y%m%d") for d in want}
     cache["days"] = {k: v for k, v in cache["days"].items() if k in keep}
+    cache["stake_days"] = {k: v for k, v in (cache.get("stake_days") or {}).items() if k in keep}
     cache["calls"] = calls
     print(f"[{tag}] DART 공시 목록 {calls}번 · 우리 종목 공시 {sum(len(v) for v in cache['days'].values())}건({days}일)")
     return cache
