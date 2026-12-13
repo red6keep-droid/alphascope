@@ -383,6 +383,12 @@ def main():
                 KSR.record(a.records, kr_syms)
             except Exception as e:  # noqa: BLE001
                 print(f"::warning::[공매도] 실패: {e!r}")
+        if us_syms:   # 미국 하루 공매도 거래량(FINRA 일별 파일, 키 없음) — 최근 7일을 다시 묻고 처음 본 값만
+            try:
+                import us_short_records as USR
+                USR.record(a.records, us_syms)
+            except Exception as e:  # noqa: BLE001
+                print(f"::warning::[미국 공매도] 실패: {e!r}")
     got = {m["sym"]: series(bars_all.get(m["sym"])) for m in metas if len(bars_all.get(m["sym"]) or []) >= 2}
     newest = {}
     for m in metas:

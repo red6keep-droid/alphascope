@@ -205,7 +205,7 @@ def filings(cache_path, codes, key=None, days=7, tag="kr"):
             continue   # 이틀 지난 날은 다 받은 것으로 — 오늘 · 어제만 다시
         if not key:
             break
-        rows, stake, page = [], [], 1   # stake = 화면에서 빼는 지분 공시(대량보유 · 임원 소유 등) — 기록용으로만 따로(재료 지도 A10 · N8)
+        rows, stake, offer, page = [], [], [], 1   # offer = 증권신고서(지분증권 — 전 시장, 새 상장 회사는 아직 종목 코드 없음 · 채무증권 — 우리 종목) — 보호예수 · 신용등급 원문 읽기용   # stake = 화면에서 빼는 지분 공시(대량보유 · 임원 소유 등) — 기록용으로만 따로(재료 지도 A10 · N8)
         while True:
             try:
                 j = requests.get(f"{API}/list.json", timeout=60,
@@ -221,6 +221,10 @@ def filings(cache_path, codes, key=None, days=7, tag="kr"):
                 break
             for it in j.get("list", []) or []:
                 sc = it.get("stock_code") or ""
+                nm = it.get("report_nm", "")
+                if "지분증권" in nm or ("채무증권" in nm and sc in codes):   # 지분 = 전 시장(새 상장 · 유상증자 보호예수) · 채무 = 우리 종목만(신용등급). 파생결합증권 · 일괄신고 투자설명서는 뺌
+                    offer.append({"c": sc, "t": re.sub(r"\s+", " ", it["report_nm"]).strip(), "no": it["rcept_no"], "d": it["rcept_dt"],
+                                  "n": it.get("corp_name"), "k": it.get("corp_code")})
                 if sc in codes:
                     row = {"c": sc, "t": re.sub(r"\s+", " ", it["report_nm"]).strip(), "no": it["rcept_no"], "d": it["rcept_dt"],
                            **({"f": it["flr_nm"]} if it.get("flr_nm") else {})}   # f = 제출인(지분 공시는 누가 샀나 · 팔았나의 주인)
@@ -232,9 +236,11 @@ def filings(cache_path, codes, key=None, days=7, tag="kr"):
         if rows is not None:
             cache["days"][ds] = rows
             cache.setdefault("stake_days", {})[ds] = stake
+            cache.setdefault("offer_days", {})[ds] = offer
     keep = {d.strftime("%Y%m%d") for d in want}
     cache["days"] = {k: v for k, v in cache["days"].items() if k in keep}
     cache["stake_days"] = {k: v for k, v in (cache.get("stake_days") or {}).items() if k in keep}
+    cache["offer_days"] = {k: v for k, v in (cache.get("offer_days") or {}).items() if k in keep}
     cache["calls"] = calls
     print(f"[{tag}] DART 공시 목록 {calls}번 · 우리 종목 공시 {sum(len(v) for v in cache['days'].values())}건({days}일)")
     return cache

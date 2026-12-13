@@ -360,9 +360,13 @@ jobs:
       - name: Disclosure records (공시 기록)
         if: always() && steps.state.outputs.rec != ''
         continue-on-error: true
+        env:
+          DART_API_KEY: ${{ secrets.DART_API_KEY }}   # 공시 원문(공급계약 상대 · 증권신고서 보호예수 · 신용등급) — dart_docs
         run: |
           python experiments/disclosure_records.py --rec "${{ steps.state.outputs.rec }}" \
             --kr /tmp/qcache/dart_list.json --kr experiments/kr-stocks/data/dart_list.json --us /tmp/qcache/edgar_us.json
+          python experiments/dart_docs.py --rec "${{ steps.state.outputs.rec }}" \
+            --kr /tmp/qcache/dart_list.json --kr experiments/kr-stocks/data/dart_list.json || echo "::warning::공시 원문 읽기 실패 — 공시 기록은 그대로"
 
       # 간단 종목 판정 기록 — 덧붙이기만 하는 브랜치(force 없음, 이력 남김). 화면 · 게시와 상관없이 그날 판정을 남긴다.
       # 월별 파일(records/verdicts/YYYY-MM.jsonl) + 지금 판정(quick_last.json). 바뀐 것이 없으면 커밋하지 않는다

@@ -54,6 +54,9 @@ REGISTRY = [
     ("유명 투자자 13F 보유 내역 (14곳)", "종목", "report-state", r"/records/13f/[a-z_]+/\d{18}\.json\.gz$", "none"),   # 2026-12-13 — 신고마다 한 파일
     ("지수 구성 종목 — S&P 500 (바뀐 날만)", "시장 상태", "report-state", r"/records/index/us/\d{4}-\d{2}\.jsonl$", "line"),   # 2026-12-13
     ("지수 구성 종목 — 코스피 200 · 코스닥 150 (바뀐 날만)", "시장 상태", "quick-records", r"^records/index/kr/\d{4}-\d{2}\.jsonl$", "line"),   # 2026-12-13
+    ("미국 종목 하루 공매도 거래량 (FINRA)", "종목", "quick-records", r"^records/short/us/\d{4}-\d{2}\.jsonl$", "line"),   # 2026-12-13
+    ("한국 공급계약 원문 — 계약 상대 · 지역 · 금액 (거래처 목록)", "종목", "quick-records", r"^records/contracts/kr/\d{4}-\d{2}\.jsonl$", "line"),   # 2026-12-13
+    ("한국 증권신고서 원문 — 보호예수 · 신용등급 문단", "종목", "quick-records", r"^records/offers/kr/\d{4}-\d{2}\.jsonl$", "line"),   # 2026-12-13
     ("방송 이슈 분류", "이슈", "media-state", r"/records/(issues|verdicts)/\d{4}(-\d{2})?\.jsonl$", "line"),
     ("인물 발언 분류", "이슈", "radar-state", r"/records/(issues|verdicts)/\d{4}(-\d{2})?\.jsonl$", "line"),
     ("한국 기사 사건별 사실 (날짜 파일)", "이슈", "kr-facts", r"^kr/facts/(\d{4}-\d{2}-\d{2})\.json$", "name"),
