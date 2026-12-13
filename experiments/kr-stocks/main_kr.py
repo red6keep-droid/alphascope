@@ -72,12 +72,16 @@ if __name__ == "__main__":
                 print("[kr] 보고서 `매출 및 수주상황` 읽기는 새벽 실행으로 — 이번 화면은 지난 캐시")
         except Exception as e:  # noqa: BLE001
             print(f"::warning::[kr] 잠정실적 · 사업 부문 실패 (지난 캐시로): {e!r}")
-    if not cached:   # 기록 먼저, 렌더링 나중 (2026-11-07, 데이터-기록-계획 3부 10-1 의 5) — 카드 판정 · 애널리스트 · 방송 의견 → data/records (kr-state, A5-4)
-        try:
-            record(a)
-        except Exception as e:  # noqa: BLE001
-            print(f"::warning::[kr] 기록 저장 실패 (페이지는 계속): {e!r}")
-    pages = render_kr.write_all(a, OUT, snap, extra=extra)
+    # 카드 판정 · 애널리스트 · 방송 의견 → data/records (kr-state). 실적 · 의견 · 방송 값은 write_all 이 채우므로 기록은 그 뒤,
+    # 화면 그리기가 실패해도 그때까지 채운 값으로 기록은 남긴다(finally).
+    try:
+        pages = render_kr.write_all(a, OUT, snap, extra=extra)
+    finally:
+        if not cached:
+            try:
+                record(a)
+            except Exception as e:  # noqa: BLE001
+                print(f"::warning::[kr] 기록 저장 실패 (페이지는 계속): {e!r}")
     if not cached:   # 의견 탭 요약 문단이 오늘 보여 준 값(신호 · 평균 목표가 · 방송 의견 id) → data/records/opinion — 내일 화면의 비교 대상
         try:
             render_kr.OC.save(render_kr.OP_STATE)
