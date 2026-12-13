@@ -337,6 +337,13 @@ jobs:
             echo "::warning::레이더 일봉 파일 없음 — 오늘 돈의 흐름 기록 없음"
           fi
 
+      # 그날 받은 값 기록 — 레이더 일봉(최근 5개, 처음 본 날만) · 작업 파일 값(바뀐 것만) → $STATE_DIR/radar/records/{bars,values/radar}. 아래 Save state 가 저장
+      - name: Day records (그날 받은 값)
+        if: always()
+        continue-on-error: true
+        run: |
+          [ -d experiments/stock-radar/data ] && python experiments/day_records.py radar --data experiments/stock-radar/data --out "$STATE_DIR/radar" || echo "레이더 자료 없음"
+
       # 옛 엔비디아 날짜 글의 가격 그림(nvda-price-{day}.webp)을 gh-pages 에 올리던 단계 · 캐시 비우기는 2026-11-17 뺐다 —
       # 날짜 글은 11-01 끝나 아무 글도 그 그림을 안 쓰는데 하루 1장씩 gh-pages 에 쌓였다. 남은 그림은 30일 정리(image_prune.py)가 지운다.
 

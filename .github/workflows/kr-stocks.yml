@@ -406,6 +406,12 @@ jobs:
           # 홈 카드는 옛 글로 연결되면 안 된다(11-10 미국 카드) — 내용 확인까지
           [ -f deploy-home/cards/kr-report.json ] && bash .github/scripts/jsd_purge.sh cards/kr-report.json deploy-home/cards/kr-report.json || true
 
+      # 그날 받은 값 기록 — 일봉(최근 5개, 처음 본 날만) · 작업 파일 값(바뀐 것만) → data/records/{bars,values/kr}. 아래 Save state 가 records 째 올린다
+      - name: Day records (그날 받은 값)
+        if: always()
+        continue-on-error: true
+        run: python experiments/day_records.py kr --data "$KR_DIR/data" --out "$KR_DIR/data"
+
       # 상태 저장 — snapshot 은 매번 새로 받으므로 빼고, 이어서 쌓는 것 · 마지막 자금 흐름(flows.json)
       - name: Save state (kr-state branch)
         if: always()

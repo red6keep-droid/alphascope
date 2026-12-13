@@ -111,7 +111,39 @@ def collect():
         print(f"prices.json 저장 완료 -> {PRICES_PATH}")
     elif os.path.exists(PRICES_PATH):
         os.remove(PRICES_PATH)
+    record_day(input_data, history)
     return input_data
+
+
+def record_day(input_data, history):
+    """그날 받은 값 기록 — 시계열 최근 5봉(처음 본 날만) → state/records/bars,
+    거시 · 선물 포지션 · 지수 · 일정 · 뉴스(바뀐 것만) → state/records/values/daily. 실패해도 리포트는 계속."""
+    try:
+        import day_records as DR
+        state = os.path.join(OUTPUT_DIR, "state")
+        bars = {}
+        for sym, s in ((history or {}).get("series") or {}).items():
+            ds = s.get("dates") or []
+            bars[sym] = [{"day": d, **{k: (s.get(k) or [None] * len(ds))[i] for k in ("open", "high", "low", "close")}}
+                         for i, d in enumerate(ds)]
+        n = DR.append_new(state, "bars", DR.bar_rows(bars, "yahoo"))
+        items = {}
+        for key in ("macro", "cftc", "calendar"):
+            v = input_data.get(key)
+            if isinstance(v, dict) and key != "calendar":
+                items.update({f"{key}/{k}": x for k, x in v.items()})
+            elif v:
+                items[key] = v
+        try:   # 신용 스프레드 — 기록만(리포트 입력엔 없음)
+            items.update({f"fred/{k}": x for k, x in collect_fred.collect_record_series().items()})
+        except Exception as e:  # noqa: BLE001
+            print(f"::warning::[그날 기록] 신용 스프레드 실패: {e!r}")
+        items.update({f"index/{k}": x for k, x in ((input_data.get("market") or {}).get("indices") or {}).items()})
+        items.update({f"news/{x.get('link') or x.get('title')}": x for x in input_data.get("news") or [] if isinstance(x, dict)})
+        m = DR.append_changed(state, "values/daily", items, "daily")
+        print(f"[그날 기록] 데일리 일봉 {n}줄 · 값 {len(items)}개 중 바뀐 것 {m}줄")
+    except Exception as e:  # noqa: BLE001
+        print(f"::warning::[그날 기록] 데일리 실패: {e!r}")
 
 
 def run_analysis():

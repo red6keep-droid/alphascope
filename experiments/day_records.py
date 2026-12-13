@@ -147,3 +147,85 @@ def record_files(base, kind, source, specs):
     n = append_changed(base, kind, items, source)
     print(f"[그날 기록] {kind} 항목 {len(items)} · 바뀐 것 {n}줄")
     return n
+
+
+# ---------------------------------------------------------------- 실행별 묶음 — 워크플로가 부른다
+#   python experiments/day_records.py radar --data experiments/stock-radar/data --out "$STATE_DIR/radar"
+#   python experiments/day_records.py kr    --data experiments/kr-stocks/data   --out experiments/kr-stocks/data
+# 이미 날짜별로 쌓이는 파일(est_history · iv_history · records/)과 받은 값에서 계산만 한 파일(history · rets · mclose)은 뺀다.
+PRESETS = {
+    "radar": {
+        "bars": [("snapshot.json", "bars", "yahoo")],
+        "values": [
+            ("snapshot.json", "caps", 1, "caps"),
+            ("snapshot.json", "earnings", 1, "earnings"),
+            ("detail_cache.json", "detail", 2, "stocks"),
+            ("detail_cache.json", "blob", 1, "blobs"),
+            ("extra.json", "extra", 2, None, ("day", "capex", "stocks", "edgar")),
+            ("extra.json", "extra_stock", 2, "stocks"),
+            ("extra.json", "edgar", 1, "edgar"),
+            ("capex.json", "capex", 1, "series"),
+            ("court.json", "court", 1),
+            ("etf_flows.json", "etf_flows", 1, "funds"),
+            ("etf_fund.json", "etf_fund", 1),
+            ("fred_us.json", "fred_us", 1, None, ("fetched",)),
+            ("fred_industry.json", "fred_industry", 1, None, ("fetched",)),
+            ("fred_bigtech.json", "fred_bigtech", 1, None, ("fetched",)),
+            ("peer_fin.json", "peer_px", 1, "px"),
+            ("peer_fin.json", "peer_info", 1, "info"),
+            ("peer_fin.json", "peer_rows", 1, "rows"),
+            ("peer_fin.json", "peer_shares", 1, "shares"),
+            ("peer_fin.json", "peer_earn", 1, "earn"),
+            ("rank_state.json", "rank", 1, None, ("history",)),
+        ],
+    },
+    "kr": {
+        "bars": [("snapshot.json", "bars", "yahoo"), ("snapshot.json", "us_bars", "yahoo")],
+        "values": [
+            ("snapshot.json", "caps", 1, "caps"),
+            ("detail_cache.json", "detail", 2, "stocks"),
+            ("detail_cache.json", "blob", 1, "blobs"),
+            ("extra.json", "extra", 2, None, ("day", "stocks")),
+            ("extra.json", "extra_stock", 2, "stocks"),
+            ("dart_prelim.json", "dart_prelim", 1),
+            ("dart_fin_all.json", "dart_fin", 1),
+            ("dart_biz.json", "dart_biz", 1),
+            ("dart_earn.json", "dart_earn", 1, "days"),
+            ("dart_company.json", "dart_company", 1, "map"),
+            ("nps.json", "nps", 1, None, ("checked",)),
+            ("etf_kr_holdings.json", "etf_kr", 1),
+            ("etf_fund.json", "etf_fund", 1),
+            ("flows.json", "flows", 2, None, ("fetched_at", "source", "bsi", "fin_q")),
+            ("flows.json", "flows_bsi", 2, "bsi"),
+            ("flows.json", "flows_fin_q", 2, "fin_q"),
+            ("bsi_down.json", "bsi_down", 1),
+            ("turns.json", "turns", 1),
+            ("rank_state.json", "rank", 1, None, ("history",)),
+        ],
+    },
+}
+
+
+def run_preset(name, data, out):
+    p = PRESETS[name]
+    n_bar = 0
+    for fname, key, source in p["bars"]:
+        try:
+            with open(os.path.join(data, fname), encoding="utf-8") as f:
+                bars = (json.load(f) or {}).get(key) or {}
+        except (OSError, ValueError):
+            bars = {}
+        n_bar += append_new(out, "bars", bar_rows(bars, source))
+    print(f"[그날 기록] {name} 일봉 {n_bar}줄")
+    specs = [(os.path.join(data, s[0]),) + tuple(s[1:]) for s in p["values"]]
+    return record_files(out, f"values/{name}", name, specs)
+
+
+if __name__ == "__main__":
+    import argparse
+    ap = argparse.ArgumentParser()
+    ap.add_argument("preset", choices=sorted(PRESETS))
+    ap.add_argument("--data", required=True)
+    ap.add_argument("--out", required=True)
+    a = ap.parse_args()
+    run_preset(a.preset, a.data, a.out)

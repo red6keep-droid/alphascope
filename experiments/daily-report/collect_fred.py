@@ -93,6 +93,33 @@ def collect_fred(api_key=None):
     return result
 
 
+# 기록만 하는 시리즈 — 리포트 입력(macro)엔 넣지 않는다. 신용 스프레드(재료 지도 C⑫ 미국), state/records/values/daily 에 그날 값
+RECORD_SERIES = {
+    "hy_spread": "BAMLH0A0HYM2",   # 하이일드 채권 가산 금리 (ICE BofA, 일별)
+    "ig_spread": "BAMLC0A0CM",     # 투자 등급 회사채 가산 금리 (ICE BofA, 일별)
+    "baa_10y": "BAA10Y",           # Baa 회사채 − 10년 국채 (무디스, 일별)
+}
+
+
+def collect_record_series(api_key=None):
+    """RECORD_SERIES 의 최근 두 관측. 키가 없거나 실패하면 그 시리즈만 빠진다."""
+    api_key = api_key or os.environ.get("FRED_API_KEY")
+    if not api_key:
+        return {}
+    session = requests.Session()
+    session.headers.update({"User-Agent": "alpha-scope/daily-report (test)"})
+    out = {}
+    for name, sid in RECORD_SERIES.items():
+        try:
+            rec = _last_value(session, api_key, sid)
+        except requests.RequestException as e:
+            print(f"FRED {sid} 수집 실패 (기록만): {e}")
+            continue
+        if rec:
+            out[name] = {**rec, "series": sid}
+    return out
+
+
 def _load_json(path):
     try:
         with open(path, encoding="utf-8") as f:

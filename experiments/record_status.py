@@ -41,6 +41,14 @@ REGISTRY = [
     ("엔비디아 원천 자료 — 공시 · 임원 거래 · 증권사 · 소송 · 분기 표", "종목 · 이슈", "nvda-state", r"/output/state/(items|cases|quarterly)\.jsonl$", "line"),   # 2026-12-13 대장 줄
     ("간단 종목 카드 판정 — 바뀐 날만 (한국 · 미국)", "종목", "quick-records", r"^records/verdicts/\d{4}-\d{2}\.jsonl$", "line"),   # 2026-12-01 — 마지막 날 = 마지막으로 바뀐 날
     ("공시 기록 — 한국 DART 목록 · 미국 8-K · Form 4", "이슈", "quick-records", r"^records/disclosures/(kr|us)/\d{4}-\d{2}\.jsonl$", "line"),   # 2026-12-13 — 8일 창 작업 파일이 지우기 전에 덧붙임
+    ("그날 일봉 — 미국 시장 · 원자재 · 지수", "시장 상태", "report-state", r"/records/bars/\d{4}-\d{2}\.jsonl$", "line"),   # 2026-12-13 — 최근 5봉, 처음 본 날만
+    ("그날 값 — 거시 · 선물 포지션 · 신용 스프레드 · 지수 · 일정 · 뉴스", "시장 상태", "report-state", r"/records/values/daily/\d{4}-\d{2}\.jsonl$", "line"),   # 2026-12-13 — 바뀐 것만
+    ("그날 일봉 — 미국 정식 종목", "종목", "nvda-state", r"/radar/records/bars/\d{4}-\d{2}\.jsonl$", "line"),   # 2026-12-13
+    ("그날 값 — 미국 정식 종목 상세 · 재무 · 업계 FRED · 소송 · ETF", "종목", "nvda-state", r"/radar/records/values/radar/\d{4}-\d{2}\.jsonl$", "line"),   # 2026-12-13 — 바뀐 것만
+    ("그날 일봉 — 한국 정식 종목 · 비교 미국", "종목", "kr-state", r"/data/records/bars/\d{4}-\d{2}\.jsonl$", "line"),   # 2026-12-13
+    ("그날 값 — 한국 정식 종목 상세 · DART · 자금 흐름 · 업황 · ETF", "종목", "kr-state", r"/data/records/values/kr/\d{4}-\d{2}\.jsonl$", "line"),   # 2026-12-13 — 바뀐 것만
+    ("그날 일봉 — 간단 종목 (한국 · 미국)", "종목", "quick-records", r"^records/bars/(kr|us)/\d{4}-\d{2}\.jsonl$", "line"),   # 2026-12-13
+    ("그날 값 — 간단 종목 상세 · 실적 · 공시 재무 · 시총 순위", "종목", "quick-records", r"^records/values/quick/\d{4}-\d{2}\.jsonl$", "line"),   # 2026-12-13 — 바뀐 것만
     ("방송 이슈 분류", "이슈", "media-state", r"/records/(issues|verdicts)/\d{4}(-\d{2})?\.jsonl$", "line"),
     ("인물 발언 분류", "이슈", "radar-state", r"/records/(issues|verdicts)/\d{4}(-\d{2})?\.jsonl$", "line"),
     ("한국 기사 사건별 사실 (날짜 파일)", "이슈", "kr-facts", r"^kr/facts/(\d{4}-\d{2}-\d{2})\.json$", "name"),
