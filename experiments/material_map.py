@@ -65,7 +65,9 @@ KR_MARKET_FIELD = {   # kr-state records/market/{연}/{날짜}.json
     "market.rates": ("B2-4",),   # 아래 칸이 표에 없을 때
 }
 US_MARKET_FIELD = {   # report-state history/{날짜}.json
-    "series": ("B1",), "position": ("B1",), "normal": ("B1",), "split": ("B1",), "breadth": ("조건:시장 폭",),
+    "series": ("B1",), "series.CL=F": ("B3-1",), "series.GC=F": ("B3-1",), "series.HG=F": ("B3-1",), "series.GLD": ("B3-1",),
+    "series.^TNX": ("B2-4",), "series.^FVX": ("B2-4",), "series.^IRX": ("B2-4",), "series.KRW=X": ("B2-4",), "series.HYG": ("C⑫",), "series.TLT": ("B2-4",),
+    "series.EWY": ("N6",), "series.^VIX": ("조건:시장 충격 국면",), "position": ("B1",), "normal": ("B1",), "split": ("B1",), "breadth": ("조건:시장 폭",),
     "sectors": ("C⑧",), "rs": ("C⑧",), "rs_idx": ("C⑧",), "regime": ("조건:증시 분위기",), "status": ("조건:증시 분위기",),
     "mood": ("조건:증시 분위기",), "shock": ("조건:시장 충격 국면",), "vix": ("조건:시장 충격 국면",), "tech_idx": ("조건:지수 기술지표 방향",),
     "rates": ("B2-4",), "rates.fed_funds": ("B2-2",), "fx": ("B2-4",), "korea": ("N6", "B5-3"), "ewy": ("N6",),

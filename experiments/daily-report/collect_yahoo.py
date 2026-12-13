@@ -42,6 +42,7 @@ HISTORY_UNIVERSE = {
     "mega": ["NVDA", "AAPL", "MSFT", "GOOGL", "AMZN", "META", "AVGO", "TSLA", "BRK-B", "LLY"],
     "link": ["^SOX", "EWY"],   # EWY = 미국에 상장된 한국 주식 상장지수펀드 — 한국장 탭 매일 바뀌는 값
     "fx": ["KRW=X"],
+    "commodity": ["CL=F", "GC=F", "HG=F"],   # 원자재 시세 — 유가(WTI) · 금 · 구리 선물. 같은 묶음 요청, 화면에는 아직 안 씀 — 그날 상태 기록(history)에 남기려고
 }
 OPEN_SYMBOLS = ("^GSPC", "^IXIC", "^DJI", "^RUT")   # 시가 · 고가 · 저가도 남기는 심볼 (2026-11-07)
 # 50일선과 그 기울기까지 보려면 3개월(약 63거래일)은 빠듯하다.
