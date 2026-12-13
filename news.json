@@ -1,6 +1,105 @@
 {
-  "updated_at": "2026-12-13 12:46:41 UTC",
+  "updated_at": "2026-12-13 21:46:33 UTC",
   "items": [
+    {
+      "title": "U.S. disputes Iran's claim that five oil tankers hit mines and caught fire in the Strait of Hormuz",
+      "source": "CNBC",
+      "link": "https://www.cnbc.com/2026/12/13/iran-strait-of-hormuz-tankers-mine-strikes.html",
+      "published": "2026-12-13 21:13:06",
+      "title_ko": "미국은 호르무즈 해협에서 유조선 5척이 기뢰에 부딪혀 화재가 발생했다는 이란의 주장을 반박했다",
+      "summary_ko": "미군 군함의 유조선 호위에도 발생했다는 이란 혁명수비대 해군의 발표",
+      "lines": [
+        "이란 혁명수비대 해군의 유조선 기뢰 피격 주장",
+        "미 중부사령부의 호르무즈 해협 기뢰 제거 완료 발표"
+      ]
+    },
+    {
+      "title": "Vance calls on all Fortune 100 CEOs to support Trump Accounts",
+      "source": "CNBC",
+      "link": "https://www.cnbc.com/2026/12/13/jd-vance-employer-trump-accounts.html",
+      "published": "2026-12-13 17:42:59",
+      "title_ko": "밴스는 모든 포춘 100대 기업 CEO들에게 트럼프 계좌를 지지할 것을 촉구한다",
+      "summary_ko": "J.D. 밴스 부통령의 포춘 100대 기업 CEO 대상 트럼프 계좌 지원 촉구",
+      "lines": [
+        "J.D. 밴스 부통령의 포춘 100대 기업 CEO 대상 트럼프 계좌 지원 촉구",
+        "재무부의 2025년부터 2028년 사이 출생 아동 대상 1000달러 일시 예치금 지급 계획"
+      ]
+    },
+    {
+      "title": "Voters more concerned about corruption in Trump admin. than anywhere else, CNBC survey shows",
+      "title_ko": "유권자들은 트럼프 행정부의 부패를 가장 우려하고 있다고 CNBC 설문조사가 보여준다",
+      "summary_ko": "워시는 연준 풋을 없쌸다. 이것이 주식 접근법을 어떻게 바꾸는가",
+      "source": "CNBC",
+      "link": "https://www.cnbc.com/2026/12/13/corruption-trump-democrats-cnbc-poll.html",
+      "published": "2026-12-13 17:39:45",
+      "tag": "그 밖",
+      "bundle": 7,
+      "lines": [
+        "유권자들은 트럼프 행정부의 부패를 가장 우려하고 있다고 CNBC 설문조사가 보여준다",
+        "워시는 연준 풋을 없쌸다. 이것이 주식 접근법을 어떻게 바꾸는가",
+        "임종 시 가장 많이 하는 후회와 사람들이 성공에 대해 끝까지 이해하지 못하는 것, 호스피스 간호사에 따르면",
+        "핵심 고객: 며칠 동안 내 401(k)를 볼 수 없었다. 故 노름 맥도널드가 이를 이해하는 데 어떻게 도움을 주는가",
+        "헤지펀드들이 2026년 주식 시장의 빠른 리스크 재가격화에 대한 초기 힌트를 제공했다",
+        "인공지능 사용이 사고방식을 바꿀 수 있다: 뇌가 하는 일을 통제해야 한다고 신경과학자는 말한다",
+        "인공지능이 이번 홀리데이 시즌 쇼핑객의 선물 찾기 방식을 바꾸고 있다"
+      ]
+    },
+    {
+      "title": "미중 G20 정상회의 및 무역·수출 통제 갈등",
+      "title_ko": "미중 G20 정상회의 및 무역·수출 통제 갈등",
+      "summary_ko": "미·중 정상회담을 앞두고 의회의 대중국 반도체 수출 통제 강화 움직임이 미중 관계와 글로벌 무역에 부담으로 작용함",
+      "source": "블룸버그",
+      "link": "https://www.youtube.com/watch?v=rjWceZ_Wnbs",
+      "published": "2026-12-13 16:36:06",
+      "kind": "media",
+      "tag": "관세 · 무역",
+      "direction": "negative",
+      "n_channels": 1,
+      "lines": [
+        "도널드 트럼프 미국 대통령 마이애미 G20 정상회의 주최 및 시진핑 중국 국가주석과 회동 예정",
+        "애틀랜틱 카운슬 다니엘 타넨바움 발언 : 의회의 추가 수출 통제 조치가 통과될 경우 중국의 보복 대응을 유발할 수 있음"
+      ]
+    },
+    {
+      "title": "Anthropic CEO Amodei says AI technology is 'unpredictable' and industry leaders need to be deeply concerned",
+      "source": "CNBC",
+      "link": "https://www.cnbc.com/2026/12/13/anthropic-dario-amodei-ai-safety.html",
+      "published": "2026-12-13 15:46:31",
+      "title_ko": "앤트로픽 CEO 아모데이는 인공지능 기술이 예측 불가능하며 업계 리더들이 깊이 우려해야 한다고 말했다",
+      "summary_ko": "칩과 소프트웨어 산업 리더들의 인공지능 시스템 본질 오해 언급",
+      "lines": [
+        "앤스로픽 CEO 다리오 아모데이 인공지능 기술 예측 불가능성 경고",
+        "엔비디아 젠슨 황 및 메타 마크 저커버그 안전 우려 지적"
+      ]
+    },
+    {
+      "title": "What is neuralese? Why Microsoft is worried about how AI agents communicate",
+      "source": "CNBC",
+      "link": "https://www.cnbc.com/2026/12/13/neuralese-microsoft-ai-safety-warning.html",
+      "published": "2026-12-13 14:50:37",
+      "title_ko": "뉴럴리즈란 무엇인가? 마이크로소프트가 인공지능 에이전트의 소통 방식에 대해 우려하는 이유",
+      "summary_ko": "인간의 이해를 넘어선 인공지능의 언어 발명",
+      "lines": [
+        "마이크로소프트의 12월 8일 블로그 게시글 발표",
+        "인공지능 리스크 관련 마이크로소프트의 경고 발행"
+      ]
+    },
+    {
+      "title": "소기업의 AI 도입 및 인프라 투자",
+      "title_ko": "소기업의 AI 도입 및 인프라 투자",
+      "summary_ko": "AI 관련 투자가 지속되는 가운데 소기업들의 AI 툴 지출이 급증하며 경제적 혁신을 이끌고 있음",
+      "source": "블룸버그",
+      "link": "https://www.youtube.com/watch?v=gvW5ooiBrZU",
+      "published": "2026-12-13 13:25:37",
+      "kind": "media",
+      "tag": "AI 투자 · 반도체 수요",
+      "direction": "positive",
+      "n_channels": 2,
+      "lines": [
+        "올해 9월 기준 소기업 신용카드의 AI 툴 거래 건수 전년 대비 4배 증가",
+        "마스터카드 경제연구소 Michel Meyer 발언 : 인프라 투자를 넘어 기업들의 AI 도입과 비즈니스 변화로 확산 중"
+      ]
+    },
     {
       "title": "BP weathered takeover talk. Now investors want to know what it’ll do with its Iran war windfall",
       "source": "CNBC",
@@ -11,150 +110,6 @@
       "lines": [
         "BP의 장기 전략 발표 예정",
         "뉴욕에서 열리는 BP 투자자의 날 개최"
-      ]
-    },
-    {
-      "title": "Auto industry slump gives booming defense sector a hiring boost",
-      "source": "CNBC",
-      "link": "https://www.cnbc.com/2026/12/13/auto-slump-defense-renk.html",
-      "published": "2026-12-13 06:00:01",
-      "title_ko": "자동차 산업 침체, 호황 누리는 방산 부문에 고용 증가 효과 제공",
-      "summary_ko": "렌크 CEO, 생산 확대로 이어지고 있다고 언급",
-      "lines": [
-        "독일 자동차 산업 부진에 따른 방산 기업 인력 확보 용이",
-        "방산 부품 제조사 렝크의 생산 확대 추진"
-      ]
-    },
-    {
-      "title": "Trump signs funding bill to avoid government shutdown",
-      "source": "CNBC",
-      "link": "https://www.cnbc.com/2026/12/12/trump-signs-funding-bill-to-avoid-government-shutdown.html",
-      "published": "2026-12-12 22:01:53",
-      "title_ko": "트럼프, 정부 폐쇄 피하기 위한 예산안 서명",
-      "summary_ko": "임시 예산안으로 3월 중순까지 기관 자금 지원",
-      "lines": [
-        "도널드 트럼프 미국 대통령의 연방정부 셧다운 방지 임시 예산안 서명",
-        "3월 19일까지의 연방 기관 임시 자금 지원 법안 통과"
-      ]
-    },
-    {
-      "title": "Trump expected to sign Vietnam trade deal and meet China's Xi at G20 summit",
-      "source": "CNBC",
-      "link": "https://www.cnbc.com/2026/12/12/trump-expected-to-sign-vietnam-trade-deal-meet-xi-at-g20-summit.html",
-      "published": "2026-12-12 20:28:14",
-      "summary_ko": "월요일 베트남과의 무역 협정 서명 예정",
-      "lines": [
-        "월요일 베트남과의 무역 협정 서명 예정",
-        "화요일 저녁 시진핑 중국 국가주석과의 마이애미 만찬 회동 예정"
-      ]
-    },
-    {
-      "title": "Principal customer: I haven’t been able to see my 401(k) for days. How the late Norm Macdonald is helping me make sense of it all",
-      "title_ko": "핵심 고객: 며칠 동안 내 401(k)를 볼 수 없었다. 故 노름 맥도널드가 이를 이해하는 데 어떻게 도움을 주는가",
-      "summary_ko": "'비관적인 시장이 아니다': 핌코, 변동성 대응 핵심 도구로 채권 ETF 주목",
-      "source": "CNBC",
-      "link": "https://www.cnbc.com/make-it/2026/12/12/principal-outage-401k-access-industry-regulations-concerns.html",
-      "published": "2026-12-12 18:20:23",
-      "tag": "그 밖",
-      "bundle": 3,
-      "lines": [
-        "핵심 고객: 며칠 동안 내 401(k)를 볼 수 없었다. 故 노름 맥도널드가 이를 이해하는 데 어떻게 도움을 주는가",
-        "'비관적인 시장이 아니다': 핌코, 변동성 대응 핵심 도구로 채권 ETF 주목",
-        "AI 자금 조달 우려와 매파적 연준이 주식을 타격하다. 우리가 매도하고 매수하는 종목은 다음과 같다"
-      ]
-    },
-    {
-      "title": "'Not crawl under your desk' situation, but Janus Henderson Investors delivers bull market warning as growth scare concerns climb",
-      "source": "CNBC",
-      "link": "https://www.cnbc.com/2026/12/12/bull-market-warning-janus-henderson-reacts-to-fed-hikes-growth-scare.html",
-      "published": "2026-12-12 18:00:01",
-      "title_ko": "'책상 밑으로 숨을 상황은 아님', 야누스 헨더슨 인베스터스, 성장 둔화 우려 속 강세장 경고 전달",
-      "summary_ko": "마이클 콘토풀로스, 성장 둔화 우려 속 딜레마 발생 가능성 경고",
-      "lines": [
-        "제너시스 헨더슨, 이익 성장 정점 도달 및 둔화 경고",
-        "제너시스 헨더슨, 연준의 금리 인상 가능성 시사"
-      ]
-    },
-    {
-      "title": "G20 미애미 정상회담 무역 협상",
-      "title_ko": "G20 미애미 정상회담 무역 협상",
-      "summary_ko": "미애미에서 열리는 G20 정상회담에서 트럼프 대통령과 시진핑 주석의 만남을 비롯해 캐나다, 메이코와의 무역 협상이 핵심 의제로 다뤄지고 있음",
-      "source": "블룸버그",
-      "link": "https://www.youtube.com/watch?v=kZuYeAxr6Z4",
-      "published": "2026-12-12 16:45:52",
-      "kind": "media",
-      "tag": "관세 · 무역",
-      "direction": "neutral",
-      "n_channels": 1,
-      "lines": [
-        "미애미 G20 정상회담의 핵심 주제로 규제 완화, 에너지 공급망 확보, AI 혁신 보안 선정",
-        "블룸버그 기자 발언 : 트럼프 대통령과 시진핑 주석의 만남은 대만 문제 등 전통적인 쟁점을 다루며 관계를 관리하는 수준에 그칠"
-      ]
-    },
-    {
-      "title": "From sports combos to election contracts, here’s where Kalshi’s big block trades happen",
-      "source": "CNBC",
-      "link": "https://www.cnbc.com/2026/12/12/kalshi-block-trades-sports-contracts.html",
-      "published": "2026-12-12 16:28:45",
-      "title_ko": "스포츠 콤보부터 선거 계약까지, 칼시의 대형 블록 트레이드 발생지",
-      "summary_ko": "기관, 이벤트 특정 리스크 헤지 위해 플랫폼 활용",
-      "lines": [
-        "텍사스주지사 선거 관련 칼시 블록딜 5건 발생",
-        "그레그 애벗 승리 계약에 200만 달러 투입"
-      ]
-    },
-    {
-      "title": "대중국 반도체 수출 통제",
-      "title_ko": "대중국 반도체 수출 통제",
-      "summary_ko": "의회에서 반도체 수출 통제를 위한 초당적 법안 추진 움직임이 나타나고 있음",
-      "source": "블룸버그",
-      "link": "https://www.youtube.com/watch?v=o2-BFF6qhAI",
-      "published": "2026-12-12 15:37:34",
-      "kind": "media",
-      "tag": "규제 · 산업정책",
-      "direction": "negative",
-      "n_channels": 1,
-      "lines": [
-        "의회 내 수출 통제 관련 초당적 입법 움직임 존재",
-        "블룸버그 텔레비전 워싱턴 담당 기자 발언 : 방위 정책 관련 메가 법안 등에 수출 통제 내용이 포함될 가능성 제기"
-      ]
-    },
-    {
-      "title": "New Medicaid work rules arrive in 2027. Here's who is affected and who may be exempt",
-      "source": "CNBC",
-      "link": "https://www.cnbc.com/2026/12/12/new-medicaid-work-rules-arrive-in-2027-whos-affected-who-may-be-exempt-.html",
-      "published": "2026-12-12 14:30:01",
-      "title_ko": "2027년에 새로운 메디케이드 근로 요건이 도입된다. 영향을 받는 사람과 면제될 수 있는 사람은 다음과 같다",
-      "summary_ko": "도널드 트럼프 대통령의 원 빅 뷰티풀 빌 법안에 새로운 근로 요건 추가",
-      "lines": [
-        "메디케이드 신규 노동 요건의 2027년 시행",
-        "메디케이드 수급 자격을 위한 월 80시간의 노동 또는 관련 활동 의무화",
-        "2026년 연방 최저임금 기준 80시간에 해당하는 월 580달러의 가계 소득 요건 설정",
-        "일반적인 시행 마감일의 1월 1일 도래"
-      ]
-    },
-    {
-      "title": "Buffett's death may leave Berkshire Hathaway more vulnerable to activists, WSJ reports",
-      "source": "CNBC",
-      "link": "https://www.cnbc.com/2026/12/12/buffetts-death-may-leave-berkshire-more-vulnerable-to-activists.html",
-      "published": "2026-12-12 14:07:16",
-      "title_ko": "버핏의 사망으로 버크셔 해서웨이가 행동주의자들의 공격에 더 취약해질 수 있다고 월스트리트저널이 보도했다",
-      "summary_ko": "월스트리트저널, 이사회 내부에서 취약성 우려 제기 보도",
-      "lines": [
-        "워런 버핏 사망 당시 버크셔 해서웨이 이사회 내부 우려 제기",
-        "행동주의 투자자 공격 취약성 대비 논의"
-      ]
-    },
-    {
-      "title": "Amazon’s Fauna wants to build ‘robots for everyone.’ Its humanoids still have a way to go",
-      "source": "CNBC",
-      "link": "https://www.cnbc.com/2026/12/12/amazons-fauna-is-building-robots-for-everyone-its-still-early.html",
-      "published": "2026-12-12 13:00:01",
-      "title_ko": "아마존의 파우나는 '모두를 위한 로봇' 구축을 원한다. 휴머노이드는 아직 갈 길이 멀다",
-      "summary_ko": "파우나 로보틱스 CEO 롭 코크런, 모든 가정에 로봇 배치 목표 언급",
-      "lines": [
-        "아마존의 파우나 로보틱스 인수",
-        "파우나 로보틱스의 휴머노이드 로봇 스라우트 공개"
       ]
     }
   ]

@@ -1,96 +1,4 @@
 {
- "35280d98549f": {
-  "lines": [
-   "작년 뉴욕 미수령 자금 웹사이트에서 마운트 시나이 병원 수백 달러 발견",
-   "조카 조너선 콜로라도 미수령 자금 약 3만 달러 회수"
-  ],
-  "tags": [
-   null,
-   null
-  ],
-  "model": "groq:qwen/qwen3.8-27b",
-  "at": "2026-12-06T12:47:31.266875+00:00",
-  "n_src": 900,
-  "retry": true
- },
- "745d0538185c": {
-  "lines": [
-   "엔비디아 CEO 젠슨 황의 의회 증언 실시"
-  ],
-  "tags": [
-   {
-    "scope": "stock",
-    "tickers": [
-     "NVDA"
-    ],
-    "sector": "SMH",
-    "issue": "REGULATION",
-    "dir": "neutral",
-    "stage": "done"
-   }
-  ],
-  "model": "gemini-3.5-flash-lite",
-  "at": "2026-12-06T21:46:33.481454+00:00",
-  "n_src": 363
- },
- "48638c74daba": {
-  "lines": [
-   "법무부의 엔비디아 수출 관행 조사 지속",
-   "제한된 엔비디아 칩 서버의 중국 우회 유입 여부 수사"
-  ],
-  "tags": [
-   {
-    "scope": "stock",
-    "tickers": [
-     "NVDA"
-    ],
-    "sector": "SMH",
-    "issue": "REGULATION",
-    "dir": "negative",
-    "stage": "done"
-   },
-   {
-    "scope": "stock",
-    "tickers": [
-     "NVDA"
-    ],
-    "sector": "SMH",
-    "issue": "REGULATION",
-    "dir": "negative",
-    "stage": "done"
-   }
-  ],
-  "model": "gemini-3.5-flash-lite",
-  "at": "2026-12-06T21:46:33.481454+00:00",
-  "n_src": 900
- },
- "615403b4146d": {
-  "lines": [
-   "민주당 척 슈머 상원 원내대표의 2028년 재출마 포기",
-   "뉴욕주 상원의원 척 슈머의 임기 종료 예정"
-  ],
-  "tags": [
-   {
-    "scope": "market",
-    "tickers": [],
-    "sector": null,
-    "issue": "FISCAL_POLITICS",
-    "dir": "neutral",
-    "stage": "done"
-   },
-   {
-    "scope": "market",
-    "tickers": [],
-    "sector": null,
-    "issue": "FISCAL_POLITICS",
-    "dir": "neutral",
-    "stage": "done"
-   }
-  ],
-  "model": "gemini-3.5-flash-lite",
-  "at": "2026-12-06T21:46:33.481454+00:00",
-  "n_src": 900
- },
  "5683151c8f76": {
   "lines": [
    "오픈에이아이 챗지피티 출시 4년 경과",
@@ -3747,6 +3655,215 @@
   ],
   "model": "gemini-3.5-flash-lite",
   "at": "2026-12-13T12:46:38.824063+00:00",
+  "n_src": 900
+ },
+ "10985af72c95": {
+  "lines": [
+   "이란 혁명수비대 해군의 유조선 기뢰 피격 주장",
+   "미 중부사령부의 호르무즈 해협 기뢰 제거 완료 발표"
+  ],
+  "tags": [
+   {
+    "scope": "sector",
+    "tickers": [],
+    "sector": "XLE",
+    "issue": "GEOPOLITICS",
+    "dir": "negative",
+    "stage": "done"
+   },
+   {
+    "scope": "sector",
+    "tickers": [],
+    "sector": "XLE",
+    "issue": "GEOPOLITICS",
+    "dir": "neutral",
+    "stage": "done"
+   }
+  ],
+  "model": "gemini-3.5-flash-lite",
+  "at": "2026-12-13T21:46:24.615821+00:00",
+  "n_src": 900
+ },
+ "405b5f8adc11": {
+  "lines": [
+   "J.D. 밴스 부통령의 포춘 100대 기업 CEO 대상 트럼프 계좌 지원 촉구",
+   "재무부의 2025년부터 2028년 사이 출생 아동 대상 1000달러 일시 예치금 지급 계획"
+  ],
+  "tags": [
+   {
+    "scope": "market",
+    "tickers": [],
+    "sector": null,
+    "issue": "FISCAL_POLITICS",
+    "dir": "positive",
+    "stage": "talk"
+   },
+   {
+    "scope": "market",
+    "tickers": [],
+    "sector": null,
+    "issue": "FISCAL_POLITICS",
+    "dir": "positive",
+    "stage": "talk"
+   }
+  ],
+  "model": "gemini-3.5-flash-lite",
+  "at": "2026-12-13T21:46:24.615821+00:00",
+  "n_src": 900
+ },
+ "5ff51c812e6f": {
+  "lines": [
+   "CNBC 전미 경제 설문조사의 트럼프 행정부 부패 우려가 가장 높다는 결과 발표"
+  ],
+  "tags": [
+   {
+    "scope": "market",
+    "tickers": [],
+    "sector": null,
+    "issue": "FISCAL_POLITICS",
+    "dir": "negative",
+    "stage": "done"
+   }
+  ],
+  "model": "gemini-3.5-flash-lite",
+  "at": "2026-12-13T21:46:24.615821+00:00",
+  "n_src": 900
+ },
+ "f2647d1bc1df": {
+  "lines": [
+   "실시간 데이터 제공 및 15분 지연"
+  ],
+  "tags": [
+   {
+    "scope": "market",
+    "tickers": [],
+    "sector": null,
+    "issue": "MARKET_STRUCTURE",
+    "dir": "neutral",
+    "stage": "done"
+   }
+  ],
+  "model": "gemini-3.5-flash-lite",
+  "at": "2026-12-13T21:46:25.901006+00:00",
+  "n_src": 303
+ },
+ "7799c09ecf9a": {
+  "lines": [
+   "호스피스 간호사 경력 10년 기록"
+  ],
+  "tags": [
+   {
+    "scope": "sector",
+    "tickers": [],
+    "sector": "XLV",
+    "issue": "OTHER",
+    "dir": "neutral",
+    "stage": "done"
+   }
+  ],
+  "model": "gemini-3.5-flash-lite",
+  "at": "2026-12-13T21:46:25.901006+00:00",
+  "n_src": 900
+ },
+ "d62b67d03757": {
+  "lines": [
+   "앤스로픽 CEO 다리오 아모데이 인공지능 기술 예측 불가능성 경고",
+   "엔비디아 젠슨 황 및 메타 마크 저커버그 안전 우려 지적"
+  ],
+  "tags": [
+   {
+    "scope": "sector",
+    "tickers": [],
+    "sector": "XLK",
+    "issue": "REGULATION",
+    "dir": "negative",
+    "stage": "done"
+   },
+   {
+    "scope": "sector",
+    "tickers": [],
+    "sector": "XLK",
+    "issue": "REGULATION",
+    "dir": "negative",
+    "stage": "done"
+   }
+  ],
+  "model": "gemini-3.5-flash-lite",
+  "at": "2026-12-13T21:46:25.901006+00:00",
+  "n_src": 900
+ },
+ "cb95e8069a8e": {
+  "lines": [
+   "마이크로소프트의 12월 8일 블로그 게시글 발표",
+   "인공지능 리스크 관련 마이크로소프트의 경고 발행"
+  ],
+  "tags": [
+   {
+    "scope": "stock",
+    "tickers": [
+     "MSFT"
+    ],
+    "sector": "XLK",
+    "issue": "REGULATION",
+    "dir": "neutral",
+    "stage": "done"
+   },
+   {
+    "scope": "stock",
+    "tickers": [
+     "MSFT"
+    ],
+    "sector": "XLK",
+    "issue": "REGULATION",
+    "dir": "negative",
+    "stage": "done"
+   }
+  ],
+  "model": "gemini-3.5-flash-lite",
+  "at": "2026-12-13T21:46:29.541525+00:00",
+  "n_src": 900
+ },
+ "cd08ad084844": {
+  "lines": [
+   "멀티 전략 헤지펀드 순자산 약 4250억 달러 기록"
+  ],
+  "tags": [
+   {
+    "scope": "sector",
+    "tickers": [],
+    "sector": "XLF",
+    "issue": "MARKET_STRUCTURE",
+    "dir": "neutral",
+    "stage": "done"
+   }
+  ],
+  "model": "gemini-3.5-flash-lite",
+  "at": "2026-12-13T21:46:29.541525+00:00",
+  "n_src": 900
+ },
+ "67cae3928db7": {
+  "lines": [
+   "추수감사절 소매 사이트 AI 유입 트래픽 163% 증가 (예상)"
+  ],
+  "tags": [
+   {
+    "scope": "sector",
+    "tickers": [],
+    "sector": "XLY",
+    "issue": "MARKET_STRUCTURE",
+    "dir": "positive",
+    "stage": "done"
+   }
+  ],
+  "model": "gemini-3.5-flash-lite",
+  "at": "2026-12-13T21:46:29.541525+00:00",
+  "n_src": 900
+ },
+ "e95ac5b25848": {
+  "lines": [],
+  "tags": [],
+  "model": "gemini-3.5-flash-lite",
+  "at": "2026-12-13T21:46:33.769637+00:00",
   "n_src": 900
  }
 }
