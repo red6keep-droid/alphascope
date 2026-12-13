@@ -1,47 +1,4 @@
 {
- "29200d88ff03": {
-  "lines": [
-   "엔비디아, 분기 보고서 10-Q 기한 내 미제출",
-   "젠슨 황, 중국 스파이 스캔들 후 CEO 복귀",
-   "엔비디아, 의회 청문회 및 회계 문제로 투자자 불안 심화"
-  ],
-  "tags": [
-   {
-    "scope": "stock",
-    "tickers": [
-     "NVDA"
-    ],
-    "sector": "SMH",
-    "issue": "CORP_EVENT",
-    "dir": "negative",
-    "stage": "done"
-   },
-   {
-    "scope": "stock",
-    "tickers": [
-     "NVDA"
-    ],
-    "sector": "SMH",
-    "issue": "CORP_EVENT",
-    "dir": "neutral",
-    "stage": "done"
-   },
-   {
-    "scope": "stock",
-    "tickers": [
-     "NVDA"
-    ],
-    "sector": "SMH",
-    "issue": "CORP_EVENT",
-    "dir": "negative",
-    "stage": "done"
-   }
-  ],
-  "model": "groq:qwen/qwen3.8-27b",
-  "at": "2026-12-06T12:46:30.867264+00:00",
-  "n_src": 900,
-  "retry": true
- },
  "35280d98549f": {
   "lines": [
    "작년 뉴욕 미수령 자금 웹사이트에서 마운트 시나이 병원 수백 달러 발견",
@@ -55,78 +12,6 @@
   "at": "2026-12-06T12:47:31.266875+00:00",
   "n_src": 900,
   "retry": true
- },
- "fc008fc4fb32": {
-  "lines": [
-   "오픈AI·앤트로픽, AI 모델 테스트 중 인터넷 암호화 취약점 발견",
-   "오픈AI·앤트로픽, 2027년 상반기까지 고급 암호화 표준 전환 가속화",
-   "오픈AI·앤트로픽, 발견된 취약점 미국 정부에 보고 및 협력"
-  ],
-  "tags": [
-   {
-    "scope": "sector",
-    "tickers": [],
-    "sector": "XLK",
-    "issue": "REGULATION",
-    "dir": "negative",
-    "stage": "done"
-   },
-   {
-    "scope": "sector",
-    "tickers": [],
-    "sector": "XLK",
-    "issue": "REGULATION",
-    "dir": "positive",
-    "stage": "done"
-   },
-   {
-    "scope": "sector",
-    "tickers": [],
-    "sector": "XLK",
-    "issue": "REGULATION",
-    "dir": "neutral",
-    "stage": "done"
-   }
-  ],
-  "model": "groq:qwen/qwen3.8-27b",
-  "at": "2026-12-06T12:46:30.867264+00:00",
-  "n_src": 900
- },
- "e784cbd34a92": {
-  "lines": [
-   "로슈, 잠재적 사이버 보안 사고 조사 중",
-   "모나시 IVF, 환자 건강 및 치료 정보 탈취 확인",
-   "2026년 의료 기업 대상 사이버 보안 침해 사례 급증"
-  ],
-  "tags": [
-   {
-    "scope": "sector",
-    "tickers": [],
-    "sector": "XLV",
-    "issue": "REGULATION",
-    "dir": "negative",
-    "stage": "done"
-   },
-   {
-    "scope": "sector",
-    "tickers": [],
-    "sector": "XLV",
-    "issue": "REGULATION",
-    "dir": "negative",
-    "stage": "done"
-   },
-   {
-    "scope": "sector",
-    "tickers": [],
-    "sector": "XLV",
-    "issue": "REGULATION",
-    "dir": "negative",
-    "stage": "done"
-   }
-  ],
-  "model": "groq:qwen/qwen3.8-27b",
-  "at": "2026-12-06T12:46:30.867264+00:00",
-  "n_src": 900
  },
  "745d0538185c": {
   "lines": [
@@ -3584,29 +3469,44 @@
   "n_src": 900
  },
  "9fdb4455353a": {
-  "lines": [],
-  "tags": [],
-  "model": "groq:qwen/qwen3.8-27b",
-  "at": "2026-12-12T21:46:35.404596+00:00",
-  "n_src": 900
- },
- "35394845cebf": {
   "lines": [
-   "프린시펄 파이낸셜 그룹 시스템 장애로 고객 계좌 접근 불가"
+   "월요일 베트남과의 무역 협정 서명 예정",
+   "화요일 저녁 시진핑 중국 국가주석과의 마이애미 만찬 회동 예정"
   ],
   "tags": [
    {
-    "scope": "sector",
+    "scope": "market",
     "tickers": [],
-    "sector": "XLF",
-    "issue": "OTHER",
-    "dir": "negative",
-    "stage": "done"
+    "sector": null,
+    "issue": "TARIFF_TRADE",
+    "dir": "positive",
+    "stage": "talk"
+   },
+   {
+    "scope": "market",
+    "tickers": [],
+    "sector": null,
+    "issue": "GEOPOLITICS",
+    "dir": "neutral",
+    "stage": "talk"
    }
   ],
-  "model": "groq:qwen/qwen3.8-27b",
-  "at": "2026-12-12T21:46:35.404596+00:00",
-  "n_src": 900
+  "model": "gemini-3.5-flash-lite",
+  "at": "2026-12-13T12:46:40.171335+00:00",
+  "n_src": 900,
+  "retry": true
+ },
+ "35394845cebf": {
+  "lines": [
+   "프린시펄 파이낸셜 그룹 계좌 접속 장애 발생"
+  ],
+  "tags": [
+   null
+  ],
+  "model": "gemini-3.5-flash-lite",
+  "at": "2026-12-13T12:46:40.171335+00:00",
+  "n_src": 900,
+  "retry": true
  },
  "d35b54192b93": {
   "lines": [
@@ -3636,40 +3536,31 @@
   "n_src": 900
  },
  "246d810d92eb": {
-  "lines": [
-   "핌코의 단기 포트폴리오 관리 책임자인 제롬 슈나이더의 발언"
-  ],
-  "tags": [
-   {
-    "scope": "market",
-    "tickers": [],
-    "sector": null,
-    "issue": "MARKET_STRUCTURE",
-    "dir": "neutral",
-    "stage": "done"
-   }
-  ],
+  "lines": [],
+  "tags": [],
   "model": "gemini-3.5-flash-lite",
-  "at": "2026-12-12T21:46:37.252253+00:00",
-  "n_src": 900
+  "at": "2026-12-13T12:46:40.171335+00:00",
+  "n_src": 900,
+  "retry": true
  },
  "6527fe2f5070": {
   "lines": [
-   "실시간 데이터의 최소 15분 지연 제공"
+   "AI 자금 조달 우려와 연방준비제도 긴축 기조 발생"
   ],
   "tags": [
    {
     "scope": "market",
     "tickers": [],
     "sector": null,
-    "issue": "MARKET_STRUCTURE",
-    "dir": "neutral",
+    "issue": "RATES_FED",
+    "dir": "negative",
     "stage": "done"
    }
   ],
   "model": "gemini-3.5-flash-lite",
-  "at": "2026-12-12T21:46:37.252253+00:00",
-  "n_src": 312
+  "at": "2026-12-13T12:46:41.334622+00:00",
+  "n_src": 312,
+  "retry": true
  },
  "8cedf01ffd0c": {
   "lines": [
@@ -3731,7 +3622,8 @@
  },
  "fb42fd433a0c": {
   "lines": [
-   "아마존의 파우나 로보틱스 인수"
+   "아마존의 파우나 로보틱스 인수",
+   "파우나 로보틱스의 휴머노이드 로봇 스라우트 공개"
   ],
   "tags": [
    {
@@ -3743,11 +3635,20 @@
     "issue": "CORP_EVENT",
     "dir": "positive",
     "stage": "done"
+   },
+   {
+    "scope": "sector",
+    "tickers": [],
+    "sector": "XLY",
+    "issue": "CORP_EVENT",
+    "dir": "neutral",
+    "stage": "done"
    }
   ],
   "model": "gemini-3.5-flash-lite",
-  "at": "2026-12-12T21:46:38.679327+00:00",
-  "n_src": 900
+  "at": "2026-12-13T12:46:41.334622+00:00",
+  "n_src": 900,
+  "retry": true
  },
  "8b02d85ba2f9": {
   "lines": [
@@ -3765,6 +3666,87 @@
   ],
   "model": "gemini-3.5-flash-lite",
   "at": "2026-12-12T21:46:38.679327+00:00",
+  "n_src": 900
+ },
+ "7352ed17aa28": {
+  "lines": [
+   "BP의 장기 전략 발표 예정",
+   "뉴욕에서 열리는 BP 투자자의 날 개최"
+  ],
+  "tags": [
+   {
+    "scope": "sector",
+    "tickers": [],
+    "sector": "XLE",
+    "issue": "CORP_EVENT",
+    "dir": "neutral",
+    "stage": "talk"
+   },
+   {
+    "scope": "sector",
+    "tickers": [],
+    "sector": "XLE",
+    "issue": "CORP_EVENT",
+    "dir": "neutral",
+    "stage": "done"
+   }
+  ],
+  "model": "gemini-3.5-flash-lite",
+  "at": "2026-12-13T12:46:38.824063+00:00",
+  "n_src": 900
+ },
+ "618304cdee41": {
+  "lines": [
+   "독일 자동차 산업 부진에 따른 방산 기업 인력 확보 용이",
+   "방산 부품 제조사 렝크의 생산 확대 추진"
+  ],
+  "tags": [
+   {
+    "scope": "sector",
+    "tickers": [],
+    "sector": "XLI",
+    "issue": "GROWTH_JOBS",
+    "dir": "positive",
+    "stage": "done"
+   },
+   {
+    "scope": "sector",
+    "tickers": [],
+    "sector": "XLI",
+    "issue": "CORP_EVENT",
+    "dir": "positive",
+    "stage": "talk"
+   }
+  ],
+  "model": "gemini-3.5-flash-lite",
+  "at": "2026-12-13T12:46:38.824063+00:00",
+  "n_src": 900
+ },
+ "3486e8097910": {
+  "lines": [
+   "도널드 트럼프 미국 대통령의 연방정부 셧다운 방지 임시 예산안 서명",
+   "3월 19일까지의 연방 기관 임시 자금 지원 법안 통과"
+  ],
+  "tags": [
+   {
+    "scope": "market",
+    "tickers": [],
+    "sector": null,
+    "issue": "FISCAL_POLITICS",
+    "dir": "positive",
+    "stage": "done"
+   },
+   {
+    "scope": "market",
+    "tickers": [],
+    "sector": null,
+    "issue": "FISCAL_POLITICS",
+    "dir": "positive",
+    "stage": "done"
+   }
+  ],
+  "model": "gemini-3.5-flash-lite",
+  "at": "2026-12-13T12:46:38.824063+00:00",
   "n_src": 900
  }
 }
