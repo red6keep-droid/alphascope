@@ -6,6 +6,7 @@
 받는 곳 (재료 지도 줄):
 - 한국은행 보도자료 · 총재 기자간담회 · 금융통화위원회 의사록 (B8-1 한국 · B2-2 · B2-3)
 - 재정경제부 보도자료 (B8-3 한국 — 정책브리핑 RSS 는 2026-07 중단)
+- 금융위원회 보도자료 · 대통령실 브리핑(B8-3 한국 — RSS 가 없어 목록 화면 첫 쪽을 읽음, HTML_LISTS)
 - 미국 SEC 신규 상장 신고서 S-1 · F-1 (A16-3 미국) · 유명 투자자 13F 보유 공개(C⑪-1 — 아래 FAMOUS_13F) —
   SEC 는 연락처 있는 User-Agent 만 받는다: 환경 변수 EDGAR_USER_AGENT(GitHub 시크릿)가 없으면 SEC 목록만 건너뛴다
 - 미국 FDA 의약품 허가(A7-1 미국, openFDA — 키 없음) — 최근 14일 허가 · 변경 승인을 신청 번호마다 (feeds 같은 파일, source fda)
@@ -46,6 +47,12 @@ FAMOUS_13F = {   # 유명 투자자 13F(분기 보유 공개) — CIK 는 SEC �
 }
 FEEDS += [(f"sec_13f_{k}", f"https://www.sec.gov/cgi-bin/browse-edgar?action=getcompany&CIK={c}&type=13F-HR&count=10&output=atom", True)
           for k, c in FAMOUS_13F.items()]
+HTML_LISTS = [   # (feed 이름, 목록 주소, 글 주소 앞, 줄 정규식: 글 번호 · 제목 · 날짜)
+    ("fsc_press", "https://www.fsc.go.kr/no010101", "https://www.fsc.go.kr/no010101/",
+     r'href="/no010101/(\d+)\?[^"]*" title="([^"]*)".*?<div class="day">(\d{4}-\d{2}-\d{2})</div>'),
+    ("pres_briefing", "https://www.korea.kr/briefing/presidentList.do", "https://www.korea.kr/briefing/presidentView.do?newsId=",
+     r'presidentView\.do\?newsId=(\d+)"[^>]*><strong>(.*?)</strong>.*?<span class="date">(\d{4}\.\d{2}\.\d{2})'),
+]
 FDA_URL = "https://api.fda.gov/drug/drugsfda.json"
 SP500_URL = "https://en.wikipedia.org/wiki/List_of_S%26P_500_companies"
 
@@ -172,12 +179,20 @@ def wiki_members(url):
     return out
 
 
+def html_list(url, base, pat):
+    """목록 화면 첫 쪽 → [(제목, 글 주소, 날짜)]."""
+    import html as H
+    import re
+    t = requests.get(url, headers={"User-Agent": BROWSER}, timeout=25).text
+    return [(H.unescape(" ".join(title.split())), base + no, day.replace(".", "-"))
+            for no, title, day in re.findall(pat, t, re.S)]
+
+
 def record(rec):
     sec_ua = os.environ.get("EDGAR_USER_AGENT", "").strip()
-    rows, notes = [], []
+    rows, notes = [], [] if sec_ua else ["SEC 목록 건너뜀(EDGAR_USER_AGENT 없음)"]
     for name, url, is_sec in FEEDS:
         if is_sec and not sec_ua:
-            notes.append(f"{name} 건너뜀(EDGAR_USER_AGENT 없음)")
             continue
         try:
             if is_sec:
@@ -194,6 +209,18 @@ def record(rec):
         days = sorted(d for _, _, d in items if d)
         if len(items) >= 100 and days and days[0] >= (datetime.datetime.now(DR.KST).date() - datetime.timedelta(days=2)).isoformat():
             print(f"::warning::[발표 목록] {name} 창 가득({len(items)}, 이틀 안 글로만) — 넘친 글이 빠졌을 수 있음")
+    for name, url, base, pat in HTML_LISTS:
+        try:
+            items = html_list(url, base, pat)
+        except Exception as e:  # noqa: BLE001
+            print(f"::warning::[발표 목록] {name} 실패: {type(e).__name__}")
+            continue
+        if not items:
+            print(f"::warning::[발표 목록] {name} 0건 — 화면 모양이 바뀌었을 수 있음")
+        rows += [{"date": d, "source": name.split("_")[0], "feed": name, "id": link, "title": title} for title, link, d in items]
+        notes.append(f"{name} {len(items)}")
+        if len(items) >= 10 and len({d for _, _, d in items}) == 1:
+            print(f"::warning::[발표 목록] {name} 첫 쪽이 전부 같은 날 — 넘친 글이 빠졌을 수 있음")
     try:
         fda = fda_rows()
         rows += fda
