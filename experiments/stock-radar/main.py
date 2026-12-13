@@ -109,12 +109,16 @@ if __name__ == "__main__":
             court.fetch(a["day"])
         except Exception as e:  # noqa: BLE001
             print(f"[radar] 소송 일정 실패: {str(e)[:120]}")
-    if not cached and os.environ.get("STATE_DIR"):   # 기록 먼저, 렌더링 나중 (2026-11-07, 데이터-기록-계획 3부 10-1 의 5 — 렌더가 죽어도 그날 기록은 남게)
-        try:
-            record(a, news)
-        except Exception as e:  # noqa: BLE001
-            print(f"::warning::[radar] 기록 저장 실패 (페이지는 계속): {e!r}")
-    pages = render_pages.write_all(a, OUT, snap, news, summarize=not cached)   # 목록 기사 요약(팝업) — 받기 실행만, --cached 는 캐시만 (P341)
+    # 카드 판정 기록은 화면 그리기 뒤 — 뉴스 · 방송 의견(NEWS · PICKS · MEDIA)은 write_all 이 채운다.
+    # 화면 그리기가 실패해도 그때까지 채운 값으로 기록은 남긴다(finally).
+    try:
+        pages = render_pages.write_all(a, OUT, snap, news, summarize=not cached)   # 목록 기사 요약(팝업) — 받기 실행만, --cached 는 캐시만 (P341)
+    finally:
+        if not cached and os.environ.get("STATE_DIR"):
+            try:
+                record(a, news)
+            except Exception as e:  # noqa: BLE001
+                print(f"::warning::[radar] 기록 저장 실패 (페이지는 계속): {e!r}")
     if not cached and os.environ.get("STATE_DIR"):   # 의견 탭 요약 문단이 오늘 보여 준 값(신호 · 평균 목표가 · 방송 의견 id) → radar/records/opinion — 내일 화면의 비교 대상
         try:
             render_pages.OC.save(os.path.join(os.environ["STATE_DIR"], "radar"))
