@@ -24,7 +24,6 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 EXP = os.path.dirname(HERE)
 sys.path[:0] = [EXP, HERE]
 OUT = os.path.join(EXP, "kr-stocks", "data", "broker_tg.json")
-KEEP_DAYS = 400       # 기록은 1년 넘게 둔다 (목표가 변화 = 우리 기록, data-retention `우리 것`)
 FIRST_DAYS = 30       # 처음 실행 · 이어 읽을 글 번호가 없을 때 거슬러 읽는 날
 FEED = "증권사 목표가 (텔레그램)"
 
@@ -159,8 +158,7 @@ def run(days=None):
             r["pt_prior"] = p["pt"]
             r["pt_action"] = r.get("pt_action") or ("Raises" if r["pt"] > p["pt"] else "Lowers")
         prev[k] = r
-    keep = (now - datetime.timedelta(days=KEEP_DAYS)).strftime("%Y-%m-%d")
-    d["rows"] = [r for r in rows if r["at"] >= keep]
+    d["rows"] = rows   # 지우지 않는다 — 지나면 다시 못 읽는 우리 기록(헌법 제4조), 화면은 for_code 가 최근 30일만 고른다
     d["built"] = now.strftime("%Y-%m-%dT%H:%M:%SZ")
     os.makedirs(os.path.dirname(OUT), exist_ok=True)
     with open(OUT, "w", encoding="utf-8") as f:
