@@ -207,6 +207,8 @@ jobs:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}   # 기업 소개(company_intro) — Gemini lite 하루 25회까지, 한도면 다음 날
           KIS_NEED_OUT: /tmp/kis_need.json   # 한국 마지막 봉 대조 = 네이버, 네이버도 못 받은 종목만 → 잡 끝 한국투자증권 확인
           QUICK_DART_FETCH: '0'   # DART 매출 · 손익 · 기업개황 받기는 새벽 quick-dart.yml — 여기선 저장값만
+          KRX_ID: ${{ secrets.KRX_ID }}   # 한국 공매도(한국거래소 회원 로그인, kr_short_records) — 없으면 그 기록만 건너뜀
+          KRX_PW: ${{ secrets.KRX_PW }}
           REC_DIR: ${{ steps.state.outputs.rec }}   # 간단 종목 판정 기록(바뀐 것만) — 비면 기록 없이
           PYTHONUNBUFFERED: '1'   # 출력 바로 — 11-16 실행이 상한에 걸려 취소될 때 버퍼에 있던 로그가 한 줄도 안 남았다
         run: |

@@ -377,6 +377,12 @@ def main():
         us_b = {s: b for s, b in bars_all.items() if s not in kr_b}
         print(f"[그날 기록] 일봉 한국 {DR.append_new(a.records, 'bars/kr', DR.bar_rows(kr_b, 'yahoo'))}줄 · "
               f"미국 {DR.append_new(a.records, 'bars/us', DR.bar_rows(us_b, 'yahoo'))}줄")
+        if kr_syms:   # 한국 공매도 거래 · 잔고(한국거래소, 밤 10시 · 이틀 늦게 나옴 → 최근 7일을 다시 묻고 처음 본 값만)
+            try:
+                import kr_short_records as KSR
+                KSR.record(a.records, kr_syms)
+            except Exception as e:  # noqa: BLE001
+                print(f"::warning::[공매도] 실패: {e!r}")
     got = {m["sym"]: series(bars_all.get(m["sym"])) for m in metas if len(bars_all.get(m["sym"]) or []) >= 2}
     newest = {}
     for m in metas:
