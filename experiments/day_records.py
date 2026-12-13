@@ -1,0 +1,149 @@
+"""그날 받은 값 기록 — 덮어쓰는 작업 파일 · 며칠 창에만 있던 값을 그날 그대로 덧붙인다.
+
+다시 받을 수 있는 자료(일봉 · 공시 목록 · FRED · CFTC · 재무)도 그날 값을 남긴다 — 나중 값은 그날 알 수 있던 값과
+다를 수 있고(수정 · 소급 · 지움), 재료끼리의 역학을 그날 통계로 내려면 같은 기준으로 날마다 쌓여 있어야 한다.
+
+    {base}/records/{kind}/YYYY-MM.jsonl   줄 = {date, source, id, seen, ...}
+같은 (date, id) 가 이미 있으면 건너뛴다 — 처음 적은 값(그날 값)을 고쳐 쓰지 않는다. seen = 우리가 처음 적은 날(한국 시간).
+실패해도 부른 쪽은 계속(append_new 는 예외를 삼키고 0).
+"""
+
+import datetime
+import json
+import os
+
+KST = datetime.timezone(datetime.timedelta(hours=9))
+
+
+def today():
+    return datetime.datetime.now(KST).strftime("%Y-%m-%d")
+
+
+def append_new(base, kind, rows, seen=None):
+    """rows 가운데 (date, id) 가 처음인 줄만 월별 파일에 덧붙인다. 쓴 줄 수."""
+    if not base or not rows:
+        return 0
+    try:
+        seen = seen or today()
+        by_month = {}
+        for r in rows:
+            if r.get("date") and r.get("id") and r.get("source"):
+                by_month.setdefault(str(r["date"])[:7], []).append(r)
+        n = 0
+        for month, new in sorted(by_month.items()):
+            path = os.path.join(base, "records", kind, f"{month}.jsonl")
+            have = set()
+            if os.path.exists(path):
+                with open(path, encoding="utf-8") as f:
+                    for line in f:
+                        try:
+                            d = json.loads(line)
+                        except ValueError:
+                            continue
+                        have.add((d.get("date"), d.get("id")))
+            add = []
+            for r in sorted(new, key=lambda x: (str(x["date"]), str(x["id"]))):
+                k = (r["date"], r["id"])
+                if k in have:
+                    continue
+                have.add(k)
+                add.append({**r, "seen": r.get("seen") or seen})
+            if add:
+                os.makedirs(os.path.dirname(path), exist_ok=True)
+                with open(path, "a", encoding="utf-8") as f:
+                    for r in add:
+                        f.write(json.dumps(r, ensure_ascii=False, default=str) + "\n")
+                n += len(add)
+        return n
+    except Exception as e:  # noqa: BLE001 — 기록은 다른 일을 막지 않는다
+        print(f"::warning::[그날 기록] {kind} 실패: {e!r}")
+        return 0
+
+
+def bar_rows(bars, source, last=5):
+    """{sym: [{day, open, high, low, close, adj, volume}]} → 최근 last 봉 줄. 빠진 날이 있어도 다음 실행이 메운다."""
+    out = []
+    for sym, bs in (bars or {}).items():
+        for b in (bs or [])[-last:]:
+            if not b.get("day") or b.get("close") is None:
+                continue
+            out.append({"date": b["day"], "source": source, "id": sym,
+                        **{k: round(float(b[k]), 4) for k in ("open", "high", "low", "close", "adj", "volume") if b.get(k) is not None}})
+    return out
+
+
+# ---------------------------------------------------------------- 작업 파일 값 — 바뀐 날만
+# 덮어쓰는 작업 파일(상세 값 캐시 · 재무 · FRED · 공시 숫자 …)을 날마다 통째로 복사하면 1년에 수백 MB 가 된다.
+# 항목(id)마다 직전에 적은 값과 다르면 그날 한 줄 — 같으면 적지 않는다(읽는 쪽 = id 의 마지막 줄이 그날 값).
+#     {base}/records/{kind}/YYYY-MM.jsonl   줄 = {date(우리가 본 날), source, id, v(그 항목 값 전체)}
+#     {base}/records/{kind}/_last.json      {id: 값 지문} — 매번 기록 전체를 읽지 않게
+
+def _sig(v):
+    import hashlib
+    return hashlib.sha1(json.dumps(v, ensure_ascii=False, sort_keys=True, default=str).encode()).hexdigest()[:16]
+
+
+def append_changed(base, kind, items, source, date=None):
+    """items = {id: 값}. 직전 값과 다른 id 만 덧붙인다. 쓴 줄 수."""
+    if not base or not items:
+        return 0
+    try:
+        date = date or today()
+        d = os.path.join(base, "records", kind)
+        lp = os.path.join(d, "_last.json")
+        last = {}
+        if os.path.exists(lp):
+            with open(lp, encoding="utf-8") as f:
+                last = json.load(f)
+        rows = []
+        for k in sorted(items):
+            s = _sig(items[k])
+            if last.get(k) != s:
+                rows.append({"date": date, "source": source, "id": k, "v": items[k]})
+                last[k] = s
+        if rows:
+            os.makedirs(d, exist_ok=True)
+            with open(os.path.join(d, f"{date[:7]}.jsonl"), "a", encoding="utf-8") as f:
+                for r in rows:
+                    f.write(json.dumps(r, ensure_ascii=False, default=str) + "\n")
+            with open(lp, "w", encoding="utf-8") as f:
+                json.dump(last, f, ensure_ascii=False, separators=(",", ":"))
+        return len(rows)
+    except Exception as e:  # noqa: BLE001
+        print(f"::warning::[그날 기록] {kind} 실패: {e!r}")
+        return 0
+
+
+def file_items(path, name, depth=1, sub=None, skip=()):
+    """json 작업 파일 → {id: 값}. depth 1 = 맨 위 열쇠마다, 2 = 그 아래 열쇠마다. sub = 먼저 들어갈 칸(예: stocks).
+    id = name/열쇠(/아래 열쇠). 파일이 없으면 {}."""
+    try:
+        with open(path, encoding="utf-8") as f:
+            d = json.load(f)
+    except (OSError, ValueError):
+        return {}
+    if sub:
+        d = (d or {}).get(sub) or {}
+    out = {}
+    if not isinstance(d, dict):
+        return {name: d}
+    for k, v in d.items():
+        if k in skip:
+            continue
+        if depth >= 2 and isinstance(v, dict):
+            for k2, v2 in v.items():
+                out[f"{name}/{k}/{k2}"] = v2
+        else:
+            out[f"{name}/{k}"] = v
+    return out
+
+
+def record_files(base, kind, source, specs):
+    """specs = [(경로, 이름, depth, sub, skip)] → 바뀐 값만 한 번에. 로그 한 줄."""
+    items = {}
+    for spec in specs:
+        path, name, depth, sub, skip = list(spec) + [None, None, 1, None, ()][len(spec):]
+        items.update(file_items(path, name, depth, sub, skip))
+    n = append_changed(base, kind, items, source)
+    print(f"[그날 기록] {kind} 항목 {len(items)} · 바뀐 것 {n}줄")
+    return n

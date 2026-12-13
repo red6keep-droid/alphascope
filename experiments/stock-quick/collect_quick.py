@@ -371,6 +371,12 @@ def main():
     bars_all = {**bars_kr, **bars_us}   # 한국 쪽에 미국 연결 종목 일봉이 같이 오므로 미국 수집(예비 사슬)이 이기게
     secs = round(time.time() - t0)
     lap("일봉")
+    if a.records:   # 그날 받은 일봉 = 기록(최근 5봉, 처음 적은 값 그대로) — 받은 값은 다시 받을 수 있어도 그날 남긴다
+        import day_records as DR
+        kr_b = {s: b for s, b in bars_all.items() if s.endswith((".KS", ".KQ"))}
+        us_b = {s: b for s, b in bars_all.items() if s not in kr_b}
+        print(f"[그날 기록] 일봉 한국 {DR.append_new(a.records, 'bars/kr', DR.bar_rows(kr_b, 'yahoo'))}줄 · "
+              f"미국 {DR.append_new(a.records, 'bars/us', DR.bar_rows(us_b, 'yahoo'))}줄")
     got = {m["sym"]: series(bars_all.get(m["sym"])) for m in metas if len(bars_all.get(m["sym"]) or []) >= 2}
     newest = {}
     for m in metas:
@@ -520,6 +526,17 @@ def main():
         os.makedirs(a.records, exist_ok=True)
         QR.save(a.records, bag["rows"], bag["done"])
         lap("판정 기록")
+    if a.records:   # 그날 받은 값 = 기록(바뀐 항목만) — 덮어쓰는 저장값(상세 값 · 재무 · 실적 · FRED · 공시 숫자 · 주식 수 · 시총)
+        import day_records as DR
+        j = lambda *p: os.path.join(cache, *p)  # noqa: E731
+        DR.record_files(a.records, "values/quick", "quick", [
+            (j("detail_cache.json"), "us_detail", 2, "stocks"), (j("kr", "detail_cache.json"), "kr_detail", 2, "stocks"),
+            (j("sec_us.json"), "us_sec", 2, None, ("day",)), (j("earn_us.json"), "us_earn_day", 1, "rows"),
+            (j("fred_us.json"), "us_fred", 1, None, ("fetched",)),
+            (j("kr", "dart_prelim.json"), "kr_prelim"), (j("kr", "dart_fin_all.json"), "kr_fin", 2),
+            (j("kr", "dart_earn.json"), "kr_earn_day", 1, "days"), (j("kr", "dart_shares.json"), "kr_shares"),
+            (j("kr", "cap_rank.json"), "kr_cap", 1, "caps")])
+        lap("그날 값 기록")
     for sym, (name, _sec, url) in full.items():   # 정식 종목 = 종목 분석으로 넘기는 조각
         d = "kr" if sym.endswith((".KS", ".KQ")) else "us"
         if d in active:
