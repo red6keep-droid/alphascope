@@ -149,6 +149,27 @@ def page_rows():
     for f, (title, alias) in COURSE.items():
         if pub.get(f):   # 발행된 편만
             out.append({"n": title, "t": "", "u": pub[f], "x": 2, "k": "주식 공부", "a": alias})
+    return out + forecast_rows()
+
+
+# 증시 전망 각 편 — 고정 페이지라 Blogger 검색이 못 찾는다. 재료 = 공개 hypo.json(전망 실행이 매일 씀)의 pages(발행된 전망 전부),
+# 없으면(옛 파일) 진행 중 open + 요즘 끝난 closed. 별명 = `증시 전망 ○○` · `○○ 전망`(○○ = 제목 쉼표 앞에서 급락 · 급등 뗀 이름) — `증시 전망` 을 치면 목록 페이지 아래 각 편이 같이 나온다.
+HYPO_URL = "https://cdn.jsdelivr.net/gh/red6keep-droid/alphascope@gh-pages/hypo.json"
+
+
+def forecast_rows(doc=None):
+    import re
+    doc = doc if doc is not None else (_get_json(HYPO_URL) or {})
+    items = doc.get("pages") or ((doc.get("open") or []) + (doc.get("closed") or []))
+    out, seen = [], set()
+    for it in items:
+        title, url = (it.get("title") or "").strip(), it.get("url") or ""
+        if not title or not url or url in seen:
+            continue
+        seen.add(url)
+        subj = re.sub(r"\s*(급락|급등|하락|상승)$", "", title.split(",")[0].split("?")[0]).strip()
+        alias = ["증시 전망 " + subj, subj + " 전망"] if subj and subj != title else ["증시 전망 " + title]
+        out.append({"n": title, "t": "", "u": url, "x": 2, "k": "증시 전망", "a": alias})
     return out
 
 

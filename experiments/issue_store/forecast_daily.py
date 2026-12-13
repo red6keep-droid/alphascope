@@ -404,6 +404,7 @@ def run(state_dir=None):
         f.write(H.list_body_tabs(groups, states))
     with open(os.path.join(OUT, "hypo.json"), "w", encoding="utf-8") as f:
         json.dump({**H.home_card(opened, dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"), done_n, states, H.closed_rows(pub, states, today)),
+                   "pages": [{"title": fc["title"], "url": H.page_url(fc["slug"]), "market": H.mkt_of(fc)} for _, fc in pub],   # 발행된 전망 전부 — 검색 미리보기(build_names)가 읽는다(Blogger 검색은 고정 페이지를 못 찾음)
                    "ops": {"stalled": run.stalled}}, f, ensure_ascii=False, indent=1)   # ops = 운영 페이지 전망 탭만 읽음 (독자 화면은 안 씀)   # states = 홈 배너 그림 방향(lean)
     for r, fc in pub:
         st = states.get(fc["slug"]) or {}
