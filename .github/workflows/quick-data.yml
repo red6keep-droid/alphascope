@@ -353,6 +353,15 @@ jobs:
           git push -q -f git@github.com:red6keep-droid/alphascope-state.git HEAD:quick-state
           echo "저장값 $(du -sh . | cut -f1)"
 
+      # 공시 기록 — 8일 창 작업 파일(한국 dart_list 정식 · 간단, 미국 edgar_us)이 지우기 전에 새 접수 번호만 덧붙인다(disclosure_records.py).
+      # 같은 quick-records 브랜치 records/disclosures/{kr,us}/YYYY-MM.jsonl — 아래 저장 단계가 함께 올린다. 새 수집 · AI 0.
+      - name: Disclosure records (공시 기록)
+        if: always() && steps.state.outputs.rec != ''
+        continue-on-error: true
+        run: |
+          python experiments/disclosure_records.py --rec "${{ steps.state.outputs.rec }}" \
+            --kr /tmp/qcache/dart_list.json --kr experiments/kr-stocks/data/dart_list.json --us /tmp/qcache/edgar_us.json
+
       # 간단 종목 판정 기록 — 덧붙이기만 하는 브랜치(force 없음, 이력 남김). 화면 · 게시와 상관없이 그날 판정을 남긴다.
       # 월별 파일(records/verdicts/YYYY-MM.jsonl) + 지금 판정(quick_last.json). 바뀐 것이 없으면 커밋하지 않는다
       - name: Save quick-records (private, append)
