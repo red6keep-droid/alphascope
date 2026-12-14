@@ -202,6 +202,35 @@ def _units(v, unit):
     return (f"{man:,}만 {rest:,}{unit}" if rest else f"{man:,}만 {unit}") if man else f"{rest:,}{unit}"
 
 
+SUB_RE = re.compile(r"종속회사|자회사의\s*주요")   # 자회사가 한 일을 이 회사가 대신 낸 공시 — `(종속회사의주요경영사항)` · `(자회사의 주요경영사항)`
+UNIT = {"원": 1, "천원": 10 ** 3, "백만원": 10 ** 6, "억원": 10 ** 8}
+
+
+def _acq_note(x):
+    """타법인 주식 취득 원문 → 무리한 인수인지 독자가 가늠할 사실(사용자 12-14) — 방향은 정하지 않는다.
+    ① 사는 회사의 최근 3년 순이익(발행회사 요약 재무상황) ② 무엇으로 사나(취득방법) ③ 회사가 밝힌 목적(취득목적). 크기 = 줄 글의 자기자본 대비."""
+    out = []
+    m = re.search(r"\[발행회사의 요약 재무상황\] \(단위 : ?([천백만억]*원)\)", x)
+    if m:
+        seg = x[m.end():m.end() + 900]
+        rows = re.findall(r"(당해 ?연?년?도|전년도|전전년도) ([-\d,]+) ([-\d,]+) ([-\d,]+) ([-\d,]+) ([-\d,]+) ([-\d,]+)", seg)
+        ni = [_num(r[6]) for r in rows if _num(r[6]) is not None]
+        if ni:
+            k = UNIT.get(m.group(1).replace(" ", ""), 1)
+            last = ni[0] * k
+            loss = sum(1 for v in ni if v < 0)
+            cnt = (f"{len(ni)}년 모두 흑자" if not loss else f"{len(ni)}년 모두 적자" if loss == len(ni) else f"{len(ni)}년 중 적자 {loss}번")
+            if len(ni) == 1:
+                cnt = "흑자" if not loss else "적자"
+            out.append(f"사는 회사 순이익: {cnt} (가장 최근 {'−' if last < 0 else ''}{won(abs(last))})")
+    how = re.search(r"취득방법 (.+?) \d+\. 취득목적 (.+?) \d+\. ", x)
+    if how:
+        w = re.sub(r"\s+", " ", how.group(1)).strip()
+        out.append("자금: " + ("현금" if w.replace(" ", "") in ("현금취득", "현금출자", "현금") else w))
+        out.append("회사가 밝힌 목적: " + how.group(2).strip())
+    return out
+
+
 def _tl_doc_text(row):
     """보고서 이름이 내용을 가리는 공시 → 원문 값으로 줄 글. 못 읽으면 None(보고서 이름으로).
     · 타법인 주식 취득 · 처분 = 상대 회사 · 지분 · 금액 · 자기자본 대비
@@ -220,10 +249,14 @@ def _tl_doc_text(row):
         pct = re.search(r"지분비율\(%\) ([\d.]+)", x)
         eq = re.search(r"자기자본대비\(%\) ([\d.]+)", x)
         act = "처분" if "처분" in t else "취득"
-        sub = "자회사를 거쳐 " if "종속회사" in t else ""
+        if eq:
+            _cache[("tleq", no)] = eq.group(1)
+        if act == "취득":
+            _cache[("tlnote", no)] = _acq_note(x)
+        sub = "자회사를 거쳐 " if SUB_RE.search(t) else ""
         return (f"{sub}{who.group(1).strip()} {'지분 ' + pct.group(1) + '% ' if pct and act == '취득' else '주식 '}{act} 결정 · "
                 f"{won(_num(amt.group(1)))}" + (f"(자기자본의 {eq.group(1)}%)" if eq else ""))
-    if "종속회사" in t and kind_of(t) == "증자":
+    if SUB_RE.search(t) and kind_of(t) == "증자":
         x = MM._clean(_doc_text(no))
         amt = re.search(r"타법인 증권 취득자금\(원\) ([\d,]+)", x)
         if amt:
@@ -267,7 +300,7 @@ def tl_dir(row, corp):
     """Timeline 줄 방향 — 재료 지도 규칙 그대로. 이름만으로 정해지는 줄(`이름`) · 유상증자 배정 방식(주주 배정 · 일반 공모 = 하락팩트)
     · 제3자 배정은 대상자(tp_dir)만 상승 · 하락. 그 밖(본값 · 원문 · 견해 · 방향 모름 · 원문을 못 받음) = 중립 —
     Timeline 은 일어난 사건을 알리는 자리라 방향이 확실하지 않은 줄도 싣고 `중립`으로 둔다."""
-    if "종속회사" in row["t"]:
+    if SUB_RE.search(row["t"]):
         return "neutral"   # 자회사의 일 — 배정 방식 규칙(주주 배정 = 하락팩트)은 이 회사 주주에게 맞지 않는다
     if kind_of(row["t"]) == "증자":
         try:
@@ -318,13 +351,16 @@ def material(ticker, ev, basis, thread_ev=None):
             if amt and (r["d"], amt) in seen:   # 같은 날 같은 금액 = 자회사를 거친 같은 거래(취득 · 그 자금 증자) — 한 줄로
                 i, fund = seen[(r["d"], amt)]
                 if fund and txt and "자회사 유상증자" not in txt:   # 앞 줄이 자회사에 넣는 돈이면 실제 대상 회사 줄로 바꾼다
-                    days[r["d"]][i] = (txt, "공시", tl_dir(r, corp))
-                    seen[(r["d"], amt)] = (i, False)
+                    eq = _cache.get(("tleq", fund))
+                    if eq and "자기자본" not in txt:
+                        txt += f"(자기자본의 {eq}%)"   # 크기는 회사 공시의 자기자본 대비 — 자회사 공시에는 그 칸이 없다
+                    days[r["d"]][i] = (txt, "공시", tl_dir(r, corp), _cache.get(("tlnote", r["no"])) or [])
+                    seen[(r["d"], amt)] = (i, None)
                 continue
             if txt:
-                days.setdefault(r["d"], []).append((txt, "공시", tl_dir(r, corp)))
+                days.setdefault(r["d"], []).append((txt, "공시", tl_dir(r, corp), _cache.get(("tlnote", r["no"])) or []))
                 if amt:
-                    seen[(r["d"], amt)] = (len(days[r["d"]]) - 1, bool(_cache.get(("tlfund", r["no"]))))
+                    seen[(r["d"], amt)] = (len(days[r["d"]]) - 1, r["no"] if _cache.get(("tlfund", r["no"])) else None)
     out["timeline"] = [(f"{d[5:7]}.{d[8:10]}", days[d]) for d in sorted(days, reverse=True)]   # 최근 날이 맨 위
     return out
 

@@ -481,7 +481,7 @@ WHITE_BOX = "display:block;background:#fff;border:1px solid #E2E8F0;border-radiu
 
 
 REL_ICON = "#6B7280"          # `관련 정보` 아이콘 네모 = 회색(보라 쓰지 않음)
-MONEY = re.compile(r"\d[\d,.]*\s?(?:조|억|만)(?:\s?\d[\d,.]*\s?(?:억|만))*\s?원")
+MONEY = re.compile(r"−?\d[\d,.]*\s?(?:조|억|만)(?:\s?\d[\d,.]*\s?(?:억|만))*\s?원")
 
 
 def money_title(t):
@@ -639,10 +639,14 @@ TL_FS = 15   # 카드 안 `Newfact Timeline` 제목
 TL_FACT = "color:#333;font-size:16px;line-height:26px;font-weight:400;word-break:normal;overflow-wrap:break-word;"
 
 
-def _tl_fact(text, by, d):
+TL_NOTE = f"color:{dk.SUB};font-size:14px;line-height:22px;font-weight:400;word-break:normal;overflow-wrap:break-word;"
+
+
+def _tl_fact(text, by, d, notes=()):
     tail = f' <span style="color:{dk.SUB};font-size:{dk.TINY};white-space:nowrap;">- {dk.esc(by)}</span>' if by else ""
     label = (" " + dk.dir_box(d, dk.DIR_FACT)) if d else ""   # 방향 = news_material.tl_dir(상승팩트 · 하락팩트 · 중립)
-    return f'<span style="display:block;{TL_FACT}margin:0 0 4px;">{dk.esc(text)}{tail}{label}</span>'
+    sub = "".join(f'<span style="display:block;{TL_NOTE}">{money_title(dk.esc(n))}</span>' for n in notes)   # 인수 · 지분 취득 = 크기 밖 사실 셋(news_material._acq_note), 방향은 정하지 않음
+    return f'<span style="display:block;{TL_FACT}margin:0 0 4px;">{money_title(dk.esc(text))}{tail}{label}{sub}</span>'
 
 
 def _tl_day(day, facts, last):
