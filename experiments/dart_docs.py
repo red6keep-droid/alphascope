@@ -8,6 +8,9 @@
   (계약 상대가 쌓이면 회사마다 거래처 목록이 된다)
 - 증권신고서 · 투자설명서(A23-2 보호예수 · N8 매물 부담 · C⑤ 신용평가): 전 시장(새 상장 회사 포함) 원문에서
   `보호예수 · 의무보유 · 매각제한` · `신용등급 · 신용평가` 가 든 문단을 그대로 → records/offers/kr
+- 방향 칸(재료 지도 8절 · material_map.kr_doc_dir): 증자 · 사채 배정 방식 · 공급계약 정정 금액 · 합병 존속 · 소멸 ·
+  분할 방법 · 소송 피고 · 잠정실적 영업이익 전년 대비를 서식 칸에서 읽어 방향 · 어떻게 · 사실 칸 → records/disclosure_docs/kr
+  (원문은 날마다 받고 버리니, 읽은 결과를 남겨야 지난 날을 다시 부르지 않는다. 자유 문장 공시는 부르지 않음)
 원문은 접수 번호마다 한 번만 부른다(이미 적은 id 는 건너뜀). 하루 수십 번 — DART 하루 한도(키당 2만)의 작은 몫.
 """
 
@@ -24,10 +27,13 @@ import requests
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import day_records as DR  # noqa: E402
+import material_map as MM  # noqa: E402
 
 DOC = "https://opendart.fss.or.kr/api/document.xml"
 FIELDS = [("party", "계약상대"), ("relation", "회사와의 관계"), ("region", "판매ㆍ공급지역"), ("amount", "계약금액"),
           ("sales_pct", "매출액대비"), ("start", "시작일"), ("end", "종료일"), ("signed", "계약(수주)일자")]
+# kr_doc_dir 가 서식 칸으로 읽는 이름만 원문을 부른다 — 자유 문장(투자판단 · 기타경영사항 · 조회공시 · 판결)은 `원문` 표시 그대로
+READS = re.compile(r"유상증자|사채권발행|청약결과|합병|분할|소송등의제기|잠정.*실적|^\[?[^\]]*정정.*단일판매")
 NEXT = r"(?=\s(?:\d+\.\s|회사와의 관계|- |판매ㆍ공급지역|계약기간|시작일|종료일|주요 계약조건|최근매출액|매출액대비|대규모법인여부|$))"
 
 
@@ -94,7 +100,14 @@ def record(rec, windows, key=None):
             for r in rows or []:
                 if r.get("no"):
                     off[r["no"]] = r
-    have_c, have_o = _have(rec, "contracts/kr"), _have(rec, "offers/kr")
+    dirs = {}
+    for w in windows:
+        for rows in (w.get("days") or {}).values():
+            for r in rows or []:
+                t = str(r.get("t", "")).replace(" ", "")
+                if r.get("no") and READS.search(t) and MM.kr_title_dir(r.get("t"))[1].startswith(("원문", "예상 대비")):
+                    dirs[r["no"]] = r
+    have_c, have_o, have_d = _have(rec, "contracts/kr"), _have(rec, "offers/kr"), _have(rec, "disclosure_docs/kr")
     rows_c, rows_o, fail = [], [], 0
     for no, r in sorted(con.items()):
         if f"kr/{no}" in have_c:
@@ -119,8 +132,21 @@ def record(rec, windows, key=None):
                        "corp": r.get("n"), "corp_code": r.get("k"), "title": r.get("t"),
                        "lockup": snippets(txt, r"보호예수|의무보유|매각제한|매도제한"),
                        "rating": snippets(txt, r"신용등급|신용평가", width=400, most=4)})
-    n = DR.append_new(rec, "contracts/kr", rows_c) + DR.append_new(rec, "offers/kr", rows_o)
-    print(f"[공시 원문] 공급계약 {len(rows_c)} · 증권신고서 · 투자설명서 {len(rows_o)} · 실패 {fail} · 새로 적음 {n}")
+    rows_d = []
+    for no, r in sorted(dirs.items()):
+        if f"kr/{no}" in have_d:
+            continue
+        try:
+            dr, how, facts = MM.kr_doc_dir(r.get("t"), text_of(key, no))
+        except Exception:  # noqa: BLE001
+            fail += 1
+            continue
+        d = r["d"]
+        rows_d.append({"date": f"{d[:4]}-{d[4:6]}-{d[6:]}", "source": "dart", "id": f"kr/{no}", "code": r.get("c"), "title": r.get("t"),
+                       "dir": dr, "how": how, **facts})
+    n = (DR.append_new(rec, "contracts/kr", rows_c) + DR.append_new(rec, "offers/kr", rows_o)
+         + DR.append_new(rec, "disclosure_docs/kr", rows_d))
+    print(f"[공시 원문] 공급계약 {len(rows_c)} · 증권신고서 · 투자설명서 {len(rows_o)} · 방향 칸 {len(rows_d)} · 실패 {fail} · 새로 적음 {n}")
     return n
 
 
