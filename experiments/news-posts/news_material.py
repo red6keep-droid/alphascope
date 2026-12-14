@@ -3,6 +3,7 @@
 ① 재료 묶음 문단 — 수주(단일판매 · 공급계약체결 원문: 계약 금액 · 최근 매출 · 매출액 대비 · 대금 조건 · 취소 조건 · 올해 n번째)
                     증자(주요사항보고서 유상증자결정 API: 새 주식 · 발행 전 주식 · 방식 · 금액 · 올해 n번째 · 앞선 증자)
 ② Timeline 줄 — 그 종목의 사건 날 앞 14일 ~ 기준일 공시 중 주가 재료 종류만(정정 · 지분 보고 · 안내 공시 뺌)
+   줄 방향 = 재료 지도 방향 규칙(material_map.kr_title_dir) 중 이름만으로 정해지는 것 + 증자 배정 방식. 그 밖은 라벨 없음
 ③ 같은 일 판정 열쇠 — (종목, 재료 종류) : 수주 · 증자만
 
 받기 = 기사 한 편에 그 종목의 올해 공시 목록(1 ~ 2쪽) + 창 안 수주 원문 · 증자 API 한 번씩. 한 실행 안에서는 다시 받지 않는다. AI 0.
@@ -14,16 +15,19 @@ import io
 import json
 import os
 import re
+import sys
 import zipfile
 
 BASE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, os.path.join(BASE, ".."))
+import material_map as MM  # noqa: E402  재료 지도 줄 · 방향 규칙
 API = "https://opendart.fss.or.kr/api"
 TL_BACK = 14   # Timeline = 사건 날 앞 14일부터
 
 KIND_RE = {"수주": re.compile(r"^단일판매ㆍ공급계약체결"), "증자": re.compile(r"유상증자결정")}
 TL_RE = re.compile(r"단일판매|공급계약|유상증자|무상증자|전환사채|교환사채|신주인수권|투자판단관련|임상|영업\(잠정\)실적|자기주식(?:취득|처분)결정"
                    r"|소송|합병|분할|최대주주(?:의)?변경|타법인주식|시설투자|유형자산|품목허가|영업정지|생산중단|재해발생|횡령|배임|감자|상장폐지|거래정지")
-DIR_OF = {"수주": "positive", "증자": "neutral"}   # Timeline 줄 방향 = 공시 종류만으로 정해지는 것만. 나머지는 라벨 없음
+DIR_NAME = {MM.UP: "positive", MM.DOWN: "negative"}
 
 _cache = {}
 
@@ -188,6 +192,20 @@ def _tl_text(row, corp):
     return f"{t} 공시" + (f" ({more})" if more else "")
 
 
+def tl_dir(row, corp):
+    """Timeline 줄 방향 — 재료 지도 규칙 그대로. 이름만으로 정해지는 줄(`이름`)과 유상증자 배정 방식(주주 배정 · 일반 공모 = 하락팩트,
+    제3자 배정 = 방향 모름)만 라벨. 본값 · 원문 · 견해 · 방향 모름은 라벨 없음(None)."""
+    if kind_of(row["t"]) == "증자":
+        try:
+            r = rights(corp, row["d"][:4]).get(row["no"]) or {}
+        except Exception:   # noqa: BLE001 — 배정 방식을 못 받으면 라벨 없음
+            return None
+        way = r.get("way") or ""
+        return None if not way or "제3자" in way else "negative"
+    d, how = MM.kr_title_dir(row["t"])
+    return DIR_NAME.get(d) if how == "이름" else None
+
+
 def material(ticker, ev, basis, thread_ev=None):
     """→ {"kind", "items": [{d, no, ...}], "nth": [n…], "prev": [증자 앞선 것], "timeline": [(날짜, [(글, 낸 곳, 방향)])], "corp"} 또는 None.
     ev = 사건 날(news_render.event_day) · basis = 마감한 기준일(값은 그날까지) · thread_ev = 이어 쓰는 글의 첫 사건 날(창을 거기서부터)."""
@@ -222,7 +240,7 @@ def material(ticker, ev, basis, thread_ev=None):
         if tl_from <= r["d"] <= end and TL_RE.search(r["t"]) and not r["t"].startswith("["):
             txt = _tl_text(r, corp)
             if txt:
-                days.setdefault(r["d"], []).append((txt, "공시", DIR_OF.get(kind_of(r["t"]))))
+                days.setdefault(r["d"], []).append((txt, "공시", tl_dir(r, corp)))
     out["timeline"] = [(f"{d[5:7]}.{d[8:10]}", days[d]) for d in sorted(days, reverse=True)]   # 최근 날이 맨 위
     return out
 
