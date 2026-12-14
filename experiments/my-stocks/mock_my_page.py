@@ -92,6 +92,15 @@ def hold_news(held):
     return {parts[i]: parts[i + 1] for i in range(1, len(parts), 2)}
 
 
+def hold_foot():
+    """종목 목록 끝 한 줄 — 관심 종목 탭 목록 끝과 같은 꼴: 왼쪽 `⊕ 종목 추가` · 오른쪽 작은 `종목 편집`(흰 바탕 · 검은 테두리).
+    넓은 큰 버튼은 뺌 — 고치기는 가끔 하는 일이라 목록 끝에 작게(12-14 사용자)."""
+    return (f'<div style="display:flex;align-items:center;justify-content:space-between;gap:12px;padding:6px {dk.ALIGN_PX}px 4px;">'
+            f'<a href="{HOLD_PAGE}" style="display:inline-flex;align-items:center;gap:8px;padding:8px 0;font-size:16px;line-height:24px;font-weight:700;color:#111;text-decoration:none;">'
+            f'{WG.M.PLUS_ICON}종목 추가</a>'
+            f'<a href="{HOLD_PAGE}" style="padding:5px 11px;border:1px solid #111;border-radius:8px;background:#fff;color:#111;font-size:14px;line-height:20px;font-weight:700;text-decoration:none;">종목 편집</a></div>')
+
+
 def hold_tab(held):
     if not held:
         return (MS.empty_card("아직 적어 둔 보유 종목이 없습니다", "종목 · 수량 · 평균 매수가를 적으면 전날보다 얼마나 상승 · 하락했는지 매일 종가로 보여 드립니다")
@@ -101,12 +110,11 @@ def hold_tab(held):
     news = hold_news(held)
     # 총액 카드(보유 종목 페이지에서 정한 것 그대로) 아래 하위 탭 = 미국 종목 · 한국 종목 · 일정 · 뉴스 (12-14 사용자)
     # 추세는 따로 탭 없이 종목 줄 윗줄 `오늘 | 수익률` 뒤 상승 · 하락 라벨로
-    tabs = ([("미국 종목", MS.stock_rows(us, "us", trend=True) + MS.basis_note())] if us else []) \
-        + ([("한국 종목", MS.stock_rows(kr, "kr", trend=True) + MS.basis_note())] if kr else []) \
+    tabs = ([("미국 종목", MS.stock_rows(us, "us", trend=True) + hold_foot() + MS.basis_note())] if us else []) \
+        + ([("한국 종목", MS.stock_rows(kr, "kr", trend=True) + hold_foot() + MS.basis_note())] if kr else []) \
         + [(n, news[k]) for n, k in (("일정", "일정"), ("뉴스", "뉴스")) if k in news]
     return (dk.cards(MS.grand_card(held))
-            + subtabs("hold", tabs, top=8)
-            + f'<a href="{HOLD_PAGE}" style="{MS.WHITE_BTN}width:100%;margin:16px 0 0;">종목 추가 · 고치기</a>')
+            + subtabs("hold", tabs, top=8))
 
 
 # ─────────────── 관심 종목 탭 ───────────────
