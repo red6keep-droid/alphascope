@@ -218,17 +218,18 @@ def third_party(no):
 
 def tl_dir(row, corp):
     """Timeline 줄 방향 — 재료 지도 규칙 그대로. 이름만으로 정해지는 줄(`이름`) · 유상증자 배정 방식(주주 배정 · 일반 공모 = 하락팩트)
-    · 제3자 배정은 대상자(tp_dir)만 라벨. 본값 · 원문 · 견해 · 방향 모름은 라벨 없음(None)."""
+    · 제3자 배정은 대상자(tp_dir)만 상승 · 하락. 그 밖(본값 · 원문 · 견해 · 방향 모름 · 원문을 못 받음) = 중립 —
+    Timeline 은 일어난 사건을 알리는 자리라 방향이 확실하지 않은 줄도 싣고 `중립`으로 둔다."""
     if kind_of(row["t"]) == "증자":
         try:
             way = (rights(corp, row["d"][:4]).get(row["no"]) or {}).get("way") or ""
             if "제3자" in way:
-                return MM.tp_dir(third_party(row["no"]))
-        except Exception:   # noqa: BLE001 — 배정 방식 · 원문을 못 받으면 라벨 없음
-            return None
-        return "negative" if way else None
+                return MM.tp_dir(third_party(row["no"])) or "neutral"
+        except Exception:   # noqa: BLE001 — 배정 방식 · 원문을 못 받으면 중립
+            return "neutral"
+        return "negative" if way else "neutral"
     d, how = MM.kr_title_dir(row["t"])
-    return DIR_NAME.get(d) if how == "이름" else None
+    return (DIR_NAME.get(d) if how == "이름" else None) or "neutral"
 
 
 def material(ticker, ev, basis, thread_ev=None):

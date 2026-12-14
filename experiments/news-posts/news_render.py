@@ -641,7 +641,7 @@ TL_FACT = "color:#333;font-size:16px;line-height:26px;font-weight:400;word-break
 
 def _tl_fact(text, by, d):
     tail = f' <span style="color:{dk.SUB};font-size:{dk.TINY};white-space:nowrap;">- {dk.esc(by)}</span>' if by else ""
-    label = (" " + dk.dir_box(d, dk.DIR_FACT)) if d else ""   # 방향 = 재료 지도 규칙으로 정해지는 줄만(news_material.tl_dir)
+    label = (" " + dk.dir_box(d, dk.DIR_FACT)) if d else ""   # 방향 = news_material.tl_dir(상승팩트 · 하락팩트 · 중립)
     return f'<span style="display:block;{TL_FACT}margin:0 0 4px;">{dk.esc(text)}{tail}{label}</span>'
 
 
