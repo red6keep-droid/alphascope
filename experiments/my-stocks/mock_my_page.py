@@ -5,6 +5,7 @@
 화면이 답하는 질문 = "이 사이트에 내가 넣어 둔 것(보유 종목 · 관심 종목 · 설정)을 어디서 보고 바꾸나?"
 선별표(비공개 기획 `doc/기획/회원-내-종목-기획.md` 맨 위 `MY 페이지` 줄):
   A  보유 종목 요약(총 평가 금액 · 수익 금액 · 수익률 → 보유 종목 페이지) · 관심 종목(종목 수 → 종목 탭 관심)
+     · 내 전망(회원 = 등급 · 올린 수 · 결과 기다리는 수 → 내 기록 / 로그인 안 함 = 하락이 권유 말풍선 → 로그인)
      · 홈 첫 화면(미국 · 한국 = 이미 있는 as-home-mkt) · 다른 기기로 옮기기 · 구글 계정(댓글 · 옮기기에만)
   B  이 브라우저에서 모두 지우기(맨 아래 작은 링크)
   C  최근 본 종목 · 내가 쓴 댓글 · 별명 · 모의투자 · 알림(아직 블로그에 없음 — 생기면 이 화면 `내 것`에 줄로)
@@ -96,6 +97,28 @@ def watch_card(names):
     return card_link(body, WATCH_PAGE)
 
 
+FC = "../../my-forecast/output/"   # 전망 시나리오 목업 폴더 — 내 기록 화면 · 등급 아이콘 · 하락이 그림
+
+
+def fc_card():
+    """회원 = `내 전망` 줄: 지금 등급(이름 + 아이콘, 전망 시나리오 등급 8단계) · 올린 수 · 판정 기다리는 수 → 내 기록 화면."""
+    grade = (f'<span style="display:inline-flex;align-items:center;gap:4px;color:#111;font-weight:700;">신인 작가'
+             f'<img src="{FC}grade/g2.png" alt="" width="20" height="20" style="display:block;width:20px;height:20px;"></span>')
+    body = (title_row("내 전망", grade)
+            + f'<div style="margin:6px 0 0;font-size:15px;line-height:22px;color:#333;">올린 시나리오 12편 · 결과를 기다리는 시나리오 3편</div>')
+    return card_link(body, FC + "mock_myfc_mine.html")
+
+
+def fc_invite():
+    """로그인 안 한 방문자 = 전망 시나리오 라벨 설명 화면과 같은 하락이 말풍선(11-30 정한 문장). 누르면 로그인 → 가입 동의."""
+    return (f'<a data-mock="1" style="display:flex;align-items:center;gap:10px;margin:0 0 8px;color:inherit;text-decoration:none;cursor:pointer;">'
+            f'<img src="{FC}grade/down_thumb.webp" alt="하락이" width="56" height="56" style="flex:none;display:block;width:56px;height:56px;">'
+            f'<span style="position:relative;flex:1;min-width:0;padding:10px 14px;border-radius:12px;background:#F1F5F9;color:#111;font-size:16px;line-height:24px;">'
+            f'<span style="position:absolute;left:-6px;top:50%;margin-top:-6px;width:12px;height:12px;background:#F1F5F9;transform:rotate(45deg);"></span>'
+            f'<span style="position:relative;display:block;">아직 올린 시나리오가 없습니다.</span>'
+            f'<span style="position:relative;display:block;font-weight:700;">가볍게 한 편 써 보세요. 처음엔 안 맞는 게 당연합니다.</span></span></a>')
+
+
 def seg(on):
     """홈 첫 화면 = 미국 · 한국 두 칸. 고른 칸 = 테두리 #111 굵게(검은 바탕 X, 가이드라인 10절)."""
     def b(k, t):
@@ -126,7 +149,7 @@ def account_block(signed):
               f'<span>공부하는개미</span></div>')
         return me + f'<a data-mock="1" style="{MS.WHITE_BTN}width:100%;">로그아웃</a>'
     return (f'<a data-mock="1" style="{MS.WHITE_BTN}width:100%;gap:8px;">{MS.G_LOGO}<span>Google 계정으로 로그인</span></a>'
-            f'<p style="{SMALL}margin-top:8px;">댓글을 쓰거나 다른 기기로 옮길 때만 씁니다.</p>')
+            f'<p style="{SMALL}margin-top:8px;">댓글 · 전망 시나리오를 쓰거나 다른 기기로 옮길 때 씁니다.</p>')
 
 
 def clear_link():
@@ -134,7 +157,7 @@ def clear_link():
 
 
 def page(top, watch, home, signed):
-    return (dk.cards(top + watch)
+    return (dk.cards(top + watch + (fc_card() if signed else "")) + ("" if signed else fc_invite())
             + dk.section("설정", settings_block(home), one_line=True)
             + dk.section("다른 기기로 옮기기", move_block(), one_line=True)
             + dk.section("계정", account_block(signed), line=False, one_line=True)
