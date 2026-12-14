@@ -3,7 +3,7 @@
 ① 재료 묶음 문단 — 수주(단일판매 · 공급계약체결 원문: 계약 금액 · 최근 매출 · 매출액 대비 · 대금 조건 · 취소 조건 · 올해 n번째)
                     증자(주요사항보고서 유상증자결정 API: 새 주식 · 발행 전 주식 · 방식 · 금액 · 올해 n번째 · 앞선 증자)
 ② Timeline 줄 — 그 종목의 사건 날 앞 14일 ~ 기준일 공시 중 주가 재료 종류만(정정 · 지분 보고 · 안내 공시 뺌)
-   줄 방향 = 재료 지도 방향 규칙(material_map.kr_title_dir) 중 이름만으로 정해지는 것 + 증자 배정 방식. 그 밖은 라벨 없음
+   줄 방향 = 재료 지도 방향 규칙(material_map.kr_title_dir) 중 이름만으로 정해지는 것 + 증자 배정 방식 · 제3자 배정 대상자. 그 밖은 라벨 없음
 ③ 같은 일 판정 열쇠 — (종목, 재료 종류) : 수주 · 증자만
 
 받기 = 기사 한 편에 그 종목의 올해 공시 목록(1 ~ 2쪽) + 창 안 수주 원문 · 증자 API 한 번씩. 한 실행 안에서는 다시 받지 않는다. AI 0.
@@ -192,16 +192,41 @@ def _tl_text(row, corp):
     return f"{t} 공시" + (f" ({more})" if more else "")
 
 
+def _doc_text(no):
+    k = ("doctext", no)
+    if k not in _cache:
+        z = zipfile.ZipFile(io.BytesIO(_get("document.xml", rcept_no=no).content))
+        t = z.read(z.namelist()[0]).decode("utf-8", "ignore")
+        _cache[k] = re.sub(r"\s+", " ", H.unescape(re.sub(r"<[^>]+>", " ", t)))
+    return _cache[k]
+
+
+def _listed():
+    """DART 회사 목록(corpCode.xml) 중 종목 코드가 있는 회사 이름 — 한 실행에 한 번."""
+    k = ("listed",)
+    if k not in _cache:
+        z = zipfile.ZipFile(io.BytesIO(_get("corpCode.xml").content))
+        x = z.read(z.namelist()[0]).decode("utf-8", "ignore")
+        _cache[k] = {m.group(1).strip() for m in re.finditer(r"<corp_name>([^<]+)</corp_name>\s*<corp_eng_name>[^<]*</corp_eng_name>\s*<stock_code>\s*\w{6}\s*</stock_code>", x)}
+    return _cache[k]
+
+
+def third_party(no):
+    """제3자 배정 증자 원문 → 대상자 갈래 집합(material_map.tp_groups)."""
+    return MM.tp_groups(_doc_text(no), _listed())
+
+
 def tl_dir(row, corp):
-    """Timeline 줄 방향 — 재료 지도 규칙 그대로. 이름만으로 정해지는 줄(`이름`)과 유상증자 배정 방식(주주 배정 · 일반 공모 = 하락팩트,
-    제3자 배정 = 방향 모름)만 라벨. 본값 · 원문 · 견해 · 방향 모름은 라벨 없음(None)."""
+    """Timeline 줄 방향 — 재료 지도 규칙 그대로. 이름만으로 정해지는 줄(`이름`) · 유상증자 배정 방식(주주 배정 · 일반 공모 = 하락팩트)
+    · 제3자 배정은 대상자(tp_dir)만 라벨. 본값 · 원문 · 견해 · 방향 모름은 라벨 없음(None)."""
     if kind_of(row["t"]) == "증자":
         try:
-            r = rights(corp, row["d"][:4]).get(row["no"]) or {}
-        except Exception:   # noqa: BLE001 — 배정 방식을 못 받으면 라벨 없음
+            way = (rights(corp, row["d"][:4]).get(row["no"]) or {}).get("way") or ""
+            if "제3자" in way:
+                return MM.tp_dir(third_party(row["no"]))
+        except Exception:   # noqa: BLE001 — 배정 방식 · 원문을 못 받으면 라벨 없음
             return None
-        way = r.get("way") or ""
-        return None if not way or "제3자" in way else "negative"
+        return "negative" if way else None
     d, how = MM.kr_title_dir(row["t"])
     return DIR_NAME.get(d) if how == "이름" else None
 
