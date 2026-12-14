@@ -3,12 +3,12 @@
     python experiments/my-stocks/mock_my_page.py   → output/mock_my-page.html · mock_my-page-empty.html (목업 서버 `my-stocks` 묶음)
 
 화면이 답하는 질문 = "이 사이트에 내가 넣어 둔 것(보유 종목 · 관심 종목 · 설정)을 어디서 보고 바꾸나?"
-선별표(비공개 기획 `doc/기획/회원-내-종목-기획.md` 맨 위 `MY 페이지` 줄):
+선별표 = 비공개 기획 `doc/기획/MY-페이지-기획.md` 2절. 요지:
   A  보유 종목 요약(총 평가 금액 · 수익 금액 · 수익률 → 보유 종목 페이지) · 관심 종목(종목 수 → 종목 탭 관심)
      · 내 전망(회원 = 등급 · 올린 수 · 결과 기다리는 수 → 내 기록 / 로그인 안 함 = 하락이 권유 말풍선 → 로그인)
-     · 홈 첫 화면(미국 · 한국 = 이미 있는 as-home-mkt) · 다른 기기로 옮기기 · 구글 계정(댓글 · 옮기기에만)
-  B  이 브라우저에서 모두 지우기(맨 아래 작은 링크)
-  C  최근 본 종목 · 내가 쓴 댓글 · 별명 · 모의투자 · 알림(아직 블로그에 없음 — 생기면 이 화면 `내 것`에 줄로)
+  B  홈 첫 화면(미국 · 한국) · 다른 기기로 옮기기(줄 하나 → 보내기 화면) · 계정(로그인 / 별명 · 프로필 설정 · 로그아웃) · 모두 지우기
+  C  최근 본 종목(관심 탭이 이미 보여 줌) · 차트 지표 설정(차트에서) · 홈 화면 추가 안내 · 약관 · 문의(푸터)
+  단계 = 블로그에 있는 기능만 보인다 — 내가 쓴 글(댓글 공개 뒤) · 내 전망(전망 공개 뒤) · 지갑 · 알림 · 순위(모의투자 뒤)
 저장은 전부 이 브라우저(localStorage) — 로그인 없이 누구나. 인물 발언은 전체 메뉴(서랍)에 그대로 남는다.
 가격 = 보유 종목 목업과 같은 검색 색인 종가 · 같은 예시 보유. 인터넷 · AI 0.
 """
@@ -131,15 +131,16 @@ def seg(on):
 def settings_block(home):
     return (f'<div style="font-size:16px;line-height:24px;font-weight:700;color:#111;margin:0 0 8px;padding-left:{dk.ALIGN_PX}px;">홈 첫 화면</div>'
             + seg(home)
-            + f'<p style="{SMALL}">로고 · 홈 칸을 누르면 고른 시장의 홈이 열립니다.</p>')
+            + f'<p style="{SMALL}margin-bottom:12px;">로고 · 홈 칸을 누르면 고른 시장의 홈이 열립니다.</p>'
+            + row_link("다른 기기로 옮기기", "mock_my-stocks-send.html", f"보관 {MS.KEEP_DAYS}일"))
 
 
-def move_block():
-    return (f'<p style="{MS.P}">보유 종목 · 관심 종목 · 홈 첫 화면을 함께 옮깁니다. 이 기기에서 <b style="color:#111;">보내기</b>, 다른 기기에서 같은 구글 계정으로 <b style="color:#111;">받아 오기</b>를 누르세요.</p>'
-            f'<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:0 0 8px;">'
-            f'<a href="mock_my-stocks-send.html" style="{MS.WHITE_BTN}">보내기</a>'
-            f'<a href="mock_my-stocks-receive.html" style="{MS.WHITE_BTN}">받아 오기</a></div>'
-            f'<p style="{SMALL}">보낸 내용은 {MS.KEEP_DAYS}일 동안만 보관하고, 받으면 바로 지웁니다.</p>')
+def row_link(name, href, right=""):
+    """줄 전체가 링크 — 이름 왼쪽, (값) + › 오른쪽. 위 구분선 1px."""
+    return (f'<a href="{href}" style="display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 0 12px {dk.ALIGN_PX}px;'
+            f'border-top:1px solid #E2E8F0;color:inherit;text-decoration:none;">'
+            f'<span style="font-size:16px;line-height:24px;font-weight:700;color:#111;">{name}</span>'
+            f'<span style="display:flex;align-items:center;gap:6px;font-size:{dk.TINY};color:{dk.NOTE};white-space:nowrap;">{right}{CHEV}</span></a>')
 
 
 def account_block(signed):
@@ -147,7 +148,8 @@ def account_block(signed):
         me = (f'<div style="display:flex;align-items:center;gap:10px;margin:0 0 10px;padding-left:{dk.ALIGN_PX}px;font-size:16px;line-height:24px;color:#111;">'
               f'<span style="flex:none;display:flex;align-items:center;justify-content:center;width:32px;height:32px;border-radius:16px;background:#94A3B8;color:#fff;font-size:14px;font-weight:700;">공</span>'
               f'<span>공부하는개미</span></div>')
-        return me + f'<a data-mock="1" style="{MS.WHITE_BTN}width:100%;">로그아웃</a>'
+        return (me + row_link("프로필 설정", "../../comments/output/mock_comments_profile.html", "별명 · 그림 · 소개")
+                + f'<div style="border-top:1px solid #E2E8F0;padding-top:12px;"><a data-mock="1" style="{MS.WHITE_BTN}width:100%;">로그아웃</a></div>')
     return (f'<a data-mock="1" style="{MS.WHITE_BTN}width:100%;gap:8px;">{MS.G_LOGO}<span>Google 계정으로 로그인</span></a>'
             f'<p style="{SMALL}margin-top:8px;">댓글 · 전망 시나리오를 쓰거나 다른 기기로 옮길 때 씁니다.</p>')
 
@@ -159,7 +161,6 @@ def clear_link():
 def page(top, watch, home, signed):
     return (dk.cards(top + watch + (fc_card() if signed else "")) + ("" if signed else fc_invite())
             + dk.section("설정", settings_block(home), one_line=True)
-            + dk.section("다른 기기로 옮기기", move_block(), one_line=True)
             + dk.section("계정", account_block(signed), line=False, one_line=True)
             + clear_link())
 
