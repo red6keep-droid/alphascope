@@ -53,7 +53,7 @@ def build(facts_doc, old, posts, now=None):
     slugs = {p.get("slug") for p in posts}
     n_out_of_post, rows = {}, []
     for e in NR.fact_events((facts_doc or {}).get("facts") or []):
-        facts = [f for f in e.get("facts") or [] if (f.get("sources") or 1) >= NR.FACTS_MIN_SOURCES]
+        facts = [f for f in e.get("facts") or [] if NR.FR.fact_ok(f)]
         if not facts:
             continue
         sc = e.get("sourceCount") or 0

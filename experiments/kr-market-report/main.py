@@ -520,7 +520,7 @@ def _kr_articles(d):
     out, codes = [], {}
     evs = NR.fact_events(d["facts"])
     for e in evs:
-        facts = [f for f in e.get("facts") or [] if (f.get("sources") or 1) >= NR.FACTS_MIN_SOURCES]
+        facts = [f for f in e.get("facts") or [] if NR.FR.fact_ok(f)]
         if not facts:
             continue
         lines = []

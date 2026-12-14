@@ -11,7 +11,8 @@
     kr/facts/latest.json        가장 최근 날 파일과 같은 내용 — 한국 홈 · 한국 증시 리포트 뉴스 탭이 읽는다
     kr/facts/index.json         날짜 목록(사건 수 · 제목 수)
     _headers                    CORS(블로그 도메인에서 읽기) · 캐시 10분
-- 싣는 조건: 2곳 이상이 보도한 사건만 · 사실은 `sources` 2 이상만 · 발언은 verified 이고 익명 아닐 때만 인용.
+- 싣는 조건: fact_rule — 수집기 `eligible`(1급 한 곳 · 그 밖 두 곳 이상, 12-14 헌법 제13조 ④), 칸이 없는 옛 문서는 사건 · 사실 2곳 이상 · 발언은 verified 이고 익명 아닐 때만 인용.
+  `eligible` · `grade` 는 사실에 넘겨 홈 · 리포트가 같은 규칙으로 다시 거른다. 매체명(`outlets`)은 넘기지 않는다(헌법 ③, 원본 kr/raw 에만).
   `copied` 사실은 수집기가 이미 뺐다. 언론사 이름 · 주소는 사실에 붙이지 않고, 같은 사건 제목 묶음(headlines)의 원문 보기로만.
   이 조건은 공개 여부 규칙이지 개수 상한이 아니다 — 조건을 넘은 사건 · 사실 · 제목은 전부 싣는다(자르기 없음).
 - 비교 대상(헌법 제1조): 보도한 곳 수(`sourceCount`) · 숫자의 발표/예상(`numbers.kind`) · 숫자가 매체끼리 맞았나(`agreed`).
@@ -29,9 +30,10 @@ sys.path.insert(0, HERE)
 sys.path.insert(0, os.path.join(HERE, ".."))
 import design_kit as dk  # noqa: E402
 import famous_names as FN  # noqa: E402  누구나 아는 인물은 이름 + 짧은 직함
+import fact_rule as FR  # noqa: E402  싣는 규칙 = 수집기 eligible(67 · 68절)
 
 KST = datetime.timezone(datetime.timedelta(hours=9))
-MIN_SOURCES = 2   # news_render.FACTS_MIN_SOURCES 와 같은 값 — 화면과 저장 규칙을 하나로
+MIN_SOURCES = FR.MIN_SOURCES   # news_render.FACTS_MIN_SOURCES 와 같은 값 — 화면과 저장 규칙을 하나로(fact_rule)
 DIR_KIND = {"up": "positive", "down": "negative", "neutral": "neutral"}
 HEADERS = ("/kr/*\n  Access-Control-Allow-Origin: *\n  Cache-Control: public, max-age=600\n")
 
@@ -123,14 +125,14 @@ def clean_event(e, at):
     """공개해도 되는 칸만 · 조건 넘은 사실만. 사실이 하나도 안 남으면 None."""
     facts = []
     for f in e.get("facts") or []:
-        if (f.get("sources") or 0) < MIN_SOURCES or not (f.get("what") or "").strip():
+        if not FR.fact_ok(f) or not (f.get("what") or "").strip():
             continue
-        g = {k: f.get(k) for k in ("what", "who", "when", "origin", "sources", "numbers", "stocks", "sector", "cat", "direction", "stage")}
+        g = {k: f.get(k) for k in ("what", "who", "when", "origin", "sources", "numbers", "stocks", "sector", "cat", "direction", "stage", "eligible", "grade") if k in f or k not in ("eligible", "grade")}
         g["what"], g["who"] = FN.plain(g["what"]), FN.plain(g["who"])   # 누구나 아는 인물은 이름 + 짧은 직함(원본 기록 kr/raw 는 그대로)
         g["quote"] = _quote(f.get("quote"))
         g["line"], g["by"] = fact_parts(g)
         facts.append(g)
-    if (e.get("sourceCount") or 0) < MIN_SOURCES or not facts:
+    if not FR.event_ok(dict(e, facts=facts)) or not facts:
         return None
     if not name_matches(e, facts):   # 틀린 제목을 사실처럼 싣느니 빼는 쪽(홈 · 리포트 · 종목 페이지 모두 이 파일을 읽는다)
         DROPPED.append(e.get("event") or "")

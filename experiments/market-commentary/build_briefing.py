@@ -33,6 +33,8 @@ sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."
 sys.path.append(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))   # experiments/ — 공용 장 달력. 뒤에 붙여 같은 이름 파일을 가리지 않게
 import market_calendar as MC  # noqa: E402  장 시각 원본 = 공용 장 달력
 import universe_kr  # noqa: E402,F401
+sys.path.append(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "news-posts"))
+import fact_rule as FR  # noqa: E402  한국 사실 싣는 규칙 = 수집기 eligible(67 · 68절)
 
 
 def kr_open_time(d):
@@ -130,7 +132,7 @@ def _news(news):
     return rows
 
 
-KR_FACTS_MIN_SOURCES = 2   # news_render.FACTS_MIN_SOURCES 와 같은 값 — 2곳 이상이 보도한 사건 · 사실 줄만
+KR_FACTS_MIN_SOURCES = FR.MIN_SOURCES   # news_render.FACTS_MIN_SOURCES 와 같은 규칙(fact_rule) — 수집기 eligible, 옛 문서는 2곳 이상
 
 
 def _kr_news(day_kst, facts_doc):
@@ -154,7 +156,7 @@ def _kr_news(day_kst, facts_doc):
         if str(doc.get("run")) != last:
             continue
         for e in doc.get("events") or []:
-            if e.get("event") in seen or (e.get("sourceCount") or 0) < KR_FACTS_MIN_SOURCES:
+            if e.get("event") in seen or not FR.event_ok(e, KR_FACTS_MIN_SOURCES):
                 continue
             seen.add(e.get("event"))
             evs.append(dict(e, at=str(doc.get("createdAt") or "")))
@@ -163,7 +165,7 @@ def _kr_news(day_kst, facts_doc):
     for e in evs:
         lines = []
         for f in e.get("facts") or []:
-            if (f.get("sources") or 1) < KR_FACTS_MIN_SOURCES:
+            if not FR.fact_ok(f, KR_FACTS_MIN_SOURCES):
                 continue
             line = (f.get("what") or "").strip()
             q = f.get("quote") or {}

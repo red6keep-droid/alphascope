@@ -90,12 +90,12 @@ def post_urls():
 
 
 def events(d):
-    """화면에 나가는 사건 = 2곳 이상 보도 · 2곳 이상이 전한 사실 줄이 있는 사건, 보도 많은 순 (리포트 NR.fact_events 와 같은 고르기)."""
+    """화면에 나가는 사건 = 싣는 규칙(fact_rule — 수집기 eligible, 옛 문서는 2곳 이상)을 넘은 사실 줄이 있는 사건, 보도 많은 순 (리포트 NR.fact_events 와 같은 고르기)."""
     return [e for e in NR.fact_events(d.get("facts") or []) if lines_of(e)]
 
 
 def lines_of(e):
-    return [f for f in e.get("facts") or [] if (f.get("sources") or 0) >= NR.FACTS_MIN_SOURCES]
+    return [f for f in e.get("facts") or [] if NR.FR.fact_ok(f)]
 
 
 def past_day(when, day):

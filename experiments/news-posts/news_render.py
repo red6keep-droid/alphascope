@@ -26,6 +26,7 @@ import famous_names as FN  # noqa: E402  누구나 아는 인물은 이름 + 짧
 import story_render as SR  # noqa: E402  시황 해설과 같은 꾸밈(강조 · 증감 색 · 종목 줄 · 지수 칸)
 import universe_kr as UKR  # noqa: E402
 import news_material as NM  # noqa: E402  재료 묶음 문단 · Timeline(DART 공시)
+import fact_rule as FR  # noqa: E402  싣는 규칙 = 수집기 eligible(67 · 68절)
 sys.path.insert(0, os.path.join(BASE, "..", "issue_store"))
 import hypo_pages as HP  # noqa: E402  Timeline 제목 · 레일 값 = 증시 전망 타임라인
 
@@ -904,10 +905,10 @@ def headlines_section(docs, day, title="한국 주요 뉴스"):
 
 
 # ── 사건별 사실 층 ──
-# 같은 날 facts 문서 중 가장 늦은 실행의 문서(part 여럿)만 쓴다. 2곳 이상이 보도한 사건만 사실로 싣고,
-# 사실 한 줄은 `sources` 2 이상만(R22 — 수집기 ca7a6b8 전 자료는 사실마다 1이라 사건 기준만 쓴다: fact_min=1).
+# 같은 날 facts 문서 중 가장 늦은 실행의 문서(part 여럿)만 쓴다. 싣는 규칙 = fact_rule(수집기 `eligible` — 1급 한 곳 · 그 밖 두 곳 이상,
+# 칸이 없는 옛 문서는 사건 · 사실 모두 2곳 이상. R22 — 수집기 ca7a6b8 전 자료는 사실마다 1이라 사건 기준만 쓴다: fact_min=1).
 # 비교 대상(헌법 제1조) = 보도한 곳 수. 발언은 verified · 익명 아님만 인용. 같은 event 제목 묶음은 팝업 `원문 보기` 로.
-FACTS_MIN_SOURCES = 2
+FACTS_MIN_SOURCES = FR.MIN_SOURCES
 
 
 def fact_events(fact_docs, min_sources=FACTS_MIN_SOURCES):
@@ -915,7 +916,7 @@ def fact_events(fact_docs, min_sources=FACTS_MIN_SOURCES):
     last = max((str(d.get("run")) for d in fact_docs), key=lambda r: max(str(d.get("createdAt") or "") for d in fact_docs if str(d.get("run")) == r), default=None)
     for doc in [d for d in fact_docs if str(d.get("run")) == last]:   # 그날 가장 늦은 실행만 — ⑤ 는 지난 36시간을 다시 묶어 앞 실행을 다 담는다(사건 이름이 실행마다 달라 합치면 겹침)
         for e in doc.get("events") or []:
-            if e.get("event") in seen or (e.get("sourceCount") or 0) < min_sources:
+            if e.get("event") in seen or not FR.event_ok(e, min_sources):
                 continue
             seen.add(e.get("event"))
             out.append(dict(e, at=str(doc.get("createdAt") or "")))
@@ -942,7 +943,7 @@ def fact_parts(f):
 
 
 def fact_item(e, k, rows_by_event, fact_min=FACTS_MIN_SOURCES):
-    facts = [f for f in e.get("facts") or [] if (f.get("sources") or 1) >= fact_min] or []
+    facts = [f for f in e.get("facts") or [] if FR.fact_ok(f, fact_min)]
     if not facts:
         return ""
     d = DIR_KIND.get(e.get("direction"), "neutral")
@@ -957,7 +958,7 @@ def fact_item(e, k, rows_by_event, fact_min=FACTS_MIN_SOURCES):
 
 
 def facts_section(fact_docs, head_docs, day, title="한국 주요 뉴스", fact_min=FACTS_MIN_SOURCES, tab=None):
-    """위 = 사실로 정리된 사건(보도 2곳 이상, 많이 보도된 순) · 아래 = 그 밖의 기사 제목 묶음(사실 층에 들어간 사건 제목은 원문 보기로 옮겨 빼고).
+    """위 = 사실로 정리된 사건(fact_rule 을 넘은 것, 많이 보도된 순) · 아래 = 그 밖의 기사 제목 묶음(사실 층에 들어간 사건 제목은 원문 보기로 옮겨 빼고).
     둘 다 전부 싣고 5개 + 더 보기."""
     evs = fact_events(fact_docs)
     by_ev = {}
@@ -966,6 +967,6 @@ def facts_section(fact_docs, head_docs, day, title="한국 주요 뉴스", fact_
     items = [x for x in (fact_item(e, k, by_ev, fact_min) for k, e in enumerate(evs)) if x]
     used = {e["event"] for e in evs}
     rest = [b for b in headline_bundles(head_docs, day) if b["event"] not in used]
-    top = dk.section(title, dk.more_list(items, noun="사건") if items else dk.muted("오늘은 아직 2곳 이상이 보도한 사건이 없습니다."), tab=tab)
+    top = dk.section(title, dk.more_list(items, noun="사건") if items else dk.muted("오늘은 아직 사실로 정리된 사건이 없습니다."), tab=tab)
     low = dk.section("그 밖의 기사", dk.more_list([headline_item(b, k) for k, b in enumerate(rest)], noun="뉴스"), tab=tab) if rest else ""
     return top + low
