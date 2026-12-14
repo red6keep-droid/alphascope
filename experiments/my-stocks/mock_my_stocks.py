@@ -19,7 +19,6 @@ import sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.dirname(HERE))
 import design_kit as dk  # noqa: E402
-import tech_signals as TS  # noqa: E402  — 판정 라벨 = 채운 상자 (가이드라인 8절, U3)
 sys.path.insert(0, os.path.join(os.path.dirname(HERE), "stock-lists"))
 import mock_stock_lists as SL  # noqa: E402  — `종목 추가` 버튼 모양(PLUS_ICON) 재사용
 
@@ -31,8 +30,9 @@ NAME = "보유 종목"   # 메뉴 · 머리 줄 이름
 WATCH = ["엔비디아", "브로드컴", "TSMC", "애플", "삼성전자", "SK하이닉스", "한화에어로스페이스", "HD현대중공업"]   # 예시 관심 종목 — 옮기기에 함께 실림(MY 페이지와 같은 예시)
 
 # 예시 보유 (수량, 평균 매수가) — 이익 · 손실이 섞이게
-HOLD = {"NVDA": (30, 152.40), "MSFT": (10, 545.00), "TSLA": (12, 260.00),
-        "005930.KS": (50, 168000), "000660.KS": (5, 1420000)}
+HOLD = {"NVDA": (30, 152.40), "MSFT": (10, 545.00), "TSLA": (12, 260.00), "AAPL": (15, 300.00), "GOOGL": (8, 310.00), "AMZN": (20, 215.00),
+        "005930.KS": (50, 168000), "000660.KS": (5, 1420000), "005380.KS": (10, 245000), "035420.KS": (12, 190000), "012450.KS": (3, 520000),
+        "373220.KS": (4, 380000), "035720.KS": (40, 42000), "207940.KS": (1, 1100000), "068270.KS": (7, 185000)}   # 15종목(미국 6 · 한국 9) — 많이 담았을 때 화면 (12-14 밤 사용자)
 
 esc = lambda t: html.escape(str(t), quote=False)
 P = f"font-size:{dk.BODY};line-height:{dk.LH_BODY};color:#333;margin:0 0 12px;padding-left:{dk.ALIGN_PX}px;"
@@ -177,82 +177,62 @@ def trend_box(s):
     return rule + updown(1 if last[2] else -1, "상승추세" if last[2] else "하락추세", 15)
 
 
-def news_block(held):
-    """내 종목 소식 — 종목 페이지에 이미 있는 것만: 추세(200일 평균선) · 다음 실적 발표 · 최근 뉴스 제목."""
-    trend = []
-    for s, _, _ in held:
-        ma = (s.get("t") or {}).get("ma") or []
-        last = next((x for x in ma if x[0] == 200), None)
-        if not last:
-            continue
-        up = bool(last[2])
-        lab = TS.box("up", "상승", esc) if up else TS.box("down", "하락", esc)   # 판정 = 채운 상자(종목 페이지 평균선 대비 줄과 같은 꼴, U3) — 옛 외곽선 라벨은 뉴스 영역 · 긍정 · 부정용
-        trend.append((f'{dk.ticker_logo(s["s"], 22)}{esc(s["n"])}', f'{lab}', f'200일 평균선 {"위" if up else "아래"}'))
-    rows = [dk.crow(n, v, sub, first=(i == 0), nowrap=True) for i, (n, v, sub) in enumerate(trend)]
-    trend_card = f'<div data-cards="1" style="margin:0 0 8px;"><span data-grid="2" style="{dk.MULTI}">{"".join(rows)}</span></div>'
-
-    ev = sorted(((s["ne"], s) for s, _, _ in held if s.get("ne")), key=lambda x: x[0])
-    ev_rows = [dk.crow(dk.ticker_logo(s["s"], 22) + esc(s["n"]), f'{int(d[5:7])}월 {int(d[8:])}일', "실적 발표", first=(i == 0), nowrap=True) for i, (d, s) in enumerate(ev[:4])]
-    ev_card = f'<div data-cards="1" style="margin:0 0 8px;"><span data-grid="2" style="{dk.MULTI}">{"".join(ev_rows)}</span></div>'
-
-    items = sorted(((d, t, src, s) for s in [h[0] for h in held] for d, t, src in (s.get("news") or [])[:2]), reverse=True)[:5]
-    news_card = (f'<div data-cards="1" style="margin:0 0 8px;"><span data-grid="2" style="{dk.MULTI}">'
-                 + "".join(f'<span style="display:block;padding:{dk.SEP_GAP - dk.VP - 1}px 12px;{"" if i == 0 else dk.MULTI_SEP}">{x}</span>'
-                           for i, x in enumerate(dk.news_item(esc(t), None, meta=(f'{int(d[5:7])}월 {int(d[8:])}일', s["n"])) for d, t, src, s in items))
-                 + "</span></div>") if items else ""
-    return (dk.section("추세는?", trend_card, one_line=True, tab="추세")
-            + dk.section("다음 실적 발표는?", ev_card, one_line=True, tab="일정")
-            + (dk.section("최근 뉴스는?", news_card, one_line=True, tab="뉴스") if news_card else ""))
-
-
 WHITE_BTN = ("display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;background:#fff;border:1px solid #B5BAC0;border-radius:8px;"
              "color:#111;font-size:16px;line-height:24px;font-weight:700;padding:11px 12px;white-space:nowrap;cursor:pointer;")   # 흰 버튼 = 가이드라인 10절 `.cm-login` 모양
+
+
+GO = "border-color:#111;color:#111;"   # 실행 버튼(dk.BTN_GO) = 1px #111 테두리 · #111 굵은 글자 — 흰 버튼 꼴 위에 덮어씀
 
 
 def stock_left(s, sub_html):
     """종목 줄 왼쪽 — 로고 · 한글 이름(굵게 16) · 보조 줄(회색 14, 이름 글자 선) — `수익` 탭 종목 줄과 같은 간격 · 배치."""
     return (f'<span style="display:flex;align-items:flex-start;min-width:0;flex:1 1 auto;">'
             f'<span style="flex:none;display:flex;height:24px;align-items:center;">{dk.ticker_logo(s["s"], 22).replace("vertical-align:-4px;", "vertical-align:0;")}</span>'
-            f'<span style="min-width:0;">'
-            f'<span style="display:block;font-size:16px;line-height:24px;font-weight:700;color:#111;white-space:nowrap;">{esc(s["n"])}</span>'
+            f'<span style="min-width:0;padding-right:8px;">'   # 긴 이름(한화에어로스페이스 · 삼성바이오로직스)이 오른쪽 숫자에 겹치지 않게 = 이름만 말줄임(관심 종목 차트 칸 이름과 같음), 보조 줄은 그대로
+            f'<span style="display:block;font-size:16px;line-height:24px;font-weight:700;color:#111;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">{esc(s["n"])}</span>'
             f'<span style="display:block;font-size:{dk.TINY};line-height:{dk.LH_TINY};color:{dk.NOTE};white-space:nowrap;">{sub_html}</span></span></span>')
 
 
-# 연필 · 휴지통 — 아이콘 꼴 규칙(가이드라인 8절: viewBox 16 선 그림 · 선 1.6 · 끝 둥글게). 실제 적용 때 design_kit.ICON_GLYPHS 로 옮긴다
+# 연필(수정) · 휴지통(삭제) — 아이콘 꼴 규칙(가이드라인 8절: viewBox 16 선 그림 · 끝 둥글게). 실제 적용 때 design_kit.ICON_GLYPHS 로 옮긴다
 EDIT_GLYPH = '<path d="M10.5 2.5l3 3L6 13H3v-3l7.5-7.5z"/><path d="M9 4l3 3"/>'
+CLOSE_GLYPH = '<path d="M4 4l8 8M12 4l-8 8"/>'
 TRASH_GLYPH = '<path d="M2.5 4.5h11M6 4.5V3h4v1.5M4 4.5l.7 9h6.6l.7-9"/><path d="M6.8 7v4.5M9.2 7v4.5"/>'
 ICON_BTN = ("display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;width:36px;height:36px;background:#fff;"
-            "border:1px solid #E2E8F0;border-radius:8px;color:#111;cursor:pointer;")   # 머리 줄 뒤로 가기 버튼(.pr-back)과 같은 꼴 — 36 · 테두리 #E2E8F0 · 모서리 8 · 그림 20
+            "border:1px solid #E2E8F0;border-radius:8px;color:#111;cursor:pointer;")   # 머리 줄 뒤로 가기 버튼(.pr-back)과 같은 꼴 — 36 · 테두리 #E2E8F0 · 모서리 8
+
+
+def icon_svg(glyph):
+    return (f'<svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">{glyph}</svg>')
 
 
 def icon_btn(glyph, label, attrs=""):
-    return (f'<a data-mock="1"{attrs} role="button" aria-label="{label}" title="{label}" style="{ICON_BTN}">'
-            f'<svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">{glyph}</svg></a>')   # 그림 20 → 16(20% 작게, 상자 36 · 외곽선 그대로) · 선 1.5 = 보이는 1.5px
+    return f'<a{attrs} role="button" aria-label="{label}" title="{label}" style="{ICON_BTN}">{icon_svg(glyph)}</a>'
 
 
-# 아래 고정 입력 칸 — 폰 · 태블릿(900 이하)은 테마 하단 고정 메뉴(71 + 안전 영역) 바로 위, PC 는 화면 맨 아래. 글 폭(--shell 980) 안에 맞춤
-SHEET_CSS = ("<style>.ms-sheet{position:fixed;left:0;right:0;bottom:0;z-index:43;display:flex;justify-content:center;pointer-events:none;}"
-             ".ms-sheet>details{pointer-events:auto;width:100%;max-width:980px;box-sizing:border-box;background:#fff;border-top:1px solid #E2E8F0;"
-             "box-shadow:0 -4px 16px rgba(15,23,42,.08);border-radius:12px 12px 0 0;padding:0 14px 14px;}"
-             ".ms-sheet summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px;padding:32px 0;"
-             "color:#111;font-size:16px;line-height:22px;font-weight:700;}"   # 펼치기 버튼 꼴 — 가운데 굵게 + 화살표 16. 12-14 사용자: 위아래 +20(12 → 32) · 글자 +2(14/20 → 16/22)
-             ".ms-sheet .acc-chev{transform:rotate(180deg);}"   # 위로 열리는 칸이라 닫힘 = 위 화살표, 열림 = 아래 화살표
-             ".ms-sheet summary::-webkit-details-marker{display:none;}"
-             ".ms-sheet details[open] .acc-chev{transform:none;}"
-             ".ms-sheet details[open] summary{border-bottom:1px solid #E2E8F0;margin:0 -14px 12px;}"   # 12-14 사용자: 제목 아래 구분선 — 칸 폭 전체
-             ".ms-pad{height:114px;}[data-ms-panel][hidden],[data-ms-sub][hidden]{display:none !important;}"
-             "[data-ms-seg].on{color:#111 !important;background:#F1F5F9 !important;}"   # 고치기 · 빼기 칸은 누를 때만
-             "@media (max-width:900px){.ms-sheet{bottom:calc(71px + env(safe-area-inset-bottom));}}</style>")
+# `보유 종목 추가` = 늘 떠 있지 않고, `⊕ 보유 종목 추가`를 누를 때만 화면 아래에서 올라오는 창(뒤는 어둡게). 닫기 = X · 바깥 누르기 (12-14 밤 사용자)
+SHEET_CSS = (f"<style>.ms-sheet{{position:fixed;left:0;right:0;top:0;bottom:0;z-index:1000;display:flex;align-items:flex-end;justify-content:center;background:rgba(15,23,42,0);transition:background .25s ease;}}"
+             f".ms-sheet.on{{background:rgba(15,23,42,.45);}}.ms-sheet-box{{transform:translateY(100%);transition:transform .28s cubic-bezier(.2,.8,.2,1);}}.ms-sheet.on .ms-sheet-box{{transform:none;}}"   # 열 때 밑에서 올라옴 · 닫을 때 내려감 (12-14 밤 사용자)
+             f"@media (prefers-reduced-motion:reduce){{.ms-sheet,.ms-sheet-box{{transition:none;}}}}"
+             f".ms-sheet[hidden]{{display:none;}}"
+             f".ms-sheet-box{{width:100%;max-width:980px;box-sizing:border-box;background:#fff;border-radius:16px 16px 0 0;padding:0 14px calc(14px + env(safe-area-inset-bottom));box-shadow:0 -4px 16px rgba(15,23,42,.08);}}"
+             f".ms-sheet-head{{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 -14px 12px;padding:14px 14px;border-bottom:1px solid #E2E8F0;}}"
+             f".ms-sheet-head b{{font-size:17px;line-height:24px;font-weight:700;color:#111;}}"
+             f".ms-sheet-x{{flex:none;display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;padding:0;border:1px solid #E2E8F0;border-radius:8px;background:#fff;color:#111;cursor:pointer;}}"
+             f"[data-ms-panel][hidden],[data-ms-sub][hidden],[data-ms-pen][hidden],[data-ms-trash][hidden]{{display:none !important;}}"
+             f"[data-ms-row].on{{background:#F8FAFC;}}[data-ms-row].on:first-child{{border-radius:7px 7px 0 0;}}[data-ms-row].on:last-child{{border-radius:0 0 7px 7px;}}[data-ms-row].on:only-child{{border-radius:7px;}}"   # 지금 고치는 줄 = 회색 카드 바탕(#F8FAFC) (12-14 밤 사용자)
+             f"[data-ms-seg].on{{color:#111 !important;background:#F1F5F9 !important;}}"
+             f"[data-ms-seg=buy].on{{color:{dk.UP} !important;background:{dk.PILL_BG['positive']} !important;}}"
+             f"[data-ms-seg=sell].on{{color:{dk.DOWN} !important;background:{dk.PILL_BG['negative']} !important;}}</style>")   # 수정 칸 안 세 가지 = 누른 것만 · 추가 매수 = 오름 빨강 · 매도 = 내림 파랑(증감 색, 연한 바탕 = 판정 알약 바탕), 직접 수정 = 회색
 
 
-def add_form(held):
-    """`종목 관리` 탭: 제목 없음 · 안내 문구 없음.
-    ① 지금 보유 종목 = `수익` 탭과 같은 줄 + 오른쪽 아이콘 버튼 연필(고치기) · 휴지통(빼기)
-    ② `보유 종목 입력` = 화면 아래 고정 칸, 눌러 열고 닫음(기본 닫힘). 입력 줄(종목 | 수량 | 평균 매수가) 세 줄 ·
+def add_form(held, key=""):
+    """`보유 종목 편집` 화면 부품 (key = 미국 · 한국 칸을 따로 부를 때 칸 이름이 겹치지 않게).
+    ① 지금 보유 종목 = 종목 줄 + 오른쪽 연필(수정) — 누르면 그 줄 아래 수정 칸이 열리고 연필 옆에 휴지통(삭제)이 나온다 (12-14 밤 사용자)
+    ② `보유 종목 추가` = `⊕ 보유 종목 추가`를 누를 때만 아래에서 올라오는 창. 입력 줄(종목 | 수량 | 평균 매수가) 세 줄 ·
        버튼 두 줄 `종목 추가`(관심 종목과 같은 회색 원 버튼) · `보유 종목 저장`(실행 버튼 dk.BTN_GO) — 10개를 넣어도 저장은 한 번(이 브라우저 localStorage, 서버 0 — 기획 3-2)"""
     sub = lambda s, q, a: esc(f"{q:,}주 · 평균 ") + (esc(money(a, s["m"])) if s["m"] == "us" else won_html(a, 14))
     # 연필 = 그 줄 바로 아래에 고치기 칸이 열린다: 수량 · 평균 매수가(지금 값이 들어 있음) + `취소` · `저장`. 종목 이름은 못 바꾼다(다른 종목이면 빼고 새로 넣기)
-    # 휴지통 = 그 줄 안에서 `빼기` 확인(`취소` · `빼기`) — 한 번 더 눌러야 지워진다
+    # 삭제 = 수정 칸이 열릴 때 연필 옆에 나오는 휴지통 → 그 줄 안에서 확인(`취소` · `삭제`) — 한 번 더 눌러야 지워진다
     einp = ("display:block;width:100%;box-sizing:border-box;height:52px;padding:0 12px;border:1px solid #CBD5E1;border-radius:8px;"
             "font-size:18px;line-height:26px;color:#111;background:#fff;min-width:0;")
     elab = f"display:block;margin:0 0 4px;font-size:{dk.TINY};line-height:{dk.LH_TINY};color:{dk.NOTE};"
@@ -263,43 +243,45 @@ def add_form(held):
 
     def edit_panel(i, s, q, a):
         """연필 = 세 가지 고치기 — 저장하는 값은 늘 `수량 · 평균 매수가` 둘뿐(거래 기록은 남기지 않음).
-          추가 매수 = 산 수량 · 산 가격 → 새 평균 = (지금 수량 × 평균 + 산 수량 × 가격) ÷ 합친 수량 (화면에 바로 계산해 보여 줌)
-          매도      = 판 수량 → 수량만 줄고 평균은 그대로(실현 손익은 계산 · 저장하지 않음)
-          직접 고치기 = 수량 · 평균 매수가를 증권사 앱 숫자 그대로 덮어쓰기"""
+          추가 매수 = 매수 수량 · 매수 가격 → 새 평균 = (지금 수량 × 평균 + 매수 수량 × 가격) ÷ 합친 수량 (화면에 바로 계산해 보여 줌)
+          매도      = 매도 수량 · 매도 가격 → 수량만 줄고 평균은 그대로(매도 가격은 적기만, 실현 손익은 계산 · 저장하지 않음)
+          직접 수정 = 수량 · 평균 매수가를 증권사 앱 숫자 그대로 덮어쓰기"""
         cur = "$" if s["m"] == "us" else "원"
         price = f"{a:,.2f}" if s["m"] == "us" else f"{a:,.0f}"
         seg = (f'<span style="{SEG}">'
-               + "".join(f'<a data-ms-seg="{k}" style="{SEG_BTN}{"border-left:0;" if n == 0 else ""}">{t}</a>' for n, (k, t) in enumerate((("buy", "추가 매수"), ("sell", "매도"), ("set", "직접 고치기"))))
+               + "".join(f'<a data-ms-seg="{k}" style="{SEG_BTN}{"border-left:0;" if n == 0 else ""}">{t}</a>' for n, (k, t) in enumerate((("buy", "추가 매수"), ("sell", "매도"), ("set", "직접 수정"))))
                + '</span>')
         field = lambda lab, val="", ph="", attrs="": (f'<span><span style="{elab}">{lab}</span><input style="{einp}" inputmode="decimal" value="{val}" placeholder="{ph}"{attrs}></span>')
         buy = (f'<span data-ms-sub="buy" style="display:block;"><span style="display:grid;grid-template-columns:1fr 1fr;gap:6px;">'
-               + field("산 수량 (주)", "", "주", ' data-ms-bq="1"') + field(f"산 가격 ({cur})", "", cur, ' data-ms-bp="1"')
+               + field("매수 수량 (주)", "", "주", ' data-ms-bq="1"') + field(f"매수 가격 ({cur})", "", cur, ' data-ms-bp="1"')
                + f'</span><span data-ms-preview="1" data-q="{q}" data-a="{a}" data-cur="{cur}" style="display:block;margin:8px 0 0;font-size:{dk.TINY};line-height:{dk.LH_TINY};color:{dk.NOTE};">'
                f'지금 {q:,}주 · 평균 {price}{"" if cur == "$" else " 원"}{" " if cur == "$" else ""}</span></span>')
         sell = (f'<span data-ms-sub="sell" hidden style="display:block;"><span style="display:grid;grid-template-columns:1fr 1fr;gap:6px;">'
-                + field("판 수량 (주)", "", "주") + '</span>'
-                f'<span style="display:block;margin:8px 0 0;font-size:{dk.TINY};line-height:{dk.LH_TINY};color:{dk.NOTE};">수량만 줄고 평균 매수가는 그대로입니다. 전부 팔았으면 휴지통으로 빼 주세요.</span></span>')
+                + field("매도 수량 (주)", "", "주") + field(f"매도 가격 ({cur})", "", cur) + '</span>'
+                f'<span style="display:block;margin:8px 0 0;font-size:{dk.TINY};line-height:{dk.LH_TINY};color:{dk.NOTE};">수량만 줄고 평균 매수가는 그대로입니다. 전부 팔았으면 휴지통을 눌러 주세요.</span></span>')
         sets = (f'<span data-ms-sub="set" hidden style="display:block;"><span style="display:grid;grid-template-columns:1fr 1fr;gap:6px;">'
                 + field("수량 (주)", f"{q:,}") + field(f"평균 매수가 ({cur})", price) + '</span>'
                 f'<span style="display:block;margin:8px 0 0;font-size:{dk.TINY};line-height:{dk.LH_TINY};color:{dk.NOTE};">증권사 앱에 보이는 숫자를 그대로 적으면 됩니다.</span></span>')
         return (f'<span data-ms-panel="edit-{i}" hidden style="display:block;padding:0 12px 16px;">{seg}{buy}{sell}{sets}'
                 f'<span style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:10px 0 0;">'
-                f'<a data-mock="1" data-ms-close="1" style="{WHITE_BTN}">취소</a><a data-mock="1" data-ms-close="1" style="{WHITE_BTN}">저장</a></span></span>')
+                f'<a data-mock="1" data-ms-close="1" style="{WHITE_BTN}">취소</a><a data-mock="1" data-ms-close="1" data-ms-dirty="1" style="{WHITE_BTN}{GO}">저장</a></span></span>')   # 저장 = 실행 버튼(검은 테두리 · 검은 굵은 글자)
 
     def del_panel(i, s):
         return (f'<span data-ms-panel="del-{i}" hidden style="display:block;padding:0 12px 16px;">'
-                f'<span style="display:block;font-size:15px;line-height:22px;color:#333;margin:0 0 8px;">{esc(s["n"])}을(를) 보유 종목에서 뺄까요?</span>'
+                f'<span style="display:block;font-size:15px;line-height:22px;color:#333;margin:0 0 8px;">{esc(s["n"])}을(를) 보유 종목에서 삭제할까요?</span>'
                 f'<span style="display:grid;grid-template-columns:1fr 1fr;gap:6px;">'
-                f'<a data-mock="1" data-ms-close="1" style="{WHITE_BTN}">취소</a><a data-mock="1" data-ms-close="1" style="{WHITE_BTN}color:#B91C1C;">빼기</a></span></span>')
+                f'<a data-mock="1" data-ms-close="1" style="{WHITE_BTN}">취소</a><a data-mock="1" data-ms-close="1" data-ms-dirty="1" style="{WHITE_BTN}color:#B91C1C;">삭제</a></span></span>')
 
-    def row_btns(i):
-        return icon_btn(EDIT_GLYPH, "고치기", f' data-ms-open="edit-{i}"') + icon_btn(TRASH_GLYPH, "빼기", f' data-ms-open="del-{i}"')
+    def row_btns(i):   # 수정 칸이 열리면 연필 대신 휴지통 · 닫기(X) — 닫기 = X 또는 칸 안 `취소` (12-14 밤 사용자)
+        return (f'<span data-ms-trash="{i}" hidden style="display:inline-flex;gap:6px;">{icon_btn(TRASH_GLYPH, "삭제", f' data-mock="1" data-ms-open="del-{i}"')}'
+                f'{icon_btn(CLOSE_GLYPH, "닫기", f' data-mock="1" data-ms-x="{i}"')}</span>'
+                f'<span data-ms-pen="{i}">{icon_btn(EDIT_GLYPH, "수정", f' data-mock="1" data-ms-open="edit-{i}"')}</span>')
 
     rows = "".join(
-        f'<span style="display:block;{"" if i == 0 else dk.MULTI_SEP}"><span style="{dk.MULTI_ROW}">{stock_left(s, sub(s, q, a))}'
+        f'<span data-ms-row="{i}" style="display:block;{"" if n == 0 else dk.MULTI_SEP}"><span style="{dk.MULTI_ROW}">{stock_left(s, sub(s, q, a))}'
         f'<span style="flex:none;display:flex;gap:6px;">{row_btns(i)}</span></span>'
         f'{edit_panel(i, s, q, a)}{del_panel(i, s)}</span>'
-        for i, (s, q, a) in enumerate(held))
+        for n, i, (s, q, a) in ((n, f"{key}{n}", h) for n, h in enumerate(held)))
     held_card = f'<div data-cards="1" style="margin:0 0 8px;"><span data-grid="2" style="{dk.MULTI}">{rows}</span></div>'
 
     inp = ("display:block;width:100%;box-sizing:border-box;height:52px;padding:0 12px;border:1px solid #CBD5E1;border-radius:8px;"
@@ -311,28 +293,34 @@ def add_form(held):
                     f'<input data-ms-price="1" style="{inp}" inputmode="decimal" placeholder="$ · 원"></div>'
                     for ph in ("엔비디아 · 005930", "", "", "", ""))   # 12-14 사용자: 처음부터 5줄
     chev = dk.ACC_CHEV
-    sheet = (SHEET_CSS + f'<div class="ms-pad"></div><div class="ms-sheet"><details{" open" if not held else ""}>'   # 보유 종목이 없으면 처음부터 열림
-             f'<summary><span>보유 종목 입력</span>{chev}</summary>'
+    xs = '<svg viewBox="0 0 14 14" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3 3l8 8M11 3l-8 8"/></svg>'
+    sheet = (SHEET_CSS + '<div class="ms-sheet" data-ms-sheet hidden><div class="ms-sheet-box" role="dialog" aria-modal="true" aria-label="보유 종목 추가">'
+             f'<div class="ms-sheet-head"><b>보유 종목 추가</b><button type="button" class="ms-sheet-x" data-ms-sheet-x aria-label="닫기">{xs}</button></div>'
              f'<div style="{COLS}margin:0 0 6px;"><span style="{head}text-align:center;">종목</span><span style="{head}text-align:center;">수량</span><span style="{head}text-align:center;">평균 매수가</span></div>'
              f'{lines}'
              # 12-14 사용자: 두 버튼을 줄을 나눠 — ① `종목 추가`(오른쪽 정렬) = 관심 종목의 같은 버튼 그대로(회색 원 + 16/24 굵게, 가이드라인 10절 "같은 동작 = 이미 있는 버튼")
              #   ② `보유 종목 저장` = 실행 버튼(1px #111 테두리 · #111 굵은 글자, dk.BTN_GO) · 폭 전체
              f'<div style="margin:2px 0 0;text-align:right;"><a data-mock="1" style="display:inline-flex;align-items:center;gap:8px;padding:8px 0;font-size:16px;line-height:24px;font-weight:700;color:#111;cursor:pointer;">{SL.PLUS_ICON}종목 추가</a></div>'
              f'<a data-mock="1" style="{dk.BTN_GO}display:flex;align-items:center;justify-content:center;width:100%;margin:8px 0 0;font-size:16px;line-height:24px;padding:11px 12px;">보유 종목 저장</a>'
-             f'</details></div>')
+             '</div></div>')
     return held_card, sheet
 
 
 def basis_note():
-    """카드 아래 오른쪽 한 줄 `블로그 종목 페이지의 종가 기준입니다 ?` — 나머지 안내는 ? 팝업 안."""
+    """카드 아래 오른쪽 한 줄 `종가 기준입니다 ?` — 나머지 안내는 ? 팝업 안."""
+    return (f'<div style="display:flex;justify-content:flex-end;align-items:center;margin:-2px 0 12px;font-size:{dk.TINY};line-height:{dk.LH_TINY};color:{dk.NOTE};">'
+            f'{basis_text()}</div>')
+
+
+def basis_text():
+    """`종가 기준입니다 ?` 글자 · 팝업만 (MY 는 목록 끝 줄 왼쪽에 둔다)."""
     text = "\n".join([
         "· 수수료 · 세금 : 반영하지 않습니다.",
         f"· 미국 종목 : 금액은 현재 환율(1달러 {FX:,.0f}원)로 원화로 바꾸고, 수익률은 달러 그대로 계산합니다.",
         "· 저장 위치 : 이 브라우저에만 저장합니다. 방문 기록을 지우면 함께 지워집니다.",
         f"· 다른 기기로 옮기기 : 보낸 내용만 {KEEP_DAYS}일 동안 보관하고, 받으면 바로 지웁니다. 운영자는 열람하지 않습니다.",
         "· 추천 없음 : 공개 페이지의 정보를 보유 종목만 모아 보여 드립니다. 종목 추천이나 매매 판단을 드리지 않습니다."])
-    return (f'<div style="display:flex;justify-content:flex-end;align-items:center;margin:-2px 0 12px;font-size:{dk.TINY};line-height:{dk.LH_TINY};color:{dk.NOTE};">'
-            f'종가 기준입니다{dk.tip(text)}</div>')   # 문구 = `종가 기준입니다` 만
+    return f'<span style="display:inline-flex;align-items:center;">종가 기준입니다{dk.tip(text)}</span>'   # 문구 = `종가 기준입니다` 만
 
 
 def leave_link():
@@ -380,8 +368,10 @@ def head_label(label=NAME):
 MOCK_JS = ("<script>(function(){function go(){var b=document.querySelector('[data-head-label]');if(b){var l=document.querySelector('.post-title-label')||document.querySelector('.post-title');"
            "if(l)l.textContent=b.getAttribute('data-head-label');}document.querySelectorAll('[data-mock]').forEach(function(e){e.addEventListener('click',function(ev){ev.preventDefault();});});"
            "document.querySelectorAll('[data-ms-open]').forEach(function(btn){btn.addEventListener('click',function(){var k=btn.getAttribute('data-ms-open');"
-           "document.querySelectorAll('[data-ms-panel]').forEach(function(p){p.hidden=p.getAttribute('data-ms-panel')!==k||!p.hidden;});});});"
-                      "document.querySelectorAll('[data-ms-close]').forEach(function(b){b.addEventListener('click',function(){var p=b.closest('[data-ms-panel]');if(p)p.hidden=true;});});"
+           "document.querySelectorAll('[data-ms-panel]').forEach(function(p){p.hidden=p.getAttribute('data-ms-panel')!==k||!p.hidden;});trash();});});"
+           "function trash(){document.querySelectorAll('[data-ms-trash]').forEach(function(t){var i=t.getAttribute('data-ms-trash'),o=function(k){var p=document.querySelector('[data-ms-panel=\"'+k+'\"]');return p&&!p.hidden;};var on=o('edit-'+i)||o('del-'+i);t.hidden=!on;var pn=document.querySelector('[data-ms-pen=\"'+i+'\"]');if(pn)pn.hidden=on;var rw=document.querySelector('[data-ms-row=\"'+i+'\"]');if(rw)rw.classList.toggle('on',on);});}"
+           "document.querySelectorAll('[data-ms-x]').forEach(function(x){x.addEventListener('click',function(){var i=x.getAttribute('data-ms-x');['edit-','del-'].forEach(function(k){var p=document.querySelector('[data-ms-panel=\"'+k+i+'\"]');if(p)p.hidden=true;});trash();});});"
+                      "document.querySelectorAll('[data-ms-close]').forEach(function(b){b.addEventListener('click',function(){var p=b.closest('[data-ms-panel]');if(p)p.hidden=true;trash();});});"
            "document.querySelectorAll('[data-ms-panel^=edit]').forEach(function(p){var segs=p.querySelectorAll('[data-ms-seg]');"
            "function pick(k){segs.forEach(function(x){x.classList.toggle('on',x.getAttribute('data-ms-seg')===k);});p.querySelectorAll('[data-ms-sub]').forEach(function(x){x.hidden=x.getAttribute('data-ms-sub')!==k;});}"
            "segs.forEach(function(x){x.addEventListener('click',function(){pick(x.getAttribute('data-ms-seg'));});});pick('buy');"
