@@ -2,11 +2,15 @@
 
     python experiments/my-stocks/mock_my_stocks.py   → output/mock_my-stocks-*.html (목업 서버 `my-stocks` 묶음)
 
-화면 세 가지:
-  mock_my-stocks-guest.html  로그인 전 — 무엇을 하는 곳 · 남은 자리 · 구글 로그인
-  mock_my-stocks.html        로그인 뒤 — 총액 · 총 수익률(원화 환산, 미국 · 한국 따로 두 줄) · 보유 종목 줄 · 소식 · 종목 넣기 · 맨 아래 작은 글씨
-  mock_my-stocks-full.html   자리가 찼을 때
-기본값(열린 질문): 운영자는 보지 않는다 · 자동 선착순 10명 · 알림 없음.
+2026-12-14 바꿈: 보유 종목은 회원 브라우저에만 저장 → 누구나 · 인원 제한 없음 · 로그인 없이 쓴다.
+구글 로그인은 `다른 기기로 옮기기` 때만 — 서버(Firestore)에 사본 1개를 10일만 두고, 받으면 바로 지운다. 선착순 10명 · 남은 자리 · 자리 회수는 없앴다.
+
+화면 네 가지:
+  mock_my-stocks-empty.html    처음 온 사람 — 무엇을 하는 곳 · 입력 칸 열림 · 다른 기기에서 받아 오기 링크
+  mock_my-stocks.html          적어 둔 뒤 — 총액 · 총 수익률(원화 환산, 미국 · 한국 따로 두 줄) · 보유 종목 줄 · 소식 · 종목 관리(옮기기 칸 포함)
+  mock_my-stocks-send.html     보내기를 누른 뒤 — 보관 기한 · 받는 법 · 지금 지우기
+  mock_my-stocks-receive.html  새 기기에서 받아 오기 — 보관된 목록 · 받아 오기 · 지우기
+기본값(열린 질문): 운영자는 보지 않는다 · 알림 없음.
 가격 = 검색 색인(site-search/output/search_index.json, 블로그가 이미 올리는 것) 종가. 보유 수량 · 평균 매수가는 예시 값이다. 인터넷 · AI 0.
 """
 import html
@@ -18,10 +22,12 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.dirname(HERE))
 import design_kit as dk  # noqa: E402
 import tech_signals as TS  # noqa: E402  — 판정 라벨 = 채운 상자 (가이드라인 8절, U3)
+sys.path.insert(0, os.path.join(os.path.dirname(HERE), "stock-lists"))
+import mock_stock_lists as SL  # noqa: E402  — `종목 추가` 버튼 모양(PLUS_ICON) 재사용
 
 OUT = os.path.join(HERE, "output")
 INDEX = os.path.join(HERE, "..", "site-search", "output", "search_index.json")
-SEATS, TAKEN = 10, 7   # 예시: 10자리 중 7자리 찼다
+KEEP_DAYS, SENT_ON, KEEP_UNTIL = 10, "12월 14일", "12월 24일"   # 옮기기 보관 10일 — 예시: 12-14 보냄 → 12-24 까지
 FX, FX_DAY = 1356.34, "2026-11-06"   # 원 · 달러 환율(daily-report prices.json KRW=X 마지막 값). 실제는 검색 색인에 환율 한 칸을 더해 같이 읽는다
 NAME = "보유 종목"   # 메뉴 · 머리 줄 이름
 
@@ -30,8 +36,8 @@ HOLD = {"NVDA": (30, 152.40), "MSFT": (10, 545.00), "TSLA": (12, 260.00),
         "005930.KS": (50, 168000), "000660.KS": (5, 1420000)}
 
 esc = lambda t: html.escape(str(t), quote=False)
-P = f"font-size:{dk.BODY};line-height:{dk.LH_BODY};color:#333;margin:0 0 12px;word-break:keep-all;padding-left:{dk.ALIGN_PX}px;"
-SMALL = f"font-size:{dk.TINY};line-height:22px;color:{dk.NOTE};margin:0 0 6px;padding-left:{dk.ALIGN_PX}px;word-break:keep-all;"
+P = f"font-size:{dk.BODY};line-height:{dk.LH_BODY};color:#333;margin:0 0 12px;padding-left:{dk.ALIGN_PX}px;"
+SMALL = f"font-size:{dk.TINY};line-height:22px;color:{dk.NOTE};margin:0 0 6px;padding-left:{dk.ALIGN_PX}px;"
 BTN = ("display:flex;align-items:center;justify-content:center;gap:10px;width:100%;box-sizing:border-box;height:52px;border-radius:10px;"
        "font-size:17px;line-height:24px;font-weight:700;text-decoration:none;cursor:pointer;")
 G_LOGO = ('<svg viewBox="0 0 18 18" width="18" height="18" aria-hidden="true"><path fill="#4285F4" d="M17.6 9.2c0-.6-.1-1.2-.2-1.8H9v3.4h4.8a4.1 4.1 0 0 1-1.8 2.7v2.2h2.9c1.7-1.6 2.7-3.9 2.7-6.5z"/>'
@@ -219,12 +225,13 @@ def icon_btn(glyph, label, attrs=""):
 SHEET_CSS = ("<style>.ms-sheet{position:fixed;left:0;right:0;bottom:0;z-index:43;display:flex;justify-content:center;pointer-events:none;}"
              ".ms-sheet>details{pointer-events:auto;width:100%;max-width:980px;box-sizing:border-box;background:#fff;border-top:1px solid #E2E8F0;"
              "box-shadow:0 -4px 16px rgba(15,23,42,.08);border-radius:12px 12px 0 0;padding:0 14px 14px;}"
-             ".ms-sheet summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px;padding:12px 0;"
-             "color:#111;font-size:14px;line-height:20px;font-weight:700;}"   # 펼치기 버튼(dk.FOLD_IN_CARD) 꼴 — 가운데 14/20 굵게 + 화살표 16
+             ".ms-sheet summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px;padding:32px 0;"
+             "color:#111;font-size:16px;line-height:22px;font-weight:700;}"   # 펼치기 버튼 꼴 — 가운데 굵게 + 화살표 16. 12-14 사용자: 위아래 +20(12 → 32) · 글자 +2(14/20 → 16/22)
              ".ms-sheet .acc-chev{transform:rotate(180deg);}"   # 위로 열리는 칸이라 닫힘 = 위 화살표, 열림 = 아래 화살표
              ".ms-sheet summary::-webkit-details-marker{display:none;}"
              ".ms-sheet details[open] .acc-chev{transform:none;}"
-             ".ms-pad{height:72px;}[data-ms-panel][hidden],[data-ms-sub][hidden]{display:none !important;}"
+             ".ms-sheet details[open] summary{border-bottom:1px solid #E2E8F0;margin:0 -14px 12px;}"   # 12-14 사용자: 제목 아래 구분선 — 칸 폭 전체
+             ".ms-pad{height:114px;}[data-ms-panel][hidden],[data-ms-sub][hidden]{display:none !important;}"
              "[data-ms-seg].on{color:#111 !important;background:#F1F5F9 !important;}"   # 고치기 · 빼기 칸은 누를 때만
              "@media (max-width:900px){.ms-sheet{bottom:calc(71px + env(safe-area-inset-bottom));}}</style>")
 
@@ -233,7 +240,7 @@ def add_form(held):
     """`종목 관리` 탭: 제목 없음 · 안내 문구 없음.
     ① 지금 보유 종목 = `수익` 탭과 같은 줄 + 오른쪽 아이콘 버튼 연필(고치기) · 휴지통(빼기)
     ② `보유 종목 입력` = 화면 아래 고정 칸, 눌러 열고 닫음(기본 닫힘). 입력 줄(종목 | 수량 | 평균 매수가) 세 줄 ·
-       버튼 두 칸 `+ 줄 추가` · `보유 종목 저장`(흰 테두리 버튼) — 10개를 넣어도 저장은 한 번(Firestore 쓰기 1회, 기획 3-2)"""
+       버튼 두 줄 `종목 추가`(관심 종목과 같은 회색 원 버튼) · `보유 종목 저장`(실행 버튼 dk.BTN_GO) — 10개를 넣어도 저장은 한 번(이 브라우저 localStorage, 서버 0 — 기획 3-2)"""
     sub = lambda s, q, a: esc(f"{q:,}주 · 평균 ") + (esc(money(a, s["m"])) if s["m"] == "us" else won_html(a, 14))
     # 연필 = 그 줄 바로 아래에 고치기 칸이 열린다: 수량 · 평균 매수가(지금 값이 들어 있음) + `취소` · `저장`. 종목 이름은 못 바꾼다(다른 종목이면 빼고 새로 넣기)
     # 휴지통 = 그 줄 안에서 `빼기` 확인(`취소` · `빼기`) — 한 번 더 눌러야 지워진다
@@ -293,14 +300,16 @@ def add_form(held):
     lines = "".join(f'<div style="{COLS}margin:0 0 6px;"><span style="position:relative;min-width:0;"><input data-ms-stock="1" autocomplete="off" style="{inp}" placeholder="{ph}"></span>'
                     f'<input data-mock="1" style="{inp}" inputmode="numeric" placeholder="주">'
                     f'<input data-ms-price="1" style="{inp}" inputmode="decimal" placeholder="$ · 원"></div>'
-                    for ph in ("엔비디아 · 005930", "", ""))
+                    for ph in ("엔비디아 · 005930", "", "", "", ""))   # 12-14 사용자: 처음부터 5줄
     chev = dk.ACC_CHEV
     sheet = (SHEET_CSS + f'<div class="ms-pad"></div><div class="ms-sheet"><details{" open" if not held else ""}>'   # 보유 종목이 없으면 처음부터 열림
              f'<summary><span>보유 종목 입력</span>{chev}</summary>'
-             f'<div style="{COLS}margin:0 0 6px;"><span style="{head}">종목</span><span style="{head}">수량</span><span style="{head}">평균 매수가</span></div>'
+             f'<div style="{COLS}margin:0 0 6px;"><span style="{head}text-align:center;">종목</span><span style="{head}text-align:center;">수량</span><span style="{head}text-align:center;">평균 매수가</span></div>'
              f'{lines}'
-             f'<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:6px 0 0;">'
-             f'<a data-mock="1" style="{WHITE_BTN}">+ 줄 추가</a><a data-mock="1" style="{WHITE_BTN}">보유 종목 저장</a></div>'
+             # 12-14 사용자: 두 버튼을 줄을 나눠 — ① `종목 추가`(오른쪽 정렬) = 관심 종목의 같은 버튼 그대로(회색 원 + 16/24 굵게, 가이드라인 10절 "같은 동작 = 이미 있는 버튼")
+             #   ② `보유 종목 저장` = 실행 버튼(1px #111 테두리 · #111 굵은 글자, dk.BTN_GO) · 폭 전체
+             f'<div style="margin:2px 0 0;text-align:right;"><a data-mock="1" style="display:inline-flex;align-items:center;gap:8px;padding:8px 0;font-size:16px;line-height:24px;font-weight:700;color:#111;cursor:pointer;">{SL.PLUS_ICON}종목 추가</a></div>'
+             f'<a data-mock="1" style="{dk.BTN_GO}display:flex;align-items:center;justify-content:center;width:100%;margin:8px 0 0;font-size:16px;line-height:24px;padding:11px 12px;">보유 종목 저장</a>'
              f'</details></div>')
     return held_card, sheet
 
@@ -310,35 +319,49 @@ def basis_note():
     text = "\n".join([
         "· 수수료 · 세금 : 반영하지 않습니다.",
         f"· 미국 종목 : 금액은 현재 환율(1달러 {FX:,.0f}원)로 원화로 바꾸고, 수익률은 달러 그대로 계산합니다.",
-        "· 적어 주신 내용 : 본인만 볼 수 있습니다. 운영자는 열람하지 않으며, 장애 대응 때만 최소한으로 확인합니다.",
-        "· 추천 없음 : 공개 페이지의 정보를 보유 종목만 모아 보여 드립니다. 종목 추천이나 매매 판단을 드리지 않습니다.",
-        "· 자리 : 60일 동안 열지 않으면 다음 분께 넘기고 적어 주신 내용을 지웁니다."])
+        "· 저장 위치 : 이 브라우저에만 저장합니다. 방문 기록을 지우면 함께 지워집니다.",
+        f"· 다른 기기로 옮기기 : 보낸 내용만 {KEEP_DAYS}일 동안 보관하고, 받으면 바로 지웁니다. 운영자는 열람하지 않습니다.",
+        "· 추천 없음 : 공개 페이지의 정보를 보유 종목만 모아 보여 드립니다. 종목 추천이나 매매 판단을 드리지 않습니다."])
     return (f'<div style="display:flex;justify-content:flex-end;align-items:center;margin:-2px 0 12px;font-size:{dk.TINY};line-height:{dk.LH_TINY};color:{dk.NOTE};">'
             f'종가 기준입니다{dk.tip(text)}</div>')   # 문구 = `종가 기준입니다` 만
 
 
 def leave_link():
-    """탈퇴 = `종목 관리` 탭 맨 아래 작은 회색 링크 (안내 글을 팝업으로 옮기며 자리를 옮김)."""
-    return f'<p style="{SMALL}text-align:right;margin:12px 0 0;"><a data-mock="1" style="color:{dk.NOTE};text-decoration:underline;">탈퇴하고 내용 지우기</a></p>'
+    """지우기 = `종목 관리` 탭 맨 아래 작은 회색 링크. 회원 가입이 없으니 `탈퇴` 대신 이 브라우저의 내용만 지운다."""
+    return f'<p style="{SMALL}text-align:right;margin:12px 0 0;"><a data-mock="1" style="color:{dk.NOTE};text-decoration:underline;">이 브라우저에서 모두 지우기</a></p>'
 
 
 def fine_print(member=True):
     lines = ["계산 기준: 블로그 종목 페이지와 같은 종가입니다. 수수료 · 세금은 반영하지 않습니다. 미국 종목 금액은 현재 환율로 원화로 바꾸고, 수익률은 달러 그대로 계산합니다.",
-             "적어 주신 종목 · 수량 · 평균 매수가는 본인만 볼 수 있습니다. 운영자는 열람하지 않으며, 장애 대응 때만 최소한으로 확인합니다.",
-             "이 화면은 공개 페이지의 정보를 보유 종목만 모아 보여 드리는 것입니다. 종목 추천이나 매매 판단을 드리지 않습니다.",
-             "60일 동안 열지 않으면 자리를 다음 분께 넘기고 적어 주신 내용을 지웁니다."]
+             "적어 주신 종목 · 수량 · 평균 매수가는 이 브라우저에만 저장합니다. 우리 서버에는 보관하지 않습니다.",
+             f"다른 기기로 옮길 때만 구글 로그인 후 보낸 내용을 {KEEP_DAYS}일 동안 보관하고, 받으면 바로 지웁니다. 운영자는 열람하지 않으며, 장애 대응 때만 최소한으로 확인합니다.",
+             "이 화면은 공개 페이지의 정보를 보유 종목만 모아 보여 드리는 것입니다. 종목 추천이나 매매 판단을 드리지 않습니다."]
     out = "".join(f'<p style="{SMALL}">{esc(t)}</p>' for t in lines)
     if member:
-        out += f'<p style="{SMALL}"><a data-mock="1" style="color:{dk.NOTE};text-decoration:underline;">탈퇴하고 내용 지우기</a></p>'
+        out += f'<p style="{SMALL}"><a data-mock="1" style="color:{dk.NOTE};text-decoration:underline;">이 브라우저에서 모두 지우기</a></p>'
     return f'<div data-related="1" style="margin:32px 0 0;padding:16px 0 0;border-top:1px solid #E2E8F0;">{out}</div>'   # data-related = 테마 탭 밖, 어느 탭에서나 맨 아래 (U5)
 
 
-def seats_bar(taken):
-    w = round(taken / SEATS * 100)
-    return (f'<div style="margin:0 0 8px;padding:14px 14px;background:#F8FAFC;border:1px solid #E2E8F0;border-radius:10px;">'
-            f'<div style="display:flex;justify-content:space-between;align-items:baseline;"><span style="font-size:17px;line-height:24px;font-weight:700;color:#111;">시범 운영 {SEATS}자리</span>'
-            f'<span style="font-size:17px;line-height:24px;font-weight:700;color:#111;">{SEATS - taken}자리 남음</span></div>'
-            f'<div style="margin:10px 0 0;height:10px;background:#E2E8F0;border-radius:5px;overflow:hidden;"><div style="width:{w}%;height:100%;background:#111;"></div></div></div>')
+EMPTY_STK = "https://img.newfact.app/board/stickers/c_down_happy.webp"   # 손 흔드는 하락이 — 댓글 0 카드(comments/mock_comments.EMPTY_CARD, 11-28 확정)와 같은 그림
+
+
+def empty_card(title, sub):
+    """입력값이 없을 때 = 댓글 0 카드와 같은 꼴(캐릭터 그림을 쓰는 같은 디자인).
+    흰 카드 · 1px #E2E8F0 · 모서리 12 · 그림자 · 안쪽 14 16 12 / 캐릭터 56 + 두 줄(16/24 보통 #111 · 14/22 #6B7280)을 한 묶음으로 가운데."""
+    return (f'<div style="box-sizing:border-box;padding:14px 16px 12px;border:1px solid #E2E8F0;border-radius:12px;background:#fff;box-shadow:0 1px 6px rgba(15,23,42,.06);">'
+            f'<div style="display:flex;align-items:center;justify-content:center;gap:10px;">'
+            f'<img src="{EMPTY_STK}" alt="" width="56" height="56" style="flex:none;width:56px;height:56px;object-fit:contain;">'
+            f'<div style="flex:0 1 auto;min-width:0;"><div style="font-size:16px;line-height:24px;font-weight:400;color:#111;">{esc(title)}</div>'
+            f'<p style="margin:2px 0 0;font-size:14px;line-height:22px;color:#6B7280;">{esc(sub)}</p></div></div></div>')
+
+
+def move_card():
+    """`종목 관리` 탭의 `다른 기기로 옮기기` — 버튼 두 칸. 누르면 구글 로그인(댓글과 같은 Firebase) 뒤 보내기 · 받아 오기.
+    서버 = Firestore `transfers/{uid}` 사본 1개, 10일 만료 · 받으면 삭제(기획 3-2)."""
+    return (f'<p style="{P}">폰 · PC 를 바꿀 때 씁니다. 이 기기에서 <b style="color:#111;">보내기</b>를 누르고, 다른 기기에서 같은 구글 계정으로 <b style="color:#111;">받아 오기</b>를 누르세요.</p>'
+            f'<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:0 0 8px;">'
+            f'<a data-mock="1" style="{WHITE_BTN}">보내기</a><a data-mock="1" style="{WHITE_BTN}">받아 오기</a></div>'
+            f'<p style="{SMALL}">보낸 내용은 {KEEP_DAYS}일 동안만 보관하고, 받으면 바로 지웁니다. 댓글에 쓰는 구글 로그인과 같습니다.</p>')
 
 
 def head_label(label=NAME):
@@ -413,35 +436,45 @@ def main():
             + basis_note()   # 안내 = 맨 끝 카드(종목 줄) 아래 오른쪽   # 총액 바로 아래 = 보유 종목, 제목 없이 (U1 `보유 종목 n개` 삭제)
             + dk.h2("수익", tab="수익")   # 첫 탭 `수익` — 탭 이름과 같은 제목은 테마가 숨긴다. 머리(총액 · 종목 줄)가 이 첫 탭으로 들어간다 (U5)
             + news_block(held)
-            + dk.section("종목 관리", "".join([add_form(held)[0], leave_link(), add_form(held)[1]]), one_line=True, tab="종목 관리"))   # 제목 = 탭 이름과 같게 → 테마가 숨김   # 맨 아래 작은 글씨 → 총액 카드 아래 ? 팝업
+            + dk.section("종목 관리", "".join([add_form(held)[0], dk.h2("다른 기기로 옮기기"), move_card(), leave_link(), add_form(held)[1]]), one_line=True, tab="종목 관리"))   # 제목 = 탭 이름과 같게 → 테마가 숨김   # 맨 아래 작은 글씨 → 총액 카드 아래 ? 팝업
     write(body, "mock_my-stocks.html", NAME)
 
-    # 로그인 뒤 · 아직 아무것도 안 적었을 때 — 탭 없이 안내 카드 + 아래 입력 칸 열림
-    empty = (dk.dcard(f'<div style="font-size:17px;line-height:26px;font-weight:700;color:#111;">아직 적어 둔 보유 종목이 없습니다</div>'
-                      f'<div style="font-size:15px;line-height:24px;color:#333;margin:4px 0 0;">아래 칸에 종목 · 수량 · 평균 매수가를 적고 저장하면, 여기에 총 평가 금액과 수익률이 보입니다.</div>')
-             + add_form([])[1])
-    write(empty, "mock_my-stocks-empty.html", NAME)
-
-    # 로그인 전
+    # 처음 온 사람 · 아직 아무것도 안 적었을 때 — 로그인 없음. 무엇을 하는 곳 + 안내 카드 + 아래 입력 칸 열림
     what = "".join(f'<li style="margin:0 0 6px;">{esc(t)}</li>' for t in (
         "보유 종목 · 수량 · 평균 매수가를 적어 두면 수익금 · 수익률을 매일 종가로 계산합니다.",
         "보유 종목의 추세 · 다음 실적 발표 · 최근 뉴스를 한 화면에 모아 봅니다.",
+        "로그인 없이 씁니다. 적은 내용은 이 브라우저에만 저장합니다.",
         "증권사 계좌는 연결하지 않습니다. 직접 적은 숫자만 씁니다."))
-    guest = (f'<p data-seo-lead="1" style="{dk.SEO_LEAD}">보유 종목을 적어 두면, 총액 · 수익률과 그 종목들의 소식을 한 화면에 모아 보여 드립니다.</p>'
-             + seats_bar(TAKEN)
-             + f'<a data-mock="1" style="{BTN}margin:16px 0 8px;background:#fff;color:#111;border:1px solid #CBD5E1;">{G_LOGO}구글 계정으로 시작하기</a>'
-             + f'<p style="{SMALL}text-align:center;padding-left:0;">댓글에 쓰는 로그인과 같습니다. 이름 · 사진은 화면에 보이지 않습니다.</p>'
-             + dk.section("무엇을 하나요?", f'<ul style="font-size:{dk.BODY};line-height:{dk.LH_BODY};color:#333;margin:0 0 12px;padding-left:{dk.ALIGN_PX + 22}px;word-break:keep-all;">{what}</ul>', one_line=True)
-             + fine_print(member=False))
-    write(guest, "mock_my-stocks-guest.html", NAME)
+    empty = (f'<p data-seo-lead="1" style="{dk.SEO_LEAD}">보유 종목을 적어 두면, 총액 · 수익률과 그 종목들의 소식을 한 화면에 모아 보여 드립니다.</p>'
+             + empty_card("아직 적어 둔 보유 종목이 없습니다", "아래 칸에 종목 · 수량 · 평균 매수가를 적어 보세요")
+             + f'<p style="{SMALL}text-align:center;padding-left:0;margin:10px 0 12px;">다른 기기에서 쓰던 내용이 있나요? <a data-mock="1" style="color:#111;font-weight:700;text-decoration:underline;">받아 오기</a></p>'
+             + dk.section("무엇을 하나요?", f'<ul style="font-size:{dk.BODY};line-height:{dk.LH_BODY};color:#333;margin:0 0 12px;padding-left:{dk.ALIGN_PX + 22}px;">{what}</ul>', one_line=True)
+             + fine_print(member=False)
+             + add_form([])[1])
+    write(empty, "mock_my-stocks-empty.html", NAME)
 
-    # 자리 찼음
-    full = (f'<p data-seo-lead="1" style="{dk.SEO_LEAD}">시범 운영 {SEATS}자리가 모두 찼습니다.</p>'
-            + seats_bar(SEATS)
-            + f'<p style="{P}">60일 동안 열지 않은 분의 자리는 비워집니다. 자리가 나면 이 화면에 다시 `구글 계정으로 시작하기`가 보입니다.</p>'
+    # 보내기를 누른 뒤 (구글 로그인 끝) — 보관 기한 · 받는 법 · 지금 지우기
+    names = " · ".join(s["n"] for s, _, _ in held)
+    send = (f'<p data-seo-lead="1" style="{dk.SEO_LEAD}">보유 종목 {len(held)}개를 보냈습니다. 다른 기기에서 받아 오세요.</p>'
+            + dk.dcard(f'<div style="font-size:17px;line-height:26px;font-weight:700;color:#111;">{KEEP_UNTIL}까지 보관합니다</div>'
+                       f'<div style="font-size:15px;line-height:24px;color:#333;margin:4px 0 0;">{esc(names)}</div>'
+                       f'<div style="font-size:15px;line-height:24px;color:#333;margin:8px 0 0;">다른 기기에서 이 페이지를 열고, 같은 구글 계정으로 <b style="color:#111;">받아 오기</b>를 누르세요. 받으면 보관한 내용은 바로 지워집니다.</div>')
+            + f'<div style="margin:12px 0 8px;"><a data-mock="1" style="{WHITE_BTN}width:100%;">보낸 내용 지금 지우기</a></div>'
+            + f'<p style="{SMALL}">{KEEP_DAYS}일 안에 받지 않으면 자동으로 지워집니다. 이 기기에 적어 둔 내용은 그대로 남습니다.</p>'
             + fine_print(member=False))
-    write(full.replace("`구글 계정으로 시작하기`", "<b style=\"color:#111;\">구글 계정으로 시작하기</b>"), "mock_my-stocks-full.html", NAME)
+    write(send, "mock_my-stocks-send.html", NAME)
 
+    # 새 기기에서 받아 오기 (구글 로그인 끝) — 보관된 목록 · 받아 오기 · 지우기
+    rows = "".join(f'<span style="display:block;{"" if i == 0 else dk.MULTI_SEP}"><span style="{dk.MULTI_ROW}">{stock_left(s, esc(f"{q:,}주 · 평균 ") + (esc(money(a, s["m"])) if s["m"] == "us" else won_html(a, 14)))}</span></span>'
+                   for i, (s, q, a) in enumerate(held))
+    receive = (f'<p data-seo-lead="1" style="{dk.SEO_LEAD}">{SENT_ON}에 보낸 보유 종목 {len(held)}개가 있습니다.</p>'
+               + f'<div data-cards="1" style="margin:0 0 8px;"><span data-grid="2" style="{dk.MULTI}">{rows}</span></div>'
+               + f'<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:12px 0 8px;">'
+                 f'<a data-mock="1" style="{WHITE_BTN}">지우기</a><a data-mock="1" style="{WHITE_BTN}border-color:#111;">받아 오기</a></div>'
+               + f'<p style="{SMALL}">받으면 이 기기에 적어 둔 내용은 받은 내용으로 바뀌고, 보관한 내용은 바로 지워집니다. {KEEP_UNTIL}이 지나면 자동으로 지워집니다.</p>'
+               + f'<p style="{SMALL}">보관된 내용이 없으면 "보관된 내용이 없습니다. {KEEP_DAYS}일이 지났거나 이미 받았습니다."만 보입니다.</p>'
+               + fine_print(member=False))
+    write(receive, "mock_my-stocks-receive.html", NAME)
 
 if __name__ == "__main__":
     sys.stdout.reconfigure(encoding="utf-8", errors="replace")
