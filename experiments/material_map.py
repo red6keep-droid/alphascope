@@ -238,6 +238,7 @@ def tp_groups(t, names):
     갈래 = control(증자로 최대주주가 바뀜) · related(최대주주 · 특수관계인 · 계열회사 · 임원) · fund(투자조합 · 펀드 · 사모 · 신탁)
            · listed(관계 없는 상장사 — `(주)` · `주식회사` 가 붙은 이름이 DART 상장사 이름과 같음) · corp(관계 없는 비상장 회사)
            · person(관계 없는 개인 — 이름 꼴) · other(공공기관 등 못 가름). 표를 못 읽으면 빈 집합.
+    원문 어디에든 대금 상계 · 출자전환이 적혀 있으면 offset 을 더한다(빚을 주식으로 바꾼 증자).
     t = 원문 한 줄 텍스트 · names = 상장사 이름 집합(DART corpCode 에서 종목 코드 있는 회사)."""
     i = t.find(TP_SEC)
     if i < 0:
@@ -245,7 +246,7 @@ def tp_groups(t, names):
     seg = t[i:].split("【", 1)[0]   # 표 = 제목 다음 `【` 앞까지
     body = seg.split("비 고", 1)[1] if "비 고" in seg else ""
     parts = TP_SHARES.split(body)[:-1]   # 마지막 조각 = 마지막 줄의 비고
-    out = set()
+    out = {"offset"} if re.search(r"상계|출자\s?전환", t) else set()
     for c in parts:
         c = re.sub(r"^.*(?:보호예수|의무보유)\S*\)?\s*", "", c.strip())   # 앞 줄의 비고를 떼어 냄
         c = re.sub(r"^(?:-\s*)+", "", c)
@@ -269,7 +270,10 @@ def tp_groups(t, names):
 
 def tp_dir(groups):
     """제3자 배정 대상자 갈래 → 방향(사용자 12-14): 관계 없는 상장사만 = 상승팩트 · 투자조합 · 펀드 · 개인만 = 하락팩트.
-    최대주주 · 특수관계인 · 최대주주가 바뀌는 증자 · 비상장 회사 · 못 가른 대상자 · 갈래가 섞임 · 표를 못 읽음 = 라벨 없음."""
+    최대주주 · 특수관계인 · 최대주주가 바뀌는 증자 · 비상장 회사 · 못 가른 대상자 · 갈래가 섞임 · 표를 못 읽음
+    · 대금 상계 · 출자전환(offset) = 라벨 없음."""
+    if "offset" in groups:
+        return None
     if groups and groups == {"listed"}:
         return "positive"
     if groups and groups <= {"fund", "person"}:
