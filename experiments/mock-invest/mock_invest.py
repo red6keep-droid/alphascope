@@ -508,7 +508,7 @@ ICON["board"] = "<path d='M4 5.5h11a1.5 1.5 0 0 1 1.5 1.5v6A1.5 1.5 0 0 1 15 14.
 TAB_NEW = [("hot", "핫이슈", "../../issue_store/output/mock_issue_watch.html", 2),
            ("board", "토론", "../../comments/output/mock_board.html", 2)]
 SET_B = [("wallet", "지갑", "mock_invest-wallet.html"), ("bell", "알림", "mock_invest-alerts.html"),
-         ("hold", "보유 종목", "../../my-stocks/output/mock_my-stocks.html"), ("rank", "순위", "mock_invest-ranking.html"),
+         ("hold", "보유 종목", "../../my-stocks/output/mock_my-page.html"), ("rank", "순위", "mock_invest-ranking.html"),
          ("me", "내 정보", "mock_invest-mypage.html")]
 NAV_CSS = """<style>
 @media (max-width:900px){
@@ -592,7 +592,7 @@ def mypage(held):
     mine = link_rows([
         ("내 지갑", "모의투자 · 체결 대기 2건", MS.updown(g, pctv(g), 15), "mock_invest-wallet.html"),
         ("알림", "읽지 않은 알림 2개", '<span style="display:inline-flex;align-items:center;justify-content:center;min-width:22px;height:22px;padding:0 6px;box-sizing:border-box;border-radius:11px;background:#d93025;color:#fff;font-size:13px;font-weight:700;">2</span>', "mock_invest-alerts.html"),
-        ("보유 종목", "직접 적은 실제 보유 · 5종목", MS.updown(8.4, "8.4%", 15), "../../my-stocks/output/mock_my-stocks.html"),
+        ("보유 종목", "직접 적은 실제 보유 · 5종목", MS.updown(8.4, "8.4%", 15), "../../my-stocks/output/mock_my-page.html"),
         ("모의투자 순위", "참가자 37명 · 100명이 되면 열립니다", "", "mock_invest-ranking.html"),
         ("내가 쓴 댓글", "12개", "", "../../comments/output/mock_comments_profile.html")])
     sw = [("모의투자 켜기", "끄면 종목 페이지의 매수 · 매도 줄과 하단 메뉴의 지갑 칸만 숨고, 지갑 · 기록은 남습니다.", switch(True)),

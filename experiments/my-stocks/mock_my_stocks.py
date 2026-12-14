@@ -5,11 +5,9 @@
 2026-12-14 바꿈: 보유 종목은 회원 브라우저에만 저장 → 누구나 · 인원 제한 없음 · 로그인 없이 쓴다.
 구글 로그인은 `다른 기기로 옮기기` 때만 — 서버(Firestore)에 사본 1개를 10일만 두고, 받으면 바로 지운다. 선착순 10명 · 남은 자리 · 자리 회수는 없앴다.
 
-화면 네 가지:
-  mock_my-stocks-empty.html    처음 온 사람 — 무엇을 하는 곳 · 입력 칸 열림 · 다른 기기에서 받아 오기 링크
-  mock_my-stocks.html          적어 둔 뒤 — 총액 · 총 수익률(원화 환산, 미국 · 한국 따로 두 줄) · 보유 종목 줄 · 소식 · 종목 관리(옮기기 칸 포함)
-  mock_my-stocks-send.html     보내기를 누른 뒤 — 보관 기한 · 받는 법 · 지금 지우기
-  mock_my-stocks-receive.html  새 기기에서 받아 오기 — 보관된 목록 · 받아 오기 · 지우기
+화면 (12-14 밤: 보유 종목 화면은 MY 페이지 `보유 종목` 탭으로 옮김 — mock_my_page.py. 이 파일은 부품 · 옮기기 두 화면만):
+  mock_my-page-send.html     보내기를 누른 뒤 — 보관 기한 · 받는 법 · 지금 지우기 (MY 설정 → 다른 기기로 옮기기)
+  mock_my-page-receive.html  새 기기에서 받아 오기 — 보관된 목록 · 받아 오기 · 지우기
 기본값(열린 질문): 운영자는 보지 않는다 · 알림 없음.
 가격 = 검색 색인(site-search/output/search_index.json, 블로그가 이미 올리는 것) 종가. 보유 수량 · 평균 매수가는 예시 값이다. 인터넷 · AI 0.
 """
@@ -421,8 +419,8 @@ def picker_js(st):
             "inp.addEventListener('blur',close);});})();</script>")
 
 
-def write(body, name, title):
-    path = dk.write_mock(head_label() + '<span data-no-share="1" hidden></span>' + dk.align_titles(dk.WRAP_OPEN + body + dk.WRAP_CLOSE), os.path.join(OUT, name), title)
+def write(body, name, title, label=NAME):
+    path = dk.write_mock(head_label(label) + '<span data-no-share="1" hidden></span>' + dk.align_titles(dk.WRAP_OPEN + body + dk.WRAP_CLOSE), os.path.join(OUT, name), title)
     if path:
         pg = open(path, encoding="utf-8").read().replace("</body>", MOCK_JS + (PICKER or "") + "</body>", 1)
         open(path, "w", encoding="utf-8").write(pg)
@@ -438,31 +436,8 @@ def main():
     st = load()
     PICKER = picker_js(st)
     held = [(st[k], q, a) for k, (q, a) in HOLD.items() if k in st]
-    us = [h for h in held if h[0]["m"] == "us"]
-    kr = [h for h in held if h[0]["m"] == "kr"]
 
-    # 로그인 뒤
-    body = (dk.cards(grand_card(held) + stock_rows(us, "us") + stock_rows(kr, "kr"))   # 종가만 — `장중 가격` 토글 삭제
-            # 맨 위 = 총액 · 총 수익률. 글 머리 카드(data-lead) — 첫 h2 앞. 테마는 data-lead(없으면 첫 data-cards)부터 첫 h2 전까지를 머리로 옮긴다: h2 뒤에 두면 종목 줄 카드가 맨 아래로 밀렸다
-            + basis_note()   # 안내 = 맨 끝 카드(종목 줄) 아래 오른쪽   # 총액 바로 아래 = 보유 종목, 제목 없이 (U1 `보유 종목 n개` 삭제)
-            + dk.h2("수익", tab="수익")   # 첫 탭 `수익` — 탭 이름과 같은 제목은 테마가 숨긴다. 머리(총액 · 종목 줄)가 이 첫 탭으로 들어간다 (U5)
-            + news_block(held)
-            + dk.section("종목 관리", "".join([add_form(held)[0], dk.h2("다른 기기로 옮기기"), move_card(), leave_link(), add_form(held)[1]]), one_line=True, tab="종목 관리"))   # 제목 = 탭 이름과 같게 → 테마가 숨김   # 맨 아래 작은 글씨 → 총액 카드 아래 ? 팝업
-    write(body, "mock_my-stocks.html", NAME)
-
-    # 처음 온 사람 · 아직 아무것도 안 적었을 때 — 로그인 없음. 무엇을 하는 곳 + 안내 카드 + 아래 입력 칸 열림
-    what = "".join(f'<li style="margin:0 0 6px;">{esc(t)}</li>' for t in (
-        "보유 종목 · 수량 · 평균 매수가를 적어 두면 수익금 · 수익률을 매일 종가로 계산합니다.",
-        "보유 종목의 추세 · 다음 실적 발표 · 최근 뉴스를 한 화면에 모아 봅니다.",
-        "로그인 없이 씁니다. 적은 내용은 이 브라우저에만 저장합니다.",
-        "증권사 계좌는 연결하지 않습니다. 직접 적은 숫자만 씁니다."))
-    empty = (f'<p data-seo-lead="1" style="{dk.SEO_LEAD}">보유 종목을 적어 두면, 총액 · 수익률과 그 종목들의 소식을 한 화면에 모아 보여 드립니다.</p>'
-             + empty_card("아직 적어 둔 보유 종목이 없습니다", "아래 칸에 종목 · 수량 · 평균 매수가를 적어 보세요")
-             + f'<p style="{SMALL}text-align:center;padding-left:0;margin:10px 0 12px;">다른 기기에서 쓰던 내용이 있나요? <a data-mock="1" style="color:#111;font-weight:700;text-decoration:underline;">받아 오기</a></p>'
-             + dk.section("무엇을 하나요?", f'<ul style="font-size:{dk.BODY};line-height:{dk.LH_BODY};color:#333;margin:0 0 12px;padding-left:{dk.ALIGN_PX + 22}px;">{what}</ul>', one_line=True)
-             + fine_print(member=False)
-             + add_form([])[1])
-    write(empty, "mock_my-stocks-empty.html", NAME)
+    # 옛 단독 `보유 종목` 화면(mock_my-stocks.html · -empty) = 12-14 밤 MY `보유 종목` 탭으로 옮겨 지움(부품은 이 파일 함수 그대로 씀)
 
     # 보내기를 누른 뒤 (구글 로그인 끝) — 보관 기한 · 받는 법 · 지금 지우기
     names = " · ".join(s["n"] for s, _, _ in held)
@@ -475,7 +450,7 @@ def main():
             + f'<div style="margin:12px 0 8px;"><a data-mock="1" style="{WHITE_BTN}width:100%;">보낸 내용 지금 지우기</a></div>'
             + f'<p style="{SMALL}">{KEEP_DAYS}일 안에 받지 않으면 자동으로 지워집니다. 이 기기에 적어 둔 내용은 그대로 남습니다.</p>'
             + fine_print(member=False))
-    write(send, "mock_my-stocks-send.html", NAME)
+    write(send, "mock_my-page-send.html", "다른 기기로 옮기기", "다른 기기로 옮기기")
 
     # 새 기기에서 받아 오기 (구글 로그인 끝) — 보관된 목록 · 받아 오기 · 지우기
     rows = "".join(f'<span style="display:block;{"" if i == 0 else dk.MULTI_SEP}"><span style="{dk.MULTI_ROW}">{stock_left(s, esc(f"{q:,}주 · 평균 ") + (esc(money(a, s["m"])) if s["m"] == "us" else won_html(a, 14)))}</span></span>'
@@ -488,7 +463,7 @@ def main():
                + f'<p style="{SMALL}">받으면 이 기기의 보유 종목 · 관심 종목 · 홈 첫 화면은 받은 내용으로 바뀌고, 보관한 내용은 바로 지워집니다. {KEEP_UNTIL}이 지나면 자동으로 지워집니다.</p>'
                + f'<p style="{SMALL}">보관된 내용이 없으면 "보관된 내용이 없습니다. {KEEP_DAYS}일이 지났거나 이미 받았습니다."만 보입니다.</p>'
                + fine_print(member=False))
-    write(receive, "mock_my-stocks-receive.html", NAME)
+    write(receive, "mock_my-page-receive.html", "다른 기기로 옮기기", "다른 기기로 옮기기")
 
 if __name__ == "__main__":
     sys.stdout.reconfigure(encoding="utf-8", errors="replace")

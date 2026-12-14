@@ -1,11 +1,13 @@
 """`MY` 페이지 목업 — 하단 고정 메뉴 다섯째 칸(인물 발언 자리) `MY`.
 
-    python experiments/my-stocks/mock_my_page.py   → output/mock_my-page.html · mock_my-page-empty.html (목업 서버 `my-stocks` 묶음)
+    python experiments/my-stocks/mock_my_page.py   → output/mock_my-page.html · -edit · -empty (목업 서버 `my-stocks` 묶음)
+    python experiments/my-stocks/mock_my_stocks.py → output/mock_my-page-send.html · -receive (설정 → 다른 기기로 옮기기)
 
 화면 (비공개 기획 `doc/기획/MY-페이지-기획.md` 3절):
   제목 줄  = 뒤로 가기 · `MY` 글자 대신 내 캐릭터 그림 + 별명(로그인 안 함 = 사람 그림 + `로그인`) · 오른쪽 톱니바퀴(설정) · 전체 메뉴
   탭 넷    = 보유 종목 · 관심 종목 · 내가 쓴 글 · 내 전망
-    보유 종목   = 보유 종목 페이지와 같은 총액 카드 · 종목 줄 · 소식 + `종목 추가 · 고치기` / 비었으면 빈 화면 안내 + `보유 종목 적기`
+    보유 종목   = 총액 카드 · 하위 탭(미국 종목 · 한국 종목 · 일정 · 뉴스) · 목록 끝 `종목 추가`(아래 입력 칸 열기) · `종목 편집`
+                  비었으면 빈 카드 · 받아 오기 · 무엇을 하나요? · 입력 칸 열림 (옛 단독 보유 종목 화면을 이 탭으로 옮김, 12-14 밤)
     관심 종목   = 종목 모아보기 `관심` 탭 그대로(그룹 알약 · 차트 | 가격 · 종목 편집 / 비었으면 같은 빈 화면 문구)
     내가 쓴 글  = 댓글 프로필 화면의 `내가 쓴 글 | 댓글` 그대로(comments/mock_comments.profile_page) / 로그인 안 함 = 로그인 안내
     내 전망     = 전망 시나리오 `내 기록` 화면 본문 그대로(my-forecast/output/mock_myfc_mine.html) / 로그인 안 함 = 하락이 권유 말풍선
@@ -30,8 +32,8 @@ sys.path.insert(0, os.path.join(EXP, "stock-lists"))
 import mock_watch_groups as WG  # noqa: E402  — 관심 종목 탭 = 종목 모아보기 관심 탭(그룹 · 편집 · 차트 보기) 그대로
 
 OUT = os.path.join(HERE, "output")
-HOLD_PAGE = "mock_my-stocks.html"
-HOLD_EMPTY = "mock_my-stocks-empty.html"
+EDIT_PAGE = "mock_my-page-edit.html"   # 보유 종목 편집(연필 · 휴지통) — MY 기준 화면 안
+SEND_PAGE, RECV_PAGE = "mock_my-page-send.html", "mock_my-page-receive.html"   # 옮기기 두 화면(mock_my_stocks.py 가 만듦)
 WATCH_PAGE = "../../stock-lists/output/mock_stock-lists-live-us.html"
 CM = "../../comments/output/"
 FC = "../../my-forecast/output/"
@@ -92,29 +94,49 @@ def hold_news(held):
     return {parts[i]: parts[i + 1] for i in range(1, len(parts), 2)}
 
 
-def hold_foot():
-    """종목 목록 끝 한 줄 — 관심 종목 탭 목록 끝과 같은 꼴: 왼쪽 `⊕ 종목 추가` · 오른쪽 작은 `종목 편집`(흰 바탕 · 검은 테두리).
+LINK_ADD = "display:inline-flex;align-items:center;gap:8px;padding:8px 0;font-size:16px;line-height:24px;font-weight:700;color:#111;text-decoration:none;cursor:pointer;"
+SMALL_BTN = "padding:5px 11px;border:1px solid #111;border-radius:8px;background:#fff;color:#111;font-size:14px;line-height:20px;font-weight:700;text-decoration:none;cursor:pointer;"
+
+
+def hold_foot(right):
+    """종목 목록 끝 한 줄 — 관심 종목 탭 목록 끝과 같은 꼴: 왼쪽 `⊕ 종목 추가`(누르면 아래 `보유 종목 입력` 칸이 열림) · 오른쪽 작은 버튼.
     넓은 큰 버튼은 뺌 — 고치기는 가끔 하는 일이라 목록 끝에 작게(12-14 사용자)."""
     return (f'<div style="display:flex;align-items:center;justify-content:space-between;gap:12px;padding:6px {dk.ALIGN_PX}px 4px;">'
-            f'<a href="{HOLD_PAGE}" style="display:inline-flex;align-items:center;gap:8px;padding:8px 0;font-size:16px;line-height:24px;font-weight:700;color:#111;text-decoration:none;">'
-            f'{WG.M.PLUS_ICON}종목 추가</a>'
-            f'<a href="{HOLD_PAGE}" style="padding:5px 11px;border:1px solid #111;border-radius:8px;background:#fff;color:#111;font-size:14px;line-height:20px;font-weight:700;text-decoration:none;">종목 편집</a></div>')
+            f'<a data-ms-add="1" role="button" style="{LINK_ADD}">{WG.M.PLUS_ICON}종목 추가</a>{right}</div>')
 
 
-def hold_tab(held):
+WHAT = ("보유 종목 · 수량 · 평균 매수가를 적어 두면 수익금 · 수익률을 매일 종가로 계산합니다.",
+        "보유 종목의 추세 · 다음 실적 발표 · 최근 뉴스를 한 화면에 모아 봅니다.",
+        "로그인 없이 씁니다. 적은 내용은 이 브라우저에만 저장합니다.",
+        "증권사 계좌는 연결하지 않습니다. 직접 적은 숫자만 씁니다.")
+
+
+def hold_tab(held, mode="view"):
+    """보유 종목 탭 — 세 상태. 입력 칸(`보유 종목 입력`, 화면 아래 고정)은 보유 종목 페이지에서 정한 것 그대로, 이 탭 안에 두어 다른 탭에선 안 보인다.
+      empty = 아직 안 적음: 빈 카드 · 받아 오기 링크 · 무엇을 하나요? · 입력 칸 열림
+      view  = 적어 둔 뒤: 총액 카드 · 하위 탭(미국 종목 · 한국 종목 · 일정 · 뉴스) · 목록 끝 `종목 추가` · `종목 편집`
+      edit  = `종목 편집`: 종목 줄마다 연필(추가 매수 · 매도 · 직접 고치기) · 휴지통 + `완료`"""
+    sheet = MS.add_form(held)[1]   # 비었으면 처음부터 열림
     if not held:
-        return (MS.empty_card("아직 적어 둔 보유 종목이 없습니다", "종목 · 수량 · 평균 매수가를 적으면 전날보다 얼마나 상승 · 하락했는지 매일 종가로 보여 드립니다")
-                + f'<a href="{HOLD_EMPTY}" style="{MS.WHITE_BTN}width:100%;margin:8px 0 0;border-color:#111;">보유 종목 적기</a>')
+        what = "".join(f'<li style="margin:0 0 6px;">{esc(t)}</li>' for t in WHAT)
+        return (MS.empty_card("아직 적어 둔 보유 종목이 없습니다", "아래 칸에 종목 · 수량 · 평균 매수가를 적어 보세요")
+                + f'<p style="{MS.SMALL}text-align:center;padding-left:0;margin:10px 0 12px;">다른 기기에서 쓰던 내용이 있나요? <a href="{RECV_PAGE}" style="color:#111;font-weight:700;text-decoration:underline;">받아 오기</a></p>'
+                + dk.section("무엇을 하나요?", f'<ul style="font-size:{dk.BODY};line-height:{dk.LH_BODY};color:#333;margin:0 0 12px;padding-left:{dk.ALIGN_PX + 22}px;">{what}</ul>', one_line=True)
+                + sheet)
+    if mode == "edit":
+        return (MS.add_form(held)[0]
+                + hold_foot(f'<a href="mock_my-page.html" style="{SMALL_BTN}">완료</a>')
+                + sheet)
     us = [h for h in held if h[0]["m"] == "us"]
     kr = [h for h in held if h[0]["m"] == "kr"]
     news = hold_news(held)
+    foot = hold_foot(f'<a href="{EDIT_PAGE}" style="{SMALL_BTN}">종목 편집</a>')
     # 총액 카드(보유 종목 페이지에서 정한 것 그대로) 아래 하위 탭 = 미국 종목 · 한국 종목 · 일정 · 뉴스 (12-14 사용자)
-    # 추세는 따로 탭 없이 종목 줄 윗줄 `오늘 | 수익률` 뒤 상승 · 하락 라벨로
-    tabs = ([("미국 종목", MS.stock_rows(us, "us", trend=True) + hold_foot() + MS.basis_note())] if us else []) \
-        + ([("한국 종목", MS.stock_rows(kr, "kr", trend=True) + hold_foot() + MS.basis_note())] if kr else []) \
+    # 추세는 따로 탭 없이 종목 줄 윗줄 `오늘 | 수익률` 뒤 ▲상승추세 · ▼하락추세 글자로
+    tabs = ([("미국 종목", MS.stock_rows(us, "us", trend=True) + foot + MS.basis_note())] if us else []) \
+        + ([("한국 종목", MS.stock_rows(kr, "kr", trend=True) + foot + MS.basis_note())] if kr else []) \
         + [(n, news[k]) for n, k in (("일정", "일정"), ("뉴스", "뉴스")) if k in news]
-    return (dk.cards(MS.grand_card(held))
-            + subtabs("hold", tabs, top=8))
+    return dk.cards(MS.grand_card(held)) + subtabs("hold", tabs, top=8) + sheet
 
 
 # ─────────────── 관심 종목 탭 ───────────────
@@ -186,7 +208,7 @@ def settings_pop(signed):
     if signed:
         rows += row("프로필 편집", "별명 · 그림 · 소개", f'href="{CM}mock_comments_profile.html"')
     rows += row("홈 첫 화면", '<span data-my-home="1">미국</span>', 'data-my-toggle="1"')
-    rows += row("다른 기기로 옮기기", f"보관 {MS.KEEP_DAYS}일", 'href="mock_my-stocks-send.html"')
+    rows += row("다른 기기로 옮기기", f"보관 {MS.KEEP_DAYS}일", f'href="{SEND_PAGE}"')
     rows += row("로그아웃") if signed else row("로그인", "댓글 · 전망 시나리오 · 옮기기")
     rows += row(f'<span style="color:{GRAY};">이 브라우저에서 모두 지우기</span>')
     rows = rows.replace("border-top:1px solid #F1F5F9;", "", 1)
@@ -223,11 +245,11 @@ def title_js(signed):
             "</script>")
 
 
-def page(held, by_name, signed, has_watch):
+def page(held, by_name, signed, has_watch, mode="view"):
     # 빈 머리 표시 — 테마 탭 장치는 `첫 data-cards/data-lead 부터 첫 h2 전까지`를 첫 탭 머리로 옮긴다(종목 모아보기와 같은 까닭).
     # 없으면 보유 종목이 빈 화면일 때 관심 탭의 숨은 목록 칸이 첫 data-cards 로 잡혀 관심 탭 내용이 보유 종목 탭으로 끌려갔다
     return (mc.CSS + '<span data-lead="1" hidden></span>'
-            + dk.section("보유 종목", hold_tab(held), tab="보유 종목", one_line=True)
+            + dk.section("보유 종목", hold_tab(held, mode), tab="보유 종목", one_line=True)
             + dk.section("관심 종목", watch_tab(has_watch), tab="관심 종목", one_line=True)
             + dk.section("내가 쓴 글", posts_tab(signed), tab="내가 쓴 글", one_line=True)
             + dk.section("내 전망", fc_tab(signed), tab="내 전망", one_line=True))
@@ -240,18 +262,26 @@ def write(body, name, signed):
     if path:
         pg = open(path, encoding="utf-8").read()
         pg = re.sub(r"(<body[^>]*>)", lambda m: m.group(1) + header(signed), pg, count=1)
-        pg = pg.replace("</body>", "".join(WG_TAIL) + MS.MOCK_JS + settings_pop(signed) + title_js(signed) + tabbar() + "</body>", 1)
+        pg = pg.replace("</body>", "".join(WG_TAIL) + MS.MOCK_JS + PICKER[0] + ADD_JS + settings_pop(signed) + title_js(signed) + tabbar() + "</body>", 1)
         open(path, "w", encoding="utf-8").write(pg)
     print(f"[MY] {name}")
+
+
+PICKER = [""]
+# `종목 추가` = 아래 `보유 종목 입력` 칸을 연다(보유 종목 탭 안에 있어 다른 탭에선 안 보임)
+ADD_JS = ("<script>document.querySelectorAll('[data-ms-add]').forEach(function(a){a.addEventListener('click',function(){"
+          "var d=document.querySelector('.ms-sheet details');if(d){d.open=true;var i=d.querySelector('[data-ms-stock]');if(i)i.focus();}});});</script>")
 
 
 def main():
     os.makedirs(OUT, exist_ok=True)
     st = MS.load()
+    PICKER[0] = MS.picker_js(st)
     by_name = {s["n"]: s for s in st.values()}
     held = [(st[k], q, a) for k, (q, a) in MS.HOLD.items() if k in st]
     write(page(held, by_name, True, True), "mock_my-page.html", True)        # 적어 둔 뒤 · 로그인함
-    write(page([], by_name, False, False), "mock_my-page-empty.html", False)   # 처음 온 사람 · 로그인 안 함
+    write(page(held, by_name, True, True, "edit"), "mock_my-page-edit.html", True)   # `종목 편집` 누른 뒤
+    write(page([], by_name, False, False), "mock_my-page-empty.html", False)   # 처음 온 사람 · 로그인 안 함 · 보유 종목 없음
 
 
 if __name__ == "__main__":
