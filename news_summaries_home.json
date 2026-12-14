@@ -1,148 +1,4 @@
 {
- "5683151c8f76": {
-  "lines": [
-   "오픈에이아이 챗지피티 출시 4년 경과",
-   "에버코어 아이지아이 분석가의 인공지능 업무 대체 비중 49% 발표"
-  ],
-  "tags": [
-   {
-    "scope": "market",
-    "tickers": [],
-    "sector": null,
-    "issue": "GROWTH_JOBS",
-    "dir": "neutral",
-    "stage": "done"
-   },
-   {
-    "scope": "market",
-    "tickers": [],
-    "sector": null,
-    "issue": "GROWTH_JOBS",
-    "dir": "neutral",
-    "stage": "done"
-   }
-  ],
-  "model": "gemini-3.5-flash-lite",
-  "at": "2026-12-06T21:46:34.982821+00:00",
-  "n_src": 900
- },
- "01d1738a45a7": {
-  "lines": [
-   "부모 코칭 전문가의 200가족 이상 대상 상담 진행"
-  ],
-  "tags": [
-   {
-    "scope": "sector",
-    "tickers": [],
-    "sector": "XLY",
-    "issue": "OTHER",
-    "dir": "neutral",
-    "stage": "done"
-   }
-  ],
-  "model": "gemini-3.5-flash-lite",
-  "at": "2026-12-06T21:46:34.982821+00:00",
-  "n_src": 900
- },
- "d0b1b6091329": {
-  "lines": [
-   "2026년 봄 졸업생 학자금 대출 상환 도래 예정",
-   "최근 대졸자 약 43% 기록"
-  ],
-  "tags": [
-   {
-    "scope": "market",
-    "tickers": [],
-    "sector": null,
-    "issue": "CREDIT_BANKS",
-    "dir": "negative",
-    "stage": "talk"
-   },
-   {
-    "scope": "market",
-    "tickers": [],
-    "sector": null,
-    "issue": "CREDIT_BANKS",
-    "dir": "neutral",
-    "stage": "done"
-   }
-  ],
-  "model": "gemini-3.5-flash-lite",
-  "at": "2026-12-06T21:46:34.982821+00:00",
-  "n_src": 900
- },
- "e7fa9159d35b": {
-  "lines": [
-   "나스닥과 뉴욕증권거래소 아르카의 일요일 오후 9시 23/5 거래 개시",
-   "오후 8시부터 오후 9시 사이 시스템 유지보수를 위한 거래 중단"
-  ],
-  "tags": [
-   {
-    "scope": "market",
-    "tickers": [],
-    "sector": null,
-    "issue": "MARKET_STRUCTURE",
-    "dir": "neutral",
-    "stage": "done"
-   },
-   {
-    "scope": "market",
-    "tickers": [],
-    "sector": null,
-    "issue": "MARKET_STRUCTURE",
-    "dir": "neutral",
-    "stage": "done"
-   }
-  ],
-  "model": "gemini-3.5-flash-lite",
-  "at": "2026-12-06T21:46:36.612902+00:00",
-  "n_src": 900
- },
- "b64045e58589": {
-  "lines": [
-   "2027년 1월 1일 오퍼튜니티 존 세제 규칙 변경"
-  ],
-  "tags": [
-   {
-    "scope": "sector",
-    "tickers": [],
-    "sector": "XLRE",
-    "issue": "REGULATION",
-    "dir": "positive",
-    "stage": "talk"
-   }
-  ],
-  "model": "gemini-3.5-flash-lite",
-  "at": "2026-12-06T21:46:36.612902+00:00",
-  "n_src": 900
- },
- "b12be5e5dd32": {
-  "lines": [
-   "2025년 9월 조경용 트레일러 내부 이동식 서점 시작",
-   "2020년 이후 미국 독립 서점 수 68% 증가"
-  ],
-  "tags": [
-   {
-    "scope": "sector",
-    "tickers": [],
-    "sector": "XLY",
-    "issue": "CORP_EVENT",
-    "dir": "positive",
-    "stage": "done"
-   },
-   {
-    "scope": "sector",
-    "tickers": [],
-    "sector": "XLY",
-    "issue": "MARKET_STRUCTURE",
-    "dir": "positive",
-    "stage": "done"
-   }
-  ],
-  "model": "gemini-3.5-flash-lite",
-  "at": "2026-12-06T21:46:36.612902+00:00",
-  "n_src": 900
- },
  "a7509e10e775": {
   "lines": [
    "스페이스X와 테슬라 합병 협상 평가액 이견으로 종료",
@@ -3864,6 +3720,382 @@
   "tags": [],
   "model": "gemini-3.5-flash-lite",
   "at": "2026-12-13T21:46:33.769637+00:00",
+  "n_src": 900
+ },
+ "34746ed6217e": {
+  "lines": [
+   "BP의 북해 자산 매각 합의 발표",
+   "북해 자산 매각 규모 36억 달러 기록",
+   "북해 자산 매각 완료 예정 시점 2027년 말"
+  ],
+  "tags": [
+   {
+    "scope": "sector",
+    "tickers": [],
+    "sector": "XLE",
+    "issue": "CORP_EVENT",
+    "dir": "neutral",
+    "stage": "done"
+   },
+   {
+    "scope": "sector",
+    "tickers": [],
+    "sector": "XLE",
+    "issue": "CORP_EVENT",
+    "dir": "neutral",
+    "stage": "done"
+   },
+   {
+    "scope": "sector",
+    "tickers": [],
+    "sector": "XLE",
+    "issue": "CORP_EVENT",
+    "dir": "neutral",
+    "stage": "talk"
+   }
+  ],
+  "model": "gemini-3.5-flash-lite",
+  "at": "2026-12-14T12:46:33.161448+00:00",
+  "n_src": 900
+ },
+ "867cb32698a5": {
+  "lines": [
+   "리오틴토의 구리 프로젝트 추가 투자 계획 발표",
+   "구리 프로젝트 추가 투자 금액 40억 달러 (예상)"
+  ],
+  "tags": [
+   {
+    "scope": "sector",
+    "tickers": [],
+    "sector": "XLB",
+    "issue": "CORP_EVENT",
+    "dir": "positive",
+    "stage": "talk"
+   },
+   {
+    "scope": "sector",
+    "tickers": [],
+    "sector": "XLB",
+    "issue": "CORP_EVENT",
+    "dir": "positive",
+    "stage": "talk"
+   }
+  ],
+  "model": "gemini-3.5-flash-lite",
+  "at": "2026-12-14T12:46:33.161448+00:00",
+  "n_src": 900
+ },
+ "7568305ca5f3": {
+  "lines": [
+   "미국 생명보험사의 사적 신용 투자 확대"
+  ],
+  "tags": [
+   {
+    "scope": "sector",
+    "tickers": [],
+    "sector": "XLF",
+    "issue": "CREDIT_BANKS",
+    "dir": "negative",
+    "stage": "done"
+   }
+  ],
+  "model": "gemini-3.5-flash-lite",
+  "at": "2026-12-14T12:46:33.161448+00:00",
+  "n_src": 900
+ },
+ "ce9a9e669747": {
+  "lines": [
+   "리사 쿡 연방준비제도 이사의 청문회에 법무부 참석 예정",
+   "법무부의 리사 쿡 이사 관련 형사 수사 부인",
+   "도널드 트럼프 대통령의 리사 쿡 이사 해임 추진",
+   "리사 쿡 이사의 위법 행위 부인"
+  ],
+  "tags": [
+   {
+    "scope": "market",
+    "tickers": [],
+    "sector": null,
+    "issue": "RATES_FED",
+    "dir": "neutral",
+    "stage": "talk"
+   },
+   {
+    "scope": "market",
+    "tickers": [],
+    "sector": null,
+    "issue": "RATES_FED",
+    "dir": "positive",
+    "stage": "done"
+   },
+   {
+    "scope": "market",
+    "tickers": [],
+    "sector": null,
+    "issue": "RATES_FED",
+    "dir": "negative",
+    "stage": "talk"
+   },
+   {
+    "scope": "market",
+    "tickers": [],
+    "sector": null,
+    "issue": "RATES_FED",
+    "dir": "positive",
+    "stage": "done"
+   }
+  ],
+  "model": "gemini-3.5-flash-lite",
+  "at": "2026-12-14T12:46:35.194980+00:00",
+  "n_src": 900
+ },
+ "c320b2a03801": {
+  "lines": [
+   "영국 정부의 러시아 FSB 제재",
+   "러시아의 영국 에너지 부문 사이버 공격 수행",
+   "영국의 에너지 공급에 영향 없는 사이버 공격"
+  ],
+  "tags": [
+   {
+    "scope": "sector",
+    "tickers": [],
+    "sector": "XLE",
+    "issue": "GEOPOLITICS",
+    "dir": "negative",
+    "stage": "done"
+   },
+   {
+    "scope": "sector",
+    "tickers": [],
+    "sector": "XLE",
+    "issue": "GEOPOLITICS",
+    "dir": "negative",
+    "stage": "done"
+   },
+   {
+    "scope": "sector",
+    "tickers": [],
+    "sector": "XLE",
+    "issue": "GEOPOLITICS",
+    "dir": "neutral",
+    "stage": "done"
+   }
+  ],
+  "model": "gemini-3.5-flash-lite",
+  "at": "2026-12-14T12:46:35.194980+00:00",
+  "n_src": 900
+ },
+ "b595109a7b8c": {
+  "lines": [
+   "마이크로소프트의 글로벌 서비스 중단 발생",
+   "인디고의 250편 이상 항공편 취소",
+   "마이크로소프트 애저 클라우드 컴퓨팅 서비스 장애 발생",
+   "인도의 항공 당국과 공항의 승객 지원"
+  ],
+  "tags": [
+   {
+    "scope": "stock",
+    "tickers": [
+     "MSFT"
+    ],
+    "sector": "XLK",
+    "issue": "CORP_EVENT",
+    "dir": "negative",
+    "stage": "done"
+   },
+   {
+    "scope": "sector",
+    "tickers": [],
+    "sector": "XLI",
+    "issue": "CORP_EVENT",
+    "dir": "negative",
+    "stage": "done"
+   },
+   {
+    "scope": "stock",
+    "tickers": [
+     "MSFT"
+    ],
+    "sector": "XLK",
+    "issue": "CORP_EVENT",
+    "dir": "negative",
+    "stage": "done"
+   },
+   {
+    "scope": "sector",
+    "tickers": [],
+    "sector": "XLI",
+    "issue": "CORP_EVENT",
+    "dir": "neutral",
+    "stage": "done"
+   }
+  ],
+  "model": "gemini-3.5-flash-lite",
+  "at": "2026-12-14T12:46:35.194980+00:00",
+  "n_src": 900
+ },
+ "ecdd41d38bc7": {
+  "lines": [
+   "마이크로소프트 브래드 스미스 회장 의회 AI 안전 규제 속도 촉구"
+  ],
+  "tags": [
+   {
+    "scope": "stock",
+    "tickers": [
+     "MSFT"
+    ],
+    "sector": "XLK",
+    "issue": "REGULATION",
+    "dir": "positive",
+    "stage": "done"
+   }
+  ],
+  "model": "gemini-3.5-flash-lite",
+  "at": "2026-12-14T12:46:36.786126+00:00",
+  "n_src": 900
+ },
+ "7a0b490271e6": {
+  "lines": [
+   "엔비디아 2027년 매출 성장률 전망치 하향 가능성 제기"
+  ],
+  "tags": [
+   {
+    "scope": "stock",
+    "tickers": [
+     "NVDA"
+    ],
+    "sector": "SMH",
+    "issue": "EARNINGS",
+    "dir": "negative",
+    "stage": "talk"
+   }
+  ],
+  "model": "gemini-3.5-flash-lite",
+  "at": "2026-12-14T12:46:36.786126+00:00",
+  "n_src": 900
+ },
+ "3a7cc86546f1": {
+  "lines": [
+   "월요일 메타 왓츠앱·인스타그램·페이스북 서비스 장애 발생",
+   "다운디텍터 인스타그램 관련 문제 신고 18만 건 이상 접수",
+   "다운디텍터 페이스북 문제 신고 약 4만 건 기록"
+  ],
+  "tags": [
+   {
+    "scope": "stock",
+    "tickers": [
+     "META"
+    ],
+    "sector": "XLC",
+    "issue": "CORP_EVENT",
+    "dir": "negative",
+    "stage": "done"
+   },
+   {
+    "scope": "stock",
+    "tickers": [
+     "META"
+    ],
+    "sector": "XLC",
+    "issue": "CORP_EVENT",
+    "dir": "negative",
+    "stage": "done"
+   },
+   {
+    "scope": "stock",
+    "tickers": [
+     "META"
+    ],
+    "sector": "XLC",
+    "issue": "CORP_EVENT",
+    "dir": "negative",
+    "stage": "done"
+   }
+  ],
+  "model": "gemini-3.5-flash-lite",
+  "at": "2026-12-14T12:46:36.786126+00:00",
+  "n_src": 900
+ },
+ "7ca9a2e66f56": {
+  "lines": [
+   "트럼프, 인도와 미국 무역 합의가 매우 가깝다고 발언",
+   "캐나다-인도 무역 협정, 교역의 95% 이상 관세 장벽 철폐",
+   "캐나다-인도 교역량 2030년 700억 캐나다 달러로 2배 확대 목표"
+  ],
+  "tags": [
+   {
+    "scope": "market",
+    "tickers": [],
+    "sector": null,
+    "issue": "TARIFF_TRADE",
+    "dir": "positive",
+    "stage": "talk"
+   },
+   {
+    "scope": "market",
+    "tickers": [],
+    "sector": null,
+    "issue": "TARIFF_TRADE",
+    "dir": "positive",
+    "stage": "done"
+   },
+   {
+    "scope": "market",
+    "tickers": [],
+    "sector": null,
+    "issue": "TARIFF_TRADE",
+    "dir": "positive",
+    "stage": "done"
+   }
+  ],
+  "model": "groq:qwen/qwen3.8-27b",
+  "at": "2026-12-14T12:46:40.234710+00:00",
+  "n_src": 900
+ },
+ "96c209a936a3": {
+  "lines": [
+   "트럼프, 이란에 대한 군사적 공세 전환 가능성 언급",
+   "트럼프, 군사 작전 제한 조항 포함 국방예산안 거부권 행사 예고"
+  ],
+  "tags": [
+   {
+    "scope": "market",
+    "tickers": [],
+    "sector": null,
+    "issue": "GEOPOLITICS",
+    "dir": "negative",
+    "stage": "talk"
+   },
+   {
+    "scope": "market",
+    "tickers": [],
+    "sector": null,
+    "issue": "GEOPOLITICS",
+    "dir": "negative",
+    "stage": "talk"
+   }
+  ],
+  "model": "groq:qwen/qwen3.8-27b",
+  "at": "2026-12-14T12:46:40.234710+00:00",
+  "n_src": 900
+ },
+ "28290c038495": {
+  "lines": [
+   "보잉, 베트남 항공사로부터 777-9기 20대 주문 수주",
+   "미국-베트남 무역 협정, 베트남의 미국산 공업품 관세 전면 폐지"
+  ],
+  "tags": [
+   null,
+   {
+    "scope": "market",
+    "tickers": [],
+    "sector": null,
+    "issue": "TARIFF_TRADE",
+    "dir": "positive",
+    "stage": "talk"
+   }
+  ],
+  "model": "groq:qwen/qwen3.8-27b",
+  "at": "2026-12-14T12:46:40.234710+00:00",
   "n_src": 900
  }
 }

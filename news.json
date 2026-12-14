@@ -1,115 +1,176 @@
 {
-  "updated_at": "2026-12-13 21:46:33 UTC",
+  "updated_at": "2026-12-14 12:46:40 UTC",
   "items": [
     {
-      "title": "U.S. disputes Iran's claim that five oil tankers hit mines and caught fire in the Strait of Hormuz",
+      "title": "BP agrees to $3.6 billion deal to exit North Sea production after more than 60 years",
       "source": "CNBC",
-      "link": "https://www.cnbc.com/2026/12/13/iran-strait-of-hormuz-tankers-mine-strikes.html",
-      "published": "2026-12-13 21:13:06",
-      "title_ko": "미국은 호르무즈 해협에서 유조선 5척이 기뢰에 부딪혀 화재가 발생했다는 이란의 주장을 반박했다",
-      "summary_ko": "미군 군함의 유조선 호위에도 발생했다는 이란 혁명수비대 해군의 발표",
+      "link": "https://www.cnbc.com/2026/12/14/bp-oil-gas-deal-north-sea-production.html",
+      "published": "2026-12-14 12:13:32",
+      "title_ko": "BP, 60년 이상 만에 북해 생산 철수 위해 36억 달러 거래 합의",
+      "summary_ko": "이번 거래는 CEO 메그 오닐의 이란 전쟁 어수선함 속 투자 계획을 투자자들이 주시하는 전략의 날을 앞두고 성사",
       "lines": [
-        "이란 혁명수비대 해군의 유조선 기뢰 피격 주장",
-        "미 중부사령부의 호르무즈 해협 기뢰 제거 완료 발표"
+        "BP의 북해 자산 매각 합의 발표",
+        "북해 자산 매각 규모 36억 달러 기록",
+        "북해 자산 매각 완료 예정 시점 2027년 말"
       ]
     },
     {
-      "title": "Vance calls on all Fortune 100 CEOs to support Trump Accounts",
+      "title": "Rio Tinto bets $4 billion on copper growth despite AI jitters",
       "source": "CNBC",
-      "link": "https://www.cnbc.com/2026/12/13/jd-vance-employer-trump-accounts.html",
-      "published": "2026-12-13 17:42:59",
-      "title_ko": "밴스는 모든 포춘 100대 기업 CEO들에게 트럼프 계좌를 지지할 것을 촉구한다",
-      "summary_ko": "J.D. 밴스 부통령의 포춘 100대 기업 CEO 대상 트럼프 계좌 지원 촉구",
+      "link": "https://www.cnbc.com/2026/12/14/rio-tinto-copper-investment-ai-data-centers-simon-trott.html",
+      "published": "2026-12-14 11:57:02",
+      "title_ko": "리오틴토, AI 불안에도 구리 성장에 40억 달러 투자",
+      "summary_ko": "사이먼 트로트 CEO, AI 매도세에도 데이터센터 수요에서 기회 발견",
       "lines": [
-        "J.D. 밴스 부통령의 포춘 100대 기업 CEO 대상 트럼프 계좌 지원 촉구",
-        "재무부의 2025년부터 2028년 사이 출생 아동 대상 1000달러 일시 예치금 지급 계획"
+        "리오틴토의 구리 프로젝트 추가 투자 계획 발표",
+        "구리 프로젝트 추가 투자 금액 40억 달러 (예상)"
       ]
     },
     {
-      "title": "Voters more concerned about corruption in Trump admin. than anywhere else, CNBC survey shows",
-      "title_ko": "유권자들은 트럼프 행정부의 부패를 가장 우려하고 있다고 CNBC 설문조사가 보여준다",
-      "summary_ko": "워시는 연준 풋을 없쌸다. 이것이 주식 접근법을 어떻게 바꾸는가",
+      "title": "The 'Big Short 2'? Why this hedge fund sees echoes of the dot-com bust and 2008 in life insurers’ private credit bets",
+      "title_ko": "'빅 쇼트 2'? 헤지펀드가 생명보험사의 사설 신용 투기에서 닷컴 버블과 2008년의 잔재를 보는 이유",
+      "summary_ko": "마이크로소프트 사장, 대중의 신뢰 부족이 AI 혁신을 가로막을 수 있다고 경고",
       "source": "CNBC",
-      "link": "https://www.cnbc.com/2026/12/13/corruption-trump-democrats-cnbc-poll.html",
-      "published": "2026-12-13 17:39:45",
+      "link": "https://www.cnbc.com/2026/12/14/private-credit-life-insurance-hedge-fund.html",
+      "published": "2026-12-14 10:45:51",
       "tag": "그 밖",
-      "bundle": 7,
+      "bundle": 3,
       "lines": [
-        "유권자들은 트럼프 행정부의 부패를 가장 우려하고 있다고 CNBC 설문조사가 보여준다",
-        "워시는 연준 풋을 없쌸다. 이것이 주식 접근법을 어떻게 바꾸는가",
-        "임종 시 가장 많이 하는 후회와 사람들이 성공에 대해 끝까지 이해하지 못하는 것, 호스피스 간호사에 따르면",
-        "핵심 고객: 며칠 동안 내 401(k)를 볼 수 없었다. 故 노름 맥도널드가 이를 이해하는 데 어떻게 도움을 주는가",
-        "헤지펀드들이 2026년 주식 시장의 빠른 리스크 재가격화에 대한 초기 힌트를 제공했다",
-        "인공지능 사용이 사고방식을 바꿀 수 있다: 뇌가 하는 일을 통제해야 한다고 신경과학자는 말한다",
-        "인공지능이 이번 홀리데이 시즌 쇼핑객의 선물 찾기 방식을 바꾸고 있다"
+        "'빅 쇼트 2'? 헤지펀드가 생명보험사의 사설 신용 투기에서 닷컴 버블과 2008년의 잔재를 보는 이유",
+        "마이크로소프트 사장, 대중의 신뢰 부족이 AI 혁신을 가로막을 수 있다고 경고",
+        "애널리스트, 동종업계 실적 전망치 하향 조정 속 엔비디아에 가이드라인 하향 요구"
       ]
     },
     {
-      "title": "미중 G20 정상회의 및 무역·수출 통제 갈등",
-      "title_ko": "미중 G20 정상회의 및 무역·수출 통제 갈등",
-      "summary_ko": "미·중 정상회담을 앞두고 의회의 대중국 반도체 수출 통제 강화 움직임이 미중 관계와 글로벌 무역에 부담으로 작용함",
-      "source": "블룸버그",
-      "link": "https://www.youtube.com/watch?v=rjWceZ_Wnbs",
-      "published": "2026-12-13 16:36:06",
+      "title": "Last-minute revelation in Lisa Cook hearing: There’s no DOJ case against her",
+      "source": "CNBC",
+      "link": "https://www.cnbc.com/2026/12/14/lisa-cook-kevin-hassett-doj-investigation-fed.html",
+      "published": "2026-12-14 10:25:06",
+      "title_ko": "리사 쿡 청문회의 막판 폭로: 그녀에 대한 법무부 사건은 존재하지 않아",
+      "summary_ko": "법무부가 월요일 리사 쿡 청문회에 참석할 예정이나 그녀를 상대로 한 사건을 추진하고 있지는 않음",
+      "lines": [
+        "리사 쿡 연방준비제도 이사의 청문회에 법무부 참석 예정",
+        "법무부의 리사 쿡 이사 관련 형사 수사 부인",
+        "도널드 트럼프 대통령의 리사 쿡 이사 해임 추진",
+        "리사 쿡 이사의 위법 행위 부인"
+      ]
+    },
+    {
+      "title": "UK says Russia ‘almost certainly’ behind energy cyberattack",
+      "source": "CNBC",
+      "link": "https://www.cnbc.com/2026/12/14/uk-cyberattack-russia-energy.html",
+      "published": "2026-12-14 10:08:57",
+      "title_ko": "영국, 에너지 사이버 공격의 배후에 러시아가 '거의 확실히' 있다고 밝혀",
+      "summary_ko": "사이버 공격의 영향은 제한적이었고 영국의 에너지 공급을 위협하지는 않았으나 적대적 의도는 명백했다고 밝힘",
+      "lines": [
+        "영국 정부의 러시아 FSB 제재",
+        "러시아의 영국 에너지 부문 사이버 공격 수행",
+        "영국의 에너지 공급에 영향 없는 사이버 공격"
+      ]
+    },
+    {
+      "title": "India's largest airline cancels hundreds of flights amid global Microsoft outage",
+      "source": "CNBC",
+      "link": "https://www.cnbc.com/2026/12/14/india-indigo-flights-cancelled-microsoft-outage.html",
+      "published": "2026-12-14 08:57:27",
+      "title_ko": "인도 최대 항공사, 글로벌 마이크로소프트 서비스 장애로 수백 편의 항공편 결항",
+      "summary_ko": "글로벌 마이크로소프트 서비스 장애로 인해 비행 운영에 차질이 빚어짐",
+      "lines": [
+        "마이크로소프트의 글로벌 서비스 중단 발생",
+        "인디고의 250편 이상 항공편 취소",
+        "마이크로소프트 애저 클라우드 컴퓨팅 서비스 장애 발생",
+        "인도의 항공 당국과 공항의 승객 지원"
+      ]
+    },
+    {
+      "title": "미중 무역 휴전 연장 및 통상 갈등",
+      "title_ko": "미중 무역 휴전 연장 및 통상 갈등",
+      "summary_ko": "G20 정상회의에서 미중 무역 휴전 연장 여부와 희토류 갈등이 주요 의제로 다뤄졌으나 장기적 관계 개선보다는 단기 갈등 완화에 그칠 전망입니",
+      "source": "매경TV 뉴스",
+      "link": "https://www.youtube.com/watch?v=pawdhAraXTQ",
+      "published": "2026-12-14 07:57:50",
       "kind": "media",
       "tag": "관세 · 무역",
       "direction": "negative",
-      "n_channels": 1,
+      "n_channels": 2,
       "lines": [
-        "도널드 트럼프 미국 대통령 마이애미 G20 정상회의 주최 및 시진핑 중국 국가주석과 회동 예정",
-        "애틀랜틱 카운슬 다니엘 타넨바움 발언 : 의회의 추가 수출 통제 조치가 통과될 경우 중국의 보복 대응을 유발할 수 있음"
+        "미국 마이애미에서 G20 정상회의 개막",
+        "1월 10일 미중 무역 휴전 만료 예정",
+        "매경TV 뉴스 출연자 발언 : 무역 휴전 2개월에서 3, 4개월 안팎 연장 예상",
+        "매경TV 뉴스 출연자 발언 : 미국이 희토류 확보 위해 중국에 일부 양보할 것으로 봄",
+        "매경TV 뉴스 발언 : 당장의 갈등 완화 수준에 그칠 전망"
       ]
     },
     {
-      "title": "Anthropic CEO Amodei says AI technology is 'unpredictable' and industry leaders need to be deeply concerned",
+      "title": "주요국 기준금리 인상 예고",
+      "title_ko": "주요국 기준금리 인상 예고",
+      "summary_ko": "유럽, 영국, 일본 등 주요국 중앙은행들의 기준금리 인상 예고로 글로벌 긴축 기조가 강화되고 있습니",
+      "source": "매경TV 뉴스",
+      "link": "https://www.youtube.com/watch?v=pawdhAraXTQ",
+      "published": "2026-12-14 07:57:50",
+      "kind": "media",
+      "tag": "금리 · 연준",
+      "direction": "negative",
+      "n_channels": 2,
+      "lines": [
+        "유럽중앙은행·영란은행·일본은행 기준금리 결정 예정",
+        "일본은행 0.25% 포인트 금리 인상 확실시",
+        "매경TV 뉴스 발언 : 주요 7개국 중앙은행들의 적극적인 물가 억제 움직임 반영"
+      ]
+    },
+    {
+      "title": "Meta outage disrupts Instagram, Facebook and WhatsApp",
       "source": "CNBC",
-      "link": "https://www.cnbc.com/2026/12/13/anthropic-dario-amodei-ai-safety.html",
-      "published": "2026-12-13 15:46:31",
-      "title_ko": "앤트로픽 CEO 아모데이는 인공지능 기술이 예측 불가능하며 업계 리더들이 깊이 우려해야 한다고 말했다",
-      "summary_ko": "칩과 소프트웨어 산업 리더들의 인공지능 시스템 본질 오해 언급",
+      "link": "https://www.cnbc.com/2026/12/14/facebook-instagram-down-meta-outage.html",
+      "published": "2026-12-14 06:41:02",
+      "title_ko": "메타 서비스 장애로 인스타그램, 페이스북, 왓츠앱 중단",
+      "summary_ko": "왓츠앱에서 이미지 전송이 불가능하고 인스타그램 프로필이 신규 사용자 화면으로 초기화됨",
       "lines": [
-        "앤스로픽 CEO 다리오 아모데이 인공지능 기술 예측 불가능성 경고",
-        "엔비디아 젠슨 황 및 메타 마크 저커버그 안전 우려 지적"
+        "월요일 메타 왓츠앱·인스타그램·페이스북 서비스 장애 발생",
+        "다운디텍터 인스타그램 관련 문제 신고 18만 건 이상 접수",
+        "다운디텍터 페이스북 문제 신고 약 4만 건 기록"
       ]
     },
     {
-      "title": "What is neuralese? Why Microsoft is worried about how AI agents communicate",
+      "title": "Trump says India-U.S. deal is 'very close' after Modi's Canada, EU trade wins",
       "source": "CNBC",
-      "link": "https://www.cnbc.com/2026/12/13/neuralese-microsoft-ai-safety-warning.html",
-      "published": "2026-12-13 14:50:37",
-      "title_ko": "뉴럴리즈란 무엇인가? 마이크로소프트가 인공지능 에이전트의 소통 방식에 대해 우려하는 이유",
-      "summary_ko": "인간의 이해를 넘어선 인공지능의 언어 발명",
+      "link": "https://www.cnbc.com/2026/12/14/trump-g20-tariffs-india-canada-trade.html",
+      "published": "2026-12-14 06:27:40",
+      "title_ko": "트럼프, 모디 총리의 캐나다·EU 무역 성과 이후 인-미 협상 '매우 임박'하다고 밝혀",
+      "summary_ko": "캐나다 및 EU와의 무역 성과로 인도 모디 총리의 입지가 강화됨",
       "lines": [
-        "마이크로소프트의 12월 8일 블로그 게시글 발표",
-        "인공지능 리스크 관련 마이크로소프트의 경고 발행"
+        "트럼프, 인도와 미국 무역 합의가 매우 가깝다고 발언",
+        "캐나다-인도 무역 협정, 교역의 95% 이상 관세 장벽 철폐",
+        "캐나다-인도 교역량 2030년 700억 캐나다 달러로 2배 확대 목표"
       ]
     },
     {
-      "title": "소기업의 AI 도입 및 인프라 투자",
-      "title_ko": "소기업의 AI 도입 및 인프라 투자",
-      "summary_ko": "AI 관련 투자가 지속되는 가운데 소기업들의 AI 툴 지출이 급증하며 경제적 혁신을 이끌고 있음",
-      "source": "블룸버그",
-      "link": "https://www.youtube.com/watch?v=gvW5ooiBrZU",
-      "published": "2026-12-13 13:25:37",
+      "title": "'Finish it all up': Trump says U.S. could go on the 'offensive' against Iran",
+      "source": "CNBC",
+      "link": "https://www.cnbc.com/2026/12/14/trump-iran-war-hormuz-oil-.html",
+      "published": "2026-12-14 04:25:20",
+      "title_ko": "'다 끝내라': 트럼프, 미국은 이란에 대해 '공세'로 전환할 수 있다고 언급",
+      "summary_ko": "트럼프, 이란에 대한 군사적 공세 전환 가능성 언급",
+      "lines": [
+        "트럼프, 이란에 대한 군사적 공세 전환 가능성 언급",
+        "트럼프, 군사 작전 제한 조항 포함 국방예산안 거부권 행사 예고"
+      ]
+    },
+    {
+      "title": "텍사스 데이터 센터 전력망 조사와 반도체 수요",
+      "title_ko": "텍사스 데이터 센터 전력망 조사와 반도체 수요",
+      "summary_ko": "텍사스 전력망 조사 결과 2028년까지의 데이터 센터 수요가 확인되어 반도체 수요는 탄탄할 것으로 보이지만 2029년 이후 공급 과다 우려도 존재",
+      "source": "증시각도기",
+      "link": "https://www.youtube.com/watch?v=aaVUPBg4kcU",
+      "published": "2026-12-13 23:19:26",
       "kind": "media",
       "tag": "AI 투자 · 반도체 수요",
       "direction": "positive",
-      "n_channels": 2,
+      "n_channels": 3,
       "lines": [
-        "올해 9월 기준 소기업 신용카드의 AI 툴 거래 건수 전년 대비 4배 증가",
-        "마스터카드 경제연구소 Michel Meyer 발언 : 인프라 투자를 넘어 기업들의 AI 도입과 비즈니스 변화로 확산 중"
-      ]
-    },
-    {
-      "title": "BP weathered takeover talk. Now investors want to know what it’ll do with its Iran war windfall",
-      "source": "CNBC",
-      "link": "https://www.cnbc.com/2026/12/13/bp-strategy-day-iran-war-buybacks.html",
-      "published": "2026-12-13 06:00:01",
-      "title_ko": "BP는 인수설을 견뎌냈고, 이제 투자자들은 이란 전쟁 수혜금을 어떻게 활용할지 알고 싶어 한다",
-      "summary_ko": "BP의 장기 전략 발표 예정",
-      "lines": [
-        "BP의 장기 전략 발표 예정",
-        "뉴욕에서 열리는 BP 투자자의 날 개최"
+        "텍사스 전력망 에르코트 조사에서 신청된 474기가와트 중 180기가와트 통과 및 31.2기가와트 프로젝트 본격화",
+        "미래에셋증권 애널리스트 발언 : 미국 전체 건설적 프로젝트 규모는 약 80기가와트로 추정됨 (발언자 추정)",
+        "증시각도기 진행자 발언 : 2028년까지 데이터 센터 수요는 문제가 없으나 2029년부터는 공급 증가로 마진율이 꺾일 것으로"
       ]
     }
   ]
