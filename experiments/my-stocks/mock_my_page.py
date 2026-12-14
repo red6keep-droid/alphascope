@@ -47,6 +47,15 @@ esc = MS.esc
 GRAY = dk.NOTE
 
 
+def subtabs(key, items, top=0):
+    """탭 안 하위 탭 — 관심 종목 탭의 그룹 알약 줄(종목 모아보기 `.seg-row.sl-joined`)과 같은 꼴로 네 탭을 통일.
+    items = [(이름, 본문)], 첫 칸이 열린 채. 누르면 title_js 의 [data-sub] 장치가 칸을 바꾼다."""
+    row = (f'<div class="seg-row sl-joined" role="tablist" style="margin:{top}px 0 12px;">'
+           + "".join(f'<button class="seg" type="button" role="tab" data-sub="{key}:{i}" aria-selected="{"true" if i == 0 else "false"}">{esc(n)}</button>'
+                     for i, (n, _) in enumerate(items)) + '</div>')
+    return row + "".join(f'<div data-subp="{key}:{i}"{"" if i == 0 else " hidden"}>{b}</div>' for i, (_, b) in enumerate(items))
+
+
 def tabbar():
     """테마 하단 고정 메뉴 — 다섯째 칸 `인물 발언` → `MY`(지금 칸)."""
     t = open(os.path.join(EXP, "..", "index.html"), encoding="utf-8").read()
@@ -76,6 +85,14 @@ def krw(s, v):
 
 
 # ─────────────── 보유 종목 탭 ───────────────
+def hold_news(held):
+    """보유 종목 페이지의 추세 · 일정 · 뉴스 탭 → MY 안에선 하위 탭(질문 제목은 보유 종목 페이지 탭처럼 숨김 = 뺌)."""
+    h = MS.news_block(held)
+    parts = re.split(r'<h2 data-tab="([^"]*)"[^>]*>.*?</h2>', h)
+    assert len(parts) == 7 and not parts[0].strip(), "보유 종목 소식 칸 꼴이 바뀜"
+    return subtabs("hold", [(parts[i], parts[i + 1]) for i in (1, 3, 5)], top=28)
+
+
 def hold_tab(held):
     if not held:
         return (MS.empty_card("아직 적어 둔 보유 종목이 없습니다", "종목 · 수량 · 평균 매수가를 적으면 전날보다 얼마나 상승 · 하락했는지 매일 종가로 보여 드립니다")
@@ -84,7 +101,7 @@ def hold_tab(held):
     kr = [h for h in held if h[0]["m"] == "kr"]
     return (dk.cards(MS.grand_card(held) + MS.stock_rows(us, "us") + MS.stock_rows(kr, "kr"))   # 맨 위 = 보유 종목 페이지에서 정한 총액 카드 그대로
             + MS.basis_note()
-            + re.sub(r' data-tab="[^"]*"', '', MS.news_block(held))   # 보유 종목 페이지에선 탭 셋(추세 · 일정 · 뉴스) — MY 에선 이 탭 안에 제목 셋으로 이어 붙임
+            + hold_news(held)   # 보유 종목 페이지에선 탭 셋(추세 · 일정 · 뉴스) — MY 에선 이 탭 안에 제목 셋으로 이어 붙임
             + f'<a href="{HOLD_PAGE}" style="{MS.WHITE_BTN}width:100%;margin:16px 0 0;">종목 추가 · 고치기</a>')
 
 
@@ -114,7 +131,9 @@ def posts_tab(signed):
     s = mc.profile_page(tab="post")
     body = s[s.index('<div class="cv-stk-tabs cv-prof-tabs"'):-len("</div></div>")]
     body = body.replace('href="mock_comments_', f'href="{CM}mock_comments_').replace('src="avatars/', f'src="{CM}avatars/').replace('src="stickers/', f'src="{CM}stickers/')
-    return f'<div class="comments">{body}</div>'
+    m = re.match(r'<div class="cv-stk-tabs cv-prof-tabs"[^>]*>.*?</div><div data-ppanel="post">(.*)</div><div data-ppanel="reply"[^>]*>(.*)</div>$', body, re.S)
+    assert m, "댓글 프로필 탭 꼴이 바뀜"
+    return f'<div class="comments">{subtabs("post", [("내가 쓴 글", m.group(1)), ("댓글", m.group(2))], top=16)}</div>'
 
 
 # ─────────────── 내 전망 탭 ───────────────
@@ -127,12 +146,19 @@ def fc_tab(signed):
                 f'<span style="position:absolute;left:-6px;top:50%;margin-top:-6px;width:12px;height:12px;background:#F1F5F9;transform:rotate(45deg);"></span>'
                 f'<span style="position:relative;display:block;">아직 올린 시나리오가 없습니다.</span>'
                 f'<span style="position:relative;display:block;font-weight:700;">가볍게 한 편 써 보세요. 처음엔 안 맞는 게 당연합니다.</span></span></a>')
-    p = open(os.path.join(EXP, "my-forecast", "output", "mock_myfc_mine.html"), encoding="utf-8").read()
+    return subtabs("fc", [("기록", fc_body("mock_myfc_mine.html")), ("성적표", fc_body("mock_myfc_report.html"))], top=16)
+
+
+def fc_body(name):
+    """전망 시나리오 화면 본문 — 위 `기록 | 성적표` 밑줄 탭은 MY 하위 탭이 맡아 뺀다."""
+    p = open(os.path.join(EXP, "my-forecast", "output", name), encoding="utf-8").read()
     op = '<div class="post-body entry-content">'
     a = p.index(op) + len(op)
     body = p[a:p.index('</div><div class="post-share-buttons', a)]
     body = re.sub(r'<span data-title-back="[^"]*"[^>]*></span>', "", body)
     body = re.sub(r'<div class="mf-me">.*?</div>', "", body, count=1, flags=re.S)
+    body, n = re.subn(r'<div class="rt-tabs" role="tablist"[^>]*>.*?</div>', "", body, count=1, flags=re.S)
+    assert n == 1, f"{name} 기록 | 성적표 탭을 못 찾음"
     body = re.sub(r'((?:src|href|data-href)=")(grade/|mock_myfc_)', lambda m: m.group(1) + FC + m.group(2), body)
     body = body.replace("url(grade/", f"url({FC}grade/")
     return body
@@ -179,9 +205,9 @@ def title_js(signed):
             "pop.querySelector('[data-my-set-x]').addEventListener('click',x);pop.addEventListener('click',function(e){if(e.target===pop)x();});"
             "},50);});"
             "document.querySelectorAll('[data-my-toggle]').forEach(function(a){a.addEventListener('click',function(){var s=a.querySelector('[data-my-home]');s.textContent=s.textContent==='미국'?'한국':'미국';});});"
-            "document.querySelectorAll('[data-ptab]').forEach(function(b){b.addEventListener('click',function(){var k=b.getAttribute('data-ptab');"
-            "document.querySelectorAll('[data-ptab]').forEach(function(x){x.setAttribute('aria-selected',x===b);});"
-            "document.querySelectorAll('[data-ppanel]').forEach(function(p){p.hidden=p.getAttribute('data-ppanel')!==k;});});});"
+            "document.querySelectorAll('[data-sub]').forEach(function(b){b.addEventListener('click',function(){var k=b.getAttribute('data-sub'),g=k.split(':')[0]+':';"
+            "document.querySelectorAll('[data-sub^=\"'+g+'\"]').forEach(function(x){x.setAttribute('aria-selected',x===b);});"
+            "document.querySelectorAll('[data-subp^=\"'+g+'\"]').forEach(function(p){p.hidden=p.getAttribute('data-subp')!==k;});});});"
             "</script>")
 
 
