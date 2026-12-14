@@ -6,7 +6,7 @@
   제목 줄  = 뒤로 가기 · `MY` 글자 대신 내 캐릭터 그림 + 별명(로그인 안 함 = 사람 그림 + `로그인`) · 오른쪽 톱니바퀴(설정) · 전체 메뉴
   탭 넷    = 보유 종목 · 관심 종목 · 내가 쓴 글 · 내 전망
     보유 종목   = 보유 종목 페이지와 같은 총액 카드 · 종목 줄 · 소식 + `종목 추가 · 고치기` / 비었으면 빈 화면 안내 + `보유 종목 적기`
-    관심 종목   = 그룹 하위 탭(전체 · 그룹들 — 종목 탭 관심과 같은 알약 줄) + 종목 줄 / 비었으면 종목 탭의 빈 화면 문구
+    관심 종목   = 종목 모아보기 `관심` 탭 그대로(그룹 알약 · 차트 | 가격 · 종목 편집 / 비었으면 같은 빈 화면 문구)
     내가 쓴 글  = 댓글 프로필 화면의 `내가 쓴 글 | 댓글` 그대로(comments/mock_comments.profile_page) / 로그인 안 함 = 로그인 안내
     내 전망     = 전망 시나리오 `내 기록` 화면 본문 그대로(my-forecast/output/mock_myfc_mine.html) / 로그인 안 함 = 하락이 권유 말풍선
   설정(톱니바퀴) = 창 하나 — 프로필 편집 · 홈 첫 화면 · 다른 기기로 옮기기 · 로그아웃(또는 로그인) · 이 브라우저에서 모두 지우기
@@ -26,6 +26,8 @@ sys.path.insert(0, os.path.join(EXP, "home-split"))
 import mock_menu as MM  # noqa: E402  — 헤더 · 전체 메뉴(서랍) = 확정된 전체 메뉴 목업과 같은 것
 sys.path.insert(0, os.path.join(EXP, "comments"))
 import mock_comments as mc  # noqa: E402  — 내 프로필(내가 쓴 글 · 댓글) · 캐릭터 그림 · 댓글 CSS
+sys.path.insert(0, os.path.join(EXP, "stock-lists"))
+import mock_watch_groups as WG  # noqa: E402  — 관심 종목 탭 = 종목 모아보기 관심 탭(그룹 · 편집 · 차트 보기) 그대로
 
 OUT = os.path.join(HERE, "output")
 HOLD_PAGE = "mock_my-stocks.html"
@@ -35,7 +37,6 @@ CM = "../../comments/output/"
 FC = "../../my-forecast/output/"
 ME, ME_AVA = mc.ME, mc.ME_AVA
 SHOW = 5
-GROUPS = [("반도체", ["엔비디아", "브로드컴", "TSMC", "삼성전자", "SK하이닉스"]), ("빅테크", ["애플"]), ("방산 · 조선", ["한화에어로스페이스", "HD현대중공업"])]   # 예시 관심 종목 그룹(as-watch-g)
 
 ICON_MY = "<circle cx='12' cy='8.5' r='3.5'/><path d='M5 19.5c.9-3.3 3.6-5 7-5s6.1 1.7 7 5'/>"
 GEAR = ('<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'
@@ -88,39 +89,15 @@ def hold_tab(held):
 
 
 # ─────────────── 관심 종목 탭 ───────────────
-def watch_rows(stocks):
-    """종목 줄 = 로고 · 이름 · 가격 + 하루 등락 — 5줄 펼침 + 나머지 접기."""
-    def one(i, s):
-        chg, c = s["p"]["chg"] or 0, s["p"]["c"]
-        price = f"${c:,.2f}" if s["m"] == "us" else f"{c:,.0f}원"
-        return (f'<a href="{esc(s["u"])}" style="display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px;'
-                f'{"" if i == 0 else "border-top:1px solid #F1F5F9;"}color:inherit;text-decoration:none;">'
-                f'<span style="display:flex;align-items:center;min-width:0;">{dk.ticker_logo(s["s"], 22).replace("vertical-align:-4px;", "vertical-align:0;")}'
-                f'<span style="font-size:16px;line-height:24px;font-weight:700;color:#111;white-space:nowrap;">{esc(s["n"])}</span></span>'
-                f'<span style="display:flex;flex-direction:column;align-items:flex-end;white-space:nowrap;">'
-                f'<span style="font-size:16px;line-height:24px;">{MS.updown(chg, f"{abs(chg):.1f}%", 16)}</span>'
-                f'<span style="font-size:{dk.TINY};line-height:{dk.LH_TINY};color:{GRAY};">{price}</span></span></a>')
-    head = "".join(one(i, s) for i, s in enumerate(stocks[:SHOW]))
-    rest = stocks[SHOW:]
-    more = (f'<details style="border-top:1px solid #F1F5F9;"><summary style="list-style:none;cursor:pointer;padding:10px 12px;text-align:center;font-size:{dk.TINY};color:{GRAY};">'
-            f'{len(rest)}개 더 보기</summary>' + "".join(one(1, s) for s in rest) + '</details>') if rest else ""
-    return f'<div style="background:#fff;border:1px solid #E2E8F0;border-radius:8px;overflow:hidden;">{head}{more}</div>'
+WG_TAIL = []   # 관심 탭 스크립트 · CSS — 이 화면에 관심 탭이 있을 때만 붙인다
 
 
-def watch_tab(by_name, has):
-    if not has:   # 종목 탭 관심의 빈 화면 문구와 같게
-        return (f'<div style="text-align:center;padding:32px 6px 24px;"><div style="font-size:17px;line-height:26px;color:{GRAY};">담은 종목이 없습니다</div>'
-                f'<div style="font-size:15px;line-height:24px;color:{GRAY};margin:4px 0 0;">종목을 검색해서 바로 담거나, 종목 페이지 제목 옆 <span style="color:#F5B400;">★</span> 를 누르면 여기에 모입니다.</div>'
-                f'<a href="{WATCH_PAGE}" style="{MS.WHITE_BTN}width:100%;margin:16px 0 0;">종목 추가</a></div>')
-    allx = [by_name[n] for n in MS.WATCH if n in by_name]
-    sets = [("all", "전체", allx)] + [(f"g{i}", g, [by_name[n] for n in ns if n in by_name]) for i, (g, ns) in enumerate(GROUPS)]
-    pills = ('<div class="seg-row sl-joined" role="tablist" style="margin:0 0 12px;">'
-             + "".join(f'<button class="seg" type="button" data-wg="{k}" aria-selected="{"true" if k == "all" else "false"}">{esc(n)}</button>' for k, n, _ in sets) + '</div>')
-    panes = "".join(f'<div data-wgp="{k}"{"" if k == "all" else " hidden"}>{watch_rows(xs)}</div>' for k, _, xs in sets)
-    foot = (f'<div style="display:flex;justify-content:space-between;align-items:center;margin:10px 0 0;padding:0 6px;">'
-            f'<a href="{WATCH_PAGE}" style="font-size:16px;line-height:24px;font-weight:700;color:#111;text-decoration:none;">+ 종목 추가</a>'
-            f'<a href="{WATCH_PAGE}" style="{MS.WHITE_BTN}font-size:14px;line-height:20px;padding:6px 12px;font-weight:700;color:#111;">종목 편집</a></div>')
-    return pills + panes + foot
+def watch_tab(has):
+    """종목 모아보기 `관심` 탭 그대로(stock-lists/mock_watch_groups.py — 그룹 알약 · 차트 | 가격 · 종목 편집 · 빈 화면 문구).
+    나라 = 종목 모아보기와 같이 고른 홈(as-home-mkt), 목업은 미국."""
+    body, tail = WG.watch_parts("us", "watch" if has else "empty")
+    WG_TAIL[:] = [tail]
+    return body
 
 
 # ─────────────── 내가 쓴 글 탭 ───────────────
@@ -202,9 +179,6 @@ def title_js(signed):
             "pop.querySelector('[data-my-set-x]').addEventListener('click',x);pop.addEventListener('click',function(e){if(e.target===pop)x();});"
             "},50);});"
             "document.querySelectorAll('[data-my-toggle]').forEach(function(a){a.addEventListener('click',function(){var s=a.querySelector('[data-my-home]');s.textContent=s.textContent==='미국'?'한국':'미국';});});"
-            "document.querySelectorAll('[data-wg]').forEach(function(b){b.addEventListener('click',function(){var k=b.getAttribute('data-wg');"
-            "document.querySelectorAll('[data-wg]').forEach(function(x){x.setAttribute('aria-selected',x===b);});"
-            "document.querySelectorAll('[data-wgp]').forEach(function(p){p.hidden=p.getAttribute('data-wgp')!==k;});});});"
             "document.querySelectorAll('[data-ptab]').forEach(function(b){b.addEventListener('click',function(){var k=b.getAttribute('data-ptab');"
             "document.querySelectorAll('[data-ptab]').forEach(function(x){x.setAttribute('aria-selected',x===b);});"
             "document.querySelectorAll('[data-ppanel]').forEach(function(p){p.hidden=p.getAttribute('data-ppanel')!==k;});});});"
@@ -212,9 +186,11 @@ def title_js(signed):
 
 
 def page(held, by_name, signed, has_watch):
-    return (mc.CSS
+    # 빈 머리 표시 — 테마 탭 장치는 `첫 data-cards/data-lead 부터 첫 h2 전까지`를 첫 탭 머리로 옮긴다(종목 모아보기와 같은 까닭).
+    # 없으면 보유 종목이 빈 화면일 때 관심 탭의 숨은 목록 칸이 첫 data-cards 로 잡혀 관심 탭 내용이 보유 종목 탭으로 끌려갔다
+    return (mc.CSS + '<span data-lead="1" hidden></span>'
             + dk.section("보유 종목", hold_tab(held), tab="보유 종목", one_line=True)
-            + dk.section("관심 종목", watch_tab(by_name, has_watch), tab="관심 종목", one_line=True)
+            + dk.section("관심 종목", watch_tab(has_watch), tab="관심 종목", one_line=True)
             + dk.section("내가 쓴 글", posts_tab(signed), tab="내가 쓴 글", one_line=True)
             + dk.section("내 전망", fc_tab(signed), tab="내 전망", one_line=True))
 
@@ -226,7 +202,7 @@ def write(body, name, signed):
     if path:
         pg = open(path, encoding="utf-8").read()
         pg = re.sub(r"(<body[^>]*>)", lambda m: m.group(1) + header(signed), pg, count=1)
-        pg = pg.replace("</body>", MS.MOCK_JS + settings_pop(signed) + title_js(signed) + tabbar() + "</body>", 1)
+        pg = pg.replace("</body>", "".join(WG_TAIL) + MS.MOCK_JS + settings_pop(signed) + title_js(signed) + tabbar() + "</body>", 1)
         open(path, "w", encoding="utf-8").write(pg)
     print(f"[MY] {name}")
 

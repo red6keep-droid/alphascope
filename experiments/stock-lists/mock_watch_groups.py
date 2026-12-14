@@ -399,22 +399,54 @@ def holders(rows, m, px):
     return f'<div class="wg-hold" aria-hidden="true">{out}</div>'
 
 
+_DATA = None
+
+
+def data():
+    """간단 종목 목록(한 번만 읽음) — MY 페이지 관심 종목 탭도 이것을 쓴다."""
+    global _DATA
+    if _DATA is None:
+        rows, etf = M.load()
+        M.extra_rows(rows, [x for _, syms in M.U.WATCH_NEXT for x in syms])
+        _DATA = rows, etf
+    return _DATA
+
+
+def tail(m):
+    """관심 탭 아래 붙는 것 — 그룹 · 편집 CSS, 화면 밖 일봉 칸, 봉차트 · 알약 · 관심 탭 스크립트."""
+    rows, _ = data()
+    mk = MARKETS[m]
+    px = closes(rows, m)
+    print(f"[관심 그룹] {m} 종가 줄 {len(px)}종목")
+    vr = {s: rows[s]["v"] for s in M.WATCH if s in rows and rows[s]["m"] == m and rows[s].get("v")}
+    oh = {s: rows[s]["h"] for s in M.WATCH if s in rows and rows[s]["m"] == m and rows[s].get("h") is not None}
+    return CSS + holders(rows, m, px) + CC.SCRIPT + M.PAGE_JS + patch(M.WATCH_JS, px, mk, vr, oh)
+
+
+def edit_label(html_):
+    assert html_.count('cursor:pointer;">편집</button>') == 1, '목록 끝 편집 버튼을 못 찾음'
+    return html_.replace('cursor:pointer;">편집</button>', 'cursor:pointer;">종목 편집</button>')   # `편집` 만으로는 작아 보임
+
+
+def watch_parts(m="us", state="watch"):
+    """관심 탭 하나만 — (본문, 꼬리). MY 페이지 `관심 종목` 탭이 종목 모아보기 관심 탭과 같게 보이도록 그대로 떼어 준다."""
+    rows, _ = data()
+    body = M.PAGE_CSS + M.watch_tab(rows, state, m)
+    if state != "watch":   # 빈 화면 = 종목 모아보기 빈 목업(mock_stock-lists-empty.html)과 같은 스크립트
+        return body, M.PAGE_JS + M.WATCH_JS
+    return edit_label(body), tail(m)
+
+
 def main():
     os.makedirs(M.OUT, exist_ok=True)
-    rows, etf = M.load()
-    M.extra_rows(rows, [x for _, syms in M.U.WATCH_NEXT for x in syms])
+    rows, etf = data()
     for m, mk in MARKETS.items():
-        px = closes(rows, m)
-        print(f"[관심 그룹] {m} 종가 줄 {len(px)}종목")
-        body = M.page(rows, etf, "watch", m, [], 0)
-        assert body.count('cursor:pointer;">편집</button>') == 1, '목록 끝 편집 버튼을 못 찾음'
-        body = body.replace('cursor:pointer;">편집</button>', 'cursor:pointer;">종목 편집</button>')   # `편집` 만으로는 작아 보임
+        body = edit_label(M.page(rows, etf, "watch", m, [], 0))
         path = dk.write_mock(dk.align_titles(dk.WRAP_OPEN + body + dk.WRAP_CLOSE), os.path.join(M.OUT, mk["name"]), "종목 모아보기")
         if not path:
             print("[관심 그룹] index.html 없음 — 만들지 않음")
             return
-        pg = open(path, encoding="utf-8").read().replace("</body>", CSS + holders(rows, m, px) + CC.SCRIPT + M.PAGE_JS + patch(M.WATCH_JS, px, mk, {s: rows[s]["v"] for s in M.WATCH if s in rows and rows[s]["m"] == m and rows[s].get("v")},
-                                                           {s: rows[s]["h"] for s in M.WATCH if s in rows and rows[s]["m"] == m and rows[s].get("h") is not None}) + M.tab_star() + "</body>", 1)
+        pg = open(path, encoding="utf-8").read().replace("</body>", tail(m) + M.tab_star() + "</body>", 1)
         open(path, "w", encoding="utf-8").write(pg)
         print(f"[관심 그룹] {mk['name']}")
 
