@@ -687,11 +687,37 @@ def material_section(m):
     return f'<div data-material="{dk.esc(m.get("kind") or "")}">' + "".join(out) + "</div>" if out else ""
 
 
-def thread_key(market):
-    """같은 일 판정 열쇠 = (기사 첫 한국 종목, 재료 종류 수주 · 증자). 종류를 모르면 ("", "") — 이어 쓰지 않는다."""
+KIND_LINE = {"수주": "A3", "증자": "A9-1"}   # 기사 창 공시로 찾은 재료 → 재료 지도 줄(material_map.KR_RULES 와 같음)
+LINE_SKIP = {"", "재료 아님", "여럿", "모름", "C①"}   # 같은 일 열쇠로 쓰지 않는 수집기 줄 값
+
+
+def thread_key(market, post=None):
+    """같은 일 판정 열쇠 = (기사 첫 한국 종목, 재료 지도 줄 번호). 줄 = 기사 창 안 공시로 찾은 재료(수주 A3 · 증자 A9-1)가 먼저,
+    없으면 수집기가 그 사건에 붙인 줄(post `map_line`). 종목이나 줄을 못 정하면 ("", "") — 이어 쓰지 않는다."""
     main = next((x for x in market.get("stocks") or [] if x.get("why") == "기사" and x.get("mk") == "kr"), None)
-    kind = (market.get("material") or {}).get("kind") or ""
+    kind = KIND_LINE.get((market.get("material") or {}).get("kind") or "", "")
+    if not kind:
+        line = str((post or {}).get("map_line") or "")
+        kind = "" if line in LINE_SKIP else line
     return (main["ticker"], kind) if main and kind else ("", "")
+
+
+def thread_by(market):
+    """열쇠의 줄을 어디서 정했나 — `공시`(기사 창 공시) · `뉴스`(수집기 사건 줄). 뉴스 줄이면 사건 이름 낱말이 겹쳐야 같은 일."""
+    return "공시" if KIND_LINE.get((market.get("material") or {}).get("kind") or "") else "뉴스"
+
+
+EVENT_STOP = set("공개 발표 추진 결정 체결 계약 확정 검토 출시 개최 선정 진행 계획 예정 관련 논란 인상 인하 확대 축소 강화 투자 협약 협력 "
+                 "규모 상승 하락 급등 급락 주가 전망 기록 돌파 달성 신규 사업 제품 시장 국내 해외 글로벌 미국 중국 한국 일본 정부 회사 기업 "
+                 "그룹 계열사 수주 공급 증자 유상증자 발행 매각 인수 합병 지분 실적 영업이익 매출 분기 올해 내년 대규모 조원 억원 개최 참여 "
+                 "시작 종료 완료 중단 재개 가동 착공 준공 승인 허가 신청 제기 소송 조사 의혹 경고 우려 기대 가능성 효과 영향 이후 위해".split())
+
+
+def event_words(post, market):
+    """사건 이름에서 종목 이름 · 흔한 동작 낱말(EVENT_STOP)을 뺀 낱말(두 글자 넘는 것) — 같은 줄 번호의 다른 일을 가르는 데 쓴다."""
+    names = {str(x.get("name") or "") for x in market.get("stocks") or []}
+    return sorted({w for w in re.findall(r"[0-9A-Za-z가-힣]+", str(post.get("event") or ""))
+                   if len(w) >= 2 and w not in names and w not in EVENT_STOP})
 
 
 def our_lead(market):
@@ -820,7 +846,7 @@ def render(post, market, lists=None, issues=(), forecasts=(), photo_html=""):
     _, stored = titles(post)
     y, m, d = post["date"].split("-")
     style = COL_PAGE + '<style>body:has([data-headline]) .pr-sticky{border-bottom:0;margin-bottom:0;}</style>'
-    body = [f'<p data-title-basis="1" data-news-post="{dk.esc(post.get("slug") or "")}" data-news-date="{dk.esc(post["date"])}" data-news-stocks="{dk.esc(",".join(x["ticker"] for x in market.get("stocks") or [] if x.get("mk") == "kr"))}" data-post-id="{dk.esc(post.get("id") or "")}" data-news-cat="{dk.esc(post.get("cat") or "")}" data-news-dir="{dk.esc(post.get("direction") or "")}" data-news-main="{dk.esc(thread_key(market)[0])}" data-news-kind="{dk.esc(thread_key(market)[1])}" data-news-ev="{dk.esc(thread_day(post))}" data-news-also="{dk.esc(",".join(post.get("_also") or []))}" style="margin:0 0 14px;font-size:13px;line-height:19px;color:#6B7280;">{int(m)}.{d} 기사</p>']
+    body = [f'<p data-title-basis="1" data-news-post="{dk.esc(post.get("slug") or "")}" data-news-date="{dk.esc(post["date"])}" data-news-stocks="{dk.esc(",".join(x["ticker"] for x in market.get("stocks") or [] if x.get("mk") == "kr"))}" data-post-id="{dk.esc(post.get("id") or "")}" data-news-cat="{dk.esc(post.get("cat") or "")}" data-news-dir="{dk.esc(post.get("direction") or "")}" data-news-main="{dk.esc(thread_key(market, post)[0])}" data-news-kind="{dk.esc(thread_key(market, post)[1])}" data-news-by="{dk.esc(thread_by(market))}" data-news-event="{dk.esc(" ".join(event_words(post, market)))}" data-news-ev="{dk.esc(thread_day(post))}" data-news-also="{dk.esc(",".join(post.get("_also") or []))}" style="margin:0 0 14px;font-size:13px;line-height:19px;color:#6B7280;">{int(m)}.{d} 기사</p>']
     body.append(f'<h2 data-headline="1" style="margin:0 0 18px;padding:25px 0 0 {dk.ALIGN_PX}px;font-size:26px;line-height:38px;font-weight:700;color:#111;word-break:keep-all !important;">'
                 f'<span style="display:block;font-size:26px;line-height:36px;font-weight:800;font-family:{COL_FONT};word-break:keep-all !important;">{money_title(SR.emph(dk.esc(post["title"]), False))}</span></h2>')   # 제목 = 칼럼 제목(26 · 36 · 800 · 글꼴), 단어로 줄바꿈 · 금액 한 덩어리   # 폰 테마가 h2 에 20/26 !important — 크기는 안쪽 span 이 갖는다
     # 제목 아래 라벨(분야 `기업 사건` · 방향 `긍정적`) 뺌. 제목 아래 = 18 로 요약 상자와 띄움

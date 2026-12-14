@@ -79,6 +79,33 @@ def read_posts(a):
     return F.docs(c, "posts")
 
 
+def attach_lines(a, posts):
+    """수집기가 사건에 붙인 재료 지도 줄(facts.events `map_line`, 12-14 ~)을 글에 붙인다 — 글 주소(`post`)로, 없으면 사건 이름(`event`)으로.
+    블로그 저장소 facts 문서(30일치 약 100개)를 실행마다 한 번 읽는다. 못 읽으면 줄 없이(같은 일 판정은 공시 줄만)."""
+    if a.posts_json:
+        return posts
+    try:
+        import fetch_samples as F
+        c = F.gcloud_token(a.gcloud) if a.gcloud else F.creds()
+        docs = sorted(F.docs(c, "facts"), key=lambda d: str(d.get("createdAt") or ""))
+    except (Exception, SystemExit) as e:   # noqa: BLE001
+        log(f"재료 줄 못 읽음 — {e}")
+        return posts
+    by_post, by_event = {}, {}
+    for d in docs:   # 오래된 것부터 — 같은 사건은 최근 줄이 남는다
+        for e in d.get("events") or []:
+            line = e.get("map_line") or ""
+            if not line:
+                continue
+            if e.get("post"):
+                by_post[e["post"]] = line
+            if e.get("event"):
+                by_event[e["event"]] = line
+    out = [dict(p, map_line=by_post.get(p.get("slug")) or by_event.get(p.get("event")) or "") for p in posts]
+    log(f"재료 줄 붙음 {sum(1 for p in out if p['map_line'])}/{len(out)}편")
+    return out
+
+
 def read_lists():
     """종목 모아보기 목록(간단 종목 실행이 매일 올림) — 관련 종목 이름 · 주소 · 테마 구성. 시황 해설 발행기와 같은 읽는 순서."""
     lists, themes = {}, {}
@@ -224,7 +251,7 @@ def draw(post, lists, themes, issues, forecasts, now, used=None, keep=None):
         print(f"[자료 사진] 다시 볼 것 — {post.get('slug')}: {' · '.join(doubt)}")
     m = market.get("material") or {}
     mat = {"kind": m.get("kind"), "nth": m.get("nth"), "timeline_days": len(m.get("timeline") or [])} if m else None   # 기록 — 재료 종류 · 올해 n번째
-    return stored, html, {**meta, "us_basis": market.get("us_basis"), "rows": rows, "photo": photo, "thread": NR.thread_key(market),
+    return stored, html, {**meta, "us_basis": market.get("us_basis"), "rows": rows, "photo": photo, "thread": NR.thread_key(market, post), "thread_by": NR.thread_by(market), "event_words": NR.event_words(post, market),
                           "material": mat, "trail": (market.get("trail") or {}).get("d0")}
 
 
@@ -294,7 +321,8 @@ class Blog:
 
 # ── 단계 ────────────────────────────────────────────────────────────
 
-CONT_DAYS = 7   # 같은 일 판정 — 같은 종목 · 같은 재료 종류(수주 · 증자) 글이 7일 안에 있으면 그 주소를 이어 쓴다
+CONT_DAYS = 7   # 같은 일 판정 — 같은 종목 · 같은 재료 지도 줄 글이 7일 안에 있으면 그 주소를 이어 쓴다
+OLD_KIND = {"수주": "A3", "증자": "A9-1"}   # 12-14 전 글의 data-news-kind(재료 종류) → 지도 줄
 
 
 def _attr(content, name):
@@ -303,19 +331,26 @@ def _attr(content, name):
 
 
 def thread_of(p, meta, have):
-    """같은 일로 이어 쓸 앞 글(Blogger 글) — 열쇠(종목, 재료 종류)가 같고 글 날짜가 7일 안 · 공개 글 · 자기 자신 아님. 여럿이면 가장 최근."""
+    """같은 일로 이어 쓸 앞 글(Blogger 글) — 열쇠(종목, 재료 지도 줄)가 같고 글 날짜가 7일 안 · 공개 글 · 자기 자신 아님. 여럿이면 가장 최근.
+    열쇠 줄을 수집기 사건 줄(뉴스)로 정한 글은 앞 글과 사건 이름 낱말(종목 이름 뺀 것)이 하나라도 겹쳐야 같은 일 — 같은 줄의 다른 일
+    (한 회사의 다른 신제품 등)을 한 주소로 합치지 않는다. 앞 글에 낱말이 없으면(12-14 전 글) 이어 쓰지 않는다."""
     main, kind = meta.get("thread") or ("", "")
     if not main or not kind:
         return None
+    words = set(meta.get("event_words") or [])
     lo = (datetime.date.fromisoformat(p["date"]) - datetime.timedelta(days=CONT_DAYS)).isoformat()
     best = None
     for slug, bp in have.items():
         c = bp.get("content") or ""
         if slug == p["slug"] or str(bp.get("status") or "").upper() == "DRAFT" or _attr(c, "data-news-post") != slug:
             continue
-        if _attr(c, "data-news-main") == main and _attr(c, "data-news-kind") == kind and lo <= _attr(c, "data-news-date") <= p["date"]:
-            if not best or _attr(c, "data-news-date") > _attr(best[1].get("content"), "data-news-date"):
-                best = (slug, bp)
+        pk = _attr(c, "data-news-kind")
+        if _attr(c, "data-news-main") != main or OLD_KIND.get(pk, pk) != kind or not lo <= _attr(c, "data-news-date") <= p["date"]:
+            continue
+        if meta.get("thread_by") == "뉴스" and not words & set(_attr(c, "data-news-event").split()):
+            continue
+        if not best or _attr(c, "data-news-date") > _attr(best[1].get("content"), "data-news-date"):
+            best = (slug, bp)
     return best
 
 
@@ -329,7 +364,7 @@ def carry_thread(p, bp, old_slug):
 
 def stage_publish(a):
     now = kst_now()
-    posts = [p for p in read_posts(a) if p.get("slug")]
+    posts = attach_lines(a, [p for p in read_posts(a) if p.get("slug")])
     log(f"수집기 글 {len(posts)}편")
     blog = None if a.dry else Blog()
     done = blog.existing(drafts=True) if blog else {}
@@ -500,7 +535,7 @@ def stage_refresh(a):
     if not stale:
         log("고칠 글 없음")
         return 0
-    posts = {p["slug"]: p for p in read_posts(a) if p.get("slug") in stale}
+    posts = {p["slug"]: p for p in attach_lines(a, [p for p in read_posts(a) if p.get("slug") in stale])}
     lists, themes = read_lists()
     issues, forecasts = read_links()
     fixed, picked = 0, {}
