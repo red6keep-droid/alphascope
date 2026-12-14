@@ -21,6 +21,8 @@ sys.path.insert(0, EXP)
 sys.path.insert(0, HERE)
 import design_kit as dk  # noqa: E402
 import mock_my_stocks as MS  # noqa: E402  — 예시 보유 · 금액 꼴 · 증감 색 · 빈 카드 · 구글 로고 재사용
+sys.path.insert(0, os.path.join(EXP, "home-split"))
+import mock_menu as MM  # noqa: E402  — 헤더 · 전체 메뉴(서랍) 마크업 = 확정된 전체 메뉴 목업과 같은 것
 
 OUT = os.path.join(HERE, "output")
 LABEL = "MY"
@@ -155,15 +157,31 @@ def page(held, watch, signed):
     return (me_line() if signed else "") + top + w + (fc_card() if signed else fc_invite()) + foot(signed)
 
 
+def header(signed):
+    """헤더 + 전체 메뉴 — 목업 틀(write_mock)에는 없어서 끼운다. 실제 블로그와 같이 테마 JS 가
+    폰(680 이하)에서 메뉴 버튼을 제목 줄 오른쪽(공유 자리)으로 옮기고, 제목 줄은 스크롤해도 맨 위에 붙어 있다 → 메뉴가 늘 보인다.
+    서랍 맨 위 프로필 줄 = MY 로 가는 링크(위쪽 로그인 버튼 → MY 결정과 같게)."""
+    home = {"us": "../../home-split/output/mock_menu_home_us.html", "kr": "../../home-split/output/mock_menu_home_kr.html"}
+    h = MM.parts("us", home)[4]
+    h = re.sub(r'<span class="mk-new">[^<]*</span>', "", h)
+    me = (f'<div class="menu-me"><a class="menu-me-btn" href="mock_my-page.html" aria-label="MY" style="text-decoration:none;">'
+          + ('<span class="menu-me-pic" style="background:#94A3B8;color:#fff;font-size:13px;font-weight:700;">공</span><span class="menu-me-n">공부하는개미</span>' if signed else
+             f'<span class="menu-me-pic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">{ICON_MY}</svg></span><span class="menu-me-n">MY</span>')
+          + '</a></div>')
+    h = re.sub(r'<div class="menu-me">.*?</div>', lambda m: me, h, count=1, flags=re.S)
+    return f"<style>{MM.CSS}</style>" + h
+
+
 TOGGLE_JS = ("<script>document.querySelectorAll('[data-my-toggle]').forEach(function(a){a.addEventListener('click',function(){"
              "var s=a.querySelector('[data-my-home]');s.textContent=s.textContent==='미국'?'한국':'미국';});});</script>")
 
 
-def write(body, name):
+def write(body, name, signed):
     path = dk.write_mock(MS.head_label(LABEL) + '<span data-no-share="1" hidden></span>' + dk.align_titles(dk.WRAP_OPEN + body + dk.WRAP_CLOSE),
                          os.path.join(OUT, name), LABEL)
     if path:
         pg = open(path, encoding="utf-8").read()
+        pg = re.sub(r"(<body[^>]*>)", lambda m: m.group(1) + header(signed), pg, count=1)
         pg = pg.replace("</body>", MS.MOCK_JS + TOGGLE_JS + tabbar() + "</body>", 1)
         open(path, "w", encoding="utf-8").write(pg)
     print(f"[MY] {name}")
@@ -175,8 +193,8 @@ def main():
     by_name = {s["n"]: s for s in st.values()}
     held = [(st[k], q, a) for k, (q, a) in MS.HOLD.items() if k in st]
     watch = [by_name[n] for n in MS.WATCH if n in by_name]
-    write(page(held, watch, True), "mock_my-page.html")       # 적어 둔 뒤 · 로그인함
-    write(page([], [], False), "mock_my-page-empty.html")     # 처음 온 사람 · 로그인 안 함
+    write(page(held, watch, True), "mock_my-page.html", True)       # 적어 둔 뒤 · 로그인함
+    write(page([], [], False), "mock_my-page-empty.html", False)     # 처음 온 사람 · 로그인 안 함
 
 
 if __name__ == "__main__":
