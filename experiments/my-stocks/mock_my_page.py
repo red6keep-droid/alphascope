@@ -1,16 +1,15 @@
-"""`MY` 페이지 목업 — 하단 고정 메뉴 다섯째 칸(인물 발언 자리)을 `MY` 로 바꾸고, 보유 종목 · 관심 종목 · 개인 설정을 한 화면에 모은다.
+"""`MY` 페이지 목업 — 하단 고정 메뉴 다섯째 칸(인물 발언 자리) `MY`.
 
     python experiments/my-stocks/mock_my_page.py   → output/mock_my-page.html · mock_my-page-empty.html (목업 서버 `my-stocks` 묶음)
 
-화면이 답하는 질문 = "이 사이트에 내가 넣어 둔 것(보유 종목 · 관심 종목 · 설정)을 어디서 보고 바꾸나?"
-선별표 = 비공개 기획 `doc/기획/MY-페이지-기획.md` 2절. 요지:
-  A  보유 종목 요약(총 평가 금액 · 수익 금액 · 수익률 → 보유 종목 페이지) · 관심 종목(종목 수 → 종목 탭 관심)
-     · 내 전망(회원 = 등급 · 올린 수 · 결과 기다리는 수 → 내 기록 / 로그인 안 함 = 하락이 권유 말풍선 → 로그인)
-  B  홈 첫 화면(미국 · 한국) · 다른 기기로 옮기기(줄 하나 → 보내기 화면) · 계정(로그인 / 별명 · 프로필 설정 · 로그아웃) · 모두 지우기
-  C  최근 본 종목(관심 탭이 이미 보여 줌) · 차트 지표 설정(차트에서) · 홈 화면 추가 안내 · 약관 · 문의(푸터)
-  단계 = 블로그에 있는 기능만 보인다 — 내가 쓴 글(댓글 공개 뒤) · 내 전망(전망 공개 뒤) · 지갑 · 알림 · 순위(모의투자 뒤)
-저장은 전부 이 브라우저(localStorage) — 로그인 없이 누구나. 인물 발언은 전체 메뉴(서랍)에 그대로 남는다.
-가격 = 보유 종목 목업과 같은 검색 색인 종가 · 같은 예시 보유. 인터넷 · AI 0.
+사용자가 MY 를 열며 묻는 것(자주 묻는 순서) — 비공개 기획 `doc/기획/MY-페이지-기획.md` 1 · 2절:
+  ① 내 종목, 전날보다 얼마나 상승 · 하락했나?   → 맨 위 큰 숫자 = 하루 변동(원 · %), 작게 총 평가 금액 · 총 수익률
+  ② 그중 어느 종목이 움직였나?                 → 종목마다 한 줄 = 이름 · 하루 등락(5줄 펼침 + 나머지 접기)
+  ③ 관심 종목은?                               → 같은 꼴 한 줄씩(5줄 펼침 + 나머지 접기)
+  ④ 내가 적은 전망은 어떻게 됐나?              → 내 전망 카드(회원) · 권유 말풍선(로그인 안 함)
+  ⑤ 설정 · 옮기기 · 로그아웃                    → 가끔 = 맨 아래 작은 회색 글자 목록. 큰 버튼 · 구획 제목 없음
+  누구로 로그인했나 = 맨 위 작은 한 줄(회원만).
+저장은 전부 이 브라우저 — 로그인 없이 누구나. 가격 = 검색 색인 종가(하루 등락 chg), 보유 · 관심 종목은 예시 값. 인터넷 · AI 0.
 """
 import os
 import re
@@ -21,25 +20,25 @@ EXP = os.path.dirname(HERE)
 sys.path.insert(0, EXP)
 sys.path.insert(0, HERE)
 import design_kit as dk  # noqa: E402
-import mock_my_stocks as MS  # noqa: E402  — 예시 보유 · 금액 꼴 · 흰 버튼 · 빈 카드 · 구글 로고 재사용
+import mock_my_stocks as MS  # noqa: E402  — 예시 보유 · 금액 꼴 · 증감 색 · 빈 카드 · 구글 로고 재사용
 
 OUT = os.path.join(HERE, "output")
 LABEL = "MY"
-HOLD_PAGE = "mock_my-stocks.html"   # 보유 종목 페이지 (같은 폴더 목업)
+HOLD_PAGE = "mock_my-stocks.html"   # 보유 종목 페이지
 HOLD_EMPTY = "mock_my-stocks-empty.html"
 WATCH_PAGE = "../../stock-lists/output/mock_stock-lists-live-us.html"   # 종목 탭 (관심 탭)
-WATCH = MS.WATCH   # 예시 관심 종목 — 보내기 · 받아 오기 화면과 같은 예시
+FC = "../../my-forecast/output/"   # 전망 시나리오 목업 — 내 기록 화면 · 등급 아이콘 · 하락이 그림
+SHOW = 5   # 목록은 전부 싣고 5줄 펼침 + 나머지 접기(상한으로 버리지 않기)
 
-# 하단 메뉴 MY 아이콘 = 사람 모양(모의투자 `내 정보` 목업과 같은 그림)
-ICON_MY = "<circle cx='12' cy='8.5' r='3.5'/><path d='M5 19.5c.9-3.3 3.6-5 7-5s6.1 1.7 7 5'/>"
+ICON_MY = "<circle cx='12' cy='8.5' r='3.5'/><path d='M5 19.5c.9-3.3 3.6-5 7-5s6.1 1.7 7 5'/>"   # 하단 메뉴 MY = 사람 모양
 CHEV = ('<svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="#9CA3AF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none;">'
         '<path d="M6 3.5l4.5 4.5L6 12.5"/></svg>')
 esc = MS.esc
-SMALL = MS.SMALL
+GRAY = dk.NOTE
 
 
 def tabbar():
-    """테마(index.html)의 하단 고정 메뉴를 그대로 가져와 다섯째 칸 `인물 발언` → `MY`. 링크는 같은 화면의 목업으로, MY 칸이 지금 칸."""
+    """테마(index.html) 하단 고정 메뉴를 가져와 다섯째 칸 `인물 발언` → `MY`(지금 칸). 링크는 같은 화면의 목업으로."""
     t = open(os.path.join(EXP, "..", "index.html"), encoding="utf-8").read()
     i = t.index("<nav aria-label='주요 페이지' class='as-tabbar'>")
     nav = t[i:t.index("</nav>", i) + 6]
@@ -51,67 +50,68 @@ def tabbar():
     return re.sub(r"<a data-tab='people'.*?</a>", my, nav, flags=re.S)
 
 
-def card_link(inner, href, kind="neutral"):
-    """카드 전체가 링크 — 오른쪽 위 ›."""
-    return (f'<a href="{href}" style="display:block;color:inherit;text-decoration:none;">'
-            + dk.dcard(inner, kind) + '</a>')
+def krw(s, v):
+    return v * MS.FX if s["m"] == "us" else v
 
 
-def title_row(name, right=""):
-    return (f'<div style="display:flex;justify-content:space-between;align-items:center;gap:12px;">'
-            f'<span style="font-size:17px;line-height:24px;font-weight:700;color:#111;">{name}</span>'
-            f'<span style="display:flex;align-items:center;gap:6px;font-size:{dk.TINY};line-height:{dk.LH_TINY};color:{dk.NOTE};white-space:nowrap;">{right}{CHEV}</span></div>')
+def day_label(held):
+    d = max(s["p"]["d"] for s, _, _ in held)
+    return f'{d[5:7].lstrip("0")}월 {d[8:].lstrip("0")}일 종가'
 
 
-def hold_card(held):
-    """보유 종목 요약 = 보유 종목 페이지 맨 위 카드와 같은 계산(미국 종목은 환율로 원화). 카드 색 = 수익 방향."""
-    krw = lambda s, v: v * MS.FX if s["m"] == "us" else v
-    cost = sum(krw(s, q * a) for s, q, a in held)
+def head_line(title, href, right=""):
+    """구획 머리 줄 = 굵은 이름 왼쪽 · 회색 보조 + › 오른쪽, 줄 전체가 링크."""
+    return (f'<a href="{href}" style="display:flex;justify-content:space-between;align-items:center;gap:12px;margin:28px 0 8px;padding-left:{dk.ALIGN_PX}px;color:inherit;text-decoration:none;">'
+            f'<span style="font-size:18px;line-height:28px;font-weight:700;color:#111;">{title}</span>'
+            f'<span style="display:flex;align-items:center;gap:4px;font-size:{dk.TINY};color:{GRAY};white-space:nowrap;">{right}{CHEV}</span></a>')
+
+
+def summary(held):
+    """① 맨 위 = 보유 종목 하루 변동. 큰 숫자 = 전날 종가 대비 원 · %, 아래 작게 총 평가 금액 · 총 수익률. 카드 색 = 하루 방향."""
     val = sum(krw(s, q * s["p"]["c"]) for s, q, a in held)
-    gain = val - cost
-    day = max(s["p"]["d"] for s, _, _ in held)
-    kind = "positive" if gain > 0 else "negative" if gain < 0 else "neutral"
-    body = (title_row(f"보유 종목 {len(held)}개", f'{day[5:7].lstrip("0")}월 {day[8:].lstrip("0")}일 종가')
-            + f'<div style="margin:8px 0 0;display:flex;justify-content:space-between;align-items:baseline;gap:12px;">'
-              f'<span style="font-size:{dk.TINY};color:{dk.NOTE};">총 평가 금액</span>'
-              f'<span style="font-size:21px;line-height:28px;font-weight:800;color:#111;white-space:nowrap;">{MS.won_html(val, 21)}</span></div>'
-            + f'<div style="display:flex;justify-content:space-between;align-items:baseline;gap:12px;font-size:15px;line-height:22px;">'
-              f'<span style="font-size:{dk.TINY};color:{dk.NOTE};">수익 금액</span>'
-              f'<span style="white-space:nowrap;">{MS.updown(gain, f"{abs(gain / cost * 100):.1f}%", 15)}'
-              f'<span style="margin-left:10px;">{MS.updown(gain, MS.won_html(gain, 15), 15, tri=False)}</span></span></div>')
-    return card_link(body, HOLD_PAGE, kind)
+    prev = sum(krw(s, q * s["p"]["c"] / (1 + (s["p"]["chg"] or 0) / 100)) for s, q, a in held)
+    cost = sum(krw(s, q * a) for s, q, a in held)
+    day, gain = val - prev, val - cost
+    kind = "positive" if day > 0 else "negative" if day < 0 else "neutral"
+    body = (f'<div style="display:flex;justify-content:space-between;align-items:baseline;gap:12px;">'
+            f'<span style="font-size:16px;line-height:24px;color:#333;">전날보다</span>'
+            f'<span style="font-size:{dk.TINY};color:{GRAY};">{day_label(held)}</span></div>'
+            f'<div style="margin:2px 0 0;font-size:26px;line-height:34px;font-weight:800;">{MS.updown(day, MS.won_html(day, 26), 26, tri=False)}'
+            f'<span style="margin-left:10px;font-size:20px;">{MS.updown(day, f"{abs(day / prev * 100):.1f}%", 20)}</span></div>'
+            f'<div style="margin:8px 0 0;font-size:15px;line-height:22px;color:#333;">평가 금액 {MS.won_html(val, 15)}'
+            f'<span style="color:#CBD5E1;margin:0 6px;">|</span>총 수익률 {MS.updown(gain, f"{abs(gain / cost * 100):.1f}%", 15)}</div>')
+    return f'<a href="{HOLD_PAGE}" style="display:block;color:inherit;text-decoration:none;">{dk.cards(dk.dcard(body, kind))}</a>'
 
 
-def hold_empty():
-    return (f'<a href="{HOLD_EMPTY}" style="display:block;margin:0 0 8px;color:inherit;text-decoration:none;">'
-            + MS.empty_card("아직 적어 둔 보유 종목이 없습니다", "종목 · 수량 · 평균 매수가를 적으면 수익률을 매일 종가로 계산합니다") + '</a>')
-
-
-def watch_card(names):
-    if not names:
-        body = title_row("관심 종목", "없음")
-    else:
-        show = " · ".join(names[:5]) + (f" 외 {len(names) - 5}개" if len(names) > 5 else "")
-        body = (title_row(f"관심 종목 {len(names)}개")
-                + f'<div style="margin:6px 0 0;font-size:15px;line-height:22px;color:#333;">{esc(show)}</div>')
-    return card_link(body, WATCH_PAGE)
-
-
-FC = "../../my-forecast/output/"   # 전망 시나리오 목업 폴더 — 내 기록 화면 · 등급 아이콘 · 하락이 그림
+def rows(stocks, href_of):
+    """② ③ 종목 한 줄 = 로고 · 이름 · 하루 등락. 5줄 펼침, 나머지는 `n개 더 보기`로 접힘."""
+    def one(i, s):
+        chg = s["p"]["chg"] or 0
+        return (f'<a href="{href_of(s)}" style="display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 12px;'
+                f'{"" if i == 0 else "border-top:1px solid #F1F5F9;"}color:inherit;text-decoration:none;">'
+                f'<span style="display:flex;align-items:center;min-width:0;">{dk.ticker_logo(s["s"], 22).replace("vertical-align:-4px;", "vertical-align:0;")}'
+                f'<span style="font-size:16px;line-height:24px;font-weight:700;color:#111;white-space:nowrap;">{esc(s["n"])}</span></span>'
+                f'<span style="font-size:16px;line-height:24px;">{MS.updown(chg, f"{abs(chg):.1f}%", 16)}</span></a>')
+    head = "".join(one(i, s) for i, s in enumerate(stocks[:SHOW]))
+    rest = stocks[SHOW:]
+    more = ""
+    if rest:
+        more = (f'<details style="border-top:1px solid #F1F5F9;"><summary style="list-style:none;cursor:pointer;padding:10px 12px;text-align:center;font-size:{dk.TINY};color:{GRAY};">'
+                f'{len(rest)}개 더 보기</summary>' + "".join(one(1, s) for s in rest) + '</details>')
+    return f'<div style="background:#fff;border:1px solid #E2E8F0;border-radius:8px;overflow:hidden;">{head}{more}</div>'
 
 
 def fc_card():
-    """회원 = `내 전망` 줄: 지금 등급(이름 + 아이콘, 전망 시나리오 등급 8단계) · 올린 수 · 판정 기다리는 수 → 내 기록 화면."""
-    grade = (f'<span style="display:inline-flex;align-items:center;gap:4px;color:#111;font-weight:700;">신인 작가'
+    """④ 회원 = 내 전망: 등급 · 올린 수 · 결과 기다리는 수 → 내 기록 · 성적표. 자료 = 회원 기록 파일(캐시)."""
+    grade = (f'<span style="display:inline-flex;align-items:center;gap:4px;font-size:15px;color:#111;font-weight:700;">신인 작가'
              f'<img src="{FC}grade/g2.png" alt="" width="20" height="20" style="display:block;width:20px;height:20px;"></span>')
-    body = (title_row("내 전망", grade)
-            + f'<div style="margin:6px 0 0;font-size:15px;line-height:22px;color:#333;">올린 시나리오 12편 · 결과를 기다리는 시나리오 3편</div>')
-    return card_link(body, FC + "mock_myfc_mine.html")
+    return (head_line("내 전망", FC + "mock_myfc_mine.html", grade)
+            + f'<p style="margin:0;padding-left:{dk.ALIGN_PX}px;font-size:15px;line-height:22px;color:#333;">올린 시나리오 12편 · 결과를 기다리는 시나리오 3편</p>')
 
 
 def fc_invite():
-    """로그인 안 한 방문자 = 전망 시나리오 라벨 설명 화면과 같은 하락이 말풍선(11-30 정한 문장). 누르면 로그인 → 가입 동의."""
-    return (f'<a data-mock="1" style="display:flex;align-items:center;gap:10px;margin:0 0 8px;color:inherit;text-decoration:none;cursor:pointer;">'
+    """④ 로그인 안 함 = 전망 시나리오 기획에서 정한 하락이 권유 말풍선. 누르면 로그인 → 가입 동의."""
+    return (f'<a data-mock="1" style="display:flex;align-items:center;gap:10px;margin:28px 0 0;color:inherit;text-decoration:none;cursor:pointer;">'
             f'<img src="{FC}grade/down_thumb.webp" alt="하락이" width="56" height="56" style="flex:none;display:block;width:56px;height:56px;">'
             f'<span style="position:relative;flex:1;min-width:0;padding:10px 14px;border-radius:12px;background:#F1F5F9;color:#111;font-size:16px;line-height:24px;">'
             f'<span style="position:absolute;left:-6px;top:50%;margin-top:-6px;width:12px;height:12px;background:#F1F5F9;transform:rotate(45deg);"></span>'
@@ -119,55 +119,44 @@ def fc_invite():
             f'<span style="position:relative;display:block;font-weight:700;">가볍게 한 편 써 보세요. 처음엔 안 맞는 게 당연합니다.</span></span></a>')
 
 
-def seg(on):
-    """홈 첫 화면 = 미국 · 한국 두 칸. 고른 칸 = 테두리 #111 굵게(검은 바탕 X, 가이드라인 10절)."""
-    def b(k, t):
-        sel = k == on
-        return (f'<a data-mock="1" data-my-seg="{k}" aria-pressed="{"true" if sel else "false"}" style="{MS.WHITE_BTN}'
-                + (f'border:2px solid #111;font-weight:700;color:#111;' if sel else f'color:#6B7280;font-weight:400;') + f'">{t}</a>')
-    return f'<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:0 0 6px;">{b("us", "미국")}{b("kr", "한국")}</div>'
+def me_line():
+    """누구로 로그인했나 — 맨 위 작은 한 줄(회원만). 누르면 프로필 설정."""
+    return (f'<a href="../../comments/output/mock_comments_profile.html" style="display:flex;align-items:center;gap:8px;margin:0 0 12px;padding-left:{dk.ALIGN_PX}px;color:inherit;text-decoration:none;">'
+            f'<span style="flex:none;display:flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:14px;background:#94A3B8;color:#fff;font-size:13px;font-weight:700;">공</span>'
+            f'<span style="font-size:16px;line-height:24px;color:#111;">공부하는개미</span>{CHEV}</a>')
 
 
-def settings_block(home):
-    return (f'<div style="font-size:16px;line-height:24px;font-weight:700;color:#111;margin:0 0 8px;padding-left:{dk.ALIGN_PX}px;">홈 첫 화면</div>'
-            + seg(home)
-            + f'<p style="{SMALL}margin-bottom:12px;">로고 · 홈 칸을 누르면 고른 시장의 홈이 열립니다.</p>'
-            + row_link("다른 기기로 옮기기", "mock_my-stocks-send.html", f"보관 {MS.KEEP_DAYS}일"))
-
-
-def row_link(name, href, right=""):
-    """줄 전체가 링크 — 이름 왼쪽, (값) + › 오른쪽. 위 구분선 1px."""
-    return (f'<a href="{href}" style="display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 0 12px {dk.ALIGN_PX}px;'
-            f'border-top:1px solid #E2E8F0;color:inherit;text-decoration:none;">'
-            f'<span style="font-size:16px;line-height:24px;font-weight:700;color:#111;">{name}</span>'
-            f'<span style="display:flex;align-items:center;gap:6px;font-size:{dk.TINY};color:{dk.NOTE};white-space:nowrap;">{right}{CHEV}</span></a>')
-
-
-def account_block(signed):
+def foot(signed):
+    """⑤ 가끔 쓰는 것 = 맨 아래 회색 작은 글자 목록. 구획 제목 · 큰 버튼 없음."""
+    items = [("홈 첫 화면", '<span data-my-home="1">미국</span>', 'data-my-toggle="1"'),
+             ("다른 기기로 옮기기", "", 'href="mock_my-stocks-send.html"')]
     if signed:
-        me = (f'<div style="display:flex;align-items:center;gap:10px;margin:0 0 10px;padding-left:{dk.ALIGN_PX}px;font-size:16px;line-height:24px;color:#111;">'
-              f'<span style="flex:none;display:flex;align-items:center;justify-content:center;width:32px;height:32px;border-radius:16px;background:#94A3B8;color:#fff;font-size:14px;font-weight:700;">공</span>'
-              f'<span>공부하는개미</span></div>')
-        return (me + row_link("프로필 설정", "../../comments/output/mock_comments_profile.html", "별명 · 그림 · 소개")
-                + f'<div style="border-top:1px solid #E2E8F0;padding-top:12px;"><a data-mock="1" style="{MS.WHITE_BTN}width:100%;">로그아웃</a></div>')
-    return (f'<a data-mock="1" style="{MS.WHITE_BTN}width:100%;gap:8px;">{MS.G_LOGO}<span>Google 계정으로 로그인</span></a>'
-            f'<p style="{SMALL}margin-top:8px;">댓글 · 전망 시나리오를 쓰거나 다른 기기로 옮길 때 씁니다.</p>')
+        items += [("프로필 설정", "", 'href="../../comments/output/mock_comments_profile.html"'), ("로그아웃", "", 'data-mock="1"')]
+    else:
+        items += [("로그인", "댓글 · 전망 시나리오 · 옮기기", 'data-mock="1"')]
+    items += [("이 브라우저에서 모두 지우기", "", 'data-mock="1"')]
+    li = "".join(f'<a {attr} style="display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 0 10px {dk.ALIGN_PX}px;'
+                 f'{"" if i == 0 else "border-top:1px solid #F1F5F9;"}color:{GRAY};text-decoration:none;cursor:pointer;font-size:{dk.TINY};line-height:{dk.LH_TINY};">'
+                 f'<span>{n}</span><span style="display:flex;align-items:center;gap:4px;">{v}{CHEV}</span></a>'
+                 for i, (n, v, attr) in enumerate(items))
+    return f'<div style="margin:40px 0 0;border-top:1px solid #E2E8F0;">{li}</div>'
 
 
-def clear_link():
-    return (f'<p style="{SMALL}text-align:right;margin:24px 0 0;"><a data-mock="1" style="color:{dk.NOTE};text-decoration:underline;">이 브라우저에서 모두 지우기</a></p>')
+def page(held, watch, signed):
+    if held:
+        top = (summary(held)
+               + head_line(f"보유 종목 {len(held)}개", HOLD_PAGE, "수량 · 수익")
+               + rows([s for s, _, _ in held], lambda s: s["u"]))
+    else:
+        top = f'<a href="{HOLD_EMPTY}" style="display:block;color:inherit;text-decoration:none;">' + MS.empty_card(
+            "아직 적어 둔 보유 종목이 없습니다", "종목 · 수량 · 평균 매수가를 적으면 전날보다 얼마나 상승 · 하락했는지 매일 종가로 보여 드립니다") + '</a>'
+        top += f'<a href="{HOLD_EMPTY}" style="{MS.WHITE_BTN}width:100%;margin:8px 0 0;border-color:#111;">보유 종목 적기</a>'
+    w = (head_line(f"관심 종목 {len(watch)}개", WATCH_PAGE, "편집") + rows(watch, lambda s: s["u"])) if watch else head_line("관심 종목", WATCH_PAGE, "없음")
+    return (me_line() if signed else "") + top + w + (fc_card() if signed else fc_invite()) + foot(signed)
 
 
-def page(top, watch, home, signed):
-    return (dk.cards(top + watch + (fc_card() if signed else "")) + ("" if signed else fc_invite())
-            + dk.section("설정", settings_block(home), one_line=True)
-            + dk.section("계정", account_block(signed), line=False, one_line=True)
-            + clear_link())
-
-
-SEG_JS = ("<script>document.querySelectorAll('[data-my-seg]').forEach(function(b){b.addEventListener('click',function(){"
-          "document.querySelectorAll('[data-my-seg]').forEach(function(x){var on=x===b;x.setAttribute('aria-pressed',on);"
-          "x.style.border=on?'2px solid #111':'1px solid #B5BAC0';x.style.fontWeight=on?'700':'400';x.style.color=on?'#111':'#6B7280';});});});</script>")
+TOGGLE_JS = ("<script>document.querySelectorAll('[data-my-toggle]').forEach(function(a){a.addEventListener('click',function(){"
+             "var s=a.querySelector('[data-my-home]');s.textContent=s.textContent==='미국'?'한국':'미국';});});</script>")
 
 
 def write(body, name):
@@ -175,7 +164,7 @@ def write(body, name):
                          os.path.join(OUT, name), LABEL)
     if path:
         pg = open(path, encoding="utf-8").read()
-        pg = pg.replace("</body>", MS.MOCK_JS + SEG_JS + tabbar() + "</body>", 1)
+        pg = pg.replace("</body>", MS.MOCK_JS + TOGGLE_JS + tabbar() + "</body>", 1)
         open(path, "w", encoding="utf-8").write(pg)
     print(f"[MY] {name}")
 
@@ -183,9 +172,11 @@ def write(body, name):
 def main():
     os.makedirs(OUT, exist_ok=True)
     st = MS.load()
+    by_name = {s["n"]: s for s in st.values()}
     held = [(st[k], q, a) for k, (q, a) in MS.HOLD.items() if k in st]
-    write(page(hold_card(held), watch_card(WATCH), "us", True), "mock_my-page.html")      # 적어 둔 뒤 · 로그인함
-    write(page(hold_empty(), watch_card([]), "us", False), "mock_my-page-empty.html")      # 처음 온 사람 · 로그인 안 함
+    watch = [by_name[n] for n in MS.WATCH if n in by_name]
+    write(page(held, watch, True), "mock_my-page.html")       # 적어 둔 뒤 · 로그인함
+    write(page([], [], False), "mock_my-page-empty.html")     # 처음 온 사람 · 로그인 안 함
 
 
 if __name__ == "__main__":
