@@ -143,12 +143,13 @@ def grand_card(held):
     return dk.dcard(top + "".join(sub) + fx, kind)
 
 
-def stock_rows(rows, m):
+def stock_rows(rows, m, trend=False):
     """종목 줄:  [로고] 엔비디아           오늘 ▲ 2.3% | ▲ 35.6%
                                            30주 · 평균 $152.40           | 2,209,071원
     - 이름 = 한글만(티커 · 종목 코드 삭제). 보조 줄은 로고 뒤 이름 글자 왼쪽 선에 맞춤
     - 오늘 등락 = 보조 줄에서 빼서 오른쪽 수익률 앞에, 사이 세로 구분선
-    - 숫자는 모두 보통 굵기(이름만 굵게). 수익률 ▲▼ + 증감 색, 수익금(원화)은 색만"""
+    - 숫자는 모두 보통 굵기(이름만 굵게). 수익률 ▲▼ + 증감 색, 수익금(원화)은 색만
+    - trend=True (MY): 윗줄 끝에 추세 라벨(200일 평균선 위 = 상승 · 아래 = 하락, 소식의 `추세는?` 과 같은 채운 상자)"""
     out = []
     LOGO = 22
     for i, (s, q, a) in enumerate(rows):
@@ -161,12 +162,21 @@ def stock_rows(rows, m):
         rule = '<span aria-hidden="true" style="flex:none;width:1px;height:10px;margin:0 8px;background:#CBD5E1;"></span>'   # 세로 구분선 = 글자 15 의 70% → 10
         right = (f'<span style="flex:none;display:flex;flex-direction:column;align-items:flex-end;white-space:nowrap;">'
                  f'<span style="display:flex;align-items:center;font-size:15px;line-height:22px;"><b style="font-weight:700;">{updown(chg, f"{abs(chg):.1f}%", 15)}</b>{rule}'
-                 f'{updown(gain, f"{abs((c - a) / a * 100):.1f}%", 15)}</span>'
+                 f'{updown(gain, f"{abs((c - a) / a * 100):.1f}%", 15)}{trend_box(s) if trend else ""}</span>'
                  f'<span style="font-size:16px;line-height:24px;font-weight:400;">{updown(gain, won_html(gk, 16), 16, tri=False)}</span></span>')   # 굵게 = 오늘 등락만, 수익금은 보통
         row = (f'<span style="{dk.MULTI_ROW}{"" if i == 0 else dk.MULTI_SEP}">{left}'
                f'{right}</span>')
         out.append(row.replace("<span ", f'<span data-row-link="1" data-href="{esc(s["u"])}" ', 1))
     return f'<div data-cards="1" style="margin:0 0 8px;"><span data-grid="2" style="{dk.MULTI}">{"".join(out)}</span></div>'
+
+
+def trend_box(s):
+    """200일 평균선 위 = 상승 · 아래 = 하락 채운 상자 — 없으면 빈칸."""
+    last = next((x for x in ((s.get("t") or {}).get("ma") or []) if x[0] == 200), None)
+    if not last:
+        return ""
+    lab = TS.box("up", "상승", esc) if last[2] else TS.box("down", "하락", esc)
+    return f'<span style="flex:none;margin:0 0 0 8px;display:inline-flex;">{lab}</span>'
 
 
 def news_block(held):

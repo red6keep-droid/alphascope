@@ -86,11 +86,10 @@ def krw(s, v):
 
 # ─────────────── 보유 종목 탭 ───────────────
 def hold_news(held):
-    """보유 종목 페이지의 추세 · 일정 · 뉴스 탭 → MY 안에선 하위 탭(질문 제목은 보유 종목 페이지 탭처럼 숨김 = 뺌)."""
-    h = MS.news_block(held)
-    parts = re.split(r'<h2 data-tab="([^"]*)"[^>]*>.*?</h2>', h)
-    assert len(parts) == 7 and not parts[0].strip(), "보유 종목 소식 칸 꼴이 바뀜"
-    return subtabs("hold", [(parts[i], parts[i + 1]) for i in (1, 3, 5)], top=28)
+    """보유 종목 페이지의 소식 탭 → {이름: 본문}. 질문 제목은 보유 종목 페이지 탭처럼 뺀다."""
+    parts = re.split(r'<h2 data-tab="([^"]*)"[^>]*>.*?</h2>', MS.news_block(held))
+    assert not parts[0].strip(), "보유 종목 소식 칸 꼴이 바뀜"
+    return {parts[i]: parts[i + 1] for i in range(1, len(parts), 2)}
 
 
 def hold_tab(held):
@@ -99,9 +98,14 @@ def hold_tab(held):
                 + f'<a href="{HOLD_EMPTY}" style="{MS.WHITE_BTN}width:100%;margin:8px 0 0;border-color:#111;">보유 종목 적기</a>')
     us = [h for h in held if h[0]["m"] == "us"]
     kr = [h for h in held if h[0]["m"] == "kr"]
-    return (dk.cards(MS.grand_card(held) + MS.stock_rows(us, "us") + MS.stock_rows(kr, "kr"))   # 맨 위 = 보유 종목 페이지에서 정한 총액 카드 그대로
-            + MS.basis_note()
-            + hold_news(held)   # 보유 종목 페이지에선 탭 셋(추세 · 일정 · 뉴스) — MY 에선 이 탭 안에 제목 셋으로 이어 붙임
+    news = hold_news(held)
+    # 총액 카드(보유 종목 페이지에서 정한 것 그대로) 아래 하위 탭 = 미국 종목 · 한국 종목 · 일정 · 뉴스 (12-14 사용자)
+    # 추세는 따로 탭 없이 종목 줄 윗줄 `오늘 | 수익률` 뒤 상승 · 하락 라벨로
+    tabs = ([("미국 종목", MS.stock_rows(us, "us", trend=True) + MS.basis_note())] if us else []) \
+        + ([("한국 종목", MS.stock_rows(kr, "kr", trend=True) + MS.basis_note())] if kr else []) \
+        + [(n, news[k]) for n, k in (("일정", "일정"), ("뉴스", "뉴스")) if k in news]
+    return (dk.cards(MS.grand_card(held))
+            + subtabs("hold", tabs, top=8)
             + f'<a href="{HOLD_PAGE}" style="{MS.WHITE_BTN}width:100%;margin:16px 0 0;">종목 추가 · 고치기</a>')
 
 
