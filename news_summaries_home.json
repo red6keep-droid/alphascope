@@ -1,472 +1,4 @@
 {
- "a7509e10e775": {
-  "lines": [
-   "스페이스X와 테슬라 합병 협상 평가액 이견으로 종료",
-   "테슬라 주가 8.7% 하락",
-   "스페이스X 시간외 거래 1.5% 상승"
-  ],
-  "tags": [
-   {
-    "scope": "stock",
-    "tickers": [
-     "TSLA"
-    ],
-    "sector": "XLY",
-    "issue": "CORP_EVENT",
-    "dir": "neutral",
-    "stage": "done"
-   },
-   {
-    "scope": "stock",
-    "tickers": [
-     "TSLA"
-    ],
-    "sector": "XLY",
-    "issue": "MARKET_STRUCTURE",
-    "dir": "neutral",
-    "stage": "done",
-    "price": true
-   },
-   {
-    "scope": "sector",
-    "tickers": [],
-    "sector": "XLK",
-    "issue": "MARKET_STRUCTURE",
-    "dir": "neutral",
-    "stage": "done",
-    "price": true
-   }
-  ],
-  "model": "groq:qwen/qwen3.8-27b",
-  "at": "2026-12-07T12:50:24.293948+00:00",
-  "n_src": 900
- },
- "fceef46bf2f2": {
-  "lines": [
-   "나스닥과 NYSE 아카 거래 시간 주 5일 23시간으로 확대"
-  ],
-  "tags": [
-   {
-    "scope": "market",
-    "tickers": [],
-    "sector": null,
-    "issue": "MARKET_STRUCTURE",
-    "dir": "neutral",
-    "stage": "done"
-   }
-  ],
-  "model": "groq:qwen/qwen3.8-27b",
-  "at": "2026-12-07T12:50:24.293948+00:00",
-  "n_src": 900
- },
- "528c63b67f04": {
-  "lines": [
-   "틱톡 3억 달러 합의금 트럼프 DC 건설 프로젝트에 사용 보도",
-   "국립공원청 계좌에 9월 3억4500만 달러 입금 사실 확인 요구"
-  ],
-  "tags": [
-   {
-    "scope": "sector",
-    "tickers": [],
-    "sector": "XLC",
-    "issue": "FISCAL_POLITICS",
-    "dir": "neutral",
-    "stage": "talk"
-   },
-   {
-    "scope": "sector",
-    "tickers": [],
-    "sector": "XLC",
-    "issue": "FISCAL_POLITICS",
-    "dir": "neutral",
-    "stage": "talk"
-   }
-  ],
-  "model": "groq:qwen/qwen3.8-27b",
-  "at": "2026-12-07T12:50:24.293948+00:00",
-  "n_src": 900
- },
- "63140d5e2119": {
-  "lines": [
-   "일라이 릴리의 차세대 비만 치료제 레타트루티드 임상시험 결과",
-   "2027년 1분기 미국 식품의약국 비만 치료제 승인 신청 예정"
-  ],
-  "tags": [
-   {
-    "scope": "stock",
-    "tickers": [
-     "LLY"
-    ],
-    "sector": "XLV",
-    "issue": "EARNINGS",
-    "dir": "positive",
-    "stage": "done"
-   },
-   {
-    "scope": "stock",
-    "tickers": [
-     "LLY"
-    ],
-    "sector": "XLV",
-    "issue": "REGULATION",
-    "dir": "positive",
-    "stage": "talk"
-   }
-  ],
-  "model": "gemini-3.5-flash-lite",
-  "at": "2026-12-07T12:50:36.097450+00:00",
-  "n_src": 900
- },
- "dab4eaf52ee8": {
-  "lines": [
-   "중국의 궤도상 미사일 요격 우주무기 시험 실시"
-  ],
-  "tags": [
-   {
-    "scope": "sector",
-    "tickers": [],
-    "sector": "XLI",
-    "issue": "GEOPOLITICS",
-    "dir": "negative",
-    "stage": "done"
-   }
-  ],
-  "model": "gemini-3.5-flash-lite",
-  "at": "2026-12-07T12:50:36.097450+00:00",
-  "n_src": 900
- },
- "fcd6c8e2eabe": {
-  "lines": [
-   "11월 미국 비농업 일자리 6,000개 감소 (예상)",
-   "11월 미국 실업률 4% 기록"
-  ],
-  "tags": [
-   {
-    "scope": "market",
-    "tickers": [],
-    "sector": null,
-    "issue": "GROWTH_JOBS",
-    "dir": "negative",
-    "stage": "done"
-   },
-   {
-    "scope": "market",
-    "tickers": [],
-    "sector": null,
-    "issue": "GROWTH_JOBS",
-    "dir": "positive",
-    "stage": "done"
-   }
-  ],
-  "model": "gemini-3.5-flash-lite",
-  "at": "2026-12-07T12:50:36.097450+00:00",
-  "n_src": 900
- },
- "da41d30d7efc": {
-  "lines": [
-   "블루오리진 외부 투자 유치 및 기업가치 약 1400억 달러 기록"
-  ],
-  "tags": [
-   {
-    "scope": "sector",
-    "tickers": [],
-    "sector": "XLY",
-    "issue": "CORP_EVENT",
-    "dir": "neutral",
-    "stage": "done"
-   }
-  ],
-  "model": "gemini-3.5-flash-lite",
-  "at": "2026-12-07T12:50:39.662234+00:00",
-  "n_src": 900
- },
- "0b3f815a67db": {
-  "lines": [
-   "월요일 비트코인 4만 8000달러 선 회복",
-   "토요일 비트코인 4만 900달러 기록"
-  ],
-  "tags": [
-   null,
-   null
-  ],
-  "model": "gemini-3.5-flash-lite",
-  "at": "2026-12-07T12:50:39.662234+00:00",
-  "n_src": 900
- },
- "b5d31f88c89f": {
-  "lines": [
-   "러시아 대통령 봄 이전 우크라이나 평화 협상 거부 전망"
-  ],
-  "tags": [
-   {
-    "scope": "market",
-    "tickers": [],
-    "sector": null,
-    "issue": "GEOPOLITICS",
-    "dir": "negative",
-    "stage": "talk"
-   }
-  ],
-  "model": "gemini-3.5-flash-lite",
-  "at": "2026-12-07T12:50:39.662234+00:00",
-  "n_src": 900
- },
- "2496486b0a10": {
-  "lines": [
-   "월요일 오전 비트코인 4만 8,000달러 선 상회",
-   "토요일 비트코인 최저 4만 900달러 기록",
-   "토요일 일일 기준 비트코인 9% 이상 하락",
-   "일요일 비트코인 약 7% 반등"
-  ],
-  "tags": [
-   null,
-   null,
-   null,
-   null
-  ],
-  "model": "gemini-3.5-flash-lite",
-  "at": "2026-12-07T12:50:41.265852+00:00",
-  "n_src": 900
- },
- "dc611c801604": {
-  "lines": [
-   "미국 법무부 전 메가스피드 임원 엘리스 황 조사",
-   "토요일 존 랫클리프 CIA 국장 관련 발언"
-  ],
-  "tags": [
-   {
-    "scope": "sector",
-    "tickers": [],
-    "sector": "SMH",
-    "issue": "REGULATION",
-    "dir": "negative",
-    "stage": "talk"
-   },
-   {
-    "scope": "sector",
-    "tickers": [],
-    "sector": "SMH",
-    "issue": "GEOPOLITICS",
-    "dir": "neutral",
-    "stage": "done"
-   }
-  ],
-  "model": "gemini-3.5-flash-lite",
-  "at": "2026-12-07T12:50:41.265852+00:00",
-  "n_src": 900
- },
- "23cda359a357": {
-  "lines": [
-   "2개 하원 위원회의 엔비디아 법률 고문 팀 테터 인터뷰 녹취록 공개",
-   "엔비디아 법률 고문 팀 테터의 싱가포르 고객사 메가스피드 판매 차단 직접 지시 증언"
-  ],
-  "tags": [
-   {
-    "scope": "stock",
-    "tickers": [
-     "NVDA"
-    ],
-    "sector": "SMH",
-    "issue": "REGULATION",
-    "dir": "neutral",
-    "stage": "done"
-   },
-   {
-    "scope": "stock",
-    "tickers": [
-     "NVDA"
-    ],
-    "sector": "SMH",
-    "issue": "REGULATION",
-    "dir": "negative",
-    "stage": "done"
-   }
-  ],
-  "model": "gemini-3.5-flash-lite",
-  "at": "2026-12-07T21:46:50.304109+00:00",
-  "n_src": 900
- },
- "f9056aad8ceb": {
-  "lines": [
-   "일라이릴리의 분기별 투여 목표 15개 파이프라인 계획 발표"
-  ],
-  "tags": [
-   {
-    "scope": "stock",
-    "tickers": [
-     "LLY"
-    ],
-    "sector": "XLV",
-    "issue": "EARNINGS",
-    "dir": "positive",
-    "stage": "done"
-   }
-  ],
-  "model": "gemini-3.5-flash-lite",
-  "at": "2026-12-07T21:46:50.304109+00:00",
-  "n_src": 900
- },
- "d377a5093af9": {
-  "lines": [
-   "미 연방 검찰의 언클 니어스트 공동 창업자 2억 5000만 달러 이상 사기 혐의 기소",
-   "언클 니어스트 전 최고재무책임자 마이클 센작의 사기 공모 유죄 인정"
-  ],
-  "tags": [
-   {
-    "scope": "sector",
-    "tickers": [],
-    "sector": "XLP",
-    "issue": "REGULATION",
-    "dir": "negative",
-    "stage": "done"
-   },
-   {
-    "scope": "sector",
-    "tickers": [],
-    "sector": "XLP",
-    "issue": "REGULATION",
-    "dir": "negative",
-    "stage": "done"
-   }
-  ],
-  "model": "gemini-3.5-flash-lite",
-  "at": "2026-12-07T21:46:50.304109+00:00",
-  "n_src": 900
- },
- "280c6fb59196": {
-  "lines": [
-   "인플레이션 2% 목표 상회로 추가 인상 기대",
-   "노동시장 약화 신호로 금리 인상 속도 신중론"
-  ],
-  "tags": [
-   {
-    "scope": "market",
-    "tickers": [],
-    "sector": null,
-    "issue": "INFLATION",
-    "dir": "negative",
-    "stage": "talk"
-   },
-   {
-    "scope": "market",
-    "tickers": [],
-    "sector": null,
-    "issue": "GROWTH_JOBS",
-    "dir": "positive",
-    "stage": "talk"
-   }
-  ],
-  "model": "groq:qwen/qwen3.8-27b",
-  "at": "2026-12-07T21:47:03.180616+00:00",
-  "n_src": 900
- },
- "632f33139c22": {
-  "lines": [
-   "칼시, 스포츠 예측시장 규제권 소송 심리 보류 요청",
-   "CFTC 신규 규칙 반영 전 하급심 재심 필요 주장"
-  ],
-  "tags": [
-   {
-    "scope": "sector",
-    "tickers": [],
-    "sector": "XLC",
-    "issue": "REGULATION",
-    "dir": "neutral",
-    "stage": "done"
-   },
-   {
-    "scope": "sector",
-    "tickers": [],
-    "sector": "XLC",
-    "issue": "REGULATION",
-    "dir": "neutral",
-    "stage": "done"
-   }
-  ],
-  "model": "groq:qwen/qwen3.8-27b",
-  "at": "2026-12-07T21:47:03.180616+00:00",
-  "n_src": 900
- },
- "8597de5a337a": {
-  "lines": [
-   "비트코인 변동성 FTX 붕괴 당시 수준 상회"
-  ],
-  "tags": [
-   null
-  ],
-  "model": "groq:qwen/qwen3.8-27b",
-  "at": "2026-12-07T21:47:03.180616+00:00",
-  "n_src": 321
- },
- "7f8c41d61cbf": {
-  "lines": [
-   "일일 증시 마감 전 뉴스레터 홈스트레치 발행"
-  ],
-  "tags": [
-   {
-    "scope": "market",
-    "tickers": [],
-    "sector": null,
-    "issue": "MARKET_STRUCTURE",
-    "dir": "neutral",
-    "stage": "done"
-   }
-  ],
-  "model": "gemini-3.5-flash-lite",
-  "at": "2026-12-07T21:47:04.501348+00:00",
-  "n_src": 361
- },
- "06d370c56ad4": {
-  "lines": [
-   "비트코인 2011년부터 약 80% 하락 주기 기록"
-  ],
-  "tags": [
-   null
-  ],
-  "model": "gemini-3.5-flash-lite",
-  "at": "2026-12-07T21:47:04.501348+00:00",
-  "n_src": 900
- },
- "0cdabb83f2b0": {
-  "lines": [
-   "의회의 엔비디아 및 젠슨 황 조사 확대",
-   "젠슨 황 지난 화요일 의회 증언 진행",
-   "JD 밴스 부통령 수출 통제 강화 필요성 언급"
-  ],
-  "tags": [
-   {
-    "scope": "stock",
-    "tickers": [
-     "NVDA"
-    ],
-    "sector": "SMH",
-    "issue": "REGULATION",
-    "dir": "negative",
-    "stage": "done"
-   },
-   {
-    "scope": "stock",
-    "tickers": [
-     "NVDA"
-    ],
-    "sector": "SMH",
-    "issue": "REGULATION",
-    "dir": "neutral",
-    "stage": "done"
-   },
-   {
-    "scope": "market",
-    "tickers": [],
-    "sector": null,
-    "issue": "TARIFF_TRADE",
-    "dir": "negative",
-    "stage": "done"
-   }
-  ],
-  "model": "gemini-3.5-flash-lite",
-  "at": "2026-12-07T21:47:04.501348+00:00",
-  "n_src": 900
- },
  "87db738e7868": {
   "lines": [
    "테슬라와 스페이스엑스의 합병 협상 종료",
@@ -4096,6 +3628,236 @@
   ],
   "model": "groq:qwen/qwen3.8-27b",
   "at": "2026-12-14T12:46:40.234710+00:00",
+  "n_src": 900
+ },
+ "eb4f53bb0bbb": {
+  "lines": [
+   "법원의 제임스 코미 전 FBI 국장 관련 기소 기각"
+  ],
+  "tags": [
+   {
+    "scope": "market",
+    "tickers": [],
+    "sector": null,
+    "issue": "REGULATION",
+    "dir": "positive",
+    "stage": "done"
+   }
+  ],
+  "model": "gemini-3.5-flash-lite",
+  "at": "2026-12-14T21:46:46.194946+00:00",
+  "n_src": 900
+ },
+ "e8af214b6519": {
+  "lines": [
+   "오라클의 2분기 매출 38% 증가",
+   "오라클의 순이익 49억 6000만 달러로 감소",
+   "오라클 시간외 거래 주가 약 6% 상승"
+  ],
+  "tags": [
+   {
+    "scope": "stock",
+    "tickers": [
+     "ORCL"
+    ],
+    "sector": "XLK",
+    "issue": "EARNINGS",
+    "dir": "positive",
+    "stage": "done"
+   },
+   {
+    "scope": "stock",
+    "tickers": [
+     "ORCL"
+    ],
+    "sector": "XLK",
+    "issue": "EARNINGS",
+    "dir": "negative",
+    "stage": "done"
+   },
+   {
+    "scope": "stock",
+    "tickers": [
+     "ORCL"
+    ],
+    "sector": "XLK",
+    "issue": "MARKET_STRUCTURE",
+    "dir": "neutral",
+    "stage": "done",
+    "price": true
+   }
+  ],
+  "model": "gemini-3.5-flash-lite",
+  "at": "2026-12-14T21:46:46.194946+00:00",
+  "n_src": 900
+ },
+ "7517b3bffb7f": {
+  "lines": [
+   "텍사스 전력망 최고 수요 지난해 91기가와트 기록"
+  ],
+  "tags": [
+   {
+    "scope": "sector",
+    "tickers": [],
+    "sector": "XLU",
+    "issue": "OIL_ENERGY",
+    "dir": "neutral",
+    "stage": "done"
+   }
+  ],
+  "model": "gemini-3.5-flash-lite",
+  "at": "2026-12-14T21:46:46.194946+00:00",
+  "n_src": 900
+ },
+ "82a6cea3bf2c": {
+  "lines": [
+   "스텔란티스, 북미 조립 공장 가동 중단 계획 발표",
+   "재고 감축 및 비용 절감 목적의 9개 사업장 대상 조치"
+  ],
+  "tags": [
+   null,
+   null
+  ],
+  "model": "gemini-3.5-flash-lite",
+  "at": "2026-12-14T21:46:51.900281+00:00",
+  "n_src": 900
+ },
+ "881ed02b9f6f": {
+  "lines": [
+   "프린시펄 파이낸셜 그룹, 시스템 장애 이후 계좌 조회 재개 발표",
+   "12일간 이어진 전산 중단 사태 발생"
+  ],
+  "tags": [
+   null,
+   null
+  ],
+  "model": "gemini-3.5-flash-lite",
+  "at": "2026-12-14T21:46:51.900281+00:00",
+  "n_src": 900
+ },
+ "4337498dfac0": {
+  "lines": [
+   "프린시펄, 12월 2일 사이버 보안 사고로 서비스 중단 시작"
+  ],
+  "tags": [
+   null
+  ],
+  "model": "gemini-3.5-flash-lite",
+  "at": "2026-12-14T21:46:51.900281+00:00",
+  "n_src": 900
+ },
+ "22f9101b54fe": {
+  "lines": [],
+  "tags": [],
+  "model": "gemini-3.5-flash-lite",
+  "at": "2026-12-14T21:47:03.746992+00:00",
+  "n_src": 361
+ },
+ "6de4b230f172": {
+  "lines": [
+   "오픈에이아이의 월요일 스카이파이브 인터페이스 공개",
+   "기존 기능 대비 10배 이상 빠른 속도"
+  ],
+  "tags": [
+   {
+    "scope": "sector",
+    "tickers": [],
+    "sector": "XLK",
+    "issue": "CORP_EVENT",
+    "dir": "positive",
+    "stage": "done"
+   },
+   {
+    "scope": "sector",
+    "tickers": [],
+    "sector": "XLK",
+    "issue": "CORP_EVENT",
+    "dir": "positive",
+    "stage": "done"
+   }
+  ],
+  "model": "gemini-3.5-flash-lite",
+  "at": "2026-12-14T21:47:03.746992+00:00",
+  "n_src": 900
+ },
+ "7f644324ce8f": {
+  "lines": [
+   "잉거솔랜드의 1월 80달러 풋옵션 마감",
+   "금요일 종가 기준 85.06달러 기록"
+  ],
+  "tags": [
+   null,
+   null
+  ],
+  "model": "gemini-3.5-flash-lite",
+  "at": "2026-12-14T21:47:03.746992+00:00",
+  "n_src": 900
+ },
+ "405b08c48f78": {
+  "lines": [
+   "애플워치 인공지능 청취 기능 출시 연기"
+  ],
+  "tags": [
+   {
+    "scope": "stock",
+    "tickers": [
+     "AAPL"
+    ],
+    "sector": "XLK",
+    "issue": "CORP_EVENT",
+    "dir": "negative",
+    "stage": "done"
+   }
+  ],
+  "model": "gemini-3.5-flash-lite",
+  "at": "2026-12-14T21:47:08.617905+00:00",
+  "n_src": 900
+ },
+ "86db380032ed": {
+  "lines": [
+   "달러 강세와 고금리의 금 가격 하락 압박",
+   "금의 4년 만의 첫 연간 하락세 기록 전망"
+  ],
+  "tags": [
+   {
+    "scope": "market",
+    "tickers": [],
+    "sector": null,
+    "issue": "MARKET_STRUCTURE",
+    "dir": "negative",
+    "stage": "done"
+   },
+   {
+    "scope": "market",
+    "tickers": [],
+    "sector": null,
+    "issue": "MARKET_STRUCTURE",
+    "dir": "negative",
+    "stage": "talk"
+   }
+  ],
+  "model": "gemini-3.5-flash-lite",
+  "at": "2026-12-14T21:47:08.617905+00:00",
+  "n_src": 900
+ },
+ "46f3f0678135": {
+  "lines": [
+   "구글의 제미나이 인공지능 에이전트 개편"
+  ],
+  "tags": [
+   {
+    "scope": "stock",
+    "tickers": [
+     "GOOGL"
+    ],
+    "sector": "XLC",
+    "issue": "CORP_EVENT",
+    "dir": "positive",
+    "stage": "done"
+   }
+  ],
+  "model": "gemini-3.5-flash-lite",
+  "at": "2026-12-14T21:47:08.617905+00:00",
   "n_src": 900
  }
 }
