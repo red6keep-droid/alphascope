@@ -5,7 +5,7 @@
 화면 (비공개 기획 `doc/기획/MY-페이지-기획.md` 3절):
   제목 줄  = 뒤로 가기 · `MY` 글자 대신 내 캐릭터 그림 + 별명(로그인 안 함 = 사람 그림 + `로그인`) · 오른쪽 톱니바퀴(설정) · 전체 메뉴
   탭 넷    = 보유 종목 · 관심 종목 · 내가 쓴 글 · 내 전망
-    보유 종목   = 하루 변동 카드 + 종목 줄(하루 등락 | 수익률 · 수익금) + 소식 + `종목 추가 · 고치기` / 비었으면 빈 화면 안내 + `보유 종목 적기`
+    보유 종목   = 보유 종목 페이지와 같은 총액 카드 · 종목 줄 · 소식 + `종목 추가 · 고치기` / 비었으면 빈 화면 안내 + `보유 종목 적기`
     관심 종목   = 그룹 하위 탭(전체 · 그룹들 — 종목 탭 관심과 같은 알약 줄) + 종목 줄 / 비었으면 종목 탭의 빈 화면 문구
     내가 쓴 글  = 댓글 프로필 화면의 `내가 쓴 글 | 댓글` 그대로(comments/mock_comments.profile_page) / 로그인 안 함 = 로그인 안내
     내 전망     = 전망 시나리오 `내 기록` 화면 본문 그대로(my-forecast/output/mock_myfc_mine.html) / 로그인 안 함 = 하락이 권유 말풍선
@@ -75,31 +75,13 @@ def krw(s, v):
 
 
 # ─────────────── 보유 종목 탭 ───────────────
-def day_card(held):
-    """하루 변동 = 전날 종가 대비 원 · % 크게, 아래 작게 평가 금액 · 총 수익률. 카드 색 = 하루 방향."""
-    val = sum(krw(s, q * s["p"]["c"]) for s, q, a in held)
-    prev = sum(krw(s, q * s["p"]["c"] / (1 + (s["p"]["chg"] or 0) / 100)) for s, q, a in held)
-    cost = sum(krw(s, q * a) for s, q, a in held)
-    day, gain = val - prev, val - cost
-    d = max(s["p"]["d"] for s, _, _ in held)
-    kind = "positive" if day > 0 else "negative" if day < 0 else "neutral"
-    body = (f'<div style="display:flex;justify-content:space-between;align-items:baseline;gap:12px;">'
-            f'<span style="font-size:16px;line-height:24px;color:#333;">전날보다</span>'
-            f'<span style="font-size:{dk.TINY};color:{GRAY};">{d[5:7].lstrip("0")}월 {d[8:].lstrip("0")}일 종가</span></div>'
-            f'<div style="margin:2px 0 0;font-size:26px;line-height:34px;font-weight:800;">{MS.updown(day, MS.won_html(day, 26), 26, tri=False)}'
-            f'<span style="margin-left:10px;font-size:20px;">{MS.updown(day, f"{abs(day / prev * 100):.1f}%", 20)}</span></div>'
-            f'<div style="margin:8px 0 0;font-size:15px;line-height:22px;color:#333;">평가 금액 {MS.won_html(val, 15)}'
-            f'<span style="color:#CBD5E1;margin:0 6px;">|</span>총 수익률 {MS.updown(gain, f"{abs(gain / cost * 100):.1f}%", 15)}</div>')
-    return dk.dcard(body, kind)
-
-
 def hold_tab(held):
     if not held:
         return (MS.empty_card("아직 적어 둔 보유 종목이 없습니다", "종목 · 수량 · 평균 매수가를 적으면 전날보다 얼마나 상승 · 하락했는지 매일 종가로 보여 드립니다")
                 + f'<a href="{HOLD_EMPTY}" style="{MS.WHITE_BTN}width:100%;margin:8px 0 0;border-color:#111;">보유 종목 적기</a>')
     us = [h for h in held if h[0]["m"] == "us"]
     kr = [h for h in held if h[0]["m"] == "kr"]
-    return (dk.cards(day_card(held) + MS.stock_rows(us, "us") + MS.stock_rows(kr, "kr"))
+    return (dk.cards(MS.grand_card(held) + MS.stock_rows(us, "us") + MS.stock_rows(kr, "kr"))   # 맨 위 = 보유 종목 페이지에서 정한 총액 카드 그대로
             + MS.basis_note()
             + re.sub(r' data-tab="[^"]*"', '', MS.news_block(held))   # 보유 종목 페이지에선 탭 셋(추세 · 일정 · 뉴스) — MY 에선 이 탭 안에 제목 셋으로 이어 붙임
             + f'<a href="{HOLD_PAGE}" style="{MS.WHITE_BTN}width:100%;margin:16px 0 0;">종목 추가 · 고치기</a>')
