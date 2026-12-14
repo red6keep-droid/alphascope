@@ -311,6 +311,38 @@ def kr_doc_dir(title, text):
     return base[0], base[1], facts
 
 
+def earnings_dir(day, beat, title="", within=5, prelim_day=None):
+    """실적 공시(날) → 예상 대비 방향(지도 8절 A1-1). beat = 상세 캐시 `beat`({dates: [{day, est, act}]} — 야후 실적 이력, 서울 날짜).
+    prelim_day = 같은 분기에 앞서 낸 잠정실적 공시 날(공시 기록에서 — 있으면 분기 · 반기 · 사업보고서는 새 재료 아님).
+    공시 날부터 within 일 안의 첫 발표일과 잇는다. 실제 > 예상 = ▲ · 실제 < 예상 = ▼ · 같음 = 방향 없음. 문턱 없음(헌법 제3조)."""
+    import datetime as _dt
+    try:
+        d0 = _dt.date.fromisoformat(str(day)[:10])
+    except ValueError:
+        return None, "예상 대비:날짜 없음", {}
+    dates = sorted((beat or {}).get("dates") or [], key=lambda x: x.get("day") or "")
+    t = str(title or "")
+    if prelim_day and re.search(r"분기보고서|반기보고서|사업보고서", t):   # 같은 분기에 잠정실적을 먼저 냄 — 야후는 보고서 날을 발표일로 적는 종목이 많다
+        return None, f"새 재료 아님:앞 잠정실적({prelim_day})의 보고서", {"prelim_day": prelim_day}
+    earlier = [r for r in dates if r.get("day") and 0 < (d0 - _dt.date.fromisoformat(r["day"])).days <= 45]
+    if earlier and (re.search(r"분기보고서|반기보고서|사업보고서", t) or ("정정" in t[:12] and "잠정" in t)):
+        return None, f"새 재료 아님:앞 발표({earlier[-1]['day']})의 보고서 · 정정", {"beat_day": earlier[-1]["day"]}
+    if dates and (d0 - _dt.date.fromisoformat(dates[-1]["day"])).days > 120:
+        return None, "예상 대비:야후 실적 이력이 멈춤", {"beat_last": dates[-1]["day"]}
+    for r in dates:
+        try:
+            d = _dt.date.fromisoformat(r["day"])
+        except (KeyError, ValueError):
+            continue
+        if 0 <= (d - d0).days <= within or 0 <= (d0 - d).days <= 1:
+            est, act = r.get("est"), r.get("act")
+            facts = {"beat_day": r["day"], "eps_est": est, "eps_act": act}
+            if est is None or act is None:
+                return None, "예상 대비:예상 · 실제 값 없음", facts
+            return (UP if act > est else DOWN if act < est else None), "예상 대비", facts
+    return None, "예상 대비:이을 발표일 없음", {}
+
+
 def kr_title_dir(title):
     """한국 공시 이름 → (방향, 어떻게). 줄을 못 정한 이름은 원문 · 재료 아님은 재료 아님."""
     lines = kr_title_lines(title)
