@@ -98,7 +98,8 @@ KR_RULES = [
     (("회사합병", "증권신고서(합병)", "합병등종료", "주식교환ㆍ이전"), ("A8-1", "A8-2")),
     (("공개매수",), ("A10",)),
     (("영업정지",), ("A8-3 사업 철수",)),
-    (("유형자산양도", "영업양도", "타법인주식및출자증권처분", "자산양도"), ("A8-3 자산 매각",)),
+    (("유형자산양도", "영업양도", "타법인주식및출자증권처분", "자산양도", "특수관계인에대한주식의처분"), ("A8-3 자산 매각",)),
+    (("벌금등의부과",), ("A15-3",)),
     (("영업양수", "유형자산양수", "자산양수"), ("A8-2",)),
     (("타법인주식및출자증권취득", "특수관계인에대한출자", "특수관계인으로부터주식의취득"), ("A20",)),
     (("유상증자", "전환사채권발행", "신주인수권부사채권발행", "증권발행결과"), ("A9-1",)),
@@ -176,25 +177,272 @@ def disclosure_lines(row):
     return us_filing_lines(row.get("form"), row.get("title"))
 
 
+# ---------------------------------------------------------------- 방향 (지도 8절 — 상식으로 붙인 라벨, 가격으로 검증한 값 아님)
+# 돌려주는 값 = (방향, 어떻게). 방향 = "▲" · "▼" · None.
+#   어떻게 = "이름"(종류 이름만으로) · "본값"(상식으로 둔 출발점 — 기사 · 방송에 반대 견해가 있으면 그 사건만 뒤집음)
+#          · "원문:무엇"(원문의 그 내용을 읽어야 정함) · "견해"(언론 · 투자회사 평가로 정함) · "방향 모름:까닭"
+#          · "판정"(종목 카드 판정 방향 — 관행 해석) · "값 변화"(시장 기록 값의 오름 · 내림 — 대상마다 반대인 줄은 대상이 정해져야 ▲ · ▼)
+#          · "라벨 없음"(가격 그 자체) · "재료에서 뺌" · "재료 아님"
+UP, DOWN = "▲", "▼"
+
+# 한국 공시 이름 → 방향. 앞 규칙이 먼저. 이름이 방향을 말하지 않는 줄은 원문.
+KR_DIR_RULES = [
+    (("관리종목지정해제", "상장적격성실질심사사유해소"), (UP, "이름")),
+    (("단일판매ㆍ공급계약해지",), (DOWN, "이름")),
+    (("단일판매ㆍ공급계약체결",), (UP, "이름")),
+    (("자기주식처분", "자기주식교환"), (DOWN, "이름")),
+    (("자기주식취득신탁계약해지",), (DOWN, "이름")),
+    (("자기주식취득", "주식소각", "무상증자"), (UP, "이름")),
+    (("감자결정",), (DOWN, "이름")),
+    (("주식분할결정", "주식병합결정"), (None, "방향 모름:주식 분할 · 병합")),
+    (("현금ㆍ현물배당결정",), (None, "원문:배당 늘림 · 줄임(앞 해 대비)")),
+    (("기업가치제고계획",), (None, "원문:주주환원 내용")),
+    (("생산재개",), (UP, "이름")),
+    (("생산중단",), (DOWN, "이름")),
+    (("관리종목", "상장폐지", "회생절차", "파산", "부도발생", "해산사유", "상장적격성"), (DOWN, "이름")),
+    (("회계처리기준위반", "감사의견", "외부감사인", "감사인지정"), (DOWN, "이름")),
+    (("자본잠식",), (DOWN, "이름")),
+    (("채무보증", "금전대여", "자금대여", "채무인수"), (None, "원문:재무가 나빠지는 일인가(지도 8절 A21 — 이름 규칙 없음)")),
+    (("공개매수",), (UP, "이름")),
+    (("최대주주변경", "주식등의대량보유", "특정증권등소유상황", "최대주주등소유주식"), (None, "원문:사고팔기 · 경영권 분쟁")),
+    (("유상증자",), (None, "원문:배정 방식(주주배정 · 일반공모 = ▼ · 제3자배정 = 방향 모름)")),
+    (("전환사채권발행", "신주인수권부사채권발행", "증권발행결과"), (None, "원문:배정 방식")),
+    (("교환사채권발행", "조건부자본증권발행", "채무증권발행", "증권신고서(채무증권)", "단기차입금증가", "사채권발행"), (DOWN, "본값")),
+    (("회사분할합병", "회사분할결정"), (None, "원문:물적분할(▼) · 인적분할(견해)")),
+    (("회사합병", "증권신고서(합병)", "합병등종료", "주식교환ㆍ이전"), (None, "원문:하는 쪽 · 당하는 쪽")),
+    (("영업정지",), (DOWN, "본값")),
+    (("유형자산양도", "영업양도", "타법인주식및출자증권처분", "자산양도", "특수관계인에대한주식의처분"), (DOWN, "본값")),
+    (("벌금등의부과",), (DOWN, "이름")),
+    (("영업양수", "유형자산양수", "자산양수"), (UP, "본값")),
+    (("타법인주식및출자증권취득", "특수관계인에대한출자", "특수관계인으로부터주식의취득"), (None, "방향 모름:투자 · 출자 자체")),
+    (("대표이사변경",), (None, "견해")),
+    (("독립이사", "주식매수선택권", "임원의변동"), (None, "재료에서 뺌")),
+    (("소송등의판결",), (None, "원문:이겼나 졌나")),
+    (("소송등의제기",), (None, "원문:거는 쪽 · 당하는 쪽(당하는 쪽 = ▼)")),
+    (("풍문또는보도", "조회공시요구"), (None, "원문:무슨 풍문 · 맞다 아니다")),
+    (("신규시설투자",), (None, "견해")),
+    (("투자판단관련주요경영사항",), (None, "원문:임상 · 허가 결과")),
+    (("장래사업ㆍ경영계획",), (None, "원문:앞 목표 대비")),
+    (("영업(잠정)실적", "매출액또는손익구조", "결산실적공시예고", "분기보고서", "반기보고서", "사업보고서"), (None, "원문:예상 · 앞 해 대비")),
+    (("특허권취득",), (None, "원문:지도 8절 A6 에 특허 규칙 없음")),
+]
+
+
+def _clean(text):
+    """DART document.xml 텍스트 → 서식 앞 스타일을 벗긴 한 줄."""
+    t = re.sub(r"\s+", " ", str(text or ""))
+    return t.split("text-align:left; } ", 1)[-1].strip()
+
+
+def _num(s):
+    try:
+        return float(str(s).replace(",", ""))
+    except (TypeError, ValueError):
+        return None
+
+
+def kr_doc_dir(title, text):
+    """원문이 필요한 한국 공시 → (방향, 어떻게, 사실 칸). 서식 칸만 규칙으로 읽는다(AI 0). 못 읽으면 원문 표시를 그대로.
+    읽는 것: 증자 방식 · 공급계약 정정 금액 · 합병 존속 · 소멸 · 분할 방법 · 소송 원고 · 피고 · 잠정실적 전년 대비(사실만)."""
+    t = _clean(text)
+    name = t.split("/", 1)[0].strip() if "/" in t[:80] else ""
+    if not name:   # 정정 신고 서식 — `주요사항보고서(…) 6.2 (주)회사 정 정 신 고`
+        m = re.match(r"\S+\([^)]*\) [\d.]+ (.+?) 정 ?정 ?신 ?고", t)
+        name = m.group(1).strip() if m else ""
+    base = kr_title_dir(title)
+    tt = str(title or "").replace(" ", "")
+    facts = {}
+    if "유상증자" in tt or "사채권발행" in tt or "청약결과" in tt:
+        m = re.search(r"(?:증자방식|발행방법|배정방법|사채발행방법|모집방법)\s*:?\s*(\S+)", t)
+        if m:
+            facts["way"] = m.group(1)
+            if "제3자" in m.group(1) or "사모" in m.group(1):
+                return None, "방향 모름:제3자배정 · 사모", facts
+            if "주주배정" in m.group(1) or "일반공모" in m.group(1) or "공모" in m.group(1):
+                return DOWN, "원문", facts
+    if "정정" in tt and "단일판매" in tt:
+        m = re.search(r"정정사항 정정항목 정정전 정정후 (.*?)(?: 9\. 기타| 계약 내용 변경| ?단일판매ㆍ공급계약 체결|$)", t)
+        body = m.group(1) if m else ""
+        a = re.search(r"계약금액(?:\(원\))?\s*([\d,]+)\s+([\d,]+)", body)
+        if a:
+            p, c = _num(a.group(1)), _num(a.group(2))
+            facts.update(amount_before=p, amount_after=c)
+            if p and c and c != p:
+                return (UP if c > p else DOWN), "원문", facts
+        if m and "계약금액" not in body:
+            return None, "정정:금액 그대로(새 재료 아님)", facts
+    if "합병" in tt and "분할" not in tt:
+        s = re.search(r"존속회사\s*:?\s*([^-\s]+)", t)
+        d = re.search(r"소멸회사\s*:?\s*([^-\s]+)", t)
+        if s and d and name:
+            facts.update(survivor=s.group(1), merged=d.group(1))
+            key = re.sub(r"\(주\)|㈜|주식회사|\s", "", name)
+            if key and key in re.sub(r"\(주\)|㈜|주식회사", "", s.group(1)):
+                return UP, "본값:하는 쪽(A8-2)", facts
+            if key and key in re.sub(r"\(주\)|㈜|주식회사", "", d.group(1)):
+                return UP, "원문:당하는 쪽 합의(A8-1)", facts
+    if "분할" in tt:
+        m = re.search(r"분할방법\s*:?\s*(.{0,120})", t)
+        if m:
+            facts["split"] = m.group(1)[:80]
+            if "물적분할" in m.group(1):
+                return DOWN, "원문:물적분할", facts
+            if "인적분할" in m.group(1):
+                return None, "견해:인적분할", facts
+    if "소송등의제기" in tt:
+        if "정정" in tt and re.search(r"정정사유 [^.]{0,20}사건번호", t):
+            return None, "정정:사건 번호만(새 재료 아님)", facts
+        m = re.search(r"피고(?:ㆍ피신청인)?\s*:?\s*(.{0,80})", t)
+        if m and name:
+            facts["defendant"] = m.group(1)[:60]
+            key = re.sub(r"\(주\)|㈜|주식회사|\s", "", name)
+            if key and key in re.sub(r"\(주\)|㈜|주식회사|\s", "", m.group(1)):
+                return DOWN, "원문:당하는 쪽", facts
+            return None, "방향 모름:거는 쪽", facts
+    if "결산실적공시예고" in tt:
+        return None, "일정 안내:실적 발표 예고(재료는 발표 때)", facts
+    if re.search(r"분기보고서|반기보고서|사업보고서", tt):
+        return None, "예상 대비:우리 실적 추정 기록(C④)과 견줌 — 잠정실적을 먼저 낸 회사는 그 공시가 재료", facts
+    if "잠정" in tt and "실적" in tt:
+        m = re.search(r"영업이익 당해실적 ([-\d,.]+) ([-\d,.]+) ([-\d.]+|-) (\S+) ([-\d,.]+) ([-\d.]+|-) (\S+)", t)
+        if m:
+            facts.update(op=_num(m.group(1)), op_yoy_pct=_num(m.group(6)), op_turn=m.group(7) if m.group(7) != "-" else None)
+        return None, "예상 대비:우리 실적 추정 기록(C④)과 견줌", facts
+    return base[0], base[1], facts
+
+
+def kr_title_dir(title):
+    """한국 공시 이름 → (방향, 어떻게). 줄을 못 정한 이름은 원문 · 재료 아님은 재료 아님."""
+    lines = kr_title_lines(title)
+    if lines == NOT_MATERIAL:
+        return None, "재료 아님"
+    t = re.sub(r"^(\[[^\]]*\])+", "", str(title or "")).replace(" ", "")
+    if "정정" in str(title or "")[:12] and "단일판매" in t:
+        return None, "원문:정정 금액이 늘었나 줄었나"
+    for words, got in KR_DIR_RULES:
+        if any(w in t for w in words):
+            return got
+    return None, "원문:이름으로 줄을 못 정함" if not lines else "원문:이름 규칙 없음"
+
+
+# 미국 8-K 항목 → (방향, 어떻게). 한 공시에 항목이 여럿이면 항목마다.
+US_8K_DIR = {
+    "1.01": (None, "원문:무슨 계약(수주 · 인수 · 차입 · 출자)"), "1.02": (DOWN, "이름"), "1.03": (DOWN, "이름"), "1.05": (DOWN, "이름"),
+    "2.01": (None, "원문:하는 쪽 · 당하는 쪽 · 매각"), "2.02": (None, "예상 대비:우리 실적 기록(야후 실적 이력)과 견줌"), "2.03": (DOWN, "본값"),
+    "2.04": (DOWN, "이름"), "2.05": (None, "원문:감원(방향 모름) · 사업 철수(본값 ▼)"), "2.06": (DOWN, "이름"),
+    "3.01": (DOWN, "이름"), "3.02": (None, "원문:배정 방식"), "3.03": (None, "원문:주주 권리 무엇이 바뀌나"),
+    "4.01": (DOWN, "이름"), "4.02": (DOWN, "이름"), "5.01": (None, "원문:지배권 변경 내용"),
+    "5.02": (None, "원문:대표 물러남(▼) · 새 대표(견해) · 그 밖 인사(재료에서 뺌)"), "5.03": (None, "재료에서 뺌"),
+    "7.01": (None, "원문:이름으로 줄을 못 정함"), "8.01": (None, "원문:이름으로 줄을 못 정함"),
+}
+FORM4_DIR = {"positive": (UP, "이름"), "negative": (DOWN, "이름"), "neutral": (None, "방향 모름:계획 매도 · 매매 없음")}
+
+
+def us_filing_dirs(form, title, direction=None):
+    """미국 공시 한 줄 → [(항목, 방향, 어떻게)]. Form 4 는 우리가 붙인 방향(매수 ▲ · 계획 아닌 매도 ▼)."""
+    if str(form) == "4":
+        return [("4", *FORM4_DIR.get(direction or "neutral", FORM4_DIR["neutral"]))]
+    out = []
+    for it in re.findall(r"Item (\d\.\d\d)", str(title or "")):
+        if US_8K_ITEM.get(it) == NOT_MATERIAL:
+            continue
+        out.append((it, *US_8K_DIR.get(it, (None, "원문:항목 규칙 없음"))))
+    return out
+
+
+# 판정 기록 · 시장 기록
+VERDICT_DIR = {1: UP, -1: DOWN}   # signal_groups UP · DOWN · FLAT = 1 · -1 · 0
+NO_LABEL = {"B1", "C⑥", "C①", "N7", "보도량"}   # 가격 그 자체 · 가격과 한 몸 — 방향 없음
+
+
+def verdict_dir(row):
+    """판정 기록 한 줄 → (방향, 어떻게). 판정 방향은 관행 해석(지도 8절 다섯째 갈래)."""
+    try:
+        d = int(row.get("direction"))
+    except (TypeError, ValueError):
+        return None, "판정"
+    return VERDICT_DIR.get(d), "판정"
+
+
+def field_dir(lines, prev, cur):
+    """시장 기록 칸 값의 직전 대비 → (방향, 어떻게). 가격 그 자체 줄은 라벨 없음, 그 밖은 값 오름 ▲ · 내림 ▼ 를 `값 변화`로.
+    ▲ · ▼ 는 값의 오름 · 내림이다 — 금리 · 환율 · 원자재처럼 대상마다 반대인 줄은 대상(업종 · 종목)이 정해진 뒤 뒤집어 읽는다."""
+    if lines and all(x in NO_LABEL for x in lines):
+        return None, "라벨 없음"
+    try:
+        p, c = float(prev), float(cur)
+    except (TypeError, ValueError):
+        return None, "값 변화:숫자 아님"
+    return (UP if c > p else DOWN if c < p else None), "값 변화"
+
+
+# ---------------------------------------------------------------- 재료 묶음 (지도 10절 — 먼저 정한 가설, 라벨 × 라벨 표에서 나온 묶음과 견줌)
+GROUPS = {
+    "테마 형성": ("B4", "A6", "C②", "C③", "C⑩-1", "C⑩-2", "C⑧"),
+    "거시": ("B2-1", "B2-2", "B2-3", "B2-4", "조건:시장의 걱정"),
+    "경쟁": ("B5-1", "B5-2", "B5-3"),   # + 한 회사의 일(A 줄) 전부 — 아래 line_groups
+    "수급": ("C⑥", "C⑨", "C⑨-1"),
+    "실적": ("A1-1", "A1-4", "C③", "B3-2b"),
+}
+
+
+def line_groups(lines):
+    """줄 번호들 → 묶음 이름들(겹치면 여럿 — C③ 은 테마 형성 · 실적 둘)."""
+    out = []
+    for ln in lines or ():
+        base = ln.split(" ")[0]
+        for g, members in GROUPS.items():
+            if (ln in members or base in members or (g == "경쟁" and base.startswith("A"))) and g not in out:
+                out.append(g)
+    return tuple(out)
+
+
+def disclosure_label(row):
+    """공시 기록 한 줄 → {lines, dirs, groups}. dirs = [(항목 · 이름, 방향, 어떻게)]."""
+    lines = disclosure_lines(row)
+    if str(row.get("id", "")).startswith("kr/"):
+        dirs = [("이름", *kr_title_dir(row.get("title")))]
+    else:
+        dirs = us_filing_dirs(row.get("form"), row.get("title"), row.get("direction"))
+    return {"lines": lines, "dirs": dirs, "groups": line_groups(() if lines == NOT_MATERIAL else lines)}
+
+
 def main():
-    """공시 기록 파일에 줄을 붙여 갈래별 건수 · 못 정한 이름을 보여 준다(표 점검용)."""
+    """공시 기록 파일(records/disclosures jsonl) 또는 한국 작업 파일(dart_list.json)에 줄 · 방향 · 묶음을 붙여 셈(표 점검용)."""
     import collections
     sys.stdout.reconfigure(encoding="utf-8", errors="replace")
     kinds, lines, unknown = collections.Counter(), collections.Counter(), collections.Counter()
+    how, groups, need = collections.Counter(), collections.Counter(), collections.Counter()
+    rows = []
     for p in sys.argv[1:]:
         with open(p, encoding="utf-8") as f:
-            for raw in f:
-                r = json.loads(raw)
-                got = disclosure_lines(r)
-                k = "재료 아님" if got == NOT_MATERIAL else "원문" if not got else "한 줄" if len(got) == 1 else "후보 여럿"
-                kinds[k] += 1
-                if got and got != NOT_MATERIAL:
-                    lines[" · ".join(got)] += 1
-                if not got:
-                    unknown[re.sub(r"^\[[^\]]*\]", "", str(r.get("title")))[:60]] += 1
-    print("갈래", dict(kinds))
+            if p.endswith(".json"):   # dart_list.json {days: {YYYYMMDD: [{c, t, no}]}}
+                rows += [{"id": f"kr/{r.get('no')}", "title": r.get("t")} for v in (json.load(f).get("days") or {}).values() for r in v or []]
+            else:
+                rows += [json.loads(x) for x in f if x.strip()]
+    for r in rows:
+        got = disclosure_lines(r)
+        k = "재료 아님" if got == NOT_MATERIAL else "원문" if not got else "한 줄" if len(got) == 1 else "후보 여럿"
+        kinds[k] += 1
+        if got and got != NOT_MATERIAL:
+            lines[" · ".join(got)] += 1
+        if not got:
+            unknown[re.sub(r"^\[[^\]]*\]", "", str(r.get("title")))[:60]] += 1
+        if got == NOT_MATERIAL:
+            continue
+        lab = disclosure_label(r)
+        for _, d, h in lab["dirs"]:
+            how[(d or "") + " " + h.split(":")[0]] += 1
+            if h.startswith("원문"):
+                need[h] += 1
+        for g in lab["groups"] or ("(묶음 없음)",):
+            groups[g] += 1
+    print("줄 갈래", dict(kinds))
     print("줄", lines.most_common())
-    print("원문(못 정함)", unknown.most_common(20))
+    print("줄 못 정함(원문)", unknown.most_common(20))
+    print("방향", how.most_common())
+    print("원문이 정할 것", need.most_common())
+    print("묶음", groups.most_common())
 
 
 if __name__ == "__main__":
