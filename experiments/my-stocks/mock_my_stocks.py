@@ -149,7 +149,7 @@ def stock_rows(rows, m, trend=False):
     - 이름 = 한글만(티커 · 종목 코드 삭제). 보조 줄은 로고 뒤 이름 글자 왼쪽 선에 맞춤
     - 오늘 등락 = 보조 줄에서 빼서 오른쪽 수익률 앞에, 사이 세로 구분선
     - 숫자는 모두 보통 굵기(이름만 굵게). 수익률 ▲▼ + 증감 색, 수익금(원화)은 색만
-    - trend=True (MY): 윗줄 끝에 추세 라벨(200일 평균선 위 = 상승 · 아래 = 하락, 소식의 `추세는?` 과 같은 채운 상자)"""
+    - trend=True (MY): 윗줄 끝에 구분선 + `상승추세` · `하락추세` 글자(200일 평균선 위 · 아래)"""
     out = []
     LOGO = 22
     for i, (s, q, a) in enumerate(rows):
@@ -171,12 +171,12 @@ def stock_rows(rows, m, trend=False):
 
 
 def trend_box(s):
-    """200일 평균선 위 = 상승 · 아래 = 하락 채운 상자 — 없으면 빈칸."""
+    """200일 평균선 위 = `상승추세` · 아래 = `하락추세` — 상자 없이 글자(증감 색), 앞에 `오늘 | 수익률` 과 같은 세로 구분선. 없으면 빈칸."""
     last = next((x for x in ((s.get("t") or {}).get("ma") or []) if x[0] == 200), None)
     if not last:
         return ""
-    lab = TS.box("up", "상승", esc) if last[2] else TS.box("down", "하락", esc)
-    return f'<span style="flex:none;margin:0 0 0 8px;display:inline-flex;">{lab}</span>'
+    rule = '<span aria-hidden="true" style="flex:none;width:1px;height:10px;margin:0 8px;background:#CBD5E1;"></span>'
+    return rule + updown(1 if last[2] else -1, "상승추세" if last[2] else "하락추세", 15, tri=False)
 
 
 def news_block(held):
