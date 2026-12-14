@@ -177,6 +177,9 @@ def _tl_text(row, corp):
             r = rights(corp, row["d"][:4]).get(row["no"])
             if r and r.get("money"):
                 return f"{won(r['money'])} {r['way']} 유상증자 결정".replace("  ", " ")
+        got = _tl_doc_text(row)
+        if got:
+            return got
     except Exception:   # noqa: BLE001 — 원문을 못 받으면 보고서 이름으로
         pass
     t = re.sub(r"^\[[^\]]*\]", "", row["t"])
@@ -190,6 +193,50 @@ def _tl_text(row, corp):
     t = re.sub(r"영업\(잠정\)실적", "잠정 실적", t)
     t = re.sub(r"(?<=[가-힣])(결과|결정|체결|취득|처분|변경|발행)", r" \1", t).replace("ㆍ", " · ")
     return f"{t} 공시" + (f" ({more})" if more else "")
+
+
+def _units(v, unit):
+    """대 · 주 같은 개수 → `33만 1,494대`."""
+    v = int(round(v))
+    man, rest = divmod(v, 10 ** 4)
+    return (f"{man:,}만 {rest:,}{unit}" if rest else f"{man:,}만 {unit}") if man else f"{rest:,}{unit}"
+
+
+def _tl_doc_text(row):
+    """보고서 이름이 내용을 가리는 공시 → 원문 값으로 줄 글. 못 읽으면 None(보고서 이름으로).
+    · 타법인 주식 취득 · 처분 = 상대 회사 · 지분 · 금액 · 자기자본 대비
+    · 영업(잠정)실적 중 월 판매 대수 표(자동차 회사) = 그달 판매 · 지난해 같은 달 대비
+    같은 날 같은 금액의 줄(자회사를 거친 같은 거래)을 한 줄로 묶도록 금액을 _cache 에 둔다."""
+    t, no = row["t"], row["no"]
+    if "타법인주식" in t.replace(" ", ""):
+        x = MM._clean(_doc_text(no))
+        who = re.search(r"발행회사 회사명 (.+?) 국적", x)
+        amt = re.search(r"(?:취득|처분)금액\(원\) ([\d,]+)", x)
+        if not (who and amt):
+            return None
+        _cache[("tlamt", no)] = _num(amt.group(1))
+        if re.search(r"회사와 관계 자회사", x) and "현금출자" in x:
+            _cache[("tlfund", no)] = True   # 자회사에 넣는 돈(다른 거래의 자금) — 같은 날 같은 금액 줄이 있으면 그 줄을 남긴다
+        pct = re.search(r"지분비율\(%\) ([\d.]+)", x)
+        eq = re.search(r"자기자본대비\(%\) ([\d.]+)", x)
+        act = "처분" if "처분" in t else "취득"
+        sub = "자회사를 거쳐 " if "종속회사" in t else ""
+        return (f"{sub}{who.group(1).strip()} {'지분 ' + pct.group(1) + '% ' if pct and act == '취득' else '주식 '}{act} 결정 · "
+                f"{won(_num(amt.group(1)))}" + (f"(자기자본의 {eq.group(1)}%)" if eq else ""))
+    if "종속회사" in t and kind_of(t) == "증자":
+        x = MM._clean(_doc_text(no))
+        amt = re.search(r"타법인 증권 취득자금\(원\) ([\d,]+)", x)
+        if amt:
+            _cache[("tlamt", no)] = _num(amt.group(1))
+        return "자회사 유상증자 결정" + (f" · 다른 회사 지분을 살 자금 {won(_num(amt.group(1)))}" if amt else "")
+    if "잠정" in t and "실적" in t:
+        x = MM._clean(_doc_text(no))
+        m = re.search(r"당기실적 \(\S*?(\d{1,2})월\).*?계 ([\d,]+) [\d,]+ [-+\d.]+ \S+ ([\d,]+) ([-+\d.]+)", x)   # `(2026년11월)` · `('26.11월)`
+        if m and "단위:대" in x.replace(" ", ""):
+            mon, n, y = int(m.group(1)), _num(m.group(2)), _num(m.group(4))
+            tail = "" if y is None else f" · 지난해 {mon}월보다 {abs(y)}% {'적음' if y < 0 else '많음' if y > 0 else '같음'}"
+            return f"{mon}월 판매 {_units(n, '대')}{tail}"
+    return None
 
 
 def _doc_text(no):
@@ -220,6 +267,8 @@ def tl_dir(row, corp):
     """Timeline 줄 방향 — 재료 지도 규칙 그대로. 이름만으로 정해지는 줄(`이름`) · 유상증자 배정 방식(주주 배정 · 일반 공모 = 하락팩트)
     · 제3자 배정은 대상자(tp_dir)만 상승 · 하락. 그 밖(본값 · 원문 · 견해 · 방향 모름 · 원문을 못 받음) = 중립 —
     Timeline 은 일어난 사건을 알리는 자리라 방향이 확실하지 않은 줄도 싣고 `중립`으로 둔다."""
+    if "종속회사" in row["t"]:
+        return "neutral"   # 자회사의 일 — 배정 방식 규칙(주주 배정 = 하락팩트)은 이 회사 주주에게 맞지 않는다
     if kind_of(row["t"]) == "증자":
         try:
             way = (rights(corp, row["d"][:4]).get(row["no"]) or {}).get("way") or ""
@@ -261,12 +310,21 @@ def material(ticker, ev, basis, thread_ev=None):
             out["prev"] = [dict(rr.get(r["no"]) or {}, d=r["d"]) for r in same if r["no"] < hits[0]["no"]]
         break
     tl_from = (datetime.date.fromisoformat(start) - datetime.timedelta(days=TL_BACK)).isoformat()
-    days = {}
-    for r in rows:
+    days, seen = {}, {}
+    for r in sorted(rows, key=lambda r: (r["d"], r["no"])):   # 같은 날은 접수 순 — 회사 공시가 자회사 공시보다 먼저
         if tl_from <= r["d"] <= end and TL_RE.search(r["t"]) and not r["t"].startswith("["):
             txt = _tl_text(r, corp)
+            amt = _cache.get(("tlamt", r["no"]))
+            if amt and (r["d"], amt) in seen:   # 같은 날 같은 금액 = 자회사를 거친 같은 거래(취득 · 그 자금 증자) — 한 줄로
+                i, fund = seen[(r["d"], amt)]
+                if fund and txt and "자회사 유상증자" not in txt:   # 앞 줄이 자회사에 넣는 돈이면 실제 대상 회사 줄로 바꾼다
+                    days[r["d"]][i] = (txt, "공시", tl_dir(r, corp))
+                    seen[(r["d"], amt)] = (i, False)
+                continue
             if txt:
                 days.setdefault(r["d"], []).append((txt, "공시", tl_dir(r, corp)))
+                if amt:
+                    seen[(r["d"], amt)] = (len(days[r["d"]]) - 1, bool(_cache.get(("tlfund", r["no"]))))
     out["timeline"] = [(f"{d[5:7]}.{d[8:10]}", days[d]) for d in sorted(days, reverse=True)]   # 최근 날이 맨 위
     return out
 
