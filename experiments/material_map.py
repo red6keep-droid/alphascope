@@ -412,7 +412,8 @@ def field_dir(lines, prev, cur):
 GROUPS = {
     "테마 형성": ("B4", "A6", "C②", "C③", "C⑩-1", "C⑩-2", "C⑧"),
     "거시": ("B2-1", "B2-2", "B2-3", "B2-4", "조건:시장의 걱정"),
-    "경쟁": ("B5-1", "B5-2", "B5-3"),   # + 한 회사의 일(A 줄) 전부 — 아래 line_groups
+    "경쟁": ("B5-1", "B5-2", "B5-3"),   # 경쟁사 · 거래처의 사건이 이 회사에 미치는 쪽만. 그 회사 자기 일(A 줄)은 넣지 않음 —
+                                        # 회사 X 의 A 줄은 X 의 경쟁사 · 거래처 Y 쪽에서 B5 줄이 될 때 경쟁 묶음(사건 잇기는 ④ 표에서)
     "수급": ("C⑥", "C⑨", "C⑨-1"),
     "실적": ("A1-1", "A1-4", "C③", "B3-2b"),
 }
@@ -424,7 +425,7 @@ def line_groups(lines):
     for ln in lines or ():
         base = ln.split(" ")[0]
         for g, members in GROUPS.items():
-            if (ln in members or base in members or (g == "경쟁" and base.startswith("A"))) and g not in out:
+            if (ln in members or base in members) and g not in out:
                 out.append(g)
     return tuple(out)
 
