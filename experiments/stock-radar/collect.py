@@ -125,10 +125,17 @@ def _earnings(s):
     if ed is None or ed.empty:
         return s, price_source.earnings_dates(s)   # 비면 Finnhub 실적 달력 (2026-11-12)
     out = []
-    for ts in ed.index:
+    def num(v):
+        try:
+            v = float(v)
+        except (TypeError, ValueError):
+            return None
+        return None if v != v else v
+    for ts, r in ed.iterrows():   # 같은 표의 예상 · 실제 1주당 이익도 남김 — 8-K 2.02 실적 예상 대비(재료 지도 A1-1 · material_map.earnings_dir). 호출 더하지 않음
         t = pd.Timestamp(ts)
         t = t.tz_convert(NY) if t.tzinfo else t.tz_localize(NY)
-        out.append({"day": t.strftime("%Y-%m-%d"), "when": "bmo" if t.hour < 12 else "amc"})
+        out.append({"day": t.strftime("%Y-%m-%d"), "when": "bmo" if t.hour < 12 else "amc",
+                    "est": num(r.get("EPS Estimate")), "act": num(r.get("Reported EPS"))})
     # 회사 캘린더(Ticker.calendar) 날짜를 먼저 믿는다 — earnings_dates 의 미래 추정일은 하루씩 어긋난다(엔비디아 11-17 vs 11-18).
     # 엔비디아 리포트 collect_calendar 와 같은 규칙, 모든 종목으로
     try:

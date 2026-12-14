@@ -430,13 +430,20 @@ def line_groups(lines):
     return tuple(out)
 
 
-def disclosure_label(row):
-    """공시 기록 한 줄 → {lines, dirs, groups}. dirs = [(항목 · 이름, 방향, 어떻게)]."""
+def disclosure_label(row, beat=None, prelim_day=None):
+    """공시 기록 한 줄 → {lines, dirs, groups}. dirs = [(항목 · 이름, 방향, 어떻게)].
+    beat = 그 종목 실적 이력 {dates: [{day, est, act}]} — 한국 = 상세 캐시 `beat`, 미국 = 스냅숏 `earnings`[종목](뉴욕 날짜).
+    주면 실적 공시(한국 잠정실적 · 보고서, 미국 8-K 2.02)에 예상 대비 방향을 붙인다."""
     lines = disclosure_lines(row)
     if str(row.get("id", "")).startswith("kr/"):
         dirs = [("이름", *kr_title_dir(row.get("title")))]
+        if beat and str(dirs[0][2]).startswith(("원문:예상", "예상 대비")) and "결산실적공시예고" not in str(row.get("title")):
+            dr, how, _ = earnings_dir(row.get("date"), beat, row.get("title"), prelim_day=prelim_day)
+            dirs = [("이름", dr, how)]
     else:
         dirs = us_filing_dirs(row.get("form"), row.get("title"), row.get("direction"))
+        if beat:
+            dirs = [(it, *earnings_dir(row.get("date"), beat, within=1)[:2]) if it == "2.02" else (it, dr, how) for it, dr, how in dirs]
     return {"lines": lines, "dirs": dirs, "groups": line_groups(() if lines == NOT_MATERIAL else lines)}
 
 
