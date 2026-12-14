@@ -30,6 +30,7 @@ INDEX = os.path.join(HERE, "..", "site-search", "output", "search_index.json")
 KEEP_DAYS, SENT_ON, KEEP_UNTIL = 10, "12월 14일", "12월 24일"   # 옮기기 보관 10일 — 예시: 12-14 보냄 → 12-24 까지
 FX, FX_DAY = 1356.34, "2026-11-06"   # 원 · 달러 환율(daily-report prices.json KRW=X 마지막 값). 실제는 검색 색인에 환율 한 칸을 더해 같이 읽는다
 NAME = "보유 종목"   # 메뉴 · 머리 줄 이름
+WATCH = ["엔비디아", "브로드컴", "TSMC", "애플", "삼성전자", "SK하이닉스", "한화에어로스페이스", "HD현대일렉트릭"]   # 예시 관심 종목 — 옮기기에 함께 실림(MY 페이지와 같은 예시)
 
 # 예시 보유 (수량, 평균 매수가) — 이익 · 손실이 섞이게
 HOLD = {"NVDA": (30, 152.40), "MSFT": (10, 545.00), "TSLA": (12, 260.00),
@@ -358,7 +359,7 @@ def empty_card(title, sub):
 def move_card():
     """`종목 관리` 탭의 `다른 기기로 옮기기` — 버튼 두 칸. 누르면 구글 로그인(댓글과 같은 Firebase) 뒤 보내기 · 받아 오기.
     서버 = Firestore `transfers/{uid}` 사본 1개, 10일 만료 · 받으면 삭제(기획 3-2)."""
-    return (f'<p style="{P}">폰 · PC 를 바꿀 때 씁니다. 이 기기에서 <b style="color:#111;">보내기</b>를 누르고, 다른 기기에서 같은 구글 계정으로 <b style="color:#111;">받아 오기</b>를 누르세요.</p>'
+    return (f'<p style="{P}">폰 · PC 를 바꿀 때 씁니다. 보유 종목 · 관심 종목 · 홈 첫 화면을 함께 옮깁니다. 이 기기에서 <b style="color:#111;">보내기</b>를 누르고, 다른 기기에서 같은 구글 계정으로 <b style="color:#111;">받아 오기</b>를 누르세요.</p>'
             f'<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:0 0 8px;">'
             f'<a data-mock="1" style="{WHITE_BTN}">보내기</a><a data-mock="1" style="{WHITE_BTN}">받아 오기</a></div>'
             f'<p style="{SMALL}">보낸 내용은 {KEEP_DAYS}일 동안만 보관하고, 받으면 바로 지웁니다. 댓글에 쓰는 구글 로그인과 같습니다.</p>')
@@ -455,9 +456,11 @@ def main():
 
     # 보내기를 누른 뒤 (구글 로그인 끝) — 보관 기한 · 받는 법 · 지금 지우기
     names = " · ".join(s["n"] for s, _, _ in held)
-    send = (f'<p data-seo-lead="1" style="{dk.SEO_LEAD}">보유 종목 {len(held)}개를 보냈습니다. 다른 기기에서 받아 오세요.</p>'
+    send = (f'<p data-seo-lead="1" style="{dk.SEO_LEAD}">보유 종목 {len(held)}개 · 관심 종목 {len(WATCH)}개 · 홈 첫 화면을 보냈습니다. 다른 기기에서 받아 오세요.</p>'
             + dk.dcard(f'<div style="font-size:17px;line-height:26px;font-weight:700;color:#111;">{KEEP_UNTIL}까지 보관합니다</div>'
-                       f'<div style="font-size:15px;line-height:24px;color:#333;margin:4px 0 0;">{esc(names)}</div>'
+                       f'<div style="font-size:15px;line-height:24px;color:#333;margin:4px 0 0;">보유 종목 · {esc(names)}</div>'
+                       f'<div style="font-size:15px;line-height:24px;color:#333;">관심 종목 · {esc(" · ".join(WATCH[:5]))} 외 {len(WATCH) - 5}개</div>'
+                       f'<div style="font-size:15px;line-height:24px;color:#333;">홈 첫 화면 · 미국</div>'
                        f'<div style="font-size:15px;line-height:24px;color:#333;margin:8px 0 0;">다른 기기에서 이 페이지를 열고, 같은 구글 계정으로 <b style="color:#111;">받아 오기</b>를 누르세요. 받으면 보관한 내용은 바로 지워집니다.</div>')
             + f'<div style="margin:12px 0 8px;"><a data-mock="1" style="{WHITE_BTN}width:100%;">보낸 내용 지금 지우기</a></div>'
             + f'<p style="{SMALL}">{KEEP_DAYS}일 안에 받지 않으면 자동으로 지워집니다. 이 기기에 적어 둔 내용은 그대로 남습니다.</p>'
@@ -467,11 +470,12 @@ def main():
     # 새 기기에서 받아 오기 (구글 로그인 끝) — 보관된 목록 · 받아 오기 · 지우기
     rows = "".join(f'<span style="display:block;{"" if i == 0 else dk.MULTI_SEP}"><span style="{dk.MULTI_ROW}">{stock_left(s, esc(f"{q:,}주 · 평균 ") + (esc(money(a, s["m"])) if s["m"] == "us" else won_html(a, 14)))}</span></span>'
                    for i, (s, q, a) in enumerate(held))
-    receive = (f'<p data-seo-lead="1" style="{dk.SEO_LEAD}">{SENT_ON}에 보낸 보유 종목 {len(held)}개가 있습니다.</p>'
+    receive = (f'<p data-seo-lead="1" style="{dk.SEO_LEAD}">{SENT_ON}에 보낸 보유 종목 {len(held)}개 · 관심 종목 {len(WATCH)}개 · 홈 첫 화면이 있습니다.</p>'
                + f'<div data-cards="1" style="margin:0 0 8px;"><span data-grid="2" style="{dk.MULTI}">{rows}</span></div>'
+               + f'<p style="{SMALL}margin:8px 0 0;">관심 종목 {len(WATCH)}개 · {esc(" · ".join(WATCH[:5]))} 외 {len(WATCH) - 5}개 · 홈 첫 화면 미국</p>'
                + f'<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:12px 0 8px;">'
                  f'<a data-mock="1" style="{WHITE_BTN}">지우기</a><a data-mock="1" style="{WHITE_BTN}border-color:#111;">받아 오기</a></div>'
-               + f'<p style="{SMALL}">받으면 이 기기에 적어 둔 내용은 받은 내용으로 바뀌고, 보관한 내용은 바로 지워집니다. {KEEP_UNTIL}이 지나면 자동으로 지워집니다.</p>'
+               + f'<p style="{SMALL}">받으면 이 기기의 보유 종목 · 관심 종목 · 홈 첫 화면은 받은 내용으로 바뀌고, 보관한 내용은 바로 지워집니다. {KEEP_UNTIL}이 지나면 자동으로 지워집니다.</p>'
                + f'<p style="{SMALL}">보관된 내용이 없으면 "보관된 내용이 없습니다. {KEEP_DAYS}일이 지났거나 이미 받았습니다."만 보입니다.</p>'
                + fine_print(member=False))
     write(receive, "mock_my-stocks-receive.html", NAME)

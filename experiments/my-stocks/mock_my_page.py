@@ -28,7 +28,7 @@ LABEL = "MY"
 HOLD_PAGE = "mock_my-stocks.html"   # 보유 종목 페이지 (같은 폴더 목업)
 HOLD_EMPTY = "mock_my-stocks-empty.html"
 WATCH_PAGE = "../../stock-lists/output/mock_stock-lists-live-us.html"   # 종목 탭 (관심 탭)
-WATCH = ["엔비디아", "브로드컴", "TSMC", "애플", "삼성전자", "SK하이닉스", "한화에어로스페이스", "HD현대일렉트릭"]   # 예시 관심 종목
+WATCH = MS.WATCH   # 예시 관심 종목 — 보내기 · 받아 오기 화면과 같은 예시
 
 # 하단 메뉴 MY 아이콘 = 사람 모양(모의투자 `내 정보` 목업과 같은 그림)
 ICON_MY = "<circle cx='12' cy='8.5' r='3.5'/><path d='M5 19.5c.9-3.3 3.6-5 7-5s6.1 1.7 7 5'/>"
