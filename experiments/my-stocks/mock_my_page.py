@@ -3,7 +3,7 @@
     python experiments/my-stocks/mock_my_page.py   → output/mock_my-page.html · mock_my-page-empty.html (목업 서버 `my-stocks` 묶음)
 
 화면 (비공개 기획 `doc/기획/MY-페이지-기획.md` 3절):
-  제목 줄  = `MY` 글자 대신 내 캐릭터 그림 + 별명(로그인 안 함 = 사람 그림 + `로그인`) · 오른쪽 톱니바퀴(설정) · 전체 메뉴. 뒤로 가기 없음(하단 메뉴 첫 화면)
+  제목 줄  = 뒤로 가기 · `MY` 글자 대신 내 캐릭터 그림 + 별명(로그인 안 함 = 사람 그림 + `로그인`) · 오른쪽 톱니바퀴(설정) · 전체 메뉴
   탭 넷    = 보유 종목 · 관심 종목 · 내가 쓴 글 · 내 전망
     보유 종목   = 하루 변동 카드 + 종목 줄(하루 등락 | 수익률 · 수익금) + 소식 + `종목 추가 · 고치기` / 비었으면 빈 화면 안내 + `보유 종목 적기`
     관심 종목   = 그룹 하위 탭(전체 · 그룹들 — 종목 탭 관심과 같은 알약 줄) + 종목 줄 / 비었으면 종목 탭의 빈 화면 문구
@@ -200,7 +200,7 @@ def settings_pop(signed):
 
 
 def title_js(signed):
-    """제목 줄: 뒤로 가기 빼고 `MY` 자리에 캐릭터 그림 + 별명 · 오른쪽 톱니바퀴(전체 메뉴 앞). 테마가 제목 줄을 만든 뒤(load) 고친다."""
+    """제목 줄: 뒤로 가기(테마 그대로) 뒤 `MY` 자리에 캐릭터 그림 + 별명 · 오른쪽 톱니바퀴(전체 메뉴 앞). 테마가 제목 줄을 만든 뒤(load) 고친다."""
     who = (f'<img src="{CM}avatars/{ME_AVA}.webp" alt="" width="32" height="32" style="flex:none;width:32px;height:32px;border-radius:50%;object-fit:cover;background:#F1F5F9;">'
            f'<span>{esc(ME)}</span>') if signed else (
            f'<span style="flex:none;display:flex;align-items:center;justify-content:center;width:32px;height:32px;border-radius:50%;background:#F1F5F9;color:#6B7280;">'
@@ -209,7 +209,7 @@ def title_js(signed):
     gear = f'<button type="button" class="pr-back" data-my-gear aria-label="설정" style="margin-right:6px;">{GEAR}</button>'
     import json
     return ("<script>window.addEventListener('load',function(){setTimeout(function(){"
-            "var h=document.querySelector('.pr-sticky');if(!h)return;var b=h.querySelector('.pr-back');if(b)b.remove();"
+            "var h=document.querySelector('.pr-sticky');if(!h)return;"
             "var l=h.querySelector('.post-title-label')||h.querySelector('.post-title');if(l){l.innerHTML=" + json.dumps(who) + ";l.style.display='inline-flex';l.style.alignItems='center';l.style.gap='10px';}"
             "var meta=h.querySelector('.post-title-meta')||h.querySelector('.post-title'),tg=h.querySelector('.nav-toggle');"
             "var g=document.createElement('span');g.innerHTML=" + json.dumps(gear) + ";g=g.firstChild;"
