@@ -374,6 +374,11 @@ class LLMPool:
             try:
                 USAGE[self._step]["tok"] += int((r.json().get("usageMetadata") or {}).get("totalTokenCount") or 0)
                 cand = r.json()["candidates"][0]
+                fin = cand.get("finishReason", "")
+                if fin and fin != "STOP":   # 12-14: 칼럼 고쳐 쓰기가 JSON 끊김으로 실패 — 길이 한도인지 가리려고. 내용은 적지 않음(공개 로그)
+                    um = r.json().get("usageMetadata") or {}
+                    print(f"[{self.label}] Gemini {step['model']} 멈춘 이유 {fin} · 생각 {um.get('thoughtsTokenCount', 0)} · 답 {um.get('candidatesTokenCount', 0)} 토큰"
+                          + (f" · 한도 {max_tokens}" if max_tokens else ""))
                 text = "".join(p.get("text", "") for p in cand["content"]["parts"] if not p.get("thought"))   # 생각(thought) 부분은 답이 아니다
                 return text
             except Exception as e:  # noqa: BLE001  — 안전 차단 등으로 본문이 없는 응답
