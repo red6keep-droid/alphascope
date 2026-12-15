@@ -549,7 +549,7 @@ def stage_refresh(a):
     lists, themes = read_lists()
     all_posts = None
     if op_cands and not a.redraw:
-        log(f"견해 자료 — 리포트 요지 {NR.OP.loaded()[0]}줄 · 방송 의견 {NR.OP.loaded()[1]}줄")
+        log("견해 자료 — 리포트 요지 {}줄 · 방송 의견 {}줄 · 목표가 확인용 글 {}줄".format(*NR.OP.loaded()))
         all_posts = read_posts(a)
         for p in all_posts:
             if p.get("slug") in op_cands:

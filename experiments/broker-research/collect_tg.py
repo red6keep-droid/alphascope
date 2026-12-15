@@ -7,7 +7,9 @@
 증권사 리서치센터가 직접 운영하는 공개 채널은 리포트마다 `종목(코드) | BUY | TP 48만원(하향)` 같은 요약을 글로 올린다 → 글만 읽는다(PDF 열지 않음 · 저장 안 함).
 실측(11-14, 최근 30일): 공식 채널 13곳 → 목표가 종목 219개, 우리 한국 385개 중 161개 · 정식 35개 중 29개.
 - 읽기 = 텔레그램 공식 API(사용자 세션, tg_login.py). 키 = TELEGRAM_API_ID · TELEGRAM_API_HASH · TELEGRAM_SESSION(.env · GitHub Secret).
-- 싣는 것 = 사실만(증권사 · 날짜 · 투자의견 · 목표가 · 상향/하향) + 원문 글 주소. 리포트 본문 · PDF 는 옮기지 않는다.
+- 싣는 것 = 사실만(증권사 · 날짜 · 투자의견 · 목표가 · 상향/하향) + 원문 글 주소. 리포트 본문 · PDF 는 화면에 옮기지 않는다.
+- 확인용 기록 = 종목마다 채널 글의 그 종목 부분(리포트 제목 · 요지)을 records/broker_tg_text/YYYY-MM.jsonl 에 덧붙인다(kr 상태 저장소에만, 화면 · 공개 파일 X).
+  쓰는 곳 = Newfact 기사 Timeline 견해 짝짓기(news-posts/opinion_pair.py) — 목표가가 어느 일을 두고 나왔는지 확인. 파일이 없으면 30일 거슬러 다시 읽어 채운다.
 - AI 0 — 정규식. 종목 이름은 글에서 읽지 않고 코드로 우리 명단 이름을 붙인다(화면 쪽). 이상한 목표가(현재가 0.3배 밑 · 5배 위)는 화면 쪽에서 버린다.
 - 결과 = kr-stocks/data/broker_tg.json(kr 상태 저장소에 보관 — 날짜별로 쌓이는 우리 기록) · 받기 현황 = feed_log `증권사 목표가 (텔레그램)`.
 줄 모양 = 미국 증권사 변경(stock-radar collect_extra._changes)과 같은 칸 → 화면은 공용 R.broker_card 그대로:
@@ -24,6 +26,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 EXP = os.path.dirname(HERE)
 sys.path[:0] = [EXP, HERE]
 OUT = os.path.join(EXP, "kr-stocks", "data", "broker_tg.json")
+TXT_DIR = os.path.join(EXP, "kr-stocks", "data", "records", "broker_tg_text")   # 확인용 글 — {at, firm, code, url, text} 덧붙이기만
 FIRST_DAYS = 30       # 처음 실행 · 이어 읽을 글 번호가 없을 때 거슬러 읽는 날
 FEED = "증권사 목표가 (텔레그램)"
 
@@ -61,8 +64,20 @@ def grade_of(t):
     return None
 
 
-def parse(text):
-    """글 하나 → [(코드, 목표가, 등급, 움직임)]. 종목 코드마다 그다음 코드 앞까지(최대 400자)에서 목표가를 찾는다 — 업종 글처럼 한 글에 여러 종목이 있어도."""
+def _part(text, codes, i):
+    """확인용 — i 번째 종목 부분을 줄 단위로: 첫 종목은 글 처음부터(코드 앞 제목 줄), 다음 종목은 그 코드가 있는 줄부터 · 끝 = 다음 코드가 있는 줄 앞."""
+    m = codes[i]
+    start = 0 if i == 0 else text.rfind("\n", codes[i - 1].end(), m.start()) + 1 or m.start()
+    if i + 1 < len(codes):
+        nl = text.rfind("\n", m.end(), codes[i + 1].start())
+        end = nl if nl != -1 else codes[i + 1].start()
+    else:
+        end = len(text)
+    return text[start:end].strip()[:1500]
+
+
+def parse(text, with_text=False):
+    """글 하나 → [(코드, 목표가, 등급, 움직임)] (with_text = 끝에 그 종목 부분 글). 종목 코드마다 그다음 코드 앞까지(최대 400자)에서 목표가를 찾는다 — 업종 글처럼 한 글에 여러 종목이 있어도."""
     out = []
     codes = list(CODE.finditer(text))
     for i, m in enumerate(codes):
@@ -76,7 +91,8 @@ def parse(text):
             continue
         head = seg[: tp.end() + 20]
         mv = MOVE.search(seg[tp.start(): tp.end() + 15]) or MOVE.search(head)
-        out.append((m.group(1), v, grade_of(head), mv.group(1) if mv else None))
+        part = _part(text, codes, i)
+        out.append((m.group(1), v, grade_of(head), mv.group(1) if mv else None) + ((part,) if with_text else ()))
     seen, uniq = set(), []
     for r in out:
         if r[0] not in seen:
@@ -94,6 +110,48 @@ def row(firm, ch, msg_id, at, code, pt, grade, move, prior):
     action = "init" if move == "신규" else ""
     return {"at": at, "firm": firm, "code": code, "to": grade or (g0 or ""), "from": g0 or "", "action": action,
             "pt_action": pt_action or "", "pt": pt, "pt_prior": pp if pp and pp != pt else None, "url": f"https://t.me/{ch}/{msg_id}", "ch": ch}
+
+
+def _txt_keys():
+    keys = set()
+    if os.path.isdir(TXT_DIR):
+        for f in os.listdir(TXT_DIR):
+            for ln in open(os.path.join(TXT_DIR, f), encoding="utf-8"):
+                try:
+                    r = json.loads(ln)
+                    keys.add((r["url"], r["code"]))
+                except (ValueError, KeyError):
+                    continue
+    return keys
+
+
+def _txt_write(texts):
+    """확인용 글 → 글 날짜(UTC 달)별 파일에 덧붙임."""
+    if not texts:
+        return
+    os.makedirs(TXT_DIR, exist_ok=True)
+    by = {}
+    for t in sorted(texts, key=lambda t: t["at"]):
+        by.setdefault(t["at"][:7], []).append(t)
+    for mon, rows in by.items():
+        with open(os.path.join(TXT_DIR, f"{mon}.jsonl"), "a", encoding="utf-8") as f:
+            for t in rows:
+                f.write(json.dumps(t, ensure_ascii=False) + "\n")
+
+
+def texts_for(code, lo, hi, base=None):
+    """확인용 글 — 이 종목 · 날짜(UTC 앞 10자) 범위. {url: 글}."""
+    base = base or TXT_DIR
+    out = {}
+    if os.path.isdir(base):
+        for f in sorted(os.listdir(base)):
+            for ln in open(os.path.join(base, f), encoding="utf-8"):
+                if code not in ln:
+                    continue
+                r = json.loads(ln)
+                if r.get("code") == code and lo <= r["at"][:10] <= hi:
+                    out[r["url"]] = r.get("text") or ""
+    return out
 
 
 def load(path=OUT):
@@ -121,11 +179,13 @@ def run(days=None):
     for r in sorted(d["rows"], key=lambda r: r["at"]):
         last_of[(r["firm"], r["code"])] = r
     have = {(r["firm"], r["code"], r["at"][:10]) for r in d["rows"]}
-    new, read, fails = [], 0, []
+    txt_have = _txt_keys()
+    backfill = not txt_have   # 확인용 글 기록이 처음이면 FIRST_DAYS 거슬러 다시 읽어 지난 줄의 글도 채운다(목표가 줄은 위 have 로 겹치지 않음)
+    new, texts, read, fails = [], [], 0, []
     try:
         with TelegramClient(StringSession(sess), int(api_id), api_hash) as c:
             for ch, firm in CHANNELS.items():
-                since = 0 if days else d["last"].get(ch, 0)
+                since = 0 if (days or backfill) else d["last"].get(ch, 0)
                 top = since
                 try:
                     for m in c.iter_messages(ch, limit=2000, min_id=since):
@@ -134,7 +194,11 @@ def run(days=None):
                         read += 1
                         top = max(top, m.id)
                         at = m.date.strftime("%Y-%m-%dT%H:%M:%SZ")
-                        for code, pt, grade, move in parse(m.message or ""):
+                        for code, pt, grade, move, part in parse(m.message or "", with_text=True):
+                            url = f"https://t.me/{ch}/{m.id}"
+                            if (url, code) not in txt_have:
+                                texts.append({"at": at, "firm": firm, "code": code, "url": url, "text": part})
+                                txt_have.add((url, code))
                             if (firm, code, at[:10]) in have:   # 같은 증권사가 같은 날 같은 종목을 두 채널에 올린 것
                                 continue
                             r = row(firm, ch, m.id, at, code, pt, grade, move, last_of.get((firm, code)))
@@ -143,7 +207,7 @@ def run(days=None):
                 except (ValueError, errors.RPCError) as e:
                     fails.append(f"{ch}: {e.__class__.__name__}")
                     continue
-                d["last"][ch] = top
+                d["last"][ch] = max(top, d["last"].get(ch, 0))
     except Exception as e:  # noqa: BLE001 — 세션 만료 · 막힘 → 지난 기록 그대로, 대시보드에 실패
         feed_log.feed(FEED, ok=False, error=f"{e.__class__.__name__}: {str(e)[:120]}", every_days=1)
         print(f"[tg] 읽기 실패 — 지난 기록 그대로: {e!r}")
@@ -163,9 +227,10 @@ def run(days=None):
     os.makedirs(os.path.dirname(OUT), exist_ok=True)
     with open(OUT, "w", encoding="utf-8") as f:
         json.dump(d, f, ensure_ascii=False, separators=(",", ":"))
+    _txt_write(texts)
     codes = {r["code"] for r in new}
     print(f"[tg] 채널 {len(CHANNELS) - len(fails)}/{len(CHANNELS)} · 새 글 {read} · 새 목표가 {len(new)}줄 · {len(codes)}종목 · 전체 {len(d['rows'])}줄"
-          + (f" · 실패 {', '.join(fails)}" if fails else ""))
+          + (f" · 확인용 글 {len(texts)}줄" + (" (처음 — 거슬러 채움)" if backfill else "")) + (f" · 실패 {', '.join(fails)}" if fails else ""))
     last = max((r["at"] for r in d["rows"]), default="")
     feed_log.feed(FEED, ok=len(fails) < len(CHANNELS) // 2, label=f"최근 목표가 {last[:10]}" if last else "", data_date=last[:10],
                   got_new=bool(new), every_days=1, error="; ".join(fails)[:200])

@@ -53,7 +53,7 @@ jobs:
       - name: Install
         run: pip install -r experiments/daily-report/requirements.txt
 
-      # Timeline 견해 줄 자료(opinion_pair.py) — 상태 저장소의 증권사 리포트 요지(broker-reports claims, 이번 달 · 지난달) · 방송 의견(kr-state verdicts).
+      # Timeline 견해 줄 자료(opinion_pair.py) — 상태 저장소의 증권사 리포트 요지(broker-reports claims, 이번 달 · 지난달) · 방송 의견 · 텔레그램 목표가 + 확인용 글(kr-state).
       # 받기만(쓰기 없음). 못 받으면 견해 줄 없이 발행 · 고쳐 쓰기는 그대로
       - name: Opinions (alphascope-state, read only)
         continue-on-error: true
@@ -69,8 +69,12 @@ jobs:
           git clone -q --depth 1 --filter=blob:none --sparse -b broker-reports "$REPO" /tmp/st-br && cd /tmp/st-br && git sparse-checkout set claims && cd -
           for m in "$(TZ=Asia/Seoul date +%Y-%m)" "$(TZ=Asia/Seoul date -d "$(TZ=Asia/Seoul date +%Y-%m-01) -1 day" +%Y-%m)"; do
             [ -f /tmp/st-br/claims/$m.jsonl ] && cp /tmp/st-br/claims/$m.jsonl $OP/claims/; done
-          git clone -q --depth 1 --filter=blob:none --sparse -b kr-state "$REPO" /tmp/st-kr && cd /tmp/st-kr && git sparse-checkout set experiments/kr-stocks/data/records/verdicts && cd -
-          cat /tmp/st-kr/experiments/kr-stocks/data/records/verdicts/*.jsonl > $OP/verdicts.jsonl 2>/dev/null || true
+          K=experiments/kr-stocks/data
+          git clone -q --depth 1 --filter=blob:none --sparse -b kr-state "$REPO" /tmp/st-kr && cd /tmp/st-kr \
+            && git sparse-checkout set --no-cone "/$K/records/verdicts/" "/$K/records/broker_tg_text/" "/$K/broker_tg.json" && cd -
+          cat /tmp/st-kr/$K/records/verdicts/*.jsonl > $OP/verdicts.jsonl 2>/dev/null || true
+          cp /tmp/st-kr/$K/broker_tg.json $OP/ 2>/dev/null || true   # 텔레그램 목표가 줄 + 확인용 글(짝 확인에만, 화면엔 목표가 · 증권사)
+          [ -d /tmp/st-kr/$K/records/broker_tg_text ] && cp -r /tmp/st-kr/$K/records/broker_tg_text $OP/ || true
           echo "OPINION_DIR=$OP" >> "$GITHUB_ENV"
           ls -la $OP $OP/claims
 

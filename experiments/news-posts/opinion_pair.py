@@ -4,11 +4,12 @@
      ② 사건 날 ~ OP_DAYS 일 뒤(오늘까지) 나온 견해
      ③ 사건 이름 낱말(종목 이름 · 흔한 동작 낱말 EVENT_STOP · 숫자만인 낱말 뺌)이 견해 글에 들어 있음
         — 네 글자 넘는 낱말은 한 글자 다른 꼴도 같은 낱말로 본다(방송 자막 `모렉서스` ↔ `모덱서스`).
-글이 없는 견해(텔레그램 목표가 = 숫자뿐)는 무슨 일을 두고 낸 것인지 확인할 수 없어 싣지 않는다.
+텔레그램 목표가 = 수집기가 따로 남긴 확인용 글(그 종목 부분 · 리포트 제목 · 요지)로 짝을 확인한다 — 글이 없는 줄은 싣지 않는다.
 
 자료(워크플로가 상태 저장소에서 받아 OPINION_DIR 에 둔다 — 없으면 견해 없이 지나감):
 - claims/YYYY-MM.jsonl = 증권사 리포트 논리 표(broker-reports 브랜치) — 줄 = 주장 하나, 글 = point(우리 말 요지)
 - verdicts.jsonl = 종목 카드 기록(kr-state 브랜치 records/verdicts) 중 `방송 의견은?` — 글 = reason
+- broker_tg.json · broker_tg_text/YYYY-MM.jsonl = 텔레그램 목표가 줄(kr-state) · 확인용 글(url + 종목 코드로 잇는다) — 화면에는 목표가 · 증권사만
 AI 0 · 받기 0(파일만 읽음).
 """
 import datetime
@@ -29,7 +30,7 @@ def _load():
     global _DATA
     if _DATA is not None:
         return _DATA
-    _DATA = {"claims": [], "picks": []}
+    _DATA = {"claims": [], "picks": [], "tg": [], "tg_text": {}}
     base = _dir()
     if not base or not os.path.isdir(base):
         return _DATA
@@ -54,12 +55,36 @@ def _load():
                 continue
             if p.get("card") == "방송 의견은?" and p.get("reason"):
                 _DATA["picks"].append(p)
+    tf = os.path.join(base, "broker_tg.json")
+    if os.path.exists(tf):
+        try:
+            _DATA["tg"] = json.load(open(tf, encoding="utf-8")).get("rows") or []
+        except ValueError:
+            pass
+    tdir = os.path.join(base, "broker_tg_text")
+    for f in sorted(os.listdir(tdir)) if os.path.isdir(tdir) else []:
+        for ln in open(os.path.join(tdir, f), encoding="utf-8"):
+            try:
+                r = json.loads(ln)
+                _DATA["tg_text"][(r["url"], r["code"])] = r.get("text") or ""
+            except (ValueError, KeyError):
+                continue
     return _DATA
 
 
 def loaded():
     d = _load()
-    return len(d["claims"]), len(d["picks"])
+    return len(d["claims"]), len(d["picks"]), len(d["tg_text"])
+
+
+TG_MOVE = {"Raises": "으로 상향", "Lowers": "으로 하향", "Maintains": " 유지"}
+
+
+def _kst_day(at):
+    try:
+        return (datetime.datetime.fromisoformat(at.replace("Z", "+00:00")) + datetime.timedelta(hours=9)).date().isoformat()
+    except ValueError:
+        return at[:10]
 
 
 def _near(w, text_words):
@@ -137,6 +162,21 @@ def pairs(ticker, name, event, ev_day, upto, stop=(), aliases=()):
             continue
         seen.add(key)
         out.append({"d": day, "text": _plain(p.get("reason")), "by": f"{_firm(p.get('speaker'))} · 방송", "key": key, "src": "방송", "hit": h, "dir": None})
+    for r in d["tg"]:
+        if r.get("code") != ticker or not r.get("pt"):
+            continue
+        day = _kst_day(r.get("at") or "")
+        if not (ev_day <= day <= hi):
+            continue
+        h = hit(words, d["tg_text"].get((r.get("url"), ticker)) or "")
+        if not h:
+            continue
+        key = "t" + hashlib.md5(f"{r.get('url')}|{ticker}".encode()).hexdigest()[:10]
+        if key in seen:
+            continue
+        seen.add(key)
+        text = f"목표가 {int(r['pt']):,}원{TG_MOVE.get(r.get('pt_action'), '')}"
+        out.append({"d": day, "text": text, "by": r.get("firm") or "", "key": key, "src": "목표가", "hit": h, "dir": None})
     out.sort(key=lambda x: (x["d"], x["key"]))
     return out
 

@@ -209,6 +209,7 @@ jobs:
 
       # 증권사 목표가 — 증권사 공식 텔레그램 리서치 채널 글(약 17곳)에서 종목 · 의견 · 목표가만.
       # 새 글만 · AI 0 · PDF 안 받음. 결과 data/broker_tg.json(kr-state) → 정식 · 간단 종목 `증권사 목표가 변경은?`. 실패해도 지난 기록으로 페이지는 나간다
+      # 확인용 글(종목 부분 · 화면 X) = data/records/broker_tg_text/YYYY-MM.jsonl — 아래 상태 저장에서 records 폴더째 올라감. 처음 실행은 30일 거슬러 채움
       - name: Broker targets (증권사 텔레그램)
         continue-on-error: true
         env:
