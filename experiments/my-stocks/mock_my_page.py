@@ -67,7 +67,9 @@ def subtabs(key, items, top=0, switch=False, content=False):
     else:
         row = f'<div class="seg-row sl-joined{" sl-content" if content else ""}" role="tablist" style="margin:{top}px 0 12px;">{btns}</div>'
     if content:
-        row = '<style>.sl-joined.sl-content .seg{padding:11px 14px;font-size:15px;}</style>' + row   # 콘텐츠 탭 = 높이 44 · 글자 15
+        row = ('<style>.sl-joined.sl-content .seg{padding:10.5px 14px;font-size:15px;border-width:1.5px;}'
+               '.sl-joined.sl-content .seg+.seg{border-left-width:0;}'
+               '.sl-joined.sl-content .seg[aria-selected="true"]{font-weight:700;box-shadow:inset 0 0 0 1.5px #111;}</style>' + row)   # 콘텐츠 탭 = 높이 44(위아래 10.5 + 테두리 1.5) · 글자 15 · 테두리 1.5 · 고른 탭 굵게
     return row + "".join(f'<div data-subp="{key}:{i}"{"" if i == 0 else " hidden"}>{b}</div>' for i, (_, b) in enumerate(items))
 
 
@@ -177,7 +179,7 @@ def flow_block(ns, start, rows, note, extra=""):
             when = (lambda d: f"{int(d[5:7])}월 말") if per == "월별" else (lambda d: f"{int(d[5:7])}월 {int(d[8:])}일")
             pops = [f"{me_n} {pct(x)} · {MK_SHORT.get(c, mk_n)} {pct(z)}" for x, z in zip(a, b)]   # 날짜는 아래 가로축 꼬리표로 (12-15)
             card = dk.trend_card("", labels, [(me_n, a, dk.CHART_MAIN, "solid"), (mk_n, b, dk.CHART_CMP, "dash")], pct,
-                                 dots_all=True, step=40 if per == "일별" else 46, label_last=21 if per == "일별" else None, pops=pops, pop_dates=[when(d) for d in d1])
+                                 dots_all=True, step=40 if per == "일별" else 46, label_last=21 if per == "일별" else None, pops=pops, pop_dates=[when(d) for d in d1], end_updown=True)
             span = {"월별": "", "주별": "· 최근 6개월을 주마다 보여 줍니다.\n", "일별": "· 최근 3개월을 날마다 보여 주고, 숫자는 최근 1개월만 적습니다.\n"}[per]
             tip = f"{span}· 점을 누르면 그날 날짜와 값이 나옵니다.\n· {note}" + (f"\n· {extra}" if extra else "")
             panes.append(f'<div data-flp="{c}|{per}"{"" if ci == 0 and pi == 0 else " hidden"}>{card}'

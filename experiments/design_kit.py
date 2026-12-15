@@ -2124,11 +2124,13 @@ TC_POP_JS = ("<script>(function(){if(window.__tcpop)return;window.__tcpop=1;var 
              "var box=r.ownerSVGElement.parentNode,W=box.offsetWidth,x=+r.getAttribute('data-x'),y=+r.getAttribute('data-y'),h=+r.getAttribute('data-h'),d=r.getAttribute('data-d');"
              "mk(box,'z-index:3;top:0;height:'+h+'px;left:'+(Math.round(x)-0.5)+'px;width:1px;background:repeating-linear-gradient(#111 0 2px,transparent 2px 5px);');"
              "if(d){var t=mk(box,'z-index:4;top:'+(h+4)+'px;height:22px;line-height:22px;padding:0 7px;background:#111;color:#fff;font-size:12px;white-space:nowrap;',d);t.style.left=Math.max(0,Math.min(W-t.offsetWidth,x-t.offsetWidth/2))+'px';}"
-             "var B=mk(box,'z-index:5;box-sizing:border-box;height:26px;line-height:24px;padding:0 8px;border:1px solid #E2E8F0;border-radius:8px;background:#fff;box-shadow:0 2px 8px rgba(0,0,0,.10);color:#111;font-size:14px;white-space:nowrap;',r.getAttribute('data-tcpop'));"
-             "var w=B.offsetWidth;B.style.left=Math.max(0,Math.min(W-w,x-w/2))+'px';B.style.top=(y-34<0?y+12:y-34)+'px';});})();</script>")
+             "var B=mk(box,'z-index:5;box-sizing:border-box;line-height:24px;padding:5px 13px;border:1px solid #E2E8F0;border-radius:8px;background:#fff;box-shadow:0 2px 8px rgba(0,0,0,.10);color:#111;font-size:14px;white-space:nowrap;');"
+             # 값(± %)만 굵게 + 증감 색(오름 빨강 · 내림 파랑 · 0 검정), 이름은 보통 굵기
+             "r.getAttribute('data-tcpop').split(/([+\u2212-]?\\d[\\d,.]*%p?)/).forEach(function(p,i){if(!p)return;var e=document.createElement(i%2?'b':'span');e.textContent=p;if(i%2)e.style.color=/^\\+/.test(p)?'{UP}':/^[\u2212-]/.test(p)?'{DOWN}':'#111';B.appendChild(e);});"
+             "var w=B.offsetWidth,bh=B.offsetHeight;B.style.left=Math.max(0,Math.min(W-w,x-w/2))+'px';B.style.top=(y-bh-10<0?y+12:y-bh-10)+'px';});})();</script>").replace('{UP}', UP).replace('{DOWN}', DOWN)
 
 
-def trend_card(title, labels, series, fmt, legend_note="", height=TREND_H, bare=False, ends_only=False, end_right=True, small_end=False, legend_plain=False, scroll_px=0, point_ticks=False, dots_all=False, step=46, label_last=None, pops=None, pop_dates=None):   # point_ticks = 넘겨 보기에서 점(날 · 주)마다 연한 회색 세로 기준선   # 선 굵기 · 점선 · 끝 값 = 종목 페이지 line_chart 와 같게(2 · 1 · 6 5 · 13/17 · 점 3/2 · 최신 점 5/4 — 정수 px, 2026-11-07 0-5)
+def trend_card(title, labels, series, fmt, legend_note="", height=TREND_H, bare=False, ends_only=False, end_right=True, small_end=False, legend_plain=False, scroll_px=0, point_ticks=False, dots_all=False, step=46, label_last=None, pops=None, pop_dates=None, end_updown=False):   # point_ticks = 넘겨 보기에서 점(날 · 주)마다 연한 회색 세로 기준선   # 선 굵기 · 점선 · 끝 값 = 종목 페이지 line_chart 와 같게(2 · 1 · 6 5 · 13/17 · 점 3/2 · 최신 점 5/4 — 정수 px, 2026-11-07 0-5)
     """흐름을 보는 선 그래프 흰 카드.
     labels = 가로축 이름(오래된 것 → 최신, 최신 오른쪽 P164). series = [(이름, 값 목록(None 허용), 색, 모양)] 모양 = "solid" · "dash"(비교 대상 · 기준선) · "step" · "stepdash"(계단 점선 — 기준금리).
     첫 계열이 주인공. 점선 계열은 범례에서 `비교 대상 : 이름`.
@@ -2138,6 +2140,7 @@ def trend_card(title, labels, series, fmt, legend_note="", height=TREND_H, bare=
     · dots_all = 점이 24개를 넘어도 점 있는 선(한 칸 step px · 넘겨 보기) — 주별 6개월(26점) · 일별 3개월(63점, step 40) (2026-12-15 MY 자산 흐름).
       label_last = 숫자는 마지막 N 점에만(일별 = 최근 한 달 21점), 그 앞은 점만.
       pops = 점마다 말풍선 글(누르면 그 점 위에 뜸 · 다른 곳 누르면 닫힘). 말풍선 = 흰 바탕 · 외곽선 #E2E8F0 · 옅은 그림자 · 숫자 14 · 높이 26 · 모서리 8(봉차트 정보 창과 같은 꼴, 12-15).
+      end_updown = 마지막 값 숫자를 증감 색으로(오름 빨강 · 내림 파랑 · 0 검정, 12-15 MY 자산 흐름).
       pop_dates = 점마다 날짜 글 — 누르면 세로 가이드선 + 가로축 자리에 검은 날짜 꼬리표(봉차트 십자선과 같은 꼴, 12-15)."""
     n = len(labels)
     vals = [v for _, xs, _, _ in series for v in xs if v is not None]
@@ -2184,7 +2187,7 @@ def trend_card(title, labels, series, fmt, legend_note="", height=TREND_H, bare=
             for i, v in pts:
                 last = i == n - 1
                 dots += f'<circle cx="{X(i):.1f}" cy="{y(v):.1f}" r="{5 if last else 3}" fill="#fff" stroke="{col}" stroke-width="{4 if last else 2}"/>'
-                cols.setdefault(i, []).append((y(v), fmt(v), col, k, last))
+                cols.setdefault(i, []).append((y(v), fmt(v), (UP if v > 0 else DOWN if v < 0 else "#111") if (last and end_updown) else col, k, last))
         for i, items in cols.items():   # 한 칸 안 숫자 — 위에서부터 15px 씩 겹치지 않게, 점 바로 위 (마지막 날은 점 오른쪽)
             used = []
             if i == n - 1:
@@ -2194,7 +2197,7 @@ def trend_card(title, labels, series, fmt, legend_note="", height=TREND_H, bare=
                         ly += 15
                     used.append(ly)
                     labs += (f'<text x="{X(i) + 5 + 8:.1f}" y="{ly:.1f}" text-anchor="start" font-size="13" font-weight="700" '
-                             f'fill="#111">{esc(txt)}</text>')   # 값 글자 = 모두 검정
+                             f'fill="{col if end_updown else "#111"}">{esc(txt)}</text>')   # 값 글자 = 검정(end_updown 이면 증감 색)
                 continue
             if label_last and i < n - label_last:   # 숫자는 마지막 N 점에만 — 그 앞은 점과 말풍선만
                 continue
