@@ -362,6 +362,7 @@ jobs:
         continue-on-error: true
         env:
           DART_API_KEY: ${{ secrets.DART_API_KEY }}   # 공시 원문(공급계약 상대 · 증권신고서 보호예수 · 신용등급) — dart_docs
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}   # 자유 문장 공시(투자판단 · 판결) 방향 읽기 — 사슬 disclosure-read(3.1 lite → 3.5 lite), 하루 2 ~ 10회
         run: |
           python experiments/disclosure_records.py --rec "${{ steps.state.outputs.rec }}" \
             --kr /tmp/qcache/dart_list.json --kr experiments/kr-stocks/data/dart_list.json --us /tmp/qcache/edgar_us.json

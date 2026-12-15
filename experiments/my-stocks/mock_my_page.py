@@ -56,12 +56,15 @@ esc = MS.esc
 GRAY = dk.NOTE
 
 
-def subtabs(key, items, top=0):
+def subtabs(key, items, top=0, switch=False):
     """탭 안 하위 탭 — 관심 종목 탭의 그룹 알약 줄(종목 모아보기 `.seg-row.sl-joined`)과 같은 꼴로 네 탭을 통일.
     items = [(이름, 본문)], 첫 칸이 열린 채. 누르면 title_js 의 [data-sub] 장치가 칸을 바꾼다."""
-    row = (f'<div class="seg-row sl-joined" role="tablist" style="margin:{top}px 0 12px;">'
-           + "".join(f'<button class="seg" type="button" role="tab" data-sub="{key}:{i}" aria-selected="{"true" if i == 0 else "false"}">{esc(n)}</button>'
-                     for i, (n, _) in enumerate(items)) + '</div>')
+    btns = "".join(f'<button class="seg" type="button" role="tab" data-sub="{key}:{i}" aria-selected="{"true" if i == 0 else "false"}">{esc(n)}</button>'
+                   for i, (n, _) in enumerate(items))
+    if switch:   # 셋째 줄 = 종목 탭 `가격 | 차트` 스위치와 같은 꼴(회색 바탕 작은 알약)
+        row = f'<div class="wg-sw" style="margin-top:{top}px;"><div class="mkt-tabs seg-row" role="tablist">{btns}</div></div>'
+    else:
+        row = f'<div class="seg-row sl-joined" role="tablist" style="margin:{top}px 0 12px;">{btns}</div>'
     return row + "".join(f'<div data-subp="{key}:{i}"{"" if i == 0 else " hidden"}>{b}</div>' for i, (_, b) in enumerate(items))
 
 
@@ -221,6 +224,38 @@ RATE_TIP = ("· 수익률 : 받은 돈 ÷ 산 돈 − 1\n· 받은 돈 : 판 금
             "· 미국 주식 양도세는 한 해를 모아 내므로 종목마다 빼지 않고 아래 `낸 수수료 · 세금`에 따로 적습니다.")
 
 
+def iso(d):
+    """`12월 8일` → 2026-12-08 (목업 기록은 모두 2026년)."""
+    m = re.match(r"(\d+)월 (\d+)일", d)
+    return f"2026-{int(m.group(1)):02d}-{int(m.group(2)):02d}"
+
+
+PERIOD_IN = "height:36px;box-sizing:border-box;padding:0 8px;border:1px solid #E2E8F0;border-radius:8px;background:#fff;font:inherit;font-size:15px;color:#111;min-width:0;flex:1 1 0;"
+
+
+def period_bar():
+    """수익률 기간 = `1개월 · 3개월 · 올해 · 전체`(스위치 꼴) + 날짜 두 칸(시작 ~ 끝). 고르면 그 기간에 판 줄 · 배당만 보이고 합계를 다시 센다(REC_JS)."""
+    seg = "".join(f'<button class="seg" type="button" data-rp="{k}" aria-selected="{"true" if k == "올해" else "false"}">{k}</button>' for k in ("1개월", "3개월", "올해", "전체"))
+    return (f'<div style="margin:0 0 10px;"><div class="mkt-tabs seg-row" role="tablist" aria-label="기간" style="margin:0 0 8px;">{seg}</div>'
+            f'<div style="display:flex;align-items:center;gap:8px;"><input type="date" data-rd="from" aria-label="시작 날짜" style="{PERIOD_IN}">'
+            f'<span style="color:{dk.NOTE};">~</span><input type="date" data-rd="to" aria-label="끝 날짜" style="{PERIOD_IN}"></div></div>')
+
+
+REC_JS = ("<style>[data-rg] [data-d][hidden],[data-rg] [hidden][data-rcard],[data-rg] [data-rsec][hidden],[data-rec-sumrow][hidden]{display:none !important;}</style><script>(function(){var UP='" + dk.UP + "',DN='" + dk.DOWN + "',FIRST={};"
+          "function today(){var m=/[?&]today=(\\d{4}-\\d\\d-\\d\\d)/.exec(location.search);return m?m[1]:new Date(Date.now()+9*36e5).toISOString().slice(0,10);}"
+          "function back(n){var t=new Date(today()+'T00:00:00Z');t.setUTCMonth(t.getUTCMonth()-n);return t.toISOString().slice(0,10);}"
+          "function run(G){var f=G.querySelector('[data-rd=from]').value||'0000',t=G.querySelector('[data-rd=to]').value||'9999',sum=0,n=0;"
+          "G.querySelectorAll('[data-rcard]').forEach(function(c){var i=0;c.querySelectorAll('[data-d]').forEach(function(r){var d=r.getAttribute('data-d'),on=d>=f&&d<=t;r.hidden=!on;"
+          "if(on){r.style.borderTop=i++?'1px solid #E2E8F0':'0';if(r.hasAttribute('data-g')){sum+=+r.getAttribute('data-g');n++;}}});c.hidden=!i;var sc=c.closest('[data-rsec]');if(sc)sc.hidden=!i;});"
+          "var S=G.querySelector('[data-rec-sum]');S.textContent=Math.abs(Math.round(sum)).toLocaleString('en-US');S.parentNode.style.color=sum>0?UP:sum<0?DN:'#6B7280';"
+          "G.querySelector('[data-rec-none]').hidden=!!n;G.querySelectorAll('[data-rec-sumrow]').forEach(function(x){x.hidden=!n;});}"
+          "function preset(G,k){var to=today(),fr=k==='1개월'?back(1):k==='3개월'?back(3):k==='올해'?to.slice(0,4)+'-01-01':G.getAttribute('data-rstart');"
+          "G.querySelector('[data-rd=from]').value=fr;G.querySelector('[data-rd=to]').value=to;run(G);}"
+          "document.querySelectorAll('[data-rg]').forEach(function(G){preset(G,'올해');"
+          "G.addEventListener('click',function(e){var b=e.target.closest('[data-rp]');if(!b)return;G.querySelectorAll('[data-rp]').forEach(function(x){x.setAttribute('aria-selected',x===b);});preset(G,b.getAttribute('data-rp'));});"
+          "G.addEventListener('change',function(e){if(!e.target.closest('[data-rd]'))return;G.querySelectorAll('[data-rp]').forEach(function(x){x.setAttribute('aria-selected','false');});run(G);});});})();</script>")
+
+
 def rec_tag(kind):
     col = {"매수": dk.UP, "매도": dk.DOWN}.get(kind, "#6B7280")   # 배당 · 수정 · 적음 = 회색
     return f'<span style="display:inline-block;margin-right:6px;padding:0 6px;border:1px solid {col};border-radius:4px;color:{col};font-size:13px;line-height:20px;font-weight:700;">{kind}</span>'
@@ -274,7 +309,7 @@ def record_tabs(rec, by_sym, avg_map, why=None, paid=True, tail=""):
                               f"받은 돈 {money(s, got)} · 수수료 {money(s, f_sell)}" + (f" · 증권거래세 {money(s, tax)}" if tax else ""), why.get((d, sym), "")))
             done.append((s["n"], q, d, avg, s, (got - cost) / cost * 100, g))
         elif kind == "배당" and s:
-            divs.append(line(d, "배당", s["n"], memo))
+            divs.append(line(d, "배당", s["n"], memo).replace("<span ", f'<span data-d="{iso(d)}" ', 1))
         elif s:
             fee = px * q * FEE[s["m"]]
             fee_sum += krw(s, fee) if kind == "매수" else 0
@@ -282,14 +317,14 @@ def record_tabs(rec, by_sym, avg_map, why=None, paid=True, tail=""):
         else:
             buys.append(line(d, kind, "", memo))
     us_tax = round(max(us_gain - 2_500_000, 0) * 0.22, -3)
-    rows = [(f"{n} {q}주", f"{d} · 평균 {money(s, avg)}", MS.updown(g, MS.won_html(g, 16), 16, tri=False), MS.updown(r, f"{abs(r):.1f}%", 15)) for n, q, d, avg, s, r, g in done]
+    rows = [(f"{n} {q}주", f"{d} · 평균 {money(s, avg)}", MS.updown(g, MS.won_html(g, 16), 16, tri=False), MS.updown(r, f"{abs(r):.1f}%", 15), iso(d), g) for n, q, d, avg, s, r, g in done]
     tot = sum(g for *_, g in done)
-    plc = "".join(f'<span style="{dk.MULTI_ROW}{"" if i == 0 else dk.MULTI_SEP}">'
+    plc = "".join(f'<span data-d="{dd}" data-g="{gg:.0f}" style="{dk.MULTI_ROW}{"" if i == 0 else dk.MULTI_SEP}">'
                   f'<span style="min-width:0;"><span style="display:block;font-size:16px;line-height:24px;font-weight:700;color:#111;">{esc(n)}</span>'
                   f'<span style="display:block;font-size:{dk.TINY};line-height:{dk.LH_TINY};color:{dk.NOTE};">{esc(sub)}</span></span>'
                   f'<span style="flex:none;display:flex;flex-direction:column;align-items:flex-end;white-space:nowrap;"><b style="font-size:15px;line-height:22px;">{r}</b><span style="font-size:16px;line-height:24px;">{v}</span></span></span>'
-                  for i, (n, sub, v, r) in enumerate(rows))
-    plc += f'<span style="{dk.MULTI_ROW}{dk.MULTI_SEP}position:relative;"><span style="display:flex;align-items:center;gap:4px;"><b style="font-size:16px;line-height:24px;color:#111;">합계</b>{dk.tip(RATE_TIP if paid else RATE_TIP.replace('아래 `낸 수수료 · 세금`에 따로', '`세금` 탭에 따로'))}</span><span style="font-size:16px;line-height:24px;">{MS.updown(tot, MS.won_html(tot, 16), 16, tri=False)}</span></span>'
+                  for i, (n, sub, v, r, dd, gg) in enumerate(rows))
+    plc += f'<span data-rec-sumrow style="{dk.MULTI_ROW}{dk.MULTI_SEP}position:relative;"><span style="display:flex;align-items:center;gap:4px;"><b style="font-size:16px;line-height:24px;color:#111;">합계</b>{dk.tip(RATE_TIP if paid else RATE_TIP.replace('아래 `낸 수수료 · 세금`에 따로', '`세금` 탭에 따로'))}</span><span style="font-size:16px;line-height:24px;">{MS.updown(tot, MS.won_html(tot, 16).replace(f"{abs(tot):,.0f}", f'<span data-rec-sum>{abs(tot):,.0f}</span>', 1), 16, tri=False)}</span></span>'
     paid_rows = [("매매 수수료", FEE_TIP, fee_sum, "올해 산 것 · 판 것"), ("증권거래세", TAX_TIP, tax_sum, "한국 주식 판 것"),
             ("미국 주식 양도세 (예상)", TAX_TIP, us_tax, "250만 원 공제 뒤 22% · 다음 해 5월 신고")]
     paidc = "".join(f'<span style="{dk.MULTI_ROW}{"" if i == 0 else dk.MULTI_SEP}position:relative;">'
@@ -298,9 +333,14 @@ def record_tabs(rec, by_sym, avg_map, why=None, paid=True, tail=""):
                     f'<span style="font-size:16px;line-height:24px;white-space:nowrap;">{MS.won_html(round(v), 16)}</span></span>'
                     for i, (n, t, v, sub) in enumerate(paid_rows))
     card = lambda h: f'<div data-cards="1" style="margin:0 0 8px;"><span data-grid="2" style="{dk.MULTI}">{h}</span></div>'   # noqa: E731
-    profit = (card(plc) + (dk.sub_label("받은 배당은?") + rec_list(divs, "배당") if divs else "")
-              + (dk.sub_label("낸 수수료 · 세금은?") + card(paidc) if paid else "") + tail)
-    return subtabs("rec", [("매수", rec_list(buys, "매수")), ("매도", rec_list(sells, "매도")), ("수익률", profit)], top=0).replace('data-sub="rec:', f'data-sub="rec{"" if paid else "mi"}:').replace('data-subp="rec:', f'data-subp="rec{"" if paid else "mi"}:')
+    rcard = lambda h: f'<div data-cards="1" data-rcard style="margin:0 0 8px;"><span data-grid="2" style="{dk.MULTI}">{h}</span></div>'   # noqa: E731 — 기간으로 거르는 카드
+    divc = "".join(r.replace("{SEP}", "") for r in divs)
+    none = f'<p data-rec-none hidden style="{MS.SMALL}padding:20px 0;text-align:center;">이 기간에 판 종목이 없습니다.</p>'
+    start = iso(rec[-1][0])   # `전체` = 처음 기록한 날부터
+    profit = (f'<div data-rg data-rstart="{start}">' + period_bar() + none + rcard(plc)
+              + ('<div data-rsec>' + dk.sub_label("받은 배당은?") + rcard(divc) + '</div>' if divs else "") + '</div>'
+              + (dk.sub_label("올해 낸 수수료 · 세금은?") + card(paidc) if paid else "") + tail)
+    return subtabs("rec", [("매수", rec_list(buys, "매수")), ("매도", rec_list(sells, "매도")), ("수익률", profit)], top=0, switch=True).replace('data-sub="rec:', f'data-sub="rec{"" if paid else "mi"}:').replace('data-subp="rec:', f'data-subp="rec{"" if paid else "mi"}:')
 
 
 def hold_tab(held):
@@ -669,7 +709,7 @@ def write(body, name, signed, edit=False):
     if path:
         pg = open(path, encoding="utf-8").read()
         pg = re.sub(r"(<body[^>]*>)", lambda m: m.group(1) + header(signed), pg, count=1)
-        pg = pg.replace("</body>", "".join(WG_TAIL) + MS.MOCK_JS + PICKER[0] + ADD_JS + FLOW_JS + HOLD_CSS + HOLD_JS + ("" if edit else settings_pop(signed)) + title_js(signed, edit) + tabbar()
+        pg = pg.replace("</body>", "".join(WG_TAIL) + MS.MOCK_JS + PICKER[0] + ADD_JS + FLOW_JS + REC_JS + HOLD_CSS + HOLD_JS + ("" if edit else settings_pop(signed)) + title_js(signed, edit) + tabbar()
                              + ("" if edit else MI.RESET_POP.replace("__B1__", MS.WHITE_BTN).replace("__B2__", MS.WHITE_BTN + f"color:{dk.UP};") + MI.POP_JS) + "</body>", 1)
         open(path, "w", encoding="utf-8").write(pg)
     print(f"[MY] {name}")

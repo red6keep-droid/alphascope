@@ -138,6 +138,8 @@ CHAINS = {
     "column": ["gemini-38", "gemini-h4"],
     # 리포트 칼럼 검사(문장 ↔ 증권사 까닭 맞춰 보기) — 좁은 일이라 lite
     "column-check": ["gemini-lite31", "gemini-lite"],
+    # 자유 문장 공시(투자판단 · 판결) 방향 읽기(disclosure_read.py) — 하루 2 ~ 10회. 답은 파이썬이 검사하고, 둘 다 막히면 `읽지 못함` 으로 기록 · 다음 회차 다시
+    "disclosure-read": ["gemini-lite31", "gemini-lite"],
 }
 
 # NVIDIA(build.nvidia.com) 무료 엔드포인트는 공식 FAQ 상 개발 · 테스트 · 연구 · 평가 전용 — "실제 최종 사용자에게 서비스하는 활동" 은

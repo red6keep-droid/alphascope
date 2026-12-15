@@ -10,7 +10,10 @@
   `보호예수 · 의무보유 · 매각제한` · `신용등급 · 신용평가` 가 든 문단을 그대로 → records/offers/kr
 - 방향 칸(재료 지도 8절 · material_map.kr_doc_dir): 증자 · 사채 배정 방식 · 공급계약 정정 금액 · 합병 존속 · 소멸 ·
   분할 방법 · 소송 피고 · 잠정실적 영업이익 전년 대비를 서식 칸에서 읽어 방향 · 어떻게 · 사실 칸 → records/disclosure_docs/kr
-  (원문은 날마다 받고 버리니, 읽은 결과를 남겨야 지난 날을 다시 부르지 않는다. 자유 문장 공시는 부르지 않음)
+  (원문은 날마다 받고 버리니, 읽은 결과를 남겨야 지난 날을 다시 부르지 않는다)
+- 자유 문장 공시(투자판단 관련 주요경영사항 · 소송 등의 판결 · 결정): 원문 내용을 Gemini 가 읽고 파이썬이 검사(disclosure_read.py)
+  → 같은 records/disclosure_docs/kr 에 방향 · 검사 결과(통과 · 버림 · 갈림 · 읽지 못함) · 모델 · 프롬프트 판. 키 = GEMINI_API_KEY(없으면 건너뜀)
+  정정 공시가 같은 사건(판결 사건번호)의 앞 답과 방향이 다르면 `conflict` 칸에 앞 id. 버림 · 갈림 · 다름 수는 경고 줄 → 운영 현황.
 원문은 접수 번호마다 한 번만 부른다(이미 적은 id 는 건너뜀). 하루 수십 번 — DART 하루 한도(키당 2만)의 작은 몫.
 """
 
@@ -27,6 +30,7 @@ import requests
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import day_records as DR  # noqa: E402
+import disclosure_read as RD  # noqa: E402
 import material_map as MM  # noqa: E402
 
 DOC = "https://opendart.fss.or.kr/api/document.xml"
@@ -85,6 +89,65 @@ def _have(rec, kind):
     return ids
 
 
+def _rows(rec, kind):
+    out = []
+    d = os.path.join(rec, "records", kind)
+    if os.path.isdir(d):
+        for f in sorted(os.listdir(d)):
+            if f.endswith(".jsonl"):
+                with open(os.path.join(d, f), encoding="utf-8") as fh:
+                    for line in fh:
+                        try:
+                            out.append(json.loads(line))
+                        except ValueError:
+                            pass
+    return out
+
+
+def free_rows(rec, frees, key, have_d):
+    """자유 문장 공시 — Gemini 가 읽고 파이썬이 검사. (기록 줄들, 실패 수)"""
+    todo = [(no, r) for no, r in sorted(frees.items()) if f"kr/{no}" not in have_d]
+    if not todo:
+        return [], 0
+    if not os.environ.get("GEMINI_API_KEY"):
+        print(f"::warning::[공시 AI] GEMINI_API_KEY 없음 — 자유 문장 공시 {len(todo)}건 건너뜀(다음 회차에 다시)")
+        return [], 0
+    from llm_chain import LLMPool
+    pool = LLMPool("disclosure-read", label="disclosure-read", quiet=True)
+    try:   # 정식 창 줄에는 회사 이름이 없다 — DART 회사 개황 캐시(코드 → 이름). 판결에서 회사 자리를 읽는 데 씀
+        with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "kr-stocks", "data", "dart_company.json"), encoding="utf-8") as fh:
+            names = {c: (v or {}).get("corp_name") for c, v in (json.load(fh).get("map") or {}).items()}
+    except (OSError, ValueError):
+        names = {}
+    prev = {}
+    for p in _rows(rec, "disclosure_docs/kr"):
+        if p.get("case_no") and p.get("dir"):
+            prev[(p.get("code"), p["case_no"])] = p
+    rows, fail = [], 0
+    for no, r in todo:
+        try:
+            txt = text_of(key, no)
+        except Exception:  # noqa: BLE001
+            fail += 1
+            continue
+        got = RD.read(r.get("t"), txt, r.get("n") or names.get(r.get("c")) or "", pool)
+        d = r["d"]
+        row = {"date": f"{d[:4]}-{d[4:6]}-{d[6:]}", "source": "dart", "id": f"kr/{no}", "code": r.get("c"), "title": r.get("t"), **got}
+        before = prev.get((row["code"], row.get("case_no")))
+        if before and row.get("dir") and before["dir"] != row["dir"] and "정정" in (row["title"] or ""):
+            row["conflict"] = before["id"]
+        if row.get("case_no") and row.get("dir"):
+            prev[(row["code"], row["case_no"])] = row
+        rows.append(row)
+    c = {k: sum(1 for x in rows if x.get("check") == k) for k in ("통과", "버림", "갈림", "읽지 못함")}
+    other = sum(1 for x in rows if x.get("conflict"))
+    print(f"[공시 AI] 자유 문장 {len(rows)} · 통과 {c['통과']} · 버림 {c['버림']} · 갈림 {c['갈림']} · 읽지 못함 {c['읽지 못함']} · 앞 답과 다름 {other}")
+    wait = c["버림"] + c["갈림"] + c["읽지 못함"] + other
+    if wait:
+        print(f"::warning::[공시 AI] 점검 대기 {wait}건 — 버림 {c['버림']} · 갈림 {c['갈림']} · 읽지 못함 {c['읽지 못함']} · 앞 답과 다름 {other}")
+    return rows, fail
+
+
 def record(rec, windows, key=None):
     key = key or os.environ.get("DART_API_KEY")
     if not (rec and key):
@@ -100,13 +163,15 @@ def record(rec, windows, key=None):
             for r in rows or []:
                 if r.get("no"):
                     off[r["no"]] = r
-    dirs = {}
+    dirs, frees = {}, {}
     for w in windows:
         for rows in (w.get("days") or {}).values():
             for r in rows or []:
                 t = str(r.get("t", "")).replace(" ", "")
                 if r.get("no") and READS.search(t) and MM.kr_title_dir(r.get("t"))[1].startswith(("원문", "예상 대비")):
                     dirs[r["no"]] = r
+                elif r.get("no") and RD.is_free(t):
+                    frees[r["no"]] = r
     have_c, have_o, have_d = _have(rec, "contracts/kr"), _have(rec, "offers/kr"), _have(rec, "disclosure_docs/kr")
     rows_c, rows_o, fail = [], [], 0
     for no, r in sorted(con.items()):
@@ -144,9 +209,11 @@ def record(rec, windows, key=None):
         d = r["d"]
         rows_d.append({"date": f"{d[:4]}-{d[4:6]}-{d[6:]}", "source": "dart", "id": f"kr/{no}", "code": r.get("c"), "title": r.get("t"),
                        "dir": dr, "how": how, **facts})
+    rows_f, fail_f = free_rows(rec, frees, key, have_d)
+    fail += fail_f
     n = (DR.append_new(rec, "contracts/kr", rows_c) + DR.append_new(rec, "offers/kr", rows_o)
-         + DR.append_new(rec, "disclosure_docs/kr", rows_d))
-    print(f"[공시 원문] 공급계약 {len(rows_c)} · 증권신고서 · 투자설명서 {len(rows_o)} · 방향 칸 {len(rows_d)} · 실패 {fail} · 새로 적음 {n}")
+         + DR.append_new(rec, "disclosure_docs/kr", rows_d + rows_f))
+    print(f"[공시 원문] 공급계약 {len(rows_c)} · 증권신고서 · 투자설명서 {len(rows_o)} · 방향 칸 {len(rows_d)} · 자유 문장 {len(rows_f)} · 실패 {fail} · 새로 적음 {n}")
     return n
 
 
