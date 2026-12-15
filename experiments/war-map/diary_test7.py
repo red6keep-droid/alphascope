@@ -304,6 +304,9 @@ def story_words(key):
     return list(dict.fromkeys(names + words(m["head"] + " " + " ".join(m["vars"]))))
 
 
+FIGURE = {"전선", "전장", "전황", "진지", "고지", "깃발", "방어선", "이후", "영향", "우리", "바다", "건너"}   # 일지가 늘 쓰는 비유 · 이음 말 — 사실 낱말이 아님
+
+
 def topic_why(topic, toks, flat, q):
     """소재 검사 설명 — 걸렸으면 셋 중 무엇인지와 고칠 길(이름만 주면 물음을 그대로 두고 또 냈다)."""
     if not topic:
@@ -337,7 +340,7 @@ def checks7(key, raw, v, info):
         out.append((1, "첫 문장이 앞 편 물음을 받음", lk["tok"] in first, f"'{lk['tok']}' · 첫 문장 {first[:30]}"))
         # 8차 전 ② 앞 물음의 나머지를 재료 없이 메움 — 앞 물음 낱말이 첫 문장에 있는데 오늘 사실 재료엔 없음
         facts = " ".join(fact_lines(key)).replace(" ", "")
-        extra = [w for w in words(lk.get("prev_q") or "") if w in first and w.replace(" ", "") not in facts
+        extra = [w for w in words(lk.get("prev_q") or "") if w not in FIGURE and w in first and w.replace(" ", "") not in facts
                  and not any(w in t or t in w for t in tokens(lk.get("prev_topic")))]
         out.append((1, "이음 문장에 재료에 없는 앞 물음 낱말 없음", not extra, ", ".join(extra) or "없음"))
     else:

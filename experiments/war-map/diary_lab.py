@@ -170,14 +170,16 @@ def score_key(a, key):
         return {"key": key, "rounds": len(ans), "status": "답 없음", "log": log}
     fails = checks(key, raw)
     done = not fails or len(ans) >= ROUNDS
+    trimmed = []
     if done:
+        raw, fails, trimmed = DD.trim_fix(key, raw, fails)
         raw, fails, sd = DD.drop_say(key, raw, fails)
     else:
         sd = False
     status, v, info, drop = DD.assemble_out(key, raw, fails)
     info = dict(info, say_dropped=sd)
     return {"key": key, "rounds": len(ans), "status": status if done else f"{len(ans) + 1}판 대기",
-            "dropped": drop, "say_dropped": bool(info.get("say_dropped")), "q_dropped": bool(info.get("q_dropped")),
+            "dropped": drop, "trimmed": trimmed, "say_dropped": bool(info.get("say_dropped")), "q_dropped": bool(info.get("q_dropped")),
             "log": log, "title": v.get("title")}
 
 
@@ -191,7 +193,7 @@ def score(a):
             rows.append(r)
     lines = [f"# 전장 일지 시험 — {a.model}", "", "| 편 | 판 | 결과 | 판마다 걸린 것 |", "|---|---|---|---|"]
     for r in rows:
-        tag = r["status"] + (" · 한마디 뺌" if r.get("say_dropped") else "") + (" · 물음 뺌" if r.get("q_dropped") else "") \
+        tag = r["status"] + (" · 한마디 뺌" if r.get("say_dropped") else "") + (" · 물음 뺌" if r.get("q_dropped") else "") + (f" · 문장 {len(r['trimmed'])} 뺌" if r.get("trimmed") else "") \
             + (f" · 칸 {r['dropped']} 뺌" if r.get("dropped") else "")
         fl = " / ".join(f"{x['round']}판: " + ("; ".join(f"{'cut' + str(c) if c else '편'} {n} ({v[:40]})" for c, n, v in x["fails"]) or "없음")
                         for x in r["log"])

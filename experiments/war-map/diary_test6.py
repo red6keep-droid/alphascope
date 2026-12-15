@@ -156,6 +156,8 @@ def weather_checks(key, raw, v, info, record):
             text = text.replace(a, "")
         for word in re.findall(r"흙먼지|먼지|연기|물보라", CARDS[cid][2]):
             text = text.replace(word, "")
+        for word in sorted([CARDS[cid][1]] + list(CARDS[cid][5]), key=len, reverse=True):
+            text = text.replace(word, "")   # 카드 장소 이름에 든 날씨 말(`눈 덮인 고지` · `눈더미`)은 그림의 장소이지 고른 날씨가 아님
         if cid.startswith("X"):  # 무너짐 · 섬광 · 물기둥 장면 — 먼지 · 연기는 장면의 일부
             text = re.sub(r"흙먼지|먼지|연기|매캐", "", text)
         w, t = (rc.get("weather") or "").strip(), (rc.get("time") or "").strip()
@@ -201,7 +203,7 @@ RISE = r"치솟|솟구|뛰어올|날아올|올랐|오른|상승|홀로 버|버�
 
 def clauses(s):
     """쉼표 · `-고 ` · `-며 ` 에서 끊음 — `브로드컴만 올랐고, 마이크로소프트는 밀려났다` 를 종목마다 따로."""
-    return [x for x in re.split(r",|(?<=고) |(?<=며) |(?<=가운데) ", s) if x.strip()]   # `가운데` = `브로드컴이 실적을 발표한 가운데 물가가 떠올랐다`
+    return [x for x in re.split(r",|(?<=고) |(?<=며) |(?<=가운데) |(?<=지만) |(?<=으나) |(?<=는데) ", s) if x.strip()]   # `가운데` = `브로드컴이 실적을 발표한 가운데 물가가 떠올랐다`
 
 
 def day_down(key):
@@ -261,6 +263,8 @@ def fact_checks(key, raw, v):
                 if n not in c:
                     continue
                 d = moves.get(n)
+                before = (c[:c.index(n)].split() or [""])[-1]   # 이름 바로 앞 꾸밈말(`쓰러진 브로드컴` · `하락한 엔비디아`)은 그 종목의 움직임
+                c = (before if re.search(r"[한진린른은]$", before) else "") + " " + c[c.index(n):]   # 그 밖엔 이름 뒤 말만 — `금리 하락과 엔비디아 반등` 의 하락은 엔비디아의 움직임이 아님
                 if (d == "오름" and re.search(FALL, c)) or (d == "내림" and re.search(RISE, c)) or (d is None and re.search(against, c)):
                     bad.append(f"{n}({d or '표에 없음'}) {c.strip()[:30]}")
     out.append((0, "종목 오르내림과 반대로 쓰지 않음", not bad, " / ".join(bad) or "없음"))

@@ -87,7 +87,10 @@ def slot_options(p):
     if not opts:
         return p
     p = OPT.sub("", p)
-    p = re.sub(r"^(     · ([A-Z]\d\d) — 장소: .*)$", lambda m: m.group(1) + (f" / {opts[m.group(2)]}" if m.group(2) in opts else ""), p, flags=re.M)
+    def who(cid):   # 그림 속 캐릭터 — 첫 칸 주인공만 알려 주면 다른 칸에 그림에 없는 캐릭터를 쓴다
+        h = D4.CARD_HERO.get(cid[:1])
+        return f" / 그림 속 캐릭터 = {h}(다른 캐릭터 이름은 이 칸에 쓰지 않는다)" if h else ""
+    p = re.sub(r"^(     · ([A-Z]\d\d) — 장소: .*)$", lambda m: m.group(1) + who(m.group(2)) + (f" / {opts[m.group(2)]}" if m.group(2) in opts else ""), p, flags=re.M)
     return re.sub(r"^   cut1 후보", lambda m: SLOT_RULE + m.group(0), p, count=1, flags=re.M)
 
 

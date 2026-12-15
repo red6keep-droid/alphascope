@@ -175,6 +175,15 @@ def prompt(key):
 ECHO = D3.ECHO + ["카드", "후보", "여가 칸", "포상으로 읽"]
 
 
+def other_slot_ok(c, n, cid, pool):
+    """다른 칸 후보에 적힌 카드를 골랐을 때 — 칸 후보는 같은 묶음을 덜 쓴 순으로 나눈 것뿐이라 그림으로는 어느 칸에 써도 된다.
+    지킬 것은 여가 칸 = 여가 카드 · 첫 칸 = 전투 카드뿐(같은 카드 · 같은 장소 두 번은 `한 편 안 장소 겹침 없음` 이 따로 막는다)."""
+    if cid not in pool or cid not in CARDS:
+        return False
+    lei = "여가" in (CARDS[cid][0] or "")
+    return lei if n in c["leisure"] else (not lei or n > 1)
+
+
 def card_checks(key, raw, v, added=None):
     """칸마다 카드 검사 → [(칸 번호 1부터, 이름, 통과?, 설명)]"""
     c = CANDS[key]
@@ -187,7 +196,7 @@ def card_checks(key, raw, v, added=None):
         for a in added or []:  # 코드가 붙인 문장(세기 말 · 끝 물음)은 앞날 이야기라 날씨 · 밤낮 검사에서 뺌
             text = text.replace(a, "")
         n = i + 1
-        ok_c = cid in s
+        ok_c = cid in s or other_slot_ok(c, n, cid, pool)
         out.append((n, "카드가 후보 안", ok_c, cid or "안 고름"))
         if not ok_c:
             continue
@@ -216,6 +225,14 @@ CARD_HERO = {"X": "하락이", "C": "하락이", "F": "상승이", "J": "상승�
 TIME_WORDS = ["다음 주", "다음 달", "내년", "지난달", "내일 밤", "내일 새벽"]  # 재료에 없으면 때를 바꾼 것
 
 
+def char_in(name, text):
+    """캐릭터 이름으로 쓰였나 — `금리 하락이 가팔라` · `상승이 이어졌다` 의 하락이 · 상승이(오르내림 + 조사)는 캐릭터가 아니다.
+    캐릭터 = 이름 뒤에 조사(는 · 가 · 의 · 도 · 와 · 를 · 에게 · 만)나 문장 부호가 바로 붙을 때."""
+    if name == "분석이":
+        return name in text
+    return bool(re.search(name + r"(?=[는가의도와를에만,.!?]|$)", text))
+
+
 def extra_checks(key, raw, v):
     """4차 결과를 읽고 더한 검사(12-04): 그림에 없는 캐릭터 · 재료에 없는 때 말."""
     out = []
@@ -224,7 +241,7 @@ def extra_checks(key, raw, v):
         cid = (rc.get("card") or "").strip().upper()[:3]
         hero = CARD_HERO.get(cid[:1])
         if cid in CARDS and hero:
-            other = [x for x in CHARS if x != hero and x in (c.get("text") or "")]
+            other = [x for x in CHARS if x != hero and char_in(x, c.get("text") or "")]
             out.append((i + 1, "그림에 없는 캐릭터 없음", not other, f"그림 = {hero}" + (f" · 글에 {', '.join(other)}" if other else "")))
     mat = D3.material_text(D3.material(key))
     text = D2.diary_text(v)

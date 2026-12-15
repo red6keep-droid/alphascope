@@ -475,6 +475,41 @@ def drop_say(key, raw, fails):
     return raw, fails, False
 
 
+def trim_fix(key, raw, fails, limit=3):
+    """걸린 글에서 문장 하나를 빼면 풀리는 걸림(길이 넘김 · 그림에 없는 캐릭터 · 재료에 없는 일정 · 날씨 말 …)은 코드가 뺀다 — 다시 쓰게 해도 같은 문장을 또 쓰는 일이 잦다.
+    뺄 문장 = 빼고 전체 검사를 다시 돌렸을 때 걸림이 가장 많이 주는 문장. 칸마다 두 문장은 남긴다. 나아지지 않으면 그대로.
+    돌려줌 = (raw, fails, 뺀 문장 [[칸, 문장]])."""
+    gone = []
+    while fails and len(gone) < limit:
+        cuts = sorted({c for c, _, _ in fails if c}) if all(c for c, _, _ in fails) else list(range(1, D1.FACTS[key]["cuts"] + 1))
+        best = None
+        for n in cuts:
+            rc = raw.get(f"cut{n}")
+            ss = D6.sentences(rc.get("text") or "") if isinstance(rc, dict) else []
+            if len(ss) < 3:
+                continue
+            for i in range(len(ss)):
+                r2 = dict(raw)
+                r2[f"cut{n}"] = dict(rc, text=" ".join(ss[:i] + ss[i + 1:]))
+                try:
+                    _, _, ch = D4.all_checks(key, r2)
+                except Exception:  # noqa: BLE001
+                    continue
+                f2 = [(c, a, x) for c, a, y, x in ch if not y]
+                score = (_hard(f2), len(f2))
+                if not {(c, a) for c, a, _ in f2} < {(c, a) for c, a, _ in fails}:
+                    continue   # 걸림이 줄기만 해야 함 — 새 걸림(주인공 등장 · 카드 장소 말 …)을 만드는 문장은 빼지 않는다
+                if best is None or score < best[0]:
+                    best = (score, r2, f2, [n, ss[i]])
+        if not best:
+            break
+        _, raw, fails, g = best
+        gone.append(g)
+    if gone:
+        print(f"  {key} 문장 빼고 다시 검사: " + " / ".join(f"cut{n} 「{s[:30]}」" for n, s in gone) + f" → 걸림 {len(fails)}", flush=True)
+    return raw, fails, gone
+
+
 def _hard(fails):
     """내지 않거나 칸을 빼게 만드는 걸림 → (첫 칸 · 편 전체 걸림?, 걸린 칸 수). 작을수록 낫다."""
     bad = {c for c, a, _ in fails if a not in SOFT and a not in Q_CHECKS}
@@ -560,7 +595,13 @@ def one_edition(key, text, df, st, dry=False):
     if not last:
         st["chain"][mkt] = dict(ch, q=None, topic=None)
         return dict(rec_out, status="none", error=(out["tries"][-1] or {}).get("error"))
-    raw, fails, extra = fix_cuts(key, p, last["raw"], last["fails"])
+    raw, fails, trimmed = trim_fix(key, last["raw"], last["fails"])
+    raw, fails, extra = fix_cuts(key, p, raw, fails)
+    if extra and extra.get("used"):
+        raw, fails, t2 = trim_fix(key, raw, fails)
+        trimmed += t2
+    if trimmed:
+        rec_out["trimmed"] = trimmed
     if extra:
         rec_out.update(writes=out["writes"] + 1, models=list(pool().models[-(out["writes"] + 1):]), extra=extra)
     raw, fails, say_dropped = drop_say(key, raw, fails)
