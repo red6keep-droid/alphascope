@@ -58,8 +58,6 @@ CSS = """
 #wf-diary .wf-say{display:flex;align-items:flex-end;gap:10px;}
 #wf-diary .wf-who{flex:none;width:64px;height:64px;transform-origin:50% 100%;}
 #wf-diary .wf-who img{display:block;width:100%;height:100%;object-fit:contain;}
-#wf-diary .wf-who.wf-talk{animation:wf-talk .32s ease-in-out infinite;}
-@keyframes wf-talk{0%,100%{transform:translateY(0) scale(1,1);}40%{transform:translateY(-3px) scale(.97,1.04) rotate(-2deg);}70%{transform:translateY(0) scale(1.03,.97) rotate(1deg);}}
 #wf-diary .wf-bub{position:relative;flex:1;padding:9px 13px;border-radius:14px 14px 14px 4px;background:__BUB__;color:#E5E9F2;}
 #wf-diary .wf-bub small{display:block;font-size:14px;line-height:20px;color:#9AA6BD;}
 #wf-diary.wf-mo .wf-who{opacity:0;transform:translateY(10px);}
