@@ -1,623 +1,4 @@
 {
- "566ab3009ff6": {
-  "lines": [
-   "케빈 워시 연방준비제도 의장의 정책 토론 방식 개편 추진",
-   "연방공개시장위원회 19명의 참가자들의 준비된 성명서 낭독 관행",
-   "5년 지연 발행되는 전체 2일간의 회의 녹취록 공개 관행 변경 검토"
-  ],
-  "tags": [
-   {
-    "scope": "market",
-    "tickers": [],
-    "sector": null,
-    "issue": "RATES_FED",
-    "dir": "positive",
-    "stage": "talk"
-   },
-   {
-    "scope": "market",
-    "tickers": [],
-    "sector": null,
-    "issue": "RATES_FED",
-    "dir": "neutral",
-    "stage": "done"
-   },
-   {
-    "scope": "market",
-    "tickers": [],
-    "sector": null,
-    "issue": "RATES_FED",
-    "dir": "neutral",
-    "stage": "talk"
-   }
-  ],
-  "model": "gemini-3.5-flash-lite",
-  "at": "2026-12-08T12:49:12.855371+00:00",
-  "n_src": 900
- },
- "e1f431bad310": {
-  "lines": [
-   "CNBC 연준 설문조사 응답자들의 12월 및 내년 봄 기준금리 인상 예상",
-   "설문조사 응답자 72%의 에너지 외 부문으로 확산된 인플레이션 우려 표명",
-   "유가 하락세 지속 및 추가 하락 전망"
-  ],
-  "tags": [
-   {
-    "scope": "market",
-    "tickers": [],
-    "sector": null,
-    "issue": "RATES_FED",
-    "dir": "positive",
-    "stage": "talk"
-   },
-   {
-    "scope": "market",
-    "tickers": [],
-    "sector": null,
-    "issue": "INFLATION",
-    "dir": "negative",
-    "stage": "done"
-   },
-   {
-    "scope": "sector",
-    "tickers": [],
-    "sector": "XLE",
-    "issue": "OIL_ENERGY",
-    "dir": "negative",
-    "stage": "talk"
-   }
-  ],
-  "model": "gemini-3.5-flash-lite",
-  "at": "2026-12-08T12:49:12.855371+00:00",
-  "n_src": 900
- },
- "aa24049f01a4": {
-  "lines": [
-   "이란과의 전쟁 개시 이후 항공모함 배치 해군 장병 14명의 극단적 선택 발생",
-   "9곳의 항공모함에서 기록된 124번의 극단적 선택 시도",
-   "이란 작전 관련 미군 사망자 23명 및 전사자 11명 집계"
-  ],
-  "tags": [
-   {
-    "scope": "sector",
-    "tickers": [],
-    "sector": "XLI",
-    "issue": "GEOPOLITICS",
-    "dir": "negative",
-    "stage": "done"
-   },
-   {
-    "scope": "sector",
-    "tickers": [],
-    "sector": "XLI",
-    "issue": "GEOPOLITICS",
-    "dir": "negative",
-    "stage": "done"
-   },
-   {
-    "scope": "sector",
-    "tickers": [],
-    "sector": "XLI",
-    "issue": "GEOPOLITICS",
-    "dir": "negative",
-    "stage": "done"
-   }
-  ],
-  "model": "gemini-3.5-flash-lite",
-  "at": "2026-12-08T12:49:12.855371+00:00",
-  "n_src": 900
- },
- "e0ab44a13fc4": {
-  "lines": [
-   "마이크로소프트 브래드 스미스, 2027년 상반기 AI 안전 규제 법안 통과 촉구",
-   "마이크로소프트, 첨단 AI 개발 및 사용 제한과 정부 배포 차단 권한 부여 제안"
-  ],
-  "tags": [
-   {
-    "scope": "stock",
-    "tickers": [
-     "MSFT"
-    ],
-    "sector": "XLK",
-    "issue": "REGULATION",
-    "dir": "negative",
-    "stage": "done"
-   },
-   {
-    "scope": "stock",
-    "tickers": [
-     "MSFT"
-    ],
-    "sector": "XLK",
-    "issue": "REGULATION",
-    "dir": "negative",
-    "stage": "talk"
-   }
-  ],
-  "model": "groq:qwen/qwen3.8-27b",
-  "at": "2026-12-08T12:50:12.377926+00:00",
-  "n_src": 900
- },
- "6035f23e58eb": {
-  "lines": [
-   "트럼프, 엔비디아 관련 주식 최대 1억400만 달러 손실 가능성 분석 결과",
-   "엔비디아 주가 11월 23일 30% 이상 급등",
-   "트럼프, 엔비디아 관련 투자로 3850만 달러 평가액 증가"
-  ],
-  "tags": [
-   {
-    "scope": "stock",
-    "tickers": [
-     "NVDA"
-    ],
-    "sector": "SMH",
-    "issue": "MARKET_STRUCTURE",
-    "dir": "negative",
-    "stage": "done"
-   },
-   {
-    "scope": "stock",
-    "tickers": [
-     "NVDA"
-    ],
-    "sector": "SMH",
-    "issue": "MARKET_STRUCTURE",
-    "dir": "neutral",
-    "stage": "done",
-    "price": true
-   },
-   {
-    "scope": "stock",
-    "tickers": [
-     "NVDA"
-    ],
-    "sector": "SMH",
-    "issue": "MARKET_STRUCTURE",
-    "dir": "positive",
-    "stage": "done"
-   }
-  ],
-  "model": "groq:qwen/qwen3.8-27b",
-  "at": "2026-12-08T12:50:12.377926+00:00",
-  "n_src": 900
- },
- "3729c346b71a": {
-  "lines": [
-   "2026년 농업법 협상 타결, SNAP 비용 전환 지연 및 연중 E15 허용",
-   "농업법, SNAP으로 로티세리 치킨 등 뜨거운 음식 구매 허용",
-   "농업법, 정부 셧다운 전 임시예산안에 포함해 의회 통과 추진"
-  ],
-  "tags": [
-   {
-    "scope": "sector",
-    "tickers": [],
-    "sector": "XLP",
-    "issue": "FISCAL_POLITICS",
-    "dir": "neutral",
-    "stage": "done"
-   },
-   {
-    "scope": "sector",
-    "tickers": [],
-    "sector": "XLP",
-    "issue": "FISCAL_POLITICS",
-    "dir": "positive",
-    "stage": "done"
-   },
-   {
-    "scope": "sector",
-    "tickers": [],
-    "sector": "XLP",
-    "issue": "FISCAL_POLITICS",
-    "dir": "neutral",
-    "stage": "talk"
-   }
-  ],
-  "model": "groq:qwen/qwen3.8-27b",
-  "at": "2026-12-08T12:50:12.377926+00:00",
-  "n_src": 900
- },
- "344577be55a4": {
-  "lines": [
-   "트럼프의 연방정부 셧다운 시 해외 미군 철수 및 우크라이나 지원 중단 경고"
-  ],
-  "tags": [
-   {
-    "scope": "market",
-    "tickers": [],
-    "sector": null,
-    "issue": "FISCAL_POLITICS",
-    "dir": "negative",
-    "stage": "talk"
-   }
-  ],
-  "model": "gemini-3.5-flash-lite",
-  "at": "2026-12-08T12:51:09.579589+00:00",
-  "n_src": 900
- },
- "d5bffe40d042": {
-  "lines": [
-   "호르무즈 해협에서 LNG 운반선 피격 화재 발생"
-  ],
-  "tags": [
-   {
-    "scope": "sector",
-    "tickers": [],
-    "sector": "XLE",
-    "issue": "GEOPOLITICS",
-    "dir": "negative",
-    "stage": "done"
-   }
-  ],
-  "model": "gemini-3.5-flash-lite",
-  "at": "2026-12-08T12:51:09.579589+00:00",
-  "n_src": 900
- },
- "689fa8c58f15": {
-  "lines": [
-   "스파이스제트 감사인 사임 및 운항 중단",
-   "스파이스제트의 550억 루피 규모 자금 조달 추진"
-  ],
-  "tags": [
-   {
-    "scope": "sector",
-    "tickers": [],
-    "sector": "XLY",
-    "issue": "EARNINGS",
-    "dir": "negative",
-    "stage": "done"
-   },
-   {
-    "scope": "sector",
-    "tickers": [],
-    "sector": "XLY",
-    "issue": "CORP_EVENT",
-    "dir": "positive",
-    "stage": "talk"
-   }
-  ],
-  "model": "gemini-3.5-flash-lite",
-  "at": "2026-12-08T12:51:09.579589+00:00",
-  "n_src": 900
- },
- "6c596c1fdd3f": {
-  "lines": [
-   "11월 중국 수입 41.8% 증가 기록",
-   "11월 중국 수출 30.2% 증가"
-  ],
-  "tags": [
-   {
-    "scope": "sector",
-    "tickers": [],
-    "sector": "XLB",
-    "issue": "TARIFF_TRADE",
-    "dir": "positive",
-    "stage": "done"
-   },
-   {
-    "scope": "sector",
-    "tickers": [],
-    "sector": "XLB",
-    "issue": "TARIFF_TRADE",
-    "dir": "positive",
-    "stage": "done"
-   }
-  ],
-  "model": "gemini-3.5-flash-lite",
-  "at": "2026-12-08T12:51:16.199768+00:00",
-  "n_src": 900
- },
- "64b965ed49cb": {
-  "lines": [
-   "호주중앙은행 기준금리 4.85% 동결"
-  ],
-  "tags": [
-   {
-    "scope": "market",
-    "tickers": [],
-    "sector": null,
-    "issue": "RATES_FED",
-    "dir": "neutral",
-    "stage": "done"
-   }
-  ],
-  "model": "gemini-3.5-flash-lite",
-  "at": "2026-12-08T12:51:16.199768+00:00",
-  "n_src": 900
- },
- "0d35d7656a2b": {
-  "lines": [
-   "미국 국무부 해외 지급 결제 시스템 해킹으로 중단"
-  ],
-  "tags": [
-   {
-    "scope": "market",
-    "tickers": [],
-    "sector": null,
-    "issue": "CORP_EVENT",
-    "dir": "negative",
-    "stage": "done"
-   }
-  ],
-  "model": "gemini-3.5-flash-lite",
-  "at": "2026-12-08T12:51:16.199768+00:00",
-  "n_src": 900
- },
- "651e2dd8ccbd": {
-  "lines": [
-   "미 정부 셧다운 임박, 연방 자금 금요일 자정 만료",
-   "하원, 3월 19일까지 연장하는 임시예산안 통과 추진",
-   "상원, 농업법과 방위권한법 포함 메가빌 추진"
-  ],
-  "tags": [
-   {
-    "scope": "market",
-    "tickers": [],
-    "sector": null,
-    "issue": "FISCAL_POLITICS",
-    "dir": "negative",
-    "stage": "done"
-   },
-   {
-    "scope": "market",
-    "tickers": [],
-    "sector": null,
-    "issue": "FISCAL_POLITICS",
-    "dir": "positive",
-    "stage": "talk"
-   },
-   {
-    "scope": "market",
-    "tickers": [],
-    "sector": null,
-    "issue": "FISCAL_POLITICS",
-    "dir": "positive",
-    "stage": "talk"
-   }
-  ],
-  "model": "groq:qwen/qwen3.8-27b",
-  "at": "2026-12-08T21:46:47.984303+00:00",
-  "n_src": 900
- },
- "849bbd30bba8": {
-  "lines": [
-   "루루레몬, 2027년 상반기까지 신발 사업 철수 발표",
-   "신발 부문 철수로 4분기 약 3000만~3500만 달러 비용 발생",
-   "루루레몬, 3분기 실적 발표와 함께 매출 감소 보고"
-  ],
-  "tags": [
-   null,
-   null,
-   null
-  ],
-  "model": "groq:qwen/qwen3.8-27b",
-  "at": "2026-12-08T21:46:47.984303+00:00",
-  "n_src": 900
- },
- "b2ec55402925": {
-  "lines": [
-   "S&P, 엔비디아 AA 신용등급 부정적 검토에 돌입",
-   "엔비디아, 내부 통제 취약성 이유로 10-Q 보고 지연"
-  ],
-  "tags": [
-   {
-    "scope": "stock",
-    "tickers": [
-     "NVDA"
-    ],
-    "sector": "SMH",
-    "issue": "CREDIT_BANKS",
-    "dir": "negative",
-    "stage": "done"
-   },
-   {
-    "scope": "stock",
-    "tickers": [
-     "NVDA"
-    ],
-    "sector": "SMH",
-    "issue": "REGULATION",
-    "dir": "negative",
-    "stage": "done"
-   }
-  ],
-  "model": "groq:qwen/qwen3.8-27b",
-  "at": "2026-12-08T21:46:47.984303+00:00",
-  "n_src": 900
- },
- "363f6e56b6cf": {
-  "lines": [
-   "의원 주식 거래 금지 법안 통과 추진"
-  ],
-  "tags": [
-   {
-    "scope": "market",
-    "tickers": [],
-    "sector": null,
-    "issue": "REGULATION",
-    "dir": "positive",
-    "stage": "talk"
-   }
-  ],
-  "model": "gemini-3.5-flash-lite",
-  "at": "2026-12-08T21:46:48.943946+00:00",
-  "n_src": 900
- },
- "ab16aaa3466b": {
-  "lines": [],
-  "tags": [],
-  "model": "gemini-3.5-flash-lite",
-  "at": "2026-12-08T21:46:48.943946+00:00",
-  "n_src": 361
- },
- "abc34e212fae": {
-  "lines": [
-   "프린시파멀 파이낸셜 그룹 사이버 보안 문제로 시스템 중단"
-  ],
-  "tags": [
-   null
-  ],
-  "model": "gemini-3.5-flash-lite",
-  "at": "2026-12-08T21:46:48.943946+00:00",
-  "n_src": 900
- },
- "5d1df51dba09": {
-  "lines": [
-   "2026년 3월 스키 장비 대여 및 강습 진행"
-  ],
-  "tags": [
-   {
-    "scope": "sector",
-    "tickers": [],
-    "sector": "XLY",
-    "issue": "OTHER",
-    "dir": "neutral",
-    "stage": "done"
-   }
-  ],
-  "model": "gemini-3.5-flash-lite",
-  "at": "2026-12-08T21:46:52.529715+00:00",
-  "n_src": 900
- },
- "f837f54ae97d": {
-  "lines": [
-   "노동부의 401(k) 대체자산 최종 규정 발표"
-  ],
-  "tags": [
-   {
-    "scope": "market",
-    "tickers": [],
-    "sector": null,
-    "issue": "REGULATION",
-    "dir": "positive",
-    "stage": "done"
-   }
-  ],
-  "model": "gemini-3.5-flash-lite",
-  "at": "2026-12-08T21:46:52.529715+00:00",
-  "n_src": 900
- },
- "31952803a4b1": {
-  "lines": [
-   "스티븐 청 백악관 공보국장의 내년 초 사임",
-   "마이크 왈츠의 백악관 대변인 임명",
-   "스티븐 밀러의 비서실장 교체"
-  ],
-  "tags": [
-   {
-    "scope": "market",
-    "tickers": [],
-    "sector": null,
-    "issue": "OTHER",
-    "dir": "neutral",
-    "stage": "done"
-   },
-   {
-    "scope": "market",
-    "tickers": [],
-    "sector": null,
-    "issue": "OTHER",
-    "dir": "neutral",
-    "stage": "done"
-   },
-   {
-    "scope": "market",
-    "tickers": [],
-    "sector": null,
-    "issue": "OTHER",
-    "dir": "neutral",
-    "stage": "done"
-   }
-  ],
-  "model": "gemini-3.5-flash-lite",
-  "at": "2026-12-08T21:46:52.529715+00:00",
-  "n_src": 900
- },
- "754c6dfe620c": {
-  "lines": [
-   "앤스로픽, 사이버 보안 강화 조치 발표",
-   "앤스로픽과 오픈아이, 인터넷 암호화 약점 발견"
-  ],
-  "tags": [
-   {
-    "scope": "sector",
-    "tickers": [],
-    "sector": "XLK",
-    "issue": "REGULATION",
-    "dir": "positive",
-    "stage": "done"
-   },
-   {
-    "scope": "sector",
-    "tickers": [],
-    "sector": "XLK",
-    "issue": "AI_CAPEX",
-    "dir": "negative",
-    "stage": "done"
-   }
-  ],
-  "model": "gemini-3.5-flash-lite",
-  "at": "2026-12-08T21:46:54.073270+00:00",
-  "n_src": 900
- },
- "1e36e76532bd": {
-  "lines": [
-   "뉴욕시 세컨드홈 세금 첫 고지서 5억 1,600만 달러 발송 (예상)",
-   "세컨드홈 세금 부과 대상 약 6,400곳 집계"
-  ],
-  "tags": [
-   {
-    "scope": "sector",
-    "tickers": [],
-    "sector": "XLRE",
-    "issue": "REAL_ESTATE",
-    "dir": "negative",
-    "stage": "done"
-   },
-   {
-    "scope": "sector",
-    "tickers": [],
-    "sector": "XLRE",
-    "issue": "REAL_ESTATE",
-    "dir": "negative",
-    "stage": "done"
-   }
-  ],
-  "model": "gemini-3.5-flash-lite",
-  "at": "2026-12-08T21:46:54.073270+00:00",
-  "n_src": 900
- },
- "8433b21d747e": {
-  "lines": [
-   "미국 법무부, 엔비디아 기술 중국 밀반출 공모 혐의 기소",
-   "중국 기업인 포함 피고인 3명 기소"
-  ],
-  "tags": [
-   {
-    "scope": "stock",
-    "tickers": [
-     "NVDA"
-    ],
-    "sector": "SMH",
-    "issue": "GEOPOLITICS",
-    "dir": "negative",
-    "stage": "done"
-   },
-   {
-    "scope": "stock",
-    "tickers": [
-     "NVDA"
-    ],
-    "sector": "SMH",
-    "issue": "GEOPOLITICS",
-    "dir": "negative",
-    "stage": "done"
-   }
-  ],
-  "model": "gemini-3.5-flash-lite",
-  "at": "2026-12-08T21:46:54.073270+00:00",
-  "n_src": 900
- },
  "3dac07057dcc": {
   "lines": [
    "인벤티바 간질환 치료제 임상 3상 결과 발표 연기 (예상)",
@@ -4120,6 +3501,290 @@
   ],
   "model": "gemini-3.5-flash-lite",
   "at": "2026-12-15T12:47:14.411519+00:00",
+  "n_src": 900
+ },
+ "08f862d7bfc2": {
+  "lines": [
+   "무료 세금 신고 대상 고객 유료 서비스 유도 행위 조사 결과 발표"
+  ],
+  "tags": [
+   null
+  ],
+  "model": "groq:qwen/qwen3.8-27b",
+  "at": "2026-12-15T21:46:56.723771+00:00",
+  "n_src": 900
+ },
+ "bd4216669ea5": {
+  "lines": [
+   "유나이티드헬스, 2026년 조정 주당 이익 가이던스 20.75달러로 상향",
+   "유나이티드헬스, 2026년 매출 전망 4,495억 달러 제시",
+   "유나이티드헬스, 2027년 조정 주당 이익 최소 23.50달러 전망",
+   "유나이티드헬스, 2027년 매출 4,570억 달러 초과 전망"
+  ],
+  "tags": [
+   null,
+   null,
+   null,
+   null
+  ],
+  "model": "groq:qwen/qwen3.8-27b",
+  "at": "2026-12-15T21:46:56.723771+00:00",
+  "n_src": 900
+ },
+ "4577f948f398": {
+  "lines": [
+   "미네소타 검찰, 국경순찰대원 예수 오초아 살인 혐의로 기소",
+   "피고인 예수 오초아, 2도 살인 및 범법 중 살인 혐의 적용",
+   "예수 오초아, 최대 40년 징역형 및 100만 달러 보석금 결정"
+  ],
+  "tags": [
+   {
+    "scope": "sector",
+    "tickers": [],
+    "sector": "XLI",
+    "issue": "GEOPOLITICS",
+    "dir": "negative",
+    "stage": "done"
+   },
+   {
+    "scope": "sector",
+    "tickers": [],
+    "sector": "XLI",
+    "issue": "GEOPOLITICS",
+    "dir": "negative",
+    "stage": "done"
+   },
+   {
+    "scope": "sector",
+    "tickers": [],
+    "sector": "XLI",
+    "issue": "GEOPOLITICS",
+    "dir": "negative",
+    "stage": "done"
+   }
+  ],
+  "model": "groq:qwen/qwen3.8-27b",
+  "at": "2026-12-15T21:46:56.723771+00:00",
+  "n_src": 900
+ },
+ "5451871e3d9a": {
+  "lines": [
+   "뉴욕 연방준비은행 존 윌리엄스 총재의 추가 금리 인상 시사",
+   "2029년까지 물가상승률 2% 목표 달성 전망",
+   "실업률 3.75% 하락 전망"
+  ],
+  "tags": [
+   {
+    "scope": "market",
+    "tickers": [],
+    "sector": null,
+    "issue": "RATES_FED",
+    "dir": "negative",
+    "stage": "talk"
+   },
+   {
+    "scope": "market",
+    "tickers": [],
+    "sector": null,
+    "issue": "INFLATION",
+    "dir": "positive",
+    "stage": "talk"
+   },
+   {
+    "scope": "market",
+    "tickers": [],
+    "sector": null,
+    "issue": "GROWTH_JOBS",
+    "dir": "positive",
+    "stage": "talk"
+   }
+  ],
+  "model": "gemini-3.5-flash-lite",
+  "at": "2026-12-15T21:47:00.748162+00:00",
+  "n_src": 900
+ },
+ "a4f9c99d3111": {
+  "lines": [
+   "미국 국세청 납세자지원센터 인력 부족 지속",
+   "2025 회계연도 납세자지원센터 이용자 약 200만 명 기록"
+  ],
+  "tags": [
+   {
+    "scope": "market",
+    "tickers": [],
+    "sector": null,
+    "issue": "REGULATION",
+    "dir": "negative",
+    "stage": "done"
+   },
+   {
+    "scope": "market",
+    "tickers": [],
+    "sector": null,
+    "issue": "REGULATION",
+    "dir": "neutral",
+    "stage": "done"
+   }
+  ],
+  "model": "gemini-3.5-flash-lite",
+  "at": "2026-12-15T21:47:00.748162+00:00",
+  "n_src": 900
+ },
+ "316ef0a9858e": {
+  "lines": [
+   "코인베이스의 미국 고객 대상 주식 무기한 선물 출시",
+   "엔비디아와 애플 포함한 55개 종목 상장"
+  ],
+  "tags": [
+   {
+    "scope": "stock",
+    "tickers": [
+     "COIN"
+    ],
+    "sector": "XLF",
+    "issue": "CORP_EVENT",
+    "dir": "positive",
+    "stage": "done"
+   },
+   {
+    "scope": "stock",
+    "tickers": [
+     "COIN"
+    ],
+    "sector": "XLF",
+    "issue": "CORP_EVENT",
+    "dir": "neutral",
+    "stage": "done"
+   }
+  ],
+  "model": "gemini-3.5-flash-lite",
+  "at": "2026-12-15T21:47:00.748162+00:00",
+  "n_src": 900
+ },
+ "f5b80dcbb850": {
+  "lines": [
+   "S&P 500 지수 11월 20일 주간 약 9% 하락",
+   "연준 12월 9일 금리 인상 및 2027년 2번 추가 인상 전망",
+   "S&P 500 지수 12월 10일 2.9% 하락",
+   "애플 주가 3.8% 하락"
+  ],
+  "tags": [
+   {
+    "scope": "market",
+    "tickers": [],
+    "sector": null,
+    "issue": "MARKET_STRUCTURE",
+    "dir": "neutral",
+    "stage": "done",
+    "price": true
+   },
+   {
+    "scope": "market",
+    "tickers": [],
+    "sector": null,
+    "issue": "RATES_FED",
+    "dir": "negative",
+    "stage": "done"
+   },
+   {
+    "scope": "market",
+    "tickers": [],
+    "sector": null,
+    "issue": "MARKET_STRUCTURE",
+    "dir": "neutral",
+    "stage": "done",
+    "price": true
+   },
+   {
+    "scope": "stock",
+    "tickers": [
+     "AAPL"
+    ],
+    "sector": "XLK",
+    "issue": "MARKET_STRUCTURE",
+    "dir": "neutral",
+    "stage": "done",
+    "price": true
+   }
+  ],
+  "model": "groq:qwen/qwen3.8-27b",
+  "at": "2026-12-15T21:47:58.104705+00:00",
+  "n_src": 900
+ },
+ "2e08ab1acc48": {
+  "lines": [],
+  "tags": [],
+  "model": "groq:qwen/qwen3.8-27b",
+  "at": "2026-12-15T21:47:58.104705+00:00",
+  "n_src": 361
+ },
+ "f094c9e04f60": {
+  "lines": [
+   "CNBC 설문 58%가 최근 수개월간 AI 플랫폼 사용",
+   "AI 사용률 2025년 12월 대비 10%p 증가"
+  ],
+  "tags": [
+   {
+    "scope": "market",
+    "tickers": [],
+    "sector": null,
+    "issue": "AI_CAPEX",
+    "dir": "positive",
+    "stage": "done"
+   },
+   {
+    "scope": "market",
+    "tickers": [],
+    "sector": null,
+    "issue": "AI_CAPEX",
+    "dir": "positive",
+    "stage": "done"
+   }
+  ],
+  "model": "groq:qwen/qwen3.8-27b",
+  "at": "2026-12-15T21:47:58.104705+00:00",
+  "n_src": 900
+ },
+ "0f036156899a": {
+  "lines": [
+   "이번 달 초 90% 상회했던 S&P 500 연말 상승 전망 확률 하락",
+   "화요일 오후 2시 기준 S&P 500 연간 1.2% 상승 기록"
+  ],
+  "tags": [
+   {
+    "scope": "market",
+    "tickers": [],
+    "sector": null,
+    "issue": "MARKET_STRUCTURE",
+    "dir": "neutral",
+    "stage": "done",
+    "price": true
+   },
+   {
+    "scope": "market",
+    "tickers": [],
+    "sector": null,
+    "issue": "MARKET_STRUCTURE",
+    "dir": "neutral",
+    "stage": "done",
+    "price": true
+   }
+  ],
+  "model": "gemini-3.5-flash-lite",
+  "at": "2026-12-15T21:47:59.963839+00:00",
+  "n_src": 900
+ },
+ "06fed401bdf3": {
+  "lines": [
+   "프린시파얼 파이낸셜 그룹 12일간의 401(k) 접속 중단 이후 서비스 복구",
+   "프린시파얼 12월 2일 의심스러운 활동 감지 후 12월 3일 고객 시스템 오프라인 전환"
+  ],
+  "tags": [
+   null,
+   null
+  ],
+  "model": "gemini-3.5-flash-lite",
+  "at": "2026-12-15T21:47:59.963839+00:00",
   "n_src": 900
  }
 }

@@ -1,52 +1,115 @@
 {
-  "updated_at": "2026-12-15 12:47:14 UTC",
+  "updated_at": "2026-12-15 21:47:59 UTC",
   "items": [
     {
-      "title": "Higher gift prices loom over holiday shopping, but few shoppers plan to spend more, CNBC survey finds",
+      "title": "H&R Block to pay $5 million in refunds in free tax filing settlement",
+      "title_ko": "H&R 블록, 무료 세무 신고 합의로 500만 달러 환불 지급",
+      "summary_ko": "유가 하락이 연준의 압박을 덜어주고 주식 시장에 도움이 되는 방법",
       "source": "CNBC",
-      "link": "https://www.cnbc.com/2026/12/15/holiday-shopping-gift-prices-survey-2026.html",
-      "published": "2026-12-15 12:26:17",
-      "title_ko": "CNBC 조사: 홀리데이 쇼핑 물가 상승 우려에도 지출 확대 계획은 적어",
-      "summary_ko": "지출을 늘릴 계획인 이들 중 46%는 비용 상승을 이유로 지목",
-      "lines": [
-        "CNBC 여론조사에서 유권자 71%가 연말 선물 가격 상승을 체감 또는 예상",
-        "연말 선물 지출을 늘릴 계획인 응답자 중 46%가 물가 상승을 이유로 지목",
-        "올해 연말 쇼핑에서 지출을 늘릴 것이라고 답한 쇼핑객은 16% (예상)"
-      ]
-    },
-    {
-      "title": "Santoli: How the stock market lost its mojo instead of getting a normal year-end bid",
-      "title_ko": "산톨리: 주식시장이 평범한 연말 매수세 대신 활력을 잃은 이유",
-      "summary_ko": "트럼프 사이버 수장 지명자, 펜타곤의 AI 거기업 블랙리스트 지정 도운 뒤 앤트로픽에 투자",
-      "source": "CNBC",
-      "link": "https://www.cnbc.com/2026/12/15/santoli-how-stock-market-lost-mojo.html",
-      "published": "2026-12-15 12:24:43",
+      "link": "https://www.cnbc.com/2026/12/15/hr-block-free-tax-filing-settlement.html",
+      "published": "2026-12-15 21:45:26",
       "tag": "그 밖",
-      "bundle": 4,
+      "bundle": 2,
       "lines": [
-        "산톨리: 주식시장이 평범한 연말 매수세 대신 활력을 잃은 이유",
-        "트럼프 사이버 수장 지명자, 펜타곤의 AI 거기업 블랙리스트 지정 도운 뒤 앤트로픽에 투자",
-        "젤렌스키 대통령, 유럽 지도자들의 푸틴 압박에 사임 표명",
-        "미·중 무역 휴전 합의 1월 10일 만료 예정"
+        "H&R 블록, 무료 세무 신고 합의로 500만 달러 환불 지급",
+        "유가 하락이 연준의 압박을 덜어주고 주식 시장에 도움이 되는 방법"
       ]
     },
     {
-      "title": "Pfizer unveils soft 2027 forecast, expecting $5 billion hit from patent expirations",
+      "title": "UnitedHealth issues mixed 2027 outlook as it cuts costs",
       "source": "CNBC",
-      "link": "https://www.cnbc.com/2026/12/15/pfizer-2027-earnings-guidance.html",
-      "published": "2026-12-15 12:13:43",
-      "title_ko": "화이자, 특허 만료로 50억 달러 타격 예상하며 부진한 2027년 전망 발표",
-      "summary_ko": "화이자는 특정 구형 제품의 독점권 상실로 내년에 전년 대비 50억 달러의 매출 타격을 입을 것이라고 구체적으로 언급",
+      "link": "https://www.cnbc.com/2026/12/15/unitedhealth-2027-financial-outlook.html",
+      "published": "2026-12-15 21:23:39",
+      "title_ko": "유나이티드헬스, 비용 절감 추진 속 혼조세를 보인 2027년 전망 발표",
+      "summary_ko": "수요일 예정된 투자자의 날을 앞두고 2027년 가이던스 공개",
       "lines": [
-        "화이자가 특허 만료로 내년 50억 달러 규모의 매출 타격을 예상",
-        "화이자의 내년 조정 주당순이익 전망치가 2.70~2.90달러로 집계"
+        "유나이티드헬스, 2026년 조정 주당 이익 가이던스 20.75달러로 상향",
+        "유나이티드헬스, 2026년 매출 전망 4,495억 달러 제시",
+        "유나이티드헬스, 2027년 조정 주당 이익 최소 23.50달러 전망",
+        "유나이티드헬스, 2027년 매출 4,570억 달러 초과 전망"
+      ]
+    },
+    {
+      "title": "Border Patrol agent charged with murder of Alex Pretti in Minneapolis",
+      "source": "CNBC",
+      "link": "https://www.cnbc.com/2026/12/15/alex-pretti-murder-dhs-jesus-ochoa-minneapolis.html",
+      "published": "2026-12-15 20:49:39",
+      "title_ko": "미네소타주에서 알렉스 프레티 살해 혐의로 국경수비대 요원 기소",
+      "summary_ko": "트럼프 행정부의 미네소타주 이민 단속 중 발생",
+      "lines": [
+        "미네소타 검찰, 국경순찰대원 예수 오초아 살인 혐의로 기소",
+        "피고인 예수 오초아, 2도 살인 및 범법 중 살인 혐의 적용",
+        "예수 오초아, 최대 40년 징역형 및 100만 달러 보석금 결정"
+      ]
+    },
+    {
+      "title": "New York Fed President Williams points to more rate hikes, cites AI's impact",
+      "source": "CNBC",
+      "link": "https://www.cnbc.com/2026/12/15/rate-hikes-ai-new-york-fed-williams.html",
+      "published": "2026-12-15 20:34:26",
+      "title_ko": "뉴욕 연은 윌리엄스 총재, AI의 영향 언급하며 추가 금리 인상 시사",
+      "summary_ko": "윌리엄스 총재, 인플레이션 하락 확신하나 중앙은행의 지속적 금리 인상 필요성 언급",
+      "lines": [
+        "뉴욕 연방준비은행 존 윌리엄스 총재의 추가 금리 인상 시사",
+        "2029년까지 물가상승률 2% 목표 달성 전망",
+        "실업률 3.75% 하락 전망"
+      ]
+    },
+    {
+      "title": "IRS staffing shortages limit in-person help for taxpayers, federal watchdog says",
+      "source": "CNBC",
+      "link": "https://www.cnbc.com/2026/12/15/irs-taxpayer-assistance-centers-staffing-shortages.html",
+      "published": "2026-12-15 20:28:45",
+      "title_ko": "국세청 인력 부족으로 납세자에 대한 대면 지원이 제한되고 있다고 연방 감시 기관이 밝혔습니다",
+      "summary_ko": "정부책임처에 따르면 국세청 지원 센터는 2022 회계연도 이후 만성적 인력 부족 상태",
+      "lines": [
+        "미국 국세청 납세자지원센터 인력 부족 지속",
+        "2025 회계연도 납세자지원센터 이용자 약 200만 명 기록"
+      ]
+    },
+    {
+      "title": "Coinbase launches stock perpetual futures for U.S. customers in push toward round-the-clock trading",
+      "source": "CNBC",
+      "link": "https://www.cnbc.com/2026/12/15/coinbase-us-stock-perpetual-futures.html",
+      "published": "2026-12-15 20:25:57",
+      "title_ko": "코인베이스, 24시간 거래 추진의 일환으로 미국 고객 대상 주식 무기한 선물 출시",
+      "summary_ko": "JP모건, 맥도날드, 버크셔 해서웨이, 엔비디아, 애플 포함 55개 주식 선물 상장",
+      "lines": [
+        "코인베이스의 미국 고객 대상 주식 무기한 선물 출시",
+        "엔비디아와 애플 포함한 55개 종목 상장"
+      ]
+    },
+    {
+      "title": "As the AI trade cracks, Apple's options are doing something unusual. Here's one way to play it",
+      "source": "CNBC",
+      "link": "https://www.cnbc.com/2026/12/15/as-the-ai-trade-cracks-apples-options-are-doing-something-unusual-heres-one-way-to-play-it.html",
+      "published": "2026-12-15 20:10:10",
+      "title_ko": "AI 거래가 흔들리는 가운데 애플의 옵션 시장이 이례적인 움직임을 보이고 있습니다. 이에 대처하는 한 가지 방법은 다음과 같습니다",
+      "summary_ko": "줄리아 스피나, 애플의 내재 변동성과 실현 변동성 비교",
+      "lines": [
+        "S&P 500 지수 11월 20일 주간 약 9% 하락",
+        "연준 12월 9일 금리 인상 및 2027년 2번 추가 인상 전망",
+        "S&P 500 지수 12월 10일 2.9% 하락",
+        "애플 주가 3.8% 하락"
+      ]
+    },
+    {
+      "title": "People from all walks of life are using AI more than ever before, CNBC survey finds",
+      "source": "CNBC",
+      "link": "https://www.cnbc.com/2026/12/15/ai-usage-survey.html",
+      "published": "2026-12-15 19:37:12",
+      "title_ko": "CNBC 조사에 따르면 모든 계층의 사람들이 그 어느 때보다 인공지능을 더 많이 사용하고 있습니다",
+      "summary_ko": "CNBC 조사에서 모든 인구 통계층의 인공지능 사용 증가 확인",
+      "lines": [
+        "CNBC 설문 58%가 최근 수개월간 AI 플랫폼 사용",
+        "AI 사용률 2025년 12월 대비 10%p 증가"
       ]
     },
     {
       "title": "Apple starts shipping first U.S.-made Mac minis from Houston",
       "source": "CNBC",
       "link": "https://www.cnbc.com/2026/12/15/apple-starts-shipping-first-us-made-mac-minis-from-houston.html",
-      "published": "2026-12-15 12:00:01",
+      "published": "2026-12-15 19:27:27",
       "title_ko": "애플, 휴스턴서 최초의 미국산 맥 미니 출하 개시",
       "summary_ko": "애플은 올해 초 일부 컴퓨터 생산을 미국으로 이전한 후 휴스턴 공장에서 맥 미니 출하를 시작함",
       "lines": [
@@ -55,114 +118,55 @@
       ]
     },
     {
-      "title": "G20 미중 정상회담",
-      "title_ko": "G20 미중 정상회담",
-      "summary_ko": "트럼프와 시진핑의 G20 회담은 무역 협상과 AI 규제 등 주요 현안에 대한 실질적 진전 여부가 관건",
+      "title": "연준 추가 금리 인상 필요성",
+      "title_ko": "연준 추가 금리 인상 필요성",
+      "summary_ko": "인플레이션 압력이 전방위적으로 거세지고 있어 연준이 금리 인상으로 대응해야 할 상황",
       "source": "블룸버그",
-      "link": "https://www.youtube.com/watch?v=pH4EoukIqlc",
-      "published": "2026-12-15 11:57:53",
+      "link": "https://www.youtube.com/watch?v=uAVPde3gEQo",
+      "published": "2026-12-15 18:32:07",
+      "kind": "media",
+      "tag": "금리 · 연준",
+      "direction": "positive",
+      "n_channels": 7,
+      "lines": [
+        "연준의 2027년 코어 인플레이션 전망치 2.7% 기록",
+        "미국 실업률 약 4% 수준 유지",
+        "소기업 37% 가격 인상 계획 발표",
+        "RBC 프랜시스 도널드 발언 : 인플레이션이 모든 곳에서 잘못된 방향으로 움직이고 있어 연준의 금리 인상 대응 필요",
+        "RBC 프랜시스 도널드 발언 : 경제 내 불균형이 심화된 상황이라 연준은 매우 느린 속도로 금리 정책을 운용해야 할 것"
+      ]
+    },
+    {
+      "title": "G20 회의 AI 안전 및 사이버 보안 논의",
+      "title_ko": "G20 회의 AI 안전 및 사이버 보안 논의",
+      "summary_ko": "G20 회의에서 AI 안전과 사이버 보안에 대한 각국 정상들의 우려와 대응 방안이 논의",
+      "source": "CNBC",
+      "link": "https://www.youtube.com/watch?v=btMV7d0N15U",
+      "published": "2026-12-15 17:23:11",
       "kind": "media",
       "tag": "지정학",
       "direction": "neutral",
       "n_channels": 3,
       "lines": [
-        "트럼프 대통령과 시진핑 주석의 G20 정상회의 기간 비공개 만찬 예정",
-        "블룸버그 유럽 담당 수석 특파원 발언 : 이번 회담에서 구체적인 무역 합의가 도출될 가능성은 낮게 평가"
+        "플로리다 G20 만찬에 일론 머스크, 샘 알트먼 등 주요 테크 기업 CEO 참석",
+        "핀란드 대통령, 6개월 이내 AI 재난 발생 가능성 경고",
+        "크리스 크렙스 발언 : AI 기반 공격은 24시간 중단없이 작동하여 모든 취약점을 빠르게 찾아냄"
       ]
     },
     {
-      "title": "Tesla shares rise as Musk's EV maker gets EU approval for assisted driving system",
-      "source": "CNBC",
-      "link": "https://www.cnbc.com/2026/12/15/tesla-eu-assisted-driving.html",
-      "published": "2026-12-15 11:56:54",
-      "title_ko": "테슬라 주가 상승, 머스크의 전기차 업체 EU서 주행 보조 시스템 승인 획득",
-      "summary_ko": "테슬라는 유럽연합 국가들이 자사의 주행 보조 시스템에 찬성 투표를 했다고 밝힘",
-      "lines": [
-        "유럽연합의 테슬라 주행 보조 시스템 승인",
-        "시간외 거래에서 테슬라 주가 1.88% 상승"
-      ]
-    },
-    {
-      "title": "Read the email threatening to end the Lakers' TV deal",
-      "source": "CNBC",
-      "link": "https://www.cnbc.com/2026/12/14/read-the-email-threatening-to-end-the-lakers-tv-deal.html",
-      "published": "2026-12-15 10:29:23",
-      "title_ko": "레이커스 TV 중계권 계약 해지 위협 이메일 내용 공개",
-      "summary_ko": "차터 커뮤니케이션즈는 12월 31일부터 레이커스에 연간 TV 중계권료 지급을 중단할 계획이라고 통보",
-      "lines": [
-        "차터 커뮤니케이션스의 레이커스 TV 중계권료 지급 중단 통보",
-        "2026년 12월 31일 이후 TV 권리 수수료 지급 중단 계획"
-      ]
-    },
-    {
-      "title": "Exxon told senators a proposed oil windfall tax would raise fuel costs",
-      "source": "CNBC",
-      "link": "https://www.cnbc.com/2026/12/15/exxon-windfall-tax-iran-war-oil-profits.html",
-      "published": "2026-12-15 10:00:01",
-      "title_ko": "엑슨모빌, 상원에 제안된 석유 초과이윤세가 연료비를 인상할 것이라고 경고",
-      "summary_ko": "엑슨모빌은 과도한 초과이윤세가 연료비를 인상할 것이라고 경고",
-      "lines": [
-        "엘리자베스 워런 및 셸든 화이트하우스 상원의원의 6월 조사 착수",
-        "엑슨모빌의 과도한 윈드폴 세금 부과 시 연료비 상승 경고",
-        "미국과 이스라엘의 이란 전쟁 개시 시점인 2월 28일"
-      ]
-    },
-    {
-      "title": "Nvidia shares erase all gains since Jensen Huang returned as CEO",
-      "source": "CNBC",
-      "link": "https://www.cnbc.com/2026/12/15/nvidia-stock-jensen-huang-return.html",
-      "published": "2026-12-15 09:10:31",
-      "title_ko": "엔비디아 주가, 젠슨 황 CEO 복귀 이후 상승분 모두 반납",
-      "summary_ko": "엔비디아 주가는 123.62달러로 마감하여 2025년 5월 이후 최저치를 기록",
-      "lines": [
-        "엔비디아 주가 3.1% 하락 기록",
-        "엔비디아 종가 123.62달러 기록",
-        "스톤엑스 코디 에크리 애널리스트 엔비디아 목표주가 200달러로 하향 조정"
-      ]
-    },
-    {
-      "title": "Trump touts $500 billion India trade deal as 'one of the biggest ever.' Here are 3 big takeaways",
-      "source": "CNBC",
-      "link": "https://www.cnbc.com/2026/12/15/india-us-trade-g20-trump-modi.html",
-      "published": "2026-12-15 08:33:48",
-      "title_ko": "트럼프, 5,000억 달러 규모 인도 무역 협정을 '역대 최대 규모 중 하나'로 치켜세워... 주요 시사점 3가지",
-      "summary_ko": "양측의 열광적인 발표에도 불구하고 협정에 대한 세부 사항은 부족한 상태",
-      "lines": [
-        "미국과 인도 5000억 달러 규모 임시 무역 협정 체결 발표",
-        "미국과 인도 무역 협정 프레임워크 2월 합의"
-      ]
-    },
-    {
-      "title": "미국 달러화 강세와 연준 추가 금리 인상",
-      "title_ko": "미국 달러화 강세와 연준 추가 금리 인상",
-      "summary_ko": "내년 추가 금리 인상 예상과 유동성 선호 현상으로 미국 달러화가 강세를 보임",
+      "title": "AI 인프라 투자와 지출 전망",
+      "title_ko": "AI 인프라 투자와 지출 전망",
+      "summary_ko": "AI 인프라 투자는 최소 1년 더 이어질 것으로 보이며 2028년에 정점에 이를 것으로 예상됨",
       "source": "블룸버그",
-      "link": "https://www.youtube.com/watch?v=lNT1UM88NOQ",
-      "published": "2026-12-15 08:29:45",
+      "link": "https://www.youtube.com/watch?v=mEErL442cds",
+      "published": "2026-12-15 14:33:03",
       "kind": "media",
-      "tag": "금리 · 연준",
-      "direction": "negative",
-      "n_channels": 7,
+      "tag": "AI 투자 · 반도체 수요",
+      "direction": "positive",
+      "n_channels": 4,
       "lines": [
-        "미국 달러화 2025년 4월 이후 최고치 기록",
-        "블룸버그 기자 발언 : 내년 추가 금리 인상 예상",
-        "블룸버그 기자 발언 : 투자자들이 가장 유동성이 높은 통화를 보유하도록 보상받는 시나리오"
-      ]
-    },
-    {
-      "title": "미국 반도체 장비 수출 통제 및 매치법",
-      "title_ko": "미국 반도체 장비 수출 통제 및 매치법",
-      "summary_ko": "미국의 대중국 반도체 장비 유지보수 규제 강화 우려로 칩 장비사들의 낙폭이 컸다",
-      "source": "MTN 투자뉴스7",
-      "link": "https://www.youtube.com/watch?v=3g0K3hmqk4I",
-      "published": "2026-12-14 22:44:37",
-      "kind": "media",
-      "tag": "규제 · 산업정책",
-      "direction": "negative",
-      "n_channels": 3,
-      "lines": [
-        "하원 규칙위 매치법 재심의 진행 및 동맹국 장비 통제 압박",
-        "MTN 투자뉴스7 진행자 발언 : 중국 사업 비중이 높은 장비사들의 실적 피해 우려가 커짐"
+        "헨닝앤드월시 케빈 맨 발언 : AI 혁명은 아직 초기 단계이며 적어도 1년 더 지출이 이어질 것으로 예상",
+        "헨닝앤드월시 케빈 맨 발언 : AI 지출은 2028년에 정점에 이를 것으로 예상"
       ]
     }
   ]
