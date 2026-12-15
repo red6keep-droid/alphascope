@@ -306,12 +306,24 @@ def kr_doc_dir(title, text):
     base = kr_title_dir(title)
     tt = str(title or "").replace(" ", "")
     facts = {}
-    if "유상증자" in tt or "사채권발행" in tt or "청약결과" in tt:
+    if "유상증자" in tt or "사채권발행" in tt or "청약결과" in tt or "사채등의발행결과" in tt:
         m = re.search(r"(?:증자방식|발행방법|배정방법|사채발행방법|모집방법)\s*:?\s*(\S+)", t)
         if m:
             facts["way"] = m.group(1)
-            if "제3자" in m.group(1) or "사모" in m.group(1):
-                return None, "방향 모름:제3자배정 · 사모", facts
+        if "발행결과" in tt:   # 결정 공시를 따름(규칙 7) — 12-15 사용자
+            return None, "결과:결정 공시를 따름(새 재료 아님)", facts
+        if "정정" in tt:   # 정정사항에 금액 · 가격 · 방식이 없으면 문구 · 절차 보완 = 새 재료 아님(정정 규칙)
+            i = t.find("정정사항")
+            sec = t[i:i + 3000].split("주요사항보고서 /", 1)[0] if i >= 0 else ""
+            if sec and not re.search(r"권면|발행가액|전환가액|행사가액|신주의 종류와 수|증자방식|사채발행방법|자금조달의 목적", sec):
+                return None, "정정:문구 · 절차 보완(새 재료 아님)", facts
+        if m:
+            if "제3자" in m.group(1):   # 주식 수 늘어 기존 주주 몫 줄어듦 ▼ · 전략적 투자자 배정이면 ▲ — 12-15 사용자
+                if "전략적" in t:
+                    return UP, "원문:제3자배정 · 전략적 투자자", facts
+                return DOWN, "원문:제3자배정(몫 줄어듦)", facts
+            if "사모" in m.group(1):    # 사모 전환 · 신주인수권부 사채 = 빚 + 나중에 몫 줄어듦 ▼ — 12-15 사용자
+                return DOWN, "원문:사모 사채(빚 · 몫 줄어듦)", facts
             if "주주배정" in m.group(1) or "일반공모" in m.group(1) or "공모" in m.group(1):
                 return DOWN, "원문", facts
     if "정정" in tt and "단일판매" in tt:
