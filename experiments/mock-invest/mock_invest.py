@@ -387,7 +387,8 @@ BAR_CSS = """<style>
 .mi-fine{margin:10px 0 0;font-size:14px;line-height:20px;color:#6B7280;word-break:keep-all;}
 [data-mi-side][hidden]{display:none !important;}
 @media (max-width:900px){.mi-bar{bottom:calc(71px + env(safe-area-inset-bottom));}}
-.mi-fold{flex:none;display:inline-flex;align-items:center;justify-content:center;width:32px;height:44px;margin:0 -4px 0 -6px;padding:0;border:0;background:none;color:#6B7280;cursor:pointer;}
+.mi-fold{flex:none;display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;width:36px;height:36px;padding:0;border:1px solid #E2E8F0;border-radius:8px;background:#fff;color:#111;cursor:pointer;}
+.mi-hold{text-align:right;}
 .mi-mini{position:fixed;right:14px;bottom:14px;z-index:44;display:none;align-items:center;gap:4px;height:40px;padding:0 14px;border:1px solid #E2E8F0;border-radius:20px;background:#fff;
   box-shadow:0 2px 8px rgba(0,0,0,.12);font:inherit;font-size:15px;line-height:22px;font-weight:700;color:#111;cursor:pointer;}
 @media (max-width:900px){.mi-mini{bottom:calc(85px + env(safe-area-inset-bottom));}}
@@ -481,11 +482,13 @@ def stock_page(base, out, s, hold, demo):
     down = '<svg viewBox="0 0 16 16" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6l4 4 4-4"/></svg>'
     up = '<svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10l4-4 4 4"/></svg>'
     # 접기 = 왼쪽 ⌄ → 줄이 사라지고 오른쪽 아래 작은 `모의투자 ⌃` 단추만 남음 → 누르면 다시 펼침. 이 브라우저가 기억(모든 종목 페이지 같이), 끄기는 모의투자 설정 (12-15 사용자)
-    bar = (f'<div class="mi-pad"></div><div class="mi-bar"><div><button class="mi-fold" type="button" data-mi-fold="1" aria-label="모의투자 줄 접기">{down}</button>'
+    # 줄 순서 = 왼쪽 매수 · 매도 → 오른쪽 보유 글(오른쪽 맞춤) → 맨 오른쪽 접기 (12-15 사용자)
+    bar = (f'<div class="mi-pad"></div><div class="mi-bar"><div>'
+           f'<button class="mi-btn" type="button" data-mi-open="buy" style="background:{dk.UP};">매수</button>'
+           f'<button class="mi-btn" type="button" data-mi-open="sell" style="background:{dk.DOWN};">매도</button>'
            f'<span class="mi-hold"><b>모의투자</b>'
            f'<span>{esc(hold_txt)}{MS.updown(g, pctv(g), 15)}</span></span>'
-           f'<button class="mi-btn" type="button" data-mi-open="buy" style="background:{dk.UP};">매수</button>'
-           f'<button class="mi-btn" type="button" data-mi-open="sell" style="background:{dk.DOWN};">매도</button></div></div>'
+           f'<button class="mi-fold" type="button" data-mi-fold="1" aria-label="모의투자 줄 접기">{down}</button></div></div>'
            f'<button class="mi-mini" type="button" data-mi-unfold="1" aria-label="모의투자 줄 펼치기">모의투자{up}</button>'
            "<script>(function(){var K='nf-mi-fold',b=document.body;try{if(localStorage.getItem(K)==='1')b.classList.add('mi-folded');}catch(e){}"
            "document.addEventListener('click',function(e){var f=e.target.closest('[data-mi-fold]'),u=e.target.closest('[data-mi-unfold]');if(!f&&!u)return;"
