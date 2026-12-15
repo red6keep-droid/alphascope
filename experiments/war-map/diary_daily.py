@@ -34,6 +34,7 @@ import diary_test5 as D5  # noqa: E402
 import diary_test6 as D6  # noqa: E402
 import diary_test7 as D7  # noqa: E402
 import diary_test8 as D8  # noqa: E402  (CI 길 · 한마디 다시 쓰기 · 작은 제목 · 문체 검사)
+import diary_rules as DR  # noqa: E402  (낱말 규칙 · 지수 대조 — 예문 포함)
 import pick_cards as PK  # noqa: E402
 import pick_scene as PS  # noqa: E402
 
@@ -47,6 +48,7 @@ DOWN_GROUPS = {"치열", "절정", "되밀림"}
 KEEP_TITLES = 5     # 앞 편 제목은 같은 시장 마지막 다섯 편만(겹침 검사)
 KEEP_LINES = 5      # 고지 선 = 이 편 + 같은 시장 앞 다섯 편 재료에 나온 `N선`
 DONE = ("ok", "cut", "held", "none")   # 다시 쓰지 않는 편(휴장 · 이른 글 · 묶음 없음 · AI 실패는 다음 부름에 다시 봄)
+MISMATCH = "값 다름"   # 코드 등락과 시황 글 지수 등락이 다름 — 끝난 편으로 치지 않음(다음 부름에 일봉이 들어오면 씀)
 BUSY = "AI 실패"   # 글쓴이 사슬 전부 실패(Gemini 과부하 503 · 형식 깨짐 · Nemotron 도 실패) — 끝난 편으로 치지 않고 다시 씀
 MAX_TRIES = 12   # 한 편을 AI 실패로 다시 부르는 상한(실행 안 30분 간격 + 다음 시황 실행의 메우기 합) — 넘으면 none(안 냄)
 EXIT_BUSY = 75   # 이번 실행의 편이 AI 실패로 남음 → 워크플로가 30분 뒤 다시 부름(시황의 Blogger 429 와 같은 코드)
@@ -252,6 +254,20 @@ def week_session(df, day, slot):
     return idx[-1] if len(idx) else None
 
 
+def week_last_briefing(key):
+    """주간 편이 다룬 주의 마지막 장 평일 묶음(한국 토 pm → 금 pm · 미국 일 am → 토 am = 금요일 미국 장).
+    토요일 아침엔 야후에 금요일 일봉이 아직 없을 수 있어(12-12: 코스피 금요일 −5.36% 가 빠져 한 주를 목요일까지 +2.09% 로 셈)
+    평일 편과 같이 묶음 종가로 메운다(with_briefing)."""
+    import publish_commentary as PC
+    day = dt.date.fromisoformat(key[:10])
+    k = f"{(day - dt.timedelta(days=1)).isoformat()}-{'pm' if key.endswith('-pm') else 'am'}"
+    try:
+        return PC._get_json(f"{PC.RAW}/briefing/{k}.json")
+    except Exception as e:  # noqa: BLE001
+        print(f"{key} 마지막 장 묶음({k}) 못 받음 — {type(e).__name__}")
+        return None
+
+
 def week_code_values(df, ts):
     """한 주 = 지난주 마지막 종가 → 이번 주 마지막 종가. 장면 = 한 주 방향과 같은 쪽으로 가장 크게 움직인 날의 장면(없으면 보합 M1) —
     주인공은 그 장면 카드 묶음의 주인공(평일과 같은 기준). 연속 일수 말 대신 `한 주 승리 · 패배`."""
@@ -445,6 +461,20 @@ def assemble_out(key, raw, fails):
     return "cut", v, info, drop
 
 
+def drop_say(key, raw, fails):
+    """한마디(say)는 없어도 되는 칸 — 편을 막는 걸림이 한마디 때문이면 한마디를 빼고 다시 검사(끝 물음과 같은 길).
+    12-15 아침 편: 한마디 `실적의 향방` 이 금지 낱말 검사에 걸려 편 전체가 held. 돌려줌 = (raw, fails, 뺐나)."""
+    if not (raw.get("say") or {}).get("line") or not _hard(fails)[0]:
+        return raw, fails, False
+    raw2 = dict(raw, say={})
+    _, _, ch = D4.all_checks(key, raw2)
+    f2 = [(c, a, x) for c, a, y, x in ch if not y]
+    if _hard(f2) < _hard(fails):
+        print(f"  {key} 한마디 빼고 다시 검사: 걸림 {len(fails)} → {len(f2)}", flush=True)
+        return raw2, f2, True
+    return raw, fails, False
+
+
 def _hard(fails):
     """내지 않거나 칸을 빼게 만드는 걸림 → (첫 칸 · 편 전체 걸림?, 걸린 칸 수). 작을수록 낫다."""
     bad = {c for c, a, _ in fails if a not in SOFT and a not in Q_CHECKS}
@@ -488,6 +518,9 @@ def one_edition(key, text, df, st, dry=False):
         return {"key": key, "status": "같은 장", "session": str(ts)[:10], "note": f"{same['key']} 가 이미 쓴 장"}
     levels = sorted(set(lines_in(text)) | {L for _, ls in st["lines"][mkt][-KEEP_LINES:] for L in ls})
     cv = week_code_values(df, ts) if weekly else code_values(df, ts, mkt, levels)
+    bad = DR.index_mismatch(text, mkt, cv.get("ret"))
+    if bad:   # 일봉이 늦거나 빠지면 승리 · 패배가 거꾸로 나감(12-12 주간 편) — 쓰지 않고 다음 부름에 다시 봄
+        return {"key": key, "status": MISMATCH, "market": mkt, "session": cv.get("session"), "note": bad}
     src = os.path.join(OUTDIR, "src", key)
     os.makedirs(os.path.dirname(src), exist_ok=True)
     open(src + ".txt", "w", encoding="utf-8").write(text)
@@ -515,7 +548,7 @@ def one_edition(key, text, df, st, dry=False):
         base["names"] = []
     st["lines"][mkt] = ([x for x in st["lines"][mkt] if x[0] != key] + [[key, lines_in(text)]])[-KEEP_LINES:]   # 다시 쓰는 편은 한 줄만
     if dry:
-        return dict(base, status="dry", prompt_chars=len(p), names=D4.names_in(key))
+        return dict(base, status="dry", prompt_chars=len(p), prompt=p, names=D4.names_in(key))
     orig = D4.prompt
     D4.prompt = lambda k, _p=p: _p
     try:
@@ -530,7 +563,11 @@ def one_edition(key, text, df, st, dry=False):
     raw, fails, extra = fix_cuts(key, p, last["raw"], last["fails"])
     if extra:
         rec_out.update(writes=out["writes"] + 1, models=list(pool().models[-(out["writes"] + 1):]), extra=extra)
+    raw, fails, say_dropped = drop_say(key, raw, fails)
     status, v, info, drop = assemble_out(key, raw, fails)
+    if say_dropped:
+        info = dict(info, say_dropped=True)
+        rec_out["say_dropped"] = True
     rec_out.update(status=status, dropped=drop, fails=[[c2, a, str(x)] for c2, a, x in fails], raw=raw)
     if status == "held":
         st["chain"][mkt] = dict(ch, q=None, topic=None)
@@ -637,6 +674,8 @@ def run_keys(keys, state_dir, col_dir=None, src_text=None, dry=False, strict=Fal
         if status != "ready":
             print(f"{key} 수집기 글 {status} — 쓰지 않음(시황도 안 나간 편)")
             continue
+        if key in WEEKLY and briefing is None:
+            briefing = week_last_briefing(key)
         if mkt not in dfs:
             dfs[mkt] = ohlc(mkt)
         raw, filled = with_briefing(dfs[mkt], briefing, mkt)
@@ -655,7 +694,8 @@ def run_keys(keys, state_dir, col_dir=None, src_text=None, dry=False, strict=Fal
             e["bars_note"] = "야후 일봉 없음 → 시황 묶음 종가로 메움(고가 · 저가 없음)"
         e["at"] = dt.datetime.now(KST).isoformat(timespec="seconds")
         print(f"{key} → {e['status']} · 장면 {e.get('scene')} · {e.get('streak')} · 고지 {e.get('hill') or '없음'} · 카드 {e.get('cands', {}).get('slots')}"
-              + (f" · 쓰기 {e.get('writes')} · 걸림 {len(e.get('fails') or [])}" if not dry else ""), flush=True)
+              + (f" · 쓰기 {e.get('writes')} · 걸림 {len(e.get('fails') or [])}" if not dry else "")
+              + (f" · {e['note']}" if e.get("note") else ""), flush=True)
         results.append(e)
         if not dry:
             os.makedirs(os.path.join(state_dir, "editions"), exist_ok=True)
@@ -712,7 +752,7 @@ def catchup_keys(key, n, st):
         if k < first:
             break
         e = rec.get(k)
-        if e and e.get("status") != BUSY:
+        if e and e.get("status") not in (BUSY, MISMATCH):
             continue
         mkt = "us" if slot == "am" else "kr"
         if any(x["key"] > k and x.get("status") in ("ok", "cut") and (x.get("market") or ("us" if x["key"].endswith("-am") else "kr")) == mkt for x in st["editions"]):

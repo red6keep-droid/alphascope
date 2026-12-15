@@ -1,0 +1,283 @@
+"""전장 일지 시험실 — 프롬프트 · 검사를 고칠 때 지난 편으로 먼저 돌려 본다.
+
+순서 (먼저 가벼운 모델로, 되면 마지막에 운영 모델로):
+  1. prep   : 상태 폴더(war-diary-state 받은 것)의 지난 편 재료 → 운영과 같은 프롬프트 파일
+              {out}/{model}/{편}/r1.txt
+  2. 답 받기 : r{n}.txt 를 모델에 주고 답 JSON 을 a{n}.json 으로 둔다.
+              - 가벼운 모델 = 사람이 · 다른 도구가 넣는다(파일만 놓으면 됨)
+              - 운영 모델   = gen (llm_chain 의 운영 글쓴이 gemini-lite31, .env 키)
+  3. score  : 운영 검사(diary_test8.all_checks) · 운영 내기 판정(diary_daily.assemble_out)으로 채점.
+              걸린 편은 운영 one_run 과 같은 꼴로 다음 판 r{n+1}.txt(앞 글 + 걸린 것)를 만든다(최대 3판).
+              결과 = {out}/{model}/report.md
+  4. replay : 지난 편에 실제로 나간 글(편 기록 raw)을 지금 검사로 다시 채점 — 검사를 고친 뒤 새로 걸리는 편이 있는지.
+
+재료 · 지수 일봉은 {out}/_cache 에 두고 다시 받지 않는다(같은 편 = 같은 프롬프트).
+결과물(그날 글)은 공개 저장소에 두지 않는다 — out 은 저장소 밖 폴더로.
+
+  python diary_lab.py prep   --state D:/tmp/wds --out D:/tmp/lab --model haiku [--keys 2026-12-15-am,...]
+  python diary_lab.py score  --state D:/tmp/wds --out D:/tmp/lab --model haiku
+  python diary_lab.py gen    --state D:/tmp/wds --out D:/tmp/lab --model gemini
+  python diary_lab.py replay --state D:/tmp/wds --out D:/tmp/lab
+"""
+import argparse
+import contextlib
+import io
+import json
+import os
+import pickle
+import sys
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+import diary_daily as DD  # noqa: E402
+
+D1, D3, D4, D7, D8 = DD.D1, DD.D3, DD.D4, DD.D7, DD.D8
+ROUNDS = DD.MAX_WRITES
+
+
+def _setup(out):
+    DD.OUTDIR = os.path.abspath(os.path.join(out, "_cache"))
+    os.makedirs(DD.OUTDIR, exist_ok=True)
+    D8.use()
+    D7.prompt = D8.prompt
+    D4.MAX_WRITES = DD.MAX_WRITES
+
+
+_ED = {}   # 지금 다시 세우는 편의 기록 — 그때 코드 값 · 카드 후보를 그대로 쓰게
+_cards0 = DD.cards_for
+WORDS = {"제자리 대치 (보합)": ["대치", "제자리"], "대승 (급등)": ["대승", "승리", "전진"], "승리 (상승)": ["승리", "전진"],
+         "크게 진 하루 (급락)": ["크게", "패배", "진 하루", "후퇴"], "크게 진 한 주 (급락)": ["크게", "패배", "후퇴"],
+         "패배 (하락)": ["패배", "후퇴"]}   # diary_daily.code_values · week_code_values 와 같은 표
+
+
+def _cards_then(key, cv, day, mkt, n, usage):
+    """카드 후보 · 장면 · 주인공은 그 편 기록 값으로(지금 다시 뽑으면 사용 기록 · 바탕 목록 · 일봉 고침으로 달라짐)."""
+    ed = _ED.get(key) or {}
+    for k in ("hero", "scene", "strength", "streak", "hill"):
+        if k in ed:
+            cv[k] = ed[k]
+            D1.FACTS[key][k] = ed[k]
+    if ed.get("strength") in WORDS:
+        cv["words"] = D1.FACTS[key]["words"] = WORDS[ed["strength"]]
+    out = _cards0(key, cv, day, mkt, n, usage)
+    slots = (ed.get("cands") or {}).get("slots") or []
+    if slots and all(x in D4.CARDS for sl in slots for x in sl):   # 12-11 바탕 교체 앞 편은 지금 없는 카드 — 지금 후보로
+        D4.CANDS[key] = ed["cands"]
+    return out
+
+
+DD.cards_for = _cards_then
+
+
+def _df(out, mkt):
+    p = os.path.join(out, "_cache", f"ohlc_{mkt}.pkl")
+    if not os.path.exists(p):
+        pickle.dump(DD.ohlc(mkt), open(p, "wb"))
+    return pickle.load(open(p, "rb"))
+
+
+def _keys(state, arg):
+    have = sorted(f[:-4] for f in os.listdir(os.path.join(state, "src")) if f.endswith(".txt"))
+    return [k for k in have if not arg or k in arg.split(",")]
+
+
+def _edition(state, key):
+    p = os.path.join(state, "editions", f"{key}.json")
+    return json.load(open(p, encoding="utf-8")) if os.path.exists(p) else {}
+
+
+def context(state, out, key):
+    """그 편의 운영 전역 값(FACTS · CANDS · LINK)을 다시 세우고 첫 프롬프트를 돌려줌. 앞 편 물음 = 그 편 기록의 link(그때 값)."""
+    _setup(out)
+    st = DD.load_state(state)
+    ed = _edition(state, key)
+    mkt = "us" if key.endswith("-am") else "kr"
+    lk = ed.get("link") or {}
+    st["chain"][mkt] = {"q": lk.get("prev_q"), "topic": lk.get("prev_topic"), "titles": lk.get("prev_titles") or []}
+    st["usage"] = [u for u in st["usage"] if u["date"] < key[:10]]   # 그 편 뒤에 쓴 카드는 그때 몰랐던 것
+    _ED[key] = ed
+    if ed.get("weekly"):
+        DD.WEEKLY.add(key)
+    text = open(os.path.join(state, "src", f"{key}.txt"), encoding="utf-8").read()
+    raw, _ = DD.with_briefing(_df(out, mkt), None, mkt)
+    with contextlib.redirect_stdout(io.StringIO()):
+        e = DD.one_edition(key, text, DD.derive(raw), st, dry=True)
+    if e.get("status") != "dry":
+        return None, e.get("status")
+    return e["prompt"], None
+
+
+def checks(key, raw):
+    _, _, ch = D4.all_checks(key, raw)
+    return [(c, a, x) for c, a, y, x in ch if not y]
+
+
+def _dir(out, model, key):
+    d = os.path.join(out, model, key)
+    os.makedirs(d, exist_ok=True)
+    return d
+
+
+def prep(a):
+    for key in _keys(a.state, a.keys):
+        p, why = context(a.state, a.out, key)
+        if p is None:
+            print(f"{key} 건너뜀 — {why}")
+            continue
+        open(os.path.join(_dir(a.out, a.model, key), "r1.txt"), "w", encoding="utf-8").write(p)
+        print(f"{key} r1.txt {len(p)}자")
+
+
+def _answers(d):
+    out = []
+    n = 1
+    while os.path.exists(os.path.join(d, f"a{n}.json")):
+        try:
+            out.append(json.load(open(os.path.join(d, f"a{n}.json"), encoding="utf-8")))
+        except ValueError as e:
+            out.append({"_bad_json": str(e)})
+        n += 1
+    return out
+
+
+def score_key(a, key):
+    """운영 one_run 과 같은 길: 판마다 앞 글에 걸린 칸만 바꿔 넣고(merge) 다시 검사."""
+    d = os.path.join(a.out, a.model, key)
+    base, why = context(a.state, a.out, key)
+    if base is None:
+        return None
+    ans = _answers(d)
+    if not ans:
+        return {"key": key, "rounds": 0, "status": "답 없음", "log": []}
+    raw, scope, log = None, [], []
+    for n, new in enumerate(ans, 1):
+        if "_bad_json" in new:
+            log.append({"round": n, "fails": [[0, "JSON 깨짐", new["_bad_json"][:80]]]})
+            continue
+        raw = D4.merge(raw, new, scope) if raw is not None else new
+        fails = checks(key, raw)
+        log.append({"round": n, "fails": [[c, x1, str(x2)] for c, x1, x2 in fails]})
+        if not fails:
+            break
+        scope = sorted({c for c, _, _ in fails if c}) if all(c for c, _, _ in fails) else []
+        if n == len(ans) and n < ROUNDS:   # 다음 판 프롬프트
+            sc = (f"걸린 칸({', '.join(f'cut{c}' for c in scope)})만 고치고," if scope else "걸린 것만 고치고 나머지 좋은 부분은 살려,")
+            issues = "\n".join(D4.issue_line(key, c, x1, x2) for c, x1, x2 in fails)
+            nxt = base + D4.FIX.format(prev=json.dumps({k: x for k, x in raw.items() if not k.startswith("_")}, ensure_ascii=False),
+                                       scope=sc, issues=issues)
+            open(os.path.join(d, f"r{n + 1}.txt"), "w", encoding="utf-8").write(nxt)
+    if raw is None:
+        return {"key": key, "rounds": len(ans), "status": "답 없음", "log": log}
+    fails = checks(key, raw)
+    done = not fails or len(ans) >= ROUNDS
+    if done:
+        raw, fails, sd = DD.drop_say(key, raw, fails)
+    else:
+        sd = False
+    status, v, info, drop = DD.assemble_out(key, raw, fails)
+    info = dict(info, say_dropped=sd)
+    return {"key": key, "rounds": len(ans), "status": status if done else f"{len(ans) + 1}판 대기",
+            "dropped": drop, "say_dropped": bool(info.get("say_dropped")), "q_dropped": bool(info.get("q_dropped")),
+            "log": log, "title": v.get("title")}
+
+
+def score(a):
+    rows = []
+    for key in sorted(os.listdir(os.path.join(a.out, a.model))):
+        if key.startswith("_") or not os.path.isdir(os.path.join(a.out, a.model, key)):
+            continue
+        r = score_key(a, key)
+        if r:
+            rows.append(r)
+    lines = [f"# 전장 일지 시험 — {a.model}", "", "| 편 | 판 | 결과 | 판마다 걸린 것 |", "|---|---|---|---|"]
+    for r in rows:
+        tag = r["status"] + (" · 한마디 뺌" if r.get("say_dropped") else "") + (" · 물음 뺌" if r.get("q_dropped") else "") \
+            + (f" · 칸 {r['dropped']} 뺌" if r.get("dropped") else "")
+        fl = " / ".join(f"{x['round']}판: " + ("; ".join(f"{'cut' + str(c) if c else '편'} {n} ({v[:40]})" for c, n, v in x["fails"]) or "없음")
+                        for x in r["log"])
+        lines.append(f"| {r['key']} | {r['rounds']} | {tag} | {fl} |")
+    cnt = {}
+    for r in rows:
+        k = r["status"].split(" ")[0] if "대기" not in r["status"] else "대기"
+        cnt[k] = cnt.get(k, 0) + 1
+    first = sum(1 for r in rows if r["log"] and not r["log"][0]["fails"])
+    lines += ["", f"합계 {len(rows)}편 · " + " · ".join(f"{k} {v}" for k, v in sorted(cnt.items())) + f" · 첫 판 통과 {first}"]
+    rep = os.path.join(a.out, a.model, "report.md")
+    open(rep, "w", encoding="utf-8").write("\n".join(lines) + "\n")
+    json.dump(rows, open(os.path.join(a.out, a.model, "report.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+    print("\n".join(lines[-1:]))
+    print(rep)
+
+
+def gen(a):
+    """운영 글쓴이(첫 단계만)로 r{n}.txt 중 답이 없는 마지막 판에 답한다 — score 와 번갈아 돌린다."""
+    for line in open(os.path.join(DD.ROOT, ".env"), encoding="utf-8-sig"):   # 첫 줄 BOM 이 키 이름에 붙지 않게
+        k, _, v = line.strip().partition("=")
+        if k.strip().endswith("_API_KEY") and v.strip():
+            os.environ.setdefault(k.strip(), v.strip().strip('"').strip("'"))
+    pool = DD.pool()
+    root = os.path.join(a.out, a.model)
+    for key in sorted(os.listdir(root)):
+        d = os.path.join(root, key)
+        if key.startswith("_") or not os.path.isdir(d) or (a.keys and key not in a.keys.split(",")):
+            continue
+        n = len(_answers(d)) + 1
+        rp = os.path.join(d, f"r{n}.txt")
+        if not os.path.exists(rp):
+            continue
+        try:
+            new = pool.generate_json(open(rp, encoding="utf-8").read(), temperature=0.7, steps=[DD.WRITERS[0]], quiet=True)
+        except Exception as e:  # noqa: BLE001
+            print(f"{key} r{n} 실패 — {type(e).__name__}")
+            continue
+        used = (pool.models or [""])[-1]
+        if a.model == "gemini" and "gemini" not in used:   # 예비(Nemotron)로 떨어진 답은 Gemini 시험에 섞지 않음
+            print(f"{key} r{n} 예비 모델 답({used}) — 버림")
+            continue
+        json.dump(dict(new, _model=used), open(os.path.join(d, f"a{n}.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+        print(f"{key} a{n}.json ({used})")
+
+
+def replay(a):
+    """지난 편 기록의 raw(그때 낸 · 막힌 글)를 지금 검사로 다시 — 그때 걸림과 다른 편만 보임."""
+    diff = 0
+    for key in _keys(a.state, a.keys):
+        ed = _edition(a.state, key)
+        if not isinstance(ed.get("raw"), dict):
+            continue
+        if context(a.state, a.out, key)[0] is None:
+            continue
+        slots = (ed.get("cands") or {}).get("slots") or []
+        if slots and not all(x in D4.CARDS for sl in slots for x in sl):
+            print(f"{key} 건너뜀 — 12-11 바탕 교체 앞 카드라 카드 검사를 그때와 같게 못 함")
+            continue
+        now = checks(key, ed["raw"])
+        old = {(c, n) for c, n, _ in ed.get("fails") or []}
+        new = {(c, n) for c, n, _ in now}
+        st, _, _, _ = DD.assemble_out(key, ed["raw"], now)
+        mark = "같음" if old == new else "다름"
+        diff += old != new
+        print(f"{key} 그때 {ed.get('status')} → 지금 {st} · {mark}")
+        for c, n, x in now:
+            if (c, n) not in old:
+                print(f"   + 새로 걸림 {'cut' + str(c) if c else '편'} {n}: {str(x)[:80]}")
+        for c, n in old - new:
+            print(f"   - 이제 통과 {'cut' + str(c) if c else '편'} {n}")
+    print(f"다른 편 {diff}")
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("cmd", choices=["prep", "score", "gen", "replay"])
+    ap.add_argument("--state", required=True, help="war-diary-state 가지를 받은 폴더(src · editions · state.json)")
+    ap.add_argument("--out", required=True, help="시험 결과 폴더 — 저장소 밖")
+    ap.add_argument("--model", default="haiku", help="답을 낸 모델 이름표(폴더 이름)")
+    ap.add_argument("--keys", default="", help="쉼표로 편 이름 — 비우면 전부")
+    a = ap.parse_args()
+    a.state, a.out = os.path.abspath(a.state), os.path.abspath(a.out)
+    {"prep": prep, "score": score, "gen": gen, "replay": replay}[a.cmd](a)
+
+
+if __name__ == "__main__":
+    sys.stdout.reconfigure(encoding="utf-8")
+    main()

@@ -146,12 +146,12 @@ DATE_NUM = re.compile(r"\d{1,2}월(?:\s?\d{1,2}일)?")   # 날짜는 숫자로 �
 
 
 def nums_of(s):
-    """날짜(N월 · N월 N일)를 뺀 숫자들."""
-    return re.findall(r"\d[\d,]*", DATE_NUM.sub(" ", s or ""))
+    """날짜(N월 · N월 N일)를 뺀 숫자들 — 쉼표 없이(고지 `5,100` 을 모델이 `5100` 으로 써도 같은 수)."""
+    return [x.replace(",", "") for x in re.findall(r"\d[\d,]*", DATE_NUM.sub(" ", s or "")) if x.strip(",")]
 
 
 def allowed_numbers(f):
-    return set(re.findall(r"\d[\d,]*", f["hill"] or ""))
+    return {x.replace(",", "") for x in re.findall(r"\d[\d,]*", f["hill"] or "") if x.strip(",")}
 
 
 def strip_numbers(text, ok, streak):
@@ -198,7 +198,8 @@ def assemble(key, raw):
 
 # ── 검사 ────────────────────────────────────────────────────
 
-FORBID = r"(?<![가-힣])적(?:군|의|진)|사망|전사|죽음|죽었|죽어|(?<![가-힣])피[를가]|테러|사세요|파세요|팔아라"
+import diary_rules as DR  # noqa: E402
+FORBID = DR.FORBID   # 규칙 · 예문 = diary_rules.py
 ECHO = ["아직 안 일어난", "결과를 예측", "다음에 볼 것", "세기 말", "그림 장면"]  # 지시문 말을 그대로 베낌
 
 
@@ -211,8 +212,8 @@ def check(key, v, info):
             x = x.replace("자", f"자 (칸마다 {MAX_CUT}자 안)")
         if name == "금지 낱말 없음":  # 1차 검사의 `죽` 은 `숨을 죽인다`도, `적의` 는 `실적의`도 잡아서 좁힘
             allt = D2.diary_text(v)
-            hit = sorted(set(re.findall(FORBID, allt)))
-            y, x = not hit, ", ".join(hit) or "없음"
+            hit = DR.forbid_hits(allt)
+            y, x = not hit, DR.describe(allt)
         r.append((name, y, x))
     r.insert(0, ("모든 칸을 씀", not info["missing"], ", ".join(info["missing"]) or "빠진 칸 없음"))
     r.append(("물음 칸이 물음꼴", info["q_ok"], info["q"] or "물음 없음"))

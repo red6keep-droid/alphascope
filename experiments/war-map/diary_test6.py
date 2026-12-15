@@ -201,7 +201,7 @@ RISE = r"치솟|솟구|뛰어올|날아올|올랐|오른|상승|홀로 버|버�
 
 def clauses(s):
     """쉼표 · `-고 ` · `-며 ` 에서 끊음 — `브로드컴만 올랐고, 마이크로소프트는 밀려났다` 를 종목마다 따로."""
-    return [x for x in re.split(r",|(?<=고) |(?<=며) ", s) if x.strip()]
+    return [x for x in re.split(r",|(?<=고) |(?<=며) |(?<=가운데) ", s) if x.strip()]   # `가운데` = `브로드컴이 실적을 발표한 가운데 물가가 떠올랐다`
 
 
 def day_down(key):

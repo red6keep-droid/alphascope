@@ -242,6 +242,10 @@ def all_checks(key, raw):
             echo = [w for w in ECHO if w in D2.diary_text(v)]
             y, x = not echo, ", ".join(echo) or "없음"
         cut = CUT_OF.get(name, 0)
+        if name == "주인공 등장" and not y:
+            gone = [s for s in D3.sentences((raw.get("cut1") or {}).get("text") or "") if x in s]
+            if gone:   # 주인공이 든 문장이 숫자 · 세기 말로 코드에 지워짐 — 이름만 주면 모델이 같은 글을 다시 씀(12-11 저녁 시험)
+                x = f"{x} — 이 문장은 숫자 · 승패 말이 있어 코드가 지웠다: 「{gone[0]}」 → {x}를 숫자 없는 문장에 쓴다"
         if name == "길이" and not y:
             cut = next((i + 1 for i, c in enumerate(v["cuts"]) if len(c.get("text") or "") > D3.MAX_CUT), 0)
         r.append((cut, name, y, x))
