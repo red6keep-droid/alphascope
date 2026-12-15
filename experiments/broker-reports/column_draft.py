@@ -6,7 +6,7 @@
 
 - 비공개 기획: alphascope-docs doc/기획/시장-전망-리포트-기획.md 15절. 재료 = column_material.py 결과(작업 파일).
 - 사실(숫자)은 파이썬이 만든다: 우리 업종 지표(작년 같은 달 대비) · 야후 종가 등락 — 모두 소수점 없이 반올림해서 넘긴다(칼럼 규칙 2절 11번).
-  증권사에서 가져오는 것은 누구 것인지 밝힌 까닭 풀이 · 목표가 변경뿐(2절 13번). 리포트 속 숫자는 넘기지 않는다.
+  증권사에서 가져오는 것은 누구 것인지 밝힌 원인 풀이 · 목표가 변경뿐(2절 13번). 리포트 속 숫자는 넘기지 않는다.
 - 쓰지 않는 표현 = 비공개 `doc/운영/문장-고침-기록.md` 1절 표를 읽어 프롬프트에 넣는다(표가 늘면 저절로 는다).
 - 초안 끝 `### 발행 전 확인` = 자동 검사 기록(독자 화면에는 안 나감). 초안 · 후보는 공개 저장소에 두지 않는다.
 - 사람 손질 없음(12-12 사용자): 고쳐 쓴 뒤에도 걸린 문장은 빼고, 제목 · 결론 · 소제목이 걸리거나 짜임이 깨지면 그 회차는 내지 않는다(gate).
@@ -90,7 +90,7 @@ def avoid_list():
 # ── 사실 묶음 (파이썬이 반올림) ─────────────────────────────
 
 def block(g, by, names, tag=None):
-    """업종 묶음 하나 → 프롬프트용 사실. tag 가 있으면 그 쟁점의 까닭만."""
+    """업종 묶음 하나 → 프롬프트용 사실. tag 가 있으면 그 쟁점의 원인만."""
     cs = [c for c in g["claims"] if (tag is None or c.get("tag") == tag) and c.get("tag") != "기타"]
     keys = {c["key"] for c in cs} if tag else {r["key"] for r in g["reports"]}
     rs = [r for r in g["reports"] if r["key"] in keys]
@@ -107,7 +107,7 @@ def block(g, by, names, tag=None):
            for r in rs if r.get("target")]
     subj = sorted({w["대상"] for w in why})
     scope = "업종" if (not subj or "업종" in subj) else f"회사 {len(subj)}곳({' · '.join(subj)})"
-    if scope != "업종":   # 회사 리포트의 까닭은 그 회사 것 — 업종 ETF · 다른 회사 주가와 짝짓지 않게 그 회사 주가만 남긴다
+    if scope != "업종":   # 회사 리포트의 원인은 그 회사 것 — 업종 ETF · 다른 회사 주가와 짝짓지 않게 그 회사 주가만 남긴다
         mv = [m for m in mv if m["이름"] in subj]
     return {"묶음": g["group"], "까닭의 범위": scope, "우리 지표": ind, "주가 등락": mv, "증권사 까닭 풀이": why, "증권사 목표가": tgt,
             "리포트": len(rs), "증권사": sorted({r["broker"] for r in rs}), "분석가 수": len({r.get("analyst") for r in rs})}
@@ -175,28 +175,28 @@ def published_titles():
 # ── ② 후보 ───────────────────────────────────────────────
 
 CAND_PROMPT = """너는 한국 주식 칼럼의 기획자다. 아래는 지난 며칠 동안 증권사 리포트가 다룬 업종 · 주제 묶음이다.
-묶음마다 증권사가 든 까닭(누가 · 어느 쪽), 우리 업종 지표(작년 같은 달 대비), 주가 등락(지수와 견줌)이 있다.
+묶음마다 증권사가 든 원인(누가 · 어느 쪽), 우리 업종 지표(작년 같은 달 대비), 주가 등락(지수와 견줌)이 있다.
 
 칼럼 후보를 2개 또는 3개 골라라. 좋은 후보:
-- 독자가 궁금해할 질문 하나로 묶인다(예: 지수와 반대로 간 업종은 왜 그랬나 · 같은 까닭이 여러 업종에 같이 나왔나).
-- 우리 지표와 주가가 증권사 까닭을 받치거나 반대로 간다 — 둘 다 칼럼거리다.
+- 독자가 궁금해할 질문 하나로 묶인다(예: 지수와 반대로 간 업종은 왜 그랬나 · 같은 원인이 여러 업종에 같이 나왔나).
+- 우리 지표와 주가가 증권사 원인을 받치거나 반대로 간다 — 둘 다 칼럼거리다.
 - 반대 방향인 묶음 둘을 한 후보로 엮어도 된다(예: 국내 수요 하락 쪽 ↔ 해외 수요 상승 쪽).
 - 증권사가 여럿이거나, 같은 대상에서 증권사끼리 방향이 갈렸으면 더 좋다.
 
 각 후보:
 - title: 칼럼 제목 = 독자에게 묻는 질문 꼴 한 문장. 숫자를 넣는다면 아래 사실에 있는 값만, 소수점 없이.
-- issue: 쟁점 한 줄(어느 증권사가 무엇을 까닭으로 들었나).
+- issue: 쟁점 한 줄(어느 증권사가 무엇을 원인으로 들었나).
 - ours: 우리 지표 · 주가 한 줄(값은 아래 사실 그대로).
 - groups: 쓰는 묶음 이름(아래 `묶음` 값 그대로) 1 ~ 2개.
 - sectors: 그 묶음 안에서 쓰는 업종(`업종별`의 `업종` 값 그대로) 1 ~ 4개 — 질문과 관계없는 업종은 넣지 않는다.
 - answer: 지금 사실로 본 결론 방향 한 줄.
 - slug: 영문 주소에 쓸 영어 낱말 3 ~ 6개(소문자, 띄어쓰기로 구분). 업종 · 주제를 검색어 꼴로. 숫자 · 회사 이름 X.
 
-- 이미 낸 칼럼과 같은 구도(같은 업종을 같은 까닭으로 견줌)는 고르지 않는다.
-- 까닭과 숫자는 **같은 업종끼리만** 엮는다. 한 업종의 지표 · 주가를 다른 업종 리포트의 까닭으로 풀지 않는다.
-  `까닭의 범위`가 `회사`이면 그 까닭은 그 회사 것이다 — 업종 전체 · 업종 지표 · 업종 주가의 까닭으로 쓰지 않는다.
+- 이미 낸 칼럼과 같은 구도(같은 업종을 같은 원인으로 견줌)는 고르지 않는다.
+- 원인과 숫자는 **같은 업종끼리만** 엮는다. 한 업종의 지표 · 주가를 다른 업종 리포트의 원인으로 풀지 않는다.
+  `까닭의 범위`가 `회사`이면 그 원인은 그 회사 것이다 — 업종 전체 · 업종 지표 · 업종 주가의 원인으로 쓰지 않는다.
 - 주가가 회사 하나뿐이면 그 회사 이름으로 쓴다(`관련주` · `업종 주가`로 넓히지 않는다).
-- 아래 사실에 없는 까닭 · 해석(예: 고점 논란 · 선반영)을 만들지 않는다.
+- 아래 사실에 없는 원인 · 해석(예: 고점 논란 · 선반영)을 만들지 않는다.
 
 말: 오른 것은 `상승`, 내린 것은 `하락`(오름 · 내림 · 폭등 · 급락 · 날아오르다 X — 크기는 숫자로). 업계 말(선반영 · 업황 · 외형 · 역성장) 대신 쉬운 말. 종목 등급 · 매수 · 매도 말 X.
 JSON 만 답한다: {{"candidates": [{{"title": "", "issue": "", "ours": "", "groups": [""], "sectors": [""], "answer": "", "slug": ""}}]}}
@@ -221,7 +221,7 @@ def recent_groups(until, days=28):
 
 
 def cand_input(mat):
-    """점수 위에서 N_GROUPS 묶음. 주제 묶음은 업종별로 쪼개 까닭 · 지표 · 주가를 같은 업종끼리 붙여 넘긴다."""
+    """점수 위에서 N_GROUPS 묶음. 주제 묶음은 업종별로 쪼개 원인 · 지표 · 주가를 같은 업종끼리 붙여 넘긴다."""
     names = sym_names(mat["groups"])
     by = {g["group"]: g for g in mat["groups"]}
     used = recent_groups(mat["until"])
@@ -268,7 +268,7 @@ def strip_paren(s):
 
 # ── ④ 초안 — 파이썬 뼈대 · 고정 문장, AI 는 이음 문장만 ──────────────
 # 숫자가 든 문장 · 표 · 자료 및 한계는 파이썬이 쓰고, AI 는 ⟦F1⟧ 표시로 고정 문장을 끼워 넣기만 한다(바꿀 수 없음).
-# 고급 모델(column 사슬) = 초안 1회 + 걸린 문장 고쳐 쓰기 0 ~ 1회. 검사 = 파이썬 + lite 1회(문장 ↔ 증권사 까닭).
+# 고급 모델(column 사슬) = 초안 1회 + 걸린 문장 고쳐 쓰기 0 ~ 1회. 검사 = 파이썬 + lite 1회(문장 ↔ 증권사 원인).
 
 STYLE_AVOID = ["면치 못", "심화", "시사", "지배적", "보증수표", "환호", "점쳤", "견조", "견고", "선반영", "업황", "외형", "역성장",
                "모멘텀", "차별화", "하방", "상방", "폭등", "폭락", "급등", "급락", "날아", "판이", "귀추", "따로 놀", "조정을 받",
@@ -391,17 +391,17 @@ DRAFT_PROMPT = """너는 Newfact 의 칼럼 필자다. 파이썬이 숫자 문�
 
 [첫 문단 고정 문장] {lead}
 
-[구획] — 구획마다 넣을 고정 문장 표시 · 증권사 까닭 풀이 · 반드시 이름을 쓸 회사
+[구획] — 구획마다 넣을 고정 문장 표시 · 증권사 원인 풀이 · 반드시 이름을 쓸 회사
 {sections}
 
 [쓸 것]
 - lead: 첫 문단 2 ~ 4문장. 첫 문단 고정 문장을 넣고, 이 글이 무엇을 묻는지 이어 주는 문장으로 끝낸다.
-- verdict: 제목 질문에 대한 답 한 문장. 숫자 없이. 단서 없이 분명하게 쓰되, 주가가 움직인 까닭을 우리 말로 단정하지 않는다 —
-  까닭은 누구 말인지 밝히거나(`증권사들은 ○○를 까닭으로 든다`) 사실끼리 맞대어 쓴다(`수출은 늘었지만 주가는 하락했다`).
+- verdict: 제목 질문에 대한 답 한 문장. 숫자 없이. 단서 없이 분명하게 쓰되, 주가가 움직인 원인을 우리 말로 단정하지 않는다 —
+  원인은 누구 말인지 밝히거나(`증권사들은 ○○를 원인으로 든다`) 사실끼리 맞대어 쓴다(`수출은 늘었지만 주가는 하락했다`).
   `○○가 주가를 이끌었다` · `○○ 덕분에 상승했다` · `○○가 방향을 결정했다` 같은 인과 단정 X.
 - highlight: 결론을 받치는 한 문장. 숫자 없이. 같은 규칙(인과 단정 X).
 - sections: 구획마다 heading · body. heading = 그 구획의 주장 한 문장(명사 덩어리 X, 질문 X, 숫자 없이, 인과 단정 X — 사실 대조나 증권사 말로).
-  body = 두세 문단(문단마다 2 ~ 4문장, 문단 사이는 빈 줄). 그 구획의 고정 문장 표시를 모두 넣는다. 증권사 까닭은 누가 한 말인지 밝혀(`현대차증권은 ○○를 까닭으로 들었다`)
+  body = 두세 문단(문단마다 2 ~ 4문장, 문단 사이는 빈 줄). 그 구획의 고정 문장 표시를 모두 넣는다. 증권사 원인은 누가 한 말인지 밝혀(`현대차증권은 ○○를 원인으로 들었다`)
   그 회사 이야기로만 쓴다. `반드시 이름을 쓸 회사`는 모두 한 번은 이름으로 쓴다. 결론과 반대 쪽 사실이 있으면 같이 둔다.
   구획마다 **굵게** 1곳, ==형광펜== 또는 !!강조색!! 1곳.
 - slug: 이 글의 영문 주소에 쓸 영어 낱말 3 ~ 6개(소문자, 띄어쓰기로 구분). 업종 · 주제를 검색어 꼴로(예: `korea shipbuilding robot stocks`). 숫자 · 회사 이름 X.
@@ -409,9 +409,9 @@ DRAFT_PROMPT = """너는 Newfact 의 칼럼 필자다. 파이썬이 숫자 문�
 
 [규칙]
 - 숫자는 고정 문장에만 있다. 네가 쓰는 문장에는 숫자를 쓰지 않는다(`12월` 같은 달 이름 · `3곳` 같은 수는 된다).
-- 고정 문장과 증권사 까닭에 없는 사실 · 해석을 만들지 않는다. 주가가 하락한 회사를 좋은 흐름으로, 상승한 회사를 나쁜 흐름으로 쓰지 않는다.
+- 고정 문장과 증권사 원인에 없는 사실 · 해석을 만들지 않는다. 주가가 하락한 회사를 좋은 흐름으로, 상승한 회사를 나쁜 흐름으로 쓰지 않는다.
 - 모든 문장 칼럼 글 `~다` 체(`~습니다` X — 고정 문장과 같은 체). 짧은 문장. 쉬운 말.
-- 증권사 까닭은 위 목록의 말을 그대로 붙여 넣지 말고 문장으로 풀어 쓴다(굵게 강조로 까닭 덩어리를 감싸지 않는다). 같은 까닭을 두 번 쓰지 않는다. 오른 것은 상승 · 내린 것은 하락(`오름` · `내림` X).
+- 증권사 원인은 위 목록의 말을 그대로 붙여 넣지 말고 문장으로 풀어 쓴다(굵게 강조로 원인 덩어리를 감싸지 않는다). 같은 원인을 두 번 쓰지 않는다. 오른 것은 상승 · 내린 것은 하락(`오름` · `내림` X).
 - 증권사 문장을 옮기지 않는다. 따옴표 X. 종목 등급 · 매수 · 매도 · 추천 X. 독자에게 하라고 권하는 말 X.
   우리가 글을 어떻게 쓰는지 설명 X. `다만`으로 결론에 단서를 붙이지 않는다.
 - 쓰지 않는 말(→ 쓰는 말):
@@ -420,9 +420,9 @@ DRAFT_PROMPT = """너는 Newfact 의 칼럼 필자다. 파이썬이 숫자 문�
 JSON 만 답한다: {{"title": "", "slug": "", "lead": "", "verdict": "", "highlight": "", "sections": [{{"id": "S1", "heading": "", "body": ""}}], "flip": ""}}
 """
 
-FIX_PROMPT = """너는 Newfact 칼럼의 고침 담당이다. 아래 문장들이 검사에 걸렸다. 걸린 까닭을 고친 새 문장만 답한다.
+FIX_PROMPT = """너는 Newfact 칼럼의 고침 담당이다. 아래 문장들이 검사에 걸렸다. 걸린 원인을 고친 새 문장만 답한다.
 - replace: 문장 번호(`title` = 제목 — 질문 꼴 유지) → 새 문장 하나(⟦F1⟧ 같은 표시가 있었으면 그대로 둔다). 지울 문장이면 빈 글자.
-- add: 구획 번호 → 그 구획 끝에 더할 문장 하나(빠진 회사 이야기). 그 구획 증권사 까닭 · 고정 문장에 있는 것만.
+- add: 구획 번호 → 그 구획 끝에 더할 문장 하나(빠진 회사 이야기). 그 구획 증권사 원인 · 고정 문장에 있는 것만.
 규칙은 처음 쓸 때와 같다: 숫자는 쓰지 않음, 없는 사실 · 해석 X, 쉬운 말, `~다` 체, 증권사 말은 누구 것인지 밝힘, 독자에게 권하는 말 X.
 
 걸린 문장:
@@ -434,9 +434,9 @@ FIX_PROMPT = """너는 Newfact 칼럼의 고침 담당이다. 아래 문장들�
 JSON 만: {{"replace": {{"번호": "새 문장"}}, "add": {{"S1": "문장"}}}}
 """
 
-CHECK_PROMPT = """아래 [문장]마다 [재료]와 맞는지 본다. [재료] = 숫자 문장 · 증권사 까닭 풀이.
-틀린 것 = 재료에 없는 사실 · 까닭 · 인과(예: `기대가 주가를 밀어올렸다` · `신중한 평가가 이어진다`처럼 재료가 말하지 않은 시장 해석)를 만든 것,
-다른 회사 · 다른 증권사의 까닭을 붙인 것, 주가 쪽(상승 쪽 · 하락 쪽)을 거꾸로 쓴 것.
+CHECK_PROMPT = """아래 [문장]마다 [재료]와 맞는지 본다. [재료] = 숫자 문장 · 증권사 원인 풀이.
+틀린 것 = 재료에 없는 사실 · 원인 · 인과(예: `기대가 주가를 밀어올렸다` · `신중한 평가가 이어진다`처럼 재료가 말하지 않은 시장 해석)를 만든 것,
+다른 회사 · 다른 증권사의 원인을 붙인 것, 주가 쪽(상승 쪽 · 하락 쪽)을 거꾸로 쓴 것.
 결론(verdict) · 강조(highlight) · 소제목(-h)은 숫자 문장 전체와 맞는지 본다 — 지표와 주가가 반대로 움직였는데 지표가 주가를 정했다고 하면 틀린 것.
 용어 풀이 · 이어 주는 말 · 질문을 던지는 말은 틀린 것이 아니다.
 맞는 문장은 답하지 않는다. JSON 만: {{"wrong": [{{"id": "문장 번호", "why": "짧게"}}]}}
@@ -527,7 +527,7 @@ def tables(sec, facts):
                  f"{({'상향': '높임', '하향': '낮춤', '유지': '그대로'}).get(t['변경'], t['변경'] or '—')} |" for t in sec["목표가"]]
         rows.append("")
     if sec.get("까닭 표") and sec["까닭"]:
-        rows += ["**증권사가 든 까닭**", "", "| 대상 | 증권사 | 날짜 | 주가 방향 | 까닭 |", "|---|---|---|---|---|"]
+        rows += ["**증권사가 든 원인**", "", "| 대상 | 증권사 | 날짜 | 주가 방향 | 원인 |", "|---|---|---|---|---|"]
         rows += [f"| {w['대상']} | {w['증권사']} | {w['날짜']} | {(w['주가 쪽'] or '').replace(' 쪽', '').replace('둘 다', '상승과 하락')} | {clean_cause(w) or tag_word(w.get('갈래'))} |" for w in sec["까닭"]]
         rows.append("")
     if sec.get("지표"):
@@ -555,7 +555,7 @@ def sources(facts, mat):
                 seen.add(i["이름"])
                 out.append(f"- {strip_paren(i['이름'])} = {i['출처']}, {i['마지막 달']}까지. 작년 같은 달 대비.")
     brokers = sorted({b for blk in facts["묶음"] for b in blk["증권사"]})
-    out.append(f"- 증권사 리포트 = {' · '.join(brokers)}이 {md(mat['since'])} ~ {md(mat['until'])}에 낸 리포트. 목표가 · 전망 · 까닭 풀이는 각 증권사의 것이다.")
+    out.append(f"- 증권사 리포트 = {' · '.join(brokers)}이 {md(mat['since'])} ~ {md(mat['until'])}에 낸 리포트. 목표가 · 전망 · 원인 풀이는 각 증권사의 것이다.")
     return out
 
 
@@ -637,7 +637,7 @@ def tidy(d):
 
 
 def lite_check(sents, plan, facts, check_pool, log, tag):
-    """AI 가 쓴 문장 전부 ↔ 재료(숫자 문장 · 증권사 까닭) — lite 1회. 실패하면 빈 목록(초안은 이어 감)."""
+    """AI 가 쓴 문장 전부 ↔ 재료(숫자 문장 · 증권사 원인) — lite 1회. 실패하면 빈 목록(초안은 이어 감)."""
     bsents = [(k, TOKEN.sub("", s).strip()) for k, s in sents if TOKEN.sub("", s).strip()]
     if not bsents or not check_pool:
         return []
@@ -793,7 +793,7 @@ def avoid_words():
 
 
 def clean_cause(w):
-    """증권사 까닭 한 줄을 문장에 그대로 끼워도 되나 — 숫자 · 쓰지 않는 말 · 좋다 나쁘다 말이 있으면 None(갈래 이름으로 대신 쓴다)."""
+    """증권사 원인 한 줄을 문장에 그대로 끼워도 되나 — 숫자 · 쓰지 않는 말 · 좋다 나쁘다 말이 있으면 None(갈래 이름으로 대신 쓴다)."""
     t = (w.get("까닭") or "").strip().rstrip(".")
     if not t or len(t) > 40 or re.search(r"\d", t) or any(x and x in t for x in avoid_words()) \
             or UPDOWN.search(t) or ADVICE.search(t) or GOOD.search(t) or BAD.search(t) or re.search(r"[|\[\]⟦⟧`*=!]", t):
@@ -862,7 +862,7 @@ def py_draft(facts, plan, cand=None):
         title = f"{head}{who}의 주가는 {how}?"
         mv_line = f"{who}의 주가는 {d}했다."
     else:
-        title = f"증권사는 {join_names(sectors)}에서 무엇을 까닭으로 들었을까?"
+        title = f"증권사는 {join_names(sectors)}에서 무엇을 원인으로 들었을까?"
         mv_line = ""
     # 첫 문단 = 지수 고정 문장 + 주가 방향 + 지표 방향(숫자 없이 — 숫자는 구획의 고정 문장에)
     ind_line = ""
@@ -871,11 +871,11 @@ def py_draft(facts, plan, cand=None):
         ind_line = " ".join(x[:-1] + "고" for x in parts[:-1]) + (" " if len(parts) > 1 else "") + parts[-1] + "."
     lead = " ".join(x for x in [" ".join(f"⟦{t}⟧" for t in plan["lead"]), ("같은 기간 " + mv_line) if mv_line and plan["lead"] else mv_line, ind_line] if x)
 
-    # 결론 = 증권사가 가장 많이 든 까닭 갈래
+    # 결론 = 증권사가 가장 많이 든 원인 갈래
     def side(d):
         return [w for w in claims if w["주가 쪽"] == f"{d} 쪽"] or claims
 
-    def of(names):   # 그 회사들에 나온 까닭(주가가 실제로 간 방향으로 나눌 때)
+    def of(names):   # 그 회사들에 나온 원인(주가가 실제로 간 방향으로 나눌 때)
         return [w for w in claims if w["대상"] in names]
 
     def tags_obj(ts):
@@ -884,12 +884,12 @@ def py_draft(facts, plan, cand=None):
     if ups and downs:
         tu, td = _top_tags(of(ups), 1), _top_tags(of(downs), 1)
         if tu and td and tu == td:
-            verdict = f"주가가 상승한 곳과 하락한 곳 모두 증권사 까닭으로 {tu[0]}{josa(tu[0], '이', '가')} 가장 많이 나왔다."
+            verdict = f"주가가 상승한 곳과 하락한 곳 모두 증권사 원인으로 {tu[0]}{josa(tu[0], '이', '가')} 가장 많이 나왔다."
         elif tu and td:
-            verdict = f"주가가 상승한 곳에서는 {tu[0]}{josa(tu[0], '이', '가')}, 하락한 곳에서는 {td[0]}{josa(td[0], '이', '가')} 증권사 까닭으로 가장 많이 나왔다."
+            verdict = f"주가가 상승한 곳에서는 {tu[0]}{josa(tu[0], '이', '가')}, 하락한 곳에서는 {td[0]}{josa(td[0], '이', '가')} 증권사 원인으로 가장 많이 나왔다."
         else:
             t = _top_tags(claims, 1)
-            verdict = f"증권사 까닭으로 {t[0]}{josa(t[0], '이', '가')} 가장 많이 나왔다." if t else ""
+            verdict = f"증권사 원인으로 {t[0]}{josa(t[0], '이', '가')} 가장 많이 나왔다." if t else ""
     else:
         d = W[bool(ups)] if (ups or downs) else "상승"
         cs = side(d)
@@ -899,11 +899,11 @@ def py_draft(facts, plan, cand=None):
         elif len(brokers) <= 2:
             per = [(b, _top_tags([w for w in cs if w["증권사"] == b], 1)[0]) for b in brokers]
             if len({t for _, t in per}) == 1:
-                verdict = f"{join_names(brokers)}{josa(brokers[-1], '은', '는')} {tags_obj([per[0][1]])} 주가 {d}의 까닭으로 든다."
+                verdict = f"{join_names(brokers)}{josa(brokers[-1], '은', '는')} {tags_obj([per[0][1]])} 주가 {d}의 원인으로 든다."
             else:
-                verdict = ", ".join(f"{b}{josa(b, '은', '는')} {tags_obj([t])}" for b, t in per) + f" 주가 {d}의 까닭으로 든다."
+                verdict = ", ".join(f"{b}{josa(b, '은', '는')} {tags_obj([t])}" for b, t in per) + f" 주가 {d}의 원인으로 든다."
         else:
-            verdict = f"증권사 {len(brokers)}곳은 {tags_obj(_top_tags(cs))} 주가 {d}의 까닭으로 가장 많이 든다."
+            verdict = f"증권사 {len(brokers)}곳은 {tags_obj(_top_tags(cs))} 주가 {d}의 원인으로 가장 많이 든다."
     # 강조 = 지표와 주가를 맞댄 한 문장(엇갈린 묶음을 먼저)
     pairs = []
     for b in facts["묶음"]:
@@ -928,14 +928,14 @@ def py_draft(facts, plan, cand=None):
         if len(comps) == 1 and cs:
             w = cs[0]
             t = tag_word(w.get("갈래"))
-            heading = f"{w['증권사']}{josa(w['증권사'], '은', '는')} {comps[0]}의 {t}{josa(t, '을', '를')} 까닭으로 들었다"
+            heading = f"{w['증권사']}{josa(w['증권사'], '은', '는')} {comps[0]}의 {t}{josa(t, '을', '를')} 원인으로 들었다"
             if len(heading) > 40:
-                heading = f"{comps[0]}의 까닭은 {t}{josa(t, '이', '가')} 꼽혔다"
+                heading = f"{comps[0]}의 원인은 {t}{josa(t, '이', '가')} 꼽혔다"
         elif cs:
             t = _top_tags(cs, 1)[0]
             heading = f"증권사는 {where}에서 {t}{josa(t, '을', '를')} 가장 많이 들었다"
             if len(heading) > 40:
-                heading = f"{where}의 까닭은 {t}{josa(t, '이', '가')} 가장 많았다"
+                heading = f"{where}의 원인은 {t}{josa(t, '이', '가')} 가장 많았다"
         else:
             heading = f"{where}의 지표와 주가"
         said, bold = [], False
@@ -948,11 +948,18 @@ def py_draft(facts, plan, cand=None):
             c = clean_cause(w) or tag_word(w.get("갈래"))
             c_txt = c if bold else f"**{c}**"
             bold = True
-            way = {"상승 쪽": "주가 상승의 까닭으로", "하락 쪽": "주가 하락의 까닭으로"}.get(w["주가 쪽"], "주가를 가를 까닭으로")
+            way = {"상승 쪽": "주가 상승의 원인으로", "하락 쪽": "주가 하락의 원인으로"}.get(w["주가 쪽"], "주가를 가를 원인으로")
             name = who if who != "업종" else label
             said.append(f"{w['증권사']}{josa(w['증권사'], '은', '는')} {w['날짜']} {name}에서 {c_txt}{josa(c, '을', '를')} {way} 들었다.")
-            if clean_cause(w):   # 까닭 글을 그대로 끼운 문장만 AI 가 풀어 쓸 수 있다(갈래 이름으로 대신 쓴 문장은 그대로)
+            if clean_cause(w):   # 원인 글을 그대로 끼운 문장만 AI 가 풀어 쓸 수 있다(갈래 이름으로 대신 쓴 문장은 그대로)
                 causes.append({"id": f"C{len(causes) + 1}", "py": said[-1], "증권사": w["증권사"], "날짜": w["날짜"], "대상": name, "주가 쪽": w["주가 쪽"], "까닭": c})
+            other = next((x for x in mine[1:] if x["주가 쪽"] in ("상승 쪽", "하락 쪽") and w["주가 쪽"] in ("상승 쪽", "하락 쪽") and x["주가 쪽"] != w["주가 쪽"]), None)
+            if other:   # 양쪽 근거를 나란히(칼럼 규칙 2절 5번) — 같은 대상에 반대 방향으로 든 원인 하나
+                c2 = clean_cause(other) or tag_word(other.get("갈래"))
+                way2 = "주가 상승의 원인으로" if other["주가 쪽"] == "상승 쪽" else "주가 하락의 원인으로"
+                said.append(f"{other['증권사']}{josa(other['증권사'], '은', '는')} {other['날짜']} {name}에서 {c2}{josa(c2, '을', '를')} {way2} 들었다.")
+                if clean_cause(other):
+                    causes.append({"id": f"C{len(causes) + 1}", "py": said[-1], "증권사": other["증권사"], "날짜": other["날짜"], "대상": name, "주가 쪽": other["주가 쪽"], "까닭": c2})
         paras = []
         if ind_toks:
             paras.append(" ".join(f"⟦{t}⟧" for t in ind_toks))
@@ -965,19 +972,19 @@ def py_draft(facts, plan, cand=None):
     checks = [c for c in dict.fromkeys((w.get("확인할 지표") or "").strip() for w in claims) if c and not re.search(r"\d", c) and not any(x and x in c for x in avoid_words())]
     flip = []
     if checks:
-        flip.append(f"증권사가 든 까닭은 {', '.join(checks)}에서 확인된다.")
+        flip.append(f"증권사가 든 원인은 {', '.join(checks)}에서 확인된다.")
     if inds:
         conds = [f"{n}{josa(n, '이', '가')} 작년보다 {turn}" for n, _, turn, _ in inds]
         flip.append(("거나 ".join(conds)) + "면 지표 쪽 사실이 달라진다.")
-    flip.append("증권사가 목표가나 의견을 바꾸면 까닭 쪽 사실이 달라진다.")
+    flip.append("증권사가 목표가나 의견을 바꾸면 원인 쪽 사실이 달라진다.")
     return {"title": title, "slug": (cand or {}).get("slug", ""), "lead": lead, "verdict": verdict, "highlight": highlight, "sections": secs, "flip": " ".join(flip), "causes": d_causes}
 
 
-POLISH_PROMPT = """아래는 증권사 리포트가 든 까닭을 틀에 끼워 만든 문장이다. `까닭` 이 명사 덩어리라 읽기 딱딱하다. 번호마다 **한 문장**으로 쉽게 풀어 써라.
+POLISH_PROMPT = """아래는 증권사 리포트가 든 원인을 틀에 끼워 만든 문장이다. `원인` 이 명사 덩어리라 읽기 딱딱하다. 번호마다 **한 문장**으로 쉽게 풀어 써라.
 - 증권사 이름 · 날짜 · 대상 이름은 그대로 넣는다. `~다` 체. 따옴표 X.
-- 까닭의 뜻을 바꾸지 않는다. 까닭에 없는 사실 · 숫자 · 평가를 더하지 않는다. 까닭의 낱말은 되도록 그대로 쓰고 순서와 조사만 고친다.
-- 주가 방향 말은 그대로: 상승 쪽이면 `주가 상승의 까닭으로`, 하락 쪽이면 `주가 하락의 까닭으로` 가 문장에 들어간다.
-- 누가 한 말인지 분명하게(`○○증권은 … 까닭으로 들었다` · `○○증권은 … 점을 … 까닭으로 꼽았다`). 우리 말로 단정하지 않는다.
+- 원인의 뜻을 바꾸지 않는다. 원인에 없는 사실 · 숫자 · 평가를 더하지 않는다. 원인의 낱말은 되도록 그대로 쓰고 순서와 조사만 고친다.
+- 주가 방향 말은 그대로: 상승 쪽이면 `주가 상승의 원인으로`, 하락 쪽이면 `주가 하락의 원인으로` 가 문장에 들어간다.
+- 누가 한 말인지 분명하게(`○○증권은 … 원인으로 들었다` · `○○증권은 … 점을 … 원인으로 꼽았다`). 우리 말로 단정하지 않는다.
 - 독자에게 권하는 말 · 종목 등급 · 매수 · 매도 X. `오르다 · 내리다` 대신 상승 · 하락.
 
 {items}
@@ -988,12 +995,12 @@ JSON 만 답한다: {{"C1": "문장", "C2": "문장"}}
 
 def polish_prompt(d):
     return POLISH_PROMPT.format(items="\n".join(
-        f"{c['id']}: 증권사 = {c['증권사']} · 날짜 = {c['날짜']} · 대상 = {c['대상']} · 주가 쪽 = {c['주가 쪽']} · 까닭 = {c['까닭']}\n    틀 문장: {re.sub(r'[*]', '', c['py'])}"
+        f"{c['id']}: 증권사 = {c['증권사']} · 날짜 = {c['날짜']} · 대상 = {c['대상']} · 주가 쪽 = {c['주가 쪽']} · 원인 = {c['까닭']}\n    틀 문장: {re.sub(r'[*]', '', c['py'])}"
         for c in d.get("causes", [])))
 
 
 def polish_ok(c, s):
-    """AI 가 풀어 쓴 까닭 문장 하나를 파이썬이 본다 → 막는 까닭(없으면 None). 통과 못 하면 틀 문장을 그대로 쓴다."""
+    """AI 가 풀어 쓴 원인 문장 하나를 파이썬이 본다 → 막는 원인(없으면 None). 통과 못 하면 틀 문장을 그대로 쓴다."""
     s = (s or "").strip()
     if not s or "\n" in s or len(split_sents(s)) != 1 or not s.endswith("다."):
         return "한 문장 `~다.` 가 아님"
@@ -1004,7 +1011,7 @@ def polish_ok(c, s):
             return f"{k} 빠짐"
     if re.search(r"\d", s.replace(c["날짜"], "")):
         return "숫자를 더함"
-    want = {"상승 쪽": "주가 상승의 까닭", "하락 쪽": "주가 하락의 까닭"}.get(c["주가 쪽"])
+    want = {"상승 쪽": "주가 상승의 원인", "하락 쪽": "주가 하락의 원인"}.get(c["주가 쪽"])
     if want and want not in s:
         return "주가 방향 말이 없음"
     if (c["주가 쪽"] == "상승 쪽" and "하락" in s.replace(c["까닭"], "") and "하락" not in c["까닭"]) or (c["주가 쪽"] == "하락 쪽" and "상승" in s.replace("주가 하락", "") and "상승" not in c["까닭"]):
@@ -1016,11 +1023,11 @@ def polish_ok(c, s):
     key = lambda t: {w[:2] for w in re.findall(r"[가-힣A-Za-z&]{2,}", t)}   # noqa: E731
     kc, ks = key(c["까닭"]), key(s)
     if kc and len(kc & ks) / len(kc) < 0.6:
-        return "까닭의 낱말이 많이 빠짐"
-    glue = key("주가 상승 하락 까닭으로 들었다 꼽았다 점을 것을 통해 따라 위해 대한 대해 있다고 보았다 봤다 이를 때문 덕분 가능성 것으로 이어 이어진다고 된다는 한다는 했다는 있다는 된다고 한다고 했다고 수 있는 되는 하는 한 된 이 그 및 등 에서 으로") | key(c["증권사"] + " " + c["대상"] + " " + c["날짜"])
+        return "원인의 낱말이 많이 빠짐"
+    glue = key("주가 상승 하락 원인으로 들었다 꼽았다 점을 것을 통해 따라 위해 대한 대해 있다고 보았다 봤다 이를 때문 덕분 가능성 것으로 이어 이어진다고 된다는 한다는 했다는 있다는 된다고 한다고 했다고 수 있는 되는 하는 한 된 이 그 및 등 에서 으로") | key(c["증권사"] + " " + c["대상"] + " " + c["날짜"])
     extra = ks - kc - glue
     if len(extra) > 3:
-        return f"까닭에 없는 낱말이 많음({len(extra)})"
+        return f"원인에 없는 낱말이 많음({len(extra)})"
     return None
 
 
@@ -1039,7 +1046,7 @@ def polish(d, answers, log):
                 sec["body"] = sec["body"].replace(c["py"], s.strip(), 1)
                 took += 1
                 break
-    log["calls"].append(("까닭 풀어 쓰기 채택", f"{took}/{len(d.get('causes', []))}" + (f" · 틀 문장으로 둔 것 {why}" if why else "")))
+    log["calls"].append(("원인 풀어 쓰기 채택", f"{took}/{len(d.get('causes', []))}" + (f" · 틀 문장으로 둔 것 {why}" if why else "")))
     return took
 
 
@@ -1053,7 +1060,7 @@ def unpolish(d):
 
 def py_flow(mat, cand, pool=None, answers=None):
     """파이썬 틀 초안 — draft() 와 같은 값을 돌려준다(고쳐 쓰기 · 문장 빼기 없음: 걸리면 gate 가 그 회차를 막는다).
-    pool(lite) 이 있으면 까닭 문장만 AI 가 풀어 쓰고(1회), 파이썬 검사를 통과한 문장만 바꾼다 — 실패 · 탈락은 틀 문장 그대로. answers = 시험용(이미 받은 답)."""
+    pool(lite) 이 있으면 원인 문장만 AI 가 풀어 쓰고(1회), 파이썬 검사를 통과한 문장만 바꾼다 — 실패 · 탈락은 틀 문장 그대로. answers = 시험용(이미 받은 답)."""
     facts = facts_of(mat, cand["groups"], cand.get("sectors"))
     if any(b["주가 등락"] for b in facts["묶음"]):   # 제목이 주가를 묻는다 — 주가가 없는 묶음은 그 질문에 답하지 못하므로 싣지 않는다
         facts["묶음"] = [b for b in facts["묶음"] if b["주가 등락"]]
@@ -1067,13 +1074,13 @@ def py_flow(mat, cand, pool=None, answers=None):
             log["prompt_chars"] = len(prompt)
             try:
                 answers = pool.generate_json(prompt, temperature=0.2, max_tokens=2000)
-                log["calls"].append(("까닭 풀어 쓰기", pool.last_model))
+                log["calls"].append(("원인 풀어 쓰기", pool.last_model))
             except Exception as e:  # noqa: BLE001
-                log["calls"].append(("까닭 풀어 쓰기 실패", str(e)[:80]))
+                log["calls"].append(("원인 풀어 쓰기 실패", str(e)[:80]))
                 answers = {}
         if polish(d, answers, log) and (py_checks(sentences(d), plan, facts)[0] or py_checks(sentences(d), plan, facts)[1]):
             unpolish(d)   # 바꾼 문장 때문에 글 전체 검사에 걸리면 모두 틀 문장으로
-            log["calls"].append(("까닭 풀어 쓰기 되돌림", "글 전체 검사"))
+            log["calls"].append(("원인 풀어 쓰기 되돌림", "글 전체 검사"))
     bad, missing, tok = py_checks(sentences(d), plan, facts)
     last = {"bad": bad, "missing": missing, "tok": tok, "dropped": []}
     return d, plan, facts, charts, log, {"bad": bad, "missing": missing, "tok": tok}, last
@@ -1154,7 +1161,7 @@ def lead_text(body):
 
 
 def gate(d, last, body, facts):
-    """발행해도 되나 → 막는 까닭 목록(비면 발행). 문장 하나는 빼면 되지만 제목 · 결론 · 소제목 · 짜임은 뺄 수 없다."""
+    """발행해도 되나 → 막는 원인 목록(비면 발행). 문장 하나는 빼면 되지만 제목 · 결론 · 소제목 · 짜임은 뺄 수 없다."""
     why = [f"{b['id']} — {b['why']}" for b in last["bad"]]
     if not (d.get("title") or "").strip().endswith("?"):
         why.append("제목이 질문 꼴이 아님")
@@ -1176,7 +1183,7 @@ def _key(s):
 
 
 def repeats(d, names=()):
-    """한 구획 안에서 앞 문장과 낱말이 거의 같은 문장(겹침 0.7 이상) → [(번호, 앞 번호)]. AI 가 같은 까닭을 두 번 쓴 것.
+    """한 구획 안에서 앞 문장과 낱말이 거의 같은 문장(겹침 0.7 이상) → [(번호, 앞 번호)]. AI 가 같은 원인을 두 번 쓴 것.
     names(회사 이름들) 가운데 서로 다른 회사를 말하는 문장끼리는 되풀이로 보지 않는다."""
     out = []
     for sec in d.get("sections", []):
@@ -1193,7 +1200,7 @@ def repeats(d, names=()):
 
 
 def fact_gate(d, facts):
-    """파이썬이 사실 묶음과 직접 맞대는 검사(AI 판정 없음) → 막는 까닭.
+    """파이썬이 사실 묶음과 직접 맞대는 검사(AI 판정 없음) → 막는 원인.
     ① 견주는 주가 · 지수의 기간이 모두 같은가 ② 제목 · 첫 문단 · 결론 · 강조가 업종 이름으로 주가 방향을 말하는데 재료는 회사 몇 곳뿐인가
     ③ 제목 · 첫 문단이 지표가 한쪽으로 갔다고 하는데(`수출 지표 상승` · `수출 호조`) 반대로 간 지표가 있는가."""
     why = []
@@ -1206,7 +1213,7 @@ def fact_gate(d, facts):
             continue
         for k, t in top.items():
             if re.search(rf"{re.escape(b['묶음'])}[^.?]{{0,14}}(주가|상승|하락)", t) and not any(m["이름"] in t for m in b["주가 등락"]):
-                why.append(f"{k} — `{b['묶음']}` 업종 이름으로 주가를 말하는데 재료는 {b['까닭의 범위']}")
+                why.append(f"{k} — `{b['묶음']}` 업종 이름으로 주가를 말하는데 재료는 {b['원인의 범위']}")
     last = [_num(i["작년 같은 달 대비"][-1].split()[-1]) for b in facts["묶음"] for i in b["우리 지표"][:1] if i["작년 같은 달 대비"]]
     for k in ("title", "lead"):
         t = top[k]

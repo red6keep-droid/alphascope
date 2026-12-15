@@ -2,7 +2,7 @@
 
     python experiments/broker-reports/mock_column_py_frame.py --state <columns-state>/broker-column 2026-12-15:1 2026-12-12:1
 
-- 답 파일을 주면 까닭 문장만 그 답으로 바꾼다(파이썬 검사를 통과한 문장만).
+- 답 파일을 주면 원인 문장만 그 답으로 바꾼다(파이썬 검사를 통과한 문장만).
 - 제목 · 첫 문단 · 결론 · 강조 · 소제목 · 본문 · 만약 칸 = column_draft.py_draft(사실 묶음에서 조립). 그리기 = 자동 발행과 같은 함수(publish_auto.render).
 - 결과 = experiments/future-diary/output/mock_column_py_<n>.html
 """
@@ -19,7 +19,7 @@ FD = os.path.join(ROOT, "experiments", "future-diary")
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--state", required=True)
-    ap.add_argument("picks", nargs="+", help="날짜:후보 번호 또는 날짜:후보 번호:까닭 문장 답 파일(json — 시험으로 받은 번호 → 문장)")
+    ap.add_argument("picks", nargs="+", help="날짜:후보 번호 또는 날짜:후보 번호:원인 문장 답 파일(json — 시험으로 받은 번호 → 문장)")
     a = ap.parse_args()
     sys.path[:0] = [FD, HERE, os.path.join(ROOT, "experiments", "daily-report")]
     os.environ.setdefault("COLUMN_AUTO_PJ", os.path.join(a.state, "published.json"))
@@ -43,7 +43,7 @@ def main():
         title, body = PA.render(MFD, md, {"facts": facts, "charts": charts, "plan": plan, "ai": d}, mat)
         errs = CC.check_draft(md)[0] + CC.check_html(body)
         note = (f'<div style="margin:12px {MFD.dk.ALIGN_PX}px 0;padding:6px 10px;border-radius:8px;background:#FEF3C7;color:#92400E;font-size:13px;line-height:19px;font-weight:700;">'
-                f'시안 — 파이썬 틀 · {"까닭 문장만 풀어 씀(" + log["calls"][-1][1].split(" ·")[0] + " 채택)" if answers else "AI 0"} · 재료 {date} 후보 {k}번 · 검사 {len(block) + len(errs)}개</div>')
+                f'시안 — 파이썬 틀 · {"원인 문장만 풀어 씀(" + log["calls"][-1][1].split(" ·")[0] + " 채택)" if answers else "AI 0"} · 재료 {date} 후보 {k}번 · 검사 {len(block) + len(errs)}개</div>')
         out = os.path.join(FD, "output", f"mock_column_py_{n}.html")
         path = MFD.dk.write_mock(MFD.LOGO_TPL + note + body, out, d["title"])
         if path:
