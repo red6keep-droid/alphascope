@@ -56,15 +56,18 @@ esc = MS.esc
 GRAY = dk.NOTE
 
 
-def subtabs(key, items, top=0, switch=False):
+def subtabs(key, items, top=0, switch=False, content=False):
     """탭 안 하위 탭 — 관심 종목 탭의 그룹 알약 줄(종목 모아보기 `.seg-row.sl-joined`)과 같은 꼴로 네 탭을 통일.
-    items = [(이름, 본문)], 첫 칸이 열린 채. 누르면 title_js 의 [data-sub] 장치가 칸을 바꾼다."""
+    items = [(이름, 본문)], 첫 칸이 열린 채. 누르면 title_js 의 [data-sub] 장치가 칸을 바꾼다.
+    content = **콘텐츠 탭** — 1단 탭(빨간 바)과 사이에 다른 내용(총자산 카드 등)이 끼어 떨어져 있는 하위 탭: 높이 +10(34 → 44) · 글자 한 단계 위(14 → 15) (12-15 사용자)."""
     btns = "".join(f'<button class="seg" type="button" role="tab" data-sub="{key}:{i}" aria-selected="{"true" if i == 0 else "false"}">{esc(n)}</button>'
                    for i, (n, _) in enumerate(items))
     if switch:   # 셋째 줄 = 종목 탭 `가격 | 차트` 스위치와 같은 꼴(회색 바탕 작은 알약)
         row = f'<div class="wg-sw" style="margin-top:{top}px;"><div class="mkt-tabs seg-row" role="tablist">{btns}</div></div>'
     else:
-        row = f'<div class="seg-row sl-joined" role="tablist" style="margin:{top}px 0 12px;">{btns}</div>'
+        row = f'<div class="seg-row sl-joined{" sl-content" if content else ""}" role="tablist" style="margin:{top}px 0 12px;">{btns}</div>'
+    if content:
+        row = '<style>.sl-joined.sl-content .seg{padding:11px 14px;font-size:15px;}</style>' + row   # 콘텐츠 탭 = 높이 44 · 글자 15
     return row + "".join(f'<div data-subp="{key}:{i}"{"" if i == 0 else " hidden"}>{b}</div>' for i, (_, b) in enumerate(items))
 
 
@@ -156,7 +159,7 @@ def flow_pick(days, vals, per):
 MK_SHORT = {"전체": "시장", "미국": "S&P 500", "한국": "코스피"}   # 말풍선의 비교 대상 이름(짧게)
 
 
-def flow_block(ns, start, rows, note):
+def flow_block(ns, start, rows, note, extra=""):
     """자산 흐름 = 위 스위치 `전체 · 미국 · 한국` | `월별 · 주별 · 일별` → 고른 그래프 하나. 보유 종목 · 모의투자가 같이 쓴다.
     rows = [(나라, 그래프 제목, 주인공 이름, 끝 값, 비교 이름, 비교 끝 값)] — 비교 대상 = 미국 S&P 500 · 한국 코스피 · 전체 둘 반반(제1조).
     월별 = 점마다 숫자(달 이름) · 주별 · 일별 = 촘촘한 선 · 가로축은 달 바뀌는 자리만."""
@@ -175,9 +178,11 @@ def flow_block(ns, start, rows, note):
             pops = [f"{me_n} {pct(x)} · {MK_SHORT.get(c, mk_n)} {pct(z)}" for x, z in zip(a, b)]   # 날짜는 아래 가로축 꼬리표로 (12-15)
             card = dk.trend_card("", labels, [(me_n, a, dk.CHART_MAIN, "solid"), (mk_n, b, dk.CHART_CMP, "dash")], pct,
                                  dots_all=True, step=40 if per == "일별" else 46, label_last=21 if per == "일별" else None, pops=pops, pop_dates=[when(d) for d in d1])
-            span = {"월별": "", "주별": " 최근 6개월을 주마다 보여 줍니다.", "일별": " 최근 3개월을 날마다 보여 주고, 숫자는 최근 1개월만 적습니다."}[per]
+            span = {"월별": "", "주별": "· 최근 6개월을 주마다 보여 줍니다.\n", "일별": "· 최근 3개월을 날마다 보여 주고, 숫자는 최근 1개월만 적습니다.\n"}[per]
+            tip = f"{span}· 점을 누르면 그날 날짜와 값이 나옵니다.\n· {note}" + (f"\n· {extra}" if extra else "")
             panes.append(f'<div data-flp="{c}|{per}"{"" if ci == 0 and pi == 0 else " hidden"}>{card}'
-                         f'<p style="{MS.SMALL}">{esc(title)}입니다.{span} 점을 누르면 그날 날짜와 값이 나옵니다. {esc(note)}</p></div>')   # 그래프 제목 = 아래 안내 문구로 (12-15 사용자)
+                         f'<div style="display:flex;align-items:center;gap:4px;position:relative;padding:6px {dk.ALIGN_PX}px 4px;font-size:{dk.TINY};line-height:{dk.LH_TINY};color:{dk.NOTE};">'
+                         f'{esc(title)}{dk.tip(tip)}</div></div>')   # 그래프 기준 한 줄 + 나머지 안내는 툴팁 (12-15 사용자)
     seg = lambda k, xs: ('<div class="mkt-tabs seg-row" role="tablist">' + "".join(
         f'<button class="seg" type="button" data-fl="{k}:{x}" aria-selected="{"true" if i == 0 else "false"}">{x}</button>' for i, x in enumerate(xs)) + "</div>")
     sw = f'<div class="wg-sw">{seg("c", [r[0] for r in rows])}{seg("p", ["월별", "주별", "일별"])}</div>'
@@ -202,9 +207,9 @@ def hold_flow(held):
     """보유 종목 자산 흐름 — 매수 금액 대비 %. 실제 = 적어 둔 날부터 브라우저가 매일 종가 × 그날 수량으로 한 줄씩 쌓는다(지난날로 거슬러 만들지 않음). 목업 값 = 예시."""
     us = [h for h in held if h[0]["m"] == "us"]
     kr = [h for h in held if h[0]["m"] == "kr"]
-    rows = [("전체", "그래프는 매수 금액 대비 수익률(%)", "내 보유 종목", gain_pct(held), "시장 (코스피 · S&P 500 반반)", -0.5)]
-    rows += [("미국", "그래프는 미국 종목의 매수 금액 대비 수익률(%)", "미국 보유 종목", gain_pct(us), "S&P 500", 3.2)] if us else []
-    rows += [("한국", "그래프는 한국 종목의 매수 금액 대비 수익률(%)", "한국 보유 종목", gain_pct(kr), "코스피", -4.1)] if kr else []
+    rows = [("전체", "매수 금액 대비 수익률(%)", "내 보유 종목", gain_pct(held), "시장 (코스피 · S&P 500 반반)", -0.5)]
+    rows += [("미국", "미국 종목의 매수 금액 대비 수익률(%)", "미국 보유 종목", gain_pct(us), "S&P 500", 3.2)] if us else []
+    rows += [("한국", "한국 종목의 매수 금액 대비 수익률(%)", "한국 보유 종목", gain_pct(kr), "코스피", -4.1)] if kr else []
     return flow_block("hold", "2026-09-01", rows, "보유 종목을 처음 적은 날부터 매일 종가로 쌓입니다. 전체 = 미국 종목을 그날 환율로 원화로 바꿔 더한 값입니다.")
 
 
@@ -212,10 +217,10 @@ def mi_flow(held3, total_pct):
     """모의투자 자산 흐름 — 전체 = 처음 10억 대비(현금 포함), 미국 · 한국 = 그 나라 종목의 매수 금액 대비. 목업 값 = 예시."""
     us = [h for h in held3 if h[0]["m"] == "us"]
     kr = [h for h in held3 if h[0]["m"] == "kr"]
-    rows = [("전체", "그래프는 처음 10억 원 대비 수익률(%)", "내 자산", total_pct, "시장 (코스피 · S&P 500 반반)", -6.8),
-            ("미국", "그래프는 미국 종목의 매수 금액 대비 수익률(%)", "미국 종목", gain_pct(us), "S&P 500", -4.7),
-            ("한국", "그래프는 한국 종목의 매수 금액 대비 수익률(%)", "한국 종목", gain_pct(kr), "코스피", -8.9)]
-    return flow_block("mi", "2026-03-02", rows, "모의투자를 시작한 날부터 매일 장 마감 정산 때 쌓입니다. 전체에는 현금이 들어갑니다.")
+    rows = [("전체", "처음 10억 원 대비 수익률(%)", "내 자산", total_pct, "시장 (코스피 · S&P 500 반반)", -6.8),
+            ("미국", "미국 종목의 매수 금액 대비 수익률(%)", "미국 종목", gain_pct(us), "S&P 500", -4.7),
+            ("한국", "한국 종목의 매수 금액 대비 수익률(%)", "한국 종목", gain_pct(kr), "코스피", -8.9)]
+    return flow_block("mi", "2026-03-02", rows, "모의투자를 시작한 날부터 매일 장 마감 정산 때 쌓입니다. 전체에는 현금이 들어갑니다.", extra=MI.DISCLAIM)
 
 
 # ─────────────── 보유 종목 기록 ───────────────
@@ -384,7 +389,7 @@ def hold_tab(held):
         + ([("한국 종목", hold_view(kr, "kr") + foot)] if kr else []) \
         + [("자산 흐름", hold_flow(held)), ("기록", hold_record({s["s"]: s for s, _, _ in held}))] \
         + ([("뉴스", news)] if news else []) + ([("일정", sched)] if sched else [])   # 일정은 맨 뒤 (12-14 밤 사용자)
-    return dk.cards(MS.grand_card(held)) + subtabs("hold", tabs, top=8) + hold_holders(held) + sheet
+    return dk.cards(MS.grand_card(held)) + subtabs("hold", tabs, top=8, content=True) + hold_holders(held) + sheet
 
 
 def hold_edit(held):
@@ -703,11 +708,11 @@ def invest_page():
         + ([("한국 종목", hold_view(kr3, "kr", pen=False) + foot)] if kr3 else []) \
         + [("체결 대기", MI.pending_card(st)), ("현금", MI.cash_card()), ("자산 흐름", mi_flow(h3, round((MI.totals(held)[1] - MI.START) / MI.START * 100, 1)))] \
         + ([("뉴스", news)] if news else []) + ([("일정", sched)] if sched else [])
-    asset = dk.cards(MI.wallet_head(held)) + subtabs("mia", sub, top=8) + hold_holders(h3)
+    asset = dk.cards(MI.wallet_head(held)) + subtabs("mia", sub, top=8, content=True) + hold_holders(h3)
     swcard, reset = MI.settings_parts()
     rec_log, rec_pl = mi_record(st)
     return ('<span data-lead="1" hidden></span>'
-            + dk.section("자산", asset + MI.disclaim(), tab="자산", one_line=True)
+            + dk.section("자산", asset, tab="자산", one_line=True)
             + dk.section("수익률", rec_pl, tab="수익률", one_line=True)
             + dk.section("기록", rec_log, tab="기록", one_line=True)
             + MI.tax_tab()
