@@ -21,8 +21,7 @@ import mock_float_story as mfs
 OUT = os.path.join(mfs.BASE, "output", "mock_diary_motion.html")
 # 편마다 한마디 칸 얼굴: (멈춘 그림들, 말하는 움직이는 그림들, 말하는 캐릭터, 한 번 말하기 ms, 출력)
 #   움직이는 그림 k 는 멈춘 그림 k 에서 시작해 멈춘 그림 k+1 에서 끝남 → 말할 때마다 번갈아 써서 이음매가 없음
-#   하락 = 루프 첫 장면(cells/src/loop_down_b.png)에서 얼굴만 자른 자리 채우기(움직임 없음, CSS 들썩임)
-#   상승 = 사용자가 만든 말하는 영상(build_talk_up 참고)
+#   기본 = 루프 첫 장면에서 얼굴만 자른 자리 채우기(움직임 없음, CSS 들썩임), 말하는 영상이 있으면 build_talk 가 바꿈
 TALKS = {
     "down": (["img/talk_face_down.webp"], [], "하락이", 3000, OUT),
     "up": (["img/talk_up_still_a.webp", "img/talk_up_still_b.webp"], ["img/talk_up_a.webp", "img/talk_up_b.webp"], "상승이", 3000, os.path.join(mfs.BASE, "output", "mock_diary_motion_up.html")),
@@ -194,19 +193,28 @@ def make_faces():
         im.crop(face).resize((264, 264), Image.LANCZOS).save(os.path.join(mfs.BASE, "output", "img", f"talk_face_{k}.webp"), quality=88)
 
 
-def build_talk_up():
-    """상승이 말하는 그림 = 사용자가 만든 영상 3차(cells/src/talk_up_src.gif, 640×360 · 30장 · 로컬만, 없으면 건너뜀).
-    고개 = 0 ~ 5장 가만히 → 말하며 기울고 끄덕임 → 22장부터 고개 멈춤 · 25장부터 입 다묾(첫 장면보다 오른쪽 22px) — 두 끝이 모두 멈춘 장면.
-    → 0 ~ 26장(2.7초, 입은 25장부터 다묾 · 뒤 멈춤 2장만 남김). a = 앞으로 · b = 거꾸로를 말할 때마다 번갈아(멈춘 그림 a = 0장 · b = 26장) → 이음매 없음.
-    얼굴 둘레 330 정사각형(150,0 ~ 480,330) → 264, WebP 80, 한 번만 돎."""
+# 말하는 영상(사용자가 만든 640×360 · 30장 GIF, 로컬 cells/src/ 만 · 커밋 안 함) → 한마디 칸 원 그림
+#   key: (원본, 얼굴 둘레 정사각형, 마지막 장)
+#   상승 3차 = 0 ~ 5장 가만히 → 기울고 끄덕임 → 22장부터 고개 멈춤 · 25장부터 입 다묾(첫 장면보다 오른쪽 22px) → 0 ~ 26장
+#   하락 = 얼굴이 화면을 거의 채움(세로 전체 360 정사각형으로 자름) · 0 ~ 10장 가만히 → 말 · 깜빡임 → 28장부터 느려짐(29장 입 다묾) → 0 ~ 29장
+#   두 끝 모두 멈춘(느린) 장면이라 a = 앞으로 · b = 거꾸로를 말할 때마다 번갈아(멈춘 그림 a = 첫 장 · b = 마지막 장) → 이음매 없음.
+TALK_SRC = {
+    "up": ("talk_up_src.gif", (150, 0, 480, 330), 26),
+    "down": ("talk_down_src.gif", (235, 0, 595, 360), 29),
+}
+
+
+def build_talk(key):
+    """264 애니메이션 WebP 80 두 개(talk_{key}_a/b) + 멈춘 그림 둘, 한 번만 돎. 원본이 없으면 None."""
     from PIL import Image, ImageSequence
-    src = os.path.join(mfs.BASE, "cells", "src", "talk_up_src.gif")
-    if not os.path.exists(src):
-        return
-    fr = [f.convert("RGB").crop((150, 0, 480, 330)).resize((264, 264), Image.LANCZOS) for f in ImageSequence.Iterator(Image.open(src))]
     import numpy as np
-    base = fr[:27]
-    # 1초 10장이라 고개가 크게 움직이는 장(앞 장과 차이가 큰 곳 — 8 ~ 11장 등)은 툭 끊겨 보임 → 그 사이에 섞은 장을 하나 넣어 0.05초씩
+    name, box, last = TALK_SRC[key]
+    src = os.path.join(mfs.BASE, "cells", "src", name)
+    if not os.path.exists(src):
+        return None
+    fr = [f.convert("RGB").crop(box).resize((264, 264), Image.LANCZOS) for f in ImageSequence.Iterator(Image.open(src))]
+    base = fr[:last + 1]
+    # 1초 10장이라 크게 움직이는 장(앞 장과 차이 > 7)은 툭 끊겨 보임 → 그 사이에 섞은 장을 하나 넣어 0.05초씩
     seq, dur = [base[0]], [100]
     for i in range(1, len(base)):
         step = np.abs(np.asarray(base[i], dtype=float) - np.asarray(base[i - 1], dtype=float)).mean()
@@ -217,10 +225,10 @@ def build_talk_up():
             seq.append(base[i])
             dur.append(100)
     img = os.path.join(mfs.BASE, "output", "img")
-    for name, sq, du in (("a", seq, dur), ("b", seq[::-1], dur[::-1])):
-        sq[0].save(os.path.join(img, f"talk_up_{name}.webp"), save_all=True, append_images=sq[1:], duration=du, loop=1, quality=80, method=6)
-    seq[0].save(os.path.join(img, "talk_up_still_a.webp"), quality=85)
-    seq[-1].save(os.path.join(img, "talk_up_still_b.webp"), quality=85)
+    for ab, sq, du in (("a", seq, dur), ("b", seq[::-1], dur[::-1])):
+        sq[0].save(os.path.join(img, f"talk_{key}_{ab}.webp"), save_all=True, append_images=sq[1:], duration=du, loop=1, quality=80, method=6)
+    seq[0].save(os.path.join(img, f"talk_{key}_still_a.webp"), quality=85)
+    seq[-1].save(os.path.join(img, f"talk_{key}_still_b.webp"), quality=85)
     return sum(dur)
 
 
@@ -233,9 +241,10 @@ def darker(hexc, r):
 def main():
     sys.stdout.reconfigure(encoding="utf-8")
     make_faces()
-    ms = build_talk_up()
-    if ms:
-        TALKS["up"] = TALKS["up"][:3] + (ms,) + TALKS["up"][4:]   # 한 번 말하기 = 그림 길이
+    for key in TALK_SRC:
+        ms = build_talk(key)
+        if ms:   # 원본이 있으면 움직이는 그림으로, 한 번 말하기 = 그림 길이
+            TALKS[key] = ([f"img/talk_{key}_still_a.webp", f"img/talk_{key}_still_b.webp"], [f"img/talk_{key}_a.webp", f"img/talk_{key}_b.webp"]) + TALKS[key][2:3] + (ms,) + TALKS[key][4:]
     base_diary = mfs.DIARY
     for mood, (stills, anims, who, loop_ms, out) in TALKS.items():
         src, img, _ = mfs.MOODS[mood]
