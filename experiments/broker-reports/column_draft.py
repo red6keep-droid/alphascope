@@ -916,7 +916,7 @@ def py_draft(facts, plan, cand=None):
             pairs.append((iw[3] != up, f"{iw[0]}{josa(iw[0], '은', '는')} 작년보다 {iw[1][:-1]}{'는데' if iw[3] != up else '고'} {who} 주가는 {W[up]}했다."))
     highlight = sorted(pairs, key=lambda x: not x[0])[0][1] if pairs else (f"{idx['이름']}{josa(idx['이름'], '이', '가')} {W[iv > 0]}하는 동안 {mv_line}" if idx and iv and mv_line else mv_line)
     # 구획
-    secs = []
+    secs, d_causes = [], []
     for sec in plan["sections"]:
         sec["까닭 표"] = True
         cs, comps = sec["까닭"], sec["회사"]
@@ -939,6 +939,7 @@ def py_draft(facts, plan, cand=None):
         else:
             heading = f"{where}의 지표와 주가"
         said, bold = [], False
+        causes = d_causes
         for who in (comps or ["업종"]):
             mine = [w for w in cs if w["대상"] == who] or ([] if comps else cs)
             if not mine:
@@ -950,6 +951,8 @@ def py_draft(facts, plan, cand=None):
             way = {"상승 쪽": "주가 상승의 까닭으로", "하락 쪽": "주가 하락의 까닭으로"}.get(w["주가 쪽"], "주가를 가를 까닭으로")
             name = who if who != "업종" else label
             said.append(f"{w['증권사']}{josa(w['증권사'], '은', '는')} {w['날짜']} {name}에서 {c_txt}{josa(c, '을', '를')} {way} 들었다.")
+            if clean_cause(w):   # 까닭 글을 그대로 끼운 문장만 AI 가 풀어 쓸 수 있다(갈래 이름으로 대신 쓴 문장은 그대로)
+                causes.append({"id": f"C{len(causes) + 1}", "py": said[-1], "증권사": w["증권사"], "날짜": w["날짜"], "대상": name, "주가 쪽": w["주가 쪽"], "까닭": c})
         paras = []
         if ind_toks:
             paras.append(" ".join(f"⟦{t}⟧" for t in ind_toks))
@@ -967,20 +970,112 @@ def py_draft(facts, plan, cand=None):
         conds = [f"{n}{josa(n, '이', '가')} 작년보다 {turn}" for n, _, turn, _ in inds]
         flip.append(("거나 ".join(conds)) + "면 지표 쪽 사실이 달라진다.")
     flip.append("증권사가 목표가나 의견을 바꾸면 까닭 쪽 사실이 달라진다.")
-    return {"title": title, "slug": (cand or {}).get("slug", ""), "lead": lead, "verdict": verdict, "highlight": highlight, "sections": secs, "flip": " ".join(flip)}
+    return {"title": title, "slug": (cand or {}).get("slug", ""), "lead": lead, "verdict": verdict, "highlight": highlight, "sections": secs, "flip": " ".join(flip), "causes": d_causes}
 
 
-def py_flow(mat, cand):
-    """파이썬 틀 초안 — draft() 와 같은 값을 돌려준다(AI 0, 고쳐 쓰기 · 문장 빼기 없음: 걸리면 gate 가 그 회차를 막는다)."""
+POLISH_PROMPT = """아래는 증권사 리포트가 든 까닭을 틀에 끼워 만든 문장이다. `까닭` 이 명사 덩어리라 읽기 딱딱하다. 번호마다 **한 문장**으로 쉽게 풀어 써라.
+- 증권사 이름 · 날짜 · 대상 이름은 그대로 넣는다. `~다` 체. 따옴표 X.
+- 까닭의 뜻을 바꾸지 않는다. 까닭에 없는 사실 · 숫자 · 평가를 더하지 않는다. 까닭의 낱말은 되도록 그대로 쓰고 순서와 조사만 고친다.
+- 주가 방향 말은 그대로: 상승 쪽이면 `주가 상승의 까닭으로`, 하락 쪽이면 `주가 하락의 까닭으로` 가 문장에 들어간다.
+- 누가 한 말인지 분명하게(`○○증권은 … 까닭으로 들었다` · `○○증권은 … 점을 … 까닭으로 꼽았다`). 우리 말로 단정하지 않는다.
+- 독자에게 권하는 말 · 종목 등급 · 매수 · 매도 X. `오르다 · 내리다` 대신 상승 · 하락.
+
+{items}
+
+JSON 만 답한다: {{"C1": "문장", "C2": "문장"}}
+"""
+
+
+def polish_prompt(d):
+    return POLISH_PROMPT.format(items="\n".join(
+        f"{c['id']}: 증권사 = {c['증권사']} · 날짜 = {c['날짜']} · 대상 = {c['대상']} · 주가 쪽 = {c['주가 쪽']} · 까닭 = {c['까닭']}\n    틀 문장: {re.sub(r'[*]', '', c['py'])}"
+        for c in d.get("causes", [])))
+
+
+def polish_ok(c, s):
+    """AI 가 풀어 쓴 까닭 문장 하나를 파이썬이 본다 → 막는 까닭(없으면 None). 통과 못 하면 틀 문장을 그대로 쓴다."""
+    s = (s or "").strip()
+    if not s or "\n" in s or len(split_sents(s)) != 1 or not s.endswith("다."):
+        return "한 문장 `~다.` 가 아님"
+    if len(s) > 110:
+        return "너무 김"
+    for k in ("증권사", "날짜", "대상"):
+        if c[k] not in s:
+            return f"{k} 빠짐"
+    if re.search(r"\d", s.replace(c["날짜"], "")):
+        return "숫자를 더함"
+    want = {"상승 쪽": "주가 상승의 까닭", "하락 쪽": "주가 하락의 까닭"}.get(c["주가 쪽"])
+    if want and want not in s:
+        return "주가 방향 말이 없음"
+    if (c["주가 쪽"] == "상승 쪽" and "하락" in s.replace(c["까닭"], "") and "하락" not in c["까닭"]) or (c["주가 쪽"] == "하락 쪽" and "상승" in s.replace("주가 하락", "") and "상승" not in c["까닭"]):
+        return "반대 방향 말을 더함"
+    if any(x and x in s for x in avoid_words()) or UPDOWN.search(s) or ADVICE.search(s) or re.search(r"(니다|세요)\.$", s) or re.search(r"(^|\s)다만", s) or re.search(r"[\"'“”‘’`*=!|]", s):
+        return "쓰지 않는 말 · 표시"
+    if (GOOD.search(s) and not GOOD.search(c["까닭"])) or (BAD.search(s) and not BAD.search(c["까닭"])):
+        return "좋다 · 나쁘다 말을 더함"
+    key = lambda t: {w[:2] for w in re.findall(r"[가-힣A-Za-z&]{2,}", t)}   # noqa: E731
+    kc, ks = key(c["까닭"]), key(s)
+    if kc and len(kc & ks) / len(kc) < 0.6:
+        return "까닭의 낱말이 많이 빠짐"
+    glue = key("주가 상승 하락 까닭으로 들었다 꼽았다 점을 것을 통해 따라 위해 대한 대해 있다고 보았다 봤다 이를 때문 덕분 가능성 것으로 이어 이어진다고 된다는 한다는 했다는 있다는 된다고 한다고 했다고 수 있는 되는 하는 한 된 이 그 및 등 에서 으로") | key(c["증권사"] + " " + c["대상"] + " " + c["날짜"])
+    extra = ks - kc - glue
+    if len(extra) > 3:
+        return f"까닭에 없는 낱말이 많음({len(extra)})"
+    return None
+
+
+def polish(d, answers, log):
+    """AI 답(번호 → 문장)을 검사해 통과한 것만 본문의 틀 문장과 바꾼다. 채택 수를 돌려준다."""
+    took, why = 0, {}
+    for c in d.get("causes", []):
+        s = answers.get(c["id"]) if isinstance(answers, dict) else None
+        bad = polish_ok(c, s) if isinstance(s, str) else "답 없음"
+        c["ai"], c["ai_block"] = s if isinstance(s, str) else "", bad or ""
+        if bad:
+            why[c["id"]] = bad
+            continue
+        for sec in d["sections"]:
+            if c["py"] in sec["body"]:
+                sec["body"] = sec["body"].replace(c["py"], s.strip(), 1)
+                took += 1
+                break
+    log["calls"].append(("까닭 풀어 쓰기 채택", f"{took}/{len(d.get('causes', []))}" + (f" · 틀 문장으로 둔 것 {why}" if why else "")))
+    return took
+
+
+def unpolish(d):
+    for c in d.get("causes", []):
+        if c.get("ai") and not c.get("ai_block"):
+            for sec in d["sections"]:
+                sec["body"] = sec["body"].replace(c["ai"].strip(), c["py"], 1)
+            c["ai_block"] = "글 전체 검사에 걸려 되돌림"
+
+
+def py_flow(mat, cand, pool=None, answers=None):
+    """파이썬 틀 초안 — draft() 와 같은 값을 돌려준다(고쳐 쓰기 · 문장 빼기 없음: 걸리면 gate 가 그 회차를 막는다).
+    pool(lite) 이 있으면 까닭 문장만 AI 가 풀어 쓰고(1회), 파이썬 검사를 통과한 문장만 바꾼다 — 실패 · 탈락은 틀 문장 그대로. answers = 시험용(이미 받은 답)."""
     facts = facts_of(mat, cand["groups"], cand.get("sectors"))
     if any(b["주가 등락"] for b in facts["묶음"]):   # 제목이 주가를 묻는다 — 주가가 없는 묶음은 그 질문에 답하지 못하므로 싣지 않는다
         facts["묶음"] = [b for b in facts["묶음"] if b["주가 등락"]]
     charts = charts_of(facts)
     plan = plan_of(facts, charts)
     d = py_draft(facts, plan, cand)
+    log = {"prompt_chars": 0, "calls": [("파이썬 틀", "AI 0")]}
+    if d["causes"] and (pool or answers is not None):
+        if answers is None:
+            prompt = polish_prompt(d)
+            log["prompt_chars"] = len(prompt)
+            try:
+                answers = pool.generate_json(prompt, temperature=0.2, max_tokens=2000)
+                log["calls"].append(("까닭 풀어 쓰기", pool.last_model))
+            except Exception as e:  # noqa: BLE001
+                log["calls"].append(("까닭 풀어 쓰기 실패", str(e)[:80]))
+                answers = {}
+        if polish(d, answers, log) and (py_checks(sentences(d), plan, facts)[0] or py_checks(sentences(d), plan, facts)[1]):
+            unpolish(d)   # 바꾼 문장 때문에 글 전체 검사에 걸리면 모두 틀 문장으로
+            log["calls"].append(("까닭 풀어 쓰기 되돌림", "글 전체 검사"))
     bad, missing, tok = py_checks(sentences(d), plan, facts)
     last = {"bad": bad, "missing": missing, "tok": tok, "dropped": []}
-    log = {"prompt_chars": 0, "calls": [("파이썬 틀", "AI 0")]}
     return d, plan, facts, charts, log, {"bad": bad, "missing": missing, "tok": tok}, last
 
 
@@ -1192,7 +1287,7 @@ def auto_pick(mat, cands, skip=()):
     def thick(c):
         bl = facts_of(mat, c["groups"], c.get("sectors"))["묶음"]
         return sum(b["리포트"] + 2 * len(b["증권사"]) + len(b["주가 등락"]) for b in bl)
-    ok = [i for i in range(len(cands)) if i + 1 not in skip and premise_ok(mat, cands[i])]
+    ok = [i for i in range(len(cands)) if i + 1 not in skip and (FRAME == "py" or premise_ok(mat, cands[i]))]   # 파이썬 틀은 제목을 사실에서 다시 짜므로 후보 제목의 전제를 보지 않는다
     if not ok:
         return None
     return max(ok, key=lambda i: (thick(cands[i]), -i)) + 1
@@ -1240,7 +1335,7 @@ def cmd_slot(a):
     check_pool = LLMPool("column-check", label="broker-column-check")
     try:
         if FRAME == "py":
-            d, plan, facts, charts, log, first, last = py_flow(mat, cand)
+            d, plan, facts, charts, log, first, last = py_flow(mat, cand, pool=check_pool)
         else:
             d, plan, facts, charts, log, first, last = draft(mat, cand, pool, check_pool, char, budget=lambda: left - premium_used())
     except RuntimeError as e:

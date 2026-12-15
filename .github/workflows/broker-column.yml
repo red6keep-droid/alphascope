@@ -77,6 +77,7 @@ jobs:
         env:
           PYTHONIOENCODING: utf-8
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          COLUMN_FRAME: py   # 제목 · 첫 문단 · 결론 · 소제목 · 본문 · 만약 칸 = 파이썬 틀, AI(lite 1회)는 까닭 문장 풀어 쓰기만 — 검사에 걸리면 틀 문장 그대로
           COLUMN_AVOID: /tmp/columns-state/broker-column/문장-고침-기록.md   # 비공개 문서의 쓰지 않는 표현 표 사본
           COLUMN_AUTO_PJ: /tmp/columns-state/broker-column/published.json   # 자동으로 낸 편 목록(홈 카드 · 목록 · 다음 캐릭터)
           BLOGGER_CLIENT_ID: ${{ secrets.BLOGGER_CLIENT_ID }}
