@@ -17,7 +17,7 @@ import re
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 PROMPT_VER = "3"
-FREE = re.compile(r"투자판단관련주요경영사항|소송등의판결|기타경영사항")   # 기타경영사항 = 투자판단 표로 읽음(12-15)
+FREE = re.compile(r"투자판단관련주요경영사항|소송등의판결")   # 기타경영사항은 Haiku 시험 → Gemini 시험 뒤에 넣음
 UP, DOWN, NONE = "▲", "▼", "없음"
 DIRS = {UP, DOWN, NONE, "모름"}
 
