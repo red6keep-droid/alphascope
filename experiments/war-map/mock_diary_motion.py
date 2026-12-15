@@ -8,7 +8,7 @@ mock_float_story(하락 편)를 그대로 만들고 모션만 더한다.
 - 글을 누르면 그 칸을 바로 끝까지 보여 줌. 기기 설정이 `동작 줄이기`면 모션 없이 바로 다 보임.
 - 글씨 = 낱말이 흐릿하다가 차례로 선명해짐(12-15 C안 확정 — 글자 쓰기 · 떠오름 · 한 줄씩 · 빛이 쓸고 감은 거둠).
 - 그림 = 걷히며 나타난 뒤 7초 동안 천천히 줌아웃.
-- 마지막 한마디 칸 = 배경 있는 얼굴 원 88, 시선은 말풍선 쪽(오른쪽), 말할 때 테두리 빛(12-15 A안 확정 — 흉상 64 · 글 폭 얼굴 띠는 거둠).
+- 마지막 한마디 칸 = 배경 있는 얼굴 원 88(말풍선 = 펼친 칸 바탕보다 15% 어둡게, 말하기 = 한 바퀴 → 1초 쉼 → 한 바퀴 → 2초 쉼 → … 되풀이), 시선은 말풍선 쪽(오른쪽), 말할 때 테두리 빛(12-15 A안 확정 — 흉상 64 · 글 폭 얼굴 띠는 거둠).
 - 확인용: ?open=1 = 열자마자 펼침 · ?motion=0 = 모션 끔(지금 화면과 비교).
 출력: output/mock_diary_motion.html (커밋 안 함). AI 0 · 네트워크 0.
 """
@@ -51,7 +51,7 @@ CSS = """
 @keyframes wf-ring{0%,100%{box-shadow:0 0 0 2px #3A4E80,0 0 0 0 rgba(140,170,255,.0);}50%{box-shadow:0 0 0 3px #8CAAFF,0 0 14px 4px rgba(140,170,255,.45);}}
 @keyframes wf-bob{0%,100%{transform:scale(1.04) translateY(0);}50%{transform:scale(1.06) translateY(-2px);}}
 #wf-diary .sa-a .wf-bub{border-radius:14px;}
-#wf-diary .sa-a .wf-bub::before{content:"";position:absolute;left:-7px;top:50%;margin-top:-7px;border:7px solid transparent;border-left:0;border-right-color:#1F2C4E;}
+#wf-diary .sa-a .wf-bub::before{content:"";position:absolute;left:-7px;top:50%;margin-top:-7px;border:7px solid transparent;border-left:0;border-right-color:__BUB__;}
 #wf-diary.wf-mo .wf-q{opacity:0;transform:translateY(8px);}
 #wf-diary.wf-mo .wf-q.wf-shown{opacity:1;transform:none;transition:opacity .4s,transform .4s;}
 #wf-diary .wf-say{display:flex;align-items:flex-end;gap:10px;}
@@ -59,7 +59,7 @@ CSS = """
 #wf-diary .wf-who img{display:block;width:100%;height:100%;object-fit:contain;}
 #wf-diary .wf-who.wf-talk{animation:wf-talk .32s ease-in-out infinite;}
 @keyframes wf-talk{0%,100%{transform:translateY(0) scale(1,1);}40%{transform:translateY(-3px) scale(.97,1.04) rotate(-2deg);}70%{transform:translateY(0) scale(1.03,.97) rotate(1deg);}}
-#wf-diary .wf-bub{position:relative;flex:1;padding:9px 13px;border-radius:14px 14px 14px 4px;background:#1F2C4E;color:#E5E9F2;}
+#wf-diary .wf-bub{position:relative;flex:1;padding:9px 13px;border-radius:14px 14px 14px 4px;background:__BUB__;color:#E5E9F2;}
 #wf-diary .wf-bub small{display:block;font-size:14px;line-height:20px;color:#9AA6BD;}
 #wf-diary.wf-mo .wf-who{opacity:0;transform:translateY(10px);}
 #wf-diary.wf-mo .wf-who.wf-shown{opacity:1;transform:none;transition:opacity .3s,transform .3s;}
@@ -80,8 +80,17 @@ JS = """
   var STILL='%(STILL)s', ANIM='%(ANIM)s';
   say.innerHTML='<span class="wf-who'+(ANIM?' wf-anim':'')+'"><img src="'+STILL+'" alt=""></span><span class="wf-bub"><small>'+who+'</small><span class="wf-line"></span></span>';
   var lineEl=say.querySelector('.wf-line'), whoEl=say.querySelector('.wf-who'), whoImg=whoEl.querySelector('img');
-  if(ANIM){ var pre=new Image(); pre.src=ANIM; }   // 펼칠 때 미리 받아 둠
-  function talk(on){ whoEl.classList.toggle('wf-talk', !!on); if(ANIM) whoImg.src = on ? ANIM : STILL; }   // 말하는 동안만 움직이는 그림, 멈추면 입 다문 첫 장면
+  // 말하기 = 움직이는 그림 한 바퀴(LOOP). 첫 말은 낱말이 다 나와도 그 바퀴를 끝까지 돌고 멈춤 → 1초 쉬고 다시 한 바퀴 → 2초 쉬고 다시 … (말풍선은 그대로)
+  var LOOP=3000, PAUSES=[1000,2000], cyc=0, talkAt=0, blob=null, burl='', nth=0;
+  if(ANIM) fetch(ANIM).then(function(r){ return r.blob(); }).then(function(b){ blob=b; }).catch(function(){});   // 펼칠 때 미리 받아 둠
+  function fresh(){   // 같은 주소를 다시 넣으면 움직임이 처음부터 안 도는 브라우저가 있어 말할 때마다 새 주소로
+    if(burl) URL.revokeObjectURL(burl);
+    burl = blob ? URL.createObjectURL(blob) : '';
+    return burl || (ANIM+'?n='+(++nth));
+  }
+  function talk(on){ whoEl.classList.toggle('wf-talk', !!on); if(on) talkAt=Date.now(); if(ANIM) whoImg.src = on ? fresh() : STILL; }
+  function finishLoop(cb){ var e=Date.now()-talkAt; T(function(){ talk(0); cb(); }, LOOP - (e %% LOOP)); }   // 바퀴 끝 = 첫 장면이라 멈출 때 튀지 않음
+  function cycle(){ T(function(){ talk(1); T(function(){ talk(0); cycle(); }, LOOP); }, PAUSES[cyc++ %% PAUSES.length]); }
   line.split(' ').forEach(function(w,i){ if(i) lineEl.appendChild(document.createTextNode(' ')); var s=document.createElement('span'); s.className='wf-w'; s.textContent=w; lineEl.appendChild(s); });
   if(!MOTION) return;
   diary.classList.add('wf-mo');
@@ -125,11 +134,11 @@ JS = """
       st2.run=function(done){ whoEl.classList.add('wf-shown');
         T(function(){ talk(1); var i=0;
           (function next(){ if(st2.stop) return;
-            if(i>=ws.length){ T(function(){ talk(0); done(); },250); return; }
+            if(i>=ws.length){ finishLoop(function(){ done(); cycle(); }); return; }
             var w=ws[i++]; w.classList.add('wf-on');
             T(next, 170 + w.textContent.length*35 + (/[.,?!]$/.test(w.textContent)?260:0));   // 긴 낱말 · 문장 끝은 조금 쉼
           })(); },350); };
-      st2.end=function(){ st2.stop=true; whoEl.classList.add('wf-shown'); talk(0); ws.forEach(function(w){ w.classList.add('wf-on'); }); };
+      st2.end=function(){ st2.stop=true; whoEl.classList.add('wf-shown'); talk(0); cyc=0; cycle(); ws.forEach(function(w){ w.classList.add('wf-on'); }); };
       steps.push(st2);
     }
   });
@@ -151,7 +160,7 @@ JS = """
   });
   function reset(){ timers.forEach(clearTimeout); timers=[]; busy=false; cur=0; seen=new Set();
     diary.querySelectorAll('.wf-shown,.wf-on.wf-u,.wf-on.wf-w').forEach(function(x){ x.classList.remove('wf-shown'); if(x.classList.contains('wf-u')||x.classList.contains('wf-w')) x.classList.remove('wf-on'); });
-    talk(0); steps.forEach(function(s){ s.stop=false; io.unobserve(s.el); io.observe(s.el); }); }
+    talk(0); cyc=0; steps.forEach(function(s){ s.stop=false; io.unobserve(s.el); io.observe(s.el); }); }
   new MutationObserver(function(){ if(diary.classList.contains('wf-on')) T(pump,450); else reset(); }).observe(diary,{attributes:true,attributeFilter:['class']});
   if(q.get('end')) setTimeout(function(){ steps.forEach(function(x){ x.end(); }); cur=steps.length; if(q.get('talk')) talk(1); },1200);   // 확인용: ?end=1 = 바로 끝 화면(?talk=1 = 말하는 중 모습)
   var rb=document.createElement('button'); rb.id='mo-replay'; rb.type='button'; rb.textContent='목업 확인용 · 모션 다시 보기';
@@ -171,6 +180,12 @@ def make_faces():
         im.crop(face).resize((264, 264), Image.LANCZOS).save(os.path.join(mfs.BASE, "output", "img", f"talk_face_{k}.webp"), quality=88)
 
 
+def darker(hexc, r):
+    """#RRGGBB 를 r 만큼 어둡게(각 색 × (1 - r))."""
+    c = [int(hexc[i:i + 2], 16) for i in (1, 3, 5)]
+    return "#" + "".join(f"{round(v * (1 - r)):02X}" for v in c)
+
+
 def main():
     sys.stdout.reconfigure(encoding="utf-8")
     make_faces()
@@ -187,6 +202,7 @@ def main():
             css = css.replace(old, new)
         for old, new in zip(("#3A4E80", "#8CAAFF", "140,170,255"), ring):
             css = css.replace(old, new)
+        css = css.replace("__BUB__", darker(mfs.PANEL[mood][0], 0.15))   # 말풍선 = 펼친 칸 바탕보다 15% 어둡게
         h = h.replace("</head>", css + "</head>", 1)
         h = h.replace("</body>", JS % {"STILL": still, "ANIM": anim} + "</body>", 1)
         open(out, "w", encoding="utf-8").write(h)
