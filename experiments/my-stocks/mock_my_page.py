@@ -698,7 +698,106 @@ def invest_tab(signed):
     return '<span hidden></span>'
 
 
-def invest_page():
+INVEST_START = "mock_my-page-invest-start.html"   # 로그인했지만 아직 시작 전
+INVEST_RANK = "mock_my-page-invest-rank.html"     # 참가자 100명이 넘어 순위가 열린 뒤(순위 탭으로 열림)
+STK = "../../comments/output/stickers/c_{}.webp"   # 캐릭터 컷 = 댓글 스티커 사본(자산 대장)
+
+
+def foot_tip(text, tip):
+    """그래프 · 목록 아래 한 줄 + ? 툴팁 — 설명은 툴팁으로 (12-15 사용자)."""
+    return (f'<div style="display:flex;align-items:center;gap:4px;position:relative;padding:6px {dk.ALIGN_PX}px 4px;font-size:{dk.TINY};line-height:{dk.LH_TINY};color:{dk.NOTE};">'
+            f'{esc(text)}{dk.tip(tip)}</div>')
+
+
+def invest_start():
+    """모의투자 시작 전 (12-15 사용자: 휴지통의 옛 시작 화면을 지금 MY 모의투자 페이지 꼴로, 사용자 관점).
+    읽는 순서 = 무엇을 얻나(캐릭터 + 한 문장) → 바로 시작 버튼 → 어떻게 하나(3단계) → 실전과 같은 규칙(짧게, 자세한 숫자는 ? 툴팁) → 아래 시작 버튼 한 번 더.
+    옛 화면의 `모의투자 켜기` 스위치는 뺌 — 시작하면 켜진다(끄기는 설정 탭)."""
+    btn = lambda m: (f'<a data-mock="1" role="button" style="{dk.BTN_GO}display:flex;align-items:center;justify-content:center;width:100%;margin:{m};'   # noqa: E731
+                     f'font-size:17px;line-height:24px;padding:13px 12px;background:#111;color:#fff;">10억 원 받고 시작하기</a>')
+    hero = (f'<div style="text-align:center;padding:12px 6px 4px;">'
+            f'<img src="{STK.format("up_buy")}" alt="" width="96" height="96" style="display:block;margin:0 auto 8px;">'
+            f'<div style="font-size:22px;line-height:31px;font-weight:800;color:#111;">가상의 10억 원으로<br>실전처럼 투자해 보세요</div>'
+            f'<div style="font-size:16px;line-height:25px;color:#333;margin:8px 0 0;">내 판단이 맞았는지, 시장보다 잘했는지<br>날마다 기록으로 남습니다.</div></div>')
+    steps = [("종목 페이지에서 사고팔기", "종목 페이지 아래 모의투자 줄에서 수량을 넣어 주문합니다."),
+             ("장이 끝나면 체결", "주문한 뒤 처음 오는 장 마감 종가로 체결됩니다."),
+             ("MY 에서 성적 보기", "자산 · 수익 · 거래가 매일 쌓이고, 시장과 나란히 비교됩니다.")]
+    num = lambda i: (f'<span style="flex:none;display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:13px;'   # noqa: E731
+                     f'background:#111;color:#fff;font-size:14px;font-weight:700;">{i}</span>')
+    step_rows = "".join(f'<span style="{dk.MULTI_ROW}{"" if i == 0 else dk.MULTI_SEP}justify-content:flex-start;gap:12px;align-items:flex-start;">{num(i + 1)}'
+                        f'<span style="min-width:0;"><span style="display:block;font-size:16px;line-height:24px;font-weight:700;color:#111;">{esc(t)}</span>'
+                        f'<span style="display:block;font-size:15px;line-height:22px;color:#333;white-space:normal;">{esc(d)}</span></span></span>'
+                        for i, (t, d) in enumerate(steps))
+    rules = [("비용 · 세금", "실전처럼 뗍니다", "· 매매 수수료 : 키움증권 앱 기본, 한국 0.015% · 미국 0.25%\n· 환전 비용 : 1%\n· 증권거래세 : 한국 주식 팔 때 0.20%\n· 배당 세금 · 미국 주식 양도세(250만 원 공제 뒤 22%)"),
+             ("달러", "미국 주식은 달러로", "미국 주식은 달러로 사고, 판 돈은 달러로 남습니다. 환율이 수익과 세금에 들어갑니다."),
+             ("다시 시작", "1년에 2번", "충전은 없습니다. 1년에 2번 10억 원으로 다시 시작할 수 있고, 지난 회차 기록은 남습니다."),
+             ("순위", "참가자 100명부터", "참가자(체결이 한 번이라도 된 회원)가 100명이 되면 열립니다. 별명과 성적만 보입니다.")]
+    rule_rows = "".join(f'<span style="{dk.MULTI_ROW}{"" if i == 0 else dk.MULTI_SEP}position:relative;">'
+                        f'<span style="display:flex;align-items:center;gap:4px;font-size:16px;line-height:24px;font-weight:700;color:#111;">{esc(n)}{dk.tip(t)}</span>'
+                        f'<span style="font-size:16px;line-height:24px;color:#333;white-space:nowrap;">{esc(v)}</span></span>'
+                        for i, (n, v, t) in enumerate(rules))
+    card = lambda h: f'<div data-cards="1" style="margin:0 0 8px;"><span data-grid="2" style="{dk.MULTI}">{h}</span></div>'   # noqa: E731
+    return (hero + btn("16px 0 6px")
+            + f'<p style="{MS.SMALL}text-align:center;padding-left:0;margin:0 0 8px;">댓글과 같은 구글 계정 · 별명을 씁니다</p>'
+            + dk.sub_label("어떻게 하나요?") + card(step_rows)
+            + dk.sub_label("실전과 같은 규칙") + card(rule_rows)
+            + foot_tip("가상의 돈입니다", MI.DISCLAIM) + btn("16px 0 0"))
+
+
+def rank_open():
+    """순위가 열린 뒤 (12-15 사용자: 휴지통의 옛 순위 화면을 지금 꼴로, 사용자 관점).
+    기간 = `1개월 · 3개월 · 올해` 스위치(종목 탭 `가격 | 차트`와 같은 꼴) → 내 순위 카드(몇 위 · 상위 몇 % · 내 수익률 vs 시장) → 전체 순위(5줄 + 펼침),
+    시장(코스피 · S&P 500) 줄이 순위 사이에 끼어 시장보다 잘했는지 바로 보임. 설명은 아래 한 줄 ? 툴팁."""
+    import random
+    me_by = {"1개월": (1688, -1.1, 0.4, 47), "3개월": (1204, -2.4, -6.8, 41), "올해": (941, -2.4, -6.8, 38)}   # 내 순위 · 내 % · 시장 % · 시장보다 잘한 사람 %
+    total = 3812
+    panes = []
+    for pi, per in enumerate(("1개월", "3개월", "올해")):
+        rnd = random.Random(7 + pi)
+        k = {"1개월": 0.35, "3개월": 1.0, "올해": 1.6}[per]
+        people = []
+        for i, n in enumerate(MI.NICKS):
+            r = round((rnd.uniform(-18, 26) if i else 41.3) * k, 1)
+            dd = round(rnd.uniform(4, 30) if i else 38.2, 1)
+            top = rnd.choice([18, 22, 27, 31, 35, 42, 55]) if i else 94
+            people.append((n, 2 if i in (5, 11) else 1, r, dd, top))
+        mk = {"1개월": (-1.9, 1.2), "3개월": (-8.9, -4.7), "올해": (-12.4, 6.1)}[per]
+        people += [("코스피", 0, mk[0], 0, 0), ("S&P 500", 0, mk[1], 0, 0)]
+        people.sort(key=lambda x: -x[2])
+        rows, rank = [], 0
+        for i, (n, rd, r, dd, top) in enumerate(people):
+            sep = "" if i == 0 else dk.MULTI_SEP
+            if rd == 0:   # 시장 줄 = 회색 바탕 · 순위 번호 없음
+                rows.append(f'<span style="{dk.MULTI_ROW}{sep}background:#F8FAFC;"><span style="display:flex;align-items:center;gap:10px;min-width:0;">'
+                            f'<span style="flex:none;width:28px;"></span><span style="font-size:15px;line-height:22px;font-weight:700;color:{dk.NOTE};">시장 · {esc(n)}</span></span>'
+                            f'<span style="font-size:15px;line-height:22px;">{MS.updown(r, f"{abs(r):.1f}%", 15)}</span></span>')
+                continue
+            rank += 1
+            warn = f"color:{dk.UP};font-weight:700;" if top >= 80 else ""
+            rows.append(f'<span style="{dk.MULTI_ROW}{sep}"><span style="display:flex;align-items:flex-start;gap:10px;min-width:0;">'
+                        f'<span style="flex:none;width:28px;font-size:17px;line-height:24px;font-weight:800;color:#111;text-align:center;">{rank}</span>'
+                        f'<span style="min-width:0;"><span style="display:block;font-size:16px;line-height:24px;font-weight:700;color:#111;">{esc(n)}{" <span style=" + chr(34) + f"font-size:{dk.TINY};font-weight:400;color:{dk.NOTE};" + chr(34) + ">2회차</span>" if rd == 2 else ""}</span>'
+                        f'<span style="display:block;font-size:{dk.TINY};line-height:{dk.LH_TINY};color:{dk.NOTE};white-space:normal;">최대 손실 {dd:.1f}% · <span style="{warn}">한 종목 {top}%</span></span></span></span>'
+                        f'<span style="font-size:16px;line-height:24px;font-weight:700;">{MS.updown(r, f"{abs(r):.1f}%", 16)}</span></span>')
+        shown_n = sum(1 for r in rows[:6] if "background:#F8FAFC" not in r)   # 보이는 참가자 수(시장 줄 빼고)
+        lst = dk.fold_card("".join(rows[:6]), "".join(rows[6:]), f"{total - shown_n:,}명 더 보기")
+        pos, mine, mkt, beat = me_by[per]
+        upper = round(pos / total * 100)
+        me = (f'<div data-cards="1" style="margin:0 0 8px;"><div style="background:#F8FAFC;border:1px solid #E2E8F0;border-radius:10px;padding:16px 14px;">'
+              f'<div style="display:flex;justify-content:space-between;align-items:baseline;gap:12px;"><span style="font-size:17px;line-height:24px;font-weight:700;color:#111;">내 순위</span>'
+              f'<span style="font-size:24px;line-height:32px;font-weight:800;color:#111;white-space:nowrap;">{pos:,}위<span style="font-size:15px;font-weight:400;color:{dk.NOTE};"> / {total:,}명</span></span></div>'
+              f'<div style="text-align:right;font-size:14px;line-height:20px;color:{dk.NOTE};margin:0 0 8px;">상위 {upper}%</div>'
+              f'<span aria-hidden="true" style="display:block;height:1px;background:#E2E8F0;margin:0 0 8px;"></span>'
+              f'<div style="display:flex;justify-content:space-between;font-size:15px;line-height:24px;color:#333;"><span>내 수익률</span><b>{MS.updown(mine, f"{abs(mine):.1f}%", 15)}</b></div>'
+              f'<div style="display:flex;justify-content:space-between;font-size:15px;line-height:24px;color:#333;"><span>같은 기간 시장</span><span>{MS.updown(mkt, f"{abs(mkt):.1f}%", 15)}</span></div>'
+              f'<div style="display:flex;justify-content:space-between;font-size:15px;line-height:24px;color:#333;"><span>시장보다 잘한 사람</span><span>{beat}%</span></div></div></div>')
+        tip = ("· 순위 = 고른 기간의 수익률 순서, 매일 장 마감 뒤 다시 매깁니다.\n· 최대 손실 = 그 기간 가장 높았던 날에서 가장 크게 떨어진 폭입니다.\n"
+               "· 한 종목 = 가장 큰 종목이 자산에서 차지하는 비중, 80% 이상은 빨간 글씨입니다.\n· 회차가 바뀐 지 30일이 안 된 참가자는 빠집니다.\n· " + MI.DISCLAIM)
+        panes.append((per, me + dk.sub_label("전체 순위는?") + lst + foot_tip("매일 장 마감 뒤 갱신", tip)))
+    return dk.section("순위", subtabs("rk", panes, switch=True), tab="순위", one_line=True)
+
+
+def invest_page(rank=False):
     """모의투자 페이지 (12-15 사용자: 하위 탭이 많아 MY 안 탭에서 따로 한 페이지로, 탭 단계를 하나씩 올림).
       1단 탭(테마 빨간 막대) = 자산 · 수익 · 거래 · 세금 · 알림 · 순위 · 설정
       자산 = 총자산 카드 → 콘텐츠 탭 `미국 · 한국 · 미체결 · 현금 · 자산 · 뉴스 · 일정`(MY 보유 종목과 같은 짧은 이름, 12-15) → 종목 탭 `가격 | 차트`(연필 없음 — 주문으로만 바뀜)
@@ -723,7 +822,7 @@ def invest_page():
             + dk.section("거래", rec_log, tab="거래", one_line=True)
             + MI.tax_tab()
             + dk.section("알림", MI.alerts_body().replace('href="mock_invest-wallet.html"', 'data-mock="1" href="#"'), tab="알림", one_line=True)
-            + MI.rank_locked()
+            + (rank_open() if rank else MI.rank_locked())
             + dk.section("설정", swcard + reset, tab="설정", one_line=True))
 
 
@@ -856,7 +955,10 @@ def main():
     write(page([], by_name, False, False), "mock_my-page-empty.html", False)
     _, tail = WG.watch_parts("us", "watch")   # 모의투자 페이지 = 관심 탭 없음 — `가격 | 차트` 스위치 · 차트 전체 화면에 쓰는 CSS · 차트 스크립트만
     WG_TAIL[:] = ["".join(re.findall(r"<style>.*?</style>|<script src=[^>]*></script>", WG.M.PAGE_CSS + tail, flags=re.S))]   # 알약 줄(sl-joined) 꼴 = 관심 탭 본문 CSS
-    write(invest_page(), INVEST_PAGE, True, edit=True, title="모의투자", back="mock_my-page.html", here="invest")   # 처음 온 사람 · 로그인 안 함 · 보유 종목 없음
+    write(invest_page(), INVEST_PAGE, True, edit=True, title="모의투자", back="mock_my-page.html", here="invest")
+    write(invest_start(), INVEST_START, True, edit=True, title="모의투자", back="mock_my-page.html", here="invest")   # 로그인 · 시작 전 = 탭 없는 한 화면
+    write("<script>if(!location.hash)history.replaceState(null,'',location.pathname+location.search+'#tab-'+encodeURIComponent('순위'));</script>"
+          + invest_page(rank=True), INVEST_RANK, True, edit=True, title="모의투자", back="mock_my-page.html", here="invest")   # 순위 열린 뒤 = 순위 탭으로 열림   # 처음 온 사람 · 로그인 안 함 · 보유 종목 없음
 
 
 if __name__ == "__main__":
