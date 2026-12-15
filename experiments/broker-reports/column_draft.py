@@ -314,7 +314,7 @@ def ind_sentences(i):
     vals = [(int(x.split("월")[0]), _num(x.split()[-1])) for x in i["작년 같은 달 대비"]]
     if not vals:
         return []
-    up, down = ("높았다", "낮았다") if "물가" in name else ("많았다", "적았다")
+    up, down = ("높았다", "낮았다") if "물가" in name else ("많았다", "적었다")
     mo, v = vals[-1]
     year = i["마지막 달"].split("년")[0]
     out = [f"{name}{josa(name, '은', '는')} {year}년 {mo}월에 작년 같은 달보다 {abs(v)}% {up if v > 0 else down}." if v
@@ -573,7 +573,9 @@ def assemble(d, plan, facts, mat, char):
             fold = ("주가가 상승한 회사" if p["업종"].endswith("주가 상승") else "주가가 하락한 회사" if p["업종"].endswith("주가 하락") else p["업종"])
             lines += [f"[접기:{fold} 자세히 보기]", ""] + t + ["[/접기]", ""]
     flip = re.sub(r"^만약 결론이 다르다면[,은는]?\s*", "", put(d.get("flip", "")).strip())
-    lines += ["## 만약 결론이 다르다면", "", flip, "", "## 📌 자료 및 한계", ""] + sources(facts, mat)
+    if flip:
+        lines += ["## 만약 결론이 다르다면", "", flip, ""]
+    lines += ["## 📌 자료 및 한계", ""] + sources(facts, mat) + [f"- {x}" for x in d.get("fixed_note", [])]
     return "\n".join(lines)
 
 
@@ -667,6 +669,7 @@ def settle(d, plan, facts, check_pool, log, lite=True):
     sents = sentences(d)
     bad, missing, tok = py_checks(sents, plan, facts)
     lite_bad = lite_check(sents, plan, facts, check_pool, log, "다시 검사") if lite else []
+    lite_bad += [{"id": i, "why": f"{j} 와 같은 말을 되풀이"} for i, j in repeats(d)]
     keep = lambda i: i in STRUCT or i.endswith("-h")   # noqa: E731
     struct_lite = [b for b in lite_bad if keep(b["id"])]
     bad += lite_bad
@@ -852,7 +855,56 @@ def gate(d, last, body, facts):
     for sec in d.get("sections", []):
         if not (sec.get("body") or "").strip():
             why.append(f"{sec.get('id')} 본문이 비었음(문장을 다 뺌)")
+    if not (d.get("flip") or "").strip():
+        why.append("`만약 결론이 다르다면` 본문이 비었음(문장을 다 뺌)")
     why += [f"사실에 없는 숫자 {n} — {ln}" for n, ln in stray_numbers(body, facts)]
+    why += fact_gate(d, facts)
+    return why
+
+
+def _key(s):
+    """문장 → 뜻 낱말 묶음(조사 · 어미를 떼려고 앞 두 글자만) — 같은 말을 되풀이했는지 볼 때."""
+    return {w[:2] for w in re.findall(r"[가-힣A-Za-z]{2,}", re.sub(r"\*\*|==|!!", "", TOKEN.sub("", s)))}
+
+
+def repeats(d):
+    """한 구획 안에서 앞 문장과 낱말이 거의 같은 문장(겹침 0.7 이상) → [(번호, 앞 번호)]. AI 가 같은 까닭을 두 번 쓴 것."""
+    out = []
+    for sec in d.get("sections", []):
+        seen = []
+        for n, s in enumerate(split_sents(sec.get("body")), 1):
+            k = _key(s)
+            if len(k) >= 4:
+                hit = next((m for m, k0 in seen if len(k & k0) / min(len(k), len(k0)) >= 0.7), None)
+                if hit:
+                    out.append((f"{sec['id']}-{n}", f"{sec['id']}-{hit}"))
+                    continue
+                seen.append((n, k))
+    return out
+
+
+def fact_gate(d, facts):
+    """파이썬이 사실 묶음과 직접 맞대는 검사(AI 판정 없음) → 막는 까닭.
+    ① 견주는 주가 · 지수의 기간이 모두 같은가 ② 제목 · 첫 문단 · 결론 · 강조가 업종 이름으로 주가 방향을 말하는데 재료는 회사 몇 곳뿐인가
+    ③ 제목 · 첫 문단이 지표가 한쪽으로 갔다고 하는데(`수출 지표 상승` · `수출 호조`) 반대로 간 지표가 있는가."""
+    why = []
+    spans = {m["기간"] for b in facts["묶음"] for m in b["주가 등락"] if m.get("기간")} | {i["기간"] for i in facts["지수"] if i.get("기간")}
+    if len(spans) > 1:
+        why.append("주가 · 지수 등락의 기간이 서로 다름 — " + " / ".join(sorted(x.split(" · ")[0] for x in spans)))
+    top = {k: TOKEN.sub("", d.get(k) or "") for k in ("title", "lead", "verdict", "highlight")}
+    for b in facts["묶음"]:
+        if b["까닭의 범위"] == "업종":
+            continue
+        for k, t in top.items():
+            if re.search(rf"{re.escape(b['묶음'])}[^.?]{{0,14}}(주가|상승|하락)", t) and not any(m["이름"] in t for m in b["주가 등락"]):
+                why.append(f"{k} — `{b['묶음']}` 업종 이름으로 주가를 말하는데 재료는 {b['까닭의 범위']}")
+    last = [_num(i["작년 같은 달 대비"][-1].split()[-1]) for b in facts["묶음"] for i in b["우리 지표"][:1] if i["작년 같은 달 대비"]]
+    for k in ("title", "lead"):
+        t = top[k]
+        if re.search(r"(지표|수출|생산|물가)[^.?,]{0,12}(상승|높|늘|호조|올랐)", t) and any(v < 0 for v in last) and not re.search(r"(감소|줄|낮|적|하락|엇갈)", t):
+            why.append(f"{k} — 지표가 상승했다고만 하는데 작년보다 낮은 지표가 있음")
+        if re.search(r"(지표|수출|생산|물가)[^.?,]{0,12}(하락|낮|줄|감소|부진)", t) and any(v > 0 for v in last) and not re.search(r"(상승|높|늘|많|엇갈)", t):
+            why.append(f"{k} — 지표가 하락했다고만 하는데 작년보다 높은 지표가 있음")
     return why
 
 

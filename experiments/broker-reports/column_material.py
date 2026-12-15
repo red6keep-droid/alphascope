@@ -145,10 +145,18 @@ def price_moves(syms, until):
         except Exception:
             return []
 
+    got = {}
     for s in sorted(set(syms)):
         c = get(s)
         if len(c) < 30 and s.endswith(".KS"):   # 코스닥 종목은 .KQ — 한국 종목은 모두 .KS 로 묶어 두고 여기서 다시 찾는다
             c = get(s[:-3] + ".KQ")
+        if len(c) >= 30:
+            got[s] = c
+    if not got:
+        return out
+    end_all = min(c.index[-1] for c in got.values())   # 지수 · 종목의 마지막 날이 다르면(야후가 늦게 주는 것이 있음) 모두 있는 날까지만 — 기간이 같아야 견줄 수 있다
+    for s, c in got.items():
+        c = c[:end_all]
         if len(c) < 30:
             continue
         last = float(c.iloc[-1])
