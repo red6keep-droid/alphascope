@@ -298,7 +298,8 @@ def kr_doc_dir(title, text):
     """원문이 필요한 한국 공시 → (방향, 어떻게, 사실 칸). 서식 칸만 규칙으로 읽는다(AI 0). 못 읽으면 원문 표시를 그대로.
     읽는 것: 증자 방식 · 공급계약 정정 금액 · 합병 존속 · 소멸 · 분할 방법 · 소송 원고 · 피고 · 잠정실적 전년 대비(사실만)."""
     t = _clean(text)
-    name = t.split("/", 1)[0].strip() if "/" in t[:80] else ""
+    m = re.search(r"회 ?사 ?명 ?: ?(\S+)", t[:600])   # 주요사항보고서 머리 — `회 사 명 : 성호전자(주)`
+    name = m.group(1) if m else (t.split("/", 1)[0].strip() if "/" in t[:80] else "")
     if not name:   # 정정 신고 서식 — `주요사항보고서(…) 6.2 (주)회사 정 정 신 고`
         m = re.match(r"\S+\([^)]*\) [\d.]+ (.+?) 정 ?정 ?신 ?고", t)
         name = m.group(1).strip() if m else ""
@@ -314,9 +315,11 @@ def kr_doc_dir(title, text):
             if "주주배정" in m.group(1) or "일반공모" in m.group(1) or "공모" in m.group(1):
                 return DOWN, "원문", facts
     if "정정" in tt and "단일판매" in tt:
-        m = re.search(r"정정사항 정정항목 정정전 정정후 (.*?)(?: 9\. 기타| 계약 내용 변경| ?단일판매ㆍ공급계약 체결|$)", t)
+        # 정정사항 칸 — 끝 = 기타 · 관련 공시 · 바뀐 뒤 본문(`단일판매ㆍ공급계약체결 1.`)
+        m = re.search(r"정정사항 정정항목 정정전 정정후 (.*?)(?: 9\. 기타| ※ ?관련 공시| 계약 내용 변경|(?: -)? ?단일판매ㆍ공급계약 ?체결 1\.|$)", t)
         body = m.group(1) if m else ""
-        a = re.search(r"계약금액(?:\(원\))?\s*([\d,]+)\s+([\d,]+)", body)
+        # `계약금액(원) 매출액대비(%) 정정전 금액 비율 정정후 금액 비율` 꼴도 · 금액은 네 자리 이상
+        a = re.search(r"계약금액(?:\(원\))?\s*(?:-\s*)?(?:매출액\s*대비\s*\(%\)\s*)?([\d,]{4,})\s+(?:[\d.]+\s+)?([\d,]{4,})", body)
         if a:
             p, c = _num(a.group(1)), _num(a.group(2))
             facts.update(amount_before=p, amount_after=c)
@@ -325,14 +328,22 @@ def kr_doc_dir(title, text):
         if m and "계약금액" not in body:
             return None, "정정:금액 그대로(새 재료 아님)", facts
     if "합병" in tt and "분할" not in tt:
-        s = re.search(r"존속회사\s*:?\s*([^-\s]+)", t)
-        d = re.search(r"소멸회사\s*:?\s*([^-\s]+)", t)
-        if s and d and name:
+        key = re.sub(r"\(주\)|㈜|주식회사|\s", "", name)
+        bare = lambda x: re.sub(r"\(주\)|㈜|주식회사|\s", "", x)
+        pairs = list(zip(re.finditer(r"존속회사\s*:\s*((?:주식회사\s+)?[^-\s]+)", t),
+                         re.finditer(r"소멸회사\s*:\s*((?:주식회사\s+)?[^-\s]+)", t)))
+        # 이 회사가 존속 · 소멸 어느 한쪽인 첫 쌍(증권신고서의 지난 합병 연혁 줄 거름) · 이름을 모르면 첫 쌍
+        s, d = next(((a, b) for a, b in pairs if key and key in (bare(a.group(1)), bare(b.group(1)))),
+                    pairs[0] if pairs and not key else (None, None))
+        if s and d:
             facts.update(survivor=s.group(1), merged=d.group(1))
-            key = re.sub(r"\(주\)|㈜|주식회사|\s", "", name)
-            if key and key in re.sub(r"\(주\)|㈜|주식회사", "", s.group(1)):
+        if re.search(r"\[(?:기재정정|첨부추가|첨부정정)\]", str(title or "")):
+            # 이미 낸 합병 결정의 서류 보완 — 일정 · 평가 · 첨부만 바뀜(합병 상대 · 비율이 바뀐 정정은 아직 못 봄)
+            return None, "정정:합병 일정 · 서류 보완(새 재료 아님)", facts
+        if s and d and name:
+            if key and key in bare(s.group(1)):
                 return UP, "본값:하는 쪽(A8-2)", facts
-            if key and key in re.sub(r"\(주\)|㈜|주식회사", "", d.group(1)):
+            if key and key in bare(d.group(1)):
                 return UP, "원문:당하는 쪽 합의(A8-1)", facts
     if "분할" in tt:
         m = re.search(r"분할방법\s*:?\s*(.{0,120})", t)
