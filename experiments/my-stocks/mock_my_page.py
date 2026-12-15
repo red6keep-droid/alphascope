@@ -111,14 +111,131 @@ WHAT = ("보유 종목 · 수량 · 평균 매수가를 적어 두면 수익금 
         "증권사 계좌는 연결하지 않습니다. 직접 적은 숫자만 씁니다.")
 
 
-def hold_flow():
-    """자산 흐름 = 보유 종목 평가 금액이 매수 금액보다 몇 % 위 · 아래였나(월말) · 비교 = 같은 기간 시장(코스피 · S&P 500 반반, 모의투자 자산 흐름과 같은 비교).
-    실제 = 적어 둔 날부터 브라우저가 매일 종가 × 그날 수량으로 한 줄씩 쌓는다(지난날로 거슬러 만들지 않음). 목업 값 = 예시."""
-    days = ["9월", "10월", "11월", "12월"]
-    me, mk = [3.1, 9.8, 6.2, 4.9], [1.2, 4.4, 0.9, -1.3]
+FLOW_END = "2026-12-11"   # 목업 마지막 날(금)
+
+
+def flow_series(seed, start, target, vol):
+    """예시 흐름 — 시작일 0% 에서 마지막 날 target(%)으로 가는 평일 값(무작위 걸음을 끝 값에 맞춤). 목업 전용."""
+    import datetime as D
+    import random
+    rnd = random.Random(seed)
+    d, e, days = D.date.fromisoformat(start), D.date.fromisoformat(FLOW_END), []
+    while d <= e:
+        if d.weekday() < 5:
+            days.append(d.isoformat())
+        d += D.timedelta(days=1)
+    w = [0.0]
+    for _ in days[1:]:
+        w.append(w[-1] + rnd.gauss(0, vol))
+    n = len(days) - 1
+    return days, [round(x - i / n * (w[-1] - target), 2) for i, x in enumerate(w)]
+
+
+def flow_pick(days, vals, per):
+    """월별 = 달마다 마지막 날 · 주별 = 주마다 마지막 날 · 일별 = 최근 63거래일(석 달)."""
+    import datetime as D
+    if per == "일별":
+        return days[-63:], vals[-63:]
+    key = (lambda d: d[:7]) if per == "월별" else (lambda d: D.date.fromisoformat(d).isocalendar()[:2])
+    out = {}
+    for d, v in zip(days, vals):
+        out[key(d)] = (d, v)
+    return [d for d, _ in out.values()], [v for _, v in out.values()]
+
+
+def flow_block(ns, start, rows, note):
+    """자산 흐름 = 위 스위치 `전체 · 미국 · 한국` | `월별 · 주별 · 일별` → 고른 그래프 하나. 보유 종목 · 모의투자가 같이 쓴다.
+    rows = [(나라, 그래프 제목, 주인공 이름, 끝 값, 비교 이름, 비교 끝 값)] — 비교 대상 = 미국 S&P 500 · 한국 코스피 · 전체 둘 반반(제1조).
+    월별 = 점마다 숫자(달 이름) · 주별 · 일별 = 촘촘한 선 · 가로축은 달 바뀌는 자리만."""
     pct = lambda v: f"{v:+.1f}%".replace("-", "−")
-    return (dk.trend_card("매수 금액 대비 (%)", days, [("내 보유 종목", me, dk.CHART_MAIN, "solid"), ("시장 (코스피 · S&P 500 반반)", mk, dk.CHART_CMP, "dash")], pct)
-            + f'<p style="{MS.SMALL}">보유 종목을 처음 적은 날부터 매일 종가로 쌓입니다.</p>')
+    panes = []
+    for ci, (c, title, me_n, me_end, mk_n, mk_end) in enumerate(rows):
+        days, me = flow_series(f"{ns}{c}", start, me_end, 0.9 if c != "전체" else 0.6)
+        _, mk = flow_series(f"{ns}{c}mk", start, mk_end, 0.6 if c != "전체" else 0.45)
+        for pi, per in enumerate(("월별", "주별", "일별")):
+            d1, a = flow_pick(days, me, per)
+            _, b = flow_pick(days, mk, per)
+            labels = [f"{int(d[5:7])}월" for d in d1] if per == "월별" else dk.month_ticks(d1, every=1)
+            card = dk.trend_card(title, labels, [(me_n, a, dk.CHART_MAIN, "solid"), (mk_n, b, dk.CHART_CMP, "dash")], pct)
+            panes.append(f'<div data-flp="{c}|{per}"{"" if ci == 0 and pi == 0 else " hidden"}>{card}</div>')
+    seg = lambda k, xs: ('<div class="mkt-tabs seg-row" role="tablist">' + "".join(
+        f'<button class="seg" type="button" data-fl="{k}:{x}" aria-selected="{"true" if i == 0 else "false"}">{x}</button>' for i, x in enumerate(xs)) + "</div>")
+    sw = f'<div class="wg-sw">{seg("c", [r[0] for r in rows])}{seg("p", ["월별", "주별", "일별"])}</div>'
+    return f'<div data-flg="1">{sw}{"".join(panes)}</div><p style="{MS.SMALL}">{esc(note)}</p>'
+
+
+FLOW_JS = ("<script>document.addEventListener('click',function(e){var b=e.target.closest('[data-fl]');if(!b)return;var G=b.closest('[data-flg]'),k=b.getAttribute('data-fl').split(':')[0];"
+           "G.querySelectorAll('[data-fl^=\"'+k+':\"]').forEach(function(x){x.setAttribute('aria-selected',x===b);});"
+           "var c=G.querySelector('[data-fl^=\"c:\"][aria-selected=\"true\"]').getAttribute('data-fl').slice(2),p=G.querySelector('[data-fl^=\"p:\"][aria-selected=\"true\"]').getAttribute('data-fl').slice(2);"
+           "G.querySelectorAll('[data-flp]').forEach(function(x){x.hidden=x.getAttribute('data-flp')!==c+'|'+p;"
+           "if(!x.hidden)x.querySelectorAll('*').forEach(function(s){if(s.scrollWidth>s.clientWidth+1&&getComputedStyle(s).overflowX!=='visible')s.scrollLeft=s.scrollWidth;});});});</script>")   # 넘겨 보기는 처음엔 최신 쪽
+
+
+def gain_pct(rows):
+    """매수 금액 대비 % (원화로 바꿔 더함)."""
+    cost = sum(krw(s, q * a) for s, q, a in rows)
+    now = sum(krw(s, q * s["p"]["c"]) for s, q, a in rows)
+    return round((now - cost) / cost * 100, 1) if cost else 0.0
+
+
+def hold_flow(held):
+    """보유 종목 자산 흐름 — 매수 금액 대비 %. 실제 = 적어 둔 날부터 브라우저가 매일 종가 × 그날 수량으로 한 줄씩 쌓는다(지난날로 거슬러 만들지 않음). 목업 값 = 예시."""
+    us = [h for h in held if h[0]["m"] == "us"]
+    kr = [h for h in held if h[0]["m"] == "kr"]
+    rows = [("전체", "매수 금액 대비 (%)", "내 보유 종목", gain_pct(held), "시장 (코스피 · S&P 500 반반)", -0.5)]
+    rows += [("미국", "미국 종목 · 매수 금액 대비 (%)", "미국 보유 종목", gain_pct(us), "S&P 500", 3.2)] if us else []
+    rows += [("한국", "한국 종목 · 매수 금액 대비 (%)", "한국 보유 종목", gain_pct(kr), "코스피", -4.1)] if kr else []
+    return flow_block("hold", "2026-09-01", rows, "보유 종목을 처음 적은 날부터 매일 종가로 쌓입니다. 전체 = 미국 종목을 그날 환율로 원화로 바꿔 더한 값입니다.")
+
+
+def mi_flow(held3, total_pct):
+    """모의투자 자산 흐름 — 전체 = 처음 10억 대비(현금 포함), 미국 · 한국 = 그 나라 종목의 매수 금액 대비. 목업 값 = 예시."""
+    us = [h for h in held3 if h[0]["m"] == "us"]
+    kr = [h for h in held3 if h[0]["m"] == "kr"]
+    rows = [("전체", "처음 10억 대비 (%)", "내 자산", total_pct, "시장 (코스피 · S&P 500 반반)", -6.8),
+            ("미국", "미국 종목 · 매수 금액 대비 (%)", "미국 종목", gain_pct(us), "S&P 500", -4.7),
+            ("한국", "한국 종목 · 매수 금액 대비 (%)", "한국 종목", gain_pct(kr), "코스피", -8.9)]
+    return flow_block("mi", "2026-03-02", rows, "모의투자를 시작한 날부터 매일 장 마감 정산 때 쌓입니다. 전체에는 현금이 들어갑니다.")
+
+
+# ─────────────── 보유 종목 기록 ───────────────
+REC = [  # (날짜, 종류, 종목, 수량, 가격, 덧붙임) — 보유 종목 편집의 추가 매수 · 매도 · 직접 수정이 남는 줄. 목업 = 예시
+    ("12월 8일", "매도", "TSLA", 3, 412.50, ""),
+    ("11월 20일", "매수", "NVDA", 10, 138.20, ""),
+    ("11월 3일", "매도", "035720.KS", 10, 45_600, ""),
+    ("10월 15일", "수정", "AAPL", 0, 0, "평균 매수가를 $300.00 으로 고침"),
+    ("10월 2일", "매수", "000660.KS", 2, 1_380_000, ""),
+    ("9월 1일", "적음", "", 0, 0, "보유 종목 15개를 처음 적음"),
+]
+REC_AVG = {"TSLA": 260.00, "035720.KS": 42_000}   # 판 날의 평균 매수가(예시)
+
+
+def hold_record(by_sym):
+    """기록 = 보유 종목 편집에서 바꾼 것(추가 매수 · 매도 · 직접 수정)을 날짜순으로 + 올해 판 이익 · 손실.
+    판 이익 · 손실 = (판 가격 − 그날 평균 매수가) × 판 수량, 미국은 1달러 1,356원으로 원화. 수수료 · 세금은 넣지 않음(종가 기준 계산과 같게)."""
+    COL = {"매수": dk.UP, "매도": dk.DOWN, "수정": "#6B7280", "적음": "#6B7280"}
+    rows, sells = [], []
+    for i, (d, kind, sym, q, px, memo) in enumerate(REC):
+        s = by_sym.get(sym)
+        name = s["n"] if s else ""
+        money = (f"${px:,.2f}" if s and s["m"] == "us" else f"{px:,.0f}원") if px else ""
+        amt = f"{q:,}주 × {money}" if q else memo
+        lab = f'<span style="display:inline-block;margin-right:6px;padding:0 6px;border:1px solid {COL[kind]};border-radius:4px;color:{COL[kind]};font-size:13px;line-height:20px;font-weight:700;">{kind}</span>'
+        rows.append(f'<span style="display:block;padding:{dk.SEP_GAP - dk.VP - 1}px 12px;{"" if i == 0 else dk.MULTI_SEP}">'
+                    f'<span style="display:flex;justify-content:space-between;align-items:baseline;gap:10px;"><span style="font-size:16px;line-height:24px;font-weight:700;color:#111;">{lab}{esc(name)}</span>'
+                    f'<span style="font-size:{dk.TINY};color:{dk.NOTE};white-space:nowrap;">{d}</span></span>'
+                    f'<span style="display:block;font-size:15px;line-height:22px;color:#333;">{esc(amt)}</span></span>')
+        if kind == "매도" and s:
+            g = krw(s, (px - REC_AVG[sym]) * q)
+            sells.append((f"{s['n']} {q}주", f"{d} · 평균 " + (f"${REC_AVG[sym]:,.2f}" if s["m"] == "us" else f"{REC_AVG[sym]:,.0f}원"), g))
+    log = dk.fold_card("".join(rows[:5]), "".join(rows[5:]), f"기록 {len(rows) - 5}건 더 보기") if len(rows) > 5 else \
+        f'<div data-cards="1" style="margin:0 0 8px;"><span data-grid="2" style="{dk.MULTI}">{"".join(rows)}</span></div>'
+    tot = sum(g for *_, g in sells)
+    pl = [(n, MS.updown(g, MS.won_html(g, 16), 16, tri=False), sub) for n, sub, g in sells] + [("합계", MS.updown(tot, MS.won_html(tot, 16), 16, tri=False), "")]
+    plc = "".join(dk.crow(esc(n), v, esc(sub), first=(i == 0), nowrap=True) for i, (n, v, sub) in enumerate(pl))
+    return (log + dk.sub_label("올해 판 이익 · 손실은?")
+            + f'<div data-cards="1" style="margin:0 0 8px;"><span data-grid="2" style="{dk.MULTI}">{plc}</span></div>'
+            + f'<p style="{MS.SMALL}">판 가격 − 그날 평균 매수가로 셉니다. 수수료 · 세금은 넣지 않습니다.</p>')
 
 
 def hold_tab(held):
@@ -141,7 +258,7 @@ def hold_tab(held):
     sched, news = hold_schedule(held), hold_newstab(held)
     tabs = ([("미국 종목", hold_view(us, "us") + foot)] if us else []) \
         + ([("한국 종목", hold_view(kr, "kr") + foot)] if kr else []) \
-        + [("자산 흐름", hold_flow())] \
+        + [("자산 흐름", hold_flow(held)), ("기록", hold_record({s["s"]: s for s, _, _ in held}))] \
         + ([("뉴스", news)] if news else []) + ([("일정", sched)] if sched else [])   # 일정은 맨 뒤 (12-14 밤 사용자)
     return dk.cards(MS.grand_card(held)) + subtabs("hold", tabs, top=8) + hold_holders(held) + sheet
 
@@ -434,7 +551,7 @@ def invest_tab(signed):
     news, sched = hold_newstab(h3, ns="mi-"), hold_schedule(h3)
     sub = ([("미국 종목", hold_view(us3, "us", pen=False) + foot)] if us3 else []) \
         + ([("한국 종목", hold_view(kr3, "kr", pen=False) + foot)] if kr3 else []) \
-        + [("체결 대기", MI.pending_card(st)), ("현금", MI.cash_card()), ("자산 흐름", MI.flow_chart())] \
+        + [("체결 대기", MI.pending_card(st)), ("현금", MI.cash_card()), ("자산 흐름", mi_flow(h3, round((MI.totals(held)[1] - MI.START) / MI.START * 100, 1)))] \
         + ([("뉴스", news)] if news else []) + ([("일정", sched)] if sched else [])
     mine = {s["s"] for s, *_ in MS_HELD}
     asset = dk.cards(MI.wallet_head(held)) + subtabs("mia", sub, top=8) + hold_holders([h for h in h3 if h[0]["s"] not in mine])
@@ -466,7 +583,7 @@ def write(body, name, signed, edit=False):
     if path:
         pg = open(path, encoding="utf-8").read()
         pg = re.sub(r"(<body[^>]*>)", lambda m: m.group(1) + header(signed), pg, count=1)
-        pg = pg.replace("</body>", "".join(WG_TAIL) + MS.MOCK_JS + PICKER[0] + ADD_JS + HOLD_CSS + HOLD_JS + ("" if edit else settings_pop(signed)) + title_js(signed, edit) + tabbar()
+        pg = pg.replace("</body>", "".join(WG_TAIL) + MS.MOCK_JS + PICKER[0] + ADD_JS + FLOW_JS + HOLD_CSS + HOLD_JS + ("" if edit else settings_pop(signed)) + title_js(signed, edit) + tabbar()
                              + ("" if edit else MI.RESET_POP.replace("__B1__", MS.WHITE_BTN).replace("__B2__", MS.WHITE_BTN + f"color:{dk.UP};") + MI.POP_JS) + "</body>", 1)
         open(path, "w", encoding="utf-8").write(pg)
     print(f"[MY] {name}")
