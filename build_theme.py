@@ -324,6 +324,8 @@ html.nf-scrolled .pr-sticky { border-image: linear-gradient(to top, #E2E8F0 1px,
 .pr-sticky { border-bottom: 1px solid transparent !important; }   /* 색도 투명 고정 — border-bottom:0 은 색을 글자색으로 되돌린다. 보이는 선은 위 border-image 만 */
 html .post-body .rt-tabs-wrap { padding-top: 11px; border-top: 1px solid transparent; }   /* 아래 기본 규칙(위 여백 12)보다 앞서게 html 붙임 */
 .post-body .rt-tabs-wrap { border-image: linear-gradient(to top, #eee 2px, var(--bg) 2px) fill 0 / 0 / 0 100vmax; }
+/* 탭 줄 선은 평소 글 폭까지, 화면 위에 붙었을 때(data-stuck, JS)만 화면 끝까지 — 아이폰 사파리 때문에 border-image 범위는 그대로 두고 색만 투명으로 */
+.post-body .rt-tabs-wrap:not([data-stuck]) { border-image: linear-gradient(transparent, transparent) fill 0 / 0 / 0 100vmax; background-image: linear-gradient(#eee, #eee); background-repeat: no-repeat; background-size: 100% 2px; background-position: left bottom; }
 @media (max-width: 680px) { html.nf-scrolled .pr-sticky { border-image: linear-gradient(to top, #E2E8F0 1px, var(--bg) 1px) fill 0 / 0 / 0 100vmax; } }
 .img-pop[hidden] { display: none; }
 .img-pop-head { position: relative; flex: none; display: flex; align-items: center; min-height: 56px; padding: 12px 60px 12px 16px; color: #fff; }

@@ -406,15 +406,6 @@ def page(held, by_name, signed, has_watch, mode="view"):
             + dk.section("내 전망", fc_tab(signed), tab="내 전망", one_line=True))
 
 
-# 1단 탭(빨간 막대 탭) 밑 가로선 — 평소 = 글 폭(좌우 여백 안)에서 끊김, 스크롤해 화면 위에 붙었을 때만 화면 끝까지(테마 원래 꼴) (12-14 밤 사용자)
-# 테마(.rt-tabs-wrap)는 늘 화면 끝까지(border-image 100vmax). 목업에서만 덮어씀 — 확정되면 테마 원본(build_theme)으로 옮겨 모든 탭 화면에
-TABLINE = ("<style>.post-body .rt-tabs-wrap:not([data-stuck]){border-image:none;background-image:linear-gradient(#eee,#eee);background-repeat:no-repeat;"
-           "background-size:100% 2px;background-position:left bottom;}</style>"
-           "<script>(function(){function f(){document.querySelectorAll('.post-body .rt-tabs-wrap').forEach(function(w){var t=parseFloat(getComputedStyle(w).top)||0;"
-           "if(w.getBoundingClientRect().top<=t+0.5&&window.scrollY>0)w.setAttribute('data-stuck','');else w.removeAttribute('data-stuck');});}"
-           "window.addEventListener('scroll',f,{passive:true});window.addEventListener('resize',f);window.addEventListener('load',function(){setTimeout(f,100);});})();</script>")
-
-
 def write(body, name, signed, edit=False):
     label = ME if signed else "로그인"
     path = dk.write_mock(MS.head_label(label) + '<span data-no-share="1" hidden></span>' + dk.align_titles(dk.WRAP_OPEN + body + dk.WRAP_CLOSE),
@@ -422,7 +413,7 @@ def write(body, name, signed, edit=False):
     if path:
         pg = open(path, encoding="utf-8").read()
         pg = re.sub(r"(<body[^>]*>)", lambda m: m.group(1) + header(signed), pg, count=1)
-        pg = pg.replace("</body>", "".join(WG_TAIL) + MS.MOCK_JS + PICKER[0] + ADD_JS + TABLINE + HOLD_CSS + HOLD_JS + ("" if edit else settings_pop(signed)) + title_js(signed, edit) + tabbar() + "</body>", 1)
+        pg = pg.replace("</body>", "".join(WG_TAIL) + MS.MOCK_JS + PICKER[0] + ADD_JS + HOLD_CSS + HOLD_JS + ("" if edit else settings_pop(signed)) + title_js(signed, edit) + tabbar() + "</body>", 1)
         open(path, "w", encoding="utf-8").write(pg)
     print(f"[MY] {name}")
 

@@ -212,6 +212,13 @@ body.menu-open { overflow: hidden; }
   body.has-bar .menu-items .nav-item[aria-current="page"]::after { display: none; }
   body.has-bar .nav-close { display: flex; }
 }
+/* 넓은 PC(본문 980 + 좌우 여백 80 + 서랍 360 = 1420 이상) — 전체 메뉴를 오른쪽에 늘 펼쳐 둔다. 본문은 남은 폭 가운데.
+   메뉴 버튼 · 닫기 · 가림막은 쓰지 않는다. 더 좁은 PC · 태블릿 · 폰은 메뉴 버튼으로 여는 서랍 그대로 */
+@media (min-width: 1420px) {
+  body.has-bar { padding-right: 360px; }
+  html body.has-bar .menu-items { transform: none; transition: none; box-shadow: none; border-left: 1px solid var(--border); z-index: 45; }
+  body.has-bar .nav-toggle, body.has-bar .nav-close, body.has-bar .nav-overlay { display: none !important; }
+}
 
 /* ==========================================================================
    shell
@@ -4602,6 +4609,9 @@ function newsStrip(box, track, dotBox) {
   function stickTop() { var h = document.querySelector('.pr-sticky'); var t = h ? Math.round(h.getBoundingClientRect().height) : 0; wrap.style.top = t + 'px'; return t; }
   function stickH() { return stickTop() + Math.round(wrap.getBoundingClientRect().height); }
   setTimeout(stickTop, 0); window.addEventListener('load', stickTop); window.addEventListener('resize', stickTop);
+  /* 화면 위에 붙었는지(data-stuck) — 붙었을 때만 탭 줄 선을 화면 끝까지 그린다(CSS) */
+  function stuck() { var t = parseFloat(wrap.style.top) || 0; if (window.scrollY > 0 && wrap.getBoundingClientRect().top <= t + 0.5) wrap.setAttribute('data-stuck', ''); else wrap.removeAttribute('data-stuck'); }
+  window.addEventListener('scroll', stuck, { passive: true }); window.addEventListener('resize', stuck); window.addEventListener('load', function () { setTimeout(stuck, 100); });
   var panels = [];
   groups.forEach(function (g, i) {
     var p = document.createElement('div'); p.className = 'rt-panel'; p.setAttribute('role', 'tabpanel');
