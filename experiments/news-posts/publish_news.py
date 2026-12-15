@@ -261,7 +261,7 @@ def record(kind, post, meta, extra=None):
     row = {"kind": kind, "at": kst_now().isoformat(timespec="seconds"), "postId": post.get("id"), "slug": post.get("slug"),
            "date": post.get("date"), "cat": post.get("cat"), "direction": post.get("direction"),
            "basis": meta.get("basis"), "us_basis": meta.get("us_basis"), "stocks": meta.get("rows"), "photo": meta.get("photo"),
-           "thread": meta.get("thread"), "material": meta.get("material"), "trail_d0": meta.get("trail"), "ev": post.get("_thread_ev"), **(extra or {})}
+           "thread": meta.get("thread"), "news_thread": post.get("thread"), "material": meta.get("material"), "trail_d0": meta.get("trail"), "ev": post.get("_thread_ev"), **(extra or {})}
     with open(os.path.join(OUT, "records.jsonl"), "a", encoding="utf-8") as f:
         f.write(json.dumps(row, ensure_ascii=False) + "\n")
 
@@ -334,15 +334,29 @@ def thread_of(p, meta, have):
     """같은 일로 이어 쓸 앞 글(Blogger 글) — 열쇠(종목, 재료 지도 줄)가 같고 글 날짜가 7일 안 · 공개 글 · 자기 자신 아님. 여럿이면 가장 최근.
     열쇠 줄을 수집기 사건 줄(뉴스)로 정한 글은 앞 글과 사건 이름 낱말(종목 이름 뺀 것)이 하나라도 겹쳐야 같은 일 — 같은 줄의 다른 일
     (한 회사의 다른 신제품 등)을 한 주소로 합치지 않는다. 앞 글에 낱말이 없으면(12-14 전 글) 이어 쓰지 않는다."""
+    lo = (datetime.date.fromisoformat(p["date"]) - datetime.timedelta(days=CONT_DAYS)).isoformat()
+    tid = str(p.get("thread") or "")
+    if tid:   # 수집기 사건 번호(News-text-doc 69 · 71절, 본문 사실의 주체 · 대상으로 판정) — 있으면 이것만 본다(종목 · 줄 · 낱말 비교 안 함)
+        best = None
+        for slug, bp in have.items():
+            c = bp.get("content") or ""
+            if slug == p["slug"] or str(bp.get("status") or "").upper() == "DRAFT" or _attr(c, "data-news-post") != slug:
+                continue
+            if _attr(c, "data-news-thread") == tid and lo <= _attr(c, "data-news-date") <= p["date"]:
+                if not best or _attr(c, "data-news-date") > _attr(best[1].get("content"), "data-news-date"):
+                    best = (slug, bp)
+        if best:
+            return best
     main, kind = meta.get("thread") or ("", "")
     if not main or not kind:
         return None
     words = set(meta.get("event_words") or [])
-    lo = (datetime.date.fromisoformat(p["date"]) - datetime.timedelta(days=CONT_DAYS)).isoformat()
     best = None
     for slug, bp in have.items():
         c = bp.get("content") or ""
         if slug == p["slug"] or str(bp.get("status") or "").upper() == "DRAFT" or _attr(c, "data-news-post") != slug:
+            continue
+        if tid and _attr(c, "data-news-thread"):   # 둘 다 사건 번호가 있는데 다르면 다른 일
             continue
         pk = _attr(c, "data-news-kind")
         if _attr(c, "data-news-main") != main or OLD_KIND.get(pk, pk) != kind or not lo <= _attr(c, "data-news-date") <= p["date"]:
