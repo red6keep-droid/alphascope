@@ -436,6 +436,47 @@ def kr_doc_dir(title, text):
         if inside and not re.search(r"계열", rel):
             return None, "자회사 빚 보증 · 대여(연결 안)", facts
         return DOWN, "원문:남의 빚을 떠안음(계열 · 바깥)", facts
+    # ── 12-15 상식 기준 둘째 묶음(정답지 두 벌과 맞춰 봄 — 비공개 disclosure-gold/rest)
+    if "조회공시요구" in tt:
+        return None, "일정 안내:거래소 물음(재료는 답변 공시)", facts
+    if "기업가치제고계획예고" in tt:
+        return None, "일정 안내:계획 발표 예고(재료는 계획 공시)", facts
+    if "대표이사변경" in tt:
+        return None, "대표 변경(방향 없음)", facts
+    if "신규시설투자" in tt:
+        return None, "시설 투자(투자판단 표 라 — 없음)", facts
+    if "중대재해발생" in tt:
+        return DOWN, "원문:중대재해(사고)", facts
+    if "지주회사의자회사편입" in tt:
+        return None, "그룹 안 편입 · 탈퇴", facts
+    if re.search(r"증권발행실적보고서|신탁계약해지결과보고서", tt):
+        return None, "결과:앞 결정을 따름(새 재료 아님)", facts
+    if "전환가액의조정" in tt or "행사가액의조정" in tt:
+        m = re.search(r"조정후 (?:전환|행사)가액 \(원\) (?:\S+ ){1,3}?([\d,]+) ([\d,]+)", t)
+        why = re.search(r"조정사유\s*(.{0,60})", t)
+        if m:
+            facts.update(price_before=_num(m.group(1)), price_after=_num(m.group(2)))
+        reason = why.group(1) if why else ""
+        facts["reason"] = reason[:50] or None
+        if re.search(r"시가 ?하락|시가 ?상승|시가 ?변동|리픽싱", reason) and m:
+            p, c = _num(m.group(1)), _num(m.group(2))
+            if p and c and c < p:
+                return DOWN, "원문:주가가 내려 전환가 낮춤(나올 주식 늘어남)", facts
+            if p and c and c > p:
+                return UP, "원문:주가가 올라 전환가 높임(나올 주식 줄어듦)", facts
+        return None, "전환가 조정:증자 · 배당 등 기계적 조정(새 재료 아님)", facts
+    if "주권매매거래정지" in tt:
+        m = re.search(r"(?:정지|변경)사유\s*(.{0,40}?)\s*\d\.\s*정지기간", t) or re.search(r"\(([^)]+)\)", str(title or ""))
+        reason = m.group(1) if m else ""
+        facts["reason"] = reason[:40] or None
+        bad = re.search(r"상장적격성|실질심사|불성실|감사의견|관리종목|횡령|배임|부도|회생|파산|상장폐지|투자주의환기", reason.replace(" ", ""))
+        if "정정" in tt:   # 정지 공시의 날짜 · 문구 정정
+            return None, "정정:정지 공시 고침(새 재료 아님)", facts
+        if "해제" in tt:
+            return (UP, "원문:나쁜 사유 정지가 풀림", facts) if bad else (None, "절차 정지 풀림(새 재료 아님)", facts)
+        if bad:
+            return DOWN, "원문:상장 유지 위험 사유로 정지", facts
+        return None, "절차 정지(큰 공시 확인 · 증자 · 병합 등 — 재료는 그 공시)", facts
     if "결산실적공시예고" in tt:
         return None, "일정 안내:실적 발표 예고(재료는 발표 때)", facts
     if re.search(r"분기보고서|반기보고서|사업보고서", tt):
