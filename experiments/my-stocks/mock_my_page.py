@@ -81,7 +81,7 @@ def tabbar():
     return re.sub(r"<a data-tab='people'.*?</a>", my, nav, flags=re.S)
 
 
-def header(signed):
+def header(signed, here="my"):
     """헤더 + 전체 메뉴(서랍). 폰에서는 테마 JS 가 메뉴 버튼을 제목 줄 오른쪽으로 옮기고 제목 줄은 맨 위에 붙는다. 서랍 맨 위 프로필 줄 = MY."""
     h = MM.parts("us", {"us": "../../home-split/output/mock_menu_home_us.html", "kr": "../../home-split/output/mock_menu_home_kr.html"})[4]
     h = re.sub(r'<span class="mk-new">[^<]*</span>', "", h)
@@ -89,6 +89,11 @@ def header(signed):
            f'<span class="menu-me-pic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">{ICON_MY}</svg></span><span class="menu-me-n">MY</span>')
     me = f'<div class="menu-me"><a class="menu-me-btn" href="mock_my-page.html" aria-label="MY" style="text-decoration:none;">{pic}</a></div>'
     h = re.sub(r'<div class="menu-me">.*?</div>', lambda m: me, h, count=1, flags=re.S)
+    # 전체 메뉴 줄 더함(12-15 사용자): 주식 공부 아래 `MY` · `모의투자`. 아이콘 = 하단 메뉴 MY 사람 그림 · 모의투자 지갑 그림. 지금 화면 줄 = is-here
+    add = "".join(f'<div class="menu-row"><a class="nav-item{" is-here" if k == here else ""}" href="{href}">{MM.svg(ic)}<span>{n}</span></a></div>'
+                  for k, n, href, ic in (("my", "MY", "mock_my-page.html", ICON_MY), ("invest", "모의투자", INVEST_PAGE, MI.ICON["wallet"])))
+    i = h.index('<div class="menu-site">')
+    h = h[:i] + add + h[i:]
     return f"<style>{MM.CSS}</style>" + h
 
 
@@ -709,13 +714,13 @@ def page(held, by_name, signed, has_watch, mode="view"):
             + dk.section("모의투자", invest_tab(signed), tab="모의투자", one_line=True))
 
 
-def write(body, name, signed, edit=False, title=None, back=None):
+def write(body, name, signed, edit=False, title=None, back=None, here="my"):
     label = title or (ME if signed else "로그인")
     path = dk.write_mock(MS.head_label(label) + '<span data-no-share="1" hidden></span>' + dk.align_titles(dk.WRAP_OPEN + body + dk.WRAP_CLOSE),
                          os.path.join(OUT, name), "MY")
     if path:
         pg = open(path, encoding="utf-8").read()
-        pg = re.sub(r"(<body[^>]*>)", lambda m: m.group(1) + header(signed), pg, count=1)
+        pg = re.sub(r"(<body[^>]*>)", lambda m: m.group(1) + header(signed, here), pg, count=1)
         pg = pg.replace("</body>", "".join(WG_TAIL) + MS.MOCK_JS + PICKER[0] + ADD_JS + FLOW_JS + REC_JS + HOLD_CSS + HOLD_JS + ("" if edit else settings_pop(signed)) + title_js(signed, edit, title, back) + tabbar()
                              + ("" if edit and not title else MI.RESET_POP.replace("__B1__", MS.WHITE_BTN).replace("__B2__", MS.WHITE_BTN + f"color:{dk.UP};") + MI.POP_JS) + "</body>", 1)
         open(path, "w", encoding="utf-8").write(pg)
@@ -824,7 +829,7 @@ def main():
     write(page([], by_name, False, False), "mock_my-page-empty.html", False)
     _, tail = WG.watch_parts("us", "watch")   # 모의투자 페이지 = 관심 탭 없음 — `가격 | 차트` 스위치 · 차트 전체 화면에 쓰는 CSS · 차트 스크립트만
     WG_TAIL[:] = ["".join(re.findall(r"<style>.*?</style>|<script src=[^>]*></script>", WG.M.PAGE_CSS + tail, flags=re.S))]   # 알약 줄(sl-joined) 꼴 = 관심 탭 본문 CSS
-    write(invest_page(), INVEST_PAGE, True, edit=True, title="모의투자", back="mock_my-page.html")   # 처음 온 사람 · 로그인 안 함 · 보유 종목 없음
+    write(invest_page(), INVEST_PAGE, True, edit=True, title="모의투자", back="mock_my-page.html", here="invest")   # 처음 온 사람 · 로그인 안 함 · 보유 종목 없음
 
 
 if __name__ == "__main__":
