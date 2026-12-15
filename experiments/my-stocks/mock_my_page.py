@@ -67,9 +67,10 @@ def subtabs(key, items, top=0, switch=False, content=False):
     else:
         row = f'<div class="seg-row sl-joined{" sl-content" if content else ""}" role="tablist" style="margin:{top}px 0 12px;">{btns}</div>'
     if content:
-        row = ('<style>.sl-joined.sl-content .seg{padding:10.5px 14px;font-size:15px;border-width:1.5px;}'
-               '.sl-joined.sl-content .seg+.seg{border-left-width:0;}'
-               '.sl-joined.sl-content .seg[aria-selected="true"]{font-weight:700;box-shadow:inset 0 0 0 1.5px #111;}</style>' + row)   # 콘텐츠 탭 = 높이 44(위아래 10.5 + 테두리 1.5) · 글자 15 · 테두리 1.5 · 고른 탭 굵게
+        # 고른 탭 = 테두리 선 자체를 검정으로(안쪽 그림자 X) — 옆 칸과 테두리를 겹쳐(-1.5) 고른 칸이 위로 올라와 바깥 선과 같은 자리 (12-15 사용자)
+        row = ('<style>.sl-joined.sl-content .seg{position:relative;padding:10.5px 14px;font-size:15px;border-width:1.5px;}'
+               '.sl-joined.sl-content .seg+.seg{border-left:1.5px solid #E2E8F0;margin-left:-1.5px;}'
+               '.sl-joined.sl-content .seg[aria-selected="true"]{z-index:1;font-weight:700;border-color:#111;box-shadow:none;}</style>' + row)   # 콘텐츠 탭 = 높이 44(위아래 10.5 + 테두리 1.5) · 글자 15 · 테두리 1.5 · 고른 탭 굵게
     return row + "".join(f'<div data-subp="{key}:{i}"{"" if i == 0 else " hidden"}>{b}</div>' for i, (_, b) in enumerate(items))
 
 
@@ -259,27 +260,42 @@ def iso(d):
 PERIOD_IN = "height:36px;box-sizing:border-box;padding:0 8px;border:1px solid #E2E8F0;border-radius:8px;background:#fff;font:inherit;font-size:15px;color:#111;min-width:0;flex:1 1 0;"
 
 
-def period_bar():
-    """수익률 기간 = `1개월 · 3개월 · 올해 · 전체`(스위치 꼴) + 날짜 두 칸(시작 ~ 끝). 고르면 그 기간에 판 줄 · 배당만 보이고 합계를 다시 센다(REC_JS)."""
-    seg = "".join(f'<button class="seg" type="button" data-rp="{k}" aria-selected="{"true" if k == "올해" else "false"}">{k}</button>' for k in ("1개월", "3개월", "올해", "전체"))
+CAL_ICON = (f'<svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none;display:block;">'
+            f'{dk.ICON_GLYPHS["calendar"]}</svg>')
+
+
+def period_bar(custom=False):
+    """수익률 기간 = `1개월 · 3개월 · 올해 · 전체`(스위치 꼴) + 날짜 두 칸(시작 ~ 끝). 고르면 그 기간에 판 줄 · 배당만 보이고 합계를 다시 센다(REC_JS).
+    custom = 모의투자 (12-15 사용자): 스위치에 `직접 입력` 을 더하고, 스위치 오른쪽에 고른 기간 날짜를 달력 아이콘과 글자로.
+    날짜 두 칸은 `직접 입력` 을 골랐을 때만 아래에 열린다(앞에 달력 아이콘). 폭이 모자라면 날짜 글자는 다음 줄 오른쪽으로."""
+    keys = ("1개월", "3개월", "올해", "전체") + (("직접 입력",) if custom else ())
+    seg = "".join(f'<button class="seg" type="button" data-rp="{k}" aria-selected="{"true" if k == "올해" else "false"}">{k}</button>' for k in keys)
+    if custom:
+        return (f'<div style="margin:0 0 10px;"><div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin:0 0 8px;">'
+                f'<div class="mkt-tabs seg-row" role="tablist" aria-label="기간" style="margin:0;">{seg}</div>'
+                f'<span style="margin-left:auto;display:inline-flex;align-items:center;gap:4px;font-size:{dk.TINY};line-height:{dk.LH_TINY};color:{dk.NOTE};white-space:nowrap;">{CAL_ICON}<span data-rtext></span></span></div>'
+                f'<div data-rcustom hidden style="display:flex;align-items:center;gap:8px;"><span style="color:{dk.NOTE};">{CAL_ICON}</span><input type="date" data-rd="from" aria-label="시작 날짜" style="{PERIOD_IN}">'
+                f'<span style="color:{dk.NOTE};">~</span><input type="date" data-rd="to" aria-label="끝 날짜" style="{PERIOD_IN}"></div></div>')
     return (f'<div style="margin:0 0 10px;"><div class="mkt-tabs seg-row" role="tablist" aria-label="기간" style="margin:0 0 8px;">{seg}</div>'
             f'<div style="display:flex;align-items:center;gap:8px;"><input type="date" data-rd="from" aria-label="시작 날짜" style="{PERIOD_IN}">'
             f'<span style="color:{dk.NOTE};">~</span><input type="date" data-rd="to" aria-label="끝 날짜" style="{PERIOD_IN}"></div></div>')
 
 
-REC_JS = ("<style>[data-rg] [data-d][hidden],[data-rg] [hidden][data-rcard],[data-rg] [data-rsec][hidden],[data-rec-sumrow][hidden]{display:none !important;}</style><script>(function(){var UP='" + dk.UP + "',DN='" + dk.DOWN + "',FIRST={};"
+REC_JS = ("<style>[data-rg] [data-d][hidden],[data-rg] [hidden][data-rcard],[data-rg] [data-rsec][hidden],[data-rec-sumrow][hidden],[data-rcustom][hidden]{display:none !important;}</style><script>(function(){var UP='" + dk.UP + "',DN='" + dk.DOWN + "',FIRST={};"
           "function today(){var m=/[?&]today=(\\d{4}-\\d\\d-\\d\\d)/.exec(location.search);return m?m[1]:new Date(Date.now()+9*36e5).toISOString().slice(0,10);}"
+          "function fmt(s){if(s==='0000'||s==='9999')return '';var y=s.slice(0,4);return (y===today().slice(0,4)?'':y+'년 ')+(+s.slice(5,7))+'월 '+(+s.slice(8,10))+'일';}"
           "function back(n){var t=new Date(today()+'T00:00:00Z');t.setUTCMonth(t.getUTCMonth()-n);return t.toISOString().slice(0,10);}"
           "function run(G){var f=G.querySelector('[data-rd=from]').value||'0000',t=G.querySelector('[data-rd=to]').value||'9999',sum=0,n=0;"
+          "var L=G.querySelector('[data-rtext]');if(L)L.textContent=fmt(f)+' ~ '+fmt(t);"
           "G.querySelectorAll('[data-rcard]').forEach(function(c){var i=0;c.querySelectorAll('[data-d]').forEach(function(r){var d=r.getAttribute('data-d'),on=d>=f&&d<=t;r.hidden=!on;"
           "if(on){r.style.borderTop=i++?'1px solid #E2E8F0':'0';if(r.hasAttribute('data-g')){sum+=+r.getAttribute('data-g');n++;}}});c.hidden=!i;var sc=c.closest('[data-rsec]');if(sc)sc.hidden=!i;});"
           "var S=G.querySelector('[data-rec-sum]');S.textContent=Math.abs(Math.round(sum)).toLocaleString('en-US');S.parentNode.style.color=sum>0?UP:sum<0?DN:'#6B7280';"
           "G.querySelector('[data-rec-none]').hidden=!!n;G.querySelectorAll('[data-rec-sumrow]').forEach(function(x){x.hidden=!n;});}"
-          "function preset(G,k){var to=today(),fr=k==='1개월'?back(1):k==='3개월'?back(3):k==='올해'?to.slice(0,4)+'-01-01':G.getAttribute('data-rstart');"
+          "function preset(G,k){var C=G.querySelector('[data-rcustom]');if(C)C.hidden=k!=='직접 입력';if(k==='직접 입력'){run(G);return;}var to=today(),fr=k==='1개월'?back(1):k==='3개월'?back(3):k==='올해'?to.slice(0,4)+'-01-01':G.getAttribute('data-rstart');"
           "G.querySelector('[data-rd=from]').value=fr;G.querySelector('[data-rd=to]').value=to;run(G);}"
           "document.querySelectorAll('[data-rg]').forEach(function(G){preset(G,'올해');"
           "G.addEventListener('click',function(e){var b=e.target.closest('[data-rp]');if(!b)return;G.querySelectorAll('[data-rp]').forEach(function(x){x.setAttribute('aria-selected',x===b);});preset(G,b.getAttribute('data-rp'));});"
-          "G.addEventListener('change',function(e){if(!e.target.closest('[data-rd]'))return;G.querySelectorAll('[data-rp]').forEach(function(x){x.setAttribute('aria-selected','false');});run(G);});});})();</script>")
+          "G.addEventListener('change',function(e){if(!e.target.closest('[data-rd]'))return;G.querySelectorAll('[data-rp]').forEach(function(x){x.setAttribute('aria-selected',x.getAttribute('data-rp')==='직접 입력');});run(G);});});})();</script>")
 
 
 def rec_tag(kind):
@@ -305,7 +321,16 @@ def record_tabs(rec, by_sym, avg_map, why=None, paid=True, tail="", switch=True,
       매도 = 판 줄 — 받은 돈(수수료 · 세금 뺌)
       수익률 = 올해 판 종목마다 (받은 돈 − 산 돈) ÷ 산 돈 · 금액, 아래 낸 수수료 · 세금 합계. 수수료 · 세금 설명은 ? 툴팁.
     산 돈 = 그날 평균 매수가 × 수량 + 살 때 수수료, 받은 돈 = 판 금액 − 팔 때 수수료 − 증권거래세(한국). 미국 = 원화로 바꿔 셈."""
-    def line(d, kind, name, amt, sub="", w=""):
+    def line(d, kind, name, amt, sub="", w="", fees=()):
+        if not paid:   # 모의투자 거래 줄 (12-15 사용자): 라벨 · 종목 이름 가운데 정렬, 수수료 · 증권거래세는 오른쪽 날짜 아래
+            r = lambda t: f'<span style="font-size:{dk.TINY};line-height:{dk.LH_TINY};color:{dk.NOTE};white-space:nowrap;">{t}</span>'   # noqa: E731
+            right = [r(d)] + [r(f) for f in fees]
+            left = [f'<span style="display:flex;align-items:center;font-size:16px;line-height:24px;font-weight:700;color:#111;">{rec_tag(kind)}{esc(name)}</span>',
+                    f'<span style="font-size:15px;line-height:22px;color:#333;">{esc(amt)}</span>'] + ([f'<span style="font-size:{dk.TINY};line-height:{dk.LH_TINY};color:{dk.NOTE};">{sub}</span>'] if sub else [])
+            n = max(len(left), len(right))
+            body = "".join(f'<span style="display:flex;justify-content:space-between;align-items:center;gap:10px;">{left[i] if i < len(left) else "<span></span>"}{right[i] if i < len(right) else ""}</span>' for i in range(n))
+            return (f'<span style="display:block;padding:{dk.SEP_GAP - dk.VP - 1}px 12px;{{SEP}}">{body}'
+                    + (f'<span style="display:block;margin:4px 0 0;font-size:{dk.TINY};line-height:{dk.LH_TINY};color:{dk.NOTE};white-space:normal;word-break:keep-all;">“{esc(w)}”</span>' if w else "") + '</span>')
         return (f'<span style="display:block;padding:{dk.SEP_GAP - dk.VP - 1}px 12px;{{SEP}}">'
                 f'<span style="display:flex;justify-content:space-between;align-items:baseline;gap:10px;"><span style="font-size:16px;line-height:24px;font-weight:700;color:#111;">{rec_tag(kind)}{esc(name)}</span>'
                 f'<span style="font-size:{dk.TINY};color:{dk.NOTE};white-space:nowrap;">{d}</span></span>'
@@ -332,15 +357,21 @@ def record_tabs(rec, by_sym, avg_map, why=None, paid=True, tail="", switch=True,
             tax_sum += krw(s, tax)
             g = krw(s, got - cost)
             us_gain += g if m == "us" else 0
-            sells.append(line(d, "매도", s["n"], f"{q:,}주 × {money(s, px)}",
-                              f"받은 돈 {money(s, got)} · 수수료 {money(s, f_sell)}" + (f" · 증권거래세 {money(s, tax)}" if tax else ""), why.get((d, sym), "")))
+            if paid:
+                sells.append(line(d, "매도", s["n"], f"{q:,}주 × {money(s, px)}",
+                                  f"받은 돈 {money(s, got)} · 수수료 {money(s, f_sell)}" + (f" · 증권거래세 {money(s, tax)}" if tax else ""), why.get((d, sym), "")))
+            else:
+                sells.append(line(d, "매도", s["n"], f"{q:,}주 × {money(s, px)}", f"받은 돈 {money(s, got)}", why.get((d, sym), ""),
+                                  fees=[f"수수료 {money(s, f_sell)}"] + ([f"증권거래세 {money(s, tax)}"] if tax else [])))
             done.append((s["n"], q, d, avg, s, (got - cost) / cost * 100, g))
         elif kind == "배당" and s:
             divs.append(line(d, "배당", s["n"], memo).replace("<span ", f'<span data-d="{iso(d)}" ', 1))
         elif s:
             fee = px * q * FEE[s["m"]]
             fee_sum += krw(s, fee) if kind == "매수" else 0
-            buys.append(line(d, "매수" if kind == "매수" else kind, s["n"], f"{q:,}주 × {money(s, px)}" if q else memo, f"수수료 {money(s, fee)}" if kind == "매수" else "", why.get((d, sym), "")))
+            fee_t = f"수수료 {money(s, fee)}" if kind == "매수" else ""
+            buys.append(line(d, "매수" if kind == "매수" else kind, s["n"], f"{q:,}주 × {money(s, px)}" if q else memo, fee_t if paid else "", why.get((d, sym), ""),
+                             fees=[fee_t] if fee_t and not paid else ()))
         else:
             buys.append(line(d, kind, "", memo))
     us_tax = round(max(us_gain - 2_500_000, 0) * 0.22, -3)
@@ -364,12 +395,16 @@ def record_tabs(rec, by_sym, avg_map, why=None, paid=True, tail="", switch=True,
     divc = "".join(r.replace("{SEP}", "") for r in divs)
     none = f'<p data-rec-none hidden style="{MS.SMALL}padding:20px 0;text-align:center;">이 기간에 판 종목이 없습니다.</p>'
     start = iso(rec[-1][0])   # `전체` = 처음 기록한 날부터
-    profit = (f'<div data-rg data-rstart="{start}">' + period_bar() + none + rcard(plc)
+    profit = (f'<div data-rg data-rstart="{start}">' + period_bar(custom=not paid) + none + rcard(plc)
               + ('<div data-rsec>' + dk.sub_label("받은 배당은?") + rcard(divc) + '</div>' if divs else "") + '</div>'
               + (dk.sub_label("올해 낸 수수료 · 세금은?") + card(paidc) if paid else "") + tail)
     if split:   # `거래`(매수 · 매도)와 `수익`을 따로 탭으로 — (거래, 수익) 둘로 돌려줌 (12-15 사용자: 기록 → 거래 · 수익 분리)
         k = "rec" if paid else "recmi"
-        return subtabs(k, [("매수", rec_list(buys, "매수")), ("매도", rec_list(sells, "매도"))], top=0 if switch else 4, switch=switch), profit
+        # 모의투자 `매수 | 매도` = 고른 칸 테두리 · 글자를 매수 빨강 · 매도 파랑으로 (12-15 사용자). 옆 칸과 테두리를 겹쳐 고른 칸 선이 바깥 선 자리에
+        tone = "" if paid else (f'<style>.sl-joined [data-sub^="recmi:"]{{position:relative;}}.sl-joined [data-sub="recmi:1"]{{border-left:1px solid #E2E8F0 !important;margin-left:-1px;}}'
+                                f'.sl-joined [data-sub="recmi:0"][aria-selected="true"]{{z-index:1;color:{dk.UP} !important;border-color:{dk.UP} !important;box-shadow:none !important;}}'
+                                f'.sl-joined [data-sub="recmi:1"][aria-selected="true"]{{z-index:1;color:{dk.DOWN} !important;border-color:{dk.DOWN} !important;box-shadow:none !important;}}</style>')
+        return tone + subtabs(k, [("매수", rec_list(buys, "매수")), ("매도", rec_list(sells, "매도"))], top=0 if switch else 4, switch=switch), profit
     return subtabs("rec", [("매수", rec_list(buys, "매수")), ("매도", rec_list(sells, "매도")), ("수익률", profit)], top=0 if switch else 4, switch=switch).replace('data-sub="rec:', f'data-sub="rec{"" if paid else "mi"}:').replace('data-subp="rec:', f'data-subp="rec{"" if paid else "mi"}:')
 
 

@@ -171,10 +171,11 @@ def tax_tab():
     net = sum(v for *_, v in sells)
     base = max(net - 2_500_000, 0)
     tax = round(base * 0.22, -3)
+    # 12-15 사용자: 머리 카드 글자 굵게 뺌 · 신고 · 정산 줄은 회색 상자 밖 아래 안내 줄(ⓘ) · 아래 설명도 안내 줄
     head = dk.dcard(
-        f'<div style="display:flex;justify-content:space-between;align-items:baseline;gap:12px;"><span style="font-size:17px;line-height:24px;font-weight:700;color:#111;">올해 예상 양도세</span>'
-        f'<span style="font-size:21px;line-height:28px;font-weight:800;color:#111;">{MS.won_html(tax, 21)}</span></div>'
-        f'<div style="font-size:15px;line-height:22px;color:#333;margin:4px 0 0;">미국 주식 · 2027년 5월 신고 · 6월 1일 정산 때 지갑에서 빠집니다</div>', "neutral")
+        f'<div style="display:flex;justify-content:space-between;align-items:baseline;gap:12px;"><span style="font-size:17px;line-height:24px;font-weight:400;color:#111;">올해 예상 양도세</span>'
+        f'<span style="font-size:21px;line-height:28px;font-weight:400;color:#111;">{MS.won_html(tax, 21)}</span></div>', "neutral")
+    when = f'<p style="{MS.SMALL}">{dk.INFO_ICON}미국 주식 · 2027년 5월 신고 · 6월 1일 정산 때 지갑에서 빠집니다</p>'
     rows = [(n, sub, MS.updown(v, MS.won_html(v, 16), 16, tri=False)) for n, sub, v in sells]
     rows += [("판 이익 · 손실 합계", "올해 1월 ~ 12월에 판 미국 주식", MS.won_html(net, 16)),
              ("기본 공제", "1년에 한 번", "− " + MS.won_html(2_500_000, 16)),
@@ -182,12 +183,15 @@ def tax_tab():
              ("세율 22%", "양도소득세 20% + 지방소득세 2%", MS.won_html(tax, 16))]
     calc = "".join(dk.crow(esc(n), v, esc(sub), first=(i == 0), nowrap=True) for i, (n, sub, v) in enumerate(rows))
     calc_card = f'<div data-cards="1" style="margin:0 0 8px;"><span data-grid="2" style="{dk.MULTI}">{calc}</span></div>'
-    note = (f'<p style="{MS.SMALL}">수수료 · 환전 비용은 키움증권 영웅문S# 기본 요율(이벤트 우대 없음) 그대로입니다. 아직 팔지 않은 종목의 이익 · 손실은 올해 세금에 들어가지 않습니다. 판 금액과 산 금액은 각각 그날 환율로 원화로 바꿔 계산합니다.</p>')
-    paid = [("매매 수수료", "한국 0.015% · 미국 0.25%", 2_467_000), ("환전 비용", "1달러마다 매매기준율의 1%", 5_210_000),
-            ("배당 세금", "미국 15% · 한국 15.4% 떼고 입금", 165_000), ("증권거래세", "한국 주식 팔 때 0.20% · 올해 판 것 없음", 0)]   # 예시 거래 기록(record_tab)으로 계산한 값
-    paid_rows = "".join(dk.crow(esc(n), MS.won_html(v, 16), esc(sub), first=(i == 0), nowrap=True) for i, (n, sub, v) in enumerate(paid))
+    note = (f'<p style="{MS.SMALL}">{dk.INFO_ICON}수수료 · 환전 비용은 키움증권 영웅문S# 기본 요율(이벤트 우대 없음) 그대로입니다. 아직 팔지 않은 종목의 이익 · 손실은 올해 세금에 들어가지 않습니다. 판 금액과 산 금액은 각각 그날 환율로 원화로 바꿔 계산합니다.</p>')
+    # 올해 낸 비용 = 보조 줄은 이름 아래 한 줄, 미국 | 한국 은 세로 구분선(가운데 정렬) (12-15 사용자)
+    bar = '<span aria-hidden="true" style="flex:none;width:1px;height:12px;background:#E2E8F0;margin:0 8px;"></span>'
+    two = lambda a, b: f'<span style="display:inline-flex;align-items:center;">{a}{bar}{b}</span>'   # noqa: E731
+    paid = [("매매 수수료", two("미국 0.25%", "한국 0.015%"), 2_467_000), ("환전 비용", "1달러마다 매매기준율의 1%", 5_210_000),
+            ("배당 세금", two("미국 15%", "한국 15.4%"), 165_000), ("증권거래세", "한국 주식 팔 때 0.20% · 올해 판 것 없음", 0)]   # 예시 거래 기록(record_tab)으로 계산한 값
+    paid_rows = "".join(dk.crow(esc(n), MS.won_html(v, 16), sub, first=(i == 0), nowrap=True, sub_block=True) for i, (n, sub, v) in enumerate(paid))
     paid_card = f'<div data-cards="1" style="margin:0 0 8px;"><span data-grid="2" style="{dk.MULTI}">{paid_rows}</span></div>'
-    return (dk.section("세금", head + calc_card + note, one_line=True, tab="세금")
+    return (dk.section("세금", head + when + calc_card + note, one_line=True, tab="세금")
             + dk.section("올해 낸 비용은?", paid_card, one_line=True, tab="세금"))
 
 
@@ -230,13 +234,13 @@ def progress(n, goal=100):
 
 
 def rank_locked():
-    what = "".join(f'<li style="margin:0 0 6px;">{esc(t)}</li>' for t in (
+    """순위 잠김 = 참가자 수 진행 막대 + 아래 안내 줄(ⓘ 작은 글씨, 12-15 사용자: 본문 글씨 X)."""
+    what = "".join(f'<div style="padding-left:18px;">· {esc(t)}</div>' for t in (
         "별명 · 회차 · 기간(1개월 · 3개월 · 올해) 수익률",
         "가장 크게 잃은 폭 · 가장 큰 종목 비중 (한 종목에 몰아 1등 한 것이 드러나게)",
         "같은 기간 코스피 · S&P 500 줄이 순위 안에 끼어 있어, 시장보다 잘했는지 바로 보입니다"))
     return dk.section("순위", progress(37)
-                      + f'<p style="{MS.P}">참가자 = 체결이 한 번이라도 된 회원입니다. 순위가 열리면 이렇게 보입니다.</p>'
-                      + f'<ul style="font-size:{dk.BODY};line-height:{dk.LH_BODY};color:#333;margin:0 0 12px;padding-left:{dk.ALIGN_PX + 22}px;word-break:keep-all;">{what}</ul>',
+                      + f'<div style="{MS.SMALL}word-break:keep-all;margin:0 0 12px;">{dk.INFO_ICON}참가자 = 체결이 한 번이라도 된 회원입니다. 순위가 열리면 이렇게 보입니다.{what}</div>',
                       one_line=True, tab="순위")
 
 
@@ -645,6 +649,11 @@ def mypage(held):
 
 # ─────────────────────────── 알림 ───────────────────────────
 
+# 읽지 않은 알림 표시 = 빨간 원 안 흰 N (빨간 점 대신, 12-15 사용자) — 머리 줄 `읽지 않은 알림 n개` 앞과 읽지 않은 줄 앞에 같은 것
+NEW_MARK = (f'<span aria-label="읽지 않음" style="flex:none;display:inline-flex;align-items:center;justify-content:center;width:16px;height:16px;border-radius:8px;'
+            f'background:{dk.UP};color:#fff;font-size:10px;line-height:16px;font-weight:800;font-family:Inter,Arial,sans-serif;">N</span>')
+
+
 def alerts_body():
     """알림 = 정산이 회원 지갑 파일에 적는 것(새 요청 0). 읽음 표시는 이 브라우저에만. 보관 = 지갑의 거래 기록에 전부 남고, 알림 목록은 최근 30일."""
     A = [  # (읽음, 날짜 시각, 종류, 제목, 보조)
@@ -660,17 +669,17 @@ def alerts_body():
 
     def row(i, a):
         read, when, kind, title, sub = a
-        dot = "" if read else f'<span aria-label="읽지 않음" style="flex:none;width:8px;height:8px;margin:8px 0 0;border-radius:4px;background:{dk.UP};"></span>'
+        dot = ""   # 오른쪽 빨간 점 대신 줄 앞 `N` 표시 (12-15 사용자)
         lab = f'<span style="display:inline-block;margin-right:6px;padding:0 6px;border:1px solid {COL[kind]};border-radius:4px;color:{COL[kind]};font-size:13px;line-height:20px;font-weight:700;">{kind}</span>'
         return (f'<a href="mock_invest-wallet.html" style="display:flex;gap:8px;padding:{dk.SEP_GAP - dk.VP - 1}px 12px;{"" if i == 0 else dk.MULTI_SEP}color:inherit;text-decoration:none;{"" if read else "background:#FFFBF5;"}">'
-                f'<span style="min-width:0;flex:1 1 auto;"><span style="display:flex;justify-content:space-between;gap:10px;"><span>{lab}</span>'
+                f'<span style="min-width:0;flex:1 1 auto;"><span style="display:flex;justify-content:space-between;gap:10px;"><span style="display:inline-flex;align-items:center;gap:6px;">{"" if read else NEW_MARK}{lab}</span>'
                 f'<span style="font-size:{dk.TINY};line-height:20px;color:{dk.NOTE};white-space:nowrap;">{when}</span></span>'
                 f'<span style="display:block;margin:4px 0 0;font-size:16px;line-height:24px;font-weight:{400 if read else 700};color:#111;word-break:keep-all;">{esc(title)}</span>'
                 f'<span style="display:block;font-size:{dk.TINY};line-height:{dk.LH_TINY};color:{dk.NOTE};word-break:keep-all;">{esc(sub)}</span></span>{dot}</a>')
     rows = [row(i, a) for i, a in enumerate(A)]
     lst = dk.fold_card("".join(rows[:5]), "".join(rows[5:]), f"알림 {len(rows) - 5}개 더 보기")
     return (f'<div style="display:flex;justify-content:space-between;align-items:center;margin:0 0 10px;padding-left:{dk.ALIGN_PX}px;">'
-            f'<span style="font-size:15px;line-height:22px;color:#333;">읽지 않은 알림 2개</span>'
+            f'<span style="display:inline-flex;align-items:center;gap:6px;font-size:15px;line-height:22px;color:#333;">{NEW_MARK}읽지 않은 알림 2개</span>'
             f'<a data-mock="1" style="{MS.WHITE_BTN}font-size:14px;padding:6px 12px;">모두 읽음</a></div>'
             + lst
             # 알림은 이 탭에서만 — 하단 메뉴 · 탭 빨간 점 없음(체결이 실시간이 아니고 가상의 돈이라 필요 없음 · R2 읽기 0, 12-15 사용자). 설명은 ? 툴팁

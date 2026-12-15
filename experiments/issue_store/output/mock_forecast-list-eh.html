@@ -216,6 +216,13 @@ body.menu-open { overflow: hidden; }
   body.has-bar .menu-items .nav-item[aria-current="page"]::after { display: none; }
   body.has-bar .nav-close { display: flex; }
 }
+/* 넓은 PC(본문 980 + 좌우 여백 80 + 서랍 360 = 1420 이상) — 전체 메뉴를 오른쪽에 늘 펼쳐 둔다. 본문은 남은 폭 가운데.
+   메뉴 버튼 · 닫기 · 가림막은 쓰지 않는다. 더 좁은 PC · 태블릿 · 폰은 메뉴 버튼으로 여는 서랍 그대로 */
+@media (min-width: 1420px) {
+  body.has-bar { padding-right: 360px; }
+  html body.has-bar .menu-items { transform: none; transition: none; box-shadow: none; border-left: 1px solid var(--border); z-index: 45; }
+  body.has-bar .nav-toggle, body.has-bar .nav-close, body.has-bar .nav-overlay { display: none !important; }
+}
 
 /* ==========================================================================
    shell
@@ -1250,6 +1257,26 @@ body:has([data-krfacts]) .news-pop .rt-pop-head::after { right: 30px; }   /* New
 /* 그래프 확대 팝업 — 전체 화면 어두운 배경, 위 제목 줄 + 닫기, 가운데 가로 스크롤 그림, 아래 안내. 가이드 8절 */
 .img-pop { position: fixed; inset: 0; z-index: 1000; display: flex; flex-direction: column; background: rgba(15,23,42,.92); cursor: pointer; }   /* cursor:pointer — 아이폰은 누를 수 있는 모양이 없는 요소의 탭을 click 으로 올리지 않아 바깥 탭이 두 번째에야 닫혔다 */
 .img-pop-scroll img { cursor: default; }
+/* 그래프 등장 모션 — 글 화면을 내려 그래프가 보일 때 한 번. .gm = 준비(스크립트가 붙임), .in = 화면에 들어옴, 끝나면 스크립트가 둘 다 뗀다.
+   스크립트가 안 돌면 클래스가 없어 그래프는 그대로 보인다. 기준 길이 0.9초 */
+.post-body .gm .m-up, .post-body .gm .m-dn { transform: scaleY(0); }
+.post-body .gm .m-up { transform-origin: 50% 100%; }
+.post-body .gm .m-dn { transform-origin: 50% 0; }
+.post-body .gm.in .m-up, .post-body .gm.in .m-dn { transform: none; transition: transform .9s cubic-bezier(.22,.9,.3,1) var(--t, 0ms); }
+.post-body .gm .m-lbl { opacity: 0; }
+.post-body .gm.in .m-lbl { opacity: 1; transition: opacity .2s linear calc(var(--t, 0ms) + .54s); }
+.post-body .gm .m-line { stroke-dasharray: var(--len, 99999); stroke-dashoffset: var(--off, 99999); }
+.post-body .gm.in .m-line { stroke-dashoffset: 0; transition: stroke-dashoffset 1.35s ease-out; }
+.post-body .gm .m-dot { opacity: 0; }
+.post-body .gm.in .m-dot { opacity: 1; transition: opacity .16s linear calc(var(--f, 1) * 1.2s); }
+.post-body .gm .m-slide { translate: var(--dx, -40px) 0; }
+.post-body .gm.in .m-slide { translate: 0 0; transition: translate 1.08s cubic-bezier(.22,.9,.3,1); }
+.post-body .gm .m-fill { transform: scaleX(0); transform-origin: 0 50%; }
+.post-body .gm.in .m-fill { transform: none; transition: transform 1.08s cubic-bezier(.22,.9,.3,1) var(--t, 0ms); }
+.post-body .gm .m-wipe { clip-path: inset(0 100% 0 0 round 6px); }
+.post-body .gm.in .m-wipe { clip-path: inset(0 0 0 0 round 6px); transition: clip-path 1.08s cubic-bezier(.22,.9,.3,1); }
+.post-body .gm .m-needle { transform-box: view-box; transform-origin: var(--ox) var(--oy); transform: rotate(var(--rot, 0deg)); }
+.post-body .gm.in .m-needle { transform: rotate(0deg); transition: transform 1.26s cubic-bezier(.3,1.25,.5,1); }
 /* 인물 발언 — 추이 탭 인물 목록 · 인물 상세. 줄 눌림 표시, 상세 맨 위 '목록으로' 버튼 */
 .post-body [data-person].is-pressed, .post-body [data-person]:active { background-color: #EEF2F7; }
 /* 인물 발언 고정 머리: 글 제목을 네모 화살표와 함께 헤더 바로 아래 붙인다(top 은 JS 가 헤더 높이로), 아래 구분선, 본문만 스크롤.
@@ -1305,6 +1332,8 @@ html.nf-scrolled .pr-sticky { border-image: linear-gradient(to top, #E2E8F0 1px,
 .pr-sticky { border-bottom: 1px solid transparent !important; }   /* 색도 투명 고정 — border-bottom:0 은 색을 글자색으로 되돌린다. 보이는 선은 위 border-image 만 */
 html .post-body .rt-tabs-wrap { padding-top: 11px; border-top: 1px solid transparent; }   /* 아래 기본 규칙(위 여백 12)보다 앞서게 html 붙임 */
 .post-body .rt-tabs-wrap { border-image: linear-gradient(to top, #eee 2px, var(--bg) 2px) fill 0 / 0 / 0 100vmax; }
+/* 탭 줄 선은 평소 글 폭까지, 화면 위에 붙었을 때(data-stuck, JS)만 화면 끝까지 — 아이폰 사파리 때문에 border-image 범위는 그대로 두고 색만 투명으로 */
+.post-body .rt-tabs-wrap:not([data-stuck]) { border-image: linear-gradient(transparent, transparent) fill 0 / 0 / 0 100vmax; background-image: linear-gradient(#eee, #eee); background-repeat: no-repeat; background-size: 100% 2px; background-position: left bottom; }
 @media (max-width: 680px) { html.nf-scrolled .pr-sticky { border-image: linear-gradient(to top, #E2E8F0 1px, var(--bg) 1px) fill 0 / 0 / 0 100vmax; } }
 .img-pop[hidden] { display: none; }
 .img-pop-head { position: relative; flex: none; display: flex; align-items: center; min-height: 56px; padding: 12px 60px 12px 16px; color: #fff; }
@@ -4773,6 +4802,8 @@ body, body * { word-break: normal !important; overflow-wrap: break-word !importa
           if (units && label) label.textContent = lab(units.length);
           sum.addEventListener('click', function (e) {
             e.preventDefault();
+            /* details 를 실제로 열지 않고 줄을 보였다 숨겼다 하므로 toggle 이 저절로 나지 않는다 — 펼친 안의 표 · 그래프가 폭을 다시 재도록 알린다 */
+            setTimeout(function () { try { d.dispatchEvent(new Event('toggle')); } catch (_) {} }, 0);
             if (!units) {
               var open = more.hidden;
               more.hidden = !open; d.classList.toggle('is-open', open);
@@ -4960,6 +4991,153 @@ body, body * { word-break: normal !important; overflow-wrap: break-word !importa
         pop.addEventListener('click', function (e) { if (e.target !== im && e.target !== x) close(); });
         document.addEventListener('keydown', function (e) { if (!pop.hidden && e.key === 'Escape') close(); });
         window.addEventListener('resize', function () { if (!pop.hidden) size(im.naturalWidth); });
+      })();
+
+      /* ============================================================ 그래프 등장 모션
+         글 화면을 내려 그래프가 보일 때 한 번 움직인다 — 세로 막대는 0 기준선에서 자라고, 선은 왼쪽에서 그려지고, 가로 막대는 왼쪽에서 자라고,
+         범위 막대의 말풍선 · 점은 왼쪽 끝에서 미끄러지고, 반원 바늘은 반대쪽 끝에서 돌아온다. 봉차트 · 그림 파일 그래프는 그대로.
+         그래프 HTML 은 건드리지 않고 막대 · 선 · 점을 찾아 클래스만 붙인다(CSS 전환, 테마 CSS .gm). 묶는 단위 = 그래프가 든 흰 카드, 없으면 그 줄.
+         끝나면 클래스를 떼어 원래 꼴로 돌린다. 움직임 줄이기 설정 · IntersectionObserver 없는 브라우저 = 아무것도 하지 않는다(그래프는 그대로 보임).
+         숨은 탭 · 접힌 카드 안 그래프는 열어서 보일 때 움직인다 — 길이 · 자리는 그때 잰다.
+         페이지가 열린 뒤 스크립트가 그려 넣은 그래프(MY · 간단 종목 등)는 그린 쪽이 window.nfGraphMotion(그린 요소) 를 불러 다시 찾게 한다 — 이미 찾은 것은 건너뛴다. */
+      (function () {
+        'use strict';
+        var body = document.querySelector('.post-body');
+        if (!body || !('IntersectionObserver' in window)) return;
+        if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+        if (!window.CSS || !CSS.supports || !CSS.supports('translate', '1px 0')) return;
+        var units = [];
+        function st(e) { return e.getAttribute('style') || ''; }
+        function unitOf(e, fallback) {
+          for (var p = e.parentNode; p && p !== body; p = p.parentNode) {
+            if (p.nodeType === 1 && /background:#fff;[^"]*border-radius:8px/.test(st(p)) && /display:block/.test(st(p))) return p;
+          }
+          return fallback;
+        }
+        function put(e, cls, fallback) {
+          if (e._gmSeen) return null;
+          var u = unitOf(e, fallback);
+          if (!u || u === body) return null;
+          e._gmSeen = 1;
+          if (!u._gm) u._gm = { els: [], svgs: [], slides: [], n: {} };
+          u._gm.done = false;
+          if (units.indexOf(u) < 0) units.push(u);
+          e.classList.add(cls); u._gm.els.push([e, cls]);
+          var i = u._gm.n[cls] || 0; u._gm.n[cls] = i + 1;
+          return { u: u, i: i };
+        }
+        function scan(root) {
+        var q = function (sel) { return [].slice.call(root.querySelectorAll(sel)); };
+        /* 세로 막대 — 막대 · 막대 숫자 */
+        q('span[style*="left:calc("]').forEach(function (e) {
+          var s = st(e), r;
+          if (/background:#/.test(s) && /border-radius:3px 3px 0 0/.test(s)) r = put(e, 'm-up', e.parentNode);
+          else if (/background:#/.test(s) && /border-radius:0 0 3px 3px/.test(s)) r = put(e, 'm-dn', e.parentNode);
+          else if (/text-align:center/.test(s) && /font-weight:700/.test(s)) r = put(e, 'm-lbl', e.parentNode);
+          if (r) e._gmi = r.i;
+        });
+        /* 선 그래프 — 가로 눈금선이 있는 그림만(아이콘 · 범례 그림 제외) */
+        q('svg[viewBox]').forEach(function (svg) {
+          if (!svg.querySelector('line[x1="0"][stroke="#ECF0F5"]')) return;
+          var lines = [].filter.call(svg.querySelectorAll('polyline,path'), function (p) {
+            if (p.getAttribute('fill') !== 'none' || p.hasAttribute('stroke-dasharray')) return false;
+            if (/A/.test(p.getAttribute('d') || '')) return false;
+            var pts = p.getAttribute('points');
+            if (pts) { var ys = pts.trim().split(/\s+/).map(function (v) { return v.split(',')[1]; }); if (ys.every(function (y) { return y === ys[0]; })) return false; }   /* 평평한 기준선 = 그대로 */
+            return true;
+          });
+          if (!lines.length) return;
+          var r = null;
+          lines.forEach(function (p) { r = put(p, 'm-line', svg.parentNode) || r; });
+          if (r && r.u._gm.svgs.indexOf(svg) < 0) r.u._gm.svgs.push(svg);
+        });
+        /* 범위 막대 — 말풍선 · 꼬리 · 점, 색 채움 */
+        q('[data-range-gauge] span[style*="left:clamp("]').forEach(function (e) {
+          if (!/border-radius:50%|border-top:6px|height:24px/.test(st(e))) return;   /* 점 · 꼬리 · 말풍선만 — 같은 자리 잡기를 쓰는 눈금 글자는 그대로 */
+          var r = put(e, 'm-slide', e.parentNode); if (r) r.u._gm.slides.push(e);
+        });
+        q('[data-range-gauge] span[style*="width:clamp("]').forEach(function (e) { put(e, 'm-fill', e.parentNode); });
+        /* 100% 비율 막대 */
+        q('span[style*="height:24px"][style*="border-radius:6px"][style*="overflow:hidden"]').forEach(function (e) { put(e, 'm-wipe', e.parentNode); });
+        /* 줄 막대 · 얇은 비교 막대 — 둥근 바탕 칸 안의 색 채움 */
+        q('span[style*="height:100%"][style*="width:"]').forEach(function (e) {
+          var ps = st(e.parentNode);
+          if (!/overflow:hidden/.test(ps) || !/border-radius:3px/.test(ps) || !/background:#/.test(st(e))) return;
+          var row = e.parentNode.parentNode, r = put(e, 'm-fill', row);
+          if (r && r.u !== row) e.style.setProperty('--t', Math.min(r.i * 70, 560) + 'ms');   /* 흰 카드 안 여러 줄 = 위 줄부터 차례로 */
+        });
+        /* 반원 게이지 — 바늘. 하락 쪽 바늘 = 강한 상승 끝에서, 상승 쪽 바늘 = 강한 하락 끝에서 출발 */
+        q('svg[viewBox] line[stroke="#111"][stroke-linecap="round"]').forEach(function (n) {
+          if (!/ A/.test((n.parentNode.querySelector('path') || n).getAttribute('d') || '')) return;
+          var x1 = +n.getAttribute('x1'), y1 = +n.getAttribute('y1'), a = Math.atan2(+n.getAttribute('y2') - y1, +n.getAttribute('x2') - x1) * 180 / Math.PI;
+          if (!put(n, 'm-needle', n.parentNode.parentNode)) return;
+          n.style.setProperty('--ox', x1 + 'px'); n.style.setProperty('--oy', y1 + 'px'); n.style.setProperty('--rot', ((a < -90 ? 0 : -180) - a) + 'deg');
+        });
+        var fresh = units; units = [];
+        fresh.forEach(function (u) { u.classList.add('gm'); measure(u); io.observe(u); });
+        /* 이미 화면 안에 있는 것은 관찰 알림을 기다리지 않고 바로 — 나중에 그려 넣은 그래프가 알림이 늦어 숨은 채 남지 않게 */
+        setTimeout(function () {
+          fresh.forEach(function (u) {
+            var r = u.getBoundingClientRect();
+            if (r.width && r.bottom > 0 && r.top < window.innerHeight * 0.88) show(u);
+          });
+        }, 80);
+        }
+
+        function lenAtX(p, x, len) { var lo = 0, hi = len; for (var i = 0; i < 18; i++) { var m = (lo + hi) / 2; if (p.getPointAtLength(m).x < x) lo = m; else hi = m; } return lo; }
+        /* 길이 · 자리 재기 — 보이는 상태에서만 잴 수 있다. 넘겨 보기 그래프는 화면에 보이는 구간부터 그린다 */
+        function measure(u) {
+          var g = u._gm;
+          if (g.done || !u.offsetWidth) return;
+          g.done = true;
+          ['m-up', 'm-dn', 'm-lbl'].forEach(function (cls) {
+            var n = g.n[cls] || 0;
+            g.els.forEach(function (x) { if (x[1] === cls) x[0].style.setProperty('--t', Math.round(x[0]._gmi / n * 360) + 'ms'); });
+          });
+          g.svgs.forEach(function (svg) {
+            var w = svg.viewBox.baseVal.width, sc = svg.closest('[data-lscroll]');
+            var x0 = sc ? Math.max(0, sc.getBoundingClientRect().left - svg.getBoundingClientRect().left) : 0;
+            var grid = 0;
+            [].forEach.call(svg.querySelectorAll('line[x1="0"]'), function (l) { grid = Math.max(grid, +l.getAttribute('y1')); });
+            [].forEach.call(svg.querySelectorAll('.m-line'), function (p) {
+              var len = 0; try { len = p.getTotalLength(); } catch (e) {}
+              if (!len) { p.classList.remove('m-line'); return; }
+              p.style.setProperty('--len', len.toFixed(1)); p.style.setProperty('--off', (len - lenAtX(p, x0, len)).toFixed(1));
+            });
+            if (svg.querySelector('.l')) return;   /* 버튼 선 = 숫자는 버튼을 눌러야 보인다 — 선만 */
+            [].forEach.call(svg.querySelectorAll('circle,text'), function (e) {
+              if (e.hasAttribute('style') || e.hasAttribute('opacity') || e.hasAttribute('class')) return;
+              var x = +(e.getAttribute('cx') || e.getAttribute('x')), y = +(e.getAttribute('cy') || e.getAttribute('y'));
+              if ((grid && y > grid + 4) || !(x > x0)) return;   /* 가로축 이름 · 이미 지나간 구간 = 그대로 */
+              e.classList.add('m-dot'); g.els.push([e, 'm-dot']); e.style.setProperty('--f', ((x - x0) / (w - x0)).toFixed(3));
+            });
+          });
+          g.slides.forEach(function (e) {
+            var round = /border-radius:50%|border-top:6px/.test(st(e));
+            e.style.setProperty('--dx', -(e.offsetLeft - (round ? 14 : 0)) + 'px');
+          });
+        }
+        function clean(u) {
+          if (!u._gm) return;
+          u.classList.remove('gm', 'in');
+          u._gm.els.forEach(function (x) { x[0].classList.remove(x[1]); ['--t', '--f', '--len', '--off', '--dx', '--ox', '--oy', '--rot'].forEach(function (k) { x[0].style.removeProperty(k); }); });
+          u._gm = null;
+        }
+        function show(u) {
+          io.unobserve(u);
+          if (!u._gm || u.classList.contains('in')) return;
+          measure(u); void u.offsetWidth;
+          u.classList.add('in');
+          setTimeout(function () { clean(u); }, 2600);
+        }
+        var io = new IntersectionObserver(function (es) {
+          es.forEach(function (e) {
+            if (!e.isIntersecting) return;
+            show(e.target);
+          });
+        }, { rootMargin: '0px 0px -12% 0px' });   /* 단위 윗부분이 화면 아래 12% 선을 넘어 올라오면 — 화면보다 긴 카드도 걸리게 비율(threshold)로 재지 않는다 */
+        scan(body);
+        window.nfGraphMotion = function (root) { scan(root && root.querySelectorAll ? root : body); };
       })();
 
       /* ============================================================ 툴팁 팝업창
@@ -5215,6 +5393,9 @@ body, body * { word-break: normal !important; overflow-wrap: break-word !importa
         function stickTop() { var h = document.querySelector('.pr-sticky'); var t = h ? Math.round(h.getBoundingClientRect().height) : 0; wrap.style.top = t + 'px'; return t; }
         function stickH() { return stickTop() + Math.round(wrap.getBoundingClientRect().height); }
         setTimeout(stickTop, 0); window.addEventListener('load', stickTop); window.addEventListener('resize', stickTop);
+        /* 화면 위에 붙었는지(data-stuck) — 붙었을 때만 탭 줄 선을 화면 끝까지 그린다(CSS) */
+        function stuck() { var t = parseFloat(wrap.style.top) || 0; if (window.scrollY > 0 && wrap.getBoundingClientRect().top <= t + 0.5) wrap.setAttribute('data-stuck', ''); else wrap.removeAttribute('data-stuck'); }
+        window.addEventListener('scroll', stuck, { passive: true }); window.addEventListener('resize', stuck); window.addEventListener('load', function () { setTimeout(stuck, 100); });
         var panels = [];
         groups.forEach(function (g, i) {
           var p = document.createElement('div'); p.className = 'rt-panel'; p.setAttribute('role', 'tabpanel');
