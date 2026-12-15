@@ -2124,7 +2124,7 @@ TC_POP_JS = ("<script>(function(){if(window.__tcpop)return;window.__tcpop=1;var 
              "var box=r.ownerSVGElement.parentNode,W=box.offsetWidth,x=+r.getAttribute('data-x'),y=+r.getAttribute('data-y'),h=+r.getAttribute('data-h'),d=r.getAttribute('data-d');"
              "mk(box,'z-index:3;top:0;height:'+h+'px;left:'+(Math.round(x)-0.5)+'px;width:1px;background:repeating-linear-gradient(#111 0 2px,transparent 2px 5px);');"
              "if(d){var t=mk(box,'z-index:4;top:'+(h+4)+'px;height:22px;line-height:22px;padding:0 7px;background:#111;color:#fff;font-size:12px;white-space:nowrap;',d);t.style.left=Math.max(0,Math.min(W-t.offsetWidth,x-t.offsetWidth/2))+'px';}"
-             f"var B=mk(box,'z-index:5;height:24px;line-height:24px;padding:0 8px;border-radius:8px;background:{GAUGE_BLACK};color:#fff;font-size:14px;white-space:nowrap;',r.getAttribute('data-tcpop'));"
+             "var B=mk(box,'z-index:5;box-sizing:border-box;height:26px;line-height:24px;padding:0 8px;border:1px solid #E2E8F0;border-radius:8px;background:#fff;box-shadow:0 2px 8px rgba(0,0,0,.10);color:#111;font-size:14px;white-space:nowrap;',r.getAttribute('data-tcpop'));"
              "var w=B.offsetWidth;B.style.left=Math.max(0,Math.min(W-w,x-w/2))+'px';B.style.top=(y-34<0?y+12:y-34)+'px';});})();</script>")
 
 
@@ -2137,7 +2137,7 @@ def trend_card(title, labels, series, fmt, legend_note="", height=TREND_H, bare=
     · scroll_px = 촘촘한 선을 그 폭(px)으로 그리고 넘치면 넘겨 보기(처음엔 최신 쪽) — 2년 일별처럼 가로축 이름이 겹칠 때 (시장 상태판).
     · dots_all = 점이 24개를 넘어도 점 있는 선(한 칸 step px · 넘겨 보기) — 주별 6개월(26점) · 일별 3개월(63점, step 40) (2026-12-15 MY 자산 흐름).
       label_last = 숫자는 마지막 N 점에만(일별 = 최근 한 달 21점), 그 앞은 점만.
-      pops = 점마다 말풍선 글(누르면 그 점 위에 뜸 · 다른 곳 누르면 닫힘). 말풍선 = 숫자 14 · 높이 24 · 모서리 8 · GAUGE_BLACK 바탕(가이드라인 9절).
+      pops = 점마다 말풍선 글(누르면 그 점 위에 뜸 · 다른 곳 누르면 닫힘). 말풍선 = 흰 바탕 · 외곽선 #E2E8F0 · 옅은 그림자 · 숫자 14 · 높이 26 · 모서리 8(봉차트 정보 창과 같은 꼴, 12-15).
       pop_dates = 점마다 날짜 글 — 누르면 세로 가이드선 + 가로축 자리에 검은 날짜 꼬리표(봉차트 십자선과 같은 꼴, 12-15)."""
     n = len(labels)
     vals = [v for _, xs, _, _ in series for v in xs if v is not None]
