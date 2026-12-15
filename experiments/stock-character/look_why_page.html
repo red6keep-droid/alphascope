@@ -23,7 +23,7 @@
 <p class="lead" id="lead"></p>
 <h2>본 것</h2>
 <div class="emph"><ul class="seen" id="seen"></ul></div>
-<p class="guide">판정이 아니라 본 것입니다. 까닭인지는 이 화면으로 정하지 않습니다.</p>
+<p class="guide">판정이 아니라 본 것입니다. 원인인지는 이 화면으로 정하지 않습니다.</p>
 <h2>구간마다 대부분의 종목과 견줌</h2>
 <div id="charts"></div>
 <div class="legend"><span><u style="background:#E2E8F0"></u>대부분의 종목(가운데 80%)</span><span><u style="background:#F59E0B;height:3px"></u>테슬라</span><span><u style="background:#FDECEA"></u>개성이 드러난 시기</span></div>
@@ -87,5 +87,5 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
   r.hidden=!r.hidden;b.classList.toggle('open',!r.hidden);b.querySelector('.lb').textContent=r.hidden?b.dataset.c:'접기'});
 $('cant').innerHTML=['시작한 때: 드러난 시기가 살펴본 3년의 첫 구간부터라 그 앞은 안 봤습니다(3년보다 늘리지 않음).',
   '뉴스: 3년치 회사 뉴스가 없습니다. 공시도 항목 이름만 보고 본문은 읽지 않았습니다.',
-  '대부분의 종목이 2026년 초부터 거칠어진 까닭: 이 화면은 테슬라 한 명만 봅니다.'].map(t=>`<li>${t}</li>`).join('');
+  '대부분의 종목이 2026년 초부터 거칠어진 원인: 이 화면은 테슬라 한 명만 봅니다.'].map(t=>`<li>${t}</li>`).join('');
 </script></body></html>
