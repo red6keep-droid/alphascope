@@ -111,6 +111,16 @@ WHAT = ("보유 종목 · 수량 · 평균 매수가를 적어 두면 수익금 
         "증권사 계좌는 연결하지 않습니다. 직접 적은 숫자만 씁니다.")
 
 
+def hold_flow():
+    """자산 흐름 = 보유 종목 평가 금액이 매수 금액보다 몇 % 위 · 아래였나(월말) · 비교 = 같은 기간 시장(코스피 · S&P 500 반반, 모의투자 자산 흐름과 같은 비교).
+    실제 = 적어 둔 날부터 브라우저가 매일 종가 × 그날 수량으로 한 줄씩 쌓는다(지난날로 거슬러 만들지 않음). 목업 값 = 예시."""
+    days = ["9월", "10월", "11월", "12월"]
+    me, mk = [3.1, 9.8, 6.2, 4.9], [1.2, 4.4, 0.9, -1.3]
+    pct = lambda v: f"{v:+.1f}%".replace("-", "−")
+    return (dk.trend_card("매수 금액 대비 (%)", days, [("내 보유 종목", me, dk.CHART_MAIN, "solid"), ("시장 (코스피 · S&P 500 반반)", mk, dk.CHART_CMP, "dash")], pct)
+            + f'<p style="{MS.SMALL}">보유 종목을 처음 적은 날부터 매일 종가로 쌓입니다.</p>')
+
+
 def hold_tab(held):
     """보유 종목 탭 — 두 상태. 입력 창(`보유 종목 추가`)은 늘 떠 있지 않고 `⊕ 보유 종목 추가`를 누를 때만 아래에서 올라온다.
       empty = 아직 안 적음: 빈 카드 · `보유 종목 추가` 버튼 · 받아 오기 링크 · 무엇을 하나요?
@@ -131,6 +141,7 @@ def hold_tab(held):
     sched, news = hold_schedule(held), hold_newstab(held)
     tabs = ([("미국 종목", hold_view(us, "us") + foot)] if us else []) \
         + ([("한국 종목", hold_view(kr, "kr") + foot)] if kr else []) \
+        + [("자산 흐름", hold_flow())] \
         + ([("뉴스", news)] if news else []) + ([("일정", sched)] if sched else [])   # 일정은 맨 뒤 (12-14 밤 사용자)
     return dk.cards(MS.grand_card(held)) + subtabs("hold", tabs, top=8) + hold_holders(held) + sheet
 
@@ -170,7 +181,7 @@ def hold_schedule(held):
 DIR_KEY = {"긍정": "positive", "부정": "negative", "불확실": "uncertain", "중립": "neutral"}
 
 
-def hold_newstab(held):
+def hold_newstab(held, ns=""):
     """뉴스 = 보유 종목 뉴스만. 방향 막대 아래 종목 고르기(`전체` · 뉴스가 있는 보유 종목만, 최근 7일 건수 많은 순 · 많으면 옆으로 밀기)
     → 위 막대 · 아래 기사 목록이 그 종목 것으로 바뀐다. 뉴스가 없는 종목은 고르기에 넣지 않는다 (12-14 밤 사용자).
     아래 꼴 = 종목 페이지 `뉴스` 구획 그대로: 방향 막대(오늘 n건 · 펼치면 최근 7일) + 기사 목록(처음 5건 · 더 보기).
@@ -236,12 +247,13 @@ def hold_newstab(held):
              '<div class="mkt-tabs seg-row" role="tablist" aria-label="뉴스 종목" style="display:inline-flex;flex-wrap:nowrap;margin:0;max-width:none;">'
              + "".join(f'<button class="seg" type="button" data-nf="{esc(k)}" aria-selected="{"true" if i == 0 else "false"}" style="flex:none;">{esc(n)}</button>'
                        for i, (k, n, _) in enumerate(panes)) + "</div></div>")
+    panes = [(ns + k, n, b) for k, n, b in panes]   # 보유 종목 · 모의투자 두 칸이 한 화면에 — 고르기가 서로 섞이지 않게
     pane = lambda part: "".join(f'<div data-nfp="{esc(k)}"{"" if i == 0 else " hidden"}>{part(b)}</div>' for i, (k, _, b) in enumerate(panes))   # noqa: E731
-    return pane(lambda b: b[0]) + pills + pane(lambda b: b[1])
+    return '<div data-nfg="1">' + pane(lambda b: b[0]) + pills + pane(lambda b: b[1]) + '</div>'
 
 
 # ─────────────── 보유 종목 차트 보기 ───────────────
-def hold_view(rows, m):
+def hold_view(rows, m, pen=True):
     """미국 · 한국 종목 탭 본문 = 위 스위치(차트 | 가격 · 네 칸 | 두 칸 · 일봉 | 주봉, 관심 종목과 같은 꼴 · 같은 CSS) + 차트 칸 + 종목 줄.
     스위치 · 차트는 HOLD_JS 가 그린다. 고른 보기는 미국 · 한국 탭이 같이 따른다(관심 종목처럼 한 번 고르면 그대로)."""
     info = {}
@@ -252,7 +264,7 @@ def hold_view(rows, m):
     data = html_attr(json.dumps(info, ensure_ascii=False, separators=(",", ":")))
     note = (f'<span data-hc-note hidden style="display:inline-flex;align-items:center;font-size:{dk.TINY};line-height:{dk.LH_TINY};color:{dk.NOTE};white-space:nowrap;">'
             f'추세는 200일 평균선 기준{TREND_TIP}</span>')   # 연필 앞 = 종목 줄 `▲상승추세 · ▼하락추세` 가 무엇인지 (12-14 밤 사용자). 판정은 둘뿐 — 종가가 200일 평균선 위 · 아래
-    return (f'<div data-hc-box="{m}" data-info="{data}">{note}<div data-hc-sw></div><div data-hc-grid style="position:relative;"></div>'
+    return (f'<div data-hc-box="{m}"{"" if pen else " data-nopen"} data-info="{data}">{note}<div data-hc-sw></div><div data-hc-grid style="position:relative;"></div>'
             f'<div data-hc-list>{MS.stock_rows(rows, m, trend=True)}</div></div>')
 
 
@@ -401,6 +413,9 @@ def unh2(h):
     return re.sub(r"<h2[^>]*>(.*?)</h2>", lambda m: dk.sub_label(re.sub(r"<[^>]+>", "", m.group(1))), h, flags=re.S)
 
 
+MS_HELD = []   # 보유 종목 탭에 이미 차트 칸이 있는 종목 — 모의투자 탭은 겹치지 않는 것만 더 둔다
+
+
 def invest_tab(signed):
     """모의투자 = MY 다섯째 탭(모의투자 공개 뒤). 하위 탭 = 자산 · 기록 · 세금 · 알림 · 순위 · 설정 — 옛 지갑 화면의 탭과 내 정보의 설정을 한곳에.
     로그인 안 함 = 모의투자 시작 안내(규칙 요약) + 로그인."""
@@ -409,11 +424,20 @@ def invest_tab(signed):
     st, held = MI.load()
     us = [h for h in held if h[0]["m"] == "us"]
     kr = [h for h in held if h[0]["m"] == "kr"]
-    asset = (dk.cards(MI.wallet_head(held) + MI.hold_rows(us) + MI.hold_rows(kr))
-             + f'<div style="display:flex;justify-content:flex-end;margin:-2px 0 12px;font-size:{dk.TINY};line-height:{dk.LH_TINY};color:{dk.NOTE};">종가 기준 · 1달러 {MI.FX:,.0f}원{dk.tip(MI.DISCLAIM)}</div>'
-             + dk.sub_label("체결 대기 주문은?") + MI.pending_card(st)
-             + dk.sub_label("현금은?") + MI.cash_card()
-             + dk.sub_label("자산 흐름은?") + MI.flow_chart())
+    # 자산 = 보유 종목 탭과 같은 꼴: 총자산 카드 → 하위 탭(미국 종목 · 한국 종목 · 체결 대기 · 현금 · 자산 흐름 · 뉴스 · 일정)
+    # 종목 탭 = `가격 | 차트`(연필 없음 — 모의투자 보유는 주문으로만 바뀜), 뉴스 · 일정 = 보유 종목 탭과 같은 부품에 모의투자 종목을 넣음
+    h3 = [(s, q, a) for s, q, a, *_ in held]
+    us3 = [h for h in h3 if h[0]["m"] == "us"]
+    kr3 = [h for h in h3 if h[0]["m"] == "kr"]
+    foot = (f'<div style="display:flex;align-items:center;gap:4px;padding:6px {dk.ALIGN_PX}px 4px;font-size:{dk.TINY};line-height:{dk.LH_TINY};color:{dk.NOTE};">'
+            f'종가 기준 · 1달러 {MI.FX:,.0f}원{dk.tip(MI.DISCLAIM)}</div>')
+    news, sched = hold_newstab(h3, ns="mi-"), hold_schedule(h3)
+    sub = ([("미국 종목", hold_view(us3, "us", pen=False) + foot)] if us3 else []) \
+        + ([("한국 종목", hold_view(kr3, "kr", pen=False) + foot)] if kr3 else []) \
+        + [("체결 대기", MI.pending_card(st)), ("현금", MI.cash_card()), ("자산 흐름", MI.flow_chart())] \
+        + ([("뉴스", news)] if news else []) + ([("일정", sched)] if sched else [])
+    mine = {s["s"] for s, *_ in MS_HELD}
+    asset = dk.cards(MI.wallet_head(held)) + subtabs("mia", sub, top=8) + hold_holders([h for h in h3 if h[0]["s"] not in mine])
     swcard, reset = MI.settings_parts()
     tabs = [("자산", asset), ("기록", unh2(MI.record_tab(st))), ("세금", unh2(MI.tax_tab())),
             ("알림", MI.alerts_body().replace('href="mock_invest-wallet.html"', 'data-mock="1" href="#"')), ("순위", unh2(MI.rank_locked())), ("설정", swcard + reset)]
@@ -421,6 +445,7 @@ def invest_tab(signed):
 
 
 def page(held, by_name, signed, has_watch, mode="view"):
+    MS_HELD[:] = held
     if mode == "edit":   # `보유 종목 편집` = 따로 한 화면 — MY 탭(보유 · 관심 · 글 · 전망) 없이
         WG_TAIL[:] = []
         return hold_edit(held)
@@ -456,8 +481,8 @@ ADD_JS = ("<script>(function(){function sheet(){return document.querySelector('[
           "document.addEventListener('click',function(e){var sh=sheet(),b;if(e.target.closest('[data-ms-add]')){open();return;}"
           "if(sh&&(e.target.closest('[data-ms-sheet-x]')||e.target===sh)){close();return;}"
           "if(e.target.closest('[data-ms-dirty]')){document.querySelectorAll('[data-ms-save]').forEach(function(x){x.hidden=false;});return;}"   # 칸 안 저장 · 삭제 = 바뀐 것 있음 → 끝 줄 저장
-          "if((b=e.target.closest('[data-nf]'))){var k=b.getAttribute('data-nf');document.querySelectorAll('[data-nf]').forEach(function(x){x.setAttribute('aria-selected',x===b);});"
-          "document.querySelectorAll('[data-nfp]').forEach(function(p){p.hidden=p.getAttribute('data-nfp')!==k;});}});"
+          "if((b=e.target.closest('[data-nf]'))){var k=b.getAttribute('data-nf'),G=b.closest('[data-nfg]')||document;G.querySelectorAll('[data-nf]').forEach(function(x){x.setAttribute('aria-selected',x===b);});"
+          "G.querySelectorAll('[data-nfp]').forEach(function(p){p.hidden=p.getAttribute('data-nfp')!==k;});}});"
           # 확인용: 주소 끝 ?sheet=1 = 입력 창 연 모습 · ?row=us-0 = 그 줄 수정 칸 · ?del=us-0 = 삭제 확인 · ?changed=1 = 저장이 나온 모습
           "window.addEventListener('load',function(){setTimeout(function(){var q=location.search,m;if(/[?&]sheet=1/.test(q))open();"
           "if(/[?&]changed=1/.test(q))document.querySelectorAll('[data-ms-save]').forEach(function(x){x.hidden=false;});"
@@ -504,7 +529,7 @@ function sw2(at,xs,on,lab){return '<div class="mkt-tabs seg-row" role="tablist" 
 function home(){var hd=document.querySelector('.hc-hold');[].forEach.call(document.querySelectorAll('[data-hc-grid] [data-hc]'),function(r){hd.appendChild(r);});}
 function draw(){home();[].forEach.call(document.querySelectorAll('[data-hc-box]'),function(B){var info=JSON.parse(B.getAttribute('data-info')),syms=Object.keys(info),nt=B.querySelector('[data-hc-note]');
  if(nt){nt.hidden=true;B.insertBefore(nt,B.firstChild);}   /* 다시 그리기 전에 추세 문구를 제자리로(지우지 않게) */
- B.querySelector('[data-hc-sw]').innerHTML='<div class="wg-sw">'+sw2('data-hv',[['price','가격'],['chart','차트']],VIEW,'종목 표시')+(VIEW==='chart'?'<span class="wg-swr">'+sw2('data-hcols',[[2,ICO4],[1,ICO2]],COLS,'한 화면에 보이는 수')+sw2('data-hunit',[['D','일봉'],['W','주봉']],UNIT,'차트 봉')+'</span>':PEN)+'</div>';
+ B.querySelector('[data-hc-sw]').innerHTML='<div class="wg-sw">'+sw2('data-hv',[['price','가격'],['chart','차트']],VIEW,'종목 표시')+(VIEW==='chart'?'<span class="wg-swr">'+sw2('data-hcols',[[2,ICO4],[1,ICO2]],COLS,'한 화면에 보이는 수')+sw2('data-hunit',[['D','일봉'],['W','주봉']],UNIT,'차트 봉')+'</span>':(B.hasAttribute('data-nopen')?'<span data-hc-slot></span>':PEN))+'</div>';
  var sl=B.querySelector('[data-hc-slot]');if(sl&&nt){sl.appendChild(nt);nt.hidden=false;}
  var g=B.querySelector('[data-hc-grid]'),L=B.querySelector('[data-hc-list]');
  if(VIEW!=='chart'){g.hidden=true;L.hidden=false;return;}
