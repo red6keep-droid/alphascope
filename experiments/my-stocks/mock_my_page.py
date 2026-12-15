@@ -391,7 +391,7 @@ def hold_tab(held):
         + ([("한국 종목", hold_view(kr, "kr") + foot)] if kr else []) \
         + [("자산 흐름", hold_flow(held)), ("기록", hold_record({s["s"]: s for s, _, _ in held}))] \
         + ([("뉴스", news)] if news else []) + ([("일정", sched)] if sched else [])   # 일정은 맨 뒤 (12-14 밤 사용자)
-    return dk.cards(MS.grand_card(held)) + subtabs("hold", tabs, top=8, content=True) + hold_holders(held) + sheet
+    return dk.cards(MS.grand_card(held)) + subtabs("hold", tabs, top=12, content=True) + hold_holders(held) + sheet
 
 
 def hold_edit(held):
@@ -710,7 +710,7 @@ def invest_page():
         + ([("한국 종목", hold_view(kr3, "kr", pen=False) + foot)] if kr3 else []) \
         + [("체결 대기", MI.pending_card(st)), ("현금", MI.cash_card()), ("자산 흐름", mi_flow(h3, round((MI.totals(held)[1] - MI.START) / MI.START * 100, 1)))] \
         + ([("뉴스", news)] if news else []) + ([("일정", sched)] if sched else [])
-    asset = dk.cards(MI.wallet_head(held)) + subtabs("mia", sub, top=8, content=True) + hold_holders(h3)
+    asset = dk.cards(MI.wallet_head(held)) + subtabs("mia", sub, top=12, content=True) + hold_holders(h3)
     swcard, reset = MI.settings_parts()
     rec_log, rec_pl = mi_record(st)
     return ('<span data-lead="1" hidden></span>'
