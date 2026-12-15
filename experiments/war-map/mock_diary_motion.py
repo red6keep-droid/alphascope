@@ -19,12 +19,13 @@ import sys
 import mock_float_story as mfs
 
 OUT = os.path.join(mfs.BASE, "output", "mock_diary_motion.html")
-# 편마다 한마디 칸 얼굴: (멈춘 그림, 말하는 움직이는 그림 또는 "", 말하는 캐릭터, 테두리 빛 (기본, 빛, 번짐 rgb), 출력)
+# 편마다 한마디 칸 얼굴: (멈춘 그림, 말하는 움직이는 그림 또는 "", 말하는 캐릭터, 테두리 빛 (기본, 빛, 번짐 rgb), 한 번 말하기 ms, 출력)
 #   하락 = 루프 첫 장면(cells/src/loop_down_b.png)에서 얼굴만 자른 자리 채우기(움직임 없음, CSS 들썩임)
-#   상승 = 사용자가 만든 말하는 영상 1차(cells/src/talk_up_src.gif 640×360 → 얼굴 둘레 330 정사각형 → 264, 애니메이션 WebP 80)
+#   상승 = 사용자가 만든 말하는 영상 1차(cells/src/talk_up_src.gif 640×360 · 30장) → 얼굴 둘레 330 정사각형 → 264, 애니메이션 WebP 80.
+#          앞 0 ~ 8장은 고개가 돌아가는 구간이라 뺌: 29(입 다묾) → 9 ~ 29 = 22장 2.2초, 한 번만 돌고 마지막(= 멈춘 그림 29)에서 섬
 TALKS = {
-    "down": ("img/talk_face_down.webp", "", "하락이", ("#3A4E80", "#8CAAFF", "140,170,255"), OUT),
-    "up": ("img/talk_up_still.webp", "img/talk_up.webp", "상승이", ("#5A3A26", "#F7A35C", "247,163,92"), os.path.join(mfs.BASE, "output", "mock_diary_motion_up.html")),
+    "down": ("img/talk_face_down.webp", "", "하락이", ("#3A4E80", "#8CAAFF", "140,170,255"), 3000, OUT),
+    "up": ("img/talk_up_still.webp", "img/talk_up.webp", "상승이", ("#5A3A26", "#F7A35C", "247,163,92"), 2200, os.path.join(mfs.BASE, "output", "mock_diary_motion_up.html")),
 }
 
 CSS = """
@@ -81,7 +82,7 @@ JS = """
   say.innerHTML='<span class="wf-who'+(ANIM?' wf-anim':'')+'"><img src="'+STILL+'" alt=""></span><span class="wf-bub"><small>'+who+'</small><span class="wf-line"></span></span>';
   var lineEl=say.querySelector('.wf-line'), whoEl=say.querySelector('.wf-who'), whoImg=whoEl.querySelector('img');
   // 말하기 = 움직이는 그림 한 바퀴(LOOP). 첫 말은 낱말이 다 나와도 그 바퀴를 끝까지 돌고 멈춤 → 1초 쉬고 다시 한 바퀴 → 2초 쉬고 다시 … (말풍선은 그대로)
-  var LOOP=3000, PAUSES=[1000,2000], cyc=0, talkAt=0, blob=null, burl='', nth=0;
+  var LOOP=%(LOOP)d, PAUSES=[1000,2000], cyc=0, talkAt=0, blob=null, burl='', nth=0;
   if(ANIM) fetch(ANIM).then(function(r){ return r.blob(); }).then(function(b){ blob=b; }).catch(function(){});   // 펼칠 때 미리 받아 둠
   function fresh(){   // 같은 주소를 다시 넣으면 움직임이 처음부터 안 도는 브라우저가 있어 말할 때마다 새 주소로
     if(burl) URL.revokeObjectURL(burl);
@@ -190,7 +191,7 @@ def main():
     sys.stdout.reconfigure(encoding="utf-8")
     make_faces()
     base_diary = mfs.DIARY
-    for mood, (still, anim, who, ring, out) in TALKS.items():
+    for mood, (still, anim, who, ring, loop_ms, out) in TALKS.items():
         src, img, _ = mfs.MOODS[mood]
         mfs.MOODS[mood] = (src, img, out)
         mfs.DIARY = dict(base_diary, who=who)   # 일지 글은 하락 편 자리 채우기 그대로, 한마디 캐릭터만 그 편 주인공
@@ -204,7 +205,7 @@ def main():
             css = css.replace(old, new)
         css = css.replace("__BUB__", darker(mfs.PANEL[mood][0], 0.15))   # 말풍선 = 펼친 칸 바탕보다 15% 어둡게
         h = h.replace("</head>", css + "</head>", 1)
-        h = h.replace("</body>", JS % {"STILL": still, "ANIM": anim} + "</body>", 1)
+        h = h.replace("</body>", JS % {"STILL": still, "ANIM": anim, "LOOP": loop_ms} + "</body>", 1)
         open(out, "w", encoding="utf-8").write(h)
         print(out)
 
