@@ -638,7 +638,19 @@ def edition_alert(e, prev):
 OUTDIR = os.path.join(HERE, "output", "diary-daily")
 
 
-def run_keys(keys, state_dir, col_dir=None, src_text=None, dry=False, strict=False, redo=False):
+def fix_note(label, old, new, mkt):
+    """정정 한 줄 — 값은 앞 기록 · 새 기록에서 코드가 적는다(`12-15 고침: 코스피 한 주 등락 +2.09% → −3.38%, 한 주 승리 → 한 주 패배`)."""
+    def pct(x):
+        return f"{x:+.2f}%".replace("-", "−")
+    parts = []
+    if isinstance(old.get("ret"), (int, float)) and isinstance(new.get("ret"), (int, float)) and old["ret"] != new["ret"]:
+        parts.append(f"{'S&P 500' if mkt == 'us' else '코스피'}{' 한 주' if new.get('weekly') else ''} 등락 {pct(old['ret'])} → {pct(new['ret'])}")
+    if old.get("streak") and new.get("streak") and old["streak"] != new["streak"]:
+        parts.append(f"{old['streak']} → {new['streak']}")
+    return f"{label} 고침: " + (", ".join(parts) or "글을 다시 씀")
+
+
+def run_keys(keys, state_dir, col_dir=None, src_text=None, dry=False, strict=False, redo=False, fix=""):
     global OUTDIR
     OUTDIR = state_dir = os.path.abspath(state_dir)   # 재료 경로는 시험 모듈이 diary-test/src 에 붙여 읽음 — 절대 경로여야 그 자리를 덮음
     D8.use()
@@ -658,6 +670,20 @@ def run_keys(keys, state_dir, col_dir=None, src_text=None, dry=False, strict=Fal
             if lk.get("prev_q"):   # held 가 끊은 앞 편 물음 사슬을 되살림
                 st["chain"][mkt] = dict(st["chain"][mkt], q=lk["prev_q"], topic=lk.get("prev_topic"))
             print(f"{key} 안 낸 편 — 다시 씀(--redo)")
+    fixing = {}   # 손 실행 --fix: 이미 낸 편(ok · cut)의 값이 틀렸을 때 다시 써서 바꿈 — 앞 글은 새 기록의 fixed.before 에 남김
+    if fix and not dry:
+        for key in keys:
+            p = os.path.join(state_dir, "editions", f"{key}.json")
+            old = json.load(open(p, encoding="utf-8")) if os.path.exists(p) else {}
+            if old.get("status") not in ("ok", "cut"):
+                print(f"{key} 낸 편이 아님 — --fix 로 다시 쓰지 않음")
+                continue
+            mkt = "us" if key.endswith("-am") else "kr"
+            lk = old.get("link") or {}
+            fixing[key] = (old, json.loads(json.dumps(st["chain"][mkt])))
+            st["chain"][mkt] = {"q": lk.get("prev_q"), "topic": lk.get("prev_topic"), "titles": lk.get("prev_titles") or []}   # 그 편을 쓸 때의 앞 편 물음 · 제목
+            done.discard(key)
+            print(f"{key} 낸 편 — 다시 써서 바꿈(--fix)")
     results = []
     for key in keys:
         if key in done and not dry:
@@ -681,6 +707,15 @@ def run_keys(keys, state_dir, col_dir=None, src_text=None, dry=False, strict=Fal
         raw, filled = with_briefing(dfs[mkt], briefing, mkt)
         chain0 = json.loads(json.dumps(st["chain"][mkt]))
         e = one_edition(key, text, derive(raw), st, dry=dry)
+        if key in fixing:
+            old, chain_now = fixing[key]
+            st["chain"][mkt] = chain_now   # 뒤 편이 이미 이어 쓴 사슬은 그대로
+            if e.get("status") not in ("ok", "cut"):
+                print(f"{key} 다시 쓴 글이 {e.get('status')} — 앞 글을 그대로 둠" + (f" · {e['note']}" if e.get("note") else ""), flush=True)
+                save_state(state_dir, st)
+                continue
+            e["fixed"] = {"at": dt.datetime.now(KST).isoformat(timespec="seconds"), "note": fix_note(fix, old, e, mkt), "before": old}
+            print(f"{key} {e['fixed']['note']}", flush=True)
         prev = next((x for x in st["editions"] if x["key"] == key), {})
         if prev.get("status") == BUSY and not dry:
             e["attempts"] = 1 + (prev.get("attempts") or 1)   # AI 실패 뒤 다시 쓴 편 — 몇 번째 실행에 냈는지 남김
@@ -725,15 +760,16 @@ def main():
     ap.add_argument("--strict", action="store_true", help="정시 실행 — 시황이 실제로 낼 판(저녁 16:30 뒤 · 아침 1차는 08:40 뒤)만")
     ap.add_argument("--catchup", type=int, default=0, help="직전 N편 중 못 쓴 편(AI 실패 · 기록 없음)을 이번 편 앞에 먼저 씀 — 시황의 빠진 편 메우기와 같은 일")
     ap.add_argument("--redo", action="store_true", help="(손 실행) 안 낸 편(held)을 다시 씀 — 낸 편은 건드리지 않음")
+    ap.add_argument("--fix", default="", help="(손 실행) 낸 편의 값이 틀렸을 때 그 편만 다시 써서 바꿈 — 값 = 고친 날 `12-15`. 글 끝에 정정 한 줄, 앞 글은 기록에 남김")
     a = ap.parse_args()
     if a.backtest:
         keys = [k.strip() for k in a.backtest.split(",") if k.strip()]
     else:
         day = a.date or dt.datetime.now(KST).date().isoformat()
         keys = [f"{day}-{a.slot or ('am' if dt.datetime.now(KST).hour < 15 else 'pm')}"]
-        if a.catchup:
+        if a.catchup and not a.fix:
             keys = catchup_keys(keys[0], a.catchup, load_state(os.path.abspath(a.state))) + keys
-    res = run_keys(keys, a.state, a.columns or None, a.src_text or None, a.dry, a.strict, a.redo)
+    res = run_keys(keys, a.state, a.columns or None, a.src_text or None, a.dry, a.strict, a.redo, a.fix)
     if not a.dry and not a.backtest and any(e.get("status") == BUSY for e in res):
         print(f"AI 실패로 남은 편 — 30분 뒤 다시(종료 코드 {EXIT_BUSY})")
         sys.exit(EXIT_BUSY)

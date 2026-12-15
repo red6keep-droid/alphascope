@@ -10,6 +10,7 @@
 - 그림 = 고정 그림 저장소 https://img.newfact.app/diary/ (img_store.py SOURCES `diary`) — 1단계는 바탕 그림 그대로(기획 2-8절 7).
 - 굵게 = 칸마다 하나 이상: 첫 칸은 시황 글의 종목 이름이 든 문장(편 기록 names, 없으면 가장 긴 문장), 다른 칸은 마지막 문장. 끝 물음은 칸 글에서 떼어 따로.
 - 낱말 고침 = fix_words(오픈에이아이 → 오픈AI · 십이월 중순 → 12월 중순), 이미 쓴 편에도 공개 때 적용.
+- 고쳐 쓴 편(편 기록 fixed) = 마지막 칸 글 끝에 정정 한 줄(`12-15 고침: …`).
 - AI 0 · 네트워크 0.
 """
 import argparse
@@ -90,6 +91,9 @@ def public_of(e, names):
             t = t[: -len(q)].rstrip()
         cuts.append({"img": IMG + c["card"] + ".webp", "sub": fix_words((c.get("subtitle") or "").strip()) if i else "",
                      "html": bold(fix_words(t), names if i == 0 else None)})
+    note = ((e.get("fixed") or {}).get("note") or "").strip()
+    if note and cuts:   # 정정 한 줄 = 마지막 칸 글 끝(화면은 칸 글을 그대로 그림)
+        cuts[-1]["html"] += "<br><br>" + html.escape(note)
     say = e.get("say") or {}
     return {"v": 1, "key": e["key"], "market": e.get("market"), "session": e.get("session"),
             "mood": MOOD.get(e.get("hero"), "mid"), "title": fix_words(e["title"]), "cuts": cuts, "question": fix_words(q),
