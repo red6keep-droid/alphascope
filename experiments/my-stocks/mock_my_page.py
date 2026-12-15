@@ -800,32 +800,52 @@ def rank_open():
 
 
 def fill_pop():
-    """체결 안내 팝업 (12-15 사용자) — 정산 뒤 MY 나 모의투자 페이지 중 **먼저 연 곳에서 한 번만**(하루 한 번, 브라우저가 본 정산을 기억).
-    지갑 파일은 그 한 번 받은 사본을 브라우저에 담아 두고 두 페이지가 같이 씀 → 정산 한 번에 R2 읽기 1번(빨간 점 폐지).
-    꼴 = 가이드라인 11절 캐릭터 알림창(상승이 up_buy · 문장 · 아래 체결 줄 · `닫기` 약하게 + `거래 보기` 진하게), 바깥 누르면 닫힘.
-    확인용: 주소 끝 ?fill=1 = 본 적 있어도 다시 띄움."""
+    """체결 안내 팝업 (12-15 사용자) — 정산 뒤 MY 나 모의투자 페이지 중 **먼저 연 곳에서 한 번만**(브라우저가 본 정산 번호를 기억).
+    **결과가 생긴 정산에만** 뜬다 — 체결 · 일부 체결 · 취소. 주문이 없거나 · 아직 장 마감 전이거나 · 거래정지로 기다리면 안 뜸(`미체결` 탭에만).
+    세 가지 꼴(가이드라인 11절 캐릭터 알림창 캐릭터 그대로):
+      all  = 모두 체결 → 상승이 폰 들고 웃음 `up_buy` (성공)
+      part = 일부 체결 · 취소 섞임 → 분석이 날개 모음 `mid_clap` (안내)
+      none = 모두 취소 → 하락이 눈 찡그림 `down_noear` (실수)
+    지갑 파일 = 대기 주문이 있는 회원 브라우저만 정산 뒤 1번 받아 담고 두 페이지가 같이 씀(대기 주문이 없으면 받지 않음).
+    확인용: 주소 끝 ?fill=1 · ?fill=part · ?fill=none = 본 적 있어도 그 꼴로 다시 띄움."""
     st, _ = MI.load()
-    rows = []
-    for sym, side, q in MI.PENDING:
+    ROW = "display:block;padding:8px 0;font-size:15px;line-height:22px;font-weight:400;color:#333;"
+
+    def line(sym, side, q, note="", first=False, done=True):
         x = st[sym]
         px = f"${x['p']['c']:,.2f}" if x["m"] == "us" else f"{x['p']['c']:,.0f}원"
         col = dk.UP if side == "매수" else dk.DOWN
-        rows.append(f'<span style="display:flex;justify-content:space-between;gap:12px;padding:8px 0;{"" if not rows else "border-top:1px solid #F1F5F9;"}font-size:15px;line-height:22px;font-weight:400;color:#333;">'
-                    f'<span><b style="color:#111;">{esc(x["n"])}</b> {q:,}주 <b style="color:{col};">{side}</b></span><span style="white-space:nowrap;">{px}</span></span>')
+        right = px if done else "취소"
+        return (f'<span style="{ROW}{"" if first else "border-top:1px solid #F1F5F9;"}"><span style="display:flex;justify-content:space-between;gap:12px;">'
+                f'<span><b style="color:#111;">{esc(x["n"])}</b> {q} <b style="color:{col};">{side}</b></span><span style="white-space:nowrap;{"" if done else f"color:{dk.NOTE};"}">{right}</span></span>'
+                + (f'<span style="display:block;font-size:{dk.TINY};line-height:{dk.LH_TINY};color:{dk.NOTE};">{esc(note)}</span>' if note else "") + '</span>')
+    (a_sym, a_side, a_q), (b_sym, b_side, b_q) = MI.PENDING
+    extra = "MSFT"   # 셋째 주문(예시) — 종가가 올라 묶어 둔 돈으로 다 못 산 주문
+    kinds = {
+        "all": ("up_buy", "모의투자 주문 2건이<br>체결됐어요",
+                line(a_sym, a_side, f"{a_q:,}주", first=True) + line(b_sym, b_side, f"{b_q:,}주")),
+        "part": ("mid_clap", "주문 3건 중 2건이<br>체결됐어요",
+                 line(a_sym, a_side, f"{a_q:,}주", first=True) + line(b_sym, b_side, f"{b_q:,}주")
+                 + line(extra, "매수", "200주 중 150주", "돈이 모자라 50주는 취소됐어요")),
+        "none": ("down_noear", "주문이<br>체결되지 않았어요",
+                 line(extra, "매수", "200주", "체결 때 주문 가능 금액이 모자랐어요. 돈은 다시 풀렸어요.", first=True, done=False)),
+    }
     css = "".join(l for l in re.findall(r"[^\n]*\n", mc.CSS) if re.search(r"cv-toast|cv-tdlg|cv-tbtns|cv-tno|cv-tyes|cv-yes|@keyframes t", l))
-    return ('<style>' + css.replace("<style>", "") + '.cv-tdlg .mi-fills{flex:0 0 100%;margin:14px 0 0;padding:0 2px;border-top:1px solid #E2E8F0;}</style>'
-            '<div class="cv-tdlg-wrap" data-mifill-win hidden><div class="cv-toast cv-tdlg tdv-mid tbA is-in ta-c" role="dialog" aria-modal="true" aria-label="체결 안내">'
-            f'<span class="tc"><img src="{STK.format("up_buy")}" alt="" data-k="up_buy" width="80" height="80" style="width:80px;height:80px;"></span>'
-            f'<span class="tt">모의투자 주문 {len(rows)}건이<br>체결됐어요</span>'
-            f'<span class="mi-fills">{"".join(rows)}</span>'
-            '<span class="cv-tbtns"><button class="cv-tno" type="button" data-mifill-x>닫기</button><button class="cv-yes cv-tyes" type="button" data-mifill-go>거래 보기</button></span></div></div>'
-            "<script>(function(){var W=document.querySelector('[data-mifill-win]'),K='nf-mi-fill-seen',ID='2026-12-15-kr';document.body.appendChild(W);"   # 탭 칸 밖(body)으로 — 숨은 탭 안에 있으면 안 보임   # ID = 마지막 정산(실제 = 지갑 파일 안 정산 번호)
-            "var seen='';try{seen=localStorage.getItem(K)||'';}catch(e){}"
-            "if(seen!==ID||/[?&]fill=1/.test(location.search)){W.hidden=false;try{localStorage.setItem(K,ID);}catch(e){}}"
-            "function close(){W.hidden=true;}"
-            "W.addEventListener('click',function(e){if(e.target===W||e.target.closest('[data-mifill-x]')){close();return;}"
-            "if(e.target.closest('[data-mifill-go]')){close();var t=[].find.call(document.querySelectorAll('.rt-tab'),function(b){return b.textContent.trim()==='거래';});"
-            f"if(t&&document.querySelector('[data-mi-page]'))t.click();else location.href='{INVEST_PAGE}#tab-'+encodeURIComponent('거래');}}}});}})();</script>")
+    wins = "".join(
+        f'<div class="cv-tdlg-wrap" data-mifill-win="{k}" hidden><div class="cv-toast cv-tdlg tdv-mid tbA is-in ta-c" role="dialog" aria-modal="true" aria-label="체결 안내">'
+        f'<span class="tc"><img src="{STK.format(img)}" alt="" data-k="{img}" width="80" height="80" style="width:80px;height:80px;"></span>'
+        f'<span class="tt">{tt}</span><span class="mi-fills">{rows}</span>'
+        '<span class="cv-tbtns"><button class="cv-tno" type="button" data-mifill-x>닫기</button><button class="cv-yes cv-tyes" type="button" data-mifill-go>거래 보기</button></span></div></div>'
+        for k, (img, tt, rows) in kinds.items())
+    return ('<style>' + css.replace("<style>", "") + '.cv-tdlg .mi-fills{flex:0 0 100%;margin:14px 0 0;padding:0 2px;border-top:1px solid #E2E8F0;}</style>' + wins
+            + "<script>(function(){var K='nf-mi-fill-seen',ID='2026-12-15-kr',q=/[?&]fill=(1|part|none)/.exec(location.search),k=q?(q[1]==='1'?'all':q[1]):'all';"   # ID = 마지막 정산(실제 = 지갑 파일 안 정산 번호) · 꼴 = 지갑 파일의 정산 결과(목업 = 주소로)
+              "var W=document.querySelector('[data-mifill-win=\"'+k+'\"]');document.querySelectorAll('[data-mifill-win]').forEach(function(x){document.body.appendChild(x);});"   # 탭 칸 밖(body)으로 — 숨은 탭 안에 있으면 안 보임
+              "var seen='';try{seen=localStorage.getItem(K)||'';}catch(e){}"
+              "if(seen!==ID||q){W.hidden=false;try{localStorage.setItem(K,ID);}catch(e){}}"
+              "document.addEventListener('click',function(e){var w=e.target.closest('[data-mifill-win]')||(e.target.matches&&e.target.matches('[data-mifill-win]')?e.target:null);if(!w)return;"
+              "if(e.target===w||e.target.closest('[data-mifill-x]')){w.hidden=true;return;}"
+              "if(e.target.closest('[data-mifill-go]')){w.hidden=true;var t=[].find.call(document.querySelectorAll('.rt-tab'),function(b){return b.textContent.trim()==='거래';});"
+              f"if(t&&document.querySelector('[data-mi-page]'))t.click();else location.href='{INVEST_PAGE}#tab-'+encodeURIComponent('거래');}}}});}})();</script>")
 
 
 def invest_page(rank=False):
