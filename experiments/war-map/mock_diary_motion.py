@@ -19,7 +19,13 @@ import sys
 import mock_float_story as mfs
 
 OUT = os.path.join(mfs.BASE, "output", "mock_diary_motion.html")
-FACE = "img/talk_face_down.webp"   # 루프 첫 장면(cells/src/loop_down_b.png)에서 얼굴만 자른 자리 채우기(하락이는 원래 오른쪽을 봄). 말하는 GIF 를 받으면 바꿈
+# 편마다 한마디 칸 얼굴: (멈춘 그림, 말하는 움직이는 그림 또는 "", 말하는 캐릭터, 테두리 빛 (기본, 빛, 번짐 rgb), 출력)
+#   하락 = 루프 첫 장면(cells/src/loop_down_b.png)에서 얼굴만 자른 자리 채우기(움직임 없음, CSS 들썩임)
+#   상승 = 사용자가 만든 말하는 영상 1차(cells/src/talk_up_src.gif 640×360 → 얼굴 둘레 330 정사각형 → 264, 애니메이션 WebP 80)
+TALKS = {
+    "down": ("img/talk_face_down.webp", "", "하락이", ("#3A4E80", "#8CAAFF", "140,170,255"), OUT),
+    "up": ("img/talk_up_still.webp", "img/talk_up.webp", "상승이", ("#5A3A26", "#F7A35C", "247,163,92"), os.path.join(mfs.BASE, "output", "mock_diary_motion_up.html")),
+}
 
 CSS = """
 <style>
@@ -41,7 +47,7 @@ CSS = """
 #wf-diary .sa-a .wf-who{width:88px;height:88px;border-radius:50%;overflow:hidden;box-shadow:0 0 0 2px #26365F;transform-origin:50% 50%;}
 #wf-diary .sa-a .wf-who img{object-fit:cover;}
 #wf-diary .sa-a .wf-who.wf-talk{animation:wf-ring .9s ease-in-out infinite;}
-#wf-diary .sa-a .wf-who.wf-talk img{animation:wf-bob .32s ease-in-out infinite;}
+#wf-diary .sa-a .wf-who.wf-talk:not(.wf-anim) img{animation:wf-bob .32s ease-in-out infinite;}   /* 움직이는 그림이 없을 때만 들썩임 */
 @keyframes wf-ring{0%,100%{box-shadow:0 0 0 2px #3A4E80,0 0 0 0 rgba(140,170,255,.0);}50%{box-shadow:0 0 0 3px #8CAAFF,0 0 14px 4px rgba(140,170,255,.45);}}
 @keyframes wf-bob{0%,100%{transform:scale(1.04) translateY(0);}50%{transform:scale(1.06) translateY(-2px);}}
 #wf-diary .sa-a .wf-bub{border-radius:14px;}
@@ -71,8 +77,11 @@ JS = """
   // 한마디 = 캐릭터 + 말풍선 꼴로 바꿈
   var m=say.textContent.match(/^([^:]+):\\s*(.*)$/), who=m?m[1]:'', line=m?m[2]:say.textContent;
   say.classList.add('sa-a');
-  say.innerHTML='<span class="wf-who"><img src="%(FACE)s" alt=""></span><span class="wf-bub"><small>'+who+'</small><span class="wf-line"></span></span>';
-  var lineEl=say.querySelector('.wf-line'), whoEl=say.querySelector('.wf-who');
+  var STILL='%(STILL)s', ANIM='%(ANIM)s';
+  say.innerHTML='<span class="wf-who'+(ANIM?' wf-anim':'')+'"><img src="'+STILL+'" alt=""></span><span class="wf-bub"><small>'+who+'</small><span class="wf-line"></span></span>';
+  var lineEl=say.querySelector('.wf-line'), whoEl=say.querySelector('.wf-who'), whoImg=whoEl.querySelector('img');
+  if(ANIM){ var pre=new Image(); pre.src=ANIM; }   // 펼칠 때 미리 받아 둠
+  function talk(on){ whoEl.classList.toggle('wf-talk', !!on); if(ANIM) whoImg.src = on ? ANIM : STILL; }   // 말하는 동안만 움직이는 그림, 멈추면 입 다문 첫 장면
   line.split(' ').forEach(function(w,i){ if(i) lineEl.appendChild(document.createTextNode(' ')); var s=document.createElement('span'); s.className='wf-w'; s.textContent=w; lineEl.appendChild(s); });
   if(!MOTION) return;
   diary.classList.add('wf-mo');
@@ -114,13 +123,13 @@ JS = """
     else if(el.classList.contains('wf-say')){
       var ws=lineEl.querySelectorAll('.wf-w'), st2={el:el, stop:false};
       st2.run=function(done){ whoEl.classList.add('wf-shown');
-        T(function(){ whoEl.classList.add('wf-talk'); var i=0;
+        T(function(){ talk(1); var i=0;
           (function next(){ if(st2.stop) return;
-            if(i>=ws.length){ T(function(){ whoEl.classList.remove('wf-talk'); done(); },250); return; }
+            if(i>=ws.length){ T(function(){ talk(0); done(); },250); return; }
             var w=ws[i++]; w.classList.add('wf-on');
             T(next, 170 + w.textContent.length*35 + (/[.,?!]$/.test(w.textContent)?260:0));   // 긴 낱말 · 문장 끝은 조금 쉼
           })(); },350); };
-      st2.end=function(){ st2.stop=true; whoEl.classList.add('wf-shown'); whoEl.classList.remove('wf-talk'); ws.forEach(function(w){ w.classList.add('wf-on'); }); };
+      st2.end=function(){ st2.stop=true; whoEl.classList.add('wf-shown'); talk(0); ws.forEach(function(w){ w.classList.add('wf-on'); }); };
       steps.push(st2);
     }
   });
@@ -142,9 +151,9 @@ JS = """
   });
   function reset(){ timers.forEach(clearTimeout); timers=[]; busy=false; cur=0; seen=new Set();
     diary.querySelectorAll('.wf-shown,.wf-on.wf-u,.wf-on.wf-w').forEach(function(x){ x.classList.remove('wf-shown'); if(x.classList.contains('wf-u')||x.classList.contains('wf-w')) x.classList.remove('wf-on'); });
-    whoEl.classList.remove('wf-talk'); steps.forEach(function(s){ s.stop=false; io.unobserve(s.el); io.observe(s.el); }); }
+    talk(0); steps.forEach(function(s){ s.stop=false; io.unobserve(s.el); io.observe(s.el); }); }
   new MutationObserver(function(){ if(diary.classList.contains('wf-on')) T(pump,450); else reset(); }).observe(diary,{attributes:true,attributeFilter:['class']});
-  if(q.get('end')) setTimeout(function(){ steps.forEach(function(x){ x.end(); }); cur=steps.length; if(q.get('talk')) whoEl.classList.add('wf-talk'); },1200);   // 확인용: ?end=1 = 바로 끝 화면(?talk=1 = 말하는 중 모습)
+  if(q.get('end')) setTimeout(function(){ steps.forEach(function(x){ x.end(); }); cur=steps.length; if(q.get('talk')) talk(1); },1200);   // 확인용: ?end=1 = 바로 끝 화면(?talk=1 = 말하는 중 모습)
   var rb=document.createElement('button'); rb.id='mo-replay'; rb.type='button'; rb.textContent='목업 확인용 · 모션 다시 보기';
   rb.addEventListener('click', function(){ location.search='?open=1'; });
   document.body.appendChild(rb);
@@ -165,15 +174,23 @@ def make_faces():
 def main():
     sys.stdout.reconfigure(encoding="utf-8")
     make_faces()
-    src, img, base_out = mfs.MOODS["down"]
-    mfs.MOODS["down"] = (src, img, OUT)
-    mfs.build("down")
-    h = open(OUT, encoding="utf-8").read()
-    h = h.replace("[떠 있는 일지 원] ", "[일지 인트로 모션] ", 1)
-    h = h.replace("</head>", CSS + "</head>", 1)
-    h = h.replace("</body>", JS % {"FACE": FACE} + "</body>", 1)
-    open(OUT, "w", encoding="utf-8").write(h)
-    print(OUT)
+    base_diary = mfs.DIARY
+    for mood, (still, anim, who, ring, out) in TALKS.items():
+        src, img, _ = mfs.MOODS[mood]
+        mfs.MOODS[mood] = (src, img, out)
+        mfs.DIARY = dict(base_diary, who=who)   # 일지 글은 하락 편 자리 채우기 그대로, 한마디 캐릭터만 그 편 주인공
+        mfs.build(mood)
+        h = open(out, encoding="utf-8").read()
+        h = h.replace("[떠 있는 일지 원] ", "[일지 인트로 모션 · " + {"down": "하락", "up": "상승"}[mood] + "] ", 1)
+        css = CSS
+        for old, new in zip(mfs.NAVY, mfs.PANEL[mood]):
+            css = css.replace(old, new)
+        for old, new in zip(("#3A4E80", "#8CAAFF", "140,170,255"), ring):
+            css = css.replace(old, new)
+        h = h.replace("</head>", css + "</head>", 1)
+        h = h.replace("</body>", JS % {"STILL": still, "ANIM": anim} + "</body>", 1)
+        open(out, "w", encoding="utf-8").write(h)
+        print(out)
 
 
 if __name__ == "__main__":
