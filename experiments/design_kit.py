@@ -2116,20 +2116,32 @@ def _trend_ticks(lo, hi, n=4):
     return out
 
 
-def trend_card(title, labels, series, fmt, legend_note="", height=TREND_H, bare=False, ends_only=False, end_right=True, small_end=False, legend_plain=False, scroll_px=0, point_ticks=False):   # point_ticks = 넘겨 보기에서 점(날 · 주)마다 연한 회색 세로 기준선   # 선 굵기 · 점선 · 끝 값 = 종목 페이지 line_chart 와 같게(2 · 1 · 6 5 · 13/17 · 점 3/2 · 최신 점 5/4 — 정수 px, 2026-11-07 0-5)
+# 선 그래프 말풍선 — 점 칸(rect[data-tcpop])을 누르면 그 점 위에 한 줄(넘치면 칸 안으로 당김), 다른 곳을 누르면 닫힘. 페이지에 한 번만 건다
+TC_POP_JS = ("<script>(function(){if(window.__tcpop)return;window.__tcpop=1;var B=null;function hide(){if(B){B.remove();B=null;}}"
+             "document.addEventListener('click',function(e){var r=e.target.closest&&e.target.closest('[data-tcpop]');hide();if(!r)return;"
+             "var box=r.ownerSVGElement.parentNode;B=document.createElement('span');B.textContent=r.getAttribute('data-tcpop');"
+             f"B.style.cssText='position:absolute;z-index:5;height:24px;line-height:24px;padding:0 8px;border-radius:8px;background:{GAUGE_BLACK};color:#fff;font-size:14px;white-space:nowrap;pointer-events:none;';"
+             "box.appendChild(B);var x=+r.getAttribute('data-x'),y=+r.getAttribute('data-y'),w=B.offsetWidth,W=box.offsetWidth;"
+             "B.style.left=Math.max(0,Math.min(W-w,x-w/2))+'px';B.style.top=(y-34<0?y+12:y-34)+'px';});})();</script>")
+
+
+def trend_card(title, labels, series, fmt, legend_note="", height=TREND_H, bare=False, ends_only=False, end_right=True, small_end=False, legend_plain=False, scroll_px=0, point_ticks=False, dots_all=False, step=46, label_last=None, pops=None):   # point_ticks = 넘겨 보기에서 점(날 · 주)마다 연한 회색 세로 기준선   # 선 굵기 · 점선 · 끝 값 = 종목 페이지 line_chart 와 같게(2 · 1 · 6 5 · 13/17 · 점 3/2 · 최신 점 5/4 — 정수 px, 2026-11-07 0-5)
     """흐름을 보는 선 그래프 흰 카드.
     labels = 가로축 이름(오래된 것 → 최신, 최신 오른쪽 P164). series = [(이름, 값 목록(None 허용), 색, 모양)] 모양 = "solid" · "dash"(비교 대상 · 기준선) · "step" · "stepdash"(계단 점선 — 기준금리).
     첫 계열이 주인공. 점선 계열은 범례에서 `비교 대상 : 이름`.
     · 점이 24개 이하(월별 · 분기) = **점마다 동그라미 · 숫자 · 이름**, 한 칸 46px 로 넓게 그리고 넘치면 넘겨 보기(처음엔 최신 쪽) — 엔비디아 line_chart 와 같은 읽기 (M76: "해당 월에 동그라미 · 12개월이 다 보여야").
     · 그보다 많으면(60거래일 · 1년 일별) 카드 폭에 다 넣고 숫자는 끝 값만, 가로축은 달 바뀌는 자리만.
-    · scroll_px = 촘촘한 선을 그 폭(px)으로 그리고 넘치면 넘겨 보기(처음엔 최신 쪽) — 2년 일별처럼 가로축 이름이 겹칠 때 (시장 상태판)."""
+    · scroll_px = 촘촘한 선을 그 폭(px)으로 그리고 넘치면 넘겨 보기(처음엔 최신 쪽) — 2년 일별처럼 가로축 이름이 겹칠 때 (시장 상태판).
+    · dots_all = 점이 24개를 넘어도 점 있는 선(한 칸 step px · 넘겨 보기) — 주별 6개월(26점) · 일별 3개월(63점, step 40) (2026-12-15 MY 자산 흐름).
+      label_last = 숫자는 마지막 N 점에만(일별 = 최근 한 달 21점), 그 앞은 점만.
+      pops = 점마다 말풍선 글(누르면 그 점 위에 뜸 · 다른 곳 누르면 닫힘). 말풍선 = 숫자 14 · 높이 24 · 모서리 8 · GAUGE_BLACK 바탕(가이드라인 9절)."""
     n = len(labels)
     vals = [v for _, xs, _, _ in series for v in xs if v is not None]
     if n < 2 or not vals:
         return ""
     ticks = _trend_ticks(min(vals), max(vals))
     t0, t1 = ticks[0], ticks[-1]
-    sparse = n <= 24 and not ends_only   # ends_only = 점이 적어도 카드 폭에 다 넣고 숫자는 계열마다 끝 값만
+    sparse = (n <= 24 or dots_all) and not ends_only   # ends_only = 점이 적어도 카드 폭에 다 넣고 숫자는 계열마다 끝 값만
     top, bot = (26, 8) if sparse else (14, 6)
     H = height + (14 if sparse else 0)   # 그림 칸 = 130 — 촘촘한 선(150 − 20) · R.line_chart 와 같게 (2026-11-14 그래프 통일, 옛 12 = 128)
     y = lambda v: top + (t1 - v) / (t1 - t0) * (H - top - bot)   # noqa: E731
@@ -2148,7 +2160,6 @@ def trend_card(title, labels, series, fmt, legend_note="", height=TREND_H, bare=
 
     hint = ""
     if sparse:
-        step = 46
         # 마지막 날 값 = 점 오른쪽(점 ~ 숫자 8, 점과 같은 높이) — 선 그래프 규칙
         last_w = max([text_px(fmt(v), 13) for _, xs, _, kind in series if not cmp(kind) for v in xs[-1:] if v is not None] + [0])
         W = int(n * step + max(14, 5 + 8 + last_w - step / 2 + 14))   # 끝 점 숫자 ~ 세로축 숫자 사이 14px
@@ -2181,6 +2192,8 @@ def trend_card(title, labels, series, fmt, legend_note="", height=TREND_H, bare=
                     labs += (f'<text x="{X(i) + 5 + 8:.1f}" y="{ly:.1f}" text-anchor="start" font-size="13" font-weight="700" '
                              f'fill="#111">{esc(txt)}</text>')   # 값 글자 = 모두 검정
                 continue
+            if label_last and i < n - label_last:   # 숫자는 마지막 N 점에만 — 그 앞은 점과 말풍선만
+                continue
             for yy, txt, col, k, last in sorted(items):
                 ly = yy - 8
                 while any(abs(ly - u) < 15 for u in used):
@@ -2194,9 +2207,15 @@ def trend_card(title, labels, series, fmt, legend_note="", height=TREND_H, bare=
                      for i, lb in enumerate(labels) if lb for j, t in enumerate(lb.split("\n")))
         xl += f'<circle cx="{X(n - 1):.1f}" cy="{H + 1}" r="1.5" fill="{c0}"/>'
         SH = H + 10 + 16 * nl
-        svg = f'<svg width="{W}" height="{SH}" viewBox="0 0 {W} {SH}" style="display:block;direction:ltr;">{g}{lines_}{dots}{labs}{xl}</svg>'
+        hits = ""
+        if pops:   # 누르는 칸 = 점마다 세로 한 칸(투명) — 말풍선 자리 = 주인공 선 점 위
+            ys = {i: y(v) for i, v in enumerate(series[0][1]) if v is not None}
+            hits = "".join(f'<rect data-tcpop="{esc(t)}" data-x="{X(i):.1f}" data-y="{ys.get(i, top):.1f}" x="{X(i) - step / 2:.1f}" y="0" width="{step}" height="{H}" fill="transparent" style="cursor:pointer;"/>'
+                           for i, t in enumerate(pops) if t)
+        svg = f'<svg width="{W}" height="{SH}" viewBox="0 0 {W} {SH}" style="display:block;direction:ltr;">{g}{lines_}{dots}{labs}{xl}{hits}</svg>'
         scroll = (f'<span data-lscroll="1" style="display:block;overflow-x:auto;direction:rtl;scrollbar-width:none;-webkit-overflow-scrolling:touch;margin-right:{axis_w}px;">'
-                  f'<span style="display:inline-block;vertical-align:top;direction:ltr;">{svg}</span></span>')   # 처음엔 오른쪽 끝(최신)
+                  f'<span style="display:inline-block;vertical-align:top;direction:ltr;position:relative;">{svg}</span></span>'
+                  + (TC_POP_JS if pops else ""))   # 처음엔 오른쪽 끝(최신)
         shade = ('<span data-sh="l" aria-hidden="true" style="position:absolute;top:0;bottom:0;left:0;width:14px;pointer-events:none;transition:opacity .15s;'
                  'background:radial-gradient(farthest-side at 0 50%,rgba(15,23,42,.18),rgba(15,23,42,0));opacity:1;"></span>')
         plot = f'<span style="display:block;position:relative;">{scroll}{shade}{axis}</span>'
