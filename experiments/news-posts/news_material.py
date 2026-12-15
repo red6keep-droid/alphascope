@@ -268,6 +268,8 @@ def _tl_doc_text(row):
         if m and "단위:대" in x.replace(" ", ""):
             mon, n, y = int(m.group(1)), _num(m.group(2)), _num(m.group(4))
             tail = "" if y is None else f" · 지난해 {mon}월보다 {abs(y)}% {'적음' if y < 0 else '많음' if y > 0 else '같음'}"
+            if y:
+                _cache[("tlsdir", no)] = "positive" if y > 0 else "negative"   # 지난해 같은 달보다 늘면 상승팩트 · 줄면 하락팩트
             return f"{mon}월 판매 {_units(n, '대')}{tail}"
     return None
 
@@ -298,8 +300,10 @@ def third_party(no):
 
 def tl_dir(row, corp):
     """Timeline 줄 방향 — 재료 지도 규칙 그대로. 이름만으로 정해지는 줄(`이름`) · 유상증자 배정 방식(주주 배정 · 일반 공모 = 하락팩트)
-    · 제3자 배정은 대상자(tp_dir)만 상승 · 하락. 그 밖(본값 · 원문 · 견해 · 방향 모름 · 원문을 못 받음) = 중립 —
+    · 제3자 배정은 대상자(tp_dir)만 상승 · 하락 · 월 판매 대수 = 지난해 같은 달보다 늘면 상승 · 줄면 하락. 그 밖(본값 · 원문 · 견해 · 방향 모름 · 원문을 못 받음) = 중립 —
     Timeline 은 일어난 사건을 알리는 자리라 방향이 확실하지 않은 줄도 싣고 `중립`으로 둔다."""
+    if _cache.get(("tlsdir", row["no"])):
+        return _cache[("tlsdir", row["no"])]   # 월 판매 대수 — 지난해 같은 달 대비(_tl_doc_text 가 먼저 읽음)
     if SUB_RE.search(row["t"]):
         return "neutral"   # 자회사의 일 — 배정 방식 규칙(주주 배정 = 하락팩트)은 이 회사 주주에게 맞지 않는다
     if kind_of(row["t"]) == "증자":
