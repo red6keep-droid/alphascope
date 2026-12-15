@@ -335,6 +335,8 @@ def register(bases, amap):
             D6.INDOOR.add(a)
         if b.get("night_only"):
             D5.NIGHT_ONLY[a] = list(PK.NIGHT)
+        if b.get("weathers"):   # 장소가 날씨를 정하는 바탕(눈 덮인 고지 · 눈길 …) — 고를 수 있는 날씨를 좁힘
+            D6.FIXED_W[a] = list(b["weathers"])
     if D4.CARDS is not D5.CARDS:
         D4.CARDS = D5.CARDS
 

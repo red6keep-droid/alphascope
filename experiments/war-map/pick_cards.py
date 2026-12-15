@@ -121,7 +121,7 @@ def options(b, last, prev):
     """그 카드에 고를 수 있는 날씨 · 밤낮과 막힌 조합."""
     if b.get("season") == "안쪽" or b.get("indoor"):   # 실내(창밖만 보이는 카드 포함) = 날씨 · 밤낮 고치기 없음
         return {"weathers": [KEEP], "times": [KEEP], "blocked": []}
-    w = [x for x in WEATHERS if not (x == "눈" and b.get("season") == "여름")]
+    w = [x for x in WEATHERS if x in b["weathers"]] if b.get("weathers") else [x for x in WEATHERS if not (x == "눈" and b.get("season") == "여름")]   # 장소가 날씨를 정하는 바탕은 그 목록만
     t = NIGHT if b.get("night_only") else TIMES
     blocked = []
     if b["group"] in DOWN:

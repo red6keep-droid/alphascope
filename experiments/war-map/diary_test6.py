@@ -143,6 +143,17 @@ def weathers_for(cid):
 D5.weathers_for = weathers_for  # 5차 prompt() 의 카드별 날씨 목록도 이것을 씀
 
 
+def sched_named(e, body, mat):
+    """`브로드컴 실적 발표` — 재료에 `브로드컴 실적` 이 있으면 재료의 일정(글의 모든 `실적 발표` 앞에 재료에 있는 이름이 붙을 때만)."""
+    head = e.split()[0]
+    if head == e:
+        return False
+    flat = mat.replace(" ", "")
+    hits = re.findall(r"([가-힣A-Za-z0-9]+)\s+" + re.escape(e), body)
+    return bool(hits) and len(hits) == body.count(e) and all(
+        len(w := re.sub(r"(의|가|이)$", "", h)) >= 2 and (w + head) in flat for h in hits)
+
+
 def weather_checks(key, raw, v, info, record):
     """5차 날씨 · 밤낮 검사 + ① 안쪽 날씨 없음 + 절정 카드 먼지 · 연기 헛걸림 고침."""
     out = []
@@ -251,7 +262,7 @@ def fact_checks(key, raw, v):
         bad = [s[:40] for s in sentences(body) if num in s and not re.search(INTRADAY, s)]
         out.append((0, "장중 고지를 마감처럼 쓰지 않음", not bad, " / ".join(bad) or "없음"))
     # ⑥ 재료에 없는 일정(6차 다시 돌림에서 찾음: 11.18 `내일 고용 보고서` · `연준 인사들 발언이 오늘 밤`)
-    sched = [e for e in SCHEDULE if e in body and e.replace(" ", "") not in mat.replace(" ", "")]  # `고용 보고서` = 재료 `고용보고서`(7차 헛걸림)
+    sched = [e for e in SCHEDULE if e in body and e.replace(" ", "") not in mat.replace(" ", "") and not sched_named(e, body, mat)]  # `고용 보고서` = 재료 `고용보고서`(7차 헛걸림)
     out.append((0, "재료에 없는 일정 없음", not sched, ", ".join(sched) or "없음"))
     # ⑤ 종목 오르내림과 반대 말
     moves = stock_moves(key)
