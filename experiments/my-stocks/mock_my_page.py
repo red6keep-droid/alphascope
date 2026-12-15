@@ -222,7 +222,7 @@ RATE_TIP = ("· 수익률 : 받은 돈 ÷ 산 돈 − 1\n· 받은 돈 : 판 금
 
 
 def rec_tag(kind):
-    col = {"매수": dk.UP, "매도": dk.DOWN}.get(kind, "#6B7280")
+    col = {"매수": dk.UP, "매도": dk.DOWN}.get(kind, "#6B7280")   # 배당 · 수정 · 적음 = 회색
     return f'<span style="display:inline-block;margin-right:6px;padding:0 6px;border:1px solid {col};border-radius:4px;color:{col};font-size:13px;line-height:20px;font-weight:700;">{kind}</span>'
 
 
@@ -234,27 +234,34 @@ def rec_list(rows, noun):
 
 
 def hold_record(by_sym):
+    return record_tabs(REC, by_sym, REC_AVG)
+
+
+def record_tabs(rec, by_sym, avg_map, why=None, paid=True, tail=""):
     """기록 = 하위 탭 `매수 · 매도 · 수익률` (12-15 사용자).
       매수 = 추가 매수 · 직접 수정 · 처음 적음(평균 매수가가 바뀌는 줄) — 줄마다 낸 수수료
       매도 = 판 줄 — 받은 돈(수수료 · 세금 뺌)
       수익률 = 올해 판 종목마다 (받은 돈 − 산 돈) ÷ 산 돈 · 금액, 아래 낸 수수료 · 세금 합계. 수수료 · 세금 설명은 ? 툴팁.
     산 돈 = 그날 평균 매수가 × 수량 + 살 때 수수료, 받은 돈 = 판 금액 − 팔 때 수수료 − 증권거래세(한국). 미국 = 원화로 바꿔 셈."""
-    def line(d, kind, name, amt, sub=""):
+    def line(d, kind, name, amt, sub="", w=""):
         return (f'<span style="display:block;padding:{dk.SEP_GAP - dk.VP - 1}px 12px;{{SEP}}">'
                 f'<span style="display:flex;justify-content:space-between;align-items:baseline;gap:10px;"><span style="font-size:16px;line-height:24px;font-weight:700;color:#111;">{rec_tag(kind)}{esc(name)}</span>'
                 f'<span style="font-size:{dk.TINY};color:{dk.NOTE};white-space:nowrap;">{d}</span></span>'
                 f'<span style="display:block;font-size:15px;line-height:22px;color:#333;">{esc(amt)}</span>'
-                + (f'<span style="display:block;font-size:{dk.TINY};line-height:{dk.LH_TINY};color:{dk.NOTE};">{sub}</span>' if sub else "") + '</span>')
+                + (f'<span style="display:block;font-size:{dk.TINY};line-height:{dk.LH_TINY};color:{dk.NOTE};">{sub}</span>' if sub else "")
+                + (f'<span style="display:block;margin:4px 0 0;font-size:{dk.TINY};line-height:{dk.LH_TINY};color:{dk.NOTE};white-space:normal;word-break:keep-all;">“{esc(w)}”</span>' if w else "") + '</span>')
 
     def money(s, v):
         return f"${v:,.2f}" if s["m"] == "us" else f"{v:,.0f}원"
     buys, sells, done = [], [], []
     fee_sum = tax_sum = 0.0
     us_gain = 0.0
-    for d, kind, sym, q, px, memo in REC:
+    why = why or {}
+    divs = []
+    for d, kind, sym, q, px, memo in rec:
         s = by_sym.get(sym)
         if kind == "매도" and s:
-            m, avg = s["m"], REC_AVG[sym]
+            m, avg = s["m"], avg_map[sym]
             sell = px * q
             f_sell, tax = sell * FEE[m], (sell * MI.TAX_KR_SELL if m == "kr" else 0)
             cost = avg * q * (1 + FEE[m])
@@ -264,12 +271,14 @@ def hold_record(by_sym):
             g = krw(s, got - cost)
             us_gain += g if m == "us" else 0
             sells.append(line(d, "매도", s["n"], f"{q:,}주 × {money(s, px)}",
-                              f"받은 돈 {money(s, got)} · 수수료 {money(s, f_sell)}" + (f" · 증권거래세 {money(s, tax)}" if tax else "")))
+                              f"받은 돈 {money(s, got)} · 수수료 {money(s, f_sell)}" + (f" · 증권거래세 {money(s, tax)}" if tax else ""), why.get((d, sym), "")))
             done.append((s["n"], q, d, avg, s, (got - cost) / cost * 100, g))
+        elif kind == "배당" and s:
+            divs.append(line(d, "배당", s["n"], memo))
         elif s:
             fee = px * q * FEE[s["m"]]
             fee_sum += krw(s, fee) if kind == "매수" else 0
-            buys.append(line(d, "매수" if kind == "매수" else kind, s["n"], f"{q:,}주 × {money(s, px)}" if q else memo, f"수수료 {money(s, fee)}" if kind == "매수" else ""))
+            buys.append(line(d, "매수" if kind == "매수" else kind, s["n"], f"{q:,}주 × {money(s, px)}" if q else memo, f"수수료 {money(s, fee)}" if kind == "매수" else "", why.get((d, sym), "")))
         else:
             buys.append(line(d, kind, "", memo))
     us_tax = round(max(us_gain - 2_500_000, 0) * 0.22, -3)
@@ -280,18 +289,18 @@ def hold_record(by_sym):
                   f'<span style="display:block;font-size:{dk.TINY};line-height:{dk.LH_TINY};color:{dk.NOTE};">{esc(sub)}</span></span>'
                   f'<span style="flex:none;display:flex;flex-direction:column;align-items:flex-end;white-space:nowrap;"><b style="font-size:15px;line-height:22px;">{r}</b><span style="font-size:16px;line-height:24px;">{v}</span></span></span>'
                   for i, (n, sub, v, r) in enumerate(rows))
-    plc += f'<span style="{dk.MULTI_ROW}{dk.MULTI_SEP}position:relative;"><span style="display:flex;align-items:center;gap:4px;"><b style="font-size:16px;line-height:24px;color:#111;">합계</b>{dk.tip(RATE_TIP)}</span><span style="font-size:16px;line-height:24px;">{MS.updown(tot, MS.won_html(tot, 16), 16, tri=False)}</span></span>'
-    paid = [("매매 수수료", FEE_TIP, fee_sum, "올해 산 것 · 판 것"), ("증권거래세", TAX_TIP, tax_sum, "한국 주식 판 것"),
+    plc += f'<span style="{dk.MULTI_ROW}{dk.MULTI_SEP}position:relative;"><span style="display:flex;align-items:center;gap:4px;"><b style="font-size:16px;line-height:24px;color:#111;">합계</b>{dk.tip(RATE_TIP if paid else RATE_TIP.replace('아래 `낸 수수료 · 세금`에 따로', '`세금` 탭에 따로'))}</span><span style="font-size:16px;line-height:24px;">{MS.updown(tot, MS.won_html(tot, 16), 16, tri=False)}</span></span>'
+    paid_rows = [("매매 수수료", FEE_TIP, fee_sum, "올해 산 것 · 판 것"), ("증권거래세", TAX_TIP, tax_sum, "한국 주식 판 것"),
             ("미국 주식 양도세 (예상)", TAX_TIP, us_tax, "250만 원 공제 뒤 22% · 다음 해 5월 신고")]
     paidc = "".join(f'<span style="{dk.MULTI_ROW}{"" if i == 0 else dk.MULTI_SEP}position:relative;">'
                     f'<span style="min-width:0;"><span style="display:flex;align-items:center;gap:4px;font-size:16px;line-height:24px;font-weight:700;color:#111;">{esc(n)}{dk.tip(t)}</span>'
                     f'<span style="display:block;font-size:{dk.TINY};line-height:{dk.LH_TINY};color:{dk.NOTE};">{esc(sub)}</span></span>'
                     f'<span style="font-size:16px;line-height:24px;white-space:nowrap;">{MS.won_html(round(v), 16)}</span></span>'
-                    for i, (n, t, v, sub) in enumerate(paid))
+                    for i, (n, t, v, sub) in enumerate(paid_rows))
     card = lambda h: f'<div data-cards="1" style="margin:0 0 8px;"><span data-grid="2" style="{dk.MULTI}">{h}</span></div>'   # noqa: E731
-    profit = (card(plc) + dk.sub_label("낸 수수료 · 세금은?") + card(paidc)
-)
-    return subtabs("rec", [("매수", rec_list(buys, "매수")), ("매도", rec_list(sells, "매도")), ("수익률", profit)], top=0)
+    profit = (card(plc) + (dk.sub_label("받은 배당은?") + rec_list(divs, "배당") if divs else "")
+              + (dk.sub_label("낸 수수료 · 세금은?") + card(paidc) if paid else "") + tail)
+    return subtabs("rec", [("매수", rec_list(buys, "매수")), ("매도", rec_list(sells, "매도")), ("수익률", profit)], top=0).replace('data-sub="rec:', f'data-sub="rec{"" if paid else "mi"}:').replace('data-subp="rec:', f'data-subp="rec{"" if paid else "mi"}:')
 
 
 def hold_tab(held):
@@ -586,6 +595,27 @@ def unh2(h):
     return re.sub(r"<h2[^>]*>(.*?)</h2>", lambda m: dk.sub_label(re.sub(r"<[^>]+>", "", m.group(1))), h, flags=re.S)
 
 
+# 모의투자 거래(모의투자 목업 거래 기록과 같은 예시) — (날짜, 종류, 종목, 수량, 가격, 덧붙임)
+MI_REC = [("11월 14일", "매도", "AAPL", 300, 231.40, ""), ("10월 2일", "매수", "000660.KS", 50, 1_382_000, ""),
+          ("9월 2일", "매수", "000660.KS", 70, 1_418_000, ""), ("8월 19일", "매도", "TSLA", 500, 331.20, ""),
+          ("5월 14일", "배당", "MSFT", 0, 0, "200주 × $0.91 = $182.00 − 세금 15% · 받은 돈 $154.70"),
+          ("4월 22일", "매수", "MSFT", 200, 455.10, ""), ("3월 11일", "매수", "005930.KS", 800, 168_000, ""),
+          ("3월 5일", "매수", "NVDA", 1_000, 182.40, "")]
+MI_AVG = {"AAPL": 262.00, "TSLA": 258.60}   # 판 날 평균 매수가(예시)
+MI_WHY = {("11월 14일", "AAPL"): "실적 발표 뒤 아이폰 판매 안내가 낮아져서 정리했다.", ("10월 2일", "000660.KS"): "나눠 사기 두 번째.",
+          ("9월 2일", "000660.KS"): "HBM 공급 계약 뉴스 뒤 조정 받을 때 나눠 사기로 했다.", ("8월 19일", "TSLA"): "목표로 적어 둔 값에 왔다.",
+          ("4월 22일", "MSFT"): "클라우드 성장률이 다시 빨라지는지 보려고 일부만 샀다.", ("3월 11일", "005930.KS"): "메모리 가격이 바닥을 지났다는 증권사 보고서가 이어졌다.",
+          ("3월 5일", "NVDA"): "데이터센터 매출이 두 분기 연속 예상을 넘었고, 다음 분기 안내도 올렸다."}
+
+
+def mi_record(st):
+    """모의투자 기록 = 보유 종목 기록과 같은 `매수 · 매도 · 수익률`(살 때 적은 이유 줄 포함). 수익률 끝 = 배당 · 해마다 성적.
+    낸 수수료 · 세금 합계는 모의투자 `세금` 탭에 있어 여기서는 뺀다."""
+    years = unh2(MI.record_tab(st))
+    years = years[years.index(dk.sub_label("해마다 성적은?")):]
+    return record_tabs(MI_REC, st, MI_AVG, why=MI_WHY, paid=False, tail=years)
+
+
 MS_HELD = []   # 보유 종목 탭에 이미 차트 칸이 있는 종목 — 모의투자 탭은 겹치지 않는 것만 더 둔다
 
 
@@ -612,7 +642,7 @@ def invest_tab(signed):
     mine = {s["s"] for s, *_ in MS_HELD}
     asset = dk.cards(MI.wallet_head(held)) + subtabs("mia", sub, top=8) + hold_holders([h for h in h3 if h[0]["s"] not in mine])
     swcard, reset = MI.settings_parts()
-    tabs = [("자산", asset), ("기록", unh2(MI.record_tab(st))), ("세금", unh2(MI.tax_tab())),
+    tabs = [("자산", asset), ("기록", mi_record(st)), ("세금", unh2(MI.tax_tab())),
             ("알림", MI.alerts_body().replace('href="mock_invest-wallet.html"', 'data-mock="1" href="#"')), ("순위", unh2(MI.rank_locked())), ("설정", swcard + reset)]
     return subtabs("mi", tabs, top=16) + MI.disclaim()
 
