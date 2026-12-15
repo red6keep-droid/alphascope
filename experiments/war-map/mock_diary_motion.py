@@ -46,7 +46,9 @@ CSS = """
 #mo-replay{position:fixed;left:10px;bottom:10px;z-index:50;padding:6px 10px;border:0;border-radius:14px;background:#333;color:#fff;font-size:12px;font-family:inherit;opacity:.85;}
 #wf-diary .wf-say.sa-a{align-items:center;gap:12px;}
 #wf-diary .sa-a .wf-who{width:88px;height:88px;border-radius:50%;overflow:hidden;box-shadow:0 0 0 2px #26365F;transform-origin:50% 50%;}
+#wf-diary .sa-a .wf-who{position:relative;}
 #wf-diary .sa-a .wf-who img{object-fit:cover;}
+#wf-diary .sa-a .wf-who img.wf-mv{position:absolute;inset:0;opacity:0;}
 #wf-diary .sa-a .wf-who.wf-talk:not(.wf-anim) img{animation:wf-bob .32s ease-in-out infinite;}   /* 움직이는 그림이 없을 때만 들썩임 */
 @keyframes wf-bob{0%,100%{transform:scale(1.04) translateY(0);}50%{transform:scale(1.06) translateY(-2px);}}
 #wf-diary .sa-a .wf-bub{border-radius:14px;}
@@ -78,8 +80,8 @@ JS = """
   var m=say.textContent.match(/^([^:]+):\\s*(.*)$/), who=m?m[1]:'', line=m?m[2]:say.textContent;
   say.classList.add('sa-a');
   var STILLS=%(STILLS)s, ANIMS=%(ANIMS)s, ANIM=ANIMS.length>0, side=0, talking=false;
-  say.innerHTML='<span class="wf-who'+(ANIM?' wf-anim':'')+'"><img src="'+STILLS[0]+'" alt=""></span><span class="wf-bub"><small>'+who+'</small><span class="wf-line"></span></span>';
-  var lineEl=say.querySelector('.wf-line'), whoEl=say.querySelector('.wf-who'), whoImg=whoEl.querySelector('img');
+  say.innerHTML='<span class="wf-who'+(ANIM?' wf-anim':'')+'"><img src="'+STILLS[0]+'" alt="">'+(ANIM?'<img class="wf-mv" alt="">':'')+'</span><span class="wf-bub"><small>'+who+'</small><span class="wf-line"></span></span>';
+  var lineEl=say.querySelector('.wf-line'), whoEl=say.querySelector('.wf-who'), whoImg=whoEl.querySelector('img'), mvImg=whoEl.querySelector('.wf-mv');
   // 말하기 = 움직이는 그림 한 바퀴(LOOP). 첫 말은 낱말이 다 나와도 그 바퀴를 끝까지 돌고 멈춤 → 1초 쉬고 다시 한 바퀴 → 2초 쉬고 다시 … (말풍선은 그대로)
   var LOOP=%(LOOP)d, PAUSES=[1000,2000], cyc=0, talkAt=0, blobs=[], burl='', nth=0;
   ANIMS.forEach(function(u,k){ fetch(u).then(function(r){ return r.blob(); }).then(function(b){ blobs[k]=b; }).catch(function(){}); });   // 펼칠 때 미리 받아 둠
@@ -91,9 +93,11 @@ JS = """
   }
   function talk(on){   // 말하기 = 움직이는 그림(side) 한 번, 끝나면 다음 멈춘 그림으로
     whoEl.classList.toggle('wf-talk', !!on);
-    if(on){ talkAt=Date.now(); talking=true; if(ANIM) whoImg.src=fresh(side); return; }
+    // 그림을 바꿔 끼우는 순간 비지 않게 두 겹: 아래 멈춘 그림은 그대로 두고, 위 움직이는 그림은 다 받은 뒤에 보이고 · 멈출 땐 아래를 먼저 바꾼 뒤 숨김
+    if(on){ talkAt=Date.now(); talking=true; if(ANIM){ mvImg.onload=function(){ mvImg.style.opacity=1; }; mvImg.src=fresh(side); } return; }
     if(talking && ANIM) side=(side+1)%%STILLS.length;
-    talking=false; if(ANIM) whoImg.src=STILLS[side];
+    talking=false;
+    if(ANIM){ mvImg.onload=null; whoImg.src=STILLS[side]; var hide=function(){ if(!talking) mvImg.style.opacity=0; }; if(whoImg.decode) whoImg.decode().then(hide,hide); T(hide,150); }   // 늦어도 0.15초 뒤엔 숨김
   }
   function finishLoop(cb){ var e=Date.now()-talkAt; T(function(){ talk(0); cb(); }, LOOP - (e %% LOOP)); }   // 바퀴 끝 = 첫 장면이라 멈출 때 튀지 않음
   function cycle(){ T(function(){ talk(1); T(function(){ talk(0); cycle(); }, LOOP); }, PAUSES[cyc++ %% PAUSES.length]); }
@@ -170,7 +174,7 @@ JS = """
   });
   function reset(){ timers.forEach(clearTimeout); timers=[]; busy=false; cur=0; seen=new Set();
     diary.querySelectorAll('.wf-shown,.wf-on.wf-u,.wf-on.wf-w').forEach(function(x){ x.classList.remove('wf-shown'); if(x.classList.contains('wf-u')||x.classList.contains('wf-w')) x.classList.remove('wf-on'); });
-    talk(0); side=0; cyc=0; if(ANIM) whoImg.src=STILLS[0]; steps.forEach(function(s){ s.stop=false; io.unobserve(s.el); io.observe(s.el); }); }
+    talk(0); side=0; cyc=0; if(ANIM){ whoImg.src=STILLS[0]; mvImg.style.opacity=0; } steps.forEach(function(s){ s.stop=false; io.unobserve(s.el); io.observe(s.el); }); }
   new MutationObserver(function(){ if(diary.classList.contains('wf-on')) T(pump,450); else reset(); }).observe(diary,{attributes:true,attributeFilter:['class']});
   if(q.get('end')) setTimeout(function(){ steps.forEach(function(x){ x.end(); }); cur=steps.length; if(q.get('talk')) talk(1); },1200);   // 확인용: ?end=1 = 바로 끝 화면(?talk=1 = 말하는 중 모습)
   var rb=document.createElement('button'); rb.id='mo-replay'; rb.type='button'; rb.textContent='목업 확인용 · 모션 다시 보기';
@@ -200,13 +204,24 @@ def build_talk_up():
     if not os.path.exists(src):
         return
     fr = [f.convert("RGB").crop((150, 0, 480, 330)).resize((264, 264), Image.LANCZOS) for f in ImageSequence.Iterator(Image.open(src))]
-    seq = fr[:27]
+    import numpy as np
+    base = fr[:27]
+    # 1초 10장이라 고개가 크게 움직이는 장(앞 장과 차이가 큰 곳 — 8 ~ 11장 등)은 툭 끊겨 보임 → 그 사이에 섞은 장을 하나 넣어 0.05초씩
+    seq, dur = [base[0]], [100]
+    for i in range(1, len(base)):
+        step = np.abs(np.asarray(base[i], dtype=float) - np.asarray(base[i - 1], dtype=float)).mean()
+        if step > 7:
+            seq += [Image.blend(base[i - 1], base[i], 0.5), base[i]]
+            dur += [50, 50]
+        else:
+            seq.append(base[i])
+            dur.append(100)
     img = os.path.join(mfs.BASE, "output", "img")
-    for name, sq in (("a", seq), ("b", seq[::-1])):
-        sq[0].save(os.path.join(img, f"talk_up_{name}.webp"), save_all=True, append_images=sq[1:], duration=100, loop=1, quality=80, method=6)
+    for name, sq, du in (("a", seq, dur), ("b", seq[::-1], dur[::-1])):
+        sq[0].save(os.path.join(img, f"talk_up_{name}.webp"), save_all=True, append_images=sq[1:], duration=du, loop=1, quality=80, method=6)
     seq[0].save(os.path.join(img, "talk_up_still_a.webp"), quality=85)
     seq[-1].save(os.path.join(img, "talk_up_still_b.webp"), quality=85)
-    return len(seq) * 100
+    return sum(dur)
 
 
 def darker(hexc, r):
