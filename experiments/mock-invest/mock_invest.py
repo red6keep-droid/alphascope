@@ -580,6 +580,24 @@ def link_rows(rows):
     return f'<div data-cards="1" style="margin:0 0 8px;"><span data-grid="2" style="{dk.MULTI}">{"".join(out)}</span></div>'
 
 
+def settings_parts():
+    """모의투자 설정 — 켜기 · 순위에 별명 올리기 스위치 카드 + 다시 시작 카드. 내 정보 · MY 모의투자 탭이 같이 쓴다."""
+    sw = [("모의투자 켜기", "끄면 종목 페이지의 매수 · 매도 줄과 MY 의 모의투자 탭만 숨고, 지갑 · 기록은 남습니다.", switch(True)),
+          ("순위에 별명 올리기", "끄면 순위에서 빠지고, 내 화면에서만 내 순위를 봅니다.", switch(True))]
+    swr = "".join(f'<span style="{dk.MULTI_ROW}{"" if i == 0 else dk.MULTI_SEP}white-space:normal;"><span style="min-width:0;">'
+                  f'<span style="display:block;font-size:16px;line-height:24px;font-weight:700;color:#111;">{esc(n)}</span>'
+                  f'<span style="display:block;font-size:{dk.TINY};line-height:{dk.LH_TINY};color:{dk.NOTE};word-break:keep-all;">{esc(sub)}</span></span>{x}</span>'
+                  for i, (n, sub, x) in enumerate(sw))
+    swcard = f'<div data-cards="1" style="margin:0 0 8px;"><span data-grid="2" style="{dk.MULTI}">{swr}</span></div>'
+    coupon = ''.join(f'<span aria-hidden="true" style="display:inline-flex;align-items:center;justify-content:center;width:44px;height:28px;margin-right:6px;border:1px dashed #111;border-radius:6px;font-size:13px;font-weight:700;color:#111;">{n}</span>' for n in ("1장", "2장"))
+    reset = dk.dcard(
+        f'<div style="display:flex;justify-content:space-between;align-items:center;gap:12px;"><span style="font-size:17px;line-height:24px;font-weight:700;color:#111;">다시 시작</span><span>{coupon}</span></div>'
+        f'<div style="font-size:15px;line-height:22px;color:#333;margin:6px 0 10px;word-break:keep-all;">2026년에 2장 남았습니다. 해마다 1월 1일에 2장을 드리고, 남은 장은 다음 해로 넘어가지 않습니다. '
+        f'다시 시작하면 10억 원으로 돌아가고, 지금 회차 기록은 1회차로 남습니다. 새 회차는 30일이 지나야 순위에 오릅니다.</div>'
+        f'<a data-mock="1" data-mi-open="reset" style="{MS.WHITE_BTN}width:100%;">10억 원으로 다시 시작하기</a>', "neutral")
+    return swcard, reset
+
+
 def mypage(held):
     _, total = totals(held)
     g = (total - START) / START * 100
@@ -595,19 +613,7 @@ def mypage(held):
         ("보유 종목", "직접 적은 실제 보유 · 5종목", MS.updown(8.4, "8.4%", 15), "../../my-stocks/output/mock_my-page.html"),
         ("모의투자 순위", "참가자 37명 · 100명이 되면 열립니다", "", "mock_invest-ranking.html"),
         ("내가 쓴 댓글", "12개", "", "../../comments/output/mock_comments_profile.html")])
-    sw = [("모의투자 켜기", "끄면 종목 페이지의 매수 · 매도 줄과 하단 메뉴의 지갑 칸만 숨고, 지갑 · 기록은 남습니다.", switch(True)),
-          ("순위에 별명 올리기", "끄면 순위에서 빠지고, 내 화면에서만 내 순위를 봅니다.", switch(True))]
-    swr = "".join(f'<span style="{dk.MULTI_ROW}{"" if i == 0 else dk.MULTI_SEP}white-space:normal;"><span style="min-width:0;">'
-                  f'<span style="display:block;font-size:16px;line-height:24px;font-weight:700;color:#111;">{esc(n)}</span>'
-                  f'<span style="display:block;font-size:{dk.TINY};line-height:{dk.LH_TINY};color:{dk.NOTE};word-break:keep-all;">{esc(sub)}</span></span>{x}</span>'
-                  for i, (n, sub, x) in enumerate(sw))
-    swcard = f'<div data-cards="1" style="margin:0 0 8px;"><span data-grid="2" style="{dk.MULTI}">{swr}</span></div>'
-    coupon = ''.join(f'<span aria-hidden="true" style="display:inline-flex;align-items:center;justify-content:center;width:44px;height:28px;margin-right:6px;border:1px dashed #111;border-radius:6px;font-size:13px;font-weight:700;color:#111;">{n}</span>' for n in ("1장", "2장"))
-    reset = dk.dcard(
-        f'<div style="display:flex;justify-content:space-between;align-items:center;gap:12px;"><span style="font-size:17px;line-height:24px;font-weight:700;color:#111;">다시 시작</span><span>{coupon}</span></div>'
-        f'<div style="font-size:15px;line-height:22px;color:#333;margin:6px 0 10px;word-break:keep-all;">2026년에 2장 남았습니다. 해마다 1월 1일에 2장을 드리고, 남은 장은 다음 해로 넘어가지 않습니다. '
-        f'다시 시작하면 10억 원으로 돌아가고, 지금 회차 기록은 1회차로 남습니다. 새 회차는 30일이 지나야 순위에 오릅니다.</div>'
-        f'<a data-mock="1" data-mi-open="reset" style="{MS.WHITE_BTN}width:100%;">10억 원으로 다시 시작하기</a>', "neutral")
+    swcard, reset = settings_parts()
     acct = (f'<a data-mock="1" style="{MS.WHITE_BTN}width:100%;margin:0 0 8px;">로그아웃</a>'
             f'<p style="{MS.SMALL}">구글 계정으로 로그인했습니다. 이름 · 사진은 다른 사람에게 보이지 않고, 별명만 보입니다.</p>'
             f'<p style="{MS.SMALL}text-align:right;margin:12px 0 0;"><a data-mock="1" style="color:{dk.NOTE};text-decoration:underline;">모의투자 그만두고 기록 지우기</a> · '
@@ -622,7 +628,7 @@ def mypage(held):
 
 # ─────────────────────────── 알림 ───────────────────────────
 
-def alerts_page():
+def alerts_body():
     """알림 = 정산이 회원 지갑 파일에 적는 것(새 요청 0). 읽음 표시는 이 브라우저에만. 보관 = 지갑의 거래 기록에 전부 남고, 알림 목록은 최근 30일."""
     A = [  # (읽음, 날짜 시각, 종류, 제목, 보조)
         (False, "11월 20일 16:05", "배당", "삼성전자 배당이 들어왔습니다", "800주 × 370원 = 296,000원 − 세금 15.4% · 받은 돈 250,416원"),
@@ -646,12 +652,16 @@ def alerts_page():
                 f'<span style="display:block;font-size:{dk.TINY};line-height:{dk.LH_TINY};color:{dk.NOTE};word-break:keep-all;">{esc(sub)}</span></span>{dot}</a>')
     rows = [row(i, a) for i, a in enumerate(A)]
     lst = dk.fold_card("".join(rows[:5]), "".join(rows[5:]), f"알림 {len(rows) - 5}개 더 보기")
-    body = (f'<div style="display:flex;justify-content:space-between;align-items:center;margin:0 0 10px;padding-left:{dk.ALIGN_PX}px;">'
+    return (f'<div style="display:flex;justify-content:space-between;align-items:center;margin:0 0 10px;padding-left:{dk.ALIGN_PX}px;">'
             f'<span style="font-size:15px;line-height:22px;color:#333;">읽지 않은 알림 2개</span>'
             f'<a data-mock="1" style="{MS.WHITE_BTN}font-size:14px;padding:6px 12px;">모두 읽음</a></div>'
             + lst
             + f'<p style="{MS.SMALL}">체결 · 배당 · 세금 정산 알림은 한국 장 마감 뒤(오후 4시쯤) · 미국 장 마감 뒤(아침 7시쯤) 정산 때 생깁니다. '
-              f'휴대전화 알림(푸시)은 보내지 않고, 블로그를 열면 하단 메뉴 알림 칸에 빨간 점으로 보입니다. 알림 목록은 최근 30일이고, 모든 기록은 지갑의 거래 기록에 남습니다.</p>')
+              f'휴대전화 알림(푸시)은 보내지 않고, 블로그를 열면 하단 메뉴 MY 칸과 모의투자 탭에 빨간 점으로 보입니다. 알림 목록은 최근 30일이고, 모든 기록은 지갑의 거래 기록에 남습니다.</p>')
+
+
+def alerts_page():
+    body = alerts_body()
     write(body, "mock_invest-alerts.html", label="알림", nav=("b", "bell"), share=False)
 
 

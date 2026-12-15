@@ -35,6 +35,8 @@ sys.path.insert(0, os.path.join(EXP, "comments"))
 import mock_comments as mc  # noqa: E402  — 내 프로필(내가 쓴 글 · 댓글) · 캐릭터 그림 · 댓글 CSS
 sys.path.insert(0, os.path.join(EXP, "stock-lists"))
 import mock_watch_groups as WG  # noqa: E402  — 관심 종목 탭 = 종목 모아보기 관심 탭(그룹 · 편집 · 차트 보기) 그대로
+sys.path.insert(0, os.path.join(EXP, "mock-invest"))
+import mock_invest as MI  # noqa: E402  — 모의투자 탭 = 모의투자 목업의 지갑 · 세금 · 기록 · 알림 · 순위 · 설정 부품 그대로
 
 OUT = os.path.join(HERE, "output")
 EDIT_PAGE = "mock_my-page-edit.html"   # 보유 종목 편집 — 따로 한 화면(MY 탭 없음)
@@ -393,6 +395,31 @@ def title_js(signed, edit=False):
             "</script>")
 
 
+# ─────────────── 모의투자 탭 ───────────────
+def unh2(h):
+    """모의투자 목업의 구획 제목(h2) → 소제목. MY 탭 안에 h2 를 두면 테마 탭 장치가 그 구획을 MY 탭으로 끌어낸다."""
+    return re.sub(r"<h2[^>]*>(.*?)</h2>", lambda m: dk.sub_label(re.sub(r"<[^>]+>", "", m.group(1))), h, flags=re.S)
+
+
+def invest_tab(signed):
+    """모의투자 = MY 다섯째 탭(모의투자 공개 뒤). 하위 탭 = 자산 · 기록 · 세금 · 알림 · 순위 · 설정 — 옛 지갑 화면의 탭과 내 정보의 설정을 한곳에.
+    로그인 안 함 = 모의투자 시작 안내(규칙 요약) + 로그인."""
+    if not signed:
+        return login_block("로그인하면 가상의 10억 원으로 모의투자를 시작합니다", "댓글에 쓰는 구글 계정과 같습니다")
+    st, held = MI.load()
+    us = [h for h in held if h[0]["m"] == "us"]
+    kr = [h for h in held if h[0]["m"] == "kr"]
+    asset = (dk.cards(MI.wallet_head(held) + MI.hold_rows(us) + MI.hold_rows(kr))
+             + f'<div style="display:flex;justify-content:flex-end;margin:-2px 0 12px;font-size:{dk.TINY};line-height:{dk.LH_TINY};color:{dk.NOTE};">종가 기준 · 1달러 {MI.FX:,.0f}원{dk.tip(MI.DISCLAIM)}</div>'
+             + dk.sub_label("체결 대기 주문은?") + MI.pending_card(st)
+             + dk.sub_label("현금은?") + MI.cash_card()
+             + dk.sub_label("자산 흐름은?") + MI.flow_chart())
+    swcard, reset = MI.settings_parts()
+    tabs = [("자산", asset), ("기록", unh2(MI.record_tab(st))), ("세금", unh2(MI.tax_tab())),
+            ("알림", MI.alerts_body().replace('href="mock_invest-wallet.html"', 'data-mock="1" href="#"')), ("순위", unh2(MI.rank_locked())), ("설정", swcard + reset)]
+    return subtabs("mi", tabs, top=16) + MI.disclaim()
+
+
 def page(held, by_name, signed, has_watch, mode="view"):
     if mode == "edit":   # `보유 종목 편집` = 따로 한 화면 — MY 탭(보유 · 관심 · 글 · 전망) 없이
         WG_TAIL[:] = []
@@ -403,7 +430,8 @@ def page(held, by_name, signed, has_watch, mode="view"):
             + dk.section("보유 종목", hold_tab(held), tab="보유 종목", one_line=True)
             + dk.section("관심 종목", watch_tab(has_watch), tab="관심 종목", one_line=True)
             + dk.section("내가 쓴 글", posts_tab(signed), tab="내가 쓴 글", one_line=True)
-            + dk.section("내 전망", fc_tab(signed), tab="내 전망", one_line=True))
+            + dk.section("내 전망", fc_tab(signed), tab="내 전망", one_line=True)
+            + dk.section("모의투자", invest_tab(signed), tab="모의투자", one_line=True))
 
 
 def write(body, name, signed, edit=False):
@@ -413,7 +441,8 @@ def write(body, name, signed, edit=False):
     if path:
         pg = open(path, encoding="utf-8").read()
         pg = re.sub(r"(<body[^>]*>)", lambda m: m.group(1) + header(signed), pg, count=1)
-        pg = pg.replace("</body>", "".join(WG_TAIL) + MS.MOCK_JS + PICKER[0] + ADD_JS + HOLD_CSS + HOLD_JS + ("" if edit else settings_pop(signed)) + title_js(signed, edit) + tabbar() + "</body>", 1)
+        pg = pg.replace("</body>", "".join(WG_TAIL) + MS.MOCK_JS + PICKER[0] + ADD_JS + HOLD_CSS + HOLD_JS + ("" if edit else settings_pop(signed)) + title_js(signed, edit) + tabbar()
+                             + ("" if edit else MI.RESET_POP.replace("__B1__", MS.WHITE_BTN).replace("__B2__", MS.WHITE_BTN + f"color:{dk.UP};") + MI.POP_JS) + "</body>", 1)
         open(path, "w", encoding="utf-8").write(pg)
     print(f"[MY] {name}")
 
