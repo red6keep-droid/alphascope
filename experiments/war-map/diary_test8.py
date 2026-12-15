@@ -77,8 +77,22 @@ SUB_RULE = "- 회사 · 기관 이름은 재료에 쓰인 그대로 쓴다(재�
 _prompt7 = D7.prompt
 
 
+OPT = re.compile(r"^     · ([A-Z]\d\d): (날씨 = .*)\n", re.M)   # 5차 prompt 가 모든 칸 카드를 한 줄로 늘어놓은 날씨 · 밤낮 조건
+SLOT_RULE = "   - 칸마다 카드는 그 칸 후보(cut1 은 `cut1 후보`, cut2 는 `cut2 후보` …)에서만 고른다. 다른 칸 후보에 적힌 카드는 그 칸에 쓰지 않는다. 날씨 · 밤낮 조건은 카드 줄 끝에 있다.\n"
+
+
+def slot_options(p):
+    """카드마다의 날씨 · 밤낮 조건을 칸별 후보 줄 끝으로 옮긴다 — 위에 한 줄로 섞여 있으면 첫 칸 후보를 둘째 칸에 고른다."""
+    opts = dict(OPT.findall(p))
+    if not opts:
+        return p
+    p = OPT.sub("", p)
+    p = re.sub(r"^(     · ([A-Z]\d\d) — 장소: .*)$", lambda m: m.group(1) + (f" / {opts[m.group(2)]}" if m.group(2) in opts else ""), p, flags=re.M)
+    return re.sub(r"^   cut1 후보", lambda m: SLOT_RULE + m.group(0), p, count=1, flags=re.M)
+
+
 def prompt(key, record):
-    p = _prompt7(key, record)
+    p = slot_options(_prompt7(key, record))
     marker = "본보기(다른 날 글"
     return p.replace(marker, SUB_RULE + marker, 1)
 

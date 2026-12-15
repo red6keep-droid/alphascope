@@ -115,10 +115,14 @@ def unit_names():
     return names | {"엔비디아", "알파벳", "애플", "마이크론", "브로드컴", "테슬라", "삼성생명", "한화오션", "SK스퀘어"}
 
 
+VERB_JOSA = {"번지": "는"}   # 이름이 움직임 말 줄기와 같은 종목 — 그 뒤 글자는 조사로 치지 않음(`노을빛이 번지는`)
+
+
 def name_in(n, text):
     """종목 이름이 낱말로 나왔나 — 앞이 비고, 뒤는 비거나 조사(diary_test4.names_in 과 같은 경계).
     `번지며`의 번지(미국 Bunge) · `실효성`의 효성을 종목으로 잡지 않게(12-10 저녁 편이 이것으로 안 나감)."""
-    return bool(re.search(r"(?<![가-힣A-Za-z])" + re.escape(n) + r"(?=$|[^가-힣A-Za-z]|[와과가이는은을를의도만에로])", text))
+    josa = "".join(c for c in "와과가이는은을를의도만에로" if c not in VERB_JOSA.get(n, ""))
+    return bool(re.search(r"(?<![가-힣A-Za-z])" + re.escape(n) + r"(?=$|[^가-힣A-Za-z]|[" + josa + "])", text))
 
 
 def check(key, out):

@@ -271,6 +271,8 @@ def issue_line(key, c, a, x):
     if a == "카드가 후보 안" and c and c <= len(slots):
         line += (f" → cut{c} 카드는 이 가운데서만 고르고, 글도 고른 카드 장소 · 행동에 맞게 다시 쓴다(다른 칸 후보 카드는 쓰지 않는다):\n"
                  + "\n".join(f"     · {card_text(y)}" for y in slots[c - 1]))
+    if a == "그 카드 지난번과 다른 조합":
+        line += " → 이 카드는 그 조합을 쓰지 않는다. time 을 다른 값으로 바꾼다(글에 밤낮 말이 있으면 같이 고친다)"
     return line
 
 

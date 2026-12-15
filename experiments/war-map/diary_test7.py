@@ -206,7 +206,10 @@ def link_rule(key):
     return "11. 앞 편과 잇지 않는다. 앞 편 · 어제 물음 이야기를 꺼내지 않는다."
 
 
-TOPIC_RULE = "16. topic = question 이 묻는 일의 이름. 재료에 있는 말 그대로, 2 ~ 8자(예: 청문회 · 고용 보고서). 코드가 다음 편과 이을지 정할 때 쓴다.\n"
+TOPIC_RULE = ("16. topic = question 이 묻는 일의 이름. 재료에 있는 말 그대로, 2 ~ 8자(예: 청문회 · 고용 보고서). 코드가 다음 편과 이을지 정할 때 쓴다.\n"
+              "   - question 은 관전 포인트(없으면 다음 볼 일)에 적힌 일 하나를 묻는다. 그 일의 이름이 topic 이다.\n"
+              "   - question 문장 안에 topic 낱말을 글자 그대로 넣는다. 다른 말로 풀거나 줄이지 않는다(topic 이 `FOMC` 면 question 에도 `FOMC`).\n"
+              "   - `미국 증시` · `시장 흐름` · `지표` 처럼 두루뭉술한 말은 topic 이 아니다.\n")
 
 # ── 6차 남은 어긋남 → 지시 ─────────────────────────────
 ADD7 = """더한 규칙(7차):
@@ -301,6 +304,20 @@ def story_words(key):
     return list(dict.fromkeys(names + words(m["head"] + " " + " ".join(m["vars"]))))
 
 
+def topic_why(topic, toks, flat, q):
+    """소재 검사 설명 — 걸렸으면 셋 중 무엇인지와 고칠 길(이름만 주면 물음을 그대로 두고 또 냈다)."""
+    if not topic:
+        return "빈칸"
+    if not toks:
+        return f"{topic} — 두루뭉술한 말뿐이다 → 관전 포인트에 적힌 일 하나의 이름으로 바꾸고 question 도 그 일을 묻는다"
+    out = [t for t in toks if t.replace(" ", "") not in flat]
+    if out:
+        return f"{topic} — 재료에 없는 낱말 {', '.join(out)} → 재료에 적힌 말 그대로 쓴다"
+    if not any(t in q.replace(" ", "") or t in q for t in toks):
+        return f"{topic} — question 에 이 낱말이 없다 → question 을 '{toks[0]}' 가 글자 그대로 들어가게 다시 쓴다"
+    return topic
+
+
 def checks7(key, raw, v, info):
     out = []
     f = D1.FACTS[key]
@@ -313,7 +330,7 @@ def checks7(key, raw, v, info):
     toks = tokens(topic)
     flat = mat.replace(" ", "")
     ok = bool(toks) and all(t.replace(" ", "") in flat for t in toks) and any(t in q.replace(" ", "") or t in q for t in toks)
-    out.append((0, "끝 물음 소재(topic)가 재료에 있고 물음과 같음", ok, topic or "빈칸"))
+    out.append((0, "끝 물음 소재(topic)가 재료에 있고 물음과 같음", ok, topic_why(topic, toks, flat, q)))
     lk = LINK.get(key) or {}
     first = (D6.sentences(cuts[0]) or [""])[0] if cuts else ""
     if lk.get("tok"):
