@@ -115,7 +115,7 @@ def grand_card(held):
     FS = 15   # 아래 줄 금액 · 수익률 = 종목 줄 등락 숫자와 같은 15px
     # 아래 네 줄 = 세 칸 격자: 이름 | 금액(왼쪽 정렬, 네 줄이 같은 세로선) | 수익률(오른쪽). 모두 보통 굵기
     GRID = f"display:grid;grid-template-columns:auto 1fr auto auto;column-gap:10px;align-items:baseline;font-size:{FS}px;line-height:22px;color:#333;font-weight:400;"
-    RULE = '<span aria-hidden="true" style="grid-column:1/-1;height:1px;background:#FEE6CA;margin:8px 0;"></span>'
+    RULE = f'<span aria-hidden="true" style="grid-column:1/-1;height:1px;background:{dk.CARD_DIR[kind][1]};margin:8px 0;"></span>'   # 가운데 선 = 카드 테두리 색(바탕보다 진한 같은 색 — 주황 · 파랑 · 회색 카드마다)
 
     def cells(label, amount_html, rate_html=""):
         # 이름(회색 14) | (빈 칸) | 수익률 | 금액(맨 오른쪽 끝) — 등락률을 금액 앞에

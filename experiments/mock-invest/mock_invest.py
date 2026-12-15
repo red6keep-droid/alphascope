@@ -101,7 +101,7 @@ def wallet_head(held):
     ROW = "display:flex;justify-content:space-between;align-items:baseline;gap:12px;"
     FS = 15
     GRID = f"display:grid;grid-template-columns:auto 1fr auto auto;column-gap:10px;align-items:baseline;font-size:{FS}px;line-height:22px;color:#333;"
-    RULE = '<span aria-hidden="true" style="grid-column:1/-1;height:1px;background:#FEE6CA;margin:8px 0;"></span>'
+    RULE = f'<span aria-hidden="true" style="grid-column:1/-1;height:1px;background:{dk.CARD_DIR[kind][1]};margin:8px 0;"></span>'   # 가운데 선 = 카드 테두리 색(바탕보다 진한 같은 색 — 주황 · 파랑 · 회색 카드마다)
 
     def cells(label, amount_html, rate_html=""):
         return (f'<span style="white-space:nowrap;font-size:{dk.TINY};color:{dk.NOTE};">{label}</span><span></span>'
