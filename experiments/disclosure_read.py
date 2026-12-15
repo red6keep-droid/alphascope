@@ -16,8 +16,8 @@ import os
 import re
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-PROMPT_VER = "3"
-FREE = re.compile(r"투자판단관련주요경영사항|소송등의판결")   # 기타경영사항은 Haiku 시험 → Gemini 시험 뒤에 넣음
+PROMPT_VER = {"j": "3", "i": "4"}   # 판결 3판 · 투자판단 · 기타경영사항 4판(12-15 Haiku → Gemini 시험 뒤)
+FREE = re.compile(r"투자판단관련주요경영사항|소송등의판결|기타경영사항")   # 기타경영사항 = 4판 표(12-15 Haiku 2024 138건 → Gemini 시험 뒤)
 UP, DOWN, NONE = "▲", "▼", "없음"
 DIRS = {UP, DOWN, NONE, "모름"}
 
@@ -118,7 +118,7 @@ def _by_share(s):
 # ---------------------------------------------------------------- 검사
 def check(ans, title, body, judgment, share=None):
     """-> (check, 방향 또는 None, 까닭)"""
-    kinds = set("가나다라마바사") if judgment else set("가나다라마바사아")
+    kinds = set("가나다라마바사") if judgment else set("가나다라마바사아자")   # 자 = 회사 운영 · 안내(4판)
     if not isinstance(ans, dict) or ans.get("kind") not in kinds or ans.get("dir") not in DIRS:
         return "버림", None, "형식"
     ev = _sq(ans.get("evidence"))
@@ -157,7 +157,7 @@ def read(title, text, corp, pool):
     """원문 전체 글 -> 기록 칸(dict). pool = llm_chain.LLMPool('disclosure-read')."""
     body = body_of(text)
     j = is_judgment(title)
-    row = {"reader": "gemini", "prompt": ("j" if j else "i") + PROMPT_VER, "case_no": case_no(body) if j else None}
+    row = {"reader": "gemini", "prompt": ("j" + PROMPT_VER["j"]) if j else ("i" + PROMPT_VER["i"]), "case_no": case_no(body) if j else None}
     p = pre(title, body)
     if p:
         return {**row, "reader": "python", "dir": p[0], "how": p[1], "check": "통과", "check_why": ""}
