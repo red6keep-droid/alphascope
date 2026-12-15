@@ -25,7 +25,10 @@ OUT = os.path.join(mfs.BASE, "output", "mock_diary_motion.html")
 TALKS = {
     "down": (["img/talk_face_down.webp"], [], "하락이", 3000, OUT),
     "up": (["img/talk_up_still_a.webp", "img/talk_up_still_b.webp"], ["img/talk_up_a.webp", "img/talk_up_b.webp"], "상승이", 3000, os.path.join(mfs.BASE, "output", "mock_diary_motion_up.html")),
+    "flat": (["img/talk_face_mid.webp"], [], "분석이", 3000, os.path.join(mfs.BASE, "output", "mock_diary_motion_flat.html")),
 }
+TALK_MOOD = {"down": "down", "up": "up", "mid": "flat"}   # 말하는 영상 캐릭터 → 편(분석이 = 보합 편)
+MOOD_NAME = {"down": "하락", "up": "상승", "flat": "보합"}
 
 CSS = """
 <style>
@@ -244,7 +247,8 @@ def main():
     for key in TALK_SRC:
         ms = build_talk(key)
         if ms:   # 원본이 있으면 움직이는 그림으로, 한 번 말하기 = 그림 길이
-            TALKS[key] = ([f"img/talk_{key}_still_a.webp", f"img/talk_{key}_still_b.webp"], [f"img/talk_{key}_a.webp", f"img/talk_{key}_b.webp"]) + TALKS[key][2:3] + (ms,) + TALKS[key][4:]
+            mood = TALK_MOOD[key]
+            TALKS[mood] = ([f"img/talk_{key}_still_a.webp", f"img/talk_{key}_still_b.webp"], [f"img/talk_{key}_a.webp", f"img/talk_{key}_b.webp"]) + TALKS[mood][2:3] + (ms,) + TALKS[mood][4:]
     base_diary = mfs.DIARY
     for mood, (stills, anims, who, loop_ms, out) in TALKS.items():
         src, img, _ = mfs.MOODS[mood]
@@ -252,7 +256,7 @@ def main():
         mfs.DIARY = dict(base_diary, who=who)   # 일지 글은 하락 편 자리 채우기 그대로, 한마디 캐릭터만 그 편 주인공
         mfs.build(mood)
         h = open(out, encoding="utf-8").read()
-        h = h.replace("[떠 있는 일지 원] ", "[일지 인트로 모션 · " + {"down": "하락", "up": "상승"}[mood] + "] ", 1)
+        h = h.replace("[떠 있는 일지 원] ", "[일지 인트로 모션 · " + MOOD_NAME[mood] + "] ", 1)
         css = CSS
         for old, new in zip(mfs.NAVY, mfs.PANEL[mood]):
             css = css.replace(old, new)
