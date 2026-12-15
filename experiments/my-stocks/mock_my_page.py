@@ -172,12 +172,12 @@ def flow_block(ns, start, rows, note):
             # 주별 · 일별 = 촘촘한 선을 넓게 그려 넘겨 보기(처음엔 최신 쪽) — 한 칸 주 28px · 날 12px
             # 월별 · 주별 = 점마다 숫자, 일별 = 최근 한 달(21거래일)만 숫자 · 그 앞은 점만. 셋 다 점을 누르면 말풍선(날짜 · 내 값 · 비교 값) (12-15 사용자)
             when = (lambda d: f"{int(d[5:7])}월 말") if per == "월별" else (lambda d: f"{int(d[5:7])}월 {int(d[8:])}일")
-            pops = [f"{when(d)} · {me_n} {pct(x)} · {MK_SHORT.get(c, mk_n)} {pct(z)}" for d, x, z in zip(d1, a, b)]
+            pops = [f"{me_n} {pct(x)} · {MK_SHORT.get(c, mk_n)} {pct(z)}" for x, z in zip(a, b)]   # 날짜는 아래 가로축 꼬리표로 (12-15)
             card = dk.trend_card("", labels, [(me_n, a, dk.CHART_MAIN, "solid"), (mk_n, b, dk.CHART_CMP, "dash")], pct,
-                                 dots_all=True, step=40 if per == "일별" else 46, label_last=21 if per == "일별" else None, pops=pops)
+                                 dots_all=True, step=40 if per == "일별" else 46, label_last=21 if per == "일별" else None, pops=pops, pop_dates=[when(d) for d in d1])
             span = {"월별": "", "주별": " 최근 6개월을 주마다 보여 줍니다.", "일별": " 최근 3개월을 날마다 보여 주고, 숫자는 최근 1개월만 적습니다."}[per]
             panes.append(f'<div data-flp="{c}|{per}"{"" if ci == 0 and pi == 0 else " hidden"}>{card}'
-                         f'<p style="{MS.SMALL}">{esc(title)}입니다.{span} 점을 누르면 그날 값이 나옵니다. {esc(note)}</p></div>')   # 그래프 제목 = 아래 안내 문구로 (12-15 사용자)
+                         f'<p style="{MS.SMALL}">{esc(title)}입니다.{span} 점을 누르면 그날 날짜와 값이 나옵니다. {esc(note)}</p></div>')   # 그래프 제목 = 아래 안내 문구로 (12-15 사용자)
     seg = lambda k, xs: ('<div class="mkt-tabs seg-row" role="tablist">' + "".join(
         f'<button class="seg" type="button" data-fl="{k}:{x}" aria-selected="{"true" if i == 0 else "false"}">{x}</button>' for i, x in enumerate(xs)) + "</div>")
     sw = f'<div class="wg-sw">{seg("c", [r[0] for r in rows])}{seg("p", ["월별", "주별", "일별"])}</div>'
