@@ -56,6 +56,7 @@ JOBS = [
     ("종목 새 카드 · 실적 예상 · 업종 순위", ["experiments/stock-radar/mock_earn_mom.py"]),   # 스페이스X · 엔비디아 — 정식 렌더러 + 정식 수집 파일 data/peer_fin.json (2026-11-22)
     ("Hot Issue · 종목 이슈", ["experiments/issue_store/mock_stock_issue.py"]),   # 엔비디아 CEO 사임 시안 (2026-11-15)
     ("디자인 샘플 · 그래프", ["experiments/design-samples/build_graphs.py"]),
+    ("디자인 샘플 · 그래프 등장 모션", ["experiments/design-samples/build_motion.py"]),
     ("디자인 샘플 · 팝업", ["experiments/design-samples/build_popups.py"]),
     ("디자인 샘플 · 아이콘 라벨", ["experiments/design-samples/build_samples.py"]),
     ("디자인 샘플 · 브랜드", ["experiments/design-samples/build_brand.py"]),
