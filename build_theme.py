@@ -269,6 +269,26 @@ body:has([data-krfacts]) .news-pop .rt-pop-head::after { right: 30px; }   /* New
 /* 그래프 확대 팝업 — 전체 화면 어두운 배경, 위 제목 줄 + 닫기, 가운데 가로 스크롤 그림, 아래 안내. 가이드 8절 */
 .img-pop { position: fixed; inset: 0; z-index: 1000; display: flex; flex-direction: column; background: rgba(15,23,42,.92); cursor: pointer; }   /* cursor:pointer — 아이폰은 누를 수 있는 모양이 없는 요소의 탭을 click 으로 올리지 않아 바깥 탭이 두 번째에야 닫혔다 */
 .img-pop-scroll img { cursor: default; }
+/* 그래프 등장 모션 — 글 화면을 내려 그래프가 보일 때 한 번. .gm = 준비(스크립트가 붙임), .in = 화면에 들어옴, 끝나면 스크립트가 둘 다 뗀다.
+   스크립트가 안 돌면 클래스가 없어 그래프는 그대로 보인다. 기준 길이 0.9초 */
+.post-body .gm .m-up, .post-body .gm .m-dn { transform: scaleY(0); }
+.post-body .gm .m-up { transform-origin: 50% 100%; }
+.post-body .gm .m-dn { transform-origin: 50% 0; }
+.post-body .gm.in .m-up, .post-body .gm.in .m-dn { transform: none; transition: transform .9s cubic-bezier(.22,.9,.3,1) var(--t, 0ms); }
+.post-body .gm .m-lbl { opacity: 0; }
+.post-body .gm.in .m-lbl { opacity: 1; transition: opacity .2s linear calc(var(--t, 0ms) + .54s); }
+.post-body .gm .m-line { stroke-dasharray: var(--len, 99999); stroke-dashoffset: var(--off, 99999); }
+.post-body .gm.in .m-line { stroke-dashoffset: 0; transition: stroke-dashoffset 1.35s ease-out; }
+.post-body .gm .m-dot { opacity: 0; }
+.post-body .gm.in .m-dot { opacity: 1; transition: opacity .16s linear calc(var(--f, 1) * 1.2s); }
+.post-body .gm .m-slide { translate: var(--dx, -40px) 0; }
+.post-body .gm.in .m-slide { translate: 0 0; transition: translate 1.08s cubic-bezier(.22,.9,.3,1); }
+.post-body .gm .m-fill { transform: scaleX(0); transform-origin: 0 50%; }
+.post-body .gm.in .m-fill { transform: none; transition: transform 1.08s cubic-bezier(.22,.9,.3,1) var(--t, 0ms); }
+.post-body .gm .m-wipe { clip-path: inset(0 100% 0 0 round 6px); }
+.post-body .gm.in .m-wipe { clip-path: inset(0 0 0 0 round 6px); transition: clip-path 1.08s cubic-bezier(.22,.9,.3,1); }
+.post-body .gm .m-needle { transform-box: view-box; transform-origin: var(--ox) var(--oy); transform: rotate(var(--rot, 0deg)); }
+.post-body .gm.in .m-needle { transform: rotate(0deg); transition: transform 1.26s cubic-bezier(.3,1.25,.5,1); }
 /* 인물 발언 — 추이 탭 인물 목록 · 인물 상세. 줄 눌림 표시, 상세 맨 위 '목록으로' 버튼 */
 .post-body [data-person].is-pressed, .post-body [data-person]:active { background-color: #EEF2F7; }
 /* 인물 발언 고정 머리: 글 제목을 네모 화살표와 함께 헤더 바로 아래 붙인다(top 은 JS 가 헤더 높이로), 아래 구분선, 본문만 스크롤.
