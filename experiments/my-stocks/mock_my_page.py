@@ -293,7 +293,8 @@ def rec_list(rows, noun):
 
 
 def hold_record(by_sym):
-    return record_tabs(REC, by_sym, REC_AVG)
+    """보유 종목 (거래, 수익) — 거래 = `매수 | 매도` 스위치, 수익 = 기간 · 판 종목 수익률 · 배당 · 낸 수수료 · 세금."""
+    return record_tabs(REC, by_sym, REC_AVG, split=True)
 
 
 def record_tabs(rec, by_sym, avg_map, why=None, paid=True, tail="", switch=True, split=False):
@@ -364,8 +365,9 @@ def record_tabs(rec, by_sym, avg_map, why=None, paid=True, tail="", switch=True,
     profit = (f'<div data-rg data-rstart="{start}">' + period_bar() + none + rcard(plc)
               + ('<div data-rsec>' + dk.sub_label("받은 배당은?") + rcard(divc) + '</div>' if divs else "") + '</div>'
               + (dk.sub_label("올해 낸 수수료 · 세금은?") + card(paidc) if paid else "") + tail)
-    if split:   # 모의투자 = `수익률`을 1단 탭으로 따로 — (기록 = 매수 · 매도, 수익률) 둘로 돌려줌
-        return subtabs("recmi", [("매수", rec_list(buys, "매수")), ("매도", rec_list(sells, "매도"))], top=4), profit
+    if split:   # `거래`(매수 · 매도)와 `수익`을 따로 탭으로 — (거래, 수익) 둘로 돌려줌 (12-15 사용자: 기록 → 거래 · 수익 분리)
+        k = "rec" if paid else "recmi"
+        return subtabs(k, [("매수", rec_list(buys, "매수")), ("매도", rec_list(sells, "매도"))], top=0 if switch else 4, switch=switch), profit
     return subtabs("rec", [("매수", rec_list(buys, "매수")), ("매도", rec_list(sells, "매도")), ("수익률", profit)], top=0 if switch else 4, switch=switch).replace('data-sub="rec:', f'data-sub="rec{"" if paid else "mi"}:').replace('data-subp="rec:', f'data-subp="rec{"" if paid else "mi"}:')
 
 
@@ -387,9 +389,11 @@ def hold_tab(held):
     # 총액 카드(보유 종목 페이지에서 정한 것 그대로) 아래 하위 탭 = 미국 종목 · 한국 종목 · 일정 · 뉴스 (12-14 사용자)
     # 종목 탭 = `가격 | 차트`(가격이 먼저, 12-14 밤 사용자). 가격 = 종목 줄(오늘 | 수익률 | 추세 · 수익금)
     sched, news = hold_schedule(held), hold_newstab(held)
-    tabs = ([("미국 종목", hold_view(us, "us") + foot)] if us else []) \
-        + ([("한국 종목", hold_view(kr, "kr") + foot)] if kr else []) \
-        + [("자산 흐름", hold_flow(held)), ("기록", hold_record({s["s"]: s for s, _, _ in held}))] \
+    trade, profit = hold_record({s["s"]: s for s, _, _ in held})
+    # 탭 이름은 짧게 = 미국 · 한국 · 자산 · 거래 · 수익 · 뉴스 · 일정 (12-15 사용자: `기록` → `거래`, 수익률 따로)
+    tabs = ([("미국", hold_view(us, "us") + foot)] if us else []) \
+        + ([("한국", hold_view(kr, "kr") + foot)] if kr else []) \
+        + [("자산", hold_flow(held)), ("거래", trade), ("수익", profit)] \
         + ([("뉴스", news)] if news else []) + ([("일정", sched)] if sched else [])   # 일정은 맨 뒤 (12-14 밤 사용자)
     return dk.cards(MS.grand_card(held)) + subtabs("hold", tabs, top=12, content=True) + hold_holders(held) + sheet
 
@@ -696,9 +700,9 @@ def invest_tab(signed):
 
 def invest_page():
     """모의투자 페이지 (12-15 사용자: 하위 탭이 많아 MY 안 탭에서 따로 한 페이지로, 탭 단계를 하나씩 올림).
-      1단 탭(테마 빨간 막대) = 자산 · 기록 · 세금 · 알림 · 순위 · 설정
-      자산 = 총자산 카드 → 알약 줄 `미국 종목 · 한국 종목 · 체결 대기 · 현금 · 자산 흐름 · 뉴스 · 일정` → 종목 탭 `가격 | 차트`(연필 없음 — 주문으로만 바뀜)
-      기록 = 알약 줄 `매수 · 매도 · 수익률` · 세금 · 알림 · 순위 · 설정 = 모의투자 목업 부품 그대로."""
+      1단 탭(테마 빨간 막대) = 자산 · 수익 · 거래 · 세금 · 알림 · 순위 · 설정
+      자산 = 총자산 카드 → 콘텐츠 탭 `미국 · 한국 · 미체결 · 현금 · 자산 · 뉴스 · 일정`(MY 보유 종목과 같은 짧은 이름, 12-15) → 종목 탭 `가격 | 차트`(연필 없음 — 주문으로만 바뀜)
+      거래 = 알약 줄 `매수 · 매도` · 세금 · 알림 · 순위 · 설정 = 모의투자 목업 부품 그대로."""
     st, held = MI.load()
     h3 = [(s, q, a) for s, q, a, *_ in held]
     us3 = [h for h in h3 if h[0]["m"] == "us"]
@@ -706,17 +710,17 @@ def invest_page():
     foot = (f'<div style="display:flex;align-items:center;gap:4px;padding:6px {dk.ALIGN_PX}px 4px;font-size:{dk.TINY};line-height:{dk.LH_TINY};color:{dk.NOTE};">'
             f'종가 기준 · 1달러 {MI.FX:,.0f}원{dk.tip(MI.DISCLAIM)}</div>')
     news, sched = hold_newstab(h3, ns="mi-"), hold_schedule(h3)
-    sub = ([("미국 종목", hold_view(us3, "us", pen=False) + foot)] if us3 else []) \
-        + ([("한국 종목", hold_view(kr3, "kr", pen=False) + foot)] if kr3 else []) \
-        + [("체결 대기", MI.pending_card(st)), ("현금", MI.cash_card()), ("자산 흐름", mi_flow(h3, round((MI.totals(held)[1] - MI.START) / MI.START * 100, 1)))] \
+    sub = ([("미국", hold_view(us3, "us", pen=False) + foot)] if us3 else []) \
+        + ([("한국", hold_view(kr3, "kr", pen=False) + foot)] if kr3 else []) \
+        + [("미체결", MI.pending_card(st)), ("현금", MI.cash_card()), ("자산", mi_flow(h3, round((MI.totals(held)[1] - MI.START) / MI.START * 100, 1)))] \
         + ([("뉴스", news)] if news else []) + ([("일정", sched)] if sched else [])
     asset = dk.cards(MI.wallet_head(held)) + subtabs("mia", sub, top=12, content=True) + hold_holders(h3)
     swcard, reset = MI.settings_parts()
     rec_log, rec_pl = mi_record(st)
     return ('<span data-lead="1" hidden></span>'
             + dk.section("자산", asset, tab="자산", one_line=True)
-            + dk.section("수익률", rec_pl, tab="수익률", one_line=True)
-            + dk.section("기록", rec_log, tab="기록", one_line=True)
+            + dk.section("수익", rec_pl, tab="수익", one_line=True)
+            + dk.section("거래", rec_log, tab="거래", one_line=True)
             + MI.tax_tab()
             + dk.section("알림", MI.alerts_body().replace('href="mock_invest-wallet.html"', 'data-mock="1" href="#"'), tab="알림", one_line=True)
             + MI.rank_locked()
