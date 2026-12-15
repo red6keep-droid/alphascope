@@ -8,7 +8,7 @@ mock_float_story(하락 편)를 그대로 만들고 모션만 더한다.
 - 글을 누르면 그 칸을 바로 끝까지 보여 줌. 기기 설정이 `동작 줄이기`면 모션 없이 바로 다 보임.
 - 글씨 = 낱말이 흐릿하다가 차례로 선명해짐(12-15 C안 확정 — 글자 쓰기 · 떠오름 · 한 줄씩 · 빛이 쓸고 감은 거둠).
 - 그림 = 걷히며 나타난 뒤 7초 동안 천천히 줌아웃.
-- 마지막 한마디 칸 = 배경 있는 얼굴 원 88(말풍선 = 펼친 칸 바탕보다 15% 어둡게, 말하기 = 한 바퀴 → 1초 쉼 → 한 바퀴 → 2초 쉼 → … 되풀이), 시선은 말풍선 쪽(오른쪽), 말할 때 테두리 빛(12-15 A안 확정 — 흉상 64 · 글 폭 얼굴 띠는 거둠).
+- 마지막 한마디 칸 = 배경 있는 얼굴 원 88(말풍선 = 펼친 칸 바탕보다 15% 어둡게, 말하기 = 한 바퀴 → 1초 쉼 → 한 바퀴 → 2초 쉼 → … 되풀이), 시선은 말풍선 쪽(오른쪽), 테두리는 가만히(12-15 A안 확정 · 말할 때 테두리 빛은 뺌 — 흉상 64 · 글 폭 얼굴 띠는 거둠).
 - 확인용: ?open=1 = 열자마자 펼침 · ?motion=0 = 모션 끔(지금 화면과 비교).
 출력: output/mock_diary_motion.html (커밋 안 함). AI 0 · 네트워크 0.
 """
@@ -19,15 +19,15 @@ import sys
 import mock_float_story as mfs
 
 OUT = os.path.join(mfs.BASE, "output", "mock_diary_motion.html")
-# 편마다 한마디 칸 얼굴: (멈춘 그림들, 말하는 움직이는 그림들, 말하는 캐릭터, 테두리 빛 (기본, 빛, 번짐 rgb), 한 번 말하기 ms, 출력)
+# 편마다 한마디 칸 얼굴: (멈춘 그림들, 말하는 움직이는 그림들, 말하는 캐릭터, 한 번 말하기 ms, 출력)
 #   움직이는 그림 k 는 멈춘 그림 k 에서 시작해 멈춘 그림 k+1 에서 끝남 → 말할 때마다 번갈아 써서 이음매가 없음
 #   하락 = 루프 첫 장면(cells/src/loop_down_b.png)에서 얼굴만 자른 자리 채우기(움직임 없음, CSS 들썩임)
 #   상승 = 사용자가 만든 말하는 영상 2차(cells/src/talk_up_src.gif 640×360 · 30장 · 고개가 오른쪽으로 갔다 거의 돌아옴)
 #          → 얼굴 둘레 330 정사각형(110,0 ~ 440,330) → 264 애니메이션 WebP 80, 한 번만 돎. a = 0 → 29 앞으로 · b = 29 → 0 거꾸로
 #          (끝 장면이 첫 장면과 조금 달라 한 방향 되풀이는 튐 → 앞으로 · 거꾸로 번갈아, 멈춘 그림 a = 0장 · b = 29장)
 TALKS = {
-    "down": (["img/talk_face_down.webp"], [], "하락이", ("#3A4E80", "#8CAAFF", "140,170,255"), 3000, OUT),
-    "up": (["img/talk_up_still_a.webp", "img/talk_up_still_b.webp"], ["img/talk_up_a.webp", "img/talk_up_b.webp"], "상승이", ("#5A3A26", "#F7A35C", "247,163,92"), 3000, os.path.join(mfs.BASE, "output", "mock_diary_motion_up.html")),
+    "down": (["img/talk_face_down.webp"], [], "하락이", 3000, OUT),
+    "up": (["img/talk_up_still_a.webp", "img/talk_up_still_b.webp"], ["img/talk_up_a.webp", "img/talk_up_b.webp"], "상승이", 3000, os.path.join(mfs.BASE, "output", "mock_diary_motion_up.html")),
 }
 
 CSS = """
@@ -44,14 +44,12 @@ CSS = """
 /* 글씨 = 낱말이 흐릿하다가 차례로 선명해짐(12-15 C안 확정) */
 #wf-diary.wf-mo .wf-u{display:inline-block;filter:blur(8px);}
 #wf-diary.wf-mo .wf-u.wf-on{filter:none;transition:opacity .6s ease,filter .7s ease;}
-/* 한마디 칸 = 배경 있는 얼굴 클로즈업 원 88(시선은 말풍선 쪽 오른쪽), 말하는 동안 테두리가 숨 쉬듯 빛남 */
+/* 한마디 칸 = 배경 있는 얼굴 클로즈업 원 88(시선은 말풍선 쪽 오른쪽), 테두리는 가만히 */
 #mo-replay{position:fixed;left:10px;bottom:10px;z-index:50;padding:6px 10px;border:0;border-radius:14px;background:#333;color:#fff;font-size:12px;font-family:inherit;opacity:.85;}
 #wf-diary .wf-say.sa-a{align-items:center;gap:12px;}
 #wf-diary .sa-a .wf-who{width:88px;height:88px;border-radius:50%;overflow:hidden;box-shadow:0 0 0 2px #26365F;transform-origin:50% 50%;}
 #wf-diary .sa-a .wf-who img{object-fit:cover;}
-#wf-diary .sa-a .wf-who.wf-talk{animation:wf-ring .9s ease-in-out infinite;}
 #wf-diary .sa-a .wf-who.wf-talk:not(.wf-anim) img{animation:wf-bob .32s ease-in-out infinite;}   /* 움직이는 그림이 없을 때만 들썩임 */
-@keyframes wf-ring{0%,100%{box-shadow:0 0 0 2px #3A4E80,0 0 0 0 rgba(140,170,255,.0);}50%{box-shadow:0 0 0 3px #8CAAFF,0 0 14px 4px rgba(140,170,255,.45);}}
 @keyframes wf-bob{0%,100%{transform:scale(1.04) translateY(0);}50%{transform:scale(1.06) translateY(-2px);}}
 #wf-diary .sa-a .wf-bub{border-radius:14px;}
 #wf-diary .sa-a .wf-bub::before{content:"";position:absolute;left:-7px;top:50%;margin-top:-7px;border:7px solid transparent;border-left:0;border-right-color:__BUB__;}
@@ -199,7 +197,7 @@ def main():
     sys.stdout.reconfigure(encoding="utf-8")
     make_faces()
     base_diary = mfs.DIARY
-    for mood, (stills, anims, who, ring, loop_ms, out) in TALKS.items():
+    for mood, (stills, anims, who, loop_ms, out) in TALKS.items():
         src, img, _ = mfs.MOODS[mood]
         mfs.MOODS[mood] = (src, img, out)
         mfs.DIARY = dict(base_diary, who=who)   # 일지 글은 하락 편 자리 채우기 그대로, 한마디 캐릭터만 그 편 주인공
@@ -208,8 +206,6 @@ def main():
         h = h.replace("[떠 있는 일지 원] ", "[일지 인트로 모션 · " + {"down": "하락", "up": "상승"}[mood] + "] ", 1)
         css = CSS
         for old, new in zip(mfs.NAVY, mfs.PANEL[mood]):
-            css = css.replace(old, new)
-        for old, new in zip(("#3A4E80", "#8CAAFF", "140,170,255"), ring):
             css = css.replace(old, new)
         css = css.replace("__BUB__", darker(mfs.PANEL[mood][0], 0.15))   # 말풍선 = 펼친 칸 바탕보다 15% 어둡게
         h = h.replace("</head>", css + "</head>", 1)
