@@ -22,9 +22,7 @@ OUT = os.path.join(mfs.BASE, "output", "mock_diary_motion.html")
 # 편마다 한마디 칸 얼굴: (멈춘 그림들, 말하는 움직이는 그림들, 말하는 캐릭터, 한 번 말하기 ms, 출력)
 #   움직이는 그림 k 는 멈춘 그림 k 에서 시작해 멈춘 그림 k+1 에서 끝남 → 말할 때마다 번갈아 써서 이음매가 없음
 #   하락 = 루프 첫 장면(cells/src/loop_down_b.png)에서 얼굴만 자른 자리 채우기(움직임 없음, CSS 들썩임)
-#   상승 = 사용자가 만든 말하는 영상 2차(cells/src/talk_up_src.gif 640×360 · 30장 · 고개가 오른쪽으로 갔다 거의 돌아옴)
-#          → 얼굴 둘레 330 정사각형(110,0 ~ 440,330) → 264 애니메이션 WebP 80, 한 번만 돎. a = 0 → 29 앞으로 · b = 29 → 0 거꾸로
-#          (끝 장면이 첫 장면과 조금 달라 한 방향 되풀이는 튐 → 앞으로 · 거꾸로 번갈아, 멈춘 그림 a = 0장 · b = 29장)
+#   상승 = 사용자가 만든 말하는 영상(build_talk_up 참고)
 TALKS = {
     "down": (["img/talk_face_down.webp"], [], "하락이", 3000, OUT),
     "up": (["img/talk_up_still_a.webp", "img/talk_up_still_b.webp"], ["img/talk_up_a.webp", "img/talk_up_b.webp"], "상승이", 3000, os.path.join(mfs.BASE, "output", "mock_diary_motion_up.html")),
@@ -193,27 +191,21 @@ def make_faces():
 
 
 def build_talk_up():
-    """상승이 말하는 그림 = 사용자가 만든 영상 2차(cells/src/talk_up_src.gif, 640×360 · 30장 · 로컬만, 없으면 건너뜀).
-    고개 = 0 ~ 8장 가만히 → 18장까지 오른쪽 → 23장까지 멈춤 → 돌아오다가 29장(입 다묾)에서 영상이 끝남(아직 움직이는 중).
-    → 22장까지는 그대로, 22 ~ 29장을 12장으로 늘이며 점점 느리게(끝에서 멈춤, 사이 장은 앞뒤 장을 섞음) = 34장 3.4초.
-    a = 앞으로 · b = 거꾸로(처음이 천천히 출발), 멈춘 그림 a = 0장 · b = 29장. 얼굴 둘레 330 정사각형 → 264, WebP 80, 한 번만 돎."""
+    """상승이 말하는 그림 = 사용자가 만든 영상 3차(cells/src/talk_up_src.gif, 640×360 · 30장 · 로컬만, 없으면 건너뜀).
+    고개 = 0 ~ 5장 가만히 → 말하며 기울고 끄덕임 → 22장부터 고개 멈춤 · 25장부터 입 다묾(첫 장면보다 오른쪽 22px) — 두 끝이 모두 멈춘 장면.
+    → 0 ~ 26장(2.7초, 입은 25장부터 다묾 · 뒤 멈춤 2장만 남김). a = 앞으로 · b = 거꾸로를 말할 때마다 번갈아(멈춘 그림 a = 0장 · b = 26장) → 이음매 없음.
+    얼굴 둘레 330 정사각형(150,0 ~ 480,330) → 264, WebP 80, 한 번만 돎."""
     from PIL import Image, ImageSequence
     src = os.path.join(mfs.BASE, "cells", "src", "talk_up_src.gif")
     if not os.path.exists(src):
         return
-    fr = [f.convert("RGB").crop((110, 0, 440, 330)).resize((264, 264), Image.LANCZOS) for f in ImageSequence.Iterator(Image.open(src))]
-    seq = fr[:22]
-    n = 12
-    for k in range(1, n + 1):
-        t = k / n
-        u = 22 + 7 * (1 - (1 - t) ** 2)   # 끝으로 갈수록 느려짐
-        i = int(u)
-        seq.append(fr[i] if i >= 29 else Image.blend(fr[i], fr[i + 1], u - i))
+    fr = [f.convert("RGB").crop((150, 0, 480, 330)).resize((264, 264), Image.LANCZOS) for f in ImageSequence.Iterator(Image.open(src))]
+    seq = fr[:27]
     img = os.path.join(mfs.BASE, "output", "img")
     for name, sq in (("a", seq), ("b", seq[::-1])):
         sq[0].save(os.path.join(img, f"talk_up_{name}.webp"), save_all=True, append_images=sq[1:], duration=100, loop=1, quality=80, method=6)
-    fr[0].save(os.path.join(img, "talk_up_still_a.webp"), quality=85)
-    fr[29].save(os.path.join(img, "talk_up_still_b.webp"), quality=85)
+    seq[0].save(os.path.join(img, "talk_up_still_a.webp"), quality=85)
+    seq[-1].save(os.path.join(img, "talk_up_still_b.webp"), quality=85)
     return len(seq) * 100
 
 
