@@ -60,8 +60,11 @@ CSS = """
 #wf-diary .wf-who img{display:block;width:100%;height:100%;object-fit:contain;}
 #wf-diary .wf-bub{position:relative;flex:1;padding:9px 13px;border-radius:14px 14px 14px 4px;background:__BUB__;color:#E5E9F2;}
 #wf-diary .wf-bub small{display:block;font-size:14px;line-height:20px;color:#9AA6BD;}
-#wf-diary.wf-mo .wf-who{opacity:0;transform:translateY(10px);}
-#wf-diary.wf-mo .wf-who.wf-shown{opacity:1;transform:none;transition:opacity .3s,transform .3s;}
+/* 원 = 작게 흐릿하다가 커지며 선명해짐 · 말풍선 = 원 쪽에서 흐릿하게 밀려 나오며 선명해짐(글씨와 같은 흐림 → 선명 결) */
+#wf-diary.wf-mo .wf-who{opacity:0;transform:scale(.6);filter:blur(6px);}
+#wf-diary.wf-mo .wf-who.wf-shown{opacity:1;transform:none;filter:none;transition:opacity .5s ease,transform .6s cubic-bezier(.2,1.3,.4,1),filter .6s ease;}
+#wf-diary.wf-mo .wf-bub{opacity:0;transform:translateX(-14px);filter:blur(6px);}
+#wf-diary.wf-mo .wf-bub.wf-shown{opacity:1;transform:none;filter:none;transition:opacity .5s ease,transform .5s cubic-bezier(.2,.8,.2,1),filter .6s ease;}
 #wf-diary.wf-mo .wf-w{opacity:0;display:inline-block;transform:translateY(6px) scale(.9);}
 #wf-diary.wf-mo .wf-w.wf-on{opacity:1;transform:none;transition:opacity .15s,transform .2s cubic-bezier(.3,1.6,.5,1);}
 </style>
@@ -136,25 +139,29 @@ JS = """
     else if(el.classList.contains('wf-q')) steps.push({el:el, run:function(done){ el.classList.add('wf-shown'); T(done,450); }, end:function(){ el.classList.add('wf-shown'); }});
     else if(el.classList.contains('wf-say')){
       var ws=lineEl.querySelectorAll('.wf-w'), st2={el:el, stop:false};
-      st2.run=function(done){ whoEl.classList.add('wf-shown');
+      var bubEl=say.querySelector('.wf-bub');
+      st2.run=function(done){ whoEl.classList.add('wf-shown'); T(function(){ bubEl.classList.add('wf-shown'); },300);   // 원 → 말풍선 → 말
         T(function(){ talk(1); var i=0;
           (function next(){ if(st2.stop) return;
             if(i>=ws.length){ finishLoop(function(){ done(); cycle(); }); return; }
             var w=ws[i++]; w.classList.add('wf-on');
             T(next, 170 + w.textContent.length*35 + (/[.,?!]$/.test(w.textContent)?260:0));   // 긴 낱말 · 문장 끝은 조금 쉼
-          })(); },350); };
-      st2.end=function(){ st2.stop=true; whoEl.classList.add('wf-shown'); talk(0); cyc=0; cycle(); ws.forEach(function(w){ w.classList.add('wf-on'); }); };
+          })(); },750); };
+      st2.end=function(){ st2.stop=true; whoEl.classList.add('wf-shown'); bubEl.classList.add('wf-shown'); talk(0); cyc=0; cycle(); ws.forEach(function(w){ w.classList.add('wf-on'); }); };
       steps.push(st2);
     }
   });
   var cur=0, busy=false, seen=new Set();
   function pump(){   // 앞 것이 끝났고 다음 것이 화면에 들어와 있으면 시작
     if(busy||cur>=steps.length||!diary.classList.contains('wf-on')) return;
-    var s=steps[cur]; if(!seen.has(s.el)) return;
+    var s=steps[cur];
+    if(!seen.has(s.el) && s.el.getBoundingClientRect().top < innerHeight*0.82) seen.add(s.el);   // 빠르게 스크롤해 이미 지나간 칸도 본 것으로(안 그러면 거기서 멈춤)
+    if(!seen.has(s.el)) return;
     busy=true; s.run(function(){ s.finished=true; busy=false; cur++; pump(); });
   }
   var io=new IntersectionObserver(function(es){ es.forEach(function(e){ if(e.isIntersecting) seen.add(e.target); }); pump(); }, {threshold:0, rootMargin:'0px 0px -18%% 0px'});
   steps.forEach(function(s){ io.observe(s.el); });
+  window.addEventListener('scroll', function(){ pump(); }, {passive:true});
   // 누르면 그 칸까지 바로 다 보임(기다리기 싫은 독자)
   diary.addEventListener('click', function(e){
     if(e.target.closest('button')) return;
@@ -185,6 +192,31 @@ def make_faces():
         im.crop(face).resize((264, 264), Image.LANCZOS).save(os.path.join(mfs.BASE, "output", "img", f"talk_face_{k}.webp"), quality=88)
 
 
+def build_talk_up():
+    """상승이 말하는 그림 = 사용자가 만든 영상 2차(cells/src/talk_up_src.gif, 640×360 · 30장 · 로컬만, 없으면 건너뜀).
+    고개 = 0 ~ 8장 가만히 → 18장까지 오른쪽 → 23장까지 멈춤 → 돌아오다가 29장(입 다묾)에서 영상이 끝남(아직 움직이는 중).
+    → 22장까지는 그대로, 22 ~ 29장을 12장으로 늘이며 점점 느리게(끝에서 멈춤, 사이 장은 앞뒤 장을 섞음) = 34장 3.4초.
+    a = 앞으로 · b = 거꾸로(처음이 천천히 출발), 멈춘 그림 a = 0장 · b = 29장. 얼굴 둘레 330 정사각형 → 264, WebP 80, 한 번만 돎."""
+    from PIL import Image, ImageSequence
+    src = os.path.join(mfs.BASE, "cells", "src", "talk_up_src.gif")
+    if not os.path.exists(src):
+        return
+    fr = [f.convert("RGB").crop((110, 0, 440, 330)).resize((264, 264), Image.LANCZOS) for f in ImageSequence.Iterator(Image.open(src))]
+    seq = fr[:22]
+    n = 12
+    for k in range(1, n + 1):
+        t = k / n
+        u = 22 + 7 * (1 - (1 - t) ** 2)   # 끝으로 갈수록 느려짐
+        i = int(u)
+        seq.append(fr[i] if i >= 29 else Image.blend(fr[i], fr[i + 1], u - i))
+    img = os.path.join(mfs.BASE, "output", "img")
+    for name, sq in (("a", seq), ("b", seq[::-1])):
+        sq[0].save(os.path.join(img, f"talk_up_{name}.webp"), save_all=True, append_images=sq[1:], duration=100, loop=1, quality=80, method=6)
+    fr[0].save(os.path.join(img, "talk_up_still_a.webp"), quality=85)
+    fr[29].save(os.path.join(img, "talk_up_still_b.webp"), quality=85)
+    return len(seq) * 100
+
+
 def darker(hexc, r):
     """#RRGGBB 를 r 만큼 어둡게(각 색 × (1 - r))."""
     c = [int(hexc[i:i + 2], 16) for i in (1, 3, 5)]
@@ -194,6 +226,9 @@ def darker(hexc, r):
 def main():
     sys.stdout.reconfigure(encoding="utf-8")
     make_faces()
+    ms = build_talk_up()
+    if ms:
+        TALKS["up"] = TALKS["up"][:3] + (ms,) + TALKS["up"][4:]   # 한 번 말하기 = 그림 길이
     base_diary = mfs.DIARY
     for mood, (stills, anims, who, loop_ms, out) in TALKS.items():
         src, img, _ = mfs.MOODS[mood]
