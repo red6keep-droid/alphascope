@@ -510,6 +510,18 @@ def trim_fix(key, raw, fails, limit=3):
     return raw, fails, gone
 
 
+def fresh_write(key, p):
+    """세 판 · 고침 뒤에도 안 낼 편(held) = 앞 글을 버리고 처음부터 한 번 더 쓴다 — 고쳐 쓰기는 같은 문장을 되풀이하는 일이 잦고, 새 글은 첫 판 통과가 절반쯤.
+    돌려줌 = (raw, fails) · 호출 실패면 None."""
+    try:
+        new = pool().generate_json(p, temperature=0.7, steps=[WRITERS[0]], quiet=True)
+    except Exception as e:  # noqa: BLE001
+        print(f"  {key} 새로 쓰기 실패 — {type(e).__name__}", flush=True)
+        return None
+    _, _, ch = D4.all_checks(key, new)
+    return new, [(c, a, x) for c, a, y, x in ch if not y]
+
+
 def _hard(fails):
     """내지 않거나 칸을 빼게 만드는 걸림 → (첫 칸 · 편 전체 걸림?, 걸린 칸 수). 작을수록 낫다."""
     bad = {c for c, a, _ in fails if a not in SOFT and a not in Q_CHECKS}
@@ -606,6 +618,23 @@ def one_edition(key, text, df, st, dry=False):
         rec_out.update(writes=out["writes"] + 1, models=list(pool().models[-(out["writes"] + 1):]), extra=extra)
     raw, fails, say_dropped = drop_say(key, raw, fails)
     status, v, info, drop = assemble_out(key, raw, fails)
+    if status == "held":
+        fr = fresh_write(key, p)
+        if fr:
+            r2, f2, t2 = trim_fix(key, fr[0], fr[1])
+            r2, f2, sd2 = drop_say(key, r2, f2)
+            s2, v2, i2, d2 = assemble_out(key, r2, f2)
+            print(f"  {key} 처음부터 새로 한 번 더: 걸림 {len(fails)} → {len(f2)} · {s2}", flush=True)
+            rec_out["writes"] = rec_out["writes"] + 1
+            rec_out["models"] = list(pool().models[-rec_out["writes"]:])
+            rec_out["fresh"] = {"status": s2, "before_fails": [[c2, a, str(x)] for c2, a, x in fails]}
+            if s2 != "held":
+                rec_out["fresh"]["before_raw"] = raw
+                raw, fails, say_dropped, status, v, info, drop = r2, f2, sd2, s2, v2, i2, d2
+                rec_out.pop("trimmed", None)
+                if t2:
+                    rec_out["trimmed"] = t2
+                out["tries"].append({"raw": raw, "fails": fails})   # 끝 물음 · 소재(D7.final)가 새 글에서 나오게
     if say_dropped:
         info = dict(info, say_dropped=True)
         rec_out["say_dropped"] = True
