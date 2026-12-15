@@ -277,7 +277,7 @@ def hold_record(by_sym):
     return record_tabs(REC, by_sym, REC_AVG)
 
 
-def record_tabs(rec, by_sym, avg_map, why=None, paid=True, tail="", switch=True):
+def record_tabs(rec, by_sym, avg_map, why=None, paid=True, tail="", switch=True, split=False):
     """기록 = 하위 탭 `매수 · 매도 · 수익률` (12-15 사용자).
       매수 = 추가 매수 · 직접 수정 · 처음 적음(평균 매수가가 바뀌는 줄) — 줄마다 낸 수수료
       매도 = 판 줄 — 받은 돈(수수료 · 세금 뺌)
@@ -345,6 +345,8 @@ def record_tabs(rec, by_sym, avg_map, why=None, paid=True, tail="", switch=True)
     profit = (f'<div data-rg data-rstart="{start}">' + period_bar() + none + rcard(plc)
               + ('<div data-rsec>' + dk.sub_label("받은 배당은?") + rcard(divc) + '</div>' if divs else "") + '</div>'
               + (dk.sub_label("올해 낸 수수료 · 세금은?") + card(paidc) if paid else "") + tail)
+    if split:   # 모의투자 = `수익률`을 1단 탭으로 따로 — (기록 = 매수 · 매도, 수익률) 둘로 돌려줌
+        return subtabs("recmi", [("매수", rec_list(buys, "매수")), ("매도", rec_list(sells, "매도"))], top=4), profit
     return subtabs("rec", [("매수", rec_list(buys, "매수")), ("매도", rec_list(sells, "매도")), ("수익률", profit)], top=0 if switch else 4, switch=switch).replace('data-sub="rec:', f'data-sub="rec{"" if paid else "mi"}:').replace('data-subp="rec:', f'data-subp="rec{"" if paid else "mi"}:')
 
 
@@ -660,7 +662,7 @@ def mi_record(st):
     낸 수수료 · 세금 합계는 모의투자 `세금` 탭에 있어 여기서는 뺀다."""
     years = unh2(MI.record_tab(st))
     years = years[years.index(dk.sub_label("해마다 성적은?")):]
-    return record_tabs(MI_REC, st, MI_AVG, why=MI_WHY, paid=False, tail=years, switch=False)
+    return record_tabs(MI_REC, st, MI_AVG, why=MI_WHY, paid=False, tail=years, switch=False, split=True)
 
 
 INVEST_PAGE = "mock_my-page-invest.html"   # 모의투자 = 따로 한 페이지(제목 `모의투자` · 뒤로 가기 = MY)
@@ -691,9 +693,11 @@ def invest_page():
         + ([("뉴스", news)] if news else []) + ([("일정", sched)] if sched else [])
     asset = dk.cards(MI.wallet_head(held)) + subtabs("mia", sub, top=8) + hold_holders(h3)
     swcard, reset = MI.settings_parts()
+    rec_log, rec_pl = mi_record(st)
     return ('<span data-lead="1" hidden></span>'
             + dk.section("자산", asset + MI.disclaim(), tab="자산", one_line=True)
-            + dk.section("기록", mi_record(st), tab="기록", one_line=True)
+            + dk.section("수익률", rec_pl, tab="수익률", one_line=True)
+            + dk.section("기록", rec_log, tab="기록", one_line=True)
             + MI.tax_tab()
             + dk.section("알림", MI.alerts_body().replace('href="mock_invest-wallet.html"', 'data-mock="1" href="#"'), tab="알림", one_line=True)
             + MI.rank_locked()
