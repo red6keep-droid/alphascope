@@ -437,6 +437,10 @@ def stage_publish(a):
             except Exception as e:  # noqa: BLE001 — 초안이 남아도 공개 글은 나갔다
                 log(f"시험 초안 못 지움 {p['slug']}: {str(e)[:80]}")
         sent += 1
+        try:   # 방금 낸 글도 같은 일 판정 대상으로 — 한 회차에 같은 일 두 편(2곳 이상 사건 · 1급 한 곳 사건)이 오면 뒤 글은 이 글에 이어 쓴다
+            done = {s: bp for s, bp in blog.existing(drafts=True).items() if a.draft or str(bp.get("status") or "").upper() != "DRAFT"}
+        except Exception as e:  # noqa: BLE001
+            log(f"글 목록 다시 읽기 실패 — 이번 회차 안 같은 일 판정은 앞 목록으로: {str(e)[:80]}")
         record("draft" if a.draft else "publish", p, meta, {"url": url, "dir_check": DC.ask(p, log)})
         log(f"{'초안' if a.draft else '발행'} — {title} · 기준 {meta['basis']} · {url}")
     log(f"끝 — {'초안' if a.draft else '발행'} {sent}편 · 검사 걸림 {blocked}편")
