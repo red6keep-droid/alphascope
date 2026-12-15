@@ -1,140 +1,168 @@
 {
-  "updated_at": "2026-12-14 21:47:08 UTC",
+  "updated_at": "2026-12-15 12:47:14 UTC",
   "items": [
     {
-      "title": "Judge dismisses criminal leak case against James Comey",
-      "title_ko": "판사, 제임스 코미 전 FBI 국장에 대한 형사 기밀유출 사건 기각",
-      "summary_ko": "텍사스 데이터 센터, 주 전력망 수요 세 배로 늘리고 오스틴시 거의 크기의 토지 차지할 수 있어",
+      "title": "Higher gift prices loom over holiday shopping, but few shoppers plan to spend more, CNBC survey finds",
       "source": "CNBC",
-      "link": "https://www.cnbc.com/2026/12/14/james-comey-doj-leak-case-dismissed.html",
-      "published": "2026-12-14 21:45:50",
+      "link": "https://www.cnbc.com/2026/12/15/holiday-shopping-gift-prices-survey-2026.html",
+      "published": "2026-12-15 12:26:17",
+      "title_ko": "CNBC 조사: 홀리데이 쇼핑 물가 상승 우려에도 지출 확대 계획은 적어",
+      "summary_ko": "지출을 늘릴 계획인 이들 중 46%는 비용 상승을 이유로 지목",
+      "lines": [
+        "CNBC 여론조사에서 유권자 71%가 연말 선물 가격 상승을 체감 또는 예상",
+        "연말 선물 지출을 늘릴 계획인 응답자 중 46%가 물가 상승을 이유로 지목",
+        "올해 연말 쇼핑에서 지출을 늘릴 것이라고 답한 쇼핑객은 16% (예상)"
+      ]
+    },
+    {
+      "title": "Santoli: How the stock market lost its mojo instead of getting a normal year-end bid",
+      "title_ko": "산톨리: 주식시장이 평범한 연말 매수세 대신 활력을 잃은 이유",
+      "summary_ko": "트럼프 사이버 수장 지명자, 펜타곤의 AI 거기업 블랙리스트 지정 도운 뒤 앤트로픽에 투자",
+      "source": "CNBC",
+      "link": "https://www.cnbc.com/2026/12/15/santoli-how-stock-market-lost-mojo.html",
+      "published": "2026-12-15 12:24:43",
       "tag": "그 밖",
-      "bundle": 3,
+      "bundle": 4,
       "lines": [
-        "판사, 제임스 코미 전 FBI 국장에 대한 형사 기밀유출 사건 기각",
-        "텍사스 데이터 센터, 주 전력망 수요 세 배로 늘리고 오스틴시 거의 크기의 토지 차지할 수 있어",
-        "고용주의 401(k)를 건너뛰어야 할까? 재무 설계사들이 말하는 내용"
+        "산톨리: 주식시장이 평범한 연말 매수세 대신 활력을 잃은 이유",
+        "트럼프 사이버 수장 지명자, 펜타곤의 AI 거기업 블랙리스트 지정 도운 뒤 앤트로픽에 투자",
+        "젤렌스키 대통령, 유럽 지도자들의 푸틴 압박에 사임 표명",
+        "미·중 무역 휴전 합의 1월 10일 만료 예정"
       ]
     },
     {
-      "title": "Oracle stock pops on earnings beat and 80% jump in cloud revenue",
+      "title": "Pfizer unveils soft 2027 forecast, expecting $5 billion hit from patent expirations",
       "source": "CNBC",
-      "link": "https://www.cnbc.com/2026/12/14/oracle-orcl-q2-earnings-report-2027.html",
-      "published": "2026-12-14 21:36:24",
-      "title_ko": "오라클 주가, 실적 호조와 클라우드 매출 80% 급증에 상승",
-      "summary_ko": "자본 비용 상승 속에서 분기 실적 보고서 발표",
+      "link": "https://www.cnbc.com/2026/12/15/pfizer-2027-earnings-guidance.html",
+      "published": "2026-12-15 12:13:43",
+      "title_ko": "화이자, 특허 만료로 50억 달러 타격 예상하며 부진한 2027년 전망 발표",
+      "summary_ko": "화이자는 특정 구형 제품의 독점권 상실로 내년에 전년 대비 50억 달러의 매출 타격을 입을 것이라고 구체적으로 언급",
       "lines": [
-        "오라클의 2분기 매출 38% 증가",
-        "오라클의 순이익 49억 6000만 달러로 감소",
-        "오라클 시간외 거래 주가 약 6% 상승"
+        "화이자가 특허 만료로 내년 50억 달러 규모의 매출 타격을 예상",
+        "화이자의 내년 조정 주당순이익 전망치가 2.70~2.90달러로 집계"
       ]
     },
     {
-      "title": "Stellantis stock falls as automaker cuts North American production to reduce inventories, costs",
+      "title": "Apple starts shipping first U.S.-made Mac minis from Houston",
       "source": "CNBC",
-      "link": "https://www.cnbc.com/2026/12/14/stellantis-idle-north-american-plants.html",
-      "published": "2026-12-14 21:18:33",
-      "title_ko": "스텔란티스, 재고 및 비용 절감을 위해 북미 생산 축소하면서 주가 하락",
-      "summary_ko": "재고를 낮추고 비용을 줄이기 위해 북미 조립 공장을 일정 기간 가동 중단할 예정",
+      "link": "https://www.cnbc.com/2026/12/15/apple-starts-shipping-first-us-made-mac-minis-from-houston.html",
+      "published": "2026-12-15 12:00:01",
+      "title_ko": "애플, 휴스턴서 최초의 미국산 맥 미니 출하 개시",
+      "summary_ko": "애플은 올해 초 일부 컴퓨터 생산을 미국으로 이전한 후 휴스턴 공장에서 맥 미니 출하를 시작함",
       "lines": [
-        "스텔란티스, 북미 조립 공장 가동 중단 계획 발표",
-        "재고 감축 및 비용 절감 목적의 9개 사업장 대상 조치"
+        "애플의 휴스턴 공장 미국산 맥 미니 출하 시작",
+        "맥 미니 미국 고객 배송 다음 주 예정"
       ]
     },
     {
-      "title": "Principal says customers can view accounts after outage, but full functionality not yet restored",
-      "source": "CNBC",
-      "link": "https://www.cnbc.com/2026/12/14/principal-financial-401k-outage.html",
-      "published": "2026-12-14 21:13:44",
-      "title_ko": "프린시펄, 장애 후 고객 계좌 조회 가능하나 완전한 기능은 아직 복구되지 않았다고 밝혀",
-      "summary_ko": "1주일 이상 지속된 장애 이후 고객들이 로그인하여 계좌를 확인할 수 있다고 발표",
-      "lines": [
-        "프린시펄 파이낸셜 그룹, 시스템 장애 이후 계좌 조회 재개 발표",
-        "12일간 이어진 전산 중단 사태 발생"
-      ]
-    },
-    {
-      "title": "Google dives deeper into AI agents, while Disney welcomes TikTok videos",
-      "title_ko": "구글은 AI 에이전트에 더 깊이 파고들고, 디즈니는  TikTok 영상을 환영한다",
-      "summary_ko": "애플, 피드백 반영 위해 애플 워치용 AI 청취 기능 지연",
-      "source": "CNBC",
-      "link": "https://www.cnbc.com/investingclub/2026/12/14/google-dives-deeper-into-ai-agents-while-disney-welcomes-tiktok-videos.html",
-      "published": "2026-12-14 20:12:53",
-      "tag": "기업 사건",
-      "bundle": 3,
-      "lines": [
-        "구글은 AI 에이전트에 더 깊이 파고들고, 디즈니는  TikTok 영상을 환영한다",
-        "애플, 피드백 반영 위해 애플 워치용 AI 청취 기능 지연",
-        "구글, 뮤즈 및 도츠와 경쟁하기 위해 제미나이 AI 에이전트 전면 개편"
-      ]
-    },
-    {
-      "title": "OpenAI rolls out AI that lets users control a computer by talking to it",
-      "source": "CNBC",
-      "link": "https://www.cnbc.com/2026/12/14/openai-rolls-out-skydive-lets-users-control-computer-by-talking-to-it.html",
-      "published": "2026-12-14 20:12:47",
-      "title_ko": "오픈에이아이, 말로 컴퓨터를 제어할 수 있는 AI 출시",
-      "summary_ko": "사용자가 말로 컴퓨터를 제어할 수 있는 스카이다이브 인터페이스 공개",
-      "lines": [
-        "오픈에이아이의 월요일 스카이파이브 인터페이스 공개",
-        "기존 기능 대비 10배 이상 빠른 속도"
-      ]
-    },
-    {
-      "title": "If AI volatility is wrecking your portfolio, check out this sleepy industrial giant, says Mike Khouw",
-      "source": "CNBC",
-      "link": "https://www.cnbc.com/2026/12/14/if-ai-volatility-is-wrecking-your-portfolio-check-out-this-sleepy-industrial-giant-says-mike-khouw.html",
-      "published": "2026-12-14 19:47:54",
-      "title_ko": "AI 변동성이 포트폴리오를 망치고 있다면 이 조용한 산업 거물에 주목하라고 마이크 쿠우는 말한다",
-      "summary_ko": "간과된 잉거솔랜드의 주식이 변동성 장세에서 안정적인 수익 제공 가능",
-      "lines": [
-        "잉거솔랜드의 1월 80달러 풋옵션 마감",
-        "금요일 종가 기준 85.06달러 기록"
-      ]
-    },
-    {
-      "title": "Invest in gold?: The price outlook for 2027 as the market, U.S. dollar and rates weigh on metals",
-      "source": "CNBC",
-      "link": "https://www.cnbc.com/2026/12/14/should-you-invest-in-gold-in-2027.html",
-      "published": "2026-12-14 19:43:22",
-      "title_ko": "금에 투자해야 할까: 시장, 미 달러화, 금리가 금속에 영향을 미치는 2027년 가격 전망",
-      "summary_ko": "강한 달러와 높은 금리가 금 가격에 하방 압력으로 작용 가능",
-      "lines": [
-        "달러 강세와 고금리의 금 가격 하락 압박",
-        "금의 4년 만의 첫 연간 하락세 기록 전망"
-      ]
-    },
-    {
-      "title": "금리 인상 압박과 연준 정책",
-      "title_ko": "금리 인상 압박과 연준 정책",
-      "summary_ko": "금리 정책 불확실성과 시장에 미치는 영향이 지속 중",
-      "source": "CNBC",
-      "link": "https://www.youtube.com/watch?v=oURwtXvqhNs",
-      "published": "2026-12-14 18:40:21",
-      "kind": "media",
-      "tag": "금리 · 연준",
-      "direction": "negative",
-      "n_channels": 4,
-      "lines": [
-        "짐 레벤탈 발언 : 연준의 향후 정책 방향에 대한 불확실성 상존",
-        "스테파니 링크 발언 : 경제는 추가 금리 인상을 견딜 수 있을 것으로 봄"
-      ]
-    },
-    {
-      "title": "트럼프 이란 관련 발언 및 G20 정상회의 개최",
-      "title_ko": "트럼프 이란 관련 발언 및 G20 정상회의 개최",
-      "summary_ko": "트럼프 대통령이 G20 정상회의를 주재하고 이란에 대한 강경 발언을 공개",
-      "source": "CNBC",
-      "link": "https://www.youtube.com/watch?v=_tMdn6TBEac",
-      "published": "2026-12-14 15:01:32",
+      "title": "G20 미중 정상회담",
+      "title_ko": "G20 미중 정상회담",
+      "summary_ko": "트럼프와 시진핑의 G20 회담은 무역 협상과 AI 규제 등 주요 현안에 대한 실질적 진전 여부가 관건",
+      "source": "블룸버그",
+      "link": "https://www.youtube.com/watch?v=pH4EoukIqlc",
+      "published": "2026-12-15 11:57:53",
       "kind": "media",
       "tag": "지정학",
       "direction": "neutral",
-      "n_channels": 2,
+      "n_channels": 3,
       "lines": [
-        "트럼프 대통령 이란 관련 군사 작전 제한 시도 비판",
-        "플로리다에서 G20 정상회의 개최",
-        "CNBC 기자 발언 : 트럼프 대통령 중국 시진핑 주석과 만찬 및 무역 협상 예정"
+        "트럼프 대통령과 시진핑 주석의 G20 정상회의 기간 비공개 만찬 예정",
+        "블룸버그 유럽 담당 수석 특파원 발언 : 이번 회담에서 구체적인 무역 합의가 도출될 가능성은 낮게 평가"
+      ]
+    },
+    {
+      "title": "Tesla shares rise as Musk's EV maker gets EU approval for assisted driving system",
+      "source": "CNBC",
+      "link": "https://www.cnbc.com/2026/12/15/tesla-eu-assisted-driving.html",
+      "published": "2026-12-15 11:56:54",
+      "title_ko": "테슬라 주가 상승, 머스크의 전기차 업체 EU서 주행 보조 시스템 승인 획득",
+      "summary_ko": "테슬라는 유럽연합 국가들이 자사의 주행 보조 시스템에 찬성 투표를 했다고 밝힘",
+      "lines": [
+        "유럽연합의 테슬라 주행 보조 시스템 승인",
+        "시간외 거래에서 테슬라 주가 1.88% 상승"
+      ]
+    },
+    {
+      "title": "Read the email threatening to end the Lakers' TV deal",
+      "source": "CNBC",
+      "link": "https://www.cnbc.com/2026/12/14/read-the-email-threatening-to-end-the-lakers-tv-deal.html",
+      "published": "2026-12-15 10:29:23",
+      "title_ko": "레이커스 TV 중계권 계약 해지 위협 이메일 내용 공개",
+      "summary_ko": "차터 커뮤니케이션즈는 12월 31일부터 레이커스에 연간 TV 중계권료 지급을 중단할 계획이라고 통보",
+      "lines": [
+        "차터 커뮤니케이션스의 레이커스 TV 중계권료 지급 중단 통보",
+        "2026년 12월 31일 이후 TV 권리 수수료 지급 중단 계획"
+      ]
+    },
+    {
+      "title": "Exxon told senators a proposed oil windfall tax would raise fuel costs",
+      "source": "CNBC",
+      "link": "https://www.cnbc.com/2026/12/15/exxon-windfall-tax-iran-war-oil-profits.html",
+      "published": "2026-12-15 10:00:01",
+      "title_ko": "엑슨모빌, 상원에 제안된 석유 초과이윤세가 연료비를 인상할 것이라고 경고",
+      "summary_ko": "엑슨모빌은 과도한 초과이윤세가 연료비를 인상할 것이라고 경고",
+      "lines": [
+        "엘리자베스 워런 및 셸든 화이트하우스 상원의원의 6월 조사 착수",
+        "엑슨모빌의 과도한 윈드폴 세금 부과 시 연료비 상승 경고",
+        "미국과 이스라엘의 이란 전쟁 개시 시점인 2월 28일"
+      ]
+    },
+    {
+      "title": "Nvidia shares erase all gains since Jensen Huang returned as CEO",
+      "source": "CNBC",
+      "link": "https://www.cnbc.com/2026/12/15/nvidia-stock-jensen-huang-return.html",
+      "published": "2026-12-15 09:10:31",
+      "title_ko": "엔비디아 주가, 젠슨 황 CEO 복귀 이후 상승분 모두 반납",
+      "summary_ko": "엔비디아 주가는 123.62달러로 마감하여 2025년 5월 이후 최저치를 기록",
+      "lines": [
+        "엔비디아 주가 3.1% 하락 기록",
+        "엔비디아 종가 123.62달러 기록",
+        "스톤엑스 코디 에크리 애널리스트 엔비디아 목표주가 200달러로 하향 조정"
+      ]
+    },
+    {
+      "title": "Trump touts $500 billion India trade deal as 'one of the biggest ever.' Here are 3 big takeaways",
+      "source": "CNBC",
+      "link": "https://www.cnbc.com/2026/12/15/india-us-trade-g20-trump-modi.html",
+      "published": "2026-12-15 08:33:48",
+      "title_ko": "트럼프, 5,000억 달러 규모 인도 무역 협정을 '역대 최대 규모 중 하나'로 치켜세워... 주요 시사점 3가지",
+      "summary_ko": "양측의 열광적인 발표에도 불구하고 협정에 대한 세부 사항은 부족한 상태",
+      "lines": [
+        "미국과 인도 5000억 달러 규모 임시 무역 협정 체결 발표",
+        "미국과 인도 무역 협정 프레임워크 2월 합의"
+      ]
+    },
+    {
+      "title": "미국 달러화 강세와 연준 추가 금리 인상",
+      "title_ko": "미국 달러화 강세와 연준 추가 금리 인상",
+      "summary_ko": "내년 추가 금리 인상 예상과 유동성 선호 현상으로 미국 달러화가 강세를 보임",
+      "source": "블룸버그",
+      "link": "https://www.youtube.com/watch?v=lNT1UM88NOQ",
+      "published": "2026-12-15 08:29:45",
+      "kind": "media",
+      "tag": "금리 · 연준",
+      "direction": "negative",
+      "n_channels": 7,
+      "lines": [
+        "미국 달러화 2025년 4월 이후 최고치 기록",
+        "블룸버그 기자 발언 : 내년 추가 금리 인상 예상",
+        "블룸버그 기자 발언 : 투자자들이 가장 유동성이 높은 통화를 보유하도록 보상받는 시나리오"
+      ]
+    },
+    {
+      "title": "미국 반도체 장비 수출 통제 및 매치법",
+      "title_ko": "미국 반도체 장비 수출 통제 및 매치법",
+      "summary_ko": "미국의 대중국 반도체 장비 유지보수 규제 강화 우려로 칩 장비사들의 낙폭이 컸다",
+      "source": "MTN 투자뉴스7",
+      "link": "https://www.youtube.com/watch?v=3g0K3hmqk4I",
+      "published": "2026-12-14 22:44:37",
+      "kind": "media",
+      "tag": "규제 · 산업정책",
+      "direction": "negative",
+      "n_channels": 3,
+      "lines": [
+        "하원 규칙위 매치법 재심의 진행 및 동맹국 장비 통제 압박",
+        "MTN 투자뉴스7 진행자 발언 : 중국 사업 비중이 높은 장비사들의 실적 피해 우려가 커짐"
       ]
     }
   ]

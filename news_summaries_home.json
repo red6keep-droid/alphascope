@@ -1,53 +1,4 @@
 {
- "87db738e7868": {
-  "lines": [
-   "테슬라와 스페이스엑스의 합병 협상 종료",
-   "칼시의 합병 성사 확률 55%로 하락"
-  ],
-  "tags": [
-   {
-    "scope": "stock",
-    "tickers": [
-     "TSLA"
-    ],
-    "sector": "XLY",
-    "issue": "CORP_EVENT",
-    "dir": "neutral",
-    "stage": "done"
-   },
-   {
-    "scope": "market",
-    "tickers": [],
-    "sector": null,
-    "issue": "MARKET_STRUCTURE",
-    "dir": "negative",
-    "stage": "done"
-   }
-  ],
-  "model": "gemini-3.5-flash-lite",
-  "at": "2026-12-07T21:47:08.760350+00:00",
-  "n_src": 900
- },
- "6fbe96b4e7b9": {
-  "lines": [
-   "2025년 AMD 전체 매출의 22%가 중국과 홍콩 고객사에서 발생"
-  ],
-  "tags": [
-   {
-    "scope": "stock",
-    "tickers": [
-     "AMD"
-    ],
-    "sector": "SMH",
-    "issue": "EARNINGS",
-    "dir": "positive",
-    "stage": "done"
-   }
-  ],
-  "model": "gemini-3.5-flash-lite",
-  "at": "2026-12-07T21:47:08.760350+00:00",
-  "n_src": 900
- },
  "566ab3009ff6": {
   "lines": [
    "케빈 워시 연방준비제도 의장의 정책 토론 방식 개편 추진",
@@ -3858,6 +3809,317 @@
   ],
   "model": "gemini-3.5-flash-lite",
   "at": "2026-12-14T21:47:08.617905+00:00",
+  "n_src": 900
+ },
+ "66515e410c84": {
+  "lines": [
+   "CNBC 여론조사에서 유권자 71%가 연말 선물 가격 상승을 체감 또는 예상",
+   "연말 선물 지출을 늘릴 계획인 응답자 중 46%가 물가 상승을 이유로 지목",
+   "올해 연말 쇼핑에서 지출을 늘릴 것이라고 답한 쇼핑객은 16% (예상)"
+  ],
+  "tags": [
+   {
+    "scope": "market",
+    "tickers": [],
+    "sector": null,
+    "issue": "INFLATION",
+    "dir": "negative",
+    "stage": "done"
+   },
+   {
+    "scope": "market",
+    "tickers": [],
+    "sector": null,
+    "issue": "INFLATION",
+    "dir": "negative",
+    "stage": "done"
+   },
+   {
+    "scope": "sector",
+    "tickers": [],
+    "sector": "XLY",
+    "issue": "GROWTH_JOBS",
+    "dir": "neutral",
+    "stage": "done"
+   }
+  ],
+  "model": "gemini-3.5-flash-lite",
+  "at": "2026-12-15T12:47:06.252269+00:00",
+  "n_src": 900
+ },
+ "6a6891a5210f": {
+  "lines": [
+   "S&P 500 지수의 추수감사절 이전 매도세 저점 반등 시도가 무산"
+  ],
+  "tags": [
+   {
+    "scope": "market",
+    "tickers": [],
+    "sector": null,
+    "issue": "MARKET_STRUCTURE",
+    "dir": "neutral",
+    "stage": "done",
+    "price": true
+   }
+  ],
+  "model": "gemini-3.5-flash-lite",
+  "at": "2026-12-15T12:47:06.252269+00:00",
+  "n_src": 900
+ },
+ "424beffce416": {
+  "lines": [
+   "화이자가 특허 만료로 내년 50억 달러 규모의 매출 타격을 예상",
+   "화이자의 내년 조정 주당순이익 전망치가 2.70~2.90달러로 집계"
+  ],
+  "tags": [
+   null,
+   null
+  ],
+  "model": "gemini-3.5-flash-lite",
+  "at": "2026-12-15T12:47:06.252269+00:00",
+  "n_src": 900
+ },
+ "5fdf9e0b9991": {
+  "lines": [
+   "애플의 휴스턴 공장 미국산 맥 미니 출하 시작",
+   "맥 미니 미국 고객 배송 다음 주 예정"
+  ],
+  "tags": [
+   {
+    "scope": "stock",
+    "tickers": [
+     "AAPL"
+    ],
+    "sector": "XLK",
+    "issue": "CORP_EVENT",
+    "dir": "positive",
+    "stage": "done"
+   },
+   {
+    "scope": "stock",
+    "tickers": [
+     "AAPL"
+    ],
+    "sector": "XLK",
+    "issue": "CORP_EVENT",
+    "dir": "positive",
+    "stage": "done"
+   }
+  ],
+  "model": "gemini-3.5-flash-lite",
+  "at": "2026-12-15T12:47:07.513219+00:00",
+  "n_src": 900
+ },
+ "dd927a81e260": {
+  "lines": [
+   "유럽연합의 테슬라 주행 보조 시스템 승인",
+   "시간외 거래에서 테슬라 주가 1.88% 상승"
+  ],
+  "tags": [
+   {
+    "scope": "stock",
+    "tickers": [
+     "TSLA"
+    ],
+    "sector": "XLY",
+    "issue": "REGULATION",
+    "dir": "positive",
+    "stage": "done"
+   },
+   {
+    "scope": "stock",
+    "tickers": [
+     "TSLA"
+    ],
+    "sector": "XLY",
+    "issue": "MARKET_STRUCTURE",
+    "dir": "neutral",
+    "stage": "done",
+    "price": true
+   }
+  ],
+  "model": "gemini-3.5-flash-lite",
+  "at": "2026-12-15T12:47:07.513219+00:00",
+  "n_src": 900
+ },
+ "d4877cb102ad": {
+  "lines": [
+   "커스틴 데이비스 앤스로픽 주식 보유 공개"
+  ],
+  "tags": [
+   {
+    "scope": "sector",
+    "tickers": [],
+    "sector": "XLK",
+    "issue": "REGULATION",
+    "dir": "negative",
+    "stage": "done"
+   }
+  ],
+  "model": "gemini-3.5-flash-lite",
+  "at": "2026-12-15T12:47:07.513219+00:00",
+  "n_src": 900
+ },
+ "4ab74a52e6b1": {
+  "lines": [
+   "차터 커뮤니케이션스의 레이커스 TV 중계권료 지급 중단 통보",
+   "2026년 12월 31일 이후 TV 권리 수수료 지급 중단 계획"
+  ],
+  "tags": [
+   {
+    "scope": "sector",
+    "tickers": [],
+    "sector": "XLC",
+    "issue": "CORP_EVENT",
+    "dir": "negative",
+    "stage": "talk"
+   },
+   {
+    "scope": "sector",
+    "tickers": [],
+    "sector": "XLC",
+    "issue": "CORP_EVENT",
+    "dir": "negative",
+    "stage": "talk"
+   }
+  ],
+  "model": "gemini-3.5-flash-lite",
+  "at": "2026-12-15T12:47:10.302757+00:00",
+  "n_src": 900
+ },
+ "998add5bf7ae": {
+  "lines": [],
+  "tags": [],
+  "model": "gemini-3.5-flash-lite",
+  "at": "2026-12-15T12:47:10.302757+00:00",
+  "n_src": 900
+ },
+ "bbbc5fa46fe4": {
+  "lines": [
+   "엘리자베스 워런 및 셸든 화이트하우스 상원의원의 6월 조사 착수",
+   "엑슨모빌의 과도한 윈드폴 세금 부과 시 연료비 상승 경고",
+   "미국과 이스라엘의 이란 전쟁 개시 시점인 2월 28일"
+  ],
+  "tags": [
+   {
+    "scope": "sector",
+    "tickers": [],
+    "sector": "XLE",
+    "issue": "REGULATION",
+    "dir": "negative",
+    "stage": "done"
+   },
+   {
+    "scope": "stock",
+    "tickers": [
+     "XOM"
+    ],
+    "sector": "XLE",
+    "issue": "REGULATION",
+    "dir": "negative",
+    "stage": "talk"
+   },
+   {
+    "scope": "sector",
+    "tickers": [],
+    "sector": "XLE",
+    "issue": "GEOPOLITICS",
+    "dir": "negative",
+    "stage": "done"
+   }
+  ],
+  "model": "gemini-3.5-flash-lite",
+  "at": "2026-12-15T12:47:10.302757+00:00",
+  "n_src": 900
+ },
+ "fe45d84b86a8": {
+  "lines": [
+   "엔비디아 주가 3.1% 하락 기록",
+   "엔비디아 종가 123.62달러 기록",
+   "스톤엑스 코디 에크리 애널리스트 엔비디아 목표주가 200달러로 하향 조정"
+  ],
+  "tags": [
+   {
+    "scope": "stock",
+    "tickers": [
+     "NVDA"
+    ],
+    "sector": "SMH",
+    "issue": "MARKET_STRUCTURE",
+    "dir": "neutral",
+    "stage": "done",
+    "price": true
+   },
+   {
+    "scope": "stock",
+    "tickers": [
+     "NVDA"
+    ],
+    "sector": "SMH",
+    "issue": "MARKET_STRUCTURE",
+    "dir": "neutral",
+    "stage": "done",
+    "price": true
+   },
+   {
+    "scope": "stock",
+    "tickers": [
+     "NVDA"
+    ],
+    "sector": "SMH",
+    "issue": "MARKET_STRUCTURE",
+    "dir": "neutral",
+    "stage": "done",
+    "price": true
+   }
+  ],
+  "model": "gemini-3.5-flash-lite",
+  "at": "2026-12-15T12:47:14.411519+00:00",
+  "n_src": 900
+ },
+ "5c99aae560c7": {
+  "lines": [
+   "미국과 중국의 무역 휴전 합의 내년 1월 10일까지 연장"
+  ],
+  "tags": [
+   {
+    "scope": "market",
+    "tickers": [],
+    "sector": null,
+    "issue": "TARIFF_TRADE",
+    "dir": "positive",
+    "stage": "done"
+   }
+  ],
+  "model": "gemini-3.5-flash-lite",
+  "at": "2026-12-15T12:47:14.411519+00:00",
+  "n_src": 900
+ },
+ "4ce5652de18b": {
+  "lines": [
+   "미국과 인도 5000억 달러 규모 임시 무역 협정 체결 발표",
+   "미국과 인도 무역 협정 프레임워크 2월 합의"
+  ],
+  "tags": [
+   {
+    "scope": "market",
+    "tickers": [],
+    "sector": null,
+    "issue": "TARIFF_TRADE",
+    "dir": "positive",
+    "stage": "done"
+   },
+   {
+    "scope": "market",
+    "tickers": [],
+    "sector": null,
+    "issue": "TARIFF_TRADE",
+    "dir": "positive",
+    "stage": "done"
+   }
+  ],
+  "model": "gemini-3.5-flash-lite",
+  "at": "2026-12-15T12:47:14.411519+00:00",
   "n_src": 900
  }
 }
