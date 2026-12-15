@@ -19,7 +19,7 @@ import sys
 import mock_float_story as mfs
 
 OUT = os.path.join(mfs.BASE, "output", "mock_diary_motion.html")
-TALK = "../../course/chars/down_calm.webp"   # 지금 = 흉상 자리 채우기
+TALK = "img/talk_bust_down.webp"   # 지금 = 흉상 자리 채우기(자산 대장 하락이-담담 course/chars/down_calm.webp 복사 — 목업 서버가 course/ 를 안 내줌)
 FACE = "img/talk_face_down.webp"   # A · B안 = 루프 첫 장면(cells/src/loop_down_b.png)에서 얼굴만 자른 자리 채우기
 WIDE = "img/talk_wide_down.webp"
 
@@ -174,7 +174,9 @@ JS = """
 
 def make_faces():
     """A · B안 자리 채우기 = 루프 첫 장면(640×360)에서 얼굴 원 · 가로 띠를 자름. 말하는 GIF 를 받으면 바꿈."""
+    import shutil
     from PIL import Image
+    shutil.copyfile(os.path.join(mfs.EXP, "course", "chars", "down_calm.webp"), os.path.join(mfs.BASE, "output", "img", "talk_bust_down.webp"))
     crops = {"down": ((200, 75, 350, 225), (125, 66, 425, 235)), "up": ((225, 65, 375, 215), (150, 56, 450, 225)),
              "mid": ((215, 75, 385, 245), (150, 76, 450, 245))}
     for k, (face, wide) in crops.items():
