@@ -234,6 +234,8 @@ REC = [  # (날짜, 종류, 종목, 수량, 가격, 덧붙임) — 보유 종목
     ("10월 2일", "매수", "000660.KS", 2, 1_380_000, ""),
     ("9월 1일", "적음", "", 0, 0, "보유 종목 15개를 처음 적음"),
 ]
+REC_WHY = {("11월 20일", "NVDA"): "11월 20일 3분기 데이터센터 매출이 예상보다 높고 다음 분기 안내도 올림",   # 편집 칸 메모(원인 찾기로 넣은 줄 · 직접 쓴 줄) — 목업 예시
+           ("12월 8일", "TSLA"): "목표한 수익에 닿아 일부만 판다"}
 REC_AVG = {"TSLA": 260.00, "NVDA": 152.40, "035720.KS": 42_000, "000660.KS": 1_420_000}   # 그날 평균 매수가(예시)
 # 수수료 · 세금 = 모의투자와 같은 키움증권 영웅문S# 기본 요율(이벤트 우대 없음). 실제 계좌의 요율과 다를 수 있다
 FEE = {"us": MI.FEE["us"], "kr": MI.FEE["kr"]}
@@ -294,7 +296,7 @@ def rec_list(rows, noun):
 
 def hold_record(by_sym):
     """보유 종목 (거래, 수익) — 거래 = `매수 | 매도` 스위치, 수익 = 기간 · 판 종목 수익률 · 배당 · 낸 수수료 · 세금."""
-    return record_tabs(REC, by_sym, REC_AVG, split=True)
+    return record_tabs(REC, by_sym, REC_AVG, why=REC_WHY, split=True)
 
 
 def record_tabs(rec, by_sym, avg_map, why=None, paid=True, tail="", switch=True, split=False):

@@ -225,6 +225,46 @@ SHEET_CSS = (f"<style>.ms-sheet{{position:fixed;left:0;right:0;top:0;bottom:0;z-
              f"[data-ms-seg=sell].on{{color:{dk.DOWN} !important;background:{dk.PILL_BG['negative']} !important;}}</style>")   # 수정 칸 안 세 가지 = 누른 것만 · 추가 매수 = 오름 빨강 · 매도 = 내림 파랑(증감 색, 연한 바탕 = 판정 알약 바탕), 직접 수정 = 회색
 
 
+# 매수 · 매도 메모 + `원인 찾기` (12-15 사용자) — 모의투자 주문 창의 `왜 사나요?`와 같은 메모 칸.
+# `원인 찾기` = 가격 원인 판정 기록(experiments/cause-records)이 운영에 붙으면 그 종목의 최근 원인 재료를 골라 메모에 넣는다. 목업 = 예시 문장
+SEARCH_GLYPH = '<circle cx="7" cy="7" r="4.5"/><path d="M10.5 10.5L14 14"/>'
+CAUSES = {   # 종목 → [(갈래, 날짜, 원인 한 줄)] 최신 먼저 — 목업 예시
+    "NVDA": [("시장", "12월 11일", "반도체 업종 전체가 함께 오름"), ("뉴스", "12월 9일", "중국 수출용 칩 허가 소식"), ("실적", "11월 20일", "3분기 데이터센터 매출이 예상보다 높고 다음 분기 안내도 올림")],
+    "TSLA": [("뉴스", "12월 8일", "로보택시 시범 지역을 넓힌다는 발표"), ("실적", "10월 22일", "3분기 인도 대수가 예상보다 많음")],
+    "AAPL": [("실적", "10월 30일", "아이폰 매출이 예상보다 높음"), ("시장", "12월 11일", "기술주 전체가 함께 오름")],
+    "005930.KS": [("공시", "12월 10일", "자사주 매입 결정 공시"), ("뉴스", "12월 4일", "HBM 공급 계약 소식")],
+    "000660.KS": [("실적", "10월 24일", "3분기 영업이익이 역대 최대"), ("뉴스", "12월 9일", "HBM 추가 공급 소식")],
+}
+CAUSE_GEN = {"us": [("시장", "12월 11일", "S&P 500 전체가 함께 움직임")], "kr": [("시장", "12월 11일", "코스피 전체가 함께 움직임")]}
+CAUSE_CSS = ("<style>[data-ms-cause-list][hidden]{display:none !important;}"
+             "[data-ms-cause-pick]{display:flex;gap:8px;align-items:flex-start;width:100%;box-sizing:border-box;padding:10px 12px;border:0;border-top:1px solid #E2E8F0;background:none;font:inherit;text-align:left;cursor:pointer;}"
+             "[data-ms-cause-pick]:first-of-type{border-top:0;}[data-ms-cause-pick]:hover{background:#F1F5F9;}</style>")
+CAUSE_JS = ("<script>(function(){if(window.__mscause)return;window.__mscause=1;document.addEventListener('click',function(e){var b=e.target.closest('[data-ms-cause]');"
+            "if(b){var L=b.closest('[data-ms-memo]').querySelector('[data-ms-cause-list]');L.hidden=!L.hidden;b.setAttribute('aria-expanded',!L.hidden);return;}"
+            "var p=e.target.closest('[data-ms-cause-pick]');if(p){var M=p.closest('[data-ms-memo]'),t=M.querySelector('textarea'),v=p.getAttribute('data-ms-cause-pick');"
+            "t.value=t.value.trim()?t.value.trim()+' / '+v:v;M.querySelector('[data-ms-cause-list]').hidden=true;t.focus();}});})();</script>")   # 고르면 메모에 넣음(이미 적은 글이 있으면 뒤에 덧붙임) · 목록 닫힘
+
+
+def memo_box(s, side):
+    """매수 · 매도 메모 칸 — 위 줄 `왜 사나요? (선택 · 나만 봄)` + 오른쪽 `원인 찾기` 버튼, 아래 두 줄 입력. 버튼 = 그 종목 최근 원인 재료 목록이 열리고 누르면 메모에 들어감."""
+    q = "왜 사나요?" if side == "buy" else "왜 파나요?"
+    ph = "예: 다음 실적 발표 전까지 들고 간다" if side == "buy" else "예: 적어 둔 이유가 더는 맞지 않는다"
+    btn = (f'<button type="button" data-ms-cause="1" aria-expanded="false" style="flex:none;display:inline-flex;align-items:center;gap:4px;height:30px;padding:0 10px;border:1px solid #E2E8F0;border-radius:6px;'
+           f'background:#fff;font:inherit;font-size:13px;line-height:18px;font-weight:700;color:#111;cursor:pointer;">{icon_svg(SEARCH_GLYPH)}원인 찾기</button>')
+    items = CAUSES.get(s["s"], []) + CAUSE_GEN[s["m"]]
+    tag = lambda k: (f'<span style="flex:none;display:inline-block;padding:0 6px;border-radius:4px;background:#F1F5F9;font-size:12px;line-height:20px;color:#333;">{esc(k)}</span>')   # noqa: E731
+    lst = (f'<span data-ms-cause-list="1" hidden style="display:block;margin:6px 0 0;border:1px solid #E2E8F0;border-radius:8px;background:#fff;overflow:hidden;">'
+           f'<span style="display:block;padding:8px 12px;background:#F8FAFC;border-bottom:1px solid #E2E8F0;font-size:{dk.TINY};line-height:{dk.LH_TINY};color:{dk.NOTE};">{esc(s["n"])} 최근 원인 · 누르면 메모에 들어갑니다</span>'
+           + "".join(f'<button type="button" data-ms-cause-pick="{esc(d)} {esc(t)}">{tag(k)}<span style="min-width:0;"><span style="display:block;font-size:{dk.TINY};line-height:{dk.LH_TINY};color:{dk.NOTE};">{esc(d)}</span>'
+                     f'<span style="display:block;font-size:15px;line-height:22px;color:#111;">{esc(t)}</span></span></button>' for k, d, t in items)
+           + '</span>')
+    return (f'<span data-ms-memo="1" style="display:block;margin:10px 0 0;">'
+            f'<span style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 4px;">'
+            f'<span style="font-size:{dk.TINY};line-height:{dk.LH_TINY};color:{dk.NOTE};">{q} (선택 · 나만 봄)</span>{btn}</span>'
+            f'<textarea rows="2" maxlength="200" placeholder="{ph}" style="display:block;width:100%;box-sizing:border-box;padding:10px 12px;border:1px solid #CBD5E1;border-radius:8px;'
+            f'font:inherit;font-size:16px;line-height:24px;color:#111;background:#fff;resize:vertical;"></textarea>{lst}</span>')
+
+
 def add_form(held, key=""):
     """`보유 종목 편집` 화면 부품 (key = 미국 · 한국 칸을 따로 부를 때 칸 이름이 겹치지 않게).
     ① 지금 보유 종목 = 종목 줄 + 오른쪽 연필(수정) — 누르면 그 줄 아래 수정 칸이 열리고 연필 옆에 휴지통(삭제)이 나온다 (12-14 밤 사용자)
@@ -255,10 +295,10 @@ def add_form(held, key=""):
         buy = (f'<span data-ms-sub="buy" style="display:block;"><span style="display:grid;grid-template-columns:1fr 1fr;gap:6px;">'
                + field("매수 수량 (주)", "", "주", ' data-ms-bq="1"') + field(f"매수 가격 ({cur})", "", cur, ' data-ms-bp="1"')
                + f'</span><span data-ms-preview="1" data-q="{q}" data-a="{a}" data-cur="{cur}" style="display:block;margin:8px 0 0;font-size:{dk.TINY};line-height:{dk.LH_TINY};color:{dk.NOTE};">'
-               f'지금 {q:,}주 · 평균 {price}{"" if cur == "$" else " 원"}{" " if cur == "$" else ""}</span></span>')
+               f'지금 {q:,}주 · 평균 {price}{"" if cur == "$" else " 원"}{" " if cur == "$" else ""}</span>{memo_box(s, "buy")}</span>')
         sell = (f'<span data-ms-sub="sell" hidden style="display:block;"><span style="display:grid;grid-template-columns:1fr 1fr;gap:6px;">'
                 + field("매도 수량 (주)", "", "주") + field(f"매도 가격 ({cur})", "", cur) + '</span>'
-                f'<span style="display:block;margin:8px 0 0;font-size:{dk.TINY};line-height:{dk.LH_TINY};color:{dk.NOTE};">수량만 줄고 평균 매수가는 그대로입니다. 전부 팔았으면 휴지통을 눌러 주세요.</span></span>')
+                f'<span style="display:block;margin:8px 0 0;font-size:{dk.TINY};line-height:{dk.LH_TINY};color:{dk.NOTE};">수량만 줄고 평균 매수가는 그대로입니다. 전부 팔았으면 휴지통을 눌러 주세요.</span>{memo_box(s, "sell")}</span>')
         sets = (f'<span data-ms-sub="set" hidden style="display:block;"><span style="display:grid;grid-template-columns:1fr 1fr;gap:6px;">'
                 + field("수량 (주)", f"{q:,}") + field(f"평균 매수가 ({cur})", price) + '</span>'
                 f'<span style="display:block;margin:8px 0 0;font-size:{dk.TINY};line-height:{dk.LH_TINY};color:{dk.NOTE};">증권사 앱에 보이는 숫자를 그대로 적으면 됩니다.</span></span>')
@@ -303,7 +343,7 @@ def add_form(held, key=""):
              f'<div style="margin:2px 0 0;text-align:right;"><a data-mock="1" style="display:inline-flex;align-items:center;gap:8px;padding:8px 0;font-size:16px;line-height:24px;font-weight:700;color:#111;cursor:pointer;">{SL.PLUS_ICON}종목 추가</a></div>'
              f'<a data-mock="1" style="{dk.BTN_GO}display:flex;align-items:center;justify-content:center;width:100%;margin:8px 0 0;font-size:16px;line-height:24px;padding:11px 12px;">보유 종목 저장</a>'
              '</div></div>')
-    return held_card, sheet
+    return held_card + CAUSE_CSS + CAUSE_JS, sheet
 
 
 def basis_note():
