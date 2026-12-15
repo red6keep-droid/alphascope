@@ -37,7 +37,7 @@ DOC = "https://opendart.fss.or.kr/api/document.xml"
 FIELDS = [("party", "계약상대"), ("relation", "회사와의 관계"), ("region", "판매ㆍ공급지역"), ("amount", "계약금액"),
           ("sales_pct", "매출액대비"), ("start", "시작일"), ("end", "종료일"), ("signed", "계약(수주)일자")]
 # kr_doc_dir 가 서식 칸으로 읽는 이름만 원문을 부른다 — 자유 문장(투자판단 · 기타경영사항 · 판결)은 disclosure_read(Gemini)
-READS = re.compile(r"유상증자|사채권발행|청약결과|합병|분할|소송등의제기|잠정.*실적|^\[?[^\]]*정정.*단일판매"
+READS = re.compile(r"유상증자|사채권발행|청약결과|합병|주식교환|분할|소송등의제기|잠정.*실적|^\[?[^\]]*정정.*단일판매"
                    r"|특정증권등소유상황|최대주주등소유주식변동|대량보유상황|주식담보제공"   # 지분 변동(12-15)
                    r"|타법인주식및출자증권취득|특수관계인에대한출자|특수관계인으로부터주식의취득|채무보증|자금대여")   # 취득 · 보증 · 대여(12-15)
 NEXT = r"(?=\s(?:\d+\.\s|회사와의 관계|- |판매ㆍ공급지역|계약기간|시작일|종료일|주요 계약조건|최근매출액|매출액대비|대규모법인여부|$))"
@@ -204,7 +204,10 @@ def record(rec, windows, key=None):
         if f"kr/{no}" in have_d:
             continue
         try:
-            dr, how, facts = MM.kr_doc_dir(r.get("t"), text_of(key, no))
+            if re.match(r"\s*\[첨부(?:정정|추가)\]", str(r.get("t", ""))):   # 첨부만 고친 정정 — 원문 본문이 없음(DART 가 zip 을 안 줌)
+                dr, how, facts = None, "정정:첨부 서류만(새 재료 아님)", {}
+            else:
+                dr, how, facts = MM.kr_doc_dir(r.get("t"), text_of(key, no))
         except Exception:  # noqa: BLE001
             fail += 1
             continue

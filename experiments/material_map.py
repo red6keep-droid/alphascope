@@ -340,6 +340,19 @@ def kr_doc_dir(title, text):
                 return (UP if c > p else DOWN), "원문", facts
         if m and "계약금액" not in body:
             return None, "정정:금액 그대로(새 재료 아님)", facts
+    if "주식교환" in tt:   # 합병과 같은 줄(지도 A8-1 · A8-2) — 완전모회사 = 하는 쪽 · 완전자회사 = 당하는 쪽 합의
+        if re.search(r"\[(?:기재정정|첨부추가|첨부정정)\]", str(title or "")):
+            return None, "정정:주식교환 일정 · 서류 보완(새 재료 아님)", facts
+        bare = lambda x: re.sub(r"\(주\)|㈜|주식회사|\s", "", x)
+        key = bare(name)
+        par = re.search(r"완전모회사가 되는 회사\s*\(([^)]+)\)", t)
+        sub = re.search(r"완전자회사가 되는 회사\s*\(([^)]+)\)", t)
+        if par and sub:
+            facts.update(survivor=par.group(1), merged=sub.group(1))
+            if key and key in bare(par.group(1)):
+                return UP, "본값:하는 쪽(완전모회사 — A8-2)", facts
+            if key and key in bare(sub.group(1)):
+                return UP, "원문:당하는 쪽 합의(완전자회사 — A8-1)", facts
     if "합병" in tt and "분할" not in tt:
         key = re.sub(r"\(주\)|㈜|주식회사|\s", "", name)
         bare = lambda x: re.sub(r"\(주\)|㈜|주식회사|\s", "", x)
