@@ -296,7 +296,8 @@ def _num(s):
 
 def kr_doc_dir(title, text):
     """원문이 필요한 한국 공시 → (방향, 어떻게, 사실 칸). 서식 칸만 규칙으로 읽는다(AI 0). 못 읽으면 원문 표시를 그대로.
-    읽는 것: 증자 방식 · 공급계약 정정 금액 · 합병 존속 · 소멸 · 분할 방법 · 소송 원고 · 피고 · 잠정실적 전년 대비(사실만)."""
+    읽는 것: 증자 방식 · 공급계약 정정 금액 · 합병 존속 · 소멸 · 분할 방법 · 소송 원고 · 피고 · 잠정실적 전년 대비(사실만)
+    · 지분 변동(사고팔기 · 담보) · 타법인 주식 취득 · 채무보증 · 자금대여(상대가 그룹 안인가 바깥인가)."""
     t = _clean(text)
     m = re.search(r"회 ?사 ?명 ?: ?((?:주식회사|\(주\)|㈜)?\s?\S+)", t[:600])   # 주요사항보고서 머리 — `회 사 명 : 성호전자(주)`
     name = m.group(1) if m else (t.split("/", 1)[0].strip() if "/" in t[:80] else "")
@@ -375,6 +376,53 @@ def kr_doc_dir(title, text):
             if key and key in re.sub(r"\(주\)|㈜|주식회사|\s", "", m.group(1)):
                 return DOWN, "원문:당하는 쪽", facts
             return None, "방향 모름:거는 쪽", facts
+    # ── 12-15 상식 기준(사용자: 상식으로 정하고, 안 서면 대기) — 지분 변동 · 타법인 취득 · 채무보증 · 자금대여
+    fix_sec = t[t.find("정정사항"):t.find("정정사항") + 1500] if "정정" in tt and "정정사항" in t else ""
+    cut = re.search(r"\s-?\s?[가-힣ㆍ ]{4,40}\s1\.\s", fix_sec[30:])   # 정정사항 뒤에 다시 적힌 원래 서식(`- 타인에 대한 채무보증 결정 1. 채무자`) 앞까지
+    fix_sec = fix_sec[:30 + cut.start()] if cut else fix_sec
+    rel_m = re.search(r"회사와(?:의)? ?관계\s*:?\s*([^\s\d-][^\s]*)", t)
+    rel = rel_m.group(1) if rel_m else ""
+    inside = bool(re.search(r"계열|종속|자회사", rel))
+    if "주식담보제공" in tt:
+        if "정정" in tt:
+            return None, "정정:담보 연장 · 상환(새 재료 아님)", facts
+        return DOWN, "원문:최대주주 주식 담보(반대매매로 최대주주가 바뀔 수 있음)", facts
+    if re.search(r"특정증권등소유상황|최대주주등소유주식변동|대량보유상황", tt):
+        buy, sell = len(re.findall(r"매수\s*\(\+\)", t)), len(re.findall(r"매도\s*\(-\)", t))
+        facts.update(buys=buy, sells=sell)
+        if buy and not sell:
+            return UP, "원문:임원 · 대주주가 샀음", facts
+        if sell and not buy:
+            return DOWN, "원문:임원 · 대주주가 팔았음", facts
+        if buy and sell:
+            return None, "대기:사고판 것이 섞임", facts
+        return None, "지분 변동:사고판 것 아님(증자 · 옵션 · 증여 등)", facts
+    if re.search(r"타법인주식및출자증권취득|특수관계인에대한출자|특수관계인으로부터주식의취득", tt):
+        goal = re.search(r"(?:취득|출자)목적\s*:?\s*(.{0,80})", t)
+        pct = re.search(r"자기자본대비\s*\(%\)\s*([\d.]+)", t)
+        facts.update(relation=rel or None, goal=goal.group(1)[:60] if goal else None, equity_pct=_num(pct.group(1)) if pct else None)
+        if "정정" in tt:   # 이미 낸 취득 결정의 완료 · 확정 내역 · 일정 — 결정 공시가 재료
+            return None, "정정:취득 완료 · 확정 내역(새 재료 아님)", facts
+        if inside or "특수관계인" in tt:
+            return None, "그룹 안 돈 이동(계열 · 자회사 출자)", facts
+        g = goal.group(1) if goal else ""
+        if "단순투자" in g.replace(" ", ""):
+            return None, "단순 투자", facts
+        if "사업재편" in g.replace(" ", ""):
+            # 처음엔 대기 → 12-10 기사(석화 구조조정 탄력 · 여수 3사 통합) · 12-09~10 증권사 산업 리포트(설비 감축 → 적자 축소, 상승 쪽)와 같은 방향
+            return UP, "원문:업계 사업 재편 참여(설비 감축 → 적자 축소)", facts
+        return UP, "원문:바깥 회사 지분 · 사업 투자(양수 본값)", facts
+    if re.search(r"채무보증|자금대여", tt):
+        facts["relation"] = rel or None
+        if fix_sec and not re.search(r"채무보증금액|거래금액|대여금", fix_sec):
+            return None, "정정:기간 · 문구만(새 재료 아님)", facts
+        if re.search(r"차환|리파이낸싱|만기 ?도래에 따라|기 ?대여된", t):
+            return None, "이어 가는 보증 · 대여(차환 · 만기 연장 — 새 재료 아님)", facts
+        if "사업재편" in t.replace(" ", ""):   # 재편 묶음에 딸린 보증 — 재료는 재편 결정 쪽
+            return None, "업계 사업 재편 묶음의 일부(재료는 재편 결정)", facts
+        if inside and not re.search(r"계열", rel):
+            return None, "자회사 빚 보증 · 대여(연결 안)", facts
+        return DOWN, "원문:남의 빚을 떠안음(계열 · 바깥)", facts
     if "결산실적공시예고" in tt:
         return None, "일정 안내:실적 발표 예고(재료는 발표 때)", facts
     if re.search(r"분기보고서|반기보고서|사업보고서", tt):

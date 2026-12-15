@@ -9,9 +9,9 @@
 - 증권신고서 · 투자설명서(A23-2 보호예수 · N8 매물 부담 · C⑤ 신용평가): 전 시장(새 상장 회사 포함) 원문에서
   `보호예수 · 의무보유 · 매각제한` · `신용등급 · 신용평가` 가 든 문단을 그대로 → records/offers/kr
 - 방향 칸(재료 지도 8절 · material_map.kr_doc_dir): 증자 · 사채 배정 방식 · 공급계약 정정 금액 · 합병 존속 · 소멸 ·
-  분할 방법 · 소송 피고 · 잠정실적 영업이익 전년 대비를 서식 칸에서 읽어 방향 · 어떻게 · 사실 칸 → records/disclosure_docs/kr
+  분할 방법 · 소송 피고 · 잠정실적 영업이익 전년 대비 · 임원 · 대주주 사고팔기 · 주식 담보 · 타법인 주식 취득 상대 · 채무보증 · 자금대여 상대를 서식 칸에서 읽어 방향 · 어떻게 · 사실 칸 → records/disclosure_docs/kr
   (원문은 날마다 받고 버리니, 읽은 결과를 남겨야 지난 날을 다시 부르지 않는다)
-- 자유 문장 공시(투자판단 관련 주요경영사항 · 소송 등의 판결 · 결정): 원문 내용을 Gemini 가 읽고 파이썬이 검사(disclosure_read.py)
+- 자유 문장 공시(투자판단 관련 주요경영사항 · 기타경영사항 · 소송 등의 판결 · 결정): 원문 내용을 Gemini 가 읽고 파이썬이 검사(disclosure_read.py)
   → 같은 records/disclosure_docs/kr 에 방향 · 검사 결과(통과 · 버림 · 갈림 · 읽지 못함) · 모델 · 프롬프트 판. 키 = GEMINI_API_KEY(없으면 건너뜀)
   정정 공시가 같은 사건(판결 사건번호)의 앞 답과 방향이 다르면 `conflict` 칸에 앞 id. 버림 · 갈림 · 다름 수는 경고 줄 → 운영 현황.
 원문은 접수 번호마다 한 번만 부른다(이미 적은 id 는 건너뜀). 하루 수십 번 — DART 하루 한도(키당 2만)의 작은 몫.
@@ -36,8 +36,10 @@ import material_map as MM  # noqa: E402
 DOC = "https://opendart.fss.or.kr/api/document.xml"
 FIELDS = [("party", "계약상대"), ("relation", "회사와의 관계"), ("region", "판매ㆍ공급지역"), ("amount", "계약금액"),
           ("sales_pct", "매출액대비"), ("start", "시작일"), ("end", "종료일"), ("signed", "계약(수주)일자")]
-# kr_doc_dir 가 서식 칸으로 읽는 이름만 원문을 부른다 — 자유 문장(투자판단 · 기타경영사항 · 조회공시 · 판결)은 `원문` 표시 그대로
-READS = re.compile(r"유상증자|사채권발행|청약결과|합병|분할|소송등의제기|잠정.*실적|^\[?[^\]]*정정.*단일판매")
+# kr_doc_dir 가 서식 칸으로 읽는 이름만 원문을 부른다 — 자유 문장(투자판단 · 기타경영사항 · 판결)은 disclosure_read(Gemini)
+READS = re.compile(r"유상증자|사채권발행|청약결과|합병|분할|소송등의제기|잠정.*실적|^\[?[^\]]*정정.*단일판매"
+                   r"|특정증권등소유상황|최대주주등소유주식변동|대량보유상황|주식담보제공"   # 지분 변동(12-15)
+                   r"|타법인주식및출자증권취득|특수관계인에대한출자|특수관계인으로부터주식의취득|채무보증|자금대여")   # 취득 · 보증 · 대여(12-15)
 NEXT = r"(?=\s(?:\d+\.\s|회사와의 관계|- |판매ㆍ공급지역|계약기간|시작일|종료일|주요 계약조건|최근매출액|매출액대비|대규모법인여부|$))"
 
 
@@ -165,10 +167,10 @@ def record(rec, windows, key=None):
                     off[r["no"]] = r
     dirs, frees = {}, {}
     for w in windows:
-        for rows in (w.get("days") or {}).values():
+        for rows in [*(w.get("days") or {}).values(), *(w.get("stake_days") or {}).values()]:   # stake = 임원 · 대주주 지분 공시
             for r in rows or []:
                 t = str(r.get("t", "")).replace(" ", "")
-                if r.get("no") and READS.search(t) and MM.kr_title_dir(r.get("t"))[1].startswith(("원문", "예상 대비")):
+                if r.get("no") and READS.search(t) and MM.kr_title_dir(r.get("t"))[1].startswith(("원문", "예상 대비", "방향 모름")):
                     dirs[r["no"]] = r
                 elif r.get("no") and RD.is_free(t):
                     frees[r["no"]] = r
