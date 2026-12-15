@@ -140,10 +140,12 @@ def flow_series(seed, start, target, vol):
 
 
 def flow_pick(days, vals, per):
-    """월별 = 달마다 마지막 날 · 주별 = 주마다 마지막 날 · 일별 = 최근 63거래일(석 달)."""
+    """월별 = 달마다 마지막 날(처음부터) · 주별 = 주마다 마지막 날, 최근 6개월(26주) · 일별 = 최근 3개월(63거래일). 주별 · 일별은 넘겨 보기."""
     import datetime as D
     if per == "일별":
         return days[-63:], vals[-63:]
+    if per == "주별":
+        days, vals = days[-130:], vals[-130:]   # 6개월 ≈ 26주 × 5거래일
     key = (lambda d: d[:7]) if per == "월별" else (lambda d: D.date.fromisoformat(d).isocalendar()[:2])
     out = {}
     for d, v in zip(days, vals):
@@ -155,7 +157,7 @@ def flow_block(ns, start, rows, note):
     """자산 흐름 = 위 스위치 `전체 · 미국 · 한국` | `월별 · 주별 · 일별` → 고른 그래프 하나. 보유 종목 · 모의투자가 같이 쓴다.
     rows = [(나라, 그래프 제목, 주인공 이름, 끝 값, 비교 이름, 비교 끝 값)] — 비교 대상 = 미국 S&P 500 · 한국 코스피 · 전체 둘 반반(제1조).
     월별 = 점마다 숫자(달 이름) · 주별 · 일별 = 촘촘한 선 · 가로축은 달 바뀌는 자리만."""
-    pct = lambda v: f"{v:+.1f}%".replace("-", "−")
+    pct = lambda v: "0.0%" if abs(v) < 0.05 else f"{v:+.1f}%".replace("-", "−")   # −0.0% 가 찍히지 않게
     panes = []
     for ci, (c, title, me_n, me_end, mk_n, mk_end) in enumerate(rows):
         days, me = flow_series(f"{ns}{c}", start, me_end, 0.9 if c != "전체" else 0.6)
@@ -164,12 +166,16 @@ def flow_block(ns, start, rows, note):
             d1, a = flow_pick(days, me, per)
             _, b = flow_pick(days, mk, per)
             labels = [f"{int(d[5:7])}월" for d in d1] if per == "월별" else dk.month_ticks(d1, every=1)
-            card = dk.trend_card(title, labels, [(me_n, a, dk.CHART_MAIN, "solid"), (mk_n, b, dk.CHART_CMP, "dash")], pct)
-            panes.append(f'<div data-flp="{c}|{per}"{"" if ci == 0 and pi == 0 else " hidden"}>{card}</div>')
+            # 주별 · 일별 = 촘촘한 선을 넓게 그려 넘겨 보기(처음엔 최신 쪽) — 한 칸 주 28px · 날 12px
+            card = dk.trend_card("", labels, [(me_n, a, dk.CHART_MAIN, "solid"), (mk_n, b, dk.CHART_CMP, "dash")], pct,
+                                 scroll_px=0 if per == "월별" else len(labels) * (28 if per == "주별" else 12))
+            span = {"월별": "", "주별": " 최근 6개월을 주마다 보여 줍니다.", "일별": " 최근 3개월을 날마다 보여 줍니다."}[per]
+            panes.append(f'<div data-flp="{c}|{per}"{"" if ci == 0 and pi == 0 else " hidden"}>{card}'
+                         f'<p style="{MS.SMALL}">{esc(title)}입니다.{span} {esc(note)}</p></div>')   # 그래프 제목 = 아래 안내 문구로 (12-15 사용자)
     seg = lambda k, xs: ('<div class="mkt-tabs seg-row" role="tablist">' + "".join(
         f'<button class="seg" type="button" data-fl="{k}:{x}" aria-selected="{"true" if i == 0 else "false"}">{x}</button>' for i, x in enumerate(xs)) + "</div>")
     sw = f'<div class="wg-sw">{seg("c", [r[0] for r in rows])}{seg("p", ["월별", "주별", "일별"])}</div>'
-    return f'<div data-flg="1">{sw}{"".join(panes)}</div><p style="{MS.SMALL}">{esc(note)}</p>'
+    return f'<div data-flg="1">{sw}{"".join(panes)}</div>'
 
 
 FLOW_JS = ("<script>document.addEventListener('click',function(e){var b=e.target.closest('[data-fl]');if(!b)return;var G=b.closest('[data-flg]'),k=b.getAttribute('data-fl').split(':')[0];"
@@ -190,9 +196,9 @@ def hold_flow(held):
     """보유 종목 자산 흐름 — 매수 금액 대비 %. 실제 = 적어 둔 날부터 브라우저가 매일 종가 × 그날 수량으로 한 줄씩 쌓는다(지난날로 거슬러 만들지 않음). 목업 값 = 예시."""
     us = [h for h in held if h[0]["m"] == "us"]
     kr = [h for h in held if h[0]["m"] == "kr"]
-    rows = [("전체", "매수 금액 대비 (%)", "내 보유 종목", gain_pct(held), "시장 (코스피 · S&P 500 반반)", -0.5)]
-    rows += [("미국", "미국 종목 · 매수 금액 대비 (%)", "미국 보유 종목", gain_pct(us), "S&P 500", 3.2)] if us else []
-    rows += [("한국", "한국 종목 · 매수 금액 대비 (%)", "한국 보유 종목", gain_pct(kr), "코스피", -4.1)] if kr else []
+    rows = [("전체", "그래프는 매수 금액 대비 수익률(%)", "내 보유 종목", gain_pct(held), "시장 (코스피 · S&P 500 반반)", -0.5)]
+    rows += [("미국", "그래프는 미국 종목의 매수 금액 대비 수익률(%)", "미국 보유 종목", gain_pct(us), "S&P 500", 3.2)] if us else []
+    rows += [("한국", "그래프는 한국 종목의 매수 금액 대비 수익률(%)", "한국 보유 종목", gain_pct(kr), "코스피", -4.1)] if kr else []
     return flow_block("hold", "2026-09-01", rows, "보유 종목을 처음 적은 날부터 매일 종가로 쌓입니다. 전체 = 미국 종목을 그날 환율로 원화로 바꿔 더한 값입니다.")
 
 
@@ -200,9 +206,9 @@ def mi_flow(held3, total_pct):
     """모의투자 자산 흐름 — 전체 = 처음 10억 대비(현금 포함), 미국 · 한국 = 그 나라 종목의 매수 금액 대비. 목업 값 = 예시."""
     us = [h for h in held3 if h[0]["m"] == "us"]
     kr = [h for h in held3 if h[0]["m"] == "kr"]
-    rows = [("전체", "처음 10억 대비 (%)", "내 자산", total_pct, "시장 (코스피 · S&P 500 반반)", -6.8),
-            ("미국", "미국 종목 · 매수 금액 대비 (%)", "미국 종목", gain_pct(us), "S&P 500", -4.7),
-            ("한국", "한국 종목 · 매수 금액 대비 (%)", "한국 종목", gain_pct(kr), "코스피", -8.9)]
+    rows = [("전체", "그래프는 처음 10억 원 대비 수익률(%)", "내 자산", total_pct, "시장 (코스피 · S&P 500 반반)", -6.8),
+            ("미국", "그래프는 미국 종목의 매수 금액 대비 수익률(%)", "미국 종목", gain_pct(us), "S&P 500", -4.7),
+            ("한국", "그래프는 한국 종목의 매수 금액 대비 수익률(%)", "한국 종목", gain_pct(kr), "코스피", -8.9)]
     return flow_block("mi", "2026-03-02", rows, "모의투자를 시작한 날부터 매일 장 마감 정산 때 쌓입니다. 전체에는 현금이 들어갑니다.")
 
 
