@@ -5990,7 +5990,8 @@ body, body * { word-break: normal !important; overflow-wrap: break-word !importa
          범위 막대의 말풍선 · 점은 왼쪽 끝에서 미끄러지고, 반원 바늘은 반대쪽 끝에서 돌아온다. 봉차트 · 그림 파일 그래프는 그대로.
          그래프 HTML 은 건드리지 않고 막대 · 선 · 점을 찾아 클래스만 붙인다(CSS 전환, 테마 CSS .gm). 묶는 단위 = 그래프가 든 흰 카드, 없으면 그 줄.
          끝나면 클래스를 떼어 원래 꼴로 돌린다. 움직임 줄이기 설정 · IntersectionObserver 없는 브라우저 = 아무것도 하지 않는다(그래프는 그대로 보임).
-         숨은 탭 · 접힌 카드 안 그래프는 열어서 보일 때 움직인다 — 길이 · 자리는 그때 잰다. */
+         숨은 탭 · 접힌 카드 안 그래프는 열어서 보일 때 움직인다 — 길이 · 자리는 그때 잰다.
+         페이지가 열린 뒤 스크립트가 그려 넣은 그래프(MY · 간단 종목 등)는 그린 쪽이 window.nfGraphMotion(그린 요소) 를 불러 다시 찾게 한다 — 이미 찾은 것은 건너뛴다. */
       (function () {
         'use strict';
         var body = document.querySelector('.post-body');
@@ -6006,14 +6007,19 @@ body, body * { word-break: normal !important; overflow-wrap: break-word !importa
           return fallback;
         }
         function put(e, cls, fallback) {
+          if (e._gmSeen) return null;
           var u = unitOf(e, fallback);
           if (!u || u === body) return null;
-          if (!u._gm) { u._gm = { els: [], svgs: [], slides: [], n: {} }; units.push(u); }
+          e._gmSeen = 1;
+          if (!u._gm) u._gm = { els: [], svgs: [], slides: [], n: {} };
+          u._gm.done = false;
+          if (units.indexOf(u) < 0) units.push(u);
           e.classList.add(cls); u._gm.els.push([e, cls]);
           var i = u._gm.n[cls] || 0; u._gm.n[cls] = i + 1;
           return { u: u, i: i };
         }
-        var q = function (sel) { return [].slice.call(body.querySelectorAll(sel)); };
+        function scan(root) {
+        var q = function (sel) { return [].slice.call(root.querySelectorAll(sel)); };
         /* 세로 막대 — 막대 · 막대 숫자 */
         q('span[style*="left:calc("]').forEach(function (e) {
           var s = st(e), r;
@@ -6035,7 +6041,7 @@ body, body * { word-break: normal !important; overflow-wrap: break-word !importa
           if (!lines.length) return;
           var r = null;
           lines.forEach(function (p) { r = put(p, 'm-line', svg.parentNode) || r; });
-          if (r) r.u._gm.svgs.push(svg);
+          if (r && r.u._gm.svgs.indexOf(svg) < 0) r.u._gm.svgs.push(svg);
         });
         /* 범위 막대 — 말풍선 · 꼬리 · 점, 색 채움 */
         q('[data-range-gauge] span[style*="left:clamp("]').forEach(function (e) {
@@ -6059,7 +6065,16 @@ body, body * { word-break: normal !important; overflow-wrap: break-word !importa
           if (!put(n, 'm-needle', n.parentNode.parentNode)) return;
           n.style.setProperty('--ox', x1 + 'px'); n.style.setProperty('--oy', y1 + 'px'); n.style.setProperty('--rot', ((a < -90 ? 0 : -180) - a) + 'deg');
         });
-        if (!units.length) return;
+        var fresh = units; units = [];
+        fresh.forEach(function (u) { u.classList.add('gm'); measure(u); io.observe(u); });
+        /* 이미 화면 안에 있는 것은 관찰 알림을 기다리지 않고 바로 — 나중에 그려 넣은 그래프가 알림이 늦어 숨은 채 남지 않게 */
+        setTimeout(function () {
+          fresh.forEach(function (u) {
+            var r = u.getBoundingClientRect();
+            if (r.width && r.bottom > 0 && r.top < window.innerHeight * 0.88) show(u);
+          });
+        }, 80);
+        }
 
         function lenAtX(p, x, len) { var lo = 0, hi = len; for (var i = 0; i < 18; i++) { var m = (lo + hi) / 2; if (p.getPointAtLength(m).x < x) lo = m; else hi = m; } return lo; }
         /* 길이 · 자리 재기 — 보이는 상태에서만 잴 수 있다. 넘겨 보기 그래프는 화면에 보이는 구간부터 그린다 */
@@ -6095,20 +6110,26 @@ body, body * { word-break: normal !important; overflow-wrap: break-word !importa
           });
         }
         function clean(u) {
+          if (!u._gm) return;
           u.classList.remove('gm', 'in');
           u._gm.els.forEach(function (x) { x[0].classList.remove(x[1]); ['--t', '--f', '--len', '--off', '--dx', '--ox', '--oy', '--rot'].forEach(function (k) { x[0].style.removeProperty(k); }); });
           u._gm = null;
         }
+        function show(u) {
+          io.unobserve(u);
+          if (!u._gm || u.classList.contains('in')) return;
+          measure(u); void u.offsetWidth;
+          u.classList.add('in');
+          setTimeout(function () { clean(u); }, 2600);
+        }
         var io = new IntersectionObserver(function (es) {
           es.forEach(function (e) {
             if (!e.isIntersecting) return;
-            var u = e.target; io.unobserve(u);
-            measure(u); void u.offsetWidth;
-            u.classList.add('in');
-            setTimeout(function () { clean(u); }, 2600);
+            show(e.target);
           });
         }, { rootMargin: '0px 0px -12% 0px' });   /* 단위 윗부분이 화면 아래 12% 선을 넘어 올라오면 — 화면보다 긴 카드도 걸리게 비율(threshold)로 재지 않는다 */
-        units.forEach(function (u) { u.classList.add('gm'); measure(u); io.observe(u); });
+        scan(body);
+        window.nfGraphMotion = function (root) { scan(root && root.querySelectorAll ? root : body); };
       })();
 
       /* ============================================================ 툴팁 팝업창
