@@ -733,7 +733,7 @@ def invest_start():
     rules = [("비용 · 세금", "실전처럼 뗍니다", "· 매매 수수료 : 키움증권 앱 기본, 한국 0.015% · 미국 0.25%\n· 환전 비용 : 1%\n· 증권거래세 : 한국 주식 팔 때 0.20%\n· 배당 세금 · 미국 주식 양도세(250만 원 공제 뒤 22%)"),
              ("달러", "미국 주식은 달러로", "미국 주식은 달러로 사고, 판 돈은 달러로 남습니다. 환율이 수익과 세금에 들어갑니다."),
              ("다시 시작", "1년에 2번", "충전은 없습니다. 1년에 2번 10억 원으로 다시 시작할 수 있고, 지난 회차 기록은 남습니다."),
-             ("순위", "참가자 100명부터", "참가자(체결이 한 번이라도 된 회원)가 100명이 되면 열립니다. 별명과 성적만 보입니다.")]
+             ("순위", "수익 공개한 사람만", "설정에서 내 수익 공개를 켠 회원만 순위에 오릅니다(별명과 성적만 보임). 공개한 참가자가 100명이 되면 열립니다. 공개하지 않으면 모든 기록이 이 브라우저에만 남습니다.")]
     rule_rows = "".join(f'<span style="{dk.MULTI_ROW}{"" if i == 0 else dk.MULTI_SEP}position:relative;">'
                         f'<span style="display:flex;align-items:center;gap:4px;font-size:16px;line-height:24px;font-weight:700;color:#111;">{esc(n)}{dk.tip(t)}</span>'
                         f'<span style="font-size:16px;line-height:24px;color:#333;white-space:nowrap;">{esc(v)}</span></span>'

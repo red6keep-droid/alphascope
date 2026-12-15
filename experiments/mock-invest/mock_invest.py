@@ -597,9 +597,10 @@ def link_rows(rows):
 
 
 def settings_parts():
-    """모의투자 설정 — 켜기 · 순위에 별명 올리기 스위치 카드 + 다시 시작 카드. 내 정보 · MY 모의투자 탭이 같이 쓴다."""
+    """모의투자 설정 — 켜기 · 내 수익 공개(순위 참가) 스위치 카드 + 다시 시작 카드. 내 정보 · MY 모의투자 탭이 같이 쓴다."""
     sw = [("모의투자 켜기", "끄면 종목 페이지의 매수 · 매도 줄과 MY 의 모의투자 탭만 숨고, 지갑 · 기록은 남습니다.", switch(True)),
-          ("순위에 별명 올리기", "끄면 순위에서 빠지고, 내 화면에서만 내 순위를 봅니다.", switch(True))]
+          ("내 수익 공개 (순위 참가)", "켜면 주문이 서버에 기록되고, 켠 날부터 30일이 지나면 순위에 별명과 성적이 오릅니다. "
+           "끄면 모든 기록이 이 브라우저에만 남고 순위에서 빠집니다.", switch(True))]   # 12-15 사용자: 공개한 회원만 서버 기록(순위 조작 막기) · 안 한 회원은 서버 읽기 · 쓰기 0
     swr = "".join(f'<span style="{dk.MULTI_ROW}{"" if i == 0 else dk.MULTI_SEP}white-space:normal;"><span style="min-width:0;">'
                   f'<span style="display:block;font-size:16px;line-height:24px;font-weight:700;color:#111;">{esc(n)}</span>'
                   f'<span style="display:block;font-size:{dk.TINY};line-height:{dk.LH_TINY};color:{dk.NOTE};word-break:keep-all;">{esc(sub)}</span></span>{x}</span>'
