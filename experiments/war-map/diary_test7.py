@@ -396,6 +396,11 @@ def checks7(key, raw, v, info):
     mine = pairs(titles[0]) if titles else set()
     dup = sorted({" ".join(p) for t in prev_t for p in pairs(t) & mine})
     out.append((0, "앞 편 제목과 겹치지 않음", not dup, ", ".join(dup) or "없음"))
+    # 제목이 시황 머리 제목 · 변수 제목을 그대로 옮김(12-15 저녁 한국 `원유 수급 불안과 거래대금 축소`) — 코드가 다른 제목으로 바꿈
+    heads = [re.sub(r"[^가-힣A-Za-z0-9]", "", h) for h in [m["head"]] + list(m["vars"])]
+    cp = [t for t in titles if len(re.sub(r"[^가-힣A-Za-z0-9]", "", t)) >= 6
+          and any(re.sub(r"[^가-힣A-Za-z0-9]", "", t) in h for h in heads)]
+    out.append((0, "제목이 시황 제목을 그대로 옮기지 않음", not cp, " / ".join(cp) or "없음"))
     # 7차 ② 오르내림 모름 종목에 움직임 말(재료 문장이 그 종목 움직임을 적었으면 봐줌)
     moves = D6.stock_moves(key)
     msents = D6.sentences(mat)
