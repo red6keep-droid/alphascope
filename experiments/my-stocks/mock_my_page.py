@@ -272,7 +272,7 @@ def hold_record(by_sym):
     return record_tabs(REC, by_sym, REC_AVG)
 
 
-def record_tabs(rec, by_sym, avg_map, why=None, paid=True, tail=""):
+def record_tabs(rec, by_sym, avg_map, why=None, paid=True, tail="", switch=True):
     """기록 = 하위 탭 `매수 · 매도 · 수익률` (12-15 사용자).
       매수 = 추가 매수 · 직접 수정 · 처음 적음(평균 매수가가 바뀌는 줄) — 줄마다 낸 수수료
       매도 = 판 줄 — 받은 돈(수수료 · 세금 뺌)
@@ -340,7 +340,7 @@ def record_tabs(rec, by_sym, avg_map, why=None, paid=True, tail=""):
     profit = (f'<div data-rg data-rstart="{start}">' + period_bar() + none + rcard(plc)
               + ('<div data-rsec>' + dk.sub_label("받은 배당은?") + rcard(divc) + '</div>' if divs else "") + '</div>'
               + (dk.sub_label("올해 낸 수수료 · 세금은?") + card(paidc) if paid else "") + tail)
-    return subtabs("rec", [("매수", rec_list(buys, "매수")), ("매도", rec_list(sells, "매도")), ("수익률", profit)], top=0, switch=True).replace('data-sub="rec:', f'data-sub="rec{"" if paid else "mi"}:').replace('data-subp="rec:', f'data-subp="rec{"" if paid else "mi"}:')
+    return subtabs("rec", [("매수", rec_list(buys, "매수")), ("매도", rec_list(sells, "매도")), ("수익률", profit)], top=0 if switch else 4, switch=switch).replace('data-sub="rec:', f'data-sub="rec{"" if paid else "mi"}:').replace('data-subp="rec:', f'data-subp="rec{"" if paid else "mi"}:')
 
 
 def hold_tab(held):
@@ -601,15 +601,15 @@ def settings_pop(signed):
             f'<div class="rt-pop-body">{rows}</div></div></div>')
 
 
-def title_js(signed, edit=False):
+def title_js(signed, edit=False, title=None, back=None):
     """제목 줄: 뒤로 가기(테마 그대로) 뒤 `MY` 자리에 캐릭터 그림 + 별명 · 오른쪽 톱니바퀴(전체 메뉴 앞). 테마가 제목 줄을 만든 뒤(load) 고친다."""
     who = (f'<img src="{CM}avatars/{ME_AVA}.webp" alt="" width="32" height="32" style="flex:none;width:32px;height:32px;border-radius:50%;object-fit:cover;background:#F1F5F9;">'
            f'<span>{esc(ME)}</span>') if signed else (
            f'<span style="flex:none;display:flex;align-items:center;justify-content:center;width:32px;height:32px;border-radius:50%;background:#F1F5F9;color:#6B7280;">'
            f'<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">{ICON_MY}</svg></span>'
            f'<span data-mock="1">로그인</span>')
-    if edit:   # `보유 종목 편집` 화면 = 제목 글자만(내 그림 · 별명 · 톱니바퀴 없음)
-        who = "<span>보유 종목 편집</span>"
+    if edit:   # `보유 종목 편집` · `모의투자` 화면 = 제목 글자만(내 그림 · 별명 · 톱니바퀴 없음)
+        who = f"<span>{esc(title or '보유 종목 편집')}</span>"
     gear = f'<button type="button" class="pr-back" data-my-gear aria-label="설정" style="margin-right:6px;">{GEAR}</button>'
     return ("<script>window.addEventListener('load',function(){setTimeout(function(){"
             "var h=document.querySelector('.pr-sticky');if(!h)return;"
@@ -621,6 +621,8 @@ def title_js(signed, edit=False):
             "g.addEventListener('click',function(){pop.hidden=false;document.body.classList.add('menu-open');});"
             "function x(){pop.hidden=true;document.body.classList.remove('menu-open');}"
             "pop.querySelector('[data-my-set-x]').addEventListener('click',x);pop.addEventListener('click',function(e){if(e.target===pop)x();});")
+            + ("var bk=h.querySelector('.pr-back');if(bk)bk.addEventListener('click',function(e){e.preventDefault();e.stopImmediatePropagation();location.href=" + json.dumps(back) + ";},true);" if back else "")
+            + ("" if edit or not signed else "document.addEventListener('click',function(e){var t=e.target.closest('.rt-tab');if(t&&t.textContent.trim()==='모의투자'){e.preventDefault();e.stopImmediatePropagation();location.href=" + json.dumps(INVEST_PAGE) + ";}},true);")   # MY `모의투자` 탭 = 새 페이지로
             + "},50);});"
             "document.querySelectorAll('[data-my-toggle]').forEach(function(a){a.addEventListener('click',function(){var s=a.querySelector('[data-my-home]');s.textContent=s.textContent==='미국'?'한국':'미국';});});"
             "document.querySelectorAll('[data-sub]').forEach(function(b){b.addEventListener('click',function(){var k=b.getAttribute('data-sub'),g=k.split(':')[0]+':';"
@@ -653,22 +655,25 @@ def mi_record(st):
     낸 수수료 · 세금 합계는 모의투자 `세금` 탭에 있어 여기서는 뺀다."""
     years = unh2(MI.record_tab(st))
     years = years[years.index(dk.sub_label("해마다 성적은?")):]
-    return record_tabs(MI_REC, st, MI_AVG, why=MI_WHY, paid=False, tail=years)
+    return record_tabs(MI_REC, st, MI_AVG, why=MI_WHY, paid=False, tail=years, switch=False)
 
 
-MS_HELD = []   # 보유 종목 탭에 이미 차트 칸이 있는 종목 — 모의투자 탭은 겹치지 않는 것만 더 둔다
+INVEST_PAGE = "mock_my-page-invest.html"   # 모의투자 = 따로 한 페이지(제목 `모의투자` · 뒤로 가기 = MY)
 
 
 def invest_tab(signed):
-    """모의투자 = MY 다섯째 탭(모의투자 공개 뒤). 하위 탭 = 자산 · 기록 · 세금 · 알림 · 순위 · 설정 — 옛 지갑 화면의 탭과 내 정보의 설정을 한곳에.
-    로그인 안 함 = 모의투자 시작 안내(규칙 요약) + 로그인."""
+    """MY 의 `모의투자` 탭 = 누르면 모의투자 페이지로 넘어간다(탭 칸은 비어 있음, title_js). 로그인 안 함 = 탭 안에 로그인 안내."""
     if not signed:
         return login_block("로그인하면 가상의 10억 원으로 모의투자를 시작합니다", "댓글에 쓰는 구글 계정과 같습니다")
+    return '<span hidden></span>'
+
+
+def invest_page():
+    """모의투자 페이지 (12-15 사용자: 하위 탭이 많아 MY 안 탭에서 따로 한 페이지로, 탭 단계를 하나씩 올림).
+      1단 탭(테마 빨간 막대) = 자산 · 기록 · 세금 · 알림 · 순위 · 설정
+      자산 = 총자산 카드 → 알약 줄 `미국 종목 · 한국 종목 · 체결 대기 · 현금 · 자산 흐름 · 뉴스 · 일정` → 종목 탭 `가격 | 차트`(연필 없음 — 주문으로만 바뀜)
+      기록 = 알약 줄 `매수 · 매도 · 수익률` · 세금 · 알림 · 순위 · 설정 = 모의투자 목업 부품 그대로."""
     st, held = MI.load()
-    us = [h for h in held if h[0]["m"] == "us"]
-    kr = [h for h in held if h[0]["m"] == "kr"]
-    # 자산 = 보유 종목 탭과 같은 꼴: 총자산 카드 → 하위 탭(미국 종목 · 한국 종목 · 체결 대기 · 현금 · 자산 흐름 · 뉴스 · 일정)
-    # 종목 탭 = `가격 | 차트`(연필 없음 — 모의투자 보유는 주문으로만 바뀜), 뉴스 · 일정 = 보유 종목 탭과 같은 부품에 모의투자 종목을 넣음
     h3 = [(s, q, a) for s, q, a, *_ in held]
     us3 = [h for h in h3 if h[0]["m"] == "us"]
     kr3 = [h for h in h3 if h[0]["m"] == "kr"]
@@ -679,16 +684,18 @@ def invest_tab(signed):
         + ([("한국 종목", hold_view(kr3, "kr", pen=False) + foot)] if kr3 else []) \
         + [("체결 대기", MI.pending_card(st)), ("현금", MI.cash_card()), ("자산 흐름", mi_flow(h3, round((MI.totals(held)[1] - MI.START) / MI.START * 100, 1)))] \
         + ([("뉴스", news)] if news else []) + ([("일정", sched)] if sched else [])
-    mine = {s["s"] for s, *_ in MS_HELD}
-    asset = dk.cards(MI.wallet_head(held)) + subtabs("mia", sub, top=8) + hold_holders([h for h in h3 if h[0]["s"] not in mine])
+    asset = dk.cards(MI.wallet_head(held)) + subtabs("mia", sub, top=8) + hold_holders(h3)
     swcard, reset = MI.settings_parts()
-    tabs = [("자산", asset), ("기록", mi_record(st)), ("세금", unh2(MI.tax_tab())),
-            ("알림", MI.alerts_body().replace('href="mock_invest-wallet.html"', 'data-mock="1" href="#"')), ("순위", unh2(MI.rank_locked())), ("설정", swcard + reset)]
-    return subtabs("mi", tabs, top=16) + MI.disclaim()
+    return ('<span data-lead="1" hidden></span>'
+            + dk.section("자산", asset + MI.disclaim(), tab="자산", one_line=True)
+            + dk.section("기록", mi_record(st), tab="기록", one_line=True)
+            + MI.tax_tab()
+            + dk.section("알림", MI.alerts_body().replace('href="mock_invest-wallet.html"', 'data-mock="1" href="#"'), tab="알림", one_line=True)
+            + MI.rank_locked()
+            + dk.section("설정", swcard + reset, tab="설정", one_line=True))
 
 
 def page(held, by_name, signed, has_watch, mode="view"):
-    MS_HELD[:] = held
     if mode == "edit":   # `보유 종목 편집` = 따로 한 화면 — MY 탭(보유 · 관심 · 글 · 전망) 없이
         WG_TAIL[:] = []
         return hold_edit(held)
@@ -702,15 +709,15 @@ def page(held, by_name, signed, has_watch, mode="view"):
             + dk.section("모의투자", invest_tab(signed), tab="모의투자", one_line=True))
 
 
-def write(body, name, signed, edit=False):
-    label = ME if signed else "로그인"
+def write(body, name, signed, edit=False, title=None, back=None):
+    label = title or (ME if signed else "로그인")
     path = dk.write_mock(MS.head_label(label) + '<span data-no-share="1" hidden></span>' + dk.align_titles(dk.WRAP_OPEN + body + dk.WRAP_CLOSE),
                          os.path.join(OUT, name), "MY")
     if path:
         pg = open(path, encoding="utf-8").read()
         pg = re.sub(r"(<body[^>]*>)", lambda m: m.group(1) + header(signed), pg, count=1)
-        pg = pg.replace("</body>", "".join(WG_TAIL) + MS.MOCK_JS + PICKER[0] + ADD_JS + FLOW_JS + REC_JS + HOLD_CSS + HOLD_JS + ("" if edit else settings_pop(signed)) + title_js(signed, edit) + tabbar()
-                             + ("" if edit else MI.RESET_POP.replace("__B1__", MS.WHITE_BTN).replace("__B2__", MS.WHITE_BTN + f"color:{dk.UP};") + MI.POP_JS) + "</body>", 1)
+        pg = pg.replace("</body>", "".join(WG_TAIL) + MS.MOCK_JS + PICKER[0] + ADD_JS + FLOW_JS + REC_JS + HOLD_CSS + HOLD_JS + ("" if edit else settings_pop(signed)) + title_js(signed, edit, title, back) + tabbar()
+                             + ("" if edit and not title else MI.RESET_POP.replace("__B1__", MS.WHITE_BTN).replace("__B2__", MS.WHITE_BTN + f"color:{dk.UP};") + MI.POP_JS) + "</body>", 1)
         open(path, "w", encoding="utf-8").write(pg)
     print(f"[MY] {name}")
 
@@ -814,7 +821,10 @@ def main():
     held = [(st[k], q, a) for k, (q, a) in MS.HOLD.items() if k in st]
     write(page(held, by_name, True, True), "mock_my-page.html", True)        # 적어 둔 뒤 · 로그인함
     write(page(held, by_name, True, True, "edit"), EDIT_PAGE, True, edit=True)   # `종목 편집` 누른 뒤 = `보유 종목 편집` 화면
-    write(page([], by_name, False, False), "mock_my-page-empty.html", False)   # 처음 온 사람 · 로그인 안 함 · 보유 종목 없음
+    write(page([], by_name, False, False), "mock_my-page-empty.html", False)
+    _, tail = WG.watch_parts("us", "watch")   # 모의투자 페이지 = 관심 탭 없음 — `가격 | 차트` 스위치 · 차트 전체 화면에 쓰는 CSS · 차트 스크립트만
+    WG_TAIL[:] = ["".join(re.findall(r"<style>.*?</style>|<script src=[^>]*></script>", WG.M.PAGE_CSS + tail, flags=re.S))]   # 알약 줄(sl-joined) 꼴 = 관심 탭 본문 CSS
+    write(invest_page(), INVEST_PAGE, True, edit=True, title="모의투자", back="mock_my-page.html")   # 처음 온 사람 · 로그인 안 함 · 보유 종목 없음
 
 
 if __name__ == "__main__":
