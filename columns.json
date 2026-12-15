@@ -1,6 +1,17 @@
 {
- "generated": "2026-12-12T06:30:16Z",
+ "generated": "2026-12-15T00:04:36Z",
  "columns": [
+  {
+   "q": "수출 지표가 크게 상승한 가운데 반도체와 로봇의 주가는 왜 상승했을까?",
+   "bold": "로봇",
+   "url": "https://www.newfact.app/2026/12/korea-semiconductor-robot-stock-trends.html",
+   "date": "2026-12-15",
+   "img": {
+    "kr": "https://img.newfact.app/study/col_coins_gear.webp",
+    "us": "https://img.newfact.app/study/col_coins_gear.webp"
+   },
+   "size": 64
+  },
   {
    "q": "KOSPI가 하락한 한 달, 바이오 주가는 왜 회사마다 갈렸을까?",
    "bold": "바이오",
