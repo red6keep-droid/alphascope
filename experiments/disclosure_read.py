@@ -44,6 +44,11 @@ def pre(title, body):
     """AI 를 부르기 전에 끝내는 것 — (방향, 까닭) 또는 None."""
     if "정정" in (title or "") and len(_sq(body)) < 60:
         return NONE, "본문이 빈 정정 공시 — 바뀐 곳이 안 보임(새 재료 아님)"
+    t = _n(title)
+    if "조회공시요구" in t and "답변" not in t:
+        return NONE, "거래소 물음 — 재료는 답변 공시"
+    if "기업가치제고계획예고" in t:
+        return NONE, "계획 발표 예고 — 재료는 계획 공시"
     if re.search(r"배당\s*기준일", title or "") or re.search(r"제목[^.]{0,40}배당\s*기준일", body or ""):
         return NONE, "배당기준일 안내 — 일정 안내(배당 여부 · 금액은 뒤 공시가 재료)"
     return None
