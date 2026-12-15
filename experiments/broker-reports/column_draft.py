@@ -99,7 +99,7 @@ def block(g, by, names, tag=None):
     mv = [{"이름": names.get(s, s), "한 달 등락": pct(m["m1"]), "3개월 등락": pct(m["m3"]),
            "기간": f"한 달 = {md(m['d1'])} ~ {md(m['date'])} · 3개월 = {md(m['d3'])} ~ {md(m['date'])}" if m.get("d1") else ""}
           for s, m in g["moves"].items()]
-    why = [{"증권사": c["broker"], "날짜": md(c["date"]), "대상": c.get("stock_name") or "업종", "주가 쪽": c.get("dir"),
+    why = [{"증권사": c["broker"], "날짜": md(c["date"]), "대상": c.get("stock_name") or "업종", "주가 쪽": c.get("dir"), "갈래": c.get("tag"),
             "까닭": re.sub(r"\s*\d[\d,.]*\s*(%p|%|조|억|만|원|달러|배)", "", c.get("point") or "").strip(), "확인할 지표": c.get("check")} for c in cs]
     tgt = [{"증권사": r["broker"], "날짜": md(r["date"]), "회사": r.get("stock_name"), "의견": r.get("rating"),
             "목표가": f"{int(r['target']):,}원" if r.get("target") else None,
@@ -190,6 +190,7 @@ CAND_PROMPT = """너는 한국 주식 칼럼의 기획자다. 아래는 지난 �
 - groups: 쓰는 묶음 이름(아래 `묶음` 값 그대로) 1 ~ 2개.
 - sectors: 그 묶음 안에서 쓰는 업종(`업종별`의 `업종` 값 그대로) 1 ~ 4개 — 질문과 관계없는 업종은 넣지 않는다.
 - answer: 지금 사실로 본 결론 방향 한 줄.
+- slug: 영문 주소에 쓸 영어 낱말 3 ~ 6개(소문자, 띄어쓰기로 구분). 업종 · 주제를 검색어 꼴로. 숫자 · 회사 이름 X.
 
 - 이미 낸 칼럼과 같은 구도(같은 업종을 같은 까닭으로 견줌)는 고르지 않는다.
 - 까닭과 숫자는 **같은 업종끼리만** 엮는다. 한 업종의 지표 · 주가를 다른 업종 리포트의 까닭으로 풀지 않는다.
@@ -198,7 +199,7 @@ CAND_PROMPT = """너는 한국 주식 칼럼의 기획자다. 아래는 지난 �
 - 아래 사실에 없는 까닭 · 해석(예: 고점 논란 · 선반영)을 만들지 않는다.
 
 말: 오른 것은 `상승`, 내린 것은 `하락`(오름 · 내림 · 폭등 · 급락 · 날아오르다 X — 크기는 숫자로). 업계 말(선반영 · 업황 · 외형 · 역성장) 대신 쉬운 말. 종목 등급 · 매수 · 매도 말 X.
-JSON 만 답한다: {{"candidates": [{{"title": "", "issue": "", "ours": "", "groups": [""], "sectors": [""], "answer": ""}}]}}
+JSON 만 답한다: {{"candidates": [{{"title": "", "issue": "", "ours": "", "groups": [""], "sectors": [""], "answer": "", "slug": ""}}]}}
 
 이미 낸 칼럼 제목: {published}
 
@@ -314,7 +315,7 @@ def ind_sentences(i):
     vals = [(int(x.split("월")[0]), _num(x.split()[-1])) for x in i["작년 같은 달 대비"]]
     if not vals:
         return []
-    up, down = ("높았다", "낮았다") if "물가" in name else ("많았다", "적었다")
+    up, down = ("높았다", "낮았다") if ("물가" in name or "지수" in name) else ("많았다", "적었다")
     mo, v = vals[-1]
     year = i["마지막 달"].split("년")[0]
     out = [f"{name}{josa(name, '은', '는')} {year}년 {mo}월에 작년 같은 달보다 {abs(v)}% {up if v > 0 else down}." if v
@@ -525,6 +526,10 @@ def tables(sec, facts):
         rows += [f"| {t['회사']} | {t['증권사']} | {t['날짜']} | {t['목표가']} | {t['이전 목표가'] or '—'} | "
                  f"{({'상향': '높임', '하향': '낮춤', '유지': '그대로'}).get(t['변경'], t['변경'] or '—')} |" for t in sec["목표가"]]
         rows.append("")
+    if sec.get("까닭 표") and sec["까닭"]:
+        rows += ["**증권사가 든 까닭**", "", "| 대상 | 증권사 | 날짜 | 주가 방향 | 까닭 |", "|---|---|---|---|---|"]
+        rows += [f"| {w['대상']} | {w['증권사']} | {w['날짜']} | {(w['주가 쪽'] or '').replace(' 쪽', '').replace('둘 다', '상승과 하락')} | {clean_cause(w) or tag_word(w.get('갈래'))} |" for w in sec["까닭"]]
+        rows.append("")
     if sec.get("지표"):
         rows += ["**우리 지표, 작년 같은 달 대비**", "", "| 지표 | 달 | 작년 같은 달 대비 |", "|---|---|---|"]
         rows += [f"| {strip_paren(i['이름'])} | {x.split()[0]} | {x.split()[-1].replace('-', '−')} |" for i in sec["지표"] for x in i["작년 같은 달 대비"][-3:]]
@@ -669,7 +674,7 @@ def settle(d, plan, facts, check_pool, log, lite=True):
     sents = sentences(d)
     bad, missing, tok = py_checks(sents, plan, facts)
     lite_bad = lite_check(sents, plan, facts, check_pool, log, "다시 검사") if lite else []
-    lite_bad += [{"id": i, "why": f"{j} 와 같은 말을 되풀이"} for i, j in repeats(d)]
+    lite_bad += [{"id": i, "why": f"{j} 와 같은 말을 되풀이"} for i, j in repeats(d, [c for x in plan["sections"] for c in x["회사"]])]
     keep = lambda i: i in STRUCT or i.endswith("-h")   # noqa: E731
     struct_lite = [b for b in lite_bad if keep(b["id"])]
     bad += lite_bad
@@ -771,6 +776,214 @@ def fix_struct(d, last, plan, facts, pool, check_pool, log):
     return d, again
 
 
+# ── ④-2 파이썬 틀 — 제목 · 첫 문단 · 결론 · 강조 · 소제목 · 본문 · 만약 칸을 모두 사실 묶음에서 조립(AI 0) ──────────────
+# AI 가 자유롭게 쓰던 칸에서 사실과 어긋난 글이 나와(12-15 둘째 자동 편) 문장 틀을 파이썬에 둔다. 낱말은 사실 묶음의 것만 쓴다.
+
+FRAME = os.environ.get("COLUMN_FRAME", "ai")   # ai = AI 가 칸을 씀(지금 운영) · py = 파이썬 틀
+TAG_WORD = {"수요(해외)": "해외 수요", "수요(국내)": "국내 수요", "실적(지난 분기)": "지난 분기 실적", "실적(추정 변경)": "실적 추정 변경",
+            "설비 · 증설": "설비 증설", "규제 · 법 · 정책": "규제와 정책", "밸류에이션": "주가 수준", "자산효과(증시)": "증시 자산효과"}
+
+
+def tag_word(t):
+    return TAG_WORD.get(t, strip_paren(t or "")) or "실적"
+
+
+def avoid_words():
+    return STYLE_AVOID + [w for ln in avoid_list().splitlines() for w in re.findall(r"`([^`○]+)`", ln.split("→")[0]) if w not in TERMS]
+
+
+def clean_cause(w):
+    """증권사 까닭 한 줄을 문장에 그대로 끼워도 되나 — 숫자 · 쓰지 않는 말 · 좋다 나쁘다 말이 있으면 None(갈래 이름으로 대신 쓴다)."""
+    t = (w.get("까닭") or "").strip().rstrip(".")
+    if not t or len(t) > 40 or re.search(r"\d", t) or any(x and x in t for x in avoid_words()) \
+            or UPDOWN.search(t) or ADVICE.search(t) or GOOD.search(t) or BAD.search(t) or re.search(r"[|\[\]⟦⟧`*=!]", t):
+        return None
+    return t
+
+
+def join_names(xs):
+    xs = list(dict.fromkeys(xs))
+    if len(xs) == 2:
+        return f"{xs[0]}{josa(xs[0], '과', '와')} {xs[1]}"
+    return " · ".join(xs)
+
+
+def _ind_word(i):
+    """지표 하나 → (이름, 지금 말, 반대로 바뀌는 말) — `높았다` · `낮아지면`. 값이 0 이면 None."""
+    name = strip_paren(i["이름"])
+    vals = [_num(x.split()[-1]) for x in i["작년 같은 달 대비"]]
+    if not vals or not vals[-1]:
+        return None
+    price = "물가" in name or "지수" in name
+    up = vals[-1] > 0
+    now = ("높았다" if up else "낮았다") if price else ("많았다" if up else "적었다")
+    turn = ("낮아지" if up else "높아지") if price else ("적어지" if up else "많아지")
+    return name, now, turn, up
+
+
+def _top_tags(cs, n=2):
+    cnt = {}
+    for w in cs:
+        t = tag_word(w.get("갈래"))
+        cnt[t] = cnt.get(t, 0) + 1
+    return [t for t, _ in sorted(cnt.items(), key=lambda kv: -kv[1])][:n]
+
+
+def py_draft(facts, plan, cand=None):
+    """사실 묶음 · 구획 계획 → AI 답과 같은 꼴(title · lead · verdict · highlight · sections · flip)."""
+    W = {True: "상승", False: "하락"}
+    movers = {}
+    for sec in plan["sections"]:
+        for m in sec["주가"]:
+            movers.setdefault(m["이름"], _num(m["한 달 등락"]))
+    ups, downs = [n for n, v in movers.items() if v > 0], [n for n, v in movers.items() if v < 0]
+    sectors = list(dict.fromkeys(b["묶음"] for b in facts["묶음"]))
+
+    def subj(names):
+        return join_names(names) if len(names) <= 3 else f"{'와 '.join(sectors) if len(sectors) == 2 else ', '.join(sectors)} {len(names)}곳"
+    idx = facts["지수"][0] if facts["지수"] else None
+    iv = _num(idx["한 달 등락"]) if idx else 0
+    claims = [w for sec in plan["sections"] for w in sec["까닭"]]
+    inds = [x for x in (_ind_word(b["우리 지표"][0]) for b in facts["묶음"] if b["우리 지표"]) if x]
+    # 제목
+    if ups and downs:
+        title = f"{subj(ups)}{josa(subj(ups), '은', '는')} 상승하고 {subj(downs)}{josa(subj(downs), '은', '는')} 하락했는데, 무엇이 달랐을까?"
+        mv_line = f"{subj(ups)}{josa(subj(ups), '은', '는')} 상승했고 {subj(downs)}{josa(subj(downs), '은', '는')} 하락했다."
+    elif ups or downs:
+        who, d = subj(ups or downs), W[bool(ups)]
+        vs = [abs(v) for v in movers.values() if v]
+        if idx and iv and (iv > 0) != bool(ups):
+            how = f"왜 {d}했을까"
+        elif idx and iv:
+            how = f"왜 더 크게 {d}했을까" if min(vs) > abs(iv) else f"왜 덜 {d}했을까" if max(vs) < abs(iv) else f"왜 함께 {d}했을까"
+        else:
+            how = f"왜 {d}했을까"
+        head = f"{idx['이름']}{josa(idx['이름'], '이', '가')} {abs(iv)}% {W[iv > 0]}하는 동안, " if idx and iv else ""
+        title = f"{head}{who}의 주가는 {how}?"
+        mv_line = f"{who}의 주가는 {d}했다."
+    else:
+        title = f"증권사는 {join_names(sectors)}에서 무엇을 까닭으로 들었을까?"
+        mv_line = ""
+    # 첫 문단 = 지수 고정 문장 + 주가 방향 + 지표 방향(숫자 없이 — 숫자는 구획의 고정 문장에)
+    ind_line = ""
+    if inds:
+        parts = [f"{n}{josa(n, '은', '는')} 작년보다 {now}" for n, now, _, _ in inds]
+        ind_line = " ".join(x[:-1] + "고" for x in parts[:-1]) + (" " if len(parts) > 1 else "") + parts[-1] + "."
+    lead = " ".join(x for x in [" ".join(f"⟦{t}⟧" for t in plan["lead"]), ("같은 기간 " + mv_line) if mv_line and plan["lead"] else mv_line, ind_line] if x)
+
+    # 결론 = 증권사가 가장 많이 든 까닭 갈래
+    def side(d):
+        return [w for w in claims if w["주가 쪽"] == f"{d} 쪽"] or claims
+
+    def of(names):   # 그 회사들에 나온 까닭(주가가 실제로 간 방향으로 나눌 때)
+        return [w for w in claims if w["대상"] in names]
+
+    def tags_obj(ts):
+        t = join_names(ts)
+        return t + josa(ts[-1], "을", "를")
+    if ups and downs:
+        tu, td = _top_tags(of(ups), 1), _top_tags(of(downs), 1)
+        if tu and td and tu == td:
+            verdict = f"주가가 상승한 곳과 하락한 곳 모두 증권사 까닭으로 {tu[0]}{josa(tu[0], '이', '가')} 가장 많이 나왔다."
+        elif tu and td:
+            verdict = f"주가가 상승한 곳에서는 {tu[0]}{josa(tu[0], '이', '가')}, 하락한 곳에서는 {td[0]}{josa(td[0], '이', '가')} 증권사 까닭으로 가장 많이 나왔다."
+        else:
+            t = _top_tags(claims, 1)
+            verdict = f"증권사 까닭으로 {t[0]}{josa(t[0], '이', '가')} 가장 많이 나왔다." if t else ""
+    else:
+        d = W[bool(ups)] if (ups or downs) else "상승"
+        cs = side(d)
+        brokers = list(dict.fromkeys(w["증권사"] for w in cs))
+        if not cs:
+            verdict = ""
+        elif len(brokers) <= 2:
+            per = [(b, _top_tags([w for w in cs if w["증권사"] == b], 1)[0]) for b in brokers]
+            if len({t for _, t in per}) == 1:
+                verdict = f"{join_names(brokers)}{josa(brokers[-1], '은', '는')} {tags_obj([per[0][1]])} 주가 {d}의 까닭으로 든다."
+            else:
+                verdict = ", ".join(f"{b}{josa(b, '은', '는')} {tags_obj([t])}" for b, t in per) + f" 주가 {d}의 까닭으로 든다."
+        else:
+            verdict = f"증권사 {len(brokers)}곳은 {tags_obj(_top_tags(cs))} 주가 {d}의 까닭으로 가장 많이 든다."
+    # 강조 = 지표와 주가를 맞댄 한 문장(엇갈린 묶음을 먼저)
+    pairs = []
+    for b in facts["묶음"]:
+        iw = _ind_word(b["우리 지표"][0]) if b["우리 지표"] else None
+        mv = [(m["이름"], _num(m["한 달 등락"])) for m in b["주가 등락"] if _num(m["한 달 등락"])]
+        if iw and mv:
+            same = {v > 0 for _, v in mv}
+            who = join_names([n for n, _ in mv]) if len(same) == 1 and len(mv) <= 3 else max(mv, key=lambda x: abs(x[1]))[0]
+            up = (max(mv, key=lambda x: abs(x[1]))[1] > 0) if len(same) > 1 else same.pop()
+            pairs.append((iw[3] != up, f"{iw[0]}{josa(iw[0], '은', '는')} 작년보다 {iw[1][:-1]}{'는데' if iw[3] != up else '고'} {who} 주가는 {W[up]}했다."))
+    highlight = sorted(pairs, key=lambda x: not x[0])[0][1] if pairs else (f"{idx['이름']}{josa(idx['이름'], '이', '가')} {W[iv > 0]}하는 동안 {mv_line}" if idx and iv and mv_line else mv_line)
+    # 구획
+    secs = []
+    for sec in plan["sections"]:
+        sec["까닭 표"] = True
+        cs, comps = sec["까닭"], sec["회사"]
+        mv_tok = sec["고정"][0] if sec["주가"] and sec["고정"] else None
+        ind_toks = sec["고정"][1:] if mv_tok else sec["고정"]
+        label = sec["업종"]
+        where = (f"주가가 상승한 {label.split(' · ')[0]} {len(comps)}곳" if label.endswith("주가 상승") else
+                 f"주가가 하락한 {label.split(' · ')[0]} {len(comps)}곳" if label.endswith("주가 하락") else label)
+        if len(comps) == 1 and cs:
+            w = cs[0]
+            t = tag_word(w.get("갈래"))
+            heading = f"{w['증권사']}{josa(w['증권사'], '은', '는')} {comps[0]}의 {t}{josa(t, '을', '를')} 까닭으로 들었다"
+            if len(heading) > 40:
+                heading = f"{comps[0]}의 까닭은 {t}{josa(t, '이', '가')} 꼽혔다"
+        elif cs:
+            t = _top_tags(cs, 1)[0]
+            heading = f"증권사는 {where}에서 {t}{josa(t, '을', '를')} 가장 많이 들었다"
+            if len(heading) > 40:
+                heading = f"{where}의 까닭은 {t}{josa(t, '이', '가')} 가장 많았다"
+        else:
+            heading = f"{where}의 지표와 주가"
+        said, bold = [], False
+        for who in (comps or ["업종"]):
+            mine = [w for w in cs if w["대상"] == who] or ([] if comps else cs)
+            if not mine:
+                continue
+            w = mine[0]
+            c = clean_cause(w) or tag_word(w.get("갈래"))
+            c_txt = c if bold else f"**{c}**"
+            bold = True
+            way = {"상승 쪽": "주가 상승의 까닭으로", "하락 쪽": "주가 하락의 까닭으로"}.get(w["주가 쪽"], "주가를 가를 까닭으로")
+            name = who if who != "업종" else label
+            said.append(f"{w['증권사']}{josa(w['증권사'], '은', '는')} {w['날짜']} {name}에서 {c_txt}{josa(c, '을', '를')} {way} 들었다.")
+        paras = []
+        if ind_toks:
+            paras.append(" ".join(f"⟦{t}⟧" for t in ind_toks))
+        first = ([f"⟦{mv_tok}⟧"] if mv_tok else []) + said[:3]
+        if first:
+            paras.append(" ".join(first))
+        paras += [" ".join(said[k:k + 3]) for k in range(3, len(said), 3)]
+        secs.append({"id": sec["id"], "heading": heading, "body": "\n\n".join(paras)})
+    # 만약 결론이 다르다면 = 증권사가 적은 `확인할 지표` + 지표가 반대로 바뀌는 경우 + 목표가 · 의견 변경
+    checks = [c for c in dict.fromkeys((w.get("확인할 지표") or "").strip() for w in claims) if c and not re.search(r"\d", c) and not any(x and x in c for x in avoid_words())]
+    flip = []
+    if checks:
+        flip.append(f"증권사가 든 까닭은 {', '.join(checks)}에서 확인된다.")
+    if inds:
+        conds = [f"{n}{josa(n, '이', '가')} 작년보다 {turn}" for n, _, turn, _ in inds]
+        flip.append(("거나 ".join(conds)) + "면 지표 쪽 사실이 달라진다.")
+    flip.append("증권사가 목표가나 의견을 바꾸면 까닭 쪽 사실이 달라진다.")
+    return {"title": title, "slug": (cand or {}).get("slug", ""), "lead": lead, "verdict": verdict, "highlight": highlight, "sections": secs, "flip": " ".join(flip)}
+
+
+def py_flow(mat, cand):
+    """파이썬 틀 초안 — draft() 와 같은 값을 돌려준다(AI 0, 고쳐 쓰기 · 문장 빼기 없음: 걸리면 gate 가 그 회차를 막는다)."""
+    facts = facts_of(mat, cand["groups"], cand.get("sectors"))
+    if any(b["주가 등락"] for b in facts["묶음"]):   # 제목이 주가를 묻는다 — 주가가 없는 묶음은 그 질문에 답하지 못하므로 싣지 않는다
+        facts["묶음"] = [b for b in facts["묶음"] if b["주가 등락"]]
+    charts = charts_of(facts)
+    plan = plan_of(facts, charts)
+    d = py_draft(facts, plan, cand)
+    bad, missing, tok = py_checks(sentences(d), plan, facts)
+    last = {"bad": bad, "missing": missing, "tok": tok, "dropped": []}
+    log = {"prompt_chars": 0, "calls": [("파이썬 틀", "AI 0")]}
+    return d, plan, facts, charts, log, {"bad": bad, "missing": missing, "tok": tok}, last
+
+
 CAP_DAY = 6   # 고급 모델(3.8 Flash · 4 Hydrogen) 하루 요청 합 — 붐비는 날 계속 두드려 하루 20회를 다 쓰지 않게(503 도 횟수에 드는지 확인 전)
 PREMIUM = ["gemini-38", "gemini-h4"]
 KST = dt.timezone(dt.timedelta(hours=9))
@@ -867,19 +1080,20 @@ def _key(s):
     return {w[:2] for w in re.findall(r"[가-힣A-Za-z]{2,}", re.sub(r"\*\*|==|!!", "", TOKEN.sub("", s)))}
 
 
-def repeats(d):
-    """한 구획 안에서 앞 문장과 낱말이 거의 같은 문장(겹침 0.7 이상) → [(번호, 앞 번호)]. AI 가 같은 까닭을 두 번 쓴 것."""
+def repeats(d, names=()):
+    """한 구획 안에서 앞 문장과 낱말이 거의 같은 문장(겹침 0.7 이상) → [(번호, 앞 번호)]. AI 가 같은 까닭을 두 번 쓴 것.
+    names(회사 이름들) 가운데 서로 다른 회사를 말하는 문장끼리는 되풀이로 보지 않는다."""
     out = []
     for sec in d.get("sections", []):
         seen = []
         for n, s in enumerate(split_sents(sec.get("body")), 1):
-            k = _key(s)
+            k, who = _key(s), frozenset(c for c in names if c in s)
             if len(k) >= 4:
-                hit = next((m for m, k0 in seen if len(k & k0) / min(len(k), len(k0)) >= 0.7), None)
+                hit = next((m for m, k0, w0 in seen if w0 == who and len(k & k0) / min(len(k), len(k0)) >= 0.7), None)
                 if hit:
                     out.append((f"{sec['id']}-{n}", f"{sec['id']}-{hit}"))
                     continue
-                seen.append((n, k))
+                seen.append((n, k, who))
     return out
 
 
@@ -1025,7 +1239,10 @@ def cmd_slot(a):
     pool.chain = [s for s in pool.chain if s in avail]
     check_pool = LLMPool("column-check", label="broker-column-check")
     try:
-        d, plan, facts, charts, log, first, last = draft(mat, cand, pool, check_pool, char, budget=lambda: left - premium_used())
+        if FRAME == "py":
+            d, plan, facts, charts, log, first, last = py_flow(mat, cand)
+        else:
+            d, plan, facts, charts, log, first, last = draft(mat, cand, pool, check_pool, char, budget=lambda: left - premium_used())
     except RuntimeError as e:
         dayout, busy = classify(str(e))
         day["day_out"] = sorted(set(day["day_out"]) | set(dayout))
@@ -1133,7 +1350,9 @@ def main():
         return
     cand = json.load(open(a.candidates, encoding="utf-8"))["candidates"][a.pick - 1]
     char = a.char or next_char()
-    if a.reuse:
+    if FRAME == "py":
+        d, plan, facts, charts, log, first, last = py_flow(mat, cand)
+    elif a.reuse:
         old = json.load(open(a.out.rsplit(".", 1)[0] + "-facts.json", encoding="utf-8"))
         facts = facts_of(mat, cand["groups"], cand.get("sectors"))
         charts = charts_of(facts)
