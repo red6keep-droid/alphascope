@@ -57,6 +57,7 @@ REGISTRY = [
     ("미국 종목 하루 공매도 거래량 (FINRA)", "종목", "quick-records", r"^records/short/us/\d{4}-\d{2}\.jsonl$", "line"),   # 2026-12-13
     ("한국 공급계약 원문 — 계약 상대 · 지역 · 금액 (거래처 목록)", "종목", "quick-records", r"^records/contracts/kr/\d{4}-\d{2}\.jsonl$", "line"),   # 2026-12-13
     ("한국 증권신고서 원문 — 보호예수 · 신용등급 문단", "종목", "quick-records", r"^records/offers/kr/\d{4}-\d{2}\.jsonl$", "line"),   # 2026-12-13
+    ("한국 공시 원문 방향 — 서식 칸 · 자유 문장(Gemini 읽기 + 파이썬 검사)", "이슈", "quick-records", r"^records/disclosure_docs/kr/\d{4}-\d{2}\.jsonl$", "line"),   # 2026-12-14 서식 칸 · 12-15 자유 문장
     ("방송 이슈 분류", "이슈", "media-state", r"/records/(issues|verdicts)/\d{4}(-\d{2})?\.jsonl$", "line"),
     ("인물 발언 분류", "이슈", "radar-state", r"/records/(issues|verdicts)/\d{4}(-\d{2})?\.jsonl$", "line"),
     ("한국 기사 사건별 사실 (날짜 파일)", "이슈", "kr-facts", r"^kr/facts/(\d{4}-\d{2}-\d{2})\.json$", "name"),
