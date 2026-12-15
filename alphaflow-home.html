@@ -4167,6 +4167,8 @@ function newsStrip(box, track, dotBox) {
     if (units && label) label.textContent = lab(units.length);
     sum.addEventListener('click', function (e) {
       e.preventDefault();
+      /* details 를 실제로 열지 않고 줄을 보였다 숨겼다 하므로 toggle 이 저절로 나지 않는다 — 펼친 안의 표 · 그래프가 폭을 다시 재도록 알린다 */
+      setTimeout(function () { try { d.dispatchEvent(new Event('toggle')); } catch (_) {} }, 0);
       if (!units) {
         var open = more.hidden;
         more.hidden = !open; d.classList.toggle('is-open', open);

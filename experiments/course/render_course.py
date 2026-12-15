@@ -224,14 +224,15 @@ ROLE_STYLE = {   # 역할 → (칸 바탕, 칸 글자, 머리 글자 색)
     None: ("", "color:#333;", "#111"),
 }
 TABLE_TITLE = "margin:0;font-size:15px;line-height:22px;font-weight:700;color:#111;word-break:keep-all;"   # 표 제목 = 그래프 상자 제목과 같은 15/22
-SWIPE_HINT = f"margin:0 0 0 auto;font-size:12px;line-height:22px;color:{dk.NOTE};white-space:nowrap;"   # `옆으로 넘겨 보기 ›` 회색 #9CA3AF → 안내 회색 #6B7280
+SWIPE_HINT = f"margin:0 0 0 auto;font-size:12px;line-height:22px;color:{dk.NOTE};white-space:nowrap;display:none;"   # 재기 전에는 숨김(넘칠 때만 TABLE_JS 가 보임) · `옆으로 넘겨 보기 ›` 회색 #9CA3AF → 안내 회색 #6B7280
 # 넘겨 보기 그림자 = 그래프 넘겨 보기 그림자(design_kit data-sh)와 같은 꼴, 오른쪽 · 넘길 것이 남았을 때만
-TABLE_SHADE = ('<span data-tshade="1" aria-hidden="true" style="position:absolute;top:0;bottom:0;right:0;width:14px;pointer-events:none;z-index:2;transition:opacity .15s;'
+TABLE_SHADE = ('<span data-tshade="1" aria-hidden="true" style="position:absolute;top:0;bottom:0;right:0;width:14px;pointer-events:none;z-index:2;opacity:0;transition:opacity .15s;'
                'background:radial-gradient(farthest-side at 100% 50%,rgba(15,23,42,.18),rgba(15,23,42,0));"></span>')
 TABLE_JS = ("<script>(function(){function u(w){var b=w.querySelector('[data-tscroll]');if(!b||!b.clientWidth)return;var m=b.scrollWidth-b.clientWidth,"
             "h=w.querySelector('[data-swipe-hint]'),s=w.querySelector('[data-tshade]');if(h)h.style.display=m>1?'':'none';if(s)s.style.opacity=(m-b.scrollLeft>1)?'1':'0';}"
             "function all(){var ws=document.querySelectorAll('[data-course-table]');for(var i=0;i<ws.length;i++){var w=ws[i],b=w.querySelector('[data-tscroll]');u(w);"
-            "if(b&&!b._t){b._t=1;b.addEventListener('scroll',(function(x){return function(){u(x);};})(w),{passive:true});}}}"
+            "if(b&&!b._t){b._t=1;b.addEventListener('scroll',(function(x){return function(){u(x);};})(w),{passive:true});"
+            "if(window.ResizeObserver)new ResizeObserver((function(x){return function(){u(x);};})(w)).observe(b);}}}"
             "if(document.readyState!=='loading')all();else document.addEventListener('DOMContentLoaded',all);window.addEventListener('load',all);"
             "window.addEventListener('resize',function(){setTimeout(all,30);});"
             "document.addEventListener('toggle',function(){setTimeout(all,30);},true);})();</script>")   # 접기 안의 표 = 닫혀 있을 땐 폭이 0 이라 못 잰다 → 펼칠 때 다시 잰다
