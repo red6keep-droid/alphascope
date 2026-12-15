@@ -512,13 +512,25 @@ def write_card(blog):
     log(f"홈 카드 자료 {len(items)}편 · 최근 48시간 글 {len(recent)}편(종목 붙은 글 {sum(1 for x in recent if x['stocks'])})")
 
 
+def new_opinions(post, lists, have_keys, now):
+    """나간 글에 아직 없는 견해 짝 → [{d, text, by, key}] (없으면 []). 주인공 종목 = 그릴 때와 같은 규칙(NR.lead_stock)."""
+    kr = [{"ticker": t, "name": n, "why": "기사", "mk": "kr"} for t, n, mk in NR.match_stocks(post, lists) if mk == "kr"]
+    main = NR.lead_stock(post, {"stocks": kr, "market_wide": post.get("cat") in NR.MARKET_CATS})
+    if not main:
+        return []
+    have = set(x for x in (have_keys or "").split(",") if x)
+    ops = NR.OP.pairs(main["ticker"], main["name"], post.get("event") or "", NR.thread_day(post), now.date().isoformat(), NR.EVENT_STOP, NR.aliases_of(post, main))
+    return [{k: o[k] for k in ("d", "text", "by", "key")} for o in ops if o["key"] not in have]
+
+
 def stage_refresh(a):
     """기준일 < 글 날짜인 글(아침 글)을 그날 값으로 다시 그려 같은 주소에 고쳐 쓴다. 기준일이 안 바뀌면(휴장 · 아직 마감 전) 건드리지 않는다."""
     now = kst_now()
     blog = Blog()
     have = blog.existing(drafts=a.draft)
     oldest = (now.date() - datetime.timedelta(days=MAX_AGE_DAYS)).isoformat()
-    stale = {}
+    stale, op_cands, op_new = {}, {}, {}
+    op_from = (now.date() - datetime.timedelta(days=NR.OP.OP_DAYS)).isoformat()
     for slug, bp in have.items():
         c = bp.get("content") or ""
         if _attr(c, "data-news-post") != slug:   # 이어 쓴 글의 앞 글 slug 줄 — 글은 지금 slug 줄에서 한 번만 고친다
@@ -530,13 +542,28 @@ def stage_refresh(a):
                 stale[slug] = (bp, b.group(1) if b else "")
         elif d and d.group(1) >= oldest and (not b or b.group(1) < d.group(1)):
             stale[slug] = (bp, b.group(1) if b else "")
+        elif d and d.group(1) >= op_from:   # 지난 며칠 글 — 새 견해 짝이 생겼는지는 수집기 글을 읽은 뒤 본다
+            op_cands[slug] = (bp, b.group(1) if b else "")
     if a.redraw and a.limit:
         stale = dict(list(stale.items())[:a.limit])
+    lists, themes = read_lists()
+    all_posts = None
+    if op_cands and not a.redraw:
+        log(f"견해 자료 — 리포트 요지 {NR.OP.loaded()[0]}줄 · 방송 의견 {NR.OP.loaded()[1]}줄")
+        all_posts = read_posts(a)
+        for p in all_posts:
+            if p.get("slug") in op_cands:
+                bp, ob = op_cands[p["slug"]]
+                c = bp.get("content") or ""
+                if _attr(c, "data-news-also"):   # 이어 쓴 글 = 줄기의 첫 사건 날부터
+                    p = dict(p, _thread_ev=_attr(c, "data-news-ev") or None)
+                new = new_opinions(p, lists, _attr(c, "data-news-ops"), now)
+                if new:
+                    stale[p["slug"]], op_new[p["slug"]] = (bp, ob), new
     if not stale:
         log("고칠 글 없음")
         return 0
-    posts = {p["slug"]: p for p in attach_lines(a, [p for p in read_posts(a) if p.get("slug") in stale])}
-    lists, themes = read_lists()
+    posts = {p["slug"]: p for p in attach_lines(a, [p for p in (all_posts if all_posts is not None else read_posts(a)) if p.get("slug") in stale])}
     issues, forecasts = read_links()
     fixed, picked = 0, {}
     for slug, (bp, old_basis) in stale.items():
@@ -552,13 +579,14 @@ def stage_refresh(a):
                                  keep=None if a.redraw else (cur.group(1) if cur else None))
         if meta.get("photo"):   # 이번 실행에 다시 그린 글끼리도 돌려 쓴다
             picked[meta["photo"]["id"]] = _utc(kst_now().isoformat())
-        if not a.redraw and (not meta.get("basis") or meta["basis"] <= old_basis):
+        if not a.redraw and slug not in op_new and (not meta.get("basis") or meta["basis"] <= old_basis):
             log(f"기준일 그대로 {old_basis or '없음'} — {slug}")
             continue
         blog.update(bp, html)
         fixed += 1
-        record("redraw" if a.redraw else "refresh", p, meta, {"before_basis": old_basis, "url": bp.get("url")})
-        log(f"고쳐 씀 — {slug} · 기준 {old_basis} → {meta['basis']}")
+        kind = "redraw" if a.redraw else "opinion" if slug in op_new else "refresh"
+        record(kind, p, meta, {"before_basis": old_basis, "url": bp.get("url"), "opinions": op_new.get(slug)})
+        log(f"고쳐 씀 — {slug} · 기준 {old_basis} → {meta['basis']}" + (f" · 견해 {len(op_new[slug])}줄 더함" if slug in op_new else ""))
     log(f"끝 — {fixed}편 고침")
     return 0
 

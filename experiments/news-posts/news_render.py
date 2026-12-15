@@ -26,6 +26,7 @@ import famous_names as FN  # noqa: E402  누구나 아는 인물은 이름 + 짧
 import story_render as SR  # noqa: E402  시황 해설과 같은 꾸밈(강조 · 증감 색 · 종목 줄 · 지수 칸)
 import universe_kr as UKR  # noqa: E402
 import news_material as NM  # noqa: E402  재료 묶음 문단 · Timeline(DART 공시)
+import opinion_pair as OP  # noqa: E402  Timeline 견해 줄 — 사건과 짝이 확인된 증권사 리포트 요지 · 방송 의견만
 import fact_rule as FR  # noqa: E402  싣는 규칙 = 수집기 eligible(67 · 68절)
 sys.path.insert(0, os.path.join(BASE, "..", "issue_store"))
 import hypo_pages as HP  # noqa: E402  Timeline 제목 · 레일 값 = 증시 전망 타임라인
@@ -207,6 +208,16 @@ def same_day(post, lists, closes_of, closed_through, now_kst=None, themes=None):
             out["material"] = NM.material(main["ticker"], thread_day(post), out.get("basis") or post["date"], post.get("_thread_ev"))
         except Exception as e:  # noqa: BLE001
             print(f"[재료] 공시 못 받음 {main['ticker']}: {str(e)[:80]}")
+        try:   # 견해 줄 — 짝이 없으면 아무것도 안 더함
+            ev = thread_day(post)
+            ops = OP.pairs(main["ticker"], main.get("name"), post.get("event") or "", ev, now_kst.date().isoformat(), EVENT_STOP, aliases_of(post, main))
+            out["opinions"] = ops
+            if ops:
+                m = out["material"] or {"kind": None, "items": [], "timeline": []}
+                m["timeline"] = OP.merge(m.get("timeline"), ops, ev, (post.get("title") or post.get("event") or "").strip())
+                out["material"] = m
+        except Exception as e:  # noqa: BLE001
+            print(f"[견해] 짝짓기 못 함 {main['ticker']}: {str(e)[:80]}")
     return out
 
 
@@ -255,6 +266,12 @@ def event_day(post):
         except ValueError:
             continue
     return str(min(days)) if days else post["date"]
+
+
+def aliases_of(post, main):
+    """주인공 종목의 다른 이름 — 수집기가 적은 이름 · NAME_ALIAS (견해 짝짓기에서 산업 리포트 요지의 종목 찾기)."""
+    names = [str(x.get("name") or "") for x in post.get("stocks") or [] if str(x.get("code") or "") == main["ticker"]]
+    return tuple(n for n in dict.fromkeys(names + list(NAME_ALIAS.get(main.get("name"), ()))) if n)
 
 
 def thread_day(post):
@@ -850,7 +867,7 @@ def render(post, market, lists=None, issues=(), forecasts=(), photo_html=""):
     _, stored = titles(post)
     y, m, d = post["date"].split("-")
     style = COL_PAGE + '<style>body:has([data-headline]) .pr-sticky{border-bottom:0;margin-bottom:0;}</style>'
-    body = [f'<p data-title-basis="1" data-news-post="{dk.esc(post.get("slug") or "")}" data-news-date="{dk.esc(post["date"])}" data-news-stocks="{dk.esc(",".join(x["ticker"] for x in market.get("stocks") or [] if x.get("mk") == "kr"))}" data-post-id="{dk.esc(post.get("id") or "")}" data-news-cat="{dk.esc(post.get("cat") or "")}" data-news-dir="{dk.esc(post.get("direction") or "")}" data-news-main="{dk.esc(thread_key(market, post)[0])}" data-news-kind="{dk.esc(thread_key(market, post)[1])}" data-news-by="{dk.esc(thread_by(market))}" data-news-event="{dk.esc(" ".join(event_words(post, market)))}" data-news-ev="{dk.esc(thread_day(post))}" data-news-also="{dk.esc(",".join(post.get("_also") or []))}" style="margin:0 0 14px;font-size:13px;line-height:19px;color:#6B7280;">{int(m)}.{d} 기사</p>']
+    body = [f'<p data-title-basis="1" data-news-post="{dk.esc(post.get("slug") or "")}" data-news-date="{dk.esc(post["date"])}" data-news-stocks="{dk.esc(",".join(x["ticker"] for x in market.get("stocks") or [] if x.get("mk") == "kr"))}" data-post-id="{dk.esc(post.get("id") or "")}" data-news-cat="{dk.esc(post.get("cat") or "")}" data-news-dir="{dk.esc(post.get("direction") or "")}" data-news-main="{dk.esc(thread_key(market, post)[0])}" data-news-kind="{dk.esc(thread_key(market, post)[1])}" data-news-by="{dk.esc(thread_by(market))}" data-news-event="{dk.esc(" ".join(event_words(post, market)))}" data-news-ev="{dk.esc(thread_day(post))}" data-news-also="{dk.esc(",".join(post.get("_also") or []))}" data-news-ops="{dk.esc(",".join(o["key"] for o in market.get("opinions") or []))}" style="margin:0 0 14px;font-size:13px;line-height:19px;color:#6B7280;">{int(m)}.{d} 기사</p>']
     body.append(f'<h2 data-headline="1" style="margin:0 0 18px;padding:25px 0 0 {dk.ALIGN_PX}px;font-size:26px;line-height:38px;font-weight:700;color:#111;word-break:keep-all !important;">'
                 f'<span style="display:block;font-size:26px;line-height:36px;font-weight:800;font-family:{COL_FONT};word-break:keep-all !important;">{money_title(SR.emph(dk.esc(post["title"]), False))}</span></h2>')   # 제목 = 칼럼 제목(26 · 36 · 800 · 글꼴), 단어로 줄바꿈 · 금액 한 덩어리   # 폰 테마가 h2 에 20/26 !important — 크기는 안쪽 span 이 갖는다
     # 제목 아래 라벨(분야 `기업 사건` · 방향 `긍정적`) 뺌. 제목 아래 = 18 로 요약 상자와 띄움
