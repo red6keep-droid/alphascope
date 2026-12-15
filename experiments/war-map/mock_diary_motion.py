@@ -8,7 +8,7 @@ mock_float_story(하락 편)를 그대로 만들고 모션만 더한다.
 - 글을 누르면 그 칸을 바로 끝까지 보여 줌. 기기 설정이 `동작 줄이기`면 모션 없이 바로 다 보임.
 - 글씨 = 낱말이 흐릿하다가 차례로 선명해짐(12-15 C안 확정 — 글자 쓰기 · 떠오름 · 한 줄씩 · 빛이 쓸고 감은 거둠).
 - 그림 = 걷히며 나타난 뒤 7초 동안 천천히 줌아웃.
-- 마지막 한마디 칸 = 배경 있는 얼굴 원 88(말풍선 = 펼친 칸 바탕보다 15% 어둡게, 말하기 = 한 바퀴 → 1초 쉼 → 한 바퀴 → 2초 쉼 → … 되풀이), 시선은 말풍선 쪽(오른쪽), 테두리는 가만히(12-15 A안 확정 · 말할 때 테두리 빛은 뺌 — 흉상 64 · 글 폭 얼굴 띠는 거둠).
+- 마지막 한마디 칸 = 배경 있는 얼굴 원 88(말풍선 = 펼친 칸 바탕보다 15% 어둡게 한 색에서 다시 15% 어둡게, 말하기 = 한 바퀴 → 1초 쉼 → 한 바퀴 → 2초 쉼 → … 되풀이), 시선은 말풍선 쪽(오른쪽), 테두리는 가만히(12-15 A안 확정 · 말할 때 테두리 빛은 뺌 — 흉상 64 · 글 폭 얼굴 띠는 거둠).
 - 확인용: ?open=1 = 열자마자 펼침 · ?motion=0 = 모션 끔(지금 화면과 비교).
 출력: output/mock_diary_motion.html (커밋 안 함). AI 0 · 네트워크 0.
 """
@@ -205,7 +205,7 @@ def main():
         css = CSS
         for old, new in zip(mfs.NAVY, mfs.PANEL[mood]):
             css = css.replace(old, new)
-        css = css.replace("__BUB__", darker(mfs.PANEL[mood][0], 0.15))   # 말풍선 = 펼친 칸 바탕보다 15% 어둡게
+        css = css.replace("__BUB__", darker(darker(mfs.PANEL[mood][0], 0.15), 0.15))   # 말풍선 = 펼친 칸 바탕보다 15% 어둡게 한 색에서 다시 15% 어둡게
         h = h.replace("</head>", css + "</head>", 1)
         h = h.replace("</body>", JS % {"STILLS": json.dumps(stills), "ANIMS": json.dumps(anims), "LOOP": loop_ms} + "</body>", 1)
         open(out, "w", encoding="utf-8").write(h)
