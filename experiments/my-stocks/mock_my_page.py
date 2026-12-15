@@ -799,6 +799,35 @@ def rank_open():
     return dk.section("순위", subtabs("rk", panes, switch=True), tab="순위", one_line=True)
 
 
+def fill_pop():
+    """체결 안내 팝업 (12-15 사용자) — 정산 뒤 MY 나 모의투자 페이지 중 **먼저 연 곳에서 한 번만**(하루 한 번, 브라우저가 본 정산을 기억).
+    지갑 파일은 그 한 번 받은 사본을 브라우저에 담아 두고 두 페이지가 같이 씀 → 정산 한 번에 R2 읽기 1번(빨간 점 폐지).
+    꼴 = 가이드라인 11절 캐릭터 알림창(상승이 up_buy · 문장 · 아래 체결 줄 · `닫기` 약하게 + `거래 보기` 진하게), 바깥 누르면 닫힘.
+    확인용: 주소 끝 ?fill=1 = 본 적 있어도 다시 띄움."""
+    st, _ = MI.load()
+    rows = []
+    for sym, side, q in MI.PENDING:
+        x = st[sym]
+        px = f"${x['p']['c']:,.2f}" if x["m"] == "us" else f"{x['p']['c']:,.0f}원"
+        col = dk.UP if side == "매수" else dk.DOWN
+        rows.append(f'<span style="display:flex;justify-content:space-between;gap:12px;padding:8px 0;{"" if not rows else "border-top:1px solid #F1F5F9;"}font-size:15px;line-height:22px;font-weight:400;color:#333;">'
+                    f'<span><b style="color:#111;">{esc(x["n"])}</b> {q:,}주 <b style="color:{col};">{side}</b></span><span style="white-space:nowrap;">{px}</span></span>')
+    css = "".join(l for l in re.findall(r"[^\n]*\n", mc.CSS) if re.search(r"cv-toast|cv-tdlg|cv-tbtns|cv-tno|cv-tyes|cv-yes|@keyframes t", l))
+    return ('<style>' + css.replace("<style>", "") + '.cv-tdlg .mi-fills{flex:0 0 100%;margin:14px 0 0;padding:0 2px;border-top:1px solid #E2E8F0;}</style>'
+            '<div class="cv-tdlg-wrap" data-mifill-win hidden><div class="cv-toast cv-tdlg tdv-mid tbA is-in ta-c" role="dialog" aria-modal="true" aria-label="체결 안내">'
+            f'<span class="tc"><img src="{STK.format("up_buy")}" alt="" data-k="up_buy" width="80" height="80" style="width:80px;height:80px;"></span>'
+            f'<span class="tt">모의투자 주문 {len(rows)}건이<br>체결됐어요</span>'
+            f'<span class="mi-fills">{"".join(rows)}</span>'
+            '<span class="cv-tbtns"><button class="cv-tno" type="button" data-mifill-x>닫기</button><button class="cv-yes cv-tyes" type="button" data-mifill-go>거래 보기</button></span></div></div>'
+            "<script>(function(){var W=document.querySelector('[data-mifill-win]'),K='nf-mi-fill-seen',ID='2026-12-15-kr';document.body.appendChild(W);"   # 탭 칸 밖(body)으로 — 숨은 탭 안에 있으면 안 보임   # ID = 마지막 정산(실제 = 지갑 파일 안 정산 번호)
+            "var seen='';try{seen=localStorage.getItem(K)||'';}catch(e){}"
+            "if(seen!==ID||/[?&]fill=1/.test(location.search)){W.hidden=false;try{localStorage.setItem(K,ID);}catch(e){}}"
+            "function close(){W.hidden=true;}"
+            "W.addEventListener('click',function(e){if(e.target===W||e.target.closest('[data-mifill-x]')){close();return;}"
+            "if(e.target.closest('[data-mifill-go]')){close();var t=[].find.call(document.querySelectorAll('.rt-tab'),function(b){return b.textContent.trim()==='거래';});"
+            f"if(t&&document.querySelector('[data-mi-page]'))t.click();else location.href='{INVEST_PAGE}#tab-'+encodeURIComponent('거래');}}}});}})();</script>")
+
+
 def invest_page(rank=False):
     """모의투자 페이지 (12-15 사용자: 하위 탭이 많아 MY 안 탭에서 따로 한 페이지로, 탭 단계를 하나씩 올림).
       1단 탭(테마 빨간 막대) = 자산 · 수익 · 거래 · 세금 · 알림 · 순위 · 설정
@@ -818,7 +847,7 @@ def invest_page(rank=False):
     asset = dk.cards(MI.wallet_head(held)) + subtabs("mia", sub, top=12, content=True) + hold_holders(h3)
     swcard, reset = MI.settings_parts()
     rec_log, rec_pl = mi_record(st)
-    return ('<span data-lead="1" hidden></span>'
+    return ('<span data-lead="1" hidden></span><span data-mi-page="1" hidden></span>' + fill_pop()
             + dk.section("자산", asset, tab="자산", one_line=True)
             + dk.section("수익", rec_pl, tab="수익", one_line=True)
             + dk.section("거래", rec_log, tab="거래", one_line=True)
@@ -952,7 +981,7 @@ def main():
     PICKER[0] = MS.picker_js(st)
     by_name = {s["n"]: s for s in st.values()}
     held = [(st[k], q, a) for k, (q, a) in MS.HOLD.items() if k in st]
-    write(page(held, by_name, True, True), "mock_my-page.html", True)        # 적어 둔 뒤 · 로그인함
+    write(page(held, by_name, True, True) + fill_pop(), "mock_my-page.html", True)        # 적어 둔 뒤 · 로그인함 · 정산 뒤 처음 열면 체결 팝업
     write(page(held, by_name, True, True, "edit"), EDIT_PAGE, True, edit=True)   # `종목 편집` 누른 뒤 = `보유 종목 편집` 화면
     write(page([], by_name, False, False), "mock_my-page-empty.html", False)
     _, tail = WG.watch_parts("us", "watch")   # 모의투자 페이지 = 관심 탭 없음 — `가격 | 차트` 스위치 · 차트 전체 화면에 쓰는 CSS · 차트 스크립트만

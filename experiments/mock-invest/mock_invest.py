@@ -511,7 +511,7 @@ POP_JS = ("<script>(function(){document.querySelectorAll('[data-mock]').forEach(
 # (키움 영웅문S# 캡처): 하단 메뉴가 많아지니 오른쪽 토글로 5칸씩 바꿔 보기.
 #   첫 줄 = 지금 5칸 그대로(홈 · 증시 리포트 · 종목 · 증시 전망 · 인물 발언) · 둘째 줄 = 지갑 · 알림 · 보유 종목 · 순위 · 내 정보
 #   토글 = 로그인 뒤에만 보인다(로그인 전 동작 안 되는 버튼은 노출 안 함, 2026-10-13 규칙) · 고른 줄은 이 브라우저에만 기억
-#   읽지 않은 알림 = 알림 아이콘 빨간 점, 첫 줄을 보고 있으면 토글에도 빨간 점
+#   (12-15 사용자: 빨간 점 폐지 — 알림은 모의투자 알림 탭 안에서만)
 ICON = {
     "wallet": "<rect x='3.5' y='6' width='17' height='13' rx='2.5'/><path d='M3.5 9.5h13a4 4 0 0 1 4 4'/><path d='M6 6l9-2.5 1.2 2.5'/><circle cx='16.5' cy='13.5' r='1.1'/>",
     "bell": "<path d='M6.5 16.5V11a5.5 5.5 0 0 1 11 0v5.5l1.5 1.5H5z'/><path d='M10 20.5a2.2 2.2 0 0 0 4 0'/>",
@@ -672,8 +672,10 @@ def alerts_body():
             f'<span style="font-size:15px;line-height:22px;color:#333;">읽지 않은 알림 2개</span>'
             f'<a data-mock="1" style="{MS.WHITE_BTN}font-size:14px;padding:6px 12px;">모두 읽음</a></div>'
             + lst
-            + f'<p style="{MS.SMALL}">체결 · 배당 · 세금 정산 알림은 한국 장 마감 뒤(오후 4시쯤) · 미국 장 마감 뒤(아침 7시쯤) 정산 때 생깁니다. '
-              f'휴대전화 알림(푸시)은 보내지 않고, 블로그를 열면 하단 메뉴 MY 칸과 모의투자 탭에 빨간 점으로 보입니다. 알림 목록은 최근 30일이고, 모든 기록은 지갑의 거래 기록에 남습니다.</p>')
+            # 알림은 이 탭에서만 — 하단 메뉴 · 탭 빨간 점 없음(체결이 실시간이 아니고 가상의 돈이라 필요 없음 · R2 읽기 0, 12-15 사용자). 설명은 ? 툴팁
+            + f'<div style="display:flex;align-items:center;gap:4px;position:relative;padding:6px {dk.ALIGN_PX}px 4px;font-size:{dk.TINY};line-height:{dk.LH_TINY};color:{dk.NOTE};">최근 30일 알림'
+              + dk.tip("· 체결 · 배당 · 세금 정산 알림은 한국 장 마감 뒤(오후 4시쯤) · 미국 장 마감 뒤(아침 7시쯤) 정산 때 생깁니다.\n"
+                       "· 이 화면에서만 보입니다. 휴대전화 알림 · 메뉴의 빨간 점은 없습니다.\n· 모든 기록은 거래 탭에 남습니다.") + '</div>')
 
 
 def alerts_page():
