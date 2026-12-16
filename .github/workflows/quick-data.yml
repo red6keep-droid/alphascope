@@ -68,7 +68,10 @@ jobs:
     steps:
       - uses: actions/checkout@v5
         with:
-          sparse-checkout: .github/scripts/run_guard.py
+          sparse-checkout: |
+            .github/scripts/run_guard.py
+            experiments/daily-report/check_session_closed.py
+            experiments/market_calendar.py
           sparse-checkout-cone-mode: false
       # 이어 붙이기 문 — 정식 실행의 본 잡이 성공했고, 그 시장의 정기 시간 창 안일 때만 (수동 · 낮 갱신 · 늦은 예비 · 휴장 건너뜀 뒤에는 붙지 않는다)
       - id: chain
@@ -104,6 +107,11 @@ jobs:
         run: |
           if [ "${{ github.event_name }}" = workflow_run ] && [ "${{ steps.chain.outputs.go }}" != true ]; then
             echo "skip=true" >> "$GITHUB_OUTPUT"; echo "이어 붙일 실행이 아님 → 건너뜀"; exit 0
+          fi
+          # 그 시장이 지금 정규장 중(개장 ~ 마감 + 20분)이면 정기 실행은 건너뛴다 — 늦게 온 예비 cron 이 조각 · 그날 일봉 기록을 장중 값으로 쓰지 않게
+          if [ "$SCHEDULED" = true ] && [ "$MARKET" != all ]; then
+            python3 experiments/daily-report/check_session_closed.py --open-now "$MARKET" || true
+            if grep -q '^in_session=true' "$GITHUB_OUTPUT"; then echo "skip=true" >> "$GITHUB_OUTPUT"; exit 0; fi
           fi
           if [ "$SCHEDULED" = true ]; then
             python3 .github/scripts/run_guard.py --workflow quick-data.yml --job quick --title-suffix "· $MARKET"

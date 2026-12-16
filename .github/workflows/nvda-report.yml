@@ -115,6 +115,10 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           UP_ID: ${{ github.event.workflow_run.id }}
         run: |
+          # 지금 미국 정규장 중(개장 ~ 마감 + 20분)이면 아무것도 안 한다 — 늦게 온 예비 cron 이 장중 값으로 종목 페이지 · 판정 · 그날 일봉 기록을 쓰고,
+          # 한국 05시 뒤에 끝나면 `오늘 본 실행 끝남` 으로 남아 마감 뒤 실행까지 건너뛰게 만든다. 아래 날짜 검사는 한국 자정 ~ 05시(뉴욕 장중)를 못 막는다
+          python experiments/daily-report/check_session_closed.py --open-now us || true   # 확인이 깨져도 실행은 예전처럼
+          if grep -q '^in_session=true' "$GITHUB_OUTPUT"; then echo "mode=skip" >> "$GITHUB_OUTPUT"; exit 0; fi
           H=$(TZ=Asia/Seoul date +%-H)
           if [ "${{ github.event_name }}" = workflow_run ]; then
             # 리포트가 오늘 글을 게시한 실행 뒤에만 (이미 게시돼 건너뛴 재시도 · 낮 실행 뒤에는 붙지 않음)
