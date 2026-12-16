@@ -17,7 +17,7 @@
   따로 페이지 (제목 글자 · 뒤로 가기 = MY)
     뉴스 -news  = 1단 탭 뉴스 · 일정. 뉴스 = 종목 고르기(전체 · 보유 종목마다) + 종목 페이지 뉴스 구획 꼴, 일정 = 실적 발표 날짜 · D-10 라벨
     내 전망 -fc = 1단 탭 기록 · 성적표(전망 시나리오 `내 기록` 본문 그대로) / 로그인 안 함(-fc-empty) = 하락이 권유 말풍선
-    모의투자 -invest = 1단 탭 자산(미국 · 한국 · 자산 · 현금) · 수익 · 거래(매수 · 매도 · 미체결) · 뉴스(뉴스 · 일정) · 세금 · 알림 · 순위 · 설정
+    모의투자 -invest = 1단 탭 자산(미국 · 한국 · 자산 · 현금) · 거래(매수 · 매도 · 미체결) · 수익 · 뉴스(뉴스 · 일정) · 알림 · 세금 · 순위 · 설정
   설정(톱니바퀴) = 창 하나 — 프로필 편집 · 홈 첫 화면 · 다른 기기로 옮기기 · 로그아웃(또는 로그인) · 이 브라우저에서 모두 지우기
 회원 예시 = 댓글 · 전망 목업과 같은 `주린이탈출`(오리 캐릭터 a12). 저장은 이 브라우저(보유 · 관심 종목 · 설정), 글 · 전망은 서버. 인터넷 · AI 0.
 """
@@ -199,6 +199,22 @@ def flow_pick(days, vals, per):
 
 
 MK_SHORT = {"전체": "시장", "미국": "S&P 500", "한국": "코스피"}   # 말풍선의 비교 대상 이름(짧게)
+
+
+TIP_RE = r'<span data-tip="[^"]*"(?: data-src="[^"]*")? tabindex="0" role="button" aria-label="[^"]*" style="[^"]*">(?:(?!</span>).)*?</svg></span>'
+
+
+def tips_to_front(html):
+    """? 툴팁 아이콘은 모두 글자 앞 (12-16 사용자) — 글자(또는 글자 칸 <b> · <span>) 바로 뒤에 붙은 아이콘을 그 앞으로 옮기고,
+    양옆 3 → 오른쪽만 4 · 글자와 세로 가운데. <script> 안은 건드리지 않는다."""
+    def fix(tip):
+        return tip.replace(f"margin:0 {dk.TIP_GAP}px;", "margin:0 4px 0 0;")
+    def part(h):
+        h = re.sub(r">([^<>]*[^\s<>][^<>]*)(" + TIP_RE + ")", lambda m: ">" + fix(m.group(2)) + m.group(1).lstrip(), h, flags=re.S)
+        h = re.sub(r"(<(b|strong|span)(?: [^>]*)?>[^<]*[^\s<][^<]*</\2>)(" + TIP_RE + ")", lambda m: fix(m.group(3)) + m.group(1), h, flags=re.S)
+        return h
+    out = re.split(r"(<script\b.*?</script>)", html, flags=re.S)
+    return "".join(x if x.startswith("<script") else part(x) for x in out)
 
 
 def tip_front(text):
@@ -923,7 +939,7 @@ def fill_pop():
 
 def invest_page(rank=False):
     """모의투자 페이지 (12-15 사용자: 하위 탭이 많아 MY 안 탭에서 따로 한 페이지로, 탭 단계를 하나씩 올림).
-      1단 탭(테마 빨간 막대) = 자산 · 수익 · 거래 · 뉴스 · 세금 · 알림 · 순위 · 설정
+      1단 탭(테마 빨간 막대) = 자산 · 거래 · 수익 · 뉴스 · 알림 · 세금 · 순위 · 설정 (12-16 사용자 순서)
       자산 = 총자산 카드 → 콘텐츠 탭 `미국 · 한국 · 자산 · 현금`(12-16 사용자 순서) → 종목 탭 `가격 | 차트`(연필 없음 — 주문으로만 바뀜)
       거래 = 알약 줄 `매수 · 매도 · 미체결` · 뉴스 = 알약 줄 `뉴스 · 일정`(모의투자로 가진 종목만, 12-16 사용자: 자산에서 1단 탭으로)
       세금 · 알림 · 순위 · 설정 = 모의투자 목업 부품 그대로."""
@@ -942,12 +958,12 @@ def invest_page(rank=False):
     rec_log, rec_pl = mi_record(st)
     return ('<span data-lead="1" hidden></span><span data-mi-page="1" hidden></span>' + fill_pop()
             + dk.section("자산", asset, tab="자산", one_line=True)
-            + dk.section("수익", rec_pl, tab="수익", one_line=True)
             + dk.section("거래", rec_log, tab="거래", one_line=True)
+            + dk.section("수익", rec_pl, tab="수익", one_line=True)
             + dk.section("뉴스", subtabs("min", [("뉴스", news or MS.empty_card("모의투자 종목을 다룬 뉴스가 없습니다", "최근 7일 기준입니다")),
                                                 ("일정", sched or MS.empty_card("다가오는 실적 발표가 없습니다", ""))], top=4), tab="뉴스", one_line=True)
-            + MI.tax_tab()
             + dk.section("알림", MI.alerts_body().replace('href="mock_invest-wallet.html"', 'data-mock="1" href="#"'), tab="알림", one_line=True)
+            + MI.tax_tab()
             + (rank_open() if rank else MI.rank_locked())
             + dk.section("설정", swcard + reset, tab="설정", one_line=True))
 
@@ -992,7 +1008,7 @@ def write(body, name, signed, edit=False, title=None, back=None, here="my"):
         pg = re.sub(r"(<body[^>]*>)", lambda m: m.group(1) + header(signed, here), pg, count=1)
         pg = pg.replace("</body>", "".join(WG_TAIL) + MS.MOCK_JS + PICKER[0] + ADD_JS + FLOW_JS + REC_JS + HOLD_CSS + HOLD_JS + ("" if edit else settings_pop(signed)) + title_js(signed, edit, title, back) + tabbar(here, signed)
                              + ("" if edit and not title else MI.RESET_POP.replace("__B1__", MS.WHITE_BTN).replace("__B2__", MS.WHITE_BTN + f"color:{dk.UP};") + MI.POP_JS) + "</body>", 1)
-        open(path, "w", encoding="utf-8").write(pg)
+        open(path, "w", encoding="utf-8").write(tips_to_front(pg))
     print(f"[MY] {name}")
 
 
