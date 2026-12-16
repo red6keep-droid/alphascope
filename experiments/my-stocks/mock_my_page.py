@@ -17,7 +17,7 @@
   따로 페이지 (제목 글자 · 뒤로 가기 = MY)
     뉴스 -news  = 1단 탭 뉴스 · 일정. 뉴스 = 종목 고르기(전체 · 보유 종목마다) + 종목 페이지 뉴스 구획 꼴, 일정 = 실적 발표 날짜 · D-10 라벨
     내 전망 -fc = 1단 탭 기록 · 성적표(전망 시나리오 `내 기록` 본문 그대로) / 로그인 안 함(-fc-empty) = 하락이 권유 말풍선
-    모의투자 -invest = 1단 탭 자산 · 수익 · 거래 · 세금 · 알림 · 순위 · 설정
+    모의투자 -invest = 1단 탭 자산(미국 · 한국 · 자산 · 현금) · 수익 · 거래(매수 · 매도 · 미체결) · 뉴스(뉴스 · 일정) · 세금 · 알림 · 순위 · 설정
   설정(톱니바퀴) = 창 하나 — 프로필 편집 · 홈 첫 화면 · 다른 기기로 옮기기 · 로그아웃(또는 로그인) · 이 브라우저에서 모두 지우기
 회원 예시 = 댓글 · 전망 목업과 같은 `주린이탈출`(오리 캐릭터 a12). 저장은 이 브라우저(보유 · 관심 종목 · 설정), 글 · 전망은 서버. 인터넷 · AI 0.
 """
@@ -359,7 +359,7 @@ def hold_record(by_sym):
     return record_tabs(REC, by_sym, REC_AVG, why=REC_WHY, split=True)
 
 
-def record_tabs(rec, by_sym, avg_map, why=None, paid=True, tail="", switch=True, split=False):
+def record_tabs(rec, by_sym, avg_map, why=None, paid=True, tail="", switch=True, split=False, extra=()):
     """기록 = 하위 탭 `매수 · 매도 · 수익률` (12-15 사용자).
       매수 = 추가 매수 · 직접 수정 · 처음 적음(평균 매수가가 바뀌는 줄) — 줄마다 낸 수수료
       매도 = 판 줄 — 받은 돈(수수료 · 세금 뺌)
@@ -445,10 +445,12 @@ def record_tabs(rec, by_sym, avg_map, why=None, paid=True, tail="", switch=True,
     if split:   # `거래`(매수 · 매도)와 `수익`을 따로 탭으로 — (거래, 수익) 둘로 돌려줌 (12-15 사용자: 기록 → 거래 · 수익 분리)
         k = "rec" if paid else "recmi"
         # 모의투자 `매수 | 매도` = 고른 칸 테두리 · 글자를 매수 빨강 · 매도 파랑으로 (12-15 사용자). 옆 칸과 테두리를 겹쳐 고른 칸 선이 바깥 선 자리에
-        tone = "" if paid else (f'<style>.sl-joined [data-sub^="recmi:"]{{position:relative;}}.sl-joined [data-sub="recmi:1"]{{border-left:1px solid #E2E8F0 !important;margin-left:-1px;}}'
+        # extra = 뒤에 붙는 칸(모의투자 `미체결`, 12-16 사용자) — 고른 칸 = 검정 테두리
+        tone = "" if paid else (f'<style>.sl-joined [data-sub^="recmi:"]{{position:relative;}}.sl-joined [data-sub="recmi:1"],.sl-joined [data-sub="recmi:2"]{{border-left:1px solid #E2E8F0 !important;margin-left:-1px;}}'
+                                f'.sl-joined [data-sub="recmi:2"][aria-selected="true"]{{z-index:1;color:#111 !important;border-color:#111 !important;box-shadow:none !important;}}'
                                 f'.sl-joined [data-sub="recmi:0"][aria-selected="true"]{{z-index:1;color:{dk.UP} !important;border-color:{dk.UP} !important;box-shadow:none !important;}}'
                                 f'.sl-joined [data-sub="recmi:1"][aria-selected="true"]{{z-index:1;color:{dk.DOWN} !important;border-color:{dk.DOWN} !important;box-shadow:none !important;}}</style>')
-        return tone + subtabs(k, [("매수", rec_list(buys, "매수")), ("매도", rec_list(sells, "매도"))], top=0 if switch else 4, switch=switch), profit
+        return tone + subtabs(k, [("매수", rec_list(buys, "매수")), ("매도", rec_list(sells, "매도"))] + list(extra), top=0 if switch else 4, switch=switch), profit
     return subtabs("rec", [("매수", rec_list(buys, "매수")), ("매도", rec_list(sells, "매도")), ("수익률", profit)], top=0 if switch else 4, switch=switch).replace('data-sub="rec:', f'data-sub="rec{"" if paid else "mi"}:').replace('data-subp="rec:', f'data-subp="rec{"" if paid else "mi"}:')
 
 
@@ -764,7 +766,8 @@ def mi_record(st):
     낸 수수료 · 세금 합계는 모의투자 `세금` 탭에 있어 여기서는 뺀다."""
     years = unh2(MI.record_tab(st))
     years = years[years.index(dk.sub_label("해마다 성적은?")):]
-    return record_tabs(MI_REC, st, MI_AVG, why=MI_WHY, paid=False, tail=years, switch=False, split=True)
+    # 거래 = `매수 · 매도 · 미체결` — 미체결은 자산 콘텐츠 탭에서 옮김 (12-16 사용자)
+    return record_tabs(MI_REC, st, MI_AVG, why=MI_WHY, paid=False, tail=years, switch=False, split=True, extra=[("미체결", MI.pending_card(st))])
 
 
 INVEST_PAGE = "mock_my-page-invest.html"   # 모의투자 = 따로 한 페이지(제목 `모의투자` · 뒤로 가기 = MY)
@@ -920,9 +923,10 @@ def fill_pop():
 
 def invest_page(rank=False):
     """모의투자 페이지 (12-15 사용자: 하위 탭이 많아 MY 안 탭에서 따로 한 페이지로, 탭 단계를 하나씩 올림).
-      1단 탭(테마 빨간 막대) = 자산 · 수익 · 거래 · 세금 · 알림 · 순위 · 설정
-      자산 = 총자산 카드 → 콘텐츠 탭 `미국 · 한국 · 미체결 · 현금 · 자산 · 뉴스 · 일정`(MY 보유 종목과 같은 짧은 이름, 12-15) → 종목 탭 `가격 | 차트`(연필 없음 — 주문으로만 바뀜)
-      거래 = 알약 줄 `매수 · 매도` · 세금 · 알림 · 순위 · 설정 = 모의투자 목업 부품 그대로."""
+      1단 탭(테마 빨간 막대) = 자산 · 수익 · 거래 · 뉴스 · 세금 · 알림 · 순위 · 설정
+      자산 = 총자산 카드 → 콘텐츠 탭 `미국 · 한국 · 자산 · 현금`(12-16 사용자 순서) → 종목 탭 `가격 | 차트`(연필 없음 — 주문으로만 바뀜)
+      거래 = 알약 줄 `매수 · 매도 · 미체결` · 뉴스 = 알약 줄 `뉴스 · 일정`(모의투자로 가진 종목만, 12-16 사용자: 자산에서 1단 탭으로)
+      세금 · 알림 · 순위 · 설정 = 모의투자 목업 부품 그대로."""
     st, held = MI.load()
     h3 = [(s, q, a) for s, q, a, *_ in held]
     us3 = [h for h in h3 if h[0]["m"] == "us"]
@@ -932,8 +936,7 @@ def invest_page(rank=False):
     news, sched = hold_newstab(h3, ns="mi-"), hold_schedule(h3)
     sub = ([("미국", hold_view(us3, "us", pen=False) + foot)] if us3 else []) \
         + ([("한국", hold_view(kr3, "kr", pen=False) + foot)] if kr3 else []) \
-        + [("미체결", MI.pending_card(st)), ("현금", MI.cash_card()), ("자산", mi_flow(h3, round((MI.totals(held)[1] - MI.START) / MI.START * 100, 1)))] \
-        + ([("뉴스", news)] if news else []) + ([("일정", sched)] if sched else [])
+        + [("자산", mi_flow(h3, round((MI.totals(held)[1] - MI.START) / MI.START * 100, 1))), ("현금", MI.cash_card())]
     asset = dk.cards(MI.wallet_head(held)) + subtabs("mia", sub, top=12, content=True) + hold_holders(h3)
     swcard, reset = MI.settings_parts()
     rec_log, rec_pl = mi_record(st)
@@ -941,6 +944,8 @@ def invest_page(rank=False):
             + dk.section("자산", asset, tab="자산", one_line=True)
             + dk.section("수익", rec_pl, tab="수익", one_line=True)
             + dk.section("거래", rec_log, tab="거래", one_line=True)
+            + dk.section("뉴스", subtabs("min", [("뉴스", news or MS.empty_card("모의투자 종목을 다룬 뉴스가 없습니다", "최근 7일 기준입니다")),
+                                                ("일정", sched or MS.empty_card("다가오는 실적 발표가 없습니다", ""))], top=4), tab="뉴스", one_line=True)
             + MI.tax_tab()
             + dk.section("알림", MI.alerts_body().replace('href="mock_invest-wallet.html"', 'data-mock="1" href="#"'), tab="알림", one_line=True)
             + (rank_open() if rank else MI.rank_locked())
