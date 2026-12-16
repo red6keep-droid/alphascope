@@ -377,8 +377,8 @@ BAR_CSS = """<style>
 .mi-grp>.mi-row+.mi-row,.mi-calc .mi-row+.mi-row{border-top:0;padding-top:2px;} .mi-grp>.mi-row:not(:last-child),.mi-calc .mi-row{padding-bottom:2px;}
 [data-side=buy] .mi-card{background:#FFF7EE;border-color:#FEE6CA;} [data-side=buy] .mi-card .mi-grp>.mi-row:first-child{border-color:#FEE6CA;}
 [data-side=sell] .mi-card{background:#EFF6FF;border-color:#D6E8FE;} [data-side=sell] .mi-card .mi-grp>.mi-row:first-child{border-color:#D6E8FE;}
-.mi-rows>.mi-when{margin:0;padding:8px 0 10px;background:none;border:0;border-radius:0;}
-.mi-price>span:last-child{flex:none;}
+.mi-rows>.mi-when{margin:8px 0 0;padding:10px 0;background:none;border:0;border-top:1px dashed #CBD5E1;border-radius:0;}   /* 계산 줄과 체결 시각 사이 = 점선 하나 */
+.mi-price>.nm{flex:none;} .mi-price>span:last-child{flex:1 1 auto;min-width:0;display:flex;flex-wrap:wrap;justify-content:flex-end;align-items:baseline;}   /* 이름은 자르지 않음 · 자리 모자라면 날짜만 가격 아래 줄로 */
 .mi-price .nm span{flex:none;}
 .mi-price .nm{display:flex;align-items:center;gap:6px;font-weight:400;min-width:0;color:#111 !important;font-size:16px !important;line-height:24px;}
 .mi-price .nm b{overflow:hidden;text-overflow:ellipsis;}
@@ -428,10 +428,14 @@ def order_sheet(s, held_q, avg, bought_day, why):
     when = f'<div class="mi-when">{CLOCK}<span>{FILL[m]} 그 전까지 지갑에서 취소할 수 있습니다.</span></div>'
     # 첫 카드 = 종목 줄(왼쪽 로고 · 종목명 | 매수가, 오른쪽 가격 · 날짜) + 주문 가능 · 구매 가능 수량 (매도 = 보유 · 매도 대기 · 판매 가능 수량)
     bar = '<span aria-hidden="true" style="flex:none;width:1px;height:14px;background:#CBD5E1;"></span>'
+    # 숫자만 17(목록 15 에서 두 단계 위) · 단위 원 · $ 는 15 그대로
+    _n = f"{c:,.2f}" if m == "us" else f"{c:,.0f}"
+    price_num = (f'<span style="font-size:15px;color:#111;">$</span><span style="font-size:17px;line-height:24px;color:#111;">{_n}</span>' if m == "us"
+                 else f'<span style="font-size:17px;line-height:24px;color:#111;">{_n}</span><span style="font-size:15px;color:#111;">원</span>')
     head = (f'<div class="mi-row mi-price">'
             f'<span class="nm">{dk.ticker_logo(s["s"], 22).replace("vertical-align:-4px;", "vertical-align:0;").replace("margin-right:6px;", "flex:none;")}<b>{esc(s["n"])}</b>{bar}'
             f'<span data-mi-side="buy">매수가</span><span data-mi-side="sell" hidden>매도가</span></span>'
-            f'<span><b style="font-size:15px;line-height:22px;color:#111;">{cur(c)}</b> <span style="font-size:14px;color:#6B7280;">{day_label(s)}</span></span></div>')
+            f'<span><b style="color:#111;">{price_num}</b> <span style="font-size:14px;color:#6B7280;margin-left:10px;">{day_label(s)}</span></span></div>')
     info = (f'<div class="mi-grp" data-mi-side="buy"><div class="mi-row"><span>주문 가능</span><span>{esc(avail)}</span></div>'
             f'<div class="mi-row"><span>구매 가능 수량</span><span>최대 {max_buy:,}주</span></div></div>'
             f'<div class="mi-grp" data-mi-side="sell" hidden><div class="mi-row"><span>보유</span><span>{held_q:,}주 · 평균 {cur(avg)}</span></div>'
