@@ -5,16 +5,19 @@
 
 화면 (비공개 기획 `doc/기획/MY-페이지-기획.md` 3절):
   제목 줄  = 뒤로 가기 · `MY` 글자 대신 내 캐릭터 그림 + 별명(로그인 안 함 = 사람 그림 + `로그인`) · 오른쪽 톱니바퀴(설정) · 전체 메뉴
-  탭 넷    = 보유 종목 · 관심 종목 · 내가 쓴 글 · 내 전망
-    보유 종목   = 총액 카드 · 하위 탭(미국 종목 · 한국 종목 · 뉴스 · 일정). 종목 탭 = `가격 | 차트`(가격이 먼저 · 기본) — 가격일 때 오른쪽 연필(→ 보유 종목 편집),
+  탭 셋    = 보유 종목 · 관심 종목 · 내가 쓴 글 (내 전망 · 모의투자 · 뉴스 = 따로 페이지, 하단 MY 메뉴 `홈 · MY · 모의투자 · 내 전망 · 뉴스` + 토글)
+    보유 종목   = 총액 카드 · 콘텐츠 탭(미국 · 한국 · 자산 · 거래 · 수익). 종목 탭 = `가격 | 차트`(가격이 먼저 · 기본) — 가격일 때 오른쪽 `? 추세는 200일 평균선 기준` · 연필(→ 보유 종목 편집),
                   차트일 때 오른쪽 `네 칸 | 두 칸` · `일봉 | 주봉`(관심 종목과 같음). 목록 끝 = 왼쪽 `종가 기준입니다 ?` · 오른쪽 `⊕ 보유 종목 추가`(누를 때만 아래 창)
-                  일정 = 종목 줄(로고 · 이름 · 실적 발표) + 날짜(보통 굵기, 이름과 같은 16) · 뉴스 = 종목 고르기(전체 · 보유 종목마다) + 종목 페이지 뉴스 구획 꼴(방향 막대 + 기사 목록)
+                  종목 줄 = 오늘 등락 · 수익률 · 추세(가운데 점, 숫자 보통 굵기)
                   비었으면 빈 카드 · `보유 종목 추가` 버튼 · 받아 오기 · 무엇을 하나요?
     보유 종목 편집 = 따로 한 화면(제목 줄 `보유 종목 편집`, MY 탭 없음): `미국 종목 · 한국 종목` 1단 탭(밑줄) · 줄마다 연필(수정 칸이 열리면 연필 대신 휴지통, 닫기 = 취소)
                   끝 한 줄 = 왼쪽 `⊕ 보유 종목 추가` · 오른쪽 `저장`(무언가 바꿨을 때만 나옴)
     관심 종목   = 종목 모아보기 `관심` 탭 그대로(그룹 알약 · 차트 | 가격 · 종목 편집 / 비었으면 같은 빈 화면 문구)
     내가 쓴 글  = 댓글 프로필 화면의 `내가 쓴 글 | 댓글` 그대로(comments/mock_comments.profile_page) / 로그인 안 함 = 로그인 안내
-    내 전망     = 전망 시나리오 `내 기록` 화면 본문 그대로(my-forecast/output/mock_myfc_mine.html) / 로그인 안 함 = 하락이 권유 말풍선
+  따로 페이지 (제목 글자 · 뒤로 가기 = MY)
+    뉴스 -news  = 1단 탭 뉴스 · 일정. 뉴스 = 종목 고르기(전체 · 보유 종목마다) + 종목 페이지 뉴스 구획 꼴, 일정 = 실적 발표 날짜 · D-10 라벨
+    내 전망 -fc = 1단 탭 기록 · 성적표(전망 시나리오 `내 기록` 본문 그대로) / 로그인 안 함(-fc-empty) = 하락이 권유 말풍선
+    모의투자 -invest = 1단 탭 자산 · 수익 · 거래 · 세금 · 알림 · 순위 · 설정
   설정(톱니바퀴) = 창 하나 — 프로필 편집 · 홈 첫 화면 · 다른 기기로 옮기기 · 로그아웃(또는 로그인) · 이 브라우저에서 모두 지우기
 회원 예시 = 댓글 · 전망 목업과 같은 `주린이탈출`(오리 캐릭터 a12). 저장은 이 브라우저(보유 · 관심 종목 · 설정), 글 · 전망은 서버. 인터넷 · AI 0.
 """
@@ -74,9 +77,11 @@ def subtabs(key, items, top=0, switch=False, content=False):
     return row + "".join(f'<div data-subp="{key}:{i}"{"" if i == 0 else " hidden"}>{b}</div>' for i, (_, b) in enumerate(items))
 
 
-NEWS_PAGE = "../../news-posts/output/mock_news_post.html"   # 뉴스 = 블로그 `Newfact 뉴스` 라벨 목록(목업 = Newfact 뉴스 글)
-FC_TAB = "#tab-" + __import__("urllib.parse").parse.quote("내 전망")
-# MY 쪽 하단 메뉴(12-16 사용자): MY · 모의투자 화면에 들어오면 `홈 · MY · 모의투자 · 내 전망 · 뉴스`, 오른쪽 토글 = 기본 메뉴(홈 · 증시 리포트 · 종목 · 증시 전망 · MY)와 바꿔 보기.
+NEWS_MY = "mock_my-page-news.html"   # 뉴스 = 보유 종목 뉴스 · 일정 페이지(12-16 사용자: MY 보유 종목 탭에서 따로)
+FC_PAGE = "mock_my-page-fc.html"     # 내 전망 = 따로 한 페이지(12-16 사용자)
+FC_PAGE_EMPTY = "mock_my-page-fc-empty.html"   # 로그인 안 함 = 권유 말풍선
+ICON_INVEST = dk.ICON_GLYPHS["trend"]   # 모의투자 = 상승 그래프(viewBox 16, 12-16 사용자: 지갑 → 그래프 상승)
+# MY 쪽 하단 메뉴(12-16 사용자): MY · 모의투자 · 내 전망 · 뉴스 화면에 들어오면 `홈 · MY · 모의투자 · 내 전망 · 뉴스`, 오른쪽 토글 = 기본 메뉴(홈 · 증시 리포트 · 종목 · 증시 전망 · MY)와 바꿔 보기.
 #   토글 꼴 = 옛 모의투자 목업 `하단 메뉴 두 줄`의 세로 알약(mock_invest.NAV_CSS) 그대로. MY 쪽 화면은 열 때마다 MY 메뉴로 시작(고른 줄을 기억하지 않음)
 MYNAV_CSS = """<style>
 @media (max-width:900px){
@@ -105,22 +110,17 @@ def tabbar(here="my", signed=True):
                                                  f"stroke-linecap='round' stroke-linejoin='round' aria-hidden='true' stroke-width='2'>{ic}</svg><span>{n}</span></a>")
     nav = re.sub(r"<a data-tab='people'.*?</a>", a("my", my_page, ICON_MY, "MY", "a"), nav, flags=re.S)
     nav = re.sub(r"<a data-tab='(report|stock|forecast)'", r"<a data-set='a' data-tab='\1'", nav)
-    b = (a("my", my_page, ICON_MY, "MY", "b") + a("invest", INVEST_PAGE if signed else INVEST_START, MI.ICON["wallet"], "모의투자", "b")
-         + a("myfc", my_page + FC_TAB, dk.ICON_GLYPHS["target"], "내 전망", "b", "0 0 16 16")
-         + a("news", NEWS_PAGE, re.search(r'aria-hidden="true">(.*)</svg>', MM.IC["news"]).group(1).replace('"', "'"), "뉴스", "b"))
+    b = (a("my", my_page, ICON_MY, "MY", "b") + a("invest", INVEST_PAGE if signed else INVEST_START, ICON_INVEST, "모의투자", "b", "0 0 16 16")
+         + a("myfc", FC_PAGE if signed else FC_PAGE_EMPTY, dk.ICON_GLYPHS["target"], "내 전망", "b", "0 0 16 16")
+         + a("news", NEWS_MY, re.search(r'aria-hidden="true">(.*)</svg>', MM.IC["news"]).group(1).replace('"', "'"), "뉴스", "b"))
     tog = "<button class='my-tog' type='button' aria-label='하단 메뉴 바꾸기'><i></i></button>"
     nav = nav.replace("<nav aria-label='주요 페이지' class='as-tabbar'>", "<nav aria-label='주요 페이지' class='as-tabbar my-two' data-set='b'>").replace("</nav>", b + tog + "</nav>")
     js = ("<script>(function(){var nav=document.querySelector('.as-tabbar.my-two');if(!nav)return;var here=" + json.dumps(here) + ";"
           "nav.querySelector('.my-tog').addEventListener('click',function(){nav.setAttribute('data-set',nav.getAttribute('data-set')==='a'?'b':'a');});"
-          "function fc(){return decodeURIComponent(location.hash)==='#tab-내 전망';}"
+          # 지금 칸 = MY 메뉴는 그 페이지 칸, 기본 메뉴는 MY 칸(MY 쪽 화면 모두)
           "function mark(){nav.querySelectorAll('a').forEach(function(x){var k=x.getAttribute('data-tab'),s=x.getAttribute('data-set');"
-          "var on=here==='invest'?(k==='invest'||(k==='my'&&s==='a')):(k==='myfc'?fc():k==='my'&&(s==='a'||!fc()));"
+          "var on=s==='a'?k==='my':k===here;"
           "x.classList.toggle('on',on);if(on)x.setAttribute('aria-current','page');else x.removeAttribute('aria-current');});}"
-          # MY 화면 안에서 MY · 내 전망 칸 = 페이지를 다시 열지 않고 그 탭을 누름
-          "function tab(n){var t=[].filter.call(document.querySelectorAll('.rt-tab'),function(x){return x.textContent.trim()===n;})[0];if(t)t.click();return t;}"
-          "nav.querySelectorAll('a[data-tab=my],a[data-tab=myfc]').forEach(function(x){x.addEventListener('click',function(e){if(here!=='my')return;"
-          "var n=x.getAttribute('data-tab')==='myfc'?'내 전망':'보유 종목';if(tab(n)){e.preventDefault();history.replaceState(null,'','#tab-'+encodeURIComponent(n));mark();}});});"
-          "document.addEventListener('click',function(e){if(e.target.closest('.rt-tab'))setTimeout(mark,0);});window.addEventListener('hashchange',mark);"
           "setTimeout(mark,0);window.addEventListener('load',function(){setTimeout(mark,80);});})();</script>")
     return MYNAV_CSS + nav + js
 
@@ -133,9 +133,10 @@ def header(signed, here="my"):
            f'<span class="menu-me-pic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">{ICON_MY}</svg></span><span class="menu-me-n">MY</span>')
     me = f'<div class="menu-me"><a class="menu-me-btn" href="mock_my-page.html" aria-label="MY" style="text-decoration:none;">{pic}</a></div>'
     h = re.sub(r'<div class="menu-me">.*?</div>', lambda m: me, h, count=1, flags=re.S)
-    # 전체 메뉴 줄 더함(12-15 사용자): 주식 공부 아래 `MY` · `모의투자`. 아이콘 = 하단 메뉴 MY 사람 그림 · 모의투자 지갑 그림. 지금 화면 줄 = is-here
-    add = "".join(f'<div class="menu-row"><a class="nav-item{" is-here" if k == here else ""}" href="{href}">{MM.svg(ic)}<span>{n}</span></a></div>'
-                  for k, n, href, ic in (("my", "MY", "mock_my-page.html", ICON_MY), ("invest", "모의투자", INVEST_PAGE, MI.ICON["wallet"])))
+    # 전체 메뉴 줄 더함(12-15 사용자): 주식 공부 아래 `MY` · `모의투자`. 아이콘 = 하단 메뉴 MY 사람 그림 · 모의투자 상승 그래프. 지금 화면 줄 = is-here
+    add = "".join(f'<div class="menu-row"><a class="nav-item{" is-here" if k == here else ""}" href="{href}">{ic}<span>{n}</span></a></div>'
+                  for k, n, href, ic in (("my", "MY", "mock_my-page.html", MM.svg(ICON_MY)),
+                                         ("invest", "모의투자", INVEST_PAGE, MM.svg(ICON_INVEST).replace('viewBox="0 0 24 24"', 'viewBox="0 0 16 16"').replace('stroke-width="1.8"', 'stroke-width="1.2"'))))
     i = h.index('<div class="menu-site">')
     h = h[:i] + add + h[i:]
     return f"<style>{MM.CSS}</style>" + h
@@ -200,6 +201,11 @@ def flow_pick(days, vals, per):
 MK_SHORT = {"전체": "시장", "미국": "S&P 500", "한국": "코스피"}   # 말풍선의 비교 대상 이름(짧게)
 
 
+def tip_front(text):
+    """글자 앞에 두는 ? 툴팁 — 양옆 여백 없이(사이는 줄의 gap 4). MY · 모의투자 안내 줄은 ? 가 글자 앞 (12-16 사용자)."""
+    return dk.tip(text).replace(f"margin:0 {dk.TIP_GAP}px;", "margin:0;")
+
+
 def flow_block(ns, start, rows, note, extra=""):
     """자산 흐름 = 위 스위치 `전체 · 미국 · 한국` | `월별 · 주별 · 일별` → 고른 그래프 하나. 보유 종목 · 모의투자가 같이 쓴다.
     rows = [(나라, 그래프 제목, 주인공 이름, 끝 값, 비교 이름, 비교 끝 값)] — 비교 대상 = 미국 S&P 500 · 한국 코스피 · 전체 둘 반반(제1조).
@@ -223,7 +229,7 @@ def flow_block(ns, start, rows, note, extra=""):
             tip = f"{span}· 점을 누르면 그날 날짜와 값이 나옵니다.\n· {note}" + (f"\n· {extra}" if extra else "")
             panes.append(f'<div data-flp="{c}|{per}"{"" if ci == 0 and pi == 0 else " hidden"}>{card}'
                          f'<div style="display:flex;align-items:center;gap:4px;position:relative;padding:6px {dk.ALIGN_PX}px 4px;font-size:{dk.TINY};line-height:{dk.LH_TINY};color:{dk.NOTE};">'
-                         f'{esc(title)}{dk.tip(tip)}</div></div>')   # 그래프 기준 한 줄 + 나머지 안내는 툴팁 (12-15 사용자)
+                         f'{tip_front(tip)}{esc(title)}</div></div>')   # 그래프 기준 한 줄 + 나머지 안내는 툴팁, ? 아이콘은 글자 앞 (12-16 사용자)
     seg = lambda k, xs: ('<div class="mkt-tabs seg-row" role="tablist">' + "".join(
         f'<button class="seg" type="button" data-fl="{k}:{x}" aria-selected="{"true" if i == 0 else "false"}">{x}</button>' for i, x in enumerate(xs)) + "</div>")
     sw = f'<div class="wg-sw">{seg("c", [r[0] for r in rows])}{seg("p", ["월별", "주별", "일별"])}</div>'
@@ -449,7 +455,7 @@ def record_tabs(rec, by_sym, avg_map, why=None, paid=True, tail="", switch=True,
 def hold_tab(held):
     """보유 종목 탭 — 두 상태. 입력 창(`보유 종목 추가`)은 늘 떠 있지 않고 `⊕ 보유 종목 추가`를 누를 때만 아래에서 올라온다.
       empty = 아직 안 적음: 빈 카드 · `보유 종목 추가` 버튼 · 받아 오기 링크 · 무엇을 하나요?
-      view  = 적어 둔 뒤: 총액 카드 · 하위 탭(미국 종목 · 한국 종목 · 뉴스 · 일정) · 종목 탭 = 가격 | 차트 · 목록 끝 `종가 기준입니다` · `⊕ 보유 종목 추가`"""
+      view  = 적어 둔 뒤: 총액 카드 · 콘텐츠 탭(미국 · 한국 · 자산 · 거래 · 수익) · 종목 탭 = 가격 | 차트 · 목록 끝 `종가 기준입니다` · `⊕ 보유 종목 추가`"""
     sheet = MS.add_form(held)[1]
     if not held:
         what = "".join(f'<li style="margin:0 0 6px;">{esc(t)}</li>' for t in WHAT)
@@ -463,13 +469,11 @@ def hold_tab(held):
     foot = hold_foot(MS.basis_text())
     # 총액 카드(보유 종목 페이지에서 정한 것 그대로) 아래 하위 탭 = 미국 종목 · 한국 종목 · 일정 · 뉴스 (12-14 사용자)
     # 종목 탭 = `가격 | 차트`(가격이 먼저, 12-14 밤 사용자). 가격 = 종목 줄(오늘 | 수익률 | 추세 · 수익금)
-    sched, news = hold_schedule(held), hold_newstab(held)
     trade, profit = hold_record({s["s"]: s for s, _, _ in held})
-    # 탭 이름은 짧게 = 미국 · 한국 · 자산 · 거래 · 수익 · 뉴스 · 일정 (12-15 사용자: `기록` → `거래`, 수익률 따로)
+    # 탭 이름은 짧게 = 미국 · 한국 · 자산 · 거래 · 수익 (12-15 사용자: `기록` → `거래`, 수익률 따로). 뉴스 · 일정은 따로 `뉴스` 페이지로 (12-16 사용자)
     tabs = ([("미국", hold_view(us, "us") + foot)] if us else []) \
         + ([("한국", hold_view(kr, "kr") + foot)] if kr else []) \
-        + [("자산", hold_flow(held)), ("거래", trade), ("수익", profit)] \
-        + ([("뉴스", news)] if news else []) + ([("일정", sched)] if sched else [])   # 일정은 맨 뒤 (12-14 밤 사용자)
+        + [("자산", hold_flow(held)), ("거래", trade), ("수익", profit)]
     return dk.cards(MS.grand_card(held)) + subtabs("hold", tabs, top=12, content=True) + hold_holders(held) + sheet
 
 
@@ -487,10 +491,10 @@ def hold_edit(held):
 
 
 def hold_schedule(held):
-    """일정 = 다음 실적 발표, 날짜 가까운 순. 종목 줄 한 줄 = 로고 · 이름(굵게 16) | `실적 발표`(세로 구분선 뒤 회색), 오른쪽 = 날짜(이름과 같은 16 · 보통 굵기).
+    """일정 = 다음 실적 발표, 날짜 가까운 순. 종목 줄 한 줄 = 로고 · 이름(굵게 16) · `실적 발표`(가운데 점 뒤 회색), 오른쪽 = 날짜(이름과 같은 16 · 보통 굵기).
     발표 10일 전부터 날짜 앞에 작은 라벨 `D-10` … `D-1` · `D-day` — 오늘 날짜로 페이지에서 센다(주소 끝 ?today=2027-01-20 로 확인) (12-14 밤 사용자)."""
     ev = sorted(((s["ne"], s) for s, _, _ in held if s.get("ne")), key=lambda x: x[0])
-    rule = '<span aria-hidden="true" style="flex:none;width:1px;height:12px;margin:0 8px;background:#CBD5E1;"></span>'   # 종목 줄 `오늘 | 수익률` 구분선과 같은 꼴
+    rule = MS.DOT   # 종목 줄 `오늘 · 수익률` 가운데 점과 같은 꼴
     lab = dk.pill("D-0", "area").replace("<span ", '<span data-dday hidden ', 1)
     rows = "".join(f'<span data-ev="{d}" style="{dk.MULTI_ROW}align-items:center;{"" if i == 0 else dk.MULTI_SEP}">'
                    f'<span style="display:flex;align-items:center;min-width:0;flex:1 1 auto;">{dk.ticker_logo(s["s"], 22).replace("vertical-align:-4px;", "vertical-align:0;")}'
@@ -589,8 +593,8 @@ def hold_view(rows, m, pen=True):
         info[s["s"]] = {"n": s["n"], "l": dk.ticker_logo(s["s"], 22), "pc": MS.updown(chg, f"{abs(chg):.1f}%", 14),
                         "p": MS.money(s["p"]["c"], "us") if m == "us" else MS.won(s["p"]["c"])}
     data = html_attr(json.dumps(info, ensure_ascii=False, separators=(",", ":")))
-    note = (f'<span data-hc-note hidden style="display:inline-flex;align-items:center;font-size:{dk.TINY};line-height:{dk.LH_TINY};color:{dk.NOTE};white-space:nowrap;">'
-            f'추세는 200일 평균선 기준{TREND_TIP}</span>')   # 연필 앞 = 종목 줄 `▲상승추세 · ▼하락추세` 가 무엇인지 (12-14 밤 사용자). 판정은 둘뿐 — 종가가 200일 평균선 위 · 아래
+    note = (f'<span data-hc-note hidden style="display:inline-flex;align-items:center;gap:4px;font-size:{dk.TINY};line-height:{dk.LH_TINY};color:{dk.NOTE};white-space:nowrap;">'
+            f'{TREND_TIP}추세는 200일 평균선 기준</span>')   # ? 아이콘은 글자 앞 (12-16 사용자)   # 연필 앞 = 종목 줄 `▲상승추세 · ▼하락추세` 가 무엇인지 (12-14 밤 사용자). 판정은 둘뿐 — 종가가 200일 평균선 위 · 아래
     return (f'<div data-hc-box="{m}"{"" if pen else " data-nopen"} data-info="{data}">{note}<div data-hc-sw></div><div data-hc-grid style="position:relative;"></div>'
             f'<div data-hc-list>{MS.stock_rows(rows, m, trend=True)}</div></div>')
 
@@ -764,13 +768,6 @@ def mi_record(st):
 
 
 INVEST_PAGE = "mock_my-page-invest.html"   # 모의투자 = 따로 한 페이지(제목 `모의투자` · 뒤로 가기 = MY)
-
-
-def invest_tab(signed):
-    """MY 의 `모의투자` 탭 = 누르면 모의투자 페이지로 넘어간다(탭 칸은 비어 있음, title_js). 로그인 안 함 = 탭 안에 로그인 안내."""
-    if not signed:
-        return login_block("로그인하면 가상의 10억 원으로 모의투자를 시작합니다", "댓글에 쓰는 구글 계정과 같습니다")
-    return '<span hidden></span>'
 
 
 INVEST_START = "mock_my-page-invest-start.html"   # 로그인했지만 아직 시작 전
@@ -959,9 +956,26 @@ def page(held, by_name, signed, has_watch, mode="view"):
     return (mc.CSS + '<span data-lead="1" hidden></span>'
             + dk.section("보유 종목", hold_tab(held), tab="보유 종목", one_line=True)
             + dk.section("관심 종목", watch_tab(has_watch), tab="관심 종목", one_line=True)
-            + dk.section("내가 쓴 글", posts_tab(signed), tab="내가 쓴 글", one_line=True)
-            + dk.section("내 전망", fc_tab(signed), tab="내 전망", one_line=True)
-            + dk.section("모의투자", invest_tab(signed), tab="모의투자", one_line=True))
+            + dk.section("내가 쓴 글", posts_tab(signed), tab="내가 쓴 글", one_line=True))   # 내 전망 · 모의투자 · 뉴스 = 따로 페이지, 하단 MY 메뉴로 (12-16 사용자)
+
+
+def news_page(held):
+    """`뉴스` 페이지 (12-16 사용자: MY 보유 종목 콘텐츠 탭의 뉴스를 따로 한 페이지로, 일정 탭도 여기로).
+    1단 탭 = 뉴스 · 일정. 뉴스 = 보유 종목 뉴스(방향 막대 → 종목 고르기 → 기사 목록), 일정 = 다음 실적 발표 · D-10 라벨."""
+    news, sched = hold_newstab(held), hold_schedule(held)
+    return ('<span data-lead="1" hidden></span>'
+            + dk.section("뉴스", news or MS.empty_card("보유 종목을 다룬 뉴스가 없습니다", "최근 7일 기준입니다"), tab="뉴스", one_line=True)
+            + dk.section("일정", sched or MS.empty_card("다가오는 실적 발표가 없습니다", ""), tab="일정", one_line=True))
+
+
+def fc_page(signed):
+    """`내 전망` 페이지 (12-16 사용자: MY 탭에서 따로 한 페이지로). 1단 탭 = 기록 · 성적표 — 모의투자처럼 탭 단계를 하나 올림.
+    로그인 안 함 = 하락이 권유 말풍선 한 화면."""
+    if not signed:
+        return '<span data-lead="1" hidden></span>' + fc_tab(False)
+    return ('<span data-lead="1" hidden></span>'
+            + dk.section("기록", fc_body("mock_myfc_mine.html"), tab="기록", one_line=True)
+            + dk.section("성적표", fc_body("mock_myfc_report.html"), tab="성적표", one_line=True))
 
 
 def write(body, name, signed, edit=False, title=None, back=None, here="my"):
@@ -1000,7 +1014,7 @@ HOLD_CSS = ("<style>[data-hc-note][hidden]{display:none !important;}.hc-hold{pos
             ".wg-big [data-hc]>div:not(:has(>canvas)){display:none !important;}"
             ".wg-big [data-hc] canvas~:nth-child(2),.wg-big [data-hc] canvas~:nth-child(3),.wg-big [data-hc] canvas~:nth-child(5){display:none !important;}"
             ".wg-big [data-hc]{min-height:0 !important;}</style>")
-TREND_TIP = dk.tip("· 상승추세 : 종가가 200일 평균선보다 위에 있습니다.\n· 하락추세 : 종가가 200일 평균선보다 아래에 있습니다.\n· 기준 : 블로그 종목 페이지와 같은 종가로 매일 다시 판정합니다.")
+TREND_TIP = tip_front("· 상승추세 : 종가가 200일 평균선보다 위에 있습니다.\n· 하락추세 : 종가가 200일 평균선보다 아래에 있습니다.\n· 기준 : 블로그 종목 페이지와 같은 종가로 매일 다시 판정합니다.")
 HOLD_JS = r"""<script>(function(){if(!document.querySelector('[data-hc-box]'))return;
 var UP='__UP__',DN='__DN__',VIEW='price',COLS=2,UNIT='D',PAN={},DRAG=null,PEN='__PEN__';   /* 가격이 먼저 · 기본 (12-14 밤 사용자) */
 var FSI='<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="#111" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 2h4v4M14 2l-4 4M6 2H2v4M2 2l4 4M10 14h4v-4M14 14l-4-4M6 14H2v-4M2 14l4-4"/></svg>',
@@ -1082,7 +1096,10 @@ def main():
     write(invest_page(), INVEST_PAGE, True, edit=True, title="모의투자", back="mock_my-page.html", here="invest")
     write(invest_start(), INVEST_START, True, edit=True, title="모의투자", back="mock_my-page.html", here="invest")   # 로그인 · 시작 전 = 탭 없는 한 화면
     write("<script>if(!location.hash)history.replaceState(null,'',location.pathname+location.search+'#tab-'+encodeURIComponent('순위'));</script>"
-          + invest_page(rank=True), INVEST_RANK, True, edit=True, title="모의투자", back="mock_my-page.html", here="invest")   # 순위 열린 뒤 = 순위 탭으로 열림   # 처음 온 사람 · 로그인 안 함 · 보유 종목 없음
+          + invest_page(rank=True), INVEST_RANK, True, edit=True, title="모의투자", back="mock_my-page.html", here="invest")
+    write(news_page(held), NEWS_MY, True, edit=True, title="뉴스", back="mock_my-page.html", here="news")
+    write(fc_page(True), FC_PAGE, True, edit=True, title="내 전망", back="mock_my-page.html", here="myfc")
+    write(fc_page(False), FC_PAGE_EMPTY, False, edit=True, title="내 전망", back="mock_my-page-empty.html", here="myfc")   # 순위 열린 뒤 = 순위 탭으로 열림   # 처음 온 사람 · 로그인 안 함 · 보유 종목 없음
 
 
 if __name__ == "__main__":

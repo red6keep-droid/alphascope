@@ -145,9 +145,9 @@ def stock_rows(rows, m, trend=False):
     """종목 줄:  [로고] 엔비디아           오늘 ▲ 2.3% | ▲ 35.6%
                                            30주 · 평균 $152.40           | 2,209,071원
     - 이름 = 한글만(티커 · 종목 코드 삭제). 보조 줄은 로고 뒤 이름 글자 왼쪽 선에 맞춤
-    - 오늘 등락 = 보조 줄에서 빼서 오른쪽 수익률 앞에, 사이 세로 구분선
+    - 오늘 등락 = 보조 줄에서 빼서 오른쪽 수익률 앞에, 사이 가운데 점
     - 숫자는 모두 보통 굵기(이름만 굵게). 수익률 ▲▼ + 증감 색, 수익금(원화)은 색만
-    - trend=True (MY): 윗줄 끝에 구분선 + `▲상승추세` · `▼하락추세` 글자(200일 평균선 위 · 아래)"""
+    - trend=True (MY): 윗줄 끝에 가운데 점 + `▲상승추세` · `▼하락추세` 글자(200일 평균선 위 · 아래)"""
     out = []
     LOGO = 22
     for i, (s, q, a) in enumerate(rows):
@@ -156,25 +156,27 @@ def stock_rows(rows, m, trend=False):
         chg = s["p"]["chg"] or 0
         gk = gain * FX if m == "us" else gain   # 수익금 = 원화 (미국 종목은 환율로 바꿈, 평균 매수가는 산 통화 그대로)
         left = stock_left(s, esc(f"{q:,}주 · 평균 ") + (esc(money(a, m)) if m == "us" else won_html(a, 14)))   # 원 = 띄우고 2 작게
-        # 오른쪽 = 윗줄 `오늘 등락(굵게) | 수익률`(15px, 사이 세로 구분선) · 아랫줄 수익금(보통) — `오늘` 글자 없음
-        rule = '<span aria-hidden="true" style="flex:none;width:1px;height:10px;margin:0 8px;background:#CBD5E1;"></span>'   # 세로 구분선 = 글자 15 의 70% → 10
+        # 오른쪽 = 윗줄 `오늘 등락 · 수익률`(15px, 사이 가운데 점) · 아랫줄 수익금 — 숫자는 모두 보통 굵기, `오늘` 글자 없음 (12-16 사용자: 굵게 뺌 · 구분선 → 가운데 점)
+        rule = DOT
         right = (f'<span style="flex:none;display:flex;flex-direction:column;align-items:flex-end;white-space:nowrap;">'
-                 f'<span style="display:flex;align-items:center;font-size:15px;line-height:22px;"><b style="font-weight:700;">{updown(chg, f"{abs(chg):.1f}%", 15)}</b>{rule}'
+                 f'<span style="display:flex;align-items:center;font-size:15px;line-height:22px;">{updown(chg, f"{abs(chg):.1f}%", 15)}{rule}'
                  f'{updown(gain, f"{abs((c - a) / a * 100):.1f}%", 15)}{trend_box(s) if trend else ""}</span>'
-                 f'<span style="font-size:16px;line-height:24px;font-weight:400;">{updown(gain, won_html(gk, 16), 16, tri=False)}</span></span>')   # 굵게 = 오늘 등락만, 수익금은 보통
+                 f'<span style="font-size:16px;line-height:24px;font-weight:400;">{updown(gain, won_html(gk, 16), 16, tri=False)}</span></span>')
         row = (f'<span style="{dk.MULTI_ROW}{"" if i == 0 else dk.MULTI_SEP}">{left}'
                f'{right}</span>')
         out.append(row.replace("<span ", f'<span data-row-link="1" data-href="{esc(s["u"])}" ', 1))
     return f'<div data-cards="1" style="margin:0 0 8px;"><span data-grid="2" style="{dk.MULTI}">{"".join(out)}</span></div>'
 
 
+DOT = '<span aria-hidden="true" style="flex:none;margin:0 6px;color:#9CA3AF;">·</span>'   # 정보 사이 = 가운데 점(세로 구분선 대신, 12-16 사용자)
+
+
 def trend_box(s):
-    """200일 평균선 위 = `▲상승추세` · 아래 = `▼하락추세` — 상자 없이 삼각형 + 글자(증감 색), 앞에 `오늘 | 수익률` 과 같은 세로 구분선. 없으면 빈칸."""
+    """200일 평균선 위 = `▲상승추세` · 아래 = `▼하락추세` — 상자 없이 삼각형 + 글자(증감 색), 앞에 `오늘 · 수익률` 과 같은 가운데 점. 없으면 빈칸."""
     last = next((x for x in ((s.get("t") or {}).get("ma") or []) if x[0] == 200), None)
     if not last:
         return ""
-    rule = '<span aria-hidden="true" style="flex:none;width:1px;height:10px;margin:0 8px;background:#CBD5E1;"></span>'
-    return rule + updown(1 if last[2] else -1, "상승추세" if last[2] else "하락추세", 15)
+    return DOT + updown(1 if last[2] else -1, "상승추세" if last[2] else "하락추세", 15)
 
 
 WHITE_BTN = ("display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;background:#fff;border:1px solid #B5BAC0;border-radius:8px;"
