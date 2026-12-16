@@ -69,6 +69,18 @@ def main():
     # cron 이중화로 하루 두 번 실행될 수 있다. check_published.py가 앞단에서 걸러주지만,
     # 확인 실패나 두 실행이 겹치는 경우를 대비한 2차 방어.
     force = "--force" in sys.argv or os.environ.get("PUBLISH_FORCE", "").lower() == "true"
+    # 다시 쓰기(2026-12-16, 워크플로 redo): 그날 글이 있으면 같은 주소의 글을 고쳐 쓴다 — 새 글을 하나 더 만들지 않는다(--force 와 다름)
+    if os.environ.get("REPORT_REDO", "").lower() == "true":
+        d = report_title.date_of(title)
+        found = publish_blogger.find_post(report_title.match_titles(d) + [title] if d else title)
+        if found:
+            labels = publish_blogger.LABELS
+            url = publish_blogger.update_post(found["id"], title, publish_blogger.with_related(body, labels, [title]), labels)
+            print(f"다시 쓰기 — 같은 주소의 글을 고쳐 씀: {url}")
+            _write_meta(title, url or found.get("url"), d, body)
+            return
+        print("다시 쓰기 — 그날 글이 없어 새로 게시합니다.")
+        force = True
     if not force:
         d = report_title.date_of(title)
         existing = publish_blogger.find_post_by_title(report_title.match_titles(d) + [title] if d else title)   # 옛 제목(줄표) · 영문 제목으로 남은 그날 글도 같은 글

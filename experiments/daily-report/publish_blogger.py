@@ -194,6 +194,18 @@ def _api(blog_url=None):
     return requests, f"{BLOGGER_API}/blogs/{blog_id}", {"Authorization": f"Bearer {creds.token}", "Content-Type": "application/json"}
 
 
+def find_post(title, max_results=15):
+    """같은 제목의 글 — {"id", "url"} 또는 None (최근 max_results건 안에서). title 은 문자열 또는 목록."""
+    _, base, headers = _api()
+    r = requests.get(f"{base}/posts", params={"maxResults": max_results, "fetchBodies": "false", "fetchImages": "false"}, headers=headers, timeout=30)
+    r.raise_for_status()
+    wanted = {t.strip() for t in ([title] if isinstance(title, str) else title)}
+    for p in r.json().get("items", []):
+        if str(p.get("title", "")).strip() in wanted:
+            return {"id": p["id"], "url": p.get("url")}
+    return None
+
+
 def update_post(post_id, title, content, labels):
     """이미 있는 글의 제목 · 본문 · 라벨을 고쳐 쓴다."""
     _, base, headers = _api()
