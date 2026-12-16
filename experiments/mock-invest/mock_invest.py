@@ -373,10 +373,11 @@ BAR_CSS = """<style>
 .mi-body{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:12px 16px 4px;}
 .mi-foot{flex:none;padding:12px 16px calc(12px + env(safe-area-inset-bottom));border-top:1px solid #E2E8F0;background:#fff;}
 .mi-row.mi-price{align-items:center;white-space:nowrap;}
-.mi-grp>.mi-row{border-top:1px solid #F1F5F9;}
-[data-side=buy] .mi-card{background:#FFF7EE;border-color:#FEE6CA;} [data-side=buy] .mi-card .mi-row{border-color:#FEE6CA;}
-[data-side=sell] .mi-card{background:#EFF6FF;border-color:#D6E8FE;} [data-side=sell] .mi-card .mi-row{border-color:#D6E8FE;}
-.mi-rows>.mi-when{margin:0;padding:10px 0;background:none;border:0;border-top:1px solid #F1F5F9;border-radius:0;}
+.mi-grp>.mi-row:first-child{border-top:1px solid #F1F5F9;}   /* 종목 줄 아래만 선, 묶음 안 줄 사이는 선 없음 */
+.mi-grp>.mi-row+.mi-row,.mi-calc .mi-row+.mi-row{border-top:0;padding-top:2px;} .mi-grp>.mi-row:not(:last-child),.mi-calc .mi-row{padding-bottom:2px;}
+[data-side=buy] .mi-card{background:#FFF7EE;border-color:#FEE6CA;} [data-side=buy] .mi-card .mi-grp>.mi-row:first-child{border-color:#FEE6CA;}
+[data-side=sell] .mi-card{background:#EFF6FF;border-color:#D6E8FE;} [data-side=sell] .mi-card .mi-grp>.mi-row:first-child{border-color:#D6E8FE;}
+.mi-rows>.mi-when{margin:0;padding:8px 0 10px;background:none;border:0;border-radius:0;}
 .mi-price>span:last-child{flex:none;}
 .mi-price .nm span{flex:none;}
 .mi-price .nm{display:flex;align-items:center;gap:6px;font-weight:400;min-width:0;color:#111 !important;font-size:16px !important;line-height:24px;}
@@ -387,7 +388,7 @@ BAR_CSS = """<style>
 .mi-seg a{display:flex;align-items:center;justify-content:center;height:40px;font-size:15px;line-height:22px;font-weight:700;color:#6B7280;background:#fff;cursor:pointer;}
 .mi-seg a+a{border-left:1px solid #E2E8F0;}
 .mi-seg a.on-buy{color:#fff;background:%(up)s;} .mi-seg a.on-sell{color:#fff;background:%(down)s;}
-.mi-lab{display:block;margin:0 0 4px;font-size:14px;line-height:20px;color:#6B7280;}
+.mi-lab{display:block;margin:0 0 4px;padding-left:13px;font-size:14px;line-height:20px;color:#6B7280;}
 .mi-inp{display:block;width:100%%;box-sizing:border-box;height:52px;padding:0 12px;border:1px solid #6B7280;border-radius:8px;font-size:18px;line-height:26px;color:#111;background:#fff;}
 .mi-chips{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:6px 0 12px;}
 .mi-chips a{display:flex;align-items:center;justify-content:center;height:36px;border:1px solid #E2E8F0;border-radius:8px;font-size:14px;line-height:20px;font-weight:700;color:#111;cursor:pointer;}
@@ -397,7 +398,7 @@ BAR_CSS = """<style>
 .mi-row span:first-child{color:#6B7280;font-size:14px;}
 .mi-row.sum{font-weight:700;color:#111;}
 .mi-when{display:flex;gap:6px;align-items:flex-start;margin:0 0 12px;padding:10px 12px;background:#F8FAFC;border:1px solid #E2E8F0;border-radius:8px;font-size:14px;line-height:20px;color:#333;word-break:keep-all;}
-.mi-why{margin:0 0 12px;padding:12px 14px;background:#F8FAFC;border:1px solid #E2E8F0;border-radius:10px;font-size:14px;line-height:20px;color:#333;word-break:keep-all;}
+.mi-why{margin:0 0 12px;padding:12px;background:#F8FAFC;border:1px solid #E2E8F0;border-radius:10px;font-size:14px;line-height:20px;color:#333;word-break:keep-all;}
 .mi-go{display:flex;align-items:center;justify-content:center;width:100%%;height:52px;border:0;border-radius:10px;color:#fff;font:inherit;font-size:17px;line-height:24px;font-weight:700;cursor:pointer;}
 [data-mi-side][hidden]{display:none !important;}
 @media (max-width:900px){.mi-bar{bottom:calc(71px + env(safe-area-inset-bottom));}}
@@ -441,7 +442,7 @@ def order_sheet(s, held_q, avg, bought_day, why):
     buy = (f'<div data-mi-side="buy">'
            f'<label class="mi-lab">수량 (주)</label><input class="mi-inp" data-mi-q="buy" inputmode="numeric" value="{500 if m == "us" else 100}">'
            f'<div class="mi-chips" data-mi-for="buy">{chips}</div>'
-           f'<div class="mi-rows"><div data-mi-calc="buy"></div>{when}</div>'
+           f'<div class="mi-rows mi-calc"><div data-mi-calc="buy"></div>{when}</div>'
            f'<label class="mi-lab">매수 이유 메모 (선택 · 본인만 봄 · 팔 때 다시 보여 드립니다)</label>'
            f'<input class="mi-inp" style="font-size:16px;margin:0 0 12px;" maxlength="100" placeholder="예: 다음 실적 발표 전까지 들고 간다"></div>')
     why_box = (f'<div class="mi-why"><b>{esc(bought_day)}에 살 때 적은 이유</b><br>“{esc(why)}”</div>') if why else ""
@@ -449,7 +450,7 @@ def order_sheet(s, held_q, avg, bought_day, why):
             f'{why_box}'
             f'<label class="mi-lab">수량 (주)</label><input class="mi-inp" data-mi-q="sell" inputmode="numeric" value="{500 if m == "kr" else 400}">'
             f'<div class="mi-chips" data-mi-for="sell">{chips}</div>'
-            f'<div class="mi-rows"><div data-mi-calc="sell"></div>{when}</div>'
+            f'<div class="mi-rows mi-calc"><div data-mi-calc="sell"></div>{when}</div>'
             f'<label class="mi-lab">매도 이유 메모 (선택 · 본인만 봄)</label>'
             f'<input class="mi-inp" style="font-size:16px;margin:0 0 12px;" maxlength="100" placeholder="예: 적어 둔 이유가 더는 맞지 않는다"></div>')
     note = dk.tip("수수료 · 환전 비용 = 키움증권 영웅문S# 기본 요율(이벤트 우대 없음).\n" + DISCLAIM).replace("margin:0 3px", "margin:0 0 0 4px", 1).replace('"', "&quot;")
