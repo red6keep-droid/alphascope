@@ -1,217 +1,4 @@
 {
- "e35a23af2265": {
-  "lines": [
-   "엔비디아 증권거래위원회 지연 보고서 제출",
-   "엔비디아 주가 11월 25% 하락 기록"
-  ],
-  "tags": [
-   {
-    "scope": "stock",
-    "tickers": [
-     "NVDA"
-    ],
-    "sector": "SMH",
-    "issue": "CORP_EVENT",
-    "dir": "neutral",
-    "stage": "done"
-   },
-   {
-    "scope": "stock",
-    "tickers": [
-     "NVDA"
-    ],
-    "sector": "SMH",
-    "issue": "MARKET_STRUCTURE",
-    "dir": "neutral",
-    "stage": "done",
-    "price": true
-   }
-  ],
-  "model": "gemini-3.5-flash-lite",
-  "at": "2026-12-09T21:46:38.788997+00:00",
-  "n_src": 900
- },
- "bb111da3eabb": {
-  "lines": [
-   "오픈에이아이 챗지피티 유해 상호작용 차단 개입 발표",
-   "오픈에이아이 문샷과 공동 기술 개발 진행"
-  ],
-  "tags": [
-   {
-    "scope": "sector",
-    "tickers": [],
-    "sector": "XLK",
-    "issue": "REGULATION",
-    "dir": "positive",
-    "stage": "done"
-   },
-   {
-    "scope": "sector",
-    "tickers": [],
-    "sector": "XLK",
-    "issue": "CORP_EVENT",
-    "dir": "positive",
-    "stage": "done"
-   }
-  ],
-  "model": "gemini-3.5-flash-lite",
-  "at": "2026-12-09T21:46:38.788997+00:00",
-  "n_src": 900
- },
- "cb7d80155ed4": {
-  "lines": [
-   "소비자물가지수 헤드라인 0.1% 하락 전망",
-   "근원 소비자물가지수 0.3% 상승 예상"
-  ],
-  "tags": [
-   {
-    "scope": "market",
-    "tickers": [],
-    "sector": null,
-    "issue": "INFLATION",
-    "dir": "positive",
-    "stage": "talk"
-   },
-   {
-    "scope": "market",
-    "tickers": [],
-    "sector": null,
-    "issue": "INFLATION",
-    "dir": "negative",
-    "stage": "talk"
-   }
-  ],
-  "model": "gemini-3.5-flash-lite",
-  "at": "2026-12-09T21:46:38.788997+00:00",
-  "n_src": 900
- },
- "e761496d2471": {
-  "lines": [
-   "브로드컴 4분기 순이익 157억 달러 기록",
-   "브로드컴 1분기 매출 전망치 387억 달러 제시",
-   "브로드컴 200억 달러 자사주 매입 승인"
-  ],
-  "tags": [
-   {
-    "scope": "stock",
-    "tickers": [
-     "AVGO"
-    ],
-    "sector": "SMH",
-    "issue": "EARNINGS",
-    "dir": "neutral",
-    "stage": "done"
-   },
-   {
-    "scope": "stock",
-    "tickers": [
-     "AVGO"
-    ],
-    "sector": "SMH",
-    "issue": "EARNINGS",
-    "dir": "positive",
-    "stage": "done"
-   },
-   {
-    "scope": "stock",
-    "tickers": [
-     "AVGO"
-    ],
-    "sector": "SMH",
-    "issue": "CORP_EVENT",
-    "dir": "positive",
-    "stage": "done"
-   }
-  ],
-  "model": "gemini-3.5-flash-lite",
-  "at": "2026-12-09T21:46:51.269025+00:00",
-  "n_src": 900
- },
- "7796faca1cad": {
-  "lines": [
-   "미국 하원 중국산 차량 수입 금지 법안 가결"
-  ],
-  "tags": [
-   {
-    "scope": "sector",
-    "tickers": [],
-    "sector": "XLY",
-    "issue": "REGULATION",
-    "dir": "negative",
-    "stage": "done"
-   }
-  ],
-  "model": "gemini-3.5-flash-lite",
-  "at": "2026-12-09T21:46:51.269025+00:00",
-  "n_src": 900
- },
- "493014f6e937": {
-  "lines": [
-   "2026년 캐나다인 차량 미국 여행 감소"
-  ],
-  "tags": [
-   {
-    "scope": "sector",
-    "tickers": [],
-    "sector": "XLY",
-    "issue": "GROWTH_JOBS",
-    "dir": "negative",
-    "stage": "done"
-   }
-  ],
-  "model": "gemini-3.5-flash-lite",
-  "at": "2026-12-09T21:46:51.269025+00:00",
-  "n_src": 900
- },
- "03e273a1db40": {
-  "lines": [
-   "하원과 상원의 국방수권법 초안에 AI 칩 수출 통제 포함"
-  ],
-  "tags": [
-   {
-    "scope": "sector",
-    "tickers": [],
-    "sector": "SMH",
-    "issue": "REGULATION",
-    "dir": "negative",
-    "stage": "talk"
-   }
-  ],
-  "model": "gemini-3.5-flash-lite",
-  "at": "2026-12-09T21:46:53.022811+00:00",
-  "n_src": 900
- },
- "fa6c91f89771": {
-  "lines": [
-   "은행 대출 스프레드의 1,000베이시스포인트 초과 확대"
-  ],
-  "tags": [
-   {
-    "scope": "sector",
-    "tickers": [],
-    "sector": "XLF",
-    "issue": "CREDIT_BANKS",
-    "dir": "negative",
-    "stage": "done"
-   }
-  ],
-  "model": "gemini-3.5-flash-lite",
-  "at": "2026-12-09T21:46:53.022811+00:00",
-  "n_src": 900
- },
- "535f513b2d52": {
-  "lines": [
-   "로우스의 주택시장 침체 속 점유율 확대 전략 발표",
-   "전문가 쇼퍼 매출 성장과 풀필먼트 확대를 포함한 5가지 전략"
-  ],
-  "tags": [
-   null,
-   null
-  ],
-  "model": "gemini-3.5-flash-lite",
-  "at": "2026-12-09T21:46:53.022811+00:00",
-  "n_src": 900
- },
  "73be714a784f": {
   "lines": [
    "엔비디아 10-Q 보고서 발표",
@@ -3839,6 +3626,316 @@
   ],
   "model": "gemini-3.5-flash-lite",
   "at": "2026-12-16T12:47:07.076065+00:00",
+  "n_src": 900
+ },
+ "212564e789fb": {
+  "lines": [
+   "오즈 메디케어 책임자의 15개월 이상 지연된 윤리 시한 준수 실패",
+   "오즈의 연방 보건 자금 9,200만 달러 발표 당일 오하이오 병원 채권 매각",
+   "공개된 74페이지 분량의 재무 공개 문서를 통한 누락된 금융 거래 확인"
+  ],
+  "tags": [
+   {
+    "scope": "sector",
+    "tickers": [],
+    "sector": "XLV",
+    "issue": "REGULATION",
+    "dir": "negative",
+    "stage": "done"
+   },
+   {
+    "scope": "sector",
+    "tickers": [],
+    "sector": "XLV",
+    "issue": "REGULATION",
+    "dir": "negative",
+    "stage": "done"
+   },
+   {
+    "scope": "sector",
+    "tickers": [],
+    "sector": "XLV",
+    "issue": "REGULATION",
+    "dir": "negative",
+    "stage": "done"
+   }
+  ],
+  "model": "gemini-3.5-flash-lite",
+  "at": "2026-12-16T21:46:44.810870+00:00",
+  "n_src": 900
+ },
+ "60e6d19f6310": {
+  "lines": [
+   "칼시 트레이더들의 비트코인 10만 달러 도달 전 2만 5,000달러 하락 확률 46% 전망",
+   "코인 메트릭스 기준 12월 5일 4만 907달러로 하락한 비트코인",
+   "인공 지능의 수학 문제 해결 위협에 따른 미국 국가안보국의 보안 인프라 업그레이드 경고"
+  ],
+  "tags": [
+   null,
+   null,
+   null
+  ],
+  "model": "gemini-3.5-flash-lite",
+  "at": "2026-12-16T21:46:44.810870+00:00",
+  "n_src": 900
+ },
+ "5d14f09f55fc": {
+  "lines": [
+   "상원 은행위원회 청문회를 앞둔 하워드 루트닉의 소셜 미디어 증언 내용 사전 공개",
+   "수출 통제 및 엔비디아 칩 관리 방식을 둘러싼 공방",
+   "중국의 인공 지능 칩 확보 차단 실패 비판에 대한 반박"
+  ],
+  "tags": [
+   {
+    "scope": "sector",
+    "tickers": [],
+    "sector": "XLI",
+    "issue": "GEOPOLITICS",
+    "dir": "neutral",
+    "stage": "talk"
+   },
+   {
+    "scope": "stock",
+    "tickers": [
+     "NVDA"
+    ],
+    "sector": "SMH",
+    "issue": "GEOPOLITICS",
+    "dir": "uncertain",
+    "stage": "talk"
+   },
+   {
+    "scope": "stock",
+    "tickers": [
+     "NVDA"
+    ],
+    "sector": "SMH",
+    "issue": "GEOPOLITICS",
+    "dir": "neutral",
+    "stage": "talk"
+   }
+  ],
+  "model": "gemini-3.5-flash-lite",
+  "at": "2026-12-16T21:46:44.810870+00:00",
+  "n_src": 900
+ },
+ "69be25697e0d": {
+  "lines": [
+   "찰스 슈왑의 씽크오어수임 데스크톱 버전 접속 오류 발생"
+  ],
+  "tags": [
+   null
+  ],
+  "model": "gemini-3.5-flash-lite",
+  "at": "2026-12-16T21:46:49.063491+00:00",
+  "n_src": 900
+ },
+ "88a4a0a89ae4": {
+  "lines": [
+   "디즈니 산하 ABC, 지미 키멀 라이브 프로그램 1년 연장"
+  ],
+  "tags": [
+   {
+    "scope": "stock",
+    "tickers": [
+     "DIS"
+    ],
+    "sector": "XLC",
+    "issue": "CORP_EVENT",
+    "dir": "positive",
+    "stage": "done"
+   }
+  ],
+  "model": "gemini-3.5-flash-lite",
+  "at": "2026-12-16T21:46:49.063491+00:00",
+  "n_src": 900
+ },
+ "6c5407cc4433": {
+  "lines": [
+   "앤트로픽 관련 옵션 프리미엄 4억 5000만 달러 거래",
+   "코어위브 주가 7% 상승",
+   "마이크론 실적 발표 앞두고 주가 6% 상승"
+  ],
+  "tags": [
+   {
+    "scope": "sector",
+    "tickers": [],
+    "sector": "SMH",
+    "issue": "MARKET_STRUCTURE",
+    "dir": "neutral",
+    "stage": "done"
+   },
+   null,
+   {
+    "scope": "stock",
+    "tickers": [
+     "MU"
+    ],
+    "sector": "SMH",
+    "issue": "MARKET_STRUCTURE",
+    "dir": "neutral",
+    "stage": "done",
+    "price": true
+   }
+  ],
+  "model": "gemini-3.5-flash-lite",
+  "at": "2026-12-16T21:46:49.063491+00:00",
+  "n_src": 900
+ },
+ "4778e4247017": {
+  "lines": [
+   "애플과 마이크론의 85억 달러 규모 메모리 계약 발표",
+   "버지니아 시설에서 애플 셀룰러 모뎀용 특수 메모리 생산",
+   "마이크론 주가 8% 이상 상승",
+   "애플 주가 하락"
+  ],
+  "tags": [
+   {
+    "scope": "stock",
+    "tickers": [
+     "AAPL",
+     "MU"
+    ],
+    "sector": null,
+    "issue": "CORP_EVENT",
+    "dir": "positive",
+    "stage": "done"
+   },
+   {
+    "scope": "stock",
+    "tickers": [
+     "MU"
+    ],
+    "sector": "SMH",
+    "issue": "CORP_EVENT",
+    "dir": "positive",
+    "stage": "done"
+   },
+   {
+    "scope": "stock",
+    "tickers": [
+     "MU"
+    ],
+    "sector": "SMH",
+    "issue": "MARKET_STRUCTURE",
+    "dir": "neutral",
+    "stage": "done",
+    "price": true
+   },
+   {
+    "scope": "stock",
+    "tickers": [
+     "AAPL"
+    ],
+    "sector": "XLK",
+    "issue": "MARKET_STRUCTURE",
+    "dir": "neutral",
+    "stage": "done",
+    "price": true
+   }
+  ],
+  "model": "gemini-3.5-flash-lite",
+  "at": "2026-12-16T21:46:50.574576+00:00",
+  "n_src": 900
+ },
+ "2b04c2786798": {
+  "lines": [
+   "프린시펄 파이낸셜 그룹의 12일간 서비스 중단",
+   "인공지능 사이버 공격이 시스템 중단의 원인",
+   "고객 계좌 자금 유출 부인",
+   "12월 2일 의심스러운 활동 최초 발견"
+  ],
+  "tags": [
+   null,
+   null,
+   null,
+   null
+  ],
+  "model": "gemini-3.5-flash-lite",
+  "at": "2026-12-16T21:46:50.574576+00:00",
+  "n_src": 900
+ },
+ "42cdebcbaf94": {
+  "lines": [
+   "인베스팅 클럽의 평일 홈스트레치 업데이트 발표"
+  ],
+  "tags": [
+   {
+    "scope": "market",
+    "tickers": [],
+    "sector": null,
+    "issue": "MARKET_STRUCTURE",
+    "dir": "neutral",
+    "stage": "done"
+   }
+  ],
+  "model": "gemini-3.5-flash-lite",
+  "at": "2026-12-16T21:46:50.574576+00:00",
+  "n_src": 361
+ },
+ "5955826445c2": {
+  "lines": [
+   "법무부 장관 지린 피로의 JP모건 체이스와 캐피털 오네 대한 정치적 계좌 폐쇄 비판",
+   "연방 법률 위반은 없었다는 법무부의 확인",
+   "미국 대형 은행 5곳의 정치적·종교적 이유에 따른 서비스 중단 조사 결과 발표"
+  ],
+  "tags": [
+   {
+    "scope": "stock",
+    "tickers": [
+     "JPM"
+    ],
+    "sector": "XLF",
+    "issue": "REGULATION",
+    "dir": "negative",
+    "stage": "done"
+   },
+   {
+    "scope": "sector",
+    "tickers": [],
+    "sector": "XLF",
+    "issue": "REGULATION",
+    "dir": "neutral",
+    "stage": "done"
+   },
+   {
+    "scope": "sector",
+    "tickers": [],
+    "sector": "XLF",
+    "issue": "REGULATION",
+    "dir": "negative",
+    "stage": "done"
+   }
+  ],
+  "model": "gemini-3.5-flash-lite",
+  "at": "2026-12-16T21:46:55.823482+00:00",
+  "n_src": 900
+ },
+ "61928550e0d7": {
+  "lines": [
+   "민주당 하원 의원 하킴 제프리스의 인공지능 규제 구상 발표",
+   "인공지능 권리 장전의 10대 핵심 과제 공개"
+  ],
+  "tags": [
+   {
+    "scope": "sector",
+    "tickers": [],
+    "sector": "XLK",
+    "issue": "REGULATION",
+    "dir": "neutral",
+    "stage": "done"
+   },
+   {
+    "scope": "sector",
+    "tickers": [],
+    "sector": "XLK",
+    "issue": "REGULATION",
+    "dir": "neutral",
+    "stage": "done"
+   }
+  ],
+  "model": "gemini-3.5-flash-lite",
+  "at": "2026-12-16T21:46:55.823482+00:00",
   "n_src": 900
  }
 }
