@@ -56,6 +56,15 @@ def season_of(date):
     return "봄" if m in (3, 4, 5) else "여름" if m in (6, 7, 8) else "가을" if m in (9, 10, 11) else "겨울"
 
 
+RECENT_EDITIONS = 2   # 같은 묶음 최근 몇 편의 카드를 후보에서 빼나
+PLACE_STOP = {"앞", "옆", "위", "안", "밖", "뒤", "속", "아래"}
+
+
+def place_tokens(b):
+    """장소 낱말(`무너진 다리 앞 진흙` → 무너진 · 다리 · 진흙) — 다른 카드라도 같은 진흙 · 참호면 같은 그림처럼 보임."""
+    return {w for w in re.split(r"[\s·,]+", b.get("place") or "") if len(w) >= 2 and w not in PLACE_STOP}
+
+
 def card_id(b):
     return b.get("id") or os.path.splitext(os.path.basename(b["file"]))[0]
 
@@ -144,11 +153,22 @@ def candidates(scene, date, mkt, bases, log, n=2, per=4):
     prev_places = {w for c in prev_cards if c in by for w in by[c]["place_words"]}
     prev_cams = {by[c].get("camera") for c in prev_cards if c in by}
 
+    # 같은 묶음의 최근 두 편에 나온 카드 · 그 장소 낱말(12-16: 역전 8장인데 12-14 V04 · V05 진흙 → 12-16 V01 진흙 · V04 —
+    # 순서는 안 쓴 카드가 앞이었지만 글쓴이가 후보 넷 가운데 쓴 카드를 다시 골랐다)
+    gkeys = []
+    for r in log:
+        k = (r["date"], r["mkt"])
+        if k != (date, mkt) and r["date"] <= date and by.get(r["card"], {}).get("group") == group and k not in gkeys:
+            gkeys.append(k)
+    recent = {r["card"] for r in log if (r["date"], r["mkt"]) in gkeys[-RECENT_EDITIONS:]}
+    recent_words = {w for c in recent if c in by for w in place_tokens(by[c])}
+
     def rank(b):
         s = b.get("season")
         sr = 0 if s in ("안쪽", season) else 1 if s in NEAR.get(season, []) else 2
         clash = bool(set(b["place_words"]) & prev_places) + (b.get("camera") in prev_cams)
-        return (b["group"] != group, last.get(card_id(b), {}).get("i", -1), clash, sr, card_id(b))  # 제 묶음 먼저, 빌린 카드는 뒤
+        same = card_id(b) in recent or bool(place_tokens(b) & recent_words)
+        return (b["group"] != group, same, last.get(card_id(b), {}).get("i", -1), clash, sr, card_id(b))  # 제 묶음 먼저, 빌린 카드는 뒤
 
     def places(cards):  # 장소가 서로 다른 카드가 몇 장까지 나오나(욕심껏 셈)
         seen, k = set(), 0
@@ -159,6 +179,9 @@ def candidates(scene, date, mkt, bases, log, n=2, per=4):
         return k
 
     pool = [b for b in bases if b["group"] == group]
+    fresh = [b for b in pool if card_id(b) not in recent and not (place_tokens(b) & recent_words)]
+    if len(fresh) >= n * 2:   # 최근 두 편 카드 · 같은 장소 낱말 카드는 후보에서 뺌(남는 카드가 칸마다 둘 이상일 때만 — 모자라면 순서만 뒤로)
+        pool = fresh
     borrowed = []
     for g in BORROW[group]:
         if places(pool) >= n:
