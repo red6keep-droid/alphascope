@@ -142,30 +142,47 @@ def ohlc(mkt, period="2y"):
     df.index = pd.to_datetime(df.index).tz_localize(None).normalize()
     df = df[~df.index.duplicated(keep="last")].sort_index()
     df = df[df.close > 0]
-    if mkt == "kr":
-        df = with_naver(df)
-    return df
+    return fill_gaps(df, mkt)
 
 
-def with_naver(df, days=60):
-    """야후 코스피 일봉에서 빠진 날을 네이버 일봉으로 메움(12-16: 야후에 12-15 가 없어 12-16 등락을 12-14 와 대조 → −1.78%, 실제 ▲0.59% · 값 다름으로 저녁 편 안 나감).
-    네이버를 못 받으면 야후 그대로."""
-    import pandas as pd
+def _naver_rows(start, end):
+    """네이버 코스피 일봉 {날: [시, 고, 저, 종]}."""
     import requests
-    end = dt.datetime.now(KST).date()
     url = ("https://api.finance.naver.com/siseJson.naver?symbol=KOSPI&requestType=1"
-           f"&startTime={(end - dt.timedelta(days=days)):%Y%m%d}&endTime={end:%Y%m%d}&timeframe=day")
-    try:
-        txt = requests.get(url, headers={"User-Agent": "Mozilla/5.0"}, timeout=10).text
-    except Exception as e:  # noqa: BLE001 — 예비 출처
-        print(f"[일봉] 네이버 코스피 실패: {e}", flush=True)
-        return df
+           f"&startTime={start:%Y%m%d}&endTime={end:%Y%m%d}&timeframe=day")
+    txt = requests.get(url, headers={"User-Agent": "Mozilla/5.0"}, timeout=10).text
     rows = re.findall(r'\["(\d{8})",\s*([0-9.]+),\s*([0-9.]+),\s*([0-9.]+),\s*([0-9.]+)', txt)
-    add = {pd.Timestamp(d): [float(o), float(h), float(lo), float(c)] for d, o, h, lo, c in rows
-           if float(c) > 0 and pd.Timestamp(d) not in df.index and pd.Timestamp(d) > df.index[0]}
+    return {f"{d[:4]}-{d[4:6]}-{d[6:]}": [float(o), float(h), float(lo), float(c)] for d, o, h, lo, c in rows if float(c) > 0}
+
+
+def _fallback_rows(mkt, start):
+    """예비 출처 일봉 {날: [시, 고, 저, 종]} · 출처 이름. 한국 = 네이버, 미국 = price_source 사슬(FRED → Polygon → Twelve Data → Alpha Vantage)."""
+    if mkt == "kr":
+        return _naver_rows(start, dt.datetime.now(KST).date()), "네이버"
+    sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
+    import price_source
+    why = []
+    rows = price_source.daily_bars(INDEX[mkt], start=start.isoformat(), why=why)
+    if not rows and why:
+        print(f"[일봉] 미국 예비 사슬 못 받음: {' · '.join(why)}", flush=True)
+    return {r["day"]: [r["open"], r["high"], r["low"], r["close"]] for r in rows if r.get("close")}, "예비 사슬"
+
+
+def fill_gaps(df, mkt, days=60):
+    """야후 지수 일봉에서 빠진 날을 예비 출처로 메움 — 맨 끝 날(그날 장)뿐 아니라 중간 날도.
+    12-16: 야후 코스피에 12-15 가 통째로 없어 12-16 등락을 12-14 종가와 대조 → −1.78%(실제 ▲0.59%) · `값 다름` 으로 저녁 편이 안 나갔다.
+    예비 출처가 준 날 중 야후에 없는 날만 끼움(예비 출처에 없는 날 = 휴장). 못 받으면 야후 그대로."""
+    import pandas as pd
+    start = dt.datetime.now(KST).date() - dt.timedelta(days=days)
+    try:
+        rows, src = _fallback_rows(mkt, start)
+    except Exception as e:  # noqa: BLE001 — 예비 출처
+        print(f"[일봉] {mkt} 예비 출처 실패: {e}", flush=True)
+        return df
+    add = {pd.Timestamp(d): v for d, v in rows.items() if pd.Timestamp(d) not in df.index and pd.Timestamp(d) > df.index[0]}
     if not add:
         return df
-    print(f"[일봉] 야후에 없는 코스피 날 네이버로 메움: {', '.join(f'{d:%m-%d}' for d in sorted(add))}", flush=True)
+    print(f"[일봉] 야후에 없는 {mkt} 날 {src}로 메움: {', '.join(f'{d:%m-%d}' for d in sorted(add))}", flush=True)
     extra = pd.DataFrame.from_dict(add, orient="index", columns=["open", "high", "low", "close"])
     return pd.concat([df, extra]).sort_index()
 
