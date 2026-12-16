@@ -374,6 +374,8 @@ BAR_CSS = """<style>
 .mi-foot{flex:none;padding:12px 16px calc(12px + env(safe-area-inset-bottom));border-top:1px solid #E2E8F0;background:#fff;}
 .mi-row.mi-price{align-items:center;white-space:nowrap;}
 .mi-grp>.mi-row{border-top:1px solid #F1F5F9;}
+[data-side=buy] .mi-card{background:#FFF7EE;border-color:#FEE6CA;} [data-side=buy] .mi-card .mi-row{border-color:#FEE6CA;}
+[data-side=sell] .mi-card{background:#EFF6FF;border-color:#D6E8FE;} [data-side=sell] .mi-card .mi-row{border-color:#D6E8FE;}
 .mi-rows>.mi-when{margin:0;padding:10px 0;background:none;border:0;border-top:1px solid #F1F5F9;border-radius:0;}
 .mi-price>span:last-child{flex:none;}
 .mi-price .nm span{flex:none;}
@@ -434,7 +436,7 @@ def order_sheet(s, held_q, avg, bought_day, why):
             f'<div class="mi-grp" data-mi-side="sell" hidden><div class="mi-row"><span>보유</span><span>{held_q:,}주 · 평균 {cur(avg)}</span></div>'
             + (f'<div class="mi-row"><span>매도 대기</span><span>{pend_sell:,}주</span></div>' if pend_sell else "")
             + f'<div class="mi-row"><span>판매 가능 수량</span><span>{can_sell:,}주</span></div></div>')
-    price = f'<div class="mi-rows">{head}{info}</div>'
+    price = f'<div class="mi-rows mi-card">{head}{info}</div>'   # 매수 = 상승 카드 색 · 매도 = 하락 카드 색 (탭 따라 바뀜)
     # 계산 카드 = 예상 금액 · 수수료(뒤에 ? 툴팁 = 수수료 · 유의 사항) · 필요한 금액 … + 맨 아래 체결 시각 줄
     buy = (f'<div data-mi-side="buy">'
            f'<label class="mi-lab">수량 (주)</label><input class="mi-inp" data-mi-q="buy" inputmode="numeric" value="{500 if m == "us" else 100}">'
@@ -482,7 +484,7 @@ function calc(side){var q=Math.floor(+String(sh.querySelector('[data-mi-q='+side
    if(m==='us')h+=row('SEC 수수료','없음 (키움 기준)');
    if(m==='us')h+=row('양도세','올해 판 이익 · 손실에 더해져 내년 5월 22%');}   /* 한국 = 양도세 없음 → 줄을 안 보인다 */
  box.innerHTML=h;}
-function tab(side){sh.querySelectorAll('[data-mi-tab]').forEach(function(t){t.className=t.dataset.miTab===side?'on-'+side:'';});
+function tab(side){sh.setAttribute('data-side',side);sh.querySelectorAll('[data-mi-tab]').forEach(function(t){t.className=t.dataset.miTab===side?'on-'+side:'';});
  sh.querySelectorAll('[data-mi-side]').forEach(function(x){x.hidden=x.dataset.miSide!==side;});calc(side);}
 sh.querySelectorAll('[data-mi-tab]').forEach(function(t){t.addEventListener('click',function(){tab(t.dataset.miTab);});});
 sh.querySelectorAll('[data-mi-q]').forEach(function(i){i.addEventListener('input',function(){calc(i.dataset.miQ);});});
