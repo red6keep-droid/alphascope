@@ -345,7 +345,7 @@ def stage_prepare(a):
     if not a.column_json and not a.redraw and _exists(f"{RAW}/{ref}"):   # 앞 실행(정시 · 예비 겹침)이 이미 그려 올렸으면 다시 그리지 않는다 — Workers AI 하루 1만 뉴런 지키기
         info = {"ref": None, "url": f"https://cdn.jsdelivr.net/gh/red6keep-droid/alphascope@gh-pages/{ref}", "source": "gh-pages 기존"}
         log(f"배너 이미 있음 — 다시 안 그림 ({ref})")
-    elif weekly:   # 주간 편 배너 = 기본 배너(분위기 색) + 글자 — AI 0. 미리 만든 그림 돌려 쓰기는 따로 정함(기획 0절 ⑦)
+    elif weekly:   # 주간 편 배너 = 평일과 같은 미리 만든 그림 묶음 + 글자 — AI 0(그 칸 그림이 없으면 기본 배너)
         import weekly_render as WR
         info = BN.make(WR.week_brief(briefing), col, deploy, use_ai=False)
     else:

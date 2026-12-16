@@ -1,0 +1,450 @@
+[
+ {
+  "file": "us-up-01-dusk-finance.webp",
+  "market": "us",
+  "mood": "up",
+  "light": "dusk",
+  "subject": "finance",
+  "scene": "금융가 거리"
+ },
+ {
+  "file": "us-flat-01-overcast-city.webp",
+  "market": "us",
+  "mood": "flat",
+  "light": "overcast",
+  "subject": "city",
+  "scene": "강 건너 도시 전경"
+ },
+ {
+  "file": "us-down-01-overcast-finance.webp",
+  "market": "us",
+  "mood": "down",
+  "light": "overcast",
+  "subject": "finance",
+  "scene": "빌딩 숲 올려다보기"
+ },
+ {
+  "file": "us-plunge-01-night-finance.webp",
+  "market": "us",
+  "mood": "plunge",
+  "light": "night",
+  "subject": "finance",
+  "scene": "저녁 거래실"
+ },
+ {
+  "file": "kr-strong_up-01-bright-tech.webp",
+  "market": "kr",
+  "mood": "strong_up",
+  "light": "bright",
+  "subject": "tech",
+  "scene": "반도체 클린룸"
+ },
+ {
+  "file": "kr-up-01-dusk-consumer.webp",
+  "market": "kr",
+  "mood": "up",
+  "light": "dusk",
+  "subject": "consumer",
+  "scene": "쇼핑 거리"
+ },
+ {
+  "file": "kr-flat-01-overcast-city.webp",
+  "market": "kr",
+  "mood": "flat",
+  "light": "overcast",
+  "subject": "city",
+  "scene": "안개 낀 교차로"
+ },
+ {
+  "file": "kr-down-01-overcast-logistics.webp",
+  "market": "kr",
+  "mood": "down",
+  "light": "overcast",
+  "subject": "logistics",
+  "scene": "물류창고"
+ },
+ {
+  "file": "kr-down-02-overcast-logistics.webp",
+  "market": "kr",
+  "mood": "down",
+  "light": "overcast",
+  "subject": "logistics",
+  "scene": "컨테이너 항구"
+ },
+ {
+  "file": "us-strong_up-01-bright-finance.webp",
+  "market": "us",
+  "mood": "strong_up",
+  "light": "bright",
+  "subject": "finance",
+  "scene": "빌딩 숲 출근길"
+ },
+ {
+  "file": "us-strong_up-02-bright-finance.webp",
+  "market": "us",
+  "mood": "strong_up",
+  "light": "bright",
+  "subject": "finance",
+  "scene": "거래실"
+ },
+ {
+  "file": "us-strong_up-03-bright-city.webp",
+  "market": "us",
+  "mood": "strong_up",
+  "light": "bright",
+  "subject": "city",
+  "scene": "강 건너 도시 전경"
+ },
+ {
+  "file": "us-strong_up-04-bright-tech.webp",
+  "market": "us",
+  "mood": "strong_up",
+  "light": "bright",
+  "subject": "tech",
+  "scene": "데이터센터"
+ },
+ {
+  "file": "us-up-02-bright-city.webp",
+  "market": "us",
+  "mood": "up",
+  "light": "bright",
+  "subject": "city",
+  "scene": "교차로 내려다보기"
+ },
+ {
+  "file": "us-up-03-bright-tech.webp",
+  "market": "us",
+  "mood": "up",
+  "light": "bright",
+  "subject": "tech",
+  "scene": "반도체 클린룸"
+ },
+ {
+  "file": "us-up-04-bright-logistics.webp",
+  "market": "us",
+  "mood": "up",
+  "light": "bright",
+  "subject": "logistics",
+  "scene": "컨테이너 항구"
+ },
+ {
+  "file": "us-up-05-dusk-consumer.webp",
+  "market": "us",
+  "mood": "up",
+  "light": "dusk",
+  "subject": "consumer",
+  "scene": "쇼핑몰"
+ },
+ {
+  "file": "us-up-06-dusk-corporate.webp",
+  "market": "us",
+  "mood": "up",
+  "light": "dusk",
+  "subject": "corporate",
+  "scene": "사무실"
+ },
+ {
+  "file": "us-up-07-bright-industry.webp",
+  "market": "us",
+  "mood": "up",
+  "light": "bright",
+  "subject": "industry",
+  "scene": "공장 단지"
+ },
+ {
+  "file": "us-flat-02-overcast-corporate.webp",
+  "market": "us",
+  "mood": "flat",
+  "light": "overcast",
+  "subject": "corporate",
+  "scene": "안개 낀 광장"
+ },
+ {
+  "file": "us-flat-03-overcast-consumer.webp",
+  "market": "us",
+  "mood": "flat",
+  "light": "overcast",
+  "subject": "consumer",
+  "scene": "마트"
+ },
+ {
+  "file": "us-flat-04-overcast-city.webp",
+  "market": "us",
+  "mood": "flat",
+  "light": "overcast",
+  "subject": "city",
+  "scene": "고속도로 내려다보기"
+ },
+ {
+  "file": "us-flat-05-overcast-finance.webp",
+  "market": "us",
+  "mood": "flat",
+  "light": "overcast",
+  "subject": "finance",
+  "scene": "거래실"
+ },
+ {
+  "file": "us-flat-06-overcast-logistics.webp",
+  "market": "us",
+  "mood": "flat",
+  "light": "overcast",
+  "subject": "logistics",
+  "scene": "안개 낀 항구"
+ },
+ {
+  "file": "us-flat-07-overcast-city.webp",
+  "market": "us",
+  "mood": "flat",
+  "light": "overcast",
+  "subject": "city",
+  "scene": "우산 든 거리"
+ },
+ {
+  "file": "us-down-02-overcast-consumer.webp",
+  "market": "us",
+  "mood": "down",
+  "light": "overcast",
+  "subject": "consumer",
+  "scene": "비 오는 쇼핑 거리"
+ },
+ {
+  "file": "us-down-03-overcast-logistics.webp",
+  "market": "us",
+  "mood": "down",
+  "light": "overcast",
+  "subject": "logistics",
+  "scene": "물류창고"
+ },
+ {
+  "file": "us-down-04-overcast-city.webp",
+  "market": "us",
+  "mood": "down",
+  "light": "overcast",
+  "subject": "city",
+  "scene": "비 오는 도심 거리"
+ },
+ {
+  "file": "us-down-05-overcast-tech.webp",
+  "market": "us",
+  "mood": "down",
+  "light": "overcast",
+  "subject": "tech",
+  "scene": "반도체 공장 단지"
+ },
+ {
+  "file": "us-down-06-night-corporate.webp",
+  "market": "us",
+  "mood": "down",
+  "light": "night",
+  "subject": "corporate",
+  "scene": "밤 사무실"
+ },
+ {
+  "file": "us-down-07-overcast-city.webp",
+  "market": "us",
+  "mood": "down",
+  "light": "overcast",
+  "subject": "city",
+  "scene": "안개 낀 출근길"
+ },
+ {
+  "file": "us-plunge-02-night-finance.webp",
+  "market": "us",
+  "mood": "plunge",
+  "light": "night",
+  "subject": "finance",
+  "scene": "비 오는 밤 거리"
+ },
+ {
+  "file": "us-plunge-03-night-corporate.webp",
+  "market": "us",
+  "mood": "plunge",
+  "light": "night",
+  "subject": "corporate",
+  "scene": "밤 회의실"
+ },
+ {
+  "file": "kr-strong_up-02-bright-finance.webp",
+  "market": "kr",
+  "mood": "strong_up",
+  "light": "bright",
+  "subject": "finance",
+  "scene": "빌딩 숲 광장"
+ },
+ {
+  "file": "kr-strong_up-03-bright-industry.webp",
+  "market": "kr",
+  "mood": "strong_up",
+  "light": "bright",
+  "subject": "industry",
+  "scene": "조선소"
+ },
+ {
+  "file": "kr-strong_up-04-bright-industry.webp",
+  "market": "kr",
+  "mood": "strong_up",
+  "light": "bright",
+  "subject": "industry",
+  "scene": "자동차 공장"
+ },
+ {
+  "file": "kr-up-02-bright-consumer.webp",
+  "market": "kr",
+  "mood": "up",
+  "light": "bright",
+  "subject": "consumer",
+  "scene": "마트"
+ },
+ {
+  "file": "kr-up-03-bright-tech.webp",
+  "market": "kr",
+  "mood": "up",
+  "light": "bright",
+  "subject": "tech",
+  "scene": "데이터센터"
+ },
+ {
+  "file": "kr-up-04-bright-logistics.webp",
+  "market": "kr",
+  "mood": "up",
+  "light": "bright",
+  "subject": "logistics",
+  "scene": "컨테이너 항구"
+ },
+ {
+  "file": "kr-up-05-dusk-city.webp",
+  "market": "kr",
+  "mood": "up",
+  "light": "dusk",
+  "subject": "city",
+  "scene": "강변 산책길"
+ },
+ {
+  "file": "kr-up-06-dusk-corporate.webp",
+  "market": "kr",
+  "mood": "up",
+  "light": "dusk",
+  "subject": "corporate",
+  "scene": "사무실"
+ },
+ {
+  "file": "kr-up-07-bright-industry.webp",
+  "market": "kr",
+  "mood": "up",
+  "light": "bright",
+  "subject": "industry",
+  "scene": "배터리 공장"
+ },
+ {
+  "file": "kr-flat-02-overcast-city.webp",
+  "market": "kr",
+  "mood": "flat",
+  "light": "overcast",
+  "subject": "city",
+  "scene": "안개 낀 강변"
+ },
+ {
+  "file": "kr-flat-03-overcast-corporate.webp",
+  "market": "kr",
+  "mood": "flat",
+  "light": "overcast",
+  "subject": "corporate",
+  "scene": "로비"
+ },
+ {
+  "file": "kr-flat-04-overcast-logistics.webp",
+  "market": "kr",
+  "mood": "flat",
+  "light": "overcast",
+  "subject": "logistics",
+  "scene": "안개 속 전철"
+ },
+ {
+  "file": "kr-flat-05-overcast-tech.webp",
+  "market": "kr",
+  "mood": "flat",
+  "light": "overcast",
+  "subject": "tech",
+  "scene": "반도체 클린룸"
+ },
+ {
+  "file": "kr-flat-06-overcast-logistics.webp",
+  "market": "kr",
+  "mood": "flat",
+  "light": "overcast",
+  "subject": "logistics",
+  "scene": "안개 낀 항구"
+ },
+ {
+  "file": "kr-flat-07-overcast-corporate.webp",
+  "market": "kr",
+  "mood": "flat",
+  "light": "overcast",
+  "subject": "corporate",
+  "scene": "안개 속 아파트"
+ },
+ {
+  "file": "kr-down-03-overcast-finance.webp",
+  "market": "kr",
+  "mood": "down",
+  "light": "overcast",
+  "subject": "finance",
+  "scene": "흐린 빌딩 숲"
+ },
+ {
+  "file": "kr-down-04-overcast-consumer.webp",
+  "market": "kr",
+  "mood": "down",
+  "light": "overcast",
+  "subject": "consumer",
+  "scene": "비 오는 상가 거리"
+ },
+ {
+  "file": "kr-down-05-overcast-industry.webp",
+  "market": "kr",
+  "mood": "down",
+  "light": "overcast",
+  "subject": "industry",
+  "scene": "공장 통로"
+ },
+ {
+  "file": "kr-down-06-night-corporate.webp",
+  "market": "kr",
+  "mood": "down",
+  "light": "night",
+  "subject": "corporate",
+  "scene": "밤 사무실"
+ },
+ {
+  "file": "kr-down-07-night-industry.webp",
+  "market": "kr",
+  "mood": "down",
+  "light": "night",
+  "subject": "industry",
+  "scene": "밤 조선소"
+ },
+ {
+  "file": "kr-plunge-01-night-finance.webp",
+  "market": "kr",
+  "mood": "plunge",
+  "light": "night",
+  "subject": "finance",
+  "scene": "저녁 거래실"
+ },
+ {
+  "file": "kr-plunge-02-night-finance.webp",
+  "market": "kr",
+  "mood": "plunge",
+  "light": "night",
+  "subject": "finance",
+  "scene": "비 오는 밤 거리"
+ },
+ {
+  "file": "kr-plunge-03-night-city.webp",
+  "market": "kr",
+  "mood": "plunge",
+  "light": "night",
+  "subject": "city",
+  "scene": "비 오는 밤 강변"
+ }
+]

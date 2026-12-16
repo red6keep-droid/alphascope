@@ -4,9 +4,11 @@
 
 발행기가 부른다: make(briefing, column, out_dir) → {"path", "ref", "url", "source", "scene"} 또는 None.
 
-- 배경 = AI 실사 그림 ("미국 · 한국 경제의 하루"). 장면은 파이썬 틀이 고른다 — AI 글 모델 0.
-    소재 = 그날 가장 크게 움직인 업종 → 7갈래 (날짜로 갈래 안 장면을 돌림) · 분위기 = 대표 지수 등락 5단계 · 장소 = am 미국 · pm 한국.
-- 그림 사슬: Workers AI Lucid Origin → Workers AI FLUX schnell → Hugging Face FLUX schnell → 기본 배너(static/default/{분위기}.webp).
+- 배경 = 미리 만든 그림 묶음(static/pool, pool.json — 시장 × 분위기 5단계, 그림마다 빛 · 업종 태그). AI 0.
+    고르기 = 그날 시장(am 미국 · pm 한국) · 분위기(대표 지수 등락 5단계) 칸에서 30일 안에 안 쓴 그림 중
+    그날 가장 크게 움직인 업종 태그가 맞는 것, 없으면 가장 오래 안 쓴 것. 쓴 그림은 gh-pages briefing/banner-pool-used.json 에 덧붙임.
+    글자 처리는 빛 태그로(pool_style). 주간 편도 같은 묶음.
+- 묶음에 그 칸 그림이 없을 때만 옛 사슬: Workers AI Lucid Origin → Workers AI FLUX schnell → Hugging Face FLUX schnell → 기본 배너(static/default/{분위기}.webp).
     Pollinations 는 쓰지 않는다 (11-17 무료 = IP 당 45초 1장 + 워터마크).
 - 배치 = 주요 제목(흰색) · 강조 제목(방향 색) · 시장 요약 한 줄. `AI 생성 이미지` 는 그림에 쓰지 않고 img alt 에.
 - 글자 = Pillow + 강원교육튼튼(fonts/GangwonEduPower.ttf, 강원특별자치도교육청 — 판매 · 유료 양도만 금지, 출처 표기 권장). 숫자 없음. 칸: 알약(브랜드 · 날짜 · 편) / 배너 제목 2줄 / 키워드 줄 / 오늘 볼 것 3칸 / `AI 생성 이미지`.
@@ -102,14 +104,19 @@ def mood_of(chg):
     return "plunge"
 
 
-def subject_of(sectors, day):
+def sector_tag(sectors):
+    """그날 가장 크게 움직인 업종 → 소재 갈래. 업종이 없거나 못 맞추면 None."""
     movers = sorted((s for s in sectors or [] if isinstance(s.get("chg_pct"), (int, float))),
                     key=lambda s: -abs(s["chg_pct"]))
     for s in movers[:1]:
         for words, sub in SECTOR_SUBJECT:
             if any(w in str(s.get("name", "")) for w in words):
                 return sub
-    return ("finance", "corporate", "city")[day.toordinal() % 3]   # 업종이 없거나 못 맞추면 날짜로 돌림
+    return None
+
+
+def subject_of(sectors, day):
+    return sector_tag(sectors) or ("finance", "corporate", "city")[day.toordinal() % 3]   # 업종이 없거나 못 맞추면 날짜로 돌림
 
 
 def scene(briefing):
@@ -121,7 +128,8 @@ def scene(briefing):
     sub = subject_of(close.get("sectors"), day)
     variants = SUBJECT[sub]
     text = variants[day.toordinal() % len(variants)]
-    return {"slot": slot, "date": day.isoformat(), "mood": mood, "subject": sub, "index": idx.get("name"),
+    return {"slot": slot, "date": day.isoformat(), "mood": mood, "subject": sub, "subject_tag": sector_tag(close.get("sectors")),
+            "index": idx.get("name"),
             "chg_pct": idx.get("chg_pct"), "prompt": f"{text} {PLACE[slot]}, {CLEAN}, {MOOD[mood]}, {MASTER}"}
 
 
@@ -172,6 +180,71 @@ def _huggingface(prompt):
     buf = io.BytesIO()
     im.save(buf, "PNG")
     return _fit(buf.getvalue()), "huggingface:flux-1-schnell"
+
+
+POOL_DIR = os.path.join(BASE, "static", "pool")   # 미리 만든 그림 묶음(pool.json = 파일 · 시장 · 분위기 · 빛 · 업종)
+USED_REF = "briefing/banner-pool-used.json"       # gh-pages — 편마다 쓴 그림 기록(날짜 · 편 · 파일), 덧붙이기만
+RAW = f"https://raw.githubusercontent.com/{REPO_SLUG}/gh-pages"
+POOL_GAP_DAYS = 30   # 같은 시장에서 이 날수 안에 쓴 그림은 다시 고르지 않는다(모두 썼으면 가장 오래전 것)
+
+
+def load_pool():
+    try:
+        with open(os.path.join(POOL_DIR, "pool.json"), encoding="utf-8") as f:
+            return [p for p in json.load(f) if os.path.exists(os.path.join(POOL_DIR, p["file"]))]
+    except Exception as e:  # noqa: BLE001
+        log(f"그림 묶음 못 읽음 — {str(e)[:120]}")
+        return []
+
+
+def read_used():
+    """쓴 그림 기록. 못 읽으면 None — 그때는 기록을 새로 쓰지 않는다(덮어써 지난 기록을 잃지 않게)."""
+    try:
+        r = requests.get(f"{RAW}/{USED_REF}", timeout=20)
+        if r.status_code == 404:
+            return []
+        r.raise_for_status()
+        return r.json()
+    except Exception as e:  # noqa: BLE001
+        log(f"쓴 그림 기록 못 읽음 — 기록 없이 고름: {str(e)[:120]}")
+        return None
+
+
+def pick_pool(sc, pool, used):
+    """그날 시장 · 분위기 칸의 그림 하나. 같은 편을 다시 그리면 그때 고른 그림 그대로.
+    고르는 순서: 최근 POOL_GAP_DAYS 일 안에 안 쓴 그림 중 → 그날 가장 많이 움직인 업종 태그가 맞는 것 → 없으면 가장 오래 안 쓴 것."""
+    market = "us" if sc["slot"] == "am" else "kr"
+    cands = [p for p in pool if p["market"] == market and p["mood"] == sc["mood"]]
+    if not cands:
+        return None
+    for u in used or []:
+        if u.get("date") == sc["date"] and u.get("slot") == sc["slot"]:
+            same = next((p for p in cands if p["file"] == u.get("file")), None)
+            if same:
+                return same
+    last = {}
+    for u in used or []:
+        if u.get("date") != sc["date"] or u.get("slot") != sc["slot"]:
+            last[u.get("file")] = max(last.get(u.get("file"), ""), str(u.get("date")))
+    day = dt.date.fromisoformat(sc["date"])
+    cut = (day - dt.timedelta(days=POOL_GAP_DAYS)).isoformat()
+    fresh = [p for p in cands if last.get(p["file"], "") < cut] or cands
+    # 같은 날짜순이면(둘 다 안 씀 등) 날짜로 돌려 늘 01 번부터 나오지 않게
+    order = sorted(fresh, key=lambda p: (last.get(p["file"], ""), (cands.index(p) - day.toordinal()) % len(cands)))
+    match = [p for p in order if p["subject"] == sc.get("subject_tag")]
+    return (match or order)[0]
+
+
+def pool_style(p, mood):
+    """빛에 따른 글자 처리(12-10 확정): 왼쪽 어둡게 = 맑은 아침만 · 강조 제목 뒤 그림자 = 해 질 녘 150 · 흐림 · 주황 · 보라 100 · 그 밖 200."""
+    shade = SHADE_MAX if p["light"] == "bright" else 0
+    if p["light"] == "dusk":
+        glow = EMPH_GLOW * 3 // 4
+    elif mood in ("strong_up", "up", "flat") or p["light"] == "overcast":
+        glow = EMPH_GLOW // 2
+    else:
+        glow = EMPH_GLOW
+    return {"shade_max": shade, "emph_glow": glow}
 
 
 def background(sc, use_ai=True):
@@ -364,16 +437,32 @@ def banner_text(column, sc=None):
 
 # ── 한 번에 ─────────────────────────────────────────────────────────
 
-def make(briefing, column=None, out_dir=".", use_ai=True):
+def make(briefing, column=None, out_dir=".", use_ai=True, use_pool=True):
     """배너 한 장을 만들고 경로 · gh-pages 주소를 돌려준다. 실패하면 None (글은 배너 없이 나간다)."""
     try:
         sc = scene(briefing)
-        bg, source = background(sc, use_ai)
-        im = compose(bg, sc, banner_text(column, sc))
+        pool = load_pool() if use_pool else []
+        used = read_used() if pool else None
+        p = pick_pool(sc, pool, used) if pool else None
+        if p:   # 미리 만든 그림 묶음(12-16~) — AI 0
+            bg = Image.open(os.path.join(POOL_DIR, p["file"])).convert("RGB")
+            source = f"pool:{p['file']}"
+            im = compose(bg, sc, banner_text(column, sc), **pool_style(p, sc["mood"]))
+        else:   # 묶음이 비었거나 그 칸 그림이 없으면 옛 사슬(AI → 기본 배너)
+            bg, source = background(sc, use_ai)
+            im = compose(bg, sc, banner_text(column, sc))
         ref = f"images/commentary-{sc['date']}-{sc['slot']}.webp"
         path = os.path.join(out_dir, ref)
         os.makedirs(os.path.dirname(path), exist_ok=True)
         im.save(path, "WEBP", quality=80, method=6)
+        if p and used is not None:   # 쓴 그림 기록 — 같은 편 다시 그리기는 그 줄을 바꿈. 올리기는 워크플로(배너와 같은 gh-pages 묶음)
+            rows = [u for u in used if not (u.get("date") == sc["date"] and u.get("slot") == sc["slot"])]
+            rows.append({"date": sc["date"], "slot": sc["slot"], "mood": sc["mood"], "subject_tag": sc.get("subject_tag"), "file": p["file"]})
+            rows.sort(key=lambda u: (str(u.get("date")), str(u.get("slot"))))
+            upath = os.path.join(out_dir, USED_REF)
+            os.makedirs(os.path.dirname(upath), exist_ok=True)
+            with open(upath, "w", encoding="utf-8") as f:
+                json.dump(rows, f, ensure_ascii=False, indent=0)
         info = {"path": path, "ref": ref, "url": f"https://cdn.jsdelivr.net/gh/{REPO_SLUG}@gh-pages/{ref}",
                 "source": source, "kb": round(os.path.getsize(path) / 1024),
                 "scene": {k: sc[k] for k in ("slot", "mood", "subject", "index", "chg_pct")}}
