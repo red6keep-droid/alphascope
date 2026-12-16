@@ -64,6 +64,7 @@ WORKFLOWS = [
     ("간단 종목 뉴스", "quick-news.yml", "06:20", (1, 2, 3, 4, 5)),
     ("간단 종목 853 주가", "quick-data.yml", "08:20", (1, 2, 3, 4, 5)),   # 미국 08:20(화~토) · 한국 16:40(평일)
     ("증시 시황 해설", "commentary.yml", "08:40", (0, 1, 2, 3, 4, 5, 6)),   # 아침 08:40 · 저녁 17:00(평일) · 21:00
+    ("전장 일지", "war-diary.yml", "", ()),   # 시황 실행 뒤에 이어 붙음 — 정해진 시각 없음. 지수 등락이 시황 글과 달라 안 낸 편은 `값 다름`
     ("한국 기사 공용 저장소", "kr-facts.yml", "07:50", (0, 1, 2, 3, 4, 5, 6)),   # 07:50 · 09:20(예비) · 12:40 · 16:15(평일) · 18:20 (12-08 수집기 44절)
     ("Newfact 뉴스 발행", "news-posts.yml", "09:50", (0, 1, 2, 3, 4, 5, 6)),   # 09:50 · 13:50 · 16:10(평일, 기준일 고치기) · 18:50 · 22:50
     ("간단 종목 새 페이지", "quick-shells-new.yml", "23:40", (0, 1, 2, 3, 4, 5, 6)),
@@ -545,6 +546,10 @@ def run_rows(runs, recs_by_run, now, I):
             rows.append((2, name, idle("진행 중"), " · ".join(bits)))
         elif last.get("conclusion") == "failure" or exc:
             rows.append((0, name, warn("실패"), " · ".join(bits + [exc[:80] if exc else "실행 기록에서 실패 단계를 보세요"])))
+            bad.append(name)
+        elif f == "war-diary.yml" and (diff := next((w["text"] for x in reversed(recs_by_run.get(str(rs[-1]["id"]), [])) for w in x.get("warnings") or [] if "값 다름" in w.get("text", "")), "")):
+            # 실행은 성공이지만 그 편을 내지 않았다 — 코드가 일봉으로 센 등락과 시황 글의 등락이 다름(묶음이 장중 값이었을 때). 마지막 실행 기준
+            rows.append((0, name, warn("값 다름"), " · ".join(bits + [diff.replace("::warning::", "").strip()[:120]])))
             bad.append(name)
         else:
             done += 1

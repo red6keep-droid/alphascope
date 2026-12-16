@@ -324,6 +324,55 @@ def build_pm(day_kst, kr_path):
     }
 
 
+CLOSE_INDEX = {"US": ("^GSPC", "S&P", "us"), "KR": ("^KS11", "코스피", "kr")}
+CLOSE_TOL = 0.1   # %p — 묶음 등락률과 야후 종가 등락률의 차이가 이보다 크면 장중 값으로 본다
+
+
+def _yahoo_chart(sym):
+    url = f"https://query1.finance.yahoo.com/v8/finance/chart/{urllib.request.quote(sym)}?range=10d&interval=1d"
+    req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
+    with urllib.request.urlopen(req, timeout=15) as r:
+        return json.loads(r.read().decode("utf-8"))["chart"]["result"][0]
+
+
+def close_problem(out, chart=None, now=None):
+    """묶음의 대표 지수 등락률이 그 장 종가 기준인가 — 아니면 까닭 한 줄, 맞거나 가릴 수 없으면 None.
+    늦게 돈 실행이 장중 값으로 묶음을 만들면 시황 글 · 전장 일지까지 장중 값이 된다. 야후 지수의 마지막 거래 시각 · 종가와 대조한다.
+    못 받음 · 앞 장 종가 없음 · 그 장 봉 없음은 가릴 수 없는 것으로 보고 넘긴다(묶음이 빠지면 시황이 안 나간다)."""
+    if out.get("session") != "open" or not out.get("trade_date") or out.get("market") not in CLOSE_INDEX:
+        return None
+    sym, key, mkt = CLOSE_INDEX[out["market"]]
+    mine = next((i.get("chg_pct") for i in (out.get("close") or {}).get("indices") or [] if key in str(i.get("name") or "") and i.get("chg_pct") is not None), None)
+    day = out["trade_date"]
+    ses = MC.session(mkt, day)
+    if mine is None or not ses:
+        return None
+    try:
+        r = chart or _yahoo_chart(sym)
+        m, q = r["meta"], r["indicators"]["quote"][0]["close"]
+        tz = MC.TZ[mkt]
+        bars = {datetime.datetime.fromtimestamp(t, tz).date().isoformat(): q[i] for i, t in enumerate(r.get("timestamp") or [])}
+        last_t = datetime.datetime.fromtimestamp(m["regularMarketTime"], tz)
+    except Exception as e:  # noqa: BLE001
+        print(f"[묶음] 종가 대조 못 함 — 야후 {sym} 못 받음({str(e)[:80]})")
+        return None
+    if last_t.date().isoformat() == day and last_t < ses.close - datetime.timedelta(minutes=2):
+        if (now or datetime.datetime.now(datetime.timezone.utc)) < ses.close:
+            return f"{key} 마지막 거래 {last_t:%H:%M} — 그 장 마감({ses.close:%H:%M}) 전"
+        print(f"[묶음] 종가 대조 못 함 — 야후 {sym} 마지막 거래 {last_t:%H:%M}(지연 시세가 아직 마감 전)")
+        return None
+    prev = bars.get(MC.prev_session(mkt, day))
+    last = bars.get(day) or (m.get("regularMarketPrice") if last_t.date().isoformat() == day else None)
+    if not prev or not last:
+        print(f"[묶음] 종가 대조 못 함 — 야후 {sym} {day} 봉 또는 앞 장 종가 없음")
+        return None
+    real = (last / prev - 1) * 100
+    if abs(real - mine) > CLOSE_TOL:
+        return f"{key} 등락률 묶음 {mine:+.2f}% · 종가 기준 {real:+.2f}%"
+    print(f"[묶음] 종가 대조 맞음 — {key} 묶음 {mine:+.2f}% · 야후 {real:+.2f}%")
+    return None
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--slot", choices=["am", "pm"], required=True)
@@ -366,6 +415,10 @@ def main():
             outs.append(dict(build_am(monday, ri, data, hypo, news), ahead=True))
     else:
         outs.append(build_pm(day, a.kr))
+    bad = close_problem(outs[0])
+    if bad:   # 파일을 만들지 않는다 — 발행기는 `묶음 파일 없음` 으로 그 편을 내지 않고, 마감 뒤 실행이 만든 묶음으로 다음 실행이 낸다
+        print(f"::error::[묶음] 종가 기준이 아님 — {bad}. 묶음을 만들지 않습니다.")
+        return 1
     now = datetime.datetime.now(KST).isoformat(timespec="seconds")
     for out in outs:
         out["generated"] = now

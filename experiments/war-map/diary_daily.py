@@ -37,6 +37,7 @@ import diary_test8 as D8  # noqa: E402  (CI 길 · 한마디 다시 쓰기 · �
 import diary_rules as DR  # noqa: E402  (낱말 규칙 · 지수 대조 — 예문 포함)
 import pick_cards as PK  # noqa: E402
 import pick_scene as PS  # noqa: E402
+import ops_log  # noqa: E402,F401  — 운영 기록(KV): `값 다름` 으로 안 낸 편을 운영 현황 발행 탭에
 
 KST = dt.timezone(dt.timedelta(hours=9))
 WRITERS = ["gemini-lite31", "nvidia-nemotron"]
@@ -803,6 +804,8 @@ def run_keys(keys, state_dir, col_dir=None, src_text=None, dry=False, strict=Fal
         print(f"{key} → {e['status']} · 장면 {e.get('scene')} · {e.get('streak')} · 고지 {e.get('hill') or '없음'} · 카드 {e.get('cands', {}).get('slots')}"
               + (f" · 쓰기 {e.get('writes')} · 걸림 {len(e.get('fails') or [])}" if not dry else "")
               + (f" · {e['note']}" if e.get("note") else ""), flush=True)
+        if e["status"] == MISMATCH and not dry:   # 운영 현황 발행 탭 `전장 일지` 줄이 이 줄을 읽는다
+            print(f"::warning::전장 일지 {key} {MISMATCH} — {e.get('note')} · 내지 않음(다음 실행이 다시 봄)", flush=True)
         results.append(e)
         if not dry:
             os.makedirs(os.path.join(state_dir, "editions"), exist_ok=True)

@@ -60,12 +60,38 @@ def append_new(base, kind, rows, seen=None):
         return 0
 
 
-def bar_rows(bars, source, last=5):
-    """{sym: [{day, open, high, low, close, adj, volume}]} → 최근 last 봉 줄. 빠진 날이 있어도 다음 실행이 메운다."""
+SETTLE_MIN = 20   # 마감 뒤 종가가 자리 잡을 여유 — check_session_closed.py 와 같은 값
+
+
+def open_days(now=None):
+    """{시장: 아직 안 끝난 장의 날짜}. 그 날짜 봉은 장중 값이다 — 처음 본 값만 적는 기록에 넣으면 종가로 바뀌지 않는다."""
+    out = {}
+    try:
+        import market_calendar as mc
+        now = now or datetime.datetime.now(datetime.timezone.utc)
+        for m in ("us", "kr"):
+            d = now.astimezone(mc.TZ[m]).date()
+            s = mc.session(m, d)
+            if s and now < s.close + datetime.timedelta(minutes=SETTLE_MIN):
+                out[m] = d.isoformat()
+    except Exception:  # noqa: BLE001 — 달력을 못 읽으면 예전처럼 전부 적는다
+        pass
+    return out
+
+
+def _market(sym):
+    return "kr" if str(sym).endswith((".KS", ".KQ")) or str(sym).startswith(("^KS", "^KQ")) else "us"
+
+
+def bar_rows(bars, source, last=5, now=None):
+    """{sym: [{day, open, high, low, close, adj, volume}]} → 최근 last 봉 줄. 빠진 날이 있어도 다음 실행이 메운다.
+    아직 안 끝난 장의 봉(장중 · 마감 직후)은 뺀다 — 마감 뒤 실행이 적는다."""
     out = []
+    live = open_days(now)
     for sym, bs in (bars or {}).items():
+        skip_day = live.get(_market(sym))
         for b in (bs or [])[-last:]:
-            if not b.get("day") or b.get("close") is None:
+            if not b.get("day") or b.get("close") is None or str(b["day"])[:10] == skip_day:
                 continue
             out.append({"date": b["day"], "source": source, "id": sym,
                         **{k: round(float(b[k]), 4) for k in ("open", "high", "low", "close", "adj", "volume") if b.get(k) is not None}})

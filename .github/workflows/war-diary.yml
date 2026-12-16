@@ -54,6 +54,9 @@ jobs:
     env:
       PYTHONIOENCODING: utf-8
       STATE_DIR: experiments/war-map/output/diary-daily
+      OPS_CF_ACCOUNT_ID: ${{ secrets.OPS_CF_ACCOUNT_ID }}   # 운영 기록 — `값 다름` 으로 안 낸 편 (운영 현황 발행 탭)
+      OPS_CF_KV_NAMESPACE_ID: ${{ secrets.OPS_CF_KV_NAMESPACE_ID }}
+      OPS_CF_API_TOKEN: ${{ secrets.OPS_CF_API_TOKEN }}
       BACKTEST: ${{ inputs.backtest }}
     steps:
       - uses: actions/checkout@v5
