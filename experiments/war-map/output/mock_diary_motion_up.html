@@ -5839,7 +5839,7 @@ figure[data-bleed].wf-up img{transform:translateY(-100%);opacity:0;}
   if(!fig||!head) return;
   var ov=null; document.querySelectorAll('h2').forEach(function(h){ if(!ov && h.textContent.trim()==='한눈에 보기') ov=h; });
   fig.classList.add('wf-fig');
-  fig.insertAdjacentHTML('afterend', "<div id=\"wf-diary\" aria-hidden=\"true\"><div class=\"wf-in\"><img class=\"wf-banner\" src=\"img/banner_jjeon.webp?v=1796535918\" alt=\"쩐의 전쟁 만화로 보는 증시시황\" width=\"1199\" height=\"306\"><button id=\"wf-x\" type=\"button\" aria-label=\"닫기\"><svg width=\"14\" height=\"14\" viewBox=\"0 0 10 10\" fill=\"none\" stroke=\"#fff\" stroke-width=\"1.4\" stroke-linecap=\"round\" aria-hidden=\"true\"><path d=\"M2 2l6 6M8 2L2 8\"/></svg></button><h3>#1 칩이 식고 서버가 멈춘 날</h3><figure><img src=\"img/float_diary_X01.webp\" alt=\"AI 생성 이미지\" width=\"900\" height=\"506\"></figure><p>공장 안 컨베이어 사이로 무너지는 선반을 피해 하락이가 달린다. <b>브로드컴만 홀로 버텼을 뿐 흐름을 되돌릴 수 없었다.</b> 나흘째 패배다.</p><h4>#2 어두운 터널 속</h4><figure><img src=\"img/float_diary_M03.webp\" alt=\"AI 생성 이미지\" width=\"900\" height=\"506\"></figure><p>지하 터널에서 흙 떨어지는 천장 아래 등불 들고 기어간다. 대중국 AI 칩 원격 접근 제한이 공급망 전반을 식혔고, 마이크로소프트 시스템 장애가 금융주까지 흔들었다. <b>알파벳도 함께 물러섰다.</b></p><div class=\"wf-q\">연준 경로는 고금리를 유지할까?</div><p class=\"wf-say\">상승이: 기계가 식으면 불씨도 꺼진다.</p><button id=\"wf-close\" type=\"button\"><span>접기</span> <svg class=\"acc-chev\" viewBox=\"0 0 16 16\" width=\"16\" height=\"16\" aria-hidden=\"true\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" style=\"flex:none;transition:transform .15s;\"><path d=\"M4 6l4 4 4-4\"/></svg></button></div></div>");
+  fig.insertAdjacentHTML('afterend', "<div id=\"wf-diary\" aria-hidden=\"true\"><div class=\"wf-in\"><img class=\"wf-banner\" src=\"img/banner_jjeon.webp?v=1796604799\" alt=\"쩐의 전쟁 만화로 보는 증시시황\" width=\"1199\" height=\"306\"><button id=\"wf-x\" type=\"button\" aria-label=\"닫기\"><svg width=\"14\" height=\"14\" viewBox=\"0 0 10 10\" fill=\"none\" stroke=\"#fff\" stroke-width=\"1.4\" stroke-linecap=\"round\" aria-hidden=\"true\"><path d=\"M2 2l6 6M8 2L2 8\"/></svg></button><h3>#1 칩이 식고 서버가 멈춘 날</h3><figure><img src=\"img/float_diary_X01.webp\" alt=\"AI 생성 이미지\" width=\"900\" height=\"506\"></figure><p>공장 안 컨베이어 사이로 무너지는 선반을 피해 하락이가 달린다. <b>브로드컴만 홀로 버텼을 뿐 흐름을 되돌릴 수 없었다.</b> 나흘째 패배다.</p><h4>#2 어두운 터널 속</h4><figure><img src=\"img/float_diary_M03.webp\" alt=\"AI 생성 이미지\" width=\"900\" height=\"506\"></figure><p>지하 터널에서 흙 떨어지는 천장 아래 등불 들고 기어간다. 대중국 AI 칩 원격 접근 제한이 공급망 전반을 식혔고, 마이크로소프트 시스템 장애가 금융주까지 흔들었다. <b>알파벳도 함께 물러섰다.</b></p><div class=\"wf-q\">연준 경로는 고금리를 유지할까?</div><p class=\"wf-say\">상승이: 기계가 식으면 불씨도 꺼진다.</p><button id=\"wf-close\" type=\"button\"><span>접기</span> <svg class=\"acc-chev\" viewBox=\"0 0 16 16\" width=\"16\" height=\"16\" aria-hidden=\"true\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" style=\"flex:none;transition:transform .15s;\"><path d=\"M4 6l4 4 4-4\"/></svg></button></div></div>");
   var diary=document.getElementById('wf-diary');
   var btn=document.createElement('button');
   btn.id='wf-btn'; btn.type='button'; btn.setAttribute('aria-label','만화로 보는 증시시황 열기');
@@ -5929,11 +5929,12 @@ figure[data-bleed].wf-up img{transform:translateY(-100%);opacity:0;}
   // 한마디 = 캐릭터 + 말풍선 꼴로 바꿈
   var m=say.textContent.match(/^([^:]+):\s*(.*)$/), who=m?m[1]:'', line=m?m[2]:say.textContent;
   say.classList.add('sa-a');
-  var STILLS=["img/talk_up_still_a.webp", "img/talk_up_still_b.webp"], ANIMS=["img/talk_up_a.webp", "img/talk_up_b.webp"], ANIM=ANIMS.length>0, side=0, talking=false;
-  say.innerHTML='<span class="wf-who'+(ANIM?' wf-anim':'')+'"><img src="'+STILLS[0]+'" alt="">'+(ANIM?'<img class="wf-mv" alt="">':'')+'</span><span class="wf-bub"><small>'+who+'</small><span class="wf-line"></span></span>';
+  var STILLS=["img/idle_up_still.webp"], ANIMS=[], ANIM=ANIMS.length>0, side=0, talking=false;
+  var IDLE="img/idle_up.webp";   // 가끔 행동하는 무한 루프 그림이 있으면 말하기 박자 없이 원이 나타난 뒤 그냥 이어 돎
+  say.innerHTML='<span class="wf-who'+(ANIM||IDLE?' wf-anim':'')+'"><img src="'+STILLS[0]+'" alt="">'+(ANIM||IDLE?'<img class="wf-mv" alt="">':'')+'</span><span class="wf-bub"><small>'+who+'</small><span class="wf-line"></span></span>';
   var lineEl=say.querySelector('.wf-line'), whoEl=say.querySelector('.wf-who'), whoImg=whoEl.querySelector('img'), mvImg=whoEl.querySelector('.wf-mv');
   // 말하기 = 움직이는 그림 한 바퀴(LOOP). 첫 말은 낱말이 다 나와도 그 바퀴를 끝까지 돌고 멈춤 → 1초 쉬고 다시 한 바퀴 → 2초 쉬고 다시 … (말풍선은 그대로)
-  var LOOP=2700, PAUSES=[1000,2000], cyc=0, talkAt=0, blobs=[], burl='', nth=0;
+  var LOOP=4900, PAUSES=[1000,2000], cyc=0, talkAt=0, blobs=[], burl='', nth=0;
   ANIMS.forEach(function(u,k){ fetch(u).then(function(r){ return r.blob(); }).then(function(b){ blobs[k]=b; }).catch(function(){}); });   // 펼칠 때 미리 받아 둠
   STILLS.forEach(function(u){ var i=new Image(); i.src=u; });
   function fresh(k){   // 같은 주소를 다시 넣으면 움직임이 처음부터 안 도는 브라우저가 있어 말할 때마다 새 주소로
@@ -5941,7 +5942,12 @@ figure[data-bleed].wf-up img{transform:translateY(-100%);opacity:0;}
     burl = blobs[k] ? URL.createObjectURL(blobs[k]) : '';
     return burl || (ANIMS[k]+'?n='+(++nth));
   }
+  var idleBlob=null; if(IDLE) fetch(IDLE).then(function(r){ return r.blob(); }).then(function(b){ idleBlob=b; }).catch(function(){});
+  function idle(on){ if(!IDLE) return;
+    if(on){ if(mvImg.dataset.on) return; mvImg.dataset.on=1; mvImg.onload=function(){ mvImg.style.opacity=1; }; mvImg.src=idleBlob?URL.createObjectURL(idleBlob):IDLE; }
+    else { delete mvImg.dataset.on; mvImg.style.opacity=0; mvImg.removeAttribute('src'); } }
   function talk(on){   // 말하기 = 움직이는 그림(side) 한 번, 끝나면 다음 멈춘 그림으로
+    if(IDLE) return;
     whoEl.classList.toggle('wf-talk', !!on);
     // 그림을 바꿔 끼우는 순간 비지 않게 두 겹: 아래 멈춘 그림은 그대로 두고, 위 움직이는 그림은 다 받은 뒤에 보이고 · 멈출 땐 아래를 먼저 바꾼 뒤 숨김
     if(on){ talkAt=Date.now(); talking=true; if(ANIM){ mvImg.onload=function(){ mvImg.style.opacity=1; }; mvImg.src=fresh(side); } return; }
@@ -5949,8 +5955,8 @@ figure[data-bleed].wf-up img{transform:translateY(-100%);opacity:0;}
     talking=false;
     if(ANIM){ mvImg.onload=null; whoImg.src=STILLS[side]; var hide=function(){ if(!talking) mvImg.style.opacity=0; }; if(whoImg.decode) whoImg.decode().then(hide,hide); T(hide,150); }   // 늦어도 0.15초 뒤엔 숨김
   }
-  function finishLoop(cb){ var e=Date.now()-talkAt; T(function(){ talk(0); cb(); }, LOOP - (e % LOOP)); }   // 바퀴 끝 = 첫 장면이라 멈출 때 튀지 않음
-  function cycle(){ T(function(){ talk(1); T(function(){ talk(0); cycle(); }, LOOP); }, PAUSES[cyc++ % PAUSES.length]); }
+  function finishLoop(cb){ if(IDLE){ cb(); return; } var e=Date.now()-talkAt; T(function(){ talk(0); cb(); }, LOOP - (e % LOOP)); }   // 바퀴 끝 = 첫 장면이라 멈출 때 튀지 않음
+  function cycle(){ if(IDLE) return; T(function(){ talk(1); T(function(){ talk(0); cycle(); }, LOOP); }, PAUSES[cyc++ % PAUSES.length]); }
   line.split(' ').forEach(function(w,i){ if(i) lineEl.appendChild(document.createTextNode(' ')); var s=document.createElement('span'); s.className='wf-w'; s.textContent=w; lineEl.appendChild(s); });
   if(!MOTION) return;
   diary.classList.add('wf-mo');
@@ -5992,14 +5998,14 @@ figure[data-bleed].wf-up img{transform:translateY(-100%);opacity:0;}
     else if(el.classList.contains('wf-say')){
       var ws=lineEl.querySelectorAll('.wf-w'), st2={el:el, stop:false};
       var bubEl=say.querySelector('.wf-bub');
-      st2.run=function(done){ whoEl.classList.add('wf-shown'); T(function(){ bubEl.classList.add('wf-shown'); },300);   // 원 → 말풍선 → 말
+      st2.run=function(done){ whoEl.classList.add('wf-shown'); idle(1); T(function(){ bubEl.classList.add('wf-shown'); },300);   // 원 → 말풍선 → 말
         T(function(){ talk(1); var i=0;
           (function next(){ if(st2.stop) return;
             if(i>=ws.length){ finishLoop(function(){ done(); cycle(); }); return; }
             var w=ws[i++]; w.classList.add('wf-on');
             T(next, 170 + w.textContent.length*35 + (/[.,?!]$/.test(w.textContent)?260:0));   // 긴 낱말 · 문장 끝은 조금 쉼
           })(); },750); };
-      st2.end=function(){ st2.stop=true; whoEl.classList.add('wf-shown'); bubEl.classList.add('wf-shown'); talk(0); cyc=0; cycle(); ws.forEach(function(w){ w.classList.add('wf-on'); }); };
+      st2.end=function(){ st2.stop=true; whoEl.classList.add('wf-shown'); idle(1); bubEl.classList.add('wf-shown'); talk(0); cyc=0; cycle(); ws.forEach(function(w){ w.classList.add('wf-on'); }); };
       steps.push(st2);
     }
   });
@@ -6024,7 +6030,7 @@ figure[data-bleed].wf-up img{transform:translateY(-100%);opacity:0;}
   });
   function reset(){ timers.forEach(clearTimeout); timers=[]; busy=false; cur=0; seen=new Set();
     diary.querySelectorAll('.wf-shown,.wf-on.wf-u,.wf-on.wf-w').forEach(function(x){ x.classList.remove('wf-shown'); if(x.classList.contains('wf-u')||x.classList.contains('wf-w')) x.classList.remove('wf-on'); });
-    talk(0); side=0; cyc=0; if(ANIM){ whoImg.src=STILLS[0]; mvImg.style.opacity=0; } steps.forEach(function(s){ s.stop=false; io.unobserve(s.el); io.observe(s.el); }); }
+    talk(0); idle(0); side=0; cyc=0; if(ANIM){ whoImg.src=STILLS[0]; mvImg.style.opacity=0; } steps.forEach(function(s){ s.stop=false; io.unobserve(s.el); io.observe(s.el); }); }
   new MutationObserver(function(){ if(diary.classList.contains('wf-on')) T(pump,450); else reset(); }).observe(diary,{attributes:true,attributeFilter:['class']});
   if(q.get('end')) setTimeout(function(){ steps.forEach(function(x){ x.end(); }); cur=steps.length; if(q.get('talk')) talk(1); },1200);   // 확인용: ?end=1 = 바로 끝 화면(?talk=1 = 말하는 중 모습)
   var rb=document.createElement('button'); rb.id='mo-replay'; rb.type='button'; rb.textContent='목업 확인용 · 모션 다시 보기';
