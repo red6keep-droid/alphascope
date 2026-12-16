@@ -141,7 +141,33 @@ def ohlc(mkt, period="2y"):
     df = df.rename(columns=str.lower)[["open", "high", "low", "close"]].dropna()
     df.index = pd.to_datetime(df.index).tz_localize(None).normalize()
     df = df[~df.index.duplicated(keep="last")].sort_index()
-    return df[df.close > 0]
+    df = df[df.close > 0]
+    if mkt == "kr":
+        df = with_naver(df)
+    return df
+
+
+def with_naver(df, days=60):
+    """야후 코스피 일봉에서 빠진 날을 네이버 일봉으로 메움(12-16: 야후에 12-15 가 없어 12-16 등락을 12-14 와 대조 → −1.78%, 실제 ▲0.59% · 값 다름으로 저녁 편 안 나감).
+    네이버를 못 받으면 야후 그대로."""
+    import pandas as pd
+    import requests
+    end = dt.datetime.now(KST).date()
+    url = ("https://api.finance.naver.com/siseJson.naver?symbol=KOSPI&requestType=1"
+           f"&startTime={(end - dt.timedelta(days=days)):%Y%m%d}&endTime={end:%Y%m%d}&timeframe=day")
+    try:
+        txt = requests.get(url, headers={"User-Agent": "Mozilla/5.0"}, timeout=10).text
+    except Exception as e:  # noqa: BLE001 — 예비 출처
+        print(f"[일봉] 네이버 코스피 실패: {e}", flush=True)
+        return df
+    rows = re.findall(r'\["(\d{8})",\s*([0-9.]+),\s*([0-9.]+),\s*([0-9.]+),\s*([0-9.]+)', txt)
+    add = {pd.Timestamp(d): [float(o), float(h), float(lo), float(c)] for d, o, h, lo, c in rows
+           if float(c) > 0 and pd.Timestamp(d) not in df.index and pd.Timestamp(d) > df.index[0]}
+    if not add:
+        return df
+    print(f"[일봉] 야후에 없는 코스피 날 네이버로 메움: {', '.join(f'{d:%m-%d}' for d in sorted(add))}", flush=True)
+    extra = pd.DataFrame.from_dict(add, orient="index", columns=["open", "high", "low", "close"])
+    return pd.concat([df, extra]).sort_index()
 
 
 BRIEF_INDEX = {"us": "S&P 500", "kr": "코스피"}
