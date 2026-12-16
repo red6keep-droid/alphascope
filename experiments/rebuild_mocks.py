@@ -33,6 +33,7 @@ QUICK_INLINE = ("import shutil, subprocess, sys, tempfile, os; src = 'experiment
 JOBS = [
     ("오늘의 Newfact 날짜별 페이지", ["experiments/news-posts/mock_kr_facts_page.py"]),
     ("오늘의 Newfact 미국 날짜별 페이지", ["experiments/news-posts/mock_us_facts_page.py"]),   # 팝업 다섯 줄 = --state 없으면 홈 news.json 줄 · 사실 한 줄   # 발행 = publish_kr_facts_page.py(같은 build) · --past 없으면 `어제 n건` 만 빠짐
+    ("전장 일지 인트로 모션", ["experiments/war-map/mock_diary_motion.py"]),   # 하락 · 상승 · 보합 세 편, 한마디 얼굴 루프 원본(cells/src/idle_*_src.gif)은 로컬에만 — 없으면 커밋된 output/img/idle_*.webp
     ("Newfact 칼럼 · 글 화면", ["experiments/future-diary/mock_future_diary.py"]),   # 초안 = 비공개 alphascope-docs (없으면 멈춤)
     ("Newfact 칼럼 · 홈 카드", ["experiments/future-diary/mock_home_column.py"]),
     ("Newfact 칼럼 · 목록 페이지", ["experiments/future-diary/render_column_list.py"]),

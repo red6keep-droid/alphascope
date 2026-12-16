@@ -3662,9 +3662,11 @@ function newsStrip(box, track, dotBox) {
   var IMG = 'https://img.newfact.app/diary/', D = 59, GUT = 6, GAP = 2;
   var PANEL = { down: ['#0F1626', '#26365F', '#1F2C4E'], up: ['#211916', '#3C3531', '#342C28'], mid: ['#201A2C', '#3A3446', '#322C3E'] };
   var GIF = { down: 'float_down_b.gif', up: 'float_up_b.gif', mid: 'float_mid_b.gif' };
+  var FACE = { '하락이': 'down', '상승이': 'up', '분석이': 'mid' };
   var CHEV = '<svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex:none;transform:rotate(180deg);"><path d="M4 6l4 4 4-4"/></svg>';
   function esc(t) { var d = document.createElement('div'); d.textContent = t == null ? '' : String(t); return d.innerHTML; }
   function css(p) {
+    var bub = darker(darker(p[0], 0.15), 0.15);
     return '#wf-btn{position:fixed;z-index:40;width:' + D + 'px;height:' + D + 'px;padding:0;border:0;border-radius:50%;background:#fff;box-shadow:0 2px 8px rgba(0,0,0,.12);overflow:hidden;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:opacity .2s,transform .2s;-webkit-tap-highlight-color:transparent;}' +
       '#wf-btn img{display:block;width:100%;height:100%;object-fit:cover;}#wf-btn:active{transform:scale(.94);}#wf-btn.wf-hide{opacity:0;transform:scale(.8);pointer-events:none;}' +
       'figure[data-bleed].wf-fig{overflow:hidden;transition:height .45s cubic-bezier(.4,0,.2,1),margin-bottom .45s;}figure[data-bleed].wf-fig img{transition:transform .45s cubic-bezier(.4,0,.2,1),opacity .45s;}figure[data-bleed].wf-up img{transform:translateY(-100%);opacity:0;}' +
@@ -3675,8 +3677,22 @@ function newsStrip(box, track, dotBox) {
       '#wf-diary figure{margin:0 0 12px;}#wf-diary figure img{display:block;width:100%;height:auto;border-radius:8px;}#wf-diary p b{font-weight:700;color:#fff;}' +
       '#wf-diary p{margin:0 0 12px;font-size:22px;line-height:41px;color:#C9D1E0;word-break:keep-all;}' +
       '#wf-diary .wf-q{margin:20px 0 8px;padding:11px 13px;border-radius:12px;border:1px dashed rgba(255,255,255,.32);font-size:22px;line-height:41px;font-weight:700;color:#fff;}#wf-diary .wf-say{font-size:22px;line-height:41px;color:#9AA6BD;}' +
-      '#wf-close{width:100%;margin:20px 0 0;font-family:inherit;cursor:pointer;display:flex;justify-content:center;align-items:center;gap:6px;padding:8px 12px;background:' + p[2] + ';border:1px solid ' + p[2] + ';border-radius:8px;color:#fff;font-size:14px;line-height:20px;font-weight:700;}#wf-close:active{background:' + p[1] + ';}';
+      '#wf-close{width:100%;margin:20px 0 0;font-family:inherit;cursor:pointer;display:flex;justify-content:center;align-items:center;gap:6px;padding:8px 12px;background:' + p[2] + ';border:1px solid ' + p[2] + ';border-radius:8px;color:#fff;font-size:14px;line-height:20px;font-weight:700;}#wf-close:active{background:' + p[1] + ';}' +
+      /* 한마디 = 배경 있는 얼굴 원 88(시선은 말풍선 쪽) + 말풍선(펼친 칸 바탕보다 15% 어둡게 한 색에서 다시 15% 어둡게) */
+      '#wf-diary .wf-say{display:flex;align-items:center;gap:12px;}' +
+      '#wf-diary .wf-who{position:relative;flex:none;width:88px;height:88px;border-radius:50%;overflow:hidden;box-shadow:0 0 0 2px ' + p[1] + ';}#wf-diary .wf-who img{display:block;width:100%;height:100%;object-fit:cover;}#wf-diary .wf-who img.wf-mv{position:absolute;inset:0;opacity:0;}' +
+      '#wf-diary .wf-bub{position:relative;flex:1;padding:9px 13px;border-radius:14px;background:' + bub + ';color:#E5E9F2;}#wf-diary .wf-bub::before{content:"";position:absolute;left:-7px;top:50%;margin-top:-7px;border:7px solid transparent;border-left:0;border-right-color:' + bub + ';}#wf-diary .wf-bub small{display:block;font-size:14px;line-height:20px;color:#9AA6BD;}' +
+      /* 인트로 모션(.wf-mo): 화면에 들어온 순서대로 하나씩 — 그림 = 가림막이 걷힌 뒤 7초 줌아웃 · 글 = 낱말이 흐릿하다가 차례로 선명 · 원 · 말풍선 · 한마디 낱말 */
+      '#wf-diary.wf-mo .wf-banner{opacity:0;transform:translateY(14px) scale(.96);}#wf-diary.wf-mo .wf-banner.wf-shown{opacity:1;transform:none;transition:opacity .6s ease,transform .7s cubic-bezier(.2,.8,.2,1);}' +
+      '#wf-diary.wf-mo figure{position:relative;overflow:hidden;border-radius:8px;}#wf-diary.wf-mo figure img{transform:scale(1.22);filter:brightness(.6);}#wf-diary.wf-mo figure::after{content:"";position:absolute;inset:0;background:' + p[0] + ';transform-origin:top;}' +
+      '#wf-diary.wf-mo figure.wf-shown img{transform:none;filter:none;transition:transform 7s cubic-bezier(.25,.6,.3,1),filter 1.2s ease;}#wf-diary.wf-mo figure.wf-shown::after{transform:scaleY(0);transition:transform .8s cubic-bezier(.7,0,.2,1);}' +
+      '#wf-diary.wf-mo .wf-u{display:inline-block;opacity:0;filter:blur(8px);}#wf-diary.wf-mo .wf-u.wf-on{opacity:1;filter:none;transition:opacity .6s ease,filter .7s ease;}' +
+      '#wf-diary.wf-mo .wf-q{opacity:0;transform:translateY(8px);}#wf-diary.wf-mo .wf-q.wf-shown{opacity:1;transform:none;transition:opacity .4s,transform .4s;}' +
+      '#wf-diary.wf-mo .wf-who{opacity:0;transform:scale(.6);filter:blur(6px);}#wf-diary.wf-mo .wf-who.wf-shown{opacity:1;transform:none;filter:none;transition:opacity .5s ease,transform .6s cubic-bezier(.2,1.3,.4,1),filter .6s ease;}' +
+      '#wf-diary.wf-mo .wf-bub{opacity:0;transform:translateX(-14px);filter:blur(6px);}#wf-diary.wf-mo .wf-bub.wf-shown{opacity:1;transform:none;filter:none;transition:opacity .5s ease,transform .5s cubic-bezier(.2,.8,.2,1),filter .6s ease;}' +
+      '#wf-diary.wf-mo .wf-w{opacity:0;display:inline-block;transform:translateY(6px) scale(.9);}#wf-diary.wf-mo .wf-w.wf-on{opacity:1;transform:none;transition:opacity .15s,transform .2s cubic-bezier(.3,1.6,.5,1);}';
   }
+  function darker(hex, r) { return '#' + [1, 3, 5].map(function (i) { var v = Math.round(parseInt(hex.substr(i, 2), 16) * (1 - r)).toString(16); return v.length < 2 ? '0' + v : v; }).join(''); }
   function panel(d) {
     var h = '<div class="wf-in"><img class="wf-banner" src="' + IMG + 'banner_jjeon.webp" alt="쩐의 전쟁 만화로 보는 증시시황" width="1199" height="306">' +
       '<button id="wf-x" type="button" aria-label="닫기"><svg width="14" height="14" viewBox="0 0 10 10" fill="none" stroke="#fff" stroke-width="1.4" stroke-linecap="round" aria-hidden="true"><path d="M2 2l6 6M8 2L2 8"/></svg></button>';
@@ -3685,8 +3701,96 @@ function newsStrip(box, track, dotBox) {
       h += '<figure><img src="' + esc(c.img) + '" alt="AI 생성 이미지" width="1000" height="563" loading="lazy" decoding="async"></figure><p>' + c.html + '</p>';   /* c.html = diary_public.py 가 이스케이프한 글 + <b> 만 */
     });
     if (d.question) h += '<div class="wf-q">' + esc(d.question) + '</div>';
-    if (d.say && d.say.line) h += '<p class="wf-say">' + esc(d.say.who) + ': ' + esc(d.say.line) + '</p>';
+    if (d.say && d.say.line) {   /* 얼굴 = 한마디 캐릭터(없으면 그날 주인공), 처음엔 멈춘 그림 — 원이 나타나면 가끔 행동하는 루프로 */
+      var fk = FACE[d.say.who] || ({ down: 'down', up: 'up' })[d.mood] || 'mid';
+      h += '<div class="wf-say" data-face="' + fk + '"><span class="wf-who"><img src="' + IMG + 'idle_' + fk + '_still.webp" alt="" width="176" height="176"><img class="wf-mv" alt=""></span>' +
+        '<span class="wf-bub"><small>' + esc(d.say.who) + '</small><span class="wf-line">' + esc(d.say.line).split(' ').map(function (w) { return '<span class="wf-w">' + w + '</span>'; }).join(' ') + '</span></span></div>';
+    }
     return h + '<button id="wf-close" type="button"><span>접기</span> ' + CHEV + '</button></div>';
+  }
+  /* 펼친 일지 인트로 모션 — 펼치면(.wf-on) 스크롤해 화면에 들어온 순서대로 하나씩(앞 것이 끝나야 다음), 누르면 그 칸까지 바로 다 보임, 접으면 처음으로.
+     기기 설정이 `동작 줄이기`면 모션 없이 바로 다 보이고 얼굴도 멈춘 그림 그대로 */
+  function motion(diary) {
+    if (!window.IntersectionObserver || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    diary.classList.add('wf-mo');
+    var timers = [], steps = [], cur = 0, busy = false, seen = [];
+    function T(fn, ms) { timers.push(setTimeout(fn, ms)); }
+    var say = diary.querySelector('.wf-say'), whoEl = say && say.querySelector('.wf-who'), mv = say && say.querySelector('.wf-mv');
+    function idle(on) {   /* 가끔 행동하는 무한 루프(앞으로 · 거꾸로 이어 붙여 이음매 없음) — 원이 나타날 때 받아 이어 돎 */
+      if (!mv) return;
+      if (on) { if (mv.getAttribute('src')) return; mv.onload = function () { mv.style.opacity = 1; }; mv.src = IMG + 'idle_' + say.getAttribute('data-face') + '.webp'; }
+      else { mv.onload = null; mv.style.opacity = 0; mv.removeAttribute('src'); }
+    }
+    function wrap(el) {   /* 글을 낱말로 감쌈(굵게 b 안쪽도) — 자리는 그대로라 글이 밀리지 않음 */
+      var out = [];
+      (function walk(n) {
+        [].slice.call(n.childNodes).forEach(function (c) {
+          if (c.nodeType === 3) {
+            var f = document.createDocumentFragment();
+            c.textContent.split(/(\s+)/).forEach(function (t) {
+              if (!t) return;
+              if (/^\s+$/.test(t)) { f.appendChild(document.createTextNode(t)); return; }
+              var sp = document.createElement('span'); sp.className = 'wf-u'; sp.textContent = t; f.appendChild(sp); out.push(sp);
+            });
+            n.replaceChild(f, c);
+          } else if (c.nodeType === 1) walk(c);
+        });
+      })(el);
+      return out;
+    }
+    function add(el, ms) { steps.push({ el: el, run: function (done) { el.classList.add('wf-shown'); T(done, ms); }, end: function () { el.classList.add('wf-shown'); } }); }
+    [].forEach.call(diary.querySelector('.wf-in').children, function (el) {
+      if (el.classList.contains('wf-banner')) add(el, 500);
+      else if (el.tagName === 'FIGURE') add(el, 800);   /* 줌아웃은 이어지고 다음 칸은 걷힘이 끝나면 시작 */
+      else if (el.tagName === 'H3' || el.tagName === 'H4' || el.tagName === 'P') {
+        var head = el.tagName !== 'P', us = wrap(el);
+        steps.push({ el: el, run: function (done) {   /* 제목 60ms · 본문 35ms 간격, 문장 끝 +160ms */
+          var t = 0, g = head ? 60 : 35;
+          us.forEach(function (u) { T(function () { u.classList.add('wf-on'); }, t); t += g + (/[.,?!]$/.test(u.textContent) ? 160 : 0); });
+          T(done, t + 250);
+        }, end: function () { us.forEach(function (u) { u.classList.add('wf-on'); }); } });
+      }
+      else if (el.classList.contains('wf-q')) add(el, 450);
+      else if (el === say) {
+        var ws = say.querySelectorAll('.wf-w'), bubEl = say.querySelector('.wf-bub'), st = { el: el, stop: false };
+        st.run = function (done) {   /* 원 → 말풍선 → 낱말 하나씩 */
+          whoEl.classList.add('wf-shown'); idle(1); T(function () { bubEl.classList.add('wf-shown'); }, 300);
+          var i = 0;
+          T(function next() {
+            if (st.stop) return;
+            if (i >= ws.length) { done(); return; }
+            var w = ws[i++]; w.classList.add('wf-on');
+            T(next, 170 + w.textContent.length * 35 + (/[.,?!]$/.test(w.textContent) ? 260 : 0));
+          }, 750);
+        };
+        st.end = function () { st.stop = true; whoEl.classList.add('wf-shown'); bubEl.classList.add('wf-shown'); idle(1); [].forEach.call(ws, function (w) { w.classList.add('wf-on'); }); };
+        steps.push(st);
+      }
+    });
+    function pump() {   /* 앞 것이 끝났고 다음 것이 화면에 들어와 있으면 시작 — 빠르게 스크롤해 이미 지나간 칸도 본 것으로 */
+      if (busy || cur >= steps.length || !diary.classList.contains('wf-on')) return;
+      var s = steps[cur];
+      if (seen.indexOf(s.el) < 0 && s.el.getBoundingClientRect().top < innerHeight * 0.82) seen.push(s.el);
+      if (seen.indexOf(s.el) < 0) return;
+      busy = true; s.run(function () { busy = false; cur++; pump(); });
+    }
+    var io = new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting && seen.indexOf(e.target) < 0) seen.push(e.target); }); pump(); }, { threshold: 0, rootMargin: '0px 0px -18% 0px' });
+    steps.forEach(function (s) { io.observe(s.el); });
+    window.addEventListener('scroll', pump, { passive: true });
+    diary.addEventListener('click', function (e) {   /* 누르면 그 칸까지 바로 다 보임 */
+      if (e.target.closest('button')) return;
+      var k = -1; steps.forEach(function (s, j) { if (k < 0 && s.el.contains(e.target)) k = j; });
+      if (k < cur) return;
+      timers.forEach(clearTimeout); timers = []; busy = false;
+      for (var j = cur; j <= k; j++) steps[j].end();
+      cur = k + 1; pump();
+    });
+    function reset() {
+      timers.forEach(clearTimeout); timers = []; busy = false; cur = 0; seen = [];
+      [].forEach.call(diary.querySelectorAll('.wf-shown,.wf-u.wf-on,.wf-w.wf-on'), function (x) { x.classList.remove('wf-shown'); x.classList.remove('wf-on'); });
+      idle(0); steps.forEach(function (s) { s.stop = false; io.unobserve(s.el); io.observe(s.el); });
+    }
+    new MutationObserver(function () { if (diary.classList.contains('wf-on')) T(pump, 450); else reset(); }).observe(diary, { attributes: true, attributeFilter: ['class'] });
   }
   fetch('https://newfact-diary.pages.dev/e/' + key + '.json').then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
     if (!d || d.key !== key || !d.cuts || !d.cuts.length) return;
@@ -3696,6 +3800,7 @@ function newsStrip(box, track, dotBox) {
     fig.classList.add('wf-fig');
     var diary = document.createElement('div'); diary.id = 'wf-diary'; diary.setAttribute('aria-hidden', 'true'); diary.innerHTML = panel(d);
     fig.parentNode.insertBefore(diary, fig.nextSibling);
+    motion(diary);
     var btn = document.createElement('button');
     btn.id = 'wf-btn'; btn.type = 'button'; btn.setAttribute('aria-label', '만화로 보는 증시시황 열기');
     btn.innerHTML = '<img src="' + IMG + (GIF[d.mood] || GIF.mid) + '" alt="">';

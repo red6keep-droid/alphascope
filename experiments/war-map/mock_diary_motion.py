@@ -261,8 +261,9 @@ def build_idle(key):
     import numpy as np
     name, box, first, last = IDLE_SRC[key]
     src = os.path.join(mfs.BASE, "cells", "src", name)
-    if not os.path.exists(src):
-        return None
+    done = os.path.join(mfs.BASE, "output", "img", f"idle_{key}.webp")
+    if not os.path.exists(src):   # 원본은 로컬에만 — 다른 PC 는 커밋된 루프 그림을 그대로 씀
+        return 1 if os.path.exists(done) else None
     from PIL import ImageDraw
     mask = Image.new("L", (176, 176), 0)
     ImageDraw.Draw(mask).ellipse((0, 0, 175, 175), fill=255)   # 원 밖 귀퉁이는 화면에 안 보임 → 한 색으로
@@ -308,7 +309,7 @@ def main():
             mood = TALK_MOOD[key]
             idle[mood] = f"img/idle_{key}.webp"
             TALKS[mood] = ([f"img/idle_{key}_still.webp"], []) + TALKS[mood][2:3] + (ms,) + TALKS[mood][4:]
-            print(key, "루프", ms, "ms", os.path.getsize(os.path.join(mfs.BASE, "output", "img", f"idle_{key}.webp")) // 1024, "KB")
+            print(key, "루프", os.path.getsize(os.path.join(mfs.BASE, "output", "img", f"idle_{key}.webp")) // 1024, "KB")
     base_diary = mfs.DIARY
     for mood, (stills, anims, who, loop_ms, out) in TALKS.items():
         src, img, _ = mfs.MOODS[mood]
