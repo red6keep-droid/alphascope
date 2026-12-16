@@ -330,7 +330,8 @@ body.detail-nav .pr-sticky .nav-toggle { display: flex; align-items: center; jus
 .pr-sticky .post-title > .post-title-asof { margin-left: auto; }
 .pr-sticky .post-title .pr-photo { flex: none; width: 36px; height: 36px; margin-right: 10px; border-radius: 50%; object-fit: cover; background: #F1F5F9; border: 1px solid #E2E8F0; }   /* 상세 제목 앞 공직자 얼굴 */
 @media (max-width: 680px) { .pr-sticky { background: var(--bg); padding-top: 12px; margin-top: -10px; }   /* 위 여백 12 = 아래와 같게(내려서 맨 위에 붙어도 버튼이 화면 끝에 닿지 않게) · margin -10 = 처음 화면 제목 위치는 그대로 */
-  .pr-sticky .post-title .pr-role { font-size: 14px; line-height: 20px; margin-left: 8px; } }
+  .pr-sticky .post-title .pr-role { font-size: 14px; line-height: 20px; margin-left: 8px; }
+  body.item-view .post:has(.rt-tabs-wrap) > .pr-sticky { margin-top: -26px; margin-bottom: 0; } }   /* 탭 화면(1단 탭 있는 글): 처음 위치 = 내려서 붙은 위치 — 제목 줄은 맨 위(본문 위 여백 26 을 끌어올림) · 탭 줄은 제목 줄 바로 밑 */
 /* 고정 제목 줄 아래 선 = 모든 상세 페이지 · 모든 화면 폭 같은 규칙: 맨 위에서는 없고, 내리면(html.nf-scrolled = 테마 JS) 나온다.
    선은 border-image 로만 그린다 — 글마다 넣은 border-bottom 덮어쓰기(칼럼 · 기사 · 시황 · 댓글 배너)와 상관없이 같은 자리 · 같은 색 1px #E2E8F0.
    흰 면과 선은 화면 양 끝까지(outset 100vmax) — 넓은 화면의 글 카드 여백 · 테두리까지 덮어 아래 글이 비치지 않게. outset 은 칸 크기 · 가로 스크롤에 들어가지 않는다.
