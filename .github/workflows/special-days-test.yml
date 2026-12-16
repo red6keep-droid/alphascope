@@ -3,6 +3,7 @@ name: 특별한 날 시험
 # 휴장 · 단축 장 · 늦은 개장 날에 일정을 계산하는 코드가 맞게 도는지 (experiments/tools/test_special_days.py, 네트워크 없음).
 # - 그 코드나 장 달력을 고친 커밋이 main 에 들어오면 바로
 # - 주 1회(월 09:00 KST) — 라이브러리 새 판이 우리 표와 다른 날을 알게 됐나 · 우리 표에 다음 해 날짜가 남았나
+# 같이: 장중 값 막기 시험(experiments/tools/test_intraday_guard.py) — 늦게 온 실행이 장중 값으로 쓰지 않는가.
 # 실패하면 Slack 알림. 쓰기 없음(Blogger · gh-pages · 상태 브랜치 0) · AI 0.
 on:
   push:
@@ -24,6 +25,9 @@ on:
       - experiments/kr-market-report/main.py
       - experiments/issue_store/kr_why.py
       - experiments/tools/test_special_days.py
+      - experiments/tools/test_intraday_guard.py
+      - experiments/daily-report/check_session_closed.py
+      - experiments/day_records.py
       - experiments/daily-report/requirements.txt
       - experiments/nvda-report/requirements.txt
       - .github/workflows/special-days-test.yml
@@ -45,6 +49,9 @@ jobs:
         run: pip install -r experiments/nvda-report/requirements.txt -r experiments/daily-report/requirements.txt
       - name: 특별한 날 시험
         run: python experiments/tools/test_special_days.py
+      # 늦게 온 정기 실행이 장중에 돈 것으로 치고(사고 났던 시각들) 건너뛰기 · 그날 일봉 기록 · 시황 묶음 종가 대조가 막는지
+      - name: 장중 값 막기 시험
+        run: python experiments/tools/test_intraday_guard.py
       - name: Notify failure
         if: failure()
         env:
