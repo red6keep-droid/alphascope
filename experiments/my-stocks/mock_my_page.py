@@ -217,6 +217,27 @@ def tips_to_front(html):
     return "".join(x if x.startswith("<script") else part(x) for x in out)
 
 
+def md(s):
+    """날짜 = `11.20` 꼴(달 · 두 자리 날, 12-16 사용자) — `11월 20일` · `2026-11-20` 모두 받음."""
+    m = re.match(r"(\d{4})-(\d\d)-(\d\d)", s) or re.match(r"()(\d{1,2})월 (\d{1,2})일", s)
+    return f"{int(m.group(2))}.{int(m.group(3)):02d}" if m else s
+
+
+DATE_RE = re.compile(r"(?<![\d.])(\d{1,2})월 (\d{1,2})일(?!에| 정산| ~ \d)")
+
+
+def dates_short(html):
+    """화면의 날짜 칸 `12월 16일` → `12.16` (12-16 사용자: 날짜는 모두 11.20 꼴). 문장 속 날짜(`해마다 1월 1일에` · `6월 1일 정산 때`) ·
+    따옴표 메모 · <script> · <style> · 주석은 그대로."""
+    def node(m):
+        s = m.group(1)
+        if "니다" in s or "“" in s or len(s) > 48:
+            return m.group(0)
+        return ">" + DATE_RE.sub(lambda d: f"{int(d.group(1))}.{int(d.group(2)):02d}", s) + "<"
+    out = re.split(r"(<script\b.*?</script>|<style\b.*?</style>|<!--.*?-->)", html, flags=re.S)
+    return "".join(x if x.startswith(("<script", "<style", "<!--")) else re.sub(r">([^<>]+)<", node, x) for x in out)
+
+
 def tip_front(text):
     """글자 앞에 두는 ? 툴팁 — 양옆 여백 없이(사이는 줄의 gap 4). MY · 모의투자 안내 줄은 ? 가 글자 앞 (12-16 사용자)."""
     return dk.tip(text).replace(f"margin:0 {dk.TIP_GAP}px;", "margin:0;")
@@ -237,11 +258,11 @@ def flow_block(ns, start, rows, note, extra=""):
             labels = [f"{int(d[5:7])}월" for d in d1] if per == "월별" else dk.month_ticks(d1, every=1)
             # 주별 · 일별 = 촘촘한 선을 넓게 그려 넘겨 보기(처음엔 최신 쪽) — 한 칸 주 28px · 날 12px
             # 월별 · 주별 = 점마다 숫자, 일별 = 최근 한 달(21거래일)만 숫자 · 그 앞은 점만. 셋 다 점을 누르면 말풍선(날짜 · 내 값 · 비교 값) (12-15 사용자)
-            when = (lambda d: f"{int(d[5:7])}월 말") if per == "월별" else (lambda d: f"{int(d[5:7])}월 {int(d[8:])}일")
+            when = (lambda d: f"{int(d[5:7])}월 말") if per == "월별" else (lambda d: md(d))   # 날짜 = 11.20 꼴 (12-16 사용자)
             pops = [f"{me_n} {pct(x)} · {MK_SHORT.get(c, mk_n)} {pct(z)}" for x, z in zip(a, b)]   # 날짜는 아래 가로축 꼬리표로 (12-15)
             card = dk.trend_card("", labels, [(me_n, a, dk.CHART_MAIN, "solid"), (mk_n, b, dk.CHART_CMP, "dash")], pct,
-                                 dots_all=True, step=40 if per == "일별" else 46, label_last=21 if per == "일별" else None, pops=pops, pop_dates=[when(d) for d in d1], end_updown=True)
-            span = {"월별": "", "주별": "· 최근 6개월을 주마다 보여 줍니다.\n", "일별": "· 최근 3개월을 날마다 보여 주고, 숫자는 최근 1개월만 적습니다.\n"}[per]
+                                 dots_all=True, step=40 if per == "일별" else 46, pops=pops, pop_dates=[when(d) for d in d1], end_updown=True, fit=per == "월별")   # 월별 = 카드 폭에 꽉 차게 · 일별도 모든 점에 숫자 (12-16 사용자)
+            span = {"월별": "", "주별": "· 최근 6개월을 주마다 보여 줍니다.\n", "일별": "· 최근 3개월을 날마다 보여 줍니다.\n"}[per]
             tip = f"{span}· 점을 누르면 그날 날짜와 값이 나옵니다.\n· {note}" + (f"\n· {extra}" if extra else "")
             panes.append(f'<div data-flp="{c}|{per}"{"" if ci == 0 and pi == 0 else " hidden"}>{card}'
                          f'<div style="display:flex;align-items:center;gap:4px;position:relative;padding:6px {dk.ALIGN_PX}px 4px;font-size:{dk.TINY};line-height:{dk.LH_TINY};color:{dk.NOTE};">'
@@ -295,7 +316,7 @@ REC = [  # (날짜, 종류, 종목, 수량, 가격, 덧붙임) — 보유 종목
     ("10월 2일", "매수", "000660.KS", 2, 1_380_000, ""),
     ("9월 1일", "적음", "", 0, 0, "보유 종목 15개를 처음 적음"),
 ]
-REC_WHY = {("11월 20일", "NVDA"): "11월 20일 3분기 데이터센터 매출이 예상보다 높고 다음 분기 안내도 올림",   # 편집 칸 메모(원인 찾기로 넣은 줄 · 직접 쓴 줄) — 목업 예시
+REC_WHY = {("11월 20일", "NVDA"): "11.20 3분기 데이터센터 매출이 예상보다 높고 다음 분기 안내도 올림",   # 편집 칸 메모(원인 찾기로 넣은 줄 · 직접 쓴 줄) — 목업 예시
            ("12월 8일", "TSLA"): "목표한 수익에 닿아 일부만 판다"}
 REC_AVG = {"TSLA": 260.00, "NVDA": 152.40, "035720.KS": 42_000, "000660.KS": 1_420_000}   # 그날 평균 매수가(예시)
 # 수수료 · 세금 = 모의투자와 같은 키움증권 영웅문S# 기본 요율(이벤트 우대 없음). 실제 계좌의 요율과 다를 수 있다
@@ -343,7 +364,7 @@ def period_bar(custom=False):
 
 REC_JS = ("<style>[data-rg] [data-d][hidden],[data-rg] [hidden][data-rcard],[data-rg] [data-rsec][hidden],[data-rec-sumrow][hidden],[data-rcustom][hidden]{display:none !important;}</style><script>(function(){var UP='" + dk.UP + "',DN='" + dk.DOWN + "',FIRST={};"
           "function today(){var m=/[?&]today=(\\d{4}-\\d\\d-\\d\\d)/.exec(location.search);return m?m[1]:new Date(Date.now()+9*36e5).toISOString().slice(0,10);}"
-          "function fmt(s){if(s==='0000'||s==='9999')return '';var y=s.slice(0,4);return (y===today().slice(0,4)?'':y+'년 ')+(+s.slice(5,7))+'월 '+(+s.slice(8,10))+'일';}"
+          "function fmt(s){if(s==='0000'||s==='9999')return '';var y=s.slice(0,4);return (y===today().slice(0,4)?'':y+'.')+(+s.slice(5,7))+'.'+s.slice(8,10);}"
           "function back(n){var t=new Date(today()+'T00:00:00Z');t.setUTCMonth(t.getUTCMonth()-n);return t.toISOString().slice(0,10);}"
           "function run(G){var f=G.querySelector('[data-rd=from]').value||'0000',t=G.querySelector('[data-rd=to]').value||'9999',sum=0,n=0;"
           "var L=G.querySelector('[data-rtext]');if(L)L.textContent=fmt(f)+' ~ '+fmt(t);"
@@ -382,20 +403,15 @@ def record_tabs(rec, by_sym, avg_map, why=None, paid=True, tail="", switch=True,
       수익률 = 올해 판 종목마다 (받은 돈 − 산 돈) ÷ 산 돈 · 금액, 아래 낸 수수료 · 세금 합계. 수수료 · 세금 설명은 ? 툴팁.
     산 돈 = 그날 평균 매수가 × 수량 + 살 때 수수료, 받은 돈 = 판 금액 − 팔 때 수수료 − 증권거래세(한국). 미국 = 원화로 바꿔 셈."""
     def line(d, kind, name, amt, sub="", w="", fees=()):
-        if not paid:   # 모의투자 거래 줄 (12-15 사용자): 라벨 · 종목 이름 가운데 정렬, 수수료 · 증권거래세는 오른쪽 날짜 아래
-            r = lambda t: f'<span style="font-size:{dk.TINY};line-height:{dk.LH_TINY};color:{dk.NOTE};white-space:nowrap;">{t}</span>'   # noqa: E731
-            right = [r(d)] + [r(f) for f in fees]
-            left = [f'<span style="display:flex;align-items:center;font-size:16px;line-height:24px;font-weight:700;color:#111;">{rec_tag(kind)}{esc(name)}</span>',
-                    f'<span style="font-size:15px;line-height:22px;color:#333;">{esc(amt)}</span>'] + ([f'<span style="font-size:{dk.TINY};line-height:{dk.LH_TINY};color:{dk.NOTE};">{sub}</span>'] if sub else [])
-            n = max(len(left), len(right))
-            body = "".join(f'<span style="display:flex;justify-content:space-between;align-items:center;gap:10px;">{left[i] if i < len(left) else "<span></span>"}{right[i] if i < len(right) else ""}</span>' for i in range(n))
-            return (f'<span style="display:block;padding:{dk.SEP_GAP - dk.VP - 1}px 12px;{{SEP}}">{body}'
-                    + (f'<span style="display:block;margin:4px 0 0;font-size:{dk.TINY};line-height:{dk.LH_TINY};color:{dk.NOTE};white-space:normal;word-break:keep-all;">“{esc(w)}”</span>' if w else "") + '</span>')
-        return (f'<span style="display:block;padding:{dk.SEP_GAP - dk.VP - 1}px 12px;{{SEP}}">'
-                f'<span style="display:flex;justify-content:space-between;align-items:baseline;gap:10px;"><span style="font-size:16px;line-height:24px;font-weight:700;color:#111;">{rec_tag(kind)}{esc(name)}</span>'
-                f'<span style="font-size:{dk.TINY};color:{dk.NOTE};white-space:nowrap;">{d}</span></span>'
-                f'<span style="display:block;font-size:15px;line-height:22px;color:#333;">{esc(amt)}</span>'
-                + (f'<span style="display:block;font-size:{dk.TINY};line-height:{dk.LH_TINY};color:{dk.NOTE};">{sub}</span>' if sub else "")
+        d = md(d)   # 날짜 = 11.20 꼴 (12-16)
+        # 거래 줄 (12-15 모의투자 → 12-16 보유 종목도): 라벨 · 종목 이름 가운데 정렬, 수수료 · 증권거래세는 오른쪽 날짜 아래 = `10주 × 가격` 줄
+        r = lambda t: f'<span style="font-size:{dk.TINY};line-height:{dk.LH_TINY};color:{dk.NOTE};white-space:nowrap;">{t}</span>'   # noqa: E731
+        right = [r(d)] + [r(f) for f in fees]
+        left = [f'<span style="display:flex;align-items:center;font-size:16px;line-height:24px;font-weight:700;color:#111;">{rec_tag(kind)}{esc(name)}</span>',
+                f'<span style="font-size:15px;line-height:22px;color:#333;">{esc(amt)}</span>'] + ([f'<span style="font-size:{dk.TINY};line-height:{dk.LH_TINY};color:{dk.NOTE};">{sub}</span>'] if sub else [])
+        n = max(len(left), len(right))
+        body = "".join(f'<span style="display:flex;justify-content:space-between;align-items:center;gap:10px;">{left[i] if i < len(left) else "<span></span>"}{right[i] if i < len(right) else ""}</span>' for i in range(n))
+        return (f'<span style="display:block;padding:{dk.SEP_GAP - dk.VP - 1}px 12px;{{SEP}}">{body}'
                 + (f'<span style="display:block;margin:4px 0 0;font-size:{dk.TINY};line-height:{dk.LH_TINY};color:{dk.NOTE};white-space:normal;word-break:keep-all;">“{esc(w)}”</span>' if w else "") + '</span>')
 
     def money(s, v):
@@ -417,11 +433,7 @@ def record_tabs(rec, by_sym, avg_map, why=None, paid=True, tail="", switch=True,
             tax_sum += krw(s, tax)
             g = krw(s, got - cost)
             us_gain += g if m == "us" else 0
-            if paid:
-                sells.append(line(d, "매도", s["n"], f"{q:,}주 × {money(s, px)}",
-                                  f"받은 돈 {money(s, got)} · 수수료 {money(s, f_sell)}" + (f" · 증권거래세 {money(s, tax)}" if tax else ""), why.get((d, sym), "")))
-            else:
-                sells.append(line(d, "매도", s["n"], f"{q:,}주 × {money(s, px)}", f"받은 돈 {money(s, got)}", why.get((d, sym), ""),
+            sells.append(line(d, "매도", s["n"], f"{q:,}주 × {money(s, px)}", f"받은 돈 {money(s, got)}", why.get((d, sym), ""),
                                   fees=[f"수수료 {money(s, f_sell)}"] + ([f"증권거래세 {money(s, tax)}"] if tax else [])))
             done.append((s["n"], q, d, avg, s, (got - cost) / cost * 100, g))
         elif kind == "배당" and s:
@@ -430,12 +442,12 @@ def record_tabs(rec, by_sym, avg_map, why=None, paid=True, tail="", switch=True,
             fee = px * q * FEE[s["m"]]
             fee_sum += krw(s, fee) if kind == "매수" else 0
             fee_t = f"수수료 {money(s, fee)}" if kind == "매수" else ""
-            buys.append(line(d, "매수" if kind == "매수" else kind, s["n"], f"{q:,}주 × {money(s, px)}" if q else memo, fee_t if paid else "", why.get((d, sym), ""),
-                             fees=[fee_t] if fee_t and not paid else ()))
+            buys.append(line(d, "매수" if kind == "매수" else kind, s["n"], f"{q:,}주 × {money(s, px)}" if q else memo, "", why.get((d, sym), ""),
+                             fees=[fee_t] if fee_t else ()))
         else:
             buys.append(line(d, kind, "", memo))
     us_tax = round(max(us_gain - 2_500_000, 0) * 0.22, -3)
-    rows = [(f"{n} {q}주", f"{d} · 평균 {money(s, avg)}", MS.updown(g, MS.won_html(g, 16), 16, tri=False), MS.updown(r, f"{abs(r):.1f}%", 15), iso(d), g) for n, q, d, avg, s, r, g in done]
+    rows = [(f"{n} {q}주", f"{md(d)} · 평균 {money(s, avg)}", MS.updown(g, MS.won_html(g, 16), 16, tri=False), MS.updown(r, f"{abs(r):.1f}%", 15), iso(d), g) for n, q, d, avg, s, r, g in done]
     tot = sum(g for *_, g in done)
     plc = "".join(f'<span data-d="{dd}" data-g="{gg:.0f}" style="{dk.MULTI_ROW}{"" if i == 0 else dk.MULTI_SEP}">'
                   f'<span style="min-width:0;"><span style="display:block;font-size:16px;line-height:24px;font-weight:700;color:#111;">{esc(n)}</span>'
@@ -518,7 +530,7 @@ def hold_schedule(held):
                    f'<span style="display:flex;align-items:center;min-width:0;flex:1 1 auto;">{dk.ticker_logo(s["s"], 22).replace("vertical-align:-4px;", "vertical-align:0;")}'
                    f'<span style="min-width:0;font-size:16px;line-height:24px;font-weight:700;color:#111;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">{esc(s["n"])}</span>{rule}'
                    f'<span style="flex:none;font-size:{dk.TINY};line-height:{dk.LH_TINY};color:{dk.NOTE};white-space:nowrap;">실적 발표</span></span>'
-                   f'<span style="flex:none;display:inline-flex;align-items:center;font-size:16px;line-height:24px;font-weight:400;color:#111;white-space:nowrap;padding-left:8px;">{lab}{int(d[5:7])}월 {int(d[8:])}일</span></span>'
+                   f'<span style="flex:none;display:inline-flex;align-items:center;font-size:16px;line-height:24px;font-weight:400;color:#111;white-space:nowrap;padding-left:8px;">{lab}{md(d)}</span></span>'
                    for i, (d, s) in enumerate(ev))
     js = ("<style>[data-dday][hidden]{display:none !important;}</style>"   # 라벨 꼴(inline-block)이 hidden 을 이기던 것
           "<script>(function(){var m=/[?&]today=(\\d{4}-\\d\\d-\\d\\d)/.exec(location.search),t=m?m[1]:new Date(Date.now()+9*36e5).toISOString().slice(0,10);"   # 한국 날짜
@@ -1008,7 +1020,7 @@ def write(body, name, signed, edit=False, title=None, back=None, here="my"):
         pg = re.sub(r"(<body[^>]*>)", lambda m: m.group(1) + header(signed, here), pg, count=1)
         pg = pg.replace("</body>", "".join(WG_TAIL) + MS.MOCK_JS + PICKER[0] + ADD_JS + FLOW_JS + REC_JS + HOLD_CSS + HOLD_JS + ("" if edit else settings_pop(signed)) + title_js(signed, edit, title, back) + tabbar(here, signed)
                              + ("" if edit and not title else MI.RESET_POP.replace("__B1__", MS.WHITE_BTN).replace("__B2__", MS.WHITE_BTN + f"color:{dk.UP};") + MI.POP_JS) + "</body>", 1)
-        open(path, "w", encoding="utf-8").write(tips_to_front(pg))
+        open(path, "w", encoding="utf-8").write(dates_short(tips_to_front(pg)))
     print(f"[MY] {name}")
 
 

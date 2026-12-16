@@ -2130,7 +2130,24 @@ TC_POP_JS = ("<script>(function(){if(window.__tcpop)return;window.__tcpop=1;var 
              "var w=B.offsetWidth,bh=B.offsetHeight;B.style.left=Math.max(0,Math.min(W-w,x-w/2))+'px';B.style.top=(y-bh-10<0?y+12:y-bh-10)+'px';});})();</script>").replace('{UP}', UP).replace('{DOWN}', DOWN)
 
 
-def trend_card(title, labels, series, fmt, legend_note="", height=TREND_H, bare=False, ends_only=False, end_right=True, small_end=False, legend_plain=False, scroll_px=0, point_ticks=False, dots_all=False, step=46, label_last=None, pops=None, pop_dates=None, end_updown=False):   # point_ticks = 넘겨 보기에서 점(날 · 주)마다 연한 회색 세로 기준선   # 선 굵기 · 점선 · 끝 값 = 종목 페이지 line_chart 와 같게(2 · 1 · 6 5 · 13/17 · 점 3/2 · 최신 점 5/4 — 정수 px, 2026-11-07 0-5)
+# fit 그래프 — 그림(data-w0)이 카드보다 좁으면 카드 폭으로 넓혀 점 간격을 다시 잰다. 끝 점 오른쪽 숫자 칸(pad)은 그대로.
+# 숨은 칸(스위치로 고르기 전)은 폭이 0 이라 건너뛰고, 누를 때마다 다시 잰다. 넓은 그림은 손대지 않음(넘겨 보기 그대로)
+TC_FIT_JS = ("<script>(function(){if(window.__tcfit)return;window.__tcfit=1;"
+             "function fit(){[].forEach.call(document.querySelectorAll('svg[data-fit]'),function(s){var sc=s.closest('[data-lscroll]'),av=sc?sc.clientWidth:0;if(!av)return;"
+             "var n=+s.getAttribute('data-n'),st=+s.getAttribute('data-st'),W0=+s.getAttribute('data-w0'),pad=W0-n*st,W=Math.max(W0,av),S=(W-pad)/n;"
+             "function X(i){return (S/2+i*S).toFixed(1);}"
+             "s.setAttribute('width',W);var vb=s.getAttribute('viewBox').split(' ');vb[2]=W;s.setAttribute('viewBox',vb.join(' '));"
+             "[].forEach.call(s.querySelectorAll('[data-xi]'),function(e){var i=+e.getAttribute('data-xi'),x=+X(i)+(+e.getAttribute('data-dx')||0);"
+             "if(e.tagName==='circle')e.setAttribute('cx',x.toFixed(1));else if(e.tagName==='rect'){e.setAttribute('x',(x-S/2).toFixed(1));e.setAttribute('width',S.toFixed(1));e.setAttribute('data-x',x.toFixed(1));}else e.setAttribute('x',x.toFixed(1));});"
+             "[].forEach.call(s.querySelectorAll('line[data-gl]'),function(l){l.setAttribute('x2',W);});"
+             "[].forEach.call(s.querySelectorAll('path[data-flat]'),function(p){p.setAttribute('d','M0,'+p.getAttribute('data-flat')+'H'+W);});"
+             "[].forEach.call(s.querySelectorAll('path[data-p]'),function(p){var q=p.getAttribute('data-p').split(';').map(function(a){return a.split(',');}),stp=p.getAttribute('data-k')==='step',d='M'+X(+q[0][0])+','+q[0][1];"
+             "for(var k=1;k<q.length;k++)d+=stp?'H'+X(+q[k][0])+'V'+q[k][1]:'L'+X(+q[k][0])+','+q[k][1];p.setAttribute('d',d);});});}"
+             "window.addEventListener('load',fit);window.addEventListener('resize',fit);document.addEventListener('click',function(){setTimeout(fit,0);});"
+             "if(document.readyState!=='loading')setTimeout(fit,0);else document.addEventListener('DOMContentLoaded',fit);})();</script>")
+
+
+def trend_card(title, labels, series, fmt, legend_note="", height=TREND_H, bare=False, ends_only=False, end_right=True, small_end=False, legend_plain=False, scroll_px=0, point_ticks=False, dots_all=False, step=46, label_last=None, pops=None, pop_dates=None, end_updown=False, fit=False):   # point_ticks = 넘겨 보기에서 점(날 · 주)마다 연한 회색 세로 기준선   # 선 굵기 · 점선 · 끝 값 = 종목 페이지 line_chart 와 같게(2 · 1 · 6 5 · 13/17 · 점 3/2 · 최신 점 5/4 — 정수 px, 2026-11-07 0-5)
     """흐름을 보는 선 그래프 흰 카드.
     labels = 가로축 이름(오래된 것 → 최신, 최신 오른쪽 P164). series = [(이름, 값 목록(None 허용), 색, 모양)] 모양 = "solid" · "dash"(비교 대상 · 기준선) · "step" · "stepdash"(계단 점선 — 기준금리).
     첫 계열이 주인공. 점선 계열은 범례에서 `비교 대상 : 이름`.
@@ -2141,7 +2158,8 @@ def trend_card(title, labels, series, fmt, legend_note="", height=TREND_H, bare=
       label_last = 숫자는 마지막 N 점에만(일별 = 최근 한 달 21점), 그 앞은 점만.
       pops = 점마다 말풍선 글(누르면 그 점 위에 뜸 · 다른 곳 누르면 닫힘). 말풍선 = 흰 바탕 · 외곽선 #E2E8F0 · 옅은 그림자 · 숫자 14 · 높이 26 · 모서리 8(봉차트 정보 창과 같은 꼴, 12-15).
       end_updown = 마지막 값 숫자를 증감 색으로(오름 빨강 · 내림 파랑 · 0 검정, 12-15 MY 자산 흐름).
-      pop_dates = 점마다 날짜 글 — 누르면 세로 가이드선 + 가로축 자리에 검은 날짜 꼬리표(봉차트 십자선과 같은 꼴, 12-15)."""
+      pop_dates = 점마다 날짜 글 — 누르면 세로 가이드선 + 가로축 자리에 검은 날짜 꼬리표(봉차트 십자선과 같은 꼴, 12-15).
+      fit = 점이 적어 그림이 카드보다 좁으면 카드 폭에 꽉 차게 — 화면에 놓인 뒤 TC_FIT_JS 가 점 간격을 넓힌다(점 · 숫자 · 말풍선 · 날짜 함께). 넓으면 그대로 넘겨 보기 (12-16 MY 자산 흐름 월별)."""
     n = len(labels)
     vals = [v for _, xs, _, _ in series for v in xs if v is not None]
     if n < 2 or not vals:
@@ -2171,7 +2189,8 @@ def trend_card(title, labels, series, fmt, legend_note="", height=TREND_H, bare=
         last_w = max([text_px(fmt(v), 13) for _, xs, _, kind in series if not cmp(kind) for v in xs[-1:] if v is not None] + [0])
         W = int(n * step + max(14, 5 + 8 + last_w - step / 2 + 14))   # 끝 점 숫자 ~ 세로축 숫자 사이 14px
         X = lambda i: step / 2 + i * step   # noqa: E731
-        g = "".join(f'<line x1="0" x2="{W}" y1="{y(t):.1f}" y2="{y(t):.1f}" stroke="{GRID_LINE}" stroke-width="1"/>' for t in ticks)
+        xi = (lambda i, dx=0: f' data-xi="{i}" data-dx="{dx}"') if fit else (lambda i, dx=0: "")   # noqa: E731 — fit: JS 가 점 번호로 다시 놓음
+        g = "".join(f'<line{" data-gl" if fit else ""} x1="0" x2="{W}" y1="{y(t):.1f}" y2="{y(t):.1f}" stroke="{GRID_LINE}" stroke-width="1"/>' for t in ticks)
         lines_, dots, labs = "", "", ""
         cols = {}
         for k, (nm, xs, col, kind) in reversed(list(enumerate(series))):
@@ -2181,12 +2200,13 @@ def trend_card(title, labels, series, fmt, legend_note="", height=TREND_H, bare=
             dash = ' stroke-dasharray="6 5"' if dashed(kind) else ""
             flat = cmp(kind) and len({v for _, v in pts}) == 1   # 평평한 비교선 = 그림 끝(세로축 숫자 앞)까지
             d = f"M0,{y(pts[0][1]):.1f}H{W}" if flat else path_d(pts, X, kind)
-            lines_ += f'<path d="{d}" fill="none" stroke="{col}" stroke-width="{2 if k == 0 or not cmp(kind) else 1}" stroke-linejoin="round" stroke-linecap="round"{dash}/>'
+            fa = "" if not fit else (f' data-flat="{y(pts[0][1]):.1f}"' if flat else f' data-p="{";".join(f"{i},{y(v):.1f}" for i, v in pts)}" data-k="{"step" if kind in ("step", "stepdash") else "line"}"')
+            lines_ += f'<path{fa} d="{d}" fill="none" stroke="{col}" stroke-width="{2 if k == 0 or not cmp(kind) else 1}" stroke-linejoin="round" stroke-linecap="round"{dash}/>'
             if cmp(kind):
                 continue
             for i, v in pts:
                 last = i == n - 1
-                dots += f'<circle cx="{X(i):.1f}" cy="{y(v):.1f}" r="{5 if last else 3}" fill="#fff" stroke="{col}" stroke-width="{4 if last else 2}"/>'
+                dots += f'<circle{xi(i)} cx="{X(i):.1f}" cy="{y(v):.1f}" r="{5 if last else 3}" fill="#fff" stroke="{col}" stroke-width="{4 if last else 2}"/>'
                 cols.setdefault(i, []).append((y(v), fmt(v), (UP if v > 0 else DOWN if v < 0 else "#111") if (last and end_updown) else col, k, last))
         for i, items in cols.items():   # 한 칸 안 숫자 — 위에서부터 15px 씩 겹치지 않게, 점 바로 위 (마지막 날은 점 오른쪽)
             used = []
@@ -2196,7 +2216,7 @@ def trend_card(title, labels, series, fmt, legend_note="", height=TREND_H, bare=
                     while any(abs(ly - u) < 15 for u in used):
                         ly += 15
                     used.append(ly)
-                    labs += (f'<text x="{X(i) + 5 + 8:.1f}" y="{ly:.1f}" text-anchor="start" font-size="13" font-weight="700" '
+                    labs += (f'<text{xi(i, 13)} x="{X(i) + 5 + 8:.1f}" y="{ly:.1f}" text-anchor="start" font-size="13" font-weight="700" '
                              f'fill="{col if end_updown else "#111"}">{esc(txt)}</text>')   # 값 글자 = 검정(end_updown 이면 증감 색)
                 continue
             if label_last and i < n - label_last:   # 숫자는 마지막 N 점에만 — 그 앞은 점과 말풍선만
@@ -2206,24 +2226,25 @@ def trend_card(title, labels, series, fmt, legend_note="", height=TREND_H, bare=
                 while any(abs(ly - u) < 15 for u in used):
                     ly += 15
                 used.append(ly)
-                labs += (f'<text x="{X(i):.1f}" y="{ly:.1f}" text-anchor="middle" font-size="{13 if last else 12}" font-weight="{700 if last else 400}" '
+                labs += (f'<text{xi(i)} x="{X(i):.1f}" y="{ly:.1f}" text-anchor="middle" font-size="{13 if last else 12}" font-weight="{700 if last else 400}" '
                          f'fill="#111">{esc(txt)}</text>')
         nl = max(len(lb.split("\n")) for lb in labels)   # 분기 이름 `25년` / `3분기` 두 줄
         c0 = series[0][2]   # 최신 가로축 이름 = 선 색 + 위 3px 점 — 가이드라인 9절 · R.line_chart 와 같게 (2026-11-14 그래프 통일, 옛 검정 · 점 없음)
-        xl = "".join(f'<text x="{X(i):.1f}" y="{H + 18 + 16 * j}" text-anchor="middle" font-size="12" fill="{tone_text(c0) if i == n - 1 else NOTE}">{esc(t)}</text>'
+        xl = "".join(f'<text{xi(i)} x="{X(i):.1f}" y="{H + 18 + 16 * j}" text-anchor="middle" font-size="12" fill="{tone_text(c0) if i == n - 1 else NOTE}">{esc(t)}</text>'
                      for i, lb in enumerate(labels) if lb for j, t in enumerate(lb.split("\n")))
-        xl += f'<circle cx="{X(n - 1):.1f}" cy="{H + 1}" r="1.5" fill="{c0}"/>'
+        xl += f'<circle{xi(n - 1)} cx="{X(n - 1):.1f}" cy="{H + 1}" r="1.5" fill="{c0}"/>'
         SH = H + 10 + 16 * nl
         hits = ""
         if pops:   # 누르는 칸 = 점마다 세로 한 칸(투명) — 말풍선 자리 = 주인공 선 점 위
             ys = {i: y(v) for i, v in enumerate(series[0][1]) if v is not None}
             pd = [(' data-d="' + esc(t) + '"') if t else "" for t in (pop_dates or [""] * n)]   # 누른 날 날짜 꼬리표 글
-            hits = "".join(f'<rect data-tcpop="{esc(t)}" data-x="{X(i):.1f}" data-y="{ys.get(i, top):.1f}" data-h="{H}"{pd[i]} x="{X(i) - step / 2:.1f}" y="0" width="{step}" height="{H}" fill="transparent" style="cursor:pointer;"/>'
+            hits = "".join(f'<rect{xi(i)} data-tcpop="{esc(t)}" data-x="{X(i):.1f}" data-y="{ys.get(i, top):.1f}" data-h="{H}"{pd[i]} x="{X(i) - step / 2:.1f}" y="0" width="{step}" height="{H}" fill="transparent" style="cursor:pointer;"/>'
                            for i, t in enumerate(pops) if t)
-        svg = f'<svg width="{W}" height="{SH}" viewBox="0 0 {W} {SH}" style="display:block;direction:ltr;">{g}{lines_}{dots}{labs}{xl}{hits}</svg>'
+        fa = f' data-fit="1" data-n="{n}" data-st="{step}" data-w0="{W}"' if fit else ""
+        svg = f'<svg{fa} width="{W}" height="{SH}" viewBox="0 0 {W} {SH}" style="display:block;direction:ltr;">{g}{lines_}{dots}{labs}{xl}{hits}</svg>'
         scroll = (f'<span data-lscroll="1" style="display:block;overflow-x:auto;direction:rtl;scrollbar-width:none;-webkit-overflow-scrolling:touch;margin-right:{axis_w}px;">'
                   f'<span style="display:inline-block;vertical-align:top;direction:ltr;position:relative;">{svg}</span></span>'
-                  + (TC_POP_JS if pops else ""))   # 처음엔 오른쪽 끝(최신)
+                  + (TC_POP_JS if pops else "") + (TC_FIT_JS if fit else ""))   # 처음엔 오른쪽 끝(최신)
         shade = ('<span data-sh="l" aria-hidden="true" style="position:absolute;top:0;bottom:0;left:0;width:14px;pointer-events:none;transition:opacity .15s;'
                  'background:radial-gradient(farthest-side at 0 50%,rgba(15,23,42,.18),rgba(15,23,42,0));opacity:1;"></span>')
         plot = f'<span style="display:block;position:relative;">{scroll}{shade}{axis}</span>'
