@@ -147,7 +147,7 @@ def stock_rows(rows, m, trend=False):
     - 이름 = 한글만(티커 · 종목 코드 삭제). 보조 줄은 로고 뒤 이름 글자 왼쪽 선에 맞춤
     - 오늘 등락 = 보조 줄에서 빼서 오른쪽 수익률 앞에, 사이 가운데 점
     - 숫자는 모두 보통 굵기(이름만 굵게). 수익률 ▲▼ + 증감 색, 수익금(원화)은 색만
-    - trend=True (MY): 윗줄 끝에 가운데 점 + `▲상승추세` · `▼하락추세` 글자(200일 평균선 위 · 아래)"""
+    - trend=True (MY): 윗줄 맨 앞에 `▲상승추세` · `▼하락추세` 글자 14(200일 평균선 위 · 아래), 정보 사이는 점 없이 띄움 8"""
     out = []
     LOGO = 22
     for i, (s, q, a) in enumerate(rows):
@@ -157,10 +157,10 @@ def stock_rows(rows, m, trend=False):
         gk = gain * FX if m == "us" else gain   # 수익금 = 원화 (미국 종목은 환율로 바꿈, 평균 매수가는 산 통화 그대로)
         left = stock_left(s, esc(f"{q:,}주 · 평균 ") + (esc(money(a, m)) if m == "us" else won_html(a, 14)))   # 원 = 띄우고 2 작게
         # 오른쪽 = 윗줄 `오늘 등락 · 수익률`(15px, 사이 가운데 점) · 아랫줄 수익금 — 숫자는 모두 보통 굵기, `오늘` 글자 없음 (12-16 사용자: 굵게 뺌 · 구분선 → 가운데 점)
-        rule = DOT
+        # 12-16 사용자: 추세를 등락 앞으로 · 사이 가운데 점 뺌(사이 = 띄움 8)
         right = (f'<span style="flex:none;display:flex;flex-direction:column;align-items:flex-end;white-space:nowrap;">'
-                 f'<span style="display:flex;align-items:center;font-size:15px;line-height:22px;">{updown(chg, f"{abs(chg):.1f}%", 15)}{rule}'
-                 f'{updown(gain, f"{abs((c - a) / a * 100):.1f}%", 15)}{trend_box(s) if trend else ""}</span>'
+                 f'<span style="display:flex;align-items:center;gap:8px;font-size:15px;line-height:22px;">{trend_box(s) if trend else ""}{updown(chg, f"{abs(chg):.1f}%", 15)}'
+                 f'{updown(gain, f"{abs((c - a) / a * 100):.1f}%", 15)}</span>'
                  f'<span style="font-size:16px;line-height:24px;font-weight:400;">{updown(gain, won_html(gk, 16), 16, tri=False)}</span></span>')
         row = (f'<span style="{dk.MULTI_ROW}{"" if i == 0 else dk.MULTI_SEP}">{left}'
                f'{right}</span>')
@@ -172,11 +172,11 @@ DOT = '<span aria-hidden="true" style="flex:none;margin:0 6px;color:#9CA3AF;">·
 
 
 def trend_box(s):
-    """200일 평균선 위 = `▲상승추세` · 아래 = `▼하락추세` — 상자 없이 삼각형 + 글자(증감 색), 앞에 `오늘 · 수익률` 과 같은 가운데 점. 없으면 빈칸."""
+    """200일 평균선 위 = `▲상승추세` · 아래 = `▼하락추세` — 상자 없이 삼각형 + 글자(증감 색). 없으면 빈칸."""
     last = next((x for x in ((s.get("t") or {}).get("ma") or []) if x[0] == 200), None)
     if not last:
         return ""
-    return DOT + updown(1 if last[2] else -1, "상승추세" if last[2] else "하락추세", 15)
+    return updown(1 if last[2] else -1, "상승추세" if last[2] else "하락추세", 14)   # 등락 숫자(15)보다 = 목록 끝 `종가 기준` 줄 글자와 같은 14 · 등락 앞 (12-16 사용자)
 
 
 WHITE_BTN = ("display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;background:#fff;border:1px solid #B5BAC0;border-radius:8px;"
@@ -192,7 +192,7 @@ def stock_left(s, sub_html):
             f'<span style="flex:none;display:flex;height:24px;align-items:center;">{dk.ticker_logo(s["s"], 22).replace("vertical-align:-4px;", "vertical-align:0;")}</span>'
             f'<span style="min-width:0;padding-right:8px;">'   # 긴 이름(한화에어로스페이스 · 삼성바이오로직스)이 오른쪽 숫자에 겹치지 않게 = 이름만 말줄임(관심 종목 차트 칸 이름과 같음), 보조 줄은 그대로
             f'<span style="display:block;font-size:16px;line-height:24px;font-weight:700;color:#111;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">{esc(s["n"])}</span>'
-            f'<span style="display:block;font-size:{dk.TINY};line-height:{dk.LH_TINY};color:{dk.NOTE};white-space:nowrap;">{sub_html}</span></span></span>')
+            f'<span style="display:block;margin-top:3px;font-size:{dk.TINY};line-height:{dk.LH_TINY};color:{dk.NOTE};white-space:nowrap;">{sub_html}</span></span></span>')   # 이름과 보조 줄 사이 +3 (12-16 사용자)
 
 
 # 연필(수정) · 휴지통(삭제) — 아이콘 꼴 규칙(가이드라인 8절: viewBox 16 선 그림 · 끝 둥글게). 실제 적용 때 design_kit.ICON_GLYPHS 로 옮긴다
@@ -354,15 +354,21 @@ def basis_note():
             f'{basis_text()}</div>')
 
 
-def basis_text():
-    """`종가 기준입니다 ?` 글자 · 팝업만 (MY 는 목록 끝 줄 왼쪽에 둔다)."""
-    text = "\n".join([
+def basis_text(trend=False):
+    """`종가 기준입니다 ?` 글자 · 팝업만 (MY 는 목록 끝 줄 왼쪽에 둔다).
+    trend = MY 종목 줄에 추세가 있을 때 — 가격 줄 오른쪽 `추세는 200일 평균선 기준` 을 이 줄과 한 문장으로 합침(12-16 사용자), 추세 설명은 팝업 앞 두 줄로."""
+    text = "\n".join((["· 상승추세 : 종가가 200일 평균선보다 위에 있습니다.", "· 하락추세 : 종가가 200일 평균선보다 아래에 있습니다."] if trend else []) + [
         "· 수수료 · 세금 : 반영하지 않습니다.",
         f"· 미국 종목 : 금액은 현재 환율(1달러 {FX:,.0f}원)로 원화로 바꾸고, 수익률은 달러 그대로 계산합니다.",
         "· 저장 위치 : 이 브라우저에만 저장합니다. 방문 기록을 지우면 함께 지워집니다.",
         f"· 다른 기기로 옮기기 : 보낸 내용만 {KEEP_DAYS}일 동안 보관하고, 받으면 바로 지웁니다. 운영자는 열람하지 않습니다.",
         "· 추천 없음 : 공개 페이지의 정보를 보유 종목만 모아 보여 드립니다. 종목 추천이나 매매 판단을 드리지 않습니다."])
-    return f'<span style="display:inline-flex;align-items:center;">종가 기준입니다{dk.tip(text)}</span>'   # 문구 = `종가 기준입니다` 만
+    # 길면 낱말 묶음 사이에서만 꺾이게(`평균 / 선` 처럼 낱말 안에서 꺾이던 것) — 묶음마다 한 줄 고정
+    words = ("".join(f'<span style="white-space:nowrap;">{w}</span> ' for w in ("종가 기준 ·", "추세 200일 평균선")).strip()
+             if trend else "종가 기준입니다")
+    if trend:   # ? 는 처음부터 글자 앞(MY 규칙 · 묶음 span 뒤에 두면 tips_to_front 가 마지막 묶음 앞으로 옮김)
+        return f'<span style="display:inline;">{dk.tip(text).replace(f"margin:0 {dk.TIP_GAP}px;", "margin:0 4px 0 0;")}{words}</span>'
+    return f'<span style="display:inline;">{words}{dk.tip(text)}</span>'   # 줄글 = 길면 낱말 사이에서 꺾임(12-16)   # 문구 = `종가 기준입니다` 만
 
 
 def leave_link():

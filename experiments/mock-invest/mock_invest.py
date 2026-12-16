@@ -34,7 +34,7 @@ LOCK = {"us": 1.1, "kr": 1.3}   # 주문 가능 금액 묶기 = 마지막 종가
 FILL = {"us": "11월 24일(화) 아침 6시, 미국 장 마감 종가로 체결됩니다.",
         "kr": "11월 23일(월) 오후 3시 30분, 장 마감 종가로 체결됩니다."}
 FILL_SHORT = {"us": "11월 24일(화) 아침 체결", "kr": "11월 23일(월) 오후 체결"}
-DISCLAIM = "가상의 돈입니다. 실제 거래 · 현금 바꾸기 · 상금은 없으며, 세금은 실제 신고와 다를 수 있습니다."
+DISCLAIM = "가상의 금액입니다. 실제 거래 · 현금 바꾸기 · 상금은 없으며, 세금은 실제 신고와 다를 수 있습니다."
 
 # 예시 지갑 (수량, 평균 매수가, 산 날, 살 때 적은 이유)
 HOLD = {"NVDA": (1000, 182.40, "3월 5일", "데이터센터 매출이 두 분기 연속 예상을 넘었고, 다음 분기 안내도 올렸다."),
@@ -121,8 +121,8 @@ def cash_card():
     lock = 500 * 154.83 * LOCK["us"]
     rows = [("원화", MS.won_html(CASH_KRW, 16), "주문 가능"),
             ("달러", f'{usd(CASH_USD)}', f"원화로 약 {wonfmt(CASH_USD * FX)}"),
-            ("주문에 묶인 돈", f'{usd(lock)}', "체결 대기 주문 · 체결 뒤 남는 돈은 풀림")]
-    out = "".join(dk.crow(esc(n), v, esc(sub), first=(i == 0), nowrap=True) for i, (n, v, sub) in enumerate(rows))
+            ("주문에 필요한 금액", f'{usd(lock)}', "체결 대기 주문 · 체결 뒤 남는 금액은 풀림")]
+    out = "".join(dk.crow(esc(n), v, esc(sub), first=(i == 0), nowrap=True, sub_block=True, left=55) for i, (n, v, sub) in enumerate(rows))   # 왼쪽 55% — 원화 금액이 카드 밖으로 나가지 않게 · 보조 줄 = 이름 아래(원화 `주문 가능`도 달러처럼, 12-16 사용자)
     btn = (f'<span style="display:block;padding:0 12px 14px;"><a data-mock="1" style="{MS.WHITE_BTN}width:100%;">달러 → 원화 바꾸기</a></span>')
     return f'<div data-cards="1" style="margin:0 0 8px;"><span data-grid="2" style="{dk.MULTI}">{out}{btn}</span></div>'
 
@@ -149,8 +149,14 @@ def pending_card(st):
         s = st[k]
         col = dk.UP if side == "매수" else dk.DOWN
         lab = f'<span style="display:inline-block;margin-right:6px;padding:0 6px;border:1px solid {col};border-radius:4px;color:{col};font-size:13px;line-height:20px;font-weight:700;">{side}</span>'
-        left = MS.stock_left(s, lab + esc(f"{q:,}주 · {FILL_SHORT[s['m']]}"))
-        rows.append(f'<span style="{dk.MULTI_ROW}{"" if i == 0 else dk.MULTI_SEP}">{left}<a data-mock="1" style="{MS.WHITE_BTN}font-size:14px;padding:6px 12px;">취소</a></span>')
+        # 12-16 사용자: 윗줄 = `매수` 라벨 + `500주 · 체결 시각`(가운데 정렬) · 아랫줄 = 로고 + 종목명(종목 줄과 같은 간격)
+        lab = lab.replace("display:inline-block;margin-right:6px;", "display:inline-block;flex:none;")
+        sub = esc(f"{q:,}주 · {FILL_SHORT[s['m']]}")
+        top = (f'<span style="display:flex;align-items:center;gap:6px;margin-bottom:6px;font-size:{dk.TINY};line-height:{dk.LH_TINY};color:{dk.NOTE};white-space:nowrap;">{lab}{sub}</span>')
+        name = re.sub(r'<span style="display:block;margin-top:3px;[^"]*"></span>', "", MS.stock_left(s, ""))   # 보조 줄 없는 종목 줄 왼쪽(로고 · 이름)
+        left = f'<span style="display:block;min-width:0;flex:1 1 auto;">{top}{name}</span>'
+        rows.append(f'<span data-mi-pend style="{dk.MULTI_ROW}{"" if i == 0 else dk.MULTI_SEP}">{left}'
+                    f'<a role="button" data-mi-cancel="{esc(s["n"])} {side}" style="{MS.WHITE_BTN}font-size:14px;padding:6px 12px;">취소</a></span>')
     return f'<div data-cards="1" style="margin:0 0 8px;"><span data-grid="2" style="{dk.MULTI}">{"".join(rows)}</span></div>'
 
 
@@ -174,14 +180,15 @@ def tax_tab():
     # 12-15 사용자: 머리 카드 글자 굵게 뺌 · 신고 · 정산 줄은 회색 상자 밖 아래 안내 줄(ⓘ) · 아래 설명도 안내 줄
     head = dk.dcard(
         f'<div style="display:flex;justify-content:space-between;align-items:baseline;gap:12px;"><span style="font-size:17px;line-height:24px;font-weight:400;color:#111;">올해 예상 양도세</span>'
-        f'<span style="font-size:21px;line-height:28px;font-weight:400;color:#111;">{MS.won_html(tax, 21)}</span></div>', "neutral")
+        f'<span style="font-size:16px;line-height:24px;font-weight:400;color:#111;white-space:nowrap;"><b style="font-weight:700;">{tax:,.0f}</b><span style="font-size:14px;"> 원</span></span></div>', "neutral")   # 숫자 = 총 수익 금액 꼴 (12-16 사용자)
     when = f'<p style="{MS.SMALL}">{dk.INFO_ICON}미국 주식 · 2027년 5월 신고 · 6월 1일 정산 때 지갑에서 빠집니다</p>'
     rows = [(n, sub, MS.updown(v, MS.won_html(v, 16), 16, tri=False)) for n, sub, v in sells]
     rows += [("판 이익 · 손실 합계", "올해 1월 ~ 12월에 판 미국 주식", MS.won_html(net, 16)),
              ("기본 공제", "1년에 한 번", "− " + MS.won_html(2_500_000, 16)),
              ("세금 매기는 금액", "", MS.won_html(base, 16)),
              ("세율 22%", "양도소득세 20% + 지방소득세 2%", MS.won_html(tax, 16))]
-    calc = "".join(dk.crow(esc(n), v, esc(sub), first=(i == 0), nowrap=True) for i, (n, sub, v) in enumerate(rows))
+    thin = lambda v: f'<span style="font-weight:400;">{v}</span>'   # noqa: E731 — 세금 탭 오른쪽 금액 = 굵게 없음 (12-16 사용자)
+    calc = "".join(dk.crow(esc(n), thin(v), esc(sub), first=(i == 0), nowrap=True) for i, (n, sub, v) in enumerate(rows))
     calc_card = f'<div data-cards="1" style="margin:0 0 8px;"><span data-grid="2" style="{dk.MULTI}">{calc}</span></div>'
     note = (f'<p style="{MS.SMALL}">{dk.INFO_ICON}수수료 · 환전 비용은 키움증권 영웅문S# 기본 요율(이벤트 우대 없음) 그대로입니다. 아직 팔지 않은 종목의 이익 · 손실은 올해 세금에 들어가지 않습니다. 판 금액과 산 금액은 각각 그날 환율로 원화로 바꿔 계산합니다.</p>')
     # 올해 낸 비용 = 보조 줄은 이름 아래 한 줄, 미국 | 한국 은 세로 구분선(가운데 정렬) (12-15 사용자)
@@ -189,7 +196,7 @@ def tax_tab():
     two = lambda a, b: f'<span style="display:inline-flex;align-items:center;">{a}{bar}{b}</span>'   # noqa: E731
     paid = [("매매 수수료", two("미국 0.25%", "한국 0.015%"), 2_467_000), ("환전 비용", "1달러마다 매매기준율의 1%", 5_210_000),
             ("배당 세금", two("미국 15%", "한국 15.4%"), 165_000), ("증권거래세", "한국 주식 팔 때 0.20% · 올해 판 것 없음", 0)]   # 예시 거래 기록(record_tab)으로 계산한 값
-    paid_rows = "".join(dk.crow(esc(n), MS.won_html(v, 16), sub, first=(i == 0), nowrap=True, sub_block=True) for i, (n, sub, v) in enumerate(paid))
+    paid_rows = "".join(dk.crow(esc(n), thin(MS.won_html(v, 16)), sub, first=(i == 0), nowrap=True, sub_block=True) for i, (n, sub, v) in enumerate(paid))
     paid_card = f'<div data-cards="1" style="margin:0 0 8px;"><span data-grid="2" style="{dk.MULTI}">{paid_rows}</span></div>'
     return (dk.section("세금", head + when + calc_card + note, one_line=True, tab="세금")
             + dk.section("올해 낸 비용은?", paid_card, one_line=True, tab="세금"))
@@ -340,7 +347,7 @@ def ranking_page():
 def start_page():
     rules = [("체결", "주문한 뒤 처음 오는 장 마감 종가로 체결됩니다. 장중 체결은 없습니다."),
              ("비용 · 세금", "키움증권 앱 기본 수수료(한국 0.015% · 미국 0.25%) · 환전 비용 1% · 증권거래세 0.20% · 배당 세금 · 미국 주식 양도세(250만 원 공제 뒤 22%)를 실전처럼 뗍니다."),
-             ("달러", "미국 주식은 달러로 사고, 판 돈은 달러로 남습니다. 환율이 수익과 세금에 들어갑니다."),
+             ("달러", "미국 주식은 달러로 사고, 판 금액은 달러로 남습니다. 환율이 수익과 세금에 들어갑니다."),
              ("다시 시작", "충전은 없습니다. 1년에 2번 10억 원으로 다시 시작할 수 있고, 지난 기록은 남습니다."),
              ("순위", "참가자가 100명이 되면 열립니다. 별명과 성적만 보입니다.")]
     out = "".join(dk.crow(esc(n), "", esc(t), first=(i == 0), sub_block=True) for i, (n, t) in enumerate(rules))
@@ -484,7 +491,7 @@ function calc(side){var q=Math.floor(+String(sh.querySelector('[data-mi-q='+side
    if(m==='us'){var need=Math.max(lk-usd,0);h+=row('원화에서 자동 환전',need>0?'약 '+won(need*fx*1.01)+' (1달러 '+Math.round(fx).toLocaleString('ko-KR')+'원 + 환전 비용 1%)':'없음 (달러로 충분)');}}
  else{var tax=m==='kr'?amt*0.002:0;h+=row('예상 금액 (마지막 종가 기준)',money(amt))+row('수수료 '+(fee*100).toFixed(m==='us'?2:3)+'%'+FT,'− '+money(f));
    if(m==='kr')h+=row('증권거래세 0.20%','− '+money(tax));
-   h+=row('받을 돈 (예상)',money(amt-f-tax),'sum');var g=(c-avg)*q-f-tax;
+   h+=row('받을 금액 (예상)',money(amt-f-tax),'sum');var g=(c-avg)*q-f-tax;
    h+=row('수익 (예상)','<span style="color:'+(g>=0?'#d93025':'#1a73e8')+';">'+(g>=0?'+':'−')+money(g)+'</span>');
    if(m==='us')h+=row('SEC 수수료','없음 (키움 기준)');
    if(m==='us')h+=row('양도세','올해 판 이익 · 손실에 더해져 내년 5월 22%');}   /* 한국 = 양도세 없음 → 줄을 안 보인다 */
@@ -688,13 +695,13 @@ NEW_MARK = (f'<span aria-label="읽지 않음" style="flex:none;display:inline-f
 def alerts_body():
     """알림 = 정산이 회원 지갑 파일에 적는 것(새 요청 0). 읽음 표시는 이 브라우저에만. 보관 = 지갑의 거래 기록에 전부 남고, 알림 목록은 최근 30일."""
     A = [  # (읽음, 날짜 시각, 종류, 제목, 보조)
-        (False, "11월 20일 16:05", "배당", "삼성전자 배당이 들어왔습니다", "800주 × 370원 = 296,000원 − 세금 15.4% · 받은 돈 250,416원"),
-        (False, "11월 14일 07:05", "체결", "애플 300주 매도가 체결되었습니다", "$231.40 · 받은 돈 $69,246.45 (수수료 0.25%) · 올해 양도세 계산에 들어갑니다"),
-        (True, "11월 4일 07:05", "일부 체결", "마이크로소프트 매수가 일부만 체결되었습니다", "100주 중 64주 체결 · 36주는 체결 때 돈이 모자라 취소되었습니다"),
+        (False, "11월 20일 16:05", "배당", "삼성전자 배당이 들어왔습니다", "800주 × 370원 = 296,000원 − 세금 15.4% · 받은 금액 250,416원"),
+        (False, "11월 14일 07:05", "체결", "애플 300주 매도가 체결되었습니다", "$231.40 · 받은 금액 $69,246.45 (수수료 0.25%) · 올해 양도세 계산에 들어갑니다"),
+        (True, "11월 4일 07:05", "일부 체결", "마이크로소프트 매수가 일부만 체결되었습니다", "100주 중 64주 체결 · 36주는 체결 때 금액이 모자라 취소되었습니다"),
         (True, "10월 2일 16:05", "체결", "SK하이닉스 50주 매수가 체결되었습니다", "1,382,000원 · 수수료 0.015%"),
         (True, "9월 2일 16:05", "체결", "SK하이닉스 70주 매수가 체결되었습니다", "1,418,000원 · 수수료 0.015%"),
-        (True, "8월 19일 07:05", "체결", "테슬라 500주 매도가 체결되었습니다", "$331.20 · 받은 돈 $165,186.00"),
-        (True, "8월 6일 07:05", "배당", "마이크로소프트 배당이 들어왔습니다", "200주 × $0.91 = $182.00 − 세금 15% · 받은 돈 $154.70"),
+        (True, "8월 19일 07:05", "체결", "테슬라 500주 매도가 체결되었습니다", "$331.20 · 받은 금액 $165,186.00"),
+        (True, "8월 6일 07:05", "배당", "마이크로소프트 배당이 들어왔습니다", "200주 × $0.91 = $182.00 − 세금 15% · 받은 금액 $154.70"),
     ]
     COL = {"체결": "#111", "일부 체결": dk.WARN, "배당": "#6B7280"}
 

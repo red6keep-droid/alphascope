@@ -59,6 +59,13 @@ esc = MS.esc
 GRAY = dk.NOTE
 
 
+# 콘텐츠 탭(테두리 탭) 꼴 — 높이 39(위아래 8 + 테두리 1.5, 12-16 사용자: 44 → 5 줄임) · 글자 15 · 테두리 1.5 · 고른 탭 = 테두리 자체를 검정 · 굵게.
+# MY 보유 종목 `미국 · 한국 · 자산 …` · 모의투자 자산 · 뉴스 페이지 종목 고르기(12-16 사용자)가 같이 쓴다
+CONTENT_CSS = ('<style>.sl-joined.sl-content .seg{position:relative;padding:8px 14px;font-size:15px;border-width:1.5px;}'
+               '.sl-joined.sl-content .seg+.seg{border-left:1.5px solid #E2E8F0;margin-left:-1.5px;}'
+               '.sl-joined.sl-content .seg[aria-selected="true"]{z-index:1;font-weight:700;border-color:#111;box-shadow:none;}</style>')
+
+
 def subtabs(key, items, top=0, switch=False, content=False):
     """탭 안 하위 탭 — 관심 종목 탭의 그룹 알약 줄(종목 모아보기 `.seg-row.sl-joined`)과 같은 꼴로 네 탭을 통일.
     items = [(이름, 본문)], 첫 칸이 열린 채. 누르면 title_js 의 [data-sub] 장치가 칸을 바꾼다.
@@ -71,9 +78,7 @@ def subtabs(key, items, top=0, switch=False, content=False):
         row = f'<div class="seg-row sl-joined{" sl-content" if content else ""}" role="tablist" style="margin:{top}px 0 12px;">{btns}</div>'
     if content:
         # 고른 탭 = 테두리 선 자체를 검정으로(안쪽 그림자 X) — 옆 칸과 테두리를 겹쳐(-1.5) 고른 칸이 위로 올라와 바깥 선과 같은 자리 (12-15 사용자)
-        row = ('<style>.sl-joined.sl-content .seg{position:relative;padding:10.5px 14px;font-size:15px;border-width:1.5px;}'
-               '.sl-joined.sl-content .seg+.seg{border-left:1.5px solid #E2E8F0;margin-left:-1.5px;}'
-               '.sl-joined.sl-content .seg[aria-selected="true"]{z-index:1;font-weight:700;border-color:#111;box-shadow:none;}</style>' + row)   # 콘텐츠 탭 = 높이 44(위아래 10.5 + 테두리 1.5) · 글자 15 · 테두리 1.5 · 고른 탭 굵게
+        row = CONTENT_CSS + row
     return row + "".join(f'<div data-subp="{key}:{i}"{"" if i == 0 else " hidden"}>{b}</div>' for i, (_, b) in enumerate(items))
 
 
@@ -88,9 +93,12 @@ MYNAV_CSS = """<style>
  .as-tabbar.my-two{grid-template-columns:repeat(5,1fr) 52px !important;}
  .as-tabbar.my-two[data-set=a] a[data-set=b],.as-tabbar.my-two[data-set=b] a[data-set=a]{display:none !important;}
  .my-tog{position:relative;display:flex;align-items:center;justify-content:center;margin:12px 0;padding:0;border:0;border-left:1px solid #E2E8F0;background:none;cursor:pointer;-webkit-tap-highlight-color:transparent;}
- .my-tog i{position:relative;display:block;width:22px;height:38px;box-sizing:border-box;border:2px solid #111;border-radius:11px;}
- .my-tog i::after{content:'';position:absolute;left:3px;top:3px;width:12px;height:12px;border-radius:6px;background:#111;transition:top .15s;}
- .as-tabbar[data-set=b] .my-tog i::after{top:19px;}
+ .my-tog i{position:relative;display:block;width:18px;height:30px;box-sizing:border-box;border:1px solid #111;border-radius:9px;}   /* 12-16 사용자: 선 1 · 22×38 → 18×30 */
+ .my-tog i::after{content:'';position:absolute;left:3px;top:3px;width:10px;height:10px;border-radius:5px;background:#111;transition:top .2s cubic-bezier(.2,.8,.2,1);}
+ .as-tabbar[data-set=b] .my-tog i::after{top:15px;}
+ .as-tabbar.my-two a.my-up{animation:myUp .34s cubic-bezier(.2,.8,.2,1) both;}   /* 바꿀 때 새 칸들이 왼쪽부터 차례로 밑에서 올라옴(12-16 사용자) */
+ @keyframes myUp{from{opacity:0;transform:translateY(14px);}to{opacity:1;transform:none;}}
+ @media (prefers-reduced-motion:reduce){.as-tabbar.my-two a.my-up{animation:none;}}
  a[aria-label="목업 목록으로"]{bottom:calc(86px + env(safe-area-inset-bottom)) !important;}   /* 목업 서버 `목록` 버튼이 토글을 덮지 않게(목업에만 있는 버튼) */
 }
 </style>"""
@@ -116,7 +124,9 @@ def tabbar(here="my", signed=True):
     tog = "<button class='my-tog' type='button' aria-label='하단 메뉴 바꾸기'><i></i></button>"
     nav = nav.replace("<nav aria-label='주요 페이지' class='as-tabbar'>", "<nav aria-label='주요 페이지' class='as-tabbar my-two' data-set='b'>").replace("</nav>", b + tog + "</nav>")
     js = ("<script>(function(){var nav=document.querySelector('.as-tabbar.my-two');if(!nav)return;var here=" + json.dumps(here) + ";"
-          "nav.querySelector('.my-tog').addEventListener('click',function(){nav.setAttribute('data-set',nav.getAttribute('data-set')==='a'?'b':'a');});"
+          "nav.querySelector('.my-tog').addEventListener('click',function(){var s=nav.getAttribute('data-set')==='a'?'b':'a';nav.setAttribute('data-set',s);"
+          # 새로 보이는 칸(홈 칸은 두 메뉴가 같이 써서 제외) = 왼쪽부터 0.05초씩 늦게 밑에서 올라옴
+          "nav.querySelectorAll('a[data-set=\"'+s+'\"]').forEach(function(x,i){x.classList.remove('my-up');void x.offsetWidth;x.style.animationDelay=(i*50)+'ms';x.classList.add('my-up');});});"
           # 지금 칸 = MY 메뉴는 그 페이지 칸, 기본 메뉴는 MY 칸(MY 쪽 화면 모두)
           "function mark(){nav.querySelectorAll('a').forEach(function(x){var k=x.getAttribute('data-tab'),s=x.getAttribute('data-set');"
           "var on=s==='a'?k==='my':k===here;"
@@ -154,8 +164,8 @@ def hold_foot(left=""):
     """종목 목록 끝 한 줄 — 왼쪽 `left`(MY = `종가 기준입니다 ?`) · 오른쪽 `⊕ 보유 종목 추가`(누르면 아래에서 입력 창이 올라옴).
     `종목 편집`은 이 줄에서 빼고 `가격` 스위치 줄 오른쪽 연필로 (12-14 밤 사용자). 이름 = `보유 종목 추가`(12-14 밤 사용자)."""
     return (f'<div style="display:flex;align-items:center;justify-content:space-between;gap:12px;padding:6px {dk.ALIGN_PX}px 4px;">'
-            f'<span style="font-size:{dk.TINY};line-height:{dk.LH_TINY};color:{dk.NOTE};">{left}</span>'
-            f'<a data-ms-add="1" role="button" style="{LINK_ADD}">{WG.M.PLUS_ICON}보유 종목 추가</a></div>')
+            f'<span style="min-width:0;font-size:{dk.TINY};line-height:{dk.LH_TINY};color:{dk.NOTE};word-break:keep-all;">{left}</span>'   # 문장이 길면 이 칸만 줄바꿈
+            f'<a data-ms-add="1" role="button" style="{LINK_ADD}flex:none;white-space:nowrap;">{WG.M.PLUS_ICON}보유 종목 추가</a></div>')
 
 
 WHAT = ("보유 종목 · 수량 · 평균 매수가를 적어 두면 수익금 · 수익률을 매일 종가로 계산합니다.",
@@ -251,7 +261,7 @@ def flow_block(ns, start, rows, note, extra=""):
     panes = []
     for ci, (c, title, me_n, me_end, mk_n, mk_end) in enumerate(rows):
         days, me = flow_series(f"{ns}{c}", start, me_end, 0.9 if c != "전체" else 0.6)
-        _, mk = flow_series(f"{ns}{c}mk", start, mk_end, 0.6 if c != "전체" else 0.45)
+        _, mk = flow_series(f"{ns}{c}mk", start, mk_end or 0, 0.6 if c != "전체" else 0.45)   # mk_n 없음 = 비교선 없음(전체, 12-16 사용자)
         for pi, per in enumerate(("월별", "주별", "일별")):
             d1, a = flow_pick(days, me, per)
             _, b = flow_pick(days, mk, per)
@@ -259,8 +269,8 @@ def flow_block(ns, start, rows, note, extra=""):
             # 주별 · 일별 = 촘촘한 선을 넓게 그려 넘겨 보기(처음엔 최신 쪽) — 한 칸 주 28px · 날 12px
             # 월별 · 주별 = 점마다 숫자, 일별 = 최근 한 달(21거래일)만 숫자 · 그 앞은 점만. 셋 다 점을 누르면 말풍선(날짜 · 내 값 · 비교 값) (12-15 사용자)
             when = (lambda d: f"{int(d[5:7])}월 말") if per == "월별" else (lambda d: md(d))   # 날짜 = 11.20 꼴 (12-16 사용자)
-            pops = [f"{me_n} {pct(x)} · {MK_SHORT.get(c, mk_n)} {pct(z)}" for x, z in zip(a, b)]   # 날짜는 아래 가로축 꼬리표로 (12-15)
-            card = dk.trend_card("", labels, [(me_n, a, dk.CHART_MAIN, "solid"), (mk_n, b, dk.CHART_CMP, "dash")], pct,
+            pops = [f"{me_n} {pct(x)}" + (f" · {MK_SHORT.get(c, mk_n)} {pct(z)}" if mk_n else "") for x, z in zip(a, b)]   # 날짜는 아래 가로축 꼬리표로 (12-15)
+            card = dk.trend_card("", labels, [(me_n, a, dk.CHART_MAIN, "solid")] + ([(mk_n, b, dk.CHART_CMP, "dash")] if mk_n else []), pct,
                                  dots_all=True, step=40 if per == "일별" else 46, pops=pops, pop_dates=[when(d) for d in d1], end_updown=True, fit=per == "월별")   # 월별 = 카드 폭에 꽉 차게 · 일별도 모든 점에 숫자 (12-16 사용자)
             span = {"월별": "", "주별": "· 최근 6개월을 주마다 보여 줍니다.\n", "일별": "· 최근 3개월을 날마다 보여 줍니다.\n"}[per]
             tip = f"{span}· 점을 누르면 그날 날짜와 값이 나옵니다.\n· {note}" + (f"\n· {extra}" if extra else "")
@@ -291,7 +301,7 @@ def hold_flow(held):
     """보유 종목 자산 흐름 — 매수 금액 대비 %. 실제 = 적어 둔 날부터 브라우저가 매일 종가 × 그날 수량으로 한 줄씩 쌓는다(지난날로 거슬러 만들지 않음). 목업 값 = 예시."""
     us = [h for h in held if h[0]["m"] == "us"]
     kr = [h for h in held if h[0]["m"] == "kr"]
-    rows = [("전체", "매수 금액 대비 수익률(%)", "내 보유 종목", gain_pct(held), "시장 (코스피 · S&P 500 반반)", -0.5)]
+    rows = [("전체", "매수 금액 대비 수익률(%)", "내 보유 종목", gain_pct(held), None, None)]   # 전체 = 비교 대상 없음(미국 · 한국이 섞여 맞는 시장이 없음, 12-16 사용자)
     rows += [("미국", "미국 종목의 매수 금액 대비 수익률(%)", "미국 보유 종목", gain_pct(us), "S&P 500", 3.2)] if us else []
     rows += [("한국", "한국 종목의 매수 금액 대비 수익률(%)", "한국 보유 종목", gain_pct(kr), "코스피", -4.1)] if kr else []
     return flow_block("hold", "2026-09-01", rows, "보유 종목을 처음 적은 날부터 매일 종가로 쌓입니다. 전체 = 미국 종목을 그날 환율로 원화로 바꿔 더한 값입니다.")
@@ -301,7 +311,7 @@ def mi_flow(held3, total_pct):
     """모의투자 자산 흐름 — 전체 = 처음 10억 대비(현금 포함), 미국 · 한국 = 그 나라 종목의 매수 금액 대비. 목업 값 = 예시."""
     us = [h for h in held3 if h[0]["m"] == "us"]
     kr = [h for h in held3 if h[0]["m"] == "kr"]
-    rows = [("전체", "처음 10억 원 대비 수익률(%)", "내 자산", total_pct, "시장 (코스피 · S&P 500 반반)", -6.8),
+    rows = [("전체", "처음 10억 원 대비 수익률(%)", "내 자산", total_pct, None, None),   # 전체 = 비교 대상 없음 (12-16 사용자)
             ("미국", "미국 종목의 매수 금액 대비 수익률(%)", "미국 종목", gain_pct(us), "S&P 500", -4.7),
             ("한국", "한국 종목의 매수 금액 대비 수익률(%)", "한국 종목", gain_pct(kr), "코스피", -8.9)]
     return flow_block("mi", "2026-03-02", rows, "모의투자를 시작한 날부터 매일 장 마감 정산 때 쌓입니다. 전체에는 현금이 들어갑니다.", extra=MI.DISCLAIM)
@@ -328,8 +338,18 @@ TAX_TIP = ("· 증권거래세 : 한국 주식을 팔 때 판 금액의 0.20%\n"
            "· 미국 주식 금액은 1달러 " + f"{MS.FX:,.0f}" + "원으로 바꿔 셉니다.")
 
 
-RATE_TIP = ("· 수익률 : 받은 돈 ÷ 산 돈 − 1\n· 받은 돈 : 판 금액 − 팔 때 수수료 − 증권거래세(한국)\n· 산 돈 : 그날 평균 매수가 × 수량 + 살 때 수수료\n"
+RATE_TIP = ("· 수익률 : 받은 금액 ÷ 산 금액 − 1\n· 받은 금액 : 판 금액 − 팔 때 수수료 − 증권거래세(한국)\n· 산 금액 : 그날 평균 매수가 × 수량 + 살 때 수수료\n"
             "· 미국 주식 양도세는 한 해를 모아 내므로 종목마다 빼지 않고 아래 `낸 수수료 · 세금`에 따로 적습니다.")
+
+
+DIV_TIP = "· 받은 배당 : 고른 기간에 받은 배당입니다. 미국 주식 배당은 미국에서 세금 15%를 떼고 받습니다."
+
+
+def small_head(text, tip):
+    """수익 탭 제목 = 종목 페이지 그래프 제목 꼴(dk.CHART_TITLE — 앞 ※ · 16 굵게) + ? 툴팁은 글자 끝 (12-16 사용자:
+    `올해 낸 수수료 · 세금은?` · `받은 배당은?` · `해마다 성적은?`). 설명은 모두 이 ? 하나에. ? 는 tips_to_front 가 앞으로 옮기지 않게 주석으로 띄움."""
+    return (f'<div style="display:flex;align-items:center;position:relative;margin:24px 0 8px;padding:0 {dk.ALIGN_PX}px;">'
+            f'{dk.CHART_TITLE.replace("display:block;", "display:inline;")}{esc(text.rstrip("?"))}</span><!---->{dk.tip(tip).replace("top:-1px;", "top:0;")}</div>')   # 글자 끝 ? 뺌(툴팁 ? 와 두 개) · 툴팁 1 내림 (12-16 사용자)
 
 
 def iso(d):
@@ -338,7 +358,7 @@ def iso(d):
     return f"2026-{int(m.group(1)):02d}-{int(m.group(2)):02d}"
 
 
-PERIOD_IN = "height:36px;box-sizing:border-box;padding:0 8px;border:1px solid #E2E8F0;border-radius:8px;background:#fff;font:inherit;font-size:15px;color:#111;min-width:0;flex:1 1 0;"
+PERIOD_IN = "height:41px;box-sizing:border-box;padding:0 8px;border:1px solid #E2E8F0;border-radius:8px;background:#fff;font:inherit;font-size:15px;color:#111;min-width:0;flex:1 1 0;"
 
 
 CAL_ICON = (f'<svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none;display:block;">'
@@ -346,23 +366,22 @@ CAL_ICON = (f'<svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke
 
 
 def period_bar(custom=False):
-    """수익률 기간 = `1개월 · 3개월 · 올해 · 전체`(스위치 꼴) + 날짜 두 칸(시작 ~ 끝). 고르면 그 기간에 판 줄 · 배당만 보이고 합계를 다시 센다(REC_JS).
-    custom = 모의투자 (12-15 사용자): 스위치에 `직접 입력` 을 더하고, 스위치 오른쪽에 고른 기간 날짜를 달력 아이콘과 글자로.
-    날짜 두 칸은 `직접 입력` 을 골랐을 때만 아래에 열린다(앞에 달력 아이콘). 폭이 모자라면 날짜 글자는 다음 줄 오른쪽으로."""
-    keys = ("1개월", "3개월", "올해", "전체") + (("직접 입력",) if custom else ())
-    seg = "".join(f'<button class="seg" type="button" data-rp="{k}" aria-selected="{"true" if k == "올해" else "false"}">{k}</button>' for k in keys)
-    if custom:
-        return (f'<div style="margin:0 0 10px;"><div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin:0 0 8px;">'
-                f'<div class="mkt-tabs seg-row" role="tablist" aria-label="기간" style="margin:0;">{seg}</div>'
-                f'<span style="margin-left:auto;display:inline-flex;align-items:center;gap:4px;font-size:{dk.TINY};line-height:{dk.LH_TINY};color:{dk.NOTE};white-space:nowrap;">{CAL_ICON}<span data-rtext></span></span></div>'
-                f'<div data-rcustom hidden style="display:flex;align-items:center;gap:8px;"><span style="color:{dk.NOTE};">{CAL_ICON}</span><input type="date" data-rd="from" aria-label="시작 날짜" style="{PERIOD_IN}">'
-                f'<span style="color:{dk.NOTE};">~</span><input type="date" data-rd="to" aria-label="끝 날짜" style="{PERIOD_IN}"></div></div>')
-    return (f'<div style="margin:0 0 10px;"><div class="mkt-tabs seg-row" role="tablist" aria-label="기간" style="margin:0 0 8px;">{seg}</div>'
-            f'<div style="display:flex;align-items:center;gap:8px;"><input type="date" data-rd="from" aria-label="시작 날짜" style="{PERIOD_IN}">'
-            f'<span style="color:{dk.NOTE};">~</span><input type="date" data-rd="to" aria-label="끝 날짜" style="{PERIOD_IN}"></div></div>')
+    """수익률 기간 = `전체 · 1개월 · 3개월 · 6개월 · 직접 입력`(스위치 꼴, 처음 = 전체) — 12-16 사용자: 보유 종목도 모의투자처럼 직접 입력 · 전체가 맨 앞 · 기본.
+    고르면 그 기간에 판 줄 · 배당만 보이고 합계를 다시 센다(REC_JS). 스위치 오른쪽 = 고른 기간 날짜(달력 아이콘 + 글자, 폭이 모자라면 다음 줄 오른쪽).
+    날짜 두 칸은 `직접 입력` 을 골랐을 때만 아래에 열린다. 달력 아이콘 = 입력 칸 안 왼쪽(12-16 사용자). custom 은 옛 호출 이름 — 두 화면 모두 같은 꼴."""
+    keys = ("전체", "1개월", "3개월", "직접 입력")   # 12-16 사용자: 6개월 뺌
+    seg = "".join(f'<button class="seg" type="button" data-rp="{k}" aria-selected="{"true" if k == "전체" else "false"}">{k}</button>' for k in keys)
+    box = lambda k, lab: (f'<span style="position:relative;display:block;flex:1 1 0;min-width:0;">'   # noqa: E731
+                          f'<span style="position:absolute;left:10px;top:0;bottom:0;display:flex;align-items:center;color:{dk.NOTE};pointer-events:none;z-index:1;">{CAL_ICON}</span>'
+                          f'<input type="date" data-rd="{k}" aria-label="{lab}" style="{PERIOD_IN}display:block;width:100%;min-width:0;max-width:100%;padding-left:30px;border-color:#6B7280;-webkit-appearance:none;appearance:none;"></span>')   # 테두리 = 주문 창 수량 칸처럼 진하게 · 칸 폭을 넘지 않게 (12-16 사용자)
+    return (f'<div style="margin:0 0 10px;"><div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin:0 0 8px;">'
+            f'<div class="mkt-tabs seg-row" role="tablist" aria-label="기간" style="margin:0;">{seg}</div>'
+            f'<span style="margin-left:auto;display:inline-flex;align-items:center;gap:4px;font-size:{dk.TINY};line-height:{dk.LH_TINY};color:{dk.NOTE};white-space:nowrap;">{CAL_ICON}<span data-rtext></span></span></div>'
+            f'<div data-rcustom hidden style="display:flex;align-items:center;gap:8px;">{box("from", "시작 날짜")}'
+            f'<span style="color:{dk.NOTE};">~</span>{box("to", "끝 날짜")}</div></div>')
 
 
-REC_JS = ("<style>[data-rg] [data-d][hidden],[data-rg] [hidden][data-rcard],[data-rg] [data-rsec][hidden],[data-rec-sumrow][hidden],[data-rcustom][hidden]{display:none !important;}</style><script>(function(){var UP='" + dk.UP + "',DN='" + dk.DOWN + "',FIRST={};"
+REC_JS = ("<style>[data-rg] [data-d][hidden],[data-rg] [hidden][data-rcard],[data-rg] [data-rsec][hidden],[data-rec-sumrow][hidden],[data-rcustom][hidden]{display:none !important;}[data-rd]{position:relative;overflow:hidden;}[data-rd]::-webkit-date-and-time-value{text-align:left;min-width:0;}[data-rd]::-webkit-calendar-picker-indicator{position:absolute;inset:0;width:auto;height:auto;margin:0;padding:0;opacity:0;cursor:pointer;}</style><script>(function(){var UP='" + dk.UP + "',DN='" + dk.DOWN + "',FIRST={},CD=" + json.dumps(dk.CARD_DIR) + ";"
           "function today(){var m=/[?&]today=(\\d{4}-\\d\\d-\\d\\d)/.exec(location.search);return m?m[1]:new Date(Date.now()+9*36e5).toISOString().slice(0,10);}"
           "function fmt(s){if(s==='0000'||s==='9999')return '';var y=s.slice(0,4);return (y===today().slice(0,4)?'':y+'.')+(+s.slice(5,7))+'.'+s.slice(8,10);}"
           "function back(n){var t=new Date(today()+'T00:00:00Z');t.setUTCMonth(t.getUTCMonth()-n);return t.toISOString().slice(0,10);}"
@@ -370,13 +389,13 @@ REC_JS = ("<style>[data-rg] [data-d][hidden],[data-rg] [hidden][data-rcard],[dat
           "var L=G.querySelector('[data-rtext]');if(L)L.textContent=fmt(f)+' ~ '+fmt(t);"
           "G.querySelectorAll('[data-rcard]').forEach(function(c){var i=0;c.querySelectorAll('[data-d]').forEach(function(r){var d=r.getAttribute('data-d'),on=d>=f&&d<=t;r.hidden=!on;"
           "if(on){r.style.borderTop=i++?'1px solid #E2E8F0':'0';if(r.hasAttribute('data-g')){sum+=+r.getAttribute('data-g');n++;}}});c.hidden=!i;var sc=c.closest('[data-rsec]');if(sc)sc.hidden=!i;});"
-          "var S=G.querySelector('[data-rec-sum]');S.textContent=Math.abs(Math.round(sum)).toLocaleString('en-US');S.parentNode.style.color=sum>0?UP:sum<0?DN:'#6B7280';"
+          "var S=G.querySelector('[data-rec-sum]');S.textContent=Math.abs(Math.round(sum)).toLocaleString('en-US');S.parentNode.style.color=sum>0?UP:sum<0?DN:'#6B7280';var K=G.querySelector('[data-rec-sumcard]');if(K){var c=sum>0?CD.positive:sum<0?CD.negative:CD.neutral;K.style.background=c[0];K.style.borderColor=c[1];}"
           "G.querySelector('[data-rec-none]').hidden=!!n;G.querySelectorAll('[data-rec-sumrow]').forEach(function(x){x.hidden=!n;});}"
-          "function preset(G,k){var C=G.querySelector('[data-rcustom]');if(C)C.hidden=k!=='직접 입력';if(k==='직접 입력'){run(G);return;}var to=today(),fr=k==='1개월'?back(1):k==='3개월'?back(3):k==='올해'?to.slice(0,4)+'-01-01':G.getAttribute('data-rstart');"
+          "function preset(G,k){var C=G.querySelector('[data-rcustom]');if(C)C.hidden=k!=='직접 입력';var RT=G.querySelector('[data-rtext]');if(RT)RT.parentNode.style.display=k==='직접 입력'?'none':'inline-flex';if(k==='직접 입력'){run(G);return;}var to=today(),fr=k==='1개월'?back(1):k==='3개월'?back(3):k==='6개월'?back(6):k==='올해'?to.slice(0,4)+'-01-01':G.getAttribute('data-rstart');"
           "G.querySelector('[data-rd=from]').value=fr;G.querySelector('[data-rd=to]').value=to;run(G);}"
-          "document.querySelectorAll('[data-rg]').forEach(function(G){preset(G,'올해');"
+          "document.querySelectorAll('[data-rg]').forEach(function(G){preset(G,'전체');"
           "G.addEventListener('click',function(e){var b=e.target.closest('[data-rp]');if(!b)return;G.querySelectorAll('[data-rp]').forEach(function(x){x.setAttribute('aria-selected',x===b);});preset(G,b.getAttribute('data-rp'));});"
-          "G.addEventListener('change',function(e){if(!e.target.closest('[data-rd]'))return;G.querySelectorAll('[data-rp]').forEach(function(x){x.setAttribute('aria-selected',x.getAttribute('data-rp')==='직접 입력');});run(G);});});})();</script>")
+          "G.addEventListener('change',function(e){if(!e.target.closest('[data-rd]'))return;G.querySelectorAll('[data-rp]').forEach(function(x){x.setAttribute('aria-selected',x.getAttribute('data-rp')==='직접 입력');});var RT=G.querySelector('[data-rtext]');if(RT)RT.parentNode.style.display='none';run(G);});});})();</script>")
 
 
 def rec_tag(kind):
@@ -399,9 +418,9 @@ def hold_record(by_sym):
 def record_tabs(rec, by_sym, avg_map, why=None, paid=True, tail="", switch=True, split=False, extra=()):
     """기록 = 하위 탭 `매수 · 매도 · 수익률` (12-15 사용자).
       매수 = 추가 매수 · 직접 수정 · 처음 적음(평균 매수가가 바뀌는 줄) — 줄마다 낸 수수료
-      매도 = 판 줄 — 받은 돈(수수료 · 세금 뺌)
-      수익률 = 올해 판 종목마다 (받은 돈 − 산 돈) ÷ 산 돈 · 금액, 아래 낸 수수료 · 세금 합계. 수수료 · 세금 설명은 ? 툴팁.
-    산 돈 = 그날 평균 매수가 × 수량 + 살 때 수수료, 받은 돈 = 판 금액 − 팔 때 수수료 − 증권거래세(한국). 미국 = 원화로 바꿔 셈."""
+      매도 = 판 줄 — 받은 금액(수수료 · 세금 뺌)
+      수익률 = 올해 판 종목마다 (받은 금액 − 산 금액) ÷ 산 금액 · 금액, 아래 낸 수수료 · 세금 합계. 수수료 · 세금 설명은 ? 툴팁.
+    산 금액 = 그날 평균 매수가 × 수량 + 살 때 수수료, 받은 금액 = 판 금액 − 팔 때 수수료 − 증권거래세(한국). 미국 = 원화로 바꿔 셈."""
     def line(d, kind, name, amt, sub="", w="", fees=()):
         d = md(d)   # 날짜 = 11.20 꼴 (12-16)
         # 거래 줄 (12-15 모의투자 → 12-16 보유 종목도): 라벨 · 종목 이름 가운데 정렬, 수수료 · 증권거래세는 오른쪽 날짜 아래 = `10주 × 가격` 줄
@@ -410,9 +429,14 @@ def record_tabs(rec, by_sym, avg_map, why=None, paid=True, tail="", switch=True,
         left = [f'<span style="display:flex;align-items:center;font-size:16px;line-height:24px;font-weight:700;color:#111;">{rec_tag(kind)}{esc(name)}</span>',
                 f'<span style="font-size:15px;line-height:22px;color:#333;">{esc(amt)}</span>'] + ([f'<span style="font-size:{dk.TINY};line-height:{dk.LH_TINY};color:{dk.NOTE};">{sub}</span>'] if sub else [])
         n = max(len(left), len(right))
-        body = "".join(f'<span style="display:flex;justify-content:space-between;align-items:center;gap:10px;">{left[i] if i < len(left) else "<span></span>"}{right[i] if i < len(right) else ""}</span>' for i in range(n))
-        return (f'<span style="display:block;padding:{dk.SEP_GAP - dk.VP - 1}px 12px;{{SEP}}">{body}'
-                + (f'<span style="display:block;margin:4px 0 0;font-size:{dk.TINY};line-height:{dk.LH_TINY};color:{dk.NOTE};white-space:normal;word-break:keep-all;">“{esc(w)}”</span>' if w else "") + '</span>')
+        # 두 칸 격자(왼쪽 | 오른쪽 날짜 · 수수료) · 칸 사이 20 — 긴 메모는 왼쪽 칸 안에서만 줄바꿈 = 수수료 글자 앞 20 에서 꺾임 (12-16 사용자)
+        # 둘째 줄(`10주 × 가격` | 수수료) 위 3 띄움 (12-16 사용자)
+        cell = lambda h, i, side: (f'<span style="display:flex;align-items:center;min-width:0;{"justify-content:flex-end;" if side else ""}'   # noqa: E731
+                                   f'{"margin-top:6px;" if i == 1 else ""}">{h}</span>')   # 라벨 줄과 `10주 × 가격` 줄 사이 +6 (12-16 사용자 3 → 3 더)
+        body = "".join(cell(left[i] if i < len(left) else "", i, 0) + cell(right[i] if i < len(right) else "", i, 1) for i in range(n))
+        memo = (f'<span style="grid-column:1;margin:4px 0 0;font-size:{dk.TINY};line-height:{dk.LH_TINY};color:{dk.NOTE};white-space:normal;word-break:keep-all;">“{esc(w)}”</span>' if w else "")
+        return (f'<span style="display:block;padding:{dk.SEP_GAP - dk.VP - 1}px 12px;{{SEP}}">'
+                f'<span style="display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:20px;align-items:center;">{body}{memo}</span></span>')
 
     def money(s, v):
         return f"${v:,.2f}" if s["m"] == "us" else f"{v:,.0f}원"
@@ -433,11 +457,13 @@ def record_tabs(rec, by_sym, avg_map, why=None, paid=True, tail="", switch=True,
             tax_sum += krw(s, tax)
             g = krw(s, got - cost)
             us_gain += g if m == "us" else 0
-            sells.append(line(d, "매도", s["n"], f"{q:,}주 × {money(s, px)}", f"받은 돈 {money(s, got)}", why.get((d, sym), ""),
+            sells.append(line(d, "매도", s["n"], f"{q:,}주 × {money(s, px)}", f"받은 금액 {money(s, got)}", why.get((d, sym), ""),
                                   fees=[f"수수료 {money(s, f_sell)}"] + ([f"증권거래세 {money(s, tax)}"] if tax else [])))
             done.append((s["n"], q, d, avg, s, (got - cost) / cost * 100, g))
         elif kind == "배당" and s:
-            divs.append(line(d, "배당", s["n"], memo).replace("<span ", f'<span data-d="{iso(d)}" ', 1))
+            calc_t, _, got_t = memo.partition(" · 받은 금액 ")   # 받은 금액 = 따로 오른쪽 (12-16 사용자: 계산 글 속에 묻혀 안 보임)
+            got_h = (f'<span style="font-size:{dk.TINY};color:{dk.NOTE};">받은 금액</span> <span style="font-size:16px;line-height:24px;color:#111;">{esc(got_t)}</span>') if got_t else ""
+            divs.append(line(d, "배당", s["n"], calc_t, fees=[got_h] if got_h else ()).replace('font-size:15px;line-height:22px;color:#333;', f'font-size:{dk.TINY};line-height:{dk.LH_TINY};color:#333;', 1).replace("<span ", f'<span data-d="{iso(d)}" ', 1))   # 배당 금액 줄 = 14 (12-16 사용자)
         elif s:
             fee = px * q * FEE[s["m"]]
             fee_sum += krw(s, fee) if kind == "매수" else 0
@@ -447,29 +473,34 @@ def record_tabs(rec, by_sym, avg_map, why=None, paid=True, tail="", switch=True,
         else:
             buys.append(line(d, kind, "", memo))
     us_tax = round(max(us_gain - 2_500_000, 0) * 0.22, -3)
-    rows = [(f"{n} {q}주", f"{md(d)} · 평균 {money(s, avg)}", MS.updown(g, MS.won_html(g, 16), 16, tri=False), MS.updown(r, f"{abs(r):.1f}%", 15), iso(d), g) for n, q, d, avg, s, r, g in done]
+    rows = [({**s, "n": f"{n} {q}주"}, f"{md(d)} · 평균 {money(s, avg)}", MS.updown(g, MS.won_html(g, 16), 16, tri=False), MS.updown(r, f"{abs(r):.1f}%", 15), iso(d), g) for n, q, d, avg, s, r, g in done]
     tot = sum(g for *_, g in done)
+    # 판 종목 줄 = 종목 줄과 같은 왼쪽(로고 · 이름 굵게 · 보조 줄 회색) (12-16 사용자: 이름 앞 로고)
     plc = "".join(f'<span data-d="{dd}" data-g="{gg:.0f}" style="{dk.MULTI_ROW}{"" if i == 0 else dk.MULTI_SEP}">'
-                  f'<span style="min-width:0;"><span style="display:block;font-size:16px;line-height:24px;font-weight:700;color:#111;">{esc(n)}</span>'
-                  f'<span style="display:block;font-size:{dk.TINY};line-height:{dk.LH_TINY};color:{dk.NOTE};">{esc(sub)}</span></span>'
+                  f'{MS.stock_left(s, esc(sub))}'
                   f'<span style="flex:none;display:flex;flex-direction:column;align-items:flex-end;white-space:nowrap;"><b style="font-size:15px;line-height:22px;">{r}</b><span style="font-size:16px;line-height:24px;">{v}</span></span></span>'
-                  for i, (n, sub, v, r, dd, gg) in enumerate(rows))
-    plc += f'<span data-rec-sumrow style="{dk.MULTI_ROW}{dk.MULTI_SEP}position:relative;"><span style="display:flex;align-items:center;gap:4px;"><b style="font-size:16px;line-height:24px;color:#111;">합계</b>{dk.tip(RATE_TIP if paid else RATE_TIP.replace('아래 `낸 수수료 · 세금`에 따로', '`세금` 탭에 따로'))}</span><span style="font-size:16px;line-height:24px;">{MS.updown(tot, MS.won_html(tot, 16).replace(f"{abs(tot):,.0f}", f'<span data-rec-sum>{abs(tot):,.0f}</span>', 1), 16, tri=False)}</span></span>'
-    paid_rows = [("매매 수수료", FEE_TIP, fee_sum, "올해 산 것 · 판 것"), ("증권거래세", TAX_TIP, tax_sum, "한국 주식 판 것"),
-            ("미국 주식 양도세 (예상)", TAX_TIP, us_tax, "250만 원 공제 뒤 22% · 다음 해 5월 신고")]
-    paidc = "".join(f'<span style="{dk.MULTI_ROW}{"" if i == 0 else dk.MULTI_SEP}position:relative;">'
-                    f'<span style="min-width:0;"><span style="display:flex;align-items:center;gap:4px;font-size:16px;line-height:24px;font-weight:700;color:#111;">{esc(n)}{dk.tip(t)}</span>'
-                    f'<span style="display:block;font-size:{dk.TINY};line-height:{dk.LH_TINY};color:{dk.NOTE};">{esc(sub)}</span></span>'
+                  for i, (s, sub, v, r, dd, gg) in enumerate(rows))
+    # 합계 = 판 종목 목록 위 따로 카드 · 색 = 총 평가 카드와 같은 규칙(이익 주황 · 손실 파랑 · 0 회색, 기간 바꾸면 REC_JS 가 다시 칠함) (12-16 사용자)
+    kind = "positive" if tot > 0 else "negative" if tot < 0 else "neutral"
+    bg, bd = dk.CARD_DIR[kind]
+    sumc = (f'<div data-rec-sumrow data-rec-sumcard style="display:flex;justify-content:space-between;align-items:center;gap:12px;background:{bg};border:1px solid {bd};border-radius:10px;'
+            f'padding:{14 - dk.VP}px 14px;margin:0 0 8px;line-height:{dk.LH_CARD};position:relative;">'
+            f'<span style="font-size:16px;line-height:24px;color:#111;">총 수익 금액</span>'
+            f'<span style="font-size:16px;line-height:24px;white-space:nowrap;">{MS.updown(tot, MS.won_html(tot, 16).replace(f"{abs(tot):,.0f}", f'<b data-rec-sum style="font-weight:700;">{abs(tot):,.0f}</b>', 1), 16, tri=False)}</span></div>')
+    # 낸 수수료 · 세금 = 이름 · 금액 한 줄씩(보조 글 `올해 산 것 · 판 것` 등은 ? 툴팁에 있어 뺌, 12-16 사용자)
+    paid_rows = [("매매 수수료", FEE_TIP, fee_sum), ("증권거래세", TAX_TIP, tax_sum), ("미국 주식 양도세 (예상)", TAX_TIP, us_tax)]
+    paidc = "".join(f'<span style="{dk.MULTI_ROW}{"padding-bottom:4px;" if i == 0 else "padding-top:4px;" if i == len(paid_rows) - 1 else "padding-top:4px;padding-bottom:4px;"}">'   # 줄 사이 구분선 없음(사이 8) · 굵게 없음 (12-16 사용자)
+                    f'<span style="display:flex;align-items:center;gap:7px;min-width:0;font-size:15px;line-height:22px;color:#111;"><span aria-hidden="true" style="flex:none;width:3px;height:3px;border-radius:50%;background:#111;"></span>{esc(n)}</span>'
                     f'<span style="font-size:16px;line-height:24px;white-space:nowrap;">{MS.won_html(round(v), 16)}</span></span>'
-                    for i, (n, t, v, sub) in enumerate(paid_rows))
+                    for i, (n, t, v) in enumerate(paid_rows))
     card = lambda h: f'<div data-cards="1" style="margin:0 0 8px;"><span data-grid="2" style="{dk.MULTI}">{h}</span></div>'   # noqa: E731
     rcard = lambda h: f'<div data-cards="1" data-rcard style="margin:0 0 8px;"><span data-grid="2" style="{dk.MULTI}">{h}</span></div>'   # noqa: E731 — 기간으로 거르는 카드
     divc = "".join(r.replace("{SEP}", "") for r in divs)
     none = f'<p data-rec-none hidden style="{MS.SMALL}padding:20px 0;text-align:center;">이 기간에 판 종목이 없습니다.</p>'
     start = iso(rec[-1][0])   # `전체` = 처음 기록한 날부터
-    profit = (f'<div data-rg data-rstart="{start}">' + period_bar(custom=not paid) + none + rcard(plc)
-              + ('<div data-rsec>' + dk.sub_label("받은 배당은?") + rcard(divc) + '</div>' if divs else "") + '</div>'
-              + (dk.sub_label("올해 낸 수수료 · 세금은?") + card(paidc) if paid else "") + tail)
+    profit = (f'<div data-rg data-rstart="{start}">' + period_bar(custom=not paid) + none + sumc + rcard(plc)
+              + ('<div data-rsec>' + small_head("받은 배당은?", DIV_TIP) + rcard(divc) + '</div>' if divs else "") + '</div>'
+              + (small_head("올해 낸 수수료 · 세금은?", FEE_TIP + "\n" + TAX_TIP) + card(paidc) if paid else "") + tail)
     if split:   # `거래`(매수 · 매도)와 `수익`을 따로 탭으로 — (거래, 수익) 둘로 돌려줌 (12-15 사용자: 기록 → 거래 · 수익 분리)
         k = "rec" if paid else "recmi"
         # 모의투자 `매수 | 매도` = 고른 칸 테두리 · 글자를 매수 빨강 · 매도 파랑으로 (12-15 사용자). 옆 칸과 테두리를 겹쳐 고른 칸 선이 바깥 선 자리에
@@ -496,7 +527,7 @@ def hold_tab(held):
                 + sheet)
     us = [h for h in held if h[0]["m"] == "us"]
     kr = [h for h in held if h[0]["m"] == "kr"]
-    foot = hold_foot(MS.basis_text())
+    foot = hold_foot(MS.basis_text(trend=True))   # `종가 기준이며, 추세는 200일 평균선 기준입니다` 한 문장 (12-16 사용자)
     # 총액 카드(보유 종목 페이지에서 정한 것 그대로) 아래 하위 탭 = 미국 종목 · 한국 종목 · 일정 · 뉴스 (12-14 사용자)
     # 종목 탭 = `가격 | 차트`(가격이 먼저, 12-14 밤 사용자). 가격 = 종목 줄(오늘 | 수익률 | 추세 · 수익금)
     trade, profit = hold_record({s["s"]: s for s, _, _ in held})
@@ -604,10 +635,13 @@ def hold_newstab(held, ns=""):
             owner.setdefault(li, s["n"])
     panes = [("all", "전체", (dk.direction_bars(t_all, w_all, "오늘은 보유 종목을 다룬 뉴스가 없습니다."), listing(every, lambda li: f"{esc(owner[li])} · ")))]
     panes += [(s["s"], s["n"], (dk.direction_bars(td, wk, "오늘은 이 종목을 다룬 뉴스가 없습니다."), listing(items))) for s, td, wk, items in per]
-    pills = ('<div style="overflow-x:auto;margin:4px 0 2px;scrollbar-width:none;-webkit-overflow-scrolling:touch;">'   # 종목이 많으면 이 줄만 옆으로 밀기(화면은 그대로)
-             '<div class="mkt-tabs seg-row" role="tablist" aria-label="뉴스 종목" style="display:inline-flex;flex-wrap:nowrap;margin:0;max-width:none;">'
-             + "".join(f'<button class="seg" type="button" data-nf="{esc(k)}" aria-selected="{"true" if i == 0 else "false"}" style="flex:none;">{esc(n)}</button>'
-                       for i, (k, n, _) in enumerate(panes)) + "</div></div>")
+    btns = "".join(f'<button class="seg" type="button" data-nf="{esc(k)}" aria-selected="{"true" if i == 0 else "false"}" style="flex:none;">{esc(n)}</button>'
+                   for i, (k, n, _) in enumerate(panes))
+    if ns:   # 모의투자 = `뉴스 · 일정` 알약 줄 아래 셋째 줄 → 스위치 꼴
+        pills = ('<div style="overflow-x:auto;margin:4px 0 2px;scrollbar-width:none;-webkit-overflow-scrolling:touch;">'   # 종목이 많으면 이 줄만 옆으로 밀기(화면은 그대로)
+                 f'<div class="mkt-tabs seg-row" role="tablist" aria-label="뉴스 종목" style="display:inline-flex;flex-wrap:nowrap;margin:0;max-width:none;">{btns}</div></div>')
+    else:    # 뉴스 페이지 = 1단 탭 바로 아래 → 테두리 탭(콘텐츠 탭 꼴, 12-16 사용자: 셋째 줄 스위치 꼴 X). 많으면 옆으로 밀기
+        pills = CONTENT_CSS + f'<div class="seg-row sl-joined sl-content" role="tablist" aria-label="뉴스 종목" style="margin:12px 0 4px;">{btns}</div>'
     panes = [(ns + k, n, b) for k, n, b in panes]   # 보유 종목 · 모의투자 두 칸이 한 화면에 — 고르기가 서로 섞이지 않게
     pane = lambda part: "".join(f'<div data-nfp="{esc(k)}"{"" if i == 0 else " hidden"}>{part(b)}</div>' for i, (k, _, b) in enumerate(panes))   # noqa: E731
     return '<div data-nfg="1">' + pane(lambda b: b[0]) + pills + pane(lambda b: b[1]) + '</div>'
@@ -625,8 +659,9 @@ def hold_view(rows, m, pen=True):
     data = html_attr(json.dumps(info, ensure_ascii=False, separators=(",", ":")))
     note = (f'<span data-hc-note hidden style="display:inline-flex;align-items:center;gap:4px;font-size:{dk.TINY};line-height:{dk.LH_TINY};color:{dk.NOTE};white-space:nowrap;">'
             f'{TREND_TIP}추세는 200일 평균선 기준</span>')   # ? 아이콘은 글자 앞 (12-16 사용자)   # 연필 앞 = 종목 줄 `▲상승추세 · ▼하락추세` 가 무엇인지 (12-14 밤 사용자). 판정은 둘뿐 — 종가가 200일 평균선 위 · 아래
+    note = ""   # 추세 문구 = 목록 끝 `종가 기준` 줄로 합침 — MY · 모의투자 둘 다 (12-16 사용자)
     return (f'<div data-hc-box="{m}"{"" if pen else " data-nopen"} data-info="{data}">{note}<div data-hc-sw></div><div data-hc-grid style="position:relative;"></div>'
-            f'<div data-hc-list>{MS.stock_rows(rows, m, trend=True)}</div></div>')
+            f'<div data-hc-list>{MS.stock_rows(rows, m, trend=True).replace('style="margin:0 0 8px;"', 'style="margin:0;"', 1)}</div></div>')   # 아래 안내 줄 위 여백 = 차트 칸과 같게 (12-16 사용자)
 
 
 def html_attr(t):
@@ -779,7 +814,7 @@ def unh2(h):
 # 모의투자 거래(모의투자 목업 거래 기록과 같은 예시) — (날짜, 종류, 종목, 수량, 가격, 덧붙임)
 MI_REC = [("11월 14일", "매도", "AAPL", 300, 231.40, ""), ("10월 2일", "매수", "000660.KS", 50, 1_382_000, ""),
           ("9월 2일", "매수", "000660.KS", 70, 1_418_000, ""), ("8월 19일", "매도", "TSLA", 500, 331.20, ""),
-          ("5월 14일", "배당", "MSFT", 0, 0, "200주 × $0.91 = $182.00 − 세금 15% · 받은 돈 $154.70"),
+          ("5월 14일", "배당", "MSFT", 0, 0, "200주 × $0.91 = $182.00 − 세금 15% · 받은 금액 $154.70"),
           ("4월 22일", "매수", "MSFT", 200, 455.10, ""), ("3월 11일", "매수", "005930.KS", 800, 168_000, ""),
           ("3월 5일", "매수", "NVDA", 1_000, 182.40, "")]
 MI_AVG = {"AAPL": 262.00, "TSLA": 258.60}   # 판 날 평균 매수가(예시)
@@ -794,6 +829,8 @@ def mi_record(st):
     낸 수수료 · 세금 합계는 모의투자 `세금` 탭에 있어 여기서는 뺀다."""
     years = unh2(MI.record_tab(st))
     years = years[years.index(dk.sub_label("해마다 성적은?")):]
+    note = re.search(r'<p style="[^"]*">(12월 31일 정산 때[^<]*)</p>', years)
+    years = years.replace(dk.sub_label("해마다 성적은?"), small_head("해마다 성적은?", "· " + note.group(1).replace(" 다시", "\n· 다시"))).replace(note.group(0), "")   # 12-16 사용자: 작은 제목 + ?
     # 거래 = `매수 · 매도 · 미체결` — 미체결은 자산 콘텐츠 탭에서 옮김 (12-16 사용자)
     return record_tabs(MI_REC, st, MI_AVG, why=MI_WHY, paid=False, tail=years, switch=False, split=True, extra=[("미체결", MI.pending_card(st))])
 
@@ -832,7 +869,7 @@ def invest_start():
                         f'<span style="display:block;font-size:15px;line-height:22px;color:#333;white-space:normal;">{esc(d)}</span></span></span>'
                         for i, (t, d) in enumerate(steps))
     rules = [("비용 · 세금", "실전처럼 뗍니다", "· 매매 수수료 : 키움증권 앱 기본, 한국 0.015% · 미국 0.25%\n· 환전 비용 : 1%\n· 증권거래세 : 한국 주식 팔 때 0.20%\n· 배당 세금 · 미국 주식 양도세(250만 원 공제 뒤 22%)"),
-             ("달러", "미국 주식은 달러로", "미국 주식은 달러로 사고, 판 돈은 달러로 남습니다. 환율이 수익과 세금에 들어갑니다."),
+             ("달러", "미국 주식은 달러로", "미국 주식은 달러로 사고, 판 금액은 달러로 남습니다. 환율이 수익과 세금에 들어갑니다."),
              ("다시 시작", "1년에 2번", "충전은 없습니다. 1년에 2번 10억 원으로 다시 시작할 수 있고, 지난 회차 기록은 남습니다."),
              ("순위", "수익 공개한 사람만", "설정에서 내 수익 공개를 켠 회원만 순위에 오릅니다(별명과 성적만 보임). 공개한 참가자가 100명이 되면 열립니다. 공개하지 않으면 모든 기록이 이 브라우저에만 남습니다.")]
     rule_rows = "".join(f'<span style="{dk.MULTI_ROW}{"" if i == 0 else dk.MULTI_SEP}position:relative;">'
@@ -844,7 +881,7 @@ def invest_start():
             + f'<p style="{MS.SMALL}text-align:center;padding-left:0;margin:0 0 8px;">댓글과 같은 구글 계정 · 별명을 씁니다</p>'
             + dk.sub_label("어떻게 하나요?") + card(step_rows)
             + dk.sub_label("실전과 같은 규칙") + card(rule_rows)
-            + foot_tip("가상의 돈입니다", MI.DISCLAIM) + btn("16px 0 0"))
+            + foot_tip("가상의 금액입니다", MI.DISCLAIM) + btn("16px 0 0"))
 
 
 def rank_open():
@@ -927,9 +964,9 @@ def fill_pop():
                 line(a_sym, a_side, f"{a_q:,}주", first=True) + line(b_sym, b_side, f"{b_q:,}주")),
         "part": ("mid_clap", "주문 3건 중 2건이<br>체결됐어요",
                  line(a_sym, a_side, f"{a_q:,}주", first=True) + line(b_sym, b_side, f"{b_q:,}주")
-                 + line(extra, "매수", "200주 중 150주", "돈이 모자라 50주는 취소됐어요")),
+                 + line(extra, "매수", "200주 중 150주", "금액이 모자라 50주는 취소됐어요")),
         "none": ("down_noear", "주문이<br>체결되지 않았어요",
-                 line(extra, "매수", "200주", "체결 때 주문 가능 금액이 모자랐어요. 돈은 다시 풀렸어요.", first=True, done=False)),
+                 line(extra, "매수", "200주", "체결 때 주문 가능 금액이 모자랐어요. 금액은 다시 풀렸어요.", first=True, done=False)),
     }
     css = "".join(l for l in re.findall(r"[^\n]*\n", mc.CSS) if re.search(r"cv-toast|cv-tdlg|cv-tbtns|cv-tno|cv-tyes|cv-yes|@keyframes t", l))
     wins = "".join(
@@ -960,7 +997,7 @@ def invest_page(rank=False):
     us3 = [h for h in h3 if h[0]["m"] == "us"]
     kr3 = [h for h in h3 if h[0]["m"] == "kr"]
     foot = (f'<div style="display:flex;align-items:center;gap:4px;padding:6px {dk.ALIGN_PX}px 4px;font-size:{dk.TINY};line-height:{dk.LH_TINY};color:{dk.NOTE};">'
-            f'종가 기준 · 1달러 {MI.FX:,.0f}원{dk.tip(MI.DISCLAIM)}</div>')
+            f'종가 기준 · 1달러 {MI.FX:,.0f}원 · 추세 200일 평균선{dk.tip("· 상승추세 : 종가가 200일 평균선보다 위에 있습니다.\n· 하락추세 : 종가가 200일 평균선보다 아래에 있습니다.\n· " + MI.DISCLAIM)}</div>')   # 추세 문구 · 툴팁을 이 줄에 합침 (12-16 사용자)
     news, sched = hold_newstab(h3, ns="mi-"), hold_schedule(h3)
     sub = ([("미국", hold_view(us3, "us", pen=False) + foot)] if us3 else []) \
         + ([("한국", hold_view(kr3, "kr", pen=False) + foot)] if kr3 else []) \
@@ -968,7 +1005,12 @@ def invest_page(rank=False):
     asset = dk.cards(MI.wallet_head(held)) + subtabs("mia", sub, top=12, content=True) + hold_holders(h3)
     swcard, reset = MI.settings_parts()
     rec_log, rec_pl = mi_record(st)
-    return ('<span data-lead="1" hidden></span><span data-mi-page="1" hidden></span>' + fill_pop()
+    cancel_js = ("<script>document.addEventListener('click',function(e){var b=e.target.closest('[data-mi-cancel]');if(!b)return;"   # 미체결 `취소` → 줄 지움 + 캐릭터 알림창 (12-16 사용자)
+                 "var r=b.closest('[data-mi-pend]'),w=b.getAttribute('data-mi-cancel').split(' '),side=w.pop();if(r)r.remove();"
+                 "var t=document.createElement('div');t.className='cv-toast is-in ta-c';t.innerHTML='<span class=\"tc\"><img src=\"" + STK.format("up_buy") + "\" alt=\"\" data-k=\"up_buy\" width=\"80\" height=\"80\" style=\"width:80px;height:80px;\"></span><span class=\"tt\"></span>';"
+                 "t.classList.add('is-multi');t.querySelector('.tt').textContent=w.join(' ')+' '+side+' 주문을';t.querySelector('.tt').appendChild(document.createElement('br'));t.querySelector('.tt').appendChild(document.createTextNode('취소했습니다.'));document.body.appendChild(t);"
+                 "setTimeout(function(){t.classList.add('is-out');setTimeout(function(){t.remove();},250);},1800);});</script>")
+    return ('<span data-lead="1" hidden></span><span data-mi-page="1" hidden></span>' + fill_pop() + cancel_js
             + dk.section("자산", asset, tab="자산", one_line=True)
             + dk.section("거래", rec_log, tab="거래", one_line=True)
             + dk.section("수익", rec_pl, tab="수익", one_line=True)
@@ -997,7 +1039,7 @@ def news_page(held):
     1단 탭 = 뉴스 · 일정. 뉴스 = 보유 종목 뉴스(방향 막대 → 종목 고르기 → 기사 목록), 일정 = 다음 실적 발표 · D-10 라벨."""
     news, sched = hold_newstab(held), hold_schedule(held)
     return ('<span data-lead="1" hidden></span>'
-            + dk.section("뉴스", news or MS.empty_card("보유 종목을 다룬 뉴스가 없습니다", "최근 7일 기준입니다"), tab="뉴스", one_line=True)
+            + dk.section("보유 종목 뉴스", news or MS.empty_card("보유 종목을 다룬 뉴스가 없습니다", "최근 7일 기준입니다"), tab="보유 종목 뉴스", one_line=True)   # 12-16 사용자: `뉴스` → `보유 종목 뉴스`
             + dk.section("일정", sched or MS.empty_card("다가오는 실적 발표가 없습니다", ""), tab="일정", one_line=True))
 
 
