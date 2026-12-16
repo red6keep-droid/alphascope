@@ -51,6 +51,9 @@ def _similar(a, b):
     return False
 
 
+MAP_KEYS = ("map_line", "map_who", "map_cand", "map_by")   # 재료 지도 줄 번호(재료-분류-정리 ⑤) — 없던 회차(12-13 전)는 칸 없이
+
+
 def _issue_rows(items):
     rows = []
     for it in items:
@@ -64,6 +67,7 @@ def _issue_rows(items):
                 "surprise": iss.get("surprise") if iss.get("surprise") in config.SURPRISE_KO else "unknown",
                 "scope": iss.get("scope"), "tickers": [str(t) for t in (iss.get("tickers") or []) if t], "country": iss.get("country") or "",
                 "horizon": iss.get("horizon"), "note": str(iss.get("note") or "")[:200],
+                **{k: iss[k] for k in MAP_KEYS if k in iss},   # 재료 지도 줄 네 칸(수집기 12-13 ~) — 받은 그대로 기록까지 옮김
             })
     return rows
 
@@ -186,7 +190,7 @@ def ytb_records(rows, edition):
         out.append({"date": edition, "as_of": edition, "source": "ytb", "id": f"{r['video']}/{r['k']}", "issue": issue_codes.FROM_YTB_CATEGORY.get(r["category"], "OTHER"),
                     "category": r["category"], "subtopic": r["topic"], "stance": r["stance"], "surprise": r["surprise"], "scope": r["scope"],
                     "symbols": r["tickers"], "country": r["country"], "horizon": r["horizon"], "channel": r["channel"], "title": r["title"], "url": r["url"],
-                    "published": r["published"]})
+                    "published": r["published"], **{k: r[k] for k in MAP_KEYS if k in r}})
     return out
 
 
