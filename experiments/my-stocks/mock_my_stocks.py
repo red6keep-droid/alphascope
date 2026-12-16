@@ -227,7 +227,7 @@ SHEET_CSS = (f"<style>.ms-sheet{{position:fixed;left:0;right:0;top:0;bottom:0;z-
              f"[data-ms-seg=sell].on{{color:{dk.DOWN} !important;background:{dk.PILL_BG['negative']} !important;}}</style>")   # 수정 칸 안 세 가지 = 누른 것만 · 추가 매수 = 오름 빨강 · 매도 = 내림 파랑(증감 색, 연한 바탕 = 판정 알약 바탕), 직접 수정 = 회색
 
 
-# 매수 · 매도 메모 + `원인 찾기` (12-15 사용자) — 모의투자 주문 창의 `왜 사나요?`와 같은 메모 칸.
+# 매수 · 매도 메모 + `원인 찾기` (12-15 사용자) — 모의투자 주문 창의 `매수 이유 메모`와 같은 메모 칸.
 # `원인 찾기` = 가격 원인 판정 기록(experiments/cause-records)이 운영에 붙으면 그 종목의 최근 원인 재료를 골라 메모에 넣는다. 목업 = 예시 문장
 SEARCH_GLYPH = '<circle cx="7" cy="7" r="4.5"/><path d="M10.5 10.5L14 14"/>'
 CAUSES = {   # 종목 → [(갈래, 날짜 11.20 꼴, 원인 한 줄)] 최신 먼저 — 목업 예시
@@ -248,8 +248,8 @@ CAUSE_JS = ("<script>(function(){if(window.__mscause)return;window.__mscause=1;d
 
 
 def memo_box(s, side):
-    """매수 · 매도 메모 칸 — 위 줄 `왜 사나요? (선택 · 나만 봄)` + 오른쪽 `원인 찾기` 버튼, 아래 두 줄 입력. 버튼 = 그 종목 최근 원인 재료 목록이 열리고 누르면 메모에 들어감."""
-    q = "왜 사나요?" if side == "buy" else "왜 파나요?"
+    """매수 · 매도 메모 칸 — 위 줄 `매수 이유 메모 (선택 · 나만 봄)` + 오른쪽 `원인 찾기` 버튼, 아래 두 줄 입력. 버튼 = 그 종목 최근 원인 재료 목록이 열리고 누르면 메모에 들어감."""
+    q = "매수 이유 메모" if side == "buy" else "매도 이유 메모"
     ph = "예: 다음 실적 발표 전까지 들고 간다" if side == "buy" else "예: 적어 둔 이유가 더는 맞지 않는다"
     btn = (f'<button type="button" data-ms-cause="1" aria-expanded="false" style="flex:none;display:inline-flex;align-items:center;gap:4px;height:30px;padding:0 10px;border:1px solid #E2E8F0;border-radius:6px;'
            f'background:#fff;font:inherit;font-size:13px;line-height:18px;font-weight:700;color:#111;cursor:pointer;">{icon_svg(SEARCH_GLYPH)}원인 찾기</button>')
