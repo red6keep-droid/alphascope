@@ -142,7 +142,38 @@ def ohlc(mkt, period="2y"):
     df.index = pd.to_datetime(df.index).tz_localize(None).normalize()
     df = df[~df.index.duplicated(keep="last")].sort_index()
     df = df[df.close > 0]
+    df = with_records(df, mkt)
     return fill_gaps(df, mkt)
+
+
+RECORDS_DIR = {"kr": os.environ.get("DIARY_BARS_KR", "")}   # 그날 일봉 기록 폴더(records/bars) — 워크플로가 kr-state 에서 받아 둠. 미국 기록엔 S&P 500 이 없음
+
+
+def with_records(df, mkt):
+    """그날 일봉 기록(한국 종목 실행이 네이버로 메우고 한국투자증권으로 대조한 뒤 처음 본 날 적은 값)을 먼저 쓴다 — 기록에 있는 날은 기록 값, 없는 오래된 날만 야후.
+    12-16: 기록엔 12-15 코스피가 있었는데 야후가 나중에 그 줄을 빼 일지가 12-16 등락을 틀리게 셈. 기록 폴더가 없으면 야후 그대로."""
+    import glob
+    import pandas as pd
+    d = RECORDS_DIR.get(mkt)
+    if not d or not os.path.isdir(d):
+        return df
+    rows = {}
+    for f in sorted(glob.glob(os.path.join(d, "*.jsonl"))):
+        with open(f, encoding="utf-8") as fh:
+            for line in fh:
+                try:
+                    r = json.loads(line)
+                except ValueError:
+                    continue
+                if r.get("id") == INDEX[mkt] and r.get("close") and all(r.get(k) for k in ("open", "high", "low")):
+                    rows[pd.Timestamp(r["date"])] = [float(r[k]) for k in ("open", "high", "low", "close")]
+    if not rows:
+        return df
+    new = [t for t in rows if t not in df.index]
+    rec = pd.DataFrame.from_dict(rows, orient="index", columns=["open", "high", "low", "close"])
+    df = pd.concat([df[~df.index.isin(rec.index)], rec]).sort_index()
+    print(f"[일봉] {mkt} 그날 일봉 기록 {len(rows)}일 씀" + (f" · 야후에 없던 날 {', '.join(f'{t:%m-%d}' for t in sorted(new))}" if new else ""), flush=True)
+    return df
 
 
 def _naver_rows(start, end):
