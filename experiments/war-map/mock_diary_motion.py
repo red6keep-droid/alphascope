@@ -29,6 +29,7 @@ TALKS = {
 }
 TALK_MOOD = {"down": "down", "up": "up", "mid": "flat"}   # 말하는 영상 캐릭터 → 편(분석이 = 보합 편)
 MOOD_NAME = {"down": "하락", "up": "상승", "flat": "보합"}
+Q_COLOR = {"up": "#FFC999", "down": "#7DD4FF", "flat": "#F6A4FA"}   # 점선 질문 칸 글씨 = 상승이 · 하락이 · 분석이 색
 
 CSS = """
 <style>
@@ -55,6 +56,7 @@ CSS = """
 @keyframes wf-bob{0%,100%{transform:scale(1.04) translateY(0);}50%{transform:scale(1.06) translateY(-2px);}}
 #wf-diary .sa-a .wf-bub{border-radius:14px;}
 #wf-diary .sa-a .wf-bub::before{content:"";position:absolute;left:-7px;top:50%;margin-top:-7px;border:7px solid transparent;border-left:0;border-right-color:__BUB__;}
+#wf-diary .wf-q{color:__QC__;word-break:keep-all!important;overflow-wrap:break-word!important;}   /* 점선 질문 칸 = 그날 주인공 색 · 낱말 단위 줄바꿈(블로그 전체 글자 단위 규칙의 예외) */
 #wf-diary.wf-mo .wf-q{opacity:0;transform:translateY(8px);}
 #wf-diary.wf-mo .wf-q.wf-shown{opacity:1;transform:none;transition:opacity .4s,transform .4s;}
 #wf-diary .wf-say{display:flex;align-items:flex-end;gap:10px;}
@@ -321,6 +323,7 @@ def main():
         css = CSS
         for old, new in zip(mfs.NAVY, mfs.PANEL[mood]):
             css = css.replace(old, new)
+        css = css.replace("__QC__", Q_COLOR[mood])
         css = css.replace("__BUB__", darker(darker(mfs.PANEL[mood][0], 0.15), 0.15))   # 말풍선 = 펼친 칸 바탕보다 15% 어둡게 한 색에서 다시 15% 어둡게
         h = h.replace("</head>", css + "</head>", 1)
         h = h.replace("</body>", JS % {"STILLS": json.dumps(stills), "ANIMS": json.dumps(anims), "LOOP": loop_ms, "IDLE": json.dumps(idle.get(mood, ""))} + "</body>", 1)
