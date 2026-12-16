@@ -74,17 +74,55 @@ def subtabs(key, items, top=0, switch=False, content=False):
     return row + "".join(f'<div data-subp="{key}:{i}"{"" if i == 0 else " hidden"}>{b}</div>' for i, (_, b) in enumerate(items))
 
 
-def tabbar():
-    """테마 하단 고정 메뉴 — 다섯째 칸 `인물 발언` → `MY`(지금 칸)."""
+NEWS_PAGE = "../../news-posts/output/mock_news_post.html"   # 뉴스 = 블로그 `Newfact 뉴스` 라벨 목록(목업 = Newfact 뉴스 글)
+FC_TAB = "#tab-" + __import__("urllib.parse").parse.quote("내 전망")
+# MY 쪽 하단 메뉴(12-16 사용자): MY · 모의투자 화면에 들어오면 `홈 · MY · 모의투자 · 내 전망 · 뉴스`, 오른쪽 토글 = 기본 메뉴(홈 · 증시 리포트 · 종목 · 증시 전망 · MY)와 바꿔 보기.
+#   토글 꼴 = 옛 모의투자 목업 `하단 메뉴 두 줄`의 세로 알약(mock_invest.NAV_CSS) 그대로. MY 쪽 화면은 열 때마다 MY 메뉴로 시작(고른 줄을 기억하지 않음)
+MYNAV_CSS = """<style>
+@media (max-width:900px){
+ .as-tabbar.my-two{grid-template-columns:repeat(5,1fr) 52px !important;}
+ .as-tabbar.my-two[data-set=a] a[data-set=b],.as-tabbar.my-two[data-set=b] a[data-set=a]{display:none !important;}
+ .my-tog{position:relative;display:flex;align-items:center;justify-content:center;margin:12px 0;padding:0;border:0;border-left:1px solid #E2E8F0;background:none;cursor:pointer;-webkit-tap-highlight-color:transparent;}
+ .my-tog i{position:relative;display:block;width:22px;height:38px;box-sizing:border-box;border:2px solid #111;border-radius:11px;}
+ .my-tog i::after{content:'';position:absolute;left:3px;top:3px;width:12px;height:12px;border-radius:6px;background:#111;transition:top .15s;}
+ .as-tabbar[data-set=b] .my-tog i::after{top:19px;}
+ a[aria-label="목업 목록으로"]{bottom:calc(86px + env(safe-area-inset-bottom)) !important;}   /* 목업 서버 `목록` 버튼이 토글을 덮지 않게(목업에만 있는 버튼) */
+}
+</style>"""
+
+
+def tabbar(here="my", signed=True):
+    """테마 하단 고정 메뉴 + MY 쪽 메뉴 · 토글. 기본 메뉴(data-set a) = 테마 그대로, 다섯째 칸 `인물 발언` → `MY`.
+    MY 메뉴(data-set b) = 홈 · MY · 모의투자 · 내 전망 · 뉴스 — 홈 칸은 두 메뉴가 같이 쓴다. 처음 = MY 메뉴."""
     t = open(os.path.join(EXP, "..", "index.html"), encoding="utf-8").read()
     i = t.index("<nav aria-label='주요 페이지' class='as-tabbar'>")
     nav = t[i:t.index("</nav>", i) + 6]
     for k, h in (("home", "../../home-split/output/mock_menu_home_us.html"), ("report", "../../kr-market-report/output/kr_report_mock.html"),
                  ("stock", WATCH_PAGE), ("forecast", "../../issue_store/output/mock_forecast-list-eh.html")):
         nav = re.sub(rf"(<a data-tab='{k}' href=')[^']*'", rf"\g<1>{h}'", nav)
-    my = ("<a data-tab='my' href='mock_my-page.html' class='on' aria-current='page'><svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='currentColor' "
-          f"stroke-linecap='round' stroke-linejoin='round' aria-hidden='true' stroke-width='2.2'>{ICON_MY}</svg><span>MY</span></a>")
-    return re.sub(r"<a data-tab='people'.*?</a>", my, nav, flags=re.S)
+    my_page = "mock_my-page.html" if signed else "mock_my-page-empty.html"
+    a = lambda k, h, ic, n, s, vb="0 0 24 24": (f"<a data-set='{s}' data-tab='{k}' href='{h}'><svg xmlns='http://www.w3.org/2000/svg' viewBox='{vb}' fill='none' stroke='currentColor' "
+                                                 f"stroke-linecap='round' stroke-linejoin='round' aria-hidden='true' stroke-width='2'>{ic}</svg><span>{n}</span></a>")
+    nav = re.sub(r"<a data-tab='people'.*?</a>", a("my", my_page, ICON_MY, "MY", "a"), nav, flags=re.S)
+    nav = re.sub(r"<a data-tab='(report|stock|forecast)'", r"<a data-set='a' data-tab='\1'", nav)
+    b = (a("my", my_page, ICON_MY, "MY", "b") + a("invest", INVEST_PAGE if signed else INVEST_START, MI.ICON["wallet"], "모의투자", "b")
+         + a("myfc", my_page + FC_TAB, dk.ICON_GLYPHS["target"], "내 전망", "b", "0 0 16 16")
+         + a("news", NEWS_PAGE, re.search(r'aria-hidden="true">(.*)</svg>', MM.IC["news"]).group(1).replace('"', "'"), "뉴스", "b"))
+    tog = "<button class='my-tog' type='button' aria-label='하단 메뉴 바꾸기'><i></i></button>"
+    nav = nav.replace("<nav aria-label='주요 페이지' class='as-tabbar'>", "<nav aria-label='주요 페이지' class='as-tabbar my-two' data-set='b'>").replace("</nav>", b + tog + "</nav>")
+    js = ("<script>(function(){var nav=document.querySelector('.as-tabbar.my-two');if(!nav)return;var here=" + json.dumps(here) + ";"
+          "nav.querySelector('.my-tog').addEventListener('click',function(){nav.setAttribute('data-set',nav.getAttribute('data-set')==='a'?'b':'a');});"
+          "function fc(){return decodeURIComponent(location.hash)==='#tab-내 전망';}"
+          "function mark(){nav.querySelectorAll('a').forEach(function(x){var k=x.getAttribute('data-tab'),s=x.getAttribute('data-set');"
+          "var on=here==='invest'?(k==='invest'||(k==='my'&&s==='a')):(k==='myfc'?fc():k==='my'&&(s==='a'||!fc()));"
+          "x.classList.toggle('on',on);if(on)x.setAttribute('aria-current','page');else x.removeAttribute('aria-current');});}"
+          # MY 화면 안에서 MY · 내 전망 칸 = 페이지를 다시 열지 않고 그 탭을 누름
+          "function tab(n){var t=[].filter.call(document.querySelectorAll('.rt-tab'),function(x){return x.textContent.trim()===n;})[0];if(t)t.click();return t;}"
+          "nav.querySelectorAll('a[data-tab=my],a[data-tab=myfc]').forEach(function(x){x.addEventListener('click',function(e){if(here!=='my')return;"
+          "var n=x.getAttribute('data-tab')==='myfc'?'내 전망':'보유 종목';if(tab(n)){e.preventDefault();history.replaceState(null,'','#tab-'+encodeURIComponent(n));mark();}});});"
+          "document.addEventListener('click',function(e){if(e.target.closest('.rt-tab'))setTimeout(mark,0);});window.addEventListener('hashchange',mark);"
+          "setTimeout(mark,0);window.addEventListener('load',function(){setTimeout(mark,80);});})();</script>")
+    return MYNAV_CSS + nav + js
 
 
 def header(signed, here="my"):
@@ -933,7 +971,7 @@ def write(body, name, signed, edit=False, title=None, back=None, here="my"):
     if path:
         pg = open(path, encoding="utf-8").read()
         pg = re.sub(r"(<body[^>]*>)", lambda m: m.group(1) + header(signed, here), pg, count=1)
-        pg = pg.replace("</body>", "".join(WG_TAIL) + MS.MOCK_JS + PICKER[0] + ADD_JS + FLOW_JS + REC_JS + HOLD_CSS + HOLD_JS + ("" if edit else settings_pop(signed)) + title_js(signed, edit, title, back) + tabbar()
+        pg = pg.replace("</body>", "".join(WG_TAIL) + MS.MOCK_JS + PICKER[0] + ADD_JS + FLOW_JS + REC_JS + HOLD_CSS + HOLD_JS + ("" if edit else settings_pop(signed)) + title_js(signed, edit, title, back) + tabbar(here, signed)
                              + ("" if edit and not title else MI.RESET_POP.replace("__B1__", MS.WHITE_BTN).replace("__B2__", MS.WHITE_BTN + f"color:{dk.UP};") + MI.POP_JS) + "</body>", 1)
         open(path, "w", encoding="utf-8").write(pg)
     print(f"[MY] {name}")
