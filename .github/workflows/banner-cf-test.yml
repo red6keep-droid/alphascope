@@ -6,7 +6,7 @@ name: Banner Workers AI Test
 #   mode=scene   : 전장 이야기 장면 시험(experiments/war-map/scene_test.py) — 캐릭터 참고 그림 + FLUX.2, klein-4b 한 장 약 75 뉴런 · klein-9b 약 1,400 · dev 약 4,500
 #                  v6(12-03) = 사용자 바탕 그림(cells/src/base_*.png)을 디테일만 고치는 검증
 #                  v8-nv(12-04) = v8 장면을 NVIDIA Build 무료 그림 모델로(시험 전용, 뉴런 안 씀) · NVIDIA_API_KEY(있음)
-#   mode=banner  : 운영 모듈(banner.py)로 그날 묶음 파일 배너 1장 (Lucid Origin → FLUX schnell → HF → 기본 배너)
+#   mode=banner  : 운영 모듈(banner.py)로 그날 묶음 파일 배너 1장 (그림 묶음 → 기본 배너, AI 0)
 # 필요한 비밀 값: OPS_CF_ACCOUNT_ID(있음) · CF_AI_TOKEN(Workers AI 권한만) · HF_TOKEN(있음, 예비).
 # 한도: Workers AI 하루 1만 뉴런.
 
@@ -91,10 +91,6 @@ jobs:
       - name: Draw banner (production module)
         if: inputs.mode == 'banner'
         env:
-          CF_ACCOUNT_ID: ${{ secrets.OPS_CF_ACCOUNT_ID }}
-          CF_AI_TOKEN: ${{ secrets.CF_AI_TOKEN }}
-          CF_ANALYTICS_TOKEN: ${{ secrets.CF_ANALYTICS_TOKEN }}
-          HF_TOKEN: ${{ secrets.HF_TOKEN }}
           BRIEFING: ${{ inputs.briefing }}
         run: |
           NAME="${BRIEFING:-$(TZ=Asia/Seoul date +%F)-am.json}"

@@ -530,7 +530,7 @@ def latest_samples():
 def banner_for(col, br):
     """배너 = 발행기와 같은 banner.make, AI 없이 기본 그림(목업은 Workers AI 를 쓰지 않는다)."""
     import banner as BN
-    info = BN.make(br, col, out_dir=os.path.join(BASE, "output", "story-mock"), use_ai=False)
+    info = BN.make(br, col, out_dir=os.path.join(BASE, "output", "story-mock"))
     return ("story-mock/" + info["ref"]) if info else None
 
 

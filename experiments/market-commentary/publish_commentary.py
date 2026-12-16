@@ -8,7 +8,7 @@
     python experiments/market-commentary/publish_commentary.py publish --slot am     # 이미 발행됐나 확인 → Blogger 공개 발행
 
 시험 (Firestore · Blogger 없이):
-    python experiments/market-commentary/publish_commentary.py prepare --slot am --date 2026-11-18 --column-json 글.json --no-ai
+    python experiments/market-commentary/publish_commentary.py prepare --slot am --date 2026-11-18 --column-json 글.json
 
 멈추는 규칙:
 - 글이 없거나 status 가 ready 가 아니면(draft-test · skip) 조용히 끝 (exit 0, 수집기가 skip 이유를 남긴다).
@@ -342,14 +342,14 @@ def stage_prepare(a):
 
     deploy = os.path.join(OUT, "deploy")
     ref = f"images/commentary-{key}.webp"
-    if not a.column_json and not a.redraw and _exists(f"{RAW}/{ref}"):   # 앞 실행(정시 · 예비 겹침)이 이미 그려 올렸으면 다시 그리지 않는다 — Workers AI 하루 1만 뉴런 지키기
+    if not a.column_json and not a.redraw and _exists(f"{RAW}/{ref}"):   # 앞 실행(정시 · 예비 겹침)이 이미 그려 올렸으면 다시 그리지 않는다(같은 주소 · 같은 그림)
         info = {"ref": None, "url": f"https://cdn.jsdelivr.net/gh/red6keep-droid/alphascope@gh-pages/{ref}", "source": "gh-pages 기존"}
         log(f"배너 이미 있음 — 다시 안 그림 ({ref})")
     elif weekly:   # 주간 편 배너 = 평일과 같은 미리 만든 그림 묶음 + 글자 — AI 0(그 칸 그림이 없으면 기본 배너)
         import weekly_render as WR
-        info = BN.make(WR.week_brief(briefing), col, deploy, use_ai=False)
+        info = BN.make(WR.week_brief(briefing), col, deploy)
     else:
-        info = BN.make(briefing, col, deploy, use_ai=not a.no_ai)   # deploy/images/commentary-{key}.webp
+        info = BN.make(briefing, col, deploy)   # deploy/images/commentary-{key}.webp
     banner_url = info["url"] if info else None
     if info:   # 글에 넣는 배너 = 그림 내용 해시가 든 이름(images/commentary-날짜-편-해시.webp) — 같은 이름에 다시 그리면 jsDelivr 가 브랜치 주소를
         # 몇 시간 붙잡아 옛 그림을 내주고(11-19 다시 그리기 때 확인 실패 → 배너 없이 나감), 브라우저도 7일 저장. 해시 이름은 늘 처음 보는 주소라 바로 새 그림.
@@ -617,9 +617,8 @@ def main():
     ap.add_argument("--date", help="KST 날짜 YYYY-MM-DD (기본 오늘)")
     ap.add_argument("--column-json", help="시험: 수집기 글 JSON 파일 (Firestore 대신)")
     ap.add_argument("--briefing-json", help="시험: 묶음 파일 (gh-pages 대신)")
-    ap.add_argument("--no-ai", action="store_true", help="배너를 AI 없이 기본 그림으로")
     ap.add_argument("--banner-failed", action="store_true", help="publish: 배너 CDN 확인 실패 — 배너 빼고 낸다")
-    ap.add_argument("--redraw", action="store_true", help="prepare: 그 편 배너가 gh-pages 에 있어도 다시 그린다(사람이 손으로 부를 때만, Workers AI 1장)")
+    ap.add_argument("--redraw", action="store_true", help="prepare: 그 편 배너가 gh-pages 에 있어도 다시 그린다(사람이 손으로 부를 때만, 그림 묶음에서 같은 그림)")
     ap.add_argument("--replace", action="store_true", help="publish: 같은 편이 이미 나갔으면 그 글을 고쳐 쓴다(사람이 손으로 부를 때만)")
     ap.add_argument("--force", action="store_true", help="publish: 주간 편 발행 시각(publishAt) 전이라도 낸다(사람이 손으로 부를 때만 — 시험용)")
     ap.add_argument("--review-json", help="시험: 주간 미리 보기의 넘어온 질문 출처 돌아보기 글 JSON (Firestore 대신)")

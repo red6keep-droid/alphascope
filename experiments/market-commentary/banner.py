@@ -1,6 +1,6 @@
 """알파스코프 시황 해설 배너 — 글 맨 위 히어로 그림.
 
-    python experiments/market-commentary/banner.py --briefing briefing.json [--column column.json] [--out DIR] [--no-ai]
+    python experiments/market-commentary/banner.py --briefing briefing.json [--column column.json] [--out DIR]
 
 발행기가 부른다: make(briefing, column, out_dir) → {"path", "ref", "url", "source", "scene"} 또는 None.
 
@@ -8,20 +8,17 @@
     고르기 = 그날 시장(am 미국 · pm 한국) · 분위기(대표 지수 등락 5단계) 칸에서 30일 안에 안 쓴 그림 중
     그날 가장 크게 움직인 업종 태그가 맞는 것, 없으면 가장 오래 안 쓴 것. 쓴 그림은 gh-pages briefing/banner-pool-used.json 에 덧붙임.
     글자 처리는 빛 태그로(pool_style). 주간 편도 같은 묶음.
-- 묶음에 그 칸 그림이 없을 때만 옛 사슬: Workers AI Lucid Origin → Workers AI FLUX schnell → Hugging Face FLUX schnell → 기본 배너(static/default/{분위기}.webp).
-    Pollinations 는 쓰지 않는다 (11-17 무료 = IP 당 45초 1장 + 워터마크).
+- 묶음에 그 칸 그림이 없거나 못 읽으면 기본 배너(static/default/{분위기}.webp). AI 그림 모델은 쓰지 않는다(12-16 뺌).
 - 배치 = 주요 제목(흰색) · 강조 제목(방향 색) · 시장 요약 한 줄. `AI 생성 이미지` 는 그림에 쓰지 않고 img alt 에.
 - 글자 = Pillow + 강원교육튼튼(fonts/GangwonEduPower.ttf, 강원특별자치도교육청 — 판매 · 유료 양도만 금지, 출처 표기 권장). 숫자 없음. 칸: 알약(브랜드 · 날짜 · 편) / 배너 제목 2줄 / 키워드 줄 / 오늘 볼 것 3칸 / `AI 생성 이미지`.
     글은 수집기 `banner` 칸: titles = 제목 후보 [[주요, 강조], …] 좋은 것부터 → 사양 크기에 들어가는 첫 후보, 다 길면 줄임. keys = 시장 요약.
     후보가 없으면 글 제목(그날 주제)의 숫자 없는 앞 구절. 글이 길면 칸에 들어갈 때까지 줄인다 — 빼지 않음.
 - 규칙(운영지침 4-6): 로고 · 간판 · 랜드마크(거래소 정면 · 황소상) 없음, 사람은 멀리 · 뒷모습, `AI 생성 이미지` 는 alt 에.
 - 출력 = {out}/images/commentary-{날짜}-{am|pm}.webp. 이름에 날짜가 있어 30일 정리(image_prune.py) 대상.
-- 비밀 값: CF_ACCOUNT_ID · CF_AI_TOKEN · HF_TOKEN 환경 변수. 출력 · 로그에 쓰지 않는다 (오류는 상태 코드 + 응답 앞 160자).
+- 비밀 값 없음.
 """
 import argparse
-import base64
 import datetime as dt
-import io
 import json
 import os
 import re
@@ -36,32 +33,6 @@ DEFAULT_DIR = os.path.join(BASE, "static", "default")
 REPO_SLUG = os.environ.get("GITHUB_REPOSITORY", "red6keep-droid/alphascope")
 W, H = 1200, 630
 
-CF_MODELS = [("@cf/leonardo/lucid-origin", {"width": W, "height": H}),
-             ("@cf/black-forest-labs/flux-1-schnell", {"steps": 8})]   # schnell 은 정사각 1024 → 가운데 자름
-HF_MODEL = "black-forest-labs/FLUX.1-schnell"
-
-MASTER = ("cinematic editorial photograph for a premium business magazine, 35mm lens, natural light, realistic, "
-          "wide establishing shot, people seen from a distance or from behind with faces not in focus, "
-          "no recognizable landmarks, no brand logos, no signboards, no company names, no lettering on buildings, "
-          "no readable signs, no text, no letters, no numbers, no watermark")
-# 간판 · 글자 없음은 장면 바로 뒤에 긍정 표현으로도 — 그림 AI 는 설명 뒷부분 · 부정 표현을 약하게 따른다
-CLEAN = "plain unbranded buildings with blank facades, every surface free of signage and lettering"
-SUBJECT = {   # 7갈래 × 장면 몇 개 — 날짜로 돌린다
-    "finance": ["a financial district street between glass skyscrapers with office workers walking",
-                "a trading floor with rows of monitors and people working, seen from behind"],
-    "corporate": ["a modern glass office lobby and meeting room seen through windows, business people working",
-                  "office workers crossing a wide plaza in front of corporate towers"],
-    "industry": ["a large factory production line with engineers inspecting machines",
-                 "an energy plant with pipes and towers and workers in safety gear"],
-    "tech": ["a semiconductor cleanroom and data center corridor with engineers in protective suits",
-             "rows of servers in a large data center with an engineer walking between them"],
-    "consumer": ["a busy commercial shopping street with people carrying bags",
-                 "a large supermarket aisle with shoppers and carts"],
-    "logistics": ["a container port with cranes, trucks and workers",
-                  "a huge logistics warehouse with shelves, forklifts and workers"],
-    "city": ["a wide city skyline with streets and traffic",
-             "a busy city crosswalk with commuters and traffic"],
-}
 SECTOR_SUBJECT = [   # 업종 이름에 든 낱말 → 소재 (미국 11업종 · 한국 업종 이름 둘 다)
     (("기술", "반도체", "IT", "전기전자", "소프트웨어", "인터넷"), "tech"),
     (("금융", "은행", "증권", "보험"), "finance"),
@@ -70,14 +41,7 @@ SECTOR_SUBJECT = [   # 업종 이름에 든 낱말 → 소재 (미국 11업종 �
     (("소비", "유통", "음식", "화장품"), "consumer"),
     (("운송", "물류", "해운", "항공"), "logistics"),
 ]
-MOOD = {   # 대표 지수 등락(%) → 분위기
-    "strong_up": "clear bright morning, strong sunlight reflecting on glass buildings, fast moving energetic crowd",
-    "up": "warm early light returning over the city, people moving with steady energy",
-    "flat": "light fog between buildings, people busy but the far end of the scene hazy",
-    "down": "soft overcast light, muted cool colors, calm and heavy atmosphere",
-    "plunge": "dark evening, building lights still on, streets quieter than usual, cool blue tones, heavy mood",
-}
-PLACE = {"am": "in an American city", "pm": "in Seoul, Korea"}
+SLOTS = ("am", "pm")   # am 미국 · pm 한국
 ACCENT = {"strong_up": (244, 67, 54), "up": (244, 67, 54), "flat": (148, 163, 184),
           "down": (84, 156, 255), "plunge": (84, 156, 255)}
 DIR_WORDS = ("강세", "약세", "오름", "내림", "상승", "하락", "반등", "관망", "급락", "급등", "보합")
@@ -120,67 +84,18 @@ def subject_of(sectors, day):
 
 
 def scene(briefing):
-    slot = briefing.get("slot") if briefing.get("slot") in PLACE else "am"
+    slot = briefing.get("slot") if briefing.get("slot") in SLOTS else "am"
     day = dt.date.fromisoformat(str(briefing.get("date"))[:10])
     close = briefing.get("close") or {}
     idx = (close.get("indices") or [{}])[0]
     mood = mood_of(idx.get("chg_pct"))
     sub = subject_of(close.get("sectors"), day)
-    variants = SUBJECT[sub]
-    text = variants[day.toordinal() % len(variants)]
     return {"slot": slot, "date": day.isoformat(), "mood": mood, "subject": sub, "subject_tag": sector_tag(close.get("sectors")),
             "index": idx.get("name"),
-            "chg_pct": idx.get("chg_pct"), "prompt": f"{text} {PLACE[slot]}, {CLEAN}, {MOOD[mood]}, {MASTER}"}
+            "chg_pct": idx.get("chg_pct")}
 
 
 # ── 그림 받기 ───────────────────────────────────────────────────────
-
-def _fit(raw):
-    im = Image.open(io.BytesIO(raw)).convert("RGB")
-    w, h = im.size
-    t = W / H
-    if w / h > t:
-        nw = int(h * t)
-        im = im.crop(((w - nw) // 2, 0, (w - nw) // 2 + nw, h))
-    else:
-        nh = int(w / t)
-        im = im.crop((0, (h - nh) // 2, w, (h - nh) // 2 + nh))
-    return im.resize((W, H), Image.LANCZOS)
-
-
-def _cloudflare(prompt):
-    account, token = os.environ.get("CF_ACCOUNT_ID", "").strip(), os.environ.get("CF_AI_TOKEN", "").strip()
-    if not account or not token:
-        raise RuntimeError("CF_ACCOUNT_ID · CF_AI_TOKEN 없음")
-    errors = []
-    for model, extra in CF_MODELS:
-        try:
-            r = requests.post(f"https://api.cloudflare.com/client/v4/accounts/{account}/ai/run/{model}",
-                              headers={"Authorization": f"Bearer {token}"}, json={"prompt": prompt, **extra}, timeout=180)
-            if r.status_code != 200:
-                raise RuntimeError(f"HTTP {r.status_code}: {r.text[:160]}")
-            if r.headers.get("content-type", "").startswith("image/"):
-                return _fit(r.content), f"workers-ai:{model.rsplit('/', 1)[-1]}"
-            img = ((r.json() or {}).get("result") or {}).get("image")
-            if not img:
-                raise RuntimeError("응답에 그림 없음")
-            return _fit(base64.b64decode(img)), f"workers-ai:{model.rsplit('/', 1)[-1]}"
-        except Exception as e:  # noqa: BLE001
-            errors.append(f"{model.rsplit('/', 1)[-1]}: {str(e)[:160]}")
-            log(f"Workers AI 실패 — {errors[-1]}")
-    raise RuntimeError(" / ".join(errors))
-
-
-def _huggingface(prompt):
-    token = os.environ.get("HF_TOKEN", "").strip()
-    if not token:
-        raise RuntimeError("HF_TOKEN 없음")
-    from huggingface_hub import InferenceClient
-    im = InferenceClient(HF_MODEL, token=token).text_to_image(prompt, width=1216, height=640)
-    buf = io.BytesIO()
-    im.save(buf, "PNG")
-    return _fit(buf.getvalue()), "huggingface:flux-1-schnell"
-
 
 POOL_DIR = os.path.join(BASE, "static", "pool")   # 미리 만든 그림 묶음(pool.json = 파일 · 시장 · 분위기 · 빛 · 업종)
 USED_REF = "briefing/banner-pool-used.json"       # gh-pages — 편마다 쓴 그림 기록(날짜 · 편 · 파일), 덧붙이기만
@@ -247,13 +162,8 @@ def pool_style(p, mood):
     return {"shade_max": shade, "emph_glow": glow}
 
 
-def background(sc, use_ai=True):
-    if use_ai:
-        for fn in (_cloudflare, _huggingface):
-            try:
-                return fn(sc["prompt"])
-            except Exception as e:  # noqa: BLE001
-                log(f"{fn.__name__[1:]} 못 씀 — {str(e)[:200]}")
+def background(sc):
+    """묶음에 그 칸 그림이 없을 때 — 기본 배너(분위기 색)."""
     path = os.path.join(DEFAULT_DIR, f"{sc['mood']}.webp")
     log(f"기본 배너 사용 — {os.path.basename(path)}")
     return Image.open(path).convert("RGB").resize((W, H)), f"default:{sc['mood']}"
@@ -437,7 +347,7 @@ def banner_text(column, sc=None):
 
 # ── 한 번에 ─────────────────────────────────────────────────────────
 
-def make(briefing, column=None, out_dir=".", use_ai=True, use_pool=True):
+def make(briefing, column=None, out_dir=".", use_pool=True):
     """배너 한 장을 만들고 경로 · gh-pages 주소를 돌려준다. 실패하면 None (글은 배너 없이 나간다)."""
     try:
         sc = scene(briefing)
@@ -448,8 +358,8 @@ def make(briefing, column=None, out_dir=".", use_ai=True, use_pool=True):
             bg = Image.open(os.path.join(POOL_DIR, p["file"])).convert("RGB")
             source = f"pool:{p['file']}"
             im = compose(bg, sc, banner_text(column, sc), **pool_style(p, sc["mood"]))
-        else:   # 묶음이 비었거나 그 칸 그림이 없으면 옛 사슬(AI → 기본 배너)
-            bg, source = background(sc, use_ai)
+        else:   # 묶음이 비었거나 그 칸 그림이 없으면 기본 배너
+            bg, source = background(sc)
             im = compose(bg, sc, banner_text(column, sc))
         ref = f"images/commentary-{sc['date']}-{sc['slot']}.webp"
         path = os.path.join(out_dir, ref)
@@ -487,7 +397,6 @@ if __name__ == "__main__":
     ap.add_argument("--briefing", required=True, help="묶음 파일 경로 또는 주소")
     ap.add_argument("--column", help="수집기 글 JSON (banner 칸)")
     ap.add_argument("--out", default=os.path.join(BASE, "output"))
-    ap.add_argument("--no-ai", action="store_true", help="AI 없이 기본 배너로")
     a = ap.parse_args()
-    ok = make(_load(a.briefing), _load(a.column) if a.column else None, a.out, use_ai=not a.no_ai)
+    ok = make(_load(a.briefing), _load(a.column) if a.column else None, a.out)
     sys.exit(0 if ok else 1)

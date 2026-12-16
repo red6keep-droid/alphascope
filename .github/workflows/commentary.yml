@@ -111,16 +111,13 @@ jobs:
           fi
           cat "$GITHUB_OUTPUT"
 
-      # 수집기 글 읽기(Firestore 1건) · 검사 · 배너 1장 · 본문. 검사에 걸리면 exit 1 → 아래 Notify failure 가 Slack
+      # 수집기 글 읽기(Firestore 1건) · 검사 · 배너 1장(그림 묶음, AI 0) · 본문. 검사에 걸리면 exit 1 → 아래 Notify failure 가 Slack
       - name: Prepare (read · check · banner · body)
         env:
           YTB_FIRESTORE_KEY: ${{ secrets.YTB_FIRESTORE_KEY }}
-          CF_ACCOUNT_ID: ${{ secrets.OPS_CF_ACCOUNT_ID }}
-          CF_AI_TOKEN: ${{ secrets.CF_AI_TOKEN }}
           OPS_CF_ACCOUNT_ID: ${{ secrets.OPS_CF_ACCOUNT_ID }}         # 운영 기록 — 수집기 혼잡 건너뜀 · 늦은 발행 (발행 시간 탭 원인)
           OPS_CF_KV_NAMESPACE_ID: ${{ secrets.OPS_CF_KV_NAMESPACE_ID }}
           OPS_CF_API_TOKEN: ${{ secrets.OPS_CF_API_TOKEN }}
-          HF_TOKEN: ${{ secrets.HF_TOKEN }}
           BLOGGER_CLIENT_ID: ${{ secrets.BLOGGER_CLIENT_ID }}           # 같은 편 · 같은 rev 가 이미 나갔는지 — 나갔으면 검사 전에 끝냄(읽기만)
           BLOGGER_CLIENT_SECRET: ${{ secrets.BLOGGER_CLIENT_SECRET }}
           BLOGGER_REFRESH_TOKEN: ${{ secrets.BLOGGER_REFRESH_TOKEN }}
