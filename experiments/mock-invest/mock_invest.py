@@ -373,9 +373,12 @@ BAR_CSS = """<style>
 .mi-body{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:12px 16px 4px;}
 .mi-foot{flex:none;padding:12px 16px calc(12px + env(safe-area-inset-bottom));border-top:1px solid #E2E8F0;background:#fff;}
 .mi-row.mi-price{align-items:center;white-space:nowrap;}
-.mi-price .nm{display:flex;align-items:center;gap:8px;min-width:0;color:#111 !important;font-size:16px !important;line-height:24px;}
+.mi-grp>.mi-row{border-top:1px solid #F1F5F9;}
+.mi-rows>.mi-when{margin:0;padding:10px 0;background:none;border:0;border-top:1px solid #F1F5F9;border-radius:0;}
+.mi-price>span:last-child{flex:none;}
+.mi-price .nm span{flex:none;}
+.mi-price .nm{display:flex;align-items:center;gap:6px;font-weight:400;min-width:0;color:#111 !important;font-size:16px !important;line-height:24px;}
 .mi-price .nm b{overflow:hidden;text-overflow:ellipsis;}
-.mi-note{display:flex;align-items:center;justify-content:center;margin:8px 0 0;font-size:14px;line-height:20px;color:#6B7280;}
 .mi-top b{font-size:19px;line-height:28px;color:#111;}
 .mi-x{flex:none;display:inline-flex;align-items:center;justify-content:center;width:32px;height:32px;border:1px solid #E2E8F0;border-radius:8px;background:#fff;color:#111;cursor:pointer;}
 .mi-seg{display:grid;grid-template-columns:1fr 1fr;border:1px solid #E2E8F0;border-radius:8px;overflow:hidden;margin:0 0 12px;}
@@ -383,7 +386,7 @@ BAR_CSS = """<style>
 .mi-seg a+a{border-left:1px solid #E2E8F0;}
 .mi-seg a.on-buy{color:#fff;background:%(up)s;} .mi-seg a.on-sell{color:#fff;background:%(down)s;}
 .mi-lab{display:block;margin:0 0 4px;font-size:14px;line-height:20px;color:#6B7280;}
-.mi-inp{display:block;width:100%%;box-sizing:border-box;height:52px;padding:0 12px;border:1px solid #CBD5E1;border-radius:8px;font-size:18px;line-height:26px;color:#111;background:#fff;}
+.mi-inp{display:block;width:100%%;box-sizing:border-box;height:52px;padding:0 12px;border:1px solid #6B7280;border-radius:8px;font-size:18px;line-height:26px;color:#111;background:#fff;}
 .mi-chips{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:6px 0 12px;}
 .mi-chips a{display:flex;align-items:center;justify-content:center;height:36px;border:1px solid #E2E8F0;border-radius:8px;font-size:14px;line-height:20px;font-weight:700;color:#111;cursor:pointer;}
 .mi-rows{border:1px solid #E2E8F0;border-radius:8px;padding:4px 12px;margin:0 0 12px;}
@@ -392,7 +395,7 @@ BAR_CSS = """<style>
 .mi-row span:first-child{color:#6B7280;font-size:14px;}
 .mi-row.sum{font-weight:700;color:#111;}
 .mi-when{display:flex;gap:6px;align-items:flex-start;margin:0 0 12px;padding:10px 12px;background:#F8FAFC;border:1px solid #E2E8F0;border-radius:8px;font-size:14px;line-height:20px;color:#333;word-break:keep-all;}
-.mi-why{margin:0 0 12px;padding:10px 12px;background:#FFF8E1;border:1px solid #F4D37A;border-radius:8px;font-size:14px;line-height:20px;color:#333;word-break:keep-all;}
+.mi-why{margin:0 0 12px;padding:12px 14px;background:#F8FAFC;border:1px solid #E2E8F0;border-radius:10px;font-size:14px;line-height:20px;color:#333;word-break:keep-all;}
 .mi-go{display:flex;align-items:center;justify-content:center;width:100%%;height:52px;border:0;border-radius:10px;color:#fff;font:inherit;font-size:17px;line-height:24px;font-weight:700;cursor:pointer;}
 [data-mi-side][hidden]{display:none !important;}
 @media (max-width:900px){.mi-bar{bottom:calc(71px + env(safe-area-inset-bottom));}}
@@ -419,45 +422,39 @@ def order_sheet(s, held_q, avg, bought_day, why):
     data = (f'data-c="{c}" data-m="{m}" data-fee="{FEE[m]}" data-lock="{LOCK[m]}" data-fx="{FX}" data-usd="{CASH_USD}" '
             f'data-avg="{avg}" data-maxbuy="{max_buy}" data-maxsell="{can_sell}"')
     chips = "".join(f'<a data-mi-chip="{p}">{t}</a>' for p, t in ((0.1, "10%"), (0.25, "25%"), (0.5, "50%"), (1, "최대")))
+    when = f'<div class="mi-when">{CLOCK}<span>{FILL[m]} 그 전까지 지갑에서 취소할 수 있습니다.</span></div>'
+    # 첫 카드 = 종목 줄(왼쪽 로고 · 종목명 | 매수가, 오른쪽 가격 · 날짜) + 주문 가능 · 구매 가능 수량 (매도 = 보유 · 매도 대기 · 판매 가능 수량)
+    bar = '<span aria-hidden="true" style="flex:none;width:1px;height:14px;background:#CBD5E1;"></span>'
+    head = (f'<div class="mi-row mi-price">'
+            f'<span class="nm">{dk.ticker_logo(s["s"], 22).replace("vertical-align:-4px;", "vertical-align:0;").replace("margin-right:6px;", "flex:none;")}<b>{esc(s["n"])}</b>{bar}'
+            f'<span data-mi-side="buy">매수가</span><span data-mi-side="sell" hidden>매도가</span></span>'
+            f'<span><b style="font-size:15px;line-height:22px;color:#111;">{cur(c)}</b> <span style="font-size:14px;color:#6B7280;">{day_label(s)}</span></span></div>')
+    info = (f'<div class="mi-grp" data-mi-side="buy"><div class="mi-row"><span>주문 가능</span><span>{esc(avail)}</span></div>'
+            f'<div class="mi-row"><span>구매 가능 수량</span><span>최대 {max_buy:,}주</span></div></div>'
+            f'<div class="mi-grp" data-mi-side="sell" hidden><div class="mi-row"><span>보유</span><span>{held_q:,}주 · 평균 {cur(avg)}</span></div>'
+            + (f'<div class="mi-row"><span>매도 대기</span><span>{pend_sell:,}주</span></div>' if pend_sell else "")
+            + f'<div class="mi-row"><span>판매 가능 수량</span><span>{can_sell:,}주</span></div></div>')
+    price = f'<div class="mi-rows">{head}{info}</div>'
+    # 계산 카드 = 예상 금액 · 수수료(뒤에 ? 툴팁 = 수수료 · 유의 사항) · 필요한 금액 … + 맨 아래 체결 시각 줄
     buy = (f'<div data-mi-side="buy">'
-           f'<div class="mi-rows"><div class="mi-row"><span>주문 가능</span><span>{esc(avail)}</span></div>'
-           f'<div class="mi-row"><span>구매 가능 수량</span><span>최대 {max_buy:,}주</span></div></div>'
            f'<label class="mi-lab">수량 (주)</label><input class="mi-inp" data-mi-q="buy" inputmode="numeric" value="{500 if m == "us" else 100}">'
            f'<div class="mi-chips" data-mi-for="buy">{chips}</div>'
-           f'<div class="mi-rows" data-mi-calc="buy"></div>'
-           f'<div class="mi-when">{CLOCK}<span>{FILL[m]} 그 전까지 지갑에서 취소할 수 있습니다.</span></div>'
+           f'<div class="mi-rows"><div data-mi-calc="buy"></div>{when}</div>'
            f'<label class="mi-lab">매수 이유 메모 (선택 · 본인만 봄 · 팔 때 다시 보여 드립니다)</label>'
            f'<input class="mi-inp" style="font-size:16px;margin:0 0 12px;" maxlength="100" placeholder="예: 다음 실적 발표 전까지 들고 간다"></div>')
     why_box = (f'<div class="mi-why"><b>{esc(bought_day)}에 살 때 적은 이유</b><br>“{esc(why)}”</div>') if why else ""
     sell = (f'<div data-mi-side="sell" hidden>'
-            f'<div class="mi-rows"><div class="mi-row"><span>보유</span><span>{held_q:,}주 · 평균 {cur(avg)}</span></div>'
-            + (f'<div class="mi-row"><span>매도 대기</span><span>{pend_sell:,}주</span></div>' if pend_sell else "")
-            + f'<div class="mi-row"><span>판매 가능 수량</span><span>{can_sell:,}주</span></div></div>'
             f'{why_box}'
             f'<label class="mi-lab">수량 (주)</label><input class="mi-inp" data-mi-q="sell" inputmode="numeric" value="{500 if m == "kr" else 400}">'
             f'<div class="mi-chips" data-mi-for="sell">{chips}</div>'
-            f'<div class="mi-rows" data-mi-calc="sell"></div>'
-            f'<div class="mi-when">{CLOCK}<span>{FILL[m]} 그 전까지 지갑에서 취소할 수 있습니다.</span></div>'
+            f'<div class="mi-rows"><div data-mi-calc="sell"></div>{when}</div>'
             f'<label class="mi-lab">매도 이유 메모 (선택 · 본인만 봄)</label>'
             f'<input class="mi-inp" style="font-size:16px;margin:0 0 12px;" maxlength="100" placeholder="예: 적어 둔 이유가 더는 맞지 않는다"></div>')
-    # 가격 줄 = 종목 차트 머리와 같은 꼴(179,500 ▲8,200 +4.79%) + 오른쪽 회색 날짜
-    prev = c / (1 + s["p"]["chg"] / 100)
-    dch = round(c - prev, 2) if m == "us" else round(c - prev, -2)
-    col = dk.UP if dch > 0 else dk.DOWN if dch < 0 else "#111"
-    num = (lambda v: f"{v:,.2f}") if m == "us" else (lambda v: f"{v:,.0f}")
-    tri = "▲" if dch > 0 else "▼" if dch < 0 else ""
-    # 카드 = 왼쪽 로고 · 종목명, 오른쪽 가격(차트 머리 꼴) / 아래 줄 = 매수가 · 매도가 (마지막 종가 기준)
-    price = (f'<div class="mi-rows"><div class="mi-row mi-price">'
-             f'<span class="nm">{dk.ticker_logo(s["s"], 22).replace("vertical-align:-4px;", "vertical-align:0;")}<b>{esc(s["n"])}</b></span>'
-             f'<span><b style="font-size:15px;line-height:21px;color:{col};">{num(c)}</b> '
-             f'<span style="font-size:14px;color:{col};">{tri}{num(abs(dch))} {"+" if s["p"]["chg"] > 0 else ""}{s["p"]["chg"]:.2f}%</span></span></div>'
-             f'<div class="mi-row"><span><span data-mi-side="buy">매수가</span><span data-mi-side="sell" hidden>매도가</span></span>'
-             f'<span style="color:#6B7280;font-size:14px;">{day_label(s)} 기준</span></div></div>')
-    note = dk.tip("수수료 · 환전 비용 = 키움증권 영웅문S# 기본 요율(이벤트 우대 없음).\n" + DISCLAIM).replace("margin:0 3px", "margin:0 4px 0 0", 1)
+    note = dk.tip("수수료 · 환전 비용 = 키움증권 영웅문S# 기본 요율(이벤트 우대 없음).\n" + DISCLAIM).replace("margin:0 3px", "margin:0 0 0 4px", 1).replace('"', "&quot;")
     foot = (f'<div class="mi-foot">'
             f'<button class="mi-go" type="button" data-mi-side="buy" data-mi-go="buy" style="background:{dk.UP};">매수 주문</button>'
-            f'<button class="mi-go" type="button" data-mi-side="sell" data-mi-go="sell" style="background:{dk.DOWN};" hidden>매도 주문</button>'
-            f'<div class="mi-note">{note}<span>수수료 · 유의 사항</span></div></div>')
+            f'<button class="mi-go" type="button" data-mi-side="sell" data-mi-go="sell" style="background:{dk.DOWN};" hidden>매도 주문</button></div>')
+    data += f' data-feetip="{note}"'
     return (f'<div class="mi-sheet" data-mi-sheet {data} hidden><div>'
             f'<div class="mi-top"><b>{esc(s["n"])} · 모의투자</b><a class="mi-x" data-mi-x aria-label="닫기">{X_SVG}</a></div>'
             f'<div class="mi-body"><div class="mi-seg"><a data-mi-tab="buy">매수</a><a data-mi-tab="sell">매도</a></div>'
@@ -470,14 +467,15 @@ var c=+sh.dataset.c,m=sh.dataset.m,fee=+sh.dataset.fee,lock=+sh.dataset.lock,fx=
 var MAX={buy:+sh.dataset.maxbuy,sell:+sh.dataset.maxsell};
 function money(v){return m==='us'?'$'+Math.abs(v).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2}):Math.round(Math.abs(v)).toLocaleString('ko-KR')+'원';}
 function won(v){return Math.round(Math.abs(v)).toLocaleString('ko-KR')+'원';}
+var FT=sh.dataset.feetip||'';
 function row(a,b,cls){return '<div class="mi-row'+(cls?' '+cls:'')+'"><span>'+a+'</span><span>'+b+'</span></div>';}
 function calc(side){var q=Math.floor(+String(sh.querySelector('[data-mi-q='+side+']').value).replace(/,/g,''))||0;var box=sh.querySelector('[data-mi-calc='+side+']');
  var amt=q*c,f=amt*fee,h='';
  if(q>MAX[side]){box.innerHTML=row('수량이 많습니다','최대 '+MAX[side].toLocaleString('ko-KR')+'주');return;}
- if(side==='buy'){h+=row('예상 금액 (마지막 종가 기준)',money(amt))+row('수수료 '+(fee*100).toFixed(m==='us'?2:3)+'%',money(f));
+ if(side==='buy'){h+=row('예상 금액 (마지막 종가 기준)',money(amt))+row('수수료 '+(fee*100).toFixed(m==='us'?2:3)+'%'+FT,money(f));
    var lk=amt*lock*(1+fee);h+=row('주문에 필요한 금액 (종가 +'+Math.round((lock-1)*100)+'% 여유)',money(lk),'sum');
    if(m==='us'){var need=Math.max(lk-usd,0);h+=row('원화에서 자동 환전',need>0?'약 '+won(need*fx*1.01)+' (1달러 '+Math.round(fx).toLocaleString('ko-KR')+'원 + 환전 비용 1%)':'없음 (달러로 충분)');}}
- else{var tax=m==='kr'?amt*0.002:0;h+=row('예상 금액 (마지막 종가 기준)',money(amt))+row('수수료 '+(fee*100).toFixed(m==='us'?2:3)+'%','− '+money(f));
+ else{var tax=m==='kr'?amt*0.002:0;h+=row('예상 금액 (마지막 종가 기준)',money(amt))+row('수수료 '+(fee*100).toFixed(m==='us'?2:3)+'%'+FT,'− '+money(f));
    if(m==='kr')h+=row('증권거래세 0.20%','− '+money(tax));
    h+=row('받을 돈 (예상)',money(amt-f-tax),'sum');var g=(c-avg)*q-f-tax;
    h+=row('수익 (예상)','<span style="color:'+(g>=0?'#d93025':'#1a73e8')+';">'+(g>=0?'+':'−')+money(g)+'</span>');
@@ -494,12 +492,12 @@ document.querySelectorAll('[data-mi-open]').forEach(function(b){b.addEventListen
 sh.querySelector('[data-mi-x]').addEventListener('click',function(){sh.hidden=true;});
 sh.addEventListener('click',function(e){if(e.target===sh)sh.hidden=true;});
 sh.querySelectorAll('[data-mi-go]').forEach(function(b){b.addEventListener('click',function(){alert('목업: 주문이 접수되면 지갑의 체결 대기 주문에 들어갑니다.');});});
-sh.querySelectorAll('[data-tip]').forEach(function(ic){ic.addEventListener('click',function(e){e.stopPropagation();
+sh.addEventListener('click',function(e){var ic=e.target.closest&&e.target.closest('[data-tip]');if(!ic||!sh.contains(ic))return;e.stopPropagation();
  var pop=document.createElement('div');pop.className='rt-pop';
  pop.innerHTML='<div class="rt-pop-box" role="dialog" aria-modal="true"><div class="rt-pop-head"><div class="rt-pop-title"></div><button type="button" class="rt-pop-close" aria-label="닫기">×</button></div><div class="rt-pop-body"></div></div>';
- pop.querySelector('.rt-pop-title').textContent=(ic.nextElementSibling&&ic.nextElementSibling.textContent)||'설명';
+ pop.querySelector('.rt-pop-title').textContent='수수료 · 유의 사항';
  var body=pop.querySelector('.rt-pop-body');ic.getAttribute('data-tip').split(/\\n/).forEach(function(t){var d=document.createElement('div');d.textContent=t;body.appendChild(d);});
- pop.addEventListener('click',function(ev){if(ev.target===pop||ev.target.className==='rt-pop-close')pop.remove();});document.body.appendChild(pop);});});
+ pop.addEventListener('click',function(ev){if(ev.target===pop||ev.target.className==='rt-pop-close')pop.remove();});document.body.appendChild(pop);});
 var demo=document.body.getAttribute('data-mi-demo');if(demo){sh.hidden=false;tab(demo);}
 })();</script>"""
 
