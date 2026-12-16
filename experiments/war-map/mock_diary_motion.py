@@ -82,7 +82,8 @@ JS = """
   var m=say.textContent.match(/^([^:]+):\\s*(.*)$/), who=m?m[1]:'', line=m?m[2]:say.textContent;
   say.classList.add('sa-a');
   var STILLS=%(STILLS)s, ANIMS=%(ANIMS)s, ANIM=ANIMS.length>0, side=0, talking=false;
-  say.innerHTML='<span class="wf-who'+(ANIM?' wf-anim':'')+'"><img src="'+STILLS[0]+'" alt="">'+(ANIM?'<img class="wf-mv" alt="">':'')+'</span><span class="wf-bub"><small>'+who+'</small><span class="wf-line"></span></span>';
+  var IDLE=%(IDLE)s;   // 가끔 행동하는 무한 루프 그림이 있으면 말하기 박자 없이 원이 나타난 뒤 그냥 이어 돎
+  say.innerHTML='<span class="wf-who'+(ANIM||IDLE?' wf-anim':'')+'"><img src="'+STILLS[0]+'" alt="">'+(ANIM||IDLE?'<img class="wf-mv" alt="">':'')+'</span><span class="wf-bub"><small>'+who+'</small><span class="wf-line"></span></span>';
   var lineEl=say.querySelector('.wf-line'), whoEl=say.querySelector('.wf-who'), whoImg=whoEl.querySelector('img'), mvImg=whoEl.querySelector('.wf-mv');
   // 말하기 = 움직이는 그림 한 바퀴(LOOP). 첫 말은 낱말이 다 나와도 그 바퀴를 끝까지 돌고 멈춤 → 1초 쉬고 다시 한 바퀴 → 2초 쉬고 다시 … (말풍선은 그대로)
   var LOOP=%(LOOP)d, PAUSES=[1000,2000], cyc=0, talkAt=0, blobs=[], burl='', nth=0;
@@ -93,7 +94,12 @@ JS = """
     burl = blobs[k] ? URL.createObjectURL(blobs[k]) : '';
     return burl || (ANIMS[k]+'?n='+(++nth));
   }
+  var idleBlob=null; if(IDLE) fetch(IDLE).then(function(r){ return r.blob(); }).then(function(b){ idleBlob=b; }).catch(function(){});
+  function idle(on){ if(!IDLE) return;
+    if(on){ if(mvImg.dataset.on) return; mvImg.dataset.on=1; mvImg.onload=function(){ mvImg.style.opacity=1; }; mvImg.src=idleBlob?URL.createObjectURL(idleBlob):IDLE; }
+    else { delete mvImg.dataset.on; mvImg.style.opacity=0; mvImg.removeAttribute('src'); } }
   function talk(on){   // 말하기 = 움직이는 그림(side) 한 번, 끝나면 다음 멈춘 그림으로
+    if(IDLE) return;
     whoEl.classList.toggle('wf-talk', !!on);
     // 그림을 바꿔 끼우는 순간 비지 않게 두 겹: 아래 멈춘 그림은 그대로 두고, 위 움직이는 그림은 다 받은 뒤에 보이고 · 멈출 땐 아래를 먼저 바꾼 뒤 숨김
     if(on){ talkAt=Date.now(); talking=true; if(ANIM){ mvImg.onload=function(){ mvImg.style.opacity=1; }; mvImg.src=fresh(side); } return; }
@@ -101,8 +107,8 @@ JS = """
     talking=false;
     if(ANIM){ mvImg.onload=null; whoImg.src=STILLS[side]; var hide=function(){ if(!talking) mvImg.style.opacity=0; }; if(whoImg.decode) whoImg.decode().then(hide,hide); T(hide,150); }   // 늦어도 0.15초 뒤엔 숨김
   }
-  function finishLoop(cb){ var e=Date.now()-talkAt; T(function(){ talk(0); cb(); }, LOOP - (e %% LOOP)); }   // 바퀴 끝 = 첫 장면이라 멈출 때 튀지 않음
-  function cycle(){ T(function(){ talk(1); T(function(){ talk(0); cycle(); }, LOOP); }, PAUSES[cyc++ %% PAUSES.length]); }
+  function finishLoop(cb){ if(IDLE){ cb(); return; } var e=Date.now()-talkAt; T(function(){ talk(0); cb(); }, LOOP - (e %% LOOP)); }   // 바퀴 끝 = 첫 장면이라 멈출 때 튀지 않음
+  function cycle(){ if(IDLE) return; T(function(){ talk(1); T(function(){ talk(0); cycle(); }, LOOP); }, PAUSES[cyc++ %% PAUSES.length]); }
   line.split(' ').forEach(function(w,i){ if(i) lineEl.appendChild(document.createTextNode(' ')); var s=document.createElement('span'); s.className='wf-w'; s.textContent=w; lineEl.appendChild(s); });
   if(!MOTION) return;
   diary.classList.add('wf-mo');
@@ -144,14 +150,14 @@ JS = """
     else if(el.classList.contains('wf-say')){
       var ws=lineEl.querySelectorAll('.wf-w'), st2={el:el, stop:false};
       var bubEl=say.querySelector('.wf-bub');
-      st2.run=function(done){ whoEl.classList.add('wf-shown'); T(function(){ bubEl.classList.add('wf-shown'); },300);   // 원 → 말풍선 → 말
+      st2.run=function(done){ whoEl.classList.add('wf-shown'); idle(1); T(function(){ bubEl.classList.add('wf-shown'); },300);   // 원 → 말풍선 → 말
         T(function(){ talk(1); var i=0;
           (function next(){ if(st2.stop) return;
             if(i>=ws.length){ finishLoop(function(){ done(); cycle(); }); return; }
             var w=ws[i++]; w.classList.add('wf-on');
             T(next, 170 + w.textContent.length*35 + (/[.,?!]$/.test(w.textContent)?260:0));   // 긴 낱말 · 문장 끝은 조금 쉼
           })(); },750); };
-      st2.end=function(){ st2.stop=true; whoEl.classList.add('wf-shown'); bubEl.classList.add('wf-shown'); talk(0); cyc=0; cycle(); ws.forEach(function(w){ w.classList.add('wf-on'); }); };
+      st2.end=function(){ st2.stop=true; whoEl.classList.add('wf-shown'); idle(1); bubEl.classList.add('wf-shown'); talk(0); cyc=0; cycle(); ws.forEach(function(w){ w.classList.add('wf-on'); }); };
       steps.push(st2);
     }
   });
@@ -176,7 +182,7 @@ JS = """
   });
   function reset(){ timers.forEach(clearTimeout); timers=[]; busy=false; cur=0; seen=new Set();
     diary.querySelectorAll('.wf-shown,.wf-on.wf-u,.wf-on.wf-w').forEach(function(x){ x.classList.remove('wf-shown'); if(x.classList.contains('wf-u')||x.classList.contains('wf-w')) x.classList.remove('wf-on'); });
-    talk(0); side=0; cyc=0; if(ANIM){ whoImg.src=STILLS[0]; mvImg.style.opacity=0; } steps.forEach(function(s){ s.stop=false; io.unobserve(s.el); io.observe(s.el); }); }
+    talk(0); idle(0); side=0; cyc=0; if(ANIM){ whoImg.src=STILLS[0]; mvImg.style.opacity=0; } steps.forEach(function(s){ s.stop=false; io.unobserve(s.el); io.observe(s.el); }); }
   new MutationObserver(function(){ if(diary.classList.contains('wf-on')) T(pump,450); else reset(); }).observe(diary,{attributes:true,attributeFilter:['class']});
   if(q.get('end')) setTimeout(function(){ steps.forEach(function(x){ x.end(); }); cur=steps.length; if(q.get('talk')) talk(1); },1200);   // 확인용: ?end=1 = 바로 끝 화면(?talk=1 = 말하는 중 모습)
   var rb=document.createElement('button'); rb.id='mo-replay'; rb.type='button'; rb.textContent='목업 확인용 · 모션 다시 보기';
@@ -235,6 +241,52 @@ def build_talk(key):
     return sum(dur)
 
 
+# 가끔 행동하는 루프(4차, 사용자가 만든 640×360 · 30장 · 1초 10장 GIF — 5초를 청했으나 3초로 옴, 끝이 첫 장면과 다름)
+#   → 고른 구간을 앞으로 · 거꾸로 이어 붙여 하나의 무한 루프로(이음매 없음), 두 끝(가만히 있는 장면)은 조금 더 머묾.
+#   key: (원본, 얼굴 둘레 정사각형, 첫 장, 마지막 장)
+#   분석이 = 0 ~ 9장 가만히 → 오른쪽으로 갸웃 → 23 ~ 26장 부리 벙긋 → 29장(기운 채 끝남)
+#   상승이 = 3판 · 0 ~ 12장 가만히 → 13장 깜빡 → 오른쪽 위로 올려다봄, 16장부터 불꽃이 부풀고 18장부터 떨어져 나가 15장까지만
+#   하락이 = 0 ~ 9장 가만히 → 고개 · 두 귀가 크게 흔들림 → 23장부터 입 조금 벌림
+IDLE_SRC = {
+    "mid": ("idle_mid_src.gif", (138, 0, 498, 360), 0, 29),
+    "up": ("idle_up_src.gif", (138, 0, 498, 360), 0, 15),
+    "down": ("idle_down_src.gif", (120, 0, 480, 360), 0, 29),
+}
+IDLE_HOLD = (1500, 600)   # 첫 장(가만히) · 마지막 장에서 더 머무는 ms
+
+
+def build_idle(key):
+    """176(원 88 의 2배) · 화질 70 무한 루프 애니메이션 WebP 하나(idle_{key}) + 첫 장 멈춘 그림. 원본이 없으면 None."""
+    from PIL import Image, ImageSequence
+    import numpy as np
+    name, box, first, last = IDLE_SRC[key]
+    src = os.path.join(mfs.BASE, "cells", "src", name)
+    if not os.path.exists(src):
+        return None
+    from PIL import ImageDraw
+    mask = Image.new("L", (176, 176), 0)
+    ImageDraw.Draw(mask).ellipse((0, 0, 175, 175), fill=255)   # 원 밖 귀퉁이는 화면에 안 보임 → 한 색으로
+    black = Image.new("RGB", (176, 176), (0, 0, 0))
+    fr = [Image.composite(f.convert("RGB").crop(box).resize((176, 176), Image.LANCZOS), black, mask) for f in ImageSequence.Iterator(Image.open(src))]
+    base = fr[first:last + 1]
+    seq, dur = [base[0]], [IDLE_HOLD[0]]
+    for i in range(1, len(base)):   # 크게 움직이는 장(앞 장과 차이 > 7)은 섞은 장을 넣어 0.05초씩
+        step = np.abs(np.asarray(base[i], dtype=float) - np.asarray(base[i - 1], dtype=float)).mean()
+        if step > 7:
+            seq += [Image.blend(base[i - 1], base[i], 0.5), base[i]]
+            dur += [50, 50]
+        else:
+            seq.append(base[i])
+            dur.append(100)
+    dur[-1] = IDLE_HOLD[1]
+    back_seq, back_dur = seq[-2:0:-1], dur[-2:0:-1]   # 두 끝은 겹치지 않게 빼고 거꾸로
+    img = os.path.join(mfs.BASE, "output", "img")
+    allseq, alldur = seq + back_seq, dur + back_dur
+    allseq[0].save(os.path.join(img, f"idle_{key}.webp"), save_all=True, append_images=allseq[1:], duration=alldur, loop=0, quality=70, method=6)   # 264 · 80 이면 하락이 약 600KB(억새 바탕이 통째로 흔들림)
+    seq[0].save(os.path.join(img, f"idle_{key}_still.webp"), quality=85)
+    return sum(alldur)
+
+
 def darker(hexc, r):
     """#RRGGBB 를 r 만큼 어둡게(각 색 × (1 - r))."""
     c = [int(hexc[i:i + 2], 16) for i in (1, 3, 5)]
@@ -249,6 +301,14 @@ def main():
         if ms:   # 원본이 있으면 움직이는 그림으로, 한 번 말하기 = 그림 길이
             mood = TALK_MOOD[key]
             TALKS[mood] = ([f"img/talk_{key}_still_a.webp", f"img/talk_{key}_still_b.webp"], [f"img/talk_{key}_a.webp", f"img/talk_{key}_b.webp"]) + TALKS[mood][2:3] + (ms,) + TALKS[mood][4:]
+    idle = {}
+    for key in IDLE_SRC:   # 가끔 행동하는 루프가 있으면 말하기 판 대신 이것(원이 나타나면 그냥 이어 돎)
+        ms = build_idle(key)
+        if ms:
+            mood = TALK_MOOD[key]
+            idle[mood] = f"img/idle_{key}.webp"
+            TALKS[mood] = ([f"img/idle_{key}_still.webp"], []) + TALKS[mood][2:3] + (ms,) + TALKS[mood][4:]
+            print(key, "루프", ms, "ms", os.path.getsize(os.path.join(mfs.BASE, "output", "img", f"idle_{key}.webp")) // 1024, "KB")
     base_diary = mfs.DIARY
     for mood, (stills, anims, who, loop_ms, out) in TALKS.items():
         src, img, _ = mfs.MOODS[mood]
@@ -262,7 +322,7 @@ def main():
             css = css.replace(old, new)
         css = css.replace("__BUB__", darker(darker(mfs.PANEL[mood][0], 0.15), 0.15))   # 말풍선 = 펼친 칸 바탕보다 15% 어둡게 한 색에서 다시 15% 어둡게
         h = h.replace("</head>", css + "</head>", 1)
-        h = h.replace("</body>", JS % {"STILLS": json.dumps(stills), "ANIMS": json.dumps(anims), "LOOP": loop_ms} + "</body>", 1)
+        h = h.replace("</body>", JS % {"STILLS": json.dumps(stills), "ANIMS": json.dumps(anims), "LOOP": loop_ms, "IDLE": json.dumps(idle.get(mood, ""))} + "</body>", 1)
         open(out, "w", encoding="utf-8").write(h)
         print(out)
 
