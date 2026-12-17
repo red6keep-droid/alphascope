@@ -719,22 +719,42 @@ def link_rows(rows):
     return f'<div data-cards="1" style="margin:0 0 8px;"><span data-grid="2" style="{dk.MULTI}">{"".join(out)}</span></div>'
 
 
+RANK_OPEN = False   # 순위 공개 전(12-17 사용자) — `내 수익 공개 (순위 참가)` 스위치 · 다시 시작의 순위 문장은 순위가 열리면 보인다
+STK = "../../comments/output/stickers/c_{}.webp"   # 캐릭터 컷 = 댓글 스티커 사본(자산 대장)
+
+
+def char_say(key, lines, px=72):
+    """캐릭터 + 말풍선 (12-17 사용자: 다시 시작 안내를 캐릭터로) — 왼쪽 캐릭터 · 오른쪽 말풍선(꼬리 = 캐릭터 쪽), 문장은 한 줄씩."""
+    body = "".join(f'<span style="display:block;{"" if i == 0 else "margin-top:4px;"}">{esc(t)}</span>' for i, t in enumerate(lines))
+    return (f'<div style="display:flex;align-items:flex-end;gap:10px;margin:10px 0 12px;">'
+            f'<img src="{STK.format(key)}" alt="" width="{px}" height="{px}" style="flex:none;display:block;width:{px}px;height:{px}px;">'
+            f'<div style="position:relative;flex:1 1 auto;min-width:0;background:#fff;border:1px solid #E2E8F0;border-radius:12px;padding:10px 12px;'
+            f'font-size:15px;line-height:22px;color:#333;white-space:normal;">'
+            f'<span aria-hidden="true" style="position:absolute;left:-6px;bottom:18px;width:10px;height:10px;background:#fff;border-left:1px solid #E2E8F0;border-bottom:1px solid #E2E8F0;transform:rotate(45deg);"></span>'
+            f'{body}</div></div>')
+
+
 def settings_parts():
-    """모의투자 설정 — 켜기 · 내 수익 공개(순위 참가) 스위치 카드 + 다시 시작 카드. 내 정보 · MY 모의투자 탭이 같이 쓴다."""
-    sw = [("모의투자 켜기", "끄면 종목 페이지의 매수 · 매도 줄과 MY 의 모의투자 탭만 숨고, 지갑 · 기록은 남습니다.", switch(True)),
-          ("내 수익 공개 (순위 참가)", "켜면 주문이 서버에 기록되고, 켠 날부터 30일이 지나면 순위에 별명과 성적이 오릅니다. "
-           "끄면 모든 기록이 이 브라우저에만 남고 순위에서 빠집니다.", switch(True))]   # 12-15 사용자: 공개한 회원만 서버 기록(순위 조작 막기) · 안 한 회원은 서버 읽기 · 쓰기 0
+    """모의투자 설정 — 켜기 스위치 카드(순위가 열리면 `내 수익 공개` 줄도) + 다시 시작 카드. 내 정보 · MY 모의투자 탭이 같이 쓴다."""
+    sw = [("모의투자 켜기", "끄면 종목 페이지의 매수 · 매도 줄과 MY 의 모의투자 탭만 숨고, 지갑 · 기록은 남습니다.", switch(True))]
+    if RANK_OPEN:
+        sw.append(("내 수익 공개 (순위 참가)", "켜면 주문이 서버에 기록되고, 켠 날부터 30일이 지나면 순위에 별명과 성적이 오릅니다. "
+                   "끄면 모든 기록이 이 브라우저에만 남고 순위에서 빠집니다.", switch(True)))   # 12-15 사용자: 공개한 회원만 서버 기록(순위 조작 막기) · 안 한 회원은 서버 읽기 · 쓰기 0
     swr = "".join(f'<span style="{dk.MULTI_ROW}{"" if i == 0 else dk.MULTI_SEP}white-space:normal;"><span style="min-width:0;">'
                   f'<span style="display:block;font-size:16px;line-height:24px;font-weight:700;color:#111;">{esc(n)}</span>'
                   f'<span style="display:block;font-size:{dk.TINY};line-height:{dk.LH_TINY};color:{dk.NOTE};word-break:keep-all;">{esc(sub)}</span></span>{x}</span>'
                   for i, (n, sub, x) in enumerate(sw))
     swcard = f'<div data-cards="1" style="margin:0 0 8px;"><span data-grid="2" style="{dk.MULTI}">{swr}</span></div>'
     coupon = ''.join(f'<span aria-hidden="true" style="display:inline-flex;align-items:center;justify-content:center;width:44px;height:28px;margin-right:6px;border:1px dashed #111;border-radius:6px;font-size:13px;font-weight:700;color:#111;">{n}</span>' for n in ("1장", "2장"))
+    say = ["올해 다시 시작은 2장 남았어요.",
+           "해마다 1월 1일에 2장씩 드려요. 남은 장은 다음 해로 넘어가지 않아요.",
+           "다시 시작하면 10억 원으로 돌아가요. 지금 회차 기록은 1회차로 남아요."]
+    if RANK_OPEN:
+        say.append("새 회차는 30일이 지나야 순위에 올라요.")
     reset = dk.dcard(
         f'<div style="display:flex;justify-content:space-between;align-items:center;gap:12px;"><span style="font-size:17px;line-height:24px;font-weight:700;color:#111;">다시 시작</span><span>{coupon}</span></div>'
-        f'<div style="font-size:15px;line-height:22px;color:#333;margin:6px 0 10px;word-break:keep-all;">2026년에 2장 남았습니다. 해마다 1월 1일에 2장을 드리고, 남은 장은 다음 해로 넘어가지 않습니다. '
-        f'다시 시작하면 10억 원으로 돌아가고, 지금 회차 기록은 1회차로 남습니다. 새 회차는 30일이 지나야 순위에 오릅니다.</div>'
-        f'<a data-mock="1" data-mi-open="reset" style="{MS.WHITE_BTN}width:100%;">10억 원으로 다시 시작하기</a>', "neutral")
+        + char_say("mid_explain", say)
+        + f'<a data-mock="1" data-mi-open="reset" style="{MS.WHITE_BTN}width:100%;">10억 원으로 다시 시작하기</a>', "neutral")
     return swcard, reset
 
 
