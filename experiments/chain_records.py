@@ -1,7 +1,7 @@
 """공시 사슬 기록 — 같은 일이 단계를 밟는 공시끼리 짝을 지어 덧붙인다(시작 · 진행 · 끝 · 끊김).
 
 공시 기록(disclosure_records.py) · 원문 기록(dart_docs.py)이 쓴 뒤에 돈다. 새 수집 · AI 0 · 가격 없음.
-    읽기  records/disclosures/{kr,us}/YYYY-MM.jsonl · records/disclosure_docs/kr · records/contracts/kr · records/rumors/kr
+    읽기  records/disclosures/{kr,us}/YYYY-MM.jsonl · records/disclosure_docs/kr · records/contracts/kr · records/rumors/kr · records/series/kr
     쓰기  records/chains/{kr,us}/YYYY-MM.jsonl   사슬 줄(덧붙이기만 — 이미 적은 공시는 건너뜀)
           records/chains/open.json               지금 열린 사슬(다음 실행이 이어 붙일 곳 — 사슬 줄에서 다시 만들 수 있는 값)
     풍문(K9) 열쇠 = records/rumors/kr 의 요구일 · 보도 발생일(dart_docs.rumor_rows), 다음 공시 기한 next_by 도 열린 사슬에 들고 있음.
@@ -43,6 +43,7 @@ KR_CHAIN_RULES = [
     (("증권발행실적보고서",), "K3|K14", END),
     (("유상증자결정", "전환사채권발행결정", "신주인수권부사채권발행결정"), "K3", START),
     (("증권신고서(지분증권)",), "K3", GO),
+    (("자본으로인정되는채무증권발행결정",), "K14|K3", START),   # 전환사채가 이 서식으로 한 번 더 나오기도 함(엘앤에프 제12회)
     (("교환사채권발행결정", "채무증권발행결정", "조건부자본증권발행결정", "증권신고서(채무증권)"), "K14", START),
     # K4 수주
     (("단일판매ㆍ공급계약해지",), "K4", BREAK),
@@ -110,6 +111,9 @@ def is_fix(title):
 def kr_stage(title, doc=None):
     """보고서 이름(+ 원문 기록 한 줄) → (사슬, 단계) 또는 (None, None)."""
     t = norm(title)
+    if t.startswith(("효력발생안내", "정정신고서제출요구")):   # 금감원 알림 — 안에 적힌 신고서의 사슬 · 진행
+        chain, _ = kr_stage(t.split("제출", 1)[-1])
+        return (chain, GO) if chain else (None, None)
     if "풍문또는보도에대한해명" in t and "(미확정)" not in t:
         return "K9", END                      # (미확정) 없는 해명 = 확정 답(12-18 원문 확인 — 한화오션 사업 불참 결정)
     for words, chain, stage in KR_CHAIN_RULES:
@@ -161,6 +165,17 @@ def key_of(chain, doc, con):
     return ""
 
 
+def series_key(sr):
+    """증자 · 사채(K3 · K14) 열쇠 — 회차가 있으면 `회차:N`, 없으면(주식 증자) `결의:이사회 결의일:새 주식 수`."""
+    if not sr:
+        return ""
+    if sr.get("series"):
+        return f"회차:{sr['series']}"
+    if sr.get("board_day"):
+        return f"결의:{sr['board_day']}" + (f":{sr['shares']}주" if sr.get("shares") else "")
+    return ""
+
+
 def rumor_stage_key(stage, title, rm):
     """풍문 사슬(K9) — 원문 칸(records/rumors)으로 단계 · 열쇠. 거래소 요구 → 회사 답 = `요구:요구일`,
     회사가 먼저 낸 해명 = `보도:발생일`(재공시가 아니면 시작). 칸이 없으면 이름 규칙 그대로 · 열쇠 없음."""
@@ -204,9 +219,17 @@ def link(rows, stage_of, sub_of=lambda t: "", open_=None):
         cands = [(c, ch) for c in chain.split("|") for ch in open_.get((r["code"], sub, c), [])]
         if chain == "K5" and not key:
             cands = []                          # 기간 열쇠 없으면 실적 줄끼리 잇지 않음(달마다 내는 회사)
+        if key:
+            cands = [x for x in cands if not (x[1]["key"] and x[1]["key"] != key)]   # 열쇠가 다른 사슬은 다른 일
         line = {"date": r["date"], "code": r["code"], "id": r["id"], "title": r["title"], "sub": sub,
                 "stage": stage, "fix": fix, "key": key, **extra}
         hit = [x for x in cands if key and x[1]["key"] == key] or (cands if len(cands) == 1 and not (key and cands[0][1]["key"]) else [])
+        if stage == START and not fix and key.startswith("회차:"):   # 같은 날 · 같은 회차로 이미 열린 사슬 = 같은 일을 다른 서식으로 한 번 더 낸 것
+            same = [x for x in cands if x[1]["key"] == key and x[1]["last_date"] == r["date"]]
+            if same:
+                line.update(chain=same[0][0], cid=same[0][1]["cid"], link="같은 일 다른 서식", prev=same[0][1]["last_id"], gap=0, bgap=0)
+                out.append(line)
+                continue
         if len(hit) > 1:
             hit = hit[-1:]                      # 같은 열쇠가 둘이면 가장 가까운 앞 단계
         if stage == START and not fix:
@@ -289,6 +312,7 @@ def run(rec, today=None):
             docs = {r["id"]: r for p in _month_files(rec, "disclosure_docs", "kr") for r in _read_jsonl(p)}
             cons = {r["id"]: r for p in _month_files(rec, "contracts", "kr") for r in _read_jsonl(p)}
             rums = {r["id"]: r for p in _month_files(rec, "rumors", "kr") for r in _read_jsonl(p)}
+            sers = {r["id"]: r for p in _month_files(rec, "series", "kr") for r in _read_jsonl(p)}
 
             def stage_of(r):
                 doc, con = docs.get(r["id"]), cons.get(r["id"])
@@ -296,6 +320,8 @@ def run(rec, today=None):
                 if not chain:
                     return None
                 key, extra = key_of(chain, doc, con), {}
+                if "K3" in chain or "K14" in chain:
+                    key = series_key(sers.get(r["id"]))
                 if chain == "K9":
                     rm = rums.get(r["id"])
                     stage, key = rumor_stage_key(stage, r["title"], rm)

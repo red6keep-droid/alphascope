@@ -204,6 +204,44 @@ def rumor_rows(rec, key):
     return rows, fail
 
 
+SERIES = re.compile(r"유상증자결정|전환사채권발행결정|신주인수권부사채권발행결정|교환사채권발행결정|채무증권발행결정|조건부자본증권발행결정"
+                    r"|유상증자또는주식관련사채등의발행결과")   # 증권발행실적보고서 · 증권신고서는 뺌(증권사 파생결합증권이 대부분 · 원문이 큼)
+
+
+def series_fields(text):
+    """증자 · 사채 결정 · 발행 결과 원문 → 회차 · 이사회 결의일(12-18 원문 13건으로 서식 확인, AI 0).
+    결정 = `1. 사채의 종류 회차 12` · `이사회결의일(결정일) 2026년 11월 26일`, 결과 = `1. 증권의 종류 제12회` · `발행결정 최초 이사회결의일 2026-11-26`.
+    shares = 새로 내는 주식 수(결정 `신주의 종류와 수` · 결과 `발행예정주식수`) — 회차 없는 증자를 같은 날 둘 낼 때 가름."""
+    t = re.sub(r"\s+", " ", text or "")
+    m = re.search(r"(?:사채|증권)의 종류\s*(?:회차\s*(\d+)|제\s*(\d+)\s*회)", t)
+    b = re.search(r"최초 이사회결의일\s*(\d{4})-(\d{2})-(\d{2})", t) or re.search(r"이사회결의일\s*\(결정일\)\s*(\d{4})[년.-]\s*(\d{1,2})[월.-]\s*(\d{1,2})", t)
+    n = re.search(r"신주의 종류와 수 보통주식 \(주\) ([\d,]+|-) 기타주식 \(주\) ([\d,]+|-)", t)   # 결정 — 보통 · 기타 중 하나
+    shares = sum(int(x.replace(",", "")) for x in n.groups() if x != "-") if n else None
+    if shares is None:
+        n = re.search(r"발행예정주식수\(주\)\s*([\d,]+)", t)   # 결과
+        shares = int(n.group(1).replace(",", "")) if n else None
+    return {"series": (m.group(1) or m.group(2)) if m else None,
+            "board_day": f"{b.group(1)}-{int(b.group(2)):02d}-{int(b.group(3)):02d}" if b else None,
+            "shares": shares or None}
+
+
+def series_rows(rec, key):
+    """기록된 한국 증자 · 사채 결정 · 결과 공시 → records/series/kr(회차 · 결의일 — 사슬 열쇠). 안 적은 것만(지난 줄도 채움)."""
+    have = _have(rec, "series/kr")
+    rows, fail = [], 0
+    for r in _rows(rec, "disclosures/kr"):
+        t = str(r.get("title") or "").replace(" ", "")
+        if r.get("source") != "dart" or r["id"] in have or not SERIES.search(t) or re.match(r"\[첨부(?:정정|추가)\]", t):
+            continue
+        try:
+            f = series_fields(text_of(key, r["no"]))
+        except Exception:  # noqa: BLE001
+            fail += 1
+            continue
+        rows.append({"date": r["date"], "source": "dart", "id": r["id"], "code": r.get("code"), "title": r.get("title"), **f})
+    return rows, fail
+
+
 def record(rec, windows, key=None):
     key = key or os.environ.get("DART_API_KEY")
     if not (rec and key):
@@ -272,9 +310,11 @@ def record(rec, windows, key=None):
     fail += fail_f
     rows_r, fail_r = rumor_rows(rec, key)   # 풍문 주제 칸(12-18) — 사슬 열쇠 · 기사 잇기용
     fail += fail_r
+    rows_s, fail_s = series_rows(rec, key)   # 증자 · 사채 회차 칸(12-18) — 사슬 열쇠
+    fail += fail_s
     n = (DR.append_new(rec, "contracts/kr", rows_c) + DR.append_new(rec, "offers/kr", rows_o)
-         + DR.append_new(rec, "disclosure_docs/kr", rows_d + rows_f) + DR.append_new(rec, "rumors/kr", rows_r))
-    print(f"[공시 원문] 공급계약 {len(rows_c)} · 증권신고서 · 투자설명서 {len(rows_o)} · 방향 칸 {len(rows_d)} · 자유 문장 {len(rows_f)} · 풍문 {len(rows_r)} · 실패 {fail} · 새로 적음 {n}")
+         + DR.append_new(rec, "disclosure_docs/kr", rows_d + rows_f) + DR.append_new(rec, "rumors/kr", rows_r) + DR.append_new(rec, "series/kr", rows_s))
+    print(f"[공시 원문] 공급계약 {len(rows_c)} · 증권신고서 · 투자설명서 {len(rows_o)} · 방향 칸 {len(rows_d)} · 자유 문장 {len(rows_f)} · 풍문 {len(rows_r)} · 회차 {len(rows_s)} · 실패 {fail} · 새로 적음 {n}")
     return n
 
 
