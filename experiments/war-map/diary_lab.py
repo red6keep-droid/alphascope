@@ -10,6 +10,8 @@
               걸린 편은 운영 one_run 과 같은 꼴로 다음 판 r{n+1}.txt(앞 글 + 걸린 것)를 만든다(최대 3판).
               결과 = {out}/{model}/report.md
   4. replay : 지난 편에 실제로 나간 글(편 기록 raw)을 지금 검사로 다시 채점 — 검사를 고친 뒤 새로 걸리는 편이 있는지.
+  5. script : **대본 길**(pick_script + script_write)로 그 편을 다시 짠다 — 코드 조립판 → AI 한 번 → 검사 → 걸리면 조립판.
+              AI 없이 조립판만 보려면 --no-ai. 결과 = {out}/script/{key}/result.json · report.md
 
 재료 · 지수 일봉은 {out}/_cache 에 두고 다시 받지 않는다(같은 편 = 같은 프롬프트).
 결과물(그날 글)은 공개 저장소에 두지 않는다 — out 은 저장소 밖 폴더로.
@@ -18,6 +20,7 @@
   python diary_lab.py score  --state D:/tmp/wds --out D:/tmp/lab --model haiku
   python diary_lab.py gen    --state D:/tmp/wds --out D:/tmp/lab --model gemini
   python diary_lab.py replay --state D:/tmp/wds --out D:/tmp/lab
+  python diary_lab.py script --state D:/tmp/wds --out D:/tmp/lab [--no-ai] [--keys 2026-12-16-pm]
 """
 import argparse
 import contextlib
@@ -268,16 +271,140 @@ def replay(a):
     print(f"다른 편 {diff}")
 
 
+# ── 대본 길(설계 ㉣) ────────────────────────────────────
+
+def script_one(a, key, pool=None, usage=None, quiet=False):
+    """그 편 재료 · 코드 값으로 대본 길을 다시 돌린다 → 결과 dict(조립판 · AI 답 · 걸린 것 · 글).
+
+    usage = 앞 편까지의 카드 사용 기록. 편을 이어 돌릴 때는 **새 길이 고른 카드**를 쌓아 넘긴다
+    (운영과 같은 길 — 그래야 카드 · 갈래 · 칸 틀 · 한마디 돌려쓰기가 지난 편을 피한다).
+    """
+    import pick_script as PS2
+    import script_write as SW
+    p, why = context(a.state, a.out, key)   # D1.FACTS · D4.CANDS 를 그 편 값으로 세움(프롬프트는 안 씀)
+    if p is None:
+        return {"key": key, "status": why}
+    ed = _edition(a.state, key)
+    st = DD.load_state(a.state)
+    mkt = ed.get("market") or ("us" if key.endswith("-am") else "kr")
+    day = ed.get("session") or key[:10]
+    if usage is None:
+        usage = [u for u in st["usage"] if u["date"] < key[:10]]
+    values = {k: ed.get(k) for k in ("strength", "streak", "hill", "scene")}
+    n = len((ed.get("cands") or {}).get("slots") or [[], []])
+
+    mat = DD.D3.material(key)
+    names = D4.names_in(key)
+    moves = SW.moves_in_text(names, DD.D3.material_text(mat), DD.D6.stock_moves(key))
+    mat_text = DD.D3.material_text(mat) + "\n" + SW.names_line(names, moves)
+    down = ed.get("group") in DD.DOWN_GROUPS
+    known = SW.stocks_for(names, moves, down)   # 그날 방향을 아는 종목만 글에 쓴다 — 없으면 종목 없는 틀로
+    have = {"원인": bool(mat["vars"]), "소식": len(mat["vars"]) > 1, "다음": bool(mat["watch"]),
+            "종목들": bool(known), "종목": bool(known)}
+    asm = PS2.match(ed["scene"], day, mkt, n=n, usage=usage, values=values, have=have)
+    picked = SW.fill_code(asm, names, moves, down)
+
+    date_word = DD.D1.FACTS[key]["date"]
+    prev_titles = (ed.get("link") or {}).get("prev_titles") or []
+    prompt = SW.build(asm, mat_text, date_word, prev_titles)
+    d = _dir(a.out, "script", key)
+    if quiet:   # 고른 편이 아니면 카드 · 틀 돌려쓰기를 잇기 위해 조립만 하고 파일은 건드리지 않는다
+        return {"key": key, "status": "건너뜀", "assembly": asm}
+    open(os.path.join(d, "r1.txt"), "w", encoding="utf-8").write(prompt)
+    row = {"key": key, "market": mkt, "scene": ed["scene"], "group": ed.get("group"), "strength": ed.get("strength"),
+           "streak": ed.get("streak"), "hill": ed.get("hill"), "stocks": picked, "have": have,
+           "assembly": asm, "prompt_chars": len(prompt), "material": mat, "old": _old_edition(ed)}
+    if pool is None and not getattr(a, "reuse", False):
+        row["status"] = "조립판"
+        json.dump(row, open(os.path.join(d, "result.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+        return row
+
+    kept = os.path.join(d, "a1.json")
+    if getattr(a, "reuse", False):   # 이미 받아 둔 답으로 검사만 다시 — AI 를 부르지 않는다
+        if not os.path.exists(kept):
+            row["status"] = "답 없음(안 부름)"
+            json.dump(row, open(os.path.join(d, "result.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+            return row
+        ans = json.load(open(kept, encoding="utf-8"))
+        used = ans.pop("_model", "")
+    else:
+        try:
+            ans = pool.generate_json(prompt, temperature=0.7, steps=[DD.WRITERS[0]], quiet=True)
+        except Exception as e:  # noqa: BLE001
+            ans = None
+            row["error"] = f"{type(e).__name__}"
+        used = (pool.models or [""])[-1] if ans else ""
+    if ans is not None:
+        json.dump(dict(ans, _model=used), open(os.path.join(d, "a1.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+        fails = SW.checks(asm, ans, mat, mat_text, prev_titles, names, moves, down)
+        row.update(model=used, answer=ans, fails=[[c, nm, x] for c, nm, x in fails])
+        if fails:
+            row.update(status="조립판으로", new=SW.code_only(asm, mat, names, moves, down))
+        else:
+            row.update(status="ok", new=SW.assemble(asm, ans))
+    else:
+        row.update(status="AI 실패", fails=[], new=SW.code_only(asm, mat, names, moves, down))
+    json.dump(row, open(os.path.join(d, "result.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+    return row
+
+
+def _old_edition(ed):
+    """지금 나간 글 — 대조용(글 · 제목 · 한마디 · 카드)."""
+    return {"title": ed.get("title"), "cuts": ed.get("cuts") or [], "say": ed.get("say"),
+            "question": ed.get("question"), "status": ed.get("status"), "models": ed.get("models"),
+            "writes": ed.get("writes"), "fails": ed.get("fails") or []}
+
+
+def script(a):
+    pool = None
+    if not a.no_ai and not a.reuse:
+        for line in open(os.path.join(DD.ROOT, ".env"), encoding="utf-8-sig"):
+            k, _, v = line.strip().partition("=")
+            if k.strip().endswith("_API_KEY") and v.strip():
+                os.environ.setdefault(k.strip(), v.strip().strip('"').strip("'"))
+        pool = DD.pool()
+    import pick_script as PS2
+    all_keys = _keys(a.state, "")      # 카드 · 틀 · 한마디 돌려쓰기가 이어지려면 늘 첫 편부터 조립한다
+    want = set(_keys(a.state, a.keys))
+    st = DD.load_state(a.state)
+    usage = [u for u in st["usage"] if u["date"] < all_keys[0][:10]] if all_keys else []
+    rows = []
+    for key in all_keys:
+        pick = key in want
+        r = script_one(a, key, pool if pick else None, usage, quiet=not pick)
+        if pick:
+            rows.append(r)
+        if r.get("assembly"):
+            usage += PS2.usage_rows(r["assembly"])
+        if not pick:
+            continue
+        print(f"{key} {r.get('status')}" + (f" · 걸림 {len(r.get('fails') or [])}" if r.get("fails") else "")
+              + (f" · {r['model']}" if r.get("model") else ""), flush=True)
+    root = os.path.join(a.out, "script")
+    json.dump(rows, open(os.path.join(root, "report.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+    lines = ["# 전장 일지 — 대본 길로 다시 돌린 지난 편", "", "| 편 | 장면 · 묶음 | 결과 | 걸린 것 |", "|---|---|---|---|"]
+    for r in rows:
+        fl = " · ".join(f"{'cut' + str(c) if c else '편'} {n}" for c, n, _ in (r.get("fails") or [])) or "없음"
+        lines.append(f"| {r['key']} | {r.get('scene')} {r.get('group')} | {r.get('status')} | {fl} |")
+    ok = sum(1 for r in rows if r.get("status") == "ok")
+    lines += ["", f"합계 {len(rows)}편 · 검사 통과 {ok} · 조립판으로 {sum(1 for r in rows if r.get('status') == '조립판으로')}"]
+    open(os.path.join(root, "report.md"), "w", encoding="utf-8").write("\n".join(lines) + "\n")
+    print("\n".join(lines[-1:]))
+    print(os.path.join(root, "report.md"))
+
+
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("cmd", choices=["prep", "score", "gen", "replay"])
+    ap.add_argument("cmd", choices=["prep", "score", "gen", "replay", "script"])
+    ap.add_argument("--no-ai", action="store_true", help="script — AI 를 부르지 않고 코드 조립판까지만")
+    ap.add_argument("--reuse", action="store_true", help="script — 이미 받아 둔 a1.json 으로 검사만 다시(AI 호출 0)")
     ap.add_argument("--state", required=True, help="war-diary-state 가지를 받은 폴더(src · editions · state.json)")
     ap.add_argument("--out", required=True, help="시험 결과 폴더 — 저장소 밖")
     ap.add_argument("--model", default="haiku", help="답을 낸 모델 이름표(폴더 이름)")
     ap.add_argument("--keys", default="", help="쉼표로 편 이름 — 비우면 전부")
     a = ap.parse_args()
     a.state, a.out = os.path.abspath(a.state), os.path.abspath(a.out)
-    {"prep": prep, "score": score, "gen": gen, "replay": replay}[a.cmd](a)
+    {"prep": prep, "score": score, "gen": gen, "replay": replay, "script": script}[a.cmd](a)
 
 
 if __name__ == "__main__":

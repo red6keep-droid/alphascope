@@ -113,10 +113,11 @@ def pick_pair(branch, card, used):
 
 # ── 6단계 칸 틀 ────────────────────────────────────────
 
-def pick_frame(frames, role, direction, scene, have, mkt, history=()):
+def pick_frame(frames, role, direction, scene, have, mkt, history=(), used=()):
     """쓸 수 있는 틀 가운데 ① 재료에 있는 빈칸을 더 많이 쓰는 것 ② 오래 안 쓴 것 ③ 국면 전용 먼저.
 
-    history = 그 칸 역할로 지난 편들에서 쓴 틀 번호(오래된 것부터). 문장 리듬이 같아지지 않게 돌려 쓴다(설계 3-1).
+    history = 그 칸 역할로 지난 편들에서 쓴 틀 번호(오래된 것부터). used = 이 편에서 이미 쓴 틀.
+    문장 리듬이 같아지지 않게 돌려 쓴다(설계 3-1) — 한 편 안에서 같은 틀을 두 번 쓰지 않는다.
     """
     fit = [f for f in frames["frames"]
            if f["role"] == role and direction in f["dir"]
@@ -125,6 +126,7 @@ def pick_frame(frames, role, direction, scene, have, mkt, history=()):
            and all(have.get(k) for k in f["needs"])]
     if not fit:
         fit = [f for f in frames["frames"] if f["role"] == role and direction in f["dir"] and not f["needs"]]
+    fit = [f for f in fit if f["id"] not in used] or fit
 
     def used(f):   # 재료에 있는데 이 틀이 안 쓰는 빈칸이 있으면 뒤로(원인이 있는 날에 원인 없는 틀을 쓰지 않음)
         return sum(1 for b in BLANKS if have.get(b) and ("{" + b + "}") in " ".join(f["parts"]))
@@ -135,9 +137,12 @@ def pick_frame(frames, role, direction, scene, have, mkt, history=()):
     return sorted(fit, key=lambda f: (-used(f), ago(f), not f.get("scenes")))[0] if fit else None
 
 
-def move_word(frames, direction, k):
+def move_word(frames, direction, k, avoid=""):
+    """방향별 움직임 말을 편마다 돌려 쓴다. 틀 문장이 이미 쓴 말은 빼고 고른다
+    (`{원인}이 전선을 밀어 올렸고 {종목들}이 밀어 올렸다` 처럼 한 문장에 같은 말이 두 번 오지 않게)."""
     ws = frames["moves"][direction]
-    return ws[k % len(ws)]
+    pool = [w for w in ws if w[:-1] not in avoid] or ws
+    return pool[k % len(pool)]
 
 
 # ── 조립 ───────────────────────────────────────────────
@@ -181,7 +186,7 @@ def match(scene, date, mkt, n=2, bases=None, usage=None, values=None, have=None,
 
     streak = values.get("streak") or ""
     cont = "째" in streak                      # 같은 방향 이틀째부터 = 이어짐 한마디(설계 3-4 ④)
-    used_pairs, cuts, head = set(), [], None
+    used_pairs, used_frames, cuts, head = set(), set(), [], None
     for p in picks:
         card = by_card[p["card"]]
         sc = scripts.get(p["card"])
@@ -207,8 +212,11 @@ def match(scene, date, mkt, n=2, bases=None, usage=None, values=None, have=None,
         have_cut = dict(have)
         if p["slot"] > 1:                       # 사실 문장(원인 · 종목)은 첫 칸 몫
             have_cut["원인"] = have_cut["종목들"] = False
-        fr = pick_frame(frames, role, direction, scene, have_cut, mkt, hist.get(role, ()))
-        parts = {"장면": line, "조연": br.get("support"), "움직임": move_word(frames, direction, editions)}
+        fr = pick_frame(frames, role, direction, scene, have_cut, mkt, hist.get(role, ()), used_frames)
+        if fr:
+            used_frames.add(fr["id"])
+        parts = {"장면": line, "조연": br.get("support"),
+                 "움직임": move_word(frames, direction, editions, " ".join(fr["parts"]) if fr else "")}
         if p["slot"] == 1:
             parts["고지"] = hill_line(values.get("hill"))
             parts["세기"] = end_line(values)
