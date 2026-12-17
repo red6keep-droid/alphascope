@@ -1080,10 +1080,11 @@ def fc_page(signed):
             + dk.section("성적표", fc_body("mock_myfc_report.html"), tab="성적표", one_line=True))
 
 
-def write(body, name, signed, edit=False, title=None, back=None, here="my", sub=""):
+def write(body, name, signed, edit=False, title=None, back=None, here="my", sub="", doc=None):
+    """doc = 목업 목록에 보이는 한글 이름(페이지 <title>). 화면마다 다르게 적어야 목록이 파일 이름 조각(`· page · edit`)을 붙이지 않는다."""
     label = title or (ME if signed else "로그인")
     path = dk.write_mock(MS.head_label(label) + '<span data-no-share="1" hidden></span>' + dk.align_titles(dk.WRAP_OPEN + body + dk.WRAP_CLOSE),
-                         os.path.join(OUT, name), "MY")
+                         os.path.join(OUT, name), doc or title or "MY")
     if path:
         pg = open(path, encoding="utf-8").read()
         pg = re.sub(r"(<body[^>]*>)", lambda m: m.group(1) + header(signed, here), pg, count=1)
@@ -1190,18 +1191,18 @@ def main():
     PICKER[0] = MS.picker_js(st)
     by_name = {s["n"]: s for s in st.values()}
     held = [(st[k], q, a) for k, (q, a) in MS.HOLD.items() if k in st]
-    write(page(held, by_name, True, True) + fill_pop(), "mock_my-page.html", True)        # 적어 둔 뒤 · 로그인함 · 정산 뒤 처음 열면 체결 팝업
-    write(page(held, by_name, True, True, "edit"), EDIT_PAGE, True, edit=True)   # `종목 편집` 누른 뒤 = `보유 종목 편집` 화면
-    write(page([], by_name, False, False), "mock_my-page-empty.html", False)
+    write(page(held, by_name, True, True) + fill_pop(), "mock_my-page.html", True, doc="MY 페이지")        # 적어 둔 뒤 · 로그인함 · 정산 뒤 처음 열면 체결 팝업
+    write(page(held, by_name, True, True, "edit"), EDIT_PAGE, True, edit=True, doc="보유 종목 편집")   # `종목 편집` 누른 뒤 = `보유 종목 편집` 화면
+    write(page([], by_name, False, False), "mock_my-page-empty.html", False, doc="MY 페이지 · 처음 온 사람")
     _, tail = WG.watch_parts("us", "watch")   # 모의투자 페이지 = 관심 탭 없음 — `가격 | 차트` 스위치 · 차트 전체 화면에 쓰는 CSS · 차트 스크립트만
     WG_TAIL[:] = ["".join(re.findall(r"<style>.*?</style>|<script src=[^>]*></script>", WG.M.PAGE_CSS + tail, flags=re.S))]   # 알약 줄(sl-joined) 꼴 = 관심 탭 본문 CSS
-    write(invest_page(), INVEST_PAGE, True, edit=True, title="모의투자", back="mock_my-page.html", here="invest")
-    write(invest_start(), INVEST_START, True, edit=True, title="모의투자", back="mock_my-page.html", here="invest")   # 로그인 · 시작 전 = 탭 없는 한 화면
+    write(invest_page(), INVEST_PAGE, True, edit=True, title="모의투자", back="mock_my-page.html", here="invest", doc="모의투자")
+    write(invest_start(), INVEST_START, True, edit=True, title="모의투자", back="mock_my-page.html", here="invest", doc="모의투자 시작 전")   # 로그인 · 시작 전 = 탭 없는 한 화면
     write("<script>if(!location.hash)history.replaceState(null,'',location.pathname+location.search+'#tab-'+encodeURIComponent('순위'));</script>"
-          + invest_page(rank=True), INVEST_RANK, True, edit=True, title="모의투자", back="mock_my-page.html", here="invest")
-    write(news_page(held), NEWS_MY, True, edit=True, title="내 보유 종목 뉴스", back="mock_my-page.html", here="news")
-    write(fc_page(True), FC_PAGE, True, edit=True, title="내 전망 시나리오 기록", sub=FC_GRADE, back="mock_my-page.html", here="myfc")
-    write(fc_page(False), FC_PAGE_EMPTY, False, edit=True, title="내 전망 시나리오 기록", back="mock_my-page-empty.html", here="myfc")   # 순위 열린 뒤 = 순위 탭으로 열림   # 처음 온 사람 · 로그인 안 함 · 보유 종목 없음
+          + invest_page(rank=True), INVEST_RANK, True, edit=True, title="모의투자", back="mock_my-page.html", here="invest", doc="모의투자 순위 열린 뒤")
+    write(news_page(held), NEWS_MY, True, edit=True, title="내 보유 종목 뉴스", back="mock_my-page.html", here="news", doc="내 보유 종목 뉴스")
+    write(fc_page(True), FC_PAGE, True, edit=True, title="내 전망 시나리오 기록", sub=FC_GRADE, back="mock_my-page.html", here="myfc", doc="내 전망 시나리오 기록")
+    write(fc_page(False), FC_PAGE_EMPTY, False, edit=True, title="내 전망 시나리오 기록", back="mock_my-page-empty.html", here="myfc", doc="내 전망 시나리오 기록 · 로그인 안 함")   # 순위 열린 뒤 = 순위 탭으로 열림   # 처음 온 사람 · 로그인 안 함 · 보유 종목 없음
 
 
 if __name__ == "__main__":

@@ -527,7 +527,7 @@ def main():
             + f'<div style="margin:12px 0 8px;"><a data-mock="1" style="{WHITE_BTN}width:100%;">보낸 내용 지금 지우기</a></div>'
             + f'<p style="{SMALL}">{KEEP_DAYS}일 안에 받지 않으면 자동으로 지워집니다. 이 기기에 적어 둔 내용은 그대로 남습니다.</p>'
             + fine_print(member=False))
-    write(send, "mock_my-page-send.html", "다른 기기로 옮기기", "다른 기기로 옮기기")
+    write(send, "mock_my-page-send.html", "다른 기기로 옮기기 · 보내기", "다른 기기로 옮기기")
 
     # 새 기기에서 받아 오기 (구글 로그인 끝) — 보관된 목록 · 받아 오기 · 지우기
     rows = "".join(f'<span style="display:block;{"" if i == 0 else dk.MULTI_SEP}"><span style="{dk.MULTI_ROW}">{stock_left(s, esc(f"{q:,}주 · 평균 ") + (esc(money(a, s["m"])) if s["m"] == "us" else won_html(a, 14)))}</span></span>'
@@ -541,7 +541,7 @@ def main():
                + f'<p style="{SMALL}">{KEEP_UNTIL}이 지나면 자동으로 지워집니다.</p>'
                + f'<p style="{SMALL}">보관된 내용이 없으면 "보관된 내용이 없습니다. {KEEP_DAYS}일이 지났거나 이미 받았습니다."만 보입니다.</p>'
                + fine_print(member=False))
-    write(receive, "mock_my-page-receive.html", "다른 기기로 옮기기", "다른 기기로 옮기기")
+    write(receive, "mock_my-page-receive.html", "다른 기기로 옮기기 · 받아 오기", "다른 기기로 옮기기")
 
 if __name__ == "__main__":
     sys.stdout.reconfigure(encoding="utf-8", errors="replace")
