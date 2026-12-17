@@ -18,6 +18,7 @@
 """
 
 import argparse
+import datetime
 import io
 import json
 import os
@@ -34,6 +35,7 @@ import disclosure_read as RD  # noqa: E402
 import material_map as MM  # noqa: E402
 
 DOC = "https://opendart.fss.or.kr/api/document.xml"
+LIST = "https://opendart.fss.or.kr/api/list.json"
 FIELDS = [("party", "계약상대"), ("relation", "회사와의 관계"), ("region", "판매ㆍ공급지역"), ("amount", "계약금액"),
           ("sales_pct", "매출액대비"), ("start", "시작일"), ("end", "종료일"), ("signed", "계약(수주)일자")]
 # kr_doc_dir 가 서식 칸으로 읽는 이름만 원문을 부른다 — 자유 문장(투자판단 · 기타경영사항 · 판결)은 disclosure_read(Gemini)
@@ -54,6 +56,20 @@ def text_of(key, no):
         t = z.read(name).decode("utf-8", "ignore")
         parts.append(re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", t)))
     return " ".join(parts)
+
+
+def prior_sigs(key, corp_code, no, most=8):
+    """기록에 앞 답이 없을 때의 예비 — DART 목록에서 같은 회사의 앞 1년 풍문 해명 · 조회공시 답변을 찾아
+    답 알맹이(RD.answer_sig) 목록을 만든다(최근 것부터 최대 most 건). 되풀이 재공시 가림용(12-17)."""
+    end = datetime.date(int(no[:4]), int(no[4:6]), int(no[6:8]))
+    r = requests.get(LIST, timeout=30, params={"crtfc_key": key, "corp_code": corp_code, "pblntf_ty": "I", "page_count": 100,
+                                             "bgn_de": (end - datetime.timedelta(days=365)).strftime("%Y%m%d"), "end_de": end.strftime("%Y%m%d")}).json()
+    time.sleep(0.3)
+    if r.get("status") not in ("000", "013"):
+        raise RuntimeError(f"DART 목록 {r.get('status')}")
+    got = sorted((x["rcept_no"] for x in r.get("list") or []
+                  if x.get("rcept_no", "") < no and RD.HOLD_T.search(re.sub(r"\s", "", x.get("report_nm", "")))), reverse=True)
+    return [RD.answer_sig(RD.body_of(text_of(key, n))) for n in got[:most]]
 
 
 def contract_fields(txt):
@@ -123,10 +139,12 @@ def free_rows(rec, frees, key, have_d):
             names = {c: (v or {}).get("corp_name") for c, v in (json.load(fh).get("map") or {}).items()}
     except (OSError, ValueError):
         names = {}
-    prev = {}
+    prev, sigs, seeded = {}, {}, set()
     for p in _rows(rec, "disclosure_docs/kr"):
         if p.get("case_no") and p.get("dir"):
             prev[(p.get("code"), p["case_no"])] = p
+        if p.get("sig"):   # 답변 · 계획 5종류의 답 알맹이 — 되풀이 재공시 가림(12-17)
+            sigs.setdefault(p.get("code"), []).append(p["sig"])
     rows, fail = [], 0
     for no, r in todo:
         try:
@@ -134,9 +152,19 @@ def free_rows(rec, frees, key, have_d):
         except Exception:  # noqa: BLE001
             fail += 1
             continue
-        got = RD.read(r.get("t"), txt, r.get("n") or names.get(r.get("c")) or "", pool)
+        if RD.is_rest(r.get("t")) and RD.HOLD_T.search(re.sub(r"\s", "", r.get("t") or "")) and r.get("k") and r.get("c") not in seeded:
+            seeded.add(r.get("c"))   # 회사마다 회차에 한 번 — 기록이 12-15 부터라 그 전 원 공시는 DART 에서
+            try:
+                sigs.setdefault(r.get("c"), []).extend(prior_sigs(key, r["k"], no))
+            except Exception as e:  # noqa: BLE001
+                print(f"::warning::[공시 AI] 앞 답 찾기 실패 {r.get('c')} — 기록만으로 견줌: {str(e)[:80]}")
+        got = RD.read(r.get("t"), txt, r.get("n") or names.get(r.get("c")) or "", pool, sigs.get(r.get("c"), []))
+        if got.get("sig"):
+            sigs.setdefault(r.get("c"), []).append(got["sig"])
         d = r["d"]
         row = {"date": f"{d[:4]}-{d[4:6]}-{d[6:]}", "source": "dart", "id": f"kr/{no}", "code": r.get("c"), "title": r.get("t"), **got}
+        if row.get("dir") == RD.HOLD:   # 부인 · 미확정 답변 — 다시 볼 날(재공시 예정일)을 같이 적어 뒤 공시와 잇는다
+            row["hold_until"] = RD.hold_due(RD.body_of(txt), row["date"])
         before = prev.get((row["code"], row.get("case_no")))
         if before and row.get("dir") and before["dir"] != row["dir"] and "정정" in (row["title"] or ""):
             row["conflict"] = before["id"]
@@ -145,7 +173,7 @@ def free_rows(rec, frees, key, have_d):
         rows.append(row)
     c = {k: sum(1 for x in rows if x.get("check") == k) for k in ("통과", "버림", "갈림", "읽지 못함")}
     other = sum(1 for x in rows if x.get("conflict"))
-    print(f"[공시 AI] 자유 문장 {len(rows)} · 통과 {c['통과']} · 버림 {c['버림']} · 갈림 {c['갈림']} · 읽지 못함 {c['읽지 못함']} · 앞 답과 다름 {other}")
+    print(f"[공시 AI] 자유 문장 {len(rows)} · 통과 {c['통과']}(유보 {sum(1 for x in rows if x.get('dir') == RD.HOLD)}) · 버림 {c['버림']} · 갈림 {c['갈림']} · 읽지 못함 {c['읽지 못함']} · 앞 답과 다름 {other}")
     wait = c["버림"] + c["갈림"] + c["읽지 못함"] + other
     if wait:
         print(f"::warning::[공시 AI] 점검 대기 {wait}건 — 버림 {c['버림']} · 갈림 {c['갈림']} · 읽지 못함 {c['읽지 못함']} · 앞 답과 다름 {other}")
