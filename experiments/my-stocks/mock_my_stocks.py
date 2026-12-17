@@ -424,6 +424,18 @@ def move_card():
             f'<p style="{SMALL}">보낸 내용은 {KEEP_DAYS}일 동안만 보관하고, 받으면 바로 지웁니다. 댓글에 쓰는 구글 로그인과 같습니다.</p>')
 
 
+STK = "../../comments/output/stickers/c_{}.webp"   # 캐릭터 컷 = 댓글 스티커 사본(그림 자산 대장)
+
+
+def char_say(key, lines, px=72):
+    """캐릭터 + 말풍선 — 모의투자 목업 부품(mock_invest.char_say)과 같은 꼴. 이 파일을 mock_invest 가 읽으므로 쓸 때 불러온다."""
+    import os
+    import sys
+    sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "mock-invest"))
+    import mock_invest as MI
+    return MI.char_say(key, lines, px)
+
+
 def head_label(label=NAME):
     return f'<span data-head-label="{label}" hidden></span>'
 
@@ -498,8 +510,8 @@ def main():
             + dk.dcard(f'<div style="font-size:17px;line-height:26px;font-weight:700;color:#111;">{KEEP_UNTIL}까지 보관합니다</div>'
                        f'<div style="font-size:15px;line-height:24px;color:#333;margin:4px 0 0;">보유 종목 · {esc(names)}</div>'
                        f'<div style="font-size:15px;line-height:24px;color:#333;">관심 종목 · {esc(" · ".join(WATCH[:5]))} 외 {len(WATCH) - 5}개</div>'
-                       f'<div style="font-size:15px;line-height:24px;color:#333;">홈 첫 화면 · 미국</div>'
-                       f'<div style="font-size:15px;line-height:24px;color:#333;margin:8px 0 0;">다른 기기에서 이 페이지를 열고, 같은 구글 계정으로 <b style="color:#111;">받아 오기</b>를 누르세요. 받으면 보관한 내용은 바로 지워집니다.</div>')
+                       f'<div style="font-size:15px;line-height:24px;color:#333;">홈 첫 화면 · 미국</div>')
+            + char_say("up_walk", ["다른 기기에서 이 페이지를 열고, 같은 구글 계정으로 받아 오기를 누르세요.", "받으면 보관한 내용은 바로 지워집니다."])
             + f'<div style="margin:12px 0 8px;"><a data-mock="1" style="{WHITE_BTN}width:100%;">보낸 내용 지금 지우기</a></div>'
             + f'<p style="{SMALL}">{KEEP_DAYS}일 안에 받지 않으면 자동으로 지워집니다. 이 기기에 적어 둔 내용은 그대로 남습니다.</p>'
             + fine_print(member=False))
@@ -513,7 +525,8 @@ def main():
                + f'<p style="{SMALL}margin:8px 0 0;">관심 종목 {len(WATCH)}개 · {esc(" · ".join(WATCH[:5]))} 외 {len(WATCH) - 5}개 · 홈 첫 화면 미국</p>'
                + f'<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:12px 0 8px;">'
                  f'<a data-mock="1" style="{WHITE_BTN}">지우기</a><a data-mock="1" style="{WHITE_BTN}border-color:#111;">받아 오기</a></div>'
-               + f'<p style="{SMALL}">받으면 이 기기의 보유 종목 · 관심 종목 · 홈 첫 화면은 받은 내용으로 바뀌고, 보관한 내용은 바로 지워집니다. {KEEP_UNTIL}이 지나면 자동으로 지워집니다.</p>'
+               + char_say("down_thumb", ["받으면 이 기기의 보유 종목 · 관심 종목 · 홈 첫 화면이 받은 내용으로 바뀝니다.", "보관한 내용은 바로 지워집니다."])
+               + f'<p style="{SMALL}">{KEEP_UNTIL}이 지나면 자동으로 지워집니다.</p>'
                + f'<p style="{SMALL}">보관된 내용이 없으면 "보관된 내용이 없습니다. {KEEP_DAYS}일이 지났거나 이미 받았습니다."만 보입니다.</p>'
                + fine_print(member=False))
     write(receive, "mock_my-page-receive.html", "다른 기기로 옮기기", "다른 기기로 옮기기")

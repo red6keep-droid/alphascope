@@ -83,8 +83,11 @@ def subtabs(key, items, top=0, switch=False, content=False):
 
 
 NEWS_MY = "mock_my-page-news.html"   # 뉴스 = 보유 종목 뉴스 · 일정 페이지(12-16 사용자: MY 보유 종목 탭에서 따로)
-FC_PAGE = "mock_my-page-fc.html"     # 내 전망 = 따로 한 페이지(12-16 사용자). 제목 = `내가 생각한 전망 결과` + 작은 글씨로 내 등급 (12-17 사용자)
-FC_GRADE = "작가 지망생"   # 전망 시나리오 등급(my-forecast GRADES 첫 칸) — 예시 회원의 지금 등급
+FC_PAGE = "mock_my-page-fc.html"     # 내 전망 = 따로 한 페이지(12-16 사용자). 제목 = `내 전망 시나리오 기록` + 뒤에 등급 라벨 (12-17 사용자)
+# 제목 뒤 등급 = 전망 시나리오 화면에서 별명 옆에 붙는 라벨 그대로(회색 알약 + 등급 아이콘, .mf-gr.is-big · .gi)
+FC_GRADE = (f'<span class="mf-gr is-big" style="display:inline-flex;align-items:center;">'
+            f'<span style="display:inline-flex;margin-right:4px;"><span class="gi gi-1" style="width:18px;height:18px;">'
+            f'<img src="{FC}grade/g1.png" alt=""></span></span>작가 지망생</span>')   # 예시 회원 = 첫 등급(GRADES[0])
 FC_PAGE_EMPTY = "mock_my-page-fc-empty.html"   # 로그인 안 함 = 권유 말풍선
 ICON_INVEST = dk.ICON_GLYPHS["trend"]   # 모의투자 = 상승 그래프(viewBox 16, 12-16 사용자: 지갑 → 그래프 상승)
 # MY 쪽 하단 메뉴(12-16 사용자): MY · 모의투자 · 내 전망 · 뉴스 화면에 들어오면 `홈 · MY · 모의투자 · 내 전망 · 뉴스`, 오른쪽 토글 = 기본 메뉴(홈 · 증시 리포트 · 종목 · 증시 전망 · MY)와 바꿔 보기.
@@ -806,8 +809,8 @@ def title_js(signed, edit=False, title=None, back=None, sub=""):
            f'<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">{ICON_MY}</svg></span>'
            f'<span data-mock="1">로그인</span>')
     if edit:   # `보유 종목 편집` · `모의투자` 화면 = 제목 글자만(내 그림 · 별명 · 톱니바퀴 없음)
-        # sub = 제목 뒤 작은 회색 글씨 — 내가 생각한 전망 결과의 내 등급(`작가 지망생`, 12-17 사용자)
-        who = f"<span>{esc(title or '보유 종목 편집')}</span>" + (f'<span style="font-size:{dk.TINY};line-height:{dk.LH_TINY};color:{GRAY};font-weight:400;">{esc(sub)}</span>' if sub else "")
+        # sub = 제목 뒤 작은 라벨(HTML) — 전망 시나리오 기록의 내 등급 알약 (12-17 사용자)
+        who = f"<span>{esc(title or '보유 종목 편집')}</span>" + (sub or "")
     gear = f'<button type="button" class="pr-back" data-my-gear aria-label="설정" style="margin-right:6px;">{GEAR}</button>'
     return ("<script>window.addEventListener('load',function(){setTimeout(function(){"
             "var h=document.querySelector('.pr-sticky');if(!h)return;"
@@ -1199,8 +1202,8 @@ def main():
     write("<script>if(!location.hash)history.replaceState(null,'',location.pathname+location.search+'#tab-'+encodeURIComponent('순위'));</script>"
           + invest_page(rank=True), INVEST_RANK, True, edit=True, title="모의투자", back="mock_my-page.html", here="invest")
     write(news_page(held), NEWS_MY, True, edit=True, title="내 보유 종목 뉴스", back="mock_my-page.html", here="news")
-    write(fc_page(True), FC_PAGE, True, edit=True, title="내가 생각한 전망 결과", sub=FC_GRADE, back="mock_my-page.html", here="myfc")
-    write(fc_page(False), FC_PAGE_EMPTY, False, edit=True, title="내가 생각한 전망 결과", back="mock_my-page-empty.html", here="myfc")   # 순위 열린 뒤 = 순위 탭으로 열림   # 처음 온 사람 · 로그인 안 함 · 보유 종목 없음
+    write(fc_page(True), FC_PAGE, True, edit=True, title="내 전망 시나리오 기록", sub=FC_GRADE, back="mock_my-page.html", here="myfc")
+    write(fc_page(False), FC_PAGE_EMPTY, False, edit=True, title="내 전망 시나리오 기록", back="mock_my-page-empty.html", here="myfc")   # 순위 열린 뒤 = 순위 탭으로 열림   # 처음 온 사람 · 로그인 안 함 · 보유 종목 없음
 
 
 if __name__ == "__main__":
