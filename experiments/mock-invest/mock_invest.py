@@ -14,6 +14,7 @@
 import html
 import os
 import re
+import shutil
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -721,6 +722,7 @@ def link_rows(rows):
 
 RANK_OPEN = False   # 순위 공개 전(12-17 사용자) — `내 수익 공개 (순위 참가)` 스위치 · 다시 시작의 순위 문장은 순위가 열리면 보인다
 STK = "../../comments/output/stickers/c_{}.webp"   # 캐릭터 컷 = 댓글 스티커 사본(자산 대장)
+PROP_ICON = "../../mock-invest/output/img/{}.webp"   # 소품 아이콘 — 원본 = course/icons(자산 대장), 목업 서버는 */output 만 열어 main() 이 여기로 복사 · 그림 저장소에 올린 뒤엔 그 주소
 
 
 def char_say(key, lines, px=72):
@@ -745,7 +747,11 @@ def settings_parts():
                   f'<span style="display:block;font-size:{dk.TINY};line-height:{dk.LH_TINY};color:{dk.NOTE};word-break:keep-all;">{esc(sub)}</span></span>{x}</span>'
                   for i, (n, sub, x) in enumerate(sw))
     swcard = f'<div data-cards="1" style="margin:0 0 8px;"><span data-grid="2" style="{dk.MULTI}">{swr}</span></div>'
-    coupon = ''.join(f'<span aria-hidden="true" style="display:inline-flex;align-items:center;justify-content:center;width:44px;height:28px;margin-right:6px;border:1px dashed #111;border-radius:6px;font-size:13px;font-weight:700;color:#111;">{n}</span>' for n in ("1장", "2장"))
+    # 남은 장 = 돈뭉치 그림(12-17 사용자) — 남은 장은 색, 쓴 장은 회색(mi_money_used). 그림 = 자산 대장 `모의투자 아이콘`
+    left, total = 2, 2
+    money = lambda used: f'<img src="{PROP_ICON.format("mi_money_used" if used else "mi_money")}" alt="" width="40" height="40" style="display:block;width:40px;height:40px;">'   # noqa: E731
+    coupon = (f'<span role="img" aria-label="다시 시작 {total}장 중 {left}장 남음" style="display:inline-flex;align-items:center;gap:4px;">'
+              + "".join(money(i >= left) for i in range(total)) + '</span>')
     say = ["올해 다시 시작은 2장 남았어요.",
            "해마다 1월 1일에 2장씩 드려요. 남은 장은 다음 해로 넘어가지 않아요.",
            "다시 시작하면 10억 원으로 돌아가요. 지금 회차 기록은 1회차로 남아요."]
@@ -846,6 +852,9 @@ def write(body, name, label="모의투자", tail="", nav=("b", ""), share=True):
 
 def main():
     os.makedirs(OUT, exist_ok=True)
+    os.makedirs(os.path.join(OUT, "img"), exist_ok=True)
+    for k in ("mi_money", "mi_money_used"):   # 다시 시작 카드 돈뭉치 — 원본에서 목업 출력 폴더로
+        shutil.copyfile(os.path.join(EXP, "course", "icons", f"{k}.webp"), os.path.join(OUT, "img", f"{k}.webp"))
     st, held = load()
     hold = {s["s"]: (q, a, d, w) for s, q, a, d, w in held}
     start_page()

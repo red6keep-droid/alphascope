@@ -57,6 +57,8 @@ WHO = {"up": "상승이", "down": "하락이", "mid": "분석이", "pair": "함�
 
 # 뜻(한글) — 파일 이름 열쇠 → 무엇을 하는 그림인지. 찾기 말로 쓴다(감정 · 행동 · 소품).
 KO = {
+    # 모의투자 아이콘
+    "mi_money": "띠 두른 돈뭉치(노랑 지폐 · 초록 띠)", "mi_money_used": "띠 두른 돈뭉치 — 회색(쓴 장)",
     # 강좌 캐릭터 컷
     "up_buy": "매수 · 신나서 삼", "up_surprised": "놀람", "up_sweat": "식은땀", "up_cry": "울상", "up_rush": "다급 · 허둥지둥", "up_regret": "후회",
     "up_wait": "기다림", "up_wonder": "갸웃 · 의아", "up_relief": "홀가분 · 안도", "down_grumpy": "못마땅", "down_happy": "밝게 웃음", "down_sulky": "시무룩",
@@ -188,6 +190,8 @@ def rows():
             n = k[4:]
             d, w = CI_NAMES.get(n, ("", []))
             add("칼럼 소품 아이콘", "소품", d.split(" — ")[0], "홈 칼럼 카드 그림 64px(column_icons.pick) · 낱말: " + " · ".join(w), f"experiments/course/icons/{k}.webp", IMG + f"study/{k}.webp", f)
+        elif k.startswith("mi_"):
+            add("모의투자 아이콘", "소품", KO.get(k, ""), "모의투자 `다시 시작` 카드 남은 장(mock_invest.settings_parts) — 쓴 장은 _used", f"experiments/course/icons/{k}.webp", "", f)
         elif k.startswith("ep_"):
             add("강좌 편 아이콘", "소품", "강좌 목록 " + k[3:] + "편", "강좌 목록(render_list.py)이 편 번호로 부름", f"experiments/course/icons/{k}.webp", IMG + f"study/{k}.webp", f)
         else:
