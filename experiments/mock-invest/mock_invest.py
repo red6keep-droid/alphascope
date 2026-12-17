@@ -266,10 +266,11 @@ def tax_tab():
         f'<span style="font-size:16px;line-height:24px;font-weight:400;color:#111;white-space:nowrap;"><b style="font-weight:700;">{tax:,.0f}</b><span style="font-size:14px;"> 원</span></span></div>', "neutral")   # 숫자 16 = 세금 탭 기준 (12-17 사용자)
     when = f'<p style="{MS.SMALL}">{dk.INFO_ICON}미국 주식 · 2027년 5월 신고 · 6월 1일 정산 때 지갑에서 빠집니다</p>'
     rows = [(n, sub, f'<span style="font-size:15px;">{MS.updown(v, MS.won_html(v, 15), 15, tri=False)}</span>') for n, sub, v in sells]   # 테슬라 · 애플 줄 금액 = 15 (12-17 사용자)
-    rows += [("판 이익 · 손실 합계", "올해 1월 ~ 12월에 판 미국 주식", MS.won_html(net, 16)),
-             ("기본 공제", "1년에 한 번", "− " + MS.won_html(2_500_000, 16)),
-             ("세금 매기는 금액", "", MS.won_html(base, 16)),
-             ("세율 22%", "양도소득세 20% + 지방소득세 2%", MS.won_html(tax, 16))]
+    f15 = lambda h: f'<span style="font-size:15px;">{h}</span>'   # noqa: E731 — 계산 카드 오른쪽 금액 = 모두 15 (12-17 사용자)
+    rows += [("판 이익 · 손실 합계", "올해 1월 ~ 12월에 판 미국 주식", f15(MS.won_html(net, 15))),
+             ("기본 공제", "1년에 한 번", f15("− " + MS.won_html(2_500_000, 15))),
+             ("세금 매기는 금액", "", f15(MS.won_html(base, 15))),
+             ("세율 22%", "양도소득세 20% + 지방소득세 2%", f15(MS.won_html(tax, 15)))]
     thin = lambda v: f'<span style="font-weight:400;">{v}</span>'   # noqa: E731 — 세금 탭 오른쪽 금액 = 굵게 없음 (12-16 사용자)
     calc = "".join(dk.crow(esc(n), thin(v), esc(sub), first=(i == 0), nowrap=True) for i, (n, sub, v) in enumerate(rows))
     calc_card = f'<div data-cards="1" style="margin:0 0 8px;"><span data-grid="2" style="{dk.MULTI}">{calc}</span></div>'
