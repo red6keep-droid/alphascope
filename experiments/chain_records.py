@@ -1,0 +1,327 @@
+"""공시 사슬 기록 — 같은 일이 단계를 밟는 공시끼리 짝을 지어 덧붙인다(시작 · 진행 · 끝 · 끊김).
+
+공시 기록(disclosure_records.py) · 원문 기록(dart_docs.py)이 쓴 뒤에 돈다. 새 수집 · AI 0 · 가격 없음.
+    읽기  records/disclosures/{kr,us}/YYYY-MM.jsonl · records/disclosure_docs/kr · records/contracts/kr
+    쓰기  records/chains/{kr,us}/YYYY-MM.jsonl   사슬 줄(덧붙이기만 — 이미 적은 공시는 건너뜀)
+          records/chains/open.json               지금 열린 사슬(다음 실행이 이어 붙일 곳 — 사슬 줄에서 다시 만들 수 있는 값)
+사슬 줄 = date · code · id · title · chain · cid(사슬 하나의 번호) · stage · fix(정정) · link(새 사슬 · 이음 · 못 이음 · 앞 단계가 기록 밖)
+          · prev(앞 단계 줄) · gap(달력 날) · bgap(평일) · key(같은 일 열쇠) · lines(재료 줄) · dir(방향) · seen.
+`못 이음` = 같은 종목에 같은 사슬이 둘 이상 열려 있고 열쇠로 못 가를 때 — 억지로 잇지 않는다.
+실패해도 다른 단계는 계속.
+
+    python experiments/chain_records.py --rec /tmp/qrec
+"""
+
+import argparse
+import collections
+import datetime as dt
+import glob
+import json
+import os
+import re
+import sys
+
+KST = dt.timezone(dt.timedelta(hours=9))
+START, GO, END, BREAK, PLAN = "시작", "진행", "끝", "끊김", "계획"
+
+# 한국 보고서 이름 → (사슬, 단계). 순서가 뜻이다 — 좁은 이름이 앞. (낱말들, 사슬, 단계). None = 사슬 아님.
+KR_CHAIN_RULES = [
+    # K9 풍문 — 답 꼴이 이름에 있다
+    (("(부인)",), "K9", BREAK),
+    (("(확정)",), "K9", END),
+    (("풍문또는보도에대한해명", "조회공시요구(풍문또는보도)에대한답변"), "K9", GO),
+    (("조회공시요구(풍문또는보도)",), "K9", START),
+    # K1 합병 · 주식 교환 / K2 분할
+    (("합병등종료보고서", "증권발행실적보고서(합병등)"), "K1|K2", END),
+    (("회사분할합병결정", "회사분할결정"), "K2", START),
+    (("증권신고서(분할)",), "K2", GO),
+    (("증권신고서(합병)",), "K1", GO),
+    (("회사합병결정", "주식교환ㆍ이전결정"), "K1", START),
+    # K3 주식 · 주식 관련 사채 발행 / K14 빚 조달
+    (("유상증자또는주식관련사채등의발행결과",), "K3", END),
+    (("증권발행실적보고서",), "K3|K14", END),
+    (("유상증자결정", "전환사채권발행결정", "신주인수권부사채권발행결정"), "K3", START),
+    (("증권신고서(지분증권)",), "K3", GO),
+    (("교환사채권발행결정", "채무증권발행결정", "조건부자본증권발행결정", "증권신고서(채무증권)"), "K14", START),
+    # K4 수주
+    (("단일판매ㆍ공급계약해지",), "K4", BREAK),
+    (("단일판매ㆍ공급계약체결",), "K4", START),
+    # K5 실적(달력 사슬)
+    (("결산실적공시예고",), "K5", START),
+    (("영업(잠정)실적", "매출액또는손익구조"), "K5", GO),
+    (("분기보고서", "반기보고서", "사업보고서"), "K5", END),
+    # K6 소송
+    (("소송등의판결",), "K6", GO),
+    (("소송등의제기",), "K6", START),
+    # K7 생산
+    (("생산재개",), "K7", END),
+    (("생산중단",), "K7", START),
+    # K8 자사주 취득 → 소각 / K15 자사주 처분
+    (("자기주식취득신탁계약해지결정", "신탁계약해지결과보고서"), "K8", BREAK),
+    (("자기주식취득결과보고서", "신탁계약에의한취득상황보고서"), "K8", GO),
+    (("자기주식취득신탁계약체결결정", "자기주식취득결정"), "K8", START),
+    (("주식소각결정",), "K8", END),
+    (("자기주식처분결과보고서",), "K15", END),
+    (("자기주식처분결정",), "K15", START),
+    # K10 상장 유지 — 좁은 이름 먼저
+    (("관리종목지정우려",), "K10", START),            # 거래소 경고 — 지정 전
+    (("기타경영사항",), None, None),                  # 안의 `상장폐지 …가처분` 같은 낱말은 단계가 아님
+    (("관리종목지정해제", "상장적격성실질심사사유해소"), "K10", BREAK),
+    (("상장폐지", "회생절차", "파산"), "K10", END),
+    (("관리종목지정", "상장적격성실질심사"), "K10", GO),
+    (("감사의견", "회계처리기준위반", "자본잠식"), "K10", START),
+    # K11 공개매수 · 경영권
+    (("공개매수결과보고서",), "K11", END),
+    (("공개매수신고서", "공개매수설명서"), "K11", START),
+    (("최대주주변경을수반하는주식담보제공계약",), None, None),   # 담보 계약 — 경영권이 넘어간 것이 아님
+    (("최대주주변경",), "K11", END),
+    # K12 시설 투자 / K16 지분 취득
+    (("신규시설투자",), "K12", START),
+    (("타법인주식및출자증권취득결정", "타법인주식및출자증권양수결정"), "K16", START),
+]
+
+# K13 임상 · 허가 — 단계가 공시 이름에 없다. 원문 기록의 성격 `나`인 줄에서 제목 괄호 + 근거 구절의 낱말로.
+K13_STAGE = [
+    (("중단", "반려", "자진취하", "철회"), BREAK),
+    (("품목허가신청", "허가신청", "판매승인권고", "승인권고"), GO),
+    (("품목허가", "판매허가", "시판허가", "허가획득", "허가승인"), END),
+    (("결과", "톱라인", "탑라인", "CSR"), GO),
+    (("계획승인신청", "IND신청", "임상시험계획"), START),
+]
+
+# 미국 8-K 항목 → (사슬, 단계). 1.01 은 계약 종류를 원문으로 가려야 해 K1 · K4 후보 둘(2.03 이 같이 있으면 빚 = K14).
+US_CHAIN_ITEM = {
+    "1.01": ("K1|K4", START), "2.01": ("K1", END), "1.02": ("K4", BREAK),
+    "2.02": ("K5", GO), "3.02": ("K3", START),
+    "4.02": ("K10", START), "3.01": ("K10", GO), "1.03": ("K10", END),
+    "2.05": ("X3", START), "2.06": ("X3", GO), "2.04": ("X3", GO),
+}
+
+
+def norm(title):
+    return re.sub(r"^(\[[^\]]*\])+", "", str(title or "")).replace(" ", "")
+
+
+def is_fix(title):
+    return bool(re.match(r"\[(기재정정|첨부정정|첨부추가|발행조건확정)\]", str(title or "")))
+
+
+def kr_stage(title, doc=None):
+    """보고서 이름(+ 원문 기록 한 줄) → (사슬, 단계) 또는 (None, None)."""
+    t = norm(title)
+    for words, chain, stage in KR_CHAIN_RULES:
+        if any(w in t for w in words):
+            return chain, stage
+    if doc and doc.get("kind") == "나":   # 임상 · 허가
+        text = t + str(doc.get("evidence") or "").replace(" ", "")
+        for words, stage in K13_STAGE:
+            if any(w in text for w in words):
+                return "K13", stage
+        return "K13", GO
+    return None, None
+
+
+def us_items_stages(items):
+    """8-K 한 공시의 항목들 → [(항목, 사슬, 단계)]. 1.01 + 2.03 한 공시 = 빚 계약(K14) ·
+    1.01 과 한 공시의 1.02 = 신용 계약 갈아타기(끊김 아님 → 뺌)."""
+    items = list(items)
+    out = []
+    for it in items:
+        if it not in US_CHAIN_ITEM:
+            continue
+        chain, stage = US_CHAIN_ITEM[it]
+        if it == "1.01" and "2.03" in items:
+            chain = "K14"
+        if it == "1.02" and "1.01" in items:
+            continue
+        out.append((it, chain, stage))
+    return out
+
+
+def us_stages(title):
+    return us_items_stages(re.findall(r"Item (\d\.\d\d)", str(title or "")))
+
+
+def _name(s):
+    s = re.sub(r"\(주\)|㈜|주식회사|\s", "", str(s or ""))
+    return s if len(s) >= 2 and re.search(r"[가-힣A-Za-z]{2}", s) and not re.search(r"[):]", s) else ""
+
+
+def key_of(chain, doc, con):
+    """같은 일 열쇠 — 원문 서식 칸에서. 없으면 ''."""
+    if chain and "K4" in chain and con:
+        return _name(con.get("party")) or ""
+    if chain and ("K1" in chain or "K2" in chain) and doc:
+        return _name(doc.get("merged")) or ""
+    if chain and "K6" in chain and doc and doc.get("case_no"):
+        return str(doc["case_no"])
+    return ""
+
+
+def bdays(a, b):
+    """a 다음 날 ~ b 까지 평일 수(a == b 면 0)."""
+    d0, d1 = dt.date.fromisoformat(a), dt.date.fromisoformat(b)
+    n, d = 0, d0
+    while d < d1:
+        d += dt.timedelta(days=1)
+        n += d.weekday() < 5
+    return n
+
+
+def _gap(a, b):
+    return (dt.date.fromisoformat(b) - dt.date.fromisoformat(a)).days
+
+
+def link(rows, stage_of, sub_of=lambda t: "", open_=None):
+    """rows = 공시 줄(date · code · title · id · no). stage_of(row) → (사슬, 단계, 열쇠, 정정, 덧칸) 또는 None.
+    open_ = {(code, sub, chain): [사슬]} — 앞 실행의 열린 사슬(고쳐 씀). (사슬 줄 목록, open_) 을 돌려준다."""
+    open_ = open_ if open_ is not None else collections.defaultdict(list)
+    out = []
+    for r in sorted(rows, key=lambda x: (x["date"], str(x.get("no") or x["id"]))):
+        got = stage_of(r)
+        if not got:
+            continue
+        chain, stage, key, fix, extra = got
+        sub = sub_of(r["title"])
+        t = norm(r["title"])
+        if t.startswith("증권발행실적보고서") and "(합병등)" not in t and not any(open_.get((r["code"], sub, c)) for c in chain.split("|")):
+            continue                            # 시작 없는 발행 실적 = 증권사 파생결합증권(12-17 시험)
+        cands = [(c, ch) for c in chain.split("|") for ch in open_.get((r["code"], sub, c), [])]
+        if chain == "K5" and not key:
+            cands = []                          # 기간 열쇠 없으면 실적 줄끼리 잇지 않음(달마다 내는 회사)
+        line = {"date": r["date"], "code": r["code"], "id": r["id"], "title": r["title"], "sub": sub,
+                "stage": stage, "fix": fix, "key": key, **extra}
+        hit = [x for x in cands if key and x[1]["key"] == key] or (cands if len(cands) == 1 and not (key and cands[0][1]["key"]) else [])
+        if len(hit) > 1:
+            hit = hit[-1:]                      # 같은 열쇠가 둘이면 가장 가까운 앞 단계
+        if stage == START and not fix:
+            hit = []
+        if not hit and len(cands) > 1 and not (stage == START and not fix):
+            line.update(chain=chain, cid=None, link="못 이음", cands=[x[1]["cid"] for x in cands])
+            out.append(line)
+            continue
+        if hit and chain == "K8" and stage == END and not fix and hit[0][1]["last_date"] == r["date"] and hit[0][1]["stage"] == START:
+            stage = line["stage"] = PLAN        # 취득 결정과 같은 날 소각 결정 = 소각 목적 취득의 계획, 끝 아님
+        if hit:
+            c, ch = hit[0]
+            line.update(chain=c, cid=ch["cid"], link="이음", prev=ch["last_id"],
+                        gap=_gap(ch["last_date"], r["date"]), bgap=bdays(ch["last_date"], r["date"]))
+            if not fix and stage != PLAN:
+                ch.update(last_id=r["id"], last_date=r["date"], stage=stage)
+            if stage in (END, BREAK) and not fix:
+                for k in [k for k, v in open_.items() if ch in v]:
+                    open_[k].remove(ch)
+        else:
+            cs = chain.split("|")
+            ch = {"cid": f"{cs[0]}-{r['code']}-{r['date']}-{r.get('no') or r['id'].split('/')[-1]}", "key": key,
+                  "last_id": r["id"], "last_date": r["date"], "stage": stage}
+            line.update(chain=chain if len(cs) > 1 and stage == START else cs[0], cid=ch["cid"],
+                        link="새 사슬" if stage == START and not fix else "앞 단계가 기록 밖")
+            if not (stage in (END, BREAK) and not fix) and cs[0] != "K5":
+                for c in (cs if stage == START else cs[:1]):
+                    open_.setdefault((r["code"], sub, c), []).append(ch)
+        out.append(line)
+    return out, open_
+
+
+def _read_jsonl(path):
+    try:
+        with open(path, encoding="utf-8") as f:
+            return [json.loads(x) for x in f if x.strip()]
+    except (OSError, ValueError):
+        return []
+
+
+def _month_files(rec, *parts):
+    return sorted(glob.glob(os.path.join(rec, "records", *parts, "*.jsonl")))
+
+
+def _open_load(raw):
+    """open.json 의 목록 꼴 → {(code, sub, chain): [사슬]} (같은 사슬이 두 열쇠에 걸리면 같은 dict 하나)."""
+    by_cid, out = {}, collections.defaultdict(list)
+    for x in raw or []:
+        ch = by_cid.setdefault(x["cid"], {k: x[k] for k in ("cid", "key", "last_id", "last_date", "stage")})
+        out[(x["code"], x["sub"], x["chain"])].append(ch)
+    return out
+
+
+def _open_dump(open_):
+    return [{"code": k[0], "sub": k[1], "chain": k[2], **ch} for k, v in sorted(open_.items()) for ch in v]
+
+
+def run(rec, today=None):
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    import material_map as mm
+    today = today or dt.datetime.now(KST).date().isoformat()
+    base = os.path.join(rec, "records", "chains")
+    state_path = os.path.join(base, "open.json")
+    try:
+        with open(state_path, encoding="utf-8") as f:
+            state = json.load(f)
+    except (OSError, ValueError):
+        state = {}
+    msg = []
+
+    def lines_of(title):
+        ls = mm.kr_title_lines(title)
+        return [] if not ls or ls == mm.NOT_MATERIAL else list(ls)
+
+    for market in ("kr", "us"):
+        done = {x["id"] for p in _month_files(rec, "chains", market) for x in _read_jsonl(p)}
+        rows = [r for p in _month_files(rec, "disclosures", market) for r in _read_jsonl(p)
+                if r["id"] not in done and (r.get("source") == "dart" if market == "kr" else str(r.get("form")) == "8-K")]
+        if market == "kr":
+            docs = {r["id"]: r for p in _month_files(rec, "disclosure_docs", "kr") for r in _read_jsonl(p)}
+            cons = {r["id"]: r for p in _month_files(rec, "contracts", "kr") for r in _read_jsonl(p)}
+
+            def stage_of(r):
+                doc, con = docs.get(r["id"]), cons.get(r["id"])
+                chain, stage = kr_stage(r["title"], doc)
+                if not chain:
+                    return None
+                return chain, stage, key_of(chain, doc, con), is_fix(r["title"]), {
+                    "lines": lines_of(r["title"]), "dir": (doc or {}).get("dir"), "how": (doc or {}).get("how")}
+            sub_of = mm.kr_is_subsidiary
+        else:
+            rows = [dict(r, code=r.get("sym")) for r in rows]
+            split = []
+            for r in rows:   # 한 8-K 에 사슬 항목이 여럿이면 항목마다 한 줄
+                for it, chain, stage in us_stages(r.get("title")):
+                    split.append(dict(r, _it=it, _chain=chain, _stage=stage))
+            rows = split
+
+            def stage_of(r):
+                return r["_chain"], r["_stage"], "", False, {"item": r["_it"], "dir": r.get("direction")}
+            sub_of = lambda t: ""   # noqa: E731
+        open_ = _open_load(state.get(market))
+        out, open_ = link(rows, stage_of, sub_of, open_)
+        by_month = collections.defaultdict(list)
+        for x in out:
+            x["seen"] = today
+            by_month[x["date"][:7]].append(x)
+        os.makedirs(os.path.join(base, market), exist_ok=True)
+        for m, xs in sorted(by_month.items()):
+            with open(os.path.join(base, market, f"{m}.jsonl"), "a", encoding="utf-8") as f:
+                for x in xs:
+                    f.write(json.dumps(x, ensure_ascii=False) + "\n")
+        state[market] = _open_dump(open_)
+        n = collections.Counter(x["link"] for x in out)
+        msg.append(f"{market} 새 {len(out)}줄(새 사슬 {n['새 사슬']} · 이음 {n['이음']} · 못 이음 {n['못 이음']} · 앞 단계 기록 밖 {n['앞 단계가 기록 밖']})"
+                   f" · 열린 사슬 {len({ch['cid'] for v in open_.values() for ch in v})}")
+    with open(state_path, "w", encoding="utf-8") as f:
+        json.dump(state, f, ensure_ascii=False, indent=0)
+    print("[사슬 기록] " + " / ".join(msg))
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--rec", required=True)
+    a = ap.parse_args()
+    try:
+        run(a.rec)
+    except Exception as e:  # noqa: BLE001 — 기록 실패가 다른 단계를 막지 않게
+        print(f"::warning::사슬 기록 실패 — {type(e).__name__}: {e}")
+
+
+if __name__ == "__main__":
+    main()

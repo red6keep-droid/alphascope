@@ -376,6 +376,8 @@ jobs:
             --kr /tmp/qcache/dart_list.json --kr experiments/kr-stocks/data/dart_list.json --us /tmp/qcache/edgar_us.json
           python experiments/dart_docs.py --rec "${{ steps.state.outputs.rec }}" \
             --kr /tmp/qcache/dart_list.json --kr experiments/kr-stocks/data/dart_list.json || echo "::warning::공시 원문 읽기 실패 — 공시 기록은 그대로"
+          # 공시 사슬 — 같은 일의 단계(시작 · 진행 · 끝 · 끊김)끼리 짝을 지어 records/chains 에 덧붙임. 새 수집 · AI 0
+          python experiments/chain_records.py --rec "${{ steps.state.outputs.rec }}" || echo "::warning::사슬 기록 실패 — 공시 기록은 그대로"
 
       # 간단 종목 판정 기록 — 덧붙이기만 하는 브랜치(force 없음, 이력 남김). 화면 · 게시와 상관없이 그날 판정을 남긴다.
       # 월별 파일(records/verdicts/YYYY-MM.jsonl) + 지금 판정(quick_last.json). 바뀐 것이 없으면 커밋하지 않는다
