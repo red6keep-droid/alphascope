@@ -95,9 +95,22 @@ def _ecos_key():
 
 # ── 일봉 · 시총 (yfinance) ────────────────────────────────────────────
 
-def _bars(symbols, period="2y"):
-    """묶음 다운로드 한 번. 비면 빈 dict (예비 없음 — 한국 종목은 유료 공급자뿐)."""
-    df = yf.download(symbols, period=period, interval="1d", auto_adjust=False, group_by="ticker", progress=False, threads=3)
+def _bars(symbols, period="2y", retry=True):
+    """묶음 다운로드 한 번. 빠진 종목은 스레드 없이 한 번 더 — 12-17 042660 이 yfinance 캐시
+    `database is locked`(스레드끼리 부딪힘)로 통째로 빠졌고, 마지막 봉 대조는 줄이 있는 종목만 봐서 못 채웠다."""
+    df = yf.download(symbols, period=period, interval="1d", auto_adjust=False, group_by="ticker", progress=False, threads=3 if retry else False)
+    out = _bars_parse(df, symbols)
+    miss = [s for s in symbols if s not in out]
+    if retry and miss:
+        time.sleep(2)
+        more = _bars(miss, period, retry=False)
+        out.update(more)
+        left = [s for s in miss if s not in more]
+        print(f"[kr] 야후 일봉 빠진 {len(miss)}종목 다시 받음 → {len(more)}개 채움" + (f" · 남음: {', '.join(left[:10])}" if left else ""))
+    return out
+
+
+def _bars_parse(df, symbols):
     out = {}
     for s in symbols:
         try:
