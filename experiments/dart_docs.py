@@ -242,6 +242,79 @@ def series_rows(rec, key):
     return rows, fail
 
 
+CHAINKEY = re.compile(r"자기주식(?:처분|취득)(?:결정|결과보고서)|신탁계약(?:체결|해지)결정|신탁계약(?:해지결과|에의한취득상황)보고서"
+                      r"|신규시설투자|생산(?:중단|재개)|공개매수(?:신고서|결과보고서)|소송등의(?:제기|판결)"
+                      r"|타법인주식및출자증권(?:취득|양수)결정|영업\(잠정\)실적")
+
+
+def _field(t, pat, cut=60):
+    """원문 서식 칸 한 개 — 뒤에 붙은 영문 괄호(회사 영문명)를 떼고 자른다."""
+    m = re.search(pat, t)
+    if not m:
+        return None
+    s = re.sub(r"\s*\([^)]*[A-Za-z][^)]*\)", "", m.group(1)).strip(" .:")
+    return re.sub(r"\s+", " ", s)[:cut] or None
+
+
+def chain_key_fields(title, text):
+    """사슬 열쇠 칸 — 같은 일을 가리는 원문 서식 칸(12-18 원문 14건으로 서식 확인 · AI 0).
+    shares_plan = 자사주 처분 · 취득 예정 주식 수(결정 `1. 처분예정주식(주)` · 결과 `4. … 처분예정주식(주)`)
+    · trustee = 신탁업자(체결 `계약체결기관` · 해지 결정 `해지기관` · 취득상황 · 해지결과 `신탁업자의 명칭`)
+    · board_day · amount = 시설 투자 이사회 결의일 · 투자 금액 · area = 생산 중단 · 재개 분야 · target = 공개매수 대상 회사
+    · case = 사건의 명칭 · issuer = 타법인 발행회사
+    · period = 잠정실적 당기 기간의 끝 달(보고서 제목 괄호와 맞춘다)."""
+    t = re.sub(r"\s+", " ", text or "")
+    tt = str(title or "").replace(" ", "")
+    f = {}
+    for kind in ("처분", "취득"):
+        if f"자기주식{kind}" not in tt:
+            continue
+        n = (re.search(rf"{kind}예정주식\(주\) 보통주식 ([\d,]+|-) 기타주식 ([\d,]+|-)", t)
+             or re.search(rf"{kind}예정주식\(주\) {kind}주식 ?총수\(주\).*?보통주식 기타주식 보통주식 기타주식 ([\d,]+|-) ([\d,]+|-)", t))
+        if n:
+            f["shares_plan"] = sum(int(x.replace(",", "")) for x in n.groups() if x != "-") or None
+    if "신탁계약" in tt:
+        s = _field(t, r"(?:계약체결기관|해지기관|신탁업자의 명칭 ?: ?회사명 ?:) ?([^(]+?) ?(?:\(|회사고유번호|\d\.|다\.)", 40)
+        f["trustee"] = re.sub(r"주식회사|㈜|\(주\)|\s", "", s) or None if s else None
+    if "신규시설투자" in tt:
+        b = re.search(r"이사회결의일 ?\(결정일\) ?(\d{4})[년.-] ?(\d{1,2})[월.-] ?(\d{1,2})", t)
+        f["board_day"] = f"{b.group(1)}-{int(b.group(2)):02d}-{int(b.group(3)):02d}" if b else None
+        a = re.search(r"투자금액\(원\) ([\d,]+)", t)   # 같은 날 시설 투자를 둘 내는 회사를 가른다
+        f["amount"] = int(a.group(1).replace(",", "")) if a else None
+    if "생산중단" in tt or "생산재개" in tt:
+        f["area"] = _field(t, r"생산(?:중단|재개)분야 (.+?) 2\.")
+    if "공개매수" in tt:
+        f["target"] = _field(t, r"공개매수 대상 회사명 (.+?) 2\.", 40)
+    if "소송등의" in tt:
+        f["case"] = _field(t, r"사건의 명칭 (.+?) 2\. ?(?:원고|피고|신청)", 80)
+    if "타법인주식및출자증권" in tt:
+        f["issuer"] = _field(t, r"발행회사 회사명 (.+?) (?:국적|대표자)", 40)
+    if "영업(잠정)실적" in tt.replace("연결재무제표기준", ""):
+        m = re.search(r"당기실적 (\d{4})-(\d{2})-\d{2} ?~ ?(\d{4})-(\d{2})-\d{2}", t)
+        f["period"] = f"{m.group(3)}-{m.group(4)}" if m else None
+    return {k: v for k, v in f.items() if v is not None}
+
+
+def chain_key_rows(rec, key):
+    """기록된 한국 공시 중 사슬 열쇠 칸이 있는 줄 → records/chain_keys/kr. 안 적은 것만(지난 줄도 채움).
+    첨부만 고친 정정은 원문 본문이 없어 건너뛴다."""
+    have = _have(rec, "chain_keys/kr")
+    rows, fail = [], 0
+    for r in _rows(rec, "disclosures/kr"):
+        t = str(r.get("title") or "").replace(" ", "")
+        if r.get("source") != "dart" or r["id"] in have or not CHAINKEY.search(t) or re.match(r"\[첨부(?:정정|추가)\]", t):
+            continue
+        try:
+            f = chain_key_fields(r["title"], text_of(key, r["no"]))
+        except Exception:  # noqa: BLE001
+            fail += 1
+            continue
+        if not f:
+            continue
+        rows.append({"date": r["date"], "source": "dart", "id": r["id"], "code": r.get("code"), "title": r.get("title"), **f})
+    return rows, fail
+
+
 def record(rec, windows, key=None):
     key = key or os.environ.get("DART_API_KEY")
     if not (rec and key):
@@ -312,9 +385,12 @@ def record(rec, windows, key=None):
     fail += fail_r
     rows_s, fail_s = series_rows(rec, key)   # 증자 · 사채 회차 칸(12-18) — 사슬 열쇠
     fail += fail_s
+    rows_k, fail_k = chain_key_rows(rec, key)   # 자사주 · 시설 투자 · 소송 · 공개매수 · 생산 · 타법인 · 실적 열쇠 칸(12-18)
+    fail += fail_k
     n = (DR.append_new(rec, "contracts/kr", rows_c) + DR.append_new(rec, "offers/kr", rows_o)
-         + DR.append_new(rec, "disclosure_docs/kr", rows_d + rows_f) + DR.append_new(rec, "rumors/kr", rows_r) + DR.append_new(rec, "series/kr", rows_s))
-    print(f"[공시 원문] 공급계약 {len(rows_c)} · 증권신고서 · 투자설명서 {len(rows_o)} · 방향 칸 {len(rows_d)} · 자유 문장 {len(rows_f)} · 풍문 {len(rows_r)} · 회차 {len(rows_s)} · 실패 {fail} · 새로 적음 {n}")
+         + DR.append_new(rec, "disclosure_docs/kr", rows_d + rows_f) + DR.append_new(rec, "rumors/kr", rows_r)
+         + DR.append_new(rec, "series/kr", rows_s) + DR.append_new(rec, "chain_keys/kr", rows_k))
+    print(f"[공시 원문] 공급계약 {len(rows_c)} · 증권신고서 · 투자설명서 {len(rows_o)} · 방향 칸 {len(rows_d)} · 자유 문장 {len(rows_f)} · 풍문 {len(rows_r)} · 회차 {len(rows_s)} · 사슬 열쇠 {len(rows_k)} · 실패 {fail} · 새로 적음 {n}")
     return n
 
 

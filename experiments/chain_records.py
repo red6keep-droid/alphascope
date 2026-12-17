@@ -1,7 +1,8 @@
 """공시 사슬 기록 — 같은 일이 단계를 밟는 공시끼리 짝을 지어 덧붙인다(시작 · 진행 · 끝 · 끊김).
 
 공시 기록(disclosure_records.py) · 원문 기록(dart_docs.py)이 쓴 뒤에 돈다. 새 수집 · AI 0 · 가격 없음.
-    읽기  records/disclosures/{kr,us}/YYYY-MM.jsonl · records/disclosure_docs/kr · records/contracts/kr · records/rumors/kr · records/series/kr
+    읽기  records/disclosures/{kr,us}/YYYY-MM.jsonl · records/disclosure_docs/kr · records/contracts/kr · records/rumors/kr
+          · records/series/kr · records/chain_keys/kr
     쓰기  records/chains/{kr,us}/YYYY-MM.jsonl   사슬 줄(덧붙이기만 — 이미 적은 공시는 건너뜀)
           records/chains/open.json               지금 열린 사슬(다음 실행이 이어 붙일 곳 — 사슬 줄에서 다시 만들 수 있는 값)
     풍문(K9) 열쇠 = records/rumors/kr 의 요구일 · 보도 발생일(dart_docs.rumor_rows), 다음 공시 기한 next_by 도 열린 사슬에 들고 있음.
@@ -154,14 +155,42 @@ def _name(s):
     return s if len(s) >= 2 and re.search(r"[가-힣A-Za-z]{2}", s) and not re.search(r"[):]", s) else ""
 
 
-def key_of(chain, doc, con):
-    """같은 일 열쇠 — 원문 서식 칸에서. 없으면 ''."""
-    if chain and "K4" in chain and con:
+def key_of(chain, doc, con, ck=None, title=""):
+    """같은 일 열쇠 — 원문 서식 칸에서. 없으면 ''. ck = records/chain_keys/kr 한 줄(12-18).
+    K2 분할(신설회사 상호가 서식 칸이 아니라 분할방법 문장 안) · K13 임상(품목이 자유 문장)은 열쇠를 붙이지 않는다 —
+    서식 칸이 아닌 것을 억지로 뽑으면 틀린 열쇠로 다른 일을 잇게 된다(11-3 ⓒ)."""
+    cs = set(str(chain or "").split("|"))   # `K1|K4` 꼴이 있어 낱말로 가른다 — `"K1" in chain` 은 K10 ~ K16 에도 맞는다
+    if "K4" in cs and con:
         return _name(con.get("party")) or ""
-    if chain and ("K1" in chain or "K2" in chain) and doc:
+    if cs & {"K1", "K2"} and doc:
         return _name(doc.get("merged")) or ""
-    if chain and "K6" in chain and doc and doc.get("case_no"):
-        return str(doc["case_no"])
+    if "K6" in cs:
+        if doc and doc.get("case_no"):
+            return str(doc["case_no"])
+        if ck and ck.get("case"):
+            return f"사건:{ck['case']}"
+    if ck:
+        if "K15" in cs and ck.get("shares_plan"):
+            return f"처분:{ck['shares_plan']}주"
+        if "K8" in cs:
+            if ck.get("trustee"):
+                return f"신탁:{ck['trustee']}"          # 신탁 체결 → 취득 상황 → 해지
+            if ck.get("shares_plan"):
+                return f"취득:{ck['shares_plan']}주"    # 직접 취득 결정 → 취득 결과(소각 결정은 수량이 달라 열쇠 없음)
+        if "K16" in cs and ck.get("issuer"):
+            return f"발행:{ck['issuer']}"
+        if "K12" in cs and ck.get("board_day"):
+            return f"결의:{ck['board_day']}" + (f":{ck['amount']}원" if ck.get("amount") else "")
+        if "K11" in cs and ck.get("target"):
+            return f"공개매수:{ck['target']}"
+        if "K7" in cs and ck.get("area"):
+            return f"중단:{ck['area']}"
+        if "K5" in cs and ck.get("period"):
+            return f"기간:{ck['period']}"
+    if "K5" in cs:
+        m = re.search(r"\((\d{4})\.(\d{2})\)", str(title or ""))   # 분기 · 반기 · 사업보고서 제목의 기간
+        if m:
+            return f"기간:{m.group(1)}-{m.group(2)}"
     return ""
 
 
@@ -313,13 +342,14 @@ def run(rec, today=None):
             cons = {r["id"]: r for p in _month_files(rec, "contracts", "kr") for r in _read_jsonl(p)}
             rums = {r["id"]: r for p in _month_files(rec, "rumors", "kr") for r in _read_jsonl(p)}
             sers = {r["id"]: r for p in _month_files(rec, "series", "kr") for r in _read_jsonl(p)}
+            cks = {r["id"]: r for p in _month_files(rec, "chain_keys", "kr") for r in _read_jsonl(p)}
 
             def stage_of(r):
                 doc, con = docs.get(r["id"]), cons.get(r["id"])
                 chain, stage = kr_stage(r["title"], doc)
                 if not chain:
                     return None
-                key, extra = key_of(chain, doc, con), {}
+                key, extra = key_of(chain, doc, con, cks.get(r["id"]), r["title"]), {}
                 if "K3" in chain or "K14" in chain:
                     key = series_key(sers.get(r["id"]))
                 if chain == "K9":
