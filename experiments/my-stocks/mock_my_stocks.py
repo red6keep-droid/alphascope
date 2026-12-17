@@ -176,7 +176,8 @@ def trend_box(s):
     last = next((x for x in ((s.get("t") or {}).get("ma") or []) if x[0] == 200), None)
     if not last:
         return ""
-    return updown(1 if last[2] else -1, "상승추세" if last[2] else "하락추세", 14)   # 등락 숫자(15)보다 = 목록 끝 `종가 기준` 줄 글자와 같은 14 · 등락 앞 (12-16 사용자)
+    t = updown(1 if last[2] else -1, "상승추세" if last[2] else "하락추세", int(dk.TINY[:-2]))
+    return f'<span style="font-size:{dk.TINY};line-height:{dk.LH_TINY};">{t}</span>'   # 글자 = 보조 줄(`30주 · 평균 $152.40`)과 같은 크기 · 등락 앞 (12-17 사용자 — 전엔 삼각형만 14 · 글자는 줄 15 물려받음)
 
 
 WHITE_BTN = ("display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;background:#fff;border:1px solid #B5BAC0;border-radius:8px;"
