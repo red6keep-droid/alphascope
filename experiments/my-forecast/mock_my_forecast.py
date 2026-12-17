@@ -1170,8 +1170,16 @@ def mine_page():
     gr = (f'<span class="mf-gr is-big" data-href="mock_myfc_grade.html" role="link" tabindex="0"><span style="display:inline-flex;margin-right:4px;">'
           f'{icon(g, 18)}</span>{GRADES[g]}</span>')
     gauge = f'<div style="background:#fff;border:1px solid #E2E8F0;border-radius:10px;padding:10px 29px 18px;">{grade_gauge(g, score)}</div>'
-    card = cards.question_card("맞힌 전망은?", f"{len(done)}건 중 {hit}건", "neutral", "#111",
-                               [("row", "총 점수", f"{score}점", ""), (gauge, "html")], fold=False)
+    # 12-17 사용자: 캐릭터로 꾸밈 — 하락이(엄지 척 · 윙크 `down_thumb`) + 말풍선(맞힌 전망 · 총 점수), 아래 등급 막대 그대로
+    stk = "../../comments/output/stickers/c_down_thumb.webp"   # 댓글 스티커 사본(자산 대장)
+    say = (f'<span style="display:block;">맞힌 전망은 {len(done)}건 중 <b style="font-weight:700;color:#111;">{hit}건</b>이에요.</span>'
+           f'<span style="display:block;margin-top:4px;">총 점수는 <b style="font-weight:700;color:#111;">{score}점</b>이에요.</span>')
+    talk = (f'<div style="display:flex;align-items:flex-end;gap:10px;margin:0 0 12px;">'   # 말풍선 꼴 = 모의투자 다시 시작 안내(mock_invest.char_say)와 같음
+            f'<img src="{stk}" alt="" width="72" height="72" style="flex:none;display:block;width:72px;height:72px;">'
+            f'<div style="position:relative;flex:1 1 auto;min-width:0;background:#fff;border:1px solid #E2E8F0;border-radius:12px;padding:10px 12px;font-size:16px;line-height:24px;color:#333;">'
+            f'<span aria-hidden="true" style="position:absolute;left:-6px;bottom:18px;width:10px;height:10px;background:#fff;border-left:1px solid #E2E8F0;border-bottom:1px solid #E2E8F0;transform:rotate(45deg);"></span>'
+            f'{say}</div></div>')
+    card = dk.dcard(talk + gauge, "neutral")
     js = """<script>(function(){var P=1,N=document.querySelectorAll('[data-pg-pane]').length;
 function go(k){P=Math.max(1,Math.min(N,k));document.querySelectorAll('[data-pg-pane]').forEach(function(x){x.hidden=+x.dataset.pgPane!==P;});
 document.querySelectorAll('.mf-pn').forEach(function(b){b.setAttribute('aria-current',+b.dataset.pg===P?'page':'false');});
