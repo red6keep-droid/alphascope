@@ -152,6 +152,58 @@ def free_rows(rec, frees, key, have_d):
     return rows, fail
 
 
+RUMOR = re.compile(r"조회공시요구\(풍문또는보도\)|풍문또는보도에대한해명")
+
+
+def rumor_fields(title, text, day):
+    """풍문 · 보도 공시(거래소 요구 · 회사 답 · 회사 해명) 원문 서식 → 칸. AI 0 (12-18 원문 10건으로 서식 확인).
+    kind = 요구 · 답 · 해명 · rumor = 무슨 풍문(주제) · media = 매체 · rumor_day = 보도 발생일 · ask_day = 거래소 요구일
+    · redo_of = 재공시면 앞 공시 날 · next_by = 다음 공시 기한(답변 시한 · 재공시 기한) · answer = 미확정 · 부인 · 확정."""
+    import html
+    t = re.sub(r"\s+", " ", html.unescape(text or ""))
+    tt = str(title or "").replace(" ", "")
+    kind = "해명" if "해명" in tt else ("답" if "답변" in tt else "요구")
+    answer = None if kind == "요구" else next((a for a in ("부인", "미확정", "확정") if f"({a})" in tt), "확정")
+    f = {"kind": kind, "answer": answer}
+    m = (re.search(r"1\.\s*풍문 또는 보도의 내용\s*(.+?)\s*2\.\s*풍문 또는 보도의 매체", t)
+         or re.search(r"1\.\s*제목\s*(.+?)\s*2\.\s*(?:답변)?(?:내용|조회공시요구내용)", t)
+         or re.search(r"조회공시요구내용\s*(.+?)\s*(?:의|에 대한) 사실\s*여부", t))
+    if m:
+        r = re.sub(r"\s*(?:에 (?:대한|관한) )?조회공시\s*(?:요구|답변).*$", "", m.group(1)).strip()
+        r = re.sub(r"\s*(?:보도|설)?에 (?:대한|관한)$", "", r).strip()
+        r = re.sub(r"^(?:\(주\)[^,]{1,30}|[^,]{1,30}\(주\)),\s*", "", r)   # 앞에 붙은 회사 이름
+        f["rumor"] = r[:120] or None
+    m = re.search(r"2\.\s*풍문 또는 보도의 매체\s*(.+?)\s*3\.", t) or re.search(r"\(([가-힣A-Za-z]{2,12}) \d{4}\.\d{2}\.\d{2}일자\)", t)
+    f["media"] = m.group(1).strip()[:30] if m else None
+    m = re.search(r"풍문 또는 보도의 발생일자\s*(\d{4}-\d{2}-\d{2})", t)
+    f["rumor_day"] = m.group(1) if m else None
+    m = (re.search(r"조회공시\s*요구일\s*(\d{4}-\d{2}-\d{2})", t)
+         or re.search(r"조회(?:공시\s*)?요구\s*\((\d{4})(?:년 ?|\.)(\d{1,2})(?:월 ?|\.)(\d{1,2})", t))
+    f["ask_day"] = day if kind == "요구" else (
+        (m.group(1) if m.lastindex == 1 else f"{m.group(1)}-{int(m.group(2)):02d}-{int(m.group(3)):02d}") if m else None)
+    m = re.search(r"(\d{4}-\d{2}-\d{2}) 일자 .{0,40}?재공시 사항", t)
+    f["redo_of"] = m.group(1) if m else None
+    m = re.search(r"(?:재공시\s*(?:예정일|기한\s*기한)|답변시한|공시시한)\s*(\d{4}-\d{2}-\d{2})", t)
+    f["next_by"] = m.group(1) if m else None
+    return f
+
+
+def rumor_rows(rec, key):
+    """기록된 한국 공시 중 풍문 · 보도 줄 → records/rumors/kr. 공시 기록 전부에서 아직 안 적은 것만(지난 줄도 채움)."""
+    have = _have(rec, "rumors/kr")
+    rows, fail = [], 0
+    for r in _rows(rec, "disclosures/kr"):
+        if r.get("source") != "dart" or r["id"] in have or not RUMOR.search(str(r.get("title") or "").replace(" ", "")):
+            continue
+        try:
+            f = rumor_fields(r["title"], text_of(key, r["no"]), r["date"])
+        except Exception:  # noqa: BLE001
+            fail += 1
+            continue
+        rows.append({"date": r["date"], "source": "dart", "id": r["id"], "code": r.get("code"), "title": r.get("title"), **f})
+    return rows, fail
+
+
 def record(rec, windows, key=None):
     key = key or os.environ.get("DART_API_KEY")
     if not (rec and key):
@@ -218,9 +270,11 @@ def record(rec, windows, key=None):
                        "dir": dr, "how": how, **facts})
     rows_f, fail_f = free_rows(rec, frees, key, have_d)
     fail += fail_f
+    rows_r, fail_r = rumor_rows(rec, key)   # 풍문 주제 칸(12-18) — 사슬 열쇠 · 기사 잇기용
+    fail += fail_r
     n = (DR.append_new(rec, "contracts/kr", rows_c) + DR.append_new(rec, "offers/kr", rows_o)
-         + DR.append_new(rec, "disclosure_docs/kr", rows_d + rows_f))
-    print(f"[공시 원문] 공급계약 {len(rows_c)} · 증권신고서 · 투자설명서 {len(rows_o)} · 방향 칸 {len(rows_d)} · 자유 문장 {len(rows_f)} · 실패 {fail} · 새로 적음 {n}")
+         + DR.append_new(rec, "disclosure_docs/kr", rows_d + rows_f) + DR.append_new(rec, "rumors/kr", rows_r))
+    print(f"[공시 원문] 공급계약 {len(rows_c)} · 증권신고서 · 투자설명서 {len(rows_o)} · 방향 칸 {len(rows_d)} · 자유 문장 {len(rows_f)} · 풍문 {len(rows_r)} · 실패 {fail} · 새로 적음 {n}")
     return n
 
 

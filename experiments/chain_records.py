@@ -1,9 +1,10 @@
 """공시 사슬 기록 — 같은 일이 단계를 밟는 공시끼리 짝을 지어 덧붙인다(시작 · 진행 · 끝 · 끊김).
 
 공시 기록(disclosure_records.py) · 원문 기록(dart_docs.py)이 쓴 뒤에 돈다. 새 수집 · AI 0 · 가격 없음.
-    읽기  records/disclosures/{kr,us}/YYYY-MM.jsonl · records/disclosure_docs/kr · records/contracts/kr
+    읽기  records/disclosures/{kr,us}/YYYY-MM.jsonl · records/disclosure_docs/kr · records/contracts/kr · records/rumors/kr
     쓰기  records/chains/{kr,us}/YYYY-MM.jsonl   사슬 줄(덧붙이기만 — 이미 적은 공시는 건너뜀)
           records/chains/open.json               지금 열린 사슬(다음 실행이 이어 붙일 곳 — 사슬 줄에서 다시 만들 수 있는 값)
+    풍문(K9) 열쇠 = records/rumors/kr 의 요구일 · 보도 발생일(dart_docs.rumor_rows), 다음 공시 기한 next_by 도 열린 사슬에 들고 있음.
 사슬 줄 = date · code · id · title · chain · cid(사슬 하나의 번호) · stage · fix(정정) · link(새 사슬 · 이음 · 못 이음 · 앞 단계가 기록 밖)
           · prev(앞 단계 줄) · gap(달력 날) · bgap(평일) · key(같은 일 열쇠) · lines(재료 줄) · dir(방향) · seen.
 `못 이음` = 같은 종목에 같은 사슬이 둘 이상 열려 있고 열쇠로 못 가를 때 — 억지로 잇지 않는다.
@@ -109,6 +110,8 @@ def is_fix(title):
 def kr_stage(title, doc=None):
     """보고서 이름(+ 원문 기록 한 줄) → (사슬, 단계) 또는 (None, None)."""
     t = norm(title)
+    if "풍문또는보도에대한해명" in t and "(미확정)" not in t:
+        return "K9", END                      # (미확정) 없는 해명 = 확정 답(12-18 원문 확인 — 한화오션 사업 불참 결정)
     for words, chain, stage in KR_CHAIN_RULES:
         if any(w in t for w in words):
             return chain, stage
@@ -156,6 +159,18 @@ def key_of(chain, doc, con):
     if chain and "K6" in chain and doc and doc.get("case_no"):
         return str(doc["case_no"])
     return ""
+
+
+def rumor_stage_key(stage, title, rm):
+    """풍문 사슬(K9) — 원문 칸(records/rumors)으로 단계 · 열쇠. 거래소 요구 → 회사 답 = `요구:요구일`,
+    회사가 먼저 낸 해명 = `보도:발생일`(재공시가 아니면 시작). 칸이 없으면 이름 규칙 그대로 · 열쇠 없음."""
+    if not rm:
+        return stage, ""
+    if rm.get("kind") == "해명":
+        if rm.get("answer") == "미확정":
+            stage = GO if rm.get("redo_of") else START
+        return stage, f"보도:{rm['rumor_day']}" if rm.get("rumor_day") else ""
+    return stage, f"요구:{rm['ask_day']}" if rm.get("ask_day") else ""
 
 
 def bdays(a, b):
@@ -207,14 +222,14 @@ def link(rows, stage_of, sub_of=lambda t: "", open_=None):
             line.update(chain=c, cid=ch["cid"], link="이음", prev=ch["last_id"],
                         gap=_gap(ch["last_date"], r["date"]), bgap=bdays(ch["last_date"], r["date"]))
             if not fix and stage != PLAN:
-                ch.update(last_id=r["id"], last_date=r["date"], stage=stage)
+                ch.update(last_id=r["id"], last_date=r["date"], stage=stage, next_by=extra.get("next_by"))
             if stage in (END, BREAK) and not fix:
                 for k in [k for k, v in open_.items() if ch in v]:
                     open_[k].remove(ch)
         else:
             cs = chain.split("|")
             ch = {"cid": f"{cs[0]}-{r['code']}-{r['date']}-{r.get('no') or r['id'].split('/')[-1]}", "key": key,
-                  "last_id": r["id"], "last_date": r["date"], "stage": stage}
+                  "last_id": r["id"], "last_date": r["date"], "stage": stage, "next_by": extra.get("next_by")}
             line.update(chain=chain if len(cs) > 1 and stage == START else cs[0], cid=ch["cid"],
                         link="새 사슬" if stage == START and not fix else "앞 단계가 기록 밖")
             if not (stage in (END, BREAK) and not fix) and cs[0] != "K5":
@@ -240,7 +255,7 @@ def _open_load(raw):
     """open.json 의 목록 꼴 → {(code, sub, chain): [사슬]} (같은 사슬이 두 열쇠에 걸리면 같은 dict 하나)."""
     by_cid, out = {}, collections.defaultdict(list)
     for x in raw or []:
-        ch = by_cid.setdefault(x["cid"], {k: x[k] for k in ("cid", "key", "last_id", "last_date", "stage")})
+        ch = by_cid.setdefault(x["cid"], {k: x.get(k) for k in ("cid", "key", "last_id", "last_date", "stage", "next_by")})
         out[(x["code"], x["sub"], x["chain"])].append(ch)
     return out
 
@@ -273,14 +288,20 @@ def run(rec, today=None):
         if market == "kr":
             docs = {r["id"]: r for p in _month_files(rec, "disclosure_docs", "kr") for r in _read_jsonl(p)}
             cons = {r["id"]: r for p in _month_files(rec, "contracts", "kr") for r in _read_jsonl(p)}
+            rums = {r["id"]: r for p in _month_files(rec, "rumors", "kr") for r in _read_jsonl(p)}
 
             def stage_of(r):
                 doc, con = docs.get(r["id"]), cons.get(r["id"])
                 chain, stage = kr_stage(r["title"], doc)
                 if not chain:
                     return None
-                return chain, stage, key_of(chain, doc, con), is_fix(r["title"]), {
-                    "lines": lines_of(r["title"]), "dir": (doc or {}).get("dir"), "how": (doc or {}).get("how")}
+                key, extra = key_of(chain, doc, con), {}
+                if chain == "K9":
+                    rm = rums.get(r["id"])
+                    stage, key = rumor_stage_key(stage, r["title"], rm)
+                    extra = {k: (rm or {}).get(k) for k in ("rumor", "media", "next_by")}
+                return chain, stage, key, is_fix(r["title"]), {
+                    "lines": lines_of(r["title"]), "dir": (doc or {}).get("dir"), "how": (doc or {}).get("how"), **extra}
             sub_of = mm.kr_is_subsidiary
         else:
             rows = [dict(r, code=r.get("sym")) for r in rows]
