@@ -195,6 +195,7 @@ WHITE_BTN = ("display:inline-flex;align-items:center;justify-content:center;box-
 
 
 GO = "border-color:#111;color:#111;"   # 실행 버튼(dk.BTN_GO) = 1px #111 테두리 · #111 굵은 글자 — 흰 버튼 꼴 위에 덮어씀
+CANCEL = f"color:{dk.NOTE};font-weight:400;"   # 취소 = 흐린 글자 · 굵게 없음 — 옆 `저장` · `삭제`와 무게를 나눔 (12-18 사용자)
 
 
 LOGO_BIG = 35   # 큰 로고 = 시총 목록(종목 모아보기)과 같은 지름 — 보유 종목 줄 · 모의투자 보유 줄 · 수익 탭 판 종목 줄 (12-17 사용자)
@@ -240,9 +241,10 @@ SHEET_CSS = (f"<style>.ms-sheet{{position:fixed;left:0;right:0;top:0;bottom:0;z-
              f".ms-sheet-x{{flex:none;display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;padding:0;border:1px solid #E2E8F0;border-radius:8px;background:#fff;color:#111;cursor:pointer;}}"
              f"[data-ms-panel][hidden],[data-ms-sub][hidden],[data-ms-pen][hidden],[data-ms-trash][hidden]{{display:none !important;}}"
              f"[data-ms-row].on{{background:#F8FAFC;}}[data-ms-row].on:first-child{{border-radius:7px 7px 0 0;}}[data-ms-row].on:last-child{{border-radius:0 0 7px 7px;}}[data-ms-row].on:only-child{{border-radius:7px;}}"   # 지금 고치는 줄 = 회색 카드 바탕(#F8FAFC) (12-14 밤 사용자)
-             f"[data-ms-seg].on{{color:#111 !important;background:#F1F5F9 !important;}}"
-             f"[data-ms-seg=buy].on{{color:{dk.UP} !important;background:{dk.PILL_BG['positive']} !important;}}"
-             f"[data-ms-seg=sell].on{{color:{dk.DOWN} !important;background:{dk.PILL_BG['negative']} !important;}}</style>")   # 수정 칸 안 세 가지 = 누른 것만 · 추가 매수 = 오름 빨강 · 매도 = 내림 파랑(증감 색, 연한 바탕 = 판정 알약 바탕), 직접 수정 = 회색
+             f"[data-ms-row] [data-ms-open]{{cursor:pointer;}}"
+             f"[data-ms-seg].on{{color:#111 !important;background:#F1F5F9 !important;box-shadow:inset 0 0 0 1px #111;}}"
+             f"[data-ms-seg=buy].on{{color:{dk.UP} !important;background:{dk.PILL_BG['positive']} !important;box-shadow:inset 0 0 0 1px {dk.UP};}}"
+             f"[data-ms-seg=sell].on{{color:{dk.DOWN} !important;background:{dk.PILL_BG['negative']} !important;box-shadow:inset 0 0 0 1px {dk.DOWN};}}</style>")   # 수정 칸 안 세 가지 = 누른 것만 · 추가 매수 = 오름 빨강 · 매도 = 내림 파랑(증감 색, 연한 바탕 = 판정 알약 바탕), 직접 수정 = 검정. 고른 칸은 그 색 외곽선 (12-18 사용자)
 
 
 # 매수 · 매도 메모 + `원인 찾기` (12-15 사용자) — 모의투자 주문 창의 `매수 이유 메모`와 같은 메모 칸.
@@ -266,7 +268,7 @@ CAUSE_JS = ("<script>(function(){if(window.__mscause)return;window.__mscause=1;d
 
 
 def memo_box(s, side):
-    """매수 · 매도 메모 칸 — 위 줄 `매수 이유 메모 (선택 · 나만 봄)` + 오른쪽 `원인 찾기` 버튼, 아래 두 줄 입력. 버튼 = 그 종목 최근 원인 재료 목록이 열리고 누르면 메모에 들어감."""
+    """매수 · 매도 메모 칸 — 위 줄 `매수 이유 메모 (선택)` + 오른쪽 `원인 찾기` 버튼, 아래 두 줄 입력. 버튼 = 그 종목 최근 원인 재료 목록이 열리고 누르면 메모에 들어감."""
     q = "매수 이유 메모" if side == "buy" else "매도 이유 메모"
     ph = "예: 다음 실적 발표 전까지 들고 간다" if side == "buy" else "예: 적어 둔 이유가 더는 맞지 않는다"
     btn = (f'<button type="button" data-ms-cause="1" aria-expanded="false" style="flex:none;display:inline-flex;align-items:center;gap:4px;height:30px;padding:0 10px;border:1px solid #E2E8F0;border-radius:6px;'
@@ -280,7 +282,7 @@ def memo_box(s, side):
            + '</span>')
     return (f'<span data-ms-memo="1" style="display:block;margin:10px 0 0;">'
             f'<span style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 4px;">'
-            f'<span style="font-size:{dk.TINY};line-height:{dk.LH_TINY};color:{dk.NOTE};">{q} (선택 · 나만 봄)</span>{btn}</span>'
+            f'<span style="font-size:{dk.TINY};line-height:{dk.LH_TINY};color:{dk.NOTE};">{q} (선택)</span>{btn}</span>'
             f'<textarea rows="2" maxlength="200" placeholder="{ph}" style="display:block;width:100%;box-sizing:border-box;padding:10px 12px;border:1px solid #CBD5E1;border-radius:8px;'
             f'font:inherit;font-size:16px;line-height:24px;color:#111;background:#fff;resize:vertical;"></textarea>{lst}</span>')
 
@@ -295,6 +297,7 @@ def add_form(held, key=""):
     # 삭제 = 수정 칸이 열릴 때 연필 옆에 나오는 휴지통 → 그 줄 안에서 확인(`취소` · `삭제`) — 한 번 더 눌러야 지워진다
     einp = ("display:block;width:100%;box-sizing:border-box;height:52px;padding:0 12px;border:1px solid #CBD5E1;border-radius:8px;"
             "font-size:18px;line-height:26px;color:#111;background:#fff;min-width:0;")
+    einp_dark = einp.replace("1px solid #CBD5E1", "1px solid #6B7280")   # 추가 매수 = 적어 넣는 칸이라 테두리 진하게 — 주문 창 수량 칸과 같은 색 (12-18 사용자)
     elab = f"display:block;margin:0 0 4px;font-size:{dk.TINY};line-height:{dk.LH_TINY};color:{dk.NOTE};"
 
     SEG = (f"display:grid;grid-template-columns:repeat(3,1fr);gap:0;border:1px solid #E2E8F0;border-radius:8px;overflow:hidden;margin:0 0 10px;")
@@ -311,9 +314,9 @@ def add_form(held, key=""):
         seg = (f'<span style="{SEG}">'
                + "".join(f'<a data-ms-seg="{k}" style="{SEG_BTN}{"border-left:0;" if n == 0 else ""}">{t}</a>' for n, (k, t) in enumerate((("buy", "추가 매수"), ("sell", "매도"), ("set", "직접 수정"))))
                + '</span>')
-        field = lambda lab, val="", ph="", attrs="": (f'<span><span style="{elab}">{lab}</span><input style="{einp}" inputmode="decimal" value="{val}" placeholder="{ph}"{attrs}></span>')
+        field = lambda lab, val="", ph="", attrs="", box=einp: (f'<span><span style="{elab}">{lab}</span><input style="{box}" inputmode="decimal" value="{val}" placeholder="{ph}"{attrs}></span>')
         buy = (f'<span data-ms-sub="buy" style="display:block;"><span style="display:grid;grid-template-columns:1fr 1fr;gap:6px;">'
-               + field("매수 수량 (주)", "", "주", ' data-ms-bq="1"') + field(f"매수 가격 ({cur})", "", cur, ' data-ms-bp="1"')
+               + field("매수 수량 (주)", "", "주", ' data-ms-bq="1"', einp_dark) + field(f"매수 가격 ({cur})", "", cur, ' data-ms-bp="1"', einp_dark)
                + f'</span><span data-ms-preview="1" data-q="{q}" data-a="{a}" data-cur="{cur}" style="display:block;margin:8px 0 0;font-size:{dk.TINY};line-height:{dk.LH_TINY};color:{dk.NOTE};">'
                f'지금 {q:,}주 · 평균 {price}{"" if cur == "$" else " 원"}{" " if cur == "$" else ""}</span>{memo_box(s, "buy")}</span>')
         sell = (f'<span data-ms-sub="sell" hidden style="display:block;"><span style="display:grid;grid-template-columns:1fr 1fr;gap:6px;">'
@@ -324,21 +327,27 @@ def add_form(held, key=""):
                 f'<span style="display:block;margin:8px 0 0;font-size:{dk.TINY};line-height:{dk.LH_TINY};color:{dk.NOTE};">증권사 앱에 보이는 숫자를 그대로 적으면 됩니다.</span></span>')
         return (f'<span data-ms-panel="edit-{i}" hidden style="display:block;padding:0 12px 16px;">{seg}{buy}{sell}{sets}'
                 f'<span style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:10px 0 0;">'
-                f'<a data-mock="1" data-ms-close="1" style="{WHITE_BTN}">취소</a><a data-mock="1" data-ms-close="1" data-ms-dirty="1" style="{WHITE_BTN}{GO}">저장</a></span></span>')   # 저장 = 실행 버튼(검은 테두리 · 검은 굵은 글자)
+                f'<a data-mock="1" data-ms-close="1" style="{WHITE_BTN}{CANCEL}">취소</a><a data-mock="1" data-ms-close="1" data-ms-dirty="1" style="{WHITE_BTN}{GO}">저장</a></span></span>')   # 저장 = 실행 버튼(검은 테두리 · 검은 굵은 글자) · 취소 = 흐린 글자(12-18 사용자)
 
     def del_panel(i, s):
         return (f'<span data-ms-panel="del-{i}" hidden style="display:block;padding:0 12px 16px;">'
                 f'<span style="display:block;font-size:15px;line-height:22px;color:#333;margin:0 0 8px;">{esc(s["n"])}을(를) 보유 종목에서 삭제할까요?</span>'
                 f'<span style="display:grid;grid-template-columns:1fr 1fr;gap:6px;">'
-                f'<a data-mock="1" data-ms-close="1" style="{WHITE_BTN}">취소</a><a data-mock="1" data-ms-close="1" data-ms-dirty="1" style="{WHITE_BTN}color:#B91C1C;">삭제</a></span></span>')
+                f'<a data-mock="1" data-ms-close="1" style="{WHITE_BTN}{CANCEL}">취소</a><a data-mock="1" data-ms-close="1" data-ms-dirty="1" style="{WHITE_BTN}color:#B91C1C;">삭제</a></span></span>')
 
     def row_btns(i):   # 수정 칸이 열리면 연필 대신 휴지통 · 닫기(X) — 닫기 = X 또는 칸 안 `취소` (12-14 밤 사용자)
         return (f'<span data-ms-trash="{i}" hidden style="display:inline-flex;gap:6px;">{icon_btn(TRASH_GLYPH, "삭제", f' data-mock="1" data-ms-open="del-{i}"')}'
                 f'{icon_btn(CLOSE_GLYPH, "닫기", f' data-mock="1" data-ms-x="{i}"')}</span>'
                 f'<span data-ms-pen="{i}">{icon_btn(EDIT_GLYPH, "수정", f' data-mock="1" data-ms-open="edit-{i}"')}</span>')
 
+    def row_open(left, i):
+        """종목 줄 왼쪽 = 연필과 같은 `편집 칸 열기` — 줄의 로고 · 이름 · 보조 줄 · 빈 자리 어디를 눌러도 열린다 (12-18 사용자).
+        오른쪽 아이콘 칸(연필 · 휴지통 · 닫기)은 그대로 제 일을 한다."""
+        return left.replace("<span ", f'<span data-mock="1" data-ms-open="edit-{i}" ', 1)
+
     rows = "".join(
-        f'<span data-ms-row="{i}" style="display:block;{"" if n == 0 else dk.MULTI_SEP}"><span style="{dk.MULTI_ROW}">{stock_left(s, sub(s, q, a))}'
+        f'<span data-ms-row="{i}" style="display:block;{"" if n == 0 else dk.MULTI_SEP}"><span style="{dk.MULTI_ROW}">'
+        f'{row_open(stock_left(s, sub(s, q, a)), i)}'
         f'<span style="flex:none;display:flex;gap:6px;">{row_btns(i)}</span></span>'
         f'{edit_panel(i, s, q, a)}{del_panel(i, s)}</span>'
         for n, i, (s, q, a) in ((n, f"{key}{n}", h) for n, h in enumerate(held)))
