@@ -41,8 +41,9 @@ HOLD = {"NVDA": (1000, 182.40, "3월 5일", "데이터센터 매출이 두 분�
         "MSFT": (200, 0.93, "4월 22일", "클라우드 성장률이 다시 빨라지는지 보려고 일부만 샀다."),
         "005930.KS": (800, 168000, "3월 11일", "메모리 가격이 바닥을 지났다는 증권사 보고서가 이어졌다."),
         "000660.KS": (120, 1.08, "9월 2일", "HBM 공급 계약 뉴스 뒤 조정 받을 때 나눠 사기로 했다.")}   # 1 미만 · 1.x 값 = 지금 종가 × 배수(예시 손익을 만들려고)
-CASH_KRW, CASH_USD = 0, 61_250.00   # 원화 = load() 가 총자산이 처음 대비 −2.4%(자산 흐름 그래프 마지막 값)가 되게 채운다
+CASH_KRW, CASH_USD = 0, 161_250.00   # 원화 = load() 가 총자산이 처음 대비 −2.4%(자산 흐름 그래프 마지막 값)가 되게 채운다
 PENDING = [("NVDA", "매수", 500), ("005930.KS", "매도", 300)]
+PENDING_FX = 10_000.00   # 미체결 예시 — 달러 → 원화 바꾸기 대기(다음 정산 환율로 바뀜)
 
 
 def load():
@@ -117,7 +118,7 @@ def cash_card():
             ("달러", f'{usd(CASH_USD)}', f"원화로 약 {wonfmt(CASH_USD * FX)}"),
             ("주문에 필요한 금액", f'{usd(lock)}', "체결 대기 주문 · 체결 뒤 남는 금액은 풀림")]
     out = "".join(dk.crow(esc(n), v, esc(sub), first=(i == 0), nowrap=True, sub_block=True, left=55) for i, (n, v, sub) in enumerate(rows))   # 왼쪽 55% — 원화 금액이 카드 밖으로 나가지 않게 · 보조 줄 = 이름 아래(원화 `주문 가능`도 달러처럼, 12-16 사용자)
-    btn = (f'<span style="display:block;padding:0 12px 14px;"><a data-mock="1" style="{MS.WHITE_BTN}width:100%;">달러 → 원화 바꾸기</a></span>')
+    btn = (f'<span style="display:block;padding:0 12px 14px;"><a role="button" data-mi-fx-open="1" style="{MS.WHITE_BTN}width:100%;">달러 → 원화 바꾸기</a></span>')
     return f'<div data-cards="1" style="margin:0 0 8px;"><span data-grid="2" style="{dk.MULTI}">{out}{btn}</span></div>'
 
 
@@ -151,7 +152,63 @@ def pending_card(st):
         left = f'<span style="display:block;min-width:0;flex:1 1 auto;">{top}{name}</span>'
         rows.append(f'<span data-mi-pend style="{dk.MULTI_ROW}{"" if i == 0 else dk.MULTI_SEP}">{left}'
                     f'<a role="button" data-mi-cancel="{esc(s["n"])} {side}" style="{MS.WHITE_BTN}font-size:14px;padding:6px 12px;">취소</a></span>')
+    # 환전 대기 줄 = 매수 · 매도 줄과 같은 꼴, 라벨 `환전`(회색) · 아랫줄 = 바꿀 달러 → 받을 원화(어림)
+    lab = f'<span style="display:inline-block;flex:none;padding:0 6px;border:1px solid {dk.NOTE};border-radius:4px;color:{dk.NOTE};font-size:13px;line-height:20px;font-weight:700;">환전</span>'
+    top = (f'<span style="display:flex;align-items:center;gap:6px;margin-bottom:6px;font-size:{dk.TINY};line-height:{dk.LH_TINY};color:{dk.NOTE};white-space:nowrap;">{lab}다음 정산 환율로 바뀜</span>')
+    name = (f'<span style="display:block;font-size:16px;line-height:24px;font-weight:700;color:#111;white-space:nowrap;">{usd(PENDING_FX)} → 약 {wonfmt(PENDING_FX * FX * (1 - FX_COST))}</span>')
+    rows.append(f'<span data-mi-pend style="{dk.MULTI_ROW}{dk.MULTI_SEP}"><span style="display:block;min-width:0;flex:1 1 auto;">{top}{name}</span>'
+                f'<a role="button" data-mi-cancel="달러 → 원화 환전" style="{MS.WHITE_BTN}font-size:14px;padding:6px 12px;">취소</a></span>')
     return f'<div data-cards="1" style="margin:0 0 8px;"><span data-grid="2" style="{dk.MULTI}">{"".join(rows)}</span></div>'
+
+
+def fx_free():
+    """바꿀 수 있는 달러 = 가진 달러 − 체결 대기 매수 몫 − 이미 걸어 둔 환전."""
+    return max(CASH_USD - 500 * 154.83 * LOCK["us"] - PENDING_FX, 0)
+
+
+def fx_sheet():
+    """`달러 → 원화 바꾸기` 창 (12-17 사용자) — 주문 창(mi-sheet)과 같은 꼴로 아래에서 올라온다.
+    답하는 질문 = 달러를 원화로 바꾸면 얼마 받나. 크게 = 바꿀 달러 · 받을 원화(어림) · 바꾸기, 작게 = 바뀌는 때 · 바꿀 수 있는 달러.
+    환전 비용 = 1%(FX_COST, 주문 창 자동 환전과 같음). 바꾸기 → 미체결에 대기 줄, 다음 정산 환율로 바뀜. 확인용: 주소 끝 ?fx=1."""
+    free = fx_free()
+    chips = "".join(f'<a data-fx-chip="{p}">{t}</a>' for p, t in ((0.1, "10%"), (0.25, "25%"), (0.5, "50%"), (1, "최대")))
+    held_back = CASH_USD - free
+    head = (f'<div class="mi-rows"><div class="mi-row"><span>가진 달러</span><span>{usd(CASH_USD)}</span></div>'
+            f'<div class="mi-row"><span>매수 대기 · 환전 대기 몫</span><span>− {usd(held_back)}</span></div>'
+            f'<div class="mi-row sum"><span>바꿀 수 있는 달러</span><span>{usd(free)}</span></div></div>')
+    when = (f'<div class="mi-when">{CLOCK}<span>다음 정산(장 마감 뒤) 환율로 바뀝니다. 그 전까지 거래 → 미체결에서 취소할 수 있습니다.</span></div>')
+    body = (f'{head}<label class="mi-lab">바꿀 달러 ($)</label><input class="mi-inp" data-fx-q inputmode="decimal" value="10,000">'
+            f'<div class="mi-chips">{chips}</div>'
+            f'<div class="mi-rows mi-calc"><div data-fx-calc></div>{when}</div>')
+    return (f'<div class="mi-sheet" data-fx-sheet data-fx="{FX}" data-cost="{FX_COST}" data-free="{free:.2f}" hidden><div>'
+            f'<div class="mi-top"><b>달러 → 원화 바꾸기</b><a class="mi-x" data-fx-x aria-label="닫기">{X_SVG}</a></div>'
+            f'<div class="mi-body">{body}</div>'
+            f'<div class="mi-foot"><button class="mi-go" type="button" data-fx-go style="background:#fff;border:1px solid #111;color:#111;">바꾸기</button></div></div></div>')
+
+
+FX_JS = """<script>(function(){
+var sh=document.querySelector('[data-fx-sheet]');if(!sh)return;
+var fx=+sh.dataset.fx,cost=+sh.dataset.cost,free=+sh.dataset.free,inp=sh.querySelector('[data-fx-q]'),box=sh.querySelector('[data-fx-calc]');
+function usd(v){return '$'+Math.abs(v).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});}
+function won(v){return Math.round(Math.abs(v)).toLocaleString('ko-KR')+'원';}
+function row(a,b,cls){return '<div class="mi-row'+(cls?' '+cls:'')+'"><span>'+a+'</span><span>'+b+'</span></div>';}
+function calc(){var q=+String(inp.value).replace(/[,$\\s]/g,'')||0;
+ if(q>free){box.innerHTML=row('바꿀 수 있는 달러보다 많습니다','최대 '+usd(free));return;}
+ var g=q*fx,c=g*cost;
+ box.innerHTML=row('1달러 (마지막 환율)',Math.round(fx).toLocaleString('ko-KR')+'원')+row('바꾼 금액',won(g))+row('환전 비용 '+Math.round(cost*100)+'%','− '+won(c))+row('받을 원화 (예상)','약 '+won(g-c),'sum');}
+function open(){if(sh.parentNode!==document.body)document.body.appendChild(sh);sh.hidden=false;calc();}
+function close(){sh.hidden=true;}
+inp.addEventListener('input',calc);
+sh.querySelectorAll('[data-fx-chip]').forEach(function(ch){ch.addEventListener('click',function(){inp.value=(Math.floor(free*(+ch.dataset.fxChip)*100)/100).toLocaleString('en-US',{maximumFractionDigits:2});calc();});});
+document.addEventListener('click',function(e){if(e.target.closest('[data-fx-open]')||e.target.closest('[data-mi-fx-open]'))open();});
+sh.querySelector('[data-fx-x]').addEventListener('click',close);
+sh.addEventListener('click',function(e){if(e.target===sh)close();});
+sh.querySelector('[data-fx-go]').addEventListener('click',function(){close();
+ if(!document.querySelector('[data-mi-page]')){alert('목업: 접수되면 미체결에 대기 줄이 생기고, 다음 정산 환율로 바뀝니다.');return;}
+ var t=document.createElement('div');t.className='cv-toast is-in ta-c is-multi';t.innerHTML='<span class="tc"><img src="'+(sh.dataset.stk||'')+'" alt="" width="80" height="80" style="width:80px;height:80px;"></span><span class="tt">달러 → 원화 바꾸기를<br>접수했습니다.</span>';
+ document.body.appendChild(t);setTimeout(function(){t.classList.add('is-out');setTimeout(function(){t.remove();},250);},1800);});
+if(/[?&]fx=1/.test(location.search))window.addEventListener('load',function(){setTimeout(open,300);});
+})();</script>"""
 
 
 def flow_chart():
@@ -279,7 +336,7 @@ def wallet_page(st, held):
             + tax_tab() + record_tab(st) + rank_locked()
             + f'<p style="{MS.SMALL}text-align:right;margin:16px 0 0;">모의투자 켜기 · 다시 시작 · 순위 이름은 <a href="mock_invest-mypage.html" style="color:#111;font-weight:700;">내 정보</a>에서 바꿉니다.</p>'
             + disclaim())
-    write(body, "mock_invest-wallet.html", nav=("b", "wallet"), share=False, tail=RESET_POP.replace("__B1__", MS.WHITE_BTN).replace("__B2__", MS.WHITE_BTN + f"color:{dk.UP};"))
+    write(body, "mock_invest-wallet.html", nav=("b", "wallet"), share=False, tail=RESET_POP.replace("__B1__", MS.WHITE_BTN).replace("__B2__", MS.WHITE_BTN + f"color:{dk.UP};") + BAR_CSS + fx_sheet() + FX_JS)
 
 
 # ─────────────────────────── 순위 (열린 뒤) ───────────────────────────

@@ -1037,7 +1037,8 @@ def invest_page(rank=False):
                  "var t=document.createElement('div');t.className='cv-toast is-in ta-c';t.innerHTML='<span class=\"tc\"><img src=\"" + STK.format("up_buy") + "\" alt=\"\" data-k=\"up_buy\" width=\"80\" height=\"80\" style=\"width:80px;height:80px;\"></span><span class=\"tt\"></span>';"
                  "t.classList.add('is-multi');t.querySelector('.tt').textContent=w.join(' ')+' '+side+' 주문을';t.querySelector('.tt').appendChild(document.createElement('br'));t.querySelector('.tt').appendChild(document.createTextNode('취소했습니다.'));document.body.appendChild(t);"
                  "setTimeout(function(){t.classList.add('is-out');setTimeout(function(){t.remove();},250);},1800);});</script>")
-    return ('<span data-lead="1" hidden></span><span data-mi-page="1" hidden></span>' + fill_pop() + cancel_js
+    fx = MI.BAR_CSS + MI.fx_sheet().replace("data-fx-sheet", f'data-fx-sheet data-stk="{STK.format("up_buy")}"', 1) + MI.FX_JS   # 현금 탭 `달러 → 원화 바꾸기` 창 (12-17 사용자)
+    return ('<span data-lead="1" hidden></span><span data-mi-page="1" hidden></span>' + fill_pop() + cancel_js + fx
             + dk.section("자산", asset, tab="자산", one_line=True)
             + dk.section("거래", rec_log, tab="거래", one_line=True)
             + dk.section("수익", rec_pl, tab="수익", one_line=True)
