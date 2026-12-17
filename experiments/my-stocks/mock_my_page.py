@@ -214,15 +214,43 @@ MK_SHORT = {"전체": "시장", "미국": "S&P 500", "한국": "코스피"}   # 
 TIP_RE = r'<span data-tip="[^"]*"(?: data-src="[^"]*")? tabindex="0" role="button" aria-label="[^"]*" style="[^"]*">(?:(?!</span>).)*?</svg></span>'
 
 
+_TIP = re.compile(TIP_RE, re.S)
+_CLOSE = re.compile(r"</(b|strong|span)>\Z")
+_OPEN = re.compile(r"<(b|strong|span)(?: [^>]*)?>([^<]*)")
+
+
 def tips_to_front(html):
     """? 툴팁 아이콘은 모두 글자 앞 (12-16 사용자) — 글자(또는 글자 칸 <b> · <span>) 바로 뒤에 붙은 아이콘을 그 앞으로 옮기고,
     양옆 3 → 오른쪽만 4 · 글자와 세로 가운데. <script> 안은 건드리지 않는다."""
     def fix(tip):
         return tip.replace(f"margin:0 {dk.TIP_GAP}px;", "margin:0 4px 0 0;")
+    def after_text(h):   # ① `>글자` 바로 뒤 아이콘 → `>아이콘글자`
+        out, at = [], 0
+        for m in _TIP.finditer(h):
+            gt = h.rfind(">", at, m.start())
+            text = h[gt + 1:m.start()] if gt >= 0 else ""
+            if gt < 0 or "<" in text or not text.strip():
+                continue
+            out += [h[at:gt + 1], fix(m.group(0)), text.lstrip()]
+            at = m.end()
+        return "".join(out) + h[at:]
+    def after_tag(h):    # ② `<b|strong|span …>글자</…>` 바로 뒤 아이콘 → 아이콘을 그 칸 앞으로
+        out, at = [], 0
+        for m in _TIP.finditer(h):
+            c = _CLOSE.search(h, max(at, m.start() - 9), m.start())
+            if not c:
+                continue
+            lt = h.rfind("<", at, c.start())
+            o = _OPEN.fullmatch(h, lt, c.start()) if lt >= 0 else None
+            if not o or o.group(1) != c.group(1) or not o.group(2).strip():
+                continue
+            out += [h[at:lt], fix(m.group(0)), h[lt:m.start()]]
+            at = m.end()
+        return "".join(out) + h[at:]
     def part(h):
-        h = re.sub(r">([^<>]*[^\s<>][^<>]*)(" + TIP_RE + ")", lambda m: ">" + fix(m.group(2)) + m.group(1).lstrip(), h, flags=re.S)
-        h = re.sub(r"(<(b|strong|span)(?: [^>]*)?>[^<]*[^\s<][^<]*</\2>)(" + TIP_RE + ")", lambda m: fix(m.group(3)) + m.group(1), h, flags=re.S)
-        return h
+        if "data-tip=" not in h:
+            return h
+        return after_tag(after_text(h))
     out = re.split(r"(<script\b.*?</script>)", html, flags=re.S)
     return "".join(x if x.startswith("<script") else part(x) for x in out)
 

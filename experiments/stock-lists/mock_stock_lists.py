@@ -61,9 +61,34 @@ RECENT = ["NVDA", "AAPL", "005930.KS", "TSLA"]
 
 
 # ── 자료 ───────────────────────────────────────────────────────────
+_SHOWN = {}   # {ref: bytes | None} — 한 번 꺼낸 파일은 다시 git 을 부르지 않는다
+
+
+def git_show_many(refs):
+    """여러 파일을 git 한 번으로 꺼낸다(`git cat-file --batch`) — 종목 파일 수백 개를 하나씩 꺼내면 실행마다 git 을 새로 띄워 느리다.
+    {ref: 내용 bytes, 없으면 None}. 꺼낸 것은 _SHOWN 에 담아 git_show 가 다시 쓴다."""
+    want = [x for x in dict.fromkeys(refs) if x not in _SHOWN]
+    if want:
+        r = subprocess.run(["git", "cat-file", "--batch"], input="\n".join(want).encode("utf-8") + b"\n", capture_output=True, cwd=ROOT)
+        out, i = r.stdout, 0
+        for ref in want:
+            j = out.index(b"\n", i)
+            head = out[i:j].split()
+            if len(head) == 3 and head[1] in (b"blob", b"tree", b"commit", b"tag"):
+                size = int(head[2])
+                _SHOWN[ref] = out[j + 1:j + 1 + size] if head[1] == b"blob" else None
+                i = j + 1 + size + 1
+            else:   # `<ref> missing` · `ambiguous` — 그 줄만
+                _SHOWN[ref] = None
+                i = j + 1
+    return {x: _SHOWN.get(x) for x in refs}
+
+
 def git_show(ref):
-    r = subprocess.run(["git", "show", ref], capture_output=True, cwd=ROOT)
-    return r.stdout if r.returncode == 0 else None
+    if ref not in _SHOWN:
+        r = subprocess.run(["git", "show", ref], capture_output=True, cwd=ROOT)
+        _SHOWN[ref] = r.stdout if r.returncode == 0 else None
+    return _SHOWN[ref]
 
 
 def git_ls(ref, path):
@@ -73,6 +98,10 @@ def git_ls(ref, path):
 
 def load():
     rows = {}
+    want = [f"origin/gh-pages:search/{m}.json" for m in ("us", "kr")]
+    for br, m in (("origin/quick-us", "us"), ("origin/quick-kr", "kr")):
+        want += [f"{br}:{m}/{f}" for f in git_ls(br, m) if f.endswith(".json") and f not in ("version.json", "bench.json")]
+    git_show_many(want)   # 종목 파일 전부를 git 한 번으로 — 아래 git_show 는 담아 둔 것을 읽는다
     for br, m in (("origin/quick-us", "us"), ("origin/quick-kr", "kr")):
         names = [f for f in git_ls(br, m) if f.endswith(".json") and f not in ("version.json", "bench.json")]
         if not names:
