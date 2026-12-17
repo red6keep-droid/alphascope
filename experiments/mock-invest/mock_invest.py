@@ -149,14 +149,14 @@ def pending_card(st):
         # 12-16 사용자: 윗줄 = `매수` 라벨 + `500주 · 체결 시각`(가운데 정렬) · 아랫줄 = 로고 + 종목명(종목 줄과 같은 간격)
         lab = lab.replace("display:inline-block;margin-right:6px;", "display:inline-block;flex:none;")
         sub = esc(f"{q:,}주 · {FILL_SHORT[s['m']]}")
-        top = (f'<span style="display:flex;align-items:center;gap:6px;margin-bottom:6px;font-size:{dk.TINY};line-height:{dk.LH_TINY};color:{dk.NOTE};white-space:nowrap;">{lab}{sub}</span>')
+        top = (f'<span style="display:flex;align-items:center;gap:6px;margin-bottom:11px;font-size:{dk.TINY};line-height:{dk.LH_TINY};color:{dk.NOTE};white-space:nowrap;">{lab}{sub}</span>')
         name = re.sub(r'<span style="display:block;margin-top:3px;[^"]*"></span>', "", MS.stock_left(s, ""))   # 보조 줄 없는 종목 줄 왼쪽(로고 · 이름)
         left = f'<span style="display:block;min-width:0;flex:1 1 auto;">{top}{name}</span>'
         rows.append(f'<span data-mi-pend style="{dk.MULTI_ROW}{"" if i == 0 else dk.MULTI_SEP}">{left}'
                     f'<a role="button" data-mi-cancel="{esc(s["n"])} {side}" style="{MS.WHITE_BTN}font-size:14px;padding:6px 12px;">취소</a></span>')
     # 환전 대기 줄 = 매수 · 매도 줄과 같은 꼴, 라벨 `환전`(회색) · 아랫줄 = 바꿀 달러 → 받을 원화(어림)
     lab = f'<span style="display:inline-block;flex:none;padding:0 6px;border:1px solid {dk.NOTE};border-radius:4px;color:{dk.NOTE};font-size:13px;line-height:20px;font-weight:700;">환전</span>'
-    top = (f'<span style="display:flex;align-items:center;gap:6px;margin-bottom:6px;font-size:{dk.TINY};line-height:{dk.LH_TINY};color:{dk.NOTE};white-space:nowrap;">{lab}다음 정산 환율로 바뀜</span>')
+    top = (f'<span style="display:flex;align-items:center;gap:6px;margin-bottom:11px;font-size:{dk.TINY};line-height:{dk.LH_TINY};color:{dk.NOTE};white-space:nowrap;">{lab}다음 정산 환율로 바뀜</span>')
     name = (f'<span style="display:block;font-size:16px;line-height:24px;font-weight:700;color:#111;white-space:nowrap;">{usd(PENDING_FX)} → 약 {wonfmt(PENDING_FX * FX * (1 - FX_COST))}</span>')
     rows.append(f'<span data-mi-pend style="{dk.MULTI_ROW}{dk.MULTI_SEP}"><span style="display:block;min-width:0;flex:1 1 auto;">{top}{name}</span>'
                 f'<a role="button" data-mi-cancel="달러 → 원화 환전" style="{MS.WHITE_BTN}font-size:14px;padding:6px 12px;">취소</a></span>')
