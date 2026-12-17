@@ -159,7 +159,7 @@ def stock_rows(rows, m, trend=False):
     - 숫자는 모두 보통 굵기(이름만 굵게). 수익률 ▲▼ + 증감 색, 수익금(원화)은 색만
     - trend=True (MY): 윗줄 맨 앞에 `▲상승추세` · `▼하락추세` 글자 14(200일 평균선 위 · 아래), 정보 사이는 점 없이 띄움 8"""
     out = []
-    LOGO = 35   # 보유 종목 `가격` 줄 로고 = 시총 목록과 같은 크기 (12-17 사용자)
+    LOGO = LOGO_BIG   # 보유 종목 `가격` 줄 로고 = 시총 목록과 같은 크기 (12-17 사용자)
     for i, (s, q, a) in enumerate(rows):
         c = s["p"]["c"]
         gain = (c - a) * q
@@ -195,6 +195,9 @@ WHITE_BTN = ("display:inline-flex;align-items:center;justify-content:center;box-
 
 
 GO = "border-color:#111;color:#111;"   # 실행 버튼(dk.BTN_GO) = 1px #111 테두리 · #111 굵은 글자 — 흰 버튼 꼴 위에 덮어씀
+
+
+LOGO_BIG = 35   # 큰 로고 = 시총 목록(종목 모아보기)과 같은 지름 — 보유 종목 줄 · 모의투자 보유 줄 · 수익 탭 판 종목 줄 (12-17 사용자)
 
 
 def stock_left(s, sub_html, logo=22):

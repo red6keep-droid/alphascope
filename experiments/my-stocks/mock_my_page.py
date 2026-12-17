@@ -503,9 +503,9 @@ def record_tabs(rec, by_sym, avg_map, why=None, paid=True, tail="", switch=True,
     us_tax = round(max(us_gain - 2_500_000, 0) * 0.22, -3)
     rows = [({**s, "n": f"{n} {q}주"}, f"{md(d)} · 평균 {money(s, avg)}", MS.updown(g, MS.won_html(g, 16), 16, tri=False), MS.updown(r, f"{abs(r):.1f}%", 15), iso(d), g) for n, q, d, avg, s, r, g in done]
     tot = sum(g for *_, g in done)
-    # 판 종목 줄 = 종목 줄과 같은 왼쪽(로고 · 이름 굵게 · 보조 줄 회색) (12-16 사용자: 이름 앞 로고)
+    # 판 종목 줄 = 종목 줄과 같은 왼쪽(로고 · 이름 굵게 · 보조 줄 회색) (12-16 사용자: 이름 앞 로고). 로고도 보유 종목 줄과 같은 35 (12-17)
     plc = "".join(f'<span data-d="{dd}" data-g="{gg:.0f}" style="{dk.MULTI_ROW}{"" if i == 0 else dk.MULTI_SEP}">'
-                  f'{MS.stock_left(s, esc(sub))}'
+                  f'{MS.stock_left(s, esc(sub), logo=MS.LOGO_BIG)}'
                   f'<span style="flex:none;display:flex;flex-direction:column;align-items:flex-end;white-space:nowrap;"><b style="font-size:15px;line-height:22px;">{r}</b><span style="font-size:16px;line-height:24px;">{v}</span></span></span>'
                   for i, (s, sub, v, r, dd, gg) in enumerate(rows))
     # 합계 = 판 종목 목록 위 따로 카드 · 색 = 총 평가 카드와 같은 규칙(이익 주황 · 손실 파랑 · 0 회색, 기간 바꾸면 REC_JS 가 다시 칠함) (12-16 사용자)
@@ -599,8 +599,8 @@ DIR_KEY = {"긍정": "positive", "부정": "negative", "불확실": "uncertain",
 
 
 def hold_newstab(held, ns=""):
-    """뉴스 = 보유 종목 뉴스만. 방향 막대 아래 종목 고르기(`전체` · 뉴스가 있는 보유 종목만, 최근 7일 건수 많은 순 · 많으면 옆으로 밀기)
-    → 위 막대 · 아래 기사 목록이 그 종목 것으로 바뀐다. 뉴스가 없는 종목은 고르기에 넣지 않는다 (12-14 밤 사용자).
+    """뉴스 = 보유 종목 뉴스만. 방향 막대 아래 종목 고르기(`전체` · 보유 종목 전부, 최근 7일 건수 많은 순 · 많으면 옆으로 밀기)
+    → 위 막대 · 아래 기사 목록이 그 종목 것으로 바뀐다. 뉴스가 없는 종목도 고르기에 두고 막대 자리에 `오늘 0건` 한 줄 (12-17 — 없다는 것도 사실, 건수로 거르지 않는다).
     아래 꼴 = 종목 페이지 `뉴스` 구획 그대로: 방향 막대(오늘 n건 · 펼치면 최근 7일) + 기사 목록(처음 5건 · 더 보기).
     첫 칸 `Newfact` = 종목마다 건수를 더한 막대 + 기사를 시각순으로 섞고 시각 줄 앞에 종목 이름(같은 기사가 두 종목에 걸리면 한 번).
     막대 방향 말 = 상승팩트 · 하락팩트(dk.DIR_FACT — 홈 · 오늘의 Newfact 와 같은 말, 12-17 사용자).
@@ -609,12 +609,11 @@ def hold_newstab(held, ns=""):
     per, ul = [], None
     for s, _, _ in held:
         f = os.path.join(EXP, "stock-radar" if s["m"] == "us" else "kr-stocks", "output", f'mock_{s["s"].split(".")[0]}.html')
-        if not os.path.exists(f):
-            print(f"[MY] {s['n']} 종목 페이지 목업 없음 — 뉴스에서 빠짐")
-            continue
-        t = open(f, encoding="utf-8").read()
+        t = open(f, encoding="utf-8").read() if os.path.exists(f) else ""
         i = t.find(">뉴스</h2>")
-        if i < 0:
+        if i < 0:   # 실제는 보유 종목마다 뉴스 자료가 있다. 목업에서는 자료가 없는 종목이 `0건` 보기 노릇을 한다
+            print(f"[MY] {s['n']} 종목 페이지 목업 없음 — 0건 칸으로 넣음")
+            per.append((s, {}, {}, []))
             continue
         sec = t[i:t.find("<h2", i + 10)]
         today, week, items = {}, {}, []
@@ -629,8 +628,7 @@ def hold_newstab(held, ns=""):
             for li in re.findall(r'<li style="[^"]*">.*?</li>', sec[u.end():sec.find("</ul>", u.end())], re.S):
                 tm = re.search(r'(<span style="color:#6B7280;font-size:14px;[^"]*">)(\d\d\.\d\d \d\d:\d\d)', li)
                 items.append((tm.group(2) if tm else "", tm.start(2) if tm else -1, li))
-        if sum(week.values()) or items:
-            per.append((s, today, week, items))
+        per.append((s, today, week, items))   # 0건 종목도 그대로 — 고르기에서 빼지 않는다
     if not per:
         return ""
     per.sort(key=lambda x: -sum(x[2].values()))   # 최근 7일 건수 많은 종목부터
@@ -660,7 +658,7 @@ def hold_newstab(held, ns=""):
         for _, _, li in items:
             owner.setdefault(li, s["n"])
     panes = [("all", "Newfact", (dk.direction_bars(t_all, w_all, "오늘은 보유 종목을 다룬 뉴스가 없습니다.", names=dk.DIR_FACT), listing(every, lambda li: f"{esc(owner[li])} · ")))]
-    panes += [(s["s"], s["n"], (dk.direction_bars(td, wk, "오늘은 이 종목을 다룬 뉴스가 없습니다.", names=dk.DIR_FACT), listing(items))) for s, td, wk, items in per]
+    panes += [(s["s"], s["n"], (dk.direction_bars(td, wk, "오늘은 이 종목을 다룬 뉴스가 없습니다.", names=dk.DIR_FACT, zero=True), listing(items))) for s, td, wk, items in per]
     btns = "".join(f'<button class="seg" type="button" data-nf="{esc(k)}" aria-selected="{"true" if i == 0 else "false"}" style="flex:none;">{esc(n)}</button>'
                    for i, (k, n, _) in enumerate(panes))
     if ns:   # 모의투자 = `뉴스 · 일정` 알약 줄 아래 셋째 줄 → 스위치 꼴

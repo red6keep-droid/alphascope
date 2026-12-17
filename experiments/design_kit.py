@@ -1983,15 +1983,22 @@ def legend_bar(title, segs):
 BARS_EMPTY_PAD = 12 - (SEP_GAP - 3 - 10)   # 오늘 0건 카드: 버튼 아래 보이는 여백 = 위 12 (카드 아래 안쪽 여백을 채운다)
 
 
-def direction_bars(today, week, empty_text="", names=None, today_label="오늘", week_label="최근 7일"):
-    """뉴스 방향 막대 두 개 (오늘 · 최근 7일) 를 흰 카드 하나에 — today · week = {positive · negative · uncertain · neutral: 건수}. 둘 다 0건이면 빈 문자열."""
-    if not sum((today or {}).values()) and not sum((week or {}).values()):
+def direction_bars(today, week, empty_text="", names=None, today_label="오늘", week_label="최근 7일", zero=False):
+    """뉴스 방향 막대 두 개 (오늘 · 최근 7일) 를 흰 카드 하나에 — today · week = {positive · negative · uncertain · neutral: 건수}. 둘 다 0건이면 빈 문자열.
+    zero=True 면 0건도 같은 카드 꼴로 남긴다 — `오늘 0건` 줄 + empty_text 한 줄(보유 종목 뉴스처럼 종목이 목록에 그대로 있어야 하는 곳)."""
+    none = not sum((today or {}).values()) and not sum((week or {}).values())
+    if none and not zero:
         return ""
     names = names or DIR_KO   # 한국 뉴스 = DIR_UD (상승 · 하락)
     bar = lambda label, c: legend_bar(f"{label} {sum(c.values())}건", [(names[d], c.get(d, 0), *BAR_PASTEL[d]) for d in ("positive", "negative", "uncertain", "neutral")])   # noqa: E731
     # 두 막대 묶음 사이 보이는 24px — 앞 묶음 비율 글자 → 다음 라벨 글자, 행간 반쪽 3 + 3 을 뺀 값
     gap = f'<span style="display:block;height:{BAR_GROUP_GAP - 5}px;"></span>' if sum((today or {}).values()) and sum((week or {}).values()) else ""   # 한쪽이 비면 그 막대 · 사이 여백 없이 (데일리 = 오늘만)
     box = f'<div data-cards="1" style="margin:0 0 8px;background:#fff;border:1px solid #E2E8F0;border-radius:8px;padding:{SEP_GAP - 3}px 12px {SEP_GAP - 3 - 10}px;">'   # 두 막대를 카드 하나에
+    if none:   # 0건 = 막대 없이 `오늘 0건` 줄 + 한 줄 — 펼칠 최근 7일이 없어 접기 버튼도 없다
+        head = f'<span style="display:block;font-size:{TINY};line-height:{LH_TINY};margin:0 0 3px;color:#111;font-weight:700;">{esc(today_label)} 0건</span>'
+        note = f'<span style="display:block;margin:4px 0 0;font-size:{TINY};line-height:{LH_TINY};color:{NOTE};">{esc(empty_text)}</span>' if empty_text else ""
+        return (box.replace(f"padding:{SEP_GAP - 3}px 12px", "padding:12px 12px", 1)
+                + head + note + f'<span style="display:block;height:{BARS_EMPTY_PAD}px;"></span></div>')
     if sum((week or {}).values()):   # 오늘이 0건이어도 같은 꼴 — `오늘 0건` + 안내 한 줄, 펼치면 최근 7일
         # 처음엔 `오늘` 막대만 — 제목 줄 오른쪽 작은 접기 버튼(공식 화살표, 같은 크기)을 누르면 `최근 7일` 막대가 펼쳐진다
         n_today = sum((today or {}).values())
