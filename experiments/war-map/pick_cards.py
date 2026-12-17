@@ -4,8 +4,9 @@
     python experiments/war-map/pick_cards.py --mkt kr --use "1:X01:비:땅거미,2:X04:그대로:그대로"   # 글쓴이가 고른 것 기록
     python experiments/war-map/pick_cards.py --sim 250 --doc-cards                              # 돌려쓰기 모의(호출 없음)
 
-순서(기획 2-7절 상자): 장면 번호(pick_scene) → 묶음 → 칸마다 후보 3 ~ 4장 → 글쓴이(AI)가 칸마다
-카드 · 날씨 · 밤낮을 하나씩 고르며 씀 → 코드 검사 → 고른 것을 --use 로 기록 → edit_prompt() 로 고치기 지시.
+순서(기획 2-7절 상자 · 대본 설계 3-5절, 12-18): 장면 번호(pick_scene) → 묶음 → 칸마다 후보 3 ~ 4장 →
+**코드가 칸마다 맨 앞 후보 · 첫 허용 조합을 고름**(choose(), 12-17 사용자 확정 6번 — 전엔 글쓴이가 골랐다) →
+코드 검사 → 고른 것을 --use 로 기록 → edit_prompt() 로 고치기 지시. 대본 짝짓기는 pick_script.py 가 이어 받는다.
   · 후보 = bases.json 의 valid 바탕만. 바탕이 모자라면 이웃 묶음에서 빌림(BORROW).
   · 고르는 순서 = 오래 안 쓴 카드 → 바로 앞 편과 장소 · 카메라가 다른 것 → 그날 계절 · 안쪽 → 이웃 계절.
   · 상승 쪽 묶음(축제 · 기쁨)은 둘째 칸 = 여가(없으면 전투 카드). 한 편 안에서 카드 · 장소 겹침 없음.
@@ -200,9 +201,7 @@ def candidates(scene, date, mkt, bases, log, n=2, per=4):
         if not sel:  # 묶음이 너무 작으면 칸끼리 같은 카드를 공유(코드 검사가 한 편 안 겹침을 막음)
             sel = pool
         sel = sorted(sel, key=rank)
-        inner = [b for b in sel if b.get("season") == "안쪽"][:2]
-        rest = [b for b in sel if b not in inner][:max(per - len(inner), 0)]
-        pick = sorted(inner + rest, key=rank)[:per]
+        pick = sel[:per]   # 12-18: 실내 카드를 후보에 먼저 끼워 넣던 규칙을 뺌(글쓴이가 고르지 않고 코드가 맨 앞 후보를 쓰므로)
         slots.append({"slot": i, "kind": want or "아무것", "cards": [dict(
             id=card_id(b), file=b["file"], hero=b.get("hero"), support=b.get("support"), place=b.get("place"),
             action=b.get("action") or b.get("pose"), face=b.get("face"), camera=b.get("camera"), season=b.get("season"),
@@ -212,6 +211,25 @@ def candidates(scene, date, mkt, bases, log, n=2, per=4):
             used_ids |= {card_id(b) for b in pick}
             used_places |= {w for b in pick for w in b["place_words"]}
     return {"scene": scene, "group": group, "borrowed": borrowed, "short": short, "season": season, "slots": slots}
+
+
+def choose(cands):
+    """칸마다 맨 앞 후보 · 첫 허용 조합(설계 3-5절 2단계, 12-17 사용자 확정 6번). AI 가 고르지 않는다.
+
+    한 편 안에서 카드 · 장소 말이 겹치지 않게 다음 후보로 내려간다. 고를 것이 없으면 `그대로`(바탕 그대로).
+    """
+    picks, taken = [], set()
+    for s in cands["slots"]:
+        for card in s["cards"]:
+            if card["id"] in {p["card"] for p in picks} or set(card["place_words"]) & taken:
+                continue
+            taken |= set(card["place_words"])
+            used = {(p["weather"], p["time"]) for p in picks}
+            combo = next(([w, t] for w in card["weathers"] for t in card["times"]
+                          if [w, t] not in card["blocked"] and (w, t) not in used), [KEEP, KEEP])
+            picks.append({"slot": s["slot"], "card": card["id"], "weather": combo[0], "time": combo[1]})
+            break
+    return picks
 
 
 def check_picks(cands, picks):
@@ -282,15 +300,7 @@ def simulate(days, bases, n=2):
                 continue
             scene = P.pick(df.loc[idx[0]])
             c = candidates(scene, d, m, bases, log, n=n)
-            picks, taken = [], set()
-            for s in c["slots"]:
-                for card in s["cards"]:
-                    if card["id"] in {p["card"] for p in picks} or set(card["place_words"]) & taken:
-                        continue
-                    taken |= set(card["place_words"])
-                    combo = next(([w, t] for w in card["weathers"] for t in card["times"] if [w, t] not in card["blocked"]), [KEEP, KEEP])
-                    picks.append({"slot": s["slot"], "card": card["id"], "weather": combo[0], "time": combo[1]})
-                    break
+            picks = choose(c)
             errs = check_picks(c, picks)
             log += [dict(date=d, mkt=m, **p) for p in picks]
             picks_all.append((d, m, scene, c["group"], c["borrowed"], picks, errs))
