@@ -263,9 +263,9 @@ def tax_tab():
     # 12-15 사용자: 머리 카드 글자 굵게 뺌 · 신고 · 정산 줄은 회색 상자 밖 아래 안내 줄(ⓘ) · 아래 설명도 안내 줄
     head = dk.dcard(
         f'<div style="display:flex;justify-content:space-between;align-items:baseline;gap:12px;"><span style="font-size:17px;line-height:24px;font-weight:400;color:#111;">올해 예상 양도세</span>'
-        f'<span style="font-size:17px;line-height:24px;font-weight:400;color:#111;white-space:nowrap;"><b style="font-weight:700;">{tax:,.0f}</b><span style="font-size:14px;"> 원</span></span></div>', "neutral")   # 숫자 = 아래 흰 카드 오른쪽 값과 같은 17(테슬라 · 애플 줄), 원 14 (12-17 사용자)
+        f'<span style="font-size:16px;line-height:24px;font-weight:400;color:#111;white-space:nowrap;"><b style="font-weight:700;">{tax:,.0f}</b><span style="font-size:14px;"> 원</span></span></div>', "neutral")   # 숫자 16 = 세금 탭 기준 (12-17 사용자)
     when = f'<p style="{MS.SMALL}">{dk.INFO_ICON}미국 주식 · 2027년 5월 신고 · 6월 1일 정산 때 지갑에서 빠집니다</p>'
-    rows = [(n, sub, MS.updown(v, MS.won_html(v, 16), 16, tri=False)) for n, sub, v in sells]
+    rows = [(n, sub, f'<span style="font-size:15px;">{MS.updown(v, MS.won_html(v, 15), 15, tri=False)}</span>') for n, sub, v in sells]   # 테슬라 · 애플 줄 금액 = 15 (12-17 사용자)
     rows += [("판 이익 · 손실 합계", "올해 1월 ~ 12월에 판 미국 주식", MS.won_html(net, 16)),
              ("기본 공제", "1년에 한 번", "− " + MS.won_html(2_500_000, 16)),
              ("세금 매기는 금액", "", MS.won_html(base, 16)),
