@@ -373,11 +373,7 @@ RATE_TIP = ("· 수익률 : 받은 금액 ÷ 산 금액 − 1\n· 받은 금액 
 DIV_TIP = "· 받은 배당 : 고른 기간에 받은 배당입니다. 미국 주식 배당은 미국에서 세금 15%를 떼고 받습니다."
 
 
-def small_head(text, tip):
-    """수익 탭 제목 = 종목 페이지 그래프 제목 꼴(dk.CHART_TITLE — 앞 ※ · 16 굵게) + ? 툴팁은 글자 끝 (12-16 사용자:
-    `올해 낸 수수료 · 세금은?` · `받은 배당은?` · `해마다 성적은?`). 설명은 모두 이 ? 하나에. ? 는 tips_to_front 가 앞으로 옮기지 않게 주석으로 띄움."""
-    return (f'<div style="display:flex;align-items:center;position:relative;margin:24px 0 8px;padding:0 {dk.ALIGN_PX}px;">'
-            f'{dk.CHART_TITLE.replace("display:block;", "display:inline;")}{esc(text.rstrip("?"))}</span><!---->{dk.tip(tip).replace("top:-1px;", "top:0;")}</div>')   # 글자 끝 ? 뺌(툴팁 ? 와 두 개) · 툴팁 1 내림 (12-16 사용자)
+small_head = MI.small_head   # 작은 제목(※ · 끝 ?) — 모의투자 세금 탭과 같은 부품
 
 
 def iso(d):
@@ -517,10 +513,7 @@ def record_tabs(rec, by_sym, avg_map, why=None, paid=True, tail="", switch=True,
             f'<span style="font-size:16px;line-height:24px;white-space:nowrap;">{MS.updown(tot, MS.won_html(tot, 16).replace(f"{abs(tot):,.0f}", f'<b data-rec-sum style="font-weight:700;">{abs(tot):,.0f}</b>', 1), 16, tri=False)}</span></div>')
     # 낸 수수료 · 세금 = 이름 · 금액 한 줄씩(보조 글 `올해 산 것 · 판 것` 등은 ? 툴팁에 있어 뺌, 12-16 사용자)
     paid_rows = [("매매 수수료", FEE_TIP, fee_sum), ("증권거래세", TAX_TIP, tax_sum), ("미국 주식 양도세 (예상)", TAX_TIP, us_tax)]
-    paidc = "".join(f'<span style="{dk.MULTI_ROW}{"padding-bottom:4px;" if i == 0 else "padding-top:4px;" if i == len(paid_rows) - 1 else "padding-top:4px;padding-bottom:4px;"}">'   # 줄 사이 구분선 없음(사이 8) · 굵게 없음 (12-16 사용자)
-                    f'<span style="display:flex;align-items:center;gap:7px;min-width:0;font-size:15px;line-height:22px;color:#111;"><span aria-hidden="true" style="flex:none;width:3px;height:3px;border-radius:50%;background:#111;"></span>{esc(n)}</span>'
-                    f'<span style="font-size:16px;line-height:24px;white-space:nowrap;">{MS.won_html(round(v), 16)}</span></span>'
-                    for i, (n, t, v) in enumerate(paid_rows))
+    paidc = MI.dot_rows([(n, v) for n, _, v in paid_rows])
     card = lambda h: f'<div data-cards="1" style="margin:0 0 8px;"><span data-grid="2" style="{dk.MULTI}">{h}</span></div>'   # noqa: E731
     rcard = lambda h: f'<div data-cards="1" data-rcard style="margin:0 0 8px;"><span data-grid="2" style="{dk.MULTI}">{h}</span></div>'   # noqa: E731 — 기간으로 거르는 카드
     divc = "".join(r.replace("{SEP}", "") for r in divs)

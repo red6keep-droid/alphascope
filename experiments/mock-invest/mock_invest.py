@@ -235,6 +235,24 @@ def flow_chart():
     return dk.trend_card("처음 10억 대비 (%)", labels, [("내 자산", me, dk.CHART_MAIN, "solid"), ("시장 (코스피 · S&P 500 반반)", mk, dk.CHART_CMP, "dash")], pct)
 
 
+def small_head(text, tip):
+    """작은 제목 = 종목 페이지 그래프 제목 꼴(dk.CHART_TITLE — 앞 ※ · 16 굵게) + ? 툴팁은 글자 끝 (12-16 사용자:
+    `올해 낸 수수료 · 세금은?` · `받은 배당은?` · `해마다 성적은?` · 12-17 세금 탭 `올해 낸 비용은?`). 설명은 모두 이 ? 하나에.
+    ? 는 MY 의 tips_to_front 가 앞으로 옮기지 않게 주석으로 띄움."""
+    return (f'<div style="display:flex;align-items:center;position:relative;margin:24px 0 8px;padding:0 {dk.ALIGN_PX}px;">'
+            f'{dk.CHART_TITLE.replace("display:block;", "display:inline;")}{esc(text.rstrip("?"))}</span><!---->{dk.tip(tip).replace("top:-1px;", "top:0;")}</div>')   # 글자 끝 ? 뺌(툴팁 ? 와 두 개) · 툴팁 1 내림 (12-16 사용자)
+
+
+def dot_rows(rows):
+    """이름 · 금액 한 줄씩 — 앞 작은 점 · 이름 15 · 금액 16, 줄 사이 구분선 없음(사이 8) · 굵게 없음 (12-16 사용자, `올해 낸 수수료 · 세금은?`).
+    rows = [(이름, 원)]. 보조 글은 제목 ? 툴팁에."""
+    n_ = len(rows)
+    return "".join(f'<span style="{dk.MULTI_ROW}{"" if n_ == 1 else "padding-bottom:4px;" if i == 0 else "padding-top:4px;" if i == n_ - 1 else "padding-top:4px;padding-bottom:4px;"}">'
+                   f'<span style="display:flex;align-items:center;gap:7px;min-width:0;font-size:15px;line-height:22px;color:#111;"><span aria-hidden="true" style="flex:none;width:3px;height:3px;border-radius:50%;background:#111;"></span>{esc(n)}</span>'
+                   f'<span style="font-size:16px;line-height:24px;white-space:nowrap;">{MS.won_html(round(v), 16)}</span></span>'
+                   for i, (n, v) in enumerate(rows))
+
+
 def tax_tab():
     """세금 탭 — 미국 주식 양도세 계산 줄 (예시: 테슬라 이익 · 애플 손실, 환율 차이가 들어감)."""
     sells = [("테슬라 500주", "산 날 1달러 1,380원 · 판 날 1,340원", 48_620_000),
@@ -256,22 +274,12 @@ def tax_tab():
     calc = "".join(dk.crow(esc(n), thin(v), esc(sub), first=(i == 0), nowrap=True) for i, (n, sub, v) in enumerate(rows))
     calc_card = f'<div data-cards="1" style="margin:0 0 8px;"><span data-grid="2" style="{dk.MULTI}">{calc}</span></div>'
     note = (f'<p style="{MS.SMALL}">{dk.INFO_ICON}수수료 · 환전 비용은 키움증권 영웅문S# 기본 요율(이벤트 우대 없음) 그대로입니다. 아직 팔지 않은 종목의 이익 · 손실은 올해 세금에 들어가지 않습니다. 판 금액과 산 금액은 각각 그날 환율로 원화로 바꿔 계산합니다.</p>')
-    # 올해 낸 비용 = 보조 줄은 이름 아래 한 줄, 미국 | 한국 은 세로 구분선(가운데 정렬) (12-15 사용자)
-    bar = '<span aria-hidden="true" style="flex:none;width:1px;height:12px;background:#E2E8F0;margin:0 8px;"></span>'
-    two = lambda a, b: f'<span style="display:inline-flex;align-items:center;">{a}{bar}{b}</span>'   # noqa: E731
-    paid = [("매매 수수료", two("미국 0.25%", "한국 0.015%"), 2_467_000), ("환전 비용", "1달러마다 매매기준율의 1%", 5_210_000),
-            ("배당 세금", two("미국 15%", "한국 15.4%"), 165_000), ("증권거래세", "한국 주식 팔 때 0.20% · 올해 판 것 없음", 0)]   # 예시 거래 기록(record_tab)으로 계산한 값
-    # 줄 꼴 = 보유 종목 줄과 같음(12-17 사용자) — 이름 굵게 16 · 보조 줄 회색 14(이름 아래 +3) · 오른쪽 금액 16 (MS.stock_left · hold_rows 금액 줄)
-    def paid_row(i, n, sub, v):
-        left = (f'<span style="min-width:0;flex:1 1 auto;padding-right:8px;">'
-                f'<span style="display:block;font-size:16px;line-height:24px;font-weight:700;color:#111;">{esc(n)}</span>'
-                f'<span style="display:block;margin-top:3px;font-size:{dk.TINY};line-height:{dk.LH_TINY};color:{dk.NOTE};white-space:nowrap;">{sub}</span></span>')
-        right = f'<span style="flex:none;font-size:16px;line-height:24px;color:#111;white-space:nowrap;">{MS.won_html(v, 16)}</span>'
-        return f'<span style="{dk.MULTI_ROW}{"" if i == 0 else dk.MULTI_SEP}">{left}{right}</span>'
-    paid_rows = "".join(paid_row(i, n, sub, v) for i, (n, sub, v) in enumerate(paid))
-    paid_card = f'<div data-cards="1" style="margin:0 0 8px;"><span data-grid="2" style="{dk.MULTI}">{paid_rows}</span></div>'
-    return (dk.section("세금", head + when + calc_card + note, one_line=True, tab="세금")
-            + dk.section("올해 낸 비용은?", paid_card, one_line=True, tab="세금"))
+    # 올해 낸 비용 = MY 수익 탭 `올해 낸 수수료 · 세금은?` 과 같은 꼴(※ 제목 + 끝 ? · 점 줄 · 이름 15 · 금액 16), 보조 글은 ? 툴팁으로 (12-17 사용자)
+    paid = [("매매 수수료", "미국 0.25% · 한국 0.015%", 2_467_000), ("환전 비용", "1달러마다 매매기준율의 1%", 5_210_000),
+            ("배당 세금", "미국 15% · 한국 15.4%", 165_000), ("증권거래세", "한국 주식 팔 때 0.20% · 올해 판 것 없음", 0)]   # 예시 거래 기록(record_tab)으로 계산한 값
+    paid_tip = "\n".join(f"· {n} : {sub}" for n, sub, _ in paid)
+    paid_card = f'<div data-cards="1" style="margin:0 0 8px;"><span data-grid="2" style="{dk.MULTI}">{dot_rows([(n, v) for n, _, v in paid])}</span></div>'
+    return dk.section("세금", head + when + calc_card + note + small_head("올해 낸 비용은?", paid_tip) + paid_card, one_line=True, tab="세금")
 
 
 def record_tab(st):
