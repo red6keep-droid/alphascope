@@ -6,8 +6,9 @@
     쓰기  records/chains/{kr,us}/YYYY-MM.jsonl   사슬 줄(덧붙이기만 — 이미 적은 공시는 건너뜀)
           records/chains/open.json               지금 열린 사슬(다음 실행이 이어 붙일 곳 — 사슬 줄에서 다시 만들 수 있는 값)
     풍문(K9) 열쇠 = records/rumors/kr 의 요구일 · 보도 발생일(dart_docs.rumor_rows), 다음 공시 기한 next_by 도 열린 사슬에 들고 있음.
-사슬 줄 = date · code · id · title · chain · cid(사슬 하나의 번호) · stage · fix(정정) · link(새 사슬 · 이음 · 못 이음 · 앞 단계가 기록 밖)
-          · prev(앞 단계 줄) · gap(달력 날) · bgap(평일) · key(같은 일 열쇠) · lines(재료 줄) · dir(방향) · seen.
+사슬 줄 = date · code · id · no(접수 번호) · time(접수 시각 — 있는 것만, 미국 8-K 는 UTC) · title · chain · cid(사슬 하나의 번호)
+          · stage · fix(정정) · link(새 사슬 · 이음 · 못 이음 · 앞 단계가 기록 밖) · prev(앞 단계 줄) · gap(달력 날) · bgap(평일)
+          · key(같은 일 열쇠) · lines(재료 줄) · dir(방향) · seen. 한국 접수 시각은 공시 기록에 아직 없다(DART OpenAPI 목록이 날짜만 줌).
 `못 이음` = 같은 종목에 같은 사슬이 둘 이상 열려 있고 열쇠로 못 가를 때 — 억지로 잇지 않는다.
 실패해도 다른 단계는 계속.
 
@@ -250,8 +251,13 @@ def link(rows, stage_of, sub_of=lambda t: "", open_=None):
             cands = []                          # 기간 열쇠 없으면 실적 줄끼리 잇지 않음(달마다 내는 회사)
         if key:
             cands = [x for x in cands if not (x[1]["key"] and x[1]["key"] != key)]   # 열쇠가 다른 사슬은 다른 일
-        line = {"date": r["date"], "code": r["code"], "id": r["id"], "title": r["title"], "sub": sub,
-                "stage": stage, "fix": fix, "key": key, **extra}
+        base = {"date": r["date"], "code": r["code"], "id": r["id"], "title": r["title"], "sub": sub}
+        no = r.get("no") or (r["id"].rsplit(":", 1)[-1] if ":" in r["id"] else None)   # 한국 = 접수 번호 칸 · 미국 = id 안의 접수 번호
+        if no:
+            base["no"] = no
+        if r.get("at") or r.get("time"):
+            base["time"] = r.get("at") or r.get("time")   # 받은 값 그대로(미국 8-K = UTC `…Z`) — 시각을 고치는 것은 재는 쪽
+        line = {**base, "stage": stage, "fix": fix, "key": key, **extra}
         hit = [x for x in cands if key and x[1]["key"] == key] or (cands if len(cands) == 1 and not (key and cands[0][1]["key"]) else [])
         if stage == START and not fix and key.startswith("회차:"):   # 같은 날 · 같은 회차로 이미 열린 사슬 = 같은 일을 다른 서식으로 한 번 더 낸 것
             same = [x for x in cands if x[1]["key"] == key and x[1]["last_date"] == r["date"]]
