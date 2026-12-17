@@ -414,8 +414,11 @@ def main():
         for r in rows:
             if r.get("fund"):
                 by[r["fund"]["src"]] = by.get(r["fund"]["src"], 0) + 1
-        feed_log.feed(FEED_NAME, ok=not fails and have > 0, label=f"{have}/{len(rows)}개", data_date=as_of, got_new=have > 0, every_days=1,
-                      error=" / ".join(fails)[:200], detail=" · ".join(f"{b} {n}개" for b, n in by.items()))
+        full = have > 0 and have == len(rows)   # 운용사 하나가 실패해도 예비(네이버 · 공공데이터)가 다 채우면 알림 없이 운영 현황에만 (12-17)
+        src = " · ".join(f"{b} {n}개" for b, n in by.items())
+        feed_log.feed(FEED_NAME, ok=full or (not fails and have > 0), label=f"{have}/{len(rows)}개", data_date=as_of, got_new=have > 0, every_days=1,
+                      error="" if full else " / ".join(fails)[:200],
+                      detail=(f"운용사 실패({' / '.join(fails)}) → 예비로 다 채움 · " if fails and full else "") + src)
     except Exception as ex:  # noqa: BLE001
         print(f"[kr-flow] 주기 자료 기록 실패: {ex}")
 
