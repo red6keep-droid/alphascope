@@ -52,6 +52,19 @@ def end_word(strength):
     return w + ("이다." if jong else "다.")
 
 
+def end_line(values):
+    """맺음 한 문장 — 이어지는 날은 연속 말(`사흘째 패배다.`), 그 밖에는 세기 말(`패배다.` · `크게 진 하루다.`).
+
+    12-18 Claude 확정(사용자 위임) — 설계 1-1 표의 `연속 말`이 글에 나오는 자리가 없었다. 급등 · 급락 날은
+    세기 말이 더 많이 말하므로(`대승` · `크게 진 하루`) 그대로 두고, 보통 승리 · 패배 날만 연속 말로 바꾼다.
+    """
+    streak = values.get("streak") or ""
+    base = re.sub(r"\s*\(.*\)", "", values.get("strength") or "").strip()
+    if base in ("승리", "패배") and ("째" in streak or "만의" in streak):
+        return end_word(streak)
+    return end_word(values.get("strength"))
+
+
 HILL_END = {"넘어섬": "넘어섰다", "올라섬": "올라섰다", "밀려남": "밀려났다", "내려옴": "내려왔다"}
 
 
@@ -198,7 +211,7 @@ def match(scene, date, mkt, n=2, bases=None, usage=None, values=None, have=None,
         parts = {"장면": line, "조연": br.get("support"), "움직임": move_word(frames, direction, editions)}
         if p["slot"] == 1:
             parts["고지"] = hill_line(values.get("hill"))
-            parts["세기"] = end_word(values.get("strength"))
+            parts["세기"] = end_line(values)
         lines = fill(fr, parts) if fr else [line]
         cuts.append({"slot": p["slot"], "role": role, "card": p["card"], "file": card.get("file"),
                      "branch": br["id"], "frame": fr["id"] if fr else None, "weather": weather, "time": time,
