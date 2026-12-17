@@ -245,7 +245,7 @@ def tax_tab():
     # 12-15 사용자: 머리 카드 글자 굵게 뺌 · 신고 · 정산 줄은 회색 상자 밖 아래 안내 줄(ⓘ) · 아래 설명도 안내 줄
     head = dk.dcard(
         f'<div style="display:flex;justify-content:space-between;align-items:baseline;gap:12px;"><span style="font-size:17px;line-height:24px;font-weight:400;color:#111;">올해 예상 양도세</span>'
-        f'<span style="font-size:16px;line-height:24px;font-weight:400;color:#111;white-space:nowrap;"><b style="font-weight:700;">{tax:,.0f}</b><span style="font-size:14px;"> 원</span></span></div>', "neutral")   # 숫자 = 총 수익 금액 꼴 (12-16 사용자)
+        f'<span style="font-size:17px;line-height:24px;font-weight:400;color:#111;white-space:nowrap;"><b style="font-weight:700;">{tax:,.0f}</b><span style="font-size:14px;"> 원</span></span></div>', "neutral")   # 숫자 = 아래 흰 카드 오른쪽 값과 같은 17(테슬라 · 애플 줄), 원 14 (12-17 사용자)
     when = f'<p style="{MS.SMALL}">{dk.INFO_ICON}미국 주식 · 2027년 5월 신고 · 6월 1일 정산 때 지갑에서 빠집니다</p>'
     rows = [(n, sub, MS.updown(v, MS.won_html(v, 16), 16, tri=False)) for n, sub, v in sells]
     rows += [("판 이익 · 손실 합계", "올해 1월 ~ 12월에 판 미국 주식", MS.won_html(net, 16)),
@@ -261,7 +261,14 @@ def tax_tab():
     two = lambda a, b: f'<span style="display:inline-flex;align-items:center;">{a}{bar}{b}</span>'   # noqa: E731
     paid = [("매매 수수료", two("미국 0.25%", "한국 0.015%"), 2_467_000), ("환전 비용", "1달러마다 매매기준율의 1%", 5_210_000),
             ("배당 세금", two("미국 15%", "한국 15.4%"), 165_000), ("증권거래세", "한국 주식 팔 때 0.20% · 올해 판 것 없음", 0)]   # 예시 거래 기록(record_tab)으로 계산한 값
-    paid_rows = "".join(dk.crow(esc(n), thin(MS.won_html(v, 16)), sub, first=(i == 0), nowrap=True, sub_block=True) for i, (n, sub, v) in enumerate(paid))
+    # 줄 꼴 = 보유 종목 줄과 같음(12-17 사용자) — 이름 굵게 16 · 보조 줄 회색 14(이름 아래 +3) · 오른쪽 금액 16 (MS.stock_left · hold_rows 금액 줄)
+    def paid_row(i, n, sub, v):
+        left = (f'<span style="min-width:0;flex:1 1 auto;padding-right:8px;">'
+                f'<span style="display:block;font-size:16px;line-height:24px;font-weight:700;color:#111;">{esc(n)}</span>'
+                f'<span style="display:block;margin-top:3px;font-size:{dk.TINY};line-height:{dk.LH_TINY};color:{dk.NOTE};white-space:nowrap;">{sub}</span></span>')
+        right = f'<span style="flex:none;font-size:16px;line-height:24px;color:#111;white-space:nowrap;">{MS.won_html(v, 16)}</span>'
+        return f'<span style="{dk.MULTI_ROW}{"" if i == 0 else dk.MULTI_SEP}">{left}{right}</span>'
+    paid_rows = "".join(paid_row(i, n, sub, v) for i, (n, sub, v) in enumerate(paid))
     paid_card = f'<div data-cards="1" style="margin:0 0 8px;"><span data-grid="2" style="{dk.MULTI}">{paid_rows}</span></div>'
     return (dk.section("세금", head + when + calc_card + note, one_line=True, tab="세금")
             + dk.section("올해 낸 비용은?", paid_card, one_line=True, tab="세금"))
