@@ -22,6 +22,8 @@ sys.path.insert(0, EXP)
 sys.path.insert(0, os.path.join(EXP, "my-stocks"))
 import design_kit as dk  # noqa: E402
 import mock_my_stocks as MS  # noqa: E402
+sys.path.insert(0, os.path.join(EXP, "home-split"))
+import mock_menu as MM  # noqa: E402  — 국기 = 전체 메뉴 미국 · 한국 증시 줄과 같은 둥근 국기
 
 OUT = os.path.join(HERE, "output")
 esc = lambda t: html.escape(str(t), quote=False)
@@ -118,7 +120,7 @@ def cash_card():
             ("달러", f'{usd(CASH_USD)}', f"원화로 약 {wonfmt(CASH_USD * FX)}"),
             ("주문에 필요한 금액", f'{usd(lock)}', "체결 대기 주문 · 체결 뒤 남는 금액은 풀림")]
     out = "".join(dk.crow(esc(n), v, esc(sub), first=(i == 0), nowrap=True, sub_block=True, left=55) for i, (n, v, sub) in enumerate(rows))   # 왼쪽 55% — 원화 금액이 카드 밖으로 나가지 않게 · 보조 줄 = 이름 아래(원화 `주문 가능`도 달러처럼, 12-16 사용자)
-    btn = (f'<span style="display:block;padding:0 12px 14px;"><a role="button" data-mi-fx-open="1" style="{MS.WHITE_BTN}width:100%;">달러 → 원화 바꾸기</a></span>')
+    btn = (f'<span style="display:block;padding:0 12px 14px;"><a role="button" data-mi-fx-open="1" style="{MS.WHITE_BTN}width:100%;">{fx_label(18)}</a></span>')
     return f'<div data-cards="1" style="margin:0 0 8px;"><span data-grid="2" style="{dk.MULTI}">{out}{btn}</span></div>'
 
 
@@ -161,6 +163,18 @@ def pending_card(st):
     return f'<div data-cards="1" style="margin:0 0 8px;"><span data-grid="2" style="{dk.MULTI}">{"".join(rows)}</span></div>'
 
 
+def flag(m, px):
+    """둥근 국기(전체 메뉴 FLAG_US · FLAG_KR 그대로) — 글자 앞, 글자와 세로 가운데."""
+    svg = (MM.FLAG_US if m == "us" else MM.FLAG_KR).replace("mf-us", "fx-us")
+    return svg.replace('class="mf"', f'width="{px}" height="{px}" style="flex:none;display:inline-block;vertical-align:middle;margin-right:4px;"', 1)
+
+
+def fx_label(px):
+    """`🇺🇸 달러 → 🇰🇷 원화 바꾸기` (12-17 사용자: 달러 · 원화에 각각 국기)."""
+    return (f'<span style="display:inline-flex;align-items:center;white-space:nowrap;">{flag("us", px)}달러<span style="margin:0 6px;">→</span>'
+            f'{flag("kr", px)}원화 바꾸기</span>')
+
+
 def fx_free():
     """바꿀 수 있는 달러 = 가진 달러 − 체결 대기 매수 몫 − 이미 걸어 둔 환전."""
     return max(CASH_USD - 500 * 154.83 * LOCK["us"] - PENDING_FX, 0)
@@ -181,7 +195,7 @@ def fx_sheet():
             f'<div class="mi-chips">{chips}</div>'
             f'<div class="mi-rows mi-calc"><div data-fx-calc></div>{when}</div>')
     return (f'<div class="mi-sheet" data-fx-sheet data-fx="{FX}" data-cost="{FX_COST}" data-free="{free:.2f}" hidden><div>'
-            f'<div class="mi-top"><b>달러 → 원화 바꾸기</b><a class="mi-x" data-fx-x aria-label="닫기">{X_SVG}</a></div>'
+            f'<div class="mi-top"><b>{fx_label(20)}</b><a class="mi-x" data-fx-x aria-label="닫기">{X_SVG}</a></div>'
             f'<div class="mi-body">{body}</div>'
             f'<div class="mi-foot"><button class="mi-go" type="button" data-fx-go style="background:#fff;border:1px solid #111;color:#111;">바꾸기</button></div></div></div>')
 
