@@ -1,90 +1,25 @@
 {
-  "updated_at": "2026-12-17 12:50:20 UTC",
+  "updated_at": "2026-12-17 21:47:15 UTC",
   "items": [
     {
-      "title": "Bank of England holds interest rates at 4%, against expectations",
+      "title": "Nike misses earnings and revenue estimates as sales drop in all key markets",
       "source": "CNBC",
-      "link": "https://www.cnbc.com/2026/12/17/boe-ecb-fed-interest-rates.html",
-      "published": "2026-12-17 12:34:42",
-      "title_ko": "영국 중앙은행, 예상 깨고 금리 4% 동결",
-      "summary_ko": "영국 중앙은행은 목요일 예상과 달리 금리를 동결함",
+      "link": "https://www.cnbc.com/2026/12/17/nike-nke-q2-2027-earnings.html",
+      "published": "2026-12-17 21:36:52",
+      "title_ko": "나이키, 모든 핵심 시장에서 매출 감소하며 실적과 매출 전망치 하회",
+      "summary_ko": "CEO 엘리엇 힐의 지휘 아래 턴어라운드 진행 중",
       "lines": [
-        "영국 중앙은행의 기준금리 4% 동결",
-        "금리 유지 찬성 5명 반대 4명의 투표 결과"
+        "나이키 2분기 순이익 5억4300만 달러, 주당순이익 37센트 기록 (예상)",
+        "나이키 주요 시장 매출 감소, 실적 및 매출 전망 하회",
+        "나이키 연간 매출 고단위 한 자릿수 감소 전망 유지",
+        "나이키 연간 조정 주당순이익 1.15~1.35달러 전망 제시"
       ]
     },
     {
-      "title": "Moderna, Merck say individualized cancer vaccine showed promising early signs in bladder cancer trial",
-      "title_ko": "모더나·머크, 개인 맞춤형 암 백신 방광암 임상서 초기 긍정 신호",
-      "summary_ko": "틱톡, 중독성 앱 설계로 EU서 20억 달러 벌금 부과",
-      "source": "CNBC",
-      "link": "https://www.cnbc.com/2026/12/17/cancer-vaccine-moderna-merck-see-positive-signs-in-bladder-cancer.html",
-      "published": "2026-12-17 12:33:02",
-      "tag": "그 밖",
-      "bundle": 3,
-      "lines": [
-        "모더나·머크, 개인 맞춤형 암 백신 방광암 임상서 초기 긍정 신호",
-        "틱톡, 중독성 앱 설계로 EU서 20억 달러 벌금 부과",
-        "피터슨: 연준의 하루 5조 달러 결제 시스템은 해킹된 적 없어… AI가 새로운 우려 제기"
-      ]
-    },
-    {
-      "title": "Airport terminals are more beautiful than ever, but delays and congestion continue to plague air travel",
-      "source": "CNBC",
-      "link": "https://www.cnbc.com/2026/12/17/airport-terminals-upgrades-delays.html",
-      "published": "2026-12-17 12:00:01",
-      "title_ko": "공항 터미널, 역대급 아름다움에도 지연과 혼잡은 여전",
-      "summary_ko": "지연, 혼잡, 정체, 항공 여행 지속 방해",
-      "lines": [
-        "미 공항 터미널 수십억 달러 규모 리모델링 진행",
-        "연방 데이터 기준 항공 지연 시간 20년 전 대비 개선 안 돼"
-      ]
-    },
-    {
-      "title": "Up-and-coming cybersecurity companies may get edge in battle against AI-driven cyberattacks. Here's why",
-      "source": "CNBC",
-      "link": "https://www.cnbc.com/2026/12/17/ai-cyberattacks-up-and-coming-cybersecurity-firms-may-help-win-fight.html",
-      "published": "2026-12-17 12:00:01",
-      "title_ko": "AI 기반 사이버 공격 대응, 신흥 사이버보안 기업에 유리… 그 이유는",
-      "summary_ko": "비즈니스 소프트웨어 표적 침해 방지 솔루션, 인프라 대비 차별화",
-      "lines": [
-        "신생 사이버보안 기업 AI 공격 대응 솔루션 개발",
-        "크라우드스트라이크 팔로알토네트웍스 인프라 보안 집중"
-      ]
-    },
-    {
-      "title": "Stellantis hits fresh low as China competition bites, investors question turnaround plan",
-      "source": "CNBC",
-      "link": "https://www.cnbc.com/2026/12/17/stellantis-stla-market-value-renault-autos.html",
-      "published": "2026-12-17 11:40:02",
-      "title_ko": "스텔란티스, 중국 경쟁 심화로 최저치 경신… 투자자들 턴어라운드 계획 의문",
-      "summary_ko": "월스트리트, 스텔란티스 투자의견 하향 지속",
-      "lines": [
-        "스텔란티스 주가 연초 이후 72% 이상 하락",
-        "스텔란티스 시가총액 약 80억 달러 기록",
-        "르노 시가총액 약 80억 유로 기록",
-        "스텔란티스 북미 공장 일시 가동 중단 계획"
-      ]
-    },
-    {
-      "title": "Principal CEO: Signs ‘AI was involved’ in cyberattack",
-      "source": "CNBC",
-      "link": "https://www.cnbc.com/2026/12/16/principal-ceo-cyberattack-ai.html",
-      "published": "2026-12-17 11:08:12",
-      "title_ko": "프린시펄 CEO, 사이버 공격에 AI 연루 조짐 언급",
-      "summary_ko": "프린시펄 파이낸셜 그룹의 디애나 스트라블 CEO는 CNBC와의 단독 인터뷰에서 AI 사이버 공격으로 인해 401k 제공업체의 약 12일간 서비스 중단이 발생했다고 밝힘",
-      "lines": [
-        "프린시펄 파이낸셜 그룹의 12일간 서비스 중단",
-        "인공지능 사이버 공격이 시스템 중단의 원인",
-        "고객 계좌 자금 유출 부인",
-        "12월 2일 의심스러운 활동 최초 발견"
-      ]
-    },
-    {
-      "title": "New York City Council votes on delivery bill Amazon has fought for months",
+      "title": "NYC Council passes delivery bill that targets Amazon’s package network",
       "source": "CNBC",
       "link": "https://www.cnbc.com/2026/12/17/nyc-delivery-protection-act-amazon-delivery.html",
-      "published": "2026-12-17 11:00:01",
+      "published": "2026-12-17 21:33:21",
       "title_ko": "뉴욕시의회, 아마존 수개월간 반대해 온 배달 법안 표결",
       "summary_ko": "아마존, 5달러 할증 및 5,000명 해고 위협",
       "lines": [
@@ -94,76 +29,132 @@
       ]
     },
     {
-      "title": "Government involvement in picking CEOs meets overwhelming opposition, CNBC survey finds",
+      "title": "Micron beats on earnings as revenue more than quadruples",
       "source": "CNBC",
-      "link": "https://www.cnbc.com/2026/12/17/trump-nvidia-ceo-government-intervention-cnbc-survey.html",
-      "published": "2026-12-17 10:30:01",
-      "title_ko": "정부의 CEO 선임 개입, 압도적 반대... CNBC 설문",
-      "summary_ko": "트럼프·베센트, 엔비디아·인텔 관련 개입 새 의회서 감시 전망",
+      "link": "https://www.cnbc.com/2026/12/17/micron-mu-q1-earnings-report-2027.html",
+      "published": "2026-12-17 21:29:23",
+      "title_ko": "마이크론, 실적 호조 기록",
+      "summary_ko": "인공지능 수요 및 메모리 가격 인상에 따른 성장세 기록",
       "lines": [
-        "등록 유권자 80% 정부의 민간 기업 최고경영자 선정 개입 부적절 응답",
-        "등록 유권자 16% 정부 개입 적절 응답",
-        "등록 유권자 4% 응답 유보"
+        "마이크론 매출총이익률 86.7%로 전년 동기 56%에서 상승",
+        "마이크론 2분기 매출 680억 달러, 주당순이익 43.15달러 전망",
+        "마이크론 주가 시간외 거래에서 5% 이상 하락"
       ]
     },
     {
-      "title": "Wall Street is growing wary of AI debt. Here’s what it will still finance",
+      "title": "'That's not nice': Six takeaways from Howard Lutnick going on defense before Senate panel",
       "source": "CNBC",
-      "link": "https://www.cnbc.com/2026/12/17/ai-data-center-debt-financing-banks.html",
-      "published": "2026-12-17 10:07:29",
-      "title_ko": "월가, AI 부채에 경계. 여전히 자금 조달할 대상은?",
-      "summary_ko": "AI 수요 둔화 신호 없음, 고객사 데이터센터 건설 방식 재평가",
+      "link": "https://www.cnbc.com/2026/12/17/howard-lutnick-testimony-congress-nvidia.html",
+      "published": "2026-12-17 21:15:30",
+      "title_ko": "하워드 러트닉, 상원 위원회 방어 증언서 여섯 가지 시사점",
+      "summary_ko": "엔비디아 스캔들 의회 조사 일환으로 목요일 상원 은행위원회 증언 진행",
       "lines": [
-        "모건스탠리가 2026년부터 2028년까지 데이터센터 자금의 절반 이상이 부채로 조달될 것으로 예상",
-        "대출기관들이 데이터센터 구축 및 부채 증가에 따른 자금 조달 기준을 상향",
-        "S&P글로벌레이팅스가 12월 1일 보고서를 통해 기업들의 대규모 자본 지배력과 현금 창출력에 의문 제기"
+        "루트닉 상무장관 상원 은행위원회 청문회 3시간 이상 증언",
+        "상원 청문회 엔비디아 AI 칩 중국 우회 수출 의혹 집중 추궁"
       ]
     },
     {
-      "title": "마이크론 실적 발표 및 반도체 업황",
-      "title_ko": "마이크론 실적 발표 및 반도체 업황",
-      "summary_ko": "마이크론의 실적 발표와 범용 D램 가격 전망 해소가 반도체주 추가 상승의 관건",
-      "source": "SBS Biz 증시인사이트",
-      "link": "https://www.youtube.com/watch?v=WUK_wnMkRzg",
-      "published": "2026-12-17 09:00:13",
+      "title": "Cyberattacks disrupt unemployment claims and payments. Here’s where workers face delays",
+      "source": "CNBC",
+      "link": "https://www.cnbc.com/2026/12/17/cyberattacks-unemployment-benefits.html",
+      "published": "2026-12-17 21:14:42",
+      "title_ko": "사이버 공격으로 실업 수당 청구 및 지급 차질 발생",
+      "summary_ko": "일부 주에서 실업 수당 전체 서비스 복구 작업 진행 중",
+      "lines": [
+        "12월 11일 미 노동부 산하 오피스 인스펙터 제너럴의 사이버 공격 관련 형사 수사 착수 발표",
+        "최소 17개 주의 실업보험 시스템에 영향을 미친 사이버 공격 발생"
+      ]
+    },
+    {
+      "title": "Stellantis stock rebounds as automaker ‘firmly denies’ plans for a capital raise",
+      "source": "CNBC",
+      "link": "https://www.cnbc.com/2026/12/17/stellantis-stla-stock-capital-raise.html",
+      "published": "2026-12-17 21:13:23",
+      "title_ko": "스텔란티스, 자본 확충 계획 단호히 부인하며 주가 반등",
+      "summary_ko": "자본 확충 루머를 단호히 부인하며 자본 확충을 고려하지 않고 있다고 밝힘",
+      "lines": [
+        "스텔란티스의 자본 확충설 부인 및 검토 부재 발표",
+        "목요일 스텔란티스 주가 3.3% 상승 및 2.82달러 마감",
+        "파리와 밀라노 상장 주식의 대략 약 2% 상승"
+      ]
+    },
+    {
+      "title": "Charles Schwab says Thinkorswim outage caused by suspicious activity found during cybersecurity review",
+      "source": "CNBC",
+      "link": "https://www.cnbc.com/2026/12/17/schwab-says-thinkorswim-outage-is-due-to-suspicious-activity-found-during-cybersecurity-review.html",
+      "published": "2026-12-17 21:10:37",
+      "title_ko": "찰스 슈왑, 사이버 보안 검토 중 발견된 의심스러운 활동으로 씽크오어스윔 접속 장애 발생",
+      "summary_ko": "수요일 데스크톱 앱 오프라인 전환 당시 추가 검토가 필요한 활동 발견",
+      "lines": [
+        "목요일 찰스 슈밥의 씽크오어수임 거래 플랫폼 2거래일 연속 중단",
+        "보안 모니터링 중 추가 검토가 필요한 활동 발견으로 데스크톱 앱 오프라인 전환"
+      ]
+    },
+    {
+      "title": "Anthropic's Daniela Amodei becomes the richest self-made woman in America",
+      "source": "CNBC",
+      "link": "https://www.cnbc.com/2026/12/17/anthropics-daniela-amodei-becomes-richest-self-made-woman-in-america.html",
+      "published": "2026-12-17 20:56:22",
+      "title_ko": "앤트로픽 다니엘라 아모데이, 미국 자수성가 여성 최고 부호 등극",
+      "summary_ko": "앤트로픽 공동 창업자이자 사장인 다니엘라 아모데이 순자산 약 320억 달러 기록",
+      "lines": [
+        "앤트로픽 공동창업자 다니엘라 아모데이 자산 약 320억 달러 기록",
+        "앤트로픽 시가총액 1조 7000억 달러 돌파"
+      ]
+    },
+    {
+      "title": "Congress passes bill to fix retirement rules, enhance taxpayer protections. Here's what to know",
+      "source": "CNBC",
+      "link": "https://www.cnbc.com/2026/12/17/secure-2-0-retirement-irs-taxpayer-service-bill.html",
+      "published": "2026-12-17 20:54:19",
+      "title_ko": "의회, 은퇴 규정 개정 및 납세자 보호 강화 법안 통과",
+      "summary_ko": "시큐어 2.0 은퇴 규정 업데이트 및 IRS 환급 추적과 세무사 감독 변경 포함",
+      "lines": [
+        "미국 상원 수요일 은퇴 저축 규정 수정 및 세무 행정 개선 법안 만장일치 통과",
+        "하원 월요일 해당 법안 355대 9로 통과"
+      ]
+    },
+    {
+      "title": "Cramer's Kimberly-Clark buy level — plus, Amazon's trillion-dollar ambitions",
+      "source": "CNBC",
+      "link": "https://www.cnbc.com/investingclub/2026/12/17/cramers-kimberly-clark-buy-level-plus-amazons-trillion-dollar-ambitions.html",
+      "published": "2026-12-17 20:37:04",
+      "title_ko": "크레이머의 킴벌리클라크 매수 구간 및 아마존의 수조 달러 야망",
+      "summary_ko": "인베스팅 클럽, 마감 전 거래를 위한 실용적인 오후 업데이트 홈스트레치 공개"
+    },
+    {
+      "title": "연준 굴스비 총재 인플레이션 및 금리 전망",
+      "title_ko": "연준 굴스비 총재 인플레이션 및 금리 전망",
+      "summary_ko": "시카고 연은 총재는 고용 안정 속에서도 AI 데이터센터 확장에 따른 물가 압력이 지속될 경우 금리 인하 경로가 가파라질 수 있다고 언급함",
+      "source": "CNBC",
+      "link": "https://www.youtube.com/watch?v=JoqScFtkFYQ",
+      "published": "2026-12-17 17:52:24",
       "kind": "media",
-      "tag": "실적 · 가이던스",
-      "direction": "positive",
-      "n_channels": 3,
+      "tag": "금리 · 연준",
+      "direction": "neutral",
+      "n_channels": 4,
       "lines": [
-        "마이크론 실적 발표 하루 앞두고 시장 반등 마감",
-        "이지스스탁 대표 발언 : 마이크론 실적에서 범용 D램 가격 하락 우려 잠재우면 주가 탄력도 제고 가능",
-        "파이낸셜 리서치 대표 발언 : 가격 부담 없는 구간으로 내일 실적 호조 시 주 후반까지 반등 이어질 가능성",
-        "마이크론, 애플과 11조 원 규모 공급 계약 체결",
-        "파이낸셜 리서치 대표 발언 : 마이크론의 모바일용 LPDDR5X 공급은 국내사에 경쟁사 진입이라는 부담 요인"
+        "11월 수입 물가 전년 동기 대비 9.7% 상승",
+        "시카고 연방준비은행 총재 발언 : 고용 시장은 저채용 저해고 환경으로 안정세를 유지 중인 것으로 봄",
+        "시카고 연방준비은행 총재 발언 : 소비자 가전 부문 가격 상승 등 AI 발 물가 압력이 핵심 인플레이션에 부담을 주는 것으로",
+        "시카고 연방준비은행 총재 발언 : 인플레이션 개선세가 더디고 과열 수요가 지속되면 금리 인하 경로가 더 가파라질 것으로 예상"
       ]
     },
     {
-      "title": "미국 대중국 반도체 규제 완화",
-      "title_ko": "미국 대중국 반도체 규제 완화",
-      "summary_ko": "미국의 HBM 중국 수출 승인으로 국내 반도체 기업의 매출 리스크가 해소",
-      "source": "SBS Biz 증시인사이트",
-      "link": "https://www.youtube.com/watch?v=WUK_wnMkRzg",
-      "published": "2026-12-17 09:00:13",
+      "title": "상무장관 대중국 반도체 수출 증언",
+      "title_ko": "상무장관 대중국 반도체 수출 증언",
+      "summary_ko": "하워드 루트닉 상무장관이 상원 은행위원회에 출석해 엔비디아의 대중국 칩 수출을 방어",
+      "source": "CNBC",
+      "link": "https://www.youtube.com/watch?v=1pRcTGoQOmc",
+      "published": "2026-12-17 17:37:38",
       "kind": "media",
       "tag": "규제 · 산업정책",
       "direction": "neutral",
       "n_channels": 3,
       "lines": [
-        "미국 정부, HBM까지 중국 수출 승인 언급",
-        "파이낸셜 리서치 대표 발언 : 중국 매출 감소 리스크 해소되어 반도체주에 호재로 작용"
-      ]
-    },
-    {
-      "title": "Modi’s mega trade deals could turn India into a $2 trillion export powerhouse",
-      "source": "CNBC",
-      "link": "https://www.cnbc.com/2026/12/17/us-india-eu-trade-deal-modi.html",
-      "published": "2026-12-17 08:56:23",
-      "title_ko": "모디의 메가 무역 협정, 인도 2조 달러 수출 강국으로 바꿀 수 있다",
-      "summary_ko": "뉴델리, 수출 중심 경제 전환 및 내수 의존 성장 다각화 추진",
-      "lines": [
-        "인도가 미국, 유럽연합, 캐나다와 무역 협정을 체결",
-        "나렌드라 모디 인도 총리가 수요일 EU와 자유무역협정 체결"
+        "하워드 루트닉 상무장관 상원 은행위원회 출석",
+        "웨드부시 헨리에타 트레이더스 발언 : 트럼프 취임 이후 상무장관이 수출 통제 울타리를 낮추기 시작함",
+        "미국과 중국 정상 만찬에서 미국이 중국에 더 많은 칩을 수출할 의향이 있음을 시사"
       ]
     }
   ]

@@ -1,150 +1,4 @@
 {
- "3b23d713aa83": {
-  "lines": [
-   "하원, 엔비디아와 AMD의 대중국 AI 칩 수출 통제안 포함한 국방수권법안 부결",
-   "하원 표결에서 197대 224로 국방수권법안 부결"
-  ],
-  "tags": [
-   {
-    "scope": "sector",
-    "tickers": [],
-    "sector": "SMH",
-    "issue": "REGULATION",
-    "dir": "negative",
-    "stage": "done"
-   },
-   {
-    "scope": "market",
-    "tickers": [],
-    "sector": null,
-    "issue": "REGULATION",
-    "dir": "negative",
-    "stage": "done"
-   }
-  ],
-  "model": "gemini-3.5-flash-lite",
-  "at": "2026-12-10T21:46:42.579349+00:00",
-  "n_src": 900
- },
- "cf56542b2161": {
-  "lines": [
-   "엔비디아 젠슨 황 CEO, 중국계 스파이와의 관계에 대해 서면 증언에서 사과"
-  ],
-  "tags": [
-   {
-    "scope": "stock",
-    "tickers": [
-     "NVDA"
-    ],
-    "sector": "SMH",
-    "issue": "CORP_EVENT",
-    "dir": "negative",
-    "stage": "done"
-   }
-  ],
-  "model": "gemini-3.5-flash-lite",
-  "at": "2026-12-10T21:46:42.579349+00:00",
-  "n_src": 900
- },
- "34905372476e": {
-  "lines": [
-   "트럼프 사이버 국장 지명자 커스틴 데이비스, 청문회에서 위협 수준 언급"
-  ],
-  "tags": [
-   {
-    "scope": "market",
-    "tickers": [],
-    "sector": null,
-    "issue": "GEOPOLITICS",
-    "dir": "negative",
-    "stage": "talk"
-   }
-  ],
-  "model": "gemini-3.5-flash-lite",
-  "at": "2026-12-10T21:46:42.579349+00:00",
-  "n_src": 900
- },
- "4ce240be5217": {
-  "lines": [
-   "타임지 올해의 인물로 앤트로픽 CEO 다리오 아모데이 선정",
-   "예측시장에서 아모데이 선정 확률 1%로 낮게 전망",
-   "뉴욕시장장관 조란 마마다니 예측 확률 90% 이상으로 급등"
-  ],
-  "tags": [
-   {
-    "scope": "sector",
-    "tickers": [],
-    "sector": "XLK",
-    "issue": "OTHER",
-    "dir": "neutral",
-    "stage": "done"
-   },
-   {
-    "scope": "sector",
-    "tickers": [],
-    "sector": "XLK",
-    "issue": "OTHER",
-    "dir": "neutral",
-    "stage": "done"
-   },
-   {
-    "scope": "sector",
-    "tickers": [],
-    "sector": "XLK",
-    "issue": "OTHER",
-    "dir": "neutral",
-    "stage": "done"
-   }
-  ],
-  "model": "groq:qwen/qwen3.8-27b",
-  "at": "2026-12-10T21:46:46.829325+00:00",
-  "n_src": 900
- },
- "062f3bcb8534": {
-  "lines": [
-   "미시간주 자동차 산업 중국 및 남부 주 경쟁 심화"
-  ],
-  "tags": [
-   {
-    "scope": "sector",
-    "tickers": [],
-    "sector": "XLY",
-    "issue": "TARIFF_TRADE",
-    "dir": "negative",
-    "stage": "done"
-   }
-  ],
-  "model": "groq:qwen/qwen3.8-27b",
-  "at": "2026-12-10T21:46:46.829325+00:00",
-  "n_src": 900
- },
- "5437762f13cd": {
-  "lines": [
-   "Cboe, 온도 파이낸스와 협력해 ETF 및 주식 토큰화 추진",
-   "Cboe, 토큰화 주식 미국 거래소 개발 가능성 검토"
-  ],
-  "tags": [
-   {
-    "scope": "sector",
-    "tickers": [],
-    "sector": "XLK",
-    "issue": "CORP_EVENT",
-    "dir": "neutral",
-    "stage": "talk"
-   },
-   {
-    "scope": "sector",
-    "tickers": [],
-    "sector": "XLK",
-    "issue": "CORP_EVENT",
-    "dir": "neutral",
-    "stage": "talk"
-   }
-  ],
-  "model": "groq:qwen/qwen3.8-27b",
-  "at": "2026-12-10T21:46:46.829325+00:00",
-  "n_src": 900
- },
  "442027ce3515": {
   "lines": [
    "스카이댄스, 제임스 카메론 라이트스톰과 독점 파트너십 체결",
@@ -3857,6 +3711,286 @@
   ],
   "model": "gemini-3.5-flash-lite",
   "at": "2026-12-17T12:50:20.486203+00:00",
+  "n_src": 900
+ },
+ "29bde826c37b": {
+  "lines": [
+   "나이키 2분기 순이익 5억4300만 달러, 주당순이익 37센트 기록 (예상)",
+   "나이키 주요 시장 매출 감소, 실적 및 매출 전망 하회",
+   "나이키 연간 매출 고단위 한 자릿수 감소 전망 유지",
+   "나이키 연간 조정 주당순이익 1.15~1.35달러 전망 제시"
+  ],
+  "tags": [
+   null,
+   null,
+   null,
+   null
+  ],
+  "model": "groq:qwen/qwen3.8-27b",
+  "at": "2026-12-17T21:47:06.561362+00:00",
+  "n_src": 900
+ },
+ "3060722bed56": {
+  "lines": [
+   "마이크론 매출총이익률 86.7%로 전년 동기 56%에서 상승",
+   "마이크론 2분기 매출 680억 달러, 주당순이익 43.15달러 전망",
+   "마이크론 주가 시간외 거래에서 5% 이상 하락"
+  ],
+  "tags": [
+   {
+    "scope": "stock",
+    "tickers": [
+     "MU"
+    ],
+    "sector": "SMH",
+    "issue": "EARNINGS",
+    "dir": "positive",
+    "stage": "done"
+   },
+   {
+    "scope": "stock",
+    "tickers": [
+     "MU"
+    ],
+    "sector": "SMH",
+    "issue": "EARNINGS",
+    "dir": "positive",
+    "stage": "done"
+   },
+   {
+    "scope": "stock",
+    "tickers": [
+     "MU"
+    ],
+    "sector": "SMH",
+    "issue": "MARKET_STRUCTURE",
+    "dir": "neutral",
+    "stage": "done",
+    "price": true
+   }
+  ],
+  "model": "groq:qwen/qwen3.8-27b",
+  "at": "2026-12-17T21:47:06.561362+00:00",
+  "n_src": 900
+ },
+ "316e1ff6546c": {
+  "lines": [
+   "루트닉 상무장관 상원 은행위원회 청문회 3시간 이상 증언",
+   "상원 청문회 엔비디아 AI 칩 중국 우회 수출 의혹 집중 추궁"
+  ],
+  "tags": [
+   {
+    "scope": "sector",
+    "tickers": [],
+    "sector": "XLK",
+    "issue": "REGULATION",
+    "dir": "neutral",
+    "stage": "done"
+   },
+   {
+    "scope": "stock",
+    "tickers": [
+     "NVDA"
+    ],
+    "sector": "SMH",
+    "issue": "REGULATION",
+    "dir": "negative",
+    "stage": "done"
+   }
+  ],
+  "model": "groq:qwen/qwen3.8-27b",
+  "at": "2026-12-17T21:47:06.561362+00:00",
+  "n_src": 900
+ },
+ "03c8f99bb7f0": {
+  "lines": [
+   "12월 11일 미 노동부 산하 오피스 인스펙터 제너럴의 사이버 공격 관련 형사 수사 착수 발표",
+   "최소 17개 주의 실업보험 시스템에 영향을 미친 사이버 공격 발생"
+  ],
+  "tags": [
+   {
+    "scope": "market",
+    "tickers": [],
+    "sector": null,
+    "issue": "REGULATION",
+    "dir": "negative",
+    "stage": "done"
+   },
+   {
+    "scope": "market",
+    "tickers": [],
+    "sector": null,
+    "issue": "GROWTH_JOBS",
+    "dir": "negative",
+    "stage": "done"
+   }
+  ],
+  "model": "gemini-3.5-flash-lite",
+  "at": "2026-12-17T21:47:08.869220+00:00",
+  "n_src": 900
+ },
+ "5a920970822d": {
+  "lines": [
+   "스텔란티스의 자본 확충설 부인 및 검토 부재 발표",
+   "목요일 스텔란티스 주가 3.3% 상승 및 2.82달러 마감",
+   "파리와 밀라노 상장 주식의 대략 약 2% 상승"
+  ],
+  "tags": [
+   null,
+   null,
+   null
+  ],
+  "model": "gemini-3.5-flash-lite",
+  "at": "2026-12-17T21:47:08.869220+00:00",
+  "n_src": 900
+ },
+ "d0b80d2dc06e": {
+  "lines": [
+   "목요일 찰스 슈밥의 씽크오어수임 거래 플랫폼 2거래일 연속 중단",
+   "보안 모니터링 중 추가 검토가 필요한 활동 발견으로 데스크톱 앱 오프라인 전환"
+  ],
+  "tags": [
+   null,
+   null
+  ],
+  "model": "gemini-3.5-flash-lite",
+  "at": "2026-12-17T21:47:08.869220+00:00",
+  "n_src": 900
+ },
+ "81c23a70bb9b": {
+  "lines": [
+   "앤트로픽 공동창업자 다니엘라 아모데이 자산 약 320억 달러 기록",
+   "앤트로픽 시가총액 1조 7000억 달러 돌파"
+  ],
+  "tags": [
+   {
+    "scope": "sector",
+    "tickers": [],
+    "sector": "SMH",
+    "issue": "CORP_EVENT",
+    "dir": "positive",
+    "stage": "done"
+   },
+   {
+    "scope": "sector",
+    "tickers": [],
+    "sector": "SMH",
+    "issue": "MARKET_STRUCTURE",
+    "dir": "neutral",
+    "stage": "done"
+   }
+  ],
+  "model": "gemini-3.5-flash-lite",
+  "at": "2026-12-17T21:47:12.606736+00:00",
+  "n_src": 900
+ },
+ "48e1956086a1": {
+  "lines": [
+   "미국 상원 수요일 은퇴 저축 규정 수정 및 세무 행정 개선 법안 만장일치 통과",
+   "하원 월요일 해당 법안 355대 9로 통과"
+  ],
+  "tags": [
+   {
+    "scope": "market",
+    "tickers": [],
+    "sector": null,
+    "issue": "FISCAL_POLITICS",
+    "dir": "positive",
+    "stage": "done"
+   },
+   {
+    "scope": "market",
+    "tickers": [],
+    "sector": null,
+    "issue": "FISCAL_POLITICS",
+    "dir": "positive",
+    "stage": "done"
+   }
+  ],
+  "model": "gemini-3.5-flash-lite",
+  "at": "2026-12-17T21:47:12.606736+00:00",
+  "n_src": 900
+ },
+ "c35c7fdf88af": {
+  "lines": [
+   "인베스팅 클럽 평일 홈스트레치 오후 업데이트 제공"
+  ],
+  "tags": [
+   {
+    "scope": "market",
+    "tickers": [],
+    "sector": null,
+    "issue": "MARKET_STRUCTURE",
+    "dir": "neutral",
+    "stage": "done"
+   }
+  ],
+  "model": "gemini-3.5-flash-lite",
+  "at": "2026-12-17T21:47:12.606736+00:00",
+  "n_src": 361
+ },
+ "24e2662b400b": {
+  "lines": [
+   "오픈에이아이의 소액주주 담당 투자자 관계 채용 진행",
+   "오픈에이아이의 6월 증권거래위원회 상장 예비서류 비공개 제출"
+  ],
+  "tags": [
+   {
+    "scope": "sector",
+    "tickers": [],
+    "sector": "XLK",
+    "issue": "CORP_EVENT",
+    "dir": "positive",
+    "stage": "talk"
+   },
+   {
+    "scope": "sector",
+    "tickers": [],
+    "sector": "XLK",
+    "issue": "CORP_EVENT",
+    "dir": "positive",
+    "stage": "done"
+   }
+  ],
+  "model": "gemini-3.5-flash-lite",
+  "at": "2026-12-17T21:47:15.622768+00:00",
+  "n_src": 900
+ },
+ "fc4f47b112e1": {
+  "lines": [
+   "이란의 중동 유조선 공격 확대로 목요일 국제 유가 4% 급등",
+   "페르시아만과 호르무즈 해협에서 유조선 5척 이상 피격",
+   "미국 서부텍사스산원유 81.51달러로 마감"
+  ],
+  "tags": [
+   {
+    "scope": "sector",
+    "tickers": [],
+    "sector": "XLE",
+    "issue": "MARKET_STRUCTURE",
+    "dir": "neutral",
+    "stage": "done",
+    "price": true
+   },
+   {
+    "scope": "sector",
+    "tickers": [],
+    "sector": "XLE",
+    "issue": "GEOPOLITICS",
+    "dir": "negative",
+    "stage": "done"
+   },
+   {
+    "scope": "sector",
+    "tickers": [],
+    "sector": "XLE",
+    "issue": "MARKET_STRUCTURE",
+    "dir": "neutral",
+    "stage": "done"
+   }
+  ],
+  "model": "gemini-3.5-flash-lite",
+  "at": "2026-12-17T21:47:15.622768+00:00",
   "n_src": 900
  }
 }
