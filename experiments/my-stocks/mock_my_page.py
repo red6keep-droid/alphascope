@@ -83,7 +83,8 @@ def subtabs(key, items, top=0, switch=False, content=False):
 
 
 NEWS_MY = "mock_my-page-news.html"   # 뉴스 = 보유 종목 뉴스 · 일정 페이지(12-16 사용자: MY 보유 종목 탭에서 따로)
-FC_PAGE = "mock_my-page-fc.html"     # 내 전망 = 따로 한 페이지(12-16 사용자)
+FC_PAGE = "mock_my-page-fc.html"     # 내 전망 = 따로 한 페이지(12-16 사용자). 제목 = `내가 생각한 전망 결과` + 작은 글씨로 내 등급 (12-17 사용자)
+FC_GRADE = "작가 지망생"   # 전망 시나리오 등급(my-forecast GRADES 첫 칸) — 예시 회원의 지금 등급
 FC_PAGE_EMPTY = "mock_my-page-fc-empty.html"   # 로그인 안 함 = 권유 말풍선
 ICON_INVEST = dk.ICON_GLYPHS["trend"]   # 모의투자 = 상승 그래프(viewBox 16, 12-16 사용자: 지갑 → 그래프 상승)
 # MY 쪽 하단 메뉴(12-16 사용자): MY · 모의투자 · 내 전망 · 뉴스 화면에 들어오면 `홈 · MY · 모의투자 · 내 전망 · 뉴스`, 오른쪽 토글 = 기본 메뉴(홈 · 증시 리포트 · 종목 · 증시 전망 · MY)와 바꿔 보기.
@@ -520,7 +521,7 @@ def record_tabs(rec, by_sym, avg_map, why=None, paid=True, tail="", switch=True,
     none = f'<p data-rec-none hidden style="{MS.SMALL}padding:20px 0;text-align:center;">이 기간에 판 종목이 없습니다.</p>'
     start = iso(rec[-1][0])   # `전체` = 처음 기록한 날부터
     profit = (f'<div data-rg data-rstart="{start}">' + period_bar(custom=not paid) + none + sumc + rcard(plc)
-              + ('<div data-rsec>' + small_head("받은 배당은?", DIV_TIP) + rcard(divc) + '</div>' if divs else "") + '</div>'
+              + ('<div data-rsec>' + small_head("받은 배당은?", DIV_TIP, fold=rcard(divc)) + '</div>' if divs else "") + '</div>'
               + (small_head("올해 낸 수수료 · 세금은?", FEE_TIP + "\n" + TAX_TIP, fold=card(paidc)) if paid else "") + tail)
     if split:   # `거래`(매수 · 매도)와 `수익`을 따로 탭으로 — (거래, 수익) 둘로 돌려줌 (12-15 사용자: 기록 → 거래 · 수익 분리)
         k = "rec" if paid else "recmi"
@@ -598,7 +599,8 @@ def hold_newstab(held, ns=""):
     """뉴스 = 보유 종목 뉴스만. 방향 막대 아래 종목 고르기(`전체` · 뉴스가 있는 보유 종목만, 최근 7일 건수 많은 순 · 많으면 옆으로 밀기)
     → 위 막대 · 아래 기사 목록이 그 종목 것으로 바뀐다. 뉴스가 없는 종목은 고르기에 넣지 않는다 (12-14 밤 사용자).
     아래 꼴 = 종목 페이지 `뉴스` 구획 그대로: 방향 막대(오늘 n건 · 펼치면 최근 7일) + 기사 목록(처음 5건 · 더 보기).
-    `전체` = 종목마다 건수를 더한 막대 + 기사를 시각순으로 섞고 시각 줄 앞에 종목 이름(같은 기사가 두 종목에 걸리면 한 번).
+    첫 칸 `Newfact` = 종목마다 건수를 더한 막대 + 기사를 시각순으로 섞고 시각 줄 앞에 종목 이름(같은 기사가 두 종목에 걸리면 한 번).
+    막대 방향 말 = 상승팩트 · 하락팩트(dk.DIR_FACT — 홈 · 오늘의 Newfact 와 같은 말, 12-17 사용자).
     목업 자료 = 종목 페이지 목업(stock-radar · kr-stocks output)의 뉴스 구획. 목업이 없는 종목은 빠진다.
     실제 = 종목 페이지가 이미 만드는 뉴스 자료를 종목마다 읽어 합친다(새 수집 없음)."""
     per, ul = [], None
@@ -654,8 +656,8 @@ def hold_newstab(held, ns=""):
         every += items
         for _, _, li in items:
             owner.setdefault(li, s["n"])
-    panes = [("all", "전체", (dk.direction_bars(t_all, w_all, "오늘은 보유 종목을 다룬 뉴스가 없습니다."), listing(every, lambda li: f"{esc(owner[li])} · ")))]
-    panes += [(s["s"], s["n"], (dk.direction_bars(td, wk, "오늘은 이 종목을 다룬 뉴스가 없습니다."), listing(items))) for s, td, wk, items in per]
+    panes = [("all", "Newfact", (dk.direction_bars(t_all, w_all, "오늘은 보유 종목을 다룬 뉴스가 없습니다.", names=dk.DIR_FACT), listing(every, lambda li: f"{esc(owner[li])} · ")))]
+    panes += [(s["s"], s["n"], (dk.direction_bars(td, wk, "오늘은 이 종목을 다룬 뉴스가 없습니다.", names=dk.DIR_FACT), listing(items))) for s, td, wk, items in per]
     btns = "".join(f'<button class="seg" type="button" data-nf="{esc(k)}" aria-selected="{"true" if i == 0 else "false"}" style="flex:none;">{esc(n)}</button>'
                    for i, (k, n, _) in enumerate(panes))
     if ns:   # 모의투자 = `뉴스 · 일정` 알약 줄 아래 셋째 줄 → 스위치 꼴
@@ -796,7 +798,7 @@ def settings_pop(signed):
             f'<div class="rt-pop-body">{rows}</div></div></div>')
 
 
-def title_js(signed, edit=False, title=None, back=None):
+def title_js(signed, edit=False, title=None, back=None, sub=""):
     """제목 줄: 뒤로 가기(테마 그대로) 뒤 `MY` 자리에 캐릭터 그림 + 별명 · 오른쪽 톱니바퀴(전체 메뉴 앞). 테마가 제목 줄을 만든 뒤(load) 고친다."""
     who = (f'<img src="{CM}avatars/{ME_AVA}.webp" alt="" width="32" height="32" style="flex:none;width:32px;height:32px;border-radius:50%;object-fit:cover;background:#F1F5F9;">'
            f'<span>{esc(ME)}</span>') if signed else (
@@ -804,7 +806,8 @@ def title_js(signed, edit=False, title=None, back=None):
            f'<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">{ICON_MY}</svg></span>'
            f'<span data-mock="1">로그인</span>')
     if edit:   # `보유 종목 편집` · `모의투자` 화면 = 제목 글자만(내 그림 · 별명 · 톱니바퀴 없음)
-        who = f"<span>{esc(title or '보유 종목 편집')}</span>"
+        # sub = 제목 뒤 작은 회색 글씨 — 내가 생각한 전망 결과의 내 등급(`작가 지망생`, 12-17 사용자)
+        who = f"<span>{esc(title or '보유 종목 편집')}</span>" + (f'<span style="font-size:{dk.TINY};line-height:{dk.LH_TINY};color:{GRAY};font-weight:400;">{esc(sub)}</span>' if sub else "")
     gear = f'<button type="button" class="pr-back" data-my-gear aria-label="설정" style="margin-right:6px;">{GEAR}</button>'
     return ("<script>window.addEventListener('load',function(){setTimeout(function(){"
             "var h=document.querySelector('.pr-sticky');if(!h)return;"
@@ -851,7 +854,9 @@ def mi_record(st):
     years = unh2(MI.record_tab(st))
     years = years[years.index(dk.sub_label("해마다 성적은?")):]
     note = re.search(r'<p style="[^"]*">(12월 31일 정산 때[^<]*)</p>', years)
-    years = years.replace(dk.sub_label("해마다 성적은?"), small_head("해마다 성적은?", "· " + note.group(1).replace(" 다시", "\n· 다시"))).replace(note.group(0), "")   # 12-16 사용자: 작은 제목 + ?
+    lab = dk.sub_label("해마다 성적은?")
+    rest = years[years.index(lab) + len(lab):].replace(note.group(0), "")   # 제목 아래 = 회차 카드
+    years = small_head("해마다 성적은?", "· " + note.group(1).replace(" 다시", "\n· 다시"), fold=rest)   # 12-16 사용자: 작은 제목 + ? · 12-17 사용자: 접기 + 아래 구분선
     # 거래 = `매수 · 매도 · 미체결` — 미체결은 자산 콘텐츠 탭에서 옮김 (12-16 사용자)
     return record_tabs(MI_REC, st, MI_AVG, why=MI_WHY, paid=False, tail=years, switch=False, split=True, extra=[("미체결", MI.pending_card(st))])
 
@@ -1060,7 +1065,7 @@ def news_page(held):
     1단 탭 = 뉴스 · 일정. 뉴스 = 보유 종목 뉴스(방향 막대 → 종목 고르기 → 기사 목록), 일정 = 다음 실적 발표 · D-10 라벨."""
     news, sched = hold_newstab(held), hold_schedule(held)
     return ('<span data-lead="1" hidden></span>'
-            + dk.section("보유 종목 뉴스", news or MS.empty_card("보유 종목을 다룬 뉴스가 없습니다", "최근 7일 기준입니다"), tab="보유 종목 뉴스", one_line=True)   # 12-16 사용자: `뉴스` → `보유 종목 뉴스`
+            + dk.section("뉴스", news or MS.empty_card("보유 종목을 다룬 뉴스가 없습니다", "최근 7일 기준입니다"), tab="뉴스", one_line=True)   # 12-17 사용자: 제목 줄 = `내 보유 종목 뉴스` · 탭은 `뉴스`
             + dk.section("일정", sched or MS.empty_card("다가오는 실적 발표가 없습니다", ""), tab="일정", one_line=True))
 
 
@@ -1074,14 +1079,14 @@ def fc_page(signed):
             + dk.section("성적표", fc_body("mock_myfc_report.html"), tab="성적표", one_line=True))
 
 
-def write(body, name, signed, edit=False, title=None, back=None, here="my"):
+def write(body, name, signed, edit=False, title=None, back=None, here="my", sub=""):
     label = title or (ME if signed else "로그인")
     path = dk.write_mock(MS.head_label(label) + '<span data-no-share="1" hidden></span>' + dk.align_titles(dk.WRAP_OPEN + body + dk.WRAP_CLOSE),
                          os.path.join(OUT, name), "MY")
     if path:
         pg = open(path, encoding="utf-8").read()
         pg = re.sub(r"(<body[^>]*>)", lambda m: m.group(1) + header(signed, here), pg, count=1)
-        pg = pg.replace("</body>", "".join(WG_TAIL) + MS.MOCK_JS + PICKER[0] + ADD_JS + FLOW_JS + REC_JS + HOLD_CSS + HOLD_JS + ("" if edit else settings_pop(signed)) + title_js(signed, edit, title, back) + tabbar(here, signed)
+        pg = pg.replace("</body>", "".join(WG_TAIL) + MS.MOCK_JS + PICKER[0] + ADD_JS + FLOW_JS + REC_JS + HOLD_CSS + HOLD_JS + ("" if edit else settings_pop(signed)) + title_js(signed, edit, title, back, sub) + tabbar(here, signed)
                              + ("" if edit and not title else MI.RESET_POP.replace("__B1__", MS.WHITE_BTN).replace("__B2__", MS.WHITE_BTN + f"color:{dk.UP};") + MI.POP_JS) + "</body>", 1)
         open(path, "w", encoding="utf-8").write(dates_short(tips_to_front(pg)))
     print(f"[MY] {name}")
@@ -1193,9 +1198,9 @@ def main():
     write(invest_start(), INVEST_START, True, edit=True, title="모의투자", back="mock_my-page.html", here="invest")   # 로그인 · 시작 전 = 탭 없는 한 화면
     write("<script>if(!location.hash)history.replaceState(null,'',location.pathname+location.search+'#tab-'+encodeURIComponent('순위'));</script>"
           + invest_page(rank=True), INVEST_RANK, True, edit=True, title="모의투자", back="mock_my-page.html", here="invest")
-    write(news_page(held), NEWS_MY, True, edit=True, title="뉴스", back="mock_my-page.html", here="news")
-    write(fc_page(True), FC_PAGE, True, edit=True, title="내 전망", back="mock_my-page.html", here="myfc")
-    write(fc_page(False), FC_PAGE_EMPTY, False, edit=True, title="내 전망", back="mock_my-page-empty.html", here="myfc")   # 순위 열린 뒤 = 순위 탭으로 열림   # 처음 온 사람 · 로그인 안 함 · 보유 종목 없음
+    write(news_page(held), NEWS_MY, True, edit=True, title="내 보유 종목 뉴스", back="mock_my-page.html", here="news")
+    write(fc_page(True), FC_PAGE, True, edit=True, title="내가 생각한 전망 결과", sub=FC_GRADE, back="mock_my-page.html", here="myfc")
+    write(fc_page(False), FC_PAGE_EMPTY, False, edit=True, title="내가 생각한 전망 결과", back="mock_my-page-empty.html", here="myfc")   # 순위 열린 뒤 = 순위 탭으로 열림   # 처음 온 사람 · 로그인 안 함 · 보유 종목 없음
 
 
 if __name__ == "__main__":

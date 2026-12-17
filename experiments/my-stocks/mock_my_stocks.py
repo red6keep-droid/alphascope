@@ -97,55 +97,58 @@ def total_card(rows, m):
     return dk.dcard(body, kind)
 
 
-def grand_card(held):
-    """맨 위 = 보유 종목 전체:
-      총 평가 금액                   38,647,671원   ← 이름 굵게 · 금액 26px 굵게, 오른쪽
-      수익 금액 5,322,651원              ▲ 16.0%   ← 아래 네 줄 = 16px 보통 굵기 이름 + 금액 왼쪽, 수익률 오른쪽(굵게, 같은 크기)
-      매수 금액 33,325,020원
-      미국 종목 · 3종목 4,137,651원      ▲ 23.2%
-      한국 종목 · 2종목 1,185,000원       ▲ 7.6%
-      현재 환율 1달러 1,356원
-    금액은 원화 · 삼각형 없이 증감 색만, 수익률은 ▲▼ + 증감 색. 금액과 수익률 사이 점 없음. 미국 종목은 환율로 원화 환산해 더한다."""
-    krw = lambda s, v: v * FX if s["m"] == "us" else v
-    cost = sum(krw(s, q * a) for s, q, a in held)
-    val = sum(krw(s, q * s["p"]["c"]) for s, q, a in held)
-    gain = val - cost
-    kind = "positive" if gain > 0 else "negative" if gain < 0 else "neutral"   # 카드 색 = 답 방향 (가이드라인 7-1)
+def big_card(title, total, base, rows, kind):
+    """맨 위 큰 카드 — 보유 종목 `총 평가 금액` · 모의투자 `총자산` 이 같이 쓴다 (12-17 사용자: 모의투자도 같은 꼴).
+      총 평가 금액                   38,647,671원 [접기]   ← 이름 굵게 · 금액 21px 굵게 · 오른쪽 끝 접기 버튼
+        (접히는 안)        33,325,020원   ← 기준 금액(매수 금액 · 처음 금액) = 회색 작은 글씨, 오른쪽
+      수익 금액                ▲ 16.0%  5,322,651원
+      ───────────────────────────────
+      미국 3종목               ▲ 23.2%  4,137,651원
+      한국 2종목                ▲ 7.6%  1,185,000원
+    rows = [(이름, 수익 금액, 기준 금액, 위에 선)] — 금액은 모두 원화, 삼각형 없이 증감 색만. 수익률은 ▲▼ + 증감 색."""
     ROW = "display:flex;justify-content:space-between;align-items:baseline;gap:12px;"
     FS = 15   # 아래 줄 금액 · 수익률 = 종목 줄 등락 숫자와 같은 15px
-    # 아래 네 줄 = 세 칸 격자: 이름 | 금액(왼쪽 정렬, 네 줄이 같은 세로선) | 수익률(오른쪽). 모두 보통 굵기
+    # 아래 줄 = 네 칸 격자: 이름 | 빈 칸 | 수익률 | 금액(맨 오른쪽). 모두 보통 굵기
     GRID = f"display:grid;grid-template-columns:auto 1fr auto auto;column-gap:10px;align-items:baseline;font-size:{FS}px;line-height:22px;color:#333;font-weight:400;"
-    RULE = f'<span aria-hidden="true" style="grid-column:1/-1;height:1px;background:{dk.CARD_DIR[kind][1]};margin:8px 0;"></span>'   # 가운데 선 = 카드 테두리 색(바탕보다 진한 같은 색 — 주황 · 파랑 · 회색 카드마다)
+    bg, bd = dk.CARD_DIR[kind]
+    RULE = f'<span aria-hidden="true" style="grid-column:1/-1;height:1px;background:{bd};margin:8px 0;"></span>'   # 가운데 선 = 카드 테두리 색(바탕보다 진한 같은 색 — 주황 · 파랑 · 회색 카드마다)
 
     def cells(label, amount_html, rate_html=""):
-        # 이름(회색 14) | (빈 칸) | 수익률 | 금액(맨 오른쪽 끝) — 등락률을 금액 앞에
         return (f'<span style="white-space:nowrap;font-size:{dk.TINY};color:{dk.NOTE};">{label}</span><span></span>'
                 f'<span style="white-space:nowrap;text-align:right;">{rate_html}</span><span style="white-space:nowrap;text-align:right;">{amount_html}</span>')
 
     # 금액 오른쪽 접기 버튼 = 강조 카드 접기 버튼(dk.emph_fold_btn) — 바탕은 카드 색을 20% 밝게 해 카드 색이 비친다(이익 주황 · 손실 파랑 · 0 회색) (12-17 사용자)
-    bg, bd = dk.CARD_DIR[kind]
-    top = (f'<div style="{ROW}"><span style="font-size:17px;line-height:24px;font-weight:700;color:#111;white-space:nowrap;">총 평가 금액</span>'
+    top = (f'<div style="{ROW}"><span style="font-size:17px;line-height:24px;font-weight:700;color:#111;white-space:nowrap;">{esc(title)}</span>'
            f'<span style="display:inline-flex;align-items:center;white-space:nowrap;">'
-           f'<span style="font-size:21px;line-height:28px;font-weight:800;color:#111;">{won_html(val, 21)}</span>'
+           f'<span style="font-size:21px;line-height:28px;font-weight:800;color:#111;">{won_html(total, 21)}</span>'
            f'{dk.emph_fold_btn(dk.lighten(bg), bd)}</span></div>')   # 30 → 28 → 26 → 23 → 21
-    grid = [f'<span style="grid-column:1/-1;text-align:right;white-space:nowrap;font-size:{dk.TINY};color:{dk.NOTE};">{won_html(cost, 14)}</span>',   # 매수 금액 = 수익 금액 위 · 금액만 오른쪽 정렬, 회색 작은 글씨
-            cells("수익 금액", updown(gain, won_html(gain, FS), FS, tri=False), updown(gain, f"{abs(gain / cost * 100):.1f}%", FS))]
-    for m, head in (("us", "미국"), ("kr", "한국")):   # `미국 3종목`
-        rows = [h for h in held if h[0]["m"] == m]
-        if not rows:
-            continue
-        c = sum(krw(s, q * a) for s, q, a in rows)
-        v = sum(krw(s, q * s["p"]["c"]) for s, q, _ in rows)
-        if m == "us":
+    grid = [f'<span style="grid-column:1/-1;text-align:right;white-space:nowrap;font-size:{dk.TINY};color:{dk.NOTE};">{won_html(base, 14)}</span>']   # 기준 금액 = 수익 금액 위 · 금액만 오른쪽 정렬, 회색 작은 글씨
+    for name, gain, cost, rule in rows:
+        if rule:
             grid.append(RULE)
-        grid.append(cells(f'{head} {len(rows)}종목',
-                          updown(v - c, won_html(v - c, FS), FS, tri=False), updown(v - c, f"{abs((v - c) / c * 100):.1f}%", FS)))
-    sub = [f'<div style="{GRID}margin:6px 0 0;">{"".join(grid)}</div>']
-    fx = ""   # 환율 줄 삭제 — 계산 기준은 맨 아래 작은 글씨
-    # 아래 네 줄(매수 금액 · 수익 금액 · 미국 · 한국)은 접힌다 — 처음엔 펼친 채 (12-17 사용자)
+        grid.append(cells(name, updown(gain, won_html(gain, FS), FS, tri=False), updown(gain, f"{abs(gain / cost * 100):.1f}%", FS)))
+    # 아래 줄(기준 금액 · 수익 금액 · 미국 · 한국)은 접힌다 — 처음엔 펼친 채 (12-17 사용자)
     body = (f'<details data-acc="1" open><summary style="list-style:none;cursor:pointer;display:block;">{top}</summary>'
-            f'{"".join(sub)}{fx}</details>')
+            f'<div style="{GRID}margin:6px 0 0;">{"".join(grid)}</div></details>')
     return dk.dcard(body, kind)
+
+
+def grand_card(held):
+    """보유 종목 맨 위 = 총 평가 금액 카드. 미국 종목은 환율로 원화 환산해 더한다."""
+    krw = lambda s, v: v * FX if s["m"] == "us" else v   # noqa: E731
+    cost = sum(krw(s, q * a) for s, q, a in held)
+    val = sum(krw(s, q * s["p"]["c"]) for s, q, a in held)
+    gain = val - cost
+    kind = "positive" if gain > 0 else "negative" if gain < 0 else "neutral"   # 카드 색 = 답 방향 (가이드라인 7-1)
+    rows = [("수익 금액", gain, cost, False)]
+    for m, head in (("us", "미국"), ("kr", "한국")):   # `미국 3종목`
+        part = [h for h in held if h[0]["m"] == m]
+        if not part:
+            continue
+        c = sum(krw(s, q * a) for s, q, a in part)
+        v = sum(krw(s, q * s["p"]["c"]) for s, q, _ in part)
+        rows.append((f"{head} {len(part)}종목", v - c, c, m == "us"))
+    return big_card("총 평가 금액", val, cost, rows, kind)
 
 
 def stock_rows(rows, m, trend=False):

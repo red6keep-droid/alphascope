@@ -98,21 +98,19 @@ def totals(held):
 
 
 def wallet_head(held):
-    """맨 위 = 총자산 · 처음 10억 대비 수익 (보유 종목 grand_card 와 같은 꼴, 시장 비교 줄 없음)."""
+    """맨 위 = 총자산 · 처음 10억 대비 수익 — 보유 종목 `총 평가 금액` 카드와 같은 꼴(오른쪽 접기 버튼 · 미국 · 한국 줄, 12-17 사용자)."""
     stock, total = totals(held)
     gain = total - START
     kind = "positive" if gain > 0 else "negative" if gain < 0 else "neutral"
-    ROW = "display:flex;justify-content:space-between;align-items:baseline;gap:12px;"
-    FS = 15
-    GRID = f"display:grid;grid-template-columns:auto 1fr auto auto;column-gap:10px;align-items:baseline;font-size:{FS}px;line-height:22px;color:#333;"
-
-    def cells(label, amount_html, rate_html=""):
-        return (f'<span style="white-space:nowrap;font-size:{dk.TINY};color:{dk.NOTE};">{label}</span><span></span>'
-                f'<span style="white-space:nowrap;text-align:right;">{rate_html}</span><span style="white-space:nowrap;text-align:right;">{amount_html}</span>')
-    top = (f'<div style="{ROW}"><span style="font-size:17px;line-height:24px;font-weight:700;color:#111;white-space:nowrap;">총자산</span>'
-           f'<span style="font-size:21px;line-height:28px;font-weight:800;color:#111;white-space:nowrap;">{MS.won_html(total, 21)}</span></div>')
-    grid = [cells("수익 금액", MS.updown(gain, MS.won_html(gain, FS), FS, tri=False), MS.updown(gain, pctv(gain / START * 100), FS))]
-    return dk.dcard(top + f'<div style="{GRID}margin:6px 0 0;">{"".join(grid)}</div>', kind)
+    rows = [("수익 금액", gain, START, False)]
+    for m, head in (("us", "미국"), ("kr", "한국")):   # 나라별 = 그 나라 종목의 매수 금액 대비(현금은 전체에만 들어간다)
+        part = [h for h in held if h[0]["m"] == m]
+        if not part:
+            continue
+        c = sum(krw(s, q * a) for s, q, a, *_ in part)
+        v = sum(krw(s, q * s["p"]["c"]) for s, q, *_ in part)
+        rows.append((f"{head} {len(part)}종목", v - c, c, m == "us"))
+    return MS.big_card("총자산", total, START, rows, kind)
 
 
 def cash_card():
@@ -246,7 +244,8 @@ def small_head(text, tip, fold=None, opened=False):
     row = f'display:flex;align-items:center;position:relative;margin:24px 0 8px;padding:0 {dk.ALIGN_PX}px;'
     if fold is None:
         return f'<div style="{row}">{head}</div>'
-    return (f'<details data-acc="1"{" open" if opened else ""} style="margin:0;">'
+    # 접은 자리 아래 가로 구분선 — 증시 전망 `현재 증시는?` 접는 줄과 같은 꼴 (12-17 사용자)
+    return (f'<details data-acc="1"{" open" if opened else ""} style="margin:0 0 8px;border-bottom:1px solid #E2E8F0;">'
             f'<summary style="list-style:none;cursor:pointer;{row}">{head}'
             f'<span style="flex:1 1 auto;"></span>{dk.fold_btn()}</summary>{fold}</details>')
 
@@ -263,8 +262,8 @@ def dot_rows(rows):
 
 def tax_tab():
     """세금 탭 — 미국 주식 양도세 계산 줄 (예시: 테슬라 이익 · 애플 손실, 환율 차이가 들어감)."""
-    sells = [("테슬라 500주", "산 날 1달러 1,380원 · 판 날 1,340원", 48_620_000),
-             ("애플 300주", "산 날 1,372원 · 판 날 1,351원", -12_410_000)]
+    sells = [("테슬라 500주", "매수일 1달러 1,380원 · 매도일 1,340원", 48_620_000),
+             ("애플 300주", "매수일 1,372원 · 매도일 1,351원", -12_410_000)]
     net = sum(v for *_, v in sells)
     base = max(net - 2_500_000, 0)
     tax = round(base * 0.22, -3)
@@ -276,11 +275,13 @@ def tax_tab():
     rows = [(n, sub, f'<span style="font-size:15px;">{MS.updown(v, MS.won_html(v, 15), 15, tri=False)}</span>') for n, sub, v in sells]   # 테슬라 · 애플 줄 금액 = 15 (12-17 사용자)
     f15 = lambda h: f'<span style="font-size:15px;">{h}</span>'   # noqa: E731 — 계산 카드 오른쪽 금액 = 모두 15 (12-17 사용자)
     rows += [("판 이익 · 손실 합계", "올해 1월 ~ 12월에 판 미국 주식", f15(MS.won_html(net, 15))),
-             ("기본 공제", "1년에 한 번", f15("− " + MS.won_html(2_500_000, 15))),
+             ("기본 공제", "1년 1회", f15("− " + MS.won_html(2_500_000, 15))),
              ("세금 매기는 금액", "", f15(MS.won_html(base, 15))),
              ("세율 22%", "양도소득세 20% + 지방소득세 2%", f15(MS.won_html(tax, 15)))]
     thin = lambda v: f'<span style="font-weight:400;">{v}</span>'   # noqa: E731 — 세금 탭 오른쪽 금액 = 굵게 없음 (12-16 사용자)
     calc = "".join(dk.crow(esc(n), thin(v), esc(sub), first=(i == 0), nowrap=True) for i, (n, sub, v) in enumerate(rows))
+    calc = calc.replace("vertical-align:top;", "vertical-align:middle;")   # 이름 옆 보조 글(`기본 공제 | 1년 1회`) = 이름과 세로 가운데 (12-17 사용자)
+    calc = calc.replace(f'<span style="display:block;color:{dk.SUB};', f'<span style="display:block;margin-top:3px;color:{dk.SUB};')   # 이름 아래로 내려간 보조 줄(`세율 22%` 아래) = 이름과 3 띄움 (12-17 사용자)
     calc_card = f'<div data-cards="1" style="margin:0 0 8px;"><span data-grid="2" style="{dk.MULTI}">{calc}</span></div>'
     note = (f'<p style="{MS.SMALL}">{dk.INFO_ICON}수수료 · 환전 비용은 키움증권 영웅문S# 기본 요율(이벤트 우대 없음) 그대로입니다. 아직 팔지 않은 종목의 이익 · 손실은 올해 세금에 들어가지 않습니다. 판 금액과 산 금액은 각각 그날 환율로 원화로 바꿔 계산합니다.</p>')
     # 올해 낸 비용 = MY 수익 탭 `올해 낸 수수료 · 세금은?` 과 같은 꼴(※ 제목 + 끝 ? · 점 줄 · 이름 15 · 금액 16), 보조 글은 ? 툴팁으로 (12-17 사용자)
@@ -288,7 +289,7 @@ def tax_tab():
             ("배당 세금", "미국 15% · 한국 15.4%", 165_000), ("증권거래세", "한국 주식 팔 때 0.20% · 올해 판 것 없음", 0)]   # 예시 거래 기록(record_tab)으로 계산한 값
     paid_tip = "\n".join(f"· {n} : {sub}" for n, sub, _ in paid)
     paid_card = f'<div data-cards="1" style="margin:0 0 8px;"><span data-grid="2" style="{dk.MULTI}">{dot_rows([(n, v) for n, _, v in paid])}</span></div>'
-    return dk.section("세금", head + when + calc_card + note + small_head("올해 낸 비용은?", paid_tip) + paid_card, one_line=True, tab="세금")
+    return dk.section("세금", head + when + calc_card + note + small_head("올해 낸 비용은?", paid_tip, fold=paid_card), one_line=True, tab="세금")
 
 
 def record_tab(st):
@@ -478,7 +479,9 @@ BAR_CSS = """<style>
 .mi-price .nm span{flex:none;}
 .mi-price .nm{display:flex;align-items:center;gap:6px;font-weight:400;min-width:0;color:#111 !important;font-size:16px !important;line-height:24px;}
 .mi-price .nm b{overflow:hidden;text-overflow:ellipsis;}
-.mi-top b{font-size:19px;line-height:28px;color:#111;}
+.mi-top b{font-size:19px;line-height:28px;color:#111;flex:1 1 auto;min-width:0;}
+.mi-day{flex:none;font-size:14px;line-height:20px;color:#6B7280;white-space:nowrap;}   /* 닫기 버튼 앞 = 가격의 종가 날짜 (12-17 사용자) */
+.mi-price .nm [data-mi-side]{font-size:14px !important;}   /* `매수가` · `매도가` = 주문 가능 · 구매 가능 수량 글자 크기 (12-17 사용자) */
 .mi-x{flex:none;display:inline-flex;align-items:center;justify-content:center;width:32px;height:32px;border:1px solid #E2E8F0;border-radius:8px;background:#fff;color:#111;cursor:pointer;}
 .mi-seg{display:grid;grid-template-columns:1fr 1fr;border:1px solid #E2E8F0;border-radius:8px;overflow:hidden;margin:0 0 12px;}
 .mi-seg a{display:flex;align-items:center;justify-content:center;height:40px;font-size:15px;line-height:22px;font-weight:700;color:#6B7280;background:#fff;cursor:pointer;}
@@ -493,7 +496,7 @@ BAR_CSS = """<style>
 .mi-row+.mi-row{border-top:1px solid #F1F5F9;}
 .mi-row span:first-child{color:#6B7280;font-size:14px;}
 .mi-row.sum{font-weight:700;color:#111;}
-.mi-when{display:flex;gap:6px;align-items:flex-start;margin:0 0 12px;padding:10px 12px;background:#F8FAFC;border:1px solid #E2E8F0;border-radius:8px;font-size:14px;line-height:20px;color:#333;word-break:keep-all;}
+.mi-when{display:flex;gap:6px;align-items:flex-start;margin:0 0 12px;padding:10px 12px;background:#F8FAFC;border:1px solid #E2E8F0;border-radius:8px;font-size:14px;line-height:20px;color:#6B7280;word-break:keep-all;}
 .mi-why{margin:0 0 12px;padding:12px;background:#F8FAFC;border:1px solid #E2E8F0;border-radius:10px;font-size:14px;line-height:20px;color:#333;word-break:keep-all;}
 .mi-go{display:flex;align-items:center;justify-content:center;width:100%%;height:52px;border:0;border-radius:10px;color:#fff;font:inherit;font-size:17px;line-height:24px;font-weight:700;cursor:pointer;}
 [data-mi-side][hidden]{display:none !important;}
@@ -523,15 +526,14 @@ def order_sheet(s, held_q, avg, bought_day, why):
     chips = "".join(f'<a data-mi-chip="{p}">{t}</a>' for p, t in ((0.1, "10%"), (0.25, "25%"), (0.5, "50%"), (1, "최대")))
     when = f'<div class="mi-when">{CLOCK}<span>{FILL[m]} 그 전까지 지갑에서 취소할 수 있습니다.</span></div>'
     # 첫 카드 = 종목 줄(왼쪽 로고 · 종목명 | 매수가, 오른쪽 가격 · 날짜) + 주문 가능 · 구매 가능 수량 (매도 = 보유 · 매도 대기 · 판매 가능 수량)
-    bar = '<span aria-hidden="true" style="flex:none;width:1px;height:14px;background:#CBD5E1;"></span>'
     # 숫자만 17(목록 15 에서 두 단계 위) · 단위 원 · $ 는 15 그대로
     _n = f"{c:,.2f}" if m == "us" else f"{c:,.0f}"
     price_num = (f'<span style="font-size:15px;color:#111;">$</span><span style="font-size:17px;line-height:24px;color:#111;">{_n}</span>' if m == "us"
                  else f'<span style="font-size:17px;line-height:24px;color:#111;">{_n}</span><span style="font-size:15px;color:#111;">원</span>')
     head = (f'<div class="mi-row mi-price">'
-            f'<span class="nm">{dk.ticker_logo(s["s"], 22).replace("vertical-align:-4px;", "vertical-align:0;").replace("margin-right:6px;", "flex:none;")}<b>{esc(s["n"])}</b>{bar}'
+            f'<span class="nm">{dk.ticker_logo(s["s"], 22).replace("vertical-align:-4px;", "vertical-align:0;").replace("margin-right:6px;", "flex:none;")}<b>{esc(s["n"])}</b>'
             f'<span data-mi-side="buy">매수가</span><span data-mi-side="sell" hidden>매도가</span></span>'
-            f'<span><b style="color:#111;">{price_num}</b> <span style="font-size:14px;color:#6B7280;margin-left:10px;">{day_label(s)}</span></span></div>')
+            f'<span><b style="color:#111;">{price_num}</b></span></div>')
     info = (f'<div class="mi-grp" data-mi-side="buy"><div class="mi-row"><span>주문 가능</span><span>{esc(avail)}</span></div>'
             f'<div class="mi-row"><span>구매 가능 수량</span><span>최대 {max_buy:,}주</span></div></div>'
             f'<div class="mi-grp" data-mi-side="sell" hidden><div class="mi-row"><span>보유</span><span>{held_q:,}주 · 평균 {cur(avg)}</span></div>'
@@ -547,10 +549,10 @@ def order_sheet(s, held_q, avg, bought_day, why):
            f'<input class="mi-inp" style="font-size:16px;margin:0 0 12px;" maxlength="100" placeholder="예: 다음 실적 발표 전까지 들고 간다"></div>')
     why_box = (f'<div class="mi-why"><b>{esc(bought_day)}에 살 때 적은 이유</b><br>“{esc(why)}”</div>') if why else ""
     sell = (f'<div data-mi-side="sell" hidden>'
-            f'{why_box}'
             f'<label class="mi-lab">수량 (주)</label><input class="mi-inp" data-mi-q="sell" inputmode="numeric" value="{500 if m == "kr" else 400}">'
             f'<div class="mi-chips" data-mi-for="sell">{chips}</div>'
             f'<div class="mi-rows mi-calc"><div data-mi-calc="sell"></div>{when}</div>'
+            f'{why_box}'
             f'<label class="mi-lab">매도 이유 메모 (선택 · 본인만 봄)</label>'
             f'<input class="mi-inp" style="font-size:16px;margin:0 0 12px;" maxlength="100" placeholder="예: 적어 둔 이유가 더는 맞지 않는다"></div>')
     note = dk.tip("수수료 · 환전 비용 = 키움증권 영웅문S# 기본 요율(이벤트 우대 없음).\n" + DISCLAIM).replace("margin:0 3px", "margin:0 0 0 4px", 1).replace('"', "&quot;")
@@ -559,7 +561,8 @@ def order_sheet(s, held_q, avg, bought_day, why):
             f'<button class="mi-go" type="button" data-mi-side="sell" data-mi-go="sell" style="background:{dk.DOWN};" hidden>매도 주문</button></div>')
     data += f' data-feetip="{note}"'
     return (f'<div class="mi-sheet" data-mi-sheet {data} hidden><div>'
-            f'<div class="mi-top"><b>{esc(s["n"])} · 모의투자</b><a class="mi-x" data-mi-x aria-label="닫기">{X_SVG}</a></div>'
+            f'<div class="mi-top"><b>{esc(s["n"])} · 모의투자</b>'
+            f'<span class="mi-day">{day_label(s)}</span><a class="mi-x" data-mi-x aria-label="닫기">{X_SVG}</a></div>'
             f'<div class="mi-body"><div class="mi-seg"><a data-mi-tab="buy">매수</a><a data-mi-tab="sell">매도</a></div>'
             f'{price}{buy}{sell}</div>{foot}</div></div>')
 
@@ -591,9 +594,11 @@ sh.querySelectorAll('[data-mi-tab]').forEach(function(t){t.addEventListener('cli
 sh.querySelectorAll('[data-mi-q]').forEach(function(i){i.addEventListener('input',function(){calc(i.dataset.miQ);});});
 sh.querySelectorAll('[data-mi-chip]').forEach(function(ch){ch.addEventListener('click',function(){var side=ch.parentNode.dataset.miFor;
  sh.querySelector('[data-mi-q='+side+']').value=Math.max(1,Math.floor(MAX[side]*(+ch.dataset.miChip)));calc(side);});});
-document.querySelectorAll('[data-mi-open]').forEach(function(b){b.addEventListener('click',function(){sh.hidden=false;tab(b.dataset.miOpen);});});
-sh.querySelector('[data-mi-x]').addEventListener('click',function(){sh.hidden=true;});
-sh.addEventListener('click',function(e){if(e.target===sh)sh.hidden=true;});
+function lock(on){document.body.style.overflow=on?'hidden':'';}   /* 창이 열린 동안 뒤 내용이 밀리지 않게 */
+function close(){sh.hidden=true;lock(false);}
+document.querySelectorAll('[data-mi-open]').forEach(function(b){b.addEventListener('click',function(){sh.hidden=false;lock(true);tab(b.dataset.miOpen);});});
+sh.querySelector('[data-mi-x]').addEventListener('click',close);
+sh.addEventListener('click',function(e){if(e.target===sh)close();});
 sh.querySelectorAll('[data-mi-go]').forEach(function(b){b.addEventListener('click',function(){alert('목업: 주문이 접수되면 지갑의 체결 대기 주문에 들어갑니다.');});});
 sh.addEventListener('click',function(e){var ic=e.target.closest&&e.target.closest('[data-tip]');if(!ic||!sh.contains(ic))return;e.stopPropagation();
  var pop=document.createElement('div');pop.className='rt-pop';
@@ -601,7 +606,7 @@ sh.addEventListener('click',function(e){var ic=e.target.closest&&e.target.closes
  pop.querySelector('.rt-pop-title').textContent='수수료 · 유의 사항';
  var body=pop.querySelector('.rt-pop-body');ic.getAttribute('data-tip').split(/\\n/).forEach(function(t){var d=document.createElement('div');d.textContent=t;body.appendChild(d);});
  pop.addEventListener('click',function(ev){if(ev.target===pop||ev.target.className==='rt-pop-close')pop.remove();});document.body.appendChild(pop);});
-var demo=document.body.getAttribute('data-mi-demo');if(demo){sh.hidden=false;tab(demo);}
+var demo=document.body.getAttribute('data-mi-demo');if(demo){sh.hidden=false;lock(true);tab(demo);}
 })();</script>"""
 
 
