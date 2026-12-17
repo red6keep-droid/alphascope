@@ -236,12 +236,19 @@ def flow_chart():
     return dk.trend_card("처음 10억 대비 (%)", labels, [("내 자산", me, dk.CHART_MAIN, "solid"), ("시장 (코스피 · S&P 500 반반)", mk, dk.CHART_CMP, "dash")], pct)
 
 
-def small_head(text, tip):
+def small_head(text, tip, fold=None, opened=False):
     """작은 제목 = 종목 페이지 그래프 제목 꼴(dk.CHART_TITLE — 앞 ※ · 16 굵게) + ? 툴팁은 글자 끝 (12-16 사용자:
     `올해 낸 수수료 · 세금은?` · `받은 배당은?` · `해마다 성적은?` · 12-17 세금 탭 `올해 낸 비용은?`). 설명은 모두 이 ? 하나에.
-    ? 는 MY 의 tips_to_front 가 앞으로 옮기지 않게 주석으로 띄움."""
-    return (f'<div style="display:flex;align-items:center;position:relative;margin:24px 0 8px;padding:0 {dk.ALIGN_PX}px;">'
-            f'{dk.CHART_TITLE.replace("display:block;", "display:inline;")}{esc(text.rstrip("?"))}</span><!---->{dk.tip(tip).replace("top:-1px;", "top:0;")}</div>')   # 글자 끝 ? 뺌(툴팁 ? 와 두 개) · 툴팁 1 내림 (12-16 사용자)
+    ? 는 MY 의 tips_to_front 가 앞으로 옮기지 않게 주석으로 띄움.
+    fold = 제목 오른쪽 끝에 공식 접기 버튼(dk.fold_btn — 증시 전망 `현재 증시는?` 줄과 같은 꼴)을 두고 그 안을 접는다,
+    opened = 처음부터 펼친 채 (12-17 사용자 `올해 낸 수수료 · 세금은?`)."""
+    head = (f'{dk.CHART_TITLE.replace("display:block;", "display:inline;")}{esc(text.rstrip("?"))}</span><!---->{dk.tip(tip).replace("top:-1px;", "top:0;")}')   # 글자 끝 ? 뺌(툴팁 ? 와 두 개) · 툴팁 1 내림 (12-16 사용자)
+    row = f'display:flex;align-items:center;position:relative;margin:24px 0 8px;padding:0 {dk.ALIGN_PX}px;'
+    if fold is None:
+        return f'<div style="{row}">{head}</div>'
+    return (f'<details data-acc="1"{" open" if opened else ""} style="margin:0;">'
+            f'<summary style="list-style:none;cursor:pointer;{row}">{head}'
+            f'<span style="flex:1 1 auto;"></span>{dk.fold_btn()}</summary>{fold}</details>')
 
 
 def dot_rows(rows):
@@ -803,11 +810,11 @@ def alerts_body():
     """알림 = 정산이 회원 지갑 파일에 적는 것(새 요청 0). 읽음 표시는 이 브라우저에만. 보관 = 지갑의 거래 기록에 전부 남고, 알림 목록은 최근 30일."""
     A = [  # (읽음, 날짜 시각, 종류, 제목, 보조)
         (False, "11월 20일 16:05", "배당", "삼성전자 배당이 들어왔습니다", "800주 × 370원 = 296,000원 − 세금 15.4% · 받은 금액 250,416원"),
-        (False, "11월 14일 07:05", "체결", "애플 300주 매도가 체결되었습니다", "$231.40 · 받은 금액 $69,246.45 (수수료 0.25%) · 올해 양도세 계산에 들어갑니다"),
+        (False, "11월 14일 07:05", "체결", "애플 300주 매도가 체결되었습니다", "$231.40 · 정산 금액 $69,246.45 (수수료 0.25%) · 올해 양도세 계산에 들어갑니다"),
         (True, "11월 4일 07:05", "일부 체결", "마이크로소프트 매수가 일부만 체결되었습니다", "100주 중 64주 체결 · 36주는 체결 때 금액이 모자라 취소되었습니다"),
         (True, "10월 2일 16:05", "체결", "SK하이닉스 50주 매수가 체결되었습니다", "1,382,000원 · 수수료 0.015%"),
         (True, "9월 2일 16:05", "체결", "SK하이닉스 70주 매수가 체결되었습니다", "1,418,000원 · 수수료 0.015%"),
-        (True, "8월 19일 07:05", "체결", "테슬라 500주 매도가 체결되었습니다", "$331.20 · 받은 금액 $165,186.00"),
+        (True, "8월 19일 07:05", "체결", "테슬라 500주 매도가 체결되었습니다", "$331.20 · 정산 금액 $165,186.00"),
         (True, "8월 6일 07:05", "배당", "마이크로소프트 배당이 들어왔습니다", "200주 × $0.91 = $182.00 − 세금 15% · 받은 금액 $154.70"),
     ]
     COL = {"체결": "#111", "일부 체결": dk.WARN, "배당": "#6B7280"}

@@ -122,8 +122,12 @@ def grand_card(held):
         return (f'<span style="white-space:nowrap;font-size:{dk.TINY};color:{dk.NOTE};">{label}</span><span></span>'
                 f'<span style="white-space:nowrap;text-align:right;">{rate_html}</span><span style="white-space:nowrap;text-align:right;">{amount_html}</span>')
 
+    # 금액 오른쪽 접기 버튼 = 강조 카드 접기 버튼(dk.emph_fold_btn) — 바탕은 카드 색을 20% 밝게 해 카드 색이 비친다(이익 주황 · 손실 파랑 · 0 회색) (12-17 사용자)
+    bg, bd = dk.CARD_DIR[kind]
     top = (f'<div style="{ROW}"><span style="font-size:17px;line-height:24px;font-weight:700;color:#111;white-space:nowrap;">총 평가 금액</span>'
-           f'<span style="font-size:21px;line-height:28px;font-weight:800;color:#111;white-space:nowrap;">{won_html(val, 21)}</span></div>')   # 30 → 28 → 26 → 23 → 21
+           f'<span style="display:inline-flex;align-items:center;white-space:nowrap;">'
+           f'<span style="font-size:21px;line-height:28px;font-weight:800;color:#111;">{won_html(val, 21)}</span>'
+           f'{dk.emph_fold_btn(dk.lighten(bg), bd)}</span></div>')   # 30 → 28 → 26 → 23 → 21
     grid = [f'<span style="grid-column:1/-1;text-align:right;white-space:nowrap;font-size:{dk.TINY};color:{dk.NOTE};">{won_html(cost, 14)}</span>',   # 매수 금액 = 수익 금액 위 · 금액만 오른쪽 정렬, 회색 작은 글씨
             cells("수익 금액", updown(gain, won_html(gain, FS), FS, tri=False), updown(gain, f"{abs(gain / cost * 100):.1f}%", FS))]
     for m, head in (("us", "미국"), ("kr", "한국")):   # `미국 3종목`
@@ -138,7 +142,10 @@ def grand_card(held):
                           updown(v - c, won_html(v - c, FS), FS, tri=False), updown(v - c, f"{abs((v - c) / c * 100):.1f}%", FS)))
     sub = [f'<div style="{GRID}margin:6px 0 0;">{"".join(grid)}</div>']
     fx = ""   # 환율 줄 삭제 — 계산 기준은 맨 아래 작은 글씨
-    return dk.dcard(top + "".join(sub) + fx, kind)
+    # 아래 네 줄(매수 금액 · 수익 금액 · 미국 · 한국)은 접힌다 — 처음엔 펼친 채 (12-17 사용자)
+    body = (f'<details data-acc="1" open><summary style="list-style:none;cursor:pointer;display:block;">{top}</summary>'
+            f'{"".join(sub)}{fx}</details>')
+    return dk.dcard(body, kind)
 
 
 def stock_rows(rows, m, trend=False):
@@ -149,13 +156,13 @@ def stock_rows(rows, m, trend=False):
     - 숫자는 모두 보통 굵기(이름만 굵게). 수익률 ▲▼ + 증감 색, 수익금(원화)은 색만
     - trend=True (MY): 윗줄 맨 앞에 `▲상승추세` · `▼하락추세` 글자 14(200일 평균선 위 · 아래), 정보 사이는 점 없이 띄움 8"""
     out = []
-    LOGO = 22
+    LOGO = 35   # 보유 종목 `가격` 줄 로고 = 시총 목록과 같은 크기 (12-17 사용자)
     for i, (s, q, a) in enumerate(rows):
         c = s["p"]["c"]
         gain = (c - a) * q
         chg = s["p"]["chg"] or 0
         gk = gain * FX if m == "us" else gain   # 수익금 = 원화 (미국 종목은 환율로 바꿈, 평균 매수가는 산 통화 그대로)
-        left = stock_left(s, esc(f"{q:,}주 · 평균 ") + (esc(money(a, m)) if m == "us" else won_html(a, 14)))   # 원 = 띄우고 2 작게
+        left = stock_left(s, esc(f"{q:,}주 · 평균 ") + (esc(money(a, m)) if m == "us" else won_html(a, 14)), logo=LOGO)   # 원 = 띄우고 2 작게
         # 오른쪽 = 윗줄 `오늘 등락 · 수익률`(15px, 사이 가운데 점) · 아랫줄 수익금 — 숫자는 모두 보통 굵기, `오늘` 글자 없음 (12-16 사용자: 굵게 뺌 · 구분선 → 가운데 점)
         # 12-16 사용자: 추세를 등락 앞으로 · 사이 가운데 점 뺌(사이 = 띄움 8)
         right = (f'<span style="flex:none;display:flex;flex-direction:column;align-items:flex-end;white-space:nowrap;">'
@@ -187,10 +194,14 @@ WHITE_BTN = ("display:inline-flex;align-items:center;justify-content:center;box-
 GO = "border-color:#111;color:#111;"   # 실행 버튼(dk.BTN_GO) = 1px #111 테두리 · #111 굵은 글자 — 흰 버튼 꼴 위에 덮어씀
 
 
-def stock_left(s, sub_html):
-    """종목 줄 왼쪽 — 로고 · 한글 이름(굵게 16) · 보조 줄(회색 14, 이름 글자 선) — `수익` 탭 종목 줄과 같은 간격 · 배치."""
-    return (f'<span style="display:flex;align-items:flex-start;min-width:0;flex:1 1 auto;">'
-            f'<span style="flex:none;display:flex;height:24px;align-items:center;">{dk.ticker_logo(s["s"], 22).replace("vertical-align:-4px;", "vertical-align:0;")}</span>'
+def stock_left(s, sub_html, logo=22):
+    """종목 줄 왼쪽 — 로고 · 한글 이름(굵게 16) · 보조 줄(회색 14, 이름 글자 선) — `수익` 탭 종목 줄과 같은 간격 · 배치.
+    logo = 로고 지름. 28 이상이면 시총 목록(종목 모아보기 row_html)과 같은 큰 로고 — 이름과 11 띄우고 두 줄의 세로 가운데 (12-17 사용자)."""
+    big = logo >= 28
+    img = dk.ticker_logo(s["s"], logo).replace("vertical-align:-4px;", "vertical-align:0;")
+    img = img.replace("margin-right:6px;", "margin-right:11px;") if big else img
+    return (f'<span style="display:flex;align-items:{"center" if big else "flex-start"};min-width:0;flex:1 1 auto;">'
+            f'<span style="flex:none;display:flex;{"" if big else "height:24px;"}align-items:center;">{img}</span>'
             f'<span style="min-width:0;padding-right:8px;">'   # 긴 이름(한화에어로스페이스 · 삼성바이오로직스)이 오른쪽 숫자에 겹치지 않게 = 이름만 말줄임(관심 종목 차트 칸 이름과 같음), 보조 줄은 그대로
             f'<span style="display:block;font-size:16px;line-height:24px;font-weight:700;color:#111;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">{esc(s["n"])}</span>'
             f'<span style="display:block;margin-top:3px;font-size:{dk.TINY};line-height:{dk.LH_TINY};color:{dk.NOTE};white-space:nowrap;">{sub_html}</span></span></span>')   # 이름과 보조 줄 사이 +3 (12-16 사용자)

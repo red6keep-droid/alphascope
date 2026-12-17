@@ -303,7 +303,7 @@ def flow_block(ns, start, rows, note, extra=""):
             span = {"월별": "", "주별": "· 최근 6개월을 주마다 보여 줍니다.\n", "일별": "· 최근 3개월을 날마다 보여 줍니다.\n"}[per]
             tip = f"{span}· 점을 누르면 그날 날짜와 값이 나옵니다.\n· {note}" + (f"\n· {extra}" if extra else "")
             panes.append(f'<div data-flp="{c}|{per}"{"" if ci == 0 and pi == 0 else " hidden"}>{card}'
-                         f'<div style="display:flex;align-items:center;gap:4px;position:relative;padding:6px {dk.ALIGN_PX}px 4px;font-size:{dk.TINY};line-height:{dk.LH_TINY};color:{dk.NOTE};">'
+                         f'<div style="display:flex;align-items:center;gap:4px;position:relative;padding:8px {dk.ALIGN_PX}px 4px;font-size:{dk.TINY};line-height:{dk.LH_TINY};color:{dk.NOTE};">'
                          f'{tip_front(tip)}{esc(title)}</div></div>')   # 그래프 기준 한 줄 + 나머지 안내는 툴팁, ? 아이콘은 글자 앞 (12-16 사용자)
     seg = lambda k, xs: ('<div class="mkt-tabs seg-row" role="tablist">' + "".join(
         f'<button class="seg" type="button" data-fl="{k}:{x}" aria-selected="{"true" if i == 0 else "false"}">{x}</button>' for i, x in enumerate(xs)) + "</div>")
@@ -366,7 +366,7 @@ TAX_TIP = ("· 증권거래세 : 한국 주식을 팔 때 판 금액의 0.20%\n"
            "· 미국 주식 금액은 1달러 " + f"{MS.FX:,.0f}" + "원으로 바꿔 셉니다.")
 
 
-RATE_TIP = ("· 수익률 : 받은 금액 ÷ 산 금액 − 1\n· 받은 금액 : 판 금액 − 팔 때 수수료 − 증권거래세(한국)\n· 산 금액 : 그날 평균 매수가 × 수량 + 살 때 수수료\n"
+RATE_TIP = ("· 수익률 : 정산 금액 ÷ 산 금액 − 1\n· 정산 금액 : 판 금액에서 팔 때 수수료 · 증권거래세(한국)를 뺀, 계좌에 들어온 금액\n· 산 금액 : 그날 평균 매수가 × 수량 + 살 때 수수료\n"
             "· 미국 주식 양도세는 한 해를 모아 내므로 종목마다 빼지 않고 아래 `낸 수수료 · 세금`에 따로 적습니다.")
 
 
@@ -442,9 +442,9 @@ def hold_record(by_sym):
 def record_tabs(rec, by_sym, avg_map, why=None, paid=True, tail="", switch=True, split=False, extra=()):
     """기록 = 하위 탭 `매수 · 매도 · 수익률` (12-15 사용자).
       매수 = 추가 매수 · 직접 수정 · 처음 적음(평균 매수가가 바뀌는 줄) — 줄마다 낸 수수료
-      매도 = 판 줄 — 받은 금액(수수료 · 세금 뺌)
-      수익률 = 올해 판 종목마다 (받은 금액 − 산 금액) ÷ 산 금액 · 금액, 아래 낸 수수료 · 세금 합계. 수수료 · 세금 설명은 ? 툴팁.
-    산 금액 = 그날 평균 매수가 × 수량 + 살 때 수수료, 받은 금액 = 판 금액 − 팔 때 수수료 − 증권거래세(한국). 미국 = 원화로 바꿔 셈."""
+      매도 = 판 줄 — 정산 금액(판 금액에서 수수료 · 세금을 뺀 금액, 12-17 사용자: `받은 금액` 쓰지 않음)
+      수익률 = 올해 판 종목마다 (정산 금액 − 산 금액) ÷ 산 금액 · 금액, 아래 낸 수수료 · 세금 합계. 수수료 · 세금 설명은 ? 툴팁.
+    산 금액 = 그날 평균 매수가 × 수량 + 살 때 수수료, 정산 금액 = 판 금액 − 팔 때 수수료 − 증권거래세(한국). 미국 = 원화로 바꿔 셈."""
     def line(d, kind, name, amt, sub="", w="", fees=()):
         d = md(d)   # 날짜 = 11.20 꼴 (12-16)
         # 거래 줄 (12-15 모의투자 → 12-16 보유 종목도): 라벨 · 종목 이름 가운데 정렬, 수수료 · 증권거래세는 오른쪽 날짜 아래 = `10주 × 가격` 줄
@@ -481,7 +481,7 @@ def record_tabs(rec, by_sym, avg_map, why=None, paid=True, tail="", switch=True,
             tax_sum += krw(s, tax)
             g = krw(s, got - cost)
             us_gain += g if m == "us" else 0
-            sells.append(line(d, "매도", s["n"], f"{q:,}주 × {money(s, px)}", f"받은 금액 {money(s, got)}", why.get((d, sym), ""),
+            sells.append(line(d, "매도", s["n"], f"{q:,}주 × {money(s, px)}", f"정산 금액 {money(s, got)}", why.get((d, sym), ""),
                                   fees=[f"수수료 {money(s, f_sell)}"] + ([f"증권거래세 {money(s, tax)}"] if tax else [])))
             done.append((s["n"], q, d, avg, s, (got - cost) / cost * 100, g))
         elif kind == "배당" and s:
@@ -521,7 +521,7 @@ def record_tabs(rec, by_sym, avg_map, why=None, paid=True, tail="", switch=True,
     start = iso(rec[-1][0])   # `전체` = 처음 기록한 날부터
     profit = (f'<div data-rg data-rstart="{start}">' + period_bar(custom=not paid) + none + sumc + rcard(plc)
               + ('<div data-rsec>' + small_head("받은 배당은?", DIV_TIP) + rcard(divc) + '</div>' if divs else "") + '</div>'
-              + (small_head("올해 낸 수수료 · 세금은?", FEE_TIP + "\n" + TAX_TIP) + card(paidc) if paid else "") + tail)
+              + (small_head("올해 낸 수수료 · 세금은?", FEE_TIP + "\n" + TAX_TIP, fold=card(paidc)) if paid else "") + tail)
     if split:   # `거래`(매수 · 매도)와 `수익`을 따로 탭으로 — (거래, 수익) 둘로 돌려줌 (12-15 사용자: 기록 → 거래 · 수익 분리)
         k = "rec" if paid else "recmi"
         # 모의투자 `매수 | 매도` = 고른 칸 테두리 · 글자를 매수 빨강 · 매도 파랑으로 (12-15 사용자). 옆 칸과 테두리를 겹쳐 고른 칸 선이 바깥 선 자리에
