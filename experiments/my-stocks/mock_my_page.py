@@ -889,7 +889,7 @@ def rank_open():
     기간 = `1개월 · 3개월 · 올해` 스위치(종목 탭 `가격 | 차트`와 같은 꼴) → 내 순위 카드(몇 위 · 상위 몇 % · 내 수익률 vs 시장) → 전체 순위(5줄 + 펼침),
     시장(코스피 · S&P 500) 줄이 순위 사이에 끼어 시장보다 잘했는지 바로 보임. 설명은 아래 한 줄 ? 툴팁."""
     import random
-    me_by = {"1개월": (1688, -1.1, 0.4, 47), "3개월": (1204, -2.4, -6.8, 41), "올해": (941, -2.4, -6.8, 38)}   # 내 순위 · 내 % · 시장 % · 시장보다 잘한 사람 %
+    me_by = {"1개월": (1688, -1.1), "3개월": (1204, -2.4), "올해": (941, -2.4)}   # 내 순위 · 내 %
     total = 3812
     panes = []
     for pi, per in enumerate(("1개월", "3개월", "올해")):
@@ -921,7 +921,7 @@ def rank_open():
                         f'<span style="font-size:16px;line-height:24px;font-weight:700;">{MS.updown(r, f"{abs(r):.1f}%", 16)}</span></span>')
         shown_n = sum(1 for r in rows[:6] if "background:#F8FAFC" not in r)   # 보이는 참가자 수(시장 줄 빼고)
         lst = dk.fold_card("".join(rows[:6]), "".join(rows[6:]), f"{total - shown_n:,}명 더 보기")
-        pos, mine, mkt, beat = me_by[per]
+        pos, mine = me_by[per]
         upper = round(pos / total * 100)
         me = (f'<div data-cards="1" style="margin:0 0 8px;"><div style="background:#F8FAFC;border:1px solid #E2E8F0;border-radius:10px;padding:16px 14px;">'
               f'<div style="display:flex;justify-content:space-between;align-items:baseline;gap:12px;"><span style="font-size:17px;line-height:24px;font-weight:700;color:#111;">내 순위</span>'
@@ -929,8 +929,7 @@ def rank_open():
               f'<div style="text-align:right;font-size:14px;line-height:20px;color:{dk.NOTE};margin:0 0 8px;">상위 {upper}%</div>'
               f'<span aria-hidden="true" style="display:block;height:1px;background:#E2E8F0;margin:0 0 8px;"></span>'
               f'<div style="display:flex;justify-content:space-between;font-size:15px;line-height:24px;color:#333;"><span>내 수익률</span><b>{MS.updown(mine, f"{abs(mine):.1f}%", 15)}</b></div>'
-              f'<div style="display:flex;justify-content:space-between;font-size:15px;line-height:24px;color:#333;"><span>같은 기간 시장</span><span>{MS.updown(mkt, f"{abs(mkt):.1f}%", 15)}</span></div>'
-              f'<div style="display:flex;justify-content:space-between;font-size:15px;line-height:24px;color:#333;"><span>시장보다 잘한 사람</span><span>{beat}%</span></div></div></div>')
+              '</div></div>')
         tip = ("· 순위 = 고른 기간의 수익률 순서, 매일 장 마감 뒤 다시 매깁니다.\n· 최대 손실 = 그 기간 가장 높았던 날에서 가장 크게 떨어진 폭입니다.\n"
                "· 한 종목 = 가장 큰 종목이 자산에서 차지하는 비중, 80% 이상은 빨간 글씨입니다.\n· 회차가 바뀐 지 30일이 안 된 참가자는 빠집니다.\n· " + MI.DISCLAIM)
         panes.append((per, me + dk.sub_label("전체 순위는?") + lst + foot_tip("매일 장 마감 뒤 갱신", tip)))

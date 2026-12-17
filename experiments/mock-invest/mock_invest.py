@@ -94,26 +94,20 @@ def totals(held):
 
 
 def wallet_head(held):
-    """맨 위 = 총자산 · 처음 10억 대비 · 같은 기간 시장 (보유 종목 grand_card 와 같은 꼴)."""
+    """맨 위 = 총자산 · 처음 10억 대비 수익 (보유 종목 grand_card 와 같은 꼴, 시장 비교 줄 없음)."""
     stock, total = totals(held)
     gain = total - START
     kind = "positive" if gain > 0 else "negative" if gain < 0 else "neutral"
     ROW = "display:flex;justify-content:space-between;align-items:baseline;gap:12px;"
     FS = 15
     GRID = f"display:grid;grid-template-columns:auto 1fr auto auto;column-gap:10px;align-items:baseline;font-size:{FS}px;line-height:22px;color:#333;"
-    RULE = f'<span aria-hidden="true" style="grid-column:1/-1;height:1px;background:{dk.CARD_DIR[kind][1]};margin:8px 0;"></span>'   # 가운데 선 = 카드 테두리 색(바탕보다 진한 같은 색 — 주황 · 파랑 · 회색 카드마다)
 
     def cells(label, amount_html, rate_html=""):
         return (f'<span style="white-space:nowrap;font-size:{dk.TINY};color:{dk.NOTE};">{label}</span><span></span>'
                 f'<span style="white-space:nowrap;text-align:right;">{rate_html}</span><span style="white-space:nowrap;text-align:right;">{amount_html}</span>')
-    mkt = -6.8   # 같은 기간 시장(코스피 · S&P 500 반반, 예시)
     top = (f'<div style="{ROW}"><span style="font-size:17px;line-height:24px;font-weight:700;color:#111;white-space:nowrap;">총자산</span>'
            f'<span style="font-size:21px;line-height:28px;font-weight:800;color:#111;white-space:nowrap;">{MS.won_html(total, 21)}</span></div>')
-    rel = gain / START * 100 - mkt
-    grid = [cells("수익 금액", MS.updown(gain, MS.won_html(gain, FS), FS, tri=False), MS.updown(gain, pctv(gain / START * 100), FS)),
-            RULE,
-            cells("같은 기간 시장", MS.updown(mkt, pctv(mkt), FS)),   # 값 = 맨 오른쪽 칸(빈 칸에 두면 오른쪽이 비어 보인다)
-            cells("시장 대비", MS.updown(rel, f"{abs(rel):.1f}%p", FS))]
+    grid = [cells("수익 금액", MS.updown(gain, MS.won_html(gain, FS), FS, tri=False), MS.updown(gain, pctv(gain / START * 100), FS))]
     return dk.dcard(top + f'<div style="{GRID}margin:6px 0 0;">{"".join(grid)}</div>', kind)
 
 
@@ -334,7 +328,7 @@ def ranking_page():
     seg = f'<div style="display:grid;grid-template-columns:repeat(3,1fr);border:1px solid #E2E8F0;border-radius:8px;overflow:hidden;margin:0 0 10px;">{TABS}</div>'
     me = dk.dcard(f'<div style="display:flex;justify-content:space-between;align-items:baseline;gap:12px;"><span style="font-size:17px;line-height:24px;font-weight:700;color:#111;">내 순위 · 공부하는개미</span>'
                   f'<span style="font-size:21px;line-height:28px;font-weight:800;color:#111;">1,204위</span></div>'
-                  f'<div style="font-size:15px;line-height:22px;color:#333;margin:4px 0 0;">참가자 3,812명 중 상위 32% · 3개월 {MS.updown(-2.4, "2.4%", 15)} · 시장보다 잘한 사람 41%</div>', "neutral")
+                  f'<div style="font-size:15px;line-height:22px;color:#333;margin:4px 0 0;">참가자 3,812명 중 상위 32% · 3개월 {MS.updown(-2.4, "2.4%", 15)}</div>', "neutral")
     body = (f'<p data-seo-lead="1" style="{dk.SEO_LEAD}">가상의 10억 원으로 실전 규칙대로 투자한 참가자들의 성적입니다. 수익률과 함께 가장 크게 잃은 폭 · 가장 큰 종목 비중을 나란히 보여 드립니다.</p>'
             + seg + me + lst
             + f'<p style="{MS.SMALL}">순위 = 기간 수익률 · 회차가 바뀐 지 30일이 안 된 참가자는 빠짐 · 매일 장 마감 뒤 갱신. 가장 큰 종목 비중 80% 이상은 빨간 글씨.</p>'
