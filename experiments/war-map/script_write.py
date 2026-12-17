@@ -36,6 +36,8 @@ def put(line, key, value):
     if mark not in line:
         return line
     jong = has_batchim(value)
+    if mark + "이다" in line:   # `남은 것은 {다음}이다.` — 받침이 없으면 `지표다.`(`이` → `가` 로 바꾸지 않는다)
+        return line.replace(mark + "이다", value + ("이다" if jong else "다"))
     for a, b in JOSA:
         if mark + a in line:
             return line.replace(mark + a, value + (a if jong else b))

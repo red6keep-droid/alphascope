@@ -113,6 +113,34 @@ def pick_pair(branch, card, used):
 
 # ── 6단계 칸 틀 ────────────────────────────────────────
 
+def frame_parts(frames, f, turn=None):
+    """틀의 조각 목록 — `@이름` 조각은 고정 문장 묶음(pools)에서 한 문장으로 바꾼다.
+
+    turn = 묶음 이름 → 그 묶음을 지금까지 쓴 횟수. 그 횟수만큼 돌려 쓰고 하나 올린다(같은 고정 문장이
+    편마다 되풀이되지 않게). turn 이 없으면 묶음의 첫 문장(빈칸이 무엇인지만 볼 때)."""
+    out = []
+    for p in f["parts"]:
+        if p.startswith("@"):
+            pool = frames["pools"][p[1:]]
+            k = 0 if turn is None else turn.get(p[1:], 0)
+            if turn is not None:
+                turn[p[1:]] = k + 1
+            p = pool[k % len(pool)]
+        out.append(p)
+    return out
+
+
+def pool_turns(frames, usage):
+    """지난 편들이 고정 문장 묶음을 몇 번씩 썼는지 — 사용 기록의 틀 번호로 센다."""
+    by_id = {f["id"]: f for f in frames["frames"]}
+    turn = {}
+    for r in usage:
+        for p in by_id.get(r.get("frame"), {}).get("parts", []):
+            if p.startswith("@"):
+                turn[p[1:]] = turn.get(p[1:], 0) + 1
+    return turn
+
+
 def pick_frame(frames, role, direction, scene, have, mkt, history=(), used=()):
     """쓸 수 있는 틀 가운데 ① 재료에 있는 빈칸을 더 많이 쓰는 것 ② 오래 안 쓴 것 ③ 국면 전용 먼저.
 
@@ -129,7 +157,7 @@ def pick_frame(frames, role, direction, scene, have, mkt, history=(), used=()):
     fit = [f for f in fit if f["id"] not in used] or fit
 
     def used(f):   # 재료에 있는데 이 틀이 안 쓰는 빈칸이 있으면 뒤로(원인이 있는 날에 원인 없는 틀을 쓰지 않음)
-        return sum(1 for b in BLANKS if have.get(b) and ("{" + b + "}") in " ".join(f["parts"]))
+        return sum(1 for b in BLANKS if have.get(b) and ("{" + b + "}") in " ".join(frame_parts(frames, f)))
 
     def ago(f):    # 오래 안 쓴 틀 먼저(한 번도 안 쓴 것 = -1)
         return len(history) - 1 - history[::-1].index(f["id"]) if f["id"] in history else -1
@@ -147,10 +175,10 @@ def move_word(frames, direction, k, avoid=""):
 
 # ── 조립 ───────────────────────────────────────────────
 
-def fill(frame, parts):
-    """틀의 조각에 값을 끼운다. 값이 없는 조각(조연 · 고지)은 통째로 뺀다."""
+def fill(texts, parts):
+    """틀의 조각(frame_parts 가 돌려준 것)에 값을 끼운다. 값이 없는 조각(조연 · 고지)은 통째로 뺀다."""
     out = []
-    for p in frame["parts"]:
+    for p in texts:
         key = p.strip("{}") if p.startswith("{") and p.endswith("}") else None
         if key in parts:
             if parts[key]:
@@ -183,6 +211,7 @@ def match(scene, date, mkt, n=2, bases=None, usage=None, values=None, have=None,
         if f:
             hist.setdefault(f.split("-")[0], []).append(f)
     editions = len({(r["date"], r["mkt"]) for r in usage})
+    turn = pool_turns(frames, usage)
 
     streak = values.get("streak") or ""
     cont = "째" in streak                      # 같은 방향 이틀째부터 = 이어짐 한마디(설계 3-4 ④)
@@ -215,12 +244,13 @@ def match(scene, date, mkt, n=2, bases=None, usage=None, values=None, have=None,
         fr = pick_frame(frames, role, direction, scene, have_cut, mkt, hist.get(role, ()), used_frames)
         if fr:
             used_frames.add(fr["id"])
+        texts = frame_parts(frames, fr, turn) if fr else []
         parts = {"장면": line, "조연": br.get("support"),
-                 "움직임": move_word(frames, direction, editions, " ".join(fr["parts"]) if fr else "")}
+                 "움직임": move_word(frames, direction, editions, " ".join(texts))}
         if p["slot"] == 1:
             parts["고지"] = hill_line(values.get("hill"))
             parts["세기"] = end_line(values)
-        lines = fill(fr, parts) if fr else [line]
+        lines = fill(texts, parts) if fr else [line]
         cuts.append({"slot": p["slot"], "role": role, "card": p["card"], "file": card.get("file"),
                      "branch": br["id"], "frame": fr["id"] if fr else None, "weather": weather, "time": time,
                      "edit": edit, "spare_used": line == br["spare"] and bool(br["pairs"]),
@@ -278,6 +308,10 @@ def simulate(days, n=2, show=0):
     print("쓴 칸 틀:", dict(collections.Counter(c.get('frame') for c in cuts).most_common()))
     print(f"대본 없는 칸 {len(no_script)} · 틀 없는 칸 {len(no_frame)} · 예비 문장 {len(spare)} · 실내(바탕 그대로) {len(keep)}")
     print("빈칸 쓰임:", dict(blanks))
+    moves = "|".join(w for ws in frames["moves"].values() for w in ws)
+    fixed = collections.Counter(re.sub(r"(%s)\.$" % moves, "{움직임}.", l) for c in cuts for l in c.get("lines", [])
+                                if "{" in l or l in sum(frames["pools"].values(), []))
+    print("틀 문장 쓰임:", dict(fixed.most_common()))
     say = [o["say"] for _, o in outs if o["say"]]
     print(f"한마디 있는 편 {len(say)} / {len(outs)} · 이어짐 {sum(1 for _, o in outs if o['cont'])}")
     for values, o in outs[:show]:
