@@ -9,7 +9,7 @@
 - 증권신고서 · 투자설명서(A23-2 보호예수 · N8 매물 부담 · C⑤ 신용평가): 전 시장(새 상장 회사 포함) 원문에서
   `보호예수 · 의무보유 · 매각제한` · `신용등급 · 신용평가` 가 든 문단을 그대로 → records/offers/kr
 - 방향 칸(재료 지도 8절 · material_map.kr_doc_dir): 증자 · 사채 배정 방식 · 공급계약 정정 금액 · 합병 존속 · 소멸 ·
-  분할 방법 · 소송 피고 · 잠정실적 영업이익 전년 대비 · 임원 · 대주주 사고팔기 · 주식 담보 · 타법인 주식 취득 상대 · 채무보증 · 자금대여 상대를 서식 칸에서 읽어 방향 · 어떻게 · 사실 칸 → records/disclosure_docs/kr
+  분할 방법 · 소송 피고 · 잠정실적 영업이익 전년 대비 · 현금배당 앞 배당 대비(같은 회사 · 같은 갈래의 앞 결정 원문 — 우리 기록 먼저, 없으면 DART 목록 1 ~ 5번 + 원문 · 12-18) · 임원 · 대주주 사고팔기 · 주식 담보 · 타법인 주식 취득 상대 · 채무보증 · 자금대여 상대를 서식 칸에서 읽어 방향 · 어떻게 · 사실 칸 → records/disclosure_docs/kr
   (원문은 날마다 받고 버리니, 읽은 결과를 남겨야 지난 날을 다시 부르지 않는다)
 - 자유 문장 공시(투자판단 관련 주요경영사항 · 기타경영사항 · 소송 등의 판결 · 결정): 원문 내용을 Gemini 가 읽고 파이썬이 검사(disclosure_read.py)
   → 같은 records/disclosure_docs/kr 에 방향 · 검사 결과(통과 · 버림 · 갈림 · 읽지 못함) · 모델 · 프롬프트 판. 키 = GEMINI_API_KEY(없으면 건너뜀)
@@ -42,7 +42,8 @@ READS = re.compile(r"유상증자|사채권발행|청약결과|합병|주식교�
                    r"|타법인주식및출자증권(?:취득|양수)|특수관계인에대한출자|특수관계인으로부터주식의취득|채무보증|자금대여|타인에대한담보제공|특수관계인에대한담보제공"   # 취득 · 양수 · 보증 · 담보 · 대여
                    r"|조회공시요구(?!.*답변)|기업가치제고계획예고|중대재해발생|지주회사의자회사편입|증권발행실적보고서"
                    r"|신탁계약해지결과보고서|전환가액의조정|행사가액의조정|주권매매거래정지"
-                   r"|주식배당결정|자기전환사채매도|전환사채매수선택권행사자지정|유형자산취득")   # 사실 칸(11-8)   # 둘째 묶음(12-15)
+                   r"|주식배당결정|자기전환사채매도|전환사채매수선택권행사자지정|유형자산취득"   # 사실 칸(11-8)   # 둘째 묶음(12-15)
+                   r"|현금ㆍ현물배당결정")   # 앞 배당과 견줌(12-18 · dividend_vs_prev)
 # 방향은 이름으로 정해져도 사실 칸(사슬 단계 · 크기 조건)을 남기려고 원문을 읽는 이름(기준 11-8)
 FACTS = re.compile(r"주식배당결정|자기전환사채매도|전환사채매수선택권행사자지정|유형자산취득")
 NEXT = r"(?=\s(?:\d+\.\s|회사와의 관계|- |판매ㆍ공급지역|계약기간|시작일|종료일|주요 계약조건|최근매출액|매출액대비|대규모법인여부|$))"
@@ -67,6 +68,82 @@ def _text_of(key, no):
         t = z.read(name).decode("utf-8", "ignore")
         parts.append(re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", t)))
     return " ".join(parts)
+
+
+LIST = "https://opendart.fss.or.kr/api/list.json"
+_CORP = {}
+
+
+def corp_code_of(key, code):
+    """종목 코드 → DART 회사 번호(corpCode.xml · 한 실행에 한 번)."""
+    if not _CORP:
+        r = requests.get("https://opendart.fss.or.kr/api/corpCode.xml", params={"crtfc_key": key}, timeout=60)
+        z = zipfile.ZipFile(io.BytesIO(r.content))
+        x = z.read(z.namelist()[0]).decode("utf-8", "ignore")
+        for blk in re.findall(r"<list>(.*?)</list>", x, re.S):   # 회사 하나씩 — 종목 코드가 빈 회사를 건너뛰며 다른 회사와 짝짓지 않게
+            cc, sc = re.search(r"<corp_code>(\d+)</corp_code>", blk), re.search(r"<stock_code>\s*(\d{6})\s*</stock_code>", blk)
+            if cc and sc:
+                _CORP[sc.group(1)] = cc.group(1)
+        _CORP.setdefault("", "")
+    return _CORP.get(str(code or ""))
+
+
+def _div_group(kind):
+    return "결산" if kind == "결산배당" else "중간 · 분기" if kind in ("중간배당", "분기배당") else kind
+
+
+DIV_DAYS = 400   # 같은 갈래의 가장 가까운 앞 배당 — 결산 = 앞 해 결산 · 분기 배당 회사 = 바로 앞 분기 · 한 해 한 번 중간배당(반기 · 자회사) = 앞 해 중간
+
+
+def dividend_prev(key, own, code, no, date, now):
+    """같은 회사 · 같은 갈래(결산 / 중간 · 분기) · 같은 자회사의 바로 앞 배당 결정. 우리 기록 먼저, 없으면 DART 목록 → 원문.
+    → (앞 배당 사실 칸 + prev_id · prev_date · prev_from) 또는 None(창 안에 없음) · 못 찾으면 예외."""
+    import datetime as dt
+    grp = _div_group(now.get("div_kind"))
+    days = DIV_DAYS
+    start = (dt.date.fromisoformat(date) - dt.timedelta(days=days)).isoformat()
+    sub = lambda f: re.sub(r"\(주\)|㈜|주식회사|\s", "", str(f.get("sub") or ""))   # noqa: E731 — `(주)경남은행` = `경남은행`
+    same = lambda f: _div_group(f.get("div_kind")) == grp and sub(f) == sub(now)   # noqa: E731
+    mine = [r for r in own if r.get("code") == code and start <= r["date"] <= date and r["id"] < f"kr/{no}"
+            and "현금ㆍ현물배당결정" in str(r.get("title", "")).replace(" ", "") and same(r)]
+    if mine:
+        r = max(mine, key=lambda r: r["id"])
+        return {"dps": r.get("dps"), "total": r.get("total"), "div_kind": r.get("div_kind"),
+                "prev_id": r["id"], "prev_date": r["date"], "prev_from": "기록"}
+    cc = corp_code_of(key, code)
+    if not cc:
+        raise ValueError("회사 번호 없음")
+    found = []
+    for page in range(1, 6):
+        r = requests.get(LIST, params={"crtfc_key": key, "corp_code": cc, "bgn_de": start.replace("-", ""), "end_de": date.replace("-", ""),
+                                       "pblntf_ty": "I", "page_no": page, "page_count": 100}, timeout=60)
+        time.sleep(0.3)
+        j = r.json()
+        if j.get("status") == "013":   # 조회 결과 없음
+            break
+        if j.get("status") != "000":
+            raise ValueError(f"DART 목록 {j.get('status')}")
+        found += [x for x in j.get("list") or [] if "현금ㆍ현물배당결정" in x.get("report_nm", "").replace(" ", "") and x["rcept_no"] < no
+                  and ("자회사" in x["report_nm"]) == bool(now.get("sub"))]
+        if page >= int(j.get("total_page") or 1):
+            break
+    for x in sorted(found, key=lambda x: x["rcept_no"], reverse=True)[:12]:   # 정정이 원래 공시보다 뒤라 먼저 잡힘 · 지주는 자회사가 여럿이라 넉넉히
+        f = MM.kr_dividend_facts(text_of(key, x["rcept_no"]))
+        if same(f):
+            d = x["rcept_dt"]
+            return {**f, "prev_id": f"kr/{x['rcept_no']}", "prev_date": f"{d[:4]}-{d[4:6]}-{d[6:]}", "prev_from": "DART"}
+    return None
+
+
+def dividend_vs_prev(key, own, r, no, date, facts):
+    """현금ㆍ현물배당결정 → (방향, 어떻게, 사실 칸 + 앞 배당). 특별배당 = 한 번 더 주는 돈이라 견주지 않음."""
+    if facts.get("div_kind") == "특별배당":
+        return MM.UP, "원문:특별배당(한 번 더 줌)", facts
+    prev = dividend_prev(key, own, r.get("c"), no, date, facts)
+    dr, how = MM.dividend_dir(facts, prev)
+    if prev:
+        facts = {**facts, **{f"prev_{k}" if not k.startswith("prev_") else k: v for k, v in prev.items() if k in ("dps", "total", "prev_id", "prev_date", "prev_from")}}
+    return dr, how, facts
 
 
 def contract_fields(txt):
@@ -415,7 +492,7 @@ def record(rec, windows, key=None):
                        "corp": r.get("n"), "corp_code": r.get("k"), "title": r.get("t"),
                        "lockup": snippets(txt, r"보호예수|의무보유|매각제한|매도제한"),
                        "rating": snippets(txt, r"신용등급|신용평가", width=400, most=4)})
-    rows_d = []
+    rows_d, own = [], None
     for no, r in sorted(dirs.items()):
         if f"kr/{no}" in have_d:
             continue
@@ -424,6 +501,11 @@ def record(rec, windows, key=None):
                 dr, how, facts = None, "정정:첨부 서류만(새 재료 아님)", {}
             else:
                 dr, how, facts = MM.kr_doc_dir(r.get("t"), text_of(key, no))
+                if how == "원문:앞 배당과 견줌":
+                    d = r["d"]
+                    if own is None:
+                        own = _rows(rec, "disclosure_docs/kr")
+                    dr, how, facts = dividend_vs_prev(key, own + rows_d, r, no, f"{d[:4]}-{d[4:6]}-{d[6:]}", facts)
         except Exception:  # noqa: BLE001
             fail += 1
             continue

@@ -200,7 +200,7 @@ KR_DIR_RULES = [
     (("자기주식취득", "주식소각", "무상증자"), (UP, "이름")),
     (("감자결정",), (DOWN, "이름")),
     (("주식분할결정", "주식병합결정"), (None, "방향 모름:주식 분할 · 병합")),
-    (("현금ㆍ현물배당결정",), (None, "원문:배당 늘림 · 줄임(앞 해 대비)")),
+    (("현금ㆍ현물배당결정",), (None, "원문:배당 늘림 · 줄임(앞 배당 대비)")),
     (("기업가치제고계획",), (None, "원문:주주환원 내용")),
     (("생산재개",), (UP, "이름")),
     (("생산중단",), (DOWN, "이름")),
@@ -296,6 +296,44 @@ def _clean(text):
     """DART document.xml 텍스트 → 서식 앞 스타일을 벗긴 한 줄."""
     t = re.sub(r"\s+", " ", str(text or ""))
     return t.split("text-align:left; } ", 1)[-1].strip()
+
+
+def kr_dividend_facts(text):
+    """현금ㆍ현물배당결정 서식 칸 — 배당구분 · 1주당 배당금(보통주) · 배당금총액 · 배당기준일 · 자회사명(자회사 공시).
+    서식에 앞 배당이 없어 늘림 · 줄임은 dart_docs.dividend_vs_prev 가 같은 회사의 앞 배당 결정과 견준다."""
+    t = _clean(text)
+    kind = re.search(r"배당구분 (결산배당|중간배당|분기배당|특별배당|\S+)", t)
+    dps = re.search(r"1주당 배당금\(원\) 보통주식 ([\d,.]+|-)", t)
+    tot = re.search(r"배당금총액\(원\) ([\d,]+)", t)
+    day = re.search(r"배당기준일 (\d{4}-\d{2}-\d{2})", t)
+    sub = re.search(r"자회사명 ?: ?([^\s※]+(?: ?\(주\))?)", t)
+    return {"div_kind": kind.group(1) if kind else None,
+            "dps": _num(dps.group(1)) if dps and dps.group(1) != "-" else (0.0 if dps else None),
+            "total": _num(tot.group(1)) if tot else None, "base_day": day.group(1) if day else None,
+            "sub": sub.group(1) if sub else None}
+
+
+def dividend_dir(now, prev):
+    """배당 하나를 같은 갈래의 앞 배당과 견준다 → (방향, 어떻게). 주주에게는 1주당 금액이 몫이라 1주당을 먼저 본다.
+    1주당이 같으면 총액이 달라도(소각 · 증자로 주식 수만 바뀜) 같음. 1주당과 총액이 반대쪽이면 분할 · 병합 · 증자로 주식 수가 크게 바뀐 것 = `갈림`.
+    자회사 배당(지주가 받는 돈)은 총액만."""
+    who = "자회사 배당(지주가 받는 금액) " if now.get("sub") else ""
+    if now.get("dps") == 0 or now.get("total") == 0:
+        return DOWN, f"원문:{who}배당 없음"
+    if not prev:
+        return UP, f"원문:{who}배당 시작 · 다시 시작(앞 배당 결정 없음)"
+    sign = lambda a, b: None if a is None or b is None else (a > b) - (a < b)   # noqa: E731
+    d_total = sign(now.get("total"), prev.get("total"))
+    d_dps = d_total if now.get("sub") else sign(now.get("dps"), prev.get("dps"))
+    if d_dps is None:
+        d_dps = d_total
+    if d_dps is None:
+        return None, "원문:앞 배당 금액을 못 읽음"
+    if d_dps == 0:
+        return None, f"원문:{who}앞 배당과 같음(새 재료 아님)"
+    if d_total is not None and d_total == -d_dps:
+        return None, f"갈림:{who}1주당 · 총액이 다른 쪽(주식 수가 크게 바뀜)"
+    return (UP, f"원문:{who}배당 늘림") if d_dps > 0 else (DOWN, f"원문:{who}배당 줄임")
 
 
 def _num(s):
@@ -480,6 +518,11 @@ def kr_doc_dir(title, text):
         return None, "대표 변경(방향 없음)", facts
     if "신규시설투자" in tt:
         return None, "시설 투자(투자판단 표 라 — 없음)", facts
+    if "현금ㆍ현물배당결정" in tt:   # 앞 배당과 견주기는 dart_docs(같은 회사의 앞 결정 원문)
+        facts.update(kr_dividend_facts(text))
+        if "정정" in tt:
+            return None, "정정:배당 내역 고침", facts
+        return None, "원문:앞 배당과 견줌", facts
     if "주식배당결정" in tt:   # 1주당 배당 주식 수가 클수록 무상증자에 가까움 — 사슬 K18(결정 → 배당기준일 → 정기 주총 확정)
         per = re.search(r"1주당 ?배당주식수 ?\(주\) ?보통주식 ([\d.]+)", t)
         tot = re.search(r"배당주식총수 ?\(주\) ?보통주식 ([\d,]+)", t)
