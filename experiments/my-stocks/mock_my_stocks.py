@@ -6,8 +6,8 @@
 구글 로그인은 `다른 기기로 옮기기` 때만 — 서버(Firestore)에 사본 1개를 10일만 두고, 받으면 바로 지운다. 선착순 10명 · 남은 자리 · 자리 회수는 없앴다.
 
 화면 (12-14 밤: 보유 종목 화면은 MY 페이지 `보유 종목` 탭으로 옮김 — mock_my_page.py. 이 파일은 부품 · 옮기기 두 화면만):
-  mock_my-page-send.html     보내기를 누른 뒤 — 보관 기한 · 받는 법 · 지금 지우기 (MY 설정 → 다른 기기로 옮기기)
-  mock_my-page-receive.html  새 기기에서 받아 오기 — 보관된 목록 · 받아 오기 · 지우기
+  mock_my-page-move.html     다른 기기로 옮기기 한 화면 — 이 기기의 내용 · 보내기 · 받아 오기 · 자세히 보기 (MY 설정 → 다른 기기로 옮기기, 12-18)
+  mock_my-page-send.html · -receive.html  옛 두 화면(휴지통 — 한 화면으로 합침)
 기본값(열린 질문): 운영자는 보지 않는다 · 알림 없음.
 가격 = 검색 색인(site-search/output/search_index.json, 블로그가 이미 올리는 것) 종가. 보유 수량 · 평균 매수가는 예시 값이다. 인터넷 · AI 0.
 """
@@ -497,6 +497,66 @@ def picker_js(st):
             "inp.addEventListener('blur',close);});})();</script>")
 
 
+MOVE_PAGE = "mock_my-page-move.html"   # 옮기기 한 화면(보내기 · 받아 오기, 12-18 사용자) — 옛 -send · -receive 두 화면을 합침
+ORANGE_BTN = WHITE_BTN + "background:#F97316;border-color:#F97316;color:#fff;"
+
+
+def move_rows(held, attr=""):
+    """옮기는 내용 = 줄 세 개(왼쪽 이름표 · 오른쪽 개수). 보유 · 관심 줄은 누르면 종목 이름이 펼쳐진다 (12-18 사용자: 이름표와 종목이 구분 안 됨)."""
+    def line(label, value, names=None, first=False):
+        sep = "" if first else dk.MULTI_SEP
+        head = (f'<span style="font-size:16px;line-height:24px;color:#333;">{label}</span>'
+                f'<span style="display:inline-flex;align-items:center;gap:4px;font-size:16px;line-height:24px;font-weight:700;color:#111;">{value}{dk.ACC_CHEV if names else ""}</span>')
+        if not names:
+            return f'<span style="display:block;{sep}"><span style="{dk.MULTI_ROW}">{head}</span></span>'
+        return (f'<details data-acc="1" style="display:block;{sep}"><summary style="list-style:none;cursor:pointer;{dk.MULTI_ROW}">{head}</summary>'
+                f'<div style="padding:0 12px 12px;font-size:14px;line-height:22px;color:#6B7280;white-space:normal;word-break:keep-all;">{esc(" · ".join(names))}</div></details>')
+    return (f'<div data-cards="1" {attr} style="margin:0 0 8px;"><span style="{dk.MULTI}">'
+            + line("보유 종목", f"{len(held)}개", [s["n"] for s, _, _ in held], True)
+            + line("관심 종목", f"{len(WATCH)}개", WATCH)
+            + line("홈 첫 화면", "미국") + '</span></div>')
+
+
+def move_page(held):
+    """다른 기기로 옮기기 = 한 화면 (12-18 사용자).
+      처음: 한 줄 설명 → `이 기기의 내용` 줄 세 개 → 보내기(주황) · 받아 오기(흰) → `자세히 보기` 접기(보관 · 지움 · 열람 안 함).
+      보내기 → (구글 로그인) → 같은 자리에 `보냈습니다` 그림 판. 받아 오기 → (구글 로그인) → 보낸 날 · 받은 내용 줄 세 개 → 취소 · 이 내용으로 바꾸기.
+      ?r=1 = 받아 오기 상태로 열림(보유 종목 빈 화면의 `받아 오기` 링크). 계산 기준 · 저장 방식 문단 · 지금 지우기 버튼은 뺌."""
+    title = lambda t: f'<div style="margin:16px 0 8px;padding:0 {dk.ALIGN_PX}px;font-size:16px;line-height:24px;font-weight:700;color:#111;">{t}</div>'   # noqa: E731
+    done = lambda key, head, sub: (   # noqa: E731
+        f'<div style="text-align:center;padding:24px 0 8px;"><img src="{STK.format(key)}" alt="" width="96" height="96" style="display:block;margin:0 auto;width:96px;height:96px;object-fit:contain;">'
+        f'<div style="margin-top:12px;font-size:18px;line-height:27px;font-weight:700;color:#111;">{head}</div>'
+        f'<div style="margin-top:4px;font-size:15px;line-height:23px;color:#6B7280;word-break:keep-all;">{sub}</div></div>')
+    more = "".join(f'<p style="{SMALL}">{esc(t)}</p>' for t in (
+        f"보낸 내용은 {KEEP_DAYS}일 동안만 보관하고, 받으면 바로 지웁니다.",
+        "다시 보내면 앞서 보낸 내용은 새 내용으로 바뀝니다.",
+        "보내도 이 기기에 적어 둔 내용은 그대로 남습니다.",
+        "운영자는 보낸 내용을 열람하지 않습니다."))
+    start = (f'<div data-mv="start">'
+             + title("이 기기의 내용") + move_rows(held)
+             + f'<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:12px 0 16px;">'
+               f'<a role="button" data-mv-go="sent" style="{ORANGE_BTN}">보내기</a><a role="button" data-mv-go="recv" style="{WHITE_BTN}">받아 오기</a></div>'
+             + dk.fold("자세히 보기", more) + '</div>')
+    sent = (f'<div data-mv="sent" hidden>'
+            + done("up_walk", "보냈습니다", f"다른 기기에서 이 화면을 열고 <b style=\"color:#111;\">받아 오기</b>를 누르세요.<br>{KEEP_UNTIL}까지 보관합니다.")
+            + '</div>')
+    recv = (f'<div data-mv="recv" hidden>'
+            + title(f"{SENT_ON}에 보낸 내용") + move_rows(held)
+            + f'<p style="{SMALL}margin:8px 0 0;">받으면 이 기기의 내용이 이 내용으로 바뀝니다.</p>'
+            + f'<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:12px 0 8px;">'
+              f'<a role="button" data-mv-go="start" style="{WHITE_BTN}">취소</a><a role="button" data-mv-go="got" style="{ORANGE_BTN}">이 내용으로 바꾸기</a></div></div>')
+    got = (f'<div data-mv="got" hidden>'
+           + done("down_thumb", "받아 왔습니다", "보유 종목 · 관심 종목 · 홈 첫 화면을 바꿨습니다.<br>보관한 내용은 지웠습니다.")
+           + '</div>')
+    js = ("<script>(function(){function show(k){document.querySelectorAll('[data-mv]').forEach(function(e){e.hidden=e.getAttribute('data-mv')!==k;});"
+          "var l=document.querySelector('[data-seo-lead]');if(l)l.hidden=k!=='start';window.scrollTo(0,0);}"
+          "document.querySelectorAll('[data-mv-go]').forEach(function(b){b.addEventListener('click',function(){show(b.getAttribute('data-mv-go'));});});"
+          "if(/[?&]r=1/.test(location.search))show('recv');})();</script>")
+    return (f'<p data-seo-lead="1" style="{dk.SEO_LEAD}">폰 · PC 를 바꿀 때 같은 구글 계정으로 옮깁니다.</p>'
+            + start + sent + recv + got + js
+            + '<style>.post-shell .post-nav,.post-shell.ends-text .post-nav{border-bottom:0 !important;}</style>')   # 목록 줄 아래 구분선 빼기
+
+
 def write(body, name, title, label=NAME):
     path = dk.write_mock(head_label(label) + '<span data-no-share="1" hidden></span>' + dk.align_titles(dk.WRAP_OPEN + body + dk.WRAP_CLOSE), os.path.join(OUT, name), title)
     if path:
@@ -516,6 +576,8 @@ def main():
     held = [(st[k], q, a) for k, (q, a) in HOLD.items() if k in st]
 
     # 옛 단독 `보유 종목` 화면(mock_my-stocks.html · -empty) = 12-14 밤 MY `보유 종목` 탭으로 옮겨 지움(부품은 이 파일 함수 그대로 씀)
+
+    write(move_page(held), MOVE_PAGE, "다른 기기로 옮기기", "다른 기기로 옮기기")   # 한 화면 (12-18 사용자)
 
     # 보내기를 누른 뒤 (구글 로그인 끝) — 보관 기한 · 받는 법 · 지금 지우기
     names = " · ".join(s["n"] for s, _, _ in held)

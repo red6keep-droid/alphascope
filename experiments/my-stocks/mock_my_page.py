@@ -43,7 +43,7 @@ import mock_invest as MI  # noqa: E402  — 모의투자 탭 = 모의투자 목�
 
 OUT = os.path.join(HERE, "output")
 EDIT_PAGE = "mock_my-page-edit.html"   # 보유 종목 편집 — 따로 한 화면(MY 탭 없음)
-SEND_PAGE, RECV_PAGE = "mock_my-page-send.html", "mock_my-page-receive.html"   # 옮기기 두 화면(mock_my_stocks.py 가 만듦)
+SEND_PAGE, RECV_PAGE = "mock_my-page-move.html", "mock_my-page-move.html?r=1"   # 옮기기 한 화면(mock_my_stocks.py 가 만듦) — 받아 오기 = ?r=1 (12-18)
 WATCH_PAGE = "../../stock-lists/output/mock_stock-lists-live-us.html"
 CM = "../../comments/output/"
 FC = "../../my-forecast/output/"
