@@ -5,14 +5,17 @@
           · records/series/kr · records/chain_keys/kr
     쓰기  records/chains/{kr,us}/YYYY-MM.jsonl   사슬 줄(덧붙이기만 — 이미 적은 공시는 건너뜀)
           records/chains/open.json               지금 열린 사슬(다음 실행이 이어 붙일 곳 — 사슬 줄에서 다시 만들 수 있는 값)
+                                                 + 사슬마다 start(시작 날) · days(시작부터 평일) · idle(마지막 단계부터 평일) · overdue(기한 지남)
     풍문(K9) 열쇠 = records/rumors/kr 의 요구일 · 보도 발생일(dart_docs.rumor_rows), 다음 공시 기한 next_by 도 열린 사슬에 들고 있음.
 사슬 줄 = date · code · id · no(접수 번호) · time(접수 시각 — 있는 것만, 미국 8-K 는 UTC) · title · chain · cid(사슬 하나의 번호)
           · stage · fix(정정) · link(새 사슬 · 이음 · 못 이음 · 앞 단계가 기록 밖) · prev(앞 단계 줄) · gap(달력 날) · bgap(평일)
-          · key(같은 일 열쇠) · lines(재료 줄) · dir(방향) · seen. 한국 접수 시각은 공시 기록에 아직 없다(DART OpenAPI 목록이 날짜만 줌).
+          · key(같은 일 열쇠) · lines(재료 줄) · dir(방향) · seen. 한국 접수 시각 = 공시 기록 time 칸(kr_filing_times.py · DART 날짜별 화면).
+열린 사슬 세기 = 회차마다 로그 [열린 사슬] 한 줄. 어느 날이든 사슬 줄로 다시 셀 수 있어 따로 쌓지 않는다(open_on · --open-on 날짜).
 `못 이음` = 같은 종목에 같은 사슬이 둘 이상 열려 있고 열쇠로 못 가를 때 — 억지로 잇지 않는다.
 실패해도 다른 단계는 계속.
 
     python experiments/chain_records.py --rec /tmp/qrec
+    python experiments/chain_records.py --rec /tmp/qrec --open-on 2026-12-18   # 그날 열린 사슬 다시 세기(쓰지 않음)
 """
 
 import argparse
@@ -287,10 +290,10 @@ def link(rows, stage_of, sub_of=lambda t: "", open_=None):
         else:
             cs = chain.split("|")
             ch = {"cid": f"{cs[0]}-{r['code']}-{r['date']}-{r.get('no') or r['id'].split('/')[-1]}", "key": key,
-                  "last_id": r["id"], "last_date": r["date"], "stage": stage, "next_by": extra.get("next_by")}
+                  "start": r["date"], "last_id": r["id"], "last_date": r["date"], "stage": stage, "next_by": extra.get("next_by")}
             line.update(chain=chain if len(cs) > 1 and stage == START else cs[0], cid=ch["cid"],
                         link="새 사슬" if stage == START and not fix else "앞 단계가 기록 밖")
-            if not (stage in (END, BREAK) and not fix) and cs[0] != "K5":
+            if stage not in (END, BREAK) and cs[0] != "K5":   # 끝 · 끊김(정정 포함)으로 처음 보는 사슬 = 기록 밖에서 이미 끝난 일
                 for c in (cs if stage == START else cs[:1]):
                     open_.setdefault((r["code"], sub, c), []).append(ch)
         out.append(line)
@@ -313,13 +316,64 @@ def _open_load(raw):
     """open.json 의 목록 꼴 → {(code, sub, chain): [사슬]} (같은 사슬이 두 열쇠에 걸리면 같은 dict 하나)."""
     by_cid, out = {}, collections.defaultdict(list)
     for x in raw or []:
-        ch = by_cid.setdefault(x["cid"], {k: x.get(k) for k in ("cid", "key", "last_id", "last_date", "stage", "next_by")})
+        ch = by_cid.setdefault(x["cid"], {k: x.get(k) for k in ("cid", "key", "start", "last_id", "last_date", "stage", "next_by")})
+        ch["start"] = ch["start"] or _cid_date(x["cid"])
         out[(x["code"], x["sub"], x["chain"])].append(ch)
     return out
 
 
-def _open_dump(open_):
-    return [{"code": k[0], "sub": k[1], "chain": k[2], **ch} for k, v in sorted(open_.items()) for ch in v]
+def _cid_date(cid):
+    """사슬 번호 `사슬-종목-시작 날-접수 번호` 의 시작 날(종목 이름에 - 가 있어도 첫 날짜 꼴)."""
+    m = re.search(r"\d{4}-\d{2}-\d{2}", cid or "")
+    return m.group(0) if m else None
+
+
+def _age(ch, today):
+    """열린 사슬 하나의 세기 — 시작부터 · 마지막 단계부터 평일 수, 다음 공시 기한(next_by)이 오늘보다 앞이면 지남."""
+    return {"days": bdays(ch["start"], today) if ch.get("start") else None,
+            "idle": bdays(ch["last_date"], today),
+            "overdue": bool(ch.get("next_by") and ch["next_by"] < today)}
+
+
+def _open_dump(open_, today):
+    return [{"code": k[0], "sub": k[1], "chain": k[2], **ch, **_age(ch, today)} for k, v in sorted(open_.items()) for ch in v]
+
+
+def count_open(chains, today):
+    """열린 사슬 목록(cid 하나에 한 번) → 로그 한 줄. 건수로 거르지 않고 모두 센다."""
+    u = {ch["cid"]: {**ch, **_age(ch, today)} for ch in chains}
+    if not u:
+        return "0"
+    old = max(u.values(), key=lambda x: (x["days"] or 0, x["cid"]))
+    due = sorted(x["cid"] for x in u.values() if x["overdue"])
+    by = collections.Counter(x["cid"].split("-")[0] for x in u.values())
+    s = (f"{len(u)} · 기한 지남 {len(due)}{(' ' + ', '.join(due)) if due else ''}"
+         f" · 가장 오래 {old['days']}평일({old['cid']}) · " + " ".join(f"{k} {n}" for k, n in sorted(by.items())))
+    return s
+
+
+def open_on(rec, market, day):
+    """사슬 줄만 읽어 그날(day, 그날 공시까지) 열린 사슬을 다시 만든다 — open.json 과 같은 꼴(cid 하나에 한 줄).
+    link() 와 같은 규칙: 끝 · 끊김(정정 아님)이 오면 닫힘 · 끝 · 끊김으로만 보이는 사슬과 K5 는 열지 않음 ·
+    마지막 단계 · 기한은 정정 · 계획이 아닌 마지막 줄(없으면 첫 줄)."""
+    by = collections.defaultdict(list)
+    for p in _month_files(rec, "chains", market):
+        for x in _read_jsonl(p):
+            if x.get("cid") and x["date"] <= day:
+                by[x["cid"]].append(x)
+    out = []
+    for cid, xs in by.items():
+        xs.sort(key=lambda x: (x["date"], str(x.get("no") or x["id"])))
+        if cid.startswith("K5-") or any(x["stage"] in (END, BREAK) and not x.get("fix") for x in xs):
+            continue
+        if all(x["stage"] in (END, BREAK) for x in xs):
+            continue
+        main = [x for x in xs if not x.get("fix") and x["stage"] != PLAN] or xs[:1]
+        last = main[-1]
+        out.append({"cid": cid, "code": xs[0]["code"], "chain": cid.split("-")[0], "start": xs[0]["date"],
+                    "key": xs[0].get("key") or "", "last_id": last["id"], "last_date": last["date"],
+                    "stage": last["stage"], "next_by": last.get("next_by")})
+    return out
 
 
 def run(rec, today=None):
@@ -333,7 +387,7 @@ def run(rec, today=None):
             state = json.load(f)
     except (OSError, ValueError):
         state = {}
-    msg = []
+    msg, opened = [], []
 
     def lines_of(title):
         ls = mm.kr_title_lines(title)
@@ -387,19 +441,29 @@ def run(rec, today=None):
             with open(os.path.join(base, market, f"{m}.jsonl"), "a", encoding="utf-8") as f:
                 for x in xs:
                     f.write(json.dumps(x, ensure_ascii=False) + "\n")
-        state[market] = _open_dump(open_)
+        state[market] = _open_dump(open_, today)
         n = collections.Counter(x["link"] for x in out)
         msg.append(f"{market} 새 {len(out)}줄(새 사슬 {n['새 사슬']} · 이음 {n['이음']} · 못 이음 {n['못 이음']} · 앞 단계 기록 밖 {n['앞 단계가 기록 밖']})"
                    f" · 열린 사슬 {len({ch['cid'] for v in open_.values() for ch in v})}")
+        opened.append(f"{market} {count_open([ch for v in open_.values() for ch in v], today)}")
     with open(state_path, "w", encoding="utf-8") as f:
         json.dump(state, f, ensure_ascii=False, indent=0)
     print("[사슬 기록] " + " / ".join(msg))
+    print("[열린 사슬] " + " / ".join(opened))
 
 
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--rec", required=True)
+    ap.add_argument("--open-on", help="그날 열린 사슬을 사슬 줄로 다시 세어 보여 줌(쓰지 않음)")
     a = ap.parse_args()
+    if a.open_on:
+        for m in ("kr", "us"):
+            xs = open_on(a.rec, m, a.open_on)
+            print(f"[열린 사슬 {a.open_on}] {m} {count_open(xs, a.open_on)}")
+            for x in sorted(xs, key=lambda x: x["cid"]):
+                print("  " + json.dumps({**x, **_age(x, a.open_on)}, ensure_ascii=False))
+        return
     try:
         run(a.rec)
     except Exception as e:  # noqa: BLE001 — 기록 실패가 다른 단계를 막지 않게
