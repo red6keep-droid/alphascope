@@ -2,7 +2,7 @@
 
 공시 기록(disclosure_records.py) · 원문 기록(dart_docs.py)이 쓴 뒤에 돈다. 새 수집 · AI 0 · 가격 없음.
     읽기  records/disclosures/{kr,us}/YYYY-MM.jsonl(한국 = dart + dart_stake — 지분 · 발행 실적 공시도 사슬 단계가 있음 · 미국 = 8-K 항목 US_CHAIN_ITEM + 8-K 밖 서식 US_CHAIN_FORM) · records/disclosure_docs/kr · records/contracts/kr · records/rumors/kr
-          · records/series/kr · records/chain_keys/kr
+          · records/series/kr · records/chain_keys/kr · records/disclosure_docs/us(8-K 원문 — 1.01 계약 종류 · 1.01 / 2.01 상대 열쇠 `상대:` · edgar_docs.py)
     쓰기  records/chains/{kr,us}/YYYY-MM.jsonl   사슬 줄(덧붙이기만 — 이미 적은 공시는 건너뜀)
           records/chains/open.json               지금 열린 사슬(다음 실행이 이어 붙일 곳 — 사슬 줄에서 다시 만들 수 있는 값)
                                                  + 사슬마다 start(시작 날) · days(시작부터 평일) · idle(마지막 단계부터 평일) · overdue(기한 지남)
@@ -123,6 +123,11 @@ US_CHAIN_FORM = {
     "10-Q": ("K5", END), "10-K": ("K5", END), "10-Q/A": ("K5", END), "10-K/A": ("K5", END),
     "NT 10-Q": ("K5", GO), "NT 10-K": ("K5", GO),
 }
+# 8-K 원문(records/disclosure_docs/us · edgar_docs.py)으로 1.01 계약 종류를 가린다 — 합병 · 인수 · 매각 = K1(열쇠 = 상대) · 빚 = K14 · 주식 발행 = K3 · 그 밖 계약 = K4.
+# 2.01 도 상대를 열쇠로 붙인다. 원문을 못 읽은 공시는 사흘 동안 기다렸다가 항목 이름만으로 적는다.
+US_DOC_ITEMS = {"1.01", "2.01"}
+US_DOC_CHAIN = {"합병 · 인수": "K1", "매각": "K1", "빚": "K14", "주식 발행": "K3", "그 밖 계약": "K4"}
+US_DOC_WAIT = 3
 NEED_OPEN = {"EFFECT", "25-NSE", "25", "8-K12B", "15-12B", "15-12G", "5.07"}
 
 
@@ -463,6 +468,7 @@ def run(rec, today=None):
             sub_of = mm.kr_is_subsidiary
         else:
             rows = [dict(r, code=r.get("sym")) for r in rows]
+            udocs = {r["id"]: r.get("items") or {} for p in _month_files(rec, "disclosure_docs", "us") for r in _read_jsonl(p)}
             split = []
             for r in rows:   # 한 8-K 에 사슬 항목이 여럿이면 항목마다 한 줄 · 8-K 밖 서식은 서식 하나가 한 줄
                 if r.get("form") in US_CHAIN_FORM:
@@ -476,8 +482,20 @@ def run(rec, today=None):
             def stage_of(r):
                 p = str(r.get("period") or "")[:7]
                 key = f"기간:{p}" if r["_chain"] == "K5" and r["_it"] != "2.02" and len(p) == 7 else ""   # 분기 · 연간 보고서 = 목록의 보고 기간
-                return r["_chain"], r["_stage"], key, r["_it"].endswith("/A"), {
-                    "item": r["_it"], "dir": r.get("direction"), **({"need_open": True} if r["_it"] in NEED_OPEN else {})}
+                chain, extra = r["_chain"], {"item": r["_it"], "dir": r.get("direction")}
+                if r["_it"] in US_DOC_ITEMS:
+                    d = (udocs.get(r["id"]) or {}).get(r["_it"])
+                    if d is None and r["id"] not in udocs and _gap(r["date"], today) <= US_DOC_WAIT:
+                        return None                     # 원문을 아직 못 읽음(받기 실패) — 다음 회차에 다시(사흘 창)
+                    if d and d.get("kind"):
+                        if r["_it"] == "1.01" and not (chain == "K14" and US_DOC_CHAIN.get(d["kind"]) != "K1"):
+                            chain = US_DOC_CHAIN.get(d["kind"], chain)   # 2.03 이 같이 있는 빚 계약(K14)은 합병 · 매각일 때만 바꾼다
+                        key = f"상대:{d['key']}" if d.get("key") and chain == "K1" else key
+                        extra.update({k: d[k] for k in ("kind", "side") if d.get(k)})
+                        extra.update(dir=d.get("dir"), how=d.get("how"), lines=d.get("lines"))
+                if r["_it"] in NEED_OPEN:
+                    extra["need_open"] = True
+                return chain, r["_stage"], key, r["_it"].endswith("/A"), extra
             sub_of = lambda t: ""   # noqa: E731
         open_ = _open_load(state.get(market))
         out, open_ = link(rows, stage_of, sub_of, open_)

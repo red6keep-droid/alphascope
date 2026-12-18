@@ -58,6 +58,7 @@ REGISTRY = [
     ("한국 공급계약 원문 — 계약 상대 · 지역 · 금액 (거래처 목록)", "종목", "quick-records", r"^records/contracts/kr/\d{4}-\d{2}\.jsonl$", "line"),   # 2026-12-13
     ("한국 증권신고서 원문 — 보호예수 · 신용등급 문단", "종목", "quick-records", r"^records/offers/kr/\d{4}-\d{2}\.jsonl$", "line"),   # 2026-12-13
     ("한국 공시 원문 방향 — 서식 칸 · 자유 문장(Gemini 읽기 + 파이썬 검사)", "이슈", "quick-records", r"^records/disclosure_docs/kr/\d{4}-\d{2}\.jsonl$", "line"),   # 2026-12-14 서식 칸 · 12-15 자유 문장
+    ("미국 8-K 원문 — 계약 종류 · 상대 · 인수 · 처분 · 대표 · 주식 쓰임", "이슈", "quick-records", r"^records/disclosure_docs/us/\d{4}-\d{2}\.jsonl$", "line"),   # 2026-12-18
     ("한국 풍문 · 보도 공시 원문 — 주제 · 매체 · 보도일 · 거래소 요구일 · 다음 공시 기한", "이슈", "quick-records", r"^records/rumors/kr/\d{4}-\d{2}\.jsonl$", "line"),   # 2026-12-18
     ("한국 증자 · 사채 공시 원문 — 회차 · 이사회 결의일 · 새 주식 수", "이슈", "quick-records", r"^records/series/kr/\d{4}-\d{2}\.jsonl$", "line"),   # 2026-12-18
     ("공시 사슬 — 같은 일의 단계끼리 짝(시작 · 진행 · 끝 · 끊김, 한국 · 미국)", "이슈", "quick-records", r"^records/chains/(kr|us)/\d{4}-\d{2}\.jsonl$", "line"),   # 2026-12-18

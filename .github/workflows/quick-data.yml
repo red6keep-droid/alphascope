@@ -373,7 +373,7 @@ jobs:
         env:
           DART_API_KEY: ${{ secrets.DART_API_KEY }}   # 공시 원문(공급계약 상대 · 증권신고서 보호예수 · 신용등급) — dart_docs
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}   # 자유 문장 공시(투자판단 · 판결) 방향 읽기 — 사슬 disclosure-read(3.1 lite → 3.5 lite), 하루 2 ~ 10회
-          EDGAR_USER_AGENT: ${{ secrets.EDGAR_USER_AGENT }}   # 접수 시각 받을 때 우리를 밝히는 이름의 연락처 — kr_filing_times
+          EDGAR_USER_AGENT: ${{ secrets.EDGAR_USER_AGENT }}   # 접수 시각 · 8-K 원문 받을 때 우리를 밝히는 이름의 연락처 — kr_filing_times · edgar_docs
         run: |
           # 한국 접수 시각 — DART 날짜별 화면에서 어제 · 오늘의 접수 번호별 시각(아래 공시 기록이 줄에 붙인다). 쪽 사이 1초 · AI 0
           python experiments/kr_filing_times.py --rec "${{ steps.state.outputs.rec }}" || echo "::warning::접수 시각 못 받음 — 공시 기록은 시각 없이 그대로"
@@ -382,6 +382,8 @@ jobs:
             --us /tmp/qcache/edgar_full_us.json --us /tmp/qcache/edgar_more_us.json   # 정식 종목 8-K · Form 4 · 사슬 서식(합병 · 공개매수 · 발행 조건 · 분기 보고서 …) — 기록 전용
           python experiments/dart_docs.py --rec "${{ steps.state.outputs.rec }}" \
             --kr /tmp/qcache/dart_list.json --kr experiments/kr-stocks/data/dart_list.json || echo "::warning::공시 원문 읽기 실패 — 공시 기록은 그대로"
+          # 미국 8-K 원문 — 1.01 계약 종류 · 상대 · 2.01 인수 · 처분 · 5.02 대표 · 3.02 쓰임(records/disclosure_docs/us). 하루 약 10건 · 요청 사이 0.15초 · AI 0
+          python experiments/edgar_docs.py --rec "${{ steps.state.outputs.rec }}" || echo "::warning::8-K 원문 읽기 실패 — 사슬은 항목 이름만으로"
           # 공시 사슬 — 같은 일의 단계(시작 · 진행 · 끝 · 끊김)끼리 짝을 지어 records/chains 에 덧붙임. 새 수집 · AI 0
           python experiments/chain_records.py --rec "${{ steps.state.outputs.rec }}" || echo "::warning::사슬 기록 실패 — 공시 기록은 그대로"
           # 다른 종류 사슬 — X1 조달 → 쓰임 · X2 시설 투자 → 수주 · X3 구조조정 · X4 실적 → 증권사 · X5 매각 → 주주환원 · X6 거래처 → records/cross. 새 수집 · AI 0
