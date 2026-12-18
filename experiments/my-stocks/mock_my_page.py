@@ -172,11 +172,12 @@ def hold_foot(left=""):
             f'<a data-ms-add="1" role="button" style="{LINK_ADD}flex:none;white-space:nowrap;">{WG.M.PLUS_ICON}보유 종목 추가</a></div>')
 
 
-# `무엇을 하나요?` = 모의투자 시작 전 `어떻게 하나요?` 와 같은 체크 목록 (12-18 사용자 확정, 회색 원 아이콘 카드 시안은 휴지통)
-WHAT = (("종목 · 수량 · 평균 매수가 적기", "보유 종목 추가를 누르면 적는 칸이 열립니다."),
-        ("장이 끝나면 다시 계산", "수익금 · 수익률은 그날 종가가 나온 뒤 새로 계산됩니다."),
-        ("추세 · 실적 · 뉴스 함께 보기", "보유 종목의 추세, 다음 실적 발표, 최근 뉴스를 한 화면에 모아 봅니다."),
-        ("로그인 없이 이 브라우저에만", "적은 내용은 이 브라우저에만 저장하고, 증권사 계좌는 연결하지 않습니다."))
+# `무엇을 하나요?` = 모의투자 빈 지갑 `주문 가능 금액` 카드와 같은 꼴 (12-18 사용자 확정) — ※ 작은 제목 · 줄 앞 기본형 회색 원 아이콘 · 이름 아래 설명.
+# 체크 목록 꼴은 시안이었고 버렸다(휴지통). 보유 종목 탭에만 둔다 — 관심 종목 · 내가 쓴 글은 빈 화면에 이 칸이 없다.
+WHAT = (("bars", "수익금 · 수익률", "적어 둔 수량 · 평균 매수가로 매일 종가에 맞춰 계산합니다"),
+        ("news", "한 화면에 모아 보기", "보유 종목의 추세 · 다음 실적 발표 · 최근 뉴스를 함께 봅니다"),
+        ("person", "로그인 없이", "적은 내용은 이 브라우저에만 저장합니다"),
+        ("building", "계좌 연결 없음", "증권사 계좌는 연결하지 않습니다. 직접 적은 숫자만 씁니다"))
 
 
 FLOW_END = "2026-12-11"   # 목업 마지막 날(금)
@@ -549,23 +550,36 @@ def orange_btn(label, glyph, attrs=""):
             f'margin:14px auto 0;font-size:16px;line-height:24px;padding:11px 12px;text-decoration:none;background:{ORANGE};border-color:{ORANGE};color:#fff;">{icon}<span>{esc(label)}</span></a>')
 
 
-def empty_screen(head, img, btn, dots, what, extra="", title="무엇을 하나요?"):
-    """빈 탭 첫 화면 — 보유 종목 · 관심 종목 · 내가 쓴 글이 같은 차례를 쓴다 (12-18 사용자).
-      제목 두 줄(위 62) → 캐릭터 그림 → 가운데 주황 버튼 → extra 한 줄(위 30) → 회색 카드(점 줄) → `무엇을 하나요?` 체크 목록.
-      체크 목록 · 제목 앞 물음표 아이콘 = 모의투자 시작 전 `어떻게 하나요?` 와 같은 부품(big_head · check_list).
+def what_card():
+    """`무엇을 하나요?` = 모의투자 빈 지갑 `주문 가능 금액` 카드와 같은 꼴 (12-18 사용자 확정) — 보유 종목 탭에만."""
+    rows = "".join(f'<span style="{dk.MULTI_ROW}{"" if i == 0 else dk.MULTI_SEP}align-items:flex-start;white-space:normal;">'
+                   f'<span style="display:flex;align-items:flex-start;gap:6px;min-width:0;"><span style="flex:none;margin-top:1px;">{dk.soft_icon(k)}</span>'
+                   f'<span style="min-width:0;"><span style="display:block;font-size:16px;line-height:24px;font-weight:700;color:#111;">{esc(n)}</span>'
+                   f'<span style="display:block;font-size:{dk.TINY};line-height:{dk.LH_TINY};color:{dk.SUB};word-break:keep-all;">{esc(sb)}</span></span></span></span>'
+                   for i, (k, n, sb) in enumerate(WHAT))
+    return (f'<div style="display:flex;align-items:center;margin:24px 0 8px;padding:0 {dk.ALIGN_PX}px;">{dk.CHART_TITLE}무엇을 하나요?</span></div>'
+            f'<div data-cards="1" style="margin:0 0 8px;"><span style="{dk.MULTI}">{rows}</span></div>')
+
+
+def empty_screen(head, img, btn, dots=(), extra="", center=False):
+    """빈 탭 첫 화면 — 제목 두 줄 → 캐릭터 그림 → 가운데 버튼 (12-18 사용자).
+      center = 모의투자 빈 탭(거래 · 수익 · 뉴스 · 알림 · 세금)처럼 화면 세로 가운데 — 아래에 아무것도 없는 탭(관심 종목 · 내가 쓴 글).
+      dots = 회색 카드 안내 줄, extra = 버튼 아래 한 줄. 둘 다 보유 종목 탭에만 쓴다.
       그림 = my-stocks/output/img/{img}.webp — 아직 없으면 모의투자 빈 탭 그림을 임시로 쓴다."""
     f = os.path.join(os.path.dirname(os.path.abspath(__file__)), "output", "img", f"{img}.webp")
     src = MY_IMG.format(img) if os.path.exists(f) else MI_IMG.format("mi_empty_news")
     dot_rows = "".join(f'<span style="display:flex;align-items:flex-start;gap:7px;{"" if j == 0 else "margin-top:6px;"}">'
                        f'<span aria-hidden="true" style="flex:none;width:3px;height:3px;border-radius:50%;background:#333;margin-top:10px;"></span>'
                        f'<span style="min-width:0;">{esc(x)}</span></span>' for j, x in enumerate(dots))
-    return (f'<div style="margin:62px 0 8px;text-align:center;">'   # 제목 위 = 12 + 50 (12-18 사용자)
-            f'<div style="font-size:18px;line-height:27px;font-weight:400;color:#111;word-break:keep-all;">{head}</div>'
+    card = (f'<div style="margin-top:20px;text-align:left;background:#F1F5F9;border-radius:12px;padding:14px 14px;font-size:15px;line-height:22px;color:#333;white-space:normal;word-break:keep-all;">{dot_rows}</div>'
+            if dots else "")
+    box = ("display:flex;flex-direction:column;justify-content:center;min-height:calc(100svh - 280px);margin:0;text-align:center;"   # 모의투자 빈 탭과 같은 가운데 배치
+           if center else "margin:62px 0 8px;text-align:center;")   # 제목 위 = 12 + 50 (12-18 사용자)
+    return (f'<div style="{box}word-break:keep-all;">'
+            f'<div style="font-size:18px;line-height:27px;font-weight:400;color:#111;">{head}</div>'
             f'<img src="{src}" alt="" width="720" height="320" style="display:block;margin:12px auto 0;width:min(50%,200px);height:auto;aspect-ratio:720/320;border-radius:0;">'
-            f'{btn}{extra}'
-            f'<div style="margin-top:20px;text-align:left;background:#F1F5F9;border-radius:12px;padding:14px 14px;font-size:15px;line-height:22px;color:#333;white-space:normal;word-break:keep-all;">{dot_rows}</div>'
-            f'<div style="height:12px;"></div></div>'
-            + big_head(title, "question", "margin:32px 0 20px;") + check_list(what))
+            f'{btn}{extra}{card}'
+            f'<div style="height:12px;"></div></div>')
 
 
 def hold_empty():
@@ -577,7 +591,7 @@ def hold_empty():
     dots = ["보유 종목 추가를 누르면 종목 · 수량 · 평균 매수가를 적는 칸이 열려요.",
             "종목 이름 몇 글자만 넣으면 목록에서 고를 수 있어요.",
             "하나만 적어도 수익금 · 수익률이 바로 나와요."]
-    return empty_screen("아직 적어 둔 종목이 없네요.<br>가진 종목을 적어 보세요!", "my_hold_note", btn, dots, WHAT, extra=recv)
+    return empty_screen("아직 적어 둔 종목이 없네요.<br>가진 종목을 적어 보세요!", "my_hold_note", btn, dots, extra=recv) + what_card()
 
 def hold_tab(held):
     """보유 종목 탭 — 두 상태. 입력 창(`보유 종목 추가`)은 늘 떠 있지 않고 `⊕ 보유 종목 추가`를 누를 때만 아래에서 올라온다.
@@ -767,16 +781,6 @@ def hold_holders(held):
 WG_TAIL = []   # 관심 탭 스크립트 · CSS — 이 화면에 관심 탭이 있을 때만 붙인다
 
 
-WATCH_WHAT = (("종목 검색해서 담기", "이름 몇 글자만 넣으면 목록에서 고를 수 있습니다."),
-              ("종목 페이지에서 별 누르기", "제목 옆 별을 누르면 그 종목이 여기로 들어옵니다."),
-              ("오늘 오른 순서로 한눈에", "담은 종목의 오늘 등락 · 가격 · 차트를 한 목록에서 봅니다."),
-              ("그룹으로 나눠 보기", "관심 · 사고 싶은 · 지켜보는 식으로 나눠 담을 수 있습니다."))
-
-POST_WHAT = (("내가 쓴 글 모아 보기", "종목 · 뉴스에 남긴 글과 댓글이 한 자리에 쌓입니다."),
-             ("답글이 달리면 알림", "내 글에 답글이 달리면 알려 드립니다."),
-             ("종목마다 이어서 이야기", "같은 종목을 보는 사람들과 생각을 주고받습니다."),
-             ("댓글과 같은 계정", "따로 가입하지 않고 댓글에 쓰는 구글 계정을 그대로 씁니다."))
-
 
 def watch_tab(has):
     """종목 모아보기 `관심` 탭 그대로(stock-lists/mock_watch_groups.py — 그룹 알약 · 차트 | 가격 · 종목 편집 · 빈 화면 문구).
@@ -788,10 +792,7 @@ def watch_tab(has):
     if has:
         return body
     btn = orange_btn("종목 검색해서 담기", '<circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/>', 'data-sl-add')
-    dots = ["종목 검색해서 담기를 누르면 검색 창이 열려요.",
-            "종목 페이지 제목 옆 별을 눌러도 여기에 담겨요.",
-            "담은 종목은 이 브라우저에 남고, 그룹으로 나눠 둘 수 있어요."]
-    new_empty = empty_screen("아직 담은 종목이 없네요.<br>눈여겨보는 종목을 담아 보세요!", "my_empty_watch", btn, dots, WATCH_WHAT)
+    new_empty = empty_screen("아직 담은 종목이 없네요.<br>눈여겨보는 종목을 담아 보세요!", "my_empty_watch", btn, center=True)
     a = body.index('<div data-sl-empty')
     a = body.index(">", a) + 1
     b = body.index('<div style="display:flex;align-items:center;gap:6px;margin:8px 0 0;', a)   # `이 기기에서 최근 본 종목` 머리
@@ -807,12 +808,9 @@ def login_block(title, sub):
 
 def posts_tab(signed):
     """댓글 프로필 화면의 `내가 쓴 글 | 댓글` 탭과 목록 그대로 — 프로필 머리(그림 · 별명)는 MY 제목 줄이 맡아 뺀다."""
-    if not signed:   # 보유 종목 빈 화면과 같은 차례 — 버튼만 구글 로그인(흰 버튼 그대로) (12-18 사용자)
+    if not signed:   # 모의투자 빈 탭처럼 화면 가운데 — 제목 두 줄 · 그림 · 구글 로그인 버튼만 (12-18 사용자)
         btn = (f'<a data-mock="1" style="{MS.WHITE_BTN}width:52%;box-sizing:border-box;margin:14px auto 0;gap:8px;">{MS.G_LOGO}<span>Google 계정으로 로그인</span></a>')
-        dots = ["종목 · 뉴스 어디서든 글과 댓글을 남길 수 있어요.",
-                "남긴 글은 여기에 모여 언제든 다시 찾아볼 수 있어요.",
-                "댓글에 쓰는 구글 계정을 그대로 쓰니 따로 가입하지 않아요."]
-        return empty_screen("아직 쓴 글이 없네요.<br>생각을 한 줄 남겨 보세요!", "my_empty_posts", btn, dots, POST_WHAT)
+        return empty_screen("아직 쓴 글이 없네요.<br>생각을 한 줄 남겨 보세요!", "my_empty_posts", btn, center=True)
     s = mc.profile_page(tab="post")
     body = s[s.index('<div class="cv-stk-tabs cv-prof-tabs"'):-len("</div></div>")]
     body = body.replace('href="mock_comments_', f'href="{CM}mock_comments_').replace('src="avatars/', f'src="{CM}avatars/').replace('src="stickers/', f'src="{CM}stickers/')
