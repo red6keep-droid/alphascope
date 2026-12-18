@@ -70,6 +70,7 @@ def _text_of(key, no):
     return " ".join(parts)
 
 
+BACKFILL = 60   # 한 회차에 기록에서 채우는 지난 공시 수(원문 받기 · 자유 문장은 Gemini 한 번씩)
 LIST = "https://opendart.fss.or.kr/api/list.json"
 _CORP = {}
 
@@ -468,6 +469,23 @@ def record(rec, windows, key=None):
                 elif r.get("no") and RD.is_free(t):
                     frees[r["no"]] = r
     have_c, have_o, have_d = _have(rec, "contracts/kr"), _have(rec, "offers/kr"), _have(rec, "disclosure_docs/kr")
+    # 기록 채우기(12-18) — 그날 목록 창에 없던 공시(창에서 빠진 날 · 읽는 이름이 늘기 전 공시)를 공시 기록에서 골라 회차마다 BACKFILL 건씩
+    back = 0
+    for x in _rows(rec, "disclosures/kr"):
+        no = x.get("no")
+        if not no or x.get("source") not in ("dart", "dart_stake") or x["id"] in have_d or no in dirs or no in frees:
+            continue
+        t = str(x.get("title", "")).replace(" ", "")
+        r = {"c": x.get("code"), "t": x.get("title"), "no": no, "d": x["date"].replace("-", "")}
+        if READS.search(t) and (MM.kr_title_dir(x.get("title"))[1].startswith(("원문", "예상 대비", "방향 모름")) or FACTS.search(t)):
+            dirs[no] = r
+        elif RD.is_free(t):
+            frees[no] = r
+        else:
+            continue
+        back += 1
+        if back >= BACKFILL:
+            break
     rows_c, rows_o, fail = [], [], 0
     for no, r in sorted(con.items()):
         if f"kr/{no}" in have_c:
@@ -526,7 +544,7 @@ def record(rec, windows, key=None):
          + DR.append_new(rec, "disclosure_docs/kr", rows_d + rows_f) + DR.append_new(rec, "rumors/kr", rows_r)
          + DR.append_new(rec, "series/kr", rows_s) + DR.append_new(rec, "chain_keys/kr", rows_k)
          + DR.append_new(rec, "fund_use/kr", rows_u))
-    print(f"[공시 원문] 공급계약 {len(rows_c)} · 증권신고서 · 투자설명서 {len(rows_o)} · 방향 칸 {len(rows_d)} · 자유 문장 {len(rows_f)} · 풍문 {len(rows_r)} · 회차 {len(rows_s)} · 사슬 열쇠 {len(rows_k)} · 자금 목적 {len(rows_u)} · 실패 {fail} · 새로 적음 {n}")
+    print(f"[공시 원문] 기록에서 채움 {back} · 공급계약 {len(rows_c)} · 증권신고서 · 투자설명서 {len(rows_o)} · 방향 칸 {len(rows_d)} · 자유 문장 {len(rows_f)} · 풍문 {len(rows_r)} · 회차 {len(rows_s)} · 사슬 열쇠 {len(rows_k)} · 자금 목적 {len(rows_u)} · 실패 {fail} · 새로 적음 {n}")
     return n
 
 
