@@ -145,20 +145,43 @@ def prompt(key):
 DATE_NUM = re.compile(r"\d{1,2}월(?:\s?\d{1,2}일)?")   # 날짜는 숫자로 쓴다(12월 17일 · 12월 중순) — 숫자 검사에서 뺌
 
 
-def nums_of(s):
-    """날짜(N월 · N월 N일)를 뺀 숫자들 — 쉼표 없이(고지 `5,100` 을 모델이 `5100` 으로 써도 같은 수)."""
-    return [x.replace(",", "") for x in re.findall(r"\d[\d,]*", DATE_NUM.sub(" ", s or "")) if x.strip(",")]
+UNIT = r"\s?(?:%|퍼센트|포인트|bp|원|달러|엔|유로|위안|억|조|만)"   # 수치 단위 — 이 말이 붙으면 어림수 꼴이어도 수치값
+NUM = re.compile(r"(?<![\d.,])(\d[\d,]*)(\.\d+)?(" + UNIT + ")?")
+
+
+def rough(n):
+    """어림 말에 쓰는 수인가 — 10 이하(2배 · 3대 지수) · 앞자리 하나만 있는 수(20 · 300) · 1,000 이상은 백 단위로 떨어지는 수(5000선 · 5,100 고지)."""
+    v = int(n)
+    return v <= 10 or (v < 1000 and v % 10 ** (len(n) - 1) == 0) or (v >= 1000 and v % 100 == 0)
+
+
+def nums_of(s, known=None):
+    """글 속의 수치값들(날짜 N월 · N월 N일 뺌) — 쉼표 없이. 막는 것은 정확한 수치값(등락률 · 지수 값 · 금액)이고,
+    어림 말(`5000선` · `2배` · `3대 지수`)은 이야기의 말이라 세지 않는다. 수치값 = 소수 · 단위가 붙은 수 · 어림수 꼴이 아닌 수.
+    known 을 주면 1,000 이상 어림수(지수 선 · 고지)는 그 안에 있는 것만 어림 말로 본다 — 재료에 없는 선을 지어낸 문장은 남기지 않는다."""
+    out = []
+    for whole, frac, unit in NUM.findall(DATE_NUM.sub(" ", s or "")):
+        n = whole.replace(",", "")
+        if n and (frac or unit or not rough(n) or (known is not None and int(n) >= 1000 and n not in known)):
+            out.append(n)
+    return out
 
 
 def allowed_numbers(f):
     return {x.replace(",", "") for x in re.findall(r"\d[\d,]*", f["hill"] or "") if x.strip(",")}
 
 
+def known_numbers(key):
+    """그 편에서 써도 되는 큰 어림수 — 코드가 준 고지 값 + 재료에 적힌 선(`5,000선`)."""
+    big = {x.replace(",", "") for x in re.findall(r"\d[\d,]*", material_text(material(key))) if x.strip(",")}
+    return allowed_numbers(D1.FACTS[key]) | {n for n in big if int(n) >= 1000 and rough(n)}
+
+
 def strip_numbers(text, ok, streak):
-    """숫자 문장 빼기 + 모델이 스스로 쓴 세기 말 문장 빼기(코드가 붙이므로)."""
+    """수치값이 든 문장 빼기(어림 말은 남김 — nums_of) + 모델이 스스로 쓴 세기 말 문장 빼기(코드가 붙이므로)."""
     keep, cut, dup = [], [], []
     for s in sentences(text):
-        nums = nums_of(s)
+        nums = nums_of(s, ok)
         if streak in s:
             dup.append(s)
         elif "%" in s or any(n not in ok for n in nums):
@@ -171,7 +194,7 @@ def strip_numbers(text, ok, streak):
 def assemble(key, raw):
     """모델 칸 → 일지(diary_test 의 꼴) + 코드가 한 일 기록."""
     f = D1.FACTS[key]
-    ok = allowed_numbers(f)
+    ok = known_numbers(key)
     cuts, removed, dups, missing = [], [], [], []
     for i in range(1, f["cuts"] + 1):
         c = raw.get(f"cut{i}")

@@ -427,12 +427,12 @@ _all6 = D6.all_checks
 
 def _checks(key, raw):
     v, info, r = _all6(key, raw)
-    ok = D3.allowed_numbers(D1.FACTS[key])
+    ok = D3.known_numbers(key)
     for i, (c, a, y, x) in enumerate(r):
-        if a == "숫자 0 ~ 1개":  # 고지 값이 둘인 날(12.04 한국 5,500 · 5,300)은 둘까지 — 1차 검사는 늘 1개로 셈
-            nums = D3.nums_of(" ".join(cc.get("text") or "" for cc in v["cuts"]))
-            y = all(n in ok for n in nums) and len(nums) <= max(1, len(ok))
-            r[i] = (c, "숫자 = 고지 값만", y, f"{len(nums)}개 (고지 값 {' · '.join(sorted(ok)) or '없음'})")
+        if a == "숫자 0 ~ 1개":  # 세는 것은 수치값뿐 — 어림 말(고지 · 재료에 적힌 선 · 2배 · 3대 지수)은 세지 않는다(D3.nums_of)
+            nums = D3.nums_of(" ".join(cc.get("text") or "" for cc in v["cuts"]), ok)
+            y = not nums
+            r[i] = (c, "숫자 = 고지 값만", y, f"수치값 {len(nums)}개" + (f" ({' · '.join(nums)})" if nums else ""))
     return v, info, r + checks7(key, raw, v, info)
 
 
