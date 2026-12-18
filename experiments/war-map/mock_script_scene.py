@@ -3,7 +3,8 @@
     python experiments/war-map/mock_script_scene.py <시안 JSON>
 
 시안 JSON = 카드마다 고정 문장(lines) · 정보 자리 A · B 의 종류별 문장 · 보일 조합(show) · 보기 값(days).
-카드마다 짧은 말이 들어온 날과 긴 말이 들어온 날을 나란히 둔다(긴 말이 들어오면 어디가 어색한지 보려고).
+카드마다 짧은 말이 들어온 날과 한도(원인 10자 · 소식 30자)를 꽉 채운 말이 들어온 날을 나란히 둔다.
+원인이 문장 첫머리에 오는 문장 · 한도를 넘는 보기 값이 있으면 그리지 않고 알린다(lint).
 AI 0 · 네트워크 0. 출력 = output/mock_script_scene.html (그날 글이 들어가므로 .gitignore 에 둔다).
 """
 import html
@@ -104,7 +105,7 @@ def card_html(card, days):
         t = text_of(card, day, size, ka, ia, kb, ib)
         n = len(t.replace("**", ""))
         body = re.sub(r"\*\*(.+?)\*\*", r"<b>\1</b>", esc(t))
-        tag = "긴 말이 들어온 날" if size == "long" else "짧은 말이 들어온 날"
+        tag = "한도를 꽉 채운 말이 들어온 날" if size == "long" else "짧은 말이 들어온 날"
         vs.append(f"<div class='v'><h3 class='{size}'>{tag} — 정보 = {esc(ka)} · {esc(kb)}</h3>"
                   f"<p class='len'>글자 수 {n}</p><p class='t'>{body}</p></div>")
     raw = ["고정 문장 · 정보 자리"] + ["  " + l for l in card["lines"]]
@@ -118,13 +119,36 @@ def card_html(card, days):
             f"<details><summary>대본 원문(미리 써 두는 것)</summary><pre>{esc(chr(10).join(raw))}</pre></details></section>")
 
 
+LIMIT = {"원인": 10, "소식": 30}   # 빈칸 값 길이 한도(띄어쓰기 포함)
+
+
+def lint(d):
+    """한도를 넘는 보기 값 · 원인이 문장 첫머리에 오는 문장을 찾는다 — 있으면 그리지 않는다."""
+    bad = []
+    for day in d["days"].values():
+        for size in ("short", "long"):
+            for k, n in LIMIT.items():
+                v = day[size].get(k, "")
+                if len(v.rstrip(".")) > n:
+                    bad.append(f"{k} {len(v.rstrip('.'))}자 > {n}자: {v}")
+    for c in d["cards"]:
+        for s in ("A", "B"):
+            for x in c[s].get("원인", []):
+                if any(t.strip().startswith("{원인}") for t in re.split(r"(?<=[.!?])\s+", x)):
+                    bad.append(f"{c['id']} 원인이 문장 첫머리: {x}")
+    return bad
+
+
 def build(path):
     d = json.load(open(path, encoding="utf-8"))
+    bad = lint(d)
+    if bad:
+        sys.exit("\n".join(bad))
     doc = ("<!doctype html><html lang='ko'><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1'>"
            "<title>전장 일지 대본 새 꼴 시안 — 장면 한 토막 + 정보 2개</title><style>" + CSS + "</style><div class='wrap'>"
            "<h1>전장 일지 대본 새 꼴 시안 — 카드 6장</h1>"
            "<p class='sub'>카드마다 그림 속 상황을 한 토막으로 미리 쓰고, 정보 자리 둘에 그날 값을 끼운 글 · <b style='color:var(--mark)'>파란 굵은 글씨</b> = 그날 값이 들어온 빈칸 · "
-           "그 밖 = 미리 써 둔 문장 · 손으로 쓴 시안(AI 0)</p>"
+           "그 밖 = 미리 써 둔 문장 · 빈칸 한도 = 원인 10자 · 소식 30자 · 원인은 문장 첫머리에 두지 않음 · 손으로 쓴 시안(AI 0)</p>"
            + "".join(card_html(c, d["days"]) for c in d["cards"]) + "</div></html>")
     OUT.parent.mkdir(parents=True, exist_ok=True)
     OUT.write_text(doc, encoding="utf-8")
