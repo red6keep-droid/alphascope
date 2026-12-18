@@ -573,7 +573,14 @@ def hold_edit(held):
             f'<a data-ms-add="1" role="button" style="{LINK_ADD}">{WG.M.PLUS_ICON}보유 종목 추가</a>'
             f'<a href="mock_my-page.html" data-ms-save="1" hidden style="{MS.WHITE_BTN}{MS.GO}min-width:96px;text-decoration:none;">저장</a></div>')
     body = "".join(dk.section(t, MS.add_form(rows, k)[0] + foot, tab=t, one_line=True) for t, rows, k in (("미국 종목", us, "us-"), ("한국 종목", kr, "kr-")) if rows)
-    return '<style>[data-ms-save][hidden]{display:none !important;}</style><span data-lead="1" hidden></span>' + body + MS.add_form(held)[1]
+    return (joined_css() + '<style>[data-ms-save][hidden]{display:none !important;}</style><span data-lead="1" hidden></span>'
+            + body + MS.add_form(held)[1])
+
+
+def joined_css():
+    """고치기 세 칸(`추가 매수 · 매도 · 직접 수정`) = 모의투자 `거래` 탭과 같은 `.seg-row.sl-joined` 스위치.
+    편집 화면에는 관심 종목 탭이 없어 그 CSS 가 실리지 않는다 — 원본(종목 모아보기 PAGE_CSS)에서 그 규칙만 뽑아 넣는다(값을 다시 적지 않는다)."""
+    return "<style>" + "".join(r.strip() for r in re.findall(r"[^{}]*sl-joined[^{}]*\{[^}]*\}", WG.M.PAGE_CSS)) + "</style>"
 
 
 def hold_schedule(held):

@@ -242,9 +242,11 @@ SHEET_CSS = (f"<style>.ms-sheet{{position:fixed;left:0;right:0;top:0;bottom:0;z-
              f"[data-ms-panel][hidden],[data-ms-sub][hidden],[data-ms-pen][hidden],[data-ms-trash][hidden]{{display:none !important;}}"
              f"[data-ms-row].on{{background:#F8FAFC;}}[data-ms-row].on:first-child{{border-radius:7px 7px 0 0;}}[data-ms-row].on:last-child{{border-radius:0 0 7px 7px;}}[data-ms-row].on:only-child{{border-radius:7px;}}"   # 지금 고치는 줄 = 회색 카드 바탕(#F8FAFC) (12-14 밤 사용자)
              f"[data-ms-row] [data-ms-open]{{cursor:pointer;}}"
-             f"[data-ms-seg].on{{color:#111 !important;background:#F1F5F9 !important;box-shadow:inset 0 0 0 1px #111;}}"
-             f"[data-ms-seg=buy].on{{color:{dk.UP} !important;background:{dk.PILL_BG['positive']} !important;box-shadow:inset 0 0 0 1px {dk.UP};}}"
-             f"[data-ms-seg=sell].on{{color:{dk.DOWN} !important;background:{dk.PILL_BG['negative']} !important;box-shadow:inset 0 0 0 1px {dk.DOWN};}}</style>")   # 수정 칸 안 세 가지 = 누른 것만 · 추가 매수 = 오름 빨강 · 매도 = 내림 파랑(증감 색, 연한 바탕 = 판정 알약 바탕), 직접 수정 = 검정. 고른 칸은 그 색 외곽선 (12-18 사용자)
+             f"[data-ms-seg]{{position:relative;}}"
+             f"[data-ms-seg=sell],[data-ms-seg=set]{{border-left:1px solid #E2E8F0 !important;margin-left:-1px;}}"
+             f'[data-ms-seg=buy][aria-selected="true"]{{z-index:1;color:{dk.UP} !important;border-color:{dk.UP} !important;box-shadow:none !important;}}'
+             f'[data-ms-seg=sell][aria-selected="true"]{{z-index:1;color:{dk.DOWN} !important;border-color:{dk.DOWN} !important;box-shadow:none !important;}}'
+             f'[data-ms-seg=set][aria-selected="true"]{{z-index:1;color:#111 !important;border-color:#111 !important;box-shadow:none !important;}}</style>')   # 수정 칸 안 세 가지 = 모의투자 `거래` 탭(매수 · 매도 · 미체결)과 같은 스위치 — 고른 칸만 테두리 · 글자색: 추가 매수 상승색 · 매도 하락색 · 직접 수정 검정 (12-18 사용자)
 
 
 # 매수 · 매도 메모 + `원인 찾기` (12-15 사용자) — 모의투자 주문 창의 `매수 이유 메모`와 같은 메모 칸.
@@ -300,9 +302,8 @@ def add_form(held, key=""):
     einp_dark = einp.replace("1px solid #CBD5E1", "1px solid #6B7280")   # 추가 매수 = 적어 넣는 칸이라 테두리 진하게 — 주문 창 수량 칸과 같은 색 (12-18 사용자)
     elab = f"display:block;margin:0 0 4px;font-size:{dk.TINY};line-height:{dk.LH_TINY};color:{dk.NOTE};"
 
-    SEG = (f"display:grid;grid-template-columns:repeat(3,1fr);gap:0;border:1px solid #E2E8F0;border-radius:8px;overflow:hidden;margin:0 0 10px;")
-    SEG_BTN = ("display:flex;align-items:center;justify-content:center;height:40px;font-size:15px;line-height:22px;font-weight:700;color:#6B7280;"
-               "background:#fff;cursor:pointer;border-left:1px solid #E2E8F0;")
+    # 고치기 세 칸 = 모의투자 `거래`(매수 · 매도 · 미체결)와 같은 스위치 부품 — 테마 `.seg-row.sl-joined` · `.seg`(종목 모아보기 CSS), 고른 칸 색은 SHEET_CSS 에서 (12-18 사용자)
+    SEG = "display:flex;margin:0 0 10px;"
 
     def edit_panel(i, s, q, a):
         """연필 = 세 가지 고치기 — 저장하는 값은 늘 `수량 · 평균 매수가` 둘뿐(거래 기록은 남기지 않음).
@@ -311,8 +312,9 @@ def add_form(held, key=""):
           직접 수정 = 수량 · 평균 매수가를 증권사 앱 숫자 그대로 덮어쓰기"""
         cur = "$" if s["m"] == "us" else "원"
         price = f"{a:,.2f}" if s["m"] == "us" else f"{a:,.0f}"
-        seg = (f'<span style="{SEG}">'
-               + "".join(f'<a data-ms-seg="{k}" style="{SEG_BTN}{"border-left:0;" if n == 0 else ""}">{t}</a>' for n, (k, t) in enumerate((("buy", "추가 매수"), ("sell", "매도"), ("set", "직접 수정"))))
+        seg = (f'<span class="seg-row sl-joined" role="tablist" style="{SEG}">'
+               + "".join(f'<button class="seg" type="button" role="tab" data-ms-seg="{k}" aria-selected="{"true" if n == 0 else "false"}">{t}</button>'
+                         for n, (k, t) in enumerate((("buy", "추가 매수"), ("sell", "매도"), ("set", "직접 수정"))))
                + '</span>')
         field = lambda lab, val="", ph="", attrs="", box=einp: (f'<span><span style="{elab}">{lab}</span><input style="{box}" inputmode="decimal" value="{val}" placeholder="{ph}"{attrs}></span>')
         buy = (f'<span data-ms-sub="buy" style="display:block;"><span style="display:grid;grid-template-columns:1fr 1fr;gap:6px;">'
@@ -460,7 +462,7 @@ MOCK_JS = ("<script>(function(){function go(){var b=document.querySelector('[dat
            "document.querySelectorAll('[data-ms-x]').forEach(function(x){x.addEventListener('click',function(){var i=x.getAttribute('data-ms-x');['edit-','del-'].forEach(function(k){var p=document.querySelector('[data-ms-panel=\"'+k+i+'\"]');if(p)p.hidden=true;});trash();});});"
                       "document.querySelectorAll('[data-ms-close]').forEach(function(b){b.addEventListener('click',function(){var p=b.closest('[data-ms-panel]');if(p)p.hidden=true;trash();});});"
            "document.querySelectorAll('[data-ms-panel^=edit]').forEach(function(p){var segs=p.querySelectorAll('[data-ms-seg]');"
-           "function pick(k){segs.forEach(function(x){x.classList.toggle('on',x.getAttribute('data-ms-seg')===k);});p.querySelectorAll('[data-ms-sub]').forEach(function(x){x.hidden=x.getAttribute('data-ms-sub')!==k;});}"
+           "function pick(k){segs.forEach(function(x){var on=x.getAttribute('data-ms-seg')===k;x.setAttribute('aria-selected',on?'true':'false');});p.querySelectorAll('[data-ms-sub]').forEach(function(x){x.hidden=x.getAttribute('data-ms-sub')!==k;});}"
            "segs.forEach(function(x){x.addEventListener('click',function(){pick(x.getAttribute('data-ms-seg'));});});pick('buy');"
            "var pv=p.querySelector('[data-ms-preview]'),bq=p.querySelector('[data-ms-bq]'),bp=p.querySelector('[data-ms-bp]');"
            "function num(v){return parseFloat(String(v||'').replace(/,/g,''))||0;}"
