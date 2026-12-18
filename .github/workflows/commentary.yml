@@ -188,6 +188,17 @@ jobs:
             sleep 1800
           done
 
+      # 발행 편 목록(gh-pages commentary/published.json) — 수집기가 다시 쓰기 전에 읽어, 이미 나간 편은 skip 이어도 다시 쓰지 않는다(시황 82절 Q81-3)
+      - name: Record published edition
+        if: always() && hashFiles('experiments/market-commentary/output/publish/record/commentary/published.json') != ''
+        continue-on-error: true
+        uses: peaceiris/actions-gh-pages@84c30a85c19949d7eee79c4ff27748b70285e453   # v4.1.0
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_dir: ./experiments/market-commentary/output/publish/record
+          publish_branch: gh-pages
+          keep_files: true
+
       # 빠진 편 자동 메우기 — 정시 · 예비 실행만(다시 부른 실행은 또 부르지 않음). 이번 편 성공 · 실패와 상관없이 직전 두 편을 본다.
       # 수집기 글이 ready 인데 Blogger 에 없으면 그 편을 date 지정 손 실행으로 다시 부른다(마감 시각 검사 없음, 429 면 30분마다 다시).
       # 11-24 저녁 편이 Blogger 429 로 빠지고 다음 날 사람이 손으로 낸 것을 자동으로. 읽기만: Firestore 2건 · Blogger 목록 2번

@@ -463,6 +463,46 @@ def _published_rev(key):
     return int(m.group(1)) if m else None
 
 
+PUBLISHED_PATH = "commentary/published.json"   # gh-pages — 수집기가 다시 쓰기 전에 읽는 발행 편 목록(News-doc 시황 82절 Q81-3)
+PUBLISHED_KEEP_DAYS = 60
+
+
+def _published_list():
+    """gh-pages 의 지금 목록 — git(캐시 없음) 먼저, 안 되면 raw. 없으면 빈 목록."""
+    import subprocess
+    try:
+        subprocess.run(["git", "fetch", "-q", "--depth=1", "origin", "gh-pages"], cwd=BASE, check=True, timeout=60,
+                       stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        txt = subprocess.run(["git", "show", f"origin/gh-pages:{PUBLISHED_PATH}"], cwd=BASE, check=True, timeout=30,
+                             capture_output=True, text=True).stdout
+        return json.loads(txt)
+    except Exception:  # noqa: BLE001
+        pass
+    try:
+        return _get_json(f"{RAW}/{PUBLISHED_PATH}") or {}
+    except Exception:  # noqa: BLE001
+        return {}
+
+
+def record_published(key, url, rev=None):
+    """블로그에 나간(또는 이미 나가 있는) 편을 목록에 더해 OUT/record/ 에 쓴다 — 워크플로가 gh-pages 에 올린다.
+    수집기는 이 목록에 든 편을 skip 이어도 다시 쓰지 않는다(손으로 낸 편 · 블로그가 낸 편). 형식 {"keys": {key: {url, rev, at}}}."""
+    try:
+        keys = (_published_list().get("keys") or {})
+        if isinstance(keys, list):
+            keys = {k: {} for k in keys}
+        keys[key] = {"url": url, "rev": rev, "at": kst_now().isoformat(timespec="seconds")}
+        cut = (kst_now().date() - datetime.timedelta(days=PUBLISHED_KEEP_DAYS)).isoformat()
+        keys = {k: v for k, v in sorted(keys.items()) if k[:10] >= cut}
+        path = os.path.join(OUT, "record", PUBLISHED_PATH)
+        os.makedirs(os.path.dirname(path), exist_ok=True)
+        json.dump({"updated": kst_now().isoformat(timespec="seconds"), "keys": keys}, open(path, "w", encoding="utf-8"),
+                  ensure_ascii=False, indent=1)
+        log(f"발행 편 목록에 {key} 더함 ({len(keys)}편) — {PUBLISHED_PATH}")
+    except Exception as e:  # noqa: BLE001  목록은 수집기 요청 아끼기용 — 실패해도 발행은 그대로
+        log(f"발행 편 목록 쓰기 실패 ({str(e)[:80]}) — 발행은 그대로")
+
+
 def stage_publish(a):
     import publish_blogger as PB
     pj = os.path.join(OUT, "post.json")
@@ -496,6 +536,7 @@ def stage_publish(a):
             log(f"{post['key']} rev {old_rev} → {new_rev} — 같은 주소에 고쳐 쓴다")
     if old and not a.replace and not newer:
         log(f"{post['key']} 이미 발행됨 (rev 같음) — {old.get('url')}")
+        record_published(post["key"], old.get("url"), post.get("rev"))
         return 0
     if old:   # 고쳐 쓰기 (rev 가 올랐거나 사람이 --replace 로 부를 때) — 주소 · 라벨은 그대로, 제목 · 본문만 새로
         r = PB._write("put", f"{PB.BLOGGER_API}/blogs/{blog_id}/posts/{old['id']}",
@@ -503,6 +544,7 @@ def stage_publish(a):
                       json={"kind": "blogger#post", "id": old["id"], "title": post["title"], "content": html, "labels": old.get("labels") or post["labels"]}, timeout=60)
         r.raise_for_status()
         log(f"{post['key']} 고쳐 씀 — {old.get('url')}")
+        record_published(post["key"], old.get("url"), post.get("rev"))
         return 0
     try:
         url = PB.publish(post["title"], html, labels=post["labels"], blog_url=blog_url)
@@ -515,6 +557,7 @@ def stage_publish(a):
     json.dump({**post, "url": url, "published_at": kst_now().isoformat(timespec="seconds")},
               open(os.path.join(OUT, "post_meta.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
     log(f"발행 끝 — {url}")
+    record_published(post["key"], url, post.get("rev"))
     return 0
 
 
