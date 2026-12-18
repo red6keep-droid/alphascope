@@ -15,7 +15,7 @@ import sys
 from pathlib import Path
 
 BASE = Path(__file__).parent
-OUT = BASE / "output" / "mock_script_scene.html"
+OUT = BASE / "output" / "mock_script_scene.html"   # 시안 JSON 의 mock.file 이 있으면 그 이름 — 시안마다 새 파일(앞 시안을 덮어쓰지 않는다)
 IMG = BASE / "output" / "img"
 JOSA = (("이라는", "라는"), ("이었다", "였다"), ("이다", "다"), ("이", "가"), ("은", "는"), ("을", "를"), ("과", "와"), ("으로", "로"))
 
@@ -62,8 +62,6 @@ def put(line, key, value):
     if mark not in line:
         return line
     v = "**" + value.rstrip(".") + "**"
-    if key == "소식":                                          # 문장째 들어가는 빈칸
-        return line.replace(mark, v + ".")
     for a, b in JOSA:
         if mark + a in line:
             return line.replace(mark + a, v + (a if batchim(value) else b))
@@ -112,7 +110,7 @@ def card_html(card, days, before=None):
         body = re.sub(r"\*\*(.+?)\*\*", r"<b>\1</b>", esc(t))
         tag = "한도를 꽉 채운 말이 들어온 날" if size == "long" else "짧은 말이 들어온 날"
         ka = "원인" if ka == "-" else ka
-        vs.append(f"<div class='v'><h3 class='{size}'>고친 시안 · {tag} — 정보 = {esc(ka)} · {esc(kb)}</h3>"
+        vs.append(f"<div class='v'><h3 class='{size}'>{tag} — 정보 = {esc(ka)} · {esc(kb)}</h3>"
                   f"<p class='len'>글자 수 {n}</p><p class='t'>{body}</p></div>")
     raw = ["고정 문장 · 정보 자리"] + ["  " + l for l in card["lines"]]
     for s in ("A", "B"):
@@ -125,23 +123,24 @@ def card_html(card, days, before=None):
             f"<details><summary>대본 원문(미리 써 두는 것)</summary><pre>{esc(chr(10).join(raw))}</pre></details></section>")
 
 
-LIMIT = {"원인": 10, "소식": 30}   # 빈칸 값 길이 한도(띄어쓰기 포함)
+LIMIT = {"원인": 10, "소식": 30}   # 빈칸 값 길이 한도(띄어쓰기 포함) — 시안 JSON 의 mock.limit 이 있으면 그 값
 
 
 def lint(d):
     """한도를 넘는 보기 값 · 원인이 문장 첫머리에 오는 문장을 찾는다 — 있으면 그리지 않는다."""
     bad = []
+    limit = (d.get("mock") or {}).get("limit") or LIMIT
     for day in d["days"].values():
         for size in ("short", "long"):
-            for k, n in LIMIT.items():
+            for k, n in limit.items():
                 v = day[size].get(k, "")
                 if len(v.rstrip(".")) > n:
                     bad.append(f"{k} {len(v.rstrip('.'))}자 > {n}자: {v}")
     for c in d["cards"]:
         every = list(c["lines"]) + [x for s in ("A", "B") for xs in c[s].values() for x in xs]
         for x in every:
-            if any(t.strip().startswith("{원인}") for t in re.split(r"(?<=[.!?])\s+", x)):
-                bad.append(f"{c['id']} 원인이 문장 첫머리: {x}")
+            if any(t.strip().startswith(("{원인}", "{소식}")) for t in re.split(r"(?<=[.!?])\s+", x)):
+                bad.append(f"{c['id']} 원인 · 소식이 문장 첫머리: {x}")
     return bad
 
 
@@ -151,15 +150,19 @@ def build(path, before_path=None):
     bad = lint(d)
     if bad:
         sys.exit("\n".join(bad))
+    mk = d.get("mock") or {}
+    lim = mk.get("limit") or LIMIT
+    title = mk.get("title") or "전장 일지 대본 새 꼴 시안 — 장면 한 토막 + 정보 2개"
+    out = OUT.with_name(mk["file"]) if mk.get("file") else OUT
     doc = ("<!doctype html><html lang='ko'><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1'>"
-           "<title>전장 일지 대본 새 꼴 시안 — 장면 한 토막 + 정보 2개</title><style>" + CSS + "</style><div class='wrap'>"
-           "<h1>전장 일지 대본 새 꼴 시안 — 카드 6장</h1>"
-           "<p class='sub'>카드마다 그림 속 상황을 한 토막으로 미리 쓰고, 정보 자리 둘에 그날 값을 끼운 글 · <b style='color:var(--mark)'>파란 굵은 글씨</b> = 그날 값이 들어온 빈칸 · "
-           "그 밖 = 미리 써 둔 문장 · 빈칸 한도 = 원인 10자 · 소식 30자 · 원인은 문장 첫머리에 두지 않음 · 손으로 쓴 시안(AI 0)</p>"
+           f"<title>{esc(title)}</title><style>" + CSS + "</style><div class='wrap'>"
+           f"<h1>{esc(title)}</h1>"
+           "<p class='sub'>카드마다 그림 속 상황을 한 토막으로 미리 쓰고, 그날 값을 사건 문장 안에 끼운 글 · <b style='color:var(--mark)'>파란 굵은 글씨</b> = 그날 값이 들어온 빈칸 · "
+           f"그 밖 = 미리 써 둔 문장 · 빈칸 한도 = {' · '.join(f'{k} {n}자' for k, n in lim.items())} · 원인 · 소식은 문장 첫머리에 두지 않음 · 칸마다 정보 2개 · 손으로 쓴 시안(AI 0)</p>"
            + "".join(card_html(c, d["days"], old.get(c["id"])) for c in d["cards"]) + "</div></html>")
-    OUT.parent.mkdir(parents=True, exist_ok=True)
-    OUT.write_text(doc, encoding="utf-8")
-    print(OUT)
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(doc, encoding="utf-8")
+    print(out)
 
 
 if __name__ == "__main__":
