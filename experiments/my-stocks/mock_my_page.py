@@ -69,7 +69,7 @@ CONTENT_CSS = ('<style>.sl-joined.sl-content .seg{position:relative;padding:8px 
 def subtabs(key, items, top=0, switch=False, content=False):
     """탭 안 하위 탭 — 관심 종목 탭의 그룹 알약 줄(종목 모아보기 `.seg-row.sl-joined`)과 같은 꼴로 네 탭을 통일.
     items = [(이름, 본문)], 첫 칸이 열린 채. 누르면 title_js 의 [data-sub] 장치가 칸을 바꾼다.
-    content = **콘텐츠 탭** — 1단 탭(빨간 바)과 사이에 다른 내용(총자산 카드 등)이 끼어 떨어져 있는 하위 탭: 높이 +10(34 → 44) · 글자 한 단계 위(14 → 15) (12-15 사용자)."""
+    content = **콘텐츠 탭** — 1단 탭(빨간 바)과 사이에 다른 내용(모의투자 금액 카드 등)이 끼어 떨어져 있는 하위 탭: 높이 +10(34 → 44) · 글자 한 단계 위(14 → 15) (12-15 사용자)."""
     btns = "".join(f'<button class="seg" type="button" role="tab" data-sub="{key}:{i}" aria-selected="{"true" if i == 0 else "false"}">{esc(n)}</button>'
                    for i, (n, _) in enumerate(items))
     if switch:   # 셋째 줄 = 종목 탭 `가격 | 차트` 스위치와 같은 꼴(회색 바탕 작은 알약)
@@ -172,10 +172,11 @@ def hold_foot(left=""):
             f'<a data-ms-add="1" role="button" style="{LINK_ADD}flex:none;white-space:nowrap;">{WG.M.PLUS_ICON}보유 종목 추가</a></div>')
 
 
-WHAT = ("보유 종목 · 수량 · 평균 매수가를 적어 두면 수익금 · 수익률을 매일 종가로 계산합니다.",
-        "보유 종목의 추세 · 다음 실적 발표 · 최근 뉴스를 한 화면에 모아 봅니다.",
-        "로그인 없이 씁니다. 적은 내용은 이 브라우저에만 저장합니다.",
-        "증권사 계좌는 연결하지 않습니다. 직접 적은 숫자만 씁니다.")
+# `무엇을 하나요?` = 모의투자 빈 지갑 첫 화면의 `주문 가능 금액` 카드와 같은 꼴 — 줄 앞 기본형 회색 원 아이콘 · 이름 · 이름 아래 설명 (12-18 사용자)
+WHAT = (("bars", "수익금 · 수익률", "적어 둔 수량 · 평균 매수가로 매일 종가에 맞춰 계산합니다"),
+        ("news", "한 화면에 모아 보기", "보유 종목의 추세 · 다음 실적 발표 · 최근 뉴스를 함께 봅니다"),
+        ("person", "로그인 없이", "적은 내용은 이 브라우저에만 저장합니다"),
+        ("building", "계좌 연결 없음", "증권사 계좌는 연결하지 않습니다. 직접 적은 숫자만 씁니다"))
 
 
 FLOW_END = "2026-12-11"   # 목업 마지막 날(금)
@@ -343,7 +344,7 @@ def mi_flow(held3, total_pct):
     """모의투자 자산 흐름 — 전체 = 처음 10억 대비(현금 포함), 미국 · 한국 = 그 나라 종목의 매수 금액 대비. 목업 값 = 예시."""
     us = [h for h in held3 if h[0]["m"] == "us"]
     kr = [h for h in held3 if h[0]["m"] == "kr"]
-    rows = [("전체", "처음 10억 원 대비 수익률(%)", "내 자산", total_pct, None, None),   # 전체 = 비교 대상 없음 (12-16 사용자)
+    rows = [("전체", "처음 10억원 대비 수익률(%)", "내 자산", total_pct, None, None),   # 전체 = 비교 대상 없음 (12-16 사용자)
             ("미국", "미국 종목의 매수 금액 대비 수익률(%)", "미국 종목", gain_pct(us), "S&P 500", -4.7),
             ("한국", "한국 종목의 매수 금액 대비 수익률(%)", "한국 종목", gain_pct(kr), "코스피", -8.9)]
     return flow_block("mi", "2026-03-02", rows, "모의투자를 시작한 날부터 매일 장 마감 정산 때 쌓입니다. 전체에는 현금이 들어갑니다.", extra=MI.DISCLAIM)
@@ -366,7 +367,7 @@ FEE = {"us": MI.FEE["us"], "kr": MI.FEE["kr"]}
 FEE_TIP = ("· 매매 수수료 : 살 때 · 팔 때 거래 금액의 한국 0.015% · 미국 0.25%\n"
            "· 기준 : 키움증권 앱 기본 요율(이벤트 우대 없음)입니다. 쓰는 증권사 요율과 다를 수 있습니다.")
 TAX_TIP = ("· 증권거래세 : 한국 주식을 팔 때 판 금액의 0.20%\n"
-           "· 미국 주식 양도세 : 한 해 동안 판 이익 · 손실을 원화로 더해 250만 원을 뺀 뒤 22%(양도소득세 20% + 지방소득세 2%), 다음 해 5월 신고\n"
+           "· 미국 주식 양도세 : 한 해 동안 판 이익 · 손실을 원화로 더해 250만원을 뺀 뒤 22%(양도소득세 20% + 지방소득세 2%), 다음 해 5월 신고\n"
            "· 미국 주식 금액은 1달러 " + f"{MS.FX:,.0f}" + "원으로 바꿔 셉니다.")
 
 
@@ -538,18 +539,46 @@ def record_tabs(rec, by_sym, avg_map, why=None, paid=True, tail="", switch=True,
     return subtabs("rec", [("매수", rec_list(buys, "매수")), ("매도", rec_list(sells, "매도")), ("수익률", profit)], top=0 if switch else 4, switch=switch).replace('data-sub="rec:', f'data-sub="rec{"" if paid else "mi"}:').replace('data-subp="rec:', f'data-subp="rec{"" if paid else "mi"}:')
 
 
+def hold_empty():
+    """보유 종목이 비었을 때 — 모의투자 빈 지갑 첫 화면(invest_new)과 같은 구성 (12-18 사용자).
+      가운데 제목 두 줄 → 캐릭터 그림 → 주황 `보유 종목 추가` → 회색 카드(점 세 줄) → 받아 오기 한 줄 → `무엇을 하나요?` 카드.
+      `무엇을 하나요?` = 빈 지갑의 `주문 가능 금액` 카드 꼴 — ※ 작은 제목 · 줄 앞 회색 원 아이콘 · 이름 아래 설명.
+      그림 = 자리만 잡아 둔 임시 그림(mi_new_explore) — 사용자 그림이 오면 바꾼다."""
+    plus = ('<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true" style="flex:none;display:block;">'
+            '<path d="M12 5v14M5 12h14"/></svg>')
+    go = (f'<a data-ms-add="1" role="button" style="{dk.BTN_GO}display:flex;align-items:center;justify-content:center;gap:6px;width:52%;'
+          f'margin:14px auto 0;font-size:16px;line-height:24px;padding:11px 12px;text-decoration:none;background:#F97316;border-color:#F97316;color:#fff;">{plus}<span>보유 종목 추가</span></a>')
+    dots = ["보유 종목 추가를 누르면 종목 · 수량 · 평균 매수가를 적는 칸이 열려요.",
+            "종목 이름 몇 글자만 넣으면 목록에서 고를 수 있어요.",
+            "하나만 적어도 수익금 · 수익률이 바로 나와요."]
+    dot_rows = "".join(f'<span style="display:flex;align-items:flex-start;gap:7px;{"" if j == 0 else "margin-top:6px;"}">'
+                       f'<span aria-hidden="true" style="flex:none;width:3px;height:3px;border-radius:50%;background:#333;margin-top:10px;"></span>'
+                       f'<span style="min-width:0;">{esc(x)}</span></span>' for j, x in enumerate(dots))
+    first = (f'<div style="margin:12px 0 8px;text-align:center;">'
+             f'<div style="font-size:18px;line-height:27px;font-weight:400;color:#111;word-break:keep-all;">'
+             f'아직 적어 둔 종목이 없네요.<br>가진 종목을 적어 보세요!</div>'
+             f'<img src="{MI_IMG.format("mi_new_explore")}" alt="" width="720" height="320" style="display:block;margin:12px auto 0;width:min(50%,200px);height:auto;aspect-ratio:720/320;border-radius:0;">'
+             f'{go}'
+             f'<p style="{MS.SMALL}text-align:center;padding-left:0;margin:10px 0 0;">다른 기기에서 쓰던 내용이 있나요? <a href="{RECV_PAGE}" style="color:#111;font-weight:700;text-decoration:underline;">받아 오기</a></p>'
+             f'<div style="margin-top:20px;text-align:left;background:#F1F5F9;border-radius:12px;padding:14px 14px;font-size:15px;line-height:22px;color:#333;white-space:normal;word-break:keep-all;">{dot_rows}</div>'
+             f'<div style="height:12px;"></div></div>')
+    rows = "".join(f'<span style="{dk.MULTI_ROW}{"" if i == 0 else dk.MULTI_SEP}align-items:flex-start;white-space:normal;">'
+                   f'<span style="display:flex;align-items:flex-start;gap:6px;min-width:0;"><span style="flex:none;margin-top:1px;">{dk.soft_icon(k)}</span>'
+                   f'<span style="min-width:0;"><span style="display:block;font-size:16px;line-height:24px;font-weight:700;color:#111;">{esc(n)}</span>'
+                   f'<span style="display:block;font-size:{dk.TINY};line-height:{dk.LH_TINY};color:{dk.SUB};word-break:keep-all;">{esc(sb)}</span></span></span></span>'
+                   for i, (k, n, sb) in enumerate(WHAT))
+    what = (f'<div style="display:flex;align-items:center;margin:24px 0 8px;padding:0 {dk.ALIGN_PX}px;">{dk.CHART_TITLE}무엇을 하나요?</span></div>'
+            f'<div data-cards="1" style="margin:0 0 8px;"><span style="{dk.MULTI}">{rows}</span></div>')
+    return first + what
+
+
 def hold_tab(held):
     """보유 종목 탭 — 두 상태. 입력 창(`보유 종목 추가`)은 늘 떠 있지 않고 `⊕ 보유 종목 추가`를 누를 때만 아래에서 올라온다.
       empty = 아직 안 적음: 빈 카드 · `보유 종목 추가` 버튼 · 받아 오기 링크 · 무엇을 하나요?
       view  = 적어 둔 뒤: 총액 카드 · 콘텐츠 탭(미국 · 한국 · 자산 · 거래 · 수익) · 종목 탭 = 가격 | 차트 · 목록 끝 `종가 기준입니다` · `⊕ 보유 종목 추가`"""
     sheet = MS.add_form(held)[1]
     if not held:
-        what = "".join(f'<li style="margin:0 0 6px;">{esc(t)}</li>' for t in WHAT)
-        return (MS.empty_card("아직 적어 둔 보유 종목이 없습니다", "종목 · 수량 · 평균 매수가를 적어 보세요")
-                + f'<a data-ms-add="1" role="button" style="{dk.BTN_GO}display:flex;align-items:center;justify-content:center;width:100%;box-sizing:border-box;margin:10px 0 0;font-size:16px;line-height:24px;padding:11px 12px;">보유 종목 추가</a>'
-                + f'<p style="{MS.SMALL}text-align:center;padding-left:0;margin:10px 0 12px;">다른 기기에서 쓰던 내용이 있나요? <a href="{RECV_PAGE}" style="color:#111;font-weight:700;text-decoration:underline;">받아 오기</a></p>'
-                + dk.section("무엇을 하나요?", f'<ul style="font-size:{dk.BODY};line-height:{dk.LH_BODY};color:#333;margin:0 0 12px;padding-left:{dk.ALIGN_PX + 22}px;">{what}</ul>', one_line=True)
-                + sheet)
+        return hold_empty() + sheet
     us = [h for h in held if h[0]["m"] == "us"]
     kr = [h for h in held if h[0]["m"] == "kr"]
     foot = hold_foot(MS.basis_text(trend=True))   # `종가 기준이며, 추세는 200일 평균선 기준입니다` 한 문장 (12-16 사용자)
@@ -873,6 +902,7 @@ INVEST_PAGE = "mock_my-page-invest.html"   # 모의투자 = 따로 한 페이지
 
 
 INVEST_START = "mock_my-page-invest-start.html"   # 로그인했지만 아직 시작 전
+INVEST_NEW = "mock_my-page-invest-new.html"       # `10억원 받고 시작하기` 누른 바로 뒤 = 빈 지갑(현금 10억 · 보유 0)
 INVEST_RANK = "mock_my-page-invest-rank.html"     # 참가자 100명이 넘어 순위가 열린 뒤(순위 탭으로 열림)
 STK = "../../comments/output/stickers/c_{}.webp"   # 캐릭터 컷 = 댓글 스티커 사본(자산 대장)
 
@@ -883,40 +913,131 @@ def foot_tip(text, tip):
             f'{esc(text)}{dk.tip(tip)}</div>')
 
 
+MI_IMG = "../../mock-invest/output/img/{}.webp"   # 모의투자 그림 · 소품 아이콘(원본 = course/icons, mock_invest.main() 이 복사)
+
+
 def invest_start():
     """모의투자 시작 전 (12-15 사용자: 휴지통의 옛 시작 화면을 지금 MY 모의투자 페이지 꼴로, 사용자 관점).
-    읽는 순서 = 무엇을 얻나(캐릭터 + 한 문장) → 바로 시작 버튼 → 어떻게 하나(3단계) → 실전과 같은 규칙(짧게, 자세한 숫자는 ? 툴팁) → 아래 시작 버튼 한 번 더.
+    읽는 순서 = 맨 위 덩어리(그림 → 하늘색 판: 제목 34 · 900 · 기사 제목 글꼴 → 보조 문장 → 상승이 → 시작 버튼)
+    → 어떻게 하나(제목 앞 아이콘 · 체크 목록, 카드 아님) → 실전과 같은 규칙(제목 앞 저울 · 위 여백 +15 · 줄마다 오른쪽 접기 버튼, 누르면 자세한 내용) (아래 시작 버튼 없음).
+    시작 버튼 = 주황 · 가로 60% · 가운데 · 짧은 말 ↔ 접기 버튼 사이 +10 · 어떻게 하나요 아래 +10 · 위 점선 · 규칙 줄 위아래 10 (12-18 사용자). 구글 계정 안내 · `가상의 금액입니다` 줄은 뺌(모의투자라 따로 말하지 않음, 12-18 사용자).
+    규칙 줄 앞 아이콘은 뺌(12-18 사용자).
     옛 화면의 `모의투자 켜기` 스위치는 뺌 — 시작하면 켜진다(끄기는 설정 탭)."""
-    btn = lambda m: (f'<a data-mock="1" role="button" style="{dk.BTN_GO}display:flex;align-items:center;justify-content:center;width:100%;margin:{m};'   # noqa: E731
-                     f'font-size:17px;line-height:24px;padding:13px 12px;background:#111;color:#fff;">10억 원 받고 시작하기</a>')
-    hero = (f'<div style="text-align:center;padding:12px 6px 4px;">'
-            f'<img src="{STK.format("up_buy")}" alt="" width="96" height="96" style="display:block;margin:0 auto 8px;">'
-            f'<div style="font-size:22px;line-height:31px;font-weight:800;color:#111;">가상의 10억 원으로<br>실전처럼 투자해 보세요</div>'
-            f'<div style="font-size:16px;line-height:25px;color:#333;margin:8px 0 0;">내 판단이 맞았는지, 시장보다 잘했는지<br>날마다 기록으로 남습니다.</div></div>')
+    btn = lambda m, shadow="": (f'<a href="#" data-mi-go="1" role="button" style="{dk.BTN_GO}display:flex;align-items:center;justify-content:center;width:60%;margin:{m};'   # noqa: E731
+                                f'font-size:19px;line-height:26px;padding:17px 12px;background:#F97316;border-color:#F97316;color:#fff;{shadow}">10억원 받고 시작하기</a>')
+    # 맨 위 = 그림 + 글 · 캐릭터 · 버튼을 한 덩어리로 (12-18 사용자 `따로 논다`):
+    # 그림(자르지 않은 전체, 화면 가로 끝까지) 아래쪽이 하늘색 판으로 번져 이어지고, 상승이가 그림과 판 경계에 걸쳐 앉아 둘을 잇는다.
+    # 판 = 그림 아래 구름 색(#EAF2FC)에서 흰색으로, 화면 가로 끝까지. 제목 줄(.pr-sticky)은 좌우 여백까지 흰 바탕으로 덮어 스크롤 때 그림이 옆으로 비치지 않게(내 전망 라벨 화면과 같은 방식).
+    side = 14   # 폰 본문 좌우 여백
+    sky = "#EAF2FC"
+    # 제목 글꼴 = 시황 해설 배너 그림 글자와 같은 강원교육튼튼(market-commentary/fonts, 웹 · 무료 사용 허락) — 이 제목 글자만 담아 줄인 woff(약 4KB, pyftsubset)
+    font = ("<style>@font-face{font-family:'MI Title';font-weight:400;font-display:swap;"
+            "src:url('../../mock-invest/output/fonts/mi_title.woff') format('woff');}</style>")
+    hero = font + (f'<style>body:has([data-mi-hero]) .pr-sticky{{border-bottom:0;margin-bottom:0;box-shadow:-{side}px 0 0 var(--surface,#fff),{side}px 0 0 var(--surface,#fff);}}</style>'
+            f'<div data-mi-hero="1" data-bleed="1" style="margin:0 -{side}px;">'
+            f'<div style="position:relative;"><img src="{MI_IMG.format("mi_start_full")}" alt="" width="1672" height="941" '
+            f'style="display:block;width:100%;height:auto;aspect-ratio:1672/941;border-radius:0;">'
+            f'<span aria-hidden="true" style="position:absolute;left:0;right:0;bottom:0;height:28%;background:linear-gradient(to bottom,rgba(234,242,252,0),{sky});"></span></div>'
+            f'<div style="background:linear-gradient(to bottom,{sky} 0,{sky} 55%,#fff 100%);text-align:center;padding:0 12px 28px;">'
+            f'<div data-mi-title="1" style="font-size:38px;line-height:48px;font-weight:400;font-synthesis:none;font-family:\'MI Title\',\'Noto Sans KR\',system-ui,-apple-system,sans-serif;color:#0F172A;margin-top:-6px;word-break:keep-all;letter-spacing:-0.5px;">가상의 <span style="color:#EA580C;">10억원</span>으로<br>실전처럼 투자해 보세요</div>'
+            f'<div style="font-size:18px;line-height:27px;font-weight:700;color:#0F172A;margin:10px 0 0;"><span style="color:#0F172A;">‘<b style="font-weight:700;color:#EA580C;">살 걸</b>, <b style="font-weight:700;color:#1a73e8;">팔 걸</b>’ 하던 내 감을<br>부담 없이 시험해 보세요.</span><br>왜 벌고 왜 잃었는지, 기록이 알려 줍니다.</div>'
+            # 상승이 = 시작 버튼 바로 위 — 처음 = 스티커(up_buy), 누르면 캐릭터 앞 종이 가루(폭죽)로 덮으며 사용자 움직이는 그림(mi_up_phone)으로 바뀜 (12-18 사용자: 움직이는 그림의 첫 장면 정지는 어색)
+            # 두 그림을 한 칸(156 × 88)에 겹침 — 움직이는 그림 칸 240 중 캐릭터 = 위 93 ~ 아래 228 → 156 칸이면 캐릭터 위 60 · 높이 88 이라 top −60 으로 스티커 몸과 맞춤
+            f'<div data-mi-charbox="1" style="position:relative;width:156px;height:88px;margin:16px auto 0;">'
+            f'<img src="{STK.format("up_buy")}" alt="" width="88" height="88" data-mi-char="1" style="position:absolute;left:34px;top:0;width:88px;height:88px;transition:opacity .12s ease;">'
+            f'<img alt="" width="156" height="156" data-mi-gif="{MI_IMG.format("mi_up_phone")}" style="position:absolute;left:0;top:-60px;width:156px;height:156px;max-width:none;border-radius:0;opacity:0;transition:opacity .12s ease;"></div>'
+            + btn("13px auto 0", "box-shadow:0 6px 16px rgba(249,115,22,.30);") + '</div></div>')
     steps = [("종목 페이지에서 사고팔기", "종목 페이지 아래 모의투자 줄에서 수량을 넣어 주문합니다."),
              ("장이 끝나면 체결", "주문한 뒤 처음 오는 장 마감 종가로 체결됩니다."),
-             ("MY 에서 성적 보기", "자산 · 수익 · 거래가 매일 쌓이고, 시장과 나란히 비교됩니다.")]
-    num = lambda i: (f'<span style="flex:none;display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:13px;'   # noqa: E731
-                     f'background:#111;color:#fff;font-size:14px;font-weight:700;">{i}</span>')
-    step_rows = "".join(f'<span style="{dk.MULTI_ROW}{"" if i == 0 else dk.MULTI_SEP}justify-content:flex-start;gap:12px;align-items:flex-start;">{num(i + 1)}'
+             ("MY 페이지에서 성적 보기", "자산 · 수익 · 거래가 매일 쌓이고, 시장과 나란히 비교됩니다.")]
+    icon = lambda k, px=22: (f'<img src="{MI_IMG.format(k)}" alt="" width="{px}" height="{px}" '   # noqa: E731
+                             f'style="display:block;flex:none;width:{px}px;height:{px}px;max-width:none;border-radius:0;">')
+    # 체크 목록 = 강좌 · Newfact 소개 페이지 체크 줄과 같은 꼴(체크 22 · 오른쪽 세로선에 제목 · 설명), 카드 · 바탕 없음 (12-18 사용자)
+    step_rows = "".join(f'<div style="display:flex;align-items:flex-start;gap:8px;margin:{0 if i == 0 else 16}px 0 0;">'
+                        f'<span style="flex:none;display:block;margin:1px 0 0;">{icon("check")}</span>'
                         f'<span style="min-width:0;"><span style="display:block;font-size:16px;line-height:24px;font-weight:700;color:#111;">{esc(t)}</span>'
-                        f'<span style="display:block;font-size:15px;line-height:22px;color:#333;white-space:normal;">{esc(d)}</span></span></span>'
+                        f'<span style="display:block;font-size:15px;line-height:22px;color:#333;white-space:normal;">{esc(d)}</span></span></div>'
                         for i, (t, d) in enumerate(steps))
-    rules = [("비용 · 세금", "실전처럼 뗍니다", "· 매매 수수료 : 키움증권 앱 기본, 한국 0.015% · 미국 0.25%\n· 환전 비용 : 1%\n· 증권거래세 : 한국 주식 팔 때 0.20%\n· 배당 세금 · 미국 주식 양도세(250만 원 공제 뒤 22%)"),
-             ("달러", "미국 주식은 달러로", "미국 주식은 달러로 사고, 판 금액은 달러로 남습니다. 환율이 수익과 세금에 들어갑니다."),
-             ("다시 시작", "1년에 2번", "충전은 없습니다. 1년에 2번 10억 원으로 다시 시작할 수 있고, 지난 회차 기록은 남습니다."),
-             ("순위", "수익 공개한 사람만", "설정에서 내 수익 공개를 켠 회원만 순위에 오릅니다(별명과 성적만 보임). 공개한 참가자가 100명이 되면 열립니다. 공개하지 않으면 모든 기록이 이 브라우저에만 남습니다.")]
-    rule_rows = "".join(f'<span style="{dk.MULTI_ROW}{"" if i == 0 else dk.MULTI_SEP}position:relative;">'
-                        f'<span style="display:flex;align-items:center;gap:4px;font-size:16px;line-height:24px;font-weight:700;color:#111;">{esc(n)}{dk.tip(t)}</span>'
-                        f'<span style="font-size:16px;line-height:24px;color:#333;white-space:nowrap;">{esc(v)}</span></span>'
-                        for i, (n, v, t) in enumerate(rules))
-    card = lambda h: f'<div data-cards="1" style="margin:0 0 8px;"><span data-grid="2" style="{dk.MULTI}">{h}</span></div>'   # noqa: E731
-    return (hero + btn("16px 0 6px")
-            + f'<p style="{MS.SMALL}text-align:center;padding-left:0;margin:0 0 8px;">댓글과 같은 구글 계정 · 별명을 씁니다</p>'
-            + dk.sub_label("어떻게 하나요?") + card(step_rows)
-            + dk.sub_label("실전과 같은 규칙") + card(rule_rows)
-            + foot_tip("가상의 금액입니다", MI.DISCLAIM) + btn("16px 0 0"))
+    steps_html = f'<div style="padding:0 {dk.ALIGN_PX}px;margin:0 0 8px;">{step_rows}</div>'
+    # 줄마다 = 앞 아이콘 · 이름 · 오른쪽 짧은 말 + 공식 접기 버튼, 누르면 옛 ? 툴팁 내용이 줄 아래로 펼쳐짐 (12-18 사용자)
+    rules = [("pie", "수수료 · 세금 내기", "실전처럼 뗍니다",
+              ["매매 수수료 : 키움증권 앱 기본, 한국 0.015% · 미국 0.25%", "환전 비용 : 1%", "증권거래세 : 한국 주식 팔 때 0.20%",
+               "배당 세금 · 미국 주식 양도세(250만원 공제 뒤 22%)"]),
+             ("pulse", "환율까지 수익에 반영", "미국 주식은 달러로", ["미국 주식은 달러로 사고, 판 금액은 달러로 남습니다. 환율이 수익과 세금에 들어갑니다."]),
+             ("calendar", "10억원으로 다시 시작", "1년에 2번", ["충전은 없습니다. 1년에 2번 10억원으로 다시 시작할 수 있고, 지난 회차 기록은 남습니다."]),
+             ("bars", "참가자끼리 순위 겨루기", "수익 공개한 사람만",
+              ["설정에서 내 수익 공개를 켠 회원만 순위에 오릅니다(별명과 성적만 보임).", "공개한 참가자가 100명이 되면 열립니다.",
+               "공개하지 않으면 모든 기록이 이 브라우저에만 남습니다."])]
 
+    def rule_row(i, k, name, short, lines):
+        dots = "".join(f'<span style="display:flex;align-items:flex-start;gap:7px;{"" if j == 0 else "margin-top:6px;"}">'
+                       f'<span aria-hidden="true" style="flex:none;width:3px;height:3px;border-radius:50%;background:#333;margin-top:10px;"></span>'
+                       f'<span style="min-width:0;">{esc(x)}</span></span>' for j, x in enumerate(lines))
+        return (f'<details data-acc="1" style="display:block;{"" if i == 0 else dk.MULTI_SEP}">'
+                f'<summary style="list-style:none;cursor:pointer;{dk.MULTI_ROW.replace("padding:19px 12px;", "padding:10px 0 10px 7px;")}">'
+                f'<span style="display:flex;align-items:center;gap:6px;font-size:16px;line-height:24px;font-weight:700;color:#111;">{dk.soft_icon(k)}{esc(name)}</span>'   # 앞 = 기본형 회색 원 아이콘 (12-18 사용자)
+                f'<span style="display:flex;align-items:center;gap:10px;"><span style="font-size:15px;line-height:22px;color:#333;white-space:nowrap;">{esc(short)}</span>{dk.fold_btn()}</span></summary>'
+                f'<div style="padding:5px 12px 19px 17px;font-size:15px;line-height:22px;color:#333;white-space:normal;">{dots}</div></details>')
+    rule_rows = "".join(rule_row(i, *r) for i, r in enumerate(rules))
+    card = lambda h: f'<div style="margin:0 0 8px;border-top:1px solid #E2E8F0;border-bottom:1px solid #E2E8F0;">{h}</div>'   # 카드 아님 = 위아래 구분선만, 줄 사이 구분선 (12-18 사용자)   # noqa: E731
+    rule_head = dk.sub_label("실전과 같은 규칙").replace("font-size:19px;line-height:29px;", "font-size:23px;line-height:36px;", 1).replace('gap:7px;">', f'gap:7px;">{icon("scale", 36).replace("border-radius:0;", "border-radius:0;position:relative;top:-2px;")}', 1).replace("margin:24px 0 10px;", "margin:49px 0 10px;", 1)   # 제목 앞 저울 · 위 여백 +15 · 글자 19 → 21 · 아이콘 26 → 31 (12-18 사용자)
+    how_head = dk.sub_label("어떻게 하나요?").replace("font-size:19px;line-height:29px;", "font-size:23px;line-height:36px;", 1).replace('gap:7px;">', f'gap:7px;">{icon("question", 36)}', 1).replace("margin:24px 0 10px;", "margin:18px 0 20px;padding-top:44px;border-top:2px dotted rgba(203,213,225,.7);", 1)   # 제목 앞 아이콘 (12-18 사용자) — 위 구분선은 하늘색 판이 흰색으로 끝나는 자리라 빼고 판 끝이 경계
+    return (hero
+            + how_head + steps_html
+            + rule_head + card(rule_rows)   # 아래 시작 버튼은 뺌 (12-18 사용자)
+            + start_motion())
+
+
+def start_motion():
+    """`10억원 받고 시작하기` 누른 뒤 (12-18 사용자 `버튼 누를 때 모션`):
+    ① 누르는 동안 버튼이 살짝 눌림(0.96)
+    ② 손을 떼면 상승이 앞에서 폭죽처럼 알록달록 종이 가루 20장이 살짝 터져 팔랑이며 떨어지고(범위 = 움직이는 그림의 동전 정도, 과하지 않게), 그 사이(0.11초) 스티커 → 사용자 움직이는 그림(mi_up_phone)으로 바뀜 (12-18 사용자) — 2.2초
+    ③ 화면 전체에 흰 판(12-18 사용자: 흰 바탕 그림 · 움직이는 그림을 자르지 않고 그대로 쓰게) — 숫자(48px)가 시작 화면 제목 자리에서 0 → 1,000,000,000원으로 2.5초 동안 천천히 오르고, 아래에 상승이 · 하락이가 같이 보급 상자를 여는 사용자 움직이는 그림(흰 바탕 그대로), 위에서 금화가 쏟아짐
+    ④ 그림(원래 30장 중 앞 0.5초 멈춘 5장을 자른 25장 × 0.1초 + 마지막 장면 0.5초 더 멈춤 = 3초, 한 번만 재생, 12-18 사용자)을 판이 뜰 때 처음부터 틀어 끝나기 직전(2.9초)에 빈 지갑 첫 화면(INVEST_NEW)으로 — 움직임이 멈춘 뒤 넘어가면 어색함(12-18 사용자), 튕기는 효과 없음. 판을 누르면 바로 넘어감.
+    실제 서비스 = ③ 동안 지갑 만들기 요청(로그인 안 했으면 먼저 구글 로그인 창). 움직임 줄이기 설정이면 그림 바뀜 · 금화 · 튀기 없이 숫자만 바로 보임."""
+    css = ("<style>"
+           "[data-mi-go]{transition:transform .12s ease,box-shadow .12s ease;-webkit-tap-highlight-color:transparent;}"
+           "[data-mi-go]:active{transform:scale(.96);box-shadow:0 2px 8px rgba(249,115,22,.30)!important;}"
+           ".mi-coin{position:fixed;z-index:60;width:16px;height:16px;border-radius:50%;pointer-events:none;"
+           "background:radial-gradient(circle at 35% 35%,#FFF3B0 0,#FACC15 45%,#D97706 100%);box-shadow:0 0 0 1px rgba(180,83,9,.35);}"
+           ".mi-paper{position:fixed;z-index:60;border-radius:1px;pointer-events:none;}"
+           ".mi-done{position:fixed;inset:0;z-index:59;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;"
+           "background:#fff;opacity:0;transition:opacity .25s ease;cursor:pointer;text-align:center;padding:0 20px;overflow:hidden;}"
+           ".mi-done.on{opacity:1;}"
+           ".mi-done b{display:block;font-family:'AS Num','Noto Sans KR',sans-serif;font-size:48px;line-height:58px;font-weight:900;color:#EA580C;letter-spacing:-1px;font-variant-numeric:tabular-nums;white-space:nowrap;}"
+           ".mi-done span{display:block;margin-top:8px;font-size:18px;line-height:27px;color:#0F172A;font-weight:700;}"
+           ".mi-duo{margin-top:14px;}"
+           ".mi-duo img{display:block;width:min(360px,calc(100vw - 40px));height:auto;aspect-ratio:16/9;max-width:none;mix-blend-mode:multiply;transform-origin:50% 90%;}"
+           "@media (prefers-reduced-motion:reduce){.mi-duo img{animation:none}.mi-coin,.mi-paper{display:none}}"
+           "</style>")
+    duo = f'<div class="mi-duo"><img src="{MI_IMG.format("mi_duo_crate_anim")}" alt="" width="640" height="360"></div>'   # 사용자 움직이는 그림(둘이 보급 상자 여는 장면, 흰 바탕 · 3초 반복, 원본 = mock-invest/src/mi_duo_crate.gif)
+    js = ("<script>(function(){var still=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;"
+          "document.querySelectorAll('[data-mi-go]').forEach(function(b){b.addEventListener('click',function(e){e.preventDefault();e.stopImmediatePropagation();"
+          "if(b.dataset.busy)return;b.dataset.busy='1';"
+          # 버튼 위 상승이 = 움직이는 그림으로 바꿔 처음부터 한 번 · 숫자 자리 = 누른 때 제목 윗선
+          "var ch=document.querySelector('[data-mi-char]'),gf=document.querySelector('[data-mi-gif]');"
+          "if(ch&&gf&&!still){var q=ch.getBoundingClientRect(),hx=q.left+q.width/2,hy=q.top+q.height*.6;"
+          "var cl=['#F97316','#FACC15','#1a73e8','#22C55E','#EC4899','#A855F7'];"
+          "for(var i=0;i<20;i++){var c=document.createElement('span'),w=5+Math.round(Math.random()*3),h=8+Math.round(Math.random()*5);c.className='mi-paper';c.style.width=w+'px';c.style.height=h+'px';c.style.background=cl[i%cl.length];"
+          "c.style.left=(hx-w/2+(Math.random()-.5)*20)+'px';c.style.top=(hy-h/2+(Math.random()-.5)*14)+'px';document.body.appendChild(c);"
+          "var a=-Math.PI/2+(Math.random()-.5)*2.8,d=60+Math.random()*60,x=Math.cos(a)*d,y=Math.sin(a)*d,r0=Math.random()*360,r1=r0+(Math.random()<.5?-1:1)*(360+Math.random()*360),sw=(Math.random()-.5)*30;"
+          "c.animate([{transform:'translate(0,0) rotate('+r0+'deg) scale(.4)',opacity:1},{transform:'translate('+x+'px,'+y+'px) rotate('+(r0+r1)/2+'deg) scale(1)',opacity:1,offset:.35},"
+          "{transform:'translate('+(x+sw)+'px,'+(y+50)+'px) rotate('+r1+'deg) rotateX(180deg)',opacity:1,offset:.7},{transform:'translate('+(x-sw)+'px,'+(y+95)+'px) rotate('+(r1+90)+'deg) rotateX(360deg)',opacity:0}],"
+          "{duration:1100+Math.random()*400,easing:'cubic-bezier(.15,.6,.4,1)',fill:'forwards'}).onfinish=(function(n){return function(){n.remove();};})(c);}"
+          "setTimeout(function(){gf.src=gf.dataset.miGif+'?t='+Date.now();gf.style.opacity=1;ch.style.opacity=0;},110);}"
+          "var ti=document.querySelector('[data-mi-title]'),ty=ti?ti.getBoundingClientRect().top:120;"
+          "setTimeout(function(){var o=document.createElement('div');o.className='mi-done';"
+          "o.innerHTML=" + json.dumps('<b>0원</b><span>모의투자 지갑에 들어왔습니다</span>' + duo) + ";"
+          "o.style.paddingTop=Math.max(16,ty)+'px';"
+          "document.body.appendChild(o);requestAnimationFrame(function(){o.classList.add('on');});var n=o.querySelector('b'),dim=o.querySelector('.mi-duo img'),T=1000000000,t0=null,D=still?0:2500;"
+          # 숫자가 오르는 동안 위에서 금화가 쏟아짐
+          "var rain=still?0:setInterval(function(){var c=document.createElement('span');c.className='mi-coin';c.style.left=(Math.random()*(innerWidth-16))+'px';c.style.top='0';"
+          "document.body.appendChild(c);var a=c.animate([{transform:'translateY(-40px) rotate(0)'},{transform:'translateY('+(innerHeight+40)+'px) rotate(540deg)'}],{duration:1300+Math.random()*800,easing:'cubic-bezier(.4,0,.8,.6)'});a.onfinish=function(){c.remove();};},90);"
+          "function go(){location.href=" + json.dumps(INVEST_NEW) + ";}o.addEventListener('click',go);"
+          "function step(ts){if(t0===null)t0=ts;var k=D?Math.min(1,(ts-t0)/D):1,v=Math.round(T*(1-Math.pow(1-k,2)));n.textContent=v.toLocaleString('ko-KR')+'원';"
+          "if(k<1)requestAnimationFrame(step);else if(rain)clearInterval(rain);}requestAnimationFrame(step);if(dim)dim.src=dim.src.split('?')[0]+'?t='+Date.now();setTimeout(go,still?1600:2900);},still?0:2200);"
+          "});});})();</script>")
+    return css + js
 
 def rank_open():
     """순위가 열린 뒤 (12-15 사용자: 휴지통의 옛 순위 화면을 지금 꼴로, 사용자 관점).
@@ -1022,7 +1143,7 @@ def fill_pop():
 def invest_page(rank=False):
     """모의투자 페이지 (12-15 사용자: 하위 탭이 많아 MY 안 탭에서 따로 한 페이지로, 탭 단계를 하나씩 올림).
       1단 탭(테마 빨간 막대) = 자산 · 거래 · 수익 · 뉴스 · 알림 · 세금 · 순위 · 설정 (12-16 사용자 순서)
-      자산 = 총자산 카드 → 콘텐츠 탭 `미국 · 한국 · 자산 · 현금`(12-16 사용자 순서) → 종목 탭 `가격 | 차트`(연필 없음 — 주문으로만 바뀜)
+      자산 = 모의투자 금액 카드 → 콘텐츠 탭 `미국 · 한국 · 자산 · 현금`(12-16 사용자 순서) → 종목 탭 `가격 | 차트`(연필 없음 — 주문으로만 바뀜)
       거래 = 알약 줄 `매수 · 매도 · 미체결` · 뉴스 = 알약 줄 `뉴스 · 일정`(모의투자로 가진 종목만, 12-16 사용자: 자산에서 1단 탭으로)
       세금 · 알림 · 순위 · 설정 = 모의투자 목업 부품 그대로."""
     st, held = MI.load()
@@ -1053,6 +1174,63 @@ def invest_page(rank=False):
             + dk.section("알림", MI.alerts_body().replace('href="mock_invest-wallet.html"', 'data-mock="1" href="#"'), tab="알림", one_line=True)
             + MI.tax_tab()
             + (rank_open() if rank else MI.rank_locked())
+            + dk.section("설정", swcard + reset, tab="설정", one_line=True))
+
+
+def invest_new():
+    """빈 지갑 첫 화면 (12-18 사용자) — `10억원 받고 시작하기` 바로 뒤. 탭은 모의투자 페이지와 같은 8개(자산 · 거래 · 수익 · 뉴스 · 알림 · 세금 · 순위 · 설정).
+      자산 = 모의투자 금액 카드(주황 · 금액 빨강 · 10억 · 수익 0) → 30 더 띄우고 가운데 제목(보통 굵기) → 캐릭터 그림 → 가운데 `종목 찾아보기`(돋보기) → 회색 카드(안내 세 줄) → 주문 가능 금액(원화 10억 · 달러 0).
+      이름 = `총자산` 대신 `모의투자 금액` — 진짜 자산처럼 읽히지 않게, `가상 금액`은 가상자산(암호화폐) 법 용어와 겹쳐 안 씀 (12-18). `현금` 대신 `주문 가능 금액`.
+      `종목 찾아보기` = 종목 모아보기(한국 시가총액 탭) — 무엇을 살지 아직 모르는 사람이 많아 검색보다 목록부터.
+      거래 · 수익 · 뉴스 · 알림 · 세금 = 빈 카드(댓글 0 카드와 같은 꼴), 순위 · 설정 = 모의투자 페이지 부품 그대로.
+      그림 = 카트 미는 상승이 · 쇼핑 목록 든 하락이(12-18 사용자 확정, 빌딩 · 망원경 시안과 카드 안 시안은 뺌).
+      그림 = 사용자 그림 한 장(mock-invest/src/mi_new_ab.png)을 위 · 아래로 잘라 씀, 망원경 상승이 오른눈 꼬리선은 지우고 동그란 눈동자로 다시 그림(mi_new_ab_fixed.png)."""
+    head = MS.big_card("모의투자 금액", MI.START, MI.START, [("수익 금액", 0, MI.START, False)], "positive")
+    head = head.replace("font-size:21px;line-height:28px;font-weight:800;color:#111;", f"font-size:21px;line-height:28px;font-weight:800;color:{dk.UP};", 1)   # 금액 = 오른 가격 색(빨강) (12-18 사용자)   # 카드 색 = 상승 · 이익 테마 카드(주황) — 숫자 색은 수익 0 그대로 (12-18 사용자)
+    # 가운데 제목(두 줄) → 캐릭터 그림 → `종목 찾아보기`(가운데, 앞에 검색 돋보기) → 20 띄우고 회색 카드(점 세 줄) (12-18 사용자)
+    # 그림 = 카트(mi_new_shop) — 사용자 그림 한 장(mock-invest/src/mi_new_ab.png)의 아래 장면
+    mag = ('<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true" style="flex:none;display:block;">'
+           '<circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>')   # 사이트 검색 창 돋보기와 같은 그림(site-search/search.js)
+    go = (f'<a href="../../stock-lists/output/mock_stock-lists-live-kr.html" role="button" style="{dk.BTN_GO}display:flex;align-items:center;justify-content:center;gap:6px;width:52%;'
+          f'margin:14px auto 0;font-size:16px;line-height:24px;padding:11px 12px;text-decoration:none;background:#F97316;border-color:#F97316;color:#fff;">{mag}<span>종목 찾아보기</span></a>')
+    dots = ["종목 찾아보기를 누르면 종목 모아보기로 가요.",   # 점 세 줄 (12-18 사용자)
+            "마음에 드는 종목을 골라 Newfact 의 뉴스 · 실적 · 차트를 살펴보세요.",
+            "종목 페이지 맨 아래 모의투자 줄에서 수량을 넣으면 첫 매수가 돼요."]
+    dot_rows = "".join(f'<span style="display:flex;align-items:flex-start;gap:7px;{"" if j == 0 else "margin-top:6px;"}">'
+                       f'<span aria-hidden="true" style="flex:none;width:3px;height:3px;border-radius:50%;background:#333;margin-top:10px;"></span>'
+                       f'<span style="min-width:0;">{esc(x)}</span></span>' for j, x in enumerate(dots))
+    first = (f'<div style="margin:52px 0 8px;text-align:center;">'   # 모의투자 금액 카드 아래 22 → 52 (12-18 사용자 +30)
+             f'<div style="font-size:18px;line-height:27px;font-weight:400;color:#111;word-break:keep-all;">'   # 제목 = 캐릭터 위 · 굵기 없음 (12-18 사용자)
+             f'아직 산 종목이 없네요.<br>이제 투자할 때가 왔어요!</div>'
+             f'<img src="{MI_IMG.format("mi_new_shop")}" alt="" width="720" height="320" style="display:block;margin:27px auto 0;width:min(50%,200px);height:auto;aspect-ratio:720/320;border-radius:0;">'
+             f'{go}'
+             f'<div style="margin-top:20px;text-align:left;background:#F1F5F9;border-radius:12px;padding:14px 14px;font-size:15px;line-height:22px;color:#333;white-space:normal;word-break:keep-all;">{dot_rows}</div>'
+             f'<div style="height:12px;"></div></div>')
+    # 주문 가능 금액 = 줄 앞 기본형 회색 원 아이콘(₩ · $) · 이름 아래 설명 · 오른쪽 금액 (12-18 사용자)
+    cash_rows = [("won", "원화", MS.won_html(MI.START, 16), "한국 주식을 살 때 씁니다"),
+                 ("dollar", "달러", MI.usd(0), "미국 주식을 사면 모자란 달러만큼 원화에서 자동으로 바뀝니다(체결 날 환율 · 환전 비용 1%)")]
+    cash = "".join(f'<span style="{dk.MULTI_ROW}{"" if i == 0 else dk.MULTI_SEP}align-items:flex-start;white-space:normal;">'
+                   f'<span style="display:flex;align-items:flex-start;gap:6px;min-width:0;"><span style="flex:none;margin-top:1px;">{dk.soft_icon(k)}</span>'
+                   f'<span style="min-width:0;"><span style="display:block;font-size:16px;line-height:24px;font-weight:700;color:#111;">{esc(n)}</span>'
+                   f'<span style="display:block;font-size:{dk.TINY};line-height:{dk.LH_TINY};color:{dk.SUB};word-break:keep-all;">{esc(sb)}</span></span></span>'
+                   f'<span style="flex:none;font-size:16px;line-height:24px;font-weight:700;color:#111;white-space:nowrap;">{v}</span></span>'
+                   for i, (k, n, v, sb) in enumerate(cash_rows))
+    # 달러 미리 사 두기 = 카드 아래 흰 버튼 → `원화 → 달러 바꾸기` 창 (12-18 사용자: 실전처럼 환전 먼저도 되게, 자동 환전은 그대로)
+    kx_btn = (f'<span style="display:block;padding:0 12px 14px;"><a role="button" data-kx-open="1" style="{MS.WHITE_BTN}width:100%;">{MI.kx_label(18)}</a></span>')
+    # 제목 = `올해 낸 수수료 · 세금은?` 과 같은 작은 제목(앞 ※ · 16 굵게)
+    # ※ 작은 제목 · 툴팁 없음 (12-18 사용자)
+    cash = (f'<div style="display:flex;align-items:center;margin:24px 0 8px;padding:0 {dk.ALIGN_PX}px;">{dk.CHART_TITLE}주문 가능 금액</span></div>') + f'<div data-cards="1" style="margin:0 0 8px;"><span style="{dk.MULTI}">{cash}{kx_btn}</span></div>'
+    cash += MI.BAR_CSS + MI.kx_sheet(MI.START).replace("data-kx-sheet", f'data-kx-sheet data-stk="{STK.format("up_buy")}"', 1) + MI.KX_JS
+    empty = lambda t, sb: f'<div style="margin:0 0 8px;">{MS.empty_card(t, sb)}</div>'   # noqa: E731
+    swcard, reset = MI.settings_parts()
+    return ('<span data-lead="1" hidden></span><span data-mi-page="1" hidden></span>'
+            + dk.section("자산", dk.cards(head) + first + cash, tab="자산", one_line=True)
+            + dk.section("거래", empty("아직 주문한 기록이 없습니다", "주문하면 매수 · 매도 · 미체결로 나뉘어 쌓입니다"), tab="거래", one_line=True)
+            + dk.section("수익", empty("아직 수익 기록이 없습니다", "첫 체결 다음 날부터 쌓입니다"), tab="수익", one_line=True)
+            + dk.section("뉴스", empty("모의투자 종목을 다룬 뉴스가 없습니다", "종목을 사면 그 종목 뉴스가 모입니다"), tab="뉴스", one_line=True)
+            + dk.section("알림", empty("아직 알림이 없습니다", "체결되면 여기에 알려 드립니다"), tab="알림", one_line=True)
+            + dk.section("세금", empty("아직 낸 비용 · 세금이 없습니다", "수수료 · 세금은 체결 때 실전처럼 뗍니다"), tab="세금", one_line=True)
+            + MI.rank_locked()
             + dk.section("설정", swcard + reset, tab="설정", one_line=True))
 
 
@@ -1204,6 +1382,7 @@ def main():
     _, tail = WG.watch_parts("us", "watch")   # 모의투자 페이지 = 관심 탭 없음 — `가격 | 차트` 스위치 · 차트 전체 화면에 쓰는 CSS · 차트 스크립트만
     WG_TAIL[:] = ["".join(re.findall(r"<style>.*?</style>|<script src=[^>]*></script>", WG.M.PAGE_CSS + tail, flags=re.S))]   # 알약 줄(sl-joined) 꼴 = 관심 탭 본문 CSS
     write(invest_page(), INVEST_PAGE, True, edit=True, title="모의투자", back="mock_my-page.html", here="invest", doc="모의투자")
+    write(invest_new(), INVEST_NEW, True, edit=True, title="모의투자", back="mock_my-page.html", here="invest", doc="모의투자 빈 지갑 첫 화면")   # 시작 버튼 누른 바로 뒤
     write(invest_start(), INVEST_START, True, edit=True, title="모의투자", back="mock_my-page.html", here="invest", doc="모의투자 시작 전")   # 로그인 · 시작 전 = 탭 없는 한 화면
     write("<script>if(!location.hash)history.replaceState(null,'',location.pathname+location.search+'#tab-'+encodeURIComponent('순위'));</script>"
           + invest_page(rank=True), INVEST_RANK, True, edit=True, title="모의투자", back="mock_my-page.html", here="invest", doc="모의투자 순위 열린 뒤")
