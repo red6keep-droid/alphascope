@@ -1,7 +1,7 @@
 """공시 기록 — 며칠 창 작업 파일(한국 dart_list.json · 미국 edgar_us.json)이 지우기 전에 줄마다 덧붙인다.
 
 작업 파일은 8일이 지나면 줄을 지운다. 그 전에 같은 실행이 받은 줄을 그대로 옮겨 적는다 — 새 수집 · AI 0.
-    records/disclosures/kr/YYYY-MM.jsonl   한국 공시 — 접수일 · 종목 코드 · 보고서 이름 · 접수 번호 (DART 공시 목록)
+    records/disclosures/kr/YYYY-MM.jsonl   한국 공시 — 접수일 · 종목 코드 · 보고서 이름 · 접수 번호 · 접수 시각(DART 공시 목록 + 날짜별 화면 kr_filing_times)
     records/disclosures/us/YYYY-MM.jsonl   미국 공시 — 8-K(항목 번호가 든 제목) · Form 4(거래자 · 매수 매도) · 접수 시각 · 우리가 붙인 방향(direction · area)
 줄 = {date, source, id, seen, ...원래 칸}. date = 접수일(달 파일을 가름), seen = 우리가 처음 적은 날(한국 시간).
 이미 있는 id(한국 = 접수 번호 · 미국 = 종목:접수 번호)는 건너뛴다 — 처음 본 날 · 그때 붙인 방향을 고쳐 쓰지 않는다.
@@ -28,8 +28,9 @@ def _load(path):
         return None
 
 
-def kr_rows(window):
-    """dart_list.json {days: {YYYYMMDD: [{c, t, no, d}]}} → 기록 줄."""
+def kr_rows(window, times=None):
+    """dart_list.json {days: {YYYYMMDD: [{c, t, no, d}]}} → 기록 줄.
+    times = {(날, 접수 번호): "HH:MM"}(kr_filing_times) — 있는 줄에만 time 칸을 붙인다(DART 목록에는 시각이 없다)."""
     out = []
     for key, src in (("days", "dart"), ("stake_days", "dart_stake")):   # stake = 지분 공시(대량보유 · 임원 소유) — 화면엔 없음, 기록만
         for rows in ((window or {}).get(key) or {}).values():
@@ -37,8 +38,12 @@ def kr_rows(window):
                 no, d = r.get("no"), str(r.get("d") or "")
                 if not no or len(d) != 8:
                     continue
-                out.append({"date": f"{d[:4]}-{d[4:6]}-{d[6:]}", "source": src, "id": f"kr/{no}",
-                            "code": r.get("c"), "title": r.get("t"), "no": no, **({"filer": r["f"]} if r.get("f") else {})})
+                day = f"{d[:4]}-{d[4:6]}-{d[6:]}"
+                at = (times or {}).get((day, no))
+                out.append({"date": day, "source": src, "id": f"kr/{no}",
+                            "code": r.get("c"), "title": r.get("t"), "no": no,
+                            **({"time": at} if at else {}),
+                            **({"filer": r["f"]} if r.get("f") else {})})
     return out
 
 
@@ -93,7 +98,14 @@ def main():
     ap.add_argument("--us", action="append", default=[], help="미국 공시 창 edgar_us.json")
     a = ap.parse_args()
     seen = datetime.datetime.now(KST).strftime("%Y-%m-%d")
-    for market, paths, fn in (("kr", a.kr, kr_rows), ("us", a.us, us_rows)):
+    try:
+        sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+        import kr_filing_times
+        times = kr_filing_times.times_of(a.rec)
+    except Exception as e:  # noqa: BLE001 — 시각이 없어도 공시 기록은 그대로
+        print(f"::warning::[공시 기록] 접수 시각 못 읽음 — {type(e).__name__}: {e}")
+        times = {}
+    for market, paths, fn in (("kr", a.kr, lambda w: kr_rows(w, times)), ("us", a.us, us_rows)):
         rows, got = [], 0
         for p in paths:
             w = _load(p)
