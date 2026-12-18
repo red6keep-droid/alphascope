@@ -436,7 +436,8 @@ def kr_doc_dir(title, text):
         return None, "원문:거래 방법을 못 가림", facts
     if re.search(r"특정증권등소유상황|최대주주등소유주식변동|대량보유상황", tt):
         buy, sell = len(re.findall(r"매수\s*\(\+\)", t)), len(re.findall(r"매도\s*\(-\)", t))
-        facts.update(buys=buy, sells=sell)
+        who = re.search(r"성명\(명칭\) 한 ?글 (.+?) 한자", t)   # 보고자 — 거래 계획(K17)과 실행 보고를 잇는 열쇠
+        facts.update(buys=buy, sells=sell, reporter=who.group(1).strip() if who else None)
         if buy and not sell:
             return UP, "원문:임원 · 대주주가 샀음", facts
         if sell and not buy:
@@ -479,6 +480,51 @@ def kr_doc_dir(title, text):
         return None, "대표 변경(방향 없음)", facts
     if "신규시설투자" in tt:
         return None, "시설 투자(투자판단 표 라 — 없음)", facts
+    if "주식배당결정" in tt:   # 1주당 배당 주식 수가 클수록 무상증자에 가까움 — 사슬 K18(결정 → 배당기준일 → 정기 주총 확정)
+        per = re.search(r"1주당 ?배당주식수 ?\(주\) ?보통주식 ([\d.]+)", t)
+        tot = re.search(r"배당주식총수 ?\(주\) ?보통주식 ([\d,]+)", t)
+        day = re.search(r"배당기준일 (\d{4}-\d{2}-\d{2})", t)
+        facts.update(per_share=_num(per.group(1)) if per else None, shares=_num(tot.group(1)) if tot else None, base_day=day.group(1) if day else None)
+        if "정정" in tt:
+            return None, "정정:주식배당 내역 고침", facts
+        return UP, "원문:주식배당(무상증자와 같은 꼴)", facts
+    if "전환사채매수선택권행사자지정" in tt or "자기전환사채매도" in tt:
+        # 행사자 지정 = 회사의 콜옵션을 남에게 넘김(최대주주 쪽 = 싼 값에 지분 · 바깥 = 전환 뒤 매물) · 자기 전환사채 매도 = 사들인 사채를 다시 팖
+        ser = re.search(r"사채의 종류 ?회차 ?(\d+)", t)
+        face = (re.search(r"지정\(양도\) ?전환사채의 권면\(전자등록\) ?금액\(원\) ?(?:\(A\) ?)?([\d,]+)", t)
+                or re.search(r"매도 대상 사채의 권면\(전자등록\)금액\(원\) ([\d,]+)", t))
+        price = re.search(r"전환가액\(원/주\) ([\d,]+)", t)
+        sh = re.search(r"주식수 ([\d,]+) 주식총수 ?대비 ?비율\(%\) ([\d.]+)", t)
+        fee = re.search(r"행사자 지정대가 ?\(양도금액\) ?금액\(원\) ([\d,]+)", t) or re.search(r"매도금액 금액\(원\) ([\d,]+)", t)
+        goal = re.search(r"매도 목적 (.+?) \d+\. ", t)
+        tb = re.search(r"(?:지정대가\(양도금액\)|매수한사채의 권면금액\(원\)) 비고 (.{0,600})", t)   # 대상자 · 매수자 표(머리줄 뒤)
+        body = tb.group(1) if tb else ""
+        facts.update(series=ser.group(1) if ser else None, face=_num(face.group(1)) if face else None, price=_num(price.group(1)) if price else None,
+                     shares=_num(sh.group(1)) if sh else None, share_pct=_num(sh.group(2)) if sh else None, fee=_num(fee.group(1)) if fee else None,
+                     goal=goal.group(1)[:60] if goal else None, party=body[:120] or None,
+                     insider=bool(re.search(r"최대주주|특수관계|계열|대표이사|임원|자회사", body)) if body else None)
+        if "정정" in tt:
+            return None, "정정:지정 · 매도 내역 고침" + (" — 지정 해제" if "해제" in t[:1500] else ""), facts
+        if "자기전환사채매도" in tt:
+            return DOWN, "원문:사들인 전환사채를 다시 팖(빚 · 나중 주식)", facts
+        if facts["insider"]:
+            return None, "원문:최대주주 · 특수관계인 쪽 지정(싼 값에 지분이 넘어감)", facts
+        return None, "원문:바깥 지정(전환 뒤 매물)", facts
+    if "유형자산취득" in tt:   # 자산 대비 · 본업 밖 · 빚으로 사는가가 크기를 가름 — 정정은 바뀐 뒤 서식이 마지막
+        def last(pat):
+            xs = re.findall(pat, t)
+            return xs[-1] if xs else None
+        kind = last(r"취득물건 ?구분 ([^-]{1,20}?) - 취득물건명")
+        amt = last(r"취득(?:가액|금액)\(원\) ([\d,]+) 자산총액")
+        pct = last(r"자산총액대비\(%\) ([\d.]+)")
+        party = last(r"\d\. 거래상대 (.+?) \d\. 취득목적")
+        goal = last(r"취득목적 (.+?) \d\. 취득예정일자")
+        due = last(r"취득예정일자 (\d{4}-\d{2}-\d{2})")
+        facts.update(kind=kind, amount=_num(amt) if amt else None, asset_pct=_num(pct) if pct else None,
+                     party=(party or "").strip(" -") or None, goal=goal[:60] if goal else None, due=due)
+        if "정정" in tt:
+            return None, "정정:취득 내역 고침", facts
+        return None, "견해", facts
     if "중대재해발생" in tt:   # 커지는 조건 = 사망자 · 작업 중지 · 건설사(영업정지로 이어질 수 있음) — 사실 칸만 남김
         dead = re.search(r"사망자 ?수 (\d+)", t)
         hurt = re.search(r"부상자 ?수 (\d+)", t)

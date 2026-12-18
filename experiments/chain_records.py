@@ -1,7 +1,7 @@
 """공시 사슬 기록 — 같은 일이 단계를 밟는 공시끼리 짝을 지어 덧붙인다(시작 · 진행 · 끝 · 끊김).
 
 공시 기록(disclosure_records.py) · 원문 기록(dart_docs.py)이 쓴 뒤에 돈다. 새 수집 · AI 0 · 가격 없음.
-    읽기  records/disclosures/{kr,us}/YYYY-MM.jsonl(미국 = 8-K 항목 US_CHAIN_ITEM + 8-K 밖 서식 US_CHAIN_FORM) · records/disclosure_docs/kr · records/contracts/kr · records/rumors/kr
+    읽기  records/disclosures/{kr,us}/YYYY-MM.jsonl(한국 = dart + dart_stake — 지분 · 발행 실적 공시도 사슬 단계가 있음 · 미국 = 8-K 항목 US_CHAIN_ITEM + 8-K 밖 서식 US_CHAIN_FORM) · records/disclosure_docs/kr · records/contracts/kr · records/rumors/kr
           · records/series/kr · records/chain_keys/kr
     쓰기  records/chains/{kr,us}/YYYY-MM.jsonl   사슬 줄(덧붙이기만 — 이미 적은 공시는 건너뜀)
           records/chains/open.json               지금 열린 사슬(다음 실행이 이어 붙일 곳 — 사슬 줄에서 다시 만들 수 있는 값)
@@ -82,6 +82,11 @@ KR_CHAIN_RULES = [
     (("공개매수신고서", "공개매수설명서"), "K11", START),
     (("최대주주변경을수반하는주식담보제공계약",), None, None),   # 담보 계약 — 경영권이 넘어간 것이 아님
     (("최대주주변경",), "K11", END),
+    # K17 임원 · 주요주주 거래 계획 → 실행(소유상황 보고 — 같은 보고자, 열린 계획이 있을 때만) / K18 주식배당 → 정기 주총 확정
+    (("특정증권등거래계획",), "K17", START),
+    (("특정증권등소유상황",), "K17", END),
+    (("주식배당결정",), "K18", START),
+    (("정기주주총회결과",), "K18", END),
     # K12 시설 투자 / K16 지분 취득
     (("신규시설투자",), "K12", START),
     (("타법인주식및출자증권취득결정", "타법인주식및출자증권양수결정"), "K16", START),
@@ -262,6 +267,7 @@ def link(rows, stage_of, sub_of=lambda t: "", open_=None):
             continue
         chain, stage, key, fix, extra = got
         sub = sub_of(r["title"])
+        need_key = extra.pop("need_key", False)
         if extra.pop("need_open", False) and not any(open_.get((r["code"], sub, c)) for c in chain.split("|")):
             continue                            # 열린 사슬이 있을 때만 단계(미국 상장폐지 · 신고서 효력 · 주총 결과)
         t = norm(r["title"])
@@ -277,6 +283,8 @@ def link(rows, stage_of, sub_of=lambda t: "", open_=None):
             cands = []                          # 기간 열쇠 없으면 실적 줄끼리 잇지 않음(달마다 내는 회사)
         if key:
             cands = [x for x in cands if not (x[1]["key"] and x[1]["key"] != key)]   # 열쇠가 다른 사슬은 다른 일
+        if need_key and not any(x[1]["key"] == key for x in cands):
+            continue                            # 열쇠가 같은 열린 사슬이 있을 때만 단계(K17 실행 보고)
         base = {"date": r["date"], "code": r["code"], "id": r["id"], "title": r["title"], "sub": sub}
         no = r.get("no") or (r["id"].rsplit(":", 1)[-1] if ":" in r["id"] else None)   # 한국 = 접수 번호 칸 · 미국 = id 안의 접수 번호
         if no:
@@ -420,7 +428,7 @@ def run(rec, today=None):
     for market in ("kr", "us"):
         done = {x["id"] for p in _month_files(rec, "chains", market) for x in _read_jsonl(p)}
         rows = [r for p in _month_files(rec, "disclosures", market) for r in _read_jsonl(p)
-                if r["id"] not in done and (r.get("source") == "dart" if market == "kr" else str(r.get("form")) in US_CHAIN_FORM or str(r.get("form")) == "8-K")]
+                if r["id"] not in done and (r.get("source") in ("dart", "dart_stake") if market == "kr" else str(r.get("form")) in US_CHAIN_FORM or str(r.get("form")) == "8-K")]
         if market == "kr":
             docs = {r["id"]: r for p in _month_files(rec, "disclosure_docs", "kr") for r in _read_jsonl(p)}
             cons = {r["id"]: r for p in _month_files(rec, "contracts", "kr") for r in _read_jsonl(p)}
@@ -436,6 +444,16 @@ def run(rec, today=None):
                 key, extra = key_of(chain, doc, con, cks.get(r["id"]), r["title"]), {}
                 if "K3" in chain or "K14" in chain:
                     key = series_key(sers.get(r["id"]))
+                if chain == "K17":   # 열쇠 = 보고자. 실행 보고는 같은 보고자의 계획이 열려 있을 때만(임원 소유 보고는 대부분 계획 없는 일)
+                    who = (doc or {}).get("reporter")
+                    key = "보고:" + re.sub(r"\s", "", who) if who else ""
+                    if not key:
+                        return None                     # 보고자를 아직 못 읽음 — 이번 회차는 건너뛰고 원문을 읽은 회차에 적는다(8일 창)
+                    if stage == END:
+                        extra["need_key"] = True
+                    extra["next_by"] = (doc or {}).get("end")   # 거래 종료일 — 지나도 실행 보고가 없으면 기한 지남
+                if chain == "K18" and stage == END:
+                    extra["need_open"] = True
                 if chain == "K9":
                     rm = rums.get(r["id"])
                     stage, key = rumor_stage_key(stage, r["title"], rm)
