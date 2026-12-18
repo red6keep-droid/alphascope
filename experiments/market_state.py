@@ -122,11 +122,13 @@ def compute(mk, c, vix, asia=None):
         if r is cur_run:
             continue
         t = dd[r].idxmin()
+        if t < pd.Timestamp(SINCE[mk]):
+            continue   # 지난 큰 하락도 비교 대상과 같은 해부터(카드 맨 아래 `비교 대상은 1990년부터` 와 한 기준)
         hit = c[t:][c[t:] >= c[:t].max()]
         recs.append((float(dd[t]), t, hit.index[0] if len(hit) else None))
     since = dd[SINCE[mk]:]
     m = dict(mk=mk, c=c, cur=cur, big=big, line_pct=ln, depth=float(dd.iloc[-1]), peak_day=c.idxmax(), peak=float(c.max()),
-             line=float(peak.iloc[-1] * (1 - ln)), recs=recs, since=c.index[0].year + (1 if c.index[0].month == 12 else 0),
+             line=float(peak.iloc[-1] * (1 - ln)), recs=recs, since=int(SINCE[mk]),
              share=float((since > -ln).mean()), n_days=int(len(since)), asof=c.index[-1])
     if cur_run:
         low_day = dd[cur_run].idxmin()
@@ -226,14 +228,13 @@ def rows(m):
         need = m["line"] / m["c"].iloc[-1] - 1
         return [("row", "큰 하락까지 남은 폭", pct(need), f"{m['line']:,.0f} 아래로 3거래일 마감하면 {NB0}큰 하락{NB1}")]
     out = []
-    deeper = sorted({t.year for d, t, _ in m["recs"] if d < m["mdd"]})
-    out.append(("row", "지난 큰 하락과 견준 깊이", "가장 깊음" if m["rank"] == 1 else f"{m['n_runs']}번 중{BR}{m['rank']}번째",
-                f"{m['since']}년부터의 큰 하락" + (f"{BR}더 깊었던 때 " + " · ".join(str(y) for y in deeper) + "년" if deeper else "")))
+    out.append(("row", "지난 큰 하락과 견준 깊이", "가장 깊음" if m["rank"] == 1 else f"{NB0}{m['n_runs']}번 중 {m['rank']}번째{NB1}",
+                f"{m['since']}년부터의 큰 하락"))   # 값 · 뜻 한 줄씩(12-18 사용자 — 더 깊었던 해 · 얕음 말 뺌)
     thr = int(m["mdd"] * 10) / 10   # −48.5% → −40% : 비슷하게 깊었던 지난 하락
     done = sorted((h - t, _months(t, h)) for d, t, h in m["recs"] if d <= thr and h is not None)
     if done and thr <= -0.2:
-        val = done[0][1] if len(done) == 1 else f"{done[0][1]} ~{BR}{done[-1][1]}"
-        out.append(("row", "지난 비슷한 하락의 회복", val, f"{abs(thr) * 100:.0f}% 넘게 빠진 지난 {len(done)}번{BR}바닥에서 고점 회복까지"))
+        val = done[0][1] if len(done) == 1 else f"{NB0}{done[0][1]} ~ {done[-1][1]}{NB1}"
+        out.append(("row", "지난 비슷한 하락의 회복", val, f"{abs(thr) * 100:.0f}% 넘게 빠진 지난 {len(done)}번"))
     return out
 
 
@@ -289,7 +290,7 @@ def mood_big_sentence(m):
 
 
 def mood_group(m):
-    """분위기 카드 `큰 흐름` 묶음 — 2년 그래프 · 머리 줄(흔한 범위 / 큰 하락) · 근거 줄. 비교 대상은 마지막 근거 줄 뜻 끝에 붙인다(따로 떨어진 줄 없이)."""
+    """분위기 카드 `큰 흐름` 묶음 — 2년 그래프 · 머리 줄(흔한 범위 / 큰 하락) · 근거 줄. 비교 대상 줄은 뺐다(12-18 사용자 — 근거 줄 뜻에 `몇 년부터` 가 있다)."""
     L = f"{m['line_pct'] * 100:.0f}%"
     col = dk.DOWN if m["big"] else "#111"
     head = ("row", "큰 흐름", f'<span style="color:{col};">{"큰 하락" if m["big"] else "흔한 범위"}</span>',
@@ -298,9 +299,6 @@ def mood_group(m):
     for x in rows(m):
         v = x[2]
         out.append(x[:2] + (f'<span data-no-tri="1" style="color:{dk.DOWN if v.startswith("−") else "#111"};">{v.replace(BR, "<br>")}</span>' if v[:1] in "−+" else v,) + x[3:])
-    if out:
-        last = out[-1]
-        out[-1] = last[:3] + (f"{last[3]}{BR}비교 대상 : {SINCE[m['mk']]}년부터 전체 거래일({m['n_days']:,}일)",) + last[4:]
     return [(f'<span data-no-tri="1" style="display:block;">{chart(m)}</span>', "html"), head] + out
 
 
