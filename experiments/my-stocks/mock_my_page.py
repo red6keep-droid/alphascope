@@ -543,7 +543,8 @@ def hold_empty():
     """보유 종목이 비었을 때 — 모의투자 빈 지갑 첫 화면(invest_new)과 같은 구성 (12-18 사용자).
       가운데 제목 두 줄 → 캐릭터 그림 → 주황 `보유 종목 추가` → 회색 카드(점 세 줄) → 받아 오기 한 줄 → `무엇을 하나요?` 카드.
       `무엇을 하나요?` = 빈 지갑의 `주문 가능 금액` 카드 꼴 — ※ 작은 제목 · 줄 앞 회색 원 아이콘 · 이름 아래 설명.
-      그림 = 자리만 잡아 둔 임시 그림(mi_new_explore) — 사용자 그림이 오면 바꾼다."""
+      그림 = 수첩에 적는 상승이 · 종목 카드를 건네는 하락이(12-18 사용자 그림, 원본 = my-stocks/src/my_hold_note.png).
+      그림 틀 = 빈 지갑 그림과 같게 720x320 흰 바탕 · 내용 높이 290(위아래 15 여백) · 가로 가운데."""
     plus = ('<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true" style="flex:none;display:block;">'
             '<path d="M12 5v14M5 12h14"/></svg>')
     go = (f'<a data-ms-add="1" role="button" style="{dk.BTN_GO}display:flex;align-items:center;justify-content:center;gap:6px;width:52%;'
@@ -557,7 +558,7 @@ def hold_empty():
     first = (f'<div style="margin:12px 0 8px;text-align:center;">'
              f'<div style="font-size:18px;line-height:27px;font-weight:400;color:#111;word-break:keep-all;">'
              f'아직 적어 둔 종목이 없네요.<br>가진 종목을 적어 보세요!</div>'
-             f'<img src="{MI_IMG.format("mi_new_explore")}" alt="" width="720" height="320" style="display:block;margin:12px auto 0;width:min(50%,200px);height:auto;aspect-ratio:720/320;border-radius:0;">'
+             f'<img src="{MY_IMG.format("my_hold_note")}" alt="" width="720" height="320" style="display:block;margin:12px auto 0;width:min(50%,200px);height:auto;aspect-ratio:720/320;border-radius:0;">'
              f'{go}'
              f'<p style="{MS.SMALL}text-align:center;padding-left:0;margin:10px 0 0;">다른 기기에서 쓰던 내용이 있나요? <a href="{RECV_PAGE}" style="color:#111;font-weight:700;text-decoration:underline;">받아 오기</a></p>'
              f'<div style="margin-top:20px;text-align:left;background:#F1F5F9;border-radius:12px;padding:14px 14px;font-size:15px;line-height:22px;color:#333;white-space:normal;word-break:keep-all;">{dot_rows}</div>'
@@ -913,6 +914,7 @@ def foot_tip(text, tip):
             f'{esc(text)}{dk.tip(tip)}</div>')
 
 
+MY_IMG = "img/{}.webp"   # MY 페이지 그림(원본 = my-stocks/src) — 목업 출력 폴더 안 img
 MI_IMG = "../../mock-invest/output/img/{}.webp"   # 모의투자 그림 · 소품 아이콘(원본 = course/icons, mock_invest.main() 이 복사)
 
 
@@ -1221,17 +1223,27 @@ def invest_new():
     # ※ 작은 제목 · 툴팁 없음 (12-18 사용자)
     cash = (f'<div style="display:flex;align-items:center;margin:24px 0 8px;padding:0 {dk.ALIGN_PX}px;">{dk.CHART_TITLE}주문 가능 금액</span></div>') + f'<div data-cards="1" style="margin:0 0 8px;"><span style="{dk.MULTI}">{cash}{kx_btn}</span></div>'
     cash += MI.BAR_CSS + MI.kx_sheet(MI.START).replace("data-kx-sheet", f'data-kx-sheet data-stk="{STK.format("up_buy")}"', 1) + MI.KX_JS
-    empty = lambda t, sb: f'<div style="margin:0 0 8px;">{MS.empty_card(t, sb)}</div>'   # noqa: E731
+    def empty(t, sb, img):
+        """빈 탭 안내 = 카드 없이 화면 가운데 — 위 글(18/27 보통 #111 · 아래 15/23 #6B7280) → 27 띄우고 캐릭터 그림 (12-18 사용자: `아직 산 종목이 없네요` 같은 꼴).
+        그림 = mock-invest/output/img/mi_empty_{img}.webp(16:9) — 아직 없으면 빈 카드 스티커를 임시로."""
+        f = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "mock-invest", "output", "img", f"mi_empty_{img}.webp")
+        pic = (f'<img src="{MI_IMG.format("mi_empty_" + img)}" alt="" width="640" height="360" style="display:block;margin:27px auto 0;width:min(60%,240px);height:auto;aspect-ratio:16/9;">'
+               if os.path.exists(f) else
+               f'<img src="{MS.EMPTY_STK}" alt="" width="96" height="96" style="display:block;margin:27px auto 0;width:96px;height:96px;object-fit:contain;">')
+        return (f'<div style="display:flex;flex-direction:column;justify-content:center;align-items:center;min-height:calc(100svh - 280px);text-align:center;word-break:keep-all;">'
+                f'<div style="font-size:18px;line-height:27px;font-weight:400;color:#111;">{esc(t)}</div>'
+                f'<div style="margin-top:4px;font-size:15px;line-height:23px;color:#6B7280;">{esc(sb)}</div>{pic}</div>')
     swcard, reset = MI.settings_parts()
     return ('<span data-lead="1" hidden></span><span data-mi-page="1" hidden></span>'
             + dk.section("자산", dk.cards(head) + first + cash, tab="자산", one_line=True)
-            + dk.section("거래", empty("아직 주문한 기록이 없습니다", "주문하면 매수 · 매도 · 미체결로 나뉘어 쌓입니다"), tab="거래", one_line=True)
-            + dk.section("수익", empty("아직 수익 기록이 없습니다", "첫 체결 다음 날부터 쌓입니다"), tab="수익", one_line=True)
-            + dk.section("뉴스", empty("모의투자 종목을 다룬 뉴스가 없습니다", "종목을 사면 그 종목 뉴스가 모입니다"), tab="뉴스", one_line=True)
-            + dk.section("알림", empty("아직 알림이 없습니다", "체결되면 여기에 알려 드립니다"), tab="알림", one_line=True)
-            + dk.section("세금", empty("아직 낸 비용 · 세금이 없습니다", "수수료 · 세금은 체결 때 실전처럼 뗍니다"), tab="세금", one_line=True)
+            + dk.section("거래", empty("아직 주문한 기록이 없습니다", "주문하면 매수 · 매도 · 미체결로 나뉘어 쌓입니다", "trade"), tab="거래", one_line=True)
+            + dk.section("수익", empty("아직 수익 기록이 없습니다", "첫 체결 다음 날부터 쌓입니다", "profit"), tab="수익", one_line=True)
+            + dk.section("뉴스", empty("모의투자 종목을 다룬 뉴스가 없습니다", "종목을 사면 그 종목 뉴스가 모입니다", "news"), tab="뉴스", one_line=True)
+            + dk.section("알림", empty("아직 알림이 없습니다", "체결되면 여기에 알려 드립니다", "alert"), tab="알림", one_line=True)
+            + dk.section("세금", empty("아직 낸 비용 · 세금이 없습니다", "수수료 · 세금은 체결 때 실전처럼 뗍니다", "tax"), tab="세금", one_line=True)
             + MI.rank_locked()
-            + dk.section("설정", swcard + reset, tab="설정", one_line=True))
+            + dk.section("설정", swcard + reset, tab="설정", one_line=True)
+            + '<style>.post-shell .post-nav,.post-shell.ends-text .post-nav{border-bottom:0 !important;}</style>')   # 글 끝 목록 · TOP 줄 아래 구분선 빼기 (12-18 사용자)
 
 
 def page(held, by_name, signed, has_watch, mode="view"):
