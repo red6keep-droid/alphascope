@@ -67,7 +67,7 @@ def _cards_then(key, cv, day, mkt, n, usage):
     if slots and all(x in D4.CARDS for sl in slots for x in sl):   # 12-11 바탕 교체 앞 편은 지금 없는 카드 — 지금 후보로
         D4.CANDS[key] = ed["cands"]
     used = [c.get("card") for c in ed.get("cuts") or []]
-    if GUARD and used and all(x in D4.CARDS for x in used) and key in D4.CANDS:
+    if "card" in GUARD and used and all(x in D4.CARDS for x in used) and key in D4.CANDS:
         D4.CANDS[key] = dict(D4.CANDS[key], slots=[[x] for x in used])
     return out
 
@@ -77,13 +77,13 @@ DD.cards_for = _cards_then
 # ── 막는 장치 시험(--guard) — 글쓴이 · 프롬프트는 운영 그대로 두고 둘만 바꾼다 ──────────
 #  ① 카드는 코드가 정한다: 칸마다 후보를 한 장만 준다(다시 돌려 보는 편은 그때 나간 카드 — 그림이 같아야 글을 견줄 수 있다)
 #  ② 종목 방향: 종목 표에 없는 종목은 변수 본문에서 오름 · 내림을 읽어 `그날의 종목` 줄과 방향 검사에 준다
-GUARD = False
+GUARD = set()   # card = 카드 한 장 고정 · moves = 종목 방향 · loose = 코드 검사가 이미 잡는 금지 줄을 지시문에서 뺌
 _moves0 = DD.D6.stock_moves
 
 
 def _moves_guard(key):
     out = _moves0(key)
-    if not GUARD:
+    if "moves" not in GUARD:
         return out
     import script_write as SW
     f = D1.FACTS[key]
@@ -143,12 +143,25 @@ def _dir(out, model, key):
     return d
 
 
+# 지시문에서 빼는 줄(첫머리) — 모두 코드 검사가 따로 잡는 것이라 글쓴이에게 미리 금지하지 않아도 틀린 글은 나가지 않는다
+LOOSE = ("- 안쪽 카드(", "- 관전 포인트에 있는 일(", "- 재료에 없는 일정(", "- 그날 오르고 내린 까닭은", "- 일정의 때(", "- 연속 일수(",
+         "- 날씨 · 밤낮 값 이름(", "- (오르내림 모름) 종목엔", "- 칸 글(text) · subtitle 은", "- 둘째 · 셋째 칸 subtitle 은",
+         "   - 날씨 · 밤낮을 글에 쓸 때는", "   - 한 편 안에서 같은 카드")
+
+
+def loosen(p):
+    keep = [l for l in p.split("\n") if not l.startswith(LOOSE)]
+    return "\n".join(keep)
+
+
 def prep(a):
     for key in _keys(a.state, a.keys):
         p, why = context(a.state, a.out, key)
         if p is None:
             print(f"{key} 건너뜀 — {why}")
             continue
+        if "loose" in GUARD:
+            p = loosen(p)
         open(os.path.join(_dir(a.out, a.model, key), "r1.txt"), "w", encoding="utf-8").write(p)
         print(f"{key} r1.txt {len(p)}자")
 
@@ -429,11 +442,11 @@ def main():
     ap.add_argument("--out", required=True, help="시험 결과 폴더 — 저장소 밖")
     ap.add_argument("--model", default="haiku", help="답을 낸 모델 이름표(폴더 이름)")
     ap.add_argument("--keys", default="", help="쉼표로 편 이름 — 비우면 전부")
-    ap.add_argument("--guard", action="store_true", help="막는 장치 시험 — 카드 한 장 고정 · 종목 방향을 변수 본문에서 읽음(프롬프트 · 글쓴이는 운영 그대로)")
+    ap.add_argument("--guard", default="", help="시험 장치(쉼표로) — card(카드 한 장 고정) · moves(종목 방향을 변수 본문에서 읽음) · loose(코드 검사가 잡는 금지 줄을 지시문에서 뺌)")
     a = ap.parse_args()
     a.state, a.out = os.path.abspath(a.state), os.path.abspath(a.out)
     global GUARD
-    GUARD = a.guard
+    GUARD = set(filter(None, a.guard.split(",")))
     {"prep": prep, "score": score, "gen": gen, "replay": replay, "script": script}[a.cmd](a)
 
 
