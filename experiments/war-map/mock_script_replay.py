@@ -153,7 +153,7 @@ def edition_html(r, plus=None):
             + fails + "</details>")
     third = ""
     if plus:
-        third = (f"<div class='col plus'><h3>고친 대본 글 (추천) — 잇는 문장 + 사실 빈칸 늘림 · {esc(plus.get('label') or '손으로 짠 시안')}</h3>" + length(plus["cuts"])
+        third = (f"<div class='col plus'><h3>{esc(plus.get('label') or '시안')}</h3>" + length(plus["cuts"])
                  + f"<p class='ti'>{esc(plus.get('title'))}</p>" + cuts_html(plus["cuts"])
                  + (f"<p class='q'>끝 물음: {esc(plus.get('question'))}</p>" if plus.get("question") else "")
                  + (f"<p class='say'>{esc((plus.get('say') or {}).get('who'))} 「{esc((plus.get('say') or {}).get('line'))}」</p>"
@@ -182,8 +182,7 @@ def build(out_dir):
                 "<div class='wrap'><h1>전장 일지 — 대본 길로 다시 돌린 지난 편</h1>"
                 f"<p class='sub'>지난 편 재료 · 그때 코드 값으로 대본 길(코드 조립판 → AI 한 번 → 검사)을 다시 돌려 "
                 f"지금 나간 글과 나란히 둔 것{(' · 글쓴이 ' + ' · '.join(models)) if models else ''}</p>"
-                + tot + ("<p class='key'>고친 대본 글에서 <u style='text-decoration-color:var(--ok);text-decoration-thickness:2px;text-underline-offset:4px'>밑줄</u> = "
-                   "AI 가 쓰는 잇는 문장 · <b>굵게</b> = 그날 재료로 채우는 빈칸 · 그 밖 = 대본 · 칸 틀 · 코드 문장</p>" if plus else "")
+                + tot + ("<p class='key'>셋째 칸에서 <b>굵게</b> = 그날 일에서 가져온 말 · 그 밖 = 그림 속 상황</p>" if plus else "")
                 + "".join(edition_html(r, plus.get(r["key"])) for r in rows) + "</div></html>")
     OUT.parent.mkdir(parents=True, exist_ok=True)
     OUT.write_text(html_doc, encoding="utf-8")
