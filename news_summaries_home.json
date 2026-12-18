@@ -1,210 +1,4 @@
 {
- "442027ce3515": {
-  "lines": [
-   "스카이댄스, 제임스 카메론 라이트스톰과 독점 파트너십 체결",
-   "카메론, 스카이댄스 영화 및 TV 제작과 2편의 대작 연출 담당",
-   "카메론, HBO 맥스 및 파라마운트+ 배급 네트워크 접근 권한 확보"
-  ],
-  "tags": [
-   {
-    "scope": "sector",
-    "tickers": [],
-    "sector": "XLC",
-    "issue": "CORP_EVENT",
-    "dir": "neutral",
-    "stage": "done"
-   },
-   {
-    "scope": "sector",
-    "tickers": [],
-    "sector": "XLC",
-    "issue": "CORP_EVENT",
-    "dir": "neutral",
-    "stage": "done"
-   },
-   {
-    "scope": "sector",
-    "tickers": [],
-    "sector": "XLC",
-    "issue": "CORP_EVENT",
-    "dir": "neutral",
-    "stage": "done"
-   }
-  ],
-  "model": "groq:qwen/qwen3.8-27b",
-  "at": "2026-12-10T21:47:49.463555+00:00",
-  "n_src": 900
- },
- "553552913013": {
-  "lines": [
-   "IBM, 10년 내 연 300억 달러 양자 매출 잠재력 전망",
-   "크리슈나 CEO, 2035년 매출 범위 300억~1000억 달러 제시",
-   "IBM, 양자 전략 업데이트 및 로드맵 공개"
-  ],
-  "tags": [
-   {
-    "scope": "stock",
-    "tickers": [
-     "IBM"
-    ],
-    "sector": "XLK",
-    "issue": "GROWTH_JOBS",
-    "dir": "positive",
-    "stage": "done"
-   },
-   {
-    "scope": "stock",
-    "tickers": [
-     "IBM"
-    ],
-    "sector": "XLK",
-    "issue": "GROWTH_JOBS",
-    "dir": "positive",
-    "stage": "done"
-   },
-   {
-    "scope": "stock",
-    "tickers": [
-     "IBM"
-    ],
-    "sector": "XLK",
-    "issue": "CORP_EVENT",
-    "dir": "neutral",
-    "stage": "done"
-   }
-  ],
-  "model": "groq:qwen/qwen3.8-27b",
-  "at": "2026-12-10T21:47:49.463555+00:00",
-  "n_src": 900
- },
- "b763b0131bdc": {
-  "lines": [
-   "스텔란티스, 마세라티 중국 파트너십 및 신제품 중심 턴어라운드 계획 발표",
-   "마세라티, JAC·HIMA·인왕과 장기 산업 및 기술 협력 체결",
-   "마세라티, 협력 통해 투자 50% 절감 및 생산비 20% 인하 목표",
-   "마세라티, 2028년 레반테 SUV 및 2030년 크로스오버 출시 예정"
-  ],
-  "tags": [
-   {
-    "scope": "sector",
-    "tickers": [],
-    "sector": "XLY",
-    "issue": "CORP_EVENT",
-    "dir": "positive",
-    "stage": "done"
-   },
-   {
-    "scope": "sector",
-    "tickers": [],
-    "sector": "XLY",
-    "issue": "TARIFF_TRADE",
-    "dir": "positive",
-    "stage": "done"
-   },
-   {
-    "scope": "sector",
-    "tickers": [],
-    "sector": "XLY",
-    "issue": "CORP_EVENT",
-    "dir": "positive",
-    "stage": "done"
-   },
-   {
-    "scope": "sector",
-    "tickers": [],
-    "sector": "XLY",
-    "issue": "CORP_EVENT",
-    "dir": "neutral",
-    "stage": "done"
-   }
-  ],
-  "model": "groq:qwen/qwen3.8-27b",
-  "at": "2026-12-10T21:47:49.463555+00:00",
-  "n_src": 900
- },
- "be6d76689930": {
-  "lines": [
-   "아트 바젤 마이애미 비치에 272개 화랑 참가",
-   "피카소 작품 1200만 달러 기록",
-   "조안 미로 작품 600만 달러 판매"
-  ],
-  "tags": [
-   {
-    "scope": "sector",
-    "tickers": [],
-    "sector": "XLY",
-    "issue": "CORP_EVENT",
-    "dir": "neutral",
-    "stage": "done"
-   },
-   {
-    "scope": "sector",
-    "tickers": [],
-    "sector": "XLY",
-    "issue": "MARKET_STRUCTURE",
-    "dir": "neutral",
-    "stage": "done"
-   },
-   {
-    "scope": "sector",
-    "tickers": [],
-    "sector": "XLY",
-    "issue": "MARKET_STRUCTURE",
-    "dir": "neutral",
-    "stage": "done"
-   }
-  ],
-  "model": "gemini-3.5-flash-lite",
-  "at": "2026-12-10T21:47:53.082636+00:00",
-  "n_src": 900
- },
- "7311d3c47043": {
-  "lines": [
-   "11월 미국 재정 적자 28% 증가"
-  ],
-  "tags": [
-   {
-    "scope": "market",
-    "tickers": [],
-    "sector": null,
-    "issue": "FISCAL_POLITICS",
-    "dir": "negative",
-    "stage": "done"
-   }
-  ],
-  "model": "gemini-3.5-flash-lite",
-  "at": "2026-12-10T21:47:53.082636+00:00",
-  "n_src": 900
- },
- "cb79068a5073": {
-  "lines": [
-   "코어위브 주가 5% 하락",
-   "네비우스 주가 9% 하락"
-  ],
-  "tags": [
-   {
-    "scope": "sector",
-    "tickers": [],
-    "sector": "XLK",
-    "issue": "MARKET_STRUCTURE",
-    "dir": "neutral",
-    "stage": "done",
-    "price": true
-   },
-   {
-    "scope": "sector",
-    "tickers": [],
-    "sector": "XLK",
-    "issue": "MARKET_STRUCTURE",
-    "dir": "neutral",
-    "stage": "done",
-    "price": true
-   }
-  ],
-  "model": "gemini-3.5-flash-lite",
-  "at": "2026-12-10T21:47:53.082636+00:00",
-  "n_src": 900
- },
  "05e33a811896": {
   "lines": [
    "엔스크레일, 웨스트버지니아 인공지능 캠퍼스 공사 중단",
@@ -3991,6 +3785,361 @@
   ],
   "model": "gemini-3.5-flash-lite",
   "at": "2026-12-17T21:47:15.622768+00:00",
+  "n_src": 900
+ },
+ "414fb1ab3e43": {
+  "lines": [
+   "시간외 거래에서 마이크론 주가 6% 이상 하락"
+  ],
+  "tags": [
+   {
+    "scope": "stock",
+    "tickers": [
+     "MU"
+    ],
+    "sector": "SMH",
+    "issue": "MARKET_STRUCTURE",
+    "dir": "neutral",
+    "stage": "done",
+    "price": true
+   }
+  ],
+  "model": "gemini-3.5-flash-lite",
+  "at": "2026-12-18T12:47:26.419289+00:00",
+  "n_src": 311
+ },
+ "b5d4e5a140e0": {
+  "lines": [
+   "AI 도입에 따른 관리자의 직원 코칭과 교육 필요성 대두"
+  ],
+  "tags": [
+   {
+    "scope": "sector",
+    "tickers": [],
+    "sector": "XLK",
+    "issue": "GROWTH_JOBS",
+    "dir": "positive",
+    "stage": "talk"
+   }
+  ],
+  "model": "gemini-3.5-flash-lite",
+  "at": "2026-12-18T12:47:26.419289+00:00",
+  "n_src": 900
+ },
+ "0351a447dec7": {
+  "lines": [
+   "실적 발표 후 시간외 거래에서 마이크론 주가 약 7% 하락",
+   "올해 4분기 기준 마이크론 주가 약 20% 하락 및 연간 기준 약 200% 상승"
+  ],
+  "tags": [
+   {
+    "scope": "stock",
+    "tickers": [
+     "MU"
+    ],
+    "sector": "SMH",
+    "issue": "MARKET_STRUCTURE",
+    "dir": "neutral",
+    "stage": "done",
+    "price": true
+   },
+   {
+    "scope": "stock",
+    "tickers": [
+     "MU"
+    ],
+    "sector": "SMH",
+    "issue": "MARKET_STRUCTURE",
+    "dir": "neutral",
+    "stage": "done",
+    "price": true
+   }
+  ],
+  "model": "gemini-3.5-flash-lite",
+  "at": "2026-12-18T12:47:26.419289+00:00",
+  "n_src": 900
+ },
+ "8b008582caef": {
+  "lines": [
+   "유나이티드항공과 델타항공의 프리미엄 여행 수요 집중",
+   "유나이티드항공의 일반석 비중 축소"
+  ],
+  "tags": [
+   {
+    "scope": "sector",
+    "tickers": [],
+    "sector": "XLY",
+    "issue": "EARNINGS",
+    "dir": "positive",
+    "stage": "done"
+   },
+   null
+  ],
+  "model": "gemini-3.5-flash-lite",
+  "at": "2026-12-18T12:47:28.167298+00:00",
+  "n_src": 900
+ },
+ "6a3d77d44711": {
+  "lines": [
+   "목요일 엔비디아 주가 약 12% 상승",
+   "하워드 루트닉 미 상무장관의 의회 청문회 출석"
+  ],
+  "tags": [
+   {
+    "scope": "stock",
+    "tickers": [
+     "NVDA"
+    ],
+    "sector": "SMH",
+    "issue": "MARKET_STRUCTURE",
+    "dir": "neutral",
+    "stage": "done",
+    "price": true
+   },
+   {
+    "scope": "market",
+    "tickers": [],
+    "sector": null,
+    "issue": "REGULATION",
+    "dir": "neutral",
+    "stage": "done"
+   }
+  ],
+  "model": "gemini-3.5-flash-lite",
+  "at": "2026-12-18T12:47:28.167298+00:00",
+  "n_src": 900
+ },
+ "693105ae3154": {
+  "lines": [
+   "2026년 상반기 미국 CD 판매량 16% 증가",
+   "존 루이스 웹사이트의 CD 플레이어 검색량 96% 급증"
+  ],
+  "tags": [
+   {
+    "scope": "sector",
+    "tickers": [],
+    "sector": "XLC",
+    "issue": "MARKET_STRUCTURE",
+    "dir": "neutral",
+    "stage": "done"
+   },
+   {
+    "scope": "sector",
+    "tickers": [],
+    "sector": "XLY",
+    "issue": "MARKET_STRUCTURE",
+    "dir": "neutral",
+    "stage": "done"
+   }
+  ],
+  "model": "gemini-3.5-flash-lite",
+  "at": "2026-12-18T12:47:28.167298+00:00",
+  "n_src": 900
+ },
+ "8de84418be7a": {
+  "lines": [
+   "이란의 유조선 공격으로 원유 공급 차질 우려 대두",
+   "금요일 브렌트유 선물 0.8% 하락한 배럴당 88.94달러 기록",
+   "서부텍사스산원유 선물 1.1% 하락한 배럴당 80.64달러 기록"
+  ],
+  "tags": [
+   {
+    "scope": "sector",
+    "tickers": [],
+    "sector": "XLE",
+    "issue": "OIL_ENERGY",
+    "dir": "negative",
+    "stage": "done"
+   },
+   {
+    "scope": "sector",
+    "tickers": [],
+    "sector": "XLE",
+    "issue": "MARKET_STRUCTURE",
+    "dir": "neutral",
+    "stage": "done",
+    "price": true
+   },
+   {
+    "scope": "sector",
+    "tickers": [],
+    "sector": "XLE",
+    "issue": "MARKET_STRUCTURE",
+    "dir": "neutral",
+    "stage": "done",
+    "price": true
+   }
+  ],
+  "model": "gemini-3.5-flash-lite",
+  "at": "2026-12-18T12:47:38.578769+00:00",
+  "n_src": 900
+ },
+ "82f06f55a743": {
+  "lines": [
+   "테라노스 창업자 엘리자베스 홈즈 사기 혐의 유죄 판결 무효화 요구",
+   "홈즈 측 변호인단 연방법원에 새로운 증거 심리 신청",
+   "3월 홈즈의 복역 기간 10년 넘게로 감형"
+  ],
+  "tags": [
+   {
+    "scope": "sector",
+    "tickers": [],
+    "sector": "XLV",
+    "issue": "REGULATION",
+    "dir": "positive",
+    "stage": "talk"
+   },
+   {
+    "scope": "sector",
+    "tickers": [],
+    "sector": "XLV",
+    "issue": "REGULATION",
+    "dir": "neutral",
+    "stage": "talk"
+   },
+   {
+    "scope": "sector",
+    "tickers": [],
+    "sector": "XLV",
+    "issue": "REGULATION",
+    "dir": "positive",
+    "stage": "done"
+   }
+  ],
+  "model": "gemini-3.5-flash-lite",
+  "at": "2026-12-18T12:47:38.578769+00:00",
+  "n_src": 900
+ },
+ "0c8b2b674ed5": {
+  "lines": [
+   "한국은행 서울 외 지역 이전 추진에 따른 사상 첫 파업 위기",
+   "1950년 설립 이후 한국은행 파업 기록 없음",
+   "이재명 정부 공공기관 수도권 외 이전 추진"
+  ],
+  "tags": [
+   {
+    "scope": "sector",
+    "tickers": [],
+    "sector": "XLF",
+    "issue": "REGULATION",
+    "dir": "negative",
+    "stage": "talk"
+   },
+   {
+    "scope": "sector",
+    "tickers": [],
+    "sector": "XLF",
+    "issue": "REGULATION",
+    "dir": "neutral",
+    "stage": "done"
+   },
+   {
+    "scope": "sector",
+    "tickers": [],
+    "sector": "XLF",
+    "issue": "REGULATION",
+    "dir": "neutral",
+    "stage": "done"
+   }
+  ],
+  "model": "gemini-3.5-flash-lite",
+  "at": "2026-12-18T12:47:38.578769+00:00",
+  "n_src": 900
+ },
+ "dcd6a6f306e6": {
+  "lines": [
+   "일본은행 정책금리 25bp 인상으로 31년 최고치 1.5% 기록",
+   "일본 11월 근원물가 2.6%로 1년 최고치 달성 (예상)",
+   "일본 헤드라인 물가 2.3%에서 2.5%로 상승",
+   "일본 코어코어 물가 2.2%로 보합 유지",
+   "일본은행 금리 인상 투표 7대 2로 가결"
+  ],
+  "tags": [
+   {
+    "scope": "market",
+    "tickers": [],
+    "sector": null,
+    "issue": "RATES_FED",
+    "dir": "negative",
+    "stage": "done"
+   },
+   {
+    "scope": "market",
+    "tickers": [],
+    "sector": null,
+    "issue": "INFLATION",
+    "dir": "negative",
+    "stage": "done"
+   },
+   {
+    "scope": "market",
+    "tickers": [],
+    "sector": null,
+    "issue": "INFLATION",
+    "dir": "negative",
+    "stage": "done"
+   },
+   {
+    "scope": "market",
+    "tickers": [],
+    "sector": null,
+    "issue": "INFLATION",
+    "dir": "neutral",
+    "stage": "done"
+   },
+   {
+    "scope": "market",
+    "tickers": [],
+    "sector": null,
+    "issue": "RATES_FED",
+    "dir": "neutral",
+    "stage": "done"
+   }
+  ],
+  "model": "groq:qwen/qwen3.8-27b",
+  "at": "2026-12-18T12:47:44.261082+00:00",
+  "n_src": 900
+ },
+ "0aba58991658": {
+  "lines": [
+   "고인 가족이 일론 머스크와 스페이스X를 상대로 소송 제기",
+   "Grok 챗봇이 스포츠 베팅 중독을 부추겨 자살에 기여했다고 주장",
+   "소송은 텍사스 북부지방법원에 접수"
+  ],
+  "tags": [
+   {
+    "scope": "stock",
+    "tickers": [
+     "TSLA"
+    ],
+    "sector": "XLY",
+    "issue": "CORP_EVENT",
+    "dir": "negative",
+    "stage": "done"
+   },
+   {
+    "scope": "stock",
+    "tickers": [
+     "TSLA"
+    ],
+    "sector": "XLY",
+    "issue": "CORP_EVENT",
+    "dir": "negative",
+    "stage": "done"
+   },
+   {
+    "scope": "stock",
+    "tickers": [
+     "TSLA"
+    ],
+    "sector": "XLY",
+    "issue": "CORP_EVENT",
+    "dir": "neutral",
+    "stage": "done"
+   }
+  ],
+  "model": "groq:qwen/qwen3.8-27b",
+  "at": "2026-12-18T12:47:44.261082+00:00",
   "n_src": 900
  }
 }
