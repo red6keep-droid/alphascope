@@ -302,18 +302,33 @@ def history(cache_dir, syms):
 EDGAR_DAYS = 8   # 화면은 7일(_news_for) — 정식처럼 30일을 받으면 첫 실행 Form 4 가 네 배
 
 
-def edgar(cache_dir, syms):
-    """SEC 공시(임원 거래 Form 4 · 수시 공시 8-K) — 정식 collect_extra.edgar 그대로, 받은 공시는 저장해 다시 안 받는다. 실패하면 지난 값."""
+def edgar(cache_dir, syms, full_syms=()):
+    """SEC 공시(임원 거래 Form 4 · 수시 공시 8-K) — 정식 collect_extra.edgar 그대로, 받은 공시는 저장해 다시 안 받는다. 실패하면 지난 값.
+    기록 전용 작업 파일 둘(화면은 읽지 않음 — 공시 기록 disclosure_records 가 옮겨 적는다):
+      edgar_more_us.json = 같은 목록의 사슬 서식(합병 · 공개매수 · 발행 조건 · 상장폐지 · 분기 보고서 …, collect_extra.MORE_FORMS) — 새 요청 없음
+      edgar_full_us.json = 정식 종목(full_syms — 화면은 stock-radar 가 따로 받음)의 8-K · Form 4"""
     import collect_extra
     import expect as EX
     path = os.path.join(cache_dir, "edgar_us.json")
+    path_more, path_full = os.path.join(cache_dir, "edgar_more_us.json"), os.path.join(cache_dir, "edgar_full_us.json")
     have = _load(path, {})
+    cut = (datetime.date.today() - datetime.timedelta(days=EDGAR_DAYS)).isoformat()
+    more = {k: v for k, v in _load(path_more, {}).items() if v.get("filed", "") >= cut}
     t0 = time.time()
     try:
         tickers = EX._sec("https://www.sec.gov/files/company_tickers.json")
         cik = {v["ticker"].replace(".", "-"): str(v["cik_str"]).zfill(10) for v in tickers.values()}
-        got = collect_extra.edgar(have, cik, syms=sorted(syms), days=EDGAR_DAYS)
+        got = collect_extra.edgar(have, cik, syms=sorted(syms), days=EDGAR_DAYS, more=more)
         _save(path, got)
+        if full_syms:
+            try:
+                full = collect_extra.edgar(_load(path_full, {}), cik, syms=sorted(full_syms), days=EDGAR_DAYS, more=more)
+                _save(path_full, full)
+                print(f"[quick-us] 정식 종목 공시(기록 전용) {len(full)}건 · {len(full_syms)}종목")
+            except Exception as e:  # noqa: BLE001
+                print(f"[quick-us] 정식 종목 공시 실패 — 지난 값: {str(e)[:100]}")
+        _save(path_more, more)
+        print(f"[quick-us] 사슬 서식(기록 전용) {len(more)}건")
     except Exception as e:  # noqa: BLE001
         print(f"[quick-us] SEC 공시 실패 — 지난 값: {str(e)[:100]}")
         got = have

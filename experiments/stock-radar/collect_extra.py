@@ -206,9 +206,22 @@ def peer_earnings(have):
     return {"built": datetime.date.today().isoformat(), "dates": dates}
 
 
-def edgar(have, cik, syms=None, days=EDGAR_DAYS):
+MORE_FORMS = {   # 기록 전용 서식(화면 안 씀) — 같은 공시 목록에서 골라 more 에 담는다. 사슬 단계는 chain_records.US_CHAIN_FORM
+    "425": "합병 안내문", "S-4": "합병 신고서", "S-4/A": "합병 신고서 정정", "PREM14A": "합병 주총 안건 예비", "DEFM14A": "합병 주총 안건",
+    "EFFECT": "신고서 효력", "25-NSE": "상장폐지", "25": "상장폐지", "8-K12B": "후속 회사 등록", "15-12B": "등록 끝", "15-12G": "등록 끝",
+    "SC TO-T": "공개매수", "SC TO-T/A": "공개매수 정정", "SC TO-C": "공개매수 안내", "SC 14D9": "공개매수 대상 회사 의견", "SC 14D9/A": "공개매수 대상 회사 의견 정정",
+    "SC TO-I": "자기 공개매수", "SC TO-I/A": "자기 공개매수 정정",
+    "424B5": "발행 조건", "424B7": "기존 주주 매도", "S-3": "선반 등록", "S-3ASR": "선반 등록", "POSASR": "선반 등록 정정",
+    "SCHEDULE 13D": "경영 참여 지분", "SCHEDULE 13D/A": "경영 참여 지분 변동", "SC 13D": "경영 참여 지분", "SC 13D/A": "경영 참여 지분 변동",
+    "10-Q": "분기 보고서", "10-K": "연간 보고서", "10-Q/A": "분기 보고서 정정", "10-K/A": "연간 보고서 정정",
+    "NT 10-Q": "분기 보고서 늦게 냄", "NT 10-K": "연간 보고서 늦게 냄",
+}
+
+
+def edgar(have, cik, syms=None, days=EDGAR_DAYS, more=None):
     """임원 거래(Form 4) · 수시 공시(8-K) 최근 days 일 — NVDA collect_edgar 의 파서 · 제목 · 방향 규칙을 그대로. 한 번 읽은 공시는 다시 받지 않는다.
-    syms = 종목 목록(없으면 정식 명단) — 간단 종목(stock-quick/full_us.edgar)도 같은 함수 (2026-11-15)."""
+    syms = 종목 목록(없으면 정식 명단) — 간단 종목(stock-quick/full_us.edgar)도 같은 함수 (2026-11-15).
+    more = dict 를 주면 같은 목록의 MORE_FORMS 서식을 {종목:접수 번호: 줄} 로 더 담는다(기록 전용 · 새 요청 없음). 창 자르기는 부른 쪽이."""
     import collect_edgar as CE
     cut = (datetime.date.today() - datetime.timedelta(days=days)).isoformat()
     keep = {k: v for k, v in (have or {}).items() if v["filed"] >= cut}
@@ -222,6 +235,12 @@ def edgar(have, cik, syms=None, days=EDGAR_DAYS):
             continue
         base = f"https://www.sec.gov/Archives/edgar/data/{int(cik[sym])}"
         for i, form in enumerate(rec["form"]):
+            if more is not None and form in MORE_FORMS and rec["filingDate"][i] >= cut:
+                acc = rec["accessionNumber"][i]
+                more.setdefault(f"{sym}:{acc}", {
+                    "sym": sym, "form": form, "filed": rec["filingDate"][i], "at": rec["acceptanceDateTime"][i].replace(".000Z", "Z"),
+                    "period": (rec.get("reportDate") or [""] * len(rec["form"]))[i] or None,
+                    "title": f"{MORE_FORMS[form]} {form}", "url": f"{base}/{acc.replace('-', '')}/{rec['primaryDocument'][i]}"})
             if form not in ("4", "8-K") or rec["filingDate"][i] < cut:
                 continue
             acc = rec["accessionNumber"][i]

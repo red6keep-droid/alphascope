@@ -1,7 +1,7 @@
 """공시 사슬 기록 — 같은 일이 단계를 밟는 공시끼리 짝을 지어 덧붙인다(시작 · 진행 · 끝 · 끊김).
 
 공시 기록(disclosure_records.py) · 원문 기록(dart_docs.py)이 쓴 뒤에 돈다. 새 수집 · AI 0 · 가격 없음.
-    읽기  records/disclosures/{kr,us}/YYYY-MM.jsonl · records/disclosure_docs/kr · records/contracts/kr · records/rumors/kr
+    읽기  records/disclosures/{kr,us}/YYYY-MM.jsonl(미국 = 8-K 항목 US_CHAIN_ITEM + 8-K 밖 서식 US_CHAIN_FORM) · records/disclosure_docs/kr · records/contracts/kr · records/rumors/kr
           · records/series/kr · records/chain_keys/kr
     쓰기  records/chains/{kr,us}/YYYY-MM.jsonl   사슬 줄(덧붙이기만 — 이미 적은 공시는 건너뜀)
           records/chains/open.json               지금 열린 사슬(다음 실행이 이어 붙일 곳 — 사슬 줄에서 다시 만들 수 있는 값)
@@ -97,12 +97,28 @@ K13_STAGE = [
 ]
 
 # 미국 8-K 항목 → (사슬, 단계). 1.01 은 계약 종류를 원문으로 가려야 해 K1 · K4 후보 둘(2.03 이 같이 있으면 빚 = K14).
+# 2.03 단독 = 빚 조달 끝(발행 · 차입이 생김) · 5.01 = 지배권 변경(공개매수 · 경영권 끝) · 5.07 주총 결과 = 열린 합병이 있을 때만(NEED_OPEN — 없으면 정기 주총).
 US_CHAIN_ITEM = {
     "1.01": ("K1|K4", START), "2.01": ("K1", END), "1.02": ("K4", BREAK),
-    "2.02": ("K5", GO), "3.02": ("K3", START),
+    "2.02": ("K5", GO), "3.02": ("K3", START), "2.03": ("K14", END), "5.01": ("K11", END), "5.07": ("K1", GO),
     "4.02": ("K10", START), "3.01": ("K10", GO), "1.03": ("K10", END),
     "2.05": ("X3", START), "2.06": ("X3", GO), "2.04": ("X3", GO),
 }
+
+# 미국 서식 → (사슬, 단계). 8-K 밖의 서식은 같은 SEC 목록에서 받아 기록에 있다(collect_extra.MORE_FORMS, 12-18).
+# 424B5 · EFFECT 는 어느 신고서 · 발행인지 서식 이름으로 갈리지 않아 후보 여럿. 서식 이름으로 보통주 · 채권이 갈리지 않는 상장폐지(25-NSE)와
+# 신고서 효력(EFFECT) · 주총 결과(5.07)는 열린 사슬이 있을 때만 단계로 붙인다(NEED_OPEN). 선반 등록 · 기존 주주 매도 · 경영 참여 지분은 기록만.
+US_CHAIN_FORM = {
+    "425": ("K1", GO), "S-4": ("K1", GO), "S-4/A": ("K1", GO), "PREM14A": ("K1", GO), "DEFM14A": ("K1", GO),
+    "EFFECT": ("K1|K3|K14", GO),
+    "25-NSE": ("K1|K10", END), "25": ("K1|K10", END), "8-K12B": ("K1|K10", END), "15-12B": ("K1|K10", END), "15-12G": ("K1|K10", END),
+    "SC TO-T": ("K11", START), "SC TO-T/A": ("K11", GO), "SC TO-C": ("K11", GO), "SC 14D9": ("K11", GO), "SC 14D9/A": ("K11", GO),
+    "SC TO-I": ("K8", START), "SC TO-I/A": ("K8", GO),
+    "424B5": ("K3|K14", GO),
+    "10-Q": ("K5", END), "10-K": ("K5", END), "10-Q/A": ("K5", END), "10-K/A": ("K5", END),
+    "NT 10-Q": ("K5", GO), "NT 10-K": ("K5", GO),
+}
+NEED_OPEN = {"EFFECT", "25-NSE", "25", "8-K12B", "15-12B", "15-12G", "5.07"}
 
 
 def norm(title):
@@ -144,7 +160,7 @@ def us_items_stages(items):
         chain, stage = US_CHAIN_ITEM[it]
         if it == "1.01" and "2.03" in items:
             chain = "K14"
-        if it == "1.02" and "1.01" in items:
+        if it in ("1.02", "2.03") and "1.01" in items:   # 1.01 과 한 공시 = 갈아타기 · 빚 계약 시작(1.01 이 K14 시작으로 받음)
             continue
         out.append((it, chain, stage))
     return out
@@ -246,10 +262,17 @@ def link(rows, stage_of, sub_of=lambda t: "", open_=None):
             continue
         chain, stage, key, fix, extra = got
         sub = sub_of(r["title"])
+        if extra.pop("need_open", False) and not any(open_.get((r["code"], sub, c)) for c in chain.split("|")):
+            continue                            # 열린 사슬이 있을 때만 단계(미국 상장폐지 · 신고서 효력 · 주총 결과)
         t = norm(r["title"])
         if t.startswith("증권발행실적보고서") and "(합병등)" not in t and not any(open_.get((r["code"], sub, c)) for c in chain.split("|")):
             continue                            # 시작 없는 발행 실적 = 증권사 파생결합증권(12-17 시험)
-        cands = [(c, ch) for c in chain.split("|") for ch in open_.get((r["code"], sub, c), [])]
+        cands, seen_cid = [], set()
+        for c in chain.split("|"):              # 후보 여럿에 열어 둔 사슬(K3|K14)은 한 번만 센다
+            for ch in open_.get((r["code"], sub, c), []):
+                if ch["cid"] not in seen_cid:
+                    seen_cid.add(ch["cid"])
+                    cands.append((c, ch))
         if chain == "K5" and not key:
             cands = []                          # 기간 열쇠 없으면 실적 줄끼리 잇지 않음(달마다 내는 회사)
         if key:
@@ -291,10 +314,11 @@ def link(rows, stage_of, sub_of=lambda t: "", open_=None):
             cs = chain.split("|")
             ch = {"cid": f"{cs[0]}-{r['code']}-{r['date']}-{r.get('no') or r['id'].split('/')[-1]}", "key": key,
                   "start": r["date"], "last_id": r["id"], "last_date": r["date"], "stage": stage, "next_by": extra.get("next_by")}
-            line.update(chain=chain if len(cs) > 1 and stage == START else cs[0], cid=ch["cid"],
+            many = len(cs) > 1 and stage in (START, GO)   # 후보가 여럿인 시작 · 진행(미국 1.01 · 424B5) = 후보 모두에 열어 둠
+            line.update(chain=chain if many else cs[0], cid=ch["cid"],
                         link="새 사슬" if stage == START and not fix else "앞 단계가 기록 밖")
             if stage not in (END, BREAK) and cs[0] != "K5":   # 끝 · 끊김(정정 포함)으로 처음 보는 사슬 = 기록 밖에서 이미 끝난 일
-                for c in (cs if stage == START else cs[:1]):
+                for c in (cs if many else cs[:1]):
                     open_.setdefault((r["code"], sub, c), []).append(ch)
         out.append(line)
     return out, open_
@@ -396,7 +420,7 @@ def run(rec, today=None):
     for market in ("kr", "us"):
         done = {x["id"] for p in _month_files(rec, "chains", market) for x in _read_jsonl(p)}
         rows = [r for p in _month_files(rec, "disclosures", market) for r in _read_jsonl(p)
-                if r["id"] not in done and (r.get("source") == "dart" if market == "kr" else str(r.get("form")) == "8-K")]
+                if r["id"] not in done and (r.get("source") == "dart" if market == "kr" else str(r.get("form")) in US_CHAIN_FORM or str(r.get("form")) == "8-K")]
         if market == "kr":
             docs = {r["id"]: r for p in _month_files(rec, "disclosure_docs", "kr") for r in _read_jsonl(p)}
             cons = {r["id"]: r for p in _month_files(rec, "contracts", "kr") for r in _read_jsonl(p)}
@@ -422,13 +446,20 @@ def run(rec, today=None):
         else:
             rows = [dict(r, code=r.get("sym")) for r in rows]
             split = []
-            for r in rows:   # 한 8-K 에 사슬 항목이 여럿이면 항목마다 한 줄
+            for r in rows:   # 한 8-K 에 사슬 항목이 여럿이면 항목마다 한 줄 · 8-K 밖 서식은 서식 하나가 한 줄
+                if r.get("form") in US_CHAIN_FORM:
+                    chain, stage = US_CHAIN_FORM[r["form"]]
+                    split.append(dict(r, _it=r["form"], _chain=chain, _stage=stage))
+                    continue
                 for it, chain, stage in us_stages(r.get("title")):
                     split.append(dict(r, _it=it, _chain=chain, _stage=stage))
             rows = split
 
             def stage_of(r):
-                return r["_chain"], r["_stage"], "", False, {"item": r["_it"], "dir": r.get("direction")}
+                p = str(r.get("period") or "")[:7]
+                key = f"기간:{p}" if r["_chain"] == "K5" and r["_it"] != "2.02" and len(p) == 7 else ""   # 분기 · 연간 보고서 = 목록의 보고 기간
+                return r["_chain"], r["_stage"], key, r["_it"].endswith("/A"), {
+                    "item": r["_it"], "dir": r.get("direction"), **({"need_open": True} if r["_it"] in NEED_OPEN else {})}
             sub_of = lambda t: ""   # noqa: E731
         open_ = _open_load(state.get(market))
         out, open_ = link(rows, stage_of, sub_of, open_)

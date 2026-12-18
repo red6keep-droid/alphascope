@@ -3,12 +3,14 @@
 작업 파일은 8일이 지나면 줄을 지운다. 그 전에 같은 실행이 받은 줄을 그대로 옮겨 적는다 — 새 수집 · AI 0.
     records/disclosures/kr/YYYY-MM.jsonl   한국 공시 — 접수일 · 종목 코드 · 보고서 이름 · 접수 번호 · 접수 시각(DART 공시 목록 + 날짜별 화면 kr_filing_times)
     records/disclosures/us/YYYY-MM.jsonl   미국 공시 — 8-K(항목 번호가 든 제목) · Form 4(거래자 · 매수 매도) · 접수 시각 · 우리가 붙인 방향(direction · area)
+                                           + 사슬 서식(edgar_more_us.json — 합병 · 공개매수 · 발행 조건 · 상장폐지 · 분기 보고서 …, 보고 기간 period)
+                                           + 정식 종목의 8-K · Form 4(edgar_full_us.json)
 줄 = {date, source, id, seen, ...원래 칸}. date = 접수일(달 파일을 가름), seen = 우리가 처음 적은 날(한국 시간).
 이미 있는 id(한국 = 접수 번호 · 미국 = 종목:접수 번호)는 건너뛴다 — 처음 본 날 · 그때 붙인 방향을 고쳐 쓰지 않는다.
 저장 위치 = 비공개 alphascope-state 의 quick-records 브랜치(덮어쓰지 않음, quick-data 실행이 올린다).
 실패해도 다른 단계는 계속.
 
-    python experiments/disclosure_records.py --rec /tmp/qrec --kr /tmp/qcache/dart_list.json --kr experiments/kr-stocks/data/dart_list.json --us /tmp/qcache/edgar_us.json
+    python experiments/disclosure_records.py --rec /tmp/qrec --kr /tmp/qcache/dart_list.json --kr experiments/kr-stocks/data/dart_list.json --us /tmp/qcache/edgar_us.json --us /tmp/qcache/edgar_full_us.json --us /tmp/qcache/edgar_more_us.json
 """
 
 import argparse
@@ -48,14 +50,15 @@ def kr_rows(window, times=None):
 
 
 def us_rows(window):
-    """edgar_us.json {종목:접수 번호: {sym, form, filed, at, url, title, direction, area, emphasis}} → 기록 줄."""
+    """edgar_us.json · edgar_full_us.json · edgar_more_us.json {종목:접수 번호: {sym, form, filed, at, url, title, direction, area, emphasis, period}} → 기록 줄."""
     out = []
     for key, r in (window or {}).items():
         filed = str((r or {}).get("filed") or "")[:10]
         if not filed or not isinstance(r, dict):
             continue
         out.append({"date": filed, "source": "edgar", "id": f"us/{key}", **{k: r.get(k) for k in
-                    ("sym", "form", "at", "title", "direction", "area", "emphasis", "url")}})
+                    ("sym", "form", "at", "title", "direction", "area", "emphasis", "url")},
+                    **({"period": r["period"]} if r.get("period") else {})})
     return out
 
 

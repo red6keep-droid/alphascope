@@ -363,7 +363,7 @@ jobs:
           git push -q -f git@github.com:red6keep-droid/alphascope-state.git HEAD:quick-state
           echo "저장값 $(du -sh . | cut -f1)"
 
-      # 공시 기록 — 8일 창 작업 파일(한국 dart_list 정식 · 간단, 미국 edgar_us)이 지우기 전에 새 접수 번호만 덧붙인다(disclosure_records.py).
+      # 공시 기록 — 8일 창 작업 파일(한국 dart_list 정식 · 간단, 미국 edgar_us · edgar_full_us · edgar_more_us)이 지우기 전에 새 접수 번호만 덧붙인다(disclosure_records.py).
       # 같은 quick-records 브랜치 records/disclosures/{kr,us}/YYYY-MM.jsonl — 아래 저장 단계가 함께 올린다. 새 수집 · AI 0.
       - name: Disclosure records (공시 기록)
         if: always() && steps.state.outputs.rec != ''
@@ -376,7 +376,8 @@ jobs:
           # 한국 접수 시각 — DART 날짜별 화면에서 어제 · 오늘의 접수 번호별 시각(아래 공시 기록이 줄에 붙인다). 쪽 사이 1초 · AI 0
           python experiments/kr_filing_times.py --rec "${{ steps.state.outputs.rec }}" || echo "::warning::접수 시각 못 받음 — 공시 기록은 시각 없이 그대로"
           python experiments/disclosure_records.py --rec "${{ steps.state.outputs.rec }}" \
-            --kr /tmp/qcache/dart_list.json --kr experiments/kr-stocks/data/dart_list.json --us /tmp/qcache/edgar_us.json
+            --kr /tmp/qcache/dart_list.json --kr experiments/kr-stocks/data/dart_list.json --us /tmp/qcache/edgar_us.json \
+            --us /tmp/qcache/edgar_full_us.json --us /tmp/qcache/edgar_more_us.json   # 정식 종목 8-K · Form 4 · 사슬 서식(합병 · 공개매수 · 발행 조건 · 분기 보고서 …) — 기록 전용
           python experiments/dart_docs.py --rec "${{ steps.state.outputs.rec }}" \
             --kr /tmp/qcache/dart_list.json --kr experiments/kr-stocks/data/dart_list.json || echo "::warning::공시 원문 읽기 실패 — 공시 기록은 그대로"
           # 공시 사슬 — 같은 일의 단계(시작 · 진행 · 끝 · 끊김)끼리 짝을 지어 records/chains 에 덧붙임. 새 수집 · AI 0

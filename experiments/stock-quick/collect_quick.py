@@ -486,7 +486,7 @@ def main():
         fred = FU.fred(cache)
         macro = FU.macro_rows_from(a.calendar) if a.calendar else None
         lap("미국 기록 · FRED · 일정")
-        filings = FU.edgar(cache, q_us)
+        filings = FU.edgar(cache, q_us, [s for s in us_syms if ref["us"][s].get("full")])   # 정식 종목은 기록 전용 파일로만
         lap("미국 SEC 공시")
         qn, qs = FU.load_news(a.qnews)
         print(f"[quick] 간단 종목 뉴스 {len(qn)}건 · 요약 {len(qs)}건" + ("" if qn else " — 없음, `이름이 나온 기사` 카드로"))
