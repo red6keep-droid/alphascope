@@ -178,7 +178,7 @@ def cap_text(r):
         return ""
     if r["m"] == "us":
         return f"{c / 1e12:.2f}조 달러" if c >= 1e12 else f"{c / 1e8:,.0f}억 달러"
-    return (f"{c / 1e12:,.0f}조 원" if c >= 1e13 else f"{c / 1e12:.1f}조 원") if c >= 1e12 else f"{c / 1e8:,.0f}억 원"
+    return (f"{c / 1e12:,.0f}조원" if c >= 1e13 else f"{c / 1e12:.1f}조원") if c >= 1e12 else f"{c / 1e8:,.0f}억원"
 
 
 def code(r):

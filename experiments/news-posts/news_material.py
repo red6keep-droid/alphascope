@@ -137,13 +137,13 @@ WAY = {"제3자배정증자": "제3자 배정", "주주배정증자": "주주 �
 
 
 def won(v):
-    """원 → `3조 2,222억 원` · `600억 원` · `4,724억 원`(억 아래 반올림). 1억 미만은 `n만 원`."""
+    """원 → `3조 2,222억원` · `600억원` · `4,724억원`(억 아래 반올림). 1억 미만은 `n만원`."""
     v = int(round(v))
     if v >= 10 ** 8:
         eok = int(round(v / 10 ** 8))
         jo, rest = divmod(eok, 10 ** 4)
-        return (f"{jo}조 {rest:,}억 원" if rest else f"{jo}조 원") if jo else f"{rest:,}억 원"
-    return f"{int(round(v / 10 ** 4)):,}만 원"
+        return (f"{jo}조 {rest:,}억원" if rest else f"{jo}조원") if jo else f"{rest:,}억원"
+    return f"{int(round(v / 10 ** 4)):,}만원"
 
 
 def shares(v):

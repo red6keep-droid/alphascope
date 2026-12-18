@@ -62,18 +62,18 @@ def won(v, digits=0):
 
 
 def cap_text(c):
-    """시가총액 → `1,403조 원` · `9,800억 원`."""
+    """시가총액 → `1,403조원` · `9,800억원`."""
     if not c:
         return "—"
     if c >= 1e12:
-        return f"{c / 1e12:,.0f}조 원" if c >= 1e13 else f"{c / 1e12:.1f}조 원"
-    return f"{c / 1e8:,.0f}억 원"
+        return f"{c / 1e12:,.0f}조원" if c >= 1e13 else f"{c / 1e12:.1f}조원"
+    return f"{c / 1e8:,.0f}억원"
 
 
 def eok(v):
-    """억원 값(ECOS 일별) → `9,778억 원` · `27.2조 원`."""
+    """억원 값(ECOS 일별) → `9,778억원` · `27.2조원`."""
     a = abs(v)
-    return f"{a / 1e4:.1f}조 원" if a >= 1e4 else f"{a:,.0f}억 원"
+    return f"{a / 1e4:.1f}조원" if a >= 1e4 else f"{a:,.0f}억원"
 
 
 def badge(sym, size=20):
@@ -275,19 +275,19 @@ def _ind_value(r):
     if kind == "cnt":
         return f"{v:,.0f}호"
     if kind == "won_m":
-        return f"{v / 1e6:,.1f}조 원" if abs(v) >= 1e6 else f"{v / 1e2:,.0f}억 원"   # 1조 아래는 억 원 (발전설비 수주, 2026-10-31)
+        return f"{v / 1e6:,.1f}조원" if abs(v) >= 1e6 else f"{v / 1e2:,.0f}억원"   # 1조 아래는 억원 (발전설비 수주, 2026-10-31)
     if kind == "usd":
         return f"{v / 1e8:,.1f}억 달러" if abs(v) >= 1e8 else f"{v / 1e4:,.0f}만 달러"   # 관세청 수출금액 (방산, 2026-10-31) · 1억 달러 아래는 만 달러 (로봇, 2026-11-25)
     if kind == "won_b":
-        return f"{v / 1e3:,.0f}조 원"
+        return f"{v / 1e3:,.0f}조원"
     if kind == "won_k":   # 천원 (증시 거래대금, 2026-11-25)
-        return f"{v / 1e9:,.1f}조 원" if abs(v) >= 1e9 else f"{v / 1e5:,.0f}억 원"
+        return f"{v / 1e9:,.1f}조원" if abs(v) >= 1e9 else f"{v / 1e5:,.0f}억원"
     if kind == "ppl":   # 명 (출입국 관광, 2026-11-25)
         return f"{v / 1e4:,.1f}만 명"
     if kind == "krw":   # 환율 원 (함께 볼 지표, 2026-11-25)
         return f"{v:,.1f}원"
     if kind == "won":   # 원 (투자자 예탁금 · 신용융자, 2026-11-25)
-        return f"{v / 1e12:,.1f}조 원" if abs(v) >= 1e12 else f"{v / 1e8:,.0f}억 원"
+        return f"{v / 1e12:,.1f}조원" if abs(v) >= 1e12 else f"{v / 1e8:,.0f}억원"
     if kind == "pct":
         return f"{v:.2f}%"
     if kind == "mwh":
@@ -370,7 +370,7 @@ def sec_fin(s):
     rows = ""
     for i, r in enumerate(xs):
         if r["unit"] == "조 원":
-            val = f"{r['v'] / 1e3:,.0f}조 원"
+            val = f"{r['v'] / 1e3:,.0f}조원"
         else:
             val = f"{r['v']:.1f}%"
         chg = f'<br><span style="font-size:{TINY};font-weight:400;color:{UP if r["chg"] > 0 else DOWN if r["chg"] < 0 else NOTE};">{_sgn(r["chg"], 1)}{r["chg_unit"]}</span>' if r.get("chg") is not None else ""
@@ -425,7 +425,7 @@ def _mo(m):
 
 def _chart_unit(kind):
     """그래프 숫자는 짧게 — 단위는 그래프 제목에."""
-    return {"won_m": (1e6, "조 원"), "won_b": (1e3, "조 원"), "won_k": (1e9, "조 원"), "won": (1e12, "조 원"), "ppl": (1e4, "만 명"), "krw": (1, "원"), "mwh": (1e4, "만 MWh"), "kbbl": (1e3, "백만 배럴"), "ktoe": (1e3, "백만 TOE"), "ton": (1e4, "만 톤"),
+    return {"won_m": (1e6, "조원"), "won_b": (1e3, "조원"), "won_k": (1e9, "조원"), "won": (1e12, "조원"), "ppl": (1e4, "만 명"), "krw": (1, "원"), "mwh": (1e4, "만 MWh"), "kbbl": (1e3, "백만 배럴"), "ktoe": (1e3, "백만 TOE"), "ton": (1e4, "만 톤"),
             "cnt": (1, "호"), "pct": (1, "%"), "idx": (1, ""), "usd": (1e8, "억 달러")}.get(kind, (1, ""))
 
 
@@ -633,7 +633,7 @@ def card_industry_money(s):
     # 업종 이름은 위 문장에서 한 번만 — 그래프 제목 · 근거 줄은 `매출액 영업이익률` 처럼
     lines += _yoy_chart(f"{_fin_short(s, r0['name'])}, 올해와 작년 같은 분기 (%)", _yoy_groups(r0.get("series") or [], "q", _dk.q_axis, n=8), lambda v: f"{v:.1f}", now="이번 분기", then="작년 같은 분기")
     for r in s.get("fin") or []:   # 산업별 대출(늦게 따라오는 지표)도 여기 — 질문 카드로 따로 두지 않는다
-        val = f"{r['v'] / 1e3:,.0f}조 원" if r["unit"] == "조 원" else f"{r['v']:.1f}%"
+        val = f"{r['v'] / 1e3:,.0f}조원" if r["unit"] == "조 원" else f"{r['v']:.1f}%"
         lines.append(R.chg_row(_fin_short(s, r["name"]), val, r.get("chg"), f"{_sgn(r['chg'], 1)}{r['chg_unit']}" if r.get("chg") is not None else "",
                               _qlabel(r["q"]), "작년 같은 분기", f" · {r['note']}"))
     return R._state_card(f"{U.biz_name(s['sym'])} 업계 수익성은?",   # `[업계] 업계 수익성은?` (P151, 옛 회사들의 돈 버는 힘은?)
@@ -695,7 +695,7 @@ def price_card(s):
     tone = R.ROW_UP if r > 0 else R.ROW_DOWN if r < 0 else ""
     bg, bd = ("#FFF7EE", "#FEE6CA") if r > 0 else ("#EFF6FF", "#D6E8FE") if r < 0 else ("#fff", "#E2E8F0")
     # 이름은 늘 같은 크기(19, 미국 · 엔비디아와 같게) — 넘치면 이름 대신 가격 글자를 1px 줄인다 (: "이름이 19 → 17 로 두 단계 줄어든다,
-    # 가격은 100만 원대까지 여덟 자리라 가격을 1포인트 줄이면 된다"). 18px 은 행간 32 로 홀짝 맞춤(가격 줄 19/33, 0절).
+    # 가격은 100만원대까지 여덟 자리라 가격을 1포인트 줄이면 된다"). 18px 은 행간 32 로 홀짝 맞춤(가격 줄 19/33, 0절).
     price_fs = 19
     for fs in (19, 18):
         price_fs = fs
@@ -1055,7 +1055,7 @@ KR_PEER_LABEL = "한국 시총 상위 20개"
 
 
 def _krw(x):
-    """미국 카드 글의 달러 표기를 원화로 — `1,714,995억 달러` → `171.5조 원`, `$72,281.41` → `72,281원`. 카드 판정 · 모양은 그대로."""
+    """미국 카드 글의 달러 표기를 원화로 — `1,714,995억 달러` → `171.5조원`, `$72,281.41` → `72,281원`. 카드 판정 · 모양은 그대로."""
     if isinstance(x, str):
         x = re.sub(r"([\d,]+)억 달러", lambda m: eok(float(m.group(1).replace(",", ""))), x)
         x = re.sub(r"\$([\d,]+(?:\.\d+)?)", lambda m: won(float(m.group(1).replace(",", ""))), x)
@@ -1065,7 +1065,7 @@ def _krw(x):
     return x
 
 
-_JOSA_AFTER_WON = re.compile(r"(\d[\d,.]*(?:조 원|억 원|원))(으로|로|은|는|이|가|을|를)(?=[\s,.]|$)")
+_JOSA_AFTER_WON = re.compile(r"(\d[\d,.]*(?:조 ?원|억 ?원|원))(으로|로|은|는|이|가|을|를)(?=[\s,.]|$)")
 _JOSA_NAME = re.compile(r"엔비디아(은|는|이|가|을|를|과|와|으로|로)(?=[\s,.·)]|$)")
 
 
@@ -1094,20 +1094,20 @@ def build_expect(s, extra, group):
 
 
 def _won(v):
-    """원 → `12.3조 원` · 1조 아래는 `1,234억 원` (음수는 −). None 이면 `미수집` — 미국 _bil 과 같은 규칙."""
+    """원 → `12.3조원` · 1조 아래는 `1,234억원` (음수는 −). None 이면 `미수집` — 미국 _bil 과 같은 규칙."""
     if v is None:
         return "미수집"
-    s = f"{v / 1e12:,.1f}조 원" if abs(v) >= 1e12 else f"{v / 1e8:,.0f}억 원"
+    s = f"{v / 1e12:,.1f}조원" if abs(v) >= 1e12 else f"{v / 1e8:,.0f}억원"
     return s.replace("-", "−")
 
 
 def _won_chart(vals):
-    """돈 카드 선 그래프 눈금 — 값이 2조 넘으면 조 원(소수 한 자리), 아니면 억 원 (삼성전자 영업현금흐름 85조 · 작은 회사 수천억이 한 자로 안 맞는다)."""
+    """돈 카드 선 그래프 눈금 — 값이 2조 넘으면 조원(소수 한 자리), 아니면 억원 (삼성전자 영업현금흐름 85조 · 작은 회사 수천억이 한 자로 안 맞는다)."""
     big = max((abs(v) for v in vals), default=0) >= 2e12
-    return (1e12, lambda v: f"{v:,.1f}".replace("-", "−"), "조 원") if big else (1e8, lambda v: f"{v:,.0f}".replace("-", "−"), "억 원")
+    return (1e12, lambda v: f"{v:,.1f}".replace("-", "−"), "조원") if big else (1e8, lambda v: f"{v:,.0f}".replace("-", "−"), "억원")
 
 
-KR_MONEY = {**RP.US_MONEY, "money": _won, "unit": "억 원", "chart": _won_chart, "src": "DART", "form": "분기보고서", "src_note": "회사가 금융감독원 전자공시(DART)에 낸 분기 · 반기 · 사업보고서",
+KR_MONEY = {**RP.US_MONEY, "money": _won, "unit": "억원", "chart": _won_chart, "src": "DART", "form": "분기보고서", "src_note": "회사가 금융감독원 전자공시(DART)에 낸 분기 · 반기 · 사업보고서",
             "stmt": "금융감독원 전자공시(DART)에 낸 현금흐름표", "data": "금융감독원 전자공시(OpenDART)", "partial": "최근 분기 DART 보고서가 아직 없다", "rnd": False}   # 연구개발비는 주요 재무제표 줄이 아니다
 
 
@@ -1124,7 +1124,7 @@ def sec_expect(s, open_first=True):
         if c:
             lines, tip = _rename(fn(c), s["name"])
             dart = any(r.get("src") == "dart" for r in s.get("_revenue_rows") or [])
-            tip = tip.replace("SEC EDGAR", "금융감독원 전자공시(OpenDART)" if dart else "Yahoo Finance").replace("(억 달러)", "(억 원)")   # 미국 카드의 출처 · 통화 글 → 한국
+            tip = tip.replace("SEC EDGAR", "금융감독원 전자공시(OpenDART)" if dart else "Yahoo Finance").replace("(억 달러)", "(억원)")   # 미국 카드의 출처 · 통화 글 → 한국
             state = c["state"]
         else:
             lines, tip, state = [("이번 실행에서 재료를 받지 못했다. 다음 실행에서 다시 받는다.", "plain")], "", "판단 유보"
@@ -1287,8 +1287,8 @@ def sec_opinions(s):
 
 
 def man_won(v):
-    """목표가 표기 — `48만 원` (원 단위 여섯 자리는 360px 한 줄에 `목표가 평균 · 현재가 대비 ▲ n%` 와 함께 안 들어간다, 2026-10-31)."""
-    return f"{v / 1e4:,.0f}만 원"
+    """목표가 표기 — `48만원` (원 단위 여섯 자리는 360px 한 줄에 `목표가 평균 · 현재가 대비 ▲ n%` 와 함께 안 들어간다, 2026-10-31)."""
+    return f"{v / 1e4:,.0f}만원"
 
 
 def _picks(s):
@@ -1698,7 +1698,7 @@ def detail_body(s, a):
 
 def foreign_tip(f):
     k = abs(f["z"]) if f.get("z") is not None else None
-    now = f"· 오늘 {_sgn(f['today'], 0)}억 원 : " + (f"평소 하루 순매수 크기의 {k:.1f}배" if k is not None else "") + f", 20일 누적 {_sgn(f['cum20'] / 1e4, 1)}조 원"
+    now = f"· 오늘 {_sgn(f['today'], 0)}억원 : " + (f"평소 하루 순매수 크기의 {k:.1f}배" if k is not None else "") + f", 20일 누적 {_sgn(f['cum20'] / 1e4, 1)}조원"
     return ("외국인 투자자가 유가증권시장에서 하루에 산 금액에서 판 금액을 뺀 것. 양수면 사는 쪽, 음수면 파는 쪽\n" + now +
             (f"\n· 참고 : 20일 누적은 과거 모든 20일 구간과 견줘 아래에서 {f['cum20_pct_rank']:.0f}% 지점" if f.get("cum20_pct_rank") is not None else ""))
 
@@ -1717,7 +1717,7 @@ def sec_foreign(m):
         rows += _row_html("코스닥 오늘", f'<span style="color:{UP if f["kosdaq_today"] > 0 else DOWN};">{_sgn(f["kosdaq_today"], 0)}억</span>', "", inline_note=True)
     ser = f["series"][-FLOW_CHART_N:]
     chart = R._col_chart([(str(int(x["day"][8:])), [x["v"] / 1e4]) for x in ser], [R._sign_bg], [R._sign_fg], height=130, fmt=lambda v: f"{v:+.1f}".replace("-", "−"), right=True)   # 라벨 = 일(日)만 — 폰에서 "10.13" 은 두 줄로 끊긴다
-    rows += (f'<span style="display:block;{R.MULTI_SEP}padding:{PAD}px 12px 0;">{_dk.CHART_TITLE}최근 {len(ser)}거래일 외국인 순매수 (조 원) <span style="font-size:{_dk.MICRO};font-weight:400;color:{NOTE};">{_month_span(ser)}</span></span>'
+    rows += (f'<span style="display:block;{R.MULTI_SEP}padding:{PAD}px 12px 0;">{_dk.CHART_TITLE}최근 {len(ser)}거래일 외국인 순매수 (조원) <span style="font-size:{_dk.MICRO};font-weight:400;color:{NOTE};">{_month_span(ser)}</span></span>'
              f'<span style="display:block;height:6px;"></span>{chart}</span>')
     return R._card_title("외국인은 사고 있나?", _dk.with_src(foreign_tip(f), SRC)) + f'<div data-cards="1" style="margin:0 0 8px;"><span style="{R.MULTI}">{rows}</span></div>'
 
@@ -1736,13 +1736,13 @@ WHO_COLORS = _dk.CHART_SERIES   # 주황 · 청록 · 연보라 — 여러 계�
 
 
 def share_sentence(sh):
-    """`9월에 사고판 돈 854조 원 가운데 개인 31% · 외국인 36% · 기관 27%였습니다. 8월보다 개인 · 외국인 · 기관 모두 낮아졌습니다(−1 · −2 · −1%p).`."""
+    """`9월에 사고판 돈 854조원 가운데 개인 31% · 외국인 36% · 기관 27%였습니다. 8월보다 개인 · 외국인 · 기관 모두 낮아졌습니다(−1 · −2 · −1%p).`."""
     ser = sh.get("series") or []
     if not ser:
         return ""
     L = ser[-1]
     mo = int(L["month"][5:])
-    out = f"{mo}월에 사고판 돈 {sh['last']['total']:,.0f}조 원 가운데 개인 {L['indiv']:.0f}% · 외국인 {L['foreign']:.0f}% · 기관 {L['inst']:.0f}%였습니다."
+    out = f"{mo}월에 사고판 돈 {sh['last']['total']:,.0f}조원 가운데 개인 {L['indiv']:.0f}% · 외국인 {L['foreign']:.0f}% · 기관 {L['inst']:.0f}%였습니다."
     if len(ser) >= 2:
         P = ser[-2]
         pm = int(P["month"][5:])
@@ -1796,7 +1796,7 @@ def sec_investors(m):
                  f'{tc}</span>')
     tip = ("한 달 동안 외국인 · 기관 · 개인이 각각 산 금액에서 판 금액을 뺀 것(유가증권 + 코스닥), 그리고 전체 거래에서 각자가 차지한 비중. 월별 자료라 지난달까지\n"
            f"· {last[:4]}년 {int(last[5:])}월 : 외국인 {_sgn(_v('foreign', last) or 0, 1)}조 · 기관 {_sgn(_v('inst', last) or 0, 1)}조 · 개인 {_sgn(_v('indiv', last) or 0, 1)}조")
-    card = f'<div data-cards="1" style="margin:0 0 8px;"><span style="{R.MULTI}">{rows}<span style="display:block;{R.MULTI_SEP}padding:{_dk.CHART_CARD_PAD}px 12px 0;">{_dk.CHART_TITLE}최근 {len(months)}개월 순매수 (조 원)</span><span style="display:block;height:6px;"></span>{_dk.legend_top(chart, legend)}</span></span></div>'   # 제목 없던 그래프에 ※ 제목 (2026-10-26)
+    card = f'<div data-cards="1" style="margin:0 0 8px;"><span style="{R.MULTI}">{rows}<span style="display:block;{R.MULTI_SEP}padding:{_dk.CHART_CARD_PAD}px 12px 0;">{_dk.CHART_TITLE}최근 {len(months)}개월 순매수 (조원)</span><span style="display:block;height:6px;"></span>{_dk.legend_top(chart, legend)}</span></span></div>'   # 제목 없던 그래프에 ※ 제목 (2026-10-26)
     return R._card_title("기관 · 개인은?", _dk.with_src(tip, SRC)) + card
 
 
@@ -1818,7 +1818,7 @@ def sec_funds(m):
         rows += _row_html(n, f"{v / 1e12:.1f}조", f"{x['last']['month'][:4]}년 {int(x['last']['month'][5:])}월{chg} · 12개월 범위의 {pos:.0f}% 지점 · {note}", first=i == 0)
     c = fm.get("credit_loan") or {}
     tip = ("빚투 · 대기 자금 — 신용융자가 12개월 범위의 위쪽이면 급락 때 강제 매도가 커질 수 있는 상태, 예탁금이 늘면 살 돈이 쌓인 상태. 월별 자료라 지난달까지\n"
-           + (f"· 신용융자 {c['last']['month'][:4]}년 {int(c['last']['month'][5:])}월 : {c['last']['v'] / 1e12:.1f}조 원 (12개월 {c['lo12'] / 1e12:.1f}~{c['hi12'] / 1e12:.1f}조)" if c else ""))
+           + (f"· 신용융자 {c['last']['month'][:4]}년 {int(c['last']['month'][5:])}월 : {c['last']['v'] / 1e12:.1f}조원 (12개월 {c['lo12'] / 1e12:.1f}~{c['hi12'] / 1e12:.1f}조)" if c else ""))
     return R._card_title("빚투 · 대기 자금은?", _dk.with_src(tip, SRC)) + f'<div data-cards="1" style="margin:0 0 8px;"><span style="{R.MULTI}">{rows}</span></div>'
 
 
@@ -1882,11 +1882,11 @@ def sec_heat(m):
         mc = (m or {}).get("mcap")
         if mc:
             d1 = mc.get("chg_1d")
-            rows += _row_html("유가증권 시가총액", f'<span style="color:#111;">{mc["v"] / 1e4:,.0f}조 원</span>' + (f'<br><span style="font-size:{TINY};font-weight:400;color:{UP if d1 > 0 else DOWN if d1 < 0 else NOTE};">{_sgn(d1, 2)}%</span>' if d1 is not None else ""),
+            rows += _row_html("유가증권 시가총액", f'<span style="color:#111;">{mc["v"] / 1e4:,.0f}조원</span>' + (f'<br><span style="font-size:{TINY};font-weight:400;color:{UP if d1 > 0 else DOWN if d1 < 0 else NOTE};">{_sgn(d1, 2)}%</span>' if d1 is not None else ""),
                                 f"시장 전체 크기 · 1년 {mc['lo_1y'] / 1e4:,.0f}~{mc['hi_1y'] / 1e4:,.0f}조의 위에서 {100 - mc['pct_rank_1y']:.0f}% 지점")
         ser = h["series"][-FLOW_CHART_N:]
         chart = R._col_chart([(str(int(x["day"][8:])), [x["v"] / 1e4]) for x in ser], [lambda v: "#CBD5E1"], [lambda v: NOTE], height=120, fmt=lambda v: f"{v:.1f}", right=True)
-        rows += (f'<span style="display:block;{R.MULTI_SEP}padding:{PAD}px 12px 0;">{_dk.CHART_TITLE}최근 {len(ser)}거래일 거래대금 (조 원) <span style="font-size:{_dk.MICRO};font-weight:400;color:{NOTE};">{_month_span(ser)}</span></span>'
+        rows += (f'<span style="display:block;{R.MULTI_SEP}padding:{PAD}px 12px 0;">{_dk.CHART_TITLE}최근 {len(ser)}거래일 거래대금 (조원) <span style="font-size:{_dk.MICRO};font-weight:400;color:{NOTE};">{_month_span(ser)}</span></span>'
                  f'<span style="display:block;height:6px;"></span>{chart}</span>')
     if n:
         d = n["v"] - n["avg_1y"]
@@ -2017,27 +2017,27 @@ def sec_household(m):
     s, r, d = hh.get("hh_surplus"), hh.get("hh_surplus_rate"), hh.get("hh_disp_income")
     if s:
         rate = f"<br><span style=\"font-size:{TINY};line-height:20px;font-weight:400;color:{NOTE};\">흑자율 {r['v']:.1f}%</span>" if r else ""
-        row("가구당 월평균 흑자액", f'<span style="color:#111;">{s["v"] / 1e4:,.0f}만 원</span>{rate}',
+        row("가구당 월평균 흑자액", f'<span style="color:#111;">{s["v"] / 1e4:,.0f}만원</span>{rate}',
             f"{_qlabel(s['q'])} · 소득에서 소비 · 세금을 빼고 남은 돈 = 저축 · 투자 여력{yoy_txt(s)}" + (f" · 흑자율은 전년 같은 분기 {r['same']:.1f}%" if r and r.get("same") is not None else ""))
     if d:
-        row("가구당 월평균 처분가능소득", f'<span style="color:#111;">{d["v"] / 1e4:,.0f}만 원</span>', f"{_qlabel(d['q'])} · 전국 1인 이상 가구 · 명목{yoy_txt(d)}")
+        row("가구당 월평균 처분가능소득", f'<span style="color:#111;">{d["v"] / 1e4:,.0f}만원</span>', f"{_qlabel(d['q'])} · 전국 1인 이상 가구 · 명목{yoy_txt(d)}")
     st, sh, sb = hh.get("hh_stock"), hh.get("hh_stock_share"), hh.get("hh_stock_buy")
     if st:
         share = f"<br><span style=\"font-size:{TINY};line-height:20px;font-weight:400;color:{NOTE};\">금융자산의 {sh['v']:.1f}%</span>" if sh else ""
-        row("가계가 보유한 국내 주식", f'<span style="color:#111;">{st["v"] / 1e3:,.0f}조 원</span>{share}',   # 십억원 → 조원
+        row("가계가 보유한 국내 주식", f'<span style="color:#111;">{st["v"] / 1e3:,.0f}조원</span>{share}',   # 십억원 → 조원
             f"{_qlabel(st['q'])} · 자금순환표 잔액(시가){yoy_txt(st)}" + (f" · 비중 최근 4분기 {sh['lo4']:.1f}~{sh['hi4']:.1f}%" if sh else ""))
     if sb:
         v = sb["v"] / 1e3   # 십억 → 조
-        row("가계의 국내 주식 순취득", f'<span style="color:{UP if v > 0 else DOWN};">{_sgn(v, 1)}조 원</span>', f"{_qlabel(sb['q'])} 한 분기 동안 산 금액 − 판 금액 · 양수면 개인이 주식을 늘림")
+        row("가계의 국내 주식 순취득", f'<span style="color:{UP if v > 0 else DOWN};">{_sgn(v, 1)}조원</span>', f"{_qlabel(sb['q'])} 한 분기 동안 산 금액 − 판 금액 · 양수면 개인이 주식을 늘림")
         chart = R._col_chart([(_dk.q_axis(x["q"]), [x["v"] / 1e3]) for x in sb["series"]], [R._sign_bg], [R._sign_fg], height=120, fmt=lambda v: f"{v:+.1f}".replace("-", "−"), right=True)
-        rows += (f'<span style="display:block;{R.MULTI_SEP}padding:{PAD}px 12px 0;">{_dk.CHART_TITLE}최근 {len(sb["series"])}분기 가계의 국내 주식 순취득 (조 원)</span>'
+        rows += (f'<span style="display:block;{R.MULTI_SEP}padding:{PAD}px 12px 0;">{_dk.CHART_TITLE}최근 {len(sb["series"])}분기 가계의 국내 주식 순취득 (조원)</span>'
                  f'<span style="display:block;height:6px;"></span>{chart}</span>')
     c = hh.get("hh_credit")
     if c:
-        rows += _row_html("가계신용 잔액", f'<span style="color:#111;">{c["v"] / 1e3:,.0f}조 원</span>', f"{_qlabel(c['q'])} · 가계 빚 전체(대출 + 카드){yoy_txt(c)} · 빠르게 늘면 살 여력이 줄어든다")
+        rows += _row_html("가계신용 잔액", f'<span style="color:#111;">{c["v"] / 1e3:,.0f}조원</span>', f"{_qlabel(c['q'])} · 가계 빚 전체(대출 + 카드){yoy_txt(c)} · 빠르게 늘면 살 여력이 줄어든다")
     tip = ("개인이 주식을 살 여력이 있나를 소득이 아니라 '남는 돈' 과 '실제로 넣은 돈' 으로 본다. 분기 자료라 한 분기 늦게\n"
-           + (f"· 흑자액 {s['v'] / 1e4:,.0f}만 원{yoy_txt(s)}" if s else "")
-           + (f" · 가계 주식 순취득 {_sgn(sb['v'] / 1e3, 1)}조 원" if sb else ""))
+           + (f"· 흑자액 {s['v'] / 1e4:,.0f}만원{yoy_txt(s)}" if s else "")
+           + (f" · 가계 주식 순취득 {_sgn(sb['v'] / 1e3, 1)}조원" if sb else ""))
     return R._card_title("개인은 살 돈이 있나?", _dk.with_src(tip, "한국은행 ECOS (자료: 국가데이터처 가계동향조사 · 한국은행 자금순환 · 가계신용)")) + f'<div data-cards="1" style="margin:0 0 8px;"><span style="{R.MULTI}">{rows}</span></div>'
 
 

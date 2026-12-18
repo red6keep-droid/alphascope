@@ -170,12 +170,12 @@ def cum_chart(series, labels=None):
 
 
 def foreign_chart(rows, pending=None):
-    """외국인 코스피 순매수 세로 막대 — 조 원. 아직 안 나온 날(묶음 week.foreign_pending, 금요일은 늘)은 요일만 알린다."""
+    """외국인 코스피 순매수 세로 막대 — 조원. 아직 안 나온 날(묶음 week.foreign_pending, 금요일은 늘)은 요일만 알린다."""
     g = [(wd, [round(v / 10000, 2)]) for wd, v in rows]
     note = "위 = 산 날 · 아래 = 판 날"
     if pending:
         note += f" · {'·'.join(pending)}요일 값은 다음 거래일에 나옵니다"
-    return (C.chart_card("외국인 코스피 순매수 (조 원)", g, [C.sign_bg], [C.sign_fg], [], fmt=lambda v: f"{v:+.2f}".replace("-", "−"))
+    return (C.chart_card("외국인 코스피 순매수 (조원)", g, [C.sign_bg], [C.sign_fg], [], fmt=lambda v: f"{v:+.2f}".replace("-", "−"))
             + caption(note))
 
 

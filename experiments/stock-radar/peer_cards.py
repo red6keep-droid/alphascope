@@ -540,7 +540,7 @@ def _money(v):
 
 def beat_card(name, e, rev_series, today, log=None, next_day=None, money=None, unit="달러", bil=None, rev_note=None, tip=None):
     """`발표 때 예상을 넘었나?` — (state, lines, tip) 또는 None.
-    money · unit · bil · rev_note · tip = 나라별 글(한국 종목은 원 · 조 원 · 한국 안내, 개선 1-14). 비우면 미국 그대로.
+    money · unit · bil · rev_note · tip = 나라별 글(한국 종목은 원 · 조원 · 한국 안내, 개선 1-14). 비우면 미국 그대로.
     next_day = 페이지가 쓰는 다음 실적 발표일(요약 문단 · `다음 실적 발표는?` 과 같은 일정). 있으면 그 날을 쓴다 — 일정이 둘이면 카드끼리 날짜가 갈렸다(개선 1-17)."""
     RP, R, dk = _mods()
     M, B = money or _money, bil or RP._bil

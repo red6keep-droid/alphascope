@@ -216,7 +216,7 @@ def fee_text(v):
 
 
 def _big_krw(v):
-    return f"{v / 1e12:,.1f}조 원" if v >= 1e12 else f"{v / 1e8:,.0f}억 원"
+    return f"{v / 1e12:,.1f}조원" if v >= 1e12 else f"{v / 1e8:,.0f}억원"
 
 
 def trade_value(bars, n=20):

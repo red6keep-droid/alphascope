@@ -3,7 +3,7 @@
 검색 창(search.js)은 처음 열 때 이 파일 하나를 더 읽어, 글자를 칠 때마다 이름 · 티커 · 코드 · 영문 이름으로 찾아 아래에 목록을 띄운다.
 값(주가 · 실적)은 넣지 않는다 — 즉답 색인(search/us.json · kr.json)은 정식 종목만 그대로. 간단 종목을 고르면 그 종목 페이지로 간다.
 주소: 정식 = 종목 분석 페이지, 간단 = 전용 페이지(shells.json, 발행된 것), 아직 발행 전 = /p/stock.html?s=코드(일반 페이지 — 발행되면 전용 페이지로 넘긴다).
-순서 재료 c = 시가총액 억 원(한국 = 간단 실행 cap_rank.json, 정식 · 간단 같은 셈 · 미국 = 종목 목록 us/_lists.json 달러 시가총액 × 원/달러 환율).
+순서 재료 c = 시가총액 억원(한국 = 간단 실행 cap_rank.json, 정식 · 간단 같은 셈 · 미국 = 종목 목록 us/_lists.json 달러 시가총액 × 원/달러 환율).
 상장 거래소 ex = NASDAQ · NYSE · ARCA · AMEX · CBOE · IEX(미국, 나스닥 공개 목록 하루 1번) · KOSPI · KOSDAQ(한국) — 댓글 종목 카드 · 검색 줄의 시장 이름.
 AI 0 · 독자 1명당 요청 1번(Cloudflare Pages 정적 파일, 처음 검색 창을 열 때만).
 
@@ -173,7 +173,7 @@ def forecast_rows(doc=None):
     return out
 
 
-# 미국 시가총액 → 원화 — 한국과 같은 단위(억 원)여야 두 나라 종목이 한 목록에서 같은 셈으로 줄 선다.
+# 미국 시가총액 → 원화 — 한국과 같은 단위(억원)여야 두 나라 종목이 한 목록에서 같은 셈으로 줄 선다.
 # 달러 시가총액 = 종목 목록 파일 us/_lists.json 의 c(build_lists — 저장값 주식 수 × 종가 · 정식은 검색 색인), 환율 = 홈 한국 파일 kr.json figures `원/달러 환율`.
 # 둘 다 이미 공개하는 파일 — 새 수집 0. 하나라도 못 읽으면 미국은 시가총액 없이(지금처럼 정식 종목 → 이름 짧은 순).
 LISTS_URL = "https://alpha-scope.pages.dev/us/_lists.json"
@@ -240,7 +240,7 @@ def build(ref, shells, caps, logos=None, us_ex=None):
                 row["e"] = e["en"]
             c = (caps.get(sym) or {}).get("cap")
             if c:
-                row["c"] = round(c / 1e8)   # 억 원 — 순서만 쓴다
+                row["c"] = round(c / 1e8)   # 억원 — 순서만 쓴다
             if full:
                 row["f"] = 1
             ex = ex_of(m, sym, e.get("market"))

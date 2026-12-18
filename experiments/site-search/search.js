@@ -225,7 +225,7 @@
     if (man) return man.toLocaleString('ko-KR') + '만';
     return n.toLocaleString('ko-KR');
   }
-  function bigMoney(s, v) { return v == null ? '—' : big(v) + (s.m === 'us' ? ' 달러' : ' 원'); }
+  function bigMoney(s, v) { return v == null ? '—' : big(v) + (s.m === 'us' ? ' 달러' : '원'); }
   function pct(v, plain) {
     if (v == null) return '—';
     /* 증감 = ▲ · ▼ + 절댓값 + 증감 색, 0 은 부호 없이. 삼각형 = 숫자의 80% · 위로 1 (.as-tri) */

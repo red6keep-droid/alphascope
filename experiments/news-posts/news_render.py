@@ -502,10 +502,10 @@ MONEY = re.compile(r"−?\d[\d,.]*\s?(?:조|억|만)(?:\s?\d[\d,.]*\s?(?:억|만
 
 
 def money_title(t):
-    """제목 속 금액 = `3조 2,222억 원` 처럼 숫자와 단위를 띄어 쓰고, 금액 가운데서 줄을 바꾸지 않는다."""
+    """제목 속 금액 = `3조 2,222억원` 처럼 조 · 억 · 만 뒤는 띄우고 `원`은 붙여 쓰고(12-18 사용자), 금액 가운데서 줄을 바꾸지 않는다."""
     def one(m):
         x = re.sub(r"(조|억|만)\s?(?=\d)", r"\1 ", m.group(0))
-        x = re.sub(r"\s?원$", " 원", x)
+        x = re.sub(r"\s?원$", "원", x)
         return f'<span style="white-space:nowrap;">{x}</span>'
     return MONEY.sub(one, t)
 

@@ -55,8 +55,8 @@
   function capText(c) {
     if (!c) return '';
     if (m === 'us') return c >= 1e12 ? (c / 1e12).toFixed(2) + '조 달러' : Math.round(c / 1e8).toLocaleString('ko-KR') + '억 달러';
-    if (c >= 1e12) return c >= 1e13 ? Math.round(c / 1e12).toLocaleString('ko-KR') + '조 원' : (c / 1e12).toFixed(1) + '조 원';
-    return Math.round(c / 1e8).toLocaleString('ko-KR') + '억 원';
+    if (c >= 1e12) return c >= 1e13 ? Math.round(c / 1e12).toLocaleString('ko-KR') + '조원' : (c / 1e12).toFixed(1) + '조원';
+    return Math.round(c / 1e8).toLocaleString('ko-KR') + '억원';
   }
   function logo(r) {
     var Z = 35;   // 로고 22 → 44 → 20% 작게 35, 이름 · 보조 줄 두 줄의 세로 가운데

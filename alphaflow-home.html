@@ -1385,7 +1385,7 @@ a[data-stock]:active, a[data-stock].is-pressed { background-color: #EDE9FE !impo
   /* 원화 — 거래대금 · 시총 */
   function eokWon(w) {
     if (!w || isNaN(w)) return '—';
-    return w >= 1e12 ? fmt(w / 1e12, 1) + '조 원' : fmt(w / 1e8, 0) + '억 원';
+    return w >= 1e12 ? fmt(w / 1e12, 1) + '조원' : fmt(w / 1e8, 0) + '억원';
   }
   function signClass(v) { return v >= 0 ? 'up' : 'down'; }
   function arrow(v) { return v >= 0 ? '▲' : '▼'; }

@@ -105,8 +105,8 @@ def _money(v, kr):
     if kr:
         if abs(v) >= 1e12:
             jo, eok = divmod(round(abs(v) / 1e8), 10000)
-            return ("−" if v < 0 else "") + (f"{jo:,}조 {eok:,}억 원" if eok else f"{jo:,}조 원")
-        return f"{v / 1e8:,.0f}억 원".replace("-", "−")
+            return ("−" if v < 0 else "") + (f"{jo:,}조 {eok:,}억원" if eok else f"{jo:,}조원")
+        return f"{v / 1e8:,.0f}억원".replace("-", "−")
     return f"{v / 1e8:,.0f}억 달러".replace("-", "−")
 
 

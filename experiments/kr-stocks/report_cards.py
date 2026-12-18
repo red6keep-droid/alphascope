@@ -29,7 +29,7 @@ SEG_MIN = 0.03
 def _won(v):
     if v is None:
         return "미수집"
-    s = f"{v / 1e12:,.1f}조 원" if abs(v) >= 1e12 else f"{v / 1e8:,.0f}억 원"
+    s = f"{v / 1e12:,.1f}조원" if abs(v) >= 1e12 else f"{v / 1e8:,.0f}억원"
     return s.replace("-", "−")
 
 

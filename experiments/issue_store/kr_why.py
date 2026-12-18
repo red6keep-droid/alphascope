@@ -122,11 +122,11 @@ def _kst_day(utc):
 
 
 def _eok(v):
-    """억 원 → `3조 4,039억 원`."""
+    """억원 → `3조 4,039억원`."""
     jo, eok = divmod(abs(int(round(v))), 10000)
     if jo and not eok:
-        return f"{jo}조 원"
-    return (f"{jo}조 " if jo else "") + f"{eok:,}억 원"
+        return f"{jo}조원"
+    return (f"{jo}조 " if jo else "") + f"{eok:,}억원"
 
 
 # ---------------------------------------------------------------- 자료별 줄

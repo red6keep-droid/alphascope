@@ -427,7 +427,7 @@ def sec_expect(s):
         if not c:
             continue
         lines, tip = render_kr._rename(fn(c), s["name"])
-        tip = tip.replace("SEC EDGAR", "금융감독원 전자공시(OpenDART)").replace("(억 달러)", "(억 원)")
+        tip = tip.replace("SEC EDGAR", "금융감독원 전자공시(OpenDART)").replace("(억 달러)", "(억원)")
         theme, col = R.EXPECT_THEME.get(c["state"], ("neutral", R.MUTED))
         lines = render_kr.report_head(s, list(lines)) if key == "revenue" else list(lines)   # 잠정실적 숫자 — 정식과 같은 줄
         out += R._state_card(title, c["state"], theme, col, lines, "", tip=tip, fold=True, opened=not out)

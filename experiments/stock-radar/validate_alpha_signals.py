@@ -188,7 +188,7 @@ def test(S, X, name, horizon, group, rng, expect=+1):
         S, X = S.to_frame("mkt"), X.to_frame("mkt")
     cols = [c for c in S.columns if c in X.columns]
     Sv, Xv = S[cols].to_numpy(dtype=float), X[cols].to_numpy(dtype=float)
-    valid = ~np.isnan(Sv) & np.isfinite(Xv) & (np.abs(Xv) < 300)   # 0 원 · 액면 분할 오류 같은 깨진 봉(±300% 넘는 초과 수익)은 뺀다
+    valid = ~np.isnan(Sv) & np.isfinite(Xv) & (np.abs(Xv) < 300)   # 0원 · 액면 분할 오류 같은 깨진 봉(±300% 넘는 초과 수익)은 뺀다
     Sv0, Xv0 = np.where(valid, Sv, 0.0), np.where(valid, Xv, 0.0)
     on = (Sv0 != 0)
     n_on = int(on.sum())

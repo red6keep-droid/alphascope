@@ -3013,7 +3013,7 @@ body, body * { word-break: normal !important; overflow-wrap: break-word !importa
         /* 원화 — 거래대금 · 시총 */
         function eokWon(w) {
           if (!w || isNaN(w)) return '—';
-          return w >= 1e12 ? fmt(w / 1e12, 1) + '조 원' : fmt(w / 1e8, 0) + '억 원';
+          return w >= 1e12 ? fmt(w / 1e12, 1) + '조원' : fmt(w / 1e8, 0) + '억원';
         }
         function signClass(v) { return v >= 0 ? 'up' : 'down'; }
         function arrow(v) { return v >= 0 ? '▲' : '▼'; }
@@ -7378,7 +7378,7 @@ body, body * { word-break: normal !important; overflow-wrap: break-word !importa
           if (man) return man.toLocaleString('ko-KR') + '만';
           return n.toLocaleString('ko-KR');
         }
-        function bigMoney(s, v) { return v == null ? '—' : big(v) + (s.m === 'us' ? ' 달러' : ' 원'); }
+        function bigMoney(s, v) { return v == null ? '—' : big(v) + (s.m === 'us' ? ' 달러' : '원'); }
         function pct(v, plain) {
           if (v == null) return '—';
           /* 증감 = ▲ · ▼ + 절댓값 + 증감 색, 0 은 부호 없이. 삼각형 = 숫자의 80% · 위로 1 (.as-tri) */

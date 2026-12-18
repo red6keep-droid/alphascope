@@ -366,13 +366,13 @@ def money_state(flow_data):
     res = {"month": mo, "state": state, "rule": {"drop_pct": MONEY_DROP_PCT, "near_pct": MONEY_NEAR_PCT, "streak": MONEY_STREAK},
            "deposits": {"v": dv, "top_month": dmo, "top": dtop, "pct": dpct},
            "credit": {"v": cv, "top_month": cmo, "top": ctop, "pct": cpct},
-           "foreign": {"months": n, "sign": sign, "sum": tot, "since": frg[-n]["month"]}}   # 단위: 원 · 백만 원(순매수) 그대로
+           "foreign": {"months": n, "sign": sign, "sum": tot, "since": frg[-n]["month"]}}   # 단위: 원 · 백만원(순매수) 그대로
     tov = ind.get("kospi_turnover") or []
     if len(tov) >= 12:
         _, tv, tmo, ttop, tpct = _peak12(tov)
-        res["turnover"] = {"month": tov[-1]["month"], "v": tv, "top_month": tmo, "top": ttop, "pct": tpct}   # 하루 평균 거래대금(천 원)
+        res["turnover"] = {"month": tov[-1]["month"], "v": tv, "top_month": tmo, "top": ttop, "pct": tpct}   # 하루 평균 거래대금(천원)
     fk = d.get("foreign_kospi") or []
-    if fk and fk[-1]["day"][:7] > mo:   # 이번 달 — 일별(억 원)
+    if fk and fk[-1]["day"][:7] > mo:   # 이번 달 — 일별(억원)
         cur = fk[-1]["day"][:7]
         res["foreign"]["cur"] = {"month": cur, "to_day": fk[-1]["day"], "sum": sum(x["v"] for x in fk if x["day"].startswith(cur))}
     ks = {}

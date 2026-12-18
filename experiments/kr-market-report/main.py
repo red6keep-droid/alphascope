@@ -972,7 +972,7 @@ def foreign_card(m):
     if not f:
         return ""
     buy, word = f["today"] > 0, "순매수" if f["today"] > 0 else "순매도"
-    first = f"외국인은 {_md(f['day'])} 유가증권시장에서 {abs(f['today']):,.0f}억 원어치를 {'더 샀' if buy else '더 팔'}습니다({_s(f['today'], 0, '억')})."
+    first = f"외국인은 {_md(f['day'])} 유가증권시장에서 {abs(f['today']):,.0f}억원어치를 {'더 샀' if buy else '더 팔'}습니다({_s(f['today'], 0, '억')})."
     if f.get("z") is not None:
         first += f" 평소 하루 크기의 {abs(f['z']):.1f}배입니다."
     y0 = f["series"][-2] if len(f["series"]) >= 2 else None
@@ -991,7 +991,7 @@ def foreign_card(m):
     lines.append((second, "plain"))
     ser = f["series"][-15:]
     groups, when = _day_groups(ser)
-    lines.append((_bars(f"최근 {len(ser)}거래일 외국인 순매수 (조 원)", groups, C.sign_fg, C.sign_bg, lambda v: _s(v, 1, ""), when), "html"))
+    lines.append((_bars(f"최근 {len(ser)}거래일 외국인 순매수 (조원)", groups, C.sign_fg, C.sign_bg, lambda v: _s(v, 1, ""), when), "html"))
     ks = {x["day"]: x["v"] for x in (m.get("kospi") or {}).get("series") or []}   # 같은 날 코스피 등락 — 두 번째 단 (M47)
     kd = sorted(ks)
     rets = [{"day": x["day"], "v": (ks[x["day"]] / ks[kd[kd.index(x["day"]) - 1]] - 1) * 100} for x in ser if x["day"] in ks and kd.index(x["day"]) > 0]
@@ -1045,13 +1045,13 @@ def heat_card(m, parts=False):
         return ""
     tr = h.get("turnover_ratio") or 1
     state = "활발" if tr >= 1.5 else "한산" if tr < 0.7 else "평소 수준"
-    lines = [(f"{_md(h['day'])} 유가증권시장 거래대금은 {h['turnover'] / 1e4:.1f}조 원으로 최근 20일 평균의 {tr:.1f}배였습니다. "
+    lines = [(f"{_md(h['day'])} 유가증권시장 거래대금은 {h['turnover'] / 1e4:.1f}조원으로 최근 20일 평균의 {tr:.1f}배였습니다. "
               + ("평소보다 거래가 많이 몰린 날입니다." if tr >= 1.5 else "평소보다 조용한 날입니다." if tr < 0.7 else "평소와 비슷한 수준입니다."), "plain")]
     if n:
         lines.append((f"뉴스심리지수는 {n['v']:.0f}로 1년 평균({n['avg_1y']:.0f})보다 {'높습니다' if n['v'] > n['avg_1y'] else '낮습니다'}. "
                       "100보다 크면 긍정적인 경제 기사가 더 많다는 뜻이고, 약 1주 늦게 나오는 실험적 통계입니다.", "plain"))
     ser = h.get("series60") or h["series"]   # 60거래일 선 — 늘고 주는 흐름이 보이게
-    lines.append((_dk.trend_card(f"최근 {len(ser)}거래일 유가증권 거래대금 (조 원)", _dk.month_ticks([x["day"] for x in ser], every=1),
+    lines.append((_dk.trend_card(f"최근 {len(ser)}거래일 유가증권 거래대금 (조원)", _dk.month_ticks([x["day"] for x in ser], every=1),
                                  [("거래대금", [x["v"] / 1e4 for x in ser], _dk.CHART_MAIN, "solid"),
                                   (f"1년 평균 {h['avg_1y'] / 1e4:.1f}조", [h["avg_1y"] / 1e4] * len(ser), _dk.CHART_CMP, "dash")], lambda v: f"{v:.1f}"), "html"))
     # 수치 줄 → 가로 막대: 거래대금 = 오늘 · 20일 평균 한 쌍(네 막대 같은 자), 시가총액 = 1년 범위 안 위치
@@ -1062,14 +1062,14 @@ def heat_card(m, parts=False):
     mx = max(v for _, a_, b_, _ in pairs for v in (a_, b_) if v)
     pair_lines = []
     for name, today, avg, note in pairs:
-        pair_lines.append(("row", name, f"{today / 1e4:.1f}조 원", note))
+        pair_lines.append(("row", name, f"{today / 1e4:.1f}조원", note))
         pair_lines.append((_hpair([("오늘", today, _dk.CHART_MAIN), ("20일 평균", avg, _dk.CHART_CMP)], mx), "html"))
     if parts:   # 거래대금 오늘 · 20일 평균 막대는 오늘 탭 `한국 증시 분위기는?` 안으로 — 시장 탭 카드에서는 뺀다(겹침)
         tip = ("하루에 사고판 돈의 크기(거래대금)로 본 시장의 열기. 20일 평균보다 1.5배 이상이면 활발, 0.7배 아래면 한산으로 봅니다\n"
-               f"· 오늘 {h['turnover'] / 1e4:.1f}조 원 : 20일 평균의 {tr:.1f}배")
+               f"· 오늘 {h['turnover'] / 1e4:.1f}조원 : 20일 평균의 {tr:.1f}배")
         return ("시장은 얼마나 뜨겁나?", state, *_dir(1 if tr >= 1.5 else -1 if tr < 0.7 else 0), pair_lines, tip)
     if mc:
-        lines.append(("row", "유가증권 시가총액", f"{mc['v'] / 1e4:,.0f}조 원", f"오늘 {_s(mc['chg_1d'])} · 1년 중 아래에서 {mc['pct_rank_1y']:.0f}%" if mc.get("chg_1d") is not None else ""))
+        lines.append(("row", "유가증권 시가총액", f"{mc['v'] / 1e4:,.0f}조원", f"오늘 {_s(mc['chg_1d'])} · 1년 중 아래에서 {mc['pct_rank_1y']:.0f}%" if mc.get("chg_1d") is not None else ""))
         lines.append((_range_bar(mc["v"], mc["lo_1y"], mc["hi_1y"], lambda v: f"{v / 1e4:,.0f}조"), "html"))
     if n:
         lines.append(("row", "뉴스심리지수", f"{n['v']:.1f}", f"{_md(n['day'])} · 1년 평균 {n['avg_1y']:.1f}"))
@@ -1277,7 +1277,7 @@ def investors_card(m):
     mo = im["foreign"][-1]["month"]
     parts, buyers = [], []
     for k, name in who:
-        v, p = im[k][-1]["v"] / 1e6, im[k][-2]["v"] / 1e6   # 백만 원 → 조 원
+        v, p = im[k][-1]["v"] / 1e6, im[k][-2]["v"] / 1e6   # 백만원 → 조원
         if v > 0:
             buyers.append(name)
         word = "순매수" if v > 0 else "순매도"
@@ -1286,7 +1286,7 @@ def investors_card(m):
         else:
             cmp_ = f"{_prev_mo(mo)}({_s(p, 1, '조')})보다 {'더 많이' if abs(v) > abs(p) else '덜'} {'샀' if v > 0 else '팔았'}습니다."
         head = f"{_mo(mo)} 유가증권시장에서 " if not parts else ""
-        parts.append(f"{head}{name}은 {_s(v, 1, '조')} 원 {word}로, {cmp_}")
+        parts.append(f"{head}{name}은 {_s(v, 1, '조')}원 {word}로, {cmp_}")
     lines = [(f'<span style="display:block;margin:10px 0 -6px;font-size:{_dk.TINY};line-height:20px;color:{NOTE};">(기관 · 개인은 월별 자료라 지난달까지입니다.)</span>', "html")]   # 시점이 헷갈리지 않게
     lines += [(x, "plain") for x in parts]
     if m.get("investor_share"):
@@ -1310,7 +1310,7 @@ def funds_card(m):
         mo = x["last"]["month"]
         pct = (v / p - 1) * 100
         w = None if abs(pct) < 1 else "늘었" if pct > 0 else "줄었"   # 1% 미만은 비슷
-        lines.append((f"{name}은 {_mo(mo)} 말 {v:,.1f}조 원으로 " + (f"{_prev_mo(mo)}보다 {abs(v - p):,.1f}조 원({_s(pct, 1)}) {w}습니다." if w else f"{_prev_mo(mo)}과 거의 같습니다({_s(pct, 1)}).")
+        lines.append((f"{name}은 {_mo(mo)} 말 {v:,.1f}조원으로 " + (f"{_prev_mo(mo)}보다 {abs(v - p):,.1f}조원({_s(pct, 1)}) {w}습니다." if w else f"{_prev_mo(mo)}과 거의 같습니다({_s(pct, 1)}).")
                       + f" 12개월 범위의 {_pos_word(x['last']['v'], x['lo12'], x['hi12'])}입니다.", "plain"))
         if short:
             st.append(f"{short} {'늘어남' if w == '늘었' else '줄어듦' if w == '줄었' else '비슷'}")
@@ -1325,7 +1325,7 @@ def funds_card(m):
         dc, dd = diffs(cl), diffs(dp)
         months = [mo_ for mo_ in sorted(dc) if mo_ in dd][-6:]
         groups = [(mo_[2:].replace("-", "."), [dc[mo_], dd[mo_]]) for mo_ in months]
-        charts.append(C.chart_card("최근 6개월 전달 대비 증감 (조 원)", groups, [lambda v: _dk.CHART_SERIES[0], lambda v: _dk.CHART_SERIES[1]], [C.sign_fg, C.sign_fg],   # 여러 계열 색 (M75)
+        charts.append(C.chart_card("최근 6개월 전달 대비 증감 (조원)", groups, [lambda v: _dk.CHART_SERIES[0], lambda v: _dk.CHART_SERIES[1]], [C.sign_fg, C.sign_fg],   # 여러 계열 색 (M75)
                                    [("신용융자 (빚투)", _dk.CHART_SERIES[0]), ("투자자 예탁금 (대기 자금)", _dk.CHART_SERIES[1])], fmt=lambda v: _s(v, 1, ""), right=True))
     state = f"{_mo(mo)} " + "\n".join(st)   # 두 줄 그대로 (M65) — 한 줄이면 360px 에서 제목이 한 글자씩 세로로 꺾였다 (2026-11-08 Chrome 실측, P405 예외)
     return _monthly_card("빚투 · 대기 자금은?", state, (_dir_of([1 if x.endswith("늘어남") else -1 if x.endswith("줄어듦") else 0 for x in st])), lines, RK.sec_funds(m), charts_arg=charts)   # 답에 달 이름 (M53)
@@ -1375,7 +1375,7 @@ def derivatives_card(m):
     if fa and len(fa.get("series") or []) >= 2:
         ser = fa["series"][-12:]
         avg = sum(x["v"] for x in ser) / len(ser)
-        charts.append(_cmp_line("최근 12개월 주가지수선물 하루 거래금액 (조 원)", [(x["month"][2:].replace("-", "."), x["v"] / 1e6, avg / 1e6) for x in ser],
+        charts.append(_cmp_line("최근 12개월 주가지수선물 하루 거래금액 (조원)", [(x["month"][2:].replace("-", "."), x["v"] / 1e6, avg / 1e6) for x in ser],
                                  f"12개월 평균 {avg / 1e6:.1f}조", lambda v: f"{v:.1f}", name="선물 거래금액"))
     return _monthly_card("파생 시장 분위기는?", state, (_dir(1 if w == "올랐" else -1 if w == "내렸" else 0)), lines, RK.sec_derivatives(m), charts_arg=charts, drop_sec_charts=True, tip=False)
 
@@ -1425,9 +1425,9 @@ def household_card(m):
     if not sur or sur.get("yoy") is None:
         return ""
     q = sur["q"]
-    lines = [(f"{_qtr(q)} 가구당 한 달에 쓰고 남은 돈(흑자액)은 {sur['v'] / 1e4:,.0f}만 원으로 1년 전 같은 분기보다 {_s(sur['yoy'], 1)} {'늘었' if sur['yoy'] > 0 else '줄었'}습니다.", "plain")]
+    lines = [(f"{_qtr(q)} 가구당 한 달에 쓰고 남은 돈(흑자액)은 {sur['v'] / 1e4:,.0f}만원으로 1년 전 같은 분기보다 {_s(sur['yoy'], 1)} {'늘었' if sur['yoy'] > 0 else '줄었'}습니다.", "plain")]
     if buy and buy.get("same") is not None:
-        lines.append((f"가계는 {_qtr(q)}에 주식을 {_s(buy['v'] / 1e3, 1, '조')} 원 {'순취득(산 쪽)' if buy['v'] > 0 else '순처분(판 쪽)'}했습니다. 1년 전 같은 분기는 {_s(buy['same'] / 1e3, 1, '조')} 원이었습니다.", "plain"))
+        lines.append((f"가계는 {_qtr(q)}에 주식을 {_s(buy['v'] / 1e3, 1, '조')}원 {'순취득(산 쪽)' if buy['v'] > 0 else '순처분(판 쪽)'}했습니다. 1년 전 같은 분기는 {_s(buy['same'] / 1e3, 1, '조')}원이었습니다.", "plain"))
     charts = []
     if share:   # 숫자는 빨강 굵게 + 8분기 그래프
         sq = {x["q"]: x["v"] for x in share["series"]}
@@ -1439,7 +1439,7 @@ def household_card(m):
     state = "남는 돈 " + ("늘어남" if sur["yoy"] > 0 else "줄어듦")   # 분기 이름은 답에서 뺌 — 펼치면 문장 · 그래프 축에 있다
     byq = {x["q"]: x["v"] for x in sur.get("series_all") or sur["series"]}   # 앞 4분기의 1년 전 값까지 (M77)
     items = [(_dk.q_axis(x["q"]), x["v"] / 1e4, (byq.get(f"{int(x['q'][:4]) - 1}{x['q'][4:]}") or 0) / 1e4 or None) for x in sur["series"][-8:]]   # 비교 = 1년 전 같은 분기 (M52)
-    charts.insert(0, _cmp_line("최근 8분기 가구당 월평균 흑자액 (만 원)", items, "1년 전 같은 분기", lambda v: f"{v:,.0f}", name="흑자액"))
+    charts.insert(0, _cmp_line("최근 8분기 가구당 월평균 흑자액 (만원)", items, "1년 전 같은 분기", lambda v: f"{v:,.0f}", name="흑자액"))
     return _monthly_card("개인은 살 돈이 있나?", state, (_dir(sur["yoy"])), lines, RK.sec_household(m), charts_arg=charts, tip=False, note_pad=15)
 
 
@@ -1451,16 +1451,16 @@ def money_card(m):
         return ""
     mo, dp, cr, fr = mn["month"], mn["deposits"], mn["credit"], mn["foreign"]
     dep, dtop, crd, ctop = dp["v"] / 1e12, dp["top"] / 1e12, cr["v"] / 1e12, cr["top"] / 1e12
-    n, word, tot = fr["months"], "순매도" if fr["sign"] < 0 else "순매수", abs(fr["sum"]) / 1e6   # 백만 원 → 조 원
-    lines = [(f"주식을 사려고 기다리는 돈(투자자 예탁금)은 {_mo(mo)} 말 {dep:,.1f}조 원으로, 최근 12개월 중 가장 많았던 {_mo(dp['top_month'])}({dtop:,.1f}조 원)보다 "
-              f"{dtop - dep:,.1f}조 원({_s(dp['pct'], 1)}) 줄었습니다." if dp["pct"] <= -1 else
-              f"주식을 사려고 기다리는 돈(투자자 예탁금)은 {_mo(mo)} 말 {dep:,.1f}조 원으로, 최근 12개월 중 가장 많은 수준입니다.", "plain")]
-    second = (f"외국인은 유가증권시장에서 {_mo(fr['since'])}부터 {_mo(mo)}까지 {n}개월 연속 {word}했고, 합계는 {tot:,.1f}조 원입니다." if n > 1 else
-              f"외국인은 {_mo(mo)} 유가증권시장에서 {tot:,.1f}조 원 {word}했습니다.")
+    n, word, tot = fr["months"], "순매도" if fr["sign"] < 0 else "순매수", abs(fr["sum"]) / 1e6   # 백만원 → 조원
+    lines = [(f"주식을 사려고 기다리는 돈(투자자 예탁금)은 {_mo(mo)} 말 {dep:,.1f}조원으로, 최근 12개월 중 가장 많았던 {_mo(dp['top_month'])}({dtop:,.1f}조원)보다 "
+              f"{dtop - dep:,.1f}조원({_s(dp['pct'], 1)}) 줄었습니다." if dp["pct"] <= -1 else
+              f"주식을 사려고 기다리는 돈(투자자 예탁금)은 {_mo(mo)} 말 {dep:,.1f}조원으로, 최근 12개월 중 가장 많은 수준입니다.", "plain")]
+    second = (f"외국인은 유가증권시장에서 {_mo(fr['since'])}부터 {_mo(mo)}까지 {n}개월 연속 {word}했고, 합계는 {tot:,.1f}조원입니다." if n > 1 else
+              f"외국인은 {_mo(mo)} 유가증권시장에서 {tot:,.1f}조원 {word}했습니다.")
     cur = fr.get("cur")
     if cur:
-        v = cur["sum"] / 1e4   # 억 원 → 조 원
-        second += f" {_mo(cur['month'])}도 {int(cur['to_day'][8:])}일까지 {abs(v):,.1f}조 원 {'순매도' if v < 0 else '순매수'}입니다."
+        v = cur["sum"] / 1e4   # 억원 → 조원
+        second += f" {_mo(cur['month'])}도 {int(cur['to_day'][8:])}일까지 {abs(v):,.1f}조원 {'순매도' if v < 0 else '순매수'}입니다."
     lines.append((second, "plain"))
     se = mn.get("series") or {}
     months = se.get("months") or []
@@ -1473,12 +1473,12 @@ def money_card(m):
                                      [("대기 자금 (투자자 예탁금)", idx(se["deposits"]), _dk.CHART_MAIN, "solid"),
                                       ("하루 평균 거래대금", idx(se["turnover"]), _dk.CHART_SERIES[1], "solid"),
                                       ("코스피 (월말)", idx(se["kospi"]), _dk.CHART_CMP, "dash")], lambda v: f"{v:,.0f}"), "html"))
-    lines += [("row", "대기 자금", f"{dep:,.1f}조 원", f"12개월 고점({_mo(dp['top_month'])} {dtop:,.1f}조 원)보다 {_s(dp['pct'], 1)}"),
-              ("row", "외국인", f"{n}개월 연속 {word}", f"{_mo(fr['since'])} ~ {_mo(mo)} 합계 {tot:,.1f}조 원"),
-              ("row", "빚투 (신용융자)", f"{crd:,.1f}조 원", f"12개월 고점({_mo(cr['top_month'])} {ctop:,.1f}조 원)보다 {_s(cr['pct'], 1)}")]
+    lines += [("row", "대기 자금", f"{dep:,.1f}조원", f"12개월 고점({_mo(dp['top_month'])} {dtop:,.1f}조원)보다 {_s(dp['pct'], 1)}"),
+              ("row", "외국인", f"{n}개월 연속 {word}", f"{_mo(fr['since'])} ~ {_mo(mo)} 합계 {tot:,.1f}조원"),
+              ("row", "빚투 (신용융자)", f"{crd:,.1f}조원", f"12개월 고점({_mo(cr['top_month'])} {ctop:,.1f}조원)보다 {_s(cr['pct'], 1)}")]
     tv = mn.get("turnover")
     if tv:
-        lines.append(("row", "하루 평균 거래대금", f"{tv['v'] / 1e9:,.1f}조 원", f"12개월 고점({_mo(tv['top_month'])} {tv['top'] / 1e9:,.1f}조 원)의 {tv['v'] / tv['top'] * 100:.0f}% · 돈의 양이 아니라 사고파는 활기"))
+        lines.append(("row", "하루 평균 거래대금", f"{tv['v'] / 1e9:,.1f}조원", f"12개월 고점({_mo(tv['top_month'])} {tv['top'] / 1e9:,.1f}조원)의 {tv['v'] / tv['top'] * 100:.0f}% · 돈의 양이 아니라 사고파는 활기"))
     ks = [(mm, v) for mm, v in zip(months, se.get("kospi") or []) if v]
     if ks and ks[-1][0] == mo:
         tm, tk = max(ks, key=lambda x: x[1])
@@ -1750,8 +1750,8 @@ def _part_row(q, state, ink, noline=False):
 
 
 def kr_trade_charts(r, fsub=None):
-    """분위기 카드 `거래대금 · 외국인` 묶음 그래프 — ① 최근 20거래일 거래대금 선(코스피 · 코스닥, 조 원) + 가장 많았던 날 한 줄
-    ② 최근 10거래일 외국인 순매수 막대(코스피 · 코스닥, 조 원). 코스피 = 유가증권시장. 자료 = flows.json 일별(analyze_kr market.heat · foreign). 모자라면 []."""
+    """분위기 카드 `거래대금 · 외국인` 묶음 그래프 — ① 최근 20거래일 거래대금 선(코스피 · 코스닥, 조원) + 가장 많았던 날 한 줄
+    ② 최근 10거래일 외국인 순매수 막대(코스피 · 코스닥, 조원). 코스피 = 유가증권시장. 자료 = flows.json 일별(analyze_kr market.heat · foreign). 모자라면 []."""
     mk = r.get("market") or {}
     h, f = mk.get("heat") or {}, mk.get("foreign") or {}
     out = []
@@ -1760,19 +1760,19 @@ def kr_trade_charts(r, fsub=None):
         days = [x["day"] for x in tv]
         n = len(days)
         lab = [f"{int(d[5:7])}/{int(d[8:10])}" if (n - 1 - k) % 5 == 0 else "" for k, d in enumerate(days)]   # 5거래일마다 날짜 · 마지막 날은 늘
-        out.append((_dk.trend_card(f"최근 {n}거래일 거래대금 (조 원)", lab,
+        out.append((_dk.trend_card(f"최근 {n}거래일 거래대금 (조원)", lab,
                                    [("코스피", [x["v"] / 1e4 for x in tv], _dk.CHART_MAIN, "solid")]
                                    + ([("코스닥", [tq[d] / 1e4 if d in tq else None for d in days], _dk.CHART_SERIES[1], "solid")] if tq else []),
                                    lambda v: f"{v:.1f}", ends_only=True), "html"))
         top = max(tv, key=lambda x: x["v"])
         avg = sum(x["v"] for x in tv) / n
-        out.append((f"{n}거래일 중 코스피 거래대금이 가장 많았던 날은 {_md(top['day'])}({top['v'] / 1e4:.1f}조 원)로, {n}거래일 평균({avg / 1e4:.1f}조 원)의 {top['v'] / avg:.1f}배였습니다.", "note"))
+        out.append((f"{n}거래일 중 코스피 거래대금이 가장 많았던 날은 {_md(top['day'])}({top['v'] / 1e4:.1f}조원)로, {n}거래일 평균({avg / 1e4:.1f}조원)의 {top['v'] / avg:.1f}배였습니다.", "note"))
     fs, fq = (f.get("series") or [])[-10:], {x["day"]: x["v"] for x in (f.get("kosdaq_series") or [])}
     if len(fs) >= 5:
         if fsub:   # 거래대금 묶음 안 서브 머리 줄 `외국인` — 투자자별은 외국인만 모은다
             out.append(fsub)
         groups = [(f"{int(x['day'][5:7])}/{int(x['day'][8:10])}", [x["v"] / 1e4] + ([fq.get(x["day"], 0) / 1e4] if fq else [])) for x in fs]
-        out.append((C.chart_card(f"최근 {len(fs)}거래일 외국인 순매수 (조 원)", groups, [C.sign_bg, C.gray][:2 if fq else 1], [C.sign_fg, C.sign_fg][:2 if fq else 1],
+        out.append((C.chart_card(f"최근 {len(fs)}거래일 외국인 순매수 (조원)", groups, [C.sign_bg, C.gray][:2 if fq else 1], [C.sign_fg, C.sign_fg][:2 if fq else 1],
                                  [("코스피 순매수", C.PASTEL_UP), ("코스피 순매도", C.PASTEL_DN)] + ([("코스닥", C.GRAY_BAR)] if fq else []), fmt=lambda v: _s(v, 2, ""), keep_legend=True), "html"))
     return out
 

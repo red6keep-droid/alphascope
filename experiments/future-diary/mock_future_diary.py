@@ -164,7 +164,7 @@ def charts_for(fname):
         "kospi": dk.trend_card("올해 코스피", dk.month_ticks(ks["days"], every=3),
                                [("코스피", ks["close"], dk.CHART_MAIN, "solid"),
                                 ("200일 평균선", ks["ma200"], dk.CHART_CMP, "dash")], lambda v: f"{v:,.0f}"),
-        "foreign": C.chart_card("올해 외국인 코스피 순매수 (조 원)",
+        "foreign": C.chart_card("올해 외국인 코스피 순매수 (조원)",
                                 [(("12월 4일까지" if x["month"].endswith("-12") else f'{int(x["month"][5:])}월'), [x["trn"]]) for x in d["foreign_kospi_m"]],
                                 [C.sign_bg], [C.sign_fg], [], fmt=lambda v: f"{v:+.1f}".replace("-", "−")),
         "past_sp500": C.chart_card("S&P 500이 200일 평균선 아래였던 해의 산타 랠리 수익률 (%)",

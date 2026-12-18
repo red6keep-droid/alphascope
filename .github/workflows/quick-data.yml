@@ -295,7 +295,7 @@ jobs:
           # 이 단계는 페이지 정리 앞이라 아직 오늘 주소표가 없다 → 지금 Pages 에 있는 것을 그대로 싣고, 정리 뒤 바뀌었으면 아래 단계가 다시 올린다
           if [ -f /tmp/qd/shells.json ]; then cp /tmp/qd/shells.json /tmp/cfp/shells.json
           else curl -sf https://alpha-scope.pages.dev/shells.json -o /tmp/cfp/shells.json || { rm -f /tmp/cfp/shells.json; echo "::warning::주소표 못 받음 — 이번 배포에 shells.json 없음"; }; fi
-          # 검색어 미리보기 목록(정식 · 간단 종목 이름 · 티커 · 주소 · 거래소 · 시가총액 억 원, 약 145KB) — 블로그 검색 창이 처음 열 때 한 번 읽는다
+          # 검색어 미리보기 목록(정식 · 간단 종목 이름 · 티커 · 주소 · 거래소 · 시가총액 억원, 약 145KB) — 블로그 검색 창이 처음 열 때 한 번 읽는다
           python experiments/site-search/build_names.py --cache /tmp/qcache --qd /tmp/qd --shells /tmp/cfp/shells.json --out /tmp/cfp/names.json || echo "::warning::검색어 미리보기 목록 실패 — 검색 창은 정식 종목만 미리 보인다"
           echo "Pages 파일 $(find /tmp/cfp -type f | wc -l)개 · $(du -sh /tmp/cfp | cut -f1)"
           npx --yes wrangler@4.162.0 pages deploy /tmp/cfp --project-name alpha-scope --branch main --commit-dirty=true
