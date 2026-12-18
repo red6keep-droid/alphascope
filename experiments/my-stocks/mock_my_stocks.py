@@ -70,8 +70,8 @@ def updown(v, text, px, tri=True):
 
 
 def won_html(v, px):
-    """가격 `5,322,651 원` — 숫자 뒤 띄어 쓰고 `원`은 보통 굵기 · 숫자보다 2px 작게."""
-    return f'{abs(v):,.0f}<span style="font-weight:400;font-size:{px - 2}px;"> 원</span>'
+    """가격 `5,322,651원` — 숫자에 붙여 쓰고 `원`은 보통 굵기 · 숫자보다 2px 작게 (12-18 사용자: 금액은 모두 붙여 쓰기)."""
+    return f'{abs(v):,.0f}<span style="font-weight:400;font-size:{px - 2}px;">원</span>'
 
 
 def won(v):
@@ -98,7 +98,7 @@ def total_card(rows, m):
 
 
 def big_card(title, total, base, rows, kind):
-    """맨 위 큰 카드 — 보유 종목 `총 평가 금액` · 모의투자 `총자산` 이 같이 쓴다 (12-17 사용자: 모의투자도 같은 꼴).
+    """맨 위 큰 카드 — 보유 종목 `총 평가 금액` · 모의투자 `모의투자 금액` 이 같이 쓴다 (12-17 사용자: 모의투자도 같은 꼴).
       총 평가 금액                   38,647,671원 [접기]   ← 이름 굵게 · 금액 21px 굵게 · 오른쪽 끝 접기 버튼
         (접히는 안)        33,325,020원   ← 기준 금액(매수 금액 · 처음 금액) = 회색 작은 글씨, 오른쪽
       수익 금액                ▲ 16.0%  5,322,651원
@@ -319,7 +319,7 @@ def add_form(held, key=""):
         buy = (f'<span data-ms-sub="buy" style="display:block;"><span style="display:grid;grid-template-columns:1fr 1fr;gap:6px;">'
                + field("매수 수량 (주)", "", "주", ' data-ms-bq="1"') + field(f"매수 가격 ({cur})", "", cur, ' data-ms-bp="1"')
                + f'</span><span data-ms-preview="1" data-q="{q}" data-a="{a}" data-cur="{cur}" style="display:block;margin:8px 0 0;font-size:{dk.TINY};line-height:{dk.LH_TINY};color:{dk.NOTE};">'
-               f'지금 {q:,}주 · 평균 {price}{"" if cur == "$" else " 원"}{" " if cur == "$" else ""}</span>{memo_box(s, "buy")}</span>')
+               f'지금 {q:,}주 · 평균 {price}{"" if cur == "$" else "원"}{" " if cur == "$" else ""}</span>{memo_box(s, "buy")}</span>')
         sell = (f'<span data-ms-sub="sell" hidden style="display:block;"><span style="display:grid;grid-template-columns:1fr 1fr;gap:6px;">'
                 + field("매도 수량 (주)", "", "주") + field(f"매도 가격 ({cur})", "", cur) + '</span>'
                 f'<span style="display:block;margin:8px 0 0;font-size:{dk.TINY};line-height:{dk.LH_TINY};color:{dk.NOTE};">수량만 줄고 평균 매수가는 그대로입니다. 전부 팔았으면 휴지통을 눌러 주세요.</span>{memo_box(s, "sell")}</span>')
@@ -466,7 +466,7 @@ MOCK_JS = ("<script>(function(){function go(){var b=document.querySelector('[dat
            "var pv=p.querySelector('[data-ms-preview]'),bq=p.querySelector('[data-ms-bq]'),bp=p.querySelector('[data-ms-bp]');"
            "function num(v){return parseFloat(String(v||'').replace(/,/g,''))||0;}"
            "function upd(){var q=num(pv.getAttribute('data-q')),a=num(pv.getAttribute('data-a')),c=pv.getAttribute('data-cur'),nq=num(bq.value),np=num(bp.value);"
-           "var f=function(v){return c==='$'?'$'+v.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2}):Math.round(v).toLocaleString('ko-KR')+' 원';};"
+           "var f=function(v){return c==='$'?'$'+v.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2}):Math.round(v).toLocaleString('ko-KR')+'원';};"
            "if(nq>0&&np>0){var tq=q+nq;pv.textContent='저장하면 '+tq.toLocaleString('ko-KR')+'주 · 새 평균 '+f((q*a+nq*np)/tq);}"
            "else pv.textContent='지금 '+q.toLocaleString('ko-KR')+'주 · 평균 '+f(a);}"
            "[bq,bp].forEach(function(x){x.addEventListener('input',upd);});upd();});}"

@@ -178,11 +178,10 @@ WHAT = (("bars", "수익금 · 수익률", "적어 둔 수량 · 평균 매수�
         ("person", "로그인 없이", "적은 내용은 이 브라우저에만 저장합니다"),
         ("building", "계좌 연결 없음", "증권사 계좌는 연결하지 않습니다. 직접 적은 숫자만 씁니다"))
 
-WHAT_B = (("target", "종목 · 수량 · 평균 매수가", "적어 두면 나머지는 Newfact 가 계산합니다."),
-          ("clock", "장이 끝나면 다시 계산", "수익금 · 수익률은 그날 종가가 나온 뒤 새로 계산합니다."),
-          ("news", "한 화면에서 함께 보기", "보유 종목의 추세 · 다음 실적 발표 · 최근 뉴스를 모아 봅니다."),
-          ("person", "로그인 없이", "적은 내용은 이 브라우저에만 저장합니다."),
-          ("building", "계좌 연결 없음", "증권사 계좌는 연결하지 않습니다. 직접 적은 숫자만 씁니다."))
+WHAT_B = (("종목 · 수량 · 평균 매수가 적기", "보유 종목 추가를 누르면 적는 칸이 열립니다."),
+          ("장이 끝나면 다시 계산", "수익금 · 수익률은 그날 종가가 나온 뒤 새로 계산됩니다."),
+          ("추세 · 실적 · 뉴스 함께 보기", "보유 종목의 추세, 다음 실적 발표, 최근 뉴스를 한 화면에 모아 봅니다."),
+          ("로그인 없이 이 브라우저에만", "적은 내용은 이 브라우저에만 저장하고, 증권사 계좌는 연결하지 않습니다."))
 
 
 FLOW_END = "2026-12-11"   # 목업 마지막 날(금)
@@ -548,12 +547,9 @@ def record_tabs(rec, by_sym, avg_map, why=None, paid=True, tail="", switch=True,
 def what_card(style):
     """`무엇을 하나요?` 두 시안 (12-18 사용자).
       a = 모의투자 빈 지갑 `주문 가능 금액` 카드 꼴 — ※ 작은 제목 · 줄 앞 회색 원 아이콘 · 이름 아래 설명.
-      b = 모의투자 시작 전 `어떻게 하나요?` 꼴 — 구획 제목 · 카드 줄(dk.crow), 이름 앞에 같은 아이콘 · 이름 아래 설명."""
-    if style == "b":
-        rows = "".join(dk.crow(f'<span style="display:inline-block;vertical-align:middle;margin-right:6px;">{dk.soft_icon(k)}</span>'
-                               f'<span style="vertical-align:middle;">{esc(n)}</span>', "", esc(sb), first=(i == 0), sub_block=True)
-                       for i, (k, n, sb) in enumerate(WHAT_B))
-        return dk.section("무엇을 하나요?", f'<div data-cards="1" style="margin:0 0 8px;"><span data-grid="2" style="{dk.MULTI}">{rows}</span></div>', one_line=True)
+      b = 모의투자 시작 전 `어떻게 하나요?` 와 같은 부품 — 제목 앞 물음표 아이콘 36 · 줄마다 체크 아이콘 · 제목 · 설명(카드 · 바탕 없음)."""
+    if style == "b":   # 모의투자 시작 전 `어떻게 하나요?` 와 같은 부품 — 제목 앞 물음표 36 · 체크 목록(카드 · 바탕 없음)
+        return big_head("무엇을 하나요?", "question", "margin:32px 0 20px;") + check_list(WHAT_B)
     rows = "".join(f'<span style="{dk.MULTI_ROW}{"" if i == 0 else dk.MULTI_SEP}align-items:flex-start;white-space:normal;">'
                    f'<span style="display:flex;align-items:flex-start;gap:6px;min-width:0;"><span style="flex:none;margin-top:1px;">{dk.soft_icon(k)}</span>'
                    f'<span style="min-width:0;"><span style="display:block;font-size:16px;line-height:24px;font-weight:700;color:#111;">{esc(n)}</span>'
@@ -934,6 +930,29 @@ MY_IMG = "img/{}.webp"   # MY 페이지 그림(원본 = my-stocks/src) — 목�
 MI_IMG = "../../mock-invest/output/img/{}.webp"   # 모의투자 그림 · 소품 아이콘(원본 = course/icons, mock_invest.main() 이 복사)
 
 
+def prop_icon(k, px=22):
+    """소품 아이콘(course/icons 원본 → mock-invest/output/img) — 체크 줄 22 · 구획 제목 앞 36."""
+    return (f'<img src="{MI_IMG.format(k)}" alt="" width="{px}" height="{px}" '
+            f'style="display:block;flex:none;width:{px}px;height:{px}px;max-width:none;border-radius:0;">')
+
+
+def check_list(items):
+    """체크 목록 = 강좌 · Newfact 소개 페이지 체크 줄과 같은 꼴(체크 22 · 오른쪽에 제목 · 설명), 카드 · 바탕 없음 (12-18 사용자)."""
+    rows = "".join(f'<div style="display:flex;align-items:flex-start;gap:8px;margin:{0 if i == 0 else 16}px 0 0;">'
+                   f'<span style="flex:none;display:block;margin:1px 0 0;">{prop_icon("check")}</span>'
+                   f'<span style="min-width:0;"><span style="display:block;font-size:16px;line-height:24px;font-weight:700;color:#111;">{esc(t)}</span>'
+                   f'<span style="display:block;font-size:15px;line-height:22px;color:#333;white-space:normal;">{esc(d)}</span></span></div>'
+                   for i, (t, d) in enumerate(items))
+    return f'<div style="padding:0 {dk.ALIGN_PX}px;margin:0 0 8px;">{rows}</div>'
+
+
+def big_head(title, icon_key, margin):
+    """체크 목록 위 구획 제목 — 앞에 소품 아이콘 36 · 글자 23 (12-18 사용자)."""
+    return (dk.sub_label(title).replace("font-size:19px;line-height:29px;", "font-size:23px;line-height:36px;", 1)
+            .replace('gap:7px;">', f'gap:7px;">{prop_icon(icon_key, 36)}', 1)
+            .replace("margin:24px 0 10px;", margin, 1))
+
+
 def invest_start():
     """모의투자 시작 전 (12-15 사용자: 휴지통의 옛 시작 화면을 지금 MY 모의투자 페이지 꼴로, 사용자 관점).
     읽는 순서 = 맨 위 덩어리(그림 → 하늘색 판: 제목 34 · 900 · 기사 제목 글꼴 → 보조 문장 → 상승이 → 시작 버튼)
@@ -968,15 +987,8 @@ def invest_start():
     steps = [("종목 페이지에서 사고팔기", "종목 페이지 아래 모의투자 줄에서 수량을 넣어 주문합니다."),
              ("장이 끝나면 체결", "주문한 뒤 처음 오는 장 마감 종가로 체결됩니다."),
              ("MY 페이지에서 성적 보기", "자산 · 수익 · 거래가 매일 쌓이고, 시장과 나란히 비교됩니다.")]
-    icon = lambda k, px=22: (f'<img src="{MI_IMG.format(k)}" alt="" width="{px}" height="{px}" '   # noqa: E731
-                             f'style="display:block;flex:none;width:{px}px;height:{px}px;max-width:none;border-radius:0;">')
-    # 체크 목록 = 강좌 · Newfact 소개 페이지 체크 줄과 같은 꼴(체크 22 · 오른쪽 세로선에 제목 · 설명), 카드 · 바탕 없음 (12-18 사용자)
-    step_rows = "".join(f'<div style="display:flex;align-items:flex-start;gap:8px;margin:{0 if i == 0 else 16}px 0 0;">'
-                        f'<span style="flex:none;display:block;margin:1px 0 0;">{icon("check")}</span>'
-                        f'<span style="min-width:0;"><span style="display:block;font-size:16px;line-height:24px;font-weight:700;color:#111;">{esc(t)}</span>'
-                        f'<span style="display:block;font-size:15px;line-height:22px;color:#333;white-space:normal;">{esc(d)}</span></span></div>'
-                        for i, (t, d) in enumerate(steps))
-    steps_html = f'<div style="padding:0 {dk.ALIGN_PX}px;margin:0 0 8px;">{step_rows}</div>'
+    icon = prop_icon
+    steps_html = check_list(steps)
     # 줄마다 = 앞 아이콘 · 이름 · 오른쪽 짧은 말 + 공식 접기 버튼, 누르면 옛 ? 툴팁 내용이 줄 아래로 펼쳐짐 (12-18 사용자)
     rules = [("pie", "수수료 · 세금 내기", "실전처럼 뗍니다",
               ["매매 수수료 : 키움증권 앱 기본, 한국 0.015% · 미국 0.25%", "환전 비용 : 1%", "증권거래세 : 한국 주식 팔 때 0.20%",
@@ -998,8 +1010,8 @@ def invest_start():
                 f'<div style="padding:5px 12px 19px 17px;font-size:15px;line-height:22px;color:#333;white-space:normal;">{dots}</div></details>')
     rule_rows = "".join(rule_row(i, *r) for i, r in enumerate(rules))
     card = lambda h: f'<div style="margin:0 0 8px;border-top:1px solid #E2E8F0;border-bottom:1px solid #E2E8F0;">{h}</div>'   # 카드 아님 = 위아래 구분선만, 줄 사이 구분선 (12-18 사용자)   # noqa: E731
-    rule_head = dk.sub_label("실전과 같은 규칙").replace("font-size:19px;line-height:29px;", "font-size:23px;line-height:36px;", 1).replace('gap:7px;">', f'gap:7px;">{icon("scale", 36).replace("border-radius:0;", "border-radius:0;position:relative;top:-2px;")}', 1).replace("margin:24px 0 10px;", "margin:49px 0 10px;", 1)   # 제목 앞 저울 · 위 여백 +15 · 글자 19 → 21 · 아이콘 26 → 31 (12-18 사용자)
-    how_head = dk.sub_label("어떻게 하나요?").replace("font-size:19px;line-height:29px;", "font-size:23px;line-height:36px;", 1).replace('gap:7px;">', f'gap:7px;">{icon("question", 36)}', 1).replace("margin:24px 0 10px;", "margin:18px 0 20px;padding-top:44px;border-top:2px dotted rgba(203,213,225,.7);", 1)   # 제목 앞 아이콘 (12-18 사용자) — 위 구분선은 하늘색 판이 흰색으로 끝나는 자리라 빼고 판 끝이 경계
+    rule_head = big_head("실전과 같은 규칙", "scale", "margin:49px 0 10px;").replace("border-radius:0;", "border-radius:0;position:relative;top:-2px;", 1)   # 제목 앞 저울 · 위 여백 +15 · 글자 19 → 21 · 아이콘 26 → 31 (12-18 사용자)
+    how_head = big_head("어떻게 하나요?", "question", "margin:18px 0 20px;padding-top:44px;border-top:2px dotted rgba(203,213,225,.7);")   # 제목 앞 아이콘 (12-18 사용자) — 위 구분선은 하늘색 판이 흰색으로 끝나는 자리라 빼고 판 끝이 경계
     return (hero
             + how_head + steps_html
             + rule_head + card(rule_rows)   # 아래 시작 버튼은 뺌 (12-18 사용자)

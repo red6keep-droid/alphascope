@@ -3,7 +3,7 @@
     python experiments/mock-invest/mock_invest.py   → output/mock_invest-*.html (목업 서버 `mock-invest` 묶음)
 
 화면:
-  mock_invest-start.html    설정 — 모의투자 소개 · 규칙 요약 · `10억 원 받고 시작하기` (아직 안 켠 회원)
+  mock_invest-start.html    설정 — 모의투자 소개 · 규칙 요약 · `10억원 받고 시작하기` (아직 안 켠 회원)
   mock_invest-nvda.html     엔비디아 종목 페이지 + 아래 `모의투자` 줄 → 매수 창 열림
   mock_invest-005930.html   삼성전자 종목 페이지 + 매도 창 열림 (증권거래세 · 살 때 적은 이유)
   mock_invest-wallet.html   지갑 — 탭 자산 · 세금 · 기록 · 순위(잠김) · 설정
@@ -29,7 +29,7 @@ import mock_menu as MM  # noqa: E402  — 국기 = 전체 메뉴 미국 · 한�
 OUT = os.path.join(HERE, "output")
 esc = lambda t: html.escape(str(t), quote=False)
 FX = 1356.34          # 원 · 달러 (예시, 11-06 KRW=X)
-START = 1_000_000_000  # 처음 10억 원
+START = 1_000_000_000  # 처음 10억원
 FEE = {"us": 0.0025, "kr": 0.00015}   # 매매 수수료 = 키움증권 영웅문S# 기본(이벤트 없음): 국내 0.015%(KRX, 유관기관 포함) · 미국 온라인 0.25% (2026-11-21 키움 공식 페이지 확인, 기획 2-2)
 TAX_KR_SELL = 0.002   # 증권거래세 2026 = 0.20%
 FX_COST = 0.01        # 환전 비용 = 키움 환율 우대 없을 때 매매기준율 ± 1%
@@ -44,7 +44,7 @@ HOLD = {"NVDA": (1000, 182.40, "3월 5일", "데이터센터 매출이 두 분�
         "MSFT": (200, 0.93, "4월 22일", "클라우드 성장률이 다시 빨라지는지 보려고 일부만 샀다."),
         "005930.KS": (800, 168000, "3월 11일", "메모리 가격이 바닥을 지났다는 증권사 보고서가 이어졌다."),
         "000660.KS": (120, 1.08, "9월 2일", "HBM 공급 계약 뉴스 뒤 조정 받을 때 나눠 사기로 했다.")}   # 1 미만 · 1.x 값 = 지금 종가 × 배수(예시 손익을 만들려고)
-CASH_KRW, CASH_USD = 0, 161_250.00   # 원화 = load() 가 총자산이 처음 대비 −2.4%(자산 흐름 그래프 마지막 값)가 되게 채운다
+CASH_KRW, CASH_USD = 0, 161_250.00   # 원화 = load() 가 모의투자 금액이 처음 대비 −2.4%(자산 흐름 그래프 마지막 값)가 되게 채운다
 PENDING = [("NVDA", "매수", 500), ("005930.KS", "매도", 300)]
 PENDING_FX = 10_000.00   # 미체결 예시 — 달러 → 원화 바꾸기 대기(다음 정산 환율로 바뀜)
 
@@ -98,7 +98,7 @@ def totals(held):
 
 
 def wallet_head(held):
-    """맨 위 = 총자산 · 처음 10억 대비 수익 — 보유 종목 `총 평가 금액` 카드와 같은 꼴(오른쪽 접기 버튼 · 미국 · 한국 줄, 12-17 사용자)."""
+    """맨 위 = 모의투자 금액 · 처음 10억 대비 수익 — 보유 종목 `총 평가 금액` 카드와 같은 꼴(오른쪽 접기 버튼 · 미국 · 한국 줄, 12-17 사용자)."""
     stock, total = totals(held)
     gain = total - START
     kind = "positive" if gain > 0 else "negative" if gain < 0 else "neutral"
@@ -110,7 +110,7 @@ def wallet_head(held):
         c = sum(krw(s, q * a) for s, q, a, *_ in part)
         v = sum(krw(s, q * s["p"]["c"]) for s, q, *_ in part)
         rows.append((f"{head} {len(part)}종목", v - c, c, m == "us"))
-    return MS.big_card("총자산", total, START, rows, kind)
+    return MS.big_card("모의투자 금액", total, START, rows, kind)
 
 
 def cash_card():
@@ -232,6 +232,61 @@ if(/[?&]fx=1/.test(location.search))window.addEventListener('load',function(){se
 })();</script>"""
 
 
+
+def kx_label(px):
+    """`🇰🇷 원화 → 🇺🇸 달러 환전` — fx_label 의 거꾸로 (12-18 사용자: `바꾸기 · 바꿀 수 있는` 대신 `환전`)."""
+    return (f'<span style="display:inline-flex;align-items:center;white-space:nowrap;">{flag("kr", px)}원화<span style="margin:0 6px;">→</span>'
+            f'{flag("us", px)}달러 환전</span>')
+
+
+def kx_sheet(free_krw):
+    """`원화 → 달러 바꾸기` 창 (12-18 사용자: 실전처럼 달러를 미리 사 둘 수 있게) — fx_sheet 와 같은 꼴, 방향만 거꾸로.
+    답하는 질문 = 원화를 달러로 바꾸면 몇 달러 받나. 환전 비용 1%(FX_COST) · 다음 정산 환율 · 미체결에 대기 줄(취소 가능).
+    자동 환전(미국 주식 매수 때 모자란 달러만큼)은 그대로 — 이 창은 미리 바꿔 두고 싶은 사람용. 확인용: 주소 끝 ?kx=1."""
+    chips = "".join(f'<a data-kx-chip="{p}">{t}</a>' for p, t in ((0.1, "10%"), (0.25, "25%"), (0.5, "50%"), (1, "최대")))
+    head = (f'<div class="mi-rows"><div class="mi-row sum"><span>환전 가능 원화</span><span>{wonfmt(free_krw)}</span></div></div>')
+    when = (f'<div class="mi-when">{CLOCK}<span>다음 정산(장 마감 뒤) 환율로 환전됩니다. 그 전까지 거래 → 미체결에서 취소할 수 있습니다.</span></div>')
+    # 바꿀 원화(입력) ↔ 받을 달러(예상) 한 줄에 나란히 — 넣는 값과 받는 값을 바로 견줌 (12-18 사용자)
+    pair = ('<div style="display:grid;grid-template-columns:minmax(0,1fr) 18px minmax(0,1fr);column-gap:6px;align-items:end;">'
+            '<span style="min-width:0;"><label class="mi-lab">환전할 원화</label><span style="position:relative;display:block;">'
+            '<input class="mi-inp" data-kx-q inputmode="numeric" value="10,000,000" style="padding-right:30px;">'
+            '<span aria-hidden="true" style="position:absolute;right:12px;top:0;height:52px;display:flex;align-items:center;font-size:18px;color:#111;pointer-events:none;">원</span></span></span>'
+            '<span aria-hidden="true" style="height:52px;display:flex;align-items:center;justify-content:center;font-size:16px;color:#6B7280;">→</span>'
+            '<span style="min-width:0;"><span class="mi-lab">받을 달러 (예상)</span>'
+            '<span data-kx-out style="display:flex;align-items:center;height:52px;box-sizing:border-box;padding:0 12px;border:1px solid #E2E8F0;border-radius:8px;background:#F8FAFC;'
+            'font-size:18px;line-height:26px;font-weight:700;color:#111;white-space:nowrap;overflow:hidden;">—</span></span></div>')
+    body = (f'{head}{pair}'
+            f'<div class="mi-chips">{chips}</div>'
+            f'<div class="mi-rows mi-calc"><div data-kx-calc></div>{when}</div>')
+    return (f'<div class="mi-sheet" data-kx-sheet data-fx="{FX}" data-cost="{FX_COST}" data-free="{free_krw:.0f}" hidden><div>'
+            f'<div class="mi-top"><b>{kx_label(20)}</b><a class="mi-x" data-kx-x aria-label="닫기">{X_SVG}</a></div>'
+            f'<div class="mi-body">{body}</div>'
+            f'<div class="mi-foot"><button class="mi-go" type="button" data-kx-go style="background:#fff;border:1px solid #111;color:#111;">환전하기</button></div></div></div>')
+
+
+KX_JS = LOCK_JS + """<script>(function(){
+var sh=document.querySelector('[data-kx-sheet]');if(!sh)return;
+var fx=+sh.dataset.fx,cost=+sh.dataset.cost,free=+sh.dataset.free,inp=sh.querySelector('[data-kx-q]'),box=sh.querySelector('[data-kx-calc]'),out=sh.querySelector('[data-kx-out]');
+function usd(v){return '$'+Math.abs(v).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});}
+function won(v){return Math.round(Math.abs(v)).toLocaleString('ko-KR')+'원';}
+function row(a,b,cls){return '<div class="mi-row'+(cls?' '+cls:'')+'"><span>'+a+'</span><span>'+b+'</span></div>';}
+function calc(){var q=+String(inp.value).replace(/[,원\\s]/g,'')||0;
+ if(q>free){out.textContent='—';box.innerHTML=row('환전 가능 원화보다 많습니다','최대 '+won(free));return;}
+ var c=q*cost,g=(q-c)/fx;out.textContent=q?usd(g):'—';
+ box.innerHTML=row('1달러 (마지막 환율)',Math.round(fx).toLocaleString('ko-KR')+'원')+row('환전 비용 '+Math.round(cost*100)+'%','− '+won(c));}
+function open(){if(sh.parentNode!==document.body)document.body.appendChild(sh);sh.hidden=false;window.nfSheetLock(true);calc();}
+function close(){sh.hidden=true;window.nfSheetLock(false);}
+inp.addEventListener('input',calc);
+sh.querySelectorAll('[data-kx-chip]').forEach(function(ch){ch.addEventListener('click',function(){inp.value=Math.floor(free*(+ch.dataset.kxChip)).toLocaleString('ko-KR');calc();});});
+document.addEventListener('click',function(e){if(e.target.closest('[data-kx-open]'))open();});
+sh.querySelector('[data-kx-x]').addEventListener('click',close);
+sh.addEventListener('click',function(e){if(e.target===sh)close();});
+sh.querySelector('[data-kx-go]').addEventListener('click',function(){close();
+ var t=document.createElement('div');t.className='cv-toast is-in ta-c is-multi';t.innerHTML='<span class="tc"><img src="'+(sh.dataset.stk||'')+'" alt="" width="80" height="80" style="width:80px;height:80px;"></span><span class="tt">원화 → 달러 환전을<br>접수했습니다.</span>';
+ document.body.appendChild(t);setTimeout(function(){t.classList.add('is-out');setTimeout(function(){t.remove();},250);},1800);});
+if(/[?&]kx=1/.test(location.search))window.addEventListener('load',function(){setTimeout(open,300);});
+})();</script>"""
+
 def flow_chart():
     """자산 흐름 — 처음 10억 대비 % (월말, 예시) · 비교 = 같은 날 시장(코스피 · S&P 500 반반)."""
     days = ["2026-03-31", "2026-04-30", "2026-05-29", "2026-06-30", "2026-07-31", "2026-08-31", "2026-09-30", "2026-10-30", "2026-11-20"]
@@ -278,7 +333,7 @@ def tax_tab():
     # 12-15 사용자: 머리 카드 글자 굵게 뺌 · 신고 · 정산 줄은 회색 상자 밖 아래 안내 줄(ⓘ) · 아래 설명도 안내 줄
     head = dk.dcard(
         f'<div style="display:flex;justify-content:space-between;align-items:baseline;gap:12px;"><span style="font-size:17px;line-height:24px;font-weight:400;color:#111;">올해 예상 양도세</span>'
-        f'<span style="font-size:16px;line-height:24px;font-weight:400;color:#111;white-space:nowrap;"><b style="font-weight:700;">{tax:,.0f}</b><span style="font-size:14px;"> 원</span></span></div>', "neutral")   # 숫자 16 = 세금 탭 기준 (12-17 사용자)
+        f'<span style="font-size:16px;line-height:24px;font-weight:400;color:#111;white-space:nowrap;"><b style="font-weight:700;">{tax:,.0f}</b><span style="font-size:14px;">원</span></span></div>', "neutral")   # 숫자 16 = 세금 탭 기준 (12-17 사용자)
     when = f'<p style="{MS.SMALL}">{dk.INFO_ICON}미국 주식 · 2027년 5월 신고 · 6월 1일 정산 때 지갑에서 빠집니다</p>'
     rows = [(n, sub, f'<span style="font-size:15px;">{MS.updown(v, MS.won_html(v, 15), 15, tri=False)}</span>') for n, sub, v in sells]   # 테슬라 · 애플 줄 금액 = 15 (12-17 사용자)
     f15 = lambda h: f'<span style="font-size:15px;">{h}</span>'   # noqa: E731 — 계산 카드 오른쪽 금액 = 모두 15 (12-17 사용자)
@@ -367,7 +422,7 @@ def disclaim():
 RESET_POP = ("""<style>[data-mi-pop][hidden]{display:none !important;}</style><div data-mi-pop="reset" hidden style="position:fixed;inset:0;z-index:60;background:rgba(15,23,42,.45);display:flex;align-items:center;justify-content:center;padding:16px;overscroll-behavior:contain;touch-action:none;">
 <div style="width:100%;max-width:420px;box-sizing:border-box;background:#fff;border-radius:12px;padding:20px;">
 <div style="font-size:19px;line-height:28px;font-weight:700;color:#111;">다시 시작할까요?</div>
-<div style="font-size:16px;line-height:26px;color:#333;margin:8px 0 16px;word-break:keep-all;">보유 종목 · 현금 · 체결 대기 주문이 지워지고 10억 원으로 시작합니다. 지금 회차(1회차 · ▼ 2.4%)는 기록에 남고, 그 회차에 낼 세금은 빠지지 않고 기록으로만 남습니다. 2026년에 남는 다시 시작은 1장입니다.</div>
+<div style="font-size:16px;line-height:26px;color:#333;margin:8px 0 16px;word-break:keep-all;">보유 종목 · 현금 · 체결 대기 주문이 지워지고 10억원으로 시작합니다. 지금 회차(1회차 · ▼ 2.4%)는 기록에 남고, 그 회차에 낼 세금은 빠지지 않고 기록으로만 남습니다. 2026년에 남는 다시 시작은 1장입니다.</div>
 <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;"><a data-mi-close="1" style="__B1__">취소</a><a data-mi-close="1" style="__B2__">다시 시작</a></div></div></div>""")
 
 
@@ -433,7 +488,7 @@ def ranking_page():
     me = dk.dcard(f'<div style="display:flex;justify-content:space-between;align-items:baseline;gap:12px;"><span style="font-size:17px;line-height:24px;font-weight:700;color:#111;">내 순위 · 공부하는개미</span>'
                   f'<span style="font-size:21px;line-height:28px;font-weight:800;color:#111;">1,204위</span></div>'
                   f'<div style="font-size:15px;line-height:22px;color:#333;margin:4px 0 0;">참가자 3,812명 중 상위 32% · 3개월 {MS.updown(-2.4, "2.4%", 15)}</div>', "neutral")
-    body = (f'<p data-seo-lead="1" style="{dk.SEO_LEAD}">가상의 10억 원으로 실전 규칙대로 투자한 참가자들의 성적입니다. 수익률과 함께 가장 크게 잃은 폭 · 가장 큰 종목 비중을 나란히 보여 드립니다.</p>'
+    body = (f'<p data-seo-lead="1" style="{dk.SEO_LEAD}">가상의 10억원으로 실전 규칙대로 투자한 참가자들의 성적입니다. 수익률과 함께 가장 크게 잃은 폭 · 가장 큰 종목 비중을 나란히 보여 드립니다.</p>'
             + seg + me + lst
             + f'<p style="{MS.SMALL}">순위 = 기간 수익률 · 회차가 바뀐 지 30일이 안 된 참가자는 빠짐 · 매일 장 마감 뒤 갱신. 가장 큰 종목 비중 80% 이상은 빨간 글씨.</p>'
             + disclaim())
@@ -444,17 +499,17 @@ def ranking_page():
 
 def start_page():
     rules = [("체결", "주문한 뒤 처음 오는 장 마감 종가로 체결됩니다. 장중 체결은 없습니다."),
-             ("비용 · 세금", "키움증권 앱 기본 수수료(한국 0.015% · 미국 0.25%) · 환전 비용 1% · 증권거래세 0.20% · 배당 세금 · 미국 주식 양도세(250만 원 공제 뒤 22%)를 실전처럼 뗍니다."),
+             ("비용 · 세금", "키움증권 앱 기본 수수료(한국 0.015% · 미국 0.25%) · 환전 비용 1% · 증권거래세 0.20% · 배당 세금 · 미국 주식 양도세(250만원 공제 뒤 22%)를 실전처럼 뗍니다."),
              ("달러", "미국 주식은 달러로 사고, 판 금액은 달러로 남습니다. 환율이 수익과 세금에 들어갑니다."),
-             ("다시 시작", "충전은 없습니다. 1년에 2번 10억 원으로 다시 시작할 수 있고, 지난 기록은 남습니다."),
+             ("다시 시작", "충전은 없습니다. 1년에 2번 10억원으로 다시 시작할 수 있고, 지난 기록은 남습니다."),
              ("순위", "참가자가 100명이 되면 열립니다. 별명과 성적만 보입니다.")]
     out = "".join(dk.crow(esc(n), "", esc(t), first=(i == 0), sub_block=True) for i, (n, t) in enumerate(rules))
     card = f'<div data-cards="1" style="margin:0 0 8px;"><span data-grid="2" style="{dk.MULTI}">{out}</span></div>'
-    body = (f'<p data-seo-lead="1" style="{dk.SEO_LEAD}">가상의 10억 원으로 블로그의 853개 종목을 실전 규칙 그대로 사고팔아 봅니다. 내 생각이 맞았는지, 몇 년 동안 시장보다 잘했는지 기록으로 남습니다.</p>'
+    body = (f'<p data-seo-lead="1" style="{dk.SEO_LEAD}">가상의 10억원으로 블로그의 853개 종목을 실전 규칙 그대로 사고팔아 봅니다. 내 생각이 맞았는지, 몇 년 동안 시장보다 잘했는지 기록으로 남습니다.</p>'
             + dk.cards(dk.dcard(f'<div style="display:flex;justify-content:space-between;align-items:center;gap:12px;"><span style="min-width:0;"><span style="display:block;font-size:17px;line-height:24px;font-weight:700;color:#111;">모의투자 켜기</span>'
                                 f'<span style="display:block;font-size:{dk.TINY};line-height:{dk.LH_TINY};color:{dk.NOTE};">켜면 종목 페이지 아래에 매수 · 매도 줄이 생깁니다</span></span>{switch(False)}</div>', "neutral"))
             + dk.section("어떻게 하나요?", card, one_line=True)
-            + f'<a data-mock="1" style="{MS.BTN}margin:16px 0 8px;background:#111;color:#fff;">10억 원 받고 시작하기</a>'
+            + f'<a data-mock="1" style="{MS.BTN}margin:16px 0 8px;background:#F97316;border-color:#F97316;color:#fff;">10억원 받고 시작하기</a>'
             + f'<p style="{MS.SMALL}text-align:center;padding-left:0;">댓글과 같은 구글 로그인 · 별명을 씁니다. 매수 이유 한 줄은 본인만 봅니다.</p>'
             + disclaim())
     write(body, "mock_invest-start.html", label="모의투자", nav=("b", "me"))
@@ -774,13 +829,13 @@ def settings_parts():
               + "".join(money(i >= left) for i in range(total)) + '</span>')
     say = ["올해 다시 시작은 2장 남았어요.",
            "해마다 1월 1일에 2장씩 드려요. 남은 장은 다음 해로 넘어가지 않아요.",
-           "다시 시작하면 10억 원으로 돌아가요. 지금 회차 기록은 1회차로 남아요."]
+           "다시 시작하면 10억원으로 돌아가요. 지금 회차 기록은 1회차로 남아요."]
     if RANK_OPEN:
         say.append("새 회차는 30일이 지나야 순위에 올라요.")
     reset = dk.dcard(
         f'<div style="display:flex;justify-content:space-between;align-items:center;gap:12px;"><span style="font-size:17px;line-height:24px;font-weight:700;color:#111;">다시 시작</span><span>{coupon}</span></div>'
         + char_say("mid_explain", say)
-        + f'<a data-mock="1" data-mi-open="reset" style="{MS.WHITE_BTN}width:100%;">10억 원으로 다시 시작하기</a>', "neutral")
+        + f'<a data-mock="1" data-mi-open="reset" style="{MS.WHITE_BTN}width:100%;">10억원으로 다시 시작하기</a>', "neutral")
     return swcard, reset
 
 
@@ -873,7 +928,7 @@ def write(body, name, label="모의투자", tail="", nav=("b", ""), share=True):
 def main():
     os.makedirs(OUT, exist_ok=True)
     os.makedirs(os.path.join(OUT, "img"), exist_ok=True)
-    for k in ("mi_money", "mi_money_used", "check", "scale", "col_price_tag", "col_fx", "calendars", "col_flag_race"):   # 다시 시작 카드 돈뭉치 · MY 시작 화면 체크 · 저울 · 규칙 줄 아이콘 — 원본에서 목업 출력 폴더로
+    for k in ("mi_money", "mi_money_used", "check", "scale", "question"):   # 다시 시작 카드 돈뭉치 · MY 시작 화면 체크 · 저울 · 물음 아이콘 — 원본에서 목업 출력 폴더로
         shutil.copyfile(os.path.join(EXP, "course", "icons", f"{k}.webp"), os.path.join(OUT, "img", f"{k}.webp"))
     st, held = load()
     hold = {s["s"]: (q, a, d, w) for s, q, a, d, w in held}

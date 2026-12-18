@@ -8,3 +8,4 @@
 다만, 강원교육 서체를 유료로 양도하거나 판매하는 등 상업적 행위는 금지하고 있습니다.
 
 알파스코프에서 쓰는 곳: 시황 해설 배너 그림의 글자(experiments/market-commentary/banner.py)만. 이 파일을 판매하거나 유료로 넘기지 않는다.
+2026-12-18 더함: 모의투자 시작 화면 제목(experiments/my-stocks/mock_my_page.py invest_start)에도 쓴다 — 제목 글자만 담아 줄인 웹 글꼴 experiments/mock-invest/output/fonts/mi_title.woff.
