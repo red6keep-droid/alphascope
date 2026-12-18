@@ -116,3 +116,4 @@ experiments/news-posts/output/mock_home_nf_articles.html
 
 # 전장 일지 대본 길 대조 목업 — 지난 편 글이 들어간다(비공개)
 experiments/war-map/output/mock_script_replay.html
+experiments/war-map/output/mock_script_scene.html
