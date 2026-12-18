@@ -295,14 +295,18 @@ def script_one(a, key, pool=None, usage=None, quiet=False):
 
     mat = DD.D3.material(key)
     names = D4.names_in(key)
-    moves = SW.moves_in_text(names, DD.D3.material_text(mat), DD.D6.stock_moves(key))
-    mat_text = DD.D3.material_text(mat) + "\n" + SW.names_line(names, moves)
+    src = open(os.path.join(a.state, "src", f"{key}.txt"), encoding="utf-8").read()
+    bodies = SW.var_bodies(src, mkt)          # 변수 본문 — 제목만으로는 사실이 모자란다
+    full = DD.D3.material_text(mat) + ("\n변수 본문: " + " ".join(bodies) if bodies else "")
+    moves = SW.moves_in_text(names, full, DD.D6.stock_moves(key))
+    mat_text = full + "\n" + SW.names_line(names, moves)
     down = ed.get("group") in DD.DOWN_GROUPS
     known = SW.stocks_for(names, moves, down)   # 그날 방향을 아는 종목만 글에 쓴다 — 없으면 종목 없는 틀로
     have = {"원인": bool(mat["vars"]), "소식": len(mat["vars"]) > 1, "다음": bool(mat["watch"]),
             "종목들": bool(known), "종목": bool(known)}
     asm = PS2.match(ed["scene"], day, mkt, n=n, usage=usage, values=values, have=have)
     picked = SW.fill_code(asm, names, moves, down)
+    SW.enrich(asm, facts=bool(mat["vars"]))
 
     date_word = DD.D1.FACTS[key]["date"]
     prev_titles = (ed.get("link") or {}).get("prev_titles") or []
@@ -338,10 +342,11 @@ def script_one(a, key, pool=None, usage=None, quiet=False):
         json.dump(dict(ans, _model=used), open(os.path.join(d, "a1.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
         fails = SW.checks(asm, ans, mat, mat_text, prev_titles, names, moves, down)
         row.update(model=used, answer=ans, fails=[[c, nm, x] for c, nm, x in fails])
-        if fails:
+        if SW.hard(fails):
             row.update(status="조립판으로", new=SW.code_only(asm, mat, names, moves, down))
         else:
-            row.update(status="ok", new=SW.assemble(asm, ans))
+            soft = SW.soft_checks(asm, ans, mat_text, names, moves, DD.D1.unit_names())
+            row.update(status="ok", new=SW.assemble(asm, ans, soft, SW.code_words(mat, names, moves, down), fails))
     else:
         row.update(status="AI 실패", fails=[], new=SW.code_only(asm, mat, names, moves, down))
     json.dump(row, open(os.path.join(d, "result.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)

@@ -255,6 +255,8 @@ def match(scene, date, mkt, n=2, bases=None, usage=None, values=None, have=None,
                      "branch": br["id"], "frame": fr["id"] if fr else None, "weather": weather, "time": time,
                      "edit": edit, "spare_used": line == br["spare"] and bool(br["pairs"]),
                      "title_part": br["title_part"], "lines": lines,
+                     "scene_text": line, "support": br.get("support"),   # 잇는 문장 자리 · 검사(script_write.enrich)
+                     "code_lines": [x for x in (parts.get("고지"), parts.get("세기")) if x],
                      "blanks": sorted({b for l in lines for b in BLANKS if "{" + b + "}" in l})})
         if head is None:
             head = br

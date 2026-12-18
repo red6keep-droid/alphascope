@@ -153,11 +153,13 @@ def edition_html(r, plus=None):
             + fails + "</details>")
     third = ""
     if plus:
-        third = ("<div class='col plus'><h3>고친 대본 글 (추천) — 잇는 문장 + 사실 빈칸 늘림 · 손으로 짠 시안</h3>" + length(plus["cuts"])
+        third = (f"<div class='col plus'><h3>고친 대본 글 (추천) — 잇는 문장 + 사실 빈칸 늘림 · {esc(plus.get('label') or '손으로 짠 시안')}</h3>" + length(plus["cuts"])
                  + f"<p class='ti'>{esc(plus.get('title'))}</p>" + cuts_html(plus["cuts"])
                  + (f"<p class='q'>끝 물음: {esc(plus.get('question'))}</p>" if plus.get("question") else "")
                  + (f"<p class='say'>{esc((plus.get('say') or {}).get('who'))} 「{esc((plus.get('say') or {}).get('line'))}」</p>"
-                    if plus.get("say") else "") + "</div>")
+                    if plus.get("say") else "")
+                 + ("<ul class='fail'>" + "".join(f"<li>검사가 뺀 문장 · {esc(x)}</li>" for x in plus["dropped"]) + "</ul>"
+                    if plus.get("dropped") else "") + "</div>")
     n = sum(1 for x in (now, body, third) if x)
     return f"<section class='ed'>{head}<div class='cols' style='--n:{n}'>{now}{body}{third}</div>{more}</section>"
 
