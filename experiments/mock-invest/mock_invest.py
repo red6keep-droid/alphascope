@@ -602,9 +602,9 @@ sh.querySelectorAll('[data-mi-tab]').forEach(function(t){t.addEventListener('cli
 sh.querySelectorAll('[data-mi-q]').forEach(function(i){i.addEventListener('input',function(){calc(i.dataset.miQ);});});
 sh.querySelectorAll('[data-mi-chip]').forEach(function(ch){ch.addEventListener('click',function(){var side=ch.parentNode.dataset.miFor;
  sh.querySelector('[data-mi-q='+side+']').value=Math.max(1,Math.floor(MAX[side]*(+ch.dataset.miChip)));calc(side);});});
-function lock(on){window.nfSheetLock(on);}   /* 창이 열린 동안 뒤 화면을 그 자리에 멈춰 둔다(LOCK_JS) */
-function close(){sh.hidden=true;lock(false);}
-document.querySelectorAll('[data-mi-open]').forEach(function(b){b.addEventListener('click',function(){sh.hidden=false;lock(true);tab(b.dataset.miOpen);});});
+/* 뒤 화면 멈추기 = window.nfSheetLock 을 그대로 부른다 — `lock` 이라는 이름은 위에서 종가 여유 배수(dataset.lock)가 이미 쓰고 있어 함수로 감싸면 그 값에 덮여 오류가 난다 */
+function close(){sh.hidden=true;window.nfSheetLock(false);}
+document.querySelectorAll('[data-mi-open]').forEach(function(b){b.addEventListener('click',function(){sh.hidden=false;window.nfSheetLock(true);tab(b.dataset.miOpen);});});
 sh.querySelector('[data-mi-x]').addEventListener('click',close);
 sh.addEventListener('click',function(e){if(e.target===sh)close();});
 sh.querySelectorAll('[data-mi-go]').forEach(function(b){b.addEventListener('click',function(){alert('목업: 주문이 접수되면 지갑의 체결 대기 주문에 들어갑니다.');});});
@@ -614,7 +614,7 @@ sh.addEventListener('click',function(e){var ic=e.target.closest&&e.target.closes
  pop.querySelector('.rt-pop-title').textContent='수수료 · 유의 사항';
  var body=pop.querySelector('.rt-pop-body');ic.getAttribute('data-tip').split(/\\n/).forEach(function(t){var d=document.createElement('div');d.textContent=t;body.appendChild(d);});
  pop.addEventListener('click',function(ev){if(ev.target===pop||ev.target.className==='rt-pop-close')pop.remove();});document.body.appendChild(pop);});
-var demo=document.body.getAttribute('data-mi-demo');if(demo){sh.hidden=false;lock(true);tab(demo);}
+var demo=document.body.getAttribute('data-mi-demo');if(demo){sh.hidden=false;window.nfSheetLock(true);tab(demo);}
 })();</script>"""
 
 
@@ -873,7 +873,7 @@ def write(body, name, label="모의투자", tail="", nav=("b", ""), share=True):
 def main():
     os.makedirs(OUT, exist_ok=True)
     os.makedirs(os.path.join(OUT, "img"), exist_ok=True)
-    for k in ("mi_money", "mi_money_used"):   # 다시 시작 카드 돈뭉치 — 원본에서 목업 출력 폴더로
+    for k in ("mi_money", "mi_money_used", "check", "scale", "col_price_tag", "col_fx", "calendars", "col_flag_race"):   # 다시 시작 카드 돈뭉치 · MY 시작 화면 체크 · 저울 · 규칙 줄 아이콘 — 원본에서 목업 출력 폴더로
         shutil.copyfile(os.path.join(EXP, "course", "icons", f"{k}.webp"), os.path.join(OUT, "img", f"{k}.webp"))
     st, held = load()
     hold = {s["s"]: (q, a, d, w) for s, q, a, d, w in held}
