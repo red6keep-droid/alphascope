@@ -66,10 +66,32 @@ def _cards_then(key, cv, day, mkt, n, usage):
     slots = (ed.get("cands") or {}).get("slots") or []
     if slots and all(x in D4.CARDS for sl in slots for x in sl):   # 12-11 바탕 교체 앞 편은 지금 없는 카드 — 지금 후보로
         D4.CANDS[key] = ed["cands"]
+    used = [c.get("card") for c in ed.get("cuts") or []]
+    if GUARD and used and all(x in D4.CARDS for x in used) and key in D4.CANDS:
+        D4.CANDS[key] = dict(D4.CANDS[key], slots=[[x] for x in used])
     return out
 
 
 DD.cards_for = _cards_then
+
+# ── 막는 장치 시험(--guard) — 글쓴이 · 프롬프트는 운영 그대로 두고 둘만 바꾼다 ──────────
+#  ① 카드는 코드가 정한다: 칸마다 후보를 한 장만 준다(다시 돌려 보는 편은 그때 나간 카드 — 그림이 같아야 글을 견줄 수 있다)
+#  ② 종목 방향: 종목 표에 없는 종목은 변수 본문에서 오름 · 내림을 읽어 `그날의 종목` 줄과 방향 검사에 준다
+GUARD = False
+_moves0 = DD.D6.stock_moves
+
+
+def _moves_guard(key):
+    out = _moves0(key)
+    if not GUARD:
+        return out
+    import script_write as SW
+    f = D1.FACTS[key]
+    src = open(os.path.join(DD.D6.T, "src", f["src"] + ".txt"), encoding="utf-8").read()
+    return SW.moves_in_text(D4.names_in(key), " ".join(SW.var_bodies(src, f["market"])), out)
+
+
+DD.D6.stock_moves = _moves_guard
 
 
 def _df(out, mkt):
@@ -183,7 +205,7 @@ def score_key(a, key):
     info = dict(info, say_dropped=sd)
     return {"key": key, "rounds": len(ans), "status": status if done else f"{len(ans) + 1}판 대기",
             "dropped": drop, "trimmed": trimmed, "say_dropped": bool(info.get("say_dropped")), "q_dropped": bool(info.get("q_dropped")),
-            "log": log, "title": v.get("title")}
+            "log": log, "title": v.get("title"), "v": v}
 
 
 def score(a):
@@ -407,8 +429,11 @@ def main():
     ap.add_argument("--out", required=True, help="시험 결과 폴더 — 저장소 밖")
     ap.add_argument("--model", default="haiku", help="답을 낸 모델 이름표(폴더 이름)")
     ap.add_argument("--keys", default="", help="쉼표로 편 이름 — 비우면 전부")
+    ap.add_argument("--guard", action="store_true", help="막는 장치 시험 — 카드 한 장 고정 · 종목 방향을 변수 본문에서 읽음(프롬프트 · 글쓴이는 운영 그대로)")
     a = ap.parse_args()
     a.state, a.out = os.path.abspath(a.state), os.path.abspath(a.out)
+    global GUARD
+    GUARD = a.guard
     {"prep": prep, "score": score, "gen": gen, "replay": replay, "script": script}[a.cmd](a)
 
 
