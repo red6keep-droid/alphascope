@@ -297,9 +297,8 @@ def add_form(held, key=""):
     sub = lambda s, q, a: esc(f"{q:,}주 · 평균 ") + (esc(money(a, s["m"])) if s["m"] == "us" else won_html(a, 14))
     # 연필 = 그 줄 바로 아래에 고치기 칸이 열린다: 수량 · 평균 매수가(지금 값이 들어 있음) + `취소` · `저장`. 종목 이름은 못 바꾼다(다른 종목이면 빼고 새로 넣기)
     # 삭제 = 수정 칸이 열릴 때 연필 옆에 나오는 휴지통 → 그 줄 안에서 확인(`취소` · `삭제`) — 한 번 더 눌러야 지워진다
-    einp = ("display:block;width:100%;box-sizing:border-box;height:52px;padding:0 12px;border:1px solid #CBD5E1;border-radius:8px;"
-            "font-size:18px;line-height:26px;color:#111;background:#fff;min-width:0;")
-    einp_dark = einp.replace("1px solid #CBD5E1", "1px solid #6B7280")   # 추가 매수 = 적어 넣는 칸이라 테두리 진하게 — 주문 창 수량 칸과 같은 색 (12-18 사용자)
+    einp = ("display:block;width:100%;box-sizing:border-box;height:52px;padding:0 12px;border:1px solid #6B7280;border-radius:8px;"
+            "font-size:18px;line-height:26px;color:#111;background:#fff;min-width:0;")   # 적어 넣는 칸이라 테두리 진하게 — 세 칸(추가 매수 · 매도 · 직접 수정) 모두, 주문 창 수량 칸과 같은 색 (12-18 사용자)
     elab = f"display:block;margin:0 0 4px;font-size:{dk.TINY};line-height:{dk.LH_TINY};color:{dk.NOTE};"
 
     # 고치기 세 칸 = 모의투자 `거래`(매수 · 매도 · 미체결)와 같은 스위치 부품 — 테마 `.seg-row.sl-joined` · `.seg`(종목 모아보기 CSS), 고른 칸 색은 SHEET_CSS 에서 (12-18 사용자)
@@ -316,9 +315,9 @@ def add_form(held, key=""):
                + "".join(f'<button class="seg" type="button" role="tab" data-ms-seg="{k}" aria-selected="{"true" if n == 0 else "false"}">{t}</button>'
                          for n, (k, t) in enumerate((("buy", "추가 매수"), ("sell", "매도"), ("set", "직접 수정"))))
                + '</span>')
-        field = lambda lab, val="", ph="", attrs="", box=einp: (f'<span><span style="{elab}">{lab}</span><input style="{box}" inputmode="decimal" value="{val}" placeholder="{ph}"{attrs}></span>')
+        field = lambda lab, val="", ph="", attrs="": (f'<span><span style="{elab}">{lab}</span><input style="{einp}" inputmode="decimal" value="{val}" placeholder="{ph}"{attrs}></span>')
         buy = (f'<span data-ms-sub="buy" style="display:block;"><span style="display:grid;grid-template-columns:1fr 1fr;gap:6px;">'
-               + field("매수 수량 (주)", "", "주", ' data-ms-bq="1"', einp_dark) + field(f"매수 가격 ({cur})", "", cur, ' data-ms-bp="1"', einp_dark)
+               + field("매수 수량 (주)", "", "주", ' data-ms-bq="1"') + field(f"매수 가격 ({cur})", "", cur, ' data-ms-bp="1"')
                + f'</span><span data-ms-preview="1" data-q="{q}" data-a="{a}" data-cur="{cur}" style="display:block;margin:8px 0 0;font-size:{dk.TINY};line-height:{dk.LH_TINY};color:{dk.NOTE};">'
                f'지금 {q:,}주 · 평균 {price}{"" if cur == "$" else " 원"}{" " if cur == "$" else ""}</span>{memo_box(s, "buy")}</span>')
         sell = (f'<span data-ms-sub="sell" hidden style="display:block;"><span style="display:grid;grid-template-columns:1fr 1fr;gap:6px;">'
