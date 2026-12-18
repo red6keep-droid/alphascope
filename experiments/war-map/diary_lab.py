@@ -77,7 +77,7 @@ DD.cards_for = _cards_then
 # ── 막는 장치 시험(--guard) — 글쓴이 · 프롬프트는 운영 그대로 두고 둘만 바꾼다 ──────────
 #  ① 카드는 코드가 정한다: 칸마다 후보를 한 장만 준다(다시 돌려 보는 편은 그때 나간 카드 — 그림이 같아야 글을 견줄 수 있다)
 #  ② 종목 방향: 종목 표에 없는 종목은 변수 본문에서 오름 · 내림을 읽어 `그날의 종목` 줄과 방향 검사에 준다
-GUARD = set()   # card = 카드 한 장 고정 · moves = 종목 방향 · loose = 코드 검사가 이미 잡는 금지 줄을 지시문에서 뺌
+GUARD = set()   # card = 카드 한 장 고정 · moves = 종목 방향 · loose = 코드 검사가 이미 잡는 금지 줄을 지시문에서 뺌 · trim = 금지 줄 줄이기
 _moves0 = DD.D6.stock_moves
 
 
@@ -154,14 +154,57 @@ def loosen(p):
     return "\n".join(keep)
 
 
+# 금지 줄 줄이기(trim) — 같은 문구 반복(카드 줄마다 붙은 캐릭터 금지)은 한 줄로 모으고, 코드 검사 · 코드 처리가 따로 있는 금지 말만 뺀다.
+#  (찾을 말, 바꿀 말, 꼭 있어야 하나) — 꼭 있어야 하는 말이 지시문에 없으면 멈춘다(운영 지시문이 바뀐 것).
+TRIM_ONE = "   - 칸 글에는 그 칸 카드의 `그림 속 캐릭터` 이름만 쓴다(다른 캐릭터 이름은 쓰지 않는다)."
+TRIM = (("(다른 캐릭터 이름은 이 칸에 쓰지 않는다)", "", True),
+        (" — `십이월`처럼 한글로 풀어 쓰지 않는다). 그 밖의 숫자는 쓰지 않는다(고지 숫자만 예외). 숫자가 든 문장은 코드가 지운다.",
+         "). 그 밖의 숫자가 든 문장은 코드가 지운다(고지 숫자만 예외).", True),
+        (" 를 붙인다 — 몇째 승리 · 패배는 네가 쓰지 않는다.", " 를 붙인다.", True),
+        ("11. 앞 편과 잇지 않는다. 앞 편 · 어제 물음 이야기를 꺼내지 않는다.\n", "", False),   # 앞 편 물음을 받는 날에는 이 줄이 없다
+        ("제목: 지수 이름(코스피 · 코스닥 · 나스닥 · S&P · 다우)을 넣지 않는다. 메타포로", "제목: 메타포로", True),
+        ("글자 그대로 넣는다. 다른 말로 풀거나 줄이지 않는다(topic", "글자 그대로 넣는다(topic", True),
+        ("- 연속 일수(이틀째 · 닷새 연속 …)는 쓰지 않는다. 코드가 cut1 끝에 붙인다.\n", "", True),
+        ("`~다` 로 맺는다. `~습니다 · ~합니다` 를 섞지 않는다(한마디는", "`~다` 로 맺는다(한마디는", True))
+TRIM_LINE = "- 주인공이 나오는 문장에는 숫자와 승리 · 패배 말을 넣지 않는다("   # 이 말로 시작하는 줄을 통째로
+TRIM_AFTER = "   - 칸마다 카드는 그 칸 후보("                                    # 모은 한 줄을 이 줄 바로 아래에
+
+
+def trim(p):
+    for a, b, must in TRIM:
+        if must and a not in p:
+            raise SystemExit(f"trim: 지시문에 없는 말 — {a[:30]}")
+        p = p.replace(a, b)
+    out, hit = [], [0, 0]
+    for l in p.split("\n"):
+        if l.startswith(TRIM_LINE):
+            hit[0] += 1
+            continue
+        out.append(l)
+        if l.startswith(TRIM_AFTER):
+            hit[1] += 1
+            out.append(TRIM_ONE)
+    if hit != [1, 1]:
+        raise SystemExit(f"trim: 줄 자리 못 찾음 {hit}")
+    return "\n".join(out)
+
+
+def guarded(p):
+    """시험 장치가 지시문에 하는 일 — 첫 판과 다시 쓰기 판이 같은 지시문을 받게 한 곳에서."""
+    if "loose" in GUARD:
+        p = loosen(p)
+    if "trim" in GUARD:
+        p = trim(p)
+    return p
+
+
 def prep(a):
     for key in _keys(a.state, a.keys):
         p, why = context(a.state, a.out, key)
         if p is None:
             print(f"{key} 건너뜀 — {why}")
             continue
-        if "loose" in GUARD:
-            p = loosen(p)
+        p = guarded(p)
         open(os.path.join(_dir(a.out, a.model, key), "r1.txt"), "w", encoding="utf-8").write(p)
         print(f"{key} r1.txt {len(p)}자")
 
@@ -184,6 +227,7 @@ def score_key(a, key):
     base, why = context(a.state, a.out, key)
     if base is None:
         return None
+    base = guarded(base)
     ans = _answers(d)
     if not ans:
         return {"key": key, "rounds": 0, "status": "답 없음", "log": []}
@@ -442,7 +486,7 @@ def main():
     ap.add_argument("--out", required=True, help="시험 결과 폴더 — 저장소 밖")
     ap.add_argument("--model", default="haiku", help="답을 낸 모델 이름표(폴더 이름)")
     ap.add_argument("--keys", default="", help="쉼표로 편 이름 — 비우면 전부")
-    ap.add_argument("--guard", default="", help="시험 장치(쉼표로) — card(카드 한 장 고정) · moves(종목 방향을 변수 본문에서 읽음) · loose(코드 검사가 잡는 금지 줄을 지시문에서 뺌)")
+    ap.add_argument("--guard", default="", help="시험 장치(쉼표로) — card(카드 한 장 고정) · moves(종목 방향을 변수 본문에서 읽음) · loose(코드 검사가 잡는 금지 줄을 지시문에서 뺌) · trim(반복되는 금지 말은 한 줄로 · 코드가 따로 처리하는 금지 말을 뺌)")
     a = ap.parse_args()
     a.state, a.out = os.path.abspath(a.state), os.path.abspath(a.out)
     global GUARD
