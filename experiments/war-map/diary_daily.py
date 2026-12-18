@@ -78,6 +78,13 @@ def material_from_column(key, col_json=None, briefing_json=None, strict=False):
     import publish_commentary as PC
     from story_render import render
     col = json.load(open(col_json, encoding="utf-8")) if col_json else PC.read_column(key)
+    hand = False
+    if not col_json and (not col or col.get("status") != "ready"):
+        # 손으로 낸 편(수집기 글이 skip 이라 시황을 손으로 써서 냄, 12-18 저녁) — 발행기가 gh-pages 에 올린 그 글로 씀
+        hc = PC._get_json(f"{PC.RAW}/{PC.HAND_COLUMNS_DIR}/{key}.json")
+        if hc and hc.get("status") == "ready":
+            col, hand = hc, True
+            print(f"{key} 손으로 낸 시황 글로 씀 — {PC.HAND_COLUMNS_DIR}/{key}.json")
     if not col:
         return "없음", None, None
     col = PC.FN.clean_obj(col)
@@ -89,7 +96,7 @@ def material_from_column(key, col_json=None, briefing_json=None, strict=False):
         return "ready", weekly_material(col), None
     if col.get("kind") not in (None, "", "평일", "daily", "weekday"):
         return "주간 편", None, None
-    if strict:
+    if strict and not hand:   # 손으로 낸 글 = 이미 나간 마지막 판
         day, slot = key[:10], key[11:]
         now = dt.datetime.now(KST)
         if slot == "am" and str(col.get("round")) == "1" and now < dt.datetime.fromisoformat(day).replace(hour=AM_SAFETY[0], minute=AM_SAFETY[1], tzinfo=KST):

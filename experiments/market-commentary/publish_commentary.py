@@ -283,6 +283,9 @@ def stage_prepare(a):
             return 0
     col = json.load(open(a.column_json, encoding="utf-8")) if a.column_json else read_column(key)
     col = FN.clean_obj(col) if col else col   # 누구나 아는 인물은 이름 + 짧은 직함 — 직함 앞 나라 · 회사 이름 뺌(수집기 글에 남아 있을 때의 안전망)
+    if a.column_json and col:   # 손으로 쓴 글 — 발행되면 gh-pages commentary/columns/ 에 함께 올려 전장 일지가 재료로 씀(수집기 기록은 skip 그대로라서)
+        json.dump(dict(col, status=col.get("status") or "ready"), open(os.path.join(OUT, "hand_column.json"), "w", encoding="utf-8"),
+                  ensure_ascii=False, indent=1, default=str)
     if not col:
         log(f"columns/{key} 없음 — 수집기가 아직 안 썼거나 skip 문서도 없음" + (f" ({ne})" if ne else ""))
         return 0
@@ -465,6 +468,7 @@ def _published_rev(key):
 
 PUBLISHED_PATH = "commentary/published.json"   # gh-pages — 수집기가 다시 쓰기 전에 읽는 발행 편 목록(News-doc 시황 82절 Q81-3)
 PUBLISHED_KEEP_DAYS = 60
+HAND_COLUMNS_DIR = "commentary/columns"   # gh-pages — 손으로 낸 편의 글(수집기 Firestore 는 skip 그대로) · 전장 일지가 읽음
 
 
 def _published_list():
@@ -499,6 +503,13 @@ def record_published(key, url, rev=None):
         json.dump({"updated": kst_now().isoformat(timespec="seconds"), "keys": keys}, open(path, "w", encoding="utf-8"),
                   ensure_ascii=False, indent=1)
         log(f"발행 편 목록에 {key} 더함 ({len(keys)}편) — {PUBLISHED_PATH}")
+        hand = os.path.join(OUT, "hand_column.json")
+        hc = json.load(open(hand, encoding="utf-8")) if os.path.exists(hand) else {}
+        if (hc.get("date"), hc.get("slot")) == (key[:10], key[11:]):
+            dst = os.path.join(OUT, "record", HAND_COLUMNS_DIR, f"{key}.json")
+            os.makedirs(os.path.dirname(dst), exist_ok=True)
+            json.dump(hc, open(dst, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+            log(f"손으로 낸 글을 {HAND_COLUMNS_DIR}/{key}.json 에 함께 올림 — 전장 일지 재료")
     except Exception as e:  # noqa: BLE001  목록은 수집기 요청 아끼기용 — 실패해도 발행은 그대로
         log(f"발행 편 목록 쓰기 실패 ({str(e)[:80]}) — 발행은 그대로")
 
