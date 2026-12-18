@@ -574,7 +574,7 @@ def empty_screen(head, img, btn, dots=(), extra="", center=False):
     card = (f'<div style="margin-top:20px;text-align:left;background:#F1F5F9;border-radius:12px;padding:14px 14px;font-size:15px;line-height:22px;color:#333;white-space:normal;word-break:keep-all;">{dot_rows}</div>'
             if dots else "")
     box = ("display:flex;flex-direction:column;justify-content:center;min-height:calc(100svh - 280px);margin:0;text-align:center;"   # 모의투자 빈 탭과 같은 가운데 배치
-           if center else "margin:62px 0 8px;text-align:center;")   # 제목 위 = 12 + 50 (12-18 사용자)
+           if center else "padding-top:62px;margin:0 0 8px;text-align:center;")   # 제목 위 = 12 + 50 (12-18 사용자). margin 이 아니라 padding — 탭 패널 첫 요소의 margin-top 은 위로 빠져나가 여백이 사라진다
     return (f'<div style="{box}word-break:keep-all;">'
             f'<div style="font-size:18px;line-height:27px;font-weight:400;color:#111;">{head}</div>'
             f'<img src="{src}" alt="" width="720" height="320" style="display:block;margin:12px auto 0;width:min(50%,200px);height:auto;aspect-ratio:720/320;border-radius:0;">'
@@ -797,7 +797,7 @@ def watch_tab(has):
     a = body.index(">", a) + 1
     b = body.index('<div style="display:flex;align-items:center;gap:6px;margin:8px 0 0;', a)   # `이 기기에서 최근 본 종목` 머리
     c = body.index("</div>", b) + len("</div>")
-    head = (f'<div style="display:flex;align-items:center;margin:18px 0 8px;padding:0 {dk.ALIGN_PX}px;">{dk.CHART_TITLE}이 기기에서 최근 본 종목</span></div>')   # 버튼과 30(그림 칸 끝 12 + 18)
+    head = (f'<div style="display:flex;align-items:center;margin:38px 0 0;padding:0 {dk.ALIGN_PX}px 12px;border-bottom:1px solid #E2E8F0;">{dk.CHART_TITLE}이 기기에서 최근 본 종목</span></div>')   # 버튼과 30 + 20 (12-18 사용자) · 아래 구분선은 옛 제목 그대로
     return body[:a] + new_empty + head + body[c:]
 
 
