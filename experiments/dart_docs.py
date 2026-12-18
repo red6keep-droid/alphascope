@@ -48,7 +48,17 @@ FACTS = re.compile(r"주식배당결정|자기전환사채매도|전환사채매
 NEXT = r"(?=\s(?:\d+\.\s|회사와의 관계|- |판매ㆍ공급지역|계약기간|시작일|종료일|주요 계약조건|최근매출액|매출액대비|대규모법인여부|$))"
 
 
+_TEXT = {}
+
+
 def text_of(key, no):
+    if no in _TEXT:
+        return _TEXT[no]
+    _TEXT[no] = _text_of(key, no)
+    return _TEXT[no]
+
+
+def _text_of(key, no):
     r = requests.get(DOC, params={"crtfc_key": key, "rcept_no": no}, timeout=90)
     time.sleep(0.3)
     z = zipfile.ZipFile(io.BytesIO(r.content))
@@ -245,6 +255,44 @@ def series_rows(rec, key):
     return rows, fail
 
 
+USE = [("facility", "시설"), ("business", "영업양수"), ("operating", "운영"), ("debt", "채무상환"), ("equity", "타법인 ?증권 ?취득"), ("other", "기타 ?")]
+
+
+def fund_use_fields(text):
+    """증자 · 사채 결정 원문의 `자금조달의 목적` 여섯 칸(원) — 다른 종류 사슬 X1(조달 → 쓰임)의 열쇠.
+    서식 = `시설자금 (원) - 영업양수자금 (원) - 운영자금 (원) 99,999,984,640 채무상환자금 (원) - 타법인 증권취득자금 (원) - 기타자금 (원) -`
+    (12-18 원문 다섯 꼴 확인 · AI 0). 칸이 없으면(발행 결과 공시) 빈 dict."""
+    t = re.sub(r"\s+", " ", text or "")
+    i = t.find("자금조달의 목적")
+    if i < 0:
+        return {}
+    seg = t[i:i + 400]
+    out = {}
+    for k, w in USE:
+        m = re.search(w + r"자금 ?\(원\) ?([\d,]+|-)", seg)
+        if m:
+            out[k] = int(m.group(1).replace(",", "")) if m.group(1) != "-" else 0
+    return out
+
+
+def fund_use_rows(rec, key):
+    """기록된 한국 증자 · 사채 결정 공시 → records/fund_use/kr(자금 목적 여섯 칸). 안 적은 것만(지난 줄도 채움 · 결과 공시는 칸이 없어 뺌)."""
+    have = _have(rec, "fund_use/kr")
+    rows, fail = [], 0
+    for r in _rows(rec, "disclosures/kr"):
+        t = str(r.get("title") or "").replace(" ", "")
+        if r.get("source") != "dart" or r["id"] in have or not SERIES.search(t) or "발행결과" in t or re.match(r"\[첨부(?:정정|추가)\]", t):
+            continue
+        try:
+            f = fund_use_fields(text_of(key, r["no"]))
+        except Exception:  # noqa: BLE001
+            fail += 1
+            continue
+        if f:
+            rows.append({"date": r["date"], "source": "dart", "id": r["id"], "code": r.get("code"), "title": r.get("title"), "use": f})
+    return rows, fail
+
+
 CHAINKEY = re.compile(r"자기주식(?:처분|취득)(?:결정|결과보고서)|신탁계약(?:체결|해지)결정|신탁계약(?:해지결과|에의한취득상황)보고서"
                       r"|신규시설투자|생산(?:중단|재개)|공개매수(?:신고서|결과보고서)|소송등의(?:제기|판결)"
                       r"|타법인주식및출자증권(?:취득|양수)결정|영업\(잠정\)실적")
@@ -388,12 +436,15 @@ def record(rec, windows, key=None):
     fail += fail_r
     rows_s, fail_s = series_rows(rec, key)   # 증자 · 사채 회차 칸(12-18) — 사슬 열쇠
     fail += fail_s
+    rows_u, fail_u = fund_use_rows(rec, key)   # 증자 · 사채 자금 목적(12-18) — 다른 종류 사슬 X1
+    fail += fail_u
     rows_k, fail_k = chain_key_rows(rec, key)   # 자사주 · 시설 투자 · 소송 · 공개매수 · 생산 · 타법인 · 실적 열쇠 칸(12-18)
     fail += fail_k
     n = (DR.append_new(rec, "contracts/kr", rows_c) + DR.append_new(rec, "offers/kr", rows_o)
          + DR.append_new(rec, "disclosure_docs/kr", rows_d + rows_f) + DR.append_new(rec, "rumors/kr", rows_r)
-         + DR.append_new(rec, "series/kr", rows_s) + DR.append_new(rec, "chain_keys/kr", rows_k))
-    print(f"[공시 원문] 공급계약 {len(rows_c)} · 증권신고서 · 투자설명서 {len(rows_o)} · 방향 칸 {len(rows_d)} · 자유 문장 {len(rows_f)} · 풍문 {len(rows_r)} · 회차 {len(rows_s)} · 사슬 열쇠 {len(rows_k)} · 실패 {fail} · 새로 적음 {n}")
+         + DR.append_new(rec, "series/kr", rows_s) + DR.append_new(rec, "chain_keys/kr", rows_k)
+         + DR.append_new(rec, "fund_use/kr", rows_u))
+    print(f"[공시 원문] 공급계약 {len(rows_c)} · 증권신고서 · 투자설명서 {len(rows_o)} · 방향 칸 {len(rows_d)} · 자유 문장 {len(rows_f)} · 풍문 {len(rows_r)} · 회차 {len(rows_s)} · 사슬 열쇠 {len(rows_k)} · 자금 목적 {len(rows_u)} · 실패 {fail} · 새로 적음 {n}")
     return n
 
 

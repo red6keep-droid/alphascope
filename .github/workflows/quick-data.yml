@@ -172,6 +172,8 @@ jobs:
               || git show $S:$P/radar/news.json > /tmp/news/radar.json || echo "::warning::미국 모은 기사(radar/news.json) 못 읽음"
             git show $S:$P/radar/detail_cache.json > /tmp/radar/detail_cache.json || rm -f /tmp/radar/detail_cache.json
             git show $S:$P/calendar.jsonl > /tmp/calendar.jsonl || true
+            # 미국 증권사 변경 기록(77종목) — 다른 종류 사슬 X4(실적 → 증권사)가 읽기만
+            mkdir -p /tmp/usbroker && { git archive $S $P/radar/records/broker | tar -x -C /tmp/usbroker || echo "::warning::미국 증권사 기록 못 읽음 — X4 미국 건너뜀"; }
           fi
           git fetch -q state report-state && git show FETCH_HEAD:experiments/daily-report/output/state/news_stories.json > /tmp/news/daily.json || true
           if git fetch -q state kr-state; then git archive FETCH_HEAD experiments/kr-stocks/data | tar -x && echo "한국 정식 상태: $(ls experiments/kr-stocks/data | wc -l)개"; fi
@@ -382,6 +384,9 @@ jobs:
             --kr /tmp/qcache/dart_list.json --kr experiments/kr-stocks/data/dart_list.json || echo "::warning::공시 원문 읽기 실패 — 공시 기록은 그대로"
           # 공시 사슬 — 같은 일의 단계(시작 · 진행 · 끝 · 끊김)끼리 짝을 지어 records/chains 에 덧붙임. 새 수집 · AI 0
           python experiments/chain_records.py --rec "${{ steps.state.outputs.rec }}" || echo "::warning::사슬 기록 실패 — 공시 기록은 그대로"
+          # 다른 종류 사슬 — X1 조달 → 쓰임 · X2 시설 투자 → 수주 · X3 구조조정 · X4 실적 → 증권사 · X5 매각 → 주주환원 · X6 거래처 → records/cross. 새 수집 · AI 0
+          python experiments/cross_records.py --rec "${{ steps.state.outputs.rec }}" --kr-broker experiments/kr-stocks/data/broker_tg.json \
+            --us-broker /tmp/usbroker || echo "::warning::다른 종류 사슬 실패 — 공시 기록은 그대로"
 
       # 간단 종목 판정 기록 — 덧붙이기만 하는 브랜치(force 없음, 이력 남김). 화면 · 게시와 상관없이 그날 판정을 남긴다.
       # 월별 파일(records/verdicts/YYYY-MM.jsonl) + 지금 판정(quick_last.json). 바뀐 것이 없으면 커밋하지 않는다

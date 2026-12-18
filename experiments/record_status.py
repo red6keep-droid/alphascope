@@ -61,6 +61,8 @@ REGISTRY = [
     ("한국 풍문 · 보도 공시 원문 — 주제 · 매체 · 보도일 · 거래소 요구일 · 다음 공시 기한", "이슈", "quick-records", r"^records/rumors/kr/\d{4}-\d{2}\.jsonl$", "line"),   # 2026-12-18
     ("한국 증자 · 사채 공시 원문 — 회차 · 이사회 결의일 · 새 주식 수", "이슈", "quick-records", r"^records/series/kr/\d{4}-\d{2}\.jsonl$", "line"),   # 2026-12-18
     ("공시 사슬 — 같은 일의 단계끼리 짝(시작 · 진행 · 끝 · 끊김, 한국 · 미국)", "이슈", "quick-records", r"^records/chains/(kr|us)/\d{4}-\d{2}\.jsonl$", "line"),   # 2026-12-18
+    ("한국 증자 · 사채 공시 원문 — 자금 목적 여섯 칸", "이슈", "quick-records", r"^records/fund_use/kr/\d{4}-\d{2}\.jsonl$", "line"),   # 2026-12-18
+    ("다른 종류 사슬 — 조달 → 쓰임 · 시설 투자 → 수주 · 구조조정 · 실적 → 증권사 · 매각 → 주주환원 · 거래처(한국 · 미국)", "이슈", "quick-records", r"^records/cross/(kr|us)/\d{4}-\d{2}\.jsonl$", "line"),   # 2026-12-18
     ("방송 이슈 분류", "이슈", "media-state", r"/records/(issues|verdicts)/\d{4}(-\d{2})?\.jsonl$", "line"),
     ("인물 발언 분류", "이슈", "radar-state", r"/records/(issues|verdicts)/\d{4}(-\d{2})?\.jsonl$", "line"),
     ("한국 기사 사건별 사실 (날짜 파일)", "이슈", "kr-facts", r"^kr/facts/(\d{4}-\d{2}-\d{2})\.json$", "name"),
