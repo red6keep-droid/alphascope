@@ -22,6 +22,13 @@
 },
 {
 "date": "2026-12-19",
+"slot": "am",
+"mood": "strong_up",
+"subject_tag": "corporate",
+"file": "us-strong_up-02-bright-finance.webp"
+},
+{
+"date": "2026-12-19",
 "slot": "pm",
 "mood": "strong_up",
 "subject_tag": "tech",
