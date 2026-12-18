@@ -364,7 +364,7 @@ def disclaim():
 
 
 # 다시 시작 확인 창 (팝업 통일 기준: 제목 19/28 · 닫기 테두리 네모 32)
-RESET_POP = ("""<style>[data-mi-pop][hidden]{display:none !important;}</style><div data-mi-pop="reset" hidden style="position:fixed;inset:0;z-index:60;background:rgba(15,23,42,.45);display:flex;align-items:center;justify-content:center;padding:16px;">
+RESET_POP = ("""<style>[data-mi-pop][hidden]{display:none !important;}</style><div data-mi-pop="reset" hidden style="position:fixed;inset:0;z-index:60;background:rgba(15,23,42,.45);display:flex;align-items:center;justify-content:center;padding:16px;overscroll-behavior:contain;touch-action:none;">
 <div style="width:100%;max-width:420px;box-sizing:border-box;background:#fff;border-radius:12px;padding:20px;">
 <div style="font-size:19px;line-height:28px;font-weight:700;color:#111;">다시 시작할까요?</div>
 <div style="font-size:16px;line-height:26px;color:#333;margin:8px 0 16px;word-break:keep-all;">보유 종목 · 현금 · 체결 대기 주문이 지워지고 10억 원으로 시작합니다. 지금 회차(1회차 · ▼ 2.4%)는 기록에 남고, 그 회차에 낼 세금은 빠지지 않고 기록으로만 남습니다. 2026년에 남는 다시 시작은 1장입니다.</div>
@@ -647,8 +647,8 @@ def stock_page(base, out, s, hold, demo):
 # ─────────────────────────── 공통 ───────────────────────────
 
 POP_JS = ("<script>(function(){document.querySelectorAll('[data-mock]').forEach(function(e){e.addEventListener('click',function(ev){ev.preventDefault();});});"
-          "document.querySelectorAll('[data-mi-open]').forEach(function(b){b.addEventListener('click',function(){var p=document.querySelector('[data-mi-pop='+b.getAttribute('data-mi-open')+']');if(p)p.hidden=false;});});"
-          "document.querySelectorAll('[data-mi-close]').forEach(function(b){b.addEventListener('click',function(){b.closest('[data-mi-pop]').hidden=true;});});})();</script>")
+          "document.querySelectorAll('[data-mi-open]').forEach(function(b){b.addEventListener('click',function(){var p=document.querySelector('[data-mi-pop='+b.getAttribute('data-mi-open')+']');if(p){p.hidden=false;window.nfSheetLock(true);}});});"
+          "document.querySelectorAll('[data-mi-close]').forEach(function(b){b.addEventListener('click',function(){b.closest('[data-mi-pop]').hidden=true;window.nfSheetLock(false);});});})();</script>")   # 팝업이 열린 동안 뒤 화면 멈춤 (테마 nfSheetLock)
 
 
 # ─────────────────────────── 하단 메뉴 두 줄 + 토글 · 내 사진 → 내 정보 ───────────────────────────

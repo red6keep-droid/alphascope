@@ -1104,9 +1104,9 @@ def write(body, name, signed, edit=False, title=None, back=None, here="my", sub=
 PICKER = [""]
 # `⊕ 보유 종목 추가` = 아래에서 입력 창이 올라온다(늘 떠 있지 않음). 닫기 = X · 어두운 바깥. 테마 탭 칸 밖(body)으로 옮겨 화면 전체 위에 띄운다
 ADD_JS = ("<script>(function(){function sheet(){return document.querySelector('[data-ms-sheet]');}"
-          "function open(){var sh=sheet();if(!sh)return;if(sh.parentNode!==document.body)document.body.appendChild(sh);sh.hidden=false;document.body.classList.add('menu-open');"
+          "function open(){var sh=sheet();if(!sh)return;if(sh.parentNode!==document.body)document.body.appendChild(sh);sh.hidden=false;document.body.classList.add('menu-open');window.nfSheetLock(true);"
           "requestAnimationFrame(function(){requestAnimationFrame(function(){sh.classList.add('on');});});}"   # 한 번 그린 뒤 on → 밑에서 올라옴
-          "function close(){var sh=sheet();sh.classList.remove('on');document.body.classList.remove('menu-open');setTimeout(function(){if(!sh.classList.contains('on'))sh.hidden=true;},300);}"
+          "function close(){var sh=sheet();sh.classList.remove('on');document.body.classList.remove('menu-open');window.nfSheetLock(false);setTimeout(function(){if(!sh.classList.contains('on'))sh.hidden=true;},300);}"
           "document.addEventListener('click',function(e){var sh=sheet(),b;if(e.target.closest('[data-ms-add]')){open();return;}"
           "if(sh&&(e.target.closest('[data-ms-sheet-x]')||e.target===sh)){close();return;}"
           "if(e.target.closest('[data-ms-dirty]')){document.querySelectorAll('[data-ms-save]').forEach(function(x){x.hidden=false;});return;}"   # 칸 안 저장 · 삭제 = 바뀐 것 있음 → 끝 줄 저장

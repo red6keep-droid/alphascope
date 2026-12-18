@@ -2973,6 +2973,27 @@ body, body * { word-break: normal !important; overflow-wrap: break-word !importa
         var STOCKS_URL = GH + 'stocks.json';   /* 관심 종목 · 섹터 상위 종목 (experiments/stock-radar/home_feed.py, 하루 1회) */
         var NEWS_URL = GH + 'news.json';
 
+        /* 창 · 서랍이 열린 동안 뒤 화면 멈추기 — 폰 브라우저는 실제로 html 을 굴리므로 body 에만 overflow:hidden 을 걸면
+           손가락 스크롤이 뒤 화면으로 넘어간다. 열 때 지금 자리를 기억해 body 를 그 자리에 세우고 닫을 때 되돌린다.
+           창이 겹쳐 열려도 세어서 마지막 하나가 닫힐 때만 풀린다. 목업 · 화면 코드도 이 함수를 부른다(window.nfSheetLock). */
+        if (!window.nfSheetLock) {
+          var lockY = 0, lockN = 0;
+          window.nfSheetLock = function (on) {
+            var b = document.body, h = document.documentElement;
+            if (on) {
+              if (lockN++) return;
+              lockY = window.scrollY || h.scrollTop || 0;
+              b.style.position = 'fixed'; b.style.top = (-lockY) + 'px'; b.style.left = '0'; b.style.right = '0'; b.style.width = '100%';
+              h.style.overflow = 'hidden';
+            } else {
+              if (lockN && --lockN) return;
+              lockN = 0;
+              b.style.position = ''; b.style.top = ''; b.style.left = ''; b.style.right = ''; b.style.width = '';
+              h.style.overflow = ''; window.scrollTo(0, lockY);
+            }
+          };
+        }
+
         /* ---------------------------------------------------------------- utils */
 
         function fmt(n, digits) {
@@ -4984,6 +5005,7 @@ body, body * { word-break: normal !important; overflow-wrap: break-word !importa
           menu.classList.toggle('is-open', open);
           overlay.hidden = !open;
           document.body.classList.toggle('menu-open', open);
+          window.nfSheetLock(open);
           if (open) closeBtn.focus(); else toggle.focus();
         }
         toggle.addEventListener('click', function () { setMenu(toggle.getAttribute('aria-expanded') !== 'true'); });
@@ -6066,13 +6088,13 @@ body, body * { word-break: normal !important; overflow-wrap: break-word !importa
           var src = a.tagName === 'IMG' ? a : a.querySelector('img'); im.src = (src && src.currentSrc) || a.getAttribute('href') || (src && src.src);
           im.alt = (src && src.alt) || '';
           pop.querySelector('.img-pop-title').textContent = (src && src.alt) || '그래프';
-          pop.hidden = false; document.body.classList.add('menu-open');   /* 뒤 화면 스크롤 잠금 (메뉴 서랍과 같은 규칙) */
+          pop.hidden = false; document.body.classList.add('menu-open'); window.nfSheetLock(true);   /* 뒤 화면 스크롤 잠금 (메뉴 서랍과 같은 규칙) */
           var go = function () { size(im.naturalWidth); box.scrollLeft = box.scrollWidth; pop.querySelector('.rt-pop-close').focus({ preventScroll: true }); };
           if (im.complete && im.naturalWidth) go(); else im.onload = go;
         }
         function close() {
           if (pop.hidden) return;
-          pop.hidden = true; document.body.classList.remove('menu-open');
+          pop.hidden = true; document.body.classList.remove('menu-open'); window.nfSheetLock(false);
           if (last) { try { last.focus({ preventScroll: true }); } catch (e) { last.focus(); } }
         }
         [].slice.call(links).forEach(function (a) { a.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); open(a); }); });   /* stopPropagation: 홈 카드(글 링크) 안의 그래프는 글로 가지 않고 팝업만 */
@@ -6310,13 +6332,21 @@ body, body * { word-break: normal !important; overflow-wrap: break-word !importa
          iOS 는 overflow 만으로 안 막혀서 열 때 스크롤 위치를 고정(position:fixed + top)하고 닫을 때 되돌린다 */
       (function () {
         'use strict';
-        var y = 0, locked = false, root = document.documentElement;
+        var y = 0, locked = false, skip = false, root = document.documentElement;
         function sync() {
           var open = [].some.call(document.querySelectorAll('.rt-pop'), function (p) { return !p.hidden; });
           if (open === locked) return;
           locked = open;
-          if (open) { y = window.scrollY; root.classList.add('pop-lock'); document.body.style.cssText += ';position:fixed;top:' + (-y) + 'px;left:0;right:0;'; }
-          else { root.classList.remove('pop-lock'); document.body.style.position = ''; document.body.style.top = ''; document.body.style.left = ''; document.body.style.right = ''; window.scrollTo(0, y); }
+          if (open) {
+            skip = document.body.style.position === 'fixed';   /* 다른 창(window.nfSheetLock — 서랍 · 주문 창 · 입력 창)이 이미 뒤 화면을 세워 두었으면 그대로 둔다 */
+            root.classList.add('pop-lock');
+            if (skip) return;
+            y = window.scrollY; document.body.style.cssText += ';position:fixed;top:' + (-y) + 'px;left:0;right:0;';
+          } else {
+            root.classList.remove('pop-lock');
+            if (skip) { skip = false; return; }
+            document.body.style.position = ''; document.body.style.top = ''; document.body.style.left = ''; document.body.style.right = ''; window.scrollTo(0, y);
+          }
         }
         new MutationObserver(sync).observe(document.body, { subtree: true, childList: true, attributes: true, attributeFilter: ['hidden'] });
       })();

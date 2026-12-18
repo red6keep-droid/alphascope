@@ -1981,6 +1981,27 @@ body, body * { word-break: normal !important; overflow-wrap: break-word !importa
         var STOCKS_URL = GH + 'stocks.json';   /* 관심 종목 · 섹터 상위 종목 (experiments/stock-radar/home_feed.py, 하루 1회) */
         var NEWS_URL = GH + 'news.json';
 
+        /* 창 · 서랍이 열린 동안 뒤 화면 멈추기 — 폰 브라우저는 실제로 html 을 굴리므로 body 에만 overflow:hidden 을 걸면
+           손가락 스크롤이 뒤 화면으로 넘어간다. 열 때 지금 자리를 기억해 body 를 그 자리에 세우고 닫을 때 되돌린다.
+           창이 겹쳐 열려도 세어서 마지막 하나가 닫힐 때만 풀린다. 목업 · 화면 코드도 이 함수를 부른다(window.nfSheetLock). */
+        if (!window.nfSheetLock) {
+          var lockY = 0, lockN = 0;
+          window.nfSheetLock = function (on) {
+            var b = document.body, h = document.documentElement;
+            if (on) {
+              if (lockN++) return;
+              lockY = window.scrollY || h.scrollTop || 0;
+              b.style.position = 'fixed'; b.style.top = (-lockY) + 'px'; b.style.left = '0'; b.style.right = '0'; b.style.width = '100%';
+              h.style.overflow = 'hidden';
+            } else {
+              if (lockN && --lockN) return;
+              lockN = 0;
+              b.style.position = ''; b.style.top = ''; b.style.left = ''; b.style.right = ''; b.style.width = '';
+              h.style.overflow = ''; window.scrollTo(0, lockY);
+            }
+          };
+        }
+
         /* ---------------------------------------------------------------- utils */
 
         function fmt(n, digits) {
@@ -3992,6 +4013,7 @@ body, body * { word-break: normal !important; overflow-wrap: break-word !importa
           menu.classList.toggle('is-open', open);
           overlay.hidden = !open;
           document.body.classList.toggle('menu-open', open);
+          window.nfSheetLock(open);
           if (open) closeBtn.focus(); else toggle.focus();
         }
         toggle.addEventListener('click', function () { setMenu(toggle.getAttribute('aria-expanded') !== 'true'); });
@@ -5074,13 +5096,13 @@ body, body * { word-break: normal !important; overflow-wrap: break-word !importa
           var src = a.tagName === 'IMG' ? a : a.querySelector('img'); im.src = (src && src.currentSrc) || a.getAttribute('href') || (src && src.src);
           im.alt = (src && src.alt) || '';
           pop.querySelector('.img-pop-title').textContent = (src && src.alt) || '그래프';
-          pop.hidden = false; document.body.classList.add('menu-open');   /* 뒤 화면 스크롤 잠금 (메뉴 서랍과 같은 규칙) */
+          pop.hidden = false; document.body.classList.add('menu-open'); window.nfSheetLock(true);   /* 뒤 화면 스크롤 잠금 (메뉴 서랍과 같은 규칙) */
           var go = function () { size(im.naturalWidth); box.scrollLeft = box.scrollWidth; pop.querySelector('.rt-pop-close').focus({ preventScroll: true }); };
           if (im.complete && im.naturalWidth) go(); else im.onload = go;
         }
         function close() {
           if (pop.hidden) return;
-          pop.hidden = true; document.body.classList.remove('menu-open');
+          pop.hidden = true; document.body.classList.remove('menu-open'); window.nfSheetLock(false);
           if (last) { try { last.focus({ preventScroll: true }); } catch (e) { last.focus(); } }
         }
         [].slice.call(links).forEach(function (a) { a.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); open(a); }); });   /* stopPropagation: 홈 카드(글 링크) 안의 그래프는 글로 가지 않고 팝업만 */
@@ -5318,13 +5340,21 @@ body, body * { word-break: normal !important; overflow-wrap: break-word !importa
          iOS 는 overflow 만으로 안 막혀서 열 때 스크롤 위치를 고정(position:fixed + top)하고 닫을 때 되돌린다 */
       (function () {
         'use strict';
-        var y = 0, locked = false, root = document.documentElement;
+        var y = 0, locked = false, skip = false, root = document.documentElement;
         function sync() {
           var open = [].some.call(document.querySelectorAll('.rt-pop'), function (p) { return !p.hidden; });
           if (open === locked) return;
           locked = open;
-          if (open) { y = window.scrollY; root.classList.add('pop-lock'); document.body.style.cssText += ';position:fixed;top:' + (-y) + 'px;left:0;right:0;'; }
-          else { root.classList.remove('pop-lock'); document.body.style.position = ''; document.body.style.top = ''; document.body.style.left = ''; document.body.style.right = ''; window.scrollTo(0, y); }
+          if (open) {
+            skip = document.body.style.position === 'fixed';   /* 다른 창(window.nfSheetLock — 서랍 · 주문 창 · 입력 창)이 이미 뒤 화면을 세워 두었으면 그대로 둔다 */
+            root.classList.add('pop-lock');
+            if (skip) return;
+            y = window.scrollY; document.body.style.cssText += ';position:fixed;top:' + (-y) + 'px;left:0;right:0;';
+          } else {
+            root.classList.remove('pop-lock');
+            if (skip) { skip = false; return; }
+            document.body.style.position = ''; document.body.style.top = ''; document.body.style.left = ''; document.body.style.right = ''; window.scrollTo(0, y);
+          }
         }
         new MutationObserver(sync).observe(document.body, { subtree: true, childList: true, attributes: true, attributeFilter: ['hidden'] });
       })();
@@ -6124,7 +6154,7 @@ body, body * { word-break: normal !important; overflow-wrap: break-word !importa
           latest(a.getAttribute('data-latest')).then(go);
         }, true);
       })();
-      </script><script>(function(){function go(){var b=document.querySelector('[data-head-label]');if(b){var l=document.querySelector('.post-title-label')||document.querySelector('.post-title');if(l)l.textContent=b.getAttribute('data-head-label');}document.querySelectorAll('[data-mock]').forEach(function(e){e.addEventListener('click',function(ev){ev.preventDefault();});});document.querySelectorAll('[data-ms-open]').forEach(function(btn){btn.addEventListener('click',function(){var k=btn.getAttribute('data-ms-open');document.querySelectorAll('[data-ms-panel]').forEach(function(p){p.hidden=p.getAttribute('data-ms-panel')!==k||!p.hidden;});trash();});});function trash(){document.querySelectorAll('[data-ms-trash]').forEach(function(t){var i=t.getAttribute('data-ms-trash'),o=function(k){var p=document.querySelector('[data-ms-panel="'+k+'"]');return p&&!p.hidden;};var on=o('edit-'+i)||o('del-'+i);t.hidden=!on;var pn=document.querySelector('[data-ms-pen="'+i+'"]');if(pn)pn.hidden=on;var rw=document.querySelector('[data-ms-row="'+i+'"]');if(rw)rw.classList.toggle('on',on);});}document.querySelectorAll('[data-ms-x]').forEach(function(x){x.addEventListener('click',function(){var i=x.getAttribute('data-ms-x');['edit-','del-'].forEach(function(k){var p=document.querySelector('[data-ms-panel="'+k+i+'"]');if(p)p.hidden=true;});trash();});});document.querySelectorAll('[data-ms-close]').forEach(function(b){b.addEventListener('click',function(){var p=b.closest('[data-ms-panel]');if(p)p.hidden=true;trash();});});document.querySelectorAll('[data-ms-panel^=edit]').forEach(function(p){var segs=p.querySelectorAll('[data-ms-seg]');function pick(k){segs.forEach(function(x){var on=x.getAttribute('data-ms-seg')===k;x.setAttribute('aria-selected',on?'true':'false');});p.querySelectorAll('[data-ms-sub]').forEach(function(x){x.hidden=x.getAttribute('data-ms-sub')!==k;});}segs.forEach(function(x){x.addEventListener('click',function(){pick(x.getAttribute('data-ms-seg'));});});pick('buy');var pv=p.querySelector('[data-ms-preview]'),bq=p.querySelector('[data-ms-bq]'),bp=p.querySelector('[data-ms-bp]');function num(v){return parseFloat(String(v||'').replace(/,/g,''))||0;}function upd(){var q=num(pv.getAttribute('data-q')),a=num(pv.getAttribute('data-a')),c=pv.getAttribute('data-cur'),nq=num(bq.value),np=num(bp.value);var f=function(v){return c==='$'?'$'+v.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2}):Math.round(v).toLocaleString('ko-KR')+' 원';};if(nq>0&&np>0){var tq=q+nq;pv.textContent='저장하면 '+tq.toLocaleString('ko-KR')+'주 · 새 평균 '+f((q*a+nq*np)/tq);}else pv.textContent='지금 '+q.toLocaleString('ko-KR')+'주 · 평균 '+f(a);}[bq,bp].forEach(function(x){x.addEventListener('input',upd);});upd();});}if(document.readyState==='complete')go();else window.addEventListener('load',go);})();</script><style>[data-mi-pop][hidden]{display:none !important;}</style><div data-mi-pop="reset" hidden style="position:fixed;inset:0;z-index:60;background:rgba(15,23,42,.45);display:flex;align-items:center;justify-content:center;padding:16px;">
+      </script><script>(function(){function go(){var b=document.querySelector('[data-head-label]');if(b){var l=document.querySelector('.post-title-label')||document.querySelector('.post-title');if(l)l.textContent=b.getAttribute('data-head-label');}document.querySelectorAll('[data-mock]').forEach(function(e){e.addEventListener('click',function(ev){ev.preventDefault();});});document.querySelectorAll('[data-ms-open]').forEach(function(btn){btn.addEventListener('click',function(){var k=btn.getAttribute('data-ms-open');document.querySelectorAll('[data-ms-panel]').forEach(function(p){p.hidden=p.getAttribute('data-ms-panel')!==k||!p.hidden;});trash();});});function trash(){document.querySelectorAll('[data-ms-trash]').forEach(function(t){var i=t.getAttribute('data-ms-trash'),o=function(k){var p=document.querySelector('[data-ms-panel="'+k+'"]');return p&&!p.hidden;};var on=o('edit-'+i)||o('del-'+i);t.hidden=!on;var pn=document.querySelector('[data-ms-pen="'+i+'"]');if(pn)pn.hidden=on;var rw=document.querySelector('[data-ms-row="'+i+'"]');if(rw)rw.classList.toggle('on',on);});}document.querySelectorAll('[data-ms-x]').forEach(function(x){x.addEventListener('click',function(){var i=x.getAttribute('data-ms-x');['edit-','del-'].forEach(function(k){var p=document.querySelector('[data-ms-panel="'+k+i+'"]');if(p)p.hidden=true;});trash();});});document.querySelectorAll('[data-ms-close]').forEach(function(b){b.addEventListener('click',function(){var p=b.closest('[data-ms-panel]');if(p)p.hidden=true;trash();});});document.querySelectorAll('[data-ms-panel^=edit]').forEach(function(p){var segs=p.querySelectorAll('[data-ms-seg]');function pick(k){segs.forEach(function(x){var on=x.getAttribute('data-ms-seg')===k;x.setAttribute('aria-selected',on?'true':'false');});p.querySelectorAll('[data-ms-sub]').forEach(function(x){x.hidden=x.getAttribute('data-ms-sub')!==k;});}segs.forEach(function(x){x.addEventListener('click',function(){pick(x.getAttribute('data-ms-seg'));});});pick('buy');var pv=p.querySelector('[data-ms-preview]'),bq=p.querySelector('[data-ms-bq]'),bp=p.querySelector('[data-ms-bp]');function num(v){return parseFloat(String(v||'').replace(/,/g,''))||0;}function upd(){var q=num(pv.getAttribute('data-q')),a=num(pv.getAttribute('data-a')),c=pv.getAttribute('data-cur'),nq=num(bq.value),np=num(bp.value);var f=function(v){return c==='$'?'$'+v.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2}):Math.round(v).toLocaleString('ko-KR')+' 원';};if(nq>0&&np>0){var tq=q+nq;pv.textContent='저장하면 '+tq.toLocaleString('ko-KR')+'주 · 새 평균 '+f((q*a+nq*np)/tq);}else pv.textContent='지금 '+q.toLocaleString('ko-KR')+'주 · 평균 '+f(a);}[bq,bp].forEach(function(x){x.addEventListener('input',upd);});upd();});}if(document.readyState==='complete')go();else window.addEventListener('load',go);})();</script><style>[data-mi-pop][hidden]{display:none !important;}</style><div data-mi-pop="reset" hidden style="position:fixed;inset:0;z-index:60;background:rgba(15,23,42,.45);display:flex;align-items:center;justify-content:center;padding:16px;overscroll-behavior:contain;touch-action:none;">
 <div style="width:100%;max-width:420px;box-sizing:border-box;background:#fff;border-radius:12px;padding:20px;">
 <div style="font-size:19px;line-height:28px;font-weight:700;color:#111;">다시 시작할까요?</div>
 <div style="font-size:16px;line-height:26px;color:#333;margin:8px 0 16px;word-break:keep-all;">보유 종목 · 현금 · 체결 대기 주문이 지워지고 10억 원으로 시작합니다. 지금 회차(1회차 · ▼ 2.4%)는 기록에 남고, 그 회차에 낼 세금은 빠지지 않고 기록으로만 남습니다. 2026년에 남는 다시 시작은 1장입니다.</div>
@@ -6208,7 +6238,7 @@ sh.querySelector('[data-fx-go]').addEventListener('click',function(){close();
  var t=document.createElement('div');t.className='cv-toast is-in ta-c is-multi';t.innerHTML='<span class="tc"><img src="'+(sh.dataset.stk||'')+'" alt="" width="80" height="80" style="width:80px;height:80px;"></span><span class="tt">달러 → 원화 바꾸기를<br>접수했습니다.</span>';
  document.body.appendChild(t);setTimeout(function(){t.classList.add('is-out');setTimeout(function(){t.remove();},250);},1800);});
 if(/[?&]fx=1/.test(location.search))window.addEventListener('load',function(){setTimeout(open,300);});
-})();</script><script>(function(){document.querySelectorAll('[data-mock]').forEach(function(e){e.addEventListener('click',function(ev){ev.preventDefault();});});document.querySelectorAll('[data-mi-open]').forEach(function(b){b.addEventListener('click',function(){var p=document.querySelector('[data-mi-pop='+b.getAttribute('data-mi-open')+']');if(p)p.hidden=false;});});document.querySelectorAll('[data-mi-close]').forEach(function(b){b.addEventListener('click',function(){b.closest('[data-mi-pop]').hidden=true;});});})();</script><style>
+})();</script><script>(function(){document.querySelectorAll('[data-mock]').forEach(function(e){e.addEventListener('click',function(ev){ev.preventDefault();});});document.querySelectorAll('[data-mi-open]').forEach(function(b){b.addEventListener('click',function(){var p=document.querySelector('[data-mi-pop='+b.getAttribute('data-mi-open')+']');if(p){p.hidden=false;window.nfSheetLock(true);}});});document.querySelectorAll('[data-mi-close]').forEach(function(b){b.addEventListener('click',function(){b.closest('[data-mi-pop]').hidden=true;window.nfSheetLock(false);});});})();</script><style>
 @media (max-width:900px){
  .as-tabbar{grid-template-columns:repeat(6,1fr) !important;}
  .as-tabbar.mi-two[data-set=a]{grid-template-columns:repeat(6,1fr) 52px !important;}

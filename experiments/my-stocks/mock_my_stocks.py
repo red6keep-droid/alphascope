@@ -231,11 +231,11 @@ def icon_btn(glyph, label, attrs=""):
 
 
 # `보유 종목 추가` = 늘 떠 있지 않고, `⊕ 보유 종목 추가`를 누를 때만 화면 아래에서 올라오는 창(뒤는 어둡게). 닫기 = X · 바깥 누르기 (12-14 밤 사용자)
-SHEET_CSS = (f"<style>.ms-sheet{{position:fixed;left:0;right:0;top:0;bottom:0;z-index:1000;display:flex;align-items:flex-end;justify-content:center;background:rgba(15,23,42,0);transition:background .25s ease;}}"
+SHEET_CSS = (f"<style>.ms-sheet{{position:fixed;left:0;right:0;top:0;bottom:0;z-index:1000;display:flex;align-items:flex-end;justify-content:center;background:rgba(15,23,42,0);transition:background .25s ease;overscroll-behavior:contain;touch-action:none;}}"
              f".ms-sheet.on{{background:rgba(15,23,42,.45);}}.ms-sheet-box{{transform:translateY(100%);transition:transform .28s cubic-bezier(.2,.8,.2,1);}}.ms-sheet.on .ms-sheet-box{{transform:none;}}"   # 열 때 밑에서 올라옴 · 닫을 때 내려감 (12-14 밤 사용자)
              f"@media (prefers-reduced-motion:reduce){{.ms-sheet,.ms-sheet-box{{transition:none;}}}}"
              f".ms-sheet[hidden]{{display:none;}}"
-             f".ms-sheet-box{{width:100%;max-width:980px;box-sizing:border-box;background:#fff;border-radius:16px 16px 0 0;padding:0 14px calc(14px + env(safe-area-inset-bottom));box-shadow:0 -4px 16px rgba(15,23,42,.08);}}"
+             f".ms-sheet-box{{width:100%;max-width:980px;box-sizing:border-box;max-height:88vh;overflow-y:auto;touch-action:pan-y;overscroll-behavior:contain;background:#fff;border-radius:16px 16px 0 0;padding:0 14px calc(14px + env(safe-area-inset-bottom));box-shadow:0 -4px 16px rgba(15,23,42,.08);}}"
              f".ms-sheet-head{{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 -14px 12px;padding:14px 14px;border-bottom:1px solid #E2E8F0;}}"
              f".ms-sheet-head b{{font-size:17px;line-height:24px;font-weight:700;color:#111;}}"
              f".ms-sheet-x{{flex:none;display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;padding:0;border:1px solid #E2E8F0;border-radius:8px;background:#fff;color:#111;cursor:pointer;}}"
