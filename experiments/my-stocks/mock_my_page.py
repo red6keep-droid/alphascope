@@ -178,6 +178,12 @@ WHAT = (("bars", "수익금 · 수익률", "적어 둔 수량 · 평균 매수�
         ("person", "로그인 없이", "적은 내용은 이 브라우저에만 저장합니다"),
         ("building", "계좌 연결 없음", "증권사 계좌는 연결하지 않습니다. 직접 적은 숫자만 씁니다"))
 
+WHAT_B = (("target", "종목 · 수량 · 평균 매수가", "적어 두면 나머지는 Newfact 가 계산합니다."),
+          ("clock", "장이 끝나면 다시 계산", "수익금 · 수익률은 그날 종가가 나온 뒤 새로 계산합니다."),
+          ("news", "한 화면에서 함께 보기", "보유 종목의 추세 · 다음 실적 발표 · 최근 뉴스를 모아 봅니다."),
+          ("person", "로그인 없이", "적은 내용은 이 브라우저에만 저장합니다."),
+          ("building", "계좌 연결 없음", "증권사 계좌는 연결하지 않습니다. 직접 적은 숫자만 씁니다."))
+
 
 FLOW_END = "2026-12-11"   # 목업 마지막 날(금)
 
@@ -539,10 +545,27 @@ def record_tabs(rec, by_sym, avg_map, why=None, paid=True, tail="", switch=True,
     return subtabs("rec", [("매수", rec_list(buys, "매수")), ("매도", rec_list(sells, "매도")), ("수익률", profit)], top=0 if switch else 4, switch=switch).replace('data-sub="rec:', f'data-sub="rec{"" if paid else "mi"}:').replace('data-subp="rec:', f'data-subp="rec{"" if paid else "mi"}:')
 
 
-def hold_empty():
+def what_card(style):
+    """`무엇을 하나요?` 두 시안 (12-18 사용자).
+      a = 모의투자 빈 지갑 `주문 가능 금액` 카드 꼴 — ※ 작은 제목 · 줄 앞 회색 원 아이콘 · 이름 아래 설명.
+      b = 모의투자 시작 전 `어떻게 하나요?` 꼴 — 구획 제목 · 카드 줄(dk.crow), 이름 앞에 같은 아이콘 · 이름 아래 설명."""
+    if style == "b":
+        rows = "".join(dk.crow(f'<span style="display:inline-block;vertical-align:middle;margin-right:6px;">{dk.soft_icon(k)}</span>'
+                               f'<span style="vertical-align:middle;">{esc(n)}</span>', "", esc(sb), first=(i == 0), sub_block=True)
+                       for i, (k, n, sb) in enumerate(WHAT_B))
+        return dk.section("무엇을 하나요?", f'<div data-cards="1" style="margin:0 0 8px;"><span data-grid="2" style="{dk.MULTI}">{rows}</span></div>', one_line=True)
+    rows = "".join(f'<span style="{dk.MULTI_ROW}{"" if i == 0 else dk.MULTI_SEP}align-items:flex-start;white-space:normal;">'
+                   f'<span style="display:flex;align-items:flex-start;gap:6px;min-width:0;"><span style="flex:none;margin-top:1px;">{dk.soft_icon(k)}</span>'
+                   f'<span style="min-width:0;"><span style="display:block;font-size:16px;line-height:24px;font-weight:700;color:#111;">{esc(n)}</span>'
+                   f'<span style="display:block;font-size:{dk.TINY};line-height:{dk.LH_TINY};color:{dk.SUB};word-break:keep-all;">{esc(sb)}</span></span></span></span>'
+                   for i, (k, n, sb) in enumerate(WHAT))
+    return (f'<div style="display:flex;align-items:center;margin:24px 0 8px;padding:0 {dk.ALIGN_PX}px;">{dk.CHART_TITLE}무엇을 하나요?</span></div>'
+            f'<div data-cards="1" style="margin:0 0 8px;"><span style="{dk.MULTI}">{rows}</span></div>')
+
+
+def hold_empty(what="a"):
     """보유 종목이 비었을 때 — 모의투자 빈 지갑 첫 화면(invest_new)과 같은 구성 (12-18 사용자).
-      가운데 제목 두 줄 → 캐릭터 그림 → 주황 `보유 종목 추가` → 회색 카드(점 세 줄) → 받아 오기 한 줄 → `무엇을 하나요?` 카드.
-      `무엇을 하나요?` = 빈 지갑의 `주문 가능 금액` 카드 꼴 — ※ 작은 제목 · 줄 앞 회색 원 아이콘 · 이름 아래 설명.
+      제목 두 줄(위 62) → 캐릭터 그림 → 주황 `보유 종목 추가` → 받아 오기 한 줄(위 30) → 회색 카드(점 세 줄) → `무엇을 하나요?`.
       그림 = 수첩에 적는 상승이 · 종목 카드를 건네는 하락이(12-18 사용자 그림, 원본 = my-stocks/src/my_hold_note.png).
       그림 틀 = 빈 지갑 그림과 같게 720x320 흰 바탕 · 내용 높이 290(위아래 15 여백) · 가로 가운데."""
     plus = ('<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true" style="flex:none;display:block;">'
@@ -555,31 +578,24 @@ def hold_empty():
     dot_rows = "".join(f'<span style="display:flex;align-items:flex-start;gap:7px;{"" if j == 0 else "margin-top:6px;"}">'
                        f'<span aria-hidden="true" style="flex:none;width:3px;height:3px;border-radius:50%;background:#333;margin-top:10px;"></span>'
                        f'<span style="min-width:0;">{esc(x)}</span></span>' for j, x in enumerate(dots))
-    first = (f'<div style="margin:12px 0 8px;text-align:center;">'
+    first = (f'<div style="margin:62px 0 8px;text-align:center;">'   # 제목 위 = 12 + 50 (12-18 사용자)
              f'<div style="font-size:18px;line-height:27px;font-weight:400;color:#111;word-break:keep-all;">'
              f'아직 적어 둔 종목이 없네요.<br>가진 종목을 적어 보세요!</div>'
              f'<img src="{MY_IMG.format("my_hold_note")}" alt="" width="720" height="320" style="display:block;margin:12px auto 0;width:min(50%,200px);height:auto;aspect-ratio:720/320;border-radius:0;">'
              f'{go}'
-             f'<p style="{MS.SMALL}text-align:center;padding-left:0;margin:10px 0 0;">다른 기기에서 쓰던 내용이 있나요? <a href="{RECV_PAGE}" style="color:#111;font-weight:700;text-decoration:underline;">받아 오기</a></p>'
+             f'<p style="{MS.SMALL}text-align:center;padding-left:0;margin:30px 0 0;">다른 기기에서 쓰던 내용이 있나요? <a href="{RECV_PAGE}" style="color:#111;font-weight:700;text-decoration:underline;">받아 오기</a></p>'   # 위 = 10 + 20 (12-18 사용자)
              f'<div style="margin-top:20px;text-align:left;background:#F1F5F9;border-radius:12px;padding:14px 14px;font-size:15px;line-height:22px;color:#333;white-space:normal;word-break:keep-all;">{dot_rows}</div>'
              f'<div style="height:12px;"></div></div>')
-    rows = "".join(f'<span style="{dk.MULTI_ROW}{"" if i == 0 else dk.MULTI_SEP}align-items:flex-start;white-space:normal;">'
-                   f'<span style="display:flex;align-items:flex-start;gap:6px;min-width:0;"><span style="flex:none;margin-top:1px;">{dk.soft_icon(k)}</span>'
-                   f'<span style="min-width:0;"><span style="display:block;font-size:16px;line-height:24px;font-weight:700;color:#111;">{esc(n)}</span>'
-                   f'<span style="display:block;font-size:{dk.TINY};line-height:{dk.LH_TINY};color:{dk.SUB};word-break:keep-all;">{esc(sb)}</span></span></span></span>'
-                   for i, (k, n, sb) in enumerate(WHAT))
-    what = (f'<div style="display:flex;align-items:center;margin:24px 0 8px;padding:0 {dk.ALIGN_PX}px;">{dk.CHART_TITLE}무엇을 하나요?</span></div>'
-            f'<div data-cards="1" style="margin:0 0 8px;"><span style="{dk.MULTI}">{rows}</span></div>')
-    return first + what
+    return first + what_card(what)
 
 
-def hold_tab(held):
+def hold_tab(held, what="a"):
     """보유 종목 탭 — 두 상태. 입력 창(`보유 종목 추가`)은 늘 떠 있지 않고 `⊕ 보유 종목 추가`를 누를 때만 아래에서 올라온다.
       empty = 아직 안 적음: 빈 카드 · `보유 종목 추가` 버튼 · 받아 오기 링크 · 무엇을 하나요?
       view  = 적어 둔 뒤: 총액 카드 · 콘텐츠 탭(미국 · 한국 · 자산 · 거래 · 수익) · 종목 탭 = 가격 | 차트 · 목록 끝 `종가 기준입니다` · `⊕ 보유 종목 추가`"""
     sheet = MS.add_form(held)[1]
     if not held:
-        return hold_empty() + sheet
+        return hold_empty(what) + sheet
     us = [h for h in held if h[0]["m"] == "us"]
     kr = [h for h in held if h[0]["m"] == "kr"]
     foot = hold_foot(MS.basis_text(trend=True))   # `종가 기준이며, 추세는 200일 평균선 기준입니다` 한 문장 (12-16 사용자)
@@ -1227,7 +1243,7 @@ def invest_new():
         """빈 탭 안내 = 카드 없이 화면 가운데 — 위 글(18/27 보통 #111 · 아래 15/23 #6B7280) → 27 띄우고 캐릭터 그림 (12-18 사용자: `아직 산 종목이 없네요` 같은 꼴).
         그림 = mock-invest/output/img/mi_empty_{img}.webp(16:9) — 아직 없으면 빈 카드 스티커를 임시로."""
         f = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "mock-invest", "output", "img", f"mi_empty_{img}.webp")
-        pic = (f'<img src="{MI_IMG.format("mi_empty_" + img)}" alt="" width="640" height="360" style="display:block;margin:27px auto 0;width:min(60%,240px);height:auto;aspect-ratio:16/9;">'
+        pic = (f'<img src="{MI_IMG.format("mi_empty_" + img)}" alt="" width="640" height="360" style="display:block;margin:27px auto 0;width:min(48%,192px);height:auto;aspect-ratio:16/9;">'
                if os.path.exists(f) else
                f'<img src="{MS.EMPTY_STK}" alt="" width="96" height="96" style="display:block;margin:27px auto 0;width:96px;height:96px;object-fit:contain;">')
         return (f'<div style="display:flex;flex-direction:column;justify-content:center;align-items:center;min-height:calc(100svh - 280px);text-align:center;word-break:keep-all;">'
@@ -1246,14 +1262,14 @@ def invest_new():
             + '<style>.post-shell .post-nav,.post-shell.ends-text .post-nav{border-bottom:0 !important;}</style>')   # 글 끝 목록 · TOP 줄 아래 구분선 빼기 (12-18 사용자)
 
 
-def page(held, by_name, signed, has_watch, mode="view"):
+def page(held, by_name, signed, has_watch, mode="view", what="a"):
     if mode == "edit":   # `보유 종목 편집` = 따로 한 화면 — MY 탭(보유 · 관심 · 글 · 전망) 없이
         WG_TAIL[:] = []
         return hold_edit(held)
     # 빈 머리 표시 — 테마 탭 장치는 `첫 data-cards/data-lead 부터 첫 h2 전까지`를 첫 탭 머리로 옮긴다(종목 모아보기와 같은 까닭).
     # 없으면 보유 종목이 빈 화면일 때 관심 탭의 숨은 목록 칸이 첫 data-cards 로 잡혀 관심 탭 내용이 보유 종목 탭으로 끌려갔다
     return (mc.CSS + '<span data-lead="1" hidden></span>'
-            + dk.section("보유 종목", hold_tab(held), tab="보유 종목", one_line=True)
+            + dk.section("보유 종목", hold_tab(held, what), tab="보유 종목", one_line=True)
             + dk.section("관심 종목", watch_tab(has_watch), tab="관심 종목", one_line=True)
             + dk.section("내가 쓴 글", posts_tab(signed), tab="내가 쓴 글", one_line=True))   # 내 전망 · 모의투자 · 뉴스 = 따로 페이지, 하단 MY 메뉴로 (12-16 사용자)
 
@@ -1391,6 +1407,7 @@ def main():
     write(page(held, by_name, True, True) + fill_pop(), "mock_my-page.html", True, doc="MY 페이지")        # 적어 둔 뒤 · 로그인함 · 정산 뒤 처음 열면 체결 팝업
     write(page(held, by_name, True, True, "edit"), EDIT_PAGE, True, edit=True, doc="보유 종목 편집")   # `종목 편집` 누른 뒤 = `보유 종목 편집` 화면
     write(page([], by_name, False, False), "mock_my-page-empty.html", False, doc="MY 페이지 · 처음 온 사람")
+    write(page([], by_name, False, False, what="b"), "mock_my-page-empty-b.html", False, doc="MY 페이지 · 처음 온 사람 · 무엇을 하나요 시안")   # 12-18 사용자: `무엇을 하나요?` 만 다른 꼴로 — 모의투자 시작 전 `어떻게 하나요?` 처럼
     _, tail = WG.watch_parts("us", "watch")   # 모의투자 페이지 = 관심 탭 없음 — `가격 | 차트` 스위치 · 차트 전체 화면에 쓰는 CSS · 차트 스크립트만
     WG_TAIL[:] = ["".join(re.findall(r"<style>.*?</style>|<script src=[^>]*></script>", WG.M.PAGE_CSS + tail, flags=re.S))]   # 알약 줄(sl-joined) 꼴 = 관심 탭 본문 CSS
     write(invest_page(), INVEST_PAGE, True, edit=True, title="모의투자", back="mock_my-page.html", here="invest", doc="모의투자")
