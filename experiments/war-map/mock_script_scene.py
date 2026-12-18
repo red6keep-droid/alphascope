@@ -1,6 +1,6 @@
 """전장 일지 — 대본 새 꼴 시안 목업: 카드마다 장면 한 토막 + 정보 자리 둘에 그날 값을 끼운 글.
 
-    python experiments/war-map/mock_script_scene.py <시안 JSON>
+    python experiments/war-map/mock_script_scene.py <시안 JSON> [앞 시안 JSON]
 
 시안 JSON = 카드마다 고정 문장(lines) · 정보 자리 A · B 의 종류별 문장 · 보일 조합(show) · 보기 값(days).
 카드마다 짧은 말이 들어온 날과 한도(원인 10자 · 소식 30자)를 꽉 채운 말이 들어온 날을 나란히 둔다.
@@ -62,7 +62,7 @@ def put(line, key, value):
     if mark not in line:
         return line
     v = "**" + value.rstrip(".") + "**"
-    if line.strip() == mark or line.endswith(" " + mark):      # 문장째 들어가는 빈칸(소식)
+    if key == "소식":                                          # 문장째 들어가는 빈칸
         return line.replace(mark, v + ".")
     for a, b in JOSA:
         if mark + a in line:
@@ -77,7 +77,7 @@ def text_of(card, day, size, ka, ia, kb, ib):
     out = []
     for l in card["lines"]:
         if l == "@A":
-            l = card["A"][ka][ia]
+            l = card["A"][ka][ia] if ka in card["A"] else ""
         elif l == "@B":
             l = card["B"][kb][ib]
         elif l in ("{세기}", "{고지}"):
@@ -98,15 +98,21 @@ def pic(cid):
     return "<img alt=''>"
 
 
-def card_html(card, days):
+def card_html(card, days, before=None):
     day = days[card["day"]]
     vs = []
+    if before:   # 앞 시안의 한도를 꽉 채운 보기 하나 — 고친 것과 견줘 보게
+        sh = next((x for x in before["show"] if x[0] == "long"), before["show"][0])
+        t = text_of(before, day, *sh)
+        body = re.sub(r"\*\*(.+?)\*\*", r"<b>\1</b>", esc(t))
+        vs.append(f"<div class='v'><h3>앞 시안 — 정보 문장이 따로 섬</h3><p class='len'>글자 수 {len(t.replace('**', ''))}</p><p class='t'>{body}</p></div>")
     for size, ka, ia, kb, ib in card["show"]:
         t = text_of(card, day, size, ka, ia, kb, ib)
         n = len(t.replace("**", ""))
         body = re.sub(r"\*\*(.+?)\*\*", r"<b>\1</b>", esc(t))
         tag = "한도를 꽉 채운 말이 들어온 날" if size == "long" else "짧은 말이 들어온 날"
-        vs.append(f"<div class='v'><h3 class='{size}'>{tag} — 정보 = {esc(ka)} · {esc(kb)}</h3>"
+        ka = "원인" if ka == "-" else ka
+        vs.append(f"<div class='v'><h3 class='{size}'>고친 시안 · {tag} — 정보 = {esc(ka)} · {esc(kb)}</h3>"
                   f"<p class='len'>글자 수 {n}</p><p class='t'>{body}</p></div>")
     raw = ["고정 문장 · 정보 자리"] + ["  " + l for l in card["lines"]]
     for s in ("A", "B"):
@@ -132,15 +138,16 @@ def lint(d):
                 if len(v.rstrip(".")) > n:
                     bad.append(f"{k} {len(v.rstrip('.'))}자 > {n}자: {v}")
     for c in d["cards"]:
-        for s in ("A", "B"):
-            for x in c[s].get("원인", []):
-                if any(t.strip().startswith("{원인}") for t in re.split(r"(?<=[.!?])\s+", x)):
-                    bad.append(f"{c['id']} 원인이 문장 첫머리: {x}")
+        every = list(c["lines"]) + [x for s in ("A", "B") for xs in c[s].values() for x in xs]
+        for x in every:
+            if any(t.strip().startswith("{원인}") for t in re.split(r"(?<=[.!?])\s+", x)):
+                bad.append(f"{c['id']} 원인이 문장 첫머리: {x}")
     return bad
 
 
-def build(path):
+def build(path, before_path=None):
     d = json.load(open(path, encoding="utf-8"))
+    old = {c["id"]: c for c in json.load(open(before_path, encoding="utf-8"))["cards"]} if before_path else {}
     bad = lint(d)
     if bad:
         sys.exit("\n".join(bad))
@@ -149,11 +156,11 @@ def build(path):
            "<h1>전장 일지 대본 새 꼴 시안 — 카드 6장</h1>"
            "<p class='sub'>카드마다 그림 속 상황을 한 토막으로 미리 쓰고, 정보 자리 둘에 그날 값을 끼운 글 · <b style='color:var(--mark)'>파란 굵은 글씨</b> = 그날 값이 들어온 빈칸 · "
            "그 밖 = 미리 써 둔 문장 · 빈칸 한도 = 원인 10자 · 소식 30자 · 원인은 문장 첫머리에 두지 않음 · 손으로 쓴 시안(AI 0)</p>"
-           + "".join(card_html(c, d["days"]) for c in d["cards"]) + "</div></html>")
+           + "".join(card_html(c, d["days"], old.get(c["id"])) for c in d["cards"]) + "</div></html>")
     OUT.parent.mkdir(parents=True, exist_ok=True)
     OUT.write_text(doc, encoding="utf-8")
     print(OUT)
 
 
 if __name__ == "__main__":
-    build(sys.argv[1])
+    build(sys.argv[1], sys.argv[2] if len(sys.argv) > 2 else None)
