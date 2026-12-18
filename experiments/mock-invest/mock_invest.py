@@ -199,7 +199,15 @@ def fx_sheet():
             f'<div class="mi-foot"><button class="mi-go" type="button" data-fx-go style="background:#fff;border:1px solid #111;color:#111;">바꾸기</button></div></div></div>')
 
 
-FX_JS = """<script>(function(){
+LOCK_JS = """<script>(function(){if(window.nfSheetLock)return;var y=0,n=0,b=document.body,h=document.documentElement;
+/* 뒤 화면 멈추기 — 폰 브라우저는 실제로 html 을 굴리므로 body 에만 overflow:hidden 을 걸면 손가락 스크롤이 뒤로 넘어간다.
+   열 때 지금 자리를 기억해 body 를 그 자리에 고정하고, 닫을 때 그 자리로 되돌린다. 창이 겹쳐 열려도 세어서 한 번만 풀린다. */
+window.nfSheetLock=function(on){
+ if(on){if(n++)return;y=window.scrollY||h.scrollTop||0;b.style.position='fixed';b.style.top=(-y)+'px';b.style.left='0';b.style.right='0';b.style.width='100%';h.style.overflow='hidden';}
+ else{if(n&&--n)return;n=0;b.style.position='';b.style.top='';b.style.left='';b.style.right='';b.style.width='';h.style.overflow='';window.scrollTo(0,y);}};})();</script>"""
+
+
+FX_JS = LOCK_JS + """<script>(function(){
 var sh=document.querySelector('[data-fx-sheet]');if(!sh)return;
 var fx=+sh.dataset.fx,cost=+sh.dataset.cost,free=+sh.dataset.free,inp=sh.querySelector('[data-fx-q]'),box=sh.querySelector('[data-fx-calc]');
 function usd(v){return '$'+Math.abs(v).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});}
@@ -209,8 +217,8 @@ function calc(){var q=+String(inp.value).replace(/[,$\\s]/g,'')||0;
  if(q>free){box.innerHTML=row('바꿀 수 있는 달러보다 많습니다','최대 '+usd(free));return;}
  var g=q*fx,c=g*cost;
  box.innerHTML=row('1달러 (마지막 환율)',Math.round(fx).toLocaleString('ko-KR')+'원')+row('바꾼 금액',won(g))+row('환전 비용 '+Math.round(cost*100)+'%','− '+won(c))+row('받을 원화 (예상)','약 '+won(g-c),'sum');}
-function open(){if(sh.parentNode!==document.body)document.body.appendChild(sh);sh.hidden=false;calc();}
-function close(){sh.hidden=true;}
+function open(){if(sh.parentNode!==document.body)document.body.appendChild(sh);sh.hidden=false;window.nfSheetLock(true);calc();}
+function close(){sh.hidden=true;window.nfSheetLock(false);}
 inp.addEventListener('input',calc);
 sh.querySelectorAll('[data-fx-chip]').forEach(function(ch){ch.addEventListener('click',function(){inp.value=(Math.floor(free*(+ch.dataset.fxChip)*100)/100).toLocaleString('en-US',{maximumFractionDigits:2});calc();});});
 document.addEventListener('click',function(e){if(e.target.closest('[data-fx-open]')||e.target.closest('[data-mi-fx-open]'))open();});
@@ -463,11 +471,11 @@ BAR_CSS = """<style>
 .mi-hold>span{display:block;font-size:15px;line-height:22px;color:#111;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
 .mi-btn{flex:none;display:inline-flex;align-items:center;justify-content:center;width:84px;height:44px;border-radius:8px;border:0;color:#fff;font:inherit;font-size:16px;line-height:24px;font-weight:700;cursor:pointer;}
 .mi-pad{height:72px;}
-.mi-sheet{position:fixed;inset:0;z-index:60;background:rgba(15,23,42,.45);display:flex;align-items:flex-end;justify-content:center;}
+.mi-sheet{position:fixed;inset:0;z-index:60;background:rgba(15,23,42,.45);display:flex;align-items:flex-end;justify-content:center;overscroll-behavior:contain;touch-action:none;}
 .mi-sheet[hidden]{display:none;}
 .mi-sheet>div{width:100%;max-width:560px;max-height:88vh;display:flex;flex-direction:column;overflow:hidden;box-sizing:border-box;background:#fff;border-radius:16px 16px 0 0;}
 .mi-top{flex:none;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 16px 12px;border-bottom:1px solid #F1F5F9;}
-.mi-body{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:12px 16px 4px;}
+.mi-body{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;-webkit-overflow-scrolling:touch;padding:12px 16px 4px;}
 .mi-foot{flex:none;padding:12px 16px calc(12px + env(safe-area-inset-bottom));border-top:1px solid #E2E8F0;background:#fff;}
 .mi-row.mi-price{align-items:center;white-space:nowrap;}
 .mi-grp>.mi-row:first-child{border-top:1px solid #F1F5F9;}   /* 종목 줄 아래만 선, 묶음 안 줄 사이는 선 없음 */
@@ -567,7 +575,7 @@ def order_sheet(s, held_q, avg, bought_day, why):
             f'{price}{buy}{sell}</div>{foot}</div></div>')
 
 
-ORDER_JS = """<script>(function(){
+ORDER_JS = LOCK_JS + """<script>(function(){
 var sh=document.querySelector('[data-mi-sheet]');if(!sh)return;
 var c=+sh.dataset.c,m=sh.dataset.m,fee=+sh.dataset.fee,lock=+sh.dataset.lock,fx=+sh.dataset.fx,usd=+sh.dataset.usd,avg=+sh.dataset.avg;
 var MAX={buy:+sh.dataset.maxbuy,sell:+sh.dataset.maxsell};
@@ -594,7 +602,7 @@ sh.querySelectorAll('[data-mi-tab]').forEach(function(t){t.addEventListener('cli
 sh.querySelectorAll('[data-mi-q]').forEach(function(i){i.addEventListener('input',function(){calc(i.dataset.miQ);});});
 sh.querySelectorAll('[data-mi-chip]').forEach(function(ch){ch.addEventListener('click',function(){var side=ch.parentNode.dataset.miFor;
  sh.querySelector('[data-mi-q='+side+']').value=Math.max(1,Math.floor(MAX[side]*(+ch.dataset.miChip)));calc(side);});});
-function lock(on){document.body.style.overflow=on?'hidden':'';}   /* 창이 열린 동안 뒤 내용이 밀리지 않게 */
+function lock(on){window.nfSheetLock(on);}   /* 창이 열린 동안 뒤 화면을 그 자리에 멈춰 둔다(LOCK_JS) */
 function close(){sh.hidden=true;lock(false);}
 document.querySelectorAll('[data-mi-open]').forEach(function(b){b.addEventListener('click',function(){sh.hidden=false;lock(true);tab(b.dataset.miOpen);});});
 sh.querySelector('[data-mi-x]').addEventListener('click',close);
