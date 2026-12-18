@@ -792,11 +792,13 @@ def watch_tab(has):
     if has:
         return body
     btn = orange_btn("종목 검색해서 담기", '<circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/>', 'data-sl-add')
-    new_empty = empty_screen("아직 담은 종목이 없네요.<br>눈여겨보는 종목을 담아 보세요!", "my_empty_watch", btn, center=True)
+    new_empty = empty_screen("아직 담은 종목이 없네요.<br>눈여겨보는 종목을 담아 보세요!", "my_empty_watch", btn)
     a = body.index('<div data-sl-empty')
     a = body.index(">", a) + 1
     b = body.index('<div style="display:flex;align-items:center;gap:6px;margin:8px 0 0;', a)   # `이 기기에서 최근 본 종목` 머리
-    return body[:a] + new_empty + body[b:]
+    c = body.index("</div>", b) + len("</div>")
+    head = (f'<div style="display:flex;align-items:center;margin:18px 0 8px;padding:0 {dk.ALIGN_PX}px;">{dk.CHART_TITLE}이 기기에서 최근 본 종목</span></div>')   # 버튼과 30(그림 칸 끝 12 + 18)
+    return body[:a] + new_empty + head + body[c:]
 
 
 # ─────────────── 내가 쓴 글 탭 ───────────────
@@ -809,7 +811,7 @@ def login_block(title, sub):
 def posts_tab(signed):
     """댓글 프로필 화면의 `내가 쓴 글 | 댓글` 탭과 목록 그대로 — 프로필 머리(그림 · 별명)는 MY 제목 줄이 맡아 뺀다."""
     if not signed:   # 모의투자 빈 탭처럼 화면 가운데 — 제목 두 줄 · 그림 · 구글 로그인 버튼만 (12-18 사용자)
-        btn = (f'<a data-mock="1" style="{MS.WHITE_BTN}width:52%;box-sizing:border-box;margin:14px auto 0;gap:8px;">{MS.G_LOGO}<span>Google 계정으로 로그인</span></a>')
+        btn = (f'<a data-mock="1" style="{MS.WHITE_BTN}width:calc(52% + 30px);box-sizing:border-box;margin:14px auto 0;gap:8px;">{MS.G_LOGO}<span>Google 계정으로 로그인</span></a>')   # 글이 길어 다른 버튼보다 30 넓게 (12-18 사용자)
         return empty_screen("아직 쓴 글이 없네요.<br>생각을 한 줄 남겨 보세요!", "my_empty_posts", btn, center=True)
     s = mc.profile_page(tab="post")
     body = s[s.index('<div class="cv-stk-tabs cv-prof-tabs"'):-len("</div></div>")]
