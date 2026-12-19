@@ -194,7 +194,7 @@ GROUP_TILE = {"positive": "rgba(194,65,12,.3)", "negative": "rgba(26,115,232,.3)
 Q_ICON = {   # 질문 앞 그림 = 공용 아이콘 자산(dk.ICON_GLYPHS)에서 뜻으로 고름 (12-19)
     "가만히 있었다면 어땠나?": "clock", "지수에 넣었다면 어땠나?": "pulse", "수익은 몇 종목에서 나왔나?": "pie",
     "수익 난 거래와 손실 난 거래, 횟수와 크기는?": "bars", "미국과 한국, 어느 쪽에서 더 벌었나?": "scale", "미국 종목 수익 중 환율 몫은 얼마인가?": "dollar",
-    "어떤 이유로 샀나?": "target", "상승한 뒤에 사나, 하락한 뒤에 사나?": "trend", "하락한 종목을 더 사나, 상승한 종목을 더 사나?": "trend_down",
+    "주로 어떤 이유로 샀나?": "target", "상승한 뒤에 사나, 하락한 뒤에 사나?": "trend", "하락한 종목을 더 사나, 상승한 종목을 더 사나?": "trend_down",
     "재료 방향대로 샀나, 내 판단으로 샀나?": "news", "수익 난 종목과 손실 난 종목, 어느 쪽을 먼저 팔았나?": "scale", "판 종목은 뒤에 어떻게 됐나?": "trend",
     "판 종목을 다시 사나? 더 비싸게 사나?": "won", "손실 난 종목을 얼마나 오래 들고 있나?": "calendar",
     "나는 어떤 방식으로 거래하나?": "person", "얼마나 자주 사고팔았나?": "volume", "한 종목 · 한 업종에 얼마나 몰려 있나?": "pie",
@@ -317,8 +317,29 @@ def _cards(S, tabs, mkinds, spec=False):
     def Q(title, ans, lines, opened=True, tone="neutral"):
         lines = [t for t in lines if is_say(t)] + [t for t in lines if not is_say(t)]   # 말풍선 = 늘 내용 맨 앞
         theme = {"up": "positive", "down": "negative"}.get(tone, "neutral")
+        # 묶음 = 그래프 + 바로 아래 근거 줄(그래프를 설명하는 줄). 그래프와 첫 줄 사이 선 없음, 묶음 아래(다음 그래프 위)에 선 (12-19 사용자)
+        bd = C.CARD_DIR[theme][1]
+        sep = dk.darken(dk.lighten(dk.lighten(bd), 0.3), 0.02)   # 질문 카드 줄 구분선과 같은 색
+        is_row = lambda t: isinstance(t, tuple) and t[0] == "row"   # noqa: E731
+        out, grp = [], False
+        for t in lines:
+            if is_row(t):
+                if out and is_ch(out[-1]):
+                    t, grp = tuple(t) + ("noline",), True
+            elif grp and is_ch(t):
+                t = (f'<div style="margin-top:-6px;padding-top:6px;border-top:1px solid {sep};">{t[0]}</div>', "html")
+                grp = False
+            elif not (isinstance(t, tuple) and t[1] == "note"):
+                grp = False
+            out.append(t)
+        lines = out
         # 질문 앞 아이콘 = 종목 페이지 `Newfact 신호는?` 분류 제목 아이콘 꼴(nvda render_html.group_head) — 20px 둥근 네모 · 흰 선 그림 12px, 면 = 카드 색의 진한 색 30%
         g = dk.ICON_GLYPHS[Q_ICON[title.replace("¶", " ")]]
+        TT = dk.CHART_TITLE_M
+        # 그래프 제목의 괄호 = 굵기 빼고 가로축 이름 글자(13px) — `(단위 : %)` · `(평가 금액)` (12-19 사용자)
+        small = lambda txt: re.sub(r"\(([^()]*)\)", lambda p: f'<span style="font-weight:400;font-size:{dk.AXIS_FS};">({p.group(1)})</span>', txt)   # noqa: E731
+        lines = [(re.sub(re.escape(TT) + r"([^<]*)</span>", lambda m: TT + small(m.group(1)) + "</span>", t[0]), "html")
+                 if isinstance(t, tuple) and len(t) == 2 and t[1] == "html" and TT in t[0] else t for t in lines]
         icon = (f'<span aria-hidden="true" style="display:inline-flex;align-items:center;justify-content:center;flex:none;width:20px;height:20px;margin:2px 6px 0 0;'
                 f'background:{GROUP_TILE.get(theme, "rgba(17,17,17,.3)")};border-radius:5px;color:#fff;">'
                 f'<svg viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="display:block;">{g}</svg></span>')
@@ -394,9 +415,9 @@ def _cards(S, tabs, mkinds, spec=False):
     c2 = Q("얼마나 자주 사고팔았나?", f"한 달 {round(sum(cnt) / 12)}번", [
         (T("달마다 거래 횟수 (단위 : 번)") + line2, "html"),
         ("row", "올해 거래", f"{len(buys) + len(sells)}번", f"매수 {len(buys)}번 · 매도 {len(sells)}번"),
-        (T("판 종목의 보유 기간") + pie_hold, "html"),
         ("row", "올해 사고판 금액", won(moved), f"평균 모의투자 금액의 {moved / avg_v:.1f}배"),
         ("row", "올해 낸 수수료 · 세금", won(S["cost"]), f"평균 모의투자 금액의 {S['cost'] / avg_v * 100:.1f}%"),
+        (T("판 종목의 보유 기간") + pie_hold, "html"),
         vbars("거래 횟수로 나눈 달의 한 달 평균 수익률 (단위 : %)", [(f"많았던 6달\n({min(cnt[k] for k in many)} ~ {max(cnt[k] for k in many)}번)", mr(many), MAIN),
                                                               (f"적었던 6달\n({min(cnt[k] for k in few)} ~ {max(cnt[k] for k in few)}번)", mr(few), CMP)]),
         say(f"거래가 가장 많았던 달은 {B(f'{busy + 1}월')}({cnt[busy]}번)이에요. 올해 낸 수수료 · 세금은 {B(won(S['cost']))}이에요.")], opened=False)
@@ -436,10 +457,10 @@ def _cards(S, tabs, mkinds, spec=False):
         (T("판 뒤 · 산 뒤 3달 수익률 (단위 : %)") + line4, "html"),
         ("row", "판 뒤 3달 동안 상승한 종목", f"{len(s_ok)}건 중 {up_after}건", ""),
         vbars("판 뒤 3달 동안의 종가, 판 가격 대비 평균 (단위 : %)", [("가장 높았던\n종가", hi_after, None), ("3달 뒤\n종가", ps[-1], MAIN), ("가장 낮았던\n종가", lo_after, None)]),
-        (T("팔 때 고른 이유의 갈래") + pie_w, "html"),
+        (T("판 이유 유형") + pie_w, "html"),
         ("미국 증권사 1만 계좌 기록(1987 ~ 1993년)에서는 새로 산 종목이 판 종목보다 다음 1년 동안 3.3%p 덜 상승했습니다. (Odean, 1999)", "note"),
         say(f"판 종목은 3달 뒤 평균 {B(f'{ps[-1]:+.1f}%')}, 새로 산 종목은 3달 뒤 평균 {B(f'{pb[-1]:+.1f}%')}였어요. 판 {len(s_ok)}건 중 {up_after}건이 판 뒤 3달 동안 상승했어요. "
-            f"판 뒤 3달 동안 가장 많이 상승한 갈래는 {B(w_hi[0])}({after(w_hi[2]):+.1f}%)였어요.")],
+            f"판 뒤 3달 동안 가장 많이 상승한 유형은 {B(w_hi[0])}({after(w_hi[2]):+.1f}%)였어요.")],
            opened=False, tone="up" if pb[-1] > ps[-1] else "down" if ps[-1] > pb[-1] else "neutral")   # 새로 산 종목이 판 종목보다 더 상승 = 좋은 쪽
 
     # 5) 어떤 이유로 샀나 — 갈래마다 건수 · 수익 난 비율
@@ -447,11 +468,11 @@ def _cards(S, tabs, mkinds, spec=False):
     most = max(bs, key=lambda x: x[2])
     have = [x for x in bs if x[2]]
     best, worst = max(have, key=lambda x: x[1] / x[2]), min(have, key=lambda x: x[1] / x[2])
-    c5 = Q("어떤 이유로 샀나?", most[0], [
-        vbars("살 때 고른 이유의 갈래 (단위 : 건)", [(nm.replace(" ", "\n", 1), t, MAIN) for nm, h, t in bs], fmt=lambda v: f"{v:.0f}건", signed=False),
-        vbars("갈래마다 수익 난 비율 (단위 : %)", [(nm.replace(" ", "\n", 1), pc(h, t), MAIN) for nm, h, t in bs], fmt=lambda v: f"{v:.0f}%", signed=False),
-        say(f"가장 자주 고른 이유는 {B(most[0])}({most[2]}건)이에요. 수익 난 비율이 가장 높은 갈래는 {B(best[0])}({pc(best[1], best[2])}%), "
-            f"가장 낮은 갈래는 {B(worst[0])}({pc(worst[1], worst[2])}%)였어요.")])
+    c5 = Q("주로 어떤 이유로 샀나?", most[0], [
+        vbars("이유 유형 (단위 : 건)", [(nm.replace(" ", "\n", 1), t, MAIN) for nm, h, t in bs], fmt=lambda v: f"{v:.0f}건", signed=False),
+        vbars("이유 유형별 수익 난 비율 (단위 : %)", [(nm.replace(" ", "\n", 1), pc(h, t), MAIN) for nm, h, t in bs], fmt=lambda v: f"{v:.0f}%", signed=False),
+        say(f"가장 자주 고른 이유는 {B(most[0])}({most[2]}건)이에요. 수익 난 비율이 가장 높은 유형은 {B(best[0])}({pc(best[1], best[2])}%), "
+            f"가장 낮은 유형은 {B(worst[0])}({pc(worst[1], worst[2])}%)였어요.")])
 
 
     # ── 12-19 더한 질문 카드 (처음엔 접힘) ──
