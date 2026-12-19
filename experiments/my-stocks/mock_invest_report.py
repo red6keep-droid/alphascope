@@ -616,7 +616,7 @@ def _cards(S, tabs, mkinds, spec=False):
                 f'<span style="display:block;margin-top:8px;font-size:13px;line-height:19px;color:#6B7280;word-break:keep-all;">자주 = 한 달 거래 횟수가 {"미국 · 한국 각각 " if split_kind else ""}회원 가운데 값({f"미국 {MED['us'][0]}번 · 한국 {MED['kr'][0]}번" if split_kind else f"{med[0]}번"}) 이상 · 상승한 뒤 = 매수한 종목 가운데 20거래일 동안 상승한 종목이 {f"미국 {MED['us'][3]}% · 한국 {MED['kr'][3]}%" if split_kind else f"{med[3]}%"} 이상</span>', "html")
     c11 = Q("나는 어떤 방식으로 거래하나?", ("시장마다 다름" if mkinds["us"] != mkinds["kr"] else mkinds["us"]) if split_kind else kind_nm, [
         kinds_grid(),
-        (T("거래 빈도") + ax_rows(), "html"),
+        (T("거래 습관") + ax_rows(), "html"),
         say(f"한 달 {B(f'{per_m}번')} 거래하고, 매도한 종목은 평균 {B(f'{hold_d}일')} 보유했어요. 매수한 종목의 {B(f'{up_w}%')}는 20거래일 동안 상승한 종목이었어요.")])
 
     # 12) 추가 매수 — 가진 종목을 더 살 때 그 가격이 내 평균 매수가 아래였나 위였나, 갈래마다 뒤 3달
