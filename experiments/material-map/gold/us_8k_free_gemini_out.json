@@ -1,0 +1,212 @@
+[
+ {
+  "line": "A1-2",
+  "dir": "첨부",
+  "why": "2026년 업데이트 및 2027년 가이던스 발표",
+  "q": 1,
+  "model": "gemini-3.1-flash-lite"
+ },
+ {
+  "line": "A12",
+  "dir": "▼",
+  "why": "일본 자회사 직원 부정행위 시정 조치 보고",
+  "q": 2,
+  "model": "gemini-3.1-flash-lite"
+ },
+ {
+  "line": "A15-1",
+  "dir": "▲",
+  "why": "특허 소송 합의 및 바이오시밀러 출시 합의",
+  "q": 3,
+  "model": "gemini-3.1-flash-lite"
+ },
+ {
+  "line": "A8-2",
+  "dir": "▲",
+  "why": "합병 관련 규제기관 합의 도달",
+  "q": 4,
+  "model": "gemini-3.1-flash-lite"
+ },
+ {
+  "line": "A7-3",
+  "dir": "▲",
+  "why": "위스콘신주 유틸리티 요금 인상 승인",
+  "q": 5,
+  "model": "gemini-3.1-flash-lite"
+ },
+ {
+  "line": "none",
+  "dir": null,
+  "why": "투자자의 날 행사 안내",
+  "q": 6,
+  "model": "gemini-3.1-flash-lite"
+ },
+ {
+  "line": "A8-3",
+  "dir": "없음",
+  "why": "Axiom 주식 현물 배당 및 분사 승인",
+  "q": 7,
+  "model": "gemini-3.1-flash-lite"
+ },
+ {
+  "line": "A14",
+  "dir": "▼",
+  "why": "사이버 보안 사고 발생",
+  "q": 8,
+  "model": "gemini-3.1-flash-lite"
+ },
+ {
+  "line": "A7-3",
+  "dir": "▲",
+  "why": "규제 당국의 자본 투자 비용 이연 승인",
+  "q": 9,
+  "model": "gemini-3.1-flash-lite"
+ },
+ {
+  "line": "A15-1",
+  "dir": "▲",
+  "why": "소송 합의로 5.25억 달러 수령 예정",
+  "q": 10,
+  "model": "gemini-3.1-flash-lite"
+ },
+ {
+  "line": "A20",
+  "dir": "없음",
+  "why": "스카이디오 투자 결제 방식 변경",
+  "q": 11,
+  "model": "gemini-3.1-flash-lite"
+ },
+ {
+  "line": "A1-4",
+  "dir": "첨부",
+  "why": "4분기 운영 지표 업데이트",
+  "q": 12,
+  "model": "gemini-3.1-flash-lite"
+ },
+ {
+  "line": "none",
+  "dir": null,
+  "why": "세금 수취 계약에 따른 연례 지급 공지",
+  "q": 13,
+  "model": "gemini-3.1-flash-lite"
+ },
+ {
+  "line": "A8-2",
+  "dir": "▲",
+  "why": "인수합병 관련 규제 당국 합의안 제출",
+  "q": 14,
+  "model": "gemini-3.1-flash-lite"
+ },
+ {
+  "line": "A4",
+  "dir": "▲",
+  "why": "아마존과 전략적 파트너십 체결",
+  "q": 15,
+  "model": "gemini-3.1-flash-lite"
+ },
+ {
+  "line": "A1-4",
+  "dir": "첨부",
+  "why": "10월 운영 데이터 발표",
+  "q": 16,
+  "model": "gemini-3.1-flash-lite"
+ },
+ {
+  "line": "none",
+  "dir": null,
+  "why": "사업부 보고 체계 개편",
+  "q": 17,
+  "model": "gemini-3.1-flash-lite"
+ },
+ {
+  "line": "A14",
+  "dir": "▼",
+  "why": "사이버 보안 사고 발생 및 데이터 노출",
+  "q": 18,
+  "model": "gemini-3.1-flash-lite"
+ },
+ {
+  "line": "A8-2",
+  "dir": "갈림",
+  "why": "신용카드 포트폴리오 인수 및 충당금 설정",
+  "q": 19,
+  "model": "gemini-3.1-flash-lite"
+ },
+ {
+  "line": "none",
+  "dir": null,
+  "why": "임원 보상 계획 수정",
+  "q": 20,
+  "model": "gemini-3.1-flash-lite"
+ },
+ {
+  "line": "A8-3",
+  "dir": "갈림",
+  "why": "회사 분할 계획 발표",
+  "q": 21,
+  "model": "gemini-3.1-flash-lite"
+ },
+ {
+  "line": "none",
+  "dir": null,
+  "why": "투자자 대상 사업 설명회 개최",
+  "q": 22,
+  "model": "gemini-3.1-flash-lite"
+ },
+ {
+  "line": "A7-3",
+  "dir": "갈림",
+  "why": "요금 인상 승인 및 일부 비용 회수 불허",
+  "q": 23,
+  "model": "gemini-3.1-flash-lite"
+ },
+ {
+  "line": "none",
+  "dir": null,
+  "why": "지주회사 체제 전환",
+  "q": 24,
+  "model": "gemini-3.1-flash-lite"
+ },
+ {
+  "line": "A8-3",
+  "dir": "없음",
+  "why": "EyeSouth Partners 거래 종결",
+  "q": 25,
+  "model": "gemini-3.1-flash-lite"
+ },
+ {
+  "line": "A15-1",
+  "dir": "▼",
+  "why": "법무부와 기소유예 합의 및 벌금 부과",
+  "q": 26,
+  "model": "gemini-3.1-flash-lite"
+ },
+ {
+  "line": "none",
+  "dir": null,
+  "why": "투자자 미팅 자료 배포",
+  "q": 27,
+  "model": "gemini-3.1-flash-lite"
+ },
+ {
+  "line": "A8-3",
+  "dir": "갈림",
+  "why": "말초 색전 코일 사업부 매각",
+  "q": 28,
+  "model": "gemini-3.1-flash-lite"
+ },
+ {
+  "line": "A8-2",
+  "dir": "없음",
+  "why": "기존 발표된 인수합병 절차 진행",
+  "q": 29,
+  "model": "gemini-3.1-flash-lite"
+ },
+ {
+  "line": "A9-3",
+  "dir": "▲",
+  "why": "분기 현금 배당 결정",
+  "q": 30,
+  "model": "gemini-3.1-flash-lite"
+ }
+]
