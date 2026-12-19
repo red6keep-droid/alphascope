@@ -623,20 +623,6 @@ def hold_tab(held):
     return dk.cards(MS.grand_card(held)) + subtabs("hold", tabs, top=12, content=True) + hold_holders(held) + sheet
 
 
-def band_card(held):
-    """`다른 회원은 어느 가격대에 샀나?` (12-19 사용자) — 보유 종목마다 가격대별 사람 수(MS.band_pane), 종목은 알약으로 고른다. 같은 칸이 종목 페이지 `오늘` 탭 끝에도 있다."""
-    chips, panes = "", ""
-    for n, (s, q, a) in enumerate(held):
-        pane, tot, above = MS.band_pane(s, a)
-        panes += (f'<div data-bd="{esc(s["s"])}"{"" if n == 0 else " hidden"}>{pane}'
-                  + IR.says(f"{esc(s['n'])} 회원 {tot}명 가운데 <b>{above}명</b>이 내 매수가보다 높은 가격대에서 샀어요.") + '</div>')
-        chips += f'<a role="button" aria-pressed="{"true" if n == 0 else "false"}" data-bd-pick="{esc(s["s"])}">{esc(s["n"])}</a>'
-    js = ("<script>(function(){document.addEventListener('click',function(e){var a=e.target.closest('[data-bd-pick]');if(!a)return;var box=a.closest('[data-bd-box]');"
-          "box.querySelectorAll('[data-bd-pick]').forEach(function(x){x.setAttribute('aria-pressed',x===a?'true':'false');});"
-          "box.querySelectorAll('[data-bd]').forEach(function(x){x.hidden=x.getAttribute('data-bd')!==a.getAttribute('data-bd-pick');});});})();</script>")
-    html = (f'<div data-bd-box><style>{MS.WHY_RULES}[data-bd][hidden]{{display:none !important;}}</style>'
-            f'{dk.CHART_TITLE_M}종목마다 가격대별 매수한 회원 수</span><span class="mi-whys">{chips}</span>{panes}</div>{js}')
-    return f'<div style="margin:0 0 10px;">{MF.cards.question_card("다른 회원은 어느 가격대에 샀나?", f"{len(held)}종목", "neutral", "#111", [(html, "html")], opened=False)}</div>'
 
 
 def analysis_tab(held):
@@ -644,7 +630,7 @@ def analysis_tab(held):
     계산 = 브라우저(이 브라우저에 적은 기록 + 종가 파일), 서버 · AI 0. 비었으면 관심 종목 · 내가 쓴 글처럼 화면 가운데 빈 화면."""
     if not held:
         return empty_screen("아직 투자 분석이 없네요.<br>보유 종목을 사고팔면 쌓여요!", "my_empty_report", "", center=True)
-    return IR.body(hold=True, tabs=subtabs) + band_card(held)
+    return IR.body(hold=True, tabs=subtabs)
 
 
 def hold_edit(held):

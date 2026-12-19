@@ -407,6 +407,11 @@ def add_form(held, key=""):
         # 목표가 · 예상 손절가 = 종목마다 하나(선택), 추가 매수 · 직접 수정 칸에서 적고 고친다 (12-19 사용자). 투자 분석 · `확인할 것` 라벨이 읽는다
         goals = lambda: ('<span style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:10px 0 0;">'   # noqa: E731
                          + field(f"목표가 ({cur}) (선택)", gfmt(tg), cur) + field(f"예상 손절가 ({cur}) (선택)", gfmt(st_), cur) + '</span>')
+        # 다른 회원은 어느 가격대에 샀나 = 사고팔 때 참고(투자 분석 탭에서 옮김, 12-19 사용자) — 접힌 칸, 열면 이 종목의 가격대별 회원 수(band_pane)
+        band = lambda: (f'<details data-acc="1" style="display:block;margin:12px 0 0;border:1px solid #E2E8F0;border-radius:8px;background:#fff;">'   # noqa: E731
+                        f'<summary style="list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:8px;padding:11px 12px;'
+                        f'font-size:15px;line-height:22px;font-weight:700;color:#111;">다른 회원은 어느 가격대에 샀나?{dk.ACC_CHEV}</summary>'
+                        f'<span style="display:block;padding:0 12px 6px;">{band_pane(s, a)[0]}</span></details>')
         seg = (f'<span class="seg-row sl-joined" role="tablist" style="{SEG}">'
                + "".join(f'<button class="seg" type="button" role="tab" data-ms-seg="{k}" aria-selected="{"true" if n == 0 else "false"}">{t}</button>'
                          for n, (k, t) in enumerate((("buy", "추가 매수"), ("sell", "매도"), ("set", "직접 수정"))))
@@ -415,10 +420,10 @@ def add_form(held, key=""):
         buy = (f'<span data-ms-sub="buy" style="display:block;"><span style="display:grid;grid-template-columns:1fr 1fr;gap:6px;">'
                + field("매수 수량 (주)", "", "주", ' data-ms-bq="1"') + field(f"매수 가격 ({cur})", "", cur, ' data-ms-bp="1"')
                + f'</span><span data-ms-preview="1" data-q="{q}" data-a="{a}" data-cur="{cur}" style="display:block;margin:8px 0 0;font-size:{dk.TINY};line-height:{dk.LH_TINY};color:{dk.NOTE};">'
-               f'지금 {q:,}주 · 평균 {price}{"" if cur == "$" else "원"}{" " if cur == "$" else ""}</span>{goals()}{memo_box(s, "buy")}</span>')
+               f'지금 {q:,}주 · 평균 {price}{"" if cur == "$" else "원"}{" " if cur == "$" else ""}</span>{goals()}{memo_box(s, "buy")}{band()}</span>')
         sell = (f'<span data-ms-sub="sell" hidden style="display:block;"><span style="display:grid;grid-template-columns:1fr 1fr;gap:6px;">'
                 + field("매도 수량 (주)", "", "주") + field(f"매도 가격 ({cur})", "", cur) + '</span>'
-                f'<span style="display:block;margin:8px 0 0;font-size:{dk.TINY};line-height:{dk.LH_TINY};color:{dk.NOTE};">수량만 줄고 평균 매수가는 그대로입니다. 전부 팔았으면 휴지통을 눌러 주세요.</span>{memo_box(s, "sell")}</span>')
+                f'<span style="display:block;margin:8px 0 0;font-size:{dk.TINY};line-height:{dk.LH_TINY};color:{dk.NOTE};">수량만 줄고 평균 매수가는 그대로입니다. 전부 팔았으면 휴지통을 눌러 주세요.</span>{memo_box(s, "sell")}{band()}</span>')
         sets = (f'<span data-ms-sub="set" hidden style="display:block;"><span style="display:grid;grid-template-columns:1fr 1fr;gap:6px;">'
                 + field("수량 (주)", f"{q:,}") + field(f"평균 매수가 ({cur})", price) + '</span>' + goals() +
                 f'<span style="display:block;margin:8px 0 0;font-size:{dk.TINY};line-height:{dk.LH_TINY};color:{dk.NOTE};">증권사 앱에 보이는 숫자를 그대로 적으면 됩니다.</span></span>')

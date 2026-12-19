@@ -134,10 +134,10 @@ def won(v):
 UP_IMG = "../../comments/output/stickers/c_up_book.webp"   # 책 읽는 상승이(댓글 스티커 사본, 자산 대장 `차트 책 읽기 · 공부`)
 
 
-def says(text):
+def says(text, big=False):
     """카드 끝 상승이 한마디 — 흰 말풍선(외곽선) + 오른쪽 꼬리, 캐릭터는 오른쪽. 기록에서 보이는 것까지만(종목 · 거래 권유 없음)."""
     return (f'<div style="display:flex;align-items:center;gap:12px;margin:10px 0 0;">'
-            f'<div style="position:relative;flex:1;min-width:0;padding:8px 12px;border-radius:10px;background:#fff;border:1px solid #E2E8F0;font-size:15px;line-height:23px;color:#111;word-break:keep-all;">'
+            f'<div style="position:relative;flex:1;min-width:0;padding:8px 12px;border-radius:10px;background:#fff;border:1px solid #E2E8F0;font-size:{16 if big else 15}px;line-height:{24 if big else 23}px;color:#111;word-break:keep-all;">'
             f'<span aria-hidden="true" style="position:absolute;right:-6px;top:50%;margin-top:-5px;width:10px;height:10px;background:#fff;border-top:1px solid #E2E8F0;border-right:1px solid #E2E8F0;transform:rotate(45deg);"></span>'
             f'<span style="position:relative;display:block;">{text}</span></div>'
             f'<img src="{UP_IMG}" alt="상승이" width="44" height="44" style="flex:none;display:block;width:44px;height:44px;"></div>')
@@ -152,16 +152,55 @@ def top_bubble(line1, line2):
             f'<img src="{UP_IMG}" alt="상승이" width="56" height="56" style="flex:none;display:block;width:56px;height:56px;"></div>')
 
 
+PIE, RING = 138, 97   # 원형 그래프 지름 = 전망 성적표 부품(120 · 84)보다 15% 크게, 가운데 숫자 크기는 그대로 (12-19 사용자)
+PIE_MOTION = ("<style>[data-iv-pie].iv-wait .iv-arc{stroke-dasharray:0 1000 !important;}"
+              "[data-iv-pie].iv-go .iv-arc{animation:ivArc .9s cubic-bezier(.2,.8,.2,1) both;}"
+              "@keyframes ivArc{from{stroke-dasharray:0 1000;}}"
+              "@media (prefers-reduced-motion:reduce){[data-iv-pie].iv-wait .iv-arc{stroke-dasharray:none !important;}[data-iv-pie].iv-go .iv-arc{animation:none;}}</style>"
+              "<script>(function(){if(window.__ivPie)return;window.__ivPie=1;function go(){var ps=document.querySelectorAll('[data-iv-pie]:not(.iv-wait):not(.iv-go)');"
+              "if(!('IntersectionObserver' in window)||matchMedia('(prefers-reduced-motion: reduce)').matches)return;"
+              "var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){var t=e.target;t.classList.remove('iv-wait');void t.offsetWidth;t.classList.add('iv-go');io.unobserve(t);}});},{threshold:.4});"
+              "ps.forEach(function(p){p.classList.add('iv-wait');io.observe(p);});}"
+              "if(document.readyState!=='loading')go();else document.addEventListener('DOMContentLoaded',go);})();</script>")
+# 조각마다 12시 쪽 제 자리에서 자라 나온다(0.9초, 가이드라인 9절 등장 모션 기준 길이). 처음 화면에 보일 때 한 번, 움직임 줄이기 설정이면 끔
+
+
+def donut(parts, center="", sub="", size=PIE, w=18):
+    """MF.donut + 등장 모션 표시(data-iv-pie · 조각 class)."""
+    return MF.donut(parts, center, sub, size=size, w=w).replace("<circle ", '<circle class="iv-arc" ').replace('<span style="position:relative;flex:none;', '<span data-iv-pie style="position:relative;flex:none;', 1)
+
+
+def pie_block(parts, center="", sub="", unit="건", extra=None, pct_first=False):
+    """MF.pie_block 과 같은 꼴 — 지름 138 · 흰 상자 위아래 +15. pct_first = 범례 줄을 `● 84% 이름`(비율 앞) · 아래 줄 정보 (12-19 사용자)."""
+    tot = sum(v for _, v, _ in parts) or 1
+    if pct_first:
+        leg = "".join(
+            f'<span style="display:block;margin:0 0 8px;"><span style="display:flex;align-items:center;gap:6px;font-size:15px;line-height:22px;color:#111;">'
+            f'<i style="flex:none;width:10px;height:10px;border-radius:5px;background:{col};"></i><b style="flex:none;font-family:var(--num);font-weight:700;">{round(v / tot * 100)}%</b>'
+            f'<span style="flex:1;min-width:0;">{esc(nm)}</span></span>'
+            f'<span style="display:block;padding-left:16px;font-family:var(--num);font-size:13px;line-height:19px;color:#6B7280;">{v}{unit}{" · " + extra[nm] if extra and nm in extra else ""}</span></span>'
+            for nm, v, col in parts)
+    else:
+        leg = "".join(
+            f'<span style="display:block;margin:0 0 8px;"><span style="display:flex;align-items:center;gap:6px;font-size:15px;line-height:22px;color:#111;">'
+            f'<i style="flex:none;width:10px;height:10px;border-radius:5px;background:{col};"></i><span style="flex:1;min-width:0;">{esc(nm)}</span>'
+            f'<b style="flex:none;font-family:var(--num);font-weight:700;">{round(v / tot * 100)}%</b></span>'
+            f'<span style="display:block;padding-left:16px;font-family:var(--num);font-size:13px;line-height:19px;color:#6B7280;">{v}{unit}{" · " + extra[nm] if extra and nm in extra else ""}</span></span>'
+            for nm, v, col in parts)
+    return (f'<div style="display:flex;align-items:center;gap:18px;padding:29px 14px 21px;background:#fff;border:1px solid #E2E8F0;border-radius:10px;">'
+            f'{donut(parts, center, sub)}<div style="flex:1;min-width:0;">{leg}</div></div>')
+
+
 def two_rings(items, word):
     """작은 고리 나란히 — items = [(이름, 판 수, 전체)]. 고리 = 판 비율, 아래 = 이름 · n번 중 m번."""
     cells = ""
     for nm, h, t in items:
         rate = round(h / t * 100) if t else 0
         cells += (f'<div style="flex:1 1 0;min-width:0;text-align:center;"><span style="display:inline-block;">'
-                  f'{MF.donut([("판 것", h, dk.CHART_MAIN), ("둔 것", t - h, "#E2E8F0")], f"{rate}%", size=84, w=12)}</span>'
+                  f'{donut([("판 것", h, dk.CHART_MAIN), ("둔 것", t - h, "#E2E8F0")], f"{rate}%", size=RING, w=12)}</span>'
                   f'<span style="display:block;margin-top:6px;font-size:14px;line-height:20px;font-weight:700;color:#111;word-break:keep-all;">{esc(nm)}</span>'
                   f'<span style="display:block;font-family:var(--num);font-size:13px;line-height:19px;color:#6B7280;">{t}번 중 {h}번 {word}</span></div>')
-    return f'<div style="display:flex;gap:6px;padding:14px 8px 12px;background:#fff;border:1px solid #E2E8F0;border-radius:10px;">{cells}</div>'
+    return f'<div style="display:flex;gap:6px;padding:29px 8px 27px;background:#fff;border:1px solid #E2E8F0;border-radius:10px;">{cells}</div>'
 
 
 def body(who=None, hold=False, tabs=None):
@@ -175,8 +214,15 @@ def body(who=None, hold=False, tabs=None):
     B = lambda t: f"<b>{t}</b>"   # noqa: E731
     T = lambda t: f'{dk.CHART_TITLE_M}{esc(t)}</span>'   # noqa: E731
     # tone = 답의 방향: "up" 좋은 쪽 = 상승 색 카드 · "down" 나쁜 쪽 = 하락 색 카드 · 방향이 없는 답(횟수 · 갈래 이름) = 회색 카드
+    is_ch = lambda t: isinstance(t, tuple) and len(t) == 2 and t[1] == "html" and dk.CHART_MARK in t[0][:600]   # noqa: E731
+
+    def gap(lines):   # 그래프 제목 위 여백 (12-19 사용자 `질문과 바로 시작되는 그래프가 붙어 있다`)
+        out = []
+        for k, t in enumerate(lines):
+            out.append((f'<div style="padding-top:14px;">{t[0]}</div>', "html") if is_ch(t) and not (k and is_ch(lines[k - 1])) else t)
+        return out
     Q = lambda title, ans, lines, opened=True, tone="neutral": (   # noqa: E731
-        f'<div style="margin:0 0 10px;">{MF.cards.question_card(title, ans, {"up": "positive", "down": "negative"}.get(tone, "neutral"), {"up": dk.UP, "down": dk.DOWN}.get(tone, "#111"), lines, opened=opened)}</div>')
+        f'<div style="margin:0 0 10px;">{MF.cards.question_card(title, ans, {"up": "positive", "down": "negative"}.get(tone, "neutral"), {"up": dk.UP, "down": dk.DOWN}.get(tone, "#111"), gap(lines), opened=opened)}</div>')
     # 말풍선 속 수익률 = 부호 대신 삼각형(옆 숫자 높이의 80%, dk.tri_span) + 증감 색
     sgn = lambda v, px=16: (f"{abs(v):.1f}%" if round(v, 1) == 0 else   # noqa: E731
                             f'<span style="color:{dk.UP if v > 0 else dk.DOWN};white-space:nowrap;">{dk.tri_span(v > 0, px)}{abs(v):.1f}%</span>')
@@ -221,12 +267,13 @@ def body(who=None, hold=False, tabs=None):
     line1 = dk.trend_card("", ["1월", "", "3월", "", "5월", "", "7월", "", "9월", "", "", "12월"], [("내 수익률", me, dk.CHART_MAIN, "solid"), ("가만히 있었다면", still, dk.CHART_CMP, "dash")],
                           lambda v: f"{v:+.1f}%", ends_only=True)
     c1 = Q("가만히 있었다면 어땠나?", f"{abs(diff):.1f}%p {'높음' if diff >= 0 else '낮음'}", [
+        (says(f"올해 {len(buys) + len(sells)}번 거래한 수익률은 {B(f'{me[-1]:+.1f}%')}예요. 올해 첫날 가진 종목을 그대로 뒀다면 {B(f'{still[-1]:+.1f}%')}였어요.", big=True), "html"),   # 펼치면 바로 말풍선 (12-19 사용자)
         ("row", "올해 가장 크게 줄었던 폭", f"{dd * 100:+.1f}%", f"{mon(max(dd_pk, 1))}월 가장 높았던 날 → {mon(dd_lo)}월 가장 낮았던 날 · "
          + (f"회복까지 {cal(back - dd_lo)}일" if back else "아직 그 높이로 돌아오지 않음")),
         (T("올해 수익률 흐름 (단위 : %)") + line1, "html"),
         ("가만히 있었다면 = 올해 첫날 가진 종목과 현금을 그대로 둔 값", "note"),
         (C.chart_card("달마다 수익률 (단위 : %)", [(f"{m + 1}월", [round(m_ret[m], 1)]) for m in range(12)], [C.sign_bg], [C.sign_fg], [], fmt=pct_f), "html"),
-        say(f"올해 {len(buys) + len(sells)}번 거래한 수익률은 {B(f'{me[-1]:+.1f}%')}예요. 올해 첫날 가진 종목을 그대로 뒀다면 {B(f'{still[-1]:+.1f}%')}였어요.")],
+        ],
            tone="up" if diff > 0 else "down" if diff < 0 else "neutral")
 
     # 2) 얼마나 자주 — 달마다 거래 횟수 · 보유 기간 · 비용
@@ -234,7 +281,7 @@ def body(who=None, hold=False, tabs=None):
     line2 = dk.trend_card("", [f"{m}월" for m in range(1, 13)], [("한 달 거래 횟수", cnt, dk.CHART_MAIN, "solid")], lambda v: f"{v:.0f}")
     cut = [("1주 이내", lambda x: x <= 7), ("1달 이내", lambda x: 7 < x <= 30), ("3달 이내", lambda x: 30 < x <= 90), ("3달 넘게", lambda x: x > 90)]
     hcol = [dk.CHART_MAIN, dk.CHART_SERIES[1], dk.CHART_SERIES[2], "#94A3B8"]
-    pie_hold = MF.pie_block([(nm, sum(f(cal(s["held"])) for s in sells), hcol[i]) for i, (nm, f) in enumerate(cut)], f"{len(sells)}건", "판 종목")
+    pie_hold = pie_block([(nm, sum(f(cal(s["held"])) for s in sells), hcol[i]) for i, (nm, f) in enumerate(cut)], f"{len(sells)}건", "판 종목")
     moved = sum(t["amt"] for t in buys + sells)
     avg_v = sum(V) / len(V)
     busy = max(range(12), key=lambda k: cnt[k])
@@ -277,7 +324,7 @@ def body(who=None, hold=False, tabs=None):
     after = lambda xs: sum(P(t["i"], t["d"] + AFTER) / P(t["i"], t["d"]) - 1 for t in xs) / len(xs) * 100   # noqa: E731
     wcol = [dk.CHART_MAIN, dk.CHART_SERIES[1], dk.CHART_SERIES[2], "#94A3B8"]
     ws = [(nm, [s for s in sells if s["why"] == nm], [s for s in s_ok if s["why"] == nm]) for nm in SELL_WHY]
-    pie_w = MF.pie_block([(nm, len(a), wcol[i]) for i, (nm, a, _) in enumerate(ws)], f"{len(sells)}건", "매도",
+    pie_w = pie_block([(nm, len(a), wcol[i]) for i, (nm, a, _) in enumerate(ws)], f"{len(sells)}건", "매도",
                          extra={nm: f"3달 뒤 평균 {after(ok):+.1f}%({len(ok)}건)" for nm, _, ok in ws if ok})
     w_hi = max((w for w in ws if w[2]), key=lambda w: after(w[2]))
     ext = lambda f: sum(f(P(t["i"], t["d"] + k) for k in range(1, AFTER + 1)) / P(t["i"], t["d"]) - 1 for t in s_ok) / len(s_ok) * 100   # noqa: E731
@@ -293,16 +340,13 @@ def body(who=None, hold=False, tabs=None):
            opened=False, tone="up" if pb[-1] > ps[-1] else "down" if ps[-1] > pb[-1] else "neutral")   # 새로 산 종목이 판 종목보다 더 상승 = 좋은 쪽
 
     # 5) 어떤 이유로 샀나 — 갈래마다 건수 · 수익 난 비율
-    bcol = [dk.CHART_MAIN, dk.CHART_SERIES[1], dk.CHART_SERIES[2], "#94A3B8", "#F9A8D4"]
     bs = [(nm, sum(x["basis"] == nm and x["g"] > 0 for x in buys), sum(x["basis"] == nm for x in buys)) for nm in BASIS]
-    pie_b = MF.pie_block([(nm, t, bcol[i]) for i, (nm, h, t) in enumerate(bs)], f"{len(buys)}건", "매수",
-                         extra=None)
     most = max(bs, key=lambda x: x[2])
     have = [x for x in bs if x[2]]
     best, worst = max(have, key=lambda x: x[1] / x[2]), min(have, key=lambda x: x[1] / x[2])
     c5 = Q("어떤 이유로 샀나?", most[0], [
-        (T("살 때 고른 이유의 갈래") + pie_b, "html"),
-        hbars("갈래마다 수익 난 비율", [(f"{nm} ({t}건)", h / t if t else 0, pc(h, t)) for nm, h, t in bs]),
+        vbars("살 때 고른 이유의 갈래 (단위 : 건)", [(nm.replace(" ", "\n", 1), t, MAIN) for nm, h, t in bs], fmt=lambda v: f"{v:.0f}건", signed=False),
+        vbars("갈래마다 수익 난 비율 (단위 : %)", [(nm.replace(" ", "\n", 1), pc(h, t), MAIN) for nm, h, t in bs], fmt=lambda v: f"{v:.0f}%", signed=False),
         say(f"가장 자주 고른 이유는 {B(most[0])}({most[2]}건)이에요. 수익 난 비율이 가장 높은 갈래는 {B(best[0])}({pc(best[1], best[2])}%), "
             f"가장 낮은 갈래는 {B(worst[0])}({pc(worst[1], worst[2])}%)였어요.")])
 
@@ -312,12 +356,8 @@ def body(who=None, hold=False, tabs=None):
     # 6) 재료 방향 — 산 날 · 판 날과 그 앞 거래일(이틀, 12-19 확정)에 그 종목에 나온 재료의 방향과 같은 쪽이었나. 평가하지 않고 횟수만 가른다(`운 · 실력` 말 쓰지 않음, 12-19 사용자)
     R2 = random.Random(77)   # 목업 = 거래마다 그날 재료 방향을 정해 둔 예시 값. 실제 = 그 종목 재료 줄의 방향 라벨(산 날과 그 앞 거래일)
     kinds = ["재료 방향대로", "내 판단으로", "재료가 갈린 날", "재료가 없던 날"]
-    mcol = [dk.CHART_MAIN, dk.CHART_SERIES[1], dk.CHART_SERIES[2], "#94A3B8"]
     mb = R2.choices(kinds, weights=[46, 22, 12, 20], k=len(buys))
     msl = R2.choices(kinds, weights=[30, 34, 10, 26], k=len(sells))
-    cnt_k = lambda xs: [(k, xs.count(k), mcol[i]) for i, k in enumerate(kinds)]   # noqa: E731
-    pie_mb = MF.pie_block(cnt_k(mb), f"{len(buys)}건", "매수", extra={kinds[0]: "상승 재료가 나온 날 매수", kinds[1]: "하락 재료가 나온 날 매수", kinds[2]: "상승 · 하락 재료가 함께 나온 날"})
-    pie_ms = MF.pie_block(cnt_k(msl), f"{len(sells)}건", "매도", extra={kinds[0]: "하락 재료가 나온 날 매도", kinds[1]: "상승 재료가 나온 날 매도", kinds[2]: "상승 · 하락 재료가 함께 나온 날"})
     sm, ot = mb.count(kinds[0]), mb.count(kinds[1])
     c6 = QC("재료 방향대로 샀나, 내 판단으로 샀나?", kinds[0] if sm > ot else kinds[1] if ot > sm else "비슷함", [
         gbars("거래한 날과 그 앞 거래일에 나온 재료의 방향 (단위 : %)",
@@ -366,14 +406,14 @@ def body(who=None, hold=False, tabs=None):
     # 10) 상승한 뒤에 사나, 하락한 뒤에 사나 — 사기 전 20거래일 등락
     bu, bd = [x for x in buys if x["mom"] > 0], [x for x in buys if x["mom"] <= 0]
     wr = lambda xs: f"{sum(x['g'] > 0 for x in xs)}건 수익({pc(sum(x['g'] > 0 for x in xs), len(xs))}%)" if xs else ""   # noqa: E731
-    pie_m = MF.pie_block([("상승한 뒤에 산 종목", len(bu), dk.CHART_MAIN), ("하락한 뒤에 산 종목", len(bd), dk.CHART_SERIES[1])], f"{len(buys)}건", "매수",
-                         extra={"상승한 뒤에 산 종목": wr(bu), "하락한 뒤에 산 종목": wr(bd)})
+    pie_m = pie_block([("상승한 뒤에 산 종목", len(bu), dk.CHART_MAIN), ("하락한 뒤에 산 종목", len(bd), dk.CHART_SERIES[1])], f"{len(buys)}건", "매수",
+                         extra={"상승한 뒤에 산 종목": wr(bu), "하락한 뒤에 산 종목": wr(bd)}, pct_first=True)
     am = sum(x["mom"] for x in buys) / len(buys) * 100
     c10 = QC("상승한 뒤에 사나, 하락한 뒤에 사나?", "상승한 뒤" if len(bu) > len(bd) else "하락한 뒤" if len(bd) > len(bu) else "비슷함", [
         (T("사기 전 20거래일 동안의 주가 방향") + pie_m, "html"),
         ("row", "사기 전 20거래일 등락", f"{am:+.1f}%", f"매수 {len(buys)}건 평균"),
         (T("산 뒤 3달 수익률 (단위 : %)") + dk.trend_card("", lb, [("상승한 뒤에 산 종목", path([x for x in bu if x["d"] + AFTER <= DAYS]), MAIN, "solid"),
-                                                          ("하락한 뒤에 산 종목", path([x for x in bd if x["d"] + AFTER <= DAYS]), TEAL, "solid")], lambda v: f"{v:+.1f}%"), "html"),
+                                                          ("하락한 뒤에 산 종목", path([x for x in bd if x["d"] + AFTER <= DAYS]), TEAL, "solid")], lambda v: f"{v:+.1f}%", marks=(20, 40)), "html"),
         say(f"매수 {len(buys)}건 중 {B(f'{len(bu)}건')}은 20거래일 동안 상승한 종목, {B(f'{len(bd)}건')}은 하락한 종목이었어요.")])
 
     # 11) 거래 방식 — 축 넷마다 내 자리와 회원 가운데 값. 이름 넷 = 우리가 지은 것(12-19 확정): 한 달 거래 횟수 × 상승한 뒤에 산 비율, 가르는 선 = 회원 가운데 값
@@ -398,7 +438,18 @@ def body(who=None, hold=False, tabs=None):
                 f'<div style="display:flex;justify-content:space-between;font-size:13px;line-height:19px;color:#6B7280;"><span>{esc(lo)}</span><span>{esc(hi)}</span></div></div>')
     often, chase = per_m >= 4, up_w >= 50
     kind_nm = {(True, True): "파도 타는 서퍼", (True, False): "바쁜 낚시꾼", (False, True): "순풍 항해사", (False, False): "느긋한 농부"}[(often, chase)]
+    def kinds_grid():   # 이름 넷이 무엇인지 — 한 달 거래 횟수(회원 가운데 4번) × 상승한 뒤에 산 비율(50%) (12-19 사용자 `파도 타는 서퍼가 뭔지 알려 줘야`)
+        cell = lambda nm, a, b, me: (f'<span style="display:block;padding:10px 10px 9px;border-radius:8px;background:{"#FFF7E6" if me else "#F8FAFC"};'   # noqa: E731
+                                     f'border:{"2px solid " + MAIN if me else "1px solid #E2E8F0"};">'
+                                     f'<b style="display:flex;align-items:center;gap:4px;font-size:15px;line-height:22px;color:#111;word-break:keep-all;">{esc(nm)}'
+                                     + (f'<span style="flex:none;padding:0 6px;border-radius:9px;background:{MAIN};color:#fff;font-size:12px;line-height:18px;">나</span>' if me else "")
+                                     + f'</b><span style="display:block;margin-top:2px;font-size:13px;line-height:19px;color:#6B7280;word-break:keep-all;">{a}<br>{b}</span></span>')
+        g = [cell(nm, "자주 거래" if of else "가끔 거래", "상승한 뒤에 사는 편" if ch else "하락한 뒤에 사는 편", (of, ch) == (often, chase))
+             for nm, of, ch in (("파도 타는 서퍼", True, True), ("바쁜 낚시꾼", True, False), ("순풍 항해사", False, True), ("느긋한 농부", False, False))]
+        return (T("거래 방식 넷") + f'<span style="display:grid;grid-template-columns:1fr 1fr;gap:6px;">{"".join(g)}</span>'
+                f'<span style="display:block;margin-top:8px;font-size:13px;line-height:19px;color:#6B7280;word-break:keep-all;">자주 = 한 달 거래 횟수가 회원 가운데 값(4번) 이상 · 상승한 뒤 = 산 종목 가운데 20거래일 동안 상승한 종목이 50% 이상</span>', "html")
     c11 = Q("나는 어떤 방식으로 거래하나?", kind_nm, [
+        kinds_grid(),
         (T("내 자리(주황 점)와 회원 가운데 값(회색 선)") + "".join(axis(*a) for a in AX), "html"),
         say(f"한 달 {B(f'{per_m}번')} 거래하고, 판 종목은 평균 {B(f'{hold_d}일')} 들고 있었어요. 산 종목의 {B(f'{up_w}%')}는 20거래일 동안 상승한 종목이었어요.")])
 
@@ -415,7 +466,7 @@ def body(who=None, hold=False, tabs=None):
                 adds.append({"below": P(b["i"], d) < P(b["i"], b["d"]), "aft": P(b["i"], d + AFTER) / P(b["i"], d) - 1})
     lo_a, hi_a = [x for x in adds if x["below"]], [x for x in adds if not x["below"]]
     avg_a = lambda xs: sum(x["aft"] for x in xs) / len(xs) * 100 if xs else 0   # noqa: E731
-    pie_a = MF.pie_block([("하락한 종목을 더 삼", len(lo_a), dk.CHART_SERIES[1]), ("상승한 종목을 더 삼", len(hi_a), dk.CHART_MAIN)], f"{len(adds)}건", "추가 매수",
+    pie_a = pie_block([("하락한 종목을 더 삼", len(lo_a), dk.CHART_SERIES[1]), ("상승한 종목을 더 삼", len(hi_a), dk.CHART_MAIN)], f"{len(adds)}건", "추가 매수",
                          extra={"하락한 종목을 더 삼": "평균 매수가보다 낮은 가격", "상승한 종목을 더 삼": "평균 매수가보다 높은 가격"})
     c12 = QC("하락한 종목을 더 사나, 상승한 종목을 더 사나?", "하락한 종목" if len(lo_a) > len(hi_a) else "상승한 종목" if len(hi_a) > len(lo_a) else "비슷함", [
         (T("추가 매수 가격이 내 평균 매수가보다 낮았나, 높았나") + pie_a, "html"),
@@ -517,7 +568,7 @@ def body(who=None, hold=False, tabs=None):
         sw[SECT[i % len(SECT)]] = sw.get(SECT[i % len(SECT)], 0) + v
     s_ord = sorted(sw.items(), key=lambda kv: -kv[1])
     scol = [dk.CHART_MAIN, dk.CHART_SERIES[1], dk.CHART_SERIES[2], "#94A3B8", "#F9A8D4", "#CBD5E1"]
-    pie_s = MF.pie_block([(nm, round(v / 10_000), scol[k]) for k, (nm, v) in enumerate(s_ord)], f"{len(hw)}종목", "가진 종목", unit="만원")
+    pie_s = pie_block([(nm, round(v / 10_000), scol[k]) for k, (nm, v) in enumerate(s_ord)], f"{len(hw)}종목", "가진 종목", unit="만원")
     for nm, v in s_ord:   # 범례 금액 = `1억 2,300만원` 꼴
         pie_s = pie_s.replace(f">{round(v / 10_000)}만원", f">{won(v)}", 1)
     top_s = pc(s_ord[0][1], tw)
@@ -535,8 +586,6 @@ def body(who=None, hold=False, tabs=None):
     more_dn = sum(rd[d] < ixd[d] for d in worst)
     nb_w, ns_w = sum(b["d"] in worst for b in buys), sum(x["d"] in worst for x in sells)
     md = lambda d: f"{mon(d)}월 {((d - 1) % 20) * 3 // 2 + 1}일"   # noqa: E731 — 목업 거래일 → 날짜(예시)
-    w_rows = [("row", f"{md(d)} · 지수 {ixd[d] * 100:+.1f}%", f"{rd[d] * 100:+.1f}%",
-               f"내 종목 · 그날 매수 {sum(b['d'] == d for b in buys)}번 · 매도 {sum(x['d'] == d for x in sells)}번") for d in sorted(worst)]
     c18 = QC("지수가 크게 하락한 날, 내 종목은 얼마나 하락했나?", f"5일 중 {more_dn}일 더 하락", [
         gbars("올해 지수가 가장 많이 하락한 5일 (단위 : %)", [(md(d), [rd[d] * 100, ixd[d] * 100]) for d in sorted(worst)], [("내 종목", MAIN), ("지수", CMP)]),
         ("row", "그 5일에 한 거래", f"매수 {nb_w}번 · 매도 {ns_w}번", ""),
@@ -548,7 +597,7 @@ def body(who=None, hold=False, tabs=None):
               ("살 때", [c5, c10, c12, c6]),
               ("팔 때", [c3, c4, c16, c13]),
               ("거래 방식", [c11, c2, c17, c18])]
-    cards = (tabs("ira", [(nm, tri("".join(cs))) for nm, cs in GROUPS], top=0, content=True) if tabs
+    cards = PIE_MOTION + (tabs("ira", [(nm, tri("".join(cs))) for nm, cs in GROUPS], top=0, content=True) if tabs
              else tri("".join("".join(cs) for _, cs in GROUPS)))
     share = ('<div style="display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 14px;padding:12px 14px;border:1px solid #E2E8F0;border-radius:10px;background:#fff;">'
              '<span style="min-width:0;"><b style="display:block;font-size:16px;line-height:24px;color:#111;">성적표 공개</b>'
