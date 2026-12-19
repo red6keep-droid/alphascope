@@ -4,7 +4,7 @@
 
 꼴 = 전망 시나리오 성적표와 같은 부품(회색 질문 카드 · 파이 · 선 그래프 · 캐릭터 한마디).
 예시 = 올해 100번 거래한 회원 — 정해진 씨앗으로 만든 가짜 가격 · 가짜 거래 기록이고, 화면의 숫자는 전부 그 기록에서 센다.
-질문 카드 다섯:
+질문 카드 18개 = 하위 탭 넷(수익 · 살 때 · 팔 때 · 거래 방식). 처음 다섯:
   가만히 있었다면 어땠나?            비교 대상 = 올해 첫날 가진 종목 · 현금을 그대로 둔 나
   얼마나 자주 사고팔았나?            비교 대상 = 내 지난 달들
   수익 난 종목 · 손실 난 종목 어느 쪽을 먼저 팔았나?   비교 대상 = 두 비율끼리(판 날마다 수익 중 · 손실 중이던 종목 가운데 판 비율)
@@ -164,10 +164,11 @@ def two_rings(items, word):
     return f'<div style="display:flex;gap:6px;padding:14px 8px 12px;background:#fff;border:1px solid #E2E8F0;border-radius:10px;">{cells}</div>'
 
 
-def body(who=None, hold=False):
+def body(who=None, hold=False, tabs=None):
     """hold = MY `투자 분석` 탭(보유 종목 편집의 추가 매수 · 매도 기록에서 셈) — 공개 스위치 없음(이 브라우저에만 저장), 낱말만 보유 종목 쪽으로 바꾼다.
     who = 다른 회원 성적표로 그릴 때 맨 위에 둘 회원 카드 HTML (12-19 사용자 — 순위 줄의 별명을 누르면 열리는 화면).
-    내 성적표에만 `성적표 공개` 스위치를 두고, 다른 회원 성적표에서는 `내 수익률` 을 `수익률` 로 적는다."""
+    내 성적표에만 `성적표 공개` 스위치를 두고, 다른 회원 성적표에서는 `내 수익률` 을 `수익률` 로 적는다.
+    tabs = 하위 탭 부품(mock_my_page.subtabs) — 카드 18개를 네 묶음 탭으로(12-19 사용자). 탭마다 첫 카드만 펼친 채."""
     S = pick()
     P, buys, sells, V, H = S["P"], S["buys"], S["sells"], S["V"], S["H"]
     pc = lambda a, b: round(a / b * 100) if b else 0   # noqa: E731
@@ -227,7 +228,7 @@ def body(who=None, hold=False):
         ("row", "올해 낸 수수료 · 세금", won(S["cost"]), f"평균 모의투자 금액의 {S['cost'] / avg_v * 100:.1f}%"),
         ("row", "거래가 많았던 6달의 수익률", f"한 달 평균 {mr(many):+.1f}%", f"한 달 {min(cnt[k] for k in many)} ~ {max(cnt[k] for k in many)}번 거래"),
         ("row", "거래가 적었던 6달의 수익률", f"한 달 평균 {mr(few):+.1f}%", f"한 달 {min(cnt[k] for k in few)} ~ {max(cnt[k] for k in few)}번 거래"),
-        say(f"거래가 가장 많았던 달은 {B(f'{busy + 1}월')}({cnt[busy]}번)이에요. 올해 낸 수수료 · 세금은 {B(won(S['cost']))}이에요.")])
+        say(f"거래가 가장 많았던 달은 {B(f'{busy + 1}월')}({cnt[busy]}번)이에요. 올해 낸 수수료 · 세금은 {B(won(S['cost']))}이에요.")], opened=False)
 
     # 3) 수익 난 종목 · 손실 난 종목 — 판 날마다 수익 중 · 손실 중이던 종목 가운데 판 비율
     rg, pg, rl, pl = S["pgr"]
@@ -271,7 +272,7 @@ def body(who=None, hold=False):
         ("미국 증권사 1만 계좌 기록(1987 ~ 1993년)에서는 새로 산 종목이 판 종목보다 다음 1년 동안 3.3%p 덜 상승했습니다. (Odean, 1999)", "note"),
         say(f"판 종목은 3달 뒤 평균 {B(f'{ps[-1]:+.1f}%')}, 새로 산 종목은 3달 뒤 평균 {B(f'{pb[-1]:+.1f}%')}였어요. 판 {len(s_ok)}건 중 {up_after}건이 판 뒤 3달 동안 상승했어요. "
             f"판 뒤 3달 동안 가장 많이 상승한 갈래는 {B(w_hi[0])}({after(w_hi[2]):+.1f}%)였어요.")],
-           tone="up" if pb[-1] > ps[-1] else "down" if ps[-1] > pb[-1] else "neutral")   # 새로 산 종목이 판 종목보다 더 상승 = 좋은 쪽
+           opened=False, tone="up" if pb[-1] > ps[-1] else "down" if ps[-1] > pb[-1] else "neutral")   # 새로 산 종목이 판 종목보다 더 상승 = 좋은 쪽
 
     # 5) 어떤 이유로 샀나 — 갈래마다 건수 · 수익 난 비율
     bcol = [dk.CHART_MAIN, dk.CHART_SERIES[1], dk.CHART_SERIES[2], "#94A3B8", "#F9A8D4"]
@@ -375,7 +376,7 @@ def body(who=None, hold=False):
                 f'<div style="display:flex;justify-content:space-between;font-size:13px;line-height:19px;color:#6B7280;"><span>{esc(lo)}</span><span>{esc(hi)}</span></div></div>')
     often, chase = per_m >= 4, up_w >= 50
     kind_nm = {(True, True): "파도 타는 서퍼", (True, False): "바쁜 낚시꾼", (False, True): "순풍 항해사", (False, False): "느긋한 농부"}[(often, chase)]
-    c11 = QC("나는 어떤 방식으로 거래하나?", kind_nm, [
+    c11 = Q("나는 어떤 방식으로 거래하나?", kind_nm, [
         (T("내 자리(주황 점)와 회원 가운데 값(회색 선)") + "".join(axis(*a) for a in AX), "html"),
         say(f"한 달 {B(f'{per_m}번')} 거래하고, 판 종목은 평균 {B(f'{hold_d}일')} 들고 있었어요. 산 종목의 {B(f'{up_w}%')}는 20거래일 동안 상승한 종목이었어요.")])
 
@@ -510,8 +511,14 @@ def body(who=None, hold=False):
         (T("올해 지수가 가장 많이 하락한 5일"), "html"), *w_rows,
         say(f"지수가 가장 많이 하락한 5일 중 {B(f'{more_dn}일')}은 내 종목이 지수보다 더 하락했어요. 그 5일 동안 {B(f'매수 {nb_w}번')}, {B(f'매도 {ns_w}번')} 했어요.")],
         tone="down" if more_dn > 2 else "up")
-    more = c7 + c8 + c9 + c14 + c15 + c10 + c12 + c16 + c13 + c18 + c17 + c6 + c11
     tri = dk.fix_colons   # 카드 안 `+5.0%` → 삼각형 + 증감 색(그래프 안은 그대로) — 12-19 확정
+    # 하위 탭 넷(12-19 사용자) — 묶음 = 기획 문서 질문 갈래(성과 · 사는 습관 · 파는 습관 · 구성), 탭마다 첫 카드 = 그 묶음의 바탕 질문
+    GROUPS = [("수익", [c1, c7, c8, c9, c14, c15]),
+              ("살 때", [c5, c10, c12, c6]),
+              ("팔 때", [c3, c4, c16, c13]),
+              ("거래 방식", [c11, c2, c17, c18])]
+    cards = (tabs("ira", [(nm, tri("".join(cs))) for nm, cs in GROUPS], top=0, content=True) if tabs
+             else tri("".join("".join(cs) for _, cs in GROUPS)))
     share = ('<div style="display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 14px;padding:12px 14px;border:1px solid #E2E8F0;border-radius:10px;background:#fff;">'
              '<span style="min-width:0;"><b style="display:block;font-size:16px;line-height:24px;color:#111;">성적표 공개</b>'
              '<small style="display:block;font-size:13px;line-height:19px;color:#6B7280;">켜면 내 프로필에서 다른 회원도 봅니다</small></span>'
@@ -522,13 +529,13 @@ def body(who=None, hold=False):
     head = top_bubble(f"올해 {len(buys) + len(sells)}번 거래했어요.", f"가만히 있었다면 수익률은 {sgn(still[-1])}예요.")
     if hold:   # 보유 종목 = 현금을 적지 않는다 → 기준 = 올해 첫날 적어 둔 종목의 평가 금액, 판 금액은 그대로 둔 셈
         # 목업 안내 상자 없음 — 실제 화면 그대로 (예시 = 거래 100번 기록, 보유 종목 탭의 예시와 다른 기록)
-        out = head + tri(c1 + c2 + c3 + c4 + c5 + more)
+        out = head + cards
         for a, b in (("가진 종목과 현금을", "적어 둔 종목을"), ("가진 종목을", "적어 둔 종목을"), ("평균 모의투자 금액", "평균 보유 금액")):
             out = out.replace(a, b)
         return out
     if who:   # 회원 카드 → 본문 (목업 안내 상자 없음 — 실제 화면 그대로, 12-19 사용자)
-        return (who + head + tri(c1 + c2 + c3 + c4 + c5 + more)).replace("내 수익률", "수익률")
-    return share + head + tri(c1 + c2 + c3 + c4 + c5 + more)   # 목업 안내 상자 없음 — 실제 화면 그대로 (12-19 사용자)
+        return (who + head + cards).replace("내 수익률", "수익률")
+    return share + head + cards   # 목업 안내 상자 없음 — 실제 화면 그대로 (12-19 사용자)
 
 
 if __name__ == "__main__":

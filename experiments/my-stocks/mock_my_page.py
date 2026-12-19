@@ -644,7 +644,7 @@ def analysis_tab(held):
     계산 = 브라우저(이 브라우저에 적은 기록 + 종가 파일), 서버 · AI 0. 비었으면 관심 종목 · 내가 쓴 글처럼 화면 가운데 빈 화면."""
     if not held:
         return empty_screen("아직 투자 분석이 없네요.<br>보유 종목을 사고팔면 쌓여요!", "my_empty_report", "", center=True)
-    return IR.body(hold=True) + band_card(held)
+    return IR.body(hold=True, tabs=subtabs) + band_card(held)
 
 
 def hold_edit(held):
@@ -1340,7 +1340,7 @@ def who_report():
           # 제목 줄 = `별명 성적표` (12-19 사용자) — 테마가 제목을 만든 뒤(title_js 50ms) 고쳐 쓴다
           "window.addEventListener('load',function(){setTimeout(function(){var h=document.querySelector('.pr-sticky');if(!h)return;"
           "var l=h.querySelector('.post-title-label')||h.querySelector('.post-title');if(l)l.textContent=(H[n]?n:" + first + ")+' 성적표';},120);});})();</script>")
-    return "<style>" + MF.GRADE_ICON_CSS + "</style><span data-lead=\"1\" hidden></span>" + IR.body(who=card) + js
+    return "<style>" + MF.GRADE_ICON_CSS + "</style><span data-lead=\"1\" hidden></span>" + IR.body(who=card, tabs=subtabs) + js
 
 
 def invest_page(rank=False, report=False):
@@ -1372,7 +1372,7 @@ def invest_page(rank=False, report=False):
             + dk.section("자산", asset, tab="자산", one_line=True)
             + dk.section("거래", rec_log, tab="거래", one_line=True)
             + dk.section("수익", rec_pl, tab="수익", one_line=True)
-            + dk.section("성적표", IR.body(), tab="성적표", one_line=True)   # 거래 기록에서 센 거래 습관(mock_invest_report.py) — 예시 회원은 거래 100번인 다른 사람
+            + dk.section("성적표", IR.body(tabs=subtabs), tab="성적표", one_line=True)   # 거래 기록에서 센 거래 습관(mock_invest_report.py) — 예시 회원은 거래 100번인 다른 사람
             + dk.section("뉴스", subtabs("min", [("뉴스", news or MS.empty_card("모의투자 종목을 다룬 뉴스가 없습니다", "최근 7일 기준입니다")),
                                                 ("일정", sched or MS.empty_card("다가오는 실적 발표가 없습니다", ""))], top=4), tab="뉴스", one_line=True)
             + dk.section("알림", MI.alerts_body().replace('href="mock_invest-wallet.html"', 'data-mock="1" href="#"'), tab="알림", one_line=True)
