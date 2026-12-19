@@ -3560,23 +3560,22 @@
  },
  "c7662c6f74b8": {
   "lines": [
-   "폐쇄된 네슬레 공장 부지에 제조 인큐베이터 건설 계획"
+   "2003년 폐쇄된 뉴욕주 네슬레 공장 부지의 철거 작업 진행"
   ],
   "tags": [
    {
-    "scope": "stock",
-    "tickers": [
-     "MU"
-    ],
-    "sector": "SMH",
+    "scope": "sector",
+    "tickers": [],
+    "sector": "XLB",
     "issue": "CORP_EVENT",
-    "dir": "positive",
-    "stage": "talk"
+    "dir": "neutral",
+    "stage": "done"
    }
   ],
   "model": "gemini-3.5-flash-lite",
-  "at": "2026-12-18T21:46:50.969626+00:00",
-  "n_src": 900
+  "at": "2026-12-19T12:46:45.580473+00:00",
+  "n_src": 900,
+  "retry": true
  },
  "2414218535d5": {
   "lines": [
@@ -3837,6 +3836,158 @@
   ],
   "model": "gemini-3.5-flash-lite",
   "at": "2026-12-18T21:48:16.764778+00:00",
+  "n_src": 900
+ },
+ "63fd4f17ae0c": {
+  "lines": [
+   "조시 다마로 CEO의 취임",
+   "3월 첫 주주총회 개최"
+  ],
+  "tags": [
+   {
+    "scope": "stock",
+    "tickers": [
+     "DIS"
+    ],
+    "sector": "XLC",
+    "issue": "CORP_EVENT",
+    "dir": "positive",
+    "stage": "done"
+   },
+   {
+    "scope": "stock",
+    "tickers": [
+     "DIS"
+    ],
+    "sector": "XLC",
+    "issue": "CORP_EVENT",
+    "dir": "neutral",
+    "stage": "done"
+   }
+  ],
+  "model": "gemini-3.5-flash-lite",
+  "at": "2026-12-19T12:46:39.034650+00:00",
+  "n_src": 900
+ },
+ "cebcd543758a": {
+  "lines": [
+   "11월 19일 플레이스테이션과 엑스박스로 출시",
+   "첫날 소매 판매액 37억 9000만 달러 기록"
+  ],
+  "tags": [
+   null,
+   null
+  ],
+  "model": "gemini-3.5-flash-lite",
+  "at": "2026-12-19T12:46:39.034650+00:00",
+  "n_src": 900
+ },
+ "4385865ddb04": {
+  "lines": [
+   "국제에너지기구의 원자로 76기 건설 집계",
+   "약 80기가와트 규모의 발전 용량 기록"
+  ],
+  "tags": [
+   {
+    "scope": "sector",
+    "tickers": [],
+    "sector": "XLE",
+    "issue": "OIL_ENERGY",
+    "dir": "neutral",
+    "stage": "done"
+   },
+   {
+    "scope": "sector",
+    "tickers": [],
+    "sector": "XLE",
+    "issue": "OIL_ENERGY",
+    "dir": "positive",
+    "stage": "done"
+   }
+  ],
+  "model": "gemini-3.5-flash-lite",
+  "at": "2026-12-19T12:46:39.034650+00:00",
+  "n_src": 900
+ },
+ "65afb7f0bacb": {
+  "lines": [
+   "미국 육군 특수부대원 개넌 켄 밴 다이크 유선사기 유죄 선고",
+   "폴리마켓 베팅 관련 4건의 혐의 무죄 판결",
+   "베팅을 통해 40만 달러 이상의 수익 창출"
+  ],
+  "tags": [
+   {
+    "scope": "sector",
+    "tickers": [],
+    "sector": "XLI",
+    "issue": "REGULATION",
+    "dir": "negative",
+    "stage": "done"
+   },
+   {
+    "scope": "sector",
+    "tickers": [],
+    "sector": "XLI",
+    "issue": "REGULATION",
+    "dir": "positive",
+    "stage": "done"
+   },
+   {
+    "scope": "sector",
+    "tickers": [],
+    "sector": "XLI",
+    "issue": "MARKET_STRUCTURE",
+    "dir": "neutral",
+    "stage": "done"
+   }
+  ],
+  "model": "gemini-3.5-flash-lite",
+  "at": "2026-12-19T12:46:44.602760+00:00",
+  "n_src": 900
+ },
+ "3946dec56fcd": {
+  "lines": [
+   "짐 크레이머 월스트리트 투자 교훈 공유"
+  ],
+  "tags": [
+   {
+    "scope": "sector",
+    "tickers": [],
+    "sector": "XLF",
+    "issue": "OTHER",
+    "dir": "neutral",
+    "stage": "done"
+   }
+  ],
+  "model": "gemini-3.5-flash-lite",
+  "at": "2026-12-19T12:46:44.602760+00:00",
+  "n_src": 900
+ },
+ "f9e77a10ff05": {
+  "lines": [
+   "상원 청문회 이후 하워드 러트닉 장관 사임 예측 확률 하락",
+   "칼시 예측 시장 2027년 3월 1일 이전 퇴임 확률 41% 기록"
+  ],
+  "tags": [
+   {
+    "scope": "sector",
+    "tickers": [],
+    "sector": "XLI",
+    "issue": "TARIFF_TRADE",
+    "dir": "positive",
+    "stage": "done"
+   },
+   {
+    "scope": "sector",
+    "tickers": [],
+    "sector": "XLI",
+    "issue": "TARIFF_TRADE",
+    "dir": "positive",
+    "stage": "done"
+   }
+  ],
+  "model": "gemini-3.5-flash-lite",
+  "at": "2026-12-19T12:46:44.602760+00:00",
   "n_src": 900
  }
 }

@@ -1,11 +1,86 @@
 {
-  "updated_at": "2026-12-18 21:48:16 UTC",
+  "updated_at": "2026-12-19 12:46:45 UTC",
   "items": [
+    {
+      "title": "'Avengers: Doomsday' puts CEO Josh D'Amaro's 'One Disney' strategy in focus",
+      "source": "CNBC",
+      "link": "https://www.cnbc.com/2026/12/19/avengers-doomsday-disney-plus-josh-damaro.html",
+      "published": "2026-12-19 12:00:01",
+      "title_ko": "'어벤져스: 둠스데이'가 조쉬 다마로 CEO의 '원 디즈니' 전략에 주목받게 하는 이유",
+      "summary_ko": "월스트리트 분석가들 디즈니 플라이휠과 참여도 언급",
+      "lines": [
+        "조시 다마로 CEO의 취임",
+        "3월 첫 주주총회 개최"
+      ]
+    },
+    {
+      "title": "How a bootleg console-only version of GTA VI got running on PCs, thanks in part to AI",
+      "source": "CNBC",
+      "link": "https://www.cnbc.com/2026/12/19/gta-6-ai-pc-builds.html",
+      "published": "2026-12-19 09:46:52",
+      "title_ko": "인공지능의 도움으로 PC에서 GTA VI의 비공식 콘솔 전용 버전이 실행된 과정",
+      "summary_ko": "공식 출시 부재 속 팬들이 인공지능을 활용",
+      "lines": [
+        "11월 19일 플레이스테이션과 엑스박스로 출시",
+        "첫날 소매 판매액 37억 9000만 달러 기록"
+      ]
+    },
+    {
+      "title": "Countries are racing to build small nuclear reactors. They disagree on who should pay",
+      "source": "CNBC",
+      "link": "https://www.cnbc.com/2026/12/19/small-modular-reactor-nuclear-funding-smr-rolls-royce-sge.html",
+      "published": "2026-12-19 06:00:01",
+      "title_ko": "국가들이 소형 원자로 건설 경쟁에 나서고 있지만 비용 부담 주체를 두고 이견",
+      "summary_ko": "비용 부담 주체를 두고 의견 불일치 발생",
+      "lines": [
+        "국제에너지기구의 원자로 76기 건설 집계",
+        "약 80기가와트 규모의 발전 용량 기록"
+      ]
+    },
+    {
+      "title": "U.S. soldier convicted of wire fraud in Polymarket bets case over Maduro raid",
+      "source": "CNBC",
+      "link": "https://www.cnbc.com/2026/12/18/polymarket-maduro-raid-gannon-van-dyke-wire-fraud-verdict.html",
+      "published": "2026-12-19 04:28:46",
+      "title_ko": "마두로 급습 관련 폴리마켓 베팅 사건으로 통신 사기 유죄 선고를 받은 미군 병사",
+      "summary_ko": "다른 네 가지 혐의에 대해서는 무죄 선고",
+      "lines": [
+        "미국 육군 특수부대원 개넌 켄 밴 다이크 유선사기 유죄 선고",
+        "폴리마켓 베팅 관련 4건의 혐의 무죄 판결",
+        "베팅을 통해 40만 달러 이상의 수익 창출"
+      ]
+    },
+    {
+      "title": "Jim Cramer’s guide to investing: two lessons every investor should learn",
+      "title_ko": "짐 크레이머의 투자 가이드: 모든 투자자가 배워야 할 두 가지 교훈",
+      "summary_ko": "초콜릿, 맥주, 자동차 부품이 러스트 벨트의 이 지역을 지탱했다. 이제 마이크론의 1,000억 달러 AI 칩 투자가 온다",
+      "source": "CNBC",
+      "link": "https://www.cnbc.com/2026/12/18/jim-cramers-guide-to-investing-two-lessons-every-investor-should-learn.html",
+      "published": "2026-12-18 23:14:06",
+      "tag": "그 밖",
+      "bundle": 2,
+      "lines": [
+        "짐 크레이머의 투자 가이드: 모든 투자자가 배워야 할 두 가지 교훈",
+        "초콜릿, 맥주, 자동차 부품이 러스트 벨트의 이 지역을 지탱했다. 이제 마이크론의 1,000억 달러 AI 칩 투자가 온다"
+      ]
+    },
+    {
+      "title": "Prediction market odds of Lutnick leaving Commerce fall after Senate hearing",
+      "source": "CNBC",
+      "link": "https://www.cnbc.com/2026/12/18/howard-lutnick-kalshi-odds-senate-hearing.html",
+      "published": "2026-12-18 22:43:03",
+      "title_ko": "상원 청문회 이후 러트닉 상무장관 퇴진에 대한 예측 시장 확률 하락",
+      "summary_ko": "의원들이 미국 반도체 수출 통제에 대해 질문",
+      "lines": [
+        "상원 청문회 이후 하워드 러트닉 장관 사임 예측 확률 하락",
+        "칼시 예측 시장 2027년 3월 1일 이전 퇴임 확률 41% 기록"
+      ]
+    },
     {
       "title": "Anthropic soars 12% to close above $2 trillion market cap for the first time",
       "source": "CNBC",
       "link": "https://www.cnbc.com/2026/12/18/anthropic-stock-ipo-market-cap.html",
-      "published": "2026-12-18 21:44:21",
+      "published": "2026-12-18 22:13:40",
       "title_ko": "앤트로픽, 12% 급등하며 사상 최초로 시가총액 2조 달러 돌파",
       "summary_ko": "역대 최초로 종가 기준 시가총액 2조 달러 상회 기록",
       "lines": [
@@ -13,6 +88,54 @@
         "시가총액 2조 달러 최초 돌파",
         "11월 기업공개 단행",
         "나스닥 100 지수 편입 예정"
+      ]
+    },
+    {
+      "title": "미중 반도체 수출 통제와 희토류 대응",
+      "title_ko": "미중 반도체 수출 통제와 희토류 대응",
+      "summary_ko": "미국의 강화된 반도체 통제와 베이징의 희토류 대응이 미국 AI 모델과 데이터센터 가치에 영향을 줄 것으로 봄",
+      "source": "Morgan Stanley",
+      "link": "https://www.youtube.com/watch?v=3r83hxlW1MY",
+      "published": "2026-12-18 21:58:46",
+      "kind": "media",
+      "tag": "규제 · 산업정책",
+      "direction": "negative",
+      "n_channels": 3,
+      "lines": [
+        "미국과 중국의 무역 휴전 합의로 첨단 칩과 희토류 수출 제한 간의 균형 유지",
+        "모건스탠리 마리아나 살바토르 발언 : 워싱턴이 칩 접근을 조이면 베이징이 핵심 광물로 대응할 여지가 있음",
+        "모건스탠리 마리아나 살바토르 발언 : 더 엄격한 제한으로 미국 AI 모델 제공업체의 점유율 확대 여지가 커짐",
+        "모건스탠리 마리아나 살바토르 발언 : 전력 접근성을 갖춘 데이터센터의 가치가 더 높아질 것으로 봄"
+      ]
+    },
+    {
+      "title": "AI 인프라 투자 및 데이터센터 확장",
+      "title_ko": "AI 인프라 투자 및 데이터센터 확장",
+      "summary_ko": "AI 하이퍼스케일러들의 지출 계획이 유지되면서 관련 칩메이커와 클라우드 수혜가 이어질 것으로 봄",
+      "source": "블룸버그",
+      "link": "https://www.youtube.com/watch?v=ikKTc69GxaU",
+      "published": "2026-12-18 21:49:32",
+      "kind": "media",
+      "tag": "AI 투자 · 반도체 수요",
+      "direction": "positive",
+      "n_channels": 3,
+      "lines": [
+        "에스피피 500 지수 연초 대비 약 7% 상승 기록",
+        "블룸버그 뉴스 에릭 와이너 발언 : 아이 헤이퍼스케일러들의 지출 계획 변경이 없으며 AI 생태계 전반의 유동성이 마르지 않은",
+        "블룸버그 뉴스 타티아나 다리야 발언 : 내년에는 AI 인프라 수혜주에서 AI를 실제로 도입해 수익화하는 기업들로 관심이 이동할"
+      ]
+    },
+    {
+      "title": "Lawsuit seeks to undo Trump name change of Lake Ontario to 'Lake America'",
+      "source": "CNBC",
+      "link": "https://www.cnbc.com/2026/12/18/trump-lawsuit-lake-ontario-america-canada.html",
+      "published": "2026-12-18 21:47:27",
+      "title_ko": "소송은 온타리오호를 '레이크 아메리카'로 바꾼 트럼프의 명칭 변경 취소를 요구한다",
+      "summary_ko": "캐나다와의 긴장 고조 속에서 명칭 변경 명령 단행",
+      "lines": [
+        "로체스터 시, 온타리오호 명칭 변경 무효화 소송 제기",
+        "트럼프, 온타리오호를 '레이크 아메리카'로 개명 행정명령 발동",
+        "캐나다와의 무역 전쟁 격화 속 명칭 변경 조치 시행"
       ]
     },
     {
@@ -28,120 +151,19 @@
       ]
     },
     {
-      "title": "Micron offers year-end reassurance on AI buildout. But skepticism remains",
-      "source": "CNBC",
-      "link": "https://www.cnbc.com/2026/12/18/micron-closes-2026-on-reassuring-note-for-ai-buildout-skeptics-remain.html",
-      "published": "2026-12-18 21:27:34",
-      "title_ko": "마이크론, 인공지능 구축에 대한 연말 안심론 제기. 그러나 회의론은 여전",
-      "summary_ko": "실적 발표 후 시간외 거래에서 마이크론 주가 약 7% 하락",
+      "title": "상무부 수출 통제 블랙리스트 추가",
+      "title_ko": "상무부 수출 통제 블랙리스트 추가",
+      "summary_ko": "상무부가 메가 스피드를 포함한 47개 기업을 수출 통제 블랙리스트에 추가하며 논란이 커졌",
+      "source": "블룸버그",
+      "link": "https://www.youtube.com/watch?v=F1L6M18c_vo",
+      "published": "2026-12-18 20:01:07",
+      "kind": "media",
+      "tag": "규제 · 산업정책",
+      "direction": "negative",
+      "n_channels": 2,
       "lines": [
-        "실적 발표 후 시간외 거래에서 마이크론 주가 약 7% 하락",
-        "올해 4분기 기준 마이크론 주가 약 20% 하락 및 연간 기준 약 200% 상승"
-      ]
-    },
-    {
-      "title": "Chocolate, beer and auto parts once fueled this corner of the Rust Belt. Now comes Micron’s $100 billion AI chip bet",
-      "title_ko": "초콜릿, 맥주, 자동차 부품이 러스트 벨트의 이 지역을 지탱했다. 이제 마이크론의 1,000억 달러 AI 칩 투자가 온다",
-      "summary_ko": "또 다른 인기 IPO가 나스닥 100에 신속 편입, 게다가 마이크론은 AI 공급망에서 도약",
-      "source": "CNBC",
-      "link": "https://www.cnbc.com/2026/12/18/microns-100-billion-ai-chip-bet-comes-for-new-yorks-rust-belt.html",
-      "published": "2026-12-18 21:26:06",
-      "tag": "그 밖",
-      "bundle": 2,
-      "lines": [
-        "초콜릿, 맥주, 자동차 부품이 러스트 벨트의 이 지역을 지탱했다. 이제 마이크론의 1,000억 달러 AI 칩 투자가 온다",
-        "또 다른 인기 IPO가 나스닥 100에 신속 편입, 게다가 마이크론은 AI 공급망에서 도약"
-      ]
-    },
-    {
-      "title": "Oil gains more than 5% this week as Iranian tanker attacks spread beyond Strait of Hormuz",
-      "source": "CNBC",
-      "link": "https://www.cnbc.com/2026/12/18/oil-prices-brent-wti-crude-iran-war.html",
-      "published": "2026-12-18 20:06:55",
-      "title_ko": "이란의 유조선 공격 호르무즈 해협 넘어 확산 속 브렌트유 90달러 부근 유지",
-      "summary_ko": "유조선 공격 급증으로 공급 차질 우려 재부각",
-      "lines": [
-        "이란의 유조선 공격으로 원유 공급 차질 우려 대두",
-        "금요일 브렌트유 선물 0.8% 하락한 배럴당 88.94달러 기록",
-        "서부텍사스산원유 선물 1.1% 하락한 배럴당 80.64달러 기록"
-      ]
-    },
-    {
-      "title": "Microsoft accelerates post-quantum cryptography readiness to 2027 after NSA warning",
-      "source": "CNBC",
-      "link": "https://www.cnbc.com/2026/12/18/microsoft-post-quantum-cryptography.html",
-      "published": "2026-12-18 19:58:58",
-      "title_ko": "마이크로소프트, NSA 경고 이후 포스트 양자 암호화 준비 시기를 2027년으로 앞당겨",
-      "summary_ko": "국가안보국(NSA)이 양자 보안 암호화 시스템 도입 가속화 촉구",
-      "lines": [
-        "NSA, AI 발전으로 양자 내성 암호화 도입 가속화 권고",
-        "마이크로소프트, 양자 안전 제품 목표 2027년으로 앞당김",
-        "마이크로소프트, 기존 2033년 목표에서 2029년으로 단축 후 재조정"
-      ]
-    },
-    {
-      "title": "New York Fed President Williams says AI-driven inflation likely will require higher interest rates",
-      "source": "CNBC",
-      "link": "https://www.cnbc.com/2026/12/18/fed-williams-ai-inflation-interest-rates.html",
-      "published": "2026-12-18 19:54:20",
-      "title_ko": "윌리엄스 뉴욕 연은 총재, AI 주도 인플레이션으로 인해 금리 인상 필요할 수도",
-      "summary_ko": "AI가 경제 내 수요를 창출해 물가를 상승시키는 중이라고 언급",
-      "lines": [
-        "뉴욕 연준 윌리엄스, AI 수요로 물가 상승 및 금리 인상 필요 언급",
-        "윌리엄스, AI 투자로 소비자 및 기업 가격 상승 지속 전망"
-      ]
-    },
-    {
-      "title": "Amazon signs deal with rival Zipline to boost drone deliveries",
-      "source": "CNBC",
-      "link": "https://www.cnbc.com/2026/12/18/amazon-signs-deal-with-rival-zipline-to-boost-drone-deliveries.html",
-      "published": "2026-12-18 19:25:48",
-      "title_ko": "아마존, 드론 배송 강화를 위해 경쟁사 집라인과 계약 체결",
-      "summary_ko": "내년부터 특정 지역에서 당일 및 초고속 배송 수행 예정",
-      "lines": [
-        "아마존, 라이벌 지플라인과 드론 배송 계약 체결",
-        "지플라인, 내년 일부 지역 초고속 및 당일 배송 개시",
-        "아마존, 자사 드론 서비스 프라임에어 의존도 축소"
-      ]
-    },
-    {
-      "title": "Google launches Gemini Helium AI model that can cut coding costs",
-      "source": "CNBC",
-      "link": "https://www.cnbc.com/2026/12/18/google-gemini-helium-ai-model.html",
-      "published": "2026-12-18 19:20:57",
-      "title_ko": "구글, 코딩 비용 절감 가능한 제미나이 헬륨 AI 모델 출시",
-      "summary_ko": "일부 코딩 작업 비용을 최대 30% 절감 가능",
-      "lines": [
-        "구글, 코딩 비용 최대 30% 절감 AI 모델 제미나이 헬륨 출시",
-        "제미나이 헬륨, 기존 모델 대비 코딩 처리 속도 2배 향상",
-        "구글, 오픈AI 및 앤트로픽과 개발자 시장 경쟁 심화"
-      ]
-    },
-    {
-      "title": "Lawsuit seeks to undo Trump name change of Lake Ontario to 'Lake America'",
-      "source": "CNBC",
-      "link": "https://www.cnbc.com/2026/12/18/trump-lawsuit-lake-ontario-america-canada.html",
-      "published": "2026-12-18 19:01:45",
-      "title_ko": "소송은 온타리오호를 '레이크 아메리카'로 바꾼 트럼프의 명칭 변경 취소를 요구한다",
-      "summary_ko": "캐나다와의 긴장 고조 속에서 명칭 변경 명령 단행",
-      "lines": [
-        "로체스터 시, 온타리오호 명칭 변경 무효화 소송 제기",
-        "트럼프, 온타리오호를 '레이크 아메리카'로 개명 행정명령 발동",
-        "캐나다와의 무역 전쟁 격화 속 명칭 변경 조치 시행"
-      ]
-    },
-    {
-      "title": "Critics panned ‘Avengers: Doomsday.’ The real test comes after opening weekend",
-      "source": "CNBC",
-      "link": "https://www.cnbc.com/2026/12/18/avengers-doomsday-reviews-opening-weekend-box-office.html",
-      "published": "2026-12-18 17:50:23",
-      "title_ko": "평론가들은 ‘어벤져스: 둠스데이’를 혹평했다. 진짜 시험대는 개막 주말 이후에 온다",
-      "summary_ko": "박스오피스 분석가들은 개막 주말 흥행 기록에 영향이 없을 것으로 전망",
-      "lines": [
-        "마블 시네마틱 유니버스 39번째 작품 어벤져스: 둠스데이 평론가 로튼 토마토 지수 42%",
-        "어벤져스: 둠스데이 목요일 북미 시사회 판매액 7500만 달러 기록",
-        "어벤져스: 둠스데이 해외 시장 확보 금액 2억 5000만 달러 육박",
-        "어벤져스: 둠스데이 관객 점수 84퍼센트 기록 (예상)"
+        "상무부, 메가 스피드 포함 47개 기업을 수출 통제 블랙리스트에 추가",
+        "디시전 트리 리서치 그레고리 앨런 발언 : 하워드 러트닉 장관이 사기업의 거래 거부 목록과 정부의 블랙리스트가 기술적으로"
       ]
     }
   ]
