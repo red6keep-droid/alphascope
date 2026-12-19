@@ -161,8 +161,9 @@ def two_rings(items, word):
     return f'<div style="display:flex;gap:6px;padding:14px 8px 12px;background:#fff;border:1px solid #E2E8F0;border-radius:10px;">{cells}</div>'
 
 
-def body(who=None):
-    """who = 다른 회원 성적표로 그릴 때 맨 위에 둘 회원 카드 HTML (12-19 사용자 — 순위 줄의 별명을 누르면 열리는 화면).
+def body(who=None, hold=False):
+    """hold = MY `투자 분석` 탭(보유 종목 편집의 추가 매수 · 매도 기록에서 셈) — 공개 스위치 없음(이 브라우저에만 저장), 낱말만 보유 종목 쪽으로 바꾼다.
+    who = 다른 회원 성적표로 그릴 때 맨 위에 둘 회원 카드 HTML (12-19 사용자 — 순위 줄의 별명을 누르면 열리는 화면).
     내 성적표에만 `성적표 공개` 스위치를 두고, 다른 회원 성적표에서는 `내 수익률` 을 `수익률` 로 적는다."""
     S = pick()
     P, buys, sells, V, H = S["P"], S["buys"], S["sells"], S["V"], S["H"]
@@ -272,6 +273,14 @@ def body(who=None):
              "<script>(function(){var s=document.querySelector('[data-ir-sw]');if(!s)return;s.addEventListener('click',function(){var on=s.getAttribute('aria-checked')!=='true';"
              "s.setAttribute('aria-checked',on);s.style.background=on?'#111':'#CBD5E1';s.firstChild.style.left=on?'23px':'3px';});})();</script>")
     head = top_bubble(f"올해 {len(buys) + len(sells)}번 거래했어요.", f"가만히 있었다면 수익률은 {still[-1]:+.1f}%예요.")
+    if hold:   # 보유 종목 = 현금을 적지 않는다 → 기준 = 올해 첫날 적어 둔 종목의 평가 금액, 판 금액은 그대로 둔 셈
+        hnote = (nbox + '<b style="display:block;color:#111;">목업 안내 · 예시 = 올해 100번 사고판 기록</b>'
+                 '보유 종목 탭의 예시(거래 몇 건)와 다른 기록입니다. 가격 · 거래는 만든 값이고, 숫자는 전부 거래 100번에서 센 값입니다. '
+                 '보유 종목 편집의 추가 매수 · 매도로 적은 줄만 셉니다. 직접 수정 · 처음 적은 줄은 거래가 아니라 빼고 셉니다. 이유 갈래는 편집 칸에서 고른 값입니다.</div>')
+        out = hnote + head + c1 + c2 + c3 + c4 + c5
+        for a, b in (("가진 종목과 현금을", "적어 둔 종목을"), ("가진 종목을", "적어 둔 종목을"), ("평균 모의투자 금액", "평균 보유 금액")):
+            out = out.replace(a, b)
+        return out
     if who:   # 회원 카드 → 목업 안내 → 본문
         return (who + note + head + c1 + c2 + c3 + c4 + c5).replace("내 수익률", "수익률")
     return note + share + head + c1 + c2 + c3 + c4 + c5

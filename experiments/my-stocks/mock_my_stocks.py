@@ -271,9 +271,28 @@ CAUSES = {   # 종목 → [(갈래, 날짜 11.20 꼴, 원인 한 줄)] 최신 �
     "000660.KS": [("실적", "10.24", "3분기 영업이익이 역대 최대"), ("뉴스", "12.09", "HBM 추가 공급 소식")],
 }
 CAUSE_GEN = {"us": [("시장", "12.11", "S&P 500 전체가 함께 움직임")], "kr": [("시장", "12.11", "코스피 전체가 함께 움직임")]}
-CAUSE_CSS = ("<style>[data-ms-cause-list][hidden]{display:none !important;}"
+# 매수 · 매도 이유 갈래 — 보유 종목 편집 칸(추가 매수 · 매도)과 모의투자 주문 창이 같은 목록 · 같은 꼴을 쓴다(헌법 제10조). 투자 분석 · 성적표가 갈래마다 센다.
+# 매수 = 전망 시나리오 근거 갈래와 같은 말. 하나만 고름 · 안 골라도 저장 · 주문됨 · 메모는 그대로
+BUY_WHY = ["시장 분위기", "업계 사정", "회사 실적", "주가 움직임", "요즘 일어난 일"]
+SELL_WHY = ["목표 가격에 옴", "손실 줄이기", "매수 이유가 사라짐", "다른 종목으로 바꿈"]
+WHY_RULES = (".mi-whys{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px;}"
+             ".mi-whys a{display:flex;align-items:center;justify-content:center;height:36px;padding:0 12px;border:1px solid #E2E8F0;border-radius:8px;font-size:14px;line-height:20px;color:#111;cursor:pointer;}"
+             '.mi-whys a[aria-pressed="true"]{border-color:#111;font-weight:700;}')
+WHY_JS = ("<script>(function(){if(window.__mswhy)return;window.__mswhy=1;document.addEventListener('click',function(e){var a=e.target.closest('[data-ms-why]');if(!a)return;"
+          "var on=a.getAttribute('aria-pressed')==='true';a.parentNode.querySelectorAll('[data-ms-why]').forEach(function(x){x.setAttribute('aria-pressed','false');});"
+          "a.setAttribute('aria-pressed',on?'false':'true');});})();</script>")   # 하나만 고름 · 한 번 더 누르면 풀림
+
+CAUSE_CSS = ("<style>" + WHY_RULES + "[data-ms-cause-list][hidden]{display:none !important;}"
              "[data-ms-cause-pick]{display:flex;gap:8px;align-items:flex-start;width:100%;box-sizing:border-box;padding:10px 12px;border:0;border-top:1px solid #E2E8F0;background:none;font:inherit;text-align:left;cursor:pointer;}"
              "[data-ms-cause-pick]:first-of-type{border-top:0;}[data-ms-cause-pick]:hover{background:#F1F5F9;}</style>")
+
+
+def why_chips(side):
+    """편집 칸 `매수 이유 (선택)` · `매도 이유 (선택)` 갈래 버튼 — 모의투자 주문 창과 같은 꼴(.mi-whys)."""
+    lab = f"display:block;margin:10px 0 4px;font-size:{dk.TINY};line-height:{dk.LH_TINY};color:{dk.NOTE};"
+    names = BUY_WHY if side == "buy" else SELL_WHY
+    return (f'<span style="{lab}">{"매수" if side == "buy" else "매도"} 이유 (선택)</span><span class="mi-whys" style="margin:0;">'
+            + "".join(f'<a role="button" aria-pressed="false" data-ms-why="1">{esc(n)}</a>' for n in names) + '</span>')
 CAUSE_JS = ("<script>(function(){if(window.__mscause)return;window.__mscause=1;document.addEventListener('click',function(e){var b=e.target.closest('[data-ms-cause]');"
             "if(b){var L=b.closest('[data-ms-memo]').querySelector('[data-ms-cause-list]');L.hidden=!L.hidden;b.setAttribute('aria-expanded',!L.hidden);return;}"
             "var p=e.target.closest('[data-ms-cause-pick]');if(p){var M=p.closest('[data-ms-memo]'),t=M.querySelector('textarea'),v=p.getAttribute('data-ms-cause-pick');"
@@ -293,7 +312,7 @@ def memo_box(s, side):
            + "".join(f'<button type="button" data-ms-cause-pick="{esc(d)} {esc(t)}">{tag(k)}<span style="min-width:0;"><span style="display:block;font-size:{dk.TINY};line-height:{dk.LH_TINY};color:{dk.NOTE};">{esc(d)}</span>'
                      f'<span style="display:block;font-size:15px;line-height:22px;color:#111;">{esc(t)}</span></span></button>' for k, d, t in items)
            + '</span>')
-    return (f'<span data-ms-memo="1" style="display:block;margin:10px 0 0;">'
+    return (why_chips(side) + f'<span data-ms-memo="1" style="display:block;margin:10px 0 0;">'
             f'<span style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 4px;">'
             f'<span style="font-size:{dk.TINY};line-height:{dk.LH_TINY};color:{dk.NOTE};">{q} (선택)</span>{btn}</span>'
             f'<textarea rows="2" maxlength="200" placeholder="{ph}" style="display:block;width:100%;box-sizing:border-box;padding:10px 12px;border:1px solid #CBD5E1;border-radius:8px;'
@@ -384,7 +403,7 @@ def add_form(held, key=""):
              f'<div style="margin:2px 0 0;text-align:right;"><a data-mock="1" style="display:inline-flex;align-items:center;gap:8px;padding:8px 0;font-size:16px;line-height:24px;font-weight:700;color:#111;cursor:pointer;">{SL.PLUS_ICON}종목 추가</a></div>'
              f'<a data-mock="1" style="{dk.BTN_GO}display:flex;align-items:center;justify-content:center;width:100%;margin:8px 0 0;font-size:16px;line-height:24px;padding:11px 12px;">보유 종목 저장</a>'
              '</div></div>')
-    return held_card + CAUSE_CSS + CAUSE_JS, sheet
+    return held_card + CAUSE_CSS + CAUSE_JS + WHY_JS, sheet
 
 
 def basis_note():

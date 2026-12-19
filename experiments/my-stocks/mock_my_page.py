@@ -189,7 +189,7 @@ WHAT_NEW = (("bars", "수익금 · 수익률", "수량 · 평균 매수가만 �
             ("scale", "시장과 비교", "내 미국 종목은 S&P 500과, 한국 종목은 코스피와 한 그래프에 그립니다"),
             ("news", "보유 종목 뉴스 · 실적 일정", "내 종목을 다룬 뉴스만 모으고, 실적 발표는 10일 전부터 남은 날을 셉니다"),
             ("won", "배당 · 수수료 · 세금", "받은 배당과 올해 낸 수수료 · 세금을 따로 모아 보여 줍니다"),
-            ("pie", "거래 성적표", "수익 난 종목과 손실 난 종목 중 어느 쪽을 먼저 팔았는지, 판 종목이 뒤에 어떻게 됐는지 거래 기록에서 셉니다"))
+            ("pie", "투자 분석", "수익 난 종목과 손실 난 종목 중 어느 쪽을 먼저 팔았는지, 판 종목이 뒤에 어떻게 됐는지 거래 기록에서 셉니다"))
 WHAT_NEW_FOOT = "로그인 · 증권사 계좌 연결 없이 씁니다. 적은 내용은 이 브라우저에만 저장합니다."
 
 
@@ -636,6 +636,14 @@ def hold_tab(held):
         + ([("한국", hold_view(kr, "kr") + foot)] if kr else []) \
         + [("자산", hold_flow(held)), ("거래", trade), ("수익", profit)]
     return dk.cards(MS.grand_card(held)) + subtabs("hold", tabs, top=12, content=True) + hold_holders(held) + sheet
+
+
+def analysis_tab(held):
+    """`투자 분석` 탭 (12-19 사용자) — 보유 종목 편집의 추가 매수 · 매도 기록(이유 갈래 · 메모 포함)에서 모의투자 성적표와 같은 질문 카드 다섯을 센다.
+    계산 = 브라우저(이 브라우저에 적은 기록 + 종가 파일), 서버 · AI 0. 비었으면 관심 종목 · 내가 쓴 글처럼 화면 가운데 빈 화면."""
+    if not held:
+        return empty_screen("아직 투자 분석이 없네요.<br>보유 종목을 사고팔면 쌓여요!", "my_empty_report", "", center=True)
+    return IR.body(hold=True)
 
 
 def hold_edit(held):
@@ -1432,6 +1440,7 @@ def page(held, by_name, signed, has_watch, mode="view"):
     # 없으면 보유 종목이 빈 화면일 때 관심 탭의 숨은 목록 칸이 첫 data-cards 로 잡혀 관심 탭 내용이 보유 종목 탭으로 끌려갔다
     return (mc.CSS + '<span data-lead="1" hidden></span>'
             + dk.section("보유 종목", hold_tab(held), tab="보유 종목", one_line=True)
+            + dk.section("투자 분석", analysis_tab(held), tab="투자 분석", one_line=True)   # 보유 종목 매수 · 매도 기록에서 센 거래 습관 = 모의투자 성적표와 같은 부품 (12-19 사용자)
             + dk.section("관심 종목", watch_tab(has_watch), tab="관심 종목", one_line=True)
             + dk.section("내가 쓴 글", posts_tab(signed), tab="내가 쓴 글", one_line=True))   # 내 전망 · 모의투자 · 뉴스 = 따로 페이지, 하단 MY 메뉴로 (12-16 사용자)
 

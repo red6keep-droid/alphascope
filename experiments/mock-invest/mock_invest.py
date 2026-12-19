@@ -568,9 +568,6 @@ BAR_CSS = """<style>
 .mi-inp{display:block;width:100%%;box-sizing:border-box;height:52px;padding:0 12px;border:1px solid #6B7280;border-radius:8px;font-size:18px;line-height:26px;color:#111;background:#fff;}
 .mi-chips{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:6px 0 12px;}
 .mi-chips a{display:flex;align-items:center;justify-content:center;height:36px;border:1px solid #E2E8F0;border-radius:8px;font-size:14px;line-height:20px;font-weight:700;color:#111;cursor:pointer;}
-.mi-whys{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px;}
-.mi-whys a{display:flex;align-items:center;justify-content:center;height:36px;padding:0 12px;border:1px solid #E2E8F0;border-radius:8px;font-size:14px;line-height:20px;color:#111;cursor:pointer;}
-.mi-whys a[aria-pressed="true"]{border-color:#111;font-weight:700;}
 .mi-rows{border:1px solid #E2E8F0;border-radius:8px;padding:4px 12px;margin:0 0 12px;}
 .mi-row{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:8px 0;font-size:15px;line-height:22px;color:#333;}
 .mi-row+.mi-row{border-top:1px solid #F1F5F9;}
@@ -587,15 +584,14 @@ BAR_CSS = """<style>
   box-shadow:0 2px 8px rgba(0,0,0,.12);font:inherit;font-size:15px;line-height:22px;font-weight:700;color:#111;cursor:pointer;}
 @media (max-width:900px){.mi-mini{bottom:calc(85px + env(safe-area-inset-bottom));}}
 body.mi-folded .mi-bar,body.mi-folded .mi-pad{display:none;}body.mi-folded .mi-mini{display:inline-flex;}
-</style>""".replace("%(up)s", dk.UP).replace("%(down)s", dk.DOWN).replace("%%", "%")
+</style>""".replace("%(up)s", dk.UP).replace("%(down)s", dk.DOWN).replace("%%", "%").replace("</style>", MS.WHY_RULES + "</style>", 1)
 
 X_SVG = '<svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8"/></svg>'
 CLOCK = '<svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true" style="flex:none;margin-top:2px;"><circle cx="8" cy="8" r="6.2"/><path d="M8 4.6V8l2.4 1.6"/></svg>'
 
 
 # 주문 창에서 고르는 이유 갈래 — 성적표가 갈래마다 센다. 매수 = 전망 시나리오 근거 갈래와 같은 말(헌법 제10조), 하나만 고름 · 안 골라도 주문됨
-BUY_WHY = ["시장 분위기", "업계 사정", "회사 실적", "주가 움직임", "요즘 일어난 일"]
-SELL_WHY = ["목표 가격에 옴", "손실 줄이기", "매수 이유가 사라짐", "다른 종목으로 바꿈"]
+BUY_WHY, SELL_WHY = MS.BUY_WHY, MS.SELL_WHY   # 목록 원본 = mock_my_stocks(보유 종목 편집 칸과 같은 목록)
 
 
 def whys(names):
