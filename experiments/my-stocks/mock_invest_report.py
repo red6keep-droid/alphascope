@@ -394,7 +394,7 @@ def _cards(S, tabs, mkinds, spec=False):
     c2 = Q("얼마나 자주 사고팔았나?", f"한 달 {round(sum(cnt) / 12)}번", [
         (T("달마다 거래 횟수 (단위 : 번)") + line2, "html"),
         ("row", "올해 거래", f"{len(buys) + len(sells)}번", f"매수 {len(buys)}번 · 매도 {len(sells)}번"),
-        (T("판 종목을 들고 있던 기간") + pie_hold, "html"),
+        (T("판 종목의 보유 기간") + pie_hold, "html"),
         ("row", "올해 사고판 금액", won(moved), f"평균 모의투자 금액의 {moved / avg_v:.1f}배"),
         ("row", "올해 낸 수수료 · 세금", won(S["cost"]), f"평균 모의투자 금액의 {S['cost'] / avg_v * 100:.1f}%"),
         vbars("거래 횟수로 나눈 달의 한 달 평균 수익률 (단위 : %)", [(f"많았던 6달\n({min(cnt[k] for k in many)} ~ {max(cnt[k] for k in many)}번)", mr(many), MAIN),
@@ -410,7 +410,7 @@ def _cards(S, tabs, mkinds, spec=False):
     a, b = pc(rg, rg + pg), pc(rl, rl + pl)
     c3 = Q("수익 난 종목과 손실 난 종목,¶어느 쪽을 먼저 팔았나?", "수익 난 종목" if a > b else "손실 난 종목" if b > a else "비슷함", [
         (T("종목을 판 날, 가지고 있던 종목 가운데 판 비율") + two_rings([("수익 중이던 종목", rg, rg + pg), ("손실 중이던 종목", rl, rl + pl)], "팜"), "html"),
-        vbars("판 종목을 들고 있던 기간 평균 (단위 : 일)", [("수익을 내고\n판 종목", dw, C.PASTEL_UP), ("손실을 보고\n판 종목", dl, C.PASTEL_DN)],
+        vbars("판 종목의 평균 보유 기간 (단위 : 일)", [("수익을 내고\n판 종목", dw, C.PASTEL_UP), ("손실을 보고\n판 종목", dl, C.PASTEL_DN)],
               fmt=lambda v: f"{v:.0f}일", signed=False),
         ("미국 증권사 1만 계좌 기록(1987 ~ 1993년)에서는 수익 중이던 종목을 판 비율이 14.8%, 손실 중이던 종목은 9.8%였습니다. (Odean, 1998)", "note"),
         say(f"수익 중이던 종목은 {B(f'{a}%')}, 손실 중이던 종목은 {B(f'{b}%')} 팔았어요. 수익을 내고 판 종목은 평균 {dw}일, 손실을 보고 판 종목은 평균 {dl}일 들고 있었어요.")])
