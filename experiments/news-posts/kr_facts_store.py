@@ -142,6 +142,8 @@ def clean_event(e, at):
         return None
     out = {k: e.get(k) for k in ("event", "cat", "direction", "stage", "sourceCount", "outletCount", "stocks", "sector", "numbers",
                                  "scheduled", "surprise", "post", "map_dirs", "thread")}   # 수집기 19 · 20절 scheduled · surprise(리포트 `예상 밖` 점수) · 28 · 30절 post(그 사건으로 쓴 Newfact 글 slug — 같은 사건 두 줄 합치기), 2026-11-25 — 전엔 버려졌다
+    if isinstance(out.get("map_dirs"), list):   # 근거 사실 번호(f)는 원본 kr/raw 에만 — 홈이 받는 파일 크기
+        out["map_dirs"] = [{k: v for k, v in o.items() if k != "f"} for o in out["map_dirs"] if isinstance(o, dict)]
     out.update(tag=dk.ISSUE_KO.get(e.get("cat"), "그 밖"), dir=DIR_KIND.get(e.get("direction"), "neutral"), at=at, facts=facts,
                event=FN.plain(out["event"]))   # 사건 이름도 인물은 이름 + 짧은 직함
     return out

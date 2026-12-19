@@ -103,7 +103,7 @@ def apply(rec, kind, ups, today=None):
 
 def is_yubo_kr(r):
     how = str(r.get("how") or "")
-    return r.get("dir") is None and how.startswith(YUBO_HOW) and not how.startswith(KEEP_HOW)
+    return r.get("dir") is None and how.startswith(YUBO_HOW) and not how.startswith(KEEP_HOW) and not r.get("reader")   # AI 읽기 줄은 빼고(ops/reread.py 와 같은 기준)
 
 
 def reread(rec, key, today=None, limit=40):
