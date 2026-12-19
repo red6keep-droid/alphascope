@@ -435,8 +435,8 @@ LOGO_PX = 35   # 종목 줄 로고
 CHG_PX = 17    # 오른쪽 윗줄 증감 글자 15 → 16 → 17, 삼각형 = 80% → 14
 # 저장 안내 = 목록 아래 작은 회색. 서버 보관(로그인)이 생기면 `계정에 보관하려면 로그인하세요` 를 더한다 — 그 전엔 넣지 않는다
 SAVE_NOTE = "관심 종목은 이 브라우저에만 저장됩니다. 홈 화면에 추가해 두면 더 오래 남습니다."
-A2HS_BTN = ("display:inline-block;margin:0 0 0 6px;padding:0 7px;border:1px solid #CBD5E1;border-radius:6px;background:#fff;"
-            "font:inherit;font-size:12px;line-height:18px;font-weight:700;color:#111;vertical-align:baseline;cursor:pointer;-webkit-tap-highlight-color:transparent;")
+A2HS_BTN = ("display:inline-block;margin:0 0 0 6px;padding:3px 9px;border:1px solid #CBD5E1;border-radius:6px;background:#fff;"
+            "font:inherit;font-size:14px;line-height:22px;font-weight:700;color:#111;vertical-align:baseline;cursor:pointer;-webkit-tap-highlight-color:transparent;")   # 높이 30 — MY 빈 화면 `받아 오기` 버튼과 같은 꼴 (12-19 사용자)
 
 
 def save_note():

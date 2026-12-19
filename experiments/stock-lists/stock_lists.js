@@ -304,7 +304,7 @@
     if (a2hsDone()) return '';
     var t = INAPP ? '관심 종목은 이 앱 안에서만 저장됩니다. 브라우저에서 열면 더 오래 남습니다.' : '관심 종목은 이 브라우저에만 저장됩니다. 홈 화면에 추가해 두면 더 오래 남습니다.';
     return '<p data-sl-save style="font-size:13px;line-height:19px;color:' + NOTE + ';margin:4px 0 12px;padding-left:6px;word-break:keep-all;">' + esc(t) +
-      '<button type="button" data-sl-a2hs hidden style="display:inline-block;margin:0 0 0 6px;padding:0 7px;border:1px solid #CBD5E1;border-radius:6px;background:#fff;font:inherit;font-size:12px;line-height:18px;font-weight:700;color:#111;vertical-align:baseline;cursor:pointer;">홈 화면에 추가</button></p>';
+      '<button type="button" data-sl-a2hs hidden style="display:inline-block;margin:0 0 0 6px;padding:3px 9px;border:1px solid #CBD5E1;border-radius:6px;background:#fff;font:inherit;font-size:14px;line-height:22px;font-weight:700;color:#111;vertical-align:baseline;cursor:pointer;">홈 화면에 추가</button></p>';
   }
   function watch(by) {
     var mine = wLoad().filter(function (x) { return x.m === m && by[x.t]; }).map(function (x) { return by[x.t]; });
