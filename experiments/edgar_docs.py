@@ -60,6 +60,29 @@ def sections(t):
 SUB = re.compile(r"Merger Sub|Purchaser Sub|Acquisition (?:Corp|Sub|Co)|Merger Corp|Bidco|Holdco|\bSub\b|the Company|the Lenders|Administrative Agent", re.I)
 MERGER = re.compile(r"Plan of Merger|Merger Agreement|Business Combination Agreement|Arrangement Agreement|Transaction Agreement|Separation Agreement"
                     r"|(?:Stock|Share|Equity|Asset|Membership Interests?|Unit) Purchase Agreement|Purchase and Sale Agreement")
+OTHER_NONE = re.compile(r"Voting Agreement|Time Sharing Agreement|Tax Benefits Preservation Plan|Rights Agreement|Cooperation Agreement|"
+                        r"[Ee]mployment [Aa]greement|[Ss]eparation [Aa]nd [Rr]elease|[Cc]onsulting [Aa]greement")
+def _S(n):
+    """한 문장 안 n 자 — 이름 속 약어(Inc., N.A.) · 숫자(5.99) 의 점은 문장 끝으로 보지 않음."""
+    return r"(?:[^.]|\.(?=[,\d)]|\s\(|\s[a-z]|[A-Z]\.)){0,%d}" % n
+
+
+TRUST = re.compile(r"contribut\w+[^.]{0,120}(?:Trust|pension|retirement plan)", re.I)
+BUYBACK = re.compile(r"accelerated share repurchase|share repurchase agreement|stock repurchase agreement", re.I)
+CONVERT = re.compile(r"[Cc]onvertible (?:Senior )?(?:Notes|Debentures|Preferred)")
+PUBLIC_EQ = re.compile(r"equity distribution agreement|at[- ]the[- ]market|[Ff]orward [Ss]ale [Aa]greement|[Dd]istribution [Aa]greement" + _S(400) + r"[Ss]ales [Aa]gents?|"
+                       r"[Uu]nderwriting [Aa]greement" + _S(300) + r"(?:[Cc]ommon [Ss]t|[Dd]epositary [Ss]hares)")
+SALE_AGR = re.compile(r"(?:(?:agreed|agreements?|Agreement[^.]{0,200}?) to (?:cause [^.]{0,80}?)?|definitive agreements?[^.]{0,80}to )(?<!issue and )sell\b"
+                      r"(?!(?:[^.]|\.\d){0,160}\b(?:[Nn]otes|[Ss]hares|[Ss]tock|[Ss]ecurities|[Bb]onds|[Dd]ebentures)\b)", re.I)   # 사채 · 주식을 `발행해 파는` 계약(CNP)은 빼고
+DEBT_MORE = re.compile(r"[Gg]uarant(?:y|ee)|[Ss]upplemental (?:Trust Deed|[Ii]ndenture)|[Cc]redit [Aa]greement")
+
+
+def _refers(sec):
+    """본문 없이 다른 항목을 끌어 쓴다고만 적힌 항목(머리 빼고 200자 안팎)."""
+    b = re.sub(r"\s+", " ", re.sub(r"^\s*I\s?t\s?e\s?m\s*\d\s?\.\s?\d\d\.?[^.]{0,120}?\.", "", sec))
+    return len(b) < 260 or bool(re.match(r"\s*(?:The information (?:set forth|included|contained|provided) (?:in|under)|.{0,40}is incorporated (?:herein )?by reference)", b))
+
+
 DEBT = re.compile(r"credit agreement|loan agreement|term loan|credit facility|revolving|indenture|\bnotes?\b|debentures|commercial paper|bridge|receivables|guarantee", re.I)
 EQUITY = re.compile(r"equity distribution|at[- ]the[- ]market|sales agreement|securities purchase agreement|subscription agreement|depositary shares|common stock|preferred stock", re.I)
 BAD = re.compile(r"^(?:Inc|LLC|Ltd|L\.?P|N\.A)\b|Agreement|Advisors|Representative|\bPlan\b|Merger\b|Purchaser|Buyer|Seller|Parent|Lenders?|Agent|Bank|Trustee|^(?:certain|other|its|the|each|a|an)\b|Delaware|Israel")
@@ -140,8 +163,27 @@ def item_101(sec):
         return f, UP, "원문:합병 · 인수 당하는 쪽(웃돈)" if target else "본값:합병 · 인수 하는 쪽", ("A8-1",) if target else ("A8-2",)
     if kind == "빚":
         return f, DOWN, "본값:빚 계약", ("A9-2",)
+    # 12-19 유보 갱신(가격 원인 판정 0-3 의 16): 아래는 예전에 `배정 방식` · `계약 내용` 유보로 끝나던 갈래에만 더한 규칙
+    head = body[:1500]
+    if kind == "그 밖 계약" and OTHER_NONE.search(head):
+        return f, None, "재료에서 뺌:그 밖 계약(의결권 · 협력 · 세금 보호 · 임원 계약)", ("A3",)
+    if TRUST.search(head):
+        return f, None, "재료에서 뺌:연금 신탁에 주식 출연(빚을 주식으로 · 라벨 없음)", ("A9-1",)
+    if BUYBACK.search(head):
+        f["kind"] = "자사주"
+        return f, UP, "원문:자사주 매입 계약", ("A9-3",)
+    atm = re.search(r"[Ss]ales [Aa]gents?\b", head) and re.search(r"[Dd]istribution [Aa]greement|[Ss]ales [Aa]greement", head) and re.search(r"[Cc]ommon [Ss]tock|shares", head)   # HST
+    if kind in ("주식 발행", "그 밖 계약") and (CONVERT.search(head) or PUBLIC_EQ.search(head) or atm):
+        f["kind"] = "주식 발행"
+        return f, DOWN, "원문:공모 · 수시 매도 · 전환사채(일반공모 = ▼)", ("A9-1",)
     if kind == "주식 발행":
         return f, None, "원문:배정 방식", ("A9-1",)
+    if SALE_AGR.search(head):
+        f["kind"] = "매각"
+        return f, None, "원문:매각 대가 · 쓰임", ("A8-3 자산 매각",)
+    if DEBT.search(head) or DEBT_MORE.search(head):
+        f["kind"] = "빚"
+        return f, DOWN, "본값:빚 계약", ("A9-2",)
     return f, None, "방향 모름:계약 내용", ("A3",)
 
 
@@ -211,6 +253,16 @@ def item_502(sec):
 def item_302(sec):
     s = sec[:2000]
     m = re.search(r"([\d,]{4,}) shares", s)
+    sh = {"shares": int(m.group(1).replace(",", "")) if m else None}
+    # 12-19 유보 갱신: 한국 제3자배정 기준(사용자 12-14 — 대금 상계 · 출자전환 = 라벨 없음, 일반공모 = ▼)을 미국 3.02 에
+    if TRUST.search(s):
+        return {**sh, "use": "연금 신탁 출연"}, None, "재료에서 뺌:연금 신탁에 주식 출연(빚을 주식으로 · 라벨 없음)", ("A9-1",)
+    if re.search(r"\b[Nn]otes\b", s) and re.search(r"[Ii]nitial [Pp]urchasers|Rule 144A", s):
+        return {**sh, "use": "전환사채"}, DOWN, "원문:전환사채 기관 매수(일반공모 = ▼)", ("A9-1",)
+    if re.search(r"[Ss]tock [Cc]onsideration|[Mm]erger [Cc]onsideration|as (?:partial |part of the )?consideration|Agreement and Plan of Merger|Merger Agreement|Purchase Agreement" + _S(300) + r"acquire", s):
+        return {**sh, "use": "인수 대가"}, None, "결과:인수 대가로 준 주식(인수를 따름)", ("A9-1",)
+    if re.search(r"upon (?:the )?(?:conversion|exchange|exercise) of|in exchange for (?:outstanding|existing|its)", s, re.I):
+        return {**sh, "use": "전환 · 교환"}, None, "결과:전환 · 교환(앞 사채를 따름)", ("A9-1",)
     use = ("인수 대가" if re.search(r"consideration|acqui|merger", s, re.I) else
            "전환 · 교환" if re.search(r"conversion|convert|exchange", s, re.I) else
            "사모" if re.search(r"private placement|Securities Purchase|investor", s, re.I) else None)
@@ -229,6 +281,8 @@ def read(url, items):
         if not sec:
             out[it] = {"how": "원문에서 항목을 못 찾음"}
             continue
+        if it in ("1.01", "3.02") and _refers(sec):   # `Item 2.03 의 내용을 여기 옮긴다`만 적힌 항목 — 끌어 쓴 항목 본문을 뒤에 붙여 읽음(12-19)
+            sec = sec + " " + " ".join(v for k, v in secs.items() if k not in (it, "9.01"))
         f, d, how, lines = READERS[it](sec, t) if it == "2.01" else READERS[it](sec)
         out[it] = {**f, "dir": d, "how": how, "lines": list(lines)}
     return out

@@ -7,6 +7,10 @@
   reread   한국 공시 원문 기록(disclosure_docs/kr) 가운데 방향이 빈 유보 줄(`원문:` · `대기:` · `방향 모름:`)을 같은 공시 원문으로
            지금 규칙(material_map.kr_doc_dir)에 다시 읽힘 — 정정 금액 견주기 · 합병 정정 서류 등. 결론이 나면 그 줄과 같은 공시의 사슬 줄(chains/kr)
            방향 칸을 함께 바꾼다. 원문은 그날 나온 서류라 `그날 알 수 있던 것`. 결론이 안 나면 7일 뒤 다시(updates/tried.json).
+  reread_us 미국 8-K 원문 기록(disclosure_docs/us)의 유보 항목(`방향 모름:계약 내용` · `원문:배정 방식` · `원문:매각 대가 · 쓰임` ·
+           `원문에서 항목을 못 찾음`)을 같은 원문으로 지금 규칙(edgar_docs.read)에 다시 읽힘 — 끌어 쓴 항목 본문 · 공모 · 자사주 · 연금 신탁 · 인수 대가 등.
+           결론이 나면 그 항목 칸(items/항목/dir · how · kind · use)을 바꾸고, 1.01 · 2.01 이면 같은 공시 · 같은 항목의 사슬 줄(chains/us)도
+           그 줄이 유보 표시였을 때 dir · how 를 바꾼다(사슬 번호는 그대로 — 사슬 기록이 원문 값을 쓰는 항목이 1.01 · 2.01 뿐).
   news     기사 사슬 갱신 줄(chains/news_updates/kr, 수집기 82-3) `of: chains` → 원래 기사 사슬 줄(rid)의 칸을 바꿈.
            `of: facts`(기사 사실 방향 유보)는 사실 기록(kr-facts 브랜치)을 쓰는 kr_facts_store.py 가 적용한다 — 여기서는 세기만.
 
@@ -26,6 +30,8 @@ KST = dt.timezone(dt.timedelta(hours=9))
 YUBO_HOW = ("원문:", "대기:", "방향 모름:")
 KEEP_HOW = ("원문:앞 배당과", "원문:이름")      # 다른 길(배당 견주기 · 이름 규칙)이 맡는 표시 — 다시 읽기로 덮지 않음
 RETRY_DAYS = 7
+CHAIN_DOC_ITEMS = ("1.01", "2.01")   # chain_records.US_DOC_ITEMS — 3.02 · 5.02 사슬 줄은 원문 값을 안 씀
+US_YUBO = ("방향 모름:계약 내용", "원문:배정 방식", "원문:매각 대가", "원문에서 항목을 못 찾음")
 
 
 def _today():
@@ -48,8 +54,22 @@ def _read(path):
     return out
 
 
+def _get(r, k):
+    for part in k.split("/"):
+        r = r.get(part) if isinstance(r, dict) else None
+    return r
+
+
+def _put(r, k, v):
+    parts = k.split("/")
+    for part in parts[:-1]:
+        r = r.setdefault(part, {})
+    r[parts[-1]] = v
+
+
 def apply(rec, kind, ups, today=None):
-    """ups = {id: {set, why, by}} → 기록 kind 의 그 줄들을 바꿈. 이미 같은 값이면 건너뜀. 바꾼 줄 수."""
+    """ups = {id: {set, why, by[, where]}} → 기록 kind 의 그 줄들을 바꿈. 이미 같은 값이면 건너뜀. 바꾼 줄 수.
+    set 의 칸 이름에 `/` 가 있으면 안쪽 칸(items/1.01/dir). where = 줄이 맞아야 하는 칸(같은 공시의 사슬 줄이 항목마다 있을 때 item)."""
     if not ups:
         return 0
     today = today or _today()
@@ -59,12 +79,15 @@ def apply(rec, kind, ups, today=None):
         changed = False
         for r in rows:
             u = ups.get(r.get("id"))
-            if not u:
+            if u and "_by_item" in u:
+                u = u["_by_item"].get(r.get("item"))
+            if not u or any(not (v(r.get(k)) if callable(v) else r.get(k) == v) for k, v in (u.get("where") or {}).items()):
                 continue
-            frm = {k: r.get(k) for k, v in u["set"].items() if r.get(k) != v}
+            frm = {k: _get(r, k) for k, v in u["set"].items() if _get(r, k) != v}
             if not frm:
                 continue
-            r.update(u["set"])
+            for k, v in u["set"].items():
+                _put(r, k, v)
             r.setdefault("hist", []).append({"at": today, "from": frm, "why": u["why"], "by": u["by"]})
             changed = True
             n += 1
@@ -120,6 +143,64 @@ def reread(rec, key, today=None, limit=40):
     return n1, n2, len(todo), still, fail
 
 
+def is_yubo_us(it):
+    return isinstance(it, dict) and it.get("dir") is None and str(it.get("how") or "").startswith(US_YUBO)
+
+
+def reread_us(rec, today=None, limit=40):
+    """미국 8-K 원문 유보 항목 다시 읽기 → (바꾼 원문 줄, 바꾼 사슬 줄, 다시 읽은 공시 수, 결론 안 남 항목, 실패)."""
+    import time
+    import edgar_docs as ED
+    today = today or _today()
+    tried_p = os.path.join(rec, "records", "updates", "tried.json")
+    try:
+        with open(tried_p, encoding="utf-8") as f:
+            tried = json.load(f)
+    except (OSError, ValueError):
+        tried = {}
+    urls = {r.get("id"): r.get("url") for p in _files(rec, "disclosures/us") for r in _read(p)}
+    todo = []
+    for p in _files(rec, "disclosure_docs/us"):
+        for r in _read(p):
+            its = [k for k, it in (r.get("items") or {}).items() if is_yubo_us(it)]
+            last = tried.get(r.get("id"))
+            if its and urls.get(r.get("id")) and not (last and (dt.date.fromisoformat(today) - dt.date.fromisoformat(last)).days < RETRY_DAYS):
+                todo.append((r, its))
+    todo = todo[:limit]
+    ups, chain_ups, still, fail = {}, {}, 0, 0
+    for r, its in todo:
+        try:
+            got = ED.read(urls[r["id"]], its)
+        except Exception:  # noqa: BLE001 — 다음 회차에 다시
+            fail += 1
+            continue
+        finally:
+            time.sleep(0.15)                              # SEC 요청 사이
+        tried[r["id"]] = today
+        why = f"원문 다시 읽기({r['id']})"
+        st, ct = {}, {}
+        for k in its:
+            g = got.get(k) or {}
+            if is_yubo_us(g) or not g.get("how"):
+                still += 1
+                continue
+            for c in ("dir", "how", "kind", "use", "lines"):
+                if c in g:
+                    st[f"items/{k}/{c}"] = g[c]
+            if k in CHAIN_DOC_ITEMS:   # 사슬 기록이 원문 값을 쓰는 항목만 · 그 사슬 줄도 유보였을 때만
+                ct[k] = {"set": {"dir": g.get("dir"), "how": g["how"], **({"kind": g["kind"]} if g.get("kind") else {})}, "why": why, "by": "원문",
+                         "where": {"how": lambda v: str(v or "").startswith(US_YUBO)}}
+        if st:
+            ups[r["id"]] = {"set": st, "why": why, "by": "원문"}
+            chain_ups[r["id"]] = {"_by_item": ct}
+    n1 = apply(rec, "disclosure_docs/us", ups, today)
+    n2 = apply(rec, "chains/us", chain_ups, today)
+    os.makedirs(os.path.dirname(tried_p), exist_ok=True)
+    with open(tried_p, "w", encoding="utf-8") as f:
+        json.dump(tried, f, ensure_ascii=False, indent=0)
+    return n1, n2, len(todo), still, fail
+
+
 def news(rec, today=None):
     """기사 사슬 갱신 줄 → 원래 기사 사슬 줄. (바꾼 줄, 원래 줄 못 찾음, 사실 갱신 줄 수)."""
     ups, facts, miss = {}, 0, 0
@@ -153,6 +234,14 @@ def main():
             msg.append("원문 다시 읽기 건너뜀(DART_API_KEY 없음)")
     except Exception as e:  # noqa: BLE001
         msg.append(f"원문 다시 읽기 실패 {type(e).__name__}: {e}")
+    try:
+        if os.environ.get("EDGAR_USER_AGENT") or os.environ.get("CONTACT_USER_AGENT"):
+            n1, n2, tried, still, fail = reread_us(a.rec)
+            msg.append(f"미국 원문 다시 읽기 {tried}건 → 공시 줄 {n1} · 사슬 줄 {n2} 바꿈 · 결론 안 난 항목 {still} · 실패 {fail}")
+        else:
+            msg.append("미국 원문 다시 읽기 건너뜀(EDGAR_USER_AGENT 없음)")
+    except Exception as e:  # noqa: BLE001
+        msg.append(f"미국 원문 다시 읽기 실패 {type(e).__name__}: {e}")
     try:
         n, miss, facts = news(a.rec)
         msg.append(f"기사 사슬 갱신 {n}줄 · 원래 줄 못 찾음 {miss} · 사실 갱신 줄 {facts}(사실 저장 회차가 적용)")
