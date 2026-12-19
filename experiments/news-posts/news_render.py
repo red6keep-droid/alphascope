@@ -449,6 +449,20 @@ def _paras(body):
 
 
 HEAD = re.compile(r"^##\s+(.+)$")   # 본문 작은 제목 줄(수집기 80절 · 12-19) — `## 누구와 맺었나`
+# 작은 제목 앞 회색 원 아이콘(12-19 사용자) — 공용 아이콘에 물음표가 없어 물음말로 고른다. 물음말이 둘이면 앞에 나온 것(`누구 지분을 얼마에` = 사람)
+HEAD_ICON = [("person", r"누구|누가"), ("building", r"어디|어느 회사"), ("won", r"얼마|금액|규모"), ("calendar", r"언제|기간|까지"), ("clock", r"단계|절차|과정|어떻게")]
+
+
+def head_icon(text):
+    hits = [(m.start(), name) for name, pat in HEAD_ICON for m in [re.search(pat, text)] if m]
+    return min(hits)[1] if hits else "news"
+
+
+def sub_head(text):
+    """본문 작은 제목 = 공용 소제목(dk.sub_label) + 앞 회색 원 아이콘(기본형 22 · 글자와 6) · 글자 시작선 · 위 34."""
+    return (dk.sub_label(text)
+            .replace("font-weight:700;margin:24px 0 10px;", f"font-weight:700;padding-left:{dk.ALIGN_PX}px;margin:{24 + SR.GROUP_GAP}px 0 10px;", 1)
+            .replace('<span style="display:flex;align-items:center;gap:7px;">', '<span style="display:flex;align-items:center;gap:6px;">' + dk.soft_icon(head_icon(text)), 1))
 
 
 def _text_paras(body):
@@ -889,8 +903,8 @@ def render(post, market, lists=None, issues=(), forecasts=(), photo_html=""):
                 f'<p data-seo-lead="1" data-lead="1" style="margin:0;{SR.BODY_WRAP}font-weight:700;color:#111;">{prose(SR.emph(summary, False), False)}</p></div>')
     for p in _paras(post.get("body")):
         h = HEAD.match(p)
-        if h:   # 작은 제목(80절 R117) = 시황 해설 `장을 움직인 변수` 소제목과 같은 공용 부품 · 글자 시작선 · 위 34(문단 사이를 여백으로 가름)
-            body.append(dk.sub_label(h.group(1).strip()).replace("font-weight:700;margin:24px 0 10px;", f"font-weight:700;padding-left:{dk.ALIGN_PX}px;margin:{24 + SR.GROUP_GAP}px 0 10px;", 1))
+        if h:   # 작은 제목(80절 R117) = 시황 해설 소제목과 같은 공용 부품 + 회색 원 아이콘(sub_head)
+            body.append(sub_head(h.group(1).strip()))
         else:
             body.append(SR.para(prose(p)))
     trail = timeline_card(market.get("material")) + material_section(market.get("material")) + trail_section(market.get("trail"))   # Timeline(두 날 넘게) → 재료 문단 → 주가 문단
