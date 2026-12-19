@@ -158,16 +158,18 @@ def pending_card(st):
     return f'<div data-cards="1" style="margin:0 0 8px;"><span data-grid="2" style="{dk.MULTI}">{"".join(rows)}</span></div>'
 
 
-def flag(m, px):
-    """둥근 국기(전체 메뉴 FLAG_US · FLAG_KR 그대로) — 글자 앞, 글자와 세로 가운데."""
+def flag(m, px, down=0):
+    """둥근 국기(전체 메뉴 FLAG_US · FLAG_KR 그대로) — 글자 앞, 글자와 세로 가운데.
+    down = 글자와 눈으로 맞추려고 내리는 px (창 제목 줄 = 1, 12-19 사용자)."""
     svg = (MM.FLAG_US if m == "us" else MM.FLAG_KR).replace("mf-us", "fx-us")
-    return svg.replace('class="mf"', f'width="{px}" height="{px}" style="flex:none;display:inline-block;vertical-align:middle;margin-right:4px;"', 1)
+    drop = f"position:relative;top:{down}px;" if down else ""
+    return svg.replace('class="mf"', f'width="{px}" height="{px}" style="flex:none;display:inline-block;vertical-align:middle;margin-right:4px;{drop}"', 1)
 
 
-def fx_label(px):
+def fx_label(px, down=0):
     """`🇺🇸 달러 → 🇰🇷 원화 바꾸기` (12-17 사용자: 달러 · 원화에 각각 국기)."""
-    return (f'<span style="display:inline-flex;align-items:center;white-space:nowrap;">{flag("us", px)}달러<span style="margin:0 6px;">→</span>'
-            f'{flag("kr", px)}원화 바꾸기</span>')
+    return (f'<span style="display:inline-flex;align-items:center;white-space:nowrap;">{flag("us", px, down)}달러<span style="margin:0 6px;">→</span>'
+            f'{flag("kr", px, down)}원화 바꾸기</span>')
 
 
 def fx_free():
@@ -185,7 +187,7 @@ def fx_pair(key, lab_in, lab_out, value, unit="", mode="numeric"):
     unit_px = LAB_PX
     tail = (f'<span aria-hidden="true" style="position:absolute;right:12px;top:0;height:52px;display:flex;align-items:center;'
             f'font-size:{unit_px}px;font-weight:400;color:{dk.NOTE};pointer-events:none;">{unit}</span>' if unit else "")
-    pad = f"padding:0 {12 + unit_px + 4}px 0 12px;" if unit else "padding:0 12px;"
+    pad = f"padding:0 {12 + unit_px + 1}px 0 12px;" if unit else "padding:0 12px;"   # 숫자와 `원` 사이 = 한 칸(계산값 3.9px, 글 속 한 칸 3.7) — `원` 글자 폭이 14px 글자에서 12.1 이라 옛 +4 는 두 칸(6.9)처럼 보였다 (12-19 사용자)
     return (f'<div style="display:grid;grid-template-columns:minmax(0,1fr) 18px minmax(0,1fr);column-gap:6px;align-items:end;">'
             f'<span style="min-width:0;"><label class="mi-lab">{lab_in}</label><span style="position:relative;display:block;">'
             f'<input class="mi-inp" data-{key}-q inputmode="{mode}" value="{value}" style="{pad}text-align:right;">{tail}</span></span>'
@@ -212,7 +214,7 @@ def fx_sheet():
             f'<div class="mi-chips">{chips}</div>'
             f'<div class="mi-rows mi-calc"><div data-fx-calc></div>{when}</div>')
     return (f'<div class="mi-sheet" data-fx-sheet data-fx="{FX}" data-cost="{FX_COST}" data-free="{free:.2f}" hidden><div>'
-            f'<div class="mi-top"><b>{fx_label(20)}</b><a class="mi-x" data-fx-x aria-label="닫기">{X_SVG}</a></div>'
+            f'<div class="mi-top"><b>{fx_label(20, 1)}</b><a class="mi-x" data-fx-x aria-label="닫기">{X_SVG}</a></div>'
             f'<div class="mi-body">{body}</div>'
             f'<div class="mi-foot"><button class="mi-go" type="button" data-fx-go style="background:#fff;border:1px solid #111;color:#111;">바꾸기</button></div></div></div>')
 
@@ -252,10 +254,10 @@ if(/[?&]fx=1/.test(location.search))window.addEventListener('load',function(){se
 
 
 
-def kx_label(px):
+def kx_label(px, down=0):
     """`🇰🇷 원화 → 🇺🇸 달러 환전` — fx_label 의 거꾸로 (12-18 사용자: `바꾸기 · 바꿀 수 있는` 대신 `환전`)."""
-    return (f'<span style="display:inline-flex;align-items:center;white-space:nowrap;">{flag("kr", px)}원화<span style="margin:0 6px;">→</span>'
-            f'{flag("us", px)}달러 환전</span>')
+    return (f'<span style="display:inline-flex;align-items:center;white-space:nowrap;">{flag("kr", px, down)}원화<span style="margin:0 6px;">→</span>'
+            f'{flag("us", px, down)}달러 환전</span>')
 
 
 def kx_sheet(free_krw):
@@ -270,7 +272,7 @@ def kx_sheet(free_krw):
             f'<div class="mi-chips">{chips}</div>'
             f'<div class="mi-rows mi-calc"><div data-kx-calc></div>{when}</div>')
     return (f'<div class="mi-sheet" data-kx-sheet data-fx="{FX}" data-cost="{FX_COST}" data-free="{free_krw:.0f}" hidden><div>'
-            f'<div class="mi-top"><b>{kx_label(20)}</b><a class="mi-x" data-kx-x aria-label="닫기">{X_SVG}</a></div>'
+            f'<div class="mi-top"><b>{kx_label(20, 1)}</b><a class="mi-x" data-kx-x aria-label="닫기">{X_SVG}</a></div>'
             f'<div class="mi-body">{body}</div>'
             f'<div class="mi-foot"><button class="mi-go" type="button" data-kx-go style="background:#fff;border:1px solid #111;color:#111;">환전하기</button></div></div></div>')
 
