@@ -492,6 +492,9 @@ def _cards(S, tabs, mkinds, spec=False):
     tot_g, top_g = sum(gain.values()), max(gain.values())
     plus = sorted((v for v in gain.values() if v > 0), reverse=True)
     sgn_won = lambda v: ("+" if v > 0 else "-" if v < 0 else "") + won(v)   # noqa: E731
+    # 말풍선 속 수익금 = 수익률과 같게 삼각형 + 증감 색(이익 빨강 · 손실 파랑, 12-19 사용자)
+    sgn_won = lambda v: (won(v) if round(v / 10_000) == 0 else   # noqa: E731
+                         f'<span style="color:{dk.UP if v > 0 else dk.DOWN};white-space:nowrap;">{dk.tri_span(v > 0, 16)}{won(v)}</span>')
     c8 = QC("수익은 몇 종목에서 나왔나?", f"수익 종목 {len(plus)}개", [
         (C.chart_card(f"종목마다 올해 수익금 (단위 : 만원) · {len(gain)}종목", [(NM(i), [round(v / 10_000)]) for i, v in sorted(gain.items(), key=lambda kv: kv[1])],
                       [C.sign_bg], [C.sign_fg], [], fmt=lambda v: f"{v:+,.0f}".replace("-", "−")), "html"),
