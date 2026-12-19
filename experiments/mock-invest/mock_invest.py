@@ -67,11 +67,6 @@ def krw(s, v):
     return v * FX if s["m"] == "us" else v
 
 
-def wonfmt(v):
-    """글자(esc)로 들어가는 자리의 금액 — `원` 앞을 띄운다. 크기를 줄 수 있는 자리는 MS.won_html 을 쓴다 (12-19 사용자)."""
-    return f"{abs(v):,.0f} 원"
-
-
 def usd(v):
     return f"${abs(v):,.2f}"
 
@@ -594,12 +589,12 @@ CLOCK = '<svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="cur
 
 def order_sheet(s, held_q, avg, bought_day, why):
     m, c = s["m"], s["p"]["c"]
-    cur = (lambda v: usd(v)) if m == "us" else (lambda v: wonfmt(v))
+    cur = (lambda v: esc(usd(v))) if m == "us" else (lambda v: MS.won_html(v, 15, 1))   # 줄 값 15 · `원` 14
     pend_sell = 300 if s["s"] == "005930.KS" else 0
     can_sell = held_q - pend_sell
     cash = CASH_USD + CASH_KRW / FX / (1 + FX_COST) if m == "us" else CASH_KRW
     max_buy = int(cash / (c * LOCK[m] * (1 + FEE[m])))
-    avail = (f'{usd(CASH_USD)} + 원화 {wonfmt(CASH_KRW)}' if m == "us" else wonfmt(CASH_KRW))
+    avail = (f'{esc(usd(CASH_USD))} + 원화 {MS.won_html(CASH_KRW, 15, 1)}' if m == "us" else MS.won_html(CASH_KRW, 15, 1))
     data = (f'data-c="{c}" data-m="{m}" data-fee="{FEE[m]}" data-lock="{LOCK[m]}" data-fx="{FX}" data-usd="{CASH_USD}" '
             f'data-avg="{avg}" data-maxbuy="{max_buy}" data-maxsell="{can_sell}"')
     chips = "".join(f'<a data-mi-chip="{p}">{t}</a>' for p, t in ((0.1, "10%"), (0.25, "25%"), (0.5, "50%"), (1, "최대")))
@@ -613,7 +608,7 @@ def order_sheet(s, held_q, avg, bought_day, why):
             f'<span class="nm">{dk.ticker_logo(s["s"], 22).replace("vertical-align:-4px;", "vertical-align:0;").replace("margin-right:6px;", "flex:none;")}<b>{esc(s["n"])}</b>'
             f'<span data-mi-side="buy">매수가</span><span data-mi-side="sell" hidden>매도가</span></span>'
             f'<span><b style="color:#111;">{price_num}</b></span></div>')
-    info = (f'<div class="mi-grp" data-mi-side="buy"><div class="mi-row"><span>주문 가능</span><span>{esc(avail)}</span></div>'
+    info = (f'<div class="mi-grp" data-mi-side="buy"><div class="mi-row"><span>주문 가능</span><span>{avail}</span></div>'
             f'<div class="mi-row"><span>구매 가능 수량</span><span>최대 {max_buy:,}주</span></div></div>'
             f'<div class="mi-grp" data-mi-side="sell" hidden><div class="mi-row"><span>보유</span><span>{held_q:,}주 · 평균 {cur(avg)}</span></div>'
             + (f'<div class="mi-row"><span>매도 대기</span><span>{pend_sell:,}주</span></div>' if pend_sell else "")
