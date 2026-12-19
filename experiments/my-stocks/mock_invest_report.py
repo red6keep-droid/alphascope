@@ -639,7 +639,10 @@ def body(who=None, hold=False, tabs=None):
                   "setTimeout(function(){var p=document.querySelector('[data-subp=\"'+b.getAttribute('data-sub')+'\"]');if(!p)return;"
                   "p.querySelectorAll('details[data-acc]').forEach(function(d,i){var top=!d.parentElement.closest('details');if(top)d.open=(i===0);});},0);});})();</script>")   # 탭을 누를 때마다 첫 카드만 열림 (12-19 사용자)
     tab_html = lambda nm, cs: tri("".join(cs)).replace(SAY_DEF, UP_IMG.format(SAY_IMG[nm]))   # noqa: E731
-    cards = PIE_MOTION + FIRST_OPEN + (tabs("ira", [(nm, tab_html(nm, cs)) for nm, cs in GROUPS], top=16) if tabs   # 1단 탭 바로 아래 하위 탭 = `내가 쓴 글` · `내 전망` 과 같은 top 16
+    # 시장 스위치(모양만, 12-19 사용자 `그려 놓은 목업만 먼저`) — 하위 탭 위 오른쪽, 종목 탭 `가격 | 차트` 와 같은 회색 알약(subtabs switch). 누르면 고른 칸만 바뀌고 숫자는 아직 그대로
+    mkt = (f'<div style="display:flex;justify-content:flex-end;margin:16px 0 -8px;">'
+           + tabs("irm", [("전체", ""), ("미국", ""), ("한국", "")], switch=True).replace('class="wg-sw" style="margin-top:0px;"', 'class="wg-sw" style="margin-top:0px;display:inline-block;"') + '</div>') if tabs else ""
+    cards = PIE_MOTION + FIRST_OPEN + mkt + (tabs("ira", [(nm, tab_html(nm, cs)) for nm, cs in GROUPS], top=16) if tabs   # 1단 탭 바로 아래 하위 탭 = `내가 쓴 글` · `내 전망` 과 같은 top 16
                           else "".join(tab_html(nm, cs) for nm, cs in GROUPS))
     share = ('<div style="display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 14px;padding:12px 14px;border:1px solid #E2E8F0;border-radius:10px;background:#fff;">'
              '<span style="min-width:0;"><b style="display:block;font-size:16px;line-height:24px;color:#111;">성적표 공개</b>'
