@@ -121,7 +121,7 @@ THEME_PAT = {   # 테마 이름(블로그 _lists.json themes) → 글 낱말 (�
 
 
 def _text(post):
-    return " ".join(str(post.get(k) or "") for k in ("title", "summary", "body", "sector"))
+    return " ".join(str(post.get(k) or "") for k in ("title", "summary", "sector")) + " " + " ".join(_text_paras(post.get("body")))
 
 
 NAME_STOP = {"나스닥", "코스피", "코스닥", "다우존스"}   # 지수 · 시장 이름과 같은 종목(나스닥 Inc. NDAQ) — 글의 `나스닥 시장` 에 걸리던 것
@@ -246,7 +246,7 @@ def biz_group(code):
 def event_day(post):
     """사건 날 = 요약 · 본문 첫 문단의 가장 이른 `n일`(글 날짜 이하 — 글 날짜보다 큰 날은 지난달). 없으면 글 날짜."""
     pd = datetime.date.fromisoformat(post["date"])
-    text = " ".join([post.get("summary") or ""] + _paras(post.get("body"))[:1])
+    text = " ".join([post.get("summary") or ""] + _text_paras(post.get("body"))[:1])
     days = []
     # 달이 적힌 날(`11월 22일` · `2027년 3월 17일`) = 그 달 그대로 읽는다 — 달을 버리고 `17일` 만 읽으면 지난달 17일로 잡혔다(12-12 미국 기사 시험)
     for y, mo, n in re.findall(r"(?:(\d{4})년\s*)?(?<!\d)(\d{1,2})월\s*(\d{1,2})일(?![간째])", text):
@@ -448,8 +448,16 @@ def _paras(body):
     return [p.strip() for p in re.split(r"\n\s*\n|\n", body or "") if p.strip()]
 
 
+HEAD = re.compile(r"^##\s+(.+)$")   # 본문 작은 제목 줄(수집기 80절 · 12-19) — `## 누구와 맺었나`
+
+
+def _text_paras(body):
+    """글자로 쓰는 본문(요약 대신 첫 문장 · 사건 날 · 종목 찾기) = 작은 제목 줄을 뺀 문단만(80절 R118)."""
+    return [p for p in _paras(body) if not HEAD.match(p)]
+
+
 def _first_sentence(body):
-    t = SR.emph(" ".join(_paras(body))[:400], False)
+    t = SR.emph(" ".join(_text_paras(body))[:400], False)
     m = re.match(r"(.+?다\.)", t)
     return m.group(1) if m else t
 
@@ -880,7 +888,11 @@ def render(post, market, lists=None, issues=(), forecasts=(), photo_html=""):
     body.append(f'<div style="background:{th["card"]};border-radius:10px;padding:{23 - dk.VP}px 19px;margin:0 0 26px;">'
                 f'<p data-seo-lead="1" data-lead="1" style="margin:0;{SR.BODY_WRAP}font-weight:700;color:#111;">{prose(SR.emph(summary, False), False)}</p></div>')
     for p in _paras(post.get("body")):
-        body.append(SR.para(prose(p)))
+        h = HEAD.match(p)
+        if h:   # 작은 제목(80절 R117) = 시황 해설 `장을 움직인 변수` 소제목과 같은 공용 부품 · 글자 시작선 · 위 34(문단 사이를 여백으로 가름)
+            body.append(dk.sub_label(h.group(1).strip()).replace("font-weight:700;margin:24px 0 10px;", f"font-weight:700;padding-left:{dk.ALIGN_PX}px;margin:{24 + SR.GROUP_GAP}px 0 10px;", 1))
+        else:
+            body.append(SR.para(prose(p)))
     trail = timeline_card(market.get("material")) + material_section(market.get("material")) + trail_section(market.get("trail"))   # Timeline(두 날 넘게) → 재료 문단 → 주가 문단
     body.append("<!--nf-trail-->" if trail else "")   # fix_colons 뒤에 끼운다 — 이미 ▲ · ▼ · 색을 붙인 문단에 공용 꾸밈이 한 번 더 붙지 않게
     body.append(market_section(market, lists, th["solid"]))
