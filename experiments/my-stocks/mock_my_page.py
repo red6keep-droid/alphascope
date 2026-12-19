@@ -40,6 +40,8 @@ sys.path.insert(0, os.path.join(EXP, "stock-lists"))
 import mock_watch_groups as WG  # noqa: E402  — 관심 종목 탭 = 종목 모아보기 관심 탭(그룹 · 편집 · 차트 보기) 그대로
 sys.path.insert(0, os.path.join(EXP, "mock-invest"))
 import mock_invest as MI  # noqa: E402  — 모의투자 탭 = 모의투자 목업의 지갑 · 세금 · 기록 · 알림 · 순위 · 설정 부품 그대로
+sys.path.insert(0, os.path.join(EXP, "my-forecast"))
+import mock_my_forecast as MF  # noqa: E402  — 순위 줄 별명 옆 전망 시나리오 라벨(등급 아이콘) 그대로
 
 OUT = os.path.join(HERE, "output")
 EDIT_PAGE = "mock_my-page-edit.html"   # 보유 종목 편집 — 따로 한 화면(MY 탭 없음)
@@ -1116,14 +1118,18 @@ def rank_open():
             sep = "" if i == 0 else dk.MULTI_SEP
             if rd == 0:   # 시장 줄 = 회색 바탕 · 순위 번호 없음
                 rows.append(f'<span style="{dk.MULTI_ROW}{sep}background:#F8FAFC;"><span style="display:flex;align-items:center;gap:10px;min-width:0;">'
-                            f'<span style="flex:none;width:28px;"></span><span style="font-size:15px;line-height:22px;font-weight:700;color:{dk.NOTE};">시장 · {esc(n)}</span></span>'
+                            f'<span style="flex:none;width:70px;"></span><span style="font-size:15px;line-height:22px;font-weight:700;color:{dk.NOTE};">시장 · {esc(n)}</span></span>'
                             f'<span style="font-size:15px;line-height:22px;">{MS.updown(r, f"{abs(r):.1f}%", 15)}</span></span>')
                 continue
             rank += 1
             warn = f"color:{dk.UP};font-weight:700;" if top >= 80 else ""
+            # 12-19 사용자: 1위 숫자 = 다른 순위 숫자(17)보다 더 크게 · 별명 앞 회원 캐릭터 얼굴(댓글 프로필 그림) · 별명 뒤 전망 시나리오 라벨(등급 아이콘)
+            num = (f'font-size:24px;line-height:24px;color:{dk.UP};' if rank == 1 else 'font-size:17px;line-height:24px;color:#111;')
+            face = f'<img src="{CM}avatars/{mc.ava_of(n)}.webp" alt="" width="32" height="32" style="flex:none;display:block;width:32px;height:32px;border-radius:50%;">'
+            grade = rank_grade(n)
             rows.append(f'<span style="{dk.MULTI_ROW}{sep}"><span style="display:flex;align-items:flex-start;gap:10px;min-width:0;">'
-                        f'<span style="flex:none;width:28px;font-size:17px;line-height:24px;font-weight:800;color:#111;text-align:center;">{rank}</span>'
-                        f'<span style="min-width:0;"><span style="display:block;font-size:16px;line-height:24px;font-weight:700;color:#111;">{esc(n)}{" <span style=" + chr(34) + f"font-size:{dk.TINY};font-weight:400;color:{dk.NOTE};" + chr(34) + ">2회차</span>" if rd == 2 else ""}</span>'
+                        f'<span style="flex:none;width:28px;{num}font-weight:800;text-align:center;padding-top:4px;">{rank}</span>{face}'
+                        f'<span style="min-width:0;"><span style="display:flex;align-items:center;font-size:16px;line-height:24px;font-weight:700;color:#111;">{esc(n)}{grade}{" <span style=" + chr(34) + f"font-size:{dk.TINY};font-weight:400;color:{dk.NOTE};margin-left:4px;" + chr(34) + ">2회차</span>" if rd == 2 else ""}</span>'
                         f'<span style="display:block;font-size:{dk.TINY};line-height:{dk.LH_TINY};color:{dk.NOTE};white-space:normal;">최대 손실 {dd:.1f}% · <span style="{warn}">한 종목 {top}%</span></span></span></span>'
                         f'<span style="font-size:16px;line-height:24px;font-weight:700;">{MS.updown(r, f"{abs(r):.1f}%", 16)}</span></span>')
         shown_n = sum(1 for r in rows[:6] if "background:#F8FAFC" not in r)   # 보이는 참가자 수(시장 줄 빼고)
@@ -1139,8 +1145,21 @@ def rank_open():
               '</div></div>')
         tip = ("· 순위 = 고른 기간의 수익률 순서, 매일 장 마감 뒤 다시 매깁니다.\n· 최대 손실 = 그 기간 가장 높았던 날에서 가장 크게 떨어진 폭입니다.\n"
                "· 한 종목 = 가장 큰 종목이 자산에서 차지하는 비중, 80% 이상은 빨간 글씨입니다.\n· 회차가 바뀐 지 30일이 안 된 참가자는 빠집니다.\n· " + MI.DISCLAIM)
-        panes.append((per, me + dk.sub_label("전체 순위는?") + lst + foot_tip("매일 장 마감 뒤 갱신", tip)))
-    return dk.section("순위", subtabs("rk", panes, switch=True), tab="순위", one_line=True)
+        # `전체 순위` 제목 = 안내 기호(※) 제목 꼴 dk.CHART_TITLE (12-19 사용자 — 옛 19 소제목 `전체 순위는?`)
+        title = f'<div style="display:flex;align-items:center;margin:24px 0 8px;padding:0 {dk.ALIGN_PX}px;">{dk.CHART_TITLE}전체 순위</span></div>'
+        panes.append((per, me + title + lst + foot_tip("매일 장 마감 뒤 갱신", tip)))
+    css = "<style>" + MF.GRADE_ICON_CSS + "</style>"
+    return css + dk.section("순위", subtabs("rk", panes, switch=True), tab="순위", one_line=True)
+
+
+# 순위 줄 예시 등급 — 1위 느긋한고래 = 백만 감독(6단계), 나머지는 별명 글자로 고정 배정(실서비스 = 그 회원의 전망 시나리오 라벨)
+RANK_GRADE = {"느긋한고래": 5}
+
+
+def rank_grade(n):
+    """별명 뒤 전망 시나리오 라벨 = 전망 목업 별명 옆 등급 아이콘(mock_my_forecast.grade_icon) 그대로, 그림 주소만 이 페이지 기준으로."""
+    g = RANK_GRADE.get(n, sum(map(ord, n)) % 5)
+    return MF.grade_icon(g, 20).replace('src="grade/', f'src="{FC}grade/').replace("url(grade/", f"url({FC}grade/")
 
 
 def fill_pop():
