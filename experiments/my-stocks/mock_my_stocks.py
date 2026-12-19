@@ -104,7 +104,7 @@ def total_card(rows, m):
             f'<span style="font-size:17px;line-height:24px;font-weight:700;color:#111;">{head}</span>'
             f'<span style="font-size:{dk.TINY};line-height:{dk.LH_TINY};color:{dk.NOTE};">{day[5:7].lstrip("0")}월 {day[8:].lstrip("0")}일 종가</span></div>'
             f'<div style="margin:6px 0 0;font-size:26px;line-height:34px;font-weight:800;">{dk.tint(esc(money(gain, m, True)) + " · " + esc(pct(gain / cost * 100)))}</div>'
-            f'<div style="font-size:15px;line-height:22px;color:#333;">평가 금액 {esc(money(val, m))} · 산 금액 {esc(money(cost, m))}</div>')
+            f'<div style="font-size:15px;line-height:22px;color:#333;">평가 금액 {esc(money(val, m))} · 매수 금액 {esc(money(cost, m))}</div>')
     return dk.dcard(body, kind)
 
 
