@@ -126,7 +126,7 @@ def big_card(title, total, base, rows, kind):
     # 금액 오른쪽 접기 버튼 = 강조 카드 접기 버튼(dk.emph_fold_btn) — 바탕은 카드 색을 20% 밝게 해 카드 색이 비친다(이익 주황 · 손실 파랑 · 0 회색) (12-17 사용자)
     top = (f'<div style="{ROW}"><span style="font-size:17px;line-height:24px;font-weight:700;color:#111;white-space:nowrap;">{esc(title)}</span>'
            f'<span style="display:inline-flex;align-items:center;white-space:nowrap;">'
-           f'<span style="font-size:21px;line-height:28px;font-weight:800;color:#111;">{won_html(total, 21)}</span>'
+           f'<span style="font-size:21px;line-height:28px;font-weight:800;color:#111;">{won_html(total, 21, 4)}</span>'
            f'{dk.emph_fold_btn(dk.lighten(bg), bd)}</span></div>')   # 30 → 28 → 26 → 23 → 21
     grid = [f'<span style="grid-column:1/-1;text-align:right;white-space:nowrap;font-size:{dk.TINY};color:{dk.NOTE};">{won_html(base, 14)}</span>']   # 기준 금액 = 수익 금액 위 · 금액만 오른쪽 정렬, 회색 작은 글씨
     for name, gain, cost, rule in rows:

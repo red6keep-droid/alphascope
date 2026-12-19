@@ -176,14 +176,15 @@ def fx_free():
 
 
 INP_PX = 18   # 환전 창 입력 · 결과 글자 (.mi-inp)
+LAB_PX = 14   # 그 위 라벨 (.mi-lab) — 입력 칸 안 단위 `원` 도 같은 크기 · 같은 회색
 
 
 def fx_pair(key, lab_in, lab_out, value, unit="", mode="numeric"):
     """환전 창 가운데 = 넣는 값(입력) → 받는 값(예상)을 한 줄에 좌우로 (12-18 사용자, 12-19 두 방향 모두 같은 꼴).
-    숫자는 둘 다 오른쪽 끝에 맞춘다. 단위 `원` 은 보통 굵기 · 숫자보다 1px 작게 · 앞에 한 칸(입력 칸은 글자가 아니라 자리로 띄운다)."""
-    unit_px = INP_PX - 1
+    숫자는 둘 다 오른쪽 끝에 맞춘다. 입력 칸 단위 `원` = 위 라벨(.mi-lab)과 같은 글자 크기 · 같은 회색 (12-19 사용자)."""
+    unit_px = LAB_PX
     tail = (f'<span aria-hidden="true" style="position:absolute;right:12px;top:0;height:52px;display:flex;align-items:center;'
-            f'font-size:{unit_px}px;font-weight:400;color:#111;pointer-events:none;">{unit}</span>' if unit else "")
+            f'font-size:{unit_px}px;font-weight:400;color:{dk.NOTE};pointer-events:none;">{unit}</span>' if unit else "")
     pad = f"padding:0 {12 + unit_px + 4}px 0 12px;" if unit else "padding:0 12px;"
     return (f'<div style="display:grid;grid-template-columns:minmax(0,1fr) 18px minmax(0,1fr);column-gap:6px;align-items:end;">'
             f'<span style="min-width:0;"><label class="mi-lab">{lab_in}</label><span style="position:relative;display:block;">'
