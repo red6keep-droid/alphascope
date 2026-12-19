@@ -14,6 +14,7 @@
 """
 import os
 import random
+import re
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -276,8 +277,10 @@ def market_cards(S, tabs=None, kinds=None):
     return _cards(S, tabs, kinds)
 
 
-def _cards(S, tabs, mkinds):
+def _cards(S, tabs, mkinds, spec=False):
     mkt = S["mkt"]
+    IXN = {"us": "S&P 500", "kr": "코스피"}.get(mkt, "지수")   # 시장마다 지수 이름
+    SPEC, H2T, NUMS = {}, {}, {}   # spec = 카드마다 재료(질문 · 답 · 줄)를 돌려줌 — 카드 안 시장 스위치로 합칠 때
     med = MED[mkt]
     S0 = S["start"]
     """hold = MY `투자 분석` 탭(보유 종목 편집의 추가 매수 · 매도 기록에서 셈) — 공개 스위치 없음(이 브라우저에만 저장), 낱말만 보유 종목 쪽으로 바꾼다.
@@ -318,8 +321,11 @@ def _cards(S, tabs, mkinds):
         icon = (f'<span aria-hidden="true" style="display:inline-flex;align-items:center;justify-content:center;flex:none;width:20px;height:20px;margin:2px 6px 0 0;'
                 f'background:{GROUP_TILE.get(theme, "rgba(17,17,17,.3)")};border-radius:5px;color:#fff;">'
                 f'<svg viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="display:block;">{g}</svg></span>')
-        return (f'<div style="margin:0 0 7px;">' + head16(MF.cards.question_card(title, ans, theme,   # 카드 사이 = 위 10 → 7 (−3, 12-19 사용자)
-                {"up": dk.UP, "down": dk.DOWN}.get(tone, "#111"), gap(lines), opened=opened), icon) + '</div>')
+        h = (f'<div style="margin:0 0 7px;">' + head16(MF.cards.question_card(title, ans, theme,   # 카드 사이 = 위 10 → 7 (−3, 12-19 사용자)
+             {"up": dk.UP, "down": dk.DOWN}.get(tone, "#111"), gap(lines), opened=opened), icon) + '</div>')
+        SPEC[title] = {"ans": ans, "tone": tone, "lines": lines, "opened": opened}
+        H2T[h] = title
+        return h
     # 말풍선 속 수익률 = 부호 대신 삼각형(옆 숫자 높이의 80%, dk.tri_span) + 증감 색
     sgn = lambda v, px=16: (f"{abs(v):.1f}%" if round(v, 1) == 0 else   # noqa: E731
                             f'<span style="color:{dk.UP if v > 0 else dk.DOWN};white-space:nowrap;">{dk.tri_span(v > 0, px)}{abs(v):.1f}%</span>')
@@ -470,8 +476,9 @@ def _cards(S, tabs, mkinds):
     mine = sum(b["amt"] * (1 + b["g"]) for b in buys) / put * 100 - 100
     asidx = sum(b["amt"] * idx(DAYS) / idx(b["d"]) for b in buys) / put * 100 - 100
     d7 = mine - asidx
+    NUMS["c7"] = (mine, asidx, d7)
     c7 = QC("지수에 넣었다면 어땠나?", f"{abs(d7):.1f}%p {'높음' if d7 >= 0 else '낮음'}", [
-        vbars("올해 산 종목의 수익률 (단위 : %)", [(f"올해 산 종목\n({len(buys)}건)", mine, MAIN), ("지수에\n넣었다면", asidx, CMP)]),
+        vbars("올해 산 종목의 수익률 (단위 : %)", [(f"올해 산 종목\n({len(buys)}건)", mine, MAIN), (f"{IXN}에\n넣었다면", asidx, CMP)]),
         ({"all": "지수에 넣었다면 = 산 날마다 같은 금액을 미국 종목은 S&P 500, 한국 종목은 코스피에 넣은 값 · 판 종목은 판 날까지", "us": "지수에 넣었다면 = 산 날마다 같은 금액을 S&P 500에 넣은 값 · 판 종목은 판 날까지", "kr": "지수에 넣었다면 = 산 날마다 같은 금액을 코스피에 넣은 값 · 판 종목은 판 날까지"}[mkt], "note"),
         say(f"올해 산 종목의 수익률은 {B(f'{mine:+.1f}%')}예요. 같은 날 같은 금액을 지수에 넣었다면 {B(f'{asidx:+.1f}%')}였어요.")],
         tone="up" if d7 > 0 else "down" if d7 < 0 else "neutral")
@@ -535,8 +542,13 @@ def _cards(S, tabs, mkinds):
                 f'<div style="display:flex;justify-content:space-between;font-size:13px;line-height:19px;color:#6B7280;"><span>{esc(lo)}</span><span>{esc(hi)}</span></div></div>')
     often, chase = per_m >= med[0], up_w >= med[3]
     kind_nm = KIND_NM[(often, chase)]
-    split_kind = mkt == "all" and mkinds and mkinds["us"] != mkinds["kr"]   # 전체 탭에서 미국 · 한국 방식이 다르면 답 = 시장마다 다름, 넷 칸에 둘 다 찍음
-    me_tags = {mkinds["us"]: ["미국"], mkinds["kr"]: ["한국"]} if split_kind else {kind_nm: ["나"]}
+    split_kind = bool(mkt == "all" and mkinds)   # 합친 카드 = 넷 칸에 미국 · 한국 자리를 따로 찍음(같은 방식이면 한 칸에 둘)
+    me_tags = {}
+    if split_kind:
+        me_tags.setdefault(mkinds["us"], []).append("미국")
+        me_tags.setdefault(mkinds["kr"], []).append("한국")
+    else:
+        me_tags = {kind_nm: ["나"]}
     def kinds_grid():   # 이름 넷이 무엇인지 — 한 달 거래 횟수(회원 가운데 4번) × 상승한 뒤에 산 비율(50%) (12-19 사용자 `파도 타는 서퍼가 뭔지 알려 줘야`)
         cell = lambda nm, a, b, me: (f'<span style="display:block;padding:10px 10px 9px;border-radius:8px;background:{"#FFF7E6" if me else "#F8FAFC"};'   # noqa: E731
                                      f'border:{"2px solid " + MAIN if me else "1px solid #E2E8F0"};">'
@@ -547,7 +559,7 @@ def _cards(S, tabs, mkinds):
              for nm, of, ch in (("파도 타는 서퍼", True, True), ("바쁜 낚시꾼", True, False), ("순풍 항해사", False, True), ("느긋한 농부", False, False))]
         return (T("거래 방식 넷") + f'<span style="display:grid;grid-template-columns:1fr 1fr;gap:6px;">{"".join(g)}</span>'
                 f'<span style="display:block;margin-top:8px;font-size:13px;line-height:19px;color:#6B7280;word-break:keep-all;">자주 = 한 달 거래 횟수가 {"미국 · 한국 각각 " if split_kind else ""}회원 가운데 값({f"미국 {MED['us'][0]}번 · 한국 {MED['kr'][0]}번" if split_kind else f"{med[0]}번"}) 이상 · 상승한 뒤 = 산 종목 가운데 20거래일 동안 상승한 종목이 {f"미국 {MED['us'][3]}% · 한국 {MED['kr'][3]}%" if split_kind else f"{med[3]}%"} 이상</span>', "html")
-    c11 = Q("나는 어떤 방식으로 거래하나?", "시장마다 다름" if split_kind else kind_nm, [
+    c11 = Q("나는 어떤 방식으로 거래하나?", ("시장마다 다름" if mkinds["us"] != mkinds["kr"] else mkinds["us"]) if split_kind else kind_nm, [
         kinds_grid(),
         (T("내 자리(주황 점)와 회원 가운데 값(회색 선)") + "".join(axis(*a) for a in AX), "html"),
         say(f"한 달 {B(f'{per_m}번')} 거래하고, 판 종목은 평균 {B(f'{hold_d}일')} 들고 있었어요. 산 종목의 {B(f'{up_w}%')}는 20거래일 동안 상승한 종목이었어요.")])
@@ -684,9 +696,10 @@ def _cards(S, tabs, mkinds):
     rd = S["RD"]
     more_dn = sum(rd[d] < ixd[d] for d in worst)
     nb_w, ns_w = sum(b["d"] in worst for b in buys), sum(x["d"] in worst for x in sells)
+    NUMS["c18"] = (more_dn, nb_w, ns_w)
     md = lambda d: f"{mon(d)}월 {((d - 1) % 20) * 3 // 2 + 1}일"   # noqa: E731 — 목업 거래일 → 날짜(예시)
     c18 = QC("지수가 크게 하락한 날,¶내 종목은 얼마나 하락했나?", f"5일 중 {more_dn}일 더 하락", [
-        gbars("올해 지수가 가장 많이 하락한 5일 (단위 : %)", [(md(d), [rd[d] * 100, ixd[d] * 100]) for d in sorted(worst)], [("내 종목", MAIN), ("지수", CMP)]),
+        gbars("올해 지수가 가장 많이 하락한 5일 (단위 : %)", [(md(d), [rd[d] * 100, ixd[d] * 100]) for d in sorted(worst)], [("내 종목", MAIN), (IXN, CMP)]),
         ("row", "그 5일에 한 거래", f"매수 {nb_w}번 · 매도 {ns_w}번", ""),
         say(f"지수가 가장 많이 하락한 5일 중 {B(f'{more_dn}일')}은 내 종목이 지수보다 더 하락했어요. 그 5일 동안 {B(f'매수 {nb_w}번')}, {B(f'매도 {ns_w}번')} 했어요.")],
         tone="down" if more_dn > 2 else "up")
@@ -699,10 +712,67 @@ def _cards(S, tabs, mkinds):
               ("팔 때", [c3, c4, c16, c13]),
               ("거래 방식", [c11, c2, c17, c18])]
     tab_html = lambda nm, cs: tri("".join(cs)).replace(SAY_DEF, UP_IMG.format(SAY_IMG[nm]))   # noqa: E731
+    if spec:
+        return {"spec": SPEC, "nums": NUMS, "Q": Q, "groups": [(nm, [H2T[c] for c in cs]) for nm, cs in GROUPS]}
     if not tabs:
         return "".join(tab_html(nm, cs) for nm, cs in GROUPS)
     # 셋째 줄 탭 = 보유 종목 `매수 · 매도 · 수익률` 과 같은 맨 아래 탭 꼴(회색 바탕 작은 알약, subtabs switch) (12-19 사용자)
     return tabs(f"ira{mkt}", [(nm, tab_html(nm, cs)) for nm, cs in GROUPS], top=12, switch=True)
+
+
+MKT_ONLY = {"지수에 넣었다면 어땠나?", "지수가 크게 하락한 날,¶내 종목은 얼마나 하락했나?"}   # 지수가 시장마다 달라(S&P 500 · 코스피) 전체 칸 없음
+NO_SW = {"미국과 한국, 어느 쪽에서¶더 벌었나?", "미국 종목 수익 중¶환율 몫은 얼마인가?"}   # 이미 시장을 갈라 보이거나 미국만 — 스위치 없음
+SHARED = {"나는 어떤 방식으로 거래하나?": 1}   # 스위치 위에 같이 두는 줄 수(거래 방식 넷 칸 = 미국 · 한국 자리를 한 그림에)
+MK_NM = {"all": "전체", "us": "미국", "kr": "한국"}
+
+
+def merged_cards(VW, kinds, tabs):
+    """시장 탭 없이 카드 하나에 — 말풍선(전체) 아래 작은 스위치 `전체 · 미국 · 한국` 으로 그래프 · 근거 줄만 바꿔 봄 (12-19 사용자
+    `카드 하나는 똑같이 쓰고 재료만 탭으로 나눠도 되고 같이 보일 수 있는 거는 같이`). 하위 탭 = 수익 · 살 때 · 팔 때 · 거래 방식."""
+    R = {k: _cards(v, tabs, kinds, spec=True) for k, v in VW.items()}
+    Q, A = R["all"]["Q"], R["all"]["spec"]
+    is_say = lambda t: isinstance(t, tuple) and len(t) == 2 and t[1] == "html" and t[0].startswith('<div data-say="1"')   # noqa: E731
+    B = lambda t: f"<b>{t}</b>"   # noqa: E731
+    UL = "<ul style='margin:-9px 0;padding:0;list-style:none;'>"
+    MARK = "@@MKT_SW@@"
+    n = 0
+
+    def card(title):
+        nonlocal n
+        a = A[title]
+        if title in NO_SW:
+            return Q(title, a["ans"], a["lines"], opened=a["opened"], tone=a["tone"])
+        ks = ("us", "kr") if title in MKT_ONLY else ("all", "us", "kr")
+        sh = SHARED.get(title, 0)
+        rest = [t for t in a["lines"] if not is_say(t)]
+        top = [t for t in a["lines"] if is_say(t)] + rest[:sh]
+        ans, tone = a["ans"], a["tone"]
+        if title == "지수에 넣었다면 어땠나?":
+            (mu, xu, du), (mk_, xk, dkr) = R["us"]["nums"]["c7"], R["kr"]["nums"]["c7"]
+            ans = f"미국 {'높음' if du >= 0 else '낮음'} · 한국 {'높음' if dkr >= 0 else '낮음'}"
+            tone = "up" if du > 0 and dkr > 0 else "down" if du < 0 and dkr < 0 else "neutral"
+            top = [(says(f"올해 산 종목의 수익률은 미국 종목 {B(f'{mu:+.1f}%')}, 한국 종목 {B(f'{mk_:+.1f}%')}예요. "
+                         f"같은 날 같은 금액을 S&P 500에 넣었다면 {B(f'{xu:+.1f}%')}, 코스피에 넣었다면 {B(f'{xk:+.1f}%')}였어요."), "html")]
+        if title.startswith("지수가 크게 하락한 날"):
+            (au, *_), (ak, *_) = R["us"]["nums"]["c18"], R["kr"]["nums"]["c18"]
+            ans = f"미국 {au}일 · 한국 {ak}일"
+            tone = "down" if au + ak > 5 else "up"
+            top = [(says(f"올해 지수가 가장 많이 하락한 5일 가운데 내 종목이 지수보다 더 하락한 날은 미국 종목 {B(f'{au}일')}(S&P 500과 견줌), "
+                         f"한국 종목 {B(f'{ak}일')}(코스피와 견줌)이에요."), "html")]
+        panes = []
+        for k in ks:
+            b = R[k]["spec"].get(title)
+            if not b:
+                continue
+            h = Q(title, b["ans"], [t for t in b["lines"] if not is_say(t)][sh:], tone=tone)
+            panes.append((MK_NM[k], '<ul style="margin:0;padding:0;list-style:none;">' + h[h.index(UL) + len(UL):h.rindex("</ul></div>")] + "</ul>"))
+        n += 1
+        sw = tabs(f"irc{n}", panes, top=0, switch=True)
+        h = Q(title, ans, top + [(MARK, "html")], opened=a["opened"], tone=tone)
+        return re.sub(r'<li style="list-style:none;margin:[^"]*">' + MARK + "</li>", lambda _: f'<li style="list-style:none;margin:16px 0 4px;">{sw}</li>', h)
+    tri = dk.fix_colons
+    out = [(nm, tri("".join(card(t) for t in ts)).replace(SAY_DEF, UP_IMG.format(SAY_IMG[nm]))) for nm, ts in R["all"]["groups"]]
+    return tabs("ira", out, top=16)
 
 
 FIRST_OPEN = ("<script>(function(){document.addEventListener('click',function(e){var b=e.target.closest('[data-sub^=\"ira\"]');if(!b)return;"
@@ -714,12 +784,11 @@ def body(who=None, hold=False, tabs=None):
     """hold = MY `투자 분석` 탭(보유 종목 편집의 추가 매수 · 매도 기록에서 셈) — 공개 스위치 없음(이 브라우저에만 저장), 낱말만 보유 종목 쪽으로 바꾼다.
     who = 다른 회원 성적표로 그릴 때 맨 위에 둘 회원 카드 HTML (12-19 사용자 — 순위 줄의 별명을 누르면 열리는 화면).
     내 성적표에만 `성적표 공개` 스위치를 두고, 다른 회원 성적표에서는 `내 수익률` 을 `수익률` 로 적는다.
-    tabs = 탭 부품(mock_my_page.subtabs) — 둘째 줄 `전체 · 미국 종목 · 한국 종목` · 셋째 줄 `수익 · 살 때 · 팔 때 · 거래 방식` (12-19 사용자)."""
+    tabs = 탭 부품(mock_my_page.subtabs) — 하위 탭 `수익 · 살 때 · 팔 때 · 거래 방식`, 카드 안 스위치 `전체 · 미국 · 한국` (12-19 사용자)."""
     S = pick()
     VW = {"all": view(S), "us": view(S, True), "kr": view(S, False)}
     kinds = {"us": trade_kind(VW["us"]), "kr": trade_kind(VW["kr"])}
-    panes = [(nm, market_cards(VW[k], tabs, kinds)) for nm, k in (("전체", "all"), ("미국 종목", "us"), ("한국 종목", "kr"))]
-    cards = PIE_MOTION + FIRST_OPEN + (tabs("irk", panes, top=16) if tabs else "".join(p for _, p in panes))
+    cards = PIE_MOTION + FIRST_OPEN + (merged_cards(VW, kinds, tabs) if tabs else market_cards(VW["all"], None, kinds))
     share = ('<div style="display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 14px;padding:12px 14px;border:1px solid #E2E8F0;border-radius:10px;background:#fff;">'
              '<span style="min-width:0;"><b style="display:block;font-size:16px;line-height:24px;color:#111;">성적표 공개</b>'
              '<small style="display:block;font-size:13px;line-height:19px;color:#6B7280;">켜면 내 프로필에서 다른 회원도 봅니다</small></span>'
