@@ -459,10 +459,10 @@ def head_icon(text):
 
 
 def sub_head(text):
-    """본문 작은 제목 = 공용 소제목(dk.sub_label) + 앞 회색 원 아이콘(기본형 22 · 글자와 6) · 글자 시작선 · 위 34."""
+    """본문 작은 제목 = 공용 소제목(dk.sub_label) + 앞 회색 원 아이콘(30 = 주가 · 재료 문단 소제목과 같은 크기, 12-19 사용자 · 글자와 6) · 글자 시작선 · 위 34."""
     return (dk.sub_label(text)
             .replace("font-weight:700;margin:24px 0 10px;", f"font-weight:700;padding-left:{dk.ALIGN_PX}px;margin:{24 + SR.GROUP_GAP}px 0 10px;", 1)
-            .replace('<span style="display:flex;align-items:center;gap:7px;">', '<span style="display:flex;align-items:center;gap:6px;">' + dk.soft_icon(head_icon(text)), 1))
+            .replace('<span style="display:flex;align-items:center;gap:7px;">', '<span style="display:flex;align-items:center;gap:6px;">' + dk.soft_icon(head_icon(text), 30), 1))
 
 
 def _text_paras(body):
