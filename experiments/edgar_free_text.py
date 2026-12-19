@@ -1,4 +1,4 @@
-"""미국 8-K 7.01 · 8.01 자유 문장 — 파이썬이 먼저 가르는 규칙(AI 시험 순서 ②). 가격 없음 · AI 0.
+"""미국 8-K 7.01 · 8.01 자유 문장 — 파이썬이 먼저 가르고(AI 0) 못 정한 것만 Gemini 가 읽은 뒤 파이썬이 검사. 가격 없음.
 
 순서(앞에서 정해지면 멈춤):
   other  같은 8-K 에 다른 재료 항목(1.01 · 2.01 · 2.02 · 5.02 …)이 있으면 7.01 · 8.01 은 그 일의 보도자료 · 첨부 — 그 항목이 맡음
@@ -9,6 +9,12 @@
 AI 답 검사(check) — 운영 AI(Gemini flash-lite) 답을 본문 낱말로 검사: 인수 · 피인수 · 매각 쪽(본문에 근거 없으면 `유보` · 열린 사슬로 채움) ·
 정기 배당 ▲ → 없음 · ▲ 인데 본문에 반대쪽 사실(신주인수권 · 비용 불인정 · 충당금) → 갈림 · 이미 알린 일의 경과 → 없음.
 
+운영(run — quick-data `Disclosure records` 단계, 8-K 원문 읽기 뒤 · 사슬 기록 앞):
+  공시 기록(records/disclosures/us)의 7.01 · 8.01 8-K 중 아직 안 읽은 것 → 원문 → classify → line `ai` 만 Gemini(`disclosure-read` 사슬, 한 건에 한 번,
+  지시문 = disclosure_ai/us_8k_free.md — Haiku · Gemini 시험과 같은 정의) → check(합병 쪽 근거가 본문에 없으면 같은 회사 열린 합병 사슬 쪽) →
+  records/free_text/us 에 줄 · 방향 · 검사(verdict · fix). 원문 · AI 가 실패하면 적지 않고 다음 회차에 다시.
+
+    python experiments/edgar_free_text.py --rec DIR [--limit N]          운영
     python experiments/edgar_free_text.py --trial docs.json --gold rows2   정답지(material-map/gold/us_8k_free_gold.json)와 견줌
 """
 
@@ -182,6 +188,143 @@ def check(ans, text, known_side=None):
     return out
 
 
+# ---------------------------------------------------------------- 운영
+PROMPT_VER = "u1"   # disclosure_ai/us_8k_free.md — 12-19 Haiku · Gemini 시험 지시문 그대로
+CUT = 1800          # AI · 검사에 넘기는 본문 길이(시험과 같음)
+FETCH_MAX = 150     # 한 회차에 원문을 받는 8-K 수(SEC 요청 사이 0.15초) — 남은 것은 다음 회차(첫 회차 = 10-18 ~ 기록 채우기)
+SIDE = {"하는 쪽": "A8-2", "당하는 쪽": "A8-1"}
+
+
+def segments(t):
+    """원문 → {항목: [조각]} — 같은 항목이 여러 번 나오면 모두(머리 문구는 body 가 거름)."""
+    ms = list(ED.ITEM.finditer(t))
+    out = {}
+    for i, m in enumerate(ms):
+        out.setdefault(f"{m.group(1)}.{m.group(2)}", []).append(t[m.start(): ms[i + 1].start() if i + 1 < len(ms) else len(t)])
+    return out
+
+
+def text_for(items, segs):
+    keys = ("8.01",) if set(items) & OTHER_ITEMS else ("7.01", "8.01")
+    return " ".join(body(segs.get(k, [])) for k in keys)[:CUT]
+
+
+def _jsonl(rec, kind):
+    import glob
+    out = []
+    for p in sorted(glob.glob(os.path.join(rec, "records", kind, "*.jsonl"))):
+        with open(p, encoding="utf-8") as f:
+            for x in f:
+                try:
+                    out.append(json.loads(x))
+                except ValueError:
+                    pass
+    return out
+
+
+def side_book(rec, free_rows):
+    """회사 → 열린 합병 사슬(K1)에서 아는 쪽(A8-1 · A8-2). 근거 = 그 사슬 공시의 8-K 원문 읽기(1.01 · 2.01 side) ·
+    앞서 본문 근거로 정한 자유 문장 줄. 쪽이 둘로 갈리면 비워 둠(추측하지 않음)."""
+    try:
+        with open(os.path.join(rec, "records", "chains", "open.json"), encoding="utf-8") as f:
+            opened = [c for c in (json.load(f).get("us") or []) if c.get("chain") == "K1"]
+    except (OSError, ValueError):
+        return {}
+    cids = {c["cid"]: c["code"] for c in opened}
+    ids = {}
+    for r in _jsonl(rec, "chains/us"):
+        if r.get("cid") in cids:
+            ids[r["id"]] = cids[r["cid"]]
+    found = {}
+    for r in _jsonl(rec, "disclosure_docs/us"):
+        if r.get("id") in ids:
+            for it in ("1.01", "2.01"):
+                s = SIDE.get((r.get("items") or {}).get(it, {}).get("side"))
+                if s:
+                    found.setdefault(ids[r["id"]], set()).add(s)
+    for r in free_rows:
+        if r.get("id") in ids and r.get("line") in ("A8-1", "A8-2") and r.get("side_from") in (None, "본문"):
+            found.setdefault(ids[r["id"]], set()).add(r["line"])
+    return {k: next(iter(v)) for k, v in found.items() if len(v) == 1}
+
+
+def run(rec, limit=None):
+    if not (os.environ.get("EDGAR_USER_AGENT") or os.environ.get("CONTACT_USER_AGENT")):
+        print("::warning::[8-K 자유 문장] 연락처(EDGAR_USER_AGENT) 없음 — 건너뜀")
+        return 0
+    import day_records as DR
+    own = _jsonl(rec, "free_text/us")
+    have = {r["id"] for r in own}
+    todo = []
+    for r in _jsonl(rec, "disclosures/us"):
+        items = re.findall(r"Item (\d\.\d\d)", str(r.get("title") or ""))
+        if str(r.get("form")) == "8-K" and r.get("url") and r["id"] not in have and {"7.01", "8.01"} & set(items):
+            todo.append((r, items))
+    todo.sort(key=lambda x: (x[0]["date"], x[0]["id"]))
+    wait = max(0, len(todo) - (limit or FETCH_MAX))
+    todo = todo[: limit or FETCH_MAX]
+    pool, sides = None, None
+    rows, c = [], {"code": 0, "ai": 0, "고침": 0, "유보": 0, "fail": 0, "fail_ai": 0, "no_key": 0, "other": 0, "none": 0}
+    prompt_head = None
+    for r, items in todo:
+        try:
+            t = ED.text_of(r["url"])
+        except Exception:  # noqa: BLE001 — 다음 회차에 다시
+            c["fail"] += 1
+            continue
+        segs = segments(t)
+        got = classify(items, segs)
+        row = {"date": r["date"], "source": "edgar", "id": r["id"], "sym": r.get("sym"), "items": items}
+        if got["line"] != "ai":
+            c["code"] += 1
+            c["other"] += got["line"] == "other"
+            c["none"] += got["line"] == "none"
+            rows.append({**row, **{k: got.get(k) for k in ("line", "dir", "chain", "why")}, "by": "python"})
+            continue
+        text = text_for(items, segs)
+        if not os.environ.get("GEMINI_API_KEY"):
+            c["no_key"] += 1
+            continue
+        if pool is None:
+            from llm_chain import LLMPool
+            pool = LLMPool("disclosure-read", label="us-8k-free", quiet=True)
+            with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "disclosure_ai", "us_8k_free.md"), encoding="utf-8") as f:
+                prompt_head = f.read()
+        filing = {"company": r.get("sym"), "date": r["date"], "items": items, "text": text}
+        try:
+            ans = pool.generate_json(prompt_head + "\nFiling:\n" + json.dumps(filing, ensure_ascii=False), temperature=0.0)
+            if isinstance(ans, list):
+                ans = ans[0] if ans else {}
+        except Exception:  # noqa: BLE001 — 적지 않음 → 다음 회차에 다시
+            c["fail_ai"] += 1
+            continue
+        c["ai"] += 1
+        if sides is None:
+            sides = side_book(rec, own + rows)
+        ans = ans if isinstance(ans, dict) else {}
+        known = sides.get(r.get("sym"))
+        chk = check(ans, text, known_side=known)
+        out = {**row, "line": chk.get("line"), "dir": chk.get("dir"), "why": str(ans.get("why") or "")[:60], "by": "gemini",
+               "model": pool.last_model, "prompt": PROMPT_VER, "verdict": chk["verdict"], "fix": chk.get("fix"),
+               "ai_line": ans.get("line"), "ai_dir": ans.get("dir")}
+        if "열린 사슬" in str(chk.get("fix") or ""):
+            out["side_from"] = "열린 사슬"
+        if chk["verdict"] == "유보":
+            out["pending"] = "합병 쪽"   # 헌법 제4조 10항 — 쪽이 밝혀지면 갱신할 줄
+            c["유보"] += 1
+        elif chk["verdict"] == "고침":
+            c["고침"] += 1
+        rows.append(out)
+    n = DR.append_new(rec, "free_text/us", rows)
+    bad = sum(1 for x in rows if x.get("verdict") == "버림")
+    print(f"[8-K 자유 문장] 파이썬 {c['code']} · AI {c['ai']} · 고침 {c['고침']} · 유보 {c['유보']} · 실패 {c['fail'] + c['fail_ai']}"
+          f" (다른 항목에 맡김 {c['other']} · 재료 아님 {c['none']} · 버림 {bad} · 원문 실패 {c['fail']} · AI 실패 {c['fail_ai']}"
+          + (f" · 키 없어 미룸 {c['no_key']}" if c["no_key"] else "") + (f" · 다음 회차로 {wait}" if wait else "") + f") · 새로 적음 {n}")
+    if c["유보"] or bad or c["fail_ai"]:
+        print(f"::warning::[8-K 자유 문장] 점검 대기 — 유보 {c['유보']} · 버림 {bad} · AI 실패 {c['fail_ai']}")
+    return n
+
+
 def trial(path, key):
     gold = json.load(open(os.path.join(os.path.dirname(__file__), "material-map", "gold", "us_8k_free_gold.json"), encoding="utf-8"))
     g = {x["n"]: x for x in gold[key]}
@@ -206,7 +349,15 @@ def trial(path, key):
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
-    ap.add_argument("--trial", required=True, help="원문 조각 파일(docs.json — n · title · segs)")
+    ap.add_argument("--rec", help="기록 폴더(quick-records) — 운영")
+    ap.add_argument("--limit", type=int, help="시험용 — 앞에서 n건만")
+    ap.add_argument("--trial", help="원문 조각 파일(docs.json — n · title · segs)")
     ap.add_argument("--gold", default="rows", help="정답지 묶음 — rows(첫 40) · rows2(처음 보는 40) · rows3(전체를 돌린 뒤 처음 보는 50)")
     a = ap.parse_args()
-    trial(a.trial, a.gold)
+    if a.rec:
+        try:
+            run(a.rec, a.limit)
+        except Exception as e:  # noqa: BLE001 — 공시 기록 · 사슬을 막지 않게
+            print(f"::warning::8-K 자유 문장 읽기 실패 — {type(e).__name__}: {e}")
+    else:
+        trial(a.trial, a.gold)

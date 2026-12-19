@@ -384,6 +384,8 @@ jobs:
             --kr /tmp/qcache/dart_list.json --kr experiments/kr-stocks/data/dart_list.json || echo "::warning::공시 원문 읽기 실패 — 공시 기록은 그대로"
           # 미국 8-K 원문 — 1.01 계약 종류 · 상대 · 2.01 인수 · 처분 · 5.02 대표 · 3.02 쓰임(records/disclosure_docs/us). 하루 약 10건 · 요청 사이 0.15초 · AI 0
           python experiments/edgar_docs.py --rec "${{ steps.state.outputs.rec }}" || echo "::warning::8-K 원문 읽기 실패 — 사슬은 항목 이름만으로"
+          # 미국 8-K 7.01 · 8.01 자유 문장 — 파이썬이 먼저 가르고 못 정한 것만 Gemini(사슬 disclosure-read, 한 건에 한 번 · 하루 약 1 ~ 2회) → 파이썬 검사 → records/free_text/us
+          python experiments/edgar_free_text.py --rec "${{ steps.state.outputs.rec }}" || echo "::warning::8-K 자유 문장 읽기 실패 — 공시 기록은 그대로"
           # 공시 사슬 — 같은 일의 단계(시작 · 진행 · 끝 · 끊김)끼리 짝을 지어 records/chains 에 덧붙임. 새 수집 · AI 0
           python experiments/chain_records.py --rec "${{ steps.state.outputs.rec }}" || echo "::warning::사슬 기록 실패 — 공시 기록은 그대로"
           # 다른 종류 사슬 — X1 조달 → 쓰임 · X2 시설 투자 → 수주 · X3 구조조정 · X4 실적 → 증권사 · X5 매각 → 주주환원 · X6 거래처 → records/cross. 새 수집 · AI 0
