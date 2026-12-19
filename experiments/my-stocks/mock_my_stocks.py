@@ -162,6 +162,22 @@ def grand_card(held):
     return big_card("총 평가 금액", val, cost, rows, kind)
 
 
+# 확인할 것 — 보유 종목 줄 아래 사실 라벨(공개 페이지에도 있는 사실 + 내가 적은 목표가 · 손절가). 묶음 이름 = `확인할 것`(12-19 사용자, `주의` 쓰지 않음).
+# 추세는 줄 오른쪽에 이미 있어 넣지 않는다. 목업 예시 값.
+CHECKS = {"MSFT": [("손절가 아래", "negative"), ("하락팩트 2건", "negative")], "TSLA": [("목표가 위", "positive")],
+          "GOOGL": [("실적 발표 D-6", "area")], "000660.KS": [("손절가 아래", "negative")], "035720.KS": [("하락팩트 1건", "negative")]}
+GOALS = {"NVDA": (180.00, 135.00), "MSFT": (600.00, 515.00), "TSLA": (350.00, 230.00), "000660.KS": (1_700_000, 1_250_000)}   # 종목마다 (목표가, 예상 손절가) — 목업 예시
+
+
+def check_line(sym):
+    """`확인할 것` 한 줄 — 작은 회색 글자 + 라벨. 없으면 빈칸."""
+    items = CHECKS.get(sym)
+    if not items:
+        return ""
+    return (f'<span style="display:flex;align-items:center;gap:6px;margin-top:5px;white-space:nowrap;"><span style="font-size:13px;line-height:19px;color:{dk.NOTE};">확인할 것</span>'
+            + dk.pill_row("".join(dk.pill(t, k, bare=True) for t, k in items)) + '</span>')
+
+
 def stock_rows(rows, m, trend=False):
     """종목 줄:  [로고] 엔비디아           오늘 ▲ 2.3% | ▲ 35.6%
                                            30주 · 평균 $152.40           | 2,209,071원
@@ -177,6 +193,8 @@ def stock_rows(rows, m, trend=False):
         chg = s["p"]["chg"] or 0
         gk = gain * FX if m == "us" else gain   # 수익금 = 원화 (미국 종목은 환율로 바꿈, 평균 매수가는 산 통화 그대로)
         left = stock_left(s, esc(f"{q:,}주 · 평균 ") + (esc(money(a, m)) if m == "us" else won_html(a, 14)), logo=LOGO)   # 원 = 띄우고 2 작게
+        if trend and check_line(s["s"]):   # MY 보유 종목 줄 = 보조 줄 아래 `확인할 것` 라벨 (12-19)
+            left = left[:-len("</span></span></span>")] + "</span>" + check_line(s["s"]) + "</span></span>"
         # 오른쪽 = 윗줄 `오늘 등락 · 수익률`(15px, 사이 가운데 점) · 아랫줄 수익금 — 숫자는 모두 보통 굵기, `오늘` 글자 없음 (12-16 사용자: 굵게 뺌 · 구분선 → 가운데 점)
         # 12-16 사용자: 추세를 등락 앞으로 · 사이 가운데 점 뺌(사이 = 띄움 8)
         right = (f'<span style="flex:none;display:flex;flex-direction:column;align-items:flex-end;white-space:nowrap;">'
@@ -341,6 +359,11 @@ def add_form(held, key=""):
           직접 수정 = 수량 · 평균 매수가를 증권사 앱 숫자 그대로 덮어쓰기"""
         cur = "$" if s["m"] == "us" else "원"
         price = f"{a:,.2f}" if s["m"] == "us" else f"{a:,.0f}"
+        gfmt = lambda v: "" if v is None else (f"{v:,.2f}" if s["m"] == "us" else f"{v:,.0f}")   # noqa: E731
+        tg, st_ = GOALS.get(s["s"], (None, None))
+        # 목표가 · 예상 손절가 = 종목마다 하나(선택), 추가 매수 · 직접 수정 칸에서 적고 고친다 (12-19 사용자). 투자 분석 · `확인할 것` 라벨이 읽는다
+        goals = lambda: ('<span style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:10px 0 0;">'   # noqa: E731
+                         + field(f"목표가 ({cur}) (선택)", gfmt(tg), cur) + field(f"예상 손절가 ({cur}) (선택)", gfmt(st_), cur) + '</span>')
         seg = (f'<span class="seg-row sl-joined" role="tablist" style="{SEG}">'
                + "".join(f'<button class="seg" type="button" role="tab" data-ms-seg="{k}" aria-selected="{"true" if n == 0 else "false"}">{t}</button>'
                          for n, (k, t) in enumerate((("buy", "추가 매수"), ("sell", "매도"), ("set", "직접 수정"))))
@@ -349,12 +372,12 @@ def add_form(held, key=""):
         buy = (f'<span data-ms-sub="buy" style="display:block;"><span style="display:grid;grid-template-columns:1fr 1fr;gap:6px;">'
                + field("매수 수량 (주)", "", "주", ' data-ms-bq="1"') + field(f"매수 가격 ({cur})", "", cur, ' data-ms-bp="1"')
                + f'</span><span data-ms-preview="1" data-q="{q}" data-a="{a}" data-cur="{cur}" style="display:block;margin:8px 0 0;font-size:{dk.TINY};line-height:{dk.LH_TINY};color:{dk.NOTE};">'
-               f'지금 {q:,}주 · 평균 {price}{"" if cur == "$" else "원"}{" " if cur == "$" else ""}</span>{memo_box(s, "buy")}</span>')
+               f'지금 {q:,}주 · 평균 {price}{"" if cur == "$" else "원"}{" " if cur == "$" else ""}</span>{goals()}{memo_box(s, "buy")}</span>')
         sell = (f'<span data-ms-sub="sell" hidden style="display:block;"><span style="display:grid;grid-template-columns:1fr 1fr;gap:6px;">'
                 + field("매도 수량 (주)", "", "주") + field(f"매도 가격 ({cur})", "", cur) + '</span>'
                 f'<span style="display:block;margin:8px 0 0;font-size:{dk.TINY};line-height:{dk.LH_TINY};color:{dk.NOTE};">수량만 줄고 평균 매수가는 그대로입니다. 전부 팔았으면 휴지통을 눌러 주세요.</span>{memo_box(s, "sell")}</span>')
         sets = (f'<span data-ms-sub="set" hidden style="display:block;"><span style="display:grid;grid-template-columns:1fr 1fr;gap:6px;">'
-                + field("수량 (주)", f"{q:,}") + field(f"평균 매수가 ({cur})", price) + '</span>'
+                + field("수량 (주)", f"{q:,}") + field(f"평균 매수가 ({cur})", price) + '</span>' + goals() +
                 f'<span style="display:block;margin:8px 0 0;font-size:{dk.TINY};line-height:{dk.LH_TINY};color:{dk.NOTE};">증권사 앱에 보이는 숫자를 그대로 적으면 됩니다.</span></span>')
         return (f'<span data-ms-panel="edit-{i}" hidden style="display:block;padding:0 12px 16px;">{seg}{buy}{sell}{sets}'
                 f'<span style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:10px 0 0;">'

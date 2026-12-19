@@ -190,7 +190,7 @@ WHAT_NEW = (("bars", "수익금 · 수익률", "수량 · 평균 매수가만 �
             ("news", "보유 종목 뉴스 · 실적 일정", "내 종목을 다룬 뉴스만 모으고, 실적 발표는 10일 전부터 남은 날을 셉니다"),
             ("won", "배당 · 수수료 · 세금", "받은 배당과 올해 낸 수수료 · 세금을 따로 모아 보여 줍니다"),
             ("pie", "투자 분석", "수익 난 종목과 손실 난 종목 중 어느 쪽을 먼저 팔았는지, 판 종목이 뒤에 어떻게 됐는지 거래 기록에서 셉니다"))
-WHAT_NEW_FOOT = "로그인 · 증권사 계좌 연결 없이 씁니다. 적은 내용은 이 브라우저에만 저장합니다."
+WHAT_NEW_FOOT = "로그인 · 증권사 계좌 연결 없이 씁니다. 적은 내용은 공개를 켜지 않으면 이 브라우저에만 저장합니다."
 
 
 FLOW_END = "2026-12-11"   # 목업 마지막 날(금)
@@ -638,12 +638,59 @@ def hold_tab(held):
     return dk.cards(MS.grand_card(held)) + subtabs("hold", tabs, top=12, content=True) + hold_holders(held) + sheet
 
 
+def band_card(held):
+    """`다른 회원은 어느 가격대에 샀나?` (12-19 사용자) — 종목마다 가격대별 사람 수만. 별명 · 수량 · 금액 없음.
+    재료 = `매수 가격대 공개`를 켠 회원(보유 종목, 하루 한 번 브라우저가 보냄) + 모의투자 수익 공개 회원(서버 주문 기록). 둘은 합치지 않고 따로 센다.
+    줄 = 가격대(높은 쪽이 위) · 막대(회원 주황 + 모의투자 청록) · `회원 n명 · 모의투자 n명`. `지금 가격` · `내 매수가` 라벨이 그 가격대 줄에 붙는다. 목업 값 = 예시."""
+    import random
+    C1, C2 = dk.CHART_MAIN, dk.CHART_SERIES[1]
+    chips, panes, first = "", "", True
+    for s, q, a in held:
+        us, cur = s["m"] == "us", s["p"]["c"]
+        steps = (1, 2, 5, 10, 20, 25, 50, 100) if us else (500, 1000, 2000, 5000, 10000, 20000, 50000, 100000, 200000)
+        lo, hi = min(cur, a), max(cur, a)
+        step = next((x for x in steps if x >= cur * 0.04 and (hi - lo) / x <= 5), steps[-1])
+        b0 = int(lo // step) - 2
+        bands = [(k * step, (k + 1) * step) for k in range(b0, int(hi // step) + 3) if k * step >= 0]
+        r = random.Random(s["s"])
+        mid = cur * r.uniform(0.86, 0.98)
+        w = lambda x: 2.718 ** (-((x - mid) / (step * 2.2)) ** 2)   # noqa: E731
+        rowsd = [(l, h, round(w((l + h) / 2) * r.uniform(3, 9)), round(w((l + h) / 2) * r.uniform(12, 30))) for l, h in bands]
+        mx = max(m1 + m2 for _, _, m1, m2 in rowsd) or 1
+        fmt = (lambda v: f"${v:,.0f}") if us else (lambda v: f"{v / 10000:,.1f}만원".replace(".0만", "만") if v >= 10000 else f"{v:,.0f}원")
+        t1, t2 = sum(x[2] for x in rowsd), sum(x[3] for x in rowsd)
+        above = sum(m1 + m2 for l, h, m1, m2 in rowsd if l > a)
+        body = ""
+        for l, h, m1, m2 in reversed(rowsd):
+            tags = "".join(dk.pill(t, k, bare=True) for t, k, on in (("지금 가격", "area", l <= cur < h), ("내 매수가", "uncertain", l <= a < h)) if on)
+            body += (f'<div style="display:flex;align-items:flex-start;gap:10px;padding:8px 0;border-top:1px solid #F1F5F9;">'
+                     f'<span style="flex:0 0 136px;min-width:0;"><span style="display:block;font-family:var(--num);font-size:14px;line-height:20px;color:#111;white-space:nowrap;">{fmt(l)} ~ {fmt(h)}</span>'
+                     + (f'<span style="display:block;margin-top:3px;">{dk.pill_row(tags)}</span>' if tags else "") + '</span>'
+                     f'<span style="flex:1;min-width:0;"><span style="display:flex;height:12px;margin:4px 0 4px;background:#F1F5F9;border-radius:3px;overflow:hidden;">'
+                     f'<i style="width:{m1 / mx * 100:.1f}%;background:{C1};"></i><i style="width:{m2 / mx * 100:.1f}%;background:{C2};"></i></span>'
+                     f'<span style="display:block;font-family:var(--num);font-size:13px;line-height:19px;color:#6B7280;white-space:nowrap;">회원 {m1}명 · 모의투자 {m2}명</span></span></div>')
+        legend = (f'<div style="display:flex;flex-wrap:wrap;gap:4px 14px;margin:0 0 6px;font-size:13px;line-height:19px;color:#6B7280;">'
+                  f'<span style="display:inline-flex;align-items:center;gap:5px;"><i style="width:9px;height:9px;border-radius:50%;background:{C1};"></i>매수 가격대를 공개한 회원 {t1}명</span>'
+                  f'<span style="display:inline-flex;align-items:center;gap:5px;"><i style="width:9px;height:9px;border-radius:50%;background:{C2};"></i>모의투자 회원 {t2}명</span></div>')
+        saytxt = IR.says(f"{esc(s['n'])} 회원 {t1 + t2}명 가운데 <b>{above}명</b>이 내 매수가보다 높은 가격대에서 샀어요.")
+        panes += (f'<div data-bd="{esc(s["s"])}"{"" if first else " hidden"}>'
+                  f'<div style="padding:12px 12px 4px;background:#fff;border:1px solid #E2E8F0;border-radius:10px;">{legend}{body}</div>{saytxt}</div>')
+        chips += f'<a role="button" aria-pressed="{"true" if first else "false"}" data-bd-pick="{esc(s["s"])}">{esc(s["n"])}</a>'
+        first = False
+    js = ("<script>(function(){document.addEventListener('click',function(e){var a=e.target.closest('[data-bd-pick]');if(!a)return;var box=a.closest('[data-bd-box]');"
+          "box.querySelectorAll('[data-bd-pick]').forEach(function(x){x.setAttribute('aria-pressed',x===a?'true':'false');});"
+          "box.querySelectorAll('[data-bd]').forEach(function(x){x.hidden=x.getAttribute('data-bd')!==a.getAttribute('data-bd-pick');});});})();</script>")
+    html = (f'<div data-bd-box><style>{MS.WHY_RULES}[data-bd][hidden]{{display:none !important;}}</style>'
+            f'{dk.CHART_TITLE_M}종목마다 가격대별 매수한 회원 수</span><span class="mi-whys">{chips}</span>{panes}</div>{js}')
+    return f'<div style="margin:0 0 10px;">{MF.cards.question_card("다른 회원은 어느 가격대에 샀나?", f"{len(held)}종목", "neutral", "#111", [(html, "html")], opened=False)}</div>'
+
+
 def analysis_tab(held):
     """`투자 분석` 탭 (12-19 사용자) — 보유 종목 편집의 추가 매수 · 매도 기록(이유 갈래 · 메모 포함)에서 모의투자 성적표와 같은 질문 카드 다섯을 센다.
     계산 = 브라우저(이 브라우저에 적은 기록 + 종가 파일), 서버 · AI 0. 비었으면 관심 종목 · 내가 쓴 글처럼 화면 가운데 빈 화면."""
     if not held:
         return empty_screen("아직 투자 분석이 없네요.<br>보유 종목을 사고팔면 쌓여요!", "my_empty_report", "", center=True)
-    return IR.body(hold=True)
+    return IR.body(hold=True) + band_card(held)
 
 
 def hold_edit(held):
@@ -656,6 +703,15 @@ def hold_edit(held):
             f'<a data-ms-add="1" role="button" style="{LINK_ADD}">{WG.M.PLUS_ICON}보유 종목 추가</a>'
             f'<a href="mock_my-page.html" data-ms-save="1" hidden style="{MS.WHITE_BTN}{MS.GO}min-width:96px;text-decoration:none;">저장</a></div>')
     body = "".join(dk.section(t, MS.add_form(rows, k)[0] + foot, tab=t, one_line=True) for t, rows, k in (("미국 종목", us, "us-"), ("한국 종목", kr, "kr-")) if rows)
+    # 현금 = 원화 · 달러를 따로 적는다(선택). 추가 매수 · 매도를 적으면 그 금액만큼 자동으로 빼고 더한다. 수익률 계산에는 넣지 않고 비중에만 쓴다 (12-19 사용자)
+    cinp = ("display:block;width:100%;box-sizing:border-box;height:52px;padding:0 12px;border:1px solid #6B7280;border-radius:8px;font-size:18px;line-height:26px;color:#111;background:#fff;min-width:0;")
+    clab = f"display:block;margin:0 0 4px;font-size:{dk.TINY};line-height:{dk.LH_TINY};color:{dk.NOTE};"
+    cash = (f'<div data-cards="1" style="margin:0 0 8px;"><span style="{dk.MULTI}display:block;padding:14px 12px 16px;">'
+            f'<span style="display:grid;grid-template-columns:1fr 1fr;gap:6px;"><span><span style="{clab}">원화 (원)</span><input style="{cinp}" inputmode="numeric" value="3,200,000" placeholder="원"></span>'
+            f'<span><span style="{clab}">달러 ($)</span><input style="{cinp}" inputmode="decimal" value="1,850.00" placeholder="$"></span></span>'
+            f'<span style="display:block;margin:8px 0 0;font-size:{dk.TINY};line-height:{dk.LH_TINY};color:{dk.NOTE};word-break:keep-all;">추가 매수 · 매도를 적으면 그 금액만큼 자동으로 빼고 더합니다.</span>'
+            f'<a data-mock="1" data-ms-dirty="1" style="{MS.WHITE_BTN}{MS.GO}width:100%;margin:12px 0 0;">현금 저장</a></span></div>')
+    body += dk.section("현금", cash, tab="현금", one_line=True)
     return (joined_css() + '<style>[data-ms-save][hidden]{display:none !important;}</style><span data-lead="1" hidden></span>'
             + body + MS.add_form(held)[1])
 
@@ -893,6 +949,14 @@ def settings_pop(signed):
         rows += row("프로필 편집", "별명 · 그림 · 소개", f'href="{CM}mock_comments_profile.html"')
     rows += row("홈 첫 화면", '<span data-my-home="1">미국</span>', 'data-my-toggle="1"')
     rows += row("다른 기기로 옮기기", f"보관 {MS.KEEP_DAYS}일", f'href="{SEND_PAGE}"')
+    # 매수 가격대 공개 = 켠 회원만 종목 · 매수 가격대를 하루 한 번 서버로(수량 · 금액은 보내지 않음), 기본 꺼짐 (12-19 사용자). 종목마다 `가격대별 회원 수`에 사람 수로만 들어간다
+    rows += ('<span style="display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 0;border-top:1px solid #F1F5F9;">'
+             '<span style="min-width:0;"><span style="display:block;font-size:16px;line-height:24px;color:#111;">매수 가격대 공개</span>'
+             f'<span style="display:block;font-size:13px;line-height:19px;color:{GRAY};word-break:keep-all;">종목 · 매수 가격대만 보냅니다. 수량 · 금액 · 별명은 보내지 않습니다</span></span>'
+             '<button type="button" role="switch" aria-checked="false" aria-label="매수 가격대 공개" data-my-band-sw style="flex:none;position:relative;width:48px;height:28px;padding:0;border:0;border-radius:14px;background:#CBD5E1;cursor:pointer;">'
+             '<i style="position:absolute;left:3px;top:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:left .15s;"></i></button></span>'
+             "<script>(function(){document.addEventListener('click',function(e){var s=e.target.closest('[data-my-band-sw]');if(!s)return;var on=s.getAttribute('aria-checked')!=='true';"
+             "s.setAttribute('aria-checked',on);s.style.background=on?'#111':'#CBD5E1';s.firstChild.style.left=on?'23px':'3px';});})();</script>")
     rows += row("로그아웃") if signed else row("로그인", "댓글 · 전망 시나리오 · 옮기기")
     rows += row(f'<span style="color:{GRAY};">이 브라우저에서 모두 지우기</span>')
     rows = rows.replace("border-top:1px solid #F1F5F9;", "", 1)

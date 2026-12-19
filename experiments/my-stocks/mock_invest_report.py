@@ -107,7 +107,7 @@ def simulate(seed):
     for b in buys:   # 산 건의 지금 결과 = 판 건은 판 날, 가진 건은 마지막 날
         s = next((s for s in sells if s["i"] == b["i"] and s["d"] > b["d"]), None)
         b["g"] = (P(b["i"], s["d"]) if s else P(b["i"], DAYS)) / P(b["i"], b["d"]) - 1
-    return {"P": P, "buys": buys, "sells": sells, "cost": cost + tax, "V": V, "H": Hs, "pgr": (rg, pg, rl, pl)}
+    return {"P": P, "buys": buys, "sells": sells, "cost": cost + tax, "V": V, "H": Hs, "pgr": (rg, pg, rl, pl), "hold": hold, "n": n}
 
 
 def pick():
@@ -240,11 +240,15 @@ def body(who=None, hold=False):
     pie_w = MF.pie_block([(nm, len(a), wcol[i]) for i, (nm, a, _) in enumerate(ws)], f"{len(sells)}건", "매도",
                          extra={nm: f"3달 뒤 평균 {after(ok):+.1f}%({len(ok)}건)" for nm, _, ok in ws if ok})
     w_hi = max((w for w in ws if w[2]), key=lambda w: after(w[2]))
+    ext = lambda f: sum(f(P(t["i"], t["d"] + k) for k in range(1, AFTER + 1)) / P(t["i"], t["d"]) - 1 for t in s_ok) / len(s_ok) * 100   # noqa: E731
+    hi_after, lo_after = ext(max), ext(min)
     c4 = Q("판 종목은 뒤에 어떻게 됐나?", "판 종목이 더 상승" if ps[-1] > pb[-1] else "산 종목이 더 상승", [
         (T("판 뒤 · 산 뒤 3달 수익률 (단위 : %)") + line4, "html"),
         ("row", "판 종목의 3달 뒤", f"{ps[-1]:+.1f}%", f"3달이 지난 매도 {len(s_ok)}건 평균"),
         ("row", "새로 산 종목의 3달 뒤", f"{pb[-1]:+.1f}%", f"3달이 지난 매수 {len(b_ok)}건 평균"),
         ("row", "판 뒤 3달 동안 상승한 종목", f"{len(s_ok)}건 중 {up_after}건", ""),
+        ("row", "판 뒤 3달 가운데 가장 높았던 종가", f"{hi_after:+.1f}%", "판 가격 대비 · 평균"),
+        ("row", "판 뒤 3달 가운데 가장 낮았던 종가", f"{lo_after:+.1f}%", "판 가격 대비 · 평균"),
         (T("팔 때 고른 이유의 갈래") + pie_w, "html"),
         ("미국 증권사 1만 계좌 기록(1987 ~ 1993년)에서는 새로 산 종목이 판 종목보다 다음 1년 동안 3.3%p 덜 상승했습니다. (Odean, 1999)", "note"),
         say(f"판 종목은 3달 뒤 평균 {B(f'{ps[-1]:+.1f}%')}, 새로 산 종목은 3달 뒤 평균 {B(f'{pb[-1]:+.1f}%')}였어요. 판 {len(s_ok)}건 중 {up_after}건이 판 뒤 3달 동안 상승했어요. "
@@ -264,6 +268,99 @@ def body(who=None, hold=False):
         say(f"가장 자주 고른 이유는 {B(most[0])}({most[2]}건)이에요. 수익 난 비율이 가장 높은 갈래는 {B(best[0])}({pc(best[1], best[2])}%), "
             f"가장 낮은 갈래는 {B(worst[0])}({pc(worst[1], worst[2])}%)였어요.")])
 
+
+    # ── 12-19 더한 질문 카드 (처음엔 접힘) ──
+    QC = lambda *a, **k: Q(*a, opened=False, **k)   # noqa: E731
+    # 6) 재료 방향 — 산 날 · 판 날 그 종목에 나온 재료의 방향과 같은 쪽이었나. 평가하지 않고 횟수만 가른다(`운 · 실력` 말 쓰지 않음, 12-19 사용자)
+    R2 = random.Random(77)   # 목업 = 거래마다 그날 재료 방향을 정해 둔 예시 값. 실제 = 그 종목 재료 줄의 방향 라벨(산 날과 그 앞 거래일)
+    kinds = ["재료 방향대로", "내 판단으로", "재료가 갈린 날", "재료가 없던 날"]
+    mcol = [dk.CHART_MAIN, dk.CHART_SERIES[1], dk.CHART_SERIES[2], "#94A3B8"]
+    mb = R2.choices(kinds, weights=[46, 22, 12, 20], k=len(buys))
+    msl = R2.choices(kinds, weights=[30, 34, 10, 26], k=len(sells))
+    cnt_k = lambda xs: [(k, xs.count(k), mcol[i]) for i, k in enumerate(kinds)]   # noqa: E731
+    pie_mb = MF.pie_block(cnt_k(mb), f"{len(buys)}건", "매수", extra={kinds[0]: "상승 재료가 나온 날 매수", kinds[1]: "하락 재료가 나온 날 매수", kinds[2]: "상승 · 하락 재료가 함께 나온 날"})
+    pie_ms = MF.pie_block(cnt_k(msl), f"{len(sells)}건", "매도", extra={kinds[0]: "하락 재료가 나온 날 매도", kinds[1]: "상승 재료가 나온 날 매도", kinds[2]: "상승 · 하락 재료가 함께 나온 날"})
+    sm, ot = mb.count(kinds[0]), mb.count(kinds[1])
+    c6 = QC("재료 방향대로 샀나, 내 판단으로 샀나?", kinds[0] if sm > ot else kinds[1] if ot > sm else "비슷함", [
+        (T("산 날 그 종목에 나온 재료의 방향") + pie_mb, "html"),
+        (T("판 날 그 종목에 나온 재료의 방향") + pie_ms, "html"),
+        say(f"매수 {len(buys)}건 중 {B(f'{sm}건')}은 재료 방향대로, {B(f'{ot}건')}은 내 판단으로 샀어요. "
+            f"매도 {len(sells)}건 중 {B(f'{msl.count(kinds[0])}건')}은 재료 방향대로, {B(f'{msl.count(kinds[1])}건')}은 내 판단으로 팔았어요.")])
+
+    # 7) 지수에 넣었다면 — 산 날마다 같은 금액을 지수에 넣은 나 (목업 지수 = 가짜 종목 24개 평균)
+    idx = lambda d: sum(P(i, d) / P(i, 0) for i in range(S["n"])) / S["n"]   # noqa: E731
+    put = sum(b["amt"] for b in buys)
+    mine = sum(b["amt"] * (1 + b["g"]) for b in buys) / put * 100 - 100
+    asidx = sum(b["amt"] * idx(DAYS) / idx(b["d"]) for b in buys) / put * 100 - 100
+    d7 = mine - asidx
+    c7 = QC("지수에 넣었다면 어땠나?", f"{abs(d7):.1f}%p {'높음' if d7 >= 0 else '낮음'}", [
+        ("row", "올해 산 종목의 수익률", f"{mine:+.1f}%", f"매수 {len(buys)}건 · 판 종목은 판 날까지"),
+        ("row", "지수에 넣었다면", f"{asidx:+.1f}%", "산 날마다 같은 금액을 미국 종목은 S&P 500, 한국 종목은 코스피에 넣은 값"),
+        say(f"올해 산 종목의 수익률은 {B(f'{mine:+.1f}%')}예요. 같은 날 같은 금액을 지수에 넣었다면 {B(f'{asidx:+.1f}%')}였어요.")],
+        tone="up" if d7 > 0 else "down" if d7 < 0 else "neutral")
+
+    # 8) 수익은 몇 종목에서 — 종목마다 수익금(판 것 + 가진 것), 가장 큰 한 종목을 뺀 나
+    gain = {}
+    for x in sells:
+        gain[x["i"]] = gain.get(x["i"], 0) + x["amt"] - x["amt"] / (1 + x["g"])
+    for i, h in S["hold"].items():
+        gain[i] = gain.get(i, 0) + h["q"] * (P(i, DAYS) - h["avg"])
+    tot_g, top_g = sum(gain.values()), max(gain.values())
+    plus = sorted((v for v in gain.values() if v > 0), reverse=True)
+    sgn_won = lambda v: ("+" if v > 0 else "-" if v < 0 else "") + won(v)   # noqa: E731
+    c8 = QC("수익은 몇 종목에서 나왔나?", f"수익 종목 {len(plus)}개", [
+        ("row", "올해 수익금", sgn_won(tot_g), f"사고판 종목 {len(gain)}개 · 판 종목 + 가진 종목"),
+        ("row", "수익금이 가장 큰 한 종목", sgn_won(top_g), ""),
+        ("row", "그 종목을 뺀 수익금", sgn_won(tot_g - top_g), ""),
+        ("row", "수익 난 종목 · 손실 난 종목", f"{len(plus)}개 · {len(gain) - len(plus)}개", ""),
+        say(f"수익금이 가장 큰 한 종목이 {B(sgn_won(top_g))}을 벌었어요. 그 종목을 빼면 올해 수익금은 {B(sgn_won(tot_g - top_g))}이에요.")])
+
+    # 9) 수익 난 거래 · 손실 난 거래의 횟수와 크기
+    aw = sum(x["g"] for x in win) / len(win) * 100 if win else 0
+    al = sum(x["g"] for x in lose) / len(lose) * 100 if lose else 0
+    c9 = QC("수익 난 거래와 손실 난 거래, 횟수와 크기는?", f"{pc(len(win), len(sells))}%가 수익", [
+        (T("판 종목 가운데 수익을 낸 비율") + two_rings([("수익을 내고 판 종목", len(win), len(sells)), ("손실을 보고 판 종목", len(lose), len(sells))], ""), "html"),
+        ("row", "수익을 내고 판 종목의 평균 수익률", f"{aw:+.1f}%", f"{len(win)}건"),
+        ("row", "손실을 보고 판 종목의 평균 수익률", f"{al:+.1f}%", f"{len(lose)}건"),
+        say(f"판 {len(sells)}건 중 {B(f'{len(win)}건')}이 수익이었어요. 수익을 낸 거래는 평균 {B(f'{aw:+.1f}%')}, 손실을 본 거래는 평균 {B(f'{al:+.1f}%')}였어요.")])
+
+    # 10) 상승한 뒤에 사나, 하락한 뒤에 사나 — 사기 전 20거래일 등락
+    bu, bd = [x for x in buys if x["mom"] > 0], [x for x in buys if x["mom"] <= 0]
+    wr = lambda xs: f"{sum(x['g'] > 0 for x in xs)}건 수익({pc(sum(x['g'] > 0 for x in xs), len(xs))}%)" if xs else ""   # noqa: E731
+    pie_m = MF.pie_block([("상승한 뒤에 산 종목", len(bu), dk.CHART_MAIN), ("하락한 뒤에 산 종목", len(bd), dk.CHART_SERIES[1])], f"{len(buys)}건", "매수",
+                         extra={"상승한 뒤에 산 종목": wr(bu), "하락한 뒤에 산 종목": wr(bd)})
+    am = sum(x["mom"] for x in buys) / len(buys) * 100
+    c10 = QC("상승한 뒤에 사나, 하락한 뒤에 사나?", "상승한 뒤" if len(bu) > len(bd) else "하락한 뒤" if len(bd) > len(bu) else "비슷함", [
+        (T("사기 전 20거래일 동안의 주가 방향") + pie_m, "html"),
+        ("row", "사기 전 20거래일 등락", f"{am:+.1f}%", f"매수 {len(buys)}건 평균"),
+        say(f"매수 {len(buys)}건 중 {B(f'{len(bu)}건')}은 20거래일 동안 상승한 종목, {B(f'{len(bd)}건')}은 하락한 종목이었어요.")])
+
+    # 11) 거래 방식 — 축 넷마다 내 자리와 회원 가운데 값. 이름 = 우리가 지은 것(12-19 사용자), 가르는 선 = 회원 가운데 값
+    hv = sorted((h["q"] * P(i, DAYS) for i, h in S["hold"].items()), reverse=True)
+    top_w = pc(hv[0], sum(hv)) if hv else 0
+    per_m = round(sum(cnt) / 12)
+    hold_d = round(sum(cal(x["held"]) for x in sells) / len(sells))
+    up_w = pc(len(bu), len(buys))
+    AX = [("한 달 거래 횟수", "가끔", "자주", per_m, 4, f"{per_m}번", "4번"),
+          ("판 종목을 들고 있던 기간", "짧게", "오래", hold_d, 62, f"{hold_d}일", "62일"),
+          ("가장 큰 한 종목의 비중", "여러 종목에 나눔", "몇 종목에 모음", top_w, 31, f"{top_w}%", "31%"),
+          ("상승한 뒤에 산 비율", "하락한 뒤에 삼", "상승한 뒤에 삼", up_w, 50, f"{up_w}%", "50%")]
+
+    def axis(name, lo, hi, v, mid, vt, mt):
+        x = max(4, min(96, round(v / (2 * mid) * 100)))
+        return (f'<div style="padding:12px 12px 10px;background:#fff;border:1px solid #E2E8F0;border-radius:10px;margin:0 0 6px;">'
+                f'<div style="display:flex;justify-content:space-between;gap:8px;font-size:15px;line-height:22px;color:#111;"><b>{esc(name)}</b>'
+                f'<span style="font-family:var(--num);white-space:nowrap;"><b>{vt}</b> <span style="font-size:13px;color:#6B7280;">회원 가운데 {mt}</span></span></div>'
+                f'<div style="position:relative;height:16px;margin:8px 0 4px;"><i style="position:absolute;left:0;right:0;top:7px;height:2px;background:#E2E8F0;"></i>'
+                f'<i style="position:absolute;left:50%;top:2px;width:2px;height:12px;margin-left:-1px;background:#94A3B8;"></i>'
+                f'<i style="position:absolute;left:{x}%;top:2px;width:12px;height:12px;margin-left:-6px;border-radius:50%;background:{dk.CHART_MAIN};"></i></div>'
+                f'<div style="display:flex;justify-content:space-between;font-size:13px;line-height:19px;color:#6B7280;"><span>{esc(lo)}</span><span>{esc(hi)}</span></div></div>')
+    often, chase = per_m >= 4, up_w >= 50
+    kind_nm = {(True, True): "파도 타는 서퍼", (True, False): "바쁜 낚시꾼", (False, True): "순풍 항해사", (False, False): "느긋한 농부"}[(often, chase)]
+    c11 = QC("나는 어떤 방식으로 거래하나?", kind_nm, [
+        (T("내 자리(주황 점)와 회원 가운데 값(회색 선)") + "".join(axis(*a) for a in AX), "html"),
+        say(f"한 달 {B(f'{per_m}번')} 거래하고, 판 종목은 평균 {B(f'{hold_d}일')} 들고 있었어요. 산 종목의 {B(f'{up_w}%')}는 20거래일 동안 상승한 종목이었어요.")])
+    more = c7 + c8 + c9 + c10 + c6 + c11
     nbox = '<div style="margin:0 0 14px;padding:12px 14px;border-radius:10px;background:#F8FAFC;border:1px dashed #CBD5E1;font-size:14px;line-height:21px;color:#475569;word-break:keep-all;">'
     note = (nbox + '<b style="display:block;color:#111;">목업 안내 · 예시 = 올해 100번 거래한 회원</b>'
             '다른 탭의 예시 회원(거래 8건)과 다른 사람입니다. 가격 · 거래는 만든 값이고, 숫자는 전부 거래 100번에서 센 값입니다. '
@@ -282,13 +379,13 @@ def body(who=None, hold=False):
     head = top_bubble(f"올해 {len(buys) + len(sells)}번 거래했어요.", f"가만히 있었다면 수익률은 {sgn(still[-1])}예요.")
     if hold:   # 보유 종목 = 현금을 적지 않는다 → 기준 = 올해 첫날 적어 둔 종목의 평가 금액, 판 금액은 그대로 둔 셈
         # 목업 안내 상자 없음 — 실제 화면 그대로 (예시 = 거래 100번 기록, 보유 종목 탭의 예시와 다른 기록)
-        out = head + c1 + c2 + c3 + c4 + c5
+        out = head + c1 + c2 + c3 + c4 + c5 + more
         for a, b in (("가진 종목과 현금을", "적어 둔 종목을"), ("가진 종목을", "적어 둔 종목을"), ("평균 모의투자 금액", "평균 보유 금액")):
             out = out.replace(a, b)
         return out
     if who:   # 회원 카드 → 목업 안내 → 본문
-        return (who + note + head + c1 + c2 + c3 + c4 + c5).replace("내 수익률", "수익률")
-    return note + share + head + c1 + c2 + c3 + c4 + c5
+        return (who + note + head + c1 + c2 + c3 + c4 + c5 + more).replace("내 수익률", "수익률")
+    return note + share + head + c1 + c2 + c3 + c4 + c5 + more
 
 
 if __name__ == "__main__":
