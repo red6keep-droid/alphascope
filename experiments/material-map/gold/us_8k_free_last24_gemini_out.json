@@ -1,0 +1,170 @@
+[
+ {
+  "line": "A8-3",
+  "dir": "없음",
+  "why": "영양 사업부 분사 계획 발표",
+  "q": 1,
+  "model": "gemini-3.1-flash-lite"
+ },
+ {
+  "line": "A9-2",
+  "dir": "없음",
+  "why": "우선주 예탁증권 발행 및 매각",
+  "q": 2,
+  "model": "gemini-3.1-flash-lite"
+ },
+ {
+  "line": "A20",
+  "dir": "없음",
+  "why": "Besi 지분 20% 확보를 위한 주식 매입 계약 체결",
+  "q": 3,
+  "model": "gemini-3.1-flash-lite"
+ },
+ {
+  "line": "A9-2",
+  "dir": "없음",
+  "why": "선순위 무담보 채권 발행 계획 발표",
+  "q": 4,
+  "model": "gemini-3.1-flash-lite"
+ },
+ {
+  "line": "A9-3",
+  "dir": "▲",
+  "why": "반기 현금 배당 발표",
+  "q": 5,
+  "model": "gemini-3.1-flash-lite"
+ },
+ {
+  "line": "A9-3",
+  "dir": "▲",
+  "why": "자사주 매입 승인 및 분기 배당 발표",
+  "q": 6,
+  "model": "gemini-3.1-flash-lite"
+ },
+ {
+  "line": "A9-3",
+  "dir": "▲",
+  "why": "분기 배당금 지급 결정",
+  "q": 7,
+  "model": "gemini-3.1-flash-lite"
+ },
+ {
+  "line": "A20",
+  "dir": "없음",
+  "why": "BILL Holdings 지분 투자 계약 체결",
+  "q": 8,
+  "model": "gemini-3.1-flash-lite"
+ },
+ {
+  "line": "A8-2",
+  "dir": "▲",
+  "why": "합병 관련 반독점 심사 승인",
+  "q": 9,
+  "model": "gemini-3.1-flash-lite"
+ },
+ {
+  "line": "A9-2",
+  "dir": "없음",
+  "why": "3억 달러 규모 담보채권 발행",
+  "q": 10,
+  "model": "gemini-3.1-flash-lite"
+ },
+ {
+  "line": "A8-3",
+  "dir": "없음",
+  "why": "EMEA 패키징 사업부 분사 승인",
+  "q": 11,
+  "model": "gemini-3.1-flash-lite"
+ },
+ {
+  "line": "none",
+  "dir": null,
+  "why": "내용 없음",
+  "q": 12,
+  "model": "gemini-3.1-flash-lite"
+ },
+ {
+  "line": "A7-3",
+  "dir": "▲",
+  "why": "일리노이주 수도 요금 인상 승인",
+  "q": 13,
+  "model": "gemini-3.1-flash-lite"
+ },
+ {
+  "line": "A7-3",
+  "dir": "▲",
+  "why": "인디애나주 요금 인상 신청",
+  "q": 14,
+  "model": "gemini-3.1-flash-lite"
+ },
+ {
+  "line": "A9-2",
+  "dir": "없음",
+  "why": "채권 발행",
+  "q": 15,
+  "model": "gemini-3.1-flash-lite"
+ },
+ {
+  "line": "A8-2",
+  "dir": "▲",
+  "why": "Ferric, Inc. 인수 완료",
+  "q": 16,
+  "model": "gemini-3.1-flash-lite"
+ },
+ {
+  "line": "A8-3",
+  "dir": "없음",
+  "why": "자회사 및 브랜드 매각 완료",
+  "q": 17,
+  "model": "gemini-3.1-flash-lite"
+ },
+ {
+  "line": "A8-2",
+  "dir": "없음",
+  "why": "SpaceX와의 합병 논의 종료",
+  "q": 18,
+  "model": "gemini-3.1-flash-lite"
+ },
+ {
+  "line": "A9-3",
+  "dir": "▲",
+  "why": "자사주 매입 프로그램 확대",
+  "q": 19,
+  "model": "gemini-3.1-flash-lite"
+ },
+ {
+  "line": "A15-1",
+  "dir": "▼",
+  "why": "1.85억 달러 규모 손해배상 판결",
+  "q": 20,
+  "model": "gemini-3.1-flash-lite"
+ },
+ {
+  "line": "A14",
+  "dir": "▼",
+  "why": "AI 기반 사이버 공격 발생",
+  "q": 21,
+  "model": "gemini-3.1-flash-lite"
+ },
+ {
+  "line": "A4",
+  "dir": "▲",
+  "why": "Dana와 합작법인 설립",
+  "q": 22,
+  "model": "gemini-3.1-flash-lite"
+ },
+ {
+  "line": "A14",
+  "dir": "▼",
+  "why": "고객 정보 유출 사고 발생",
+  "q": 23,
+  "model": "gemini-3.1-flash-lite"
+ },
+ {
+  "line": "A7-3",
+  "dir": "▲",
+  "why": "전기요금 인상 승인",
+  "q": 24,
+  "model": "gemini-3.1-flash-lite"
+ }
+]

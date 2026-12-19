@@ -39,7 +39,8 @@ def body(segs):
 
 
 REGULAR_DIV = (r"declar\w+ (?:of |the payment of )?(?:its |a |an )?(?:regular )?(?:quarterly |semi-annual |annual )?(?:cash )?dividend|Regular Quarterly (?:Cash )?Dividend|"
-               r"declared? (?:a )?(?:regular )?quarterly cash dividend|(?:first|second|third|fourth) quarter (?:cash )?dividend of \$")   # 마지막 = MPWR `the fourth quarter cash dividend of $2.00`(12-19 Gemini 시험)
+               r"declared? (?:a )?(?:regular )?quarterly cash dividend|(?:first|second|third|fourth) quarter (?:cash )?dividend of \$|"
+               r"announc\w* (?:a |an |the )?(?:regular )?(?:semi-annual|interim|quarterly|annual) (?:cash )?dividend|payment of an? interim dividend")   # EXPD · NXPI(12-19 마지막 24건)   # 마지막 = MPWR `the fourth quarter cash dividend of $2.00`(12-19 Gemini 시험)
 RULES = [   # (낱말, 줄, 방향, 사슬, 까닭) — 순서가 뜻
     (r"Australian Securities Exchange|ASX", "none", None, None, "호주 거래소 자사주 날마다 보고"),
     (r"(?:redeem|redemption).{0,200}Preferred|Preferred.{0,200}(?:redeem|redemption)", "A9-2", "없음", None, "우선주 상환"),
@@ -123,6 +124,8 @@ STEP_DONE = re.compile(r"(?:announc\w* the (?:closing|completion)|ha(?:s|ve) (?:
 NEW_SALE = re.compile(r"(?:agreed|agreements?|purchase agreement[^.]{0,80}?) to sell|definitive agreements?[^.]{0,80}to sell", re.I)   # 새 매각 계약 → 갈림(UHS · 파이썬 RULES 와 같은 기준)
 SALE_WORDS = re.compile(r"\b(?:sell|sale of|sold|divest\w*|dispos\w+|spin-?off|separat\w+(?! existence)|split|distribution (?:in specie )?of (?:[^.]|\.\d){0,80}shares)\b", re.I)
 AGAINST_UP = re.compile(r"\bwarrants?\b|disallow\w*|impairment|\breserve of|\bcharge of|penalt\w+|\bfines?\b|dilut\w+", re.I)   # ▲ 답인데 본문에 반대쪽 사실
+RATE_ASK = re.compile(r"filed (?:a |an )?(?:multi-year )?(?:rate plan|rate case|application|request)[^.]{0,120}|requested an? (?:overall )?increase", re.I)   # 요금 신청 단계(DUK) — 결정 전
+RATE_DONE = re.compile(r"\bapproved\b|\bapproving\b|issued (?:a |its )?(?:final |written )?orders?|\bdecision\b|\bruling\b", re.I)   # `approve the requested`(DUK 신청)은 아님
 STEP_ONLY = re.compile(r"(?:update on|remediation of)[^.]{0,60}previously disclosed", re.I)
 
 
@@ -168,6 +171,9 @@ def check(ans, text, known_side=None):
     if out["dir"] == "▲" and AGAINST_UP.search(text):
         out["dir"] = "갈림"
         fix.append(f"반대쪽 사실 `{AGAINST_UP.search(text).group(0)}` → 갈림")
+    if line == "A7-3" and out["dir"] in ("▲", "▼") and RATE_ASK.search(text) and not RATE_DONE.search(text):
+        out["dir"] = "없음"
+        fix.append("요금 신청 단계(결정 전) → 없음")
     if out["dir"] in ("▲", "▼") and STEP_ONLY.search(text):
         out["dir"] = "없음"
         fix.append("이미 알린 일의 경과 → 없음")
