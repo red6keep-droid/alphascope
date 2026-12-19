@@ -280,6 +280,7 @@ def market_cards(S, tabs=None, kinds=None):
 def _cards(S, tabs, mkinds, spec=False):
     mkt = S["mkt"]
     IXN = {"us": "S&P 500", "kr": "코스피"}.get(mkt, "지수")   # 시장마다 지수 이름
+    MW = {"all": "전체 종목", "us": "미국 종목", "kr": "한국 종목"}[mkt]   # 말풍선 속 시장 이름
     SPEC, H2T, NUMS = {}, {}, {}   # spec = 카드마다 재료(질문 · 답 · 줄)를 돌려줌 — 카드 안 시장 스위치로 합칠 때
     med = MED[mkt]
     S0 = S["start"]
@@ -370,11 +371,10 @@ def _cards(S, tabs, mkinds, spec=False):
     line1 = dk.trend_card("", ["1월", "", "3월", "", "5월", "", "7월", "", "9월", "", "", "12월"], [("내 수익률", me, dk.CHART_MAIN, "solid"), ("가만히 있었다면", still, dk.CHART_CMP, "dash")],
                           lambda v: f"{v:+.1f}%", ends_only=True)
     c1 = Q("가만히 있었다면 어땠나?", f"{abs(diff):.1f}%p {'높음' if diff >= 0 else '낮음'}", [
-        (says(f"올해 {len(buys) + len(sells)}번 거래한 수익률은 {B(f'{me[-1]:+.1f}%')}예요. 올해 첫날 가진 종목을 그대로 뒀다면 {B(f'{still[-1]:+.1f}%')}였어요.", img=SAY_IMG["c1"]), "html"),   # 펼치면 바로 말풍선 (12-19 사용자)
+        (says(f"올해 {MW} {len(buys) + len(sells)}번 거래한 수익률은 {B(f'{me[-1]:+.1f}%')}예요. 올해 첫날 가진 {'' if mkt == 'all' else MW[:2] + ' '}종목을 그대로 뒀다면 {B(f'{still[-1]:+.1f}%')}였어요.", img=SAY_IMG["c1"]), "html"),   # 펼치면 바로 말풍선 (12-19 사용자)
         (T("올해 수익률 흐름 (단위 : %)") + line1, "html"),
         ("row", "올해 가장 크게 줄었던 폭", f"{dd * 100:+.1f}%", f"{mon(max(dd_pk, 1))}월 가장 높았던 날 → {mon(dd_lo)}월 가장 낮았던 날 · "
          + (f"회복까지 {cal(back - dd_lo)}일" if back else "아직 그 높이로 돌아오지 않음")),   # 그래프를 설명하는 줄 = 그래프 아래 (12-19 사용자)
-        ("가만히 있었다면 = 올해 첫날 가진 종목과 현금을 그대로 둔 값", "note"),
         (C.chart_card("달마다 수익률 (단위 : %)", [(f"{m + 1}월", [round(m_ret[m], 1)]) for m in range(12)], [C.sign_bg], [C.sign_fg], [], fmt=pct_f), "html"),
         ],
            tone="up" if diff > 0 else "down" if diff < 0 else "neutral")
@@ -729,10 +729,10 @@ MK_JS = ("<script>(function(){if(window.__mk)return;window.__mk=1;document.addEv
 
 
 def mk_btns(key, ks, on):
-    """그래프 안 시장 버튼 — 실적 탭 `분기 이익률` 버튼 꼴(흰 작은 외곽선 버튼 · 오른쪽 정렬, render_html.line_tabs). 고른 버튼 = 검정 테두리 · 연한 바탕.
+    """그래프 안 시장 버튼 — 실적 탭 `분기 이익률` 버튼 꼴(흰 작은 외곽선 버튼 · 오른쪽 정렬, render_html.line_tabs). 고른 버튼 = 실적 탭 `매출총이익률` 을 눌렀을 때 색(노란 주황 테두리 · 글자 · 연한 바탕, 12-19 사용자).
     한 카드의 그래프마다 같은 버튼 — 어느 그래프에서 눌러도 그 카드의 말풍선 · 그래프 · 근거 줄이 함께 바뀜."""
     return "".join(f'<button type="button" data-mk="{key}:{k}" aria-pressed="{"true" if k == on else "false"}" style="{MK_BTN}'
-                   + ("border:1px solid #111;color:#111;background:#1111111A;" if k == on else "border:1px solid #D5DAE0;color:#111;background:#fff;")
+                   + (f"border:1px solid {dk.CHART_SERIES[0]};color:{dk.tone_text(dk.CHART_SERIES[0])};background:{dk.CHART_SERIES[0]}1A;" if k == on else "border:1px solid #D5DAE0;color:#111;background:#fff;")
                    + f'">{MK_NM[k]}</button>' for k in ks)
 
 
@@ -750,7 +750,7 @@ def mk_inject(h, btns):
         st = m.group(3)
         if "display:flex" in st:   # 원형 · 고리 = 가로로 놓인 상자 → 흰 상자를 한 겹 더 씌워 버튼 줄을 위에
             st2 = re.sub(r"background:#fff;border:1px solid #E2E8F0;border-radius:\d+px;", "", st)
-            st2 = re.sub(r"padding:\d+px", "padding:12px", st2, count=1)
+            st2 = re.sub(r"padding:\d+px", "padding:27px", st2, count=1)   # 버튼 아래 +15 (12-19 사용자)
             return (h[:k0] + '<div style="background:#fff;border:1px solid #E2E8F0;border-radius:10px;">' + row
                     + f'<{m.group(1)}{m.group(2)} style="{st2}">' + h[k1:] + "</div>")
         return h[:k1] + row + h[k1:]
@@ -790,7 +790,11 @@ def merged_cards(VW, kinds, tabs):
             if not b:
                 continue
             btns = mk_btns(f"irc{n}", ks, k)
-            lines = [(mk_inject(t[0], btns), "html") if isinstance(t, tuple) and len(t) == 2 and t[1] == "html" and TT in t[0] else t for t in b["lines"]]
+            pre = {"all": "전체 종목을 보면 ", "us": "미국 종목만 보면 ", "kr": "한국 종목만 보면 "}[k]   # 말풍선도 어느 시장인지 (12-19 사용자)
+            sp = '<span style="position:relative;display:block;">'
+            lines = [(t[0].replace(sp, sp + pre, 1), "html") if isinstance(t, tuple) and len(t) == 2 and t[0].startswith('<div data-say="1"') and title != "가만히 있었다면 어땠나?" else t
+                     for t in b["lines"]]
+            lines = [(mk_inject(t[0], btns), "html") if isinstance(t, tuple) and len(t) == 2 and t[1] == "html" and TT in t[0] else t for t in lines]
             h = Q(title, b["ans"], lines, tone=tone)
             panes += (f'<div data-mkp="irc{n}:{k}"{"" if k == ks[0] else " hidden"}><ul style="margin:0;padding:0;list-style:none;">'
                       + h[h.index(UL) + len(UL):h.rindex("</ul></div>")] + "</ul></div>")
@@ -826,7 +830,7 @@ def body(who=None, hold=False, tabs=None):
     if hold:   # 보유 종목 = 현금을 적지 않는다 → 기준 = 올해 첫날 적어 둔 종목의 평가 금액, 판 금액은 그대로 둔 셈
         # 목업 안내 상자 없음 — 실제 화면 그대로 (예시 = 거래 100번 기록, 보유 종목 탭의 예시와 다른 기록)
         out = head + cards
-        for a, b in (("가진 종목과 현금을", "적어 둔 종목을"), ("가진 종목을", "적어 둔 종목을"), ("평균 모의투자 금액", "평균 보유 금액")):
+        for a, b in (("가진 종목과 현금을", "적어 둔 종목을"), ("가진 종목을", "적어 둔 종목을"), ("가진 미국 종목을", "적어 둔 미국 종목을"), ("가진 한국 종목을", "적어 둔 한국 종목을"), ("평균 모의투자 금액", "평균 보유 금액")):
             out = out.replace(a, b)
         return out
     if who:   # 회원 카드 → 본문 (목업 안내 상자 없음 — 실제 화면 그대로, 12-19 사용자)
