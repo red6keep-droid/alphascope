@@ -3,6 +3,7 @@
 공시 기록(disclosure_records.py) · 원문 기록(dart_docs.py)이 쓴 뒤에 돈다. 새 수집 · AI 0 · 가격 없음.
     읽기  records/disclosures/{kr,us}/YYYY-MM.jsonl(한국 = dart + dart_stake — 지분 · 발행 실적 공시도 사슬 단계가 있음 · 미국 = 8-K 항목 US_CHAIN_ITEM + 8-K 밖 서식 US_CHAIN_FORM) · records/disclosure_docs/kr · records/contracts/kr · records/rumors/kr
           · records/series/kr · records/chain_keys/kr · records/disclosure_docs/us(8-K 원문 — 1.01 계약 종류 · 1.01 / 2.01 상대 열쇠 `상대:` · edgar_docs.py)
+          · records/free_text/us(8-K 7.01 · 8.01 자유 문장 — edgar_free_text.py, 단계 = US_FREE_*)
     쓰기  records/chains/{kr,us}/YYYY-MM.jsonl   사슬 줄(덧붙이기만 — 이미 적은 공시는 건너뜀)
           records/chains/open.json               지금 열린 사슬(다음 실행이 이어 붙일 곳 — 사슬 줄에서 다시 만들 수 있는 값)
                                                  + 사슬마다 start(시작 날) · days(시작부터 평일) · idle(마지막 단계부터 평일) · overdue(기한 지남)
@@ -131,6 +132,30 @@ US_DOC_ITEMS = {"1.01", "2.01"}
 US_DOC_CHAIN = {"합병 · 인수": "K1", "매각": "K1", "빚": "K14", "주식 발행": "K3", "그 밖 계약": "K4"}
 US_DOC_WAIT = 3
 NEED_OPEN = {"EFFECT", "25-NSE", "25", "8-K12B", "15-12B", "15-12G", "5.07"}
+# 8-K 7.01 · 8.01 자유 문장(records/free_text/us) → 사슬 단계. 파이썬 줄은 규칙이 정한 사슬 칸(`K19 시작` 꼴)을 그대로 —
+# 인수 완료는 8.01 인수 계약(K16)으로 열렸든 1.01 합병(K1)으로 열렸든 닫는다. AI 줄은 줄 이름만 알아 단계를 모른다 →
+# 열린 사슬이 있을 때만 `진행`으로 잇고(need_open), 소송 제기 · 끝만 스스로 연다. 그 밖 줄(전망 · 제휴 · 요금 · 사고 …)은 사슬 아님.
+US_FREE_PY = {"K1 끝": ("K1|K16", END)}
+US_FREE_AI = {"A8-1": ("K1", GO, True), "A8-2": ("K1|K16", GO, True), "A8": ("K1|K16|K19", GO, True), "A8-3": ("K19|K1", GO, True),
+              "A9-1": ("K3", GO, True), "A9-2": ("K14", GO, True), "A9-3": ("K8", GO, True),
+              "A15-2": ("K6", START, False), "A15-1": ("K6", END, False)}
+# 자유 문장을 늦게 읽은 공시(첫 따라잡기 · 받기 실패 뒤)는 사슬에 넣지 않는다 — 지난 날짜 단계를 지금 열린 사슬 위에 끼우면 순서가 꼬인다.
+# 8-K 원문 읽기와 같은 사흘(US_DOC_WAIT).
+
+
+def us_free_stage(f):
+    """자유 문장 기록 한 줄 → (사슬, 단계, 열린 사슬 있을 때만) 또는 None."""
+    if f.get("by") == "python":
+        c = str(f.get("chain") or "")
+        if c in US_FREE_PY:
+            return (*US_FREE_PY[c], False)
+        if " " in c:
+            chain, stage = c.split(" ", 1)
+            return chain, stage, False
+        return None
+    if f.get("verdict") == "버림":
+        return None
+    return US_FREE_AI.get(f.get("line"))
 
 
 def norm(title):
@@ -433,9 +458,13 @@ def run(rec, today=None):
         return [] if not ls or ls == mm.NOT_MATERIAL else list(ls)
 
     for market in ("kr", "us"):
-        done = {x["id"] for p in _month_files(rec, "chains", market) for x in _read_jsonl(p)}
+        done_rows = [x for p in _month_files(rec, "chains", market) for x in _read_jsonl(p)]
+        done = {x["id"] for x in done_rows}
+        done_free = {x["id"] for x in done_rows if str(x.get("how") or "").startswith("자유 문장:")}
+        # 미국 자유 문장 줄만 따로 — 1.01 + 8.01 처럼 한 8-K 의 자유 문장 줄이 다른 항목보다 늦게 붙을 수 있다.
+        # 다른 항목은 공시 단위 그대로(이미 적은 공시의 건너뛴 항목 — 열린 사슬이 없던 5.07 등 — 을 되살리지 않음)
         rows = [r for p in _month_files(rec, "disclosures", market) for r in _read_jsonl(p)
-                if r["id"] not in done and (r.get("source") in ("dart", "dart_stake") if market == "kr" else str(r.get("form")) in US_CHAIN_FORM or str(r.get("form")) == "8-K")]
+                if (market == "us" or r["id"] not in done) and (r.get("source") in ("dart", "dart_stake") if market == "kr" else str(r.get("form")) in US_CHAIN_FORM or str(r.get("form")) == "8-K")]
         if market == "kr":
             docs = {r["id"]: r for p in _month_files(rec, "disclosure_docs", "kr") for r in _read_jsonl(p)}
             cons = {r["id"]: r for p in _month_files(rec, "contracts", "kr") for r in _read_jsonl(p)}
@@ -471,6 +500,7 @@ def run(rec, today=None):
         else:
             rows = [dict(r, code=r.get("sym")) for r in rows]
             udocs = {r["id"]: r.get("items") or {} for p in _month_files(rec, "disclosure_docs", "us") for r in _read_jsonl(p)}
+            free = {r["id"]: r for p in _month_files(rec, "free_text", "us") for r in _read_jsonl(p)}
             split = []
             for r in rows:   # 한 8-K 에 사슬 항목이 여럿이면 항목마다 한 줄 · 8-K 밖 서식은 서식 하나가 한 줄
                 if r.get("form") in US_CHAIN_FORM:
@@ -479,7 +509,12 @@ def run(rec, today=None):
                     continue
                 for it, chain, stage in us_stages(r.get("title")):
                     split.append(dict(r, _it=it, _chain=chain, _stage=stage))
-            rows = split
+                f = free.get(r["id"])
+                got = us_free_stage(f) if f and _gap(r["date"], str(f.get("seen") or r["date"])) <= US_DOC_WAIT else None
+                if got:
+                    its = re.findall(r"Item (\d\.\d\d)", str(r.get("title") or ""))
+                    split.append(dict(r, _it="8.01" if "8.01" in its else "7.01", _chain=got[0], _stage=got[1], _free=f, _need=got[2]))
+            rows = [x for x in split if (x["id"] not in done_free if x.get("_free") else x["id"] not in done)]
 
             def stage_of(r):
                 p = str(r.get("period") or "")[:7]
@@ -495,8 +530,11 @@ def run(rec, today=None):
                         key = f"상대:{d['key']}" if d.get("key") and chain == "K1" else key
                         extra.update({k: d[k] for k in ("kind", "side") if d.get(k)})
                         extra.update(dir=d.get("dir"), how=d.get("how"), lines=d.get("lines"))
-                if r["_it"] in NEED_OPEN:
+                if r["_it"] in NEED_OPEN or r.get("_need"):
                     extra["need_open"] = True
+                f = r.get("_free")
+                if f:   # 자유 문장 줄 — 재료 줄 · 방향 · 누가 정했나(파이썬 · AI 검사 결과)
+                    extra.update(lines=[f.get("line")], dir=f.get("dir"), how=f"자유 문장:{f.get('by')}:{f.get('verdict') or '규칙'}:{f.get('why') or ''}"[:80])
                 return chain, r["_stage"], key, r["_it"].endswith("/A"), extra
             sub_of = lambda t: ""   # noqa: E731
         open_ = _open_load(state.get(market))
