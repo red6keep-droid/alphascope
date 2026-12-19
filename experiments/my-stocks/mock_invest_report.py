@@ -170,7 +170,12 @@ def body(who=None, hold=False):
     pc = lambda a, b: round(a / b * 100) if b else 0   # noqa: E731
     B = lambda t: f"<b>{t}</b>"   # noqa: E731
     T = lambda t: f'{dk.CHART_TITLE_M}{esc(t)}</span>'   # noqa: E731
-    Q = lambda title, ans, lines, opened=True: f'<div style="margin:0 0 10px;">{MF.cards.question_card(title, ans, "neutral", "#111", lines, opened=opened)}</div>'   # noqa: E731
+    # tone = 답의 방향: "up" 좋은 쪽 = 상승 색 카드 · "down" 나쁜 쪽 = 하락 색 카드 · 방향이 없는 답(횟수 · 갈래 이름) = 회색 카드
+    Q = lambda title, ans, lines, opened=True, tone="neutral": (   # noqa: E731
+        f'<div style="margin:0 0 10px;">{MF.cards.question_card(title, ans, {"up": "positive", "down": "negative"}.get(tone, "neutral"), {"up": dk.UP, "down": dk.DOWN}.get(tone, "#111"), lines, opened=opened)}</div>')
+    # 말풍선 속 수익률 = 부호 대신 삼각형(옆 숫자 높이의 80%, dk.tri_span) + 증감 색
+    sgn = lambda v, px=16: (f"{abs(v):.1f}%" if round(v, 1) == 0 else   # noqa: E731
+                            f'<span style="color:{dk.UP if v > 0 else dk.DOWN};white-space:nowrap;">{dk.tri_span(v > 0, px)}{abs(v):.1f}%</span>')
     say = lambda t: (says(t), "html")   # noqa: E731
     mon = lambda d: min(12, 1 + (d - 1) // 20)   # noqa: E731 — 거래일 → 달
     ends = [min(DAYS, m * 20) for m in range(1, 13)]
@@ -185,7 +190,8 @@ def body(who=None, hold=False):
         ("row", "올해 내 수익률", f"{me[-1]:+.1f}%", ""),
         ("row", "가만히 있었다면", f"{still[-1]:+.1f}%", "올해 첫날 가진 종목과 현금을 그대로 둔 값"),
         (T("올해 수익률 흐름 (단위 : %)") + line1, "html"),
-        say(f"올해 {len(buys) + len(sells)}번 거래한 수익률은 {B(f'{me[-1]:+.1f}%')}예요. 올해 첫날 가진 종목을 그대로 뒀다면 {B(f'{still[-1]:+.1f}%')}였어요.")])
+        say(f"올해 {len(buys) + len(sells)}번 거래한 수익률은 {B(f'{me[-1]:+.1f}%')}예요. 올해 첫날 가진 종목을 그대로 뒀다면 {B(f'{still[-1]:+.1f}%')}였어요.")],
+           tone="up" if diff > 0 else "down" if diff < 0 else "neutral")
 
     # 2) 얼마나 자주 — 달마다 거래 횟수 · 보유 기간 · 비용
     cnt = [sum(mon(t["d"]) == m for t in buys + sells) for m in range(1, 13)]
@@ -242,7 +248,8 @@ def body(who=None, hold=False):
         (T("팔 때 고른 이유의 갈래") + pie_w, "html"),
         ("미국 증권사 1만 계좌 기록(1987 ~ 1993년)에서는 새로 산 종목이 판 종목보다 다음 1년 동안 3.3%p 덜 상승했습니다. (Odean, 1999)", "note"),
         say(f"판 종목은 3달 뒤 평균 {B(f'{ps[-1]:+.1f}%')}, 새로 산 종목은 3달 뒤 평균 {B(f'{pb[-1]:+.1f}%')}였어요. 판 {len(s_ok)}건 중 {up_after}건이 판 뒤 3달 동안 상승했어요. "
-            f"판 뒤 3달 동안 가장 많이 상승한 갈래는 {B(w_hi[0])}({after(w_hi[2]):+.1f}%)였어요.")])
+            f"판 뒤 3달 동안 가장 많이 상승한 갈래는 {B(w_hi[0])}({after(w_hi[2]):+.1f}%)였어요.")],
+           tone="up" if pb[-1] > ps[-1] else "down" if ps[-1] > pb[-1] else "neutral")   # 새로 산 종목이 판 종목보다 더 상승 = 좋은 쪽
 
     # 5) 어떤 이유로 샀나 — 갈래마다 건수 · 수익 난 비율
     bcol = [dk.CHART_MAIN, dk.CHART_SERIES[1], dk.CHART_SERIES[2], "#94A3B8", "#F9A8D4"]
@@ -272,12 +279,10 @@ def body(who=None, hold=False):
              '<i style="position:absolute;left:3px;top:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:left .15s;"></i></button></div>'
              "<script>(function(){var s=document.querySelector('[data-ir-sw]');if(!s)return;s.addEventListener('click',function(){var on=s.getAttribute('aria-checked')!=='true';"
              "s.setAttribute('aria-checked',on);s.style.background=on?'#111':'#CBD5E1';s.firstChild.style.left=on?'23px':'3px';});})();</script>")
-    head = top_bubble(f"올해 {len(buys) + len(sells)}번 거래했어요.", f"가만히 있었다면 수익률은 {still[-1]:+.1f}%예요.")
+    head = top_bubble(f"올해 {len(buys) + len(sells)}번 거래했어요.", f"가만히 있었다면 수익률은 {sgn(still[-1])}예요.")
     if hold:   # 보유 종목 = 현금을 적지 않는다 → 기준 = 올해 첫날 적어 둔 종목의 평가 금액, 판 금액은 그대로 둔 셈
-        hnote = (nbox + '<b style="display:block;color:#111;">목업 안내 · 예시 = 올해 100번 사고판 기록</b>'
-                 '보유 종목 탭의 예시(거래 몇 건)와 다른 기록입니다. 가격 · 거래는 만든 값이고, 숫자는 전부 거래 100번에서 센 값입니다. '
-                 '보유 종목 편집의 추가 매수 · 매도로 적은 줄만 셉니다. 직접 수정 · 처음 적은 줄은 거래가 아니라 빼고 셉니다. 이유 갈래는 편집 칸에서 고른 값입니다.</div>')
-        out = hnote + head + c1 + c2 + c3 + c4 + c5
+        # 목업 안내 상자 없음 — 실제 화면 그대로 (예시 = 거래 100번 기록, 보유 종목 탭의 예시와 다른 기록)
+        out = head + c1 + c2 + c3 + c4 + c5
         for a, b in (("가진 종목과 현금을", "적어 둔 종목을"), ("가진 종목을", "적어 둔 종목을"), ("평균 모의투자 금액", "평균 보유 금액")):
             out = out.replace(a, b)
         return out
