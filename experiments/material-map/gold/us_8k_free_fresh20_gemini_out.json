@@ -1,0 +1,142 @@
+[
+ {
+  "line": "A8-2",
+  "dir": "없음",
+  "why": "Braze 인수 계약 체결",
+  "q": 1,
+  "model": "gemini-3.1-flash-lite"
+ },
+ {
+  "line": "A5",
+  "dir": "없음",
+  "why": "마카오 정부 펀드 자본 투자 약정",
+  "q": 2,
+  "model": "gemini-3.1-flash-lite"
+ },
+ {
+  "line": "A8-2",
+  "dir": "▲",
+  "why": "King Environmental Services 인수 완료",
+  "q": 3,
+  "model": "gemini-3.1-flash-lite"
+ },
+ {
+  "line": "none",
+  "dir": null,
+  "why": "주식 발행 관련 서류 제출",
+  "q": 4,
+  "model": "gemini-3.1-flash-lite"
+ },
+ {
+  "line": "A9-2",
+  "dir": "없음",
+  "why": "우선주 예탁증권 발행",
+  "q": 5,
+  "model": "gemini-3.1-flash-lite"
+ },
+ {
+  "line": "A8-2",
+  "dir": "첨부",
+  "why": "인수합병 관련 법원 명령 대응",
+  "q": 6,
+  "model": "gemini-3.1-flash-lite"
+ },
+ {
+  "line": "none",
+  "dir": null,
+  "why": "내용 없음",
+  "q": 7,
+  "model": "gemini-3.1-flash-lite"
+ },
+ {
+  "line": "A5",
+  "dir": "▲",
+  "why": "구리 광산 확장 및 현대화 투자",
+  "q": 8,
+  "model": "gemini-3.1-flash-lite"
+ },
+ {
+  "line": "none",
+  "dir": null,
+  "why": "증권 발행 관련 법률 의견서 제출",
+  "q": 9,
+  "model": "gemini-3.1-flash-lite"
+ },
+ {
+  "line": "A9-2",
+  "dir": "없음",
+  "why": "7억 달러 규모 회사채 발행",
+  "q": 10,
+  "model": "gemini-3.1-flash-lite"
+ },
+ {
+  "line": "A7-3",
+  "dir": "▲",
+  "why": "NCUC 요금 인상 및 규제 합의 승인",
+  "q": 11,
+  "model": "gemini-3.1-flash-lite"
+ },
+ {
+  "line": "A8-3",
+  "dir": "없음",
+  "why": "병원 사업부 매각 계약 체결",
+  "q": 12,
+  "model": "gemini-3.1-flash-lite"
+ },
+ {
+  "line": "A15-1",
+  "dir": "▼",
+  "why": "증권 집단소송 합의금 4.4억 달러 발생",
+  "q": 13,
+  "model": "gemini-3.1-flash-lite"
+ },
+ {
+  "line": "none",
+  "dir": null,
+  "why": "기존 가이던스 재확인 및 IR 행사 안내",
+  "q": 14,
+  "model": "gemini-3.1-flash-lite"
+ },
+ {
+  "line": "A8-3",
+  "dir": "없음",
+  "why": "글로벌 산업 부문 분사 절차 진행",
+  "q": 15,
+  "model": "gemini-3.1-flash-lite"
+ },
+ {
+  "line": "A9-2",
+  "dir": "없음",
+  "why": "회사채 발행",
+  "q": 16,
+  "model": "gemini-3.1-flash-lite"
+ },
+ {
+  "line": "A8-1",
+  "dir": "없음",
+  "why": "피인수 관련 주주 소송 및 절차 진행",
+  "q": 17,
+  "model": "gemini-3.1-flash-lite"
+ },
+ {
+  "line": "A9-2",
+  "dir": "없음",
+  "why": "신용공여 계약 수정 및 차입 구조 변경",
+  "q": 18,
+  "model": "gemini-3.1-flash-lite"
+ },
+ {
+  "line": "A14",
+  "dir": "▼",
+  "why": "사이버 보안 사고 발생",
+  "q": 19,
+  "model": "gemini-3.1-flash-lite"
+ },
+ {
+  "line": "none",
+  "dir": null,
+  "why": "단순 가격 정책 변경 공지",
+  "q": 20,
+  "model": "gemini-3.1-flash-lite"
+ }
+]

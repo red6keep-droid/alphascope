@@ -113,11 +113,14 @@ def classify(items, segs):
 LINES = {"A1-2", "A1-3", "A1-4", "A2-1", "A4", "A5", "A7-3", "A8-1", "A8-2", "A8-3", "A9-1", "A9-2", "A9-3",
          "A11-1", "A12", "A13", "A14", "A15-1", "A15-2", "A20", "none", "exhibit"}
 DIRS = {"▲", "▼", "없음", "갈림", "첨부"}
-ACQ_WORDS = re.compile(r"(?:agreements?|agreed|definitive agreement)[^.]{0,60}to acquire|(?:complet|clos)\w* (?:of )?(?:its |the )?(?:previously announced )?acquisition of|"
+ACQ_WORDS = re.compile(r"(?:agreements?|agreed|definitive agreement)[^.]{0,60}to acquire|(?:the Company|we|its [\w,\- ]{0,40}subsidiar\w+) (?:will|would|agreed to|to) acquire|"
+                       r"(?:announc\w* the (?:closing|completion)|ha(?:s|ve) (?:completed|closed)|completed (?:its|the)|closing, [^,]{0,60}, of)[^.]{0,40}?(?:the |its )?(?:previously announced )?acquisition of (?!the Company)|Merger Sub(?:[^.]|\b(?:Inc|Corp|Co|Ltd|L\.?P)\.){0,200}?subsidiary of the Company|"   # 12-19 처음 보는 20건: CRM · VRT · VRSK
                        r"portfolio acquisition|Merger Sub[^.]{0,120}merger? with and into (?!the Company)|surviving[^.]{0,80}wholly[- ]owned subsidiary of the Company|"
                        r"wholly[- ]owned subsidiary of the Company \(“Merger Sub", re.I)   # 끝 = AWK `Merger Sub, a wholly owned subsidiary of the Company`
 TARGET_WORDS = re.compile(r"(?:to be|will be|being) acquired by|merge with and into the Company\b[^.]{0,200}wholly[- ]owned subsidiary of (?!the Company)|"
                           r"the Company (?:will|would) (?:become|continue as|survive as) a (?:direct |indirect )?wholly[- ]owned subsidiary of", re.I)
+STEP_DONE = re.compile(r"(?:announc\w* the (?:closing|completion)|ha(?:s|ve) (?:completed|closed)|completed (?:its|the)|closing, [^,]{0,60}, of)[^.]{0,40}?(?:acquisition|transaction|merger)", re.I)   # 끝난 합병 · 인수(VRT) → 방향 없음. `Completion … remains subject to`(CTAS) · `expected to close` 는 아님
+NEW_SALE = re.compile(r"(?:agreed|agreements?|purchase agreement[^.]{0,80}?) to sell|definitive agreements?[^.]{0,80}to sell", re.I)   # 새 매각 계약 → 갈림(UHS · 파이썬 RULES 와 같은 기준)
 SALE_WORDS = re.compile(r"\b(?:sell|sale of|sold|divest\w*|dispos\w+|spin-?off|separat\w+(?! existence)|split|distribution (?:in specie )?of (?:[^.]|\.\d){0,80}shares)\b", re.I)
 AGAINST_UP = re.compile(r"\bwarrants?\b|disallow\w*|impairment|\breserve of|\bcharge of|penalt\w+|\bfines?\b|dilut\w+", re.I)   # ▲ 답인데 본문에 반대쪽 사실
 STEP_ONLY = re.compile(r"(?:update on|remediation of)[^.]{0,60}previously disclosed", re.I)
@@ -140,9 +143,9 @@ def check(ans, text, known_side=None):
         me = ED.self_names(text)
         acq = ACQ_WORDS.search(text) or any(ED.short_name(m).lower() in me for m in re.findall(r"wholly[- ]owned subsidiary of ([A-Z][\w.&’'\- ]{1,40}?)(?:[ ,.(]|$)", text))   # CTAS `… subsidiary of Cintas`
         sale = SALE_WORDS.search(text)
-        side = "A8-1" if target and not acq else "A8-2" if acq and not target else "A8-3" if sale and not (target or acq) else None
-        if side is None and line == "A8-3" and sale:
-            side = "A8-3"
+        ev = {k for k, hit in (("A8-1", target), ("A8-2", acq), ("A8-3", sale)) if hit}
+        # AI 가 고른 쪽에 본문 근거가 있으면 그대로(BSX = 매각 + 다른 인수가 한 글에). 근거가 한 쪽만 가리킬 때만 고침 · 여럿인데 AI 쪽이 없으면 유보
+        side = line if line in ev else next(iter(ev)) if len(ev) == 1 else None
         if side is None and known_side:
             side, src = known_side, "열린 사슬"
         else:
@@ -153,6 +156,12 @@ def check(ans, text, known_side=None):
         if side != line:
             out["line"] = side
             fix.append(f"{src}: {line} → {side}")
+        if out["line"] in ("A8-1", "A8-2") and d in ("▲", "▼") and STEP_DONE.search(text):
+            out["dir"] = "없음"
+            fix.append("이미 알린 합병 · 인수의 마무리 단계 → 없음")
+        if out["line"] == "A8-3" and d == "없음" and NEW_SALE.search(text) and not re.search(r"previously announced", text, re.I):
+            out["dir"] = "갈림"
+            fix.append("새 매각 계약 → 갈림")
     if line == "A9-3" and d in ("▲", "▼") and re.search(REGULAR_DIV, text) and not re.search(r"increas|rais|repurchase", text, re.I):   # 자사주 승인이 같이 오면(RJF) ▲ 그대로
         out["dir"] = "없음"
         fix.append("정기 배당 → 없음")
