@@ -356,7 +356,7 @@ def _col_frame_right(bars_html, axis_names, height, top, scale, ticks, min_w, fm
         y = top - v * scale
         if abs(v) > 1e-12:
             lines.append(f'<span style="position:absolute;left:0;right:0;top:{y:.1f}px;height:1px;background:{GRID_LINE};"></span>')
-        labels.append(f'<span style="position:absolute;right:0;width:{gut - 6}px;top:{y - 7:.1f}px;height:14px;line-height:14px;text-align:right;font-size:{GRID_FS}px;color:{NOTE};">{fmt(v)}</span>')
+        labels.append(f'<span style="position:absolute;right:0;width:{gut - 6}px;top:{y - 7:.1f}px;height:14px;line-height:14px;text-align:right;white-space:nowrap;font-size:{GRID_FS}px;color:{NOTE};">{fmt(v)}</span>')   # nowrap = 어림 폭(text_px)보다 실제 두 자리 숫자가 넓어 `30` 이 두 줄로 깨지던 것 (12-19)
     plot = (f'<span style="display:block;position:relative;height:{height}px;">{"".join(lines)}'
             f'<span style="position:absolute;left:0;right:0;top:{top:.1f}px;height:1px;background:#CBD5E1;"></span>{bars_html}</span>')
     xl = "".join(f'<span style="flex:1 1 0;min-width:0;text-align:center;white-space:normal;word-break:keep-all;overflow-wrap:anywhere;">{"<br>".join(esc(x) for x in g.split(chr(10)))}</span>' for g in axis_names)
