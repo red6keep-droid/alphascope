@@ -251,17 +251,21 @@ def pie_block(parts, center="", sub="", unit="건", extra=None, pct_first=False,
     pct = lambda v: f'<b style="flex:none;font-family:var(--num);font-weight:700;">{round(v / tot * 100)}%</b>'   # noqa: E731
     info = lambda nm, v: (f'<span style="display:block;padding-left:16px;font-family:var(--num);font-size:13px;line-height:19px;color:#6B7280;">'   # noqa: E731
                           f'{v}{unit}{" · " + extra[nm] if extra and nm in extra else ""}</span>')
+    # 비율 앞이 아닌 범례 = 건수를 비율 앞 같은 줄에(`2건 · 4%`, 건수 = 비율과 같은 15 · 레귤러), 아래 줄 = 덧붙인 정보만 (12-19 사용자, 원형 모두)
+    cnt = lambda v: f'<span style="flex:none;font-family:var(--num);font-weight:400;">{v}{unit}<span style="color:#9CA3AF;"> · </span></span>'   # noqa: E731
+    ext = lambda nm: (f'<span style="display:block;padding-left:16px;font-family:var(--num);font-size:13px;line-height:19px;color:#6B7280;">{extra[nm]}</span>'   # noqa: E731
+                      if extra and nm in extra else "")
     if pct_first:
         leg = "".join(f'<span style="display:block;margin:0 0 8px;"><span style="{row}">{dot(col)}{pct(v)}<span style="flex:1;min-width:0;">{esc(nm)}</span></span>{info(nm, v)}</span>'
                       for nm, v, col in parts)
     else:
-        leg = "".join(f'<span style="display:block;margin:0 0 8px;"><span style="{row}">{dot(col)}<span style="flex:1;min-width:0;">{esc(nm)}</span>{pct(v)}</span>{info(nm, v)}</span>'
+        leg = "".join(f'<span style="display:block;margin:0 0 8px;"><span style="{row}">{dot(col)}<span style="flex:1;min-width:0;">{esc(nm)}</span>{cnt(v)}{pct(v)}</span>{ext(nm)}</span>'
                       for nm, v, col in parts)
     if below:   # 범례 사이 = 막대 그래프 눈금 가로선과 같은 선(dk.GRID_LINE) (12-19 사용자)
-        leg = "".join(f'<span style="display:block;padding:10px 0 2px;{"border-top:1px solid " + dk.GRID_LINE + ";" if k else ""}"><span style="{row}">{dot(col)}<span style="flex:1;min-width:0;">{esc(nm)}</span>{pct(v)}</span>{info(nm, v)}</span>'
-                      for k, (nm, v, col) in enumerate(parts))
+        leg = "".join(f'<span style="display:block;padding:10px 0;border-top:1px solid {dk.GRID_LINE};"><span style="{row}">{dot(col)}<span style="flex:1;min-width:0;">{esc(nm)}</span>{cnt(v)}{pct(v)}</span>{ext(nm)}</span>'
+                      for nm, v, col in parts)   # 첫 줄 위에도 선 (12-19 사용자)
         return (f'<div style="background:#fff;border:1px solid #E2E8F0;border-radius:10px;">'   # 위 안쪽 여백 0 — 시장 버튼 줄이 막대 그래프와 같은 자리에 들어감
-                f'<div style="display:flex;justify-content:center;padding:29px 14px 14px;">{donut(parts, center, sub, size=PIE_IN)}</div><div style="padding:0 14px 8px;">{leg}</div></div>')
+                f'<div style="display:flex;justify-content:center;padding:29px 14px 14px;">{donut(parts, center, sub, size=PIE_IN)}</div><div style="padding:0 14px 4px;">{leg}</div></div>')
     return (f'<div style="display:flex;align-items:center;gap:18px;padding:29px 14px 21px;background:#fff;border:1px solid #E2E8F0;border-radius:10px;">'
             f'<span style="flex:none;display:flex;justify-content:center;width:{PIE}px;">{donut(parts, center, sub, size=PIE_IN)}</span><div style="flex:1;min-width:0;">{leg}</div></div>')
 
@@ -334,7 +338,7 @@ def _cards(S, tabs, mkinds, spec=False):
                 if out and is_ch(out[-1]):
                     t, grp = tuple(t) + ("noline",), True
             elif grp and is_ch(t):
-                t = (f'<div data-grp="1" style="margin-top:-6px;padding-top:20px;border-top:1px solid {sep};">{t[0]}</div>', "html")   # 선 = 근거 줄 바로 아래(li 위 6 상쇄), 선 아래 = 그래프 제목 위 여백 규칙 그대로(li 6 + 14 = 20)
+                t = (f'<div data-grp="1" style="margin-top:9px;padding-top:20px;border-top:1px solid {sep};">{t[0]}</div>', "html")   # 선 = 근거 줄 바로 아래(li 위 6 상쇄), 선 아래 = 그래프 제목 위 여백 규칙 그대로(li 6 + 14 = 20)
                 grp = False
             elif not (isinstance(t, tuple) and t[1] == "note"):
                 grp = False
@@ -351,7 +355,7 @@ def _cards(S, tabs, mkinds, spec=False):
         icon = (f'<span aria-hidden="true" style="display:inline-flex;align-items:center;justify-content:center;flex:none;width:20px;height:20px;margin:2px 6px 0 0;'
                 f'background:{GROUP_TILE.get(theme, "rgba(17,17,17,.3)")};border-radius:5px;color:#fff;">'
                 f'<svg viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="display:block;">{g}</svg></span>')
-        h = (f'<div style="margin:0 0 7px;">' + head16(MF.cards.question_card(title, ans, theme,   # 카드 사이 = 위 10 → 7 (−3, 12-19 사용자)
+        h = (f'<div style="margin:0 0 7px;">' + head16(MF.cards.question_card(title.replace(",¶", "¶"), ans, theme,   # 줄 끝 쉼표 없음 (12-19 사용자)   # 카드 사이 = 위 10 → 7 (−3, 12-19 사용자)
              {"up": dk.UP, "down": dk.DOWN}.get(tone, "#111"), gap(lines), opened=opened), icon) + '</div>')
         SPEC[title] = {"ans": ans, "tone": tone, "lines": raw, "opened": opened}
         H2T[h] = title
@@ -375,29 +379,30 @@ def _cards(S, tabs, mkinds, spec=False):
         return (C.chart_card(title, groups, [(lambda c: lambda v: c)(c) for _, c in series],
                              [C.sign_fg if signed else (lambda v: "#111")] * len(series), list(series), fmt=fmt), "html")
 
-    def hbars(title, items, fmt=lambda v: f"{v:.0f}%", more=0):
+    def hbars(title, items, fmt=lambda v: f"{v:.0f}%", more=0, first=0):
         """줄 막대 — items = [(이름, 0~1 비중, 값)]. 부호 없는 크기 = 주황(가이드라인 9절 줄 막대) · 꼴 = flat_bars.
-        more = 처음 보이는 줄 수 — 나머지는 `더 보기` 를 누를 때마다 같은 수만큼 (12-19 사용자 `5개 단위로 끊어서 더보기`)."""
+        first = 처음 보이는 줄 수 · more = `더 보기` 를 누를 때마다 더 보이는 줄 수 (12-19 사용자 `10개 보이고 5개씩 더 보기`)."""
         top = max(f for _, f, _ in items) or 1
         rows = flat_bars([(nm, f / top, fmt(v), "", None) for nm, f, v in items], scale=1, rows=True)
-        if not (more and len(rows) > more):
+        if not (more and len(rows) > first):
             return (T(title) + '<span style="display:block;">' + "".join(rows) + "</span>", "html")
-        ch = [rows[i:i + more] for i in range(0, len(rows), more)]
+        ch = [rows[:first]] + [rows[i:i + more] for i in range(first, len(rows), more)]
         body = ('<span style="display:block;">' + "".join(ch[0])
-                + "".join(f'<span data-more-chunk="1" hidden style="display:block;">{"".join(c)}</span>' for c in ch[1:])
+                + "".join(f'<div data-more-chunk="1" hidden>{"".join(c)}</div>' for c in ch[1:])
                 + f'<span data-more-next="1" style="display:block;padding-top:{C.MORE_GAP_TOP}px;cursor:pointer;"><span data-qmore="1" style="{dk.emph_more_style("neutral")}">'
                 + f'<span data-more-label="1">종목 {len(ch[1])}개 더 보기</span>{dk.ACC_CHEV}</span></span></span>')
         return (T(title) + body, "html")
     def flat_bars(items, scale=None, rows=False):
         """줄 막대 공용 꼴 = 미국 증시 리포트 `업종의 움직임`(흰 상자 없이 구분선 줄) · 값 글자 = 이름 글자(15) (12-19 사용자 — 줄 막대 모두).
-        items = [(이름, 값, 값 글자, 보조 줄, (회원 평균 값, 글자) 또는 None)] — 회원 평균 = 막대 위 짧은 세로 표시 + 바로 아래 작은 글자(12-19 사용자). 가운데 값 = 막대 위 짧은 세로 표시(회색), 막대 끝 = 두 값 중 큰 쪽의 110%."""
-        w = dk.bar_widths([nm for nm, *_ in items], [it[2] for it in items])
+        items = [(이름(HTML 가능), 값, 값 글자, 보조 줄, (회원 평균 값, 표시 아래 값 글자) 또는 None[, 뜻 줄])] — 보조 줄 = 왼쪽(`회원 평균 거래 횟수`), 값만 표시 아래(`4번`) — 회원 평균 = 막대 위 짧은 세로 표시 + 바로 아래 작은 글자(12-19 사용자). 가운데 값 = 막대 위 짧은 세로 표시(회색), 막대 끝 = 두 값 중 큰 쪽의 110%."""
+        nmh = lambda nm: nm if nm.startswith("<") else esc(nm)   # noqa: E731
+        w = dk.bar_widths([nmh(it[0]) for it in items], [it[2] for it in items])
         line = C.line_col("neutral")
         outs = []
-        for k, (nm, v, vt, sub, avg) in enumerate(items):
+        for k, (nm, v, vt, sub, avg, *mean) in enumerate(items):
             mid, mt = avg if avg else (None, "")
             top = scale or (max(v, mid or 0) * 1.1 or 1)
-            r = C.flat_rows([dk.bar_row(esc(nm), v / top, MAIN, vt, w, sub=sub, first=k == 0)], line)[0]
+            r = C.flat_rows([dk.bar_row(nmh(nm), v / top, MAIN, vt, w, sub=sub, first=k == 0)], line)[0]
             vc = '<span style="margin-left:10px;font-weight:700;display:flex;">'
             assert vc in r
             r = r.replace(vc, f'<span style="margin-left:10px;font-weight:700;display:flex;font-size:{C.FLAT_FS}px;">')   # 값 = 이름과 같은 글자
@@ -405,16 +410,14 @@ def _cards(S, tabs, mkinds, spec=False):
                 x = mid / top * 100
                 tick = f'<i aria-hidden="true" style="position:absolute;left:{x:.1f}%;top:-4px;width:2px;height:{C.FLAT_BAR_H + 8}px;margin-left:-1px;border-radius:1px;background:#475569;"></i>'
                 side = f"right:{100 - x:.1f}%;margin-right:-1px;" if x > 50 else f"left:{x:.1f}%;margin-left:-1px;"   # 오른쪽 절반이면 표시에서 왼쪽으로
-                lab = (f'<span style="position:absolute;top:{C.FLAT_BAR_H + 6}px;{side}'
+                lab = (f'<span style="position:absolute;top:{C.FLAT_LH - (C.FLAT_LH - C.FLAT_BAR_H) // 2}px;{side}'
                        f'white-space:nowrap;font-size:{C.FLAT_SUB_FS}px;line-height:{C.FLAT_SUB_LH}px;font-weight:400;color:{dk.SUB};">{esc(mt)}</span>')
                 head, rest = r.split('border-radius:3px;overflow:hidden;">', 1)
                 fill_end = rest.index("</span>") + 7
                 r = head + 'border-radius:3px;position:relative;">' + rest[:fill_end] + tick + lab + rest[fill_end:]
-                gap = C.FLAT_SUB_LH + 2   # 표시 아래 글자 자리
-                if sub:
-                    r = r.replace('<span style="display:block;color:', f'<span style="display:block;margin-top:{gap}px;color:', 1)
-                else:
-                    r = r.replace(f"padding:{C.FLAT_PAD}px 0;", f"padding:{C.FLAT_PAD}px 0 {C.FLAT_PAD + gap}px;", 1)
+            if mean:   # 뜻 줄 = 보조 줄 아래 한 줄 더
+                cut = r.rstrip().rindex("</span>")
+                r = r[:cut] + f'<span style="display:block;color:{dk.SUB};font-size:{C.FLAT_SUB_FS}px;line-height:{C.FLAT_SUB_LH}px;word-break:keep-all;">{esc(mean[0])}</span>' + r[cut:]
             outs.append(r)
         return outs if rows else f'<span style="display:block;">{"".join(outs)}</span>'
     NM = lambda i: f"종목 {chr(65 + i)}"   # noqa: E731 — 목업 가짜 종목 이름
@@ -497,7 +500,7 @@ def _cards(S, tabs, mkinds, spec=False):
     w_hi = max((w for w in ws if w[2]), key=lambda w: after(w[2]))
     ext = lambda f: sum(f(P(t["i"], t["d"] + k) for k in range(1, AFTER + 1)) / P(t["i"], t["d"]) - 1 for t in s_ok) / len(s_ok) * 100   # noqa: E731
     hi_after, lo_after = ext(max), ext(min)
-    c4 = Q("매도한 종목은 뒤에 어떻게 됐나?", "매도한 종목이 더 상승" if ps[-1] > pb[-1] else "매수한 종목이 더 상승", [
+    c4 = Q("매도한 종목은¶뒤에 어떻게 됐나?", "매도한 종목이 더 상승" if ps[-1] > pb[-1] else "매수한 종목이 더 상승", [
         (T("매도 후 · 매수 후 3개월 수익률 (단위 : %)") + line4, "html"),
         ("row", "매도 후 3개월 동안 상승한 종목", f"{len(s_ok)}건 중 {up_after}건", ""),
         vbars("매도 후 3개월 동안의 종가, 매도가 대비 평균 (단위 : %)", [("가장 높았던\n종가", hi_after, None), ("3개월 후\n종가", ps[-1], MAIN), ("가장 낮았던\n종가", lo_after, None)]),
@@ -594,13 +597,14 @@ def _cards(S, tabs, mkinds, spec=False):
     hold_d = round(sum(cal(x["held"]) for x in sells) / len(sells))
     up_w = pc(len(bu), len(buys))
     # 회원 가운데 값과 견준 막대 = 미국 증시 리포트 `업종의 움직임` 줄 막대 꼴(dk.bar_row → 카드 안 구분선 줄), 항목마다 나(주황) · 회원 가운데(회색) 두 줄 + 뜻 (12-19 사용자)
-    AX = [("한 달 거래 횟수", "", per_m, med[0], f"{per_m}번", f"회원 평균 거래 횟수 {med[0]}번"),   # 뜻 줄 = 이름만으로 알 수 있으면 없음 (12-19 사용자)
-          ("평균 보유 기간", "", hold_d, med[1], f"{hold_d}일", f"회원 평균 보유 기간 {med[1]}일"),
-          ("한 종목 비중", "가장 많이 가진 한 종목의 평가 금액 비중", top_w, med[2], f"{top_w}%", f"회원 평균 비중 {med[2]}%"),
-          ("상승한 뒤 매수", "매수 전 20거래일 동안 상승한 종목의 비중", up_w, med[3], f"{up_w}%", f"회원 평균 비중 {med[3]}%")]
+    # (이름, 뜻 줄, 내 값, 회원 평균, 내 값 글자, 왼쪽 보조 줄, 표시 아래 값) — 뜻 줄 = 이름만으로 알 수 있으면 없음 (12-19 사용자)
+    AX = [("한 달 거래 횟수", "", per_m, med[0], f"{per_m}번", "회원 평균 거래 횟수", f"{med[0]}번"),
+          ("평균 보유 기간", "", hold_d, med[1], f"{hold_d}일", "회원 평균 보유 기간", f"{med[1]}일"),
+          ("한 종목 비중", "가장 많이 가진 한 종목의 평가 금액 비중", top_w, med[2], f"{top_w}%", "회원 평균 비중", f"{med[2]}%"),
+          ("상승한 뒤 매수", "매수 전 20거래일 동안 상승한 종목의 비중", up_w, med[3], f"{up_w}%", "회원 평균 비중", f"{med[3]}%")]
 
     def ax_rows():
-        return flat_bars([(nm, v, vt, sub, (mid, mt)) for nm, sub, v, mid, vt, mt in AX])
+        return flat_bars([(nm, v, vt, lt, (mid, mt)) + ((mean,) if mean else ()) for nm, mean, v, mid, vt, lt, mt in AX])
 
     def axis(name, lo, hi, v, mid, vt, mt):
         x = max(4, min(96, round(v / (2 * mid) * 100)))
@@ -621,14 +625,14 @@ def _cards(S, tabs, mkinds, spec=False):
     else:
         me_tags = {kind_nm: ["나"]}
     def kinds_grid():   # 이름 넷이 무엇인지 — 한 달 거래 횟수(회원 가운데 4번) × 상승한 뒤에 매수한 비율(50%) (12-19 사용자 `파도 타는 서퍼가 뭔지 알려 줘야`)
-        cell = lambda nm, a, b, me: (f'<span style="display:block;padding:10px 10px 9px;border-radius:8px;background:{"#FFF7E6" if me else "#F8FAFC"};'   # noqa: E731
+        cell = lambda nm, a, b, me: (f'<span style="display:block;padding:10px 10px 9px;border-radius:8px;background:{"#FFF7E6" if me else "#fff"};'   # noqa: E731
                                      f'border:{"2px solid " + MAIN if me else "1px solid #E2E8F0"};">'
                                      f'<b style="display:flex;align-items:center;flex-wrap:wrap;gap:4px;font-size:15px;line-height:22px;color:#111;word-break:keep-all;">{esc(nm)}'
                                      + "".join(f'<span style="flex:none;padding:0 6px;border-radius:9px;background:{MAIN};color:#fff;font-size:12px;line-height:18px;">{t}</span>' for t in (me or []))
                                      + f'</b><span style="display:block;margin-top:2px;font-size:13px;line-height:19px;color:#6B7280;word-break:keep-all;">{a}<br>{b}</span></span>')
         g = [cell(nm, "자주 거래" if of else "가끔 거래", "상승한 뒤에 매수하는 편" if ch else "하락한 뒤에 매수하는 편", me_tags.get(nm))
              for nm, of, ch in (("파도 타는 서퍼", True, True), ("바쁜 낚시꾼", True, False), ("순풍 항해사", False, True), ("느긋한 농부", False, False))]
-        return (T("거래 방식 넷") + f'<span style="display:grid;grid-template-columns:1fr 1fr;gap:6px;">{"".join(g)}</span>'
+        return (T("거래 스타일") + f'<span style="display:grid;grid-template-columns:1fr 1fr;gap:6px;">{"".join(g)}</span>'
                 f'<span style="display:block;margin-top:8px;font-size:13px;line-height:19px;color:#6B7280;word-break:keep-all;">자주 = 한 달 거래 횟수가 {"미국 · 한국 각각 " if split_kind else ""}회원 평균({f"미국 {MED['us'][0]}번 · 한국 {MED['kr'][0]}번" if split_kind else f"{med[0]}번"}) 이상 · 상승한 뒤 = 매수한 종목 가운데 20거래일 동안 상승한 종목이 {f"미국 {MED['us'][3]}% · 한국 {MED['kr'][3]}%" if split_kind else f"{med[3]}%"} 이상</span>', "html")
     c11 = Q("나는 어떤 방식으로 거래하나?", ("시장마다 다름" if mkinds["us"] != mkinds["kr"] else mkinds["us"]) if split_kind else kind_nm, [
         kinds_grid(),
@@ -672,7 +676,7 @@ def _cards(S, tabs, mkinds, spec=False):
     u_hold = round(sum(x[1] for x in under) / len(under)) if under else 0
     o_hold = round(sum(over) / len(over)) if over else 0
     u_rate = sum(x[2] for x in under) / len(under) if under else 0
-    c13 = QC("손실 난 종목을¶얼마나 오래 들고 있나?", f"평균 {u_days}일째 손실" if under else "손실 종목 없음", [
+    c13 = QC("손실 난 종목을¶얼마나 오래 들고 있나?", f"평균 {u_days}일째 손실" if under else "손실 종목 없음", tone="down" if under else "neutral", lines=[
         vbars("평균 날 수 (단위 : 일)", [("손실로\n지낸 날", u_days, C.PASTEL_DN), ("손실 종목을\n가진 기간", u_hold, CMP),
                                      ("수익 종목을\n가진 기간", o_hold, C.PASTEL_UP), ("손실 보고\n매도한 종목", dl, CMP)], fmt=lambda v: f"{v:.0f}일", signed=False),
         ("row", "지금 손실 중인 종목", f"{len(under)}개", f"평균 수익률 {u_rate:+.1f}%" if under else ""),
@@ -743,10 +747,11 @@ def _cards(S, tabs, mkinds, spec=False):
 
     # 17) 한 종목 · 한 업종에 몰려 있나 — 지금 가진 종목의 평가 금액 비중. 비교 = 회원 평균(거래 방식 카드와 같은 값). 목업 업종 = 가짜 종목마다 정해 둔 예시
     hs = [h for h in SAMPLE_HOLD if mkt == "all" or h[2] == (mkt == "us")]   # 목업 = 예시 보유 종목(더 보기를 보이려고 15종목)
-    hw = {nm: v for nm, _, _, v in hs}
+    hw = {nm: v for nm, _, _, v, _ in hs}
+    tk = {nm: t for nm, _, _, _, t in hs}   # 이름 앞 로고(dk.ticker_logo)
     tw = sum(hw.values())
     sw = {}
-    for nm, sec, _, v in hs:
+    for nm, sec, _, v, _ in hs:
         sw[sec] = sw.get(sec, 0) + v
     s_ord = sorted(sw.items(), key=lambda kv: -kv[1])
     scol = [dk.CHART_MAIN, dk.CHART_SERIES[1], dk.CHART_SERIES[2], "#94A3B8", "#F9A8D4", "#CBD5E1"]
@@ -756,7 +761,7 @@ def _cards(S, tabs, mkinds, spec=False):
     top_s = pc(s_ord[0][1], tw)
     c17 = QC("한 종목 · 한 업종에¶얼마나 몰려 있나?", f"{s_ord[0][0]} {top_s}%", [
         (T("지금 가진 종목의 업종 비중 (평가 금액)") + pie_s, "html"),
-        hbars("종목마다 비중 (평가 금액)", [(nm, v / tw, round(v / tw * 100)) for nm, v in sorted(hw.items(), key=lambda kv: -kv[1])], more=5),
+        hbars("종목마다 비중 (평가 금액)", [(dk.ticker_logo(tk[nm], 20) + esc(nm), v / tw, round(v / tw * 100)) for nm, v in sorted(hw.items(), key=lambda kv: -kv[1])], more=5, first=10),
         gbars("가장 큰 한 업종 · 한 종목의 비중 (단위 : %)", [(f"가장 큰 한 업종\n({s_ord[0][0]})", [top_s, med[4]]), ("가장 큰\n한 종목", [pc(max(hw.values()), tw), med[2]])],
               [("나", MAIN), ("회원 평균", CMP)], fmt=lambda v: f"{v:.0f}%", signed=False),
         say(f"지금 가진 {len(hw)}종목 가운데 {B(s_ord[0][0])} 업종이 {B(f'{top_s}%')}, 가장 큰 한 종목이 {B(f'{pc(max(hw.values()), tw)}%')}예요.")])
@@ -902,7 +907,7 @@ def merged_cards(VW, kinds, tabs):
         sep = dk.darken(dk.lighten(dk.lighten(MF.cards.CARD_DIR[{"up": "positive", "down": "negative"}.get(tone, "neutral")][1]), 0.3), 0.02)
         for mk, (lt, panes) in marks.items():
             h, cnt = re.subn(r'<li style="list-style:none;margin:[^"]*">' + re.escape(mk) + "</li>",
-                             lambda _: f'<li style="list-style:none;margin:{"-6px" if lt else "0"} 0 0;{"border-top:1px solid " + sep + ";" if lt else ""}">{panes}</li>', h)
+                             lambda _: f'<li style="list-style:none;margin:{"9px" if lt else "0"} 0 0;{"border-top:1px solid " + sep + ";" if lt else ""}">{panes}</li>', h)
             assert cnt == 1, (title, mk)
         return h
 
@@ -911,13 +916,13 @@ def merged_cards(VW, kinds, tabs):
     return MK_JS + MORE_JS + tabs("ira", out, top=16)
 
 
-SAMPLE_HOLD = [   # 지금 가진 종목 예시 — 이름 · 업종 · 미국인가 · 평가 금액(원). `종목마다 비중` 더 보기를 보이려고 15종목(미국 5 · 한국 10)
-    ("엔비디아", "반도체", True, 92_000_000), ("애플", "인터넷", True, 61_000_000), ("마이크로소프트", "인터넷", True, 48_000_000),
-    ("테슬라", "자동차", True, 35_000_000), ("아마존", "인터넷", True, 27_000_000),
-    ("삼성전자", "반도체", False, 84_000_000), ("SK하이닉스", "반도체", False, 66_000_000), ("현대차", "자동차", False, 41_000_000),
-    ("KB금융", "은행", False, 33_000_000), ("셀트리온", "바이오", False, 30_000_000), ("네이버", "인터넷", False, 24_000_000),
-    ("기아", "자동차", False, 21_000_000), ("LG에너지솔루션", "2차전지", False, 18_000_000), ("카카오", "인터넷", False, 12_000_000),
-    ("삼성바이오로직스", "바이오", False, 9_000_000)]
+SAMPLE_HOLD = [   # 지금 가진 종목 예시 — 이름 · 업종 · 미국인가 · 평가 금액(원) · 티커(로고). `종목마다 비중` 더 보기를 보이려고 15종목(미국 5 · 한국 10)
+    ("엔비디아", "반도체", True, 92_000_000, "NVDA"), ("애플", "인터넷", True, 61_000_000, "AAPL"), ("마이크로소프트", "인터넷", True, 48_000_000, "MSFT"),
+    ("테슬라", "자동차", True, 35_000_000, "TSLA"), ("아마존", "인터넷", True, 27_000_000, "AMZN"),
+    ("삼성전자", "반도체", False, 84_000_000, "005930.KS"), ("SK하이닉스", "반도체", False, 66_000_000, "000660.KS"), ("현대차", "자동차", False, 41_000_000, "005380.KS"),
+    ("KB금융", "은행", False, 33_000_000, "105560.KS"), ("셀트리온", "바이오", False, 30_000_000, "068270.KS"), ("네이버", "인터넷", False, 24_000_000, "035420.KS"),
+    ("기아", "자동차", False, 21_000_000, "000270.KS"), ("LG에너지솔루션", "2차전지", False, 18_000_000, "373220.KS"), ("카카오", "인터넷", False, 12_000_000, "035720.KS"),
+    ("삼성바이오로직스", "바이오", False, 9_000_000, "207940.KS")]
 MORE_JS = ("<script>(function(){if(window.__more5)return;window.__more5=1;document.addEventListener('click',function(e){var b=e.target.closest('[data-more-next]');if(!b)return;"
            "var p=b.parentElement,cs=[].filter.call(p.children,function(c){return c.hasAttribute('data-more-chunk')&&c.hidden;});if(!cs.length)return;cs[0].hidden=false;"
            "if(cs.length<2){b.remove();return;}b.querySelector('[data-more-label]').textContent='종목 '+cs[1].children.length+'개 더 보기';});})();</script>")   # 더 보기 = 누를 때마다 다음 묶음
