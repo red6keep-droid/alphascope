@@ -357,9 +357,9 @@ def _cards(S, tabs, mkinds, spec=False):
         TT2 = TT.replace("margin:0 0 4px;", "margin:0;", 1)   # 버튼을 제목 줄 오른쪽에 붙인 제목(mk_inject)
         lines = [(re.sub("(" + re.escape(TT) + "|" + re.escape(TT2) + r")([^<]*)</span>", lambda m: m.group(1) + small(m.group(2)) + "</span>", t[0]), "html")
                  if isinstance(t, tuple) and len(t) == 2 and t[1] == "html" and (TT in t[0] or TT2 in t[0]) else t for t in lines]
-        icon = (f'<span aria-hidden="true" style="display:inline-flex;align-items:center;justify-content:center;flex:none;width:20px;height:20px;margin:2px 6px 0 0;'
+        icon = (f'<span aria-hidden="true" style="display:inline-flex;align-items:center;justify-content:center;flex:none;width:23px;height:23px;margin:0 6px 0 0;'   # 20 → 23px(15% 크게, 12-20 사용자) · 위 여백 = (24 − 23) // 2
                 f'box-sizing:border-box;background:none;border:1px solid {dk.CARD_DIR[theme][1]};border-radius:5px;color:#111;">'   # 면 없이 테두리(= 그 카드 접기 버튼 테두리) · 그림 검정 (12-20 사용자 시안 확정)
-                f'<svg viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="display:block;">{g}</svg></span>')
+                f'<svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="display:block;">{g}</svg></span>')
         h = (f'<div style="margin:0 0 7px;">' + head16(MF.cards.question_card(title.replace(",¶", "¶"), ans, theme,   # 줄 끝 쉼표 없음 (12-19 사용자)   # 카드 사이 = 위 10 → 7 (−3, 12-19 사용자)
              {"up": dk.UP, "down": dk.DOWN}.get(tone, "#111"), gap(lines), opened=opened), icon) + '</div>')
         SPEC[title] = {"ans": ans, "tone": tone, "lines": raw, "opened": opened}
