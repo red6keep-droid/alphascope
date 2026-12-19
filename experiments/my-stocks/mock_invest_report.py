@@ -193,7 +193,7 @@ SAY_DEF = "@@SAY_IMG@@"   # 카드 말풍선 자리 표시 — 탭으로 묶을 
 GROUP_TILE = {"positive": "rgba(194,65,12,.3)", "negative": "rgba(26,115,232,.3)", "uncertain": "rgba(109,40,217,.3)"}   # nvda-report/render_html.GROUP_TILE 사본(렌더러를 통째로 읽지 않으려고) — 회색 카드 = 검정 30%
 Q_ICON = {   # 질문 앞 그림 = 공용 아이콘 자산(dk.ICON_GLYPHS)에서 뜻으로 고름 (12-19)
     "가만히 있었다면 어땠나?": "clock", "지수에 넣었다면 어땠나?": "pulse", "수익은 몇 종목에서 나왔나?": "pie",
-    "수익 난 거래와 손실 난 거래, 횟수와 크기는?": "bars", "미국과 한국, 어느 쪽에서 더 벌었나?": "scale", "미국 종목 수익 중 환율 몫은 얼마인가?": "dollar",
+    "수익 난 거래와 손실 난 거래, 횟수와 크기는?": "bars", "미국과 한국, 어느 쪽에서 더 벌었나?": "scale", "미국 종목 수익 중 환율의 수익은 얼마인가?": "dollar",
     "주로 어떤 이유로 매수했나?": "target", "상승한 뒤에 매수하나, 하락한 뒤에 매수하나?": "trend", "하락한 종목을 추가 매수하나, 상승한 종목을 추가 매수하나?": "trend_down",
     "재료 방향대로 매수했나, 내 판단으로 매수했나?": "news", "수익 난 종목과 손실 난 종목, 어느 쪽을 먼저 매도했나?": "scale", "매도한 종목은 뒤에 어떻게 됐나?": "trend",
     "매도한 종목을 재매수하나? 더 비싸게 재매수하나?": "won", "손실 난 종목을 얼마나 오래 들고 있나?": "calendar",
@@ -682,12 +682,12 @@ def _cards(S, tabs, mkinds, spec=False):
     fx_part = krw_r - usd_r
     fx_in = sum(b["amt"] * fx[b["d"]] for b in ub) / ua
     fx_out = sum(b["amt"] * fx[u_end(b)] for b in ub) / ua
-    c15 = QC("미국 종목 수익 중¶환율 몫은 얼마인가?", f"환율 몫 {fx_part:+.1f}%p", [
-        vbars(f"미국 종목 수익률, 매수 {len(ub)}건 (단위 : %)", [("주가 몫\n(달러)", usd_r, None), ("환율 몫", fx_part, None), ("원화로 본\n수익률", krw_r, MAIN)]),
+    c15 = QC("미국 종목 수익 중¶환율의 수익은 얼마인가?", f"환율 수익 {fx_part:+.1f}%p", [
+        vbars(f"미국 종목 수익률, 매수 {len(ub)}건 (단위 : %)", [("주가 수익\n(달러)", usd_r, None), ("환율 수익", fx_part, None), ("원화로 본\n수익률", krw_r, MAIN)]),
         (T("올해 원 · 달러 환율 (단위 : 원)") + dk.trend_card("", ["1월", "", "3월", "", "5월", "", "7월", "", "9월", "", "", "12월"],
                                                          [("원 · 달러 환율", [round(fx[d]) for d in ends], MAIN, "solid")], lambda v: f"{v:,.0f}", ends_only=True), "html"),
         ("row", "매수일 환율 평균", f"{fx_in:,.0f}원", f"매도일 · 오늘 평균 {fx_out:,.0f}원"),
-        say(f"미국 종목 수익률 {B(f'{krw_r:+.1f}%')} 가운데 주가 몫은 {B(f'{usd_r:+.1f}%')}, 환율 몫은 {B(f'{fx_part:+.1f}%p')}예요.")],
+        say(f"미국 종목 수익률 {B(f'{krw_r:+.1f}%')} 가운데 주가 수익은 {B(f'{usd_r:+.1f}%')}, 환율 수익은 {B(f'{fx_part:+.1f}%p')}예요.")],
         tone="up" if fx_part > 0 else "down" if fx_part < 0 else "neutral")
 
     # 16) 매도한 종목을 다시 사나 — 판 뒤 같은 종목을 재매수 가격 대 판 가격
@@ -759,7 +759,7 @@ def _cards(S, tabs, mkinds, spec=False):
 
 
 MKT_ONLY = {"지수에 넣었다면 어땠나?", "지수가 크게 하락한 날,¶내 종목은 얼마나 하락했나?"}   # 지수가 시장마다 달라(S&P 500 · 코스피) 전체 칸 없음
-NO_SW = {"미국과 한국, 어느 쪽에서¶더 벌었나?", "미국 종목 수익 중¶환율 몫은 얼마인가?"}   # 이미 시장을 갈라 보이거나 미국만 — 스위치 없음
+NO_SW = {"미국과 한국, 어느 쪽에서¶더 벌었나?", "미국 종목 수익 중¶환율의 수익은 얼마인가?"}   # 이미 시장을 갈라 보이거나 미국만 — 스위치 없음
 MK_NM = {"all": "전체", "us": "미국", "kr": "한국"}
 MK_BTN = "display:inline-flex;align-items:center;padding:3px 10px;border-radius:8px;font-size:13px;line-height:19px;font-weight:700;white-space:nowrap;cursor:pointer;font-family:inherit;"
 MK_JS = ("<script>(function(){if(window.__mk)return;window.__mk=1;document.addEventListener('click',function(e){var b=e.target.closest('[data-mk]');if(!b)return;"
