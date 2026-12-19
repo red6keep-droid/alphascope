@@ -387,6 +387,10 @@ jobs:
           python experiments/edgar_docs.py --rec "${{ steps.state.outputs.rec }}" || echo "::warning::8-K 원문 읽기 실패 — 사슬은 항목 이름만으로"
           # 미국 8-K 7.01 · 8.01 자유 문장 — 파이썬이 먼저 가르고 못 정한 것만 Gemini(사슬 disclosure-read, 한 건에 한 번 · 하루 약 1 ~ 2회) → 파이썬 검사 → records/free_text/us
           python experiments/edgar_free_text.py --rec "${{ steps.state.outputs.rec }}" || echo "::warning::8-K 자유 문장 읽기 실패 — 공시 기록은 그대로"
+          # 지난 공시 채우기(한 번) — 로컬에서 받은 지난 6개월 줄(상태 저장소 backfill-records 브랜치)을 덧붙이고 사슬을 처음부터 다시 만듦(있던 줄은 hist).
+          # 다 합친 뒤에는 새 줄 0 → 할 일 없음. 새 수집 · AI 0
+          { rm -rf /tmp/backfill && mkdir -p /tmp/backfill && git fetch -q state backfill-records && git archive FETCH_HEAD | tar -x -C /tmp/backfill; } 2>/dev/null || rm -rf /tmp/backfill
+          [ -d /tmp/backfill/records ] && { python experiments/backfill_merge.py --rec "${{ steps.state.outputs.rec }}" --src /tmp/backfill || echo "::warning::지난 공시 채우기 실패 — 기록은 그대로"; }
           # 공시 사슬 — 같은 일의 단계(시작 · 진행 · 끝 · 끊김)끼리 짝을 지어 records/chains 에 덧붙임. 새 수집 · AI 0
           python experiments/chain_records.py --rec "${{ steps.state.outputs.rec }}" || echo "::warning::사슬 기록 실패 — 공시 기록은 그대로"
           # 기사 사슬 받기(블로그 Firestore chains → records/chains/news) · 기사 ↔ 공시 사슬 짝짓기(records/chain_pairs). Firestore 읽기 회차마다 약 120 · AI 0

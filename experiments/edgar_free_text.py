@@ -191,6 +191,7 @@ def check(ans, text, known_side=None):
 # ---------------------------------------------------------------- 운영
 PROMPT_VER = "u1"   # disclosure_ai/us_8k_free.md — 12-19 Haiku · Gemini 시험 지시문 그대로
 CUT = 1800          # AI · 검사에 넘기는 본문 길이(시험과 같음)
+AI_FROM = "2026-10-19"   # AI 로 읽는 것은 이날(미국 공시 기록 시작)부터 — 그 전은 지난 공시 채우기(04-19 ~ 10-18, AI 0 · 12-20): 파이썬이 못 가른 글은 `pending: AI 안 읽음`
 FETCH_MAX = 150     # 한 회차에 원문을 받는 8-K 수(SEC 요청 사이 0.15초) — 남은 것은 다음 회차(첫 회차 = 10-18 ~ 기록 채우기)
 SIDE = {"하는 쪽": "A8-2", "당하는 쪽": "A8-1"}
 
@@ -283,6 +284,10 @@ def run(rec, limit=None):
             c["none"] += got["line"] == "none"
             rows.append({**row, **{k: got.get(k) for k in ("line", "dir", "chain", "why")}, "by": "python"})
             continue
+        if r["date"] < AI_FROM:
+            rows.append({**row, "line": "ai", "dir": None, "chain": None, "why": "지난 공시 채우기 — AI 안 읽음", "by": "python", "pending": "AI 안 읽음"})
+            c["old"] = c.get("old", 0) + 1
+            continue
         text = text_for(items, segs)
         if not os.environ.get("GEMINI_API_KEY"):
             c["no_key"] += 1
@@ -319,7 +324,7 @@ def run(rec, limit=None):
     bad = sum(1 for x in rows if x.get("verdict") == "버림")
     print(f"[8-K 자유 문장] 파이썬 {c['code']} · AI {c['ai']} · 고침 {c['고침']} · 유보 {c['유보']} · 실패 {c['fail'] + c['fail_ai']}"
           f" (다른 항목에 맡김 {c['other']} · 재료 아님 {c['none']} · 버림 {bad} · 원문 실패 {c['fail']} · AI 실패 {c['fail_ai']}"
-          + (f" · 키 없어 미룸 {c['no_key']}" if c["no_key"] else "") + (f" · 다음 회차로 {wait}" if wait else "") + f") · 새로 적음 {n}")
+          + (f" · 키 없어 미룸 {c['no_key']}" if c["no_key"] else "") + (f" · 지난 공시 AI 안 읽음 {c['old']}" if c.get("old") else "") + (f" · 다음 회차로 {wait}" if wait else "") + f") · 새로 적음 {n}")
     if c["유보"] or bad or c["fail_ai"]:
         print(f"::warning::[8-K 자유 문장] 점검 대기 — 유보 {c['유보']} · 버림 {bad} · AI 실패 {c['fail_ai']}")
     return n

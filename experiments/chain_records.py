@@ -131,6 +131,7 @@ US_CHAIN_FORM = {
 US_DOC_ITEMS = {"1.01", "2.01"}
 US_DOC_CHAIN = {"합병 · 인수": "K1", "매각": "K19", "빚": "K14", "주식 발행": "K3", "그 밖 계약": "K4"}
 US_DOC_WAIT = 3
+US_BACKFILL_BEFORE = "2026-10-19"   # 이 날 앞 공시 = 지난 공시 채우기(12-20 한꺼번에 읽음) — 자유 문장 줄이 늦게 적혀도 잇는다(대기 규칙은 그날그날 읽는 줄에만)
 NEED_OPEN = {"EFFECT", "25-NSE", "25", "8-K12B", "15-12B", "15-12G", "5.07"}
 # 8-K 7.01 · 8.01 자유 문장(records/free_text/us) → 사슬 단계. 파이썬 줄은 규칙이 정한 사슬 칸(`K19 시작` 꼴)을 그대로 —
 # 인수 완료는 8.01 인수 계약(K16)으로 열렸든 1.01 합병(K1)으로 열렸든 닫는다. AI 줄은 줄 이름만 알아 단계를 모른다 →
@@ -288,7 +289,33 @@ def _gap(a, b):
     return (dt.date.fromisoformat(b) - dt.date.fromisoformat(a)).days
 
 
-def link(rows, stage_of, sub_of=lambda t: "", open_=None):
+# 열린 사슬 기한(평일) — 마지막 단계 뒤 이만큼 다음 단계가 없으면 닫는다(`기한 지나 닫음`, 줄은 쓰지 않음). 없는 갈래 = 기한 없음.
+# 값 = 지난 공시 채우기(12-20)로 다시 만든 사슬의 이어진 단계 간격 95%(한국 K1 66 · K3 64 · K8 69 · K9 79 · K14 10 · K15 22, 미국 K3 89 · K14 97).
+# 표본이 적은 갈래(한국 소송 · 생산 · 공급계약, 미국 상장 유지 · 공개매수 · 지분 취득)는 기한 없음. 미국 합병은 승인 대기로 몇 달 공시가 없어 95%(28) 대신 130.
+# 시험(지난 줄 + 지금 기록): 못 이음 한국 225 → 186 · 미국 250 → 111, 원래 이어졌다가 못 이음으로 바뀐 줄 미국 30 → 6 · 한국 6 → 4
+EXPIRE = {"kr": {"K1": 70, "K3": 65, "K8": 70, "K9": 80, "K14": 15, "K15": 25},
+          "us": {"K1": 130, "K3": 90, "K14": 100}}
+# 같은 일 다른 서식 — 서식이 짝으로 나오는 갈래(한국 발행 결정 + 증권신고서 · 미국 합병 계약 1.01 + 합병 안내문 425)에서
+# 시작 공시가 열쇠 하나만 있는 같은 갈래 열린 사슬과 SAME_DAYS 평일 안이면 한 사슬로 잇는다(열쇠는 있는 쪽으로)
+SAME_WORK = {"kr": {"K3", "K14"}, "us": {"K1"}}   # 시험: 한국 K14 못 이음 13 → 0 · 미국 K1 38 → 0
+SAME_DAYS = 5
+_EXPIRED = collections.Counter()
+
+
+def _expire(open_, code, sub, chain, day, market):
+    """그날(day) 기준 기한이 지난 열린 사슬을 open_ 에서 뺀다."""
+    lim = EXPIRE.get(market, {}).get(chain)
+    if lim is None:
+        return
+    k = (code, sub, chain)
+    for ch in list(open_.get(k, [])):
+        if bdays(ch["last_date"], day) > lim:
+            for kk in [kk for kk, v in open_.items() if ch in v]:
+                open_[kk].remove(ch)
+            _EXPIRED[(market, chain)] += 1
+
+
+def link(rows, stage_of, sub_of=lambda t: "", open_=None, market=""):
     """rows = 공시 줄(date · code · title · id · no). stage_of(row) → (사슬, 단계, 열쇠, 정정, 덧칸) 또는 None.
     open_ = {(code, sub, chain): [사슬]} — 앞 실행의 열린 사슬(고쳐 씀). (사슬 줄 목록, open_) 을 돌려준다."""
     open_ = open_ if open_ is not None else collections.defaultdict(list)
@@ -305,6 +332,8 @@ def link(rows, stage_of, sub_of=lambda t: "", open_=None):
         t = norm(r["title"])
         if t.startswith("증권발행실적보고서") and "(합병등)" not in t and not any(open_.get((r["code"], sub, c)) for c in chain.split("|")):
             continue                            # 시작 없는 발행 실적 = 증권사 파생결합증권(12-17 시험)
+        for c in chain.split("|"):
+            _expire(open_, r["code"], sub, c, r["date"], market)
         cands, seen_cid = [], set()
         for c in chain.split("|"):              # 후보 여럿에 열어 둔 사슬(K3|K14)은 한 번만 센다
             for ch in open_.get((r["code"], sub, c), []):
@@ -329,6 +358,16 @@ def link(rows, stage_of, sub_of=lambda t: "", open_=None):
             same = [x for x in cands if x[1]["key"] == key and x[1]["last_date"] == r["date"]]
             if same:
                 line.update(chain=same[0][0], cid=same[0][1]["cid"], link="같은 일 다른 서식", prev=same[0][1]["last_id"], gap=0, bgap=0)
+                out.append(line)
+                continue
+        if stage == START and not fix and not any(key and x[1]["key"] == key for x in cands):
+            same = [x for x in cands if x[0] in SAME_WORK.get(market, ()) and bool(key) != bool(x[1]["key"])
+                    and bdays(x[1]["start"] or x[1]["last_date"], r["date"]) <= SAME_DAYS]
+            if len(same) == 1:
+                c, ch = same[0]
+                line.update(chain=c, cid=ch["cid"], link="같은 일 다른 서식", prev=ch["last_id"],
+                            gap=_gap(ch["last_date"], r["date"]), bgap=bdays(ch["last_date"], r["date"]))
+                ch["key"] = ch["key"] or key
                 out.append(line)
                 continue
         if len(hit) > 1:
@@ -434,6 +473,9 @@ def open_on(rec, market, day):
             continue
         main = [x for x in xs if not x.get("fix") and x["stage"] != PLAN] or xs[:1]
         last = main[-1]
+        lim = EXPIRE.get(market, {}).get(cid.split("-")[0])
+        if lim is not None and bdays(last["date"], day) > lim:
+            continue                            # 기한 지나 닫힘(link 와 같은 규칙)
         out.append({"cid": cid, "code": xs[0]["code"], "chain": cid.split("-")[0], "start": xs[0]["date"],
                     "key": xs[0].get("key") or "", "last_id": last["id"], "last_date": last["date"],
                     "stage": last["stage"], "next_by": last.get("next_by")})
@@ -510,7 +552,7 @@ def run(rec, today=None):
                 for it, chain, stage in us_stages(r.get("title")):
                     split.append(dict(r, _it=it, _chain=chain, _stage=stage))
                 f = free.get(r["id"])
-                got = us_free_stage(f) if f and _gap(r["date"], str(f.get("seen") or r["date"])) <= US_DOC_WAIT else None
+                got = us_free_stage(f) if f and (r["date"] < US_BACKFILL_BEFORE or _gap(r["date"], str(f.get("seen") or r["date"])) <= US_DOC_WAIT) else None
                 if got:
                     its = re.findall(r"Item (\d\.\d\d)", str(r.get("title") or ""))
                     split.append(dict(r, _it="8.01" if "8.01" in its else "7.01", _chain=got[0], _stage=got[1], _free=f, _need=got[2]))
@@ -540,7 +582,11 @@ def run(rec, today=None):
                 return chain, r["_stage"], key, r["_it"].endswith("/A"), extra
             sub_of = lambda t: ""   # noqa: E731
         open_ = _open_load(state.get(market))
-        out, open_ = link(rows, stage_of, sub_of, open_)
+        _EXPIRED.clear()
+        out, open_ = link(rows, stage_of, sub_of, open_, market)
+        for k in list(open_):                   # 오늘 기준 기한 지난 사슬도 닫음(열린 사슬 세기 · 다음 회차)
+            _expire(open_, k[0], k[1], k[2], today, market)
+        n_exp = sum(_EXPIRED.values())
         by_month = collections.defaultdict(list)
         for x in out:
             x["seen"] = today
@@ -553,7 +599,7 @@ def run(rec, today=None):
         state[market] = _open_dump(open_, today)
         n = collections.Counter(x["link"] for x in out)
         msg.append(f"{market} 새 {len(out)}줄(새 사슬 {n['새 사슬']} · 이음 {n['이음']} · 못 이음 {n['못 이음']} · 앞 단계 기록 밖 {n['앞 단계가 기록 밖']})"
-                   f" · 열린 사슬 {len({ch['cid'] for v in open_.values() for ch in v})}")
+                   f" · 열린 사슬 {len({ch['cid'] for v in open_.values() for ch in v})}" + (f" · 기한 지나 닫음 {n_exp}" if n_exp else ""))
         opened.append(f"{market} {count_open([ch for v in open_.values() for ch in v], today)}")
     with open(state_path, "w", encoding="utf-8") as f:
         json.dump(state, f, ensure_ascii=False, indent=0)

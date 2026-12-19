@@ -71,6 +71,7 @@ def _text_of(key, no):
 
 
 BACKFILL = 60   # 한 회차에 기록에서 채우는 지난 공시 수(원문 받기 · 자유 문장은 Gemini 한 번씩)
+FREE_FROM = "2026-12-07"   # 기록에서 채우는 자유 문장(Gemini)은 이날부터 — 그 전은 지난 공시 채우기(06-07 ~ 12-06, AI 0 으로 받음 · 12-20)
 LIST = "https://opendart.fss.or.kr/api/list.json"
 _CORP = {}
 
@@ -479,7 +480,7 @@ def record(rec, windows, key=None):
         r = {"c": x.get("code"), "t": x.get("title"), "no": no, "d": x["date"].replace("-", "")}
         if READS.search(t) and (MM.kr_title_dir(x.get("title"))[1].startswith(("원문", "예상 대비", "방향 모름")) or FACTS.search(t)):
             dirs[no] = r
-        elif RD.is_free(t):
+        elif RD.is_free(t) and x["date"] >= FREE_FROM:
             frees[no] = r
         else:
             continue
