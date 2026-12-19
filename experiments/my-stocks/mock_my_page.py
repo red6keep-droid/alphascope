@@ -1179,7 +1179,7 @@ def rank_open():
         upper = round(pos / total * 100)
         me = (f'<div data-cards="1" style="margin:0 0 8px;"><div style="background:#F8FAFC;border:1px solid #E2E8F0;border-radius:10px;padding:16px 14px;">'
               f'<div style="display:flex;justify-content:space-between;align-items:baseline;gap:12px;"><span style="font-size:17px;line-height:24px;font-weight:700;color:#111;">내 순위</span>'
-              f'<span style="font-size:23px;line-height:32px;font-weight:800;color:#111;white-space:nowrap;">{pos:,}{MS.unit("위", 23)}<span style="font-size:15px;font-weight:400;color:{dk.NOTE};"> / {total:,}명 · 상위 {upper}%</span></span></div>'   # 상위 % = 같은 줄 · 숫자 24 → 23 · `위` = 금액 `원` 과 같은 꼴(보통 굵기 · 2 작게 · 앞에 한 칸) (12-19 사용자)
+              f'<span style="font-size:23px;line-height:32px;font-weight:800;color:#111;white-space:nowrap;">{pos:,}{MS.unit("위", 23, 7)}<span style="font-size:15px;font-weight:400;color:{dk.NOTE};"> / {total:,}명 · 상위 {upper}%</span></span></div>'   # 상위 % = 같은 줄 · 숫자 24 → 23 · `위` = 보통 굵기 · 앞에 한 칸(금액 `원` 과 같은 꼴) · 크기 16 = 뒤 `/ 3,812명`(15)보다 한 단계 위 (12-19 사용자)
               f'<span aria-hidden="true" style="display:block;height:1px;background:#E2E8F0;margin:12px 0 8px;"></span>'
               f'<div style="display:flex;justify-content:space-between;align-items:baseline;font-size:17px;line-height:24px;color:#333;"><span>내 수익률</span><b style="font-size:19px;">{MS.updown(mine, f"{abs(mine):.1f}%", 19)}</b></div>'   # 글씨 15 → 17, 수익률 숫자만 다시 19 (12-19 사용자)
               '</div></div>')
@@ -1289,7 +1289,10 @@ def who_report():
             'background:#F8FAFC;border:1px solid #E2E8F0;border-radius:10px;padding:14px;"></div></div>')
     js = ("<script>(function(){var H=" + json.dumps(heads, ensure_ascii=False) + ",m=/[?&]n=([^&]*)/.exec(location.search),"
           "n=m?decodeURIComponent(m[1].replace(/\\+/g,' ')):" + first + ",b=document.querySelector('[data-who-head]');"
-          "if(b)b.innerHTML=H[n]||H[" + first + "];})();</script>")
+          "if(b)b.innerHTML=H[n]||H[" + first + "];"
+          # 제목 줄 = `별명 성적표` (12-19 사용자) — 테마가 제목을 만든 뒤(title_js 50ms) 고쳐 쓴다
+          "window.addEventListener('load',function(){setTimeout(function(){var h=document.querySelector('.pr-sticky');if(!h)return;"
+          "var l=h.querySelector('.post-title-label')||h.querySelector('.post-title');if(l)l.textContent=(H[n]?n:" + first + ")+' 성적표';},120);});})();</script>")
     return "<style>" + MF.GRADE_ICON_CSS + "</style><span data-lead=\"1\" hidden></span>" + IR.body(who=card) + js
 
 
