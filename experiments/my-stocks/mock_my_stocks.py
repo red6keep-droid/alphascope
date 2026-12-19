@@ -178,6 +178,42 @@ def check_line(sym):
             + dk.pill_row("".join(dk.pill(t, k, bare=True) for t, k in items)) + '</span>')
 
 
+def band_pane(s, avg=None):
+    """가격대별 매수한 회원 수 — 한 종목 (12-19 사용자). 사람 수만, 별명 · 수량 · 금액 없음.
+    재료 = `매수 가격대 공개`를 켠 회원(보유 종목, 하루 한 번 브라우저가 보냄) + 모의투자 수익 공개 회원(서버 주문 기록) — 합치지 않고 따로 센다.
+    줄 = 가격대(높은 쪽이 위) · 막대(회원 주황 + 모의투자 청록) · `회원 n명 · 모의투자 n명`. `지금 가격` · `내 매수가`(avg 가 있을 때) 라벨이 그 가격대 줄에 붙는다.
+    돌려주는 값 = (칸 HTML, 모두 몇 명, 내 매수가보다 높은 가격대에 산 사람 수). 목업 값 = 예시."""
+    import random
+    C1, C2 = dk.CHART_MAIN, dk.CHART_SERIES[1]
+    us, cur = s["m"] == "us", s["p"]["c"]
+    a = cur if avg is None else avg
+    steps = (1, 2, 5, 10, 20, 25, 50, 100) if us else (500, 1000, 2000, 5000, 10000, 20000, 50000, 100000, 200000)
+    lo, hi = min(cur, a), max(cur, a)
+    step = next((x for x in steps if x >= cur * 0.04 and (hi - lo) / x <= 5), steps[-1])
+    bands = [(k * step, (k + 1) * step) for k in range(int(lo // step) - 2, int(hi // step) + 3) if k * step >= 0]
+    r = random.Random(s["s"])
+    mid = cur * r.uniform(0.86, 0.98)
+    w = lambda x: 2.718 ** (-((x - mid) / (step * 2.2)) ** 2)   # noqa: E731
+    rows = [(l, h, round(w((l + h) / 2) * r.uniform(3, 9)), round(w((l + h) / 2) * r.uniform(12, 30))) for l, h in bands]
+    mx = max(m1 + m2 for _, _, m1, m2 in rows) or 1
+    fmt = (lambda v: f"${v:,.0f}") if us else (lambda v: f"{v / 10000:,.1f}만원".replace(".0만", "만") if v >= 10000 else f"{v:,.0f}원")
+    t1, t2 = sum(x[2] for x in rows), sum(x[3] for x in rows)
+    above = sum(m1 + m2 for l, h, m1, m2 in rows if l > a)
+    body = ""
+    for l, h, m1, m2 in reversed(rows):
+        tags = "".join(dk.pill(t, k, bare=True) for t, k, on in (("지금 가격", "area", l <= cur < h), ("내 매수가", "uncertain", avg is not None and l <= a < h)) if on)
+        body += (f'<div style="display:flex;align-items:flex-start;gap:10px;padding:8px 0;border-top:1px solid #F1F5F9;">'
+                 f'<span style="flex:0 0 136px;min-width:0;"><span style="display:block;font-family:var(--num);font-size:14px;line-height:20px;color:#111;white-space:nowrap;">{fmt(l)} ~ {fmt(h)}</span>'
+                 + (f'<span style="display:block;margin-top:3px;">{dk.pill_row(tags)}</span>' if tags else "") + '</span>'
+                 f'<span style="flex:1;min-width:0;"><span style="display:flex;height:12px;margin:4px 0 4px;background:#F1F5F9;border-radius:3px;overflow:hidden;">'
+                 f'<i style="width:{m1 / mx * 100:.1f}%;background:{C1};"></i><i style="width:{m2 / mx * 100:.1f}%;background:{C2};"></i></span>'
+                 f'<span style="display:block;font-family:var(--num);font-size:13px;line-height:19px;color:#6B7280;white-space:nowrap;">회원 {m1}명 · 모의투자 {m2}명</span></span></div>')
+    legend = (f'<div style="display:flex;flex-wrap:wrap;gap:4px 14px;margin:0 0 6px;font-size:13px;line-height:19px;color:#6B7280;">'
+              f'<span style="display:inline-flex;align-items:center;gap:5px;"><i style="width:9px;height:9px;border-radius:50%;background:{C1};"></i>매수 가격대를 공개한 회원 {t1}명</span>'
+              f'<span style="display:inline-flex;align-items:center;gap:5px;"><i style="width:9px;height:9px;border-radius:50%;background:{C2};"></i>모의투자 회원 {t2}명</span></div>')
+    return f'<div style="padding:12px 12px 4px;background:#fff;border:1px solid #E2E8F0;border-radius:10px;">{legend}{body}</div>', t1 + t2, above
+
+
 def stock_rows(rows, m, trend=False):
     """종목 줄:  [로고] 엔비디아           오늘 ▲ 2.3% | ▲ 35.6%
                                            30주 · 평균 $152.40           | 2,209,071원

@@ -271,7 +271,7 @@ def body(who=None, hold=False):
 
     # ── 12-19 더한 질문 카드 (처음엔 접힘) ──
     QC = lambda *a, **k: Q(*a, opened=False, **k)   # noqa: E731
-    # 6) 재료 방향 — 산 날 · 판 날 그 종목에 나온 재료의 방향과 같은 쪽이었나. 평가하지 않고 횟수만 가른다(`운 · 실력` 말 쓰지 않음, 12-19 사용자)
+    # 6) 재료 방향 — 산 날 · 판 날과 그 앞 거래일(이틀, 12-19 확정)에 그 종목에 나온 재료의 방향과 같은 쪽이었나. 평가하지 않고 횟수만 가른다(`운 · 실력` 말 쓰지 않음, 12-19 사용자)
     R2 = random.Random(77)   # 목업 = 거래마다 그날 재료 방향을 정해 둔 예시 값. 실제 = 그 종목 재료 줄의 방향 라벨(산 날과 그 앞 거래일)
     kinds = ["재료 방향대로", "내 판단으로", "재료가 갈린 날", "재료가 없던 날"]
     mcol = [dk.CHART_MAIN, dk.CHART_SERIES[1], dk.CHART_SERIES[2], "#94A3B8"]
@@ -282,8 +282,8 @@ def body(who=None, hold=False):
     pie_ms = MF.pie_block(cnt_k(msl), f"{len(sells)}건", "매도", extra={kinds[0]: "하락 재료가 나온 날 매도", kinds[1]: "상승 재료가 나온 날 매도", kinds[2]: "상승 · 하락 재료가 함께 나온 날"})
     sm, ot = mb.count(kinds[0]), mb.count(kinds[1])
     c6 = QC("재료 방향대로 샀나, 내 판단으로 샀나?", kinds[0] if sm > ot else kinds[1] if ot > sm else "비슷함", [
-        (T("산 날 그 종목에 나온 재료의 방향") + pie_mb, "html"),
-        (T("판 날 그 종목에 나온 재료의 방향") + pie_ms, "html"),
+        (T("산 날과 그 앞 거래일에 나온 재료의 방향") + pie_mb, "html"),
+        (T("판 날과 그 앞 거래일에 나온 재료의 방향") + pie_ms, "html"),
         say(f"매수 {len(buys)}건 중 {B(f'{sm}건')}은 재료 방향대로, {B(f'{ot}건')}은 내 판단으로 샀어요. "
             f"매도 {len(sells)}건 중 {B(f'{msl.count(kinds[0])}건')}은 재료 방향대로, {B(f'{msl.count(kinds[1])}건')}은 내 판단으로 팔았어요.")])
 
@@ -335,7 +335,7 @@ def body(who=None, hold=False):
         ("row", "사기 전 20거래일 등락", f"{am:+.1f}%", f"매수 {len(buys)}건 평균"),
         say(f"매수 {len(buys)}건 중 {B(f'{len(bu)}건')}은 20거래일 동안 상승한 종목, {B(f'{len(bd)}건')}은 하락한 종목이었어요.")])
 
-    # 11) 거래 방식 — 축 넷마다 내 자리와 회원 가운데 값. 이름 = 우리가 지은 것(12-19 사용자), 가르는 선 = 회원 가운데 값
+    # 11) 거래 방식 — 축 넷마다 내 자리와 회원 가운데 값. 이름 넷 = 우리가 지은 것(12-19 확정): 한 달 거래 횟수 × 상승한 뒤에 산 비율, 가르는 선 = 회원 가운데 값
     hv = sorted((h["q"] * P(i, DAYS) for i, h in S["hold"].items()), reverse=True)
     top_w = pc(hv[0], sum(hv)) if hv else 0
     per_m = round(sum(cnt) / 12)
@@ -361,6 +361,7 @@ def body(who=None, hold=False):
         (T("내 자리(주황 점)와 회원 가운데 값(회색 선)") + "".join(axis(*a) for a in AX), "html"),
         say(f"한 달 {B(f'{per_m}번')} 거래하고, 판 종목은 평균 {B(f'{hold_d}일')} 들고 있었어요. 산 종목의 {B(f'{up_w}%')}는 20거래일 동안 상승한 종목이었어요.")])
     more = c7 + c8 + c9 + c10 + c6 + c11
+    tri = dk.fix_colons   # 카드 안 `+5.0%` → 삼각형 + 증감 색(그래프 안은 그대로) — 12-19 확정
     nbox = '<div style="margin:0 0 14px;padding:12px 14px;border-radius:10px;background:#F8FAFC;border:1px dashed #CBD5E1;font-size:14px;line-height:21px;color:#475569;word-break:keep-all;">'
     note = (nbox + '<b style="display:block;color:#111;">목업 안내 · 예시 = 올해 100번 거래한 회원</b>'
             '다른 탭의 예시 회원(거래 8건)과 다른 사람입니다. 가격 · 거래는 만든 값이고, 숫자는 전부 거래 100번에서 센 값입니다. '
@@ -379,13 +380,13 @@ def body(who=None, hold=False):
     head = top_bubble(f"올해 {len(buys) + len(sells)}번 거래했어요.", f"가만히 있었다면 수익률은 {sgn(still[-1])}예요.")
     if hold:   # 보유 종목 = 현금을 적지 않는다 → 기준 = 올해 첫날 적어 둔 종목의 평가 금액, 판 금액은 그대로 둔 셈
         # 목업 안내 상자 없음 — 실제 화면 그대로 (예시 = 거래 100번 기록, 보유 종목 탭의 예시와 다른 기록)
-        out = head + c1 + c2 + c3 + c4 + c5 + more
+        out = head + tri(c1 + c2 + c3 + c4 + c5 + more)
         for a, b in (("가진 종목과 현금을", "적어 둔 종목을"), ("가진 종목을", "적어 둔 종목을"), ("평균 모의투자 금액", "평균 보유 금액")):
             out = out.replace(a, b)
         return out
     if who:   # 회원 카드 → 목업 안내 → 본문
-        return (who + note + head + c1 + c2 + c3 + c4 + c5 + more).replace("내 수익률", "수익률")
-    return note + share + head + c1 + c2 + c3 + c4 + c5 + more
+        return (who + note + head + tri(c1 + c2 + c3 + c4 + c5 + more)).replace("내 수익률", "수익률")
+    return note + share + head + tri(c1 + c2 + c3 + c4 + c5 + more)
 
 
 if __name__ == "__main__":

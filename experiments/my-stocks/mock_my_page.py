@@ -178,12 +178,7 @@ def hold_foot(left=""):
 
 # `무엇을 하나요?` = 모의투자 빈 지갑 `주문 가능 금액` 카드와 같은 꼴 (12-18 사용자 확정) — ※ 작은 제목 · 줄 앞 기본형 회색 원 아이콘 · 이름 아래 설명.
 # 체크 목록 꼴은 시안이었고 버렸다(휴지통). 보유 종목 탭에만 둔다 — 관심 종목 · 내가 쓴 글은 빈 화면에 이 칸이 없다.
-WHAT = (("bars", "수익금 · 수익률", "적어 둔 수량 · 평균 매수가로 매일 종가에 맞춰 계산합니다"),
-        ("news", "한 화면에 모아 보기", "보유 종목의 추세 · 다음 실적 발표 · 최근 뉴스를 함께 봅니다"),
-        ("person", "로그인 없이", "적은 내용은 이 브라우저에만 저장합니다"),
-        ("building", "계좌 연결 없음", "증권사 계좌는 연결하지 않습니다. 직접 적은 숫자만 씁니다"))
-
-# 시안(12-19) — 추가하면 볼 수 있는 것만 다섯 줄. `로그인 없이` · `계좌 연결 없음` 은 카드 아래 작은 글씨 한 줄로.
+# 12-19 확정 = 추가하면 볼 수 있는 것만 다섯 줄. `로그인 없이` · `계좌 연결 없음` 은 카드 아래 작은 글씨 한 줄로.
 WHAT_NEW_TITLE = "보유 종목을 추가하면 볼 수 있는 5가지"
 WHAT_NEW = (("bars", "수익금 · 수익률", "수량 · 평균 매수가만 적으면 매일 종가로 계산합니다. 미국 종목은 그날 환율로 원화까지 보여 줍니다"),
             ("scale", "시장과 비교", "내 미국 종목은 S&P 500과, 한국 종목은 코스피와 한 그래프에 그립니다"),
@@ -563,24 +558,16 @@ def orange_btn(label, glyph, attrs=""):
             f'margin:14px auto 0;font-size:16px;line-height:24px;padding:11px 12px;text-decoration:none;background:{ORANGE};border-color:{ORANGE};color:#fff;">{icon}<span>{esc(label)}</span></a>')
 
 
-def what_card(title="무엇을 하나요?", items=None, foot="", demo=False):
-    """`무엇을 하나요?` = 모의투자 빈 지갑 `주문 가능 금액` 카드와 같은 꼴 (12-18 사용자 확정) — 보유 종목 탭에만.
-      foot = 카드 아래 작은 글씨 한 줄, demo = 그 아래 `예시 화면 보기` 한 줄(적어 둔 뒤 화면으로). 둘 다 12-19 시안."""
+def what_card():
+    """보유 종목 빈 화면 아래 카드 = 모의투자 빈 지갑 `주문 가능 금액` 카드와 같은 꼴(※ 작은 제목 · 줄 앞 회색 원 아이콘 · 이름 아래 설명) + 카드 아래 작은 글씨 한 줄. 보유 종목 탭에만."""
     rows = "".join(f'<span style="{dk.MULTI_ROW}{"" if i == 0 else dk.MULTI_SEP}align-items:flex-start;white-space:normal;">'
                    f'<span style="display:flex;align-items:flex-start;gap:6px;min-width:0;"><span style="flex:none;margin-top:1px;">{dk.soft_icon(k)}</span>'
                    f'<span style="min-width:0;"><span style="display:block;font-size:16px;line-height:24px;font-weight:700;color:#111;">{esc(n)}</span>'
                    f'<span style="display:block;font-size:{dk.TINY};line-height:{dk.LH_TINY};color:{dk.SUB};word-break:keep-all;">{esc(sb)}</span></span></span></span>'
-                   for i, (k, n, sb) in enumerate(items or WHAT))
-    note = (f'<p style="{MS.SMALL}margin:0 0 8px;padding:0 {dk.ALIGN_PX}px;word-break:keep-all;">{esc(foot)}</p>' if foot else "")
-    see = (f'<p style="{MS.SMALL}text-align:center;padding-left:0;margin:16px 0 8px;">추가하면 어떤 화면이 되나요? '
-           f'<a href="mock_my-page.html" style="{WG.M.A2HS_BTN}text-decoration:none;">예시 화면 보기</a></p>' if demo else "")
-    return (f'<div style="display:flex;align-items:center;margin:24px 0 8px;padding:0 {dk.ALIGN_PX}px;">{dk.CHART_TITLE}{esc(title)}</span></div>'
-            f'<div data-cards="1" style="margin:0 0 8px;"><span style="{dk.MULTI}">{rows}</span></div>{note}{see}')
-
-
-def plan_tag(t):
-    """시안 이름표 — 목업에서만."""
-    return f'<p style="font-size:13px;line-height:19px;font-weight:700;color:#7C3AED;margin:28px 0 -14px;padding-left:{dk.ALIGN_PX}px;">{t}</p>'
+                   for i, (k, n, sb) in enumerate(WHAT_NEW))
+    return (f'<div style="display:flex;align-items:center;margin:24px 0 8px;padding:0 {dk.ALIGN_PX}px;">{dk.CHART_TITLE}{esc(WHAT_NEW_TITLE)}</span></div>'
+            f'<div data-cards="1" style="margin:0 0 8px;"><span style="{dk.MULTI}">{rows}</span></div>'
+            f'<p style="{MS.SMALL}margin:0 0 8px;padding:0 {dk.ALIGN_PX}px;word-break:keep-all;">{esc(WHAT_NEW_FOOT)}</p>')
 
 
 def empty_screen(head, img, btn, dots=(), extra="", center=False):
@@ -613,10 +600,8 @@ def hold_empty():
     dots = ["보유 종목 추가를 누르면 종목 · 수량 · 평균 매수가를 적는 칸이 열려요.",
             "종목 이름 몇 글자만 넣으면 목록에서 고를 수 있어요.",
             "하나만 적어도 수익금 · 수익률이 바로 나와요."]
-    return (empty_screen("아직 적어 둔 종목이 없네요.<br>가진 종목을 적어 보세요!", "my_hold_note", btn, dots, extra=recv)
-            + plan_tag("A안 (추천) — 볼 수 있는 것 5줄 + 아래 한 줄") + what_card(WHAT_NEW_TITLE, WHAT_NEW, WHAT_NEW_FOOT)
-            + plan_tag("B안 — A안 + 예시 화면 보기") + what_card(WHAT_NEW_TITLE, WHAT_NEW, WHAT_NEW_FOOT, demo=True)
-            + plan_tag("지금") + what_card())
+    return empty_screen("아직 적어 둔 종목이 없네요.<br>가진 종목을 적어 보세요!", "my_hold_note", btn, dots, extra=recv) + what_card()
+
 
 def hold_tab(held):
     """보유 종목 탭 — 두 상태. 입력 창(`보유 종목 추가`)은 늘 떠 있지 않고 `⊕ 보유 종목 추가`를 누를 때만 아래에서 올라온다.
@@ -639,44 +624,13 @@ def hold_tab(held):
 
 
 def band_card(held):
-    """`다른 회원은 어느 가격대에 샀나?` (12-19 사용자) — 종목마다 가격대별 사람 수만. 별명 · 수량 · 금액 없음.
-    재료 = `매수 가격대 공개`를 켠 회원(보유 종목, 하루 한 번 브라우저가 보냄) + 모의투자 수익 공개 회원(서버 주문 기록). 둘은 합치지 않고 따로 센다.
-    줄 = 가격대(높은 쪽이 위) · 막대(회원 주황 + 모의투자 청록) · `회원 n명 · 모의투자 n명`. `지금 가격` · `내 매수가` 라벨이 그 가격대 줄에 붙는다. 목업 값 = 예시."""
-    import random
-    C1, C2 = dk.CHART_MAIN, dk.CHART_SERIES[1]
-    chips, panes, first = "", "", True
-    for s, q, a in held:
-        us, cur = s["m"] == "us", s["p"]["c"]
-        steps = (1, 2, 5, 10, 20, 25, 50, 100) if us else (500, 1000, 2000, 5000, 10000, 20000, 50000, 100000, 200000)
-        lo, hi = min(cur, a), max(cur, a)
-        step = next((x for x in steps if x >= cur * 0.04 and (hi - lo) / x <= 5), steps[-1])
-        b0 = int(lo // step) - 2
-        bands = [(k * step, (k + 1) * step) for k in range(b0, int(hi // step) + 3) if k * step >= 0]
-        r = random.Random(s["s"])
-        mid = cur * r.uniform(0.86, 0.98)
-        w = lambda x: 2.718 ** (-((x - mid) / (step * 2.2)) ** 2)   # noqa: E731
-        rowsd = [(l, h, round(w((l + h) / 2) * r.uniform(3, 9)), round(w((l + h) / 2) * r.uniform(12, 30))) for l, h in bands]
-        mx = max(m1 + m2 for _, _, m1, m2 in rowsd) or 1
-        fmt = (lambda v: f"${v:,.0f}") if us else (lambda v: f"{v / 10000:,.1f}만원".replace(".0만", "만") if v >= 10000 else f"{v:,.0f}원")
-        t1, t2 = sum(x[2] for x in rowsd), sum(x[3] for x in rowsd)
-        above = sum(m1 + m2 for l, h, m1, m2 in rowsd if l > a)
-        body = ""
-        for l, h, m1, m2 in reversed(rowsd):
-            tags = "".join(dk.pill(t, k, bare=True) for t, k, on in (("지금 가격", "area", l <= cur < h), ("내 매수가", "uncertain", l <= a < h)) if on)
-            body += (f'<div style="display:flex;align-items:flex-start;gap:10px;padding:8px 0;border-top:1px solid #F1F5F9;">'
-                     f'<span style="flex:0 0 136px;min-width:0;"><span style="display:block;font-family:var(--num);font-size:14px;line-height:20px;color:#111;white-space:nowrap;">{fmt(l)} ~ {fmt(h)}</span>'
-                     + (f'<span style="display:block;margin-top:3px;">{dk.pill_row(tags)}</span>' if tags else "") + '</span>'
-                     f'<span style="flex:1;min-width:0;"><span style="display:flex;height:12px;margin:4px 0 4px;background:#F1F5F9;border-radius:3px;overflow:hidden;">'
-                     f'<i style="width:{m1 / mx * 100:.1f}%;background:{C1};"></i><i style="width:{m2 / mx * 100:.1f}%;background:{C2};"></i></span>'
-                     f'<span style="display:block;font-family:var(--num);font-size:13px;line-height:19px;color:#6B7280;white-space:nowrap;">회원 {m1}명 · 모의투자 {m2}명</span></span></div>')
-        legend = (f'<div style="display:flex;flex-wrap:wrap;gap:4px 14px;margin:0 0 6px;font-size:13px;line-height:19px;color:#6B7280;">'
-                  f'<span style="display:inline-flex;align-items:center;gap:5px;"><i style="width:9px;height:9px;border-radius:50%;background:{C1};"></i>매수 가격대를 공개한 회원 {t1}명</span>'
-                  f'<span style="display:inline-flex;align-items:center;gap:5px;"><i style="width:9px;height:9px;border-radius:50%;background:{C2};"></i>모의투자 회원 {t2}명</span></div>')
-        saytxt = IR.says(f"{esc(s['n'])} 회원 {t1 + t2}명 가운데 <b>{above}명</b>이 내 매수가보다 높은 가격대에서 샀어요.")
-        panes += (f'<div data-bd="{esc(s["s"])}"{"" if first else " hidden"}>'
-                  f'<div style="padding:12px 12px 4px;background:#fff;border:1px solid #E2E8F0;border-radius:10px;">{legend}{body}</div>{saytxt}</div>')
-        chips += f'<a role="button" aria-pressed="{"true" if first else "false"}" data-bd-pick="{esc(s["s"])}">{esc(s["n"])}</a>'
-        first = False
+    """`다른 회원은 어느 가격대에 샀나?` (12-19 사용자) — 보유 종목마다 가격대별 사람 수(MS.band_pane), 종목은 알약으로 고른다. 같은 칸이 종목 페이지 `오늘` 탭 끝에도 있다."""
+    chips, panes = "", ""
+    for n, (s, q, a) in enumerate(held):
+        pane, tot, above = MS.band_pane(s, a)
+        panes += (f'<div data-bd="{esc(s["s"])}"{"" if n == 0 else " hidden"}>{pane}'
+                  + IR.says(f"{esc(s['n'])} 회원 {tot}명 가운데 <b>{above}명</b>이 내 매수가보다 높은 가격대에서 샀어요.") + '</div>')
+        chips += f'<a role="button" aria-pressed="{"true" if n == 0 else "false"}" data-bd-pick="{esc(s["s"])}">{esc(s["n"])}</a>'
     js = ("<script>(function(){document.addEventListener('click',function(e){var a=e.target.closest('[data-bd-pick]');if(!a)return;var box=a.closest('[data-bd-box]');"
           "box.querySelectorAll('[data-bd-pick]').forEach(function(x){x.setAttribute('aria-pressed',x===a?'true':'false');});"
           "box.querySelectorAll('[data-bd]').forEach(function(x){x.hidden=x.getAttribute('data-bd')!==a.getAttribute('data-bd-pick');});});})();</script>")

@@ -723,6 +723,15 @@ def stock_page(base, out, s, hold, demo):
            "b.classList.toggle('mi-folded',!!f);try{localStorage.setItem(K,f?'1':'0');}catch(e){}});})();</script>")
     page = open(base, encoding="utf-8").read()
     page = re.sub(r"<body", f'<body data-mi-demo="{demo}"', page, count=1)
+    # `오늘` 탭 끝 = 회원 매수 가격대(가격대별 사람 수 — MY 투자 분석의 같은 칸, 12-19). 누구나 보고, 내 매수가 라벨은 가진 사람에게만
+    band = dk.section("회원 매수 가격대", '<div data-cards="1" style="margin:0 0 8px;">' + MS.band_pane(s, avg)[0] + '</div>', tab="오늘", one_line=True)
+    cut = page.find('<h2 data-tab="매수의견"') if s["m"] == "us" else -1
+    if cut < 0:   # 한국 종목 페이지 = 둘째 탭 머리 앞
+        tabs = [m for m in re.finditer(r'<h2 data-tab="([^"]*)"', page)]
+        nxt = next((m for m in tabs if m.group(1) != tabs[0].group(1)), None) if tabs else None
+        cut = nxt.start() if nxt else -1
+    if cut >= 0:
+        page = page[:cut] + band + page[cut:]
     page = page.replace("</body>", BAR_CSS + bar + order_sheet(s, q, avg, day, why) + ORDER_JS + nav_html("a", "stock", unread=True) + "</body>", 1)
     open(os.path.join(OUT, out), "w", encoding="utf-8").write(page)
     print(f"[모의투자] {out}")
