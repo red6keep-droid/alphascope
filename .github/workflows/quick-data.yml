@@ -374,6 +374,7 @@ jobs:
           DART_API_KEY: ${{ secrets.DART_API_KEY }}   # 공시 원문(공급계약 상대 · 증권신고서 보호예수 · 신용등급) — dart_docs
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}   # 자유 문장 공시(투자판단 · 판결) 방향 읽기 — 사슬 disclosure-read(3.1 lite → 3.5 lite), 하루 2 ~ 10회
           EDGAR_USER_AGENT: ${{ secrets.EDGAR_USER_AGENT }}   # 접수 시각 · 8-K 원문 받을 때 우리를 밝히는 이름의 연락처 — kr_filing_times · edgar_docs
+          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}   # 기사 사슬 읽기(블로그 Firestore chains — 읽기만) — news_chain_pairs
         run: |
           # 한국 접수 시각 — DART 날짜별 화면에서 어제 · 오늘의 접수 번호별 시각(아래 공시 기록이 줄에 붙인다). 쪽 사이 1초 · AI 0
           python experiments/kr_filing_times.py --rec "${{ steps.state.outputs.rec }}" || echo "::warning::접수 시각 못 받음 — 공시 기록은 시각 없이 그대로"
@@ -388,6 +389,8 @@ jobs:
           python experiments/edgar_free_text.py --rec "${{ steps.state.outputs.rec }}" || echo "::warning::8-K 자유 문장 읽기 실패 — 공시 기록은 그대로"
           # 공시 사슬 — 같은 일의 단계(시작 · 진행 · 끝 · 끊김)끼리 짝을 지어 records/chains 에 덧붙임. 새 수집 · AI 0
           python experiments/chain_records.py --rec "${{ steps.state.outputs.rec }}" || echo "::warning::사슬 기록 실패 — 공시 기록은 그대로"
+          # 기사 사슬 받기(블로그 Firestore chains → records/chains/news) · 기사 ↔ 공시 사슬 짝짓기(records/chain_pairs). Firestore 읽기 회차마다 약 120 · AI 0
+          python experiments/news_chain_pairs.py --rec "${{ steps.state.outputs.rec }}" || echo "::warning::기사 사슬 짝짓기 실패 — 공시 사슬은 그대로"
           # 다른 종류 사슬 — X1 조달 → 쓰임 · X2 시설 투자 → 수주 · X3 구조조정 · X4 실적 → 증권사 · X5 매각 → 주주환원 · X6 거래처 → records/cross. 새 수집 · AI 0
           python experiments/cross_records.py --rec "${{ steps.state.outputs.rec }}" --kr-broker experiments/kr-stocks/data/broker_tg.json \
             --us-broker /tmp/usbroker || echo "::warning::다른 종류 사슬 실패 — 공시 기록은 그대로"
