@@ -131,16 +131,19 @@ def won(v):
     return f"{a:,}억원" if a else f"{b:,}만원"
 
 
-UP_IMG = "../../comments/output/stickers/c_up_book.webp"   # 책 읽는 상승이(댓글 스티커 사본, 자산 대장 `차트 책 읽기 · 공부`)
+UP_IMG = "say/c_up_say_{}.webp"   # 말풍선 상승이 여섯 컷 — 원본 = course/chars, 목업 사본 = output/say(목업 서버가 course 를 열지 않음)(12-19 사용자 그림, 자산 대장 `말풍선 상승이`) — 책 그림(c_up_book) 대신
+# 어디에 = 맨 위 말풍선 손가락(알려 줌) · `가만히 있었다면` 맨 위 말풍선 지시봉(말풍선 쪽을 가리킴) · 하위 탭마다 하나(수익 막대그래프 팻말 · 살 때 클립보드 · 팔 때 망원경 · 거래 방식 돋보기)
+SAY_IMG = {"top": "finger", "c1": "point", "수익": "bars", "살 때": "clip", "팔 때": "scope", "거래 방식": "look"}
+SAY_DEF = "@@SAY_IMG@@"   # 카드 말풍선 자리 표시 — 탭으로 묶을 때 그 탭 그림으로 바꾼다
 
 
-def says(text, big=False):
+def says(text, big=False, img=None):
     """카드 끝 상승이 한마디 — 흰 말풍선(외곽선) + 오른쪽 꼬리, 캐릭터는 오른쪽. 기록에서 보이는 것까지만(종목 · 거래 권유 없음)."""
     return (f'<div style="display:flex;align-items:center;gap:12px;margin:10px 0 0;">'
             f'<div style="position:relative;flex:1;min-width:0;padding:8px 12px;border-radius:10px;background:#fff;border:1px solid #E2E8F0;font-size:{16 if big else 15}px;line-height:{24 if big else 23}px;color:#111;word-break:keep-all;">'
             f'<span aria-hidden="true" style="position:absolute;right:-6px;top:50%;margin-top:-5px;width:10px;height:10px;background:#fff;border-top:1px solid #E2E8F0;border-right:1px solid #E2E8F0;transform:rotate(45deg);"></span>'
             f'<span style="position:relative;display:block;">{text}</span></div>'
-            f'<img src="{UP_IMG}" alt="상승이" width="44" height="44" style="flex:none;display:block;width:44px;height:44px;"></div>')
+            f'<img src="{UP_IMG.format(img) if img else SAY_DEF}" alt="상승이" width="44" height="44" style="flex:none;display:block;width:44px;height:44px;"></div>')
 
 
 def top_bubble(line1, line2):
@@ -149,7 +152,7 @@ def top_bubble(line1, line2):
             f'<div style="position:relative;flex:1;min-width:0;padding:10px 14px;border-radius:12px;background:#F1F5F9;color:#111;font-size:16px;line-height:24px;">'
             f'<span aria-hidden="true" style="position:absolute;right:-6px;top:50%;margin-top:-6px;width:12px;height:12px;background:#F1F5F9;transform:rotate(45deg);"></span>'
             f'<span style="position:relative;display:block;">{line1}</span><span style="position:relative;display:block;font-weight:700;">{line2}</span></div>'
-            f'<img src="{UP_IMG}" alt="상승이" width="56" height="56" style="flex:none;display:block;width:56px;height:56px;"></div>')
+            f'<img src="{UP_IMG.format(SAY_IMG["top"])}" alt="상승이" width="56" height="56" style="flex:none;display:block;width:56px;height:56px;"></div>')
 
 
 PIE, RING = 138, 97   # 원형 그래프 지름 = 전망 성적표 부품(120 · 84)보다 15% 크게, 가운데 숫자 크기는 그대로 (12-19 사용자)
@@ -267,7 +270,7 @@ def body(who=None, hold=False, tabs=None):
     line1 = dk.trend_card("", ["1월", "", "3월", "", "5월", "", "7월", "", "9월", "", "", "12월"], [("내 수익률", me, dk.CHART_MAIN, "solid"), ("가만히 있었다면", still, dk.CHART_CMP, "dash")],
                           lambda v: f"{v:+.1f}%", ends_only=True)
     c1 = Q("가만히 있었다면 어땠나?", f"{abs(diff):.1f}%p {'높음' if diff >= 0 else '낮음'}", [
-        (says(f"올해 {len(buys) + len(sells)}번 거래한 수익률은 {B(f'{me[-1]:+.1f}%')}예요. 올해 첫날 가진 종목을 그대로 뒀다면 {B(f'{still[-1]:+.1f}%')}였어요.", big=True), "html"),   # 펼치면 바로 말풍선 (12-19 사용자)
+        (says(f"올해 {len(buys) + len(sells)}번 거래한 수익률은 {B(f'{me[-1]:+.1f}%')}예요. 올해 첫날 가진 종목을 그대로 뒀다면 {B(f'{still[-1]:+.1f}%')}였어요.", big=True, img=SAY_IMG["c1"]), "html"),   # 펼치면 바로 말풍선 (12-19 사용자)
         ("row", "올해 가장 크게 줄었던 폭", f"{dd * 100:+.1f}%", f"{mon(max(dd_pk, 1))}월 가장 높았던 날 → {mon(dd_lo)}월 가장 낮았던 날 · "
          + (f"회복까지 {cal(back - dd_lo)}일" if back else "아직 그 높이로 돌아오지 않음")),
         (T("올해 수익률 흐름 (단위 : %)") + line1, "html"),
@@ -597,8 +600,9 @@ def body(who=None, hold=False, tabs=None):
               ("살 때", [c5, c10, c12, c6]),
               ("팔 때", [c3, c4, c16, c13]),
               ("거래 방식", [c11, c2, c17, c18])]
-    cards = PIE_MOTION + (tabs("ira", [(nm, tri("".join(cs))) for nm, cs in GROUPS], top=0, content=True) if tabs
-             else tri("".join("".join(cs) for _, cs in GROUPS)))
+    tab_html = lambda nm, cs: tri("".join(cs)).replace(SAY_DEF, UP_IMG.format(SAY_IMG[nm]))   # noqa: E731
+    cards = PIE_MOTION + (tabs("ira", [(nm, tab_html(nm, cs)) for nm, cs in GROUPS], top=0, content=True) if tabs
+                          else "".join(tab_html(nm, cs) for nm, cs in GROUPS))
     share = ('<div style="display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 14px;padding:12px 14px;border:1px solid #E2E8F0;border-radius:10px;background:#fff;">'
              '<span style="min-width:0;"><b style="display:block;font-size:16px;line-height:24px;color:#111;">성적표 공개</b>'
              '<small style="display:block;font-size:13px;line-height:19px;color:#6B7280;">켜면 내 프로필에서 다른 회원도 봅니다</small></span>'
