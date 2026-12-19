@@ -193,7 +193,7 @@ DN_IMG = "say/c_down_say_{}.webp"   # 말풍선 하락이 여섯 컷(상승이�
 DN_READY = all(os.path.exists(os.path.join(HERE, "output", DN_IMG.format(k))) for k in ("look", "clip", "point", "scope", "bars", "finger"))   # 카드 말풍선 자리 표시 — 탭으로 묶을 때 그 탭 그림으로 바꾼다
 
 
-GROUP_TILE = {"positive": "rgba(194,65,12,.3)", "negative": "rgba(26,115,232,.3)", "uncertain": "rgba(109,40,217,.3)"}   # nvda-report/render_html.GROUP_TILE 사본(렌더러를 통째로 읽지 않으려고) — 회색 카드 = 검정 30%
+GROUP_TILE = {"positive": "rgba(194,65,12,.4)", "negative": "rgba(26,115,232,.4)", "uncertain": "rgba(109,40,217,.4)"}   # nvda-report/render_html.GROUP_TILE 색 · 농도 30 → 40%(12-20 사용자: 10% 진하게) — 회색 카드 = 검정 40%
 Q_ICON = {   # 질문 앞 그림 = 공용 아이콘 자산(dk.ICON_GLYPHS)에서 뜻으로 고름 (12-19)
     "가만히 있었다면 어땠나?": "clock", "지수에 넣었다면 어땠나?": "pulse", "수익은 몇 종목에서 나왔나?": "pie",
     "수익 난 거래와 손실 난 거래, 횟수와 크기는?": "bars", "미국과 한국, 어느 쪽에서 더 벌었나?": "scale", "미국 종목 수익 중 환율의 수익은 얼마인가?": "dollar",
@@ -359,7 +359,7 @@ def _cards(S, tabs, mkinds, spec=False):
         lines = [(re.sub("(" + re.escape(TT) + "|" + re.escape(TT2) + r")([^<]*)</span>", lambda m: m.group(1) + small(m.group(2)) + "</span>", t[0]), "html")
                  if isinstance(t, tuple) and len(t) == 2 and t[1] == "html" and (TT in t[0] or TT2 in t[0]) else t for t in lines]
         icon = (f'<span aria-hidden="true" style="display:inline-flex;align-items:center;justify-content:center;flex:none;width:20px;height:20px;margin:2px 6px 0 0;'
-                f'background:{GROUP_TILE.get(theme, "rgba(17,17,17,.3)")};border-radius:5px;color:#fff;">'
+                f'background:{GROUP_TILE.get(theme, "rgba(17,17,17,.4)")};border-radius:5px;color:#fff;">'
                 f'<svg viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="display:block;">{g}</svg></span>')
         h = (f'<div style="margin:0 0 7px;">' + head16(MF.cards.question_card(title.replace(",¶", "¶"), ans, theme,   # 줄 끝 쉼표 없음 (12-19 사용자)   # 카드 사이 = 위 10 → 7 (−3, 12-19 사용자)
              {"up": dk.UP, "down": dk.DOWN}.get(tone, "#111"), gap(lines), opened=opened), icon) + '</div>')
