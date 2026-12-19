@@ -202,7 +202,7 @@ Q_ICON = {   # 질문 앞 그림 = 공용 아이콘 자산(dk.ICON_GLYPHS)에서
     "매도한 종목을 재매수하나? 더 비싸게 재매수하나?": "won", "손실 난 종목을 얼마나 오래 들고 있나?": "calendar",
     "나는 어떤 방식으로 거래하나?": "person", "얼마나 자주 매수 · 매도했나?": "volume", "한 종목 · 한 업종에 얼마나 몰려 있나?": "pie",
     "지수가 크게 하락한 날, 내 종목은 얼마나 하락했나?": "gauge"}
-SAY_PX = 69   # 말풍선 캐릭터 = 차트 읽기 상승이(86px)보다 20% 작게 (12-19 사용자)
+SAY_PX = 72   # 말풍선 캐릭터 = 차트 읽기 상승이(86px)보다 20% 작게(12-19) → 5% 크게(12-20 사용자)
 
 
 def says(text, big=True, img=None):
@@ -221,7 +221,7 @@ def top_bubble(line1, line2):
             f'<div style="position:relative;flex:1;min-width:0;padding:10px 14px;border-radius:12px;background:#F1F5F9;color:#111;font-size:16px;line-height:24px;">'
             f'<span aria-hidden="true" style="position:absolute;right:-6px;top:50%;margin-top:-6px;width:12px;height:12px;background:#F1F5F9;transform:rotate(45deg);"></span>'
             f'<span style="position:relative;display:block;">{line1}</span><span style="position:relative;display:block;font-weight:700;">{line2}</span></div>'
-            f'<img src="{UP_IMG.format(SAY_IMG["top"])}" alt="상승이" width="56" height="56" style="flex:none;display:block;width:56px;height:56px;"></div>')
+            f'<img src="{UP_IMG.format(SAY_IMG["top"])}" alt="상승이" width="59" height="59" style="flex:none;display:block;width:59px;height:59px;"></div>')
 
 
 PIE, RING = 138, 97   # 원형 그래프 지름 = 전망 성적표 부품(120 · 84)보다 15% 크게, 가운데 숫자 크기는 그대로 (12-19 사용자)
