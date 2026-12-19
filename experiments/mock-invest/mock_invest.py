@@ -5,7 +5,7 @@
 화면:
   mock_invest-start.html    설정 — 모의투자 소개 · 규칙 요약 · `10억원 받고 시작하기` (아직 안 켠 회원)
   mock_invest-nvda.html     엔비디아 종목 페이지 + 아래 `모의투자` 줄 → 매수 창 열림
-  mock_invest-005930.html   삼성전자 종목 페이지 + 매도 창 열림 (증권거래세 · 살 때 적은 이유)
+  mock_invest-005930.html   삼성전자 종목 페이지 + 매도 창 열림 (증권거래세 · 매수할 때 적은 이유)
   mock_invest-wallet.html   지갑 — 탭 자산 · 세금 · 기록 · 순위(잠김) · 설정
   mock_invest-ranking.html  순위가 열린 뒤 (참가자 100명 넘음)
 값은 전부 예시: 가격 = 검색 색인 종가, 환율 = 11-06 KRW=X, 보유 · 거래 · 별명 = 지어낸 값. 인터넷 · AI 0.
@@ -362,10 +362,10 @@ def tax_tab():
     calc = calc.replace("vertical-align:top;", "vertical-align:middle;")   # 이름 옆 보조 글(`기본 공제 | 1년 1회`) = 이름과 세로 가운데 (12-17 사용자)
     calc = calc.replace(f'<span style="display:block;color:{dk.SUB};', f'<span style="display:block;margin-top:3px;color:{dk.SUB};')   # 이름 아래로 내려간 보조 줄(`세율 22%` 아래) = 이름과 3 띄움 (12-17 사용자)
     calc_card = f'<div data-cards="1" style="margin:0 0 8px;"><span data-grid="2" style="{dk.MULTI}">{calc}</span></div>'
-    note = (f'<p style="{MS.SMALL}">{dk.INFO_ICON}수수료 · 환전 비용은 키움증권 영웅문S# 기본 요율(이벤트 우대 없음) 그대로입니다. 아직 팔지 않은 종목의 이익 · 손실은 올해 세금에 들어가지 않습니다. 판 금액과 산 금액은 각각 그날 환율로 원화로 바꿔 계산합니다.</p>')
+    note = (f'<p style="{MS.SMALL}">{dk.INFO_ICON}수수료 · 환전 비용은 키움증권 영웅문S# 기본 요율(이벤트 우대 없음) 그대로입니다. 아직 매도하지 않은 종목의 이익 · 손실은 올해 세금에 들어가지 않습니다. 매도 금액과 매수 금액은 각각 그날 환율로 원화로 바꿔 계산합니다.</p>')
     # 올해 낸 비용 = MY 수익 탭 `올해 낸 수수료 · 세금은?` 과 같은 꼴(※ 제목 + 끝 ? · 점 줄 · 이름 15 · 금액 16), 보조 글은 ? 툴팁으로 (12-17 사용자)
     paid = [("매매 수수료", "미국 0.25% · 한국 0.015%", 2_467_000), ("환전 비용", "1달러마다 매매기준율의 1%", 5_210_000),
-            ("배당 세금", "미국 15% · 한국 15.4%", 165_000), ("증권거래세", "한국 주식 팔 때 0.20% · 올해 판 것 없음", 0)]   # 예시 거래 기록(record_tab)으로 계산한 값
+            ("배당 세금", "미국 15% · 한국 15.4%", 165_000), ("증권거래세", "한국 주식 매도 금액의 0.20% · 올해 매도 없음", 0)]   # 예시 거래 기록(record_tab)으로 계산한 값
     paid_tip = "\n".join(f"· {n} : {sub}" for n, sub, _ in paid)
     paid_card = f'<div data-cards="1" style="margin:0 0 8px;"><span data-grid="2" style="{dk.MULTI}">{dot_rows([(n, v) for n, _, v in paid])}</span></div>'
     return dk.section("세금", head + when + calc_card + note + small_head("올해 낸 비용은?", paid_tip, fold=paid_card), one_line=True, tab="세금")
@@ -516,12 +516,12 @@ def ranking_page():
 def start_page():
     rules = [("체결", "주문한 뒤 처음 오는 장 마감 종가로 체결됩니다. 장중 체결은 없습니다."),
              ("비용 · 세금", "키움증권 앱 기본 수수료(한국 0.015% · 미국 0.25%) · 환전 비용 1% · 증권거래세 0.20% · 배당 세금 · 미국 주식 양도세(250만원 공제 뒤 22%)를 실전처럼 뗍니다."),
-             ("달러", "미국 주식은 달러로 사고, 판 금액은 달러로 남습니다. 환율이 수익과 세금에 들어갑니다."),
+             ("달러", "미국 주식은 달러로 매수하고, 매도 금액은 달러로 남습니다. 환율이 수익과 세금에 들어갑니다."),
              ("다시 시작", "충전은 없습니다. 1년에 2번 10억원으로 다시 시작할 수 있고, 지난 기록은 남습니다."),
              ("순위", "참가자가 100명이 되면 열립니다. 별명과 성적만 보입니다.")]
     out = "".join(dk.crow(esc(n), "", esc(t), first=(i == 0), sub_block=True) for i, (n, t) in enumerate(rules))
     card = f'<div data-cards="1" style="margin:0 0 8px;"><span data-grid="2" style="{dk.MULTI}">{out}</span></div>'
-    body = (f'<p data-seo-lead="1" style="{dk.SEO_LEAD}">가상의 10억원으로 블로그의 853개 종목을 실전 규칙 그대로 사고팔아 봅니다. 내 생각이 맞았는지, 몇 년 동안 시장보다 잘했는지 기록으로 남습니다.</p>'
+    body = (f'<p data-seo-lead="1" style="{dk.SEO_LEAD}">가상의 10억원으로 블로그의 853개 종목을 실전 규칙 그대로 매수 · 매도해 봅니다. 내 생각이 맞았는지, 몇 년 동안 시장보다 잘했는지 기록으로 남습니다.</p>'
             + dk.cards(dk.dcard(f'<div style="display:flex;justify-content:space-between;align-items:center;gap:12px;"><span style="min-width:0;"><span style="display:block;font-size:17px;line-height:24px;font-weight:700;color:#111;">모의투자 켜기</span>'
                                 f'<span style="display:block;font-size:{dk.TINY};line-height:{dk.LH_TINY};color:{dk.NOTE};">켜면 종목 페이지 아래에 매수 · 매도 줄이 생깁니다</span></span>{switch(False)}</div>', "neutral"))
             + dk.section("어떻게 하나요?", card, one_line=True)
@@ -633,9 +633,9 @@ def order_sheet(s, held_q, avg, bought_day, why):
            f'<div class="mi-chips" data-mi-for="buy">{chips}</div>'
            f'<div class="mi-rows mi-calc"><div data-mi-calc="buy"></div>{when}</div>'
            f'<label class="mi-lab">매수 이유 (선택)</label><div class="mi-whys" data-mi-whys="buy">{whys(BUY_WHY)}</div>'
-           f'<label class="mi-lab">매수 이유 메모 (선택 · 본인만 봄 · 팔 때 다시 보여 드립니다)</label>'
+           f'<label class="mi-lab">매수 이유 메모 (선택 · 본인만 봄 · 매도할 때 다시 보여 드립니다)</label>'
            f'<input class="mi-inp" style="font-size:16px;margin:0 0 12px;" maxlength="100" placeholder="예: 다음 실적 발표 전까지 들고 간다"></div>')
-    why_box = (f'<div class="mi-why"><b>{esc(bought_day)}에 살 때 적은 이유</b><br>“{esc(why)}”</div>') if why else ""
+    why_box = (f'<div class="mi-why"><b>{esc(bought_day)} 매수할 때 적은 이유</b><br>“{esc(why)}”</div>') if why else ""
     sell = (f'<div data-mi-side="sell" hidden>'
             f'<label class="mi-lab">수량 (주)</label><input class="mi-inp" data-mi-q="sell" inputmode="numeric" value="{500 if m == "kr" else 400}">'
             f'<div class="mi-chips" data-mi-for="sell">{chips}</div>'
