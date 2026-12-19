@@ -161,7 +161,9 @@ def two_rings(items, word):
     return f'<div style="display:flex;gap:6px;padding:14px 8px 12px;background:#fff;border:1px solid #E2E8F0;border-radius:10px;">{cells}</div>'
 
 
-def body():
+def body(who=None):
+    """who = 다른 회원 성적표로 그릴 때 맨 위에 둘 회원 카드 HTML (12-19 사용자 — 순위 줄의 별명을 누르면 열리는 화면).
+    내 성적표에만 `성적표 공개` 스위치를 두고, 다른 회원 성적표에서는 `내 수익률` 을 `수익률` 로 적는다."""
     S = pick()
     P, buys, sells, V, H = S["P"], S["buys"], S["sells"], S["V"], S["H"]
     pc = lambda a, b: round(a / b * 100) if b else 0   # noqa: E731
@@ -254,10 +256,14 @@ def body():
         say(f"가장 자주 고른 이유는 {B(most[0])}({most[2]}건)이에요. 수익 난 비율이 가장 높은 갈래는 {B(best[0])}({pc(best[1], best[2])}%), "
             f"가장 낮은 갈래는 {B(worst[0])}({pc(worst[1], worst[2])}%)였어요.")])
 
-    note = ('<div style="margin:0 0 14px;padding:12px 14px;border-radius:10px;background:#F8FAFC;border:1px dashed #CBD5E1;font-size:14px;line-height:21px;color:#475569;word-break:keep-all;">'
-            '<b style="display:block;color:#111;">목업 안내 · 예시 = 올해 100번 거래한 회원</b>'
+    nbox = '<div style="margin:0 0 14px;padding:12px 14px;border-radius:10px;background:#F8FAFC;border:1px dashed #CBD5E1;font-size:14px;line-height:21px;color:#475569;word-break:keep-all;">'
+    note = (nbox + '<b style="display:block;color:#111;">목업 안내 · 예시 = 올해 100번 거래한 회원</b>'
             '다른 탭의 예시 회원(거래 8건)과 다른 사람입니다. 가격 · 거래는 만든 값이고, 숫자는 전부 거래 100번에서 센 값입니다. '
             '이유 갈래는 주문 창에서 고른 값입니다(매수 5갈래 · 매도 4갈래).</div>')
+    if who:   # 다른 회원 성적표 = 주소 끝 `?n=별명` 으로 누구인지 정하고, 기록은 아직 같은 예시 하나를 보여 준다
+        note = (nbox + '<b style="display:block;color:#111;">목업 안내 · 다른 회원 성적표</b>'
+                '순위에서 별명을 누르면 열리는 화면입니다. 어느 별명을 눌러도 같은 예시 기록(올해 100번 거래한 회원)을 보여 줍니다. '
+                '실제로는 그 회원의 거래 기록에서 셉니다.</div>')
     share = ('<div style="display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 14px;padding:12px 14px;border:1px solid #E2E8F0;border-radius:10px;background:#fff;">'
              '<span style="min-width:0;"><b style="display:block;font-size:16px;line-height:24px;color:#111;">성적표 공개</b>'
              '<small style="display:block;font-size:13px;line-height:19px;color:#6B7280;">켜면 내 프로필에서 다른 회원도 봅니다</small></span>'
@@ -266,6 +272,8 @@ def body():
              "<script>(function(){var s=document.querySelector('[data-ir-sw]');if(!s)return;s.addEventListener('click',function(){var on=s.getAttribute('aria-checked')!=='true';"
              "s.setAttribute('aria-checked',on);s.style.background=on?'#111':'#CBD5E1';s.firstChild.style.left=on?'23px':'3px';});})();</script>")
     head = top_bubble(f"올해 {len(buys) + len(sells)}번 거래했어요.", f"가만히 있었다면 수익률은 {still[-1]:+.1f}%예요.")
+    if who:   # 회원 카드 → 목업 안내 → 본문
+        return (who + note + head + c1 + c2 + c3 + c4 + c5).replace("내 수익률", "수익률")
     return note + share + head + c1 + c2 + c3 + c4 + c5
 
 

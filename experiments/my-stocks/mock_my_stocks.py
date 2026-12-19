@@ -75,9 +75,14 @@ def won_html(v, px, small=2):
     return f'{abs(v):,.0f}{won_unit(px, small)}'
 
 
+def unit(word, px, small=2):
+    """숫자 뒤 단위 조각(`원` · `위` …) — 보통 굵기 · 숫자보다 small px 작게 · 앞에 한 칸 (12-19 사용자)."""
+    return f'<span style="font-weight:400;font-size:{px - small}px;"> {word}</span>'
+
+
 def won_unit(px, small=2):
     """숫자를 이미 만들어 둔 자리에 붙이는 `원` 조각 — won_html 과 같은 꼴."""
-    return f'<span style="font-weight:400;font-size:{px - small}px;"> 원</span>'
+    return unit("원", px, small)
 
 
 def won(v):
