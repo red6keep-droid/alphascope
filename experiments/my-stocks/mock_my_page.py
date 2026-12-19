@@ -183,6 +183,15 @@ WHAT = (("bars", "수익금 · 수익률", "적어 둔 수량 · 평균 매수�
         ("person", "로그인 없이", "적은 내용은 이 브라우저에만 저장합니다"),
         ("building", "계좌 연결 없음", "증권사 계좌는 연결하지 않습니다. 직접 적은 숫자만 씁니다"))
 
+# 시안(12-19) — 추가하면 볼 수 있는 것만 다섯 줄. `로그인 없이` · `계좌 연결 없음` 은 카드 아래 작은 글씨 한 줄로.
+WHAT_NEW_TITLE = "보유 종목을 추가하면 볼 수 있는 5가지"
+WHAT_NEW = (("bars", "수익금 · 수익률", "수량 · 평균 매수가만 적으면 매일 종가로 계산합니다. 미국 종목은 그날 환율로 원화까지 보여 줍니다"),
+            ("scale", "시장과 비교", "내 미국 종목은 S&P 500과, 한국 종목은 코스피와 한 그래프에 그립니다"),
+            ("news", "보유 종목 뉴스 · 실적 일정", "내 종목을 다룬 뉴스만 모으고, 실적 발표는 10일 전부터 남은 날을 셉니다"),
+            ("won", "배당 · 수수료 · 세금", "받은 배당과 올해 낸 수수료 · 세금을 따로 모아 보여 줍니다"),
+            ("pie", "거래 성적표", "수익 난 종목과 손실 난 종목 중 어느 쪽을 먼저 팔았는지, 판 종목이 뒤에 어떻게 됐는지 거래 기록에서 셉니다"))
+WHAT_NEW_FOOT = "로그인 · 증권사 계좌 연결 없이 씁니다. 적은 내용은 이 브라우저에만 저장합니다."
+
 
 FLOW_END = "2026-12-11"   # 목업 마지막 날(금)
 
@@ -554,15 +563,24 @@ def orange_btn(label, glyph, attrs=""):
             f'margin:14px auto 0;font-size:16px;line-height:24px;padding:11px 12px;text-decoration:none;background:{ORANGE};border-color:{ORANGE};color:#fff;">{icon}<span>{esc(label)}</span></a>')
 
 
-def what_card():
-    """`무엇을 하나요?` = 모의투자 빈 지갑 `주문 가능 금액` 카드와 같은 꼴 (12-18 사용자 확정) — 보유 종목 탭에만."""
+def what_card(title="무엇을 하나요?", items=None, foot="", demo=False):
+    """`무엇을 하나요?` = 모의투자 빈 지갑 `주문 가능 금액` 카드와 같은 꼴 (12-18 사용자 확정) — 보유 종목 탭에만.
+      foot = 카드 아래 작은 글씨 한 줄, demo = 그 아래 `예시 화면 보기` 한 줄(적어 둔 뒤 화면으로). 둘 다 12-19 시안."""
     rows = "".join(f'<span style="{dk.MULTI_ROW}{"" if i == 0 else dk.MULTI_SEP}align-items:flex-start;white-space:normal;">'
                    f'<span style="display:flex;align-items:flex-start;gap:6px;min-width:0;"><span style="flex:none;margin-top:1px;">{dk.soft_icon(k)}</span>'
                    f'<span style="min-width:0;"><span style="display:block;font-size:16px;line-height:24px;font-weight:700;color:#111;">{esc(n)}</span>'
                    f'<span style="display:block;font-size:{dk.TINY};line-height:{dk.LH_TINY};color:{dk.SUB};word-break:keep-all;">{esc(sb)}</span></span></span></span>'
-                   for i, (k, n, sb) in enumerate(WHAT))
-    return (f'<div style="display:flex;align-items:center;margin:24px 0 8px;padding:0 {dk.ALIGN_PX}px;">{dk.CHART_TITLE}무엇을 하나요?</span></div>'
-            f'<div data-cards="1" style="margin:0 0 8px;"><span style="{dk.MULTI}">{rows}</span></div>')
+                   for i, (k, n, sb) in enumerate(items or WHAT))
+    note = (f'<p style="{MS.SMALL}margin:0 0 8px;padding:0 {dk.ALIGN_PX}px;word-break:keep-all;">{esc(foot)}</p>' if foot else "")
+    see = (f'<p style="{MS.SMALL}text-align:center;padding-left:0;margin:16px 0 8px;">추가하면 어떤 화면이 되나요? '
+           f'<a href="mock_my-page.html" style="{WG.M.A2HS_BTN}text-decoration:none;">예시 화면 보기</a></p>' if demo else "")
+    return (f'<div style="display:flex;align-items:center;margin:24px 0 8px;padding:0 {dk.ALIGN_PX}px;">{dk.CHART_TITLE}{esc(title)}</span></div>'
+            f'<div data-cards="1" style="margin:0 0 8px;"><span style="{dk.MULTI}">{rows}</span></div>{note}{see}')
+
+
+def plan_tag(t):
+    """시안 이름표 — 목업에서만."""
+    return f'<p style="font-size:13px;line-height:19px;font-weight:700;color:#7C3AED;margin:28px 0 -14px;padding-left:{dk.ALIGN_PX}px;">{t}</p>'
 
 
 def empty_screen(head, img, btn, dots=(), extra="", center=False):
@@ -595,7 +613,10 @@ def hold_empty():
     dots = ["보유 종목 추가를 누르면 종목 · 수량 · 평균 매수가를 적는 칸이 열려요.",
             "종목 이름 몇 글자만 넣으면 목록에서 고를 수 있어요.",
             "하나만 적어도 수익금 · 수익률이 바로 나와요."]
-    return empty_screen("아직 적어 둔 종목이 없네요.<br>가진 종목을 적어 보세요!", "my_hold_note", btn, dots, extra=recv) + what_card()
+    return (empty_screen("아직 적어 둔 종목이 없네요.<br>가진 종목을 적어 보세요!", "my_hold_note", btn, dots, extra=recv)
+            + plan_tag("A안 (추천) — 볼 수 있는 것 5줄 + 아래 한 줄") + what_card(WHAT_NEW_TITLE, WHAT_NEW, WHAT_NEW_FOOT)
+            + plan_tag("B안 — A안 + 예시 화면 보기") + what_card(WHAT_NEW_TITLE, WHAT_NEW, WHAT_NEW_FOOT, demo=True)
+            + plan_tag("지금") + what_card())
 
 def hold_tab(held):
     """보유 종목 탭 — 두 상태. 입력 창(`보유 종목 추가`)은 늘 떠 있지 않고 `⊕ 보유 종목 추가`를 누를 때만 아래에서 올라온다.
@@ -1364,12 +1385,13 @@ def invest_new():
              f'<div style="margin-top:20px;text-align:left;background:#F1F5F9;border-radius:12px;padding:14px 14px;font-size:15px;line-height:22px;color:#333;white-space:normal;word-break:keep-all;">{dot_rows}</div>'
              f'<div style="height:12px;"></div></div>')
     # 주문 가능 금액 = 줄 앞 기본형 회색 원 아이콘(₩ · $) · 이름 아래 설명 · 오른쪽 금액 (12-18 사용자)
-    cash_rows = [("won", "원화", MS.won_html(MI.START, 16), "한국 주식을 살 때 씁니다"),
-                 ("dollar", "달러", MI.usd(0), "미국 주식을 사면 모자란 달러만큼 원화에서 자동으로 바뀝니다(체결 날 환율 · 환전 비용 1%)")]
+    cash_rows = [("won", "원화", MS.won_html(MI.START, 16), ""),   # 원화 설명 줄 = 뺌(누구나 아는 말) (12-19 사용자)
+                 ("dollar", "달러", MI.usd(0), "미국 주식을 매수할 때 부족한 달러만큼 원화에서 자동으로 환전됩니다")]
+    sub_line = lambda sb: (f'<span style="display:block;font-size:{dk.TINY};line-height:{dk.LH_TINY};color:{dk.SUB};word-break:keep-all;">{esc(sb)}</span>' if sb else "")   # 설명이 없으면 줄 자체를 두지 않는다
     cash = "".join(f'<span style="{dk.MULTI_ROW}{"" if i == 0 else dk.MULTI_SEP}align-items:flex-start;white-space:normal;">'
                    f'<span style="display:flex;align-items:flex-start;gap:6px;min-width:0;"><span style="flex:none;margin-top:1px;">{dk.soft_icon(k)}</span>'
                    f'<span style="min-width:0;"><span style="display:block;font-size:16px;line-height:24px;font-weight:700;color:#111;">{esc(n)}</span>'
-                   f'<span style="display:block;font-size:{dk.TINY};line-height:{dk.LH_TINY};color:{dk.SUB};word-break:keep-all;">{esc(sb)}</span></span></span>'
+                   f'{sub_line(sb)}</span></span>'
                    f'<span style="flex:none;font-size:16px;line-height:24px;font-weight:700;color:#111;white-space:nowrap;">{v}</span></span>'
                    for i, (k, n, v, sb) in enumerate(cash_rows))
     # 달러 미리 사 두기 = 카드 아래 흰 버튼 → `원화 → 달러 바꾸기` 창 (12-18 사용자: 실전처럼 환전 먼저도 되게, 자동 환전은 그대로)
