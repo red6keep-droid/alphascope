@@ -137,13 +137,22 @@ SAY_IMG = {"top": "finger", "c1": "point", "수익": "bars", "살 때": "clip", 
 SAY_DEF = "@@SAY_IMG@@"   # 카드 말풍선 자리 표시 — 탭으로 묶을 때 그 탭 그림으로 바꾼다
 
 
-SAY_PX = 86   # 말풍선 캐릭터 = 차트 읽기 상승이(인사 · 끝인사 86px)와 같은 크기 (12-19 사용자)
+GROUP_TILE = {"positive": "rgba(194,65,12,.3)", "negative": "rgba(26,115,232,.3)", "uncertain": "rgba(109,40,217,.3)"}   # nvda-report/render_html.GROUP_TILE 사본(렌더러를 통째로 읽지 않으려고) — 회색 카드 = 검정 30%
+Q_ICON = {   # 질문 앞 그림 = 공용 아이콘 자산(dk.ICON_GLYPHS)에서 뜻으로 고름 (12-19)
+    "가만히 있었다면 어땠나?": "clock", "지수에 넣었다면 어땠나?": "pulse", "수익은 몇 종목에서 나왔나?": "pie",
+    "수익 난 거래와 손실 난 거래, 횟수와 크기는?": "bars", "미국과 한국, 어느 쪽에서 더 벌었나?": "scale", "미국 종목 수익 중 환율 몫은 얼마인가?": "dollar",
+    "어떤 이유로 샀나?": "target", "상승한 뒤에 사나, 하락한 뒤에 사나?": "trend", "하락한 종목을 더 사나, 상승한 종목을 더 사나?": "trend_down",
+    "재료 방향대로 샀나, 내 판단으로 샀나?": "news", "수익 난 종목과 손실 난 종목, 어느 쪽을 먼저 팔았나?": "scale", "판 종목은 뒤에 어떻게 됐나?": "trend",
+    "판 종목을 다시 사나? 더 비싸게 사나?": "won", "손실 난 종목을 얼마나 오래 들고 있나?": "calendar",
+    "나는 어떤 방식으로 거래하나?": "person", "얼마나 자주 사고팔았나?": "volume", "한 종목 · 한 업종에 얼마나 몰려 있나?": "pie",
+    "지수가 크게 하락한 날, 내 종목은 얼마나 하락했나?": "gauge"}
+SAY_PX = 69   # 말풍선 캐릭터 = 차트 읽기 상승이(86px)보다 20% 작게 (12-19 사용자)
 
 
 def says(text, big=True, img=None):
     """카드 맨 앞 상승이 한마디 — 흰 말풍선(외곽선) + 오른쪽 꼬리, 캐릭터는 오른쪽. 기록에서 보이는 것까지만(종목 · 거래 권유 없음).
     모든 카드에서 펼치면 첫 줄(질문 카드 Q 가 앞으로 옮김) · 글자 16/24 (12-19 사용자)."""
-    return (f'<div data-say="1" style="display:flex;align-items:center;gap:8px;margin:4px 0 0;">'
+    return (f'<div data-say="1" style="display:flex;align-items:center;gap:8px;margin:24px 0 0;">'
             f'<div style="position:relative;flex:1;min-width:0;padding:8px 12px;border-radius:10px;background:#fff;border:1px solid #E2E8F0;font-size:{16 if big else 15}px;line-height:{24 if big else 23}px;color:#111;word-break:keep-all;">'
             f'<span aria-hidden="true" style="position:absolute;right:-6px;top:50%;margin-top:-5px;width:10px;height:10px;background:#fff;border-top:1px solid #E2E8F0;border-right:1px solid #E2E8F0;transform:rotate(45deg);"></span>'
             f'<span style="position:relative;display:block;">{text}</span></div>'
@@ -230,17 +239,28 @@ def body(who=None, hold=False, tabs=None):
         return out
     is_say = lambda t: isinstance(t, tuple) and len(t) == 2 and t[1] == "html" and t[0].startswith('<div data-say="1"')   # noqa: E731
 
-    def head16(h):   # 접힌 줄(summary) 안만 — 질문 · 답 18/30 → 16/24(옛 맨 위 말풍선 글자), 답 500 → 700 (12-19 사용자)
+    def head16(h, icon):   # 접힌 줄 질문 · 답 18/30 → 16/24, 답 500 → 700 · 질문 앞 아이콘 · 펼친 근거 줄 18/30 → 16/24 (12-19 사용자)
         a, b = h.split("<summary", 1)
         b, c = b.split("</summary>", 1)
         b = b.replace(f"font-size:{dk.EMPH_Q};", "font-size:16px;").replace(f"line-height:{dk.LH_EMPH_Q};", "line-height:24px;")
         b = b.replace(f"flex:none;white-space:nowrap;font-weight:{dk.STATE_ANS_W};", "flex:none;white-space:nowrap;font-weight:700;")
+        t0 = f"flex:1 1 auto;min-width:0;font-weight:{dk.STATE_TITLE_W};color:#111;font-size:16px;\">"
+        assert b.count(t0) == 1 and b.count('</span><span style="flex:none;white-space:nowrap;font-weight:700;') == 1
+        b = b.replace(t0, f"flex:1 1 auto;min-width:0;display:flex;align-items:flex-start;font-weight:{dk.STATE_TITLE_W};color:#111;font-size:16px;\">{icon}<span>")
+        b = b.replace('</span><span style="flex:none;white-space:nowrap;font-weight:700;', '</span></span><span style="flex:none;white-space:nowrap;font-weight:700;')
+        c = c.replace(f"font-size:{dk.EMPH_Q};line-height:{dk.LH_EMPH_Q};", "font-size:16px;line-height:24px;")   # 근거 줄(이름 · 값) = 질문과 같은 16
         return a + "<summary" + b.replace("¶", "<br>") + "</summary>" + c
 
     def Q(title, ans, lines, opened=True, tone="neutral"):
         lines = [t for t in lines if is_say(t)] + [t for t in lines if not is_say(t)]   # 말풍선 = 늘 내용 맨 앞
-        return (f'<div style="margin:0 0 10px;">' + head16(MF.cards.question_card(title, ans, {"up": "positive", "down": "negative"}.get(tone, "neutral"),
-                {"up": dk.UP, "down": dk.DOWN}.get(tone, "#111"), gap(lines), opened=opened)) + '</div>')
+        theme = {"up": "positive", "down": "negative"}.get(tone, "neutral")
+        # 질문 앞 아이콘 = 종목 페이지 `Newfact 신호는?` 분류 제목 아이콘 꼴(nvda render_html.group_head) — 20px 둥근 네모 · 흰 선 그림 12px, 면 = 카드 색의 진한 색 30%
+        g = dk.ICON_GLYPHS[Q_ICON[title.replace("¶", " ")]]
+        icon = (f'<span aria-hidden="true" style="display:inline-flex;align-items:center;justify-content:center;flex:none;width:20px;height:20px;margin:2px 6px 0 0;'
+                f'background:{GROUP_TILE.get(theme, "rgba(17,17,17,.3)")};border-radius:5px;color:#fff;">'
+                f'<svg viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="display:block;">{g}</svg></span>')
+        return (f'<div style="margin:0 0 7px;">' + head16(MF.cards.question_card(title, ans, theme,   # 카드 사이 = 위 10 → 7 (−3, 12-19 사용자)
+                {"up": dk.UP, "down": dk.DOWN}.get(tone, "#111"), gap(lines), opened=opened), icon) + '</div>')
     # 말풍선 속 수익률 = 부호 대신 삼각형(옆 숫자 높이의 80%, dk.tri_span) + 증감 색
     sgn = lambda v, px=16: (f"{abs(v):.1f}%" if round(v, 1) == 0 else   # noqa: E731
                             f'<span style="color:{dk.UP if v > 0 else dk.DOWN};white-space:nowrap;">{dk.tri_span(v > 0, px)}{abs(v):.1f}%</span>')
@@ -615,8 +635,11 @@ def body(who=None, hold=False, tabs=None):
               ("살 때", [c5, c10, c12, c6]),
               ("팔 때", [c3, c4, c16, c13]),
               ("거래 방식", [c11, c2, c17, c18])]
+    FIRST_OPEN = ("<script>(function(){document.addEventListener('click',function(e){var b=e.target.closest('[data-sub^=\"ira:\"]');if(!b)return;"
+                  "setTimeout(function(){var p=document.querySelector('[data-subp=\"'+b.getAttribute('data-sub')+'\"]');if(!p)return;"
+                  "p.querySelectorAll('details[data-acc]').forEach(function(d,i){var top=!d.parentElement.closest('details');if(top)d.open=(i===0);});},0);});})();</script>")   # 탭을 누를 때마다 첫 카드만 열림 (12-19 사용자)
     tab_html = lambda nm, cs: tri("".join(cs)).replace(SAY_DEF, UP_IMG.format(SAY_IMG[nm]))   # noqa: E731
-    cards = PIE_MOTION + (tabs("ira", [(nm, tab_html(nm, cs)) for nm, cs in GROUPS], top=16) if tabs   # 1단 탭 바로 아래 하위 탭 = `내가 쓴 글` · `내 전망` 과 같은 top 16
+    cards = PIE_MOTION + FIRST_OPEN + (tabs("ira", [(nm, tab_html(nm, cs)) for nm, cs in GROUPS], top=16) if tabs   # 1단 탭 바로 아래 하위 탭 = `내가 쓴 글` · `내 전망` 과 같은 top 16
                           else "".join(tab_html(nm, cs) for nm, cs in GROUPS))
     share = ('<div style="display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 14px;padding:12px 14px;border:1px solid #E2E8F0;border-radius:10px;background:#fff;">'
              '<span style="min-width:0;"><b style="display:block;font-size:16px;line-height:24px;color:#111;">성적표 공개</b>'
