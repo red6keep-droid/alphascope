@@ -15,6 +15,10 @@
            그 줄의 AI 답(ai_line · ai_dir)과 같은 원문을 같은 검사(check, known_side)에 다시 넣는다 — 첫 회차에 쪽을 알았다면 나왔을 값과 같다.
            결론이 나면 자유 문장 줄(line · dir · verdict · fix · side_from · pending)과 같은 공시의 자유 문장 사슬 줄(dir · lines · how)을 바꾼다.
            그 줄 날 뒤 공시로만 밝혀졌으면 줄은 유보 그대로 두고 `later`(나중에 밝혀진 것)에만 적는다(헌법 제4조 10항).
+  checks   점검 고침(상태 저장소 record-checks 브랜치 checks.jsonl — 비공개 ops/audit.py `grade` · ops/reread.py 가 덧붙임).
+           한 줄 = {n, kind(disclosure_docs/kr · free_text/us), id, set, chain_set, why, by(점검 · 규칙), fixed}. 그 줄 값을 set 으로 바꾸고
+           같은 공시의 사슬 줄(chains/kr 같은 id · chains/us 같은 id 의 자유 문장 줄)은 chain_set 으로. 같은 id 는 뒤 줄이 이김.
+           사람 점검은 정답이라 유보 여부와 상관없이 바꾼다(제4조 2항이 막는 것은 결과를 보고 뒤집기 — 점검은 원문 기준).
   news     기사 사슬 갱신 줄(chains/news_updates/kr, 수집기 82-3) `of: chains` → 원래 기사 사슬 줄(rid)의 칸을 바꿈.
            `of: facts`(기사 사실 방향 유보)는 사실 기록(kr-facts 브랜치)을 쓰는 kr_facts_store.py 가 적용한다 — 여기서는 세기만.
 
@@ -249,6 +253,30 @@ def free_pending(rec, today=None):
     return apply(rec, "free_text/us", ups, today), apply(rec, "chains/us", chain_ups, today), len(todo), wait, fail
 
 
+def checks(rec, path, today=None):
+    """점검 고침 줄 → 기록 줄 · 사슬 줄. (바꾼 기록 줄, 바꾼 사슬 줄, 고침 줄 수)."""
+    try:
+        rows = _read(path)
+    except OSError:
+        return 0, 0, 0
+    by_kind, chains = {}, {}
+    for c in rows:
+        kind, i = c.get("kind"), c.get("id")
+        if kind not in ("disclosure_docs/kr", "free_text/us") or not i or not isinstance(c.get("set"), dict):
+            continue
+        why = f"{c.get('by', '점검')} {c.get('fixed', '')} #{c.get('n', '')}: {str(c.get('why') or '')[:80]}"
+        by_kind.setdefault(kind, {})[i] = {"set": c["set"], "why": why, "by": c.get("by", "점검")}
+        if isinstance(c.get("chain_set"), dict):
+            ck = "chains/kr" if kind.endswith("/kr") else "chains/us"
+            u = {"set": c["chain_set"], "why": why, "by": c.get("by", "점검")}
+            if ck == "chains/us":
+                u["where"] = {"how": lambda v: str(v or "").startswith("자유 문장:")}
+            chains.setdefault(ck, {})[i] = u
+    n1 = sum(apply(rec, k, v, today) for k, v in by_kind.items())
+    n2 = sum(apply(rec, k, v, today) for k, v in chains.items())
+    return n1, n2, len(rows)
+
+
 def news(rec, today=None):
     """기사 사슬 갱신 줄 → 원래 기사 사슬 줄. (바꾼 줄, 원래 줄 못 찾음, 사실 갱신 줄 수)."""
     ups, facts, miss = {}, 0, 0
@@ -271,8 +299,15 @@ def news(rec, today=None):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--rec", required=True)
+    ap.add_argument("--checks", help="점검 고침 파일(record-checks 브랜치 checks.jsonl)")
     a = ap.parse_args()
     msg = []
+    if a.checks:   # 점검 고침 먼저 — 정답이 들어간 줄은 아래 다시 읽기의 유보 대상에서 빠진다(how 가 `점검:`)
+        try:
+            n1, n2, n = checks(a.rec, a.checks)
+            msg.append(f"점검 고침 {n}줄 → 기록 줄 {n1} · 사슬 줄 {n2} 바꿈")
+        except Exception as e:  # noqa: BLE001
+            msg.append(f"점검 고침 실패 {type(e).__name__}: {e}")
     key = os.environ.get("DART_API_KEY")
     try:
         if key:
