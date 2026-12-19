@@ -126,10 +126,10 @@ US_CHAIN_FORM = {
     "10-Q": ("K5", END), "10-K": ("K5", END), "10-Q/A": ("K5", END), "10-K/A": ("K5", END),
     "NT 10-Q": ("K5", GO), "NT 10-K": ("K5", GO),
 }
-# 8-K 원문(records/disclosure_docs/us · edgar_docs.py)으로 1.01 계약 종류를 가린다 — 합병 · 인수 · 매각 = K1(열쇠 = 상대) · 빚 = K14 · 주식 발행 = K3 · 그 밖 계약 = K4.
-# 2.01 도 상대를 열쇠로 붙인다. 원문을 못 읽은 공시는 사흘 동안 기다렸다가 항목 이름만으로 적는다.
+# 8-K 원문(records/disclosure_docs/us · edgar_docs.py)으로 1.01 계약 종류를 가린다 — 합병 · 인수 = K1 · 매각 = K19(열쇠 = 상대) · 빚 = K14 · 주식 발행 = K3 · 그 밖 계약 = K4.
+# 2.01 도 상대를 열쇠로 붙인다. 2.01 처분 = K19 끝(12-19 — 전에는 K1 끝) · 그 앞에 K1 으로 열린 매각 계약(NRG · TXT)은 열린 K19 가 없을 때만 K1 쪽으로 닫는다. 원문을 못 읽은 공시는 사흘 동안 기다렸다가 항목 이름만으로 적는다.
 US_DOC_ITEMS = {"1.01", "2.01"}
-US_DOC_CHAIN = {"합병 · 인수": "K1", "매각": "K1", "빚": "K14", "주식 발행": "K3", "그 밖 계약": "K4"}
+US_DOC_CHAIN = {"합병 · 인수": "K1", "매각": "K19", "빚": "K14", "주식 발행": "K3", "그 밖 계약": "K4"}
 US_DOC_WAIT = 3
 NEED_OPEN = {"EFFECT", "25-NSE", "25", "8-K12B", "15-12B", "15-12G", "5.07"}
 # 8-K 7.01 · 8.01 자유 문장(records/free_text/us) → 사슬 단계. 파이썬 줄은 규칙이 정한 사슬 칸(`K19 시작` 꼴)을 그대로 —
@@ -527,7 +527,9 @@ def run(rec, today=None):
                     if d and d.get("kind"):
                         if r["_it"] == "1.01" and not (chain == "K14" and US_DOC_CHAIN.get(d["kind"]) != "K1"):
                             chain = US_DOC_CHAIN.get(d["kind"], chain)   # 2.03 이 같이 있는 빚 계약(K14)은 합병 · 매각일 때만 바꾼다
-                        key = f"상대:{d['key']}" if d.get("key") and chain == "K1" else key
+                        if r["_it"] == "2.01" and d["kind"] == "처분":
+                            chain = "K19" if open_.get((r["code"], "", "K19")) else "K19|K1"
+                        key = f"상대:{d['key']}" if d.get("key") and set(chain.split("|")) & {"K1", "K19"} else key
                         extra.update({k: d[k] for k in ("kind", "side") if d.get(k)})
                         extra.update(dir=d.get("dir"), how=d.get("how"), lines=d.get("lines"))
                 if r["_it"] in NEED_OPEN or r.get("_need"):
