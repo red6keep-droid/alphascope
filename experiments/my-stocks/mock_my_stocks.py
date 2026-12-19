@@ -69,9 +69,15 @@ def updown(v, text, px, tri=True):
     return f'<span style="color:{col};white-space:nowrap;">{t}{text if "<" in text else esc(text)}</span>'
 
 
-def won_html(v, px):
-    """가격 `5,322,651원` — 숫자에 붙여 쓰고 `원`은 보통 굵기 · 숫자보다 2px 작게 (12-18 사용자: 금액은 모두 붙여 쓰기)."""
-    return f'{abs(v):,.0f}<span style="font-weight:400;font-size:{px - 2}px;">원</span>'
+def won_html(v, px, small=2):
+    """화면 금액 `5,322,651 원` — `원` 은 보통 굵기 · 숫자보다 small px 작게 · 앞에 한 칸 (12-19 사용자).
+    small = 2 가 기본, 글자가 작은 줄(환전 창 계산 줄 등)은 1. 글 · 문장 안 금액은 그대로 붙여 쓴다."""
+    return f'{abs(v):,.0f}{won_unit(px, small)}'
+
+
+def won_unit(px, small=2):
+    """숫자를 이미 만들어 둔 자리에 붙이는 `원` 조각 — won_html 과 같은 꼴."""
+    return f'<span style="font-weight:400;font-size:{px - small}px;"> 원</span>'
 
 
 def won(v):

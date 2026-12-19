@@ -1061,6 +1061,7 @@ def start_motion():
            ".mi-duo img{display:block;width:min(360px,calc(100vw - 40px));height:auto;aspect-ratio:16/9;max-width:none;mix-blend-mode:multiply;transform-origin:50% 90%;}"
            "@media (prefers-reduced-motion:reduce){.mi-duo img{animation:none}.mi-coin,.mi-paper{display:none}}"
            "</style>")
+    WON48 = '<span style="font-weight:400;font-size:46px;"> 원</span>'   # 축하 화면 금액의 `원` (12-19 사용자)
     duo = f'<div class="mi-duo"><img src="{MI_IMG.format("mi_duo_crate_anim")}" alt="" width="640" height="360"></div>'   # 사용자 움직이는 그림(둘이 보급 상자 여는 장면, 흰 바탕 · 3초 반복, 원본 = mock-invest/src/mi_duo_crate.gif)
     js = ("<script>(function(){var still=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;"
           "document.querySelectorAll('[data-mi-go]').forEach(function(b){b.addEventListener('click',function(e){e.preventDefault();e.stopImmediatePropagation();"
@@ -1078,14 +1079,14 @@ def start_motion():
           "setTimeout(function(){gf.src=gf.dataset.miGif+'?t='+Date.now();gf.style.opacity=1;ch.style.opacity=0;},110);}"
           "var ti=document.querySelector('[data-mi-title]'),ty=ti?ti.getBoundingClientRect().top:120;"
           "setTimeout(function(){var o=document.createElement('div');o.className='mi-done';"
-          "o.innerHTML=" + json.dumps('<b>0원</b><span>모의투자 지갑에 들어왔습니다</span>' + duo) + ";"
+          "o.innerHTML=" + json.dumps('<b>0' + WON48 + '</b><span>모의투자 지갑에 들어왔습니다</span>' + duo) + ";"
           "o.style.paddingTop=Math.max(16,ty)+'px';"
           "document.body.appendChild(o);requestAnimationFrame(function(){o.classList.add('on');});var n=o.querySelector('b'),dim=o.querySelector('.mi-duo img'),T=1000000000,t0=null,D=still?0:2500;"
           # 숫자가 오르는 동안 위에서 금화가 쏟아짐
           "var rain=still?0:setInterval(function(){var c=document.createElement('span');c.className='mi-coin';c.style.left=(Math.random()*(innerWidth-16))+'px';c.style.top='0';"
           "document.body.appendChild(c);var a=c.animate([{transform:'translateY(-40px) rotate(0)'},{transform:'translateY('+(innerHeight+40)+'px) rotate(540deg)'}],{duration:1300+Math.random()*800,easing:'cubic-bezier(.4,0,.8,.6)'});a.onfinish=function(){c.remove();};},90);"
           "function go(){location.href=" + json.dumps(INVEST_NEW) + ";}o.addEventListener('click',go);"
-          "function step(ts){if(t0===null)t0=ts;var k=D?Math.min(1,(ts-t0)/D):1,v=Math.round(T*(1-Math.pow(1-k,2)));n.textContent=v.toLocaleString('ko-KR')+'원';"
+          "function step(ts){if(t0===null)t0=ts;var k=D?Math.min(1,(ts-t0)/D):1,v=Math.round(T*(1-Math.pow(1-k,2)));n.innerHTML=v.toLocaleString('ko-KR')+" + json.dumps(WON48) + ";"
           "if(k<1)requestAnimationFrame(step);else if(rain)clearInterval(rain);}requestAnimationFrame(step);if(dim)dim.src=dim.src.split('?')[0]+'?t='+Date.now();setTimeout(go,still?1600:2900);},still?0:2200);"
           "});});})();</script>")
     return css + js
