@@ -11,6 +11,9 @@
            `원문에서 항목을 못 찾음`)을 같은 원문으로 지금 규칙(edgar_docs.read)에 다시 읽힘 — 끌어 쓴 항목 본문 · 공모 · 자사주 · 연금 신탁 · 인수 대가 등.
            결론이 나면 그 항목 칸(items/항목/dir · how · kind · use)을 바꾸고, 1.01 · 2.01 이면 같은 공시 · 같은 항목의 사슬 줄(chains/us)도
            그 줄이 유보 표시였을 때 dir · how 를 바꾼다(사슬 번호는 그대로 — 사슬 기록이 원문 값을 쓰는 항목이 1.01 · 2.01 뿐).
+  free     미국 8-K 자유 문장(free_text/us) `pending: 합병 쪽` 유보 줄 — 같은 회사 열린 합병 사슬(K1)에서 쪽이 밝혀지면(edgar_free_text.side_book)
+           그 줄의 AI 답(ai_line · ai_dir)과 같은 원문을 같은 검사(check, known_side)에 다시 넣는다 — 첫 회차에 쪽을 알았다면 나왔을 값과 같다.
+           결론이 나면 자유 문장 줄(line · dir · verdict · fix · side_from · pending)과 같은 공시의 자유 문장 사슬 줄(dir · lines · how)을 바꾼다.
   news     기사 사슬 갱신 줄(chains/news_updates/kr, 수집기 82-3) `of: chains` → 원래 기사 사슬 줄(rid)의 칸을 바꿈.
            `of: facts`(기사 사실 방향 유보)는 사실 기록(kr-facts 브랜치)을 쓰는 kr_facts_store.py 가 적용한다 — 여기서는 세기만.
 
@@ -201,6 +204,41 @@ def reread_us(rec, today=None, limit=40):
     return n1, n2, len(todo), still, fail
 
 
+def free_pending(rec, today=None):
+    """미국 자유 문장 합병 쪽 유보 → (바꾼 자유 문장 줄, 바꾼 사슬 줄, 유보 줄, 쪽 아직 모름, 실패)."""
+    import edgar_docs as ED
+    import edgar_free_text as FT
+    allf = [r for p in _files(rec, "free_text/us") for r in _read(p)]
+    todo = [r for r in allf if r.get("pending") == "합병 쪽" and r.get("verdict") == "유보"]
+    if not todo:
+        return 0, 0, 0, 0, 0
+    sides = FT.side_book(rec, allf)
+    urls = {r.get("id"): r.get("url") for p in _files(rec, "disclosures/us") for r in _read(p)}
+    ups, chain_ups, wait, fail = {}, {}, 0, 0
+    for r in todo:
+        side = sides.get(r.get("sym"))
+        if not side or not urls.get(r["id"]):
+            wait += 1
+            continue
+        try:
+            text = FT.text_for(r.get("items") or [], FT.segments(ED.text_of(urls[r["id"]])))
+        except Exception:  # noqa: BLE001
+            fail += 1
+            continue
+        chk = FT.check({"line": r.get("ai_line"), "dir": r.get("ai_dir"), "why": r.get("why")}, text, known_side=side)
+        if chk.get("verdict") in ("유보", "버림"):
+            wait += 1
+            continue
+        why = f"합병 쪽 밝혀짐(같은 회사 열린 합병 사슬 → {side})"
+        ups[r["id"]] = {"set": {"line": chk.get("line"), "dir": chk.get("dir"), "verdict": chk["verdict"], "fix": chk.get("fix"),
+                                "side_from": "열린 사슬" if "열린 사슬" in str(chk.get("fix") or "") else "본문", "pending": None},
+                        "why": why, "by": "사슬"}
+        chain_ups[r["id"]] = {"set": {"dir": chk.get("dir"), "lines": [chk.get("line")],
+                                      "how": f"자유 문장:{r.get('by')}:{chk['verdict']}:{r.get('why') or ''}"[:80]},
+                              "why": why, "by": "사슬", "where": {"how": lambda v: str(v or "").startswith("자유 문장:") and ":유보:" in str(v)}}
+    return apply(rec, "free_text/us", ups, today), apply(rec, "chains/us", chain_ups, today), len(todo), wait, fail
+
+
 def news(rec, today=None):
     """기사 사슬 갱신 줄 → 원래 기사 사슬 줄. (바꾼 줄, 원래 줄 못 찾음, 사실 갱신 줄 수)."""
     ups, facts, miss = {}, 0, 0
@@ -242,6 +280,11 @@ def main():
             msg.append("미국 원문 다시 읽기 건너뜀(EDGAR_USER_AGENT 없음)")
     except Exception as e:  # noqa: BLE001
         msg.append(f"미국 원문 다시 읽기 실패 {type(e).__name__}: {e}")
+    try:
+        n1, n2, pend, wait, fail = free_pending(a.rec)
+        msg.append(f"자유 문장 합병 쪽 유보 {pend} → 자유 문장 줄 {n1} · 사슬 줄 {n2} 바꿈 · 쪽 아직 모름 {wait} · 실패 {fail}")
+    except Exception as e:  # noqa: BLE001
+        msg.append(f"자유 문장 합병 쪽 실패 {type(e).__name__}: {e}")
     try:
         n, miss, facts = news(a.rec)
         msg.append(f"기사 사슬 갱신 {n}줄 · 원래 줄 못 찾음 {miss} · 사실 갱신 줄 {facts}(사실 저장 회차가 적용)")
