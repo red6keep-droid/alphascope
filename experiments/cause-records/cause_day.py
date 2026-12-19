@@ -5,7 +5,15 @@
         [--news-ref state/news-records]  뉴스 분류 기록(records/quick · home)을 읽을 git 참조
         [--prev prev.jsonl]              앞서 적은 판정(이어짐 칸)
 
-규칙 판 = v2(기본, `--rule v1` 로 지난 판). v2 = v1 + 하위 `발표 칸 시험`(정기 일정 재료):
+규칙 판 = v3(기본, `--rule v1 · v2` 로 지난 판). v3 = v2 + 임원 변경(8-K 5.02)은 원문에서 대표 · 재무 책임자가 바뀔 때만 후보
+            (재료 지도 A11-1 — 그 밖 임원 변경 A11-2 = 재료 아님, 떨어진 후보에 `임원 변경 — 재료 아님`. 원문을 못 읽으면 그대로 후보, 12-19 사용자).
+재료 방향 · 어긋남 칸(모든 판, 종목 줄 — 기준 0-3 의 15, 12-19): mat = 원인 재료의 방향(주주에게 좋은가 — 가격과 상관없이 원문 · 서식으로)
+            {dir ▲ · ▼ · 없음 · 갈림 · 유보, how}. 등급 변경 = 의견 쪽 · 실적 = 주당순이익 예상 대비(야후 실적 표, 발표 때 있던 값) ·
+            8-K 1.01 · 2.01 · 3.02 · 5.02 = 원문 읽기(edgar_docs) · 7.01 · 8.01 = 자유 문장 파이썬 규칙(AI 몫이면 유보) · 서식 = 정기 보고서 없음 ·
+            발행 ▼ · 합병 서류 · 13D 유보. agree = 맞음 · 어긋남 · 비교 안 함(방향이 ▲ · ▼ 가 아님). gap_why = 어긋남의 까닭 갈래(㉠ ~ ㉥ —
+            지금 자료로 가릴 규칙이 없어 `유보`, 제4조 10항 갱신 대상). against = 의견이 그날 움직임과 반대라 떨어진 등급 변경(판정은 그대로,
+            어긋남 사례로 남김 — 12-19 사용자).
+v2 = v1 + 하위 `발표 칸 시험`(정기 일정 재료):
             발표 일정 재료(연준 결정 뺌)는 그 줄의 대상이 발표가 든 1시간 칸에서 그날 방향으로, 직전 20거래일
             같은 시각 칸 평소의 1배를 넘게 움직였을 때만 범위 ○, 아니면 × `대상 발표 칸 평소 1배 안`.
             장 전 · 1시간 칸이 성긴 대상은 선물로 잼(OWN_PROXY). 칸이 없으면 시험 안 함(note).
@@ -53,7 +61,9 @@ ROOT = os.path.abspath(os.path.join(HERE, "..", ".."))
 sys.path.insert(0, os.path.join(ROOT, "experiments", "issue_store"))
 from fetch_calendar import RELEASES  # noqa: E402
 
-RULE = "v2"
+RULE = "v3"
+RULE_NOW = RULE   # main 이 --rule 로 바꿈 — 후보 단계(sec_candidates)가 읽는다
+_EPS = {}         # 종목 → [(발표 시각, 예상, 실제)] — 야후 실적 표(주당순이익)
 RATE = "ZF=F"  # 5년 국채 선물 — 24시간 · 정각 1시간 칸
 # 발표 칸 시험에서 장 전 칸이 없거나 성긴 대상 → 선물(부호 -1 = 가격과 금리가 반대)
 OWN_PROXY = {"^GSPC": ("ES=F", 1), "QQQ": ("NQ=F", 1), "IWM": ("RTY=F", 1),
@@ -251,7 +261,9 @@ def sec_candidates(sym, lo, hi):
             return [], f"SEC 못 받음({e})"
     rec = _SUBS[sym]
     out = []
-    for f, t, it in zip(rec["form"], rec["acceptanceDateTime"], rec.get("items", [""] * len(rec["form"]))):
+    n = len(rec["form"])
+    for f, t, it, acc, doc in zip(rec["form"], rec["acceptanceDateTime"], rec.get("items", [""] * n),
+                                  rec.get("accessionNumber", [""] * n), rec.get("primaryDocument", [""] * n)):
         if f in SKIP_FORMS:
             continue
         t = pd.Timestamp(t).tz_convert(ET).tz_localize(None)
@@ -259,6 +271,13 @@ def sec_candidates(sym, lo, hi):
             continue
         items = [x.strip() for x in (it or "").split(",") if x.strip()]
         main = [x for x in items if x not in ROUTINE_ITEMS]
+        url = f"https://www.sec.gov/Archives/edgar/data/{int(c)}/{acc.replace('-', '')}/{doc}" if acc and doc else None
+        if f.startswith("8-K") and "5.02" in main and RULE_NOW not in ("v1", "v2") and officer_502(url) is False:
+            main = [x for x in main if x != "5.02"]
+            if not main:   # 임원 변경만 있던 8-K — 후보에서 뺌(떨어진 후보에 까닭과 함께)
+                out.append({"src": "SEC", "form": f, "items": items, "t": t, "kind": "A11", "label": "임원 변경", "url": url,
+                            "official": True, "routine": True, "event": f"{f}:임원 변경", "excluded": "임원 변경 — 재료 아님(재료 지도 A11-2)"})
+                continue
         if f.startswith("8-K"):
             kind, label = ITEM_KIND.get(main[0], ("A", f"8-K {main[0]}")) if main else ("A", "8-K 일상(" + ",".join(items) + ")")
             routine = not main
@@ -272,9 +291,104 @@ def sec_candidates(sym, lo, hi):
             kind, label, routine = "A", f"인수 · 합병 서류 {f}", False
         else:
             kind, label, routine = "A", f"서류 {f}", True
-        out.append({"src": "SEC", "form": f, "items": items, "t": t, "kind": kind, "label": label,
+        out.append({"src": "SEC", "form": f, "items": items, "main_items": main, "t": t, "kind": kind, "label": label, "url": url,
                     "official": True, "routine": routine, "event": "실적" if "2.02" in items else f"{f}:{label}"})
     return out, None
+
+
+_502 = {}
+
+
+def officer_502(url):
+    """8-K 5.02 원문 → True = 대표 · 재무 책임자가 바뀜(재료 지도 A11-1) · False = 그 밖 임원 · None = 못 읽음."""
+    if not url:
+        return None
+    if url not in _502:
+        try:
+            sys.path.insert(0, os.path.join(ROOT, "experiments"))
+            import edgar_docs as ED
+            g = ED.read(url, ["5.02"]).get("5.02") or {}
+            _502[url] = None if not g.get("how") or g["how"].startswith("원문에서") else \
+                bool(g.get("ceo_leave") or g.get("ceo_join") or g.get("cfo_leave") or g.get("cfo_join"))
+        except Exception:  # noqa: BLE001
+            _502[url] = None
+    return _502[url]
+
+
+def eps_near(sym, t):
+    """실적 후보 시각 t 앞뒤 하루 안의 야후 실적 표 줄 → (예상, 실제) 또는 None."""
+    if t is None:
+        return None
+    for et, est, rep in _EPS.get(sym, []):
+        if abs((et - t).total_seconds()) <= 86400 and est is not None and rep is not None:
+            return est, rep
+    return None
+
+
+def material(c, sym):
+    """원인 후보 → 재료 방향 {dir, how} (가격과 상관없이 — 기준 0-3 의 15)."""
+    if not c:
+        return None
+    src = c.get("src")
+    if src == "등급 변경":
+        return {"dir": {1: "▲", -1: "▼"}.get(c.get("opdir"), "없음"), "how": "등급 의견"}
+    if src == "실적 일정" or (src == "SEC" and "2.02" in (c.get("items") or [])):
+        e = eps_near(sym, pd.Timestamp(c["_t"]) if c.get("_t") is not None else None)
+        if e is None:
+            return {"dir": "유보", "how": "예상 대비:주당순이익 자료 없음"}
+        est, rep = e
+        return {"dir": "▲" if rep > est else "▼" if rep < est else "없음", "how": f"주당순이익 {rep:g} · 예상 {est:g}"}
+    if src != "SEC":
+        return {"dir": "유보", "how": f"방향 규칙 없음({src})"}
+    f = str(c.get("form") or "")
+    its = c["main_items"] if c.get("main_items") is not None else [x for x in (c.get("items") or []) if x not in ROUTINE_ITEMS]   # v3 에서 뺀 5.02 는 빼고
+    if f in ("10-Q", "10-K"):
+        return {"dir": "없음", "how": "정기 보고서(실적을 따름)"}
+    if f in ("424B5", "424B7"):
+        return {"dir": "▼", "how": "증권 발행(일반공모 · 빚 = ▼)"}
+    if f.startswith(("S-4", "DEFM14A", "PREM14A", "425")):
+        return {"dir": "유보", "how": "합병 서류(쪽은 사슬)"}
+    if f.startswith(("SC 13D", "SCHEDULE 13D")):
+        return {"dir": "유보", "how": "5% 넘는 지분 신고"}
+    if c.get("excluded") or not its:
+        return {"dir": "없음", "how": c.get("excluded") or "일상 서류"}
+    sys.path.insert(0, os.path.join(ROOT, "experiments"))
+    import edgar_docs as ED
+    import material_map as MM
+    it = its[0]
+    try:
+        if it in ED.READERS and c.get("url"):
+            g = ED.read(c["url"], [it]).get(it) or {}
+            d, how = g.get("dir"), str(g.get("how") or "")
+            return {"dir": d if d in ("▲", "▼") else ("없음" if how.startswith(("재료에서 뺌", "결과:", "견해:", "정정:")) else "유보"), "how": how}
+        if it in ("7.01", "8.01") and c.get("url"):
+            import edgar_free_text as FT
+            keep = [x for x in (c.get("items") or []) if x in its or x in ROUTINE_ITEMS]   # v3 에서 뺀 5.02 는 `다른 항목이 맡음`으로 세지 않음
+            got = FT.classify(keep, FT.segments(ED.text_of(c["url"])))
+            if got["line"] == "ai":
+                return {"dir": "유보", "how": "자유 문장(AI 몫)"}
+            d = got.get("dir")
+            return {"dir": d if d in ("▲", "▼", "갈림") else "없음", "how": f"자유 문장:{got.get('why')}"}
+    except Exception as e:  # noqa: BLE001
+        return {"dir": "유보", "how": f"원문 못 읽음({type(e).__name__})"}
+    d, how = MM.US_8K_DIR.get(it, (None, "원문:항목 규칙 없음"))
+    return {"dir": d if d in ("▲", "▼") else "유보", "how": how}
+
+
+def gap_fields(r, main_full, tested):
+    """종목 줄의 재료 방향 · 어긋남 칸."""
+    out = {} if main_full else {"agree": "비교 안 함"}
+    m = material(main_full, r["sym"]) if main_full else None
+    if m:
+        out["mat"] = m
+        md = {"▲": 1, "▼": -1}.get(m["dir"])
+        out["agree"] = "비교 안 함" if md is None else ("맞음" if md == r.get("dir") else "어긋남")
+        if out["agree"] == "어긋남":
+            out["gap_why"] = "유보"   # ㉠ 예상 · ㉡ 새어 나감 · ㉢ 덮음 · ㉣ 크기 · ㉤ 갈림 · ㉥ 시간 축 — 가릴 규칙 전
+    ag = [{"label": c["label"], "t": c["t"]} for c in tested if c.get("why") == "의견 방향 반대"]
+    if ag:
+        out["against"] = ag
+    return out
 
 
 _EARN = {}
@@ -285,6 +399,9 @@ def earnings_candidates(sym, lo, hi):
         try:
             e = _ticker(sym.replace(".", "-")).get_earnings_dates(limit=12)
             _EARN[sym] = [] if e is None else [pd.Timestamp(x).tz_convert(ET).tz_localize(None) for x in e.index]
+            if e is not None and sym not in _EPS:
+                _EPS[sym] = [(pd.Timestamp(i).tz_convert(ET).tz_localize(None), _num(r.get("EPS Estimate")), _num(r.get("Reported EPS")))
+                             for i, r in e.iterrows()]
         except Exception:  # noqa: BLE001
             _EARN[sym] = []
         if not _EARN[sym]:  # 지난 실적 날이 하나도 없으면 받지 못한 것
@@ -299,6 +416,14 @@ def earnings_candidates(sym, lo, hi):
 
 _UD = {}
 _TK = None
+
+
+def _num(v):
+    try:
+        v = float(v)
+        return None if v != v else v
+    except (TypeError, ValueError):
+        return None
 
 
 def _ticker(sym):
@@ -325,6 +450,7 @@ def prefetch_tables(syms):
             _UD[sym] = pd.DataFrame()
             FAILED.add(("등급 변경", sym))
         _EARN[sym] = [pd.Timestamp(x).tz_convert(ET).tz_localize(None) for x in row.get("earn", [])]
+        _EPS[sym] = [(pd.Timestamp(x["t"]).tz_convert(ET).tz_localize(None), _num(x.get("est")), _num(x.get("rep"))) for x in row.get("eps", [])]
         if not _EARN[sym]:
             FAILED.add(("실적 일정", sym))
 
@@ -548,8 +674,11 @@ def own_bar_k(ser, sign, t, move_dir, etf=False):
 # ---------------------------------------------------------------- 판정
 def judge(cands, part, d, prev, rbig, layer_kind, first=False, big=None, layer_sym=None, move_dir=0, rule="v2"):
     """후보마다 시각 · 범위 시험 → 같은 사건 묶기 → 판정."""
-    tested = []
+    tested, pre = [], []
     for c in cands:
+        if c.get("excluded"):
+            pre.append({"label": c["label"], "src": c["src"], "t": None if c["t"] is None else c["t"].strftime("%m-%d %H:%M"), "why": c["excluded"]})
+            continue
         tt, lead = time_test(c["t"], part, d, prev, rbig, c.get("news", False), first and part == "장중",
                              big if c.get("macro") else None)
         if c.get("scope") == "oil":
@@ -565,15 +694,15 @@ def judge(cands, part, d, prev, rbig, layer_kind, first=False, big=None, layer_s
             rng, why = "×", f"대상 발표 칸 평소 1배 안({c['own_k']:+.2f})"
         clean = tt == "○" and rng == "○" and c["official"] and not c["routine"]
         tested.append({**c, **({"why": why} if why else {}), "time": tt, "lead_min": lead, "range": rng, "clean": clean,
-                       "t": None if c["t"] is None else c["t"].strftime("%m-%d %H:%M")})
+                       "_t": c["t"], "t": None if c["t"] is None else c["t"].strftime("%m-%d %H:%M")})
     for c in tested:  # 등급 변경은 의견 쪽이 그날 움직임과 반대면 떨어뜨림
         if c.get("opdir") and move_dir and c["opdir"] != move_dir:
             c["range"] = "×"
             c["why"] = "의견 방향 반대"
     alive = [c for c in tested if c["time"] != "×" and c["range"] != "×"]
-    dropped = [{"label": c["label"], "src": c["src"], "t": c["t"],
-                "why": c.get("why") or ("시각 ×" if c["time"] == "×" else "범위 ×")}
-               for c in tested if c["time"] == "×" or c["range"] == "×"]
+    dropped = pre + [{"label": c["label"], "src": c["src"], "t": c["t"],
+                      "why": c.get("why") or ("시각 ×" if c["time"] == "×" else "범위 ×")}
+                     for c in tested if c["time"] == "×" or c["range"] == "×"]
     events = {}
     for c in alive:
         e = events.setdefault(c["event"], [])
@@ -596,7 +725,8 @@ def judge(cands, part, d, prev, rbig, layer_kind, first=False, big=None, layer_s
     kind = main["kind"] if main else (" · ".join(sorted({pick(v)["kind"] for v in clean_ev.values()})) if clean_ev else None)
     slim = lambda c: {k: c[k] for k in ("src", "label", "t", "time", "range", "lead_min", "clean", "kind", "rate_k", "own_k") if k in c}  # noqa: E731
     return {"verdict": verdict, "cause": cause, "kind": kind, "main": slim(main) if main else None,
-            "side": [slim(c) for c in side][:8], "dropped": dropped[:12], "n_cand": len(tested)}
+            "side": [slim(c) for c in side][:8], "dropped": dropped[:12], "n_cand": len(tested),
+            "_main": main, "_tested": tested}
 
 
 def spot(c, i):
@@ -641,10 +771,12 @@ def main():
     ap.add_argument("--out", required=True)
     ap.add_argument("--news-ref", default="state/news-records")
     ap.add_argument("--prev")
-    ap.add_argument("--rule", default=RULE, choices=["v1", "v2"])
+    ap.add_argument("--rule", default=RULE, choices=["v1", "v2", "v3"])
     ap.add_argument("--after-for", help="뒤 값만 더 셀 지난 판정 [{day, sym}] json — 판정 줄은 다시 만들지 않는다")
     ap.add_argument("--hourly-out", help="판정한 날의 1시간 시세를 날짜별 json.gz 로 남길 폴더")
     a = ap.parse_args()
+    global RULE_NOW
+    RULE_NOW = a.rule
     d0 = pd.Timestamp(a.d0)
     d1 = pd.Timestamp(a.d1 or a.d0)
     only = set(a.days.split(",")) - {"-"} if a.days else None  # `-` = 판정할 날 없음(뒤 값만)
@@ -784,6 +916,8 @@ def main():
             jr = judge(cands, part, d, prev, rbig, r["kind_layer"], first, big, s, r["dir"] if r["kind_layer"] == "종목" else 0, a.rule)
         r.update({"verdict": jr["verdict"], "cause": jr["cause"], "kind": jr["kind"], "part": part,
                   "main": jr["main"], "side": jr["side"], "dropped": jr["dropped"], "n_cand": jr["n_cand"]})
+        if r["kind_layer"] == "종목":
+            r.update(gap_fields(r, jr["_main"], jr["_tested"]))
         if jr.get("note"):
             r["note"] = jr["note"]
         if sh.get("split"):

@@ -211,9 +211,10 @@ def item_201(sec, whole=""):
     return f, None, "결과:앞 결정을 따름", ("A8-1",) if target else ("A8-2",) if kind == "인수" else ("A8-3 자산 매각",)
 
 
-CO = r"(?:the Company[’']s|its|our|[A-Z][\w&.]+[’']s) (?:President and )?(?:Chief Executive Officer|CEO)|(?:Chief Executive Officer|CEO) of the Company|as (?:the )?(?:Company[’']s )?(?:President and )?(?:Chief Executive Officer|CEO)(?! (?:at|of) (?!the Company))"
+CO = r"(?:the Company[’']s|its|our|[A-Z][\w&.]+[’']s) (?:President(?: and|,) )?(?:Chief Executive Officer|CEO)|(?:Chief Executive Officer|CEO) of the Company|as (?:the )?(?:Company[’']s )?(?:President(?: and|,) )?(?:Chief Executive Officer|CEO)(?! (?:at|of) (?!the Company))"   # `President, Chief Executive Officer`(NVDA 12-19)
 LEAVE = re.compile(r"\b(?:resign\w*|retire\w*|depart\w*|step(?:s|ping)? down|terminat\w*|pass(?:ed)? away|death|will not stand)", re.I)
-JOIN = re.compile(r"\b(?:appoint\w*|elect\w*|named|promot\w*|hired|succeed\w*)", re.I)
+JOIN = re.compile(r"\b(?:appoint\w*|elect\w*|named|promot\w*|hired|succeed\w*|reinstat\w*)", re.I)   # reinstat = 대표 복귀(NVDA 12-19)
+CFO = re.compile(r"Chief Financial Officer|\bCFO\b")
 
 
 SEGMENT = re.compile(r"(?:Chief Executive Officer|CEO)\s?(?:[—–-]|, (?!effective|and|who|age|the|as|of)[A-Z])")
@@ -225,7 +226,7 @@ def item_502(sec):
     떠나며 뒤이을 사람을 함께 정하면 `대표 바뀜`(계획된 승계) · 뒤이을 사람 없이 떠나면 `대표 물러남`."""
     body = _strip_head(sec, r"Departure of Directors.{0,200}?Officers")[:4000]
     sents = re.split(r"(?<=[.;])\s+(?=[A-Z(])", body)
-    ceo_leave = ceo_join = False
+    ceo_leave = ceo_join = cfo_leave = cfo_join = False
     roles = set()
     for x in sents:
         ceo = re.search(CO, x)
@@ -237,16 +238,21 @@ def item_502(sec):
                 ceo_leave = True
             if jn and not stay:
                 ceo_join = True
-        if re.search(r"Chief Financial Officer|\bCFO\b", x):
+        if CFO.search(x):
             roles.add("재무 책임자")
+            if not PAST.search(x) and not re.search(r"(?:will )?(?:remain|continue to serve|continue as)\b", x):   # 재무 책임자도 물러남 · 선임 문장일 때만(12-19 — 이름만 나온 NKE 는 아님)
+                cfo_leave = cfo_leave or bool(LEAVE.search(x))
+                cfo_join = cfo_join or bool(JOIN.search(x))
         if re.search(r"\bdirector\b|Board of Directors|to the Board", x):
             roles.add("이사")
     f = {"roles": sorted(roles), "leave": bool(LEAVE.search(body)), "join": bool(JOIN.search(body)),
-         "ceo_leave": ceo_leave, "ceo_join": ceo_join}
+         "ceo_leave": ceo_leave, "ceo_join": ceo_join, "cfo_leave": cfo_leave, "cfo_join": cfo_join}
     if ceo_leave and not ceo_join:
         return f, DOWN, "원문:대표 물러남(뒤이을 사람 없음)", ("A11-1",)
     if ceo_leave or ceo_join:
         return f, None, "견해:대표 바뀜(뒤이을 사람 정함)", ("A11-1",)
+    if cfo_leave or cfo_join:   # 재료 지도 A11-1 = 대표 · 재무 책임자 · 의장 — 방향은 대표 바뀜과 같이 견해(12-19)
+        return f, None, "견해:재무 책임자 바뀜", ("A11-1",)
     return f, None, "재료에서 뺌:그 밖 인사 · 보수", ("A11-2",)
 
 

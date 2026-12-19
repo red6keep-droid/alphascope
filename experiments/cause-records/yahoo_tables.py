@@ -38,6 +38,7 @@ def main():
         try:
             e = t.get_earnings_dates(limit=12)
             row["earn"] = [] if e is None else [str(x) for x in e.index]
+            row["eps"] = [] if e is None else [{"t": str(i), "est": r.get("EPS Estimate"), "rep": r.get("Reported EPS")} for i, r in e.iterrows()]   # 재료 방향(예상 대비)
         except Exception as e:  # noqa: BLE001
             row["earn_err"] = str(e)[:200]
         out[sym] = row

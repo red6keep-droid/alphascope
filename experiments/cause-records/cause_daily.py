@@ -64,7 +64,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--store", required=True)
     ap.add_argument("--news-ref", default="state/news-records")
-    ap.add_argument("--rule", default="v2")
+    ap.add_argument("--rule", default="v3")
     ap.add_argument("--dry", action="store_true", help="기록부에 쓰지 않고 할 일만 보여 줌")
     a = ap.parse_args()
 

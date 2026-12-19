@@ -1,4 +1,4 @@
-# 가격 원인 판정 기록부(미국) — 끝난 정규장 날의 큰 움직임을 같은 규칙(v2)으로 판정해 한 줄씩 쌓는다.
+# 가격 원인 판정 기록부(미국) — 끝난 정규장 날의 큰 움직임을 같은 규칙(v3)으로 판정해 한 줄씩 쌓는다.
 #
 # 실행: 화 ~ 토 00:00 UTC = KST 09:00(미국 장 마감 뒤 · quick-data 08:20 과 안 겹침). 빠진 날(휴장 · 실패)은 다음 실행이 이어서 판정.
 # 읽기: 야후 일봉 · 1시간, 야후 등급 변경 · 실적 일정(아시아 서버, 판정할 종목만 하루 약 16개), SEC 접수 목록(종목 줄마다 1회), FRED 발표 일정, 국채 입찰 · 연준 일정, 뉴스 분류 기록(news-records, 읽기만).
@@ -71,8 +71,19 @@ jobs:
         env:
           FRED_API_KEY: ${{ secrets.FRED_API_KEY }}
           CAUSE_MAIN: ${{ github.workspace }}
+          EDGAR_USER_AGENT: ${{ secrets.EDGAR_USER_AGENT }}
         run: |
           python experiments/cause-records/cause_daily.py --store "$STORE" --news-ref state/news-records
+
+      # 지난 종목 줄의 재료 방향 · 어긋남 칸(새 칸)을 채운다 — 판정은 그대로, 채운 것은 같은 줄 hist 에. 다 채운 뒤에는 할 일 없음.
+      # 하루 원인 있는 줄 최대 80(SEC 요청 줄마다 0 ~ 2 · 야후 실적 표 종목마다 1). 실패해도 판정 기록은 올림
+      - name: Fill gap fields
+        continue-on-error: true
+        env:
+          CAUSE_MAIN: ${{ github.workspace }}
+          EDGAR_USER_AGENT: ${{ secrets.EDGAR_USER_AGENT }}
+        run: |
+          python experiments/cause-records/cause_mat_fill.py --store "$STORE" --limit 80
 
       - name: Save records (alphascope-state cause-records)
         if: github.event_name == 'schedule' || inputs.deploy

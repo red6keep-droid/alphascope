@@ -262,7 +262,7 @@ def checks(rec, path, today=None):
     by_kind, chains = {}, {}
     for c in rows:
         kind, i = c.get("kind"), c.get("id")
-        if kind not in ("disclosure_docs/kr", "free_text/us") or not i or not isinstance(c.get("set"), dict):
+        if kind not in ("disclosure_docs/kr", "disclosure_docs/us", "free_text/us") or not i or not isinstance(c.get("set"), dict):
             continue
         why = f"{c.get('by', '점검')} {c.get('fixed', '')} #{c.get('n', '')}: {str(c.get('why') or '')[:80]}"
         by_kind.setdefault(kind, {})[i] = {"set": c["set"], "why": why, "by": c.get("by", "점검")}
