@@ -526,10 +526,23 @@ def _cards(S, tabs, mkinds, spec=False):
     per_m = round(sum(cnt) / 12)
     hold_d = round(sum(cal(x["held"]) for x in sells) / len(sells))
     up_w = pc(len(bu), len(buys))
-    AX = [("한 달 거래 횟수", "가끔", "자주", per_m, med[0], f"{per_m}번", f"{med[0]}번"),
-          ("판 종목을 들고 있던 기간", "짧게", "오래", hold_d, med[1], f"{hold_d}일", f"{med[1]}일"),
-          ("가장 큰 한 종목의 비중", "여러 종목에 나눔", "몇 종목에 모음", top_w, med[2], f"{top_w}%", f"{med[2]}%"),
-          ("상승한 뒤에 산 비율", "하락한 뒤에 삼", "상승한 뒤에 삼", up_w, med[3], f"{up_w}%", f"{med[3]}%")]
+    # 회원 가운데 값과 견준 막대 = 미국 증시 리포트 `업종의 움직임` 줄 막대 꼴(dk.bar_row → 카드 안 구분선 줄), 항목마다 나(주황) · 회원 가운데(회색) 두 줄 + 뜻 (12-19 사용자)
+    AX = [("한 달 거래 횟수", "올해 사고판 횟수를 12달로 나눔", per_m, med[0], f"{per_m}번", f"{med[0]}번"),
+          ("평균 보유 기간", "판 종목을 사고 나서 팔기까지 걸린 날 수의 평균", hold_d, med[1], f"{hold_d}일", f"{med[1]}일"),
+          ("한 종목 비중", "지금 가진 종목 가운데 가장 많이 가진 한 종목이 평가 금액에서 차지하는 몫", top_w, med[2], f"{top_w}%", f"{med[2]}%"),
+          ("상승한 뒤 매수", "산 종목 가운데 사기 전 20거래일 동안 상승한 종목의 몫", up_w, med[3], f"{up_w}%", f"{med[3]}%")]
+
+    def ax_rows():
+        w = dk.bar_widths([a[0] for a in AX] + ["회원 가운데"], [x for a in AX for x in a[4:]])
+        rows = []
+        for k, (nm, sub, v, mid, vt, mt) in enumerate(AX):
+            top = max(v, mid) or 1
+            rows.append(dk.bar_row(esc(nm), v / top, MAIN, vt, w, first=k == 0))
+            rows.append(dk.bar_row("회원 가운데", mid / top, CMP, mt, w, sub=sub, name_w=400))
+        line = C.line_col("neutral")
+        flat = C.flat_rows(rows, line)
+        flat = [r if k % 2 == 0 else r.replace(f"border-top:1px solid {line};", "", 1) for k, r in enumerate(flat)]   # 나 · 회원 가운데 = 한 묶음, 선은 묶음 사이만
+        return f'<span style="display:block;">{"".join(flat)}</span>'
 
     def axis(name, lo, hi, v, mid, vt, mt):
         x = max(4, min(96, round(v / (2 * mid) * 100)))
@@ -561,7 +574,7 @@ def _cards(S, tabs, mkinds, spec=False):
                 f'<span style="display:block;margin-top:8px;font-size:13px;line-height:19px;color:#6B7280;word-break:keep-all;">자주 = 한 달 거래 횟수가 {"미국 · 한국 각각 " if split_kind else ""}회원 가운데 값({f"미국 {MED['us'][0]}번 · 한국 {MED['kr'][0]}번" if split_kind else f"{med[0]}번"}) 이상 · 상승한 뒤 = 산 종목 가운데 20거래일 동안 상승한 종목이 {f"미국 {MED['us'][3]}% · 한국 {MED['kr'][3]}%" if split_kind else f"{med[3]}%"} 이상</span>', "html")
     c11 = Q("나는 어떤 방식으로 거래하나?", ("시장마다 다름" if mkinds["us"] != mkinds["kr"] else mkinds["us"]) if split_kind else kind_nm, [
         kinds_grid(),
-        (T("내 자리(주황 점)와 회원 가운데 값(회색 선)") + "".join(axis(*a) for a in AX), "html"),
+        (T("회원 가운데 값과 견준 내 거래") + ax_rows(), "html"),
         say(f"한 달 {B(f'{per_m}번')} 거래하고, 판 종목은 평균 {B(f'{hold_d}일')} 들고 있었어요. 산 종목의 {B(f'{up_w}%')}는 20거래일 동안 상승한 종목이었어요.")])
 
     # 12) 추가 매수 — 가진 종목을 더 살 때 그 가격이 내 평균 매수가 아래였나 위였나, 갈래마다 뒤 3달
