@@ -50,7 +50,7 @@ REGULAR_DIV = (r"declar\w+ (?:of |the payment of )?(?:its |a |an )?(?:regular )?
 RULES = [   # (낱말, 줄, 방향, 사슬, 까닭) — 순서가 뜻
     (r"Australian Securities Exchange|ASX", "none", None, None, "호주 거래소 자사주 날마다 보고"),
     (r"(?:redeem|redemption).{0,200}Preferred|Preferred.{0,200}(?:redeem|redemption)", "A9-2", "없음", None, "우선주 상환"),
-    (r"[Cc]onvertible (?:Senior )?Notes", "A9-1", "▼", "K3 진행", "전환사채"),
+    (r"[Cc]onvertible (?:Senior )?(?:Notes|Debentures)", "A9-1", "▼", "K3 진행", "전환사채"),
     (r"underwriting agreement.{0,300}[Cc]ommon (?:[Ss]tock|[Ss]hares)|public offering.{0,120}shares of (?:the Company.s )?common stock",
      "A9-1", "▼", "K3 진행", "보통주 공모"),
     (r"equity distribution agreement|at[- ]the[- ]market|[Ff]orward [Ss]ale [Aa]greement", "A9-1", "▼", "K3 진행", "주식 수시 · 선도 매도 계약"),
@@ -58,7 +58,7 @@ RULES = [   # (낱말, 줄, 방향, 사슬, 까닭) — 순서가 뜻
      r"tender offers?[^.]{0,120}(?:[Nn]otes|debt securities)|[Ee]xchange [Oo]ffers?\b", "A9-2", "없음", "K14 진행", "사채 · 사채 공개매수"),
     (r"(?:Senior|Floating Rate|Fixed-to-Floating Rate)[^.]{0,40}Notes due|aggregate principal amount of [\d.,]+% Notes",
      "A9-2", "없음", "K14 진행", "사채"),
-    (r"sole purpose of this (?:Current Report on )?Form 8-K|legal opinion|incorporating such exhibits|for the purpose of incorporating",
+    (r"sole purpose of this (?:Current Report on )?Form 8-K|solely for the purpose of filing|legal opinion|incorporating such exhibits|for the purpose of incorporating",   # VST(12-19)
      "none", None, None, "신고서 첨부만"),
     (r"Preferred Stock.{0,200}dividend|dividend.{0,200}Preferred Stock", "none", None, None, "우선주 정기 배당"),
     (r"(?:share )?repurchase authorization|(?:authoriz|approv|adopt)\w*.{0,200}(?:share )?repurchase program|authorized (?:the )?repurchase of|repurchase program.{0,120}authoriz\w*.{0,60}up to \$[\d.,]+ (?:billion|million)",
@@ -72,7 +72,7 @@ RULES = [   # (낱말, 줄, 방향, 사슬, 까닭) — 순서가 뜻
     (r"(?:[Ee]arnings|[Ff]inancial|EPS|[Ff]iscal|[Qq]uarter|[Yy]ear|[Rr]evenue) (?:[Gg]uidance|[Oo]utlook)|[Gg]uidance (?:for|update)",
      "A1-2", "첨부", None, "전망 — 숫자는 첨부"),
     (r"(?:agreed|agreements?) to sell|definitive agreements?[^.]{0,80}to sell|to sell (?:its|100%|an? \d+%)", "A8-3", "갈림", "K19 시작", "매각 계약"),
-    (r"definitive agreement[^.]{0,120}to acquire|agreement to acquire", "A8-2", "없음", "K16 시작", "인수 계약"),
+    (r"definitive agreement[^.]{0,120}to acquire|agreement to acquire|definitive agreement[^.]{0,120}(?:the Company|we) will acquire", "A8-2", "없음", "K16 시작", "인수 계약"),   # CRM(12-19)
     (r"complet\w+ (?:of )?(?:its )?(?:previously announced )?acquisition", "A8-2", "없음", "K1 끝", "인수 완료"),
     (r"(?:FTC|Federal Trade Commission|Department of Justice|SEC|attorneys? general)[^.]{0,120}filed (?:a |an )?(?:lawsuit|complaint)|"
      r"filed (?:a |an )?(?:lawsuit|complaint)[^.]{0,80}against the Company", "A15-2", "▼", "K6 시작", "당국 · 상대가 소송 제기"),
@@ -81,7 +81,7 @@ RULES = [   # (낱말, 줄, 방향, 사슬, 까닭) — 순서가 뜻
     (r"appoint\w*|promotions?\b|Leadership", "none", None, None, "그 밖 인사(5.02 와 같은 기준)"),
     (r"moved its headquarters|Annual Meeting|[Bb]ylaws|Advance Notice|financial statements of [^.]{0,60} are incorporated by reference|pro forma",
      "none", None, None, "본사 이전 · 주총 일정 · 재무 서류"),
-    (r"\b[Nn]otes due\b|\b[Ss]enior [Nn]otes\b|[Ss]ubordinated [Nn]otes", "A9-2", "없음", "K14 진행", "사채"),
+    (r"\b[Nn]otes due\b|\b[Ss]enior [Nn]otes\b|[Ss]ubordinated [Nn]otes|\bDebentures\b|First Mortgage Bonds", "A9-2", "없음", "K14 진행", "사채"),   # ED · NEE(12-19)
     (r"\bpresentation|investor (?:meetings|conference|day)|meetings with investors|conference call|webcast|"
      r"investor materials|comply with its disclosure obligations", "none", None, None, "투자자 자료 · 회의 · 통화"),
     (r"[Dd]elinquency|[Ww]rite-off|[Cc]harge-[Oo]ff", "A1-4", "없음", None, "정기 신용 통계"),
