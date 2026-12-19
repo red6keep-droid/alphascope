@@ -169,20 +169,60 @@ def grand_card(held):
     return big_card("총 평가 금액", val, cost, rows, kind, extra=[("현금", f"비중 {cash / (val + cash) * 100:.1f}%", won_html(cash, 15))])
 
 
-# 확인할 것 — 보유 종목 줄 아래 사실 라벨(공개 페이지에도 있는 사실 + 내가 적은 목표가 · 손절가). 묶음 이름 = `확인할 것`(12-19 사용자, `주의` 쓰지 않음).
-# 추세는 줄 오른쪽에 이미 있어 넣지 않는다. 목업 예시 값.
-CHECKS = {"MSFT": [("손절가 아래", "negative"), ("하락팩트 2건", "negative")], "TSLA": [("목표가 위", "positive")],
-          "GOOGL": [("실적 발표 D-6", "area")], "000660.KS": [("손절가 아래", "negative")], "035720.KS": [("하락팩트 1건", "negative")]}
+# 알림 — 보유 종목 `가격` 줄 아래 노란 칸(공개 페이지에도 있는 사실 + 내가 적은 목표가 · 손절가). 묶음 이름 = `알림`(12-20 사용자, `확인할 것` → `알림`).
+# 처음엔 접혀 있고 `가격` 스위치 줄 연필 앞 종 버튼(종목 수 숫자)을 누르면 종목 줄마다 아래에 펼친다. 추세는 줄 오른쪽에 이미 있어 넣지 않는다. 목업 예시 값.
+ALERTS = {"MSFT": ["stop", "neg"], "TSLA": ["goal"], "GOOGL": ["earn"], "000660.KS": ["stop"], "035720.KS": ["neg"]}
 GOALS = {"NVDA": (180.00, 135.00), "MSFT": (600.00, 515.00), "TSLA": (350.00, 230.00), "000660.KS": (1_700_000, 1_250_000)}   # 종목마다 (목표가, 예상 손절가) — 목업 예시
+NEG_FACTS = {   # 하락팩트 뉴스 — 실제 = 종목 페이지 뉴스 구획에서 방향이 하락팩트인 기사(새 수집 없음). 목업 예시
+    "MSFT": [("EU 집행위원회, 팀즈 끼워 팔기 과징금 부과 검토", "12.18 21:40 · 로이터"),
+             ("애저 클라우드 다음 분기 매출 증가율 전망 낮춰", "12.17 06:10 · 블룸버그")],
+    "035720.KS": [("카카오 경영진 재판 선고 기일 내년 2월로 연기", "12.18 15:20 · 법원 공고")]}
+ALERT_BG, ALERT_BD = "#FFFBEB", "#FBEAB8"   # 알림 칸 = 총 평가 금액 카드(#FFF7EE 살구)와 같은 밝기의 노란빛 · 선은 그보다 진한 같은 색
+WEEK = "월화수목금토일"
 
 
-def check_line(sym):
-    """`확인할 것` 한 줄 — 작은 회색 글자 + 라벨. 없으면 빈칸."""
-    items = CHECKS.get(sym)
+def alert_count(rows):
+    """종 버튼 숫자 = 알림이 있는 종목 수(그 탭 안)."""
+    return sum(1 for s, _, _ in rows if ALERTS.get(s["s"]))
+
+
+def alert_box(s, m, last=False):
+    """종목 줄 바로 아래 알림 칸 — 처음엔 숨김(data-alert hidden), 종 버튼이 펼친다. 없으면 빈칸.
+      [손절가 아래]  종가 $508.05 · 적어 둔 손절가 $515.00
+      [목표가 위]    종가 $383.62 · 적어 둔 목표가 $350.00
+      [실적 발표]    2.03(수)
+      [하락팩트 2건] 최근 7일 뉴스                    [접기] → 펼치면 기사 제목 · 시각 · 출처"""
+    import datetime as D
+    kinds = ALERTS.get(s["s"])
+    if not kinds:
+        return ""
+    c, (goal, stop) = s["p"]["c"], GOALS.get(s["s"], (None, None))
+    f = (lambda v: money(v, "us")) if m == "us" else won
+    TXT = f"font-size:{dk.TINY};line-height:{dk.LH_TINY};color:#333;white-space:normal;word-break:keep-all;min-width:0;"
+    ROW = "display:flex;align-items:center;gap:8px;min-height:31px;"
+    items = []
+    for k in kinds:
+        if k == "stop" and stop:
+            items.append(f'<span style="{ROW}">{dk.pill("손절가 아래", "negative", bare=True)}<span style="{TXT}">종가 {f(c)} · 적어 둔 손절가 {f(stop)}</span></span>')
+        elif k == "goal" and goal:
+            items.append(f'<span style="{ROW}">{dk.pill("목표가 위", "positive", bare=True)}<span style="{TXT}">종가 {f(c)} · 적어 둔 목표가 {f(goal)}</span></span>')
+        elif k == "earn" and s.get("ne"):
+            d = D.date.fromisoformat(s["ne"])
+            items.append(f'<span style="{ROW}">{dk.pill("실적 발표", "area", bare=True)}<span style="{TXT}">{d.month}.{d.day:02d}({WEEK[d.weekday()]})</span></span>')
+        elif k == "neg" and NEG_FACTS.get(s["s"]):
+            news = NEG_FACTS[s["s"]]
+            li = "".join(f'<span style="display:block;padding:8px 0;{"" if i == 0 else f"border-top:1px solid {ALERT_BD};"}">'
+                         f'<span style="display:block;font-size:15px;line-height:22px;color:#111;white-space:normal;word-break:keep-all;">{esc(t)}</span>'
+                         f'<span style="display:block;margin-top:2px;font-size:13px;line-height:19px;color:{dk.NOTE};">{esc(w)}</span></span>' for i, (t, w) in enumerate(news))
+            items.append(f'<details data-acc="1"><summary style="{ROW}justify-content:space-between;list-style:none;cursor:pointer;">'
+                         f'<span style="display:flex;align-items:center;gap:8px;min-width:0;">{dk.pill(f"하락팩트 {len(news)}건", "negative", bare=True)}<span style="{TXT}">최근 7일 뉴스</span></span>'
+                         f'{dk.fold_btn(dk.lighten(ALERT_BG), ALERT_BD)}</summary><span style="display:block;margin:4px 0 0;">{li}</span></details>')
     if not items:
         return ""
-    return (f'<span style="display:flex;align-items:center;gap:6px;margin-top:5px;white-space:nowrap;"><span style="font-size:13px;line-height:19px;color:{dk.NOTE};">확인할 것</span>'
-            + dk.pill_row("".join(dk.pill(t, k, bare=True) for t, k in items)) + '</span>')
+    return (f'<span data-alert="1" hidden style="display:block;background:{ALERT_BG};border-top:1px solid {ALERT_BD};padding:10px 12px 12px;white-space:normal;'
+            f'{"border-radius:0 0 7px 7px;" if last else ""}">'
+            f'<span style="display:block;margin:0 0 4px;font-size:{dk.TINY};line-height:{dk.LH_TINY};font-weight:700;color:#111;">알림</span>'
+            f'<span style="display:flex;flex-direction:column;gap:4px;">{"".join(items)}</span></span>')
 
 
 def band_pane(s, avg=None):
@@ -221,13 +261,14 @@ def band_pane(s, avg=None):
     return f'<div style="padding:12px 12px 4px;background:#fff;border:1px solid #E2E8F0;border-radius:10px;">{legend}{body}</div>', t1 + t2, above
 
 
-def stock_rows(rows, m, trend=False):
+def stock_rows(rows, m, trend=False, alerts=False):
     """종목 줄:  [로고] 엔비디아           오늘 ▲ 2.3% | ▲ 35.6%
                                            30주 · 평균 $152.40           | 2,209,071원
     - 이름 = 한글만(티커 · 종목 코드 삭제). 보조 줄은 로고 뒤 이름 글자 왼쪽 선에 맞춤
     - 오늘 등락 = 보조 줄에서 빼서 오른쪽 수익률 앞에, 사이 가운데 점
     - 숫자는 모두 보통 굵기(이름만 굵게). 수익률 ▲▼ + 증감 색, 수익금(원화)은 색만
-    - trend=True (MY): 윗줄 맨 앞에 `▲상승추세` · `▼하락추세` 글자 14(200일 평균선 위 · 아래), 정보 사이는 점 없이 띄움 8"""
+    - trend=True (MY): 윗줄 맨 앞에 `▲상승추세` · `▼하락추세` 글자 14(200일 평균선 위 · 아래), 정보 사이는 점 없이 띄움 8
+    - alerts=True (MY 보유 종목): 줄 아래 알림 칸(alert_box, 처음엔 숨김)"""
     out = []
     LOGO = LOGO_BIG   # 보유 종목 `가격` 줄 로고 = 시총 목록과 같은 크기 (12-17 사용자)
     for i, (s, q, a) in enumerate(rows):
@@ -236,8 +277,6 @@ def stock_rows(rows, m, trend=False):
         chg = s["p"]["chg"] or 0
         gk = gain * FX if m == "us" else gain   # 수익금 = 원화 (미국 종목은 환율로 바꿈, 평균 매수가는 산 통화 그대로)
         left = stock_left(s, esc(f"{q:,}주 · 평균 ") + (esc(money(a, m)) if m == "us" else won_html(a, 14)), logo=LOGO)   # 원 = 띄우고 2 작게
-        if trend and check_line(s["s"]):   # MY 보유 종목 줄 = 보조 줄 아래 `확인할 것` 라벨 (12-19)
-            left = left[:-len("</span></span></span>")] + "</span>" + check_line(s["s"]) + "</span></span>"
         # 오른쪽 = 윗줄 `오늘 등락 · 수익률`(15px, 사이 가운데 점) · 아랫줄 수익금 — 숫자는 모두 보통 굵기, `오늘` 글자 없음 (12-16 사용자: 굵게 뺌 · 구분선 → 가운데 점)
         # 12-16 사용자: 추세를 등락 앞으로 · 사이 가운데 점 뺌(사이 = 띄움 8)
         right = (f'<span style="flex:none;display:flex;flex-direction:column;align-items:flex-end;white-space:nowrap;">'
@@ -247,6 +286,8 @@ def stock_rows(rows, m, trend=False):
         row = (f'<span style="{dk.MULTI_ROW}{"" if i == 0 else dk.MULTI_SEP}">{left}'
                f'{right}</span>')
         out.append(row.replace("<span ", f'<span data-row-link="1" data-href="{esc(s["u"])}" ', 1))
+        if alerts:   # MY 보유 종목 = 줄 아래 알림 칸(숨김, 종 버튼이 펼침)
+            out.append(alert_box(s, m, last=i == len(rows) - 1))
     return f'<div data-cards="1" style="margin:0 0 8px;"><span data-grid="2" style="{dk.MULTI}">{"".join(out)}</span></div>'
 
 
