@@ -565,6 +565,9 @@ BAR_CSS = """<style>
 .mi-inp{display:block;width:100%%;box-sizing:border-box;height:52px;padding:0 12px;border:1px solid #6B7280;border-radius:8px;font-size:18px;line-height:26px;color:#111;background:#fff;}
 .mi-chips{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:6px 0 12px;}
 .mi-chips a{display:flex;align-items:center;justify-content:center;height:36px;border:1px solid #E2E8F0;border-radius:8px;font-size:14px;line-height:20px;font-weight:700;color:#111;cursor:pointer;}
+.mi-whys{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px;}
+.mi-whys a{display:flex;align-items:center;justify-content:center;height:36px;padding:0 12px;border:1px solid #E2E8F0;border-radius:8px;font-size:14px;line-height:20px;color:#111;cursor:pointer;}
+.mi-whys a[aria-pressed="true"]{border-color:#111;font-weight:700;}
 .mi-rows{border:1px solid #E2E8F0;border-radius:8px;padding:4px 12px;margin:0 0 12px;}
 .mi-row{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:8px 0;font-size:15px;line-height:22px;color:#333;}
 .mi-row+.mi-row{border-top:1px solid #F1F5F9;}
@@ -585,6 +588,15 @@ body.mi-folded .mi-bar,body.mi-folded .mi-pad{display:none;}body.mi-folded .mi-m
 
 X_SVG = '<svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8"/></svg>'
 CLOCK = '<svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true" style="flex:none;margin-top:2px;"><circle cx="8" cy="8" r="6.2"/><path d="M8 4.6V8l2.4 1.6"/></svg>'
+
+
+# 주문 창에서 고르는 이유 갈래 — 성적표가 갈래마다 센다. 매수 = 전망 시나리오 근거 갈래와 같은 말(헌법 제10조), 하나만 고름 · 안 골라도 주문됨
+BUY_WHY = ["시장 분위기", "업계 사정", "회사 실적", "주가 움직임", "요즘 일어난 일"]
+SELL_WHY = ["목표 가격에 옴", "손실 줄이기", "매수 이유가 사라짐", "다른 종목으로 바꿈"]
+
+
+def whys(names):
+    return "".join(f'<a role="button" aria-pressed="false" data-mi-why="1">{esc(n)}</a>' for n in names)
 
 
 def order_sheet(s, held_q, avg, bought_day, why):
@@ -619,6 +631,7 @@ def order_sheet(s, held_q, avg, bought_day, why):
            f'<label class="mi-lab">수량 (주)</label><input class="mi-inp" data-mi-q="buy" inputmode="numeric" value="{500 if m == "us" else 100}">'
            f'<div class="mi-chips" data-mi-for="buy">{chips}</div>'
            f'<div class="mi-rows mi-calc"><div data-mi-calc="buy"></div>{when}</div>'
+           f'<label class="mi-lab">매수 이유 (선택)</label><div class="mi-whys" data-mi-whys="buy">{whys(BUY_WHY)}</div>'
            f'<label class="mi-lab">매수 이유 메모 (선택 · 본인만 봄 · 팔 때 다시 보여 드립니다)</label>'
            f'<input class="mi-inp" style="font-size:16px;margin:0 0 12px;" maxlength="100" placeholder="예: 다음 실적 발표 전까지 들고 간다"></div>')
     why_box = (f'<div class="mi-why"><b>{esc(bought_day)}에 살 때 적은 이유</b><br>“{esc(why)}”</div>') if why else ""
@@ -627,6 +640,7 @@ def order_sheet(s, held_q, avg, bought_day, why):
             f'<div class="mi-chips" data-mi-for="sell">{chips}</div>'
             f'<div class="mi-rows mi-calc"><div data-mi-calc="sell"></div>{when}</div>'
             f'{why_box}'
+            f'<label class="mi-lab">매도 이유 (선택)</label><div class="mi-whys" data-mi-whys="sell">{whys(SELL_WHY)}</div>'
             f'<label class="mi-lab">매도 이유 메모 (선택 · 본인만 봄)</label>'
             f'<input class="mi-inp" style="font-size:16px;margin:0 0 12px;" maxlength="100" placeholder="예: 적어 둔 이유가 더는 맞지 않는다"></div>')
     note = dk.tip("수수료 · 환전 비용 = 키움증권 영웅문S# 기본 요율(이벤트 우대 없음).\n" + DISCLAIM).replace("margin:0 3px", "margin:0 0 0 4px", 1).replace('"', "&quot;")
@@ -666,6 +680,8 @@ function calc(side){var q=Math.floor(+String(sh.querySelector('[data-mi-q='+side
 function tab(side){sh.setAttribute('data-side',side);sh.querySelectorAll('[data-mi-tab]').forEach(function(t){t.className=t.dataset.miTab===side?'on-'+side:'';});
  sh.querySelectorAll('[data-mi-side]').forEach(function(x){x.hidden=x.dataset.miSide!==side;});calc(side);}
 sh.querySelectorAll('[data-mi-tab]').forEach(function(t){t.addEventListener('click',function(){tab(t.dataset.miTab);});});
+sh.addEventListener('click',function(e){var a=e.target.closest('[data-mi-why]');if(!a)return;var on=a.getAttribute('aria-pressed')==='true';
+ a.parentNode.querySelectorAll('[data-mi-why]').forEach(function(x){x.setAttribute('aria-pressed','false');});a.setAttribute('aria-pressed',on?'false':'true');});
 sh.querySelectorAll('[data-mi-q]').forEach(function(i){i.addEventListener('input',function(){calc(i.dataset.miQ);});});
 sh.querySelectorAll('[data-mi-chip]').forEach(function(ch){ch.addEventListener('click',function(){var side=ch.parentNode.dataset.miFor;
  sh.querySelector('[data-mi-q='+side+']').value=Math.max(1,Math.floor(MAX[side]*(+ch.dataset.miChip)));calc(side);});});

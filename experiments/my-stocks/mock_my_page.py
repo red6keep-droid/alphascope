@@ -1262,7 +1262,7 @@ def invest_page(rank=False, report=False):
             + dk.section("자산", asset, tab="자산", one_line=True)
             + dk.section("거래", rec_log, tab="거래", one_line=True)
             + dk.section("수익", rec_pl, tab="수익", one_line=True)
-            + (dk.section("성적표", IR.body(), tab="성적표", one_line=True) if report else "")   # 시안 — 거래 기록에서 센 거래 습관(mock_invest_report.py)
+            + dk.section("성적표", IR.body(), tab="성적표", one_line=True)   # 거래 기록에서 센 거래 습관(mock_invest_report.py) — 예시 회원은 거래 100번인 다른 사람
             + dk.section("뉴스", subtabs("min", [("뉴스", news or MS.empty_card("모의투자 종목을 다룬 뉴스가 없습니다", "최근 7일 기준입니다")),
                                                 ("일정", sched or MS.empty_card("다가오는 실적 발표가 없습니다", ""))], top=4), tab="뉴스", one_line=True)
             + dk.section("알림", MI.alerts_body().replace('href="mock_invest-wallet.html"', 'data-mock="1" href="#"'), tab="알림", one_line=True)
@@ -1330,6 +1330,7 @@ def invest_new():
             + dk.section("자산", dk.cards(head) + first + cash, tab="자산", one_line=True)
             + dk.section("거래", empty("아직 주문한 기록이 없습니다", "주문하면 매수 · 매도 · 미체결로 나뉘어 쌓입니다", "trade"), tab="거래", one_line=True)
             + dk.section("수익", empty("아직 수익 기록이 없습니다", "첫 체결 다음 날부터 쌓입니다", "profit"), tab="수익", one_line=True)
+            + dk.section("성적표", empty("아직 성적표가 없습니다", "거래가 쌓이면 여기에 정리됩니다", "report"), tab="성적표", one_line=True)
             + dk.section("뉴스", empty("모의투자 종목을 다룬 뉴스가 없습니다", "종목을 사면 그 종목 뉴스가 모입니다", "news"), tab="뉴스", one_line=True)
             + dk.section("알림", empty("아직 알림이 없습니다", "체결되면 여기에 알려 드립니다", "alert"), tab="알림", one_line=True)
             + dk.section("세금", empty("아직 낸 비용 · 세금이 없습니다", "수수료 · 세금은 체결 때 실전처럼 뗍니다", "tax"), tab="세금", one_line=True)

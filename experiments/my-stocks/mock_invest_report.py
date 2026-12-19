@@ -24,7 +24,11 @@ import design_kit as dk  # noqa: E402
 import mock_my_forecast as MF  # noqa: E402  — 파이 · 고리 · 캐릭터 한마디 · 질문 카드 = 전망 성적표 부품 그대로
 
 FC = "../../my-forecast/output/"
-BASIS = MF.BASIS          # 산 이유 갈래 = 전망 시나리오 근거 갈래와 같은 말(헌법 제10조)
+sys.path.insert(0, os.path.join(EXP, "mock-invest"))
+import mock_invest as MI  # noqa: E402  — 주문 창에서 고르는 이유 갈래(BUY_WHY · SELL_WHY)
+
+BASIS = MI.BUY_WHY        # 산 이유 갈래 = 주문 창에서 고르는 갈래(전망 시나리오 근거 갈래와 같은 말, 헌법 제10조)
+SELL_WHY = MI.SELL_WHY    # 판 이유 갈래
 DAYS, PRE, AFTER = 240, 20, 60   # 올해 거래일 · 앞선 20거래일(직전 움직임) · 판 뒤 지켜보는 60거래일
 START = 1_060_000_000     # 올해 첫날 모의투자 금액(예시)
 TRADES = 100
@@ -70,7 +74,8 @@ def simulate(seed):
                 cash += amt - fee
                 if us[i]:
                     us_gain += amt - h["q"] * h["avg"]
-                sells.append({"d": d, "i": i, "amt": amt, "g": g, "held": d - h["d"], "basis": h["basis"]})
+                why = r.choices(SELL_WHY, weights=[6, 0, 1, 3] if g > 0.08 else [2, 0, 2, 4] if g > 0 else [0, 5, 4, 2])[0]
+                sells.append({"d": d, "i": i, "amt": amt, "g": g, "held": d - h["d"], "basis": h["basis"], "why": why})
                 sold.add(i)
                 del hold[i]
         if sold:   # 판 날마다 그날 가지고 있던 종목을 수익 중 · 손실 중으로 나눠 센다
@@ -199,13 +204,21 @@ def body():
     lb[0], lb[20], lb[40], lb[60] = "0", "1달 뒤", "2달 뒤", "3달 뒤"
     line4 = dk.trend_card("", lb, [("판 종목 (판 날 = 0)", ps, dk.CHART_MAIN, "solid"), ("새로 산 종목 (산 날 = 0)", pb, dk.CHART_SERIES[1], "solid")], lambda v: f"{v:+.1f}%")
     up_after = sum(P(s["i"], s["d"] + AFTER) > P(s["i"], s["d"]) for s in s_ok)
+    after = lambda xs: sum(P(t["i"], t["d"] + AFTER) / P(t["i"], t["d"]) - 1 for t in xs) / len(xs) * 100   # noqa: E731
+    wcol = [dk.CHART_MAIN, dk.CHART_SERIES[1], dk.CHART_SERIES[2], "#94A3B8"]
+    ws = [(nm, [s for s in sells if s["why"] == nm], [s for s in s_ok if s["why"] == nm]) for nm in SELL_WHY]
+    pie_w = MF.pie_block([(nm, len(a), wcol[i]) for i, (nm, a, _) in enumerate(ws)], f"{len(sells)}건", "매도",
+                         extra={nm: f"3달 뒤 평균 {after(ok):+.1f}%({len(ok)}건)" for nm, _, ok in ws if ok})
+    w_hi = max((w for w in ws if w[2]), key=lambda w: after(w[2]))
     c4 = Q("판 종목은 뒤에 어떻게 됐나?", "판 종목이 더 상승" if ps[-1] > pb[-1] else "산 종목이 더 상승", [
         (T("판 뒤 · 산 뒤 3달 수익률 (단위 : %)") + line4, "html"),
         ("row", "판 종목의 3달 뒤", f"{ps[-1]:+.1f}%", f"3달이 지난 매도 {len(s_ok)}건 평균"),
         ("row", "새로 산 종목의 3달 뒤", f"{pb[-1]:+.1f}%", f"3달이 지난 매수 {len(b_ok)}건 평균"),
         ("row", "판 뒤 3달 동안 상승한 종목", f"{len(s_ok)}건 중 {up_after}건", ""),
+        (T("팔 때 고른 이유의 갈래") + pie_w, "html"),
         ("미국 증권사 1만 계좌 기록(1987 ~ 1993년)에서는 새로 산 종목이 판 종목보다 다음 1년 동안 3.3%p 덜 상승했습니다. (Odean, 1999)", "note"),
-        say(f"판 종목은 3달 뒤 평균 {B(f'{ps[-1]:+.1f}%')}, 새로 산 종목은 3달 뒤 평균 {B(f'{pb[-1]:+.1f}%')}였어요. 판 {len(s_ok)}건 중 {up_after}건이 판 뒤 3달 동안 상승했어요.")])
+        say(f"판 종목은 3달 뒤 평균 {B(f'{ps[-1]:+.1f}%')}, 새로 산 종목은 3달 뒤 평균 {B(f'{pb[-1]:+.1f}%')}였어요. 판 {len(s_ok)}건 중 {up_after}건이 판 뒤 3달 동안 상승했어요. "
+            f"판 뒤 3달 동안 가장 많이 상승한 갈래는 {B(w_hi[0])}({after(w_hi[2]):+.1f}%)였어요.")])
 
     # 5) 어떤 이유로 샀나 — 갈래마다 건수 · 수익 난 비율
     bcol = [dk.CHART_MAIN, dk.CHART_SERIES[1], dk.CHART_SERIES[2], "#94A3B8", "#F9A8D4"]
@@ -223,9 +236,16 @@ def body():
     note = ('<div style="margin:0 0 14px;padding:12px 14px;border-radius:10px;background:#F8FAFC;border:1px dashed #CBD5E1;font-size:14px;line-height:21px;color:#475569;word-break:keep-all;">'
             '<b style="display:block;color:#111;">목업 안내 · 예시 = 올해 100번 거래한 회원</b>'
             '다른 탭의 예시 회원(거래 8건)과 다른 사람입니다. 가격 · 거래는 만든 값이고, 숫자는 전부 거래 100번에서 센 값입니다. '
-            '`어떤 이유로 샀나?` 는 주문 창에서 이유 갈래를 고른다고 놓은 예시입니다. 연구 숫자 줄은 논문 원문 대조 전입니다.</div>')
+            '이유 갈래는 주문 창에서 고른 값입니다(매수 5갈래 · 매도 4갈래).</div>')
+    share = ('<div style="display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 14px;padding:12px 14px;border:1px solid #E2E8F0;border-radius:10px;background:#fff;">'
+             '<span style="min-width:0;"><b style="display:block;font-size:16px;line-height:24px;color:#111;">성적표 공개</b>'
+             '<small style="display:block;font-size:13px;line-height:19px;color:#6B7280;">켜면 내 프로필에서 다른 회원도 봅니다</small></span>'
+             '<button type="button" role="switch" aria-checked="false" aria-label="성적표 공개" data-ir-sw style="flex:none;position:relative;width:48px;height:28px;padding:0;border:0;border-radius:14px;background:#CBD5E1;cursor:pointer;">'
+             '<i style="position:absolute;left:3px;top:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:left .15s;"></i></button></div>'
+             "<script>(function(){var s=document.querySelector('[data-ir-sw]');if(!s)return;s.addEventListener('click',function(){var on=s.getAttribute('aria-checked')!=='true';"
+             "s.setAttribute('aria-checked',on);s.style.background=on?'#111':'#CBD5E1';s.firstChild.style.left=on?'23px':'3px';});})();</script>")
     head = MF.cheer_bubble(f"올해 {len(buys) + len(sells)}번 거래했어요.", f"가만히 있었다면 수익률은 {still[-1]:+.1f}%예요.", img=FC + "grade/mid_question.webp", alt="분석이")
-    return note + head + c1 + c2 + c3 + c4 + c5
+    return note + share + head + c1 + c2 + c3 + c4 + c5
 
 
 if __name__ == "__main__":
