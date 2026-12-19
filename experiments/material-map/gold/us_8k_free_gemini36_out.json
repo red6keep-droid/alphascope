@@ -1,0 +1,58 @@
+[
+ {
+  "line": "A12",
+  "dir": "없음",
+  "why": "일본 자회사 직원 비위 시정 현황 발표",
+  "q": 2,
+  "model": "gemini-3.6-flash"
+ },
+ {
+  "line": "A8-2",
+  "dir": "▲",
+  "why": "합병 관련 규제당국과 합의 체결",
+  "q": 4,
+  "model": "gemini-3.6-flash"
+ },
+ {
+  "line": "A7-3",
+  "dir": "▲",
+  "why": "위스콘신 유틸리티 요금 변경 승인",
+  "q": 5,
+  "model": "gemini-3.6-flash"
+ },
+ {
+  "line": "exhibit",
+  "dir": null,
+  "why": "보도자료 발표(내용 미기재)",
+  "q": 6,
+  "model": "gemini-3.6-flash"
+ },
+ {
+  "line": "A1-4",
+  "dir": "첨부",
+  "why": "4분기 영업 지표 업데이트",
+  "q": 12,
+  "model": "gemini-3.6-flash"
+ },
+ {
+  "line": "A4",
+  "dir": "▲",
+  "why": "아마존과 전략적 파트너십 체결",
+  "q": 15,
+  "model": "gemini-3.6-flash"
+ },
+ {
+  "line": "A8-2",
+  "dir": "없음",
+  "why": "EyeSouth Partners 인수 완료",
+  "q": 25,
+  "model": "gemini-3.6-flash"
+ },
+ {
+  "line": "A9-3",
+  "dir": "▲",
+  "why": "주당 2달러 4분기 현금 배당 발표",
+  "q": 30,
+  "model": "gemini-3.6-flash"
+ }
+]
