@@ -6,6 +6,9 @@
   줄     꼴이 정해진 글: 사채 · 전환사채 · 주식 공모 · 우선주 상환 · 정기 배당 · 실적 전망 · 매각 · 인수 계약 · 인수 완료
   ai     위에서 못 정함 → AI 몫(③ Haiku 시험)
 
+AI 답 검사(check) — 운영 AI(Gemini flash-lite) 답을 본문 낱말로 검사: 인수 · 피인수 · 매각 쪽(본문에 근거 없으면 `유보` · 열린 사슬로 채움) ·
+정기 배당 ▲ → 없음 · ▲ 인데 본문에 반대쪽 사실(신주인수권 · 비용 불인정 · 충당금) → 갈림 · 이미 알린 일의 경과 → 없음.
+
     python experiments/edgar_free_text.py --trial docs.json --gold rows2   정답지(material-map/gold/us_8k_free_gold.json)와 견줌
 """
 
@@ -13,6 +16,8 @@ import argparse
 import json
 import os
 import re
+
+import edgar_docs as ED
 
 # 일을 담는 항목(원문 읽기 · 이름으로 줄이 정해짐). 3.03 권리 변경 · 5.03 정관 · 5.07 주총 결과는 서류 항목이라 넣지 않음 —
 # 우선주 발행이 3.03 · 5.03 과 같이 와도 일은 8.01 에 있다.
@@ -33,6 +38,8 @@ def body(segs):
     return " ".join(out)
 
 
+REGULAR_DIV = (r"declar\w+ (?:of |the payment of )?(?:its |a |an )?(?:regular )?(?:quarterly |semi-annual |annual )?(?:cash )?dividend|Regular Quarterly (?:Cash )?Dividend|"
+               r"declared? (?:a )?(?:regular )?quarterly cash dividend|(?:first|second|third|fourth) quarter (?:cash )?dividend of \$")   # 마지막 = MPWR `the fourth quarter cash dividend of $2.00`(12-19 Gemini 시험)
 RULES = [   # (낱말, 줄, 방향, 사슬, 까닭) — 순서가 뜻
     (r"Australian Securities Exchange|ASX", "none", None, None, "호주 거래소 자사주 날마다 보고"),
     (r"(?:redeem|redemption).{0,200}Preferred|Preferred.{0,200}(?:redeem|redemption)", "A9-2", "없음", None, "우선주 상환"),
@@ -52,7 +59,7 @@ RULES = [   # (낱말, 줄, 방향, 사슬, 까닭) — 순서가 뜻
     (r"increased (?:its )?(?:regular )?quarterly (?:cash )?dividend|raised its regular (?:annual |quarterly )?(?:cash )?dividend|(?:raise|increase)[sd]? (?:its|the) (?:regular )?(?:quarterly )?dividend",
      "A9-3", "▲", None, "배당 올림"),
     (r"(?:sale|issu\w+|offering) of [\d,]+ depositary shares[^.]{0,200}Preferred Stock", "A9-2", "없음", None, "우선주 발행"),
-    (r"declar\w+ (?:of |the payment of )?(?:its |a |an )?(?:regular )?(?:quarterly |semi-annual |annual )?(?:cash )?dividend|Regular Quarterly (?:Cash )?Dividend|declared? (?:a )?(?:regular )?quarterly cash dividend", "A9-3", "없음", None, "정기 배당"),
+    (REGULAR_DIV, "A9-3", "없음", None, "정기 배당"),
     (r"(?:rais|increas)\w* (?:its )?[^.]{0,80}(?:guidance|outlook)", "A1-2", "▲", None, "전망 올림"),
     (r"(?:reduc|lower)\w* [^.]{0,120}(?:guidance|earnings per share)|updating its full year [^.]{0,40}guidance", "A1-2", "▼", None, "전망 내림"),
     (r"(?:[Ee]arnings|[Ff]inancial|EPS|[Ff]iscal|[Qq]uarter|[Yy]ear|[Rr]evenue) (?:[Gg]uidance|[Oo]utlook)|[Gg]uidance (?:for|update)",
@@ -98,6 +105,66 @@ def classify(items, segs):
     if re.search(r"issued a press release\.?\s+A copy", t):
         return {"line": "exhibit", "dir": "첨부", "why": "보도자료라고만 적힘", "by": "code"}
     return {"line": "ai", "why": "규칙 밖", "by": "code"}
+
+
+# ---------------------------------------------------------------- AI 답 검사(④ 운영 몫)
+# AI(운영 = Gemini flash-lite) 답을 본문 낱말로 검사한다. 12-19 Gemini 30건 시험에서 틀린 꼴만 — 인수 · 피인수 뒤집힘 · 매각 낱말 없는 매각 ·
+# 정기 배당 ▲ · 본문 속 반대쪽 사실을 놓친 ▲ · 이미 알린 일의 경과 보고에 방향. 본문에 쪽 근거가 없으면 추측하지 않고 `유보`(헌법 제4조 10항 — 나중에 갱신).
+LINES = {"A1-2", "A1-3", "A1-4", "A2-1", "A4", "A5", "A7-3", "A8-1", "A8-2", "A8-3", "A9-1", "A9-2", "A9-3",
+         "A11-1", "A12", "A13", "A14", "A15-1", "A15-2", "A20", "none", "exhibit"}
+DIRS = {"▲", "▼", "없음", "갈림", "첨부"}
+ACQ_WORDS = re.compile(r"(?:agreements?|agreed|definitive agreement)[^.]{0,60}to acquire|(?:complet|clos)\w* (?:of )?(?:its |the )?(?:previously announced )?acquisition of|"
+                       r"portfolio acquisition|Merger Sub[^.]{0,120}merger? with and into (?!the Company)|surviving[^.]{0,80}wholly[- ]owned subsidiary of the Company|"
+                       r"wholly[- ]owned subsidiary of the Company \(“Merger Sub", re.I)   # 끝 = AWK `Merger Sub, a wholly owned subsidiary of the Company`
+TARGET_WORDS = re.compile(r"(?:to be|will be|being) acquired by|merge with and into the Company\b[^.]{0,200}wholly[- ]owned subsidiary of (?!the Company)|"
+                          r"the Company (?:will|would) (?:become|continue as|survive as) a (?:direct |indirect )?wholly[- ]owned subsidiary of", re.I)
+SALE_WORDS = re.compile(r"\b(?:sell|sale of|sold|divest\w*|dispos\w+|spin-?off|separat\w+(?! existence)|split|distribution (?:in specie )?of (?:[^.]|\.\d){0,80}shares)\b", re.I)
+AGAINST_UP = re.compile(r"\bwarrants?\b|disallow\w*|impairment|\breserve of|\bcharge of|penalt\w+|\bfines?\b|dilut\w+", re.I)   # ▲ 답인데 본문에 반대쪽 사실
+STEP_ONLY = re.compile(r"(?:update on|remediation of)[^.]{0,60}previously disclosed", re.I)
+
+
+def check(ans, text, known_side=None):
+    """AI 답 {line, dir, why} + 본문 → {verdict, line, dir, why, fix}. verdict = 통과 · 고침(파이썬 값으로) · 유보(쪽 근거 없음) · 버림(형식).
+    known_side = 같은 회사 열린 합병 사슬에서 아는 쪽(A8-1 · A8-2) — 본문에 근거가 없을 때만 쓴다."""
+    if not isinstance(ans, dict) or ans.get("line") not in LINES:
+        return {"verdict": "버림", "fix": "형식(줄)"}
+    line, d = ans["line"], ans.get("dir")
+    if line in ("none", "exhibit"):
+        return {"verdict": "통과", "line": line, "dir": None, "why": ans.get("why")}
+    if d not in DIRS:
+        return {"verdict": "버림", "fix": "형식(방향)"}
+    out = {"verdict": "통과", "line": line, "dir": d, "why": ans.get("why")}
+    fix = []
+    if line in ("A8-1", "A8-2", "A8-3"):
+        target = TARGET_WORDS.search(text) or ED.target_side(text, None)   # 주식이 돈 · 상대 주식으로 바뀌는 쪽(1.01 원문 읽기와 같은 함수)
+        me = ED.self_names(text)
+        acq = ACQ_WORDS.search(text) or any(ED.short_name(m).lower() in me for m in re.findall(r"wholly[- ]owned subsidiary of ([A-Z][\w.&’'\- ]{1,40}?)(?:[ ,.(]|$)", text))   # CTAS `… subsidiary of Cintas`
+        sale = SALE_WORDS.search(text)
+        side = "A8-1" if target and not acq else "A8-2" if acq and not target else "A8-3" if sale and not (target or acq) else None
+        if side is None and line == "A8-3" and sale:
+            side = "A8-3"
+        if side is None and known_side:
+            side, src = known_side, "열린 사슬"
+        else:
+            src = "본문"
+        if side is None:
+            out.update(verdict="유보", line="A8", fix="합병 · 인수 쪽 근거가 본문에 없음")
+            return out
+        if side != line:
+            out["line"] = side
+            fix.append(f"{src}: {line} → {side}")
+    if line == "A9-3" and d in ("▲", "▼") and re.search(REGULAR_DIV, text) and not re.search(r"increas|rais|repurchase", text, re.I):   # 자사주 승인이 같이 오면(RJF) ▲ 그대로
+        out["dir"] = "없음"
+        fix.append("정기 배당 → 없음")
+    if out["dir"] == "▲" and AGAINST_UP.search(text):
+        out["dir"] = "갈림"
+        fix.append(f"반대쪽 사실 `{AGAINST_UP.search(text).group(0)}` → 갈림")
+    if out["dir"] in ("▲", "▼") and STEP_ONLY.search(text):
+        out["dir"] = "없음"
+        fix.append("이미 알린 일의 경과 → 없음")
+    if fix:
+        out.update(verdict="고침", fix=" · ".join(fix))
+    return out
 
 
 def trial(path, key):
