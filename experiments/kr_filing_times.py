@@ -9,7 +9,7 @@ DART OpenAPI 목록에는 접수 날짜만 있고 시각이 없다. 날짜별 �
                                               (보고서 이름 · 그 밖은 접수 번호로 DART 에서 다시 받을 수 있어 적지 않는다)
     읽기  times_of(rec) → {(날, 접수 번호): "HH:MM"}  공시 기록(disclosure_records)이 줄에 time 칸을 붙일 때 쓴다
 
-    python experiments/kr_filing_times.py --rec /tmp/qrec            오늘 · 어제(KST)
+    python experiments/kr_filing_times.py --rec /tmp/qrec            오늘 포함 4일(KST)
     python experiments/kr_filing_times.py --rec /tmp/qrec --day 2026-12-17
 """
 
@@ -107,7 +107,9 @@ def times_of(rec):
 
 def record(rec, days=None):
     today = dt.datetime.now(KST).date()
-    days = days or [today - dt.timedelta(days=1), today]   # 그날 공시는 회차마다 늘어난다 · 어제 늦은 공시도 한 번 더 채운다
+    # 그날 공시는 회차마다 늘어난다 · 지난 늦은 공시도 한 번 더 채운다. 오늘 포함 4일 — 금요일 마지막 회차 뒤 공시를
+    # 월요일 회차가 채우게(어제 · 오늘만이면 금요일 저녁 줄이 빠진다). 이미 받은 날은 이미 적은 번호가 나온 쪽에서 멈춰 1쪽 남짓.
+    days = days or [today - dt.timedelta(days=k) for k in (3, 2, 1, 0)]
     known = {no for _, no in times_of(rec)}
     rows, fail = [], 0
     for d in days:
