@@ -1,41 +1,36 @@
-"""질문 앞 아이콘 시안 두 장 — MY 페이지(mock_my-page.html)를 그대로 쓰고 질문 앞 아이콘만 바꾼다. 열면 `투자 분석` → `수익` 탭.
+"""질문 앞 아이콘 크기 시안 세 장 — MY 페이지(mock_my-page.html)를 그대로 쓰고 질문 앞 아이콘 크기만 바꾼다. 열면 `투자 분석` → `수익` 탭.
+아이콘 꼴 = 테두리 · 검정(12-20 확정, mock_invest_report 에 들어감).
 
-  mock_my-page-icon-line-black.html   시안 1: 면 없이 테두리(= 그 카드 접기 버튼 테두리 색) · 안 그림 검정
-  mock_my-page-icon-line-color.html   시안 2: 같은 테두리 · 안 그림 = 카드 색(빨강 · 파랑 · 보라, 회색 카드 = 검정)
+  mock_my-page-icon-size-100.html   그대로   네모 20px · 그림 12px
+  mock_my-page-icon-size-110.html   10% 크게 네모 22px · 그림 13px
+  mock_my-page-icon-size-115.html   15% 크게 네모 23px · 그림 14px
 
     python3 mock_my_page.py && python3 mock_icon_trial.py
 """
 import os
 import re
-import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-sys.path.insert(0, os.path.dirname(HERE))
-import design_kit as dk  # noqa: E402
-
 OUT = os.path.join(HERE, "output")
-TILE = re.compile(r'width:20px;height:20px;margin:2px 6px 0 0;background:rgba\((\d+),(\d+),(\d+),\.\d+\);border-radius:5px;color:#fff;')
-THEME = {"194,65,12": "positive", "26,115,232": "negative", "109,40,217": "uncertain", "17,17,17": "neutral"}
-INK = {"positive": dk.UP, "negative": dk.DOWN, "uncertain": "#7C3AED", "neutral": "#111"}
+TILE = re.compile(r'(width:)20px;height:20px;margin:2px 6px 0 0;(box-sizing:border-box;background:none;border:1px solid #[0-9A-Fa-f]{6};border-radius:5px;color:#111;">'
+                  r'<svg viewBox="0 0 16 16" )width="12" height="12"')
 OPEN_TAB = ("<script>window.addEventListener('load',function(){setTimeout(function(){"
             "var b=[].slice.call(document.querySelectorAll('button,a,[role=tab]')).filter(function(e){return e.textContent.trim()=='투자 분석'})[0];if(b)b.click();"
             "var s=document.querySelector('[data-sub=\"ira:0\"]');if(s)s.click();},200);});</script>")
 
 
-def make(name, colored, label):
+def make(pct, box, glyph, label):
     s = open(os.path.join(OUT, "mock_my-page.html"), encoding="utf-8").read()
-
-    def tile(m):
-        th = THEME[",".join(m.group(1, 2, 3))]
-        bd = dk.CARD_DIR[th][1]   # 그 카드 접기 버튼 테두리 색
-        ink = INK[th] if colored else "#111"
-        return f'width:20px;height:20px;box-sizing:border-box;margin:2px 6px 0 0;background:none;border:1px solid {bd};border-radius:5px;color:{ink};'
-    s, n = TILE.subn(tile, s)
-    s = re.sub(r"<title>[^<]*</title>", f"<title>질문 아이콘 시안 · {label}</title>", s, count=1)
+    top = (24 - box) // 2   # 질문 첫 줄(24px)과 세로 가운데
+    s, n = TILE.subn(lambda m: f'{m.group(1)}{box}px;height:{box}px;margin:{top}px 6px 0 0;{m.group(2)}width="{glyph}" height="{glyph}"', s)
+    assert n, "아이콘을 못 찾음 — mock_my_page.py 를 먼저 돌린다"
+    s = re.sub(r"<title>[^<]*</title>", f"<title>질문 아이콘 크기 시안 · {label}</title>", s, count=1)
     s = s.replace("</body>", OPEN_TAB + "</body>", 1)
+    name = f"mock_my-page-icon-size-{pct}.html"
     open(os.path.join(OUT, name), "w", encoding="utf-8").write(s)
     print(name, n)
 
 
-make("mock_my-page-icon-line-black.html", False, "테두리 · 검정")
-make("mock_my-page-icon-line-color.html", True, "테두리 · 카드 색")
+make(100, 20, 12, "그대로")
+make(110, 22, 13, "10% 크게")
+make(115, 23, 14, "15% 크게")
