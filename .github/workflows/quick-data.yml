@@ -391,6 +391,8 @@ jobs:
           python experiments/chain_records.py --rec "${{ steps.state.outputs.rec }}" || echo "::warning::사슬 기록 실패 — 공시 기록은 그대로"
           # 기사 사슬 받기(블로그 Firestore chains → records/chains/news) · 기사 ↔ 공시 사슬 짝짓기(records/chain_pairs). Firestore 읽기 회차마다 약 120 · AI 0
           python experiments/news_chain_pairs.py --rec "${{ steps.state.outputs.rec }}" || echo "::warning::기사 사슬 짝짓기 실패 — 공시 사슬은 그대로"
+          # 유보 갱신(헌법 제4조 10항) — 한국 공시 원문 유보 줄을 같은 원문으로 다시 읽어 결론이 나면 그 줄 · 사슬 줄을 바꾸고 앞 값은 hist 칸에(7일마다 다시) · 기사 사슬 갱신 줄 적용. AI 0
+          python experiments/record_updates.py --rec "${{ steps.state.outputs.rec }}" || echo "::warning::유보 갱신 실패 — 기록은 그대로"
           # 다른 종류 사슬 — X1 조달 → 쓰임 · X2 시설 투자 → 수주 · X3 구조조정 · X4 실적 → 증권사 · X5 매각 → 주주환원 · X6 거래처 → records/cross. 새 수집 · AI 0
           python experiments/cross_records.py --rec "${{ steps.state.outputs.rec }}" --kr-broker experiments/kr-stocks/data/broker_tg.json \
             --us-broker /tmp/usbroker || echo "::warning::다른 종류 사슬 실패 — 공시 기록은 그대로"

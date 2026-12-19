@@ -382,11 +382,22 @@ def kr_doc_dir(title, text):
         body = m.group(1) if m else ""
         # `계약금액(원) 매출액대비(%) 정정전 금액 비율 정정후 금액 비율` 꼴도 · 금액은 네 자리 이상
         a = re.search(r"계약금액(?:\(원\))?\s*(?:-\s*)?(?:매출액\s*대비\s*\(%\)\s*)?([\d,]{4,})\s+(?:[\d.]+\s+)?([\d,]{4,})", body)
+        p = c = None
         if a:
             p, c = _num(a.group(1)), _num(a.group(2))
+        else:   # 칸 꼴이 다른 정정(12-19 — 금액 사이 `-` · 확정 금액 · 총액 두 줄 · 가로 / 세로 놓임): 5번 앞까지 원 단위 금액을 차례로
+            seg = re.split(r"\s(?:[3-9]|1\d)\.\s?[가-힣]", body, 1)[0]
+            nums = [_num(x) for x in re.findall(r"(?<![\d,])\d{1,3}(?:,\d{3}){2,}(?![\d,])", seg)]
+            if len(nums) >= 2 and nums[0] != nums[1]:
+                p, c = nums[0], nums[1]                      # 정정 전 · 정정 후가 나란히
+            elif len(nums) >= 4 and len(nums) % 2 == 0:
+                p, c = nums[0], nums[len(nums) // 2]         # 정정 전 묶음(확정 = 총액) 뒤에 정정 후 묶음
+        if p is not None:
             facts.update(amount_before=p, amount_after=c)
             if p and c and c != p:
                 return (UP if c > p else DOWN), "원문", facts
+            if p and c and c == p:
+                return None, "정정:금액 그대로(새 재료 아님)", facts
         if m and "계약금액" not in body:
             return None, "정정:금액 그대로(새 재료 아님)", facts
     if "주식교환" in tt:   # 합병과 같은 줄(지도 A8-1 · A8-2) — 완전모회사 = 하는 쪽 · 완전자회사 = 당하는 쪽 합의
