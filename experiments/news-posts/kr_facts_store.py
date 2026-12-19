@@ -16,7 +16,10 @@
   `copied` 사실은 수집기가 이미 뺐다. 언론사 이름 · 주소는 사실에 붙이지 않고, 같은 사건 제목 묶음(headlines)의 원문 보기로만.
   이 조건은 공개 여부 규칙이지 개수 상한이 아니다 — 조건을 넘은 사건 · 사실 · 제목은 전부 싣는다(자르기 없음).
 - 비교 대상(헌법 제1조): 보도한 곳 수(`sourceCount`) · 숫자의 발표/예상(`numbers.kind`) · 숫자가 매체끼리 맞았나(`agreed`).
-- AI 0 · 블로그 Firestore 0 · gh-pages 0.
+- 대상별 방향(`map_dirs`, 수집기 73절) · `thread` 도 싣는다. `유보` 는 수집기 갱신 줄(블로그 `chains` 문서 `updates` 의 `of: facts`, 82-3)이 오면
+  그 사건 · 그 종목의 `dir` 을 새 방향으로 바꾸고 앞 값 · 날 · 까닭은 사건의 `hist` 칸에(헌법 제4조 10항). 날짜 파일은 회차마다 다시 만들어지므로
+  갱신은 다시 만든 뒤 매번 적용한다(같은 갱신 줄 번호 = hist 의 id 면 건너뜀). 수집기가 30일 뒤 지운 날 파일도 폴더에 남아 있으면 그대로 고친다.
+- AI 0 · gh-pages 0.
 """
 import argparse
 import datetime
@@ -138,7 +141,7 @@ def clean_event(e, at):
         DROPPED.append(e.get("event") or "")
         return None
     out = {k: e.get(k) for k in ("event", "cat", "direction", "stage", "sourceCount", "outletCount", "stocks", "sector", "numbers",
-                                 "scheduled", "surprise", "post")}   # 수집기 19 · 20절 scheduled · surprise(리포트 `예상 밖` 점수) · 28 · 30절 post(그 사건으로 쓴 Newfact 글 slug — 같은 사건 두 줄 합치기), 2026-11-25 — 전엔 버려졌다
+                                 "scheduled", "surprise", "post", "map_dirs", "thread")}   # 수집기 19 · 20절 scheduled · surprise(리포트 `예상 밖` 점수) · 28 · 30절 post(그 사건으로 쓴 Newfact 글 slug — 같은 사건 두 줄 합치기), 2026-11-25 — 전엔 버려졌다
     out.update(tag=dk.ISSUE_KO.get(e.get("cat"), "그 밖"), dir=DIR_KIND.get(e.get("direction"), "neutral"), at=at, facts=facts,
                event=FN.plain(out["event"]))   # 사건 이름도 인물은 이름 + 짧은 직함
     return out
@@ -201,7 +204,60 @@ def day_file(day, at, run, docs, head_docs):
             "headlines": [{"createdAt": at, "items": heads}]}
 
 
-def write_store(out, fact_docs, head_docs):
+def fact_updates(chain_docs):
+    """블로그 chains 문서 → 사실 갱신 줄(of: facts) — 번호는 news_chain_pairs 와 같은 셈(줄 내용의 sha1 앞 12자리)."""
+    import hashlib
+    out = []
+    for d in chain_docs:
+        for u in d.get("updates") or []:
+            if u.get("of") == "facts" and u.get("code") and isinstance(u.get("set"), dict) and u["set"].get("dir") and u.get("at"):
+                uid = hashlib.sha1(json.dumps(u, ensure_ascii=False, sort_keys=True).encode()).hexdigest()[:12]
+                out.append({**u, "id": uid})
+    return sorted(out, key=lambda u: str(u["at"]))
+
+
+def _same_event(e, u):
+    if u.get("update_of") and e.get("thread") == u["update_of"]:
+        return True
+    return FN.plain(str(u.get("event") or "")) == e.get("event") or str(u.get("event") or "") == e.get("event")
+
+
+def apply_fact_updates(fdir, ups):
+    """사실 갱신 줄 → 그날 · 그 앞 날짜 파일에서 같은 사건(thread 또는 이름) · 같은 종목의 `유보` 를 새 방향으로.
+    → (바꿈, 이미 바꿈, 못 찾음). 사건 줄을 찾았는데 그 종목이 유보가 아니면(수집기 사건 줄이 이미 다른 방향) 못 찾음에 셈."""
+    files = sorted(n for n in os.listdir(fdir) if len(n) == 15 and n.endswith(".json") and n[:4].isdigit())
+    cache, dirty = {}, set()
+    done = already = miss = 0
+    for u in ups:
+        day = _kst(str(u["at"])).strftime("%Y-%m-%d")
+        hit = None
+        for name in reversed([n for n in files if n[:10] <= day]):
+            if name not in cache:
+                with open(os.path.join(fdir, name), encoding="utf-8") as f:
+                    cache[name] = json.load(f)
+            for e in (ev for fd in cache[name].get("facts") or [] for ev in fd.get("events") or []):
+                if not _same_event(e, u):
+                    continue
+                if any(h.get("id") == u["id"] for h in e.get("hist") or []):
+                    hit = "already"
+                    break
+                o = next((o for o in e.get("map_dirs") or [] if o.get("kind") == "종목" and o.get("code") == u["code"] and o.get("dir") == "유보"), None)
+                if o:
+                    o["dir"] = u["set"]["dir"]
+                    e.setdefault("hist", []).append({"at": str(u["at"])[:10], "from": {f"map_dirs:{u['code']}:dir": "유보"},
+                                                     "why": str(u.get("why") or "")[:200], "by": "기사", "id": u["id"]})
+                    hit, _ = "done", dirty.add(name)
+                    break
+            if hit:
+                break
+        done, already, miss = done + (hit == "done"), already + (hit == "already"), miss + (hit is None)
+    for name in dirty:
+        with open(os.path.join(fdir, name), "w", encoding="utf-8") as f:
+            json.dump(cache[name], f, ensure_ascii=False)
+    return done, already, miss
+
+
+def write_store(out, fact_docs, head_docs, fact_ups=()):
     fdir = os.path.join(out, "kr", "facts")
     os.makedirs(fdir, exist_ok=True)
     days = runs_by_day(fact_docs)
@@ -211,6 +267,9 @@ def write_store(out, fact_docs, head_docs):
             print(f"  {day}: 늦은 실행 {skipped}개가 싣는 조건을 넘은 사건 0건 — 그 앞 실행({d['at'][:16]}Z, 사건 {d['count']})으로")
         with open(os.path.join(fdir, f"{day}.json"), "w", encoding="utf-8") as f:
             json.dump(d, f, ensure_ascii=False)
+    if fact_ups:
+        n, old, miss = apply_fact_updates(fdir, fact_ups)
+        print(f"[사실 유보 갱신] 갱신 줄 {len(fact_ups)} → 바꿈 {n} · 이미 바꿈 {old} · 못 찾음 {miss}")
     # 목록 · 최신 = 폴더에 있는 날짜 파일 전부(지난 실행이 남긴 것 포함)로 다시
     index = []
     for name in sorted(os.listdir(fdir)):
@@ -237,6 +296,7 @@ def main():
     ap.add_argument("--out", required=True)
     ap.add_argument("--gcloud", metavar="ACCOUNT")
     ap.add_argument("--samples", action="store_true", help="samples/facts_blog.json · samples/headlines.json 으로만")
+    ap.add_argument("--chains", metavar="FILE", help="시험: 사슬 문서 파일(chains 문서 목록 또는 {rows, updates} 하나)")
     a = ap.parse_args()
     if a.samples:
         sd = os.path.join(HERE, "samples")
@@ -246,7 +306,18 @@ def main():
         import fetch_samples as F
         c = F.gcloud_token(a.gcloud) if a.gcloud else F.creds()
         fact_docs, head_docs = F.docs(c, "facts"), F.docs(c, "headlines")
-    days, index = write_store(a.out, fact_docs, head_docs)
+    if a.chains:
+        cd = json.load(open(a.chains, encoding="utf-8"))
+        chain_docs = cd if isinstance(cd, list) else [cd]
+    elif a.samples:
+        chain_docs = []
+    else:
+        try:
+            chain_docs = F.docs(c, "chains")   # 사실 유보 갱신 줄 — 못 받아도 날짜 파일은 그대로 씀
+        except Exception as e:  # noqa: BLE001
+            print(f"::warning::chains 문서 못 받음 — 사실 유보 갱신 건너뜀 ({type(e).__name__})")
+            chain_docs = []
+    days, index = write_store(a.out, fact_docs, head_docs, fact_updates(chain_docs))
     print(f"facts 문서 {len(fact_docs)}개 · headlines 문서 {len(head_docs)}개 → 이번에 쓴 날 {sorted(days)}")
     if DROPPED:
         print(f"이름 ↔ 사실 어긋나 뺀 사건 {len(DROPPED)}개: " + " · ".join(DROPPED[:20]))

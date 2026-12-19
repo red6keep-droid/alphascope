@@ -8,7 +8,7 @@
            지금 규칙(material_map.kr_doc_dir)에 다시 읽힘 — 정정 금액 견주기 · 합병 정정 서류 등. 결론이 나면 그 줄과 같은 공시의 사슬 줄(chains/kr)
            방향 칸을 함께 바꾼다. 원문은 그날 나온 서류라 `그날 알 수 있던 것`. 결론이 안 나면 7일 뒤 다시(updates/tried.json).
   news     기사 사슬 갱신 줄(chains/news_updates/kr, 수집기 82-3) `of: chains` → 원래 기사 사슬 줄(rid)의 칸을 바꿈.
-           `of: facts`(기사 사실 방향 유보)는 사실 기록(kr-facts)이 다른 브랜치라 여기서는 세기만 한다.
+           `of: facts`(기사 사실 방향 유보)는 사실 기록(kr-facts 브랜치)을 쓰는 kr_facts_store.py 가 적용한다 — 여기서는 세기만.
 
     python experiments/record_updates.py --rec DIR          (quick-data 공시 단계 · 기사 사슬 짝짓기 뒤 · DART_API_KEY)
 """
@@ -155,7 +155,7 @@ def main():
         msg.append(f"원문 다시 읽기 실패 {type(e).__name__}: {e}")
     try:
         n, miss, facts = news(a.rec)
-        msg.append(f"기사 사슬 갱신 {n}줄 · 원래 줄 못 찾음 {miss} · 사실 갱신 줄 {facts}(사실 기록 쪽)")
+        msg.append(f"기사 사슬 갱신 {n}줄 · 원래 줄 못 찾음 {miss} · 사실 갱신 줄 {facts}(사실 저장 회차가 적용)")
     except Exception as e:  # noqa: BLE001
         msg.append(f"기사 사슬 갱신 실패 {type(e).__name__}: {e}")
     print("[유보 갱신] " + " / ".join(msg))
