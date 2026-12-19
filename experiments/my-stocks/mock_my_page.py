@@ -587,7 +587,7 @@ def hold_empty():
       그림 = 수첩에 적는 상승이 · 종목 카드를 건네는 하락이(12-18 사용자 그림, 원본 = my-stocks/src/my_hold_note.png)."""
     btn = orange_btn("보유 종목 추가", '<path d="M12 5v14M5 12h14"/>', 'data-ms-add="1"')
     recv = (f'<p style="{MS.SMALL}text-align:center;padding-left:0;margin:30px 0 0;">다른 기기에서 쓰던 내용이 있나요? '
-            f'<a href="{RECV_PAGE}" style="{WG.M.A2HS_BTN}text-decoration:none;">받아 오기</a></p>')   # 위 = 10 + 20 (12-18 사용자) · 버튼 = 관심 종목 아래 `홈 화면에 추가` 와 같은 꼴
+            f'<a href="{RECV_PAGE}" style="{WG.M.A2HS_BTN}font-size:14px;line-height:22px;padding:0 9px;text-decoration:none;">받아 오기</a></p>')   # 위 = 10 + 20 (12-18 사용자) · 버튼 = 관심 종목 아래 `홈 화면에 추가` 와 같은 꼴, 글자만 앞 안내와 같은 14 (12-19 사용자)
     dots = ["보유 종목 추가를 누르면 종목 · 수량 · 평균 매수가를 적는 칸이 열려요.",
             "종목 이름 몇 글자만 넣으면 목록에서 고를 수 있어요.",
             "하나만 적어도 수익금 · 수익률이 바로 나와요."]
