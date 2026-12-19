@@ -10,7 +10,7 @@
   수익 난 종목 · 손실 난 종목 어느 쪽을 먼저 팔았나?   비교 대상 = 두 비율끼리(판 날마다 수익 중 · 손실 중이던 종목 가운데 판 비율)
   판 종목은 뒤에 어떻게 됐나?      비교 대상 = 판 종목 대 새로 산 종목(판 날 · 산 날 = 0)
   어떤 이유로 샀나?                  비교 대상 = 갈래끼리(주문 창에서 이유 갈래를 고른다고 놓은 예시)
-캐릭터 한마디 = 기록에서 보이는 것까지만(종목 · 거래 권유 없음). 계산은 브라우저 몫(인터넷 · AI 0).
+상승이 한마디 = 기록에서 보이는 것까지만(종목 · 거래 권유 없음). 계산은 브라우저 몫(인터넷 · AI 0).
 """
 import os
 import random
@@ -128,6 +128,27 @@ def won(v):
     return f"{a:,}억원" if a else f"{b:,}만원"
 
 
+UP_IMG = "../../comments/output/stickers/c_up_book.webp"   # 책 읽는 상승이(댓글 스티커 사본, 자산 대장 `차트 책 읽기 · 공부`)
+
+
+def says(text):
+    """카드 끝 상승이 한마디 — 흰 말풍선(외곽선) + 오른쪽 꼬리, 캐릭터는 오른쪽. 기록에서 보이는 것까지만(종목 · 거래 권유 없음)."""
+    return (f'<div style="display:flex;align-items:center;gap:12px;margin:10px 0 0;">'
+            f'<div style="position:relative;flex:1;min-width:0;padding:8px 12px;border-radius:10px;background:#fff;border:1px solid #E2E8F0;font-size:15px;line-height:23px;color:#111;word-break:keep-all;">'
+            f'<span aria-hidden="true" style="position:absolute;right:-6px;top:50%;margin-top:-5px;width:10px;height:10px;background:#fff;border-top:1px solid #E2E8F0;border-right:1px solid #E2E8F0;transform:rotate(45deg);"></span>'
+            f'<span style="position:relative;display:block;">{text}</span></div>'
+            f'<img src="{UP_IMG}" alt="상승이" width="44" height="44" style="flex:none;display:block;width:44px;height:44px;"></div>')
+
+
+def top_bubble(line1, line2):
+    """맨 위 상승이 말풍선 — 연한 회색 바탕 + 오른쪽 꼬리, 캐릭터는 오른쪽(전망 성적표 말풍선을 좌우로 뒤집은 꼴)."""
+    return (f'<div style="display:flex;align-items:center;gap:10px;margin:0 0 16px;">'
+            f'<div style="position:relative;flex:1;min-width:0;padding:10px 14px;border-radius:12px;background:#F1F5F9;color:#111;font-size:16px;line-height:24px;">'
+            f'<span aria-hidden="true" style="position:absolute;right:-6px;top:50%;margin-top:-6px;width:12px;height:12px;background:#F1F5F9;transform:rotate(45deg);"></span>'
+            f'<span style="position:relative;display:block;">{line1}</span><span style="position:relative;display:block;font-weight:700;">{line2}</span></div>'
+            f'<img src="{UP_IMG}" alt="상승이" width="56" height="56" style="flex:none;display:block;width:56px;height:56px;"></div>')
+
+
 def two_rings(items, word):
     """작은 고리 나란히 — items = [(이름, 판 수, 전체)]. 고리 = 판 비율, 아래 = 이름 · n번 중 m번."""
     cells = ""
@@ -147,7 +168,7 @@ def body():
     B = lambda t: f"<b>{t}</b>"   # noqa: E731
     T = lambda t: f'{dk.CHART_TITLE_M}{esc(t)}</span>'   # noqa: E731
     Q = lambda title, ans, lines, opened=True: f'<div style="margin:0 0 10px;">{MF.cards.question_card(title, ans, "neutral", "#111", lines, opened=opened)}</div>'   # noqa: E731
-    say = lambda t: (MF.says(t, img=FC + "grade/mid_question.webp"), "html")   # noqa: E731
+    say = lambda t: (says(t), "html")   # noqa: E731
     mon = lambda d: min(12, 1 + (d - 1) // 20)   # noqa: E731 — 거래일 → 달
     ends = [min(DAYS, m * 20) for m in range(1, 13)]
 
@@ -244,7 +265,7 @@ def body():
              '<i style="position:absolute;left:3px;top:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:left .15s;"></i></button></div>'
              "<script>(function(){var s=document.querySelector('[data-ir-sw]');if(!s)return;s.addEventListener('click',function(){var on=s.getAttribute('aria-checked')!=='true';"
              "s.setAttribute('aria-checked',on);s.style.background=on?'#111':'#CBD5E1';s.firstChild.style.left=on?'23px':'3px';});})();</script>")
-    head = MF.cheer_bubble(f"올해 {len(buys) + len(sells)}번 거래했어요.", f"가만히 있었다면 수익률은 {still[-1]:+.1f}%예요.", img=FC + "grade/mid_question.webp", alt="분석이")
+    head = top_bubble(f"올해 {len(buys) + len(sells)}번 거래했어요.", f"가만히 있었다면 수익률은 {still[-1]:+.1f}%예요.")
     return note + share + head + c1 + c2 + c3 + c4 + c5
 
 
