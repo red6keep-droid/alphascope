@@ -183,7 +183,9 @@ LAB_PX = 14   # 그 위 라벨 (.mi-lab) — 입력 칸 안 단위 `원` 도 같
 
 def fx_pair(key, lab_in, lab_out, value, unit="", mode="numeric"):
     """환전 창 가운데 = 넣는 값(입력) → 받는 값(예상)을 한 줄에 좌우로 (12-18 사용자, 12-19 두 방향 모두 같은 꼴).
-    숫자는 둘 다 오른쪽 끝에 맞춘다. 입력 칸 단위 `원` = 위 라벨(.mi-lab)과 같은 글자 크기 · 같은 회색 (12-19 사용자)."""
+    숫자는 둘 다 오른쪽 끝에 맞춘다. 입력 칸 단위 `원` = 위 라벨(.mi-lab)과 같은 글자 크기 · 같은 회색 (12-19 사용자).
+    받는 값 상자 = flex 가 아니라 글줄(block + text-align:right · line-height 50 = 높이 52 - 테두리 2).
+    flex 로 두면 `원` 조각이 따로 선 칸이 되어 앞 한 칸이 지워졌다 — 금액 `원` 은 앞에 한 칸 (12-19 사용자)."""
     unit_px = LAB_PX
     tail = (f'<span aria-hidden="true" style="position:absolute;right:12px;top:0;height:52px;display:flex;align-items:center;'
             f'font-size:{unit_px}px;font-weight:400;color:{dk.NOTE};pointer-events:none;">{unit}</span>' if unit else "")
@@ -193,9 +195,9 @@ def fx_pair(key, lab_in, lab_out, value, unit="", mode="numeric"):
             f'<input class="mi-inp" data-{key}-q inputmode="{mode}" value="{value}" style="{pad}text-align:right;">{tail}</span></span>'
             f'<span aria-hidden="true" style="height:52px;display:flex;align-items:center;justify-content:center;font-size:16px;color:#6B7280;">→</span>'
             f'<span style="min-width:0;"><span class="mi-lab">{lab_out}</span>'
-            f'<span data-{key}-out style="display:flex;align-items:center;justify-content:flex-end;height:52px;box-sizing:border-box;padding:0 12px;'
+            f'<span data-{key}-out style="display:block;text-align:right;height:52px;box-sizing:border-box;padding:0 12px;'
             f'border:1px solid #E2E8F0;border-radius:8px;background:#F8FAFC;'
-            f'font-size:{INP_PX}px;line-height:26px;font-weight:700;color:#111;white-space:nowrap;overflow:hidden;">—</span></span></div>')
+            f'font-size:{INP_PX}px;line-height:50px;font-weight:700;color:#111;white-space:nowrap;overflow:hidden;">—</span></span></div>')
 
 
 def fx_sheet():
