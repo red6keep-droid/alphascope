@@ -108,7 +108,10 @@ def total_card(rows, m):
     return dk.dcard(body, kind)
 
 
-def big_card(title, total, base, rows, kind):
+CASH = (3_200_000, 1850.00)   # 보유 현금(원화 원 · 달러 $) — 편집 화면 `현금` 탭에 적은 값(목업 예시). 수익률 계산에는 넣지 않고 비중에만 쓴다 (12-19 사용자)
+
+
+def big_card(title, total, base, rows, kind, extra=()):
     """맨 위 큰 카드 — 보유 종목 `총 평가 금액` · 모의투자 `모의투자 금액` 이 같이 쓴다 (12-17 사용자: 모의투자도 같은 꼴).
       총 평가 금액                   38,647,671원 [접기]   ← 이름 굵게 · 금액 21px 굵게 · 오른쪽 끝 접기 버튼
         (접히는 안)        33,325,020원   ← 기준 금액(매수 금액 · 처음 금액) = 회색 작은 글씨, 오른쪽
@@ -116,7 +119,8 @@ def big_card(title, total, base, rows, kind):
       ───────────────────────────────
       미국 3종목               ▲ 23.2%  4,137,651원
       한국 2종목                ▲ 7.6%  1,185,000원
-    rows = [(이름, 수익 금액, 기준 금액, 위에 선)] — 금액은 모두 원화, 삼각형 없이 증감 색만. 수익률은 ▲▼ + 증감 색."""
+    rows = [(이름, 수익 금액, 기준 금액, 위에 선)] — 금액은 모두 원화, 삼각형 없이 증감 색만. 수익률은 ▲▼ + 증감 색.
+    extra = [(이름, 가운데 글, 금액 HTML)] — 맨 아래 선 긋고 덧붙이는 줄(보유 종목 `현금`), 증감 색 없음."""
     ROW = "display:flex;justify-content:space-between;align-items:baseline;gap:12px;"
     FS = 15   # 아래 줄 금액 · 수익률 = 종목 줄 등락 숫자와 같은 15px
     # 아래 줄 = 네 칸 격자: 이름 | 빈 칸 | 수익률 | 금액(맨 오른쪽). 모두 보통 굵기
@@ -138,6 +142,8 @@ def big_card(title, total, base, rows, kind):
         if rule:
             grid.append(RULE)
         grid.append(cells(name, updown(gain, won_html(gain, FS), FS, tri=False), updown(gain, f"{abs(gain / cost * 100):.1f}%", FS)))
+    for n, (name, mid, amount) in enumerate(extra):
+        grid.append((RULE if n == 0 else "") + cells(name, amount, f'<span style="font-size:{dk.TINY};color:{dk.NOTE};">{mid}</span>'))
     # 아래 줄(기준 금액 · 수익 금액 · 미국 · 한국)은 접힌다 — 처음엔 펼친 채 (12-17 사용자)
     body = (f'<details data-acc="1" open><summary style="list-style:none;cursor:pointer;display:block;">{top}</summary>'
             f'<div style="{GRID}margin:6px 0 0;">{"".join(grid)}</div></details>')
@@ -159,7 +165,8 @@ def grand_card(held):
         c = sum(krw(s, q * a) for s, q, a in part)
         v = sum(krw(s, q * s["p"]["c"]) for s, q, _ in part)
         rows.append((f"{head} {len(part)}종목", v - c, c, m == "us"))
-    return big_card("총 평가 금액", val, cost, rows, kind)
+    cash = CASH[0] + CASH[1] * FX   # 현금 = 총 평가 금액 · 수익률에 넣지 않는다(넣고 뺀 금액을 가르지 못함). 비중 = 현금 ÷ (총 평가 금액 + 현금)
+    return big_card("총 평가 금액", val, cost, rows, kind, extra=[("현금", f"비중 {cash / (val + cash) * 100:.1f}%", won_html(cash, 15))])
 
 
 # 확인할 것 — 보유 종목 줄 아래 사실 라벨(공개 페이지에도 있는 사실 + 내가 적은 목표가 · 손절가). 묶음 이름 = `확인할 것`(12-19 사용자, `주의` 쓰지 않음).

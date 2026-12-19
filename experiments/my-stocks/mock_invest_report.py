@@ -360,16 +360,55 @@ def body(who=None, hold=False):
     c11 = QC("나는 어떤 방식으로 거래하나?", kind_nm, [
         (T("내 자리(주황 점)와 회원 가운데 값(회색 선)") + "".join(axis(*a) for a in AX), "html"),
         say(f"한 달 {B(f'{per_m}번')} 거래하고, 판 종목은 평균 {B(f'{hold_d}일')} 들고 있었어요. 산 종목의 {B(f'{up_w}%')}는 20거래일 동안 상승한 종목이었어요.")])
-    more = c7 + c8 + c9 + c10 + c6 + c11
+
+    # 12) 추가 매수 — 가진 종목을 더 살 때 그 가격이 내 평균 매수가 아래였나 위였나, 갈래마다 뒤 3달
+    # 목업 = 예시 기록(simulate)은 가진 종목을 더 사지 않아, 가지고 있던 기간 안에서 추가 매수 날을 따로 정해 둔 예시 값이다(위 거래 횟수에는 안 들어감). 실제 = 편집 칸 `추가 매수` 줄
+    R3 = random.Random(31)
+    adds = []
+    for b in buys:
+        end = next((x["d"] for x in sells if x["i"] == b["i"] and x["d"] > b["d"]), DAYS)
+        if end - b["d"] > 25 and R3.random() < 0.42:
+            d = R3.randint(b["d"] + 5, min(end - 1, DAYS - AFTER)) if b["d"] + 5 <= min(end - 1, DAYS - AFTER) else None
+            if d:
+                adds.append({"below": P(b["i"], d) < P(b["i"], b["d"]), "aft": P(b["i"], d + AFTER) / P(b["i"], d) - 1})
+    lo_a, hi_a = [x for x in adds if x["below"]], [x for x in adds if not x["below"]]
+    avg_a = lambda xs: sum(x["aft"] for x in xs) / len(xs) * 100 if xs else 0   # noqa: E731
+    pie_a = MF.pie_block([("하락한 종목을 더 삼", len(lo_a), dk.CHART_SERIES[1]), ("상승한 종목을 더 삼", len(hi_a), dk.CHART_MAIN)], f"{len(adds)}건", "추가 매수",
+                         extra={"하락한 종목을 더 삼": f"평균 매수가보다 낮은 가격 · 3달 뒤 평균 {avg_a(lo_a):+.1f}%", "상승한 종목을 더 삼": f"평균 매수가보다 높은 가격 · 3달 뒤 평균 {avg_a(hi_a):+.1f}%"})
+    c12 = QC("하락한 종목을 더 사나, 상승한 종목을 더 사나?", "하락한 종목" if len(lo_a) > len(hi_a) else "상승한 종목" if len(hi_a) > len(lo_a) else "비슷함", [
+        (T("추가 매수 가격이 내 평균 매수가보다 낮았나, 높았나") + pie_a, "html"),
+        say(f"추가 매수 {len(adds)}건 중 {B(f'{len(lo_a)}건')}은 평균 매수가보다 낮은 가격에, {B(f'{len(hi_a)}건')}은 높은 가격에 샀어요. "
+            f"3달 뒤 수익률은 낮은 가격에 산 쪽이 평균 {B(f'{avg_a(lo_a):+.1f}%')}, 높은 가격에 산 쪽이 평균 {B(f'{avg_a(hi_a):+.1f}%')}였어요.")])
+
+    # 13) 손실 난 종목을 얼마나 오래 들고 있나 — 지금 가진 종목: 손실 중인 종목이 손실로 지낸 날 수 대 수익 중인 종목의 보유 기간
+    under, over = [], []
+    for i, h in S["hold"].items():
+        d0 = max(h["d"], 0)
+        if P(i, DAYS) < h["avg"]:
+            k = DAYS
+            while k > d0 and P(i, k - 1) < h["avg"]:
+                k -= 1
+            under.append((cal(DAYS - k), cal(DAYS - d0), (P(i, DAYS) / h["avg"] - 1) * 100))
+        else:
+            over.append(cal(DAYS - d0))
+    u_days = round(sum(x[0] for x in under) / len(under)) if under else 0
+    u_hold = round(sum(x[1] for x in under) / len(under)) if under else 0
+    o_hold = round(sum(over) / len(over)) if over else 0
+    u_rate = sum(x[2] for x in under) / len(under) if under else 0
+    c13 = QC("손실 난 종목을 얼마나 오래 들고 있나?", f"평균 {u_days}일째 손실" if under else "손실 종목 없음", [
+        ("row", "지금 손실 중인 종목", f"{len(under)}개", f"평균 수익률 {u_rate:+.1f}%" if under else ""),
+        ("row", "손실로 지낸 날", f"평균 {u_days}일", "종가가 평균 매수가 아래로 내려간 뒤 이어진 날"),
+        ("row", "손실 중인 종목을 가진 기간", f"평균 {u_hold}일", ""),
+        ("row", "지금 수익 중인 종목", f"{len(over)}개", f"가진 기간 평균 {o_hold}일"),
+        ("row", "손실을 보고 판 종목을 가졌던 기간", f"평균 {dl}일", f"올해 {len(lose)}건"),
+        say(f"지금 가진 {len(under) + len(over)}종목 중 {B(f'{len(under)}개')}가 손실 중이에요. 손실 중인 종목은 평균 {B(f'{u_days}일')}째 평균 매수가 아래에 있어요."
+            if under else f"지금 가진 {len(over)}종목은 모두 수익 중이에요.")])
+    more = c7 + c8 + c9 + c10 + c12 + c13 + c6 + c11
     tri = dk.fix_colons   # 카드 안 `+5.0%` → 삼각형 + 증감 색(그래프 안은 그대로) — 12-19 확정
     nbox = '<div style="margin:0 0 14px;padding:12px 14px;border-radius:10px;background:#F8FAFC;border:1px dashed #CBD5E1;font-size:14px;line-height:21px;color:#475569;word-break:keep-all;">'
     note = (nbox + '<b style="display:block;color:#111;">목업 안내 · 예시 = 올해 100번 거래한 회원</b>'
             '다른 탭의 예시 회원(거래 8건)과 다른 사람입니다. 가격 · 거래는 만든 값이고, 숫자는 전부 거래 100번에서 센 값입니다. '
             '이유 갈래는 주문 창에서 고른 값입니다(매수 5갈래 · 매도 4갈래).</div>')
-    if who:   # 다른 회원 성적표 = 주소 끝 `?n=별명` 으로 누구인지 정하고, 기록은 아직 같은 예시 하나를 보여 준다
-        note = (nbox + '<b style="display:block;color:#111;">목업 안내 · 다른 회원 성적표</b>'
-                '순위에서 별명을 누르면 열리는 화면입니다. 어느 별명을 눌러도 같은 예시 기록(올해 100번 거래한 회원)을 보여 줍니다. '
-                '실제로는 그 회원의 거래 기록에서 셉니다.</div>')
     share = ('<div style="display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 14px;padding:12px 14px;border:1px solid #E2E8F0;border-radius:10px;background:#fff;">'
              '<span style="min-width:0;"><b style="display:block;font-size:16px;line-height:24px;color:#111;">성적표 공개</b>'
              '<small style="display:block;font-size:13px;line-height:19px;color:#6B7280;">켜면 내 프로필에서 다른 회원도 봅니다</small></span>'
@@ -384,8 +423,8 @@ def body(who=None, hold=False):
         for a, b in (("가진 종목과 현금을", "적어 둔 종목을"), ("가진 종목을", "적어 둔 종목을"), ("평균 모의투자 금액", "평균 보유 금액")):
             out = out.replace(a, b)
         return out
-    if who:   # 회원 카드 → 목업 안내 → 본문
-        return (who + note + head + tri(c1 + c2 + c3 + c4 + c5 + more)).replace("내 수익률", "수익률")
+    if who:   # 회원 카드 → 본문 (목업 안내 상자 없음 — 실제 화면 그대로, 12-19 사용자)
+        return (who + head + tri(c1 + c2 + c3 + c4 + c5 + more)).replace("내 수익률", "수익률")
     return note + share + head + tri(c1 + c2 + c3 + c4 + c5 + more)
 
 
