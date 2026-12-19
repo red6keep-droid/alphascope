@@ -17,7 +17,8 @@
   이 조건은 공개 여부 규칙이지 개수 상한이 아니다 — 조건을 넘은 사건 · 사실 · 제목은 전부 싣는다(자르기 없음).
 - 비교 대상(헌법 제1조): 보도한 곳 수(`sourceCount`) · 숫자의 발표/예상(`numbers.kind`) · 숫자가 매체끼리 맞았나(`agreed`).
 - 대상별 방향(`map_dirs`, 수집기 73절) · `thread` 도 싣는다. `유보` 는 수집기 갱신 줄(블로그 `chains` 문서 `updates` 의 `of: facts`, 82-3)이 오면
-  그 사건 · 그 종목의 `dir` 을 새 방향으로 바꾸고 앞 값 · 날 · 까닭은 사건의 `hist` 칸에(헌법 제4조 10항). 날짜 파일은 회차마다 다시 만들어지므로
+  그 사건 · 그 종목의 `dir` 을 새 방향으로 바꾸고 앞 값 · 날 · 까닭은 사건의 `hist` 칸에(헌법 제4조 10항). 단 갱신 줄(다음 단계 사건)이
+  사건 날보다 뒤 날이면 그날 뒤에 일어난 일이라 방향은 `유보` 그대로 두고 그 대상 칸의 `later`(나중에 밝혀진 것)에만 적는다. 날짜 파일은 회차마다 다시 만들어지므로
   갱신은 다시 만든 뒤 매번 적용한다(같은 갱신 줄 번호 = hist 의 id 면 건너뜀). 수집기가 30일 뒤 지운 날 파일도 폴더에 남아 있으면 그대로 고친다.
 - AI 0 · gh-pages 0.
 """
@@ -226,10 +227,10 @@ def _same_event(e, u):
 
 def apply_fact_updates(fdir, ups):
     """사실 갱신 줄 → 그날 · 그 앞 날짜 파일에서 같은 사건(thread 또는 이름) · 같은 종목의 `유보` 를 새 방향으로.
-    → (바꿈, 이미 바꿈, 못 찾음). 사건 줄을 찾았는데 그 종목이 유보가 아니면(수집기 사건 줄이 이미 다른 방향) 못 찾음에 셈."""
+    → (바꿈, 나중에 밝혀진 것, 이미 적음, 못 찾음). 사건 줄을 찾았는데 그 종목이 유보가 아니면(수집기 사건 줄이 이미 다른 방향) 못 찾음에 셈."""
     files = sorted(n for n in os.listdir(fdir) if len(n) == 15 and n.endswith(".json") and n[:4].isdigit())
     cache, dirty = {}, set()
-    done = already = miss = 0
+    done = later = already = miss = 0
     for u in ups:
         day = _kst(str(u["at"])).strftime("%Y-%m-%d")
         hit = None
@@ -240,10 +241,15 @@ def apply_fact_updates(fdir, ups):
             for e in (ev for fd in cache[name].get("facts") or [] for ev in fd.get("events") or []):
                 if not _same_event(e, u):
                     continue
-                if any(h.get("id") == u["id"] for h in e.get("hist") or []):
+                if any(h.get("id") == u["id"] for h in e.get("hist") or []) or \
+                        any(x.get("id") == u["id"] for o in e.get("map_dirs") or [] for x in o.get("later") or []):
                     hit = "already"
                     break
                 o = next((o for o in e.get("map_dirs") or [] if o.get("kind") == "종목" and o.get("code") == u["code"] and o.get("dir") == "유보"), None)
+                if o and name[:10] < day:   # 그날 뒤에 일어난 일 — 그날 방향은 바꾸지 않음(헌법 제4조 10항)
+                    o.setdefault("later", []).append({"at": str(u["at"])[:10], "dir": u["set"]["dir"], "why": str(u.get("why") or "")[:200], "id": u["id"]})
+                    hit, _ = "later", dirty.add(name)
+                    break
                 if o:
                     o["dir"] = u["set"]["dir"]
                     e.setdefault("hist", []).append({"at": str(u["at"])[:10], "from": {f"map_dirs:{u['code']}:dir": "유보"},
@@ -252,11 +258,11 @@ def apply_fact_updates(fdir, ups):
                     break
             if hit:
                 break
-        done, already, miss = done + (hit == "done"), already + (hit == "already"), miss + (hit is None)
+        done, later, already, miss = done + (hit == "done"), later + (hit == "later"), already + (hit == "already"), miss + (hit is None)
     for name in dirty:
         with open(os.path.join(fdir, name), "w", encoding="utf-8") as f:
             json.dump(cache[name], f, ensure_ascii=False)
-    return done, already, miss
+    return done, later, already, miss
 
 
 def write_store(out, fact_docs, head_docs, fact_ups=()):
@@ -270,8 +276,8 @@ def write_store(out, fact_docs, head_docs, fact_ups=()):
         with open(os.path.join(fdir, f"{day}.json"), "w", encoding="utf-8") as f:
             json.dump(d, f, ensure_ascii=False)
     if fact_ups:
-        n, old, miss = apply_fact_updates(fdir, fact_ups)
-        print(f"[사실 유보 갱신] 갱신 줄 {len(fact_ups)} → 바꿈 {n} · 이미 바꿈 {old} · 못 찾음 {miss}")
+        n, later, old, miss = apply_fact_updates(fdir, fact_ups)
+        print(f"[사실 유보 갱신] 갱신 줄 {len(fact_ups)} → 바꿈(같은 날) {n} · 나중에 밝혀진 것 {later} · 이미 적음 {old} · 못 찾음 {miss}")
     # 목록 · 최신 = 폴더에 있는 날짜 파일 전부(지난 실행이 남긴 것 포함)로 다시
     index = []
     for name in sorted(os.listdir(fdir)):

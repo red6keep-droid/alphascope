@@ -222,9 +222,11 @@ def _jsonl(rec, kind):
     return out
 
 
-def side_book(rec, free_rows):
+def side_book(rec, free_rows, until=None):
     """회사 → 열린 합병 사슬(K1)에서 아는 쪽(A8-1 · A8-2). 근거 = 그 사슬 공시의 8-K 원문 읽기(1.01 · 2.01 side) ·
-    앞서 본문 근거로 정한 자유 문장 줄. 쪽이 둘로 갈리면 비워 둠(추측하지 않음)."""
+    앞서 본문 근거로 정한 자유 문장 줄. 쪽이 둘로 갈리면 비워 둠(추측하지 않음).
+    until = 이 날까지 나온 공시만 근거로(그날 알 수 있던 것 — 헌법 제4조 10항)."""
+    ok = (lambda r: str(r.get("date") or "") <= until) if until else (lambda r: True)
     try:
         with open(os.path.join(rec, "records", "chains", "open.json"), encoding="utf-8") as f:
             opened = [c for c in (json.load(f).get("us") or []) if c.get("chain") == "K1"]
@@ -233,17 +235,17 @@ def side_book(rec, free_rows):
     cids = {c["cid"]: c["code"] for c in opened}
     ids = {}
     for r in _jsonl(rec, "chains/us"):
-        if r.get("cid") in cids:
+        if r.get("cid") in cids and ok(r):
             ids[r["id"]] = cids[r["cid"]]
     found = {}
     for r in _jsonl(rec, "disclosure_docs/us"):
-        if r.get("id") in ids:
+        if r.get("id") in ids and ok(r):
             for it in ("1.01", "2.01"):
                 s = SIDE.get((r.get("items") or {}).get(it, {}).get("side"))
                 if s:
                     found.setdefault(ids[r["id"]], set()).add(s)
     for r in free_rows:
-        if r.get("id") in ids and r.get("line") in ("A8-1", "A8-2") and r.get("side_from") in (None, "본문"):
+        if r.get("id") in ids and ok(r) and r.get("line") in ("A8-1", "A8-2") and r.get("side_from") in (None, "본문"):
             found.setdefault(ids[r["id"]], set()).add(r["line"])
     return {k: next(iter(v)) for k, v in found.items() if len(v) == 1}
 
@@ -263,7 +265,7 @@ def run(rec, limit=None):
     todo.sort(key=lambda x: (x[0]["date"], x[0]["id"]))
     wait = max(0, len(todo) - (limit or FETCH_MAX))
     todo = todo[: limit or FETCH_MAX]
-    pool, sides = None, None
+    pool = None
     rows, c = [], {"code": 0, "ai": 0, "고침": 0, "유보": 0, "fail": 0, "fail_ai": 0, "no_key": 0, "other": 0, "none": 0}
     prompt_head = None
     for r, items in todo:
@@ -299,10 +301,8 @@ def run(rec, limit=None):
             c["fail_ai"] += 1
             continue
         c["ai"] += 1
-        if sides is None:
-            sides = side_book(rec, own + rows)
         ans = ans if isinstance(ans, dict) else {}
-        known = sides.get(r.get("sym"))
+        known = side_book(rec, own + rows, until=r["date"]).get(r.get("sym"))
         chk = check(ans, text, known_side=known)
         out = {**row, "line": chk.get("line"), "dir": chk.get("dir"), "why": str(ans.get("why") or "")[:60], "by": "gemini",
                "model": pool.last_model, "prompt": PROMPT_VER, "verdict": chk["verdict"], "fix": chk.get("fix"),

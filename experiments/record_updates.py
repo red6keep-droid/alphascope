@@ -11,9 +11,10 @@
            `원문에서 항목을 못 찾음`)을 같은 원문으로 지금 규칙(edgar_docs.read)에 다시 읽힘 — 끌어 쓴 항목 본문 · 공모 · 자사주 · 연금 신탁 · 인수 대가 등.
            결론이 나면 그 항목 칸(items/항목/dir · how · kind · use)을 바꾸고, 1.01 · 2.01 이면 같은 공시 · 같은 항목의 사슬 줄(chains/us)도
            그 줄이 유보 표시였을 때 dir · how 를 바꾼다(사슬 번호는 그대로 — 사슬 기록이 원문 값을 쓰는 항목이 1.01 · 2.01 뿐).
-  free     미국 8-K 자유 문장(free_text/us) `pending: 합병 쪽` 유보 줄 — 같은 회사 열린 합병 사슬(K1)에서 쪽이 밝혀지면(edgar_free_text.side_book)
+  free     미국 8-K 자유 문장(free_text/us) `pending: 합병 쪽` 유보 줄 — 같은 회사 열린 합병 사슬(K1)에서 그 줄 날까지 나온 공시로 쪽이 밝혀지면(side_book until)
            그 줄의 AI 답(ai_line · ai_dir)과 같은 원문을 같은 검사(check, known_side)에 다시 넣는다 — 첫 회차에 쪽을 알았다면 나왔을 값과 같다.
            결론이 나면 자유 문장 줄(line · dir · verdict · fix · side_from · pending)과 같은 공시의 자유 문장 사슬 줄(dir · lines · how)을 바꾼다.
+           그 줄 날 뒤 공시로만 밝혀졌으면 줄은 유보 그대로 두고 `later`(나중에 밝혀진 것)에만 적는다(헌법 제4조 10항).
   news     기사 사슬 갱신 줄(chains/news_updates/kr, 수집기 82-3) `of: chains` → 원래 기사 사슬 줄(rid)의 칸을 바꿈.
            `of: facts`(기사 사실 방향 유보)는 사실 기록(kr-facts 브랜치)을 쓰는 kr_facts_store.py 가 적용한다 — 여기서는 세기만.
 
@@ -212,11 +213,19 @@ def free_pending(rec, today=None):
     todo = [r for r in allf if r.get("pending") == "합병 쪽" and r.get("verdict") == "유보"]
     if not todo:
         return 0, 0, 0, 0, 0
-    sides = FT.side_book(rec, allf)
+    sides = FT.side_book(rec, allf)               # 지금 아는 쪽 — 그 줄 날 뒤 공시로만 밝혀졌으면 `later`(나중에 밝혀진 것)에만
     urls = {r.get("id"): r.get("url") for p in _files(rec, "disclosures/us") for r in _read(p)}
     ups, chain_ups, wait, fail = {}, {}, 0, 0
+    later = {}
     for r in todo:
-        side = sides.get(r.get("sym"))
+        side = FT.side_book(rec, allf, until=r["date"]).get(r.get("sym")) if sides.get(r.get("sym")) else None
+        if not side and sides.get(r.get("sym")):
+            if not any(x.get("side") == sides[r["sym"]] for x in r.get("later") or []):
+                later[r["id"]] = {"set": {"later": (r.get("later") or []) + [{"at": today or _today(), "side": sides[r["sym"]],
+                                                                              "why": "같은 회사 합병 사슬의 뒤 공시"}]},
+                                  "why": "나중에 밝혀진 것(그날 뒤 공시 — 그날 판정은 유보 그대로)", "by": "사슬"}
+            wait += 1
+            continue
         if not side or not urls.get(r["id"]):
             wait += 1
             continue
@@ -236,6 +245,7 @@ def free_pending(rec, today=None):
         chain_ups[r["id"]] = {"set": {"dir": chk.get("dir"), "lines": [chk.get("line")],
                                       "how": f"자유 문장:{r.get('by')}:{chk['verdict']}:{r.get('why') or ''}"[:80]},
                               "why": why, "by": "사슬", "where": {"how": lambda v: str(v or "").startswith("자유 문장:") and ":유보:" in str(v)}}
+    apply(rec, "free_text/us", later, today)
     return apply(rec, "free_text/us", ups, today), apply(rec, "chains/us", chain_ups, today), len(todo), wait, fail
 
 
