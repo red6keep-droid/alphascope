@@ -187,7 +187,10 @@ def won(v):
 UP_IMG = "say/c_up_say_{}.webp"   # 말풍선 상승이 여섯 컷 — 원본 = course/chars, 목업 사본 = output/say(목업 서버가 course 를 열지 않음)(12-19 사용자 그림, 자산 대장 `말풍선 상승이`) — 책 그림(c_up_book) 대신
 # 어디에 = 맨 위 말풍선 손가락(알려 줌) · `가만히 있었다면` 맨 위 말풍선 지시봉(말풍선 쪽을 가리킴) · 하위 탭마다 하나(수익 막대그래프 팻말 · 매수 클립보드 · 매도 망원경 · 거래 방식 돋보기)
 SAY_IMG = {"top": "finger", "c1": "point", "수익": "bars", "매수": "clip", "매도": "scope", "거래 방식": "look"}
-SAY_DEF = "@@SAY_IMG@@"   # 카드 말풍선 자리 표시 — 탭으로 묶을 때 그 탭 그림으로 바꾼다
+SAY_DEF = "@@SAY_IMG@@"
+SAY_DEF_DN = "@@SAY_DN@@"   # 파란 카드 말풍선 자리 — 탭으로 묶을 때 하락이 그림으로
+DN_IMG = "say/c_down_say_{}.webp"   # 말풍선 하락이 여섯 컷(상승이와 같은 소품) — 사용자 그림 대기(12-19)
+DN_READY = all(os.path.exists(os.path.join(HERE, "output", DN_IMG.format(k))) for k in ("look", "clip", "point", "scope", "bars", "finger"))   # 카드 말풍선 자리 표시 — 탭으로 묶을 때 그 탭 그림으로 바꾼다
 
 
 GROUP_TILE = {"positive": "rgba(194,65,12,.3)", "negative": "rgba(26,115,232,.3)", "uncertain": "rgba(109,40,217,.3)"}   # nvda-report/render_html.GROUP_TILE 사본(렌더러를 통째로 읽지 않으려고) — 회색 카드 = 검정 30%
@@ -302,6 +305,7 @@ def _cards(S, tabs, mkinds, spec=False):
     pc = lambda a, b: round(a / b * 100) if b else 0   # noqa: E731
     B = lambda t: f"<b>{t}</b>"   # noqa: E731
     T = lambda t: f'{dk.CHART_TITLE_M}{esc(t)}</span>'   # noqa: E731
+    TT_TIP = lambda t, tip: f'{dk.CHART_TITLE_M}{dk.tip_icon(tip).replace(f"margin:0 {dk.TIP_GAP}px;", "margin:0 4px 0 0;")}{esc(t)}</span>'   # noqa: E731 — 그래프 제목 + 툴팁(MY 규칙 = ? 아이콘은 글자 앞, `※ ?제목`)
     # tone = 답의 방향: "up" 좋은 쪽 = 상승 색 카드 · "down" 나쁜 쪽 = 하락 색 카드 · 방향이 없는 답(횟수 · 갈래 이름) = 회색 카드
     is_ch = lambda t: isinstance(t, tuple) and len(t) == 2 and t[1] == "html" and dk.CHART_MARK in t[0][:600]   # noqa: E731
 
@@ -326,6 +330,8 @@ def _cards(S, tabs, mkinds, spec=False):
 
     def Q(title, ans, lines, opened=True, tone="neutral"):
         raw = lines   # 시장 칸을 다시 그릴 때 쓰는 처음 줄(묶음 · 괄호 처리 전)
+        if tone == "down" and DN_READY:   # 파란(손실 · 낮음) 카드 말풍선 = 하락이 (12-19 사용자) — 그림이 들어오기 전엔 상승이 그대로
+            lines = [(t[0].replace(SAY_DEF, SAY_DEF_DN).replace("c_up_say_", "c_down_say_").replace('alt="상승이"', 'alt="하락이"'), "html") if is_say(t) else t for t in lines]
         lines = [t for t in lines if is_say(t)] + [t for t in lines if not is_say(t)]   # 말풍선 = 늘 내용 맨 앞
         theme = {"up": "positive", "down": "negative"}.get(tone, "neutral")
         # 묶음 = 그래프 + 바로 아래 근거 줄(그래프를 설명하는 줄). 그래프와 첫 줄 사이 선 없음, 묶음 아래(다음 그래프 위)에 선 (12-19 사용자)
@@ -409,7 +415,7 @@ def _cards(S, tabs, mkinds, spec=False):
             if mid is not None:
                 x = mid / top * 100
                 tick = f'<i aria-hidden="true" style="position:absolute;left:{x:.1f}%;top:-4px;width:2px;height:{C.FLAT_BAR_H + 8}px;margin-left:-1px;border-radius:1px;background:#475569;"></i>'
-                side = f"right:{100 - x:.1f}%;margin-right:-1px;" if x > 50 else f"left:{x:.1f}%;margin-left:-1px;"   # 오른쪽 절반이면 표시에서 왼쪽으로
+                side = f"left:{x:.1f}%;transform:translateX(-50%);"   # 값 = 표시 가운데 (12-19 사용자)
                 lab = (f'<span style="position:absolute;top:{C.FLAT_LH - (C.FLAT_LH - C.FLAT_BAR_H) // 2}px;{side}'
                        f'white-space:nowrap;font-size:{C.FLAT_SUB_FS}px;line-height:{C.FLAT_SUB_LH}px;font-weight:400;color:{dk.SUB};">{esc(mt)}</span>')
                 head, rest = r.split('border-radius:3px;overflow:hidden;">', 1)
@@ -600,8 +606,8 @@ def _cards(S, tabs, mkinds, spec=False):
     # (이름, 뜻 줄, 내 값, 회원 평균, 내 값 글자, 왼쪽 보조 줄, 표시 아래 값) — 뜻 줄 = 이름만으로 알 수 있으면 없음 (12-19 사용자)
     AX = [("한 달 거래 횟수", "", per_m, med[0], f"{per_m}번", "회원 평균 거래 횟수", f"{med[0]}번"),
           ("평균 보유 기간", "", hold_d, med[1], f"{hold_d}일", "회원 평균 보유 기간", f"{med[1]}일"),
-          ("한 종목 비중", "가장 많이 가진 한 종목의 평가 금액 비중", top_w, med[2], f"{top_w}%", "회원 평균 비중", f"{med[2]}%"),
-          ("상승한 뒤 매수", "매수 전 20거래일 동안 상승한 종목의 비중", up_w, med[3], f"{up_w}%", "회원 평균 비중", f"{med[3]}%")]
+          ("한 종목 비중", "", top_w, med[2], f"{top_w}%", "회원 평균 비중", f"{med[2]}%"),
+          ("상승한 뒤 매수", "", up_w, med[3], f"{up_w}%", "회원 평균 비중", f"{med[3]}%")]
 
     def ax_rows():
         return flat_bars([(nm, v, vt, lt, (mid, mt)) + ((mean,) if mean else ()) for nm, mean, v, mid, vt, lt, mt in AX])
@@ -632,11 +638,14 @@ def _cards(S, tabs, mkinds, spec=False):
                                      + f'</b><span style="display:block;margin-top:2px;font-size:13px;line-height:19px;color:#6B7280;word-break:keep-all;">{a}<br>{b}</span></span>')
         g = [cell(nm, "자주 거래" if of else "가끔 거래", "상승한 뒤에 매수하는 편" if ch else "하락한 뒤에 매수하는 편", me_tags.get(nm))
              for nm, of, ch in (("파도 타는 서퍼", True, True), ("바쁜 낚시꾼", True, False), ("순풍 항해사", False, True), ("느긋한 농부", False, False))]
-        return (T("거래 스타일") + f'<span style="display:grid;grid-template-columns:1fr 1fr;gap:6px;">{"".join(g)}</span>'
-                f'<span style="display:block;margin-top:8px;font-size:13px;line-height:19px;color:#6B7280;word-break:keep-all;">자주 = 한 달 거래 횟수가 {"미국 · 한국 각각 " if split_kind else ""}회원 평균({f"미국 {MED['us'][0]}번 · 한국 {MED['kr'][0]}번" if split_kind else f"{med[0]}번"}) 이상 · 상승한 뒤 = 매수한 종목 가운데 20거래일 동안 상승한 종목이 {f"미국 {MED['us'][3]}% · 한국 {MED['kr'][3]}%" if split_kind else f"{med[3]}%"} 이상</span>', "html")
+        often_t = f"미국 {MED['us'][0]}번 · 한국 {MED['kr'][0]}번" if split_kind else f"{med[0]}번"
+        chase_t = f"미국 {MED['us'][3]}% · 한국 {MED['kr'][3]}%" if split_kind else f"{med[3]}%"
+        tip = (f"거래 횟수와 매수 시점으로 나눈 네 가지 스타일입니다.\n· 자주 : 한 달 거래 횟수가 회원 평균({often_t}) 이상"
+               f"\n· 상승한 뒤 : 매수한 종목 가운데 매수 전 20거래일 동안 상승한 종목의 비중이 회원 평균({chase_t}) 이상")   # 옛 아래 안내 줄 → 툴팁 (12-19 사용자)
+        return (TT_TIP("거래 스타일", tip) + f'<span style="display:grid;grid-template-columns:1fr 1fr;gap:6px;">{"".join(g)}</span>', "html")
     c11 = Q("나는 어떤 방식으로 거래하나?", ("시장마다 다름" if mkinds["us"] != mkinds["kr"] else mkinds["us"]) if split_kind else kind_nm, [
         kinds_grid(),
-        (T("거래 습관") + ax_rows(), "html"),
+        (TT_TIP("거래 습관", "회원 평균과 견준 내 거래 습관입니다.\n· 한 종목 비중 : 가장 많이 가진 한 종목의 평가 금액 비중\n· 상승한 뒤 매수 : 매수 전 20거래일 동안 상승한 종목의 비중\n· 세로 표시 : 회원 평균") + ax_rows(), "html"),
         say(f"한 달 {B(f'{per_m}번')} 거래하고, 매도한 종목은 평균 {B(f'{hold_d}일')} 보유했어요. 매수한 종목의 {B(f'{up_w}%')}는 20거래일 동안 상승한 종목이었어요.")])
 
     # 12) 추가 매수 — 가진 종목을 더 살 때 그 가격이 내 평균 매수가 아래였나 위였나, 갈래마다 뒤 3달
@@ -755,7 +764,7 @@ def _cards(S, tabs, mkinds, spec=False):
         sw[sec] = sw.get(sec, 0) + v
     s_ord = sorted(sw.items(), key=lambda kv: -kv[1])
     scol = [dk.CHART_MAIN, dk.CHART_SERIES[1], dk.CHART_SERIES[2], "#94A3B8", "#F9A8D4", "#CBD5E1"]
-    pie_s = pie_block([(nm, round(v / 10_000), scol[k]) for k, (nm, v) in enumerate(s_ord)], f"{len(hw)}종목", "가진 종목", unit="만원", below=True)
+    pie_s = pie_block([(nm, round(v / 10_000), scol[k]) for k, (nm, v) in enumerate(s_ord)], f"{len(hw)}종목", "", unit="만원", below=True)
     for nm, v in s_ord:   # 범례 금액 = `1억 2,300만원` 꼴
         pie_s = pie_s.replace(f">{round(v / 10_000)}만원", f">{won(v)}", 1)
     top_s = pc(s_ord[0][1], tw)
@@ -787,7 +796,7 @@ def _cards(S, tabs, mkinds, spec=False):
               ("매수", [c5, c10, c12, c6]),
               ("매도", [c3, c4, c16, c13]),
               ("거래 방식", [c11, c2, c17, c18])]
-    tab_html = lambda nm, cs: tri("".join(cs)).replace(SAY_DEF, UP_IMG.format(SAY_IMG[nm]))   # noqa: E731
+    tab_html = lambda nm, cs: tri("".join(cs)).replace(SAY_DEF, UP_IMG.format(SAY_IMG[nm])).replace(SAY_DEF_DN, DN_IMG.format(SAY_IMG[nm]))   # noqa: E731
     if spec:
         return {"spec": SPEC, "nums": NUMS, "Q": Q, "groups": [(nm, [H2T[c] for c in cs]) for nm, cs in GROUPS]}
     if not tabs:
@@ -818,7 +827,13 @@ def mk_inject(h, btns):
     i = h.find(TT)
     if i < 0:
         return h
-    j = h.index("</span>", i + len(TT)) + 7
+    depth, j = 1, i + len(TT)
+    while depth:   # 제목 span 의 짝 닫는 태그(제목 안 툴팁 span 을 건너뜀)
+        o, c = h.find("<span", j), h.find("</span>", j)
+        if o != -1 and o < c:
+            depth, j = depth + 1, o + 5
+        else:
+            depth, j = depth - 1, c + 7
     row = f'<span style="display:flex;justify-content:flex-end;flex-wrap:wrap;gap:6px;padding:10px 10px 2px;">{btns}</span>'
     m = re.search(r'<(span|div)((?: data-[a-z-]+(?:="[^"]*")?)*) style="([^"]*background:#fff;border:1px solid #E2E8F0;[^"]*)">', h[j:j + 600])
     if m and m.start() < 80 and not m.group(3).startswith("padding:12px 12px 10px"):   # 내 자리 막대 넷 = 상자가 여럿 → 제목 줄 오른쪽
@@ -912,7 +927,7 @@ def merged_cards(VW, kinds, tabs):
         return h
 
     tri = dk.fix_colons
-    out = [(nm, tri("".join(card(t) for t in ts)).replace(SAY_DEF, UP_IMG.format(SAY_IMG[nm]))) for nm, ts in R["all"]["groups"]]
+    out = [(nm, tri("".join(card(t) for t in ts)).replace(SAY_DEF, UP_IMG.format(SAY_IMG[nm])).replace(SAY_DEF_DN, DN_IMG.format(SAY_IMG[nm]))) for nm, ts in R["all"]["groups"]]
     return MK_JS + MORE_JS + tabs("ira", out, top=16)
 
 
@@ -923,9 +938,14 @@ SAMPLE_HOLD = [   # 지금 가진 종목 예시 — 이름 · 업종 · 미국�
     ("KB금융", "은행", False, 33_000_000, "105560.KS"), ("셀트리온", "바이오", False, 30_000_000, "068270.KS"), ("네이버", "인터넷", False, 24_000_000, "035420.KS"),
     ("기아", "자동차", False, 21_000_000, "000270.KS"), ("LG에너지솔루션", "2차전지", False, 18_000_000, "373220.KS"), ("카카오", "인터넷", False, 12_000_000, "035720.KS"),
     ("삼성바이오로직스", "바이오", False, 9_000_000, "207940.KS")]
-MORE_JS = ("<script>(function(){if(window.__more5)return;window.__more5=1;document.addEventListener('click',function(e){var b=e.target.closest('[data-more-next]');if(!b)return;"
-           "var p=b.parentElement,cs=[].filter.call(p.children,function(c){return c.hasAttribute('data-more-chunk')&&c.hidden;});if(!cs.length)return;cs[0].hidden=false;"
-           "if(cs.length<2){b.remove();return;}b.querySelector('[data-more-label]').textContent='종목 '+cs[1].children.length+'개 더 보기';});})();</script>")   # 더 보기 = 누를 때마다 다음 묶음
+MORE_JS = ("<style>[data-more-next][data-open] .acc-chev{transform:rotate(180deg);}</style>"
+           "<script>(function(){if(window.__more5)return;window.__more5=1;document.addEventListener('click',function(e){var b=e.target.closest('[data-more-next]');if(!b)return;"
+           "var p=b.parentElement,all=[].filter.call(p.children,function(c){return c.hasAttribute('data-more-chunk');}),lab=b.querySelector('[data-more-label]');"
+           "if(b.hasAttribute('data-open')){all.forEach(function(c){c.hidden=true;});b.removeAttribute('data-open');lab.textContent='종목 '+all[0].children.length+'개 더 보기';"
+           "var t=p.getBoundingClientRect().top;if(t<0)window.scrollBy(0,t-80);return;}"
+           "var cs=all.filter(function(c){return c.hidden;});if(!cs.length)return;cs[0].hidden=false;"
+           "if(cs.length<2){b.setAttribute('data-open','');lab.textContent='접기';return;}lab.textContent='종목 '+cs[1].children.length+'개 더 보기';});})();</script>")
+# 더 보기 = 누를 때마다 다음 묶음(5개) · 다 펼치면 `접기`(화살표 위로) → 처음 10개로 (12-19 사용자)
 
 
 FIRST_OPEN = ("<script>(function(){document.addEventListener('click',function(e){var b=e.target.closest('[data-sub^=\"ira\"]');if(!b)return;"
