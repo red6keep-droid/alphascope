@@ -27,7 +27,7 @@ import day_records as DR  # noqa: E402
 
 READ = ("1.01", "2.01", "5.02", "3.02")
 UP, DOWN = "▲", "▼"
-ITEM = re.compile(r"I\s?t\s?e\s?m\s*(\d)\s?\.\s?(\d\d)")
+ITEM = re.compile(r"I\s?t\s?e\s?m\s*(\d)\s?\.\s?(\d\d)", re.I)   # `ITEM 2.01` 대문자 원문도(12-19 — STE 2.01 을 못 찾던 것)
 SUFFIX = re.compile(r"\b(?:Inc|Incorporated|Corp|Corporation|Co|Company|Holdings?|Group|Ltd|Limited|LLC|L\.P|LP|plc|PLC|N\.V|S\.A|AG|SE|Trust|the)\b\.?", re.I)
 
 
