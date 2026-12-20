@@ -1665,19 +1665,6 @@ def detail_body(s, a):
 
 # ---------------------------------------------------------------- 자금 흐름 (목록 페이지 · 홈 한국 시장 흐름 탭의 재료)
 
-def foreign_tip(f):
-    k = abs(f["z"]) if f.get("z") is not None else None
-    now = f"· 오늘 {_sgn(f['today'], 0)}억원 : " + (f"평소 하루 순매수 크기의 {k:.1f}배" if k is not None else "") + f", 20일 누적 {_sgn(f['cum20'] / 1e4, 1)}조원"
-    return ("외국인 투자자가 유가증권시장에서 하루에 산 금액에서 판 금액을 뺀 것. 양수면 사는 쪽, 음수면 파는 쪽\n" + now +
-            (f"\n· 참고 : 20일 누적은 과거 모든 20일 구간과 견줘 아래에서 {f['cum20_pct_rank']:.0f}% 지점" if f.get("cum20_pct_rank") is not None else ""))
-
-
-def _month_span(ser):
-    """막대 라벨이 일(日)만일 때 제목 옆에 `10월 1일~23일` 처럼 기간을 적는다."""
-    a, b = ser[0]["day"], ser[-1]["day"]
-    return f"{int(a[5:7])}월 {int(a[8:])}일~" + (f"{int(b[8:])}일" if a[:7] == b[:7] else f"{int(b[5:7])}월 {int(b[8:])}일")
-
-
 FLOW_CHART_N = 15
 
 
@@ -1772,15 +1759,6 @@ def sec_funds(m):
     return R._card_title("빚투 · 대기 자금은?", _dk.with_src(tip, SRC)) + f'<div data-cards="1" style="margin:0 0 8px;"><span style="{R.MULTI}">{rows}</span></div>'
 
 
-
-
-def _rate_row(name, x, note, first=False):
-    if not x:
-        return ""
-    chg = f" · 20일 {_sgn(x['chg_n'] * 100, 0)}bp" if x.get("chg_n") is not None else ""
-    d1 = f"{_sgn(x['chg_1d'] * 100, 0)}bp" if x.get("chg_1d") is not None else ""
-    right = f'<span style="color:#111;">{x["v"]:.2f}%</span>' + (f'<br><span style="font-size:{TINY};font-weight:400;color:{UP if x["chg_1d"] > 0 else DOWN if x["chg_1d"] < 0 else NOTE};">{d1}</span>' if d1 else "")
-    return _row_html(name, right, f"{note}{chg} · 1년 {x['lo_1y']:.2f}~{x['hi_1y']:.2f}%", first=first)
 
 
 def sec_valuation(m):
