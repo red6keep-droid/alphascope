@@ -123,6 +123,7 @@ def _call(requests, method, url, **kw):
 
 
 def publish(only=None, dry=False):
+    """고정 페이지를 블로그에 만들거나 고친다. 바뀐 것만 쓰고, dry 면 할 일만 출력한다. 실패가 없으면 True."""
     import requests
 
     blog_url = os.environ.get("BLOG_URL", publish_blogger.DEFAULT_BLOG_URL)

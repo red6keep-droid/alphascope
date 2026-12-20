@@ -72,5 +72,6 @@ def note(state_dir, source, sym, name, day, sig, pt_mean, picks):
 
 
 def save(state_dir):
+    """오늘 모아 둔 행을 월별 기록 파일에 추가하고 추가한 줄 수를 돌려준다. 모아 둔 행이 없으면 0."""
     rows = list((_TODAY.pop(state_dir, None) or {}).values())
     return record_store.append(state_dir, KIND, rows, monthly=True) if rows else 0

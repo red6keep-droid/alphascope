@@ -222,6 +222,7 @@ def pic_avg(pos, mood):
 
 
 def pic_rsi(v, mood):
+    """RSI 값(0~100)을 가로 눈금 막대 SVG 로 그린다. 과매도 · 과매수 구간과 현재 위치 점을 표시한다."""
     x = 20 + round(v / 100 * 240)
     out = (f'<rect x="20" y="34" width="72" height="12" rx="6" fill="{DN}" opacity="0.5"/><rect x="92" y="34" width="96" height="12" fill="#E2E8F0"/>'
            f'<rect x="188" y="34" width="72" height="12" rx="6" fill="{UP}" opacity="0.5"/><rect x="86" y="34" width="12" height="12" fill="#E2E8F0"/><rect x="182" y="34" width="12" height="12" fill="#E2E8F0"/>'
@@ -234,6 +235,7 @@ def pic_rsi(v, mood):
 
 
 def pic_vol(ratio, day):
+    """거래량 배수를 평소 20일 평균과 마지막 거래일 막대 두 개의 SVG 로 그린다. 오른 날 · 내린 날 · 보합을 색으로 나눈다."""
     base = 32
     h = max(4, min(72, round(base * ratio)))
     col = {"up": UP, "down": DN, "flat": "#CBD5E1"}[day]
@@ -246,6 +248,7 @@ def pic_vol(ratio, day):
 
 
 def picture(p, mood):
+    """차트 설명 그림 종류(avg · rsi · 거래량)에 맞는 SVG 를 골라 돌려준다. 자료가 없으면 빈 문자열."""
     if not p:
         return ""
     return pic_avg(p["pos"], mood) if p["kind"] == "avg" else pic_rsi(p["value"], mood) if p["kind"] == "rsi" else pic_vol(p["ratio"], p["day"])

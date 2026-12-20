@@ -247,6 +247,7 @@ def _caps(symbols):
 
 
 def run_prices():
+    """한국 종목 일봉 · 시총 · 미국 연결 짝의 봉을 받아 스냅샷 파일로 쓴다. 절반도 못 받으면 None."""
     syms = [c[0] for c in U.CANDIDATES]
     base = syms + [U.BENCH, U.KOSDAQ] + sorted(U.SECTOR_ETF_LIST)   # 업종 ETF — 업종 자금 카드 (2026-10-31)
     bars = _bars(base + sorted(set(etf_universe.KR_SYMS) - set(base)))   # 회원 `내 종목` ETF (2026-11-12)
@@ -696,6 +697,7 @@ def run_flows():
 
 
 def load():
+    """저장된 스냅샷 · 자금 흐름 · 역사 자료를 읽어 (snap, flows, hist) 튜플로 돌려준다. 없는 자료는 None."""
     with open(SNAP, encoding="utf-8") as f:
         snap = json.load(f)
     try:
@@ -712,6 +714,7 @@ def load():
 
 
 def run():
+    """한국 종목 자료를 한 번 모은다(시세 · 역사 · 자금 흐름). 자금 흐름이 실패하면 지난 자료로 대신한다."""
     snap = run_prices()
     if snap is None:
         return None, None, None

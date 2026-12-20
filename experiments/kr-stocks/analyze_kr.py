@@ -73,6 +73,7 @@ def day_path(bars, day=None):
 
 
 def drawdown(bars, yr, hist, sym):
+    """종목의 고점 대비 하락 정보를 만든다. 통계(hist)에 종목이 없거나 연간 범위가 없으면 None, 있으면 통계 · 고점 대비 % · 고점 뒤 거래일 수."""
     h = (hist or {}).get("stats") or {}
     if sym not in h or not yr:
         return None
@@ -265,6 +266,7 @@ def related_rows(sym, flow_data):
 
 
 def stock(sym, snap, hist, flow_data=None):
+    """종목 하나의 분석 dict(종가 · 전일 대비 · 거래량 비율 · 기간 수익률 · 기술 지표 등)를 만든다. 봉이 두 개 미만이면 None."""
     bars = snap["bars"].get(sym) or []
     if len(bars) < 2:
         return None
@@ -287,6 +289,7 @@ def stock(sym, snap, hist, flow_data=None):
 # ── 순위 (미국 update_ranks 와 같은 규칙 — 유가증권 보통주만, SWAP_DAYS 연속 밀리면 교체) ──
 
 def update_ranks(stocks, day, path=STATE):
+    """시가총액 순위를 매기고 상위 목록을 path 파일에 갱신·저장한다. 상위 목록을 앞에 둔 종목 목록을 돌려준다."""
     ranked = sorted((s for s in stocks if s["cap"] and U.rankable(s["sym"])), key=lambda s: -s["cap"])
     for i, s in enumerate(ranked, 1):
         s["rank"] = i
@@ -568,6 +571,7 @@ def overnight(snap, kr_day):
 
 
 def run(snap, flow_data=None, hist=None):
+    """한국 종목 후보 전체를 분석해 날짜 · 종목 · 시장 · 급락 · 지수 등을 담은 결과 dict 를 돌려준다."""
     stocks = [x for x in (stock(c[0], snap, hist, flow_data) for c in U.CANDIDATES) if x]
     day = max(s["day"] for s in stocks)
     stocks = update_ranks(stocks, day)

@@ -155,6 +155,7 @@ def vs_width(name, h):
 
 
 def is_char(tok):
+    """중괄호로 싸인 `{이름}` 칸이 등록된 캐릭터(또는 상승이 · 하락이 · 분석이 · 둘 계열)인지 본다."""
     return bool(re.fullmatch(r"\{(.+?)\}", tok or "")) and (tok[1:-1] in CHARS or bool(re.match(r"(상승이|하락이|분석이|둘)-", tok[1:-1])))   # 입문 대사 칸 새 그림(solo_) 이름도 (2026-11-22)
 
 
@@ -247,6 +248,7 @@ def kome(fs):
 
 
 def table(lines, links, top=30, title="", intro=False):
+    """마크다운 표 줄들을 색 칸 · 넘겨 보기가 되는 표 HTML 로 바꾼다. 제목이 있으면 표 위에 붙인다."""
     rows = [[c.strip() for c in ln.strip().strip("|").split("|")] for ln in lines if not re.match(r"^\s*\|?\s*-{3}", ln)]
     head, body = rows[0], rows[1:]
     role = [COL_ROLE.get(re.sub(r"[*`]", "", h).strip()) for k, h in enumerate(head)]
@@ -374,6 +376,7 @@ POP_TERM = (f"color:{POP_GREEN};cursor:pointer;text-decoration:underline;text-de
 
 
 def pop_id(key):
+    """강좌 키 → 뉴스 팝업 id. dk.news_pop_id 로 만든다."""
     return dk.news_pop_id("course", key)
 
 
@@ -665,6 +668,7 @@ MOCK_HEAD_JS = ("<script>(function(){function go(){var b=document.querySelector(
 
 
 def main():
+    """강좌 원고 md 파일들을 읽어 파일마다 목업 HTML 을 만들고, 다음 편 연결과 조각을 넣어 쓴다."""
     os.makedirs(OUT, exist_ok=True)
     files = sorted(glob.glob(os.path.join(SRC, "*.md")))
     links = {os.path.basename(f): f"mock_{os.path.splitext(os.path.basename(f))[0]}.html" for f in files}

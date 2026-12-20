@@ -89,11 +89,13 @@ def badge(sym, size=20):
 
 
 def wrap(body):
+    """본문 HTML 을 제목 정렬 · 콜론 고침 · 합니다체 처리 뒤 페이지 틀로 감싼다."""
     html = _dk.align_titles(_dk.WRAP_OPEN + body + _dk.WRAP_CLOSE)
     return _dk.formal(_dk.fix_colons(html))
 
 
 def list_marker(url):
+    """목록으로 돌아가는 정보(data-list-url)를 담은 숨김 span HTML 을 돌려준다."""
     return f'<span data-list-url="{_esc(url)}" data-nav="back" hidden></span>'   # data-nav=back : 홈에서 왔으면 `홈으로`, 아니면 `목록으로`
 
 
@@ -105,6 +107,7 @@ def home_marker():
 # ---------------------------------------------------------------- 그래프
 
 def chart_ref(sym):
+    """종목 기호 → 가격 그래프 이미지 파일 이름 `radar-<영문 슬러그>-price.webp`."""
     return f"radar-{U.BY_SYM[sym][2]}-price.webp"
 
 
@@ -131,6 +134,7 @@ def sec_chart(s):
 
 
 def draw_charts(snap, stocks, out_dir):
+    """종목마다 가격 그래프를 images 폴더에 그리고 코스피 그래프도 그린다. 그린 종목에는 chart 표시를 단다."""
     for s in stocks:
         bars = [dict(b, open=b["open"] if b.get("open") else b["close"]) for b in (snap["bars"].get(s["sym"]) or [])][-(CP.WINDOW + CP.LOOKBACK):]
         if len(bars) < 2:
@@ -188,6 +192,7 @@ def _small(t):
 
 
 def pair_tip(s):
+    """같이 움직이는 미국 종목 칸의 툴팁 문구를 만든다. 연관 이유와 움직임이 있을 때만 이유 줄을 덧붙인다."""
     p = s["pairs"]
     why = p.get("why") or ""
     lines = ["이 종목과 같은 재료로 움직이는 미국 종목(과 같은 회사의 미국 상장 ADR). 미국 종가는 한국 장이 열리기 전(한국 시간 새벽)에 나오므로 '밤사이' 미국 움직임 뒤 오늘 한국장의 반응을 나란히 둔다"]
@@ -665,11 +670,13 @@ def card_related(s):
 
 
 def sec_industry_tab(s):
+    """업계 탭 HTML. 업계 카드 다섯 개를 이어 붙이고, 하나도 없으면 안내 문구를 돌려준다."""
     out = card_sector_flow(s) + card_industry_mood(s) + card_industry_work(s) + card_industry_money(s) + card_related(s)
     return f'<div data-cards="1" data-grid="cards" style="margin:0 0 8px;">{out}</div>' if out else _dk.muted("이 종목은 업계 자료를 아직 연결하지 않았습니다.")
 
 
 def range_tip(s):
+    """보통 하루 등락 폭 툴팁. 오늘 등락이 평소 폭의 몇 배인지와 평소 범위 안·밖 여부를 적는다."""
     nr = s["normal_range"]
     k = abs(nr["z"])
     now = f"· 오늘 {_sgn(s['ret_1d'], 2)}% : 평소 하루 움직임(±{nr['sigma_pct']:.1f}%)의 {k:.1f}배" + (", 평소 범위 안" if k < 2 else ", 평소 범위 밖")
@@ -729,6 +736,7 @@ def price_card(s):
 
 
 def sec_periods(s):
+    """기간별 수익률 카드. 기간마다 종목 · 코스피 막대 그래프와 범례를 만들고, 자료가 없으면 빈 문자열."""
     ps = s.get("periods") or []
     if not ps:
         return ""
@@ -739,6 +747,7 @@ def sec_periods(s):
 
 
 def year_tip(y):
+    """1년 가격 범위 툴팁. 오늘 종가가 1년 최고가 근처인지 얼마나 아래인지와 범위 안 위치(%)를 적는다."""
     pct = y["pct_from_high"]
     where = "1년 최고가 근처" if pct > -0.5 else f"1년 최고가보다 {abs(pct):.1f}% 아래"
     return ("지난 1년 동안 가장 쌌던 값과 가장 비쌌던 값 사이에서 지금 어디쯤인지\n"
@@ -1138,6 +1147,7 @@ def report_biz_cards(s):
 
 
 def report_balance_card(s):
+    """한국 리포트 재무 상태표 카드. report_cards.balance_card 에 종목명과 재무 행을 넘겨 만든다."""
     import report_cards as RC
     return RC.balance_card(s["name"], s.get("_fin_rows") or [])
 
@@ -1702,6 +1712,7 @@ def share_sentence(sh):
 
 
 def sec_investors(m):
+    """외국인 · 기관 · 개인 순매수 카드. 최근 6개월 막대와 최신월 순매수, 거래 비중 선 그래프를 만든다. 자료가 없으면 빈 문자열."""
     inv = (m or {}).get("investor_m")
     if not inv or not inv.get("foreign"):
         return ""
@@ -1738,6 +1749,7 @@ def sec_investors(m):
 
 
 def sec_funds(m):
+    """빚투 · 대기 자금 카드. 신용융자 · 미수금 · 예탁금의 최신 값과 12개월 범위 속 위치를 적는다. 자료가 없으면 빈 문자열."""
     fm = (m or {}).get("funds_m")
     if not fm:
         return ""
@@ -1907,6 +1919,7 @@ def sec_household(m):
 # ---------------------------------------------------------------- 목록
 
 def list_lead(a):
+    """한국 시총 순위 목록 맨 위 SEO 문단. 1위 종목, 상위 10개 중 오른 수와 내린 수, 외국인 순매수 · 순매도를 적는다."""
     top = [s for s in a["stocks"] if s["in_top"]]
     up = sum(1 for s in top if s["ret_1d"] > 0)
     first = top[0]
@@ -1919,6 +1932,7 @@ def list_lead(a):
 
 
 def list_row(s, first):
+    """시총 순위 목록의 종목 한 줄. 순위 · 로고 · 이름 · 코드 · 시가총액, 등락과 종가를 넣고 줄 전체를 터치 링크로 만든다."""
     r = s["ret_1d"]
     pcol = UP if r > 0 else DOWN if r < 0 else "#111"
     left = (f'<span style="display:inline-block;width:26px;color:{NOTE};font-weight:700;">{s["rank"]}</span>{badge(s["sym"])}'
@@ -1936,6 +1950,7 @@ def etf_section():
 
 
 def list_body(a):
+    """한국 시가총액 순위 목록 페이지 본문. 상위 10개, 접힌 11~20위 후보, ETF · 연관 구획을 모아 틀로 감싼다."""
     top = [s for s in a["stocks"] if s["in_top"]]
     rest = [s for s in a["stocks"] if not s["in_top"] and s.get("rank") and s["rank"] <= U.PEER_GROUP_N]
     card = lambda xs, key="": f'<div data-cards="1" style="margin:0 0 8px;"><span{f" data-sort-list={chr(34)}{key}{chr(34)}" if key else ""} style="{R.MULTI}">{"".join(list_row(s, i == 0) for i, s in enumerate(xs))}</span></div>'   # noqa: E731   key = 정렬 버튼이 다시 놓는 목록 (P93)
@@ -1955,6 +1970,7 @@ KR_PRICES = {}   # {코드: (이름, 그날 등락%)} — 방송 팝업 `관련 
 
 
 def write_all(a, out_dir, snap=None, media=None, extra=None):
+    """한국 목록 · 종목 페이지를 만들어 out_dir 에 실제용 html 과 mock_ html 로 쓰고, 페이지 묶음(제목 · 본문)을 돌려준다."""
     os.makedirs(out_dir, exist_ok=True)
     KR_PRICES.clear()
     KR_PRICES.update({s["code"]: (s["name"], s.get("ret_1d")) for s in a["stocks"] if s.get("ret_1d") is not None})

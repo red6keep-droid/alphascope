@@ -86,10 +86,12 @@ def company_facts(cik):
 
 
 def revenue_series(cik):
+    """회사 코드(CIK) 로 SEC 회사 자료를 받아 분기 매출 줄 목록을 만든다."""
     return revenue_rows(company_facts(cik))
 
 
 def revenue_rows(facts_json):
+    """SEC 회사 자료에서 최근 4년 분기 매출 줄을 뽑아 전년 동기 대비 % 와 분기 이름을 붙인다. 분기가 가장 많은 매출 항목을 쓴다."""
     facts = (facts_json or {}).get("facts", {}).get("us-gaap", {})
     cutoff = (datetime.date.today() - datetime.timedelta(days=4 * 365)).isoformat()
     best = {}
@@ -107,6 +109,7 @@ def revenue_rows(facts_json):
 
 
 def collect_revenue(conn):
+    """동종 종목의 분기 매출을 SEC 에서 받아 기록 DB 에 저장한다. 지난 값이 기간 안이면 그대로 돌려준다."""
     have = _get(conn, "expect_revenue")
     if have and (datetime.date.today() - _d(have["built"])).days < REV_MAX_AGE_DAYS:
         return have
@@ -172,6 +175,7 @@ def _atm_iv(t, spot, day):
 
 
 def collect_daily(conn, day):
+    """그날 예상 EPS · 공매도 · SPY 옵션 내재 변동성을 받아 기록 DB 에 저장한다. 같은 날 값이 있으면 그대로 돌려준다."""
     import yfinance as yf
     have = _get(conn, "expect_daily")
     if have and have.get("day") == day:
@@ -202,6 +206,7 @@ def collect_daily(conn, day):
 
 
 def collect(conn, day):
+    """매출과 그날 자료를 차례로 모은다. 하나가 실패해도 지난 값으로 계속 간다."""
     for f in (collect_revenue, lambda c: collect_daily(c, day)):
         try:
             f(conn)
@@ -217,6 +222,7 @@ def _med(xs, need=MIN_PEERS):
 
 
 def card_revenue(conn):
+    """엔비디아 매출 카드 값(상태 · 전년 동기 대비 · 동종 중앙값 등)을 만든다. 자료가 없으면 None."""
     rv = _get(conn, "expect_revenue")
     if not rv or not rv["series"].get(config.SYMBOL):
         return None
@@ -242,6 +248,7 @@ def card_revenue(conn):
 
 
 def card_eps(conn):
+    """예상 이익(EPS) 추정치가 7 · 30 · 60 · 90일 전보다 얼마나 바뀌었는지 카드 값으로 만든다. 자료가 없으면 None."""
     dd = _get(conn, "expect_daily")
     me = (dd or {}).get("eps", {}).get(config.SYMBOL)
     if not me or "current" not in me:
@@ -265,6 +272,7 @@ def _ewma_sigma(closes):
 
 
 def card_move(conn, day, a):
+    """옵션 내재 변동성으로 본 예상 등락폭을 평소 변동과 견준 카드 값을 만든다. 실적 발표가 30일 안이면 실적일 폭도 준다."""
     iv = next((c["value"] for c in (a["status"].get("options") or []) if c["key"] == "iv_atm_30d"), None)
     nr = a.get("normal_range") or {}
     if not iv or not nr.get("sigma_pct"):
@@ -303,6 +311,7 @@ def _earnings_day_move(straddle_pct, sigma_d, day, earnings_day):
 
 
 def card_short(conn):
+    """공매도 주식 수의 직전 대비 변화 카드 값(상태 · 변화율 · 동종 중앙값)을 만든다. 자료가 없으면 None."""
     dd = _get(conn, "expect_daily")
     me = (dd or {}).get("short", {}).get(config.SYMBOL)
     if not me or not me.get("shares") or not me.get("prior"):
@@ -316,6 +325,7 @@ def card_short(conn):
 
 
 def build(conn, day, a):
+    """매출 · EPS · 움직임 · 공매도 네 카드 값을 dict 하나로 모은다. 카드가 실패하면 그 칸만 None."""
     out = {}
     for k, f in (("revenue", lambda: card_revenue(conn)), ("eps", lambda: card_eps(conn)), ("move", lambda: card_move(conn, day, a)), ("short", lambda: card_short(conn))):
         try:

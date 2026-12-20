@@ -11,6 +11,7 @@ KEYS = ("eps", "analysts", "short")
 
 
 def append(path, day, stocks):
+    """그날 종목별 추정 값을 est_history.json 에 날짜 키로 덧붙여 쓰고, 쌓인 전체 dict 를 돌려준다. 빈 행이면 기존 dict 를 돌려준다."""
     try:
         with open(path, encoding="utf-8") as f:
             h = json.load(f)

@@ -151,10 +151,12 @@ BY_SYM = {c[0]: c for c in CANDIDATES}
 
 
 def name(sym):
+    """종목 코드 sym 의 한국어 이름을 돌려준다(BY_SYM 둘째 칸)."""
     return BY_SYM[sym][1]
 
 
 def page_url(sym):
+    """종목 블로그 글 주소 BLOG/p/슬러그.html 을 돌려준다."""
     return f"{BLOG}/p/{BY_SYM[sym][2]}.html"
 
 
@@ -169,6 +171,7 @@ def page_title(sym):
 
 
 def slug_title(sym):
+    """종목 페이지 슬러그의 하이픈을 공백으로 바꾼 제목을 돌려준다."""
     return BY_SYM[sym][2].replace("-", " ")
 
 
@@ -258,6 +261,7 @@ PEER_KO = {"TSM": "TSMC", "DELL": "델", "SMCI": "슈퍼마이크로", "QCOM": "
 
 
 def peer_name(sym):
+    """동종 종목 이름을 BY_SYM 에서 찾고, 없으면 PEER_KO 에서, 그것도 없으면 코드 그대로 돌려준다."""
     return BY_SYM[sym][1] if sym in BY_SYM else PEER_KO.get(sym, sym)
 
 

@@ -160,10 +160,12 @@ def us_free_stage(f):
 
 
 def norm(title):
+    """공시 제목에서 앞의 대괄호 말머리와 띄어쓰기를 뺀 비교용 문자열을 만든다."""
     return re.sub(r"^(\[[^\]]*\])+", "", str(title or "")).replace(" ", "")
 
 
 def is_fix(title):
+    """제목이 정정 공시(기재정정 · 첨부정정 · 첨부추가 · 발행조건확정)인지 가린다."""
     return bool(re.match(r"\[(기재정정|첨부정정|첨부추가|발행조건확정)\]", str(title or "")))
 
 
@@ -205,6 +207,7 @@ def us_items_stages(items):
 
 
 def us_stages(title):
+    """미국 공시 제목의 Item 번호들을 사슬 단계 목록으로 바꾼다."""
     return us_items_stages(re.findall(r"Item (\d\.\d\d)", str(title or "")))
 
 
@@ -483,6 +486,7 @@ def open_on(rec, market, day):
 
 
 def run(rec, today=None):
+    """공시 목록을 사슬 줄로 이어 월별 chains 기록에 붙이고, 열린 사슬 상태(open.json)를 저장한다."""
     sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
     import material_map as mm
     today = today or dt.datetime.now(KST).date().isoformat()
@@ -608,6 +612,7 @@ def run(rec, today=None):
 
 
 def main():
+    """명령줄 진입점. --open-on 이면 그날 열린 사슬을 보여 주고, 아니면 사슬 기록을 돌린다."""
     ap = argparse.ArgumentParser()
     ap.add_argument("--rec", required=True)
     ap.add_argument("--open-on", help="그날 열린 사슬을 사슬 줄로 다시 세어 보여 줌(쓰지 않음)")

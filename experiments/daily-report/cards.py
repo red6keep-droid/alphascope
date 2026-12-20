@@ -25,6 +25,7 @@ PASTEL_UP, PASTEL_DN, GRAY_BAR, AMBER = "#ED8E87", "#82B1F0", "#CBD5E1", dk.CHAR
 
 
 def esc(t):
+    """글자를 HTML 로 이스케이프한다. 따옴표는 그대로 둔다."""
     return html_mod.escape(str(t), quote=False)
 
 
@@ -148,6 +149,7 @@ def cards_grid(html):
 
 
 def legend_chips(items, keep=False):
+    """그래프 범례 칩(색 네모 + 이름) 줄 HTML을 만든다. keep 이면 항목을 그대로, 아니면 비교 대상 묶음으로 바꿔 쓴다."""
     items = items if keep else dk.legend_items(items)   # keep = 막대 색이 '대상 · 비교' 가 아니라 하루를 나눈 조각(시가 갭 · 장중 · 하루)인 그래프   # 오름 · 내림 칩 삭제 · 회색 = `비교 대상 : …`
     chips = "".join(f'<span style="display:inline-flex;align-items:center;gap:5px;margin:0 12px 0 0;white-space:nowrap;">'
                      f'<span style="display:inline-block;width:{LEGEND_CHIP}px;height:{LEGEND_CHIP}px;border-radius:2px;background:{c};"></span>{esc(nm)}</span>' for nm, c in items)
@@ -185,6 +187,7 @@ def col_chart(groups, colors, label_colors, height=CHART_H, fmt=None, right=True
 
 
 def chart_card(title, groups, colors, label_colors, legend, fmt=None, keep_legend=False, right=True):
+    """막대 그래프 한 장(제목 · 그래프 · 범례)을 HTML 로 만든다. 그래프가 없으면 빈 문자열을 돌려준다."""
     pad = dk.SEP_GAP - dk.VP - 1
     chart = col_chart(groups, colors, label_colors, fmt=fmt, right=right)
     if not chart:

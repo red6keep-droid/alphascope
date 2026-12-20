@@ -53,6 +53,7 @@ _TEXT = {}
 
 
 def text_of(key, no):
+    """공시 번호 no 의 원문 텍스트를 받는다. 한 번 받은 것은 메모리에 두고 다시 쓴다."""
     if no in _TEXT:
         return _TEXT[no]
     _TEXT[no] = _text_of(key, no)
@@ -157,6 +158,7 @@ def dividend_vs_prev(key, own, r, no, date, facts):
 
 
 def contract_fields(txt):
+    """공급계약 원문에서 항목 이름 뒤의 값을 찾아 {항목 키: 값} dict 로 돌려준다. 값은 200자까지."""
     out = {}
     for k, label in FIELDS:
         m = re.search(re.escape(label) + r"(?:\(%\)|\(원\))?\s+(.+?)" + NEXT, txt)
@@ -166,6 +168,7 @@ def contract_fields(txt):
 
 
 def snippets(txt, pat, width=600, most=6):
+    """원문에서 정규식에 맞는 자리 앞뒤 글을 잘라 최대 most 개 목록으로 돌려준다. 겹치는 자리는 건너뛴다."""
     out, last = [], -1
     for m in re.finditer(pat, txt):
         if m.start() < last:
@@ -454,6 +457,7 @@ def chain_key_rows(rec, key):
 
 
 def record(rec, windows, key=None):
+    """DART 공시 원문으로 계약 · 증권신고서 · 방향 · 자유 문장 기록을 채우고, 새로 적은 줄 수를 돌려준다."""
     key = key or os.environ.get("DART_API_KEY")
     if not (rec and key):
         print("::warning::[공시 원문] 키 · 기록 폴더 없음 — 건너뜀")

@@ -58,6 +58,7 @@ def cap_text(c):
 
 
 def wrap(body):
+    """본문 HTML 을 제목 정렬 · 콜론 고침 · 합니다체 처리 뒤 페이지 틀로 감싼다."""
     html = _dk.align_titles(_dk.WRAP_OPEN + body + _dk.WRAP_CLOSE)
     return _dk.formal(_dk.fix_colons(html))   # 카드 밖 구획 제목은 좌측 기준선(ALIGN_PX) · 반말 문장 끝은 합니다체
 
@@ -174,6 +175,7 @@ def fact_month(s, bench):
 
 
 def fact_volume(s):
+    """거래량이 20일 평균의 2배 이상이면 그 배수를 적은 사실 한 줄을 (가중치, 종류, 문장) 목록으로, 아니면 빈 목록을 돌려준다."""
     return [(4 + min(s["vol_ratio"], 5) / 2, "volume", f"거래량은 20일 평균의 {s['vol_ratio']:.1f}배였다.")] if (s.get("vol_ratio") or 0) >= 2 else []
 
 
@@ -198,6 +200,7 @@ def lead_note(about):
 
 
 def range_tip(s):
+    """보통 하루 등락 폭 툴팁. 실적 발표일이면 평소 범위로 재지 않는다고 적고, 아니면 오늘 등락이 평소 폭의 몇 배인지 적는다."""
     nr = s["normal_range"]
     k = abs(nr["z"])
     now = (f"· 오늘 {_sgn(s['ret_1d'])}% : 실적 발표에 반응한 날이라 평소 범위로 재지 않는다" if nr["earnings_day"] else
@@ -252,6 +255,7 @@ def with_ver(url, day):
 
 
 def chart_ref(sym):
+    """종목 기호 → 가격 그래프 이미지 파일 이름 `radar-<영문 슬러그>-price.webp`."""
     return f"radar-{U.BY_SYM[sym][2]}-price.webp"
 
 
@@ -290,6 +294,7 @@ SPX_REF = "radar-sp500-price.webp"
 
 
 def sec_periods(s):
+    """기간별 수익률 카드. 기간마다 종목 · S&P 500 막대 그래프와 범례를 만들고, 자료가 없으면 빈 문자열."""
     ps = s.get("periods") or []
     if not ps:
         return ""
@@ -300,6 +305,7 @@ def sec_periods(s):
 
 
 def year_tip(y):
+    """1년 가격 범위 툴팁. 오늘 종가(달러)가 1년 최고가 근처인지 얼마나 아래인지와 범위 안 위치(%)를 적는다."""
     pct = y["pct_from_high"]
     where = "1년 최고가 근처" if pct > -0.5 else f"1년 최고가보다 {abs(pct):.1f}% 아래"
     return ("지난 1년 동안 가장 쌌던 값과 가장 비쌌던 값 사이에서 지금 어디쯤인지\n"
@@ -324,6 +330,7 @@ def sec_month_range(s):
 
 
 def sector_lines(sf):
+    """업종 표 줄을 S&P 500 기준으로 만든다. 공용 R.sector_lines 에 맡긴다."""
     return R.sector_lines(sf, "S&P 500")
 
 
@@ -1340,6 +1347,7 @@ def court_card(s):
 # ---------------------------------------------------------------- 목록
 
 def list_lead(a):
+    """미국 시총 순위 목록 맨 위 SEO 문단. 새벽 마감 기준 1위 종목과 상위 10개 중 오른 수 · 내린 수를 적는다."""
     top = [s for s in a["stocks"] if s["in_top"]]
     up = sum(1 for s in top if s["ret_1d"] > 0)
     first = top[0]
@@ -1349,10 +1357,12 @@ def list_lead(a):
 
 
 def detail_url(s):
+    """목록 한 줄이 가는 상세 주소. 보고서 종목이면 엔비디아 고정 페이지, 아니면 종목 페이지 주소를 돌려준다."""
     return U.NVDA_REPORTS_URL if s["sym"] in U.REPORT_TYPE else U.page_url(s["sym"])
 
 
 def list_row(s, first):
+    """미국 시총 순위 목록의 종목 한 줄. 순위 · 로고 · 이름 · 기호 · 시가총액, 등락과 달러 종가를 넣고 줄 전체를 터치 링크로 만든다."""
     r = s["ret_1d"]
     pcol = UP if r > 0 else DOWN if r < 0 else "#111"
     left = (f'<span style="display:inline-block;width:26px;color:{NOTE};font-weight:700;">{s["rank"]}</span>{_dk.ticker_logo(s["sym"])}'
@@ -1371,6 +1381,7 @@ def etf_section(market):
 
 
 def list_body(a):
+    """미국 시가총액 순위 목록 페이지 본문. 상위 10개, 접힌 11~20위, ETF · 함께 보는 페이지를 모아 틀로 감싼다."""
     top = [s for s in a["stocks"] if s["in_top"]]
     rest = [s for s in a["stocks"] if not s["in_top"] and s.get("rank") and s["rank"] <= U.PEER_GROUP_N]   # 목록은 시총 상위 20위까지 — 48개 확대 뒤에도 같은 목록 (2026-10-20)
     card = lambda xs, key="": f'<div data-cards="1" style="margin:0 0 8px;"><span{f" data-sort-list={chr(34)}{key}{chr(34)}" if key else ""} style="{R.MULTI}">{"".join(list_row(s, i == 0) for i, s in enumerate(xs))}</span></div>'   # noqa: E731   key = 정렬 버튼이 다시 놓는 목록 (P93)
@@ -1418,6 +1429,7 @@ def summarize_shown(a, news):
 
 
 def write_all(a, out_dir, snap=None, news=None, media=None, summarize=False):
+    """미국 목록 · 종목 페이지를 만들어 out_dir 에 실제용 html 과 mock_ html 로 쓰고, 페이지 묶음(제목 · 본문)을 돌려준다."""
     os.makedirs(out_dir, exist_ok=True)
     global SUMMARY
     global MEDIA, NOW, NEWS, COURT

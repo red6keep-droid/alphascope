@@ -107,6 +107,7 @@ def save_broker(state_dir, rows):
 
 
 def save(state_dir, verdicts, issues=()):
+    """종목 판정(verdicts)을 기록에 추가하고, 종목 뉴스 분류(issues)가 있으면 월별 기록 파일에 추가한다."""
     record_store.append(state_dir, "verdicts", verdicts)
     if issues:   # 종목 뉴스 분류는 크고 날마다 는다 → 월별 파일
         record_store.append(state_dir, "issues", list(issues), monthly=True)

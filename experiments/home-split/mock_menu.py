@@ -22,6 +22,7 @@ FILES = {"us": "mock_menu_us.html", "kr": "mock_menu_kr.html"}
 
 
 def svg(d, sw="1.8"):
+    """24 칸 선 아이콘 svg html 을 만든다. d 는 path 내용, sw 는 선 굵기."""
     return (f'<svg class="mi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="{sw}" '
             f'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">{d}</svg>')
 
@@ -48,18 +49,21 @@ L = lambda s: "/search/label/" + __import__("urllib.parse").parse.quote(s)
 
 
 def row(icon, name, href, past=None, latest=None):
+    """메뉴 한 줄 html 을 만든다: 아이콘 · 이름 링크, past 가 있으면 「지난 …」 링크를 옆에 붙인다."""
     lt = f' data-latest="{latest}"' if latest else ""
     p = f'<a class="menu-past" href="{href}">{past}</a>' if past else ""
     return f'<div class="menu-row"><a class="nav-item"{lt} href="{href}">{IC[icon]}<span>{name}</span></a>{p}</div>'
 
 
 def acc(icon, name, items, open_=False):
+    """접었다 펴는 메뉴 한 개 html. items 의 (이름, 주소) 를 링크로 담고 open_ 이면 펼친 채로 시작한다."""
     li = "".join(f'<a class="nav-item" href="{h}">{n}</a>' for n, h in items)
     return (f'<details class="menu-acc"{" open" if open_ else ""}><summary>{IC[icon]}<span>{name}</span>{IC["chev"]}</summary>'
             f'<div class="menu-acc-b">{li}</div></details>')
 
 
 def drawer(mkt, files):
+    """전체 메뉴(서랍) nav html 을 만든다. 로그인 줄 · 시장 전환 · 메뉴 줄 · 하단 소개 줄을 순서대로 담는다."""
     cur = lambda m: ' aria-current="page"' if m == mkt else ""
     me = ('<div class="menu-me"><button type="button" class="menu-me-btn" aria-label="로그인">'
           '<span class="menu-me-pic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'
@@ -166,6 +170,7 @@ SEARCH_SVG = "<svg aria-hidden='true' viewBox='0 0 24 24'><circle cx='11' cy='11
 
 
 def note(mkt, files, logo, hidden_p=""):
+    """헤더 · 전체 메뉴 · 푸터에서 고칠 점을 적은 목업 설명 블록 html 을 만든다."""
     other = "us" if mkt == "kr" else "kr"
     flag_o = FLAG_US if other == "us" else FLAG_KR
     name_o = "미국 증시" if other == "us" else "한국 증시"
@@ -234,6 +239,7 @@ def parts(mkt, files):
 
 
 def write(name, html):
+    """OUT 폴더에 name 이름으로 html 을 쓰고 저장 위치를 출력한다."""
     os.makedirs(OUT, exist_ok=True)
     p = os.path.join(OUT, name)
     with open(p, "w", encoding="utf-8") as f:
@@ -242,6 +248,7 @@ def write(name, html):
 
 
 def build(mkt):
+    """시장 하나(mkt)의 전체 메뉴 목업 페이지를 만들어 파일로 저장한다."""
     files = FILES
     css, js, fonts, logo, header, footer = parts(mkt, files)
     title = "전체 메뉴 고침 — " + ("한국 증시 화면" if mkt == "kr" else "미국 증시 화면")

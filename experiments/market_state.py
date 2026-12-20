@@ -47,14 +47,17 @@ _CACHE = {}
 
 
 def esc(s):
+    """문자열을 HTML 로 안전하게 바꾼다(& · < · > 등을 이스케이프)."""
     return _h.escape(str(s))
 
 
 def md(d):
+    """날짜를 몇 월 며칠 꼴의 한국어 문자열로 바꾼다."""
     return f"{d.month}월 {d.day}일"
 
 
 def pct(v, d=1):
+    """비율(0.123)을 부호 붙은 퍼센트 문자열(+12.3%)로 바꾼다. 마이너스는 유니코드 − 로 쓴다."""
     return f"{v * 100:+.{d}f}%".replace("-", "−")
 
 
@@ -146,6 +149,7 @@ def _clean(s):
 
 
 def fetch(sym, period="max"):
+    """종목 일봉 종가 시리즈를 야후에서 받는다(기본은 전 기간). 자료가 없으면 None."""
     import yfinance as yf
     df = yf.Ticker(sym).history(period=period, interval="1d", auto_adjust=False)
     return _clean(df["Close"]) if df is not None and len(df) else None
@@ -194,6 +198,7 @@ def _share_word(x):
 
 
 def sentences(m):
+    """고점 대비 하락 정도와 큰 하락 여부를 풀어 쓴 한국어 설명 문장들을 만든다."""
     mk, L = m["mk"], f"{m['line_pct'] * 100:.0f}%"
     s = f"{NM[mk]}{'은' if mk == 'us' else '는'} 가장 높았던 {md(m['peak_day'])}보다 {pct(m['depth'])}입니다. "
     s += f"{SINCE[mk]}년부터 거래일 {_share_word(m['share'])}은 고점에서 −{L} 안쪽에 있었"
@@ -213,6 +218,7 @@ def sentences(m):
 
 
 def chart(m):
+    """최근 2년 고점 대비 가격 선 그래프 카드(고점 대비 기준선 포함)를 만든다."""
     mk, L = m["mk"], f"{m['line_pct'] * 100:.0f}%"
     c = m["c"].iloc[-504:]
     line = (m["c"].cummax() * (1 - m["line_pct"])).reindex(c.index)
@@ -224,6 +230,7 @@ def chart(m):
 
 
 def rows(m):
+    """카드 아래 줄 목록(큰 하락까지 남은 폭 · 지난 하락과 견준 깊이 · 지난 비슷한 하락의 회복)을 만든다."""
     if not m["big"]:
         need = m["line"] / m["c"].iloc[-1] - 1
         return [("row", "큰 하락까지 남은 폭", pct(need), f"{m['line']:,.0f} 아래로 3거래일 마감하면 {NB0}큰 하락{NB1}")]
@@ -239,6 +246,7 @@ def rows(m):
 
 
 def card(m):
+    """시장 한 곳의 고점에서 얼마나 내려왔나 질문 카드 HTML을 만든다."""
     mk, L = m["mk"], f"{m['line_pct'] * 100:.0f}%"
     lines = [(sentences(m), "plain"), (chart(m), "html")] + rows(m)
     lines.append((f'<span style="display:block;font-size:13px;line-height:19px;color:{dk.NOTE};">비교 대상은 {SINCE[mk]}년부터의 전체 거래일({m["n_days"]:,}일)입니다.</span>', "html"))

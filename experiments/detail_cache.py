@@ -33,6 +33,7 @@ def _empty(v):
 
 
 class DetailCache:
+    """종목 상세 값 캐시. 칸마다 값과 받은 날을 파일에 두고, 기간이 되었는지 판단해 다시 받게 한다."""
     def __init__(self, data_dir, today=None):
         self.path = os.path.join(data_dir, "detail_cache.json")
         self.today = today or datetime.date.today()

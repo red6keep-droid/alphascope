@@ -573,10 +573,12 @@ def ava_of(name):
 
 
 def ava_src(k):
+    """아바타 그림 이름 k 를 avatars 폴더의 webp 경로로 바꾼다."""
     return f"avatars/{k}.webp"
 
 
 def ava_picker(on):
+    """프로필 그림 고르기 창 HTML. 탭(별명 글자)마다 그림 12장을 두고 왕관 그림은 뺀다. on 과 같은 그림에 표시."""
     tabs = "".join(f'<button class="cv-stk-tab" type="button" role="tab" data-atab="{p}" aria-selected="{str(p == on[0]).lower()}">{n}</button>' for n, p in AVA_TABS)
     grids = "".join(f'<div class="cv-ava-grid" data-agrid="{p}"{"" if p == on[0] else " hidden"}>'
                     + "".join(f'<button class="cv-ava-pick{" is-on" if f"{p}{i:02d}" == on else ""}" type="button" data-ava="{p}{i:02d}" aria-label="{n} 그림 {i}">'
@@ -679,6 +681,7 @@ STK_BOX = {   # 자리마다 (선택자, 기본 px, 10% 줄인 px, 15% 줄인 px
 
 
 def stk_css():
+    """스티커 크기를 10 · 15% 작게 줄이는 CSS 문자열. 몸이 칸을 꽉 채우는 컷은 위 여백도 늘린다."""
     out = "/* 스티커 크기 고르기 — 몸이 크게 든 컷만 10 · 15% 작게(STK_SHRINK) */\n"
     for pct, col in ((10, 2), (15, 3)):
         for sel, *px in STK_BOX.values():
@@ -728,6 +731,7 @@ TOTAL = 27   # 예시: 자리 전체 글 수(아래로 더 있음)
 
 
 def avatar(name, kind=""):
+    """댓글 작성자 아바타 HTML. 운영자 로고 · 가려진 댓글 표시 · 그 밖은 캐릭터 그림."""
     if name == "owner":
         return f'<span class="cm-avatar is-owner">{LOGO}</span>'
     if kind == "hidden":
@@ -747,6 +751,7 @@ def name_tag(name):
 
 
 def avatar_tag(name):
+    """아바타를 링크로 감싼 HTML. 내 캐릭터는 내 프로필로, 다른 캐릭터는 소개 페이지로 연결한다."""
     if name == ME:   # 내 캐릭터 = 내 프로필로(11-29)
         return f'<a class="cv-me-av" href="mock_comments_profile.html" aria-label="내 프로필">{avatar(name)}</a>'
     return f'<a class="cv-char-av" href="{CHAR_PAGE}#{name}" aria-label="{esc(name)} 소개">{avatar(name)}</a>' if name in CHAR else avatar(name)
@@ -768,6 +773,7 @@ BIN = _ICO + '<path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 14H6L5 
 
 
 def menu_box(key, mine):
+    """댓글 더보기 메뉴 HTML. 내 글은 수정 · 삭제, 남의 글은 신고 확인 창을 돌려준다."""
     if mine:
         return (f'<div class="cv-pop cv-pop-mine" data-menu-box="{key}" hidden><button class="cm-btn" type="button" data-edit="{key}">{PEN}수정</button>'
                 f'<button class="cm-btn is-del" type="button">{BIN}삭제</button></div>')   # 내 글 = 수정 · 삭제(11-29 사용자)
@@ -816,6 +822,7 @@ def rich(text):
 
 
 def sticker(key):
+    """스티커 캐릭터 컷 key 를 96px 이미지 태그 HTML 로 돌려준다."""
     return f'<img class="cv-stk" src="stickers/c_{key}.webp" alt="" width="96" height="96">'
 
 
@@ -833,16 +840,19 @@ def stock_card(sym, tag="a"):
 
 
 def extras(key):
+    """댓글 제목 key 에 붙는 종목 카드 · 스티커 HTML. 없으면 빈 문자열."""
     e = EXTRA.get(key, {})
     return (stock_card(e["sym"]) if "sym" in e else "") + (sticker(e["stk"]) if "stk" in e else "")
 
 
 def hidden_row():   # 신고 3번 = 자동으로 가린다 — 운영자가 보고 되살리거나 지운다
+    """신고가 3번 쌓여 가려진 댓글 한 줄 HTML."""
     return (f'<li class="cv-item"><div class="cv-head">{avatar("", "hidden")}'
             '<span class="cv-hidden">신고가 쌓여 가려진 댓글입니다.</span></div></li>')
 
 
 def reacts(seed, member):
+    """좋아요 · 싫어요 버튼 두 개의 HTML. 목업 개수는 seed 로 정하고, 비회원은 로그인 요구 표시를 붙인다."""
     up, down = counts(seed)
     h = sum(ord(ch) * (i + 1) for i, ch in enumerate(seed))
     need = "" if member else " data-need-login"
@@ -852,6 +862,7 @@ def reacts(seed, member):
 
 
 def item(c, member, key, link, tag=""):
+    """댓글 한 개(이름 · 시각 · 제목 · 본문 · 상태 · 답글 수)를 목록 줄 HTML 로 만든다."""
     name, when, title, text, state, replies = c
     if state == "hidden":
         return hidden_row()
@@ -890,6 +901,7 @@ LOADING = ('<div class="cv-loading" role="status" aria-label="불러오는 중">
 
 
 def note():
+    """댓글 영역의 안내 문구 HTML. 회원이 쓴 의견이며 Newfact 의 의견이 아니라는 고지다."""
     return dk.excl_note("회원이 쓴 의견이며 Newfact의 의견이 아닙니다. 투자 권유가 아니고, 판단과 책임은 읽는 분에게 있습니다.", margin="14px 0 0")   # 왕관 글 = AI 문장은 뺌(11-27 사용자)
 
 
@@ -1034,6 +1046,7 @@ RULES_CHAR = {"mid_whistle": (2, 2, -2), "mid_gavel": (2, 2, -9)}   # 그림 속
 
 
 def rules_dlg(k, wrap=False, maxw=""):
+    """운영 원칙 알림창 HTML. 캐릭터 k 와 금지 항목 목록을 담고, wrap 이면 숨김 래퍼로 감싼다."""
     tl, tr, up = RULES_CHAR[k]
     im = (f'<span class="tc" style="width:80px;height:80px;margin:0 {17 - tr}px 0 -{tl}px;"><img src="stickers/c_{k}.webp" alt="" data-k="{k}" width="80" height="80" '
           f'style="width:80px;height:80px;transform:translateY({up}px);"></span>')
@@ -1055,6 +1068,7 @@ RDEL_DLG = ('<div class="cv-tdlg-wrap" data-win="rdel" hidden><div class="cv-toa
 
 
 def windows(member, first):
+    """댓글 창 묶음 HTML. 비회원은 로그인 창만, 회원은 첫 방문이면 별명 · 원칙 · 설정 창을 붙인다."""
     # 11-29 사용자: 로그인 창 = 알림창(토스트) 꼴 + 캐릭터(상승이 태블릿 up_tablet 확정) + 버튼 둘, 누를 때까지 떠 있음(바깥을 눌러도 닫힘)
     login = ('<div class="cv-tdlg-wrap" data-win="login" hidden><div class="cv-toast cv-tdlg tdv-mid tbA is-in ta-c" role="dialog" aria-modal="true" aria-label="로그인">'
              '<span class="tc"><img src="stickers/c_up_tablet.webp" alt="" data-k="up_tablet" width="80" height="80" style="width:80px;height:80px;"></span>'
@@ -1259,6 +1273,7 @@ TOAST_THEME_CHAR = {"관심 종목에 담았습니다": "up_buy", "관심 종목
 
 
 def toast_gallery():
+    """알림창 모음 목업 페이지(mock_comments_toasts.html)를 써서 만든다."""
     px = {k: round(80 * (100 - p) / 100) for p, ks in STK_SHRINK.items() for k in ks}
     who = {"ok": "up_buy", "info": "mid_clap", "no": "down_noear", "": "down_noear"}   # no = 안 됨 설명 = 찡그린 하락이(11-30 사용자 정정)
     css = "\n".join(l for l in CSS.split("\n") if l.startswith((".cv-toast", "@keyframes t", ".cv-tbtns", ".cv-tdlg", ".cv-trules")))   # 알림창 CSS 전부(11-29)
@@ -1306,6 +1321,7 @@ KEY_RE = re.compile(r"(apiKey:\s*')[^']*(')")   # 목업은 로그인 · Firesto
 
 
 def write_out(name, page):
+    """목업 HTML 을 OUT 폴더에 쓰고, 신고 띠를 글 내비 줄 아래로 옮겨 놓는다."""
     m = re.search(r'<p class="cv-fss">.*?</p>', page)   # 신고 띠 = 테마 목록 · TOP 버튼 줄 아래로(11-29)
     if m and '<p class="post-nav">' in page:
         band = m.group(0)
@@ -1504,6 +1520,7 @@ def is_new(when):
 
 
 def counts(seed):
+    """seed 로 좋아요 · 싫어요 목업 수(각각 100 ~ 999)를 정해 돌려준다."""
     h = sum(ord(ch) * (i + 1) for i, ch in enumerate(seed))
     return 100 + h % 900, 100 + (h // 7) % 900   # 목업 = 세 자리(100~999) — 0 · 한 자리면 화면 파악이 어렵다(11-27 사용자)
 
@@ -1724,6 +1741,7 @@ ARTICLE_MORE = [
 
 
 def page_more(pool, shown, total):
+    """댓글 더 보기 버튼과 10개씩 붙이는 스크립트 HTML. pool 의 댓글을 template 에 담는다."""
     rows = "".join(item(c, True, f"m{k}", "mock_comments_thread.html") for k, c in enumerate(pool))
     n = min(dk.MORE_STEP, total - shown)
     return (f'<template id="cc-more-tpl">{rows}</template>'
@@ -1948,6 +1966,7 @@ def chars_page():
 
 
 def build_chars(name):
+    """캐릭터 소개 목업 페이지를 블로그 본문 틀에 넣어 name 파일로 쓴다."""
     p = open(BASE, encoding="utf-8").read()
     p = re.sub(r'(<h3 class="post-title">)[^<]*(</h3>)', lambda m: m.group(1) + "Newfact 캐릭터" + m.group(2), p, count=1)
     op = '<div class="post-body entry-content">'
@@ -1967,6 +1986,7 @@ from board_rules import RULES, RULES_TEL  # noqa: E402 — 운영 원칙 글은 
 
 
 def rules_page():
+    """운영 원칙 페이지 본문 HTML. 항목 목록과 불공정 거래 신고 전화 목록을 담는다."""
     secs = ""
     for h, items, sub in RULES:
         secs += (f'<h2 class="rl-h">{esc(h)}</h2><ul class="cv-rules">' + "".join(f"<li>{esc(t.format(mail='Newfact 문의 메일'))}</li>" for t in items) + "</ul>"
@@ -1979,6 +1999,7 @@ def rules_page():
 
 
 def build_rules(name):
+    """운영 원칙 목업 페이지를 블로그 본문 틀에 넣어 name 파일로 쓴다."""
     p = open(BASE, encoding="utf-8").read()
     p = re.sub(r'(<h3 class="post-title">)[^<]*(</h3>)', lambda m: m.group(1) + "토론 운영 원칙" + m.group(2), p, count=1)
     op = '<div class="post-body entry-content">'
@@ -1990,6 +2011,7 @@ def build_rules(name):
 
 
 def main():
+    """스티커 사본을 만든 뒤 댓글 목업 페이지 전부를 OUT 폴더에 쓴다."""
     os.makedirs(os.path.join(OUT, "stickers"), exist_ok=True)
     for _, ks in STICKERS:   # 스티커 줄에 든 컷만 course/chars 에서 사본 · 차트 읽기 캐릭터 9컷(11-28 추가)은 chart-talk/chars 에서
         for k in ks:

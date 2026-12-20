@@ -160,6 +160,7 @@ EVENTS = Counter()   # 알릴 일 (이번 실행): "한도 Gemini 키 #1" · "�
 
 
 def event(kind, detail):
+    """사건 「kind detail」 을 EVENTS 계수기에 한 번 센다(알림 · 기록용)."""
     EVENTS[f"{kind} {detail}"] += 1
 
 
@@ -229,6 +230,7 @@ def _rate_wait(r):
 
 
 class StepFailed(RuntimeError):
+    """사슬 한 단계의 호출이 실패했을 때 쓰는 RuntimeError 하위 예외."""
     pass
 
 
@@ -275,6 +277,7 @@ def _available(name):
 
 
 class LLMPool:
+    """모델 사슬(chain)을 순서대로 불러 JSON 답을 받는 묶음. 키 없는 단계는 빼고, 단계가 실패하면 다음 단계로 넘어간다."""
     def __init__(self, chain="json", label="llm", skip_when_day_out=None, quiet=False):
         self.chain = [s for s in CHAINS[chain] if _available(s)]
         self.quiet = quiet   # 기록용 검사 — 전부 실패해도 사건(EVENTS · 알림)에 올리지 않는다. 사용량(USAGE)과 로그에는 남는다

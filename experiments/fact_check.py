@@ -120,6 +120,7 @@ def check(sentences, source):
 
 
 def split_sentences(text):
+    """마침표 뒤 공백을 기준으로 문장을 나눠 빈 조각을 뺀 목록을 돌려준다."""
     parts = re.split(r"(?<=\.)\s+", text.strip())
     return [p for p in parts if p.strip()]
 

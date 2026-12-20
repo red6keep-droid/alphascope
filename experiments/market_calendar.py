@@ -41,6 +41,7 @@ _HOL = {"us": set(US_HOLIDAYS), "kr": set(KR_HOLIDAYS)}
 
 
 class Session(NamedTuple):
+    """거래일 하나의 개장 · 마감 시각, 거래 분 수와 특이 사항(단축 장 등)을 담는 묶음."""
     market: str
     day: dt.date
     open: dt.datetime     # 현지 시각(시간대 붙음)
@@ -132,6 +133,7 @@ def session(market, day) -> Optional[Session]:
 
 
 def minutes(market, day) -> Optional[int]:
+    """시장과 날짜의 거래 분 수를 돌려준다. 휴장이면 None."""
     s = session(market, day)
     return s.minutes if s else None
 

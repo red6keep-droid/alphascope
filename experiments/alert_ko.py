@@ -44,11 +44,13 @@ RULES = [
 
 
 def run_name():
+    """GITHUB_WORKFLOW 이름을 NAMES 에서 한글로 바꾼다. 없으면 원래 이름, 환경변수가 없으면 「로컬 실행」."""
     w = os.environ.get("GITHUB_WORKFLOW")
     return NAMES.get(w, w) if w else "로컬 실행"
 
 
 def reason(text):
+    """알림 원문에서 RULES 패턴에 처음 맞는 한글 사유를 돌려준다. 맞는 것이 없으면 빈 문자열."""
     for pat, ko in RULES:
         if re.search(pat, text or "", re.I):
             return ko

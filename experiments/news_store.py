@@ -190,6 +190,7 @@ def summary(x):
 
 
 def theme(x):
+    """뉴스 항목의 issue 를 테마 이름으로 바꾼다. 해당 없으면 기타."""
     return THEME.get(x.get("issue") or "OTHER", "기타")
 
 

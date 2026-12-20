@@ -147,19 +147,23 @@ def strength(v, L=3.0):
 
 
 def share_word(m, n):
+    """m 이 n 에 대한 비율(n 이 0 이면 0)을 「드물었습니다」~「대부분이었습니다」 다섯 말 가운데 하나로 바꾼다."""
     r = m / n if n else 0
     return "드물었습니다" if r < 0.25 else "적은 편이었습니다" if r < 0.45 else "반반이었습니다" if r <= 0.55 else "많은 편이었습니다" if r < 0.75 else "대부분이었습니다"
 
 
 def prob_word(p):
+    """확률 p(%)를 「거의 확실하게」「대체로」「조금 더」「반반으로」 넷 중 한 말로 바꾼다(85 · 70 · 55 가 기준)."""
     return "거의 확실하게" if p >= 85 else "대체로" if p >= 70 else "조금 더" if p >= 55 else "반반으로"
 
 
 def vix_word(v):
+    """VIX 값을 「낮음」「보통」「높음」「매우 높음」 가운데 하나로 바꾼다(15 · 20 · 30 이 기준)."""
     return "낮음" if v < 15 else "보통" if v < 20 else "높음" if v < 30 else "매우 높음"
 
 
 def recov_word(r):
+    """회복 비율 r 을 「조금」~「대부분」 다섯 말 가운데 하나로 바꾼다(0.25 · 0.4 · 0.5 · 0.8 이 기준)."""
     return "조금" if r < 0.25 else "상당 부분" if r < 0.4 else "절반 가까이" if r < 0.5 else "절반 넘게" if r < 0.8 else "대부분"
 
 
@@ -233,15 +237,18 @@ def brier(p, hit):
 
 
 def load(path):
+    """UTF-8 JSON 파일 path 를 읽어 파이썬 값으로 돌려준다."""
     with open(path, encoding="utf-8") as f:
         return json.load(f)
 
 
 def page_url(slug):
+    """블로그 주소 BLOG 뒤에 `p/슬러그.html` 을 붙인 글 주소를 돌려준다."""
     return f"{BLOG}p/{slug}.html"
 
 
 def md(iso):
+    """ISO 날짜 `2026-11-04` 를 `11.04` 로 줄인다. 칸이 셋이 아니면 `-` 를 `.` 으로 바꾼다."""
     p = str(iso).split("-")
     return f"{p[1]}.{p[2]}" if len(p) == 3 else ".".join(p)
 
@@ -253,10 +260,12 @@ def end_txt(fc):
 
 
 def fmt_v(v, unit="%p"):
+    """값 v 를 부호 붙인 소수 한 자리와 단위로 바꾼다(0 에 가까우면 0.0, None 이면 엠대시)."""
     return "—" if v is None else (f"0.0{unit}" if abs(v) < 0.05 else f"{v:+.1f}{unit}")
 
 
 def sec(title, html, tips):
+    """제목 · 본문 html · 오른쪽 팁을 묶어 dk.section 구역 html 을 만든다."""
     return dk.section(title, html, aside=dk.tips_right(tips))
 
 
@@ -537,6 +546,7 @@ DIM_BOX = ("#F3F5F8", "#E9ECF0", DIM_TEXT)   # 흐린 라벨 — 바탕 · 테�
 
 
 def dim_box(text):
+    """글 text 를 흐린 상자(DIM_BOX 색) html 로 만든다. 평평한 상자 모양을 빌려 색만 바꾼다."""
     bg, bd, fg = DIM_BOX
     fb, fbd, ffg = TS.BOX["flat"]
     return (TS.box("flat", text, dk.esc, sym=False, fit=True)
@@ -816,6 +826,7 @@ def art_gap(li, k):
 
 
 def pop_icon(kind, size=dk.SOFT_ICON_SIZE):
+    """팝업 종류 kind 의 아이콘 원 html 을 지름 size 픽셀로 만든다(배경 · 글자색 포함)."""
     name, bg, ink = POP_ICON[kind]
     g = round(size * 0.55)
     return (f'<span aria-hidden="true" style="flex:none;display:inline-flex;align-items:center;justify-content:center;width:{size}px;height:{size}px;border-radius:50%;background:{bg};color:{ink};">'
@@ -931,6 +942,7 @@ def timeline_lead(fc, log):
 
 
 def kst_now():
+    """한국 시간(UTC+9) 현재 시각을 시간대 정보가 붙은 datetime 으로 돌려준다."""
     return datetime.now(timezone(timedelta(hours=9)))
 
 
@@ -942,6 +954,7 @@ def asof_text(now=None):
 
 
 def head_date_attr(now=None):
+    """머리글의 data-head-date 속성 문자열을 만든다. 값은 asof_text(now) 가 준다."""
     return f' data-head-date="{asof_text(now)}"'
 
 
@@ -1166,6 +1179,7 @@ def _now_plain(fc, st):
 
 
 def fmt_tri(v):
+    """값이 있으면 이스케이프한 뒤 tri_text 로 증감 삼각형을 붙이고, 빈 값이면 그대로 돌려준다."""
     return tri_text(dk.esc(v)) if v else v
 
 
@@ -2005,6 +2019,7 @@ VIOLET_BOX = ("#EDE9FE", "#DDD6FE", dk.VIOLET)   # 보라 테마 라벨 — 상�
 
 
 def violet_box(text):
+    """평평한 상자 html 을 보라색(VIOLET_BOX) 색으로 바꿔 돌려준다."""
     bg, bd, fg = TS.BOX["flat"]
     return TS.box("flat", text, dk.esc, sym=False, fit=True).replace(f"background:{bg};", f"background:{VIOLET_BOX[0]};").replace(f"border:1px solid {bd};", f"border:1px solid {VIOLET_BOX[1]};").replace(f"color:{fg};", f"color:{VIOLET_BOX[2]};")
 
@@ -2049,6 +2064,7 @@ def reg_dirs(state_dir=None):
 
 
 def load_regs(state_dir=None):
+    """reg_dirs 폴더들에서 EH-*.json 등록 파일을 읽어 목록으로 돌려준다(가격 파일 _prices 는 뺀다)."""
     import glob as _glob
     out = []
     for d in reg_dirs(state_dir):
@@ -2057,6 +2073,7 @@ def load_regs(state_dir=None):
 
 
 def forecasts(reg, public=False):
+    """등록 한 건에서 전망 목록을 돌려준다. public 이면 publish 가 false 인 전망은 뺀다."""
     fs = reg.get("forecasts") or [reg["forecast"]]
     return [f for f in fs if f.get("publish", True)] if public else fs
 
@@ -2083,6 +2100,7 @@ def proof_record(reg, fc):
 
 
 def proof_url(fc):
+    """전망의 증명 기록 JSON 을 가리키는 GitHub 커밋 목록 주소를 돌려준다."""
     return f"https://github.com/{PROOF_REPO}/commits/gh-pages/proof/{fc['slug']}.json"
 
 
@@ -2150,6 +2168,7 @@ def forecast_body(reg, state=None, fc=None, others=None, op=None):
 
 
 def seo_lead(fc, st=None):
+    """검색용 첫 문장 `증시 전망 — 제목 두 갈래, 지금 …` 을 만든다. 마지막 기록 라벨이 없으면 「지켜보는 중」."""
     log = (st or {}).get("log") or []
     return f'증시 전망 — {fc["title"]} 두 갈래, 지금 {log[-1]["label"] if log else "지켜보는 중"}'
 
@@ -2398,6 +2417,7 @@ MKT_TABS = (("us", "미국"), ("kr", "한국"))   # 목록 탭 순서 — 한국
 
 
 def mkt_of(fc):
+    """전망의 market 값을 돌려주고, 없으면 us 로 본다."""
     return fc.get("market") or "us"
 
 
@@ -2487,6 +2507,7 @@ def _pad(days, n_more, holidays=("2026-11-26", "2026-12-25")):
 
 
 def eh001_states(reg, data):
+    """11월 2일 이후 자료로 전망 두 건의 판정 상태를 계산해 slug 별 dict 로 돌려준다. 첫째 전망은 base_day 날(없으면 11월 4일) 종가 기준."""
     rec = [r for r in data["recent"] if r["d"] >= "2026-11-02"]
     base = next(r for r in rec if r["d"] == "2026-11-04")
     days = _pad([r["d"] for r in rec], 20)

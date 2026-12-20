@@ -94,6 +94,7 @@ def append(rec_dir, market, rows, seen):
 
 
 def main():
+    """명령줄의 한국 · 미국 공시 창 파일을 읽어 시장별로 공시 기록 폴더 rec 에 추가하고 개수를 출력한다. 접수 시각을 못 읽어도 기록은 계속한다."""
     sys.stdout.reconfigure(encoding="utf-8", errors="replace")
     ap = argparse.ArgumentParser()
     ap.add_argument("--rec", required=True, help="quick-records 브랜치를 받은 폴더")

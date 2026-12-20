@@ -34,6 +34,7 @@ GAP = 0.6   # 호출 사이(초)
 
 
 def login(sess):
+    """KRX 에 KRX_ID · KRX_PW 로 로그인해 세션을 연다. 이미 다른 곳에 로그인돼 있으면 넘겨받는다. 성공하면 True, 아니면 False."""
     uid, pw = os.environ.get("KRX_ID"), os.environ.get("KRX_PW")
     if not (uid and pw):
         print("::warning::[공매도] KRX_ID · KRX_PW 없음 — 건너뜀")

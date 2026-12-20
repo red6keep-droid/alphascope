@@ -16,6 +16,7 @@ KST = datetime.timezone(datetime.timedelta(hours=9))
 
 
 def today():
+    """오늘 한국 날짜(KST)를 `YYYY-MM-DD` 문자열로 돌려준다."""
     return datetime.datetime.now(KST).strftime("%Y-%m-%d")
 
 
@@ -234,6 +235,7 @@ PRESETS = {
 
 
 def run_preset(name, data, out):
+    """프리셋 하나의 일봉 · 값 파일을 그날 기록에 덧붙이고 기록 줄 수를 출력한다. record_files 결과를 돌려준다."""
     p = PRESETS[name]
     n_bar = 0
     for fname, key, source in p["bars"]:

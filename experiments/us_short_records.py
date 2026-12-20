@@ -23,6 +23,7 @@ URL = "https://cdn.finra.org/equity/regsho/daily/CNMSshvol{}.txt"
 
 
 def record(rec, syms, days=7):
+    """미국 공매도 일별 자료(FINRA)를 최근 days 일(주말 제외) 받아 종목별 기록을 덧붙이고, 새로 적은 줄 수를 돌려준다."""
     want = {s.upper().replace("-", "/").replace(".", "/"): s for s in syms if s and not s.startswith("^")}   # FINRA 는 BRK/B 꼴 → 기록은 우리 기호
     if not rec or not want:
         return 0

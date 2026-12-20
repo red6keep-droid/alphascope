@@ -58,6 +58,7 @@ def dd_summary(cycles):
 
 
 def drawdown_stats():
+    """피어 종목 일봉에서 하락 사이클을 세어 NVDA 와 피어 전체의 낙폭 통계를 돌려준다. NVDA 자료가 없으면 None."""
     store = os.path.abspath(os.path.join(config.BASE_DIR, "..", "..", "data", "store", "bars"))
     per, pooled = {}, []
     for sym in PEERS:
@@ -79,6 +80,7 @@ def drawdown_stats():
 
 
 def main():
+    """엔비디아 조건별(볼린저 · RSI · 200일선 · 20일 상승) 이후 수익률 통계를 계산해 HISTORY_STATS_PATH 에 쓰고 출력한다."""
     store = os.path.abspath(os.path.join(config.BASE_DIR, "..", "..", "data", "store", "bars", f"{config.SYMBOL}.parquet"))
     if os.path.exists(store):
         c = pd.read_parquet(store)["close"]

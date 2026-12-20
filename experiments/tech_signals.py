@@ -171,6 +171,7 @@ def indicators(bars):
 
 
 def counts(rows):
+    """지표 신호 줄을 오름 · 내림 · 중립 · 주의 개수로 세고, 순 비율(net)을 더해 dict 로 돌려준다."""
     cnt = {"up": sum(1 for r in rows if r["dir"] > 0), "down": sum(1 for r in rows if r["dir"] < 0),
            "neutral": sum(1 for r in rows if r["dir"] == 0 and r["key"] != "atr" and r["label"] not in (OVER, UNDER)),
            "caution": sum(1 for r in rows if r["label"] in (OVER, UNDER))}   # 과매수 · 과매도 = 주의, 비율에서 뺀다 (P273)
@@ -230,6 +231,7 @@ def ma_cross(c, pair):
 
 
 def moving_averages(bars, periods=MA_PERIODS["us"]):
+    """일봉에서 기간별 단순 · 지수 이동평균과 종가가 그 위인지 여부를 목록으로 만든다."""
     c = [b["close"] for b in bars]
     out = []
     for n in periods:
@@ -260,6 +262,7 @@ def resample(bars, kind):
 
 
 def ma_counts(ma):
+    """이동평균 위 · 아래 개수를 세어 오름 · 내림 · 순 비율 dict 로 돌려준다."""
     up = sum(1 for m in ma for k in ("sma_above", "ema_above") if m[k] is True)
     dn = sum(1 for m in ma for k in ("sma_above", "ema_above") if m[k] is False)
     return {"up": up, "down": dn, "neutral": 0, "net": (up - dn) / (up + dn) if up + dn else 0.0}

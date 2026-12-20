@@ -66,6 +66,7 @@ _PAREN = re.compile(r"\s*(\([^()]*\))")
 
 
 def esc(t):
+    """값을 문자열로 바꾼 뒤 HTML 특수 기호를 이스케이프한다(따옴표는 그대로)."""
     return html_mod.escape(str(t), quote=False)
 
 
@@ -94,6 +95,7 @@ TRI_RATIO = 0.714
 
 
 def tri_px(px):
+    """글자 크기 px 에 TRI_RATIO 를 곱해 반올림한 삼각형 크기를 돌려준다."""
     return round(px * TRI_RATIO)
 
 
@@ -116,6 +118,7 @@ def emph_tri(html, px=None, every=False):
 
 
 def dash():
+    """흐린 색(MUTED)으로 칠한 엠대시 span html 을 돌려준다."""
     return f'<span style="color:{MUTED};">—</span>'
 
 
@@ -568,6 +571,7 @@ def with_src(text, src):
 
 
 def src_sentence(src):
+    """「출처 : 출처명 데이터로 계산한 내용입니다.」 문장을 만든다."""
     return f"출처 : {src} 데이터로 계산한 내용입니다."
 
 
@@ -816,6 +820,7 @@ BODY_PX = 19   # 테마 본문 글자 (dk.BODY) — 글자 크기를 안 정한 
 
 
 def tri_span(up, px):
+    """up 이면 ▲, 아니면 ▼ 를 tri_px(px) 크기로 감싼 span html 을 돌려준다."""
     return f'<span data-tri="1" style="font-size:{tri_px(px)}px;vertical-align:1px;margin-right:2px;">{"▲" if up else "▼"}</span>'
 
 
@@ -1051,6 +1056,7 @@ BADGE_COLORS = (("#2F6F68", "#FFFFFF"), ("#5B6B3A", "#FFFFFF"), ("#86683A", "#FF
 
 
 def badge_color(key):
+    """key 의 글자 코드 합을 색 목록 길이로 나눈 나머지로 BADGE_COLORS 에서 색 하나를 고른다. 같은 key 는 늘 같은 색."""
     return BADGE_COLORS[sum(ord(c) for c in str(key or "")) % len(BADGE_COLORS)]
 
 
@@ -2406,6 +2412,7 @@ def news_when(iso):
 # id 는 글 안에서 겹치지 않게 앞머리(prefix)를 붙인다 — 한 글에 목록이 여럿이어도 된다.
 
 def news_pop_id(prefix, key):
+    """prefix 와 key 의 md5 앞 10자리를 이어 팝업 id 를 만든다. 같은 key 는 같은 id."""
     import hashlib
     return f"{prefix}-{hashlib.md5(str(key).encode('utf-8')).hexdigest()[:10]}"
 
@@ -2569,6 +2576,7 @@ _GENERIC = {"", "진행자", "앵커", "방송", "패널", "출연자", "기자"
 
 
 def speaker_split(text):
+    """「발언자 : 내용」을 (내용, 발언자) 로 나눈다. 일반 이름(_GENERIC)은 「방송 의견」, 「기자 보도」는 기자를 붙이고, 형식이 없으면 (원문, 빈 문자열)."""
     m = _SPEAKER.match(str(text or ""))
     if not m:
         return str(text or ""), ""
@@ -2614,6 +2622,7 @@ REPORT_LINKS = {
 
 
 def report_links(*keys):
+    """키들에 해당하는 REPORT_LINKS 항목을 입력 순서대로 목록으로 돌려준다."""
     return [REPORT_LINKS[k] for k in keys]
 
 
@@ -2629,6 +2638,7 @@ def related_rows(links):
 
 
 def related_title(text):
+    """관련 글 제목 줄 html 을 만든다(굵게 · 본문 글씨 크기 · 아래 선)."""
     # 제목 = 줄 글씨와 같은 크기 · 굵게
     return f'<div style="font-weight:700;color:{SUB};font-size:{RELATED_FS};line-height:{RELATED_LH};padding:0 {ALIGN_PX}px 8px;border-bottom:1px solid #E2E8F0;">{esc(text)}</div>'
 
@@ -2694,6 +2704,7 @@ SECTOR_ICON = {"기술": "t_chip", "금융": "s_fin", "헬스케어": "s_health"
 
 
 def sector_icon_name(name):
+    """업종 이름에서 공백을 뺀 뒤 SECTOR_ICON 에서 아이콘 이름을 찾는다. 없으면 None."""
     return SECTOR_ICON.get(str(name or "").replace(" ", ""))
 
 

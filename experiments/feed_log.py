@@ -23,6 +23,7 @@ TTL_SECONDS = 400 * 86400
 
 
 def now_iso():
+    """지금 한국 시각을 초 단위 ISO 문자열(+09:00 형식)로 돌려준다."""
     return datetime.datetime.now(KST).isoformat(timespec="seconds")
 
 

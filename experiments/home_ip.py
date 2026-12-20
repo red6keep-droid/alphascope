@@ -42,6 +42,7 @@ ETF_META_FILE = "kr_etf_meta.json"    # 그 둘의 PLUS 상장일 · RISE 번호
 
 
 def on_github():
+    """GITHUB_ACTIONS 환경변수가 true 면 깃허브 액션 안에서 도는 중이므로 True."""
     return os.environ.get("GITHUB_ACTIONS") == "true"
 
 
@@ -77,6 +78,7 @@ def session(headers=None):
 
 
 def path(name):
+    """작업 폴더 DIR 안의 name 파일 경로를 돌려준다."""
     return os.path.join(DIR, name)
 
 

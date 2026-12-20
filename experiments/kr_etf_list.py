@@ -35,6 +35,7 @@ def _ymd(s):
 
 
 def samsung():
+    """삼성 KODEX ETF 목록을 페이지를 넘겨 받아 공용 형식 줄 목록으로 돌려준다."""
     out, page = [], 1
     while True:
         rows = K._get(f"{K.SAMSUNG}/api/v1/kodex/product.do",
@@ -56,6 +57,7 @@ def samsung():
 
 
 def ace():
+    """ACE ETF 목록을 한 번에 500개까지 받아 공용 형식 줄 목록으로 돌려준다."""
     h = {"referer": K.ACE_WEB + "/", "origin": K.ACE_WEB}
     d = K._get(f"{K.ACE_API}/api/funds", params={"page": 1, "size": 500}, **h)
     out = []
@@ -215,6 +217,7 @@ def plus(meta=None):
 
 
 def sol():
+    """SOL ETF 목록을 받아 코드가 있는 것만 공용 형식 줄 목록으로 돌려준다."""
     _wait()
     r = K._s.post(f"{SOL}/api/common/searchByEtfNameOrFilter", data={"viewCount": 300},
                   headers={"Referer": f"{SOL}/ko/fund", "Accept": "application/json"}, timeout=K.TIMEOUT)
@@ -287,6 +290,7 @@ def _wait():
 
 
 def fetch_all():
+    """운용사 여섯 곳의 ETF 목록을 차례로 받아 (전체 줄, 실패 목록)을 돌려준다. 실패한 곳은 기록만 남긴다."""
     rows, fails = [], []
     meta = {}
     for name, fn in (("삼성", samsung), ("ACE", ace), ("미래에셋", mirae), ("PLUS", lambda: plus(meta)), ("SOL", sol), ("RISE", lambda: rise(meta))):

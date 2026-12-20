@@ -26,10 +26,12 @@ _sq = lambda s: re.sub(r"\s+", "", html.unescape(s or ""))
 
 
 def is_free(title):
+    """공시 제목을 정규화한 뒤 FREE 패턴(투자판단관련주요경영사항 · 소송등의판결 · 기타경영사항) 중 하나가 들었는지 본다."""
     return bool(FREE.search(_n(title)))
 
 
 def is_judgment(title):
+    """정규화한 공시 제목에 「판결」 글자가 있으면 True."""
     return "판결" in _n(title)
 
 
@@ -154,6 +156,7 @@ def _prompt(judgment):
 
 
 def case_no(body):
+    """본문에서 「사건번호」 뒤의 값을 찾아 돌려준다. 없으면 None."""
     m = re.search(r"사건번호\s*([^\s]+)", body)
     return m.group(1) if m else None
 

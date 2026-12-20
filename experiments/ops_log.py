@@ -52,6 +52,7 @@ def _secret_values():
 
 
 def scrub(text):
+    """로그 글에서 비밀 값(_secret_values)을 *** 로 가리고, key= · token= 같은 인증 값도 가린다."""
     text = str(text)
     for v in _secret_values():
         text = text.replace(v, "***")
@@ -177,6 +178,7 @@ def _wrap_exit():
 
 
 def install():
+    """표준 출력 · 예외 · 종료 훅을 한 번만 설치한다. 두 번째 호출부터는 아무 일도 하지 않는다."""
     global _installed
     if _installed:
         return

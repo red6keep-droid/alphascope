@@ -24,6 +24,7 @@ _data = None
 
 
 def load():
+    """인물 발언 자료 파일을 한 번만 읽어 캐시하고 dict 를 돌려준다. 파일이 없거나 깨졌으면 빈 dict."""
     global _data
     if _data is None:
         try:

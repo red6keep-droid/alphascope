@@ -206,6 +206,7 @@ def segments(t):
 
 
 def text_for(items, segs):
+    """8-K 항목 종류에 맞는 본문(7.01 · 8.01)을 이어 붙여 글 길이 한도까지 잘라 돌려준다."""
     keys = ("8.01",) if set(items) & OTHER_ITEMS else ("7.01", "8.01")
     return " ".join(body(segs.get(k, [])) for k in keys)[:CUT]
 
@@ -252,6 +253,7 @@ def side_book(rec, free_rows, until=None):
 
 
 def run(rec, limit=None):
+    """8-K 자유 문장 공시를 파이썬 규칙이나 AI 로 읽어 free_text/us 에 덧붙인다. 새로 적은 줄 수를 돌려준다."""
     if not (os.environ.get("EDGAR_USER_AGENT") or os.environ.get("CONTACT_USER_AGENT")):
         print("::warning::[8-K 자유 문장] 연락처(EDGAR_USER_AGENT) 없음 — 건너뜀")
         return 0
@@ -331,6 +333,7 @@ def run(rec, limit=None):
 
 
 def trial(path, key):
+    """정답표와 견주어 8-K 자유 문장 분류가 맞았는지 한 건씩 출력하고, 맞음 · 틀림 · AI 넘김 수를 찍는다."""
     gold = json.load(open(os.path.join(os.path.dirname(__file__), "material-map", "gold", "us_8k_free_gold.json"), encoding="utf-8"))
     g = {x["n"]: x for x in gold[key]}
     docs = json.load(open(path, encoding="utf-8"))

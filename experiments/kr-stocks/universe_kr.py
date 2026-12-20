@@ -410,14 +410,17 @@ def _lookup(table, sym):
 
 
 def bsi_industry(sym):
+    """종목 기호 → BSI 업종 자료. BSI_INDUSTRY 표에서 찾는다."""
     return _lookup(BSI_INDUSTRY, sym)
 
 
 def fin_industry(sym):
+    """종목 기호 → 금융 업종 자료. FIN_INDUSTRY 표에서 찾는다."""
     return _lookup(FIN_INDUSTRY, sym)
 
 
 def loan_industry(sym):
+    """종목 기호 → 대출 업종 자료. LOAN_INDUSTRY 표에서 찾는다."""
     return _lookup(LOAN_INDUSTRY, sym)
 
 # 산업재 테마 종목(2차전지 · 방산)은 건설 지표가 어울리지 않는다 — 테마가 있으면 테마 지표만, 없으면 업종 지표
@@ -640,22 +643,27 @@ def code(sym):
 
 
 def market(sym):
+    """종목 기호의 시장 이름. `.KQ` 로 끝나면 코스닥, 아니면 유가증권."""
     return "코스닥" if sym.endswith(".KQ") else "유가증권"
 
 
 def name(sym):
+    """종목 기호 → 회사 이름. BY_SYM 표의 두 번째 칸이다."""
     return BY_SYM[sym][1]
 
 
 def sector(sym):
+    """종목 기호 → 업종. BY_SYM 표의 네 번째 칸이다."""
     return BY_SYM[sym][3]
 
 
 def groups(sym):
+    """종목 기호 → 소속 그룹 목록. BY_SYM 표의 다섯 번째 칸이다."""
     return BY_SYM[sym][4]
 
 
 def page_url(sym):
+    """종목 기호 → 블로그 상세 페이지 주소 `BLOG/p/<슬러그>.html`."""
     return f"{BLOG}/p/{BY_SYM[sym][2]}.html"
 
 
@@ -666,6 +674,7 @@ def page_title(sym):
 
 
 def slug_title(sym):
+    """종목 기호 → 슬러그의 `-` 를 공백으로 바꾼 제목. BY_SYM 표의 세 번째 칸을 쓴다."""
     return BY_SYM[sym][2].replace("-", " ")
 
 

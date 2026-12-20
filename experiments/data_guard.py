@@ -38,6 +38,7 @@ def _empty(v):
 
 
 class Guard:
+    """페이지 값 메우기 · 검사 묶음. 지난 좋은 값을 기억해 빈 값을 채우고, 칸별 결과를 guard.json 에 남긴다."""
     def __init__(self, data_dir, label, today=None):
         self.label = label
         self.path = os.path.join(data_dir, "last_good.json")

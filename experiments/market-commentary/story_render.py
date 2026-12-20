@@ -87,6 +87,7 @@ BODY_WRAP = "word-break:normal;"
 
 
 def para(html):
+    """본문 문단 p html 을 만든다. 아래 여백 14 · 왼쪽은 ALIGN_PX 만큼 띄운다."""
     return f'<p style="margin:0 0 14px;padding:0 0 0 {dk.ALIGN_PX}px;{BODY_WRAP}">{html}</p>'
 
 
@@ -169,6 +170,7 @@ MOOD_INK = {"up": "#222", "down": "#222", "flat": "#222"}
 
 
 def mood_of(indices):
+    """지수 목록에서 처음 나오는 등락률을 MOOD_CUT 과 견줘 up · down · flat 을 돌려준다. 값이 없으면 None."""
     cp = next((x["chg_pct"] for x in indices if x.get("chg_pct") is not None), None)
     if cp is None:
         return None
@@ -201,6 +203,7 @@ def take_away(text):
 
 
 def small_title(html):
+    """작은 제목 span html 을 만든다(글자 크기 NAME · 카드 줄 높이 LH_CARD)."""
     return f'<span style="font-size:{dk.NAME};line-height:{dk.LH_CARD};">{html}</span>'
 
 
@@ -227,6 +230,7 @@ def emph(html, on=True, tone=None):
 
 
 def points(items, link, pad=dk.ALIGN_PX):
+    """시황 항목 목록을 ul html 로 만든다. 「시각 — 내용」에서 시각은 굵게 붙이고, 장 시작 「첫 반응」 줄의 시각은 뺀다."""
     rows = []
     for p in items:
         when, _, what = p.partition(" — ") if " — " in p else ("", "", p)
@@ -238,6 +242,7 @@ def points(items, link, pad=dk.ALIGN_PX):
 
 
 def md(iso):
+    """ISO 날짜 `2026-12-20` 에서 월과 일을 정수 (12, 20) 으로 돌려준다."""
     y, m, d = iso.split("-")
     return int(m), int(d)
 
@@ -338,6 +343,7 @@ def card_btn(label, href, pad):
 
 
 def white_card(inner):
+    """흰 테두리 둥근 카드 안에 inner html 을 넣은 div 를 만든다."""
     return f'<div data-cards="1" style="margin:0 0 8px;"><span style="display:block;background:#fff;border:1px solid #E2E8F0;border-radius:8px;overflow:hidden;">{inner}</span></div>'
 
 

@@ -313,6 +313,7 @@ def revenue(have):
 
 
 def load_capex():
+    """capex 자료 파일을 읽어 dict 를 돌려준다. 파일이 없거나 깨졌으면 None."""
     try:
         with open(CAPEX, encoding="utf-8") as f:
             return json.load(f)
@@ -321,6 +322,7 @@ def load_capex():
 
 
 def run(snap):
+    """미국 종목의 옵션 · 이익 예상 등 칸을 주기에 맞춰 새로 받고, 캐시와 함께 extra.json 에 저장한 dict 를 돌려준다."""
     have = load() or {}
     day = max(b[-1]["day"] for b in snap["bars"].values() if b)
     sys.path.insert(0, os.path.join(BASE, ".."))
@@ -393,6 +395,7 @@ def run(snap):
 
 
 def load():
+    """extra.json 을 읽어 dict 를 돌려준다. capex 칸은 capex 파일에서 채운다. 파일이 없거나 깨졌으면 None."""
     try:
         with open(EXTRA, encoding="utf-8") as f:
             d = json.load(f)

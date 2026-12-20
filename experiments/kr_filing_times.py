@@ -39,10 +39,12 @@ def ua():
 
 
 def clean(s):
+    """HTML 태그를 지우고 HTML 문자를 풀고 연속 공백을 한 칸으로 줄인 글을 돌려준다."""
     return re.sub(r"\s+", " ", html.unescape(re.sub(r"<[^>]+>", "", s))).strip()
 
 
 def fetch(day, page):
+    """그날 공시 목록의 한 쪽 HTML 을 받는다. 실패하면 간격을 두고 세 번까지 다시 받고, 그래도 안 되면 RuntimeError."""
     body = urllib.parse.urlencode({"currentPage": page, "maxResults": 100, "maxLinks": 10, "sort": "", "series": "",
                                    "pageGrouping": "", "mdayCnt": 0, "selectDate": day.strftime("%Y.%m.%d"),
                                    "textCrpCik": ""}).encode()
@@ -106,6 +108,7 @@ def times_of(rec):
 
 
 def record(rec, days=None):
+    """최근 4일(또는 주어진 날)의 공시 접수 시각 줄을 받아 filing_times 기록에 새로 적고, 새로 적은 줄 수를 돌려준다."""
     today = dt.datetime.now(KST).date()
     # 그날 공시는 회차마다 늘어난다 · 지난 늦은 공시도 한 번 더 채운다. 오늘 포함 4일 — 금요일 마지막 회차 뒤 공시를
     # 월요일 회차가 채우게(어제 · 오늘만이면 금요일 저녁 줄이 빠진다). 이미 받은 날은 이미 적은 번호가 나온 쪽에서 멈춰 1쪽 남짓.
@@ -124,6 +127,7 @@ def record(rec, days=None):
 
 
 def main():
+    """명령줄 진입점. --day 로 준 날(없으면 어제 · 오늘)의 접수 시각을 기록한다."""
     ap = argparse.ArgumentParser()
     ap.add_argument("--rec", required=True)
     ap.add_argument("--day", action="append", default=[], help="YYYY-MM-DD (없으면 어제 · 오늘)")

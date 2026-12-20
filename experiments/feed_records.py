@@ -189,6 +189,7 @@ def html_list(url, base, pat):
 
 
 def record(rec):
+    """공시 · 발표 목록(RSS · HTML · FDA · SEC 13F · S&P 500 구성)을 받아 feeds 기록에 새 줄을 적는다."""
     sec_ua = os.environ.get("EDGAR_USER_AGENT", "").strip()
     rows, notes = [], [] if sec_ua else ["SEC 목록 건너뜀(EDGAR_USER_AGENT 없음)"]
     for name, url, is_sec in FEEDS:

@@ -99,6 +99,7 @@ def slug(sym):
 
 
 def page_url(sym):
+    """ETF 종목 코드를 블로그 종목 페이지 주소로 바꾼다."""
     return f"{BLOG}/p/{slug(sym)}.html"
 
 

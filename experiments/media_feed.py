@@ -741,6 +741,7 @@ def event(r, n_all=0, prices=None):
 
 
 def main():
+    """명령줄 날짜 · 기간으로 영상 자료를 읽어 이슈 수와 종목별 개수를 출력하는 점검 진입점."""
     ap = argparse.ArgumentParser()
     ap.add_argument("--day", default=datetime.datetime.now(KST).strftime("%Y-%m-%d"))
     ap.add_argument("--days", type=int, default=7)

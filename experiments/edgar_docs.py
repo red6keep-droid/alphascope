@@ -38,6 +38,7 @@ def ua():
 
 
 def text_of(url):
+    """URL 의 원문을 받아 HTML 태그를 지우고 공백을 한 칸으로 줄인 글자를 돌려준다. 요청 뒤 0.15초 쉰다."""
     r = requests.get(url, headers={"User-Agent": ua()}, timeout=60)
     time.sleep(0.15)
     r.raise_for_status()
@@ -139,6 +140,7 @@ def _strip_head(sec, pat):
 
 
 def item_101(sec):
+    """8-K Item 1.01(중요 계약) 본문을 읽어 종류 · 방향 · 근거 문장 · 근거 항목을 돌려준다."""
     body = _strip_head(sec, r"Entry into a Material Definitive Agreement")
     i = body.find("entered into")
     agr = body[i:i + 300] if 0 <= i < 900 else body[:500]
@@ -188,6 +190,7 @@ def item_101(sec):
 
 
 def item_201(sec, whole=""):
+    """8-K Item 2.01(자산 인수 · 처분 완료) 본문을 읽어 구분 · 상대방을 찾고, 당하는 쪽 · 하는 쪽 판정을 돌려준다."""
     body = _strip_head(sec, r"Completion of (?:Material )?Acquisition or Disposition of Assets")[:2500]
     head = re.sub(r"Purchase and Sale Agreement|Sale and Purchase Agreement", "", body[:800])
     dispose = re.search(r"\b(?:sale|sold|disposition|divest\w*|spin[- ]off|separation)\b", head, re.I)
@@ -257,6 +260,7 @@ def item_502(sec):
 
 
 def item_302(sec):
+    """8-K Item 3.02(미등록 주식 판매) 본문을 읽어 주식 수와 쓰임(인수 대가 · 전환 · 사모 등)을 찾아 돌려준다."""
     s = sec[:2000]
     m = re.search(r"([\d,]{4,}) shares", s)
     sh = {"shares": int(m.group(1).replace(",", "")) if m else None}
@@ -279,6 +283,7 @@ READERS = {"1.01": item_101, "2.01": item_201, "5.02": item_502, "3.02": item_30
 
 
 def read(url, items):
+    """공시 원문 URL 을 받아 요청한 항목들을 각각 읽고, 항목 번호별 결과(방향 · 근거 · 근거 항목)를 dict 로 돌려준다."""
     t = text_of(url)
     secs = sections(t)
     out = {}
@@ -305,6 +310,7 @@ def _rows(rec, kind):
 
 
 def run(rec, limit=None):
+    """아직 안 읽은 8-K 원문을 읽어 disclosure_docs/us 에 덧붙인다. 연락처 환경변수가 없으면 0을 돌려준다."""
     if not (os.environ.get("EDGAR_USER_AGENT") or os.environ.get("CONTACT_USER_AGENT")):
         print("::warning::[8-K 원문] 연락처(EDGAR_USER_AGENT) 없음 — 건너뜀")
         return 0
