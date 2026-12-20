@@ -73,6 +73,17 @@ def docs(c, col, base=BASE):
             return out
 
 
+
+def docs_since(c, col, field, value, base=BASE):
+    """field >= value 인 문서만(문자열 비교) — 10분마다 도는 발행 확인용. 전체 읽기(docs) 대신 그날 글만 읽어 읽기 횟수를 줄인다(12-20)."""
+    q = {"structuredQuery": {"from": [{"collectionId": col}],
+                             "where": {"fieldFilter": {"field": {"fieldPath": field}, "op": "GREATER_THAN_OR_EQUAL", "value": {"stringValue": value}}}}}
+    r = requests.post(f"{base}:runQuery", headers={"Authorization": f"Bearer {c.token}"}, json=q, timeout=30)
+    if not r.ok:
+        raise SystemExit(f"{col} 조건 읽기 실패 {r.status_code} {r.text[:200]}")
+    return [dict({a: val(b) for a, b in (d["document"].get("fields") or {}).items()}, id=d["document"]["name"].rsplit("/", 1)[1])
+            for d in r.json() if d.get("document")]
+
 COLLECTOR = "https://firestore.googleapis.com/v1/projects/news-text-collector/databases/(default)/documents"
 _ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "..")
 # 수집기 저장소 자리 — 맥은 옆 폴더 News-text, 회사 윈도우 PC 는 News-text/News-text (2026-11-24). NEWS_TEXT_DIR 로 바꿀 수 있다.

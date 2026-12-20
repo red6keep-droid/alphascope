@@ -108,12 +108,8 @@ const KST_JOBS = {
   "12:40": [{ workflow: "kr-facts.yml", inputs: { scheduled: "true" }, when: WEEKDAY }],
   "16:15": [{ workflow: "kr-facts.yml", inputs: { scheduled: "true" }, when: WEEKDAY }],
   "18:20": [{ workflow: "kr-facts.yml", inputs: { scheduled: "true" } }],
-  // Newfact 뉴스 발행 — 수집기 글을 블로그 공개 글로(새 글 사이 10분) + 홈 카드 자료 gh-pages news-posts.json. 매일.
-  // 수집기 07:00 · 16:30 실행이 글을 쓴 뒤(08시 · 17시 무렵). 분 :50 — 09:20 · 18:20 공용 저장소 gh-pages 푸시와 비킨다(:50 은 Worker 가 깨는 분, 다른 gh-pages 푸시 없음).
-  "09:50": [{ workflow: "news-posts.yml", inputs: { scheduled: "true", stage: "publish", draft: "false" } }],
-  "13:50": [{ workflow: "news-posts.yml", inputs: { scheduled: "true", stage: "publish", draft: "false" } }],
-  "18:50": [{ workflow: "news-posts.yml", inputs: { scheduled: "true", stage: "publish", draft: "false" } }],
-  "22:50": [{ workflow: "news-posts.yml", inputs: { scheduled: "true", stage: "publish", draft: "false" } }],
+  // Newfact 뉴스 새 글은 12-20 부터 REPEAT 의 news-publish.yml(10분마다 1편). 옛 09:50 · 13:50 · 18:50 · 22:50 한꺼번에 발행은 뺌
+  //   — 새 글 사이 10분을 회차 안에서 기다려 60분 한도에 6편만 나가고 잘렸다(12-20, 36편 날).
   // 아침 글 기준일 고치기 — 한국 장 마감(15:30) 뒤 그날 종가로 관련 종목 표를 고쳐 씀(같은 주소 PUT, gh-pages 안 씀). 평일만(휴장 · 주말은 기준일이 안 바뀌어 건드릴 글이 없다)
   "16:10": [{ workflow: "news-posts.yml", inputs: { scheduled: "true", stage: "refresh", draft: "false" }, when: WEEKDAY }],
   // 간단 종목 새 전용 페이지 — GitHub 예약(23:40)이 11-25 · 11-26 다음 날 08시대에 와
@@ -158,6 +154,9 @@ const REPEAT = [
   // 입력 없는 워크플로(inputs: null). 감시 알림은 끈다 — 한 시간 늦어도 다음 시각에 다시 만들고, 매시 실패 알림은 소음. gh-pages 에 안 써서 push 겹침 없음.
   // GitHub cron(같은 :50)은 예비로 그대로 — 겹치면 워크플로 concurrency 가 앞 실행을 취소한다.
   { workflow: "ops-dashboard.yml", inputs: null, watch: false, when: (u) => u.m === 50 },
+  // Newfact 뉴스 새 글 — 10분마다, 낼 글이 있으면 1편만(12-20 사용자). 없으면 확인만 하고 몇십 초에 끝.
+  // 감시 알림은 끈다 — 낼 글 없는 회차가 대부분이라 `본 일 건너뜀`으로 잘못 알린다. 실패는 워크플로가 Slack 으로(같은 실패 되풀이는 한 번만).
+  { workflow: "news-publish.yml", inputs: { scheduled: "true" }, watch: false, when: (u) => u.m % 10 === 0 },
 ];
 
 // 알림 — 11-12 GitHub 토큰 만료로 13:00 · 16:10 · 21:45 실행이
@@ -182,7 +181,8 @@ const NAMES = {
   "kr-facts.yml": "한국 기사 공용 저장소",
   "ops-dashboard.yml": "운영 대시보드 · 발행 시간",
   "quick-dart.yml": "한국 DART 새벽 받기",
-  "news-posts.yml": "Newfact 뉴스 발행",
+  "news-posts.yml": "Newfact 뉴스 기준일 고치기",
+  "news-publish.yml": "Newfact 뉴스 새 글",
   "quick-shells-new.yml": "간단 종목 새 전용 페이지",
 };
 const WATCH_AFTER_MIN = 60;

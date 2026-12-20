@@ -43,7 +43,7 @@ KST = datetime.timezone(datetime.timedelta(hours=9))
 OUT = os.path.join(BASE, "output", "publish")
 RAW = "https://raw.githubusercontent.com/red6keep-droid/alphascope/gh-pages"
 MAX_AGE_DAYS = 0   # 오늘 날짜(한국 시간) 기사만 발행 · 고쳐 씀 — 어제 이전 기사는 내지 않는다
-GAP_LIVE, GAP_DRAFT = 600, 3   # 새 글 사이 — 공개는 10분(기획 3절, 11-20 새 글 거절 1회 사례), 초안은 짧게
+GAP_LIVE, GAP_DRAFT = 600, 3   # 새 글 사이 — 공개는 10분(기획 3절, 11-20 새 글 거절 1회 사례), 초안은 짧게. 운영(news-publish.yml)은 10분마다 1편이라 회차 안에서 기다리지 않는다(12-20)
 ADVICE = re.compile(r"(?:매수|매도|사|팔|담으)세요|(?:매수|매도|투자|손절)하(?:세요|십시오|라)|비중을? ?(?:늘리|줄이)(?:세요|십시오)|추천합니다|권합니다|권유합니다|지금이 기회")
 BAD_TITLE = re.compile(r"(폭망|대폭락 임박|무조건|100% 확실|확정적 상승|떡상|떡락)")   # 시황 해설 발행기와 같은 낱말
 # 회사 이름 없이 회사를 주어로 쓴 꼴 — `회사 측` · `회사는` · `회사가` · `당사는`.
@@ -278,13 +278,16 @@ class Blog:
     def _h(self):
         return {"Authorization": f"Bearer {self.creds.token}", "Content-Type": "application/json"}
 
-    def existing(self, drafts):
-        """라벨 글(공개 · 초안) → {slug: Blogger 글}. 본문의 data-news-post 표시로 찾는다(제목은 수집기가 고칠 수 있어 쓰지 않는다)."""
+    def existing(self, drafts, pages=0):
+        """라벨 글(공개 · 초안) → {slug: Blogger 글}. 본문의 data-news-post 표시로 찾는다(제목은 수집기가 고칠 수 있어 쓰지 않는다).
+        pages = 최근 고친 순으로 그 쪽수만(발행 확인 check 용 — 오늘 새 글 · 이어 쓴 글은 최근에 고친 글이다). 0 = 평소(최근 300편)."""
         import requests
-        out, tok = {}, None
+        out, tok, n = {}, None, 0
         status = ["live", "draft"] if drafts else ["live"]
         while True:
             params = {"labels": NR.LABEL, "maxResults": 50, "fetchBodies": "true", "fetchImages": "false", "view": "ADMIN", "status": status}
+            if pages:
+                params["orderBy"] = "updated"
             if tok:
                 params["pageToken"] = tok
             r = requests.get(f"{self.PB.BLOGGER_API}/blogs/{self.id}/posts", params=params, headers=self._h(), timeout=60)
@@ -298,6 +301,9 @@ class Blog:
                 for old in filter(None, (a.group(1) if a else "").split(",")):
                     out.setdefault(old, p)
             tok = j.get("nextPageToken")
+            n += 1
+            if pages and n >= pages:
+                return out
             if not tok or len(out) >= 300:   # 최근 300편이면 사흘 치를 넉넉히 덮는다
                 return out
 
@@ -374,6 +380,25 @@ def carry_thread(p, bp, old_slug):
     also = [x for x in _attr(c, "data-news-also").split(",") if x]
     p = dict(p, _thread_ev=_attr(c, "data-news-ev") or None, _also=list(dict.fromkeys(also + [old_slug])))
     return p
+
+
+def stage_check(a):
+    """10분마다 도는 발행 회차의 문(12-20) — 낼 글이 있나만 가볍게 본다: 수집기 오늘 글(조건 읽기) − 검사 걸림 − 이미 나간 글(최근 고친 100편).
+    낼 글 수를 GITHUB_OUTPUT pending 으로. 0 이면 워크플로가 나머지 단계(견해 자료 받기 · 발행 · 기록 · 홈 카드)를 건너뛴다.
+    여기서 놓쳐 '있다'로 잘못 보면 발행 단계가 전체 목록으로 다시 걸러 아무것도 안 낸다(해는 없음)."""
+    import fetch_samples as F
+    oldest = (kst_now().date() - datetime.timedelta(days=MAX_AGE_DAYS)).isoformat()
+    c = F.gcloud_token(a.gcloud) if a.gcloud else F.creds()
+    cand = [p for p in F.docs_since(c, "posts", "date", oldest) if p.get("slug") and not check(p)]
+    pend = []
+    if cand:
+        done = Blog().existing(drafts=False, pages=2)
+        pend = [p["slug"] for p in cand if p["slug"] not in done]
+    log(f"확인 — 오늘 글 {len(cand)}편 · 낼 글 {len(pend)}편" + (f" (먼저 {pend[0]})" if pend else ""))
+    out = os.environ.get("GITHUB_OUTPUT")
+    if out:
+        open(out, "a", encoding="utf-8").write(f"pending={len(pend)}\n")
+    return 0
 
 
 def stage_publish(a):
@@ -612,7 +637,7 @@ def stage_refresh(a):
 def main():
     sys.stdout.reconfigure(encoding="utf-8")
     ap = argparse.ArgumentParser()
-    ap.add_argument("stage", choices=["publish", "refresh"])
+    ap.add_argument("stage", choices=["check", "publish", "refresh"])
     ap.add_argument("--draft", action="store_true", help="초안으로 (시험) — refresh 는 초안도 고친다")
     ap.add_argument("--dry", action="store_true", help="publish: Blogger 없이 output/publish/<slug>.html 만")
     ap.add_argument("--limit", type=int, default=0, help="publish: 이번 실행에 낼 최대 편수 (0 = 전부)")
@@ -621,7 +646,7 @@ def main():
     ap.add_argument("--redraw", default="", help="refresh: 그 날짜(YYYY-MM-DD) 또는 slug 글을 지금 규칙으로 다시 그림(기준일 비교 없이, --limit 편수까지)")
     ap.add_argument("--gcloud", metavar="ACCOUNT", help="로컬: 서비스 계정 키 없이 gcloud 계정 토큰으로 읽기")
     a = ap.parse_args()
-    sys.exit(stage_publish(a) if a.stage == "publish" else stage_refresh(a))
+    sys.exit(stage_check(a) if a.stage == "check" else stage_publish(a) if a.stage == "publish" else stage_refresh(a))
 
 
 if __name__ == "__main__":

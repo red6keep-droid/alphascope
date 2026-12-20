@@ -1,0 +1,178 @@
+# Newfact 뉴스 새 글 — 10분마다 1편(12-20 사용자). 정기 실행 Worker 가 10분마다 건다.
+# 확인(check) = 수집기 오늘 글 중 아직 안 나간 글이 있나만 본다(조건 읽기 · 블로그 최근 고친 100편) — 없으면 몇십 초 만에 끝.
+# 있으면 1편만 공개 발행하고 끝 — 새 글 사이 10분은 회차 사이 간격이 맡는다(회차 안에서 기다리지 않음).
+# 장 마감 뒤 기준일 고치기(refresh)는 news-posts.yml 에 따로. 여러 편을 한 번에 내는 손 실행도 news-posts.yml(같은 concurrency 묶음 news-publish).
+# 기획 = 비공개 doc/기획/뉴스-글-발행-기획.md
+
+name: Newfact 뉴스 새 글
+
+on:
+  workflow_dispatch:
+    inputs:
+      scheduled:
+        description: '외부 cron(Cloudflare Worker)용 — 사람은 끄고 쓴다'
+        type: boolean
+        default: false
+
+permissions:
+  contents: write   # gh-pages news-posts.json (홈 카드)
+  actions: read     # 실패 알림 — 앞 회차도 실패였으면 다시 알리지 않는다
+
+concurrency:
+  group: news-publish   # news-posts.yml 의 손 발행과 같은 묶음 — 두 발행이 같은 글을 동시에 내지 않게
+  cancel-in-progress: false
+
+jobs:
+  news-publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: experiments/daily-report/requirements.txt
+
+      - name: Install
+        run: pip install -r experiments/daily-report/requirements.txt
+
+      - name: Check
+        id: check
+        env:
+          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+          BLOGGER_CLIENT_ID: ${{ secrets.BLOGGER_CLIENT_ID }}
+          BLOGGER_CLIENT_SECRET: ${{ secrets.BLOGGER_CLIENT_SECRET }}
+          BLOGGER_REFRESH_TOKEN: ${{ secrets.BLOGGER_REFRESH_TOKEN }}
+          PYTHONIOENCODING: utf-8
+        run: python experiments/news-posts/publish_news.py check
+
+      # Timeline 견해 줄 자료(opinion_pair.py) — 상태 저장소의 증권사 리포트 요지(broker-reports claims, 이번 달 · 지난달) · 방송 의견 · 텔레그램 목표가 + 확인용 글(kr-state).
+      # 받기만(쓰기 없음). 못 받으면 견해 줄 없이 발행 · 고쳐 쓰기는 그대로
+      - name: Opinions (alphascope-state, read only)
+        if: steps.check.outputs.pending != '0'
+        continue-on-error: true
+        env:
+          STATE_DEPLOY_KEY: ${{ secrets.STATE_DEPLOY_KEY }}
+        run: |
+          [ -z "$STATE_DEPLOY_KEY" ] && { echo "::warning::STATE_DEPLOY_KEY 없음 — 견해 줄 없이"; exit 0; }
+          mkdir -p ~/.ssh && printf '%s\n' "$STATE_DEPLOY_KEY" > ~/.ssh/state_key && chmod 600 ~/.ssh/state_key
+          ssh-keyscan -t ed25519 github.com >> ~/.ssh/known_hosts 2>/dev/null
+          export GIT_SSH_COMMAND="ssh -i ~/.ssh/state_key -o IdentitiesOnly=yes"
+          REPO=git@github.com:red6keep-droid/alphascope-state.git
+          OP=/tmp/opinions && mkdir -p $OP/claims
+          git clone -q --depth 1 --filter=blob:none --sparse -b broker-reports "$REPO" /tmp/st-br && cd /tmp/st-br && git sparse-checkout set claims && cd -
+          for m in "$(TZ=Asia/Seoul date +%Y-%m)" "$(TZ=Asia/Seoul date -d "$(TZ=Asia/Seoul date +%Y-%m-01) -1 day" +%Y-%m)"; do
+            [ -f /tmp/st-br/claims/$m.jsonl ] && cp /tmp/st-br/claims/$m.jsonl $OP/claims/; done
+          K=experiments/kr-stocks/data
+          git clone -q --depth 1 --filter=blob:none --sparse -b kr-state "$REPO" /tmp/st-kr && cd /tmp/st-kr \
+            && git sparse-checkout set --no-cone "/$K/records/verdicts/" "/$K/records/broker_tg_text/" "/$K/broker_tg.json" && cd -
+          cat /tmp/st-kr/$K/records/verdicts/*.jsonl > $OP/verdicts.jsonl 2>/dev/null || true
+          cp /tmp/st-kr/$K/broker_tg.json $OP/ 2>/dev/null || true   # 텔레그램 목표가 줄 + 확인용 글(짝 확인에만, 화면엔 목표가 · 증권사)
+          [ -d /tmp/st-kr/$K/records/broker_tg_text ] && cp -r /tmp/st-kr/$K/records/broker_tg_text $OP/ || true
+          echo "OPINION_DIR=$OP" >> "$GITHUB_ENV"
+          ls -la $OP $OP/claims
+
+      # 1편만 공개 발행. 검사에 걸린 글이 있으면 exit 1 → 알림(다른 글은 이미 나감)
+      - name: Run
+        if: steps.check.outputs.pending != '0'
+        env:
+          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+          BLOGGER_CLIENT_ID: ${{ secrets.BLOGGER_CLIENT_ID }}
+          BLOGGER_CLIENT_SECRET: ${{ secrets.BLOGGER_CLIENT_SECRET }}
+          BLOGGER_REFRESH_TOKEN: ${{ secrets.BLOGGER_REFRESH_TOKEN }}
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}   # 방향 검사(기록만) — 없으면 건너뜀
+          DART_API_KEY: ${{ secrets.DART_API_KEY }}   # 재료 문단 · Timeline · 같은 일 판정(news_material.py) — 없으면 그 칸 없이 발행
+          PYTHONIOENCODING: utf-8
+        run: python experiments/news-posts/publish_news.py publish --limit 1
+
+      # 기록 = 상태 저장소 alphascope-state news-posts 브랜치 records/YYYY-MM.jsonl 에 이어 붙인다(사건 분류 × 관련 종목 × 그날 움직임, 고치기 전 · 뒤 기준일).
+      # 초안 시험은 남기지 않는다. 키가 없거나 저장소를 못 받으면 기록만 빠지고 글은 이미 나갔다(경고만)
+      - name: Save records (alphascope-state news-posts)
+        if: always() && hashFiles('experiments/news-posts/output/publish/records.jsonl') != ''
+        env:
+          STATE_DEPLOY_KEY: ${{ secrets.STATE_DEPLOY_KEY }}
+          STORE: /tmp/news-posts-store
+        run: |
+          [ -z "$STATE_DEPLOY_KEY" ] && { echo "::warning::STATE_DEPLOY_KEY 없음 — 기록 못 남김"; exit 0; }
+          mkdir -p ~/.ssh && printf '%s\n' "$STATE_DEPLOY_KEY" > ~/.ssh/state_key && chmod 600 ~/.ssh/state_key
+          ssh-keyscan -t ed25519 github.com >> ~/.ssh/known_hosts 2>/dev/null
+          export GIT_SSH_COMMAND="ssh -i ~/.ssh/state_key -o IdentitiesOnly=yes"
+          REPO=git@github.com:red6keep-droid/alphascope-state.git
+          set +e; git ls-remote --exit-code --heads "$REPO" news-posts >/dev/null; rc=$?; set -e
+          if [ "$rc" = 0 ]; then git clone -q --depth 1 -b news-posts "$REPO" "$STORE"
+          elif [ "$rc" = 2 ]; then mkdir -p "$STORE" && cd "$STORE" && git init -q && git checkout -q --orphan news-posts && git remote add origin "$REPO" && cd -
+          else echo "::warning::상태 저장소 확인 실패 ($rc) — 기록 못 남김"; exit 0; fi
+          mkdir -p "$STORE/records"
+          REC="$GITHUB_WORKSPACE/experiments/news-posts/output/publish/records.jsonl"; MON="records/$(TZ=Asia/Seoul date +%Y-%m).jsonl"
+          cat "$REC" >> "$STORE/$MON"
+          cd "$STORE"
+          git config user.name "github-actions[bot]" && git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          # 새 글(news-publish.yml)과 기준일 고치기(news-posts.yml)가 같은 브랜치에 쓴다 — 밀려나면 최신을 받아 다시 붙여 3번까지
+          if ! git diff --cached --quiet; then
+            git commit -q -m "news posts publish $(date -u +%FT%H:%MZ) [skip ci]"
+            for i in 1 2 3; do
+              git push -q origin HEAD:news-posts && break
+              [ "$i" = 3 ] && { echo "::warning::기록 올리기 3번 실패"; break; }
+              sleep $((i * 5)); git fetch -q origin news-posts && git reset -q --hard FETCH_HEAD
+              mkdir -p records && cat "$REC" >> "$MON" && git add -A && git commit -q -m "news posts publish $(date -u +%FT%H:%MZ) [skip ci]"
+            done
+          fi
+          echo "기록 $(wc -l < "$GITHUB_WORKSPACE/experiments/news-posts/output/publish/records.jsonl") 줄 → records/$(TZ=Asia/Seoul date +%Y-%m).jsonl"
+
+      # 홈 카드 자료(최근 7일 공개 글) — keep_files 로 이 파일 하나만 덮는다. 발행 시각 :50 에 다른 gh-pages 푸시 실행 없음. 한 번 거부되면 한 번 더
+      - name: Card file
+        id: card
+        if: hashFiles('experiments/news-posts/output/publish/news-posts.json') != ''
+        run: mkdir -p deploy-home && cp experiments/news-posts/output/publish/news-posts.json deploy-home/news-posts.json && ls -la deploy-home
+
+      - name: Push gh-pages
+        id: push1
+        if: steps.card.outcome == 'success'
+        continue-on-error: true
+        uses: peaceiris/actions-gh-pages@84c30a85c19949d7eee79c4ff27748b70285e453   # v4.1.0 — 커밋 번호로 고정
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_dir: ./deploy-home
+          publish_branch: gh-pages
+          keep_files: true
+
+      - name: Push gh-pages (retry)
+        if: steps.push1.outcome == 'failure'
+        uses: peaceiris/actions-gh-pages@84c30a85c19949d7eee79c4ff27748b70285e453
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_dir: ./deploy-home
+          publish_branch: gh-pages
+          keep_files: true
+
+      - name: Purge news-posts.json cache
+        if: steps.card.outcome == 'success'
+        continue-on-error: true
+        run: |
+          sleep 10
+          bash .github/scripts/jsd_purge.sh news-posts.json deploy-home/news-posts.json || true
+
+      - name: Records
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: news-publish
+          path: experiments/news-posts/output/publish/records.jsonl
+          if-no-files-found: ignore
+          retention-days: 30
+
+      # 10분마다 도니 같은 원인(검사에 걸린 글 등)으로 회차마다 실패할 수 있다 — 앞 회차도 실패였으면 다시 알리지 않는다
+      - name: Notify failure
+        if: failure()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          [ -z "$SLACK_WEBHOOK_URL" ] && exit 0
+          prev=$(gh run list -R "${{ github.repository }}" --workflow news-publish.yml --status completed -L 1 --json conclusion -q '.[0].conclusion' 2>/dev/null || echo "")
+          [ "$prev" = "failure" ] && { echo "앞 회차도 실패 — 알림 생략"; exit 0; }
+          curl -sS -X POST -H 'Content-type: application/json' --data "{\"text\":\"🚨 Newfact 뉴스 새 글 실패 — 검사에 걸린 글이 있거나 발행 오류 (다음 회차부터 같은 실패는 알리지 않음)\n🔗 https://github.com/${{ github.repository }}/actions/runs/${{ github.run_id }}\"}" "$SLACK_WEBHOOK_URL" || true
