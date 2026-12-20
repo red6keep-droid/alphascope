@@ -1,213 +1,4 @@
 {
- "10985af72c95": {
-  "lines": [
-   "이란 혁명수비대 해군의 유조선 기뢰 피격 주장",
-   "미 중부사령부의 호르무즈 해협 기뢰 제거 완료 발표"
-  ],
-  "tags": [
-   {
-    "scope": "sector",
-    "tickers": [],
-    "sector": "XLE",
-    "issue": "GEOPOLITICS",
-    "dir": "negative",
-    "stage": "done"
-   },
-   {
-    "scope": "sector",
-    "tickers": [],
-    "sector": "XLE",
-    "issue": "GEOPOLITICS",
-    "dir": "neutral",
-    "stage": "done"
-   }
-  ],
-  "model": "gemini-3.5-flash-lite",
-  "at": "2026-12-13T21:46:24.615821+00:00",
-  "n_src": 900
- },
- "405b5f8adc11": {
-  "lines": [
-   "J.D. 밴스 부통령의 포춘 100대 기업 CEO 대상 트럼프 계좌 지원 촉구",
-   "재무부의 2025년부터 2028년 사이 출생 아동 대상 1000달러 일시 예치금 지급 계획"
-  ],
-  "tags": [
-   {
-    "scope": "market",
-    "tickers": [],
-    "sector": null,
-    "issue": "FISCAL_POLITICS",
-    "dir": "positive",
-    "stage": "talk"
-   },
-   {
-    "scope": "market",
-    "tickers": [],
-    "sector": null,
-    "issue": "FISCAL_POLITICS",
-    "dir": "positive",
-    "stage": "talk"
-   }
-  ],
-  "model": "gemini-3.5-flash-lite",
-  "at": "2026-12-13T21:46:24.615821+00:00",
-  "n_src": 900
- },
- "5ff51c812e6f": {
-  "lines": [
-   "CNBC 전미 경제 설문조사의 트럼프 행정부 부패 우려가 가장 높다는 결과 발표"
-  ],
-  "tags": [
-   {
-    "scope": "market",
-    "tickers": [],
-    "sector": null,
-    "issue": "FISCAL_POLITICS",
-    "dir": "negative",
-    "stage": "done"
-   }
-  ],
-  "model": "gemini-3.5-flash-lite",
-  "at": "2026-12-13T21:46:24.615821+00:00",
-  "n_src": 900
- },
- "f2647d1bc1df": {
-  "lines": [
-   "실시간 데이터 제공 및 15분 지연"
-  ],
-  "tags": [
-   {
-    "scope": "market",
-    "tickers": [],
-    "sector": null,
-    "issue": "MARKET_STRUCTURE",
-    "dir": "neutral",
-    "stage": "done"
-   }
-  ],
-  "model": "gemini-3.5-flash-lite",
-  "at": "2026-12-13T21:46:25.901006+00:00",
-  "n_src": 303
- },
- "7799c09ecf9a": {
-  "lines": [
-   "호스피스 간호사 경력 10년 기록"
-  ],
-  "tags": [
-   {
-    "scope": "sector",
-    "tickers": [],
-    "sector": "XLV",
-    "issue": "OTHER",
-    "dir": "neutral",
-    "stage": "done"
-   }
-  ],
-  "model": "gemini-3.5-flash-lite",
-  "at": "2026-12-13T21:46:25.901006+00:00",
-  "n_src": 900
- },
- "d62b67d03757": {
-  "lines": [
-   "앤스로픽 CEO 다리오 아모데이 인공지능 기술 예측 불가능성 경고",
-   "엔비디아 젠슨 황 및 메타 마크 저커버그 안전 우려 지적"
-  ],
-  "tags": [
-   {
-    "scope": "sector",
-    "tickers": [],
-    "sector": "XLK",
-    "issue": "REGULATION",
-    "dir": "negative",
-    "stage": "done"
-   },
-   {
-    "scope": "sector",
-    "tickers": [],
-    "sector": "XLK",
-    "issue": "REGULATION",
-    "dir": "negative",
-    "stage": "done"
-   }
-  ],
-  "model": "gemini-3.5-flash-lite",
-  "at": "2026-12-13T21:46:25.901006+00:00",
-  "n_src": 900
- },
- "cb95e8069a8e": {
-  "lines": [
-   "마이크로소프트의 12월 8일 블로그 게시글 발표",
-   "인공지능 리스크 관련 마이크로소프트의 경고 발행"
-  ],
-  "tags": [
-   {
-    "scope": "stock",
-    "tickers": [
-     "MSFT"
-    ],
-    "sector": "XLK",
-    "issue": "REGULATION",
-    "dir": "neutral",
-    "stage": "done"
-   },
-   {
-    "scope": "stock",
-    "tickers": [
-     "MSFT"
-    ],
-    "sector": "XLK",
-    "issue": "REGULATION",
-    "dir": "negative",
-    "stage": "done"
-   }
-  ],
-  "model": "gemini-3.5-flash-lite",
-  "at": "2026-12-13T21:46:29.541525+00:00",
-  "n_src": 900
- },
- "cd08ad084844": {
-  "lines": [
-   "멀티 전략 헤지펀드 순자산 약 4250억 달러 기록"
-  ],
-  "tags": [
-   {
-    "scope": "sector",
-    "tickers": [],
-    "sector": "XLF",
-    "issue": "MARKET_STRUCTURE",
-    "dir": "neutral",
-    "stage": "done"
-   }
-  ],
-  "model": "gemini-3.5-flash-lite",
-  "at": "2026-12-13T21:46:29.541525+00:00",
-  "n_src": 900
- },
- "67cae3928db7": {
-  "lines": [
-   "추수감사절 소매 사이트 AI 유입 트래픽 163% 증가 (예상)"
-  ],
-  "tags": [
-   {
-    "scope": "sector",
-    "tickers": [],
-    "sector": "XLY",
-    "issue": "MARKET_STRUCTURE",
-    "dir": "positive",
-    "stage": "done"
-   }
-  ],
-  "model": "gemini-3.5-flash-lite",
-  "at": "2026-12-13T21:46:29.541525+00:00",
-  "n_src": 900
- },
- "e95ac5b25848": {
-  "lines": [],
-  "tags": [],
-  "model": "gemini-3.5-flash-lite",
-  "at": "2026-12-13T21:46:33.769637+00:00",
-  "n_src": 900
- },
  "34746ed6217e": {
   "lines": [
    "BP의 북해 자산 매각 합의 발표",
@@ -3609,6 +3400,301 @@
   ],
   "model": "gemini-3.5-flash-lite",
   "at": "2026-12-20T12:46:46.390468+00:00",
+  "n_src": 900
+ },
+ "9de37dbeb218": {
+  "lines": [
+   "스페이스엑스의 스타십 16번째 시험 비행 취소",
+   "지상측 추진제 시스템 누출 발생",
+   "향후 발사 시도 12월 21일과 12월 22일 예정"
+  ],
+  "tags": [
+   {
+    "scope": "sector",
+    "tickers": [],
+    "sector": "XLI",
+    "issue": "CORP_EVENT",
+    "dir": "negative",
+    "stage": "done"
+   },
+   {
+    "scope": "sector",
+    "tickers": [],
+    "sector": "XLI",
+    "issue": "CORP_EVENT",
+    "dir": "negative",
+    "stage": "done"
+   },
+   {
+    "scope": "sector",
+    "tickers": [],
+    "sector": "XLI",
+    "issue": "CORP_EVENT",
+    "dir": "neutral",
+    "stage": "talk"
+   }
+  ],
+  "model": "gemini-3.5-flash-lite",
+  "at": "2026-12-20T21:47:00.967583+00:00",
+  "n_src": 900
+ },
+ "4c2dbfcacf0b": {
+  "lines": [
+   "미국 상원 AI 칩 수출 통제 법안 만장일치 가결",
+   "하원으로 법안 이송"
+  ],
+  "tags": [
+   {
+    "scope": "market",
+    "tickers": [],
+    "sector": null,
+    "issue": "REGULATION",
+    "dir": "positive",
+    "stage": "done"
+   },
+   {
+    "scope": "market",
+    "tickers": [],
+    "sector": null,
+    "issue": "REGULATION",
+    "dir": "neutral",
+    "stage": "done"
+   }
+  ],
+  "model": "gemini-3.5-flash-lite",
+  "at": "2026-12-20T21:47:00.967583+00:00",
+  "n_src": 900
+ },
+ "eeec5d9c8556": {
+  "lines": [
+   "앤스로픽의 클로드 신규 AI 모델 사전 훈련 차단 결정",
+   "차기 오푸스 모델에서 대형언어모델 사전 훈련 데이터 등 차단"
+  ],
+  "tags": [
+   {
+    "scope": "sector",
+    "tickers": [],
+    "sector": "XLK",
+    "issue": "AI_CAPEX",
+    "dir": "negative",
+    "stage": "done"
+   },
+   {
+    "scope": "sector",
+    "tickers": [],
+    "sector": "XLK",
+    "issue": "AI_CAPEX",
+    "dir": "negative",
+    "stage": "done"
+   }
+  ],
+  "model": "gemini-3.5-flash-lite",
+  "at": "2026-12-20T21:47:00.967583+00:00",
+  "n_src": 900
+ },
+ "2d9a1920e183": {
+  "lines": [
+   "연방준비제도의 물가 지표 발표 예정",
+   "주택 및 노동 시장 지표 공개 예정"
+  ],
+  "tags": [
+   {
+    "scope": "market",
+    "tickers": [],
+    "sector": null,
+    "issue": "INFLATION",
+    "dir": "neutral",
+    "stage": "talk"
+   },
+   {
+    "scope": "market",
+    "tickers": [],
+    "sector": null,
+    "issue": "GROWTH_JOBS",
+    "dir": "neutral",
+    "stage": "talk"
+   }
+  ],
+  "model": "gemini-3.5-flash-lite",
+  "at": "2026-12-20T21:47:02.880971+00:00",
+  "n_src": 333
+ },
+ "060f879c6ad7": {
+  "lines": [
+   "주말 박스오피스 매출 4억 6020만 달러 기록",
+   "영화 흥행으로 역대 최고 북미 주말 기록 경신"
+  ],
+  "tags": [
+   {
+    "scope": "sector",
+    "tickers": [],
+    "sector": "XLC",
+    "issue": "MARKET_STRUCTURE",
+    "dir": "neutral",
+    "stage": "done"
+   },
+   {
+    "scope": "sector",
+    "tickers": [],
+    "sector": "XLC",
+    "issue": "MARKET_STRUCTURE",
+    "dir": "positive",
+    "stage": "done"
+   }
+  ],
+  "model": "gemini-3.5-flash-lite",
+  "at": "2026-12-20T21:47:02.880971+00:00",
+  "n_src": 900
+ },
+ "42e8b23bae4e": {
+  "lines": [
+   "3년 만에 부채 30만 달러 상환",
+   "40세에 조기 은퇴 달성"
+  ],
+  "tags": [
+   {
+    "scope": "sector",
+    "tickers": [],
+    "sector": "XLF",
+    "issue": "CORP_EVENT",
+    "dir": "positive",
+    "stage": "done"
+   },
+   {
+    "scope": "sector",
+    "tickers": [],
+    "sector": "XLF",
+    "issue": "CORP_EVENT",
+    "dir": "positive",
+    "stage": "done"
+   }
+  ],
+  "model": "gemini-3.5-flash-lite",
+  "at": "2026-12-20T21:47:02.880971+00:00",
+  "n_src": 900
+ },
+ "75a0d446ac0c": {
+  "lines": [
+   "연방 학자금 대출 자동이체 금리 할인 마감일 12월 31일",
+   "금리 할인 혜택 2028년 6월 30일까지 제공"
+  ],
+  "tags": [
+   {
+    "scope": "market",
+    "tickers": [],
+    "sector": null,
+    "issue": "REGULATION",
+    "dir": "positive",
+    "stage": "talk"
+   },
+   {
+    "scope": "market",
+    "tickers": [],
+    "sector": null,
+    "issue": "REGULATION",
+    "dir": "positive",
+    "stage": "talk"
+   }
+  ],
+  "model": "gemini-3.5-flash-lite",
+  "at": "2026-12-20T21:47:05.113666+00:00",
+  "n_src": 900
+ },
+ "a464eaa643af": {
+  "lines": [
+   "미국 근로자 23% 한 달 생활비 비축 불가"
+  ],
+  "tags": [
+   {
+    "scope": "market",
+    "tickers": [],
+    "sector": null,
+    "issue": "GROWTH_JOBS",
+    "dir": "negative",
+    "stage": "done"
+   }
+  ],
+  "model": "gemini-3.5-flash-lite",
+  "at": "2026-12-20T21:47:05.113666+00:00",
+  "n_src": 900
+ },
+ "637404de12c4": {
+  "lines": [
+   "예멘 후티 반군 드론 사우디 제다 가스회사 타격",
+   "미국 주도 이란 전쟁 2월 28일 시작"
+  ],
+  "tags": [
+   {
+    "scope": "sector",
+    "tickers": [],
+    "sector": "XLE",
+    "issue": "GEOPOLITICS",
+    "dir": "negative",
+    "stage": "done"
+   },
+   {
+    "scope": "market",
+    "tickers": [],
+    "sector": null,
+    "issue": "GEOPOLITICS",
+    "dir": "negative",
+    "stage": "done"
+   }
+  ],
+  "model": "gemini-3.5-flash-lite",
+  "at": "2026-12-20T21:47:05.113666+00:00",
+  "n_src": 900
+ },
+ "49d728415bd9": {
+  "lines": [],
+  "tags": [],
+  "model": "groq:qwen/qwen3.8-27b",
+  "at": "2026-12-20T21:47:07.335755+00:00",
+  "n_src": 900
+ },
+ "ddaeca45e242": {
+  "lines": [
+   "러닝화 매출이 2026년 9월 기준 12개월간 미국 신발 산업 성장의 약 60% 차지",
+   "러닝화 시장 점유율 11%로 전체 신발 매출의 일부에 그침",
+   "온, 호카, 브룩스가 나이키, 아디다스 대비 고가 제품군에서 성공",
+   "러닝화 성장에도 관련 기업 주가는 올해 부진한 흐름 지속"
+  ],
+  "tags": [
+   {
+    "scope": "sector",
+    "tickers": [],
+    "sector": "XLY",
+    "issue": "GROWTH_JOBS",
+    "dir": "positive",
+    "stage": "done"
+   },
+   {
+    "scope": "sector",
+    "tickers": [],
+    "sector": "XLY",
+    "issue": "MARKET_STRUCTURE",
+    "dir": "neutral",
+    "stage": "done"
+   },
+   {
+    "scope": "sector",
+    "tickers": [],
+    "sector": "XLY",
+    "issue": "EARNINGS",
+    "dir": "positive",
+    "stage": "done"
+   },
+   {
+    "scope": "sector",
+    "tickers": [],
+    "sector": "XLY",
+    "issue": "MARKET_STRUCTURE",
+    "dir": "negative",
+    "stage": "done"
+   }
+  ],
+  "model": "groq:qwen/qwen3.8-27b",
+  "at": "2026-12-20T21:47:07.335755+00:00",
   "n_src": 900
  }
 }
