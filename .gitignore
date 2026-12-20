@@ -12,7 +12,7 @@ experiments/comment-reply/output/
 preview.html
 
 
-experiments/signal-study/output/
+experiments/_quarantine/signal-study/output/
 .venv/
 .DS_Store
 reference2/doc/ytb/*당잠사*
