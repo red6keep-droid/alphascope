@@ -92,6 +92,7 @@ FC_PAGE = "mock_my-page-fc.html"     # 내 전망 = 따로 한 페이지(12-16 �
 FC_GRADE = (f'<span class="mf-gr is-big" style="display:inline-flex;align-items:center;">'
             f'<span style="display:inline-flex;margin-right:4px;"><span class="gi gi-1" style="width:18px;height:18px;">'
             f'<img src="{FC}grade/g1.png" alt=""></span></span>작가 지망생</span>')   # 예시 회원 = 첫 등급(GRADES[0])
+EMPTY_PAGE = "mock_my-page-empty-farm.html"   # 처음 온 사람 = 텃밭 그림 꼴(12-20 사용자 고름)
 FC_PAGE_EMPTY = "mock_my-page-fc-empty.html"   # 로그인 안 함 = 권유 말풍선
 ICON_INVEST = dk.ICON_GLYPHS["trend"]   # 모의투자 = 상승 그래프(viewBox 16, 12-16 사용자: 지갑 → 그래프 상승)
 # MY 쪽 하단 메뉴(12-16 사용자): MY · 모의투자 · 내 전망 · 뉴스 화면에 들어오면 `홈 · MY · 모의투자 · 내 전망 · 뉴스`, 오른쪽 토글 = 기본 메뉴(홈 · 증시 리포트 · 종목 · 증시 전망 · MY)와 바꿔 보기.
@@ -121,7 +122,7 @@ def tabbar(here="my", signed=True):
     for k, h in (("home", "../../home-split/output/mock_menu_home_us.html"), ("report", "../../kr-market-report/output/kr_report_mock.html"),
                  ("stock", WATCH_PAGE), ("forecast", "../../issue_store/output/mock_forecast-list-eh.html")):
         nav = re.sub(rf"(<a data-tab='{k}' href=')[^']*'", rf"\g<1>{h}'", nav)
-    my_page = "mock_my-page.html" if signed else "mock_my-page-empty.html"
+    my_page = "mock_my-page.html" if signed else EMPTY_PAGE
     a = lambda k, h, ic, n, s, vb="0 0 24 24": (f"<a data-set='{s}' data-tab='{k}' href='{h}'><svg xmlns='http://www.w3.org/2000/svg' viewBox='{vb}' fill='none' stroke='currentColor' "
                                                  f"stroke-linecap='round' stroke-linejoin='round' aria-hidden='true' stroke-width='2'>{ic}</svg><span>{n}</span></a>")
     nav = re.sub(r"<a data-tab='people'.*?</a>", a("my", my_page, ICON_MY, "MY", "a"), nav, flags=re.S)
@@ -179,7 +180,6 @@ def hold_foot(left=""):
 # `무엇을 하나요?` = 모의투자 빈 지갑 `주문 가능 금액` 카드와 같은 꼴 (12-18 사용자 확정) — ※ 작은 제목 · 줄 앞 기본형 회색 원 아이콘 · 이름 아래 설명.
 # 체크 목록 꼴은 시안이었고 버렸다(휴지통). 보유 종목 탭에만 둔다 — 관심 종목 · 내가 쓴 글은 빈 화면에 이 칸이 없다.
 # 12-19 확정 = 추가하면 볼 수 있는 것만 다섯 줄. `로그인 없이` · `계좌 연결 없음` 은 카드 아래 작은 글씨 한 줄로.
-WHAT_NEW_TITLE = "보유 종목을 등록하면 볼 수 있는 5가지"
 # 설명 = 글머리표 줄(12-20 사용자) — 글자 크기 · 색은 `보유 종목 추가` 창 머리 줄(종목 · 수량 · 평균 매수가)과 같은 TINY · NOTE
 WHAT_NEW = (("pie", "투자 분석", ("적어 둔 매수 · 매도 기록에서 나도 몰랐던 내 거래 습관을 찾아 보여 줍니다",
                                   "지수에 넣었다면 얼마였을지, 수익이 몇 종목에서 나왔는지 그래프로 보여 줍니다",
@@ -571,40 +571,6 @@ def orange_btn(label, glyph, attrs=""):
             f'margin:14px auto 0;font-size:16px;line-height:24px;padding:11px 12px;text-decoration:none;background:{ORANGE};border-color:{ORANGE};color:#fff;">{icon}<span>{esc(label)}</span></a>')
 
 
-# 빈 화면 가운데 = 투자 분석 질문 카드의 접힌 줄(질문 · 답) 예시 네 줄. 값은 예시(화면에도 `예시`라고 적음)
-ASK_A_TITLE = "등록하면 답해 드리는 질문"
-ASK_A = (("지수에 넣었다면 어땠나?", "2.1%p 낮음", "down"),
-         ("매도한 종목은 뒤에 어떻게 됐나?", "매도한 종목이 더 상승", "down"),
-         ("손실 난 종목을 얼마나 오래 들고 있나?", "평균 142일", ""),
-         ("내 투자 성향은 어떤가?", "자주 · 상승한 뒤 매수", ""))
-
-
-def ask_card():
-    """투자 분석 질문 카드의 접힌 줄(질문 · 답)을 예시 값으로 네 줄. 답 색 = 투자 분석 카드와 같은 방향 색."""
-    col = {"up": dk.UP, "down": dk.DOWN}
-    rows = "".join(f'<span style="{dk.MULTI_ROW}{"" if i == 0 else dk.MULTI_SEP}">'
-                   f'<span style="min-width:0;font-size:16px;line-height:24px;color:#111;white-space:normal;word-break:keep-all;text-align:left;">{esc(q)}</span>'
-                   f'<span style="flex:none;font-size:16px;line-height:24px;font-weight:700;color:{col.get(t, "#111")};">{esc(a)}</span></span>'
-                   for i, (q, a, t) in enumerate(ASK_A))
-    return (f'<div style="display:flex;align-items:center;justify-content:space-between;margin:24px 0 8px;padding:0 {dk.ALIGN_PX}px;">{dk.CHART_TITLE}{esc(ASK_A_TITLE)}</span>'
-            f'<span style="flex:none;font-size:{dk.TINY};line-height:{dk.LH_TINY};color:{dk.NOTE};">예시</span></div>'
-            f'<div data-cards="1" style="margin:0;"><span style="{dk.MULTI}">{rows}</span></div>')
-
-
-def what_card():
-    """보유 종목 빈 화면 아래 카드 = 모의투자 빈 지갑 `주문 가능 금액` 카드와 같은 꼴(※ 작은 제목 · 줄 앞 회색 원 아이콘 · 이름 아래 설명) + 카드 아래 작은 글씨 한 줄. 보유 종목 탭에만."""
-    rows = "".join(f'<span style="{dk.MULTI_ROW}{"" if i == 0 else dk.MULTI_SEP}align-items:flex-start;white-space:normal;">'
-                   f'<span style="display:flex;align-items:flex-start;gap:6px;min-width:0;"><span style="flex:none;margin-top:1px;">{dk.soft_icon(k)}</span>'
-                   f'<span style="min-width:0;"><span style="display:block;font-size:16px;line-height:24px;font-weight:700;color:#111;">{esc(n)}</span>'
-                   + "".join(f'<span style="display:flex;gap:6px;margin:2px 0 0;font-size:{dk.TINY};line-height:{dk.LH_TINY};color:{dk.NOTE};word-break:keep-all;">'
-                             f'<span aria-hidden="true" style="flex:none;">•</span><span style="min-width:0;">{esc(b)}</span></span>' for b in sb)
-                   + '</span></span></span>'
-                   for i, (k, n, sb) in enumerate(WHAT_NEW))
-    return (f'<div style="display:flex;align-items:center;margin:24px 0 8px;padding:0 {dk.ALIGN_PX}px;">{dk.CHART_TITLE}{esc(WHAT_NEW_TITLE)}</span></div>'
-            f'<div data-cards="1" style="margin:0 0 8px;"><span style="{dk.MULTI}">{rows}</span></div>'
-            f'<p style="{MS.SMALL}margin:0 0 8px;padding:0 {dk.ALIGN_PX}px;word-break:keep-all;">{esc(WHAT_NEW_FOOT)}</p>')
-
-
 def empty_screen(head, img, btn, dots=(), extra="", center=False):
     """빈 탭 첫 화면 — 제목 두 줄 → 캐릭터 그림 → 가운데 버튼 (12-18 사용자).
       center = 모의투자 빈 탭(거래 · 수익 · 뉴스 · 알림 · 세금)처럼 화면 세로 가운데 — 아래에 아무것도 없는 탭(관심 종목 · 내가 쓴 글).
@@ -627,22 +593,14 @@ def empty_screen(head, img, btn, dots=(), extra="", center=False):
 
 
 def hold_empty():
-    """보유 종목이 비었을 때 (12-18 사용자) — 공용 빈 화면에 보유 종목 문구 · 그림 · 버튼.
-      그림 = 수첩에 적는 상승이 · 종목 카드를 건네는 하락이(12-18 사용자 그림, 원본 = my-stocks/src/my_hold_note.png)."""
-    btn = orange_btn("보유 종목 등록", '<path d="M12 5v14M5 12h14"/>', 'data-ms-add="1"')
+    """보유 종목이 비었을 때 = 텃밭 그림 꼴(12-20 사용자가 시안 셋 가운데 고름 — 시상대 · 건강검진 · 그림 없는 꼴은 휴지통)."""
     recv = (f'<p style="{MS.SMALL}text-align:center;padding-left:0;margin:30px 0 0;">다른 기기에서 쓰던 내용이 있나요? '
             f'<a href="{RECV_PAGE}" style="{WG.M.A2HS_BTN}text-decoration:none;">받아 오기</a></p>')   # 버튼 = 관심 종목 아래 `홈 화면에 추가` 와 같은 꼴(A2HS_BTN — 둘이 늘 같이 바뀐다)
-    easy = f'<p style="{MS.SMALL}text-align:center;padding-left:0;margin:10px 0 0;">로그인 · 증권사 계좌 연결 없이 종목 하나부터</p>'
-    if HERO[0]:
-        return hold_hero(HERO[0], recv)
-    return (empty_screen("나는 주식을 잘하고 있을까요?<br>보유 종목을 등록하면 숫자로 답해 드려요!", "my_hold_note", btn, extra=easy + ask_card() + recv)
-            + what_card())
+    return hold_hero(recv)
 
 
 HERO_UP = 15   # 탭 구분선과 그림 사이 빈 칸을 없애는 값(탭 칸 위 여백)
-HERO = [None]   # 보유 종목 빈 화면 그림 시안 — None = 그림 없는 꼴, 열쇠 = HERO_SKY 의 그림
-# 그림(my-stocks/output/img/my_hero_*.webp) 아래쪽이 번져 이어지는 판 색 = 그림 맨 아래 색을 연하게
-HERO_SKY = {"farm": "#EEF6DA", "podium": "#EEF6DA", "clinic": "#FBF1DF"}
+HERO_SKY = "#EEF6DA"   # 그림(my-stocks/output/img/my_hero_farm.webp) 아래쪽이 번져 이어지는 판 색 = 그림 맨 아래 색을 연하게
 HERO_ASK = (("지수에 넣었다면 어땠나?", "매수일마다 같은 금액을 S&P 500 · 코스피에 넣은 값과 비교합니다.", "2.1%p 낮음", "down"),
             ("매도한 종목은 뒤에 어떻게 됐나?", "매도한 종목과 그 금액으로 매수한 종목의 뒤 흐름을 비교합니다.", "매도한 종목이 더 상승", "down"),
             ("손실 난 종목을 얼마나 오래 들고 있나?", "손실 중인 종목과 수익 중인 종목의 보유 기간을 비교합니다.", "평균 142일", ""),
@@ -664,17 +622,17 @@ def fold_rows(rules):
             + "".join(row(i, *r) for i, r in enumerate(rules)) + '</div>')
 
 
-def hold_hero(key, recv):
-    """보유 종목 빈 화면 그림 시안 — 모의투자 시작 전 화면과 같은 차례 · 같은 꼴:
+def hold_hero(recv):
+    """보유 종목 빈 화면 — 모의투자 시작 전 화면과 같은 차례 · 같은 꼴:
     맨 위 덩어리(가로 끝까지 그림 → 그림 아래쪽이 번져 이어지는 판: 큰 제목 · 보조 문장 · 주황 버튼) → 체크 줄(질문 · 예시 답) → 접는 줄(볼 수 있는 5가지)."""
-    side, sky = 14, HERO_SKY[key]
+    side, sky = 14, HERO_SKY
     r, g, b = (int(sky[i:i + 2], 16) for i in (1, 3, 5))
     font = ("<style>@font-face{font-family:'MY Title';font-weight:400;font-display:swap;"
             "src:url('fonts/my_title.woff') format('woff');}</style>")
     btn = (f'<a data-ms-add="1" role="button" style="{dk.BTN_GO}display:flex;align-items:center;justify-content:center;width:60%;margin:20px auto 0;'
            f'font-size:19px;line-height:26px;padding:17px 12px;background:#F97316;border-color:#F97316;color:#fff;box-shadow:0 6px 16px rgba(249,115,22,.30);">보유 종목 등록</a>')
     hero = font + (f'<div data-my-hero="1" data-bleed="1" style="margin:-{HERO_UP}px -{side}px 0;">'
-            f'<div style="position:relative;"><img src="{MY_IMG.format("my_hero_" + key)}" alt="" width="1672" height="941" '
+            f'<div style="position:relative;"><img src="{MY_IMG.format("my_hero_farm")}" alt="" width="1672" height="941" '
             f'style="display:block;width:100%;height:auto;aspect-ratio:1672/941;border-radius:0;">'
             f'<span aria-hidden="true" style="position:absolute;left:0;right:0;bottom:0;height:26%;background:linear-gradient(to bottom,rgba({r},{g},{b},0),{sky});"></span></div>'
             f'<div style="background:linear-gradient(to bottom,{sky} 0,{sky} 55%,#fff 100%);text-align:center;padding:0 12px 28px;">'
@@ -1700,11 +1658,7 @@ def main():
     held = [(st[k], q, a) for k, (q, a) in MS.HOLD.items() if k in st]
     write(page(held, by_name, True, True) + fill_pop(), "mock_my-page.html", True, doc="MY 페이지")        # 적어 둔 뒤 · 로그인함 · 정산 뒤 처음 열면 체결 팝업
     write(page(held, by_name, True, True, "edit"), EDIT_PAGE, True, edit=True, doc="보유 종목 편집")   # `종목 편집` 누른 뒤 = `보유 종목 편집` 화면
-    write(page([], by_name, False, False), "mock_my-page-empty.html", False, doc="MY 페이지 · 처음 온 사람")
-    for k, nm in (("farm", "1 텃밭"), ("podium", "2 시상대"), ("clinic", "3 건강검진")):   # 그림 시안 셋 — 맨 위를 모의투자 시작 전 화면 꼴로
-        HERO[0] = k
-        write(page([], by_name, False, False), f"mock_my-page-empty-{k}.html", False, doc=f"MY 페이지 · 처음 온 사람 · 그림 시안 {nm}")
-    HERO[0] = None
+    write(page([], by_name, False, False), EMPTY_PAGE, False, doc="MY 페이지 · 처음 온 사람")
     _, tail = WG.watch_parts("us", "watch")   # 모의투자 페이지 = 관심 탭 없음 — `가격 | 차트` 스위치 · 차트 전체 화면에 쓰는 CSS · 차트 스크립트만
     WG_TAIL[:] = ["".join(re.findall(r"<style>.*?</style>|<script src=[^>]*></script>", WG.M.PAGE_CSS + tail, flags=re.S))]   # 알약 줄(sl-joined) 꼴 = 관심 탭 본문 CSS
     write(invest_page(), INVEST_PAGE, True, edit=True, title="모의투자", back="mock_my-page.html", here="invest", doc="모의투자")
@@ -1717,7 +1671,7 @@ def main():
     write(who_report(), INVEST_WHO, True, edit=True, title="성적표", back=INVEST_RANK, here="invest", doc="모의투자 다른 회원 성적표")   # 순위 줄 별명을 누른 뒤
     write(news_page(held), NEWS_MY, True, edit=True, title="내 보유 종목 뉴스", back="mock_my-page.html", here="news", doc="내 보유 종목 뉴스")
     write(fc_page(True), FC_PAGE, True, edit=True, title="내 전망 시나리오 기록", sub=FC_GRADE, back="mock_my-page.html", here="myfc", doc="내 전망 시나리오 기록")
-    write(fc_page(False), FC_PAGE_EMPTY, False, edit=True, title="내 전망 시나리오 기록", back="mock_my-page-empty.html", here="myfc", doc="내 전망 시나리오 기록 · 로그인 안 함")   # 순위 열린 뒤 = 순위 탭으로 열림   # 처음 온 사람 · 로그인 안 함 · 보유 종목 없음
+    write(fc_page(False), FC_PAGE_EMPTY, False, edit=True, title="내 전망 시나리오 기록", back=EMPTY_PAGE, here="myfc", doc="내 전망 시나리오 기록 · 로그인 안 함")   # 순위 열린 뒤 = 순위 탭으로 열림   # 처음 온 사람 · 로그인 안 함 · 보유 종목 없음
 
 
 if __name__ == "__main__":
