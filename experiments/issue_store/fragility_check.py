@@ -82,16 +82,7 @@ def episodes(sig):
     return np.array(out, dtype=int)
 
 
-def spaced_random(n_days, k, valid):
-    """서로 GAP 넘게 떨어진 아무 날 k개 (valid = 결과가 있는 날).
-    섞은 순서대로 받아 기간 전체에 고르게 뽑는다 — 날짜순으로 정렬해 앞에서 자르면 앞쪽 해에 쏠린다(2026-11-28 고침)."""
-    picks = []
-    for i in rng.permutation(valid):
-        if all(abs(i - j) > GAP for j in picks):
-            picks.append(i)
-            if len(picks) >= k:
-                break
-    return np.array(picks)
+from sampling import spaced_random  # noqa: E402
 
 
 def stats(m, big, ix):
@@ -117,7 +108,7 @@ def run(sym, vix):
         if len(ep) == 0:
             continue
         s = stats(mv, bv, ep)
-        boot = np.array([stats(mv, bv, spaced_random(len(c), len(ep), valid))["p5"] for _ in range(NBOOT)])
+        boot = np.array([stats(mv, bv, spaced_random(rng, GAP, len(ep), valid))["p5"] for _ in range(NBOOT)])
         p = float(2 * min((boot >= s["p5"]).mean(), (boot <= s["p5"]).mean()))
         p = min(p, 1.0)
         d1 = ep[c.index[ep] < SPLIT]

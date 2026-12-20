@@ -28,18 +28,11 @@ NBOOT = 2000
 rng = np.random.default_rng(20261128)
 
 
-def spaced_random(k, valid):
-    picks = []
-    for i in rng.permutation(valid):
-        if all(abs(i - j) > GAP for j in picks):
-            picks.append(i)
-            if len(picks) >= k:
-                break
-    return np.array(picks)
+from sampling import spaced_random  # noqa: E402
 
 
 def boot_p(obs, k, pool, stat):
-    b = np.array([stat(spaced_random(k, pool)) for _ in range(NBOOT)])
+    b = np.array([stat(spaced_random(rng, GAP, k, pool)) for _ in range(NBOOT)])
     return min(1.0, 2 * min((b >= obs).mean(), (b <= obs).mean()))
 
 

@@ -49,15 +49,7 @@ def episodes(sig):
     return np.array(out, dtype=int)
 
 
-def spaced_random(k, valid):
-    """서로 GAP 넘게 떨어진 아무 날 k개 — 섞은 순서대로 받아 기간 전체에 고르게(날짜순 앞에서 자르면 앞쪽 해에 쏠린다)."""
-    picks = []
-    for i in rng.permutation(valid):
-        if all(abs(i - j) > GAP for j in picks):
-            picks.append(i)
-            if len(picks) >= k:
-                break
-    return np.array(picks)
+from sampling import spaced_random  # noqa: E402
 
 
 def forward(c, h):
@@ -87,7 +79,7 @@ def compare(name, sig, c, avail_from, h, label="S&P 500"):
     x = ret[ep]
     row.update({"중앙값": float(np.median(x)), "상승": int((x > 0).sum()), "상승 비율": float((x > 0).mean()),
                 "낙폭≤−10%": int((mdd[ep] <= -0.10).sum()), "최악": float(x.min()), "최고": float(x.max())})
-    boot = np.array([np.median(ret[spaced_random(len(ep), valid)]) for _ in range(NBOOT)])
+    boot = np.array([np.median(ret[spaced_random(rng, GAP, len(ep), valid)]) for _ in range(NBOOT)])
     p = float(min(1.0, 2 * min((boot >= row["중앙값"]).mean(), (boot <= row["중앙값"]).mean())))
     mid = c.index[valid[len(valid) // 2]]
     halves = []

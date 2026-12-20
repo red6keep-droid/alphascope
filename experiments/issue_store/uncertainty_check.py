@@ -29,14 +29,7 @@ NBOOT = 2000
 rng = np.random.default_rng(20261128)
 
 
-def spaced_random(k, valid):
-    picks = []
-    for i in rng.permutation(valid):
-        if all(abs(i - j) > GAP for j in picks):
-            picks.append(i)
-            if len(picks) >= k:
-                break
-    return np.array(picks)
+from sampling import spaced_random  # noqa: E402
 
 
 def load_index(name, col, lag, idx):
@@ -107,8 +100,8 @@ def main():
             ev = episodes(sig & ok)
             k = len(ev)
             med, cr = np.median(r[ev]), (mdd[ev] < -0.10).mean()
-            bm = np.array([np.median(r[spaced_random(k, valid)]) for _ in range(NBOOT)])
-            bc = np.array([(mdd[spaced_random(k, valid)] < -0.10).mean() for _ in range(NBOOT)])
+            bm = np.array([np.median(r[spaced_random(rng, GAP, k, valid)]) for _ in range(NBOOT)])
+            bc = np.array([(mdd[spaced_random(rng, GAP, k, valid)] < -0.10).mean() for _ in range(NBOOT)])
             p = min(1, 2 * min((bm >= med).mean(), (bm <= med).mean()))
             pc_ = min(1, 2 * min((bc >= cr).mean(), (bc <= cr).mean()))
             half = valid[len(valid) // 2]

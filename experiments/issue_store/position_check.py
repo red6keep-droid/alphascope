@@ -80,15 +80,7 @@ def episodes(sig):
     return np.array(out, dtype=int)
 
 
-def spaced_random(k, pool):
-    """서로 GAP 넘게 떨어진 날 k개 — 섞은 순서대로 받아 기간 전체에 고르게(날짜순 앞에서 자르면 앞쪽 해에 쏠린다, 2026-11-28 고침)."""
-    picks = []
-    for i in rng.permutation(pool):
-        if all(abs(i - j) > GAP for j in picks):
-            picks.append(i)
-            if len(picks) >= k:
-                break
-    return np.array(picks)
+from sampling import spaced_random  # noqa: E402
 
 
 def rate(m, ix, cut):
@@ -97,7 +89,7 @@ def rate(m, ix, cut):
 
 def boot_p(m, ix, pool, cut):
     s = rate(m, ix, cut)
-    b = np.array([rate(m, spaced_random(len(ix), pool), cut) for _ in range(NBOOT)])
+    b = np.array([rate(m, spaced_random(rng, GAP, len(ix), pool), cut) for _ in range(NBOOT)])
     return min(1.0, float(2 * min((b >= s).mean(), (b <= s).mean())))
 
 

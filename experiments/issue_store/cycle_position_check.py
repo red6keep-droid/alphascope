@@ -63,14 +63,7 @@ def episodes(mask):
     return np.array(out, dtype=int)
 
 
-def spaced_random(k, valid):
-    picks = []
-    for i in rng.permutation(valid):
-        if all(abs(i - j) > GAP for j in picks):
-            picks.append(i)
-            if len(picks) >= k:
-                break
-    return np.array(picks)
+from sampling import spaced_random  # noqa: E402
 
 
 def study(label, c, pos, start):
@@ -96,7 +89,7 @@ def study(label, c, pos, start):
                 rows.append(row)
                 continue
             med = np.median(r[ev])
-            boots = np.array([np.median(r[spaced_random(k, valid)]) for _ in range(NBOOT)])
+            boots = np.array([np.median(r[spaced_random(rng, GAP, k, valid)]) for _ in range(NBOOT)])
             pval = min(1.0, 2 * min((boots >= med).mean(), (boots <= med).mean()))
             half = valid[len(valid) // 2]
             sides = []

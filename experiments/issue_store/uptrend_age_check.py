@@ -37,14 +37,7 @@ def ages(c):
     return pd.Series(age, c.index), pd.Series(~below, c.index)
 
 
-def spaced_random(k, valid):
-    picks = []
-    for i in rng.permutation(valid):
-        if all(abs(i - j) > GAP for j in picks):
-            picks.append(i)
-            if len(picks) >= k:
-                break
-    return np.array(picks)
+from sampling import spaced_random  # noqa: E402
 
 
 def study(label, c, start):
@@ -66,8 +59,8 @@ def study(label, c, start):
                 rows.append(row + " |" * 10)
                 continue
             med, cr = np.median(r[ev]), (mdd[ev] < -0.10).mean()
-            bm = np.array([np.median(r[spaced_random(k, valid_up)]) for _ in range(NBOOT)])
-            bc = np.array([(mdd[spaced_random(k, valid_up)] < -0.10).mean() for _ in range(NBOOT)])
+            bm = np.array([np.median(r[spaced_random(rng, GAP, k, valid_up)]) for _ in range(NBOOT)])
+            bc = np.array([(mdd[spaced_random(rng, GAP, k, valid_up)] < -0.10).mean() for _ in range(NBOOT)])
             p_m = min(1, 2 * min((bm >= med).mean(), (bm <= med).mean()))
             p_c = min(1, 2 * min((bc >= cr).mean(), (bc <= cr).mean()))
             verdict = ("다름" if p_m < .05 else "차이 없음") if k >= 30 else "n번 중 m번"

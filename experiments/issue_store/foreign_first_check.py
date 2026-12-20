@@ -22,14 +22,7 @@ FOREIGN = {"^N225": "닛케이", "^HSI": "항셍", "^GDAXI": "독일", "000001.S
 rng = np.random.default_rng(20261128)
 
 
-def spaced_random(k, valid):
-    picks = []
-    for i in rng.permutation(valid):
-        if all(abs(i - j) > GAP for j in picks):
-            picks.append(i)
-            if len(picks) >= k:
-                break
-    return np.array(picks)
+from sampling import spaced_random  # noqa: E402
 
 
 def foreign_down(idx, shift):
@@ -64,8 +57,8 @@ def study(label, c, pos, shift):
         ev = episodes(sig & ok)
         k = len(ev)
         med, cr = np.median(r[ev]), (mdd[ev] < -0.10).mean()
-        b_med = np.array([np.median(r[spaced_random(k, valid_up)]) for _ in range(NBOOT)])
-        b_cr = np.array([(mdd[spaced_random(k, valid_up)] < -0.10).mean() for _ in range(NBOOT)])
+        b_med = np.array([np.median(r[spaced_random(rng, GAP, k, valid_up)]) for _ in range(NBOOT)])
+        b_cr = np.array([(mdd[spaced_random(rng, GAP, k, valid_up)] < -0.10).mean() for _ in range(NBOOT)])
         p_med = min(1, 2 * min((b_med >= med).mean(), (b_med <= med).mean()))
         p_cr = min(1, 2 * min((b_cr >= cr).mean(), (b_cr <= cr).mean()))
         half = valid_all[len(valid_all) // 2]
