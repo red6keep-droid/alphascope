@@ -862,20 +862,6 @@ def _one_line(inner, grow=True, color="#111"):
     return (f'<span style="min-width:0;flex:{"1 1 auto" if grow else "0 1 auto"};overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:{WHY_FS}px;line-height:{WHY_LH}px;color:{color};">{inner}</span>')
 
 
-def _why_group(title, lines_html):
-    """카드 안 묶음 = 왼쪽 제목 칸(13/19 굵게 회색, 첫 줄 가운데) + 오른쪽 줄들."""
-    return (f'<span style="display:flex;align-items:flex-start;gap:8px;margin:2px 0;">'
-            f'<span style="flex:none;width:{WHY_TITLE_W}px;display:flex;align-items:center;height:{WHY_LH}px;font-size:13px;line-height:19px;font-weight:700;color:{dk.SUB};">{title}</span>'
-            f'<span style="min-width:0;flex:1 1 auto;display:flex;flex-direction:column;">{lines_html}</span></span>')
-
-
-def _why_more(pid):
-    """외곽선 `더보기` 버튼 — `이전전망 ›` 버튼과 같은 모양(13/19 · 흰 바탕 · #E2E8F0 · 모서리 6 · 굵기 600)."""
-    return (f'<span data-news-pop="{dk.esc(pid)}" role="button" tabindex="0" style="flex:none;display:inline-flex;align-items:center;gap:2px;cursor:pointer;'
-            f'padding:2px 6px 2px 8px;border:1px solid #E2E8F0;border-radius:6px;background:#fff;font-size:13px;line-height:19px;font-weight:600;color:#333;white-space:nowrap;">더보기'
-            f'<span style="display:inline-flex;transform:rotate(-90deg);">{dk.ACC_CHEV.replace("acc-chev", "fc-right").replace(chr(39) + "16" + chr(39), chr(39) + "14" + chr(39))}</span></span>')
-
-
 def _sigs(fc, d):
     sg = (fc.get("reasons") or {}).get("our_signals") or {}
     return [r for r in sg.get("rows") or [] if r.get("dir") == d], sg.get("as_of")
@@ -2054,19 +2040,6 @@ def _link_btn(label, slug, theme="neutral"):
     버튼이 카드 끝이면 아래 여백 = 좌우 여백 14 (qc.end_fix 가 data-qmore-end 줄을 고친다)."""
     a = _link_a(label, slug, theme)
     return (f'<span data-qmore-end="1" style="display:block;padding-top:{qc.MORE_GAP_TOP - 6}px;">{a}</span>', "html")
-
-
-def _overlap_card(o, text):
-    """겹침 카드 — 두 갈래 카드 위, 회색 이름표 `겹침` + 제목 = 겹친 사건.
-    답 없음 — 바뀌지 않는 사실만(무엇이 언제 겹쳤나 · 따로 적었다 · 바로가기). 펼치면 설명 문장 · 바로가기 버튼 (P450)."""
-    parent = o.get("role") == "parent"
-    title = o.get("title", "") if parent else f'{o.get("day", "")} {o["event"]}'.strip()   # 제목 앞 날짜
-    ans = ""   # 오른쪽 답(같은 방향 · 반대 방향) 없앰 — 매일 바뀌는 해석 (P450)
-    lines = [(text, "plain")]   # 날짜 줄은 제목 앞으로 옮겨 삭제 (P444)
-    if o.get("slug"):   # `보기` 링크 대신 긴 바로가기 버튼 `세부 전망 : 제목` (P444)
-        lines.append(_link_btn(f'{"전망" if parent else "세부 전망"} : {o.get("title", "")}', o["slug"]))
-    html = qc.end_fix(qc.question_card(title, ans, "neutral", "#111", lines, fold=True, opened=False))
-    return _tag_title(html, title, overlap_pill())   # 노랑 뉴스 라벨 크기
 
 
 def reg_dirs(state_dir=None):

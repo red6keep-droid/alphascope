@@ -669,24 +669,6 @@ SORT_BTN = R.SORT_BTN
 _title_with_sort = R.title_with_sort   # 목록 페이지와 같이 쓰려고 공용으로 옮김 (2026-10-29 P93)
 
 
-def _top_row(s, r, first):
-    n = s.get("normal_range") or {}
-    sub = [f"<b>평소의 {_times(n['z'])}</b> · 1년에 {n['n_year']}번" if n.get("outside") else f"평소 ±{n['sigma_pct']:.1f}% 안" if n else ""]
-    if s["tech"].get("gap") is not None:
-        sub.append(f"시가 갭 {_s(s['tech']['gap'], 1)}")
-    rec = U.PAIR_RECORD.get(s["sym"])
-    moves = (s.get("pairs") or {}).get("moves") or []
-    if rec and rec[2] and moves:   # 검증 통과한 연결만 (K17 ①)
-        m = max(moves, key=lambda x: abs(x["ret"]))
-        sub.append(f"밤사이 {m['sym']} {_s(m['ret'], 1)}")
-    pcol = UP if s["ret_1d"] > 0 else DOWN if s["ret_1d"] < 0 else "#111"
-    left = (f'<span style="display:inline-block;width:26px;color:{NOTE};font-weight:700;">{s["rank"]}</span>{RK.badge(s["sym"])}{_dk.esc(s["name"])}'
-            f'<span style="display:block;padding-left:52px;font-size:{_dk.MICRO};line-height:20px;font-weight:400;color:{NOTE};">{_dk.tint(" · ".join(x for x in sub if x))}</span>')   # 보조 줄 증감 색 (M6)
-    right = f'{R._arrow(s["ret_1d"])}<br><span style="color:{pcol};">{RK.won(s["close"])}</span>'   # 증감 위 · 가격 아래
-    row = R._row_html(left, right, first=first).replace(" 12px;", f" {_dk.ALIGN_PX}px;", 1)   # 카드 없이 구분선만 — 글자 시작선은 카드 밖 기준선 (M2)
-    return row.replace("<span", f'<span data-row-link="1" data-href="{_dk.esc(U.page_url(s["sym"]))}" data-ret="{s["ret_1d"]:.4f}"', 1)
-
-
 def group_section(r):
     """R4 테마별 — 질문 카드. 답 = 코스피와 차이가 가장 큰 테마(코스피 대비 %p), 모두 1%p 안이면 `모두 코스피와 비슷`.
     펼치면 문장 → 그래프(테마 평균 vs 코스피) → 테마 줄. 묶음 = 홈 · 목록의 `테마 종목` 묶음 (M5)."""

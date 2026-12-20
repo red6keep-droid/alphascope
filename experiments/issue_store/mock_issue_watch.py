@@ -638,15 +638,6 @@ def news_chart(counts, now_label="", base_day=None):
     return dk.trend_card(f"날마다 {C['name']} 기사 (건)", labels, series, lambda v: f"{v:.0f}" if float(v).is_integer() else "", ends_only=True)   # 건수 축에 0.5 없음
 
 
-def link_card(links, groups):
-    rows = []
-    for g, w, ok, n, rs in groups:
-        rows.append((f'<b>{dk.esc(g)}</b>', dk.pill(w, "uncertain" if "움직이는 중" in w and "반대" not in w else "area", bare=True), "", None, True))
-        rows.extend(_link_row(r) for r in rs)
-    d0, d1 = links[0]["d0"], links[0]["d1"]
-    return d0, d1, rows
-
-
 def _link_row(r):
     exp = "내림" if r["sg"] < 0 else "오름"
     kind = {"뚜렷하게": "uncertain", "조금": "area", "반대로": "negative", "평소 범위": "neutral"}[r["state"]]

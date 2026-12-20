@@ -184,12 +184,6 @@ def _fmt_price(value):
     return f"${float(value):,.2f}"
 
 
-def _fmt_volume(value):
-    if value is None:
-        return "데이터 없음"
-    return f"{int(value):,}"
-
-
 ZOOM_ICON = ('<svg viewBox="0 0 16 16" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">'
              '<circle cx="7" cy="7" r="4.5"/><path d="M10.5 10.5 14 14M7 5v4M5 7h4"/></svg>')
 
@@ -443,14 +437,6 @@ def sec_indices(indices, analysis, report, with_text=True):
 
 
 FOLD_SHOWN = 2   # 카드 줄이 많으면 앞 2줄만 보이고 나머지는 '더 보기' 펼침
-
-
-def _folded(rows_html, noun):
-    """줄 목록 → 카드. FOLD_SHOWN 줄이 넘으면 나머지는 펼침 버튼 안의 둘째 카드로 (각 카드 첫 줄은 first=True 로 만들어 둔다)."""
-    if len(rows_html) <= FOLD_SHOWN:
-        return dk.card_of(rows_html)
-    rest = rows_html[FOLD_SHOWN:]
-    return dk.card_of(rows_html, fold_at=FOLD_SHOWN, noun=noun)   # 펼침 버튼은 같은 카드 안
 
 
 QUOTE_LEFT = 40   # 종목 칸 40% — 값 `$162.57 ▲ 1.25%` 이 한 줄에 들도록 (거래량은 종목 아래 줄)

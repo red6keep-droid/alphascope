@@ -2872,15 +2872,6 @@ def sec_cases(a):
     return _gcard(rows)
 
 
-def _group_card(a, group):
-    st = a["status"]
-    rows = []
-    for c in st.get(group) or []:
-        v, sub = _status_value(c, st)
-        rows.append((_esc(rr.LABEL_KO.get(c["key"], c["key"])), v, sub))
-    return _ccard(rows) if rows else ""
-
-
 NEWS_STAT_KO = {"news_count": "기사", "news_avg_7d": "7일 평균", "news_pending": "대기 문서"}   # 짧은 이름
 
 

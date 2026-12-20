@@ -134,15 +134,6 @@ def run_log(state_dir, source, status, note=""):
         print(f"::warning::[records] runs 저장 실패: {e!r}")
 
 
-def _issue_from_topic(topic):
-    """트럼프 트렌드 주제 → 이슈 코드 (experiments/issue_codes.FROM_PEOPLE_TOPIC 과 같은 표)."""
-    try:
-        import issue_codes
-        return issue_codes.FROM_PEOPLE_TOPIC.get(str(topic or ""), "OTHER")
-    except Exception:  # noqa: BLE001
-        return "OTHER"
-
-
 def _num(v, digits=2):
     try:
         f = float(v)

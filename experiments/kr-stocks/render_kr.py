@@ -1672,25 +1672,6 @@ def foreign_tip(f):
             (f"\n· 참고 : 20일 누적은 과거 모든 20일 구간과 견줘 아래에서 {f['cum20_pct_rank']:.0f}% 지점" if f.get("cum20_pct_rank") is not None else ""))
 
 
-def sec_foreign(m):
-    f = (m or {}).get("foreign")
-    if not f:
-        return ""
-    sign_word = "순매수" if f["today"] > 0 else "순매도"
-    streak = f"{f['streak']}일 연속 {'순매수' if f['streak_sign'] > 0 else '순매도'}" if f["streak"] > 1 else sign_word
-    rows = _row_html("최근" if (m or {}).get("stale") else "오늘", f'<span style="color:{UP if f["today"] > 0 else DOWN};">{_sgn(f["today"], 0)}억</span>', f"{_md(f['day'])} · {streak}", first=True, inline_note=True)   # 지난 자료로 대신한 날은 `최근` (2026-11-09)
-    rows += _row_html("20일 누적", f'<span style="color:{UP if f["cum20"] > 0 else DOWN};">{_sgn(f["cum20"] / 1e4, 1)}조</span>',
-                        f"과거 20일 구간 중 아래에서 {f['cum20_pct_rank']:.0f}% 지점" if f.get("cum20_pct_rank") is not None else "", inline_note=False)
-    rows += _row_html("올해 누적", f'<span style="color:{UP if f["ytd"] > 0 else DOWN};">{_sgn(f["ytd"] / 1e4, 1)}조</span>', f"{f['day'][:4]}년", inline_note=True)
-    if f.get("kosdaq_today") is not None:
-        rows += _row_html("코스닥 오늘", f'<span style="color:{UP if f["kosdaq_today"] > 0 else DOWN};">{_sgn(f["kosdaq_today"], 0)}억</span>', "", inline_note=True)
-    ser = f["series"][-FLOW_CHART_N:]
-    chart = R._col_chart([(str(int(x["day"][8:])), [x["v"] / 1e4]) for x in ser], [R._sign_bg], [R._sign_fg], height=130, fmt=lambda v: f"{v:+.1f}".replace("-", "−"), right=True)   # 라벨 = 일(日)만 — 폰에서 "10.13" 은 두 줄로 끊긴다
-    rows += (f'<span style="display:block;{R.MULTI_SEP}padding:{PAD}px 12px 0;">{_dk.CHART_TITLE}최근 {len(ser)}거래일 외국인 순매수 (조원) <span style="font-size:{_dk.MICRO};font-weight:400;color:{NOTE};">{_month_span(ser)}</span></span>'
-             f'<span style="display:block;height:6px;"></span>{chart}</span>')
-    return R._card_title("외국인은 사고 있나?", _dk.with_src(foreign_tip(f), SRC)) + f'<div data-cards="1" style="margin:0 0 8px;"><span style="{R.MULTI}">{rows}</span></div>'
-
-
 def _month_span(ser):
     """막대 라벨이 일(日)만일 때 제목 옆에 `10월 1일~23일` 처럼 기간을 적는다."""
     a, b = ser[0]["day"], ser[-1]["day"]
@@ -1800,71 +1781,6 @@ def _rate_row(name, x, note, first=False):
     d1 = f"{_sgn(x['chg_1d'] * 100, 0)}bp" if x.get("chg_1d") is not None else ""
     right = f'<span style="color:#111;">{x["v"]:.2f}%</span>' + (f'<br><span style="font-size:{TINY};font-weight:400;color:{UP if x["chg_1d"] > 0 else DOWN if x["chg_1d"] < 0 else NOTE};">{d1}</span>' if d1 else "")
     return _row_html(name, right, f"{note}{chg} · 1년 {x['lo_1y']:.2f}~{x['hi_1y']:.2f}%", first=first)
-
-
-def sec_rates_fx(m):
-    """금리 · 환율 — 국고채 3년 · 10년 · 회사채 AA- · BBB- · 기준금리, 원/달러 · 원/엔 · 원/위안 (ECOS 일별)."""
-    rt, fx = (m or {}).get("rates") or {}, (m or {}).get("fx") or {}
-    if not rt and not fx:
-        return ""
-    rows = ""
-    first = True
-    for k, n, note in (("base_rate", "한국은행 기준금리", "정책 금리"), ("ktb3", "국고채 3년", "단기 시장금리의 기준"), ("ktb10", "국고채 10년", "장기 금리 · 성장주 할인율"),
-                       ("corp_aa", "회사채 AA−", "우량 기업 조달 금리"), ("corp_bbb", "회사채 BBB−", "낮은 등급 기업 조달 금리")):
-        r = _rate_row(n, rt.get(k), note, first=first)
-        if r:
-            rows += r
-            first = False
-    for k, n, note in (("usdkrw", "원/달러", "매매기준율 · 오르면 원화 약세"), ("jpykrw100", "원/100엔", "매매기준율"), ("cnykrw", "원/위안", "매매기준율")):
-        x = fx.get(k)
-        if not x:
-            continue
-        d1 = x.get("chg_1d")
-        right = f'<span style="color:#111;">{x["v"]:,.1f}원</span>' + (f'<br><span style="font-size:{TINY};font-weight:400;color:{UP if d1 > 0 else DOWN if d1 < 0 else NOTE};">{_sgn(d1, 1)}원</span>' if d1 is not None else "")
-        chg = f" · 20일 {_sgn(x['chg_n'], 1)}원" if x.get("chg_n") is not None else ""
-        rows += _row_html(n, right, f"{note}{chg} · 1년 {x['lo_1y']:,.0f}~{x['hi_1y']:,.0f}원", first=first)
-        first = False
-    k3, usd = rt.get("ktb3"), fx.get("usdkrw")
-    tip = ("금리가 오르면 빚투 비용과 성장주 할인율이 오르고, 원/달러가 오르면(원화 약세) 외국인은 환차손을 피해 팔기 쉽다. 외국인 수급과 같이 보는 배경 숫자\n"
-           + (f"· 오늘 국고채 3년 {k3['v']:.2f}% ({_sgn(k3['chg_1d'] * 100, 0)}bp)" if k3 and k3.get("chg_1d") is not None else "")
-           + (f" · 원/달러 {usd['v']:,.1f}원 ({_sgn(usd['chg_1d'], 1)}원)" if usd and usd.get("chg_1d") is not None else ""))
-    return R._card_title("금리 · 환율은?", _dk.with_src(tip, "한국은행 ECOS (자료: 한국은행 · 서울외국환중개)")) + f'<div data-cards="1" style="margin:0 0 8px;"><span style="{R.MULTI}">{rows}</span></div>'
-
-
-def sec_heat(m):
-    """시장 열기 — 거래대금(오늘 vs 20일 평균) · 거래량 · 뉴스심리지수."""
-    h, n = (m or {}).get("heat"), (m or {}).get("news")
-    if not h and not n:
-        return ""
-    rows, first = "", True
-    if h:
-        tr = h.get("turnover_ratio")
-        how = "평소보다 많이" if tr and tr >= 1.5 else "평소보다 적게" if tr and tr < 0.7 else "평소와 비슷하게"
-        rows += _row_html("유가증권 거래대금", f'<span style="color:#111;">{eok(h["turnover"])}</span>' + (f'<br><span style="font-size:{TINY};line-height:20px;font-weight:400;color:{NOTE};">20일 평균의 {tr:.1f}배</span>' if tr else ""),
-                            f"{_md(h['day'])} · {how} 거래됐다 · 1년 중 아래에서 {h['pct_rank_1y']:.0f}% 지점", first=True)
-        first = False
-        if h.get("volume"):
-            rows += _row_html("유가증권 거래량", f'<span style="color:#111;">{h["volume"] / 1e4:,.1f}억 주</span>', "", inline_note=True)
-        if h.get("kosdaq_turnover"):
-            rows += _row_html("코스닥 거래대금", f'<span style="color:#111;">{eok(h["kosdaq_turnover"])}</span>',
-                                f"거래량 {h['kosdaq_volume'] / 1e4:,.1f}억 주" if h.get("kosdaq_volume") else "", inline_note=True)
-        mc = (m or {}).get("mcap")
-        if mc:
-            d1 = mc.get("chg_1d")
-            rows += _row_html("유가증권 시가총액", f'<span style="color:#111;">{mc["v"] / 1e4:,.0f}조원</span>' + (f'<br><span style="font-size:{TINY};font-weight:400;color:{UP if d1 > 0 else DOWN if d1 < 0 else NOTE};">{_sgn(d1, 2)}%</span>' if d1 is not None else ""),
-                                f"시장 전체 크기 · 1년 {mc['lo_1y'] / 1e4:,.0f}~{mc['hi_1y'] / 1e4:,.0f}조의 위에서 {100 - mc['pct_rank_1y']:.0f}% 지점")
-        ser = h["series"][-FLOW_CHART_N:]
-        chart = R._col_chart([(str(int(x["day"][8:])), [x["v"] / 1e4]) for x in ser], [lambda v: "#CBD5E1"], [lambda v: NOTE], height=120, fmt=lambda v: f"{v:.1f}", right=True)
-        rows += (f'<span style="display:block;{R.MULTI_SEP}padding:{PAD}px 12px 0;">{_dk.CHART_TITLE}최근 {len(ser)}거래일 거래대금 (조원) <span style="font-size:{_dk.MICRO};font-weight:400;color:{NOTE};">{_month_span(ser)}</span></span>'
-                 f'<span style="display:block;height:6px;"></span>{chart}</span>')
-    if n:
-        d = n["v"] - n["avg_1y"]
-        rows += _row_html("뉴스심리지수", f'<span style="color:{UP if d > 0 else DOWN};">{n["v"]:.1f}</span>' + f'<br><span style="font-size:{TINY};line-height:20px;font-weight:400;color:{NOTE};">20일 평균 {n["avg20"]:.1f}</span>',
-                            f"{_md(n['day'])} · 100 위면 긍정 기사가 많음 · 1년 평균 {n['avg_1y']:.1f} · 1년 중 아래에서 {n['pct_rank_1y']:.0f}% 지점 · 한국은행 실험적 통계, 약 1주 늦게 나옴", first=first)
-    tip = ("돈이 얼마나 활발히 오가는지(거래대금)와 경제 뉴스의 분위기(뉴스심리지수 — 한국은행이 경제 기사 문장을 긍정 · 부정으로 나눠 지수화, 100이 기준). 급등 · 급락 날은 거래대금이 평소의 1.5배를 넘곤 한다\n"
-           + (f"· 오늘 거래대금 {eok(h['turnover'])} : 20일 평균의 {h['turnover_ratio']:.1f}배" if h and h.get("turnover_ratio") else "")
-           + (f"\n· 뉴스심리 {n['v']:.1f} ({_md(n['day'])}) : 1년 평균 {n['avg_1y']:.1f}" if n else ""))
-    return R._card_title("시장은 얼마나 뜨겁나?", _dk.with_src(tip, SRC)) + f'<div data-cards="1" style="margin:0 0 8px;"><span style="{R.MULTI}">{rows}</span></div>'
 
 
 def sec_valuation(m):
@@ -2008,35 +1924,6 @@ def sec_household(m):
            + (f"· 흑자액 {s['v'] / 1e4:,.0f}만원{yoy_txt(s)}" if s else "")
            + (f" · 가계 주식 순취득 {_sgn(sb['v'] / 1e3, 1)}조원" if sb else ""))
     return R._card_title("개인은 살 돈이 있나?", _dk.with_src(tip, "한국은행 ECOS (자료: 국가데이터처 가계동향조사 · 한국은행 자금순환 · 가계신용)")) + f'<div data-cards="1" style="margin:0 0 8px;"><span style="{R.MULTI}">{rows}</span></div>'
-
-
-def sec_overnight(m):
-    """K24 · K25 밤사이 미국은? — EWY(한국 ETF) · SOX · VIX · 달러지수 밤사이 움직임 → 오늘 KOSPI. 10-25 검증에서 다음날 KOSPI 를 가장 잘 설명한 변수들 — 효과는 시가에서 끝난다."""
-    ov = (m or {}).get("overnight") or []
-    if not ov:
-        return ""
-    rows, first = "", True
-    for x in ov:
-        b = x["before"]
-        val = (f'<span style="color:{UP if b["ret"] > 0 else DOWN if b["ret"] < 0 else "#111"};">{_sgn(b["ret"], 2)}p</span>' if b["points"] else R._arrow(b["ret"]))
-        note = f"미국 {_md(b['day'])} 종가"
-        rows += _row_html(x["label"], val, note, first=first)
-        first = False
-    k = (m or {}).get("kospi")
-    if k and k.get("ret_1d") is not None:
-        rows += _row_html("KOSPI", R._arrow(k["ret_1d"]), f"오늘 {_md(k['day'])} 종가", inline_note=True)
-    w = (m or {}).get("wti")
-    if w and w.get("chg_1d") is not None:
-        rows += _row_html("WTI 유가", f'<span style="color:#111;">{w["v"]:.1f}달러</span><br><span style="font-size:{TINY};font-weight:400;color:{UP if w["chg_1d"] > 0 else DOWN};">{_sgn(w["chg_1d"], 1)}%</span>',
-                            f"{_md(w['day'])} · 20일 {_sgn(w['chg_n'], 1)}%")
-    latest = [x["latest"] for x in ov if x.get("latest")]
-    for l in latest:
-        rows += _row_html(f'{_esc(U.US_MARKET.get(l["sym"], l["sym"]))} {_small("그 뒤 미국 종가")}',
-                            (f'<span style="color:{UP if l["ret"] > 0 else DOWN};">{_sgn(l["ret"], 2)}p</span>' if l["points"] else R._arrow(l["ret"])), f"미국 {_md(l['day'])} · 다음 한국장 전 참고")
-    by = {x["sym"]: x["before"]["ret"] for x in ov}
-    tip = ("한국 장이 닫힌 뒤 열리는 미국 장의 결과 — 미국에서 거래되는 한국 ETF(EWY) · 반도체 지수(SOX) · 변동성(VIX) · 달러. 다음날 한국 시가에 가장 먼저 반영되는 정보\n"
-           + "· 밤사이 : " + " · ".join(f"{U.US_MARKET[t].split(' ')[0]} {_sgn(by[t], 2)}{'p' if t in U.US_MARKET_POINTS else '%'}" for t in by))
-    return R._card_title("밤사이 미국은?", _dk.with_src(tip, "Yahoo Finance · FRED")) + f'<div data-cards="1" style="margin:0 0 8px;"><span style="{R.MULTI}">{rows}</span></div>'
 
 
 # ---------------------------------------------------------------- 목록
