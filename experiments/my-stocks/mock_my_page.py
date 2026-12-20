@@ -622,6 +622,29 @@ def fold_rows(rules):
             + "".join(row(i, *r) for i, r in enumerate(rules)) + '</div>')
 
 
+def pic_cards(items, img_fmt, prefix):
+    """그림 카드 줄 — 줄마다 흰 카드(테두리 · 둥근 12) 안에 왼쪽 글(제목 19 굵게 · 한 줄 설명 15) · 오른쪽 그림 101.
+    보유 종목 빈 화면 `등록하면 이런 걸 알 수 있어요` · 모의투자 시작 전 `이렇게 투자해요` 가 같이 쓴다(12-20 사용자 `동일하게`).
+    그림 101(10% 작게) · 글 칸 왼쪽 여백 +5 · 제목 · 설명은 낱말 단위 줄바꿈 = 블로그 전체 글자 단위 규칙(body * !important)의 예외(12-20 사용자).
+    그림 = {prefix}_1 ~ n.webp(사용자 그림 한 장을 칸마다 자른 것, 흰 바탕), 아직 없으면 연한 바탕 + 스티커를 임시로."""
+    tint = ("#E8F3FF", "#FFF1E0", "#F1ECFF", "#E6F6EC")
+    W = "word-break:keep-all!important;overflow-wrap:break-word!important;"
+
+    def pic(i):
+        dirs = {MY_IMG: "my-stocks", MI_IMG: "mock-invest"}
+        f = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), dirs[img_fmt], "output", "img", f"{prefix}_{i + 1}.webp")
+        if os.path.exists(f):
+            return (f'<img src="{img_fmt.format(f"{prefix}_{i + 1}")}" alt="" width="101" height="101" '
+                    f'style="flex:none;display:block;width:101px;height:101px;max-width:none;border-radius:12px;object-fit:cover;">')
+        return (f'<span style="flex:none;display:flex;align-items:center;justify-content:center;width:101px;height:101px;border-radius:12px;background:{tint[i % 4]};">'
+                f'<img src="{STK.format("up_buy" if i % 2 == 0 else "down_calm")}" alt="" width="76" height="76" style="display:block;width:76px;height:76px;max-width:none;border-radius:0;"></span>')
+    return "".join(f'<div style="display:flex;flex-direction:row-reverse;align-items:center;gap:14px;margin:{0 if i == 0 else 10}px 0 0;padding:12px;'
+                   f'background:#fff;border:1px solid #E2E8F0;border-radius:12px;">{pic(i)}'
+                   f'<span style="min-width:0;flex:1 1 auto;padding-left:5px;"><span style="display:block;font-size:19px;line-height:28px;font-weight:700;color:#0F172A;{W}">{esc(q)}</span>'
+                   f'<span style="display:block;margin-top:2px;font-size:15px;line-height:22px;color:#333;white-space:normal;{W}">{esc(d)}</span></span></div>'
+                   for i, (q, d) in enumerate(items))
+
+
 def hold_hero(recv):
     """보유 종목 빈 화면 — 모의투자 시작 전 화면과 같은 차례 · 같은 꼴:
     맨 위 덩어리(가로 끝까지 그림 → 그림 아래쪽이 번져 이어지는 판: 큰 제목 · 보조 문장 · 주황 버튼) → 체크 줄(질문 · 예시 답) → 접는 줄(볼 수 있는 5가지)."""
@@ -640,22 +663,8 @@ def hold_hero(recv):
             f'나는 주식을<br><span style="color:#EA580C;">잘하고</span> 있을까요?</div>'
             f'<div style="font-size:18px;line-height:27px;font-weight:700;color:#0F172A;margin:10px 0 0;">보유 종목만 등록하면<br>내 투자를 매일 분석해 드려요!</div>'
             + btn + f'<p style="{MS.SMALL}text-align:center;padding-left:0;margin:12px 0 0;">회원가입 없이 바로 등록할 수 있어요.</p></div></div>')
-    # 좋은 점 카드 넷 — 그림 101(12-20 사용자 10% 작게)은 모두 오른쪽 · 글 칸 왼쪽 여백 +5 · 제목 19 · 제목 · 설명은 낱말 단위 줄바꿈(12-20 사용자). 그림 = my_good_1 ~ 4.webp(사용자 그림을 넷으로 자른 것), 없으면 연한 바탕 + 스티커를 임시로
-    tint = ("#E8F3FF", "#FFF1E0", "#F1ECFF", "#E6F6EC")
-
-    def pic(i):
-        f = os.path.join(os.path.dirname(os.path.abspath(__file__)), "output", "img", f"my_good_{i + 1}.webp")
-        if os.path.exists(f):
-            return (f'<img src="{MY_IMG.format(f"my_good_{i + 1}")}" alt="" width="101" height="101" '
-                    f'style="flex:none;display:block;width:101px;height:101px;max-width:none;border-radius:12px;object-fit:cover;">')
-        return (f'<span style="flex:none;display:flex;align-items:center;justify-content:center;width:112px;height:112px;border-radius:12px;background:{tint[i]};">'
-                f'<img src="{STK.format("up_buy" if i % 2 == 0 else "down_calm")}" alt="" width="84" height="84" style="display:block;width:84px;height:84px;max-width:none;border-radius:0;"></span>')
-    ask = "".join(f'<div style="display:flex;flex-direction:row-reverse;align-items:center;gap:14px;margin:{0 if i == 0 else 10}px 0 0;padding:12px;'
-                  f'background:#fff;border:1px solid #E2E8F0;border-radius:12px;">{pic(i)}'
-                  f'<span style="min-width:0;flex:1 1 auto;padding-left:5px;"><span style="display:block;font-size:19px;line-height:28px;font-weight:700;color:#0F172A;word-break:keep-all!important;overflow-wrap:break-word!important;">{esc(q)}</span>'
-                  f'<span style="display:block;margin-top:2px;font-size:15px;line-height:22px;color:#333;white-space:normal;word-break:keep-all!important;overflow-wrap:break-word!important;">{esc(d)}</span></span></div>'
-                  for i, (q, d, a, t) in enumerate(HERO_ASK))
-    ask_head = big_head("등록하면 이런 걸 알 수 있어요", "question", "margin:18px 0 20px;padding-top:44px;border-top:2px dotted rgba(203,213,225,.7);")
+    ask = pic_cards([(q, d) for q, d, _, _ in HERO_ASK], MY_IMG, "my_good")
+    ask_head = big_head("등록하면 이런 걸 알 수 있어요", "bulb", "margin:18px 0 20px;padding-top:44px;border-top:2px dotted rgba(203,213,225,.7);")
     what_head = big_head("등록하면 볼 수 있는 5가지", "scale", "margin:49px 0 10px;").replace("border-radius:0;", "border-radius:0;position:relative;top:-2px;", 1)
     return (hero + ask_head + f'<div style="margin:0 0 8px;">{ask}</div>'
             + what_head + fold_rows(WHAT_NEW)
@@ -1057,16 +1066,6 @@ def prop_icon(k, px=22):
             f'style="display:block;flex:none;width:{px}px;height:{px}px;max-width:none;border-radius:0;">')
 
 
-def check_list(items):
-    """체크 목록 = 강좌 · Newfact 소개 페이지 체크 줄과 같은 꼴(체크 22 · 오른쪽에 제목 · 설명), 카드 · 바탕 없음 (12-18 사용자)."""
-    rows = "".join(f'<div style="display:flex;align-items:flex-start;gap:8px;margin:{0 if i == 0 else 16}px 0 0;">'
-                   f'<span style="flex:none;display:block;margin:1px 0 0;">{prop_icon("check")}</span>'
-                   f'<span style="min-width:0;"><span style="display:block;font-size:16px;line-height:24px;font-weight:700;color:#111;">{esc(t)}</span>'
-                   f'<span style="display:block;font-size:15px;line-height:22px;color:#333;white-space:normal;">{esc(d)}</span></span></div>'
-                   for i, (t, d) in enumerate(items))
-    return f'<div style="padding:0 {dk.ALIGN_PX}px;margin:0 0 8px;">{rows}</div>'
-
-
 def big_head(title, icon_key, margin):
     """체크 목록 위 구획 제목 — 앞에 소품 아이콘 36 · 글자 23 (12-18 사용자)."""
     return (dk.sub_label(title).replace("font-size:19px;line-height:29px;", "font-size:23px;line-height:36px;", 1)
@@ -1105,11 +1104,10 @@ def invest_start():
             f'<img src="{STK.format("up_buy")}" alt="" width="88" height="88" data-mi-char="1" style="position:absolute;left:34px;top:0;width:88px;height:88px;transition:opacity .12s ease;">'
             f'<img alt="" width="156" height="156" data-mi-gif="{MI_IMG.format("mi_up_phone")}" style="position:absolute;left:0;top:-60px;width:156px;height:156px;max-width:none;border-radius:0;opacity:0;transition:opacity .12s ease;"></div>'
             + btn("13px auto 0", "box-shadow:0 6px 16px rgba(249,115,22,.30);") + '</div></div>')
-    steps = [("종목 페이지에서 사고팔기", "종목 페이지 아래 모의투자 줄에서 수량을 넣어 주문합니다."),
-             ("장이 끝나면 체결", "주문한 뒤 처음 오는 장 마감 종가로 체결됩니다."),
-             ("MY 페이지에서 성적 보기", "자산 · 수익 · 거래가 매일 쌓이고, 시장과 나란히 비교됩니다.")]
-    icon = prop_icon
-    steps_html = check_list(steps)
+    steps = [("종목 페이지에서 사고팔아요", "종목 페이지 아래 모의투자 줄에서 수량을 넣어 주문합니다."),   # 제목 = 해요체 (12-20 사용자)
+             ("장이 끝나면 체결돼요", "주문한 뒤 처음 오는 장 마감 종가로 체결됩니다."),
+             ("MY 페이지에서 성적을 봐요", "자산 · 수익 · 거래가 매일 쌓이고, 시장과 나란히 비교됩니다.")]
+    steps_html = f'<div style="margin:0 0 8px;">{pic_cards(steps, MI_IMG, "mi_how")}</div>'   # 보유 종목 빈 화면 좋은 점 카드와 같은 꼴 (12-20 사용자)
     # 줄마다 = 앞 아이콘 · 이름 · 오른쪽 짧은 말 + 공식 접기 버튼, 누르면 옛 ? 툴팁 내용이 줄 아래로 펼쳐짐 (12-18 사용자)
     rules = [("pie", "수수료 · 세금 내기", "실전처럼 뗍니다",
               ["매매 수수료 : 키움증권 앱 기본, 한국 0.015% · 미국 0.25%", "환전 비용 : 1%", "증권거래세 : 한국 주식 매도 금액의 0.20%",
@@ -1132,7 +1130,7 @@ def invest_start():
     rule_rows = "".join(rule_row(i, *r) for i, r in enumerate(rules))
     card = lambda h: f'<div style="margin:0 0 8px;border-top:1px solid #E2E8F0;border-bottom:1px solid #E2E8F0;">{h}</div>'   # 카드 아님 = 위아래 구분선만, 줄 사이 구분선 (12-18 사용자)   # noqa: E731
     rule_head = big_head("실전과 같은 규칙", "scale", "margin:49px 0 10px;").replace("border-radius:0;", "border-radius:0;position:relative;top:-2px;", 1)   # 제목 앞 저울 · 위 여백 +15 · 글자 19 → 21 · 아이콘 26 → 31 (12-18 사용자)
-    how_head = big_head("어떻게 하나요?", "question", "margin:18px 0 20px;padding-top:44px;border-top:2px dotted rgba(203,213,225,.7);")   # 제목 앞 아이콘 (12-18 사용자) — 위 구분선은 하늘색 판이 흰색으로 끝나는 자리라 빼고 판 끝이 경계
+    how_head = big_head("이렇게 투자해요", "question", "margin:18px 0 20px;padding-top:44px;border-top:2px dotted rgba(203,213,225,.7);")   # 제목 앞 아이콘 (12-18 사용자) — 위 구분선은 하늘색 판이 흰색으로 끝나는 자리라 빼고 판 끝이 경계
     return (hero
             + how_head + steps_html
             + rule_head + card(rule_rows)   # 아래 시작 버튼은 뺌 (12-18 사용자)
