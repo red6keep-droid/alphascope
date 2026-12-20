@@ -43,12 +43,6 @@ def _usd_m(m):
     return f"{m * 100:,.0f}만 달러"
 
 
-def _url(sym):
-    if sym not in U.BY_SYM:
-        return None
-    return U.NVDA_REPORTS_URL if sym in U.REPORT_TYPE else U.page_url(sym)
-
-
 def _short(sym):
     """그래프 가로축 이름 — 한글 이름이 길면 티커."""
     nm = U.name(sym) if sym in U.BY_SYM else sym

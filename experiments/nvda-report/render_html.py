@@ -94,12 +94,6 @@ def _esc(t):
     return html_mod.escape(str(t), quote=False)
 
 
-def _signed(v, digits=2, suffix="%"):
-    if v is None:
-        return f'<span style="color:{MUTED};">—</span>'
-    return f'<span style="color:{UP if v >= 0 else DOWN};font-weight:bold;">{v:+.{digits}f}{suffix}</span>'
-
-
 WRAP_AT = 24   # 이보다 긴 글자 칸만 줄바꿈 허용 (어절 단위) — 나머지는 한 줄로
 
 
@@ -584,14 +578,6 @@ def year_tip(y):
             f"· 오늘 ${y['close']:,.2f} : {where}, 범위의 {max(0.0, min(100.0, y['pos_pct'])):.0f}% 지점")
 
 
-def vol_tip(vr):
-    now = ""
-    if vr is not None:
-        how = "평소보다 적게" if vr < 0.8 else "평소와 비슷하게" if vr < 1.5 else "평소보다 많이"
-        now = f"\n· 오늘 {vr:.1f}배 : {how} 거래됐다. 1.5배를 넘으면 관심이 몰린 날"
-    return "오늘 사고판 주식 수를 최근 한 달(20거래일) 평균과 견준 것" + now
-
-
 def sec_periods(a):
     """기간별 수익률 그래프 — 엔비디아(오름 빨강 · 내림 파랑)와 S&P 500(회색) 세로 막대."""
     ps = [p for p in a.get("periods") or [] if p.get("nvda") is not None]
@@ -602,11 +588,6 @@ def sec_periods(a):
     legend = _legend_chips([("엔비디아 상승", _PASTEL_UP), ("엔비디아 하락", _PASTEL_DN), ("S&P 500", _GRAY_BAR)])
     card = f'<div data-cards="1" style="margin:0 0 8px;"><span style="{MULTI}"><span style="display:block;padding:{_dk.CHART_CARD_PAD}px 12px 0;">{_dk.legend_top(chart, legend)}</span></span></div>'
     return _card_title("기간별 수익률 (%)", periods_tip(ps)) + card
-
-
-def _multi_single(rows):
-    """한 줄 카드 묶음 — `_multi` 와 같은 모양, 데스크톱 2열 없이 한 열."""
-    return _multi(rows).replace(' data-grid="2"', "", 1)
 
 
 def year_range_in(y, money, tip, high_days=None):
@@ -851,11 +832,6 @@ def brand_mark(around):
 
 
 BRAND_TITLE = f'<span data-brand-font="title" style="{BRAND_FONT}">{BRAND}</span>'   # 제목 · 카드 자리 = 크기 그대로, 글꼴만 로고 글꼴
-
-
-def brand_html(text, around):
-    """글 안 `AlphaScope` 를 문장 속 로고 꼴로 (나머지 글자는 그대로 이스케이프)."""
-    return _esc(text).replace(BRAND, brand_mark(around), 1)
 
 
 TOGETHER_Q = "Newfact 신호는?"   # 옛 흰 카드 `Alpha Scope 데이터로 함께 보기` → 강조 카드 (P206) → 로고 + `Alpha Scope 전망은?` (P208) → `신호는?`
@@ -1289,11 +1265,6 @@ def picks_card(name, ps, close, money, span=PICK_SPAN, together=""):
 
 DIR_WORD = {1: "▲ 상승 쪽", -1: "▼ 하락 쪽", 0: "중립"}
 DIR_COL = {1: UP, -1: DOWN}
-
-
-def _dir_html(d):
-    """방향 말 — ▲ 상승 쪽 빨강 굵게 · ▼ 하락 쪽 파랑 굵게 · 중립 검정 굵게 (가이드라인 3-3 증감 색 · 신호 용어 ▲ · ▼ · 중립)."""
-    return f'<b style="font-weight:700;color:{DIR_COL.get(d, "#111")};">{DIR_WORD[d]}</b>'
 
 
 def _b(s):
@@ -1900,16 +1871,6 @@ def sec_headline(a, n=None):
     return out
 
 
-def gap_tip(g):
-    now = ""
-    if g is not None:
-        side = "높게" if g > 0 else "낮게"
-        how = "전날 마감과 거의 같은 가격에 출발했다" if abs(g) < 0.5 else f"전날 마감보다 {'조금' if abs(g) < 2 else '크게'} {side} 출발했다"
-        now = f"\n· 오늘 {_tri(g, 2)} : {how}"
-    return ("오늘 장이 전날 마감 가격보다 얼마나 높게 또는 낮게 시작했는지" + now +
-            "\n· 참고 : 밤사이 뉴스와 해외 시장이 반영된 출발점. 차이가 크면 장 초반에 크게 흔들리기 쉽고, 장중에 메워지기도 한다")   #
-
-
 def rsi_tip(v):
     now = ""
     if v is not None:
@@ -2136,14 +2097,6 @@ def _state_card(title, state, theme, color, lines, new_html="", tip="", fold=Fal
             f'{inner}</div>')
 
 
-def _tip(text):
-    """규칙 툴팁 — 구분명 옆 ⓘ 아이콘. 글은 data-tip 속성에, 모양은 테마 CSS(`.post-body [data-tip]::after`, build_theme.py)가 그린다:
-    PC는 마우스를 올리면, 폰은 누르면(tabindex 포커스) 바로 뜬다. title 툴팁은 느리고 폰에서 안 떠서 쓰지 않는다."""
-    if not text:
-        return ""
-    return " " + _dk.tip(text)   # 출처(data-src)까지 공통 툴팁과 같게 (2026-10-20)   # 20px, 글자와 세로 가운데   # 툴팁 상자는 position:relative 인 제목 줄 기준 — 카드 폭 안에 들어간다
-
-
 def _sgn1(v):
     return f"{v:+.1f}".replace("-", "−")
 
@@ -2184,13 +2137,6 @@ def sector_lines(sf, bench):
 def sector_tip(bench):
     """업종 자금 카드 제목 옆 ? — 재는 것은 수익률 차이이고 실제 금액이 아님을 알린다."""
     return f"업종 ETF 수익률을 시장({bench})과 견준 값입니다. 실제로 들어오고 나간 금액을 센 것은 아닙니다."
-
-
-def sector_rule(sf):
-    pp, rel = config.SECTOR_FLOW_PP, sf["rel_pp"]
-    return (f"투자자 돈이 {sf['name']} 업계 주식으로 들어오는지 빠지는지, 최근 한 달 수익률을 시장과 견줘 본다\n"
-            f"· 오늘 {_sgn1(rel)}%p : {sf['n_pool']}개 업계 중 {sf['rank']}위, 시장보다 {abs(rel):.1f}%p {'앞섰다' if rel > 0 else '뒤처졌다'}\n"
-            f"· 나누는 법 : 시장보다 {pp:.0f}%p 넘게 앞서면 모이는 중, {pp:.0f}%p 넘게 뒤지면 빠져나가는 중, 그 사이는 뚜렷하지 않음")
 
 
 def regime_rule(mr):
@@ -2672,12 +2618,6 @@ def _rating_bar(n, rc):
     return _legend_bar(f"애널리스트 {n}명 의견", [(nm, rc.get(k, 0), bg, fg) for k, nm, bg, fg in RATING_PASTEL])
 
 
-def _ratio_bar(label, counts):
-    """뉴스 방향 막대: 긍정 · 부정 · 불확실 · 중립 (파스텔) — 애널리스트와 같은 범례 모양."""
-    total = sum(counts.values())
-    return _legend_bar(f"{label} {total}건", [(rr.DIR_KO[d], counts.get(d, 0), *BAR_PASTEL[d]) for d in ("positive", "negative", "uncertain", "neutral")])
-
-
 ACC_CHEV = ('<svg class="acc-chev" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" '
             'stroke-linecap="round" stroke-linejoin="round" style="flex:none;transition:transform .15s;"><path d="M4 6l4 4 4-4"/></svg>')
 
@@ -2708,16 +2648,6 @@ def _accordion(summary_html, body_html, open_=False, block=False):
             f'<summary style="display:flex;justify-content:space-between;align-items:center;gap:12px;padding:{_dk.SEP_GAP - _dk.VP - 1}px 12px;cursor:pointer;list-style:none;">'
             f'<span style="flex:1;min-width:0;display:flex;justify-content:space-between;gap:12px;">{summary_html}</span>{ACC_BTN}</summary>'
             f'<div style="padding:{_dk.SEP_GAP - _dk.VP - 1}px 12px;border-top:1px solid #E2E8F0;">{body_html}</div></details>')
-
-
-def direction_summary(a):
-    """뉴스 제목 옆 요약: 오늘 건수와 방향별 건수(%)."""
-    today = (a.get("direction_counts") or {}).get("today") or {}
-    total = sum(today.values())
-    if not total:
-        return ""
-    parts = [f"{rr.DIR_KO[d]} {today[d]} ({today[d] / total * 100:.0f}%)" for d in ("positive", "negative", "uncertain", "neutral") if today.get(d)]
-    return _esc(f"오늘 {total}건 · " + " · ".join(parts))
 
 
 BAR_GROUP_GAP = 24   # 뉴스 막대 묶음(오늘 · 최근 7일) 사이 보이는 여백
@@ -2876,28 +2806,6 @@ def _dn(d0, day):
     return "D-day" if dn == 0 else f"D{dn:+d}"
 
 
-def sec_upcoming(a):
-    """캘린더 — G 카드: 날짜 첫 칸, [종류 라벨] 내용, D-n."""
-    d0 = datetime.date.fromisoformat(a["day"])
-    rows = []
-    for c in a["upcoming"]:
-        extra = ""
-        if c["kind"] == "EARNINGS":
-            im = next((x["value"] for x in a["status"]["options"] if x["key"] == "implied_move_next_earnings"), None)
-            extra = f"예상 변동폭 ±{im:.1f}%" if im else ""   # implied move (가이드라인 3-4)
-        court = c["kind"] == "COURT"
-        kind = rr.KIND_KO.get(c["kind"], c["kind"]).replace("⚠ ", "")
-        label = _pill(kind, "uncertain" if court else "area") + _new(a, f"calendar:{c['kind']}:{c['day']}:{c['label']}")   # 라벨은 날짜 옆 · 새 일정은 N
-        tail = "".join(f'<span style="color:{SUB};white-space:nowrap;"> · {_esc(x)}</span>'
-                       for x in ("추정" if not c.get("confirmed", 1) else "", extra) if x)   # '추정'은 구분점 뒤 같은 줄, 줄바꿈 없음
-        name = (f'<span style="color:{WARN};">{_esc(c["label"])}</span>' if court else f'<span style="color:#111;">{_esc(c["label"])}</span>') + tail
-        dcol = WARN if court else "#111"
-        rows.append((f'<span style="color:{dcol};">{_esc(_d(c["day"]))}</span>', label, name, "", f'<span style="color:{dcol};">{_dn(d0, c["day"])}</span>'))
-    if not rows:
-        return _muted("잡힌 일정이 없습니다.")
-    return _gcard(rows)
-
-
 def _status_value(c, st):
     """상태판 값: 부호 있는 수치는 ▲▼, 임계 넘은 칸은 경고색, 없는 값은 — (이유는 보조 줄)."""
     if c["value"] is None or c["value"] == "":
@@ -2971,11 +2879,6 @@ def _group_card(a, group):
         v, sub = _status_value(c, st)
         rows.append((_esc(rr.LABEL_KO.get(c["key"], c["key"])), v, sub))
     return _ccard(rows) if rows else ""
-
-
-def sec_technical(a):
-    """기술 — 오늘 탭. 50·200일선, 52주 고점 대비, RSI, 이평 교차."""
-    return _group_card(a, "technical")
 
 
 NEWS_STAT_KO = {"news_count": "기사", "news_avg_7d": "7일 평균", "news_pending": "대기 문서"}   # 짧은 이름
@@ -3180,13 +3083,6 @@ def target_gauge(cells, close, m0=None, m2=None, wrap=True):
     if not wrap:   # 흰 카드는 부르는 쪽이 (analysts_block, P194)
         return gauge
     return f'<span style="{MULTI}margin:{pad}px 0;"><span style="display:block;padding:{pad}px 12px;">{gauge}</span></span>'   # 다른 막대 그래프처럼 흰색 카드 안에
-
-
-def checklist_summary(a):
-    """재무 제목 옆 안내: 기준 분기(가장 많이 쓰인 FY 분기) · ▲▼ 뜻."""
-    qs = [r.get("asof") for r in a["checklist"] if r.get("asof") and str(r["asof"]).startswith("FY")]
-    q = max(set(qs), key=qs.count) if qs else None
-    return _esc(f"기준 {q} 실적 · 수치별 기준일은 각 줄 아래 · ▲▼ 직전 분기 대비" if q else "▲▼ 직전 분기 대비")
 
 
 def sec_checklist(a):

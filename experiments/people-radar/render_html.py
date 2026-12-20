@@ -125,10 +125,6 @@ def kst_hm(utc_iso):
     return dk.news_when(utc_iso)   # 모든 리포트 같은 `11.06 06:18` (2026-11-07, 옛 `10-23 01:26`)
 
 
-def _topic(t):
-    return config.TOPIC_KO.get(t, t)
-
-
 def _dir_pill(d):
     """발언 쪽 라벨 = 요약 카드와 같은 상자 `▲ 상승 의견` · `▼ 하락 의견` · `— 중립` (people_section.dir_box)."""
     import people_section
@@ -235,28 +231,6 @@ def _path_line(s, card):
     if not why:   # AI 구절이 없으면 `관련 종목 : 로켓랩(RKLB)` — 옛 `로켓랩(RKLB) : 관심 경로`
         return [_sub(dk.keep_tone(f'{paths.related_label(pth["assets"])} : {names}'), "#111")] + krl
     return [_sub(dk.keep_tone(f'{names} : {_esc(why)}'), "#111")] + krl
-
-
-def _reaction_line(s):
-    """`그날 시장 : 10-23 · 유가(WTI) −1.2% · 에너지 업종(XLE) +0.8% (평소의 1.6배)` — 등락은 dk.tint 가 색을 칠한다. 종가 전이면 "장 마감 뒤 표시"."""
-    r = s.get("reaction")
-    if not r:
-        return []
-    parts = []
-    for a in r["assets"]:
-        if a.get("pending"):
-            continue
-        v = f'{a["bp"]:+.1f}bp' if "bp" in a else f'{a["ret"]:+.2f}%'
-        rel = f' (평소의 {a["rel"]}배)' if a.get("rel") and a["rel"] >= REL_BIG else ""
-        parts.append(f'{paths.asset_label(a["symbol"])} {v}{rel}')
-    basis = " (보도 기준)" if s["source_kind"] != "primary" else ""
-    m = r.get("market")
-    if parts and m:
-        parts.append(f'시장 전체 S&P 500 {m["ret"]:+.2f}%')   # 비교 대상 — 그 자산만 움직였는지, 시장이 다 같이 움직였는지
-    if not parts:
-        return [_sub(f'<b style="color:#111;">그날 시장</b>{_esc(basis)} : {_esc(r["day"][5:].replace("-", "."))} 장 마감 뒤 표시', "#111")]
-    text = f'<b style="color:#111;">그날 시장</b>{_esc(basis)} : {_esc(r["day"][5:].replace("-", "."))} · ' + _esc(" · ".join(parts))
-    return [_sub(dk.tint(text), "#111")]
 
 
 def _novelty_line(s):
@@ -429,14 +403,6 @@ def sec_people_list(r, cards, lead=""):
     rows = [_list_row(p, cards, i == 0, u) for i, p in enumerate(r["people"])]
     credit = photo_credit([p["speaker"] for p in r["people"]], {p["speaker"]: p["name_ko"] for p in r["people"]})
     return f'<div data-people-list="1" style="margin:0 0 8px;">{"".join(rows)}</div>' + lead + credit   # 건수 안내 줄 = 목록 아래 · 사진 출처 위
-
-
-def _head_row(title, body_html, first, right=""):
-    return (f'<span style="display:block;padding:{17 - dk.VP}px 12px;{"" if first else dk.MULTI_SEP}">'
-            f'<span style="display:flex;justify-content:space-between;align-items:baseline;gap:12px;">'
-            f'<span style="font-weight:700;color:#111;font-size:16px;line-height:22px;">{_esc(title)}</span>'
-            + (f'<span style="text-align:right;color:{dk.SUB};font-size:{dk.TINY};line-height:{dk.LH_TINY};">{right}</span>' if right else "")
-            + f'</span><span style="display:block;margin-top:4px;">{body_html}</span></span>')
 
 
 def _person_cards(r):

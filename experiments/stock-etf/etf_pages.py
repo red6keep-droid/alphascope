@@ -341,17 +341,6 @@ def pct(v):
     return f"{v:+.1f}%".replace("-", "−")
 
 
-def line_card(name, days, c, bench_days_close, bench_name):
-    bc = [bench_days_close.get(d) for d in days]
-    first = next((y for y in bc if y is not None), None)
-    if first is None:
-        return ""
-    bc = [x if x is not None else first for x in bc]
-    series = [(name, [(x / c[0] - 1) * 100 for x in c], dk.CHART_MAIN, "solid"),   # 그래프 색 = 가이드라인 4절 (주인공 주황 · 비교 회색 점선)
-              (bench_name, [(x / bc[0] - 1) * 100 for x in bc], dk.CHART_CMP, "dash")]
-    return dk.trend_card("1년 수익률", dk.month_ticks(days), series, pct)
-
-
 E_MOCK, E_REAL = ("<!--etf-mock-->", "<!--/etf-mock-->"), ("<!--etf-real-->", "<!--/etf-real-->")
 MOCK_AVG = 0.97   # 목업에만 보이는 `내 평단 (예시)` = 마지막 종가의 97% — 실제 페이지엔 없다(회원 본인 화면에서만 브라우저가 그린다, 회원 기능 때)
 

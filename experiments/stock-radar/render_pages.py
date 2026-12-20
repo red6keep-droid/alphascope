@@ -57,10 +57,6 @@ def cap_text(c):
     return f"{c / 1e8:,.0f}억 달러"
 
 
-def updated_line(a):
-    return _dk.muted(f"마지막 갱신 {_dk.day(a['day'])} 장 마감 기준")
-
-
 def wrap(body):
     html = _dk.align_titles(_dk.WRAP_OPEN + body + _dk.WRAP_CLOSE)
     return _dk.formal(_dk.fix_colons(html))   # 카드 밖 구획 제목은 좌측 기준선(ALIGN_PX) · 반말 문장 끝은 합니다체
@@ -801,10 +797,6 @@ def _rename(x, name):
     if isinstance(x, (list, tuple)):
         return type(x)(_rename(v, name) for v in x)
     return x
-
-
-def _sub_head(t):
-    return f'<span style="display:block;margin:10px 0 6px;font-weight:700;color:#111;font-size:{_dk.NAME};">{R._esc(t)}</span>'
 
 
 def _picks(s):
