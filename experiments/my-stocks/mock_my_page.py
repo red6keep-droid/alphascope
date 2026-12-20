@@ -625,7 +625,7 @@ def fold_rows(rules):
 def pic_cards(items, img_fmt, prefix):
     """그림 카드 줄 — 줄마다 흰 카드(테두리 · 둥근 12) 안에 왼쪽 글(제목 19 굵게 · 한 줄 설명 15) · 오른쪽 그림 101.
     보유 종목 빈 화면 `등록하면 이런 걸 알 수 있어요` · 모의투자 시작 전 `이렇게 투자해요` 가 같이 쓴다(12-20 사용자 `동일하게`).
-    그림 101(10% 작게) · 글 칸 왼쪽 여백 +5 · 제목 · 설명은 낱말 단위 줄바꿈 = 블로그 전체 글자 단위 규칙(body * !important)의 예외(12-20 사용자).
+    그림 101(10% 작게) · 글 칸 왼쪽 여백 10 · 제목 · 설명은 낱말 단위 줄바꿈 = 블로그 전체 글자 단위 규칙(body * !important)의 예외(12-20 사용자).
     그림 = {prefix}_1 ~ n.webp(사용자 그림 한 장을 칸마다 자른 것, 흰 바탕), 아직 없으면 연한 바탕 + 스티커를 임시로."""
     tint = ("#E8F3FF", "#FFF1E0", "#F1ECFF", "#E6F6EC")
     W = "word-break:keep-all!important;overflow-wrap:break-word!important;"
@@ -640,7 +640,7 @@ def pic_cards(items, img_fmt, prefix):
                 f'<img src="{STK.format("up_buy" if i % 2 == 0 else "down_calm")}" alt="" width="76" height="76" style="display:block;width:76px;height:76px;max-width:none;border-radius:0;"></span>')
     return "".join(f'<div style="display:flex;flex-direction:row-reverse;align-items:center;gap:14px;margin:{0 if i == 0 else 10}px 0 0;padding:12px;'
                    f'background:#fff;border:1px solid #E2E8F0;border-radius:12px;">{pic(i)}'
-                   f'<span style="min-width:0;flex:1 1 auto;padding-left:5px;"><span style="display:block;font-size:19px;line-height:28px;font-weight:700;color:#0F172A;{W}">{esc(q)}</span>'
+                   f'<span style="min-width:0;flex:1 1 auto;padding-left:10px;"><span style="display:block;font-size:19px;line-height:28px;font-weight:700;color:#0F172A;{W}">{esc(q)}</span>'
                    f'<span style="display:block;margin-top:2px;font-size:15px;line-height:22px;color:#333;white-space:normal;{W}">{esc(d)}</span></span></div>'
                    for i, (q, d) in enumerate(items))
 
@@ -1104,9 +1104,9 @@ def invest_start():
             f'<img src="{STK.format("up_buy")}" alt="" width="88" height="88" data-mi-char="1" style="position:absolute;left:34px;top:0;width:88px;height:88px;transition:opacity .12s ease;">'
             f'<img alt="" width="156" height="156" data-mi-gif="{MI_IMG.format("mi_up_phone")}" style="position:absolute;left:0;top:-60px;width:156px;height:156px;max-width:none;border-radius:0;opacity:0;transition:opacity .12s ease;"></div>'
             + btn("13px auto 0", "box-shadow:0 6px 16px rgba(249,115,22,.30);") + '</div></div>')
-    steps = [("종목 페이지에서 사고팔아요", "종목 페이지 아래 모의투자 줄에서 수량을 넣어 주문합니다."),   # 제목 = 해요체 (12-20 사용자)
-             ("장이 끝나면 체결돼요", "주문한 뒤 처음 오는 장 마감 종가로 체결됩니다."),
-             ("MY 페이지에서 성적을 봐요", "자산 · 수익 · 거래가 매일 쌓이고, 시장과 나란히 비교됩니다.")]
+    steps = [("종목 페이지에서 거래해 보세요", "종목 페이지 아래 모의투자 줄에서 수량을 넣어 주문합니다."),   # 제목 = 사용자 문구 그대로 (12-20)
+             ("장이 끝나면 체결됩니다", "주문한 뒤 처음 오는 장 마감 종가로 체결됩니다."),
+             ("MY 페이지에서 확인해 보세요", "자산 · 수익 · 거래가 매일 쌓이고, 시장과 나란히 비교됩니다.")]
     steps_html = f'<div style="margin:0 0 8px;">{pic_cards(steps, MI_IMG, "mi_how")}</div>'   # 보유 종목 빈 화면 좋은 점 카드와 같은 꼴 (12-20 사용자)
     # 줄마다 = 앞 아이콘 · 이름 · 오른쪽 짧은 말 + 공식 접기 버튼, 누르면 옛 ? 툴팁 내용이 줄 아래로 펼쳐짐 (12-18 사용자)
     rules = [("pie", "수수료 · 세금 내기", "실전처럼 뗍니다",
