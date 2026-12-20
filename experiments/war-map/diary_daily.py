@@ -183,22 +183,13 @@ def with_records(df, mkt):
     return df
 
 
-def _naver_rows(start, end):
-    """네이버 코스피 일봉 {날: [시, 고, 저, 종]}."""
-    import requests
-    url = ("https://api.finance.naver.com/siseJson.naver?symbol=KOSPI&requestType=1"
-           f"&startTime={start:%Y%m%d}&endTime={end:%Y%m%d}&timeframe=day")
-    txt = requests.get(url, headers={"User-Agent": "Mozilla/5.0"}, timeout=10).text
-    rows = re.findall(r'\["(\d{8})",\s*([0-9.]+),\s*([0-9.]+),\s*([0-9.]+),\s*([0-9.]+)', txt)
-    return {f"{d[:4]}-{d[4:6]}-{d[6:]}": [float(o), float(h), float(lo), float(c)] for d, o, h, lo, c in rows if float(c) > 0}
-
-
 def _fallback_rows(mkt, start):
     """예비 출처 일봉 {날: [시, 고, 저, 종]} · 출처 이름. 한국 = 네이버, 미국 = price_source 사슬(FRED → Polygon → Twelve Data → Alpha Vantage)."""
-    if mkt == "kr":
-        return _naver_rows(start, dt.datetime.now(KST).date()), "네이버"
     sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
     import price_source
+    if mkt == "kr":
+        rows = price_source.naver_bars(INDEX[mkt], start, dt.datetime.now(KST).date())
+        return {d: [b["open"], b["high"], b["low"], b["close"]] for d, b in rows.items() if b["close"] > 0}, "네이버"
     why = []
     rows = price_source.daily_bars(INDEX[mkt], start=start.isoformat(), why=why)
     if not rows and why:

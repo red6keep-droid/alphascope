@@ -23,6 +23,7 @@ import universe_kr as U
 
 BASE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(BASE, ".."))
+import price_source  # noqa: E402 — 네이버 일봉(야후 빈 날 · 마지막 봉 대조)
 import notify  # noqa: E402
 import etf_universe  # noqa: E402  — 회원 `내 종목` ETF, 가격만 (2026-11-12)
 
@@ -125,36 +126,6 @@ def _bars_parse(df, symbols):
     return out
 
 
-NAVER_INDEX = {U.BENCH: "KOSPI", U.KOSDAQ: "KOSDAQ"}
-
-
-def _naver_code(sym):
-    if sym in NAVER_INDEX:
-        return NAVER_INDEX[sym]
-    code = sym.split(".")[0]
-    return code if sym.endswith((".KS", ".KQ")) and len(code) == 6 else None
-
-
-def _naver_bars(sym, start, end):
-    """네이버 일봉(수정 전 가격) — {날짜: 봉}. 못 받으면 빈 dict. 무료 · 키 없음."""
-    code = _naver_code(sym)
-    if not code:
-        return {}
-    url = (f"https://api.finance.naver.com/siseJson.naver?symbol={code}&requestType=1"
-           f"&startTime={start.replace('-', '')}&endTime={end.replace('-', '')}&timeframe=day")
-    try:
-        txt = requests.get(url, headers={"User-Agent": "Mozilla/5.0"}, timeout=10).text
-    except Exception as e:   # noqa: BLE001
-        print(f"[kr] 네이버 {sym} 실패: {str(e)[:80]}")
-        return {}
-    out = {}
-    for m in re.finditer(r'\["(\d{8})",\s*([0-9.]+),\s*([0-9.]+),\s*([0-9.]+),\s*([0-9.]+),\s*([0-9.]+)', txt):
-        d, o, h, lo, c, v = m.groups()
-        day = f"{d[:4]}-{d[4:6]}-{d[6:]}"
-        out[day] = {"day": day, "open": float(o), "high": float(h), "low": float(lo), "close": float(c), "adj": float(c), "volume": float(v)}
-    return out
-
-
 def _kis_need_out(need, last_day, path=None):
     """네이버가 마지막 봉을 못 준 종목 → 한국투자증권 확인 대상 파일.
     path = 인자 또는 환경 KIS_NEED_OUT(워크플로가 /tmp 에 지정) — 없으면 안 씀. 늘 씀(0개면 빈 bars) → 워크플로가 0이면 VPN · 한국투자증권 건너뜀.
@@ -180,7 +151,7 @@ def _fill_gaps(bars, span=10):
     """빈 중간 날짜 메우기. 11-26 아침 야후 코스피 · 코스닥 일봉에 11-25 가 빠지고 11-26 장중 봉만 있었다
     — 마지막 봉 대조(_fix_last)는 맨 끝 봉만 보므로 못 잡는다. 장 날짜 = 최근 span 일 동안 한국 줄 절반 이상에 있는 날.
     그 날이 빠진 줄만 네이버에서 받아 끼운다(평소 추가 호출 0). adj 는 바로 앞 봉의 adj/종가 비율을 지킨다."""
-    kr = {s: bs for s, bs in bars.items() if bs and _naver_code(s)}
+    kr = {s: bs for s, bs in bars.items() if bs and price_source.naver_code(s)}
     if len(kr) < 2:
         return bars
     count = {}
@@ -194,7 +165,7 @@ def _fill_gaps(bars, span=10):
         miss = [d for d in days if d not in have and d > bs[0]["day"]]
         if not miss:
             continue
-        nav = _naver_bars(s, miss[0], miss[-1])
+        nav = price_source.naver_bars(s, miss[0], miss[-1])
         time.sleep(0.3)
         got = [nav[d] for d in miss if d in nav]
         for v in got:
@@ -222,11 +193,11 @@ def _fix_last(bars, need_out=None):
     last_day = max(b[-1]["day"] for b in bars.values() if b)
     changed, added, failed, need, n_chk = [], [], [], {}, 0
     for s, bs in bars.items():
-        if not bs or not _naver_code(s):
+        if not bs or not price_source.naver_code(s):
             continue
         t = bs[-1]
         keys = ("open", "high", "low", "close")   # 거래량은 대조 안 함 — 한국투자증권은 시간외까지 넣어 늘 조금 다르다(11-23 KODEX 200 29,581,658 vs 네이버 · 야후 28,980,975)
-        nav = _naver_bars(s, t["day"], last_day)   # 네이버 = 대조 겸 값
+        nav = price_source.naver_bars(s, t["day"], last_day)   # 네이버 = 대조 겸 값
         time.sleep(0.3)
         if t["day"] not in nav:   # 네이버도 못 받음 → 한국투자증권 확인 대상(맨 뒤)
             need[s] = t

@@ -18,11 +18,13 @@
     price_source.quote(symbol)                  # {"price", "prev", "change_pct", "volume", "date", "source", ["day_high","day_low"]} 또는 None
     price_source.daily_bars(symbol, start)      # [{"day","open","high","low","close","volume"}, ...] 오래된 날이 앞. 없으면 []
     price_source.daily_closes(symbol, start)    # [(day, close), ...]  (호환)
+    price_source.naver_bars(symbol, start, end) # 한국 지수 · 종목 네이버 일봉 {날짜: 봉}. 없으면 {}
     price_source.intraday_bars(symbol, "15min") # 오늘 분봉 [{"t","o","h","l","c","v"}] — Twelve Data 만 (Polygon 무료는 EOD)
 """
 
 import datetime
 import os
+import re
 import time
 
 import requests
@@ -380,6 +382,39 @@ def daily_bars(symbol, start=None, after=None, why=None):
         if why is not None and name != "FRED":
             why.append(f"{name} 빈 값")
     return []
+
+
+NAVER_INDEX = {"^KS11": "KOSPI", "^KQ11": "KOSDAQ"}
+
+
+def naver_code(symbol):
+    """네이버 일봉을 받을 수 있는 한국 심볼이면 네이버 코드(지수 = KOSPI · KOSDAQ, 종목 = 여섯 자리), 아니면 None."""
+    if symbol in NAVER_INDEX:
+        return NAVER_INDEX[symbol]
+    code = symbol.split(".")[0]
+    return code if symbol.endswith((".KS", ".KQ")) and len(code) == 6 else None
+
+
+def naver_bars(symbol, start, end, why=None):
+    """네이버 일봉(수정 전 가격) {날짜: {"day","open","high","low","close","adj","volume"}} — 한국 지수 · 종목의 예비. 무료 · 키 없음.
+    start · end = 날짜(`2026-12-01` 글자 또는 date). 네이버가 받지 않는 심볼 · 못 받은 때는 {} (까닭은 로그와 why 목록에)."""
+    code = naver_code(symbol)
+    if not code:
+        return {}
+    a, b = (str(x).replace("-", "") for x in (start, end))
+    url = f"https://api.finance.naver.com/siseJson.naver?symbol={code}&requestType=1&startTime={a}&endTime={b}&timeframe=day"
+    try:
+        txt = requests.get(url, headers={"User-Agent": "Mozilla/5.0"}, timeout=10).text
+    except Exception as e:  # noqa: BLE001
+        print(f"[price_source] {symbol} 네이버 실패: {str(e)[:80]}")
+        if why is not None:
+            why.append(f"네이버 {e}"[:60])
+        return {}
+    out = {}
+    for d, o, h, lo, c, v in re.findall(r'\["(\d{8})",\s*([0-9.]+),\s*([0-9.]+),\s*([0-9.]+),\s*([0-9.]+)(?:,\s*([0-9.]+))?', txt):
+        day = f"{d[:4]}-{d[4:6]}-{d[6:]}"
+        out[day] = {"day": day, "open": float(o), "high": float(h), "low": float(lo), "close": float(c), "adj": float(c), "volume": float(v or 0)}
+    return out
 
 
 def daily_closes(symbol, start=None):

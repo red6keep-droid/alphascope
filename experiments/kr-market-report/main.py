@@ -33,6 +33,7 @@ C = importlib.util.module_from_spec(_spec)   # 데일리 cards.py — 같은 이
 _spec.loader.exec_module(C)
 sys.modules["daily_cards"] = C   # 시장 상태판(market_state)이 같은 모듈을 쓴다
 sys.path.insert(0, os.path.join(_HERE, ".."))
+import price_source  # noqa: E402 — 네이버 일봉(지수 시가 예비)
 import market_state as MS  # noqa: E402 — 오늘 탭 끝 `큰 흐름` 시장 상태판 (2026-11-29)
 _spec = importlib.util.spec_from_file_location("chart_spx", os.path.join(_HERE, "..", "daily-report", "chart_spx.py"))
 CS = importlib.util.module_from_spec(_spec)   # 데일리 S&P 500 그래프 — 같은 모양으로 코스피
@@ -86,31 +87,11 @@ def _count_year(vals, v):
     return sum(1 for x in past if x >= abs(v)), len(past)
 
 
-NAVER_INDEX = {U.BENCH: "KOSPI", U.KOSDAQ: "KOSDAQ"}
-
-
-def _naver_open(sym, day):
-    """네이버 지수 일봉의 시가 — 야후가 그날 지수 시가를 0 으로 줄 때 채운다(2026-11-23 코스피 · 코스닥 open 0.0 → 리포트 멈춤). 못 받으면 None."""
-    code = NAVER_INDEX.get(sym)
-    if not code:
-        return None
-    import requests   # yfinance 의존성으로 늘 깔려 있다
-    d = day.replace("-", "")
-    url = f"https://api.finance.naver.com/siseJson.naver?symbol={code}&requestType=1&startTime={d}&endTime={d}&timeframe=day"
-    try:
-        txt = requests.get(url, headers={"User-Agent": "Mozilla/5.0"}, timeout=10).text
-        m = re.search(r'\["%s",\s*([0-9.]+)' % d, txt)
-        v = float(m.group(1)) if m else 0.0
-        return v if v > 0 else None
-    except Exception as e:   # noqa: BLE001 — 예비 출처라 실패해도 리포트는 계속
-        print(f"[지수 시가] 네이버 {code} {day} 실패: {e}")
-        return None
-
-
 def index_day(bars, sym=None):
     """하루 = 시가 갭(전일 종가 → 시가, 밤사이 몫) + 장중(시가 → 종가, 한국장 몫). 평소 범위는 종목 페이지와 같은 자(A.normal_range)."""
     if not bars[-1].get("open"):
-        o = _naver_open(sym, bars[-1]["day"])
+        day = bars[-1]["day"]   # 야후가 그날 지수 시가를 0 으로 줄 때 네이버 일봉의 시가로 채운다(못 받으면 그대로)
+        o = (price_source.naver_bars(sym, day, day).get(day) or {}).get("open") or None
         print(f"[지수 시가] {sym} {bars[-1]['day']} 야후 시가 없음 → 네이버 {o}")
         if o:
             bars = bars[:-1] + [dict(bars[-1], open=o)]

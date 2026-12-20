@@ -35,6 +35,7 @@ sys.path.insert(0, os.path.join(BASE, ".."))
 sys.path.insert(0, os.path.join(BASE, "..", "daily-report"))
 sys.path.insert(0, os.path.join(BASE, "..", "market-commentary"))
 import news_render as NR  # noqa: E402
+import price_source  # noqa: E402
 sys.path.insert(0, os.path.join(BASE, "..", "news_images"))
 import dir_check as DC  # noqa: E402   방향 검사(기록만, 11-30) — 수집기 방향 칸을 Groq GPT-OSS 20B 에 한 번 더 묻는다. 글을 막지 않는다
 import photo_pick as PP  # noqa: E402   자료 사진 — 사진 목록 photo_index.json · 사진 = photo.newfact.app
@@ -130,26 +131,6 @@ def read_links():
 _closes = {}
 
 
-NAVER_INDEX = {"^KS11": "KOSPI", "^KQ11": "KOSDAQ"}
-
-
-def _naver_closes(sym, days=20):
-    """네이버 일봉 종가 {날짜: 종가} 최근 days 일 — 한국 지수 · 종목의 예비(collect_kr 와 같은 출처 · 같은 주소). 못 받으면 {}."""
-    code = NAVER_INDEX.get(sym) or (sym.split(".")[0] if sym.endswith((".KS", ".KQ")) else None)
-    if not code:
-        return {}
-    end = kst_now().date()
-    start = end - datetime.timedelta(days=days)
-    url = (f"https://api.finance.naver.com/siseJson.naver?symbol={code}&requestType=1"
-           f"&startTime={start:%Y%m%d}&endTime={end:%Y%m%d}&timeframe=day")
-    try:
-        txt = urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"}), timeout=10).read().decode("utf-8", "ignore")
-    except Exception as e:  # noqa: BLE001
-        log(f"네이버 못 받음 {sym}: {str(e)[:80]}")
-        return {}
-    return {f"{d[:4]}-{d[4:6]}-{d[6:]}": float(c) for d, c in re.findall(r'\["(\d{8})",\s*[0-9.]+,\s*[0-9.]+,\s*[0-9.]+,\s*([0-9.]+)', txt)}
-
-
 def closes_of(sym):
     """[(날짜, 종가)] 1년. 사슬 = 블로그 시세 규칙과 같게:
     한국 지수 · 종목 = 야후 → 네이버(최근 20일 — 빈 날짜를 메우고 다른 종가는 네이버 값으로, collect_kr._fix_last 와 같은 규칙.
@@ -163,7 +144,8 @@ def closes_of(sym):
             rows = [(str(i.date()), float(v)) for i, v in h.items()]
         except Exception as e:  # noqa: BLE001
             log(f"야후 못 받음 {sym}: {str(e)[:80]}")
-        nav = _naver_closes(sym)
+        today = kst_now().date()
+        nav = {d: b["close"] for d, b in price_source.naver_bars(sym, today - datetime.timedelta(days=20), today).items()}
         if nav:
             have = dict(rows)
             fixed = [d for d, c in nav.items() if d not in have or abs(have[d] - c) > 1e-6 * max(1.0, c)]
@@ -171,9 +153,8 @@ def closes_of(sym):
                 have.update(nav)
                 rows = sorted(have.items())
                 log(f"{sym} 네이버로 메움 · 바꿈: {', '.join(sorted(fixed)[-5:])}")
-        elif not rows and not NAVER_INDEX.get(sym) and not sym.endswith((".KS", ".KQ")):
+        elif not rows and not price_source.naver_code(sym):
             try:
-                import price_source
                 rows = price_source.daily_closes(sym, str(kst_now().date() - datetime.timedelta(days=370)))
                 if rows:
                     log(f"{sym} 야후 대신 예비 사슬 {len(rows)}일")
