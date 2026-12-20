@@ -1,0 +1,32 @@
+{
+ "id": "EH-2026-019",
+ "slug": "forecast-2026-019",
+ "title": "하나금융지주 급락, 반등할까 더 빠질까?",
+ "kind": "after",
+ "registered": "2026-12-14",
+ "event": "12.11 하나금융지주 급락",
+ "event_day": null,
+ "ruler": "하나금융지주 vs 업종",
+ "line": 3.0,
+ "unit": "%p",
+ "gap": -3.1,
+ "pick": null,
+ "pick_prob": null,
+ "market_prob": null,
+ "rules": "EH-2026-12-04",
+ "scenarios": [
+  {
+   "cond": "반등한다",
+   "name": "하나금융지주 반등",
+   "dir": 1,
+   "win": "하나금융지주가 급락 폭(3.1%p)의 절반을 회복한다"
+  },
+  {
+   "cond": "지속한다",
+   "name": "하나금융지주 하락 지속",
+   "dir": -1,
+   "win": "하나금융지주가 급락 뒤 3%p 더 빠진다"
+  }
+ ],
+ "sha256": "a7f7588fa2aa4fdbbd9ce3c50969df7c4b0087505567021ee14b61f1a7bea3db"
+}

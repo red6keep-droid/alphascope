@@ -1,0 +1,170 @@
+{
+  "updated_at": "2026-12-20 12:46:49 UTC",
+  "items": [
+    {
+      "title": "New Berkshire buys push its Delta stake above 10%",
+      "source": "CNBC",
+      "link": "https://www.cnbc.com/2026/12/20/new-berkshire-buys-push-its-delta-stake-above-10percent.html",
+      "published": "2026-12-20 12:30:21",
+      "title_ko": "새로운 버크셔의 매수로 델타항공 지분율 10% 상회",
+      "summary_ko": "9월 30일 3분기 말 이후 지분 확대",
+      "lines": [
+        "버크셔 해서웨이의 델타항공 지분 10% 돌파",
+        "500만 주 이상 추가 매입으로 총 6,960만 주 보유",
+        "지분 가치 약 57억 달러 기록"
+      ]
+    },
+    {
+      "title": "젠슬러 2027 디자인 전망 발표",
+      "title_ko": "젠슬러 2027 디자인 전망 발표",
+      "summary_ko": "젠슬러가 2027 디자인 전망을 통해 오피스, 주거, 경기장 등 공간 디자인의 변화 방향을 제시함",
+      "source": "블룸버그",
+      "link": "https://www.youtube.com/watch?v=YzVIdZ_TSG4",
+      "published": "2026-12-19 18:31:42",
+      "kind": "media",
+      "tag": "기업 사건",
+      "direction": "positive",
+      "n_channels": 1,
+      "lines": [
+        "젠슬러 2027 디자인 전망 발표",
+        "젠슬러 엘리자베스 브링크 발언 : 오피스 시장에서 통합과 축소 추세가 줄고 인재 유치와 업무 몰입을 위한 수요 회복 예상",
+        "젠슬러 조던 골드스타인 발언 : 건축 설계 산업에서 AI 도입으로 사전 데이터 수집과 예측 분석 활용이 대폭 확대되는 추세"
+      ]
+    },
+    {
+      "title": "스포츠 경기장 및 주변 지구 복합 개발",
+      "title_ko": "스포츠 경기장 및 주변 지구 복합 개발",
+      "summary_ko": "스포츠 경기장과 주변 지역이 경기일뿐만 아니라 연중 상업과 여가가 어우러지는 복합 공간으로 재탄생함",
+      "source": "블룸버그",
+      "link": "https://www.youtube.com/watch?v=YzVIdZ_TSG4",
+      "published": "2026-12-19 18:31:42",
+      "kind": "media",
+      "tag": "기업 사건",
+      "direction": "positive",
+      "n_channels": 1,
+      "lines": [
+        "M&T 스타디움 3년 리포지셔닝 완료",
+        "젠슬러 엘리자베스 브링크 발언 : 스포츠 경기장 주변 지역이 경기일 외에도 다양한 활동이 가능한 도시의 중심지로 변화",
+        "젠슬러 조던 골드스타인 발언 : 팬들의 관람 경험 변화에 맞춰 경기장 체류 시간을 늘리는 방향으로 시설 투자 확대"
+      ]
+    },
+    {
+      "title": "From market rout to rally: How we navigated Wall Street's wild week in stocks",
+      "title_ko": "시장 급락에서 반등까지: 월스트리트의 격동적인 주식 주간을 헤쳐나간 방법",
+      "summary_ko": "친구의 큰 업무 성과에 묘한 감정이 들어도 나쁜 사람이 아니다, 전문가가 전하는 대처법",
+      "source": "CNBC",
+      "link": "https://www.cnbc.com/investingclub/2026/12/19/from-market-rout-to-rally-how-we-navigated-wall-streets-wild-week-in-stocks.html",
+      "published": "2026-12-19 18:19:58",
+      "tag": "그 밖",
+      "bundle": 4,
+      "lines": [
+        "시장 급락에서 반등까지: 월스트리트의 격동적인 주식 주간을 헤쳐나간 방법",
+        "친구의 큰 업무 성과에 묘한 감정이 들어도 나쁜 사람이 아니다, 전문가가 전하는 대처법",
+        "30세를 앞둔 Z세대, 어른이 될 준비를 느끼다. 세상이 과연 허락할까?",
+        "연 4만 4천 달러 벌며 틱톡 스타를 꿈꾸는 우체부: '충족된 삶을 만들 기회가 있다면 최선을 다하고 싶다'"
+      ]
+    },
+    {
+      "title": "대만 반도체 생산 관련 트럼프 발언",
+      "title_ko": "대만 반도체 생산 관련 트럼프 발언",
+      "summary_ko": "트럼프 대통령이 첨단 반도체가 중국에서 만들어진다고 발언해 대만과 반도체 업계의 우려를 낳았",
+      "source": "블룸버그",
+      "link": "https://www.youtube.com/watch?v=mA0vjG_0EwA",
+      "published": "2026-12-19 17:16:01",
+      "kind": "media",
+      "tag": "규제 · 산업정책",
+      "direction": "negative",
+      "n_channels": 1,
+      "lines": [
+        "트럼프 대통령이 칩이 중국에서 만들어진다고 발언함",
+        "블룸버그 아담 페러 발언 : 대만 TSMC의 반도체 생산이 미국 경제와 AI 산업에 필수적임을 지적함",
+        "블룸버그 아담 페러 발언 : 대만과 첨단 반도체 생산을 명시적으로 연관 지은 발언은 베이징에서 환영받겠지만 타이베이 정부에는"
+      ]
+    },
+    {
+      "title": "How a bootleg console-only version of GTA VI got running on PCs, thanks in part to AI",
+      "source": "CNBC",
+      "link": "https://www.cnbc.com/2026/12/19/gta-6-ai-pc-builds.html",
+      "published": "2026-12-19 14:59:19",
+      "title_ko": "인공지능의 도움으로 PC에서 GTA VI의 비공식 콘솔 전용 버전이 실행된 과정",
+      "summary_ko": "공식 출시 부재 속 팬들이 인공지능을 활용",
+      "lines": [
+        "11월 19일 플레이스테이션과 엑스박스로 출시",
+        "첫날 소매 판매액 37억 9000만 달러 기록"
+      ]
+    },
+    {
+      "title": "Congress could take another crack at improving the U.S. retirement savings system via 'Secure 3.0.' Here’s what may be on the table",
+      "source": "CNBC",
+      "link": "https://www.cnbc.com/2026/12/19/secure-3-retirement-congress-2027.html",
+      "published": "2026-12-19 14:30:01",
+      "title_ko": "의회, '시큐어 3.0' 통해 미국 은퇴 저축 제도 개선 재추진 가능성, 논의되는 내용",
+      "summary_ko": "플랜 접근성 및 자동 IRA 관련 제안 포함",
+      "lines": [
+        "의회 차기 회기 은퇴 자금 저축 제도 개선 추진 예정",
+        "민주당 하원 및 상원 통제 예정"
+      ]
+    },
+    {
+      "title": "Democrats disagree on how urgently to pursue key issues like Medicare for All, CNBC survey finds",
+      "source": "CNBC",
+      "link": "https://www.cnbc.com/2026/12/19/democrats-medicare-for-all-priorities-cnbc-survey.html",
+      "published": "2026-12-19 13:00:01",
+      "title_ko": "민주당, 메디케어 포 올 같은 핵심 현안 추진 시급성을 두고 의견 갈려, CNBC 설문조사 결과",
+      "summary_ko": "CNBC 전미 경제 조사를 통해 드러난 민주당원 간 정책 우선순위 시각차",
+      "lines": [
+        "CNBC 전미 경제 조사를 통해 드러난 민주당원 간 정책 우선순위 시각차",
+        "하킴 제프리스 하원의장의 1월 3일 취임 예정"
+      ]
+    },
+    {
+      "title": "'Avengers: Doomsday' puts CEO Josh D'Amaro's 'One Disney' strategy in focus",
+      "source": "CNBC",
+      "link": "https://www.cnbc.com/2026/12/19/avengers-doomsday-disney-plus-josh-damaro.html",
+      "published": "2026-12-19 12:00:01",
+      "title_ko": "'어벤져스: 둠스데이'가 조쉬 다마로 CEO의 '원 디즈니' 전략에 주목받게 하는 이유",
+      "summary_ko": "월스트리트 분석가들 디즈니 플라이휠과 참여도 언급",
+      "lines": [
+        "조시 다마로 CEO의 취임",
+        "3월 첫 주주총회 개최"
+      ]
+    },
+    {
+      "title": "Countries are racing to build small nuclear reactors. They disagree on who should pay",
+      "source": "CNBC",
+      "link": "https://www.cnbc.com/2026/12/19/small-modular-reactor-nuclear-funding-smr-rolls-royce-sge.html",
+      "published": "2026-12-19 06:00:01",
+      "title_ko": "국가들이 소형 원자로 건설 경쟁에 나서고 있지만 비용 부담 주체를 두고 이견",
+      "summary_ko": "비용 부담 주체를 두고 의견 불일치 발생",
+      "lines": [
+        "국제에너지기구의 원자로 76기 건설 집계",
+        "약 80기가와트 규모의 발전 용량 기록"
+      ]
+    },
+    {
+      "title": "U.S. soldier convicted of wire fraud in Polymarket bets case over Maduro raid",
+      "source": "CNBC",
+      "link": "https://www.cnbc.com/2026/12/18/polymarket-maduro-raid-gannon-van-dyke-wire-fraud-verdict.html",
+      "published": "2026-12-19 04:28:46",
+      "title_ko": "마두로 급습 관련 폴리마켓 베팅 사건으로 통신 사기 유죄 선고를 받은 미군 병사",
+      "summary_ko": "다른 네 가지 혐의에 대해서는 무죄 선고",
+      "lines": [
+        "미국 육군 특수부대원 개넌 켄 밴 다이크 유선사기 유죄 선고",
+        "폴리마켓 베팅 관련 4건의 혐의 무죄 판결",
+        "베팅을 통해 40만 달러 이상의 수익 창출"
+      ]
+    },
+    {
+      "title": "Jim Cramer’s guide to investing: two lessons every investor should learn",
+      "source": "CNBC",
+      "link": "https://www.cnbc.com/2026/12/18/jim-cramers-guide-to-investing-two-lessons-every-investor-should-learn.html",
+      "published": "2026-12-18 23:14:06",
+      "title_ko": "짐 크레이머의 투자 가이드: 모든 투자자가 배워야 할 두 가지 교훈",
+      "summary_ko": "월스트리트에서의 수십 년간 경험을 바탕으로 공유",
+      "lines": [
+        "짐 크레이머의 월스트리트 투자 교훈 2가지 공개",
+        "실적 시즌 헤드라인만 보고 매매하는 투자자의 실태"
+      ]
+    }
+  ]
+}

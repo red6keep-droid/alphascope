@@ -1,0 +1,200 @@
+{
+ "id": "hypo-card",
+ "label": "증시 전망",
+ "generated": "2026-12-19T22:33:22Z",
+ "list_url": "https://www.newfact.app/p/forecast-list.html",
+ "open": [
+  {
+   "no": 1,
+   "eh": "EH-2026-018",
+   "title": "마이크론 급등, 조정 올까 더 오를까?",
+   "url": "https://www.newfact.app/p/forecast-2026-018.html",
+   "posted": "12.09",
+   "tags": [
+    "종목",
+    "조정"
+   ],
+   "event": "12.09 마이크론 급등",
+   "market": "us",
+   "lean": 0,
+   "state": "지켜보는 중",
+   "state_day": "2026-12-18",
+   "note": "마이크론이 반도체 지수보다 7.1%p 더 올랐습니다, 꽤 오른 편입니다. 급등 뒤 아직 어느 쪽으로도 기울지 않았습니다. 2.8%p 더 반납하면 ‘마이크론 조정’, 10.5%p 더 오르면 ‘마이크론 상승 지속’입니다.",
+   "end_day": "2027-02-08"
+  },
+  {
+   "no": 1,
+   "eh": "EH-2026-019",
+   "title": "하나금융지주 급락, 반등할까 더 빠질까?",
+   "url": "https://www.newfact.app/p/forecast-2026-019.html",
+   "posted": "12.14",
+   "tags": [
+    "한국 종목",
+    "반등"
+   ],
+   "event": "12.11 하나금융지주 급락",
+   "market": "kr",
+   "lean": 0,
+   "state": "지켜보는 중",
+   "state_day": "2026-12-18",
+   "note": "하나금융지주가 한국 은행 업종보다 2.5%p 더 빠졌습니다, 크게 빠진 편입니다. 급락 뒤 아직 어느 쪽으로도 기울지 않았습니다. 1.0%p 더 회복하면 ‘하나금융지주 반등’, 3.6%p 더 빠지면 ‘하나금융지주 하락 지속’입니다.",
+   "end_day": "2027-02-15"
+  },
+  {
+   "no": 1,
+   "eh": "EH-2026-020",
+   "title": "삼성생명 급등, 조정 올까 더 오를까?",
+   "url": "https://www.newfact.app/p/forecast-2026-020.html",
+   "posted": "12.17",
+   "tags": [
+    "한국 종목",
+    "조정"
+   ],
+   "event": "12.17 삼성생명 급등",
+   "market": "kr",
+   "lean": 0,
+   "state": "지켜보는 중",
+   "state_day": "2026-12-18",
+   "note": "삼성생명이 코스피보다 5.5%p 더 올랐습니다, 꽤 오른 편입니다. 급등 뒤 아직 어느 쪽으로도 기울지 않았습니다. 3.3%p 더 반납하면 ‘삼성생명 조정’, 7.0%p 더 오르면 ‘삼성생명 상승 지속’입니다.",
+   "end_day": "2027-02-18"
+  }
+ ],
+ "done_count": {
+  "us": 13,
+  "kr": 4
+ },
+ "closed": [
+  {
+   "title": "한국전력 급락, 반등할까 더 빠질까?",
+   "url": "https://www.newfact.app/p/forecast-2026-008.html",
+   "market": "kr",
+   "day": "2026-12-14",
+   "result": "반등",
+   "happened": "한국전력 반등",
+   "note": "급락 폭의 58%(절반 넘게)를 회복해 ‘한국전력 반등’이 일어났습니다."
+  },
+  {
+   "title": "현대로템 급락, 반등할까 더 빠질까?",
+   "url": "https://www.newfact.app/p/forecast-2026-016.html",
+   "market": "kr",
+   "day": "2026-12-14",
+   "result": "반등",
+   "happened": "현대로템 반등",
+   "note": "급락 폭의 162%(대부분)를 회복해 ‘현대로템 반등’이 일어났습니다."
+  },
+  {
+   "title": "테슬라 급락, 반등할까 더 빠질까?",
+   "url": "https://www.newfact.app/p/forecast-2026-017.html",
+   "market": "us",
+   "day": "2026-12-18",
+   "result": "반등",
+   "happened": "테슬라 반등",
+   "note": "급락 폭의 72%(절반 넘게)를 회복해 ‘테슬라 반등’이 일어났습니다."
+  }
+ ],
+ "pages": [
+  {
+   "title": "반도체 급락, 반등할까 더 빠질까?",
+   "url": "https://www.newfact.app/p/forecast-2.html",
+   "market": "us"
+  },
+  {
+   "title": "엔비디아 실적 뒤 반도체는?",
+   "url": "https://www.newfact.app/p/forecast-nvda-2026q3.html",
+   "market": "us"
+  },
+  {
+   "title": "엔비디아 급락, 반등할까 더 빠질까?",
+   "url": "https://www.newfact.app/p/forecast-2026-003.html",
+   "market": "us"
+  },
+  {
+   "title": "AMD 급등, 조정 올까 더 오를까?",
+   "url": "https://www.newfact.app/p/forecast-2026-004.html",
+   "market": "us"
+  },
+  {
+   "title": "기아 급락, 반등할까 더 빠질까?",
+   "url": "https://www.newfact.app/p/forecast-2026-005.html",
+   "market": "kr"
+  },
+  {
+   "title": "마이크로소프트 급락, 반등할까 더 빠질까?",
+   "url": "https://www.newfact.app/p/forecast-2026-006.html",
+   "market": "us"
+  },
+  {
+   "title": "브로드컴 급등, 조정 올까 더 오를까?",
+   "url": "https://www.newfact.app/p/forecast-2026-007.html",
+   "market": "us"
+  },
+  {
+   "title": "한국전력 급락, 반등할까 더 빠질까?",
+   "url": "https://www.newfact.app/p/forecast-2026-008.html",
+   "market": "kr"
+  },
+  {
+   "title": "S&P 500 급락, 반등할까 더 빠질까?",
+   "url": "https://www.newfact.app/p/forecast-2026-009.html",
+   "market": "us"
+  },
+  {
+   "title": "엔비디아 급등, 조정 올까 더 오를까?",
+   "url": "https://www.newfact.app/p/forecast-2026-010.html",
+   "market": "us"
+  },
+  {
+   "title": "브로드컴 급락, 반등할까 더 빠질까?",
+   "url": "https://www.newfact.app/p/forecast-2026-011.html",
+   "market": "us"
+  },
+  {
+   "title": "반도체 급등, 조정 올까 더 오를까?",
+   "url": "https://www.newfact.app/p/forecast-2026-012.html",
+   "market": "us"
+  },
+  {
+   "title": "기술 업종 급등, 조정 올까 더 오를까?",
+   "url": "https://www.newfact.app/p/forecast-2026-013.html",
+   "market": "us"
+  },
+  {
+   "title": "에너지 업종 급락, 반등할까 더 빠질까?",
+   "url": "https://www.newfact.app/p/forecast-2026-014.html",
+   "market": "us"
+  },
+  {
+   "title": "두산에너빌리티 급등, 조정 올까 더 오를까?",
+   "url": "https://www.newfact.app/p/forecast-2026-015.html",
+   "market": "kr"
+  },
+  {
+   "title": "현대로템 급락, 반등할까 더 빠질까?",
+   "url": "https://www.newfact.app/p/forecast-2026-016.html",
+   "market": "kr"
+  },
+  {
+   "title": "테슬라 급락, 반등할까 더 빠질까?",
+   "url": "https://www.newfact.app/p/forecast-2026-017.html",
+   "market": "us"
+  },
+  {
+   "title": "마이크론 급등, 조정 올까 더 오를까?",
+   "url": "https://www.newfact.app/p/forecast-2026-018.html",
+   "market": "us"
+  },
+  {
+   "title": "하나금융지주 급락, 반등할까 더 빠질까?",
+   "url": "https://www.newfact.app/p/forecast-2026-019.html",
+   "market": "kr"
+  },
+  {
+   "title": "삼성생명 급등, 조정 올까 더 오를까?",
+   "url": "https://www.newfact.app/p/forecast-2026-020.html",
+   "market": "kr"
+  }
+ ],
+ "ops": {
+  "stalled": []
+ }
+}
