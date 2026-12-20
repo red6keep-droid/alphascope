@@ -25,7 +25,7 @@ import tempfile
 from concurrent.futures import ThreadPoolExecutor
 
 ROOT = os.getcwd()
-SKIP_PARTS = {"output", "__pycache__", "node_modules", ".git"}
+SKIP_PARTS = {"output", "__pycache__", "node_modules", ".git", "_quarantine"}   # _quarantine = 지우기 전 떼어 둔 파일(안 돌림)
 TIMEOUT = 20
 
 # 파일 하나를 `python 그파일.py` 처럼(첫 경로 = 그 파일 폴더) 열되 본 작업(__main__)은 돌리지 않는다. 네트워크는 막는다.
