@@ -136,12 +136,12 @@ jobs:
       # 홈 카드 자료(최근 7일 공개 글) — keep_files 로 이 파일 하나만 덮는다. 발행 시각 :50 에 다른 gh-pages 푸시 실행 없음. 한 번 거부되면 한 번 더
       - name: Card file
         id: card
-        if: inputs.stage == 'publish' && !inputs.draft && hashFiles('experiments/news-posts/output/publish/news-posts.json') != ''
+        if: always() && inputs.stage == 'publish' && !inputs.draft && hashFiles('experiments/news-posts/output/publish/news-posts.json') != ''
         run: mkdir -p deploy-home && cp experiments/news-posts/output/publish/news-posts.json deploy-home/news-posts.json && ls -la deploy-home
 
       - name: Push gh-pages
         id: push1
-        if: steps.card.outcome == 'success'
+        if: always() && steps.card.outcome == 'success'
         continue-on-error: true
         uses: peaceiris/actions-gh-pages@84c30a85c19949d7eee79c4ff27748b70285e453   # v4.1.0 — 커밋 번호로 고정
         with:
@@ -151,7 +151,7 @@ jobs:
           keep_files: true
 
       - name: Push gh-pages (retry)
-        if: steps.push1.outcome == 'failure'
+        if: always() && steps.push1.outcome == 'failure'
         uses: peaceiris/actions-gh-pages@84c30a85c19949d7eee79c4ff27748b70285e453
         with:
           github_token: ${{ secrets.GITHUB_TOKEN }}
@@ -160,7 +160,7 @@ jobs:
           keep_files: true
 
       - name: Purge news-posts.json cache
-        if: steps.card.outcome == 'success'
+        if: always() && steps.card.outcome == 'success'
         continue-on-error: true
         run: |
           sleep 10
