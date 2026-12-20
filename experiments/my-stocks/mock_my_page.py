@@ -640,20 +640,20 @@ def hold_hero(recv):
             f'나는 주식을<br><span style="color:#EA580C;">잘하고</span> 있을까요?</div>'
             f'<div style="font-size:18px;line-height:27px;font-weight:700;color:#0F172A;margin:10px 0 0;">보유 종목만 등록하면<br>내 투자를 매일 분석해 드려요!</div>'
             + btn + f'<p style="{MS.SMALL}text-align:center;padding-left:0;margin:12px 0 0;">회원가입 없이 바로 등록할 수 있어요.</p></div></div>')
-    # 좋은 점 카드 넷 — 그림은 모두 오른쪽(12-20 사용자). 그림 = my_good_1 ~ 4.webp(사용자 그림을 넷으로 자른 것), 없으면 연한 바탕 + 스티커를 임시로
+    # 좋은 점 카드 넷 — 그림 101(12-20 사용자 10% 작게)은 모두 오른쪽 · 글 칸 왼쪽 여백 +5 · 제목 19 · 제목 · 설명은 낱말 단위 줄바꿈(12-20 사용자). 그림 = my_good_1 ~ 4.webp(사용자 그림을 넷으로 자른 것), 없으면 연한 바탕 + 스티커를 임시로
     tint = ("#E8F3FF", "#FFF1E0", "#F1ECFF", "#E6F6EC")
 
     def pic(i):
         f = os.path.join(os.path.dirname(os.path.abspath(__file__)), "output", "img", f"my_good_{i + 1}.webp")
         if os.path.exists(f):
-            return (f'<img src="{MY_IMG.format(f"my_good_{i + 1}")}" alt="" width="112" height="112" '
-                    f'style="flex:none;display:block;width:112px;height:112px;max-width:none;border-radius:12px;object-fit:cover;">')
+            return (f'<img src="{MY_IMG.format(f"my_good_{i + 1}")}" alt="" width="101" height="101" '
+                    f'style="flex:none;display:block;width:101px;height:101px;max-width:none;border-radius:12px;object-fit:cover;">')
         return (f'<span style="flex:none;display:flex;align-items:center;justify-content:center;width:112px;height:112px;border-radius:12px;background:{tint[i]};">'
                 f'<img src="{STK.format("up_buy" if i % 2 == 0 else "down_calm")}" alt="" width="84" height="84" style="display:block;width:84px;height:84px;max-width:none;border-radius:0;"></span>')
     ask = "".join(f'<div style="display:flex;flex-direction:row-reverse;align-items:center;gap:14px;margin:{0 if i == 0 else 10}px 0 0;padding:12px;'
                   f'background:#fff;border:1px solid #E2E8F0;border-radius:12px;">{pic(i)}'
-                  f'<span style="min-width:0;flex:1 1 auto;"><span style="display:block;font-size:18px;line-height:27px;font-weight:700;color:#0F172A;word-break:keep-all;">{esc(q)}</span>'
-                  f'<span style="display:block;margin-top:2px;font-size:15px;line-height:22px;color:#333;white-space:normal;word-break:keep-all;">{esc(d)}</span></span></div>'
+                  f'<span style="min-width:0;flex:1 1 auto;padding-left:5px;"><span style="display:block;font-size:19px;line-height:28px;font-weight:700;color:#0F172A;word-break:keep-all!important;overflow-wrap:break-word!important;">{esc(q)}</span>'
+                  f'<span style="display:block;margin-top:2px;font-size:15px;line-height:22px;color:#333;white-space:normal;word-break:keep-all!important;overflow-wrap:break-word!important;">{esc(d)}</span></span></div>'
                   for i, (q, d, a, t) in enumerate(HERO_ASK))
     ask_head = big_head("등록하면 이런 걸 알 수 있어요", "question", "margin:18px 0 20px;padding-top:44px;border-top:2px dotted rgba(203,213,225,.7);")
     what_head = big_head("등록하면 볼 수 있는 5가지", "scale", "margin:49px 0 10px;").replace("border-radius:0;", "border-radius:0;position:relative;top:-2px;", 1)
