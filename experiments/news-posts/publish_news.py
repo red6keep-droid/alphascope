@@ -425,7 +425,8 @@ def stage_publish(a):
     for p in todo:
         if str(p.get("date") or "") < oldest:
             log(f"지남 — {p['slug']} ({p.get('date')}), 내지 않음")
-            record("stale", p, {})
+            if not a.limit:   # 10분마다 1편 회차(--limit 1)는 기록하지 않는다 — 같은 지난 글이 회차마다 쌓인다(12-20 시험: 회차당 19줄)
+                record("stale", p, {})
             continue
         bad = check(p)
         if bad:
