@@ -40,7 +40,7 @@ concurrency:
 jobs:
   news-posts:
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 350   # 새 글 사이 10분 — 하루 30편 넘게 몰려도 한 회차가 다 내도록(12-20: 60분이라 36편 중 6편만 나가고 잘림)
     env:
       SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
     steps:
