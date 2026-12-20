@@ -19,12 +19,11 @@ import argparse
 import collections
 import datetime as dt
 import glob
-import io
+import html
 import json
 import os
 import re
 import sys
-import zipfile
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import chain_records as CR  # noqa: E402
@@ -82,18 +81,17 @@ def _after(first, at):
 
 
 def _name(s):
-    return re.sub(r"\(주\)|㈜|주식회사|\s", "", str(s or ""))
+    """회사 이름 견주기용 — `(주)` · 빈칸을 떼고, 원문에서 온 `&amp;` 는 `&` 로(계약 기록의 상대 이름은 원문 글자 그대로다)."""
+    return re.sub(r"\(주\)|㈜|주식회사|\s", "", html.unescape(str(s or "")))
 
 
 def listed_codes(key):
-    """DART 회사 목록(corpCode.xml)에서 상장사 이름 → 종목 코드(X6 계약 상대 찾기). 한 실행에 한 번."""
-    import requests
-    r = requests.get("https://opendart.fss.or.kr/api/corpCode.xml", params={"crtfc_key": key}, timeout=60)
-    z = zipfile.ZipFile(io.BytesIO(r.content))
-    x = z.read(z.namelist()[0]).decode("utf-8", "ignore")
+    """DART 회사 목록(dart_docs.corp_list)에서 상장사 이름 → 종목 코드(X6 계약 상대 찾기). 종목 코드가 숫자 여섯 자리인 회사만 · 같은 이름은 먼저 나온 회사."""
+    import dart_docs
     out = {}
-    for m in re.finditer(r"<corp_name>([^<]+)</corp_name>\s*<corp_eng_name>[^<]*</corp_eng_name>\s*<stock_code>\s*(\d{6})\s*</stock_code>", x):
-        out.setdefault(_name(m.group(1)), m.group(2))
+    for c in dart_docs.corp_list(key):
+        if re.fullmatch(r"\d{6}", c["code"]) and c["name"]:
+            out.setdefault(_name(c["name"]), c["code"])
     return out
 
 

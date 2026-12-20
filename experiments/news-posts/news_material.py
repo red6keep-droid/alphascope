@@ -284,13 +284,9 @@ def _doc_text(no):
 
 
 def _listed():
-    """DART 회사 목록(corpCode.xml) 중 종목 코드가 있는 회사 이름 — 한 실행에 한 번."""
-    k = ("listed",)
-    if k not in _cache:
-        z = zipfile.ZipFile(io.BytesIO(_get("corpCode.xml").content))
-        x = z.read(z.namelist()[0]).decode("utf-8", "ignore")
-        _cache[k] = {m.group(1).strip() for m in re.finditer(r"<corp_name>([^<]+)</corp_name>\s*<corp_eng_name>[^<]*</corp_eng_name>\s*<stock_code>\s*\w{6}\s*</stock_code>", x)}
-    return _cache[k]
+    """DART 회사 목록(dart_docs.corp_list) 중 종목 코드가 여섯 글자인 회사 이름."""
+    import dart_docs
+    return {c["name"] for c in dart_docs.corp_list(_key()) if re.fullmatch(r"\w{6}", c["code"]) and c["name"]}
 
 
 def third_party(no):

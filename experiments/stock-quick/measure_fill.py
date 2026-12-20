@@ -14,7 +14,6 @@
 """
 
 import datetime
-import io
 import json
 import os
 import random
@@ -22,8 +21,6 @@ import re
 import subprocess
 import sys
 import time
-import zipfile
-import xml.etree.ElementTree as ET
 
 import requests
 import yfinance as yf
@@ -33,6 +30,7 @@ EXP = os.path.dirname(HERE)
 ROOT = os.path.dirname(EXP)
 OUT = os.path.join(HERE, "output", "fill_measure.json")
 UA = {"User-Agent": "AlphaScope-measure/0.1"}
+sys.path.insert(0, EXP)
 sys.path.insert(0, os.path.join(EXP, "stock-radar"))
 sys.path.insert(0, os.path.join(EXP, "kr-stocks"))
 import universe as U  # noqa: E402
@@ -206,13 +204,8 @@ except Exception as e:  # noqa: BLE001
 dk = env("DART_API_KEY")
 if dk:
     try:
-        z = requests.get("https://opendart.fss.or.kr/api/corpCode.xml", params={"crtfc_key": dk}, timeout=120)
-        root = ET.fromstring(zipfile.ZipFile(io.BytesIO(z.content)).read("CORPCODE.xml"))
-        by_stock = {}
-        for el in root.iter("list"):
-            sc = (el.findtext("stock_code") or "").strip()
-            if sc:
-                by_stock[sc] = (el.findtext("corp_code"), el.findtext("corp_name"))
+        import dart_docs
+        by_stock = {c["code"]: (c["corp"], c["name"]) for c in dart_docs.corp_list(dk)}
         codes = [r["code"] for r in uni["kr"]]
         E = {"name_ko": sum(1 for c in codes if c in by_stock),
              "name_examples": [by_stock[c][1] for c in codes[:5] if c in by_stock]}

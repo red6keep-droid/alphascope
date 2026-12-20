@@ -9,13 +9,11 @@
     python experiments/competitiveness/fetch_kr_measures.py
 """
 import datetime
-import io
 import json
 import os
 import sys
 import time
 import xml.etree.ElementTree as ET
-import zipfile
 from pathlib import Path
 
 import requests
@@ -23,6 +21,7 @@ import requests
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 OUT = ROOT / "data" / "store" / "competitiveness" / "kr_measures.json"
+sys.path.insert(0, str(HERE.parent))
 sys.path.insert(0, str(HERE))
 from mock_themes import THEMES  # noqa: E402
 
@@ -110,14 +109,9 @@ def ecos(key):
 
 def dart(key):
     """{종목코드: {"2024": {"rev", "op"}, "2025H1": {...}}} — 연결 우선."""
-    r = requests.get("https://opendart.fss.or.kr/api/corpCode.xml", params={"crtfc_key": key}, timeout=60)
-    xml = zipfile.ZipFile(io.BytesIO(r.content)).read("CORPCODE.xml")
+    import dart_docs
     want = {code for t in THEMES for _, code, _ in t["stocks"]}
-    corp = {}
-    for el in ET.fromstring(xml).iter("list"):
-        sc = (el.findtext("stock_code") or "").strip()
-        if sc in want:
-            corp[sc] = el.findtext("corp_code")
+    corp = {c["code"]: c["corp"] for c in dart_docs.corp_list(key) if c["code"] in want}
     periods = [(str(y), y, "11011") for y in DART_YEARS] + [(f"{y}H1", y, "11012") for y in (TODAY.year - 1, TODAY.year)]
     out = {}
     for sc in sorted(want):

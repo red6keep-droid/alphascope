@@ -37,20 +37,6 @@ def us():
 CLS_CACHE = os.path.join(BASE, "ref", "kr_market_cls.json")   # 종목 코드 → Y(코스피) · K(코스닥) · N · E — DART 기업개황 corp_cls, 한 번 받은 것은 다시 안 부른다
 
 
-def _all_corp_codes(key):
-    """상장사 전체 종목 코드 → DART 고유번호 (corpCode.xml 한 번). collect_kr_dart.corp_codes 는 정식 35종목만 남겨서 여기서는 따로."""
-    import io as _io
-    import xml.etree.ElementTree as ET
-    import zipfile
-    z = zipfile.ZipFile(_io.BytesIO(get(f"https://opendart.fss.or.kr/api/corpCode.xml?crtfc_key={key}")))
-    m = {}
-    for el in ET.fromstring(z.read("CORPCODE.xml")).iter("list"):
-        sc = (el.findtext("stock_code") or "").strip()
-        if sc:
-            m[sc] = el.findtext("corp_code")
-    return m
-
-
 def _market_cls(codes):
     """DART 기업개황의 시장 구분 — 로고 메타데이터는 코스닥까지 전부 .KS 로 적어 둬서 쓸 수 없다 (2026-11-12 확인)."""
     import sys
@@ -65,7 +51,9 @@ def _market_cls(codes):
     need = [c for c in codes if c not in cache]
     if need:
         key = KD._key()
-        corp = _all_corp_codes(key) if key else {}
+        sys.path.insert(0, BASE)
+        import dart_docs
+        corp = {c["code"]: c["corp"] for c in dart_docs.corp_list(key)} if key else {}
         for c in need:
             if c not in corp:
                 continue   # 상장 폐지 등 — 저장하지 않고 넘김

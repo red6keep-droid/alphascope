@@ -15,14 +15,11 @@ us-list = 미국 공시 기록에 있는 종목(약 500)의 SEC 공시 목록(su
 """
 import argparse
 import datetime as dt
-import io
 import json
 import os
 import re
 import sys
 import time
-import xml.etree.ElementTree as ET
-import zipfile
 
 import requests
 
@@ -53,18 +50,6 @@ def _key():
     return _env("DART_API_KEY").split(",")[0]
 
 
-def corp_map(key, codes):
-    r = requests.get(f"{API}/corpCode.xml", params={"crtfc_key": key}, timeout=60)
-    r.raise_for_status()
-    xml = zipfile.ZipFile(io.BytesIO(r.content)).read("CORPCODE.xml")
-    m = {}
-    for el in ET.fromstring(xml).iter("list"):
-        sc = (el.findtext("stock_code") or "").strip()
-        if sc in codes:
-            m[sc] = el.findtext("corp_code")
-    return m
-
-
 def fetch(key, corp, bgn, end):
     out, page, calls = [], 1, 0
     while True:
@@ -87,7 +72,8 @@ def cmd_list(a):
     key = _key()
     ref = json.load(open(os.path.join(HERE, "ref", "quick_ref.json"), encoding="utf-8"))
     codes = {s.split(".")[0] for s in ref["kr"]}
-    cm = corp_map(key, codes)
+    import dart_docs
+    cm = {c["code"]: c["corp"] for c in dart_docs.corp_list(key) if c["code"] in codes}
     bgn, end = a.frm.replace("-", ""), a.to.replace("-", "")
     win = {"days": {}, "stake_days": {}, "offer_days": {}}
     calls, fail = 1, []

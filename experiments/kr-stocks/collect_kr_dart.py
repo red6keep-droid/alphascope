@@ -11,20 +11,19 @@ Yahoo 는 최근 5~6분기만 줘서 `1년 전 대비` 가 1분기뿐이었다. 
 """
 
 import datetime
-import io
 import json
 import os
 import re
 import sys
 import time
-import xml.etree.ElementTree as ET
-import zipfile
 
 import requests
 
 import universe_kr as U
 
 BASE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, os.path.join(BASE, ".."))
+import dart_docs  # noqa: E402
 API = "https://opendart.fss.or.kr/api"
 CORP = os.path.join(BASE, "data", "dart_corp.json")
 CACHE = os.path.join(BASE, "data", "dart_fin.json")
@@ -64,19 +63,12 @@ def _save(path, obj):
 
 
 def corp_codes(key):
-    """종목 코드 → DART 회사 고유번호. 한 달에 한 번 corpCode.xml(압축)을 받아 우리 35개만 남긴다."""
+    """종목 코드 → DART 회사 고유번호. 한 달에 한 번 회사 목록(dart_docs.corp_list)에서 정식 종목만 남겨 파일에 둔다."""
     c = _load(CORP)
     if c.get("built", "") >= (datetime.date.today() - datetime.timedelta(days=30)).isoformat() and c.get("map"):
         return c["map"]
-    r = requests.get(f"{API}/corpCode.xml", params={"crtfc_key": key}, timeout=60)
-    r.raise_for_status()
-    xml = zipfile.ZipFile(io.BytesIO(r.content)).read("CORPCODE.xml")
     want = {c[0].split(".")[0] for c in U.CANDIDATES}
-    m = {}
-    for el in ET.fromstring(xml).iter("list"):
-        sc = (el.findtext("stock_code") or "").strip()
-        if sc in want:
-            m[sc] = el.findtext("corp_code")
+    m = {x["code"]: x["corp"] for x in dart_docs.corp_list(key) if x["code"] in want}
     _save(CORP, {"built": datetime.date.today().isoformat(), "map": m})
     return m
 

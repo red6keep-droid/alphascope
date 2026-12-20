@@ -73,21 +73,29 @@ def _text_of(key, no):
 BACKFILL = 60   # 한 회차에 기록에서 채우는 지난 공시 수(원문 받기 · 자유 문장은 Gemini 한 번씩)
 FREE_FROM = "2026-12-07"   # 기록에서 채우는 자유 문장(Gemini)은 이날부터 — 그 전은 지난 공시 채우기(06-07 ~ 12-06, AI 0 으로 받음 · 12-20)
 LIST = "https://opendart.fss.or.kr/api/list.json"
-_CORP = {}
+_CORP = []
+
+
+def corp_list(key):
+    """DART 회사 목록(corpCode.xml) 중 종목 코드가 있는 회사 전부 — [{"code": 종목 코드, "corp": DART 회사 번호, "name": 회사 이름}]. 한 실행에 한 번 받는다.
+    거르기(정식 종목만 · 숫자 여섯 자리만)와 꼴(코드 → 번호 · 이름 → 코드)은 부르는 쪽이 고른다."""
+    if not _CORP:
+        import xml.etree.ElementTree as ET
+        r = requests.get("https://opendart.fss.or.kr/api/corpCode.xml", params={"crtfc_key": key}, timeout=120)
+        r.raise_for_status()
+        z = zipfile.ZipFile(io.BytesIO(r.content))
+        for el in ET.fromstring(z.read(z.namelist()[0])).iter("list"):
+            sc = (el.findtext("stock_code") or "").strip()
+            if sc:
+                _CORP.append({"code": sc, "corp": (el.findtext("corp_code") or "").strip(), "name": (el.findtext("corp_name") or "").strip()})
+    return _CORP
 
 
 def corp_code_of(key, code):
-    """종목 코드 → DART 회사 번호(corpCode.xml · 한 실행에 한 번)."""
-    if not _CORP:
-        r = requests.get("https://opendart.fss.or.kr/api/corpCode.xml", params={"crtfc_key": key}, timeout=60)
-        z = zipfile.ZipFile(io.BytesIO(r.content))
-        x = z.read(z.namelist()[0]).decode("utf-8", "ignore")
-        for blk in re.findall(r"<list>(.*?)</list>", x, re.S):   # 회사 하나씩 — 종목 코드가 빈 회사를 건너뛰며 다른 회사와 짝짓지 않게
-            cc, sc = re.search(r"<corp_code>(\d+)</corp_code>", blk), re.search(r"<stock_code>\s*(\d{6})\s*</stock_code>", blk)
-            if cc and sc:
-                _CORP[sc.group(1)] = cc.group(1)
-        _CORP.setdefault("", "")
-    return _CORP.get(str(code or ""))
+    """종목 코드 → DART 회사 번호. 코드가 비면 빈 글자, 목록에 없으면 None."""
+    if not code:
+        return ""
+    return {c["code"]: c["corp"] for c in corp_list(key)}.get(str(code))
 
 
 def _div_group(kind):

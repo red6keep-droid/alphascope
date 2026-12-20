@@ -11,13 +11,10 @@
 """
 
 import datetime
-import io
 import json
 import os
 import re
 import sys
-import zipfile
-import xml.etree.ElementTree as ET
 
 import requests
 
@@ -72,15 +69,10 @@ assert set(GICS.values()) == set(SECTOR_NAMES), "taxonomy 업종 이름과 GICS 
 
 
 def dart_names():
+    """종목 코드 → DART 한글 이름 · 회사 번호."""
+    import dart_docs
     key = (os.environ.get("DART_API_KEY") or "").split(",")[0].strip()
-    z = requests.get("https://opendart.fss.or.kr/api/corpCode.xml", params={"crtfc_key": key}, timeout=120)
-    root = ET.fromstring(zipfile.ZipFile(io.BytesIO(z.content)).read("CORPCODE.xml"))
-    out = {}
-    for el in root.iter("list"):
-        sc = (el.findtext("stock_code") or "").strip()
-        if sc:
-            out[sc] = {"name": el.findtext("corp_name").strip(), "corp": el.findtext("corp_code").strip()}
-    return out
+    return {c["code"]: {"name": c["name"], "corp": c["corp"]} for c in dart_docs.corp_list(key)}
 
 
 def wikidata_ko():
