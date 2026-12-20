@@ -24,9 +24,16 @@ WANT="$(sha256sum "$LOCAL" | cut -d' ' -f1)"
 TMP="$(mktemp)"
 trap 'rm -f "$TMP"' EXIT
 
-sleep 10   # 푸시가 jsDelivr 에 보이기까지
+# 12-20: 푸시 20초 뒤 첫 퍼지가 gh-pages 를 아직 옛 커밋으로 다시 붙잡고, 같은 파일 퍼지는 약 20분 막혀(throttled)
+#        나머지 4번이 모두 헛돌았다(홈 카드에 내린 글이 2시간 남음). → 첫 퍼지를 60초 뒤로, 막히면 더 두드리지 않는다.
+#        놓친 것은 news-publish 확인 회차(Card cache check · 10분마다 원본과 비교)가 막힘이 풀린 뒤 다시 지운다.
+sleep 60   # 푸시가 jsDelivr 에 보이기까지
 for i in $(seq 1 "$TRIES"); do
-  curl -sS -o /dev/null "$PURGE" || true
+  RES="$(curl -sS "$PURGE" 2>/dev/null || true)"
+  if echo "$RES" | grep -q '"throttled": *true'; then
+    echo "::warning::jsDelivr 퍼지 막힘(throttled, $(echo "$RES" | grep -o '"throttlingReset": *[0-9]*' | grep -o '[0-9]*$')초 뒤 풀림): ${REPO_PATH}"
+    exit 1
+  fi
   sleep 5
   if curl -sS -f -o "$TMP" "$CDN" 2>/dev/null \
      && [ "$(sha256sum "$TMP" | cut -d' ' -f1)" = "$WANT" ]; then
