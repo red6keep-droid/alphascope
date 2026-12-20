@@ -91,8 +91,10 @@ def scan():
 
 def elsewhere(words):
     """모든 파일의 함수(밑줄로 시작하는 것 포함) 중 이름 · 설명에 낱말이 모두 든 줄 — 대장에 없는 같은 기능을 찾는다."""
-    out = []
+    out, common = [], {m["path"] for m in scan()}
     for f in _files():
+        if f in common:
+            continue   # 공용 모듈의 함수는 위 칸에 이미 나온다
         try:
             with warnings.catch_warnings():
                 warnings.simplefilter("ignore")
