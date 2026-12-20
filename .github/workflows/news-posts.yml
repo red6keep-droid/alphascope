@@ -136,7 +136,7 @@ jobs:
       # 홈 카드 자료(최근 7일 공개 글) — keep_files 로 이 파일 하나만 덮는다. 발행 시각 :50 에 다른 gh-pages 푸시 실행 없음. 한 번 거부되면 한 번 더
       - name: Card file
         id: card
-        if: always() && inputs.stage == 'publish' && !inputs.draft && hashFiles('experiments/news-posts/output/publish/news-posts.json') != ''
+        if: always() && !inputs.draft && hashFiles('experiments/news-posts/output/publish/news-posts.json') != ''   # refresh 도 글을 내리면(withdraw_thin) 카드 파일을 쓴다
         run: mkdir -p deploy-home && cp experiments/news-posts/output/publish/news-posts.json deploy-home/news-posts.json && ls -la deploy-home
 
       - name: Push gh-pages

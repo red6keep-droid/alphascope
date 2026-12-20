@@ -663,6 +663,8 @@ def stage_refresh(a):
         record(kind, p, meta, {"before_basis": old_basis, "url": bp.get("url"), "opinions": op_new.get(slug)})
         log(f"고쳐 씀 — {slug} · 기준 {old_basis} → {meta['basis']}" + (f" · 견해 {len(op_new[slug])}줄 더함" if slug in op_new else ""))
     log(f"끝 — {fixed}편 고침" + (f" · {pulled}편 내림" if pulled else ""))
+    if pulled and not a.draft:   # 내린 글이 홈 카드에 남지 않게(12-20) — 카드 파일은 원래 발행 단계만 다시 썼다
+        write_card(blog)
     return 0
 
 
