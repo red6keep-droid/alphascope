@@ -151,11 +151,6 @@ def share_word(m, n):
     return "드물었습니다" if r < 0.25 else "적은 편이었습니다" if r < 0.45 else "반반이었습니다" if r <= 0.55 else "많은 편이었습니다" if r < 0.75 else "대부분이었습니다"
 
 
-def near_word(left, L):
-    a = left / (L or 3.0)
-    return "거의 다 왔습니다" if a < 0.2 else "가까워졌습니다" if a < 0.5 else "아직 멉니다"
-
-
 def prob_word(p):
     return "거의 확실하게" if p >= 85 else "대체로" if p >= 70 else "조금 더" if p >= 55 else "반반으로"
 
@@ -874,33 +869,11 @@ def _why_group(title, lines_html):
             f'<span style="min-width:0;flex:1 1 auto;display:flex;flex-direction:column;">{lines_html}</span></span>')
 
 
-def _why_lines(rows, sigs=()):
-    """카드에 보이는 줄 — `기사` 두 줄(애널리스트 집계 줄 = 매체 없는 줄은 팝업에만) + `단기` · `중기` 한 줄씩(신호 이름 : 판정 · 로 잇고 말줄임)."""
-    news = [r for r in rows if r.get("src")] or rows
-    out = ""
-    if news:
-        ls = "".join(f'<span style="display:flex;align-items:center;min-width:0;">{_one_line(dk.esc(r["t"]), grow=False)}'
-                     + (_talk_mark().replace(f"margin:0 {dk.PILL_GAP}px;", f"margin:0 0 0 {dk.PILL_GAP}px;flex:none;", 1) if r.get("stage") == "talk" else "") + "</span>"
-                     for r in news[:WHY_SHOWN])
-        out += _why_group("기사", ls) if sigs else ls
-    for hz, _ in WHY_HZ:
-        xs = [r for r in sigs if r["hz"] == hz]
-        if xs:
-            out += _why_group(hz, _one_line(dk.esc(" · ".join(_sig_text(r) for r in xs))))
-    return out
-
-
 def _why_more(pid):
     """외곽선 `더보기` 버튼 — `이전전망 ›` 버튼과 같은 모양(13/19 · 흰 바탕 · #E2E8F0 · 모서리 6 · 굵기 600)."""
     return (f'<span data-news-pop="{dk.esc(pid)}" role="button" tabindex="0" style="flex:none;display:inline-flex;align-items:center;gap:2px;cursor:pointer;'
             f'padding:2px 6px 2px 8px;border:1px solid #E2E8F0;border-radius:6px;background:#fff;font-size:13px;line-height:19px;font-weight:600;color:#333;white-space:nowrap;">더보기'
             f'<span style="display:inline-flex;transform:rotate(-90deg);">{dk.ACC_CHEV.replace("acc-chev", "fc-right").replace(chr(39) + "16" + chr(39), chr(39) + "14" + chr(39))}</span></span>')
-
-
-def _why_head(title, total, pid):
-    return (f'<span style="display:flex;justify-content:space-between;align-items:center;gap:12px;margin:0 0 4px;">'
-            f'<span style="font-size:14px;line-height:20px;font-weight:700;color:#111;">{title} <span style="font-weight:400;color:{dk.SUB};">{total}건</span></span>'
-            + (_why_more(pid) if pid else "") + "</span>")
 
 
 def _sigs(fc, d):
@@ -1241,24 +1214,6 @@ def _now_block(fc, st, parts=False):
     return qc.question_card("현재 증시는?", e["label"], e["theme"] if e["theme"] in qc.CARD_DIR else "neutral", INK[e["dir"]], lines, fold=True, opened=True)
 
 
-def _pressure_card(fc):
-    """지금 시장 분위기는? — 층 사이 압력.
-    fc["pressure"] = {"answer": 한 마디, "rows": [(이름, 값, 근거)]} — 값은 이미 매일 나오는 우리 판정(signal_groups regime · shock · sector_flow · news)과 공포 · 탐욕 지수 그대로.
-    fc["parent"] = (no, title, slug) 위 층 전망, fc["children"] = [(no, title, slug)] 아래 층 전망. 전망은 혼자가 아니라 사슬의 한 칸으로 보인다."""
-    pr = fc.get("pressure")
-    if not pr and not fc.get("parent") and not fc.get("children"):
-        return ""
-    lines = [(f"주식은 혼자 움직이지 않습니다. 시장 → 업종 → 종목 순으로 분위기가 내려오고, 그 분위기는 뉴스와 방송이 키웁니다. ‘{fc['title']}’ 위에 있는 흐름입니다.", "plain")]
-    if pr:   # 값 · 근거의 숫자는 말로 (근거 숫자 줄은 뺌)
-        lines += [("row", k, wordify(_re.sub(r"^\d+(\.\d+)?\s*", "", str(v))) or str(v), "") for k, v, n in pr["rows"]]
-    if fc.get("parent"):
-        n, t, sl = fc["parent"]
-        lines.append((f'‘{dk.esc(fc["title"])}’ 는 <a href="{page_url(sl)}" style="color:#111;">‘{dk.esc(t)}’</a> 에서 내려온 세부 전망입니다. ‘{dk.esc(t)}’ 의 지금 국면이 배경입니다.', "html"))
-    for n, t, sl in fc.get("children", []):
-        lines.append((f'세부 전망 : <a href="{page_url(sl)}" style="color:#111;">‘{dk.esc(t)}’</a>', "html"))
-    return qc.question_card("지금 시장 분위기는?", pr["answer"] if pr else "사슬 보기", "neutral", "#111", lines, fold=True, opened=bool(pr))
-
-
 def _broke_card(fc):
     """어디서 끊겼나 — 틀린 전망의 가치. fc["broke"] = {"lead", "items": [(이름, 글, 근거)]}. 변명이 아니라 미리 적어 둔 것과 대조만.
     모양 = `현재 증시는?` · `기록상 비슷한 때는?` 와 같은 접는 줄 + 제목 뒤 노랑 `끊김` 라벨, 옛 강조 카드 · 답 `고리 대조` 삭제.
@@ -1317,37 +1272,6 @@ def _third_card(tag, item, L):
     lines = _ahead_lines([("", rec, watch)], L)
     html = qc.question_card(cond, "", "neutral", "#111", lines, fold=True, opened=False)
     return _tag_title(html, cond, TS.box("flat", tag, dk.esc, sym=False, fit=True))
-
-
-def _prepare_card(fc):
-    """앞으로 올 수 있는 일 — 경고 · 대비 카드.
-    fc["prepare"] = {"lead": 한 줄, "items": [(조건, 기록상 한 줄, 볼 것)], "chain": 사슬 한 줄(없으면 생략)}.
-    규칙: 조건부(“~하면”) + 기록상 n번 중 m번 + 볼 것. 매수 · 매도 · 비중 말 없음. 날짜 붙은 ‘위험 구간’ 아님 — 다가오는 사건 하나에 묶인 조건부 경고(1절 4-2 예외)."""
-    pr = fc.get("prepare")
-    if not pr:
-        return ""
-    L = fc.get("line", 3.0)
-    lines = [(wordify(pr["lead"], L), "plain")]
-    for cond, rec, watch in pr["items"]:   # 조건(굵게) · 문장 · 볼 것(작은 글씨) 세 줄 블록 — row 는 값 칸이 줄바꿈 없음이라 긴 문장에서 카드가 깨진다
-        lines.append((f'<span style="display:block;padding:10px 0 0;font-size:{dk.EMPH_Q};line-height:{dk.LH_EMPH_Q};font-weight:700;color:#111;word-break:keep-all;">{dk.esc(cond)}</span>'
-                      f'<span style="display:block;margin-top:2px;font-size:{dk.NAME};line-height:{dk.LH_CARD};color:#333;word-break:keep-all;">{num_html(wordify(rec, L))}</span>'
-                      + (f'<span style="display:block;margin-top:2px;font-size:{dk.TINY};line-height:{dk.LH_TINY};color:{dk.SUB};word-break:keep-all;">볼 것 : {dk.esc(wordify(watch, L))}</span>' if watch else ""), "html"))
-    if pr.get("chain"):
-        lines.append((_re.sub(r"\s*\([^()]*\d[^()]*\)", "", pr["chain"]), "note"))   # 사슬 시차 숫자(당일~이틀 · 1~20일)도 독자에겐 뺀다
-    return qc.question_card("앞으로 올 수 있는 일", pr.get("answer", "미리 생각해 둘 것"), "uncertain", "#C2410C", lines, fold=True, opened=True)
-
-
-def _korea_card(fc):
-    """한국은 어떻게? — 미국 사건은 다음 날 아침 한국장으로 연결된다 (‘닿다’ 금지 — 영향 · 이어짐은 연결, 범위 끝은 도달, 2026-11-07) (지도 13-4, 한국 독자의 첫 질문). fc["korea"] = {"lead", "rows": [(이름, 값, 근거)], "note"}.
-    값은 기록상 비율 · 배수(2016~ 실측)와 실제 다음 날 값(있으면). 매수 · 매도 말 없음."""
-    k = fc.get("korea")
-    if not k:
-        return ""
-    # 잰 기록 줄(‘n번 중 m번’)만 — 상식 문장(원/달러) · 안내 줄(확인 시각)은 뺀다. 아래 줄은 실제 다음 날 값(날짜가 든 문장)일 때만
-    lines = [(wordify(k["lead"]), "plain")] + [("row", wordify(a), wordify(b), wordify(c)) for a, b, c in k["rows"] if "번 중" in b]
-    if k.get("note") and _re.search(r"\d{2}\.\d{2}", k["note"]):
-        lines.append((wordify(k["note"]), "note"))
-    return qc.question_card("한국은 어떻게?", k.get("answer", "다음 날 아침"), "neutral", "#111", lines, fold=True, opened=True)
 
 
 def _history_card(fc):
@@ -1529,19 +1453,6 @@ def operator_box(op):
             f'<div style="padding:0 0 10px;">{rows}<button type="button" class="fc-fold" onclick="this.closest(\'details\').removeAttribute(\'open\')">접기</button></div></details>')
 
 
-def _next_card(fc):
-    """앞으로 볼 것은? — 위험은 주의사항처럼, 숫자 없이. 접어 둔다."""
-    nx = fc["next"]
-    L = fc.get("line", 3.0)
-    rows = []
-    for x in nx["lines"]:   # `이름 : 문장` → 이름 굵게 + 아래 문장 (답 칸 `지켜보는 중` 없음, 카드 없이 구분선)
-        x = x if isinstance(x, str) else x[0]
-        a, _, b = wordify(x, L).partition(" : ")
-        rows.append((a, "", b) if b else (a, "", ""))
-    html = _plain_sec(nx.get("title", "앞으로 볼 것은?"), wordify(nx["lead"], L), rows, wordify(nx.get("tail", ""), L), lines=False)   # 줄 사이 구분선 없음
-    return html.replace(f'font-size:{dk.TINY};line-height:{dk.LH_TINY};color:{dk.SUB};word-break:keep-all;">', f'font-size:{dk.NAME};line-height:{dk.LH_CARD};color:#333;word-break:keep-all;">')   # 여기 아래 줄은 본문 문장이라 작은 회색이 아니라 본문 글씨
-
-
 def _event_chart(reg):
     """EH-2026-001 전망 1 만 — 선거 전후 하루 등락 막대(사건표 rows)."""
     rows = reg["event_table"]["rows"]
@@ -1631,12 +1542,6 @@ def _day_text(e):
 
 MORE_STEP = 10   # `지난 경과 더 보기` 한 번에 펼치는 개수
 PAST_SHOWN = 5   # 지난 날 줄은 최근 5개까지 바로, 그 앞은 `지난 경과 n개 더 보기` 안에
-
-
-def _result_item(fc):
-    """날짜 목록 맨 끝 `결과` — 아직 결과 전(값 '결과 전')이면 없음."""
-    last = fc["dates"][-1] if len(fc["dates"]) > 2 else None
-    return last if last and last[0] == "결과" and last[1] != "결과 전" else None
 
 
 def _date_row(fc, out=False):
@@ -1782,19 +1687,6 @@ def _priced(fc):
     """선반영 조건 — 감지일이 있거나(먼저 움직임 감지) 시장 예상 한쪽이 70% 이상 (기획 8절 선반영 규칙)."""
     mp = (fc.get("market_prob") or {}).get("probs") or []
     return bool(fc.get("detect_day")) or (bool(mp) and max(mp) >= 70)
-
-
-def _market_line(fc):   # 화면에서 뺌. 다시 쓸 때만 부른다
-    """결과 전 시장 예상 한 줄 — 날짜 줄 아래. 확률 숫자는 말로."""
-    mp = (fc.get("market_prob") or {}).get("probs")
-    if fc["kind"] != "pre" or not mp or not fc.get("outcomes") or not _priced(fc):   # 시장 예상 줄은 선반영 근거로만
-        return ""
-    p = mp[0]
-    text = (f'시장은 ‘{fc["outcomes"][0]}’ 쪽을 {prob_word(p)} 보고 있습니다.' if p >= 55 else
-            f'시장은 ‘{fc["outcomes"][1]}’ 쪽을 {prob_word(100 - p)} 보고 있습니다.' if p <= 45 else "")   # 반반 줄 삭제 (P522)
-    if not text:
-        return ""
-    return f'<span style="display:block;margin:-4px 0 8px;font-size:{dk.TINY};line-height:{dk.LH_TINY};color:#333;word-break:keep-all;">{dk.esc(text)}</span>'
 
 
 CLOCK = ('<svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true" '
@@ -2054,17 +1946,6 @@ SUB_MAX = 2        # 처음 전망 하나 아래 세부 전망(겹침으로 따�
 CROWD_MAX = 2      # 겹침이 이보다 많으면 `여러 사건이 겹친 전망` — 맞음 · 틀림에 넣지 않고 따로 센다
 
 
-def root_of(fc, by_slug):
-    """처음 전망 — 세부 전망 안에서 겹친 사건도 처음 전망 아래로 적는다(세부 전망의 세부 전망은 만들지 않음, 깊이 한 단계)."""
-    seen = set()
-    while True:
-        b = _back_of(fc)
-        if not b or b[1] in seen or b[1] not in by_slug:
-            return fc
-        seen.add(b[1])
-        fc = by_slug[b[1]]
-
-
 def place_overlap(root):
     """새 사건이 처음 전망(root)의 기간 안에 겹쳤을 때 → "sub"(세부 전망으로 따로 등록) 또는 "mark"(타임라인 겹침 표시만).
     세부 전망은 처음 전망 아래 SUB_MAX 개까지. 그 뒤 사건은 따로 등록하지 않는다(판정이 이미 흐려져 새 전망을 세워도 가를 수 없음)."""
@@ -2077,11 +1958,6 @@ def overlaps_of(fc):
     return [o for o in fc.get("overlap", []) if o.get("role") != "parent"]
 
 
-def is_crowded(fc):
-    """겹침이 CROWD_MAX 개를 넘는 전망 — 성적표에서 맞음 · 틀림 대신 `여러 사건이 겹친 전망` 으로 따로 센다."""
-    return len(overlaps_of(fc)) > CROWD_MAX
-
-
 def crowd_line(fc):
     """독자 한 줄 — 방향 말 없이 사실만. 겹침이 CROWD_MAX 개를 넘을 때만."""
     n = len(overlaps_of(fc))
@@ -2091,22 +1967,6 @@ def crowd_line(fc):
     paren = lambda t: _re.sub(r"(?<! )\(", " (", t)   # noqa: E731 — 괄호 앞 한 칸. f-string 안 역슬래시는 파이썬 3.10 에서 문법 오류라 밖으로 (2026-11-14)
     evs = " · ".join(f'{o.get("day", "")} {paren(o["event"])}'.strip() for o in overlaps_of(fc))
     return dk.muted(f"큰 사건 {n}개가 겹쳤습니다 : {evs}")
-
-
-def _overlap_lines(fc):
-    """겹침 안내 줄 — 타임라인 바로 아래 (P418, 옛 `전망 결과` 카드 아래)."""
-    out = ""
-    for o in fc.get("overlap", []):   # 겹침 — 독자 한 줄. 지시어(이 전망) · 번호(전망 2) 없이 제목으로, `창` 대신 `전망 기간`, 이어 적은 것은 `세부 전망`
-        # "효과를 지웠다" 는 단언이지만 "영향을 미친 것으로 보인다" 는 쓸 수 있다
-        me, other = f'‘{fc["title"]}’', f'‘{o.get("title", "")}’'
-        if o.get("role") == "parent":   # 이 전망이 세부 전망 쪽
-            text = f'{me} 는 {other} 전망 기간 안에 일어난 {o["event"]}을 따로 적은 세부 전망입니다.'
-        else:
-            start, end = md(fc.get("event_day") or fc["registered"]), md(fc["end_day"]) if fc.get("end_day") else ""
-            text = f'{o["day"]} {o["event"]}이 {me} 전망 기간({start}~{end}) 안에 일어나, 세부 전망 {other} 으로 따로 적었습니다.'
-            # 방향 문장(`힘을 보탠 것으로 보입니다`)은 없앰 — 매일 바뀌는 해석이고 원인 몫은 나눌 수 없다. 카드는 바뀌지 않는 사실 + 바로가기만
-        out += _overlap_card(o, text)
-    return out
 
 
 def _link_a(label, slug, theme="neutral"):
@@ -2194,32 +2054,6 @@ def _link_btn(label, slug, theme="neutral"):
     버튼이 카드 끝이면 아래 여백 = 좌우 여백 14 (qc.end_fix 가 data-qmore-end 줄을 고친다)."""
     a = _link_a(label, slug, theme)
     return (f'<span data-qmore-end="1" style="display:block;padding-top:{qc.MORE_GAP_TOP - 6}px;">{a}</span>', "html")
-
-
-def _reversal_card(fc):
-    """번복 카드 — 같은 사건이 뒤집혀 n회차로 이어 적은 전망끼리 잇는다 (P443, 2026-11-08: `다른 전망` 구획을 없애며 회차 링크가 사라져 겹침 카드와 같은 모양으로).
-    fc["reversal_of"] = (앞 회차 제목, slug, 이 회차 번호) — 이 페이지가 n회차. fc["reversed_by"] = (다음 회차 제목, slug, 회차 번호, 뒤집은 사건) — 이 페이지가 앞 회차.
-    회색 이름표 `번복` + 제목 = 뒤집은 사건, 답 = `n회차` · `n회차로 이어짐`(회색 카드 · 검정 답), 펼치면 설명 문장 → 날짜 → 회차 링크."""
-    out = ""
-    for key in ("reversal_of", "reversed_by"):
-        r = fc.get(key)
-        if not r:
-            continue
-        title_o, slug, n = r[0], r[1], r[2]
-        ev = (fc.get("event") if key == "reversal_of" else (r[3] if len(r) > 3 else "")) or "번복"
-        m = _re.match(r"^(\d{2}\.\d{2})\s+(.*)$", ev)
-        day, name = (m.group(1), m.group(2)) if m else ("", ev)
-        if key == "reversal_of":
-            text = f'{day} {name}로 같은 사건이 뒤집혀 {n}번째 전망으로 적었습니다. 앞 전망 ‘{title_o}’ 는 판정대로 두고, 성적표에서는 두 전망을 한 건으로 셉니다.'.strip()
-            ans, link_name = f"{n}번째", f"{n - 1}번째 전망"
-        else:
-            text = f'{day} {name}로 같은 사건이 뒤집혀 {n}번째 전망 ‘{title_o}’ 로 이어 적었습니다. 이 전망은 판정대로 두고, 성적표에서는 두 전망을 한 건으로 셉니다.'.strip()
-            ans, link_name = f"{n}번째로 이어짐", f"{n}번째 전망"
-        lines = [(text, "plain")] + ([_link_btn(f"{link_name} : {title_o}", slug)] if slug else [])   # 날짜 줄 삭제(제목 앞 날짜) · 링크 = 긴 버튼 (P444)
-        head = f"{day} {name}".strip()   # 제목 앞 날짜 (P444)
-        html = qc.end_fix(qc.question_card(head, ans, "neutral", "#111", lines, fold=True, opened=False))
-        out += _tag_title(html, head, violet_box("번복"))
-    return out
 
 
 def _overlap_card(o, text):
@@ -2345,10 +2179,6 @@ def forecast_body(reg, state=None, fc=None, others=None, op=None):
 def seo_lead(fc, st=None):
     log = (st or {}).get("log") or []
     return f'증시 전망 — {fc["title"]} 두 갈래, 지금 {log[-1]["label"] if log else "지켜보는 중"}'
-
-
-def forecast_title(fc):
-    return fc["title"]
 
 
 # ---------------------------------------------------------------- 목록 페이지

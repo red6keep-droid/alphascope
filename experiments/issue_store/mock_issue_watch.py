@@ -395,22 +395,6 @@ def history(px, chain_id, rows, n=10):
     return out
 
 
-def history_line(hist):
-    """같은 상태가 이어진 날을 묶어 한 줄로 — `10.30 ~ 11.03 조용함 → 11.04 ~ 11.11 …`."""
-    runs = []
-    for h in hist:
-        if runs and runs[-1][2] == h["state"]:
-            runs[-1][1] = h["day"]
-        else:
-            runs.append([h["day"], h["day"], h["state"]])
-    rows = []
-    for a, b, st in runs:
-        when = H.md(a) if a == b else f"{H.md(a)} ~ {H.md(b)}"
-        kind = "uncertain" if "움직이는" in st or "늘고" in st else "area" if "조금" in st or "늘어남" in st else "neutral"
-        rows.append((dk.esc(when), dk.esc(short(st)), "", None, True))
-    return rows
-
-
 SUM_URL = "https://raw.githubusercontent.com/red6keep-droid/alphascope/gh-pages/news_summaries_home.json"   # 홈 주요 뉴스 팝업 요약 다섯 줄 (fetch_news.SUM_FILE)
 
 
@@ -428,15 +412,6 @@ def pop_lines():
         print(f"[요약] 못 받음: {type(e).__name__}")
         return {}
     return {k: v.get("lines") or [] for k, v in d.items() if isinstance(v, dict)}
-
-
-def daily_counts(rows, days):
-    c = {d: {"종전": 0, "확전": 0, "방향 미정": 0} for d in days}
-    for r in rows:
-        d = r["t"].astimezone(KST).date().isoformat()
-        if d in c:
-            c[d][r["side"]] += 1
-    return c
 
 
 def counts_24h(rows, now, n=14):
@@ -632,19 +607,6 @@ def short(st):
     return ("뉴스 · " if "뉴스" in st else "") + who + (" 조금 움직임" if "조금" in st and "뉴스" not in st else " 조금" if "조금" in st else " 움직임")
 
 
-def head_card(st, kind, news48, base48, groups, sides48=None, asof=""):
-    news = f'48시간 이란 기사 {news48}건' + (f' (종전 {sides48[0]} · 확전 {sides48[1]})' if sides48 and news48 else '') + (f' · 평소 {base48:.1f}건' if base48 is not None else '')
-
-    def gline(w, ok, n, rs):   # 괄호 안 숫자는 그 말과 같은 쪽만 — `평소 범위 (0개 종전 방향)` 처럼 줄 표시와 어긋나지 않게
-        rev = sum(r["sg"] * r["z"] <= -Z_SOME for r in rs)
-        return w + (f' ({n}개 중 {rev}개 반대 방향)' if "반대" in w else f' ({n}개 중 {ok}개 종전 방향)' if "종전" in w else "")
-    items = [("뉴스", news)] + [(g, gline(w, ok, n, rs)) for g, w, ok, n, rs in groups] + ([("기준", asof)] if asof else [])
-    tipt = ("뉴스 = 이 이슈 기사 수가 평소의 2배 · 3건 넘으면 `뉴스 늘어남`.\n"
-            "시장 = 종전이면 움직인다고 흔히 설명하는 지표를 묶음별로 — 묶음 안 2개 이상이 그 방향으로 평소보다 크게(하나는 2배 넘게) 움직이면 `움직이는 중`.\n"
-            "예측이 아니라 지금까지 일어난 일입니다.")
-    return dk.state_card(f'지금은{dk.tip(tipt)}', kind=kind, right_html=dk.esc(st), items=items)
-
-
 def list_card(rows, cur_id):
     """지켜보는 이슈 = 이슈마다 페이지 하나, 줄 전체를 누르면 그 페이지(테마 줄 링크 data-row-link, 가이드라인 10-9).
     지금 보는 이슈 = 이름 굵게 · 링크 없음."""
@@ -691,16 +653,6 @@ def _link_row(r):
     name = dk.esc(r["name"])
     sub = f'흔한 설명은 {exp} · 평소의 {abs(r["z"]):.1f}배 {"같은" if r["sg"] * r["z"] > 0 else "반대"} 방향'
     return (name, arrow(r["pct"]) + " " + dk.pill(r["state"], kind), dk.esc(sub), None, True, True)
-
-
-def link_sec(links, groups):
-    d0, d1, rows = link_card(links, groups)
-    tipt = (f"최근 10거래일({H.md(d0.strftime('%Y-%m-%d'))} 종가 → {H.md(d1.strftime('%Y-%m-%d'))} 종가) 움직임.\n"
-            "평소의 몇 배 = 이 지표가 보통 10거래일에 움직이는 폭(직전 60거래일 기준)의 몇 배인지.\n"
-            "· 뚜렷하게 = 예상 방향으로 2배 넘게\n· 조금 = 1~2배\n· 반대로 = 반대 방향 1배 넘게\n"
-            "예상 방향은 시장에서 흔히 쓰는 설명(교과서 · 언론)이고, 우리 주장은 아닙니다.")
-    return dk.section("시장이 먼저 움직이나?", dk.ccard(rows) + dk.muted(f"최근 10거래일 {H.md(d0.strftime('%Y-%m-%d'))} → {H.md(d1.strftime('%Y-%m-%d'))} 종가"),
-                      aside=dk.tips_right([("읽는 법", tipt)]))
 
 
 def year_chart(px, sym, name):
@@ -787,29 +739,6 @@ def cases_card(rows):
             f'<span style="display:block;margin:10px 0 0;padding:8px 0 0;border-top:1px solid #E2E8F0;font-size:13px;line-height:19px;color:{dk.SUB};word-break:keep-all;">{names}</span></div>')
 
 
-def forks_card(chain_id):
-    ch = CH.CHAINS[chain_id]
-    rows = [(dk.esc(a), dk.esc(b.replace("전쟁 사슬로 돌아감", "유가 오름 · 위험 회피로 돌아감")), "", 45) for a, b in ch["forks"]]   # `사슬` = 내부 말
-    return dk.ccard(rows, left=45)
-
-
-def bridge_card(px):
-    """증시 전망으로 넘어가는 자리 — 에너지 업종 vs S&P 500 하루 움직임이 평소 3배 · 2.5%p (forecast_register 기준)."""
-    e, s = px["XLE"].dropna(), px["^GSPC"].dropna()
-    idx = e.index.intersection(s.index)
-    rel = (e.reindex(idx).pct_change() - s.reindex(idx).pct_change()) * 100   # forecast_register 와 같은 단순 수익률 차
-    sd = rel.rolling(60, min_periods=48).std().shift(1)
-    z = (rel / sd).iloc[-10:]
-    j = z.abs().idxmax()
-    hit = abs(z[j]) >= 3 and abs(rel[j]) >= 2.5
-    word = "더 빠져" if rel[j] < 0 else "더 올라"
-    now = (f'{H.md(j.strftime("%Y-%m-%d"))}에 에너지 업종이 S&P 500 보다 {abs(rel[j]):.1f}%p {word}(평소의 {abs(z[j]):.1f}배) 이 기준을 넘었습니다. 전망을 자동으로 만들기 시작한 11.11 전이라 그날 전망은 없습니다.' if hit else
-           f'최근 10거래일 가장 컸던 날은 {H.md(j.strftime("%Y-%m-%d"))} {abs(rel[j]):.1f}%p (평소의 {abs(z[j]):.1f}배).')
-    rows = [("가격이 크게 움직이면", '에너지 업종이 S&P 500 보다 하루에 평소의 3배 · 2.5%p 넘게 움직이면 다음 날 ‘급락 뒤’ 증시 전망으로. ' + now),
-            ("날짜가 잡히면", "휴전 서명 · 협상 시한처럼 날짜가 정해지면 → 사건 전 전망 (합의 · 결렬 두 갈래)")]
-    return dk.state_card("증시 전망으로 넘어가는 때", items=rows)
-
-
 # ───────────── 같은 사건 묶기 (AI 0) — 기사 수백 건을 그대로 늘어놓지 않고 사건 한 줄 + 보도 n곳 + 원문 링크 몇 개
 EV_SIM, EV_HOURS, EV_MIN_SRC, EV_LINKS = 0.3, 36, 3, 3   # 제목 글자 둘씩 겹침(자카드) · 같은 사건으로 보는 시간 폭 · 위 목록에 올리는 보도 곳 수 · 원문 링크 수
 
@@ -891,16 +820,6 @@ def event_item(ev, sums):
     return dk.news_item(dk.esc(ev["title"]), None, subs=[_src_links(ev["links"])], labels=labs, meta=meta), False
 
 
-def small_row(ev):
-    """한두 곳만 보도한 기사 = 작은 한 줄 (제목 링크 · 날짜 · 매체) — 버리지 않고 접어 둔다."""
-    u = ev["links"][0][1] if ev["links"] else None
-    t = dk.esc(ev["title"])
-    head = f'<a href="{dk.esc(u)}" target="_blank" rel="nofollow noopener" style="color:#111;text-decoration:none;">{t}</a>' if u else t
-    meta = " · ".join(x for x in (H.md(ev["first"].astimezone(KST).date().isoformat()), " · ".join(n for n, _ in ev["links"][:2])) if x)
-    return (f'<div style="padding:9px {dk.ALIGN_PX}px;border-top:1px solid #E2E8F0;font-size:16px;line-height:26px;word-break:keep-all;">{head}'
-            f'<span style="display:block;font-size:13px;line-height:19px;color:{dk.SUB};">{dk.esc(meta)}</span></div>')
-
-
 # ───────────── 관련 뉴스 = 막대 두 개 + 타임라인
 SIDE_BAR = {"종전": dk.BAR_PASTEL["positive"], "확전": dk.BAR_PASTEL["negative"], "방향 미정": dk.BAR_PASTEL["neutral"]}   # 뉴스 방향 막대의 긍정 · 부정 · 중립 색 그대로
 TL_SHOWN = 5   # 타임라인 처음에 보이는 날 — 나머지는 `지난 n일 더 보기` (증시 전망 타임라인과 같은 5)
@@ -974,14 +893,6 @@ TL_TRI_PX = 10   # News Timeline 날짜 줄 ▲ · ▼ = 13 에서 1 작게
 TL_BOTTOM = 5   # 타임라인 아래 더 띄움
 TL_TITLE_MORE = 3   # `News Timeline` 제목 ~ 첫 날짜 = 쪽 라벨 줄 ~ 다음 날짜(아래 10 + 날짜 사이 15 + 위 10 = 35)보다 3 넓게 = 38 — 옛 11 + 10 = 21
 TL_TITLE_BELOW = 2 * (12 - dk.VP) + H.TL_DAY_GAP + TL_TITLE_MORE
-
-
-def tail_chev(text):
-    """문장 끝 › — 마지막 낱말과 › 를 한 덩어리(줄바꿈 없음)로 묶어, 두 줄로 꺾여도 › 가 문장 끝 글자 옆에 붙는다.
-    옛 flex 꼴은 글이 꺾이면 › 가 오른쪽 끝에 따로 떨어졌다. 증시 전망 근거 줄은 한 줄 말줄임(_one_line)이라 해당 없음."""
-    head, _, last = text.rstrip().rpartition(" ")
-    chev = H._CHEV_R.replace("flex:none;display:inline-flex;", "display:inline-flex;vertical-align:-2px;margin-left:4px;", 1)
-    return (dk.esc(head) + " " if head else "") + f'<span style="white-space:nowrap;">{dk.esc(last)}{chev}</span>'
 
 
 def tl_lead():
@@ -1457,42 +1368,7 @@ def q_news(iran, counts, days, r48):
     return qc.question_card("얼마나 화제인가?", ans, th, ink, lines, tip=tip), r2w   # 펼침은 `어디까지 왔나?` 로 옮김
 
 
-def q_market(links, groups, oil_gr, oil_line):
-    d0, d1 = links[0]["d0"], links[0]["d1"]
-    moving = [g for g, wd, *_ in groups if f"{W()} 방향" in wd]
-    on = bool(moving)
-    th, ink = _theme(on)
-    by_w = {g: wd for g, wd, *_ in groups}
-    ans = (f'{moving[0]}{"만" if len(moving) == 1 else " 외"} {"조금" if "조금" in by_w[moving[0]] else "움직임"}') if on else "평소 범위"
-    parts = []
-    for g, wd, ok, n, rs in groups:
-        if f"{W()} 방향" in wd:
-            parts.append(f"{g} 지표 {n}개 중 {ok}개가 {W()} 때 흔히 설명하는 방향으로 움직였습니다")
-        elif "반대" in wd:
-            parts.append(f"{josa(g, ('은', '는'))} 반대로 움직였습니다")
-    calm = [g for g, wd, *_ in groups if wd == "평소 범위"]
-    first = (". ".join(parts) + ". " if parts else "") + (f"{josa(' · '.join(calm), ('은', '는'))} 평소 범위입니다." if calm else "")
-    lines = [(f"최근 10거래일({H.md(d0.strftime('%Y-%m-%d'))} → {H.md(d1.strftime('%Y-%m-%d'))} 종가) 기준입니다. " + first, "plain")]
-    for gi, (g, wd, ok, n, rs) in enumerate(groups):
-        kind = "uncertain" if f"{W()} 방향" in wd else "area"
-        lines.append(("row", _sp(f"<b>{dk.esc(g)}</b>"), f"{n}개 중 {ok}개", wd, *(("gap",) if gi else ())))
-        for r in rs:
-            exp = "내림" if r["sg"] < 0 else "오름"
-            sub = f'흔한 설명은 {exp} · 평소의 {abs(r["z"]):.1f}배 {"같은" if r["sg"] * r["z"] > 0 else "반대"} 방향'
-            lines.append(("row", r["name"], arrow(r["pct"]), sub, "tight"))
-    lines += ([(oil_gr, "html")] if oil_gr else []) + ([(oil_line, "note")] if oil_line else [])
-    tip = ("평소의 몇 배 = 이 지표가 보통 10거래일에 움직이는 폭(직전 60거래일 기준)의 몇 배인지.\n"
-           "· 뚜렷하게 = 흔한 설명 방향으로 2배 넘게\n· 조금 = 1~2배\n· 반대로 = 반대 방향 1배 넘게\n"
-           "흔한 설명 = 시장에서 흔히 쓰는 설명(교과서 · 언론), 우리 주장이 아님.\n"
-           "묶음 오른쪽 = 흔한 설명 방향으로 평소보다 크게(1배 넘게) 움직인 지표 수")
-    return qc.question_card("시장이 먼저 움직이나?", ans, th, ink, lines, tip=tip)
-
-
 HIST_COL_OLD = {"strong": GAUGE_ZONES[4][3], "some": GAUGE_ZONES[3][3], "rev": GAUGE_ZONES[0][3], "mixed": "#CBD5E1", "calm": "#F1F5F9"}   # 종전 빨강 · 종전 조금 연빨강 · 확전 파랑 · 방향미정 회색 · 평소 연회색
-def news_col(word):
-    return "good" if word.startswith(C["good"]) else "bad" if word.startswith(C["bad"]) else "mixed"   # 뉴스가 늘어난 날 = 그날 기사 방향 색   # 움직임 보라 · 조금 연보라(카드 보라 계열) · 반대 연파랑 · 평소 회색
-
-
 def _hist_grid(hist):
     """줄 = 뉴스 · 유가 · 주식 · 안전 자산, 칸 = 거래일(왼쪽 옛날 → 오른쪽 최근, 가이드라인 시간 축). 칸 색 = 그날 상태.
     그래프 규칙에 맞춤: 흰 카드 안쪽 = dk.trend_card 와 같은 값(위 10 + 범례 5 · 좌우 12 · 아래 0),
@@ -1534,27 +1410,6 @@ def legend_items():
     g, b = C["good"], C["bad"]
     pairs = [(TS.ZONES[4][3], g), (TS.ZONES[3][3], f"{g} 조금"), (TS.ZONES[0][3], b), (TS.ZONES[1][3], f"{b} 조금"), (HIST_COL["mixed"], "방향미정"), (HIST_COL["calm"], "평소")]
     return pairs
-
-
-def q_history(hist):
-    """답 = 묶음이 종전 방향으로 움직인 날 수가 가장 많은 것 (옛 `4번 바뀜` · `1일째` — `움직임` ↔ `조금` 이 바뀔 때마다 다시 세서 칸 그림과 어긋났다).
-    펼치면 한 문장 + 날짜 × 묶음 칸."""
-    n = len(hist)
-    hot = sum(bool(h.get("hot")) for h in hist)
-    mv = {g: sum(f"{W()} 방향" in h["groups"].get(g, "") for h in hist) for g, _ in GROUPS}
-    g1 = max(mv, key=mv.get)
-    ans = (f"{g1} {n}일 중 {mv[g1]}일" if mv[g1] else f"뉴스 {n}일 중 {hot}일" if hot else "조용함")
-    parts = [f"뉴스가 늘어난 날은 {hot}일" if hot else "뉴스가 늘어난 날은 없었고"]
-    parts += [f"{josa(g, ('이', '가'))} {W()} 방향으로 움직인 날은 {k}일" for g, k in mv.items() if k]
-    rv = {g: sum("반대" in h["groups"].get(g, "") for h in hist) for g, _ in GROUPS}
-    parts += [f"{josa(g, ('은', '는'))} {R()} 방향으로 {k}일" for g, k in rv.items() if k]
-    calm = [g for g in mv if not mv[g] and not rv[g]]
-    first = (f"최근 {n}거래일 가운데 " + ", ".join(parts) + "입니다."
-             + (f" {josa(' · '.join(calm), ('은', '는'))} 평소 범위였습니다." if calm else ""))
-    lines = [(first, "plain"), (_hist_grid(hist), "html"),
-             ("미국 종가 기준이라 날짜는 뉴욕 날짜입니다.", "note")]
-    tip = "날마다 같은 기준으로 센 상태입니다.\n기준선 근처에서는 하루 사이에 `움직임` ↔ `조금` 으로 바뀔 수 있습니다."
-    return qc.question_card("지난 2주는?", ans, "neutral", "#111", lines, tip=tip)
 
 
 def gauge_word(evs, today):
@@ -1644,22 +1499,6 @@ def q_align(word, links, gs, oil_gr, oil_line, hist, asof):
     return qc.question_card("시장도 같은 쪽인가?", ans, th, ink, lines, tip=tip), ans
 
 
-def q_now(st, kind, iran, groups, sides48, asof):
-    """`지금은` = 다른 질문 카드와 같은 접는 강조 카드, 줄 = 왼쪽 구분 · 오른쪽 값."""
-    th, ink = ("uncertain", VIOLET) if kind in ("uncertain", "area") else ("neutral", "#111")
-    n48, base = iran["n48"], iran["base48"]
-    lines = [("row", "뉴스", f"48시간 {n48}건", f"평소 {base:.0f}건" if base is not None else "")]
-    for g, w, ok, n, rs in groups:
-        rev = sum(r["sg"] * r["z"] <= -Z_SOME for r in rs)
-        lines.append(("row", g, w, f"{n}개 중 {rev}개 반대 방향" if "반대" in w else f"{n}개 중 {ok}개 {W()} 방향"))
-    lines.append((f'<div style="display:flex;align-items:flex-start;gap:4px;margin:4px 0 0;font-size:13px;line-height:19px;color:{dk.SUB};word-break:keep-all;">'
-                  f'<span style="flex:none;display:flex;align-items:center;height:19px;">{H.EXCL_ICON}</span><span>{dk.esc(asof)} 기준입니다.</span></div>', "html"))   # P543 — 안내는 행이 아니라 느낌표 + 작은 회색
-    tip = ("뉴스 = 이 이슈 기사 수가 평소의 2배 · 3건 넘으면 `뉴스 늘어남`.\n"
-           f"시장 = {W()}되면 움직인다고 흔히 설명하는 지표를 묶음별로 — 묶음 안 2개 이상이 그 방향으로 평소보다 크게(하나는 2배 넘게) 움직이면 `움직이는 중`.\n"
-           "예측이 아니라 지금까지 일어난 일입니다.")
-    return qc.question_card("지금은", short(st), th, ink, lines, tip=tip)
-
-
 STAGE_RAW = {}   # 차례 규칙 전 가장 높은 단계 — 운영자 상자용
 
 
@@ -1730,41 +1569,6 @@ def q_stage(evs):
     tip = ("단계 = 그 일이 실제로 어디까지 갔는지.\n아래 단계가 없으면 위 단계 소식이 있어도 세지 않습니다.\n"
            "막대 아래 = 도달한 단계의 가장 최근 일.\n기사 제목으로 나눈 것이라 틀릴 수 있습니다.")
     return qc.question_card(STAGE_Q[C["iss"]["id"]], ans, "neutral", "#111", lines, tip=tip, opened=True)
-
-
-def q_stage_old(evs):
-    """옛 사다리 줄 꼴 (2026-11-13) — 2026-11-14 q_stage 로 바뀜, 비교용으로 남김."""
-    g, b = C["good"], C["bad"]
-    reach, lines, latest = {}, [], None
-    for side, lab in (("종전", g), ("확전", b)):
-        ladder = C["stages"][side]
-        hit = {}
-        for e in evs:
-            st = stage_of(e) if e["side"] == side else None
-            if st is None:
-                continue
-            if st not in hit or e["first"] > hit[st]["first"]:
-                hit[st] = e
-            if latest is None or (e["first"], st) > (latest[0]["first"], latest[1]):
-                latest = (e, st, side)
-        reach[side] = max(hit) if hit else None
-        ink = dk.UP if side == "종전" else dk.DOWN
-        lines.append(("row", _sp(f'<b style="color:{ink};">{dk.esc(lab)}</b>'), "", "", *(("gap",) if side == "확전" else ())))
-        for i, (nm, _) in enumerate(ladder):
-            e = hit.get(i)
-            val = _sp(f'<span style="color:{ink if e else dk.SUB};font-weight:{700 if e else 400};">{H.md(e["first"].astimezone(KST).date().isoformat()) if e else "없음"}</span>')
-            lines.append(("row", _sp(f'<span style="color:{"#111" if e else dk.SUB};">{i + 1}. {dk.esc(nm)}</span>'), val, e["title"] if e else "", "tight"))
-    word = lambda side: f"‘{C['stages'][side][reach[side]][0]}’ 단계까지" if reach[side] is not None else "아직 단계에 오른 일이 없이"   # noqa: E731
-    first = f"최근 2주 동안 {josa(g, ('은', '는'))} {word('종전')}, {josa(b, ('은', '는'))} {word('확전')} 일이 있었습니다."
-    if latest:
-        e, st, side = latest
-        first += f" 가장 최근은 {H.md(e['first'].astimezone(KST).date().isoformat())} {SIDE_LABEL[side]} ‘{C['stages'][side][st][0]}’ 입니다."
-    w = W()
-    wk = "종전" if C["watch"] == g else "확전"
-    ans = f"{w} · {C['stages'][wk][reach[wk]][0]}" if reach[wk] is not None else "아직 없음"
-    lines = [(first, "plain")] + lines + [("같은 일을 여러 곳이 보도해도 한 번만 셉니다. 발언 · 논의는 첫 단계로만 셉니다.", "note")]
-    tip = "단계 = 그 일이 실제로 어디까지 갔는지.\n날짜 = 그 단계의 가장 최근 일.\n기사 제목의 낱말로 나눈 것이라 틀릴 수 있습니다."
-    return qc.question_card("사건은 어디까지 왔나?", ans, "neutral", "#111", lines, tip=tip, opened=True)
 
 
 def _fork(t):
@@ -2033,22 +1837,6 @@ def bene_card(px, scs):
     row_line = dk.darken(dk.lighten(dk.lighten(qc.CARD_DIR[th_][1]), 0.3), 0.02)   # 테마 사이 구분선 = 그 카드 색의 줄 구분선(question_card bd_row 와 같은 셈) — 회색 #E2E8F0 아님
     lines[1] = (lines[1][0].replace("border-top:1px solid #E2E8F0;", f"border-top:1px solid {row_line};").replace("border-left:1px solid #E2E8F0;", f"border-left:1px solid {row_line};"), "html")
     return _good_red(qc.question_card("수혜주는?", ans, th_, ink_, lines, tip=tip))   # 옛 `종전되면 · 확전되면 수혜주는?`
-
-
-def q_related(today_rows, r2w):
-    """관련 뉴스 = 접는 강조 카드 안 방향 막대 (오늘 · 최근 2주). 타임라인은 카드 아래 그대로."""
-    return qc.question_card("관련 뉴스", f"오늘 {len(today_rows)}건", "neutral", "#111", [(side_bars(today_rows, r2w), "html")])
-
-
-def q_if(chain_id, cs):
-    ch = CH.CHAINS[chain_id]
-    lines = [("row", a, "", b.replace("전쟁 사슬로 돌아감", "유가 오름 · 위험 회피로 돌아감")) for a, b in ch["forks"]]
-    lines += [(_ttl("지난 휴전 · 종전 때 실제로는") + cases_card(cs), "html"),
-              ("3번뿐이라 ‘보통 이렇다’고 말할 수는 없습니다. 03.31 과 04.08 은 20거래일이 겹칩니다. 04.08 휴전 뒤 전쟁은 다시 이어졌습니다(10월 해협 공격 · 11.07 타격)." + case_gap(cs), "note")]
-    tip = ("갈림 = 시장에서 흔히 쓰는 설명(교과서 · 언론), 우리 주장이 아님.\n"
-           "사례 = Newfact 사건표의 `휴전 · 종전` 날, 그날 종가와 20거래일 뒤 종가를 전날 종가와 비교\n"
-           "한국 (EWY) = 미국에 상장된 한국 증시 ETF, 미국 장 시간에 같이 잴 수 있어서")
-    return qc.question_card("이렇게 되면?", f"지난 사례 {len(cs)}번", "neutral", "#111", lines, tip=tip)
 
 
 def bottom(chain_id, cs):

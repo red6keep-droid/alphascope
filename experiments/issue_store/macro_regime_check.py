@@ -106,11 +106,6 @@ def compare(name, sig, c, avail_from, h, label="S&P 500"):
     return row, ep, ret
 
 
-def first_after(mask, start, end):
-    w = np.where(mask[start:end + 1])[0]
-    return start + int(w[0]) if len(w) else None
-
-
 def turn_from_peak(s, start, end, drop, pct=False):
     """시작 뒤 그때까지의 최고점에서 drop 만큼 내려온 첫날."""
     v = s.values
