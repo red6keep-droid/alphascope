@@ -1,7 +1,7 @@
 """공용 기능 대장 — 여러 폴더가 불러 쓰는 파이썬 모듈과 그 함수를 한 표로 모은다.
 
     python experiments/code_catalog.py            # 비공개 문서 저장소의 표(doc/운영/공용-기능-대장.md)를 다시 만든다
-    python experiments/code_catalog.py --check    # 표가 지금 코드와 같은지만 본다(다르면 1)
+    python experiments/code_catalog.py --check    # 표가 지금 코드와 같은지만 본다(다르면 1 · 커밋 훅 .githooks/check_code.py 도 이것을 본다)
     python experiments/code_catalog.py 일봉 종가   # 낱말이 모두 든 줄만 찾아 보여 준다(표를 만들지 않음)
 
 - 왜: 이미 있는 기능을 못 찾고 한 벌 더 만드는 일을 막는다. 새 함수 · 새 파일을 만들기 전에 이 표에서 먼저 찾는다.
@@ -136,6 +136,17 @@ def render(mods):
     return "\n".join(L)
 
 
+def _no_counts(text):
+    """부르는 파일 수 칸을 지운 글 — 그 수는 공용 모듈을 안 건드린 커밋으로도 바뀌므로 대조에서 뺀다."""
+    return re.sub(r"^(\| `[^|]*\| `[^|]*\| )\d+( \|)", r"\1\2", text, flags=re.M)
+
+
+def same_as_doc(text=None):
+    """문서 저장소의 대장이 지금 코드와 같은가(부르는 파일 수는 보지 않는다)."""
+    text = render(scan()) if text is None else text
+    return os.path.exists(MD) and _no_counts(open(MD, encoding="utf-8").read()) == _no_counts(text)
+
+
 def main():
     args = sys.argv[1:]
     text = render(scan())
@@ -145,7 +156,7 @@ def main():
         print("\n[그 밖의 코드 — 공용이 아닌 자리에 있는 함수. 같은 일을 하면 새로 만들지 말고 공용으로 옮겨 함께 쓴다]\n" + ("\n".join(elsewhere(args)) or "찾은 줄 없음"))
         return 0
     if args:
-        same = os.path.exists(MD) and open(MD, encoding="utf-8").read() == text
+        same = same_as_doc(text)
         print("공용 기능 대장: " + ("지금 코드와 같음" if same else "다름 — python experiments/code_catalog.py 로 다시 만든다"))
         return 0 if same else 1
     with open(MD, "w", encoding="utf-8") as f:

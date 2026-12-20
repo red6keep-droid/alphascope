@@ -4,5 +4,7 @@ PY="$(command -v python3 || command -v python)"
 "$PY" .githooks/check_public.py pre-commit || exit 1
 # 테마 원본 대조 — index.html 은 build_theme.py 결과물
 "$PY" .githooks/check_theme.py || exit 1
+# 같은 기능 한 벌 더 만들기 막기 — 새 함수가 복사이거나 공용 함수와 이름이 같으면 · 공용 기능 대장이 옛것이면
+"$PY" .githooks/check_code.py || exit 1
 # 버튼 공통 규칙 — 검은 바탕 버튼 막기(가이드라인 10절)
 exec "$PY" .githooks/check_buttons.py
