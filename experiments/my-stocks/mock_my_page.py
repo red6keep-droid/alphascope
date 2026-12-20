@@ -639,6 +639,7 @@ def hold_empty():
             + what_card())
 
 
+HERO_UP = 15   # 탭 구분선과 그림 사이 빈 칸을 없애는 값(탭 칸 위 여백)
 HERO = [None]   # 보유 종목 빈 화면 그림 시안 — None = 그림 없는 꼴, 열쇠 = HERO_SKY 의 그림
 # 그림(my-stocks/output/img/my_hero_*.webp) 아래쪽이 번져 이어지는 판 색 = 그림 맨 아래 색을 연하게
 HERO_SKY = {"farm": "#EEF6DA", "podium": "#EEF6DA", "clinic": "#FBF1DF"}
@@ -672,25 +673,35 @@ def hold_hero(key, recv):
             "src:url('fonts/my_title.woff') format('woff');}</style>")
     btn = (f'<a data-ms-add="1" role="button" style="{dk.BTN_GO}display:flex;align-items:center;justify-content:center;width:60%;margin:20px auto 0;'
            f'font-size:19px;line-height:26px;padding:17px 12px;background:#F97316;border-color:#F97316;color:#fff;box-shadow:0 6px 16px rgba(249,115,22,.30);">보유 종목 등록</a>')
-    hero = font + (f'<div data-my-hero="1" data-bleed="1" style="margin:0 -{side}px;">'
+    hero = font + (f'<div data-my-hero="1" data-bleed="1" style="margin:-{HERO_UP}px -{side}px 0;">'
             f'<div style="position:relative;"><img src="{MY_IMG.format("my_hero_" + key)}" alt="" width="1672" height="941" '
             f'style="display:block;width:100%;height:auto;aspect-ratio:1672/941;border-radius:0;">'
             f'<span aria-hidden="true" style="position:absolute;left:0;right:0;bottom:0;height:26%;background:linear-gradient(to bottom,rgba({r},{g},{b},0),{sky});"></span></div>'
             f'<div style="background:linear-gradient(to bottom,{sky} 0,{sky} 55%,#fff 100%);text-align:center;padding:0 12px 28px;">'
-            f'<div style="font-size:38px;line-height:48px;font-weight:400;font-synthesis:none;font-family:\'MY Title\',\'Noto Sans KR\',system-ui,-apple-system,sans-serif;color:#0F172A;margin-top:-6px;word-break:keep-all;letter-spacing:-0.5px;">'
+            f'<div style="font-size:38px;line-height:48px;font-weight:400;font-synthesis:none;font-family:\'MY Title\',\'Noto Sans KR\',system-ui,-apple-system,sans-serif;color:#0F172A;margin-top:-16px;position:relative;word-break:keep-all;letter-spacing:-0.5px;">'
             f'나는 주식을<br><span style="color:#EA580C;">잘하고</span> 있을까요?</div>'
-            f'<div style="font-size:18px;line-height:27px;font-weight:700;color:#0F172A;margin:10px 0 0;">보유 종목을 등록하면<br>숫자로 답해 드려요!</div>'
-            + btn + f'<p style="{MS.SMALL}text-align:center;padding-left:0;margin:12px 0 0;">로그인 · 증권사 계좌 연결 없이 종목 하나부터</p></div></div>')
+            f'<div style="font-size:18px;line-height:27px;font-weight:700;color:#0F172A;margin:10px 0 0;">보유 종목만 등록하면<br>내 투자를 매일 분석해 드려요!</div>'
+            + btn + f'<p style="{MS.SMALL}text-align:center;padding-left:0;margin:12px 0 0;">회원가입 없이 바로 등록할 수 있어요.<br>공개를 켜지 않으면 나만 볼 수 있어요.</p></div></div>')
     col = {"up": dk.UP, "down": dk.DOWN}
-    ask = "".join(f'<div style="display:flex;align-items:flex-start;gap:8px;margin:{0 if i == 0 else 16}px 0 0;">'
-                  f'<span style="flex:none;display:block;margin:1px 0 0;">{prop_icon("check")}</span>'
-                  f'<span style="min-width:0;"><span style="display:block;font-size:16px;line-height:24px;font-weight:700;color:#111;">{esc(q)}</span>'
-                  f'<span style="display:block;font-size:15px;line-height:22px;color:#333;white-space:normal;word-break:keep-all;">{esc(d)}</span>'
-                  f'<span style="display:block;font-size:15px;line-height:22px;font-weight:700;color:{col.get(t, "#111")};">예시 : {esc(a)}</span></span></div>'
+    # 좋은 점 카드 넷 — 그림 · 글이 줄마다 좌우로 번갈아. 그림 = my_good_1 ~ 4.webp(사용자 그림을 넷으로 자른 것), 없으면 연한 바탕 + 스티커를 임시로
+    tint = ("#E8F3FF", "#FFF1E0", "#F1ECFF", "#E6F6EC")
+
+    def pic(i):
+        f = os.path.join(os.path.dirname(os.path.abspath(__file__)), "output", "img", f"my_good_{i + 1}.webp")
+        if os.path.exists(f):
+            return (f'<img src="{MY_IMG.format(f"my_good_{i + 1}")}" alt="" width="112" height="112" '
+                    f'style="flex:none;display:block;width:112px;height:112px;max-width:none;border-radius:12px;object-fit:cover;">')
+        return (f'<span style="flex:none;display:flex;align-items:center;justify-content:center;width:112px;height:112px;border-radius:12px;background:{tint[i]};">'
+                f'<img src="{STK.format("up_buy" if i % 2 == 0 else "down_calm")}" alt="" width="84" height="84" style="display:block;width:84px;height:84px;max-width:none;border-radius:0;"></span>')
+    ask = "".join(f'<div style="display:flex;flex-direction:{"row" if i % 2 == 0 else "row-reverse"};align-items:center;gap:14px;margin:{0 if i == 0 else 10}px 0 0;padding:12px;'
+                  f'background:#fff;border:1px solid #E2E8F0;border-radius:12px;">{pic(i)}'
+                  f'<span style="min-width:0;flex:1 1 auto;"><span style="display:block;font-size:16px;line-height:24px;font-weight:700;color:#111;word-break:keep-all;">{esc(q)}</span>'
+                  f'<span style="display:block;margin-top:2px;font-size:15px;line-height:22px;color:#333;white-space:normal;word-break:keep-all;">{esc(d)}</span>'
+                  f'<span style="display:block;margin-top:4px;font-size:15px;line-height:22px;font-weight:700;color:{col.get(t, "#111")};">예시 : {esc(a)}</span></span></div>'
                   for i, (q, d, a, t) in enumerate(HERO_ASK))
-    ask_head = big_head(ASK_A_TITLE, "question", "margin:18px 0 20px;padding-top:44px;border-top:2px dotted rgba(203,213,225,.7);")
+    ask_head = big_head("등록하면 좋은 점 4가지", "question", "margin:18px 0 20px;padding-top:44px;border-top:2px dotted rgba(203,213,225,.7);")
     what_head = big_head("등록하면 볼 수 있는 5가지", "scale", "margin:49px 0 10px;").replace("border-radius:0;", "border-radius:0;position:relative;top:-2px;", 1)
-    return (hero + ask_head + f'<div style="padding:0 {dk.ALIGN_PX}px;margin:0 0 8px;">{ask}</div>'
+    return (hero + ask_head + f'<div style="margin:0 0 8px;">{ask}</div>'
             + what_head + fold_rows(WHAT_NEW)
             + f'<p style="{MS.SMALL}margin:10px 0 0;padding:0 {dk.ALIGN_PX}px;word-break:keep-all;">{esc(WHAT_NEW_FOOT)}</p>' + recv
             + '<div style="height:12px;"></div>')
