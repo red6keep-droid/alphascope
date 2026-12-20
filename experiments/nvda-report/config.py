@@ -82,7 +82,7 @@ EARNINGS_FUTURE_LIMIT_DAYS = 120  # 이보다 먼 추정 실적일은 넣지 않
 
 # ── EDGAR ────────────────────────────────────────────────────────────────
 EDGAR_CIK = "0001045810"
-EDGAR_USER_AGENT = os.environ.get("EDGAR_USER_AGENT", "alphascope nvda-report redkeep@futechsoft.com")
+EDGAR_USER_AGENT = os.environ.get("EDGAR_USER_AGENT") or os.environ.get("CONTACT_USER_AGENT") or ""   # 연락처는 .env · 시크릿에만 둔다(없으면 SEC 403)
 EDGAR_FORMS = ("4", "8-K", "10-Q", "10-K", "SC 13D", "SC 13D/A", "SC 13G", "SC 13G/A")   # 13D/G = 5% 이상 대량 보유 신고 (2026-10-11 스마트 머니 흔적 ①)
 EDGAR_BACKFILL_DAYS = 90          # 첫 실행에 받는 공시 범위
 EDGAR_REQUEST_GAP_SECONDS = 0.15  # 10 req/s 제한 아래

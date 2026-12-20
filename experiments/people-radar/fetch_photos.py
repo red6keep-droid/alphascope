@@ -13,7 +13,7 @@ PAGES = {"trump": "Donald_Trump", "bessent": "Scott_Bessent", "lutnick": "Howard
          "burry": "Michael_Burry", "wood": "Cathie_Wood", "ackman": "Bill_Ackman", "cramer": "Jim_Cramer", "timiraos": "Nick_Timiraos",
          "musk": "Elon_Musk", "altman": "Sam_Altman", "huang": "Jensen_Huang"}
 FREE = re.compile(r"^(CC BY(-SA)? [\d.]+|CC0|Public domain|PD.*)", re.I)   # 이것만 쓴다 — NC · ND · 비자유(공정 이용) 이미지는 건너뜀
-UA = {"User-Agent": "AlphaScope-people-radar/0.1 (redkeep@futechsoft.com)"}
+UA = {"User-Agent": "Newfact-people-radar/0.1"}
 def get(url):
     return urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=30).read()
 try:
