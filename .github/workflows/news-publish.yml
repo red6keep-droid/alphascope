@@ -50,6 +50,16 @@ jobs:
           PYTHONIOENCODING: utf-8
         run: python experiments/news-posts/publish_news.py check
 
+      # 홈 카드 파일 jsDelivr 사본이 gh-pages 원본과 다르면 다시 지운다(12-20: 글을 올린 회차의 퍼지가 5번 다 옛 파일 → 내린 글이 홈에 남음).
+      # 새 글이 없으면 카드 파일을 다시 쓰는 회차가 없어 옛 사본이 오래 남는다 — 10분마다 비교만(같으면 아무것도 안 함)
+      - name: Card cache check
+        if: steps.check.outputs.pending == '0'
+        continue-on-error: true
+        run: |
+          RAW=$(curl -sSf "https://raw.githubusercontent.com/red6keep-droid/alphascope/gh-pages/news-posts.json" | sha256sum | cut -d' ' -f1) || exit 0
+          CDN=$(curl -sSf "https://cdn.jsdelivr.net/gh/red6keep-droid/alphascope@gh-pages/news-posts.json" | sha256sum | cut -d' ' -f1) || true
+          if [ "$RAW" != "$CDN" ]; then echo "jsDelivr 옛 사본 — 다시 지움"; curl -sS -o /dev/null "https://purge.jsdelivr.net/gh/red6keep-droid/alphascope@gh-pages/news-posts.json"; else echo "jsDelivr 사본 = 원본"; fi
+
       # Timeline 견해 줄 자료(opinion_pair.py) — 상태 저장소의 증권사 리포트 요지(broker-reports claims, 이번 달 · 지난달) · 방송 의견 · 텔레그램 목표가 + 확인용 글(kr-state).
       # 받기만(쓰기 없음). 못 받으면 견해 줄 없이 발행 · 고쳐 쓰기는 그대로
       - name: Opinions (alphascope-state, read only)
