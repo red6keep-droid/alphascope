@@ -47,5 +47,12 @@
 "mood": "strong_up",
 "subject_tag": null,
 "file": "kr-strong_up-03-bright-industry.webp"
+},
+{
+"date": "2026-12-21",
+"slot": "am",
+"mood": "strong_up",
+"subject_tag": null,
+"file": "us-strong_up-04-bright-tech.webp"
 }
 ]
