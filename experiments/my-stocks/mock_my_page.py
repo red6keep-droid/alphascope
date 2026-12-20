@@ -1130,7 +1130,7 @@ def invest_start():
     rule_rows = "".join(rule_row(i, *r) for i, r in enumerate(rules))
     card = lambda h: f'<div style="margin:0 0 8px;border-top:1px solid #E2E8F0;border-bottom:1px solid #E2E8F0;">{h}</div>'   # 카드 아님 = 위아래 구분선만, 줄 사이 구분선 (12-18 사용자)   # noqa: E731
     rule_head = big_head("실전과 같은 규칙", "scale", "margin:49px 0 10px;").replace("border-radius:0;", "border-radius:0;position:relative;top:-2px;", 1)   # 제목 앞 저울 · 위 여백 +15 · 글자 19 → 21 · 아이콘 26 → 31 (12-18 사용자)
-    how_head = big_head("이렇게 투자해요", "question", "margin:18px 0 20px;padding-top:44px;border-top:2px dotted rgba(203,213,225,.7);")   # 제목 앞 아이콘 (12-18 사용자) — 위 구분선은 하늘색 판이 흰색으로 끝나는 자리라 빼고 판 끝이 경계
+    how_head = big_head("실전처럼 투자해 보세요", "question", "margin:18px 0 20px;padding-top:44px;border-top:2px dotted rgba(203,213,225,.7);")   # 제목 앞 아이콘 (12-18 사용자) — 위 구분선은 하늘색 판이 흰색으로 끝나는 자리라 빼고 판 끝이 경계
     return (hero
             + how_head + steps_html
             + rule_head + card(rule_rows)   # 아래 시작 버튼은 뺌 (12-18 사용자)
