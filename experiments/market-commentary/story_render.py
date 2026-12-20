@@ -200,12 +200,6 @@ def take_away(text):
     return t
 
 
-def small_h2(sec):
-    """구획 제목을 강조 카드 안 그래프 제목 크기(dk.NAME 16 · 행간 24 굵게)로 — 지수 · 업종 흐름 · 업종별로 볼 것 · 관전 포인트.
-    폰 테마가 h2 에 20/26 !important 를 걸어서 글자는 안쪽 span 이 갖는다 (h2 는 flex 라 span 이 블록이 되어 행간도 span 것)."""
-    return re.sub(r"(<h2[^>]*>)(.*?)(</h2>)", lambda m: f'{m.group(1)}{small_title(m.group(2))}{m.group(3)}', sec, count=1, flags=re.S)
-
-
 def small_title(html):
     return f'<span style="font-size:{dk.NAME};line-height:{dk.LH_CARD};">{html}</span>'
 

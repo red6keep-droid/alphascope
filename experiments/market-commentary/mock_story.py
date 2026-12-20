@@ -513,20 +513,6 @@ OUT_US = os.path.join(BASE, "output", "mock_story_us.html")
 SAMPLES = os.path.join(BASE, "samples")   # 수집기 최신 시험 글 · 묶음 (git 제외 — 수집기가 시험 글을 비공개로 둠). 없으면 위 SAMPLE(11-17)
 
 
-def latest_samples():
-    """samples/{날짜}-{am|pm}.column.json + .briefing.json 중 가장 새 날짜 → {slot: (column, briefing, key)}."""
-    import json
-    if not os.path.isdir(SAMPLES):
-        return {}
-    keys = sorted({f[:-len(".column.json")] for f in os.listdir(SAMPLES) if f.endswith(".column.json")})
-    out = {}
-    for k in keys:
-        b = os.path.join(SAMPLES, f"{k}.briefing.json")
-        if os.path.exists(b):
-            out[k[-2:]] = (json.load(open(os.path.join(SAMPLES, f"{k}.column.json"), encoding="utf-8")), json.load(open(b, encoding="utf-8")), k)
-    return out
-
-
 def banner_for(col, br):
     """배너 = 발행기와 같은 banner.make, AI 없이 기본 그림(목업은 Workers AI 를 쓰지 않는다)."""
     import banner as BN

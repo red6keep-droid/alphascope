@@ -542,16 +542,6 @@ def guide(title, body, line=True, grid=False, in_card=False):
 
 
 
-def guide_card(title, body, notes=()):
-    """읽는 법 카드 — 그래프·표 바로 아래 옅은 회색 카드 안에 guide().
-    notes = [(제목, 내용), …] — 주의처럼 짧은 안내도 같은 카드 안 아래쪽에 한 줄씩."""
-    extra = "".join(guide(t, x, line=False, in_card=True) for t, x in notes)
-    return (f'<div data-guide="1" style="background:#F8FAFC;border:1px solid #E2E8F0;border-radius:10px;padding:{12 - VP - 3}px 14px {12 - VP - 2}px;margin:8px 0;line-height:{LH_CARD};">'   # data-guide: 홈 카드가 건너뛴다 (2026-10-12) · 보이는 위아래 12 (안쪽 안내의 margin 3 · 2 를 뺌)
-            + guide(title, body, line=False, grid=True, in_card=True) + (f'<div style="margin-top:{14 - VP - 2}px;padding-top:{14 - VP - 4}px;border-top:1px solid #E2E8F0;">{extra}</div>' if extra else "") + "</div>")   # 글머리표는 데스크톱에서 2열
-
-
-
-
 TIP_GAP = 3   # 툴팁 아이콘 좌우 바깥 여백 — 항상
 
 
@@ -620,15 +610,6 @@ def tips_right(pairs):
     """제목 줄 오른쪽 끝에 툴팁 묶음 `읽는 법 ? · 주의 ?` — 모든 리포트의 툴팁 배치. pairs = [(라벨, 글)]."""
     inner = ' <span style="color:#CBD5E1;">·</span> '.join(f'<span style="white-space:nowrap;">{esc(k)}{tip(v)}</span>' for k, v in pairs if v)
     return f'<span style="font-size:{TINY};line-height:{LH_TINY};font-weight:400;color:{NOTE};margin-left:auto;margin-right:{TIP_RIGHT}px;align-self:center;white-space:nowrap;flex:none;">{inner}</span>' if inner else ""   # 오른쪽 10px 안쪽
-
-
-def tip_line(items, in_title=False):
-    """용어 툴팁 줄 — "용어ⓘ · 용어ⓘ". 14px 안내 회색. items = [(용어, 설명)]. 줄이 position:relative 라 상자가 줄 폭 안에 뜬다."""
-    inner = ' <span style="color:#CBD5E1;">·</span> '.join(f'<span style="white-space:nowrap;">{esc(k)}{tip(v)}</span>' for k, v in items)
-    if in_title:   # 구획 제목 줄 오른쪽 — 툴팁 상자는 position:relative 인 h2 기준
-        return f'<span style="font-size:{TINY};line-height:{LH_TINY};font-weight:400;color:{NOTE};margin-left:auto;margin-right:{TIP_RIGHT}px;align-self:center;white-space:nowrap;flex:none;">{inner}</span>'
-    return f'<div style="position:relative;font-size:{TINY};line-height:{LH_TINY};color:{NOTE};margin:2px 0 1px;{GUIDE_IND}">{inner}</div>'
-
 
 
 _COLON = re.compile(r"[ \t]*:[ \t]*")
@@ -1096,13 +1077,6 @@ def name_logo(sym, name="", size=24):
     bg, fg = badge_color(s.split(".")[0] if s else name)
     return (f'<span aria-hidden="true" style="display:inline-block;flex:none;width:{size}px;height:{size}px;line-height:{size}px;border-radius:50%;margin-right:8px;'
             f'background:{bg};color:{fg};font-size:{max(8, size // 2)}px;font-weight:700;text-align:center;">{esc(str(name)[:1])}</span>')
-
-
-def link_icon(url, label):
-    if not url:
-        return ""
-    return (f' <a href="{esc(url)}" title="{esc(label)}" aria-label="{esc(label)}" target="_blank" rel="noopener" '
-            f'style="color:#9AA4B2;text-decoration:none;white-space:nowrap;">{LINK_ICON}</a>')
 
 
 NEWS_VP = 8   # 19px 글 · 행간 35 의 반쪽 (2026-11-06 34 → 35, 옛 7)
@@ -1589,14 +1563,6 @@ def table(headers, rows, note_text=""):
     body = "".join("<tr>" + "".join(f'<td style="border:1px solid #ddd;padding:6px 8px;white-space:nowrap;">{c}</td>' for c in r) + "</tr>" for r in rows)
     return (f'<div style="overflow-x:auto;"><table style="border-collapse:collapse;width:100%;margin:0 0 8px;font-size:{SMALL};line-height:{LH_CARD};">'
             f"<tr>{th}</tr>{body}</table></div>") + (note(note_text) if note_text else "")
-
-
-def as_rules(html):
-    """카드 → 구분선.
-    흰 콘텐츠 카드(MULTI 상자)는 위 · 아래 선만, 줄 좌우 여백 0. 색 배경 카드(모서리 10)는 배경 + 위 · 아래 선, 옆 테두리 · 모서리 없음. 데일리 build_body 끝에서 한 번."""
-    html = html.replace(MULTI, f"display:block;margin:0 0 6px;border-top:1px solid #E2E8F0;border-bottom:1px solid #E2E8F0;font-size:{SMALL};line-height:{LH_CARD};")
-    html = html.replace(f"padding:{SEP_GAP - VP - 1}px 12px;", f"padding:{SEP_GAP - VP - 1}px 0;")
-    return re.sub(r"border:1px solid (#[0-9A-Fa-f]{6});border-radius:10px;", r"border-top:1px solid \1;border-bottom:1px solid \1;", html)
 
 
 NEWS_TITLE_FS, NEWS_TITLE_LH = "17px", "31px"   # 뉴스 기사 제목 — 본문 19 보다 한 단계 작게 (P159)

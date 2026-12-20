@@ -31,12 +31,6 @@ SCOPES = ("market", "sector", "stock")
 SCOPE_KO = {"market": "시장 전체", "sector": "업종", "stock": "개별 종목"}
 
 
-def prompt_block():
-    """프롬프트에 붙이는 ISSUE 목록 (영어). 세 프롬프트가 같은 글을 쓴다."""
-    lines = [f"  {k:<17} {v[1]}" for k, v in ISSUES.items()]
-    return "ISSUE (what is happening in the world — ONE code; pick the cause, not the effect):\n" + "\n".join(lines)
-
-
 ATTR_BLOCK = """\
   "issue": string,              // ONE code from ISSUE below
   "subtopic": string,           // SHORTEST canonical noun phrase, 2-4 words, reused across items ("Tariff", "Oil Prices", "Memory Chips"). "" if none

@@ -94,21 +94,6 @@ def code(s):
     return s["s"].split(".")[0]
 
 
-def total_card(rows, m):
-    cost = sum(q * a for _, q, a in rows)
-    val = sum(q * s["p"]["c"] for s, q, _ in rows)
-    gain = val - cost
-    day = max(s["p"]["d"] for s, _, _ in rows)
-    kind = "positive" if gain > 0 else "negative" if gain < 0 else "neutral"   # 카드 색 = 답 방향 (가이드라인 7-1)
-    head = "미국 종목" if m == "us" else "한국 종목"
-    body = (f'<div style="display:flex;justify-content:space-between;align-items:baseline;gap:12px;">'
-            f'<span style="font-size:17px;line-height:24px;font-weight:700;color:#111;">{head}</span>'
-            f'<span style="font-size:{dk.TINY};line-height:{dk.LH_TINY};color:{dk.NOTE};">{day[5:7].lstrip("0")}월 {day[8:].lstrip("0")}일 종가</span></div>'
-            f'<div style="margin:6px 0 0;font-size:26px;line-height:34px;font-weight:800;">{dk.tint(esc(money(gain, m, True)) + " · " + esc(pct(gain / cost * 100)))}</div>'
-            f'<div style="font-size:15px;line-height:22px;color:#333;">평가 금액 {esc(money(val, m))} · 매수 금액 {esc(money(cost, m))}</div>')
-    return dk.dcard(body, kind)
-
-
 CASH = (3_200_000, 1850.00)   # 보유 현금(원화 원 · 달러 $) — 편집 화면 `현금` 탭에 적은 값(목업 예시). 수익률 계산에는 넣지 않고 비중에만 쓴다 (12-19 사용자)
 
 
@@ -536,12 +521,6 @@ def add_form(held, key=""):
     return held_card + CAUSE_CSS + CAUSE_JS + WHY_JS, sheet
 
 
-def basis_note():
-    """카드 아래 오른쪽 한 줄 `종가 기준입니다 ?` — 나머지 안내는 ? 팝업 안."""
-    return (f'<div style="display:flex;justify-content:flex-end;align-items:center;margin:-2px 0 12px;font-size:{dk.TINY};line-height:{dk.LH_TINY};color:{dk.NOTE};">'
-            f'{basis_text()}</div>')
-
-
 def basis_text(trend=False):
     """`종가 기준입니다 ?` 글자 · 팝업만 (MY 는 목록 끝 줄 왼쪽에 둔다).
     trend = MY 종목 줄에 추세가 있을 때 — 가격 줄 오른쪽 `추세는 200일 평균선 기준` 을 이 줄과 한 문장으로 합침(12-16 사용자), 추세 설명은 팝업 앞 두 줄로."""
@@ -557,11 +536,6 @@ def basis_text(trend=False):
     if trend:   # ? 는 처음부터 글자 앞(MY 규칙 · 묶음 span 뒤에 두면 tips_to_front 가 마지막 묶음 앞으로 옮김)
         return f'<span style="display:inline;">{dk.tip(text).replace(f"margin:0 {dk.TIP_GAP}px;", "margin:0 4px 0 0;")}{words}</span>'
     return f'<span style="display:inline;">{words}{dk.tip(text)}</span>'   # 줄글 = 길면 낱말 사이에서 꺾임(12-16)   # 문구 = `종가 기준입니다` 만
-
-
-def leave_link():
-    """지우기 = `종목 관리` 탭 맨 아래 작은 회색 링크. 회원 가입이 없으니 `탈퇴` 대신 이 브라우저의 내용만 지운다."""
-    return f'<p style="{SMALL}text-align:right;margin:12px 0 0;"><a data-mock="1" style="color:{dk.NOTE};text-decoration:underline;">이 브라우저에서 모두 지우기</a></p>'
 
 
 def fine_print(member=True):

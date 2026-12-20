@@ -250,11 +250,6 @@ def recent_head():
             f'{dk.soft_icon("clock")}이 기기에서 최근 본 종목</div>')
 
 
-def info_card(title, text, extra=""):
-    return dk.dcard(f'<div style="font-size:17px;line-height:26px;font-weight:700;color:#111;">{esc(title)}</div>'
-                    f'<div style="font-size:15px;line-height:24px;color:#333;margin:4px 0 0;word-break:keep-all;">{text}</div>{extra}')
-
-
 # ── 히트맵 ──
 # 칸 크기 = 묶음 시가총액 합의 제곱근(작은 묶음도 눌릴 크기로 남게 — 원값이면 반도체 하나가 판을 덮는다). 시가총액 값이 절반 넘게 없는 묶음(목업의 미국 업종)은 종목 수.
 # 칸 색 = 묶음 전 종목 하루 등락 단순 평균(10개 목록 밖 종목도 포함), 빨강 오름 · 파랑 내림 4단계 + 보합 회색. 글자 = 이름 · ▲▼ 평균. 칸은 하나도 버리지 않는다.

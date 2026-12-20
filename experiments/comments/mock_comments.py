@@ -893,20 +893,6 @@ def note():
     return dk.excl_note("회원이 쓴 의견이며 Newfact의 의견이 아닙니다. 투자 권유가 아니고, 판단과 책임은 읽는 분에게 있습니다.", margin="14px 0 0")   # 왕관 글 = AI 문장은 뺌(11-27 사용자)
 
 
-def list_view(member, first):
-    link = "mock_comments_thread.html" if member else "mock_comments_thread-guest.html"
-    if first:
-        return 0, guard() + '<div class="cm-status">첫 댓글을 남겨 주세요.</div>' + note()
-    rows, k = "", 0
-    for day, cs in DAYS:
-        tag = day.replace("에 달린 댓글", "")   # 날짜 줄 대신 글마다 꼬리표(어느 날 어느 글에 쓴 댓글인지)
-        for c in cs:
-            rows += item(c, member, f"t{k}", link, tag)
-            k += 1
-    return TOTAL, (guard() + f'<ol class="cv-list">{rows}</ol>'
-                   f'<button class="cm-more" type="button">댓글 {TOTAL - k}개 더 보기</button>' + note())
-
-
 RQUICK = ("up_hello", "down_hello", "mid_hello", "up_surprised", "down_happy", "mid_thanks", "mid_clap", "up_cry")   # 답글 칸 아래 스티커 한 줄(11-28, 네이버 이모지 줄 참고) — 더 많은 건 연필(댓글 쓰기)에서
 
 
@@ -978,15 +964,6 @@ def bar(title, ok="", ok_attr="", close_href="", back=False):
          else f'<button class="cv-bar-x" type="button" aria-label="닫기" data-win-close>{X_ICON}</button>')
     return (f'<div class="cv-bar{" cv-bar-b" if back else ""}">{x}<div class="cv-bar-t">{esc(title)}</div>'
             + (f'<button class="cv-bar-ok" type="button" {ok_attr}{"" if back else " disabled"}>{ok}</button>' if ok else "") + "</div>")   # 글쓰기(back) = 처음부터 진하게(11-29)
-
-
-def sticker_picker(attr):
-    """스티커 고르기 판 — 탭(상승이 · 하락이 · 분석이 · 같이) + 4칸 격자. attr = 누르면 붙는 곳(stk = 댓글 쓰기 창, rq = 답글 칸)."""
-    tabs = "".join(f'<button class="cv-stk-tab" type="button" role="tab" data-stab="{i}" aria-selected="{str(i == 0).lower()}">{n}</button>' for i, (n, _) in enumerate(STICKERS))
-    grids = "".join(f'<div class="cv-stk-grid" data-sgrid="{i}"{"" if i == 0 else " hidden"}>'
-                    + "".join(f'<button class="cv-stk-pick" type="button" data-{attr}="{k}" aria-label="{n} 스티커 넣기"><img src="stickers/c_{k}.webp" alt="" width="62" height="62"></button>' for k in ks)
-                    + "</div>" for i, (n, ks) in enumerate(STICKERS))
-    return f'<div class="cv-stk-tabs" role="tablist">{tabs}</div>{grids}'
 
 
 def write_full(left):
@@ -1619,15 +1596,6 @@ def stock_day(src, sub):
     md = lambda b: "{}.{}".format(int(b["day"][5:7]), b["day"][8:10])
     dates = [md(seg[1]), md(seg[1 + n // 2]), md(seg[-1])]   # 처음 · 가운데 · 끝
     return (price_head(d["name"], sub, bars, d.get("dec", 0), True, one=True) + f'<div class="cc-chart">{day_chart(dd, dec=0, dates=dates)}</div>')
-
-
-def stock_chart(src, sub, won, one=False):
-    """댓글 화면 위 봉차트 — 종목 = 그 종목(000660.html), 시황 = 코스피(리포트 본문). 같은 차트(candle_chart), 자료 = 그 파일의 일봉."""
-    import candle_chart as cc
-    raw = open(src, encoding="utf-8").read()
-    d = json.loads(html.unescape(re.search(r'data-candle="([^"]*)"', raw).group(1)))
-    bars = [dict(zip(("day", "open", "high", "low", "close", "volume"), r)) for r in d["bars"]]
-    return price_head(d["name"], sub, bars, d.get("dec", 0), won, one) + f'<div class="cc-chart">{cc.card(d["name"], bars, d.get("dec", 0), title="")}</div>' + cc.SCRIPT   # SCRIPT 는 한 번만 돈다(종목 페이지에 이미 있어도 됨)
 
 
 KOSPI_DAY = os.path.join(HERE, "..", "market-commentary", "static", "sample_cards", "kr-report.json")

@@ -179,12 +179,6 @@ def _font(bold, px):   # bold 인자는 옛 호출 자리 — 폰트는 하나
         return ImageFont.load_default(px)
 
 
-def _shrink(d, text, bold, px, min_px, room):
-    while px > min_px and d.textlength(text, font=_font(bold, px)) > room:
-        px -= 1
-    return px if d.textlength(text, font=_font(bold, px)) <= room else None
-
-
 # 배너 배치 — 900×350, 사진 상자 917×463 왼쪽 위(넘치는 곳은 잘림).
 # 폰트는 사양(Gayathri · Noto Sans KR) 대신 정한 강원교육튼튼, 색은 사양 그대로 + 강조 제목만 방향 색(오름 #F34032 · 내림 파랑, 사이트 증감 색 규칙).
 OUT_W, OUT_H = 900, 374   # 높이 350 → 374 = 폰(390 폭)에서 +10px

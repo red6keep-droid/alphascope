@@ -759,14 +759,6 @@ res.forEach(function(t){t.addEventListener('click',function(){show(null,t.datase
 show('stk','run');})();</script>"""
 
 
-def small_alts():
-    ex = [f for f in FC if f[1] in SMALL]   # 차트탐험가 태웅(기다리는 중) · 나 네패스(맞음)
-    names = ["과거 기록 아래 회색 한 줄", "상태 옆 회색 라벨 `점수 제외`", "전망 줄엔 표시 없음 — 적기 화면에서만 알림"]
-    return "".join(f'<div class="mf-alt-one"><span class="mf-tagname{"" if i == 0 else " is-sub"}">{"ABC"[i]}안{" (추천)" if i == 0 else ""}</span>'
-                   f'<small style="margin:0 0 8px;">{esc(names[i])}</small><ul class="mf-list">' + "".join(row(f, 0, link=False, small=i) for f in ex) + '</ul></div>'
-                   for i in range(3))
-
-
 def list_page():
     order = [FC[i] for i in (0, 5, 17, 1, 7, 8, 13, 9, 6, 12, 10, 11)]   # 12-02: 줄마다 자신감 라벨 · 종목 그래프 · 시나리오 · 근거(접기) · 좋아요 · 싫어요
     tabs = "".join(f'<button class="rt-tab mf-tab" type="button" data-k="{k}">{KIND_NAME[k]}</button>' for k in ("stk", "ind", "idx"))   # 12-02: 테마 탭(빨간 밑줄) · 개별 종목 먼저

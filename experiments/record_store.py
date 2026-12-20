@@ -210,26 +210,6 @@ def nvda_rows(analysis):
     return [verdict], issues
 
 
-def trump_rows(analysis, date):
-    """트럼프 트렌드 → issues(최근 24시간 이벤트마다 1줄) + verdicts(추이 점수 상위 — 그날 "뜨는 주제" 판정)."""
-    issues = []
-    for e in analysis.get("recent_events") or []:
-        issues.append({
-            "date": date, "as_of": e.get("effective_day") or date, "source": "trump", "id": e.get("event_id") or f"{e.get('topic')}/{e.get('first_post_at')}",
-            "issue": e.get("issue") or _issue_from_topic(e.get("topic")), "topic": e.get("topic"), "subtopic": e.get("subtopic"), "scope": "market", "symbols": e.get("symbols") or [],
-            "target": e.get("target"), "direction": e.get("direction"), "intensity": e.get("intensity"), "post_count": e.get("post_count"),
-            "session": e.get("session"), "published": e.get("first_post_at"),
-        })
-    verdicts = [{
-        "date": date, "as_of": date, "source": "trump", "id": "trend", "target": "market",
-        "top_trends": [{"key": t.get("key"), "score": t.get("score"), "events_7d": t.get("events_7d"), "delta": (t.get("events_7d") or 0) - (t.get("events_prev_7d") or 0)}
-                       for t in (analysis.get("trend_scores") or [])[:5]],
-        "posts_24h": ((analysis.get("post_volume") or {}).get("last_24h") or {}).get("total"),
-        "policy_24h": ((analysis.get("post_volume") or {}).get("last_24h") or {}).get("policy"),
-    }]
-    return verdicts, issues
-
-
 def radar_rows(radar, date):
     """인물 발언 레이더 → issues(신호마다 1줄) + verdicts 1줄(그날 신호 수 · 1순위 인물 · 시장 맥락)."""
     issues = []

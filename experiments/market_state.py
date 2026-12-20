@@ -261,28 +261,6 @@ def merged():
     return os.environ.get("MS_MERGED", "1") != "0"
 
 
-def mood_sentence(m, above_ma):
-    """`미국 · 한국 증시 분위기는?` 첫 문단 — 고점 거리 · 200일 평균 · 흔한 범위인지(카드 답 = 분위기 판정을 이 문단이 설명)."""
-    s = sentences(m)
-    head, _, rest = s.partition("입니다. ")
-    s = f"{head}이고, 200일 평균 가격보다 {'위' if above_ma else '아래'}에 있습니다. {rest}"
-    return f'<span data-no-tri="1">{dk.tint(esc(s))}</span>'   # 질문 카드 lines 의 "rich" — 고점에서의 자리 · 기준선이라 ▲ · ▼ 로 바꾸지 않는다
-
-
-def mood_parts(m):
-    """분위기 카드 안에 넣는 큰 흐름 조각 — 2년 그래프 · 근거 줄 · 비교 대상. 줄 안 표시(BR · NB)는 카드를 다 그린 뒤 marks() 로."""
-    out = []
-    for x in rows(m):   # 값 = 고점에서의 자리 → ▲ · ▼ 로 바꾸지 않는다(카드의 다른 증감 숫자는 그대로)
-        v = x[2]
-        out.append(x[:2] + (f'<span data-no-tri="1" style="color:{dk.DOWN if v.startswith("−") else "#111"};">{v.replace(BR, "<br>")}</span>' if v[:1] in "−+" else v,) + x[3:])
-    return [(f'<span data-no-tri="1" style="display:block;">{chart(m)}</span>', "html")] + out + [(f'<span style="display:block;font-size:13px;line-height:19px;color:{dk.NOTE};">비교 대상은 {SINCE[m["mk"]]}년부터의 전체 거래일({m["n_days"]:,}일)입니다.</span>', "html")]
-
-
-def mood_head(m):
-    """분위기 카드 맨 위 짧은 문단 — 카드 답(상승 추세 · 단기 조정 · 조정장)의 바탕인 고점 거리 · 200일 평균만. 자세한 것은 아래 묶음(오늘 → 최근 → 큰 흐름)."""
-    return m["depth"]
-
-
 def mood_big_sentence(m):
     """분위기 카드 `큰 흐름` 묶음 문장 — 기준선의 이유 · 흔한 범위 / 큰 하락 · (큰 하락이면) 단계 · 아시아. 첫 문장(고점 거리)은 카드 맨 위에 있어 뺀다."""
     s = sentences(m).partition("입니다. ")[2]
