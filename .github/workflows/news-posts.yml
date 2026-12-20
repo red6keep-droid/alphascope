@@ -25,6 +25,10 @@ on:
         description: 'refresh 만: 이 날짜(YYYY-MM-DD) 또는 slug 글을 지금 규칙으로 다시 그림 (비우면 평소 기준일 고치기)'
         type: string
         default: ''
+      withdraw_thin:
+        description: 'refresh + redraw 만: 그 글 중 얇은 글(본문 문단 하나 이하)은 초안으로 돌려 내림'
+        type: boolean
+        default: false
       scheduled:
         description: '외부 cron(Cloudflare Worker)용 — 사람은 끄고 쓴다'
         type: boolean
@@ -91,7 +95,8 @@ jobs:
         run: |
           python experiments/news-posts/publish_news.py ${{ inputs.stage }} \
             ${{ inputs.draft && '--draft' || '' }} --limit "${{ inputs.limit }}" \
-            ${{ inputs.redraw != '' && format('--redraw {0}', inputs.redraw) || '' }}
+            ${{ inputs.redraw != '' && format('--redraw {0}', inputs.redraw) || '' }} \
+            ${{ inputs.withdraw_thin && '--withdraw-thin' || '' }}
 
       # 기록 = 상태 저장소 alphascope-state news-posts 브랜치 records/YYYY-MM.jsonl 에 이어 붙인다(사건 분류 × 관련 종목 × 그날 움직임, 고치기 전 · 뒤 기준일).
       # 초안 시험은 남기지 않는다. 키가 없거나 저장소를 못 받으면 기록만 빠지고 글은 이미 나갔다(경고만)

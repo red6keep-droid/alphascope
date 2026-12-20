@@ -319,6 +319,11 @@ class Blog:
         r = self.PB._write("delete", f"{self.PB.BLOGGER_API}/blogs/{self.id}/posts/{post_id}", headers=self._h(), timeout=60)
         r.raise_for_status()
 
+    def revert(self, post_id):
+        """공개 글 → 초안(주소에서 내림 · 글은 남는다)."""
+        r = self.PB._write("post", f"{self.PB.BLOGGER_API}/blogs/{self.id}/posts/{post_id}/revert", headers=self._h(), timeout=60)
+        r.raise_for_status()
+
     def update(self, old, html, title=None):
         r = self.PB._write("put", f"{self.PB.BLOGGER_API}/blogs/{self.id}/posts/{old['id']}", headers=self._h(),
                            json={"kind": "blogger#post", "id": old["id"], "title": title or old.get("title"), "content": html, "labels": old.get("labels") or [NR.LABEL]}, timeout=60)
@@ -382,6 +387,14 @@ def carry_thread(p, bp, old_slug):
     return p
 
 
+def thin(p):
+    """얇은 글 = 요약 상자 · 앞 문단과 겹친 문단을 뺀 뒤(news_render.fresh_paras) 본문 문단이 하나 이하.
+    새 글로 내지 않는다 — 같은 사건의 사실 줄은 홈 `오늘의 Newfact` 한 줄로 따로 실린다. 앞 글에 이어 쓰는 글(같은 일)은 얇아도 이어 쓴다."""
+    own = (p.get("summary") or "").strip()
+    shown, _ = NR.fresh_paras(own or NR._first_sentence(p.get("body")), p.get("body"), derived=not own)
+    return sum(1 for x in shown if not NR.HEAD.match(x)) <= 1
+
+
 def stage_check(a):
     """10분마다 도는 발행 회차의 문(12-20) — 낼 글이 있나만 가볍게 본다: 수집기 오늘 글(조건 읽기) − 검사 걸림 − 이미 나간 글(최근 고친 100편).
     낼 글 수를 GITHUB_OUTPUT pending 으로. 0 이면 워크플로가 나머지 단계(견해 자료 받기 · 발행 · 기록 · 홈 카드)를 건너뛴다.
@@ -389,7 +402,7 @@ def stage_check(a):
     import fetch_samples as F
     oldest = (kst_now().date() - datetime.timedelta(days=MAX_AGE_DAYS)).isoformat()
     c = F.gcloud_token(a.gcloud) if a.gcloud else F.creds()
-    cand = [p for p in F.docs_since(c, "posts", "date", oldest) if p.get("slug") and not check(p)]
+    cand = [p for p in F.docs_since(c, "posts", "date", oldest) if p.get("slug") and not check(p) and not thin(p)]   # 얇은 글은 낼 글로 세지 않는다
     pend = []
     if cand:
         done = Blog().existing(drafts=False, pages=2)
@@ -420,7 +433,7 @@ def stage_publish(a):
         return 0
     lists, themes = read_lists()
     issues, forecasts = read_links()
-    blocked, sent = 0, 0
+    blocked, sent, held = 0, 0, 0
     os.makedirs(OUT, exist_ok=True)
     for p in todo:
         if str(p.get("date") or "") < oldest:
@@ -451,6 +464,12 @@ def stage_publish(a):
             sent += 1
             record("continue", p, meta, {"url": cont[1].get("url"), "into": cont[0], "dir_check": DC.ask(p, log)})
             log(f"이어 씀 — {title} · 앞 글 {cont[0]} · {cont[1].get('url')}")
+            continue
+        if thin(p):   # 새 글로는 내지 않는다(이어 쓰기는 위에서 끝남) — 회차마다 같은 줄이 쌓이지 않게 기록은 손 실행 때만
+            held += 1
+            log(f"얇은 글 — {p['slug']}, 새 글로 내지 않음")
+            if not a.limit and not a.dry:
+                record("thin", p, {})
             continue
         if a.dry:
             open(os.path.join(OUT, f"{p['slug']}.html"), "w", encoding="utf-8").write(html)
@@ -483,7 +502,7 @@ def stage_publish(a):
             log(f"글 목록 다시 읽기 실패 — 이번 회차 안 같은 일 판정은 앞 목록으로: {str(e)[:80]}")
         record("draft" if a.draft else "publish", p, meta, {"url": url, "dir_check": DC.ask(p, log)})
         log(f"{'초안' if a.draft else '발행'} — {title} · 기준 {meta['basis']} · {url}")
-    log(f"끝 — {'초안' if a.draft else '발행'} {sent}편 · 검사 걸림 {blocked}편")
+    log(f"끝 — {'초안' if a.draft else '발행'} {sent}편 · 검사 걸림 {blocked}편 · 얇은 글 {held}편")
     if blog and not a.draft:
         write_card(blog)
     return 1 if blocked else 0
@@ -609,7 +628,7 @@ def stage_refresh(a):
         return 0
     posts = {p["slug"]: p for p in attach_lines(a, [p for p in (all_posts if all_posts is not None else read_posts(a)) if p.get("slug") in stale])}
     issues, forecasts = read_links()
-    fixed, picked = 0, {}
+    fixed, picked, pulled = 0, {}, 0
     for slug, (bp, old_basis) in stale.items():
         p = posts.get(slug)
         if not p:
@@ -618,6 +637,12 @@ def stage_refresh(a):
         c = bp.get("content") or ""
         if _attr(c, "data-news-also"):   # 이어 쓴 글 = 줄기 값(첫 사건 날 · 앞 글 slug) 그대로
             p = dict(p, _thread_ev=_attr(c, "data-news-ev") or None, _also=[x for x in _attr(c, "data-news-also").split(",") if x])
+        if a.redraw and a.withdraw_thin and thin(p) and str(bp.get("status") or "").upper() != "DRAFT" and not _attr(bp.get("content") or "", "data-news-also"):
+            blog.revert(bp["id"])   # 이미 나간 얇은 글 = 초안으로 돌려 내림(이어 쓴 글은 두고 다시 그린다). 사실 줄은 홈 한 줄에 그대로
+            pulled += 1
+            record("withdraw", p, {}, {"url": bp.get("url"), "why": "thin"})
+            log(f"내림(초안으로) — {slug} · {bp.get('url')}")
+            continue
         cur = PHOTO_SRC.search(bp.get("content") or "")   # 기준일 고치기 = 붙은 사진 그대로 · 다시 그리기 = 다른 글과 안 겹치게 새로 고름
         title, html, meta = draw(p, lists, themes, issues, forecasts, now, used={**used_photos(have, skip=slug), **picked},
                                  keep=None if a.redraw else (cur.group(1) if cur else None))
@@ -631,7 +656,7 @@ def stage_refresh(a):
         kind = "redraw" if a.redraw else "opinion" if slug in op_new else "refresh"
         record(kind, p, meta, {"before_basis": old_basis, "url": bp.get("url"), "opinions": op_new.get(slug)})
         log(f"고쳐 씀 — {slug} · 기준 {old_basis} → {meta['basis']}" + (f" · 견해 {len(op_new[slug])}줄 더함" if slug in op_new else ""))
-    log(f"끝 — {fixed}편 고침")
+    log(f"끝 — {fixed}편 고침" + (f" · {pulled}편 내림" if pulled else ""))
     return 0
 
 
@@ -645,6 +670,7 @@ def main():
     ap.add_argument("--dir-check", action="store_true", help="publish --dry: 방향 검사도 해 본다(로그만)")
     ap.add_argument("--posts-json", help="시험: 수집기 글 JSON 파일 (Firestore 대신)")
     ap.add_argument("--redraw", default="", help="refresh: 그 날짜(YYYY-MM-DD) 또는 slug 글을 지금 규칙으로 다시 그림(기준일 비교 없이, --limit 편수까지)")
+    ap.add_argument("--withdraw-thin", action="store_true", help="refresh --redraw: 그 날짜 · slug 글 중 얇은 글(thin)은 다시 그리지 않고 초안으로 돌려 내린다")
     ap.add_argument("--gcloud", metavar="ACCOUNT", help="로컬: 서비스 계정 키 없이 gcloud 계정 토큰으로 읽기")
     a = ap.parse_args()
     sys.exit(stage_check(a) if a.stage == "check" else stage_publish(a) if a.stage == "publish" else stage_refresh(a))
