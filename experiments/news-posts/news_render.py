@@ -476,6 +476,57 @@ def _first_sentence(body):
     return m.group(1) if m else t
 
 
+# ── 되풀이 문단 빼기 — 요약 상자 · 앞 문단이 이미 말한 문장만으로 된 문단은 그리지 않는다 ──
+REPEAT = 0.8   # 문장의 두 글자 조각 중 앞 문장 하나에 이미 있는 몫. 이 값 이상이고 새 숫자가 없으면 되풀이
+_SENT = re.compile(r"(?<=다\.)\s+")
+
+
+def _sents(text):
+    return [s.strip() for s in _SENT.split(text or "") if s.strip()]
+
+
+def _nums(text):
+    return set(re.findall(r"\d+(?:\.\d+)?", SR.emph(text or "", False).replace(",", "")))
+
+
+def _grams(text):
+    s = re.sub(r"[^가-힣A-Za-z0-9]", "", SR.emph(text or "", False))
+    return {s[i:i + 2] for i in range(len(s) - 1)}
+
+
+def fresh_paras(summary, body, derived=False):
+    """본문 문단(작은 제목 줄 포함) 중 그릴 것만. → (문단 목록, 뺀 문단 목록)
+    - 문단의 모든 문장이 요약 상자 · 앞 문단의 한 문장과 REPEAT 이상 겹치고 새 숫자가 없으면 그 문단을 뺀다. 작은 제목도 같이.
+      한 문장이라도 새 내용이면 문단을 그대로 둔다(문장을 골라 지우지 않는다 — 글 흐름이 끊긴다).
+    - derived = 요약 칸이 비어 본문 첫 문장을 요약 상자에 올린 글: 그 첫 문장은 본문에서 뺀다(같은 문장이 위아래로 두 번 나오던 것).
+    - 답 문단이 빠졌거나 없는 작은 제목은 그리지 않는다."""
+    seen = _sents(SR.emph(summary or "", False))
+    seen_g, seen_n = [_grams(s) for s in seen], _nums(" ".join(seen))
+    out, cut, head, first = [], [], None, True
+    for p in _paras(body):
+        if HEAD.match(p):
+            head = p
+            continue
+        ss = _sents(p)
+        if first and derived and ss and seen and SR.emph(ss[0], False) == seen[0]:
+            ss = ss[1:]
+            p = " ".join(ss)
+        first = False
+
+        def repeat(s):
+            g = _grams(s)
+            return bool(g) and not (_nums(s) - seen_n) and max((len(g & t) / len(g) for t in seen_g), default=0) >= REPEAT
+        if not ss or all(repeat(s) for s in ss):
+            if p:
+                cut.append(p)
+        else:
+            out += ([head] if head else []) + [p]
+            seen_g += [_grams(s) for s in ss]
+            seen_n |= _nums(p)
+        head = None
+    return out, cut
+
+
 def _pct(v, unit="%"):
     return f"{abs(v):.2f}{unit}".replace(".00", "") if v is not None else ""
 
@@ -895,13 +946,17 @@ def render(post, market, lists=None, issues=(), forecasts=(), photo_html=""):
     # 제목 아래 라벨(분야 `기업 사건` · 방향 `긍정적`) 뺌. 제목 아래 = 18 로 요약 상자와 띄움
     if photo_html:   # 자료 사진(운영지침 4-6) — 제목 바로 아래 · 요약 상자와 8 (news_images/photo_pick.figure)
         body.append(photo_html)
-    summary = (post.get("summary") or "").strip() or _first_sentence(post.get("body"))
+    own = (post.get("summary") or "").strip()
+    summary = own or _first_sentence(post.get("body"))
+    shown, cut = fresh_paras(summary, post.get("body"), derived=not own)   # 요약 상자 · 앞 문단과 같은 말만 하는 문단은 그리지 않는다
+    if cut:
+        print(f"[되풀이 문단 뺌] {post.get('slug')}: {len(cut)}문단")
     ours = our_lead(market)   # 요약 상자에 우리 내용도(매출 대비 · 몇 번째 · 주가 — 다른 기사에 없는 것)
     if ours:
         summary = f"{summary} {ours}"
     body.append(f'<div style="background:{th["card"]};border-radius:10px;padding:{23 - dk.VP}px 19px;margin:0 0 26px;">'
                 f'<p data-seo-lead="1" data-lead="1" style="margin:0;{SR.BODY_WRAP}font-weight:700;color:#111;">{prose(SR.emph(summary, False), False)}</p></div>')
-    for p in _paras(post.get("body")):
+    for p in shown:
         h = HEAD.match(p)
         if h:   # 작은 제목(80절 R117) = 시황 해설 소제목과 같은 공용 부품 + 회색 원 아이콘(sub_head)
             body.append(sub_head(h.group(1).strip()))
