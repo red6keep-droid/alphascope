@@ -633,8 +633,67 @@ def hold_empty():
     recv = (f'<p style="{MS.SMALL}text-align:center;padding-left:0;margin:30px 0 0;">다른 기기에서 쓰던 내용이 있나요? '
             f'<a href="{RECV_PAGE}" style="{WG.M.A2HS_BTN}text-decoration:none;">받아 오기</a></p>')   # 버튼 = 관심 종목 아래 `홈 화면에 추가` 와 같은 꼴(A2HS_BTN — 둘이 늘 같이 바뀐다)
     easy = f'<p style="{MS.SMALL}text-align:center;padding-left:0;margin:10px 0 0;">로그인 · 증권사 계좌 연결 없이 종목 하나부터</p>'
+    if HERO[0]:
+        return hold_hero(HERO[0], recv)
     return (empty_screen("나는 주식을 잘하고 있을까요?<br>보유 종목을 등록하면 숫자로 답해 드려요!", "my_hold_note", btn, extra=easy + ask_card() + recv)
             + what_card())
+
+
+HERO = [None]   # 보유 종목 빈 화면 그림 시안 — None = 그림 없는 꼴, 열쇠 = HERO_SKY 의 그림
+# 그림(my-stocks/output/img/my_hero_*.webp) 아래쪽이 번져 이어지는 판 색 = 그림 맨 아래 색을 연하게
+HERO_SKY = {"farm": "#EEF6DA", "podium": "#EEF6DA", "clinic": "#FBF1DF"}
+HERO_ASK = (("지수에 넣었다면 어땠나?", "매수일마다 같은 금액을 S&P 500 · 코스피에 넣은 값과 비교합니다.", "2.1%p 낮음", "down"),
+            ("매도한 종목은 뒤에 어떻게 됐나?", "매도한 종목과 그 금액으로 매수한 종목의 뒤 흐름을 비교합니다.", "매도한 종목이 더 상승", "down"),
+            ("손실 난 종목을 얼마나 오래 들고 있나?", "손실 중인 종목과 수익 중인 종목의 보유 기간을 비교합니다.", "평균 142일", ""),
+            ("내 투자 성향은 어떤가?", "거래 횟수와 매수 시점으로 내 거래 방식을 보여 줍니다.", "자주 · 상승한 뒤 매수", ""))
+
+
+def fold_rows(rules):
+    """모의투자 시작 전 `실전과 같은 규칙` 과 같은 꼴 — 위아래 구분선만(카드 아님) · 줄 = 회색 원 아이콘 · 이름 · 오른쪽 접기 버튼, 누르면 점 줄."""
+    def row(i, k, name, lines):
+        dots = "".join(f'<span style="display:flex;align-items:flex-start;gap:7px;{"" if j == 0 else "margin-top:6px;"}">'
+                       f'<span aria-hidden="true" style="flex:none;width:3px;height:3px;border-radius:50%;background:#333;margin-top:10px;"></span>'
+                       f'<span style="min-width:0;">{esc(x)}</span></span>' for j, x in enumerate(lines))
+        return (f'<details data-acc="1" style="display:block;{"" if i == 0 else dk.MULTI_SEP}">'
+                f'<summary style="list-style:none;cursor:pointer;{dk.MULTI_ROW.replace("padding:19px 12px;", "padding:10px 0 10px 7px;")}">'
+                f'<span style="display:flex;align-items:center;gap:6px;font-size:16px;line-height:24px;font-weight:700;color:#111;">{dk.soft_icon(k)}{esc(name)}</span>'
+                f'{dk.fold_btn()}</summary>'
+                f'<div style="padding:5px 12px 19px 17px;font-size:15px;line-height:22px;color:#333;white-space:normal;word-break:keep-all;">{dots}</div></details>')
+    return ('<div style="margin:0 0 8px;border-top:1px solid #E2E8F0;border-bottom:1px solid #E2E8F0;">'
+            + "".join(row(i, *r) for i, r in enumerate(rules)) + '</div>')
+
+
+def hold_hero(key, recv):
+    """보유 종목 빈 화면 그림 시안 — 모의투자 시작 전 화면과 같은 차례 · 같은 꼴:
+    맨 위 덩어리(가로 끝까지 그림 → 그림 아래쪽이 번져 이어지는 판: 큰 제목 · 보조 문장 · 주황 버튼) → 체크 줄(질문 · 예시 답) → 접는 줄(볼 수 있는 5가지)."""
+    side, sky = 14, HERO_SKY[key]
+    r, g, b = (int(sky[i:i + 2], 16) for i in (1, 3, 5))
+    font = ("<style>@font-face{font-family:'MY Title';font-weight:400;font-display:swap;"
+            "src:url('fonts/my_title.woff') format('woff');}</style>")
+    btn = (f'<a data-ms-add="1" role="button" style="{dk.BTN_GO}display:flex;align-items:center;justify-content:center;width:60%;margin:20px auto 0;'
+           f'font-size:19px;line-height:26px;padding:17px 12px;background:#F97316;border-color:#F97316;color:#fff;box-shadow:0 6px 16px rgba(249,115,22,.30);">보유 종목 등록</a>')
+    hero = font + (f'<div data-my-hero="1" data-bleed="1" style="margin:0 -{side}px;">'
+            f'<div style="position:relative;"><img src="{MY_IMG.format("my_hero_" + key)}" alt="" width="1672" height="941" '
+            f'style="display:block;width:100%;height:auto;aspect-ratio:1672/941;border-radius:0;">'
+            f'<span aria-hidden="true" style="position:absolute;left:0;right:0;bottom:0;height:26%;background:linear-gradient(to bottom,rgba({r},{g},{b},0),{sky});"></span></div>'
+            f'<div style="background:linear-gradient(to bottom,{sky} 0,{sky} 55%,#fff 100%);text-align:center;padding:0 12px 28px;">'
+            f'<div style="font-size:38px;line-height:48px;font-weight:400;font-synthesis:none;font-family:\'MY Title\',\'Noto Sans KR\',system-ui,-apple-system,sans-serif;color:#0F172A;margin-top:-6px;word-break:keep-all;letter-spacing:-0.5px;">'
+            f'나는 주식을<br><span style="color:#EA580C;">잘하고</span> 있을까요?</div>'
+            f'<div style="font-size:18px;line-height:27px;font-weight:700;color:#0F172A;margin:10px 0 0;">보유 종목을 등록하면<br>숫자로 답해 드려요!</div>'
+            + btn + f'<p style="{MS.SMALL}text-align:center;padding-left:0;margin:12px 0 0;">로그인 · 증권사 계좌 연결 없이 종목 하나부터</p></div></div>')
+    col = {"up": dk.UP, "down": dk.DOWN}
+    ask = "".join(f'<div style="display:flex;align-items:flex-start;gap:8px;margin:{0 if i == 0 else 16}px 0 0;">'
+                  f'<span style="flex:none;display:block;margin:1px 0 0;">{prop_icon("check")}</span>'
+                  f'<span style="min-width:0;"><span style="display:block;font-size:16px;line-height:24px;font-weight:700;color:#111;">{esc(q)}</span>'
+                  f'<span style="display:block;font-size:15px;line-height:22px;color:#333;white-space:normal;word-break:keep-all;">{esc(d)}</span>'
+                  f'<span style="display:block;font-size:15px;line-height:22px;font-weight:700;color:{col.get(t, "#111")};">예시 : {esc(a)}</span></span></div>'
+                  for i, (q, d, a, t) in enumerate(HERO_ASK))
+    ask_head = big_head(ASK_A_TITLE, "question", "margin:18px 0 20px;padding-top:44px;border-top:2px dotted rgba(203,213,225,.7);")
+    what_head = big_head("등록하면 볼 수 있는 5가지", "scale", "margin:49px 0 10px;").replace("border-radius:0;", "border-radius:0;position:relative;top:-2px;", 1)
+    return (hero + ask_head + f'<div style="padding:0 {dk.ALIGN_PX}px;margin:0 0 8px;">{ask}</div>'
+            + what_head + fold_rows(WHAT_NEW)
+            + f'<p style="{MS.SMALL}margin:10px 0 0;padding:0 {dk.ALIGN_PX}px;word-break:keep-all;">{esc(WHAT_NEW_FOOT)}</p>' + recv
+            + '<div style="height:12px;"></div>')
 
 
 def hold_tab(held):
@@ -1630,6 +1689,10 @@ def main():
     write(page(held, by_name, True, True) + fill_pop(), "mock_my-page.html", True, doc="MY 페이지")        # 적어 둔 뒤 · 로그인함 · 정산 뒤 처음 열면 체결 팝업
     write(page(held, by_name, True, True, "edit"), EDIT_PAGE, True, edit=True, doc="보유 종목 편집")   # `종목 편집` 누른 뒤 = `보유 종목 편집` 화면
     write(page([], by_name, False, False), "mock_my-page-empty.html", False, doc="MY 페이지 · 처음 온 사람")
+    for k, nm in (("farm", "1 텃밭"), ("podium", "2 시상대"), ("clinic", "3 건강검진")):   # 그림 시안 셋 — 맨 위를 모의투자 시작 전 화면 꼴로
+        HERO[0] = k
+        write(page([], by_name, False, False), f"mock_my-page-empty-{k}.html", False, doc=f"MY 페이지 · 처음 온 사람 · 그림 시안 {nm}")
+    HERO[0] = None
     _, tail = WG.watch_parts("us", "watch")   # 모의투자 페이지 = 관심 탭 없음 — `가격 | 차트` 스위치 · 차트 전체 화면에 쓰는 CSS · 차트 스크립트만
     WG_TAIL[:] = ["".join(re.findall(r"<style>.*?</style>|<script src=[^>]*></script>", WG.M.PAGE_CSS + tail, flags=re.S))]   # 알약 줄(sl-joined) 꼴 = 관심 탭 본문 CSS
     write(invest_page(), INVEST_PAGE, True, edit=True, title="모의투자", back="mock_my-page.html", here="invest", doc="모의투자")
