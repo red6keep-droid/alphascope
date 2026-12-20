@@ -681,9 +681,8 @@ def hold_hero(key, recv):
             f'<div style="font-size:38px;line-height:48px;font-weight:400;font-synthesis:none;font-family:\'MY Title\',\'Noto Sans KR\',system-ui,-apple-system,sans-serif;color:#0F172A;margin-top:-16px;position:relative;word-break:keep-all;letter-spacing:-0.5px;">'
             f'나는 주식을<br><span style="color:#EA580C;">잘하고</span> 있을까요?</div>'
             f'<div style="font-size:18px;line-height:27px;font-weight:700;color:#0F172A;margin:10px 0 0;">보유 종목만 등록하면<br>내 투자를 매일 분석해 드려요!</div>'
-            + btn + f'<p style="{MS.SMALL}text-align:center;padding-left:0;margin:12px 0 0;">회원가입 없이 바로 등록할 수 있어요.<br>공개를 켜지 않으면 나만 볼 수 있어요.</p></div></div>')
-    col = {"up": dk.UP, "down": dk.DOWN}
-    # 좋은 점 카드 넷 — 그림 · 글이 줄마다 좌우로 번갈아. 그림 = my_good_1 ~ 4.webp(사용자 그림을 넷으로 자른 것), 없으면 연한 바탕 + 스티커를 임시로
+            + btn + f'<p style="{MS.SMALL}text-align:center;padding-left:0;margin:12px 0 0;">회원가입 없이 바로 등록할 수 있어요.</p></div></div>')
+    # 좋은 점 카드 넷 — 그림은 모두 왼쪽(12-20 사용자). 그림 = my_good_1 ~ 4.webp(사용자 그림을 넷으로 자른 것), 없으면 연한 바탕 + 스티커를 임시로
     tint = ("#E8F3FF", "#FFF1E0", "#F1ECFF", "#E6F6EC")
 
     def pic(i):
@@ -693,11 +692,10 @@ def hold_hero(key, recv):
                     f'style="flex:none;display:block;width:112px;height:112px;max-width:none;border-radius:12px;object-fit:cover;">')
         return (f'<span style="flex:none;display:flex;align-items:center;justify-content:center;width:112px;height:112px;border-radius:12px;background:{tint[i]};">'
                 f'<img src="{STK.format("up_buy" if i % 2 == 0 else "down_calm")}" alt="" width="84" height="84" style="display:block;width:84px;height:84px;max-width:none;border-radius:0;"></span>')
-    ask = "".join(f'<div style="display:flex;flex-direction:{"row" if i % 2 == 0 else "row-reverse"};align-items:center;gap:14px;margin:{0 if i == 0 else 10}px 0 0;padding:12px;'
+    ask = "".join(f'<div style="display:flex;flex-direction:row;align-items:center;gap:14px;margin:{0 if i == 0 else 10}px 0 0;padding:12px;'
                   f'background:#fff;border:1px solid #E2E8F0;border-radius:12px;">{pic(i)}'
-                  f'<span style="min-width:0;flex:1 1 auto;"><span style="display:block;font-size:16px;line-height:24px;font-weight:700;color:#111;word-break:keep-all;">{esc(q)}</span>'
-                  f'<span style="display:block;margin-top:2px;font-size:15px;line-height:22px;color:#333;white-space:normal;word-break:keep-all;">{esc(d)}</span>'
-                  f'<span style="display:block;margin-top:4px;font-size:15px;line-height:22px;font-weight:700;color:{col.get(t, "#111")};">예시 : {esc(a)}</span></span></div>'
+                  f'<span style="min-width:0;flex:1 1 auto;"><span style="display:block;font-size:18px;line-height:27px;font-weight:700;color:#0F172A;word-break:keep-all;">{esc(q)}</span>'
+                  f'<span style="display:block;margin-top:2px;font-size:15px;line-height:22px;color:#333;white-space:normal;word-break:keep-all;">{esc(d)}</span></span></div>'
                   for i, (q, d, a, t) in enumerate(HERO_ASK))
     ask_head = big_head("등록하면 좋은 점 4가지", "question", "margin:18px 0 20px;padding-top:44px;border-top:2px dotted rgba(203,213,225,.7);")
     what_head = big_head("등록하면 볼 수 있는 5가지", "scale", "margin:49px 0 10px;").replace("border-radius:0;", "border-radius:0;position:relative;top:-2px;", 1)
