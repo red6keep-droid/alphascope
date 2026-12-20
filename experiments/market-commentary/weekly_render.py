@@ -25,6 +25,7 @@ import cards as C  # noqa: E402 — 세로 막대 그래프(col_chart · chart_c
 WD = "월화수목금토일"
 
 WEEKLY_KINDS = ("week-review", "week-preview")
+PREVIEW_LEAD = "미리 보는 한 주"   # 미리 보기 편 `한눈에 보기` 카드 이름(12-20)
 EDITION = {"week-review": "주간 시황", "week-preview": "주간 미리 보기"}   # 12-09 사용자 결정: 편 이름(제목 줄)
 LABELS = {"am": ["증시 시황", "주간 시황", "미국 증시"], "pm": ["증시 시황", "주간 시황", "한국 증시"]}   # `증시 시황` = 평일과 같이 모아 봄(이미 나갔나 확인도 이 라벨) · `주간 시황` = 주간 두 편만
 WEEKLY_LABEL_URL = "https://www.newfact.app/search/label/%EC%A3%BC%EA%B0%84%20%EC%8B%9C%ED%99%A9"   # 돌아보기 끝 안내 줄 — 다음 날 아침 미리 보기가 맨 위에 옴
@@ -511,7 +512,10 @@ def earnings_lines(b, note):
 
 # ── 한 편 그리기 ────────────────────────────────────────────────────
 
-def stored_title(col):
+def stored_title(col, monday=None):
+    """돌아보기 = `12.19 주간 시황 : 제목` · 미리 보기 = `12월 넷째 주 주간 미리 보기 : 제목`(12-20 사용자: 제목 줄 = 몇째 주 + 편 이름, 오른쪽 작은 글씨 없음)."""
+    if col["kind"] == "week-preview" and monday:
+        return f"{week_label(monday)} {EDITION[col['kind']]} : {str(col['title']).strip()}"
     m, d = SR.md(col["date"])
     return f"{m}.{d:02d} {EDITION[col['kind']]} : {str(col['title']).strip()}"
 
@@ -537,7 +541,8 @@ def render(col, b, review_col=None, bars=None, banner_url=None, banner_alt="", m
     _, html, meta0 = SR.render(col2, br, lists_live=False, mood_base=mood_base, banner_url=banner_url, banner_alt=banner_alt or "AI 생성 이미지")
     basis_old = f'{md(w["to"])} {"미국" if col["slot"] == "am" else "한국"} 종가'
     monday = w["from"] if review else (datetime.date.fromisoformat(w["to"]) + datetime.timedelta(days=3)).isoformat()   # 미리 보기 = 다가오는 주
-    html = html.replace(f">{basis_old}<", f'>{week_label(monday)}<', 1)   # 제목 줄 오른쪽 작은 글씨 = 몇째 주
+    # 제목 줄 오른쪽 작은 글씨 = 돌아보기만 몇째 주. 미리 보기는 몇째 주가 제목 줄에 들어가 비운다(줄은 남김 — data-commentary 로 이미 나간 편을 찾는다)
+    html = html.replace(f">{basis_old}<", f'>{week_label(monday) if review else ""}<', 1)
     th = SR.MOOD_THEME[SR.mood_of(br["close"]["indices"]) or "flat"]
     h0 = html.find('<h2 data-headline="1"')   # 머리글 위 여백 +5
     if h0 >= 0:
@@ -582,7 +587,8 @@ def render(col, b, review_col=None, bars=None, banner_url=None, banner_alt="", m
         extra += next_link(WEEKLY_LABEL_URL)
         html = html[:k] + dk.fix_colons(extra) + js + html[k:]
     else:
-        html = html.replace(">장을 움직인 변수<", ">이번 주 볼 것<", 1)
+        html = html.replace(">장을 움직인 변수<", f">{week_label(monday)} 볼 것<", 1)   # 12-20 사용자: `이번 주 볼 것` → `12월 넷째 주 볼 것`
+        html = html.replace(">한눈에 보기<", f">{PREVIEW_LEAD}<", 1)
         html = icon_heads(html, col2)
         extra = ""
         # 순서 = 이번 주 볼 것 → 일정과 닿는 업종 → 전문가들이 본 이번 주 → 넘어온 질문 → Newfact 기록 → (미국) 실적 발표 예정
@@ -606,7 +612,7 @@ def render(col, b, review_col=None, bars=None, banner_url=None, banner_alt="", m
         if k < 0:
             k = len(html)
         html = html[:k] + dk.fix_colons(extra) + html[k:]
-    return stored_title(col), html, {"labels": LABELS[col["slot"]], "basis": week_label(monday), "linked": meta0.get("linked") or []}
+    return stored_title(col, monday), html, {"labels": LABELS[col["slot"]], "basis": week_label(monday), "linked": meta0.get("linked") or []}
 
 
 def leftover_tokens(html):
