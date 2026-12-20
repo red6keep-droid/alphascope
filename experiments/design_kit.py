@@ -389,6 +389,7 @@ _JOSA = {"은": ("은", "는"), "는": ("은", "는"), "이": ("이", "가"), "�
          "과": ("과", "와"), "와": ("과", "와"), "으로": ("으로", "로"), "로": ("으로", "로")}
 _DIGIT_TAIL = {"0": 21, "1": 8, "2": 0, "3": 16, "4": 0, "5": 0, "6": 1, "7": 8, "8": 8, "9": 0}   # 숫자 읽는 소리의 받침 (0 은 아래에서 자리로)
 _ZERO_TAIL = {1: 17, 2: 1, 3: 4, 4: 4}   # 끝 0 개수 → 십(ㅂ) · 백(ㄱ) · 천(ㄴ) · 만(ㄴ)
+_CAPS_TAIL = {"L": 8, "M": 16, "N": 4, "R": 8}   # 대문자 약어 끝 글자 이름의 받침 — 엘 · 엠 · 엔 · 알
 
 
 def _tail(word):
@@ -407,16 +408,25 @@ def _tail(word):
             return _DIGIT_TAIL[tail[-1]]
         z = len(tail) - len(tail.rstrip("0"))
         return 21 if z == len(tail) else _ZERO_TAIL.get(min(z, 4), 4)
-    return 0   # % (퍼센트) · p (포인트) · 영문 등 — 받침 없음으로 본다
+    caps = re.search(r"[A-Za-z]+$", w)
+    if caps and caps.group().isupper():   # 대문자 약어는 글자 이름으로 읽는다 — ASML(엘) · IBM(엠) · ETN(엔) · ADR(알). R 은 세 글자까지만(NAVER = 네이버)
+        t = _CAPS_TAIL.get(c, 0)
+        return 0 if c == "R" and len(caps.group()) > 3 else t
+    return 0   # % (퍼센트) · p (포인트) · 소문자가 섞인 영문 등 — 받침 없음으로 본다
 
 
-def josa(word, p):
-    """word 뒤에 맞는 조사 — josa("삼성전자", "은") → "삼성전자는", josa("96", "로") → "96으로" (2026-10-28 P69: 자동 문장의 `96로` · `삼성전자은`)."""
+def josa_tail(word, p):
+    """word 뒤에 붙을 조사만 — josa_tail("삼성전자", "은") → "는". 조사를 붙일 자리가 그 말 바로 뒤가 아닐 때(`A, B, C` 뒤에 C 로 고른 조사)."""
     yes, no = _JOSA[p]
     t = _tail(word)
     if yes == "으로":
-        return f"{word}{'로' if t in (0, 8) else '으로'}"
-    return f"{word}{yes if t else no}"
+        return "로" if t in (0, 8) else "으로"
+    return yes if t else no
+
+
+def josa(word, p):
+    """word 뒤에 맞는 조사 — josa("삼성전자", "은") → "삼성전자는", josa("96", "로") → "96으로", josa("ASML", "가") → "ASML이"."""
+    return f"{word}{josa_tail(word, p)}"
 
 
 def q_axis(q):

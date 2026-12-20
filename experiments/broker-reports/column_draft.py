@@ -24,6 +24,7 @@ import sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, ".."))
 sys.path.insert(0, os.path.join(HERE, "..", "kr-stocks"))
+import design_kit as dk  # noqa: E402
 import universe_kr as U  # noqa: E402
 
 DOC = os.path.normpath(os.path.join(HERE, "..", "..", "..", "alphascope-docs", "doc"))
@@ -281,16 +282,6 @@ BAD = re.compile(r"(약세|부진|나쁜 흐름|힘을 잃)")
 TOKEN = re.compile(r"⟦(F\d+)⟧")
 
 
-def _has_batchim(word):
-    ch = next((c for c in reversed(word) if c.strip() and c not in ")]"), "")
-    return "가" <= ch <= "힣" and (ord(ch) - 0xAC00) % 28 != 0
-
-
-def josa(word, a, b):
-    """받침 있으면 a(은 · 이), 없으면 b(는 · 가). 영문 · 숫자로 끝나면 b."""
-    return a if _has_batchim(word) else b
-
-
 def _num(s):
     return int(str(s).rstrip("%").replace("+", ""))
 
@@ -305,8 +296,8 @@ def move_sentence(m):
     span = f"{a}부터 {b}까지 " if a else "한 달 동안 "
     name = m["이름"]
     if v == 0:
-        return f"{name}{josa(name, '은', '는')} {span}거의 그대로였다."
-    return f"{name}{josa(name, '은', '는')} {span}{abs(v)}% {'상승' if v > 0 else '하락'}했다."
+        return f"{name}{dk.josa_tail(name, '은')} {span}거의 그대로였다."
+    return f"{name}{dk.josa_tail(name, '은')} {span}{abs(v)}% {'상승' if v > 0 else '하락'}했다."
 
 
 def ind_sentences(i):
@@ -318,8 +309,8 @@ def ind_sentences(i):
     up, down = ("높았다", "낮았다") if ("물가" in name or "지수" in name) else ("많았다", "적었다")
     mo, v = vals[-1]
     year = i["마지막 달"].split("년")[0]
-    out = [f"{name}{josa(name, '은', '는')} {year}년 {mo}월에 작년 같은 달보다 {abs(v)}% {up if v > 0 else down}." if v
-           else f"{name}{josa(name, '은', '는')} {year}년 {mo}월에 작년 같은 달과 같았다."]
+    out = [f"{name}{dk.josa_tail(name, '은')} {year}년 {mo}월에 작년 같은 달보다 {abs(v)}% {up if v > 0 else down}." if v
+           else f"{name}{dk.josa_tail(name, '은')} {year}년 {mo}월에 작년 같은 달과 같았다."]
     run = 0
     for _, x in reversed(vals):
         if v and (x > 0) == (v > 0) and x:
@@ -327,7 +318,7 @@ def ind_sentences(i):
         else:
             break
     if run >= 3:
-        out.append(f"{name}{josa(name, '은', '는')} {vals[-run][0]}월부터 매달 작년보다 {up if v > 0 else down}.")
+        out.append(f"{name}{dk.josa_tail(name, '은')} {vals[-run][0]}월부터 매달 작년보다 {up if v > 0 else down}.")
     return out
 
 
@@ -804,7 +795,7 @@ def clean_cause(w):
 def join_names(xs):
     xs = list(dict.fromkeys(xs))
     if len(xs) == 2:
-        return f"{xs[0]}{josa(xs[0], '과', '와')} {xs[1]}"
+        return f"{xs[0]}{dk.josa_tail(xs[0], '과')} {xs[1]}"
     return " · ".join(xs)
 
 
@@ -847,8 +838,8 @@ def py_draft(facts, plan, cand=None):
     inds = [x for x in (_ind_word(b["우리 지표"][0]) for b in facts["묶음"] if b["우리 지표"]) if x]
     # 제목
     if ups and downs:
-        title = f"{subj(ups)}{josa(subj(ups), '은', '는')} 상승하고 {subj(downs)}{josa(subj(downs), '은', '는')} 하락했는데, 무엇이 달랐을까?"
-        mv_line = f"{subj(ups)}{josa(subj(ups), '은', '는')} 상승했고 {subj(downs)}{josa(subj(downs), '은', '는')} 하락했다."
+        title = f"{subj(ups)}{dk.josa_tail(subj(ups), '은')} 상승하고 {subj(downs)}{dk.josa_tail(subj(downs), '은')} 하락했는데, 무엇이 달랐을까?"
+        mv_line = f"{subj(ups)}{dk.josa_tail(subj(ups), '은')} 상승했고 {subj(downs)}{dk.josa_tail(subj(downs), '은')} 하락했다."
     elif ups or downs:
         who, d = subj(ups or downs), W[bool(ups)]
         vs = [abs(v) for v in movers.values() if v]
@@ -858,7 +849,7 @@ def py_draft(facts, plan, cand=None):
             how = f"왜 더 크게 {d}했을까" if min(vs) > abs(iv) else f"왜 덜 {d}했을까" if max(vs) < abs(iv) else f"왜 함께 {d}했을까"
         else:
             how = f"왜 {d}했을까"
-        head = f"{idx['이름']}{josa(idx['이름'], '이', '가')} {abs(iv)}% {W[iv > 0]}하는 동안, " if idx and iv else ""
+        head = f"{idx['이름']}{dk.josa_tail(idx['이름'], '이')} {abs(iv)}% {W[iv > 0]}하는 동안, " if idx and iv else ""
         title = f"{head}{who}의 주가는 {how}?"
         mv_line = f"{who}의 주가는 {d}했다."
     else:
@@ -867,7 +858,7 @@ def py_draft(facts, plan, cand=None):
     # 첫 문단 = 지수 고정 문장 + 주가 방향 + 지표 방향(숫자 없이 — 숫자는 구획의 고정 문장에)
     ind_line = ""
     if inds:
-        parts = [f"{n}{josa(n, '은', '는')} 작년보다 {now}" for n, now, _, _ in inds]
+        parts = [f"{n}{dk.josa_tail(n, '은')} 작년보다 {now}" for n, now, _, _ in inds]
         ind_line = " ".join(x[:-1] + "고" for x in parts[:-1]) + (" " if len(parts) > 1 else "") + parts[-1] + "."
     lead = " ".join(x for x in [" ".join(f"⟦{t}⟧" for t in plan["lead"]), ("같은 기간 " + mv_line) if mv_line and plan["lead"] else mv_line, ind_line] if x)
 
@@ -880,16 +871,16 @@ def py_draft(facts, plan, cand=None):
 
     def tags_obj(ts):
         t = join_names(ts)
-        return t + josa(ts[-1], "을", "를")
+        return t + dk.josa_tail(ts[-1], "을")
     if ups and downs:
         tu, td = _top_tags(of(ups), 1), _top_tags(of(downs), 1)
         if tu and td and tu == td:
-            verdict = f"주가가 상승한 곳과 하락한 곳 모두 증권사 원인으로 {tu[0]}{josa(tu[0], '이', '가')} 가장 많이 나왔다."
+            verdict = f"주가가 상승한 곳과 하락한 곳 모두 증권사 원인으로 {tu[0]}{dk.josa_tail(tu[0], '이')} 가장 많이 나왔다."
         elif tu and td:
-            verdict = f"주가가 상승한 곳에서는 {tu[0]}{josa(tu[0], '이', '가')}, 하락한 곳에서는 {td[0]}{josa(td[0], '이', '가')} 증권사 원인으로 가장 많이 나왔다."
+            verdict = f"주가가 상승한 곳에서는 {tu[0]}{dk.josa_tail(tu[0], '이')}, 하락한 곳에서는 {td[0]}{dk.josa_tail(td[0], '이')} 증권사 원인으로 가장 많이 나왔다."
         else:
             t = _top_tags(claims, 1)
-            verdict = f"증권사 원인으로 {t[0]}{josa(t[0], '이', '가')} 가장 많이 나왔다." if t else ""
+            verdict = f"증권사 원인으로 {t[0]}{dk.josa_tail(t[0], '이')} 가장 많이 나왔다." if t else ""
     else:
         d = W[bool(ups)] if (ups or downs) else "상승"
         cs = side(d)
@@ -899,9 +890,9 @@ def py_draft(facts, plan, cand=None):
         elif len(brokers) <= 2:
             per = [(b, _top_tags([w for w in cs if w["증권사"] == b], 1)[0]) for b in brokers]
             if len({t for _, t in per}) == 1:
-                verdict = f"{join_names(brokers)}{josa(brokers[-1], '은', '는')} {tags_obj([per[0][1]])} 주가 {d}의 원인으로 든다."
+                verdict = f"{join_names(brokers)}{dk.josa_tail(brokers[-1], '은')} {tags_obj([per[0][1]])} 주가 {d}의 원인으로 든다."
             else:
-                verdict = ", ".join(f"{b}{josa(b, '은', '는')} {tags_obj([t])}" for b, t in per) + f" 주가 {d}의 원인으로 든다."
+                verdict = ", ".join(f"{b}{dk.josa_tail(b, '은')} {tags_obj([t])}" for b, t in per) + f" 주가 {d}의 원인으로 든다."
         else:
             verdict = f"증권사 {len(brokers)}곳은 {tags_obj(_top_tags(cs))} 주가 {d}의 원인으로 가장 많이 든다."
     # 강조 = 지표와 주가를 맞댄 한 문장(엇갈린 묶음을 먼저)
@@ -913,8 +904,8 @@ def py_draft(facts, plan, cand=None):
             same = {v > 0 for _, v in mv}
             who = join_names([n for n, _ in mv]) if len(same) == 1 and len(mv) <= 3 else max(mv, key=lambda x: abs(x[1]))[0]
             up = (max(mv, key=lambda x: abs(x[1]))[1] > 0) if len(same) > 1 else same.pop()
-            pairs.append((iw[3] != up, f"{iw[0]}{josa(iw[0], '은', '는')} 작년보다 {iw[1][:-1]}{'는데' if iw[3] != up else '고'} {who} 주가는 {W[up]}했다."))
-    highlight = sorted(pairs, key=lambda x: not x[0])[0][1] if pairs else (f"{idx['이름']}{josa(idx['이름'], '이', '가')} {W[iv > 0]}하는 동안 {mv_line}" if idx and iv and mv_line else mv_line)
+            pairs.append((iw[3] != up, f"{iw[0]}{dk.josa_tail(iw[0], '은')} 작년보다 {iw[1][:-1]}{'는데' if iw[3] != up else '고'} {who} 주가는 {W[up]}했다."))
+    highlight = sorted(pairs, key=lambda x: not x[0])[0][1] if pairs else (f"{idx['이름']}{dk.josa_tail(idx['이름'], '이')} {W[iv > 0]}하는 동안 {mv_line}" if idx and iv and mv_line else mv_line)
     # 구획
     secs, d_causes = [], []
     for sec in plan["sections"]:
@@ -928,14 +919,14 @@ def py_draft(facts, plan, cand=None):
         if len(comps) == 1 and cs:
             w = cs[0]
             t = tag_word(w.get("갈래"))
-            heading = f"{w['증권사']}{josa(w['증권사'], '은', '는')} {comps[0]}의 {t}{josa(t, '을', '를')} 원인으로 들었다"
+            heading = f"{w['증권사']}{dk.josa_tail(w['증권사'], '은')} {comps[0]}의 {t}{dk.josa_tail(t, '을')} 원인으로 들었다"
             if len(heading) > 40:
-                heading = f"{comps[0]}의 원인은 {t}{josa(t, '이', '가')} 꼽혔다"
+                heading = f"{comps[0]}의 원인은 {t}{dk.josa_tail(t, '이')} 꼽혔다"
         elif cs:
             t = _top_tags(cs, 1)[0]
-            heading = f"증권사는 {where}에서 {t}{josa(t, '을', '를')} 가장 많이 들었다"
+            heading = f"증권사는 {where}에서 {t}{dk.josa_tail(t, '을')} 가장 많이 들었다"
             if len(heading) > 40:
-                heading = f"{where}의 원인은 {t}{josa(t, '이', '가')} 가장 많았다"
+                heading = f"{where}의 원인은 {t}{dk.josa_tail(t, '이')} 가장 많았다"
         else:
             heading = f"{where}의 지표와 주가"
         said, bold = [], False
@@ -950,14 +941,14 @@ def py_draft(facts, plan, cand=None):
             bold = True
             way = {"상승 쪽": "주가 상승의 원인으로", "하락 쪽": "주가 하락의 원인으로"}.get(w["주가 쪽"], "주가를 가를 원인으로")
             name = who if who != "업종" else label
-            said.append(f"{w['증권사']}{josa(w['증권사'], '은', '는')} {w['날짜']} {name}에서 {c_txt}{josa(c, '을', '를')} {way} 들었다.")
+            said.append(f"{w['증권사']}{dk.josa_tail(w['증권사'], '은')} {w['날짜']} {name}에서 {c_txt}{dk.josa_tail(c, '을')} {way} 들었다.")
             if clean_cause(w):   # 원인 글을 그대로 끼운 문장만 AI 가 풀어 쓸 수 있다(갈래 이름으로 대신 쓴 문장은 그대로)
                 causes.append({"id": f"C{len(causes) + 1}", "py": said[-1], "증권사": w["증권사"], "날짜": w["날짜"], "대상": name, "주가 쪽": w["주가 쪽"], "까닭": c})
             other = next((x for x in mine[1:] if x["주가 쪽"] in ("상승 쪽", "하락 쪽") and w["주가 쪽"] in ("상승 쪽", "하락 쪽") and x["주가 쪽"] != w["주가 쪽"]), None)
             if other:   # 양쪽 근거를 나란히(칼럼 규칙 2절 5번) — 같은 대상에 반대 방향으로 든 원인 하나
                 c2 = clean_cause(other) or tag_word(other.get("갈래"))
                 way2 = "주가 상승의 원인으로" if other["주가 쪽"] == "상승 쪽" else "주가 하락의 원인으로"
-                said.append(f"{other['증권사']}{josa(other['증권사'], '은', '는')} {other['날짜']} {name}에서 {c2}{josa(c2, '을', '를')} {way2} 들었다.")
+                said.append(f"{other['증권사']}{dk.josa_tail(other['증권사'], '은')} {other['날짜']} {name}에서 {c2}{dk.josa_tail(c2, '을')} {way2} 들었다.")
                 if clean_cause(other):
                     causes.append({"id": f"C{len(causes) + 1}", "py": said[-1], "증권사": other["증권사"], "날짜": other["날짜"], "대상": name, "주가 쪽": other["주가 쪽"], "까닭": c2})
         paras = []
@@ -974,7 +965,7 @@ def py_draft(facts, plan, cand=None):
     if checks:
         flip.append(f"증권사가 든 원인은 {', '.join(checks)}에서 확인된다.")
     if inds:
-        conds = [f"{n}{josa(n, '이', '가')} 작년보다 {turn}" for n, _, turn, _ in inds]
+        conds = [f"{n}{dk.josa_tail(n, '이')} 작년보다 {turn}" for n, _, turn, _ in inds]
         flip.append(("거나 ".join(conds)) + "면 지표 쪽 사실이 달라진다.")
     flip.append("증권사가 목표가나 의견을 바꾸면 원인 쪽 사실이 달라진다.")
     return {"title": title, "slug": (cand or {}).get("slug", ""), "lead": lead, "verdict": verdict, "highlight": highlight, "sections": secs, "flip": " ".join(flip), "causes": d_causes}

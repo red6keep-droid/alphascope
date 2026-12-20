@@ -16,6 +16,8 @@ import subprocess
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, os.path.join(HERE, ".."))
+import design_kit as dk  # noqa: E402
 STATE = "https://github.com/red6keep-droid/alphascope-state"
 STOCKS = {"SK하이닉스": ("000660", "kr"), "삼성전자": ("005930", "kr"), "엔비디아": ("NVDA", "us"), "테슬라": ("TSLA", "us"), "애플": ("AAPL", "us")}
 # 지수 · 업종 대상 — 시장 재료는 그 시장 것, 업종 재료는 같은 업계 정식 종목의 업계 카드에서
@@ -63,26 +65,18 @@ def kday(day):
 # 방향 없는 사실 → 고른 쪽의 생각 문장(12-02 사용자: `발표가 있습니다`만으로는 오를 만한 이유로 고를 수 없다).
 # 일정은 수치가 어느 쪽이면 오른다고 단정하지 않는다(고용이 늘어도 금리 걱정으로 내리는 날이 있다) → `시장에 긍정적으로 · 부정적으로 작용`으로 통일(12-04 사용자).
 def cal_view(day, nm):
-    a = f'{kday(day)} {nm}{josa(nm, "이", "가")} 시장에 '
+    a = f'{kday(day)} {nm}{dk.josa_tail(nm, "이")} 시장에 '
     return (f"{kday(day)} {nm}", a + "긍정적으로 작용할 것 같습니다", a + "부정적으로 작용할 것 같습니다")
 
 
 def peak_view(idx, peak_day, pct):
-    return (f"가장 높았던 때({md(peak_day)})보다 {pct}% 아래", f'{idx}{josa(idx, "이", "가")} 바닥에 가깝다고 생각합니다', f'{idx}{josa(idx, "이", "가")} 아직 더 내릴 것 같습니다')
+    return (f"가장 높았던 때({md(peak_day)})보다 {pct}% 아래", f'{idx}{dk.josa_tail(idx, "이")} 바닥에 가깝다고 생각합니다', f'{idx}{dk.josa_tail(idx, "이")} 아직 더 내릴 것 같습니다')
 
 
 def hot_view(nm, r):
     fact = f'지금 {r["state"]} · 최근 2일 뉴스 {r["n48"]}건(평소 {round(r["base48"])}건)'
     quiet = r["state"] == "조용함"
     return (fact, f'{nm} 이슈가 {"계속 조용할" if quiet else "곧 가라앉을"} 것 같습니다', f'{nm} 이슈가 {"다시 커질" if quiet else "더 커질"} 것 같습니다')
-
-
-def josa(word, a, b):
-    """받침 있으면 a, 없으면 b (값이 · 수주가)."""
-    if word[-1].isdigit():            # 숫자로 끝나는 이름(S&P 500) — 읽는 소리의 받침(영 · 일 · 삼 · 육 · 칠 · 팔)
-        return a if word[-1] in "013678" else b
-    c = ord(word[-1])
-    return a if 0xAC00 <= c <= 0xD7A3 and (c - 0xAC00) % 28 else b
 
 
 # 카드 판정 → 독자 말 — 카드 이름(12개월 모멘텀 · 평균선 대비 …)은 우리 안의 이름이라 그대로 내지 않는다.
@@ -116,7 +110,7 @@ def say(r):
     if key in ("regime", "shock") and st in MARKET_SAY:
         return MARKET_SAY[st].format(m=lab.split(" ")[0])
     if key.startswith("biz_work") and st in STATE_SAY:      # `반도체 업계 메모리 값` + `오르는 중` → 반도체 업계 메모리 값이 오르고 있습니다
-        return f'{lab}{josa(lab, "이", "가")} {STATE_SAY[st]}'
+        return f'{lab}{dk.josa_tail(lab, "이")} {STATE_SAY[st]}'
     return None
 
 
@@ -294,7 +288,7 @@ def main():
             add(name, "전문가 의견", "증권사 평균 목표 주가", "", an[code]["as_of"], f'증권사 평균 목표 주가는 지금 주가보다 {abs(gap)}% {"높습니다" if gap >= 0 else "낮습니다"}')
         pp = people.get(name)
         if pp:
-            add(name, "전문가 의견", "유명 인물 발언", "", today.isoformat(), f'{" · ".join(pp["who"][:3])}{josa(pp["who"][:3][-1], "이", "가")} 최근 7일 동안 {pp["n"]}번 말했습니다')
+            add(name, "전문가 의견", "유명 인물 발언", "", today.isoformat(), f'{" · ".join(pp["who"][:3])}{dk.josa_tail(pp["who"][:3][-1], "이")} 최근 7일 동안 {pp["n"]}번 말했습니다')
         op = ((prelim.get(code) or {}).get("rows") or {}).get("opinc") or {}
         if op.get("yoy") is not None:
             q = prelim[code]["period"]

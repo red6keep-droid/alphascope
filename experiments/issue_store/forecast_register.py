@@ -126,14 +126,6 @@ def kst_partial_day(now=None):
         return now.date().isoformat() if now.hour < 16 else None
 
 
-def josa(word, pair=("이", "가")):
-    """받침 있으면 pair[0], 없으면 pair[1] — 한글 끝 글자 · 영문 끝 글자(L · M · N · R 은 받침 소리)."""
-    ch = word.strip()[-1]
-    if "가" <= ch <= "힣":
-        return word + (pair[0] if (ord(ch) - 0xAC00) % 28 else pair[1])
-    return word + (pair[0] if ch.upper() in "LMNR0136" else pair[1])
-
-
 def _md(iso):
     return H.md(iso)
 
@@ -552,7 +544,7 @@ def _next_id(year, reg_dirs):
 def build(eid, w, today, shock_day, base_day, gap, z, line, rec, late, why=None):
     """틀 R 전망 한 장 — 기획 8-2 의 고정 문장에 이름만 끼운다 (hypotheses/EH-2026-001 전망 2 와 같은 칸)."""
     subject, mkt, mkt_name, stock = w["name"], w["mkt"], w["mkt_name"], bool(w.get("stock"))
-    subj_ga = josa(subject)
+    subj_ga = H.dk.josa(subject, "이")
     s = 1 if gap > 0 else -1
     shock, (rw, rv), dw = H.SHOCK[s], H.REV[s], H.DIR_WORD[s]
     unit = "%p" if mkt else "%"

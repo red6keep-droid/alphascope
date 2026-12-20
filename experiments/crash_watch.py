@@ -10,6 +10,8 @@
 
 import datetime
 
+import design_kit as _dk
+
 CRASH_PCT = 2.0   # 지수가 이만큼 넘게 내린 날
 HOLD_PP = 2.0     # 지수보다 이만큼 넘게 덜 내리면 버틴 것
 INDEX = {"us": ("SPY", "S&P 500"), "kr": ("^KS11", "코스피")}
@@ -64,14 +66,6 @@ def _sgn(v, d=1):
     return f"{v:+.{d}f}".replace("-", "−")
 
 
-def _josa(w, a, b):
-    """받침 있으면 a(은 · 이), 없으면 b(는 · 가). 영문 · 숫자로 끝나는 이름(S&P 500 · P&G)은 b."""
-    ch = w[-1]
-    if ch.isdigit():   # 숫자는 읽는 소리로 — 0 · 1 · 3 · 6 · 7 · 8 은 받침(영 · 일 · 삼 · 육 · 칠 · 팔), 2 · 4 · 5 · 9 는 없음 (S&P 500 → 500이)
-        return a if ch in "013678" else b
-    return (a if (ord(ch) - 0xAC00) % 28 else b) if "가" <= ch <= "힣" else b
-
-
 def _md(day):
     d = datetime.date.fromisoformat(day)
     return f"{d.month}월 {d.day}일"
@@ -80,16 +74,16 @@ def _md(day):
 def card_lines(x, name):
     """종목 페이지 카드 줄 — 첫 문장 + 사실 줄. 뉴스 · 업종 · 실적 줄은 부르는 쪽(미국 · 한국 자료가 다름)이 덧붙인다."""
     up = x["ret"] >= 0
-    first = (f"{_md(x['day'])} {x['index']}{_josa(x['index'], '이', '가')} {_sgn(x['index_ret'])}% 내린 날 {name}{_josa(name, '은', '는')} {_sgn(x['ret'])}% "
+    first = (f"{_md(x['day'])} {x['index']}{_dk.josa_tail(x['index'], '이')} {_sgn(x['index_ret'])}% 내린 날 {name}{_dk.josa_tail(name, '은')} {_sgn(x['ret'])}% "
              + ("올랐다" if up else "내렸다") + f". 지수보다 {_sgn(x['excess'])}%p " + ("앞섰다." if up else "덜 내렸다."))
     rows = [("row", "그날 등락률", f"{_sgn(x['ret'])}%", f"{x['index']} {_sgn(x['index_ret'])}%"),
             ("row", "지수와 차이", f"{_sgn(x['excess'])}%p", "이 종목 등락률 − 지수 등락률"),
-            ("row", "최근 2년 급락일", f"{x['held_total']}번 중 {x['held_n']}번", f"{x['index']}{_josa(x['index'], '이', '가')} {x['pct']:.0f}% 넘게 내린 날 가운데 올랐거나 {x['hold_pp']:.0f}%p 넘게 덜 내린 날")]
+            ("row", "최근 2년 급락일", f"{x['held_total']}번 중 {x['held_n']}번", f"{x['index']}{_dk.josa_tail(x['index'], '이')} {x['pct']:.0f}% 넘게 내린 날 가운데 올랐거나 {x['hold_pp']:.0f}%p 넘게 덜 내린 날")]
     return first, rows
 
 
 def tip(x):
-    return (f"{x['index']}{_josa(x['index'], '이', '가')} 하루 {x['pct']:.0f}% 넘게 내린 날, 이 종목은 어땠나. 홈 `주목할 종목` 카드와 같은 기준\n"
+    return (f"{x['index']}{_dk.josa_tail(x['index'], '이')} 하루 {x['pct']:.0f}% 넘게 내린 날, 이 종목은 어땠나. 홈 `주목할 종목` 카드와 같은 기준\n"
             f"· 버텼다 : 그날 올랐거나 지수보다 {x['hold_pp']:.0f}%p 넘게 덜 내린 것. 등락률은 배당을 넣은 수정 종가\n"
             "· 왜 버텼는지는 단정하지 않는다 — 그날 이 종목 주변에 있었던 일(뉴스 방향 · 업종 자금 · 실적 일정)을 나란히 둘 뿐\n"
             "· 최근 2년 급락일 n번 중 m번 : 늘 덜 움직이는 종목(유틸리티 · 필수소비재)인지, 그날만 버틴 것인지 가르는 수\n"
