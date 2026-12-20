@@ -864,7 +864,7 @@ def hold_view(rows, m, pen=True):
             f'{TREND_TIP}추세는 200일 평균선 기준</span>')   # ? 아이콘은 글자 앞 (12-16 사용자)   # 연필 앞 = 종목 줄 `▲상승추세 · ▼하락추세` 가 무엇인지 (12-14 밤 사용자). 판정은 둘뿐 — 종가가 200일 평균선 위 · 아래
     note = ""   # 추세 문구 = 목록 끝 `종가 기준` 줄로 합침 — MY · 모의투자 둘 다 (12-16 사용자)
     n = MS.alert_count(rows) if pen else 0   # 종 버튼 숫자 = 알림이 있는 종목 수 (12-20 사용자)
-    return (f'<div data-hc-box="{m}"{"" if pen else " data-nopen"} data-alerts="{n}" data-info="{data}">{note}<div data-hc-sw></div><div data-hc-grid style="position:relative;"></div>'
+    return (f'<div data-hc-box="{m}"{"" if pen else " data-nopen"} data-alerts="{n}" data-akey="{html_attr(MS.alert_key(rows)) if pen else ""}" data-info="{data}">{note}<div data-hc-sw></div><div data-hc-grid style="position:relative;"></div>'
             f'<div data-hc-list>{MS.stock_rows(rows, m, trend=True, alerts=pen).replace('style="margin:0 0 8px;"', 'style="margin:0;"', 1)}</div></div>')   # 아래 안내 줄 위 여백 = 차트 칸과 같게 (12-16 사용자)
 
 
@@ -1608,8 +1608,10 @@ var UP='__UP__',DN='__DN__',VIEW='price',COLS=2,UNIT='D',PAN={},DRAG=null,PEN='_
 var FSI='<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="#111" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 2h4v4M14 2l-4 4M6 2H2v4M2 2l4 4M10 14h4v-4M14 14l-4-4M6 14H2v-4M2 14l4-4"/></svg>',
  ICO4='<svg viewBox="0 0 16 16" width="16" height="16" role="img" aria-label="네 칸씩 보기"><path d="M2.5 2.5h4.5v4.5h-4.5zM9 2.5h4.5v4.5H9zM2.5 9h4.5v4.5h-4.5zM9 9h4.5v4.5H9z" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg>',
  ICO2='<svg viewBox="0 0 16 16" width="16" height="16" role="img" aria-label="두 칸씩 보기"><path d="M2.5 2.5h11v4.5h-11zM2.5 9h11v4.5h-11z" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg>';
+function seenKey(B){return 'as-alert-seen-'+B.getAttribute('data-hc-box');}
+function seen(B){try{return localStorage.getItem(seenKey(B))===B.getAttribute('data-akey');}catch(e){return !!B.__seen;}}   /* 한 번 눌러 본 알림 묶음 = 숫자 숨김, 새 알림이 생기면 다시 (12-20 사용자) */
 function bellOf(B){var n=+B.getAttribute('data-alerts')||0;if(!n)return '';var on=!!B.querySelector('[data-alert]:not([hidden])');
- return BELL.replace(/__N__/g,n).replace('__ON__',on);}
+ var h=BELL.replace(/__N__/g,n).replace('__ON__',on);return seen(B)?h.replace(/<b>.*?<\/b>/,''):h;}
 function hold(s){return document.querySelector('[data-hc="'+s+'"]');}
 function weekly(b){var out=[],k0='';b.forEach(function(x){var t=new Date(x[0]+'T00:00:00Z');t.setUTCDate(t.getUTCDate()-(t.getUTCDay()+6)%7);var k=t.toISOString().slice(0,10);
  if(k!==k0){k0=k;out.push(x.slice());}else{var c=out[out.length-1];c[2]=Math.max(c[2],x[2]);c[3]=Math.min(c[3],x[3]);c[4]=x[4];}});return out;}
@@ -1654,7 +1656,8 @@ function draw(){home();[].forEach.call(document.querySelectorAll('[data-hc-box]'
   if(r){sl.appendChild(r);if(r.__c){if(r.__c.unit!==UNIT){r.__c.unit=UNIT;r.__c.build();}r.__c.topBar();r.__c.draw();}}});});}
 document.addEventListener('click',function(e){var b;
  if((b=e.target.closest('[data-hbell]'))){var B=b.closest('[data-hc-box]'),on=b.getAttribute('aria-pressed')!=='true';   /* 종 = 이 탭 종목 줄 아래 알림 칸 펼치기 · 접기 */
-  [].forEach.call(B.querySelectorAll('[data-alert]'),function(x){x.hidden=!on;});b.setAttribute('aria-pressed',on);return;}
+  [].forEach.call(B.querySelectorAll('[data-alert]'),function(x){x.hidden=!on;});b.setAttribute('aria-pressed',on);
+  B.__seen=true;try{localStorage.setItem(seenKey(B),B.getAttribute('data-akey'));}catch(e){}var nb=b.querySelector('b');if(nb)nb.remove();return;}
  if((b=e.target.closest('[data-hv]'))){VIEW=b.getAttribute('data-hv');draw();return;}
  if((b=e.target.closest('[data-hcols]'))){COLS=+b.getAttribute('data-hcols');draw();return;}
  if((b=e.target.closest('[data-hunit]'))){UNIT=b.getAttribute('data-hunit');PAN={};draw();return;}
