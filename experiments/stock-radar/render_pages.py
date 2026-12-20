@@ -1298,12 +1298,8 @@ def sec_calendar(s, keys=("earnings", "peers", "macro"), open_first=True, extra_
 
 
 def _josa(t):
-    """`○○와(과)` → 받침에 맞는 조사 하나 (이름 끝 글자 기준, 영문 · 숫자는 `와`)."""
-    def pick(m):
-        ch = m.group(1)
-        has = "가" <= ch <= "힣" and (ord(ch) - 0xAC00) % 28 != 0
-        return ch + ("과" if has else "와")
-    return re.sub(r"(.)와\(과\)", pick, t)
+    """`○○와(과)` → 받침에 맞는 조사 하나 (앞말 끝 글자를 design_kit.josa_tail 로 판정)."""
+    return re.sub(r"(.)와\(과\)", lambda m: m.group(1) + _dk.josa_tail(m.group(1), "과"), t)
 
 
 def detail_body(s, today, news=None):
