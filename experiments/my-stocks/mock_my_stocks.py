@@ -12,6 +12,7 @@
 가격 = 검색 색인(site-search/output/search_index.json, 블로그가 이미 올리는 것) 종가. 보유 수량 · 평균 매수가는 예시 값이다. 인터넷 · AI 0.
 """
 import html
+import re
 import json
 import os
 import sys
@@ -169,60 +170,66 @@ def grand_card(held):
     return big_card("총 평가 금액", val, cost, rows, kind, extra=[("현금", f"비중 {cash / (val + cash) * 100:.1f}%", won_html(cash, 15))])
 
 
-# 알림 — 보유 종목 `가격` 줄 아래 노란 칸(공개 페이지에도 있는 사실 + 내가 적은 목표가 · 손절가). 묶음 이름 = `알림`(12-20 사용자, `확인할 것` → `알림`).
-# 처음엔 접혀 있고 `가격` 스위치 줄 연필 앞 종 버튼(종목 수 숫자)을 누르면 종목 줄마다 아래에 펼친다. 추세는 줄 오른쪽에 이미 있어 넣지 않는다. 목업 예시 값.
-ALERTS = {"MSFT": ["stop", "neg"], "TSLA": ["goal"], "GOOGL": ["earn"], "000660.KS": ["stop"], "035720.KS": ["neg"]}
-GOALS = {"NVDA": (180.00, 135.00), "MSFT": (600.00, 515.00), "TSLA": (350.00, 230.00), "000660.KS": (1_700_000, 1_250_000)}   # 종목마다 (목표가, 예상 손절가) — 목업 예시
+# 알림 — 보유 종목 `가격` 종목 칸 안 둥근 노란 면(공개 페이지에도 있는 사실 + 내가 적은 목표가 · 손절가). 묶음 이름 = `알림`(12-20 사용자, 칸 안에는 이름 글자 없음).
+# 알림 갈래는 넷뿐 = 손절가 아래 · 목표가 위 · 하락팩트 · 실적 발표 (12-20 사용자). 처음엔 접혀 있고 `가격 | 차트` 옆 종 버튼(알림 있는 종목 수)을 누르면 펼친다.
+# 추세는 줄 오른쪽에 이미 있어 넣지 않는다. 목업 예시 값 — 네 갈래가 미국 · 한국 탭마다 다 나오게, 한 종목에 셋이 겹친 칸(애플)도 하나.
+ALERTS = {"MSFT": ["stop", "neg"], "TSLA": ["goal"], "AAPL": ["goal", "neg", "earn"], "GOOGL": ["earn"],
+          "005930.KS": ["goal"], "000660.KS": ["stop", "earn"], "035720.KS": ["neg"]}
+GOALS = {"NVDA": (180.00, 135.00), "MSFT": (600.00, 515.00), "TSLA": (350.00, 230.00), "AAPL": (350.00, 300.00),
+         "005930.KS": (175_000, 150_000), "000660.KS": (1_700_000, 1_250_000)}   # 종목마다 (목표가, 예상 손절가) — 목업 예시
 NEG_FACTS = {   # 하락팩트 뉴스 — 실제 = 종목 페이지 뉴스 구획에서 방향이 하락팩트인 기사(새 수집 없음). 목업 예시
     "MSFT": [("EU 집행위원회, 팀즈 끼워 팔기 과징금 부과 검토", "12.18 21:40 · 로이터"),
              ("애저 클라우드 다음 분기 매출 증가율 전망 낮춰", "12.17 06:10 · 블룸버그")],
+    "AAPL": [("중국 스마트폰 출하량 11월 전년 대비 감소", "12.18 09:00 · 중국정보통신연구원")],
     "035720.KS": [("카카오 경영진 재판 선고 기일 내년 2월로 연기", "12.18 15:20 · 법원 공고")]}
-ALERT_BG, ALERT_BD = "#FFFBEB", "#FBEAB8"   # 알림 칸 = 총 평가 금액 카드(#FFF7EE 살구)와 같은 밝기의 노란빛 · 선은 그보다 진한 같은 색
+ALERT_BG, ALERT_BD = "#FFFBEB", "#FBEAB8"   # 알림 면 = 총 평가 금액 카드(#FFF7EE 살구)와 같은 밝기의 노란빛 · 기사 사이 선은 그보다 진한 같은 색
+ALERT_IN = 10   # 면 안쪽 왼쪽 여백 — 면을 이만큼 왼쪽으로 내밀어 라벨이 종목 이름 글자 선에 선다
+ALERT_EXTRA = 5   # 알림 면이 있는 칸 = 아래 구분선까지 이만큼 더 띄움 (12-20 사용자)
 WEEK = "월화수목금토일"
 
 
 def alert_count(rows):
     """종 버튼 숫자 = 알림이 있는 종목 수(그 탭 안)."""
-    return sum(1 for s, _, _ in rows if ALERTS.get(s["s"]))
+    return sum(1 for s, _, _ in rows if alert_items(s, s["m"]))
 
 
-def alert_box(s, m, last=False):
-    """종목 줄 바로 아래 알림 칸 — 처음엔 숨김(data-alert hidden), 종 버튼이 펼친다. 없으면 빈칸.
-      [손절가 아래]  종가 $508.05 · 적어 둔 손절가 $515.00
-      [목표가 위]    종가 $383.62 · 적어 둔 목표가 $350.00
-      [실적 발표]    2.03(수)
-      [하락팩트 2건] 최근 7일 뉴스                    [접기] → 펼치면 기사 제목 · 시각 · 출처"""
+def alert_items(s, m):
+    """알림 줄들 — 손절가 · 목표가 = 라벨 아래 줄에 값, 실적 발표 = 라벨 옆에 날짜, 하락팩트 = 라벨 + 접기(펼치면 기사)."""
     import datetime as D
-    kinds = ALERTS.get(s["s"])
-    if not kinds:
-        return ""
     c, (goal, stop) = s["p"]["c"], GOALS.get(s["s"], (None, None))
     f = (lambda v: money(v, "us")) if m == "us" else won
     TXT = f"font-size:{dk.TINY};line-height:{dk.LH_TINY};color:#333;white-space:normal;word-break:keep-all;min-width:0;"
     ROW = "display:flex;align-items:center;gap:8px;min-height:31px;"
-    items = []
-    for k in kinds:
-        if k == "stop" and stop:
-            items.append(f'<span style="{ROW}">{dk.pill("손절가 아래", "negative", bare=True)}<span style="{TXT}">종가 {f(c)} · 적어 둔 손절가 {f(stop)}</span></span>')
-        elif k == "goal" and goal:
-            items.append(f'<span style="{ROW}">{dk.pill("목표가 위", "positive", bare=True)}<span style="{TXT}">종가 {f(c)} · 적어 둔 목표가 {f(goal)}</span></span>')
+    out = []
+    for k in ALERTS.get(s["s"], []):
+        if k in ("stop", "goal") and (stop if k == "stop" else goal):
+            name, kind, v = ("손절가 아래", "negative", stop) if k == "stop" else ("목표가 위", "positive", goal)
+            out.append(f'<span style="display:block;">{dk.pill(name, kind, bare=True)}'
+                       f'<span style="display:block;margin-top:4px;{TXT}">종가 {f(c)} · 적어 둔 {name[:3]} {f(v)}</span></span>')
         elif k == "earn" and s.get("ne"):
             d = D.date.fromisoformat(s["ne"])
-            items.append(f'<span style="{ROW}">{dk.pill("실적 발표", "area", bare=True)}<span style="{TXT}">{d.month}.{d.day:02d}({WEEK[d.weekday()]})</span></span>')
+            out.append(f'<span style="{ROW}">{dk.pill("실적 발표", "area", bare=True)}<span style="{TXT}">{d.month}.{d.day:02d}({WEEK[d.weekday()]})</span></span>')   # 날짜 꼴 = `2.03` (MY 날짜 규칙 md)
         elif k == "neg" and NEG_FACTS.get(s["s"]):
             news = NEG_FACTS[s["s"]]
             li = "".join(f'<span style="display:block;padding:8px 0;{"" if i == 0 else f"border-top:1px solid {ALERT_BD};"}">'
                          f'<span style="display:block;font-size:15px;line-height:22px;color:#111;white-space:normal;word-break:keep-all;">{esc(t)}</span>'
                          f'<span style="display:block;margin-top:2px;font-size:13px;line-height:19px;color:{dk.NOTE};">{esc(w)}</span></span>' for i, (t, w) in enumerate(news))
-            items.append(f'<details data-acc="1"><summary style="{ROW}justify-content:space-between;list-style:none;cursor:pointer;">'
-                         f'<span style="display:flex;align-items:center;gap:8px;min-width:0;">{dk.pill(f"하락팩트 {len(news)}건", "negative", bare=True)}<span style="{TXT}">최근 7일 뉴스</span></span>'
-                         f'{dk.fold_btn(dk.lighten(ALERT_BG), ALERT_BD)}</summary><span style="display:block;margin:4px 0 0;">{li}</span></details>')
+            out.append(f'<details data-acc="1"><summary style="{ROW}justify-content:space-between;list-style:none;cursor:pointer;">'
+                       f'<span style="display:flex;align-items:center;gap:8px;min-width:0;">{dk.pill(f"하락팩트 {len(news)}건", "negative", bare=True)}<span style="{TXT}">최근 7일 뉴스</span></span>'
+                       f'{dk.fold_btn(dk.lighten(ALERT_BG), ALERT_BD)}</summary><span style="display:block;margin:2px 0 0;">{li}</span></details>')
+    return out
+
+
+def alert_box(s, m):
+    """종목 칸 안, 줄 아래 둥근 노란 면 — 처음엔 숨김(data-alert hidden), 종 버튼이 펼친다. 이름 글자(`알림`) 없음.
+    라벨 왼쪽 = 종목 이름 글자 선(로고 + 11). 없으면 빈칸."""
+    items = alert_items(s, m)
     if not items:
         return ""
-    return (f'<span data-alert="1" hidden style="display:block;background:{ALERT_BG};border-top:1px solid {ALERT_BD};padding:10px 12px 12px;white-space:normal;'
-            f'{"border-radius:0 0 7px 7px;" if last else ""}">'
-            f'<span style="display:block;margin:0 0 4px;font-size:{dk.TINY};line-height:{dk.LH_TINY};font-weight:700;color:#111;">알림</span>'
-            f'<span style="display:flex;flex-direction:column;gap:4px;">{"".join(items)}</span></span>')
+    name_x = LOGO_BIG + 11
+    return (f'<span data-alert="1" hidden style="display:block;margin:12px 0 {ALERT_EXTRA}px {name_x - ALERT_IN}px;padding:10px 10px 10px {ALERT_IN}px;'
+            f'background:{ALERT_BG};border-radius:8px;white-space:normal;">'
+            f'<span style="display:flex;flex-direction:column;gap:10px;">{"".join(items)}</span></span>')
 
 
 def band_pane(s, avg=None):
@@ -285,9 +292,15 @@ def stock_rows(rows, m, trend=False, alerts=False):
                  f'<span style="font-size:16px;line-height:24px;font-weight:400;">{updown(gain, won_html(gk, 16), 16, tri=False)}</span></span>')
         row = (f'<span style="{dk.MULTI_ROW}{"" if i == 0 else dk.MULTI_SEP}">{left}'
                f'{right}</span>')
-        out.append(row.replace("<span ", f'<span data-row-link="1" data-href="{esc(s["u"])}" ', 1))
-        if alerts:   # MY 보유 종목 = 줄 아래 알림 칸(숨김, 종 버튼이 펼침)
-            out.append(alert_box(s, m, last=i == len(rows) - 1))
+        box = alert_box(s, m) if alerts else ""
+        if box:   # MY 보유 종목 = 같은 칸 안 줄 아래 알림 면 — 칸 여백 · 구분선은 바깥 칸이, 누르면 종목 페이지로 가는 것은 윗줄만
+            pad = re.search(r"padding:[^;]+;", dk.MULTI_ROW).group(0)
+            row = (f'<span style="display:block;{pad}{"" if i == 0 else dk.MULTI_SEP}">'
+                   f'<span style="{dk.MULTI_ROW.replace(pad, "")}">{left}{right}</span>{box}</span>')
+            row = row.replace('<span style="display:flex', f'<span data-row-link="1" data-href="{esc(s["u"])}" style="display:flex', 1)
+        else:
+            row = row.replace("<span ", f'<span data-row-link="1" data-href="{esc(s["u"])}" ', 1)
+        out.append(row)
     return f'<div data-cards="1" style="margin:0 0 8px;"><span data-grid="2" style="{dk.MULTI}">{"".join(out)}</span></div>'
 
 
