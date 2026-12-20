@@ -221,24 +221,6 @@ def collect_gainers(session_candidates=True):
     return result
 
 
-def collect_most_active(session_candidates=True):
-    quotes = []
-    if session_candidates:
-        try:
-            quotes = _quotes_from_screener("most_actives")
-        except Exception as e:
-            print(f"Yahoo screener(most_actives) 실패 → fallback: {e}")
-            quotes = []
-
-    if not quotes:
-        quotes = _fallback_quotes()
-
-    quotes.sort(key=lambda r: r["volume"], reverse=True)
-    result = quotes[:TOP_N]
-    print(f"관심 종목(거래량 상위) 수집 완료: {len(result)}개")
-    return result
-
-
 def collect_history():
     """유니버스 전체의 일봉 종가를 받아 기준일까지로 정렬해 돌려준다.
 
@@ -294,26 +276,6 @@ def collect_history():
         "groups": HISTORY_UNIVERSE,
         "series": series,
     }
-
-
-def add_sectors(*quote_lists):
-    """종목마다 섹터(yfinance info.sector, 영문)를 붙인다 — 급등주 · 관심 종목 섹터 라벨.
-    못 받으면 sector 없이 둔다. 리포트를 막지 않는다."""
-    cache = {}
-    for quotes in quote_lists:
-        for q in quotes or []:
-            sym = q.get("symbol")
-            if not sym:
-                continue
-            if sym not in cache:
-                try:
-                    cache[sym] = (yf.Ticker(sym).info or {}).get("sector")
-                except Exception as e:
-                    print(f"섹터 수집 실패 {sym}: {e}")
-                    cache[sym] = None
-            if cache[sym]:
-                q["sector"] = cache[sym]
-    print(f"섹터 수집 완료: {sum(1 for v in cache.values() if v)}/{len(cache)}")
 
 
 def collect_yahoo():

@@ -58,12 +58,6 @@ def _media_lines():
     return _media_cache
 
 
-def _kst_hm(iso):
-    try:
-        return datetime.datetime.fromisoformat(str(iso).replace("Z", "+00:00")).astimezone(media_feed.KST).strftime("%H:%M")
-    except ValueError:
-        return ""
-
 TEMPLATE_FILE = os.path.join(os.path.dirname(__file__), "templates", "report.html")
 
 MARKERS = [
@@ -184,10 +178,6 @@ def _esc(text):
     return html_mod.escape(str(text), quote=False)
 
 
-def _na(value):
-    return value is None
-
-
 def _fmt_price(value):
     if value is None:
         return "데이터 없음"
@@ -198,71 +188,6 @@ def _fmt_volume(value):
     if value is None:
         return "데이터 없음"
     return f"{int(value):,}"
-
-
-def _pct_cell(change, unit="%", missing="데이터 없음"):
-    if change is None:
-        return f'<span style="color:#9CA3AF;">{missing}</span>'
-    change = float(change)
-    color = UP_COLOR if change >= 0 else DOWN_COLOR
-    sign = "+" if change >= 0 else ""
-    return (
-        f'<span style="color:{color};font-weight:bold;">'
-        f"{sign}{change:.2f}{unit}</span>"
-    )
-
-
-def _arrows_cell(last5):
-    """최근 5거래일 방향. 마지막이 오늘. 상승 빨강 · 하락 파랑 · 보합 회색."""
-    if not last5:
-        return '<span style="color:#9CA3AF;">—</span>'
-    colors = {"↑": UP_COLOR, "↓": DOWN_COLOR}
-    return '<span style="font-family:monospace;letter-spacing:2px;">' + "".join(
-        f'<span style="color:{colors.get(a, "#999")};">{a}</span>' for a in last5
-    ) + "</span>"
-
-
-def _scroll(table_html):
-    """열이 많은 표는 좁은 화면에서 본문 대신 표만 가로 스크롤되게 감싼다."""
-    return f'<div style="overflow-x:auto;">{table_html}</div>'
-
-
-def _paragraph(rows, headers):
-    parts = ['<table style="border-collapse:collapse;width:100%;margin:8px 0;font-size:17px;">']
-    parts.append(
-        "<tr>"
-        + "".join(
-            f'<th style="border:1px solid #ddd;padding:6px 8px;background:#f5f5f5;text-align:left;">{_esc(h)}</th>'
-            for h in headers
-        )
-        + "</tr>"
-    )
-    for row in rows:
-        parts.append(
-            "<tr>"
-            + "".join(
-                f'<td style="border:1px solid #ddd;padding:6px 8px;">{c}</td>' for c in row
-            )
-            + "</tr>"
-        )
-    parts.append("</table>")
-    return "".join(parts)
-
-
-def _text_block(text):
-    if not str(text).strip():
-        return '<span style="color:#9CA3AF;">데이터 없음</span>'
-    return "".join(f"<div>{_esc(line)}</div>" for line in str(text).splitlines())
-
-
-def _korean_date(date_str):
-    if not date_str:
-        return date_str
-    try:
-        y, m, d = str(date_str).split("-")[:3]
-        return f"{int(y)}년 {int(m)}월 {int(d)}일"
-    except Exception:
-        return str(date_str)
 
 
 ZOOM_ICON = ('<svg viewBox="0 0 16 16" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">'
@@ -531,26 +456,6 @@ def _folded(rows_html, noun):
 QUOTE_LEFT = 40   # 종목 칸 40% — 값 `$162.57 ▲ 1.25%` 이 한 줄에 들도록 (거래량은 종목 아래 줄)
 
 
-def _quote_rows(quotes):
-    """급등주·관심 종목 — 종목 아래 줄에 거래량, 값(가격 + 등락)은 한 줄. data-pick: 홈 '오늘의 급등주' 카드가 읽는다."""
-    rows = []
-    for q in quotes or []:
-        sym = q.get("symbol") or "-"
-        sector = SECTOR_KO.get(q.get("sector") or "", q.get("sector") or "")
-        vol = '<span style="white-space:nowrap;">' + _esc("거래량 " + _fmt_volume(q.get("volume"))) + "</span>"   # 라벨과 거래량 사이에서만 줄이 바뀌게
-        tag = dk.pill(sector, bare=True) if sector else ""   # 여백 없음   # 줄 첫머리 라벨 — 왼쪽 0, 오른쪽 4   # 섹터 라벨이 거래량보다 앞
-        value = (f'<span style="font-weight:400;">{_esc(_fmt_price(q.get("price")))}</span> {dk.arrow(q.get("change_pct"))}'   # 가격은 보통 굵기
-                 + (f'<span style="display:block;line-height:1;margin:6px 0 0;">{tag}</span>' if tag else ""))   # 섹터 라벨은 증감 아래 줄, 오른쪽 정렬, 여백 없음
-        r = dk.crow(dk.ticker_logo(sym) + _esc(sym), value, vol, first=len(rows) == 0,
-                    left=QUOTE_LEFT, nowrap=True, sub_block=True)
-        chg = q.get("change_pct")
-        r = r.replace('<span style="', f'<span data-pick="1" data-sym="{_esc(sym)}" data-price="{_esc(_fmt_price(q.get("price")))}" data-chg="{"" if chg is None else f"{float(chg):+.2f}%"}" style="', 1)
-        rows.append(r)
-    if not rows:
-        return dk.muted("데이터 없음")
-    return _folded(rows, "종목")
-
-
 def _named_reaction(sym, value_html):
     """관련 자산 한 칸 — 이름까지 증감 색. 값이 bp 등 색 없는 경우는 이름도 기본색."""
     name = _esc(SYMBOL_NAMES.get(sym, sym))
@@ -639,13 +544,6 @@ def _story_row(g, built, first, kr=False):
             + f'<span style="display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin:8px 0 1px;line-height:1;">{count}{meta}</span>')   # 다음 줄 = 곳 수 막대 + 시각 · 매체
 
 
-def _sub_title(t, note, tip_html="", line=False):
-    """뉴스 안 소제목. line=True: 안내 글 대신 아래 가로 구분선 — 첫 줄 위 구분선은 이 선이 대신한다."""
-    rule = f"padding-bottom:8px;border-bottom:1px solid #E2E8F0;margin:24px 0 0;" if line else "margin:24px 0 2px;"
-    return (f'<h3 style="display:flex;align-items:center;flex-wrap:wrap;gap:2px 6px;font-size:{dk.NEWS_TITLE_FS};line-height:26px;font-weight:700;color:#111;{rule}padding-left:{dk.ALIGN_PX}px;position:relative;">'
-            f'{_esc(t)}{tip_html}' + (f'<span style="font-weight:400;color:{dk.SUB};font-size:{dk.TINY};">{_esc(note)}</span>' if note else "") + "</h3>")
-
-
 def _news_pop_body(g, built):
     """팝업 글 (숨긴 div, 테마 JS 가 화면 가운데 창에 옮긴다): 요약 줄 → 관련 종목 → 작은 `원문 보기`. 머리 줄 · `같은 뉴스` 칸 삭제 — 공용 dk.news_pop_body."""
     rep = g["rep"]
@@ -685,14 +583,6 @@ def _story_item(g, built, reaction, known, compact=False):
     detail = "" if (compact and pop) else (_first_text(lines[0]) if lines else "")   # 팝업 없는 줄은 보조 글씨 한 줄 (④), 주요 뉴스는 늘 보조 줄
     attrs = (f' data-news-pop="{_esc(g["id"])}"' if pop else "") + ' data-trhelp="skip"'
     return dk.news_item(head, rep.get("url") or "#", detail, subs, labels, meta, attrs, count_html=count)
-
-
-def news_tip():
-    """구획 제목 `뉴스` 옆 읽는 법 ?."""
-    return ("주요 뉴스 = 우리 데이터로 매긴 점수 순 5건입니다. AI 가 고르지 않습니다.\n· 다룬 방송 수 = 2곳 이상이면 1곳마다 2점\n· 관련 자산의 그날 움직임 = 1% 마다 1점 (4점까지)\n"
-            "· 예상 밖 표시 = 2점\n· 시장에 좋거나 나쁜 방향이 있는 뉴스 = 1점\n· 최근 12시간 안 = 1점\n"
-            "분야 칩을 누르면 그 분야 뉴스가 최신 순으로 나옵니다. 같은 사건을 다룬 기사 · 방송은 한 줄로 묶고 몇 곳이 다뤘는지(n곳) 적습니다.\n"
-            "줄을 누르면 요약이 뜹니다. 요약이 2줄이 안 되는 뉴스는 싣지 않습니다. N = 지난 글 뒤에 새로 나온 뉴스.")
 
 
 def sec_news(input_data, report, analysis):
@@ -894,11 +784,6 @@ def build_body(input_data, report, cover_url=None, analysis=None, output_dir=Non
     # ":" 앞뒤 띄우기 · 반말 문장 끝은 합니다체
     html = dk.formal(dk.fix_colons(dk.align_titles("\n".join(p for p in parts if p))))   # 카드 밖 제목을 좌측 기준선(ALIGN_PX)으로
     return dk.link_page(html, {"in": input_data, "a": a}, extra=list(sx.MEGA_KO), name_of=sx.MEGA_KO.get, where="us-report")   # 리포트 자료에 나온 종목 이름 → 그 종목 페이지
-
-
-def build_tables(input_data, report, cover_url=None, analysis=None):
-    """(호환) 옛 템플릿 마커 — 더 쓰지 않는다. build_body 가 본문을 만든다."""
-    return {"BODY": build_body(input_data, report, cover_url, analysis)}
 
 
 def render(input_path, report_path, output_dir, cover_url=None, analysis_path=None):

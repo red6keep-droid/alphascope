@@ -270,13 +270,6 @@ def mega_rows(a):
     return rows
 
 
-def mega_tip(a):
-    nr = a.get("normal") or {}
-    outs = [s for s in MEGA_KO if s in nr and nr[s]["outside"]]
-    now = ("· 오늘 평소 밖 " + " · ".join(f"{MEGA_KO[s]} {_s(nr[s]['ret_pct'])}" for s in outs)) if outs else "· 오늘 : 10개 모두 평소 범위 안"
-    return ("미국 시가총액 상위 10개 회사의 하루 움직임을 그 종목의 평소 크기와 비교한 것. 크게 움직인 순서로 놓았습니다\n" + now)
-
-
 # ── 일정 탭 ─────────────────────────────────────────────────────────────
 
 def _theme_for(day, today):

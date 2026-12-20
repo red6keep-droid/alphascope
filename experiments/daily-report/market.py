@@ -519,11 +519,6 @@ def move_cards(a, prev):
 SRC_CFTC = "CFTC"
 
 
-def _ct(v):
-    """−372318 → `순매도 37.2만 계약` · 10073 → `순매수 1.0만 계약`."""
-    return f"{'순매수' if v >= 0 else '순매도'} {abs(v) / 10000:.1f}만 계약"
-
-
 def _man_ct(v):   # 선물 계약 수 — 실업수당 `_man`(건수)과 이름이 같아 덮어써 `21.6만 계약 건`이 나왔다 (2026-11-27)
     return f"{abs(v) / 10000:.1f}만 계약"
 
@@ -654,26 +649,6 @@ def base_cards(a, macro, cftc=None):
     """셋째 덩어리 — 시장 환경: `금리의 움직임은?` · `경제 지표는?` 두 카드. 긴장(변동성 지수)은 분위기 카드 안(P403)."""
     a, macro = a or {}, macro or {}
     return "".join(x for x in (rates_card(a, macro), economy_card(macro), cftc_card(cftc)) if x)   # 큰손 선물(옛 헤지펀드 선물) = 덩어리 끝
-
-
-def env_card(a, macro):
-    """시장 환경은? — 묶음 `금리 움직임` · `경제 지표` (옛 카드 `금리는 어떻게 움직였나?` · `경제 바탕은 어떤가?`). 답 · 카드 색 = 10년물 금리 값 + 하루 증감
-    (날마다 바뀌는 쪽 — 경제 지표는 한 달에 한 번, 7-1 카드 색 = 답 방향). 금리 값이 없는 날은 경제 지표가 답."""
-    ps = [x for x in (rates_card(a, macro, parts=True), economy_card(macro, parts_out=True)) if x]
-    if not ps:
-        return ""
-    q0, state, theme, ink, _l, _t = ps[0]
-    if q0 == "금리는 어떻게 움직였나?":   # 답 = `금리 ▲ 0.02%p` — 값까지 넣으면 360px 에서 제목이 두 줄 (Chrome 실측), 값은 바로 아래 묶음 머리에
-        d1 = (a.get("rates") or {}).get("us10y_change_1d_bp")
-        if d1 is not None:
-            state = _span(f'<span style="color:{ink};">금리 {_ans_arrow(d1 / 100, 2, "%p")}</span>')
-    lines = []
-    for q, st, _th, ik, ls, _tp in ps:
-        lines.append(_part_row(q, st, ik, noline=not lines))   # 첫 묶음 머리는 위 선 없음 — 카드 머리 아래 선과 겹치지 않게
-        lines += ls
-    tip = ("미국 국채 금리(10년물 · 2년물 · 기준금리)의 오늘 값과 변화, 고용(실업률) · 물가(소비자물가지수)의 가장 최근 달 값. 답은 10년물 금리와 하루 변화\n"
-           + "\n".join(t.split("\n", 1)[1] for _q, _s2, _th, _ik, _ls, t in ps if "\n" in t))
-    return C.question_card("시장 환경은?", state, theme, ink, lines, tip=tip)
 
 
 IDX_POS = {"^GSPC": "sp500", "^IXIC": "nasdaq", "^DJI": "dow", "^RUT": "russell"}   # analysis.position 키
