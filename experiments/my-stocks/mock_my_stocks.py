@@ -182,7 +182,7 @@ NEG_FACTS = {   # 하락팩트 뉴스 — 실제 = 종목 페이지 뉴스 구�
              ("애저 클라우드 다음 분기 매출 증가율 전망 낮춰", "12.17 06:10 · 블룸버그")],
     "AAPL": [("중국 스마트폰 출하량 11월 전년 대비 감소", "12.18 09:00 · 중국정보통신연구원")],
     "035720.KS": [("카카오 경영진 재판 선고 기일 내년 2월로 연기", "12.18 15:20 · 법원 공고")]}
-ALERT_BG, ALERT_BD = "#FFFBEB", "#FBEAB8"   # 알림 면 = 총 평가 금액 카드(#FFF7EE 살구)와 같은 밝기의 노란빛 · 기사 사이 선은 그보다 진한 같은 색
+ALERT_BG, ALERT_BD = "#FFFBEB", "#FBEAB8"   # 알림 면 = 총 평가 금액 카드(#FFF7EE 살구)와 같은 밝기의 노란빛 · 테두리 · 기사 사이 선은 그보다 진한 같은 색
 ALERT_IN = 10   # 면 안쪽 왼쪽 여백 — 면을 이만큼 왼쪽으로 내밀어 라벨이 종목 이름 글자 선에 선다
 ALERT_EXTRA = 5   # 알림 면이 있는 칸 = 아래 구분선까지 이만큼 더 띄움 (12-20 사용자)
 WEEK = "월화수목금토일"
@@ -194,7 +194,7 @@ def alert_count(rows):
 
 
 def alert_items(s, m):
-    """알림 줄들 — 손절가 · 목표가 = 라벨 아래 줄에 값, 실적 발표 = 라벨 옆에 날짜, 하락팩트 = 라벨 + 접기(펼치면 기사)."""
+    """알림 줄들 — 손절가 · 목표가 = 라벨 아래 줄에 값, 실적 발표 = 라벨 옆에 날짜, 하락Fact = 라벨 + 접기(펼치면 기사)."""
     import datetime as D
     c, (goal, stop) = s["p"]["c"], GOALS.get(s["s"], (None, None))
     f = (lambda v: money(v, "us")) if m == "us" else won
@@ -215,7 +215,7 @@ def alert_items(s, m):
                          f'<span style="display:block;font-size:15px;line-height:22px;color:#111;white-space:normal;word-break:keep-all;">{esc(t)}</span>'
                          f'<span style="display:block;margin-top:2px;font-size:13px;line-height:19px;color:{dk.NOTE};">{esc(w)}</span></span>' for i, (t, w) in enumerate(news))
             out.append(f'<details data-acc="1"><summary style="{ROW}justify-content:space-between;list-style:none;cursor:pointer;">'
-                       f'<span style="display:flex;align-items:center;gap:8px;min-width:0;">{dk.pill(f"하락팩트 {len(news)}건", "negative", bare=True)}<span style="{TXT}">최근 7일 뉴스</span></span>'
+                       f'<span style="display:flex;align-items:center;gap:8px;min-width:0;">{dk.pill(f"하락Fact {len(news)}건", "negative", bare=True)}<span style="{TXT}">최근 7일 뉴스</span></span>'
                        f'{dk.fold_btn(dk.lighten(ALERT_BG), ALERT_BD)}</summary><span style="display:block;margin:2px 0 0;">{li}</span></details>')
     return out
 
@@ -227,8 +227,8 @@ def alert_box(s, m):
     if not items:
         return ""
     name_x = LOGO_BIG + 11
-    return (f'<span data-alert="1" hidden style="display:block;margin:12px 0 {ALERT_EXTRA}px {name_x - ALERT_IN}px;padding:10px 10px 10px {ALERT_IN}px;'
-            f'background:{ALERT_BG};border-radius:8px;white-space:normal;">'
+    return (f'<span data-alert="1" hidden style="display:block;margin:12px 0 {ALERT_EXTRA}px {name_x - ALERT_IN}px;padding:9px 9px 9px {ALERT_IN - 1}px;'
+            f'background:{ALERT_BG};border:1px solid {ALERT_BD};border-radius:8px;white-space:normal;">'
             f'<span style="display:flex;flex-direction:column;gap:10px;">{"".join(items)}</span></span>')
 
 

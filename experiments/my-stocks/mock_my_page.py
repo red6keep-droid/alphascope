@@ -1536,8 +1536,9 @@ ADD_JS = ("<script>(function(){function sheet(){return document.querySelector('[
 # 보유 종목 차트 보기 — 관심 종목 탭(stock-lists/mock_watch_groups.py)의 `.wg-*` CSS · 작은 봉차트 그리기를 그대로 옮김.
 # 두 칸 보기 · 전체 화면 = 종목 페이지 봉차트(candle_chart.js, 관심 탭이 이미 붙임)
 HOLD_CSS = ("<style>[data-hc-note][hidden],[data-hc-basis][hidden],[data-alert][hidden]{display:none !important;}"
-            ".wg-swl{display:inline-flex;align-items:center;gap:6px;min-width:0;}"
-            ".hc-bell{display:inline-flex;align-items:center;gap:2px;height:36px;padding:0 6px;border:0;background:none;cursor:pointer;color:"+dk.UP+";font:700 16px/24px var(--num,inherit);}.hc-hold{position:absolute;left:-9999px;top:0;width:360px;height:0;overflow:hidden;}"
+            ".wg-swl{display:inline-flex;align-items:center;gap:10px;min-width:0;}"
+            ".hc-bell{position:relative;padding:0;font:inherit;}.hc-bell b{position:absolute;top:-7px;right:-7px;min-width:18px;height:18px;padding:0 5px;box-sizing:border-box;border-radius:9px;"
+            "background:var(--accent,#FF3333);color:#fff;font:700 12px/18px var(--num,inherit);text-align:center;}.hc-hold{position:absolute;left:-9999px;top:0;width:360px;height:0;overflow:hidden;}"
             "[data-hc-grid][hidden],[data-hc-list][hidden]{display:none !important;}"
             ".wg-big [data-hc]>div:not(:has(>canvas)){display:none !important;}"
             ".wg-big [data-hc] canvas~:nth-child(2),.wg-big [data-hc] canvas~:nth-child(3),.wg-big [data-hc] canvas~:nth-child(5){display:none !important;}"
@@ -1613,11 +1614,11 @@ window.addEventListener('load',function(){setTimeout(draw,80);});window.addEvent
                 '<span data-hc-slot></span>'   # 추세 문구는 페이지 HTML 에 두고(테마 ? 팝업이 처음 불러올 때 붙는다) 여기로 옮긴다
                 f'<a href="{EDIT_PAGE}" aria-label="보유 종목 편집" title="보유 종목 편집" style="{MS.ICON_BTN}text-decoration:none;">{MS.icon_svg(MS.EDIT_GLYPH)}</a></span>')
     .replace("'", "\\'")).replace(
-    "__BELL__", ('<button type="button" class="hc-bell" data-hbell aria-pressed="__ON__" aria-label="알림 __N__건" title="알림">'
-                 # 종 = 면 그림 · 빨강, 숫자도 빨강 — `가격 | 차트` 스위치 바로 옆, 가격 보기에서만 (12-20 사용자)
-                 '<svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true">'
+    "__BELL__", (f'<button type="button" class="hc-bell" data-hbell aria-pressed="__ON__" aria-label="알림 __N__건" title="알림" style="{MS.ICON_BTN}">'
+                 # 종 = 연필 버튼과 같은 테두리 버튼 · 그림만 면, 숫자 = 동그라미(탭 밑줄 강조 색) 안 흰 글자 — `가격 | 차트` 스위치 옆, 가격 보기에서만 (12-20 사용자)
+                 '<svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true">'
                  '<path d="M12 2.5a1.2 1.2 0 0 1 1.2 1.2v.7A6.3 6.3 0 0 1 18.3 10.6V15l1.7 1.9a.8.8 0 0 1-.6 1.3H4.6a.8.8 0 0 1-.6-1.3L5.7 15v-4.4a6.3 6.3 0 0 1 5.1-6.2v-.7A1.2 1.2 0 0 1 12 2.5z"/>'
-                 '<path d="M9.6 19.4h4.8a2.4 2.4 0 0 1-4.8 0z"/></svg><span>__N__</span></button>').replace("'", "\\'"))
+                 '<path d="M9.6 19.4h4.8a2.4 2.4 0 0 1-4.8 0z"/></svg><b>__N__</b></button>').replace("'", "\\'"))
 
 
 def main():
