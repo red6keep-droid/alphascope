@@ -46,6 +46,7 @@ PAUSE = 2.0
 BROKERS = {"mirae": "미래에셋증권", "kiwoom": "키움증권", "ibk": "IBK투자증권", "hmsec": "현대차증권",
            "mirae_kr": "미래에셋증권", "kiwoom_kr": "키움증권", "hmsec_kr": "현대차증권",
            "kiwoom_ind": "키움증권", "hmsec_ind": "현대차증권", "ibk_ind": "IBK투자증권"}
+HOME_ONLY = {"hmsec", "hmsec_kr", "hmsec_ind"}             # GitHub 실행 주소에서는 접속 시간 초과 — 집 IP 실행(home-ip.yml)만 받는다
 INDUSTRY = {"kiwoom_ind", "hmsec_ind", "ibk_ind"}          # 산업 리포트 게시판 — 종목 칸 없이 논리만
 READ_PDF = {"mirae", "mirae_kr"}                           # PDF 글자가 도형(글꼴 0개) — pypdf 로 안 나오면 pdf_read 로 읽는다
 MARKET = {"mirae_kr": "kr", "kiwoom_kr": "kr", "hmsec_kr": "kr", **{b: "kr" for b in INDUSTRY}}   # 나머지는 미국 종목 리포트
@@ -399,6 +400,12 @@ def main() -> int:
     from extract_facts import extract          # noqa: E402
     from analyze_claims import analyze         # noqa: E402
     from pdf_read import read_text             # noqa: E402
+    import home_ip                             # noqa: E402
+
+    home = bool(os.environ.get("HOME_SOURCE_ADDRESS", "").strip())
+    if home:
+        S.mount("https://www.hmsec.com", home_ip.adapter())
+    skip_home = home_ip.on_github() and not home   # 내 PC 에서는 바로 받힌다
 
     os.makedirs(a.store, exist_ok=True)
     idx = load_index(a.store)
@@ -410,6 +417,9 @@ def main() -> int:
     # 1) 목록 → 새 항목을 index 에 `대기` 로
     for b in pick:
         name = BROKERS[b]
+        if b in HOME_ONLY and skip_home:
+            print(f"[broker] {name}({b}) = 집 IP 실행이 받음 — 건너뜀")
+            continue
         try:
             items = LISTERS[b](since)
         except Exception as e:  # 한 곳이 막혀도 나머지는 받는다
@@ -444,6 +454,8 @@ def main() -> int:
     done = waiting = 0
     for key in todo:
         rec = idx[key]
+        if rec.get("broker") in HOME_ONLY and skip_home:
+            continue   # 대기 그대로 — 집 IP 실행이 받는다
         if not rec.get("pdf_url"):
             rec["status"] = "받기 실패"
             print(f"::warning::[broker] {key} PDF 주소 없음")

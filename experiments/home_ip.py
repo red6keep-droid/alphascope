@@ -7,6 +7,8 @@
     2026-12-03 옮김. PLUS 목록 9쪽 + RISE 사이트맵 1 + 상품 페이지 약 17 = 하루 약 27요청(2초 간격, 약 1분)
   - 마이클 버리 substack RSS                 바로 403 · 집 200
   - 비즈니스포스트 RSS                       바로 약 85% 403(CloudFront, 실행기 IP 마다 다름) · 집 200
+  - 현대차증권 리포트(www.hmsec.com) 목록 · PDF      바로 연결 시간 초과(12-16 밤부터 broker-reports 7번 내리) · 집 200
+    (2026-12-20 추가 · 받기는 broker-reports/fetch_reports.py 가 adapter() 로 — home-ip.yml 의 현대차증권 단계, 목록 3곳 + 새 PDF 만)
   - 국민연금 공시 게시판(fund.nps.or.kr)            11-17 엔 바로도 200 → 11-30 · 12-01 바로 접속 끊김 · 집 200 (2026-12-01 추가,
     주 1회 · 받기는 kr-stocks/collect_nps.py 가 HOME_SOURCE_ADDRESS 로 — home-ip.yml 의 국민연금 단계)
   (야후 종목별 등급 변경은 IP 문제가 아니다 — 미국 서버 표가 11월 중순에 멈춤, 아시아 서버로 받는다: experiments/yahoo_asia.py)
@@ -55,13 +57,18 @@ class _SourceAdapter(HTTPAdapter):
         return super().init_poolmanager(*a, **kw)
 
 
-def session(headers=None):
-    """집 IP 로 나가는 Session. HOME_SOURCE_ADDRESS(VPN 주소)가 없으면 예외 — 몰래 GitHub 주소로 나가지 않게."""
+def adapter():
+    """집 IP 로 나가는 연결 어댑터 — 다른 Session 의 한 주소에만 끼울 때. HOME_SOURCE_ADDRESS 가 없으면 예외."""
     ip = os.environ.get("HOME_SOURCE_ADDRESS", "").strip()
     if not ip:
         raise RuntimeError("집 IP(VPN) 주소 없음")
+    return _SourceAdapter(ip)
+
+
+def session(headers=None):
+    """집 IP 로 나가는 Session. HOME_SOURCE_ADDRESS(VPN 주소)가 없으면 예외 — 몰래 GitHub 주소로 나가지 않게."""
     s = requests.Session()
-    a = _SourceAdapter(ip)
+    a = adapter()
     s.mount("https://", a)
     s.mount("http://", a)
     if headers:

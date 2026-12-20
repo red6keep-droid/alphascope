@@ -126,6 +126,31 @@ jobs:
           fi
           python experiments/kr-stocks/collect_nps.py
 
+      # 현대차증권 리포트 — GitHub 실행 주소에서 www.hmsec.com 연결 시간 초과라 집 IP 로. 목록 3곳 + 새 PDF 만(받은 것은 건너뜀).
+      # 기록은 증권사 리포트 실행(broker-reports.yml)과 같은 broker-reports 브랜치에 쓴다 — 그 실행이 같은 때 올렸으면 여기 것은 버리고 다음 날 다시 받는다
+      - name: 현대차증권 리포트 (집 IP)
+        if: always() && steps.vpn.outputs.ok == 'true' && steps.load.outputs.done != 'true'
+        continue-on-error: true
+        timeout-minutes: 12
+        env:
+          HOME_SOURCE_ADDRESS: ${{ steps.vpn.outputs.ip }}
+          STORE: /tmp/broker-reports
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          NVIDIA_API_KEY: ${{ secrets.NVIDIA_API_KEY }}
+          PYTHONIOENCODING: utf-8
+          PYTHONUNBUFFERED: '1'
+        run: |
+          export GIT_SSH_COMMAND="ssh -i ~/.ssh/state_key -o IdentitiesOnly=yes"
+          git clone -q --depth 1 --filter=blob:none --no-checkout -b broker-reports git@github.com:red6keep-droid/alphascope-state.git "$STORE"
+          git -C "$STORE" sparse-checkout set --no-cone /index.json /reports/ /claims/ && git -C "$STORE" checkout -q broker-reports
+          python experiments/broker-reports/fetch_reports.py --store "$STORE" --only hmsec,hmsec_kr,hmsec_ind
+          cd "$STORE"
+          git config user.name "github-actions[bot]" && git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add --sparse -A
+          if git diff --cached --quiet; then echo "바뀐 것 없음"; exit 0; fi
+          git commit -q -m "broker reports (home ip) $(date -u +%FT%H:%MZ) [skip ci]"
+          git push -q origin HEAD:broker-reports && echo "올림" || echo "::warning::[broker] 증권사 리포트 실행이 같은 때 올림 — 이번 것은 버리고 다음 실행에 다시 받음"
+
       # 한국 휴장일 자동 대조 (2026-11-30) — 거래소 달력(한국투자증권 국내휴장일조회) vs 공용 장 달력, 앞으로 두 달.
       # 임시공휴일은 1~3주 전 공지 → 주 1회(월요일 · 사람이 손으로 돌릴 때)면 미리 잡힌다. 어긋나면 Slack 운영 알림. 실패해도 잡은 그대로.
       - name: 휴장일 대조 (월요일)
