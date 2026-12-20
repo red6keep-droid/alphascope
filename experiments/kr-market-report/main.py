@@ -706,26 +706,6 @@ def _top_row(s, r, first):
     return row.replace("<span", f'<span data-row-link="1" data-href="{_dk.esc(U.page_url(s["sym"]))}" data-ret="{s["ret_1d"]:.4f}"', 1)
 
 
-def top_section(r):
-    """R3 시총 상위 10 — 홈 시총 TOP 10 과 겹치지 않게 **평소 밖으로 움직인 종목만 펼쳐 보이고** 나머지는 `평소 안 n개 보기` 접기 (2026-10-29 Claude 결정 M38).
-    펼친 줄은 평소 범위 기준 크게 움직인 순, 오른쪽 버튼으로 상승순 · 하락순 (M3, 줄이 2개 이상일 때만 보임). 구분선만 (M2)."""
-    xs = sorted(r["top"], key=lambda s: -abs((s.get("normal_range") or {}).get("z") or 0))
-    outs = [s for s in xs if (s.get("normal_range") or {}).get("outside")]
-    rest = [s for s in xs if s not in outs]
-    rows = "".join(_top_row(s, r, i == 0) for i, s in enumerate(outs))
-    rest_rows = "".join(_top_row(s, r, i == 0) for i, s in enumerate(rest))
-    now = ("· 오늘 평소 밖 : " + " · ".join(f"{s['name']} {_s(s['ret_1d'])}" for s in outs)) if outs else "· 오늘 : 10개 모두 평소 범위 안"
-    tip = ("한국 유가증권시장 시가총액 상위 10개 가운데 오늘 그 종목의 평소 크기 밖으로 움직인 종목. 나머지는 접어 두었고, 종가 · 등락률은 홈 시총 TOP 10 에도 있습니다\n" + now)
-    body = _title_with_sort("시총 상위 10개 중 평소와 다르게 움직인 종목은?", _dk.with_src(tip, "Yahoo Finance"), "kr-top10")
-    if outs:
-        body += f'<div style="margin:0 0 8px;font-size:{_dk.SMALL};"><span data-sort-list="kr-top10" style="display:block;">{rows}</span></div>'
-    else:
-        body += f'<p style="margin:0 0 8px;padding:0 {_dk.ALIGN_PX}px;color:#111;line-height:{_dk.LH_EMPH};">10개 모두 평소 범위 안이었습니다.</p>'
-    if rest:
-        body += _dk.fold(f"평소 안 {len(rest)}개 보기", f'<div style="font-size:{_dk.SMALL};"><span style="display:block;">{rest_rows}</span></div>')
-    return body
-
-
 def group_section(r):
     """R4 테마별 — 질문 카드. 답 = 코스피와 차이가 가장 큰 테마(코스피 대비 %p), 모두 1%p 안이면 `모두 코스피와 비슷`.
     펼치면 문장 → 그래프(테마 평균 vs 코스피) → 테마 줄. 묶음 = 홈 · 목록의 `테마 종목` 묶음 (M5)."""
@@ -763,11 +743,6 @@ def _share_word(n, total):
     f = n / total if total else 0
     return ("모두 올랐습니다" if f == 1 else "대부분 올랐습니다" if f >= 0.75 else "절반 넘게 올랐습니다" if f > 0.55 else "절반쯤 올랐습니다" if f >= 0.45
             else "절반이 못 되게 올랐습니다" if f > 0.25 else "일부만 올랐습니다" if f > 0 else "하나도 오르지 않았습니다")
-
-
-def _card_rows(rows_html):
-    """줄 목록을 질문 카드 안 흰 카드로 — 미국 market._rows_block 과 같은 틀."""
-    return f'<span style="{_dk.MULTI}margin:0 {_dk.CHART_CARD_X}px;">{"".join(rows_html)}</span>'
 
 
 def _rule_rows(rows_html, theme, n_show, label):

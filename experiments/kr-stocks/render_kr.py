@@ -807,28 +807,6 @@ def sec_momentum(s):
     return ("white", R.momentum_in(s["name"], mom, rank, total, s.get("mom_peers_median"), s.get("mom_bench"), "KOSPI", tip))
 
 
-def _boll_lines(bb):
-    """한 달 범위 카드 글 — 엔비디아 bollinger_lines 와 같은 구성, 원화. 검증 통계 줄은 없다."""
-    lo, hi, c = bb["lower"], bb["upper"], bb["close"]
-    inside = bb["state"] not in R.BOLL_THEME
-    x, zone = R._gauge_x(c, lo, hi, max(hi - lo, 1e-9) / 2)
-    names = [("하락 범위", R.RANGE_SIDE), (f"한 달 범위 {won(lo)}~{won(hi)}", 100 - 2 * R.RANGE_SIDE), ("상승 범위", R.RANGE_SIDE)]
-    gauge = R._zone_gauge(x, zone, names, won(c), f"오늘 종가 {won(c)}, 한 달 범위 {won(lo)}~{won(hi)}", last=inside or bb.get("days", 0) <= 1)   # 아래 `연속` 줄이 없을 때만 카드 끝
-    if inside:
-        plain = f"최근 한 달 평소 {won(lo)}~{won(hi)}에서 움직였고, 오늘 {won(c)}으로 그 범위 안에 있다."
-        where = "범위 안"
-    else:
-        low = bb["state"] == "하단 도달"
-        zone_ko, days = ("하락" if low else "상승"), bb.get("days", 0)
-        reach = "도달했다" if days <= 1 else f"{days}일째 머물러 있다"   # `닿` 표현 정리 (2026-11-07)
-        plain = f"최근 한 달 평소 {won(lo)}~{won(hi)}에서 움직였는데 오늘 {won(c)}으로 {zone_ko} 범위에 {reach}."
-        where = f"{zone_ko} 범위"
-    lines = [(plain, "plain"), (gauge, "html")]   # 범위 · 종가 줄은 막대가 보여 주니 뺀다
-    if not inside and bb.get("days", 0) > 1:
-        lines.append(("row", "연속", f"{bb['days']}일째", f"{where}에 머문 날"))
-    return lines
-
-
 def sec_tech(s):
     """기술지표의 방향은? (옛 제목 기술 지표는 어느 쪽을 가리키나?, P121) — experiments/tech_signals."""
     sig = (s.get("tech") or {}).get("signals")
@@ -1662,15 +1640,6 @@ def _load_disc_caps():
     print(f"[kr] 최근 공시 {sum(len(v) for v in DISC.values())}건 · 시가총액 순위 {sum(1 for v in CAP_RANK.values() if v.get('rank'))}종목")
 
 
-def sec_disc(s):
-    """`최근 공시는?` — 간단 종목과 같은 카드(daily-report/cards.disclosure_card), 최근 7일 전부 · 5건 펼침. 없으면 ""."""
-    if os.path.join(_HERE, "..", "daily-report") not in sys.path:
-        sys.path.append(os.path.join(_HERE, "..", "daily-report"))
-    import cards as _C
-    c = _C.disclosure_card(DISC.get(s["code"]))
-    return _C.cards_grid(c) if c else ""
-
-
 def detail_body(s, a):
     """탭 위 = 요약 · 그래프. `오늘` 탭 = 가격 카드 · 미국과 연결(펼침) · 상태 카드 · 방송 뉴스 (미국 종목 페이지처럼 테마가 첫 카드부터 오늘 탭으로 옮긴다).
     `업종` 탭 = 업종 재료 · 체감 경기 · 경영 분석
@@ -2068,13 +2037,6 @@ def sec_overnight(m):
     tip = ("한국 장이 닫힌 뒤 열리는 미국 장의 결과 — 미국에서 거래되는 한국 ETF(EWY) · 반도체 지수(SOX) · 변동성(VIX) · 달러. 다음날 한국 시가에 가장 먼저 반영되는 정보\n"
            + "· 밤사이 : " + " · ".join(f"{U.US_MARKET[t].split(' ')[0]} {_sgn(by[t], 2)}{'p' if t in U.US_MARKET_POINTS else '%'}" for t in by))
     return R._card_title("밤사이 미국은?", _dk.with_src(tip, "Yahoo Finance · FRED")) + f'<div data-cards="1" style="margin:0 0 8px;"><span style="{R.MULTI}">{rows}</span></div>'
-
-
-def sec_flows(m):
-    """시장 흐름 — 질문 카드: 밤사이 미국(K24 · K25) · 외국인 · 기관/개인 · 빚투 · 금리/환율 · 열기(거래대금 · 뉴스심리) · 비싼가(PER · 일드갭) · 파생(월) · 경제 바탕 · 가계."""
-    out = sec_overnight(m) + sec_foreign(m) + sec_investors(m) + sec_funds(m) + sec_rates_fx(m) + sec_heat(m) + sec_valuation(m) + sec_derivatives(m) + sec_macro(m) + sec_household(m)
-    h2 = f'<h2 style="color:#111;font-size:22px;font-weight:700;line-height:28px;margin:28px 0 11px;padding:0;">시장 흐름</h2>'
-    return h2 + out if out else ""
 
 
 # ---------------------------------------------------------------- 목록
