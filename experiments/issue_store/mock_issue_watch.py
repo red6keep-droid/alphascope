@@ -56,18 +56,6 @@ SIDE_PAT = [
 ]
 SIDE_NAME = {"멀어짐": "확전", "종전": "종전", "확전": "확전"}
 SIDE_KIND = {"종전": "positive", "확전": "negative", "방향 미정": "neutral"}   # 종전 = 시장에 좋은 쪽 빨강 · 확전 = 나쁜 쪽 파랑 — 증시 전망 `전망A · B` · 뉴스 긍정 · 부정과 같은 색
-def josa(w, pair):
-    """받침에 맞춘 조사 — pair = ("은", "는") · ("이", "가")."""
-    t = w.rstrip()
-    c = t[-1]
-    if c.isdigit():   # 숫자는 읽는 소리로 — `S&P 500` = 오백 → 은 (십 · 백 · 천 · 만 · 영 · 일 · 삼 · 육 · 칠 · 팔 = 받침)
-        z = len(t) - len(t.rstrip("0"))
-        has = (z in (1, 2, 3, 4)) if z else c in "136780"
-    else:
-        has = "가" <= c <= "힣" and (ord(c) - 0xAC00) % 28 != 0
-    return w + (pair[0] if has else pair[1])
-
-
 def side_pill(side, pop=False):
     """쪽 라벨 — 종전쪽 빨강 · 확전쪽 파랑(뉴스 긍정 · 부정), 방향미정 = 증시 전망 `향방미정` 라벨과 같은 회색(바탕 #F8FAFC · 테두리 #E2E8F0, H.open_pill).
     pop = 팝업 줄 앞(flex 줄 안, H.news_pill)."""
@@ -199,10 +187,10 @@ def pair_lines(px):
     if s1 and s1 == s2:
         read = f"두 지표 모두 {s1} 쪽으로 움직였습니다."
     elif s1 and s2:
-        read = f"두 지표가 서로 다른 쪽을 가리킵니다. {josa(n1, ('은', '는'))} {s1} 쪽, {josa(n2, ('은', '는'))} {s2} 쪽입니다."
+        read = f"두 지표가 서로 다른 쪽을 가리킵니다. {dk.josa(n1, '은')} {s1} 쪽, {dk.josa(n2, '은')} {s2} 쪽입니다."
     elif s1 or s2:
         a, b, sd = (n1, n2, s1) if s1 else (n2, n1, s2)
-        read = f"{josa(a, ('만', '만'))} {sd} 쪽으로 움직였고 {josa(b, ('은', '는'))} 평소 범위입니다."
+        read = f"{a}만 {sd} 쪽으로 움직였고 {dk.josa(b, '은')} 평소 범위입니다."
     else:
         read = "두 지표 모두 평소 범위입니다."
     return [(_ttl("대표 지표 둘 (최근 5거래일)"), "html")] + rows + [(read, "plain")]
@@ -587,12 +575,12 @@ def state_of(news48, base48, groups):
     hot = news48 >= 3 and (base48 is None or news48 >= 2 * max(base48, 0.5))
     moving = [g for g, w, *_ in groups if w == f"{W()} 방향으로 움직이는 중"]
     if moving and hot:   # `시장 함께` 는 주식 쪽이 반대로 갈 때도 같이 움직인다고 읽힌다 → 움직인 묶음 이름을 쓴다
-        return (f"뉴스 늘고 {josa(moving[0], ('이', '가'))} {W()} 방향으로" if len(moving) == 1 else f"뉴스 늘고 시장이 {W()} 방향으로"), "uncertain"
+        return (f"뉴스 늘고 {dk.josa(moving[0], '이')} {W()} 방향으로" if len(moving) == 1 else f"뉴스 늘고 시장이 {W()} 방향으로"), "uncertain"
     if moving:
-        return (f"{josa(moving[0], ('이', '가'))} {W()} 방향으로" if len(moving) == 1 else f"시장이 {W()} 방향으로"), "uncertain"   # `먼저` 는 선반영 단언(검증 3-a) → 사실만
+        return (f"{dk.josa(moving[0], '이')} {W()} 방향으로" if len(moving) == 1 else f"시장이 {W()} 방향으로"), "uncertain"   # `먼저` 는 선반영 단언(검증 3-a) → 사실만
     some = [g for g, w, *_ in groups if w == f"{W()} 방향으로 조금"]   # 묶음 줄은 `조금` 인데 머리는 `조용함` 이면 어긋난다 (11-13: 하루 더 들어오자 유가 2.1배 → 1.8배로 머리만 `조용함` 이 됐다)
     if some:
-        who = josa(some[0], ("이", "가")) if len(some) == 1 else "시장이"   # 위 `뉴스 늘고 유가가 종전 방향으로` 와 같은 꼴
+        who = dk.josa(some[0], "이") if len(some) == 1 else "시장이"   # 위 `뉴스 늘고 유가가 종전 방향으로` 와 같은 꼴
         return ("뉴스 늘고 " if hot else "") + f"{who} {W()} 방향으로 조금", "area"
     if hot:
         return "뉴스 늘어남", "neutral"
@@ -1460,15 +1448,15 @@ def q_align(word, links, gs, oil_gr, oil_line, hist, asof):
         ans = f"묶음만 {mk} 쪽"
     d0, d1 = links[0]["d0"], links[0]["d1"]
     nd = f"{ns} 소식이 더 많았습니다" if ns else f"{g} · {b} 소식이 엇갈렸습니다"
-    mv = [f"{josa(x['g'], ('이', '가'))} {x['side']} 쪽으로" for x in gs if x["side"] != "평소 범위"]
+    mv = [f"{dk.josa(x['g'], '이')} {x['side']} 쪽으로" for x in gs if x["side"] != "평소 범위"]
     calm = [x["g"] for x in gs if x["side"] == "평소 범위"]
-    md = ((" · ".join(mv) + " 움직였습니다." + (f" {josa(' · '.join(calm), ('은', '는'))} 평소 범위입니다." if calm else "")) if mv else
-          f"{' · '.join(calm)} 모두 평소 범위입니다." if len(calm) > 1 else f"{josa(calm[0], ('이', '가'))} 평소 범위입니다." if calm else "")   # 움직인 것이 없으면 `시장은 ○ · ○ 모두` (은 · 는 겹침 X)
+    md = ((" · ".join(mv) + " 움직였습니다." + (f" {dk.josa(' · '.join(calm), '은')} 평소 범위입니다." if calm else "")) if mv else
+          f"{' · '.join(calm)} 모두 평소 범위입니다." if len(calm) > 1 else f"{dk.josa(calm[0], '이')} 평소 범위입니다." if calm else "")   # 움직인 것이 없으면 `시장은 ○ · ○ 모두` (은 · 는 겹침 X)
     verdict = ("" if mk == "평소 범위" or ns is None else " 뉴스와 시장이 같은 쪽을 가리킵니다." if ns == mk else " 뉴스와 시장이 서로 다른 쪽을 가리킵니다.")
     if split:
         names = " · ".join(n for n, _, _ in ps)
         each = (f"대표 지표 둘({names})은 모두 평소 범위입니다." if not any(sd for _, sd, _ in ps) else
-                "대표 지표를 보면 " + ", ".join(f"{josa(n, ('은', '는'))} {sd + ' 쪽' if sd else '평소 범위'}" for n, sd, _ in ps) + "입니다.")
+                "대표 지표를 보면 " + ", ".join(f"{dk.josa(n, '은')} {sd + ' 쪽' if sd else '평소 범위'}" for n, sd, _ in ps) + "입니다.")
         verdict = f" 다만 {each} 묶음과 대표 지표가 갈립니다."
     first = f"최근 일주일 뉴스는 {nd}. 같은 기간({H.md(d0.strftime('%Y-%m-%d'))} → {H.md(d1.strftime('%Y-%m-%d'))} 종가) 시장은 " + md + verdict
     lines = [(first, "plain")] + PAIR[0] + [(_align_table(gs), "html")]   # 대표 지표 둘 = 묶음 표 위 (헌법 제1조, 2026-11-22)
@@ -1545,7 +1533,7 @@ def q_stage(evs):
     sh = lambda s: C["stages"][s][reach[s]][0].split(" · ")[0] if reach[s] is not None else "없음"   # noqa: E731
     ans = (f'<span style="display:inline-block;text-align:right;white-space:nowrap;">{dk.esc(g + " " + sh("종전"))}<br>{dk.esc(b + " " + sh("확전"))}</span>')   # 두 줄
     word = lambda s: f"‘{C['stages'][s][reach[s]][0]}’ 단계까지" if reach[s] is not None else "아직 단계에 오른 일 없이"   # noqa: E731
-    first = f"최근 2주 동안 {josa(g, ('은', '는'))} {word('종전')}, {josa(b, ('은', '는'))} {word('확전')} 갔습니다."
+    first = f"최근 2주 동안 {dk.josa(g, '은')} {word('종전')}, {dk.josa(b, '은')} {word('확전')} 갔습니다."
     cand = [(hits[s][i]["first"], s, i) for s in hits if reach[s] is not None for i in range(reach[s] + 1)]
     if cand:
         t, s, i = max(cand)
@@ -1804,7 +1792,7 @@ def bene_card(px, scs):
         panes.append((f"{lab}되면", html))
     if len(avg) == 2:
         d = avg["종전"] - avg["확전"]
-        ans = "비슷함" if abs(d) < 1 else f"이번 주 {josa(g if d > 0 else b, ('이', '가'))} 앞섬"   # `이번 주 종전이 앞섬`
+        ans = "비슷함" if abs(d) < 1 else f"이번 주 {dk.josa(g if d > 0 else b, '이')} 앞섬"   # `이번 주 종전이 앞섬`
         th_, ink_ = ("neutral", "#111") if abs(d) < 1 else ("positive", dk.UP) if d > 0 else ("negative", dk.DOWN)   # 카드 색 = 앞선 쪽 색(종전 = 빨강 카드 · 확전 = 파랑)
         first = (f"최근 일주일 시장 대비로 {g} 수혜 테마는 평균 {_pp(avg['종전'])}, {b} 수혜 테마는 {_pp(avg['확전'])} 움직였습니다. "
                  + ("두 쪽이 비슷했습니다." if abs(d) < 1 else f"{g if d > 0 else b} 쪽 테마가 더 셌습니다."))
