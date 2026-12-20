@@ -179,12 +179,12 @@ def hold_foot(left=""):
 # `무엇을 하나요?` = 모의투자 빈 지갑 `주문 가능 금액` 카드와 같은 꼴 (12-18 사용자 확정) — ※ 작은 제목 · 줄 앞 기본형 회색 원 아이콘 · 이름 아래 설명.
 # 체크 목록 꼴은 시안이었고 버렸다(휴지통). 보유 종목 탭에만 둔다 — 관심 종목 · 내가 쓴 글은 빈 화면에 이 칸이 없다.
 # 12-19 확정 = 추가하면 볼 수 있는 것만 다섯 줄. `로그인 없이` · `계좌 연결 없음` 은 카드 아래 작은 글씨 한 줄로.
-WHAT_NEW_TITLE = "보유 종목을 추가하면 볼 수 있는 5가지"
+WHAT_NEW_TITLE = "보유 종목을 등록하면 볼 수 있는 5가지"
 # 설명 = 글머리표 줄(12-20 사용자) — 글자 크기 · 색은 `보유 종목 추가` 창 머리 줄(종목 · 수량 · 평균 매수가)과 같은 TINY · NOTE
-WHAT_NEW = (("pie", "투자 분석", ("적어 둔 매수 · 매도 기록만으로 내 거래 습관을 묻는 질문 18가지에 답합니다",
+WHAT_NEW = (("pie", "투자 분석", ("적어 둔 매수 · 매도 기록에서 나도 몰랐던 내 거래 습관을 찾아 보여 줍니다",
                                   "지수에 넣었다면 얼마였을지, 수익이 몇 종목에서 나왔는지 그래프로 보여 줍니다",
                                   "판 종목이 판 뒤에 어떻게 움직였는지 확인할 수 있습니다",
-                                  "내 거래 방식이 ‘파도 타는 서퍼’ · ‘느긋한 농부’ 같은 네 가지 가운데 어디에 가까운지 알려 줍니다")),
+                                  "내 거래 방식으로 내 투자 성향을 분석해 드립니다")),
             ("news", "보유 종목 뉴스 · 실적 일정", ("수많은 기사 가운데 내 종목을 다룬 뉴스만 모아, 종목마다 찾아다니지 않아도 됩니다",
                                                   "실적 발표는 10일 전부터 남은 날을 세어 미리 준비할 수 있습니다",
                                                   "내가 적은 손절가 · 목표가와 하락 기사를 종목 줄 아래 알림으로 모아 줍니다")),
@@ -571,24 +571,16 @@ def orange_btn(label, glyph, attrs=""):
             f'margin:14px auto 0;font-size:16px;line-height:24px;padding:11px 12px;text-decoration:none;background:{ORANGE};border-color:{ORANGE};color:#fff;">{icon}<span>{esc(label)}</span></a>')
 
 
-# 시안 A — 빈 화면을 `무엇을 하는 곳인가` 대신 `등록하면 어떤 질문에 답을 받나`로. 값은 예시(화면에도 `예시`라고 적음)
-WHAT_A_TITLE = "보유 종목을 등록하면 볼 수 있는 5가지"
-WHAT_A_WHEN = {"투자 분석": "거래를 적을수록 쌓임", "배당 · 수수료 · 세금": "거래를 적을수록 쌓임"}   # 나머지 셋 = 등록한 날부터
+# 빈 화면 가운데 = 투자 분석 질문 카드의 접힌 줄(질문 · 답) 예시 네 줄. 값은 예시(화면에도 `예시`라고 적음)
 ASK_A_TITLE = "등록하면 답해 드리는 질문"
 ASK_A = (("지수에 넣었다면 어땠나?", "2.1%p 낮음", "down"),
          ("매도한 종목은 뒤에 어떻게 됐나?", "매도한 종목이 더 상승", "down"),
-         ("수익은 몇 종목에서 나왔나?", "수익 종목 3개", ""),
-         ("나는 어떤 방식으로 거래하나?", "파도 타는 서퍼", ""))
-
-
-def plan_tag(t):
-    """시안 이름표(`A안 (추천)` · `지금`) — 목업에만 있는 줄."""
-    return (f'<div style="margin:18px 0 0;padding:6px 10px;border:1px dashed #94A3B8;border-radius:6px;background:#F8FAFC;'
-            f'font-size:13px;line-height:18px;font-weight:700;color:#475569;">{esc(t)}</div>')
+         ("손실 난 종목을 얼마나 오래 들고 있나?", "평균 142일", ""),
+         ("내 투자 성향은 어떤가?", "자주 · 상승한 뒤 매수", ""))
 
 
 def ask_card():
-    """시안 A — 투자 분석 질문 카드의 접힌 줄(질문 · 답)을 예시 값으로 네 줄. 답 색 = 투자 분석 카드와 같은 방향 색."""
+    """투자 분석 질문 카드의 접힌 줄(질문 · 답)을 예시 값으로 네 줄. 답 색 = 투자 분석 카드와 같은 방향 색."""
     col = {"up": dk.UP, "down": dk.DOWN}
     rows = "".join(f'<span style="{dk.MULTI_ROW}{"" if i == 0 else dk.MULTI_SEP}">'
                    f'<span style="min-width:0;font-size:16px;line-height:24px;color:#111;white-space:normal;word-break:keep-all;text-align:left;">{esc(q)}</span>'
@@ -599,19 +591,16 @@ def ask_card():
             f'<div data-cards="1" style="margin:0;"><span style="{dk.MULTI}">{rows}</span></div>')
 
 
-def what_card(title=None, when=None):
-    """보유 종목 빈 화면 아래 카드 = 모의투자 빈 지갑 `주문 가능 금액` 카드와 같은 꼴(※ 작은 제목 · 줄 앞 회색 원 아이콘 · 이름 아래 설명) + 카드 아래 작은 글씨 한 줄. 보유 종목 탭에만.
-      when = 시안 A — 이름 옆 작은 글씨(언제부터 보이나). 없는 이름은 `등록한 날부터`."""
-    tag = lambda n: "" if when is None else (   # noqa: E731
-        f'<span style="margin-left:6px;font-size:{dk.TINY};line-height:{dk.LH_TINY};font-weight:400;color:{dk.NOTE};white-space:nowrap;">{esc(when.get(n, "등록한 날부터"))}</span>')
+def what_card():
+    """보유 종목 빈 화면 아래 카드 = 모의투자 빈 지갑 `주문 가능 금액` 카드와 같은 꼴(※ 작은 제목 · 줄 앞 회색 원 아이콘 · 이름 아래 설명) + 카드 아래 작은 글씨 한 줄. 보유 종목 탭에만."""
     rows = "".join(f'<span style="{dk.MULTI_ROW}{"" if i == 0 else dk.MULTI_SEP}align-items:flex-start;white-space:normal;">'
                    f'<span style="display:flex;align-items:flex-start;gap:6px;min-width:0;"><span style="flex:none;margin-top:1px;">{dk.soft_icon(k)}</span>'
-                   f'<span style="min-width:0;"><span style="display:block;font-size:16px;line-height:24px;font-weight:700;color:#111;">{esc(n)}{tag(n)}</span>'
+                   f'<span style="min-width:0;"><span style="display:block;font-size:16px;line-height:24px;font-weight:700;color:#111;">{esc(n)}</span>'
                    + "".join(f'<span style="display:flex;gap:6px;margin:2px 0 0;font-size:{dk.TINY};line-height:{dk.LH_TINY};color:{dk.NOTE};word-break:keep-all;">'
                              f'<span aria-hidden="true" style="flex:none;">•</span><span style="min-width:0;">{esc(b)}</span></span>' for b in sb)
                    + '</span></span></span>'
                    for i, (k, n, sb) in enumerate(WHAT_NEW))
-    return (f'<div style="display:flex;align-items:center;margin:24px 0 8px;padding:0 {dk.ALIGN_PX}px;">{dk.CHART_TITLE}{esc(title or WHAT_NEW_TITLE)}</span></div>'
+    return (f'<div style="display:flex;align-items:center;margin:24px 0 8px;padding:0 {dk.ALIGN_PX}px;">{dk.CHART_TITLE}{esc(WHAT_NEW_TITLE)}</span></div>'
             f'<div data-cards="1" style="margin:0 0 8px;"><span style="{dk.MULTI}">{rows}</span></div>'
             f'<p style="{MS.SMALL}margin:0 0 8px;padding:0 {dk.ALIGN_PX}px;word-break:keep-all;">{esc(WHAT_NEW_FOOT)}</p>')
 
@@ -640,19 +629,12 @@ def empty_screen(head, img, btn, dots=(), extra="", center=False):
 def hold_empty():
     """보유 종목이 비었을 때 (12-18 사용자) — 공용 빈 화면에 보유 종목 문구 · 그림 · 버튼.
       그림 = 수첩에 적는 상승이 · 종목 카드를 건네는 하락이(12-18 사용자 그림, 원본 = my-stocks/src/my_hold_note.png)."""
-    btn = orange_btn("보유 종목 추가", '<path d="M12 5v14M5 12h14"/>', 'data-ms-add="1"')
+    btn = orange_btn("보유 종목 등록", '<path d="M12 5v14M5 12h14"/>', 'data-ms-add="1"')
     recv = (f'<p style="{MS.SMALL}text-align:center;padding-left:0;margin:30px 0 0;">다른 기기에서 쓰던 내용이 있나요? '
-            f'<a href="{RECV_PAGE}" style="{WG.M.A2HS_BTN}text-decoration:none;">받아 오기</a></p>')   # 위 = 10 + 20 (12-18 사용자) · 버튼 = 관심 종목 아래 `홈 화면에 추가` 와 같은 꼴(A2HS_BTN — 둘이 늘 같이 바뀐다)
-    dots = ["보유 종목 추가를 누르면 종목 · 수량 · 평균 매수가를 적는 칸이 열려요.",
-            "종목 이름 몇 글자만 넣으면 목록에서 고를 수 있어요.",
-            "하나만 적어도 수익금 · 수익률이 바로 나와요."]
-    now = empty_screen("가진 종목을 적어 두면<br>수익부터 거래 습관까지 매일 챙겨 드려요!", "my_hold_note", btn, dots, extra=recv) + what_card()
-    # 시안 A — 제목 = 독자 질문 · 버튼 `보유 종목 등록` · 버튼 아래 한 줄 · 적는 법 회색 카드 대신 질문 · 답 예시 네 줄 · 다섯 가지에 `언제부터`
-    btn_a = orange_btn("보유 종목 등록", '<path d="M12 5v14M5 12h14"/>', 'data-ms-add="1"')
+            f'<a href="{RECV_PAGE}" style="{WG.M.A2HS_BTN}text-decoration:none;">받아 오기</a></p>')   # 버튼 = 관심 종목 아래 `홈 화면에 추가` 와 같은 꼴(A2HS_BTN — 둘이 늘 같이 바뀐다)
     easy = f'<p style="{MS.SMALL}text-align:center;padding-left:0;margin:10px 0 0;">로그인 · 증권사 계좌 연결 없이 종목 하나부터</p>'
-    a = (empty_screen("나는 주식을 잘하고 있을까요?<br>보유 종목을 등록하면 숫자로 답해 드려요!", "my_hold_note", btn_a, extra=easy + ask_card() + recv)
-         + what_card(WHAT_A_TITLE, WHAT_A_WHEN))
-    return plan_tag("A안 (추천)") + a + plan_tag("지금") + now
+    return (empty_screen("나는 주식을 잘하고 있을까요?<br>보유 종목을 등록하면 숫자로 답해 드려요!", "my_hold_note", btn, extra=easy + ask_card() + recv)
+            + what_card())
 
 
 def hold_tab(held):
