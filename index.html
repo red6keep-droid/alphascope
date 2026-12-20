@@ -2160,7 +2160,7 @@ body, body * { word-break: normal !important; overflow-wrap: break-word !importa
               </a>
               </div>
 
-              <!-- Newfact 주요 기사(한국 홈만) — 페이지가 있는 뉴스(Newfact 기사)만, 한 장 = 기사 하나(왼쪽 제목 · 오른쪽 자료 사진 정사각형). 자료 = gh-pages news-posts.json, nfPostCard 가 켠다 -->
+              <!-- Newfact 주요 기사(한국 홈 · 미국 홈 같은 자리, 그 시장 글만 — 수집기 market) — 페이지가 있는 뉴스(Newfact 기사)만, 한 장 = 기사 하나(왼쪽 제목 · 오른쪽 자료 사진 정사각형). 자료 = gh-pages news-posts.json, nfPostCard 가 켠다 -->
               <div class='report-col' id='nfpost-col' hidden='hidden'>
                 <div class='ib' role='region' aria-roledescription='carousel' aria-label='Newfact 주요 기사'>
                   <div class='ib-head'><span class='ib-box' style='background:#1E3A8A;'>Newfact</span><span class='ib-dots' aria-hidden='true'></span><span class='report-card-date' data-date='nfpost-card'></span></div>
@@ -3698,7 +3698,7 @@ body, body * { word-break: normal !important; overflow-wrap: break-word !importa
           .then(renderIssues)
           .catch(function () { renderIssues(null); });
 
-        /* Newfact 주요 기사(한국 홈만) — gh-pages news-posts.json(publish_news.write_card, 하루 4번). 오늘 글(items)이 없으면 최근 48시간 글(recent)의 가장 최근 날.
+        /* Newfact 주요 기사(한국 홈 · 미국 홈) — gh-pages news-posts.json(publish_news.write_card). 글마다 mk(수집기 market: us · 없으면 kr)로 그 홈 시장 글만(12-20). 두 시장 홈('')은 전부. 오늘 글(items)이 없으면 최근 48시간 글(recent)의 가장 최근 날.
            한 장 = 기사 하나 · 시각 순(최근이 먼저) · 자르지 않음. 날짜 = 가장 최근 글 시각(아침 · 오후). 글이 없으면 카드 숨김 */
         function nfPostCard() {
           var col = document.getElementById('nfpost-col'), tr = document.querySelector('[data-hook="nfpost-rows"]');
@@ -3707,9 +3707,10 @@ body, body * { word-break: normal !important; overflow-wrap: break-word !importa
           fetch(GH + 'news-posts.json?v=' + Math.floor(Date.now() / 6e5))   /* 아래 Newfact 브리핑 카드와 같은 주소(같은 캐시) */
             .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
             .then(function (j) {
-              var rows = ((j && j.items) || []).filter(function (it) { return it.url && it.title; });
+              var mine = function (it) { return it.url && it.title && (!HOME_MKT || (it.mk || 'kr') === HOME_MKT); };
+              var rows = ((j && j.items) || []).filter(mine);
               if (!rows.length) {
-                var rec = ((j && j.recent) || []).filter(function (it) { return it.url && it.title; }), last = '';
+                var rec = ((j && j.recent) || []).filter(mine), last = '';
                 rec.forEach(function (it) { var d = kday(it.published); if (d > last) last = d; });
                 rows = rec.filter(function (it) { return kday(it.published) === last; });
               }
@@ -3725,7 +3726,7 @@ body, body * { word-break: normal !important; overflow-wrap: break-word !importa
             })
             .catch(function () { col.hidden = true; });
         }
-        if (HOME_MKT === 'kr') nfPostCard();
+        nfPostCard();
   
         /* ---- 배너 카드 공통 ---- */
         function ibEsc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }

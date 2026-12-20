@@ -387,12 +387,16 @@ def carry_thread(p, bp, old_slug):
     return p
 
 
+THIN_CHARS = 400   # 12-20 사용자: 긴 글만 기사로 — 겹친 문단을 뺀 본문(작은 제목 빼고)이 이보다 짧으면 기사로 내지 않는다. 수집기 86절 R131(사실 수) 들어오면 다시 맞춤
+
+
 def thin(p):
-    """얇은 글 = 요약 상자 · 앞 문단과 겹친 문단을 뺀 뒤(news_render.fresh_paras) 본문 문단이 하나 이하.
+    """얇은 글 = 요약 상자 · 앞 문단과 겹친 문단을 뺀 뒤(news_render.fresh_paras) 본문 문단이 하나 이하이거나 글자가 THIN_CHARS 미만.
     새 글로 내지 않는다 — 같은 사건의 사실 줄은 홈 `오늘의 Newfact` 한 줄로 따로 실린다. 앞 글에 이어 쓰는 글(같은 일)은 얇아도 이어 쓴다."""
     own = (p.get("summary") or "").strip()
     shown, _ = NR.fresh_paras(own or NR._first_sentence(p.get("body")), p.get("body"), derived=not own)
-    return sum(1 for x in shown if not NR.HEAD.match(x)) <= 1
+    paras = [x for x in shown if not NR.HEAD.match(x)]
+    return len(paras) <= 1 or sum(len(x) for x in paras) < THIN_CHARS
 
 
 def stage_check(a):
@@ -514,8 +518,10 @@ def _text(html, attr):
 
 
 def _cat_dir(content):
-    """글 본문 data-news-cat · data-news-dir(수집기 cat · direction) → {"cat", "direction"} — 오늘의 Newfact 줄 라벨(분야 · 방향). 옛 글은 빈 칸."""
-    out = {}
+    """글 본문 data-news-cat · data-news-dir(수집기 cat · direction) → {"cat", "direction"} — 오늘의 Newfact 줄 라벨(분야 · 방향). 옛 글은 빈 칸.
+    mk = 수집기가 붙인 시장(data-news-mk, 수집기 posts.market "us" · 없으면 한국) — 홈 Newfact 카드가 한국 홈 · 미국 홈으로 나눈다(12-20). 칸 없는 옛 글 = kr."""
+    m = re.search(r'data-news-mk="(us|kr)"', content or "")
+    out = {"mk": m.group(1) if m else "kr"}
     for k, attr in (("cat", "data-news-cat"), ("direction", "data-news-dir")):
         m = re.search(attr + r'="([^"]*)"', content or "")
         if m and m.group(1):
