@@ -142,7 +142,9 @@ def clean_event(e, at):
         DROPPED.append(e.get("event") or "")
         return None
     out = {k: e.get(k) for k in ("event", "cat", "direction", "stage", "sourceCount", "outletCount", "stocks", "sector", "numbers",
-                                 "scheduled", "surprise", "post", "map_dirs", "thread")}   # 수집기 19 · 20절 scheduled · surprise(리포트 `예상 밖` 점수) · 28 · 30절 post(그 사건으로 쓴 Newfact 글 slug — 같은 사건 두 줄 합치기), 2026-11-25 — 전엔 버려졌다
+                                 "scheduled", "surprise", "post", "map_dirs", "thread", "map_line", "map_who")}   # 수집기 19 · 20절 scheduled · surprise(리포트 `예상 밖` 점수) · 28 · 30절 post(그 사건으로 쓴 Newfact 글 slug — 같은 사건 두 줄 합치기), 2026-11-25 — 전엔 버려졌다
+    # map_line · map_who = 재료 지도 줄 번호 · 당사자(12-20 — 원본에만 있었음). 후보 map_cand · 모델 map_by 는 원본 kr/raw 에만
+    out = {k: v for k, v in out.items() if v is not None or k not in ("map_line", "map_who")}   # 칸 없는 옛 회차는 칸을 만들지 않음
     if isinstance(out.get("map_dirs"), list):   # 근거 사실 번호(f)는 원본 kr/raw 에만 — 홈이 받는 파일 크기
         out["map_dirs"] = [{k: v for k, v in o.items() if k != "f"} for o in out["map_dirs"] if isinstance(o, dict)]
     out.update(tag=dk.ISSUE_KO.get(e.get("cat"), "그 밖"), dir=DIR_KIND.get(e.get("direction"), "neutral"), at=at, facts=facts,
