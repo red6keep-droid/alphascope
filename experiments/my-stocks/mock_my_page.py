@@ -16,7 +16,7 @@
     내가 쓴 글  = 댓글 프로필 화면의 `내가 쓴 글 | 댓글` 그대로(comments/mock_comments.profile_page) / 로그인 안 함 = 로그인 안내
   따로 페이지 (제목 글자 · 뒤로 가기 = MY)
     뉴스 -news  = 1단 탭 뉴스 · 일정. 뉴스 = 종목 고르기(전체 · 보유 종목마다) + 종목 페이지 뉴스 구획 꼴, 일정 = 실적 발표 날짜 · D-10 라벨
-    내 전망 -fc = 1단 탭 기록 · 성적표(전망 시나리오 `내 기록` 본문 그대로) / 로그인 안 함(-fc-empty) = 처음 화면(제목 · 그림 · 쓰기 버튼) + 쓰면 좋은 점 · 이렇게 써요 · 볼 수 있는 4가지 · 쓰기 전에 궁금한 것
+    내 전망 -fc = 1단 탭 기록 · 성적표(전망 시나리오 `내 기록` 본문 그대로) / 로그인 안 함(-fc-empty) = 처음 화면(제목 · 그림 · 쓰기 버튼) + 쓰면 이런 게 좋아요(그림 카드) · 이렇게 써 보세요(걸음 줄) · 볼 수 있는 4가지(접는 줄) · 쓰기 전에 궁금한 것(묻고 답하기)
     모의투자 -invest = 1단 탭 자산(미국 · 한국 · 자산 · 현금) · 거래(매수 · 매도 · 미체결) · 수익 · 뉴스(뉴스 · 일정) · 알림 · 세금 · 순위 · 설정
   설정(톱니바퀴) = 창 하나 — 프로필 편집 · 홈 첫 화면 · 다른 기기로 옮기기 · 로그아웃(또는 로그인) · 이 브라우저에서 모두 지우기
 회원 예시 = 댓글 · 전망 목업과 같은 `주린이탈출`(오리 캐릭터 a12). 저장은 이 브라우저(보유 · 관심 종목 · 설정), 글 · 전망은 서버. 인터넷 · AI 0.
@@ -640,6 +640,32 @@ def folds_part(title, rows):
     return head + fold_rows(rows)
 
 
+def steps_part(title, icon, items, icons):
+    """걸음 줄 구획 = 구획 제목 + 세로로 이어진 걸음 줄(회색 원 아이콘 · 아이콘 사이 세로선 · 이름 16 굵게 · 설명 15) — 그림 카드보다 덜 내세우는 `하는 법` 자리."""
+    head = big_head(title, None, "margin:49px 0 14px;", icon=icon)
+    n = len(items)
+    rows = "".join(
+        f'<div style="position:relative;display:flex;align-items:flex-start;gap:12px;padding:0 0 {0 if i == n - 1 else 22}px;">'
+        + ("" if i == n - 1 else '<span aria-hidden="true" style="position:absolute;left:15px;top:32px;bottom:0;width:2px;background:#E2E8F0;"></span>')
+        + dk.soft_icon(icons[i], 32)
+        + f'<span style="min-width:0;flex:1 1 auto;padding-top:4px;"><span style="display:block;font-size:16px;line-height:24px;font-weight:700;color:#111;word-break:keep-all;">{esc(q)}</span>'
+        f'<span style="display:block;margin-top:2px;font-size:15px;line-height:22px;color:#333;white-space:normal;word-break:keep-all;">{esc(d)}</span></span></div>'
+        for i, (q, d) in enumerate(items))
+    return head + f'<div style="margin:0 0 8px;padding:0 {dk.ALIGN_PX}px;">{rows}</div>'
+
+
+def qa_part(title, rows):
+    """묻고 답하기 구획 = 구획 제목 + 회색 판 하나 안에 질문(주황 Q · 16 굵게) · 답(15) 줄 — 펼쳐 둔 꼴(접는 줄 구획과 가름)."""
+    head = big_head(title, "scale", "margin:49px 0 10px;").replace("border-radius:0;", "border-radius:0;position:relative;top:-2px;", 1)
+    body = "".join(
+        f'<div style="{"" if i == 0 else "margin-top:18px;"}">'
+        f'<span style="display:flex;align-items:flex-start;gap:6px;font-size:16px;line-height:24px;font-weight:700;color:#111;word-break:keep-all;">'
+        f'<span aria-hidden="true" style="flex:none;font-family:Inter,system-ui,sans-serif;color:{ORANGE};">Q</span><span style="min-width:0;">{esc(q)}</span></span>'
+        f'<span style="display:block;margin:4px 0 0 18px;font-size:15px;line-height:22px;color:#333;white-space:normal;word-break:keep-all;">{esc(a)}</span></div>'
+        for i, (q, a) in enumerate(rows))
+    return head + f'<div style="margin:0 0 8px;background:#F1F5F9;border-radius:12px;padding:16px 14px;">{body}</div>'
+
+
 def foot_note(text, center=False, margin="10px 0 0"):
     """구획 아래 작은 회색 글 한 줄(HTML) — center = 가운데(버튼 아래), 아니면 기준선 들여쓰기."""
     pos = "text-align:center;padding-left:0;" if center else f"padding:0 {dk.ALIGN_PX}px;word-break:keep-all;"
@@ -990,10 +1016,11 @@ def fc_tab(signed):
 
 # 내 전망 시나리오 처음 화면 (12-21 사용자: 상단 판 → 쓰면 얻는 것 → 쓰는 법 — 얻는 것이 쓰는 법보다 먼저)
 # 얻는 것 넷 = 느낌이 또렷해진다 · 금액을 걸지 않고 결과를 본다 · 다른 회원의 생각 · 나를 알게 된다
-FC_GET = (("내 느낌은 얼마나, 언제까지일까?", "방향 · 폭 · 기간을 정하고 이유를 골라 담으면 막연한 느낌이 시나리오가 됩니다."),
-          ("내 생각은 실제로 맞았을까?", "금액을 걸지 않고, 정한 날까지의 종가로 결과를 확인합니다."),
-          ("다른 회원은 어떻게 생각할까?", "같은 종목을 나와 반대로 본 회원의 이유를 나란히 봅니다."),
-          ("나는 어떤 투자자일까?", "쌓인 기록으로 내가 자주 고르는 이유와 잘 맞히는 쪽을 보여 줍니다."))
+FC_GET = (("내 생각은 실제로 맞았을까?", "금액을 걸지 않고, 정한 날까지의 종가로 결과를 확인합니다."),
+          ("내 생각에는 근거가 있을까?", "막연한 느낌을 방향 · 폭 · 기간으로 정하고, 기사와 데이터에서 이유를 골라 담습니다."),
+          ("나는 어떤 투자자일까?", "쌓인 기록으로 내가 자주 고르는 이유와 잘 맞히는 쪽을 보여 줍니다."),
+          ("다른 회원은 어떻게 생각할까?", "같은 종목을 나와 반대로 본 회원의 이유를 나란히 봅니다."))
+FC_HOW_ICON = ("target", "trend", "news", "calendar")   # 쓰는 법 걸음 줄 앞 아이콘 — 대상 · 방향과 폭 · 이유 · 결과
 FC_HOW = (("전망할 종목을 골라 보세요", "지수 · 업종 · 개별 종목 가운데 내 생각을 걸어 볼 대상을 고릅니다."),
           ("얼마나 오를지, 내릴지 정해 보세요", "방향 · 폭 · 기간을 정합니다. 예를 들어 1개월 안에 5% 이상 상승처럼요. 지난 10년에 그만큼 움직인 횟수도 함께 보입니다."),
           ("이유를 골라 담아 보세요", "오를 이유 · 내릴 이유를 기사와 데이터에서 미리 모아 보여 드립니다. 내 생각과 맞는 것을 고르면 시나리오가 됩니다."),
@@ -1004,19 +1031,15 @@ FC_SEE = (("pie", "성적표", ("맞힌 비율을 대상 · 기간 · 방향마�
                                            "좋아요 · 싫어요로 의견을 남길 수 있습니다")),
           ("bars", "기록 · 점수", ("쓴 시나리오가 달마다 모이고, 맞힌 결과가 점수로 쌓입니다",
                                  "다음 라벨까지 남은 점수를 막대로 보여 줍니다")),
-          ("target", "라벨 8단계", ("작가 지망생에서 시작해 거장까지 8단계입니다",
-                                   "높은 단계는 점수만으로 오를 수 없고, 운으로 기대되는 것보다 훨씬 많이 맞혀야 오릅니다",
-                                   "라벨은 별명 옆에 붙어 댓글 · 순위에서도 보입니다")))
+          ("target", "내 라벨 단계", ("시나리오를 맞힐수록 점수가 쌓여 내 라벨 단계가 올라갑니다",
+                                     "작가 지망생에서 시작해 거장까지 8단계입니다",
+                                     "라벨은 별명 옆에 붙어 댓글 · 순위에서도 보입니다")))
 # 쓰기 전에 망설이는 것 — 정해진 규칙만 (전망 기획 3절 6 · 7 · 8 · 13번)
-FC_ASK = (("person", "주식을 잘 몰라도 쓸 수 있나요?", ("이유를 직접 글로 쓰지 않습니다",
-                                                     "기사와 데이터에서 모아 둔 상승 이유 · 하락 이유 가운데 내 생각과 맞는 것을 고르면 됩니다")),
-          ("news", "쓴 시나리오는 누가 보나요?", ("시나리오와 이유는 별명으로 공개됩니다",
-                                                "성적표는 공개를 켜야 다른 회원에게 보입니다")),
-          ("clock", "쓴 뒤에 생각이 바뀌면 어떻게 하나요?", ("쓴 시나리오는 고치거나 지울 수 없습니다",
-                                                           "생각이 바뀌면 새 시나리오를 씁니다")),
-          ("calendar", "하루에 몇 개까지 쓸 수 있나요?", ("하루 3개까지 쓸 수 있습니다",
-                                                        "같은 대상 · 같은 기간은 결과가 나오기 전까지 1개만 씁니다")))
-FC_SEE_FOOT = "Google 계정으로 로그인하면 쓸 수 있습니다. 성적표는 공개를 켜야 다른 회원에게 보입니다."
+FC_ASK = (("주식을 잘 몰라도 쓸 수 있나요?", "이유를 직접 글로 쓰지 않습니다. 기사와 데이터에서 모아 둔 상승 이유 · 하락 이유 가운데 내 생각과 맞는 것을 고르면 됩니다."),
+          ("쓴 시나리오는 누가 보나요?", "시나리오와 이유는 별명으로 공개됩니다. 성적표는 공개를 켜야 다른 회원에게 보입니다."),
+          ("쓴 뒤에 생각이 바뀌면 어떻게 하나요?", "쓴 시나리오는 고치거나 지울 수 없습니다. 생각이 바뀌면 새 시나리오를 씁니다."),
+          ("하루에 몇 개까지 쓸 수 있나요?", "하루 3개까지 쓸 수 있습니다. 같은 대상 · 같은 기간은 결과가 나오기 전까지 1개만 씁니다."))
+FC_SEE_FOOT = "Google 계정으로 로그인하면 쓸 수 있습니다."   # 성적표 공개 문장은 바로 위 `누가 보나요` 답과 겹쳐 뺌
 
 
 FC_HERO = ("my_fc_hero_3", "#E2EADD")   # 상단 판 그림 = 들판 위 첫 장(12-21 사용자 확정, 원본 my-stocks/src/my_fc_hero_3.png) · 판 색 = 그림 맨 아래 색을 흰색 쪽으로 83%
@@ -1024,8 +1047,8 @@ FC_HERO = ("my_fc_hero_3", "#E2EADD")   # 상단 판 그림 = 들판 위 첫 장
 
 def fc_empty():
     """로그인 안 함 · 아직 쓴 시나리오 없음 — 보유 종목 빈 화면 · 모의투자 시작 전과 같은 차례:
-    상단 판(들판 위 첫 장 그림 · 큰 제목 · 보조 문장 · `내 전망 시나리오 쓰기`) → 그림 카드 `쓰면 얻는 것` → 그림 카드 `이렇게 써요`
-    → 접는 줄 `쓰면 볼 수 있는 4가지` → 접는 줄 `쓰기 전에 궁금한 것`.
+    상단 판(들판 위 첫 장 그림 · 큰 제목 · 보조 문장 · `내 전망 시나리오 쓰기`) → 그림 카드 `쓰면 이런 게 좋아요` → 걸음 줄 `이렇게 써 보세요`
+    → 접는 줄 `쓰면 볼 수 있는 4가지` → 회색 판 묻고 답하기 `쓰기 전에 궁금한 것`. 구획마다 꼴을 달리한다(12-21 사용자).
     보조 문장 = 라벨 설명 화면의 `상상으로 쓴 이야기가 맞아 가면 다큐, 더 맞히면 영화` 를 줄인 것."""
     img, sky = FC_HERO
     pen = '<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M14 6l4 4"/>'
@@ -1034,10 +1057,10 @@ def fc_empty():
     return (hero_part(img, sky, '내가 생각한 <span style="color:#EA580C;">전망</span><br><span style="color:#EA580C;">시나리오</span>를 써 보세요',
                       "쓴 이야기가 맞아 가면<br>다큐가 되고 영화가 돼요!", btn, "처음엔 안 맞는 게 당연해요.",
                       family="my_fc_title", bleed_top=0, sticky=True)
-            + cards_part("전망 시나리오를 쓰면 좋은 점 4가지", "bulb", FC_GET, MY_IMG, "my_fc_get")
-            + cards_part("전망 시나리오 이렇게 써 보세요", dk.soft_icon("target", 36), FC_HOW, MY_IMG, "my_fc_how")
+            + cards_part("전망 시나리오를 쓰면 이런 게 좋아요", "bulb", FC_GET, MY_IMG, "my_fc_get")
+            + steps_part("전망 시나리오 이렇게 써 보세요", dk.soft_icon("target", 36), FC_HOW, FC_HOW_ICON)
             + folds_part("쓰면 볼 수 있는 4가지", FC_SEE)
-            + folds_part("쓰기 전에 궁금한 것", FC_ASK)
+            + qa_part("쓰기 전에 궁금한 것", FC_ASK)
             + foot_note(esc(FC_SEE_FOOT)) + '<div style="height:12px;"></div>')
 
 
