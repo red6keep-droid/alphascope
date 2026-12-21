@@ -1052,7 +1052,7 @@ def fc_empty():
     btn = hero_btn(f'<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true" style="flex:none;display:block;margin-right:6px;">{pen}</svg>내 전망 시나리오 쓰기',
                    f'href="{FC}mock_myfc_write-d.html"')
     return (hero_part(img, sky, '내가 생각한 <span style="color:#EA580C;">전망</span><br><span style="color:#EA580C;">시나리오</span>를 써 보세요',
-                      "전망 시나리오를 맞춰 가며<br>내 투자 감각을 키워 보세요!", btn,
+                      '전망 시나리오를 맞춰 가며<br>내 <span style="color:#EA580C;">투자 감각</span>을 키워 보세요!', btn,   # 보조 문장 강조 = `투자 감각` 주황(큰 제목 강조와 같은 색)
                       family="my_fc_title", bleed_top=0, sticky=True)
             + cards_part("쓰면 이런 게 좋아요", "magnifier", FC_GET, MY_IMG, "my_fc_get", FC_GET_SIZE)
             + steps_part("전망 시나리오 이렇게 써 보세요", "memo", FC_HOW, FC_HOW_ICON, 14 + 15, STEP_TINT)
