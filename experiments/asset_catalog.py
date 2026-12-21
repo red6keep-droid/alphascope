@@ -84,7 +84,7 @@ KO = {
     "down_bye_umbrella": "우산 든 끝인사(안 씀)", "mid_mid_scale": "저울 설명(안 씀)", "mid_mid_seesaw": "시소 설명(안 씀)", "up_hello_telescope": "망원경 인사(안 씀)", "up_hello_window": "창가 인사(안 씀)",
     # 소품 아이콘
     "bulb": "전구 · 알아둘 것", "calendars": "달력 두 장 · 날짜 · 기간", "chart": "막대 그래프 · 결과", "check": "체크 · 확인", "hook": "낚싯바늘 · 물림", "hourglass": "모래시계 · 기다림",
-    "magnifier": "돋보기 · 정리 · 무엇을 보나", "map": "지도 · 길잡이", "memo": "메모 · 적기", "question": "물음표 말풍선 · 왜", "ruler": "자 · 재 봤습니다", "scale": "저울 · 견주기", "theater": "무대 · 이런 장면", "target": "과녁 · 화살 · 실전처럼 해 보기", "p_target": "과녁에 꽂힌 화살(새 꼴)", "p_money": "띠 두른 지폐 묶음 · 금화", "p_gamepad": "게임 패드", "p_flag": "체크무늬 출발 깃발", "p_telescope": "세 발 받침 망원경", "p_compass": "나침반", "p_mirror": "주황 테 돋보기", "p_magnifier": "보라 테 돋보기", "p_clipboard": "클립보드 성적표(막대 · 꺾은선)", "p_report": "꺾은선 문서", "p_stethoscope": "청진기 · 막대 그래프", "p_compare": "견주는 막대 둘",
+    "magnifier": "돋보기 · 정리 · 무엇을 보나", "map": "지도 · 길잡이", "memo": "메모 · 적기", "question": "물음표 말풍선 · 왜", "ruler": "자 · 재 봤습니다", "scale": "저울 · 견주기", "theater": "무대 · 이런 장면", "p_target": "과녁에 꽂힌 화살(새 꼴)", "p_money": "띠 두른 지폐 묶음 · 금화", "p_gamepad": "게임 패드", "p_flag": "체크무늬 출발 깃발", "p_telescope": "세 발 받침 망원경", "p_compass": "나침반", "p_mirror": "주황 테 돋보기", "p_magnifier": "보라 테 돋보기", "p_clipboard": "클립보드 성적표(막대 · 꺾은선)", "p_report": "꺾은선 문서", "p_stethoscope": "청진기 · 막대 그래프", "p_compare": "견주는 막대 둘",
     # 소개 페이지
     "about_daily": "우체통 앞 상승이(낮) · 날마다 소식", "about_daily_night": "우체통 앞 상승이(밤)", "about_hero": "분석이 · 상승이 차트 탁자", "about_hero_v2": "셋이 나무 아래 탁자",
     "about_pick": "종이 더미 앞 상승이 · 고르기", "about_record": "서가 앞 하락이 · 상승이 · 기록", "about_rule": "해바라기 키 재기 · 규칙", "about_wait": "노을 길 상승이 · 하락이 · 기다림",

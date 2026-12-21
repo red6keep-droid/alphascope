@@ -631,26 +631,8 @@ def cards_part(title, icon, items, img_fmt, prefix, sizes=None):
     icon = 소품 그림 이름 또는 이미 그린 아이콘 HTML(`<` 로 시작)."""
     head = big_head(title, None if icon.startswith("<") else icon, "margin:18px 0 20px;padding-top:44px;border-top:2px dotted rgba(203,213,225,.7);",
                     icon=icon if icon.startswith("<") else None)
-    return head + icon_pick(icon) + f'<div style="margin:0 0 8px;">{pic_cards(items, img_fmt, prefix, sizes)}</div>'
+    return head + f'<div style="margin:0 0 8px;">{pic_cards(items, img_fmt, prefix, sizes)}</div>'
 
-
-# 구획 제목 아이콘 고르기(목업 전용, 고르면 뺌) — 사용자 소품 시트(course/icons/src/sheet_my_start.png)를 자른 후보
-ICON_PICK = {"chart": ("p_clipboard", "p_report", "p_stethoscope", "p_compare")}
-
-
-def icon_pick(icon):
-    """목업 전용 고르기 줄 — 제목 아래 후보 아이콘(지금 + 후보 넷)을 누르면 바로 위 제목 아이콘이 바뀐다."""
-    keys = ICON_PICK.get(icon)
-    if not keys:
-        return ""
-    opts = [("지금", icon)] + [(f"{'ABCD'[i]}안", k) for i, k in enumerate(keys)]
-    btns = "".join(
-        f'<button type="button" data-ip="{MI_IMG.format(k)}" onclick="var h=this.parentNode.previousElementSibling.querySelector(\'img\');h.src=this.dataset.ip;'
-        f'this.parentNode.querySelectorAll(\'button\').forEach(function(b){{b.style.borderColor=\'#E2E8F0\';}});this.style.borderColor=\'#EA580C\';" '
-        f'style="display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 4px;background:#fff;border:2px solid {"#EA580C" if i == 0 else "#E2E8F0"};border-radius:10px;font-size:12px;line-height:16px;color:#333;">'
-        f'{prop_icon(k, 36)}{lab}</button>'
-        for i, (lab, k) in enumerate(opts))
-    return f'<div data-icon-pick="1" style="display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin:-8px 0 16px;padding:8px;background:#FFF7ED;border-radius:12px;">{btns}</div>'
 
 
 def folds_part(title, rows):
@@ -775,7 +757,7 @@ def hold_hero(recv):
     hero = hero_part("my_hero_farm", HERO_SKY, '나는 주식을<br><span style="color:#EA580C;">잘하고</span> 있을까요?',
                      "보유 종목만 등록하면<br>내 투자를 매일 분석해 드려요!", hero_btn("보유 종목 등록", 'data-ms-add="1"'),
                      "회원가입 없이 바로 등록할 수 있어요.")
-    return (hero + cards_part("등록하면 이런 걸 알 수 있어요", "chart", [(q, d) for q, d, _, _ in HERO_ASK], MY_IMG, "my_good")
+    return (hero + cards_part("등록하면 이런 걸 알 수 있어요", "p_report", [(q, d) for q, d, _, _ in HERO_ASK], MY_IMG, "my_good")
             + folds_part("등록하면 볼 수 있는 5가지", WHAT_NEW)
             + foot_note(esc(WHAT_NEW_FOOT)) + recv
             + '<div style="height:12px;"></div>')
