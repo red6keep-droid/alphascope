@@ -640,15 +640,15 @@ def folds_part(title, rows):
     return head + fold_rows(rows)
 
 
-def steps_part(title, icon, items, icons, head_gap=14):
-    """head_gap = 구획 제목 아래 여백.
+def steps_part(title, icon, items, icons, head_gap=14, tint=None):
+    """head_gap = 구획 제목 아래 여백 · tint = 원 아이콘 (바탕, 선) 색 — 없으면 회색 기본형.
     걸음 줄 구획 = 구획 제목(앞 소품 아이콘 icon) + 세로로 이어진 걸음 줄(회색 원 아이콘 · 아이콘 사이 세로선 · 이름 16 굵게 · 설명 15) — 그림 카드보다 덜 내세우는 `하는 법` 자리."""
     head = big_head(title, icon, f"margin:49px 0 {head_gap}px;")
     n = len(items)
     rows = "".join(
         f'<div style="position:relative;display:flex;align-items:flex-start;gap:12px;padding:0 0 {0 if i == n - 1 else 22}px;">'
         + ("" if i == n - 1 else '<span aria-hidden="true" style="position:absolute;left:15px;top:32px;bottom:0;width:2px;background:#E2E8F0;"></span>')
-        + dk.soft_icon(icons[i], 32)
+        + (dk.soft_icon(icons[i], 32, *tint) if tint else dk.soft_icon(icons[i], 32))
         + f'<span style="min-width:0;flex:1 1 auto;padding-top:4px;"><span style="display:block;font-size:16px;line-height:24px;font-weight:700;color:#111;word-break:keep-all;">{esc(q)}</span>'
         f'<span style="display:block;margin-top:2px;font-size:15px;line-height:22px;color:#333;white-space:normal;word-break:keep-all;">{esc(d)}</span></span></div>'
         for i, (q, d) in enumerate(items))
@@ -756,7 +756,7 @@ def hold_hero(recv):
     hero = hero_part("my_hero_farm", HERO_SKY, '나는 주식을<br><span style="color:#EA580C;">잘하고</span> 있을까요?',
                      "보유 종목만 등록하면<br>내 투자를 매일 분석해 드려요!", hero_btn("보유 종목 등록", 'data-ms-add="1"'),
                      "회원가입 없이 바로 등록할 수 있어요.")
-    return (hero + cards_part("등록하면 이런 걸 알 수 있어요", "bulb", [(q, d) for q, d, _, _ in HERO_ASK], MY_IMG, "my_good")
+    return (hero + cards_part("등록하면 이런 걸 알 수 있어요", "chart", [(q, d) for q, d, _, _ in HERO_ASK], MY_IMG, "my_good")
             + folds_part("등록하면 볼 수 있는 5가지", WHAT_NEW)
             + foot_note(esc(WHAT_NEW_FOOT)) + recv
             + '<div style="height:12px;"></div>')
@@ -1025,6 +1025,7 @@ FC_GET = (("내 생각은 실제로 맞았을까?", "금액을 걸지 않고, �
           ("나는 어떤 투자자일까?", "쌓인 기록으로 내가 자주 고르는 이유와 잘 맞히는 쪽을 보여 줍니다."),
           ("다른 회원은 어떻게 생각할까?", "같은 종목을 나와 반대로 본 회원의 이유를 나란히 봅니다."))
 FC_GET_SIZE = (82, 77, 91, 91)   # 카드 그림 크기 — 맞았을까 10% · 근거 15% 작게 → 넷 다 10% 더 작게(12-21 사용자)
+STEP_TINT = ("#FFEDD5", "#EA580C")   # 걸음 줄 원 아이콘 = 연한 주황 바탕 · 주황 선(제목 강조 · 쓰기 버튼과 같은 주황)
 FC_HOW_ICON = ("target", "trend", "news", "calendar")   # 쓰는 법 걸음 줄 앞 아이콘 — 대상 · 방향과 폭 · 이유 · 결과
 FC_HOW = (("전망할 종목을 골라 보세요", "지수 · 업종 · 개별 종목 가운데 내 생각을 걸어 볼 대상을 고릅니다."),
           ("얼마나 오를지, 내릴지 정해 보세요", "방향 · 폭 · 기간을 정합니다. 예를 들어 1개월 안에 5% 이상 상승처럼요. 지난 10년에 그만큼 움직인 횟수도 함께 보입니다."),
@@ -1043,18 +1044,18 @@ FC_HERO = ("my_fc_hero_3", "#E2EADD")   # 상단 판 그림 = 들판 위 첫 장
 
 def fc_empty():
     """로그인 안 함 · 아직 쓴 시나리오 없음 — 보유 종목 빈 화면 · 모의투자 시작 전과 같은 차례:
-    상단 판(들판 위 첫 장 그림 · 큰 제목 · 보조 문장 · `내 전망 시나리오 쓰기`) → 그림 카드 `쓰면 이런 게 좋아요`
-    → 걸음 줄 `이렇게 써 보세요`(앞 메모 아이콘 · 제목 아래 여백 15 더함) → 회색 판 묻고 답하기 `쓰기 전에 궁금한 것`(앞 물음표 아이콘). 구획마다 꼴을 달리한다(12-21 사용자).
+    상단 판(들판 위 첫 장 그림 · 큰 제목 · 보조 문장 · `내 전망 시나리오 쓰기`, 버튼 아래 작은 줄 없음) → 그림 카드 `쓰면 이런 게 좋아요`(앞 돋보기)
+    → 걸음 줄 `이렇게 써 보세요`(앞 메모 아이콘 · 제목 아래 여백 15 더함 · 원 아이콘 연한 주황) → 회색 판 묻고 답하기 `쓰기 전에 궁금한 것`(앞 물음표 아이콘). 구획마다 꼴을 달리한다(12-21 사용자).
     보조 문장 = 맞춰 가며 투자 감각을 키운다(12-21 사용자 문구 그대로 — 다큐 · 영화 비유는 라벨 설명 없이 읽으면 어색해 뺌)."""
     img, sky = FC_HERO
     pen = '<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M14 6l4 4"/>'
     btn = hero_btn(f'<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true" style="flex:none;display:block;margin-right:6px;">{pen}</svg>내 전망 시나리오 쓰기',
                    f'href="{FC}mock_myfc_write-d.html"')
     return (hero_part(img, sky, '내가 생각한 <span style="color:#EA580C;">전망</span><br><span style="color:#EA580C;">시나리오</span>를 써 보세요',
-                      "전망 시나리오를 맞춰 가며<br>내 투자 감각을 키워 보세요!", btn, "처음엔 안 맞는 게 당연해요.",
+                      "전망 시나리오를 맞춰 가며<br>내 투자 감각을 키워 보세요!", btn,
                       family="my_fc_title", bleed_top=0, sticky=True)
-            + cards_part("쓰면 이런 게 좋아요", "bulb", FC_GET, MY_IMG, "my_fc_get", FC_GET_SIZE)
-            + steps_part("전망 시나리오 이렇게 써 보세요", "memo", FC_HOW, FC_HOW_ICON, 14 + 15)
+            + cards_part("쓰면 이런 게 좋아요", "magnifier", FC_GET, MY_IMG, "my_fc_get", FC_GET_SIZE)
+            + steps_part("전망 시나리오 이렇게 써 보세요", "memo", FC_HOW, FC_HOW_ICON, 14 + 15, STEP_TINT)
             + qa_part("쓰기 전에 궁금한 것", FC_ASK)
             + foot_note(esc(FC_SEE_FOOT)) + '<div style="height:12px;"></div>')
 
@@ -1233,7 +1234,7 @@ def invest_start():
                "공개하지 않으면 모든 기록이 이 브라우저에만 남습니다."])]
 
     return (hero
-            + cards_part("실전처럼 투자해 보세요", dk.soft_icon("target", 36), steps, MI_IMG, "mi_how")   # 제목 앞 = 공용 과녁 아이콘(원형) — 위 점선은 하늘색 판이 흰색으로 끝나는 자리
+            + cards_part("실전처럼 투자해 보세요", "target", steps, MI_IMG, "mi_how")   # 제목 앞 = 과녁 소품 아이콘 — 위 점선은 하늘색 판이 흰색으로 끝나는 자리
             + folds_part("실전과 같은 규칙", rules)   # 아래 시작 버튼은 뺌 (12-18 사용자)
             + start_motion())
 
