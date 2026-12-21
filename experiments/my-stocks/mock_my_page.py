@@ -564,10 +564,10 @@ def record_tabs(rec, by_sym, avg_map, why=None, paid=True, tail="", switch=True,
 ORANGE = "#F97316"   # 빈 화면 주황 버튼 = 모의투자 빈 지갑 `종목 찾아보기` 와 같은 색
 
 
-def orange_btn(label, glyph, attrs=""):
-    """빈 화면 가운데 주황 버튼 — 앞에 선 그림 18 · 폭 52% (12-18 사용자)."""
+def orange_btn(label, glyph, attrs="", wide=False):
+    """빈 화면 가운데 주황 버튼 — 앞에 선 그림 18 · 폭 52% (12-18 사용자). wide = 글이 길어 30 넓게(내가 쓴 글 로그인 · 전망 쓰기)."""
     icon = (f'<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true" style="flex:none;display:block;">{glyph}</svg>')
-    return (f'<a {attrs} role="button" style="{dk.BTN_GO}display:flex;align-items:center;justify-content:center;gap:6px;width:52%;'
+    return (f'<a {attrs} role="button" style="{dk.BTN_GO}display:flex;align-items:center;justify-content:center;gap:6px;{"width:calc(52% + 30px);box-sizing:border-box;" if wide else "width:52%;"}'
             f'margin:14px auto 0;font-size:16px;line-height:24px;padding:11px 12px;text-decoration:none;background:{ORANGE};border-color:{ORANGE};color:#fff;">{icon}<span>{esc(label)}</span></a>')
 
 
@@ -575,9 +575,10 @@ def empty_screen(head, img, btn, dots=(), extra="", center=False):
     """빈 탭 첫 화면 — 제목 두 줄 → 캐릭터 그림 → 가운데 버튼 (12-18 사용자).
       center = 모의투자 빈 탭(거래 · 수익 · 뉴스 · 알림 · 세금)처럼 화면 세로 가운데 — 아래에 아무것도 없는 탭(관심 종목 · 내가 쓴 글).
       dots = 회색 카드 안내 줄, extra = 버튼 아래 한 줄. 둘 다 보유 종목 탭에만 쓴다.
-      그림 = my-stocks/output/img/{img}.webp — 아직 없으면 모의투자 빈 탭 그림을 임시로 쓴다."""
-    f = os.path.join(os.path.dirname(os.path.abspath(__file__)), "output", "img", f"{img}.webp")
-    src = MY_IMG.format(img) if os.path.exists(f) else MI_IMG.format("mi_empty_news")
+      그림 = my-stocks/output/img/{img}.webp — img 가 여럿이면 있는 첫 그림, 하나도 없으면 모의투자 빈 탭 그림을 임시로 쓴다."""
+    have = [n for n in ((img,) if isinstance(img, str) else img)
+            if os.path.exists(os.path.join(os.path.dirname(os.path.abspath(__file__)), "output", "img", f"{n}.webp"))]
+    src = MY_IMG.format(have[0]) if have else MI_IMG.format("mi_empty_news")
     dot_rows = "".join(f'<span style="display:flex;align-items:flex-start;gap:7px;{"" if j == 0 else "margin-top:6px;"}">'
                        f'<span aria-hidden="true" style="flex:none;width:3px;height:3px;border-radius:50%;background:#333;margin-top:10px;"></span>'
                        f'<span style="min-width:0;">{esc(x)}</span></span>' for j, x in enumerate(dots))
@@ -594,8 +595,7 @@ def empty_screen(head, img, btn, dots=(), extra="", center=False):
 
 def hold_empty():
     """보유 종목이 비었을 때 = 텃밭 그림 꼴(12-20 사용자가 시안 셋 가운데 고름 — 시상대 · 건강검진 · 그림 없는 꼴은 휴지통)."""
-    recv = (f'<p style="{MS.SMALL}text-align:center;padding-left:0;margin:30px 0 0;">다른 기기에서 쓰던 내용이 있나요? '
-            f'<a href="{RECV_PAGE}" style="{WG.M.A2HS_BTN}text-decoration:none;">받아 오기</a></p>')   # 버튼 = 관심 종목 아래 `홈 화면에 추가` 와 같은 꼴(A2HS_BTN — 둘이 늘 같이 바뀐다)
+    recv = foot_note(f'다른 기기에서 쓰던 내용이 있나요? <a href="{RECV_PAGE}" style="{WG.M.A2HS_BTN}text-decoration:none;">받아 오기</a>', center=True, margin="30px 0 0")   # 버튼 = 관심 종목 아래 `홈 화면에 추가` 와 같은 꼴(A2HS_BTN — 둘이 늘 같이 바뀐다)
     return hold_hero(recv)
 
 
@@ -608,18 +608,42 @@ HERO_ASK = (("지수에 넣었다면 어땠나?", "매수일마다 같은 금액
 
 
 def fold_rows(rules):
-    """모의투자 시작 전 `실전과 같은 규칙` 과 같은 꼴 — 위아래 구분선만(카드 아님) · 줄 = 회색 원 아이콘 · 이름 · 오른쪽 접기 버튼, 누르면 점 줄."""
-    def row(i, k, name, lines):
+    """접는 줄 묶음 — 위아래 구분선만(카드 아님) · 줄 = 회색 원 아이콘 · 이름 · (오른쪽 짧은 말) · 접기 버튼, 누르면 점 줄.
+    줄 = (아이콘, 이름, 점 줄) 또는 (아이콘, 이름, 짧은 말, 점 줄) — 보유 종목 빈 화면 · 모의투자 시작 전 · 내 전망 빈 화면이 같이 쓴다."""
+    def row(i, k, name, *rest):
+        short, lines = (rest[0], rest[1]) if len(rest) == 2 else ("", rest[0])
+        right = (f'<span style="display:flex;align-items:center;gap:10px;"><span style="font-size:15px;line-height:22px;color:#333;white-space:nowrap;">{esc(short)}</span>{dk.fold_btn()}</span>'
+                 if short else dk.fold_btn())
         dots = "".join(f'<span style="display:flex;align-items:flex-start;gap:7px;{"" if j == 0 else "margin-top:6px;"}">'
                        f'<span aria-hidden="true" style="flex:none;width:3px;height:3px;border-radius:50%;background:#333;margin-top:10px;"></span>'
                        f'<span style="min-width:0;">{esc(x)}</span></span>' for j, x in enumerate(lines))
         return (f'<details data-acc="1" style="display:block;{"" if i == 0 else dk.MULTI_SEP}">'
                 f'<summary style="list-style:none;cursor:pointer;{dk.MULTI_ROW.replace("padding:19px 12px;", "padding:10px 0 10px 7px;")}">'
                 f'<span style="display:flex;align-items:center;gap:6px;font-size:16px;line-height:24px;font-weight:700;color:#111;">{dk.soft_icon(k)}{esc(name)}</span>'
-                f'{dk.fold_btn()}</summary>'
+                f'{right}</summary>'
                 f'<div style="padding:5px 12px 19px 17px;font-size:15px;line-height:22px;color:#333;white-space:normal;word-break:keep-all;">{dots}</div></details>')
     return ('<div style="margin:0 0 8px;border-top:1px solid #E2E8F0;border-bottom:1px solid #E2E8F0;">'
             + "".join(row(i, *r) for i, r in enumerate(rules)) + '</div>')
+
+
+def cards_part(title, icon, items, img_fmt, prefix):
+    """그림 카드 구획 = 점선 위 구획 제목(앞 아이콘 36) + 그림 카드 줄 — 보유 종목 빈 화면 · 모의투자 시작 전 · 내 전망 빈 화면.
+    icon = 소품 그림 이름 또는 이미 그린 아이콘 HTML(`<` 로 시작)."""
+    head = big_head(title, None if icon.startswith("<") else icon, "margin:18px 0 20px;padding-top:44px;border-top:2px dotted rgba(203,213,225,.7);",
+                    icon=icon if icon.startswith("<") else None)
+    return head + f'<div style="margin:0 0 8px;">{pic_cards(items, img_fmt, prefix)}</div>'
+
+
+def folds_part(title, rows):
+    """접는 줄 구획 = 저울 아이콘 구획 제목(위 여백 49) + 접는 줄 묶음 — cards_part 아래에 온다."""
+    head = big_head(title, "scale", "margin:49px 0 10px;").replace("border-radius:0;", "border-radius:0;position:relative;top:-2px;", 1)
+    return head + fold_rows(rows)
+
+
+def foot_note(text, center=False, margin="10px 0 0"):
+    """구획 아래 작은 회색 글 한 줄(HTML) — center = 가운데(버튼 아래), 아니면 기준선 들여쓰기."""
+    pos = "text-align:center;padding-left:0;" if center else f"padding:0 {dk.ALIGN_PX}px;word-break:keep-all;"
+    return f'<p style="{MS.SMALL}{pos}margin:{margin};">{text}</p>'
 
 
 def pic_cards(items, img_fmt, prefix):
@@ -662,13 +686,10 @@ def hold_hero(recv):
             f'<div style="font-size:38px;line-height:48px;font-weight:400;font-synthesis:none;font-family:\'MY Title\',\'Noto Sans KR\',system-ui,-apple-system,sans-serif;color:#0F172A;margin-top:-16px;position:relative;word-break:keep-all;letter-spacing:-0.5px;">'
             f'나는 주식을<br><span style="color:#EA580C;">잘하고</span> 있을까요?</div>'
             f'<div style="font-size:18px;line-height:27px;font-weight:700;color:#0F172A;margin:10px 0 0;">보유 종목만 등록하면<br>내 투자를 매일 분석해 드려요!</div>'
-            + btn + f'<p style="{MS.SMALL}text-align:center;padding-left:0;margin:12px 0 0;">회원가입 없이 바로 등록할 수 있어요.</p></div></div>')
-    ask = pic_cards([(q, d) for q, d, _, _ in HERO_ASK], MY_IMG, "my_good")
-    ask_head = big_head("등록하면 이런 걸 알 수 있어요", "bulb", "margin:18px 0 20px;padding-top:44px;border-top:2px dotted rgba(203,213,225,.7);")
-    what_head = big_head("등록하면 볼 수 있는 5가지", "scale", "margin:49px 0 10px;").replace("border-radius:0;", "border-radius:0;position:relative;top:-2px;", 1)
-    return (hero + ask_head + f'<div style="margin:0 0 8px;">{ask}</div>'
-            + what_head + fold_rows(WHAT_NEW)
-            + f'<p style="{MS.SMALL}margin:10px 0 0;padding:0 {dk.ALIGN_PX}px;word-break:keep-all;">{esc(WHAT_NEW_FOOT)}</p>' + recv
+            + btn + foot_note("회원가입 없이 바로 등록할 수 있어요.", center=True, margin="12px 0 0") + '</div></div>')
+    return (hero + cards_part("등록하면 이런 걸 알 수 있어요", "bulb", [(q, d) for q, d, _, _ in HERO_ASK], MY_IMG, "my_good")
+            + folds_part("등록하면 볼 수 있는 5가지", WHAT_NEW)
+            + foot_note(esc(WHAT_NEW_FOOT)) + recv
             + '<div style="height:12px;"></div>')
 
 
@@ -950,16 +971,12 @@ def fc_empty():
     아래 = 보유 종목 빈 화면 · 모의투자 시작 전과 같은 차례(그림 카드 `이렇게 써요` → 접는 줄 `쓰면 볼 수 있는 4가지`).
     그림 = my_empty_fc.webp 가 생기면 그것, 없으면 내가 쓴 글 그림(연필 든 상승이 · 엎드린 하락이)을 임시로."""
     pen = '<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M14 6l4 4"/>'
-    btn = orange_btn("내 전망 시나리오 쓰기", pen, f'href="{FC}mock_myfc_write-d.html"').replace("width:52%;", "width:calc(52% + 30px);box-sizing:border-box;", 1)   # 글이 길어 30 넓게 = 내가 쓴 글 로그인 버튼과 같은 폭
-    img = "my_empty_fc" if os.path.exists(os.path.join(os.path.dirname(os.path.abspath(__file__)), "output", "img", "my_empty_fc.webp")) else "my_empty_posts"
-    top = empty_screen("아직 쓴 시나리오가 없네요.<br>가볍게 한 편 써 보세요!", img, btn,
-                       extra=f'<p style="{MS.SMALL}text-align:center;padding-left:0;margin:12px 0 0;">처음엔 안 맞는 게 당연합니다.</p>')
-    how_head = big_head("이렇게 써요", None, "margin:18px 0 20px;padding-top:44px;border-top:2px dotted rgba(203,213,225,.7);", icon=dk.soft_icon("target", 36))
-    see_head = big_head("쓰면 볼 수 있는 4가지", "scale", "margin:49px 0 10px;").replace("border-radius:0;", "border-radius:0;position:relative;top:-2px;", 1)
-    return (top + how_head + f'<div style="margin:0 0 8px;">{pic_cards(FC_HOW, MY_IMG, "my_fc_how")}</div>'
-            + see_head + fold_rows(FC_SEE)
-            + f'<p style="{MS.SMALL}margin:10px 0 0;padding:0 {dk.ALIGN_PX}px;word-break:keep-all;">{esc(FC_SEE_FOOT)}</p>'
-            + '<div style="height:12px;"></div>')
+    btn = orange_btn("내 전망 시나리오 쓰기", pen, f'href="{FC}mock_myfc_write-d.html"', wide=True)
+    return (empty_screen("아직 쓴 시나리오가 없네요.<br>가볍게 한 편 써 보세요!", ("my_empty_fc", "my_empty_posts"), btn,
+                         extra=foot_note("처음엔 안 맞는 게 당연합니다.", center=True, margin="12px 0 0"))
+            + cards_part("이렇게 써요", dk.soft_icon("target", 36), FC_HOW, MY_IMG, "my_fc_how")
+            + folds_part("쓰면 볼 수 있는 4가지", FC_SEE)
+            + foot_note(esc(FC_SEE_FOOT)) + '<div style="height:12px;"></div>')
 
 
 def fc_body(name):
@@ -1136,7 +1153,6 @@ def invest_start():
     steps = [("종목 페이지에서 거래해 보세요", "종목 페이지 아래 모의투자 줄에서 수량을 넣어 주문합니다."),   # 제목 = 사용자 문구 그대로 (12-20)
              ("장이 끝나면 체결됩니다", "주문한 뒤 처음 오는 장 마감 종가로 체결됩니다."),
              ("MY 페이지에서 확인해 보세요", "자산 · 수익 · 거래가 매일 쌓이고, 시장과 나란히 비교됩니다.")]
-    steps_html = f'<div style="margin:0 0 8px;">{pic_cards(steps, MI_IMG, "mi_how")}</div>'   # 보유 종목 빈 화면 좋은 점 카드와 같은 꼴 (12-20 사용자)
     # 줄마다 = 앞 아이콘 · 이름 · 오른쪽 짧은 말 + 공식 접기 버튼, 누르면 옛 ? 툴팁 내용이 줄 아래로 펼쳐짐 (12-18 사용자)
     rules = [("pie", "수수료 · 세금 내기", "실전처럼 뗍니다",
               ["매매 수수료 : 키움증권 앱 기본, 한국 0.015% · 미국 0.25%", "환전 비용 : 1%", "증권거래세 : 한국 주식 매도 금액의 0.20%",
@@ -1147,22 +1163,9 @@ def invest_start():
               ["설정에서 내 수익 공개를 켠 회원만 순위에 오릅니다(별명과 성적만 보임).", "공개한 참가자가 100명이 되면 열립니다.",
                "공개하지 않으면 모든 기록이 이 브라우저에만 남습니다."])]
 
-    def rule_row(i, k, name, short, lines):
-        dots = "".join(f'<span style="display:flex;align-items:flex-start;gap:7px;{"" if j == 0 else "margin-top:6px;"}">'
-                       f'<span aria-hidden="true" style="flex:none;width:3px;height:3px;border-radius:50%;background:#333;margin-top:10px;"></span>'
-                       f'<span style="min-width:0;">{esc(x)}</span></span>' for j, x in enumerate(lines))
-        return (f'<details data-acc="1" style="display:block;{"" if i == 0 else dk.MULTI_SEP}">'
-                f'<summary style="list-style:none;cursor:pointer;{dk.MULTI_ROW.replace("padding:19px 12px;", "padding:10px 0 10px 7px;")}">'
-                f'<span style="display:flex;align-items:center;gap:6px;font-size:16px;line-height:24px;font-weight:700;color:#111;">{dk.soft_icon(k)}{esc(name)}</span>'   # 앞 = 기본형 회색 원 아이콘 (12-18 사용자)
-                f'<span style="display:flex;align-items:center;gap:10px;"><span style="font-size:15px;line-height:22px;color:#333;white-space:nowrap;">{esc(short)}</span>{dk.fold_btn()}</span></summary>'
-                f'<div style="padding:5px 12px 19px 17px;font-size:15px;line-height:22px;color:#333;white-space:normal;">{dots}</div></details>')
-    rule_rows = "".join(rule_row(i, *r) for i, r in enumerate(rules))
-    card = lambda h: f'<div style="margin:0 0 8px;border-top:1px solid #E2E8F0;border-bottom:1px solid #E2E8F0;">{h}</div>'   # 카드 아님 = 위아래 구분선만, 줄 사이 구분선 (12-18 사용자)   # noqa: E731
-    rule_head = big_head("실전과 같은 규칙", "scale", "margin:49px 0 10px;").replace("border-radius:0;", "border-radius:0;position:relative;top:-2px;", 1)   # 제목 앞 저울 · 위 여백 +15 · 글자 19 → 21 · 아이콘 26 → 31 (12-18 사용자)
-    how_head = big_head("실전처럼 투자해 보세요", None, "margin:18px 0 20px;padding-top:44px;border-top:2px dotted rgba(203,213,225,.7);", icon=dk.soft_icon("target", 36))   # 제목 앞 = 공용 과녁 아이콘(원형, 12-20 사용자) — 위 구분선은 하늘색 판이 흰색으로 끝나는 자리라 빼고 판 끝이 경계
     return (hero
-            + how_head + steps_html
-            + rule_head + card(rule_rows)   # 아래 시작 버튼은 뺌 (12-18 사용자)
+            + cards_part("실전처럼 투자해 보세요", dk.soft_icon("target", 36), steps, MI_IMG, "mi_how")   # 제목 앞 = 공용 과녁 아이콘(원형) — 위 점선은 하늘색 판이 흰색으로 끝나는 자리
+            + folds_part("실전과 같은 규칙", rules)   # 아래 시작 버튼은 뺌 (12-18 사용자)
             + start_motion())
 
 
