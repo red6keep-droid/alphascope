@@ -16,7 +16,7 @@
     내가 쓴 글  = 댓글 프로필 화면의 `내가 쓴 글 | 댓글` 그대로(comments/mock_comments.profile_page) / 로그인 안 함 = 로그인 안내
   따로 페이지 (제목 글자 · 뒤로 가기 = MY)
     뉴스 -news  = 1단 탭 뉴스 · 일정. 뉴스 = 종목 고르기(전체 · 보유 종목마다) + 종목 페이지 뉴스 구획 꼴, 일정 = 실적 발표 날짜 · D-10 라벨
-    내 전망 -fc = 1단 탭 기록 · 성적표(전망 시나리오 `내 기록` 본문 그대로) / 로그인 안 함(-fc-empty) = 하락이 권유 말풍선
+    내 전망 -fc = 1단 탭 기록 · 성적표(전망 시나리오 `내 기록` 본문 그대로) / 로그인 안 함(-fc-empty) = 빈 화면(제목 · 그림 · 쓰기 버튼) + 이렇게 써요 · 볼 수 있는 4가지
     모의투자 -invest = 1단 탭 자산(미국 · 한국 · 자산 · 현금) · 거래(매수 · 매도 · 미체결) · 수익 · 뉴스(뉴스 · 일정) · 알림 · 세금 · 순위 · 설정
   설정(톱니바퀴) = 창 하나 — 프로필 편집 · 홈 첫 화면 · 다른 기기로 옮기기 · 로그아웃(또는 로그인) · 이 브라우저에서 모두 지우기
 회원 예시 = 댓글 · 전망 목업과 같은 `주린이탈출`(오리 캐릭터 a12). 저장은 이 브라우저(보유 · 관심 종목 · 설정), 글 · 전망은 서버. 인터넷 · AI 0.
@@ -93,7 +93,7 @@ FC_GRADE = (f'<span class="mf-gr is-big" style="display:inline-flex;align-items:
             f'<span style="display:inline-flex;margin-right:4px;"><span class="gi gi-1" style="width:18px;height:18px;">'
             f'<img src="{FC}grade/g1.png" alt=""></span></span>작가 지망생</span>')   # 예시 회원 = 첫 등급(GRADES[0])
 EMPTY_PAGE = "mock_my-page-empty-farm.html"   # 처음 온 사람 = 텃밭 그림 꼴(12-20 사용자 고름)
-FC_PAGE_EMPTY = "mock_my-page-fc-empty.html"   # 로그인 안 함 = 권유 말풍선
+FC_PAGE_EMPTY = "mock_my-page-fc-empty.html"   # 로그인 안 함 = fc_empty
 ICON_INVEST = dk.ICON_GLYPHS["trend"]   # 모의투자 = 상승 그래프(viewBox 16, 12-16 사용자: 지갑 → 그래프 상승)
 # MY 쪽 하단 메뉴(12-16 사용자): MY · 모의투자 · 내 전망 · 뉴스 화면에 들어오면 `홈 · MY · 모의투자 · 내 전망 · 뉴스`, 오른쪽 토글 = 기본 메뉴(홈 · 증시 리포트 · 종목 · 증시 전망 · MY)와 바꿔 보기.
 #   토글 꼴 = 옛 모의투자 목업 `하단 메뉴 두 줄`의 세로 알약(mock_invest.NAV_CSS) 그대로. MY 쪽 화면은 열 때마다 MY 메뉴로 시작(고른 줄을 기억하지 않음)
@@ -924,13 +924,42 @@ def posts_tab(signed):
 def fc_tab(signed):
     """전망 시나리오 `내 기록` 화면 본문 그대로(맞힌 전망 카드 · 달마다 목록 · 쪽 번호, 기록 | 성적표 탭). 별명 줄은 MY 제목 줄과 겹쳐 뺀다."""
     if not signed:
-        return (f'<a data-mock="1" style="display:flex;align-items:center;gap:10px;margin:24px 0 0;color:inherit;text-decoration:none;cursor:pointer;">'
-                f'<img src="{FC}grade/down_thumb.webp" alt="하락이" width="56" height="56" style="flex:none;display:block;width:56px;height:56px;">'
-                f'<span style="position:relative;flex:1;min-width:0;padding:10px 14px;border-radius:12px;background:#F1F5F9;color:#111;font-size:16px;line-height:24px;">'
-                f'<span style="position:absolute;left:-6px;top:50%;margin-top:-6px;width:12px;height:12px;background:#F1F5F9;transform:rotate(45deg);"></span>'
-                f'<span style="position:relative;display:block;">아직 올린 시나리오가 없습니다.</span>'
-                f'<span style="position:relative;display:block;font-weight:700;">가볍게 한 편 써 보세요. 처음엔 안 맞는 게 당연합니다.</span></span></a>')
+        return fc_empty()
     return subtabs("fc", [("기록", fc_body("mock_myfc_mine.html")), ("성적표", fc_body("mock_myfc_report.html"))], top=16)
+
+
+# 내 전망 시나리오 빈 화면 (12-21 사용자: 내가 쓴 글 빈 화면처럼 제목 두 줄 · 상승이 · 하락이 그림 · 주황 버튼, 그 아래 쓰는 법 · 볼 수 있는 것)
+FC_HOW = (("무엇을 볼지 고르세요", "지수 · 업종 · 개별 종목 가운데 하나를 고릅니다."),
+          ("방향 · 폭 · 기간을 정하세요", "몇 % 오를지 내릴지, 1 · 2 · 3개월 가운데 언제까지인지 고릅니다. 지난 10년에 그만큼 움직인 횟수도 함께 보입니다."),
+          ("근거를 골라 이야기로 적으세요", "최근 기사 · 데이터에서 근거를 고르고, 내 생각을 한 편의 시나리오로 남깁니다."),
+          ("정한 날이 되면 결과가 나옵니다", "정한 날까지 종가가 그 폭에 이르렀는지 저절로 확인해 기록에 남깁니다."))
+FC_SEE = (("bars", "기록 · 점수", ("쓴 시나리오가 달마다 모이고, 맞힌 결과가 점수로 쌓입니다",
+                                 "다음 라벨까지 남은 점수를 막대로 보여 줍니다")),
+          ("pie", "성적표", ("맞힌 비율을 대상 · 기간 · 방향마다 나눠 보여 줍니다",
+                            "자신감을 크게 건 시나리오일수록 더 맞았는지 확인할 수 있습니다")),
+          ("target", "라벨 8단계", ("작가 지망생에서 시작해 거장까지 8단계입니다",
+                                   "높은 단계는 점수만으로 오를 수 없고, 운으로 기대되는 것보다 훨씬 많이 맞혀야 오릅니다",
+                                   "라벨은 별명 옆에 붙어 댓글 · 순위에서도 보입니다")),
+          ("news", "다른 회원의 시나리오", ("같은 대상을 두고 다른 회원이 쓴 시나리오와 근거를 모아 봅니다",
+                                           "좋아요 · 싫어요로 의견을 남길 수 있습니다")))
+FC_SEE_FOOT = "Google 계정으로 로그인하면 쓸 수 있습니다. 성적표는 공개를 켜야 다른 회원에게 보입니다."
+
+
+def fc_empty():
+    """로그인 안 함 · 아직 쓴 시나리오 없음 — 위 = 내가 쓴 글 빈 화면과 같은 꼴(제목 두 줄 · 그림 · 주황 버튼),
+    아래 = 보유 종목 빈 화면 · 모의투자 시작 전과 같은 차례(그림 카드 `이렇게 써요` → 접는 줄 `쓰면 볼 수 있는 4가지`).
+    그림 = my_empty_fc.webp 가 생기면 그것, 없으면 내가 쓴 글 그림(연필 든 상승이 · 엎드린 하락이)을 임시로."""
+    pen = '<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M14 6l4 4"/>'
+    btn = orange_btn("내 전망 시나리오 쓰기", pen, f'href="{FC}mock_myfc_write.html"').replace("width:52%;", "width:calc(52% + 30px);box-sizing:border-box;", 1)   # 글이 길어 30 넓게 = 내가 쓴 글 로그인 버튼과 같은 폭
+    img = "my_empty_fc" if os.path.exists(os.path.join(os.path.dirname(os.path.abspath(__file__)), "output", "img", "my_empty_fc.webp")) else "my_empty_posts"
+    top = empty_screen("아직 쓴 시나리오가 없네요.<br>가볍게 한 편 써 보세요!", img, btn,
+                       extra=f'<p style="{MS.SMALL}text-align:center;padding-left:0;margin:12px 0 0;">처음엔 안 맞는 게 당연합니다.</p>')
+    how_head = big_head("이렇게 써요", None, "margin:18px 0 20px;padding-top:44px;border-top:2px dotted rgba(203,213,225,.7);", icon=dk.soft_icon("target", 36))
+    see_head = big_head("쓰면 볼 수 있는 4가지", "scale", "margin:49px 0 10px;").replace("border-radius:0;", "border-radius:0;position:relative;top:-2px;", 1)
+    return (top + how_head + f'<div style="margin:0 0 8px;">{pic_cards(FC_HOW, MY_IMG, "my_fc_how")}</div>'
+            + see_head + fold_rows(FC_SEE)
+            + f'<p style="{MS.SMALL}margin:10px 0 0;padding:0 {dk.ALIGN_PX}px;word-break:keep-all;">{esc(FC_SEE_FOOT)}</p>'
+            + '<div style="height:12px;"></div>')
 
 
 def fc_body(name):
@@ -1519,7 +1548,7 @@ def news_page(held):
 
 def fc_page(signed):
     """`내 전망` 페이지 (12-16 사용자: MY 탭에서 따로 한 페이지로). 1단 탭 = 기록 · 성적표 — 모의투자처럼 탭 단계를 하나 올림.
-    로그인 안 함 = 하락이 권유 말풍선 한 화면."""
+    로그인 안 함 = fc_empty (내가 쓴 글 빈 화면 꼴 + 쓰는 법 · 볼 수 있는 것)."""
     if not signed:
         return '<span data-lead="1" hidden></span>' + fc_tab(False)
     return ('<span data-lead="1" hidden></span>'
