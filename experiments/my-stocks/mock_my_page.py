@@ -640,8 +640,9 @@ def folds_part(title, rows):
     return head + fold_rows(rows)
 
 
-def steps_part(title, icon, items, icons, bottom=8):
-    """걸음 줄 구획 = 구획 제목(앞 소품 아이콘 icon) + 세로로 이어진 걸음 줄(회색 원 아이콘 · 아이콘 사이 세로선 · 이름 16 굵게 · 설명 15) — 그림 카드보다 덜 내세우는 `하는 법` 자리."""
+def steps_part(title, icon, items, icons, pad_bottom=0):
+    """pad_bottom = 아래 안쪽 여백 — 바깥 여백은 다음 구획 제목 위 여백(49)과 겹쳐 사라져서 안쪽으로 준다.
+    걸음 줄 구획 = 구획 제목(앞 소품 아이콘 icon) + 세로로 이어진 걸음 줄(회색 원 아이콘 · 아이콘 사이 세로선 · 이름 16 굵게 · 설명 15) — 그림 카드보다 덜 내세우는 `하는 법` 자리."""
     head = big_head(title, icon, "margin:49px 0 14px;")
     n = len(items)
     rows = "".join(
@@ -651,7 +652,7 @@ def steps_part(title, icon, items, icons, bottom=8):
         + f'<span style="min-width:0;flex:1 1 auto;padding-top:4px;"><span style="display:block;font-size:16px;line-height:24px;font-weight:700;color:#111;word-break:keep-all;">{esc(q)}</span>'
         f'<span style="display:block;margin-top:2px;font-size:15px;line-height:22px;color:#333;white-space:normal;word-break:keep-all;">{esc(d)}</span></span></div>'
         for i, (q, d) in enumerate(items))
-    return head + f'<div style="margin:0 0 {bottom}px;padding:0 {dk.ALIGN_PX}px;">{rows}</div>'
+    return head + f'<div style="margin:0 0 8px;padding:0 {dk.ALIGN_PX}px {pad_bottom}px;">{rows}</div>'
 
 
 def qa_part(title, rows):
@@ -1020,7 +1021,7 @@ def fc_tab(signed):
 # 내 전망 시나리오 처음 화면 (12-21 사용자: 상단 판 → 쓰면 얻는 것 → 쓰는 법 — 얻는 것이 쓰는 법보다 먼저)
 # 얻는 것 넷 = 느낌이 또렷해진다 · 금액을 걸지 않고 결과를 본다 · 다른 회원의 생각 · 나를 알게 된다
 FC_GET = (("내 생각은 실제로 맞았을까?", "금액을 걸지 않고, 정한 날까지의 종가로 결과를 확인합니다."),
-          ("내 생각에는 근거가 있을까?", "막연한 느낌을 방향 · 폭 · 기간으로 정하고, 기사와 데이터에서 이유를 골라 담습니다."),
+          ("내 생각에는 근거가 있을까?", "기사와 데이터에서 내 생각을 뒷받침하는 이유를 찾아 담습니다."),
           ("나는 어떤 투자자일까?", "쌓인 기록으로 내가 자주 고르는 이유와 잘 맞히는 쪽을 보여 줍니다."),
           ("다른 회원은 어떻게 생각할까?", "같은 종목을 나와 반대로 본 회원의 이유를 나란히 봅니다."))
 FC_GET_SIZE = (91, 86, 101, 101)   # 카드 그림 크기 — 맞았을까 10% · 근거 15% 작게(12-21 사용자)
@@ -1053,7 +1054,7 @@ def fc_empty():
                       "쓴 이야기가 맞아 가면<br>다큐가 되고 영화가 돼요!", btn, "처음엔 안 맞는 게 당연해요.",
                       family="my_fc_title", bleed_top=0, sticky=True)
             + cards_part("쓰면 이런 게 좋아요", "bulb", FC_GET, MY_IMG, "my_fc_get", FC_GET_SIZE)
-            + steps_part("전망 시나리오 이렇게 써 보세요", "memo", FC_HOW, FC_HOW_ICON, 8 + 15)
+            + steps_part("전망 시나리오 이렇게 써 보세요", "memo", FC_HOW, FC_HOW_ICON, 15)
             + qa_part("쓰기 전에 궁금한 것", FC_ASK)
             + foot_note(esc(FC_SEE_FOOT)) + '<div style="height:12px;"></div>')
 
