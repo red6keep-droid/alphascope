@@ -640,10 +640,10 @@ def folds_part(title, rows):
     return head + fold_rows(rows)
 
 
-def steps_part(title, icon, items, icons, pad_bottom=0):
-    """pad_bottom = 아래 안쪽 여백 — 바깥 여백은 다음 구획 제목 위 여백(49)과 겹쳐 사라져서 안쪽으로 준다.
+def steps_part(title, icon, items, icons, head_gap=14):
+    """head_gap = 구획 제목 아래 여백.
     걸음 줄 구획 = 구획 제목(앞 소품 아이콘 icon) + 세로로 이어진 걸음 줄(회색 원 아이콘 · 아이콘 사이 세로선 · 이름 16 굵게 · 설명 15) — 그림 카드보다 덜 내세우는 `하는 법` 자리."""
-    head = big_head(title, icon, "margin:49px 0 14px;")
+    head = big_head(title, icon, f"margin:49px 0 {head_gap}px;")
     n = len(items)
     rows = "".join(
         f'<div style="position:relative;display:flex;align-items:flex-start;gap:12px;padding:0 0 {0 if i == n - 1 else 22}px;">'
@@ -652,7 +652,7 @@ def steps_part(title, icon, items, icons, pad_bottom=0):
         + f'<span style="min-width:0;flex:1 1 auto;padding-top:4px;"><span style="display:block;font-size:16px;line-height:24px;font-weight:700;color:#111;word-break:keep-all;">{esc(q)}</span>'
         f'<span style="display:block;margin-top:2px;font-size:15px;line-height:22px;color:#333;white-space:normal;word-break:keep-all;">{esc(d)}</span></span></div>'
         for i, (q, d) in enumerate(items))
-    return head + f'<div style="margin:0 0 8px;padding:0 {dk.ALIGN_PX}px {pad_bottom}px;">{rows}</div>'
+    return head + f'<div style="margin:0 0 8px;padding:0 {dk.ALIGN_PX}px;">{rows}</div>'
 
 
 def qa_part(title, rows):
@@ -1024,7 +1024,7 @@ FC_GET = (("내 생각은 실제로 맞았을까?", "금액을 걸지 않고, �
           ("내 생각에는 근거가 있을까?", "기사와 데이터에서 내 생각을 뒷받침하는 이유를 찾아 담습니다."),
           ("나는 어떤 투자자일까?", "쌓인 기록으로 내가 자주 고르는 이유와 잘 맞히는 쪽을 보여 줍니다."),
           ("다른 회원은 어떻게 생각할까?", "같은 종목을 나와 반대로 본 회원의 이유를 나란히 봅니다."))
-FC_GET_SIZE = (91, 86, 101, 101)   # 카드 그림 크기 — 맞았을까 10% · 근거 15% 작게(12-21 사용자)
+FC_GET_SIZE = (82, 77, 91, 91)   # 카드 그림 크기 — 맞았을까 10% · 근거 15% 작게 → 넷 다 10% 더 작게(12-21 사용자)
 FC_HOW_ICON = ("target", "trend", "news", "calendar")   # 쓰는 법 걸음 줄 앞 아이콘 — 대상 · 방향과 폭 · 이유 · 결과
 FC_HOW = (("전망할 종목을 골라 보세요", "지수 · 업종 · 개별 종목 가운데 내 생각을 걸어 볼 대상을 고릅니다."),
           ("얼마나 오를지, 내릴지 정해 보세요", "방향 · 폭 · 기간을 정합니다. 예를 들어 1개월 안에 5% 이상 상승처럼요. 지난 10년에 그만큼 움직인 횟수도 함께 보입니다."),
@@ -1044,7 +1044,7 @@ FC_HERO = ("my_fc_hero_3", "#E2EADD")   # 상단 판 그림 = 들판 위 첫 장
 def fc_empty():
     """로그인 안 함 · 아직 쓴 시나리오 없음 — 보유 종목 빈 화면 · 모의투자 시작 전과 같은 차례:
     상단 판(들판 위 첫 장 그림 · 큰 제목 · 보조 문장 · `내 전망 시나리오 쓰기`) → 그림 카드 `쓰면 이런 게 좋아요`
-    → 걸음 줄 `이렇게 써 보세요`(앞 메모 아이콘 · 아래 여백 15 더함) → 회색 판 묻고 답하기 `쓰기 전에 궁금한 것`(앞 물음표 아이콘). 구획마다 꼴을 달리한다(12-21 사용자).
+    → 걸음 줄 `이렇게 써 보세요`(앞 메모 아이콘 · 제목 아래 여백 15 더함) → 회색 판 묻고 답하기 `쓰기 전에 궁금한 것`(앞 물음표 아이콘). 구획마다 꼴을 달리한다(12-21 사용자).
     보조 문장 = 라벨 설명 화면의 `상상으로 쓴 이야기가 맞아 가면 다큐, 더 맞히면 영화` 를 줄인 것."""
     img, sky = FC_HERO
     pen = '<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M14 6l4 4"/>'
@@ -1054,7 +1054,7 @@ def fc_empty():
                       "쓴 이야기가 맞아 가면<br>다큐가 되고 영화가 돼요!", btn, "처음엔 안 맞는 게 당연해요.",
                       family="my_fc_title", bleed_top=0, sticky=True)
             + cards_part("쓰면 이런 게 좋아요", "bulb", FC_GET, MY_IMG, "my_fc_get", FC_GET_SIZE)
-            + steps_part("전망 시나리오 이렇게 써 보세요", "memo", FC_HOW, FC_HOW_ICON, 15)
+            + steps_part("전망 시나리오 이렇게 써 보세요", "memo", FC_HOW, FC_HOW_ICON, 14 + 15)
             + qa_part("쓰기 전에 궁금한 것", FC_ASK)
             + foot_note(esc(FC_SEE_FOOT)) + '<div style="height:12px;"></div>')
 
