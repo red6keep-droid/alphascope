@@ -61,5 +61,12 @@
 "mood": "strong_up",
 "subject_tag": "corporate",
 "file": "kr-strong_up-04-bright-industry.webp"
+},
+{
+"date": "2026-12-22",
+"slot": "am",
+"mood": "up",
+"subject_tag": "consumer",
+"file": "us-up-05-dusk-consumer.webp"
 }
 ]
