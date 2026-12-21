@@ -16,7 +16,7 @@
     내가 쓴 글  = 댓글 프로필 화면의 `내가 쓴 글 | 댓글` 그대로(comments/mock_comments.profile_page) / 로그인 안 함 = 로그인 안내
   따로 페이지 (제목 글자 · 뒤로 가기 = MY)
     뉴스 -news  = 1단 탭 뉴스 · 일정. 뉴스 = 종목 고르기(전체 · 보유 종목마다) + 종목 페이지 뉴스 구획 꼴, 일정 = 실적 발표 날짜 · D-10 라벨
-    내 전망 -fc = 1단 탭 기록 · 성적표(전망 시나리오 `내 기록` 본문 그대로) / 로그인 안 함(-fc-empty) = 처음 화면(제목 · 그림 · 쓰기 버튼) + 쓰면 이런 게 좋아요(그림 카드) · 이렇게 써 보세요(걸음 줄) · 볼 수 있는 4가지(접는 줄) · 쓰기 전에 궁금한 것(묻고 답하기)
+    내 전망 -fc = 1단 탭 기록 · 성적표(전망 시나리오 `내 기록` 본문 그대로) / 로그인 안 함(-fc-empty) = 처음 화면(제목 · 그림 · 쓰기 버튼) + 쓰면 이런 게 좋아요(그림 카드) · 이렇게 써 보세요(걸음 줄) · 쓰기 전에 궁금한 것(묻고 답하기)
     모의투자 -invest = 1단 탭 자산(미국 · 한국 · 자산 · 현금) · 거래(매수 · 매도 · 미체결) · 수익 · 뉴스(뉴스 · 일정) · 알림 · 세금 · 순위 · 설정
   설정(톱니바퀴) = 창 하나 — 프로필 편집 · 홈 첫 화면 · 다른 기기로 옮기기 · 로그아웃(또는 로그인) · 이 브라우저에서 모두 지우기
 회원 예시 = 댓글 · 전망 목업과 같은 `주린이탈출`(오리 캐릭터 a12). 저장은 이 브라우저(보유 · 관심 종목 · 설정), 글 · 전망은 서버. 인터넷 · AI 0.
@@ -626,12 +626,12 @@ def fold_rows(rules):
             + "".join(row(i, *r) for i, r in enumerate(rules)) + '</div>')
 
 
-def cards_part(title, icon, items, img_fmt, prefix):
+def cards_part(title, icon, items, img_fmt, prefix, sizes=None):
     """그림 카드 구획 = 점선 위 구획 제목(앞 아이콘 36) + 그림 카드 줄 — 보유 종목 빈 화면 · 모의투자 시작 전 · 내 전망 빈 화면.
     icon = 소품 그림 이름 또는 이미 그린 아이콘 HTML(`<` 로 시작)."""
     head = big_head(title, None if icon.startswith("<") else icon, "margin:18px 0 20px;padding-top:44px;border-top:2px dotted rgba(203,213,225,.7);",
                     icon=icon if icon.startswith("<") else None)
-    return head + f'<div style="margin:0 0 8px;">{pic_cards(items, img_fmt, prefix)}</div>'
+    return head + f'<div style="margin:0 0 8px;">{pic_cards(items, img_fmt, prefix, sizes)}</div>'
 
 
 def folds_part(title, rows):
@@ -640,7 +640,7 @@ def folds_part(title, rows):
     return head + fold_rows(rows)
 
 
-def steps_part(title, icon, items, icons):
+def steps_part(title, icon, items, icons, bottom=8):
     """걸음 줄 구획 = 구획 제목(앞 소품 아이콘 icon) + 세로로 이어진 걸음 줄(회색 원 아이콘 · 아이콘 사이 세로선 · 이름 16 굵게 · 설명 15) — 그림 카드보다 덜 내세우는 `하는 법` 자리."""
     head = big_head(title, icon, "margin:49px 0 14px;")
     n = len(items)
@@ -651,7 +651,7 @@ def steps_part(title, icon, items, icons):
         + f'<span style="min-width:0;flex:1 1 auto;padding-top:4px;"><span style="display:block;font-size:16px;line-height:24px;font-weight:700;color:#111;word-break:keep-all;">{esc(q)}</span>'
         f'<span style="display:block;margin-top:2px;font-size:15px;line-height:22px;color:#333;white-space:normal;word-break:keep-all;">{esc(d)}</span></span></div>'
         for i, (q, d) in enumerate(items))
-    return head + f'<div style="margin:0 0 8px;padding:0 {dk.ALIGN_PX}px;">{rows}</div>'
+    return head + f'<div style="margin:0 0 {bottom}px;padding:0 {dk.ALIGN_PX}px;">{rows}</div>'
 
 
 def qa_part(title, rows):
@@ -663,7 +663,7 @@ def qa_part(title, rows):
         f'<span aria-hidden="true" style="flex:none;font-family:Inter,system-ui,sans-serif;color:{ORANGE};">Q</span><span style="min-width:0;">{esc(q)}</span></span>'
         f'<span style="display:block;margin:4px 0 0 18px;font-size:15px;line-height:22px;color:#333;white-space:normal;word-break:keep-all;">{esc(a)}</span></div>'
         for i, (q, a) in enumerate(rows))
-    return head + f'<div style="margin:0 0 8px;background:#F1F5F9;border-radius:12px;padding:16px 14px;">{body}</div>'
+    return head + f'<div style="margin:0 0 8px;background:#F2F6FA;border-radius:12px;padding:16px 14px;">{body}</div>'
 
 
 def foot_note(text, center=False, margin="10px 0 0"):
@@ -672,11 +672,12 @@ def foot_note(text, center=False, margin="10px 0 0"):
     return f'<p style="{MS.SMALL}{pos}margin:{margin};">{text}</p>'
 
 
-def pic_cards(items, img_fmt, prefix):
+def pic_cards(items, img_fmt, prefix, sizes=None):
     """그림 카드 줄 — 줄마다 흰 카드(테두리 · 둥근 12) 안에 왼쪽 글(제목 19 굵게 · 한 줄 설명 15) · 오른쪽 그림 101.
     보유 종목 빈 화면 `등록하면 이런 걸 알 수 있어요` · 모의투자 시작 전 `이렇게 투자해요` 가 같이 쓴다(12-20 사용자 `동일하게`).
     그림 101(10% 작게) · 글 칸 왼쪽 여백 10 · 제목 · 설명은 낱말 단위 줄바꿈 = 블로그 전체 글자 단위 규칙(body * !important)의 예외(12-20 사용자).
-    그림 = {prefix}_1 ~ n.webp(사용자 그림 한 장을 칸마다 자른 것, 흰 바탕), 아직 없으면 연한 바탕 + 스티커를 임시로."""
+    그림 = {prefix}_1 ~ n.webp(사용자 그림 한 장을 칸마다 자른 것, 흰 바탕), 아직 없으면 연한 바탕 + 스티커를 임시로.
+    sizes = 칸마다 그림 크기(px) — 칸은 101 그대로 두고 그림만 가운데에 줄인다(글 칸 폭이 카드마다 같게)."""
     tint = ("#E8F3FF", "#FFF1E0", "#F1ECFF", "#E6F6EC")
     W = "word-break:keep-all!important;overflow-wrap:break-word!important;"
 
@@ -684,8 +685,10 @@ def pic_cards(items, img_fmt, prefix):
         dirs = {MY_IMG: "my-stocks", MI_IMG: "mock-invest"}
         f = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), dirs[img_fmt], "output", "img", f"{prefix}_{i + 1}.webp")
         if os.path.exists(f):
-            return (f'<img src="{img_fmt.format(f"{prefix}_{i + 1}")}" alt="" width="101" height="101" '
-                    f'style="flex:none;display:block;width:101px;height:101px;max-width:none;border-radius:12px;object-fit:cover;">')
+            z = sizes[i] if sizes else 101
+            img = (f'<img src="{img_fmt.format(f"{prefix}_{i + 1}")}" alt="" width="{z}" height="{z}" '
+                   f'style="flex:none;display:block;width:{z}px;height:{z}px;max-width:none;border-radius:12px;object-fit:cover;">')
+            return img if z == 101 else f'<span style="flex:none;display:flex;align-items:center;justify-content:center;width:101px;height:101px;">{img}</span>'
         return (f'<span style="flex:none;display:flex;align-items:center;justify-content:center;width:101px;height:101px;border-radius:12px;background:{tint[i % 4]};">'
                 f'<img src="{STK.format("up_buy" if i % 2 == 0 else "down_calm")}" alt="" width="76" height="76" style="display:block;width:76px;height:76px;max-width:none;border-radius:0;"></span>')
     return "".join(f'<div style="display:flex;flex-direction:row-reverse;align-items:center;gap:14px;margin:{0 if i == 0 else 10}px 0 0;padding:12px;'
@@ -1020,20 +1023,12 @@ FC_GET = (("내 생각은 실제로 맞았을까?", "금액을 걸지 않고, �
           ("내 생각에는 근거가 있을까?", "막연한 느낌을 방향 · 폭 · 기간으로 정하고, 기사와 데이터에서 이유를 골라 담습니다."),
           ("나는 어떤 투자자일까?", "쌓인 기록으로 내가 자주 고르는 이유와 잘 맞히는 쪽을 보여 줍니다."),
           ("다른 회원은 어떻게 생각할까?", "같은 종목을 나와 반대로 본 회원의 이유를 나란히 봅니다."))
+FC_GET_SIZE = (91, 86, 101, 101)   # 카드 그림 크기 — 맞았을까 10% · 근거 15% 작게(12-21 사용자)
 FC_HOW_ICON = ("target", "trend", "news", "calendar")   # 쓰는 법 걸음 줄 앞 아이콘 — 대상 · 방향과 폭 · 이유 · 결과
 FC_HOW = (("전망할 종목을 골라 보세요", "지수 · 업종 · 개별 종목 가운데 내 생각을 걸어 볼 대상을 고릅니다."),
           ("얼마나 오를지, 내릴지 정해 보세요", "방향 · 폭 · 기간을 정합니다. 예를 들어 1개월 안에 5% 이상 상승처럼요. 지난 10년에 그만큼 움직인 횟수도 함께 보입니다."),
           ("이유를 골라 담아 보세요", "오를 이유 · 내릴 이유를 기사와 데이터에서 미리 모아 보여 드립니다. 내 생각과 맞는 것을 고르면 시나리오가 됩니다."),
           ("맞았는지 저절로 알려 드려요", "정한 날까지 종가가 그 폭에 이르렀는지 확인해 기록에 남깁니다."))
-FC_SEE = (("pie", "성적표", ("맞힌 비율을 대상 · 기간 · 방향마다 나눠 보여 줍니다",
-                            "자신감을 크게 건 시나리오일수록 더 맞았는지 확인할 수 있습니다")),
-          ("news", "다른 회원의 시나리오", ("같은 대상을 두고 다른 회원이 쓴 시나리오와 근거를 모아 봅니다",
-                                           "좋아요 · 싫어요로 의견을 남길 수 있습니다")),
-          ("bars", "기록 · 점수", ("쓴 시나리오가 달마다 모이고, 맞힌 결과가 점수로 쌓입니다",
-                                 "다음 라벨까지 남은 점수를 막대로 보여 줍니다")),
-          ("target", "내 라벨 단계", ("시나리오를 맞힐수록 점수가 쌓여 내 라벨 단계가 올라갑니다",
-                                     "작가 지망생에서 시작해 거장까지 8단계입니다",
-                                     "라벨은 별명 옆에 붙어 댓글 · 순위에서도 보입니다")))
 # 쓰기 전에 망설이는 것 — 정해진 규칙만 (전망 기획 3절 6 · 7 · 8 · 13번)
 FC_ASK = (("주식을 잘 몰라도 쓸 수 있나요?", "이유를 직접 글로 쓰지 않습니다. 기사와 데이터에서 모아 둔 상승 이유 · 하락 이유 가운데 내 생각과 맞는 것을 고르면 됩니다."),
           ("쓴 시나리오는 누가 보나요?", "시나리오와 이유는 별명으로 공개됩니다. 성적표는 공개를 켜야 다른 회원에게 보입니다."),
@@ -1047,8 +1042,8 @@ FC_HERO = ("my_fc_hero_3", "#E2EADD")   # 상단 판 그림 = 들판 위 첫 장
 
 def fc_empty():
     """로그인 안 함 · 아직 쓴 시나리오 없음 — 보유 종목 빈 화면 · 모의투자 시작 전과 같은 차례:
-    상단 판(들판 위 첫 장 그림 · 큰 제목 · 보조 문장 · `내 전망 시나리오 쓰기`) → 그림 카드 `쓰면 이런 게 좋아요` → 접는 줄 `쓰면 볼 수 있는 4가지`
-    → 걸음 줄 `이렇게 써 보세요`(앞 메모 아이콘) → 회색 판 묻고 답하기 `쓰기 전에 궁금한 것`(앞 물음표 아이콘). 구획마다 꼴을 달리한다(12-21 사용자).
+    상단 판(들판 위 첫 장 그림 · 큰 제목 · 보조 문장 · `내 전망 시나리오 쓰기`) → 그림 카드 `쓰면 이런 게 좋아요`
+    → 걸음 줄 `이렇게 써 보세요`(앞 메모 아이콘 · 아래 여백 15 더함) → 회색 판 묻고 답하기 `쓰기 전에 궁금한 것`(앞 물음표 아이콘). 구획마다 꼴을 달리한다(12-21 사용자).
     보조 문장 = 라벨 설명 화면의 `상상으로 쓴 이야기가 맞아 가면 다큐, 더 맞히면 영화` 를 줄인 것."""
     img, sky = FC_HERO
     pen = '<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M14 6l4 4"/>'
@@ -1057,9 +1052,8 @@ def fc_empty():
     return (hero_part(img, sky, '내가 생각한 <span style="color:#EA580C;">전망</span><br><span style="color:#EA580C;">시나리오</span>를 써 보세요',
                       "쓴 이야기가 맞아 가면<br>다큐가 되고 영화가 돼요!", btn, "처음엔 안 맞는 게 당연해요.",
                       family="my_fc_title", bleed_top=0, sticky=True)
-            + cards_part("쓰면 이런 게 좋아요", "bulb", FC_GET, MY_IMG, "my_fc_get")
-            + folds_part("쓰면 볼 수 있는 4가지", FC_SEE)
-            + steps_part("전망 시나리오 이렇게 써 보세요", "memo", FC_HOW, FC_HOW_ICON)
+            + cards_part("쓰면 이런 게 좋아요", "bulb", FC_GET, MY_IMG, "my_fc_get", FC_GET_SIZE)
+            + steps_part("전망 시나리오 이렇게 써 보세요", "memo", FC_HOW, FC_HOW_ICON, 8 + 15)
             + qa_part("쓰기 전에 궁금한 것", FC_ASK)
             + foot_note(esc(FC_SEE_FOOT)) + '<div style="height:12px;"></div>')
 
