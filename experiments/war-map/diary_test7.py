@@ -123,9 +123,10 @@ def material(key):
     j = lines.index("장을 움직인 변수")
     k = next(n for n, x in enumerate(lines) if x == "업종과 주요 종목")
     vars_ = [re.sub(r"^\d+\.\s*", "", x) for x in lines[j + 1:k] if re.match(r"^\d+\.\s", x)]
-    w = next(n for n, x in enumerate(lines) if x.endswith("관전 포인트"))
-    e = next(n for n, x in enumerate(lines) if x == "함께 보는 페이지")
-    watch = [x for x in lines[w + 1:e] if x]
+    # 수집기 글의 points 가 비면 발행 화면에 관전 포인트 구획이 없다(12-21 저녁) — 빈 목록으로 씀
+    w = next((n for n, x in enumerate(lines) if x.endswith("관전 포인트")), None)
+    e = next((n for n, x in enumerate(lines) if x == "함께 보는 페이지"), len(lines))
+    watch = [x for x in lines[w + 1:e] if x] if w is not None else []
     gl = D3.sentences(glance)
     nxt = []
     if f["market"] == "us":
