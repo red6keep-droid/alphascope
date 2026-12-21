@@ -23,6 +23,21 @@ import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 IMG = "https://img.newfact.app/diary/"
+
+
+def img_url(card):
+    """같은 번호로 바탕 그림을 갈아 끼운 카드는 bases.json `img_v` 를 주소 뒤에 붙인다(그림 저장소 중간 캐시가 옛 그림을 일주일까지 줌)."""
+    global _IMG_V
+    if _IMG_V is None:
+        try:
+            _IMG_V = {b["id"]: b["img_v"] for b in json.load(open(os.path.join(HERE, "cells", "bases.json"), encoding="utf-8"))["bases"] if b.get("id") and b.get("img_v")}
+        except Exception:
+            _IMG_V = {}
+    v = _IMG_V.get(card)
+    return IMG + card + ".webp" + (f"?v={v}" if v else "")
+
+
+_IMG_V = None
 MOOD = {"하락이": "down", "상승이": "up", "분석이": "mid"}
 SHOW = ("ok", "cut")
 HEADERS = """/e/*
@@ -89,7 +104,7 @@ def public_of(e, names):
         t = (c.get("text") or "").strip()
         if q and t.endswith(q):
             t = t[: -len(q)].rstrip()
-        cuts.append({"img": IMG + c["card"] + ".webp", "sub": fix_words((c.get("subtitle") or "").strip()) if i else "",
+        cuts.append({"img": img_url(c["card"]), "sub": fix_words((c.get("subtitle") or "").strip()) if i else "",
                      "html": bold(fix_words(t), names if i == 0 else None)})
     note = ((e.get("fixed") or {}).get("note") or "").strip()
     if note and cuts:   # 정정 한 줄 = 마지막 칸 글 끝(화면은 칸 글을 그대로 그림)
