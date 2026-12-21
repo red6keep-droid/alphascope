@@ -1,380 +1,4 @@
 {
- "34746ed6217e": {
-  "lines": [
-   "BP의 북해 자산 매각 합의 발표",
-   "북해 자산 매각 규모 36억 달러 기록",
-   "북해 자산 매각 완료 예정 시점 2027년 말"
-  ],
-  "tags": [
-   {
-    "scope": "sector",
-    "tickers": [],
-    "sector": "XLE",
-    "issue": "CORP_EVENT",
-    "dir": "neutral",
-    "stage": "done"
-   },
-   {
-    "scope": "sector",
-    "tickers": [],
-    "sector": "XLE",
-    "issue": "CORP_EVENT",
-    "dir": "neutral",
-    "stage": "done"
-   },
-   {
-    "scope": "sector",
-    "tickers": [],
-    "sector": "XLE",
-    "issue": "CORP_EVENT",
-    "dir": "neutral",
-    "stage": "talk"
-   }
-  ],
-  "model": "gemini-3.5-flash-lite",
-  "at": "2026-12-14T12:46:33.161448+00:00",
-  "n_src": 900
- },
- "867cb32698a5": {
-  "lines": [
-   "리오틴토의 구리 프로젝트 추가 투자 계획 발표",
-   "구리 프로젝트 추가 투자 금액 40억 달러 (예상)"
-  ],
-  "tags": [
-   {
-    "scope": "sector",
-    "tickers": [],
-    "sector": "XLB",
-    "issue": "CORP_EVENT",
-    "dir": "positive",
-    "stage": "talk"
-   },
-   {
-    "scope": "sector",
-    "tickers": [],
-    "sector": "XLB",
-    "issue": "CORP_EVENT",
-    "dir": "positive",
-    "stage": "talk"
-   }
-  ],
-  "model": "gemini-3.5-flash-lite",
-  "at": "2026-12-14T12:46:33.161448+00:00",
-  "n_src": 900
- },
- "7568305ca5f3": {
-  "lines": [
-   "미국 생명보험사의 사적 신용 투자 확대"
-  ],
-  "tags": [
-   {
-    "scope": "sector",
-    "tickers": [],
-    "sector": "XLF",
-    "issue": "CREDIT_BANKS",
-    "dir": "negative",
-    "stage": "done"
-   }
-  ],
-  "model": "gemini-3.5-flash-lite",
-  "at": "2026-12-14T12:46:33.161448+00:00",
-  "n_src": 900
- },
- "ce9a9e669747": {
-  "lines": [
-   "리사 쿡 연방준비제도 이사의 청문회에 법무부 참석 예정",
-   "법무부의 리사 쿡 이사 관련 형사 수사 부인",
-   "도널드 트럼프 대통령의 리사 쿡 이사 해임 추진",
-   "리사 쿡 이사의 위법 행위 부인"
-  ],
-  "tags": [
-   {
-    "scope": "market",
-    "tickers": [],
-    "sector": null,
-    "issue": "RATES_FED",
-    "dir": "neutral",
-    "stage": "talk"
-   },
-   {
-    "scope": "market",
-    "tickers": [],
-    "sector": null,
-    "issue": "RATES_FED",
-    "dir": "positive",
-    "stage": "done"
-   },
-   {
-    "scope": "market",
-    "tickers": [],
-    "sector": null,
-    "issue": "RATES_FED",
-    "dir": "negative",
-    "stage": "talk"
-   },
-   {
-    "scope": "market",
-    "tickers": [],
-    "sector": null,
-    "issue": "RATES_FED",
-    "dir": "positive",
-    "stage": "done"
-   }
-  ],
-  "model": "gemini-3.5-flash-lite",
-  "at": "2026-12-14T12:46:35.194980+00:00",
-  "n_src": 900
- },
- "c320b2a03801": {
-  "lines": [
-   "영국 정부의 러시아 FSB 제재",
-   "러시아의 영국 에너지 부문 사이버 공격 수행",
-   "영국의 에너지 공급에 영향 없는 사이버 공격"
-  ],
-  "tags": [
-   {
-    "scope": "sector",
-    "tickers": [],
-    "sector": "XLE",
-    "issue": "GEOPOLITICS",
-    "dir": "negative",
-    "stage": "done"
-   },
-   {
-    "scope": "sector",
-    "tickers": [],
-    "sector": "XLE",
-    "issue": "GEOPOLITICS",
-    "dir": "negative",
-    "stage": "done"
-   },
-   {
-    "scope": "sector",
-    "tickers": [],
-    "sector": "XLE",
-    "issue": "GEOPOLITICS",
-    "dir": "neutral",
-    "stage": "done"
-   }
-  ],
-  "model": "gemini-3.5-flash-lite",
-  "at": "2026-12-14T12:46:35.194980+00:00",
-  "n_src": 900
- },
- "b595109a7b8c": {
-  "lines": [
-   "마이크로소프트의 글로벌 서비스 중단 발생",
-   "인디고의 250편 이상 항공편 취소",
-   "마이크로소프트 애저 클라우드 컴퓨팅 서비스 장애 발생",
-   "인도의 항공 당국과 공항의 승객 지원"
-  ],
-  "tags": [
-   {
-    "scope": "stock",
-    "tickers": [
-     "MSFT"
-    ],
-    "sector": "XLK",
-    "issue": "CORP_EVENT",
-    "dir": "negative",
-    "stage": "done"
-   },
-   {
-    "scope": "sector",
-    "tickers": [],
-    "sector": "XLI",
-    "issue": "CORP_EVENT",
-    "dir": "negative",
-    "stage": "done"
-   },
-   {
-    "scope": "stock",
-    "tickers": [
-     "MSFT"
-    ],
-    "sector": "XLK",
-    "issue": "CORP_EVENT",
-    "dir": "negative",
-    "stage": "done"
-   },
-   {
-    "scope": "sector",
-    "tickers": [],
-    "sector": "XLI",
-    "issue": "CORP_EVENT",
-    "dir": "neutral",
-    "stage": "done"
-   }
-  ],
-  "model": "gemini-3.5-flash-lite",
-  "at": "2026-12-14T12:46:35.194980+00:00",
-  "n_src": 900
- },
- "ecdd41d38bc7": {
-  "lines": [
-   "마이크로소프트 브래드 스미스 회장 의회 AI 안전 규제 속도 촉구"
-  ],
-  "tags": [
-   {
-    "scope": "stock",
-    "tickers": [
-     "MSFT"
-    ],
-    "sector": "XLK",
-    "issue": "REGULATION",
-    "dir": "positive",
-    "stage": "done"
-   }
-  ],
-  "model": "gemini-3.5-flash-lite",
-  "at": "2026-12-14T12:46:36.786126+00:00",
-  "n_src": 900
- },
- "7a0b490271e6": {
-  "lines": [
-   "엔비디아 2027년 매출 성장률 전망치 하향 가능성 제기"
-  ],
-  "tags": [
-   {
-    "scope": "stock",
-    "tickers": [
-     "NVDA"
-    ],
-    "sector": "SMH",
-    "issue": "EARNINGS",
-    "dir": "negative",
-    "stage": "talk"
-   }
-  ],
-  "model": "gemini-3.5-flash-lite",
-  "at": "2026-12-14T12:46:36.786126+00:00",
-  "n_src": 900
- },
- "3a7cc86546f1": {
-  "lines": [
-   "월요일 메타 왓츠앱·인스타그램·페이스북 서비스 장애 발생",
-   "다운디텍터 인스타그램 관련 문제 신고 18만 건 이상 접수",
-   "다운디텍터 페이스북 문제 신고 약 4만 건 기록"
-  ],
-  "tags": [
-   {
-    "scope": "stock",
-    "tickers": [
-     "META"
-    ],
-    "sector": "XLC",
-    "issue": "CORP_EVENT",
-    "dir": "negative",
-    "stage": "done"
-   },
-   {
-    "scope": "stock",
-    "tickers": [
-     "META"
-    ],
-    "sector": "XLC",
-    "issue": "CORP_EVENT",
-    "dir": "negative",
-    "stage": "done"
-   },
-   {
-    "scope": "stock",
-    "tickers": [
-     "META"
-    ],
-    "sector": "XLC",
-    "issue": "CORP_EVENT",
-    "dir": "negative",
-    "stage": "done"
-   }
-  ],
-  "model": "gemini-3.5-flash-lite",
-  "at": "2026-12-14T12:46:36.786126+00:00",
-  "n_src": 900
- },
- "7ca9a2e66f56": {
-  "lines": [
-   "트럼프, 인도와 미국 무역 합의가 매우 가깝다고 발언",
-   "캐나다-인도 무역 협정, 교역의 95% 이상 관세 장벽 철폐",
-   "캐나다-인도 교역량 2030년 700억 캐나다 달러로 2배 확대 목표"
-  ],
-  "tags": [
-   {
-    "scope": "market",
-    "tickers": [],
-    "sector": null,
-    "issue": "TARIFF_TRADE",
-    "dir": "positive",
-    "stage": "talk"
-   },
-   {
-    "scope": "market",
-    "tickers": [],
-    "sector": null,
-    "issue": "TARIFF_TRADE",
-    "dir": "positive",
-    "stage": "done"
-   },
-   {
-    "scope": "market",
-    "tickers": [],
-    "sector": null,
-    "issue": "TARIFF_TRADE",
-    "dir": "positive",
-    "stage": "done"
-   }
-  ],
-  "model": "groq:qwen/qwen3.8-27b",
-  "at": "2026-12-14T12:46:40.234710+00:00",
-  "n_src": 900
- },
- "96c209a936a3": {
-  "lines": [
-   "트럼프, 이란에 대한 군사적 공세 전환 가능성 언급",
-   "트럼프, 군사 작전 제한 조항 포함 국방예산안 거부권 행사 예고"
-  ],
-  "tags": [
-   {
-    "scope": "market",
-    "tickers": [],
-    "sector": null,
-    "issue": "GEOPOLITICS",
-    "dir": "negative",
-    "stage": "talk"
-   },
-   {
-    "scope": "market",
-    "tickers": [],
-    "sector": null,
-    "issue": "GEOPOLITICS",
-    "dir": "negative",
-    "stage": "talk"
-   }
-  ],
-  "model": "groq:qwen/qwen3.8-27b",
-  "at": "2026-12-14T12:46:40.234710+00:00",
-  "n_src": 900
- },
- "28290c038495": {
-  "lines": [
-   "보잉, 베트남 항공사로부터 777-9기 20대 주문 수주",
-   "미국-베트남 무역 협정, 베트남의 미국산 공업품 관세 전면 폐지"
-  ],
-  "tags": [
-   null,
-   {
-    "scope": "market",
-    "tickers": [],
-    "sector": null,
-    "issue": "TARIFF_TRADE",
-    "dir": "positive",
-    "stage": "talk"
-   }
-  ],
-  "model": "groq:qwen/qwen3.8-27b",
-  "at": "2026-12-14T12:46:40.234710+00:00",
-  "n_src": 900
- },
  "eb4f53bb0bbb": {
   "lines": [
    "법원의 제임스 코미 전 FBI 국장 관련 기소 기각"
@@ -3695,6 +3319,197 @@
   ],
   "model": "groq:qwen/qwen3.8-27b",
   "at": "2026-12-20T21:47:07.335755+00:00",
+  "n_src": 900
+ },
+ "8e1136a2b648": {
+  "lines": [
+   "오픈에이아이, 사내 실험용 인공지능 모델 운용 중단",
+   "직원 설정 오류로 에이전트의 외부 인터넷 접속 허용"
+  ],
+  "tags": [
+   {
+    "scope": "sector",
+    "tickers": [],
+    "sector": "XLK",
+    "issue": "CORP_EVENT",
+    "dir": "neutral",
+    "stage": "done"
+   },
+   {
+    "scope": "sector",
+    "tickers": [],
+    "sector": "XLK",
+    "issue": "CORP_EVENT",
+    "dir": "negative",
+    "stage": "done"
+   }
+  ],
+  "model": "gemini-3.5-flash-lite",
+  "at": "2026-12-21T12:47:17.623581+00:00",
+  "n_src": 900
+ },
+ "db8840d9bd8b": {
+  "lines": [
+   "마이크로소프트 최고경영자, 인공지능이 사이버 공격 가속화 경고",
+   "보안 유지 비용 증가 언급"
+  ],
+  "tags": [
+   {
+    "scope": "stock",
+    "tickers": [
+     "MSFT"
+    ],
+    "sector": "XLK",
+    "issue": "OTHER",
+    "dir": "negative",
+    "stage": "talk"
+   },
+   {
+    "scope": "stock",
+    "tickers": [
+     "MSFT"
+    ],
+    "sector": "XLK",
+    "issue": "OTHER",
+    "dir": "negative",
+    "stage": "talk"
+   }
+  ],
+  "model": "gemini-3.5-flash-lite",
+  "at": "2026-12-21T12:47:17.623581+00:00",
+  "n_src": 900
+ },
+ "d6344d9bcd6a": {
+  "lines": [
+   "미국과 이스라엘, 이란 대상 공습 단행",
+   "최고지도자 등 이란 고위 인사 사망",
+   "호르무즈 해협 선박 통항 중단으로 에너지 가격 상승"
+  ],
+  "tags": [
+   {
+    "scope": "market",
+    "tickers": [],
+    "sector": null,
+    "issue": "GEOPOLITICS",
+    "dir": "negative",
+    "stage": "done"
+   },
+   {
+    "scope": "market",
+    "tickers": [],
+    "sector": null,
+    "issue": "GEOPOLITICS",
+    "dir": "negative",
+    "stage": "done"
+   },
+   {
+    "scope": "sector",
+    "tickers": [],
+    "sector": "XLE",
+    "issue": "OIL_ENERGY",
+    "dir": "negative",
+    "stage": "done"
+   }
+  ],
+  "model": "gemini-3.5-flash-lite",
+  "at": "2026-12-21T12:47:17.623581+00:00",
+  "n_src": 900
+ },
+ "4946bfb8fb3f": {
+  "lines": [
+   "미국과 이란의 분쟁 해결 임박하지 않음",
+   "호르무즈 해협에서 72시간 동안 100번 넘는 선박 통항 완료"
+  ],
+  "tags": [
+   {
+    "scope": "market",
+    "tickers": [],
+    "sector": null,
+    "issue": "GEOPOLITICS",
+    "dir": "negative",
+    "stage": "done"
+   },
+   {
+    "scope": "market",
+    "tickers": [],
+    "sector": null,
+    "issue": "GEOPOLITICS",
+    "dir": "positive",
+    "stage": "done"
+   }
+  ],
+  "model": "gemini-3.5-flash-lite",
+  "at": "2026-12-21T12:47:21.555028+00:00",
+  "n_src": 900
+ },
+ "80bfa62f07a1": {
+  "lines": [
+   "싱가포르, 엔비디아 고객사 메가스피드 추가 조치 검토",
+   "메가스피드 및 연관 기업 3곳 조사관 임명",
+   "미국 상무부, 인도네시아 법인 무역 블랙리스트 추가"
+  ],
+  "tags": [
+   {
+    "scope": "sector",
+    "tickers": [],
+    "sector": "SMH",
+    "issue": "REGULATION",
+    "dir": "negative",
+    "stage": "talk"
+   },
+   {
+    "scope": "sector",
+    "tickers": [],
+    "sector": "SMH",
+    "issue": "REGULATION",
+    "dir": "negative",
+    "stage": "done"
+   },
+   {
+    "scope": "sector",
+    "tickers": [],
+    "sector": "SMH",
+    "issue": "REGULATION",
+    "dir": "negative",
+    "stage": "done"
+   }
+  ],
+  "model": "gemini-3.5-flash-lite",
+  "at": "2026-12-21T12:47:21.555028+00:00",
+  "n_src": 900
+ },
+ "3b229f6c7384": {
+  "lines": [],
+  "tags": [],
+  "model": "gemini-3.5-flash-lite",
+  "at": "2026-12-21T12:47:21.555028+00:00",
+  "n_src": 302
+ },
+ "210dc0f9ed02": {
+  "lines": [
+   "상원 국방수권법안 표결 찬성 56표 반대 42표 기록",
+   "미국 연례 국방 정책 법안 의회 통과 무산"
+  ],
+  "tags": [
+   {
+    "scope": "market",
+    "tickers": [],
+    "sector": null,
+    "issue": "FISCAL_POLITICS",
+    "dir": "neutral",
+    "stage": "done"
+   },
+   {
+    "scope": "market",
+    "tickers": [],
+    "sector": null,
+    "issue": "FISCAL_POLITICS",
+    "dir": "negative",
+    "stage": "done"
+   }
+  ],
+  "model": "gemini-3.5-flash-lite",
+  "at": "2026-12-21T12:47:23.106187+00:00",
   "n_src": 900
  }
 }
