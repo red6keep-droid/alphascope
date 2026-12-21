@@ -1005,23 +1005,21 @@ FC_SEE = (("bars", "기록 · 점수", ("쓴 시나리오가 달마다 모이고
 FC_SEE_FOOT = "Google 계정으로 로그인하면 쓸 수 있습니다. 성적표는 공개를 켜야 다른 회원에게 보입니다."
 
 
-# 상단 판 그림 시안 다섯(12-21 사용자 그림, 원본 = my-stocks/src/my_fc_hero_n.png) — (그림, 판 색 = 그림 맨 아래 색을 흰색 쪽으로 83%, 목록 이름)
-FC_HERO = (("my_fc_hero_1", "#E5EFE1", "촬영장 · 어깨 너머"), ("my_fc_hero_2", "#E2EEE0", "언덕 위 촬영"),
-           ("my_fc_hero_3", "#E2EADD", "들판 위 첫 장"), ("my_fc_hero_4", "#E1EADE", "연날리기"), ("my_fc_hero_5", "#E0EBE0", "망원경"))
+FC_HERO = ("my_fc_hero_3", "#E2EADD")   # 상단 판 그림 = 들판 위 첫 장(12-21 사용자 확정, 원본 my-stocks/src/my_fc_hero_3.png) · 판 색 = 그림 맨 아래 색을 흰색 쪽으로 83%
 
 
-def fc_empty(n=0):
+def fc_empty():
     """로그인 안 함 · 아직 쓴 시나리오 없음 — 보유 종목 빈 화면 · 모의투자 시작 전과 같은 차례:
-    상단 판(시안 n 그림 · 큰 제목 · 보조 문장 · `내 전망 시나리오 쓰기`) → 그림 카드 `이렇게 써요` → 접는 줄 `쓰면 볼 수 있는 4가지`.
+    상단 판(들판 위 첫 장 그림 · 큰 제목 · 보조 문장 · `내 전망 시나리오 쓰기`) → 그림 카드 `이렇게 써요` → 접는 줄 `쓰면 볼 수 있는 4가지`.
     보조 문장 = 라벨 설명 화면의 `상상으로 쓴 이야기가 맞아 가면 다큐, 더 맞히면 영화` 를 줄인 것."""
-    img, sky, _ = FC_HERO[n]
+    img, sky = FC_HERO
     pen = '<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M14 6l4 4"/>'
     btn = hero_btn(f'<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true" style="flex:none;display:block;margin-right:6px;">{pen}</svg>내 전망 시나리오 쓰기',
                    f'href="{FC}mock_myfc_write-d.html"')
-    return (hero_part(img, sky, '내가 생각한<br><span style="color:#EA580C;">시나리오</span>를 써 보세요',
+    return (hero_part(img, sky, '내가 생각한 <span style="color:#EA580C;">전망</span><br><span style="color:#EA580C;">시나리오</span>를 써 보세요',
                       "쓴 이야기가 맞아 가면<br>다큐가 되고 영화가 돼요!", btn, "처음엔 안 맞는 게 당연해요.",
                       family="my_fc_title", bleed_top=0, sticky=True)
-            + cards_part("이렇게 써요", dk.soft_icon("target", 36), FC_HOW, MY_IMG, "my_fc_how")
+            + cards_part("전망 시나리오 이렇게 써 보세요", dk.soft_icon("target", 36), FC_HOW, MY_IMG, "my_fc_how")
             + folds_part("쓰면 볼 수 있는 4가지", FC_SEE)
             + foot_note(esc(FC_SEE_FOOT)) + '<div style="height:12px;"></div>')
 
@@ -1585,11 +1583,11 @@ def news_page(held):
             + dk.section("일정", sched or MS.empty_card("다가오는 실적 발표가 없습니다", ""), tab="일정", one_line=True))
 
 
-def fc_page(signed, n=0):
+def fc_page(signed):
     """`내 전망` 페이지 (12-16 사용자: MY 탭에서 따로 한 페이지로). 1단 탭 = 기록 · 성적표 — 모의투자처럼 탭 단계를 하나 올림.
     로그인 안 함 = fc_empty (내가 쓴 글 빈 화면 꼴 + 쓰는 법 · 볼 수 있는 것)."""
     if not signed:
-        return '<span data-lead="1" hidden></span>' + fc_empty(n)
+        return '<span data-lead="1" hidden></span>' + fc_empty()
     return ('<span data-lead="1" hidden></span>'
             + dk.section("기록", fc_body("mock_myfc_mine.html"), tab="기록", one_line=True)
             + dk.section("성적표", fc_body("mock_myfc_report.html"), tab="성적표", one_line=True))
@@ -1737,9 +1735,7 @@ def main():
     write(who_report(), INVEST_WHO, True, edit=True, title="성적표", back=INVEST_RANK, here="invest", doc="모의투자 다른 회원 성적표")   # 순위 줄 별명을 누른 뒤
     write(news_page(held), NEWS_MY, True, edit=True, title="내 보유 종목 뉴스", back="mock_my-page.html", here="news", doc="내 보유 종목 뉴스")
     write(fc_page(True), FC_PAGE, True, edit=True, title="내 전망 시나리오 기록", sub=FC_GRADE, back="mock_my-page.html", here="myfc", doc="내 전망 시나리오 기록")
-    for i, (_, _, nm) in enumerate(FC_HERO):   # 상단 판 그림 시안 다섯 — 1번 = 메뉴가 여는 화면
-        write(fc_page(False, i), FC_PAGE_EMPTY.replace(".html", f"-{i + 1}.html") if i else FC_PAGE_EMPTY, False, edit=True, title="내 전망 시나리오 기록", back=EMPTY_PAGE, here="myfc",
-              doc=f"내 전망 시나리오 기록 · 로그인 안 함 · 시안 {i + 1} {nm}")   # 순위 열린 뒤 = 순위 탭으로 열림   # 처음 온 사람 · 로그인 안 함 · 보유 종목 없음
+    write(fc_page(False), FC_PAGE_EMPTY, False, edit=True, title="내 전망 시나리오 기록", back=EMPTY_PAGE, here="myfc", doc="내 전망 시나리오 기록 · 로그인 안 함")   # 순위 열린 뒤 = 순위 탭으로 열림   # 처음 온 사람 · 로그인 안 함 · 보유 종목 없음
 
 
 if __name__ == "__main__":
