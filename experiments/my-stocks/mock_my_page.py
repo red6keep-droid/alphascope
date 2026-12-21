@@ -950,7 +950,7 @@ def fc_empty():
     아래 = 보유 종목 빈 화면 · 모의투자 시작 전과 같은 차례(그림 카드 `이렇게 써요` → 접는 줄 `쓰면 볼 수 있는 4가지`).
     그림 = my_empty_fc.webp 가 생기면 그것, 없으면 내가 쓴 글 그림(연필 든 상승이 · 엎드린 하락이)을 임시로."""
     pen = '<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M14 6l4 4"/>'
-    btn = orange_btn("내 전망 시나리오 쓰기", pen, f'href="{FC}mock_myfc_write.html"').replace("width:52%;", "width:calc(52% + 30px);box-sizing:border-box;", 1)   # 글이 길어 30 넓게 = 내가 쓴 글 로그인 버튼과 같은 폭
+    btn = orange_btn("내 전망 시나리오 쓰기", pen, f'href="{FC}mock_myfc_write-d.html"').replace("width:52%;", "width:calc(52% + 30px);box-sizing:border-box;", 1)   # 글이 길어 30 넓게 = 내가 쓴 글 로그인 버튼과 같은 폭
     img = "my_empty_fc" if os.path.exists(os.path.join(os.path.dirname(os.path.abspath(__file__)), "output", "img", "my_empty_fc.webp")) else "my_empty_posts"
     top = empty_screen("아직 쓴 시나리오가 없네요.<br>가볍게 한 편 써 보세요!", img, btn,
                        extra=f'<p style="{MS.SMALL}text-align:center;padding-left:0;margin:12px 0 0;">처음엔 안 맞는 게 당연합니다.</p>')
