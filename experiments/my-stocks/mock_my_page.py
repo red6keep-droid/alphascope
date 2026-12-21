@@ -1045,13 +1045,13 @@ def fc_empty():
     """로그인 안 함 · 아직 쓴 시나리오 없음 — 보유 종목 빈 화면 · 모의투자 시작 전과 같은 차례:
     상단 판(들판 위 첫 장 그림 · 큰 제목 · 보조 문장 · `내 전망 시나리오 쓰기`) → 그림 카드 `쓰면 이런 게 좋아요`
     → 걸음 줄 `이렇게 써 보세요`(앞 메모 아이콘 · 제목 아래 여백 15 더함) → 회색 판 묻고 답하기 `쓰기 전에 궁금한 것`(앞 물음표 아이콘). 구획마다 꼴을 달리한다(12-21 사용자).
-    보조 문장 = 맞혀 가며 투자 감각을 키운다(12-21 사용자 — 다큐 · 영화 비유는 라벨 설명 없이 읽으면 어색해 뺌)."""
+    보조 문장 = 맞춰 가며 투자 감각을 키운다(12-21 사용자 문구 그대로 — 다큐 · 영화 비유는 라벨 설명 없이 읽으면 어색해 뺌)."""
     img, sky = FC_HERO
     pen = '<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M14 6l4 4"/>'
     btn = hero_btn(f'<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true" style="flex:none;display:block;margin-right:6px;">{pen}</svg>내 전망 시나리오 쓰기',
                    f'href="{FC}mock_myfc_write-d.html"')
     return (hero_part(img, sky, '내가 생각한 <span style="color:#EA580C;">전망</span><br><span style="color:#EA580C;">시나리오</span>를 써 보세요',
-                      "시나리오를 맞혀 가며<br>내 투자 감각을 키워 보세요!", btn, "처음엔 안 맞는 게 당연해요.",
+                      "전망 시나리오를 맞춰 가며<br>내 투자 감각을 키워 보세요!", btn, "처음엔 안 맞는 게 당연해요.",
                       family="my_fc_title", bleed_top=0, sticky=True)
             + cards_part("쓰면 이런 게 좋아요", "bulb", FC_GET, MY_IMG, "my_fc_get", FC_GET_SIZE)
             + steps_part("전망 시나리오 이렇게 써 보세요", "memo", FC_HOW, FC_HOW_ICON, 14 + 15)
