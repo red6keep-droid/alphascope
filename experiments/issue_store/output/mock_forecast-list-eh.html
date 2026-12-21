@@ -1981,6 +1981,27 @@ body, body * { word-break: normal !important; overflow-wrap: break-word !importa
         var STOCKS_URL = GH + 'stocks.json';   /* 관심 종목 · 섹터 상위 종목 (experiments/stock-radar/home_feed.py, 하루 1회) */
         var NEWS_URL = GH + 'news.json';
 
+        /* 창 · 서랍이 열린 동안 뒤 화면 멈추기 — 폰 브라우저는 실제로 html 을 굴리므로 body 에만 overflow:hidden 을 걸면
+           손가락 스크롤이 뒤 화면으로 넘어간다. 열 때 지금 자리를 기억해 body 를 그 자리에 세우고 닫을 때 되돌린다.
+           창이 겹쳐 열려도 세어서 마지막 하나가 닫힐 때만 풀린다. 목업 · 화면 코드도 이 함수를 부른다(window.nfSheetLock). */
+        if (!window.nfSheetLock) {
+          var lockY = 0, lockN = 0;
+          window.nfSheetLock = function (on) {
+            var b = document.body, h = document.documentElement;
+            if (on) {
+              if (lockN++) return;
+              lockY = window.scrollY || h.scrollTop || 0;
+              b.style.position = 'fixed'; b.style.top = (-lockY) + 'px'; b.style.left = '0'; b.style.right = '0'; b.style.width = '100%';
+              h.style.overflow = 'hidden';
+            } else {
+              if (lockN && --lockN) return;
+              lockN = 0;
+              b.style.position = ''; b.style.top = ''; b.style.left = ''; b.style.right = ''; b.style.width = '';
+              h.style.overflow = ''; window.scrollTo(0, lockY);
+            }
+          };
+        }
+
         /* ---------------------------------------------------------------- utils */
 
         function fmt(n, digits) {
@@ -2000,7 +2021,7 @@ body, body * { word-break: normal !important; overflow-wrap: break-word !importa
         /* 원화 — 거래대금 · 시총 */
         function eokWon(w) {
           if (!w || isNaN(w)) return '—';
-          return w >= 1e12 ? fmt(w / 1e12, 1) + '조 원' : fmt(w / 1e8, 0) + '억 원';
+          return w >= 1e12 ? fmt(w / 1e12, 1) + '조원' : fmt(w / 1e8, 0) + '억원';
         }
         function signClass(v) { return v >= 0 ? 'up' : 'down'; }
         function arrow(v) { return v >= 0 ? '▲' : '▼'; }
@@ -2685,7 +2706,7 @@ body, body * { word-break: normal !important; overflow-wrap: break-word !importa
           .then(renderIssues)
           .catch(function () { renderIssues(null); });
 
-        /* Newfact 주요 기사(한국 홈만) — gh-pages news-posts.json(publish_news.write_card, 하루 4번). 오늘 글(items)이 없으면 최근 48시간 글(recent)의 가장 최근 날.
+        /* Newfact 주요 기사(한국 홈 · 미국 홈) — gh-pages news-posts.json(publish_news.write_card). 글마다 mk(수집기 market: us · 없으면 kr)로 그 홈 시장 글만(12-20). 두 시장 홈('')은 전부. 오늘 글(items)이 없으면 최근 48시간 글(recent)의 가장 최근 날.
            한 장 = 기사 하나 · 시각 순(최근이 먼저) · 자르지 않음. 날짜 = 가장 최근 글 시각(아침 · 오후). 글이 없으면 카드 숨김 */
         function nfPostCard() {
           var col = document.getElementById('nfpost-col'), tr = document.querySelector('[data-hook="nfpost-rows"]');
@@ -2694,9 +2715,10 @@ body, body * { word-break: normal !important; overflow-wrap: break-word !importa
           fetch(GH + 'news-posts.json?v=' + Math.floor(Date.now() / 6e5))   /* 아래 Newfact 브리핑 카드와 같은 주소(같은 캐시) */
             .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
             .then(function (j) {
-              var rows = ((j && j.items) || []).filter(function (it) { return it.url && it.title; });
+              var mine = function (it) { return it.url && it.title && (!HOME_MKT || (it.mk || 'kr') === HOME_MKT); };
+              var rows = ((j && j.items) || []).filter(mine);
               if (!rows.length) {
-                var rec = ((j && j.recent) || []).filter(function (it) { return it.url && it.title; }), last = '';
+                var rec = ((j && j.recent) || []).filter(mine), last = '';
                 rec.forEach(function (it) { var d = kday(it.published); if (d > last) last = d; });
                 rows = rec.filter(function (it) { return kday(it.published) === last; });
               }
@@ -2712,7 +2734,7 @@ body, body * { word-break: normal !important; overflow-wrap: break-word !importa
             })
             .catch(function () { col.hidden = true; });
         }
-        if (HOME_MKT === 'kr') nfPostCard();
+        nfPostCard();
   
         /* ---- 배너 카드 공통 ---- */
         function ibEsc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
@@ -3992,6 +4014,7 @@ body, body * { word-break: normal !important; overflow-wrap: break-word !importa
           menu.classList.toggle('is-open', open);
           overlay.hidden = !open;
           document.body.classList.toggle('menu-open', open);
+          window.nfSheetLock(open);
           if (open) closeBtn.focus(); else toggle.focus();
         }
         toggle.addEventListener('click', function () { setMenu(toggle.getAttribute('aria-expanded') !== 'true'); });
@@ -4259,13 +4282,14 @@ body, body * { word-break: normal !important; overflow-wrap: break-word !importa
         'use strict';
         var b = document.querySelector('.post-body [data-title-basis]'), meta = document.querySelector('.post-title .post-title-meta');
         if (!b || !meta) return;
+        if (!b.textContent.trim()) { b.parentNode.removeChild(b); return; }   /* 빈 줄 = 주간 미리 보기(몇째 주가 제목 줄에 들어 있음, 12-20) */
         var s = document.createElement('span'); s.className = 'post-title-basis'; s.textContent = b.textContent.trim();
         meta.insertBefore(s, meta.querySelector('.title-share'));
         b.parentNode.removeChild(b);
       })();
 
       /* 시황 글 배너 라벨 — 홈 배너와 같은 이름(`한국 증시시황` · `미국 주간 시황` · `한국 주간 미리 보기` …)을 글 맨 위 배너에 얹는다.
-         이름 = 글의 라벨(증시 시황 · 주간 시황 · 한국 증시 / 미국 증시), 라벨이 없으면 머리글 data-edition 의 am(미국) · pm(한국). 미리 보기 = 제목 줄 `주간 미리 보기`.
+         이름 = 글의 라벨(증시 시황 · 주간 시황 · 한국 증시 / 미국 증시), 라벨이 없으면 머리글 data-edition 의 am(미국) · pm(한국). 미리 보기 = 제목 줄 `… 주간 미리 보기` → `한국 · 미국 증시 주간 미리 보기`.
          테마에서 붙여 이미 나간 글에도 같이 보인다(다시 발행 없음). */
       (function () {
         var fig = document.querySelector('.post-body figure[data-bleed]');
@@ -4278,8 +4302,9 @@ body, body * { word-break: normal !important; overflow-wrap: break-word !importa
         var mk = has('한국 증시') ? '한국' : has('미국 증시') ? '미국' : /-pm$/.test(ed) ? '한국' : /-am$/.test(ed) ? '미국' : '';
         if (!mk) return;
         var t = document.querySelector('.post-title'), title = (t ? t.textContent : document.title) || '';
-        var weekly = has('주간 시황') || /\d 주간 (시황|미리 보기) :/.test(title);
-        var name = mk + (weekly ? (/\d 주간 미리 보기 :/.test(title) ? ' 주간 미리 보기' : ' 주간 시황') : ' 증시시황');
+        title += ' ' + document.title;   /* 제목 줄은 ` : ` 뒤가 먼저 잘려 있을 수 있다 — 탭 제목도 같이 본다 */
+        var weekly = has('주간 시황') || / 주간 (시황|미리 보기)/.test(title);
+        var name = mk + (weekly ? (/ 주간 미리 보기/.test(title) ? ' 증시 주간 미리 보기' : ' 주간 시황') : ' 증시시황');   /* 미리 보기 = `한국 증시 주간 미리 보기`(12-20 사용자) */
         var pill = document.createElement('span'); pill.className = 'cm-pill'; pill.textContent = name;
         fig.classList.add('cm-fig'); fig.appendChild(pill);
       })();
@@ -5074,13 +5099,13 @@ body, body * { word-break: normal !important; overflow-wrap: break-word !importa
           var src = a.tagName === 'IMG' ? a : a.querySelector('img'); im.src = (src && src.currentSrc) || a.getAttribute('href') || (src && src.src);
           im.alt = (src && src.alt) || '';
           pop.querySelector('.img-pop-title').textContent = (src && src.alt) || '그래프';
-          pop.hidden = false; document.body.classList.add('menu-open');   /* 뒤 화면 스크롤 잠금 (메뉴 서랍과 같은 규칙) */
+          pop.hidden = false; document.body.classList.add('menu-open'); window.nfSheetLock(true);   /* 뒤 화면 스크롤 잠금 (메뉴 서랍과 같은 규칙) */
           var go = function () { size(im.naturalWidth); box.scrollLeft = box.scrollWidth; pop.querySelector('.rt-pop-close').focus({ preventScroll: true }); };
           if (im.complete && im.naturalWidth) go(); else im.onload = go;
         }
         function close() {
           if (pop.hidden) return;
-          pop.hidden = true; document.body.classList.remove('menu-open');
+          pop.hidden = true; document.body.classList.remove('menu-open'); window.nfSheetLock(false);
           if (last) { try { last.focus({ preventScroll: true }); } catch (e) { last.focus(); } }
         }
         [].slice.call(links).forEach(function (a) { a.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); open(a); }); });   /* stopPropagation: 홈 카드(글 링크) 안의 그래프는 글로 가지 않고 팝업만 */
@@ -5318,13 +5343,21 @@ body, body * { word-break: normal !important; overflow-wrap: break-word !importa
          iOS 는 overflow 만으로 안 막혀서 열 때 스크롤 위치를 고정(position:fixed + top)하고 닫을 때 되돌린다 */
       (function () {
         'use strict';
-        var y = 0, locked = false, root = document.documentElement;
+        var y = 0, locked = false, skip = false, root = document.documentElement;
         function sync() {
           var open = [].some.call(document.querySelectorAll('.rt-pop'), function (p) { return !p.hidden; });
           if (open === locked) return;
           locked = open;
-          if (open) { y = window.scrollY; root.classList.add('pop-lock'); document.body.style.cssText += ';position:fixed;top:' + (-y) + 'px;left:0;right:0;'; }
-          else { root.classList.remove('pop-lock'); document.body.style.position = ''; document.body.style.top = ''; document.body.style.left = ''; document.body.style.right = ''; window.scrollTo(0, y); }
+          if (open) {
+            skip = document.body.style.position === 'fixed';   /* 다른 창(window.nfSheetLock — 서랍 · 주문 창 · 입력 창)이 이미 뒤 화면을 세워 두었으면 그대로 둔다 */
+            root.classList.add('pop-lock');
+            if (skip) return;
+            y = window.scrollY; document.body.style.cssText += ';position:fixed;top:' + (-y) + 'px;left:0;right:0;';
+          } else {
+            root.classList.remove('pop-lock');
+            if (skip) { skip = false; return; }
+            document.body.style.position = ''; document.body.style.top = ''; document.body.style.left = ''; document.body.style.right = ''; window.scrollTo(0, y);
+          }
         }
         new MutationObserver(sync).observe(document.body, { subtree: true, childList: true, attributes: true, attributeFilter: ['hidden'] });
       })();
