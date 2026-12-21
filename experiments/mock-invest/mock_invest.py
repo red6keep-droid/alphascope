@@ -966,7 +966,8 @@ def write(body, name, label="모의투자", tail="", nav=("b", ""), share=True):
 def main():
     os.makedirs(OUT, exist_ok=True)
     os.makedirs(os.path.join(OUT, "img"), exist_ok=True)
-    for k in ("mi_money", "mi_money_used", "check", "scale", "question", "memo", "target", "chart", "magnifier"):   # 다시 시작 카드 돈뭉치 · MY 시작 화면 체크 · 저울 · 물음 · 메모 · 과녁 · 막대 그래프 · 돋보기 아이콘 — 원본에서 목업 출력 폴더로
+    for k in ("mi_money", "mi_money_used", "check", "scale", "question", "memo", "target", "chart", "magnifier",
+              "p_target", "p_money", "p_gamepad", "p_flag", "p_telescope", "p_compass", "p_mirror", "p_magnifier", "p_clipboard", "p_report", "p_stethoscope", "p_compare"):   # p_ = MY 시작 화면 제목 아이콘 후보(고르기 줄)   # 다시 시작 카드 돈뭉치 · MY 시작 화면 체크 · 저울 · 물음 · 메모 · 과녁 · 막대 그래프 · 돋보기 아이콘 — 원본에서 목업 출력 폴더로
         shutil.copyfile(os.path.join(EXP, "course", "icons", f"{k}.webp"), os.path.join(OUT, "img", f"{k}.webp"))
     st, held = load()
     hold = {s["s"]: (q, a, d, w) for s, q, a, d, w in held}
