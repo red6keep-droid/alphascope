@@ -12,7 +12,6 @@ import os
 import random
 import sys
 
-import numpy as np
 import pandas as pd
 
 BASE = os.path.dirname(os.path.abspath(__file__))
@@ -20,6 +19,7 @@ sys.path.insert(0, BASE)
 import collect_kr as C  # noqa: E402
 import universe_kr as U  # noqa: E402
 import validate_indicators as V  # noqa: E402
+import placebo_stats as PS  # noqa: E402
 
 ROOT = os.path.join(BASE, "..", "..")
 OUT_MD = os.path.join(ROOT, "doc", "검증", "한국-BSI-검증.md")
@@ -56,34 +56,22 @@ def fetch(stat, item, ind):
     return pd.Series({pd.Period(x["TIME"][:4] + "-" + x["TIME"][4:6], "M"): float(x["DATA_VALUE"]) for x in rows if x.get("DATA_VALUE") not in (None, "")}).sort_index()
 
 
-def bh(pvals):
-    """Benjamini–Hochberg q 값."""
-    n = len(pvals)
-    order = sorted(range(n), key=lambda i: pvals[i])
-    q = [0.0] * n
-    prev = 1.0
-    for rank, i in reversed(list(enumerate(order, 1))):
-        prev = min(prev, pvals[i] * n / rank)
-        q[i] = prev
-    return q
-
-
 def evaluate(sig, ex, rng):
     common = sig.index.intersection(ex.index)
     half = common[len(common) // 2] if len(common) else None
     out = {"horizons": {}}
     for h in (1, 3, 6, 12):
-        f = V.fwd(ex, h)
-        sp, n = V.spread(sig, f)
+        f = PS.fwd_sum(ex, h)
+        sp, n = PS.quart_spread(sig, f, V.MIN_MONTHS)
         if sp is None:
             out["horizons"][h] = {"n": n}
             continue
-        a, _ = V.spread(sig[sig.index <= half], f)
-        b, _ = V.spread(sig[sig.index > half], f)
+        a, _ = PS.quart_spread(sig[sig.index <= half], f, V.MIN_MONTHS)
+        b, _ = PS.quart_spread(sig[sig.index > half], f, V.MIN_MONTHS)
         x = {"spread": float(sp), "n": n, "n_indep": n // h, "first_half": None if a is None else float(a), "second_half": None if b is None else float(b),
              "stable": bool(a is not None and b is not None and a > 0 and b > 0), "direction_ok": bool(sp > 0)}
         if h in TESTED_H:
-            x["p"] = V.placebo_p(sig, f, sp, rng)
+            x["p"] = PS.placebo_p(sig, f, sp, rng, V.N_PLACEBO, 12, 30, V.MIN_MONTHS)
         out["horizons"][h] = x
     ll = V.lead_lag(sig, ex)
     valid = {k: v for k, v in ll.items() if v is not None}
@@ -102,7 +90,7 @@ def main():
     results = []
     for ind, (ind_name, members) in INDUSTRIES.items():
         mem = [m for m in members if m in px.columns]
-        ex = V.excess_returns(px, mem)
+        ex = PS.basket_excess(px, mem, U.BENCH)
         for key, (a_item, f_item, item_name) in ITEMS.items():
             for kind, stat, item in (("실적", "512Y007", a_item), ("전망", "512Y008", f_item)):
                 try:
@@ -120,7 +108,7 @@ def main():
                       f"6m {h6.get('spread', float('nan')):+6.2f} p{h6.get('p', float('nan')):.3f} · 시차 {ll.get('peak_lag')} r{ll.get('peak_corr', float('nan')):+.2f} {'뚜렷' if ll.get('clear') else ''}")
     # 다중 검정 보정 — 판정 기간 3 · 6개월의 p 전부
     refs = [(i, h) for i, r in enumerate(results) for h in TESTED_H if "p" in (r["horizons"].get(h) or {})]
-    qs = bh([results[i]["horizons"][h]["p"] for i, h in refs])
+    qs = PS.bh_q([results[i]["horizons"][h]["p"] for i, h in refs])
     for (i, h), q in zip(refs, qs):
         x = results[i]["horizons"][h]
         x["q"] = q

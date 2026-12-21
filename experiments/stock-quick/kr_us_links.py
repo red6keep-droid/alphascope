@@ -22,6 +22,7 @@ import time
 HERE = os.path.dirname(os.path.abspath(__file__))
 EXP = os.path.dirname(HERE)
 sys.path[:0] = [EXP, os.path.join(EXP, "kr-stocks")]
+import placebo_stats as PS  # noqa: E402
 
 REF = os.path.join(EXP, "ref", "quick_ref.json")
 CAND = os.path.join(EXP, "ref", "kr_us_links_candidates.json")
@@ -132,7 +133,7 @@ def validate():
             print(f"[links] 검증 {n_done}/{len(ks)} · {time.time() - t0:.0f}초")
     # BH — 종목마다 가장 작은 p(1 · 5일)로, 350개 함께
     ps_ = [min((h.get("p", 1.0) for h in r["h"].values() if "p" in h), default=1.0) for r in res]
-    qs = V.bh(ps_)
+    qs = PS.bh_q(ps_)
     out = {}
     for r, q in zip(res, qs):
         h1 = r["h"].get(1) or {}
@@ -163,7 +164,7 @@ def validate_each():
         res.append((k, p, r))
         if i % 40 == 0:
             print(f"[links] 짝 검증 {i}/{len(pairs)} · {time.time() - t0:.0f}초")
-    qs = V.bh([min((h.get("p", 1.0) for h in r["h"].values() if "p" in h), default=1.0) for _, _, r in res])
+    qs = PS.bh_q([min((h.get("p", 1.0) for h in r["h"].values() if "p" in h), default=1.0) for _, _, r in res])
     links = {}
     for (k, p, r), q in zip(res, qs):
         h1 = r["h"].get(1) or {}

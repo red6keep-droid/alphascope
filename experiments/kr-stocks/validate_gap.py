@@ -2,7 +2,10 @@
     python experiments/kr-stocks/validate_gap.py
 결과(10-25): 종가→종가 차이의 전부가 시가 갭, 시가→종가는 0 또는 되돌림(−0.15~−0.36) — 한국-일별-사건-검증.md 결론 절.
 """
-import numpy as np, pandas as pd, yfinance as yf
+import os, sys
+import numpy as np, yfinance as yf
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
+from placebo_stats import quart_spread  # noqa: E402
 us = ["EWY","^SOX","^VIX","NVDA","MU","TSLA","JPM","PKX"]
 kr = ["^KS11","005930.KS","000660.KS","373220.KS","055550.KS","005490.KS"]
 raw = yf.download(us+kr, start="2000-01-01", auto_adjust=True, progress=False, threads=3)
@@ -13,10 +16,6 @@ def sig_of(syms, chg=False):
     idx = ksC.dropna().index
     pos = np.clip(idx.searchsorted(s.index, side="right")-1, 0, len(idx)-1)
     s.index = idx[pos]; return s[~s.index.duplicated(keep="last")]
-def spread(sig, y):
-    j = pd.concat([sig, y], axis=1, join="inner").dropna(); j.columns=["s","y"]
-    lo, hi = j.s.quantile(.25), j.s.quantile(.75)
-    return j.y[j.s>=hi].mean()-j.y[j.s<=lo].mean(), len(j)
 rows=[]
 for name, syms, chg, tgt, rel in [("EWY→KOSPI",["EWY"],False,"^KS11",False),("SOX→KOSPI",["^SOX"],False,"^KS11",False),("VIX변화→KOSPI",["^VIX"],True,"^KS11",False),
                                   ("NVDA·MU→하이닉스",["NVDA","MU"],False,"000660.KS",True),("AAPL·MU·NVDA→삼성전자",["MU","NVDA"],False,"005930.KS",True),
@@ -29,7 +28,7 @@ for name, syms, chg, tgt, rel in [("EWY→KOSPI",["EWY"],False,"^KS11",False),("
         kcc=(ksC.shift(-1)/ksC-1)*100; kgap=(O["^KS11"].shift(-1)/ksC-1)*100; koc=(ksC.shift(-1)/O["^KS11"].shift(-1)-1)*100
         cc, gap, oc = cc-kcc, gap-kgap, oc-koc
     s = sig_of(syms, chg)
-    a,n = spread(s,cc); b,_=spread(s,gap); e,_=spread(s,oc)
+    a,n = quart_spread(s,cc); b,_=quart_spread(s,gap); e,_=quart_spread(s,oc)
     rows.append((name,n,a,b,e))
 print(f"{'신호→대상':24s} {'n':>5s} {'종가→종가':>9s} {'시가갭':>8s} {'시가→종가':>9s}")
 for r in rows: print(f"{r[0]:24s} {r[1]:5d} {r[2]:+9.2f} {r[3]:+8.2f} {r[4]:+9.2f}")

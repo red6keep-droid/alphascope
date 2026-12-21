@@ -22,6 +22,7 @@ BASE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, BASE)
 import collect_kr as C  # noqa: E402
 import universe_kr as U  # noqa: E402
+import placebo_stats as PS  # noqa: E402
 
 ROOT = os.path.join(BASE, "..", "..")
 OUT_MD = os.path.join(ROOT, "doc", "검증", "한국-업종지표-검증.md")
@@ -105,38 +106,6 @@ def signal(series, key):
     return (series - series.shift(12)) if kind == "pct" else (series / series.shift(12) - 1) * 100
 
 
-def excess_returns(px, members):
-    r = px.pct_change(fill_method=None)
-    basket = r[members].mean(axis=1, skipna=True)                   # 동일가중 — 그달 이력이 있는 종목만
-    return ((basket - r[U.BENCH]) * 100).dropna()   # %p
-
-
-def fwd(ex, h):
-    """t 월 말 이후 h개월 누적 초과수익 (단순 합 근사)."""
-    return ex[::-1].rolling(h).sum()[::-1].shift(-1)
-
-
-def spread(sig, f):
-    d = pd.concat([sig, f], axis=1, keys=["s", "f"]).dropna()
-    if len(d) < MIN_MONTHS:
-        return None, len(d)
-    q1, q3 = d["s"].quantile(0.25), d["s"].quantile(0.75)
-    return d.loc[d["s"] >= q3, "f"].mean() - d.loc[d["s"] <= q1, "f"].mean(), len(d)
-
-
-def placebo_p(sig, f, actual, rng):
-    vals = sig.dropna()
-    n = len(vals)
-    hits = 0
-    for _ in range(N_PLACEBO):
-        k = rng.randint(12, n - 12) if n > 30 else rng.randint(1, n - 1)
-        shifted = pd.Series(np.roll(vals.values, k), index=vals.index)
-        sp, _ = spread(shifted, f)
-        if sp is not None and abs(sp) >= abs(actual):
-            hits += 1
-    return (hits + 1) / (N_PLACEBO + 1)
-
-
 def lead_lag(sig, ex):
     ret12 = ex.rolling(12).sum()
     out = {}
@@ -163,21 +132,21 @@ def lead_lag_band(sig, ex, rng, n=200):
 
 def evaluate(key, ind, px, members, rng):
     sig = signal(ind, key).shift(LAG).dropna()
-    ex = excess_returns(px, members)
+    ex = PS.basket_excess(px, members, U.BENCH)
     exp = EXPECT.get(key, +1)
     res = {"key": key, "members": [U.name(m) for m in members], "expect": exp, "from": str(sig.index.min()) if len(sig) else None, "horizons": {}}
     common = sig.index.intersection(ex.index)   # 앞뒤 절반 = 신호 · 주가가 둘 다 있는 달의 가운데에서 나눈다
     half = common[len(common) // 2] if len(common) else None
     passed = []
     for h in HORIZONS:
-        f = fwd(ex, h)
-        sp, n = spread(sig, f)
+        f = PS.fwd_sum(ex, h)
+        sp, n = PS.quart_spread(sig, f, MIN_MONTHS)
         if sp is None:
             res["horizons"][h] = {"n": n}
             continue
-        p = placebo_p(sig, f, sp, rng)
-        a, _ = spread(sig[sig.index <= half], f)
-        b, _ = spread(sig[sig.index > half], f)
+        p = PS.placebo_p(sig, f, sp, rng, N_PLACEBO, 12, 30, MIN_MONTHS)
+        a, _ = PS.quart_spread(sig[sig.index <= half], f, MIN_MONTHS)
+        b, _ = PS.quart_spread(sig[sig.index > half], f, MIN_MONTHS)
         stable = a is not None and b is not None and np.sign(a) == np.sign(b) == np.sign(exp)
         ok = np.sign(sp) == np.sign(exp) and p < 0.05 and stable
         res["horizons"][h] = {"spread": float(sp), "n": n, "n_indep": n // h, "p": p, "first_half": None if a is None else float(a), "second_half": None if b is None else float(b),

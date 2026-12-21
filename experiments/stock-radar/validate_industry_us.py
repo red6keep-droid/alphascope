@@ -20,6 +20,9 @@ import urllib.request
 import numpy as np
 import pandas as pd
 
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
+import placebo_stats as PS  # noqa: E402
+
 BASE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.abspath(os.path.join(BASE, "..", ".."))
 STORE = os.path.join(ROOT, "data", "store", "bars")
@@ -144,35 +147,6 @@ def signal(s, freq, kind):
     return (s - s.shift(k)) if kind == "diff" else (s / s.shift(k) - 1) * 100
 
 
-def excess_returns(px, members):
-    r = px.pct_change(fill_method=None)
-    basket = r[[m for m in members if m in r]].mean(axis=1, skipna=True)
-    return ((basket - r[BENCH]) * 100).dropna()
-
-
-def fwd(ex, h):
-    return ex[::-1].rolling(h).sum()[::-1].shift(-1)
-
-
-def spread(sig, f, min_n):
-    d = pd.concat([sig, f], axis=1, keys=["s", "f"]).dropna()
-    if len(d) < min_n:
-        return None, len(d)
-    q1, q3 = d["s"].quantile(0.25), d["s"].quantile(0.75)
-    return d.loc[d["s"] >= q3, "f"].mean() - d.loc[d["s"] <= q1, "f"].mean(), len(d)
-
-
-def placebo_p(sig, f, actual, rng, min_n):
-    vals = sig.dropna()
-    n, hits = len(vals), 0
-    for _ in range(N_PLACEBO):
-        k = rng.randint(4, n - 4) if n > 12 else rng.randint(1, n - 1)
-        sp, _ = spread(pd.Series(np.roll(vals.values, k), index=vals.index), f, min_n)
-        if sp is not None and abs(sp) >= abs(actual):
-            hits += 1
-    return (hits + 1) / (N_PLACEBO + 1)
-
-
 def evaluate(key, raw, px, rng):
     sid, name, freq, kind, exp, members = INDICATORS[key]
     lag = 3 if freq == "Q" else 1
@@ -181,7 +155,7 @@ def evaluate(key, raw, px, rng):
     sig.index = sig.index + lag
     sig = sig[sig.index >= pd.Period(START, "M")]
     have = [m for m in members if m in px]
-    ex = excess_returns(px, have)
+    ex = PS.basket_excess(px, have, BENCH)
     min_n = MIN_NQ if freq == "Q" else MIN_N
     res = {"key": key, "fred": sid, "name": name, "freq": freq, "members": have, "expect": exp,
            "from": str(sig.index.min()) if len(sig) else None, "to": str(sig.index.max()) if len(sig) else None, "horizons": {}}
@@ -189,14 +163,14 @@ def evaluate(key, raw, px, rng):
     half = common[len(common) // 2] if len(common) else None
     passed = []
     for h in HORIZONS:
-        f = fwd(ex, h)
-        sp, n = spread(sig, f, min_n)
+        f = PS.fwd_sum(ex, h)
+        sp, n = PS.quart_spread(sig, f, min_n)
         if sp is None:
             res["horizons"][h] = {"n": n}
             continue
-        p = placebo_p(sig, f, sp, rng, min_n)
-        a, _ = spread(sig[sig.index <= half], f, min_n // 2)
-        b, _ = spread(sig[sig.index > half], f, min_n // 2)
+        p = PS.placebo_p(sig, f, sp, rng, N_PLACEBO, 4, 12, min_n)
+        a, _ = PS.quart_spread(sig[sig.index <= half], f, min_n // 2)
+        b, _ = PS.quart_spread(sig[sig.index > half], f, min_n // 2)
         stable = a is not None and b is not None and np.sign(a) == np.sign(b) == np.sign(exp)
         ok = bool(np.sign(sp) == np.sign(exp) and p < 0.05 and stable)
         step = 3 if freq == "Q" else 1

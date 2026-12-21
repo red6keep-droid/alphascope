@@ -22,6 +22,8 @@ import urllib.error
 import urllib.parse
 import urllib.request
 
+import pick_page as PP
+
 ROOT = os.path.expanduser("~/Desktop/Newfact-그림-검수")
 OUT = os.path.join(ROOT, "정부사진-후보")
 API = "https://commons.wikimedia.org/w/api.php"
@@ -126,27 +128,19 @@ def count():
 
 
 def sheet(rows):
-    by = {}
-    for r in rows:
-        by.setdefault(r["topic"], []).append(r)
+    """정부 사진 후보 검수표 — 얼굴 크게 · 글자 많음 표시는 뒤로. 고른 제목 · 분류를 정부사진-결정.json 으로."""
     parts = []
-    for t, rs in by.items():
+    for t, rs in PP.by_topic(rows).items():
         rs = sorted(rs, key=lambda r: bool(r.get("flag")))   # 얼굴 크게 · 글자 많음 = 뒤로
         cards = "".join(
             f'<label class=c><input type=checkbox data-title="{html.escape(r["title"])}" data-topic="{html.escape(t)}">'
             f'<img src="{html.escape(os.path.relpath(r["file"], ROOT))}" loading=lazy><span class=t>{html.escape(r["title"][5:])}</span>'
             f'<span class=m>{('<b style="color:#B45309">' + html.escape(r["flag"]) + '</b> · ') if r.get("flag") else ''}{html.escape(r["license"])} · {html.escape(r["artist"][:30])} · <a href="{html.escape(r["source"])}" target=_blank>원본</a></span></label>'
             for r in rs)
-        parts.append(f"<h2>{html.escape(t)} <span class=m>{len(rs)}장</span></h2><div class=g>{cards}</div>")
-    return f"""<!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>정부 사진 후보</title>
-<style>body{{font-family:-apple-system,sans-serif;margin:16px;background:#fff;color:#111}}h2{{font-size:18px;margin:28px 0 10px}}
-.g{{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px}}.c{{display:flex;flex-direction:column;gap:4px;border:1px solid #E2E8F0;border-radius:10px;padding:8px;cursor:pointer}}
-.c:has(input:checked){{border:2px solid #111;background:#F8FAFC}}.c img{{width:100%;height:150px;object-fit:cover;border-radius:6px}}.t{{font-size:13px;line-height:18px}}
-.m{{font-size:12px;color:#64748B}}#save{{position:sticky;top:0;z-index:2;height:40px;padding:0 16px;border:1px solid #111;border-radius:8px;background:#fff;font-weight:700}}</style>
-<p class=m>정부가 보도용으로 찍은 사진(공공누리 1유형 · Korea.net). 쓸 것만 누르고 저장 — 얼굴 크게 · 현수막 글자 · 사고 장면만 빼면 된다.</p>
-<button id=save>고른 것 저장(정부사진-결정.json)</button>{"".join(parts)}
-<script>document.getElementById('save').onclick=()=>{{const p=[...document.querySelectorAll('input:checked')].map(i=>({{title:i.dataset.title,topic:i.dataset.topic}}));
-const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(p,null,1)],{{type:'application/json'}}));a.download='정부사진-결정.json';a.click();}}</script>"""
+        parts.append(PP.topic_section(t, len(rs), cards))
+    return PP.page("정부 사진 후보",
+                   "정부가 보도용으로 찍은 사진(공공누리 1유형 · Korea.net). 쓸 것만 누르고 저장 — 얼굴 크게 · 현수막 글자 · 사고 장면만 빼면 된다.",
+                   "정부사진-결정.json", ("title", "topic"), parts)
 
 
 def flag():

@@ -21,6 +21,8 @@ import time
 import urllib.parse
 import urllib.request
 
+import pick_page as PP
+
 ROOT = os.path.expanduser("~/Desktop/Newfact-그림-검수")
 OUT = os.path.join(ROOT, "공공누리-후보")
 BASE = "https://www.kogl.or.kr"
@@ -82,27 +84,18 @@ def skipped():
 
 
 def sheet(rows):
-    by = {}
-    for r in rows:
-        by.setdefault(r["topic"], []).append(r)
+    """공공누리 후보 검수표 — 고른 번호 · 분류 · 상세 주소를 공공누리-결정.json 으로."""
     parts = []
-    for t, rs in by.items():
+    for t, rs in PP.by_topic(rows).items():
         cards = "".join(
             f'<label class=c><input type=checkbox data-idx="{r["idx"]}" data-topic="{html.escape(t)}" data-page="{html.escape(r["page"])}">'
             f'<img src="{html.escape(os.path.relpath(r["file"], ROOT))}" loading=lazy>'
             f'<span class=t>{html.escape(r["title"])}</span><span class=m>{html.escape(r["type"])} · {html.escape(r["kind"])} · '
             f'<a href="{html.escape(r["page"])}" target=_blank>상세</a></span></label>' for r in rs)
-        parts.append(f"<h2>{html.escape(t)} <span class=m>{len(rs)}장</span></h2><div class=g>{cards}</div>")
-    return f"""<!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1">
-<title>공공누리 후보 검수</title>
-<style>body{{font-family:-apple-system,sans-serif;margin:16px;background:#fff;color:#111}}h2{{font-size:18px;margin:28px 0 10px}}
-.g{{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px}}.c{{display:flex;flex-direction:column;gap:4px;border:1px solid #E2E8F0;border-radius:10px;padding:8px;cursor:pointer}}
-.c:has(input:checked){{border:2px solid #111;background:#F8FAFC}}.c img{{width:100%;height:150px;object-fit:cover;border-radius:6px}}.t{{font-size:13px;line-height:18px}}
-.m{{font-size:12px;color:#64748B}}#save{{position:sticky;top:0;z-index:2;height:40px;padding:0 16px;border:1px solid #111;border-radius:8px;background:#fff;font-weight:700}}</style>
-<p class=m>쓸 사진만 누르기 → 맨 위 저장. 기준 = 운영지침 4-6 판정 기준(로고 · 상표 · 외국 글자 X · 흑백 · 야간 X · 얼굴 크게 X · 사고 · 재난 X · 현수막 · 행사판 글자 X).</p>
-<button id=save>고른 것 저장(공공누리-결정.json)</button>{"".join(parts)}
-<script>document.getElementById('save').onclick=()=>{{const p=[...document.querySelectorAll('input:checked')].map(i=>({{idx:i.dataset.idx,topic:i.dataset.topic,page:i.dataset.page}}));
-const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(p,null,1)],{{type:'application/json'}}));a.download='공공누리-결정.json';a.click();}}</script>"""
+        parts.append(PP.topic_section(t, len(rs), cards))
+    return PP.page("공공누리 후보 검수",
+                   "쓸 사진만 누르기 → 맨 위 저장. 기준 = 운영지침 4-6 판정 기준(로고 · 상표 · 외국 글자 X · 흑백 · 야간 X · 얼굴 크게 X · 사고 · 재난 X · 현수막 · 행사판 글자 X).",
+                   "공공누리-결정.json", ("idx", "topic", "page"), parts)
 
 
 def main():

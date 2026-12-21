@@ -25,6 +25,7 @@ sys.path.insert(0, BASE)
 sys.path.insert(0, os.path.join(BASE, ".."))
 import collect_kr as C  # noqa: E402
 import universe_kr as U  # noqa: E402
+import placebo_stats as PS  # noqa: E402
 
 ROOT = os.path.join(BASE, "..", "..")
 OUT_MD = os.path.join(ROOT, "doc", "검증", "한국-일별-사건-검증.md")
@@ -81,16 +82,6 @@ def ecos_daily(stat, item, start="20030101"):
 
 # ── 도구 ────────────────────────────────────────────────────────────────
 
-def basket_excess(px, members, bench="^KS11"):
-    r = px[[m for m in members if m in px.columns]].pct_change(fill_method=None)
-    return (r.mean(axis=1, skipna=True) - px[bench].pct_change(fill_method=None)).dropna() * 100
-
-
-def fwd_sum(ret, h):
-    """t 종가 이후 h 거래일 누적 (단순 합, %)."""
-    return ret[::-1].rolling(h).sum()[::-1].shift(-1)
-
-
 def next_kr_day(us_dates, kr_index):
     """미국 날짜 → 그보다 큰 첫 한국 거래일 (사건일 정렬용)."""
     pos = kr_index.searchsorted(us_dates, side="right")
@@ -107,25 +98,6 @@ def us_to_kr_signal_day(us_dates, kr_index):
     return kr_index[pos]
 
 
-def quart_spread(sig, fwd):
-    d = pd.concat([sig, fwd], axis=1, keys=["s", "f"]).dropna()
-    if len(d) < MIN_N:
-        return None, len(d)
-    q1, q3 = d["s"].quantile(0.25), d["s"].quantile(0.75)
-    return float(d.loc[d["s"] >= q3, "f"].mean() - d.loc[d["s"] <= q1, "f"].mean()), len(d)
-
-
-def placebo(sig, fwd, actual, rng, n=N_PL):
-    v = sig.dropna()
-    hits = 0
-    for _ in range(n):
-        k = rng.randint(30, len(v) - 30)
-        sp, _ = quart_spread(pd.Series(np.roll(v.values, k), index=v.index), fwd)
-        if sp is not None and abs(sp) >= abs(actual):
-            hits += 1
-    return (hits + 1) / (n + 1)
-
-
 def test(name, group, sig, target_ret, horizons, expect, rng, note=""):
     """sig: 신호(알려진 날 기준) · target_ret: 일별 수익(%) 시계열. 결과 dict."""
     sig = sig.dropna()
@@ -134,14 +106,14 @@ def test(name, group, sig, target_ret, horizons, expect, rng, note=""):
     half = common[len(common) // 2] if len(common) else None
     passed = []
     for h in horizons:
-        f = fwd_sum(target_ret, h)
-        sp, n = quart_spread(sig, f)
+        f = PS.fwd_sum(target_ret, h)
+        sp, n = PS.quart_spread(sig, f, MIN_N)
         if sp is None:
             out["h"][h] = {"n": n}
             continue
-        p = placebo(sig, f, sp, rng)
-        a, _ = quart_spread(sig[sig.index <= half], f)
-        b, _ = quart_spread(sig[sig.index > half], f)
+        p = PS.placebo_p(sig, f, sp, rng, N_PL, 30, 0, MIN_N)
+        a, _ = PS.quart_spread(sig[sig.index <= half], f, MIN_N)
+        b, _ = PS.quart_spread(sig[sig.index > half], f, MIN_N)
         stable = a is not None and b is not None and np.sign(a) == np.sign(b) == np.sign(expect)
         ok = bool(np.sign(sp) == np.sign(expect) and p < 0.05 and stable)
         d = pd.concat([sig, f], axis=1).dropna()
@@ -152,17 +124,6 @@ def test(name, group, sig, target_ret, horizons, expect, rng, note=""):
     out["pass_h"] = passed
     out["pass"] = bool(passed)
     return out
-
-
-def bh(pvals):
-    n = len(pvals)
-    order = sorted(range(n), key=lambda i: pvals[i])
-    q = [0.0] * n
-    prev = 1.0
-    for rank, i in reversed(list(enumerate(order, 1))):
-        prev = min(prev, pvals[i] * n / rank)
-        q[i] = prev
-    return q
 
 
 # ── 검정 묶음 ───────────────────────────────────────────────────────────
@@ -186,7 +147,7 @@ def run_overnight(px, rng, results):
         if adr in px and ks in px:
             tgt = px[ks].pct_change(fill_method=None).dropna() * 100
             results.append(test(f"{adr} ADR 밤사이 → {U.name(ks)} 다음날", "K24", us_sig(adr), tgt, (1, 5), +1, rng))
-    semi = basket_excess(px, SEMI)
+    semi = PS.basket_excess(px, SEMI, "^KS11")
     if "^SOX" in px:
         results.append(test("SOX(필라델피아 반도체) 밤사이 → 반도체 묶음 다음날 (KOSPI 대비)", "K25", us_sig("^SOX"), semi, (1, 5, 20), +1, rng))
         results.append(test("SOX 밤사이 → KOSPI 다음날", "K25", us_sig("^SOX"), kr, (1, 5), +1, rng))
@@ -209,8 +170,8 @@ def run_overnight(px, rng, results):
 def run_flows_fx_rates(px, rng, results):
     """K17② 외국인 · ③ 환율 · ④ 금리 스프레드 · ⑤ 거래대금."""
     kr = px["^KS11"].pct_change(fill_method=None).dropna() * 100
-    exp_ex = basket_excess(px, EXPORT)
-    dom_ex = basket_excess(px, DOMESTIC)
+    exp_ex = PS.basket_excess(px, EXPORT, "^KS11")
+    dom_ex = PS.basket_excess(px, DOMESTIC, "^KS11")
     try:
         f = ecos_daily("802Y001", "0030000")   # 외국인 순매수 유가증권 억원
         for w in (5, 20):
@@ -232,7 +193,7 @@ def run_flows_fx_rates(px, rng, results):
         print(f"[daily] ECOS 환율 실패: {str(e)[:80]}")
     try:
         k3, k10, bbb = ecos_daily("817Y002", "010200000", "19990101"), ecos_daily("817Y002", "010210000", "20001218"), ecos_daily("817Y002", "010320000", "20001001")
-        bank = basket_excess(px, ["105560.KS", "055550.KS", "086790.KS"])
+        bank = PS.basket_excess(px, ["105560.KS", "055550.KS", "086790.KS"], "^KS11")
         results.append(test("국고채 10년 − 3년(장단기 차) → KOSPI 이후", "K17④", (k10 - k3).dropna(), kr, (20, 60), +1, rng))
         results.append(test("국고채 10년 − 3년 → 은행 묶음 이후 (KOSPI 대비)", "K17④", (k10 - k3).dropna(), bank, (20, 60), +1, rng))
         results.append(test("회사채 BBB− − 국고채 3년(신용 스프레드) → KOSPI 이후", "K17④", (bbb - k3).dropna(), kr, (20, 60), -1, rng))
@@ -255,7 +216,7 @@ def run_us_macro_commodity(px, rng, results):
     if "DCOILWTICO" in fr:
         wti = fr["DCOILWTICO"]
         kepco = (px["015760.KS"].pct_change(fill_method=None) * 100 - kr).dropna()
-        chem = basket_excess(px, ["051910.KS", "005490.KS"])
+        chem = PS.basket_excess(px, ["051910.KS", "005490.KS"], "^KS11")
         results.append(test("WTI 20일 변화 → 한국전력 이후 (KOSPI 대비)", "K21", kr_align((wti / wti.shift(20) - 1) * 100), kepco, (5, 20, 60), -1, rng, "원가 상승 = 나쁨"))
         results.append(test("WTI 하루 변화 → 한국전력 다음날", "K21", kr_align((wti / wti.shift(1) - 1) * 100), kepco, (1, 5), -1, rng))
         results.append(test("WTI 20일 변화 → 화학 · 철강(LG화학 · POSCO) 이후", "K21", kr_align((wti / wti.shift(20) - 1) * 100), chem, (5, 20, 60), +1, rng, "제품가 전가 가설"))
@@ -356,7 +317,7 @@ def run_events(px, rng, results):
             abs_ratio.append(abs(ret[d]) / sd[d])
             sp = row.get("Surprise(%)")
             if pd.notna(sp):
-                f20, f60 = fwd_sum(ex, 20).get(d), fwd_sum(ex, 60).get(d)
+                f20, f60 = PS.fwd_sum(ex, 20).get(d), PS.fwd_sum(ex, 60).get(d)
                 surprise_rows.append({"sym": s, "day": d, "surprise": float(sp), "day_ex": float(ex.get(d, np.nan)), "f20": f20, "f60": f60})
     if abs_ratio:
         results.append({"name": "실적 발표 반응일 |수익| ÷ 60일 표준편차 (1 = 보통 날)", "group": "K26", "n": len(abs_ratio), "median_ratio": float(np.median(abs_ratio)), "mean_ratio": float(np.mean(abs_ratio)),
@@ -459,7 +420,7 @@ def run_relative(px, rng, results):
 def write_md(results, period):
     tests = [r for r in results if "h" in r]
     refs = [(i, h) for i, r in enumerate(tests) for h in r["h"] if "p" in r["h"][h]]
-    qs = bh([tests[i]["h"][h]["p"] for i, h in refs])
+    qs = PS.bh_q([tests[i]["h"][h]["p"] for i, h in refs])
     for (i, h), q in zip(refs, qs):
         tests[i]["h"][h]["q"] = q
     L = ["# 한국 일별 · 사건 신호 검증 (K17 · K18 · K21 · K22 · K24 · K25 · K26 · K29 · K30)", "",
