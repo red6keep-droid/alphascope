@@ -635,9 +635,7 @@ def cards_part(title, icon, items, img_fmt, prefix, sizes=None):
 
 
 # 구획 제목 아이콘 고르기(목업 전용, 고르면 뺌) — 사용자 소품 시트(course/icons/src/sheet_my_start.png)를 자른 후보
-ICON_PICK = {"target": ("p_target", "p_money", "p_gamepad", "p_flag"),
-             "magnifier": ("p_telescope", "p_compass", "p_mirror", "p_magnifier"),
-             "chart": ("p_clipboard", "p_report", "p_stethoscope", "p_compare")}
+ICON_PICK = {"chart": ("p_clipboard", "p_report", "p_stethoscope", "p_compare")}
 
 
 def icon_pick(icon):
@@ -1065,7 +1063,7 @@ FC_HERO = ("my_fc_hero_3", "#E2EADD")   # 상단 판 그림 = 들판 위 첫 장
 
 def fc_empty():
     """로그인 안 함 · 아직 쓴 시나리오 없음 — 보유 종목 빈 화면 · 모의투자 시작 전과 같은 차례:
-    상단 판(들판 위 첫 장 그림 · 큰 제목 · 보조 문장 · `내 전망 시나리오 쓰기`, 버튼 아래 작은 줄 없음) → 그림 카드 `쓰면 이런 게 좋아요`(앞 돋보기)
+    상단 판(들판 위 첫 장 그림 · 큰 제목 · 보조 문장 · `내 전망 시나리오 쓰기`, 버튼 아래 작은 줄 없음) → 그림 카드 `쓰면 이런 게 좋아요`(앞 나침반 38)
     → 걸음 줄 `이렇게 써 보세요`(앞 메모 아이콘 · 제목 아래 여백 15 더함 · 원 아이콘 연한 주황) → 회색 판 묻고 답하기 `쓰기 전에 궁금한 것`(앞 물음표 아이콘). 구획마다 꼴을 달리한다(12-21 사용자).
     보조 문장 = 맞춰 가며 투자 감각을 키운다(12-21 사용자 문구 그대로 — 다큐 · 영화 비유는 라벨 설명 없이 읽으면 어색해 뺌)."""
     img, sky = FC_HERO
@@ -1075,7 +1073,8 @@ def fc_empty():
     return (hero_part(img, sky, '내가 생각한 <span style="color:#EA580C;">전망</span><br><span style="color:#EA580C;">시나리오</span>를 써 보세요',
                       '전망 시나리오를 맞춰 가며<br>내 <span style="color:#EA580C;">투자 감각</span>을 키워 보세요!', btn,   # 보조 문장 강조 = `투자 감각` 주황(큰 제목 강조와 같은 색)
                       family="my_fc_title", bleed_top=0, sticky=True)
-            + cards_part("쓰면 이런 게 좋아요", "magnifier", FC_GET, MY_IMG, "my_fc_get", FC_GET_SIZE)
+            + cards_part("쓰면 이런 게 좋아요", prop_icon("p_compass", 38),   # 제목 앞 = 나침반 소품, 다른 제목 아이콘(36)보다 5% 크게
+                          FC_GET, MY_IMG, "my_fc_get", FC_GET_SIZE)
             + steps_part("전망 시나리오 이렇게 써 보세요", "memo", FC_HOW, FC_HOW_ICON, 14 + 15, STEP_TINT)
             + qa_part("쓰기 전에 궁금한 것", FC_ASK)
             + foot_note(esc(FC_SEE_FOOT)) + '<div style="height:12px;"></div>')
@@ -1255,7 +1254,7 @@ def invest_start():
                "공개하지 않으면 모든 기록이 이 브라우저에만 남습니다."])]
 
     return (hero
-            + cards_part("실전처럼 투자해 보세요", "target", steps, MI_IMG, "mi_how")   # 제목 앞 = 과녁 소품 아이콘 — 위 점선은 하늘색 판이 흰색으로 끝나는 자리
+            + cards_part("실전처럼 투자해 보세요", "p_flag", steps, MI_IMG, "mi_how")   # 제목 앞 = 출발 깃발 소품 — 위 점선은 하늘색 판이 흰색으로 끝나는 자리
             + folds_part("실전과 같은 규칙", rules)   # 아래 시작 버튼은 뺌 (12-18 사용자)
             + start_motion())
 
