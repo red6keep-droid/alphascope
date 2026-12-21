@@ -14,6 +14,11 @@ on:
   schedule:
     - cron: '40 14 * * *'   # KST 23:40
   workflow_dispatch:
+    inputs:
+      allow_shrink:
+        description: "일부러 줄인 기록 파일(브랜치:경로, 띄어 써서 여럿) — 줄어듦 검사에서 뺀다"
+        required: false
+        default: ""
 
 permissions:
   contents: read
@@ -64,10 +69,11 @@ jobs:
         id: build
         env:
           PYTHONIOENCODING: utf-8
+          ALLOW_SHRINK: ${{ inputs.allow_shrink }}
         run: |
           rm -rf /tmp/backup/alphascope-state
           set +e
-          python experiments/state_backup.py --mirror /tmp/state.git --out /tmp/backup $([ -f /tmp/prev_manifest.json ] && echo "--prev /tmp/prev_manifest.json")
+          python experiments/state_backup.py --mirror /tmp/state.git --out /tmp/backup $([ -f /tmp/prev_manifest.json ] && echo "--prev /tmp/prev_manifest.json") --allow $ALLOW_SHRINK
           rc=$?; set -e
           echo "rc=$rc" >> "$GITHUB_OUTPUT"
           [ "$rc" = 0 ] || [ "$rc" = 4 ] || exit "$rc"
