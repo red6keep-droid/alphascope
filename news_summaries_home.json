@@ -1,234 +1,4 @@
 {
- "eb4f53bb0bbb": {
-  "lines": [
-   "법원의 제임스 코미 전 FBI 국장 관련 기소 기각"
-  ],
-  "tags": [
-   {
-    "scope": "market",
-    "tickers": [],
-    "sector": null,
-    "issue": "REGULATION",
-    "dir": "positive",
-    "stage": "done"
-   }
-  ],
-  "model": "gemini-3.5-flash-lite",
-  "at": "2026-12-14T21:46:46.194946+00:00",
-  "n_src": 900
- },
- "e8af214b6519": {
-  "lines": [
-   "오라클의 2분기 매출 38% 증가",
-   "오라클의 순이익 49억 6000만 달러로 감소",
-   "오라클 시간외 거래 주가 약 6% 상승"
-  ],
-  "tags": [
-   {
-    "scope": "stock",
-    "tickers": [
-     "ORCL"
-    ],
-    "sector": "XLK",
-    "issue": "EARNINGS",
-    "dir": "positive",
-    "stage": "done"
-   },
-   {
-    "scope": "stock",
-    "tickers": [
-     "ORCL"
-    ],
-    "sector": "XLK",
-    "issue": "EARNINGS",
-    "dir": "negative",
-    "stage": "done"
-   },
-   {
-    "scope": "stock",
-    "tickers": [
-     "ORCL"
-    ],
-    "sector": "XLK",
-    "issue": "MARKET_STRUCTURE",
-    "dir": "neutral",
-    "stage": "done",
-    "price": true
-   }
-  ],
-  "model": "gemini-3.5-flash-lite",
-  "at": "2026-12-14T21:46:46.194946+00:00",
-  "n_src": 900
- },
- "7517b3bffb7f": {
-  "lines": [
-   "텍사스 전력망 최고 수요 지난해 91기가와트 기록"
-  ],
-  "tags": [
-   {
-    "scope": "sector",
-    "tickers": [],
-    "sector": "XLU",
-    "issue": "OIL_ENERGY",
-    "dir": "neutral",
-    "stage": "done"
-   }
-  ],
-  "model": "gemini-3.5-flash-lite",
-  "at": "2026-12-14T21:46:46.194946+00:00",
-  "n_src": 900
- },
- "82a6cea3bf2c": {
-  "lines": [
-   "스텔란티스, 북미 조립 공장 가동 중단 계획 발표",
-   "재고 감축 및 비용 절감 목적의 9개 사업장 대상 조치"
-  ],
-  "tags": [
-   null,
-   null
-  ],
-  "model": "gemini-3.5-flash-lite",
-  "at": "2026-12-14T21:46:51.900281+00:00",
-  "n_src": 900
- },
- "881ed02b9f6f": {
-  "lines": [
-   "프린시펄 파이낸셜 그룹, 시스템 장애 이후 계좌 조회 재개 발표",
-   "12일간 이어진 전산 중단 사태 발생"
-  ],
-  "tags": [
-   null,
-   null
-  ],
-  "model": "gemini-3.5-flash-lite",
-  "at": "2026-12-14T21:46:51.900281+00:00",
-  "n_src": 900
- },
- "4337498dfac0": {
-  "lines": [
-   "프린시펄, 12월 2일 사이버 보안 사고로 서비스 중단 시작"
-  ],
-  "tags": [
-   null
-  ],
-  "model": "gemini-3.5-flash-lite",
-  "at": "2026-12-14T21:46:51.900281+00:00",
-  "n_src": 900
- },
- "22f9101b54fe": {
-  "lines": [],
-  "tags": [],
-  "model": "gemini-3.5-flash-lite",
-  "at": "2026-12-14T21:47:03.746992+00:00",
-  "n_src": 361
- },
- "6de4b230f172": {
-  "lines": [
-   "오픈에이아이의 월요일 스카이파이브 인터페이스 공개",
-   "기존 기능 대비 10배 이상 빠른 속도"
-  ],
-  "tags": [
-   {
-    "scope": "sector",
-    "tickers": [],
-    "sector": "XLK",
-    "issue": "CORP_EVENT",
-    "dir": "positive",
-    "stage": "done"
-   },
-   {
-    "scope": "sector",
-    "tickers": [],
-    "sector": "XLK",
-    "issue": "CORP_EVENT",
-    "dir": "positive",
-    "stage": "done"
-   }
-  ],
-  "model": "gemini-3.5-flash-lite",
-  "at": "2026-12-14T21:47:03.746992+00:00",
-  "n_src": 900
- },
- "7f644324ce8f": {
-  "lines": [
-   "잉거솔랜드의 1월 80달러 풋옵션 마감",
-   "금요일 종가 기준 85.06달러 기록"
-  ],
-  "tags": [
-   null,
-   null
-  ],
-  "model": "gemini-3.5-flash-lite",
-  "at": "2026-12-14T21:47:03.746992+00:00",
-  "n_src": 900
- },
- "405b08c48f78": {
-  "lines": [
-   "애플워치 인공지능 청취 기능 출시 연기"
-  ],
-  "tags": [
-   {
-    "scope": "stock",
-    "tickers": [
-     "AAPL"
-    ],
-    "sector": "XLK",
-    "issue": "CORP_EVENT",
-    "dir": "negative",
-    "stage": "done"
-   }
-  ],
-  "model": "gemini-3.5-flash-lite",
-  "at": "2026-12-14T21:47:08.617905+00:00",
-  "n_src": 900
- },
- "86db380032ed": {
-  "lines": [
-   "달러 강세와 고금리의 금 가격 하락 압박",
-   "금의 4년 만의 첫 연간 하락세 기록 전망"
-  ],
-  "tags": [
-   {
-    "scope": "market",
-    "tickers": [],
-    "sector": null,
-    "issue": "MARKET_STRUCTURE",
-    "dir": "negative",
-    "stage": "done"
-   },
-   {
-    "scope": "market",
-    "tickers": [],
-    "sector": null,
-    "issue": "MARKET_STRUCTURE",
-    "dir": "negative",
-    "stage": "talk"
-   }
-  ],
-  "model": "gemini-3.5-flash-lite",
-  "at": "2026-12-14T21:47:08.617905+00:00",
-  "n_src": 900
- },
- "46f3f0678135": {
-  "lines": [
-   "구글의 제미나이 인공지능 에이전트 개편"
-  ],
-  "tags": [
-   {
-    "scope": "stock",
-    "tickers": [
-     "GOOGL"
-    ],
-    "sector": "XLC",
-    "issue": "CORP_EVENT",
-    "dir": "positive",
-    "stage": "done"
-   }
-  ],
-  "model": "gemini-3.5-flash-lite",
-  "at": "2026-12-14T21:47:08.617905+00:00",
-  "n_src": 900
- },
  "66515e410c84": {
   "lines": [
    "CNBC 여론조사에서 유권자 71%가 연말 선물 가격 상승을 체감 또는 예상",
@@ -3510,6 +3280,303 @@
   ],
   "model": "gemini-3.5-flash-lite",
   "at": "2026-12-21T12:47:23.106187+00:00",
+  "n_src": 900
+ },
+ "ce1caf3b02ad": {
+  "lines": [
+   "하원, 중국 대상 첨단 AI 칩 수출 통제 법안 331표 대 0표로 가결",
+   "상원, 중국 AI 칩 접근 제한 법안 만장일치 통과"
+  ],
+  "tags": [
+   {
+    "scope": "sector",
+    "tickers": [],
+    "sector": "SMH",
+    "issue": "REGULATION",
+    "dir": "positive",
+    "stage": "done"
+   },
+   {
+    "scope": "sector",
+    "tickers": [],
+    "sector": "SMH",
+    "issue": "REGULATION",
+    "dir": "positive",
+    "stage": "done"
+   }
+  ],
+  "model": "gemini-3.5-flash-lite",
+  "at": "2026-12-21T21:46:54.489437+00:00",
+  "n_src": 900
+ },
+ "a0a60adf8ee4": {
+  "lines": [
+   "의회, 테러 및 전쟁 관련 예측 시장 이벤트 계약 금지 법안 가결"
+  ],
+  "tags": [
+   {
+    "scope": "market",
+    "tickers": [],
+    "sector": null,
+    "issue": "REGULATION",
+    "dir": "negative",
+    "stage": "done"
+   }
+  ],
+  "model": "gemini-3.5-flash-lite",
+  "at": "2026-12-21T21:46:54.489437+00:00",
+  "n_src": 900
+ },
+ "61edfb8c4c28": {
+  "lines": [
+   "10년물 미국 국채 금리 5% 재돌파",
+   "30년물 국채 금리 3bp 상승한 5.403% 기록",
+   "2년물 국채 금리 4bp 이상 오른 4.86% 기록 (예상)"
+  ],
+  "tags": [
+   {
+    "scope": "market",
+    "tickers": [],
+    "sector": null,
+    "issue": "RATES_FED",
+    "dir": "negative",
+    "stage": "done"
+   },
+   {
+    "scope": "market",
+    "tickers": [],
+    "sector": null,
+    "issue": "RATES_FED",
+    "dir": "negative",
+    "stage": "done"
+   },
+   {
+    "scope": "market",
+    "tickers": [],
+    "sector": null,
+    "issue": "RATES_FED",
+    "dir": "negative",
+    "stage": "done"
+   }
+  ],
+  "model": "gemini-3.5-flash-lite",
+  "at": "2026-12-21T21:46:54.489437+00:00",
+  "n_src": 900
+ },
+ "443e209588d1": {
+  "lines": [
+   "캐피털 원의 카스닷컴 9억 9300만 달러 인수 합의 발표",
+   "주당 17달러 규모의 전액 현금 거래 진행",
+   "카스닷컴 월간 이용자 2400만 명 돌파"
+  ],
+  "tags": [
+   {
+    "scope": "sector",
+    "tickers": [],
+    "sector": "XLF",
+    "issue": "CORP_EVENT",
+    "dir": "positive",
+    "stage": "talk"
+   },
+   {
+    "scope": "sector",
+    "tickers": [],
+    "sector": "XLF",
+    "issue": "CORP_EVENT",
+    "dir": "neutral",
+    "stage": "talk"
+   },
+   {
+    "scope": "sector",
+    "tickers": [],
+    "sector": "XLY",
+    "issue": "GROWTH_JOBS",
+    "dir": "positive",
+    "stage": "done"
+   }
+  ],
+  "model": "gemini-3.5-flash-lite",
+  "at": "2026-12-21T21:47:05.095282+00:00",
+  "n_src": 900
+ },
+ "4c599c594ce1": {
+  "lines": [
+   "트럼프 계좌 보유자 대상 스페이스X 주식 배포 시작",
+   "미 재무부의 임시 규정 발표"
+  ],
+  "tags": [
+   {
+    "scope": "sector",
+    "tickers": [],
+    "sector": "XLF",
+    "issue": "CORP_EVENT",
+    "dir": "positive",
+    "stage": "done"
+   },
+   {
+    "scope": "market",
+    "tickers": [],
+    "sector": null,
+    "issue": "REGULATION",
+    "dir": "neutral",
+    "stage": "done"
+   }
+  ],
+  "model": "gemini-3.5-flash-lite",
+  "at": "2026-12-21T21:47:05.095282+00:00",
+  "n_src": 900
+ },
+ "0f259d1c3425": {
+  "lines": [
+   "앤트로픽과 오픈에이아이의 신규 인공지능 모델 발표",
+   "오픈에이아이의 지피티-6.2 사이버 모델 공개"
+  ],
+  "tags": [
+   {
+    "scope": "sector",
+    "tickers": [],
+    "sector": "XLK",
+    "issue": "AI_CAPEX",
+    "dir": "positive",
+    "stage": "done"
+   },
+   {
+    "scope": "sector",
+    "tickers": [],
+    "sector": "XLK",
+    "issue": "AI_CAPEX",
+    "dir": "positive",
+    "stage": "done"
+   }
+  ],
+  "model": "gemini-3.5-flash-lite",
+  "at": "2026-12-21T21:47:05.095282+00:00",
+  "n_src": 900
+ },
+ "a3239b153d00": {
+  "lines": [
+   "젠슨 황 엔비디아 CEO, 직원 신뢰 회복 위해 노력 약속",
+   "젠슨 황, 월요일 직원 대상 휴일 이메일 발송",
+   "젠슨 황, 외설 스캔들 이후 약 1개월 만에 CEO 복귀"
+  ],
+  "tags": [
+   {
+    "scope": "stock",
+    "tickers": [
+     "NVDA"
+    ],
+    "sector": "SMH",
+    "issue": "CORP_EVENT",
+    "dir": "neutral",
+    "stage": "done"
+   },
+   {
+    "scope": "stock",
+    "tickers": [
+     "NVDA"
+    ],
+    "sector": "SMH",
+    "issue": "CORP_EVENT",
+    "dir": "neutral",
+    "stage": "done"
+   },
+   {
+    "scope": "stock",
+    "tickers": [
+     "NVDA"
+    ],
+    "sector": "SMH",
+    "issue": "CORP_EVENT",
+    "dir": "neutral",
+    "stage": "done"
+   }
+  ],
+  "model": "groq:qwen/qwen3.8-27b",
+  "at": "2026-12-21T21:47:12.477063+00:00",
+  "n_src": 900
+ },
+ "f0694afd8adf": {
+  "lines": [],
+  "tags": [],
+  "model": "groq:qwen/qwen3.8-27b",
+  "at": "2026-12-21T21:47:12.477063+00:00",
+  "n_src": 361
+ },
+ "33fa2bed941a": {
+  "lines": [
+   "10월 개인소비지출 가격지수 전년 대비 3.8% 상승 (예상)",
+   "올해 미국 크리스마스 트리 지출 64억 달러 전망",
+   "울프 리서치, 소비자 지출 신중 기조 조사 결과 발표"
+  ],
+  "tags": [
+   {
+    "scope": "market",
+    "tickers": [],
+    "sector": null,
+    "issue": "MARKET_STRUCTURE",
+    "dir": "neutral",
+    "stage": "done",
+    "price": true
+   },
+   {
+    "scope": "market",
+    "tickers": [],
+    "sector": null,
+    "issue": "GROWTH_JOBS",
+    "dir": "neutral",
+    "stage": "done"
+   },
+   {
+    "scope": "market",
+    "tickers": [],
+    "sector": null,
+    "issue": "GROWTH_JOBS",
+    "dir": "negative",
+    "stage": "done"
+   }
+  ],
+  "model": "groq:qwen/qwen3.8-27b",
+  "at": "2026-12-21T21:47:12.477063+00:00",
+  "n_src": 900
+ },
+ "2099b6617fe8": {
+  "lines": [
+   "애보트래버러토리스 1월 22일 실적 발표 예정"
+  ],
+  "tags": [
+   null
+  ],
+  "model": "gemini-3.5-flash-lite",
+  "at": "2026-12-21T21:47:17.780693+00:00",
+  "n_src": 900
+ },
+ "8b80ee81f123": {
+  "lines": [
+   "S&P 500 지수 연중 고점 대비 약 11% 하락",
+   "S&P 500 정보기술 섹터 연중 고점 대비 23% 하락"
+  ],
+  "tags": [
+   {
+    "scope": "market",
+    "tickers": [],
+    "sector": null,
+    "issue": "MARKET_STRUCTURE",
+    "dir": "neutral",
+    "stage": "done",
+    "price": true
+   },
+   {
+    "scope": "sector",
+    "tickers": [],
+    "sector": "XLK",
+    "issue": "MARKET_STRUCTURE",
+    "dir": "neutral",
+    "stage": "done",
+    "price": true
+   }
+  ],
+  "model": "gemini-3.5-flash-lite",
+  "at": "2026-12-21T21:47:17.780693+00:00",
   "n_src": 900
  }
 }
