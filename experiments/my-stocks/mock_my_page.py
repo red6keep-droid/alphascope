@@ -669,24 +669,63 @@ def pic_cards(items, img_fmt, prefix):
                    for i, (q, d) in enumerate(items))
 
 
+TITLE_TTF = os.path.join(EXP, "market-commentary", "fonts", "GangwonEduPower.ttf")   # 상단 판 큰 제목 글꼴 = 강원교육튼튼(웹 · 무료 사용 허락)
+
+
+def title_font(name, text):
+    """큰 제목 글꼴 @font-face — 원본에서 제목 글자만 담아 줄인 woff(output/fonts/{name}.woff, 몇 KB)를 그릴 때마다 만든다.
+    fontTools 가 없는 파이썬이면 이미 있는 파일을 그대로 쓴다."""
+    out = os.path.join(os.path.dirname(os.path.abspath(__file__)), "output", "fonts", f"{name}.woff")
+    try:
+        from fontTools import subset
+        opt = subset.Options()
+        opt.flavor = "woff"
+        font = subset.load_font(TITLE_TTF, opt)
+        sub = subset.Subsetter(opt)
+        sub.populate(text="".join(sorted(set(text))))
+        sub.subset(font)
+        os.makedirs(os.path.dirname(out), exist_ok=True)
+        subset.save_font(font, out, opt)
+    except ImportError:
+        pass
+    return (f"<style>@font-face{{font-family:'{name}';font-weight:400;font-display:swap;"
+            f"src:url('fonts/{name}.woff') format('woff');}}</style>")
+
+
+def hero_btn(label, attrs, margin="20px auto 0"):
+    """상단 판 큰 주황 버튼 — 가로 60% · 가운데 · 그림자 (보유 종목 등록 · 10억원 받고 시작하기 · 내 전망 시나리오 쓰기)."""
+    return (f'<a {attrs} role="button" style="{dk.BTN_GO}display:flex;align-items:center;justify-content:center;width:60%;margin:{margin};'
+            f'font-size:19px;line-height:26px;padding:17px 12px;background:#F97316;border-color:#F97316;color:#fff;box-shadow:0 6px 16px rgba(249,115,22,.30);">{label}</a>')
+
+
+def hero_part(img, sky, title, sub, btn, note="", img_fmt=None, font_css=None, family="my_title",
+              fade=26, title_top=-16, bleed_top=HERO_UP, sticky=False, key="data-my-hero", title_attr=""):
+    """상단 판 = 가로 끝까지 그림(1672 × 941) → 그림 아래쪽이 sky 색 판으로 번져 이어짐 → 큰 제목(38 · 제목 글꼴) · 보조 문장(18 굵게) · 버튼 · 작은 한 줄.
+    보유 종목 빈 화면 · 모의투자 시작 전 · 내 전망 빈 화면이 같이 쓴다.
+    sticky = 제목 줄(.pr-sticky)이 있는 따로 한 페이지 — 제목 줄 좌우 여백까지 흰 바탕으로 덮어 스크롤 때 그림이 옆으로 비치지 않게.
+    font_css 가 없으면 title 글자로 제목 글꼴(family)을 만든다."""
+    side = 14   # 폰 본문 좌우 여백
+    r, g, b = (int(sky[i:i + 2], 16) for i in (1, 3, 5))
+    if font_css is None:
+        font_css = title_font(family, re.sub(r"<[^>]+>", "", title))
+    cover = (f'<style>body:has([{key}]) .pr-sticky{{border-bottom:0;margin-bottom:0;box-shadow:-{side}px 0 0 var(--surface,#fff),{side}px 0 0 var(--surface,#fff);}}</style>'
+             if sticky else "")
+    return (font_css + cover + f'<div {key}="1" data-bleed="1" style="margin:{f"-{bleed_top}px" if bleed_top else "0"} -{side}px{" 0" if bleed_top else ""};">'
+            f'<div style="position:relative;"><img src="{(img_fmt or MY_IMG).format(img)}" alt="" width="1672" height="941" '
+            f'style="display:block;width:100%;height:auto;aspect-ratio:1672/941;border-radius:0;">'
+            f'<span aria-hidden="true" style="position:absolute;left:0;right:0;bottom:0;height:{fade}%;background:linear-gradient(to bottom,rgba({r},{g},{b},0),{sky});"></span></div>'
+            f'<div style="background:linear-gradient(to bottom,{sky} 0,{sky} 55%,#fff 100%);text-align:center;padding:0 12px 28px;">'
+            f'<div{" " + title_attr if title_attr else ""} style="font-size:38px;line-height:48px;font-weight:400;font-synthesis:none;font-family:\'{family}\',\'Noto Sans KR\',system-ui,-apple-system,sans-serif;color:#0F172A;margin-top:{title_top}px;position:relative;word-break:keep-all;letter-spacing:-0.5px;">{title}</div>'
+            f'<div style="font-size:18px;line-height:27px;font-weight:700;color:#0F172A;margin:10px 0 0;">{sub}</div>'
+            + btn + (foot_note(note, center=True, margin="12px 0 0") if note else "") + '</div></div>')
+
+
 def hold_hero(recv):
     """보유 종목 빈 화면 — 모의투자 시작 전 화면과 같은 차례 · 같은 꼴:
-    맨 위 덩어리(가로 끝까지 그림 → 그림 아래쪽이 번져 이어지는 판: 큰 제목 · 보조 문장 · 주황 버튼) → 체크 줄(질문 · 예시 답) → 접는 줄(볼 수 있는 5가지)."""
-    side, sky = 14, HERO_SKY
-    r, g, b = (int(sky[i:i + 2], 16) for i in (1, 3, 5))
-    font = ("<style>@font-face{font-family:'MY Title';font-weight:400;font-display:swap;"
-            "src:url('fonts/my_title.woff') format('woff');}</style>")
-    btn = (f'<a data-ms-add="1" role="button" style="{dk.BTN_GO}display:flex;align-items:center;justify-content:center;width:60%;margin:20px auto 0;'
-           f'font-size:19px;line-height:26px;padding:17px 12px;background:#F97316;border-color:#F97316;color:#fff;box-shadow:0 6px 16px rgba(249,115,22,.30);">보유 종목 등록</a>')
-    hero = font + (f'<div data-my-hero="1" data-bleed="1" style="margin:-{HERO_UP}px -{side}px 0;">'
-            f'<div style="position:relative;"><img src="{MY_IMG.format("my_hero_farm")}" alt="" width="1672" height="941" '
-            f'style="display:block;width:100%;height:auto;aspect-ratio:1672/941;border-radius:0;">'
-            f'<span aria-hidden="true" style="position:absolute;left:0;right:0;bottom:0;height:26%;background:linear-gradient(to bottom,rgba({r},{g},{b},0),{sky});"></span></div>'
-            f'<div style="background:linear-gradient(to bottom,{sky} 0,{sky} 55%,#fff 100%);text-align:center;padding:0 12px 28px;">'
-            f'<div style="font-size:38px;line-height:48px;font-weight:400;font-synthesis:none;font-family:\'MY Title\',\'Noto Sans KR\',system-ui,-apple-system,sans-serif;color:#0F172A;margin-top:-16px;position:relative;word-break:keep-all;letter-spacing:-0.5px;">'
-            f'나는 주식을<br><span style="color:#EA580C;">잘하고</span> 있을까요?</div>'
-            f'<div style="font-size:18px;line-height:27px;font-weight:700;color:#0F172A;margin:10px 0 0;">보유 종목만 등록하면<br>내 투자를 매일 분석해 드려요!</div>'
-            + btn + foot_note("회원가입 없이 바로 등록할 수 있어요.", center=True, margin="12px 0 0") + '</div></div>')
+    상단 판(텃밭 그림 · 큰 제목 · 보조 문장 · 주황 버튼) → 그림 카드(등록하면 알 수 있는 것) → 접는 줄(볼 수 있는 5가지)."""
+    hero = hero_part("my_hero_farm", HERO_SKY, '나는 주식을<br><span style="color:#EA580C;">잘하고</span> 있을까요?',
+                     "보유 종목만 등록하면<br>내 투자를 매일 분석해 드려요!", hero_btn("보유 종목 등록", 'data-ms-add="1"'),
+                     "회원가입 없이 바로 등록할 수 있어요.")
     return (hero + cards_part("등록하면 이런 걸 알 수 있어요", "bulb", [(q, d) for q, d, _, _ in HERO_ASK], MY_IMG, "my_good")
             + folds_part("등록하면 볼 수 있는 5가지", WHAT_NEW)
             + foot_note(esc(WHAT_NEW_FOOT)) + recv
@@ -966,14 +1005,22 @@ FC_SEE = (("bars", "기록 · 점수", ("쓴 시나리오가 달마다 모이고
 FC_SEE_FOOT = "Google 계정으로 로그인하면 쓸 수 있습니다. 성적표는 공개를 켜야 다른 회원에게 보입니다."
 
 
-def fc_empty():
-    """로그인 안 함 · 아직 쓴 시나리오 없음 — 위 = 내가 쓴 글 빈 화면과 같은 꼴(제목 두 줄 · 그림 · 주황 버튼),
-    아래 = 보유 종목 빈 화면 · 모의투자 시작 전과 같은 차례(그림 카드 `이렇게 써요` → 접는 줄 `쓰면 볼 수 있는 4가지`).
-    그림 = my_empty_fc.webp 가 생기면 그것, 없으면 내가 쓴 글 그림(연필 든 상승이 · 엎드린 하락이)을 임시로."""
+# 상단 판 그림 시안 다섯(12-21 사용자 그림, 원본 = my-stocks/src/my_fc_hero_n.png) — (그림, 판 색 = 그림 맨 아래 색을 흰색 쪽으로 83%, 목록 이름)
+FC_HERO = (("my_fc_hero_1", "#E5EFE1", "촬영장 · 어깨 너머"), ("my_fc_hero_2", "#E2EEE0", "언덕 위 촬영"),
+           ("my_fc_hero_3", "#E2EADD", "들판 위 첫 장"), ("my_fc_hero_4", "#E1EADE", "연날리기"), ("my_fc_hero_5", "#E0EBE0", "망원경"))
+
+
+def fc_empty(n=0):
+    """로그인 안 함 · 아직 쓴 시나리오 없음 — 보유 종목 빈 화면 · 모의투자 시작 전과 같은 차례:
+    상단 판(시안 n 그림 · 큰 제목 · 보조 문장 · `내 전망 시나리오 쓰기`) → 그림 카드 `이렇게 써요` → 접는 줄 `쓰면 볼 수 있는 4가지`.
+    보조 문장 = 라벨 설명 화면의 `상상으로 쓴 이야기가 맞아 가면 다큐, 더 맞히면 영화` 를 줄인 것."""
+    img, sky, _ = FC_HERO[n]
     pen = '<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M14 6l4 4"/>'
-    btn = orange_btn("내 전망 시나리오 쓰기", pen, f'href="{FC}mock_myfc_write-d.html"', wide=True)
-    return (empty_screen("아직 쓴 시나리오가 없네요.<br>가볍게 한 편 써 보세요!", ("my_empty_fc", "my_empty_posts"), btn,
-                         extra=foot_note("처음엔 안 맞는 게 당연합니다.", center=True, margin="12px 0 0"))
+    btn = hero_btn(f'<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true" style="flex:none;display:block;margin-right:6px;">{pen}</svg>내 전망 시나리오 쓰기',
+                   f'href="{FC}mock_myfc_write-d.html"')
+    return (hero_part(img, sky, '내가 생각한<br><span style="color:#EA580C;">시나리오</span>를 써 보세요',
+                      "쓴 이야기가 맞아 가면<br>다큐가 되고 영화가 돼요!", btn, "처음엔 안 맞는 게 당연해요.",
+                      family="my_fc_title", bleed_top=0, sticky=True)
             + cards_part("이렇게 써요", dk.soft_icon("target", 36), FC_HOW, MY_IMG, "my_fc_how")
             + folds_part("쓰면 볼 수 있는 4가지", FC_SEE)
             + foot_note(esc(FC_SEE_FOOT)) + '<div style="height:12px;"></div>')
@@ -1126,30 +1173,19 @@ def invest_start():
     시작 버튼 = 주황 · 가로 60% · 가운데 · 짧은 말 ↔ 접기 버튼 사이 +10 · 어떻게 하나요 아래 +10 · 위 점선 · 규칙 줄 위아래 10 (12-18 사용자). 구글 계정 안내 · `가상의 금액입니다` 줄은 뺌(모의투자라 따로 말하지 않음, 12-18 사용자).
     규칙 줄 앞 아이콘은 뺌(12-18 사용자).
     옛 화면의 `모의투자 켜기` 스위치는 뺌 — 시작하면 켜진다(끄기는 설정 탭)."""
-    btn = lambda m, shadow="": (f'<a href="#" data-mi-go="1" role="button" style="{dk.BTN_GO}display:flex;align-items:center;justify-content:center;width:60%;margin:{m};'   # noqa: E731
-                                f'font-size:19px;line-height:26px;padding:17px 12px;background:#F97316;border-color:#F97316;color:#fff;{shadow}">10억원 받고 시작하기</a>')
-    # 맨 위 = 그림 + 글 · 캐릭터 · 버튼을 한 덩어리로 (12-18 사용자 `따로 논다`):
-    # 그림(자르지 않은 전체, 화면 가로 끝까지) 아래쪽이 하늘색 판으로 번져 이어지고, 상승이가 그림과 판 경계에 걸쳐 앉아 둘을 잇는다.
-    # 판 = 그림 아래 구름 색(#EAF2FC)에서 흰색으로, 화면 가로 끝까지. 제목 줄(.pr-sticky)은 좌우 여백까지 흰 바탕으로 덮어 스크롤 때 그림이 옆으로 비치지 않게(내 전망 라벨 화면과 같은 방식).
-    side = 14   # 폰 본문 좌우 여백
-    sky = "#EAF2FC"
-    # 제목 글꼴 = 시황 해설 배너 그림 글자와 같은 강원교육튼튼(market-commentary/fonts, 웹 · 무료 사용 허락) — 이 제목 글자만 담아 줄인 woff(약 4KB, pyftsubset)
+    # 제목 글꼴 = 강원교육튼튼 — 모의투자 폴더의 mi_title.woff(모의투자 화면들이 같이 씀). 판 색 = 그림 아래 구름 색
     font = ("<style>@font-face{font-family:'MI Title';font-weight:400;font-display:swap;"
             "src:url('../../mock-invest/output/fonts/mi_title.woff') format('woff');}</style>")
-    hero = font + (f'<style>body:has([data-mi-hero]) .pr-sticky{{border-bottom:0;margin-bottom:0;box-shadow:-{side}px 0 0 var(--surface,#fff),{side}px 0 0 var(--surface,#fff);}}</style>'
-            f'<div data-mi-hero="1" data-bleed="1" style="margin:0 -{side}px;">'
-            f'<div style="position:relative;"><img src="{MI_IMG.format("mi_start_full")}" alt="" width="1672" height="941" '
-            f'style="display:block;width:100%;height:auto;aspect-ratio:1672/941;border-radius:0;">'
-            f'<span aria-hidden="true" style="position:absolute;left:0;right:0;bottom:0;height:28%;background:linear-gradient(to bottom,rgba(234,242,252,0),{sky});"></span></div>'
-            f'<div style="background:linear-gradient(to bottom,{sky} 0,{sky} 55%,#fff 100%);text-align:center;padding:0 12px 28px;">'
-            f'<div data-mi-title="1" style="font-size:38px;line-height:48px;font-weight:400;font-synthesis:none;font-family:\'MI Title\',\'Noto Sans KR\',system-ui,-apple-system,sans-serif;color:#0F172A;margin-top:-6px;word-break:keep-all;letter-spacing:-0.5px;">가상의 <span style="color:#EA580C;">10억원</span>으로<br>실전처럼 투자해 보세요</div>'
-            f'<div style="font-size:18px;line-height:27px;font-weight:700;color:#0F172A;margin:10px 0 0;"><span style="color:#0F172A;">‘<b style="font-weight:700;color:#EA580C;">살 걸</b>, <b style="font-weight:700;color:#1a73e8;">팔 걸</b>’ 하던 내 감을<br>부담 없이 시험해 보세요.</span><br>왜 벌고 왜 잃었는지, 기록이 알려 줍니다.</div>'
+    char = (
             # 상승이 = 시작 버튼 바로 위 — 처음 = 스티커(up_buy), 누르면 캐릭터 앞 종이 가루(폭죽)로 덮으며 사용자 움직이는 그림(mi_up_phone)으로 바뀜 (12-18 사용자: 움직이는 그림의 첫 장면 정지는 어색)
             # 두 그림을 한 칸(156 × 88)에 겹침 — 움직이는 그림 칸 240 중 캐릭터 = 위 93 ~ 아래 228 → 156 칸이면 캐릭터 위 60 · 높이 88 이라 top −60 으로 스티커 몸과 맞춤
             f'<div data-mi-charbox="1" style="position:relative;width:156px;height:88px;margin:16px auto 0;">'
             f'<img src="{STK.format("up_buy")}" alt="" width="88" height="88" data-mi-char="1" style="position:absolute;left:34px;top:0;width:88px;height:88px;transition:opacity .12s ease;">'
-            f'<img alt="" width="156" height="156" data-mi-gif="{MI_IMG.format("mi_up_phone")}" style="position:absolute;left:0;top:-60px;width:156px;height:156px;max-width:none;border-radius:0;opacity:0;transition:opacity .12s ease;"></div>'
-            + btn("13px auto 0", "box-shadow:0 6px 16px rgba(249,115,22,.30);") + '</div></div>')
+            f'<img alt="" width="156" height="156" data-mi-gif="{MI_IMG.format("mi_up_phone")}" style="position:absolute;left:0;top:-60px;width:156px;height:156px;max-width:none;border-radius:0;opacity:0;transition:opacity .12s ease;"></div>')
+    hero = hero_part("mi_start_full", "#EAF2FC", '가상의 <span style="color:#EA580C;">10억원</span>으로<br>실전처럼 투자해 보세요',
+                     '<span style="color:#0F172A;">‘<b style="font-weight:700;color:#EA580C;">살 걸</b>, <b style="font-weight:700;color:#1a73e8;">팔 걸</b>’ 하던 내 감을<br>부담 없이 시험해 보세요.</span><br>왜 벌고 왜 잃었는지, 기록이 알려 줍니다.',
+                     char + hero_btn("10억원 받고 시작하기", 'href="#" data-mi-go="1"', "13px auto 0"),
+                     img_fmt=MI_IMG, font_css=font, family="MI Title", fade=28, title_top=-6, bleed_top=0, sticky=True, key="data-mi-hero", title_attr='data-mi-title="1"')
     steps = [("종목 페이지에서 거래해 보세요", "종목 페이지 아래 모의투자 줄에서 수량을 넣어 주문합니다."),   # 제목 = 사용자 문구 그대로 (12-20)
              ("장이 끝나면 체결됩니다", "주문한 뒤 처음 오는 장 마감 종가로 체결됩니다."),
              ("MY 페이지에서 확인해 보세요", "자산 · 수익 · 거래가 매일 쌓이고, 시장과 나란히 비교됩니다.")]
@@ -1549,11 +1585,11 @@ def news_page(held):
             + dk.section("일정", sched or MS.empty_card("다가오는 실적 발표가 없습니다", ""), tab="일정", one_line=True))
 
 
-def fc_page(signed):
+def fc_page(signed, n=0):
     """`내 전망` 페이지 (12-16 사용자: MY 탭에서 따로 한 페이지로). 1단 탭 = 기록 · 성적표 — 모의투자처럼 탭 단계를 하나 올림.
     로그인 안 함 = fc_empty (내가 쓴 글 빈 화면 꼴 + 쓰는 법 · 볼 수 있는 것)."""
     if not signed:
-        return '<span data-lead="1" hidden></span>' + fc_tab(False)
+        return '<span data-lead="1" hidden></span>' + fc_empty(n)
     return ('<span data-lead="1" hidden></span>'
             + dk.section("기록", fc_body("mock_myfc_mine.html"), tab="기록", one_line=True)
             + dk.section("성적표", fc_body("mock_myfc_report.html"), tab="성적표", one_line=True))
@@ -1701,7 +1737,9 @@ def main():
     write(who_report(), INVEST_WHO, True, edit=True, title="성적표", back=INVEST_RANK, here="invest", doc="모의투자 다른 회원 성적표")   # 순위 줄 별명을 누른 뒤
     write(news_page(held), NEWS_MY, True, edit=True, title="내 보유 종목 뉴스", back="mock_my-page.html", here="news", doc="내 보유 종목 뉴스")
     write(fc_page(True), FC_PAGE, True, edit=True, title="내 전망 시나리오 기록", sub=FC_GRADE, back="mock_my-page.html", here="myfc", doc="내 전망 시나리오 기록")
-    write(fc_page(False), FC_PAGE_EMPTY, False, edit=True, title="내 전망 시나리오 기록", back=EMPTY_PAGE, here="myfc", doc="내 전망 시나리오 기록 · 로그인 안 함")   # 순위 열린 뒤 = 순위 탭으로 열림   # 처음 온 사람 · 로그인 안 함 · 보유 종목 없음
+    for i, (_, _, nm) in enumerate(FC_HERO):   # 상단 판 그림 시안 다섯 — 1번 = 메뉴가 여는 화면
+        write(fc_page(False, i), FC_PAGE_EMPTY.replace(".html", f"-{i + 1}.html") if i else FC_PAGE_EMPTY, False, edit=True, title="내 전망 시나리오 기록", back=EMPTY_PAGE, here="myfc",
+              doc=f"내 전망 시나리오 기록 · 로그인 안 함 · 시안 {i + 1} {nm}")   # 순위 열린 뒤 = 순위 탭으로 열림   # 처음 온 사람 · 로그인 안 함 · 보유 종목 없음
 
 
 if __name__ == "__main__":
