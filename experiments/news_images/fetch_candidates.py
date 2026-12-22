@@ -3,7 +3,8 @@
     python experiments/news_images/fetch_candidates.py                 # 전부
     python experiments/news_images/fetch_candidates.py --only topics   # 주제 그림만
     python experiments/news_images/fetch_candidates.py --only companies --limit 20
-    python experiments/news_images/fetch_candidates.py --find-only      # 회사 건물 후보 목록만(받지 않음)
+    python experiments/news_images/fetch_candidates.py --find-only      # 회사 건물 후보 목록만(받지 않음), 50종목씩 이어서
+    python experiments/news_images/fetch_candidates.py --find-only --count 100   # 이번에 100종목
 
 출처 = 위키미디어 공용(Wikimedia Commons)만. 공용은 자유 이용 그림만 받는 곳이고, 그중에서도
 상업 이용이 되는 이용 조건(퍼블릭 도메인 · CC0 · CC BY · CC BY-SA)만 받는다. 나무위키는 비영리 조건이라 쓰지 않는다.
@@ -263,6 +264,20 @@ ROWS = []
 
 
 FIND = False   # --find-only: 그림을 받지 않고 후보 줄만 ROWS 에 쌓는다
+PROG = os.path.join(OUT, "건물-후보", "진행.json")   # --find-only 진행 기록: 종목마다 끝나면 바로 적는다 → 언제 끊어도 다음에 이어서
+
+
+def load_prog():
+    if os.path.exists(PROG):
+        return json.load(open(PROG, encoding="utf-8"))
+    return {"stocks": {}}   # "KR:005930" → {"rows": 후보 줄, "fail": 검색 혼잡으로 못 함, "tries": 시도 횟수}
+
+
+def save_prog(prog):
+    os.makedirs(os.path.dirname(PROG), exist_ok=True)
+    tmp = PROG + ".tmp"
+    json.dump(prog, open(tmp, "w", encoding="utf-8"), ensure_ascii=False)
+    os.replace(tmp, PROG)   # 쓰는 도중 끊겨도 기록이 깨지지 않게
 
 
 def save(ii, title, rel, note=""):
@@ -353,11 +368,17 @@ def cat_files(cat, sub=True):
 SEARCH_FAIL = set()   # 공용 검색이 혼잡해 못 찾은 종목 — --find-only 목록에 따로 적는다
 
 
-def companies(limit=None):
+def companies(limit=None, prog=None):
     u = json.load(open(os.path.join(BASE, "ref", "universe_all.json"), encoding="utf-8"))
     want = [("KR", x["code"], x["name"]) for x in u["kr"]] + [("US", x["sym"].replace("-", "."), x["name"]) for x in u["us"]]
+    if prog is not None:   # --find-only: 아직 안 한 종목 먼저(명단 차례), 그다음 검색 혼잡으로 못 한 종목(덜 시도한 것부터)
+        st = prog["stocks"]
+        want = ([w for w in want if f"{w[0]}:{w[1]}" not in st]
+                + sorted((w for w in want if st.get(f"{w[0]}:{w[1]}", {}).get("fail")), key=lambda w: st[f"{w[0]}:{w[1]}"]["tries"]))
     if limit:
         want = want[:limit]
+    if not want:
+        return {}
     rows = wikidata([t for _, t, _ in want])
     by = {}
     for r in rows:
@@ -409,14 +430,27 @@ def companies(limit=None):
         if r["file"].startswith("1_기업-사진/"):
             k = r["file"].split("/")[2].split("_")[0]
             have[k] = have.get(k, set()) | {r["title"]}
+    def record(mk, t):   # --find-only: 이 종목 끝 → 후보 줄 · 혼잡 여부를 바로 기록
+        k = f"{mk}:{t}"
+        old = prog["stocks"].get(k, {})
+        prog["stocks"][k] = {"rows": [r for r in ROWS if r["file"].startswith(f"1_기업-사진/{mk}/{t}_")],
+                             "fail": (mk, t) in SEARCH_FAIL, "tries": old.get("tries", 0) + 1}
+        save_prog(prog)
+        n = sum(1 for v in prog["stocks"].values() if not v["fail"])
+        print(f"  [{n}/{len(names_all)}] {mk} {t}" + (" — 검색 혼잡, 다음에 다시" if (mk, t) in SEARCH_FAIL else ""), flush=True)
+
+    names_all = u["kr"] + u["us"]
     for mk, t, name in want:
         if len(have.get(t, ())) >= 3 and not FIND:
             continue
+        SEARCH_FAIL.discard((mk, t))
         cs = found.get((mk, t, name), [])
         en = next((c["en"]["value"] for c in cs if "en" in c), "") or re.sub(r"(?i),?\s*(co\.?,?\s*ltd\.?|inc\.?|corp\.?|corporation)$", "", name)
         ko = KO.get(t) or next((c["ko"]["value"] for c in cs if "ko" in c), "") or name
         key = norm(en)[:6]
         if len(key) < 3:
+            if FIND:
+                record(mk, t)
             continue
         cats = {c[k]["value"] for c in cs for k in ("cat", "hqcat") if k in c}
         hqcats = {c["hqcat"]["value"] for c in cs if "hqcat" in c}
@@ -454,6 +488,8 @@ def companies(limit=None):
         stat["사진(분류 · 검색 보강)"] += bool(got)
         if got:
             print(f"  {mk} {t} {ko}: 분류 · 검색 사진 {got}", flush=True)
+        if FIND:
+            record(mk, t)
     return stat
 
 
@@ -629,8 +665,11 @@ def write_sheet():
     open(os.path.join(OUT, "검수표.html"), "w", encoding="utf-8").write("".join(parts))
 
 
-def write_find_list():
-    """--find-only 결과 = 건물-후보/회사-건물-후보.csv · .html. 사이트에 이미 올린 사진(photo_index.json)은 `이미 씀`."""
+def write_find_list(prog):
+    """--find-only 결과 = 건물-후보/회사-건물-후보.csv · .html(지금까지 기록한 종목 전부). 사이트에 이미 올린 사진(photo_index.json)은 `이미 씀`."""
+    ROWS[:] = [r for v in prog["stocks"].values() for r in v["rows"]]
+    fail_set = {tuple(k.split(":", 1)) for k, v in prog["stocks"].items() if v["fail"]}
+    tried = {tuple(k.split(":", 1)) for k in prog["stocks"]}
     d = os.path.join(OUT, "건물-후보")
     os.makedirs(d, exist_ok=True)
     pi = json.load(open(os.path.join(BASE, "news_images", "photo_index.json"), encoding="utf-8"))
@@ -654,15 +693,17 @@ def write_find_list():
                 w.writerow(dict({k: r.get(k, "") for k in keys}, market=mk, sym=t, name=names.get((mk, t), "")))
     new = {k: [r for r in rs if not r["used"]] for k, rs in by.items()}
     n_new = sum(1 for v in new.values() if v)
-    none = [k for k in names if not new.get(k) and k not in SEARCH_FAIL]
-    fail = [k for k in names if not new.get(k) and k in SEARCH_FAIL]
+    none = [k for k in names if not new.get(k) and k in tried and k not in fail_set]
+    fail = [k for k in names if k in fail_set]
+    todo = [k for k in names if k not in tried]
+    n_done = len(tried) - len(fail_set)
     parts = ["<!doctype html><meta charset=utf-8><title>회사 건물 사진 후보</title><style>"
              "body{font-family:sans-serif;margin:16px;background:#fafafa}h2{margin:24px 0 6px;font-size:16px}"
              ".g{display:flex;flex-wrap:wrap;gap:10px}.c{width:240px;background:#fff;border:1px solid #ddd;border-radius:8px;overflow:hidden;font-size:12px}"
              ".c img{width:240px;height:160px;object-fit:cover;display:block;background:#eee}.c div{padding:6px 8px;color:#555;word-break:break-all}"
              ".u{opacity:.45}.r{color:#b45309}details{margin-top:8px}summary{cursor:pointer;color:#2563eb}</style>"
-             f"<h1>회사 건물 사진 후보 — {len(names)}종목</h1>"
-             f"<p>새 후보가 있는 종목 {n_new} · 새 후보 없음 {len(none)} · 검색 혼잡으로 못 찾음 {len(fail)}. 흐린 카드 = 사이트에 이미 올린 사진. "
+             f"<h1>회사 건물 사진 후보 — {len(names)}종목 중 {n_done}종목 끝</h1>"
+             f"<p>새 후보가 있는 종목 {n_new} · 새 후보 없음 {len(none)} · 검색 혼잡으로 다시 찾을 종목 {len(fail)} · 아직 안 찾은 종목 {len(todo)}. 흐린 카드 = 사이트에 이미 올린 사진. "
              "그림은 위키미디어 공용에서 바로 보여 주며 받지 않았습니다. 카드를 누르면 원본 · 이용 조건 페이지.</p>"]
 
     def card(r):
@@ -680,11 +721,11 @@ def write_find_list():
                          + "".join(card(r) for r in rs[:5]) + "</div>")
             if len(rs) > 5:
                 parts.append(f"<details><summary>{len(rs) - 5}장 더 보기</summary><div class=g>" + "".join(card(r) for r in rs[5:]) + "</div></details>")
-    parts.append(f"<h1>검색 혼잡으로 못 찾음 — {len(fail)}종목</h1><p>다시 돌리면 이 종목도 찾는다.<br>"
+    parts.append(f"<h1>검색 혼잡으로 다시 찾을 종목 — {len(fail)}종목</h1><p>아직 안 찾은 종목을 다 한 뒤에 다시 찾습니다. 찾은 후보는 위에 함께 보입니다.<br>"
                  + " · ".join(html.escape(f"{names[k]}({k[1]})") for k in fail) + "</p>")
     parts.append(f"<h1>새 후보 없음 — {len(none)}종목</h1><p>" + " · ".join(html.escape(f"{names[k]}({k[1]})") for k in none) + "</p>")
     open(os.path.join(d, "회사-건물-후보.html"), "w", encoding="utf-8").write("".join(parts))
-    print(f"후보 목록: {d} — 새 후보 있는 종목 {n_new} / {len(names)} · 검색 못 함 {len(fail)}", flush=True)
+    print(f"후보 목록: {d} — {len(names)}종목 중 {n_done} 끝 · 새 후보 있는 종목 {n_new} · 검색 혼잡 {len(fail)} · 남음 {len(todo)}", flush=True)
 
 
 def main():
@@ -694,13 +735,19 @@ def main():
     ap.add_argument("--topics", help="쉼표로 주제 이름 — 그 주제만 다시 받아 후보를 더한다")
     ap.add_argument("--per", type=int, default=4, help="플리커 주제마다 최대 장수")
     ap.add_argument("--batch", choices=["1129", "1129b"], help="정해 둔 받기 묶음(공용 + 플리커)만")
-    ap.add_argument("--find-only", action="store_true", help="회사 건물 사진 후보를 받지 않고 목록만(건물-후보/), --only companies 와 함께")
+    ap.add_argument("--find-only", action="store_true", help="회사 건물 사진 후보를 받지 않고 목록만(건물-후보/), 진행.json 에 기록하며 이어서")
+    ap.add_argument("--count", type=int, default=50, help="--find-only 한 번에 찾을 종목 수(0 = 남은 것 전부)")
     a = ap.parse_args()
     if a.find_only:
         global FIND
         FIND = True
-        companies(a.limit)
-        write_find_list()
+        prog = load_prog()
+        try:
+            companies(a.count or None, prog)
+        except KeyboardInterrupt:
+            print("\n중간에 멈춤 — 끝난 종목까지 기록했습니다. 다시 돌리면 이어서 찾습니다.", flush=True)
+        finally:
+            write_find_list(prog)
         return
     os.makedirs(OUT, exist_ok=True)
     stats = {}
