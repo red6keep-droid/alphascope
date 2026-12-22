@@ -820,7 +820,7 @@ def mk_btns(key, ks, on):
     """그래프 안 시장 버튼 — 실적 탭 `분기 이익률` 버튼 꼴(흰 작은 외곽선 버튼 · 오른쪽 정렬, render_html.line_tabs). 고른 버튼 = 실적 탭 `매출총이익률` 을 눌렀을 때 색(노란 주황 테두리 · 글자 · 연한 바탕, 12-19 사용자).
     그래프마다 따로 — 누른 그래프와 바로 아래 근거 줄만 바뀜."""
     return "".join(f'<button type="button" data-mk="{key}:{k}" aria-pressed="{"true" if k == on else "false"}" style="{MK_BTN}'
-                   + (f"border:1px solid {dk.darken(dk.CHART_SERIES[0], 0.12)};color:{dk.tone_text(dk.CHART_SERIES[0])};background:#fff;" if k == on else "border:1px solid #D5DAE0;color:#111;background:#fff;")   # 고른 버튼 = 흰 바탕 · 테두리 1px 조금 진한 주황(12-22 사용자 `1픽셀로 · 조금 더 진하게`)
+                   + (f"border:1px solid {dk.CHART_SERIES[0]};box-shadow:0 0 0 1px {dk.CHART_SERIES[0]}59;color:{dk.tone_text(dk.CHART_SERIES[0])};background:#fff;" if k == on else "border:1px solid #D5DAE0;color:#111;background:#fff;")   # 고른 버튼 = 흰 바탕 · 테두리 1px 주황 + 바깥 1px 연한 주황 띠(그림자, 35%) — 1.5px 처럼 보이되 정수 px(12-22 사용자)
                    + f'">{MK_NM[k]}</button>' for k in ks)
 
 
