@@ -350,7 +350,7 @@ SWIPE_CSS = ("<style>.ms-swc{display:flex;overflow-x:auto;-webkit-overflow-scrol
              ".ms-swc::-webkit-scrollbar{display:none;}.ms-swc::after{content:'';flex:none;width:var(--gr,0px);}"   # 다 밀었을 때 카드 끝 = 원래 오른쪽 선
              f".ms-swc>[data-grid]{{flex:none;margin:0 !important;border-left:0 !important;border-radius:0 8px 8px 0 !important;width:calc(100% + {SWIPE_W + 12 - SWIPE_PEEK}px);}}"
              ".ms-swl{position:sticky;left:0;z-index:1;background:#fff;margin-left:-12px;padding-left:12px;align-self:stretch;}"   # 왼쪽 칸 고정 — 줄 왼쪽 여백까지 덮음
-             f".ms-swl::after{{content:'';position:absolute;right:0;top:-{dk.SEP_GAP - dk.VP - 1}px;bottom:-{dk.SEP_GAP - dk.VP - 1}px;width:1px;background:#E2E8F0;opacity:0;transition:opacity .15s;}}"
+             f".ms-swl::after{{content:'';position:absolute;right:0;top:-{dk.SEP_GAP - dk.VP - 1}px;bottom:-{dk.SEP_GAP - dk.VP - 1}px;width:1px;background:#EDF0F4;box-shadow:3px 0 8px rgba(15,23,42,.06);opacity:0;transition:opacity .15s;}}"
              ".ms-swc.is-moved .ms-swl::after{opacity:1;}"   # 밀기 시작하면 고정 칸 오른쪽에 세로 구분선(줄 위아래 여백까지 이어 한 줄로), 처음 자리로 돌아오면 사라짐 (12-22 사용자)
              f".ms-swg{{flex:none;display:flex;flex-direction:column;align-items:flex-end;white-space:nowrap;box-sizing:border-box;}}.ms-swg.now{{width:{SWIPE_NW}px;padding-left:{SWIPE_GAP}px;}}.ms-swg.mine{{width:{SWIPE_W}px;padding-left:28px;}}"
              f".ms-swc [data-alert]{{position:sticky;left:{12 + LOGO_BIG + 11 - ALERT_IN}px;box-sizing:border-box;width:calc(100% - var(--gr,0px) - {LOGO_BIG + 11 - ALERT_IN + 24}px - {SWIPE_W + 12 - SWIPE_PEEK}px - var(--gr,0px));}}</style>")   # 알림 면 = 보이는 카드 폭 안에 고정
