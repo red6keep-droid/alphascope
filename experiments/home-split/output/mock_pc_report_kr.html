@@ -1954,7 +1954,7 @@ body, body * { word-break: normal !important; overflow-wrap: break-word !importa
   /* 홈 = 2열 격자 하나 — 시황 배너(+ 뉴스 띠) · 증시 카드들 · 주식 공부 배너가 모두 반 폭 한 칸, 표 카드(시장 흐름과 종목 · 시총 TOP 10)만 한 줄 전체.
      리포트 카드 묶음(.briefing → .briefing-body → .briefing-main)은 상자를 풀어(display: contents) 카드가 배너 옆 칸부터 차례로 들어간다.
      dense = 앞에 남은 빈칸(카드 수가 홀수일 때)을 뒤 반 폭 카드(주식 공부)로 채운다. 머리 줄 아래 20 */
-  body.has-bar .home-cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-flow: row dense; align-items: stretch; padding-top: 20px; }
+  body.has-bar .home-cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-flow: row dense; align-items: stretch; gap: 12px; padding-top: 20px; }   /* 카드 사이 40 → 12(70% 줄임), 위아래 · 좌우 같게 */
   body.has-bar .home-cards .briefing, body.has-bar .home-cards .briefing-body, body.has-bar .home-cards .briefing-main { display: contents; }
   body.has-bar .briefing-main > .report-col, body.has-bar .briefing-main > .report-col[id] { grid-column: auto; }
   body.has-bar :is(#us-report-col, #kr-report-col, #nfpost-col, #issue-col, #hypo-col, #column-col, #radar-col, #notable-col) { grid-column: auto; }   /* Newfact 글 · Hot Issue · Column · 주목할 종목도 한 칸(테마는 한 줄 전체) */
