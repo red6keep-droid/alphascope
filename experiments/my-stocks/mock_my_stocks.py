@@ -361,8 +361,8 @@ SWIPE_JS = ("<script>if(!window.__mssw){window.__mssw=1;"
             "if(p.width)c.style.setProperty('--gr',Math.round(W-p.right)+'px');});};"   # 화면 오른쪽 여백을 재서 카드를 화면 끝까지
             "window.addEventListener('load',function(){f();setTimeout(f,300);setTimeout(f,1000);});window.addEventListener('resize',f);document.addEventListener('click',function(){setTimeout(f,0);});}</script>")
 
-def usd_small(v, px, ratio=0.8, up=3):
-    """`$` 작게 · 위로 — 넘겨보기 시안 (12-22 사용자). 종가 = 숫자의 80% · 3px 위, 보조 줄 = 90% · 1px 위."""
+def usd_small(v, px, ratio=0.8, up=1):
+    """`$` 작게 · 위로 — 넘겨보기 시안 (12-22 사용자). 종가 = 숫자의 80% · 1px 위(3 → 2px 내림), 보조 줄 = 90% · 1px 위."""
     return f'<span style="font-size:{round(px * ratio)}px;vertical-align:{up}px;">$</span>{v:,.2f}'
 
 
