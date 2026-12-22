@@ -1979,6 +1979,18 @@ body, body * { word-break: normal !important; overflow-wrap: break-word !importa
   body.has-bar .home-cards > .study-banner { grid-column: 2; grid-row: 5; align-self: start; }   /* 주식 공부 배너 = 414 폭(그림 1110 × 344 비율 그대로) */
   body.has-bar[data-home-mkt="kr"] .home-cards > .study-banner { grid-row: 6; }
   body.has-bar .home-cards > .rankings { grid-column: 1 / -1; }
+  /* 표 카드(시장 흐름과 종목 · 시총 TOP 10) = 한 줄 전체라 폭이 남는다 → 줄마다 정보를 한 줄로(폰 · 태블릿은 두 줄 그대로)
+       종목 = 이름 옆에 보조(티커 · 업종) · 가격 옆에 증감, 시장 흐름 = 이름 · 설명 · 상태 칸 한 줄(설명이 길면 그 칸 안에서만 줄바꿈) */
+  body.has-bar .home-cards .rankings .stock-label { flex-direction: row; align-items: baseline; gap: 8px; }
+  body.has-bar .home-cards .rankings .stock-name { white-space: nowrap; }
+  body.has-bar .home-cards .rankings .cell-price { flex-direction: row; align-items: baseline; gap: 8px; }
+  body.has-bar .home-cards .rankings .cell-price small { font-size: 16px; line-height: 24px; }
+  body.has-bar .home-cards .rankings .rank-table td { vertical-align: middle; }
+  body.has-bar .home-cards .theme-row { display: flex; align-items: center; gap: 16px; }
+  body.has-bar .home-cards .theme-head { display: contents; }
+  body.has-bar .home-cards .theme-name { flex: none; white-space: nowrap; }
+  body.has-bar .home-cards .theme-sub { flex: 1 1 auto; min-width: 0; margin-top: 0; }
+  body.has-bar .home-cards .theme-state { order: 1; }
   body.has-bar :is(#issue-col, #hypo-col) .ib { padding-top: 7px; padding-bottom: 6px; }
   /* 카드 위 테두리 → 라벨 위 = 25(Hot Issue · 증시 전망 기준): 라벨 카드(Newfact · Column)는 .ib 위 7, 제목 카드(증시 · 인물 발언 · 주목할 종목 · 표 카드)는 제목 위 8 */
   body.has-bar .home-cards .report-col .ib { padding-top: 7px; }
