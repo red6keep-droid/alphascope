@@ -158,29 +158,35 @@ def grand_card(held):
                     total_color=col, tag=' data-grand="1"')
 
 
-# 보유 비중 — 총 평가 금액 카드 바로 아래 흰 카드 (12-22 사용자). 막대 꼴 = 뉴스 방향 막대(dk.legend_bar — 상승팩트 · 하락팩트 막대와 같은 부품).
-# 막대 둘: ① 주식 · 현금 ② 주식 안에서 미국 · 한국. 수익 금액은 넣지 않는다 — 지금 가진 금액(평가 금액 · 현금)의 나눔만. 비중을 고칠 때 보는 칸.
-# 총 평가 금액 카드를 접으면 이 카드도 같이 접힌다(높이 · 흐림 0.25초 애니메이션).
-WEIGHT_COL = {"stock": ("#FADDB0", "#7C2D12"), "cash": ("#E2E8F0", "#475569"), "us": ("#BFE3DC", "#134E4A"), "kr": ("#DDD6FE", "#3B0764")}
+# 보유 비중 — 맨 위 큰 카드(보유 종목 `총 평가 금액` · 모의투자 `모의투자 금액`) 바로 아래 흰 카드 (12-22 사용자).
+# 막대 하나 = 미국 주식 · 한국 주식 · 현금(모두 합쳐 100%) — 꼴 = 뉴스 방향 막대(dk.legend_bar, 상승팩트 · 하락팩트 막대와 같은 부품).
+# 제목 줄 = 왼쪽 `보유 비중`(막대 제목 글자 14 굵게) · 오른쪽 `주식 비중 92%`. 수익 금액은 넣지 않는다 — 지금 가진 금액의 나눔만, 비중을 고칠 때 보는 칸.
+# 큰 카드를 접으면 이 카드도 같이 접힌다(높이 · 흐림 0.25초 애니메이션).
+WEIGHT_COL = {"us": ("#BFE3DC", "#134E4A"), "kr": ("#DDD6FE", "#3B0764"), "cash": ("#E2E8F0", "#475569")}
 WEIGHT_CSS = ("<style>.ms-wt{display:grid;grid-template-rows:1fr;opacity:1;transition:grid-template-rows .25s ease,opacity .25s ease;}"
               ".ms-wt.off{grid-template-rows:0fr;opacity:0;}.ms-wt>div{overflow:hidden;min-height:0;}</style>")
-WEIGHT_JS = ("<script>document.addEventListener('toggle',function(e){var d=e.target;if(!d.matches||!d.matches('[data-grand]'))return;"
-             "var w=document.querySelector('.ms-wt');if(w)w.classList.toggle('off',!d.open);},true);</script>")   # toggle 은 위로 번지지 않아 잡기 단계에서 받는다
+WEIGHT_JS = ("<script>if(!window.__mswt){window.__mswt=1;document.addEventListener('toggle',function(e){var d=e.target;if(!d.matches||!d.matches('[data-grand]'))return;"
+             "var w=d.closest('[data-lead]');while(w&&!w.classList.contains('ms-wt'))w=w.nextElementSibling;if(w)w.classList.toggle('off',!d.open);},true);}</script>")   # toggle 은 위로 번지지 않아 잡기 단계에서 받는다 · 큰 카드 바로 뒤 칸만
 
 
-def weight_card(held):
-    """보유 비중 카드 — 금액은 모두 원화(미국 종목 · 달러 현금은 환율로)."""
-    krw = lambda s, v: v * FX if s["m"] == "us" else v   # noqa: E731
-    us = sum(krw(s, q * s["p"]["c"]) for s, q, _ in held if s["m"] == "us")
-    kr = sum(q * s["p"]["c"] for s, q, _ in held if s["m"] == "kr")
-    cash = CASH[0] + CASH[1] * FX
-    seg = lambda nm, v, k: (nm, v, *WEIGHT_COL[k])   # noqa: E731
-    bars = (dk.legend_bar("주식 · 현금", [seg("주식", us + kr, "stock"), seg("현금", cash, "cash")])
-            + f'<span style="display:block;height:{dk.BAR_GROUP_GAP - 5}px;"></span>'
-            + dk.legend_bar("주식 안에서 미국 · 한국", [seg("미국 주식", us, "us"), seg("한국 주식", kr, "kr")]))
-    box = (f'<div style="margin:0 0 8px;background:#fff;border:1px solid #E2E8F0;border-radius:8px;padding:12px 12px {dk.SEP_GAP - 3 - 10}px;">'
-           f'<span style="display:block;font-size:16px;line-height:24px;font-weight:700;color:#111;margin:0 0 8px;">보유 비중</span>{bars}</div>')
+def weight_card(us, kr, cash):
+    """보유 비중 카드 — us · kr · cash = 원화 금액(미국 종목 · 달러 현금은 환율로 바꿔 넣는다)."""
+    total = us + kr + cash
+    if not total:
+        return ""
+    bar = dk.legend_bar("", [(nm, v, *WEIGHT_COL[k]) for nm, v, k in (("미국 주식", us, "us"), ("한국 주식", kr, "kr"), ("현금", cash, "cash"))])
+    head = (f'<span style="display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:{dk.TINY};line-height:{dk.LH_TINY};">'
+            f'<span style="color:#111;font-weight:700;">보유 비중</span>'
+            f'<span style="color:#333;white-space:nowrap;">주식 비중 <b style="font-family:var(--num);color:#111;">{(us + kr) / total * 100:.0f}%</b></span></span>')
+    box = (f'<div style="margin:0 0 8px;background:#fff;border:1px solid #E2E8F0;border-radius:8px;padding:12px 12px {dk.SEP_GAP - 3 - 10}px;">{head}{bar}</div>')
     return WEIGHT_CSS + f'<div class="ms-wt"><div>{box}</div></div>' + WEIGHT_JS
+
+
+def hold_weight(held):
+    """MY 보유 종목 = 평가 금액(원화) + 보유 현금."""
+    us = sum(q * s["p"]["c"] * FX for s, q, _ in held if s["m"] == "us")
+    kr = sum(q * s["p"]["c"] for s, q, _ in held if s["m"] == "kr")
+    return weight_card(us, kr, CASH[0] + CASH[1] * FX)
 
 
 # 알림 — 보유 종목 `가격` 종목 칸 안 둥근 회색 면(공개 페이지에도 있는 사실 + 내가 적은 목표가 · 손절가). 묶음 이름 = `알림`(12-20 사용자, 칸 안에는 이름 글자 없음).

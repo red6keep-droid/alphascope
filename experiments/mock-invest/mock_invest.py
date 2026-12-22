@@ -106,7 +106,15 @@ def wallet_head(held):
         c = sum(krw(s, q * a) for s, q, a, *_ in part)
         v = sum(krw(s, q * s["p"]["c"]) for s, q, *_ in part)
         rows.append((f"{head} {len(part)}종목", v - c, c, m == "us"))
-    return MS.big_card("모의투자 금액", total, START, rows, kind)
+    col = dk.UP if gain > 0 else dk.DOWN if gain < 0 else "#111"   # 금액 색 = 보유 종목 `총 평가 금액`과 같은 규칙(12-22 사용자)
+    return MS.big_card("모의투자 금액", total, START, rows, kind, total_color=col, tag=' data-grand="1"')
+
+
+def wallet_weight(held):
+    """모의투자 금액 카드 아래 보유 비중 막대 — 보유 종목과 같은 부품(MS.weight_card), 현금 = 주문 가능 원화 + 달러."""
+    us = sum(krw(s, q * s["p"]["c"]) for s, q, *_ in held if s["m"] == "us")
+    kr = sum(krw(s, q * s["p"]["c"]) for s, q, *_ in held if s["m"] == "kr")
+    return MS.weight_card(us, kr, CASH_KRW + CASH_USD * FX)
 
 
 def cash_card():

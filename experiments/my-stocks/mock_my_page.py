@@ -780,7 +780,7 @@ def hold_tab(held):
     tabs = ([("미국", hold_view(us, "us") + foot)] if us else []) \
         + ([("한국", hold_view(kr, "kr") + foot)] if kr else []) \
         + [("자산", hold_flow(held)), ("거래", trade), ("수익", profit)]
-    return dk.cards(MS.grand_card(held)) + MS.weight_card(held) + subtabs("hold", tabs, top=12, content=True) + hold_holders(held) + sheet
+    return dk.cards(MS.grand_card(held)) + MS.hold_weight(held) + subtabs("hold", tabs, top=12, content=True) + hold_holders(held) + sheet
 
 
 
@@ -918,7 +918,7 @@ def hold_newstab(held, ns=""):
 
 
 # ─────────────── 보유 종목 차트 보기 ───────────────
-def hold_view(rows, m, pen=True):
+def hold_view(rows, m, pen=True, bell=None):
     """미국 · 한국 종목 탭 본문 = 위 스위치(차트 | 가격 · 네 칸 | 두 칸 · 일봉 | 주봉, 관심 종목과 같은 꼴 · 같은 CSS) + 차트 칸 + 종목 줄.
     스위치 · 차트는 HOLD_JS 가 그린다. 고른 보기는 미국 · 한국 탭이 같이 따른다(관심 종목처럼 한 번 고르면 그대로)."""
     info = {}
@@ -930,9 +930,11 @@ def hold_view(rows, m, pen=True):
     note = (f'<span data-hc-note hidden style="display:inline-flex;align-items:center;gap:4px;font-size:{dk.TINY};line-height:{dk.LH_TINY};color:{dk.NOTE};white-space:nowrap;">'
             f'{TREND_TIP}추세는 200일 평균선 기준</span>')   # ? 아이콘은 글자 앞 (12-16 사용자)   # 연필 앞 = 종목 줄 `▲상승추세 · ▼하락추세` 가 무엇인지 (12-14 밤 사용자). 판정은 둘뿐 — 종가가 200일 평균선 위 · 아래
     note = ""   # 추세 문구 = 목록 끝 `종가 기준` 줄로 합침 — MY · 모의투자 둘 다 (12-16 사용자)
-    n = MS.alert_count(rows) if pen else 0   # 종 버튼 숫자 = 알림이 있는 종목 수 (12-20 사용자)
-    return (f'<div data-hc-box="{m}"{"" if pen else " data-nopen"} data-alerts="{n}" data-akey="{html_attr(MS.alert_key(rows)) if pen else ""}" data-info="{data}">{note}<div data-hc-sw></div><div data-hc-grid style="position:relative;"></div>'
-            f'<div data-hc-list>{MS.stock_rows(rows, m, trend=True, alerts=pen).replace('style="margin:0 0 8px;"', 'style="margin:0;"', 1)}</div></div>')   # 아래 안내 줄 위 여백 = 차트 칸과 같게 (12-16 사용자)
+    bell = pen if bell is None else bell   # 모의투자 = 연필 없이 종 · 알림만 (12-22 사용자: 보유 종목과 같은 기능)
+    n = MS.alert_count(rows) if bell else 0   # 종 버튼 숫자 = 알림이 있는 종목 수 (12-20 사용자)
+    akey = (("" if pen else "mi:") + MS.alert_key(rows)) if bell else ""   # 본 표식 = MY · 모의투자 따로
+    return (f'<div data-hc-box="{m}"{"" if pen else " data-nopen"} data-alerts="{n}" data-akey="{html_attr(akey)}" data-info="{data}">{note}<div data-hc-sw></div><div data-hc-grid style="position:relative;"></div>'
+            f'<div data-hc-list>{MS.stock_rows(rows, m, trend=True, alerts=bell).replace('style="margin:0 0 8px;"', 'style="margin:0;"', 1)}</div></div>')   # 아래 안내 줄 위 여백 = 차트 칸과 같게 (12-16 사용자)
 
 
 def html_attr(t):
@@ -1551,10 +1553,10 @@ def invest_page(rank=False, report=False):
     foot = (f'<div style="display:flex;align-items:center;gap:4px;padding:6px {dk.ALIGN_PX}px 4px;font-size:{dk.TINY};line-height:{dk.LH_TINY};color:{dk.NOTE};">'
             f'종가 기준 · 1달러 {MI.FX:,.0f}원 · 추세 200일 평균선{dk.tip("· 상승추세 : 종가가 200일 평균선보다 위에 있습니다.\n· 하락추세 : 종가가 200일 평균선보다 아래에 있습니다.\n· " + MI.DISCLAIM)}</div>')   # 추세 문구 · 툴팁을 이 줄에 합침 (12-16 사용자)
     news, sched = hold_newstab(h3, ns="mi-"), hold_schedule(h3)
-    sub = ([("미국", hold_view(us3, "us", pen=False) + foot)] if us3 else []) \
-        + ([("한국", hold_view(kr3, "kr", pen=False) + foot)] if kr3 else []) \
+    sub = ([("미국", hold_view(us3, "us", pen=False, bell=True) + foot)] if us3 else []) \
+        + ([("한국", hold_view(kr3, "kr", pen=False, bell=True) + foot)] if kr3 else []) \
         + [("자산", mi_flow(h3, round((MI.totals(held)[1] - MI.START) / MI.START * 100, 1))), ("현금", MI.cash_card())]
-    asset = dk.cards(MI.wallet_head(held)) + subtabs("mia", sub, top=12, content=True) + hold_holders(h3)
+    asset = dk.cards(MI.wallet_head(held)) + MI.wallet_weight(held) + subtabs("mia", sub, top=12, content=True) + hold_holders(h3)
     swcard, reset = MI.settings_parts()
     rec_log, rec_pl = mi_record(st)
     cancel_js = ("<script>document.addEventListener('click',function(e){var b=e.target.closest('[data-mi-cancel]');if(!b)return;"   # 미체결 `취소` → 줄 지움 + 캐릭터 알림창 (12-16 사용자)
