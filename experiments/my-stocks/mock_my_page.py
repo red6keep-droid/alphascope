@@ -933,7 +933,7 @@ def hold_view(rows, m, pen=True, bell=None, swipe=False):
     bell = pen if bell is None else bell   # 모의투자 = 연필 없이 종 · 알림만 (12-22 사용자: 보유 종목과 같은 기능)
     n = MS.alert_count(rows) if bell else 0   # 종 버튼 숫자 = 알림이 있는 종목 수 (12-20 사용자)
     akey = (("" if pen else "mi:") + MS.alert_key(rows)) if bell else ""   # 본 표식 = MY · 모의투자 따로
-    close = f' data-close="{dk.kst_close_day(max(s["p"]["d"] for s, _, _ in rows), m)} 종가"' if swipe and rows else ""   # 시안 = 연필 앞 `11월 19일 종가` (12-22 사용자: 실시간 가격이 아님을)
+    close = f' data-close="{md(dk.kst_close_day(max(s["p"]["d"] for s, _, _ in rows), m.upper()))} 종가"' if swipe and rows else ""   # 시안 = 연필 앞 `11월 19일 종가` (12-22 사용자: 실시간 가격이 아님을)
     return (f'<div data-hc-box="{m}"{close}{"" if pen else " data-nopen"} data-alerts="{n}" data-akey="{html_attr(akey)}" data-info="{data}">{note}<div data-hc-sw></div><div data-hc-grid style="position:relative;"></div>'
             f'<div data-hc-list>{MS.stock_rows(rows, m, trend=not swipe, alerts=bell, swipe=swipe).replace('style="margin:0 0 8px;"', 'style="margin:0;"', 1)}</div></div>')   # 아래 안내 줄 위 여백 = 차트 칸과 같게 (12-16 사용자)
 
