@@ -2,7 +2,8 @@
 
     python experiments/home-split/mock_pc_sidebar.py     # output/mock_pc_sidebar_us.html · _kr.html · mock_pc_report_us.html · _kr.html
 
-바탕 = 확정된 홈 목업(output/mock_menu_home_us.html · _kr.html, 테마 CSS · JS 그대로)
+바탕 = 지금 테마 그대로 — 홈 미리보기(build_theme.py --preview → preview.html: 카드 · CSS · JS) + 머리 줄 · 전체 메뉴는 index.html 의 것(운영 사이트와 같은 메뉴),
+       카드 자료는 운영과 같은 공개 파일(jsDelivr gh-pages)을 직접 읽는다(블로거 피드만 미리보기 가짜 — 피드는 다른 주소에서 못 읽음)
      + 리포트 목업(daily-report/output/daily_mock.html · kr-market-report/output/kr_report_mock.html — 메뉴는 여정 보기(/j/)에서 붙는다).
 그 위에 PC 규칙 한 덩어리(CSS · JS)만 더한다. 모든 규칙은 `(min-width: 901px)` 안이라 폰 · 태블릿(900 이하)은 바탕과 한 글자도 다르지 않다.
   ① 메뉴 = 가로 200 늘 펼침(접기 없음) · 글자 14(하위 13) · 미국 증시 · 한국 증시 줄 뺌. 화면 왼쪽에 붙이지 않고 본문과 50 띄움
@@ -15,16 +16,17 @@
   ⑤ 본문 글자 한 단계 얇게 = PC 글자 테두리(-webkit-text-stroke 0.25px, build_theme.PC_STROKE) 뺌 · 글 머리 `글쓴이 Newfact` 뺌
   ⑥ 메뉴 맨 아래 = 소개 · 이용약관 · 개인정보처리방침 · 문의(점으로 잇기) · 글 속 단락 제목 위 여백 48
   ⑦ 가로로 넘치는 탭 줄 = 누른 탭을 줄 가운데로 옮김(JS) — 오른쪽에 가려진 탭도 고를 수 있게
-  ⑨ (목업만) 미국 · 한국 증시 카드 = origin/gh-pages cards/report.json · kr-report.json 을 넣어 블로그처럼 하루 그래프 + 요약 한 줄
   ⑩ 그래프 `넘겨 보기` 안내 앞 = 테두리 있는 ‹ › 버튼(눌러 넘김 · 끝에 닿은 쪽 흐리게), 안내 앞 글자 `‹` 는 PC 에서만 숨김 · 폰 · 태블릿은 `‹ 넘겨 보기` 그대로
   ⑧ 헤더 오른쪽 메뉴 버튼 · 서랍 닫기 · 가림막은 PC 에서 쓰지 않음. `지난 리포트` 줄 링크는 이름 링크와 주소가 같아 PC 메뉴에선 뺌
 적용 때: PC_CSS → alphaflow-home.html 의 옛 PC 서랍 규칙(901 · 1420 has-bar) 자리, PC_JS → 메뉴 스크립트 끝.
 """
 import os
+import re
+import subprocess
+import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(HERE, "output")
-SRC = {"us": "mock_menu_home_us.html", "kr": "mock_menu_home_kr.html"}
 DST = {"us": "mock_pc_sidebar_us.html", "kr": "mock_pc_sidebar_kr.html"}
 TITLE = {"us": "PC 화면 — 미국 홈", "kr": "PC 화면 — 한국 홈", "mock_pc_report_us.html": "PC 화면 — 미국 증시 리포트", "mock_pc_report_kr.html": "PC 화면 — 한국 증시 리포트"}   # 목업 목록 이름
 
@@ -91,7 +93,8 @@ PC_CSS = """
      dense = 앞에 남은 빈칸(카드 수가 홀수일 때)을 뒤 반 폭 카드(주식 공부)로 채운다. 머리 줄 아래 20 */
   body.has-bar .home-cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-flow: row dense; align-items: stretch; padding-top: 20px; }
   body.has-bar .home-cards .briefing, body.has-bar .home-cards .briefing-body, body.has-bar .home-cards .briefing-main { display: contents; }
-  body.has-bar .briefing-main > .report-col, body.has-bar #issue-col, body.has-bar #notable-col { grid-column: auto; }   /* Hot Issue · 주목할 종목도 한 칸(테마는 한 줄 전체) */
+  body.has-bar .briefing-main > .report-col, body.has-bar .briefing-main > .report-col[id] { grid-column: auto; }
+  body.has-bar :is(#us-report-col, #kr-report-col, #nfpost-col, #issue-col, #hypo-col, #column-col, #radar-col, #notable-col) { grid-column: auto; }   /* Newfact 글 · Hot Issue · Column · 주목할 종목도 한 칸(테마는 한 줄 전체) */
   body.has-bar .home-cards > .rankings { grid-column: 1 / -1; }
   body.has-bar .home-cards > .study-banner { grid-column: auto; align-self: start; }   /* 주식 공부 배너 = 반 폭(그림 1110 × 344 비율 그대로) */
   /* 시황 배너 · 그 아래 뉴스 띠 = 반 폭 카드 한 장(테두리 · 모서리 12 · 그림자 = 홈 카드와 같게). 둘을 한 칸에 두려고 JS 가 .pc-hero 로 감싼다(PC 에서만) */
@@ -213,29 +216,6 @@ PC_JS = """
 })();
 """
 
-MOCK_ONLY = "@media (min-width: 901px) { .mk-new { display: none !important; } }"   # 바탕 목업의 `새로 넣음` 표시 — 이번 목업 주제가 아니라 숨김
-
-# 홈 미국 · 한국 증시 카드 = 블로그처럼 카드 재료 JSON(gh-pages cards/)의 하루 그래프 + 요약 한 줄.
-# 바탕 목업은 cards/ 를 404 로 돌려 피드 목업(미국 글 하나)으로 채워서 두 카드 모두 그래프가 없고 한국 카드에 미국 글이 들어갔다.
-# 만들 때 origin/gh-pages 의 두 파일을 넣고, 생성 시각은 여는 때로(4일 넘으면 피드로 가는 검사 때문).
-CARD_FILES = ("report.json", "kr-report.json")
-CARDS_404 = "else if (u.indexOf('/cards/') >= 0) return Promise.resolve({ ok: false, status: 404,"
-CARDS_HIT = ("else if (u.indexOf('/cards/') >= 0 && window.PV_CARDS && PV_CARDS[u.split('/cards/')[1].split('?')[0]]) { body = JSON.parse(JSON.stringify(PV_CARDS[u.split('/cards/')[1].split('?')[0]])); body.generated = new Date().toISOString(); return Promise.resolve({ ok: true, status: 200, json: function () { return Promise.resolve(body); } }); }   /* PC 목업 — 증시 카드 재료 JSON */\n    ")
-
-
-def card_json():
-    """origin/gh-pages cards/ 의 증시 카드 재료 JSON 두 개 — 못 읽으면 빈 것(카드는 바탕 목업처럼 피드로)."""
-    import json, subprocess
-    subprocess.run(["git", "fetch", "-q", "origin", "gh-pages"], cwd=ROOT, capture_output=True)
-    out = {}
-    for f in CARD_FILES:
-        r = subprocess.run(["git", "show", "origin/gh-pages:cards/" + f], cwd=ROOT, capture_output=True)
-        if r.returncode == 0:
-            out[f] = json.loads(r.stdout.decode("utf-8"))
-    print("cards:", ", ".join(out) or "없음")
-    return json.dumps(out, ensure_ascii=False).replace("</", "<\\/")
-
-
 ROOT = os.path.dirname(os.path.dirname(HERE))
 REPORT = {"mock_pc_report_us.html": os.path.join(ROOT, "experiments", "daily-report", "output", "daily_mock.html"),
           "mock_pc_report_kr.html": os.path.join(ROOT, "experiments", "kr-market-report", "output", "kr_report_mock.html")}
@@ -254,26 +234,54 @@ def build_report(dst, src):
     print("wrote", dst)
 
 
-def build(mkt, cards):
-    """바탕 홈 목업 하나에 PC 규칙(CSS · JS)을 넣고 미국 ↔ 한국 링크를 새 파일로 바꿔 쓴다."""
-    with open(os.path.join(OUT, SRC[mkt]), encoding="utf-8") as f:
-        h = f.read()
-    for m in SRC:
-        h = h.replace(SRC[m], DST[m])
-    assert CARDS_404 in h, "바탕 목업의 cards/ 404 줄을 못 찾음"
-    h = h.replace(CARDS_404, CARDS_HIT + CARDS_404, 1)
-    h = h.replace("<head>", "<head><script>window.PV_CARDS = " + cards + ";</script>", 1)
+def clean_blogger(x):
+    """테마 XML 조각 → 그냥 HTML: 주석 · 조건 속성 · 위젯 껍데기 태그를 뺀다."""
+    x = re.sub(r"<b:comment>.*?</b:comment>", "", x, flags=re.S)
+    x = re.sub(r"<b:attr[^>]*/>", "", x)
+    return re.sub(r"</?b:(section|widget|includable)[^>]*>", "", x)
+
+
+# 미리보기는 모든 fetch 를 가짜 자료로 돌린다 → 공개 파일(jsDelivr gh-pages · 그림 저장소)은 운영처럼 진짜로 읽게 앞에 한 줄
+FETCH = "window.fetch = function (url) {\n    var u = String(url), body;"
+FETCH_REAL = ("var __realFetch = window.fetch.bind(window);\n  " + FETCH +
+              "\n    if (/^https:\\/\\/(cdn\\.jsdelivr\\.net|img\\.newfact\\.app)\\//.test(u)) return __realFetch.apply(window, arguments);   /* PC 목업 — 운영과 같은 공개 자료 */")
+
+
+def preview():
+    """지금 테마 원본으로 홈 미리보기(preview.html)를 다시 만들어 읽는다."""
+    subprocess.run([sys.executable, os.path.join(ROOT, "build_theme.py"), "--preview"], cwd=ROOT, check=True,
+                   stdout=subprocess.DEVNULL, env=dict(os.environ, PYTHONIOENCODING="utf-8"))
+    with open(os.path.join(ROOT, "preview.html"), encoding="utf-8") as f:
+        return f.read()
+
+
+def build(mkt, pv):
+    """미리보기(pv) → 시장 하나(mkt)의 PC 홈 목업: 운영 머리 줄 · 메뉴로 바꾸고, 공개 자료를 진짜로 읽고, PC 규칙(CSS · JS)을 더한다."""
+    with open(os.path.join(ROOT, "index.html"), encoding="utf-8") as f:
+        idx = f.read()
+    head = clean_blogger(re.search(r"<header class='navbar'>.*?</header>", idx, re.S).group(0))
+    head = head.replace("expr:href='data:blog.homepageUrl'", "href='" + DST["us"] + "'", 1)
+    head = head.replace("data-flag='us' href='/'", "data-flag='us' href='" + DST["us"] + "'" + (" aria-current='page'" if mkt == "us" else ""), 1)
+    head = head.replace("data-flag='kr' href='/p/korea.html'", "data-flag='kr' href='" + DST["kr"] + "'" + (" aria-current='page'" if mkt == "kr" else ""), 1)
+    theme_css = re.search(r"<b:skin version='1.0'><!\[CDATA\[(.*?)\]\]></b:skin>", idx, re.S).group(1)
+    h, n1 = re.subn(r'<header class="navbar">.*?</header>', lambda m: head, pv, count=1, flags=re.S)
+    h, n2 = re.subn(r'<body data-pv-view="home"', '<body data-pv-view="home" data-home-mkt="' + mkt + '"', h, count=1)
+    assert n1 and n2 and FETCH in h, f"미리보기 구조가 다름 (머리 줄 {n1} · body {n2} · fetch {FETCH in h})"
+    h = h.replace(FETCH, FETCH_REAL, 1)
     h = retitle(h, TITLE[mkt])
-    h = h.replace("</style></head>", PC_CSS + MOCK_ONLY + "\n</style></head>", 1)
-    h = h.replace("</body>", "<script>" + PC_JS + "</script></body>", 1)
+    h = h.replace("</head>", "<style>" + theme_css + "</style><style>.pv-bar{display:none!important}" + PC_CSS + "</style></head>", 1)   # 운영 테마 CSS(메뉴 포함) 뒤에 PC 규칙
+    # 검색 버튼 = 시장 전환 앞(운영 search.js 가 옮기는 자리) — 미리보기에는 search.js 가 없어 여기서
+    mv = ('<script>(function(){function mv(){var q=document.querySelector(".menu-quick"),b=document.querySelector(".as-search-btn");if(q&&b&&b.parentNode!==q)q.insertBefore(b,q.firstChild);}'
+          'if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",mv);else mv();})();</script>')
+    h = h.replace("</body>", mv + "<script>" + PC_JS + "</script></body>", 1)
     with open(os.path.join(OUT, DST[mkt]), "w", encoding="utf-8") as f:
         f.write(h)
     print("wrote", DST[mkt])
 
 
 if __name__ == "__main__":
-    cj = card_json()
-    for k in SRC:
-        build(k, cj)
+    pv = preview()
+    for k in DST:
+        build(k, pv)
     for d, s_ in REPORT.items():
         build_report(d, s_)
