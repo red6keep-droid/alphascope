@@ -633,7 +633,7 @@ def _cards(S, tabs, mkinds, spec=False):
         me_tags = {kind_nm: ["나"]}
     def kinds_grid():   # 이름 넷이 무엇인지 — 한 달 거래 횟수(회원 가운데 4번) × 상승한 뒤에 매수한 비율(50%) (12-19 사용자 `파도 타는 서퍼가 뭔지 알려 줘야`)
         cell = lambda nm, a, b, me, im: (f'<span style="display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:8px;background:#fff;'   # noqa: E731 — 내 스타일 = 테두리만(12-22 사용자 `배경 노랗게 하지 마`)
-                                     f'border:{"1px solid " + dk.darken(MAIN, 0.12) if me else "1px solid #E2E8F0"};">'   # 내 스타일 = 1px · 주황 조금 진하게(12-22 사용자)
+                                     f'border:{"2px solid " + MAIN if me else "1px solid #E2E8F0"};">'
                                      f'<img src="{KIND_IMG.format(im)}" alt="" width="58" height="58" style="flex:none;display:block;width:58px;height:58px;border-radius:0;">'   # 스타일 스티커 앞 · 글 뒤, 64 → 58px(12-22 사용자 `10% 작게`)(12-22 사용자 `한 줄에 한 카드씩`, 서퍼 · 항해사 = 하락이, 낚시꾼 · 농부 = 상승이)
                                      f'<span style="flex:1;min-width:0;"><b style="display:flex;align-items:center;flex-wrap:wrap;gap:4px;font-size:15px;line-height:22px;color:#111;word-break:keep-all;">{esc(nm)}'
                                      + "".join(f'<span style="flex:none;padding:0 6px;border-radius:9px;background:{MAIN};color:#fff;font-size:12px;line-height:18px;">{t}</span>' for t in (me or []))
@@ -820,7 +820,7 @@ def mk_btns(key, ks, on):
     """그래프 안 시장 버튼 — 실적 탭 `분기 이익률` 버튼 꼴(흰 작은 외곽선 버튼 · 오른쪽 정렬, render_html.line_tabs). 고른 버튼 = 실적 탭 `매출총이익률` 을 눌렀을 때 색(노란 주황 테두리 · 글자 · 연한 바탕, 12-19 사용자).
     그래프마다 따로 — 누른 그래프와 바로 아래 근거 줄만 바뀜."""
     return "".join(f'<button type="button" data-mk="{key}:{k}" aria-pressed="{"true" if k == on else "false"}" style="{MK_BTN}'
-                   + (f"padding:2px 9px;border:2px solid {dk.CHART_SERIES[0]};color:{dk.tone_text(dk.CHART_SERIES[0])};background:#fff;" if k == on else "border:1px solid #D5DAE0;color:#111;background:#fff;")   # 고른 버튼 = 흰 바탕 · 테두리 2px(12-22 사용자 `흰색 · 테두리 1.5`, 정수 px 로 2), 테두리 굵어진 만큼 안쪽 여백 -1
+                   + (f"border:1px solid {dk.darken(dk.CHART_SERIES[0], 0.12)};color:{dk.tone_text(dk.CHART_SERIES[0])};background:#fff;" if k == on else "border:1px solid #D5DAE0;color:#111;background:#fff;")   # 고른 버튼 = 흰 바탕 · 테두리 1px 조금 진한 주황(12-22 사용자 `1픽셀로 · 조금 더 진하게`)
                    + f'">{MK_NM[k]}</button>' for k in ks)
 
 
