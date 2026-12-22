@@ -199,7 +199,6 @@ WHAT_NEW = (("pie", "투자 분석", ("적어 둔 매수 · 매도 기록에서 
             ("won", "배당 · 수수료 · 세금", ("받은 배당과 올해 낸 수수료 · 세금을 따로 모아 보여 줍니다",
                                            "주가 수익에 가려 보이지 않던 배당 수입과 거래마다 빠져나간 비용까지 챙깁니다",
                                            "실제로 손에 남는 금액을 알 수 있습니다")))
-WHAT_NEW_FOOT = "로그인 · 증권사 계좌 연결 없이 씁니다. 적은 내용은 공개를 켜지 않으면 이 브라우저에만 저장합니다."
 
 
 FLOW_END = "2026-12-11"   # 목업 마지막 날(금)
@@ -756,11 +755,11 @@ def hold_hero(recv):
     """보유 종목 빈 화면 — 모의투자 시작 전 화면과 같은 차례 · 같은 꼴:
     상단 판(텃밭 그림 · 큰 제목 · 보조 문장 · 주황 버튼) → 그림 카드(등록하면 알 수 있는 것) → 접는 줄(볼 수 있는 5가지)."""
     hero = hero_part("my_hero_farm", HERO_SKY, '나는 주식을<br><span style="color:#EA580C;">잘하고</span> 있을까요?',
-                     "보유 종목만 등록하면<br>내 투자를 매일 분석해 드려요!", hero_btn("보유 종목 등록", 'data-ms-add="1"'),
-                     "회원가입 없이 바로 등록할 수 있어요.")
+                     "보유 종목만 등록하면<br>내 투자를 <span style=\"color:#EA580C;\">매일 분석</span>해 드려요!", hero_btn("보유 종목 등록", 'data-ms-add="1"'),
+                     "회원가입 없이 등록할 수 있고, 이 기기에만 저장됩니다.", sticky=True)
     return (hero + cards_part("등록하면 이런 걸 알 수 있어요", "p_report", [(q, d) for q, d, _, _ in HERO_ASK], MY_IMG, "my_good")
             + folds_part("등록하면 볼 수 있는 5가지", WHAT_NEW)
-            + foot_note(esc(WHAT_NEW_FOOT)) + recv
+            + recv
             + '<div style="height:12px;"></div>')
 
 
