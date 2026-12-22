@@ -4963,7 +4963,7 @@ function newsStrip(box, track, dotBox) {
 
   /* ================================================= 주목할 종목 — 급락일에 버틴 종목, 이름 뒤 `주목` 라벨.
      n = { day, index, index_ret, pct, hold_pp, recent, stocks: [{ s, name, slug, page, cp, ex, held_n, held_total }] }. null = 불러오기 실패. 5개 펼침 + 접기 (조용히 버리지 않는다) */
-  var NT_PC = !!(window.matchMedia && window.matchMedia('(min-width: 901px)').matches), NT_SHOW = NT_PC ? 3 : 5, ntDays = {};   /* PC 목업 — PC 는 3개 */
+  var NT_PC = !!(window.matchMedia && window.matchMedia('(min-width: 901px)').matches), NT_SHOW = NT_PC ? 4 : 5, ntDays = {};   /* PC 목업 — PC 는 4개 */
   function ntMd(day) { var d = new Date(day + 'T00:00:00'); return isNaN(d) ? day : (d.getMonth() + 1) + '월 ' + d.getDate() + '일'; }
   function ntPct(v, unit) { if (v === null || v === undefined) return ''; return ((v > 0 ? '+' : '') + Number(v).toFixed(1) + (unit || '%')).replace('-', '−'); }
   function renderNotable(market, n) {

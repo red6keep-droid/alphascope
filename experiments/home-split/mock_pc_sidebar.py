@@ -321,11 +321,11 @@ WATCH_ROW_VOL = ("var tdPrice = el('td'); tdPrice.appendChild(feedPrice(r)); tr.
 
 
 # 주목할 종목(PC 만 — 그릴 때 901 이상이면) = 머리 줄 `한국 · 코스피 −n% 날짜` 빼고 그 지수 정보를 카드 제목 오른쪽 날짜 앞에,
-# 종목 3개 + `종목 n개 더 보기` 버튼(시장 흐름과 종목 · 시총 TOP 10 의 더 보기와 같은 꼴: 위 구분선 · 굵은 14 · 화살표, 누를 때마다 10개씩 · 끝까지 펴면 접기).
+# 종목 4개 + `종목 n개 더 보기` 버튼(시장 흐름과 종목 · 시총 TOP 10 의 더 보기와 같은 꼴: 위 구분선 · 굵은 14 · 화살표, 누를 때마다 10개씩 · 끝까지 펴면 접기).
 # 폰 · 태블릿은 지금 그대로(5개 + 파란 `+ n개 더 보기`). 적용 때: 테마 renderNotable() 에 그대로
 NOTABLE_PATCH = [
     ("var NT_SHOW = 5, ntDays = {};",
-     "var NT_PC = !!(window.matchMedia && window.matchMedia('(min-width: 901px)').matches), NT_SHOW = NT_PC ? 3 : 5, ntDays = {};   /* PC 목업 — PC 는 3개 */"),
+     "var NT_PC = !!(window.matchMedia && window.matchMedia('(min-width: 901px)').matches), NT_SHOW = NT_PC ? 4 : 5, ntDays = {};   /* PC 목업 — PC 는 4개 */"),
     ("    box.appendChild(head);\n    var rows = n.stocks || [];",
      "    box.appendChild(head);\n"
      "    if (NT_PC && (!HOME_MKT || market === HOME_MKT)) {   /* PC 목업 — 지수 정보 = 카드 제목 오른쪽 날짜 앞, 머리 줄은 뺌 */\n"
