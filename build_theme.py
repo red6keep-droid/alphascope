@@ -669,6 +669,7 @@ TEMPLATE = """<?xml version="1.0" encoding="UTF-8" ?>
     <meta content='17c1be0804f8668af1284f87d0cce9f3f48982e1' name='naver-site-verification'/>
     <!-- 네이버 서치어드바이저 소유 확인. 블로거는 루트에 HTML 파일을 못 올려 메타 태그 방식 -->
     <meta content='4b16f0e43da3e199130fd61a86cb96dff343fb9d' name='naver-site-verification'/>
+    <meta content='94d0dc0e1a17ce39da92f6a714f8986c04d85ba4' name='naver-site-verification'/>
     <b:if cond='!data:view.isSingleItem and data:blog.metaDescription == &quot;&quot;'>
       <meta content='__SITE_DESC__' name='description'/>
     </b:if>
