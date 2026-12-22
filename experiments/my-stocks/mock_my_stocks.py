@@ -222,7 +222,7 @@ def alert_box(s, m):
             f'<span style="display:flex;flex-direction:column;gap:10px;">{"".join(items)}</span></span>')
 
 
-def band_pane(s, avg=None):
+def band_pane(s, avg=None, flat=False):
     """가격대별 매수한 회원 수 — 한 종목 (12-19 사용자). 사람 수만, 별명 · 수량 · 금액 없음.
     재료 = `매수 가격대 공개`를 켠 회원(보유 종목, 하루 한 번 브라우저가 보냄) + 모의투자 수익 공개 회원(서버 주문 기록) — 합치지 않고 따로 센다.
     줄 = 가격대(높은 쪽이 위) · 막대(회원 주황 + 모의투자 청록) · `회원 n명 · 모의투자 n명`. `지금 가격` · `내 매수가`(avg 가 있을 때) 라벨이 그 가격대 줄에 붙는다.
@@ -255,7 +255,8 @@ def band_pane(s, avg=None):
     legend = (f'<div style="display:flex;flex-wrap:wrap;gap:4px 14px;margin:0 0 6px;font-size:13px;line-height:19px;color:#6B7280;">'
               f'<span style="display:inline-flex;align-items:center;gap:5px;"><i style="width:9px;height:9px;border-radius:50%;background:{C1};"></i>매수 가격대를 공개한 회원 {t1}명</span>'
               f'<span style="display:inline-flex;align-items:center;gap:5px;"><i style="width:9px;height:9px;border-radius:50%;background:{C2};"></i>모의투자 회원 {t2}명</span></div>')
-    return f'<div style="padding:12px 12px 4px;background:#fff;border:1px solid #E2E8F0;border-radius:10px;">{legend}{body}</div>', t1 + t2, above
+    box = "padding:6px 0 0;" if flat else "padding:12px 12px 4px;background:#fff;border:1px solid #E2E8F0;border-radius:10px;"   # flat = 편집 칸 안(카드 안에 또 카드 X, 12-22 사용자)
+    return f'<div style="{box}">{legend}{body}</div>', t1 + t2, above
 
 
 def stock_rows(rows, m, trend=False, alerts=False):
@@ -311,6 +312,7 @@ WHITE_BTN = ("display:inline-flex;align-items:center;justify-content:center;box-
 
 
 GO = "border-color:#111;color:#111;"   # 실행 버튼(dk.BTN_GO) = 1px #111 테두리 · #111 굵은 글자 — 흰 버튼 꼴 위에 덮어씀
+DEL = "border-color:var(--accent);color:var(--accent);"   # 삭제 = 글자 · 테두리 모두 강조색(1단 탭 `미국 종목` 밑줄과 같은 색, 12-22 사용자)
 CANCEL = f"color:{dk.NOTE};font-weight:400;"   # 취소 = 흐린 글자 · 굵게 없음 — 옆 `저장` · `삭제`와 무게를 나눔 (12-18 사용자)
 
 
@@ -392,11 +394,16 @@ CAUSE_CSS = ("<style>" + WHY_RULES + "[data-ms-cause-list][hidden]{display:none 
              "[data-ms-cause-pick]:first-of-type{border-top:0;}[data-ms-cause-pick]:hover{background:#F1F5F9;}</style>")
 
 
+def bullet(text):
+    """편집 칸 작은 제목 앞 점 글머리표 (12-22 사용자) — 14px 안내 글 = 점 2px(dk.dot_li 규칙), 글자 색과 같은 색."""
+    return (f'<span style="display:inline-flex;align-items:center;gap:7px;"><span aria-hidden="true" style="flex:none;width:2px;height:2px;border-radius:50%;background:currentColor;"></span>{text}</span>')
+
+
 def why_chips(side):
     """편집 칸 `매수 이유 (선택)` · `매도 이유 (선택)` 갈래 버튼 — 모의투자 주문 창과 같은 꼴(.mi-whys)."""
     lab = f"display:block;margin:10px 0 4px;font-size:{dk.TINY};line-height:{dk.LH_TINY};color:{dk.NOTE};"
     names = BUY_WHY if side == "buy" else SELL_WHY
-    return (f'<span style="{lab}">{"매수" if side == "buy" else "매도"} 이유 (선택)</span><span class="mi-whys" style="margin:0;">'
+    return (f'<span style="{lab}">{bullet(("매수" if side == "buy" else "매도") + " 이유 (선택)")}</span><span class="mi-whys" style="margin:0;">'
             + "".join(f'<a role="button" aria-pressed="false" data-ms-why="1">{esc(n)}</a>' for n in names) + '</span>')
 CAUSE_JS = ("<script>(function(){if(window.__mscause)return;window.__mscause=1;document.addEventListener('click',function(e){var b=e.target.closest('[data-ms-cause]');"
             "if(b){var L=b.closest('[data-ms-memo]').querySelector('[data-ms-cause-list]');L.hidden=!L.hidden;b.setAttribute('aria-expanded',!L.hidden);return;}"
@@ -419,7 +426,7 @@ def memo_box(s, side):
            + '</span>')
     return (why_chips(side) + f'<span data-ms-memo="1" style="display:block;margin:10px 0 0;">'
             f'<span style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 4px;">'
-            f'<span style="font-size:{dk.TINY};line-height:{dk.LH_TINY};color:{dk.NOTE};">{q} (선택)</span>{btn}</span>'
+            f'<span style="font-size:{dk.TINY};line-height:{dk.LH_TINY};color:{dk.NOTE};">{bullet(q + " (선택)")}</span>{btn}</span>'
             f'<textarea rows="2" maxlength="200" placeholder="{ph}" style="display:block;width:100%;box-sizing:border-box;padding:10px 12px;border:1px solid #CBD5E1;border-radius:8px;'
             f'font:inherit;font-size:16px;line-height:24px;color:#111;background:#fff;resize:vertical;"></textarea>{lst}</span>')
 
@@ -452,10 +459,10 @@ def add_form(held, key=""):
         goals = lambda: ('<span style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:10px 0 0;">'   # noqa: E731
                          + field(f"목표가 ({cur}) (선택)", gfmt(tg), cur) + field(f"예상 손절가 ({cur}) (선택)", gfmt(st_), cur) + '</span>')
         # 다른 회원은 어느 가격대에 샀나 = 사고팔 때 참고(투자 분석 탭에서 옮김, 12-19 사용자) — 접힌 칸, 열면 이 종목의 가격대별 회원 수(band_pane)
-        band = lambda: (f'<details data-acc="1" style="display:block;margin:12px 0 0;border:1px solid #E2E8F0;border-radius:8px;background:#fff;">'   # noqa: E731
-                        f'<summary style="list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:8px;padding:11px 12px;'
+        band = lambda: (f'<details data-acc="1" style="display:block;margin:12px 0 0;">'   # noqa: E731
+                        f'<summary style="list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:8px;padding:11px 0;'
                         f'font-size:15px;line-height:22px;font-weight:700;color:#111;">다른 회원은 어느 가격대에 샀나?{dk.ACC_CHEV}</summary>'
-                        f'<span style="display:block;padding:0 12px 6px;">{band_pane(s, a)[0]}</span></details>')
+                        f'<span style="display:block;padding:0 0 6px;">{band_pane(s, a, flat=True)[0]}</span></details>')
         seg = (f'<span class="seg-row sl-joined" role="tablist" style="{SEG}">'
                + "".join(f'<button class="seg" type="button" role="tab" data-ms-seg="{k}" aria-selected="{"true" if n == 0 else "false"}">{t}</button>'
                          for n, (k, t) in enumerate((("buy", "추가 매수"), ("sell", "매도"), ("set", "직접 수정"))))
@@ -463,7 +470,7 @@ def add_form(held, key=""):
         field = lambda lab, val="", ph="", attrs="": (f'<span><span style="{elab}">{lab}</span><input style="{einp}" inputmode="decimal" value="{val}" placeholder="{ph}"{attrs}></span>')
         buy = (f'<span data-ms-sub="buy" style="display:block;"><span style="display:grid;grid-template-columns:1fr 1fr;gap:6px;">'
                + field("매수 수량 (주)", "", "주", ' data-ms-bq="1"') + field(f"매수 가격 ({cur})", "", cur, ' data-ms-bp="1"')
-               + f'</span><span data-ms-preview="1" data-q="{q}" data-a="{a}" data-cur="{cur}" style="display:block;margin:8px 0 0;font-size:{dk.TINY};line-height:{dk.LH_TINY};color:{dk.NOTE};">'
+               + f'</span><span data-ms-preview="1" data-q="{q}" data-a="{a}" data-cur="{cur}" style="display:block;margin:8px 0 0;text-align:right;font-size:{dk.TINY};line-height:{dk.LH_TINY};color:{dk.NOTE};">'
                f'지금 {q:,}주 · 평균 {price}{"" if cur == "$" else "원"}{" " if cur == "$" else ""}</span>{goals()}{memo_box(s, "buy")}{band()}</span>')
         sell = (f'<span data-ms-sub="sell" hidden style="display:block;"><span style="display:grid;grid-template-columns:1fr 1fr;gap:6px;">'
                 + field("매도 수량 (주)", "", "주") + field(f"매도 가격 ({cur})", "", cur) + '</span>'
@@ -479,7 +486,7 @@ def add_form(held, key=""):
         return (f'<span data-ms-panel="del-{i}" hidden style="display:block;padding:0 12px 16px;">'
                 f'<span style="display:block;font-size:15px;line-height:22px;color:#333;margin:0 0 8px;">{esc(s["n"])}을(를) 보유 종목에서 삭제할까요?</span>'
                 f'<span style="display:grid;grid-template-columns:1fr 1fr;gap:6px;">'
-                f'<a data-mock="1" data-ms-close="1" style="{WHITE_BTN}{CANCEL}">취소</a><a data-mock="1" data-ms-close="1" data-ms-dirty="1" style="{WHITE_BTN}color:#B91C1C;">삭제</a></span></span>')
+                f'<a data-mock="1" data-ms-close="1" style="{WHITE_BTN}{CANCEL}">취소</a><a data-mock="1" data-ms-close="1" data-ms-dirty="1" style="{WHITE_BTN}{DEL}">삭제</a></span></span>')
 
     def row_btns(i):   # 수정 칸이 열리면 연필 대신 휴지통 · 닫기(X) — 닫기 = X 또는 칸 안 `취소` (12-14 밤 사용자)
         return (f'<span data-ms-trash="{i}" hidden style="display:inline-flex;gap:6px;">{icon_btn(TRASH_GLYPH, "삭제", f' data-mock="1" data-ms-open="del-{i}"')}'
@@ -493,7 +500,7 @@ def add_form(held, key=""):
 
     rows = "".join(
         f'<span data-ms-row="{i}" style="display:block;{"" if n == 0 else dk.MULTI_SEP}"><span style="{dk.MULTI_ROW}">'
-        f'{row_open(stock_left(s, sub(s, q, a)), i)}'
+        f'{row_open(stock_left(s, sub(s, q, a), logo=LOGO_BIG), i)}'
         f'<span style="flex:none;display:flex;gap:6px;">{row_btns(i)}</span></span>'
         f'{edit_panel(i, s, q, a)}{del_panel(i, s)}</span>'
         for n, i, (s, q, a) in ((n, f"{key}{n}", h) for n, h in enumerate(held)))
