@@ -3788,6 +3788,8 @@ body, body * { word-break: normal !important; overflow-wrap: break-word !importa
   body.has-bar .home-cards > .study-banner { grid-column: 2; grid-row: 5; align-self: start; }   /* 주식 공부 배너 = 414 폭(그림 1110 × 344 비율 그대로) */
   body.has-bar[data-home-mkt="kr"] .home-cards > .study-banner { grid-row: 6; }
   body.has-bar .home-cards > .rankings { grid-column: 1 / -1; }
+  /* 아이콘 있는 제목 = 글자를 아이콘 24 의 세로 가운데에 — 줄 상자(28)는 글꼴 위아래 여백이 달라 가운데가 어긋난다 → 글자 윗선(cap) · 기준선으로 잘라 그 사이를 가운데로(JS 가 .pc-tt 로 감쌈, 지원 안 하는 브라우저는 지금 모양) */
+  body.has-bar .home-cards :is(.report-title, .section-title) > .pc-tt { display: block; text-box: trim-both cap alphabetic; }
   /* 표 카드(시장 흐름과 종목 · 시총 TOP 10) = 한 줄 전체라 폭이 남는다 → 줄마다 정보를 한 줄로(폰 · 태블릿은 두 줄 그대로)
        종목 = 이름 옆에 보조(티커 · 업종) · 가격 옆에 증감, 시장 흐름 = 이름 · 설명 · 상태 칸 한 줄(설명이 길면 그 칸 안에서만 줄바꿈) */
   body.has-bar .home-cards .rankings .stock-label { flex-direction: row; align-items: baseline; gap: 8px; }
@@ -8636,6 +8638,16 @@ window.asTitleBack = function (ev, fallback) {
     }
     /* 펼친 카드 · 탭 전환 뒤 폭이 생기면 끝 상태 다시 */
     for (var j = 0; j < bs.length; j++) { var hh = hintOf(bs[j]), s = hh && hh.querySelector('.pc-sb'); if (s) ends(bs[j], s.querySelectorAll('button')); }
+  }
+  /* 아이콘 있는 홈 카드 제목(미국 증시 · 주요 인물 발언 · 시총 TOP 10 …) — 제목 글자를 한 조각(.pc-tt)으로 감싼다. 보이는 모양은 PC CSS 가 정한다(폰 · 태블릿 그대로) */
+  var ics = document.querySelectorAll('.home-cards .report-title > .report-icon, .home-cards .section-title > .report-icon');
+  for (var k = 0; k < ics.length; k++) {
+    for (var n = ics[k].nextSibling; n; n = n.nextSibling) {
+      if (n.nodeType !== 3) break;
+      if (!/\S/.test(n.nodeValue)) continue;
+      var tt = document.createElement('span'); tt.className = 'pc-tt'; tt.textContent = n.nodeValue.trim();
+      n.parentNode.replaceChild(tt, n); break;
+    }
   }
   var at = 0; function later() { clearTimeout(at); at = setTimeout(arrows, 60); }
   arrows(); window.addEventListener('load', later); window.addEventListener('resize', later);
