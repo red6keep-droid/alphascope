@@ -9,7 +9,7 @@
   ② 본문 폭(--shell) = 840 (지금 980). 메뉴 200 + 여백 50 + 본문 840 = 1090 한 덩어리를 화면 가운데에
   ③ 머리 줄(높이 64) = 왼쪽 로고, 오른쪽 끝부터 로그인 · 한국 증시(미국 증시) · 종목 검색(글자 = 메뉴 줄 14 · 500). 로그인은 PC 에서만 메뉴 → 머리 줄로 옮김(JS)
      머리 줄 아래 가로 구분선 = 로고 왼쪽 끝부터 본문 오른쪽 끝까지 · 머리 줄은 모든 화면(글 화면 포함)에서 위에 고정 · 메뉴 첫 줄 위 여백 32
-  ④ 홈 카드 · 리포트 카드 묶음 · 글 속 질문 카드(data-grid=cards) = 1열 · 질문 제목 왼쪽 24 · 오른쪽 = 접기 버튼 위 여백 · 펼친 영역 맨 위 구분선만 좌우 18(버튼 아래 19), 그 아래 글 · 구분선 · 그래프는 좌우 34 · 펼치면 제목 굵게 · 파랑 · 빨강 카드 바탕 10% 밝게 · 시황 배너도 본문 폭 안
+  ④ 홈 카드 · 리포트 카드 묶음 · 글 속 질문 카드(data-grid=cards) = 1열 · 질문 제목 왼쪽 24 · 오른쪽 = 접기 버튼 위 여백 · 펼친 영역 맨 위 구분선만 좌우 18(버튼 아래 19), 그 아래 글 · 구분선 · 그래프는 좌우 34 · 펼치면 제목 굵게 · 카드 끝 `n개 더 보기` 버튼 아래 = 좌우 35 · 파랑 · 빨강 카드 바탕 10% 밝게 · 시황 배너도 본문 폭 안
      글 카드 위 여백 = 좌우 40 · 글 속 그래프 상자 · 차트 읽기 · 지수 칸 줄 = 본문 좌우 끝선에 맞춤
   ⑤ 본문 글자 한 단계 얇게 = PC 글자 테두리(-webkit-text-stroke 0.25px, build_theme.PC_STROKE) 뺌 · 글 머리 `글쓴이 Newfact` 뺌
   ⑥ 메뉴 맨 아래 = 소개 · 이용약관 · 개인정보처리방침 · 문의(점으로 잇기) · 글 속 단락 제목 위 여백 48
@@ -37,6 +37,7 @@ PC_CSS = """
   /* 펼친 영역 — 맨 위 구분선만 길게(좌우 18) · 버튼 아래 ~ 구분선 = 19(버튼 위 · 오른쪽과 같게), 안의 글 · 근거 줄 구분선 · 그래프는 좌우 34 */
   .post-body div[style*="border-radius:10px;padding:18px 14px"] > details > div[style*="border-top"] { margin-left: -6px; padding-left: 16px; padding-right: 16px; margin-top: 19px !important; }
   .post-body div[style*="border-radius:10px;padding:18px 14px"] > details[open] > summary > span > span:first-child { font-weight: 700 !important; }   /* 펼치면 질문 제목만 굵게 */
+  .post-body div[style*="border-radius:10px;padding:18px 14px"] li:last-child > [data-qmore-end]:last-child { padding-bottom: 20px; }   /* 카드 맨 끝 `○○ n개 더 보기` 버튼 아래 15 → 35 = 버튼 좌우 여백(뒤에 안내 줄이 오는 카드는 그대로) */
   .post-body h2[style*="line-height:28px;margin:28px 0"] { margin-top: 48px !important; }   /* 글 속 단락 제목(오늘 · 종목 · 업종 · 시장 환경 · 뉴스 …) 위 28 → 48 */
   /* 파랑 · 빨강 카드 바탕 10% 밝게(dk.lighten 0.1) */
   .post-body [style*="background:#EFF6FF;border:1px solid #D6E8FE"] { background: #F1F7FF !important; }
