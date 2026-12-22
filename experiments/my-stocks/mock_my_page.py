@@ -1114,11 +1114,52 @@ def set_link(name, right="", href=None):
             + set_name(name) + f'<span style="display:flex;align-items:center;gap:4px;font-size:{dk.TINY};color:{GRAY};white-space:nowrap;">{right}{CHEV}</span></a>')
 
 
+def set_act(name, key, danger=False):
+    """그 자리에서 실행하는 줄(로그아웃 · 지우기 · 탈퇴 · 다시 시작) — 다른 화면으로 가지 않으므로 꺾쇠 없음, 누르면 확인 창. 되돌릴 수 없는 일 = 빨강 #B91C1C 글자."""
+    return (f'<a role="button" data-mi-open="{key}" style="display:block;width:100%;font-size:16px;line-height:24px;font-weight:700;'
+            f'color:{"#B91C1C" if danger else "#111"};text-decoration:none;cursor:pointer;">{name}</a>')
+
+
+def confirm_pop(key, title, char, lines, ok, danger=False):
+    """확인 창 — 캐릭터 + 제목 · 점 목록 · `취소 | 실행` (가이드라인 버튼 있는 알림창: 취소 = 약하게, 실행 = #111, 되돌릴 수 없으면 빨강 테두리 dk.BTN_DANGER)."""
+    btn = "display:flex;align-items:center;justify-content:center;height:46px;font-size:15px;line-height:22px;text-decoration:none;"
+    lis = "".join(dk.dot_li(esc(t), margin="0 0 8px") for t in lines)
+    return (f'<div data-mi-pop="{key}" hidden style="position:fixed;inset:0;z-index:60;background:rgba(15,23,42,.45);display:flex;align-items:center;justify-content:center;padding:16px;overscroll-behavior:contain;touch-action:none;">'
+            '<div style="width:100%;max-width:420px;box-sizing:border-box;background:#fff;border-radius:12px;padding:20px;">'
+            f'<div style="display:flex;align-items:center;gap:10px;margin:0 0 12px;"><img src="{STK.format(char)}" alt="" width="64" height="64" style="flex:none;width:64px;height:64px;object-fit:contain;">'
+            f'<div style="font-size:19px;line-height:28px;font-weight:700;color:#111;word-break:keep-all;">{esc(title)}</div></div>'
+            f'<ul style="margin:0 0 16px;padding:0;list-style:none;font-size:16px;color:#333;word-break:keep-all;">{lis}</ul>'
+            f'<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;"><a data-mi-close="1" style="{dk.BTN_BACK}{btn}">취소</a>'
+            f'<a data-mi-close="1" style="{dk.BTN_DANGER if danger else dk.BTN_GO}{btn}">{esc(ok)}</a></div></div></div>')
+
+
+def confirm_pops(signed):
+    """설정 · 모의투자 페이지의 확인 창 넷(다시 시작 · 로그아웃 · 이 브라우저에서 모두 지우기 · 탈퇴)."""
+    out = ("<style>[data-mi-pop][hidden]{display:none !important;}</style>"
+           + confirm_pop("reset", "다시 시작할까요?", "mid_explain", [
+               "보유 종목 · 현금 · 체결 대기 주문이 지워지고 10억원으로 시작합니다.",
+               "지금 회차(1회차 · ▼ 2.4%)는 기록에 남습니다.",
+               "그 회차에 낼 세금은 빠지지 않고 기록으로만 남습니다.",
+               "2026년에 남는 다시 시작은 1번입니다."], "다시 시작", True)
+           + confirm_pop("wipe", "이 브라우저의 내용을 모두 지울까요?", "down_frown", [
+               "보유 종목 · 관심 종목 · 홈 첫 화면 · 매수 · 매도 기록이 지워집니다.",
+               "지운 내용은 되돌릴 수 없습니다."] + (["댓글 · 전망 시나리오 · 모의투자 기록은 계정에 남습니다."] if signed else []), "모두 지우기", True))
+    if signed:
+        out += (confirm_pop("logout", "로그아웃할까요?", "up_walk", [
+                    "이 브라우저에 적어 둔 보유 종목 · 관심 종목은 그대로 남습니다.",
+                    "댓글 · 전망 시나리오 · 모의투자는 다시 로그인하면 이어집니다."], "로그아웃")
+                + confirm_pop("leave", "탈퇴할까요?", "down_noear", [
+                    "댓글 · 전망 시나리오 · 모의투자 기록이 모두 지워집니다.",
+                    "이 브라우저의 보유 종목 · 관심 종목도 지워집니다.",
+                    "지운 내용은 되돌릴 수 없습니다."], "탈퇴하기", True))
+    return out
+
+
 def mi_settings():
     """모의투자 설정 카드 — MY 설정 페이지 `모의투자` 구획과 모의투자 페이지 `설정` 탭이 같이 쓴다. 다시 시작 = 줄 하나 + 버튼(누르면 확인 창)."""
     left, total = 2, 2
     again = (set_name("다시 시작", f"10억원으로 돌아가고, 지금 회차 기록은 남습니다. 해마다 1월 1일에 {total}번 · 올해 {left}번 남았습니다.")
-             + f'<a data-mock="1" data-mi-open="reset" style="{MS.WHITE_BTN}flex:none;font-size:14px;padding:6px 12px;">다시 시작</a>')
+             + f'<a role="button" data-mi-open="reset" style="{dk.BTN_DANGER}display:inline-flex;align-items:center;justify-content:center;flex:none;padding:6px 12px;font-size:14px;line-height:20px;text-decoration:none;">다시 시작</a>')
     return set_card([
         set_sw("모의투자 켜기", "끄면 종목 페이지의 매수 · 매도 줄과 하단 메뉴의 모의투자 칸이 숨고, 지갑 · 기록은 남습니다.", True),
         set_sw("내 수익 공개 (순위 참가)", "켜면 주문이 서버에 기록되고, 켠 날부터 30일이 지나면 순위에 별명과 성적이 오릅니다. "
@@ -1140,8 +1181,8 @@ def settings_page(signed):
     if not signed:
         return ('<span data-lead="1" hidden></span>'
                 + dk.section("보유 종목", set_card([band]), one_line=True) + home
-                + dk.section("계정", set_card([set_link("로그인", "댓글 · 전망 시나리오 · 모의투자"), set_link("다른 기기로 옮기기", f"보관 {MS.KEEP_DAYS}일", SEND_PAGE),
-                                              set_link("이 브라우저에서 모두 지우기")]), line=False, one_line=True))
+                + dk.section("계정", set_card([set_link("로그인", "댓글 · 전망 시나리오 · 모의투자"), set_link("다른 기기로 옮기기", "", SEND_PAGE),
+                                              set_act("이 브라우저에서 모두 지우기", "wipe", True)]), line=False, one_line=True))
     prof = (f'<div data-cards="1" style="margin:0 0 8px;"><span style="{dk.MULTI}"><span style="{dk.MULTI_ROW}white-space:normal;">'
             f'<span style="display:flex;align-items:center;gap:12px;min-width:0;"><img src="{CM}avatars/{ME_AVA}.webp" alt="" width="48" height="48" '
             'style="flex:none;width:48px;height:48px;border-radius:50%;object-fit:cover;background:#F1F5F9;">'
@@ -1154,8 +1195,8 @@ def settings_page(signed):
             + dk.section("모의투자", mi_settings(), one_line=True)
             + dk.section("전망 시나리오", set_card([set_sw("성적표 공개", "켜면 내 프로필에서 다른 회원이 내 전망 성적표를 봅니다.")]), one_line=True)
             + home
-            + dk.section("계정", set_card([set_link("다른 기기로 옮기기", f"보관 {MS.KEEP_DAYS}일", SEND_PAGE), set_link("로그아웃", "Google 계정"),
-                                          set_link("이 브라우저에서 모두 지우기"), set_link("탈퇴하고 모든 내용 지우기")]), line=False, one_line=True))
+            + dk.section("계정", set_card([set_link("다른 기기로 옮기기", "", SEND_PAGE), set_act("로그아웃", "logout"),
+                                          set_act("이 브라우저에서 모두 지우기", "wipe", True), set_act("탈퇴하고 모든 내용 지우기", "leave", True)]), line=False, one_line=True))
 
 
 MF_GR_CSS = (".mf-gr{flex:none;padding:1px 8px;border-radius:10px;background:#F1F5F9;font-size:13px;line-height:20px;color:#475569;white-space:nowrap;}"
@@ -1694,7 +1735,7 @@ def write(body, name, signed, edit=False, title=None, back=None, here="my", sub=
         pg = open(path, encoding="utf-8").read()
         pg = re.sub(r"(<body[^>]*>)", lambda m: m.group(1) + header(signed, here), pg, count=1)
         pg = pg.replace("</body>", "".join(WG_TAIL) + MS.MOCK_JS + PICKER[0] + ADD_JS + FLOW_JS + REC_JS + HOLD_CSS + HOLD_JS + SET_JS + title_js(signed, edit, title, back, sub) + tabbar(here, signed)
-                             + ("" if edit and not title else MI.RESET_POP.replace("__B1__", MS.WHITE_BTN).replace("__B2__", MS.WHITE_BTN + f"color:{dk.UP};") + MI.POP_JS) + "</body>", 1)
+                             + ("" if edit and not title else confirm_pops(signed) + MI.POP_JS) + "</body>", 1)
         open(path, "w", encoding="utf-8").write(dates_short(tips_to_front(pg)))
     print(f"[MY] {name}")
 

@@ -677,11 +677,11 @@ ORANGE_BTN = WHITE_BTN + "background:#F97316;border-color:#F97316;color:#fff;"
 
 
 def move_rows(held, attr=""):
-    """옮기는 내용 = 줄 세 개(왼쪽 이름표 · 오른쪽 개수). 보유 · 관심 줄은 누르면 종목 이름이 펼쳐진다 (12-18 사용자: 이름표와 종목이 구분 안 됨)."""
+    """옮기는 내용 = 줄 세 개(왼쪽 이름표 · 오른쪽 개수). 보유 · 관심 줄은 누르면 종목 이름이 펼쳐진다 — 오른쪽 끝 = 공식 접기 버튼(dk.fold_btn)."""
     def line(label, value, names=None, first=False):
         sep = "" if first else dk.MULTI_SEP
         head = (f'<span style="font-size:16px;line-height:24px;color:#333;">{label}</span>'
-                f'<span style="display:inline-flex;align-items:center;gap:4px;font-size:16px;line-height:24px;font-weight:700;color:#111;">{value}{dk.ACC_CHEV if names else ""}</span>')
+                f'<span style="display:inline-flex;align-items:center;gap:4px;font-size:16px;line-height:24px;font-weight:700;color:#111;">{value}{dk.fold_btn() if names else ""}</span>')
         if not names:
             return f'<span style="display:block;{sep}"><span style="{dk.MULTI_ROW}">{head}</span></span>'
         return (f'<details data-acc="1" style="display:block;{sep}"><summary style="list-style:none;cursor:pointer;{dk.MULTI_ROW}">{head}</summary>'
@@ -694,7 +694,7 @@ def move_rows(held, attr=""):
 
 def move_page(held):
     """다른 기기로 옮기기 = 한 화면 (12-18 사용자).
-      처음: 한 줄 설명 → `이 기기의 내용` 줄 세 개 → 보내기(주황) · 받아 오기(흰) → `자세히 보기` 접기(보관 · 지움 · 열람 안 함).
+      처음: 한 줄 설명 → `이 기기의 내용` 줄 세 개 → `읽어보세요` 카드(접기 · 보관 · 지움 · 열람 안 함) → 보내기(주황) · 받아 오기(흰).
       보내기 → (구글 로그인) → 같은 자리에 `보냈습니다` 그림 판. 받아 오기 → (구글 로그인) → 보낸 날 · 받은 내용 줄 세 개 → 취소 · 이 내용으로 바꾸기.
       ?r=1 = 받아 오기 상태로 열림(보유 종목 빈 화면의 `받아 오기` 링크). 계산 기준 · 저장 방식 문단 · 지금 지우기 버튼은 뺌."""
     title = lambda t: f'<div style="margin:16px 0 8px;padding:0 {dk.ALIGN_PX}px;font-size:16px;line-height:24px;font-weight:700;color:#111;">{t}</div>'   # noqa: E731
@@ -702,16 +702,19 @@ def move_page(held):
         f'<div style="text-align:center;padding:24px 0 8px;"><img src="{STK.format(key)}" alt="" width="96" height="96" style="display:block;margin:0 auto;width:96px;height:96px;object-fit:contain;">'
         f'<div style="margin-top:12px;font-size:18px;line-height:27px;font-weight:700;color:#111;">{head}</div>'
         f'<div style="margin-top:4px;font-size:15px;line-height:23px;color:#6B7280;word-break:keep-all;">{sub}</div></div>')
-    more = "".join(f'<p style="{SMALL}">{esc(t)}</p>' for t in (
-        f"보낸 내용은 {KEEP_DAYS}일 동안만 보관하고, 받으면 바로 지웁니다.",
+    # `읽어보세요` = `이 기기의 내용` 과 같은 카드 꼴, 오른쪽 공식 접기 버튼 → 펼치면 점 목록
+    lis = "".join(dk.dot_li(esc(t), margin="0 0 8px") for t in (
+        f"보낸 내용은 {KEEP_DAYS}일 동안 보관하고, 받으면 지웁니다.",
         "다시 보내면 앞서 보낸 내용은 새 내용으로 바뀝니다.",
         "보내도 이 기기에 적어 둔 내용은 그대로 남습니다.",
         "운영자는 보낸 내용을 열람하지 않습니다."))
+    read = (f'<div data-cards="1" style="margin:0 0 8px;"><span style="{dk.MULTI}"><details data-acc="1" style="display:block;">'
+            f'<summary style="list-style:none;cursor:pointer;{dk.MULTI_ROW}"><span style="font-size:16px;line-height:24px;font-weight:700;color:#111;">읽어보세요</span>{dk.fold_btn()}</summary>'
+            f'<ul style="margin:0;padding:0 12px 6px;list-style:none;font-size:15px;color:#333;white-space:normal;word-break:keep-all;">{lis}</ul></details></span></div>')
     start = (f'<div data-mv="start">'
-             + title("이 기기의 내용") + move_rows(held)
+             + title("이 기기의 내용") + move_rows(held) + read
              + f'<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:12px 0 16px;">'
-               f'<a role="button" data-mv-go="sent" style="{ORANGE_BTN}">보내기</a><a role="button" data-mv-go="recv" style="{WHITE_BTN}">받아 오기</a></div>'
-             + dk.fold("자세히 보기", more) + '</div>')
+               f'<a role="button" data-mv-go="sent" style="{ORANGE_BTN}">보내기</a><a role="button" data-mv-go="recv" style="{WHITE_BTN}">받아 오기</a></div></div>')
     sent = (f'<div data-mv="sent" hidden>'
             + done("up_walk", "보냈습니다", f"다른 기기에서 이 화면을 열고 <b style=\"color:#111;\">받아 오기</b>를 누르세요.<br>{KEEP_UNTIL}까지 보관합니다.")
             + '</div>')
