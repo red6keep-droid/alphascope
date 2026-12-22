@@ -299,7 +299,7 @@ def _cards(S, tabs, mkinds, spec=False):
     S0 = S["start"]
     """hold = MY `투자 분석` 탭(보유 종목 편집의 추가 매수 · 매도 기록에서 셈) — 공개 스위치 없음(이 브라우저에만 저장), 낱말만 보유 종목 쪽으로 바꾼다.
     who = 다른 회원 성적표로 그릴 때 맨 위에 둘 회원 카드 HTML (12-19 사용자 — 순위 줄의 별명을 누르면 열리는 화면).
-    내 성적표에만 `성적표 공개` 스위치를 두고, 다른 회원 성적표에서는 `내 수익률` 을 `수익률` 로 적는다.
+    `성적표 공개` 스위치는 MY 설정 페이지에 있다. 다른 회원 성적표에서는 `내 수익률` 을 `수익률` 로 적는다.
     tabs = 하위 탭 부품(mock_my_page.subtabs) — 카드 18개를 네 묶음 탭으로(12-19 사용자). 탭마다 첫 카드만 펼친 채."""
     P, buys, sells, V, H = S["P"], S["buys"], S["sells"], S["V"], S["H"]
     pc = lambda a, b: round(a / b * 100) if b else 0   # noqa: E731
@@ -959,19 +959,12 @@ FIRST_OPEN = ("<script>(function(){document.addEventListener('click',function(e)
 def body(who=None, hold=False, tabs=None):
     """hold = MY `투자 분석` 탭(보유 종목 편집의 추가 매수 · 매도 기록에서 셈) — 공개 스위치 없음(이 브라우저에만 저장), 낱말만 보유 종목 쪽으로 바꾼다.
     who = 다른 회원 성적표로 그릴 때 맨 위에 둘 회원 카드 HTML (12-19 사용자 — 순위 줄의 별명을 누르면 열리는 화면).
-    내 성적표에만 `성적표 공개` 스위치를 두고, 다른 회원 성적표에서는 `내 수익률` 을 `수익률` 로 적는다.
+    `성적표 공개` 스위치는 MY 설정 페이지에 있다. 다른 회원 성적표에서는 `내 수익률` 을 `수익률` 로 적는다.
     tabs = 탭 부품(mock_my_page.subtabs) — 하위 탭 `수익 · 매수 · 매도 · 거래 방식`, 카드 안 스위치 `전체 · 미국 · 한국` (12-19 사용자)."""
     S = pick()
     VW = {"all": view(S), "us": view(S, True), "kr": view(S, False)}
     kinds = {"us": trade_kind(VW["us"]), "kr": trade_kind(VW["kr"])}
     cards = PIE_MOTION + FIRST_OPEN + (merged_cards(VW, kinds, tabs) if tabs else market_cards(VW["all"], None, kinds))
-    share = ('<div style="display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 14px;padding:12px 14px;border:1px solid #E2E8F0;border-radius:10px;background:#fff;">'
-             '<span style="min-width:0;"><b style="display:block;font-size:16px;line-height:24px;color:#111;">성적표 공개</b>'
-             '<small style="display:block;font-size:13px;line-height:19px;color:#6B7280;">켜면 내 프로필에서 다른 회원도 봅니다</small></span>'
-             '<button type="button" role="switch" aria-checked="false" aria-label="성적표 공개" data-ir-sw style="flex:none;position:relative;width:48px;height:28px;padding:0;border:0;border-radius:14px;background:#CBD5E1;cursor:pointer;">'
-             '<i style="position:absolute;left:3px;top:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:left .15s;"></i></button></div>'
-             "<script>(function(){var s=document.querySelector('[data-ir-sw]');if(!s)return;s.addEventListener('click',function(){var on=s.getAttribute('aria-checked')!=='true';"
-             "s.setAttribute('aria-checked',on);s.style.background=on?'#111':'#CBD5E1';s.firstChild.style.left=on?'23px':'3px';});})();</script>")
     head = ""   # 맨 위 말풍선 지움 (12-19 사용자) — 하위 탭이 1단 탭 바로 아래
     if hold:   # 보유 종목 = 현금을 적지 않는다 → 기준 = 올해 첫날 적어 둔 종목의 평가 금액, 판 금액은 그대로 둔 셈
         # 목업 안내 상자 없음 — 실제 화면 그대로 (예시 = 거래 100번 기록, 보유 종목 탭의 예시와 다른 기록)
@@ -981,7 +974,7 @@ def body(who=None, hold=False, tabs=None):
         return out
     if who:   # 회원 카드 → 본문 (목업 안내 상자 없음 — 실제 화면 그대로, 12-19 사용자)
         return (who + head + cards).replace("내 수익률", "수익률")
-    return share + head + cards   # 목업 안내 상자 없음 — 실제 화면 그대로 (12-19 사용자)
+    return head + cards   # 목업 안내 상자 없음 — 실제 화면 그대로 (12-19 사용자)
 
 
 if __name__ == "__main__":
