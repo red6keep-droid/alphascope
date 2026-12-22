@@ -92,7 +92,7 @@ PC_CSS = """
   /* 홈 = 두 칸(왼쪽 582 · 오른쪽 414, 사이 12 → 폭 1008), 카드 자리를 정해 둔다. 표 카드(시장 흐름과 종목 · 시총 TOP 10)는 그 아래 한 줄 전체.
        1 · 2줄 = 시황 배너(그림 비율 그대로 580 × 241 + 일정 띠 48 = 290) | Hot Issue · 증시 전망(각 139 = 안쪽 위아래 여백 14 → 7 · 6)
        3 · 4줄 = 미국(한국) 증시 카드(높이 = 오른쪽 두 장 + 사이) | Column · 주요 인물 발언
-       5줄   = 주목할 종목 | 주식 공부 배너 — 한국 홈은 5 · 6줄 = 주목할 종목 | Newfact 글 · 주식 공부 배너
+       5 · 6줄 = 주목할 종목 | Newfact 글 · 주식 공부 배너 (미국 · 한국 홈 같음)
      리포트 카드 묶음(.briefing → .briefing-body → .briefing-main)은 상자를 풀어(display: contents) 카드가 격자에 바로 들어간다. 머리 줄 아래 20 */
   body.has-bar .home-cards { display: grid; grid-template-columns: minmax(0, 582fr) minmax(0, 414fr); align-items: stretch; gap: 12px; padding-top: 20px; }   /* 카드 사이 12 */
   body.has-bar .home-cards { background: #fff; box-shadow: 0 0 0 100vmax #fff; }   /* 홈 카드 뒤 바탕 = 흰색(테마는 회색 #F3F4F6) — 카드는 테두리로 나뉜다 */
@@ -107,12 +107,11 @@ PC_CSS = """
   body.has-bar :is(#us-report-col, #kr-report-col) { grid-column: 1; grid-row: 3 / span 2; }
   body.has-bar #column-col { grid-column: 2; grid-row: 3; }
   body.has-bar #radar-col { grid-column: 2; grid-row: 4; }
-  /* 한국 홈 — 한국 증시 카드 = Column · 주요 인물 발언 두 장과 같은 높이(미국 홈과 같은 3 · 4줄), Newfact 글은 주식 공부 배너 위(오른쪽 5줄) */
-  body.has-bar[data-home-mkt="kr"] #nfpost-col { grid-column: 2; grid-row: 5; }
-  body.has-bar #notable-col { grid-column: 1; grid-row: 5; }
-  body.has-bar[data-home-mkt="kr"] #notable-col { grid-row: 5 / span 2; }   /* 한국 = 주목할 종목 | Newfact 글 + 주식 공부 */
-  body.has-bar .home-cards > .study-banner { grid-column: 2; grid-row: 5; align-self: start; }   /* 주식 공부 배너 = 414 폭(그림 1110 × 344 비율 그대로) */
-  body.has-bar[data-home-mkt="kr"] .home-cards > .study-banner { grid-row: 6; }
+  /* 미국 · 한국 홈 같은 자리 — 증시 카드 = Column · 주요 인물 발언 두 장과 같은 높이(3 · 4줄), 5 · 6줄 = 주목할 종목 | Newfact 글 · 주식 공부 배너.
+     Newfact 글(그 시장 글만 · 없으면 카드 숨김)이 없는 날은 오른쪽 5줄이 비고 배너는 6줄 */
+  body.has-bar #nfpost-col { grid-column: 2; grid-row: 5; }
+  body.has-bar #notable-col { grid-column: 1; grid-row: 5 / span 2; }
+  body.has-bar .home-cards > .study-banner { grid-column: 2; grid-row: 6; align-self: start; }   /* 주식 공부 배너 = 414 폭(그림 1110 × 344 비율 그대로) */
   body.has-bar .home-cards > .rankings { grid-column: 1 / -1; }
   /* 아이콘 있는 제목 = 글자를 아이콘 24 의 세로 가운데에 — 줄 상자(28)는 글꼴 위아래 여백이 달라 가운데가 어긋난다 → 글자 윗선(cap) · 기준선으로 잘라 그 사이를 가운데로(JS 가 .pc-tt 로 감쌈, 지원 안 하는 브라우저는 지금 모양) */
   body.has-bar .home-cards :is(.report-title, .section-title) > .pc-tt { display: block; text-box: trim-both cap alphabetic; }
