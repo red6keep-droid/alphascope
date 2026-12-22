@@ -16,7 +16,7 @@
   ⑥ 메뉴 맨 아래 = 소개 · 이용약관 · 개인정보처리방침 · 문의(점으로 잇기) · 글 속 단락 제목 위 여백 48
   ⑦ 가로로 넘치는 탭 줄 = 누른 탭을 줄 가운데로 옮김(JS) — 오른쪽에 가려진 탭도 고를 수 있게
   ⑨ (목업만) 미국 · 한국 증시 카드 = origin/gh-pages cards/report.json · kr-report.json 을 넣어 블로그처럼 하루 그래프 + 요약 한 줄
-  ⑩ 그래프 `넘겨 보기` 안내 앞 = 테두리 있는 ‹ › 버튼(눌러 넘김 · 끝에 닿은 쪽 흐리게), 안내 앞 글자 `‹` 는 뺌(JS)
+  ⑩ 그래프 `넘겨 보기` 안내 앞 = 테두리 있는 ‹ › 버튼(눌러 넘김 · 끝에 닿은 쪽 흐리게), 안내 앞 글자 `‹` 는 PC 에서만 숨김 · 폰 · 태블릿은 `‹ 넘겨 보기` 그대로
   ⑧ 헤더 오른쪽 메뉴 버튼 · 서랍 닫기 · 가림막은 PC 에서 쓰지 않음. `지난 리포트` 줄 링크는 이름 링크와 주소가 같아 PC 메뉴에선 뺌
 적용 때: PC_CSS → alphaflow-home.html 의 옛 PC 서랍 규칙(901 · 1420 has-bar) 자리, PC_JS → 메뉴 스크립트 끝.
 """
@@ -29,6 +29,7 @@ DST = {"us": "mock_pc_sidebar_us.html", "kr": "mock_pc_sidebar_kr.html"}
 
 PC_CSS = """
 /* PC 왼쪽 메뉴 · 본문 폭 840 — 901 이상만. 폰 · 태블릿 서랍은 위 규칙 그대로 */
+.pc-sb { display: none; }   /* 그래프 넘겨 보기 ‹ › 버튼 = PC 만. 폰 · 태블릿은 안내 글자 `‹ 넘겨 보기` 그대로 */
 @media (min-width: 901px) {
   :root { --side-w: 200px; --side-gap: 50px; --shell: 840px; --head-h: 64px;
     --side-x: max(12px, calc((100vw - var(--sbw, 0px) - var(--side-w) - var(--side-gap) - var(--shell)) / 2)); }   /* 메뉴 왼쪽 끝 = 메뉴 + 여백 + 본문 덩어리를 가운데에 둔 자리 */
@@ -55,6 +56,7 @@ PC_CSS = """
   .post-body [data-idx-scroll] > span { width: 100% !important; }
   .post-body [data-idx-cell] { flex: 1 1 0 !important; min-width: 0 !important; }
   /* 그래프 `넘겨 보기` 앞 좌우 화살표 버튼(테두리) — 마우스로 넘긴다. 끝에 닿은 쪽은 흐리게 */
+  .pc-lt { display: none; }   /* PC 는 안내 앞 `‹` 대신 버튼 */
   .pc-sb { display: inline-flex; gap: 4px; margin-right: 8px; vertical-align: middle; }
   .pc-sb button { display: inline-flex; align-items: center; justify-content: center; width: 24px; height: 24px; padding: 0; border: 1px solid #D1D5DB; border-radius: 6px; background: #fff; color: #4B5563; cursor: pointer; }
   .pc-sb button:hover { border-color: #94A3B8; background: #F8FAFC; color: #111; }
@@ -127,7 +129,7 @@ PC_JS = """
     var br = b.getBoundingClientRect(), rr = row.getBoundingClientRect();
     row.scrollBy({ left: (br.left + br.width / 2) - (rr.left + rr.width / 2), behavior: 'smooth' });
   });
-  /* 그래프 `‹ 넘겨 보기` 안내 앞에 ‹ › 버튼 — 안내 안에 넣어 안내가 숨을 때(안 넘치는 그래프) 같이 숨는다. 앞 글자 `‹ ` 는 버튼이 대신해 뺀다.
+  /* 그래프 `‹ 넘겨 보기` 안내 앞에 ‹ › 버튼 — 안내 안에 넣어 안내가 숨을 때(안 넘치는 그래프) 같이 숨는다. PC 에서는 앞 글자 `‹ ` 를 버튼이 대신한다(폰 · 태블릿은 그대로).
      안내 ↔ 그래프 짝 = 테마 안내 스크립트와 같은 규칙: 막대 [data-scroll-x] 는 바로 앞 형제(안이나 자신), 선 [data-lscroll] 은 그래프 틀 바로 앞 형제, 없으면 같은 그래프 상자 첫 안내 */
   var SVG = function (d) { return '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' + d + '"/></svg>'; };
   function hintOf(b) {
@@ -142,15 +144,15 @@ PC_JS = """
     var fromL = rtl ? max - x : x;
     bt[0].disabled = fromL <= 1; bt[1].disabled = max - fromL <= 1;
   }
-  function arrows() {
-    if (!pc.matches) return;
+  function arrows() {   /* 폭과 관계없이 붙이고 보이기는 CSS(901 이상)가 정한다 — 창 폭을 바꿔도 맞게 */
     var bs = document.querySelectorAll('[data-scroll-x], [data-lscroll]');
     for (var i = 0; i < bs.length; i++) {
       var b = bs[i], h = hintOf(b);
       if (!h || h.querySelector('.pc-sb')) continue;
       var g = document.createElement('span'); g.className = 'pc-sb';
       g.innerHTML = '<button type="button" aria-label="왼쪽으로 넘기기">' + SVG('M10 3.5 5.5 8l4.5 4.5') + '</button><button type="button" aria-label="오른쪽으로 넘기기">' + SVG('M6 3.5 10.5 8 6 12.5') + '</button>';
-      var tn = h.firstChild; if (tn && tn.nodeType === 3) tn.nodeValue = tn.nodeValue.replace(/^\\s*‹\\s*/, '');
+      var tn = h.firstChild, m = tn && tn.nodeType === 3 && /^\\s*‹\\s*/.exec(tn.nodeValue);   /* 앞 `‹ ` 는 지우지 않고 감싸 PC 에서만 숨긴다 */
+      if (m) { var lt = document.createElement('span'); lt.className = 'pc-lt'; lt.textContent = m[0]; tn.nodeValue = tn.nodeValue.slice(m[0].length); h.insertBefore(lt, tn); }
       h.insertBefore(g, h.firstChild);
       (function (box, bt) {
         bt[0].addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); box.scrollBy({ left: -box.clientWidth * 0.7, behavior: 'smooth' }); });
