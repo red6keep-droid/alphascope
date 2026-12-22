@@ -3,10 +3,11 @@
     python experiments/news_images/fetch_candidates.py                 # 전부
     python experiments/news_images/fetch_candidates.py --only topics   # 주제 그림만
     python experiments/news_images/fetch_candidates.py --only companies --limit 20
+    python experiments/news_images/fetch_candidates.py --find-only      # 회사 건물 후보 목록만(받지 않음)
 
 출처 = 위키미디어 공용(Wikimedia Commons)만. 공용은 자유 이용 그림만 받는 곳이고, 그중에서도
 상업 이용이 되는 이용 조건(퍼블릭 도메인 · CC0 · CC BY · CC BY-SA)만 받는다. 나무위키는 비영리 조건이라 쓰지 않는다.
-회사 = 위키데이터에서 상장 거래소 + 종목 코드로 찾음(이름으로 찾지 않아 다른 회사가 섞이지 않음): 대표 사진(P18) · 로고(P154).
+회사 = 위키데이터에서 상장 거래소 + 종목 코드로 찾음(이름으로 찾지 않아 다른 회사가 섞이지 않음): 대표 사진(P18) · 본사 건물(P159)의 사진 · 로고(P154),\n그다음 회사 · 본사 건물의 공용 분류, 없으면 공용 검색.
 주제 = 아래 TOPICS 의 영어 검색어로 공용 검색, 주제마다 후보 몇 장.
 
 결과: ~/Desktop/Newfact-그림-검수/ 폴더별 그림 + 출처.csv(저작자 · 이용 조건 · 원본 주소) + 검수표.html(한 화면에 다 보기).
@@ -261,11 +262,18 @@ def license_of(ii):
 ROWS = []
 
 
+FIND = False   # --find-only: 그림을 받지 않고 후보 줄만 ROWS 에 쌓는다
+
+
 def save(ii, title, rel, note=""):
     lic, artist, restr = license_of(ii)
     if not OK_LICENSE.search(lic):
         return False
     url = ii.get("thumburl") or ii["url"]
+    if FIND:
+        ROWS.append({"file": rel, "title": title, "license": lic, "artist": artist, "restrictions": restr, "thumb": url,
+                     "source": ii.get("descriptionurl", ""), "width": ii.get("width"), "height": ii.get("height"), "note": note})
+        return True
     ext = ".png" if ii.get("mime") in ("image/svg+xml", "image/png") else ".jpg"
     rel = rel + ext
     path = os.path.join(OUT, rel)
@@ -290,12 +298,14 @@ def save(ii, title, rel, note=""):
 
 # ---------- 회사 ----------
 SPARQL = """
-SELECT ?item ?ticker ?img ?logo ?cat ?ko ?en WHERE {
+SELECT ?item ?ticker ?img ?logo ?cat ?hqimg ?hqcat ?ko ?en WHERE {
   VALUES ?ticker { %s }
   ?item p:P414 ?st . ?st pq:P249 ?ticker .
   OPTIONAL { ?item wdt:P18 ?img }
   OPTIONAL { ?item wdt:P154 ?logo }
   OPTIONAL { ?item wdt:P373 ?cat }
+  OPTIONAL { ?item wdt:P159 ?hq . FILTER NOT EXISTS { ?hq wdt:P1082 [] } ?hq wdt:P18 ?hqimg }
+  OPTIONAL { ?item wdt:P159 ?hq2 . FILTER NOT EXISTS { ?hq2 wdt:P1082 [] } ?hq2 wdt:P373 ?hqcat }
   OPTIONAL { ?item rdfs:label ?ko FILTER(lang(?ko)="ko") }
   OPTIONAL { ?item rdfs:label ?en FILTER(lang(?en)="en") }
 }"""
@@ -315,8 +325,36 @@ def norm(s):
     return re.sub(r"[^a-z0-9]", "", re.sub(r"(?i)\b(inc|corp|corporation|co|ltd|company|holdings?|group|plc|the)\b", "", s.lower()))
 
 
+BUILD = re.compile(r"(?i)headquarter|\bhq\b|building|tower|campus|office|plant|factory|\bfab\b|store|branch|center|centre|town|본사|사옥|공장|빌딩|타워|캠퍼스")
+
+
+def cat_files(cat, sub=True):
+    """공용 분류 하나의 그림 전부(이어 받기) + 이름에 건물 낱말이 든 하위 분류 한 단계."""
+    pages, cont = [], {}
+    while True:
+        r = api(action="query", generator="categorymembers", gcmtitle="Category:" + cat, gcmtype="file|subcat", gcmlimit=500,
+                prop="imageinfo", iiprop="url|size|mime|extmetadata", iiurlwidth=WIDTH, **cont)
+        pages += r.get("query", {}).get("pages", [])
+        time.sleep(1)
+        if "continue" not in r:
+            break
+        cont = r["continue"]   # gcmcontinue · iicontinue 를 그대로 넘긴다(imageinfo 가 나뉘어 올 때도)
+    merged = {}
+    for p in pages:   # 이어 받기로 같은 쪽이 imageinfo 없이 · 있이 두 번 올 수 있다
+        merged.setdefault(p["title"], {}).update({k: v for k, v in p.items() if v})
+    pages = list(merged.values())
+    files = [p for p in pages if p.get("ns") == 6]
+    for p in pages:
+        if sub and p.get("ns") == 14 and BUILD.search(p["title"]):
+            files += cat_files(p["title"].split(":", 1)[1], sub=False)
+    return files
+
+
+SEARCH_FAIL = set()   # 공용 검색이 혼잡해 못 찾은 종목 — --find-only 목록에 따로 적는다
+
+
 def companies(limit=None):
-    u = json.load(open(os.path.join(BASE, "ref", "universe_all.json")))
+    u = json.load(open(os.path.join(BASE, "ref", "universe_all.json"), encoding="utf-8"))
     want = [("KR", x["code"], x["name"]) for x in u["kr"]] + [("US", x["sym"].replace("-", "."), x["name"]) for x in u["us"]]
     if limit:
         want = want[:limit]
@@ -324,7 +362,7 @@ def companies(limit=None):
     by = {}
     for r in rows:
         by.setdefault(r["ticker"]["value"], []).append(r)
-    qr = json.load(open(os.path.join(BASE, "ref", "quick_ref.json")))
+    qr = json.load(open(os.path.join(BASE, "ref", "quick_ref.json"), encoding="utf-8"))
     KO = {k.split(".")[0]: v.get("ko") for k, v in qr["kr"].items()}
     KO.update({k.replace("-", "."): v.get("ko") for k, v in qr.get("us", {}).items() if isinstance(v, dict) and v.get("ko")})
     found = {}
@@ -340,7 +378,7 @@ def companies(limit=None):
     titles = set()
     for cs in found.values():
         for c in cs:
-            for k in ("img", "logo"):
+            for k in ("img", "logo", "hqimg"):
                 if k in c:
                     titles.add("File:" + urllib.parse.unquote(c[k]["value"].rsplit("/", 1)[1]))
     infos = file_infos(sorted(titles))
@@ -350,22 +388,29 @@ def companies(limit=None):
         label = f"{t}_{safe(ko)}"
         done = {"img": set(), "logo": set()}
         for c in cs:
-            for k, folder in (("img", "1_기업-사진"), ("logo", "2_기업-로고")):
+            # 회사 대표 사진(P18) · 본사 건물(P159, 도시 같은 인구 있는 곳 제외)의 대표 사진 · 로고(P154)
+            for k, slot, folder, note in (("img", "img", "1_기업-사진", name), ("hqimg", "img", "1_기업-사진", f"{name} · 본사 건물"),
+                                          ("logo", "logo", "2_기업-로고", name)):
                 if k in c:
                     title = "File:" + urllib.parse.unquote(c[k]["value"].rsplit("/", 1)[1])
-                    if title in done[k] or title not in infos:
+                    if title in done[slot] or title not in infos:
                         continue
-                    n = len(done[k]) + 1
-                    if save(infos[title], title, f"{folder}/{mk}/{label}" + (f"_{n}" if n > 1 else ""), note=name):
-                        done[k].add(title)
+                    n = len(done[slot]) + 1
+                    if save(infos[title], title, f"{folder}/{mk}/{label}" + (f"_{n}" if n > 1 else ""), note=note):
+                        done[slot].add(title)
         stat["사진"] += bool(done["img"])
         stat["로고"] += bool(done["logo"])
         print(f"  {mk} {t} {ko}: 사진 {len(done['img'])} · 로고 {len(done['logo'])}", flush=True)
-    # 대표 사진이 없는 회사 → 공용에서 '이름 + 본사 · 건물' 검색, 파일 이름에 회사 이름이 든 것만(다른 건물이 섞이지 않게)
-    stat["사진(검색 보강)"] = 0
-    have = {r["file"].split("/")[2].split("_")[0] for r in ROWS if r["file"].startswith("1_기업-사진/")}
+    # 사진이 3장 안 되는 회사 → 회사 · 본사 건물의 공용 분류, 없으면 공용 검색(영어 이름, 한국은 한글 이름도).
+    # 받기는 회사마다 3장까지, --find-only 는 건물 낱말이 든 후보를 모두 적는다.
+    stat["사진(분류 · 검색 보강)"] = 0
+    have = {}
+    for r in ROWS:
+        if r["file"].startswith("1_기업-사진/"):
+            k = r["file"].split("/")[2].split("_")[0]
+            have[k] = have.get(k, set()) | {r["title"]}
     for mk, t, name in want:
-        if t in have:
+        if len(have.get(t, ())) >= 3 and not FIND:
             continue
         cs = found.get((mk, t, name), [])
         en = next((c["en"]["value"] for c in cs if "en" in c), "") or re.sub(r"(?i),?\s*(co\.?,?\s*ltd\.?|inc\.?|corp\.?|corporation)$", "", name)
@@ -373,33 +418,42 @@ def companies(limit=None):
         key = norm(en)[:6]
         if len(key) < 3:
             continue
-        got = 0
-        cats = {c["cat"]["value"] for c in cs if "cat" in c}
+        cats = {c[k]["value"] for c in cs for k in ("cat", "hqcat") if k in c}
+        hqcats = {c["hqcat"]["value"] for c in cs if "hqcat" in c}
         files = []
         for cat in sorted(cats):
-            r = api(action="query", generator="categorymembers", gcmtitle="Category:" + cat, gcmtype="file", gcmlimit=50,
-                    prop="imageinfo", iiprop="url|size|mime|extmetadata", iiurlwidth=WIDTH)
-            files += r.get("query", {}).get("pages", [])
-            time.sleep(0.4)
-        if not files:
-            r = api(action="query", generator="search", gsrnamespace=6, gsrlimit=15, gsrsearch=f"{en} filetype:bitmap",
-                    prop="imageinfo", iiprop="url|size|mime|extmetadata", iiurlwidth=WIDTH)
-            files = [p for p in r.get("query", {}).get("pages", []) if key in norm(p["title"])]
-            time.sleep(0.4)
-        BUILD = re.compile(r"(?i)headquarter|hq|building|tower|campus|office|plant|factory|fab|store|shop|branch|center|centre|본사|사옥|공장|빌딩")
-        files.sort(key=lambda p: (not BUILD.search(p["title"]), p.get("index", 0)))
+            files += [dict(p, _hq=cat in hqcats) for p in cat_files(cat)]
+        queries = [] if files else [f"{en} headquarters filetype:bitmap"] + ([f'"{ko}" filetype:bitmap'] if mk == "KR" and ko else [])
+        for q in queries:
+            for wait in (30, 0):   # 공용 검색 혼잡(cirrussearch-too-busy) → 30초 쉬고 한 번 더, 그래도 막히면 SEARCH_FAIL
+                r = api(action="query", generator="search", gsrnamespace=6, gsrlimit=20, gsrsearch=q,
+                        prop="imageinfo", iiprop="url|size|mime|extmetadata", iiurlwidth=WIDTH)
+                time.sleep(2)
+                if "error" not in r or not wait:
+                    break
+                time.sleep(wait)
+            if "error" in r:
+                SEARCH_FAIL.add((mk, t))
+                print(f"    검색 못 함 {t} {q}: {r['error'].get('code')}", flush=True)
+            files += [p for p in r.get("query", {}).get("pages", []) if key in norm(p["title"]) or (ko and ko in p["title"])]
+        files.sort(key=lambda p: (not p.get("_hq"), not BUILD.search(p["title"]), p.get("index", 0)))
+        got, seen = 0, set(have.get(t, ()))
         for p in files:
             ii = (p.get("imageinfo") or [None])[0]
-            if not ii or (ii.get("width") or 0) < 900 or ii["width"] < ii.get("height", 0) * 0.9 or re.search(r"(?i)logo|\.svg", p["title"]) \
-                    or not (key in norm(p["title"]) or BUILD.search(p["title"])):
+            if not ii or p["title"] in seen or (ii.get("width") or 0) < 900 or ii["width"] < ii.get("height", 0) * 0.9 \
+                    or re.search(r"(?i)logo|\.svg", p["title"]):
                 continue
-            if save(ii, p["title"], f"1_기업-사진/{mk}/{t}_{safe(ko)}_후보{got + 1}", note=f"{name} · 공용 분류/검색"):
+            if not (p.get("_hq") or BUILD.search(p["title"]) or (not FIND and key in norm(p["title"]))):
+                continue
+            seen.add(p["title"])
+            src = "본사 건물 분류" if p.get("_hq") else "공용 분류/검색"
+            if save(ii, p["title"], f"1_기업-사진/{mk}/{t}_{safe(ko)}_후보{got + 1}", note=f"{name} · {src}"):
                 got += 1
-            if got >= 3:
+            if got >= 3 and not FIND:
                 break
-        stat["사진(검색 보강)"] += bool(got)
+        stat["사진(분류 · 검색 보강)"] += bool(got)
         if got:
-            print(f"  {mk} {t} {ko}: 검색 사진 {got}", flush=True)
+            print(f"  {mk} {t} {ko}: 분류 · 검색 사진 {got}", flush=True)
     return stat
 
 
@@ -575,6 +629,64 @@ def write_sheet():
     open(os.path.join(OUT, "검수표.html"), "w", encoding="utf-8").write("".join(parts))
 
 
+def write_find_list():
+    """--find-only 결과 = 건물-후보/회사-건물-후보.csv · .html. 사이트에 이미 올린 사진(photo_index.json)은 `이미 씀`."""
+    d = os.path.join(OUT, "건물-후보")
+    os.makedirs(d, exist_ok=True)
+    pi = json.load(open(os.path.join(BASE, "news_images", "photo_index.json"), encoding="utf-8"))
+    used = {x.get("title") for x in pi.get("photos", [])}
+    u = json.load(open(os.path.join(BASE, "ref", "universe_all.json"), encoding="utf-8"))
+    qr = json.load(open(os.path.join(BASE, "ref", "quick_ref.json"), encoding="utf-8"))
+    names = {("KR", x["code"]): (qr["kr"].get(x["sym"], {}).get("ko") or x["name"]) for x in u["kr"]}
+    names.update({("US", x["sym"].replace("-", ".")): x["name"] for x in u["us"]})
+    by = {}
+    for r in ROWS:
+        if r["file"].startswith("1_기업-사진/"):
+            mk, t = r["file"].split("/")[1], r["file"].split("/")[2].split("_")[0]
+            r["used"] = "이미 씀" if r["title"] in used else ""
+            by.setdefault((mk, t), []).append(r)
+    keys = ["market", "sym", "name", "used", "title", "license", "artist", "restrictions", "source", "width", "height", "note"]
+    with open(os.path.join(d, "회사-건물-후보.csv"), "w", encoding="utf-8-sig", newline="") as f:
+        w = csv.DictWriter(f, fieldnames=keys)
+        w.writeheader()
+        for (mk, t), rs in by.items():
+            for r in rs:
+                w.writerow(dict({k: r.get(k, "") for k in keys}, market=mk, sym=t, name=names.get((mk, t), "")))
+    new = {k: [r for r in rs if not r["used"]] for k, rs in by.items()}
+    n_new = sum(1 for v in new.values() if v)
+    none = [k for k in names if not new.get(k) and k not in SEARCH_FAIL]
+    fail = [k for k in names if not new.get(k) and k in SEARCH_FAIL]
+    parts = ["<!doctype html><meta charset=utf-8><title>회사 건물 사진 후보</title><style>"
+             "body{font-family:sans-serif;margin:16px;background:#fafafa}h2{margin:24px 0 6px;font-size:16px}"
+             ".g{display:flex;flex-wrap:wrap;gap:10px}.c{width:240px;background:#fff;border:1px solid #ddd;border-radius:8px;overflow:hidden;font-size:12px}"
+             ".c img{width:240px;height:160px;object-fit:cover;display:block;background:#eee}.c div{padding:6px 8px;color:#555;word-break:break-all}"
+             ".u{opacity:.45}.r{color:#b45309}details{margin-top:8px}summary{cursor:pointer;color:#2563eb}</style>"
+             f"<h1>회사 건물 사진 후보 — {len(names)}종목</h1>"
+             f"<p>새 후보가 있는 종목 {n_new} · 새 후보 없음 {len(none)} · 검색 혼잡으로 못 찾음 {len(fail)}. 흐린 카드 = 사이트에 이미 올린 사진. "
+             "그림은 위키미디어 공용에서 바로 보여 주며 받지 않았습니다. 카드를 누르면 원본 · 이용 조건 페이지.</p>"]
+
+    def card(r):
+        return (f"<div class='c{' u' if r['used'] else ''}'><a href='{html.escape(r['source'])}' target=_blank>"
+                f"<img loading=lazy src='{html.escape(r['thumb'])}'></a><div><b>{html.escape(r['title'][5:70])}</b><br>"
+                f"{html.escape(r['license'])} · {html.escape(r['artist'][:50])} · {r['width']}×{r['height']}<br>{html.escape(r['note'].split(' · ', 1)[-1])}"
+                + (f"<br><span class=r>제한: {html.escape(r['restrictions'][:80])}</span>" if r.get("restrictions") else "") + "</div></div>")
+
+    for mk in ("KR", "US"):
+        ks = [k for k in names if k[0] == mk and new.get(k)]
+        parts.append(f"<h1>{'한국' if mk == 'KR' else '미국'} — 새 후보 있는 종목 {len(ks)}</h1>")
+        for k in ks:
+            rs = sorted(by[k], key=lambda r: bool(r["used"]))
+            parts.append(f"<h2>{html.escape(names[k])} <small>{k[1]} · 새 후보 {len(new[k])}</small></h2><div class=g>"
+                         + "".join(card(r) for r in rs[:5]) + "</div>")
+            if len(rs) > 5:
+                parts.append(f"<details><summary>{len(rs) - 5}장 더 보기</summary><div class=g>" + "".join(card(r) for r in rs[5:]) + "</div></details>")
+    parts.append(f"<h1>검색 혼잡으로 못 찾음 — {len(fail)}종목</h1><p>다시 돌리면 이 종목도 찾는다.<br>"
+                 + " · ".join(html.escape(f"{names[k]}({k[1]})") for k in fail) + "</p>")
+    parts.append(f"<h1>새 후보 없음 — {len(none)}종목</h1><p>" + " · ".join(html.escape(f"{names[k]}({k[1]})") for k in none) + "</p>")
+    open(os.path.join(d, "회사-건물-후보.html"), "w", encoding="utf-8").write("".join(parts))
+    print(f"후보 목록: {d} — 새 후보 있는 종목 {n_new} / {len(names)} · 검색 못 함 {len(fail)}", flush=True)
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--only", choices=["companies", "topics", "openverse", "rebuild"])
@@ -582,7 +694,14 @@ def main():
     ap.add_argument("--topics", help="쉼표로 주제 이름 — 그 주제만 다시 받아 후보를 더한다")
     ap.add_argument("--per", type=int, default=4, help="플리커 주제마다 최대 장수")
     ap.add_argument("--batch", choices=["1129", "1129b"], help="정해 둔 받기 묶음(공용 + 플리커)만")
+    ap.add_argument("--find-only", action="store_true", help="회사 건물 사진 후보를 받지 않고 목록만(건물-후보/), --only companies 와 함께")
     a = ap.parse_args()
+    if a.find_only:
+        global FIND
+        FIND = True
+        companies(a.limit)
+        write_find_list()
+        return
     os.makedirs(OUT, exist_ok=True)
     stats = {}
     try:
@@ -602,7 +721,7 @@ def main():
             stats["회사"] = companies(a.limit)
     finally:
         write_sheet()
-        json.dump(stats, open(os.path.join(OUT, "요약.json"), "w"), ensure_ascii=False, indent=1)
+        json.dump(stats, open(os.path.join(OUT, "요약.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
     print(json.dumps(stats.get("회사", {}), ensure_ascii=False))
 
 
