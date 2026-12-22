@@ -647,7 +647,7 @@ def _cards(S, tabs, mkinds, spec=False):
         return (TT_TIP("거래 스타일", tip) + f'<span style="display:grid;grid-template-columns:1fr;gap:6px;">{"".join(g)}</span>', "html")
     c11 = Q("나는 어떤 방식으로 거래하나?", ("시장마다 다름" if mkinds["us"] != mkinds["kr"] else mkinds["us"]) if split_kind else kind_nm, [
         kinds_grid(),
-        (TT_TIP("거래 습관", "회원 평균과 견준 내 거래 습관입니다.\n· 한 종목 비중 : 가장 많이 가진 한 종목의 평가 금액 비중\n· 상승한 뒤 매수 : 매수 전 20거래일 동안 상승한 종목의 비중\n· 세로 표시 : 회원 평균") + ax_rows(), "html"),
+        (f'{dk.CHART_TITLE_M}거래 습관</span>' + ax_rows(), "html"),   # 툴팁 뺌(12-22 사용자)
         say(f"한 달 {B(f'{per_m}번')} 거래하고, 매도한 종목은 평균 {B(f'{hold_d}일')} 보유했어요. 매수한 종목의 {B(f'{up_w}%')}는 20거래일 동안 상승한 종목이었어요.")])
 
     # 12) 추가 매수 — 가진 종목을 더 살 때 그 가격이 내 평균 매수가 아래였나 위였나, 갈래마다 뒤 3달
