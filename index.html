@@ -38,6 +38,11 @@
     <b:if cond='data:view.isPage'>
       <meta expr:content='data:view.title + &quot; — 매 거래일 장 마감 뒤 종가와 그날 눈에 띄는 사실, 실적 일정을 정리합니다&quot;' name='description'/>
     </b:if>
+    <!-- 글(날짜별 리포트 · 시황 · 칼럼 · 뉴스) 검색 설명 = 글 제목 + 공통 꼬리.
+         Blogger API 로는 글의 검색 설명 칸을 못 채우고, 본문 앞부분은 일부 글이 스타일 코드로 시작해 쓰지 않는다 -->
+    <b:if cond='data:view.isPost'>
+      <meta expr:content='data:view.title + &quot; — 뉴팩트가 데이터로 확인한 사실만 정리합니다&quot;' name='description'/>
+    </b:if>
     <!-- 홈 화면 아이콘. 블로거에는 파일을 못 올리므로 리포 pwa/ 를 jsDelivr 로 쓴다 -->
     <link href='https://cdn.jsdelivr.net/gh/red6keep-droid/alphascope@main/pwa/manifest.json' rel='manifest'/>
     <link href='https://cdn.jsdelivr.net/gh/red6keep-droid/alphascope@main/pwa/apple-touch-icon.png' rel='apple-touch-icon'/>
