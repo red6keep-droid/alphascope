@@ -763,7 +763,7 @@ def hold_hero(recv):
             + '<div style="height:12px;"></div>')
 
 
-def hold_tab(held):
+def hold_tab(held, swipe=False):
     """보유 종목 탭 — 두 상태. 입력 창(`보유 종목 추가`)은 늘 떠 있지 않고 `⊕ 보유 종목 추가`를 누를 때만 아래에서 올라온다.
       empty = 아직 안 적음: 빈 카드 · `보유 종목 추가` 버튼 · 받아 오기 링크 · 무엇을 하나요?
       view  = 적어 둔 뒤: 총액 카드 · 콘텐츠 탭(미국 · 한국 · 자산 · 거래 · 수익) · 종목 탭 = 가격 | 차트 · 목록 끝 `종가 기준입니다` · `⊕ 보유 종목 추가`"""
@@ -777,8 +777,8 @@ def hold_tab(held):
     # 종목 탭 = `가격 | 차트`(가격이 먼저, 12-14 밤 사용자). 가격 = 종목 줄(오늘 | 수익률 | 추세 · 수익금)
     trade, profit = hold_record({s["s"]: s for s, _, _ in held})
     # 탭 이름은 짧게 = 미국 · 한국 · 자산 · 거래 · 수익 (12-15 사용자: `기록` → `거래`, 수익률 따로). 뉴스 · 일정은 따로 `뉴스` 페이지로 (12-16 사용자)
-    tabs = ([("미국", hold_view(us, "us") + foot)] if us else []) \
-        + ([("한국", hold_view(kr, "kr") + foot)] if kr else []) \
+    tabs = ([("미국", hold_view(us, "us", swipe=swipe) + foot)] if us else []) \
+        + ([("한국", hold_view(kr, "kr", swipe=swipe) + foot)] if kr else []) \
         + [("자산", hold_flow(held)), ("거래", trade), ("수익", profit)]
     return dk.cards(MS.grand_card(held)) + MS.hold_weight(held) + subtabs("hold", tabs, top=12, content=True) + hold_holders(held) + sheet
 
@@ -918,7 +918,7 @@ def hold_newstab(held, ns=""):
 
 
 # ─────────────── 보유 종목 차트 보기 ───────────────
-def hold_view(rows, m, pen=True, bell=None):
+def hold_view(rows, m, pen=True, bell=None, swipe=False):
     """미국 · 한국 종목 탭 본문 = 위 스위치(차트 | 가격 · 네 칸 | 두 칸 · 일봉 | 주봉, 관심 종목과 같은 꼴 · 같은 CSS) + 차트 칸 + 종목 줄.
     스위치 · 차트는 HOLD_JS 가 그린다. 고른 보기는 미국 · 한국 탭이 같이 따른다(관심 종목처럼 한 번 고르면 그대로)."""
     info = {}
@@ -933,8 +933,9 @@ def hold_view(rows, m, pen=True, bell=None):
     bell = pen if bell is None else bell   # 모의투자 = 연필 없이 종 · 알림만 (12-22 사용자: 보유 종목과 같은 기능)
     n = MS.alert_count(rows) if bell else 0   # 종 버튼 숫자 = 알림이 있는 종목 수 (12-20 사용자)
     akey = (("" if pen else "mi:") + MS.alert_key(rows)) if bell else ""   # 본 표식 = MY · 모의투자 따로
-    return (f'<div data-hc-box="{m}"{"" if pen else " data-nopen"} data-alerts="{n}" data-akey="{html_attr(akey)}" data-info="{data}">{note}<div data-hc-sw></div><div data-hc-grid style="position:relative;"></div>'
-            f'<div data-hc-list>{MS.stock_rows(rows, m, trend=True, alerts=bell).replace('style="margin:0 0 8px;"', 'style="margin:0;"', 1)}</div></div>')   # 아래 안내 줄 위 여백 = 차트 칸과 같게 (12-16 사용자)
+    close = f' data-close="{dk.kst_close_day(max(s["p"]["d"] for s, _, _ in rows), m)} 종가"' if swipe and rows else ""   # 시안 = 연필 앞 `11월 19일 종가` (12-22 사용자: 실시간 가격이 아님을)
+    return (f'<div data-hc-box="{m}"{close}{"" if pen else " data-nopen"} data-alerts="{n}" data-akey="{html_attr(akey)}" data-info="{data}">{note}<div data-hc-sw></div><div data-hc-grid style="position:relative;"></div>'
+            f'<div data-hc-list>{MS.stock_rows(rows, m, trend=not swipe, alerts=bell, swipe=swipe).replace('style="margin:0 0 8px;"', 'style="margin:0;"', 1)}</div></div>')   # 아래 안내 줄 위 여백 = 차트 칸과 같게 (12-16 사용자)
 
 
 def html_attr(t):
@@ -1694,14 +1695,14 @@ def invest_new():
             + '<style>.post-shell .post-nav,.post-shell.ends-text .post-nav{border-bottom:0 !important;}</style>')   # 글 끝 목록 · TOP 줄 아래 구분선 빼기 (12-18 사용자)
 
 
-def page(held, by_name, signed, has_watch, mode="view"):
+def page(held, by_name, signed, has_watch, mode="view", swipe=False):
     if mode == "edit":   # `보유 종목 편집` = 따로 한 화면 — MY 탭(보유 · 관심 · 글 · 전망) 없이
         WG_TAIL[:] = []
         return hold_edit(held)
     # 빈 머리 표시 — 테마 탭 장치는 `첫 data-cards/data-lead 부터 첫 h2 전까지`를 첫 탭 머리로 옮긴다(종목 모아보기와 같은 까닭).
     # 없으면 보유 종목이 빈 화면일 때 관심 탭의 숨은 목록 칸이 첫 data-cards 로 잡혀 관심 탭 내용이 보유 종목 탭으로 끌려갔다
     return (mc.CSS + '<span data-lead="1" hidden></span>'
-            + dk.section("보유 종목", hold_tab(held), tab="보유 종목", one_line=True)
+            + dk.section("보유 종목", hold_tab(held, swipe), tab="보유 종목", one_line=True)
             + dk.section("투자 분석", analysis_tab(held), tab="투자 분석", one_line=True)   # 보유 종목 매수 · 매도 기록에서 센 거래 습관 = 모의투자 성적표와 같은 부품 (12-19 사용자)
             + dk.section("관심 종목", watch_tab(has_watch), tab="관심 종목", one_line=True)
             + dk.section("내가 쓴 글", posts_tab(signed), tab="내가 쓴 글", one_line=True))   # 내 전망 · 모의투자 · 뉴스 = 따로 페이지, 하단 MY 메뉴로 (12-16 사용자)
@@ -1807,6 +1808,7 @@ function draw(){home();[].forEach.call(document.querySelectorAll('[data-hc-box]'
  B.querySelector('[data-hc-sw]').innerHTML='<div class="wg-sw"><span class="wg-swl">'+sw2('data-hv',[['price','가격'],['chart','차트']],VIEW,'종목 표시')+(VIEW==='chart'?'':bellOf(B))+'</span>'+(VIEW==='chart'?'<span class="wg-swr">'+sw2('data-hcols',[[2,ICO4],[1,ICO2]],COLS,'한 화면에 보이는 수')+sw2('data-hunit',[['D','일봉'],['W','주봉']],UNIT,'차트 봉')+'</span>':(B.hasAttribute('data-nopen')?'<span data-hc-slot></span>':PEN))+'</div>';
  [].forEach.call((B.parentNode||B).querySelectorAll('[data-hc-basis]'),function(x){x.hidden=VIEW==='chart';});   /* 종가 기준 · 추세 문구 = 가격 보기에서만 (12-20 사용자) */
  var sl=B.querySelector('[data-hc-slot]');if(sl&&nt){sl.appendChild(nt);nt.hidden=false;}
+ var cl=B.getAttribute('data-close');if(cl&&sl&&VIEW!=='chart'){var ce=document.createElement('span');ce.textContent=cl;ce.style.cssText='font-size:14px;line-height:20px;color:#6B7280;white-space:nowrap;margin-right:4px;';sl.parentNode.insertBefore(ce,sl);}   /* 넘겨보기 시안 = 연필 앞 종가 날짜 */
  var g=B.querySelector('[data-hc-grid]'),L=B.querySelector('[data-hc-list]');
  if(VIEW!=='chart'){g.hidden=true;L.hidden=false;return;}
  g.hidden=false;L.hidden=true;
@@ -1854,6 +1856,7 @@ def main():
     by_name = {s["n"]: s for s in st.values()}
     held = [(st[k], q, a) for k, (q, a) in MS.HOLD.items() if k in st]
     write(page(held, by_name, True, True) + fill_pop(), "mock_my-page.html", True, doc="MY 페이지")        # 적어 둔 뒤 · 로그인함 · 정산 뒤 처음 열면 체결 팝업
+    write(page(held, by_name, True, True, swipe=True), "mock_my-page-swipe.html", True, doc="MY 페이지 · 가격 넘겨보기 (시안)")   # 12-22 사용자 시안 — 종목 줄 오른쪽 넘겨보기
     write(page(held, by_name, True, True, "edit"), EDIT_PAGE, True, edit=True, doc="보유 종목 편집")   # `종목 편집` 누른 뒤 = `보유 종목 편집` 화면
     write(page([], by_name, False, False), EMPTY_PAGE, False, doc="MY 페이지 · 처음 온 사람")
     _, tail = WG.watch_parts("us", "watch")   # 모의투자 페이지 = 관심 탭 없음 — `가격 | 차트` 스위치 · 차트 전체 화면에 쓰는 CSS · 차트 스크립트만
