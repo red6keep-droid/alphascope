@@ -343,14 +343,15 @@ LOGO_BIG = 35   # 큰 로고 = 시총 목록(종목 모아보기)과 같은 지�
 #   처음 = 카드가 화면 오른쪽 밖으로 이어짐(오른쪽 끝이 안 보임) → 다 밀면 카드 오른쪽 끝(세로 테두리 · 둥근 모서리)이 화면 안 원래 선에 닫힘.
 #   첫 짝(처음 보임) = 지금 가격: 윗줄 `▼하락추세  ▼0.4%`(추세 · 오늘 등락) · 아랫줄 종가 `$154.83`(오늘 등락 색), 앞 띄움 22 — 이 띄움 자리에서 사라짐
 #   둘째 짝(밀면 보임) = 내 수익: 윗줄 수익률 `▲1.6%` · 아랫줄 수익금 `98,000원` — 둘 다 오른쪽 정렬
-SWIPE_NW, SWIPE_W, SWIPE_GAP = 148, 116, 22   # 첫 짝 칸 폭(앞 띄움 포함) · 둘째 짝 칸 폭(앞 띄움 28 포함) · 첫 짝 앞 띄움(20 ~ 25, 12-22 사용자)
+SWIPE_NW, SWIPE_W, SWIPE_GAP = 158, 116, 32   # 첫 짝 칸 폭(앞 띄움 포함) · 둘째 짝 칸 폭(앞 띄움 28 포함) · 첫 짝 앞 띄움 = 사라지는 선(22 → 32, 12-22 사용자: 왼쪽으로 10 더)
+SWIPE_PEEK = 64   # 처음 화면 오른쪽 끝에 보이는 둘째 짝 폭 — 수익금 앞 두 자리(`98,877원` 의 98)가 보여 밀 수 있다는 걸 알게 (12-22 사용자)
 SWIPE_CSS = ("<style>.ms-swc{display:flex;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;overscroll-behavior-x:contain;"
              "margin-right:calc(-1 * var(--gr,0px)) !important;border-left:1px solid #E2E8F0;border-radius:8px 0 0 8px;}"   # 바깥 칸 = 화면 오른쪽 끝까지, 왼쪽 테두리는 바깥 칸이(밀어도 남음)
              ".ms-swc::-webkit-scrollbar{display:none;}.ms-swc::after{content:'';flex:none;width:var(--gr,0px);}"   # 다 밀었을 때 카드 끝 = 원래 오른쪽 선
-             f".ms-swc>[data-grid]{{flex:none;margin:0 !important;border-left:0 !important;border-radius:0 8px 8px 0 !important;width:calc(100% - var(--gr,0px) + {SWIPE_W}px);}}"
+             f".ms-swc>[data-grid]{{flex:none;margin:0 !important;border-left:0 !important;border-radius:0 8px 8px 0 !important;width:calc(100% + {SWIPE_W + 12 - SWIPE_PEEK}px);}}"
              ".ms-swl{position:sticky;left:0;z-index:1;background:#fff;margin-left:-12px;padding-left:12px;align-self:stretch;}"   # 왼쪽 칸 고정 — 줄 왼쪽 여백까지 덮음
              f".ms-swg{{flex:none;display:flex;flex-direction:column;align-items:flex-end;white-space:nowrap;box-sizing:border-box;}}.ms-swg.now{{width:{SWIPE_NW}px;padding-left:{SWIPE_GAP}px;}}.ms-swg.mine{{width:{SWIPE_W}px;padding-left:28px;}}"
-             f".ms-swc [data-alert]{{position:sticky;left:{12 + LOGO_BIG + 11 - ALERT_IN}px;box-sizing:border-box;width:calc(100% - var(--gr,0px) - {LOGO_BIG + 11 - ALERT_IN + 24}px - {SWIPE_W}px);}}</style>")   # 알림 면 = 보이는 카드 폭 안에 고정
+             f".ms-swc [data-alert]{{position:sticky;left:{12 + LOGO_BIG + 11 - ALERT_IN}px;box-sizing:border-box;width:calc(100% - var(--gr,0px) - {LOGO_BIG + 11 - ALERT_IN + 24}px - {SWIPE_W + 12 - SWIPE_PEEK}px - var(--gr,0px));}}</style>")   # 알림 면 = 보이는 카드 폭 안에 고정
 SWIPE_JS = ("<script>if(!window.__mssw){window.__mssw=1;var f=function(){var W=document.documentElement.clientWidth;document.querySelectorAll('.ms-swc').forEach(function(c){var p=c.parentElement.getBoundingClientRect();"
             "if(p.width)c.style.setProperty('--gr',Math.round(W-p.right)+'px');});};"   # 화면 오른쪽 여백을 재서 카드를 화면 끝까지
             "window.addEventListener('load',function(){f();setTimeout(f,300);setTimeout(f,1000);});window.addEventListener('resize',f);document.addEventListener('click',function(){setTimeout(f,0);});}</script>")
