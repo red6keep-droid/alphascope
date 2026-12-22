@@ -3796,6 +3796,12 @@ body, body * { word-break: normal !important; overflow-wrap: break-word !importa
   body.has-bar .home-cards .rankings .cell-price small { font-size: 16px; line-height: 24px; }
   body.has-bar .home-cards .rankings .rank-table td { vertical-align: middle; }
   body.has-bar .home-cards .picks-section :is(td.col-vol, td.col-turn) { width: 1%; padding-left: 24px; font-size: 15px; line-height: 24px; color: #6B7280; }   /* 테마 종목 거래량 · 거래대금 = 가격 오른쪽, 회색 15 */
+  /* 주목할 종목 — 지수 정보 = 제목 오른쪽 날짜 앞(13 회색, 숫자만 오름 빨강 · 내림 파랑), 더 보기 = 표 카드 더 보기 꼴(위 구분선 · 카드 맨 아래) */
+  body.has-bar #notable-col .nt-idx { margin-left: auto; font-family: var(--num); font-size: 13px; font-weight: 400; line-height: 19px; color: #7A7A7A; white-space: nowrap; }
+  body.has-bar #notable-col .nt-idx + .report-card-date { margin-left: 8px; }
+  body.has-bar #notable-card .nt-head[hidden] { display: none; }   /* .nt-head 의 display: flex 가 hidden 을 덮지 않게 */
+  body.has-bar #notable-card .nt-grid:has(.nt-fold) { padding-bottom: 0; }
+  body.has-bar #notable-card .nt-fold { margin-top: 7px; border: 0; border-top: 1px solid #E2E8F0; border-radius: 0; padding-top: 13px; background: transparent; }
   body.has-bar .home-cards .theme-row { display: flex; align-items: center; gap: 16px; }
   body.has-bar .home-cards .theme-head { display: contents; }
   body.has-bar .home-cards .theme-name { flex: none; white-space: nowrap; }
@@ -4957,7 +4963,7 @@ function newsStrip(box, track, dotBox) {
 
   /* ================================================= 주목할 종목 — 급락일에 버틴 종목, 이름 뒤 `주목` 라벨.
      n = { day, index, index_ret, pct, hold_pp, recent, stocks: [{ s, name, slug, page, cp, ex, held_n, held_total }] }. null = 불러오기 실패. 5개 펼침 + 접기 (조용히 버리지 않는다) */
-  var NT_SHOW = 5, ntDays = {};
+  var NT_PC = !!(window.matchMedia && window.matchMedia('(min-width: 901px)').matches), NT_SHOW = NT_PC ? 3 : 5, ntDays = {};   /* PC 목업 — PC 는 3개 */
   function ntMd(day) { var d = new Date(day + 'T00:00:00'); return isNaN(d) ? day : (d.getMonth() + 1) + '월 ' + d.getDate() + '일'; }
   function ntPct(v, unit) { if (v === null || v === undefined) return ''; return ((v > 0 ? '+' : '') + Number(v).toFixed(1) + (unit || '%')).replace('-', '−'); }
   function renderNotable(market, n) {
@@ -4970,6 +4976,14 @@ function newsStrip(box, track, dotBox) {
     var head = el('div', 'nt-head', label + ' · ' + n.index + ' ' + ntPct(n.index_ret));
     head.appendChild(el('span', 'nt-sub', (n.recent ? '' : '마지막 급락일 ') + ntMd(n.day)));
     box.appendChild(head);
+    if (NT_PC && (!HOME_MKT || market === HOME_MKT)) {   /* PC 목업 — 지수 정보 = 카드 제목 오른쪽 날짜 앞, 머리 줄은 뺌 */
+      head.hidden = true;
+      var ntT = document.querySelector('#notable-col > .report-title'), ntD = ntT && ntT.querySelector('.report-card-date');
+      if (ntT) { var old = ntT.querySelector('.nt-idx'); if (old) old.parentNode.removeChild(old);
+        var ix = el('span', 'nt-idx', (n.recent ? '' : '마지막 급락일 ' + ntMd(n.day) + ' · ') + n.index + ' ');
+        var iv = el('span', null, ntPct(n.index_ret)); iv.style.color = n.index_ret >= 0 ? '#d93025' : '#1a73e8'; ix.appendChild(iv);
+        ntT.insertBefore(ix, ntD || null); }
+    }
     var rows = n.stocks || [];
     if (!rows.length) { box.appendChild(el('div', 'nt-note', '그날 올랐거나 지수보다 ' + (n.hold_pp || 2) + '%p 넘게 덜 내린 종목이 없습니다.')); return; }
     var list = el('div', 'nt-list');
@@ -4991,12 +5005,18 @@ function newsStrip(box, track, dotBox) {
     if (rows.length > NT_SHOW) {
       var ntN = NT_SHOW, ntLab = function () { var h = rows.length - ntN; return h > 0 ? '+ ' + Math.min(10, h) + '개 더 보기' : '접기'; };   /* 5개 + 누를 때마다 10개씩, 끝까지 펴면 접기 */
       var more = el('div', 'nt-more', ntLab());
+      if (NT_PC) {   /* PC 목업 — 시총 TOP 10 · 시장 흐름과 종목의 더 보기 버튼 꼴(카드 링크 <a> 안이라 div + role=button) */
+        ntLab = function () { var h = rows.length - ntN; return h > 0 ? '종목 ' + Math.min(10, h) + '개 더 보기' : '접기'; };
+        more = el('div', 'fold-btn nt-fold'); more.setAttribute('role', 'button'); more.setAttribute('tabindex', '0'); more.setAttribute('aria-expanded', 'false');
+        more.innerHTML = '<span></span><svg class="acc-chev" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6l4 4 4-4"/></svg>';
+        more.firstChild.textContent = ntLab();
+      }
       more.addEventListener('click', function (e) {
         e.preventDefault(); e.stopPropagation();   /* 카드 전체 링크(<a>) · 줄 클릭 스크립트보다 먼저 — 접고 펴기만 */
         ntN = ntN < rows.length ? ntN + 10 : NT_SHOW;
         [].slice.call(list.children).forEach(function (x, i) { if (i >= NT_SHOW) x.hidden = i >= ntN; });
         more.setAttribute('data-open', ntN >= rows.length ? '1' : '0');
-        more.textContent = ntLab();
+        if (NT_PC) { more.setAttribute('aria-expanded', String(ntN >= rows.length)); more.firstChild.textContent = ntLab(); } else more.textContent = ntLab();
       });
       box.appendChild(more);
     }

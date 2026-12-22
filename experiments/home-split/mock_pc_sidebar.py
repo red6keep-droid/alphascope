@@ -124,6 +124,12 @@ PC_CSS = """
   body.has-bar .home-cards .rankings .cell-price small { font-size: 16px; line-height: 24px; }
   body.has-bar .home-cards .rankings .rank-table td { vertical-align: middle; }
   body.has-bar .home-cards .picks-section :is(td.col-vol, td.col-turn) { width: 1%; padding-left: 24px; font-size: 15px; line-height: 24px; color: #6B7280; }   /* 테마 종목 거래량 · 거래대금 = 가격 오른쪽, 회색 15 */
+  /* 주목할 종목 — 지수 정보 = 제목 오른쪽 날짜 앞(13 회색, 숫자만 오름 빨강 · 내림 파랑), 더 보기 = 표 카드 더 보기 꼴(위 구분선 · 카드 맨 아래) */
+  body.has-bar #notable-col .nt-idx { margin-left: auto; font-family: var(--num); font-size: 13px; font-weight: 400; line-height: 19px; color: #7A7A7A; white-space: nowrap; }
+  body.has-bar #notable-col .nt-idx + .report-card-date { margin-left: 8px; }
+  body.has-bar #notable-card .nt-head[hidden] { display: none; }   /* .nt-head 의 display: flex 가 hidden 을 덮지 않게 */
+  body.has-bar #notable-card .nt-grid:has(.nt-fold) { padding-bottom: 0; }
+  body.has-bar #notable-card .nt-fold { margin-top: 7px; border: 0; border-top: 1px solid #E2E8F0; border-radius: 0; padding-top: 13px; background: transparent; }
   body.has-bar .home-cards .theme-row { display: flex; align-items: center; gap: 16px; }
   body.has-bar .home-cards .theme-head { display: contents; }
   body.has-bar .home-cards .theme-name { flex: none; white-space: nowrap; }
@@ -314,6 +320,37 @@ WATCH_ROW_VOL = ("var tdPrice = el('td'); tdPrice.appendChild(feedPrice(r)); tr.
                  "      if (isKR(r) && LIVE_ENABLED) tr.appendChild(chartTd('watch', r));")
 
 
+# 주목할 종목(PC 만 — 그릴 때 901 이상이면) = 머리 줄 `한국 · 코스피 −n% 날짜` 빼고 그 지수 정보를 카드 제목 오른쪽 날짜 앞에,
+# 종목 3개 + `종목 n개 더 보기` 버튼(시장 흐름과 종목 · 시총 TOP 10 의 더 보기와 같은 꼴: 위 구분선 · 굵은 14 · 화살표, 누를 때마다 10개씩 · 끝까지 펴면 접기).
+# 폰 · 태블릿은 지금 그대로(5개 + 파란 `+ n개 더 보기`). 적용 때: 테마 renderNotable() 에 그대로
+NOTABLE_PATCH = [
+    ("var NT_SHOW = 5, ntDays = {};",
+     "var NT_PC = !!(window.matchMedia && window.matchMedia('(min-width: 901px)').matches), NT_SHOW = NT_PC ? 3 : 5, ntDays = {};   /* PC 목업 — PC 는 3개 */"),
+    ("    box.appendChild(head);\n    var rows = n.stocks || [];",
+     "    box.appendChild(head);\n"
+     "    if (NT_PC && (!HOME_MKT || market === HOME_MKT)) {   /* PC 목업 — 지수 정보 = 카드 제목 오른쪽 날짜 앞, 머리 줄은 뺌 */\n"
+     "      head.hidden = true;\n"
+     "      var ntT = document.querySelector('#notable-col > .report-title'), ntD = ntT && ntT.querySelector('.report-card-date');\n"
+     "      if (ntT) { var old = ntT.querySelector('.nt-idx'); if (old) old.parentNode.removeChild(old);\n"
+     "        var ix = el('span', 'nt-idx', (n.recent ? '' : '마지막 급락일 ' + ntMd(n.day) + ' · ') + n.index + ' ');\n"
+     "        var iv = el('span', null, ntPct(n.index_ret)); iv.style.color = n.index_ret >= 0 ? '#d93025' : '#1a73e8'; ix.appendChild(iv);\n"
+     "        ntT.insertBefore(ix, ntD || null); }\n"
+     "    }\n"
+     "    var rows = n.stocks || [];"),
+    ("      var more = el('div', 'nt-more', ntLab());\n",
+     "      var more = el('div', 'nt-more', ntLab());\n"
+     "      if (NT_PC) {   /* PC 목업 — 시총 TOP 10 · 시장 흐름과 종목의 더 보기 버튼 꼴(카드 링크 <a> 안이라 div + role=button) */\n"
+     "        ntLab = function () { var h = rows.length - ntN; return h > 0 ? '종목 ' + Math.min(10, h) + '개 더 보기' : '접기'; };\n"
+     "        more = el('div', 'fold-btn nt-fold'); more.setAttribute('role', 'button'); more.setAttribute('tabindex', '0'); more.setAttribute('aria-expanded', 'false');\n"
+     "        more.innerHTML = '<span></span><svg class=\"acc-chev\" viewBox=\"0 0 16 16\" width=\"16\" height=\"16\" aria-hidden=\"true\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M4 6l4 4 4-4\"/></svg>';\n"
+     "        more.firstChild.textContent = ntLab();\n"
+     "      }\n"),
+    ("        more.setAttribute('data-open', ntN >= rows.length ? '1' : '0');\n        more.textContent = ntLab();",
+     "        more.setAttribute('data-open', ntN >= rows.length ? '1' : '0');\n"
+     "        if (NT_PC) { more.setAttribute('aria-expanded', String(ntN >= rows.length)); more.firstChild.textContent = ntLab(); } else more.textContent = ntLab();"),
+]
+
+
 def build(mkt, pv):
     """미리보기(pv) → 시장 하나(mkt)의 PC 홈 목업: 운영 머리 줄 · 메뉴로 바꾸고, 공개 자료를 진짜로 읽고, PC 규칙(CSS · JS)을 더한다."""
     with open(os.path.join(ROOT, "index.html"), encoding="utf-8") as f:
@@ -329,6 +366,9 @@ def build(mkt, pv):
     h = h.replace(FETCH, FETCH_REAL, 1)
     assert WATCH_ROW in h, "테마 종목 줄 코드가 바뀜 — WATCH_ROW 를 다시 맞출 것"
     h = h.replace(WATCH_ROW, WATCH_ROW_VOL, 1)
+    for old, new in NOTABLE_PATCH:
+        assert h.count(old) == 1, "주목할 종목 코드가 바뀜 — NOTABLE_PATCH 를 다시 맞출 것: " + old[:40]
+        h = h.replace(old, new, 1)
     h = retitle(h, TITLE[mkt])
     h = h.replace("</head>", "<style>" + theme_css + "</style><style>.pv-bar{display:none!important}" + PC_CSS + "</style></head>", 1)   # 운영 테마 CSS(메뉴 포함) 뒤에 PC 규칙
     # 검색 버튼 = 시장 전환 앞(운영 search.js 가 옮기는 자리) — 미리보기에는 search.js 가 없어 여기서

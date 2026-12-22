@@ -1987,6 +1987,12 @@ body, body * { word-break: normal !important; overflow-wrap: break-word !importa
   body.has-bar .home-cards .rankings .cell-price small { font-size: 16px; line-height: 24px; }
   body.has-bar .home-cards .rankings .rank-table td { vertical-align: middle; }
   body.has-bar .home-cards .picks-section :is(td.col-vol, td.col-turn) { width: 1%; padding-left: 24px; font-size: 15px; line-height: 24px; color: #6B7280; }   /* 테마 종목 거래량 · 거래대금 = 가격 오른쪽, 회색 15 */
+  /* 주목할 종목 — 지수 정보 = 제목 오른쪽 날짜 앞(13 회색, 숫자만 오름 빨강 · 내림 파랑), 더 보기 = 표 카드 더 보기 꼴(위 구분선 · 카드 맨 아래) */
+  body.has-bar #notable-col .nt-idx { margin-left: auto; font-family: var(--num); font-size: 13px; font-weight: 400; line-height: 19px; color: #7A7A7A; white-space: nowrap; }
+  body.has-bar #notable-col .nt-idx + .report-card-date { margin-left: 8px; }
+  body.has-bar #notable-card .nt-head[hidden] { display: none; }   /* .nt-head 의 display: flex 가 hidden 을 덮지 않게 */
+  body.has-bar #notable-card .nt-grid:has(.nt-fold) { padding-bottom: 0; }
+  body.has-bar #notable-card .nt-fold { margin-top: 7px; border: 0; border-top: 1px solid #E2E8F0; border-radius: 0; padding-top: 13px; background: transparent; }
   body.has-bar .home-cards .theme-row { display: flex; align-items: center; gap: 16px; }
   body.has-bar .home-cards .theme-head { display: contents; }
   body.has-bar .home-cards .theme-name { flex: none; white-space: nowrap; }
