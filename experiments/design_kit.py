@@ -1419,7 +1419,7 @@ def fold_btn(bg="#fff", bd="#E2E8F0", ink="#111"):
 # 공통 버튼(가이드라인 10절, 2026-12-01) — 실행 = 흰 바탕 · 1px #111 · 굵게, 물러서기 = 1px #E2E8F0 · 회색 · 보통. 검은 바탕은 `목록` 버튼만
 BTN_GO = "box-sizing:border-box;border:1px solid #111;border-radius:8px;background:#fff;color:#111;font:inherit;font-weight:700;cursor:pointer;"
 BTN_BACK = "box-sizing:border-box;border:1px solid #E2E8F0;border-radius:8px;background:#fff;color:#6B7280;font:inherit;font-weight:400;cursor:pointer;"
-BTN_DANGER = "box-sizing:border-box;border:1px solid #B91C1C;border-radius:8px;background:#fff;color:#B91C1C;font:inherit;font-weight:700;cursor:pointer;"   # 되돌릴 수 없는 실행(다시 시작 · 지우기 · 탈퇴) = 빨강 #B91C1C 테두리 · 글자 (가이드라인 드롭다운 삭제 줄 · 목업 목록 휴지통 버튼과 같은 색)
+BTN_DANGER = f"box-sizing:border-box;border:1px solid {UP};border-radius:8px;background:#fff;color:{UP};font:inherit;font-weight:700;cursor:pointer;"   # 되돌릴 수 없는 실행(다시 시작 · 지우기 · 탈퇴 · 삭제) = 상승색 테두리 · 글자 — 매수 칸 고름(보유 종목 편집 · 모의투자 주문)과 같은 색 (가이드라인 10절)
 FOLD_BTN = ("cursor:pointer;list-style:none;display:flex;justify-content:center;align-items:center;gap:6px;"
             f"padding:{10 - VP}px 12px;background:#fff;border:1px solid #E2E8F0;border-radius:8px;color:#111;font-size:{TINY};line-height:{LH_TINY};font-weight:700;")
 

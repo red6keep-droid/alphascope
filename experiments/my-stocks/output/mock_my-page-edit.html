@@ -6261,6 +6261,7 @@ function draw(){home();[].forEach.call(document.querySelectorAll('[data-hc-box]'
  B.querySelector('[data-hc-sw]').innerHTML='<div class="wg-sw"><span class="wg-swl">'+sw2('data-hv',[['price','가격'],['chart','차트']],VIEW,'종목 표시')+(VIEW==='chart'?'':bellOf(B))+'</span>'+(VIEW==='chart'?'<span class="wg-swr">'+sw2('data-hcols',[[2,ICO4],[1,ICO2]],COLS,'한 화면에 보이는 수')+sw2('data-hunit',[['D','일봉'],['W','주봉']],UNIT,'차트 봉')+'</span>':(B.hasAttribute('data-nopen')?'<span data-hc-slot></span>':PEN))+'</div>';
  [].forEach.call((B.parentNode||B).querySelectorAll('[data-hc-basis]'),function(x){x.hidden=VIEW==='chart';});   /* 종가 기준 · 추세 문구 = 가격 보기에서만 (12-20 사용자) */
  var sl=B.querySelector('[data-hc-slot]');if(sl&&nt){sl.appendChild(nt);nt.hidden=false;}
+ var cl=B.getAttribute('data-close');if(cl&&sl&&VIEW!=='chart'){var ce=document.createElement('span');ce.textContent=cl;ce.style.cssText='font-size:14px;line-height:20px;color:#6B7280;white-space:nowrap;margin-right:4px;';sl.parentNode.insertBefore(ce,sl);}   /* 넘겨보기 시안 = 연필 앞 종가 날짜 */
  var g=B.querySelector('[data-hc-grid]'),L=B.querySelector('[data-hc-list]');
  if(VIEW!=='chart'){g.hidden=true;L.hidden=false;return;}
  g.hidden=false;L.hidden=true;

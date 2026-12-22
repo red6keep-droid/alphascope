@@ -358,7 +358,7 @@ CSS = """<style>
 .cv-full .cv-terr{margin:0 0 6px;}
 .cv-stk-menu{position:absolute;z-index:5;display:flex;gap:4px;padding:4px;background:#fff;border:1px solid #E2E8F0;border-radius:8px;box-shadow:0 2px 8px rgba(15,23,42,.12);}
 .cv-stk-menu button{margin:0;padding:4px 10px;background:#fff;border:1px solid #E2E8F0;border-radius:6px;font:inherit;font-size:14px;line-height:20px;font-weight:700;color:#111;cursor:pointer;}
-.cv-stk-menu button.is-del{color:#B91C1C;}
+.cv-stk-menu button.is-del{color:#d93025;}
 .cv-edbox{position:relative;}
 .cv-stk-row img.is-sel{outline:2px solid #111;outline-offset:2px;border-radius:8px;}
 .cv-tool{display:inline-flex;align-items:center;gap:6px;margin:0;padding:6px 12px;background:#fff;border:1px solid #E2E8F0;border-radius:8px;font:inherit;font-size:14px;line-height:20px;font-weight:700;color:#111;cursor:pointer;-webkit-tap-highlight-color:transparent;}
@@ -466,7 +466,7 @@ CSS = """<style>
 .comments .cv-pop.cv-pop-mine[hidden]{display:none;}
 .comments .cv-pop-mine .cm-btn{display:flex;align-items:center;gap:8px;width:100%;margin:0;padding:12px 16px;background:none;border:0;border-radius:0;font:inherit;font-size:16px;line-height:24px;font-weight:400;color:#111;text-align:left;cursor:pointer;}
 .comments .cv-pop-mine .cm-btn + .cm-btn{border-top:1px solid #E2E8F0;}
-.comments .cv-pop-mine .cm-btn.is-del{color:#B91C1C;}
+.comments .cv-pop-mine .cm-btn.is-del{color:#d93025;}   /* 되돌릴 수 없는 줄 = 상승색(dk.UP · 가이드라인 10절 되돌릴 수 없는 실행) */
 .comments .cv-pop-mine .cm-btn svg{flex:none;width:18px;height:18px;}   /* 앞 아이콘 = 연필 · 휴지통, 글자색 그대로(11-29 사용자) */
 .cv-redit textarea{display:block;width:100%;box-sizing:border-box;min-height:96px;margin:6px 0 0;padding:10px 12px;border:1px solid #E2E8F0;border-radius:8px;font:inherit;font-size:16px;line-height:24px;color:#333;resize:vertical;}
 .cv-redit .cm-foot-btns{display:flex;justify-content:flex-end;gap:8px;margin:8px 0 0;}

@@ -1116,13 +1116,13 @@ def set_link(name, right="", href=None):
 
 
 def set_act(name, key, danger=False):
-    """그 자리에서 실행하는 줄(로그아웃 · 지우기 · 탈퇴 · 다시 시작) — 다른 화면으로 가지 않으므로 꺾쇠 없음, 누르면 확인 창. 되돌릴 수 없는 일 = 빨강 #B91C1C 글자."""
+    """그 자리에서 실행하는 줄(로그아웃 · 지우기 · 탈퇴 · 다시 시작) — 다른 화면으로 가지 않으므로 꺾쇠 없음, 누르면 확인 창. 되돌릴 수 없는 일 = 상승색 글자(dk.BTN_DANGER 와 같은 색)."""
     return (f'<a role="button" data-mi-open="{key}" style="display:block;width:100%;font-size:16px;line-height:24px;font-weight:700;'
-            f'color:{"#B91C1C" if danger else "#111"};text-decoration:none;cursor:pointer;">{name}</a>')
+            f'color:{dk.UP if danger else "#111"};text-decoration:none;cursor:pointer;">{name}</a>')
 
 
 def confirm_pop(key, title, char, lines, ok, danger=False, html=False):
-    """확인 창 — 캐릭터 + 제목 · 점 목록 · `취소 | 실행` (가이드라인 버튼 있는 알림창: 취소 = 약하게, 실행 = #111, 되돌릴 수 없으면 빨강 테두리 dk.BTN_DANGER)."""
+    """확인 창 — 캐릭터 + 제목 · 점 목록 · `취소 | 실행` (가이드라인 버튼 있는 알림창: 취소 = 약하게, 실행 = #111, 되돌릴 수 없으면 상승색 테두리 dk.BTN_DANGER)."""
     btn = "display:flex;align-items:center;justify-content:center;height:46px;font-size:15px;line-height:22px;text-decoration:none;"
     lis = "".join(dk.dot_li(t if html else esc(t), margin="0 0 8px") for t in lines)   # html = 줄에 색 · 굵게가 든 것(다시 시작 회차 수익률)
     return (f'<div data-mi-pop="{key}" hidden style="position:fixed;inset:0;z-index:60;background:rgba(15,23,42,.45);display:flex;align-items:center;justify-content:center;padding:16px;overscroll-behavior:contain;touch-action:none;">'
