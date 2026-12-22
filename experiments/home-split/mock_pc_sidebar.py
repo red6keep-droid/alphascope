@@ -9,11 +9,12 @@
   ② 본문 폭(--shell) = 840 (지금 980). 메뉴 200 + 여백 50 + 본문 840 = 1090 한 덩어리를 화면 가운데에
   ③ 머리 줄(높이 64) = 왼쪽 로고, 오른쪽 끝부터 로그인 · 한국 증시(미국 증시) · 종목 검색(글자 = 메뉴 줄 14 · 500). 로그인은 PC 에서만 메뉴 → 머리 줄로 옮김(JS)
      머리 줄 아래 가로 구분선 = 로고 왼쪽 끝부터 본문 오른쪽 끝까지 · 머리 줄은 모든 화면(글 화면 포함)에서 위에 고정 · 메뉴 첫 줄 위 여백 32
-  ④ 홈 카드 · 리포트 카드 묶음 · 글 속 질문 카드(data-grid=cards) = 1열 · 질문 제목 왼쪽 24 · 오른쪽 = 접기 버튼 위 여백 · 펼친 영역 맨 위 구분선만 좌우 18(버튼 아래 19), 그 아래 글 · 구분선 · 그래프는 좌우 34 · 펼치면 제목 굵게 · 파랑 · 빨강 카드 바탕 10% 밝게 · 카드 묶음 위 단락 제목 위 여백 48 · 시황 배너도 본문 폭 안
+  ④ 홈 카드 · 리포트 카드 묶음 · 글 속 질문 카드(data-grid=cards) = 1열 · 질문 제목 왼쪽 24 · 오른쪽 = 접기 버튼 위 여백 · 펼친 영역 맨 위 구분선만 좌우 18(버튼 아래 19), 그 아래 글 · 구분선 · 그래프는 좌우 34 · 펼치면 제목 굵게 · 파랑 · 빨강 카드 바탕 10% 밝게 · 시황 배너도 본문 폭 안
      글 카드 위 여백 = 좌우 40 · 글 속 그래프 상자 · 차트 읽기 · 지수 칸 줄 = 본문 좌우 끝선에 맞춤
   ⑤ 본문 글자 한 단계 얇게 = PC 글자 테두리(-webkit-text-stroke 0.25px, build_theme.PC_STROKE) 뺌 · 글 머리 `글쓴이 Newfact` 뺌
-  ⑥ 메뉴 맨 아래 = 소개 · 이용약관 · 개인정보처리방침 · 문의(점으로 잇기)
-  ⑦ 헤더 오른쪽 메뉴 버튼 · 서랍 닫기 · 가림막은 PC 에서 쓰지 않음. `지난 리포트` 줄 링크는 이름 링크와 주소가 같아 PC 메뉴에선 뺌
+  ⑥ 메뉴 맨 아래 = 소개 · 이용약관 · 개인정보처리방침 · 문의(점으로 잇기) · 글 속 단락 제목 위 여백 48
+  ⑦ 가로로 넘치는 탭 줄 = 누른 탭을 줄 가운데로 옮김(JS) — 오른쪽에 가려진 탭도 고를 수 있게
+  ⑧ 헤더 오른쪽 메뉴 버튼 · 서랍 닫기 · 가림막은 PC 에서 쓰지 않음. `지난 리포트` 줄 링크는 이름 링크와 주소가 같아 PC 메뉴에선 뺌
 적용 때: PC_CSS → alphaflow-home.html 의 옛 PC 서랍 규칙(901 · 1420 has-bar) 자리, PC_JS → 메뉴 스크립트 끝.
 """
 import os
@@ -36,7 +37,7 @@ PC_CSS = """
   /* 펼친 영역 — 맨 위 구분선만 길게(좌우 18) · 버튼 아래 ~ 구분선 = 19(버튼 위 · 오른쪽과 같게), 안의 글 · 근거 줄 구분선 · 그래프는 좌우 34 */
   .post-body div[style*="border-radius:10px;padding:18px 14px"] > details > div[style*="border-top"] { margin-left: -6px; padding-left: 16px; padding-right: 16px; margin-top: 19px !important; }
   .post-body div[style*="border-radius:10px;padding:18px 14px"] > details[open] > summary > span > span:first-child { font-weight: 700 !important; }   /* 펼치면 질문 제목만 굵게 */
-  .post-body h2:has(+ [data-grid="cards"]) { margin-top: 48px !important; }   /* 오늘 · 종목 · 업종 · 시장 환경 위 28 → 48 */
+  .post-body h2[style*="line-height:28px;margin:28px 0"] { margin-top: 48px !important; }   /* 글 속 단락 제목(오늘 · 종목 · 업종 · 시장 환경 · 뉴스 …) 위 28 → 48 */
   /* 파랑 · 빨강 카드 바탕 10% 밝게(dk.lighten 0.1) */
   .post-body [style*="background:#EFF6FF;border:1px solid #D6E8FE"] { background: #F1F7FF !important; }
   .post-body [style*="background:#FFF7EE;border:1px solid #FEE6CA"] { background: #FFF8F0 !important; }
@@ -102,6 +103,18 @@ PC_JS = """
 (function () {
   function start() {
   var menu = document.getElementById('primary-menu'), pc = window.matchMedia('(min-width: 901px)');
+  /* 가로로 넘치는 탭 줄(뉴스 묶음 · 서브탭 등) — 누른 탭을 줄 가운데로 옮겨, 오른쪽에 가려진 탭도 마우스로 고를 수 있게. 폰은 손가락으로 밀어 그대로 */
+  document.addEventListener('click', function (e) {
+    if (!pc.matches || !e.target.closest) return;
+    var b = e.target.closest('button, a, [role="tab"]'), row = b && b.parentElement;
+    for (var i = 0; row && i < 3; i++, row = row.parentElement) {
+      var ox = getComputedStyle(row).overflowX;
+      if ((ox === 'auto' || ox === 'scroll') && row.scrollWidth > row.clientWidth + 1) break;
+    }
+    if (!b || !row || i === 3) return;
+    var br = b.getBoundingClientRect(), rr = row.getBoundingClientRect();
+    row.scrollBy({ left: (br.left + br.width / 2) - (rr.left + rr.width / 2), behavior: 'smooth' });
+  });
   if (!menu || !document.body.classList.contains('has-bar')) return;
   var me = menu.querySelector('.menu-me'), right = document.querySelector('.navbar .nav-right'), mark = document.createComment('menu-me');
   if (me) me.parentNode.insertBefore(mark, me);

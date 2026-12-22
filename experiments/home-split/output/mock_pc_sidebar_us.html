@@ -3980,7 +3980,7 @@ body, body * { word-break: normal !important; overflow-wrap: break-word !importa
   /* 펼친 영역 — 맨 위 구분선만 길게(좌우 18) · 버튼 아래 ~ 구분선 = 19(버튼 위 · 오른쪽과 같게), 안의 글 · 근거 줄 구분선 · 그래프는 좌우 34 */
   .post-body div[style*="border-radius:10px;padding:18px 14px"] > details > div[style*="border-top"] { margin-left: -6px; padding-left: 16px; padding-right: 16px; margin-top: 19px !important; }
   .post-body div[style*="border-radius:10px;padding:18px 14px"] > details[open] > summary > span > span:first-child { font-weight: 700 !important; }   /* 펼치면 질문 제목만 굵게 */
-  .post-body h2:has(+ [data-grid="cards"]) { margin-top: 48px !important; }   /* 오늘 · 종목 · 업종 · 시장 환경 위 28 → 48 */
+  .post-body h2[style*="line-height:28px;margin:28px 0"] { margin-top: 48px !important; }   /* 글 속 단락 제목(오늘 · 종목 · 업종 · 시장 환경 · 뉴스 …) 위 28 → 48 */
   /* 파랑 · 빨강 카드 바탕 10% 밝게(dk.lighten 0.1) */
   .post-body [style*="background:#EFF6FF;border:1px solid #D6E8FE"] { background: #F1F7FF !important; }
   .post-body [style*="background:#FFF7EE;border:1px solid #FEE6CA"] { background: #FFF8F0 !important; }
@@ -8778,6 +8778,18 @@ window.asTitleBack = function (ev, fallback) {
 (function () {
   function start() {
   var menu = document.getElementById('primary-menu'), pc = window.matchMedia('(min-width: 901px)');
+  /* 가로로 넘치는 탭 줄(뉴스 묶음 · 서브탭 등) — 누른 탭을 줄 가운데로 옮겨, 오른쪽에 가려진 탭도 마우스로 고를 수 있게. 폰은 손가락으로 밀어 그대로 */
+  document.addEventListener('click', function (e) {
+    if (!pc.matches || !e.target.closest) return;
+    var b = e.target.closest('button, a, [role="tab"]'), row = b && b.parentElement;
+    for (var i = 0; row && i < 3; i++, row = row.parentElement) {
+      var ox = getComputedStyle(row).overflowX;
+      if ((ox === 'auto' || ox === 'scroll') && row.scrollWidth > row.clientWidth + 1) break;
+    }
+    if (!b || !row || i === 3) return;
+    var br = b.getBoundingClientRect(), rr = row.getBoundingClientRect();
+    row.scrollBy({ left: (br.left + br.width / 2) - (rr.left + rr.width / 2), behavior: 'smooth' });
+  });
   if (!menu || !document.body.classList.contains('has-bar')) return;
   var me = menu.querySelector('.menu-me'), right = document.querySelector('.navbar .nav-right'), mark = document.createComment('menu-me');
   if (me) me.parentNode.insertBefore(mark, me);
