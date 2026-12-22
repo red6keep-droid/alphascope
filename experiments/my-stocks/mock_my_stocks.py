@@ -116,11 +116,11 @@ def big_card(title, total, base, rows, kind, extra=(), total_color="#111", tag="
     RULE = f'<span aria-hidden="true" style="grid-column:1/-1;height:1px;background:{bd};margin:8px 0;"></span>'   # 가운데 선 = 카드 테두리 색(바탕보다 진한 같은 색 — 주황 · 파랑 · 회색 카드마다)
 
     def cells(label, amount_html, rate_html=""):
-        return (f'<span style="white-space:nowrap;font-size:{dk.TINY};color:{dk.NOTE};">{label}</span><span></span>'
+        return (f'<span style="white-space:nowrap;font-size:{dk.TINY};color:{dk.NOTE};padding-left:3px;">{label}</span><span></span>'   # 이름 칸 = 3px 들여쓰기 (12-22 사용자)
                 f'<span style="white-space:nowrap;text-align:right;">{rate_html}</span><span style="white-space:nowrap;text-align:right;">{amount_html}</span>')
 
     # 금액 오른쪽 접기 버튼 = 강조 카드 접기 버튼(dk.emph_fold_btn) — 바탕은 카드 색을 20% 밝게 해 카드 색이 비친다(이익 주황 · 손실 파랑 · 0 회색) (12-17 사용자)
-    top = (f'<div style="{ROW}"><span style="font-size:17px;line-height:24px;font-weight:700;color:#111;white-space:nowrap;">{esc(title)}</span>'
+    top = (f'<div style="{ROW}"><span style="font-size:17px;line-height:24px;font-weight:700;color:#111;white-space:nowrap;padding-left:3px;">{esc(title)}</span>'   # 제목 = 3px 들여쓰기 (12-22 사용자)
            f'<span style="display:inline-flex;align-items:center;white-space:nowrap;">'
            f'<span style="font-size:21px;line-height:28px;font-weight:800;color:{total_color};">{won_html(total, 21, 4)}</span>'
            f'{dk.emph_fold_btn(dk.lighten(bg), bd)}</span></div>')   # 30 → 28 → 26 → 23 → 21
@@ -308,7 +308,7 @@ def stock_rows(rows, m, trend=False, alerts=False, swipe=False):
         gain = (c - a) * q
         chg = s["p"]["chg"] or 0
         gk = gain * FX if m == "us" else gain   # 수익금 = 원화 (미국 종목은 환율로 바꿈, 평균 매수가는 산 통화 그대로)
-        left = stock_left(s, esc(f"{q:,}주 · ") + ((usd_small(a, 14, 0.9, 1) if swipe else esc(money(a, m))) if m == "us" else won_html(a, 14)), logo=LOGO)   # 원 = 띄우고 2 작게
+        left = stock_left(s, esc(f"{q:,}주 · ") + ((usd_small(a, 14, 0.86, 1) if swipe else esc(money(a, m))) if m == "us" else won_html(a, 14)), logo=LOGO)   # 원 = 띄우고 2 작게
         # 오른쪽 = 윗줄 `오늘 등락 · 수익률`(15px, 사이 가운데 점) · 아랫줄 수익금 — 숫자는 모두 보통 굵기, `오늘` 글자 없음 (12-16 사용자: 굵게 뺌 · 구분선 → 가운데 점)
         # 12-16 사용자: 추세를 등락 앞으로 · 사이 가운데 점 뺌(사이 = 띄움 8)
         right = (f'<span style="flex:none;display:flex;flex-direction:column;align-items:flex-end;white-space:nowrap;">'
@@ -362,7 +362,7 @@ SWIPE_JS = ("<script>if(!window.__mssw){window.__mssw=1;"
             "window.addEventListener('load',function(){f();setTimeout(f,300);setTimeout(f,1000);});window.addEventListener('resize',f);document.addEventListener('click',function(){setTimeout(f,0);});}</script>")
 
 def usd_small(v, px, ratio=0.8, up=1):
-    """`$` 작게 · 위로 — 넘겨보기 시안 (12-22 사용자). 종가 = 숫자의 80% · 1px 위(3 → 2px 내림), 보조 줄 = 90% · 1px 위."""
+    """`$` 작게 · 위로 — 넘겨보기 시안 (12-22 사용자). 종가 = 숫자의 80% · 1px 위(3 → 2px 내림), 보조 줄 = 12px(숫자 14의 86% — 90% 는 정수 13 이라 숫자와 거의 같음) · 1px 위."""
     return f'<span style="font-size:{round(px * ratio)}px;vertical-align:{up}px;">$</span>{v:,.2f}'
 
 
