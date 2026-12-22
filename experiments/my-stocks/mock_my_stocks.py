@@ -308,15 +308,16 @@ def stock_rows(rows, m, trend=False, alerts=False, swipe=False):
         gain = (c - a) * q
         chg = s["p"]["chg"] or 0
         gk = gain * FX if m == "us" else gain   # 수익금 = 원화 (미국 종목은 환율로 바꿈, 평균 매수가는 산 통화 그대로)
-        left = stock_left(s, esc(f"{q:,}주 · ") + ((usd_small(a, 14) if swipe else esc(money(a, m))) if m == "us" else won_html(a, 14)), logo=LOGO)   # 원 = 띄우고 2 작게
+        left = stock_left(s, esc(f"{q:,}주 · ") + ((usd_small(a, 14, 0.9, 1) if swipe else esc(money(a, m))) if m == "us" else won_html(a, 14)), logo=LOGO)   # 원 = 띄우고 2 작게
         # 오른쪽 = 윗줄 `오늘 등락 · 수익률`(15px, 사이 가운데 점) · 아랫줄 수익금 — 숫자는 모두 보통 굵기, `오늘` 글자 없음 (12-16 사용자: 굵게 뺌 · 구분선 → 가운데 점)
         # 12-16 사용자: 추세를 등락 앞으로 · 사이 가운데 점 뺌(사이 = 띄움 8)
         right = (f'<span style="flex:none;display:flex;flex-direction:column;align-items:flex-end;white-space:nowrap;">'
                  f'<span style="display:flex;align-items:center;gap:8px;font-size:15px;line-height:22px;">{trend_box(s) if trend else ""}{updown(chg, f"{abs(chg):.1f}%", 15)}'
                  f'{updown(gain, f"{abs((c - a) / a * 100):.1f}%", 15)}</span>'
                  f'<span style="font-size:16px;line-height:24px;font-weight:400;">{updown(gain, won_html(gk, 16), 16, tri=False)}</span></span>')
-        if swipe:
+        if swipe:   # 왼쪽 = 고정(이름이 길면 말줄임) · 오른쪽 = 밀리는 칸
             right = swipe_right(s, m, gain, gk, c, a, chg)
+            left = left.replace("min-width:0;flex:1 1 auto;", "min-width:0;flex:0 1 auto;max-width:52%;", 1)
         row = (f'<span style="{dk.MULTI_ROW}{"" if i == 0 else dk.MULTI_SEP}">{left}'
                f'{right}</span>')
         box = alert_box(s, m) if alerts else ""
@@ -328,44 +329,41 @@ def stock_rows(rows, m, trend=False, alerts=False, swipe=False):
         else:
             row = row.replace("<span ", f'<span data-row-link="1" data-href="{esc(s["u"])}" ', 1)
         out.append(row)
-    if swipe:   # 카드째 밀기 — 바깥 칸이 화면 폭, 안 카드 = 화면 폭 + 둘째 짝(처음엔 SWIPE_PEEK 만 보임)
-        return (SWIPE_CSS + f'<div data-cards="1" class="ms-swc" style="margin-top:0;margin-bottom:8px;" aria-label="옆으로 밀면 내 수익">'
-                f'<span data-grid="2" style="{dk.MULTI}display:block;width:calc(100% - var(--gr,0px) + {SWIPE_W - SWIPE_PEEK}px);">{"".join(out)}</span></div>' + (SWIPE_JS if m == "us" else ""))
+    if swipe:
+        return SWIPE_CSS + f'<div data-cards="1" style="margin:0 0 8px;"><span data-grid="2" style="{dk.MULTI}">{"".join(out)}</span></div>' + SWIPE_JS
     return f'<div data-cards="1" style="margin:0 0 8px;"><span data-grid="2" style="{dk.MULTI}">{"".join(out)}</span></div>'
 
 
-# 넘겨보기 시안 (12-22 사용자) — 종목 카드 자체가 화면보다 넓은 가로 카드, 카드째 옆으로 민다(콘텐츠 탭 줄이 많으면 줄째 밀리는 것과 같은 느낌).
-#   처음 보이는 칸 = 지금 가격: 윗줄 `▼하락추세  ▼0.4%`(추세 · 오늘 등락) · 아랫줄 종가 `$154.83`(오늘 등락 색, `$` = 숫자의 70%)
-#   카드 오른쪽 끝(살짝 보임 → 밀면 보임) = 내 수익: 윗줄 수익률 `▲1.6%` · 아랫줄 수익금 `98,000원`
-SWIPE_W, SWIPE_PEEK = 116, 40   # 둘째 짝 칸 폭(앞 띄움 28 포함, 글자 오른쪽 정렬) · 처음에 카드 안에서 보이는 폭(화면 오른쪽 여백만큼 더 보임)
-# 바깥 칸 = 화면 끝에서 끝까지(12-22 사용자: 밀 때 좌우 흰 여백에서 끊기지 않게) — 좌우 여백은 SWIPE_JS 가 잰 값(--gl · --gr, 화면 폭 바뀌면 다시)
-SWIPE_CSS = ("<style>.ms-swc{display:flex;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain;"
-             "margin-left:calc(-1 * var(--gl,0px)) !important;margin-right:calc(-1 * var(--gr,0px)) !important;padding:0 0 0 var(--gl,0px);}"
-             ".ms-swc::after{content:'';flex:none;width:var(--gr,0px);}.ms-swc>[data-grid]{flex:none;}.ms-swc::-webkit-scrollbar{display:none;}"
-             ".ms-swg{flex:none;display:flex;flex-direction:column;white-space:nowrap;box-sizing:border-box;}</style>")
-SWIPE_JS = ("<script>(function(){function f(){var W=document.documentElement.clientWidth;document.querySelectorAll('.ms-swc').forEach(function(c){var p=c.parentElement.getBoundingClientRect();"
-            "if(!p.width)return;c.style.setProperty('--gl',Math.round(p.left)+'px');c.style.setProperty('--gr',Math.round(W-p.right)+'px');});}"
-            "window.addEventListener('load',function(){f();setTimeout(f,300);setTimeout(f,1000);});window.addEventListener('resize',f);document.addEventListener('click',function(){setTimeout(f,0);});"
-            "if(window.ResizeObserver){var ro=new ResizeObserver(f);window.addEventListener('load',function(){document.querySelectorAll('.ms-swc').forEach(function(c){ro.observe(c.parentElement);});});}})();</script>")   # 테마가 탭 칸을 옮긴 뒤 · 숨은 탭을 연 뒤에도 다시 잼
+# 넘겨보기 시안 (12-22 사용자) — 종목 줄 왼쪽(로고 · 이름 · 수량 · 매수가)은 고정, 오른쪽 칸만 옆으로 민다.
+#   밀면 첫 짝이 왼쪽 고정 칸 뒤로 가려지며 둘째 짝이 나온다. 한 줄을 밀면 같은 목록의 모든 줄이 같이 밀린다(표처럼 칸이 맞게).
+#   첫 짝(처음 보임) = 지금 가격: 윗줄 `▼하락추세  ▼0.4%`(추세 · 오늘 등락) · 아랫줄 종가 `$154.83`(오늘 등락 색)
+#   둘째 짝(카드 오른쪽 끝에 살짝 보임 → 밀면 보임) = 내 수익: 윗줄 수익률 `▲1.6%` · 아랫줄 수익금 `98,000원` — 둘 다 오른쪽 정렬
+SWIPE_W, SWIPE_PEEK = 116, 40   # 둘째 짝 칸 폭(앞 띄움 28 포함) · 처음에 보이는 폭
+SWIPE_CSS = ("<style>.ms-sw{flex:1 1 0;min-width:0;display:flex;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain;}"
+             ".ms-sw::-webkit-scrollbar{display:none;}.ms-swg{flex:none;display:flex;flex-direction:column;align-items:flex-end;white-space:nowrap;box-sizing:border-box;}"
+             f".ms-sw>.ms-swg:first-child{{width:calc(100% - {SWIPE_PEEK}px);}}.ms-sw>.ms-swg+.ms-swg{{width:{SWIPE_W}px;padding-left:28px;}}</style>")
+SWIPE_JS = ("<script>if(!window.__mssw){window.__mssw=1;var busy=0;document.addEventListener('scroll',function(e){var r=e.target;if(busy||!r.classList||!r.classList.contains('ms-sw'))return;"
+            "busy=1;var box=r.closest('[data-grid]');if(box)box.querySelectorAll('.ms-sw').forEach(function(x){if(x!==r)x.scrollLeft=r.scrollLeft;});busy=0;},true);}</script>")   # 한 줄을 밀면 같은 목록이 같이
 
 
-def usd_small(v, px):
-    """`$` = 숫자의 80% · 2px 위로(숫자 세로 가운데 쪽) — 넘겨보기 시안 (12-22 사용자: 70% 는 작음)."""
-    return f'<span style="font-size:{round(px * 0.8)}px;vertical-align:2px;">$</span>{v:,.2f}'
+def usd_small(v, px, ratio=0.8, up=3):
+    """`$` 작게 · 위로 — 넘겨보기 시안 (12-22 사용자). 종가 = 숫자의 80% · 3px 위, 보조 줄 = 90% · 1px 위."""
+    return f'<span style="font-size:{round(px * ratio)}px;vertical-align:{up}px;">$</span>{v:,.2f}'
 
 
 def swipe_right(s, m, gain, gk, c, a, chg):
-    """넘겨보기 카드 오른쪽 두 짝 — 첫 짝 = 추세 · 오늘 등락 / 종가, 둘째 짝 = 수익률 / 수익금."""
+    """넘겨보기 칸 — 첫 짝 = 추세 · 오늘 등락 / 종가, 둘째 짝 = 수익률 / 수익금."""
     last = next((x for x in ((s.get("t") or {}).get("ma") or []) if x[0] == 200), None)
     tr = updown(1 if last[2] else -1, "상승추세" if last[2] else "하락추세", 14) if last else ""   # 넘겨보기라 자리가 있어 `상승추세 · 하락추세` 글자까지
     top = "display:flex;align-items:center;gap:8px;font-size:14px;line-height:22px;"
     col = dk.UP if chg > 0 else dk.DOWN if chg < 0 else "#111"   # 종가 = 오늘 등락과 같은 색 (12-22 사용자)
     price = (usd_small(c, 16) if m == "us" else won_html(c, 16))
-    now = (f'<span class="ms-swg" style="align-items:flex-end;"><span style="{top}">{tr}{updown(chg, f"{abs(chg):.1f}%", 14)}</span>'
+    now = (f'<span class="ms-swg"><span style="{top}">{tr}{updown(chg, f"{abs(chg):.1f}%", 14)}</span>'
            f'<span style="font-size:16px;line-height:24px;color:{col};font-family:var(--num);">{price}</span></span>')
-    mine = (f'<span class="ms-swg" style="width:{SWIPE_W}px;padding-left:28px;align-items:flex-end;"><span style="{top}">{updown(gain, f"{abs((c - a) / a * 100):.1f}%", 14)}</span>'
+    mine = (f'<span class="ms-swg"><span style="{top}">{updown(gain, f"{abs((c - a) / a * 100):.1f}%", 14)}</span>'
             f'<span style="font-size:16px;line-height:24px;">{updown(gain, won_html(gk, 16), 16, tri=False)}</span></span>')
-    return f'<span style="flex:none;display:flex;">{now}{mine}</span>'
+    return f'<span class="ms-sw" aria-label="옆으로 밀면 내 수익">{now}{mine}</span>'
+
 
 DOT = '<span aria-hidden="true" style="flex:none;margin:0 6px;color:#9CA3AF;">·</span>'   # 정보 사이 = 가운데 점(세로 구분선 대신, 12-16 사용자)
 
