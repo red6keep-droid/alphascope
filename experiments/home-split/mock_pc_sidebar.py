@@ -26,6 +26,13 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(HERE, "output")
 SRC = {"us": "mock_menu_home_us.html", "kr": "mock_menu_home_kr.html"}
 DST = {"us": "mock_pc_sidebar_us.html", "kr": "mock_pc_sidebar_kr.html"}
+TITLE = {"us": "PC 화면 — 미국 홈", "kr": "PC 화면 — 한국 홈", "mock_pc_report_us.html": "PC 화면 — 미국 증시 리포트", "mock_pc_report_kr.html": "PC 화면 — 한국 증시 리포트"}   # 목업 목록 이름
+
+
+def retitle(h, t):
+    """첫 <title> = 목록에 보일 이름(바탕 목업 제목 `전체 메뉴 고침 — 한국 홈` 이 그대로 보여 PC 홈인지 몰랐다)."""
+    import re
+    return re.sub(r"<title>[^<]*</title>", "<title>" + t + "</title>", h, count=1)
 
 PC_CSS = """
 /* PC 왼쪽 메뉴 · 본문 폭 840 — 901 이상만. 폰 · 태블릿 서랍은 위 규칙 그대로 */
@@ -220,6 +227,7 @@ def build_report(dst, src):
     """리포트 목업에 PC 규칙(CSS · JS)을 넣는다 — 목업엔 메뉴가 없어 그냥 열면 본문 폭 · 글자 · 카드만, 여정 보기(/j/)에서 메뉴까지."""
     with open(src, encoding="utf-8") as f:
         h = f.read()
+    h = retitle(h, TITLE[dst])
     h = h.replace("</style></head>", PC_CSS + "\n</style></head>", 1)
     h = h.replace("</body>", "<script>" + PC_JS + "</script></body>", 1)
     h = h.replace("<head>", '<head><base href="' + os.path.relpath(os.path.dirname(src), OUT).replace(os.sep, "/") + '/">', 1)   # 그림 · 데이터 상대 주소
@@ -237,6 +245,7 @@ def build(mkt, cards):
     assert CARDS_404 in h, "바탕 목업의 cards/ 404 줄을 못 찾음"
     h = h.replace(CARDS_404, CARDS_HIT + CARDS_404, 1)
     h = h.replace("<head>", "<head><script>window.PV_CARDS = " + cards + ";</script>", 1)
+    h = retitle(h, TITLE[mkt])
     h = h.replace("</style></head>", PC_CSS + MOCK_ONLY + "\n</style></head>", 1)
     h = h.replace("</body>", "<script>" + PC_JS + "</script></body>", 1)
     with open(os.path.join(OUT, DST[mkt]), "w", encoding="utf-8") as f:
