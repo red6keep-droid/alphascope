@@ -3,8 +3,8 @@
     python experiments/news_images/fetch_candidates.py                 # 전부
     python experiments/news_images/fetch_candidates.py --only topics   # 주제 그림만
     python experiments/news_images/fetch_candidates.py --only companies --limit 20
-    python experiments/news_images/fetch_candidates.py --find-only      # 회사 건물 후보 목록만(받지 않음), 50종목씩 이어서
-    python experiments/news_images/fetch_candidates.py --find-only --count 100   # 이번에 100종목
+    python experiments/news_images/fetch_candidates.py --find-only      # 회사 건물 후보 목록만(받지 않음), Ctrl+C 로 언제 끊어도 다음에 이어서
+    python experiments/news_images/fetch_candidates.py --find-only --count 100   # 이번에 100종목만 하고 멈춤
 
 출처 = 위키미디어 공용(Wikimedia Commons)만. 공용은 자유 이용 그림만 받는 곳이고, 그중에서도
 상업 이용이 되는 이용 조건(퍼블릭 도메인 · CC0 · CC BY · CC BY-SA)만 받는다. 나무위키는 비영리 조건이라 쓰지 않는다.
@@ -736,7 +736,7 @@ def main():
     ap.add_argument("--per", type=int, default=4, help="플리커 주제마다 최대 장수")
     ap.add_argument("--batch", choices=["1129", "1129b"], help="정해 둔 받기 묶음(공용 + 플리커)만")
     ap.add_argument("--find-only", action="store_true", help="회사 건물 사진 후보를 받지 않고 목록만(건물-후보/), 진행.json 에 기록하며 이어서")
-    ap.add_argument("--count", type=int, default=50, help="--find-only 한 번에 찾을 종목 수(0 = 남은 것 전부)")
+    ap.add_argument("--count", type=int, default=0, help="--find-only 이번에 찾을 종목 수(기본 0 = 남은 것 전부, 끊고 싶을 때 Ctrl+C)")
     a = ap.parse_args()
     if a.find_only:
         global FIND
