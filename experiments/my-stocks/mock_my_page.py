@@ -1083,6 +1083,7 @@ def fc_body(name):
 # ─────────────── 설정 페이지 (톱니바퀴) ───────────────
 SET_PAGE = "mock_my-page-settings.html"         # 톱니바퀴 → 설정 = 따로 한 페이지(창 아님). 뒤로 가기 = MY
 SET_GUEST = "mock_my-page-settings-guest.html"  # 로그인 안 함
+SW_ON = "#F97316"   # 켠 스위치 = 테마 주황(강조 카드 주황과 같은 색)
 
 
 def set_card(rows):
@@ -1102,7 +1103,7 @@ def set_sw(name, sub, on=False):
     """켜고 끄는 줄 — 오른쪽 스위치(누르면 바뀜)."""
     return (set_name(name, sub)
             + f'<button type="button" role="switch" aria-checked="{"true" if on else "false"}" aria-label="{name}" data-set-sw '
-            f'style="flex:none;position:relative;width:48px;height:28px;padding:0;border:0;border-radius:14px;background:{"#111" if on else "#CBD5E1"};cursor:pointer;">'
+            f'style="flex:none;position:relative;width:48px;height:28px;padding:0;border:0;border-radius:14px;background:{SW_ON if on else "#CBD5E1"};cursor:pointer;">'
             f'<i style="position:absolute;left:{23 if on else 3}px;top:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:left .15s;"></i></button>')
 
 
@@ -1111,6 +1112,19 @@ def set_link(name, right="", href=None):
     go = f'href="{href}"' if href else 'data-mock="1"'
     return (f'<a {go} style="display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;color:#111;text-decoration:none;cursor:pointer;">'
             + set_name(name) + f'<span style="display:flex;align-items:center;gap:4px;font-size:{dk.TINY};color:{GRAY};white-space:nowrap;">{right}{CHEV}</span></a>')
+
+
+def mi_settings():
+    """모의투자 설정 카드 — MY 설정 페이지 `모의투자` 구획과 모의투자 페이지 `설정` 탭이 같이 쓴다. 다시 시작 = 줄 하나 + 버튼(누르면 확인 창)."""
+    left, total = 2, 2
+    again = (set_name("다시 시작", f"10억원으로 돌아가고, 지금 회차 기록은 남습니다. 해마다 1월 1일에 {total}번 · 올해 {left}번 남았습니다.")
+             + f'<a data-mock="1" data-mi-open="reset" style="{MS.WHITE_BTN}flex:none;font-size:14px;padding:6px 12px;">다시 시작</a>')
+    return set_card([
+        set_sw("모의투자 켜기", "끄면 종목 페이지의 매수 · 매도 줄과 하단 메뉴의 모의투자 칸이 숨고, 지갑 · 기록은 남습니다.", True),
+        set_sw("내 수익 공개 (순위 참가)", "켜면 주문이 서버에 기록되고, 켠 날부터 30일이 지나면 순위에 별명과 성적이 오릅니다. "
+               "끄면 모든 기록이 이 브라우저에만 남고 순위에서 빠집니다.", True),
+        set_sw("성적표 공개", "켜면 내 프로필과 순위에서 다른 회원이 내 성적표를 봅니다."),
+        again])
 
 
 def settings_page(signed):
@@ -1123,37 +1137,31 @@ def settings_page(signed):
            '<button class="seg" type="button" data-set-home aria-selected="true">미국</button>'
            '<button class="seg" type="button" data-set-home aria-selected="false">한국</button></div>')
     home = dk.section("홈 화면", set_card([set_name("홈 첫 화면", "홈을 열면 먼저 보이는 시장입니다.") + seg]), one_line=True)
-    gray = f'color:{GRAY};text-decoration:underline;cursor:pointer;'
     if not signed:
         return ('<span data-lead="1" hidden></span>'
                 + dk.section("보유 종목", set_card([band]), one_line=True) + home
-                + dk.section("계정", set_card([set_link("로그인", "댓글 · 전망 시나리오 · 모의투자"), set_link("다른 기기로 옮기기", f"보관 {MS.KEEP_DAYS}일", SEND_PAGE)])
-                             + f'<p style="{MS.SMALL}text-align:right;margin:12px 0 0;"><a data-mock="1" style="{gray}">이 브라우저에서 모두 지우기</a></p>', line=False, one_line=True))
+                + dk.section("계정", set_card([set_link("로그인", "댓글 · 전망 시나리오 · 모의투자"), set_link("다른 기기로 옮기기", f"보관 {MS.KEEP_DAYS}일", SEND_PAGE),
+                                              set_link("이 브라우저에서 모두 지우기")]), line=False, one_line=True))
     prof = (f'<div data-cards="1" style="margin:0 0 8px;"><span style="{dk.MULTI}"><span style="{dk.MULTI_ROW}white-space:normal;">'
             f'<span style="display:flex;align-items:center;gap:12px;min-width:0;"><img src="{CM}avatars/{ME_AVA}.webp" alt="" width="48" height="48" '
             'style="flex:none;width:48px;height:48px;border-radius:50%;object-fit:cover;background:#F1F5F9;">'
-            f'<b style="font-size:17px;line-height:26px;color:#111;">{esc(ME)}</b></span>'
+            f'<b style="font-size:17px;line-height:26px;color:#111;">{esc(ME)}</b>{FC_GRADE}</span>'
             f'<a href="{CM}mock_comments_profile.html" style="{MS.WHITE_BTN}flex:none;font-size:14px;padding:6px 12px;">프로필 편집</a></span></span></div>')
-    _, reset = MI.settings_parts()
     return ('<span data-lead="1" hidden></span>'
-            + dk.section("프로필", prof, one_line=True)
+            + "<style>" + MF.GRADE_ICON_CSS + MF_GR_CSS + "</style>" + prof   # 프로필 = 구획 제목 없이 카드만 · 별명 옆 전망 시나리오 등급 라벨
             + dk.section("보유 종목", set_card([
                 set_sw("보유 종목 공개", "켜면 내 프로필에서 다른 회원이 종목과 수익률을 봅니다. 수량 · 금액은 보이지 않습니다."), band]), one_line=True)
-            + dk.section("모의투자", set_card([
-                set_sw("모의투자 켜기", "끄면 종목 페이지의 매수 · 매도 줄과 하단 메뉴의 모의투자 칸이 숨고, 지갑 · 기록은 남습니다.", True),
-                set_sw("내 수익 공개 (순위 참가)", "켜면 주문이 서버에 기록되고, 켠 날부터 30일이 지나면 순위에 별명과 성적이 오릅니다. "
-                       "끄면 모든 기록이 이 브라우저에만 남고 순위에서 빠집니다.", True),
-                set_sw("성적표 공개", "켜면 내 프로필과 순위에서 다른 회원이 내 성적표를 봅니다.")])
-                + reset, one_line=True)
+            + dk.section("모의투자", mi_settings(), one_line=True)
             + dk.section("전망 시나리오", set_card([set_sw("성적표 공개", "켜면 내 프로필에서 다른 회원이 내 전망 성적표를 봅니다.")]), one_line=True)
             + home
-            + dk.section("계정", set_card([set_link("다른 기기로 옮기기", f"보관 {MS.KEEP_DAYS}일", SEND_PAGE), set_link("로그아웃", "Google 계정")])
-                         + f'<p style="{MS.SMALL}text-align:right;margin:12px 0 0;"><a data-mock="1" style="{gray}">이 브라우저에서 모두 지우기</a> · '
-                         f'<a data-mock="1" style="{gray}">탈퇴하고 모든 내용 지우기</a></p>', line=False, one_line=True))
+            + dk.section("계정", set_card([set_link("다른 기기로 옮기기", f"보관 {MS.KEEP_DAYS}일", SEND_PAGE), set_link("로그아웃", "Google 계정"),
+                                          set_link("이 브라우저에서 모두 지우기"), set_link("탈퇴하고 모든 내용 지우기")]), line=False, one_line=True))
 
 
+MF_GR_CSS = (".mf-gr{flex:none;padding:1px 8px;border-radius:10px;background:#F1F5F9;font-size:13px;line-height:20px;color:#475569;white-space:nowrap;}"
+             ".mf-gr .gi{display:inline-block;}.mf-gr .gi img{display:block;width:100%;height:100%;}")   # 전망 시나리오 등급 라벨(mock_my_forecast 와 같은 꼴)
 SET_JS = ("<script>document.addEventListener('click',function(e){var s=e.target.closest('[data-set-sw]'),h=e.target.closest('[data-set-home]');"
-          "if(s){var on=s.getAttribute('aria-checked')!=='true';s.setAttribute('aria-checked',on);s.style.background=on?'#111':'#CBD5E1';s.firstChild.style.left=on?'23px':'3px';}"
+          "if(s){var on=s.getAttribute('aria-checked')!=='true';s.setAttribute('aria-checked',on);s.style.background=on?'" + SW_ON + "':'#CBD5E1';s.firstChild.style.left=on?'23px':'3px';}"
           "if(h)h.parentNode.querySelectorAll('[data-set-home]').forEach(function(x){x.setAttribute('aria-selected',x===h);});});</script>")
 
 
@@ -1557,7 +1565,6 @@ def invest_page(rank=False, report=False):
         + ([("한국", hold_view(kr3, "kr", pen=False, bell=True) + foot)] if kr3 else []) \
         + [("자산", mi_flow(h3, round((MI.totals(held)[1] - MI.START) / MI.START * 100, 1))), ("현금", MI.cash_card())]
     asset = dk.cards(MI.wallet_head(held)) + MI.wallet_weight(held) + subtabs("mia", sub, top=12, content=True) + hold_holders(h3)
-    swcard, reset = MI.settings_parts()
     rec_log, rec_pl = mi_record(st)
     cancel_js = ("<script>document.addEventListener('click',function(e){var b=e.target.closest('[data-mi-cancel]');if(!b)return;"   # 미체결 `취소` → 줄 지움 + 캐릭터 알림창 (12-16 사용자)
                  "var r=b.closest('[data-mi-pend]'),w=b.getAttribute('data-mi-cancel').split(' '),side=w.pop();if(r)r.remove();"
@@ -1575,7 +1582,7 @@ def invest_page(rank=False, report=False):
             + dk.section("알림", MI.alerts_body().replace('href="mock_invest-wallet.html"', 'data-mock="1" href="#"'), tab="알림", one_line=True)
             + MI.tax_tab()
             + (rank_open() if rank else MI.rank_locked())
-            + dk.section("설정", swcard + reset, tab="설정", one_line=True))
+            + dk.section("설정", mi_settings(), tab="설정", one_line=True))
 
 
 def invest_new():
@@ -1633,7 +1640,6 @@ def invest_new():
         return (f'<div style="display:flex;flex-direction:column;justify-content:center;align-items:center;min-height:calc(100svh - 280px);text-align:center;word-break:keep-all;">'
                 f'<div style="font-size:18px;line-height:27px;font-weight:400;color:#111;">{esc(t)}</div>'
                 f'<div style="margin-top:4px;font-size:15px;line-height:23px;color:#6B7280;">{esc(sb)}</div>{pic}</div>')
-    swcard, reset = MI.settings_parts()
     return ('<span data-lead="1" hidden></span><span data-mi-page="1" hidden></span>'
             + dk.section("자산", dk.cards(head) + first + cash, tab="자산", one_line=True)
             + dk.section("거래", empty("아직 주문한 기록이 없습니다", "주문하면 매수 · 매도 · 미체결로 나뉘어 쌓입니다", "trade"), tab="거래", one_line=True)
@@ -1643,7 +1649,7 @@ def invest_new():
             + dk.section("알림", empty("아직 알림이 없습니다", "체결되면 여기에 알려 드립니다", "alert"), tab="알림", one_line=True)
             + dk.section("세금", empty("아직 낸 비용 · 세금이 없습니다", "수수료 · 세금은 체결 때 실전처럼 뗍니다", "tax"), tab="세금", one_line=True)
             + MI.rank_locked()
-            + dk.section("설정", swcard + reset, tab="설정", one_line=True)
+            + dk.section("설정", mi_settings(), tab="설정", one_line=True)
             + '<style>.post-shell .post-nav,.post-shell.ends-text .post-nav{border-bottom:0 !important;}</style>')   # 글 끝 목록 · TOP 줄 아래 구분선 빼기 (12-18 사용자)
 
 
