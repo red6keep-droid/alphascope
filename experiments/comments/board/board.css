@@ -246,12 +246,12 @@
 .cv-write .cv-row{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:8px 0 0;font-size:14px;line-height:20px;color:#7A7A7A;}
 .cv-write .cv-send{margin:0;padding:8px 24px;background:#fff;border:1px solid #111;color:#111;border-radius:8px;font:inherit;font-size:16px;line-height:24px;font-weight:700;cursor:pointer;}
 .cv-write .cv-send[disabled]{opacity:.4;cursor:default;}
-.cv-err{margin:8px 0 0;font-size:14px;line-height:20px;color:#B91C1C;}
+.cv-err{margin:8px 0 0;font-size:14px;line-height:20px;color:#d93025;}
 .cv-err[hidden],.cv-nick[hidden],[data-wform][hidden]{display:none;}
 .cv-nick-p{margin:0 0 12px;font-size:16px;line-height:26px;color:#333;}
 .cv-nick-row{display:flex;gap:6px;}
 .cv-write .cv-nick-row input{margin:0;font-weight:400;}
-.cv-nick-msg{margin:8px 0 0;font-size:14px;line-height:20px;color:#B91C1C;}
+.cv-nick-msg{margin:8px 0 0;font-size:14px;line-height:20px;color:#d93025;}
 .cv-nick-msg[hidden]{display:none;}
 /* 스티커(우리 캐릭터) · 종목 카드 — 글 · 답글 안 */
 .comments .cv-stk{display:block;width:96px;height:96px;margin:8px 0 0;object-fit:contain;}
@@ -314,7 +314,7 @@
 .cv-full .cv-terr{margin:0 0 6px;}
 .cv-stk-menu{position:absolute;z-index:5;display:flex;gap:4px;padding:4px;background:#fff;border:1px solid #E2E8F0;border-radius:8px;box-shadow:0 2px 8px rgba(15,23,42,.12);}
 .cv-stk-menu button{margin:0;padding:4px 10px;background:#fff;border:1px solid #E2E8F0;border-radius:6px;font:inherit;font-size:14px;line-height:20px;font-weight:700;color:#111;cursor:pointer;}
-.cv-stk-menu button.is-del{color:#B91C1C;}
+.cv-stk-menu button.is-del{color:#d93025;}
 .cv-edbox{position:relative;}
 .cv-stk-row img.is-sel{outline:2px solid #111;outline-offset:2px;border-radius:8px;}
 .cv-tool{display:inline-flex;align-items:center;gap:6px;margin:0;padding:6px 12px;background:#fff;border:1px solid #E2E8F0;border-radius:8px;font:inherit;font-size:14px;line-height:20px;font-weight:700;color:#111;cursor:pointer;-webkit-tap-highlight-color:transparent;}
@@ -359,7 +359,7 @@
 .cv-hint{margin:6px 0 0;font-size:14px;line-height:20px;color:#6B7280;}
 .cv-hint.cv-hint-i{display:flex;align-items:flex-start;gap:4px;margin:6px 0 0 13px;font-size:13px;line-height:19px;color:#6B7280;word-break:keep-all;}   /* 프로필 설정 안내 = 입력 글자 세로선 13 · 느낌표 · 13/19(dk.excl_note 꼴, 11-29) */
 .cv-hint-i .ic{flex:none;display:flex;align-items:center;height:19px;}
-.cv-hint.cv-hint-i.is-bad{color:#B91C1C;}
+.cv-hint.cv-hint-i.is-bad{color:#d93025;}
 .cv-hint-i .tx{word-break:keep-all !important;overflow-wrap:normal !important;}   /* 단어 중간 줄바꿈 막기 */
 .cv-hint-end{margin:20px 0 0;padding:14px 0 0;border-top:1px solid #E2E8F0;}.cv-hint-end .cv-hint-i{margin-top:0;}
 .cv-lv-link{display:block;margin:28px 0 0 13px;padding:0;border:0;background:none;font:inherit;font-size:13px;line-height:19px;color:#9CA3AF;text-decoration:underline;cursor:pointer;}   /* 프로필 설정 맨 아래 `회원 탈퇴` — 작은 회색 글자 링크(11-30 밤) */
@@ -383,7 +383,7 @@
 .cv-ag-need{flex:none;font-size:14px;line-height:20px;color:#6B7280;}
 .cv-agdoc-body{margin:0;padding:0;}   /* 약관 보기 창(12-02) — 고정 페이지 본문(.post-body)을 그대로 넣음, 테마 본문 여백만 뺌 */
 .cv-lv-out.cv-agdoc-ok{width:100%;}   /* 약관 보기 창 맨 아래 `동의하기` = 본문 폭 그대로(12-02) */
-.cv-hint.is-bad{color:#B91C1C;}
+.cv-hint.is-bad{color:#d93025;}
 .cv-big-av{display:block;width:72px;height:72px;margin:8px auto 0;border-radius:50%;overflow:hidden;}
 .cv-big-av img{display:block;width:100%;height:100%;}
 /* 프로필 그림 고르기 — 스티커 칸과 같은 밑줄 탭(동물 · 일반) · 4 × 3 · 원 48 · 고른 그림 = 검은 테두리 2 */
@@ -422,7 +422,7 @@
 .comments .cv-pop.cv-pop-mine[hidden]{display:none;}
 .comments .cv-pop-mine .cm-btn{display:flex;align-items:center;gap:8px;width:100%;margin:0;padding:12px 16px;background:none;border:0;border-radius:0;font:inherit;font-size:16px;line-height:24px;font-weight:400;color:#111;text-align:left;cursor:pointer;}
 .comments .cv-pop-mine .cm-btn + .cm-btn{border-top:1px solid #E2E8F0;}
-.comments .cv-pop-mine .cm-btn.is-del{color:#B91C1C;}
+.comments .cv-pop-mine .cm-btn.is-del{color:#d93025;}
 .comments .cv-pop-mine .cm-btn svg{flex:none;width:18px;height:18px;}   /* 앞 아이콘 = 연필 · 휴지통, 글자색 그대로(11-29 사용자) */
 .cv-redit textarea{display:block;width:100%;box-sizing:border-box;min-height:96px;margin:6px 0 0;padding:10px 12px;border:1px solid #E2E8F0;border-radius:8px;font:inherit;font-size:16px;line-height:24px;color:#333;resize:vertical;}
 .cv-redit .cm-foot-btns{display:flex;justify-content:flex-end;gap:8px;margin:8px 0 0;}
