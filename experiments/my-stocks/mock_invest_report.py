@@ -154,6 +154,7 @@ def view(S, m=None):
 
 
 MED = {"all": (4, 62, 31, 50, 38), "us": (3, 80, 35, 55, 42), "kr": (5, 45, 28, 45, 36)}   # 회원 평균(예시) — 한 달 거래 횟수 · 매도한 종목 보유 일 · 가장 큰 한 종목 비중 · 상승한 뒤에 매수한 비율 · 가장 큰 한 업종 비중, 시장별로 따로 센다
+KIND_IMG = "../../mock-invest/output/img/{}.webp"   # 거래 스타일 스티커 넷 — 원본 = mock-invest/src/mi_kind_all.png (12-22 사용자 그림)
 KIND_NM = {(True, True): "파도 타는 서퍼", (True, False): "바쁜 낚시꾼", (False, True): "순풍 항해사", (False, False): "느긋한 농부"}
 
 
@@ -630,13 +631,15 @@ def _cards(S, tabs, mkinds, spec=False):
     else:
         me_tags = {kind_nm: ["나"]}
     def kinds_grid():   # 이름 넷이 무엇인지 — 한 달 거래 횟수(회원 가운데 4번) × 상승한 뒤에 매수한 비율(50%) (12-19 사용자 `파도 타는 서퍼가 뭔지 알려 줘야`)
-        cell = lambda nm, a, b, me: (f'<span style="display:block;padding:10px 10px 9px;border-radius:8px;background:{"#FFF7E6" if me else "#fff"};'   # noqa: E731
+        cell = lambda nm, a, b, me, im: (f'<span style="display:block;padding:10px 10px 9px;border-radius:8px;background:{"#FFF7E6" if me else "#fff"};'   # noqa: E731
                                      f'border:{"2px solid " + MAIN if me else "1px solid #E2E8F0"};">'
-                                     f'<b style="display:flex;align-items:center;flex-wrap:wrap;gap:4px;font-size:15px;line-height:22px;color:#111;word-break:keep-all;">{esc(nm)}'
+                                     f'<img src="{KIND_IMG.format(im)}" alt="" width="80" height="80" style="display:block;width:80px;height:80px;margin:0 auto 6px;border-radius:0;">'   # 스타일 스티커(12-22 사용자 그림, 서퍼 · 항해사 = 하락이, 낚시꾼 · 농부 = 상승이)
+                                     f'<b style="display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:4px;font-size:15px;line-height:22px;color:#111;word-break:keep-all;">{esc(nm)}'
                                      + "".join(f'<span style="flex:none;padding:0 6px;border-radius:9px;background:{MAIN};color:#fff;font-size:12px;line-height:18px;">{t}</span>' for t in (me or []))
-                                     + f'</b><span style="display:block;margin-top:2px;font-size:13px;line-height:19px;color:#6B7280;word-break:keep-all;">{a}<br>{b}</span></span>')
-        g = [cell(nm, "자주 거래" if of else "가끔 거래", "상승한 뒤에 매수하는 편" if ch else "하락한 뒤에 매수하는 편", me_tags.get(nm))
-             for nm, of, ch in (("파도 타는 서퍼", True, True), ("바쁜 낚시꾼", True, False), ("순풍 항해사", False, True), ("느긋한 농부", False, False))]
+                                     + f'</b><span style="display:block;margin-top:2px;font-size:13px;line-height:19px;color:#6B7280;text-align:center;word-break:keep-all;">{a}<br>{b}</span></span>')
+        g = [cell(nm, "자주 거래" if of else "가끔 거래", "상승한 뒤에 매수하는 편" if ch else "하락한 뒤에 매수하는 편", me_tags.get(nm), im)
+             for nm, of, ch, im in (("파도 타는 서퍼", True, True, "mi_kind_surfer"), ("바쁜 낚시꾼", True, False, "mi_kind_fisher"),
+                                    ("순풍 항해사", False, True, "mi_kind_sailor"), ("느긋한 농부", False, False, "mi_kind_farmer"))]
         often_t = f"미국 {MED['us'][0]}번 · 한국 {MED['kr'][0]}번" if split_kind else f"{med[0]}번"
         chase_t = f"미국 {MED['us'][3]}% · 한국 {MED['kr'][3]}%" if split_kind else f"{med[3]}%"
         tip = (f"거래 횟수와 매수 시점으로 나눈 네 가지 스타일입니다.\n· 자주 : 한 달 거래 횟수가 회원 평균({often_t}) 이상"
