@@ -3789,6 +3789,9 @@ body, body * { word-break: normal !important; overflow-wrap: break-word !importa
   body.has-bar[data-home-mkt="kr"] .home-cards > .study-banner { grid-row: 6; }
   body.has-bar .home-cards > .rankings { grid-column: 1 / -1; }
   body.has-bar :is(#issue-col, #hypo-col) .ib { padding-top: 7px; padding-bottom: 6px; }
+  /* 카드 위 테두리 → 라벨 위 = 25(Hot Issue · 증시 전망 기준): 라벨 카드(Newfact · Column)는 .ib 위 7, 제목 카드(증시 · 인물 발언 · 주목할 종목 · 표 카드)는 제목 위 8 */
+  body.has-bar .home-cards .report-col .ib { padding-top: 7px; }
+  body.has-bar .home-cards .report-col > .report-title, body.has-bar .home-cards .rankings > .section-head { padding-top: 8px; }
   body.has-bar .cm-wide { margin: 0; border: 1px solid #E5E7EB; border-bottom: 0; border-radius: 12px 12px 0 0; overflow: hidden; }
   body.has-bar .cm-wide:not(:has(+ .event-banner:not([hidden]))) { border-bottom: 1px solid #E5E7EB; border-radius: 12px; }
   body.has-bar .event-banner { margin-top: 0; clip-path: none; box-shadow: none; border: 1px solid #E5E7EB; border-top: 0; border-radius: 0 0 12px 12px; }
