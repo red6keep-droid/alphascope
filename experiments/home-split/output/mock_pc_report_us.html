@@ -1886,7 +1886,7 @@ html.as-lock, html.as-lock body { overflow: hidden; }
 /* PC 왼쪽 메뉴 · 본문 폭 840 — 901 이상만. 폰 · 태블릿 서랍은 위 규칙 그대로 */
 .pc-sb { display: none; }   /* 그래프 넘겨 보기 ‹ › 버튼 = PC 만. 폰 · 태블릿은 안내 글자 `‹ 넘겨 보기` 그대로 */
 @media (min-width: 901px) {
-  :root { --side-w: 230px; --side-gap: 50px; --shell: 840px; --head-h: 64px;
+  :root { --side-w: 200px; --side-gap: 50px; --shell: 840px; --head-h: 64px;
     --side-x: max(12px, calc((100vw - var(--sbw, 0px) - var(--side-w) - var(--side-gap) - var(--shell)) / 2)); }   /* 메뉴 왼쪽 끝 = 메뉴 + 여백 + 본문 덩어리를 가운데에 둔 자리 */
   body[data-home-mkt] { --shell: 1008px; --side-x: max(12px, calc((100vw - var(--sbw, 0px) - var(--side-w) - var(--side-gap) - var(--shell)) / 2)); }   /* 홈만 본문 폭 1008(배너 582 + 12 + 카드 414), 상세 화면은 840 */
   body { -webkit-text-stroke: 0; }   /* 글자 한 단계 얇게 */
@@ -1999,12 +1999,7 @@ html.as-lock, html.as-lock body { overflow: hidden; }
   /* 줄 — 글자 14 */
   body.has-bar .menu-items .menu-row, body.has-bar .menu-items .menu-acc { border-bottom: 0; padding: 0 8px; }
   body.has-bar .menu-items .menu-row + .menu-row, body.has-bar .menu-items .menu-acc, body.has-bar .menu-items .menu-acc + .menu-row { margin-top: 2px; }
-  /* 지난 리포트 · 지난 시황 · 지난 발언 = 폰처럼 이름 줄 오른쪽 끝 한 줄(글자 12 회색). 이름은 누르면 최신 글, 이 칸은 글 목록이라 둘 다 둔다.
-     미국 증시 리포트 + 지난 리포트 ≈ 210 → 메뉴 폭 230(안쪽 214)이라 한 줄에 든다 */
-  body.has-bar .menu-items .menu-row:has(> .menu-past) > .nav-item { flex: 1 1 auto; min-width: 0; }
-  body.has-bar .menu-items .menu-past { flex: none; height: 38px; padding: 0 12px 0 8px; border-radius: 8px; color: #6B7280; font-size: 12px; line-height: 18px; white-space: nowrap; }
-  body.has-bar .menu-items .menu-past:hover { background: #F1F5F9; color: #111; }
-  body.has-bar .menu-items :is(.nav-item[data-latest="데일리 브리핑"], .nav-item[data-latest="한국 증시 리포트"]) + .menu-past { display: none; }   /* 미국 · 한국 증시 리포트 줄의 `지난 리포트` = PC 메뉴에서 뺌(사용자 결정). 지난 시황 · 지난 발언은 둔다 */
+  body.has-bar .menu-items .menu-past { display: none; }   /* 지난 리포트 · 지난 시황 · 지난 발언 = PC 메뉴에서 뺌(사용자 결정 12-22) */
   body.has-bar .menu-items .menu-row .nav-item, body.has-bar .menu-items .menu-acc summary { gap: 10px; height: 38px; padding: 0 12px !important; border-radius: 8px; font-size: 14px !important; line-height: 20px !important; font-weight: 500; white-space: nowrap; }
   body.has-bar .menu-items .menu-row .nav-item:hover, body.has-bar .menu-items .menu-acc summary:hover, body.has-bar .menu-items .menu-acc-b .nav-item:hover { background: #F1F5F9; }
   body.has-bar .menu-items .nav-item.is-here { background: #F1F5F9; box-shadow: none; font-weight: 700; }

@@ -6,8 +6,8 @@
        카드 자료는 운영과 같은 공개 파일(jsDelivr gh-pages)을 직접 읽는다(블로거 피드만 미리보기 가짜 — 피드는 다른 주소에서 못 읽음)
      + 리포트 목업(daily-report/output/daily_mock.html · kr-market-report/output/kr_report_mock.html — 메뉴는 여정 보기(/j/)에서 붙는다).
 그 위에 PC 규칙 한 덩어리(CSS · JS)만 더한다. 모든 규칙은 `(min-width: 901px)` 안이라 폰 · 태블릿(900 이하)은 바탕과 한 글자도 다르지 않다.
-  ① 메뉴 = 가로 230(지난 리포트 칸이 이름과 한 줄에 들게, 처음 200) 늘 펼침(접기 없음) · 글자 14(하위 13) · 미국 증시 · 한국 증시 줄 뺌. 화면 왼쪽에 붙이지 않고 본문과 50 띄움
-  ② 본문 폭(--shell) = 840 (지금 980), 홈만 1008. 메뉴 230 + 여백 50 + 본문 한 덩어리를 화면 가운데에
+  ① 메뉴 = 가로 200 늘 펼침(접기 없음) · 글자 14(하위 13) · 미국 증시 · 한국 증시 줄 뺌. 화면 왼쪽에 붙이지 않고 본문과 50 띄움
+  ② 본문 폭(--shell) = 840 (지금 980), 홈만 1008. 메뉴 200 + 여백 50 + 본문 한 덩어리를 화면 가운데에
   ③ 머리 줄(높이 64) = 왼쪽 로고, 오른쪽 끝부터 로그인 · 한국 증시(미국 증시) · 종목 검색(글자 = 메뉴 줄 14 · 500). 로그인은 PC 에서만 메뉴 → 머리 줄로 옮김(JS)
      머리 줄 아래 가로 구분선 = 로고 왼쪽 끝부터 본문 오른쪽 끝까지 · 머리 줄은 모든 화면(글 화면 포함)에서 위에 고정 · 메뉴 첫 줄 위 여백 32
   ④ 홈 = 왼쪽 582 | 오른쪽 414: 시황 배너 | Hot Issue · 증시 전망 → 증시 카드 | Column · 인물 발언 → 주목할 종목 | (Newfact 글) · 주식 공부, 표 카드는 한 줄 전체 · 리포트 카드 묶음 · 글 속 질문 카드(data-grid=cards) = 1열 · 질문 제목 왼쪽 24 · 오른쪽 = 접기 버튼 위 여백 · 펼친 영역 맨 위 구분선만 좌우 18(버튼 아래 19), 그 아래 글 · 구분선 · 그래프는 좌우 34 · 펼치면 제목 굵게 · 카드 끝 `n개 더 보기` 버튼 아래 = 좌우 35 · 파랑 · 빨강 카드 바탕 10% 밝게
@@ -17,7 +17,7 @@
   ⑥ 메뉴 맨 아래 = 소개 · 이용약관 · 개인정보처리방침 · 문의(점으로 잇기)(홈은 푸터에 같은 줄이 있어 뺌) · 글 속 단락 제목 위 여백 48
   ⑦ 가로로 넘치는 탭 줄 = 누른 탭을 줄 가운데로 옮김(JS) — 오른쪽에 가려진 탭도 고를 수 있게
   ⑩ 그래프 `넘겨 보기` 안내 앞 = 테두리 있는 ‹ › 버튼(눌러 넘김 · 끝에 닿은 쪽 흐리게), 안내 앞 글자 `‹` 는 PC 에서만 숨김 · 폰 · 태블릿은 `‹ 넘겨 보기` 그대로
-  ⑧ 헤더 오른쪽 메뉴 버튼 · 서랍 닫기 · 가림막은 PC 에서 쓰지 않음. `지난 시황 · 지난 발언`(글 목록)은 폰처럼 이름(누르면 최신 글) 줄 오른쪽 끝, `지난 리포트`는 뺌
+  ⑧ 헤더 오른쪽 메뉴 버튼 · 서랍 닫기 · 가림막은 PC 에서 쓰지 않음. `지난 리포트 · 지난 시황 · 지난 발언` 줄 링크는 PC 메뉴에선 뺌
 적용 때: PC_CSS → alphaflow-home.html 의 옛 PC 서랍 규칙(901 · 1420 has-bar) 자리, PC_JS → 메뉴 스크립트 끝.
 """
 import os
@@ -40,7 +40,7 @@ PC_CSS = """
 /* PC 왼쪽 메뉴 · 본문 폭 840 — 901 이상만. 폰 · 태블릿 서랍은 위 규칙 그대로 */
 .pc-sb { display: none; }   /* 그래프 넘겨 보기 ‹ › 버튼 = PC 만. 폰 · 태블릿은 안내 글자 `‹ 넘겨 보기` 그대로 */
 @media (min-width: 901px) {
-  :root { --side-w: 230px; --side-gap: 50px; --shell: 840px; --head-h: 64px;
+  :root { --side-w: 200px; --side-gap: 50px; --shell: 840px; --head-h: 64px;
     --side-x: max(12px, calc((100vw - var(--sbw, 0px) - var(--side-w) - var(--side-gap) - var(--shell)) / 2)); }   /* 메뉴 왼쪽 끝 = 메뉴 + 여백 + 본문 덩어리를 가운데에 둔 자리 */
   body[data-home-mkt] { --shell: 1008px; --side-x: max(12px, calc((100vw - var(--sbw, 0px) - var(--side-w) - var(--side-gap) - var(--shell)) / 2)); }   /* 홈만 본문 폭 1008(배너 582 + 12 + 카드 414), 상세 화면은 840 */
   body { -webkit-text-stroke: 0; }   /* 글자 한 단계 얇게 */
@@ -153,12 +153,7 @@ PC_CSS = """
   /* 줄 — 글자 14 */
   body.has-bar .menu-items .menu-row, body.has-bar .menu-items .menu-acc { border-bottom: 0; padding: 0 8px; }
   body.has-bar .menu-items .menu-row + .menu-row, body.has-bar .menu-items .menu-acc, body.has-bar .menu-items .menu-acc + .menu-row { margin-top: 2px; }
-  /* 지난 리포트 · 지난 시황 · 지난 발언 = 폰처럼 이름 줄 오른쪽 끝 한 줄(글자 12 회색). 이름은 누르면 최신 글, 이 칸은 글 목록이라 둘 다 둔다.
-     미국 증시 리포트 + 지난 리포트 ≈ 210 → 메뉴 폭 230(안쪽 214)이라 한 줄에 든다 */
-  body.has-bar .menu-items .menu-row:has(> .menu-past) > .nav-item { flex: 1 1 auto; min-width: 0; }
-  body.has-bar .menu-items .menu-past { flex: none; height: 38px; padding: 0 12px 0 8px; border-radius: 8px; color: #6B7280; font-size: 12px; line-height: 18px; white-space: nowrap; }
-  body.has-bar .menu-items .menu-past:hover { background: #F1F5F9; color: #111; }
-  body.has-bar .menu-items :is(.nav-item[data-latest="데일리 브리핑"], .nav-item[data-latest="한국 증시 리포트"]) + .menu-past { display: none; }   /* 미국 · 한국 증시 리포트 줄의 `지난 리포트` = PC 메뉴에서 뺌(사용자 결정). 지난 시황 · 지난 발언은 둔다 */
+  body.has-bar .menu-items .menu-past { display: none; }   /* 지난 리포트 · 지난 시황 · 지난 발언 = PC 메뉴에서 뺌(사용자 결정 12-22) */
   body.has-bar .menu-items .menu-row .nav-item, body.has-bar .menu-items .menu-acc summary { gap: 10px; height: 38px; padding: 0 12px !important; border-radius: 8px; font-size: 14px !important; line-height: 20px !important; font-weight: 500; white-space: nowrap; }
   body.has-bar .menu-items .menu-row .nav-item:hover, body.has-bar .menu-items .menu-acc summary:hover, body.has-bar .menu-items .menu-acc-b .nav-item:hover { background: #F1F5F9; }
   body.has-bar .menu-items .nav-item.is-here { background: #F1F5F9; box-shadow: none; font-weight: 700; }
