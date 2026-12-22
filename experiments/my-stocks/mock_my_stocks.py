@@ -604,15 +604,6 @@ def empty_card(title, sub):
             f'<p style="margin:2px 0 0;font-size:14px;line-height:22px;color:#6B7280;">{esc(sub)}</p></div></div></div>')
 
 
-def move_card():
-    """`종목 관리` 탭의 `다른 기기로 옮기기` — 버튼 두 칸. 누르면 구글 로그인(댓글과 같은 Firebase) 뒤 보내기 · 받아 오기.
-    서버 = Firestore `transfers/{uid}` 사본 1개, 10일 만료 · 받으면 삭제(기획 3-2)."""
-    return (f'<p style="{P}">폰 · PC 를 바꿀 때 씁니다. 보유 종목 · 관심 종목 · 홈 첫 화면을 함께 옮깁니다. 이 기기에서 <b style="color:#111;">보내기</b>를 누르고, 다른 기기에서 같은 구글 계정으로 <b style="color:#111;">받아 오기</b>를 누르세요.</p>'
-            f'<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:0 0 8px;">'
-            f'<a data-mock="1" style="{WHITE_BTN}">보내기</a><a data-mock="1" style="{WHITE_BTN}">받아 오기</a></div>'
-            f'<p style="{SMALL}">보낸 내용은 {KEEP_DAYS}일 동안만 보관하고, 받으면 바로 지웁니다. 댓글에 쓰는 구글 로그인과 같습니다.</p>')
-
-
 STK = "../../comments/output/stickers/c_{}.webp"   # 캐릭터 컷 = 댓글 스티커 사본(그림 자산 대장)
 
 
