@@ -338,7 +338,7 @@ def trend_box(s):
         return ""
     up = bool(last[2])
     t = (f'<span role="img" aria-label="{"상승추세" if up else "하락추세"}" title="{"상승추세" if up else "하락추세"}" '
-         f'style="color:{dk.UP if up else dk.DOWN};font-size:{dk.tri_px(int(dk.TINY[:-2]))}px;vertical-align:1px;">{"▲" if up else "▼"}</span>')   # 글자 없이 삼각형만 · 색 (12-22 사용자)
+         f'style="color:{dk.UP if up else dk.DOWN};white-space:nowrap;"><span style="font-size:{dk.tri_px(int(dk.TINY[:-2]))}px;vertical-align:1px;margin-right:2px;">{"▲" if up else "▼"}</span>추세</span>')   # `▲추세` · `▼추세` — 상승 · 하락 글자만 뺌, 색으로 가름 (12-22 사용자)
     return f'<span style="font-size:{dk.TINY};line-height:{dk.LH_TINY};">{t}</span>'   # 글자 = 보조 줄(`30주 · 평균 $152.40`)과 같은 크기 · 등락 앞 (12-17 사용자 — 전엔 삼각형만 14 · 글자는 줄 15 물려받음)
 
 

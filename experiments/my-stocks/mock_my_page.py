@@ -1083,7 +1083,7 @@ def fc_body(name):
 # ─────────────── 설정 페이지 (톱니바퀴) ───────────────
 SET_PAGE = "mock_my-page-settings.html"         # 톱니바퀴 → 설정 = 따로 한 페이지(창 아님). 뒤로 가기 = MY
 SET_GUEST = "mock_my-page-settings-guest.html"  # 로그인 안 함
-SW_ON = "#F97316"   # 켠 스위치 = 테마 주황(강조 카드 주황과 같은 색)
+SW_ON = "#FF9F0A"   # 켠 스위치 = 밝은 주황(노랑 쪽, 12-22 사용자 — 옛 #F97316)
 
 
 def set_card(rows):
@@ -1103,8 +1103,8 @@ def set_sw(name, sub, on=False):
     """켜고 끄는 줄 — 오른쪽 스위치(누르면 바뀜)."""
     return (set_name(name, sub)
             + f'<button type="button" role="switch" aria-checked="{"true" if on else "false"}" aria-label="{name}" data-set-sw '
-            f'style="flex:none;position:relative;width:48px;height:28px;padding:0;border:0;border-radius:14px;background:{SW_ON if on else "#CBD5E1"};cursor:pointer;">'
-            f'<i style="position:absolute;left:{23 if on else 3}px;top:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:left .15s;"></i></button>')
+            f'style="flex:none;position:relative;width:43px;height:25px;padding:0;border:0;border-radius:13px;background:{SW_ON if on else "#CBD5E1"};cursor:pointer;">'   # 48 × 28 → 10% 작게 (12-22 사용자)
+            f'<i style="position:absolute;left:{20 if on else 2}px;top:2px;width:21px;height:21px;border-radius:50%;background:#fff;transition:left .15s;"></i></button>')
 
 
 def set_link(name, right="", href=None):
@@ -1120,14 +1120,14 @@ def set_act(name, key, danger=False):
             f'color:{"#B91C1C" if danger else "#111"};text-decoration:none;cursor:pointer;">{name}</a>')
 
 
-def confirm_pop(key, title, char, lines, ok, danger=False):
+def confirm_pop(key, title, char, lines, ok, danger=False, html=False):
     """확인 창 — 캐릭터 + 제목 · 점 목록 · `취소 | 실행` (가이드라인 버튼 있는 알림창: 취소 = 약하게, 실행 = #111, 되돌릴 수 없으면 빨강 테두리 dk.BTN_DANGER)."""
     btn = "display:flex;align-items:center;justify-content:center;height:46px;font-size:15px;line-height:22px;text-decoration:none;"
-    lis = "".join(dk.dot_li(esc(t), margin="0 0 8px") for t in lines)
+    lis = "".join(dk.dot_li(t if html else esc(t), margin="0 0 8px") for t in lines)   # html = 줄에 색 · 굵게가 든 것(다시 시작 회차 수익률)
     return (f'<div data-mi-pop="{key}" hidden style="position:fixed;inset:0;z-index:60;background:rgba(15,23,42,.45);display:flex;align-items:center;justify-content:center;padding:16px;overscroll-behavior:contain;touch-action:none;">'
-            '<div style="width:100%;max-width:420px;box-sizing:border-box;background:#fff;border-radius:12px;padding:20px;">'
-            f'<div style="display:flex;align-items:center;gap:10px;margin:0 0 12px;"><img src="{STK.format(char)}" alt="" width="64" height="64" style="flex:none;width:64px;height:64px;object-fit:contain;">'
-            f'<div style="font-size:19px;line-height:28px;font-weight:700;color:#111;word-break:keep-all;">{esc(title)}</div></div>'
+            '<div style="width:100%;max-width:420px;box-sizing:border-box;background:#fff;border:3px solid #111;border-radius:24px;padding:20px;box-shadow:0 8px 24px rgba(0,0,0,.18);">'   # 캐릭터 알림창(.cv-toast)과 같은 진한 외곽선 (12-22 사용자)
+            f'<div style="display:flex;align-items:center;gap:10px;margin:0 0 12px;"><img src="{STK.format(char)}" alt="" width="64" height="64" style="flex:none;width:64px;height:64px;object-fit:contain;{"transform:translateY(-8px);" if char == "down_noear" else ""}">'
+            f'<div style="font-size:19px;line-height:28px;font-weight:700;color:#111;word-break:keep-all;overflow-wrap:normal;text-wrap:balance;">{title}</div></div>'   # 제목 = 낱말 단위로 꺾음 · 줄 길이 고르게 (12-22 사용자)
             f'<ul style="margin:0 0 16px;padding:0;list-style:none;font-size:16px;color:#333;word-break:keep-all;">{lis}</ul>'
             f'<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;"><a data-mi-close="1" style="{dk.BTN_BACK}{btn}">취소</a>'
             f'<a data-mi-close="1" style="{dk.BTN_DANGER if danger else dk.BTN_GO}{btn}">{esc(ok)}</a></div></div></div>')
@@ -1138,10 +1138,10 @@ def confirm_pops(signed):
     out = ("<style>[data-mi-pop][hidden]{display:none !important;}</style>"
            + confirm_pop("reset", "다시 시작할까요?", "mid_explain", [
                "보유 종목 · 현금 · 체결 대기 주문이 지워지고 10억원으로 시작합니다.",
-               "지금 회차(1회차 · ▼ 2.4%)는 기록에 남습니다.",
+               f'지금 회차(1회차 · <b style="color:{dk.DOWN};white-space:nowrap;"><span style="font-size:13px;vertical-align:1px;margin-right:2px;">▼</span>2.4%</b>)는 기록에 남습니다.',   # 수익률 = 굵게 · 증감 색, 삼각형 = 숫자 16의 80%(13) (12-22 사용자)
                "그 회차에 낼 세금은 빠지지 않고 기록으로만 남습니다.",
-               "2026년에 남는 다시 시작은 1번입니다."], "다시 시작", True)
-           + confirm_pop("wipe", "이 브라우저의 내용을 모두 지울까요?", "down_frown", [
+               "2026년에 남는 다시 시작은 1번입니다."], "다시 시작", True, html=True)
+           + confirm_pop("wipe", "이 브라우저의 내용을<br>모두 지울까요?", "down_noear", [   # 캐릭터 = 탈퇴 창과 같은 그림 (12-22 사용자)
                "보유 종목 · 관심 종목 · 홈 첫 화면 · 매수 · 매도 기록이 지워집니다.",
                "지운 내용은 되돌릴 수 없습니다."] + (["댓글 · 전망 시나리오 · 모의투자 기록은 계정에 남습니다."] if signed else []), "모두 지우기", True))
     if signed:
@@ -1177,7 +1177,7 @@ def settings_page(signed):
     seg = ('<div class="mkt-tabs seg-row" role="tablist" aria-label="홈 첫 화면" style="flex:none;">'
            '<button class="seg" type="button" data-set-home aria-selected="true">미국</button>'
            '<button class="seg" type="button" data-set-home aria-selected="false">한국</button></div>')
-    home = dk.section("홈 화면", set_card([set_name("홈 첫 화면", "홈을 열면 먼저 보이는 시장입니다.") + seg]), one_line=True)
+    home = dk.section("홈 화면", set_card([set_name("홈 첫 화면", "홈을 열면 먼저 보이는 시장입니다. 보유 종목 · 모의투자의 미국 · 한국 순서도 이 시장이 먼저입니다.") + seg]), one_line=True)
     if not signed:
         return ('<span data-lead="1" hidden></span>'
                 + dk.section("보유 종목", set_card([band]), one_line=True) + home
@@ -1187,7 +1187,7 @@ def settings_page(signed):
             f'<span style="display:flex;align-items:center;gap:12px;min-width:0;"><img src="{CM}avatars/{ME_AVA}.webp" alt="" width="48" height="48" '
             'style="flex:none;width:48px;height:48px;border-radius:50%;object-fit:cover;background:#F1F5F9;">'
             f'<b style="font-size:17px;line-height:26px;color:#111;">{esc(ME)}</b>{FC_GRADE}</span>'
-            f'<a href="{CM}mock_comments_profile.html" style="{MS.WHITE_BTN}flex:none;font-size:14px;padding:6px 12px;">프로필 편집</a></span></span></div>')
+            f'<a href="{CM}mock_comments_profile.html" style="{MS.WHITE_BTN}flex:none;font-size:14px;padding:6px 12px;">편집</a></span></span></div>')
     return ('<span data-lead="1" hidden></span>'
             + "<style>" + MF.GRADE_ICON_CSS + MF_GR_CSS + "</style>" + prof   # 프로필 = 구획 제목 없이 카드만 · 별명 옆 전망 시나리오 등급 라벨
             + dk.section("보유 종목", set_card([
@@ -1202,7 +1202,7 @@ def settings_page(signed):
 MF_GR_CSS = (".mf-gr{flex:none;padding:1px 8px;border-radius:10px;background:#F1F5F9;font-size:13px;line-height:20px;color:#475569;white-space:nowrap;}"
              ".mf-gr .gi{display:inline-block;}.mf-gr .gi img{display:block;width:100%;height:100%;}")   # 전망 시나리오 등급 라벨(mock_my_forecast 와 같은 꼴)
 SET_JS = ("<script>document.addEventListener('click',function(e){var s=e.target.closest('[data-set-sw]'),h=e.target.closest('[data-set-home]');"
-          "if(s){var on=s.getAttribute('aria-checked')!=='true';s.setAttribute('aria-checked',on);s.style.background=on?'" + SW_ON + "':'#CBD5E1';s.firstChild.style.left=on?'23px':'3px';}"
+          "if(s){var on=s.getAttribute('aria-checked')!=='true';s.setAttribute('aria-checked',on);s.style.background=on?'" + SW_ON + "':'#CBD5E1';s.firstChild.style.left=on?'20px':'2px';}"
           "if(h)h.parentNode.querySelectorAll('[data-set-home]').forEach(function(x){x.setAttribute('aria-selected',x===h);});});</script>")
 
 

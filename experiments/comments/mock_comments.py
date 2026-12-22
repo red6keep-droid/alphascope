@@ -712,7 +712,7 @@ TITLES = {   # 목업 목록에 보이는 이름
     "mock_comments_profile-replies.html": "댓글 내 프로필 · 댓글 탭 (내가 단 댓글 · 원래 글 제목)",
     "mock_comments_profile-empty.html": "댓글 내 프로필 · 쓴 글 · 댓글이 없을 때 안내",
     "mock_comments_pset-locked.html": "프로필 설정 — 별명을 30일 안에 또 바꾸려 할 때(안내 · 별명 되돌림)",
-    "mock_comments_leave.html": "회원 탈퇴 — 프로필 설정 맨 아래 `회원 탈퇴` 에서 (지워지는 것 · 확인 칸 · 탈퇴하기)",
+    "mock_comments_leave.html": "회원 탈퇴 — MY 설정 `탈퇴하고 모든 내용 지우기` 에서 (지워지는 것 · 확인 칸 · 탈퇴하기)",
     "mock_comments_loading.html": "댓글 화면 불러오는 중 (도는 표시)",
     "mock_comments_page-empty.html": "댓글 화면 — 댓글 0 안내 (증시 전망에서 댓글 버튼)",
     "mock_comments_characters.html": "Newfact 캐릭터 소개 — 10명 · 어떤 캐릭터인지 (댓글의 왕관 · 이름을 누르면 여기로)",
@@ -1022,7 +1022,6 @@ def profile_set():
             '<textarea class="cv-in" data-pintro maxlength="100" placeholder="소개를 적어 주세요. 비워 두셔도 됩니다." aria-label="소개" style="min-height:104px;"></textarea>'
             + ava_picker("a01") +
             f'<div class="cv-hint-end"><p class="cv-hint cv-hint-i"><span class="ic">{dk.EXCL_ICON}</span><span class="tx">댓글에는 구글 이름과 사진 대신 별명과 고른 그림이 보입니다. 별명은 30일에 한 번 바꿀 수 있습니다.</span></p></div>'   # 위 구분선 · 같은 세로선 · 느낌표(11-29)
-            '<button class="cv-lv-link" type="button" data-go-leave>회원 탈퇴</button>'
             '</div></div>')
 
 
@@ -1030,7 +1029,7 @@ LEAVE_GONE = ["내가 쓴 댓글과 답글", "별명 · 소개 · 프로필 그�
 
 
 def leave_win():
-    """회원 탈퇴(11-30 밤 사용자: 탈퇴하면 전부 지움 · 보관 없음) — 프로필 설정 맨 아래 `회원 탈퇴` 에서. 서버 = DELETE /v1/me(남은 파일이 0 이 될 때까지 다시)."""
+    """회원 탈퇴(11-30 밤 사용자: 탈퇴하면 전부 지움 · 보관 없음) — MY 설정에서(프로필 설정 맨 아래 링크는 12-22 뺌). 서버 = DELETE /v1/me(남은 파일이 0 이 될 때까지 다시)."""
     lis = "".join(f"<li>{esc(t)}</li>" for t in LEAVE_GONE)
     return (f'<div class="cv-full" data-win="leave" hidden>{bar("회원 탈퇴", back=True)}<div class="cv-full-body">'
             '<p class="cv-lv-lab">탈퇴하면 아래 정보가 모두 삭제됩니다.</p>'
