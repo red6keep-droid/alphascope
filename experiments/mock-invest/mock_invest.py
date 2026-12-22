@@ -446,7 +446,7 @@ def disclaim():
 RESET_POP = ("""<style>[data-mi-pop][hidden]{display:none !important;}</style><div data-mi-pop="reset" hidden style="position:fixed;inset:0;z-index:60;background:rgba(15,23,42,.45);display:flex;align-items:center;justify-content:center;padding:16px;overscroll-behavior:contain;touch-action:none;">
 <div style="width:100%;max-width:420px;box-sizing:border-box;background:#fff;border-radius:12px;padding:20px;">
 <div style="font-size:19px;line-height:28px;font-weight:700;color:#111;">다시 시작할까요?</div>
-<div style="font-size:16px;line-height:26px;color:#333;margin:8px 0 16px;word-break:keep-all;">보유 종목 · 현금 · 체결 대기 주문이 지워지고 10억원으로 시작합니다. 지금 회차(1회차 · ▼ 2.4%)는 기록에 남고, 그 회차에 낼 세금은 빠지지 않고 기록으로만 남습니다. 2026년에 남는 다시 시작은 1장입니다.</div>
+<div style="font-size:16px;line-height:26px;color:#333;margin:8px 0 36px;word-break:keep-all;">보유 종목 · 현금 · 체결 대기 주문이 지워지고 10억원으로 시작합니다. 지금 회차(1회차 · ▼ 2.4%)는 기록에 남고, 그 회차에 낼 세금은 빠지지 않고 기록으로만 남습니다. 2026년에 남는 다시 시작은 1장입니다.</div>
 <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;"><a data-mi-close="1" style="__B1__">취소</a><a data-mi-close="1" style="__B2__">다시 시작</a></div></div></div>""")
 
 

@@ -1122,14 +1122,14 @@ def set_act(name, key, danger=False):
 
 
 def confirm_pop(key, title, char, lines, ok, danger=False, html=False):
-    """확인 창 — 캐릭터 + 제목 · 점 목록 · `취소 | 실행` (가이드라인 버튼 있는 알림창: 취소 = 약하게, 실행 = #111, 되돌릴 수 없으면 상승색 테두리 dk.BTN_DANGER)."""
+    """확인 창 — 캐릭터 + 제목 묶음(창 가운데) · 점 목록 · 버튼 줄 위 36 · `취소 | 실행` (가이드라인 버튼 있는 알림창: 취소 = 약하게, 실행 = #111, 되돌릴 수 없으면 상승색 테두리 dk.BTN_DANGER)."""
     btn = "display:flex;align-items:center;justify-content:center;height:46px;font-size:15px;line-height:22px;text-decoration:none;"
     lis = "".join(dk.dot_li(t if html else esc(t), margin="0 0 8px") for t in lines)   # html = 줄에 색 · 굵게가 든 것(다시 시작 회차 수익률)
     return (f'<div data-mi-pop="{key}" hidden style="position:fixed;inset:0;z-index:60;background:rgba(15,23,42,.45);display:flex;align-items:center;justify-content:center;padding:16px;overscroll-behavior:contain;touch-action:none;">'
             '<div style="width:100%;max-width:420px;box-sizing:border-box;background:#fff;border:3px solid #111;border-radius:24px;padding:20px;box-shadow:0 8px 24px rgba(0,0,0,.18);">'   # 캐릭터 알림창(.cv-toast)과 같은 진한 외곽선 (12-22 사용자)
-            f'<div style="display:flex;align-items:center;gap:10px;margin:0 0 12px;"><img src="{STK.format(char)}" alt="" width="64" height="64" style="flex:none;width:64px;height:64px;object-fit:contain;{"transform:translateY(-8px);" if char == "down_noear" else ""}">'
+            f'<div style="display:flex;align-items:center;justify-content:center;gap:10px;margin:0 0 12px;"><img src="{STK.format(char)}" alt="" width="64" height="64" style="flex:none;width:64px;height:64px;object-fit:contain;{"transform:translateY(-8px);" if char == "down_noear" else ""}">'
             f'<div style="font-size:19px;line-height:28px;font-weight:700;color:#111;word-break:keep-all;overflow-wrap:normal;text-wrap:balance;">{title}</div></div>'   # 제목 = 낱말 단위로 꺾음 · 줄 길이 고르게 (12-22 사용자)
-            f'<ul style="margin:0 0 16px;padding:0;list-style:none;font-size:16px;color:#333;word-break:keep-all;">{lis}</ul>'
+            f'<ul style="margin:0 0 36px;padding:0;list-style:none;font-size:16px;color:#333;word-break:keep-all;">{lis}</ul>'
             f'<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;"><a data-mi-close="1" style="{dk.BTN_BACK}{btn}">취소</a>'
             f'<a data-mi-close="1" style="{dk.BTN_DANGER if danger else dk.BTN_GO}{btn}">{esc(ok)}</a></div></div></div>')
 

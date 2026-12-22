@@ -195,14 +195,14 @@ CSS = """<style>
 .cv-trules .cv-tbody a{color:#7C3AED;text-decoration:none;}   /* 캐릭터 · 문장 묶음 5 위로(11-29) */
 .cv-tdlg.cv-toast{flex-wrap:wrap;}
 .cv-tdlg .tt{flex:1 1 0;min-width:0;}   /* 문장은 캐릭터 옆에 남고 길면 줄바꿈 */
-.cv-tdlg .cv-tbtns{flex:0 0 100%;margin-top:16px;}
+.cv-tdlg .cv-tbtns{flex:0 0 100%;margin-top:36px;}
 .cv-tdlg.tdv-one{padding-left:20px;padding-right:20px;}.cv-tdlg.tdv-one .tt{white-space:nowrap;}   /* 시안 배치 1 — 좌우 20 으로 390 에서 한 줄 */
 .cv-tdlg.tdv-mid{justify-content:center;padding-left:40px;padding-right:40px;}.cv-tdlg.tdv-mid .tc,.cv-tdlg.tdv-mid .tc:has(img){width:80px;margin:0 8px 0 -9px;}   /* 묶음 가운데는 몸 기준 — 그림 칸 빈 곳 · 상승이 왼쪽 당김 없앰, 그림 속 투명 9 만큼 당김(up_tablet 80, 몸 ~ 글자 17) */
 .cv-tdlg.tdv-mid .tt{flex:0 0 auto;width:max-content;text-align:left;}   /* 두 줄을 직접 나눠 글자 덩어리 폭 = 긴 줄 → 캐릭터 + 문장 묶음이 카드 정가운데(11-29) */   /* 시안 배치 2 — 캐릭터 · 문장 묶음을 가운데 */
 .cv-tdlg.tbA .cv-tyes,.cv-tdlg.tbB .cv-tyes{padding:11px 14px 11px 15px;border-width:1px;}   /* 1px 꼴 · 왼쪽 +1(`기` 오른쪽 빈 곳 맞춤) */
 .cv-tdlg.tdv-mid.tdv-rdel .tc,.cv-tdlg.tdv-mid.tdv-rdel .tc:has(img){margin-right:16px;}   /* 답글 지우기 창 = 캐릭터 ~ 글 8 → 16(11-29 사용자 +8) */
 .cv-tdlg.tbB .cv-tno{background:#F3F4F6;border-color:#F3F4F6;}   /* 버튼 줄 = 캐릭터 · 문장 아래 창 전체 폭(작은 폰 360 에서 넘침 막기) */
-.cv-tbtns{display:flex;gap:8px;margin:12px 0 0;}
+.cv-tbtns{display:flex;gap:8px;margin:32px 0 0;}
 .cv-tbtns button{flex:1;margin:0;padding:11px 14px;border-radius:8px;background:#fff;font:inherit;font-size:15px;line-height:22px;cursor:pointer;white-space:nowrap;}   /* 버튼 높이 46 — 누르기 쉽게(11-29) */
 .cv-tbtns .cv-tno{border:1px solid #E2E8F0;color:#6B7280;font-weight:400;}   /* 아니요 = 약하게 */
 .cv-tbtns .cv-tyes{padding:10px 13px 10px 14px;border:2px solid #111;color:#111;font-weight:700;}   /* 왼쪽 +1 = `기` 오른쪽 빈 곳 1px 맞춤(11-29 실측 좌 24.3 · 우 25.3) */   /* 실행 = 진하게(2px · 굵게) */
