@@ -4,9 +4,11 @@
 
 바탕 = 확정된 홈 목업(output/mock_menu_home_us.html · _kr.html, 테마 CSS · JS 그대로).
 그 위에 PC 규칙 한 덩어리(CSS · JS)만 더한다. 모든 규칙은 `(min-width: 901px)` 안이라 폰 · 태블릿(900 이하)은 바탕과 한 글자도 다르지 않다.
-  ① 메뉴 = 화면 왼쪽 끝 위에서 아래까지(로고는 메뉴 맨 위), 가로 200 늘 펼침(접기 없음)
-  ② 본문 폭(--shell) = 760 (지금 980). 메뉴 오른쪽 남은 자리 가운데
-  ③ 헤더 오른쪽 메뉴 버튼 · 서랍 닫기 · 가림막은 PC 에서 쓰지 않음. `지난 리포트` 줄 링크는 이름 링크와 주소가 같아 PC 메뉴에선 뺌
+  ① 메뉴 = 가로 200 늘 펼침(접기 없음), 로고는 메뉴 맨 위. 화면 왼쪽에 붙이지 않고 본문과 20 띄움
+  ② 본문 폭(--shell) = 760 (지금 980). 메뉴 200 + 여백 20 + 본문 760 = 980 한 덩어리를 화면 가운데에
+  ③ 홈 카드 · 리포트 카드 묶음 = 1열(2열 배치 없음) · 시황 배너도 본문 폭 안(화면 끝까지 X)
+  ④ 본문 글자 한 단계 얇게 = PC 글자 테두리(-webkit-text-stroke 0.25px, build_theme.PC_STROKE) 뺌
+  ⑤ 헤더 오른쪽 메뉴 버튼 · 서랍 닫기 · 가림막은 PC 에서 쓰지 않음. `지난 리포트` 줄 링크는 이름 링크와 주소가 같아 PC 메뉴에선 뺌
 적용 때: PC_CSS → alphaflow-home.html 의 옛 PC 서랍 규칙(901 · 1420 has-bar) 자리, PC_JS → 메뉴 스크립트 끝.
 """
 import os
@@ -19,14 +21,23 @@ DST = {"us": "mock_pc_sidebar_us.html", "kr": "mock_pc_sidebar_kr.html"}
 PC_CSS = """
 /* PC 왼쪽 메뉴 · 본문 폭 760 — 901 이상만. 폰 · 태블릿 서랍은 위 규칙 그대로 */
 @media (min-width: 901px) {
-  :root { --side-w: 200px; --shell: 760px; }
-  body.has-bar { padding-left: var(--side-w); padding-right: 0 !important; }
+  :root { --side-w: 200px; --side-gap: 20px; --shell: 760px;
+    --side-x: max(12px, calc((100vw - var(--sbw, 0px) - var(--side-w) - var(--side-gap) - var(--shell)) / 2)); }   /* 메뉴 왼쪽 끝 = 980 덩어리를 가운데에 둔 자리 */
+  body.has-bar { padding-left: calc(var(--side-x) + var(--side-w) + var(--side-gap)); padding-right: var(--side-x) !important; -webkit-text-stroke: 0; }
+  body.has-bar .main-content, body.has-bar.item-view .main-content { max-width: var(--shell); padding-left: 0; padding-right: 0; }
+  body.has-bar .navbar { padding-left: 0; padding-right: 0; }
   body.has-bar .nav-toggle, body.has-bar .nav-close, body.has-bar .nav-overlay { display: none !important; }
+  /* 1열 — 홈 카드 · 리포트 카드 묶음 */
+  body.has-bar .home-cards, body.has-bar .briefing-main { grid-template-columns: minmax(0, 1fr); }
+  /* 시황 배너 · 그 아래 뉴스 띠 = 본문 폭 안, 둘이 한 덩어리로 위 · 아래 모서리 12 */
+  body.has-bar .cm-wide { margin-left: 0; margin-right: 0; border-radius: 12px 12px 0 0; overflow: hidden; }
+  body.has-bar .event-banner { box-shadow: none; clip-path: none; border-radius: 0 0 12px 12px; }
+  body.has-bar .cm-wide[hidden] + .event-banner { border-radius: 12px; }
   /* 로고 = 메뉴 맨 위 */
-  body.has-bar .navbar .logo { position: fixed; top: 0; left: 0; z-index: 46; width: var(--side-w); height: 64px; padding: 0 20px; box-sizing: border-box; overflow: hidden; }
+  body.has-bar .navbar .logo { position: fixed; top: 0; left: var(--side-x); z-index: 46; width: var(--side-w); height: 64px; padding: 0 20px; box-sizing: border-box; overflow: hidden; }
   body.has-bar .navbar .logo-full { width: 114px; height: 26px; }
   /* 메뉴 틀 */
-  html body.has-bar .menu-items { position: fixed; top: 0; left: 0; right: auto; bottom: 0; z-index: 45; width: var(--side-w) !important; padding: 64px 0 0; transform: none !important; transition: none; box-shadow: none !important; border-left: 0; border-right: 1px solid var(--border); overflow-x: hidden; overflow-y: auto; scrollbar-width: thin; }
+  html body.has-bar .menu-items { position: fixed; top: 0; left: var(--side-x); right: auto; bottom: 0; z-index: 45; width: var(--side-w) !important; padding: 64px 0 0; transform: none !important; transition: none; box-shadow: none !important; border: 0; background: transparent; overflow-x: hidden; overflow-y: auto; scrollbar-width: thin; }
   body.has-bar .menu-items .menu-me { position: static; padding: 4px 8px 8px; }
   body.has-bar .menu-items .menu-me-btn { width: 100%; height: 40px; padding: 0 12px; border-radius: 8px; font-size: 15px; gap: 10px; }
   body.has-bar .menu-items .menu-me-btn:hover { background: #F1F5F9; }
@@ -59,6 +70,9 @@ PC_JS = """
   if (!menu || !document.body.classList.contains('has-bar')) return;
   function onPc() { if (pc.matches && menu.classList.contains('is-open')) { var c = menu.querySelector('.nav-close'); if (c) c.click(); } }
   (pc.addEventListener ? pc.addEventListener('change', onPc) : pc.addListener(onPc));
+  /* 세로 스크롤바 폭(--sbw) — 100vw 에 스크롤바가 들어가 메뉴 · 본문 덩어리가 반 칸 밀리지 않게 */
+  function sbw() { document.documentElement.style.setProperty('--sbw', (window.innerWidth - document.documentElement.clientWidth) + 'px'); }
+  sbw(); window.addEventListener('resize', sbw); window.addEventListener('load', sbw);
 })();
 """
 

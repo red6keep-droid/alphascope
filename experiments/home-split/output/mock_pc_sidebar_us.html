@@ -3970,14 +3970,23 @@ body, body * { word-break: normal !important; overflow-wrap: break-word !importa
 
 /* PC 왼쪽 메뉴 · 본문 폭 760 — 901 이상만. 폰 · 태블릿 서랍은 위 규칙 그대로 */
 @media (min-width: 901px) {
-  :root { --side-w: 200px; --shell: 760px; }
-  body.has-bar { padding-left: var(--side-w); padding-right: 0 !important; }
+  :root { --side-w: 200px; --side-gap: 20px; --shell: 760px;
+    --side-x: max(12px, calc((100vw - var(--sbw, 0px) - var(--side-w) - var(--side-gap) - var(--shell)) / 2)); }   /* 메뉴 왼쪽 끝 = 980 덩어리를 가운데에 둔 자리 */
+  body.has-bar { padding-left: calc(var(--side-x) + var(--side-w) + var(--side-gap)); padding-right: var(--side-x) !important; -webkit-text-stroke: 0; }
+  body.has-bar .main-content, body.has-bar.item-view .main-content { max-width: var(--shell); padding-left: 0; padding-right: 0; }
+  body.has-bar .navbar { padding-left: 0; padding-right: 0; }
   body.has-bar .nav-toggle, body.has-bar .nav-close, body.has-bar .nav-overlay { display: none !important; }
+  /* 1열 — 홈 카드 · 리포트 카드 묶음 */
+  body.has-bar .home-cards, body.has-bar .briefing-main { grid-template-columns: minmax(0, 1fr); }
+  /* 시황 배너 · 그 아래 뉴스 띠 = 본문 폭 안, 둘이 한 덩어리로 위 · 아래 모서리 12 */
+  body.has-bar .cm-wide { margin-left: 0; margin-right: 0; border-radius: 12px 12px 0 0; overflow: hidden; }
+  body.has-bar .event-banner { box-shadow: none; clip-path: none; border-radius: 0 0 12px 12px; }
+  body.has-bar .cm-wide[hidden] + .event-banner { border-radius: 12px; }
   /* 로고 = 메뉴 맨 위 */
-  body.has-bar .navbar .logo { position: fixed; top: 0; left: 0; z-index: 46; width: var(--side-w); height: 64px; padding: 0 20px; box-sizing: border-box; overflow: hidden; }
+  body.has-bar .navbar .logo { position: fixed; top: 0; left: var(--side-x); z-index: 46; width: var(--side-w); height: 64px; padding: 0 20px; box-sizing: border-box; overflow: hidden; }
   body.has-bar .navbar .logo-full { width: 114px; height: 26px; }
   /* 메뉴 틀 */
-  html body.has-bar .menu-items { position: fixed; top: 0; left: 0; right: auto; bottom: 0; z-index: 45; width: var(--side-w) !important; padding: 64px 0 0; transform: none !important; transition: none; box-shadow: none !important; border-left: 0; border-right: 1px solid var(--border); overflow-x: hidden; overflow-y: auto; scrollbar-width: thin; }
+  html body.has-bar .menu-items { position: fixed; top: 0; left: var(--side-x); right: auto; bottom: 0; z-index: 45; width: var(--side-w) !important; padding: 64px 0 0; transform: none !important; transition: none; box-shadow: none !important; border: 0; background: transparent; overflow-x: hidden; overflow-y: auto; scrollbar-width: thin; }
   body.has-bar .menu-items .menu-me { position: static; padding: 4px 8px 8px; }
   body.has-bar .menu-items .menu-me-btn { width: 100%; height: 40px; padding: 0 12px; border-radius: 8px; font-size: 15px; gap: 10px; }
   body.has-bar .menu-items .menu-me-btn:hover { background: #F1F5F9; }
@@ -8742,6 +8751,9 @@ window.asTitleBack = function (ev, fallback) {
   if (!menu || !document.body.classList.contains('has-bar')) return;
   function onPc() { if (pc.matches && menu.classList.contains('is-open')) { var c = menu.querySelector('.nav-close'); if (c) c.click(); } }
   (pc.addEventListener ? pc.addEventListener('change', onPc) : pc.addListener(onPc));
+  /* 세로 스크롤바 폭(--sbw) — 100vw 에 스크롤바가 들어가 메뉴 · 본문 덩어리가 반 칸 밀리지 않게 */
+  function sbw() { document.documentElement.style.setProperty('--sbw', (window.innerWidth - document.documentElement.clientWidth) + 'px'); }
+  sbw(); window.addEventListener('resize', sbw); window.addEventListener('load', sbw);
 })();
 </script></body>
 </html>
