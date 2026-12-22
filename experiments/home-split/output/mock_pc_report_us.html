@@ -1944,8 +1944,15 @@ html.as-lock, html.as-lock body { overflow: hidden; }
   body.has-bar .home-cards > .rankings { grid-column: 1 / -1; }
   body.has-bar .home-cards > .study-banner { grid-column: auto; align-self: start; }   /* 주식 공부 배너 = 반 폭(그림 1110 × 344 비율 그대로) */
   /* 시황 배너 · 그 아래 뉴스 띠 = 반 폭 카드 한 장(테두리 · 모서리 12 · 그림자 = 홈 카드와 같게). 둘을 한 칸에 두려고 JS 가 .pc-hero 로 감싼다(PC 에서만) */
-  body.has-bar .pc-hero { display: flex; flex-direction: column; align-self: start; min-width: 0; }
+  body.has-bar .pc-hero { display: flex; flex-direction: column; min-width: 0; }
   body.has-bar .pc-hero:not(:has(> :not([hidden]))) { display: none; }   /* 시황 · 일정 둘 다 없는 날 = 빈칸 없이 */
+  /* 첫 줄 = 시황 배너 | Hot Issue · 증시 전망(위아래). 배너 높이 = 두 카드 + 사이 12, 그림은 비율 그대로 높이에 맞춰 키움(넘치는 오른쪽이 잘림 — 제목 글자가 왼쪽부터 시작해 첫머리를 살린다) */
+  body.has-bar .pc-hero { grid-column: 1; grid-row: 1 / span 2; align-self: stretch; }
+  body.has-bar #issue-col { grid-column: 2; grid-row: 1; }
+  body.has-bar #hypo-col { grid-column: 2; grid-row: 2; }
+  body.has-bar .pc-hero .cm-wide:not([hidden]) { flex: 1 1 auto; display: flex; flex-direction: column; min-height: 0; }
+  body.has-bar .pc-hero .cm-wide > a { flex: 1 1 auto; position: relative; min-height: 0; }
+  body.has-bar .pc-hero .cm-wide img { position: absolute; inset: 0; width: 100%; height: 100%; aspect-ratio: auto; object-fit: cover; object-position: left center; }
   body.has-bar .cm-wide { margin: 0; border: 1px solid #f3f4f6; border-bottom: 0; border-radius: 12px 12px 0 0; overflow: hidden; }
   body.has-bar .cm-wide:not(:has(+ .event-banner:not([hidden]))) { border-bottom: 1px solid #f3f4f6; border-radius: 12px; box-shadow: 0 10px 22.5px -5px rgba(0, 0, 0, .029), 0 8px 9px -6px rgba(0, 0, 0, .029); }
   body.has-bar .event-banner { margin-top: 0; clip-path: none; border: 1px solid #f3f4f6; border-top: 0; border-radius: 0 0 12px 12px; box-shadow: 0 10px 22.5px -5px rgba(0, 0, 0, .029), 0 8px 9px -6px rgba(0, 0, 0, .029); }
