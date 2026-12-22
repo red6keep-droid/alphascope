@@ -98,7 +98,7 @@ PC_CSS = """
   body.has-bar .home-cards .briefing, body.has-bar .home-cards .briefing-body, body.has-bar .home-cards .briefing-main { display: contents; }
   body.has-bar .home-cards > *, body.has-bar .briefing-main > .report-col[id], body.has-bar :is(#us-report-col, #kr-report-col, #nfpost-col, #column-col, #radar-col, #notable-col) { grid-column: span 2; }   /* 테마는 Newfact 글 · Column · 주목할 종목을 한 줄 전체로 — 여기선 반 폭 */
   body.has-bar .home-cards > .rankings { grid-column: 1 / -1; }
-  body.has-bar .home-cards :is(.report-col, .rankings) { box-shadow: none; border-color: #DBDCDD; }   /* 카드 = 그림자 없음 · 테두리 #F3F4F6 → 10% 진하게(design_kit.darken 0.1) */
+  body.has-bar .home-cards :is(.report-col, .rankings) { box-shadow: none; border-color: #E5E7EB; }   /* 카드 = 그림자 없음 · 테두리 = 카드 안 구분선 색(제목 줄 아래 선 #E5E7EB) */
   body.has-bar .home-cards .study-banner a { box-shadow: none; }
   body.has-bar .home-cards > .study-banner { align-self: start; }   /* 주식 공부 배너 = 반 폭(그림 1110 × 344 비율 그대로) */
   /* 시황 배너 · 그 아래 일정 띠 = 카드 한 장(테두리 · 모서리 12 = 홈 카드와 같게, 그림자 없음). 둘을 한 칸에 두려고 JS 가 .pc-hero 로 감싼다(PC 에서만) */
@@ -107,10 +107,10 @@ PC_CSS = """
   body.has-bar #issue-col { grid-column: 4; grid-row: 1; }
   body.has-bar #hypo-col { grid-column: 4; grid-row: 2; }
   body.has-bar :is(#issue-col, #hypo-col) .ib { padding-top: 7px; padding-bottom: 6px; }
-  body.has-bar .cm-wide { margin: 0; border: 1px solid #DBDCDD; border-bottom: 0; border-radius: 12px 12px 0 0; overflow: hidden; }
-  body.has-bar .cm-wide:not(:has(+ .event-banner:not([hidden]))) { border-bottom: 1px solid #DBDCDD; border-radius: 12px; }
-  body.has-bar .event-banner { margin-top: 0; clip-path: none; box-shadow: none; border: 1px solid #DBDCDD; border-top: 0; border-radius: 0 0 12px 12px; }
-  body.has-bar .cm-wide[hidden] + .event-banner { border-top: 1px solid #DBDCDD; border-radius: 12px; }
+  body.has-bar .cm-wide { margin: 0; border: 1px solid #E5E7EB; border-bottom: 0; border-radius: 12px 12px 0 0; overflow: hidden; }
+  body.has-bar .cm-wide:not(:has(+ .event-banner:not([hidden]))) { border-bottom: 1px solid #E5E7EB; border-radius: 12px; }
+  body.has-bar .event-banner { margin-top: 0; clip-path: none; box-shadow: none; border: 1px solid #E5E7EB; border-top: 0; border-radius: 0 0 12px 12px; }
+  body.has-bar .cm-wide[hidden] + .event-banner { border-top: 1px solid #E5E7EB; border-radius: 12px; }
   /* 로고 = 메뉴 맨 위, 머리 줄과 같은 높이 */
   body.has-bar .navbar .logo { position: fixed; top: 0; left: var(--side-x); z-index: 51; width: var(--side-w); height: var(--head-h); padding: 0 20px; box-sizing: border-box; overflow: hidden; }
   body.has-bar .navbar .logo-full { width: 114px; height: 26px; }
