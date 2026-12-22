@@ -17,7 +17,7 @@
   ⑥ 메뉴 맨 아래 = 소개 · 이용약관 · 개인정보처리방침 · 문의(점으로 잇기)(홈은 푸터에 같은 줄이 있어 뺌) · 글 속 단락 제목 위 여백 48
   ⑦ 가로로 넘치는 탭 줄 = 누른 탭을 줄 가운데로 옮김(JS) — 오른쪽에 가려진 탭도 고를 수 있게
   ⑩ 그래프 `넘겨 보기` 안내 앞 = 테두리 있는 ‹ › 버튼(눌러 넘김 · 끝에 닿은 쪽 흐리게), 안내 앞 글자 `‹` 는 PC 에서만 숨김 · 폰 · 태블릿은 `‹ 넘겨 보기` 그대로
-  ⑧ 헤더 오른쪽 메뉴 버튼 · 서랍 닫기 · 가림막은 PC 에서 쓰지 않음. `지난 리포트` 줄 링크는 이름 링크와 주소가 같아 PC 메뉴에선 뺌
+  ⑧ 헤더 오른쪽 메뉴 버튼 · 서랍 닫기 · 가림막은 PC 에서 쓰지 않음. `지난 리포트 · 지난 시황 · 지난 발언`(글 목록)은 이름(누르면 최신 글) 바로 아래 줄로
 적용 때: PC_CSS → alphaflow-home.html 의 옛 PC 서랍 규칙(901 · 1420 has-bar) 자리, PC_JS → 메뉴 스크립트 끝.
 """
 import os
@@ -148,7 +148,12 @@ PC_CSS = """
   /* 줄 — 글자 14 */
   body.has-bar .menu-items .menu-row, body.has-bar .menu-items .menu-acc { border-bottom: 0; padding: 0 8px; }
   body.has-bar .menu-items .menu-row + .menu-row, body.has-bar .menu-items .menu-acc, body.has-bar .menu-items .menu-acc + .menu-row { margin-top: 2px; }
-  body.has-bar .menu-items .menu-past { display: none; }
+  /* 지난 리포트 · 지난 시황 · 지난 발언 = 이름 줄 바로 아래 한 줄(하위 줄 꼴 · 글자 13 회색). 이름은 누르면 최신 글, 이 줄은 글 목록이라 둘 다 둔다.
+     폭 200 에 이름과 한 줄로는 안 들어가(미국 증시 리포트 + 지난 리포트 ≈ 215) 아래 줄로 */
+  body.has-bar .menu-items .menu-row:has(> .menu-past) { flex-wrap: wrap; }
+  body.has-bar .menu-items .menu-row:has(> .menu-past) > .nav-item { flex: 1 0 100%; }
+  body.has-bar .menu-items .menu-past { flex: 0 0 100%; box-sizing: border-box; height: 30px; padding: 0 12px 0 40px; border-radius: 8px; color: #6B7280; font-size: 13px; line-height: 20px; white-space: nowrap; }
+  body.has-bar .menu-items .menu-past:hover { background: #F1F5F9; color: #111; }
   body.has-bar .menu-items .menu-row .nav-item, body.has-bar .menu-items .menu-acc summary { gap: 10px; height: 38px; padding: 0 12px !important; border-radius: 8px; font-size: 14px !important; line-height: 20px !important; font-weight: 500; white-space: nowrap; }
   body.has-bar .menu-items .menu-row .nav-item:hover, body.has-bar .menu-items .menu-acc summary:hover, body.has-bar .menu-items .menu-acc-b .nav-item:hover { background: #F1F5F9; }
   body.has-bar .menu-items .nav-item.is-here { background: #F1F5F9; box-shadow: none; font-weight: 700; }

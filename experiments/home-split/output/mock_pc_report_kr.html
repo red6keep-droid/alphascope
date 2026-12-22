@@ -2011,7 +2011,12 @@ body, body * { word-break: normal !important; overflow-wrap: break-word !importa
   /* 줄 — 글자 14 */
   body.has-bar .menu-items .menu-row, body.has-bar .menu-items .menu-acc { border-bottom: 0; padding: 0 8px; }
   body.has-bar .menu-items .menu-row + .menu-row, body.has-bar .menu-items .menu-acc, body.has-bar .menu-items .menu-acc + .menu-row { margin-top: 2px; }
-  body.has-bar .menu-items .menu-past { display: none; }
+  /* 지난 리포트 · 지난 시황 · 지난 발언 = 이름 줄 바로 아래 한 줄(하위 줄 꼴 · 글자 13 회색). 이름은 누르면 최신 글, 이 줄은 글 목록이라 둘 다 둔다.
+     폭 200 에 이름과 한 줄로는 안 들어가(미국 증시 리포트 + 지난 리포트 ≈ 215) 아래 줄로 */
+  body.has-bar .menu-items .menu-row:has(> .menu-past) { flex-wrap: wrap; }
+  body.has-bar .menu-items .menu-row:has(> .menu-past) > .nav-item { flex: 1 0 100%; }
+  body.has-bar .menu-items .menu-past { flex: 0 0 100%; box-sizing: border-box; height: 30px; padding: 0 12px 0 40px; border-radius: 8px; color: #6B7280; font-size: 13px; line-height: 20px; white-space: nowrap; }
+  body.has-bar .menu-items .menu-past:hover { background: #F1F5F9; color: #111; }
   body.has-bar .menu-items .menu-row .nav-item, body.has-bar .menu-items .menu-acc summary { gap: 10px; height: 38px; padding: 0 12px !important; border-radius: 8px; font-size: 14px !important; line-height: 20px !important; font-weight: 500; white-space: nowrap; }
   body.has-bar .menu-items .menu-row .nav-item:hover, body.has-bar .menu-items .menu-acc summary:hover, body.has-bar .menu-items .menu-acc-b .nav-item:hover { background: #F1F5F9; }
   body.has-bar .menu-items .nav-item.is-here { background: #F1F5F9; box-shadow: none; font-weight: 700; }
