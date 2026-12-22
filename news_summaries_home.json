@@ -3311,7 +3311,7 @@
  },
  "a0a60adf8ee4": {
   "lines": [
-   "의회, 테러 및 전쟁 관련 예측 시장 이벤트 계약 금지 법안 가결"
+   "미국 의회의 테러와 전쟁 등 예측 시장 계약 금지 법안 통과"
   ],
   "tags": [
    {
@@ -3319,13 +3319,14 @@
     "tickers": [],
     "sector": null,
     "issue": "REGULATION",
-    "dir": "negative",
+    "dir": "positive",
     "stage": "done"
    }
   ],
   "model": "gemini-3.5-flash-lite",
-  "at": "2026-12-21T21:46:54.489437+00:00",
-  "n_src": 900
+  "at": "2026-12-22T12:46:54.378064+00:00",
+  "n_src": 900,
+  "retry": true
  },
  "61edfb8c4c28": {
   "lines": [
@@ -3577,6 +3578,318 @@
   ],
   "model": "gemini-3.5-flash-lite",
   "at": "2026-12-21T21:47:17.780693+00:00",
+  "n_src": 900
+ },
+ "97722fd83e82": {
+  "lines": [
+   "티모시 샬라메의 인공지능 규제 촉구 발언",
+   "민주당 의원들의 인공지능 안전장치 도입 지지"
+  ],
+  "tags": [
+   {
+    "scope": "sector",
+    "tickers": [],
+    "sector": "XLC",
+    "issue": "REGULATION",
+    "dir": "positive",
+    "stage": "done"
+   },
+   {
+    "scope": "sector",
+    "tickers": [],
+    "sector": "XLC",
+    "issue": "REGULATION",
+    "dir": "positive",
+    "stage": "done"
+   }
+  ],
+  "model": "gemini-3.5-flash-lite",
+  "at": "2026-12-22T12:46:48.817786+00:00",
+  "n_src": 900
+ },
+ "6ece87378fe6": {
+  "lines": [
+   "10년물 미 국채 수익률 5% 상회 기록",
+   "30년물 미 국채 수익률 5.393% 기록",
+   "2년물 미 국채 수익률 4.854% 기록"
+  ],
+  "tags": [
+   {
+    "scope": "market",
+    "tickers": [],
+    "sector": null,
+    "issue": "RATES_FED",
+    "dir": "neutral",
+    "stage": "done"
+   },
+   {
+    "scope": "market",
+    "tickers": [],
+    "sector": null,
+    "issue": "RATES_FED",
+    "dir": "neutral",
+    "stage": "done"
+   },
+   {
+    "scope": "market",
+    "tickers": [],
+    "sector": null,
+    "issue": "RATES_FED",
+    "dir": "neutral",
+    "stage": "done"
+   }
+  ],
+  "model": "gemini-3.5-flash-lite",
+  "at": "2026-12-22T12:46:48.817786+00:00",
+  "n_src": 900
+ },
+ "cdf16b51bf20": {
+  "lines": [
+   "미 하원의 대중국 반도체 수출 통제 법안 가결",
+   "엔비디아 주가 시간외 거래에서 4.9% 하락",
+   "AMD 주가 시간외 거래에서 4.8% 하락",
+   "미 하원의 수출 통제 법안 찬성 331표 기록"
+  ],
+  "tags": [
+   {
+    "scope": "sector",
+    "tickers": [],
+    "sector": "SMH",
+    "issue": "TARIFF_TRADE",
+    "dir": "negative",
+    "stage": "done"
+   },
+   {
+    "scope": "stock",
+    "tickers": [
+     "NVDA"
+    ],
+    "sector": "SMH",
+    "issue": "MARKET_STRUCTURE",
+    "dir": "neutral",
+    "stage": "done",
+    "price": true
+   },
+   {
+    "scope": "stock",
+    "tickers": [
+     "AMD"
+    ],
+    "sector": "SMH",
+    "issue": "MARKET_STRUCTURE",
+    "dir": "neutral",
+    "stage": "done",
+    "price": true
+   },
+   {
+    "scope": "sector",
+    "tickers": [],
+    "sector": "SMH",
+    "issue": "TARIFF_TRADE",
+    "dir": "neutral",
+    "stage": "done"
+   }
+  ],
+  "model": "gemini-3.5-flash-lite",
+  "at": "2026-12-22T12:46:48.817786+00:00",
+  "n_src": 900
+ },
+ "ebc48cc9bf58": {
+  "lines": [
+   "앤트로픽의 클로드 신규 모델 2개 공개",
+   "오픈에이아이의 GPT-6.2 사이버 모델 공개"
+  ],
+  "tags": [
+   {
+    "scope": "sector",
+    "tickers": [],
+    "sector": "SMH",
+    "issue": "EARNINGS",
+    "dir": "positive",
+    "stage": "done"
+   },
+   {
+    "scope": "sector",
+    "tickers": [],
+    "sector": "SMH",
+    "issue": "EARNINGS",
+    "dir": "positive",
+    "stage": "done"
+   }
+  ],
+  "model": "gemini-3.5-flash-lite",
+  "at": "2026-12-22T12:46:50.318650+00:00",
+  "n_src": 900
+ },
+ "5e52510a4d42": {
+  "lines": [
+   "나토 동맹국의 노르딕 총력 방어 모델 연구",
+   "핀란드의 러시아 국경 800마일 (예상)"
+  ],
+  "tags": [
+   {
+    "scope": "market",
+    "tickers": [],
+    "sector": null,
+    "issue": "GEOPOLITICS",
+    "dir": "positive",
+    "stage": "talk"
+   },
+   {
+    "scope": "market",
+    "tickers": [],
+    "sector": null,
+    "issue": "GEOPOLITICS",
+    "dir": "neutral",
+    "stage": "done"
+   }
+  ],
+  "model": "gemini-3.5-flash-lite",
+  "at": "2026-12-22T12:46:50.318650+00:00",
+  "n_src": 900
+ },
+ "6fd435539b5c": {
+  "lines": [
+   "SAP의 피그먼트 인수 협상 진행",
+   "피그먼트 인수 금액 30억 달러",
+   "SAP의 주가 올해 약 9% 하락"
+  ],
+  "tags": [
+   {
+    "scope": "sector",
+    "tickers": [],
+    "sector": "XLK",
+    "issue": "CORP_EVENT",
+    "dir": "positive",
+    "stage": "talk"
+   },
+   {
+    "scope": "sector",
+    "tickers": [],
+    "sector": "XLK",
+    "issue": "CORP_EVENT",
+    "dir": "neutral",
+    "stage": "talk"
+   },
+   {
+    "scope": "sector",
+    "tickers": [],
+    "sector": "XLK",
+    "issue": "MARKET_STRUCTURE",
+    "dir": "neutral",
+    "stage": "done",
+    "price": true
+   }
+  ],
+  "model": "gemini-3.5-flash-lite",
+  "at": "2026-12-22T12:46:50.318650+00:00",
+  "n_src": 900
+ },
+ "dfbd13412c74": {
+  "lines": [
+   "2027년 아시아 상업용 보험 요금 압박 지속 전망",
+   "2026년 자연재해와 지정학적 혼란 발생",
+   "2026년 비손해보험사 수익성 유지"
+  ],
+  "tags": [
+   {
+    "scope": "sector",
+    "tickers": [],
+    "sector": "XLF",
+    "issue": "MARKET_STRUCTURE",
+    "dir": "negative",
+    "stage": "talk"
+   },
+   {
+    "scope": "sector",
+    "tickers": [],
+    "sector": "XLF",
+    "issue": "GEOPOLITICS",
+    "dir": "negative",
+    "stage": "done"
+   },
+   {
+    "scope": "sector",
+    "tickers": [],
+    "sector": "XLF",
+    "issue": "EARNINGS",
+    "dir": "positive",
+    "stage": "done"
+   }
+  ],
+  "model": "gemini-3.5-flash-lite",
+  "at": "2026-12-22T12:46:52.738859+00:00",
+  "n_src": 900
+ },
+ "ac4a81b12381": {
+  "lines": [
+   "미국 상원 연례 국방법안 추진 표결 4표 차 부결"
+  ],
+  "tags": [
+   {
+    "scope": "market",
+    "tickers": [],
+    "sector": null,
+    "issue": "FISCAL_POLITICS",
+    "dir": "negative",
+    "stage": "done"
+   }
+  ],
+  "model": "gemini-3.5-flash-lite",
+  "at": "2026-12-22T12:46:52.738859+00:00",
+  "n_src": 900
+ },
+ "50fbc366eaa0": {
+  "lines": [
+   "나이키, 케빈 듀란트와 평생 후원 계약 해지 발표",
+   "양측의 파트너십 기간 20년 육박",
+   "나이키 시그니처 농구화 19개 출시"
+  ],
+  "tags": [
+   null,
+   null,
+   null
+  ],
+  "model": "gemini-3.5-flash-lite",
+  "at": "2026-12-22T12:46:52.738859+00:00",
+  "n_src": 900
+ },
+ "64960752b773": {
+  "lines": [
+   "중국 기준 10년물 국채 금리의 역대 최저 수준 하락"
+  ],
+  "tags": [
+   {
+    "scope": "market",
+    "tickers": [],
+    "sector": null,
+    "issue": "MARKET_STRUCTURE",
+    "dir": "neutral",
+    "stage": "done"
+   }
+  ],
+  "model": "gemini-3.5-flash-lite",
+  "at": "2026-12-22T12:46:54.378064+00:00",
+  "n_src": 900
+ },
+ "dbf4e46564c3": {
+  "lines": [
+   "아마존과 인스틴트의 인공지능 쇼핑 제휴 체결"
+  ],
+  "tags": [
+   {
+    "scope": "stock",
+    "tickers": [
+     "AMZN"
+    ],
+    "sector": "XLY",
+    "issue": "AI_CAPEX",
+    "dir": "positive",
+    "stage": "done"
+   }
+  ],
+  "model": "gemini-3.5-flash-lite",
+  "at": "2026-12-22T12:46:54.378064+00:00",
   "n_src": 900
  }
 }

@@ -1,154 +1,171 @@
 {
-  "updated_at": "2026-12-21 21:47:17 UTC",
+  "updated_at": "2026-12-22 12:46:54 UTC",
   "items": [
     {
-      "title": "House passes AI export control bills, sending them to Trump amid Nvidia scandal fallout",
+      "title": "Timothée Chalamet draws praise from Democrats after his 'SNL' call for AI guardrails",
       "source": "CNBC",
-      "link": "https://www.cnbc.com/2026/12/21/house-ai-chip-export-control-nvidia.html",
-      "published": "2026-12-21 21:37:21",
-      "title_ko": "하원, 엔비디아 스캔들 여파 속 트럼프에게 AI 수출 통제 법안 통과시켜",
-      "summary_ko": "의원들, 중국의 첨단 AI 칩 접근 제한 강화 추진",
+      "link": "https://www.cnbc.com/2026/12/21/timothee-chalamet-snl-ai-guardrails-schumer-warren.html",
+      "published": "2026-12-22 12:36:52",
+      "title_ko": "티모시 샬라메, 'SNL'서 인공지능 안전장치 촉구해 민주당으로부터 칭찬 받아",
+      "summary_ko": "티모시 샬라메, SNL 게스트 호스팅 마지막 순간에 인공지능 안전장치 주장",
       "lines": [
-        "하원, 중국 대상 첨단 AI 칩 수출 통제 법안 331표 대 0표로 가결",
-        "상원, 중국 AI 칩 접근 제한 법안 만장일치 통과"
+        "티모시 샬라메의 인공지능 규제 촉구 발언",
+        "민주당 의원들의 인공지능 안전장치 도입 지지"
       ]
     },
     {
-      "title": "Congress passes bill to ban prediction market event contracts on terrorism, death, war & military operations",
-      "title_ko": "테러·죽음·전쟁·군사 작전 관련 예측 시장 이벤트 계약 금지 법안 통과시킨 의회",
-      "summary_ko": "30세를 앞둔 Z세대, 어른이 될 준비를 느끼다. 세상이 과연 허락할까?",
+      "title": "10-year yield remains above 5% as investors look ahead to a key inflation gauge",
       "source": "CNBC",
-      "link": "https://www.cnbc.com/2026/12/21/congress-passes-first-prediction-market-bill.html",
-      "published": "2026-12-21 21:13:10",
-      "tag": "그 밖",
-      "bundle": 4,
+      "link": "https://www.cnbc.com/2026/12/22/us-treasury-yields-investors-key-inflation-gauge.html",
+      "published": "2026-12-22 12:29:11",
+      "title_ko": "핵심 인플레이션 지표를 주시하는 투자자들 속에서 5% 상회하는 10년물 국채 금리",
+      "summary_ko": "휴일 단축 거래 주간 속 주요 인플레이션 지표 발표를 앞두고 미 국채 금리 보합세 기록",
       "lines": [
-        "테러·죽음·전쟁·군사 작전 관련 예측 시장 이벤트 계약 금지 법안 통과시킨 의회",
-        "30세를 앞둔 Z세대, 어른이 될 준비를 느끼다. 세상이 과연 허락할까?",
-        "4일 연속 상승을 노리는 시장과 외부 AI 에이전트를 허용하는 아마존",
-        "이 의료기기 제조사의 주가가 실적이 개선되는 동안 저렴한 이유와 거래 방법"
+        "10년물 미 국채 수익률 5% 상회 기록",
+        "30년물 미 국채 수익률 5.393% 기록",
+        "2년물 미 국채 수익률 4.854% 기록"
       ]
     },
     {
-      "title": "10-year Treasury yield retakes 5%. Here’s why it’s rising before the holidays",
+      "title": "Chip stocks fall after House passes bill tightening AI export controls",
       "source": "CNBC",
-      "link": "https://www.cnbc.com/2026/12/21/treasury-yields-holiday-shortened-week.html",
-      "published": "2026-12-21 21:07:17",
-      "title_ko": "5% 재돌파한 10년물 국채 금리, 휴일 앞두고 상승하는 이유",
-      "summary_ko": "주요 인플레이션 지표 발표와 휴일 단축 거래 주간을 앞두고 미국 국채 금리 상승",
+      "link": "https://www.cnbc.com/2026/12/22/asml-us-export-chip-rules-match-act-china.html",
+      "published": "2026-12-22 12:26:53",
+      "title_ko": "하원이 AI 수출 통제 강화 법안을 통과시킨 후 하락하는 반도체 주가",
+      "summary_ko": "ASML, 미 의회 입법으로 중국 내 칩 제조 장비 서비스 제공 능력 제한 및 중국산 대체재 촉진 우려 표명",
       "lines": [
-        "10년물 미국 국채 금리 5% 재돌파",
-        "30년물 국채 금리 3bp 상승한 5.403% 기록",
-        "2년물 국채 금리 4bp 이상 오른 4.86% 기록 (예상)"
+        "미 하원의 대중국 반도체 수출 통제 법안 가결",
+        "엔비디아 주가 시간외 거래에서 4.9% 하락",
+        "AMD 주가 시간외 거래에서 4.8% 하락",
+        "미 하원의 수출 통제 법안 찬성 331표 기록"
       ]
     },
     {
-      "title": "Capital One to buy Cars.com for about $993 million",
+      "title": "OpenAI and Anthropic end year with dizzying number of model rollouts, setting stage for chaotic 2027",
       "source": "CNBC",
-      "link": "https://www.cnbc.com/2026/12/21/capital-one-cars-dot-com-acquisition.html",
-      "published": "2026-12-21 21:05:55",
-      "title_ko": "캐피털 원, 약 9억 9,300만 달러에 카스닷컴 인수",
-      "summary_ko": "이번 인수를 통해 캐피털 원 오토의 포트폴리오는 오토 내비게이터와 딜러 내비게이터를 넘어 확장",
+      "link": "https://www.cnbc.com/2026/12/22/openai-anthropic-prep-for-chaotic-2027-with-numerous-model-rollouts.html",
+      "published": "2026-12-22 12:00:01",
+      "title_ko": "혼란스러운 2027년의 무대를 세우며 엄청난 수의 모델 출시로 한 해를 마무리하는 오픈AI와 앤트로픽",
+      "summary_ko": "연말 사이버 보안 우려 고조 속 주요 AI 모델 기업들의 모델 출시 속도 가속화",
       "lines": [
-        "캐피털 원의 카스닷컴 9억 9300만 달러 인수 합의 발표",
-        "주당 17달러 규모의 전액 현금 거래 진행",
-        "카스닷컴 월간 이용자 2400만 명 돌파"
+        "앤트로픽의 클로드 신규 모델 2개 공개",
+        "오픈에이아이의 GPT-6.2 사이버 모델 공개"
       ]
     },
     {
-      "title": "SpaceX shares hit Trump Accounts on Monday, earlier than expected",
+      "title": "Inside the Nordics’ ‘total defense’ model, as the rest of the world takes notice",
       "source": "CNBC",
-      "link": "https://www.cnbc.com/2026/12/21/spacex-trump-accounts.html",
-      "published": "2026-12-21 21:04:44",
-      "title_ko": "예상보다 빠르게 월요일 트럼프 계좌에 반영된 스페이스X 주식",
-      "summary_ko": "트럼프 계좌 보유자들이 스페이스X 주식의 첫 광범위한 배분을 받기 시작",
+      "link": "https://www.cnbc.com/2026/12/22/nordics-total-defense-cyberattacks-hybrid-warfare.html",
+      "published": "2026-12-22 09:23:27",
+      "title_ko": "세계의 주목을 받는 북유럽의 총체적 방위 모델 내부",
+      "summary_ko": "사이버 공격과 사보타주가 협력과 회복력, 장기 대비에 기반한 북유럽 모델 연구를 촉발",
       "lines": [
-        "트럼프 계좌 보유자 대상 스페이스X 주식 배포 시작",
-        "미 재무부의 임시 규정 발표"
+        "나토 동맹국의 노르딕 총력 방어 모델 연구",
+        "핀란드의 러시아 국경 800마일 (예상)"
       ]
     },
     {
-      "title": "Anthropic and OpenAI announce new models as safety debate intensifies",
-      "source": "CNBC",
-      "link": "https://www.cnbc.com/2026/12/21/anthropic-claude-opus-sonnet-5-6-models.html",
-      "published": "2026-12-21 20:57:21",
-      "title_ko": "안트로픽과 오픈에이아이의 신모델 발표와 심화되는 안전성 논쟁",
-      "summary_ko": "선두 AI 연구소들의 신모델 공개는 안트로픽의 새로운 안전장치 반발 속에서 진행",
-      "lines": [
-        "앤트로픽과 오픈에이아이의 신규 인공지능 모델 발표",
-        "오픈에이아이의 지피티-6.2 사이버 모델 공개"
-      ]
-    },
-    {
-      "title": "Nvidia CEO Jensen Huang vows to work ‘tirelessly’ to regain trust. Here's his holiday letter to employees",
-      "source": "CNBC",
-      "link": "https://www.cnbc.com/2026/12/21/nvidia-jensen-huang-holiday-letter-employees-trust.html",
-      "published": "2026-12-21 20:09:14",
-      "title_ko": "신뢰 회복 위해 '지칠 줄 모르고' 일하겠다는 엔비디아 CEO 젠슨 황의 직원 서한",
-      "summary_ko": "젠슨 황은 엔비디아 직원들에게 신뢰를 되찾기 위해 노력하겠다고 언급",
-      "lines": [
-        "젠슨 황 엔비디아 CEO, 직원 신뢰 회복 위해 노력 약속",
-        "젠슨 황, 월요일 직원 대상 휴일 이메일 발송",
-        "젠슨 황, 외설 스캔들 이후 약 1개월 만에 CEO 복귀"
-      ]
-    },
-    {
-      "title": "Christmas tree indicator points to cautious consumer spending",
-      "source": "CNBC",
-      "link": "https://www.cnbc.com/2026/12/21/christmas-tree-sales-holiday-spending-2026.html",
-      "published": "2026-12-21 20:02:08",
-      "title_ko": "크리스마스 트리 지표가 시사하는 신중한 소비자 지출",
-      "summary_ko": "느린 시작을 만회하기 위한 막판 구매 급증 발생",
-      "lines": [
-        "10월 개인소비지출 가격지수 전년 대비 3.8% 상승 (예상)",
-        "올해 미국 크리스마스 트리 지출 64억 달러 전망",
-        "울프 리서치, 소비자 지출 신중 기조 조사 결과 발표"
-      ]
-    },
-    {
-      "title": "How wealthy investors use stock market volatility to save on taxes",
-      "source": "CNBC",
-      "link": "https://www.cnbc.com/2026/12/21/how-wealthy-investors-use-stock-market-volatility-to-save-on-taxes.html",
-      "published": "2026-12-21 19:09:18",
-      "title_ko": "부유한 투자자들이 주식 시장 변동성을 이용해 세금을 절약하는 방법",
-      "summary_ko": "시장 변동성은 손실을 상쇄하고 세금 부담을 줄일 더 많은 기회를 제공",
-      "lines": [
-        "S&P 500 지수 연중 고점 대비 약 11% 하락",
-        "S&P 500 정보기술 섹터 연중 고점 대비 23% 하락"
-      ]
-    },
-    {
-      "title": "연준 금리 인상 신중론",
-      "title_ko": "연준 금리 인상 신중론",
-      "summary_ko": "연준은 인플레이션과 경제 지표 둔화를 고려해 향후 금리 결정에 신중을 기해야 ",
-      "source": "CNBC",
-      "link": "https://www.youtube.com/watch?v=N-wwUD-SVH4",
-      "published": "2026-12-21 13:13:10",
-      "kind": "media",
-      "tag": "금리 · 연준",
-      "direction": "neutral",
-      "n_channels": 3,
-      "lines": [
-        "4분기 GDP 성장률 약 2%로 둔화 예상",
-        "12월 CPI 마이너스 기록 가능성",
-        "와튼 스쿨 제레미 시겔 발언 : 연준의 공격적인 금리 인상은 과도한 긴축 위험 존재",
-        "와튼 스쿨 제레미 시겔 발언 : 인플레이션 및 주거비 하락 데이터 고려해 신중한 결정 필요"
-      ]
-    },
-    {
-      "title": "미 상원 AI 칩 수출 통제 법안 통과",
-      "title_ko": "미 상원 AI 칩 수출 통제 법안 통과",
-      "summary_ko": "미 상원이 중국의 첨단 AI 기술 접근을 제한하는 수출 통제 법안을 통과시켰",
-      "source": "블룸버그",
-      "link": "https://www.youtube.com/watch?v=GjdYUgFKi30",
-      "published": "2026-12-21 12:48:16",
+      "title": "미국 반도체 수출 통제",
+      "title_ko": "미국 반도체 수출 통제",
+      "summary_ko": "미국의 대중국 반도체 수출 통제는 단기적으로 국내 반도체 장비 업체에 타격을 줄 수 있으나, 장기적으로는 중국의 공급 과잉 시기를 늦추는 효과가 있음",
+      "source": "SBS Biz 증시인사이트",
+      "link": "https://www.youtube.com/watch?v=b0nCA5Myows",
+      "published": "2026-12-22 09:00:10",
       "kind": "media",
       "tag": "규제 · 산업정책",
       "direction": "negative",
-      "n_channels": 2,
+      "n_channels": 4,
       "lines": [
-        "미 상원, 중국의 첨단 AI 칩 및 장비 접근 제한 법안 통과",
-        "블룸버그 인텔리전스 애널리스트 발언 : 이번 규제는 이미 예상되었던 바로 속도가 더 빨라진 것임"
+        "미국 상하원 반도체 수출 통제법 통과",
+        "FAI 자산관리 대표 발언 : 국내 반도체 장비 업체들의 대중국 수출 제한으로 인한 타격 불가피",
+        "엠 인베스트먼트 대표 발언 : 중국 기업의 증설 차질로 인한 공급 과잉 시기 지연은 호재로 작용 가능"
+      ]
+    },
+    {
+      "title": "미 국채 금리 및 금리 인하 기대",
+      "title_ko": "미 국채 금리 및 금리 인하 기대",
+      "summary_ko": "금리 부담이 여전하지만, 내년 하반기 금리 안정화가 확인되면 시장은 반등할 수 있음",
+      "source": "SBS Biz 증시인사이트",
+      "link": "https://www.youtube.com/watch?v=b0nCA5Myows",
+      "published": "2026-12-22 09:00:10",
+      "kind": "media",
+      "tag": "금리 · 연준",
+      "direction": "positive",
+      "n_channels": 3,
+      "lines": [
+        "미 10년물 국채 금리 5% 상회",
+        "FAI 자산관리 대표 발언 : 내년 하반기 금리 방향성 확정 시 시장 반등 가능성"
+      ]
+    },
+    {
+      "title": "SAP looks to catch up in AI with Pigment deal. Source puts price at $3 billion",
+      "source": "CNBC",
+      "link": "https://www.cnbc.com/2026/12/22/sap-agrees-to-buy-ai-business-planning-startup-pigment.html",
+      "published": "2026-12-22 08:03:00",
+      "title_ko": "피그먼트 인수로 AI 분야 따라잡기에 나서는 SAP, 소식통이 밝힌 가격은 30억 달러",
+      "summary_ko": "클라우드 포트폴리오 구축에 수백억 달러를 지출한 SAP가 AI 분야 비중 확대 목적 자금 집행",
+      "lines": [
+        "SAP의 피그먼트 인수 협상 진행",
+        "피그먼트 인수 금액 30억 달러",
+        "SAP의 주가 올해 약 9% 하락"
+      ]
+    },
+    {
+      "title": "AI발 인플레이션 및 반도체 수요",
+      "title_ko": "AI발 인플레이션 및 반도체 수요",
+      "summary_ko": "AI 인프라 투자 열풍이 반도체 물가 상승을 견인하고 있으며, 이는 당분간 인플레이션 압력으로 작용할 전망입니",
+      "source": "매경TV 뉴스",
+      "link": "https://www.youtube.com/watch?v=qVY41732Ymg",
+      "published": "2026-12-22 07:59:48",
+      "kind": "media",
+      "tag": "AI 투자 · 반도체 수요",
+      "direction": "neutral",
+      "n_channels": 3,
+      "lines": [
+        "11월 미국 생산자 물가 중 반도체·컴퓨터·전자기기 부문 전월 대비 10% 이상 상승",
+        "피나클 경제연구소 대표 발언 : AI로 인한 물가 압력은 적어도 내년 상반기까지 지속될 것으로 봄"
+      ]
+    },
+    {
+      "title": "The price of risk: Insurers' 2027 outlook amid hurricanes, war and El Niño",
+      "source": "CNBC",
+      "link": "https://www.cnbc.com/2026/12/22/insurers-outlook-hurricanes-war-el-nino.html",
+      "published": "2026-12-22 05:53:00",
+      "title_ko": "위험의대가: 허리케인과 전쟁, 엘니뇨 속 보험사들의 2027년 전망",
+      "summary_ko": "재난 및 지정학적 리스크 지속 속 전문가들이 2027년 아시아 전역의 보험료 압박 전망 제기",
+      "lines": [
+        "2027년 아시아 상업용 보험 요금 압박 지속 전망",
+        "2026년 자연재해와 지정학적 혼란 발생",
+        "2026년 비손해보험사 수익성 유지"
+      ]
+    },
+    {
+      "title": "Trump says Democrats gave Iran a 'Hope Certificate' after Senate defense bill vote",
+      "title_ko": "상원 국방예산안 표결 이후 민주당이 이란에 희망 증명서를 안겨주었다고 말하는 트럼프",
+      "summary_ko": "테러·죽음·전쟁·군사 작전 관련 예측 시장 이벤트 계약 금지 법안 통과시킨 의회",
+      "source": "CNBC",
+      "link": "https://www.cnbc.com/2026/12/22/us-iran-war-trump-defense-bill-hormuz.html",
+      "published": "2026-12-22 04:04:18",
+      "tag": "그 밖",
+      "bundle": 4,
+      "lines": [
+        "상원 국방예산안 표결 이후 민주당이 이란에 희망 증명서를 안겨주었다고 말하는 트럼프",
+        "테러·죽음·전쟁·군사 작전 관련 예측 시장 이벤트 계약 금지 법안 통과시킨 의회",
+        "중국의 역대 최저 수준 국채 금리는 일본식 정체 우려를 자극하는 중",
+        "아마존, 인스팅트와 AI 쇼핑 제휴 체결하며 외부 에이전트 차단 해제"
+      ]
+    },
+    {
+      "title": "Kevin Durant 'shocked and saddened' after Nike terminates lifetime deal",
+      "source": "CNBC",
+      "link": "https://www.cnbc.com/2026/12/21/nike-ends-lifetime-deal-with-kevin-durant-.html",
+      "published": "2026-12-22 03:10:35",
+      "title_ko": "나이키가 평생 계약을 해지한 후 충격과 슬픔에 빠진 케빈 듀란트",
+      "summary_ko": "나이키, 휴스턴 로키츠 스타 케빈 듀란트와의 약 20년 간 파트너십 종료",
+      "lines": [
+        "나이키, 케빈 듀란트와 평생 후원 계약 해지 발표",
+        "양측의 파트너십 기간 20년 육박",
+        "나이키 시그니처 농구화 19개 출시"
       ]
     }
   ]
