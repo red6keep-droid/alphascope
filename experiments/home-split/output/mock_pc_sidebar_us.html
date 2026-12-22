@@ -3968,9 +3968,9 @@ body, body * { word-break: normal !important; overflow-wrap: break-word !importa
 .mk-me2 { display: flex; align-items: center; gap: 10px; font-weight: 700; }
 .mk-me2 i { display: block; width: 32px; height: 32px; border-radius: 50%; background: linear-gradient(135deg, #94A3B8, #475569); }
 
-/* PC 왼쪽 메뉴 · 본문 폭 1280 — 901 이상만. 폰 · 태블릿 서랍은 위 규칙 그대로 */
+/* PC 왼쪽 메뉴 · 본문 폭 760 — 901 이상만. 폰 · 태블릿 서랍은 위 규칙 그대로 */
 @media (min-width: 901px) {
-  :root { --side-w: 200px; --shell: 1280px; }
+  :root { --side-w: 200px; --shell: 760px; }
   body.has-bar { padding-left: var(--side-w); padding-right: 0 !important; }
   body.has-bar .nav-toggle, body.has-bar .nav-close, body.has-bar .nav-overlay { display: none !important; }
   /* 로고 = 메뉴 맨 위 */
