@@ -7,11 +7,11 @@
      + 리포트 목업(daily-report/output/daily_mock.html · kr-market-report/output/kr_report_mock.html — 메뉴는 여정 보기(/j/)에서 붙는다).
 그 위에 PC 규칙 한 덩어리(CSS · JS)만 더한다. 모든 규칙은 `(min-width: 901px)` 안이라 폰 · 태블릿(900 이하)은 바탕과 한 글자도 다르지 않다.
   ① 메뉴 = 가로 200 늘 펼침(접기 없음) · 글자 14(하위 13) · 미국 증시 · 한국 증시 줄 뺌. 화면 왼쪽에 붙이지 않고 본문과 50 띄움
-  ② 본문 폭(--shell) = 840 (지금 980). 메뉴 200 + 여백 50 + 본문 840 = 1090 한 덩어리를 화면 가운데에
+  ② 본문 폭(--shell) = 840 (지금 980), 홈만 1008. 메뉴 200 + 여백 50 + 본문 한 덩어리를 화면 가운데에
   ③ 머리 줄(높이 64) = 왼쪽 로고, 오른쪽 끝부터 로그인 · 한국 증시(미국 증시) · 종목 검색(글자 = 메뉴 줄 14 · 500). 로그인은 PC 에서만 메뉴 → 머리 줄로 옮김(JS)
      머리 줄 아래 가로 구분선 = 로고 왼쪽 끝부터 본문 오른쪽 끝까지 · 머리 줄은 모든 화면(글 화면 포함)에서 위에 고정 · 메뉴 첫 줄 위 여백 32
-  ④ 홈 = 2열 격자(시황 배너 · 주식 공부 배너도 반 폭 한 칸, 표 카드만 한 줄 전체) · 리포트 카드 묶음 · 글 속 질문 카드(data-grid=cards) = 1열 · 질문 제목 왼쪽 24 · 오른쪽 = 접기 버튼 위 여백 · 펼친 영역 맨 위 구분선만 좌우 18(버튼 아래 19), 그 아래 글 · 구분선 · 그래프는 좌우 34 · 펼치면 제목 굵게 · 카드 끝 `n개 더 보기` 버튼 아래 = 좌우 35 · 파랑 · 빨강 카드 바탕 10% 밝게
-     시황 배너(+ 뉴스 띠) = 반 폭 카드 한 장(테두리 · 모서리 12 · 그림자 = 홈 카드), 머리 줄 아래 20 띄움 · 고정 머리 줄 = 화면 끝에서 끝까지 흰 면
+  ④ 홈 = 첫 줄 시황 배너(582 × 290, 그림 비율 그대로) | Hot Issue · 증시 전망 위아래, 그 아래 카드 반 폭 두 장씩(표 카드만 한 줄 전체) · 리포트 카드 묶음 · 글 속 질문 카드(data-grid=cards) = 1열 · 질문 제목 왼쪽 24 · 오른쪽 = 접기 버튼 위 여백 · 펼친 영역 맨 위 구분선만 좌우 18(버튼 아래 19), 그 아래 글 · 구분선 · 그래프는 좌우 34 · 펼치면 제목 굵게 · 카드 끝 `n개 더 보기` 버튼 아래 = 좌우 35 · 파랑 · 빨강 카드 바탕 10% 밝게
+     시황 배너(+ 일정 띠) = 카드 한 장(테두리 · 모서리 12 · 그림자 = 홈 카드), 머리 줄 아래 20 띄움 · 고정 머리 줄 = 화면 끝에서 끝까지 흰 면
      글 카드 위 여백 = 좌우 40 · 글 속 그래프 상자 · 차트 읽기 · 지수 칸 줄 = 본문 좌우 끝선에 맞춤
   ⑤ 본문 글자 한 단계 얇게 = PC 글자 테두리(-webkit-text-stroke 0.25px, build_theme.PC_STROKE) 뺌 · 글 머리 `글쓴이 Newfact` 뺌
   ⑥ 메뉴 맨 아래 = 소개 · 이용약관 · 개인정보처리방침 · 문의(점으로 잇기) · 글 속 단락 제목 위 여백 48
@@ -42,6 +42,7 @@ PC_CSS = """
 @media (min-width: 901px) {
   :root { --side-w: 200px; --side-gap: 50px; --shell: 840px; --head-h: 64px;
     --side-x: max(12px, calc((100vw - var(--sbw, 0px) - var(--side-w) - var(--side-gap) - var(--shell)) / 2)); }   /* 메뉴 왼쪽 끝 = 메뉴 + 여백 + 본문 덩어리를 가운데에 둔 자리 */
+  body[data-home-mkt] { --shell: 1008px; --side-x: max(12px, calc((100vw - var(--sbw, 0px) - var(--side-w) - var(--side-gap) - var(--shell)) / 2)); }   /* 홈만 본문 폭 1008(배너 582 + 12 + 카드 414), 상세 화면은 840 */
   body { -webkit-text-stroke: 0; }   /* 글자 한 단계 얇게 */
   /* 글 속 질문 카드 — 1열(681 ~ 900 태블릿은 테마 2열 그대로) · 카드 안 좌우 여백 14 → 34 */
   .post-body [data-grid="cards"] { grid-template-columns: minmax(0, 1fr); }
@@ -88,25 +89,21 @@ PC_CSS = """
   body.has-bar .nav-right .menu-me-btn:hover { border-color: #94A3B8; background: #F8FAFC; }
   body.has-bar .nav-right .menu-me-pic, body.has-bar .nav-right .menu-me-pic img, body.has-bar .nav-right .menu-me-pic .as-ini { width: 24px; height: 24px; }
   body.has-bar .nav-right .menu-me-pic svg { width: 16px; height: 16px; }
-  /* 홈 = 2열 격자 하나 — 시황 배너(+ 뉴스 띠) · 증시 카드들 · 주식 공부 배너가 모두 반 폭 한 칸, 표 카드(시장 흐름과 종목 · 시총 TOP 10)만 한 줄 전체.
-     리포트 카드 묶음(.briefing → .briefing-body → .briefing-main)은 상자를 풀어(display: contents) 카드가 배너 옆 칸부터 차례로 들어간다.
-     dense = 앞에 남은 빈칸(카드 수가 홀수일 때)을 뒤 반 폭 카드(주식 공부)로 채운다. 머리 줄 아래 20 */
-  body.has-bar .home-cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-flow: row dense; align-items: stretch; gap: 12px; padding-top: 20px; }   /* 카드 사이 40 → 12(70% 줄임), 위아래 · 좌우 같게 */
+  /* 홈 = 격자 4칸(243 · 243 · 72 · 414, 사이 12 → 폭 1008). 카드는 2칸씩 = 반 폭 498 두 장, 표 카드(시장 흐름과 종목 · 시총 TOP 10)만 한 줄 전체.
+     첫 줄 = 시황 배너(1~3칸 = 582) | Hot Issue · 증시 전망(4칸 = 414, 위아래). 배너는 그림 비율 그대로(잘림 없음) = 그림 580 × 241 + 일정 띠 48 = 높이 290,
+     오른쪽 두 카드 = 각 139(안쪽 위아래 여백 14 → 7 · 6) + 사이 12 = 290.
+     리포트 카드 묶음(.briefing → .briefing-body → .briefing-main)은 상자를 풀어(display: contents) 카드가 격자에 바로 들어간다. dense = 홀수일 때 남은 칸을 주식 공부 배너로. 머리 줄 아래 20 */
+  body.has-bar .home-cards { display: grid; grid-template-columns: minmax(0, 243fr) minmax(0, 243fr) minmax(0, 72fr) minmax(0, 414fr); grid-auto-flow: row dense; align-items: stretch; gap: 12px; padding-top: 20px; }   /* 카드 사이 12 */
   body.has-bar .home-cards .briefing, body.has-bar .home-cards .briefing-body, body.has-bar .home-cards .briefing-main { display: contents; }
-  body.has-bar .briefing-main > .report-col, body.has-bar .briefing-main > .report-col[id] { grid-column: auto; }
-  body.has-bar :is(#us-report-col, #kr-report-col, #nfpost-col, #issue-col, #hypo-col, #column-col, #radar-col, #notable-col) { grid-column: auto; }   /* Newfact 글 · Hot Issue · Column · 주목할 종목도 한 칸(테마는 한 줄 전체) */
+  body.has-bar .home-cards > *, body.has-bar .briefing-main > .report-col[id], body.has-bar :is(#us-report-col, #kr-report-col, #nfpost-col, #column-col, #radar-col, #notable-col) { grid-column: span 2; }   /* 테마는 Newfact 글 · Column · 주목할 종목을 한 줄 전체로 — 여기선 반 폭 */
   body.has-bar .home-cards > .rankings { grid-column: 1 / -1; }
-  body.has-bar .home-cards > .study-banner { grid-column: auto; align-self: start; }   /* 주식 공부 배너 = 반 폭(그림 1110 × 344 비율 그대로) */
-  /* 시황 배너 · 그 아래 뉴스 띠 = 반 폭 카드 한 장(테두리 · 모서리 12 · 그림자 = 홈 카드와 같게). 둘을 한 칸에 두려고 JS 가 .pc-hero 로 감싼다(PC 에서만) */
-  body.has-bar .pc-hero { display: flex; flex-direction: column; min-width: 0; }
+  body.has-bar .home-cards > .study-banner { align-self: start; }   /* 주식 공부 배너 = 반 폭(그림 1110 × 344 비율 그대로) */
+  /* 시황 배너 · 그 아래 일정 띠 = 카드 한 장(테두리 · 모서리 12 · 그림자 = 홈 카드와 같게). 둘을 한 칸에 두려고 JS 가 .pc-hero 로 감싼다(PC 에서만) */
+  body.has-bar .pc-hero { display: flex; flex-direction: column; min-width: 0; grid-column: 1 / span 3; grid-row: 1 / span 2; align-self: start; }
   body.has-bar .pc-hero:not(:has(> :not([hidden]))) { display: none; }   /* 시황 · 일정 둘 다 없는 날 = 빈칸 없이 */
-  /* 첫 줄 = 시황 배너 | Hot Issue · 증시 전망(위아래). 배너 높이 = 두 카드 + 사이 12, 그림은 비율 그대로 높이에 맞춰 키움(넘치는 오른쪽이 잘림 — 제목 글자가 왼쪽부터 시작해 첫머리를 살린다) */
-  body.has-bar .pc-hero { grid-column: 1; grid-row: 1 / span 2; align-self: stretch; }
-  body.has-bar #issue-col { grid-column: 2; grid-row: 1; }
-  body.has-bar #hypo-col { grid-column: 2; grid-row: 2; }
-  body.has-bar .pc-hero .cm-wide:not([hidden]) { flex: 1 1 auto; display: flex; flex-direction: column; min-height: 0; }
-  body.has-bar .pc-hero .cm-wide > a { flex: 1 1 auto; position: relative; min-height: 0; }
-  body.has-bar .pc-hero .cm-wide img { position: absolute; inset: 0; width: 100%; height: 100%; aspect-ratio: auto; object-fit: cover; object-position: left center; }
+  body.has-bar #issue-col { grid-column: 4; grid-row: 1; }
+  body.has-bar #hypo-col { grid-column: 4; grid-row: 2; }
+  body.has-bar :is(#issue-col, #hypo-col) .ib { padding-top: 7px; padding-bottom: 6px; }
   body.has-bar .cm-wide { margin: 0; border: 1px solid #f3f4f6; border-bottom: 0; border-radius: 12px 12px 0 0; overflow: hidden; }
   body.has-bar .cm-wide:not(:has(+ .event-banner:not([hidden]))) { border-bottom: 1px solid #f3f4f6; border-radius: 12px; box-shadow: 0 10px 22.5px -5px rgba(0, 0, 0, .029), 0 8px 9px -6px rgba(0, 0, 0, .029); }
   body.has-bar .event-banner { margin-top: 0; clip-path: none; border: 1px solid #f3f4f6; border-top: 0; border-radius: 0 0 12px 12px; box-shadow: 0 10px 22.5px -5px rgba(0, 0, 0, .029), 0 8px 9px -6px rgba(0, 0, 0, .029); }
