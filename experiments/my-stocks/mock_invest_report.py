@@ -631,12 +631,12 @@ def _cards(S, tabs, mkinds, spec=False):
     else:
         me_tags = {kind_nm: ["나"]}
     def kinds_grid():   # 이름 넷이 무엇인지 — 한 달 거래 횟수(회원 가운데 4번) × 상승한 뒤에 매수한 비율(50%) (12-19 사용자 `파도 타는 서퍼가 뭔지 알려 줘야`)
-        cell = lambda nm, a, b, me, im: (f'<span style="display:block;padding:10px 10px 9px;border-radius:8px;background:{"#FFF7E6" if me else "#fff"};'   # noqa: E731
+        cell = lambda nm, a, b, me, im: (f'<span style="display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:8px;background:{"#FFF7E6" if me else "#fff"};'   # noqa: E731
                                      f'border:{"2px solid " + MAIN if me else "1px solid #E2E8F0"};">'
-                                     f'<img src="{KIND_IMG.format(im)}" alt="" width="80" height="80" style="display:block;width:80px;height:80px;margin:0 auto 6px;border-radius:0;">'   # 스타일 스티커(12-22 사용자 그림, 서퍼 · 항해사 = 하락이, 낚시꾼 · 농부 = 상승이)
-                                     f'<b style="display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:4px;font-size:15px;line-height:22px;color:#111;word-break:keep-all;">{esc(nm)}'
+                                     f'<img src="{KIND_IMG.format(im)}" alt="" width="64" height="64" style="flex:none;display:block;width:64px;height:64px;border-radius:0;">'   # 스타일 스티커 앞 · 글 뒤(12-22 사용자 `한 줄에 한 카드씩`, 서퍼 · 항해사 = 하락이, 낚시꾼 · 농부 = 상승이)
+                                     f'<span style="flex:1;min-width:0;"><b style="display:flex;align-items:center;flex-wrap:wrap;gap:4px;font-size:15px;line-height:22px;color:#111;word-break:keep-all;">{esc(nm)}'
                                      + "".join(f'<span style="flex:none;padding:0 6px;border-radius:9px;background:{MAIN};color:#fff;font-size:12px;line-height:18px;">{t}</span>' for t in (me or []))
-                                     + f'</b><span style="display:block;margin-top:2px;font-size:13px;line-height:19px;color:#6B7280;text-align:center;word-break:keep-all;">{a}<br>{b}</span></span>')
+                                     + f'</b><span style="display:block;margin-top:2px;font-size:13px;line-height:19px;color:#6B7280;word-break:keep-all;">{a}<br>{b}</span></span></span>')
         g = [cell(nm, "자주 거래" if of else "가끔 거래", "상승한 뒤에 매수하는 편" if ch else "하락한 뒤에 매수하는 편", me_tags.get(nm), im)
              for nm, of, ch, im in (("파도 타는 서퍼", True, True, "mi_kind_surfer"), ("바쁜 낚시꾼", True, False, "mi_kind_fisher"),
                                     ("순풍 항해사", False, True, "mi_kind_sailor"), ("느긋한 농부", False, False, "mi_kind_farmer"))]
@@ -644,7 +644,7 @@ def _cards(S, tabs, mkinds, spec=False):
         chase_t = f"미국 {MED['us'][3]}% · 한국 {MED['kr'][3]}%" if split_kind else f"{med[3]}%"
         tip = (f"거래 횟수와 매수 시점으로 나눈 네 가지 스타일입니다.\n· 자주 : 한 달 거래 횟수가 회원 평균({often_t}) 이상"
                f"\n· 상승한 뒤 : 매수한 종목 가운데 매수 전 20거래일 동안 상승한 종목의 비중이 회원 평균({chase_t}) 이상")   # 옛 아래 안내 줄 → 툴팁 (12-19 사용자)
-        return (TT_TIP("거래 스타일", tip) + f'<span style="display:grid;grid-template-columns:1fr 1fr;gap:6px;">{"".join(g)}</span>', "html")
+        return (TT_TIP("거래 스타일", tip) + f'<span style="display:grid;grid-template-columns:1fr;gap:6px;">{"".join(g)}</span>', "html")
     c11 = Q("나는 어떤 방식으로 거래하나?", ("시장마다 다름" if mkinds["us"] != mkinds["kr"] else mkinds["us"]) if split_kind else kind_nm, [
         kinds_grid(),
         (TT_TIP("거래 습관", "회원 평균과 견준 내 거래 습관입니다.\n· 한 종목 비중 : 가장 많이 가진 한 종목의 평가 금액 비중\n· 상승한 뒤 매수 : 매수 전 20거래일 동안 상승한 종목의 비중\n· 세로 표시 : 회원 평균") + ax_rows(), "html"),
