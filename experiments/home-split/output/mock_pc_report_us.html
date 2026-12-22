@@ -1934,8 +1934,9 @@ html.as-lock, html.as-lock body { overflow: hidden; }
   body.has-bar .nav-right .menu-me-btn:hover { border-color: #94A3B8; background: #F8FAFC; }
   body.has-bar .nav-right .menu-me-pic, body.has-bar .nav-right .menu-me-pic img, body.has-bar .nav-right .menu-me-pic .as-ini { width: 24px; height: 24px; }
   body.has-bar .nav-right .menu-me-pic svg { width: 16px; height: 16px; }
-  /* 1열 — 홈 카드 · 리포트 카드 묶음 */
-  body.has-bar .home-cards, body.has-bar .briefing-main { grid-template-columns: minmax(0, 1fr); }
+  /* 홈 카드 = 2열(좌우 두 장씩) */
+  body.has-bar .briefing-main { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  body.has-bar .briefing-main > .report-col, body.has-bar #issue-col, body.has-bar #notable-col { grid-column: auto; }   /* Hot Issue · 주목할 종목도 한 칸(테마는 한 줄 전체) — 빈칸 없이 두 장씩 차례로. 표 카드(시장 흐름과 종목 · 시총 TOP 10) · 배너는 한 줄 전체 그대로 */
   /* 시황 배너 · 그 아래 뉴스 띠 = 본문 폭 안 카드 한 장(테두리 · 모서리 12 · 그림자 = 홈 카드와 같게), 머리 줄 아래 20 띄움 */
   body.has-bar .cm-wide { margin: calc(20px - var(--card-gap)) 0 0; border: 1px solid #f3f4f6; border-bottom: 0; border-radius: 12px 12px 0 0; overflow: hidden; }
   body.has-bar .cm-wide:not(:has(+ .event-banner:not([hidden]))) { border-bottom: 1px solid #f3f4f6; border-radius: 12px; box-shadow: 0 10px 22.5px -5px rgba(0, 0, 0, .029), 0 8px 9px -6px rgba(0, 0, 0, .029); }

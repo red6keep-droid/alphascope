@@ -9,7 +9,7 @@
   ② 본문 폭(--shell) = 840 (지금 980). 메뉴 200 + 여백 50 + 본문 840 = 1090 한 덩어리를 화면 가운데에
   ③ 머리 줄(높이 64) = 왼쪽 로고, 오른쪽 끝부터 로그인 · 한국 증시(미국 증시) · 종목 검색(글자 = 메뉴 줄 14 · 500). 로그인은 PC 에서만 메뉴 → 머리 줄로 옮김(JS)
      머리 줄 아래 가로 구분선 = 로고 왼쪽 끝부터 본문 오른쪽 끝까지 · 머리 줄은 모든 화면(글 화면 포함)에서 위에 고정 · 메뉴 첫 줄 위 여백 32
-  ④ 홈 카드 · 리포트 카드 묶음 · 글 속 질문 카드(data-grid=cards) = 1열 · 질문 제목 왼쪽 24 · 오른쪽 = 접기 버튼 위 여백 · 펼친 영역 맨 위 구분선만 좌우 18(버튼 아래 19), 그 아래 글 · 구분선 · 그래프는 좌우 34 · 펼치면 제목 굵게 · 카드 끝 `n개 더 보기` 버튼 아래 = 좌우 35 · 파랑 · 빨강 카드 바탕 10% 밝게
+  ④ 홈 카드 = 2열(두 장씩 좌우, 표 카드 · 배너는 한 줄 전체) · 리포트 카드 묶음 · 글 속 질문 카드(data-grid=cards) = 1열 · 질문 제목 왼쪽 24 · 오른쪽 = 접기 버튼 위 여백 · 펼친 영역 맨 위 구분선만 좌우 18(버튼 아래 19), 그 아래 글 · 구분선 · 그래프는 좌우 34 · 펼치면 제목 굵게 · 카드 끝 `n개 더 보기` 버튼 아래 = 좌우 35 · 파랑 · 빨강 카드 바탕 10% 밝게
      시황 배너(+ 뉴스 띠) = 본문 폭 안 카드 한 장(테두리 · 모서리 12 · 그림자 = 홈 카드), 머리 줄 아래 20 띄움 · 고정 머리 줄 = 화면 끝에서 끝까지 흰 면
      글 카드 위 여백 = 좌우 40 · 글 속 그래프 상자 · 차트 읽기 · 지수 칸 줄 = 본문 좌우 끝선에 맞춤
   ⑤ 본문 글자 한 단계 얇게 = PC 글자 테두리(-webkit-text-stroke 0.25px, build_theme.PC_STROKE) 뺌 · 글 머리 `글쓴이 Newfact` 뺌
@@ -86,8 +86,9 @@ PC_CSS = """
   body.has-bar .nav-right .menu-me-btn:hover { border-color: #94A3B8; background: #F8FAFC; }
   body.has-bar .nav-right .menu-me-pic, body.has-bar .nav-right .menu-me-pic img, body.has-bar .nav-right .menu-me-pic .as-ini { width: 24px; height: 24px; }
   body.has-bar .nav-right .menu-me-pic svg { width: 16px; height: 16px; }
-  /* 1열 — 홈 카드 · 리포트 카드 묶음 */
-  body.has-bar .home-cards, body.has-bar .briefing-main { grid-template-columns: minmax(0, 1fr); }
+  /* 홈 카드 = 2열(좌우 두 장씩) */
+  body.has-bar .briefing-main { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  body.has-bar .briefing-main > .report-col, body.has-bar #issue-col, body.has-bar #notable-col { grid-column: auto; }   /* Hot Issue · 주목할 종목도 한 칸(테마는 한 줄 전체) — 빈칸 없이 두 장씩 차례로. 표 카드(시장 흐름과 종목 · 시총 TOP 10) · 배너는 한 줄 전체 그대로 */
   /* 시황 배너 · 그 아래 뉴스 띠 = 본문 폭 안 카드 한 장(테두리 · 모서리 12 · 그림자 = 홈 카드와 같게), 머리 줄 아래 20 띄움 */
   body.has-bar .cm-wide { margin: calc(20px - var(--card-gap)) 0 0; border: 1px solid #f3f4f6; border-bottom: 0; border-radius: 12px 12px 0 0; overflow: hidden; }
   body.has-bar .cm-wide:not(:has(+ .event-banner:not([hidden]))) { border-bottom: 1px solid #f3f4f6; border-radius: 12px; box-shadow: 0 10px 22.5px -5px rgba(0, 0, 0, .029), 0 8px 9px -6px rgba(0, 0, 0, .029); }
