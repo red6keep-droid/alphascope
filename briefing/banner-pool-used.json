@@ -68,5 +68,12 @@
 "mood": "up",
 "subject_tag": "consumer",
 "file": "us-up-05-dusk-consumer.webp"
+},
+{
+"date": "2026-12-22",
+"slot": "pm",
+"mood": "plunge",
+"subject_tag": "tech",
+"file": "kr-plunge-02-night-finance.webp"
 }
 ]
