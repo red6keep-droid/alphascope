@@ -10,7 +10,7 @@
   ② 본문 폭(--shell) = 840 (지금 980), 홈만 1008. 메뉴 230 + 여백 50 + 본문 한 덩어리를 화면 가운데에
   ③ 머리 줄(높이 64) = 왼쪽 로고, 오른쪽 끝부터 로그인 · 한국 증시(미국 증시) · 종목 검색(글자 = 메뉴 줄 14 · 500). 로그인은 PC 에서만 메뉴 → 머리 줄로 옮김(JS)
      머리 줄 아래 가로 구분선 = 로고 왼쪽 끝부터 본문 오른쪽 끝까지 · 머리 줄은 모든 화면(글 화면 포함)에서 위에 고정 · 메뉴 첫 줄 위 여백 32
-  ④ 홈 = 왼쪽 582 | 오른쪽 414: 시황 배너 | Hot Issue · 증시 전망 → 증시 카드 | (Newfact 글) · Column · 인물 발언 → 주목할 종목 | 주식 공부, 표 카드는 한 줄 전체 · 리포트 카드 묶음 · 글 속 질문 카드(data-grid=cards) = 1열 · 질문 제목 왼쪽 24 · 오른쪽 = 접기 버튼 위 여백 · 펼친 영역 맨 위 구분선만 좌우 18(버튼 아래 19), 그 아래 글 · 구분선 · 그래프는 좌우 34 · 펼치면 제목 굵게 · 카드 끝 `n개 더 보기` 버튼 아래 = 좌우 35 · 파랑 · 빨강 카드 바탕 10% 밝게
+  ④ 홈 = 왼쪽 582 | 오른쪽 414: 시황 배너 | Hot Issue · 증시 전망 → 증시 카드 | Column · 인물 발언 → 주목할 종목 | (Newfact 글) · 주식 공부, 표 카드는 한 줄 전체 · 리포트 카드 묶음 · 글 속 질문 카드(data-grid=cards) = 1열 · 질문 제목 왼쪽 24 · 오른쪽 = 접기 버튼 위 여백 · 펼친 영역 맨 위 구분선만 좌우 18(버튼 아래 19), 그 아래 글 · 구분선 · 그래프는 좌우 34 · 펼치면 제목 굵게 · 카드 끝 `n개 더 보기` 버튼 아래 = 좌우 35 · 파랑 · 빨강 카드 바탕 10% 밝게
      시황 배너(+ 일정 띠) = 카드 한 장(테두리 · 모서리 12 · 그림자 = 홈 카드), 머리 줄 아래 20 띄움 · 고정 머리 줄 = 화면 끝에서 끝까지 흰 면
      글 카드 위 여백 = 좌우 40 · 글 속 그래프 상자 · 차트 읽기 · 지수 칸 줄 = 본문 좌우 끝선에 맞춤
   ⑤ 본문 글자 한 단계 얇게 = PC 글자 테두리(-webkit-text-stroke 0.25px, build_theme.PC_STROKE) 뺌 · 글 머리 `글쓴이 Newfact` 뺌
@@ -91,8 +91,8 @@ PC_CSS = """
   body.has-bar .nav-right .menu-me-pic svg { width: 16px; height: 16px; }
   /* 홈 = 두 칸(왼쪽 582 · 오른쪽 414, 사이 12 → 폭 1008), 카드 자리를 정해 둔다. 표 카드(시장 흐름과 종목 · 시총 TOP 10)는 그 아래 한 줄 전체.
        1 · 2줄 = 시황 배너(그림 비율 그대로 580 × 241 + 일정 띠 48 = 290) | Hot Issue · 증시 전망(각 139 = 안쪽 위아래 여백 14 → 7 · 6)
-       3 · 4줄 = 미국(한국) 증시 카드(높이 = 오른쪽 두 장 + 사이) | Column · 주요 인물 발언 — 한국 홈은 Newfact 글을 Column 위에 더해 세 장
-       5줄   = 주목할 종목 | 주식 공부 배너
+       3 · 4줄 = 미국(한국) 증시 카드(높이 = 오른쪽 두 장 + 사이) | Column · 주요 인물 발언
+       5줄   = 주목할 종목 | 주식 공부 배너 — 한국 홈은 5 · 6줄 = 주목할 종목 | Newfact 글 · 주식 공부 배너
      리포트 카드 묶음(.briefing → .briefing-body → .briefing-main)은 상자를 풀어(display: contents) 카드가 격자에 바로 들어간다. 머리 줄 아래 20 */
   body.has-bar .home-cards { display: grid; grid-template-columns: minmax(0, 582fr) minmax(0, 414fr); align-items: stretch; gap: 12px; padding-top: 20px; }   /* 카드 사이 12 */
   body.has-bar .home-cards { background: #fff; box-shadow: 0 0 0 100vmax #fff; }   /* 홈 카드 뒤 바탕 = 흰색(테마는 회색 #F3F4F6) — 카드는 테두리로 나뉜다 */
@@ -107,12 +107,10 @@ PC_CSS = """
   body.has-bar :is(#us-report-col, #kr-report-col) { grid-column: 1; grid-row: 3 / span 2; }
   body.has-bar #column-col { grid-column: 2; grid-row: 3; }
   body.has-bar #radar-col { grid-column: 2; grid-row: 4; }
-  body.has-bar[data-home-mkt="kr"] #nfpost-col { grid-column: 2; grid-row: 3; }
-  body.has-bar[data-home-mkt="kr"] #column-col { grid-row: 4; }
-  body.has-bar[data-home-mkt="kr"] #radar-col { grid-row: 5; }
-  body.has-bar[data-home-mkt="kr"] :is(#us-report-col, #kr-report-col) { grid-row: 3 / span 3; }
+  /* 한국 홈 — 한국 증시 카드 = Column · 주요 인물 발언 두 장과 같은 높이(미국 홈과 같은 3 · 4줄), Newfact 글은 주식 공부 배너 위(오른쪽 5줄) */
+  body.has-bar[data-home-mkt="kr"] #nfpost-col { grid-column: 2; grid-row: 5; }
   body.has-bar #notable-col { grid-column: 1; grid-row: 5; }
-  body.has-bar[data-home-mkt="kr"] #notable-col { grid-row: 6; }
+  body.has-bar[data-home-mkt="kr"] #notable-col { grid-row: 5 / span 2; }   /* 한국 = 주목할 종목 | Newfact 글 + 주식 공부 */
   body.has-bar .home-cards > .study-banner { grid-column: 2; grid-row: 5; align-self: start; }   /* 주식 공부 배너 = 414 폭(그림 1110 × 344 비율 그대로) */
   body.has-bar[data-home-mkt="kr"] .home-cards > .study-banner { grid-row: 6; }
   body.has-bar .home-cards > .rankings { grid-column: 1 / -1; }
