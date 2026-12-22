@@ -631,12 +631,12 @@ def _cards(S, tabs, mkinds, spec=False):
     else:
         me_tags = {kind_nm: ["나"]}
     def kinds_grid():   # 이름 넷이 무엇인지 — 한 달 거래 횟수(회원 가운데 4번) × 상승한 뒤에 매수한 비율(50%) (12-19 사용자 `파도 타는 서퍼가 뭔지 알려 줘야`)
-        cell = lambda nm, a, b, me, im: (f'<span style="display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:8px;background:{"#FFF7E6" if me else "#fff"};'   # noqa: E731
+        cell = lambda nm, a, b, me, im: (f'<span style="display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:8px;background:#fff;'   # noqa: E731 — 내 스타일 = 테두리만(12-22 사용자 `배경 노랗게 하지 마`)
                                      f'border:{"2px solid " + MAIN if me else "1px solid #E2E8F0"};">'
                                      f'<img src="{KIND_IMG.format(im)}" alt="" width="64" height="64" style="flex:none;display:block;width:64px;height:64px;border-radius:0;">'   # 스타일 스티커 앞 · 글 뒤(12-22 사용자 `한 줄에 한 카드씩`, 서퍼 · 항해사 = 하락이, 낚시꾼 · 농부 = 상승이)
                                      f'<span style="flex:1;min-width:0;"><b style="display:flex;align-items:center;flex-wrap:wrap;gap:4px;font-size:15px;line-height:22px;color:#111;word-break:keep-all;">{esc(nm)}'
                                      + "".join(f'<span style="flex:none;padding:0 6px;border-radius:9px;background:{MAIN};color:#fff;font-size:12px;line-height:18px;">{t}</span>' for t in (me or []))
-                                     + f'</b><span style="display:block;margin-top:2px;font-size:13px;line-height:19px;color:#6B7280;word-break:keep-all;">{a}<br>{b}</span></span></span>')
+                                     + f'</b><span style="display:block;margin-top:2px;font-size:13px;line-height:19px;color:#6B7280;word-break:keep-all;">{a} · {b}</span></span></span>')   # 설명 한 줄(12-22 사용자)
         g = [cell(nm, "자주 거래" if of else "가끔 거래", "상승한 뒤에 매수하는 편" if ch else "하락한 뒤에 매수하는 편", me_tags.get(nm), im)
              for nm, of, ch, im in (("파도 타는 서퍼", True, True, "mi_kind_surfer"), ("바쁜 낚시꾼", True, False, "mi_kind_fisher"),
                                     ("순풍 항해사", False, True, "mi_kind_sailor"), ("느긋한 농부", False, False, "mi_kind_farmer"))]
@@ -848,7 +848,8 @@ def mk_inject(h, btns):
                     + f'<{m.group(1)}{m.group(2)} style="{st2}">' + h[k1:] + "</div>")
         return h[:k1] + row + h[k1:]
     title = h[i:j].replace("margin:0 0 4px;", "margin:0;", 1)
-    return h[:i] + f'<span style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin:0 0 4px;">{title}<span style="display:flex;gap:6px;">{btns}</span></span>' + h[j:]
+    gap_b = 9 if "mi_kind_" in h[j:j + 3000] else 4   # 거래 방식 넷 = 버튼 줄 아래 +5(12-22 사용자)
+    return h[:i] + f'<span style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin:0 0 {gap_b}px;">{title}<span style="display:flex;gap:6px;">{btns}</span></span>' + h[j:]
 
 
 def merged_cards(VW, kinds, tabs):
