@@ -125,6 +125,7 @@ PC_CSS = """
   body.has-bar .home-cards .rankings .cell-price { flex-direction: row; align-items: baseline; gap: 8px; }
   body.has-bar .home-cards .rankings .cell-price small { font-size: 16px; line-height: 24px; }
   body.has-bar .home-cards .rankings .rank-table td { vertical-align: middle; }
+  body.has-bar .home-cards .picks-section :is(td.col-vol, td.col-turn) { width: 1%; padding-left: 24px; font-size: 15px; line-height: 24px; color: #6B7280; }   /* 테마 종목 거래량 · 거래대금 = 가격 오른쪽, 회색 15 */
   body.has-bar .home-cards .theme-row { display: flex; align-items: center; gap: 16px; }
   body.has-bar .home-cards .theme-head { display: contents; }
   body.has-bar .home-cards .theme-name { flex: none; white-space: nowrap; }
@@ -305,6 +306,16 @@ def preview():
         return f.read()
 
 
+# 시장 흐름과 종목 › 테마 종목 줄 = 가격 오른쪽에 거래량 · 거래대금 칸(시총 TOP 10 과 같은 자료 · 같은 꼴). 칸 이름이 없는 표라 글자 앞에 이름을 붙인다.
+# 폰 · 태블릿(900 이하)은 테마 규칙(.home-cards .rank-card td.col-vol · col-turn 숨김)으로 지금처럼 두 칸. 적용 때: 테마 renderWatch() 에 그대로
+WATCH_ROW = "var tdPrice = el('td'); tdPrice.appendChild(feedPrice(r)); tr.appendChild(tdPrice);\n      if (isKR(r) && LIVE_ENABLED) tr.appendChild(chartTd('watch', r));"
+WATCH_ROW_VOL = ("var tdPrice = el('td'); tdPrice.appendChild(feedPrice(r)); tr.appendChild(tdPrice);\n"
+                 "      var wv = vOf(r), wt = (pOf(r) || 0) * (wv || 0);   /* 거래량 · 거래대금 = 시총 TOP 10 과 같은 값 */\n"
+                 "      var tdVol = el('td', 'col-vol'); tdVol.appendChild(el('span', 'cell-num', wv ? '거래량 ' + Number(wv).toLocaleString('en-US') + '주' : '거래량 —')); tr.appendChild(tdVol);\n"
+                 "      var tdTurn = el('td', 'col-turn'); tdTurn.appendChild(el('span', 'cell-num', '거래대금 ' + (isKR(r) ? eokWon(wt) : eok(wt)))); tr.appendChild(tdTurn);\n"
+                 "      if (isKR(r) && LIVE_ENABLED) tr.appendChild(chartTd('watch', r));")
+
+
 def build(mkt, pv):
     """미리보기(pv) → 시장 하나(mkt)의 PC 홈 목업: 운영 머리 줄 · 메뉴로 바꾸고, 공개 자료를 진짜로 읽고, PC 규칙(CSS · JS)을 더한다."""
     with open(os.path.join(ROOT, "index.html"), encoding="utf-8") as f:
@@ -318,6 +329,8 @@ def build(mkt, pv):
     h, n2 = re.subn(r'<body data-pv-view="home"', '<body data-pv-view="home" data-home-mkt="' + mkt + '"', h, count=1)
     assert n1 and n2 and FETCH in h, f"미리보기 구조가 다름 (머리 줄 {n1} · body {n2} · fetch {FETCH in h})"
     h = h.replace(FETCH, FETCH_REAL, 1)
+    assert WATCH_ROW in h, "테마 종목 줄 코드가 바뀜 — WATCH_ROW 를 다시 맞출 것"
+    h = h.replace(WATCH_ROW, WATCH_ROW_VOL, 1)
     h = retitle(h, TITLE[mkt])
     h = h.replace("</head>", "<style>" + theme_css + "</style><style>.pv-bar{display:none!important}" + PC_CSS + "</style></head>", 1)   # 운영 테마 CSS(메뉴 포함) 뒤에 PC 규칙
     # 검색 버튼 = 시장 전환 앞(운영 search.js 가 옮기는 자리) — 미리보기에는 search.js 가 없어 여기서

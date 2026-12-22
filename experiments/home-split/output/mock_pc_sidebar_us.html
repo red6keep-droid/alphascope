@@ -3797,6 +3797,7 @@ body, body * { word-break: normal !important; overflow-wrap: break-word !importa
   body.has-bar .home-cards .rankings .cell-price { flex-direction: row; align-items: baseline; gap: 8px; }
   body.has-bar .home-cards .rankings .cell-price small { font-size: 16px; line-height: 24px; }
   body.has-bar .home-cards .rankings .rank-table td { vertical-align: middle; }
+  body.has-bar .home-cards .picks-section :is(td.col-vol, td.col-turn) { width: 1%; padding-left: 24px; font-size: 15px; line-height: 24px; color: #6B7280; }   /* 테마 종목 거래량 · 거래대금 = 가격 오른쪽, 회색 15 */
   body.has-bar .home-cards .theme-row { display: flex; align-items: center; gap: 16px; }
   body.has-bar .home-cards .theme-head { display: contents; }
   body.has-bar .home-cards .theme-name { flex: none; white-space: nowrap; }
@@ -5284,6 +5285,9 @@ function newsStrip(box, track, dotBox) {
       if (i >= PICK_SHOWN) { tr.className = 'rank-more'; tr.hidden = i >= PICK_SHOWN + watchOpen; }   /* 처음 3개, 나머지 더 보기 */
       var tdName = el('td', 'col-name'); tdName.appendChild(feedCell(r)); tr.appendChild(tdName);
       var tdPrice = el('td'); tdPrice.appendChild(feedPrice(r)); tr.appendChild(tdPrice);
+      var wv = vOf(r), wt = (pOf(r) || 0) * (wv || 0);   /* 거래량 · 거래대금 = 시총 TOP 10 과 같은 값 */
+      var tdVol = el('td', 'col-vol'); tdVol.appendChild(el('span', 'cell-num', wv ? '거래량 ' + Number(wv).toLocaleString('en-US') + '주' : '거래량 —')); tr.appendChild(tdVol);
+      var tdTurn = el('td', 'col-turn'); tdTurn.appendChild(el('span', 'cell-num', '거래대금 ' + (isKR(r) ? eokWon(wt) : eok(wt)))); tr.appendChild(tdTurn);
       if (isKR(r) && LIVE_ENABLED) tr.appendChild(chartTd('watch', r));   /* 장중 차트 */
       body.appendChild(tr);   /* 묶음 종목 전부 싣고 3개만 펼침 */
       if (isKR(r) && openChart.watch === r.s && !(i >= PICK_SHOWN + watchOpen)) body.appendChild(chartRow('watch', r, 3));
