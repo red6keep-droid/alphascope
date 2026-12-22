@@ -306,7 +306,6 @@ def _cards(S, tabs, mkinds, spec=False):
     pc = lambda a, b: round(a / b * 100) if b else 0   # noqa: E731
     B = lambda t: f"<b>{t}</b>"   # noqa: E731
     T = lambda t: f'{dk.CHART_TITLE_M}{esc(t)}</span>'   # noqa: E731
-    TT_TIP = lambda t, tip: f'{dk.CHART_TITLE_M}{dk.tip_icon(tip).replace(f"margin:0 {dk.TIP_GAP}px;", "margin:0 4px 0 0;")}{esc(t)}</span>'   # noqa: E731 — 그래프 제목 + 툴팁(MY 규칙 = ? 아이콘은 글자 앞, `※ ?제목`)
     # tone = 답의 방향: "up" 좋은 쪽 = 상승 색 카드 · "down" 나쁜 쪽 = 하락 색 카드 · 방향이 없는 답(횟수 · 갈래 이름) = 회색 카드
     is_ch = lambda t: isinstance(t, tuple) and len(t) == 2 and t[1] == "html" and dk.CHART_MARK in t[0][:600]   # noqa: E731
 
@@ -641,11 +640,8 @@ def _cards(S, tabs, mkinds, spec=False):
         g = [cell(nm, "자주 거래" if of else "가끔 거래", "상승한 뒤에 매수하는 편" if ch else "하락한 뒤에 매수하는 편", me_tags.get(nm), im)
              for nm, of, ch, im in (("파도 타는 서퍼", True, True, "mi_kind_surfer"), ("바쁜 낚시꾼", True, False, "mi_kind_fisher"),
                                     ("순풍 항해사", False, True, "mi_kind_sailor"), ("느긋한 농부", False, False, "mi_kind_farmer"))]
-        often_t = f"미국 {MED['us'][0]}번 · 한국 {MED['kr'][0]}번" if split_kind else f"{med[0]}번"
-        chase_t = f"미국 {MED['us'][3]}% · 한국 {MED['kr'][3]}%" if split_kind else f"{med[3]}%"
-        tip = (f"거래 횟수와 매수 시점으로 나눈 네 가지 스타일입니다.\n· 자주 : 한 달 거래 횟수가 회원 평균({often_t}) 이상"
-               f"\n· 상승한 뒤 : 매수한 종목 가운데 매수 전 20거래일 동안 상승한 종목의 비중이 회원 평균({chase_t}) 이상")   # 옛 아래 안내 줄 → 툴팁 (12-19 사용자)
-        return (TT_TIP("거래 스타일", tip) + f'<span style="display:grid;grid-template-columns:1fr;gap:6px;">{"".join(g)}</span>', "html")
+        return (f'{dk.CHART_TITLE_M}거래 스타일</span>'   # 툴팁 뺌(12-22 사용자)
+                + f'<span style="display:grid;grid-template-columns:1fr;gap:6px;">{"".join(g)}</span>', "html")
     c11 = Q("나는 어떤 방식으로 거래하나?", ("시장마다 다름" if mkinds["us"] != mkinds["kr"] else mkinds["us"]) if split_kind else kind_nm, [
         kinds_grid(),
         (f'{dk.CHART_TITLE_M}거래 습관</span>' + ax_rows(), "html"),   # 툴팁 뺌(12-22 사용자)

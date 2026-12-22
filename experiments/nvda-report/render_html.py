@@ -1404,7 +1404,7 @@ def line_tabs(cid, labels, series, fmt, unit="", overlay=None, int_ticks=False):
     g = "".join(f'<line x1="0" x2="{W}" y1="{y(t):.1f}" y2="{y(t):.1f}" stroke="{_dk.GRID_LINE}" stroke-width="1"/>' for t in ticks)
     if lo < 0 < hi:
         g += f'<line x1="0" x2="{W}" y1="{y(0):.1f}" y2="{y(0):.1f}" stroke="#CBD5E1" stroke-width="1"/>'
-    # 처음 = 모든 선 제 색 · 점 있음 · 숫자 없음. 버튼을 누르면 그 선만 색 · 점 · 숫자, 나머지는 회색 가는 선(점 없음). 버튼 = 흰 작은 외곽선 버튼(가이드 2-3), 누르면 선 색 테두리 · 글자 · 연한 바탕
+    # 처음 = 모든 선 제 색 · 점 있음 · 숫자 없음. 버튼을 누르면 그 선만 색 · 점 · 숫자, 나머지는 회색 가는 선(점 없음). 버튼 = 흰 작은 외곽선 버튼(가이드 2-3), 누르면 흰 바탕 · 선 색 1px 테두리 + 바깥 1px 20% 띠 · 글자(12-22 사용자, 모의투자 시장 버튼과 같게)
     body, css = "", (f"#{cid} .t{{display:none}} #{cid} .h label{{border:1px solid #D5DAE0;color:#111;background:#fff}} "
                      f"#{cid} .h label:hover{{border-color:#111}} #{cid} .h label{{display:inline-flex}} #{cid} .h label.o{{display:none}} ")
     for k, (nm, xs, col, kf, ky) in enumerate(allser):
@@ -1423,7 +1423,7 @@ def line_tabs(cid, labels, series, fmt, unit="", overlay=None, int_ticks=False):
         css += (f"#{cid}-{k}:checked~.g .l{{stroke:{LT_GRAY};stroke-width:{LINE_W2}}} #{cid}-{k}:checked~.g .d{{display:none}} "   # 누르면 다른 선은 회색 · 점 없음 (뒤 규칙이 덮는다)
                 f"#{cid}-{k}:checked~.g .l{k}{{stroke:{col};stroke-width:{LINE_W}}} #{cid}-{k}:checked~.g .d{k},#{cid}-{k}:checked~.g .t{k}{{display:inline}} "
                 f"#{cid}-{k}:checked~.g .xl{{fill:{_dk.tone_text(col)}}} #{cid}-{k}:checked~.g .xd{{fill:{col}}} "
-                f"#{cid}-{k}:checked~.h label.c{k}{{display:none}} #{cid}-{k}:checked~.h label.o{k}{{display:inline-flex;border-color:{col};color:{_dk.tone_text(col)};background:{col}1A}} ")   # 누른 버튼 = 처음으로 돌아가는 라벨(.o)로 바뀐다 — 한 번 더 누르면 모든 선 제 색
+                f"#{cid}-{k}:checked~.h label.c{k}{{display:none}} #{cid}-{k}:checked~.h label.o{k}{{display:inline-flex;border-color:{col};box-shadow:0 0 0 1px {col}33;color:{_dk.tone_text(col)};background:#fff}} ")   # 누른 버튼 = 처음으로 돌아가는 라벨(.o)로 바뀐다 — 한 번 더 누르면 모든 선 제 색
     xl = ""
     for i, lb in enumerate(labels):
         parts = lb.split("\n")
