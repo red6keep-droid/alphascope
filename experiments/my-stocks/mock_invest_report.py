@@ -154,7 +154,7 @@ def view(S, m=None):
 
 
 MED = {"all": (4, 62, 31, 50, 38), "us": (3, 80, 35, 55, 42), "kr": (5, 45, 28, 45, 36)}   # 회원 평균(예시) — 한 달 거래 횟수 · 매도한 종목 보유 일 · 가장 큰 한 종목 비중 · 상승한 뒤에 매수한 비율 · 가장 큰 한 업종 비중, 시장별로 따로 센다
-PIE_CARD = f"margin:0 {dk.CHART_CARD_X}px;background:#fff;border:1px solid #E2E8F0;border-radius:8px;"   # 원형 · 고리 그래프 흰 상자 = 선 · 막대 그래프 상자와 같게(가이드라인 7-3: 양쪽 5px 내밈 · 모서리 8, 12-22 사용자 `그래프 가로 크기 일괄`)
+PIE_CARD = f"margin:0 {dk.CHART_CARD_X}px;background:#fff;border:1px solid {dk.EMPH_WHITE_BD};border-radius:8px;"   # 원형 · 고리 그래프 흰 상자 = 선 · 막대 그래프 상자와 같게(가이드라인 7-3: 양쪽 5px 내밈 · 모서리 8 · 강조 카드 안 테두리 50%, 12-22 사용자 `그래프 가로 크기 · 외곽선 일괄`)
 KIND_IMG = "../../mock-invest/output/img/{}.webp"   # 거래 스타일 스티커 넷 — 원본 = mock-invest/src/mi_kind_all.png (12-22 사용자 그림)
 KIND_NM = {(True, True): "파도 타는 서퍼", (True, False): "바쁜 낚시꾼", (False, True): "순풍 항해사", (False, False): "느긋한 농부"}
 
@@ -363,6 +363,9 @@ def _cards(S, tabs, mkinds, spec=False):
                 f'<svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="display:block;">{g}</svg></span>')
         h = (f'<div style="margin:0 0 7px;">' + head16(MF.cards.question_card(title.replace(",¶", "¶"), ans, theme,   # 줄 끝 쉼표 없음 (12-19 사용자)   # 카드 사이 = 위 10 → 7 (−3, 12-19 사용자)
              {"up": dk.UP, "down": dk.DOWN}.get(tone, "#111"), gap(lines), opened=opened), icon) + '</div>')
+        if lines and is_ch(lines[-1]):   # 그래프로 끝나는 카드 = 아래 여백 = 좌우 여백(가이드라인 끝 여백) — 공용 cards._ends_white 는 dk.MULTI 상자만 알아봐서 원형 · 고리 상자(PIE_CARD) · 시장 버튼 칸이 빠졌음 (12-22 사용자)
+            k = h.rfind('<li style="list-style:none;margin:')
+            h = h[:k] + re.sub(r'^(<li style="list-style:none;margin:\d+px 0) 12px;">', r'\1 0;">', h[k:], count=1)
         SPEC[title] = {"ans": ans, "tone": tone, "lines": raw, "opened": opened}
         H2T[h] = title
         return h
@@ -834,7 +837,7 @@ def mk_inject(h, btns):
         else:
             depth, j = depth - 1, c + 7
     row = f'<span style="display:flex;justify-content:flex-end;flex-wrap:wrap;gap:6px;padding:10px 10px 2px;">{btns}</span>'
-    m = re.search(r'<(span|div)((?: data-[a-z-]+(?:="[^"]*")?)*) style="([^"]*background:#fff;border:1px solid #E2E8F0;[^"]*)">', h[j:j + 600])
+    m = re.search(r'<(span|div)((?: data-[a-z-]+(?:="[^"]*")?)*) style="([^"]*background:#fff;border:1px solid (?:#E2E8F0|rgba\(226,232,240,0\.5\));[^"]*)">', h[j:j + 600])
     if m and m.start() < 80 and not m.group(3).startswith("padding:12px 12px 10px"):   # 내 자리 막대 넷 = 상자가 여럿 → 제목 줄 오른쪽
         k0, k1 = j + m.start(), j + m.end()
         st = m.group(3)
