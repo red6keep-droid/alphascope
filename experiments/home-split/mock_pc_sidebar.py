@@ -7,9 +7,9 @@
 그 위에 PC 규칙 한 덩어리(CSS · JS)만 더한다. 모든 규칙은 `(min-width: 901px)` 안이라 폰 · 태블릿(900 이하)은 바탕과 한 글자도 다르지 않다.
   ① 메뉴 = 가로 200 늘 펼침(접기 없음) · 글자 14(하위 13) · 미국 증시 · 한국 증시 줄 뺌. 화면 왼쪽에 붙이지 않고 본문과 50 띄움
   ② 본문 폭(--shell) = 840 (지금 980). 메뉴 200 + 여백 50 + 본문 840 = 1090 한 덩어리를 화면 가운데에
-  ③ 머리 줄(높이 64) = 왼쪽 로고, 오른쪽 끝부터 로그인 · 한국 증시(미국 증시) · 종목 검색. 로그인은 PC 에서만 메뉴 → 머리 줄로 옮김(JS)
+  ③ 머리 줄(높이 64) = 왼쪽 로고, 오른쪽 끝부터 로그인 · 한국 증시(미국 증시) · 종목 검색(글자 = 메뉴 줄 14 · 500). 로그인은 PC 에서만 메뉴 → 머리 줄로 옮김(JS)
      머리 줄 아래 가로 구분선 = 로고 왼쪽 끝부터 본문 오른쪽 끝까지 · 머리 줄은 모든 화면(글 화면 포함)에서 위에 고정 · 메뉴 첫 줄 위 여백 32
-  ④ 홈 카드 · 리포트 카드 묶음 · 글 속 질문 카드(data-grid=cards) = 1열 · 질문 카드 안 왼쪽 34 · 오른쪽 = 접기 버튼 위 여백 · 펼친 영역 맨 위 구분선만 좌우 18, 그 아래 글 · 구분선 · 그래프는 좌우 34 · 시황 배너도 본문 폭 안
+  ④ 홈 카드 · 리포트 카드 묶음 · 글 속 질문 카드(data-grid=cards) = 1열 · 질문 제목 왼쪽 24 · 오른쪽 = 접기 버튼 위 여백 · 펼친 영역 맨 위 구분선만 좌우 18(버튼 아래 19), 그 아래 글 · 구분선 · 그래프는 좌우 34 · 펼치면 제목 굵게 · 파랑 · 빨강 카드 바탕 10% 밝게 · 카드 묶음 위 단락 제목 위 여백 48 · 시황 배너도 본문 폭 안
      글 카드 위 여백 = 좌우 40 · 글 속 그래프 상자 · 차트 읽기 · 지수 칸 줄 = 본문 좌우 끝선에 맞춤
   ⑤ 본문 글자 한 단계 얇게 = PC 글자 테두리(-webkit-text-stroke 0.25px, build_theme.PC_STROKE) 뺌 · 글 머리 `글쓴이 Newfact` 뺌
   ⑥ 메뉴 맨 아래 = 소개 · 이용약관 · 개인정보처리방침 · 문의(점으로 잇기)
@@ -32,9 +32,14 @@ PC_CSS = """
   /* 글 속 질문 카드 — 1열(681 ~ 900 태블릿은 테마 2열 그대로) · 카드 안 좌우 여백 14 → 34 */
   .post-body [data-grid="cards"] { grid-template-columns: minmax(0, 1fr); }
   /* 질문 카드 안 여백 — 왼쪽 14 → 34, 오른쪽 = 접기 버튼 위 여백과 같게(테두리 1 + 18 = 19) */
-  .post-body div[style*="border-radius:10px;padding:18px 14px"] { padding-left: 34px !important; padding-right: 18px !important; }
-  /* 펼친 영역 — 맨 위 구분선만 길게(왼쪽도 오른쪽처럼 18), 안의 글 · 근거 줄 구분선 · 그래프는 좌우 34 */
-  .post-body div[style*="border-radius:10px;padding:18px 14px"] > details > div[style*="border-top"] { margin-left: -16px; padding-left: 16px; padding-right: 16px; }
+  .post-body div[style*="border-radius:10px;padding:18px 14px"] { padding-left: 24px !important; padding-right: 18px !important; }   /* 질문 제목 왼쪽 24 */
+  /* 펼친 영역 — 맨 위 구분선만 길게(좌우 18) · 버튼 아래 ~ 구분선 = 19(버튼 위 · 오른쪽과 같게), 안의 글 · 근거 줄 구분선 · 그래프는 좌우 34 */
+  .post-body div[style*="border-radius:10px;padding:18px 14px"] > details > div[style*="border-top"] { margin-left: -6px; padding-left: 16px; padding-right: 16px; margin-top: 19px !important; }
+  .post-body div[style*="border-radius:10px;padding:18px 14px"] > details[open] > summary > span > span:first-child { font-weight: 700 !important; }   /* 펼치면 질문 제목만 굵게 */
+  .post-body h2:has(+ [data-grid="cards"]) { margin-top: 48px !important; }   /* 오늘 · 종목 · 업종 · 시장 환경 위 28 → 48 */
+  /* 파랑 · 빨강 카드 바탕 10% 밝게(dk.lighten 0.1) */
+  .post-body [style*="background:#EFF6FF;border:1px solid #D6E8FE"] { background: #F1F7FF !important; }
+  .post-body [style*="background:#FFF7EE;border:1px solid #FEE6CA"] { background: #FFF8F0 !important; }
   .byline.post-author { display: none; }   /* 글 머리 `글쓴이 Newfact` */
   body.item-view .post-outer-container { padding-top: 40px; }   /* 글 카드 위 여백 = 좌우 여백 40 */
   /* 글 속 상자 좌우 끝선 맞추기 — 그래프 상자 · 차트 읽기 버튼(양옆 −5) · 지수 칸 줄(오른쪽 −14, 폰 넘겨 보기용)을 본문 끝선에 */
@@ -56,6 +61,7 @@ PC_CSS = """
   body.has-bar .nav-right { flex: none; gap: 8px; }
   body.has-bar .nav-right .menu-me { position: static; padding: 0; }
   body.has-bar .nav-right .menu-me-btn { width: auto; height: 36px; padding: 0 12px 0 6px; gap: 6px; border: 1px solid var(--border-strong); border-radius: 8px; background: #fff; font-size: 14px; line-height: 20px; }
+  body.has-bar .navbar .as-search-btn, body.has-bar .navbar .nav-switch, body.has-bar .nav-right .menu-me-btn { font-size: 14px; font-weight: 500; }   /* 머리 줄 버튼 글자 = 메뉴 줄 글자(14 · 500) */
   body.has-bar .nav-right .menu-me-btn:hover { border-color: #94A3B8; background: #F8FAFC; }
   body.has-bar .nav-right .menu-me-pic, body.has-bar .nav-right .menu-me-pic img, body.has-bar .nav-right .menu-me-pic .as-ini { width: 24px; height: 24px; }
   body.has-bar .nav-right .menu-me-pic svg { width: 16px; height: 16px; }
