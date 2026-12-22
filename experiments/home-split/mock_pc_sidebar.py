@@ -17,7 +17,7 @@
   ⑥ 메뉴 맨 아래 = 소개 · 이용약관 · 개인정보처리방침 · 문의(점으로 잇기)(홈은 푸터에 같은 줄이 있어 뺌) · 글 속 단락 제목 위 여백 48
   ⑦ 가로로 넘치는 탭 줄 = 누른 탭을 줄 가운데로 옮김(JS) — 오른쪽에 가려진 탭도 고를 수 있게
   ⑩ 그래프 `넘겨 보기` 안내 앞 = 테두리 있는 ‹ › 버튼(눌러 넘김 · 끝에 닿은 쪽 흐리게), 안내 앞 글자 `‹` 는 PC 에서만 숨김 · 폰 · 태블릿은 `‹ 넘겨 보기` 그대로
-  ⑧ 헤더 오른쪽 메뉴 버튼 · 서랍 닫기 · 가림막은 PC 에서 쓰지 않음. `지난 리포트 · 지난 시황 · 지난 발언`(글 목록)은 폰처럼 이름(누르면 최신 글) 줄 오른쪽 끝
+  ⑧ 헤더 오른쪽 메뉴 버튼 · 서랍 닫기 · 가림막은 PC 에서 쓰지 않음. `지난 시황 · 지난 발언`(글 목록)은 폰처럼 이름(누르면 최신 글) 줄 오른쪽 끝, `지난 리포트`는 뺌
 적용 때: PC_CSS → alphaflow-home.html 의 옛 PC 서랍 규칙(901 · 1420 has-bar) 자리, PC_JS → 메뉴 스크립트 끝.
 """
 import os
@@ -153,6 +153,7 @@ PC_CSS = """
   body.has-bar .menu-items .menu-row:has(> .menu-past) > .nav-item { flex: 1 1 auto; min-width: 0; }
   body.has-bar .menu-items .menu-past { flex: none; height: 38px; padding: 0 12px 0 8px; border-radius: 8px; color: #6B7280; font-size: 12px; line-height: 18px; white-space: nowrap; }
   body.has-bar .menu-items .menu-past:hover { background: #F1F5F9; color: #111; }
+  body.has-bar .menu-items :is(.nav-item[data-latest="데일리 브리핑"], .nav-item[data-latest="한국 증시 리포트"]) + .menu-past { display: none; }   /* 미국 · 한국 증시 리포트 줄의 `지난 리포트` = PC 메뉴에서 뺌(사용자 결정). 지난 시황 · 지난 발언은 둔다 */
   body.has-bar .menu-items .menu-row .nav-item, body.has-bar .menu-items .menu-acc summary { gap: 10px; height: 38px; padding: 0 12px !important; border-radius: 8px; font-size: 14px !important; line-height: 20px !important; font-weight: 500; white-space: nowrap; }
   body.has-bar .menu-items .menu-row .nav-item:hover, body.has-bar .menu-items .menu-acc summary:hover, body.has-bar .menu-items .menu-acc-b .nav-item:hover { background: #F1F5F9; }
   body.has-bar .menu-items .nav-item.is-here { background: #F1F5F9; box-shadow: none; font-weight: 700; }

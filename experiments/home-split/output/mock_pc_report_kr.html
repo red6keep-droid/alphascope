@@ -2016,6 +2016,7 @@ body, body * { word-break: normal !important; overflow-wrap: break-word !importa
   body.has-bar .menu-items .menu-row:has(> .menu-past) > .nav-item { flex: 1 1 auto; min-width: 0; }
   body.has-bar .menu-items .menu-past { flex: none; height: 38px; padding: 0 12px 0 8px; border-radius: 8px; color: #6B7280; font-size: 12px; line-height: 18px; white-space: nowrap; }
   body.has-bar .menu-items .menu-past:hover { background: #F1F5F9; color: #111; }
+  body.has-bar .menu-items :is(.nav-item[data-latest="데일리 브리핑"], .nav-item[data-latest="한국 증시 리포트"]) + .menu-past { display: none; }   /* 미국 · 한국 증시 리포트 줄의 `지난 리포트` = PC 메뉴에서 뺌(사용자 결정). 지난 시황 · 지난 발언은 둔다 */
   body.has-bar .menu-items .menu-row .nav-item, body.has-bar .menu-items .menu-acc summary { gap: 10px; height: 38px; padding: 0 12px !important; border-radius: 8px; font-size: 14px !important; line-height: 20px !important; font-weight: 500; white-space: nowrap; }
   body.has-bar .menu-items .menu-row .nav-item:hover, body.has-bar .menu-items .menu-acc summary:hover, body.has-bar .menu-items .menu-acc-b .nav-item:hover { background: #F1F5F9; }
   body.has-bar .menu-items .nav-item.is-here { background: #F1F5F9; box-shadow: none; font-weight: 700; }
