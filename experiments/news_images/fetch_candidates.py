@@ -340,7 +340,15 @@ def norm(s):
     return re.sub(r"[^a-z0-9]", "", re.sub(r"(?i)\b(inc|corp|corporation|co|ltd|company|holdings?|group|plc|the)\b", "", s.lower()))
 
 
-BUILD = re.compile(r"(?i)headquarter|\bhq\b|building|tower|campus|office|plant|factory|\bfab\b|store|branch|center|centre|town|본사|사옥|공장|빌딩|타워|캠퍼스")
+BUILD = re.compile(r"(?i)headquarter|\bhq\b|building|tower|campus|office|plant|factory|\bfab\b|r&d|research|본사|사옥|공장|빌딩|타워|캠퍼스|연구소")
+NOT_BUILD = re.compile(r"(?i)store|shop|mall|outlet|showroom|booth|exhibition|expo|logo|\.svg|매장|전시")   # 매장 · 전시장 · 로고는 건물 사진이 아님(12-22 사용자 `건물 위주, 제품 · 로고 제외`)
+
+
+def is_building(title, hq=False, key=""):
+    """--find-only 후보 = 건물 사진만. 제목에 건물 낱말, 또는 본사 건물 분류의 그림 중 회사 이름이 든 것. 매장 · 로고 · 제품은 뺀다."""
+    if NOT_BUILD.search(title):
+        return False
+    return bool(BUILD.search(title) or (hq and key and key in norm(title)))
 
 
 def cat_files(cat, sub=True):
@@ -423,7 +431,7 @@ def companies(limit=None, prog=None):
         stat["로고"] += bool(done["logo"])
         print(f"  {mk} {t} {ko}: 사진 {len(done['img'])} · 로고 {len(done['logo'])}", flush=True)
     # 사진이 3장 안 되는 회사 → 회사 · 본사 건물의 공용 분류, 없으면 공용 검색(영어 이름, 한국은 한글 이름도).
-    # 받기는 회사마다 3장까지, --find-only 는 건물 낱말이 든 후보를 모두 적는다.
+    # 받기는 회사마다 3장까지, --find-only 는 건물 사진 후보(is_building)를 모두 적는다.
     stat["사진(분류 · 검색 보강)"] = 0
     have = {}
     for r in ROWS:
@@ -433,7 +441,8 @@ def companies(limit=None, prog=None):
     def record(mk, t):   # --find-only: 이 종목 끝 → 후보 줄 · 혼잡 여부를 바로 기록
         k = f"{mk}:{t}"
         old = prog["stocks"].get(k, {})
-        prog["stocks"][k] = {"rows": [r for r in ROWS if r["file"].startswith(f"1_기업-사진/{mk}/{t}_")],
+        prog["stocks"][k] = {"rows": [r for r in ROWS if r["file"].startswith(f"1_기업-사진/{mk}/{t}_")
+                                      and (r["note"].endswith("본사 건물") and not NOT_BUILD.search(r["title"]) or is_building(r["title"]))],   # 대표 사진(P18)도 건물일 때만 — 제품 · 로고 사진이 많다
                              "fail": (mk, t) in SEARCH_FAIL, "tries": old.get("tries", 0) + 1}
         save_prog(prog)
         n = sum(1 for v in prog["stocks"].values() if not v["fail"])
@@ -477,7 +486,9 @@ def companies(limit=None, prog=None):
             if not ii or p["title"] in seen or (ii.get("width") or 0) < 900 or ii["width"] < ii.get("height", 0) * 0.9 \
                     or re.search(r"(?i)logo|\.svg", p["title"]):
                 continue
-            if not (p.get("_hq") or BUILD.search(p["title"]) or (not FIND and key in norm(p["title"]))):
+            if FIND and not is_building(p["title"], p.get("_hq"), key):
+                continue
+            if not FIND and not (p.get("_hq") or BUILD.search(p["title"]) or key in norm(p["title"])):
                 continue
             seen.add(p["title"])
             src = "본사 건물 분류" if p.get("_hq") else "공용 분류/검색"
