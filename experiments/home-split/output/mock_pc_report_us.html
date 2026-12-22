@@ -1883,49 +1883,61 @@ html.as-lock, html.as-lock body { overflow: hidden; }
 .post-shell.rel-first > [data-related].is-moved { margin-top: 40px !important; }
 .post-shell.rel-first .post-nav { margin-top: 24px !important; }
 
-/* PC 왼쪽 메뉴 · 본문 폭 760 — 901 이상만. 폰 · 태블릿 서랍은 위 규칙 그대로 */
+/* PC 왼쪽 메뉴 · 본문 폭 840 — 901 이상만. 폰 · 태블릿 서랍은 위 규칙 그대로 */
 @media (min-width: 901px) {
-  :root { --side-w: 200px; --side-gap: 20px; --shell: 760px;
-    --side-x: max(12px, calc((100vw - var(--sbw, 0px) - var(--side-w) - var(--side-gap) - var(--shell)) / 2)); }   /* 메뉴 왼쪽 끝 = 980 덩어리를 가운데에 둔 자리 */
+  :root { --side-w: 200px; --side-gap: 50px; --shell: 840px; --head-h: 64px;
+    --side-x: max(12px, calc((100vw - var(--sbw, 0px) - var(--side-w) - var(--side-gap) - var(--shell)) / 2)); }   /* 메뉴 왼쪽 끝 = 메뉴 + 여백 + 본문 덩어리를 가운데에 둔 자리 */
   body { -webkit-text-stroke: 0; }   /* 글자 한 단계 얇게 */
-  .post-body [data-grid="cards"] { grid-template-columns: minmax(0, 1fr); }   /* 글 속 질문 카드 1열 — 681 ~ 900 태블릿은 테마 2열 그대로 */
+  /* 글 속 질문 카드 — 1열(681 ~ 900 태블릿은 테마 2열 그대로) · 카드 안 좌우 여백 14 → 34 */
+  .post-body [data-grid="cards"] { grid-template-columns: minmax(0, 1fr); }
+  .post-body div[style*="border-radius:10px;padding:18px 14px"] { padding-left: 34px !important; padding-right: 34px !important; }
+  .byline.post-author { display: none; }   /* 글 머리 `글쓴이 Newfact` */
   body.has-bar { padding-left: calc(var(--side-x) + var(--side-w) + var(--side-gap)); padding-right: var(--side-x) !important; }
   body.has-bar .main-content, body.has-bar.item-view .main-content { max-width: var(--shell); padding-left: 0; padding-right: 0; }
-  body.has-bar .navbar { padding-left: 0; padding-right: 0; }
   body.has-bar .nav-toggle, body.has-bar .nav-close, body.has-bar .nav-overlay { display: none !important; }
+  /* 머리 줄 — 높이 64, 오른쪽 끝부터 로그인 · 시장 전환 · 종목 검색. 아래 구분선은 로고 왼쪽 끝부터 본문 끝까지 */
+  body.has-bar .navbar { height: var(--head-h); padding: 0; gap: 8px; border-bottom: 0; }
+  body.has-bar.item-view .navbar { position: relative; }   /* 글 화면은 머리 줄을 고정하지 않는다(static) — 구분선이 머리 줄에 붙도록 relative(자리는 같음) */
+  body.has-bar .navbar::after { content: ''; position: absolute; left: calc(-1 * (var(--side-w) + var(--side-gap))); right: 0; bottom: 0; height: 1px; background: var(--border-strong); pointer-events: none; }
+  body.has-bar .nav-left { flex: 1 1 auto; min-width: 0; }
+  body.has-bar .menu-quick { margin-left: auto; gap: 8px; }
+  body.has-bar .nav-right { flex: none; gap: 8px; }
+  body.has-bar .nav-right .menu-me { position: static; padding: 0; }
+  body.has-bar .nav-right .menu-me-btn { width: auto; height: 36px; padding: 0 12px 0 6px; gap: 6px; border: 1px solid var(--border-strong); border-radius: 8px; background: #fff; font-size: 14px; line-height: 20px; }
+  body.has-bar .nav-right .menu-me-btn:hover { border-color: #94A3B8; background: #F8FAFC; }
+  body.has-bar .nav-right .menu-me-pic, body.has-bar .nav-right .menu-me-pic img, body.has-bar .nav-right .menu-me-pic .as-ini { width: 24px; height: 24px; }
+  body.has-bar .nav-right .menu-me-pic svg { width: 16px; height: 16px; }
   /* 1열 — 홈 카드 · 리포트 카드 묶음 */
   body.has-bar .home-cards, body.has-bar .briefing-main { grid-template-columns: minmax(0, 1fr); }
   /* 시황 배너 · 그 아래 뉴스 띠 = 본문 폭 안, 둘이 한 덩어리로 위 · 아래 모서리 12 */
   body.has-bar .cm-wide { margin-left: 0; margin-right: 0; border-radius: 12px 12px 0 0; overflow: hidden; }
   body.has-bar .event-banner { box-shadow: none; clip-path: none; border-radius: 0 0 12px 12px; }
   body.has-bar .cm-wide[hidden] + .event-banner { border-radius: 12px; }
-  /* 로고 = 메뉴 맨 위 */
-  body.has-bar .navbar .logo { position: fixed; top: 0; left: var(--side-x); z-index: 46; width: var(--side-w); height: 64px; padding: 0 20px; box-sizing: border-box; overflow: hidden; }
+  /* 로고 = 메뉴 맨 위, 머리 줄과 같은 높이 */
+  body.has-bar .navbar .logo { position: fixed; top: 0; left: var(--side-x); z-index: 51; width: var(--side-w); height: var(--head-h); padding: 0 20px; box-sizing: border-box; overflow: hidden; }
   body.has-bar .navbar .logo-full { width: 114px; height: 26px; }
   /* 메뉴 틀 */
-  html body.has-bar .menu-items { position: fixed; top: 0; left: var(--side-x); right: auto; bottom: 0; z-index: 45; width: var(--side-w) !important; padding: 64px 0 0; transform: none !important; transition: none; box-shadow: none !important; border: 0; background: transparent; overflow-x: hidden; overflow-y: auto; scrollbar-width: thin; }
-  body.has-bar .menu-items .menu-me { position: static; padding: 4px 8px 8px; }
-  body.has-bar .menu-items .menu-me-btn { width: 100%; height: 40px; padding: 0 12px; border-radius: 8px; font-size: 15px; gap: 10px; }
-  body.has-bar .menu-items .menu-me-btn:hover { background: #F1F5F9; }
-  body.has-bar .menu-items .menu-me-pic { flex: none; }
+  html body.has-bar .menu-items { position: fixed; top: 0; left: var(--side-x); right: auto; bottom: 0; z-index: 45; width: var(--side-w) !important; padding: calc(var(--head-h) + 12px) 0 0 !important; transform: none !important; transition: none; box-shadow: none !important; border: 0; background: transparent; overflow-x: hidden; overflow-y: auto; scrollbar-width: thin; }
   /* 미국 증시 · 한국 증시 = 다른 줄과 같은 꼴(국기가 아이콘) */
   body.has-bar .menu-items .menu-mk { display: flex; flex-direction: column; gap: 2px; padding: 0 8px 8px; margin-bottom: 8px; border-bottom: 1px solid var(--border); }
-  body.has-bar .menu-items .menu-mk .nav-item { justify-content: flex-start; gap: 10px; height: 40px; padding: 0 12px !important; border: 0 !important; border-radius: 8px; font-size: 15px !important; white-space: nowrap; }
+  body.has-bar .menu-items .menu-mk .nav-item { justify-content: flex-start; gap: 10px; height: 38px; padding: 0 12px !important; border: 0 !important; border-radius: 8px; font-size: 14px !important; white-space: nowrap; }
   body.has-bar .menu-items .menu-mk .nav-item[aria-current="page"] { background: #F1F5F9; }
   body.has-bar .menu-items .menu-mk .mf { width: 20px; height: 20px; }
-  /* 줄 */
+  /* 줄 — 글자 14 */
   body.has-bar .menu-items .menu-row, body.has-bar .menu-items .menu-acc { border-bottom: 0; padding: 0 8px; }
   body.has-bar .menu-items .menu-row + .menu-row, body.has-bar .menu-items .menu-acc, body.has-bar .menu-items .menu-acc + .menu-row { margin-top: 2px; }
   body.has-bar .menu-items .menu-past { display: none; }
-  body.has-bar .menu-items .menu-row .nav-item, body.has-bar .menu-items .menu-acc summary { gap: 10px; height: 40px; padding: 0 12px !important; border-radius: 8px; font-size: 15px !important; line-height: 22px !important; font-weight: 500; white-space: nowrap; }
+  body.has-bar .menu-items .menu-row .nav-item, body.has-bar .menu-items .menu-acc summary { gap: 10px; height: 38px; padding: 0 12px !important; border-radius: 8px; font-size: 14px !important; line-height: 20px !important; font-weight: 500; white-space: nowrap; }
   body.has-bar .menu-items .menu-row .nav-item:hover, body.has-bar .menu-items .menu-acc summary:hover, body.has-bar .menu-items .menu-mk .nav-item:hover, body.has-bar .menu-items .menu-acc-b .nav-item:hover { background: #F1F5F9; }
   body.has-bar .menu-items .nav-item.is-here { background: #F1F5F9; box-shadow: none; font-weight: 700; }
+  body.has-bar .menu-items .mi { width: 18px; height: 18px; }
   body.has-bar .menu-items .menu-acc .mc { width: 16px; height: 16px; }
   body.has-bar .menu-items .menu-acc-b { padding: 2px 0 4px; }
-  body.has-bar .menu-items .menu-acc-b .nav-item { padding: 8px 12px 8px 42px !important; border-radius: 8px; font-size: 14px !important; line-height: 20px !important; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  body.has-bar .menu-items .menu-site { justify-content: flex-start; margin-top: auto; padding: 12px 14px 12px; border-top: 1px solid var(--border); }
-  body.has-bar .menu-items .menu-site a { padding: 2px 6px; font-size: 12px; line-height: 18px; }
-  body.has-bar .menu-items .menu-site i { display: none; }
+  body.has-bar .menu-items .menu-acc-b .nav-item { padding: 7px 12px 7px 40px !important; border-radius: 8px; font-size: 13px !important; line-height: 20px !important; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  /* 맨 아래 = 소개 · 이용약관 · 개인정보처리방침 · 문의 */
+  body.has-bar .menu-items .menu-site { justify-content: flex-start; margin-top: auto; padding: 12px 16px 14px; border-top: 1px solid var(--border); row-gap: 2px; }
+  body.has-bar .menu-items .menu-site a { padding: 0; font-size: 12px; line-height: 18px; }
+  body.has-bar .menu-items .menu-site i { display: inline; padding: 0 4px; font-size: 12px; line-height: 18px; }
 }
 
 </style></head><body class="item-view no-dashboard"><main class="main-content"><div class="post-shell"><article class="post-outer-container"><div class="post"><h3 class="post-title">미국 증시 데일리 브리핑 — 2026년 8월 21일</h3><div class="post-body entry-content"><div data-design="2" style="font-family:-apple-system,'Apple SD Gothic Neo','Malgun Gothic',sans-serif;font-size:19px;line-height:35px;color:#333;">
@@ -5232,4 +5244,28 @@ html.as-lock, html.as-lock body { overflow: hidden; }
           latest(a.getAttribute('data-latest')).then(go);
         }, true);
       })();
-      </script></body></html>
+      </script><script>
+/* PC 머리 줄 · 메뉴 — 901 이상에서만 움직이고, 900 이하로 돌아오면 원래 자리로 되돌린다.
+   메뉴 스크립트(body.has-bar 를 붙임)가 먼저 돌도록 페이지를 다 읽은 뒤에 시작 */
+(function () {
+  function start() {
+  var menu = document.getElementById('primary-menu'), pc = window.matchMedia('(min-width: 901px)');
+  if (!menu || !document.body.classList.contains('has-bar')) return;
+  var me = menu.querySelector('.menu-me'), right = document.querySelector('.navbar .nav-right'), mark = document.createComment('menu-me');
+  if (me) me.parentNode.insertBefore(mark, me);
+  function place() {
+    /* 로그인 = PC 는 머리 줄 맨 오른쪽, 폰 · 태블릿은 서랍 맨 위(원래 자리) */
+    if (me && right) { if (pc.matches) right.appendChild(me); else if (mark.parentNode) mark.parentNode.insertBefore(me, mark.nextSibling); }
+    /* 폰 · 태블릿에서 연 서랍을 연 채로 PC 폭으로 넓히면 닫는다(화면 잠금이 남지 않게) */
+    if (pc.matches && menu.classList.contains('is-open')) { var c = menu.querySelector('.nav-close'); if (c) c.click(); }
+  }
+  (pc.addEventListener ? pc.addEventListener('change', place) : pc.addListener(place));
+  place();
+  /* 세로 스크롤바 폭(--sbw) — 100vw 에 스크롤바가 들어가 메뉴 · 본문 덩어리가 반 칸 밀리지 않게 */
+  function sbw() { document.documentElement.style.setProperty('--sbw', (window.innerWidth - document.documentElement.clientWidth) + 'px'); }
+  sbw(); window.addEventListener('resize', sbw); window.addEventListener('load', sbw);
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { setTimeout(start, 0); });
+  else setTimeout(start, 0);
+})();
+</script></body></html>
