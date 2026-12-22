@@ -1940,6 +1940,7 @@ html.as-lock, html.as-lock body { overflow: hidden; }
      오른쪽 두 카드 = 각 139(안쪽 위아래 여백 14 → 7 · 6) + 사이 12 = 290.
      리포트 카드 묶음(.briefing → .briefing-body → .briefing-main)은 상자를 풀어(display: contents) 카드가 격자에 바로 들어간다. dense = 홀수일 때 남은 칸을 주식 공부 배너로. 머리 줄 아래 20 */
   body.has-bar .home-cards { display: grid; grid-template-columns: minmax(0, 243fr) minmax(0, 243fr) minmax(0, 72fr) minmax(0, 414fr); grid-auto-flow: row dense; align-items: stretch; gap: 12px; padding-top: 20px; }   /* 카드 사이 12 */
+  body.has-bar .home-cards { background: #fff; box-shadow: 0 0 0 100vmax #fff; }   /* 홈 카드 뒤 바탕 = 흰색(테마는 회색 #F3F4F6) — 카드는 테두리 · 그림자로 나뉜다 */
   body.has-bar .home-cards .briefing, body.has-bar .home-cards .briefing-body, body.has-bar .home-cards .briefing-main { display: contents; }
   body.has-bar .home-cards > *, body.has-bar .briefing-main > .report-col[id], body.has-bar :is(#us-report-col, #kr-report-col, #nfpost-col, #column-col, #radar-col, #notable-col) { grid-column: span 2; }   /* 테마는 Newfact 글 · Column · 주목할 종목을 한 줄 전체로 — 여기선 반 폭 */
   body.has-bar .home-cards > .rankings { grid-column: 1 / -1; }
