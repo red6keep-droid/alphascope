@@ -9,11 +9,13 @@
   ② 본문 폭(--shell) = 840 (지금 980). 메뉴 200 + 여백 50 + 본문 840 = 1090 한 덩어리를 화면 가운데에
   ③ 머리 줄(높이 64) = 왼쪽 로고, 오른쪽 끝부터 로그인 · 한국 증시(미국 증시) · 종목 검색(글자 = 메뉴 줄 14 · 500). 로그인은 PC 에서만 메뉴 → 머리 줄로 옮김(JS)
      머리 줄 아래 가로 구분선 = 로고 왼쪽 끝부터 본문 오른쪽 끝까지 · 머리 줄은 모든 화면(글 화면 포함)에서 위에 고정 · 메뉴 첫 줄 위 여백 32
-  ④ 홈 카드 · 리포트 카드 묶음 · 글 속 질문 카드(data-grid=cards) = 1열 · 질문 제목 왼쪽 24 · 오른쪽 = 접기 버튼 위 여백 · 펼친 영역 맨 위 구분선만 좌우 18(버튼 아래 19), 그 아래 글 · 구분선 · 그래프는 좌우 34 · 펼치면 제목 굵게 · 카드 끝 `n개 더 보기` 버튼 아래 = 좌우 35 · 파랑 · 빨강 카드 바탕 10% 밝게 · 시황 배너도 본문 폭 안
+  ④ 홈 카드 · 리포트 카드 묶음 · 글 속 질문 카드(data-grid=cards) = 1열 · 질문 제목 왼쪽 24 · 오른쪽 = 접기 버튼 위 여백 · 펼친 영역 맨 위 구분선만 좌우 18(버튼 아래 19), 그 아래 글 · 구분선 · 그래프는 좌우 34 · 펼치면 제목 굵게 · 카드 끝 `n개 더 보기` 버튼 아래 = 좌우 35 · 파랑 · 빨강 카드 바탕 10% 밝게
+     시황 배너(+ 뉴스 띠) = 본문 폭 안 카드 한 장(테두리 · 모서리 12 · 그림자 = 홈 카드), 머리 줄 아래 20 띄움 · 고정 머리 줄 = 화면 끝에서 끝까지 흰 면
      글 카드 위 여백 = 좌우 40 · 글 속 그래프 상자 · 차트 읽기 · 지수 칸 줄 = 본문 좌우 끝선에 맞춤
   ⑤ 본문 글자 한 단계 얇게 = PC 글자 테두리(-webkit-text-stroke 0.25px, build_theme.PC_STROKE) 뺌 · 글 머리 `글쓴이 Newfact` 뺌
   ⑥ 메뉴 맨 아래 = 소개 · 이용약관 · 개인정보처리방침 · 문의(점으로 잇기) · 글 속 단락 제목 위 여백 48
   ⑦ 가로로 넘치는 탭 줄 = 누른 탭을 줄 가운데로 옮김(JS) — 오른쪽에 가려진 탭도 고를 수 있게
+  ⑨ (목업만) 미국 · 한국 증시 카드 = origin/gh-pages cards/report.json · kr-report.json 을 넣어 블로그처럼 하루 그래프 + 요약 한 줄
   ⑧ 헤더 오른쪽 메뉴 버튼 · 서랍 닫기 · 가림막은 PC 에서 쓰지 않음. `지난 리포트` 줄 링크는 이름 링크와 주소가 같아 PC 메뉴에선 뺌
 적용 때: PC_CSS → alphaflow-home.html 의 옛 PC 서랍 규칙(901 · 1420 has-bar) 자리, PC_JS → 메뉴 스크립트 끝.
 """
@@ -57,6 +59,7 @@ PC_CSS = """
   /* 머리 줄 — 높이 64, 오른쪽 끝부터 로그인 · 시장 전환 · 종목 검색. 아래 구분선은 로고 왼쪽 끝부터 본문 끝까지 */
   body.has-bar .navbar { height: var(--head-h); padding: 0; gap: 8px; border-bottom: 0; }
   body.has-bar.item-view .navbar { position: sticky; top: 0; }   /* 글 화면도 머리 줄(구분선까지) 위에 고정 — 테마는 글 화면에서 고정하지 않았다 */
+  body.has-bar .navbar::before { content: ''; position: absolute; z-index: -1; top: 0; bottom: 0; left: calc(-1 * (var(--side-x) + var(--side-w) + var(--side-gap))); right: calc(-1 * var(--side-x)); background: var(--surface); pointer-events: none; }   /* 고정 머리 줄 = 화면 끝에서 끝까지 흰 면(로고 · 메뉴 위 칸 포함) — 내려도 카드 · 회색 바탕이 비치지 않게 */
   body.has-bar .navbar::after { content: ''; position: absolute; left: calc(-1 * (var(--side-w) + var(--side-gap))); right: 0; bottom: 0; height: 1px; background: var(--border-strong); pointer-events: none; }
   body.has-bar .nav-left { flex: 1 1 auto; min-width: 0; }
   body.has-bar .menu-quick { margin-left: auto; gap: 8px; }
@@ -69,10 +72,11 @@ PC_CSS = """
   body.has-bar .nav-right .menu-me-pic svg { width: 16px; height: 16px; }
   /* 1열 — 홈 카드 · 리포트 카드 묶음 */
   body.has-bar .home-cards, body.has-bar .briefing-main { grid-template-columns: minmax(0, 1fr); }
-  /* 시황 배너 · 그 아래 뉴스 띠 = 본문 폭 안, 둘이 한 덩어리로 위 · 아래 모서리 12 */
-  body.has-bar .cm-wide { margin-left: 0; margin-right: 0; border-radius: 12px 12px 0 0; overflow: hidden; }
-  body.has-bar .event-banner { box-shadow: none; clip-path: none; border-radius: 0 0 12px 12px; }
-  body.has-bar .cm-wide[hidden] + .event-banner { border-radius: 12px; }
+  /* 시황 배너 · 그 아래 뉴스 띠 = 본문 폭 안 카드 한 장(테두리 · 모서리 12 · 그림자 = 홈 카드와 같게), 머리 줄 아래 20 띄움 */
+  body.has-bar .cm-wide { margin: calc(20px - var(--card-gap)) 0 0; border: 1px solid #f3f4f6; border-bottom: 0; border-radius: 12px 12px 0 0; overflow: hidden; }
+  body.has-bar .cm-wide:not(:has(+ .event-banner:not([hidden]))) { border-bottom: 1px solid #f3f4f6; border-radius: 12px; box-shadow: 0 10px 22.5px -5px rgba(0, 0, 0, .029), 0 8px 9px -6px rgba(0, 0, 0, .029); }
+  body.has-bar .event-banner { clip-path: none; border: 1px solid #f3f4f6; border-top: 0; border-radius: 0 0 12px 12px; box-shadow: 0 10px 22.5px -5px rgba(0, 0, 0, .029), 0 8px 9px -6px rgba(0, 0, 0, .029); }
+  body.has-bar .cm-wide[hidden] + .event-banner { margin-top: calc(20px - var(--card-gap)); border-top: 1px solid #f3f4f6; border-radius: 12px; }
   /* 로고 = 메뉴 맨 위, 머리 줄과 같은 높이 */
   body.has-bar .navbar .logo { position: fixed; top: 0; left: var(--side-x); z-index: 51; width: var(--side-w); height: var(--head-h); padding: 0 20px; box-sizing: border-box; overflow: hidden; }
   body.has-bar .navbar .logo-full { width: 114px; height: 26px; }
@@ -138,6 +142,26 @@ PC_JS = """
 
 MOCK_ONLY = "@media (min-width: 901px) { .mk-new { display: none !important; } }"   # 바탕 목업의 `새로 넣음` 표시 — 이번 목업 주제가 아니라 숨김
 
+# 홈 미국 · 한국 증시 카드 = 블로그처럼 카드 재료 JSON(gh-pages cards/)의 하루 그래프 + 요약 한 줄.
+# 바탕 목업은 cards/ 를 404 로 돌려 피드 목업(미국 글 하나)으로 채워서 두 카드 모두 그래프가 없고 한국 카드에 미국 글이 들어갔다.
+# 만들 때 origin/gh-pages 의 두 파일을 넣고, 생성 시각은 여는 때로(4일 넘으면 피드로 가는 검사 때문).
+CARD_FILES = ("report.json", "kr-report.json")
+CARDS_404 = "else if (u.indexOf('/cards/') >= 0) return Promise.resolve({ ok: false, status: 404,"
+CARDS_HIT = ("else if (u.indexOf('/cards/') >= 0 && window.PV_CARDS && PV_CARDS[u.split('/cards/')[1].split('?')[0]]) { body = JSON.parse(JSON.stringify(PV_CARDS[u.split('/cards/')[1].split('?')[0]])); body.generated = new Date().toISOString(); return Promise.resolve({ ok: true, status: 200, json: function () { return Promise.resolve(body); } }); }   /* PC 목업 — 증시 카드 재료 JSON */\n    ")
+
+
+def card_json():
+    """origin/gh-pages cards/ 의 증시 카드 재료 JSON 두 개 — 못 읽으면 빈 것(카드는 바탕 목업처럼 피드로)."""
+    import json, subprocess
+    subprocess.run(["git", "fetch", "-q", "origin", "gh-pages"], cwd=ROOT, capture_output=True)
+    out = {}
+    for f in CARD_FILES:
+        r = subprocess.run(["git", "show", "origin/gh-pages:cards/" + f], cwd=ROOT, capture_output=True)
+        if r.returncode == 0:
+            out[f] = json.loads(r.stdout.decode("utf-8"))
+    print("cards:", ", ".join(out) or "없음")
+    return json.dumps(out, ensure_ascii=False).replace("</", "<\\/")
+
 
 ROOT = os.path.dirname(os.path.dirname(HERE))
 REPORT = {"mock_pc_report_us.html": os.path.join(ROOT, "experiments", "daily-report", "output", "daily_mock.html"),
@@ -156,12 +180,15 @@ def build_report(dst, src):
     print("wrote", dst)
 
 
-def build(mkt):
+def build(mkt, cards):
     """바탕 홈 목업 하나에 PC 규칙(CSS · JS)을 넣고 미국 ↔ 한국 링크를 새 파일로 바꿔 쓴다."""
     with open(os.path.join(OUT, SRC[mkt]), encoding="utf-8") as f:
         h = f.read()
     for m in SRC:
         h = h.replace(SRC[m], DST[m])
+    assert CARDS_404 in h, "바탕 목업의 cards/ 404 줄을 못 찾음"
+    h = h.replace(CARDS_404, CARDS_HIT + CARDS_404, 1)
+    h = h.replace("<head>", "<head><script>window.PV_CARDS = " + cards + ";</script>", 1)
     h = h.replace("</style></head>", PC_CSS + MOCK_ONLY + "\n</style></head>", 1)
     h = h.replace("</body>", "<script>" + PC_JS + "</script></body>", 1)
     with open(os.path.join(OUT, DST[mkt]), "w", encoding="utf-8") as f:
@@ -170,7 +197,8 @@ def build(mkt):
 
 
 if __name__ == "__main__":
+    cj = card_json()
     for k in SRC:
-        build(k)
+        build(k, cj)
     for d, s_ in REPORT.items():
         build_report(d, s_)
