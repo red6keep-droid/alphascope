@@ -14,7 +14,7 @@
      시황 배너(+ 일정 띠) = 카드 한 장(테두리 · 모서리 12 · 그림자 = 홈 카드), 머리 줄 아래 20 띄움 · 고정 머리 줄 = 화면 끝에서 끝까지 흰 면
      글 카드 위 여백 = 좌우 40 · 글 속 그래프 상자 · 차트 읽기 · 지수 칸 줄 = 본문 좌우 끝선에 맞춤
   ⑤ 본문 글자 한 단계 얇게 = PC 글자 테두리(-webkit-text-stroke 0.25px, build_theme.PC_STROKE) 뺌 · 글 머리 `글쓴이 Newfact` 뺌
-  ⑥ 메뉴 맨 아래 = 소개 · 이용약관 · 개인정보처리방침 · 문의(점으로 잇기) · 글 속 단락 제목 위 여백 48
+  ⑥ 메뉴 맨 아래 = 소개 · 이용약관 · 개인정보처리방침 · 문의(점으로 잇기)(홈은 푸터에 같은 줄이 있어 뺌) · 글 속 단락 제목 위 여백 48
   ⑦ 가로로 넘치는 탭 줄 = 누른 탭을 줄 가운데로 옮김(JS) — 오른쪽에 가려진 탭도 고를 수 있게
   ⑩ 그래프 `넘겨 보기` 안내 앞 = 테두리 있는 ‹ › 버튼(눌러 넘김 · 끝에 닿은 쪽 흐리게), 안내 앞 글자 `‹` 는 PC 에서만 숨김 · 폰 · 태블릿은 `‹ 넘겨 보기` 그대로
   ⑧ 헤더 오른쪽 메뉴 버튼 · 서랍 닫기 · 가림막은 PC 에서 쓰지 않음. `지난 리포트` 줄 링크는 이름 링크와 주소가 같아 PC 메뉴에선 뺌
@@ -158,6 +158,7 @@ PC_CSS = """
   body.has-bar .menu-items .menu-site { justify-content: flex-start; margin-top: auto; padding: 12px 16px 14px; border-top: 1px solid var(--border); row-gap: 2px; }
   body.has-bar .menu-items .menu-site a { padding: 0; font-size: 12px; line-height: 18px; }
   body.has-bar .menu-items .menu-site i { display: inline; padding: 0 4px; font-size: 12px; line-height: 18px; }
+  body.has-bar[data-home-mkt] .menu-items .menu-site { display: none; }   /* 홈 = 푸터에 같은 링크 줄(소개 · 이용약관 · 개인정보처리방침 · 문의)이 있어 메뉴에서 뺌. 상세 화면 푸터엔 그 줄이 없어 메뉴에 둔다 */
 }
 """
 
