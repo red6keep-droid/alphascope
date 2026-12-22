@@ -1,0 +1,23 @@
+{
+ "key": "2026-12-18-pm",
+ "title": "12.18 증시 시황 : 반도체 대형주 주춤에 코스피 3거래일 만에 하락, 조선주는 강세",
+ "labels": [
+  "증시 시황",
+  "한국 증시"
+ ],
+ "banner_ref": "images/commentary-2026-12-18-pm-49ace664.webp",
+ "banner_source": "pool:kr-flat-06-overcast-logistics.webp",
+ "linked": [
+  "000270",
+  "000660",
+  "005380",
+  "005930",
+  "012330",
+  "015760",
+  "329180"
+ ],
+ "model": "anthropic:claude-opus-5-5 (손 작성)",
+ "rev": null,
+ "url": "https://www.newfact.app/2026/12/1218-3.html",
+ "published_at": "2026-12-18T19:01:58+09:00"
+}
