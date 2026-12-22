@@ -160,7 +160,7 @@ def grand_card(held):
 
 # 보유 비중 — 맨 위 큰 카드(보유 종목 `총 평가 금액` · 모의투자 `모의투자 금액`) 바로 아래 흰 카드 (12-22 사용자).
 # 막대 하나 = 미국 주식 · 한국 주식 · 현금(모두 합쳐 100%) — 꼴 = 뉴스 방향 막대(dk.legend_bar, 상승팩트 · 하락팩트 막대와 같은 부품).
-# 제목 줄 = 왼쪽 `보유 비중`(막대 제목 글자 14 굵게) · 오른쪽 `주식 비중 92%`. 수익 금액은 넣지 않는다 — 지금 가진 금액의 나눔만, 비중을 고칠 때 보는 칸.
+# 제목 줄 = 왼쪽 `주식 비중 92%`(막대 제목 글자 14 굵게) 하나. 수익 금액은 넣지 않는다 — 지금 가진 금액의 나눔만, 비중을 고칠 때 보는 칸.
 # 큰 카드를 접으면 이 카드도 같이 접힌다(높이 · 흐림 0.25초 애니메이션).
 WEIGHT_COL = {"us": ("#BFE3DC", "#134E4A"), "kr": ("#DDD6FE", "#3B0764"), "cash": ("#E2E8F0", "#475569")}
 WEIGHT_CSS = ("<style>.ms-wt{display:grid;grid-template-rows:1fr;opacity:1;transition:grid-template-rows .25s ease,opacity .25s ease;}"
@@ -176,8 +176,7 @@ def weight_card(us, kr, cash):
         return ""
     bar = dk.legend_bar("", [(nm, v, *WEIGHT_COL[k]) for nm, v, k in (("미국 주식", us, "us"), ("한국 주식", kr, "kr"), ("현금", cash, "cash"))])
     head = (f'<span style="display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:{dk.TINY};line-height:{dk.LH_TINY};">'
-            f'<span style="color:#111;font-weight:700;">보유 비중</span>'
-            f'<span style="color:#333;white-space:nowrap;">주식 비중 <b style="font-family:var(--num);color:#111;">{(us + kr) / total * 100:.0f}%</b></span></span>')
+            f'<span style="color:#111;font-weight:700;white-space:nowrap;">주식 비중 <span style="font-family:var(--num);">{(us + kr) / total * 100:.0f}%</span></span></span>')   # 제목 = `주식 비중 92%` 왼쪽 하나 (12-22 사용자: `보유 비중` 뺌)
     box = (f'<div style="margin:0 0 8px;background:#fff;border:1px solid #E2E8F0;border-radius:8px;padding:12px 12px {dk.SEP_GAP - 3 - 10}px;">{head}{bar}</div>')
     return WEIGHT_CSS + f'<div class="ms-wt"><div>{box}</div></div>' + WEIGHT_JS
 
@@ -295,7 +294,7 @@ def band_pane(s, avg=None, flat=False):
 
 def stock_rows(rows, m, trend=False, alerts=False):
     """종목 줄:  [로고] 엔비디아           오늘 ▲ 2.3% | ▲ 35.6%
-                                           30주 · 평균 $152.40           | 2,209,071원
+                                           30주 · $152.40                 | 2,209,071원
     - 이름 = 한글만(티커 · 종목 코드 삭제). 보조 줄은 로고 뒤 이름 글자 왼쪽 선에 맞춤
     - 오늘 등락 = 보조 줄에서 빼서 오른쪽 수익률 앞에, 사이 가운데 점
     - 숫자는 모두 보통 굵기(이름만 굵게). 수익률 ▲▼ + 증감 색, 수익금(원화)은 색만
@@ -308,7 +307,7 @@ def stock_rows(rows, m, trend=False, alerts=False):
         gain = (c - a) * q
         chg = s["p"]["chg"] or 0
         gk = gain * FX if m == "us" else gain   # 수익금 = 원화 (미국 종목은 환율로 바꿈, 평균 매수가는 산 통화 그대로)
-        left = stock_left(s, esc(f"{q:,}주 · 평균 ") + (esc(money(a, m)) if m == "us" else won_html(a, 14)), logo=LOGO)   # 원 = 띄우고 2 작게
+        left = stock_left(s, esc(f"{q:,}주 · ") + (esc(money(a, m)) if m == "us" else won_html(a, 14)), logo=LOGO)   # 원 = 띄우고 2 작게
         # 오른쪽 = 윗줄 `오늘 등락 · 수익률`(15px, 사이 가운데 점) · 아랫줄 수익금 — 숫자는 모두 보통 굵기, `오늘` 글자 없음 (12-16 사용자: 굵게 뺌 · 구분선 → 가운데 점)
         # 12-16 사용자: 추세를 등락 앞으로 · 사이 가운데 점 뺌(사이 = 띄움 8)
         right = (f'<span style="flex:none;display:flex;flex-direction:column;align-items:flex-end;white-space:nowrap;">'
@@ -337,7 +336,9 @@ def trend_box(s):
     last = next((x for x in ((s.get("t") or {}).get("ma") or []) if x[0] == 200), None)
     if not last:
         return ""
-    t = updown(1 if last[2] else -1, "상승추세" if last[2] else "하락추세", int(dk.TINY[:-2]))
+    up = bool(last[2])
+    t = (f'<span role="img" aria-label="{"상승추세" if up else "하락추세"}" title="{"상승추세" if up else "하락추세"}" '
+         f'style="color:{dk.UP if up else dk.DOWN};font-size:{dk.tri_px(int(dk.TINY[:-2]))}px;vertical-align:1px;">{"▲" if up else "▼"}</span>')   # 글자 없이 삼각형만 · 색 (12-22 사용자)
     return f'<span style="font-size:{dk.TINY};line-height:{dk.LH_TINY};">{t}</span>'   # 글자 = 보조 줄(`30주 · 평균 $152.40`)과 같은 크기 · 등락 앞 (12-17 사용자 — 전엔 삼각형만 14 · 글자는 줄 15 물려받음)
 
 
@@ -470,7 +471,7 @@ def add_form(held, key=""):
     ① 지금 보유 종목 = 종목 줄 + 오른쪽 연필(수정) — 누르면 그 줄 아래 수정 칸이 열리고 연필 옆에 휴지통(삭제)이 나온다 (12-14 밤 사용자)
     ② `보유 종목 추가` = `⊕ 보유 종목 추가`를 누를 때만 아래에서 올라오는 창. 입력 줄(종목 | 수량 | 평균 매수가) 세 줄 ·
        버튼 두 줄 `종목 추가`(관심 종목과 같은 회색 원 버튼) · `보유 종목 저장`(실행 버튼 dk.BTN_GO) — 10개를 넣어도 저장은 한 번(이 브라우저 localStorage, 서버 0 — 기획 3-2)"""
-    sub = lambda s, q, a: esc(f"{q:,}주 · 평균 ") + (esc(money(a, s["m"])) if s["m"] == "us" else won_html(a, 14))
+    sub = lambda s, q, a: esc(f"{q:,}주 · ") + (esc(money(a, s["m"])) if s["m"] == "us" else won_html(a, 14))
     # 연필 = 그 줄 바로 아래에 고치기 칸이 열린다: 수량 · 평균 매수가(지금 값이 들어 있음) + `취소` · `저장`. 종목 이름은 못 바꾼다(다른 종목이면 빼고 새로 넣기)
     # 삭제 = 수정 칸이 열릴 때 연필 옆에 나오는 휴지통 → 그 줄 안에서 확인(`취소` · `삭제`) — 한 번 더 눌러야 지워진다
     einp = ("display:block;width:100%;box-sizing:border-box;height:52px;padding:0 12px;border:1px solid #6B7280;border-radius:8px;"
