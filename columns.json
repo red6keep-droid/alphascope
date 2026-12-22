@@ -1,6 +1,17 @@
 {
- "generated": "2026-12-18T00:01:40Z",
+ "generated": "2026-12-22T01:02:06Z",
  "columns": [
+  {
+   "q": "KOSPI가 2% 상승하는 동안, 한국전력과 LS머트리얼즈의 주가는 왜 더 크게 상승했을까?",
+   "bold": "전력",
+   "url": "https://www.newfact.app/2026/12/energy-import-price-power-stock-2026-12.html",
+   "date": "2026-12-22",
+   "img": {
+    "kr": "https://img.newfact.app/study/col_bulb_power.webp",
+    "us": "https://img.newfact.app/study/col_bulb_power.webp"
+   },
+   "size": 64
+  },
   {
    "q": "씨엠티엑스는 상승하고 삼성전자는 하락했는데, 무엇이 달랐을까?",
    "bold": "씨엠티엑스는 상승하고 삼성전자는 하락했는데",
