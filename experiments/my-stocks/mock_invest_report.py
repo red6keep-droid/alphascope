@@ -154,6 +154,7 @@ def view(S, m=None):
 
 
 MED = {"all": (4, 62, 31, 50, 38), "us": (3, 80, 35, 55, 42), "kr": (5, 45, 28, 45, 36)}   # 회원 평균(예시) — 한 달 거래 횟수 · 매도한 종목 보유 일 · 가장 큰 한 종목 비중 · 상승한 뒤에 매수한 비율 · 가장 큰 한 업종 비중, 시장별로 따로 센다
+PIE_CARD = f"margin:0 {dk.CHART_CARD_X}px;background:#fff;border:1px solid #E2E8F0;border-radius:8px;"   # 원형 · 고리 그래프 흰 상자 = 선 · 막대 그래프 상자와 같게(가이드라인 7-3: 양쪽 5px 내밈 · 모서리 8, 12-22 사용자 `그래프 가로 크기 일괄`)
 KIND_IMG = "../../mock-invest/output/img/{}.webp"   # 거래 스타일 스티커 넷 — 원본 = mock-invest/src/mi_kind_all.png (12-22 사용자 그림)
 KIND_NM = {(True, True): "파도 타는 서퍼", (True, False): "바쁜 낚시꾼", (False, True): "순풍 항해사", (False, False): "느긋한 농부"}
 
@@ -267,9 +268,9 @@ def pie_block(parts, center="", sub="", unit="건", extra=None, pct_first=False,
     if below:   # 범례 사이 = 막대 그래프 눈금 가로선과 같은 선(dk.GRID_LINE) (12-19 사용자)
         leg = "".join(f'<span style="display:block;padding:10px 0;border-top:1px solid {dk.GRID_LINE};"><span style="{row}">{dot(col)}<span style="flex:1;min-width:0;">{esc(nm)}</span>{cnt(v)}{pct(v)}</span>{ext(nm)}</span>'
                       for nm, v, col in parts)   # 첫 줄 위에도 선 (12-19 사용자)
-        return (f'<div style="background:#fff;border:1px solid #E2E8F0;border-radius:10px;">'   # 위 안쪽 여백 0 — 시장 버튼 줄이 막대 그래프와 같은 자리에 들어감
+        return (f'<div style="{PIE_CARD}">'   # 위 안쪽 여백 0 — 시장 버튼 줄이 막대 그래프와 같은 자리에 들어감
                 f'<div style="display:flex;justify-content:center;padding:29px 14px 14px;">{donut(parts, center, sub, size=PIE_IN)}</div><div style="padding:0 14px 4px;">{leg}</div></div>')
-    return (f'<div style="display:flex;align-items:center;gap:18px;padding:29px 14px 21px;background:#fff;border:1px solid #E2E8F0;border-radius:10px;">'
+    return (f'<div style="display:flex;align-items:center;gap:18px;padding:29px 14px 21px;{PIE_CARD}">'
             f'<span style="flex:none;display:flex;justify-content:center;width:{PIE}px;">{donut(parts, center, sub, size=PIE_IN)}</span><div style="flex:1;min-width:0;">{leg}</div></div>')
 
 
@@ -282,7 +283,7 @@ def two_rings(items, word):
                   f'{donut([("판 것", h, dk.CHART_MAIN), ("둔 것", t - h, "#E2E8F0")], f"{rate}%", size=RING, w=12)}</span>'
                   f'<span style="display:block;margin-top:6px;font-size:14px;line-height:20px;font-weight:700;color:#111;word-break:keep-all;">{esc(nm)}</span>'
                   f'<span style="display:block;font-family:var(--num);font-size:13px;line-height:19px;color:#6B7280;">{t}번 중 {h}번 {word}</span></div>')
-    return f'<div style="display:flex;gap:6px;padding:29px 8px 27px;background:#fff;border:1px solid #E2E8F0;border-radius:10px;">{cells}</div>'
+    return f'<div style="display:flex;gap:6px;padding:29px 8px 27px;{PIE_CARD}">{cells}</div>'
 
 
 def market_cards(S, tabs=None, kinds=None):
@@ -632,7 +633,7 @@ def _cards(S, tabs, mkinds, spec=False):
         me_tags = {kind_nm: ["나"]}
     def kinds_grid():   # 이름 넷이 무엇인지 — 한 달 거래 횟수(회원 가운데 4번) × 상승한 뒤에 매수한 비율(50%) (12-19 사용자 `파도 타는 서퍼가 뭔지 알려 줘야`)
         cell = lambda nm, a, b, me, im: (f'<span style="display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:8px;background:#fff;'   # noqa: E731 — 내 스타일 = 테두리만(12-22 사용자 `배경 노랗게 하지 마`)
-                                     f'border:{"2px solid " + MAIN if me else "1px solid #E2E8F0"};">'
+                                     f'border:{"1px solid " + dk.darken(MAIN, 0.12) if me else "1px solid #E2E8F0"};">'   # 내 스타일 = 1px · 주황 조금 진하게(12-22 사용자)
                                      f'<img src="{KIND_IMG.format(im)}" alt="" width="58" height="58" style="flex:none;display:block;width:58px;height:58px;border-radius:0;">'   # 스타일 스티커 앞 · 글 뒤, 64 → 58px(12-22 사용자 `10% 작게`)(12-22 사용자 `한 줄에 한 카드씩`, 서퍼 · 항해사 = 하락이, 낚시꾼 · 농부 = 상승이)
                                      f'<span style="flex:1;min-width:0;"><b style="display:flex;align-items:center;flex-wrap:wrap;gap:4px;font-size:15px;line-height:22px;color:#111;word-break:keep-all;">{esc(nm)}'
                                      + "".join(f'<span style="flex:none;padding:0 6px;border-radius:9px;background:{MAIN};color:#fff;font-size:12px;line-height:18px;">{t}</span>' for t in (me or []))
@@ -842,9 +843,9 @@ def mk_inject(h, btns):
         k0, k1 = j + m.start(), j + m.end()
         st = m.group(3)
         if "display:flex" in st:   # 원형 · 고리 = 가로로 놓인 상자 → 흰 상자를 한 겹 더 씌워 버튼 줄을 위에
-            st2 = re.sub(r"background:#fff;border:1px solid #E2E8F0;border-radius:\d+px;", "", st)
+            st2 = st.replace(PIE_CARD, "")
             st2 = re.sub(r"padding:\d+px", "padding:27px", st2, count=1)   # 버튼 아래 +15 (12-19 사용자)
-            return (h[:k0] + '<div style="background:#fff;border:1px solid #E2E8F0;border-radius:10px;">' + row
+            return (h[:k0] + f'<div style="{PIE_CARD}">' + row
                     + f'<{m.group(1)}{m.group(2)} style="{st2}">' + h[k1:] + "</div>")
         return h[:k1] + row + h[k1:]
     title = h[i:j].replace("margin:0 0 4px;", "margin:0;", 1)
