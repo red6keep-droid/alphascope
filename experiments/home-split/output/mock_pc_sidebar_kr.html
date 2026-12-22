@@ -3973,7 +3973,9 @@ body, body * { word-break: normal !important; overflow-wrap: break-word !importa
 @media (min-width: 901px) {
   :root { --side-w: 200px; --side-gap: 20px; --shell: 760px;
     --side-x: max(12px, calc((100vw - var(--sbw, 0px) - var(--side-w) - var(--side-gap) - var(--shell)) / 2)); }   /* 메뉴 왼쪽 끝 = 980 덩어리를 가운데에 둔 자리 */
-  body.has-bar { padding-left: calc(var(--side-x) + var(--side-w) + var(--side-gap)); padding-right: var(--side-x) !important; -webkit-text-stroke: 0; }
+  body { -webkit-text-stroke: 0; }   /* 글자 한 단계 얇게 */
+  .post-body [data-grid="cards"] { grid-template-columns: minmax(0, 1fr); }   /* 글 속 질문 카드 1열 — 681 ~ 900 태블릿은 테마 2열 그대로 */
+  body.has-bar { padding-left: calc(var(--side-x) + var(--side-w) + var(--side-gap)); padding-right: var(--side-x) !important; }
   body.has-bar .main-content, body.has-bar.item-view .main-content { max-width: var(--shell); padding-left: 0; padding-right: 0; }
   body.has-bar .navbar { padding-left: 0; padding-right: 0; }
   body.has-bar .nav-toggle, body.has-bar .nav-close, body.has-bar .nav-overlay { display: none !important; }

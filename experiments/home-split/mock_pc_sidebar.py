@@ -1,12 +1,13 @@
 """PC 화면 왼쪽 메뉴 목업 — 오른쪽 서랍 · 오른쪽 고정 메뉴를 왼쪽 좁은 메뉴로, 본문 폭 760.
 
-    python experiments/home-split/mock_pc_sidebar.py     # output/mock_pc_sidebar_us.html · mock_pc_sidebar_kr.html
+    python experiments/home-split/mock_pc_sidebar.py     # output/mock_pc_sidebar_us.html · _kr.html · mock_pc_report_us.html · _kr.html
 
-바탕 = 확정된 홈 목업(output/mock_menu_home_us.html · _kr.html, 테마 CSS · JS 그대로).
+바탕 = 확정된 홈 목업(output/mock_menu_home_us.html · _kr.html, 테마 CSS · JS 그대로)
+     + 리포트 목업(daily-report/output/daily_mock.html · kr-market-report/output/kr_report_mock.html — 메뉴 없음, 메뉴와 상관없는 규칙만 보임).
 그 위에 PC 규칙 한 덩어리(CSS · JS)만 더한다. 모든 규칙은 `(min-width: 901px)` 안이라 폰 · 태블릿(900 이하)은 바탕과 한 글자도 다르지 않다.
   ① 메뉴 = 가로 200 늘 펼침(접기 없음), 로고는 메뉴 맨 위. 화면 왼쪽에 붙이지 않고 본문과 20 띄움
   ② 본문 폭(--shell) = 760 (지금 980). 메뉴 200 + 여백 20 + 본문 760 = 980 한 덩어리를 화면 가운데에
-  ③ 홈 카드 · 리포트 카드 묶음 = 1열(2열 배치 없음) · 시황 배너도 본문 폭 안(화면 끝까지 X)
+  ③ 홈 카드 · 리포트 카드 묶음 · 글 속 질문 카드(data-grid=cards) = 1열(2열 배치 없음) · 시황 배너도 본문 폭 안(화면 끝까지 X)
   ④ 본문 글자 한 단계 얇게 = PC 글자 테두리(-webkit-text-stroke 0.25px, build_theme.PC_STROKE) 뺌
   ⑤ 헤더 오른쪽 메뉴 버튼 · 서랍 닫기 · 가림막은 PC 에서 쓰지 않음. `지난 리포트` 줄 링크는 이름 링크와 주소가 같아 PC 메뉴에선 뺌
 적용 때: PC_CSS → alphaflow-home.html 의 옛 PC 서랍 규칙(901 · 1420 has-bar) 자리, PC_JS → 메뉴 스크립트 끝.
@@ -23,7 +24,9 @@ PC_CSS = """
 @media (min-width: 901px) {
   :root { --side-w: 200px; --side-gap: 20px; --shell: 760px;
     --side-x: max(12px, calc((100vw - var(--sbw, 0px) - var(--side-w) - var(--side-gap) - var(--shell)) / 2)); }   /* 메뉴 왼쪽 끝 = 980 덩어리를 가운데에 둔 자리 */
-  body.has-bar { padding-left: calc(var(--side-x) + var(--side-w) + var(--side-gap)); padding-right: var(--side-x) !important; -webkit-text-stroke: 0; }
+  body { -webkit-text-stroke: 0; }   /* 글자 한 단계 얇게 */
+  .post-body [data-grid="cards"] { grid-template-columns: minmax(0, 1fr); }   /* 글 속 질문 카드 1열 — 681 ~ 900 태블릿은 테마 2열 그대로 */
+  body.has-bar { padding-left: calc(var(--side-x) + var(--side-w) + var(--side-gap)); padding-right: var(--side-x) !important; }
   body.has-bar .main-content, body.has-bar.item-view .main-content { max-width: var(--shell); padding-left: 0; padding-right: 0; }
   body.has-bar .navbar { padding-left: 0; padding-right: 0; }
   body.has-bar .nav-toggle, body.has-bar .nav-close, body.has-bar .nav-overlay { display: none !important; }
@@ -79,6 +82,22 @@ PC_JS = """
 MOCK_ONLY = "@media (min-width: 901px) { .mk-new { display: none !important; } }"   # 바탕 목업의 `새로 넣음` 표시 — 이번 목업 주제가 아니라 숨김
 
 
+ROOT = os.path.dirname(os.path.dirname(HERE))
+REPORT = {"mock_pc_report_us.html": os.path.join(ROOT, "experiments", "daily-report", "output", "daily_mock.html"),
+          "mock_pc_report_kr.html": os.path.join(ROOT, "experiments", "kr-market-report", "output", "kr_report_mock.html")}
+
+
+def build_report(dst, src):
+    """리포트 목업에 PC 규칙(CSS)만 넣는다 — 메뉴가 없는 목업이라 본문 폭 · 글자 굵기 · 카드 1열만 보인다."""
+    with open(src, encoding="utf-8") as f:
+        h = f.read()
+    h = h.replace("</style></head>", PC_CSS + "\n</style></head>", 1)
+    h = h.replace("<head>", '<head><base href="' + os.path.relpath(os.path.dirname(src), OUT).replace(os.sep, "/") + '/">', 1)   # 그림 · 데이터 상대 주소
+    with open(os.path.join(OUT, dst), "w", encoding="utf-8") as f:
+        f.write(h)
+    print("wrote", dst)
+
+
 def build(mkt):
     """바탕 홈 목업 하나에 PC 규칙(CSS · JS)을 넣고 미국 ↔ 한국 링크를 새 파일로 바꿔 쓴다."""
     with open(os.path.join(OUT, SRC[mkt]), encoding="utf-8") as f:
@@ -95,3 +114,5 @@ def build(mkt):
 if __name__ == "__main__":
     for k in SRC:
         build(k)
+    for d, s_ in REPORT.items():
+        build_report(d, s_)
