@@ -1,6 +1,6 @@
 """PC 화면 왼쪽 메뉴 목업 — 오른쪽 서랍 · 오른쪽 고정 메뉴를 왼쪽 좁은 메뉴로, 본문 폭 840.
 
-    python experiments/home-split/mock_pc_sidebar.py     # output/mock_pc_sidebar_us.html · _kr.html · mock_pc_report_us.html · _kr.html
+    python experiments/home-split/mock_pc_sidebar.py     # output/mock_pc_sidebar_us.html · _kr.html(홈) + PAGES 의 페이지 유형 17개(mock_pc_*.html)
 
 바탕 = 지금 테마 그대로 — 홈 미리보기(build_theme.py --preview → preview.html: 카드 · CSS · JS) + 머리 줄 · 전체 메뉴는 index.html 의 것(운영 사이트와 같은 메뉴),
        카드 자료는 운영과 같은 공개 파일(jsDelivr gh-pages)을 직접 읽는다(블로거 피드만 미리보기 가짜 — 피드는 다른 주소에서 못 읽음)
@@ -28,7 +28,7 @@ import sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(HERE, "output")
 DST = {"us": "mock_pc_sidebar_us.html", "kr": "mock_pc_sidebar_kr.html"}
-TITLE = {"us": "PC 화면 — 미국 홈", "kr": "PC 화면 — 한국 홈", "mock_pc_report_us.html": "PC 화면 — 미국 증시 리포트", "mock_pc_report_kr.html": "PC 화면 — 한국 증시 리포트"}   # 목업 목록 이름
+TITLE = {"us": "PC 화면 — 미국 홈", "kr": "PC 화면 — 한국 홈"}   # 목업 목록 이름
 
 
 def retitle(h, t):
@@ -266,21 +266,42 @@ PC_JS = """
 """
 
 ROOT = os.path.dirname(os.path.dirname(HERE))
-REPORT = {"mock_pc_report_us.html": os.path.join(ROOT, "experiments", "daily-report", "output", "daily_mock.html"),
-          "mock_pc_report_kr.html": os.path.join(ROOT, "experiments", "kr-market-report", "output", "kr_report_mock.html")}
+# PC 화면 페이지 유형 — 홈과 같은 바탕(지금 테마 미리보기 + 운영 머리 줄 · 메뉴 + PC 규칙)에 유형마다 본문 목업의 글 칸(.post-shell)만 바꿔 끼운다.
+# (파일, 머리 줄 시장, 미리보기 화면 post · list, 본문 목업(experiments/ 아래, list 는 없음), 목업 목록 이름)
+PAGES = [
+    ("mock_pc_report_us.html", "us", "post", "daily-report/output/daily_mock.html", "PC 화면 — 미국 증시 리포트"),
+    ("mock_pc_report_kr.html", "kr", "post", "kr-market-report/output/kr_report_mock.html", "PC 화면 — 한국 증시 리포트"),
+    ("mock_pc_commentary.html", "us", "post", "market-commentary/output/mock_story_us.html", "PC 화면 — 증시 시황"),
+    ("mock_pc_weekly.html", "us", "post", "market-commentary/output/mock_weekly_us_review.html", "PC 화면 — 주간 시황"),
+    ("mock_pc_people.html", "us", "post", "people-radar/output/radar_mock.html", "PC 화면 — 주요 인물 발언"),
+    ("mock_pc_news.html", "kr", "post", "news-posts/output/mock_news_post_subhead_1.html", "PC 화면 — Newfact 기사"),
+    ("mock_pc_column.html", "us", "post", "future-diary/output/mock_column_py_1.html", "PC 화면 — Column 글"),
+    ("mock_pc_column_list.html", "us", "post", "future-diary/output/mock_column_list.html", "PC 화면 — Column 목록"),
+    ("mock_pc_forecast_list.html", "us", "post", "issue_store/output/mock_forecast-list-eh.html", "PC 화면 — 증시 전망 목록"),
+    ("mock_pc_forecast.html", "us", "post", "issue_store/output/mock_forecast-2.html", "PC 화면 — 증시 전망 글"),
+    ("mock_pc_issue.html", "us", "post", "issue_store/output/mock_issue_watch.html", "PC 화면 — Hot Issue 페이지"),
+    ("mock_pc_stock_us.html", "us", "post", "stock-radar/output/mock_NVDA.html", "PC 화면 — 종목 상세(미국)"),
+    ("mock_pc_stock_kr.html", "kr", "post", "kr-stocks/output/mock_005930.html", "PC 화면 — 종목 상세(한국)"),
+    ("mock_pc_stock_lists.html", "us", "post", "stock-lists/output/mock_stock-lists-live-us.html", "PC 화면 — 종목 목록"),
+    ("mock_pc_study.html", "us", "post", "course/output/mock_입문-11-차트와-지표.html", "PC 화면 — 주식 공부 글"),
+    ("mock_pc_about.html", "us", "post", "site-pages/output/mock_about.html", "PC 화면 — 소개 · 고정 페이지"),
+    ("mock_pc_list.html", "us", "list", None, "PC 화면 — 글 목록(라벨)"),
+]
 
 
-def build_report(dst, src):
-    """리포트 목업에 PC 규칙(CSS · JS)을 넣는다 — 목업엔 메뉴가 없어 그냥 열면 본문 폭 · 글자 · 카드만, 여정 보기(/j/)에서 메뉴까지."""
-    with open(src, encoding="utf-8") as f:
+def page_shell(src):
+    """본문 목업 → 글 칸(<div class="post-shell"> … </main> 앞). 상대 주소 그림(src=)은 그 목업 폴더 기준으로 고쳐 다른 폴더에서도 보이게."""
+    fp = os.path.join(ROOT, "experiments", *src.split("/"))
+    with open(fp, encoding="utf-8") as f:
         h = f.read()
-    h = retitle(h, TITLE[dst])
-    h = h.replace("</style></head>", PC_CSS + "\n</style></head>", 1)
-    h = h.replace("</body>", "<script>" + PC_JS + "</script></body>", 1)
-    h = h.replace("<head>", '<head><base href="' + os.path.relpath(os.path.dirname(src), OUT).replace(os.sep, "/") + '/">', 1)   # 그림 · 데이터 상대 주소
-    with open(os.path.join(OUT, dst), "w", encoding="utf-8") as f:
-        f.write(h)
-    print("wrote", dst)
+    i = h.find('<div class="post-shell"', h.find("<body"))
+    e = h.find("</main>", i)
+    assert i > 0 and e > i, "글 칸을 못 찾음: " + src
+    rel = os.path.relpath(os.path.dirname(fp), OUT).replace(os.sep, "/")
+    return re.sub(r'(\ssrc=["\'])(?!https?:|data:|/|#)', lambda m: m.group(1) + rel + "/", h[i:e].rstrip())
+
+
+PV_VIEW = "setView(fromHash() || saved || 'home');"
 
 
 def clean_blogger(x):
@@ -345,8 +366,9 @@ NOTABLE_PATCH = [
 ]
 
 
-def build(mkt, pv):
-    """미리보기(pv) → 시장 하나(mkt)의 PC 홈 목업: 운영 머리 줄 · 메뉴로 바꾸고, 공개 자료를 진짜로 읽고, PC 규칙(CSS · JS)을 더한다."""
+def build(mkt, pv, view="home", dst=None, src=None, title=None):
+    """미리보기(pv) → 시장 하나(mkt)의 PC 목업: 운영 머리 줄 · 메뉴로 바꾸고, 공개 자료를 진짜로 읽고, PC 규칙(CSS · JS)을 더한다.
+    view = home(홈) · post(글 칸을 src 본문 목업 것으로) · list(글 목록)."""
     with open(os.path.join(ROOT, "index.html"), encoding="utf-8") as f:
         idx = f.read()
     head = clean_blogger(re.search(r"<header class='navbar'>.*?</header>", idx, re.S).group(0))
@@ -355,28 +377,35 @@ def build(mkt, pv):
     head = head.replace("data-flag='kr' href='/p/korea.html'", "data-flag='kr' href='" + DST["kr"] + "'" + (" aria-current='page'" if mkt == "kr" else ""), 1)
     theme_css = re.search(r"<b:skin version='1.0'><!\[CDATA\[(.*?)\]\]></b:skin>", idx, re.S).group(1)
     h, n1 = re.subn(r'<header class="navbar">.*?</header>', lambda m: head, pv, count=1, flags=re.S)
-    h, n2 = re.subn(r'<body data-pv-view="home"', '<body data-pv-view="home" data-home-mkt="' + mkt + '"', h, count=1)
+    h, n2 = re.subn(r'<body data-pv-view="home"', '<body data-pv-view="' + view + '"' + (' data-home-mkt="' + mkt + '"' if view == "home" else ''), h, count=1)
     assert n1 and n2 and FETCH in h, f"미리보기 구조가 다름 (머리 줄 {n1} · body {n2} · fetch {FETCH in h})"
+    assert PV_VIEW in h, "미리보기 화면 고르기 코드가 바뀜 — PV_VIEW 를 다시 맞출 것"
+    h = h.replace(PV_VIEW, "setView('" + view + "');   /* PC 목업 — 화면 고정(앞서 본 화면 기억 · 주소 #home 을 따르지 않게) */", 1)
+    if src:   # 글 칸 = 본문 목업 것. 미리보기 글 칸은 <div id="pv-post"> 바로 안 한 덩어리(두 칸 들여 쓴 </div> 가 끝)
+        a = h.index('<div id="pv-post">') + len('<div id="pv-post">')
+        b = h.index("\n  </div>", a)
+        shell = page_shell(src)
+        h = h[:a] + "\n" + shell + h[b:]
     h = h.replace(FETCH, FETCH_REAL, 1)
     assert WATCH_ROW in h, "테마 종목 줄 코드가 바뀜 — WATCH_ROW 를 다시 맞출 것"
     h = h.replace(WATCH_ROW, WATCH_ROW_VOL, 1)
     for old, new in NOTABLE_PATCH:
         assert h.count(old) == 1, "주목할 종목 코드가 바뀜 — NOTABLE_PATCH 를 다시 맞출 것: " + old[:40]
         h = h.replace(old, new, 1)
-    h = retitle(h, TITLE[mkt])
+    h = retitle(h, title or TITLE[mkt])
     h = h.replace("</head>", "<style>" + theme_css + "</style><style>.pv-bar{display:none!important}" + PC_CSS + "</style></head>", 1)   # 운영 테마 CSS(메뉴 포함) 뒤에 PC 규칙
     # 검색 버튼 = 시장 전환 앞(운영 search.js 가 옮기는 자리) — 미리보기에는 search.js 가 없어 여기서
     mv = ('<script>(function(){function mv(){var q=document.querySelector(".menu-quick"),b=document.querySelector(".as-search-btn");if(q&&b&&b.parentNode!==q)q.insertBefore(b,q.firstChild);}'
           'if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",mv);else mv();})();</script>')
     h = h.replace("</body>", mv + "<script>" + PC_JS + "</script></body>", 1)
-    with open(os.path.join(OUT, DST[mkt]), "w", encoding="utf-8") as f:
+    with open(os.path.join(OUT, dst or DST[mkt]), "w", encoding="utf-8") as f:
         f.write(h)
-    print("wrote", DST[mkt])
+    print("wrote", dst or DST[mkt])
 
 
 if __name__ == "__main__":
     pv = preview()
     for k in DST:
         build(k, pv)
-    for d, s_ in REPORT.items():
-        build_report(d, s_)
+    for dst, mkt, view, src, title in PAGES:
+        build(mkt, pv, view, dst, src, title)

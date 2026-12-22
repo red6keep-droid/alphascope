@@ -8589,7 +8589,7 @@ window.asTitleBack = function (ev, fallback) {
 
     var saved = null;
     try { saved = sessionStorage.getItem('pv-view'); } catch (e) {}
-    setView(fromHash() || saved || 'home');
+    setView('home');   /* PC 목업 — 화면 고정(앞서 본 화면 기억 · 주소 #home 을 따르지 않게) */
 
     /* 브레이크포인트(1360 / 1180 / 900 / 680) 확인용 폭 표시.
        글 보기에서는 리포트가 실제로 몇 px 로 그려졌는지 같이 보여준다. */
