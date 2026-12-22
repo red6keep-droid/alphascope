@@ -677,20 +677,25 @@ MOVE_PAGE = "mock_my-page-move.html"   # 옮기기 한 화면(보내기 · 받�
 ORANGE_BTN = WHITE_BTN + "background:#F97316;border-color:#F97316;color:#fff;"
 
 
+MV_CSS = ("<style>.mv-lab{font-size:16px;line-height:24px;font-weight:400;color:#333;}"
+          "details[open]>summary .mv-lab{font-weight:700;color:#111;}</style>")   # 접기 줄 이름 = 보통 글자, 펼치면 굵게
+
+
 def move_rows(held, attr=""):
-    """옮기는 내용 = 줄 세 개(왼쪽 이름표 · 오른쪽 개수). 보유 · 관심 줄은 누르면 종목 이름이 펼쳐진다 — 오른쪽 끝 = 공식 접기 버튼(dk.fold_btn)."""
-    def line(label, value, names=None, first=False):
+    """옮기는 내용 = 이 브라우저에만 있는 것 전부(보유 종목 · 관심 종목 · 모의투자 · 설정). 줄마다 오른쪽 공식 접기 버튼 → 펼치면 무엇이 들어가는지.
+    이름표는 보통 글자, 펼친 줄만 굵게(MV_CSS)."""
+    def line(label, value, inner, first=False):
         sep = "" if first else dk.MULTI_SEP
-        head = (f'<span style="font-size:16px;line-height:24px;color:#333;">{label}</span>'
-                f'<span style="display:inline-flex;align-items:center;gap:4px;font-size:16px;line-height:24px;font-weight:700;color:#111;">{value}{dk.fold_btn() if names else ""}</span>')
-        if not names:
-            return f'<span style="display:block;{sep}"><span style="{dk.MULTI_ROW}">{head}</span></span>'
+        head = (f'<span class="mv-lab">{label}</span>'
+                f'<span style="display:inline-flex;align-items:center;gap:4px;font-size:16px;line-height:24px;font-weight:700;color:#111;">{value}{dk.fold_btn()}</span>')
         return (f'<details data-acc="1" style="display:block;{sep}"><summary style="list-style:none;cursor:pointer;{dk.MULTI_ROW}">{head}</summary>'
-                f'<div style="padding:0 12px 12px;font-size:14px;line-height:22px;color:#6B7280;white-space:normal;word-break:keep-all;">{esc(" · ".join(names))}</div></details>')
+                f'<div style="padding:0 12px 12px;font-size:14px;line-height:22px;color:#6B7280;white-space:normal;word-break:keep-all;">{inner}</div></details>')
     return (f'<div data-cards="1" {attr} style="margin:0 0 8px;"><span style="{dk.MULTI}">'
-            + line("보유 종목", f"{len(held)}개", [s["n"] for s, _, _ in held], True)
-            + line("관심 종목", f"{len(WATCH)}개", WATCH)
-            + line("홈 첫 화면", "미국") + '</span></div>')
+            + line("보유 종목", f"{len(held)}개", esc(" · ".join(s["n"] for s, _, _ in held)) + "<br>수량 · 평균 매수가 · 매수 · 매도 기록 · 메모", True)
+            + line("관심 종목", f"{len(WATCH)}개", esc(" · ".join(WATCH)) + "<br>그룹 이름 · 차례")
+            + line("모의투자", "1회차", "현금 · 보유 종목 · 거래 기록 · 미체결 주문 · 메모 · 지난 회차 기록")
+            + line("설정", "", "홈 첫 화면 · 매수 가격대 공개 · 알림 읽음 표시")
+            + '</span></div>' + MV_CSS)
 
 
 def move_page(held):
@@ -700,7 +705,7 @@ def move_page(held):
       ?r=1 = 받아 오기 상태로 열림(보유 종목 빈 화면의 `받아 오기` 링크). 계산 기준 · 저장 방식 문단 · 지금 지우기 버튼은 뺌."""
     title = lambda t: f'<div style="margin:16px 0 8px;padding:0 {dk.ALIGN_PX}px;font-size:16px;line-height:24px;font-weight:700;color:#111;">{t}</div>'   # noqa: E731
     done = lambda key, head, sub: (   # noqa: E731
-        f'<div style="text-align:center;padding:24px 0 8px;"><img src="{STK.format(key)}" alt="" width="96" height="96" style="display:block;margin:0 auto;width:96px;height:96px;object-fit:contain;">'
+        f'<div style="display:flex;flex-direction:column;justify-content:center;align-items:center;min-height:calc(100svh - 240px);text-align:center;"><img src="{STK.format(key)}" alt="" width="96" height="96" style="display:block;margin:0 auto;width:96px;height:96px;object-fit:contain;">'
         f'<div style="margin-top:12px;font-size:18px;line-height:27px;font-weight:700;color:#111;">{head}</div>'
         f'<div style="margin-top:4px;font-size:15px;line-height:23px;color:#6B7280;word-break:keep-all;">{sub}</div></div>')
     # `읽어보세요` = `이 기기의 내용` 과 같은 카드 꼴, 오른쪽 공식 접기 버튼 → 펼치면 점 목록
@@ -710,8 +715,8 @@ def move_page(held):
         "보내도 이 기기에 적어 둔 내용은 그대로 남습니다.",
         "운영자는 보낸 내용을 열람하지 않습니다."))
     read = (f'<div data-cards="1" style="margin:0 0 8px;"><span style="{dk.MULTI}"><details data-acc="1" style="display:block;">'
-            f'<summary style="list-style:none;cursor:pointer;{dk.MULTI_ROW}"><span style="font-size:16px;line-height:24px;font-weight:700;color:#111;">읽어보세요</span>{dk.fold_btn()}</summary>'
-            f'<ul style="margin:0;padding:0 12px 6px;list-style:none;font-size:15px;color:#333;white-space:normal;word-break:keep-all;">{lis}</ul></details></span></div>')
+            f'<summary style="list-style:none;cursor:pointer;{dk.MULTI_ROW}"><span class="mv-lab">읽어보세요</span>{dk.fold_btn()}</summary>'
+            f'<ul style="margin:0;padding:0 12px 6px 20px;list-style:none;font-size:15px;color:#333;white-space:normal;word-break:keep-all;">{lis}</ul></details></span></div>')
     start = (f'<div data-mv="start">'
              + title("이 기기의 내용") + move_rows(held) + read
              + f'<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:12px 0 16px;">'
@@ -725,7 +730,7 @@ def move_page(held):
             + f'<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:12px 0 8px;">'
               f'<a role="button" data-mv-go="start" style="{WHITE_BTN}">취소</a><a role="button" data-mv-go="got" style="{ORANGE_BTN}">이 내용으로 바꾸기</a></div></div>')
     got = (f'<div data-mv="got" hidden>'
-           + done("down_thumb", "받아 왔습니다", "보유 종목 · 관심 종목 · 홈 첫 화면을 바꿨습니다.<br>보관한 내용은 지웠습니다.")
+           + done("down_thumb", "받아 왔습니다", "보유 종목 · 관심 종목 · 모의투자 · 설정을 바꿨습니다.<br>보관한 내용은 지웠습니다.")
            + '</div>')
     js = ("<script>(function(){function show(k){document.querySelectorAll('[data-mv]').forEach(function(e){e.hidden=e.getAttribute('data-mv')!==k;});"
           "var l=document.querySelector('[data-seo-lead]');if(l)l.hidden=k!=='start';window.scrollTo(0,0);}"
