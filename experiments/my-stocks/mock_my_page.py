@@ -780,7 +780,7 @@ def hold_tab(held):
     tabs = ([("미국", hold_view(us, "us") + foot)] if us else []) \
         + ([("한국", hold_view(kr, "kr") + foot)] if kr else []) \
         + [("자산", hold_flow(held)), ("거래", trade), ("수익", profit)]
-    return dk.cards(MS.grand_card(held)) + subtabs("hold", tabs, top=12, content=True) + hold_holders(held) + sheet
+    return dk.cards(MS.grand_card(held)) + MS.weight_card(held) + subtabs("hold", tabs, top=12, content=True) + hold_holders(held) + sheet
 
 
 
@@ -803,15 +803,15 @@ def hold_edit(held):
             f'<a data-ms-add="1" role="button" style="{LINK_ADD}">{WG.M.PLUS_ICON}보유 종목 추가</a>'
             f'<a href="mock_my-page.html" data-ms-save="1" hidden style="{MS.WHITE_BTN}{MS.GO}min-width:96px;text-decoration:none;">저장</a></div>')
     body = "".join(dk.section(t, MS.add_form(rows, k)[0] + foot, tab=t, one_line=True) for t, rows, k in (("미국 종목", us, "us-"), ("한국 종목", kr, "kr-")) if rows)
-    # 현금 = 원화 · 달러를 따로 적는다(선택). 추가 매수 · 매도를 적으면 그 금액만큼 자동으로 빼고 더한다. 수익률 계산에는 넣지 않고 비중에만 쓴다 (12-19 사용자)
+    # 현금 = 원화 · 달러를 따로 적는다(선택). 추가 매수를 적으면 그 금액만큼 차감 · 매도를 적으면 더한다. 수익률 계산에는 넣지 않고 비중에만 쓴다 (12-19 사용자)
     cinp = ("display:block;width:100%;box-sizing:border-box;height:52px;padding:0 12px;border:1px solid #6B7280;border-radius:8px;font-size:18px;line-height:26px;color:#111;background:#fff;min-width:0;")
     clab = f"display:block;margin:0 0 4px;font-size:{dk.TINY};line-height:{dk.LH_TINY};color:{dk.NOTE};"
     cash = (f'<div data-cards="1" style="margin:0 0 8px;"><span style="{dk.MULTI}display:block;padding:14px 12px 16px;">'
             f'<span style="display:grid;grid-template-columns:1fr 1fr;gap:6px;"><span><span style="{clab}">원화 (원)</span><input style="{cinp}" inputmode="numeric" value="3,200,000" placeholder="원"></span>'
             f'<span><span style="{clab}">달러 ($)</span><input style="{cinp}" inputmode="decimal" value="1,850.00" placeholder="$"></span></span>'
-            f'<span style="display:block;margin:8px 0 0;font-size:{dk.TINY};line-height:{dk.LH_TINY};color:{dk.NOTE};word-break:keep-all;">추가 매수 · 매도를 적으면 그 금액만큼 자동으로 빼고 더합니다.</span>'
-            f'<a data-mock="1" data-ms-dirty="1" style="{MS.WHITE_BTN}{MS.GO}width:100%;margin:12px 0 0;">현금 저장</a></span></div>')
-    body += dk.section("현금", cash, tab="현금", one_line=True)
+            + dk.excl_note("추가 매수를 적으면 그 금액만큼 자동으로 차감되고, 매도를 적으면 그 금액만큼 자동으로 더해집니다.", margin="8px 0 0")   # 느낌표 안내 줄 (12-22 사용자)
+            + f'<a data-mock="1" data-ms-dirty="1" style="{MS.WHITE_BTN}{MS.GO}width:100%;margin:12px 0 0;">저장</a></span></div>')
+    body += dk.section("보유 현금", cash, tab="보유 현금", one_line=True)
     return (joined_css() + '<style>[data-ms-save][hidden]{display:none !important;}</style><span data-lead="1" hidden></span>'
             + body + MS.add_form(held)[1])
 
@@ -1787,7 +1787,7 @@ window.addEventListener('load',function(){setTimeout(draw,80);});window.addEvent
                 '<span data-hc-slot></span>'   # 추세 문구는 페이지 HTML 에 두고(테마 ? 팝업이 처음 불러올 때 붙는다) 여기로 옮긴다
                 f'<a href="{EDIT_PAGE}" aria-label="보유 종목 편집" title="보유 종목 편집" style="{MS.ICON_BTN}text-decoration:none;">{MS.icon_svg(MS.EDIT_GLYPH)}</a></span>')
     .replace("'", "\\'")).replace(
-    "__BELL__", (f'<button type="button" class="hc-bell" data-hbell aria-pressed="__ON__" aria-label="알림 __N__건" title="알림" style="{MS.ICON_BTN}">'
+    "__BELL__", (f'<button type="button" class="hc-bell" data-hbell aria-pressed="__ON__" aria-label="알림 __N__건" title="알림" style="{MS.ICON_BTN}color:var(--accent,#FF3333);">'
                  # 종 = 연필 버튼과 같은 테두리 버튼 · 그림만 면, 숫자 = 동그라미(탭 밑줄 강조 색) 안 흰 글자 — `가격 | 차트` 스위치 옆, 가격 보기에서만 (12-20 사용자)
                  '<svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true">'
                  '<path d="M12 2.5a1.2 1.2 0 0 1 1.2 1.2v.7A6.3 6.3 0 0 1 18.3 10.6V15l1.7 1.9a.8.8 0 0 1-.6 1.3H4.6a.8.8 0 0 1-.6-1.3L5.7 15v-4.4a6.3 6.3 0 0 1 5.1-6.2v-.7A1.2 1.2 0 0 1 12 2.5z"/>'

@@ -97,7 +97,7 @@ def code(s):
 CASH = (3_200_000, 1850.00)   # 보유 현금(원화 원 · 달러 $) — 편집 화면 `현금` 탭에 적은 값(목업 예시). 수익률 계산에는 넣지 않고 비중에만 쓴다 (12-19 사용자)
 
 
-def big_card(title, total, base, rows, kind, extra=()):
+def big_card(title, total, base, rows, kind, extra=(), total_color="#111", tag=""):
     """맨 위 큰 카드 — 보유 종목 `총 평가 금액` · 모의투자 `모의투자 금액` 이 같이 쓴다 (12-17 사용자: 모의투자도 같은 꼴).
       총 평가 금액                   38,647,671원 [접기]   ← 이름 굵게 · 금액 21px 굵게 · 오른쪽 끝 접기 버튼
         (접히는 안)        33,325,020원   ← 기준 금액(매수 금액 · 처음 금액) = 회색 작은 글씨, 오른쪽
@@ -106,7 +106,8 @@ def big_card(title, total, base, rows, kind, extra=()):
       미국 3종목               ▲ 23.2%  4,137,651원
       한국 2종목                ▲ 7.6%  1,185,000원
     rows = [(이름, 수익 금액, 기준 금액, 위에 선)] — 금액은 모두 원화, 삼각형 없이 증감 색만. 수익률은 ▲▼ + 증감 색.
-    extra = [(이름, 가운데 글, 금액 HTML)] — 맨 아래 선 긋고 덧붙이는 줄(보유 종목 `현금`), 증감 색 없음."""
+    extra = [(이름, 가운데 글, 금액 HTML)] — 맨 아래 선 긋고 덧붙이는 줄(보유 종목 `현금`), 증감 색 없음.
+    total_color = 큰 금액 글자 색(보유 종목 = 수익 금액과 같은 증감 색, 12-22 사용자). tag = 접기 칸(details)에 붙일 속성."""
     ROW = "display:flex;justify-content:space-between;align-items:baseline;gap:12px;"
     FS = 15   # 아래 줄 금액 · 수익률 = 종목 줄 등락 숫자와 같은 15px
     # 아래 줄 = 네 칸 격자: 이름 | 빈 칸 | 수익률 | 금액(맨 오른쪽). 모두 보통 굵기
@@ -121,7 +122,7 @@ def big_card(title, total, base, rows, kind, extra=()):
     # 금액 오른쪽 접기 버튼 = 강조 카드 접기 버튼(dk.emph_fold_btn) — 바탕은 카드 색을 20% 밝게 해 카드 색이 비친다(이익 주황 · 손실 파랑 · 0 회색) (12-17 사용자)
     top = (f'<div style="{ROW}"><span style="font-size:17px;line-height:24px;font-weight:700;color:#111;white-space:nowrap;">{esc(title)}</span>'
            f'<span style="display:inline-flex;align-items:center;white-space:nowrap;">'
-           f'<span style="font-size:21px;line-height:28px;font-weight:800;color:#111;">{won_html(total, 21, 4)}</span>'
+           f'<span style="font-size:21px;line-height:28px;font-weight:800;color:{total_color};">{won_html(total, 21, 4)}</span>'
            f'{dk.emph_fold_btn(dk.lighten(bg), bd)}</span></div>')   # 30 → 28 → 26 → 23 → 21
     grid = [f'<span style="grid-column:1/-1;text-align:right;white-space:nowrap;font-size:{dk.TINY};color:{dk.NOTE};">{won_html(base, 14)}</span>']   # 기준 금액 = 수익 금액 위 · 금액만 오른쪽 정렬, 회색 작은 글씨
     for name, gain, cost, rule in rows:
@@ -131,7 +132,7 @@ def big_card(title, total, base, rows, kind, extra=()):
     for n, (name, mid, amount) in enumerate(extra):
         grid.append((RULE if n == 0 else "") + cells(name, amount, f'<span style="font-size:{dk.TINY};color:{dk.NOTE};">{mid}</span>'))
     # 아래 줄(기준 금액 · 수익 금액 · 미국 · 한국)은 접힌다 — 처음엔 펼친 채 (12-17 사용자)
-    body = (f'<details data-acc="1" open><summary style="list-style:none;cursor:pointer;display:block;">{top}</summary>'
+    body = (f'<details data-acc="1"{tag} open><summary style="list-style:none;cursor:pointer;display:block;">{top}</summary>'
             f'<div style="{GRID}margin:6px 0 0;">{"".join(grid)}</div></details>')
     return dk.dcard(body, kind)
 
@@ -152,7 +153,34 @@ def grand_card(held):
         v = sum(krw(s, q * s["p"]["c"]) for s, q, _ in part)
         rows.append((f"{head} {len(part)}종목", v - c, c, m == "us"))
     cash = CASH[0] + CASH[1] * FX   # 현금 = 총 평가 금액 · 수익률에 넣지 않는다(넣고 뺀 금액을 가르지 못함). 비중 = 현금 ÷ (총 평가 금액 + 현금)
-    return big_card("총 평가 금액", val, cost, rows, kind, extra=[("현금", f"비중 {cash / (val + cash) * 100:.1f}%", won_html(cash, 15))])
+    col = dk.UP if gain > 0 else dk.DOWN if gain < 0 else "#111"   # 총 평가 금액 = 산 금액보다 늘면 빨강 · 줄면 파랑(수익 금액과 같은 색, 12-22 사용자)
+    return big_card("총 평가 금액", val, cost, rows, kind, extra=[("현금", f"비중 {cash / (val + cash) * 100:.1f}%", won_html(cash, 15))],
+                    total_color=col, tag=' data-grand="1"')
+
+
+# 보유 비중 — 총 평가 금액 카드 바로 아래 흰 카드 (12-22 사용자). 막대 꼴 = 뉴스 방향 막대(dk.legend_bar — 상승팩트 · 하락팩트 막대와 같은 부품).
+# 막대 둘: ① 주식 · 현금 ② 주식 안에서 미국 · 한국. 수익 금액은 넣지 않는다 — 지금 가진 금액(평가 금액 · 현금)의 나눔만. 비중을 고칠 때 보는 칸.
+# 총 평가 금액 카드를 접으면 이 카드도 같이 접힌다(높이 · 흐림 0.25초 애니메이션).
+WEIGHT_COL = {"stock": ("#FADDB0", "#7C2D12"), "cash": ("#E2E8F0", "#475569"), "us": ("#BFE3DC", "#134E4A"), "kr": ("#DDD6FE", "#3B0764")}
+WEIGHT_CSS = ("<style>.ms-wt{display:grid;grid-template-rows:1fr;opacity:1;transition:grid-template-rows .25s ease,opacity .25s ease;}"
+              ".ms-wt.off{grid-template-rows:0fr;opacity:0;}.ms-wt>div{overflow:hidden;min-height:0;}</style>")
+WEIGHT_JS = ("<script>document.addEventListener('toggle',function(e){var d=e.target;if(!d.matches||!d.matches('[data-grand]'))return;"
+             "var w=document.querySelector('.ms-wt');if(w)w.classList.toggle('off',!d.open);},true);</script>")   # toggle 은 위로 번지지 않아 잡기 단계에서 받는다
+
+
+def weight_card(held):
+    """보유 비중 카드 — 금액은 모두 원화(미국 종목 · 달러 현금은 환율로)."""
+    krw = lambda s, v: v * FX if s["m"] == "us" else v   # noqa: E731
+    us = sum(krw(s, q * s["p"]["c"]) for s, q, _ in held if s["m"] == "us")
+    kr = sum(q * s["p"]["c"] for s, q, _ in held if s["m"] == "kr")
+    cash = CASH[0] + CASH[1] * FX
+    seg = lambda nm, v, k: (nm, v, *WEIGHT_COL[k])   # noqa: E731
+    bars = (dk.legend_bar("주식 · 현금", [seg("주식", us + kr, "stock"), seg("현금", cash, "cash")])
+            + f'<span style="display:block;height:{dk.BAR_GROUP_GAP - 5}px;"></span>'
+            + dk.legend_bar("주식 안에서 미국 · 한국", [seg("미국 주식", us, "us"), seg("한국 주식", kr, "kr")]))
+    box = (f'<div style="margin:0 0 8px;background:#fff;border:1px solid #E2E8F0;border-radius:8px;padding:12px 12px {dk.SEP_GAP - 3 - 10}px;">'
+           f'<span style="display:block;font-size:16px;line-height:24px;font-weight:700;color:#111;margin:0 0 8px;">보유 비중</span>{bars}</div>')
+    return WEIGHT_CSS + f'<div class="ms-wt"><div>{box}</div></div>' + WEIGHT_JS
 
 
 # 알림 — 보유 종목 `가격` 종목 칸 안 둥근 회색 면(공개 페이지에도 있는 사실 + 내가 적은 목표가 · 손절가). 묶음 이름 = `알림`(12-20 사용자, 칸 안에는 이름 글자 없음).
