@@ -317,7 +317,7 @@ def stock_rows(rows, m, trend=False, alerts=False, swipe=False):
                  f'<span style="font-size:16px;line-height:24px;font-weight:400;">{updown(gain, won_html(gk, 16), 16, tri=False)}</span></span>')
         if swipe:   # 왼쪽 = 고정(이름이 길면 말줄임) · 오른쪽 = 밀리는 칸
             right = swipe_right(s, m, gain, gk, c, a, chg)
-            left = left.replace("min-width:0;flex:1 1 auto;", "min-width:0;flex:0 1 auto;max-width:52%;", 1)
+            # 왼쪽 = 남은 폭(이름이 길면 말줄임), 오른쪽 넘겨보기 칸 = 정한 폭
         row = (f'<span style="{dk.MULTI_ROW}{"" if i == 0 else dk.MULTI_SEP}">{left}'
                f'{right}</span>')
         box = alert_box(s, m) if alerts else ""
@@ -330,21 +330,26 @@ def stock_rows(rows, m, trend=False, alerts=False, swipe=False):
             row = row.replace("<span ", f'<span data-row-link="1" data-href="{esc(s["u"])}" ', 1)
         out.append(row)
     if swipe:
-        return SWIPE_CSS + f'<div data-cards="1" style="margin:0 0 8px;"><span data-grid="2" style="{dk.MULTI}">{"".join(out)}</span></div>' + SWIPE_JS
+        return SWIPE_CSS + f'<div data-cards="1" class="ms-swcard" style="margin:0 0 8px;"><span data-grid="2" style="{dk.MULTI}">{"".join(out)}</span></div>' + SWIPE_JS
     return f'<div data-cards="1" style="margin:0 0 8px;"><span data-grid="2" style="{dk.MULTI}">{"".join(out)}</span></div>'
 
 
-# 넘겨보기 시안 (12-22 사용자) — 종목 줄 왼쪽(로고 · 이름 · 수량 · 매수가)은 고정, 오른쪽 칸만 옆으로 민다.
-#   밀면 첫 짝이 왼쪽 고정 칸 뒤로 가려지며 둘째 짝이 나온다. 한 줄을 밀면 같은 목록의 모든 줄이 같이 밀린다(표처럼 칸이 맞게).
+# 넘겨보기 시안 (12-22 사용자) — 종목 카드가 화면 오른쪽 밖으로 이어진 큰 카드(오른쪽 테두리 · 둥근 모서리 없음, 화면 끝까지).
+#   왼쪽(로고 · 이름 · 수량 · 매수가)은 고정, 오른쪽 칸만 민다 — 밀면 화면 밖에 있던 칸이 왼쪽으로 들어오고,
+#   첫 짝은 `하락추세` 글자 앞 15px 자리(가장 긴 윗줄 기준)에서 사라진다. 한 줄을 밀면 같은 목록이 같이 밀린다.
 #   첫 짝(처음 보임) = 지금 가격: 윗줄 `▼하락추세  ▼0.4%`(추세 · 오늘 등락) · 아랫줄 종가 `$154.83`(오늘 등락 색)
-#   둘째 짝(카드 오른쪽 끝에 살짝 보임 → 밀면 보임) = 내 수익: 윗줄 수익률 `▲1.6%` · 아랫줄 수익금 `98,000원` — 둘 다 오른쪽 정렬
-SWIPE_W, SWIPE_PEEK = 116, 40   # 둘째 짝 칸 폭(앞 띄움 28 포함) · 처음에 보이는 폭
-SWIPE_CSS = ("<style>.ms-sw{flex:1 1 0;min-width:0;display:flex;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain;}"
+#   둘째 짝(화면 밖 → 밀면 보임) = 내 수익: 윗줄 수익률 `▲1.6%` · 아랫줄 수익금 `98,000원` — 둘 다 오른쪽 정렬, 다 밀면 첫 짝이 있던 오른쪽 선에 맞음
+SWIPE_NW, SWIPE_W = 140, 116   # 첫 짝 칸 폭(앞 15 + 가장 긴 윗줄 `▲상승추세 ▲0.4%`) · 둘째 짝 칸 폭(앞 띄움 28 포함)
+SWIPE_R = "(12px + var(--gr,0px))"   # 카드 안 오른쪽 여백 12 + 화면 오른쪽 여백(SWIPE_JS 가 잼) — 화면 밖으로 이어진 몫
+SWIPE_CSS = ("<style>.ms-swcard{margin-right:calc(-1 * var(--gr,0px)) !important;}.ms-swcard>[data-grid]{border-right:0 !important;border-radius:8px 0 0 8px !important;}"
+             f".ms-sw{{flex:none;width:calc({SWIPE_NW}px + {SWIPE_R});margin-right:-12px;display:flex;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain;}}"
              ".ms-sw::-webkit-scrollbar{display:none;}.ms-swg{flex:none;display:flex;flex-direction:column;align-items:flex-end;white-space:nowrap;box-sizing:border-box;}"
-             f".ms-sw>.ms-swg:first-child{{width:calc(100% - {SWIPE_PEEK}px);}}.ms-sw>.ms-swg+.ms-swg{{width:{SWIPE_W}px;padding-left:28px;}}</style>")
+             f".ms-sw>.ms-swg:first-child{{width:{SWIPE_NW}px;padding-left:15px;}}.ms-sw>.ms-swg+.ms-swg{{width:calc({SWIPE_W}px + {SWIPE_R});padding:0 calc{SWIPE_R} 0 28px;}}</style>")
 SWIPE_JS = ("<script>if(!window.__mssw){window.__mssw=1;var busy=0;document.addEventListener('scroll',function(e){var r=e.target;if(busy||!r.classList||!r.classList.contains('ms-sw'))return;"
-            "busy=1;var box=r.closest('[data-grid]');if(box)box.querySelectorAll('.ms-sw').forEach(function(x){if(x!==r)x.scrollLeft=r.scrollLeft;});busy=0;},true);}</script>")   # 한 줄을 밀면 같은 목록이 같이
-
+            "busy=1;var box=r.closest('[data-grid]');if(box)box.querySelectorAll('.ms-sw').forEach(function(x){if(x!==r)x.scrollLeft=r.scrollLeft;});busy=0;},true);"   # 한 줄을 밀면 같은 목록이 같이
+            "var f=function(){var W=document.documentElement.clientWidth;document.querySelectorAll('.ms-swcard').forEach(function(c){var p=c.parentElement.getBoundingClientRect();"
+            "if(p.width)c.style.setProperty('--gr',Math.round(W-p.right)+'px');});};"   # 화면 오른쪽 여백을 재서 카드를 화면 끝까지
+            "window.addEventListener('load',function(){f();setTimeout(f,300);setTimeout(f,1000);});window.addEventListener('resize',f);document.addEventListener('click',function(){setTimeout(f,0);});}</script>")
 
 def usd_small(v, px, ratio=0.8, up=3):
     """`$` 작게 · 위로 — 넘겨보기 시안 (12-22 사용자). 종가 = 숫자의 80% · 3px 위, 보조 줄 = 90% · 1px 위."""
