@@ -1138,7 +1138,7 @@ def confirm_pops(signed):
     out = ("<style>[data-mi-pop][hidden]{display:none !important;}</style>"
            + confirm_pop("reset", "다시 시작할까요?", "mid_explain", [
                "보유 종목 · 현금 · 체결 대기 주문이 지워지고 10억원으로 시작합니다.",
-               f'지금 회차(1회차 · <b style="color:{dk.DOWN};white-space:nowrap;"><span style="font-size:13px;vertical-align:1px;margin-right:2px;">▼</span>2.4%</b>)는 기록에 남습니다.',   # 수익률 = 굵게 · 증감 색, 삼각형 = 숫자 16의 80%(13) (12-22 사용자)
+               f'지금 회차(1회차 · <b style="color:{dk.DOWN};white-space:nowrap;"><span style="font-size:{dk.tri_px(16)}px;vertical-align:1px;margin-right:2px;">▼</span>2.4%</b>)는 기록에 남습니다.',   # 수익률 = 굵게 · 증감 색, 삼각형 = 사이트 규칙 dk.tri_px(숫자 16 × 71% = 11) (12-22 사용자)
                "그 회차에 낼 세금은 빠지지 않고 기록으로만 남습니다.",
                "2026년에 남는 다시 시작은 1번입니다."], "다시 시작", True, html=True)
            + confirm_pop("wipe", "이 브라우저의 내용을<br>모두 지울까요?", "down_noear", [   # 캐릭터 = 탈퇴 창과 같은 그림 (12-22 사용자)
