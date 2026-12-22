@@ -17,7 +17,7 @@
   따로 페이지 (제목 글자 · 뒤로 가기 = MY)
     뉴스 -news  = 1단 탭 뉴스 · 일정. 뉴스 = 종목 고르기(전체 · 보유 종목마다) + 종목 페이지 뉴스 구획 꼴, 일정 = 실적 발표 날짜 · D-10 라벨
     내 전망 -fc = 1단 탭 기록 · 성적표(전망 시나리오 `내 기록` 본문 그대로) / 로그인 안 함(-fc-empty) = 처음 화면(제목 · 그림 · 쓰기 버튼) + 쓰면 이런 게 좋아요(그림 카드) · 이렇게 써 보세요(걸음 줄) · 쓰기 전에 궁금한 것(묻고 답하기)
-    모의투자 -invest = 1단 탭 자산(미국 · 한국 · 자산 · 현금) · 거래(매수 · 매도 · 미체결) · 수익 · 성적표 · 뉴스(뉴스 · 일정) · 알림 · 세금 · 순위
+    모의투자 -invest = 1단 탭 자산(미국 · 한국 · 자산 · 현금) · 거래(매수 · 매도 · 미체결) · 수익 · 성적표 · 뉴스(뉴스 · 일정) · 알림 · 세금 · 순위 · 설정
     설정 -settings = 톱니바퀴. 프로필 · 보유 종목(보유 종목 공개 · 매수 가격대 공개) · 모의투자(켜기 · 내 수익 공개 · 성적표 공개 · 다시 시작)
                   · 전망 시나리오(성적표 공개) · 홈 화면(홈 첫 화면) · 계정(옮기기 · 로그아웃 · 지우기 · 탈퇴) / 로그인 안 함 = -settings-guest
 회원 예시 = 댓글 · 전망 목업과 같은 `주린이탈출`(오리 캐릭터 a12). 저장은 이 브라우저(보유 · 관심 종목 · 설정), 글 · 전망은 서버. 인터넷 · AI 0.
@@ -1114,7 +1114,7 @@ def set_link(name, right="", href=None):
 def settings_page(signed):
     """설정 = 흩어져 있던 설정을 한 페이지에 모음 — 기능 차례(프로필 · 보유 종목 · 모의투자 · 전망 시나리오 · 홈 화면 · 계정).
     공개 스위치는 기능마다 그 구획 안에: 보유 종목 공개 · 매수 가격대 공개 / 모의투자 내 수익 공개 · 성적표 공개 / 전망 시나리오 성적표 공개.
-    모의투자 페이지의 `설정` 탭 · 성적표 탭 위 · 전망 성적표 위의 공개 스위치는 여기로 옮겨 그 자리에서 뺐다.
+    성적표 탭 위 · 전망 성적표 위의 공개 스위치는 여기로 옮겨 그 자리에서 뺐다. 모의투자 페이지 `설정` 탭은 그대로 둔다(같은 부품).
     로그인 안 함 = 서버에 올리지 않는 것만(매수 가격대 공개 · 홈 화면 · 옮기기 · 지우기) + 로그인 줄."""
     band = set_sw("매수 가격대 공개", "종목 · 매수 가격대만 보냅니다. 수량 · 금액 · 별명은 보내지 않습니다.")
     seg = ('<div class="mkt-tabs seg-row" role="tablist" aria-label="홈 첫 화면" style="flex:none;">'
@@ -1540,10 +1540,10 @@ def who_report():
 
 def invest_page(rank=False, report=False):
     """모의투자 페이지 (12-15 사용자: 하위 탭이 많아 MY 안 탭에서 따로 한 페이지로, 탭 단계를 하나씩 올림).
-      1단 탭(테마 빨간 막대) = 자산 · 거래 · 수익 · 성적표 · 뉴스 · 알림 · 세금 · 순위 (설정은 MY 설정 페이지로)
+      1단 탭(테마 빨간 막대) = 자산 · 거래 · 수익 · 성적표 · 뉴스 · 알림 · 세금 · 순위 · 설정
       자산 = 모의투자 금액 카드 → 콘텐츠 탭 `미국 · 한국 · 자산 · 현금`(12-16 사용자 순서) → 종목 탭 `가격 | 차트`(연필 없음 — 주문으로만 바뀜)
       거래 = 알약 줄 `매수 · 매도 · 미체결` · 뉴스 = 알약 줄 `뉴스 · 일정`(모의투자로 가진 종목만, 12-16 사용자: 자산에서 1단 탭으로)
-      세금 · 알림 · 순위 = 모의투자 목업 부품 그대로."""
+      세금 · 알림 · 순위 · 설정 = 모의투자 목업 부품 그대로."""
     st, held = MI.load()
     h3 = [(s, q, a) for s, q, a, *_ in held]
     us3 = [h for h in h3 if h[0]["m"] == "us"]
@@ -1555,6 +1555,7 @@ def invest_page(rank=False, report=False):
         + ([("한국", hold_view(kr3, "kr", pen=False) + foot)] if kr3 else []) \
         + [("자산", mi_flow(h3, round((MI.totals(held)[1] - MI.START) / MI.START * 100, 1))), ("현금", MI.cash_card())]
     asset = dk.cards(MI.wallet_head(held)) + subtabs("mia", sub, top=12, content=True) + hold_holders(h3)
+    swcard, reset = MI.settings_parts()
     rec_log, rec_pl = mi_record(st)
     cancel_js = ("<script>document.addEventListener('click',function(e){var b=e.target.closest('[data-mi-cancel]');if(!b)return;"   # 미체결 `취소` → 줄 지움 + 캐릭터 알림창 (12-16 사용자)
                  "var r=b.closest('[data-mi-pend]'),w=b.getAttribute('data-mi-cancel').split(' '),side=w.pop();if(r)r.remove();"
@@ -1571,15 +1572,16 @@ def invest_page(rank=False, report=False):
                                                 ("일정", sched or MS.empty_card("다가오는 실적 발표가 없습니다", ""))], top=4), tab="뉴스", one_line=True)
             + dk.section("알림", MI.alerts_body().replace('href="mock_invest-wallet.html"', 'data-mock="1" href="#"'), tab="알림", one_line=True)
             + MI.tax_tab()
-            + (rank_open() if rank else MI.rank_locked()))
+            + (rank_open() if rank else MI.rank_locked())
+            + dk.section("설정", swcard + reset, tab="설정", one_line=True))
 
 
 def invest_new():
-    """빈 지갑 첫 화면 (12-18 사용자) — `10억원 받고 시작하기` 바로 뒤. 탭은 모의투자 페이지와 같은 8개(자산 · 거래 · 수익 · 성적표 · 뉴스 · 알림 · 세금 · 순위).
+    """빈 지갑 첫 화면 (12-18 사용자) — `10억원 받고 시작하기` 바로 뒤. 탭은 모의투자 페이지와 같은 9개(자산 · 거래 · 수익 · 성적표 · 뉴스 · 알림 · 세금 · 순위 · 설정).
       자산 = 모의투자 금액 카드(주황 · 금액 빨강 · 10억 · 수익 0) → 30 더 띄우고 가운데 제목(보통 굵기) → 캐릭터 그림 → 가운데 `종목 찾아보기`(돋보기) → 회색 카드(안내 세 줄) → 주문 가능 금액(원화 10억 · 달러 0).
       이름 = `총자산` 대신 `모의투자 금액` — 진짜 자산처럼 읽히지 않게, `가상 금액`은 가상자산(암호화폐) 법 용어와 겹쳐 안 씀 (12-18). `현금` 대신 `주문 가능 금액`.
       `종목 찾아보기` = 종목 모아보기(한국 시가총액 탭) — 무엇을 살지 아직 모르는 사람이 많아 검색보다 목록부터.
-      거래 · 수익 · 뉴스 · 알림 · 세금 = 빈 카드(댓글 0 카드와 같은 꼴), 순위 = 모의투자 페이지 부품 그대로.
+      거래 · 수익 · 뉴스 · 알림 · 세금 = 빈 카드(댓글 0 카드와 같은 꼴), 순위 · 설정 = 모의투자 페이지 부품 그대로.
       그림 = 카트 미는 상승이 · 쇼핑 목록 든 하락이(12-18 사용자 확정, 빌딩 · 망원경 시안과 카드 안 시안은 뺌).
       그림 = 사용자 그림 한 장(mock-invest/src/mi_new_ab.png)을 위 · 아래로 잘라 씀, 망원경 상승이 오른눈 꼬리선은 지우고 동그란 눈동자로 다시 그림(mi_new_ab_fixed.png)."""
     head = MS.big_card("모의투자 금액", MI.START, MI.START, [("수익 금액", 0, MI.START, False)], "positive")
@@ -1629,6 +1631,7 @@ def invest_new():
         return (f'<div style="display:flex;flex-direction:column;justify-content:center;align-items:center;min-height:calc(100svh - 280px);text-align:center;word-break:keep-all;">'
                 f'<div style="font-size:18px;line-height:27px;font-weight:400;color:#111;">{esc(t)}</div>'
                 f'<div style="margin-top:4px;font-size:15px;line-height:23px;color:#6B7280;">{esc(sb)}</div>{pic}</div>')
+    swcard, reset = MI.settings_parts()
     return ('<span data-lead="1" hidden></span><span data-mi-page="1" hidden></span>'
             + dk.section("자산", dk.cards(head) + first + cash, tab="자산", one_line=True)
             + dk.section("거래", empty("아직 주문한 기록이 없습니다", "주문하면 매수 · 매도 · 미체결로 나뉘어 쌓입니다", "trade"), tab="거래", one_line=True)
@@ -1638,6 +1641,7 @@ def invest_new():
             + dk.section("알림", empty("아직 알림이 없습니다", "체결되면 여기에 알려 드립니다", "alert"), tab="알림", one_line=True)
             + dk.section("세금", empty("아직 낸 비용 · 세금이 없습니다", "수수료 · 세금은 체결 때 실전처럼 뗍니다", "tax"), tab="세금", one_line=True)
             + MI.rank_locked()
+            + dk.section("설정", swcard + reset, tab="설정", one_line=True)
             + '<style>.post-shell .post-nav,.post-shell.ends-text .post-nav{border-bottom:0 !important;}</style>')   # 글 끝 목록 · TOP 줄 아래 구분선 빼기 (12-18 사용자)
 
 
