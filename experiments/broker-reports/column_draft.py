@@ -612,7 +612,7 @@ def sources(facts, mat, plan=None):
     shown = [s.get("_실은 표") or {} for s in (plan or {}).get("sections", [])]   # 거른 뒤 실제로 실린 표만(빈 표의 자료 줄은 쓰지 않음)
     news_on = any(x.get("뉴스") for x in shown) if plan else True
     if news_on and any(n["사건"] for b in secs for n in b.get("뉴스") or []):
-        out.append("- 한국 기사 사실 = 같은 기간 기사에서 뽑은 사실. 두 곳 이상 보도했거나 1급 매체 · 정부 발표가 낸 것만 싣는다.")
+        out.append("- 한국 기사 사실 = 같은 기간 기사에서 뽑은 사실. 2곳 이상 보도했거나 1급 매체 · 정부 발표가 낸 것만 싣는다.")
     if news_on and any(not n["사건"] for b in secs for n in b.get("뉴스") or []):
         out.append("- 미국 기사 사실 = 같은 기간 보도 매체 기사에서 뽑은 사실. 매체 이름을 함께 적는다.")
     if (any(x.get("방송") for x in shown) if plan else True) and any(b.get("방송") for b in secs):
@@ -1496,7 +1496,12 @@ def cmd_slot(a):
     pool.chain = [s for s in pool.chain if s in avail]
     check_pool = LLMPool("column-check", label="broker-column-check")
     try:
-        if FRAME == "py":
+        given = os.path.join(folder, "polish.json")   # 원인 풀어 쓰기 답을 미리 넣은 회차(손 실행 — 다른 모델이 씀): Gemini 를 부르지 않고 그 답을 같은 검사(polish_ok)에 넣는다
+        if FRAME == "py" and os.path.exists(given):
+            g = json.load(open(given, encoding="utf-8"))
+            d, plan, facts, charts, log, first, last = py_flow(mat, cand, answers=g.get("answers") or {})
+            log["calls"].append(("원인 풀어 쓰기 답", g.get("model") or "미리 넣은 답"))
+        elif FRAME == "py":
             d, plan, facts, charts, log, first, last = py_flow(mat, cand, pool=check_pool)
         else:
             d, plan, facts, charts, log, first, last = draft(mat, cand, pool, check_pool, char, budget=lambda: left - premium_used())
