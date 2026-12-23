@@ -7,6 +7,7 @@
     NF_STORE=한국 일봉 폴더 python experiments/issue_store/book_claims_check.py pullback --all   # 저장소 폴더의 모든 종목(4번 책은 한국 종목)
 
 책: pattern 차트 패턴(쌍바닥 · 머리어깨) · volume 거래량이 몰린 날 · stop 손절 −7 · −10% · pullback 바닥의 기준봉 뒤 눌림(한국) · newhigh 52주 신고가
+    · longavg 200일 평균을 넘어선 날 · 그 위에서 눌린 날 · addmore 산 뒤 −10% 에 더 산 날 · +10% 에 더 산 날
     · bottom 시장 바닥 신호(지수 — --members · FC_SMOKE 와 상관없음)
 
 잣대는 1과정과 같다(indicator_check.day_table · placebo_verdicts): 신호 = 조건에 처음 들어간 날(20거래일 뒤부터 새로), 산 값 = 신호 날 종가(주) · 다음 날 시가(참고),
@@ -41,6 +42,8 @@ BASE_UP, BASE_VOL, BASE_VWIN, BASE_VMIN, BASE_WICK = 0.18, 3.0, 20, 15, 0.25
 LONG3 = (60, 120, 220)
 PB_WAIT, PB_NEAR = (2, 40), 0.03
 RR, RR_TRACK = 2.0, 120
+LA, LA_SLOPE, LA_NEAR, LA_FAR, LA_LOOK = 200, 20, 0.03, 0.10, 60
+ADD = 0.10
 SEED = 20261223
 
 
@@ -180,6 +183,30 @@ def pullback_trades(sym, b, days, stops, per, ok):
     return rows
 
 
+def long_avg_signals(b):
+    """200일 평균 신호 둘. 넘어선 날 = 전날 종가는 평균 아래 · 그날 종가는 위 · 평균이 20거래일 전보다 낮지 않음.
+    눌린 날 = 평균이 20거래일 전보다 높고, 지난 60거래일 안에 종가가 평균보다 10% 넘게 위였던 적이 있으며, 그날 저가가 평균의 +3% 안 · 종가는 평균 위."""
+    c, lo = b.close.astype(float).reset_index(drop=True), b.low.values.astype(float)
+    m = c.rolling(LA).mean()
+    mv, prev = m.values, m.shift(LA_SLOPE).values
+    far = (c > m * (1 + LA_FAR)).rolling(LA_LOOK).max().shift(1).fillna(0).values > 0
+    with np.errstate(invalid="ignore"):
+        return {"avg_break": (c.shift(1).values <= m.shift(1).values) & (c.values > mv) & (mv >= prev),
+                "avg_dip": (mv > prev) & far & (lo <= mv * (1 + LA_NEAR)) & (c.values > mv)}
+
+
+def add_days(c, ok, per, pct):
+    """시기마다 20거래일에 한 번 종가에 산 사람이 더 산 날 → (산 값 −pct 이하로 처음 내려간 날, +pct 이상으로 처음 올라간 날). 산 뒤 250거래일 안."""
+    dn, up = np.zeros(len(c), bool), np.zeros(len(c), bool)
+    for p in ALL_P:
+        for t in np.flatnonzero(ok & (per == p))[::BUY_GAP]:
+            w = c[t + 1:t + TRACK + 1]
+            for hit, k in ((dn, np.flatnonzero(w <= c[t] * (1 - pct))), (up, np.flatnonzero(w >= c[t] * (1 + pct)))):
+                if len(k):
+                    hit[t + 1 + int(k[0])] = True
+    return dn, up
+
+
 def new_high(c):
     """종가가 지난 252거래일의 가장 높은 종가를 넘은 날(일봉이 252일보다 짧은 날은 아님)."""
     return c > pd.Series(c).shift(1).rolling(YEAR).max().values
@@ -237,19 +264,25 @@ def signal_table(sym, spans, book, sizes):
         for a, e in spans:
             valid |= np.asarray((idx >= a) & (idx <= e))
     ns = [20, 60]
+    if os.environ.get("FC_SMOKE"):          # 섞은 종가에 맞춰 고가 · 저가도 다시 (점검용)
+        b = b.assign(high=np.maximum(b.open, b.close), low=np.minimum(b.open, b.close))
     if book == "pattern":
         sigs = {"double_bottom": double_bottom(c), "head_shoulders": head_shoulders(c)}
     elif book == "volume":
         sigs = {"volume_surge": volume_surge(b)}
     elif book == "pullback":
-        if os.environ.get("FC_SMOKE"):      # 섞은 종가에 맞춰 고가 · 저가도 다시 (점검용)
-            b = b.assign(high=np.maximum(b.open, b.close), low=np.minimum(b.open, b.close))
         valid &= np.asarray(idx >= KR_WIDE)
         sig, stops = pullback(b)
         days = first_entries(sig & valid)
         per = np.array([period_of(d) for d in idx], dtype=object)
         sizes += pullback_trades(sym, b, days, stops, per, valid)
         return day_table(b, {"pullback": days}, ns, valid)
+    elif book == "longavg":
+        sigs = long_avg_signals(b)
+    elif book == "addmore":
+        per = np.array([period_of(d) for d in idx], dtype=object)
+        dn, up = add_days(c, valid & np.asarray(idx >= START), per, ADD)
+        sigs = {"add_down": dn, "add_up": up}
     elif book == "newhigh":
         sigs, ns = {"new_high": new_high(c)}, [20, 60, 250]
     else:
@@ -268,7 +301,8 @@ def signal_table(sym, spans, book, sizes):
 # ---------- 결과 글 ----------
 
 KO = {"double_bottom": "쌍바닥 확정", "head_shoulders": "머리어깨 확정", "volume_surge": "거래량 3배 + 상승", "pullback": "바닥의 기준봉 뒤 눌림",
-      "new_high": "52주 신고가", "stop7": "손절 −7%", "stop10": "손절 −10%", "vix_in": "공포 극단(VIX 35 이상)",
+      "new_high": "52주 신고가", "avg_break": "200일 평균을 넘어선 날", "avg_dip": "200일 평균 위에서 눌린 날",
+      "add_down": "산 값 −10% 에 더 산 날", "add_up": "산 값 +10% 에 더 산 날", "stop7": "손절 −7%", "stop10": "손절 −10%", "vix_in": "공포 극단(VIX 35 이상)",
       "vix_out": "공포가 풀림(VIX 25 아래)"}
 UNI_KO = {"": "15종목", "_members": "S&P 500 소속 전체", "_all": "저장소 폴더의 모든 종목"}
 
@@ -413,7 +447,7 @@ def market_bottom(out):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("book", choices=["pattern", "volume", "stop", "pullback", "newhigh", "bottom"])
+    ap.add_argument("book", choices=["pattern", "volume", "stop", "pullback", "newhigh", "longavg", "addmore", "bottom"])
     ap.add_argument("--members", action="store_true", help="S&P 500 에 들어 있던 종목 전체")
     ap.add_argument("--all", action="store_true", help="일봉 저장소 폴더(NF_STORE)의 모든 종목")
     ap.add_argument("--out", default=os.path.join(os.path.dirname(__file__), "results"))
