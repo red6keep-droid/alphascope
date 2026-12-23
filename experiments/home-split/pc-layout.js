@@ -74,7 +74,8 @@
   var RULES = {}, sty = document.createElement('style'); sty.id = 'pc-fs'; document.head.appendChild(sty);
   function rule(sel, decl) { if (!RULES[sel]) { RULES[sel] = 1; sty.appendChild(document.createTextNode('@media (min-width: 901px) { html body .post-body ' + sel + ' { ' + decl + ' } }\n')); } }
   function pcMark(e, k, v, decl) { FS.push([e, k]); e.setAttribute(k, v); rule('[' + k + '="' + v + '"]', decl); }
-  function fsUndo() { FS.forEach(function (x) { x[0].removeAttribute(x[1]); }); FS = []; fsOn = false; }
+  function pcAttr(e, k, v) { FS.push([e, k, e.getAttribute(k)]); e.setAttribute(k, v); }   /* 그래프 좌표 등 원래 값이 있는 속성 — 되돌릴 때 원래 값으로 */
+  function fsUndo() { for (var i = FS.length - 1; i >= 0; i--) { var x = FS[i]; if (x.length === 3 && x[2] !== null) x[0].setAttribute(x[1], x[2]); else x[0].removeAttribute(x[1]); } FS = []; fsOn = false; }
   function blockOf(e) { while (e && e.parentElement && /^inline/.test(getComputedStyle(e).display)) e = e.parentElement; return e; }
   function isCard(e, cs, bw) {
     if (/^(BUTTON|A|SUMMARY|IMG|FIGURE|TABLE|TR|TD|TH|LI|UL)$/.test(e.tagName) || e.closest('svg, button, [data-report-stamp], .rt-tabs-wrap')) return false;
@@ -88,7 +89,7 @@
     var r = c.getBoundingClientRect(), v = [1e9, 1e9, 1e9, 1e9], w = document.createTreeWalker(c, NodeFilter.SHOW_TEXT), n;
     function add(q) { if (!q.width) return; v[0] = Math.min(v[0], q.left - r.left); v[1] = Math.min(v[1], r.right - q.right); v[2] = Math.min(v[2], q.top - r.top); v[3] = Math.min(v[3], r.bottom - q.bottom); }
     while ((n = w.nextNode())) { if (!n.textContent.trim() || n.parentElement.closest('svg')) continue; var g = document.createRange(); g.selectNodeContents(n); [].forEach.call(g.getClientRects(), add); }
-    [].forEach.call(c.querySelectorAll('button, img, [style*="width:31px"]'), function (e) { add(e.getBoundingClientRect()); });
+    [].forEach.call(c.querySelectorAll('button, img, [style*="width:31px"], [aria-hidden="true"]:not(svg *)'), function (e) { add(e.getBoundingClientRect()); });   /* 아이콘 동그라미(aria-hidden)도 글자처럼 */
     return v[0] < 1e9 ? v : null;
   }
   function fsDo() {
@@ -107,7 +108,7 @@
       if (!s || s >= 20) return;
       var to = s + 1, bold = false;
       if (s === 16 && w >= 500 && t.length <= 40 && /[가-힣A-Za-z]/.test(t) && !e.closest('button, a, [role="tab"], .rt-tabs')) { var b = blockOf(e); if (b && b.textContent.trim() === e.textContent.trim()) { to = 18; bold = true; } }
-      if (e.closest('h2, [data-sub]')) to += 2;   /* 맨 위 기사 제목 · 구획 · 카드 제목 · 아이콘 소제목 = 두 단계 더 */
+      if (e.closest('h2, [data-sub], [data-tl-title]')) to += 2;   /* 맨 위 기사 제목 · 구획 · 카드 제목 · 아이콘 소제목 = 두 단계 더 */
       todo.push([e, s, to, lh, bold]);
     });
     cards = cards.filter(function (c) { return !cards.some(function (o) { return o[0] !== c[0] && o[0].contains(c[0]); }); });   /* 맨 바깥 카드만 */
@@ -117,13 +118,38 @@
       if (x[4]) pcMark(x[0], 'data-pcb', '1', 'font-weight: 700 !important;');
     });
     /* 아이콘 + 제목(맨 위 기사 제목 · 구획 · 카드 제목 · 아이콘 소제목) = 제목을 두 단계 키운 만큼 아이콘도 20% 크게 — 글자 없는 맨 바깥 아이콘 틀(svg · img 를 품은 것)에 zoom, 안의 그림까지 같은 비율 */
-    [].forEach.call(document.querySelectorAll('.post-body h2, .post-body [data-sub]'), function (t) {
+    var icons = [];
+    [].forEach.call(document.querySelectorAll('.post-body h2, .post-body [data-sub], .post-body [data-tl-title]'), function (t) {
+      if (t.hasAttribute('data-tl-title')) {   /* 타임라인 제목(News Timeline 등) = 아이콘이 왼쪽 세로줄에 따로 — 줄 안 아이콘만 */
+        var rail = t.parentElement && t.parentElement.previousElementSibling, rs = rail && rail.querySelector('svg');
+        if (rs && !rail.textContent.trim()) { pcMark(rs.parentElement, 'data-pcz', '1', 'zoom: 1.2; margin-top: 0 !important; margin-bottom: 0 !important; top: 0 !important; vertical-align: middle !important;'); icons.push([rs.parentElement, t]); }
+        return;
+      }
       var ic = [].filter.call(t.querySelectorAll('*'), function (e) { return !e.closest('[data-tip]') && !e.textContent.trim() && (/^(svg|IMG)$/.test(e.tagName) || e.querySelector('svg, img')) && !(e.parentElement && e.parentElement.closest('svg')); });
       ic.filter(function (e) { return !ic.some(function (o) { return o !== e && o.contains(e); }); }).forEach(function (e) {
         pcMark(e, 'data-pcz', '1', 'zoom: 1.2; margin-top: 0 !important; margin-bottom: 0 !important; top: 0 !important; vertical-align: middle !important;');
-        /* 제목 = 아이콘 기준 세로 가운데(12-23) — 아이콘을 담은 줄(flex)을 가운데 맞춤, 두 줄 제목도 아이콘 가운데에 */
-        for (var p = e.parentElement; p && p !== t.parentElement; p = p.parentElement) if (/flex/.test(getComputedStyle(p).display)) { pcMark(p, 'data-pcmid', '1', 'align-items: center !important;'); break; }
+        icons.push([e, t]);
       });
+    });
+    /* 작은 제목(본문 크기 제목 → 18 굵게, data-pcb) 앞 아이콘도 같은 유형 — 제목 안 맨 앞 아이콘 또는 제목 바로 앞 아이콘(증시 전망 목록 질문 등) */
+    function iconish(e) { if (!e || e.textContent.trim() || e.hasAttribute('data-pcz')) return false; if (!(/^(svg|IMG)$/i.test(e.tagName) || e.querySelector('svg, img'))) return false; var r = e.getBoundingClientRect(); return r.width > 0 && r.width <= 40 && r.height <= 40; }
+    [].forEach.call(document.querySelectorAll('.post-body [data-pcb], .post-body [data-pcfs]'), function (t) {
+      if (t.closest('h2, [data-sub], [data-tl-title]') || t.closest('[data-row-link]') === t) return;
+      if (!t.hasAttribute('data-pcb') && +getComputedStyle(t).fontWeight < 600) return;
+      var e = null, f = t.firstElementChild;
+      if (f && iconish(f) && !(f.previousSibling && f.previousSibling.nodeType === 3 && f.previousSibling.textContent.trim())) e = f;
+      for (var a = t, i = 0; !e && a && i < 2; a = a.parentElement, i++) if (iconish(a.previousElementSibling)) e = a.previousElementSibling;
+      if (!e) return;
+      pcMark(e, 'data-pcz', '1', 'zoom: 1.2; margin-top: 0 !important; margin-bottom: 0 !important; top: 0 !important; vertical-align: middle !important;');
+      icons.push([e, t]);
+    });
+    /* 제목 = 아이콘 기준 세로 가운데(12-23) — 제목 첫 줄의 가운데에 아이콘 가운데를 맞춘다(아래에 날짜 줄이 붙은 제목 · 두 줄 제목도 첫 줄 기준). 아이콘을 위아래로만 옮긴다 */
+    icons.forEach(function (x) {
+      var e = x[0], t = x[1], w = document.createTreeWalker(t, NodeFilter.SHOW_TEXT), n, line = null;
+      while ((n = w.nextNode())) { if (!n.textContent.trim() || e.contains(n) || n.parentElement.closest('[data-tip]')) continue; var g = document.createRange(); g.selectNodeContents(n); line = g.getClientRects()[0]; if (line) break; }
+      var r = e.getBoundingClientRect(); if (!line || !r.height) return;
+      var dy = Math.round(((line.top + line.bottom) / 2 - (r.top + r.bottom) / 2) / 1.2 * 2) / 2;   /* zoom 1.2 안의 길이 */
+      if (Math.abs(dy) >= 0.5) pcMark(e, 'data-pcdy', dy, 'position: relative; top: ' + dy + 'px !important;');
     });
     /* 카드 안쪽 여백 = 강조 카드 기준(위 · 아래 18 · 왼쪽 24 · 오른쪽 18). 여백 0 인 줄 목록 카드(줄마다 여백 — 기록으로 본 한 주 등)는
        글자가 카드 가장자리에서 강조 카드와 같은 거리(왼 25 · 오 19 · 위아래 21)에 오도록 모자란 만큼만 더한다 */
@@ -135,6 +161,46 @@
       var v = inset(e); if (!v) return;
       var pl = Math.max(0, Math.round(25 - v[0])), pr = Math.max(0, Math.round(19 - v[1])), pt = Math.max(0, Math.round(TV - v[2])), pbm = Math.max(0, Math.round(BV - v[3]));
       pcMark(e, 'data-pcpad', [pt, pr, pbm, pl].join('-'), 'padding: ' + pt + 'px ' + pr + 'px ' + pbm + 'px ' + pl + 'px !important;');
+    });
+    /* 그래프 안쪽 여백 = 카드 기준(위 · 아래 18 · 왼쪽 24 · 오른쪽 18, 12-23) — 그래프(넓은 svg · 막대 · 선 그래프)를 품은 가장 안쪽 테두리 상자.
+       상자 안에 안쪽 여백을 가진 감싸개 하나만 있으면(dk 그래프 `padding:10px 12px 0`) 둘을 더해 기준이 되게 */
+    var charts = [].filter.call(document.querySelectorAll('.post-body svg, .post-body [data-scroll-x], .post-body [data-lscroll], .post-body [data-chart-top]'), function (g) {
+      if (g.tagName.toLowerCase() !== 'svg') return true; var vb = g.viewBox && g.viewBox.baseVal; return !g.parentElement.closest('svg') && ((vb && vb.width > 60) || (+g.getAttribute('width') || 0) > 60);
+    });
+    var boxes = [];
+    charts.forEach(function (g) {
+      for (var b = g.parentElement; b && b !== pb; b = b.parentElement) { var cs = getComputedStyle(b); if (parseFloat(cs.borderTopWidth) >= 1 && cs.borderTopStyle !== 'none' && parseFloat(cs.borderTopLeftRadius) >= 6) { if (boxes.indexOf(b) < 0) boxes.push(b); return; } }
+    });
+    boxes.forEach(function (b) {
+      if (b.hasAttribute('data-pccard') || b.hasAttribute('data-pcpad')) return;
+      var kids = [].filter.call(b.children, function (k) { return !/^(STYLE|SCRIPT)$/.test(k.tagName); }), w = [0, 0, 0, 0];
+      if (kids.length === 1) { var ks = getComputedStyle(kids[0]); w = [parseFloat(ks.paddingTop), parseFloat(ks.paddingRight), parseFloat(ks.paddingBottom), parseFloat(ks.paddingLeft)]; }
+      var v = [18, 18, 18, 24].map(function (t, i) { return Math.max(0, Math.round(t - w[i])); });
+      pcMark(b, 'data-pcpad', v.join('-'), 'padding: ' + v.join('px ') + 'px !important;');
+    });
+    /* 폰 폭으로 그린 선 그래프(가로 넘김 안 svg, 폭 고정)가 PC 칸보다 좁으면 가로로만 늘려 칸을 채운다 — 가로 좌표만 비율로 곱해 점 · 글자 모양은 그대로 */
+    [].forEach.call(document.querySelectorAll('.post-body [data-lscroll] svg[viewBox], .post-body [data-scroll-x] svg[viewBox]'), function (g) {
+      var sc = g.closest('[data-lscroll], [data-scroll-x]'), W = +g.getAttribute('width'), C = sc.clientWidth;
+      if (!W || !C || C <= W + 1 || g.parentElement.closest('svg') || g.querySelector('[transform]')) return;
+      var f = C / W, vb = g.getAttribute('viewBox').split(/[\s,]+/).map(Number);
+      function X(v) { return String(Math.round(parseFloat(v) * f * 10) / 10); }
+      pcAttr(g, 'width', String(Math.round(C))); vb[2] = vb[2] * f; vb[0] = vb[0] * f; pcAttr(g, 'viewBox', vb.join(' '));
+      [].forEach.call(g.querySelectorAll('*'), function (e) {
+        ['x', 'x1', 'x2', 'cx', 'width'].forEach(function (k) { if (e.hasAttribute(k) && !/%/.test(e.getAttribute(k)) && !(k === 'width' && e.tagName.toLowerCase() !== 'rect')) pcAttr(e, k, e.getAttribute(k).split(/[\s,]+/).map(X).join(' ')); });
+        if (e.hasAttribute('points')) pcAttr(e, 'points', e.getAttribute('points').trim().split(/[\s,]+/).map(function (v, i) { return i % 2 ? v : X(v); }).join(' '));
+        if (e.tagName.toLowerCase() === 'path' && e.hasAttribute('d')) {
+          var out = '', cmd = '', idx = 0;
+          e.getAttribute('d').replace(/([MmLlHhVvCcSsQqTtAaZz])|(-?\d*\.?\d+(?:e-?\d+)?)/g, function (m, c, n) {
+            if (c) { cmd = c; idx = 0; out += c; return; }
+            var u = cmd.toUpperCase(), isX;
+            if (u === 'H') isX = true; else if (u === 'V') isX = false;
+            else if (u === 'A') { var k = idx % 7; isX = k === 0 || k === 5; } else isX = idx % 2 === 0;
+            idx++; out += (out && !/[A-Za-z]$/.test(out) ? ',' : '') + (isX ? X(n) : n);
+          });
+          pcAttr(e, 'd', out);
+          if (e.style.getPropertyValue('--len')) { var L = Math.ceil(e.getTotalLength()); FS.push([e, 'style', e.getAttribute('style')]); e.style.setProperty('--len', L); e.style.setProperty('--off', L); }
+        }
+      });
     });
     fsOn = true;
   }

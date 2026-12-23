@@ -36,8 +36,14 @@
   .post-body [data-row-link] span[style="min-width:0;"]:has(> span + span) > span:first-child { min-width: 0; }
   .post-body [data-row-link] span[style="min-width:0;"]:has(> span + span) > span + span { flex: none; }
   .post-body [data-row-link] span[style^="flex:none;display:flex;flex-direction:column;align-items:flex-end;white-space:nowrap"] { flex-direction: row-reverse !important; align-items: baseline !important; gap: 8px; }   /* 인라인 스타일을 덮어야 해 !important */
-  /* 함께 보는 페이지(글 끝 [data-related] — 제목 · 줄) = 본문(17)보다 한 단계 크게 18(12-23) */
-  html body .post-shell > [data-related].is-moved > div:first-child, html body .post-shell > [data-related].is-moved > a { font-size: 18px !important; line-height: 26px !important; }
+  /* 함께 보는 페이지(글 끝 [data-related]) — 제목 = 본문(17)보다 한 단계 크게 18, 아래 바로가기 줄 = 한 단계 작게 17(12-23) */
+  html body .post-shell > [data-related].is-moved > div:first-child { font-size: 18px !important; line-height: 26px !important; }
+  html body .post-shell > [data-related].is-moved > a { font-size: 17px !important; line-height: 25px !important; }
+  /* 주요 인물 발언 목록 줄 = 4 ~ 5줄 → 3줄(12-23): ① 이름 · 직함 + 오늘 n건 · 30일 평균 ② 발언(data-said) ③ 연결 자산 · 한국 연관 종목 */
+  .post-body span[style="flex:1 1 auto;min-width:0;"]:has(> [data-said]) > span { display: inline !important; }
+  .post-body span[style="flex:1 1 auto;min-width:0;"]:has(> [data-said]) > span:nth-child(2) { margin-left: 10px; }
+  .post-body span[style="flex:1 1 auto;min-width:0;"]:has(> [data-said]) > [data-said] { display: block !important; margin-top: 4px !important; }
+  .post-body span[style="flex:1 1 auto;min-width:0;"]:has(> [data-said]) > [data-said] + span + span::before { content: " · "; }
   /* 스크롤 때 제목 줄 · 탭 줄 선이 화면 끝까지 그려지던 것(폰 규칙) = PC 는 본문 폭 안에서만. 탭 줄은 붙는 자리를 20 아래로(머리 줄 아래 · 메뉴를 가리지 않게, 12-23) */
   .pr-sticky, html.nf-scrolled .pr-sticky { border-image: none !important; }
   .post-body .rt-tabs-wrap, .post-body .rt-tabs-wrap:not([data-stuck]) { border-image: none !important; background-image: linear-gradient(#eee, #eee); background-repeat: no-repeat; background-size: 100% 2px; background-position: left bottom; }
@@ -48,11 +54,14 @@
   .post-body h2[data-headline] > span { align-items: center !important; }
   .post-body h2[data-headline] > span > span:first-child { height: auto !important; }
   .post-body h2[data-headline] img { top: 0 !important; }
-  /* 2열 카드 줄 묶음 중 data-pc-col=1(주간 시황 `Newfact 기록으로 본 한 주`) = PC 1열 — 세로 구분선 대신 줄 사이 가로 구분선 */
-  .post-body [data-grid="2"][data-pc-col="1"] { display: block !important; }
-  .post-body [data-grid="2"][data-pc-col="1"][hidden] { display: none !important; }   /* 접힌 줄(테마 JS 가 버튼 위로 옮겨 hidden) 은 그대로 숨김 */
-  .post-body [data-grid="2"][data-pc-col="1"] > span { border-left: 0 !important; }
-  .post-body [data-grid="2"][data-pc-col="1"] > span + span { border-top: 1px solid var(--grid-line, #E2E8F0) !important; }
+  /* 2열 카드 줄 묶음(data-grid=2 — 주간 시황 `Newfact 기록으로 본 한 주` · 시황 업종 카드 등) = PC 1열(12-23 모두) — 세로 구분선 대신 줄 사이 가로 구분선 */
+  .post-body [data-grid="2"] { display: block !important; }
+  .post-body [data-grid="2"][hidden] { display: none !important; }   /* 접힌 줄(테마 JS 가 버튼 위로 옮겨 hidden) 은 그대로 숨김 */
+  .post-body [data-grid="2"] > span { border-left: 0 !important; }
+  html body .post-body [data-grid="2"] > span:nth-child(n) + span:nth-child(n) { border-top: 1px solid var(--grid-line, #E2E8F0) !important; }
+  /* 업종 줄 = 한 줄 — 이름 옆에 설명(S&P 500보다 ▼0.75%p 더 하락), 오른쪽 등락. 이미 올린 글도 같게 글 속 줄 모양으로 고른다 */
+  .post-body [data-grid="2"] span[style="min-width:0;"] > span[style^="display:block;margin-top:3px"] { display: inline !important; margin: 0 0 0 10px !important; }
+  .post-body [data-grid="2"] span[style*="flex:0 0 78%;max-width:78%"] { flex: 1 1 auto !important; max-width: none !important; }
   /* 메뉴 오른쪽(body.pc-menu-right — 12-23 소개 고정 페이지 시험 배치 → PC 목업 모두) — 본문(--shell 840)을 화면 가운데에 두고, 오른쪽에 사이(--side-gap 50) + 메뉴(--side-w 200)를 붙인 뒤
      (본문 + 사이 + 메뉴) 덩어리 전체를 왼쪽으로 늘어난 폭의 절반(125) 옮긴 뒤 다시 오른쪽으로 100 → 본문 왼쪽 끝 --cx = (화면 − 840) / 2 − 25, 메뉴 왼쪽 끝 = --cx + 840 + 50 */
   body.has-bar.pc-menu-right { --cx: max(12px, min(calc((100vw - var(--sbw, 0px) - var(--shell)) / 2 - (var(--side-w) + var(--side-gap)) / 2 + 100px),
