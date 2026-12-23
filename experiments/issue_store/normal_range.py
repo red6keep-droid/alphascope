@@ -30,8 +30,9 @@ import pandas as pd
 from bollinger_by_stock import STOCKS
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
-BARS = os.path.join(ROOT, "data", "store", "bars")
-CAL = os.path.join(ROOT, "data", "store", "calendar")
+STORE = os.environ.get("NF_STORE") or os.path.join(ROOT, "data", "store")   # NF_STORE = 다른 저장소 폴더(가짜 일봉 시험)
+BARS = os.path.join(STORE, "bars")
+CAL = os.path.join(STORE, "calendar")
 DATA = os.path.join(ROOT, "backtest", "data")
 OUT = os.path.join(os.path.dirname(__file__), "results")
 
