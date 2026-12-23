@@ -2,6 +2,7 @@
    메뉴 스크립트(body.has-bar 를 붙임)가 먼저 돌도록 페이지를 다 읽은 뒤에 시작 */
 (function () {
   function start() {
+  listMark();
   var menu = document.getElementById('primary-menu'), pc = window.matchMedia('(min-width: 901px)');
   /* 가로로 넘치는 탭 줄(뉴스 묶음 · 서브탭 등) — 누른 탭을 줄 가운데로 옮겨, 오른쪽에 가려진 탭도 마우스로 고를 수 있게. 폰은 손가락으로 밀어 그대로 */
   document.addEventListener('click', function (e) {
@@ -98,7 +99,16 @@
   /* 세로 스크롤바 폭(--sbw) — 100vw 에 스크롤바가 들어가 메뉴 · 본문 덩어리가 반 칸 밀리지 않게 */
   function sbw() { document.documentElement.style.setProperty('--sbw', (window.innerWidth - document.documentElement.clientWidth) + 'px'); }
   sbw(); window.addEventListener('resize', sbw); window.addEventListener('load', sbw);
+  /* 고정 제목 줄 높이(--pc-pr-h) — 탭 줄이 붙는 자리 = 제목 줄 밑 + 20(CSS) */
+  function prh() { var p = document.querySelector('.pr-sticky'); if (p) document.documentElement.style.setProperty('--pc-pr-h', Math.round(p.getBoundingClientRect().height) + 'px'); }
+  prh(); window.addEventListener('resize', prh); window.addEventListener('load', prh);
   }
+  /* 목록 페이지 표시(body.pc-list-page) — 카드 바깥 선 없는 목록 화면(CSS). 주소로 고르고, 목업(주소가 다름)은 글 속 표시로 */
+  function listMark() {
+    if (/\/p\/(forecast-list|stock-lists|columns|study)\.html$/.test(location.pathname) || document.querySelector('.post-body [data-col-list], .post-body [data-sl-panel], .post-body [data-pc-list]'))
+      document.body.classList.add('pc-list-page');
+  }
+  if (document.body) listMark(); else document.addEventListener('DOMContentLoaded', listMark);
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { setTimeout(start, 0); });
   else setTimeout(start, 0);
 })();
