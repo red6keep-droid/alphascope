@@ -20,6 +20,7 @@
   ⑧ 헤더 오른쪽 메뉴 버튼 · 서랍 닫기 · 가림막은 PC 에서 쓰지 않음. `지난 리포트 · 지난 시황 · 지난 발언` 줄 링크는 PC 메뉴에선 뺌
 적용 때: PC_CSS → alphaflow-home.html 의 옛 PC 서랍 규칙(901 · 1420 has-bar) 자리, PC_JS → 메뉴 스크립트 끝.
 """
+import json
 import os
 import re
 import subprocess
@@ -317,6 +318,23 @@ FETCH_REAL = ("var __realFetch = window.fetch.bind(window);\n  " + FETCH +
               "\n    if (/^https:\\/\\/(cdn\\.jsdelivr\\.net|img\\.newfact\\.app)\\//.test(u)) return __realFetch.apply(window, arguments);   /* PC 목업 — 운영과 같은 공개 자료 */")
 
 
+# 미국 홈 `Newfact 주요 기사` 카드 = 미국 글(mk us)이 아직 없어 운영에선 숨김 → 미국 홈 목업만 가상 미국 글을 news-posts.json 오늘 글(items)에 끼운다.
+# 사진 = 사진 저장소(photo_index.json)의 엔비디아 · 브로드컴 · 물가 · 코스트코, 글 주소 = PC 화면 Newfact 기사 목업. 시각 = 목업을 연 때 기준 1 ~ 4시간 전
+FAKE_US_POSTS = [
+    ("엔비디아, 차세대 AI 칩 출하 일정 앞당긴다고 밝혀", "25edaebe7c"),
+    ("브로드컴, 4분기 매출 시장 예상 웃돌아", "25fc8592c5"),
+    ("미국 11월 소비자물가 2.7% 상승, 10월과 같아", "16112d5d46"),
+    ("코스트코, 12월 매출 1년 전보다 8% 늘어", "f80ce8d838"),
+]
+FAKE_US_FETCH = (
+    "\n    if (/news-posts\\.json/.test(u)) return __realFetch.apply(window, arguments).then(function (r) { return r.json(); }).then(function (j) {   /* PC 목업 — 가상 미국 글 */\n"
+    "      var now = Date.now(); j.items = (j.items || []).concat(" + json.dumps(
+        [{"title": t, "img": "https://photo.newfact.app/" + p + ".webp", "url": "mock_pc_news.html", "mk": "us", "h": k + 1}
+         for k, (t, p) in enumerate(FAKE_US_POSTS)], ensure_ascii=False) + ".map(function (x) { x.published = new Date(now - x.h * 36e5).toISOString(); return x; }));\n"
+    "      return new Response(JSON.stringify(j), { headers: { 'Content-Type': 'application/json' } });\n"
+    "    });")
+
+
 def preview():
     """지금 테마 원본으로 홈 미리보기(preview.html)를 다시 만들어 읽는다."""
     subprocess.run([sys.executable, os.path.join(ROOT, "build_theme.py"), "--preview"], cwd=ROOT, check=True,
@@ -387,6 +405,8 @@ def build(mkt, pv, view="home", dst=None, src=None, title=None):
         shell = page_shell(src)
         h = h[:a] + "\n" + shell + h[b:]
     h = h.replace(FETCH, FETCH_REAL, 1)
+    if mkt == "us" and view == "home":   # 공개 자료를 진짜로 읽는 줄보다 앞에
+        h = h.replace(FETCH, FETCH + FAKE_US_FETCH, 1)
     assert WATCH_ROW in h, "테마 종목 줄 코드가 바뀜 — WATCH_ROW 를 다시 맞출 것"
     h = h.replace(WATCH_ROW, WATCH_ROW_VOL, 1)
     for old, new in NOTABLE_PATCH:
