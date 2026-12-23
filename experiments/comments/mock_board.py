@@ -19,13 +19,24 @@ sys.path.insert(0, os.path.join(EXP, "mock-invest"))
 import design_kit as dk  # noqa: E402
 import mock_comments as mc  # noqa: E402
 import mock_invest as mi  # noqa: E402
+sys.path.insert(0, os.path.join(EXP, "home-split"))
+import mock_menu as MM  # noqa: E402  — 둥근 국기(전체 메뉴 FLAG_KR · FLAG_US)
 
 esc = mc.esc
 SHOW, STEP = 5, 10   # 더 보기 규칙(dk.more_list) — 처음 5 · 누를 때마다 10
 
-# 자리 거르기 줄 — (열쇠, 이름)
-ROOMS = [("all", "전체"), ("kr", "한국 증시"), ("us", "미국 증시"), ("stock", "종목"), ("issue", "핫이슈"), ("forecast", "증시 전망"), ("news", "뉴스")]
-# 댓글이 달린 곳 — (자리, 꼬리표, 그 글의 댓글 보기)
+_SV = '<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" stroke-width="{w}">{g}</svg>'
+_flag = lambda m: (MM.FLAG_US if m == "us" else MM.FLAG_KR).replace("mf-us", "bd-us").replace('class="mf"', 'width="24" height="24"', 1)
+# 위쪽 탭 = 토론방 — (열쇠, 이름, 아이콘). 탭 글자 = 이름 / 토론방 두 줄. 아이콘 = 국기 · 테마 하단 메뉴 아이콘 · 디자인 키트 신문
+ROOMS = [("all", "전체", _SV.format(w=2, g=mi.ICON["board"])),
+         ("kr", "한국증시", _flag("kr")), ("us", "미국증시", _flag("us")),
+         ("stock", "종목", _SV.format(w=2.2, g="<path d='M4 20h16'/><path d='M7.5 16v-5M12 16V6M16.5 16v-8'/>")),
+         ("issue", "핫이슈", _SV.format(w=2, g=mi.ICON["hot"])),
+         ("forecast", "증시전망", _SV.format(w=1.8, g="<path d='M12 3v18M7.5 21h9'/><path d='M4 7h16'/><path d='M6 7l-3 7h6zM18 7l-3 7h6z'/>")),
+         ("news", "뉴스", '<svg viewBox="0 0 16 16" width="24" height="24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" stroke-width="1.3">'
+          + dk.ICON_GLYPHS["news"] + '</svg>')]
+ROOM_NAME = {k: n for k, n, _ in ROOMS}
+# 댓글이 달린 곳 — (자리, 글 이름, 그 글의 댓글 보기). 꼬리표 = 자리 이름(짧게 · 띄어쓰기 없이), 종목은 종목 이름
 WHERE = {
     "story": ("kr", "11.27 증시 시황", "mock_comments_page.html"),
     "report": ("kr", "11.27 한국 증시 리포트", "mock_comments_page-report.html"),
@@ -35,6 +46,12 @@ WHERE = {
     "forecast": ("forecast", "증시 전망 · S&P 500 급락, 반등할까 더 빠질까?", "mock_comments_page-forecast.html"),
     "article": ("news", "크래프톤, 자체 개발 거대언어모델 정식 출시", "mock_comments_page-article.html"),
 }
+
+
+def tag_text(src):
+    """꼬리표 글자 — 한국증시 · 미국증시 · 종목 이름 · 핫이슈 · 증시전망 · 뉴스."""
+    room, label, _ = WHERE[src]
+    return label if room == "stock" else ROOM_NAME[room]
 US_CMTS = [   # 미국 증시 리포트 댓글 예시(댓글 보기 목업은 0개라 여기서만)
     ("새벽장지기", "11.27 07:48", "나스닥만 하락한 밤이었네요", "기술주가 빠지고 다른 업종은 버틴 날이라 지수마다 달랐습니다.", "", []),
     ("달러모으기", "11.27 07:31", "환율도 같이 봐야겠어요", "밤사이 달러가 강해져서 원화로 바꾸면 차이가 더 났습니다[:mid_think:]", "", []),
@@ -69,27 +86,30 @@ def row(k, src, c, member):
     room, label, href = WHERE[src]
     link = "mock_comments_thread.html" if member else "mock_comments_thread-guest.html"
     li = mc.item(c, member, f"f{k}", link)
-    tag = f'<a class="cv-tag bd-tag" href="{href}">{esc(label)}{mc.GO}</a>'
+    tag = f'<a class="bd-tag" href="{href}" aria-label="{esc(label)} 댓글 보기">{dk.pill(tag_text(src), bare=True)}</a>'   # 뉴스 라벨(dk.pill 14px)과 같은 꼴
     return li.replace('<li class="cv-item">', f'<li class="cv-item" data-room="{room}">{tag}', 1)
 
 
 def rooms():
-    """자리 거르기 줄 = 콘텐츠 탭 꼴(흰 바탕 테두리 · 글자 15 · 고른 칸 = 검정 테두리 굵게), 넘치면 옆으로 밀림(테마 .seg-row)."""
-    return ('<div class="seg-row bd-rooms" role="tablist" aria-label="댓글이 달린 곳">'
-            + "".join(f'<button class="seg" type="button" role="tab" data-room-pick="{k}" aria-selected="{str(k == "all").lower()}">{n}</button>' for k, n in ROOMS)
+    """위쪽 탭 = 외곽선 탭(콘텐츠 탭 테두리 1.5 · 고른 칸 = 검정 테두리 굵게), 칸마다 아이콘 + 두 줄(`한국증시` / `토론방`). 넘치면 옆으로 밀림."""
+    return ('<div class="bd-rooms" role="tablist" aria-label="토론방">'
+            + "".join(f'<button class="bd-room" type="button" role="tab" data-room-pick="{k}" aria-selected="{str(k == "all").lower()}">'
+                      f'<span class="bd-ico">{ico}</span><span class="bd-nm">{n}<br>토론방</span></button>' for k, n, ico in ROOMS)
             + '</div>')
 
 
 CSS = """<style>
-/* 자리 거르기 줄 = 콘텐츠 탭(mock_my_page.CONTENT_CSS)과 같은 값 */
-.bd-rooms.seg-row{display:flex;gap:0;padding:0;margin:4px 0 0;max-width:100%;overflow-x:auto;scrollbar-width:none;}
-.bd-rooms.seg-row::-webkit-scrollbar{display:none;}
-.bd-rooms .seg{position:relative;flex:none;padding:8px 14px;font-size:15px;line-height:22px;border-width:1.5px;white-space:nowrap;}
-.bd-rooms .seg+.seg{border-left:1.5px solid #E2E8F0;margin-left:-1.5px;}
-.bd-rooms .seg[aria-selected="true"]{z-index:1;font-weight:700;color:#111;background:#fff;border-color:#111;box-shadow:none;}
-/* 꼬리표 = 어디에 달린 댓글 — 누르면 그 글의 댓글 보기 */
-.comments .bd-tag{display:inline-flex;align-items:center;gap:2px;max-width:100%;box-sizing:border-box;text-decoration:none;}
-.comments .bd-tag svg{flex:none;width:14px;height:14px;}
+/* 위쪽 탭 = 외곽선 탭(콘텐츠 탭 mock_my_page.CONTENT_CSS 값: 테두리 1.5 #E2E8F0 · 고른 칸 = 검정 테두리 · 굵게), 칸 = 아이콘 + 두 줄 */
+.bd-rooms{display:flex;gap:6px;margin:4px -16px 0;padding:0 16px;overflow-x:auto;scrollbar-width:none;}
+.bd-rooms::-webkit-scrollbar{display:none;}
+.bd-room{flex:none;display:flex;align-items:center;gap:8px;margin:0;padding:8px 14px 8px 10px;border:1.5px solid #E2E8F0;border-radius:10px;background:#fff;font:inherit;color:#4B5563;text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent;}
+.bd-room[aria-selected="true"]{border-color:#111;color:#111;}
+.bd-room[aria-selected="true"] .bd-nm{font-weight:700;}
+.bd-ico{flex:none;display:flex;width:24px;height:24px;}
+.bd-ico svg{width:24px;height:24px;}
+.bd-nm{display:block;font-size:15px;line-height:20px;font-weight:400;white-space:nowrap;}
+/* 꼬리표 = 어디에 달린 댓글(뉴스 라벨 꼴) — 누르면 그 글의 댓글 보기 */
+.comments .bd-tag{display:inline-block;margin:0 0 10px;text-decoration:none;line-height:1;}
 .cc-page .cc-page-h.bd-h{margin-top:20px;}
 .cv-item[hidden]{display:none;}
 .bd-where .cv-sym-row small{margin-left:auto;padding-left:12px;font-size:13px;line-height:19px;color:#6B7280;white-space:nowrap;}
@@ -101,7 +121,7 @@ CSS = """<style>
 def where_win():
     """연필 → 어디에 쓸까요? — 글은 늘 한 곳에 붙는다. 오늘 글 · 진행 중인 핫이슈 · 증시 전망 · 종목 찾기."""
     today = "".join(f'<button class="cv-sym-row" type="button" data-where="{esc(WHERE[k][1])}">{esc(WHERE[k][1])}<small>{n}</small></button>'
-                    for k, n in (("story", "한국 증시"), ("report", "한국 증시"), ("us", "미국 증시"), ("issue", "핫이슈"), ("forecast", "증시 전망")))
+                    for k, n in (("story", "한국증시"), ("report", "한국증시"), ("us", "미국증시"), ("issue", "핫이슈"), ("forecast", "증시전망")))
     syms = "".join(f'<button class="cv-sym-row" type="button" data-where="{esc(v[0])}" data-symrow="{esc(v[0])} {k}">'
                    f'<span class="bd-logo">{dk.name_logo(k + ".KS" if k.isdigit() else k, v[0], 24)}</span>{esc(v[0])}<small>{esc(v[1])}</small></button>'
                    for k, v in mc.STOCKS.items())
