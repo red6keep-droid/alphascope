@@ -2,7 +2,6 @@
 
   output/mock_board.html        회원 — 연필 = `어디에 쓸까요?` → 글쓰기
   output/mock_board-guest.html  로그인 전 — 연필 · 좋아요 · 점 세 개 = 로그인 창
-  output/mock_board-tabs-joined.html  탭 비교 시안 — 붙은 테두리 탭(칸 사이 구분선 하나)
 
 화면 = 확정된 댓글 보기(mock_comments.comment_page)와 같은 부품: 제목 줄(`토론방`) → 자리 거르기 줄 → 최신 글 카드(좌우로 넘어감 · 점) → 구분선 → 글 칸 목록(처음 5 · 10개씩 더 보기) → 금융감독원 신고 띠.
 글 칸 = 댓글 보기 글 칸(mock_comments.item) + 맨 위 꼬리표 = 어디에 달린 댓글(누르면 그 글의 댓글 보기).
@@ -101,7 +100,7 @@ def row(k, src, c, member):
     return li.replace('<li class="cv-item">', f'<li class="cv-item" data-room="{room}">', 1).replace('<a class="cv-main"', tag + '<a class="cv-main"', 1)
 
 
-def rooms(joined=False):
+def rooms(joined=True):
     """위쪽 탭 = 외곽선 탭(콘텐츠 탭 테두리 1.5 · 고른 칸 = 검정 테두리 굵게), 칸마다 아이콘 + 두 줄(`한국증시` / `토론방`). 넘치면 옆으로 밀림."""
     return (f'<div class="bd-rooms{" bd-joined" if joined else ""}" role="tablist" aria-label="토론방">'
             + "".join(f'<button class="bd-room" type="button" role="tab" data-room-pick="{k}" aria-selected="{str(k == "all").lower()}">'
@@ -110,18 +109,20 @@ def rooms(joined=False):
 
 
 def recent():
-    """탭 아래 최신 글 카드 — 글 아래 댓글 카드(mc.cards_block) 그대로: 최신 3개 · 좌우로 밀기 · 저절로 넘어감 · 점. 방마다 한 묶음, 고른 탭의 것만 보임."""
+    """탭 아래 카드 — 글 아래 댓글 카드(mc.cards_block) 그대로: 3개 · 좌우로 밀기 · 저절로 넘어감 · 점. 방마다 한 묶음, 고른 탭의 것만 보임.
+    순서 = 반응(좋아요 + 답글 수) 많은 순, 같으면 최신 — 반응이 하나도 없으면 최신 글이 그대로 앞에 온다."""
     f = feed()
     out = ""
+    score = lambda c: mc.counts(c[0] + c[2])[0] + mc.rcount(c[0] + c[2])
     for k, _, _ in ROOMS:
-        cs = [c for src, c in f if k == "all" or WHERE[src][0] == k]
+        cs = sorted([c for src, c in f if k == "all" or WHERE[src][0] == k], key=score, reverse=True)
         out += mc.cards_block(cs, "mock_comments_thread.html").replace("<div data-cc", f'<div data-rc="{k}"{"" if k == "all" else " hidden"} data-cc', 1)
     return f'<div class="bd-recent">{out}</div><div class="bd-line"></div>'   # 카드 아래 = 탭 아래 구분선
 
 
 CSS = """<style>
 /* 위쪽 탭 = 외곽선 탭(콘텐츠 탭 mock_my_page.CONTENT_CSS 값: 테두리 1.5 #E2E8F0 · 고른 칸 = 검정 테두리 · 굵게), 칸 = 아이콘 + 두 줄 */
-.bd-rooms{display:flex;gap:6px;margin:4px -16px 0;padding:0 16px;overflow-x:auto;scrollbar-width:none;}
+.bd-rooms{display:flex;gap:6px;margin:4px -14px 0;padding:0 14px;overflow-x:auto;scrollbar-width:none;}
 .bd-rooms::-webkit-scrollbar{display:none;}
 body:has(.bd-rooms) .pr-sticky{border-bottom:0;}   /* 제목 줄 아래 구분선 뺌 — 구분선은 탭 아래로 */
 .bd-recent .cc-track{margin-top:12px;}
@@ -133,7 +134,7 @@ body:has(.bd-rooms) .pr-sticky{border-bottom:0;}   /* 제목 줄 아래 구분�
 .bd-ico>svg{width:23px;height:23px;}
 .bd-box{display:flex;align-items:center;justify-content:center;width:23px;height:23px;border-radius:5px;color:#fff;}
 .bd-room:not(:has(.bd-ico)){padding-left:14px;}
-/* 시안 = 붙은 테두리 탭(콘텐츠 탭 mock_my_page.CONTENT_CSS 꼴) — 칸이 한 테두리로 붙고 칸 사이는 구분선 하나, 끝 칸만 둥글게 · 고른 칸 = 검정 테두리 */
+/* 탭 = 붙은 테두리 탭(12-23 사용자 확정, 콘텐츠 탭 mock_my_page.CONTENT_CSS 꼴) — 칸이 한 테두리로 붙고 칸 사이는 구분선 하나, 끝 칸만 둥글게 · 고른 칸 = 검정 테두리 */
 .bd-joined{gap:0;}
 .bd-joined .bd-room{position:relative;border-radius:0;padding-left:13px;padding-right:17px;}   /* 칸 안 좌우 여백 = 떨어진 탭보다 3씩 더 */
 .bd-joined .bd-room:not(:has(.bd-ico)){padding-left:17px;}
@@ -192,7 +193,7 @@ qa('[data-win="where"]').forEach(function(w){w.addEventListener('click',function
 })();</script>"""
 
 
-def body(member, joined=False):
+def body(member, joined=True):
     """제목 줄 아래 본문 — 자리 거르기 → 최신 글 카드 → 구분선 → 목록 → 더 보기 → 신고 띠."""
     rows = "".join(row(k, src, c, member) for k, (src, c) in enumerate(feed()))
     more = (f'<button type="button" data-bdmore style="{dk.FOLD_BTN}width:100%;"><span></span> {dk.ACC_CHEV}</button>')
@@ -200,7 +201,7 @@ def body(member, joined=False):
             f'<div class="comments is-open cc-page bd-page"><ol class="cv-list bd-list">{rows}</ol>{more}{mc.fss_band()}</div></div>')
 
 
-def build(name, member, joined=False):
+def build(name, member, joined=True):
     p = open(mc.BASE, encoding="utf-8").read()
     p = re.sub(r'(<h3 class="post-title">)[^<]*(</h3>)', r"\g<1>토론방\g<2>", p, count=1)
     op = '<div class="post-body entry-content">'
@@ -217,14 +218,13 @@ def build(name, member, joined=False):
            + "<script>setTimeout(function(){var a=document.querySelector(\".as-tabbar a[data-tab='board']\");if(a)a.classList.add('on');},0);</script>")
     p = re.sub(r"<nav[^>]*as-tabbar[^>]*>.*?</nav>", "", p, count=1, flags=re.S)
     p = p.replace("</body>", fab + mc.windows(member, False) + (where_win() if member else "") + js + mc.CC_JS + mine + nav + "</body>", 1)
-    p = re.sub(r"<title>[^<]*</title>", f"<title>토론 모아보기{' · 붙은 테두리 탭 시안' if joined else '' if member else ' · 로그인 전'} — 목업</title>", p, count=1)
+    p = re.sub(r"<title>[^<]*</title>", f"<title>토론 모아보기{'' if member else ' · 로그인 전'} — 목업</title>", p, count=1)
     mc.write_out(name, p)
 
 
 def main():
     build("mock_board.html", True)
     build("mock_board-guest.html", False)
-    build("mock_board-tabs-joined.html", True, joined=True)   # 탭 비교 시안 — 지금(떨어진 테두리 탭) ↔ 붙은 테두리 탭
 
 
 if __name__ == "__main__":

@@ -11,6 +11,7 @@
         쓰기 = api.newfact.app(window.NF_BOARD_API) · Bearer ID 토큰 · 401 이면 새 토큰으로 한 번 더 · 서버 message 를 알림창으로.
    주소 인자(댓글 보기): k = 열쇠 · c = 글 id · t = 제목 줄 글자(온 글이 넣어 줌) · u = 돌아갈 글 주소(같은 사이트 경로).
    /p/comment.html 고정 페이지 본문 = <div id="nf-board-page" data-nf-board="page"></div> (없으면 글 본문 전체에 그린다) · k 가 없으면 홈(/)으로.
+   /p/board.html 토론방 본문 = <div data-nf-board="feed"></div> — 여러 자리의 댓글을 방(탭)별로 한 화면에(v1/feed/{방}.json).
 
    keyOf() — 댓글 자리(열쇠) 정하기. 위에서부터 먼저 맞는 것 하나, 아무것도 아니면 null(댓글 칸을 그리지 않는다)
      0. window.NF_BOARD_KEY 또는 본문 [data-nf-board-key="…"] = 그 값(시험 페이지 · 열쇠를 직접 정할 페이지)
@@ -410,7 +411,7 @@
     d.forEach(function (x, i) { x.addEventListener('click', function () { go(i); hold(); }); });
     ['touchstart', 'pointerdown', 'wheel'].forEach(function (e) { t.addEventListener(e, hold, { passive: true }); });
     cur();
-    setInterval(function () { if (D.hidden || Date.now() - held < 5000) return; var i = d.findIndex(function (x) { return x.classList.contains('is-on'); }); go((i + 1) % cs.length); }, 3000);
+    var tm = setInterval(function () { if (!D.body.contains(t)) { clearInterval(tm); return; } if (D.hidden || Date.now() - held < 5000) return; var i = d.findIndex(function (x) { return x.classList.contains('is-on'); }); go((i + 1) % cs.length); }, 3000);
   }
   function renderCards(key) {
     var nav = q('.post-nav');
@@ -863,9 +864,10 @@
   }
   // 상태 — ME = /v1/me 결과(별명 · 그림 · 남은 수 · 이 자리에서 내가 누른 표). 로그인 전 = null
   var ME = null, VIEW = null;
+  var FEED_ME = '*feed';   // 토론방 = 여러 자리가 섞인 화면 → 자리 없이 최근 표 · 내 글(/v1/me?feed=1)
   function loadMe(key) {
     if (!auth().user()) { ME = null; return Promise.resolve(null); }
-    return api('GET', '/v1/me' + (key ? '?key=' + encodeURIComponent(key) : '')).then(function (j) { ME = j; ME.reacts = ME.reacts || {}; ME.left = ME.left || { writes: 30, reacts: 30 }; return ME; }, function () { ME = null; return null; });
+    return api('GET', '/v1/me' + (key === FEED_ME ? '?feed=1' : key ? '?key=' + encodeURIComponent(key) : '')).then(function (j) { ME = j; ME.reacts = ME.reacts || {}; ME.left = ME.left || { writes: 30, reacts: 30 }; return ME; }, function () { ME = null; return null; });
   }
   function isMine(it) {   // 서버가 준 그 자리 내 글 id(ME.mine)가 먼저 — 없을 때만 별명으로
     if (!ME || !it || it.hidden || it.deleted) return false;
@@ -1711,6 +1713,171 @@
     }).catch(function () { unspin(); root.innerHTML = '<div class="comments is-open cc-page">' + status('댓글을 불러오지 못했습니다.') + '</div>'; });
   }
 
+
+  // ---------------------------------------------------------------- 4) 토론방 (/p/board.html · 목업 experiments/comments/mock_board.py) — 여러 자리의 댓글을 한 화면에서
+  // 읽기 = v1/feed/{방}.json(서버가 글 · 반응이 바뀔 때 다시 씀): 그 방 최신 100개 · 방마다 글 수. 글이 없는 방 = 탭 없음.
+  // 탭 아래 카드 3개 = 반응(좋아요 + 답글) 많은 순, 같으면 최신(반응이 없으면 최신 글). 라벨 = 쓴 곳 이름(한국 · 미국 증시 글은 전체 방에서만 방 이름)
+  var ROOM_ICO = {"kr": "<svg width=\"24\" height=\"24\" viewBox=\"0 0 22 22\" aria-hidden=\"true\"><g transform=\"rotate(33.7 11 11)\"><circle cx=\"11\" cy=\"11\" r=\"11\" fill=\"#0047A0\"/><path d=\"M0 11a11 11 0 0 1 22 0z\" fill=\"#CD2E3A\"/><circle cx=\"5.5\" cy=\"11\" r=\"5.5\" fill=\"#CD2E3A\"/><circle cx=\"16.5\" cy=\"11\" r=\"5.5\" fill=\"#0047A0\"/></g></svg>", "us": "<svg width=\"24\" height=\"24\" viewBox=\"0 0 22 22\" aria-hidden=\"true\"><defs><clipPath id=\"bd-us\"><circle cx=\"11\" cy=\"11\" r=\"11\"/></clipPath></defs><g clip-path=\"url(#bd-us)\"><rect width=\"22\" height=\"22\" fill=\"#fff\"/><rect y=\"0.00\" width=\"22\" height=\"1.69\" fill=\"#B22234\"/><rect y=\"3.38\" width=\"22\" height=\"1.69\" fill=\"#B22234\"/><rect y=\"6.77\" width=\"22\" height=\"1.69\" fill=\"#B22234\"/><rect y=\"10.15\" width=\"22\" height=\"1.69\" fill=\"#B22234\"/><rect y=\"13.54\" width=\"22\" height=\"1.69\" fill=\"#B22234\"/><rect y=\"16.92\" width=\"22\" height=\"1.69\" fill=\"#B22234\"/><rect y=\"20.31\" width=\"22\" height=\"1.69\" fill=\"#B22234\"/><rect width=\"11\" height=\"11.85\" fill=\"#3C3B6E\"/></g><circle cx=\"11\" cy=\"11\" r=\"10.5\" fill=\"none\" stroke=\"rgba(0,0,0,.12)\"/></svg>", "stock": "<span class=\"bd-box\" style=\"background:#6D28D9;\"><svg viewBox=\"0 0 24 24\" width=\"15\" height=\"15\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d='M4 20h16'/><path d='M7.5 16v-5M12 16V6M16.5 16v-8'/></svg></span>", "issue": "<span class=\"bd-box\" style=\"background:#E8710A;\"><svg viewBox=\"0 0 24 24\" width=\"15\" height=\"15\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d='M12 21c-3.9 0-6.5-2.6-6.5-6.2 0-3.4 2.4-5.5 3.6-8.3.5 1.7 1.4 2.8 2.6 3.4.3-2.6 1.6-4.9 3.6-6.4-.4 2.6.3 4.4 1.6 6.1 1 1.4 1.6 3 1.6 5.2 0 3.6-2.6 6.2-6.5 6.2z'/></svg></span>", "forecast": "<span class=\"bd-box\" style=\"background:#0E7490;\"><svg viewBox=\"0 0 16 16\" width=\"15\" height=\"15\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M8 2v12M4.5 14h7\"/><path d=\"M2.5 5h11\"/><path d=\"M4 5 2 9.5h4L4 5zM12 5l-2 4.5h4L12 5z\"/></svg></span>", "news": "<span class=\"bd-box\" style=\"background:#475569;\"><svg viewBox=\"0 0 16 16\" width=\"15\" height=\"15\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M3 3h8v10H4a1 1 0 0 1-1-1V3z\"/><path d=\"M11 6h2v6a1 1 0 0 1-1 1\"/><path d=\"M5 6h4M5 9h4\"/></svg></span>"};   // @ROOM_ICO — build_board.py 가 목업 mock_board.ROOMS 아이콘으로 채운다
+  var ROOM_LIST = [['all', '전체'], ['kr', '한국증시'], ['us', '미국증시'], ['stock', '종목'], ['issue', '핫이슈'], ['forecast', '증시전망'], ['news', '뉴스']];
+  function roomOf(key) {   // = 서버 infra/board roomOf
+    return /^(kr-report|market-kr)/.test(key) ? 'kr' : /^(market-us|post-us-stock-market-report-)/.test(key) ? 'us' : /^stock-/.test(key) ? 'stock'
+      : /^p-issue-/.test(key) ? 'issue' : /^p-forecast-/.test(key) ? 'forecast' : /^post-/.test(key) ? 'news' : '';
+  }
+  function feedTitle(it) {   // 그 자리 댓글 보기의 제목 줄(t) · 큰 제목(h) — 이슈 · 전망은 종류 이름 + 큰 제목
+    var hk = /^p-issue-/.test(it.key) ? 'Hot Issue' : /^p-forecast-/.test(it.key) && it.key !== 'p-forecast-list' ? '증시 전망' : '';
+    return hk ? { t: hk, h: it.label || '' } : { t: it.label || '', h: '' };
+  }
+  function feedPath(it) { var u = (it.where && it.where.url) || ''; return safePath(u.replace(/^https:\/\/(www\.)?newfact\.app/, '')); }
+  function feedLink(it, thread) { var ft = feedTitle(it); return pageUrl({ k: it.key, c: thread ? it.id : '', t: ft.t, u: feedPath(it), h: ft.h }); }
+  function feedTag(it) {
+    var day = it.room === 'kr' || it.room === 'us', t = day ? (it.room === 'kr' ? '한국증시' : '미국증시') : it.label;
+    return t ? '<a class="bd-tag' + (day ? ' bd-tag-room' : '') + '" href="' + esc(feedLink(it, false)) + '" aria-label="' + esc(it.label || t) + ' 댓글 보기">' + esc(t) + '</a>' : '';
+  }
+  function feedRow(it) { return item(it, feedLink(it, true)).replace('<a class="cv-main"', feedTag(it) + '<a class="cv-main"'); }
+  function feedTop(items) {
+    return items.slice().sort(function (a, b) { return ((b.up || 0) + (b.replies || 0)) - ((a.up || 0) + (a.replies || 0)) || b.created - a.created; }).slice(0, CARD_N);
+  }
+  function feedCards(items) {
+    var shown = feedTop(items);
+    if (!shown.length) return '';
+    var one = shown.length === 1;
+    var dots = one ? '' : '<div class="cc-dots">' + shown.map(function (x, i) { return '<button class="cc-dot" type="button" aria-label="' + (i + 1) + '번째 댓글"></button>'; }).join('') + '</div>';
+    return '<div data-cc class="' + (one ? 'cc-one' : '') + '"><div class="cc-track">' + shown.map(function (x) { return card(x, feedLink(x, true)); }).join('') + '</div>' + dots + '</div>';
+  }
+  // 받은 파일 위에 이 탭에서 내가 한 것(3분 기록)을 얹는다 — 파일은 1분 캐시
+  function feedMerge(j, room) {
+    var items = (j.items || []).map(clone), by = {};
+    items.forEach(function (x) { by[x.id] = x; });
+    jload().filter(function (e) { return e.t > (j.updated || 0); }).forEach(function (e) {
+      var x = by[e.id];
+      if (e.k === 'post') {
+        var it = clone(e.item); it.key = it.key || e.key; it.room = it.room || roomOf(it.key || ''); it.label = it.label || e.label || '';
+        if (it.key && !by[it.id] && (room === 'all' || it.room === room)) { items.push(it); by[it.id] = it; }
+      } else if (e.k === 'reply') { if (by[e.post]) by[e.post].replies = (by[e.post].replies || 0) + 1; }
+      else if (x && e.k === 'edit') Object.assign(x, e.f);
+      else if (x && e.k === 'react') { x.up = e.up; x.down = e.down; }
+      else if (x && e.k === 'del') { items.splice(items.indexOf(x), 1); delete by[e.id]; }
+    });
+    items.sort(function (a, b) { return b.created - a.created; });
+    return items;
+  }
+  function renderFeed(root) {
+    setTitle('토론방', '');
+    root.setAttribute('data-nf-page', '');
+    var files = {}, room = 'all', shown = FIRST, items = [], allItems = [], pending = null;
+    var host = D.createElement('div'); root.textContent = ''; root.appendChild(host);
+    function load(r) {
+      return files[r] || (files[r] = getJSON('v1/feed/' + r + '.json').then(function (j) {
+        j = j || { items: [], counts: null };
+        return { items: feedMerge(j, r), counts: j.counts };
+      }));
+    }
+    var unspin = spinIn(host);
+    VIEW = { key: '', render: function () { renderFeed(root); } };
+    boot(FEED_ME, function () {
+      load('all').then(function (a) {
+        unspin();
+        allItems = a.items;
+        var cnt = a.counts || {};
+        var rooms = ROOM_LIST.filter(function (r) { return r[0] === 'all' || cnt[r[0]] > 0 || a.items.some(function (x) { return x.room === r[0]; }); });
+        var tabs = '<div class="bd-rooms bd-joined" role="tablist" aria-label="토론방">' + rooms.map(function (r) {
+          var ico = ROOM_ICO[r[0]] || '';
+          return '<button class="bd-room" type="button" role="tab" data-room-pick="' + r[0] + '" aria-selected="' + (r[0] === 'all') + '">'
+            + (ico ? '<span class="bd-ico">' + ico + '</span>' : '') + '<span class="bd-nm">' + r[1] + '<small>토론방</small></span></button>';
+        }).join('') + '</div>';
+        host.innerHTML = '<div data-design="2" style="font-family:var(--report-font);">' + tabs + '<div class="bd-recent"></div><div class="bd-line"></div>'
+          + '<div class="comments is-open cc-page bd-page"><ol class="cv-list bd-list" data-cur="all"></ol>'
+          + '<button type="button" data-bdmore style="' + FOLD_BTN + 'width:100%;"><span></span> ' + ACC_CHEV + '</button>' + fss() + '</div></div>';
+        var recent = q('.bd-recent', host), list = q('.bd-list', host), btn = q('[data-bdmore]', host);
+        function paint() {
+          recent.innerHTML = feedCards(items);
+          var cc = q('[data-cc]', recent); if (cc) carousel(cc);
+          list.setAttribute('data-cur', room);
+          var st = q('.cm-status', list.parentNode); if (st) st.parentNode.removeChild(st);
+          list.innerHTML = items.slice(0, shown).map(feedRow).join('');
+          if (list.firstElementChild) list.firstElementChild.classList.add('bd-first');   // 첫 글 = 윗선 없음(탭 아래 구분선과 겹치지 않게)
+          if (!items.length) list.insertAdjacentHTML('beforebegin', status('댓글 정보가 없습니다'));
+          var rem = items.length - shown;
+          if (rem > 0) { btn.style.display = 'flex'; q('span', btn).textContent = '댓글 ' + Math.min(STEP, rem) + '개 더 보기'; btn.classList.remove('is-open'); }
+          else if (shown > FIRST) { btn.style.display = 'flex'; q('span', btn).textContent = '접기'; btn.classList.add('is-open'); }
+          else btn.style.display = 'none';
+        }
+        function show(r) {
+          room = r; shown = FIRST;
+          load(r).then(function (f) { if (room === r) { items = f.items; paint(); } }, function () { if (room === r) { items = []; recent.innerHTML = ''; list.innerHTML = ''; list.insertAdjacentHTML('beforebegin', status('댓글을 불러오지 못했습니다.')); btn.style.display = 'none'; } });
+        }
+        qa('[data-room-pick]', host).forEach(function (b) {
+          b.addEventListener('click', function () {
+            qa('[data-room-pick]', host).forEach(function (x) { x.setAttribute('aria-selected', String(x === b)); });
+            show(b.getAttribute('data-room-pick'));
+          });
+        });
+        btn.addEventListener('click', function () {
+          if (shown >= items.length) { shown = FIRST; paint(); btn.scrollIntoView({ block: 'center' }); return; }
+          shown += STEP; paint();
+        });
+        items = a.items; paint();
+        // 쓰기 · 고치기 · 지우기 뒤 = 받아 둔 방 파일 모두에 바로 얹는다
+        function each(fn) { Object.keys(files).forEach(function (r) { files[r].then(function (f) { fn(f, r); }); }); }
+        VIEW.added = function (it) {
+          if (!pending) return;
+          it = Object.assign({}, it, { key: pending.key, room: roomOf(pending.key), label: pending.where ? pending.where.label : pending.title, where: pending.where });
+          each(function (f, r) { if ((r === 'all' || r === it.room) && !f.items.some(function (x) { return x.id === it.id; })) f.items.unshift(it); });
+          setTimeout(paint, 0);
+        };
+        VIEW.changed = function (it) { each(function (f) { f.items.forEach(function (x) { if (x.id === it.id) Object.assign(x, it); }); }); setTimeout(paint, 0); };
+        var find = function (id) { return items.filter(function (x) { return x.id === id; })[0]; };
+        wireActions(host, find, function (it) {
+          pending = null;
+          openWrite({ key: it.key, title: it.label || feedTitle(it).t }, it);
+        }, function (id) {
+          each(function (f) { f.items = f.items.filter(function (x) { return x.id !== id; }); });
+          items = items.filter(function (x) { return x.id !== id; }); paint();
+        });
+        // 연필 = 어디에 쓸까요? → 글쓰기. 글은 늘 한 자리에 붙는다(자리 = 토론방에 글이 있는 곳 + 종목 찾기)
+        var old = q('.cv-fab'); if (old) old.parentNode.removeChild(old);
+        var fab = D.createElement('button');
+        fab.className = 'cv-fab'; fab.type = 'button'; fab.setAttribute('aria-label', '글쓰기'); if (!ME) fab.setAttribute('data-guest', ''); fab.innerHTML = PENCIL;
+        fab.addEventListener('click', function () { var go = function () { openWhere(); }; if (needMember(go, true)) go(); });
+        D.body.appendChild(fab);
+        moveFss();
+      }, function () { unspin(); host.innerHTML = '<div class="comments is-open cc-page">' + status('댓글을 불러오지 못했습니다.') + '</div>'; });
+    });
+    function write(ctx) { pending = ctx; var w = q('[data-win="where"]'); if (w) w.remove(); openWrite(ctx); }
+    function openWhere() {
+      var old = q('[data-win="where"]'); if (old) old.remove();
+      var seen = {}, places = allItems.filter(function (x) { if (seen[x.key]) return false; seen[x.key] = 1; return true; });
+      var name = {}; ROOM_LIST.forEach(function (r) { name[r[0]] = r[1]; });
+      var rows = places.map(function (x, i) { return '<button class="cv-sym-row" type="button" data-wi="' + i + '">' + esc(x.label || name[x.room] || '') + '<small>' + esc(name[x.room] || '') + '</small></button>'; }).join('');
+      D.body.appendChild(html('<div class="rt-pop cv-win bd-where" data-win="where"><div class="rt-pop-box" role="dialog" aria-modal="true" aria-label="어디에 쓸까요?">'
+        + '<div class="rt-pop-head"><div class="rt-pop-title">어디에 쓸까요?</div><button type="button" class="rt-pop-close" aria-label="닫기" data-win-close>×</button></div>'
+        + '<div class="cv-win-body">' + rows + '<div class="bd-where-h">종목</div><input class="cv-in" data-bdq placeholder="종목 이름 · 코드" aria-label="종목 찾기" style="margin:0 0 4px;"><div data-bdres></div></div></div></div>'));
+      var w = q('[data-win="where"]'); wireWin(w);
+      qa('[data-wi]', w).forEach(function (b) {
+        b.addEventListener('click', function () {
+          var x = places[+b.getAttribute('data-wi')];
+          write({ key: x.key, title: x.label || feedTitle(x).t, where: { url: (x.where && x.where.url) || 'https://www.newfact.app' + backOf(x.key), label: (x.label || '').slice(0, 40) } });
+        });
+      });
+      var inp = q('[data-bdq]', w), res = q('[data-bdres]', w), seq = 0;
+      inp.addEventListener('input', function () {
+        var my = ++seq;
+        Promise.resolve(hooks.stockSearch(inp.value)).then(function (arr) {
+          if (my !== seq) return;
+          arr = arr || [];
+          res.innerHTML = arr.map(function (r, i) { return '<button class="cv-sym-row" type="button" data-si="' + i + '">' + (r.logo ? '<span class="bd-logo"><img src="' + esc(r.logo) + '" alt="" width="24" height="24" style="border-radius:50%;"></span>' : '') + esc(r.name) + '<small>' + esc(r.sub || '') + '</small></button>'; }).join('');
+          qa('[data-si]', res).forEach(function (b) {
+            b.addEventListener('click', function () {
+              var r = arr[+b.getAttribute('data-si')], sym = String(r.sym);
+              write({ key: 'stock-' + sym.toLowerCase(), title: r.name, where: { url: 'https://www.newfact.app/p/stock.html?s=' + encodeURIComponent(sym), label: String(r.name).slice(0, 40) } });
+            });
+          });
+        });
+      });
+      w.hidden = false;
+    }
+  }
+
   // 로그인해 둔 기기(표시 as-signed) · 테마가 로그인을 줄 때만 로그인 도구를 깨운다 — 처음 온 방문자는 요청 0
   function boot(key, then) {
     var a = auth();
@@ -1747,6 +1914,8 @@
   // ---------------------------------------------------------------- 시작
   function start() {
     if (W.NF_BOARD_OFF) return;
+    var fm = q('[data-nf-board="feed"]');
+    if (fm || location.pathname === '/p/board.html') { renderFeed(fm || q('.post-body')); return; }
     var mark = q('#nf-board-page') || q('[data-nf-board="page"]');
     if (mark || location.pathname === '/p/comment.html') { renderPage(mark || q('.post-body')); return; }
     if (q('.post-body [data-no-share], .post-body [data-nf-board-off]')) return;   // 본인 · 운영자만 보는 화면 · 댓글을 끈 화면
@@ -1761,6 +1930,6 @@
     if (D.visibilityState === 'visible' && jload().some(function (x) { return x.lt > drawnAt; })) refresh();
   });
 
-  W.NFBoard = { keyOf: keyOf, hooks: hooks, titleOf: titleOf, pageUrl: pageUrl, say: say, version: '2026-11-29' };
+  W.NFBoard = { keyOf: keyOf, hooks: hooks, titleOf: titleOf, pageUrl: pageUrl, say: say, version: '2026-12-23' };
   if (D.readyState === 'loading') D.addEventListener('DOMContentLoaded', start); else start();
 })();

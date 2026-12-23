@@ -6,9 +6,9 @@ on:
   workflow_dispatch:
     inputs:
       mode:
-        description: 'list(목록만) / remove(지우기)'
+        description: 'list(목록만) / remove(지우기) / feed(토론방 모음 파일 다시)'
         type: choice
-        options: [list, remove]
+        options: [list, remove, feed]
         default: list
       items:
         description: 'remove 때 지울 아이디 — 쉼표로 (목록 표의 아이디 칸)'
@@ -40,5 +40,6 @@ jobs:
           MODE: ${{ inputs.mode }}
           ITEMS: ${{ inputs.items }}
         run: |
+          if [ "$MODE" = "feed" ]; then python experiments/comments/board_admin.py feed; exit 0; fi
           if [ "$MODE" = "remove" ]; then python experiments/comments/board_admin.py remove "$ITEMS"; fi
           python experiments/comments/board_admin.py list

@@ -422,7 +422,7 @@
 .comments .cv-pop.cv-pop-mine[hidden]{display:none;}
 .comments .cv-pop-mine .cm-btn{display:flex;align-items:center;gap:8px;width:100%;margin:0;padding:12px 16px;background:none;border:0;border-radius:0;font:inherit;font-size:16px;line-height:24px;font-weight:400;color:#111;text-align:left;cursor:pointer;}
 .comments .cv-pop-mine .cm-btn + .cm-btn{border-top:1px solid #E2E8F0;}
-.comments .cv-pop-mine .cm-btn.is-del{color:#d93025;}
+.comments .cv-pop-mine .cm-btn.is-del{color:#d93025;}   /* 되돌릴 수 없는 줄 = 상승색(dk.UP · 가이드라인 10절 되돌릴 수 없는 실행) */
 .comments .cv-pop-mine .cm-btn svg{flex:none;width:18px;height:18px;}   /* 앞 아이콘 = 연필 · 휴지통, 글자색 그대로(11-29 사용자) */
 .cv-redit textarea{display:block;width:100%;box-sizing:border-box;min-height:96px;margin:6px 0 0;padding:10px 12px;border:1px solid #E2E8F0;border-radius:8px;font:inherit;font-size:16px;line-height:24px;color:#333;resize:vertical;}
 .cv-redit .cm-foot-btns{display:flex;justify-content:flex-end;gap:8px;margin:8px 0 0;}
@@ -517,6 +517,42 @@
    기사(사진)만 예외 = 공통값 4. 위 카드의 아래 여백은 0 으로 두고 이 20 하나로 잰다 */
 .cc-page.cc-after-card{margin-top:0;}
 .cc-page.cc-after-card .cc-page-h{margin-top:20px;}
+
+/* 위쪽 탭 = 외곽선 탭(콘텐츠 탭 mock_my_page.CONTENT_CSS 값: 테두리 1.5 #E2E8F0 · 고른 칸 = 검정 테두리 · 굵게), 칸 = 아이콘 + 두 줄 */
+.bd-rooms{display:flex;gap:6px;margin:4px -14px 0;padding:0 14px;overflow-x:auto;scrollbar-width:none;}
+.bd-rooms::-webkit-scrollbar{display:none;}
+body:has(.bd-rooms) .pr-sticky{border-bottom:0;}   /* 제목 줄 아래 구분선 뺌 — 구분선은 탭 아래로 */
+.bd-recent .cc-track{margin-top:12px;}
+.bd-line{margin:14px 0 0;border-top:1px solid #E2E8F0;}
+.bd-room{flex:none;display:flex;align-items:center;gap:8px;margin:0;padding:8px 14px 8px 10px;border:1.5px solid #E2E8F0;border-radius:10px;background:#fff;font:inherit;color:#4B5563;text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent;}
+.bd-room[aria-selected="true"]{border-color:#111;color:#111;}
+.bd-room[aria-selected="true"] .bd-nm small{font-weight:400;}
+.bd-ico{flex:none;display:flex;width:23px;height:23px;}   /* 아이콘 = 24 의 약 95% → 정수 23 */
+.bd-ico>svg{width:23px;height:23px;}
+.bd-box{display:flex;align-items:center;justify-content:center;width:23px;height:23px;border-radius:5px;color:#fff;}
+.bd-room:not(:has(.bd-ico)){padding-left:14px;}
+/* 탭 = 붙은 테두리 탭(12-23 사용자 확정, 콘텐츠 탭 mock_my_page.CONTENT_CSS 꼴) — 칸이 한 테두리로 붙고 칸 사이는 구분선 하나, 끝 칸만 둥글게 · 고른 칸 = 검정 테두리 */
+.bd-joined{gap:0;}
+.bd-joined .bd-room{position:relative;border-radius:0;padding-left:13px;padding-right:17px;}   /* 칸 안 좌우 여백 = 떨어진 탭보다 3씩 더 */
+.bd-joined .bd-room:not(:has(.bd-ico)){padding-left:17px;}
+.bd-joined .bd-room+.bd-room{margin-left:-1.5px;}
+.bd-joined .bd-room:first-child{border-radius:7px 0 0 7px;}
+.bd-joined .bd-room:last-child{border-radius:0 7px 7px 0;}
+.bd-joined .bd-room[aria-selected="true"]{z-index:1;}
+.bd-nm{display:block;font-size:14px;line-height:20px;font-weight:700;white-space:nowrap;}
+.bd-nm small{display:block;font-size:12px;line-height:16px;font-weight:400;color:#6B7280;}   /* 둘째 줄 `토론방` = 작게 */
+/* 라벨 = 그 글의 이름(뉴스 라벨 꼴) — 이름 줄 아래 · 제목 바로 위, 제목과 같은 왼쪽 선(31). 한 줄, 길면 … · 누르면 그 글의 댓글 보기 */
+.comments .cv-list .bd-tag + .cv-main .cv-title{margin-top:6px;}
+/* 한국증시 · 미국증시 라벨 = 전체 방에서만(그 방 안에서는 다 같은 곳이라 뺌) — 뺐을 때 제목 여백은 라벨 없는 글과 같게 */
+.comments .bd-list:not([data-cur="all"]) .bd-tag-room{display:none;}
+.comments .bd-list:not([data-cur="all"]) .bd-tag-room + .cv-main .cv-title{margin-top:1px;}   /* 라벨 ~ 제목 = 6(cv-main 2 와 겹쳐 큰 값 하나) — 이름 줄 ~ 라벨 4 */
+.comments .bd-tag{display:block;width:fit-content;max-width:calc(100% - 31px);box-sizing:border-box;overflow:hidden;text-overflow:ellipsis;margin:4px 0 0 31px;padding:4px 6px 3px;border-radius:4px;background:#F3F4F6;font-size:14px;line-height:1;font-weight:400;color:#4B5563;text-decoration:none;white-space:nowrap;}   /* 회색 면 라벨(외곽선 없음, 내 프로필 `어느 글` 라벨 색) · 글자 = 뉴스 라벨 dk.pill 14px */
+.cc-page.bd-page{margin-top:0;}
+.cv-item[hidden]{display:none;}
+.comments .bd-list > .cv-item.bd-first{border-top:0;}
+.bd-where .cv-sym-row small{margin-left:auto;padding-left:12px;font-size:13px;line-height:19px;color:#6B7280;white-space:nowrap;}
+.bd-where .cv-sym-row .bd-logo{flex:none;margin-right:8px;}
+.bd-where-h{margin:14px 0 6px;font-size:13px;line-height:19px;font-weight:700;color:#6B7280;}
 
 /* Newfact 댓글 — board.css(목업에서 뽑은 것)에 없는 것만. 목업 build_cc 가 글 안 <style> 로 넣던 값을 옮김 */
 /* 글 끝 카드 칸 = 버튼 줄(`댓글 n` · 목록 · TOP) 아래 구분선 없이 · 카드 위 11 */

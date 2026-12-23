@@ -2,6 +2,7 @@
 
     python experiments/comments/board_admin.py list                 # 지우지 않음 — 지금 서버에 있는 글 · 답글 표
     python experiments/comments/board_admin.py remove ID1,ID2,...   # 고른 것만 지움(운영자 지우기 = 작성자 지우기와 같음, 이전 판도 같이)
+    python experiments/comments/board_admin.py feed                 # 토론방 모음 파일(v1/feed/{방}.json) 전부 다시 — 처음 한 번 · 어긋났을 때
 
 운영 키(BOARD_ADMIN_KEY)는 GitHub 시크릿에만 — 이 PC 에서는 돌지 않는다. 목록은 화면에 공개된 것(별명 · 제목 · 내용)만 찍고 계정 번호는 찍지 않는다.
 누가 = 별명 · `운영자` · `캐릭터 ○○` · `옮긴 글`(옛 댓글에서 옮겨 온 독자 글 — 별명 없는 계정).
@@ -67,5 +68,8 @@ if __name__ == "__main__":
     c = BoardClient()
     if mode == "remove":
         remove(c, sys.argv[2] if len(sys.argv) > 2 else "")
+    elif mode == "feed":
+        print("토론방 모음 다시 만듦 — 방마다 글 수", c._call("POST", "/v1/admin/feed", {}).get("counts"))
+        sys.exit(0)
     else:
         listing(c)

@@ -686,12 +686,18 @@ def comment_page():
     return '<div id="nf-board-page" data-nf-board="page"></div>'
 
 
+def board_page():
+    """토론방(/p/board.html) — 여러 자리(한국 · 미국 증시 · 종목 · 핫이슈 · 증시 전망 · 뉴스)의 댓글을 방(탭)별로 한 화면에. 본문은 빈 자리 하나, 그리는 것은 board.js(v1/feed/{방}.json)."""
+    return '<div data-nf-board="feed"></div>'
+
+
 BOARD_ON = True    # 11-29 밤 만듦 — 테마가 검색 제외(noindex) · 새 댓글은 ?board=1 로 켠 기기만(모두에게 여는 날 = 테마 BOARD_ALL)
 PAGES = [("about", "Newfact 소개", about), ("privacy", "개인정보처리방침", lambda: privacy_v2(forecast=False)),   # 12-01 새 댓글 여는 날 = 다시 쓴 판(전망 시나리오 줄은 그 기능을 여는 날 forecast=True)
          ("contact", "문의", contact),
          ("board-rules", "토론 운영 원칙", board_rules), ("terms", "이용약관", terms)]   # 이용약관 /p/terms.html = 12-01 발행   # 주소 /p/board-rules.html
 if BOARD_ON:
     PAGES.append(("comment", "댓글", comment_page))   # 주소 /p/comment.html
+    PAGES.append(("board", "토론방", board_page))   # 주소 /p/board.html (12-23)
 
 
 def publish(dry=False, only=None):

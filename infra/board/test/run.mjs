@@ -419,6 +419,36 @@ await T("전체 회원 = 세어 둔 값 · 다시 세면 늘어남", "같음/+1"
 });
 await T("세어 둔 때가 같이 옴", "number", async () => typeof (await USERS()).total_at);
 
+// ── 토론방 모음 파일(12-23) ──────────────────
+group = "토론방 모음";
+const wait = () => new Promise((ok) => setTimeout(ok, 400));   // 모음 파일 = 응답 뒤에 씀(waitUntil)
+await nick("fd1", "모음시험"); await nick("fd2", "모음반응");
+const fp = async (key, title, label) => { tick(); return (await call("POST", "/v1/post", { uid: "fd1", body: { key, title, text: "모음 시험 글", ...(label ? { where: { url: "https://www.newfact.app/p/x.html", label } } : {}) } })).body.item; };
+const fKr = await fp("kr-report-2026-11-21", "한국 리포트 글");
+const fUs = await fp("post-us-stock-market-report-2026-11-21", "미국 리포트 글");
+const fMu = await fp("market-us-2026-11-21", "미국 시황 글");
+const fIs = await fp("p-issue-nvidia-ceo", "이슈 글", "젠슨 황 사임, 엔비디아는 수습되나?");
+const fNw = await fp("post-krafton-llm", "기사 글");
+await wait();
+await T("전체 = 방 글 다 · 최신이 앞", "기사 글", async () => (await file("v1/feed/all.json")).body.items[0].title);
+await T("미국 방 = 미국 리포트 + 미국 시황", "미국 시황 글/미국 리포트 글", async () => (await file("v1/feed/us.json")).body.items.filter((x) => x.room === "us").slice(0, 2).map((x) => x.title).join("/"));
+await T("미국 리포트 글은 뉴스 방에 없음", "false", async () => String((await file("v1/feed/news.json")).body.items.some((x) => x.id === fUs.id)));
+await T("한국 방 = 한국 리포트", "true", async () => String((await file("v1/feed/kr.json")).body.items.some((x) => x.id === fKr.id)));
+await T("라벨 = 쓴 곳 이름", "젠슨 황 사임, 엔비디아는 수습되나?", async () => (await file("v1/feed/issue.json")).body.items.find((x) => x.id === fIs.id).label);
+await T("라벨 없음 = 방 이름(뉴스)", "뉴스", async () => (await file("v1/feed/news.json")).body.items.find((x) => x.id === fNw.id).label);
+await T("방마다 글 수 = 전체는 방 합 이상 · 미국 2 이상", "true/true", async () => { const c = (await file("v1/feed/all.json")).body.counts; return `${c.all >= c.kr + c.us + c.stock + c.issue + c.forecast + c.news}/${c.us >= 2}`; });
+await T("카드 = 반응 많은 순(좋아요 받은 글이 앞)", "true", async () => {
+  await call("POST", "/v1/react", { uid: "fd2", body: { item: fKr.id, v: "up" } }); await wait();
+  return String((await file("v1/feed/all.json")).body.top[0].id === fKr.id);
+});
+await T("지운 글 = 모음에서 빠짐", "false", async () => {
+  await call("DELETE", "/v1/item", { uid: "fd1", body: { item: fMu.id } }); await wait();
+  return String((await file("v1/feed/us.json")).body.items.some((x) => x.id === fMu.id));
+});
+await T("운영 = 모음 전부 다시", "true", async () => String(typeof (await call("POST", "/v1/admin/feed", { admin: true })).body.counts.all === "number"));
+await T("내 정보 feed = 자리 없이 내 표", "up", async () => (await call("GET", "/v1/me?feed=1", { uid: "fd2" })).body.reacts[fKr.id]);
+await T("내 정보 feed = 내 글", "true", async () => String((await call("GET", "/v1/me?feed=1", { uid: "fd1" })).body.mine.includes(fNw.id)));
+
 let fail = 0, last = "";
 for (const r of rows) {
   if (r.group !== last) { console.log(`\n[${r.group}]`); last = r.group; }

@@ -28,8 +28,29 @@ def load_mock():
     return m
 
 
-def css(m):
-    raw = m.CSS + m.CC_CSS + m.PAGE_CSS   # stk_css() 는 CSS 안에 이미 들어 있다
+def load_board_mock():
+    """토론방 목업(mock_board.py) — 탭 · 라벨 · 카드 줄 CSS 와 탭 아이콘을 그대로 가져온다."""
+    warnings.filterwarnings("ignore", category=SyntaxWarning)
+    spec = importlib.util.spec_from_file_location("mock_board", os.path.join(HERE, "mock_board.py"))
+    m = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(m)
+    return m
+
+
+def room_icons(b):
+    """board.js `var ROOM_ICO = {…};` 줄 = 목업 mock_board.ROOMS 의 아이콘(국기 · 색 면 상자)."""
+    import json
+    js = json.dumps({k: ico for k, _, ico in b.ROOMS if ico}, ensure_ascii=False)
+    f = os.path.join(OUT, "board.js")
+    s = open(f, encoding="utf-8").read()
+    s2 = re.sub(r"var ROOM_ICO = \{.*?\};(?=   // @ROOM_ICO)", lambda _: "var ROOM_ICO = " + js + ";", s, count=1, flags=re.S)
+    if s2 == s and "var ROOM_ICO = " + js + ";" not in s:
+        raise SystemExit("[board] board.js 의 ROOM_ICO 자리를 못 찾음")
+    open(f, "w", encoding="utf-8").write(s2)
+
+
+def css(m, b=None):
+    raw = m.CSS + m.CC_CSS + m.PAGE_CSS + (b.CSS if b else "")   # stk_css() 는 CSS 안에 이미 들어 있다 · b = 토론방 목업
     raw = re.sub(r"</?style>", "", raw)
     extra = os.path.join(OUT, "board-extra.css")   # 목업이 페이지 안 <style> 로 둔 두 줄(board.js 쪽에서 씀)
     if os.path.exists(extra):
@@ -39,8 +60,10 @@ def css(m):
 
 def main():
     m = load_mock()
+    b = load_board_mock()
     os.makedirs(OUT, exist_ok=True)
-    c = css(m)
+    room_icons(b)
+    c = css(m, b)
     open(os.path.join(OUT, "board.css"), "w", encoding="utf-8").write(c)
     print(f"[board] board.css {len(c.encode()) // 1024}KB")
     if "--deploy" in sys.argv:

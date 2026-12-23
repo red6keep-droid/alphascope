@@ -229,9 +229,63 @@ async function writeDays(env, key) {
   const rows = (await env.DB.prepare("SELECT key, posts FROM places WHERE key LIKE ? AND posts > 0 ORDER BY key DESC LIMIT 400").bind(`${m[1]}-%`).all()).results;
   await put(env, `v1/${m[1]}/days.json`, { v: 1, kind: m[1], days: rows.filter((r) => DAY_KEY_RE.test(r.key)).map((r) => ({ date: r.key.slice(m[1].length + 1), posts: r.posts })), updated: Date.now() });
 }
-// 글 하나가 바뀌면: 목록 · 그 글의 묶음 · 그 글 화면 (+ 날짜 목록)
+// 글 하나가 바뀌면: 목록 · 그 글의 묶음 · 그 글 화면 (+ 날짜 목록). 토론방 모음 파일은 요청이 끝난 뒤 한 번에(flushFeeds)
 async function refresh(env, post) {
   await Promise.all([writeIndex(env, post.key), writeChunk(env, post.key, post.seq), writeThread(env, post.key, post.id), writeDays(env, post.key)]);
+  FEED_DIRTY.add("all");
+  const r = roomOf(post.key);
+  if (r) FEED_DIRTY.add(r);
+}
+
+// ---------------------------------------------------------------- 토론방 모음 파일 (12-23, 기획 댓글-토론방-기획.md `토론 모아보기`)
+// v1/feed/{방}.json = 그 방 모든 자리의 글을 쓴 시각 최신순으로 FEED_N 개 + 카드 3개(반응 많은 순) + 방마다 글 수(화면이 글 없는 방 탭을 뺀다).
+// 블로그 /p/board.html · 앱이 같이 읽는다. 더 지난 글은 그 자리 댓글 보기(v1/{열쇠}/…)에 전부 있다.
+const FEED_N = 100;
+const FEED_TOP = 3;
+const ROOMS = {   // 방 → 열쇠 조건. 한국 · 미국 증시 = 리포트 + 시황
+  kr: "(i.key LIKE 'kr-report%' OR i.key LIKE 'market-kr%')",
+  us: "(i.key LIKE 'market-us%' OR i.key LIKE 'post-us-stock-market-report-%')",
+  stock: "i.key LIKE 'stock-%'",
+  issue: "i.key LIKE 'p-issue-%'",
+  forecast: "i.key LIKE 'p-forecast-%'",
+  news: "(i.key LIKE 'post-%' AND i.key NOT LIKE 'post-us-stock-market-report-%')",
+};
+function roomOf(key) {
+  if (/^(kr-report|market-kr)/.test(key)) return "kr";
+  if (/^(market-us|post-us-stock-market-report-)/.test(key)) return "us";
+  if (/^stock-/.test(key)) return "stock";
+  if (/^p-issue-/.test(key)) return "issue";
+  if (/^p-forecast-/.test(key)) return "forecast";
+  if (/^post-/.test(key)) return "news";
+  return null;   // 그 밖의 고정 페이지 = 전체 방에만
+}
+// 라벨 글자 = 쓴 곳 이름(where_label, 글을 쓴 페이지가 보냄). 없으면 방 이름으로
+function feedLabel(row, room) {
+  if (row.where_label) return row.where_label;
+  if (room === "stock") return row.key.slice(6).toUpperCase();
+  return { issue: "Hot Issue", forecast: "증시 전망", news: "뉴스", kr: "한국 증시", us: "미국 증시" }[room] || "";
+}
+const FEED_DIRTY = new Set();
+async function writeFeed(env, room, counts) {
+  const cond = room === "all" ? "1 = 1" : ROOMS[room];
+  const rows = (await env.DB.prepare(`${SEL} WHERE i.kind = 'post' AND i.deleted = 0 AND i.hidden = 0 AND ${cond} ORDER BY i.created DESC LIMIT ${FEED_N}`).all()).results;
+  const items = rows.map((r) => { const rm = roomOf(r.key); return Object.assign(view(r, env.OWNER_UID), { key: r.key, room: rm || "", label: feedLabel(r, rm) }); });
+  const top = items.slice().sort((a, b) => ((b.up || 0) + (b.replies || 0)) - ((a.up || 0) + (a.replies || 0)) || b.created - a.created).slice(0, FEED_TOP);
+  await put(env, `v1/feed/${room}.json`, { v: 1, room, counts, items, top, updated: Date.now() });
+}
+async function feedCounts(env) {
+  const rows = (await env.DB.prepare("SELECT key, posts FROM places WHERE posts > 0").all()).results;
+  const c = { all: 0, kr: 0, us: 0, stock: 0, issue: 0, forecast: 0, news: 0 };
+  for (const r of rows) { c.all += r.posts; const rm = roomOf(r.key); if (rm) c[rm] += r.posts; }
+  return c;
+}
+async function flushFeeds(env, all) {
+  const rooms = all ? ["all", ...Object.keys(ROOMS)] : [...FEED_DIRTY];
+  FEED_DIRTY.clear();
+  if (!rooms.length) return null;
+  const counts = await feedCounts(env);
+  for (const r of rooms) await writeFeed(env, r, counts);
+  return counts;
 }
 async function postOf(env, item) {
   return item.kind === "post" ? item : await env.DB.prepare("SELECT * FROM items WHERE id = ?").bind(item.parent).first();
@@ -472,7 +526,7 @@ async function setProfile(env, uid, now, b) {
   return me(env, uid, now, null);
 }
 
-async function me(env, uid, now, key) {
+async function me(env, uid, now, key, feed) {
   const u = (await userRow(env, uid)) || {};
   const d = kstDay(now);
   const out = {
@@ -487,6 +541,9 @@ async function me(env, uid, now, key) {
     out.reacts = Object.fromEntries(rows.map((r) => [r.item, r.v]));
     // 그 자리의 내 글 · 답글 id — 화면이 `수정 · 삭제` 메뉴를 별명이 아닌 id 로 고른다(별명을 바꿔도 맞음)
     out.mine = (await env.DB.prepare("SELECT id FROM items WHERE uid = ? AND key = ? AND deleted = 0 ORDER BY created DESC LIMIT 500").bind(uid, key).all()).results.map((r) => r.id);
+  } else if (feed) {   // 토론방(여러 자리가 섞인 화면) = 자리 없이 최근 표 · 내 글
+    out.reacts = Object.fromEntries((await env.DB.prepare("SELECT item, v FROM reacts WHERE uid = ? ORDER BY created DESC LIMIT 1000").bind(uid).all()).results.map((r) => [r.item, r.v]));
+    out.mine = (await env.DB.prepare("SELECT id FROM items WHERE uid = ? AND deleted = 0 ORDER BY created DESC LIMIT 500").bind(uid).all()).results.map((r) => r.id);
   }
   return out;
 }
@@ -681,6 +738,7 @@ async function admin(env, req, path, now) {
     return { item, edits, reports };
   }
   if (path === "/v1/admin/flush") return { pending: await drain(env, DRAIN) };
+  if (path === "/v1/admin/feed") return { counts: await flushFeeds(env, true) };   // 토론방 모음 파일 전부 다시(처음 한 번 · 손으로)
   // 옛 댓글 옮기기(Firestore → D1) — 제목이 없던 옛 글은 내용 앞 40자를 제목으로
   if (path === "/v1/admin/import") {
     const key = keyOk(b.key);
@@ -717,7 +775,7 @@ async function route(req, env) {
   if (path === "/v1/health") return json({ ok: true });
 
   const uid = await whoami(req, env);
-  if (req.method === "GET" && path === "/v1/me") return json(await me(env, uid, now, url.searchParams.get("key")));
+  if (req.method === "GET" && path === "/v1/me") return json(await me(env, uid, now, url.searchParams.get("key"), url.searchParams.get("feed") === "1"));
   if (req.method === "GET" && path === "/v1/me/items") return json(await myItems(env, uid, Number(url.searchParams.get("before")) || 0, url.searchParams.get("kind")));
   if (req.method === "POST" && path === "/v1/agree") return json(await agree(env, uid, now, await body(req)));
   if (req.method === "PUT" && path === "/v1/profile") return json(await setProfile(env, uid, now, await body(req)));
@@ -733,14 +791,15 @@ async function route(req, env) {
 }
 
 export default {
-  async scheduled(event, env, ctx) {   // wrangler.toml [triggers] — 한국 0시 10분, 전체 회원 세기
-    ctx.waitUntil(countMembers(env, Date.now()));
+  async scheduled(event, env, ctx) {   // wrangler.toml [triggers] — 한국 0시 10분, 전체 회원 세기 · 토론방 모음 파일 전부 다시(NEW 표시 · 빠진 것 맞춤)
+    ctx.waitUntil(countMembers(env, Date.now()).then(() => flushFeeds(env, true)));
   },
-  async fetch(req, env) {
+  async fetch(req, env, ctx) {
     const h = cors(req, env);
     if (req.method === "OPTIONS") return new Response(null, { status: 204, headers: h });
     try {
       const res = await route(req, env);
+      if (FEED_DIRTY.size) { const p = flushFeeds(env).catch((e) => console.error("feed", e && e.stack || e)); if (ctx && ctx.waitUntil) ctx.waitUntil(p); else await p; }   // 응답은 먼저 — 모음 파일은 뒤에서
       for (const [k, v] of Object.entries(h)) res.headers.set(k, v);
       return res;
     } catch (e) {
