@@ -139,8 +139,15 @@ def pair(rec, today=None):
         by_code[d.get("code")].append(d)
     out, c = [], collections.Counter()
     pending_news = []
+    first_push = {}   # 기사 사슬 → 첫 `추진` 줄(88절 Q74: 세부 단계 phase 마다 `추진` 줄이 더 나와도 공시 `시작`과는 첫 줄만 짝)
+    for r in sorted(news, key=lambda x: (x["date"], x["id"])):
+        if r.get("stage") == "추진" and r.get("cid"):
+            first_push.setdefault(r["cid"], r["id"])
     for r in sorted(news, key=lambda x: (x["date"], x["id"])):
         if r["id"] in done:
+            continue
+        if r.get("stage") == "추진" and r.get("cid") and first_push.get(r["cid"]) != r["id"]:
+            c["같은 사슬 뒤 추진"] += 1
             continue
         cs = _chains(r.get("chain"))
         if cs <= NEWS_ONLY:
@@ -212,7 +219,7 @@ def pair(rec, today=None):
     with open(os.path.join(rec, "records", "chain_pairs", "kr_open.json"), "w", encoding="utf-8") as f:
         json.dump(view, f, ensure_ascii=False, indent=0)
     print(f"[기사 ↔ 공시 사슬] 기사가 먼저 {c['기사가 먼저']} · 공시를 옮김 {c['공시를 옮김']} · 못 짝지음 {c['못 짝지음']} · 단계 다름 {c['단계 다름']}"
-          f" · 기사만 {len(pending_news)} · 공시만 {len(only_disc)} (뉴스 전용 {c['뉴스 전용']} · 종목 없음 {c['종목 없음']}) · 새로 적음 {n}")
+          f" · 기사만 {len(pending_news)} · 공시만 {len(only_disc)} (뉴스 전용 {c['뉴스 전용']} · 종목 없음 {c['종목 없음']} · 같은 사슬 뒤 추진 {c['같은 사슬 뒤 추진']}) · 새로 적음 {n}")
     return out
 
 
