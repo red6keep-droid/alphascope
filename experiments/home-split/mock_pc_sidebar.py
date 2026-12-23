@@ -42,6 +42,8 @@ PC_CSS = "\n" + open(os.path.join(HERE, "pc-layout.css"), encoding="utf-8").read
 PC_JS = "\n" + open(os.path.join(HERE, "pc-layout.js"), encoding="utf-8").read()
 
 ROOT = os.path.dirname(os.path.dirname(HERE))
+sys.path.insert(0, os.path.join(ROOT, "experiments"))
+import state_git  # noqa: E402
 # PC 화면 페이지 유형 — 홈과 같은 바탕(지금 테마 미리보기 + 운영 머리 줄 · 메뉴 + PC 규칙)에 유형마다 본문 목업의 글 칸(.post-shell)만 바꿔 끼운다.
 # (파일, 머리 줄 시장, 미리보기 화면 post · list, 본문 목업(experiments/ 아래, list 는 없음), 목업 목록 이름)
 PAGES = [
@@ -91,9 +93,10 @@ def list_rows(n=10):
         log = []
     for h in log:
         try:
-            j = json.loads(subprocess.run(["git", "show", h + ":cards/report.json"], cwd=ROOT,
-                                          capture_output=True, text=True, encoding="utf-8").stdout)
+            j = state_git.json_of(h + ":cards/report.json")
         except ValueError:
+            continue
+        if not j:
             continue
         d = j.get("date")
         if not d or d in seen:

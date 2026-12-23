@@ -142,9 +142,8 @@ def main():
 
 def us_case(px, ctx):
     """미국 보완 확인용 — 블로그의 실제 `엔비디아 급락` 전망(state nvda-state EH-2026-003)에 방송 · 실적일 줄을 더한 모습."""
-    import subprocess
-    raw = subprocess.run(["git", "show", "state/nvda-state:experiments/nvda-report/output/state/records/hypotheses/EH-2026-003.json"],
-                         cwd=K._ROOT, capture_output=True).stdout
+    import state_git
+    raw = state_git.show("state/nvda-state:experiments/nvda-report/output/state/records/hypotheses/EH-2026-003.json")
     if not raw:
         return
     reg = json.loads(raw)

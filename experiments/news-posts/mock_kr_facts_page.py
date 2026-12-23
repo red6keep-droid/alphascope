@@ -14,12 +14,12 @@ AI 0 · 블로그 쓰기 0 — 로컬 HTML 만. 시세 = gh-pages kr.json(코스
 import json
 import os
 import re
-import subprocess
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.dirname(HERE))
 sys.path.insert(0, HERE)
+import state_git  # noqa: E402
 import design_kit as dk  # noqa: E402
 import news_render as NR  # noqa: E402  사건 고르기 · 사실 줄 글 = 리포트와 같은 함수
 sys.path.insert(0, os.path.join(os.path.dirname(HERE), "daily-report"))
@@ -29,9 +29,7 @@ OUT = os.path.join(HERE, "output")
 WRAP = "word-break:normal;overflow-wrap:break-word;"   # 본문 줄바꿈 = 글자 단위 (뉴스 · 시황 본문과 같게)
 
 
-def _git(ref):
-    r = subprocess.run(["git", "show", ref], cwd=HERE, capture_output=True)
-    return json.loads(r.stdout.decode("utf-8")) if r.returncode == 0 and r.stdout else None
+_git = state_git.json_of   # 브랜치 속 JSON 하나 — 없으면 None
 
 
 def load(path=None):

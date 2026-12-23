@@ -15,6 +15,8 @@ import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(HERE))
+sys.path.insert(0, os.path.join(ROOT, "experiments"))
+import state_git  # noqa: E402
 OUT = os.path.join(HERE, "output")
 
 FILES = {"us": "mock_home_us.html", "kr": "mock_home_kr.html"}
@@ -133,13 +135,13 @@ def split_html(src, mkt, files=FILES):
     # 업종 종목 탭 자료 = 간단 종목 실행이 올린 목록 파일(원격 브랜치 quick-us · quick-kr 의 _lists.json, `git fetch origin quick-us quick-kr` 뒤) (2026-11-18)
     lists = {}
     for m in ("us", "kr"):
-        r = subprocess.run(["git", "show", f"origin/quick-{m}:{m}/_lists.json"], capture_output=True, cwd=ROOT)
-        if r.returncode == 0:   # 업종 이름은 build_lists.sector11 로 다시 맞춘다 — 원격 파일이 고치기 전 판이어도 목업은 고친 뒤 모습 (2026-11-18)
+        raw = state_git.show(f"origin/quick-{m}:{m}/_lists.json")
+        if raw is not None:   # 업종 이름은 build_lists.sector11 로 다시 맞춘다 — 원격 파일이 고치기 전 판이어도 목업은 고친 뒤 모습 (2026-11-18)
             import json as _j
             sys.path.insert(0, os.path.join(ROOT, "experiments", "stock-lists"))
             sys.path[:0] = [os.path.join(ROOT, "experiments"), os.path.join(ROOT, "experiments", "stock-radar"), os.path.join(ROOT, "experiments", "kr-stocks")]
             import build_lists as BL
-            d = _j.loads(r.stdout.decode("utf-8"))
+            d = _j.loads(raw.decode("utf-8"))
             for x in d.get("rows", []):
                 x["s"] = BL.sector11(x.get("s"))
             lists[m] = _j.dumps(d, ensure_ascii=False)
