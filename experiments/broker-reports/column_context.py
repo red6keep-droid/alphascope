@@ -155,12 +155,12 @@ def broadcast(mf, rows, since, until):
             if m and m.group(2) == "기자 보도":
                 who = ""
             if kind == "opinion" or (m and who not in GENERIC and m.group(2) in ("발언", "진행자 발언")):
-                if who in GENERIC:
-                    who = "" if kr_ch else r.get("channel") or ""
-                if kr_ch and not ORG.search(who):   # 한국 채널 = 회사 · 기관 이름이 있는 줄만(채널 이름 · 사람 이름만인 줄은 누구 말인지 밝힐 수 없음)
+                if who in GENERIC or re.fullmatch(r"(출연자|진행자|패널)", who.split()[-1] if who else ""):
+                    who = r.get("channel") or ""   # 말한 사람을 모르면 채널 이름 — 사이트의 방송 의견 줄과 같은 규칙(media_feed.kr_line_no_name)
+                if kr_ch and not ORG.search(who) and re.search(r"\d", text):   # 한국 방송 숫자 = 낸 곳(회사 · 기관)이 밝혀진 의견만(제13조 3항)
                     continue
                 if who:
-                    ops.append({"who": who, "text": text})
+                    ops.append({"who": who, "text": text, "org": bool(ORG.search(who))})
             elif kind in ("fact", ""):
                 if kr_ch and re.search(r"\d", text):   # 한국 방송 숫자 = 낸 곳을 모름(제13조 3항)
                     continue

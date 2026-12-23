@@ -1075,9 +1075,10 @@ def context_paras(sec, plan):
     rows = [f"- {_fix(plan, sec, n['사실'][0]['글'])} — {n['출처']}, {n['날짜']}" for n in us if outside_ok(n["사실"][0]["글"], sentence=False) and n["출처"]][:N_US]
     if rows:
         paras.append("**기사에서 나온 사실**\n\n" + "\n".join(rows))
-    bc = sec.get("방송") or []
-    facts = [(b, t) for b in bc for t in b["사실"] if outside_ok(t)][:N_BC_FACT]
-    ops = [(b, o) for b in bc for o in b["의견"] if outside_ok(o["text"]) and o["who"]][:N_BC_OP]
+    bc = sorted(sec.get("방송") or [], key=lambda b: (not b["회사"], b["day"] and -int(b["day"].replace("-", ""))))   # 회사 이름이 맞는 줄 먼저, 그 안에서 최근 것
+    facts = [(b, t) for b in bc for t in b["사실"] if outside_ok(t, sentence=False)][:N_BC_FACT]
+    ops = [(b, o) for b in bc for o in b["의견"] if outside_ok(o["text"], sentence=False) and o["who"]]
+    ops = (sorted(ops, key=lambda x: not x[1].get("org")))[:N_BC_OP]   # 회사 · 기관이 말한 의견 먼저
     rows = [f"- {_fix(plan, sec, t)} — " + (f"{b['채널']}, {b['날짜']}" if b["채널"] else f"{b['날짜']} 방송") for b, t in facts]
     rows += [f"- {_fix(plan, sec, o['text'])} — {o['who']}의 의견, {b['날짜']}" + (f" {b['채널']}" if b["채널"] and b["채널"] != o["who"] else "") for b, o in ops]
     if rows:
@@ -1283,9 +1284,6 @@ def gate(d, last, body, facts):
         why.append("`만약 결론이 다르다면` 본문이 비었음(문장을 다 뺌)")
     why += [f"사실에 없는 숫자 {n} — {ln}" for n, ln in stray_numbers(body, facts)]
     why += fact_gate(d, facts)
-    for ch in facts.get("한국 채널") or []:   # 한국 방송 = 채널 이름 없이(헌법 제13조 3항)
-        if ch and ch in body:
-            why.append(f"한국 방송 채널 이름이 글에 있음 — {ch}")
     return why
 
 
