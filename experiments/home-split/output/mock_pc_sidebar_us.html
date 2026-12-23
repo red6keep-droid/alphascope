@@ -8900,7 +8900,7 @@ window.asTitleBack = function (ev, fallback) {
   if (window.MutationObserver) new MutationObserver(later).observe(document.body, { childList: true, subtree: true });
   /* 본문 글자 = PC 에서 한 단계(1px) 크게(12-23). 본문 안(.post-body)만 · 그래프 안 글자(svg) 제외.
      본문 크기(16)와 같은 작은 제목(굵기 500 이상 · 그 줄에 제목 글자만 · 탭 · 버튼 · 링크 제외) = 두 단계(18) · 굵게, 나머지 글자 = 한 단계, 20 이상(가장 큰 기사 제목 22) = 그대로.
-     구획 제목(h2 — 맨 위 기사 제목 h2[data-headline] 제외 · 카드 제목 `한눈에 보기` 포함)과 아이콘 소제목([data-sub]) = 위에서 두 단계 더(12-23).
+     구획 제목(h2 — 맨 위 기사 제목 h2[data-headline] 제외 · 카드 제목 `한눈에 보기` 포함)과 아이콘 소제목([data-sub]) = 위에서 두 단계 더 · 그 앞 아이콘 20% 크게(12-23).
      행간은 같은 비율로. 글 속 글자 크기가 인라인 · 테마 규칙에 흩어져 있어 CSS 대신 잰 값으로 바꾸고, 본문이 바뀌면(탭 · 목록 불러오기) 되돌린 뒤 다시 잰다.
      카드 안쪽 여백 = 강조 카드 기준(위 · 아래 18 · 왼쪽 24 · 오른쪽 18, 12-23): 테두리나 색 바탕 + 둥근 모서리가 있고 본문 폭 절반 이상인 맨 바깥 카드(안쪽 여백이 있는 것). 버튼 · 기준 안내 줄 · 여백 0 인 줄 목록 카드는 그대로 */
   var FS = [], fsT = 0, fsOn = false, QSEL = '.post-body div[style*="border-radius:10px;padding:18px 14px"] > details > summary > span > span:first-child';
@@ -8938,6 +8938,11 @@ window.asTitleBack = function (ev, fallback) {
       put(x[0], 'font-size', x[2] + 'px');
       if (x[3]) put(x[0], 'line-height', Math.round(x[3] * x[2] / x[1] * 2) / 2 + 'px');
       if (x[4]) put(x[0], 'font-weight', '700');
+    });
+    /* 아이콘 + 제목(구획 · 카드 제목 · 아이콘 소제목) = 제목을 두 단계 키운 만큼 아이콘도 20% 크게 — 글자 없는 맨 바깥 아이콘 틀(svg · img 를 품은 것)에 zoom, 안의 그림까지 같은 비율 */
+    [].forEach.call(document.querySelectorAll('.post-body h2:not([data-headline]), .post-body [data-sub]'), function (t) {
+      var ic = [].filter.call(t.querySelectorAll('*'), function (e) { return !e.closest('[data-tip]') && !e.textContent.trim() && (/^(svg|IMG)$/.test(e.tagName) || e.querySelector('svg, img')) && !(e.parentElement && e.parentElement.closest('svg')); });
+      ic.filter(function (e) { return !ic.some(function (o) { return o !== e && o.contains(e); }); }).forEach(function (e) { put(e, 'zoom', '1.2'); });
     });
     cards.forEach(function (c) { put(c, 'padding-top', '18px'); put(c, 'padding-bottom', '18px'); put(c, 'padding-left', '24px'); put(c, 'padding-right', '18px'); });
     fsOn = true;
