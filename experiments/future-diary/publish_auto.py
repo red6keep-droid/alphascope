@@ -87,8 +87,9 @@ def render(MFD, md, fx, mat):
     return title, body
 
 
-def bold_of(title, groups):
-    """홈 카드 굵게 = 제목에 나온 묶음 이름(`주제:` 떼고) 가운데 첫 것, 없으면 쉼표 앞."""
+def bold_of(title, groups, names=()):
+    """홈 카드 굵게 = 제목에 나온 묶음 이름(`주제:` 떼고) 가운데 가장 긴 것,
+    없으면 제목에 나온 회사 이름(`과` · `·` 로 바로 이어지면 한 구간, 예: `SK텔레콤과 KT`), 그것도 없으면 쉼표 앞."""
     words = []
     for g in groups:
         w = g.split(":", 1)[-1].split("(")[0].strip()
@@ -96,6 +97,17 @@ def bold_of(title, groups):
     hit = [w for w in dict.fromkeys(words) if len(w) >= 2 and w in title]
     if hit:
         return max(hit, key=len)
+    spans = sorted({(title.find(n), title.find(n) + len(n)) for n in names if n and n in title})
+    if spans:
+        a, b = spans[0]
+        for s, e in spans[1:]:   # 이름 사이가 `과 ` · `와 ` · `·` · `, ` 처럼 짧게 이어질 때만 한 구간으로
+            if s < b:
+                b = max(b, e)
+            elif title[b:s] in ("과 ", "와 ", "·", ", ", " · ", "과", "와"):
+                b = e
+            else:
+                break
+        return title[a:b]
     return title.split(",")[0] if "," in title else ""
 
 
@@ -190,7 +202,7 @@ def main():
         cut = f"col_{icon}.webp" if icon else __import__("column_draft").CUT[run["char"]] + ".webp"
         run["icon"] = icon or ""
         auto[f"auto-{run['date']}-{run['pick']}"] = {"url": url, "title": title, "slug": run["slug"], "published": today, "q": title,
-                                                     "bold": bold_of(title, run["groups"]), "img": {"kr": cut, "us": cut}, "char": run["char"],
+                                                     "bold": bold_of(title, run["groups"], [m["이름"] for b in fx["facts"]["묶음"] for m in b["주가 등락"]]), "img": {"kr": cut, "us": cut}, "char": run["char"],
                                                      **({"size": CI.SIZE} if icon else {}),
                                                      "broker_groups": run["groups"], "lead": run.get("lead", "")}
         rec_dir = os.path.join(os.path.dirname(a.state), "records", "future")
