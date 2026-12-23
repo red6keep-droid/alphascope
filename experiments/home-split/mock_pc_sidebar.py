@@ -228,9 +228,6 @@ NOTABLE_PATCH = [
 ]
 
 
-LIST_MOCKS = {"mock_pc_column_list.html", "mock_pc_forecast_list.html", "mock_pc_stock_lists.html"}   # 목록 페이지 = 운영은 주소로 body.pc-list-page(pc-layout.js), 목업은 여기서
-
-
 def build(mkt, pv, view="home", dst=None, src=None, title=None):
     """미리보기(pv) → 시장 하나(mkt)의 PC 목업: 운영 머리 줄 · 메뉴로 바꾸고, 공개 자료를 진짜로 읽고, PC 규칙(CSS · JS)을 더한다.
     view = home(홈) · post(글 칸을 src 본문 목업 것으로) · list(글 목록)."""
@@ -244,8 +241,7 @@ def build(mkt, pv, view="home", dst=None, src=None, title=None):
     h, n1 = re.subn(r'<header class="navbar">.*?</header>', lambda m: head, pv, count=1, flags=re.S)
     # 글 화면 = 처음부터 item-view(운영 블로거와 같게) — 미리보기는 화면 고르기(setView)가 테마 스크립트보다 늦게 붙여, 공유 버튼을 제목 줄로 옮기는 스크립트가 그냥 지나갔다
     h, n2 = re.subn(r'<body data-pv-view="home"', '<body data-pv-view="' + view + '"' + (' data-home-mkt="' + mkt + '"' if view == "home" else '')
-                    + ' class="' + ('item-view no-dashboard' if view == "post" else '') + (' pc-menu-right' if MENU_RIGHT else '')
-                    + (' pc-list-page' if dst and os.path.basename(dst) in LIST_MOCKS else '') + '"', h, count=1)
+                    + ' class="' + ('item-view no-dashboard' if view == "post" else '') + (' pc-menu-right' if MENU_RIGHT else '') + '"', h, count=1)
     assert n1 and n2 and FETCH in h, f"미리보기 구조가 다름 (머리 줄 {n1} · body {n2} · fetch {FETCH in h})"
     assert PV_VIEW in h, "미리보기 화면 고르기 코드가 바뀜 — PV_VIEW 를 다시 맞출 것"
     h = h.replace(PV_VIEW, "setView('" + view + "');   /* PC 목업 — 화면 고정(앞서 본 화면 기억 · 주소 #home 을 따르지 않게) */", 1)
