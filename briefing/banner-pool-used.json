@@ -26,5 +26,12 @@
 "mood": "flat",
 "subject_tag": "industry",
 "file": "kr-flat-06-overcast-logistics.webp"
+},
+{
+"date": "2026-12-24",
+"slot": "am",
+"mood": "up",
+"subject_tag": "industry",
+"file": "us-up-07-bright-industry.webp"
 }
 ]
