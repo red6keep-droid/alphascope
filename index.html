@@ -2112,6 +2112,9 @@ body, body * { word-break: normal !important; overflow-wrap: break-word !importa
   .post-body figure.cm-fig, .post-body figure.cm-fig img { border-radius: 10px; overflow: hidden; }   /* 시황 · 주간 시황 배너 = 카드와 같은 둥근 모서리 10(12-23) */
   /* 글 제목(강좌 · 뉴스 · 칼럼 · 증시 전망 · Hot Issue — JS 가 data-pcw 를 붙임) = Noto Sans KR 900. 테마의 글 속 글꼴 규칙([style*=font-family]:not():not())보다 앞서게 속성을 겹쳐 쓴다 */
   html body .post-body [data-pcw][data-pcw][data-pcw][data-pcw] { font-family: 'Noto Sans KR', sans-serif !important; }
+  /* 캐릭터 카드(색 바탕 + 캐릭터 + 한 마디 — 주식 공부 · 소개 등 course render char 꼴) = 캐릭터와 글을 한 덩어리로 카드 가운데(12-23) */
+  html body .post-body div[style^="display:flex;align-items:center;gap:14px;margin:32px 0;padding:16px 18px;border-radius:16px;background:"] { justify-content: center !important; padding-right: 24px !important; }   /* 좌우 여백 같게(24) — 정가운데 */
+  .post-body div[style^="display:flex;align-items:center;gap:14px;margin:32px 0;padding:16px 18px;border-radius:16px;background:"] > span:last-child { flex: 0 1 auto !important; }
   /* 증시 시황 — 배너 아래 +30(16 → 46) · 아이콘 + 구획 제목 위 +20(43 → 63), 12-23 */
   .post-body figure.cm-fig { margin-bottom: 46px !important; }
   .post-body:has(figure.cm-fig) h2[style*="margin:43px 0 11px"] { margin-top: 63px !important; }
