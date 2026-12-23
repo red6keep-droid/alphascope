@@ -81,6 +81,8 @@
   .post-body [style*="margin:0 -5px"] { margin-left: 0 !important; margin-right: 0 !important; }
   .post-body .ct-box { margin-left: 0 !important; margin-right: 0 !important; }
   .post-body figure.cm-fig, .post-body figure.cm-fig img { border-radius: 10px; overflow: hidden; }   /* 시황 · 주간 시황 배너 = 카드와 같은 둥근 모서리 10(12-23) */
+  /* 글 제목(강좌 · 뉴스 · 칼럼 · 증시 전망 · Hot Issue — JS 가 data-pcw 를 붙임) = Noto Sans KR 900. 테마의 글 속 글꼴 규칙([style*=font-family]:not():not())보다 앞서게 속성을 겹쳐 쓴다 */
+  html body .post-body [data-pcw][data-pcw][data-pcw][data-pcw] { font-family: 'Noto Sans KR', sans-serif !important; }
   /* 증시 시황 — 배너 아래 +30(16 → 46) · 아이콘 + 구획 제목 위 +20(43 → 63), 12-23 */
   .post-body figure.cm-fig { margin-bottom: 46px !important; }
   .post-body:has(figure.cm-fig) h2[style*="margin:43px 0 11px"] { margin-top: 63px !important; }

@@ -3792,6 +3792,8 @@ body, body * { word-break: normal !important; overflow-wrap: break-word !importa
   .post-body [style*="margin:0 -5px"] { margin-left: 0 !important; margin-right: 0 !important; }
   .post-body .ct-box { margin-left: 0 !important; margin-right: 0 !important; }
   .post-body figure.cm-fig, .post-body figure.cm-fig img { border-radius: 10px; overflow: hidden; }   /* 시황 · 주간 시황 배너 = 카드와 같은 둥근 모서리 10(12-23) */
+  /* 글 제목(강좌 · 뉴스 · 칼럼 · 증시 전망 · Hot Issue — JS 가 data-pcw 를 붙임) = Noto Sans KR 900. 테마의 글 속 글꼴 규칙([style*=font-family]:not():not())보다 앞서게 속성을 겹쳐 쓴다 */
+  html body .post-body [data-pcw][data-pcw][data-pcw][data-pcw] { font-family: 'Noto Sans KR', sans-serif !important; }
   /* 증시 시황 — 배너 아래 +30(16 → 46) · 아이콘 + 구획 제목 위 +20(43 → 63), 12-23 */
   .post-body figure.cm-fig { margin-bottom: 46px !important; }
   .post-body:has(figure.cm-fig) h2[style*="margin:43px 0 11px"] { margin-top: 63px !important; }
@@ -4002,6 +4004,8 @@ body, body * { word-break: normal !important; overflow-wrap: break-word !importa
   .post-body [style*="margin:0 -5px"] { margin-left: 0 !important; margin-right: 0 !important; }
   .post-body .ct-box { margin-left: 0 !important; margin-right: 0 !important; }
   .post-body figure.cm-fig, .post-body figure.cm-fig img { border-radius: 10px; overflow: hidden; }   /* 시황 · 주간 시황 배너 = 카드와 같은 둥근 모서리 10(12-23) */
+  /* 글 제목(강좌 · 뉴스 · 칼럼 · 증시 전망 · Hot Issue — JS 가 data-pcw 를 붙임) = Noto Sans KR 900. 테마의 글 속 글꼴 규칙([style*=font-family]:not():not())보다 앞서게 속성을 겹쳐 쓴다 */
+  html body .post-body [data-pcw][data-pcw][data-pcw][data-pcw] { font-family: 'Noto Sans KR', sans-serif !important; }
   /* 증시 시황 — 배너 아래 +30(16 → 46) · 아이콘 + 구획 제목 위 +20(43 → 63), 12-23 */
   .post-body figure.cm-fig { margin-bottom: 46px !important; }
   .post-body:has(figure.cm-fig) h2[style*="margin:43px 0 11px"] { margin-top: 63px !important; }
@@ -8970,7 +8974,7 @@ window.asTitleBack = function (ev, fallback) {
       var q = e.closest(QSEL);   /* 강조 카드 질문 글자(질문 크기 그대로인 것) = CSS 가 정한다(닫힘 18 · 열림 20) */
       if (q && (e === q || getComputedStyle(e).fontSize === getComputedStyle(q).fontSize)) return;
       var s = parseFloat(cs.fontSize), w = parseInt(cs.fontWeight, 10) || 400, lh = parseFloat(cs.lineHeight);
-      if (s >= 18 && e.closest(ART)) { todo.push([e, s, 24, lh, false, true]); return; }   /* 글 제목(강좌 · 뉴스 · 칼럼 · 증시 전망) = 두 단계 크게 24 · 아주 굵게 */
+      if (s >= 18 && e.closest(ART)) { todo.push([e, s, 32, lh, false, true]); return; }   /* 글 제목(강좌 · 뉴스 · 칼럼 · 증시 전망 · Hot Issue) = 32 · Noto Sans KR 900(나눔바른고딕은 700까지), 행간은 같은 비율 */
       if (!s || s >= 20) return;
       var to = s + 1, bold = false;
       if (s === 16 && w >= 500 && t.length <= 40 && /[가-힣A-Za-z]/.test(t) && !e.closest('button, a, [role="tab"], .rt-tabs')) { var b = blockOf(e); if (b && b.textContent.trim() === e.textContent.trim()) { to = 18; bold = true; } }
@@ -8982,7 +8986,7 @@ window.asTitleBack = function (ev, fallback) {
       pcMark(x[0], 'data-pcfs', x[2], 'font-size: ' + x[2] + 'px !important;');
       if (x[3]) { var l = Math.round(x[3] * x[2] / x[1] * 2) / 2; pcMark(x[0], 'data-pclh', l, 'line-height: ' + l + 'px !important;'); }
       if (x[4]) pcMark(x[0], 'data-pcb', '1', 'font-weight: 700 !important;');
-      if (x[5]) pcMark(x[0], 'data-pcw', '900', 'font-weight: 900 !important; letter-spacing: -0.5px !important; -webkit-text-stroke: 0.7px currentColor; paint-order: stroke fill;');
+      if (x[5]) pcMark(x[0], 'data-pcw', '900', 'font-weight: 900 !important; letter-spacing: -0.5px !important;');
     });
     /* 아이콘 + 제목(맨 위 기사 제목 · 구획 · 카드 제목 · 아이콘 소제목) = 제목을 두 단계 키운 만큼 아이콘도 20% 크게 — 글자 없는 맨 바깥 아이콘 틀(svg · img 를 품은 것)에 zoom, 안의 그림까지 같은 비율 */
     var icons = [];
