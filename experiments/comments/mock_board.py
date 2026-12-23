@@ -157,6 +157,9 @@ body:has(.bd-rooms) .pr-sticky{border-bottom:0;}   /* 제목 줄 아래 구분�
 .comments .bd-list:not([data-cur="all"]) .bd-tag-room + .cv-main .cv-title{margin-top:1px;}   /* 라벨 ~ 제목 = 6(cv-main 2 와 겹쳐 큰 값 하나) — 이름 줄 ~ 라벨 4 */
 .comments .bd-tag{display:block;width:fit-content;max-width:calc(100% - 31px);box-sizing:border-box;overflow:hidden;text-overflow:ellipsis;margin:4px 0 0 31px;padding:4px 6px 3px;border-radius:4px;background:#F3F4F6;font-size:14px;line-height:1;font-weight:400;color:#4B5563;text-decoration:none;white-space:nowrap;}   /* 회색 면 라벨(외곽선 없음, 내 프로필 `어느 글` 라벨 색) · 글자 = 뉴스 라벨 dk.pill 14px */
 .cc-page.bd-page{margin-top:0;}
+/* 한 댓글 화면(토론방에서 연 이슈 · 전망 · 뉴스 · 주식 공부 댓글) = 댓글 제목 위 같은 라벨에 그 글 이름 — 이름 줄 ~ 라벨 14 · 라벨 ~ 제목 6, 왼쪽 선 = 제목 */
+.comments .bd-tag.cv-plabel{margin:14px 0 0;max-width:100%;}
+.comments .cv-plabel + .cv-ptitle{margin-top:6px;}
 .cv-item[hidden]{display:none;}
 .comments .bd-list > .cv-item.bd-first{border-top:0;}
 .bd-where .cv-sym-row small{margin-left:auto;padding-left:12px;font-size:13px;line-height:19px;color:#6B7280;white-space:nowrap;}

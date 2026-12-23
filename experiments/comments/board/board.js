@@ -295,6 +295,15 @@
     if (o.h) s += '&h=' + encodeURIComponent(o.h);   // 맨 위 큰 제목(Hot Issue · 증시 전망 · Newfact 기사)
     return s;
   }
+  // 댓글이 달린 글 주소 = 쓴 곳(where) → 받은 주소(u, 목록 기본 주소가 아니면) → 열쇠로 아는 주소(리포트 · 고정 페이지 · 종목). 모르면 ''
+  function postHref(key, where, u) {
+    var w = safePath(((where && where.url) || '').replace(/^https:\/\/(www\.)?newfact\.app/, '').replace(/[?&]m=1$/, ''));
+    if (w) return w;
+    if (u && u !== backOf(key)) return u;
+    var m = /^(kr-report|post-us-stock-market-report)-(\d{4})-(\d{2})-(\d{2})$/.exec(key);
+    if (m) return '/' + m[2] + '/' + m[3] + '/' + (m[1] === 'kr-report' ? 'korea' : 'us') + '-stock-market-report-' + m[2] + '-' + m[3] + '-' + m[4] + '.html';
+    return /^(p|stock)-/.test(key) ? backOf(key) : '';
+  }
   function safePath(u) { return typeof u === 'string' && /^\/(?![\/\\])/.test(u) ? u : ''; }
 
   // ---------------------------------------------------------------- 조각 (목업 head · item · reacts · rich · card 와 같은 HTML)
@@ -447,12 +456,13 @@
   }
 
   // ---------------------------------------------------------------- 제목 줄 · 돌아가기 (테마 고정 제목 줄을 그대로 쓰고 글자만 바꾼다)
-  function setTitle(main, sub) {
+  function setTitle(main, sub, href) {   // href = 제목을 누르면 그 글로(토론방에서 온 한국 · 미국 증시 · 종목 댓글)
     var h = q('.post-outer-container .post-title') || q('.post-title');
     if (!h) return;
     var host = q('.post-title-label', h) || h, s = q('.post-title-sub', host);
-    if (s && s.textContent === sub && host.firstChild && host.firstChild.nodeValue === main) return;
+    if (s && s.textContent === sub && host.firstChild && host.firstChild.textContent === main && (host.firstChild.nodeType === 3) === !href) return;
     host.textContent = main;
+    if (href) { var a = D.createElement('a'); a.href = href; a.textContent = main; a.style.cssText = 'color:inherit;text-decoration:none;'; host.textContent = ''; host.appendChild(a); }
     s = D.createElement('span'); s.className = 'post-title-sub'; s.style.cssText = 'position:relative;top:1px;'; s.textContent = sub;
     host.appendChild(s);
     D.title = main + ' ' + sub;
@@ -1673,6 +1683,12 @@
       }
       if (!j || !j.post) { root.innerHTML = '<div class="comments is-open cc-page">' + status('지워졌거나 없는 댓글입니다.') + '</div>'; return; }
       var jm = jthread(j), p = jm.post, reps = jm.replies;
+      if (!ctx.bar && p.where && !ctx.titleHref) { ctx.titleHref = postHref(ctx.key, p.where, ctx.u); if (ctx.titleHref) setTitle(ctx.title || '댓글', '댓글', ctx.titleHref); }
+      var plab = '';
+      if (ctx.bar) {   // 댓글 제목 위 라벨 = 그 글 이름(한 줄, 길면 …) · 누르면 그 글(주소를 모르면 글자만)
+        var pn = ctx.plabel || (p.where && p.where.label) || '', ph = postHref(ctx.key, p.where, ctx.u);
+        if (pn) plab = ph ? '<a class="bd-tag cv-plabel" href="' + esc(ph) + '">' + esc(pn) + '</a>' : '<span class="bd-tag cv-plabel">' + esc(pn) + '</span>';
+      }
       if (VIEW.thread && VIEW.thread.post.id === p.id) { p = VIEW.thread.post; reps = VIEW.thread.replies; }   // 다시 그릴 때 = 고친 것 그대로
       VIEW.thread = { post: p, replies: reps };
       var find = function (id) { return id === p.id ? p : reps.filter(function (r) { return r.id === id; })[0]; };
@@ -1680,7 +1696,7 @@
         var host = D.createElement('div'); root.textContent = ''; root.appendChild(host);
         var n = p.replies != null ? p.replies : reps.length;
         var top = (p.hidden || p.deleted) ? '<ol class="cv-list">' + goneRow(p, '') + '</ol>'
-          : head(p) + menuBox(p) + '<h1 class="cv-ptitle">' + esc(p.title || '') + '</h1><p class="cv-ptext">' + rich(p.text) + '</p>' + stock(p.sym, 'a')
+          : head(p) + menuBox(p) + plab + '<h1 class="cv-ptitle">' + esc(p.title || '') + '</h1><p class="cv-ptext">' + rich(p.text) + '</p>' + stock(p.sym, 'a')
             + '<div class="cv-big-react">' + reacts(p) + '</div>';
         var rows = reps.map(function (r) {
           if (r.hidden || r.deleted) return goneRow(r, '');
@@ -1731,7 +1747,8 @@
   function feedLink(it, thread) { var ft = feedTitle(it); return pageUrl({ k: it.key, c: thread ? it.id : '', t: ft.t, u: feedPath(it), h: ft.h }); }
   function feedTag(it) {
     var day = it.room === 'kr' || it.room === 'us', t = day ? (it.room === 'kr' ? '한국증시' : '미국증시') : it.label;
-    return t ? '<a class="bd-tag' + (day ? ' bd-tag-room' : '') + '" href="' + esc(feedLink(it, false)) + '" aria-label="' + esc(it.label || t) + ' 댓글 보기">' + esc(t) + '</a>' : '';
+    var go = day ? '' : postHref(it.key, it.where, '');
+    return t ? '<a class="bd-tag' + (day ? ' bd-tag-room' : '') + '" href="' + esc(go || feedLink(it, false)) + '" aria-label="' + esc(it.label || t) + (go ? ' 글 보기' : ' 댓글 보기') + '">' + esc(t) + '</a>' : '';
   }
   function feedRow(it) { return item(it, feedLink(it, true)).replace('<a class="cv-main"', feedTag(it) + '<a class="cv-main"'); }
   function feedTop(items) {
@@ -1895,10 +1912,16 @@
     var u = safePath(sp.get('u'));
     var ctx = { key: key, c: /^[a-z0-9]{8,24}$/.test(c) ? c : '', title: t, src: u || backOf(key), img: safeImg(sp.get('i') || ''), head: (sp.get('h') || '').slice(0, 120) };
     if (u) ctx.where = { url: 'https://www.newfact.app' + u, label: (ctx.head || t).slice(0, 40) };   // 어느 글에서 썼는지(글에서 왔을 때만)
+    // 한 댓글 화면(12-23): 이슈 · 전망 · 뉴스 · 주식 공부 = 제목 줄은 종류 이름, 댓글 제목 위 라벨 = 그 글 이름(누르면 그 글).
+    // 한국 · 미국 증시 · 종목 = 제목 줄이 곧 그 글 이름 → 제목 줄을 누르면 그 글
+    var rm = roomOf(key), KIND_T = { issue: 'Hot Issue', forecast: '증시 전망', news: '뉴스', study: '주식 공부' };
+    ctx.u = u;
+    if (ctx.c && KIND_T[rm]) { ctx.bar = KIND_T[rm]; ctx.plabel = ctx.head || (t === KIND_T[rm] || t === 'Newfact 기사' ? '' : t); }
+    else if (ctx.c) ctx.titleHref = postHref(key, null, u);
     root.setAttribute('data-nf-page', '');
     var listUrl = pageUrl({ k: key, t: sp.get('t') || '', u: u, i: ctx.img, h: ctx.head });
     function chrome() {
-      if (ctx.c) { setTitle(t || '댓글', '댓글'); setBack(root, listUrl, '댓글 보기로'); }
+      if (ctx.c) { setTitle(ctx.bar || t || '댓글', '댓글', ctx.titleHref); setBack(root, listUrl, '댓글 보기로'); }
       else {
         setTitle(t || '댓글 보기', t ? '댓글 보기' : ''); setBack(root, ctx.src, '돌아가기');
         var sm = /^stock-(.+)$/.exec(ctx.key); if (sm && t) stockMark(sm[1]);
