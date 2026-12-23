@@ -675,7 +675,7 @@ def main():
     pieces = load_pieces(links)
     for f in files:
         k = files.index(f)
-        nxt = links[os.path.basename(files[k + 1])] if k + 1 < len(files) and re.match(r"(착각|입문)-\d", os.path.basename(files[k + 1])) else "#"   # 다음 편 카드 = 다음 파일 목업 (아직 없으면 #). 편 번호 없는 파일(착각-기준.md = 기준 페이지)은 다음 편이 아니다 (2026-11-21) · 입문 과정 폴더(강좌-입문, 인자로 줌)의 `입문-NN` 도 편 (2026-11-22)
+        nxt = links[os.path.basename(files[k + 1])] if k + 1 < len(files) and re.match(r"(착각|입문|흐름)-\d", os.path.basename(files[k + 1])) else "#"   # 다음 편 카드 = 다음 파일 목업 (아직 없으면 #). 편 번호 없는 파일(착각-기준.md = 기준 페이지)은 다음 편이 아니다. 입문(강좌-입문) · 큰 흐름 읽기(강좌-큰흐름) 폴더는 인자로 준다
         global CUR_FILE
         CUR_FILE = os.path.basename(f)
         is_basis = CUR_FILE == PIECE_SRC
