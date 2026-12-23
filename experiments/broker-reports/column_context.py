@@ -269,10 +269,17 @@ def attach(mat, ctx):
                     news.append(dict(e, about=hit, facts=fs or e["facts"]))
                 elif e["sector"] == g["group"] or g["group"] in e["targets"] or word_hit(g["group"], e["event"] or "", names_all):
                     news.append(dict(e, about=[]))
+            co = {kr_name(c) for c in codes} | set(names)   # 이 업종 회사 이름
             for b in ctx.get("broadcast", []):
                 hit = sorted(set(b["codes"]) & codes)
-                if hit or (b["korea"] and word_hit(g["group"], b["topic"] or "", names_all)):
+                if hit:
                     bc.append(dict(b, about=[n for n, c in names.items() if c in hit]))
+                elif b["korea"] and word_hit(g["group"], b["topic"] or "", names_all):
+                    # 업종 낱말로만 맞은 주제(`방산 및 전력기기 실적 전망`) = 이 업종 이름이나 이 업종 회사 이름이 든 줄만
+                    mine = lambda t: g["group"] in t or any(n and n in t for n in co)   # noqa: E731
+                    fs, ops = [t for t in b["facts"] if mine(t)], [o for o in b["opinions"] if mine(o["text"])]
+                    if fs or ops:
+                        bc.append(dict(b, facts=fs, opinions=ops, about=[n for n in names if any(n in t for t in fs + [o["text"] for o in ops])]))
             have = {(r.get("broker"), str(r.get("stock_code") or "")[:6], r.get("date")) for r in g.get("reports") or []}
             name_of = {c: n for n, c in names.items()}
             for t in ctx.get("kr_targets", []):

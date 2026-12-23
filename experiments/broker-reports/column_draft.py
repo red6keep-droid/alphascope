@@ -1045,6 +1045,8 @@ def outside_ok(t, sentence=True):
     t = (t or "").strip()
     if not t or len(t) > 140 or (sentence and not t.endswith("다.")):
         return False
+    if re.search(r"(으로|하며|하고|되며|되고|및|를|을|면서)$", t.rstrip(".")):   # 요약 줄이 중간에 끊긴 것(`…분기가 될 것으로`)
+        return False
     if any(w and w in t for w in avoid_words()) or UPDOWN.search(t) or ADVICE.search(t) or NO_LABEL.search(t):
         return False
     return not re.search(r"[\"'“”‘’`|\[\]⟦⟧*=!]", t)
