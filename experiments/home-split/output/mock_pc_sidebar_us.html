@@ -8997,8 +8997,8 @@ window.asTitleBack = function (ev, fallback) {
     [].forEach.call(c.querySelectorAll('button, img, [style*="width:31px"], [aria-hidden="true"]:not(svg *)'), function (e) { add(e.getBoundingClientRect()); });   /* 아이콘 동그라미(aria-hidden)도 글자처럼 */
     return v[0] < 1e9 ? v : null;
   }
-  /* 글 제목 — 강좌 · 칼럼(맨 위 h1) · Newfact 뉴스(맨 위 기사 제목) · 증시 전망 글(맨 위 질문 제목) */
-  var ART = '[data-course-title] h1, h2[data-headline], [data-head-title="증시 전망 보기"] > h2:first-child';
+  /* 글 제목 — 강좌 · 칼럼(맨 위 h1) · Newfact 뉴스(맨 위 기사 제목) · 증시 전망 글 · Hot Issue(맨 위 질문 제목) */
+  var ART = '[data-course-title] h1, h2[data-headline], [data-head-title="증시 전망 보기"] > h2:first-child, [data-head-title="Hot Issue"] > h2:first-child';
   /* 주요 인물 발언 목록 · 인물 상세 = 보이는 첫 강조 카드를 펼쳐 둔다(PC, 12-23). 한 번 펼친 카드는 독자가 닫으면 그대로 */
   function openFirst() {
     if (!pc.matches || !document.querySelector('.post-body [data-people-list]')) return;
@@ -9031,7 +9031,7 @@ window.asTitleBack = function (ev, fallback) {
       pcMark(x[0], 'data-pcfs', x[2], 'font-size: ' + x[2] + 'px !important;');
       if (x[3]) { var l = Math.round(x[3] * x[2] / x[1] * 2) / 2; pcMark(x[0], 'data-pclh', l, 'line-height: ' + l + 'px !important;'); }
       if (x[4]) pcMark(x[0], 'data-pcb', '1', 'font-weight: 700 !important;');
-      if (x[5]) pcMark(x[0], 'data-pcw', '900', 'font-weight: 900 !important; letter-spacing: -0.5px !important;');
+      if (x[5]) pcMark(x[0], 'data-pcw', '900', 'font-weight: 900 !important; letter-spacing: -0.5px !important; -webkit-text-stroke: 0.7px currentColor; paint-order: stroke fill;');
     });
     /* 아이콘 + 제목(맨 위 기사 제목 · 구획 · 카드 제목 · 아이콘 소제목) = 제목을 두 단계 키운 만큼 아이콘도 20% 크게 — 글자 없는 맨 바깥 아이콘 틀(svg · img 를 품은 것)에 zoom, 안의 그림까지 같은 비율 */
     var icons = [];
