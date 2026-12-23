@@ -2417,7 +2417,8 @@ body:has(.bd-rooms) .pr-sticky{border-bottom:0;}   /* 제목 줄 아래 구분�
 .bd-room:not(:has(.bd-ico)){padding-left:14px;}
 /* 시안 = 붙은 테두리 탭(콘텐츠 탭 mock_my_page.CONTENT_CSS 꼴) — 칸이 한 테두리로 붙고 칸 사이는 구분선 하나, 끝 칸만 둥글게 · 고른 칸 = 검정 테두리 */
 .bd-joined{gap:0;}
-.bd-joined .bd-room{position:relative;border-radius:0;}
+.bd-joined .bd-room{position:relative;border-radius:0;padding-left:13px;padding-right:17px;}   /* 칸 안 좌우 여백 = 떨어진 탭보다 3씩 더 */
+.bd-joined .bd-room:not(:has(.bd-ico)){padding-left:17px;}
 .bd-joined .bd-room+.bd-room{margin-left:-1.5px;}
 .bd-joined .bd-room:first-child{border-radius:7px 0 0 7px;}
 .bd-joined .bd-room:last-child{border-radius:0 7px 7px 0;}
