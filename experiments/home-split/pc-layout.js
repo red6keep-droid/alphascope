@@ -107,7 +107,7 @@
     if (!pc.matches) return;
     var todo = [], cards = [], pb = document.querySelector('.post-body'), bw = pb ? pb.getBoundingClientRect().width : 0;
     /* 그래프 제목 = 앞에 ※ 표시(design_kit CHART_MARK)가 붙은 줄 — 18 굵게, ※ 는 16(12-23) */
-    var gtitles = [];
+    var gtitles = [], secH2 = [];
     [].forEach.call(document.querySelectorAll('.post-body span'), function (m) { if (!m.children.length && m.textContent.trim() === '※' && m.parentElement) gtitles.push(m.parentElement); });
     [].forEach.call(document.querySelectorAll('.post-body *'), function (e) {
       if (e.closest('svg') || /^(SCRIPT|STYLE)$/.test(e.tagName)) return;
@@ -124,7 +124,9 @@
       if (!s || s >= 20) return;
       var to = s === 16 ? 18 : s + 1, bold = false;   /* 본문 글자(16) = 18(12-23), 그 밖 = 한 단계 */
       if (s === 16 && w >= 500 && t.length <= 40 && /[가-힣A-Za-z]/.test(t) && !e.closest('button, a, [role="tab"], .rt-tabs')) { var b = blockOf(e); if (b && b.textContent.trim() === e.textContent.trim()) { to = 18; bold = true; } }
-      if (e.closest('h2, [data-sub], [data-tl-title]')) to += 2;   /* 맨 위 기사 제목 · 구획 · 카드 제목 · 아이콘 소제목 = 두 단계 더 */
+      var h2 = e.closest('h2');
+      if (h2 && s >= 18) { to = 26; if (secH2.indexOf(h2) < 0) secH2.push(h2); }   /* 본문 소제목(구획 제목 · 시황 머리글 · 아이콘 + 제목, 22 꼴) = 26(12-23) */
+      else if (e.closest('h2, [data-sub], [data-tl-title]')) to += 2;   /* 맨 위 기사 제목 · 구획 · 카드 제목 · 아이콘 소제목 = 두 단계 더 */
       todo.push([e, s, to, lh, bold]);
     });
     cards = cards.filter(function (c) { return !cards.some(function (o) { return o[0] !== c[0] && o[0].contains(c[0]); }); });   /* 맨 바깥 카드만 */
@@ -143,7 +145,7 @@
         return;
       }
       var ic = [].filter.call(t.querySelectorAll('*'), function (e) { return !e.closest('[data-tip]') && !e.textContent.trim() && (/^(svg|IMG)$/.test(e.tagName) || e.querySelector('svg, img')) && !(e.parentElement && e.parentElement.closest('svg')); });
-      var z = t.matches(ART) ? 1.44 : 1.2;   /* 증시 전망 글 제목 = 글자를 24 로 키운 만큼 아이콘 · 티커 로고 20% 더 */
+      var z = t.matches(ART) || secH2.indexOf(t) >= 0 || (t.tagName === 'H2' && parseFloat(getComputedStyle(t).fontSize) >= 24) ? 1.44 : 1.2;   /* 글 제목 · 26 소제목 = 아이콘 20% 더 */   /* 증시 전망 글 제목 = 글자를 24 로 키운 만큼 아이콘 · 티커 로고 20% 더 */
       ic.filter(function (e) { return !ic.some(function (o) { return o !== e && o.contains(e); }); }).forEach(function (e) {
         pcMark(e, 'data-pcz', z === 1.2 ? '1' : '2', 'zoom: ' + z + '; margin-top: 0 !important; margin-bottom: 0 !important; top: 0 !important; vertical-align: middle !important;');
         icons.push([e, t, z]);
