@@ -1,314 +1,4 @@
 {
- "212564e789fb": {
-  "lines": [
-   "오즈 메디케어 책임자의 15개월 이상 지연된 윤리 시한 준수 실패",
-   "오즈의 연방 보건 자금 9,200만 달러 발표 당일 오하이오 병원 채권 매각",
-   "공개된 74페이지 분량의 재무 공개 문서를 통한 누락된 금융 거래 확인"
-  ],
-  "tags": [
-   {
-    "scope": "sector",
-    "tickers": [],
-    "sector": "XLV",
-    "issue": "REGULATION",
-    "dir": "negative",
-    "stage": "done"
-   },
-   {
-    "scope": "sector",
-    "tickers": [],
-    "sector": "XLV",
-    "issue": "REGULATION",
-    "dir": "negative",
-    "stage": "done"
-   },
-   {
-    "scope": "sector",
-    "tickers": [],
-    "sector": "XLV",
-    "issue": "REGULATION",
-    "dir": "negative",
-    "stage": "done"
-   }
-  ],
-  "model": "gemini-3.5-flash-lite",
-  "at": "2026-12-16T21:46:44.810870+00:00",
-  "n_src": 900
- },
- "60e6d19f6310": {
-  "lines": [
-   "칼시 트레이더들의 비트코인 10만 달러 도달 전 2만 5,000달러 하락 확률 46% 전망",
-   "코인 메트릭스 기준 12월 5일 4만 907달러로 하락한 비트코인",
-   "인공 지능의 수학 문제 해결 위협에 따른 미국 국가안보국의 보안 인프라 업그레이드 경고"
-  ],
-  "tags": [
-   null,
-   null,
-   null
-  ],
-  "model": "gemini-3.5-flash-lite",
-  "at": "2026-12-16T21:46:44.810870+00:00",
-  "n_src": 900
- },
- "5d14f09f55fc": {
-  "lines": [
-   "상원 은행위원회 청문회를 앞둔 하워드 루트닉의 소셜 미디어 증언 내용 사전 공개",
-   "수출 통제 및 엔비디아 칩 관리 방식을 둘러싼 공방",
-   "중국의 인공 지능 칩 확보 차단 실패 비판에 대한 반박"
-  ],
-  "tags": [
-   {
-    "scope": "sector",
-    "tickers": [],
-    "sector": "XLI",
-    "issue": "GEOPOLITICS",
-    "dir": "neutral",
-    "stage": "talk"
-   },
-   {
-    "scope": "stock",
-    "tickers": [
-     "NVDA"
-    ],
-    "sector": "SMH",
-    "issue": "GEOPOLITICS",
-    "dir": "uncertain",
-    "stage": "talk"
-   },
-   {
-    "scope": "stock",
-    "tickers": [
-     "NVDA"
-    ],
-    "sector": "SMH",
-    "issue": "GEOPOLITICS",
-    "dir": "neutral",
-    "stage": "talk"
-   }
-  ],
-  "model": "gemini-3.5-flash-lite",
-  "at": "2026-12-16T21:46:44.810870+00:00",
-  "n_src": 900
- },
- "69be25697e0d": {
-  "lines": [
-   "찰스 슈왑의 씽크오어수임 데스크톱 버전 접속 오류 발생"
-  ],
-  "tags": [
-   null
-  ],
-  "model": "gemini-3.5-flash-lite",
-  "at": "2026-12-16T21:46:49.063491+00:00",
-  "n_src": 900
- },
- "88a4a0a89ae4": {
-  "lines": [
-   "디즈니 산하 ABC, 지미 키멀 라이브 프로그램 1년 연장"
-  ],
-  "tags": [
-   {
-    "scope": "stock",
-    "tickers": [
-     "DIS"
-    ],
-    "sector": "XLC",
-    "issue": "CORP_EVENT",
-    "dir": "positive",
-    "stage": "done"
-   }
-  ],
-  "model": "gemini-3.5-flash-lite",
-  "at": "2026-12-16T21:46:49.063491+00:00",
-  "n_src": 900
- },
- "6c5407cc4433": {
-  "lines": [
-   "앤트로픽 관련 옵션 프리미엄 4억 5000만 달러 거래",
-   "코어위브 주가 7% 상승",
-   "마이크론 실적 발표 앞두고 주가 6% 상승"
-  ],
-  "tags": [
-   {
-    "scope": "sector",
-    "tickers": [],
-    "sector": "SMH",
-    "issue": "MARKET_STRUCTURE",
-    "dir": "neutral",
-    "stage": "done"
-   },
-   null,
-   {
-    "scope": "stock",
-    "tickers": [
-     "MU"
-    ],
-    "sector": "SMH",
-    "issue": "MARKET_STRUCTURE",
-    "dir": "neutral",
-    "stage": "done",
-    "price": true
-   }
-  ],
-  "model": "gemini-3.5-flash-lite",
-  "at": "2026-12-16T21:46:49.063491+00:00",
-  "n_src": 900
- },
- "4778e4247017": {
-  "lines": [
-   "애플과 마이크론의 85억 달러 규모 메모리 계약 발표",
-   "버지니아 시설에서 애플 셀룰러 모뎀용 특수 메모리 생산",
-   "마이크론 주가 8% 이상 상승",
-   "애플 주가 하락"
-  ],
-  "tags": [
-   {
-    "scope": "stock",
-    "tickers": [
-     "AAPL",
-     "MU"
-    ],
-    "sector": null,
-    "issue": "CORP_EVENT",
-    "dir": "positive",
-    "stage": "done"
-   },
-   {
-    "scope": "stock",
-    "tickers": [
-     "MU"
-    ],
-    "sector": "SMH",
-    "issue": "CORP_EVENT",
-    "dir": "positive",
-    "stage": "done"
-   },
-   {
-    "scope": "stock",
-    "tickers": [
-     "MU"
-    ],
-    "sector": "SMH",
-    "issue": "MARKET_STRUCTURE",
-    "dir": "neutral",
-    "stage": "done",
-    "price": true
-   },
-   {
-    "scope": "stock",
-    "tickers": [
-     "AAPL"
-    ],
-    "sector": "XLK",
-    "issue": "MARKET_STRUCTURE",
-    "dir": "neutral",
-    "stage": "done",
-    "price": true
-   }
-  ],
-  "model": "gemini-3.5-flash-lite",
-  "at": "2026-12-16T21:46:50.574576+00:00",
-  "n_src": 900
- },
- "2b04c2786798": {
-  "lines": [
-   "프린시펄 파이낸셜 그룹의 12일간 서비스 중단",
-   "인공지능 사이버 공격이 시스템 중단의 원인",
-   "고객 계좌 자금 유출 부인",
-   "12월 2일 의심스러운 활동 최초 발견"
-  ],
-  "tags": [
-   null,
-   null,
-   null,
-   null
-  ],
-  "model": "gemini-3.5-flash-lite",
-  "at": "2026-12-16T21:46:50.574576+00:00",
-  "n_src": 900
- },
- "42cdebcbaf94": {
-  "lines": [
-   "인베스팅 클럽의 평일 홈스트레치 업데이트 발표"
-  ],
-  "tags": [
-   {
-    "scope": "market",
-    "tickers": [],
-    "sector": null,
-    "issue": "MARKET_STRUCTURE",
-    "dir": "neutral",
-    "stage": "done"
-   }
-  ],
-  "model": "gemini-3.5-flash-lite",
-  "at": "2026-12-16T21:46:50.574576+00:00",
-  "n_src": 361
- },
- "5955826445c2": {
-  "lines": [
-   "법무부 장관 지린 피로의 JP모건 체이스와 캐피털 오네 대한 정치적 계좌 폐쇄 비판",
-   "연방 법률 위반은 없었다는 법무부의 확인",
-   "미국 대형 은행 5곳의 정치적·종교적 이유에 따른 서비스 중단 조사 결과 발표"
-  ],
-  "tags": [
-   {
-    "scope": "stock",
-    "tickers": [
-     "JPM"
-    ],
-    "sector": "XLF",
-    "issue": "REGULATION",
-    "dir": "negative",
-    "stage": "done"
-   },
-   {
-    "scope": "sector",
-    "tickers": [],
-    "sector": "XLF",
-    "issue": "REGULATION",
-    "dir": "neutral",
-    "stage": "done"
-   },
-   {
-    "scope": "sector",
-    "tickers": [],
-    "sector": "XLF",
-    "issue": "REGULATION",
-    "dir": "negative",
-    "stage": "done"
-   }
-  ],
-  "model": "gemini-3.5-flash-lite",
-  "at": "2026-12-16T21:46:55.823482+00:00",
-  "n_src": 900
- },
- "61928550e0d7": {
-  "lines": [
-   "민주당 하원 의원 하킴 제프리스의 인공지능 규제 구상 발표",
-   "인공지능 권리 장전의 10대 핵심 과제 공개"
-  ],
-  "tags": [
-   {
-    "scope": "sector",
-    "tickers": [],
-    "sector": "XLK",
-    "issue": "REGULATION",
-    "dir": "neutral",
-    "stage": "done"
-   },
-   {
-    "scope": "sector",
-    "tickers": [],
-    "sector": "XLK",
-    "issue": "REGULATION",
-    "dir": "neutral",
-    "stage": "done"
-   }
-  ],
-  "model": "gemini-3.5-flash-lite",
-  "at": "2026-12-16T21:46:55.823482+00:00",
-  "n_src": 900
- },
  "49687c54f018": {
   "lines": [
    "영국 중앙은행의 기준금리 4% 동결",
@@ -3502,6 +3192,253 @@
   ],
   "model": "gemini-3.5-flash-lite",
   "at": "2026-12-23T12:47:17.184174+00:00",
+  "n_src": 900
+ },
+ "f246c4a7c62b": {
+  "lines": [
+   "골든스테이트 그룹의 7% 지분 매각 추진",
+   "지분 매각 대금 약 7억 달러 규모 기록",
+   "골든스테이트 그룹의 부채 약 10억 달러 보유"
+  ],
+  "tags": [
+   {
+    "scope": "sector",
+    "tickers": [],
+    "sector": "XLY",
+    "issue": "CORP_EVENT",
+    "dir": "neutral",
+    "stage": "talk"
+   },
+   {
+    "scope": "sector",
+    "tickers": [],
+    "sector": "XLY",
+    "issue": "CORP_EVENT",
+    "dir": "neutral",
+    "stage": "talk"
+   },
+   null
+  ],
+  "model": "gemini-3.5-flash-lite",
+  "at": "2026-12-23T21:46:50.596582+00:00",
+  "n_src": 900
+ },
+ "df208f251aef": {
+  "lines": [
+   "브래드 거스트너의 엔비디아와 코어위브 주식 재매입 진행",
+   "알티미터 캐피털의 인공지능 투자 비중 축소 이후 2주 전 매수 재개"
+  ],
+  "tags": [
+   {
+    "scope": "stock",
+    "tickers": [
+     "NVDA"
+    ],
+    "sector": "SMH",
+    "issue": "AI_CAPEX",
+    "dir": "positive",
+    "stage": "done"
+   },
+   {
+    "scope": "stock",
+    "tickers": [
+     "NVDA"
+    ],
+    "sector": "SMH",
+    "issue": "AI_CAPEX",
+    "dir": "positive",
+    "stage": "done"
+   }
+  ],
+  "model": "gemini-3.5-flash-lite",
+  "at": "2026-12-23T21:46:50.596582+00:00",
+  "n_src": 900
+ },
+ "08ea7ecc2f5d": {
+  "lines": [
+   "미국과 중국의 무역 휴전 기간 6개월 연장 합의",
+   "미국과 중국의 무역 협정 만료일 7월 10일로 변경",
+   "도널드 트럼프 대통령의 인공지능 반도체 수출 통제 법안 검토"
+  ],
+  "tags": [
+   {
+    "scope": "market",
+    "tickers": [],
+    "sector": null,
+    "issue": "TARIFF_TRADE",
+    "dir": "positive",
+    "stage": "done"
+   },
+   {
+    "scope": "market",
+    "tickers": [],
+    "sector": null,
+    "issue": "TARIFF_TRADE",
+    "dir": "positive",
+    "stage": "done"
+   },
+   {
+    "scope": "market",
+    "tickers": [],
+    "sector": null,
+    "issue": "TARIFF_TRADE",
+    "dir": "negative",
+    "stage": "talk"
+   }
+  ],
+  "model": "gemini-3.5-flash-lite",
+  "at": "2026-12-23T21:46:50.596582+00:00",
+  "n_src": 900
+ },
+ "95eab91e87a2": {
+  "lines": [
+   "2025년 비트코인 6% 하락",
+   "연간 기준 비트코인 50% 하락"
+  ],
+  "tags": [
+   null,
+   null
+  ],
+  "model": "gemini-3.5-flash-lite",
+  "at": "2026-12-23T21:46:52.940039+00:00",
+  "n_src": 900
+ },
+ "f1720422d77e": {
+  "lines": [
+   "골드만삭스 주가 하락"
+  ],
+  "tags": [
+   null
+  ],
+  "model": "gemini-3.5-flash-lite",
+  "at": "2026-12-23T21:46:52.940039+00:00",
+  "n_src": 346
+ },
+ "26538d01f9f0": {
+  "lines": [
+   "스페이스엑스의 우크라이나 스타링크 속도 제한",
+   "스타링크 네트워크 내 우크라이나의 무단 드론 사용 발견"
+  ],
+  "tags": [
+   {
+    "scope": "sector",
+    "tickers": [],
+    "sector": "XLC",
+    "issue": "CORP_EVENT",
+    "dir": "neutral",
+    "stage": "done"
+   },
+   {
+    "scope": "sector",
+    "tickers": [],
+    "sector": "XLC",
+    "issue": "CORP_EVENT",
+    "dir": "negative",
+    "stage": "done"
+   }
+  ],
+  "model": "gemini-3.5-flash-lite",
+  "at": "2026-12-23T21:46:52.940039+00:00",
+  "n_src": 900
+ },
+ "bed6dba5dab8": {
+  "lines": [
+   "10년간 1조 4000억 달러 규모 농업 법안 제정 예정",
+   "도널드 트럼프 대통령의 수요일 농업 법안 서명 예정"
+  ],
+  "tags": [
+   {
+    "scope": "market",
+    "tickers": [],
+    "sector": null,
+    "issue": "REGULATION",
+    "dir": "positive",
+    "stage": "talk"
+   },
+   {
+    "scope": "market",
+    "tickers": [],
+    "sector": null,
+    "issue": "REGULATION",
+    "dir": "positive",
+    "stage": "talk"
+   }
+  ],
+  "model": "gemini-3.5-flash-lite",
+  "at": "2026-12-23T21:46:56.562465+00:00",
+  "n_src": 900
+ },
+ "73954d672491": {
+  "lines": [
+   "ASML의 미국 대중국 반도체 규제 대응 로비 추진"
+  ],
+  "tags": [
+   {
+    "scope": "sector",
+    "tickers": [],
+    "sector": "SMH",
+    "issue": "REGULATION",
+    "dir": "negative",
+    "stage": "talk"
+   }
+  ],
+  "model": "gemini-3.5-flash-lite",
+  "at": "2026-12-23T21:46:56.562465+00:00",
+  "n_src": 900
+ },
+ "a19878df73cf": {
+  "lines": [
+   "UAE 왕족의 월드 리버티 파이낸셜 지분 49% 기부"
+  ],
+  "tags": [
+   null
+  ],
+  "model": "gemini-3.5-flash-lite",
+  "at": "2026-12-23T21:46:56.562465+00:00",
+  "n_src": 900
+ },
+ "bc4636054302": {
+  "lines": [
+   "저축 계좌 연이율 12월 16일 3.2%에서 3.35%로 인상",
+   "연 0.15%p 높은 이자율 계좌로 전환하는 '캐시맥스' 전략 확산 (예상)"
+  ],
+  "tags": [
+   {
+    "scope": "market",
+    "tickers": [],
+    "sector": null,
+    "issue": "RATES_FED",
+    "dir": "positive",
+    "stage": "done"
+   },
+   {
+    "scope": "market",
+    "tickers": [],
+    "sector": null,
+    "issue": "RATES_FED",
+    "dir": "neutral",
+    "stage": "talk"
+   }
+  ],
+  "model": "groq:qwen/qwen3.8-27b",
+  "at": "2026-12-23T21:46:59.543023+00:00",
+  "n_src": 900
+ },
+ "9ad24719ddde": {
+  "lines": [
+   "체위 3분기 매출 및 이익 전망 상회, 연간 매출 가이던스 상향",
+   "체위 자사주 매입 승인 한도 12억 5000만 달러 추가",
+   "체위 주가 28% 급등해 26.39달러 마감, 200일 이동평균선 상회",
+   "체위 거래량 4520만 주로 3개월 평균 일일 거래량의 5배 기록"
+  ],
+  "tags": [
+   null,
+   null,
+   null,
+   null
+  ],
+  "model": "groq:qwen/qwen3.8-27b",
+  "at": "2026-12-23T21:46:59.543023+00:00",
   "n_src": 900
  }
 }

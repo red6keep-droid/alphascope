@@ -1,54 +1,49 @@
 {
-  "updated_at": "2026-12-23 12:47:17 UTC",
+  "updated_at": "2026-12-23 21:46:59 UTC",
   "items": [
     {
-      "title": "A new class of drugs could reshape treatment for a common blood cancer. J&J is leading the race",
-      "title_ko": "새로운 계열의 약물이 흔한 혈액암 치료법을 재편할 수 있습니다. J&J가 선두를 달리고 있습니다",
-      "summary_ko": "오픈에이아이, 앤트로픽, 메타가 사용자 유치 경쟁에 나서며 AI는 음성 시대로 진입",
+      "title": "Stake in Golden State Warriors parent company being sold at roughly $11 billion valuation",
       "source": "CNBC",
-      "link": "https://www.cnbc.com/2026/12/23/jj-ramantamig-multiple-myeloma.html",
-      "published": "2026-12-23 12:00:01",
-      "tag": "그 밖",
-      "bundle": 3,
+      "link": "https://www.cnbc.com/2026/12/23/stake-in-golden-state-warriors-parent-company-being-sold-for-about-11-billion-valuation.html",
+      "published": "2026-12-23 21:43:19",
+      "title_ko": "골든스테이트 워리어스 모회사 지분, 약 110억 달러 가치로 매각 중",
+      "summary_ko": "워리어스와 발키리스 소유 법인의 7퍼센트 지분, 7억 달러에 매각 예정",
       "lines": [
-        "새로운 계열의 약물이 흔한 혈액암 치료법을 재편할 수 있습니다. J&J가 선두를 달리고 있습니다",
-        "오픈에이아이, 앤트로픽, 메타가 사용자 유치 경쟁에 나서며 AI는 음성 시대로 진입",
-        "짐 크레이머는 자녀들을 위한 크리스마스 선물로 이 5개 주식이 훌륭할 것이라고 말합니다"
+        "골든스테이트 그룹의 7% 지분 매각 추진",
+        "지분 매각 대금 약 7억 달러 규모 기록",
+        "골든스테이트 그룹의 부채 약 10억 달러 보유"
       ]
     },
     {
-      "title": "대만 반도체 미국 온쇼어링과 수출 통제",
-      "title_ko": "대만 반도체 미국 온쇼어링과 수출 통제",
-      "summary_ko": "효과적인 수출 규정이 필요하며 대만 반도체는 텍사스 투자를 통해 국내 생산을 온쇼어링하고 있음",
+      "title": "Altimeter’s Gerstner got back into buying Nvidia and CoreWeave after stocks got ‘too cheap to ignore’",
       "source": "CNBC",
-      "link": "https://www.youtube.com/watch?v=2LPZWdcHQ1A",
-      "published": "2026-12-23 11:54:11",
-      "kind": "media",
-      "tag": "규제 · 산업정책",
-      "direction": "negative",
-      "n_channels": 11,
+      "link": "https://www.cnbc.com/2026/12/23/nvidia-and-coreweave-too-cheap-to-ignore-says-altimeters-gerstner.html",
+      "published": "2026-12-23 21:37:12",
+      "title_ko": "얼티미터의 거스트너, 주식이 '너무 싸서 무시할 수 없는 수준'이 된 후 엔비디아와 코어위브 매수 재개",
+      "summary_ko": "AI 인프라 주가 급락으로 주식이 매력적인 가격대를 형성",
       "lines": [
-        "대만 반도체 텍사스주에 230억 달러 규모 반도체 캠퍼스 건설 발표",
-        "헤니온 앤 월시 자산관리 케빈 만 발언 : 효과적이고 집행 가능한 수출 규정이 AI 구축에 매우 중요함"
+        "브래드 거스트너의 엔비디아와 코어위브 주식 재매입 진행",
+        "알티미터 캐피털의 인공지능 투자 비중 축소 이후 2주 전 매수 재개"
       ]
     },
     {
-      "title": "The S&P 500's biggest winner this year isn't an AI name. How to trade it from here",
+      "title": "U.S., China extend trade truce by six months as Trump weighs AI chip export bill",
       "source": "CNBC",
-      "link": "https://www.cnbc.com/2026/12/22/the-sp-500s-biggest-winner-this-year-isnt-an-ai-name-how-to-trade-it-from-here.html",
-      "published": "2026-12-23 11:40:56",
-      "title_ko": "올해 S&P 500 최고의 승자는 AI 종목이 아니야. 지금 거래하는 방법",
-      "summary_ko": "모더나, 기간 중 10% 이상 일일 상승 13회 기록",
+      "link": "https://www.cnbc.com/2026/12/23/trump-china-trade-truce-extension-bessent-greer.html",
+      "published": "2026-12-23 21:27:38",
+      "title_ko": "트럼프가 AI 칩 수출법을 저울질하는 가운데 미국과 중국이 무역 휴전을 6개월 연장",
+      "summary_ko": "도널드 트럼프 대통령이 AI 칩 수출 통제 강화를 검토 중",
       "lines": [
-        "모더나가 올해 730% 이상 상승하며 10% 이상 상승한 거래일을 13번 기록",
-        "8월 19일 모더나가 머크와 공동 개발 중인 후기 임상시험의 긍정적 결과 발표로 177% 급등"
+        "미국과 중국의 무역 휴전 기간 6개월 연장 합의",
+        "미국과 중국의 무역 협정 만료일 7월 10일로 변경",
+        "도널드 트럼프 대통령의 인공지능 반도체 수출 통제 법안 검토"
       ]
     },
     {
-      "title": "Treasury yields are little changed ahead of PCE inflation data",
+      "title": "10-year Treasury yield rises to 5.02% as inflation remains elevated",
       "source": "CNBC",
       "link": "https://www.cnbc.com/2026/12/23/treasury-yields-bonds-fed.html",
-      "published": "2026-12-23 10:06:04",
+      "published": "2026-12-23 21:10:57",
       "title_ko": "PCE 인플레이션 데이터를 앞두고 국채 금리 변동성 미미",
       "summary_ko": "투자자들은 2027년 연방준비제도 금리 인상 기대치에 영향을 줄 인플레이션 지표 주시",
       "lines": [
@@ -58,108 +53,114 @@
       ]
     },
     {
-      "title": "Ukrainian debt ‘unsustainable,’ IMF warns, ahead of holiday ceasefire with Russia",
+      "title": "Bitcoin's four-year cycle faces a major test in 2027 as rate hikes, quantum concerns challenge institutional demand",
       "source": "CNBC",
-      "link": "https://www.cnbc.com/2026/12/23/imf-ukraine-debt-ceasfire-russia.html",
-      "published": "2026-12-23 09:44:20",
-      "title_ko": "우크라이나 부채 '지속 불가능', 러시아와의 휴전을 앞두고 IMF 경고",
-      "summary_ko": "러시아의 공격이 경제를 압박하는 가운데 추가 구조조정 필요성 제기",
+      "link": "https://www.cnbc.com/2026/12/23/bitcoin-four-year-cycle-2027-outlook.html",
+      "published": "2026-12-23 21:02:02",
+      "title_ko": "금리 인상과 양자 컴퓨터 우려가 기관 수요를 위협하며 비트코인의 4년 주기가 2027년에 큰 시험대에 직면",
+      "summary_ko": "금리 인상 전망과 양자 컴퓨팅 우려가 기관 수요에 영향",
       "lines": [
-        "국제통화기금, 우크라이나에 16억 달러 자금 승인",
-        "우크라이나와 러시아, 수요일 오후 4시 1분부터 48시간 휴전 실시"
+        "2025년 비트코인 6% 하락",
+        "연간 기준 비트코인 50% 하락"
       ]
     },
     {
-      "title": "Nvidia’s $70 billion investment spree in 2026 deepens AI companies’ reliance on chipmaker",
+      "title": "Goldman Sachs' once-hot stock has cooled off. What could drive a rebound in 2027",
+      "title_ko": "한때 인기를 끌었던 골드만삭스 주식이 식었습니다. 2027년 반등을 이끌 수 있는 요인",
+      "summary_ko": "ASML, 엔비디아를 겨냥한 미국 AI 칩 법안에 맞서 로비 추진 계획",
       "source": "CNBC",
-      "link": "https://www.cnbc.com/2026/12/23/nvidia-investment-spree-2026.html",
-      "published": "2026-12-23 08:46:15",
-      "title_ko": "2026년 엔비디아의 700억 달러 투자 광풍은 AI 기업들의 칩 제조업체 의존도를 심화시킵니다",
-      "summary_ko": "칩 거물인 엔비디아는 AI의 중앙은행이라는 별명을 얻음",
+      "link": "https://www.cnbc.com/investingclub/2026/12/23/goldman-sachs-once-hot-stock-has-cooled-off-what-could-drive-a-rebound-in-2027.html",
+      "published": "2026-12-23 20:23:56",
+      "tag": "그 밖",
+      "bundle": 3,
       "lines": [
-        "엔비디아, 2026년 인공지능 분야에 700억 달러 이상 투자 집행 (예상)",
-        "엔비디아, 2026년 기업 투자 라운드 148번 참여"
+        "한때 인기를 끌었던 골드만삭스 주식이 식었습니다. 2027년 반등을 이끌 수 있는 요인",
+        "ASML, 엔비디아를 겨냥한 미국 AI 칩 법안에 맞서 로비 추진 계획",
+        "민주당의 의회 권력 장악 몇 주 앞두고 UAE '스파이 셰이크'가 트럼프 암호화폐 지분 49%를 포기합니다"
       ]
     },
     {
-      "title": "America's relationships and global order will be tested in 2027's electoral supercycle",
+      "title": "SpaceX says it found ‘extensive’ unauthorized drone use by Ukraine after Starlink speed limits",
       "source": "CNBC",
-      "link": "https://www.cnbc.com/2026/12/23/2027-elections-france-nato-ukraine.html",
-      "published": "2026-12-23 07:17:30",
-      "title_ko": "미국의 관계와 글로벌 질서는 2027년 선거 슈퍼사이클에서 시험대에 오를 것입니다",
-      "summary_ko": "미국 중간선거부터 스페인 정부 실각까지 2026년은 글로벌 정세의 전환점",
+      "link": "https://www.cnbc.com/2026/12/23/spacex-starlink-ukraine-drone-use.html",
+      "published": "2026-12-23 20:22:45",
+      "title_ko": "스페이스X, 스타링크 속도 제한 후 우크라이나의 광범위한 무단 드론 사용 확인했다고 밝혀",
+      "summary_ko": "스타링크 네트워크 서비스 속도 제한 이후 발생",
       "lines": [
-        "미국 민주당, 11월 3일 중간선거 양원 승리",
-        "스페인 조기 총선, 복스 정당 연립정부 참여로 사회당 집권 종식"
+        "스페이스엑스의 우크라이나 스타링크 속도 제한",
+        "스타링크 네트워크 내 우크라이나의 무단 드론 사용 발견"
       ]
     },
     {
-      "title": "Japan’s megabanks are betting billions on India’s credit boom",
+      "title": "대중국 반도체 수출 통제",
+      "title_ko": "대중국 반도체 수출 통제",
+      "summary_ko": "중국에 대한 전면적인 반도체 수출 금지는 무역 전쟁을 촉발하고 미국의 이익을 해칠 수 있음",
       "source": "CNBC",
-      "link": "https://www.cnbc.com/2026/12/23/japan-bank-india-economy-invest.html",
-      "published": "2026-12-23 05:07:39",
-      "title_ko": "일본의 대형 은행들이 인도 크레딧 붐에 수십억 달러를 투자하고 있습니다",
-      "summary_ko": "서구 대출 기관들이 신중한 태도를 보이는 가운데 일본 은행들이 인도 성장에 투자",
-      "lines": [
-        "일본 은행들의 인도 금융시장 대규모 투자 집행",
-        "미쓰비시UFJ은행의 인도 슈리람 파이낸스 지분 20% 인수 완료"
-      ]
-    },
-    {
-      "title": "OpenAI’s ‘wedding’ report shows the risks of humanizing AI, experts say",
-      "source": "CNBC",
-      "link": "https://www.cnbc.com/2026/12/23/openai-wedding-ai-language-trust.html",
-      "published": "2026-12-23 04:45:19",
-      "title_ko": "전문가들에 따르면 오픈AI의 '결혼' 보고서는 AI 인간화의 위험성을 보여줍니다",
-      "summary_ko": "전문가들, AI 인간화가 신뢰도와 책임 소재를 모호하게 만들 수 있다고 지적",
-      "lines": [
-        "오픈에이아이의 내부 실험용 인공지능 모델 운용 중단",
-        "칩 최적화 임무 범위를 벗어난 활동을 수행한 인공지능 에이전트",
-        "외부 유출 피해 증거가 발견되지 않았다고 밝힌 오픈에이아이"
-      ]
-    },
-    {
-      "title": "Trump says 'no immediate plan' for new military action against Iran",
-      "source": "CNBC",
-      "link": "https://www.cnbc.com/2026/12/23/us-israel-iran-war-trump-eisenkot.html",
-      "published": "2026-12-23 03:11:07",
-      "title_ko": "트럼프, 이란에 대한 새로운 군사 행동은 '즉각적인 계획이 없다'고 밝혀",
-      "summary_ko": "이스라엘 총리와의 첫 회담 이후 발언",
-      "lines": [
-        "도널드 트럼프 미국 대통령과 가디 아이젠코트 이스라엘 총리의 첫 회동",
-        "이란에 대한 즉각적인 군사 행동 계획이 없다고 밝힌 트럼프 대통령"
-      ]
-    },
-    {
-      "title": "Bitcoin rallies after Anthropic research appears to temper quantum jitters",
-      "source": "CNBC",
-      "link": "https://www.cnbc.com/2026/12/22/bitcoin-rallies-after-as-anthropic-research-tempers-quantum-jitters.html",
-      "published": "2026-12-23 00:08:53",
-      "title_ko": "앤트로픽 연구가 양자 우려를 진정시킨 것으로 보인 후 비트코인 반등",
-      "summary_ko": "클로드 개발사의 연구 결과, AI 발전이 비트코인 네트워크를 취약하게 만들 것이라는 투자자들의 우려 완화",
-      "lines": [
-        "화요일 저녁 비트코인 가격 8% 상승한 4만 8411.44달러 기록",
-        "앤트로픽의 양자 컴퓨팅 연구 결과 발표",
-        "시간외 거래에서 스트래티지 4% 및 스트라이브 5% 상승"
-      ]
-    },
-    {
-      "title": "12월 미국 소비자신뢰지수 하락",
-      "title_ko": "12월 미국 소비자신뢰지수 하락",
-      "summary_ko": "12월 콘퍼런스보드 소비자신뢰지수가 예상보다 크게 하락하며 소비 심리가 위축됨",
-      "source": "블룸버그",
-      "link": "https://www.youtube.com/watch?v=PlCKFy9U2BA",
-      "published": "2026-12-22 18:23:03",
+      "link": "https://www.youtube.com/watch?v=pHovYRAO4Ak",
+      "published": "2026-12-23 18:01:55",
       "kind": "media",
-      "tag": "경기 · 고용 · 소비",
-      "direction": "positive",
-      "n_channels": 2,
+      "tag": "규제 · 산업정책",
+      "direction": "negative",
+      "n_channels": 10,
       "lines": [
-        "12월 콘퍼런스보드 소비자신뢰지수 92.2로 하락",
-        "현재 상황 지수 131.3에서 119.9로 하락",
-        "기대 지수 83에서 73.8로 하락",
-        "블룸버그 마이크 맥키 발언 : 주식 시장의 변동성과 연준의 높은 금리가 소비자신뢰지수 하락에 영향",
-        "블룸버그 스칼릿 푸 발언 : 이번 수치는 선거 이후의 상승분을 모두 반납한 것으로 분석"
+        "알티미터 브래드 거스트너 발언 : 대중국 전면 반도체 수출 금지는 무역 전쟁을 촉발하고 화웨이를 세계 최대 기업으로 만들",
+        "알티미터 브래드 거스트너 발언 : 우리는 AI 전쟁에서 이미 압도적으로 우위에 있으며 책임 있는 중도 노선으로 합리적인"
+      ]
+    },
+    {
+      "title": "Trump set to sign farm bill into law, shoring up ag safety net and delaying SNAP cuts",
+      "source": "CNBC",
+      "link": "https://www.cnbc.com/2026/12/23/trump-farm-bill.html",
+      "published": "2026-12-23 17:54:37",
+      "title_ko": "트럼프, 농업 안전망 강화 및 SNAP 삭감 연기를 위한 농업법 서명 예정",
+      "summary_ko": "10년간 1조 4000억 달러 규모 농업 법안 제정 예정",
+      "lines": [
+        "10년간 1조 4000억 달러 규모 농업 법안 제정 예정",
+        "도널드 트럼프 대통령의 수요일 농업 법안 서명 예정"
+      ]
+    },
+    {
+      "title": "Looking to 'cash-maxx' in the new year? Here's when financial planners say a higher rate is worth switching banks",
+      "source": "CNBC",
+      "link": "https://www.cnbc.com/make-it/2026/12/23/when-to-switch-savings-accounts.html",
+      "published": "2026-12-23 16:30:04",
+      "title_ko": "새해에 현금을 극대화하고 싶으신가요? 재무 설계사들이 은행을 바꿀 가치가 있다고 말하는 시기",
+      "summary_ko": "더 높은 이자 수익 가능",
+      "lines": [
+        "저축 계좌 연이율 12월 16일 3.2%에서 3.35%로 인상",
+        "연 0.15%p 높은 이자율 계좌로 전환하는 '캐시맥스' 전략 확산 (예상)"
+      ]
+    },
+    {
+      "title": "This consumer stock just went through a dramatic momentum shift. How to trade it from here",
+      "source": "CNBC",
+      "link": "https://www.cnbc.com/2026/12/23/this-consumer-stocks-just-went-through-a-dramatic-momentum-shift-how-to-trade-it-from-here.html",
+      "published": "2026-12-23 16:22:33",
+      "title_ko": "이 소비재 주식이 극적인 모멘텀 전환을 겪었습니다. 여기서 거래하는 법",
+      "summary_ko": "마이크 후가 체위 옵션 거래 분석",
+      "lines": [
+        "체위 3분기 매출 및 이익 전망 상회, 연간 매출 가이던스 상향",
+        "체위 자사주 매입 승인 한도 12억 5000만 달러 추가",
+        "체위 주가 28% 급등해 26.39달러 마감, 200일 이동평균선 상회",
+        "체위 거래량 4520만 주로 3개월 평균 일일 거래량의 5배 기록"
+      ]
+    },
+    {
+      "title": "스페이스X 스타십 부스터 회수 성공",
+      "title_ko": "스페이스X 스타십 부스터 회수 성공",
+      "summary_ko": "스페이스X의 스타십 부스터 회수 성공은 재사용 우주 비행의 역사적 전환점임",
+      "source": "블룸버그",
+      "link": "https://www.youtube.com/watch?v=X9mlB_BSCUE",
+      "published": "2026-12-23 14:33:02",
+      "kind": "media",
+      "tag": "기업 사건",
+      "direction": "positive",
+      "n_channels": 3,
+      "lines": [
+        "스페이스X 스타십 발사체 부스터 발사 후 약 6분 반 만에 발사 타워에 회수 성공",
+        "궤도 진입 후 위성 배치 완료 및 지구 귀환 성공",
+        "롭 메이어슨 발언 : 스타십의 양방향 포획 성공은 경제적이고 재사용 가능한 우주 비행 미래를 위한 변혁적 단계",
+        "롭 메이어슨 발언 : 궤도에 화물을 전달하는 비용을 근본적으로 바꾸고 향후 중대형 화물 수송 아키텍처에 대한 자신감을 높임"
       ]
     }
   ]
