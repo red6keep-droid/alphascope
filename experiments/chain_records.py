@@ -96,12 +96,13 @@ KR_CHAIN_RULES = [
 ]
 
 # K13 임상 · 허가 — 단계가 공시 이름에 없다. 원문 기록의 성격 `나`인 줄에서 제목 괄호 + 근거 구절의 낱말로.
+# 셋째 칸 = 세부 단계(phase). 기사 사슬 K13 세부 단계와 같은 이름(News-text-doc 88-3 R137). 못 가르면 빈 칸.
 K13_STAGE = [
-    (("중단", "반려", "자진취하", "철회"), BREAK),
-    (("품목허가신청", "허가신청", "판매승인권고", "승인권고"), GO),
-    (("품목허가", "판매허가", "시판허가", "허가획득", "허가승인"), END),
-    (("결과", "톱라인", "탑라인", "CSR"), GO),
-    (("계획승인신청", "IND신청", "임상시험계획"), START),
+    (("중단", "반려", "자진취하", "철회"), BREAK, ""),
+    (("품목허가신청", "허가신청", "판매승인권고", "승인권고"), GO, "허가 신청"),
+    (("품목허가", "판매허가", "시판허가", "허가획득", "허가승인"), END, "허가"),
+    (("결과", "톱라인", "탑라인", "CSR"), GO, "결과 발표"),
+    (("계획승인신청", "IND신청", "임상시험계획"), START, "임상 신청(IND)"),
 ]
 
 # 미국 8-K 항목 → (사슬, 단계). 1.01 은 계약 종류를 원문으로 가려야 해 K1 · K4 후보 둘(2.03 이 같이 있으면 빚 = K14).
@@ -170,23 +171,23 @@ def is_fix(title):
 
 
 def kr_stage(title, doc=None):
-    """보고서 이름(+ 원문 기록 한 줄) → (사슬, 단계) 또는 (None, None)."""
+    """보고서 이름(+ 원문 기록 한 줄) → (사슬, 단계, 세부 단계) 또는 (None, None, ""). 세부 단계는 K13 만 — K6 은 공시 제목으로 심급을 몰라 빈 칸."""
     t = norm(title)
     if t.startswith(("효력발생안내", "정정신고서제출요구")):   # 금감원 알림 — 안에 적힌 신고서의 사슬 · 진행
-        chain, _ = kr_stage(t.split("제출", 1)[-1])
-        return (chain, GO) if chain else (None, None)
+        chain = kr_stage(t.split("제출", 1)[-1])[0]
+        return (chain, GO, "") if chain else (None, None, "")
     if "풍문또는보도에대한해명" in t and "(미확정)" not in t:
-        return "K9", END                      # (미확정) 없는 해명 = 확정 답(12-18 원문 확인 — 한화오션 사업 불참 결정)
+        return "K9", END, ""                  # (미확정) 없는 해명 = 확정 답(12-18 원문 확인 — 한화오션 사업 불참 결정)
     for words, chain, stage in KR_CHAIN_RULES:
         if any(w in t for w in words):
-            return chain, stage
+            return chain, stage, ""
     if doc and doc.get("kind") == "나":   # 임상 · 허가
         text = t + str(doc.get("evidence") or "").replace(" ", "")
-        for words, stage in K13_STAGE:
+        for words, stage, phase in K13_STAGE:
             if any(w in text for w in words):
-                return "K13", stage
-        return "K13", GO
-    return None, None
+                return "K13", stage, phase
+        return "K13", GO, ""
+    return None, None, ""
 
 
 def us_items_stages(items):
@@ -520,10 +521,12 @@ def run(rec, today=None):
 
             def stage_of(r):
                 doc, con = docs.get(r["id"]), cons.get(r["id"])
-                chain, stage = kr_stage(r["title"], doc)
+                chain, stage, phase = kr_stage(r["title"], doc)
                 if not chain:
                     return None
                 key, extra = key_of(chain, doc, con, cks.get(r["id"]), r["title"]), {}
+                if chain == "K13":
+                    extra["phase"] = phase
                 if "K3" in chain or "K14" in chain:
                     key = series_key(sers.get(r["id"]))
                 if chain == "K17":   # 열쇠 = 보고자. 실행 보고는 같은 보고자의 계획이 열려 있을 때만(임원 소유 보고는 대부분 계획 없는 일)
