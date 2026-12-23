@@ -53,6 +53,8 @@ BUSY = "AI 실패"   # 글쓴이 사슬 전부 실패(Gemini 과부하 503 · �
 MAX_TRIES = 12   # 한 편을 AI 실패로 다시 부르는 상한(실행 안 30분 간격 + 다음 시황 실행의 메우기 합) — 넘으면 none(안 냄)
 EXIT_BUSY = 75   # 이번 실행의 편이 AI 실패로 남음 → 워크플로가 30분 뒤 다시 부름(시황의 Blogger 429 와 같은 코드)
 ALERT_DAYS = 3      # 사흘 연속 못 내면 Slack 한 줄(2-8절)
+DUE = {"am": (9, 0), "pm": (19, 10)}   # 제때 = 이 시각까지 냄(아침 = 시황 08:40 안전망 뒤 · 저녁 = 19:00 안전망 뒤). 넘기면 까닭을 Slack 으로
+RECENT = 14   # 되풀이 검사 = 최근 이만큼 편의 판마다 걸린 기록(rounds)에서 센다
 
 
 # ── ① 재료 ──────────────────────────────────────────────
@@ -90,6 +92,9 @@ def material_from_column(key, col_json=None, briefing_json=None, strict=False):
     status = col.get("status") or ("ready" if col_json else "")
     if status != "ready":
         return status or "없음", None, None
+    ca = col.get("createdAt")   # 시황 글이 들어온 때(Firestore = UTC) — 늦게 낸 까닭 가르기
+    if isinstance(ca, dt.datetime):
+        COL_AT[key] = (ca if ca.tzinfo else ca.replace(tzinfo=dt.timezone.utc)).astimezone(KST).isoformat(timespec="seconds")
     if col.get("kind") == "week-review":   # 주간 돌아보기(토 pm 한국 · 일 am 미국) = 한 주 일지(12-11 사용자: 주간 시황과 같이 냄). 미리 보기는 일지 없음(12-09)
         WEEKLY.add(key)
         return "ready", weekly_material(col), None
@@ -115,6 +120,7 @@ def material_from_column(key, col_json=None, briefing_json=None, strict=False):
 
 
 WEEKLY = set()   # 이번 실행에서 주간 돌아보기로 읽은 편
+COL_AT = {}   # 편 → 시황 글 createdAt
 
 
 def _plain(t):
@@ -650,7 +656,9 @@ def one_edition(key, text, df, st, dry=False):
     finally:
         D4.prompt = orig
     last = next((t for t in reversed(out["tries"]) if t.get("raw")), None)
-    rec_out = dict(base, writes=out["writes"], models=list(pool().models[-out["writes"]:]))
+    rec_out = dict(base, writes=out["writes"], models=list(pool().models[-out["writes"]:]),
+                   rounds=[{"error": t["error"]} if t.get("error") else [[c2, a, str(x)[:120]] for c2, a, x in t.get("fails") or []]
+                           for t in out["tries"]])   # 판마다 걸린 검사 — 되풀이되는 검사를 찾아 고치려고(12-23 사용자)
     if not last:
         st["chain"][mkt] = dict(ch, q=None, topic=None)
         return dict(rec_out, status="none", error=(out["tries"][-1] or {}).get("error"))
@@ -728,11 +736,95 @@ def edition_name(key):
     return f"{key[5:7]}.{key[8:10]} " + ("아침(미국 장)" if key.endswith("-am") else "저녁(한국 장)")
 
 
-def edition_alert(e, prev):
+def check_counts(state_dir, upto=None):
+    """최근 RECENT 편에서 검사마다 걸린 편 수(한 편 안 여러 판은 한 번) · 센 편 수 — rounds 기록이 있는 편만."""
+    d = os.path.join(state_dir, "editions")
+    keys = sorted(f[:-5] for f in os.listdir(d) if f.endswith(".json") and (not upto or f[:-5] <= upto)) if os.path.isdir(d) else []
+    cnt, seen = {}, 0
+    for k in keys[::-1]:
+        e = json.load(open(os.path.join(d, f"{k}.json"), encoding="utf-8"))
+        if "rounds" not in e:
+            continue
+        seen += 1
+        for name in {f[1] for r in e["rounds"] if isinstance(r, list) for f in r}:
+            cnt[name] = cnt.get(name, 0) + 1
+        if seen >= RECENT:
+            break
+    return cnt, seen
+
+
+def fail_lines(fails, cnt=None, seen=0):
+    """걸린 검사 줄 — `cut1 지시문 · 코드 값 말을 그대로 쓰지 않음 「5,200 고지에…」 (최근 9편 중 4편)`."""
+    out = []
+    for c, a, x in fails:
+        rep = f" (최근 {seen}편 중 {cnt.get(a, 0)}편)" if cnt and cnt.get(a, 0) >= 2 else ""
+        out.append(f"• {'cut' + str(c) if c else '편'} {a} 「{str(x)[:50]}」{rep}")
+    return "\n".join(out)
+
+
+def slack(msg):
+    print(msg)
+    url = os.environ.get("SLACK_WEBHOOK_URL")
+    if url:
+        try:
+            import requests
+            requests.post(url, json={"text": msg}, timeout=20)
+        except Exception as x:   # 알림 실패로 편 기록을 멈추지 않음
+            print(f"Slack 실패: {type(x).__name__}")
+
+
+def due_at(key):
+    h, m = DUE[key[11:]]
+    return dt.datetime.fromisoformat(key[:10]).replace(hour=h, minute=m, tzinfo=KST)
+
+
+def late_alert(e, prev):
+    """제때(DUE) 넘겨 낸 편 → 까닭을 Slack 한 줄. 까닭 = 시황 글이 늦게 옴 · 검사에 걸려 보류됐다 다시 씀 · AI 실패 · 다시 쓰기 판 수."""
+    if e.get("status") not in ("ok", "cut") or e.get("fixed"):
+        return
+    at = dt.datetime.fromisoformat(e["at"])
+    due = due_at(e["key"])
+    if at <= due:
+        return
+    why = []
+    m = e.get("material_at") or ""
+    if m:
+        try:
+            mt = dt.datetime.fromisoformat(m)
+            mt = (mt if mt.tzinfo else mt.replace(tzinfo=dt.timezone.utc)).astimezone(KST)
+            why.append(f"시황 글이 {mt:%H:%M}에 들어옴")
+        except ValueError:
+            pass
+    if prev == "held":
+        why.append("앞 실행에서 검사에 걸려 보류 → 다시 씀")
+    if e.get("attempts"):
+        why.append(f"AI 실패로 {e['attempts']}번째 실행에 냄")
+    if (e.get("writes") or 0) >= 2:
+        names = sorted({f[1] for r in e.get("rounds") or [] if isinstance(r, list) for f in r})
+        why.append(f"검사로 {e['writes']}번 씀" + (f"({' · '.join(names)})" if names else ""))
+    slack(f"[전장 일지] {edition_name(e['key'])} 늦게 냄 {at:%H:%M}(제때 {due:%H:%M}) — " + (" / ".join(why) or "까닭 기록 없음"))
+
+
+def wait_alert(key, status, st):
+    """안전망 실행 때까지 시황 글이 없음(수집기 · 시황 늦음) → 한 번만 알림. 평일 편만(주말 · 휴장 = 시황 없음이 정상)."""
+    now = dt.datetime.now(KST)
+    day = dt.date.fromisoformat(key[:10]).weekday()
+    workday = day <= 4 if key.endswith("-pm") else 1 <= day <= 5
+    h, m = PM_FINAL if key.endswith("-pm") else AM_SAFETY   # 안전망 실행(저녁 19:00 · 아침 08:40)에도 글이 없으면 제때 못 냄
+    if not workday or now < dt.datetime.fromisoformat(key[:10]).replace(hour=h, minute=m, tzinfo=KST) or st.get("wait_alerted") == key \
+            or key[:10] != now.date().isoformat():
+        return
+    st["wait_alerted"] = key
+    slack(f"[전장 일지] {edition_name(key)} 아직 못 냄 {now:%H:%M}(제때 {due_at(key):%H:%M}) — 시황 글 {status}(수집기 · 시황 쪽 늦음)")
+
+
+def edition_alert(e, prev, state_dir=None):
     """편마다 못 낸 일 → Slack 한 줄. 안 냄 · AI 실패 첫 번 · AI 실패 뒤 다시 써서 냄. 같은 편 같은 일은 한 번만(상태가 바뀔 때만)."""
     s, name = e.get("status"), edition_name(e["key"])
     if s == "held":
-        msg = f"[전장 일지] {name} 안 냄 — 첫 칸이나 편 전체가 검사에 {MAX_WRITES}번 모두 걸림(걸림 {len(e.get('fails') or [])}건)"
+        cnt, seen = check_counts(state_dir, e["key"]) if state_dir else ({}, 0)
+        msg = (f"[전장 일지] {name} 안 냄 — 첫 칸이나 편 전체가 검사에 {MAX_WRITES}번 모두 걸림. 걸린 검사:\n"
+               + fail_lines(e.get("fails") or [], cnt, seen) + "\n다시 내기 = 워크플로 war-diary 손 실행 redo")
     elif s == "none":
         msg = f"[전장 일지] {name} 안 냄 — AI 글쓴이(Gemini · NVIDIA)가 {e.get('attempts') or 1}번 모두 실패"
     elif s == BUSY and (e.get("attempts") or 1) == 1:
@@ -742,14 +834,7 @@ def edition_alert(e, prev):
         msg = f"[전장 일지] {name} 다시 써서 냄({who}, {e.get('attempts') or 2}번째 실행)"
     else:
         return
-    print(msg)
-    url = os.environ.get("SLACK_WEBHOOK_URL")
-    if url:
-        try:
-            import requests
-            requests.post(url, json={"text": msg}, timeout=20)
-        except Exception as x:   # 알림 실패로 편 기록을 멈추지 않음
-            print(f"Slack 실패: {type(x).__name__}")
+    slack(msg)
 
 
 OUTDIR = os.path.join(HERE, "output", "diary-daily")
@@ -816,6 +901,8 @@ def run_keys(keys, state_dir, col_dir=None, src_text=None, dry=False, strict=Fal
             status, text, briefing = material_from_column(key, cj if cj and os.path.exists(cj) else None, bj if bj and os.path.exists(bj) else None, strict=strict)
         if status != "ready":
             print(f"{key} 수집기 글 {status} — 쓰지 않음(시황도 안 나간 편)")
+            if not dry:
+                wait_alert(key, status, st)
             continue
         if key in WEEKLY and briefing is None:
             briefing = week_last_briefing(key)
@@ -845,6 +932,8 @@ def run_keys(keys, state_dir, col_dir=None, src_text=None, dry=False, strict=Fal
         if filled:
             e["bars_note"] = "야후 일봉 없음 → 시황 묶음 종가로 메움(고가 · 저가 없음)"
         e["at"] = dt.datetime.now(KST).isoformat(timespec="seconds")
+        if key in COL_AT:
+            e["material_at"] = COL_AT[key]
         print(f"{key} → {e['status']} · 장면 {e.get('scene')} · {e.get('streak')} · 카드 {e.get('cands', {}).get('slots')}"
               + (f" · 쓰기 {e.get('writes')} · 걸림 {len(e.get('fails') or [])}" if not dry else "")
               + (f" · {e['note']}" if e.get("note") else ""), flush=True)
@@ -857,7 +946,8 @@ def run_keys(keys, state_dir, col_dir=None, src_text=None, dry=False, strict=Fal
             st["editions"] = [x for x in st["editions"] if x["key"] != key] + [
                 {k: e.get(k) for k in ("key", "market", "session", "status", "scene", "streak", "writes", "title", "attempts", "at")}]
             save_state(state_dir, st)
-            edition_alert(e, prev.get("status"))
+            edition_alert(e, prev.get("status"), state_dir)
+            late_alert(e, prev.get("status"))
     if not dry and keys:
         alert_if_dry_spell(st, dt.datetime.now(KST).date().isoformat())
         save_state(state_dir, st)
@@ -880,7 +970,10 @@ def main():
     ap.add_argument("--catchup", type=int, default=0, help="직전 N편 중 못 쓴 편(AI 실패 · 기록 없음)을 이번 편 앞에 먼저 씀 — 시황의 빠진 편 메우기와 같은 일")
     ap.add_argument("--redo", action="store_true", help="(손 실행) 안 낸 편(held)을 다시 씀 — 낸 편은 건드리지 않음")
     ap.add_argument("--fix", default="", help="(손 실행) 낸 편의 값이 틀렸을 때 그 편만 다시 써서 바꿈 — 값 = 고친 날 `12-15`. 글 끝에 정정 한 줄, 앞 글은 기록에 남김")
+    ap.add_argument("--checks", action="store_true", help="최근 편들의 판마다 걸린 검사 · 늦게 낸 편 표(호출 없음) — 되풀이되는 검사를 찾아 고칠 때")
     a = ap.parse_args()
+    if a.checks:
+        return checks_report(os.path.abspath(a.state))
     if a.backtest:
         keys = [k.strip() for k in a.backtest.split(",") if k.strip()]
     else:
@@ -892,6 +985,20 @@ def main():
     if not a.dry and not a.backtest and any(e.get("status") == BUSY for e in res):
         print(f"AI 실패로 남은 편 — 30분 뒤 다시(종료 코드 {EXIT_BUSY})")
         sys.exit(EXIT_BUSY)
+
+
+def checks_report(state_dir):
+    """검사마다 걸린 편 수(최근 RECENT 편) + 제때 넘겨 낸 편과 그 까닭 기록."""
+    cnt, seen = check_counts(state_dir)
+    print(f"최근 {seen}편(판마다 기록 있는 편) 검사별 걸린 편 수")
+    for a, n in sorted(cnt.items(), key=lambda x: -x[1]):
+        print(f"  {n:>2}편  {a}")
+    d = os.path.join(state_dir, "editions")
+    print("\n제때 넘겨 낸 편")
+    for f in sorted(os.listdir(d))[-RECENT * 2:]:
+        e = json.load(open(os.path.join(d, f), encoding="utf-8"))
+        if e.get("status") in ("ok", "cut") and e.get("at") and dt.datetime.fromisoformat(e["at"]) > due_at(e["key"]):
+            print(f"  {e['key']} {e['at'][5:16]} 쓰기 {e.get('writes')} · 시황 글 {e.get('material_at') or '기록 없음'}")
 
 
 def catchup_keys(key, n, st):

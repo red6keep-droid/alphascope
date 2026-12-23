@@ -140,6 +140,17 @@ jobs:
             done
           fi
 
+      # 코드 오류로 Write 가 멈추면(12-21 StopIteration) 편 기록 · 알림이 안 남음 → 실행 주소와 함께 Slack 한 줄
+      - name: Alert on error
+        if: failure() && env.BACKTEST == ''
+        env:
+          SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          [ -z "$SLACK_WEBHOOK_URL" ] && exit 0
+          export MSG="[전장 일지] ${{ steps.ed.outputs.date }} ${{ steps.ed.outputs.slot }} 코드 오류로 멈춤 — 편을 못 냄. 로그 $RUN_URL"
+          python -c 'import json,os;print(json.dumps({"text":os.environ["MSG"]}))' | curl -s -X POST -H 'Content-type: application/json' --data @- "$SLACK_WEBHOOK_URL" >/dev/null || true
+
       - name: Save state
         if: always() && env.BACKTEST == '' && steps.load.outcome == 'success'   # 못 받은 채로 올리면 앞 상태를 덮음
         env:
