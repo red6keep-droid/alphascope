@@ -92,7 +92,16 @@
     [].forEach.call(c.querySelectorAll('button, img, [style*="width:31px"], [aria-hidden="true"]:not(svg *)'), function (e) { add(e.getBoundingClientRect()); });   /* 아이콘 동그라미(aria-hidden)도 글자처럼 */
     return v[0] < 1e9 ? v : null;
   }
+  /* 글 제목 — 강좌 · 칼럼(맨 위 h1) · Newfact 뉴스(맨 위 기사 제목) · 증시 전망 글(맨 위 질문 제목) */
+  var ART = '[data-course-title] h1, h2[data-headline], [data-head-title="증시 전망 보기"] > h2:first-child';
+  /* 주요 인물 발언 목록 · 인물 상세 = 보이는 첫 강조 카드를 펼쳐 둔다(PC, 12-23). 한 번 펼친 카드는 독자가 닫으면 그대로 */
+  function openFirst() {
+    if (!pc.matches || !document.querySelector('.post-body [data-people-list]')) return;
+    var ds = document.querySelectorAll(QSEL.replace(/ > summary.*$/, ''));
+    for (var i = 0; i < ds.length; i++) { var d = ds[i]; if (!d.getClientRects().length) continue; if (!d.hasAttribute('data-pcopen')) { d.setAttribute('data-pcopen', '1'); d.open = true; } return; }
+  }
   function fsDo() {
+    openFirst();
     fsUndo();
     if (!pc.matches) return;
     var todo = [], cards = [], pb = document.querySelector('.post-body'), bw = pb ? pb.getBoundingClientRect().width : 0;
@@ -105,6 +114,7 @@
       var q = e.closest(QSEL);   /* 강조 카드 질문 글자(질문 크기 그대로인 것) = CSS 가 정한다(닫힘 18 · 열림 20) */
       if (q && (e === q || getComputedStyle(e).fontSize === getComputedStyle(q).fontSize)) return;
       var s = parseFloat(cs.fontSize), w = parseInt(cs.fontWeight, 10) || 400, lh = parseFloat(cs.lineHeight);
+      if (s >= 18 && e.closest(ART)) { todo.push([e, s, 24, lh, false, true]); return; }   /* 글 제목(강좌 · 뉴스 · 칼럼 · 증시 전망) = 두 단계 크게 24 · 아주 굵게 */
       if (!s || s >= 20) return;
       var to = s + 1, bold = false;
       if (s === 16 && w >= 500 && t.length <= 40 && /[가-힣A-Za-z]/.test(t) && !e.closest('button, a, [role="tab"], .rt-tabs')) { var b = blockOf(e); if (b && b.textContent.trim() === e.textContent.trim()) { to = 18; bold = true; } }
@@ -116,6 +126,7 @@
       pcMark(x[0], 'data-pcfs', x[2], 'font-size: ' + x[2] + 'px !important;');
       if (x[3]) { var l = Math.round(x[3] * x[2] / x[1] * 2) / 2; pcMark(x[0], 'data-pclh', l, 'line-height: ' + l + 'px !important;'); }
       if (x[4]) pcMark(x[0], 'data-pcb', '1', 'font-weight: 700 !important;');
+      if (x[5]) pcMark(x[0], 'data-pcw', '900', 'font-weight: 900 !important; letter-spacing: -0.5px !important;');
     });
     /* 아이콘 + 제목(맨 위 기사 제목 · 구획 · 카드 제목 · 아이콘 소제목) = 제목을 두 단계 키운 만큼 아이콘도 20% 크게 — 글자 없는 맨 바깥 아이콘 틀(svg · img 를 품은 것)에 zoom, 안의 그림까지 같은 비율 */
     var icons = [];
@@ -126,9 +137,10 @@
         return;
       }
       var ic = [].filter.call(t.querySelectorAll('*'), function (e) { return !e.closest('[data-tip]') && !e.textContent.trim() && (/^(svg|IMG)$/.test(e.tagName) || e.querySelector('svg, img')) && !(e.parentElement && e.parentElement.closest('svg')); });
+      var z = t.matches(ART) ? 1.44 : 1.2;   /* 증시 전망 글 제목 = 글자를 24 로 키운 만큼 아이콘 · 티커 로고 20% 더 */
       ic.filter(function (e) { return !ic.some(function (o) { return o !== e && o.contains(e); }); }).forEach(function (e) {
-        pcMark(e, 'data-pcz', '1', 'zoom: 1.2; margin-top: 0 !important; margin-bottom: 0 !important; top: 0 !important; vertical-align: middle !important;');
-        icons.push([e, t]);
+        pcMark(e, 'data-pcz', z === 1.2 ? '1' : '2', 'zoom: ' + z + '; margin-top: 0 !important; margin-bottom: 0 !important; top: 0 !important; vertical-align: middle !important;');
+        icons.push([e, t, z]);
       });
     });
     /* 작은 제목(본문 크기 제목 → 18 굵게, data-pcb) 앞 아이콘도 같은 유형 — 제목 안 맨 앞 아이콘 또는 제목 바로 앞 아이콘(증시 전망 목록 질문 등) */
@@ -148,7 +160,7 @@
       var e = x[0], t = x[1], w = document.createTreeWalker(t, NodeFilter.SHOW_TEXT), n, line = null;
       while ((n = w.nextNode())) { if (!n.textContent.trim() || e.contains(n) || n.parentElement.closest('[data-tip]')) continue; var g = document.createRange(); g.selectNodeContents(n); line = g.getClientRects()[0]; if (line) break; }
       var r = e.getBoundingClientRect(); if (!line || !r.height) return;
-      var dy = Math.round(((line.top + line.bottom) / 2 - (r.top + r.bottom) / 2) / 1.2 * 2) / 2;   /* zoom 1.2 안의 길이 */
+      var dy = Math.round(((line.top + line.bottom) / 2 - (r.top + r.bottom) / 2) / (x[2] || 1.2) * 2) / 2;   /* zoom 안의 길이 */
       if (Math.abs(dy) >= 0.5) pcMark(e, 'data-pcdy', dy, 'position: relative; top: ' + dy + 'px !important;');
     });
     /* 카드 안쪽 여백 = 강조 카드 기준(위 · 아래 18 · 왼쪽 24 · 오른쪽 18). 여백 0 인 줄 목록 카드(줄마다 여백 — 기록으로 본 한 주 등)는
@@ -208,6 +220,8 @@
   var pbody = document.querySelector('.post-body');
   if (pbody) {
     fsDo(); window.addEventListener('load', fsLater);
+    document.addEventListener('click', function () { setTimeout(openFirst, 150); });   /* 인물을 고르면(인물 상세) 그 화면의 첫 강조 카드 */
+    window.addEventListener('hashchange', function () { setTimeout(openFirst, 150); });
     document.addEventListener('click', function (e) { if (pc.matches && e.target.closest && e.target.closest('.rt-tab, [role="tab"], summary')) fsLater(); });   /* 탭 · 펼침 = 숨었던 카드도 잰다 */
     (pc.addEventListener ? pc.addEventListener('change', fsDo) : pc.addListener(fsDo));
     if (window.MutationObserver) new MutationObserver(function (ms) { if (fsOn || pc.matches) for (var i = 0; i < ms.length; i++) if (ms[i].addedNodes.length || ms[i].removedNodes.length) { fsLater(); return; } }).observe(pbody, { childList: true, subtree: true });

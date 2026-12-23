@@ -60,6 +60,7 @@ PAGES = [
     ("mock_pc_stock_kr.html", "kr", "post", "kr-stocks/output/mock_005930.html", "PC 화면 — 종목 상세(한국)"),
     ("mock_pc_stock_lists.html", "us", "post", "stock-lists/output/mock_stock-lists-live-us.html", "PC 화면 — 종목 목록"),
     ("mock_pc_study.html", "us", "post", "course/output/mock_입문-11-차트와-지표.html", "PC 화면 — 주식 공부 글"),
+    ("mock_pc_study_list.html", "us", "post", "course/output/mock_study_list.html", "PC 화면 — 주식 공부 목록"),
     ("mock_pc_about.html", "us", "post", "site-pages/output/mock_about.html", "PC 화면 — 소개 · 고정 페이지"),
     ("mock_pc_list.html", "us", "post", "@label-list", "PC 화면 — 글 목록(라벨)"),
 ]
@@ -159,7 +160,8 @@ def clean_blogger(x):
 # 미리보기는 모든 fetch 를 가짜 자료로 돌린다 → 공개 파일(jsDelivr gh-pages · 그림 저장소)은 운영처럼 진짜로 읽게 앞에 한 줄
 FETCH = "window.fetch = function (url) {\n    var u = String(url), body;"
 FETCH_REAL = ("var __realFetch = window.fetch.bind(window);\n  " + FETCH +
-              "\n    if (/^https:\\/\\/(cdn\\.jsdelivr\\.net|img\\.newfact\\.app)\\//.test(u)) return __realFetch.apply(window, arguments);   /* PC 목업 — 운영과 같은 공개 자료 */")
+              "\n    if (/^https:\\/\\/(cdn\\.jsdelivr\\.net|img\\.newfact\\.app)\\//.test(u)) return __realFetch.apply(window, arguments);   /* PC 목업 — 운영과 같은 공개 자료 */"
+              "\n    if (/stock-lists\\/output\\/lists\\//.test(u)) return __realFetch.apply(window, arguments);   /* PC 목업 — 종목 모아보기 = 로컬 목록 파일 */")
 
 
 # 미국 홈 `Newfact 주요 기사` 카드 = 미국 글(mk us)이 아직 없어 운영에선 숨김 → 미국 홈 목업만 가상 미국 글을 news-posts.json 오늘 글(items)에 끼운다.
@@ -255,6 +257,7 @@ def build(mkt, pv, view="home", dst=None, src=None, title=None):
         e = min(x for x in (h.find("<h2", k), h.find("다음 주에 볼 것은", k), h.find("<script", k)) if x > 0)   # 기록 카드 칸만
         h = h[:k] + h[k:e].replace('data-grid="2"', 'data-grid="2" data-pc-col="1"') + h[e:]
     h = h.replace(FETCH, FETCH_REAL, 1)
+    h = h.replace('<div id="as-lists" data-local="lists/">', '<div id="as-lists" data-local="../../stock-lists/output/lists/">')   # 종목 모아보기 = 로컬 목록 파일(목업 서버로 열 때)
     if mkt == "us" and view == "home":   # 공개 자료를 진짜로 읽는 줄보다 앞에
         h = h.replace(FETCH, FETCH + FAKE_US_FETCH, 1)
     if "거래량 · 거래대금 = 시총 TOP 10 과 같은 값" not in h:   # 테마 원본에 이미 들어갔으면(12-23 적용) 건너뜀

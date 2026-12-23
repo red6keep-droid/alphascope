@@ -35,7 +35,13 @@
   .post-body [data-row-link] span[style="min-width:0;"]:has(> span + span) { display: flex; align-items: baseline; gap: 8px; }
   .post-body [data-row-link] span[style="min-width:0;"]:has(> span + span) > span:first-child { min-width: 0; }
   .post-body [data-row-link] span[style="min-width:0;"]:has(> span + span) > span + span { flex: none; }
-  .post-body [data-row-link] span[style^="flex:none;display:flex;flex-direction:column;align-items:flex-end;white-space:nowrap"] { flex-direction: row-reverse !important; align-items: baseline !important; gap: 8px; }   /* 인라인 스타일을 덮어야 해 !important */
+  .post-body [data-row-link] span[style^="flex:none;display:flex;flex-direction:column;align-items:flex-end;white-space:nowrap"] { flex-direction: row-reverse !important; align-items: baseline !important; gap: 8px; margin-top: 0 !important; }   /* 인라인 스타일을 덮어야 해 !important */
+  /* 한 줄이 된 줄 = 로고 · 이름 · 가격을 세로 가운데로(줄 꼴은 위 맞춤 + 줄마다 margin-top 이었다) · 이름 아래 비교 줄(증시 시황 오늘 움직인 종목 등)도 이름 줄 옆으로(12-23) */
+  .post-body [data-row-link] { align-items: center !important; }
+  .post-body [data-row-link] > span:first-child { align-items: center !important; margin-top: 0 !important; }
+  .post-body [data-row-link] > span:first-child > span[style^="min-width:0;"]:has(> span[style^="display:block"] + span[style^="display:block"]) { display: flex; align-items: baseline; gap: 10px; margin-top: 0 !important; min-width: 0; }
+  .post-body [data-row-link] > span:first-child > span[style^="min-width:0;"] > span[style^="display:block"] { margin-top: 0 !important; white-space: nowrap !important; }
+  .post-body [data-row-link] > span:first-child > span[style^="min-width:0;"] > span[style^="display:block"] + span[style^="display:block"] { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
   /* 함께 보는 페이지(글 끝 [data-related]) — 제목 = 본문(17)보다 한 단계 크게 18, 아래 바로가기 줄 = 한 단계 작게 17(12-23) */
   html body .post-shell > [data-related].is-moved > div:first-child { font-size: 18px !important; line-height: 26px !important; }
   html body .post-shell > [data-related].is-moved > a { font-size: 17px !important; line-height: 25px !important; }
@@ -75,6 +81,24 @@
   .post-body [style*="margin:0 -5px"] { margin-left: 0 !important; margin-right: 0 !important; }
   .post-body .ct-box { margin-left: 0 !important; margin-right: 0 !important; }
   .post-body figure.cm-fig, .post-body figure.cm-fig img { border-radius: 10px; overflow: hidden; }   /* 시황 · 주간 시황 배너 = 카드와 같은 둥근 모서리 10(12-23) */
+  /* 증시 시황 — 배너 아래 +30(16 → 46) · 아이콘 + 구획 제목 위 +20(43 → 63), 12-23 */
+  .post-body figure.cm-fig { margin-bottom: 46px !important; }
+  .post-body:has(figure.cm-fig) h2[style*="margin:43px 0 11px"] { margin-top: 63px !important; }
+  /* 칼럼 · 뉴스 제목 줄(로고 | 칼럼) = 로고의 빨강 · 검정 무늬를 빼고 Newfact 글자만(그림 왼쪽 146/510 을 잘라 앞으로 당김), 12-23 */
+  body.has-bar .post-title .nf-title-logo { clip-path: inset(0 0 0 35px); margin-left: -35px; }
+  /* 주식 공부 목록 — 과정 머리(1과정 · 과정 이름) 한 줄, 오른쪽 편 수 · 접기 단추는 같은 줄 끝, 설명은 아래 줄(12-23) */
+  .post-body summary:has(.study-fold) { display: grid !important; grid-template-columns: auto minmax(0, 1fr) auto; column-gap: 10px; align-items: baseline; }
+  .post-body summary:has(.study-fold) > span:first-child { display: contents !important; }
+  .post-body summary:has(.study-fold) > span:first-child > span:first-child { grid-column: 1; grid-row: 1; }
+  .post-body summary:has(.study-fold) > span:first-child > span:last-child { grid-column: 3; grid-row: 1; align-self: center; }
+  .post-body summary:has(.study-fold) > span:nth-child(2) { grid-column: 2; grid-row: 1; margin: 0 !important; }
+  .post-body summary:has(.study-fold) > span:nth-child(n+3) { grid-column: 1 / -1; margin-top: 6px !important; }
+  /* 강조 색 배경(주황 · 파랑 · 회색 · 보라 — 강조 카드 · 방향 카드 · 줄 칸) = 흰색 쪽으로 40% 밝게, 테두리는 그대로(12-23) */
+  html body [style*="background:#FFF7EE" i] { background-color: #FFFAF5 !important; }
+  html body [style*="background:#FFF7ED" i] { background-color: #FFFAF4 !important; }
+  html body [style*="background:#EFF6FF" i] { background-color: #F5FAFF !important; }
+  html body [style*="background:#F8FAFC" i] { background-color: #FBFCFD !important; }
+  html body [style*="background:#F5F3FF" i] { background-color: #F9F8FF !important; }
   .post-body figure.cm-fig, .post-body [style*="margin:0 -14px;padding:0 14px"], .post-body [style*="position:relative;padding-top:39px;margin:0 -8px"] { margin-left: 0 !important; margin-right: 0 !important; }   /* 시황 · 주간 시황 배너 · 가로 넘김 줄 · 주간 그래프 상자 — 카드 여백 쪽으로 −14 · −8 내밀던 것 = 바깥 선 없는 본문(12-23)에선 끝선 밖으로 나가 0 */
   .post-body [style*="margin:0 -14px;padding:0 14px"] { padding-left: 0 !important; padding-right: 0 !important; scroll-padding: 0 !important; }
   .post-body .ct-btn { width: 100% !important; margin-left: 0 !important; margin-right: 0 !important; }

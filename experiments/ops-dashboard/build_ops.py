@@ -984,16 +984,24 @@ def shell(body, now, title="운영 현황"):
     """블로그 테마 CSS · JS 로 감싼 한 페이지 (dk.write_mock 과 같은 추출, 목업 표시 · 공유 위젯 없음). title = 운영 현황 · 발행 시간(/ontime)."""
     idx = open(os.path.join(ROOT, "index.html"), encoding="utf-8").read()
     css = re.search(r"<b:skin version='1.0'><!\[CDATA\[(.*?)\]\]></b:skin>", idx, re.S).group(1)
-    js = re.search(r"//<!\[CDATA\[(.*?)//\]\]>", idx, re.S).group(1)
+    js = re.findall(r"//<!\[CDATA\[(.*?)//\]\]>", idx, re.S)   # 테마 스크립트 전부 — 본체 · 검색(검색 버튼 자리) · PC 배치(오른쪽 메뉴 · 본문 글자, 12-23)
     foot = (f'<p style="margin:24px 0 0;font-size:14px;line-height:20px;color:#6B7280;">{now.month}.{now.day} {now:%H:%M} 만듦 · '
             + ('<a href="/">운영 현황</a>' if title != "운영 현황" else '<a href="/ontime">발행 시간</a>')
             + ' · <a href="/runs">날짜별 실행</a> · <a href="/logout">로그아웃</a></p>')
+    # 머리 줄 · 전체 메뉴 = 블로그와 같은 것(12-23) — PC 에서 위 로고 줄 · 오른쪽 메뉴 · 본문 외곽선 없음이 다른 글 화면과 같게. 운영 주소(ops)라 블로그 링크는 절대 주소로
+    head = re.search(r"<header class='navbar'>.*?</header>", idx, re.S).group(0)
+    head = re.sub(r"<b:comment>.*?</b:comment>", "", head, flags=re.S)
+    head = re.sub(r"<b:attr[^>]*/>", "", head)
+    head = re.sub(r"</?b:(section|widget|includable)[^>]*>", "", head)
+    head = head.replace("expr:href='data:blog.homepageUrl'", "href='" + BLOG + "/'")
+    head = re.sub(r"(href|action)='/", lambda m: m.group(1) + "='" + BLOG + "/", head)
+    assert "expr:" not in head and "<b:" not in head, "머리 줄에 블로거 식이 남음"
     return ('<!DOCTYPE html><html lang="ko"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">'
             f'<meta name="robots" content="noindex,nofollow"><title>{title}</title><style>{css}</style>'
             '<style>.title-share{display:none!important}</style></head>'   # 공유 버튼 없음 — 관리자 화면은 공유할 곳이 아니다
-            '<body class="item-view no-dashboard"><main class="main-content"><div class="post-shell"><article class="post-outer-container"><div class="post">'
+            f'<body class="item-view no-dashboard pc-menu-right">{head}<main class="main-content"><div class="post-shell"><article class="post-outer-container"><div class="post">'
             f'<h3 class="post-title">{title}</h3><div class="post-body entry-content">{body}{foot}</div></div></article></div></main>'
-            f'<script>{js}</script></body></html>')
+            + ''.join(f'<script>{x}</script>' for x in js) + '</body></html>')
 
 
 def main():
