@@ -72,7 +72,7 @@
   var FS = [], fsT = 0, fsOn = false, QSEL = '.post-body div[style*="border-radius:10px;padding:18px 14px"] > details > summary > span > span:first-child';
   /* 값은 인라인 스타일이 아니라 표시 속성(data-pc*) + 아래 스타일 줄로 — 인라인 스타일을 고치면 style 글자가 다시 쓰여 글자로 고르는 CSS 규칙([style*=…])이 빠진다(12-23) */
   var RULES = {}, sty = document.createElement('style'); sty.id = 'pc-fs'; document.head.appendChild(sty);
-  function rule(sel, decl) { if (!RULES[sel]) { RULES[sel] = 1; sty.appendChild(document.createTextNode('@media (min-width: 901px) { html body .post-body ' + sel + ' { ' + decl + ' } }\n')); } }
+  function rule(sel, decl) { if (!RULES[sel]) { RULES[sel] = 1; sty.appendChild(document.createTextNode('@media (min-width: 901px) { html body :is(.post-body, .pr-sticky) ' + sel + ' { ' + decl + ' } }\n')); } }
   function pcMark(e, k, v, decl) { FS.push([e, k]); e.setAttribute(k, v); rule('[' + k + '="' + v + '"]', decl); }
   function pcAttr(e, k, v) { FS.push([e, k, e.getAttribute(k)]); e.setAttribute(k, v); }   /* 그래프 좌표 등 원래 값이 있는 속성 — 되돌릴 때 원래 값으로 */
   function fsUndo() { for (var i = FS.length - 1; i >= 0; i--) { var x = FS[i]; if (x.length === 3 && x[2] !== null) x[0].setAttribute(x[1], x[2]); else x[0].removeAttribute(x[1]); } FS = []; fsOn = false; }
@@ -100,6 +100,70 @@
     if (!pc.matches || !document.querySelector('.post-body [data-people-list]')) return;
     var ds = document.querySelectorAll(QSEL.replace(/ > summary.*$/, ''));
     for (var i = 0; i < ds.length; i++) { var d = ds[i]; if (!d.getClientRects().length) continue; if (!d.hasAttribute('data-pcopen')) { d.setAttribute('data-pcopen', '1'); d.open = true; } return; }
+  }
+  /* 세로 가운데 = 글자 획의 가운데(12-23). 줄 상자 가운데는 글꼴(나눔바른고딕 · Noto · Inter)마다 획보다 1 ~ 4px 위 · 아래라
+     앞 요소(버튼 · 아이콘 · 라벨 · 번호 원)와 나란히 두면 어긋나 보인다 — 캔버스로 그 글꼴의 획 위 · 아래 길이를 재서 맞춘다 */
+  var CV = document.createElement('canvas').getContext('2d');
+  function firstText(root, skip) {
+    var w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT), n;
+    while ((n = w.nextNode())) { if (!n.textContent.trim() || (skip && skip.contains(n)) || n.parentElement.closest('[data-tip], svg, style, script')) continue; return n; }
+    return null;
+  }
+  function glyphMid(n) {   /* 글자 덩어리 첫 줄의 획 가운데(화면 y) — 글자 상자 위 + 맨 앞 글꼴 위 길이 = 기준선 */
+    var g = document.createRange(); g.selectNodeContents(n); var r = g.getClientRects()[0]; if (!r || !r.height) return null;
+    var cs = getComputedStyle(n.parentElement); CV.font = cs.fontStyle + ' ' + cs.fontWeight + ' ' + cs.fontSize + ' ' + cs.fontFamily;
+    var m = CV.measureText(n.textContent.trim().slice(0, 12));
+    if (!m.actualBoundingBoxAscent) return (r.top + r.bottom) / 2;
+    return r.top + m.fontBoundingBoxAscent - (m.actualBoundingBoxAscent - m.actualBoundingBoxDescent) / 2;
+  }
+  function alignTo(e, mid, z) {   /* 요소 e 의 가운데를 mid 에 — 위아래로만 옮김(zoom 안의 길이로) */
+    var r = e.getBoundingClientRect(), cs = getComputedStyle(e); if (!r.height || cs.position === 'absolute' || cs.position === 'fixed' || cs.position === 'sticky') return;
+    var cur = cs.position === 'relative' ? (parseFloat(cs.top) || 0) : 0;
+    var dy = Math.round((cur + (mid - (r.top + r.bottom) / 2) / (z || 1)) * 2) / 2;
+    if (Math.abs(dy - cur) >= 0.5) pcMark(e, 'data-pcdy', dy, 'position: relative; top: ' + dy + 'px !important;');
+  }
+  /* 라벨 · 번호 원 안 글자 = 상자 가운데에 — 위아래 안쪽 여백을 옮겨 나눠(높이 그대로) */
+  function chipFix(c) {
+    var n = firstText(c); if (!n) return;
+    var r = c.getBoundingClientRect(), cs = getComputedStyle(c), mid = glyphMid(n); if (mid == null) return;
+    var bt = parseFloat(cs.borderTopWidth) || 0, bb = parseFloat(cs.borderBottomWidth) || 0;
+    var d = Math.round((mid - (r.top + bt + r.bottom - bb) / 2) * 2) / 2; if (Math.abs(d) < 1) return;
+    var pt = parseFloat(cs.paddingTop) || 0, pb = parseFloat(cs.paddingBottom) || 0, fixed = /(^|;)\s*height\s*:/.test(c.getAttribute('style') || ''), decl;
+    if (!fixed && pt - d >= 0 && pb + d >= 0) decl = 'padding-top: ' + (pt - d) + 'px !important; padding-bottom: ' + (pb + d) + 'px !important;';
+    else if (fixed) decl = 'box-sizing: border-box !important; height: ' + r.height + 'px !important; padding-top: ' + (pt + Math.max(0, -2 * d)) + 'px !important; padding-bottom: ' + (pb + Math.max(0, 2 * d)) + 'px !important;';
+    else return;
+    pcMark(c, 'data-pcin', String(d) + (fixed ? 'f' + r.height : 'p' + pt + '-' + pb), decl);
+  }
+  function chipLike(e, cs) {   /* 라벨 · 알약 · 번호 원 = 짧은 글자 + 바탕색이나 테두리 + 둥근 모서리, 작은 상자 */
+    if (!/^(inline-block|inline-flex|flex|block)$/.test(cs.display) || parseFloat(cs.borderTopLeftRadius) < 3) return false;
+    var t = e.textContent.trim(); if (!t || t.length > 8 || e.querySelector('div, p, li')) return false;
+    var r = e.getBoundingClientRect(); if (!r.width || r.height > 48 || r.width > 140) return false;
+    var bg = cs.backgroundColor !== 'rgba(0, 0, 0, 0)' && !/^rgb\(255, 255, 255\)$/.test(cs.backgroundColor);
+    var bd = parseFloat(cs.borderTopWidth) >= 1 && cs.borderTopStyle !== 'none';
+    return bg || bd;
+  }
+  function leadLike(e, cs) {   /* 글자 앞 요소 = 버튼 · 아이콘(글자 없는 svg · 그림 틀) · 라벨 */
+    var r = e.getBoundingClientRect(); if (!r.width || r.height > 48 || r.width > 140) return false;
+    if (/^(BUTTON)$/.test(e.tagName) || e.classList.contains('pr-back')) return true;
+    if (!e.textContent.trim() && (/^(svg|IMG)$/i.test(e.tagName) || e.querySelector('svg, img'))) return true;
+    return chipLike(e, cs);
+  }
+  /* 앞 요소 → 바로 뒤 글자(같은 줄) 짝을 모두 찾아 앞 요소를 글자 획 가운데에 */
+  function alignLeads() {
+    var pairs = [];
+    [].forEach.call(document.querySelectorAll('.pr-sticky *, .post-body *'), function (e) {
+      if (e.closest('svg, [data-scroll-x], [data-lscroll], [data-chart-top], .rt-tabs-wrap') && !/^svg$/i.test(e.tagName) || e.parentElement.closest('svg')) return;
+      if (e.hasAttribute('data-pcz') || e.closest('[data-pcz]') !== null && e.closest('[data-pcz]') !== e) return;   /* 제목 아이콘 = 위에서 맞춤 */
+      var cs = getComputedStyle(e); if (!leadLike(e, cs)) return;
+      var f = e.nextSibling; while (f && (f.nodeType === 8 || (f.nodeType === 3 && !f.textContent.trim()) || (f.nodeType === 1 && !f.textContent.trim()))) f = f.nextSibling;
+      if (!f) return;
+      var n = f.nodeType === 3 ? f : firstText(f); if (!n) return;
+      if (f.nodeType === 1 && leadLike(f, getComputedStyle(f)) && !chipLike(e, cs)) return;   /* 버튼 · 아이콘 뒤가 또 라벨이면 라벨 쪽에서 */
+      var g = document.createRange(); g.selectNodeContents(n); var lr = g.getClientRects()[0], r = e.getBoundingClientRect();
+      if (!lr || lr.left < r.right - 2 || lr.left - r.right > 48 || lr.bottom < r.top || lr.top > r.bottom) return;   /* 같은 줄 오른쪽 */
+      var mid = glyphMid(n); if (mid != null) pairs.push([e, mid]);
+    });
+    pairs.forEach(function (p) { alignTo(p[0], p[1], 1); });
   }
   function fsDo() {
     openFirst();
@@ -165,11 +229,8 @@
     });
     /* 제목 = 아이콘 기준 세로 가운데(12-23) — 제목 첫 줄의 가운데에 아이콘 가운데를 맞춘다(아래에 날짜 줄이 붙은 제목 · 두 줄 제목도 첫 줄 기준). 아이콘을 위아래로만 옮긴다 */
     icons.forEach(function (x) {
-      var e = x[0], t = x[1], w = document.createTreeWalker(t, NodeFilter.SHOW_TEXT), n, line = null;
-      while ((n = w.nextNode())) { if (!n.textContent.trim() || e.contains(n) || n.parentElement.closest('[data-tip]')) continue; var g = document.createRange(); g.selectNodeContents(n); line = g.getClientRects()[0]; if (line) break; }
-      var r = e.getBoundingClientRect(); if (!line || !r.height) return;
-      var dy = Math.round(((line.top + line.bottom) / 2 - (r.top + r.bottom) / 2) / (x[2] || 1.2) * 2) / 2;   /* zoom 안의 길이 */
-      if (Math.abs(dy) >= 0.5) pcMark(e, 'data-pcdy', dy, 'position: relative; top: ' + dy + 'px !important;');
+      var e = x[0], n = firstText(x[1], e), mid = n && glyphMid(n);
+      if (mid != null) alignTo(e, mid, x[2] || 1.2);
     });
     /* 카드 안쪽 여백 = 강조 카드 기준(위 · 아래 18 · 왼쪽 24 · 오른쪽 18). 여백 0 인 줄 목록 카드(줄마다 여백 — 기록으로 본 한 주 등)는
        글자가 카드 가장자리에서 강조 카드와 같은 거리(왼 25 · 오 19 · 위아래 21)에 오도록 모자란 만큼만 더한다 */
@@ -222,6 +283,9 @@
         }
       });
     });
+    /* 라벨 안 글자 가운데 → 앞 요소 · 뒤 글자 가운데(12-23) */
+    [].forEach.call(document.querySelectorAll('.pr-sticky *, .post-body *'), function (e) { if (e.closest('svg')) return; var cs = getComputedStyle(e); if (chipLike(e, cs) && !e.hasAttribute('data-pcz')) chipFix(e); });
+    alignLeads();
     fsOn = true;
   }
   function fsLater() { clearTimeout(fsT); fsT = setTimeout(fsDo, 80); }
