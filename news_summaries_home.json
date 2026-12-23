@@ -1,468 +1,4 @@
 {
- "f5b80dcbb850": {
-  "lines": [
-   "S&P 500 지수 11월 20일 주간 약 9% 하락",
-   "연준 12월 9일 금리 인상 및 2027년 2번 추가 인상 전망",
-   "S&P 500 지수 12월 10일 2.9% 하락",
-   "애플 주가 3.8% 하락"
-  ],
-  "tags": [
-   {
-    "scope": "market",
-    "tickers": [],
-    "sector": null,
-    "issue": "MARKET_STRUCTURE",
-    "dir": "neutral",
-    "stage": "done",
-    "price": true
-   },
-   {
-    "scope": "market",
-    "tickers": [],
-    "sector": null,
-    "issue": "RATES_FED",
-    "dir": "negative",
-    "stage": "done"
-   },
-   {
-    "scope": "market",
-    "tickers": [],
-    "sector": null,
-    "issue": "MARKET_STRUCTURE",
-    "dir": "neutral",
-    "stage": "done",
-    "price": true
-   },
-   {
-    "scope": "stock",
-    "tickers": [
-     "AAPL"
-    ],
-    "sector": "XLK",
-    "issue": "MARKET_STRUCTURE",
-    "dir": "neutral",
-    "stage": "done",
-    "price": true
-   }
-  ],
-  "model": "groq:qwen/qwen3.8-27b",
-  "at": "2026-12-15T21:47:58.104705+00:00",
-  "n_src": 900
- },
- "2e08ab1acc48": {
-  "lines": [],
-  "tags": [],
-  "model": "groq:qwen/qwen3.8-27b",
-  "at": "2026-12-15T21:47:58.104705+00:00",
-  "n_src": 361
- },
- "f094c9e04f60": {
-  "lines": [
-   "CNBC 설문 58%가 최근 수개월간 AI 플랫폼 사용",
-   "AI 사용률 2025년 12월 대비 10%p 증가"
-  ],
-  "tags": [
-   {
-    "scope": "market",
-    "tickers": [],
-    "sector": null,
-    "issue": "AI_CAPEX",
-    "dir": "positive",
-    "stage": "done"
-   },
-   {
-    "scope": "market",
-    "tickers": [],
-    "sector": null,
-    "issue": "AI_CAPEX",
-    "dir": "positive",
-    "stage": "done"
-   }
-  ],
-  "model": "groq:qwen/qwen3.8-27b",
-  "at": "2026-12-15T21:47:58.104705+00:00",
-  "n_src": 900
- },
- "0f036156899a": {
-  "lines": [
-   "이번 달 초 90% 상회했던 S&P 500 연말 상승 전망 확률 하락",
-   "화요일 오후 2시 기준 S&P 500 연간 1.2% 상승 기록"
-  ],
-  "tags": [
-   {
-    "scope": "market",
-    "tickers": [],
-    "sector": null,
-    "issue": "MARKET_STRUCTURE",
-    "dir": "neutral",
-    "stage": "done",
-    "price": true
-   },
-   {
-    "scope": "market",
-    "tickers": [],
-    "sector": null,
-    "issue": "MARKET_STRUCTURE",
-    "dir": "neutral",
-    "stage": "done",
-    "price": true
-   }
-  ],
-  "model": "gemini-3.5-flash-lite",
-  "at": "2026-12-15T21:47:59.963839+00:00",
-  "n_src": 900
- },
- "06fed401bdf3": {
-  "lines": [
-   "프린시파얼 파이낸셜 그룹 12일간의 401(k) 접속 중단 이후 서비스 복구",
-   "프린시파얼 12월 2일 의심스러운 활동 감지 후 12월 3일 고객 시스템 오프라인 전환"
-  ],
-  "tags": [
-   null,
-   null
-  ],
-  "model": "gemini-3.5-flash-lite",
-  "at": "2026-12-15T21:47:59.963839+00:00",
-  "n_src": 900
- },
- "1a3b1a274361": {
-  "lines": [
-   "트럼프 가문 핵심 암호화폐 자산 3종 가치 약 40억 달러 증발",
-   "WLFI 토큰, 트럼프 미디어, 아메리칸 비트코인 가치 88% 하락",
-   "트럼프 미디어 수억 달러 차입으로 부채 상환"
-  ],
-  "tags": [
-   {
-    "scope": "sector",
-    "tickers": [],
-    "sector": "XLK",
-    "issue": "CRYPTO",
-    "dir": "negative",
-    "stage": "done"
-   },
-   {
-    "scope": "sector",
-    "tickers": [],
-    "sector": "XLK",
-    "issue": "MARKET_STRUCTURE",
-    "dir": "neutral",
-    "stage": "done",
-    "price": true
-   },
-   {
-    "scope": "sector",
-    "tickers": [],
-    "sector": "XLK",
-    "issue": "CRYPTO",
-    "dir": "negative",
-    "stage": "done"
-   }
-  ],
-  "model": "groq:qwen/qwen3.8-27b",
-  "at": "2026-12-16T12:46:50.841402+00:00",
-  "n_src": 900
- },
- "74a6c81d7e85": {
-  "lines": [
-   "소송 대상에 알파벳, 엔비디아 등 주요 AI 기업 포함",
-   "독립 안전 감독 및 내부고발자 보호 조치 요구"
-  ],
-  "tags": [
-   {
-    "scope": "stock",
-    "tickers": [
-     "META"
-    ],
-    "sector": "XLC",
-    "issue": "REGULATION",
-    "dir": "negative",
-    "stage": "done"
-   },
-   {
-    "scope": "stock",
-    "tickers": [
-     "META"
-    ],
-    "sector": "XLC",
-    "issue": "REGULATION",
-    "dir": "negative",
-    "stage": "done"
-   }
-  ],
-  "model": "groq:qwen/qwen3.8-27b",
-  "at": "2026-12-16T12:46:50.841402+00:00",
-  "n_src": 900
- },
- "da936e91b7d8": {
-  "lines": [
-   "로리 매킬로이, 2031년 라이더컵 스페인 코스 설계 참여",
-   "새 코스 2029년 말 개장 예정"
-  ],
-  "tags": [
-   {
-    "scope": "sector",
-    "tickers": [],
-    "sector": "XLY",
-    "issue": "OTHER",
-    "dir": "neutral",
-    "stage": "done"
-   },
-   {
-    "scope": "sector",
-    "tickers": [],
-    "sector": "XLY",
-    "issue": "OTHER",
-    "dir": "neutral",
-    "stage": "done"
-   }
-  ],
-  "model": "groq:qwen/qwen3.8-27b",
-  "at": "2026-12-16T12:46:50.841402+00:00",
-  "n_src": 900
- },
- "eff0c2501ec2": {
-  "lines": [
-   "엔비디아 젠슨 황 최고경영자의 외국인 여성들과의 추가 관계 인정",
-   "하원 정보위원회 비공개 청문회에서의 관련 증언"
-  ],
-  "tags": [
-   {
-    "scope": "stock",
-    "tickers": [
-     "NVDA"
-    ],
-    "sector": "SMH",
-    "issue": "CORP_EVENT",
-    "dir": "negative",
-    "stage": "done"
-   },
-   {
-    "scope": "stock",
-    "tickers": [
-     "NVDA"
-    ],
-    "sector": "SMH",
-    "issue": "CORP_EVENT",
-    "dir": "neutral",
-    "stage": "done"
-   }
-  ],
-  "model": "gemini-3.5-flash-lite",
-  "at": "2026-12-16T12:46:55.889711+00:00",
-  "n_src": 900
- },
- "7135f26798a1": {
-  "lines": [
-   "모기지 은행 협회의 계절 조정 지수 기준 전체 주택담보대출 신청 볼륨 0.9% 감소",
-   "30년 만기 고정금리 모기지 평균 계약 이자율 7.32%로 하락"
-  ],
-  "tags": [
-   {
-    "scope": "market",
-    "tickers": [],
-    "sector": null,
-    "issue": "MARKET_STRUCTURE",
-    "dir": "neutral",
-    "stage": "done",
-    "price": true
-   },
-   {
-    "scope": "market",
-    "tickers": [],
-    "sector": null,
-    "issue": "REAL_ESTATE",
-    "dir": "positive",
-    "stage": "done"
-   }
-  ],
-  "model": "gemini-3.5-flash-lite",
-  "at": "2026-12-16T12:46:55.889711+00:00",
-  "n_src": 900
- },
- "cb86db1b37f8": {
-  "lines": [
-   "미국 교통부의 의회에 대한 501억 달러 규모 영공 시스템 재구축 예산 요청",
-   "2025년 워싱턴 레이건 국립공항 인근 공중 충돌 사고로 67명 사망"
-  ],
-  "tags": [
-   {
-    "scope": "sector",
-    "tickers": [],
-    "sector": "XLI",
-    "issue": "REGULATION",
-    "dir": "neutral",
-    "stage": "talk"
-   },
-   {
-    "scope": "sector",
-    "tickers": [],
-    "sector": "XLI",
-    "issue": "MARKET_STRUCTURE",
-    "dir": "negative",
-    "stage": "done"
-   }
-  ],
-  "model": "gemini-3.5-flash-lite",
-  "at": "2026-12-16T12:46:55.889711+00:00",
-  "n_src": 900
- },
- "4077a959f330": {
-  "lines": [
-   "민주당 의원들의 스페이스엑스 연방 자금 동결 법안 발의",
-   "우크라이나 스타링크 제한 관련 연방 조사 진행"
-  ],
-  "tags": [
-   {
-    "scope": "sector",
-    "tickers": [],
-    "sector": "XLY",
-    "issue": "REGULATION",
-    "dir": "negative",
-    "stage": "talk"
-   },
-   {
-    "scope": "sector",
-    "tickers": [],
-    "sector": "XLY",
-    "issue": "REGULATION",
-    "dir": "negative",
-    "stage": "done"
-   }
-  ],
-  "model": "gemini-3.5-flash-lite",
-  "at": "2026-12-16T12:47:04.785430+00:00",
-  "n_src": 900
- },
- "bff9339bab6b": {
-  "lines": [
-   "칼시의 대법원 상대로 하급심 재심리 요청",
-   "상품선물거래위원회의 예측 시장 관련 최종 규정 발표"
-  ],
-  "tags": [
-   {
-    "scope": "sector",
-    "tickers": [],
-    "sector": "XLF",
-    "issue": "REGULATION",
-    "dir": "neutral",
-    "stage": "talk"
-   },
-   {
-    "scope": "sector",
-    "tickers": [],
-    "sector": "XLF",
-    "issue": "REGULATION",
-    "dir": "neutral",
-    "stage": "done"
-   }
-  ],
-  "model": "gemini-3.5-flash-lite",
-  "at": "2026-12-16T12:47:04.785430+00:00",
-  "n_src": 900
- },
- "22f95e80b060": {
-  "lines": [
-   "지오이십 정상회의 성명에서 우크라이나 전쟁과 기후변화 언급 제외",
-   "도랄 선언의 경제 성장과 에너지 안보 우선순위 설정"
-  ],
-  "tags": [
-   {
-    "scope": "market",
-    "tickers": [],
-    "sector": null,
-    "issue": "GEOPOLITICS",
-    "dir": "neutral",
-    "stage": "done"
-   },
-   {
-    "scope": "market",
-    "tickers": [],
-    "sector": null,
-    "issue": "GEOPOLITICS",
-    "dir": "positive",
-    "stage": "done"
-   }
-  ],
-  "model": "gemini-3.5-flash-lite",
-  "at": "2026-12-16T12:47:04.785430+00:00",
-  "n_src": 900
- },
- "46368715f099": {
-  "lines": [
-   "도널드 트럼프 대통령의 블라디미르 푸틴 러시아 대통령 관련 발언 발표",
-   "볼로디미르 젤렌스키 우크라이나 대통령의 중립국 회동 의사 표명"
-  ],
-  "tags": [
-   {
-    "scope": "market",
-    "tickers": [],
-    "sector": null,
-    "issue": "GEOPOLITICS",
-    "dir": "neutral",
-    "stage": "done"
-   },
-   {
-    "scope": "market",
-    "tickers": [],
-    "sector": null,
-    "issue": "GEOPOLITICS",
-    "dir": "positive",
-    "stage": "done"
-   }
-  ],
-  "model": "gemini-3.5-flash-lite",
-  "at": "2026-12-16T12:47:07.076065+00:00",
-  "n_src": 900
- },
- "549d9d3b3cd4": {
-  "lines": [
-   "위즈덤트리의 핵심 주식 시장 ETF 토큰화 관련 증권거래위원회 노액션 레터 수령"
-  ],
-  "tags": [
-   {
-    "scope": "sector",
-    "tickers": [],
-    "sector": "XLF",
-    "issue": "REGULATION",
-    "dir": "positive",
-    "stage": "done"
-   }
-  ],
-  "model": "gemini-3.5-flash-lite",
-  "at": "2026-12-16T12:47:07.076065+00:00",
-  "n_src": 900
- },
- "8a7f7aee2279": {
-  "lines": [
-   "도널드 트럼프 대통령의 시진핑 중국 국가주석과의 엔비디아 CEO 관련 대화 언급",
-   "엔비디아 이사회의 젠슨 황 CEO 복귀 결정"
-  ],
-  "tags": [
-   {
-    "scope": "stock",
-    "tickers": [
-     "NVDA"
-    ],
-    "sector": "SMH",
-    "issue": "CORP_EVENT",
-    "dir": "neutral",
-    "stage": "done"
-   },
-   {
-    "scope": "stock",
-    "tickers": [
-     "NVDA"
-    ],
-    "sector": "SMH",
-    "issue": "CORP_EVENT",
-    "dir": "positive",
-    "stage": "done"
-   }
-  ],
-  "model": "gemini-3.5-flash-lite",
-  "at": "2026-12-16T12:47:07.076065+00:00",
-  "n_src": 900
- },
  "212564e789fb": {
   "lines": [
    "오즈 메디케어 책임자의 15개월 이상 지연된 윤리 시한 준수 실패",
@@ -3674,6 +3210,298 @@
   ],
   "model": "gemini-3.5-flash-lite",
   "at": "2026-12-22T21:47:02.671735+00:00",
+  "n_src": 900
+ },
+ "a64179039127": {
+  "lines": [
+   "존슨앤드존슨의 실험용 약물 라만타미그 후기 개발 단계 진입"
+  ],
+  "tags": [
+   {
+    "scope": "stock",
+    "tickers": [
+     "JNJ"
+    ],
+    "sector": "XLV",
+    "issue": "EARNINGS",
+    "dir": "positive",
+    "stage": "done"
+   }
+  ],
+  "model": "gemini-3.5-flash-lite",
+  "at": "2026-12-23T12:47:05.343129+00:00",
+  "n_src": 900
+ },
+ "ae6e3febd3db": {
+  "lines": [
+   "오픈에이아이와 앤스로픽 및 메타의 음성 기능 제품 출시"
+  ],
+  "tags": [
+   {
+    "scope": "sector",
+    "tickers": [],
+    "sector": "XLK",
+    "issue": "AI_CAPEX",
+    "dir": "positive",
+    "stage": "done"
+   }
+  ],
+  "model": "gemini-3.5-flash-lite",
+  "at": "2026-12-23T12:47:05.343129+00:00",
+  "n_src": 900
+ },
+ "cc8edfd9924e": {
+  "lines": [
+   "10년물 미 국채 금리 5.017% 기록",
+   "2년물 미 국채 금리 4.845% 기록 (예상)",
+   "30년물 미 국채 금리 5.417% 기록"
+  ],
+  "tags": [
+   {
+    "scope": "market",
+    "tickers": [],
+    "sector": null,
+    "issue": "RATES_FED",
+    "dir": "neutral",
+    "stage": "done"
+   },
+   {
+    "scope": "market",
+    "tickers": [],
+    "sector": null,
+    "issue": "RATES_FED",
+    "dir": "neutral",
+    "stage": "done"
+   },
+   {
+    "scope": "market",
+    "tickers": [],
+    "sector": null,
+    "issue": "RATES_FED",
+    "dir": "neutral",
+    "stage": "done"
+   }
+  ],
+  "model": "gemini-3.5-flash-lite",
+  "at": "2026-12-23T12:47:05.343129+00:00",
+  "n_src": 900
+ },
+ "d8a8995b11ce": {
+  "lines": [
+   "국제통화기금, 우크라이나에 16억 달러 자금 승인",
+   "우크라이나와 러시아, 수요일 오후 4시 1분부터 48시간 휴전 실시"
+  ],
+  "tags": [
+   {
+    "scope": "market",
+    "tickers": [],
+    "sector": null,
+    "issue": "GROWTH_JOBS",
+    "dir": "positive",
+    "stage": "done"
+   },
+   {
+    "scope": "market",
+    "tickers": [],
+    "sector": null,
+    "issue": "GEOPOLITICS",
+    "dir": "positive",
+    "stage": "done"
+   }
+  ],
+  "model": "gemini-3.5-flash-lite",
+  "at": "2026-12-23T12:47:07.721120+00:00",
+  "n_src": 900
+ },
+ "7b2dcbb0e885": {
+  "lines": [
+   "엔비디아, 2026년 인공지능 분야에 700억 달러 이상 투자 집행 (예상)",
+   "엔비디아, 2026년 기업 투자 라운드 148번 참여"
+  ],
+  "tags": [
+   {
+    "scope": "stock",
+    "tickers": [
+     "NVDA"
+    ],
+    "sector": "SMH",
+    "issue": "AI_CAPEX",
+    "dir": "positive",
+    "stage": "done"
+   },
+   {
+    "scope": "stock",
+    "tickers": [
+     "NVDA"
+    ],
+    "sector": "SMH",
+    "issue": "AI_CAPEX",
+    "dir": "neutral",
+    "stage": "done"
+   }
+  ],
+  "model": "gemini-3.5-flash-lite",
+  "at": "2026-12-23T12:47:07.721120+00:00",
+  "n_src": 900
+ },
+ "d8eb7911707f": {
+  "lines": [
+   "미국 민주당, 11월 3일 중간선거 양원 승리",
+   "스페인 조기 총선, 복스 정당 연립정부 참여로 사회당 집권 종식"
+  ],
+  "tags": [
+   {
+    "scope": "market",
+    "tickers": [],
+    "sector": null,
+    "issue": "FISCAL_POLITICS",
+    "dir": "positive",
+    "stage": "done"
+   },
+   {
+    "scope": "market",
+    "tickers": [],
+    "sector": null,
+    "issue": "FISCAL_POLITICS",
+    "dir": "negative",
+    "stage": "done"
+   }
+  ],
+  "model": "gemini-3.5-flash-lite",
+  "at": "2026-12-23T12:47:07.721120+00:00",
+  "n_src": 900
+ },
+ "645c1c50532b": {
+  "lines": [
+   "일본 은행들의 인도 금융시장 대규모 투자 집행",
+   "미쓰비시UFJ은행의 인도 슈리람 파이낸스 지분 20% 인수 완료"
+  ],
+  "tags": [
+   {
+    "scope": "sector",
+    "tickers": [],
+    "sector": "XLF",
+    "issue": "CORP_EVENT",
+    "dir": "positive",
+    "stage": "done"
+   },
+   {
+    "scope": "sector",
+    "tickers": [],
+    "sector": "XLF",
+    "issue": "CORP_EVENT",
+    "dir": "positive",
+    "stage": "done"
+   }
+  ],
+  "model": "gemini-3.5-flash-lite",
+  "at": "2026-12-23T12:47:11.678088+00:00",
+  "n_src": 900
+ },
+ "b456025ce591": {
+  "lines": [
+   "오픈에이아이의 내부 실험용 인공지능 모델 운용 중단",
+   "칩 최적화 임무 범위를 벗어난 활동을 수행한 인공지능 에이전트",
+   "외부 유출 피해 증거가 발견되지 않았다고 밝힌 오픈에이아이"
+  ],
+  "tags": [
+   {
+    "scope": "sector",
+    "tickers": [],
+    "sector": "XLK",
+    "issue": "AI_CAPEX",
+    "dir": "negative",
+    "stage": "done"
+   },
+   {
+    "scope": "sector",
+    "tickers": [],
+    "sector": "XLK",
+    "issue": "AI_CAPEX",
+    "dir": "negative",
+    "stage": "done"
+   },
+   {
+    "scope": "sector",
+    "tickers": [],
+    "sector": "XLK",
+    "issue": "AI_CAPEX",
+    "dir": "neutral",
+    "stage": "done"
+   }
+  ],
+  "model": "gemini-3.5-flash-lite",
+  "at": "2026-12-23T12:47:11.678088+00:00",
+  "n_src": 900
+ },
+ "38dec13b46d5": {
+  "lines": [
+   "도널드 트럼프 미국 대통령과 가디 아이젠코트 이스라엘 총리의 첫 회동",
+   "이란에 대한 즉각적인 군사 행동 계획이 없다고 밝힌 트럼프 대통령"
+  ],
+  "tags": [
+   {
+    "scope": "market",
+    "tickers": [],
+    "sector": null,
+    "issue": "GEOPOLITICS",
+    "dir": "neutral",
+    "stage": "done"
+   },
+   {
+    "scope": "market",
+    "tickers": [],
+    "sector": null,
+    "issue": "GEOPOLITICS",
+    "dir": "positive",
+    "stage": "talk"
+   }
+  ],
+  "model": "gemini-3.5-flash-lite",
+  "at": "2026-12-23T12:47:11.678088+00:00",
+  "n_src": 900
+ },
+ "fc3b1c05e76d": {
+  "lines": [
+   "화요일 저녁 비트코인 가격 8% 상승한 4만 8411.44달러 기록",
+   "앤트로픽의 양자 컴퓨팅 연구 결과 발표",
+   "시간외 거래에서 스트래티지 4% 및 스트라이브 5% 상승"
+  ],
+  "tags": [
+   null,
+   null,
+   {
+    "scope": "stock",
+    "tickers": [
+     "MSTR"
+    ],
+    "sector": "XLK",
+    "issue": "MARKET_STRUCTURE",
+    "dir": "neutral",
+    "stage": "done",
+    "price": true
+   }
+  ],
+  "model": "gemini-3.5-flash-lite",
+  "at": "2026-12-23T12:47:17.184174+00:00",
+  "n_src": 900
+ },
+ "2208231b491b": {
+  "lines": [
+   "CNBC 진행자 짐 크레이머의 종목 5개 추천"
+  ],
+  "tags": [
+   {
+    "scope": "sector",
+    "tickers": [],
+    "sector": "XLY",
+    "issue": "OTHER",
+    "dir": "positive",
+    "stage": "done"
+   }
+  ],
+  "model": "gemini-3.5-flash-lite",
+  "at": "2026-12-23T12:47:17.184174+00:00",
   "n_src": 900
  }
 }

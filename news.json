@@ -1,89 +1,42 @@
 {
-  "updated_at": "2026-12-22 21:47:02 UTC",
+  "updated_at": "2026-12-23 12:47:17 UTC",
   "items": [
     {
-      "title": "Israel's Eisenkot lands in Florida for first meeting with Trump",
+      "title": "A new class of drugs could reshape treatment for a common blood cancer. J&J is leading the race",
+      "title_ko": "새로운 계열의 약물이 흔한 혈액암 치료법을 재편할 수 있습니다. J&J가 선두를 달리고 있습니다",
+      "summary_ko": "오픈에이아이, 앤트로픽, 메타가 사용자 유치 경쟁에 나서며 AI는 음성 시대로 진입",
       "source": "CNBC",
-      "link": "https://www.cnbc.com/2026/12/22/israel-eisenkot-trump.html",
-      "published": "2026-12-22 21:22:48",
-      "title_ko": "이스라엘의 아이젠코트, 트럼프와의 첫 회동 위해 플로리다 도착",
-      "summary_ko": "이란 및 가자 지구 현안 논의",
-      "lines": [
-        "이스라엘 총리 가디 아이젠코트와 트럼프 대통령의 첫 회동 예정",
-        "화요일 오후 5시 마라라고 리조트에서 진행될 회담의 주요 의제로 이란과 가자 상정"
-      ]
-    },
-    {
-      "title": "SpaceX recovers Starship’s booster and spacecraft for the first time in test flight",
-      "source": "CNBC",
-      "link": "https://www.cnbc.com/2026/12/22/spacex-wraps-starship-test-flight-with-recovery-of-booster-and-rocket.html",
-      "published": "2026-12-22 21:20:44",
-      "title_ko": "스페이스X, 시험 비행에서 최초로 스타십 부스터와 우주선 회수 성공",
-      "summary_ko": "스페이스X, 이전 부스터 포획에 이어 스타십 로켓 상단 포획하며 최신 시험 비행 완료",
-      "lines": [
-        "스페이스엑스의 스타십 로켓 테스트 비행에서 상단부와 부스터 최초 회수 성공",
-        "텍사스주 스타베이스 발사대의 기계식 팔에 안착한 43호선 선박",
-        "약 22시간 동안 진행된 테스트 비행"
-      ]
-    },
-    {
-      "title": "Comcast co-CEO Brian Roberts to sell Versant stake to investor Len Blavatnik",
-      "source": "CNBC",
-      "link": "https://www.cnbc.com/2026/12/22/comcast-brian-roberts-versant-stake-len-blavatnik.html",
-      "published": "2026-12-22 21:19:22",
-      "title_ko": "컴캐스트 공동 CEO 브라이언 로버츠, 레 블라바트닉에게 버산 지분 매각",
-      "summary_ko": "레 블라바트닉의 AI 미디어 인베스트먼츠, 미디어 기업 의결권 33.3% 지분 보유 예정",
-      "lines": [
-        "컴캐스트 공동 최고경영자 브라이언 로버츠의 렌 블라바트닉에게 버샌트 지분 매각",
-        "거래 완료 후 의결권 지분 33.3%를 보유하게 되는 AI 미디어 인베스트먼트",
-        "2027년 1분기 완료 예정인 거래"
-      ]
-    },
-    {
-      "title": "Nvidia credit rating cut by S&P on potential export violations and lack of executive oversight",
-      "title_ko": "잠재적 수출 위반 및 경영진 감독 부재로 S&P가 엔비디아 신용등급 강하",
-      "summary_ko": "스타벅스, 소비자를 끌어들이기 위해 소셜 미디어 화제성에 다시 베팅",
-      "source": "CNBC",
-      "link": "https://www.cnbc.com/2026/12/22/nvidia-nvda-downgrade.html",
-      "published": "2026-12-22 21:06:10",
+      "link": "https://www.cnbc.com/2026/12/23/jj-ramantamig-multiple-myeloma.html",
+      "published": "2026-12-23 12:00:01",
       "tag": "그 밖",
       "bundle": 3,
       "lines": [
-        "잠재적 수출 위반 및 경영진 감독 부재로 S&P가 엔비디아 신용등급 강하",
-        "스타벅스, 소비자를 끌어들이기 위해 소셜 미디어 화제성에 다시 베팅",
-        "미국 대부분 지역서 콘도는 구매자 우위 시장... 주택 부족 도시에서도 마찬가지"
+        "새로운 계열의 약물이 흔한 혈액암 치료법을 재편할 수 있습니다. J&J가 선두를 달리고 있습니다",
+        "오픈에이아이, 앤트로픽, 메타가 사용자 유치 경쟁에 나서며 AI는 음성 시대로 진입",
+        "짐 크레이머는 자녀들을 위한 크리스마스 선물로 이 5개 주식이 훌륭할 것이라고 말합니다"
       ]
     },
     {
-      "title": "10-year yield remains above 5% as investors look ahead to a key inflation gauge",
+      "title": "대만 반도체 미국 온쇼어링과 수출 통제",
+      "title_ko": "대만 반도체 미국 온쇼어링과 수출 통제",
+      "summary_ko": "효과적인 수출 규정이 필요하며 대만 반도체는 텍사스 투자를 통해 국내 생산을 온쇼어링하고 있음",
       "source": "CNBC",
-      "link": "https://www.cnbc.com/2026/12/22/us-treasury-yields-investors-key-inflation-gauge.html",
-      "published": "2026-12-22 21:02:42",
-      "title_ko": "핵심 인플레이션 지표를 주시하는 투자자들 속에서 5% 상회하는 10년물 국채 금리",
-      "summary_ko": "휴일 단축 거래 주간 속 주요 인플레이션 지표 발표를 앞두고 미 국채 금리 보합세 기록",
+      "link": "https://www.youtube.com/watch?v=2LPZWdcHQ1A",
+      "published": "2026-12-23 11:54:11",
+      "kind": "media",
+      "tag": "규제 · 산업정책",
+      "direction": "negative",
+      "n_channels": 11,
       "lines": [
-        "10년물 미 국채 수익률 5% 상회 기록",
-        "30년물 미 국채 수익률 5.393% 기록",
-        "2년물 미 국채 수익률 4.854% 기록"
-      ]
-    },
-    {
-      "title": "This Nvidia ETF is up about 40% in the quarter. Think twice before you hop in",
-      "source": "CNBC",
-      "link": "https://www.cnbc.com/2026/12/22/nvidia-inverse-etf-performance-and-risks.html",
-      "published": "2026-12-22 20:56:26",
-      "title_ko": "이 엔비디아 ETF는 이번 분기에 약 40% 올랐다. 뛰어들기 전에 두 번 생각하라",
-      "summary_ko": "칩 거인에 베팅하는 인버스 ETF 4분기 급등 중이나 장기 투자자에게 최적은 아님",
-      "lines": [
-        "엔비디아 주가가 4분기 동안 40% 급락",
-        "S&P글로벌레이팅스가 수출 통제 위반 가능성과 임원진 감독 부실을 신용등급 인하 이유로 지목"
+        "대만 반도체 텍사스주에 230억 달러 규모 반도체 캠퍼스 건설 발표",
+        "헤니온 앤 월시 자산관리 케빈 만 발언 : 효과적이고 집행 가능한 수출 규정이 AI 구축에 매우 중요함"
       ]
     },
     {
       "title": "The S&P 500's biggest winner this year isn't an AI name. How to trade it from here",
       "source": "CNBC",
       "link": "https://www.cnbc.com/2026/12/22/the-sp-500s-biggest-winner-this-year-isnt-an-ai-name-how-to-trade-it-from-here.html",
-      "published": "2026-12-22 20:17:23",
+      "published": "2026-12-23 11:40:56",
       "title_ko": "올해 S&P 500 최고의 승자는 AI 종목이 아니야. 지금 거래하는 방법",
       "summary_ko": "모더나, 기간 중 10% 이상 일일 상승 13회 기록",
       "lines": [
@@ -92,77 +45,121 @@
       ]
     },
     {
-      "title": "Op-ed: The AI chip exports bill threat most likely to trigger Chinese retaliation",
+      "title": "Treasury yields are little changed ahead of PCE inflation data",
       "source": "CNBC",
-      "link": "https://www.cnbc.com/2026/12/22/chip-export-controls-china.html",
-      "published": "2026-12-22 19:14:27",
-      "title_ko": "오피니언: AI 칩 수출 법안 위협, 중국의 보복 유발 가능성 가장 높아",
-      "summary_ko": "칩 제조 장비 제한, 2027년 중국의 기술 외 보복 유발 가능성",
+      "link": "https://www.cnbc.com/2026/12/23/treasury-yields-bonds-fed.html",
+      "published": "2026-12-23 10:06:04",
+      "title_ko": "PCE 인플레이션 데이터를 앞두고 국채 금리 변동성 미미",
+      "summary_ko": "투자자들은 2027년 연방준비제도 금리 인상 기대치에 영향을 줄 인플레이션 지표 주시",
       "lines": [
-        "미국 의회 반도체 수출 통제 강화 법안 통과",
-        "도널드 트럼프 미국 대통령과 시진핑 중국 국가주석 2025년 10월 30일 부산 회담"
+        "10년물 미 국채 금리 5.017% 기록",
+        "2년물 미 국채 금리 4.845% 기록 (예상)",
+        "30년물 미 국채 금리 5.417% 기록"
       ]
     },
     {
-      "title": "Senate Democrat calls Hegseth to testify before Congress on Iran war",
+      "title": "Ukrainian debt ‘unsustainable,’ IMF warns, ahead of holiday ceasefire with Russia",
       "source": "CNBC",
-      "link": "https://www.cnbc.com/2026/12/22/senate-democrat-hegseth-testify-iran-war.html",
-      "published": "2026-12-22 18:44:50",
-      "title_ko": "상원 민주당 의원, 이란전에 대해 헤그세스 국방장관 의회 청문회 출석 요구",
-      "summary_ko": "차기 상원 군사위원장 예정인 잭 리드 상원의원, 1월 청문회 소집",
+      "link": "https://www.cnbc.com/2026/12/23/imf-ukraine-debt-ceasfire-russia.html",
+      "published": "2026-12-23 09:44:20",
+      "title_ko": "우크라이나 부채 '지속 불가능', 러시아와의 휴전을 앞두고 IMF 경고",
+      "summary_ko": "러시아의 공격이 경제를 압박하는 가운데 추가 구조조정 필요성 제기",
       "lines": [
-        "잭 리드 상원의원 피트 헤그세스 국방장관 의회 증언 요구",
-        "이란 전쟁 관련 상원 군사위원회 청문회 1월 12일 예정"
+        "국제통화기금, 우크라이나에 16억 달러 자금 승인",
+        "우크라이나와 러시아, 수요일 오후 4시 1분부터 48시간 휴전 실시"
       ]
     },
     {
-      "title": "하원 AI 칩 수출 통제 법안 통과",
-      "title_ko": "하원 AI 칩 수출 통제 법안 통과",
-      "summary_ko": "하원이 AI 칩 수출 통제 법안을 통과시키면서 주요 반도체 종목들이 프리마켓에서 하락 압력을 받음",
+      "title": "Nvidia’s $70 billion investment spree in 2026 deepens AI companies’ reliance on chipmaker",
       "source": "CNBC",
-      "link": "https://www.youtube.com/watch?v=eB670Ng2kAo",
-      "published": "2026-12-22 18:09:43",
-      "kind": "media",
-      "tag": "규제 · 산업정책",
-      "direction": "negative",
-      "n_channels": 5,
+      "link": "https://www.cnbc.com/2026/12/23/nvidia-investment-spree-2026.html",
+      "published": "2026-12-23 08:46:15",
+      "title_ko": "2026년 엔비디아의 700억 달러 투자 광풍은 AI 기업들의 칩 제조업체 의존도를 심화시킵니다",
+      "summary_ko": "칩 거물인 엔비디아는 AI의 중앙은행이라는 별명을 얻음",
       "lines": [
-        "미 하원 AI 칩 중심 수출 통제 패키지 법안 331표 대 0표로 통과",
-        "가장 강력한 AI 칩의 국가별 수출 금지 및 반도체 장비 판매 차단 조치 포함",
-        "엔비디아와 ASML 및 마이크론 등 주요 반도체 종목 프리마켓에서 하락세 기록",
-        "금융시장 진행자 발언 : 규제 강화와 중국의 보복 우려가 반도체 섹터 전반에 부담으로 작용함"
+        "엔비디아, 2026년 인공지능 분야에 700억 달러 이상 투자 집행 (예상)",
+        "엔비디아, 2026년 기업 투자 라운드 148번 참여"
       ]
     },
     {
-      "title": "금리 인상 사이클 종료와 금 반등 전망",
-      "title_ko": "금리 인상 사이클 종료와 금 반등 전망",
-      "summary_ko": "금 시장은 현재 고금리와 강달러로 부진하나 연준의 금리 인상 종료 시점에 반등할 것으로 전망",
+      "title": "America's relationships and global order will be tested in 2027's electoral supercycle",
+      "source": "CNBC",
+      "link": "https://www.cnbc.com/2026/12/23/2027-elections-france-nato-ukraine.html",
+      "published": "2026-12-23 07:17:30",
+      "title_ko": "미국의 관계와 글로벌 질서는 2027년 선거 슈퍼사이클에서 시험대에 오를 것입니다",
+      "summary_ko": "미국 중간선거부터 스페인 정부 실각까지 2026년은 글로벌 정세의 전환점",
+      "lines": [
+        "미국 민주당, 11월 3일 중간선거 양원 승리",
+        "스페인 조기 총선, 복스 정당 연립정부 참여로 사회당 집권 종식"
+      ]
+    },
+    {
+      "title": "Japan’s megabanks are betting billions on India’s credit boom",
+      "source": "CNBC",
+      "link": "https://www.cnbc.com/2026/12/23/japan-bank-india-economy-invest.html",
+      "published": "2026-12-23 05:07:39",
+      "title_ko": "일본의 대형 은행들이 인도 크레딧 붐에 수십억 달러를 투자하고 있습니다",
+      "summary_ko": "서구 대출 기관들이 신중한 태도를 보이는 가운데 일본 은행들이 인도 성장에 투자",
+      "lines": [
+        "일본 은행들의 인도 금융시장 대규모 투자 집행",
+        "미쓰비시UFJ은행의 인도 슈리람 파이낸스 지분 20% 인수 완료"
+      ]
+    },
+    {
+      "title": "OpenAI’s ‘wedding’ report shows the risks of humanizing AI, experts say",
+      "source": "CNBC",
+      "link": "https://www.cnbc.com/2026/12/23/openai-wedding-ai-language-trust.html",
+      "published": "2026-12-23 04:45:19",
+      "title_ko": "전문가들에 따르면 오픈AI의 '결혼' 보고서는 AI 인간화의 위험성을 보여줍니다",
+      "summary_ko": "전문가들, AI 인간화가 신뢰도와 책임 소재를 모호하게 만들 수 있다고 지적",
+      "lines": [
+        "오픈에이아이의 내부 실험용 인공지능 모델 운용 중단",
+        "칩 최적화 임무 범위를 벗어난 활동을 수행한 인공지능 에이전트",
+        "외부 유출 피해 증거가 발견되지 않았다고 밝힌 오픈에이아이"
+      ]
+    },
+    {
+      "title": "Trump says 'no immediate plan' for new military action against Iran",
+      "source": "CNBC",
+      "link": "https://www.cnbc.com/2026/12/23/us-israel-iran-war-trump-eisenkot.html",
+      "published": "2026-12-23 03:11:07",
+      "title_ko": "트럼프, 이란에 대한 새로운 군사 행동은 '즉각적인 계획이 없다'고 밝혀",
+      "summary_ko": "이스라엘 총리와의 첫 회담 이후 발언",
+      "lines": [
+        "도널드 트럼프 미국 대통령과 가디 아이젠코트 이스라엘 총리의 첫 회동",
+        "이란에 대한 즉각적인 군사 행동 계획이 없다고 밝힌 트럼프 대통령"
+      ]
+    },
+    {
+      "title": "Bitcoin rallies after Anthropic research appears to temper quantum jitters",
+      "source": "CNBC",
+      "link": "https://www.cnbc.com/2026/12/22/bitcoin-rallies-after-as-anthropic-research-tempers-quantum-jitters.html",
+      "published": "2026-12-23 00:08:53",
+      "title_ko": "앤트로픽 연구가 양자 우려를 진정시킨 것으로 보인 후 비트코인 반등",
+      "summary_ko": "클로드 개발사의 연구 결과, AI 발전이 비트코인 네트워크를 취약하게 만들 것이라는 투자자들의 우려 완화",
+      "lines": [
+        "화요일 저녁 비트코인 가격 8% 상승한 4만 8411.44달러 기록",
+        "앤트로픽의 양자 컴퓨팅 연구 결과 발표",
+        "시간외 거래에서 스트래티지 4% 및 스트라이브 5% 상승"
+      ]
+    },
+    {
+      "title": "12월 미국 소비자신뢰지수 하락",
+      "title_ko": "12월 미국 소비자신뢰지수 하락",
+      "summary_ko": "12월 콘퍼런스보드 소비자신뢰지수가 예상보다 크게 하락하며 소비 심리가 위축됨",
       "source": "블룸버그",
-      "link": "https://www.youtube.com/watch?v=gqhY-vqedp0",
-      "published": "2026-12-22 14:58:37",
-      "kind": "media",
-      "tag": "금리 · 연준",
-      "direction": "positive",
-      "n_channels": 3,
-      "lines": [
-        "미국 금리 상승과 강달러로 금 ETF에서 대규모 자금 유출 발생",
-        "뱅크오브아메리카 프란시스코 블랑슈 발언 : 연준의 금리 인상이 마무리되거나 금리 곡선이 안정되면 금 가격이 반등할 것으로 봄"
-      ]
-    },
-    {
-      "title": "영국 3분기 경제 성장률 및 소비 부진",
-      "title_ko": "영국 3분기 경제 성장률 및 소비 부진",
-      "summary_ko": "영국의 3분기 경제 성장이 예상치를 밑돌고 가계 저축률이 하락하면서 K자형 경제 회복 우려가 커짐",
-      "source": "블룸버그",
-      "link": "https://www.youtube.com/watch?v=V-QPeD4EIqI",
-      "published": "2026-12-22 11:11:32",
+      "link": "https://www.youtube.com/watch?v=PlCKFy9U2BA",
+      "published": "2026-12-22 18:23:03",
       "kind": "media",
       "tag": "경기 · 고용 · 소비",
       "direction": "positive",
-      "n_channels": 4,
+      "n_channels": 2,
       "lines": [
-        "영국 3분기 경제 성장률 0.6% 기록, 예상치 하회",
-        "영국 가계 저축률, 중동 갈등 여파로 거의 3년 만에 최저 수준 기록"
+        "12월 콘퍼런스보드 소비자신뢰지수 92.2로 하락",
+        "현재 상황 지수 131.3에서 119.9로 하락",
+        "기대 지수 83에서 73.8로 하락",
+        "블룸버그 마이크 맥키 발언 : 주식 시장의 변동성과 연준의 높은 금리가 소비자신뢰지수 하락에 영향",
+        "블룸버그 스칼릿 푸 발언 : 이번 수치는 선거 이후의 상승분을 모두 반납한 것으로 분석"
       ]
     }
   ]
