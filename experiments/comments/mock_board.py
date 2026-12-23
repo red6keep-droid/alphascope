@@ -3,7 +3,7 @@
   output/mock_board.html        회원 — 연필 = `어디에 쓸까요?` → 글쓰기
   output/mock_board-guest.html  로그인 전 — 연필 · 좋아요 · 점 세 개 = 로그인 창
 
-화면 = 확정된 댓글 보기(mock_comments.comment_page)와 같은 부품: 제목 줄 → 자리 거르기 줄 → `댓글 n` → 안내 상자 → 글 칸 목록(처음 5 · 10개씩 더 보기) → 금융감독원 신고 띠.
+화면 = 확정된 댓글 보기(mock_comments.comment_page)와 같은 부품: 제목 줄(`토론방`) → 자리 거르기 줄 → 최신 글 카드(좌우로 넘어감 · 점) → 구분선 → 글 칸 목록(처음 5 · 10개씩 더 보기) → 금융감독원 신고 띠.
 글 칸 = 댓글 보기 글 칸(mock_comments.item) + 맨 위 꼬리표 = 어디에 달린 댓글(누르면 그 글의 댓글 보기).
 실제는 고정 페이지 하나(/p/board.html)가 board.newfact.app/v1/feed/{자리}.json 을 읽어 그린다(앱도 같은 파일). 순서 = 쓴 시각 최신순.
 """
@@ -104,7 +104,17 @@ def rooms():
     return ('<div class="bd-rooms" role="tablist" aria-label="토론방">'
             + "".join(f'<button class="bd-room" type="button" role="tab" data-room-pick="{k}" aria-selected="{str(k == "all").lower()}">'
                       + (f'<span class="bd-ico">{ico}</span>' if ico else "") + f'<span class="bd-nm">{n}<small>토론방</small></span></button>' for k, n, ico in ROOMS)
-            + '</div><div class="bd-line"></div>')   # 탭 아래 구분선
+            + '</div>')
+
+
+def recent():
+    """탭 아래 최신 글 카드 — 글 아래 댓글 카드(mc.cards_block) 그대로: 최신 3개 · 좌우로 밀기 · 저절로 넘어감 · 점. 방마다 한 묶음, 고른 탭의 것만 보임."""
+    f = feed()
+    out = ""
+    for k, _, _ in ROOMS:
+        cs = [c for src, c in f if k == "all" or WHERE[src][0] == k]
+        out += mc.cards_block(cs, "mock_comments_thread.html").replace("<div data-cc", f'<div data-rc="{k}"{"" if k == "all" else " hidden"} data-cc', 1)
+    return f'<div class="bd-recent">{out}</div><div class="bd-line"></div>'   # 카드 아래 = 탭 아래 구분선
 
 
 CSS = """<style>
@@ -112,7 +122,8 @@ CSS = """<style>
 .bd-rooms{display:flex;gap:6px;margin:4px -16px 0;padding:0 16px;overflow-x:auto;scrollbar-width:none;}
 .bd-rooms::-webkit-scrollbar{display:none;}
 body:has(.bd-rooms) .pr-sticky{border-bottom:0;}   /* 제목 줄 아래 구분선 뺌 — 구분선은 탭 아래로 */
-.bd-line{margin:12px 0 0;border-top:1px solid #E2E8F0;}
+.bd-recent .cc-track{margin-top:12px;}
+.bd-line{margin:14px 0 0;border-top:1px solid #E2E8F0;}
 .bd-room{flex:none;display:flex;align-items:center;gap:8px;margin:0;padding:8px 14px 8px 10px;border:1.5px solid #E2E8F0;border-radius:10px;background:#fff;font:inherit;color:#4B5563;text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent;}
 .bd-room[aria-selected="true"]{border-color:#111;color:#111;}
 .bd-room[aria-selected="true"] .bd-nm{font-weight:700;}
@@ -152,7 +163,7 @@ JS = """<script>(function(){
 var q=function(s,r){return (r||document).querySelector(s);},qa=function(s,r){return [].slice.call((r||document).querySelectorAll(s));};
 var list=q('.bd-list'),all=qa('li.cv-item',list),btn=q('[data-bdmore]'),num=q('.bd-h .cc-n'),TOTAL=__TOTAL__,room='all',shown=__SHOW__,STEP=__STEP__;
 function fmt(n){return String(n).replace(/\\B(?=(\\d{3})+(?!\\d))/g,',');}
-function draw(){qa('.bd-add',list).forEach(function(x){x.remove();});list.setAttribute('data-cur',room);
+function draw(){qa('.bd-add',list).forEach(function(x){x.remove();});list.setAttribute('data-cur',room);qa('[data-rc]').forEach(function(x){x.hidden=x.getAttribute('data-rc')!==room;});
 var m=all.filter(function(li){return room==='all'||li.getAttribute('data-room')===room;}),t=TOTAL[room];
 all.forEach(function(li){li.hidden=true;li.classList.remove('bd-first');});m.slice(0,shown).forEach(function(li){li.hidden=false;});if(m[0])m[0].classList.add('bd-first');   /* 보이는 첫 글 = 윗선 없음(탭 아래 구분선과 겹치지 않게) */
 for(var i=m.length;i<shown&&i<t;i++){var c=m[i%m.length].cloneNode(true);c.hidden=false;c.classList.add('bd-add');list.appendChild(c);}   /* 목업: 예시가 모자라면 돌려 붙임(실서비스 = 다음 10개를 받아 옴) */
@@ -171,16 +182,16 @@ qa('[data-win="where"]').forEach(function(w){w.addEventListener('click',function
 
 
 def body(member):
-    """제목 줄 아래 본문 — 자리 거르기 → `댓글 n` → 안내 상자 → 목록 → 더 보기 → 신고 띠."""
+    """제목 줄 아래 본문 — 자리 거르기 → 최신 글 카드 → 구분선 → 목록 → 더 보기 → 신고 띠."""
     rows = "".join(row(k, src, c, member) for k, (src, c) in enumerate(feed()))
     more = (f'<button type="button" data-bdmore style="{dk.FOLD_BTN}width:100%;"><span></span> {dk.ACC_CHEV}</button>')
-    return (f'<div data-design="2" style="font-family:var(--report-font);">{CSS}{rooms()}{mc.PAGE_CSS}'
+    return (f'<div data-design="2" style="font-family:var(--report-font);">{CSS}{rooms()}{recent()}{mc.PAGE_CSS}'
             f'<div class="comments is-open cc-page bd-page"><ol class="cv-list bd-list">{rows}</ol>{more}{mc.fss_band()}</div></div>')
 
 
 def build(name, member):
     p = open(mc.BASE, encoding="utf-8").read()
-    p = re.sub(r'(<h3 class="post-title">)[^<]*(</h3>)', r"\g<1>토론\g<2>", p, count=1)
+    p = re.sub(r'(<h3 class="post-title">)[^<]*(</h3>)', r"\g<1>토론방\g<2>", p, count=1)
     op = '<div class="post-body entry-content">'
     a = p.index(op) + len(op)
     e = p.index('</div><div class="post-share-buttons', a)
@@ -194,7 +205,7 @@ def build(name, member):
     nav = (mi.NAV_CSS + mi.theme_tabbar()
            + "<script>setTimeout(function(){var a=document.querySelector(\".as-tabbar a[data-tab='board']\");if(a)a.classList.add('on');},0);</script>")
     p = re.sub(r"<nav[^>]*as-tabbar[^>]*>.*?</nav>", "", p, count=1, flags=re.S)
-    p = p.replace("</body>", fab + mc.windows(member, False) + (where_win() if member else "") + js + mine + nav + "</body>", 1)
+    p = p.replace("</body>", fab + mc.windows(member, False) + (where_win() if member else "") + js + mc.CC_JS + mine + nav + "</body>", 1)
     p = re.sub(r"<title>[^<]*</title>", f"<title>토론 모아보기{'' if member else ' · 로그인 전'} — 목업</title>", p, count=1)
     mc.write_out(name, p)
 
