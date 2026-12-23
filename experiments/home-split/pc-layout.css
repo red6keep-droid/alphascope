@@ -23,7 +23,7 @@
   body.has-bar .post-card-title { font-size: 18px; line-height: 26px; }   /* PC 글자 규칙의 14(3열 카드용) → 폰 · 칼럼 목록과 같은 18 */
   body.has-bar .pc-label-list .blog-pager { padding-top: 24px; }
   body.item-view .post-outer-container { padding-top: 40px; padding-bottom: 40px !important; }   /* 글 카드 위 · 아래 여백 = 좌우 여백 40 (테마는 아래 0 — 목록 · TOP 줄 자리, 12-23 주간 시황 끝 상자 아래가 붙어 보임) */
-  body.has-bar .post-outer-container:has(.post-title .post-title-sub) { border: 0; border-radius: 0; padding-left: 0; padding-right: 0; padding-top: 5px; }   /* 종목 상세(제목 꼬리 `주가 실적 일정`) = 본문 카드 바깥 선 없음 → 글 칸을 본문 840 양 끝(다른 화면 카드 바깥선 · 로고 왼쪽 끝)까지 넓혀 기준선에 맞춤 · 머리 줄 구분선 → 제목 줄 69 → 34(위 40 → 5, 12-23) */
+  body.has-bar .post-outer-container:has(.post-title .post-title-sub) { border: 0; border-radius: 0; padding-left: 0; padding-right: 0; padding-top: 15px; }   /* 종목 상세(제목 꼬리 `주가 실적 일정`) = 본문 카드 바깥 선 없음 → 글 칸을 본문 840 양 끝(다른 화면 카드 바깥선 · 로고 왼쪽 끝)까지 넓혀 기준선에 맞춤 · 머리 줄 구분선 → 제목 줄 69 → 44(위 40 → 15, 12-23) */
   /* 아이콘 옆 글자 = 세로 가운데(12-23 결정, 모든 페이지). 17장 측정에서 어긋난 곳 = 시황 · 주간 시황 헤드라인(기분 아이콘을 11 내려 둠)뿐,
      나머지(제목 로고 · 단락 제목 아이콘 · 인물 사진 · 업종 줄 · 강조 상자)는 이미 글 덩어리 가운데 */
   .post-body h2[data-headline] > span { align-items: center !important; }
@@ -131,7 +131,7 @@
   body.has-bar .navbar .logo { position: fixed; top: 0; left: var(--side-x); z-index: 51; width: var(--side-w); height: var(--head-h); padding: 0 20px; box-sizing: border-box; overflow: hidden; }
   body.has-bar .navbar .logo-full { width: 114px; height: 26px; }
   /* 메뉴 틀 */
-  html body.has-bar .menu-items { position: fixed; top: 0; left: var(--side-x); right: auto; bottom: 0; z-index: 45; width: var(--side-w) !important; padding: calc(var(--head-h) + 32px) 0 0 !important; transform: none !important; transition: none; box-shadow: none !important; border: 0; background: transparent; overflow-x: hidden; overflow-y: auto; scrollbar-width: thin; }
+  html body.has-bar .menu-items { position: fixed; top: 0; left: var(--side-x); right: auto; bottom: 0; z-index: 45; width: var(--side-w) !important; padding: calc(var(--head-h) + 62px) 0 0 !important; transform: none !important; transition: none; box-shadow: none !important; border: 0; background: transparent; overflow-x: hidden; overflow-y: auto; scrollbar-width: thin; }
   /* 미국 증시 · 한국 증시 줄 · 그 아래 구분선 = PC 메뉴에서 뺌(시장 전환은 머리 줄 버튼) */
   body.has-bar .menu-items .menu-mk { display: none; }
   /* 줄 — 글자 14 */
