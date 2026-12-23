@@ -15,6 +15,7 @@ import base64
 import glob
 import html
 import os
+import math
 import re
 import sys
 
@@ -289,35 +290,60 @@ def table(lines, links, top=30, title="", intro=False):
 CHART_COLORS = [dk.CHART_MAIN, dk.CHART_CMP, dk.CHART_SERIES[1]]   # 2026-11-14 그래프 통일: 그래프 색 표 — 신호 쪽 주황 · 비교 기준(아무 날) 회색 · 셋째 청록 (옛 #F59E0B · #0F766E · #9AD1C8). 빨강 · 파랑은 안 씀(오름 · 내림 색)
 
 
+def _nice_scale(top, per_side):
+    """눈금 간격 · 끝값 — 한쪽에 눈금이 per_side 칸 이하가 되는 가장 작은 깔끔한 간격(1 · 2 · 2.5 · 5 × 10^k)."""
+    k = 10 ** math.floor(math.log10(top)) if top > 0 else 1
+    for m in (0.1, 0.2, 0.25, 0.4, 0.5, 1, 2, 2.5, 4, 5, 10):
+        step = m * k
+        if math.ceil(top / step - 1e-9) <= per_side:
+            return step, math.ceil(top / step - 1e-9) * step
+    return top, top
+
+
+def _tick_txt(v, pct):
+    t = f"{abs(v):.1f}".rstrip("0").rstrip(".")
+    return ("−" if v < 0 else "") + t + ("%" if pct else "")
+
+
 def chart(lines, links, title=""):
     """`[그래프] 제목` 줄 바로 아래 표 → 묶음 가로 막대.
-    첫 칸 = 묶음 이름(기간), 나머지 칸 = 계열(머리 줄 이름). 막대 길이는 표 전체에서 가장 큰 값 기준 — 묶음끼리도 길이를 견줄 수 있다. 값은 막대 오른쪽에 그대로."""
+    첫 칸 = 묶음 이름(기간), 나머지 칸 = 계열(머리 줄 이름). 막대 길이는 표 전체에서 가장 큰 값 기준 — 묶음끼리도 길이를 견줄 수 있다. 값은 막대 오른쪽에 그대로.
+    12-23 사용자: 값에 +/− 부호가 있으면(증감 값) 막대 색 = 블로그 상승 · 하락 색(design_kit CHART_UP · CHART_DN), 없으면 계열 색.
+    마이너스가 있으면 0 을 가운데 두고 왼쪽 = 하락 · 오른쪽 = 상승. 눈금선 · 아래 눈금 숫자를 넣는다(0 선은 진하게)."""
     rows = [[c.strip() for c in ln.strip().strip("|").split("|")] for ln in lines if not re.match(r"^\s*\|?\s*-{3}", ln)]
     head, body = rows[0], rows[1:]
     num = lambda c: float(re.sub(r"[^0-9.\-]", "", c.replace("−", "-")) or 0)
-    top = max(abs(num(c)) for r in body for c in r[1:]) or 1
-    signed = any(num(c) < 0 for r in body for c in r[1:])   # 마이너스 값이 있으면 0 을 가운데 두고 왼쪽 = 내림 · 오른쪽 = 오름 (12-23 — 더 나쁜 값이 더 긴 같은 쪽 막대로 보이던 것)
+    cells = [c for r in body for c in r[1:]]
+    signed = any(num(c) < 0 for c in cells)
+    by_sign = any(re.match(r"^[+−\-]\s*\d", c) for c in cells)
+    pct = any("%" in c for c in cells)
+    step, top = _nice_scale(max(abs(num(c)) for c in cells) or 1, 2 if signed else 4)
+    lo = -top if signed else 0
+    ticks = [lo + i * step for i in range(int(round((top - lo) / step)) + 1)]
+    pos = lambda v: (v - lo) / (top - lo) * 100
+    grid = "".join(f'<span aria-hidden="true" style="position:absolute;left:calc({pos(t):.2f}% - 0.5px);top:-4px;bottom:-4px;width:1px;'
+                   f'background:{"#94A3B8" if abs(t) < 1e-9 else dk.GRID_LINE};"></span>' for t in ticks)   # 0 선 = 진한 회색 · 나머지 = 연한 눈금선
+    LABEL_W, VAL_W = 118, 64
     out = []
     for r in body:
         bars = ""
         for k, c in enumerate(r[1:]):
-            w = max(1, round(abs(num(c)) / top * 100))
-            fill = f'<span style="display:block;width:{w}%;min-width:4px;height:10px;border-radius:3px;background:{CHART_COLORS[k % len(CHART_COLORS)]};"></span>'
-            if signed:
-                neg = num(c) < 0
-                track = ('<span style="flex:1 1 0;min-width:0;display:flex;">'
-                         f'<span style="flex:1 1 0;display:flex;justify-content:flex-end;border-right:1px solid #94A3B8;">{fill if neg else ""}</span>'
-                         f'<span style="flex:1 1 0;display:flex;">{"" if neg else fill}</span></span>')
-            else:
-                track = f'<span style="flex:1 1 0;min-width:0;display:block;">{fill}</span>'
+            v = num(c)
+            col = (dk.CHART_UP if v > 0 else dk.CHART_DN if v < 0 else dk.CHART_CMP) if by_sign else CHART_COLORS[k % len(CHART_COLORS)]
+            left, w = pos(min(0, v)), abs(v) / (top - lo) * 100
+            fill = f'<span style="position:absolute;left:{left:.2f}%;top:0;width:{w:.2f}%;min-width:3px;height:10px;border-radius:2px;background:{col};"></span>'
             bars += ('<span style="display:flex;align-items:center;gap:10px;margin:6px 0 0;">'
-                     f'<span style="flex:none;width:118px;font-size:{dk.TINY};line-height:{dk.LH_TINY};color:{dk.NOTE};white-space:nowrap;">{html.escape(head[k + 1])}</span>'
-                     + track +
-                     f'<span style="flex:none;width:64px;text-align:right;font-size:15px;line-height:22px;font-weight:700;white-space:nowrap;">{dk.tint(html.escape(c))}</span></span>')   # 값 글자 17 → 15
+                     f'<span style="flex:none;width:{LABEL_W}px;font-size:{dk.TINY};line-height:{dk.LH_TINY};color:{dk.NOTE};white-space:nowrap;">{html.escape(head[k + 1])}</span>'
+                     f'<span style="flex:1 1 0;min-width:0;position:relative;height:10px;">{grid}{fill}</span>'
+                     f'<span style="flex:none;width:{VAL_W}px;text-align:right;font-size:15px;line-height:22px;font-weight:700;white-space:nowrap;">{dk.tint(html.escape(c))}</span></span>')   # 값 글자 17 → 15
         out.append(f'<div style="padding:14px 0;{"border-top:1px solid #E2E8F0;" if out else ""}">'
                    f'<span style="display:block;font-size:17px;line-height:24px;font-weight:700;color:#111;">{inline(r[0], links)}</span>{bars}</div>')
+    axis = ('<div aria-hidden="true" style="display:flex;gap:10px;padding:0 0 12px;">'
+            f'<span style="flex:none;width:{LABEL_W}px;"></span><span style="flex:1 1 0;min-width:0;position:relative;height:16px;">'
+            + "".join(f'<span style="position:absolute;left:{pos(t):.2f}%;transform:translateX(-50%);top:0;font-size:11px;line-height:16px;color:{dk.NOTE};white-space:nowrap;">{_tick_txt(t, pct)}</span>' for t in ticks)
+            + f'</span><span style="flex:none;width:{VAL_W}px;"></span></div>')
     head_html = (f'<span style="display:block;padding:12px 0 0;font-size:15px;line-height:22px;font-weight:700;color:#134E4A;">{html.escape(title)}</span>' if title else "")
-    return f'<div data-course-chart="1" style="margin:24px 0 28px;padding:4px 16px;background:#F8FAFC;border-radius:12px;">{head_html}{"".join(out)}</div>'
+    return f'<div data-course-chart="1" style="margin:24px 0 28px;padding:4px 16px;background:#F8FAFC;border-radius:12px;">{head_html}{"".join(out)}{axis}</div>'
 
 
 VS_TONES = [("#FFF4DC", "#92400E"), ("#ECFDF5", "#134E4A")]   # 말풍선 바탕 · 글자 — 그래프 계열 색(주황 · 청록)과 같은 순서
