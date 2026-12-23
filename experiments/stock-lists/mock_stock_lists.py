@@ -20,7 +20,6 @@ import html
 import json
 import re
 import os
-import subprocess
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -28,6 +27,7 @@ EXP = os.path.dirname(HERE)
 ROOT = os.path.dirname(EXP)
 sys.path.insert(0, EXP)
 sys.path.insert(0, os.path.join(EXP, "stock-radar"))
+import state_git  # noqa: E402
 sys.path.insert(0, os.path.join(EXP, "kr-stocks"))
 import design_kit as dk  # noqa: E402
 import taxonomy  # noqa: E402
@@ -61,39 +61,12 @@ RECENT = ["NVDA", "AAPL", "005930.KS", "TSLA"]
 
 
 # ── 자료 ───────────────────────────────────────────────────────────
-_SHOWN = {}   # {ref: bytes | None} — 한 번 꺼낸 파일은 다시 git 을 부르지 않는다
-
-
-def git_show_many(refs):
-    """여러 파일을 git 한 번으로 꺼낸다(`git cat-file --batch`) — 종목 파일 수백 개를 하나씩 꺼내면 실행마다 git 을 새로 띄워 느리다.
-    {ref: 내용 bytes, 없으면 None}. 꺼낸 것은 _SHOWN 에 담아 git_show 가 다시 쓴다."""
-    want = [x for x in dict.fromkeys(refs) if x not in _SHOWN]
-    if want:
-        r = subprocess.run(["git", "cat-file", "--batch"], input="\n".join(want).encode("utf-8") + b"\n", capture_output=True, cwd=ROOT)
-        out, i = r.stdout, 0
-        for ref in want:
-            j = out.index(b"\n", i)
-            head = out[i:j].split()
-            if len(head) == 3 and head[1] in (b"blob", b"tree", b"commit", b"tag"):
-                size = int(head[2])
-                _SHOWN[ref] = out[j + 1:j + 1 + size] if head[1] == b"blob" else None
-                i = j + 1 + size + 1
-            else:   # `<ref> missing` · `ambiguous` — 그 줄만
-                _SHOWN[ref] = None
-                i = j + 1
-    return {x: _SHOWN.get(x) for x in refs}
-
-
-def git_show(ref):
-    if ref not in _SHOWN:
-        r = subprocess.run(["git", "show", ref], capture_output=True, cwd=ROOT)
-        _SHOWN[ref] = r.stdout if r.returncode == 0 else None
-    return _SHOWN[ref]
+git_show_many = state_git.show_many   # 여러 파일을 git 한 번으로 — 꺼낸 것은 git_show 가 다시 쓴다
+git_show = state_git.show             # 다른 목업(mock_watch_groups)이 이 이름으로 부른다
 
 
 def git_ls(ref, path):
-    r = subprocess.run(["git", "ls-tree", "--name-only", f"{ref}:{path}"], capture_output=True, text=True, cwd=ROOT)
-    return r.stdout.split() if r.returncode == 0 else []
+    return state_git.ls(ref, path, names=True)
 
 
 def load():

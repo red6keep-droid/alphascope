@@ -28,7 +28,7 @@ GROUPS = [   # (묶음 이름, 무엇, 모듈들) — 찾는 순서대로
     ("시세 · 지표", "일봉 · 현재가 · 기술 지표 · 추정치", "price_source tech_signals yahoo_asia est_history"),
     ("공시", "DART · SEC 원문과 분류", "dart_docs edgar_docs edgar_free_text disclosure_read disclosure_records kr_filing_times collect_kr_dart"),
     ("기록", "날마다 쌓는 기록 · 실행 기록 · 캐시", "record_store day_records stock_records chain_records feed_records feed_log ops_log detail_cache "
-                                      "data_guard etf_flows kr_short_records us_short_records"),
+                                      "data_guard etf_flows kr_short_records us_short_records state_git"),
     ("분류 · 명단", "종목 명단 · 업종 · 이슈 코드 · 재료 지도", "universe universe_kr etf_universe kr_etf_list issue_codes taxonomy signal_groups "
                                             "material_map famous_names op_change"),
     ("발행 · 알림 · 바깥 연결", "Blogger 발행 · Slack 알림 · 수집기 자료 · 집 IP", "publish_blogger notify media_feed news_store news_stories home_ip cf_usage"),

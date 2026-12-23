@@ -14,17 +14,17 @@ AI 0 · 블로그 쓰기 0, 로컬 HTML 만.
     .venv/bin/python experiments/news-posts/mock_pick_compare.py
 """
 import datetime
-import gzip
 import html as H
 import json
 import os
 import re
-import subprocess
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.join(HERE, "..", "..")
 sys.path.insert(0, HERE)
+sys.path.insert(0, os.path.join(HERE, ".."))
+import state_git  # noqa: E402
 import news_material as NK  # noqa: E402
 import news_material_us as NU  # noqa: E402
 
@@ -45,12 +45,8 @@ def _env():
                 os.environ[m.group(1)] = m.group(2).strip().strip('"').strip("'")
 
 
-def git_show(ref):
-    return subprocess.run(["git", "-C", ROOT, "show", ref], capture_output=True, check=True).stdout
-
-
 def run_doc(run):
-    d = json.loads(gzip.decompress(git_show(f"state/kr-facts:kr/raw/facts/{run}-1.json.gz")))
+    d = state_git.json_of(f"state/kr-facts:kr/raw/facts/{run}-1.json.gz")
     return d[0] if isinstance(d, list) else d
 
 
@@ -60,7 +56,7 @@ def lists(mk):
 
 
 def media(at):
-    rows = [json.loads(ln) for ln in git_show("state/media-state:experiments/media-daily/output/state/records/issues/2026.jsonl").decode().splitlines() if ln.strip()]
+    rows = state_git.jsonl("state/media-state:experiments/media-daily/output/state/records/issues/2026.jsonl")
     lo = at - datetime.timedelta(hours=36)
     out = []
     for r in rows:

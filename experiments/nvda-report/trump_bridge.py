@@ -12,11 +12,13 @@ import argparse
 import datetime
 import json
 import os
-import subprocess
 import sys
 
 
 import config
+
+sys.path.insert(0, os.path.join(config.BASE_DIR, ".."))
+import state_git  # noqa: E402
 
 DIR_KO = {"positive": "상승 의견", "negative": "하락 의견", "uncertain": "판단 유보", "neutral": "중립"}   # 인물 발언과 같은 말
 HORIZON_KO = {"next_close": "다음 날 종가", "close": "당일 종가", "d3": "3일", "d5": "5일", "immediate": "직후"}
@@ -25,10 +27,7 @@ HORIZON_KO = {"next_close": "다음 날 종가", "close": "당일 종가", "d3":
 def fetch_state():
     """비공개 상태 저장소(원격 state = alphascope-state)의 trump-state 브랜치를 git show 로 읽는다 (2026-11-04: 공개 raw URL 은 비공개 전환으로 없어짐). 없으면 None."""
     try:
-        out = subprocess.run(["git", "show", f"state/trump-state:{config.TRUMP_STATE_PATH}"],
-                             capture_output=True, text=True, timeout=30, cwd=os.path.join(config.BASE_DIR, "..", ".."))
-        if out.returncode == 0 and out.stdout.strip():
-            return json.loads(out.stdout)
+        return state_git.json_of(f"state/trump-state:{config.TRUMP_STATE_PATH}", timeout=30)
     except Exception as e:  # noqa: BLE001
         print(f"[trump] git 읽기 실패: {str(e)[:80]}")
     return None
