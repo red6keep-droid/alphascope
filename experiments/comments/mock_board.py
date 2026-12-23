@@ -2,6 +2,7 @@
 
   output/mock_board.html        회원 — 연필 = `어디에 쓸까요?` → 글쓰기
   output/mock_board-guest.html  로그인 전 — 연필 · 좋아요 · 점 세 개 = 로그인 창
+  output/mock_board-tabs-joined.html  탭 비교 시안 — 붙은 테두리 탭(칸 사이 구분선 하나)
 
 화면 = 확정된 댓글 보기(mock_comments.comment_page)와 같은 부품: 제목 줄(`토론방`) → 자리 거르기 줄 → 최신 글 카드(좌우로 넘어감 · 점) → 구분선 → 글 칸 목록(처음 5 · 10개씩 더 보기) → 금융감독원 신고 띠.
 글 칸 = 댓글 보기 글 칸(mock_comments.item) + 맨 위 꼬리표 = 어디에 달린 댓글(누르면 그 글의 댓글 보기).
@@ -45,22 +46,22 @@ ROOMS = [("all", "전체", ""),
          ("forecast", "증시전망", _box(16, 1.6, '<path d="M8 2v12M4.5 14h7"/><path d="M2.5 5h11"/><path d="M4 5 2 9.5h4L4 5zM12 5l-2 4.5h4L12 5z"/>', "#0E7490")),   # 증시 전망 페이지 제목 아이콘 그대로
          ("news", "뉴스", _box(16, 1.6, dk.ICON_GLYPHS["news"], "#475569"))]
 ROOM_NAME = {k: n for k, n, _ in ROOMS}
-# 댓글이 달린 곳 — (자리, 글 이름, 그 글의 댓글 보기). 꼬리표 = 자리 이름(짧게 · 띄어쓰기 없이), 종목은 종목 이름
+# 댓글이 달린 곳 — (자리, 글 이름, 그 글의 댓글 보기). 라벨 = 종목 이름 · 핫이슈 제목 · 증시 전망 제목 · 뉴스 제목(길면 …), 한국 · 미국 증시 글 = 라벨 없음
 WHERE = {
     "story": ("kr", "11.27 증시 시황", "mock_comments_page.html"),
     "report": ("kr", "11.27 한국 증시 리포트", "mock_comments_page-report.html"),
     "us": ("us", "11.27 미국 증시 리포트", "mock_comments_page-report-us.html"),
     "stock": ("stock", "SK하이닉스", "mock_comments_page-stock.html"),
-    "issue": ("issue", "Hot Issue · 엔비디아", "mock_comments_page-issue.html"),
-    "forecast": ("forecast", "증시 전망 · S&P 500 급락, 반등할까 더 빠질까?", "mock_comments_page-forecast.html"),
+    "issue": ("issue", "젠슨 황 사임, 엔비디아는 수습되나?", "mock_comments_page-issue.html"),
+    "forecast": ("forecast", "S&P 500 급락, 반등할까 더 빠질까?", "mock_comments_page-forecast.html"),
     "article": ("news", "크래프톤, 자체 개발 거대언어모델 정식 출시", "mock_comments_page-article.html"),
 }
 
 
 def tag_text(src):
-    """꼬리표 글자 — 한국증시 · 미국증시 · 종목 이름 · 핫이슈 · 증시전망 · 뉴스."""
+    """라벨 글자 — 그 글의 이름(종목 이름 · 핫이슈 제목 · 증시 전망 제목 · 뉴스 제목). 한국 · 미국 증시 글 = 없음."""
     room, label, _ = WHERE[src]
-    return label if room == "stock" else ROOM_NAME[room]
+    return "" if room in ("kr", "us") else label
 US_CMTS = [   # 미국 증시 리포트 댓글 예시(댓글 보기 목업은 0개라 여기서만)
     ("새벽장지기", "11.27 07:48", "나스닥만 하락한 밤이었네요", "기술주가 빠지고 다른 업종은 버틴 날이라 지수마다 달랐습니다.", "", []),
     ("달러모으기", "11.27 07:31", "환율도 같이 봐야겠어요", "밤사이 달러가 강해져서 원화로 바꾸면 차이가 더 났습니다[:mid_think:]", "", []),
@@ -91,17 +92,18 @@ def feed():
 
 
 def row(k, src, c, member):
-    """댓글 보기 글 칸 그대로 + 맨 위 꼬리표(어디에 달린 댓글 ›, 누르면 그 글의 댓글 보기)."""
+    """댓글 보기 글 칸 그대로 + 이름 줄 아래 · 제목 바로 위 라벨(그 글의 이름, 누르면 그 글의 댓글 보기). 라벨은 제목과 같은 왼쪽 선."""
     room, label, href = WHERE[src]
     link = "mock_comments_thread.html" if member else "mock_comments_thread-guest.html"
     li = mc.item(c, member, f"f{k}", link)
-    tag = f'<a class="bd-tag" href="{href}" aria-label="{esc(label)} 댓글 보기">{esc(tag_text(src))}</a>'   # 회색 면 라벨 · 글자 = 뉴스 라벨 14px
-    return li.replace('<li class="cv-item">', f'<li class="cv-item" data-room="{room}">{tag}', 1)
+    t = tag_text(src)
+    tag = f'<a class="bd-tag" href="{href}" aria-label="{esc(label)} 댓글 보기">{esc(t)}</a>' if t else ""   # 회색 면 라벨 · 글자 = 뉴스 라벨 14px · 길면 …
+    return li.replace('<li class="cv-item">', f'<li class="cv-item" data-room="{room}">', 1).replace('<a class="cv-main"', tag + '<a class="cv-main"', 1)
 
 
-def rooms():
+def rooms(joined=False):
     """위쪽 탭 = 외곽선 탭(콘텐츠 탭 테두리 1.5 · 고른 칸 = 검정 테두리 굵게), 칸마다 아이콘 + 두 줄(`한국증시` / `토론방`). 넘치면 옆으로 밀림."""
-    return ('<div class="bd-rooms" role="tablist" aria-label="토론방">'
+    return (f'<div class="bd-rooms{" bd-joined" if joined else ""}" role="tablist" aria-label="토론방">'
             + "".join(f'<button class="bd-room" type="button" role="tab" data-room-pick="{k}" aria-selected="{str(k == "all").lower()}">'
                       + (f'<span class="bd-ico">{ico}</span>' if ico else "") + f'<span class="bd-nm">{n}<small>토론방</small></span></button>' for k, n, ico in ROOMS)
             + '</div>')
@@ -131,12 +133,18 @@ body:has(.bd-rooms) .pr-sticky{border-bottom:0;}   /* 제목 줄 아래 구분�
 .bd-ico>svg{width:23px;height:23px;}
 .bd-box{display:flex;align-items:center;justify-content:center;width:23px;height:23px;border-radius:5px;color:#fff;}
 .bd-room:not(:has(.bd-ico)){padding-left:14px;}
+/* 시안 = 붙은 테두리 탭(콘텐츠 탭 mock_my_page.CONTENT_CSS 꼴) — 칸이 한 테두리로 붙고 칸 사이는 구분선 하나, 끝 칸만 둥글게 · 고른 칸 = 검정 테두리 */
+.bd-joined{gap:0;}
+.bd-joined .bd-room{position:relative;border-radius:0;}
+.bd-joined .bd-room+.bd-room{margin-left:-1.5px;}
+.bd-joined .bd-room:first-child{border-radius:7px 0 0 7px;}
+.bd-joined .bd-room:last-child{border-radius:0 7px 7px 0;}
+.bd-joined .bd-room[aria-selected="true"]{z-index:1;}
 .bd-nm{display:block;font-size:14px;line-height:20px;font-weight:700;white-space:nowrap;}
 .bd-nm small{display:block;font-size:12px;line-height:16px;font-weight:400;color:#6B7280;}   /* 둘째 줄 `토론방` = 작게 */
-/* 라벨 = 전체 토론방에서만, 종목 토론방은 종목 이름 라벨만 남김 — 다른 방은 다 같은 곳이라 뺌 */
-.bd-list[data-cur]:not([data-cur="all"]):not([data-cur="stock"]) .bd-tag{display:none;}
-/* 꼬리표 = 어디에 달린 댓글(뉴스 라벨 꼴) — 누르면 그 글의 댓글 보기 */
-.comments .bd-tag{display:inline-block;margin:0 0 10px;padding:4px 6px 3px;border-radius:4px;background:#F3F4F6;font-size:14px;line-height:1;font-weight:400;color:#4B5563;text-decoration:none;white-space:nowrap;}   /* 회색 면 라벨(외곽선 없음, 내 프로필 `어느 글` 라벨 색) · 글자 = 뉴스 라벨 dk.pill 14px */
+/* 라벨 = 그 글의 이름(뉴스 라벨 꼴) — 이름 줄 아래 · 제목 바로 위, 제목과 같은 왼쪽 선(31). 한 줄, 길면 … · 누르면 그 글의 댓글 보기 */
+.comments .cv-list .bd-tag + .cv-main .cv-title{margin-top:6px;}   /* 라벨 ~ 제목 = 6(cv-main 2 와 겹쳐 큰 값 하나) — 이름 줄 ~ 라벨 4 */
+.comments .bd-tag{display:block;width:fit-content;max-width:calc(100% - 31px);box-sizing:border-box;overflow:hidden;text-overflow:ellipsis;margin:4px 0 0 31px;padding:4px 6px 3px;border-radius:4px;background:#F3F4F6;font-size:14px;line-height:1;font-weight:400;color:#4B5563;text-decoration:none;white-space:nowrap;}   /* 회색 면 라벨(외곽선 없음, 내 프로필 `어느 글` 라벨 색) · 글자 = 뉴스 라벨 dk.pill 14px */
 .cc-page.bd-page{margin-top:0;}
 .cv-item[hidden]{display:none;}
 .comments .bd-list > .cv-item.bd-first{border-top:0;}
@@ -180,21 +188,21 @@ qa('[data-win="where"]').forEach(function(w){w.addEventListener('click',function
 })();</script>"""
 
 
-def body(member):
+def body(member, joined=False):
     """제목 줄 아래 본문 — 자리 거르기 → 최신 글 카드 → 구분선 → 목록 → 더 보기 → 신고 띠."""
     rows = "".join(row(k, src, c, member) for k, (src, c) in enumerate(feed()))
     more = (f'<button type="button" data-bdmore style="{dk.FOLD_BTN}width:100%;"><span></span> {dk.ACC_CHEV}</button>')
-    return (f'<div data-design="2" style="font-family:var(--report-font);">{CSS}{rooms()}{recent()}{mc.PAGE_CSS}'
+    return (f'<div data-design="2" style="font-family:var(--report-font);">{CSS}{rooms(joined)}{recent()}{mc.PAGE_CSS}'
             f'<div class="comments is-open cc-page bd-page"><ol class="cv-list bd-list">{rows}</ol>{more}{mc.fss_band()}</div></div>')
 
 
-def build(name, member):
+def build(name, member, joined=False):
     p = open(mc.BASE, encoding="utf-8").read()
     p = re.sub(r'(<h3 class="post-title">)[^<]*(</h3>)', r"\g<1>토론방\g<2>", p, count=1)
     op = '<div class="post-body entry-content">'
     a = p.index(op) + len(op)
     e = p.index('</div><div class="post-share-buttons', a)
-    p = p[:a] + mc.CSS + mc.CC_CSS + body(member) + p[e:]
+    p = p[:a] + mc.CSS + mc.CC_CSS + body(member, joined) + p[e:]
     js = (mc.JS.replace("__NICK_A__", mc.json.dumps(mc.NICK_A, ensure_ascii=False)).replace("__NICK_B__", mc.json.dumps(mc.NICK_B, ensure_ascii=False))
           .replace("__RLEFT__", str(mc.REACT_LEFT)).replace("__TOAST_PX__", mc.json.dumps({k: round(80 * (100 - s) / 100) for s, ks in mc.STK_SHRINK.items() for k in ks}))
           .replace("__STK_MAX__", str(mc.STK_MAX)).replace("__ME__", mc.json.dumps(mc.ME, ensure_ascii=False)))
@@ -205,13 +213,14 @@ def build(name, member):
            + "<script>setTimeout(function(){var a=document.querySelector(\".as-tabbar a[data-tab='board']\");if(a)a.classList.add('on');},0);</script>")
     p = re.sub(r"<nav[^>]*as-tabbar[^>]*>.*?</nav>", "", p, count=1, flags=re.S)
     p = p.replace("</body>", fab + mc.windows(member, False) + (where_win() if member else "") + js + mc.CC_JS + mine + nav + "</body>", 1)
-    p = re.sub(r"<title>[^<]*</title>", f"<title>토론 모아보기{'' if member else ' · 로그인 전'} — 목업</title>", p, count=1)
+    p = re.sub(r"<title>[^<]*</title>", f"<title>토론 모아보기{' · 붙은 테두리 탭 시안' if joined else '' if member else ' · 로그인 전'} — 목업</title>", p, count=1)
     mc.write_out(name, p)
 
 
 def main():
     build("mock_board.html", True)
     build("mock_board-guest.html", False)
+    build("mock_board-tabs-joined.html", True, joined=True)   # 탭 비교 시안 — 지금(떨어진 테두리 탭) ↔ 붙은 테두리 탭
 
 
 if __name__ == "__main__":
