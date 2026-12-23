@@ -694,8 +694,8 @@ TEMPLATE = """<?xml version="1.0" encoding="UTF-8" ?>
     <meta content='Newfact' name='apple-mobile-web-app-title'/>
     <meta content='default' name='apple-mobile-web-app-status-bar-style'/>
     <!-- 본문 글꼴 CSS 는 미리 받아 두었다가 다 받으면 입힌다 — 받는 동안 첫 화면을 막지 않게(그동안은 기본 글꼴) -->
-    <link as='style' href='https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;700;900&amp;display=swap' onload='this.onload=null;this.rel=&quot;stylesheet&quot;' rel='preload'/>
-    <noscript><link href='https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;700;900&amp;display=swap' rel='stylesheet'/></noscript>
+    <link as='style' href='https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&amp;display=swap' onload='this.onload=null;this.rel=&quot;stylesheet&quot;' rel='preload'/>
+    <noscript><link href='https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&amp;display=swap' rel='stylesheet'/></noscript>
 
     <b:skin version='1.0'><![CDATA[/*
 <Variable name="keycolor" description="Main Color" type="color" default="#FF3333" value="#FF3333"/>
@@ -2174,7 +2174,7 @@ PREVIEW_TEMPLATE = """<!DOCTYPE html>
 <title>Newfact — 디자인 미리보기</title>
 <!-- build_theme.py --preview 가 생성한 파일입니다. 직접 고치지 마십시오.
      디자인은 alphaflow-home.html, 블로거 전용 영역은 build_theme.py 에서 고칩니다. -->
-<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;700;900&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&amp;display=swap" rel="stylesheet"/>
 <style>
 __CSS__
 

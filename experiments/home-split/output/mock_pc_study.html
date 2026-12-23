@@ -6,7 +6,7 @@
 <title>PC 화면 — 주식 공부 글</title>
 <!-- build_theme.py --preview 가 생성한 파일입니다. 직접 고치지 마십시오.
      디자인은 alphaflow-home.html, 블로거 전용 영역은 build_theme.py 에서 고칩니다. -->
-<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;700;900&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&amp;display=swap" rel="stylesheet"/>
 <style>
 /* ==========================================================================
    Newfact — main home
@@ -3722,8 +3722,8 @@ body, body * { word-break: normal !important; overflow-wrap: break-word !importa
   .post-body div[style*="border-radius:10px;padding:18px 14px"] { padding-left: 24px !important; padding-right: 18px !important; }   /* 질문 제목 왼쪽 24 */
   /* 펼친 영역 — 맨 위 구분선만 길게(좌우 18) · 버튼 아래 ~ 구분선 = 19(버튼 위 · 오른쪽과 같게), 안의 글 · 근거 줄 구분선 · 그래프는 좌우 34 */
   .post-body div[style*="border-radius:10px;padding:18px 14px"] > details > div[style*="border-top"] { margin-left: -6px; padding-left: 16px; padding-right: 16px; margin-top: 19px !important; }
-  /* 강조 카드 질문(왼쪽) = 20 · 굵기 500, 열림 · 닫힘 같게(12-23). 오른쪽 답 글자는 그대로 · 질문 크기는 본문 글자 키우기(JS)가 건드리지 않는다 */
-  .post-body div[style*="border-radius:10px;padding:18px 14px"] > details > summary > span > span:first-child { font-size: 20px !important; font-weight: 500 !important; }
+  /* 강조 카드 질문(왼쪽) = 20 · Noto Sans KR 500, 열림 · 닫힘 같게(12-23). 오른쪽 답 글자는 그대로 · 질문 크기는 본문 글자 키우기(JS)가 건드리지 않는다 */
+  .post-body div[style*="border-radius:10px;padding:18px 14px"] > details > summary > span > span:first-child { font-size: 20px !important; font-weight: 500 !important; font-family: 'Noto Sans KR', sans-serif !important; }   /* 나눔바른고딕은 400 · 700뿐 → Noto Sans KR 500(테마 글꼴 주소에 500 더함) */
   /* 오늘 탭 첫 카드(종목 요약 카드 data-cards — 이름 · 가격 · 평소범위) = 강조 카드와 같은 안쪽 간격: 위아래 18 · 왼쪽 24 · 오른쪽 18, 펼친 영역도 같은 왼쪽 · 오른쪽(12-23) */
   .post-body [data-cards] > details > summary > span[style*="padding:18px 14px"] { padding-left: 24px !important; padding-right: 18px !important; }
   .post-body [data-cards] > details > [data-in-card] { padding-left: 22px; padding-right: 22px; background-position: 18px 0 !important; background-size: calc(100% - 36px) 1px !important; }   /* 펼친 영역 = 강조 카드 펼친 영역과 같게: 안 구획(모두 좌우 12) + 22 = 글 · 그래프 좌우 34, 맨 위 구분선 좌우 18 */
@@ -3932,8 +3932,8 @@ body, body * { word-break: normal !important; overflow-wrap: break-word !importa
   .post-body div[style*="border-radius:10px;padding:18px 14px"] { padding-left: 24px !important; padding-right: 18px !important; }   /* 질문 제목 왼쪽 24 */
   /* 펼친 영역 — 맨 위 구분선만 길게(좌우 18) · 버튼 아래 ~ 구분선 = 19(버튼 위 · 오른쪽과 같게), 안의 글 · 근거 줄 구분선 · 그래프는 좌우 34 */
   .post-body div[style*="border-radius:10px;padding:18px 14px"] > details > div[style*="border-top"] { margin-left: -6px; padding-left: 16px; padding-right: 16px; margin-top: 19px !important; }
-  /* 강조 카드 질문(왼쪽) = 20 · 굵기 500, 열림 · 닫힘 같게(12-23). 오른쪽 답 글자는 그대로 · 질문 크기는 본문 글자 키우기(JS)가 건드리지 않는다 */
-  .post-body div[style*="border-radius:10px;padding:18px 14px"] > details > summary > span > span:first-child { font-size: 20px !important; font-weight: 500 !important; }
+  /* 강조 카드 질문(왼쪽) = 20 · Noto Sans KR 500, 열림 · 닫힘 같게(12-23). 오른쪽 답 글자는 그대로 · 질문 크기는 본문 글자 키우기(JS)가 건드리지 않는다 */
+  .post-body div[style*="border-radius:10px;padding:18px 14px"] > details > summary > span > span:first-child { font-size: 20px !important; font-weight: 500 !important; font-family: 'Noto Sans KR', sans-serif !important; }   /* 나눔바른고딕은 400 · 700뿐 → Noto Sans KR 500(테마 글꼴 주소에 500 더함) */
   /* 오늘 탭 첫 카드(종목 요약 카드 data-cards — 이름 · 가격 · 평소범위) = 강조 카드와 같은 안쪽 간격: 위아래 18 · 왼쪽 24 · 오른쪽 18, 펼친 영역도 같은 왼쪽 · 오른쪽(12-23) */
   .post-body [data-cards] > details > summary > span[style*="padding:18px 14px"] { padding-left: 24px !important; padding-right: 18px !important; }
   .post-body [data-cards] > details > [data-in-card] { padding-left: 22px; padding-right: 22px; background-position: 18px 0 !important; background-size: calc(100% - 36px) 1px !important; }   /* 펼친 영역 = 강조 카드 펼친 영역과 같게: 안 구획(모두 좌우 12) + 22 = 글 · 그래프 좌우 34, 맨 위 구분선 좌우 18 */
