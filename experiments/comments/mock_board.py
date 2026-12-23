@@ -104,13 +104,15 @@ def rooms():
     return ('<div class="bd-rooms" role="tablist" aria-label="토론방">'
             + "".join(f'<button class="bd-room" type="button" role="tab" data-room-pick="{k}" aria-selected="{str(k == "all").lower()}">'
                       + (f'<span class="bd-ico">{ico}</span>' if ico else "") + f'<span class="bd-nm">{n}<small>토론방</small></span></button>' for k, n, ico in ROOMS)
-            + '</div>')
+            + '</div><div class="bd-line"></div>')   # 탭 아래 구분선
 
 
 CSS = """<style>
 /* 위쪽 탭 = 외곽선 탭(콘텐츠 탭 mock_my_page.CONTENT_CSS 값: 테두리 1.5 #E2E8F0 · 고른 칸 = 검정 테두리 · 굵게), 칸 = 아이콘 + 두 줄 */
 .bd-rooms{display:flex;gap:6px;margin:4px -16px 0;padding:0 16px;overflow-x:auto;scrollbar-width:none;}
 .bd-rooms::-webkit-scrollbar{display:none;}
+body:has(.bd-rooms) .pr-sticky{border-bottom:0;}   /* 제목 줄 아래 구분선 뺌 — 구분선은 탭 아래로 */
+.bd-line{margin:12px 0 0;border-top:1px solid #E2E8F0;}
 .bd-room{flex:none;display:flex;align-items:center;gap:8px;margin:0;padding:8px 14px 8px 10px;border:1.5px solid #E2E8F0;border-radius:10px;background:#fff;font:inherit;color:#4B5563;text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent;}
 .bd-room[aria-selected="true"]{border-color:#111;color:#111;}
 .bd-room[aria-selected="true"] .bd-nm{font-weight:700;}
@@ -125,7 +127,7 @@ CSS = """<style>
 .bd-list[data-cur]:not([data-cur="all"]):not([data-cur="stock"]) .bd-tag{display:none;}
 /* 꼬리표 = 어디에 달린 댓글(뉴스 라벨 꼴) — 누르면 그 글의 댓글 보기 */
 .comments .bd-tag{display:inline-block;margin:0 0 10px;padding:4px 6px 3px;border-radius:4px;background:#F3F4F6;font-size:14px;line-height:1;font-weight:400;color:#4B5563;text-decoration:none;white-space:nowrap;}   /* 회색 면 라벨(외곽선 없음, 내 프로필 `어느 글` 라벨 색) · 글자 = 뉴스 라벨 dk.pill 14px */
-.cc-page.bd-page{margin-top:6px;}
+.cc-page.bd-page{margin-top:0;}
 .cv-item[hidden]{display:none;}
 .bd-where .cv-sym-row small{margin-left:auto;padding-left:12px;font-size:13px;line-height:19px;color:#6B7280;white-space:nowrap;}
 .bd-where .cv-sym-row .bd-logo{flex:none;margin-right:8px;}
