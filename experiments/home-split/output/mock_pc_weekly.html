@@ -9568,7 +9568,8 @@ window.asTitleBack = function (ev, fallback) {
     return v[0] < 1e9 ? v : null;
   }
   /* 글 제목 — 강좌 · 칼럼(맨 위 h1) · Newfact 뉴스(맨 위 기사 제목) · 증시 전망 글 · Hot Issue(맨 위 질문 제목) */
-  var ART = '[data-course-title] h1, h2[data-headline], [data-head-title="증시 전망 보기"] > h2:first-child, [data-head-title="Hot Issue"] > h2:first-child';
+  var BUBBLE = '[style*="padding:16px 18px;border-radius:16px;background:"]';   /* 캐릭터 말풍선(칼럼 등) */
+  var ART = '[data-course-title] h1, h2[data-headline]:not([data-edition]), [data-head-title="증시 전망 보기"] > h2:first-child, [data-head-title="Hot Issue"] > h2:first-child';
   /* 주요 인물 발언 목록 · 인물 상세 = 보이는 첫 강조 카드를 펼쳐 둔다(PC, 12-23). 한 번 펼친 카드는 독자가 닫으면 그대로 */
   function openFirst() {
     if (!pc.matches || !document.querySelector('.post-body [data-people-list]')) return;
@@ -9580,6 +9581,9 @@ window.asTitleBack = function (ev, fallback) {
     fsUndo();
     if (!pc.matches) return;
     var todo = [], cards = [], pb = document.querySelector('.post-body'), bw = pb ? pb.getBoundingClientRect().width : 0;
+    /* 그래프 제목 = 앞에 ※ 표시(design_kit CHART_MARK)가 붙은 줄 — 18 굵게, ※ 는 16(12-23) */
+    var gtitles = [];
+    [].forEach.call(document.querySelectorAll('.post-body span'), function (m) { if (!m.children.length && m.textContent.trim() === '※' && m.parentElement) gtitles.push(m.parentElement); });
     [].forEach.call(document.querySelectorAll('.post-body *'), function (e) {
       if (e.closest('svg') || /^(SCRIPT|STYLE)$/.test(e.tagName)) return;
       var cs = getComputedStyle(e);
@@ -9589,9 +9593,11 @@ window.asTitleBack = function (ev, fallback) {
       var q = e.closest(QSEL);   /* 강조 카드 질문 글자(질문 크기 그대로인 것) = CSS 가 정한다(닫힘 18 · 열림 20) */
       if (q && (e === q || getComputedStyle(e).fontSize === getComputedStyle(q).fontSize)) return;
       var s = parseFloat(cs.fontSize), w = parseInt(cs.fontWeight, 10) || 400, lh = parseFloat(cs.lineHeight);
-      if (s >= 18 && e.closest(ART)) { todo.push([e, s, 32, lh, false, true]); return; }   /* 글 제목(강좌 · 뉴스 · 칼럼 · 증시 전망 · Hot Issue) = 32 · Noto Sans KR 900(나눔바른고딕은 700까지), 행간은 같은 비율 */
+      if (s >= 18 && e.closest(ART)) { todo.push([e, s, 32, lh, false, true]); return; }
+      if (e.closest(BUBBLE)) { todo.push([e, s, 21, lh, false]); return; }   /* 캐릭터 말풍선 글 = 21 */
+      if (gtitles.some(function (g) { return g.contains(e); })) { todo.push([e, s, t === '※' ? 16 : 18, lh, t !== '※']); return; }   /* 글 제목(강좌 · 뉴스 · 칼럼 · 증시 전망 · Hot Issue) = 32 · Noto Sans KR 900(나눔바른고딕은 700까지), 행간은 같은 비율 */
       if (!s || s >= 20) return;
-      var to = s + 1, bold = false;
+      var to = s === 16 ? 18 : s + 1, bold = false;   /* 본문 글자(16) = 18(12-23), 그 밖 = 한 단계 */
       if (s === 16 && w >= 500 && t.length <= 40 && /[가-힣A-Za-z]/.test(t) && !e.closest('button, a, [role="tab"], .rt-tabs')) { var b = blockOf(e); if (b && b.textContent.trim() === e.textContent.trim()) { to = 18; bold = true; } }
       if (e.closest('h2, [data-sub], [data-tl-title]')) to += 2;   /* 맨 위 기사 제목 · 구획 · 카드 제목 · 아이콘 소제목 = 두 단계 더 */
       todo.push([e, s, to, lh, bold]);
