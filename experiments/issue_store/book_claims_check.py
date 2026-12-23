@@ -8,7 +8,7 @@
 
 책: pattern 차트 패턴(쌍바닥 · 머리어깨) · volume 거래량이 몰린 날 · stop 손절 −7 · −10% · pullback 바닥의 기준봉 뒤 눌림(한국) · newhigh 52주 신고가
     · longavg 200일 평균을 넘어선 날 · 그 위에서 눌린 날 · addmore 산 뒤 −10% 에 더 산 날 · +10% 에 더 산 날
-    · bottom 시장 바닥 신호(지수 — --members · FC_SMOKE 와 상관없음)
+    · bottom 시장 바닥 신호(S&P 500 · VIX) · rebound 폭락 → 양봉 → 20 · 60일 평균 방향 전환(코스피 지수) — 둘 다 --members · FC_SMOKE 와 상관없음
 
 잣대는 1과정과 같다(indicator_check.day_table · placebo_verdicts): 신호 = 조건에 처음 들어간 날(20거래일 뒤부터 새로), 산 값 = 신호 날 종가(주) · 다음 날 시가(참고),
 그 뒤 N거래일 로그 수익률 · 더 내려간 폭, 비교 = 같은 종목 × 시기 아무 날, 원형 이동 2,000번, 2010년대 · 2020년 이후 둘 다 같은 쪽일 때만.
@@ -443,17 +443,107 @@ def market_bottom(out):
     print(f"저장: {out}/book_bottom.md · 사건 {len(E)}")
 
 
+RB_DROP, RB_HIGH, RB_WIN, RB_UP, RB_TURN, RB_WAIT, RB_GAP = 0.15, 60, 10, 0.02, 5, 60, 60
+
+
+def rebound_events(b):
+    """코스피 일봉 → [(양봉 날, 사는 날)] 번호. ① 폭락 자리 = 전날 120 > 60 > 20일 평균 · 종가가 지난 60거래일 가장 높은 종가보다 15% 이상 아래
+    ② 의미 있는 양봉 = 폭락 자리였던 날(그날 포함)로부터 10거래일 안 · 종가 > 시가 · 전날 종가보다 +2% 이상, 첫날 하나(다음은 이 양봉 뒤 60거래일이 지나야)
+    ③ 사는 날 = 양봉 뒤 60거래일 안 처음으로 20일 · 60일 평균이 둘 다 5거래일 전보다 높아진 날. 그 전(그날 포함)에 종가가 양봉 몸통 중간값 아래면 없던 일."""
+    c, o = b.close, b.open
+    m20, m60, m120 = (c.rolling(w).mean().values for w in (20, 60, 120))
+    x, op, n = c.values, o.values, len(c)
+    hi = c.rolling(RB_HIGH).max().values
+    crash = np.zeros(n, bool)
+    crash[1:] = (m120[:-1] > m60[:-1]) & (m60[:-1] > m20[:-1]) & (x[1:] <= hi[1:] * (1 - RB_DROP))
+    turn = np.zeros(n, bool)
+    turn[RB_TURN:] = (m20[RB_TURN:] > m20[:-RB_TURN]) & (m60[RB_TURN:] > m60[:-RB_TURN])
+    out, block = [], -1
+    for j in range(1, n):
+        if j <= block or not (x[j] > op[j] and x[j] / x[j - 1] - 1 >= RB_UP and crash[max(0, j - RB_WIN):j + 1].any()):
+            continue
+        block = j + RB_GAP
+        mid = (op[j] + x[j]) / 2
+        buy = None
+        for k in range(j + 1, min(n, j + RB_WAIT + 1)):
+            if x[k] < mid:
+                break
+            if turn[k]:
+                buy = k
+                break
+        out.append((j, buy))
+    return out, m120
+
+
+def market_rebound(out):
+    """5번 — 코스피 지수: 폭락 → 의미 있는 양봉 → 20 · 60일 평균 방향 전환에 산 날. 뒤 60 · 120거래일 수익률 · 창 안 최대 낙폭을
+    같은 기간(120일 평균이 선 날 ~) 아무 날(서로 60거래일 넘게 떨어진 날을 사건 수만큼 2,000번)과 견준다. 양봉 날에 바로 산 줄은 판정 없이 같이."""
+    rng = np.random.default_rng(SEED)
+    b = pd.read_parquet(os.path.join(BARS, "_KS11.parquet")).sort_index()
+    b.index = pd.to_datetime(b.index).tz_localize(None).normalize()
+    b = b[~b.index.duplicated()].dropna(subset=["open", "close"])
+    b = b[b.open > 0]
+    ev, m120 = rebound_events(b)
+    c = b.close
+    x, n = c.values, len(c)
+    first = int(np.flatnonzero(np.isfinite(m120))[0])
+    half = c.index[first] + (c.index[-1] - c.index[first]) / 2
+    buys = np.array([k for _, k in ev if k is not None], int)
+    cands = np.array([j for j, _ in ev], int)
+    rows, events = [], []
+    for h in B_HS:
+        ret = np.full(n, np.nan)
+        dd = np.full(n, np.nan)
+        ret[:n - h] = x[h:] / x[:n - h] - 1
+        dd[:n - h] = sliding_window_view(x[1:], h).min(axis=1)[:n - h] / x[:n - h] - 1
+        valid = np.flatnonzero(np.isfinite(ret))
+        valid = valid[valid >= first]
+        for j, k in ev:
+            events.append({"h": h, "candle": c.index[j].date(), "buy": c.index[k].date() if k is not None else "없던 일",
+                           "candle_to_buy_pct": round((x[k] / x[j] - 1) * 100, 1) if k is not None else None,
+                           "ret_pct": round(ret[k] * 100, 1) if k is not None and np.isfinite(ret[k]) else None,
+                           "dd_pct": round(dd[k] * 100, 1) if k is not None and np.isfinite(dd[k]) else None,
+                           "candle_ret_pct": round(ret[j] * 100, 1) if np.isfinite(ret[j]) else None})
+        for name, e in (("rebound_buy", buys), ("rebound_candle", cands)):
+            e = e[e < n - h]
+            if not len(e):
+                continue
+            draws = np.array([np.median(ret[spaced_random(rng, B_GAP, len(e), valid)]) for _ in range(N_DRAW)])
+            q, vd = verdict_of(np.median(ret[e]), draws)
+            if name == "rebound_candle":
+                vd = "판정 없음(참고)"
+            a = c.index[e] < half
+            rows.append({"cond": name, "h": h, "n": len(e), "up": int((ret[e] > 0).sum()), "median_pct": np.median(ret[e]) * 100,
+                         "anyday_median_pct": np.median(ret[valid]) * 100, "anyday_up_pct": (ret[valid] > 0).mean() * 100, "q": q,
+                         "verdict": vd, "dd_median_pct": np.median(dd[e]) * 100, "dd_worst_pct": dd[e].min() * 100,
+                         "anyday_dd_median_pct": np.median(dd[valid]) * 100, "n_a": int(a.sum()), "up_a": int((ret[e][a] > 0).sum()),
+                         "n_b": int((~a).sum()), "up_b": int((ret[e][~a] > 0).sum())})
+    R, E = pd.DataFrame(rows), pd.DataFrame(events)
+    os.makedirs(out, exist_ok=True)
+    R.to_csv(os.path.join(out, "book_rebound.csv"), index=False)
+    E.to_csv(os.path.join(out, "book_rebound_events.csv"), index=False)
+    L = ["# 책 속 주장 검증 — rebound · 코스피 지수", "",
+         f"기준: 비공개 doc/검증/책-주장-검증-계획.md 5번. 셈 {c.index[first].date()} ~ {c.index[-1].date()} · 앞뒤 절반 경계 {half.date()}. "
+         f"양봉 {len(cands)}번 · 사는 날 {len(buys)}번. 아무 날 = 서로 {B_GAP}거래일 넘게 떨어진 날을 사건 수만큼 {N_DRAW:,}번.", ""]
+    if len(R):
+        L += [md(R.round(3), False), "", "## 사건마다", "", md(E, False), ""]
+    open(os.path.join(out, "book_rebound.md"), "w", encoding="utf-8").write("\n".join(L) + "\n")
+    print(f"저장: {out}/book_rebound.md · 양봉 {len(cands)} · 사는 날 {len(buys)}")
+
+
 # ---------- 실행 ----------
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("book", choices=["pattern", "volume", "stop", "pullback", "newhigh", "longavg", "addmore", "bottom"])
+    ap.add_argument("book", choices=["pattern", "volume", "stop", "pullback", "newhigh", "longavg", "addmore", "bottom", "rebound"])
     ap.add_argument("--members", action="store_true", help="S&P 500 에 들어 있던 종목 전체")
     ap.add_argument("--all", action="store_true", help="일봉 저장소 폴더(NF_STORE)의 모든 종목")
     ap.add_argument("--out", default=os.path.join(os.path.dirname(__file__), "results"))
     a = ap.parse_args()
     if a.book == "bottom":
         return market_bottom(a.out)
+    if a.book == "rebound":
+        return market_rebound(a.out)
     uni = members() if a.members else [(s, None) for s in (
         sorted(f[:-8] for f in os.listdir(BARS) if f.endswith(".parquet")) if a.all else STOCKS)]
     sizes, used = [], []
