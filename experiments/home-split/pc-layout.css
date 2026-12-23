@@ -63,6 +63,7 @@
   /* 글 속 상자 좌우 끝선 맞추기 — 그래프 상자 · 차트 읽기 버튼(양옆 −5) · 지수 칸 줄(오른쪽 −14, 폰 넘겨 보기용)을 본문 끝선에 */
   .post-body [style*="margin:0 -5px"] { margin-left: 0 !important; margin-right: 0 !important; }
   .post-body .ct-box { margin-left: 0 !important; margin-right: 0 !important; }
+  .post-body figure.cm-fig, .post-body figure.cm-fig img { border-radius: 10px; overflow: hidden; }   /* 시황 · 주간 시황 배너 = 카드와 같은 둥근 모서리 10(12-23) */
   .post-body figure.cm-fig, .post-body [style*="margin:0 -14px;padding:0 14px"], .post-body [style*="position:relative;padding-top:39px;margin:0 -8px"] { margin-left: 0 !important; margin-right: 0 !important; }   /* 시황 · 주간 시황 배너 · 가로 넘김 줄 · 주간 그래프 상자 — 카드 여백 쪽으로 −14 · −8 내밀던 것 = 바깥 선 없는 본문(12-23)에선 끝선 밖으로 나가 0 */
   .post-body [style*="margin:0 -14px;padding:0 14px"] { padding-left: 0 !important; padding-right: 0 !important; scroll-padding: 0 !important; }
   .post-body .ct-btn { width: 100% !important; margin-left: 0 !important; margin-right: 0 !important; }
