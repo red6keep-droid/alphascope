@@ -12,10 +12,12 @@ import datetime
 import json
 import os
 import re
-import subprocess
 import sys
 
 import config
+
+sys.path.append(os.path.join(config.BASE_DIR, ".."))
+import state_git  # noqa: E402
 sys.path.append(os.path.join(config.BASE_DIR, ".."))
 import issue_codes  # noqa: E402
 import db
@@ -445,11 +447,8 @@ def market_context():
             with open(os.path.join(hist_dir, sorted(os.listdir(hist_dir))[-1]), encoding="utf-8") as f:
                 d = json.load(f)
         else:
-            names = subprocess.run(["git", "ls-tree", "--name-only", "state/report-state",
-                                    "experiments/daily-report/output/state/history/"], capture_output=True, text=True,
-                                   check=True, cwd=config.BASE_DIR).stdout.split()
-            d = json.loads(subprocess.run(["git", "show", f"state/report-state:{sorted(names)[-1]}"], capture_output=True,
-                                          text=True, check=True, cwd=config.BASE_DIR).stdout)
+            names = state_git.ls("state/report-state", "experiments/daily-report/output/state/history")
+            d = json.loads(state_git.text(f"state/report-state:{sorted(names)[-1]}"))   # 없으면 여기서 예외 → 아래 `시장 맥락 없음`
     except Exception as e:  # noqa: BLE001
         print(f"[aggregate] 시장 맥락 없음: {str(e)[:80]}")
         return None

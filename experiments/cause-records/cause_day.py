@@ -59,6 +59,8 @@ import yfinance as yf
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.abspath(os.path.join(HERE, "..", ".."))
 sys.path.insert(0, os.path.join(ROOT, "experiments", "issue_store"))
+sys.path.append(os.path.join(ROOT, "experiments"))
+import state_git  # noqa: E402
 from fetch_calendar import RELEASES  # noqa: E402
 
 RULE = "v3"
@@ -495,8 +497,7 @@ def news_items(ref, source, day):
         return _NEWS[key]
     p = f"{ref}:records/{source}/{day[:4]}/{day[5:]}.jsonl.gz"
     try:
-        raw = subprocess.run(["git", "-C", MAIN, "show", p], capture_output=True, check=True).stdout
-        rows = [json.loads(x) for x in gzip.decompress(raw).decode("utf-8").splitlines() if x.strip()]
+        rows = state_git.jsonl(p, MAIN) if state_git.show(p, MAIN) is not None else None
     except Exception:  # noqa: BLE001
         rows = None
     _NEWS[key] = rows

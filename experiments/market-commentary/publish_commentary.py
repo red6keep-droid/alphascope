@@ -477,8 +477,10 @@ def _published_list():
     try:
         subprocess.run(["git", "fetch", "-q", "--depth=1", "origin", "gh-pages"], cwd=BASE, check=True, timeout=60,
                        stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-        txt = subprocess.run(["git", "show", f"origin/gh-pages:{PUBLISHED_PATH}"], cwd=BASE, check=True, timeout=30,
-                             capture_output=True, text=True).stdout
+        import state_git
+        txt = state_git.text(f"origin/gh-pages:{PUBLISHED_PATH}", timeout=30, fresh=True)   # 방금 받은 것을 다시 읽는다(담아 둔 것 X)
+        if txt is None:
+            raise FileNotFoundError(PUBLISHED_PATH)
         return json.loads(txt)
     except Exception:  # noqa: BLE001
         pass

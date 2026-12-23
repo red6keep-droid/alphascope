@@ -12,13 +12,13 @@ import datetime
 import json
 import os
 import re
-import subprocess
 import sys
 
 import config
 import db
 
 sys.path.insert(0, os.path.join(config.BASE_DIR, ".."))
+import state_git  # noqa: E402
 from llm_chain import LLMPool, usage_line  # noqa: E402
 import issue_codes  # noqa: E402  — 이슈 코드 어휘 (공용, doc/기획/이슈-분류-코드표.md)
 
@@ -48,8 +48,10 @@ def load_trump_labels():
         with open(config.TRUMP_LABELS_PATH, encoding="utf-8") as f:
             texts.append(f.read())
     try:
-        texts.append(subprocess.run(["git", "show", config.TRUMP_LABELS_GIT], capture_output=True, text=True,
-                                    check=True, cwd=config.BASE_DIR).stdout)
+        t = state_git.text(config.TRUMP_LABELS_GIT)
+        if t is None:
+            raise FileNotFoundError(config.TRUMP_LABELS_GIT)
+        texts.append(t)
     except Exception as e:  # noqa: BLE001
         print(f"[classify] 상태 브랜치 라벨 못 읽음: {str(e)[:80]}")
     out = {}

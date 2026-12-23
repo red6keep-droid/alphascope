@@ -8,6 +8,7 @@
     with state_git.folder("state/quick-records", "records/filing_times/kr") as d: …   # 폴더를 받는 공용 함수에 넘길 때
 
 - 왜: 상태 저장소(원격 `state` = alphascope-state) · gh-pages 의 기록을 읽는 코드가 파일마다 `git show` 를 따로 불렀다. 읽기는 여기 한 벌만 둔다.
+- 한 번 읽은 파일은 실행이 끝날 때까지 담아 둔다 — 같은 실행 안에서 받기(`git fetch`)를 한 뒤 읽을 때는 fresh=True.
 - 받기(`git fetch`)는 하지 않는다 — 부르는 쪽이 미리 받아 둔 참조를 읽기만 한다. 쓰기도 없다.
 - `.gz` 로 끝나는 경로는 text · json_of · jsonl 이 풀어서 읽는다. show 는 늘 원본 바이트.
 """
@@ -28,11 +29,17 @@ def _git(args, root, **kw):
     return subprocess.run(["git", "-C", root or ROOT, "-c", "core.quotepath=false", *args], capture_output=True, **kw)
 
 
-def show(ref, root=None, timeout=None):
-    """`브랜치:경로` 파일의 원본 바이트 — 없거나 git 이 실패하면 None."""
+_MISSING = ("does not exist", "exists on disk, but not in")   # git 이 `그 브랜치에 그 파일이 없다`고 할 때의 말
+
+
+def show(ref, root=None, timeout=None, fresh=False, strict=False):
+    """`브랜치:경로` 파일의 원본 바이트 — 없거나 git 이 실패하면 None.
+    fresh = 담아 둔 것을 쓰지 않고 다시 읽는다(같은 실행 안에서 방금 `git fetch` 한 뒤). strict = 파일이 없을 때만 None, 그 밖의 실패(브랜치를 못 받음 등)는 RuntimeError."""
     k = (root or ROOT, ref)
-    if k not in _SHOWN:
+    if fresh or strict or k not in _SHOWN:
         r = _git(["show", ref], root, timeout=timeout)
+        if r.returncode and strict and not any(m in r.stderr.decode("utf-8", "replace") for m in _MISSING):
+            raise RuntimeError(f"git show {ref}: {r.stderr.decode('utf-8', 'replace').strip()[:200]}")
         _SHOWN[k] = r.stdout if r.returncode == 0 else None
     return _SHOWN[k]
 
@@ -56,17 +63,17 @@ def show_many(refs, root=None):
     return {x: _SHOWN.get((base, x)) for x in refs}
 
 
-def text(ref, root=None, timeout=None):
-    """파일 글자(UTF-8, `.gz` 는 풀어서) — 없으면 None."""
-    raw = show(ref, root, timeout)
+def text(ref, root=None, timeout=None, fresh=False, strict=False):
+    """파일 글자(UTF-8, `.gz` 는 풀어서) — 없으면 None. fresh · strict 는 show 와 같다."""
+    raw = show(ref, root, timeout, fresh, strict)
     if raw is None:
         return None
     return (gzip.decompress(raw) if ref.endswith(".gz") else raw).decode("utf-8")
 
 
-def json_of(ref, root=None, default=None, timeout=None):
-    """JSON 파일 하나 — 없거나 비었으면 default."""
-    t = text(ref, root, timeout)
+def json_of(ref, root=None, default=None, timeout=None, fresh=False, strict=False):
+    """JSON 파일 하나 — 없거나 비었으면 default. fresh · strict 는 show 와 같다."""
+    t = text(ref, root, timeout, fresh, strict)
     return json.loads(t) if t and t.strip() else default
 
 

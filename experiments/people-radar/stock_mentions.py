@@ -23,6 +23,8 @@ import config
 import paths
 
 sys.path.insert(0, os.path.join(config.BASE_DIR, "..", "stock-radar"))
+sys.path.append(os.path.join(config.BASE_DIR, ".."))
+import state_git  # noqa: E402
 try:
     import universe as _uni
 except Exception:  # noqa: BLE001
@@ -219,8 +221,7 @@ def _epoch(iso):
 
 
 def _git_json(rev, path):
-    r = subprocess.run(["git", "show", f"{rev}:{path}"], capture_output=True, text=True, encoding="utf-8")
-    return json.loads(r.stdout) if r.returncode == 0 and r.stdout.strip() else None
+    return state_git.json_of(f"{rev}:{path}")
 
 
 def from_git(ref="state/radar-state"):

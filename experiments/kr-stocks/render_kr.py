@@ -1387,7 +1387,6 @@ def verdict_items(s):
 # 그날 움직임은 이 종목 · KOSPI 의 최근 2년 일봉으로 — 미국 일정은 한국 시간 다음 날 장에 반영되므로 그 다음 거래일.
 
 import statistics  # noqa: E402
-import subprocess  # noqa: E402
 import cal_cards as CC  # noqa: E402 — 미국 종목과 같은 창(30일) · 다가옴(7일) · 일정 이름
 
 US_MACRO = ("FOMC", "CPI", "NFP", "PCE", "GDP")
@@ -1405,12 +1404,11 @@ def _signed_ret(bars, day):
 
 def us_calendar():
     """미국 경제 일정 — 엔비디아 리포트가 쌓는 calendar(state/nvda-state JSONL). 없으면 로컬 nvda.db. 둘 다 없으면 []."""
-    root = os.path.join(_HERE, "..", "..")
     try:
-        out = subprocess.run(["git", "show", "state/nvda-state:experiments/nvda-report/output/state/calendar.jsonl"], capture_output=True, text=True, timeout=30, cwd=root)
-        if out.returncode == 0 and out.stdout.strip():
-            import json
-            return [r for r in (json.loads(x) for x in out.stdout.splitlines() if x.strip()) if r.get("kind") in US_MACRO]
+        import state_git
+        ref = "state/nvda-state:experiments/nvda-report/output/state/calendar.jsonl"
+        if (state_git.text(ref, timeout=30) or "").strip():
+            return [r for r in state_git.jsonl(ref) if r.get("kind") in US_MACRO]
     except Exception as e:  # noqa: BLE001
         print(f"[kr] 미국 일정 git 읽기 실패: {str(e)[:80]}")
     db = os.path.join(_HERE, "..", "nvda-report", "data", "nvda.db")

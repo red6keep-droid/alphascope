@@ -7,9 +7,12 @@
 import json
 import os
 import subprocess
+import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(HERE))
+sys.path.append(os.path.join(ROOT, "experiments"))
+import state_git  # noqa: E402
 PJ = os.path.join(HERE, "published.json")
 AUTO_PATH = "broker-column/published.json"
 
@@ -23,12 +26,11 @@ def auto():
     if p:
         return json.load(open(p, encoding="utf-8")) if os.path.exists(p) else {}
     subprocess.run(["git", "-C", ROOT, "fetch", "-q", "state", "columns-state"], check=True)
-    r = subprocess.run(["git", "-C", ROOT, "show", f"state/columns-state:{AUTO_PATH}"], capture_output=True, text=True)
-    if r.returncode:
-        if "does not exist" in r.stderr or "exists on disk, but not in" in r.stderr:
-            return {}   # 아직 자동 편이 없다
-        raise RuntimeError(f"자동 칼럼 목록을 못 읽음: {r.stderr.strip()[:200]}")
-    return json.loads(r.stdout)
+    try:   # 방금 받았으니 다시 읽고(fresh), 파일이 없을 때만 빈 값 — 그 밖의 실패는 멈춘다(strict)
+        t = state_git.text(f"state/columns-state:{AUTO_PATH}", ROOT, fresh=True, strict=True)
+    except RuntimeError as e:
+        raise RuntimeError(f"자동 칼럼 목록을 못 읽음: {e}") from None
+    return json.loads(t) if t is not None else {}   # 없음 = 아직 자동 편이 없다
 
 
 def all_published():

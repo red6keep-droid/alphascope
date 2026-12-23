@@ -18,7 +18,6 @@ import json
 import os
 import random
 import re
-import subprocess
 import sys
 import time
 
@@ -33,6 +32,7 @@ UA = {"User-Agent": "AlphaScope-measure/0.1"}
 sys.path.insert(0, EXP)
 sys.path.insert(0, os.path.join(EXP, "stock-radar"))
 sys.path.insert(0, os.path.join(EXP, "kr-stocks"))
+import state_git  # noqa: E402
 import universe as U  # noqa: E402
 import universe_kr as K  # noqa: E402
 
@@ -252,7 +252,7 @@ except Exception as e:  # noqa: BLE001
 # ── G. 이미 모은 기사 제목에서 이름 찾기 ─────────────────────────────
 def git_json(ref, path):
     try:
-        return json.loads(subprocess.run(["git", "show", f"{ref}:{path}"], cwd=ROOT, capture_output=True, check=True).stdout)
+        return json.loads(state_git.show(f"{ref}:{path}"))   # 없으면 None → 예외 → 아래에서 None
     except Exception:  # noqa: BLE001
         return None
 

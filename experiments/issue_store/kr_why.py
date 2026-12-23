@@ -12,12 +12,13 @@
 import datetime as dt
 import json
 import os
-import subprocess
 import sys
 
 _HERE = os.path.dirname(os.path.abspath(__file__))
 _EXP = os.path.dirname(_HERE)
 _ROOT = os.path.dirname(_EXP)
+sys.path.append(_EXP)
+import state_git  # noqa: E402
 KST = dt.timezone(dt.timedelta(hours=9))
 CLOSE = "15:30"   # 한국 장 마감 — 그날 근거 = 전 거래일 마감 뒤 ~ 그날 마감까지
 
@@ -44,23 +45,28 @@ def _kr_state(path, state_dir=None):
         with open(os.path.join(base, path), encoding="utf-8") as f:
             return json.load(f)
     try:
-        raw = subprocess.run(["git", "show", f"state/kr-state:{path}"], cwd=_ROOT, capture_output=True, check=True).stdout
-        return json.loads(raw)
+        raw = state_git.show(f"state/kr-state:{path}", _ROOT)
+        if raw is not None:
+            return json.loads(raw)
     except Exception:  # noqa: BLE001
-        p = os.path.join(_ROOT, path)
-        if os.path.exists(p):
-            with open(p, encoding="utf-8") as f:
-                return json.load(f)
+        pass
+    p = os.path.join(_ROOT, path)
+    if os.path.exists(p):
+        with open(p, encoding="utf-8") as f:
+            return json.load(f)
     return None
 
 
 def _kr_state_text(path):
     try:
-        return subprocess.run(["git", "show", f"state/kr-state:{path}"], cwd=_ROOT, capture_output=True, check=True).stdout.decode("utf-8")
+        t = state_git.text(f"state/kr-state:{path}", _ROOT)
     except Exception:  # noqa: BLE001
-        base = os.environ.get("KR_STATE_DIR") or _ROOT
-        p = os.path.join(base, path)
-        return open(p, encoding="utf-8").read() if os.path.exists(p) else ""
+        t = None
+    if t is not None:
+        return t
+    base = os.environ.get("KR_STATE_DIR") or _ROOT
+    p = os.path.join(base, path)
+    return open(p, encoding="utf-8").read() if os.path.exists(p) else ""
 
 
 CTX = None   # forecast_daily 가 한 번 읽어 둔다 — forecast_register.reasons(한국 등록) · attach_why 가 같이 쓴다

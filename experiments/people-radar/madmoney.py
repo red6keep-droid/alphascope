@@ -9,9 +9,12 @@
 
 import json
 import os
-import subprocess
+import sys
 
 import config
+
+sys.path.append(os.path.join(config.BASE_DIR, ".."))
+import state_git  # noqa: E402
 
 CHANNEL = "CNBC Mad Money"   # media-daily config.REQUIRED_CHANNELS 의 이름
 COLLECTOR = "madmoney"
@@ -31,8 +34,10 @@ def load(years):
             with open(p, encoding="utf-8") as f:
                 texts.append(f.read())
         try:
-            texts.append(subprocess.run(["git", "show", GIT_PATH.format(year=y)], capture_output=True, text=True, encoding="utf-8",
-                                        check=True, cwd=config.BASE_DIR).stdout)
+            t = state_git.text(GIT_PATH.format(year=y))
+            if t is None:
+                raise FileNotFoundError(GIT_PATH.format(year=y))
+            texts.append(t)
         except Exception as e:  # noqa: BLE001
             print(f"[madmoney] 방송 기록 {y} 못 읽음: {str(e)[:80]}")
     out = {}

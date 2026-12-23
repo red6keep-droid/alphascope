@@ -9,13 +9,13 @@
 import json
 import os
 import re
-import subprocess
 import sys
 from collections import Counter
 
 import config
 
 sys.path.insert(0, os.path.join(config.BASE_DIR, ".."))
+import state_git  # noqa: E402
 import issue_codes  # noqa: E402
 import record_store  # noqa: E402
 
@@ -155,9 +155,10 @@ def _daily_issues(edition):
     rows = record_store.read(local, "issues", year)
     if not rows:
         try:
-            txt = subprocess.run(["git", "show", f"state/report-state:experiments/daily-report/output/state/records/issues/{year}.jsonl"],
-                                 capture_output=True, text=True, check=True, cwd=config.BASE_DIR).stdout
-            rows = [json.loads(l) for l in txt.splitlines() if l.strip()]
+            ref = f"state/report-state:experiments/daily-report/output/state/records/issues/{year}.jsonl"
+            if state_git.show(ref) is None:
+                raise FileNotFoundError("state/report-state 에서 못 읽음")
+            rows = state_git.jsonl(ref)
         except Exception as e:  # noqa: BLE001
             print(f"[cluster] 데일리 기록 없음 ({str(e)[:60]}) — 중복 표시 생략")
             return []

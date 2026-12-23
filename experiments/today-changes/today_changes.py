@@ -18,11 +18,12 @@ import argparse
 import datetime as dt
 import json
 import os
-import subprocess
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(HERE))
+sys.path.append(os.path.join(ROOT, "experiments"))
+import state_git  # noqa: E402
 OUT = os.path.join(HERE, "output")
 BLOG = "https://www.newfact.app"
 BASE = 60          # 평소 = 직전 60거래일 (Hot Issue · 전망과 같은 셈)
@@ -32,8 +33,8 @@ INDEX = {"us": ("S&P 500", "^GSPC"), "kr": ("코스피", "^KS11")}
 
 
 def gh(name):
-    r = subprocess.run(["git", "show", f"origin/gh-pages:{name}"], capture_output=True, cwd=ROOT)
-    return json.loads(r.stdout.decode("utf-8")) if r.returncode == 0 else None
+    raw = state_git.show(f"origin/gh-pages:{name}")
+    return json.loads(raw.decode("utf-8")) if raw is not None else None
 
 
 def returns(syms):
