@@ -857,6 +857,20 @@ def _tri_in_text(t, px, colored, bold=False):
     return "".join(p if p.startswith("<") else _tri_sub(p, px, paint=not colored, bold=bold) for p in _TAG.split(t))
 
 
+# 이미 글자로 쓴 삼각형(`▲&nbsp;0.86%` · 원문 `▼2.21%`) = 위와 같은 삼각형(옆 숫자의 0.714 · 증감 색)으로 (2026-12-23)
+_RAW_TRI = re.compile(r"([▲▼])(?:\s|\u00a0|&nbsp;)*(\d[\d,]*(?:\.\d+)?" + _UNITS + r"?)")
+_TRI_BEFORE_SIGNED = re.compile(r"[▲▼](?:\s|\u00a0|&nbsp;)*(?=<span style=\"color:#(?:d93025|f44336|1a73e8|2196f3);[^\"]*\">[+\-−]?\d)", re.I)   # 원문 ▼ + 붙인 부호 숫자 = 삼각형 둘 → 하나
+
+
+def _tri_raw(t, px, colored):
+    """글자 속 ▲ · ▼ + 숫자 → tri_span + 숫자. 바깥이 증감 색이 아니면 숫자째 증감 색으로 감싼다."""
+    def rep(m):
+        up = m.group(1) == "▲"
+        out = tri_span(up, px) + m.group(2)
+        return out if colored else f'<span style="color:{UP if up else DOWN};white-space:nowrap;">{out}</span>'
+    return "".join(p if p.startswith("<") else _RAW_TRI.sub(rep, p) for p in _TAG.split(t))
+
+
 _TRI_GAP = re.compile(r"([▲▼](?:</span>|</b>)*) (?=\S)")   # 삼각형(과 그것을 감싼 닫는 태그) 뒤 띄어쓰기
 _TRI_END = re.compile(r"[▲▼](?:</span>|</b>)*$")
 
@@ -866,6 +880,7 @@ def fix_colons(html):
     글자 노드와 툴팁·제목 속성(data-tip · title · aria-label)만 고친다. style · script 안, 시각·비율(숫자:숫자), 주소(://)는 건드리지 않는다.
     각 리포트의 build_body 마지막에 한 번 건다 — LLM 서술도 같이 고쳐진다. 줄표 ` — ` 도 여기서 쉼표로 (_no_dash).
     숫자 앞 빼기(−3)는 그린 줄(MINUS_BAR)로, 툴팁 속 빼기는 엔 대시(–)로."""
+    html = _TRI_BEFORE_SIGNED.sub("", html)
     out, skip, svg, sent = [], False, False, False
     tri_end = False   # 앞 글자 노드가 ▲ · ▼ 로 끝났나 — 다음 노드 첫 띄어쓰기도 붙인다(`<span>▲</span> 올랐습니다`)
     stack = []   # (태그 이름, 증감 색 여부, 글자 px, 그래프 안, 남이 한 말 안) — 삼각형 크기 · 그래프 건너뛰기용
@@ -916,6 +931,7 @@ def fix_colons(html):
             if not top[4]:   # 남이 한 말 안은 증감 부호 · 색을 붙이지 않는다
                 t = _sign_text(t, not svg, sent)
             if not svg and not top[3] and not top[4]:
+                t = _tri_raw(t, top[2], bool(top[1]))
                 t = _tri_in_text(t, top[2], bool(top[1]), sent)   # 증감 색 숫자 → 삼각형, 그래프 안은 그대로
             if not svg:   # ▲ · ▼ 와 뒤 말은 한 덩어리로 줄바꿈 — 삼각형 뒤 띄어쓰기 = 줄바꿈 없는 칸
                 t = _TRI_GAP.sub(lambda m: m.group(1) + "\u00a0", t)

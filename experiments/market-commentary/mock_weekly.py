@@ -432,13 +432,13 @@ def days_chart(b, notes, th):
     chart = re.sub(r'<span style="position:absolute;left:calc\(', mark, chart, count=2 * n)
     for i, nm in enumerate(names):   # 가로축 날짜 = 눌러서 고르기
         chart = chart.replace(f">{nm}<", f' data-wk-ax="{i}">{nm}<', 1)
-    notes_html = "".join(f'<span data-wk-note="{i}" style="display:none;">{dk.esc(notes.get(x["date"], ""))}</span>' for i, x in enumerate(days))
+    notes_html = "".join(f'<span data-wk-note="{i}" style="display:none;font-size:14px;">{SR.emph(SR.directional(dk.tint(dk.esc(notes.get(x["date"], "")))), False)}</span>' for i, x in enumerate(days))   # 증감 = 증감 색 · 삼각형(fix_colons) — 말풍선은 innerHTML 로 옮김(12-23)
     bubble = ('<div data-wk-bubble="1" style="position:absolute;z-index:3;left:0;top:0;max-width:290px;box-sizing:border-box;padding:7px 10px;border-radius:8px;border:1px solid #E2E8F0;background:#fff;box-shadow:0 2px 6px rgba(15,23,42,.06);'
               f'font-size:14px;line-height:21px;color:#111;pointer-events:none;{SR.BODY_WRAP}"><span data-wk-text="1"></span>'
               '<span data-wk-tail="1" style="position:absolute;bottom:-6px;left:20px;width:10px;height:10px;box-sizing:border-box;border-right:1px solid #E2E8F0;border-bottom:1px solid #E2E8F0;background:#fff;transform:rotate(45deg);"></span></div>')
     js = ('<script>(function(){var r=document.getElementById("wk-days");if(!r)return;var cur="0";function sel(i){cur=i;'
           'var bb=r.querySelector("[data-wk-bubble]"),tail=r.querySelector("[data-wk-tail]"),bar=r.querySelector("[data-wk-bar=\\""+i+"\\"]"),lab=r.querySelector("[data-wk-lab=\\""+i+"\\"]");'
-          'r.querySelector("[data-wk-text]").textContent=r.querySelector("[data-wk-note=\\""+i+"\\"]").textContent;'
+          'r.querySelector("[data-wk-text]").innerHTML=r.querySelector("[data-wk-note=\\""+i+"\\"]").innerHTML;'
           'var bg=bar.getAttribute("data-wk-bg"),bd=bar.getAttribute("data-wk-bd");bb.style.background=bg;bb.style.borderColor=bd;tail.style.background=bg;tail.style.borderColor=bd;'
           'r.querySelectorAll("[data-wk-bar]").forEach(function(e){e.style.boxShadow=e===bar?"inset 0 0 0 2px "+e.getAttribute("data-wk-ink"):"";});'
           'r.querySelectorAll("[data-wk-ax]").forEach(function(e){var on=e.getAttribute("data-wk-ax")==i;e.style.fontWeight=on?"700":"";e.style.color=on?"#111":"";});'
