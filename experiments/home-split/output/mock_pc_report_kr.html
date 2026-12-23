@@ -9652,6 +9652,14 @@ window.asTitleBack = function (ev, fallback) {
       if (x[4]) pcMark(x[0], 'data-pcb', '1', 'font-weight: 700 !important;');
       if (x[5]) pcMark(x[0], 'data-pcw', '900', 'font-weight: 900 !important; letter-spacing: -0.5px !important;');
     });
+    /* 증감 삼각형(data-tri) = 옆 숫자 글자의 71.4%(design_kit TRI_RATIO, 12-23) — 숫자 · 삼각형을 키운 단계가 달라 비율이 깨지지 않게, 숫자 크기를 정한 뒤 다시 맞춘다 */
+    [].forEach.call(document.querySelectorAll('.post-body [data-tri]'), function (e) {
+      if (e.closest('svg') || !e.parentElement) return;
+      var ps = parseFloat(getComputedStyle(e.parentElement).fontSize); if (!ps) return;
+      var px = Math.round(ps * 0.714 * 2) / 2;
+      pcMark(e, 'data-pcfs', px, 'font-size: ' + px + 'px !important;');
+      pcMark(e, 'data-pclh', '1', 'line-height: 1 !important;');
+    });
     /* 아이콘 + 제목(맨 위 기사 제목 · 구획 · 카드 제목 · 아이콘 소제목) = 제목을 두 단계 키운 만큼 아이콘도 20% 크게 — 글자 없는 맨 바깥 아이콘 틀(svg · img 를 품은 것)에 zoom, 안의 그림까지 같은 비율 */
     var icons = [];
     [].forEach.call(document.querySelectorAll('.post-body h2, .post-body [data-sub], .post-body [data-tl-title]'), function (t) {
