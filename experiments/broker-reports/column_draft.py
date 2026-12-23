@@ -568,19 +568,20 @@ def tables(sec, facts):
         rows += [f"| {w['대상']} | {w['증권사']} | {w['날짜']} | {(w['주가 쪽'] or '').replace(' 쪽', '').replace('둘 다', '상승과 하락')} | {clean_cause(w) or tag_word(w.get('갈래'))} |" for w in sec["까닭"]]
         rows.append("")
     cell = lambda t: str(t or "—").replace("|", "/").replace("\n", " ")   # noqa: E731
-    if sec.get("뉴스"):
-        rows += ["**기사에서 나온 사실**", "", "| 날짜 | 사실 | 근거 | 보도 |", "|---|---|---|---|"]
-        for n in sorted(sec["뉴스"], key=lambda x: x["day"]):   # 사건마다 한 줄(같은 사건의 비슷한 사실 여러 줄은 겹침)
-            f = next((f for f in n["사실"] if table_ok(f["글"])), None)
-            if f:
-                rows.append(f"| {n['날짜']} | {cell(soften(f['글']))} | {cell(f['낸 곳'] or n['출처'])} | {str(n['보도']) + '곳' if n['보도'] else '—'} |")
-        rows.append("")
-    if sec.get("방송"):
-        rows += ["**방송에서 나온 이야기**", "", "| 날짜 | 내용 | 구분 | 말한 곳 |", "|---|---|---|---|"]
-        for b in sorted(sec["방송"], key=lambda x: x["day"]):
-            rows += [f"| {b['날짜']} | {cell(soften(t))} | 사실 | {cell(b['채널'] or '방송')} |" for t in b["사실"] if table_ok(t)]
-            rows += [f"| {b['날짜']} | {cell(soften(o['text']))} | 의견 | {cell(o['who'])} |" for o in b["의견"] if table_ok(o["text"])]
-        rows.append("")
+    nr = []
+    for n in sorted(sec.get("뉴스") or [], key=lambda x: x["day"]):   # 사건마다 한 줄(같은 사건의 비슷한 사실 여러 줄은 겹침)
+        f = next((f for f in n["사실"] if table_ok(f["글"])), None)
+        if f:
+            nr.append(f"| {n['날짜']} | {cell(soften(f['글']))} | {cell(f['낸 곳'] or n['출처'])} | {str(n['보도']) + '곳' if n['보도'] else '—'} |")
+    if nr:   # 거른 뒤 줄이 없으면 표 머리도 쓰지 않는다
+        rows += ["**기사에서 나온 사실**", "", "| 날짜 | 사실 | 근거 | 보도 |", "|---|---|---|---|"] + nr + [""]
+    br = []
+    for b in sorted(sec.get("방송") or [], key=lambda x: x["day"]):
+        br += [f"| {b['날짜']} | {cell(soften(t))} | 사실 | {cell(b['채널'] or '방송')} |" for t in b["사실"] if table_ok(t)]
+        br += [f"| {b['날짜']} | {cell(soften(o['text']))} | 의견 | {cell(o['who'])} |" for o in b["의견"] if table_ok(o["text"])]
+    if br:
+        rows += ["**방송에서 나온 이야기**", "", "| 날짜 | 내용 | 구분 | 말한 곳 |", "|---|---|---|---|"] + br + [""]
+    sec["_실은 표"] = {"뉴스": bool(nr), "방송": bool(br)}
     if sec.get("지표"):
         rows += ["**우리 지표, 작년 같은 달 대비**", "", "| 지표 | 달 | 작년 같은 달 대비 |", "|---|---|---|"]
         rows += [f"| {strip_paren(i['이름'])} | {x.split()[0]} | {x.split()[-1].replace('-', '−')} |" for i in sec["지표"] for x in i["작년 같은 달 대비"][-3:]]
@@ -593,7 +594,7 @@ def tables(sec, facts):
     return rows
 
 
-def sources(facts, mat):
+def sources(facts, mat, plan=None):
     out = []
     idx = facts["지수"][0] if facts["지수"] else None
     if idx:
@@ -608,11 +609,13 @@ def sources(facts, mat):
     brokers = sorted({b for blk in facts["묶음"] for b in blk["증권사"]})
     out.append(f"- 증권사 리포트 = {' · '.join(brokers)}이 {md(mat['since'])} ~ {md(mat['until'])}에 낸 리포트. 목표가 · 전망 · 원인 풀이는 각 증권사의 것이다.")
     secs = [b for b in facts["묶음"]]
-    if any(n["사건"] for b in secs for n in b.get("뉴스") or []):
+    shown = [s.get("_실은 표") or {} for s in (plan or {}).get("sections", [])]   # 거른 뒤 실제로 실린 표만(빈 표의 자료 줄은 쓰지 않음)
+    news_on = any(x.get("뉴스") for x in shown) if plan else True
+    if news_on and any(n["사건"] for b in secs for n in b.get("뉴스") or []):
         out.append("- 한국 기사 사실 = 같은 기간 기사에서 뽑은 사실. 두 곳 이상 보도했거나 1급 매체 · 정부 발표가 낸 것만 싣는다.")
-    if any(not n["사건"] for b in secs for n in b.get("뉴스") or []):
+    if news_on and any(not n["사건"] for b in secs for n in b.get("뉴스") or []):
         out.append("- 미국 기사 사실 = 같은 기간 보도 매체 기사에서 뽑은 사실. 매체 이름을 함께 적는다.")
-    if any(b.get("방송") for b in secs):
+    if (any(x.get("방송") for x in shown) if plan else True) and any(b.get("방송") for b in secs):
         out.append("- 방송 = 같은 기간 증시 방송 요약. 의견은 말한 곳을 함께 적고, 한국 방송의 숫자는 싣지 않는다.")
     if any(b["증권사 목표가"] for b in secs):
         out.append("- 목표가 = 증권사 리포트와 증권사 리서치 공식 채널. 목표가는 각 증권사의 것이다.")
@@ -640,7 +643,7 @@ def assemble(d, plan, facts, mat, char):
     flip = re.sub(r"^만약 결론이 다르다면[,은는]?\s*", "", put(d.get("flip", "")).strip())
     if flip:
         lines += ["## 만약 결론이 다르다면", "", flip, ""]
-    lines += ["## 📌 자료 및 한계", ""] + sources(facts, mat) + [f"- {x}" for x in d.get("fixed_note", [])]
+    lines += ["## 📌 자료 및 한계", ""] + sources(facts, mat, plan) + [f"- {x}" for x in d.get("fixed_note", [])]
     return "\n".join(lines)
 
 
