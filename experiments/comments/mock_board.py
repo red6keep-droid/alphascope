@@ -129,6 +129,7 @@ body:has(.bd-rooms) .pr-sticky{border-bottom:0;}   /* 제목 줄 아래 구분�
 .comments .bd-tag{display:inline-block;margin:0 0 10px;padding:4px 6px 3px;border-radius:4px;background:#F3F4F6;font-size:14px;line-height:1;font-weight:400;color:#4B5563;text-decoration:none;white-space:nowrap;}   /* 회색 면 라벨(외곽선 없음, 내 프로필 `어느 글` 라벨 색) · 글자 = 뉴스 라벨 dk.pill 14px */
 .cc-page.bd-page{margin-top:0;}
 .cv-item[hidden]{display:none;}
+.comments .bd-list > .cv-item.bd-first{border-top:0;}
 .bd-where .cv-sym-row small{margin-left:auto;padding-left:12px;font-size:13px;line-height:19px;color:#6B7280;white-space:nowrap;}
 .bd-where .cv-sym-row .bd-logo{flex:none;margin-right:8px;}
 .bd-where-h{margin:14px 0 6px;font-size:13px;line-height:19px;font-weight:700;color:#6B7280;}
@@ -153,7 +154,7 @@ var list=q('.bd-list'),all=qa('li.cv-item',list),btn=q('[data-bdmore]'),num=q('.
 function fmt(n){return String(n).replace(/\\B(?=(\\d{3})+(?!\\d))/g,',');}
 function draw(){qa('.bd-add',list).forEach(function(x){x.remove();});list.setAttribute('data-cur',room);
 var m=all.filter(function(li){return room==='all'||li.getAttribute('data-room')===room;}),t=TOTAL[room];
-all.forEach(function(li){li.hidden=true;});m.slice(0,shown).forEach(function(li){li.hidden=false;});
+all.forEach(function(li){li.hidden=true;li.classList.remove('bd-first');});m.slice(0,shown).forEach(function(li){li.hidden=false;});if(m[0])m[0].classList.add('bd-first');   /* 보이는 첫 글 = 윗선 없음(탭 아래 구분선과 겹치지 않게) */
 for(var i=m.length;i<shown&&i<t;i++){var c=m[i%m.length].cloneNode(true);c.hidden=false;c.classList.add('bd-add');list.appendChild(c);}   /* 목업: 예시가 모자라면 돌려 붙임(실서비스 = 다음 10개를 받아 옴) */
 if(num)num.textContent=fmt(t);var r=t-shown;btn.querySelector('span').textContent=r>0?'댓글 '+Math.min(STEP,r)+'개 더 보기':'접기';btn.classList.toggle('is-open',r<=0);btn.hidden=t<=__SHOW__;}
 qa('[data-room-pick]').forEach(function(b){b.addEventListener('click',function(){room=b.getAttribute('data-room-pick');shown=__SHOW__;
