@@ -244,8 +244,8 @@ def kr_codes(g):
 
 
 def word_hit(name, text, others):
-    """묶음 이름이 글에 있나 — 더 긴 다른 묶음 이름(전력 ↔ 전력기기)에 든 것이면 아님."""
-    if len(name) < 2 or name not in text:
+    """묶음 이름이 글에 따로 떨어진 낱말로 있나(`방산 협력` O · `이동통신사` X) — 더 긴 다른 묶음 이름(전력 ↔ 전력기기)에 든 것이면 아님."""
+    if len(name) < 2 or not re.search(rf"(?:^|[\s·,(/]){re.escape(name)}(?=$|[\s·,)/]|업|주|기업|산업|부품|수출|협력|기업들)", text):
         return False
     return not any(o != name and name in o and o in text for o in others)
 
@@ -270,13 +270,13 @@ def attach(mat, ctx):
                 elif e["sector"] == g["group"] or g["group"] in e["targets"] or word_hit(g["group"], e["event"] or "", names_all):
                     news.append(dict(e, about=[]))
             co = {kr_name(c) for c in codes} | set(names)   # 이 업종 회사 이름
+            mine = lambda t: g["group"] in t or any(n and n in t for n in co)   # noqa: E731
             for b in ctx.get("broadcast", []):
                 hit = sorted(set(b["codes"]) & codes)
-                if hit:
+                if hit and any(kr_name(c) in (b["topic"] or "") for c in hit):   # 주제가 이 업종 회사 이야기
                     bc.append(dict(b, about=[n for n, c in names.items() if c in hit]))
-                elif b["korea"] and word_hit(g["group"], b["topic"] or "", names_all):
-                    # 업종 낱말로만 맞은 주제(`방산 및 전력기기 실적 전망`) = 이 업종 이름이나 이 업종 회사 이름이 든 줄만
-                    mine = lambda t: g["group"] in t or any(n and n in t for n in co)   # noqa: E731
+                elif hit or (b["korea"] and word_hit(g["group"], b["topic"] or "", names_all)):
+                    # 종목 칸에만 걸렸거나(조선 주제에 방산으로 묶인 HD현대중공업) 업종 낱말로만 맞은 주제 = 이 업종 이름이나 이 업종 회사 이름이 든 줄만
                     fs, ops = [t for t in b["facts"] if mine(t)], [o for o in b["opinions"] if mine(o["text"])]
                     if fs or ops:
                         bc.append(dict(b, facts=fs, opinions=ops, about=[n for n in names if any(n in t for t in fs + [o["text"] for o in ops])]))

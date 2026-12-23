@@ -503,12 +503,16 @@ def py_checks(sents, plan, facts):
     avoid = [w for w in re.findall(r"`([^`]+)`", avoid_list().split("→")[0]) if "○" not in w]
     words = STYLE_AVOID + [w for ln in avoid_list().splitlines() for w in re.findall(r"`([^`○]+)`", ln.split("→")[0]) if w not in TERMS]
     moves = {m["이름"]: _num(m["한 달 등락"]) for b in facts["묶음"] for m in b["주가 등락"]}
+    ind_names = sorted({strip_paren(i["이름"]) for b in facts["묶음"] for i in b["우리 지표"]} | {i["이름"] for b in facts["묶음"] for i in b["우리 지표"]}, key=len, reverse=True)
     bad, seen = [], {}
     for k, s in sents:
         plain = TOKEN.sub("", s)
         for t in TOKEN.findall(s):
             seen[t] = seen.get(t, 0) + 1
-        nums = [n for n in re.findall(r"\d[\d,]*", re.sub(r"\d{4}년|\d+월|\d+일|\d+곳|\d+개|\d+명|\d+분기", "", plain))]
+        bare = plain
+        for nm in ind_names:   # 지표 이름 속 숫자(`방산 3품목 수출`)는 쓴 숫자가 아니다
+            bare = bare.replace(nm, "")
+        nums = [n for n in re.findall(r"\d[\d,]*", re.sub(r"\d{4}년|\d+월|\d+일|\d+곳|\d+개|\d+명|\d+분기", "", bare))]
         if k == "title":   # 제목은 재료에 있는 숫자면 된다(시범 편 `KOSPI가 44% 하락하는 동안` — 후보 제목에서 온 숫자)
             have = set(re.findall(r"\d[\d,]*", json.dumps(facts, ensure_ascii=False) + " ".join(plan["fixed"].values())))
             nums = [n for n in nums if n not in have]
@@ -567,14 +571,15 @@ def tables(sec, facts):
     if sec.get("뉴스"):
         rows += ["**기사에서 나온 사실**", "", "| 날짜 | 사실 | 근거 | 보도 |", "|---|---|---|---|"]
         for n in sorted(sec["뉴스"], key=lambda x: x["day"]):   # 사건마다 한 줄(같은 사건의 비슷한 사실 여러 줄은 겹침)
-            f = n["사실"][0]
-            rows.append(f"| {n['날짜']} | {cell(f['글'])} | {cell(f['낸 곳'] or n['출처'])} | {str(n['보도']) + '곳' if n['보도'] else '—'} |")
+            f = next((f for f in n["사실"] if table_ok(f["글"])), None)
+            if f:
+                rows.append(f"| {n['날짜']} | {cell(soften(f['글']))} | {cell(f['낸 곳'] or n['출처'])} | {str(n['보도']) + '곳' if n['보도'] else '—'} |")
         rows.append("")
     if sec.get("방송"):
         rows += ["**방송에서 나온 이야기**", "", "| 날짜 | 내용 | 구분 | 말한 곳 |", "|---|---|---|---|"]
         for b in sorted(sec["방송"], key=lambda x: x["day"]):
-            rows += [f"| {b['날짜']} | {cell(t)} | 사실 | {cell(b['채널'] or '방송')} |" for t in b["사실"]]
-            rows += [f"| {b['날짜']} | {cell(o['text'])} | 의견 | {cell(o['who'])} |" for o in b["의견"]]
+            rows += [f"| {b['날짜']} | {cell(soften(t))} | 사실 | {cell(b['채널'] or '방송')} |" for t in b["사실"] if table_ok(t)]
+            rows += [f"| {b['날짜']} | {cell(soften(o['text']))} | 의견 | {cell(o['who'])} |" for o in b["의견"] if table_ok(o["text"])]
         rows.append("")
     if sec.get("지표"):
         rows += ["**우리 지표, 작년 같은 달 대비**", "", "| 지표 | 달 | 작년 같은 달 대비 |", "|---|---|---|"]
@@ -1037,7 +1042,23 @@ def py_draft(facts, plan, cand=None):
 
 
 N_NEWS, N_BC_FACT, N_BC_OP, N_US = 2, 2, 3, 3   # 본문에 넣는 줄 수 — 나머지는 접기 표에 모두 싣는다(버리지 않음)
-NO_LABEL = re.compile(r"(매수|매도|목표주가|투자의견|등급)")   # 종목 등급 · 매수 · 매도 말은 본문에 쓰지 않는다(접기 표에는 사실 그대로)
+NO_LABEL = re.compile(r"(매수|매도|목표주가|투자의견|등급|비중 ?확대|비중 ?축소|선호)")
+SOFT = [("급락", "큰 폭으로 하락"), ("폭락", "큰 폭으로 하락"), ("급등", "큰 폭으로 상승"), ("폭등", "큰 폭으로 상승")]
+CUT = re.compile(r"(으로|하며|하고|되며|되고|및|를|을|면서)$")
+
+
+def soften(t):
+    """바깥 글의 과장 말을 우리 말로(뜻은 같게) — 본문 · 접기 표 모두. 오르다 · 내리다 꼴은 바꾸지 않는다(`결정을 내린` 이 깨짐) — 본문에는 outside_ok 가 막는다."""
+    t = (t or "").strip()
+    for a, b in SOFT:
+        t = t.replace(a, b)
+    return t
+
+
+def table_ok(t):
+    """접기 표에 실어도 되나 — 끊긴 줄 · 종목 등급 말만 뺀다(그 밖은 사실 그대로 싣는다)."""
+    t = (t or "").strip()
+    return bool(t) and not CUT.search(t.rstrip(".")) and not NO_LABEL.search(t)   # 종목 등급 · 매수 · 매도 말은 본문에 쓰지 않는다(접기 표에는 사실 그대로)
 
 
 def outside_ok(t, sentence=True):
@@ -1045,7 +1066,7 @@ def outside_ok(t, sentence=True):
     t = (t or "").strip()
     if not t or len(t) > 140 or (sentence and not t.endswith("다.")):
         return False
-    if re.search(r"(으로|하며|하고|되며|되고|및|를|을|면서)$", t.rstrip(".")):   # 요약 줄이 중간에 끊긴 것(`…분기가 될 것으로`)
+    if CUT.search(t.rstrip(".")):   # 요약 줄이 중간에 끊긴 것(`…분기가 될 것으로`)
         return False
     if any(w and w in t for w in avoid_words()) or UPDOWN.search(t) or ADVICE.search(t) or NO_LABEL.search(t):
         return False
@@ -1067,19 +1088,20 @@ def context_paras(sec, plan):
     us = [n for n in news if not n["사건"]]
     lines = []
     for n in kr:
-        f = next((f for f in n["사실"] if outside_ok(f["글"])), None)
+        f = next(({**f, "글": soften(f["글"])} for f in n["사실"] if outside_ok(soften(f["글"]))), None)
         if f:
-            lines.append(_fix(plan, sec, f"{n['날짜']}, {f['글']}"))
+            dated = re.search(r"\d+일|\d+월|오늘|어제|내일|지난주|이번 주", f["글"])   # 문장에 날짜가 있으면 기사 날(다를 수 있음)을 앞에 붙이지 않는다
+            lines.append(_fix(plan, sec, f["글"] if dated else f"{n['날짜']}, {f['글']}"))
         if len(lines) >= N_NEWS:
             break
     if lines:
         paras.append(" ".join(lines))
-    rows = [f"- {_fix(plan, sec, n['사실'][0]['글'])} — {n['출처']}, {n['날짜']}" for n in us if outside_ok(n["사실"][0]["글"], sentence=False) and n["출처"]][:N_US]
+    rows = [f"- {_fix(plan, sec, soften(n['사실'][0]['글']))} — {n['출처']}, {n['날짜']}" for n in us if outside_ok(soften(n["사실"][0]["글"]), sentence=False) and n["출처"]][:N_US]
     if rows:
         paras.append("**기사에서 나온 사실**\n\n" + "\n".join(rows))
     bc = sorted(sec.get("방송") or [], key=lambda b: (not b["회사"], b["day"] and -int(b["day"].replace("-", ""))))   # 회사 이름이 맞는 줄 먼저, 그 안에서 최근 것
-    facts = [(b, t) for b in bc for t in b["사실"] if outside_ok(t, sentence=False)][:N_BC_FACT]
-    ops = [(b, o) for b in bc for o in b["의견"] if outside_ok(o["text"], sentence=False) and o["who"]]
+    facts = [(b, soften(t)) for b in bc for t in b["사실"] if outside_ok(soften(t), sentence=False)][:N_BC_FACT]
+    ops = [(b, {**o, "text": soften(o["text"])}) for b in bc for o in b["의견"] if outside_ok(soften(o["text"]), sentence=False) and o["who"]]
     ops = (sorted(ops, key=lambda x: not x[1].get("org")))[:N_BC_OP]   # 회사 · 기관이 말한 의견 먼저
     rows = [f"- {_fix(plan, sec, t)} — " + (f"{b['채널']}, {b['날짜']}" if b["채널"] else f"{b['날짜']} 방송") for b, t in facts]
     rows += [f"- {_fix(plan, sec, o['text'])} — {o['who']}의 의견, {b['날짜']}" + (f" {b['채널']}" if b["채널"] and b["채널"] != o["who"] else "") for b, o in ops]
