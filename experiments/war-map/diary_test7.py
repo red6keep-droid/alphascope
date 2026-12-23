@@ -356,7 +356,7 @@ def checks7(key, raw, v, info):
     fb = sorted({w for t in titles[1:] for w in re.findall(D3.FORBID, t)})
     out.append((0, "다른 제목에 금지 낱말 없음", not fb, ", ".join(fb) or "없음"))
     # 지시문 말 베끼기(`버크셔 해서웨이는 오르내림이 없다`) · 고지 값 이름꼴 그대로(`5,300 고지에 다시 올라섬.`)
-    echo = [w for w in ("오르내림", "모름") if any(w in t for t in allt)]
+    echo = [w for w in ("오르내림", "모름", "(오름)", "(내림)") if any(w in t for t in allt)]   # `고려아연(오름)` = 그날의 종목 표시를 베낌(12-23 저녁)
     hv = (f.get("hill") or "").strip()
     # 끝말(`밀려남` · `올라섬`)이 낱말 그대로 나오면 베낀 것 — 숫자를 한글로 바꿔 써도(`오천오백 고지를 내주고 … 밀려남.`, 12-06 운영 백테스트) · `올라섬이라는` · `올라섬을`
     tail = hv.split()[-1] if hv else ""
