@@ -59,9 +59,9 @@ WHERE = {
 
 
 def tag_text(src):
-    """라벨 글자 — 그 글의 이름(종목 이름 · 핫이슈 제목 · 증시 전망 제목 · 뉴스 제목). 한국 · 미국 증시 글 = 없음."""
+    """라벨 글자 — 그 글의 이름(종목 이름 · 핫이슈 제목 · 증시 전망 제목 · 뉴스 제목). 한국 · 미국 증시 글 = 방 이름(한국증시 · 미국증시, 전체 방에서만 보임)."""
     room, label, _ = WHERE[src]
-    return "" if room in ("kr", "us") else label
+    return ROOM_NAME[room] if room in ("kr", "us") else label
 US_CMTS = [   # 미국 증시 리포트 댓글 예시(댓글 보기 목업은 0개라 여기서만)
     ("새벽장지기", "11.27 07:48", "나스닥만 하락한 밤이었네요", "기술주가 빠지고 다른 업종은 버틴 날이라 지수마다 달랐습니다.", "", []),
     ("달러모으기", "11.27 07:31", "환율도 같이 봐야겠어요", "밤사이 달러가 강해져서 원화로 바꾸면 차이가 더 났습니다[:mid_think:]", "", []),
@@ -97,7 +97,7 @@ def row(k, src, c, member):
     link = "mock_comments_thread.html" if member else "mock_comments_thread-guest.html"
     li = mc.item(c, member, f"f{k}", link)
     t = tag_text(src)
-    tag = f'<a class="bd-tag" href="{href}" aria-label="{esc(label)} 댓글 보기">{esc(t)}</a>' if t else ""   # 회색 면 라벨 · 글자 = 뉴스 라벨 14px · 길면 …
+    tag = f'<a class="bd-tag{" bd-tag-room" if room in ("kr", "us") else ""}" href="{href}" aria-label="{esc(label)} 댓글 보기">{esc(t)}</a>'   # 회색 면 라벨 · 글자 = 뉴스 라벨 14px · 길면 …
     return li.replace('<li class="cv-item">', f'<li class="cv-item" data-room="{room}">', 1).replace('<a class="cv-main"', tag + '<a class="cv-main"', 1)
 
 
@@ -144,7 +144,10 @@ body:has(.bd-rooms) .pr-sticky{border-bottom:0;}   /* 제목 줄 아래 구분�
 .bd-nm{display:block;font-size:14px;line-height:20px;font-weight:700;white-space:nowrap;}
 .bd-nm small{display:block;font-size:12px;line-height:16px;font-weight:400;color:#6B7280;}   /* 둘째 줄 `토론방` = 작게 */
 /* 라벨 = 그 글의 이름(뉴스 라벨 꼴) — 이름 줄 아래 · 제목 바로 위, 제목과 같은 왼쪽 선(31). 한 줄, 길면 … · 누르면 그 글의 댓글 보기 */
-.comments .cv-list .bd-tag + .cv-main .cv-title{margin-top:6px;}   /* 라벨 ~ 제목 = 6(cv-main 2 와 겹쳐 큰 값 하나) — 이름 줄 ~ 라벨 4 */
+.comments .cv-list .bd-tag + .cv-main .cv-title{margin-top:6px;}
+/* 한국증시 · 미국증시 라벨 = 전체 방에서만(그 방 안에서는 다 같은 곳이라 뺌) — 뺐을 때 제목 여백은 라벨 없는 글과 같게 */
+.comments .bd-list:not([data-cur="all"]) .bd-tag-room{display:none;}
+.comments .bd-list:not([data-cur="all"]) .bd-tag-room + .cv-main .cv-title{margin-top:1px;}   /* 라벨 ~ 제목 = 6(cv-main 2 와 겹쳐 큰 값 하나) — 이름 줄 ~ 라벨 4 */
 .comments .bd-tag{display:block;width:fit-content;max-width:calc(100% - 31px);box-sizing:border-box;overflow:hidden;text-overflow:ellipsis;margin:4px 0 0 31px;padding:4px 6px 3px;border-radius:4px;background:#F3F4F6;font-size:14px;line-height:1;font-weight:400;color:#4B5563;text-decoration:none;white-space:nowrap;}   /* 회색 면 라벨(외곽선 없음, 내 프로필 `어느 글` 라벨 색) · 글자 = 뉴스 라벨 dk.pill 14px */
 .cc-page.bd-page{margin-top:0;}
 .cv-item[hidden]{display:none;}
