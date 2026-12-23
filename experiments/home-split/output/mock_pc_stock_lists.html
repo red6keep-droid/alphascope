@@ -10275,6 +10275,42 @@ window.asTitleBack = function (ev, fallback) {
   arrows(); window.addEventListener('load', later); window.addEventListener('resize', later);
   document.addEventListener('toggle', later, true); document.addEventListener('click', later, true);
   if (window.MutationObserver) new MutationObserver(later).observe(document.body, { childList: true, subtree: true });
+  /* 본문 글자 = PC 에서 한 단계(1px) 크게(12-23). 본문 안(.post-body)만 · 그래프 안 글자(svg) 제외.
+     본문 크기(16)와 같은 작은 제목(굵기 500 이상 · 그 줄에 제목 글자만 · 탭 · 버튼 · 링크 제외) = 두 단계(18) · 굵게, 나머지 글자 = 한 단계, 20 이상(가장 큰 기사 제목 22) = 그대로.
+     행간은 같은 비율로. 글 속 글자 크기가 인라인 · 테마 규칙에 흩어져 있어 CSS 대신 잰 값으로 바꾸고, 본문이 바뀌면(탭 · 목록 불러오기) 되돌린 뒤 다시 잰다 */
+  var FS = [], fsT = 0, fsOn = false;
+  function fsUndo() { FS.forEach(function (x) { var s = x[0].style; s.setProperty('font-size', x[1], x[2]); s.setProperty('line-height', x[3], x[4]); s.setProperty('font-weight', x[5], x[6]); }); FS = []; fsOn = false; }
+  function blockOf(e) { while (e && e.parentElement && /^inline/.test(getComputedStyle(e).display)) e = e.parentElement; return e; }
+  function fsDo() {
+    fsUndo();
+    if (!pc.matches) return;
+    var todo = [];
+    [].forEach.call(document.querySelectorAll('.post-body *'), function (e) {
+      if (e.closest('svg') || /^(SCRIPT|STYLE)$/.test(e.tagName)) return;
+      var t = ''; for (var n = e.firstChild; n; n = n.nextSibling) if (n.nodeType === 3) t += n.textContent;
+      t = t.trim(); if (!t) return;
+      var cs = getComputedStyle(e), s = parseFloat(cs.fontSize), w = parseInt(cs.fontWeight, 10) || 400, lh = parseFloat(cs.lineHeight);
+      if (!s || s >= 20) return;
+      var to = s + 1, bold = false;
+      if (s === 16 && w >= 500 && t.length <= 40 && /[가-힣A-Za-z]/.test(t) && !e.closest('button, a, [role="tab"], .rt-tabs')) { var b = blockOf(e); if (b && b.textContent.trim() === e.textContent.trim()) { to = 18; bold = true; } }
+      todo.push([e, s, to, lh, bold]);
+    });
+    todo.forEach(function (x) {
+      var st = x[0].style;
+      FS.push([x[0], st.getPropertyValue('font-size'), st.getPropertyPriority('font-size'), st.getPropertyValue('line-height'), st.getPropertyPriority('line-height'), st.getPropertyValue('font-weight'), st.getPropertyPriority('font-weight')]);
+      st.setProperty('font-size', x[2] + 'px', 'important');
+      if (x[3]) st.setProperty('line-height', Math.round(x[3] * x[2] / x[1] * 2) / 2 + 'px', 'important');
+      if (x[4]) st.setProperty('font-weight', '700', 'important');
+    });
+    fsOn = true;
+  }
+  function fsLater() { clearTimeout(fsT); fsT = setTimeout(fsDo, 80); }
+  var pbody = document.querySelector('.post-body');
+  if (pbody) {
+    fsDo(); window.addEventListener('load', fsLater);
+    (pc.addEventListener ? pc.addEventListener('change', fsDo) : pc.addListener(fsDo));
+    if (window.MutationObserver) new MutationObserver(function (ms) { if (fsOn || pc.matches) for (var i = 0; i < ms.length; i++) if (ms[i].addedNodes.length || ms[i].removedNodes.length) { fsLater(); return; } }).observe(pbody, { childList: true, subtree: true });
+  }
   if (!menu || !document.body.classList.contains('has-bar')) return;
   var me = menu.querySelector('.menu-me'), right = document.querySelector('.navbar .nav-right'), mark = document.createComment('menu-me');
   if (me) me.parentNode.insertBefore(mark, me);
