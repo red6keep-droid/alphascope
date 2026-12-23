@@ -35,6 +35,7 @@ DECO = {   # 강좌 글 꾸밈 — 색 · 모양은 여기 한 곳 (auto-blogspo
     "mark": "background:#FFF3A3;color:inherit;padding:1px 3px;border-radius:2px;",
     "u": "text-decoration:underline;text-decoration-color:#111;text-decoration-thickness:2px;text-underline-offset:5px;",
     "accent": "color:#C2410C;font-weight:700;",   # 강조 글씨 = 진한 주황
+    "small": "font-size:13px;color:#6B7280;font-weight:400;",   # ^^글^^ = 용어 처음 나올 때 다른 이름(괄호 안 작은 회색)
     # 소제목 = 왼쪽 막대 대신 동그란 바탕 + 이모지. 이모지는 초안 `## 💡 제목` 맨 앞에 적는다
     "h2": "display:flex;align-items:center;gap:10px;margin:55px 0 16px;font-size:22px;line-height:32px;font-weight:700;color:#111;word-break:keep-all;",
     #: 동그라미 바탕 없앰 — 소품 아이콘(네모 그림)만, 칸 = 아이콘 크기(36) 그대로라 모서리가 잘리지 않게
@@ -195,6 +196,7 @@ def inline(t, links):
     t = re.sub(r"==(.+?)==", lambda m: f'<mark style="{DECO["mark"]}">{m.group(1)}</mark>', t)
     t = re.sub(r"\+\+(.+?)\+\+", lambda m: f'<u style="{DECO["u"]}">{m.group(1)}</u>', t)
     t = re.sub(r"!!(.+?)!!", lambda m: f'<span style="{DECO["accent"]}">{m.group(1)}</span>', t)
+    t = re.sub(r"\^\^(.+?)\^\^", lambda m: f'<span style="{DECO["small"]}">{m.group(1)}</span>', t)   # ^^글^^ = 용어 옆 작은 회색 글씨(처음 나올 때 다른 이름 · 12-23)
 
     def link(m):
         href = links.get(m.group(2), m.group(2))
