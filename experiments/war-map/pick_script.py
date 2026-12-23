@@ -293,7 +293,7 @@ def simulate(days, n=2, show=0):
             idx = [x for x in fr[m].index if str(x)[:10] == d]
             if not idx:
                 continue
-            values = DD.code_values(fr[m], idx[0], m, levels=[])
+            values = DD.code_values(fr[m], idx[0], m)
             out = match(values["scene"], d, m, n=n, bases=bases, usage=usage, values=values,
                         scripts=scripts, frames=frames)
             usage += usage_rows(out)
@@ -351,7 +351,7 @@ def main():
     if ts not in df.index:
         sys.exit(f"{str(ts)[:10]} 자료 없음 (마지막 {str(df.index[-1])[:10]})")
     import diary_daily as DD
-    values = DD.code_values(df, ts, a.mkt, levels=[])   # 고지 선은 재료에서 온다 — 홀로 돌릴 때는 없음
+    values = DD.code_values(df, ts, a.mkt)
     usage = json.load(open(a.usage, encoding="utf-8")) if a.usage else []
     if isinstance(usage, dict):
         usage = usage.get("log") or usage.get("usage") or []

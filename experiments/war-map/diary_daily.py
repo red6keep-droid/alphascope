@@ -47,7 +47,6 @@ WEEK = "월화수목금토일"
 LETTER = {"축제": "F", "기쁨": "J", "치열": "C", "절정": "X", "역전": "V", "되밀림": "B", "대치": "M"}
 DOWN_GROUPS = {"치열", "절정", "되밀림"}
 KEEP_TITLES = 5     # 앞 편 제목은 같은 시장 마지막 다섯 편만(겹침 검사)
-KEEP_LINES = 5      # 고지 선 = 이 편 + 같은 시장 앞 다섯 편 재료에 나온 `N선`
 DONE = ("ok", "cut", "held", "none")   # 다시 쓰지 않는 편(휴장 · 이른 글 · 묶음 없음 · AI 실패는 다음 부름에 다시 봄)
 MISMATCH = "값 다름"   # 코드 등락과 시황 글 지수 등락이 다름 — 끝난 편으로 치지 않음(다음 부름에 일봉이 들어오면 씀)
 BUSY = "AI 실패"   # 글쓴이 사슬 전부 실패(Gemini 과부하 503 · 형식 깨짐 · Nemotron 도 실패) — 끝난 편으로 치지 않고 다시 씀
@@ -272,32 +271,8 @@ def days_ko(n):
     return DAYS_KO.get(int(n), f"{int(n)}일")
 
 
-def lines_in(text):
-    """재료에 나온 지수 선(`5,300선` · `5500선`) → 숫자 목록."""
-    return sorted({int(m.replace(",", "")) for m in re.findall(r"(?<![\d,.])(\d{1,2},?\d{3})선", text or "")})
-
-
-def hill_of(df, i, levels):
-    """그날 고가 · 종가 · 전날 종가와 선 → 고지 말(시험 FACTS 꼴) 또는 None."""
-    row, pc = df.iloc[i], df.close.iloc[i - 1]
-    past = df.close.iloc[max(0, i - 10):i]
-    up = [L for L in levels if pc < L <= row.close]
-    if up:
-        L = max(up)
-        return f"{L:,} 고지에 다시 올라섬" if (past >= L).any() else f"{L:,} 고지를 넘어섬"
-    down = sorted((L for L in levels if row.close < L <= pc), reverse=True)
-    if len(down) >= 2:
-        return f"{down[0]:,} 고지를 내주고 {down[-1]:,} 고지 아래로 밀려남"
-    if down:
-        return f"{down[0]:,} 고지 아래로 밀려남"
-    touch = [L for L in levels if pc < L <= row.high and row.close < L]
-    if touch:
-        return f"장중 {max(touch):,} 고지에 올랐다가 한 발 아래로 내려옴"
-    return None
-
-
-def code_values(df, ts, mkt, levels):
-    """장면 번호 · 주인공 · 세기 말 · 연속 · 고지."""
+def code_values(df, ts, mkt):
+    """장면 번호 · 주인공 · 세기 말 · 연속."""
     i = df.index.get_loc(ts)
     row = df.iloc[i]
     scene = PS.pick_b(row)
@@ -316,7 +291,7 @@ def code_values(df, ts, mkt, levels):
         n, before = int(row.down_run), int(df.up_run.iloc[i - 1])
         streak = f"{days_ko(n)}째 패배" if n >= 2 else f"{days_ko(before)} 만의 패배" if before >= 3 else "패배"
     return {"scene": scene, "hero": PS.NAME[hero], "strength": strength, "words": words, "streak": streak,
-            "hill": hill_of(df, i, levels), "ret": round(r, 2), "session": str(ts)[:10]}
+            "ret": round(r, 2), "session": str(ts)[:10]}
 
 
 def week_session(df, day, slot):
@@ -362,7 +337,7 @@ def week_code_values(df, ts):
         strength, words = (("크게 진 한 주 (급락)", ["크게", "패배", "후퇴"]) if r <= -3 else ("패배 (하락)", ["패배", "후퇴"]))
         streak = "한 주 패배"
     return {"scene": scene, "hero": PS.NAME[hero], "strength": strength, "words": words, "streak": streak,
-            "hill": None, "ret": round(r, 2), "session": "주간 " + str(ts)[:10], "from": str(wk.index[0])[:10]}
+            "ret": round(r, 2), "session": "주간 " + str(ts)[:10], "from": str(wk.index[0])[:10]}
 
 
 def week_label(frm, ts, mkt):
@@ -458,7 +433,6 @@ def load_state(d):
     st = json.load(open(p, encoding="utf-8")) if os.path.exists(p) else {}
     st.setdefault("chain", {"us": {}, "kr": {}})
     st.setdefault("usage", [])
-    st.setdefault("lines", {"us": [], "kr": []})
     st.setdefault("editions", [])
     st.setdefault("alerted", None)
     for e in st["editions"]:   # 12-06 앞 기록엔 장 · 시장 칸이 없음 → 편 파일에서 채움(같은 장 두 번 쓰기 막기용)
@@ -638,8 +612,7 @@ def one_edition(key, text, df, st, dry=False):
                  and e.get("status") in DONE and e["key"] != key), None)
     if same:   # 월요일 아침 편 = 토요일 아침 편과 같은 금요일 장 — 같은 장을 두 번 쓰지 않음(주간 편은 따로, 기획 2-3절)
         return {"key": key, "status": "같은 장", "session": str(ts)[:10], "note": f"{same['key']} 가 이미 쓴 장"}
-    levels = sorted(set(lines_in(text)) | {L for _, ls in st["lines"][mkt][-KEEP_LINES:] for L in ls})
-    cv = week_code_values(df, ts) if weekly else code_values(df, ts, mkt, levels)
+    cv = week_code_values(df, ts) if weekly else code_values(df, ts, mkt)
     bad = DR.index_mismatch(text, mkt, cv.get("ret"))
     if bad:   # 일봉이 늦거나 빠지면 승리 · 패배가 거꾸로 나감(12-12 주간 편) — 쓰지 않고 다음 부름에 다시 봄
         return {"key": key, "status": MISMATCH, "market": mkt, "session": cv.get("session"), "note": bad}
@@ -647,8 +620,8 @@ def one_edition(key, text, df, st, dry=False):
     os.makedirs(os.path.dirname(src), exist_ok=True)
     open(src + ".txt", "w", encoding="utf-8").write(text)
     D1.FACTS[key] = dict(src=src, market=mkt, date=week_label(cv["from"], ts, mkt) if weekly else date_label(ts, mkt), strength=cv["strength"], words=cv["words"],
-                         streak=cv["streak"], hill=cv["hill"], hero=cv["hero"], scene=cv["scene"], cuts=2, prev=None,
-                         example="1123" if PK.SCENE_GROUP.get(cv["scene"]) in DOWN_GROUPS else "1130")
+                         streak=cv["streak"], hill=None, hero=cv["hero"], scene=cv["scene"], cuts=2, prev=None,
+                         example="1123" if PK.SCENE_GROUP.get(cv["scene"]) in DOWN_GROUPS else "1130")   # hill = 고지 말을 주지 않음 — 지수가 선을 오가는 날마다 같은 탈환 이야기가 됨
     nvars = len(D3.material(key)["vars"])
     want = 3 if nvars >= 3 else 2
     c, rec, back, files = cards_for(key, cv, day, mkt, want, st["usage"])
@@ -662,13 +635,12 @@ def one_edition(key, text, df, st, dry=False):
     D7._REC.update(rec)
     p = D8.prompt(key, rec)
     base = {"key": key, "market": mkt, "weekly": weekly, "session": cv["session"], "ret": cv["ret"], "scene": cv["scene"], "group": c["group"],
-            "borrowed": c["borrowed"], "hero": cv["hero"], "strength": cv["strength"], "streak": cv["streak"], "hill": cv["hill"],
-            "levels": levels, "cands": D4.CANDS[key], "link": dict(D7.LINK[key])}
+            "borrowed": c["borrowed"], "hero": cv["hero"], "strength": cv["strength"], "streak": cv["streak"],
+            "cands": D4.CANDS[key], "link": dict(D7.LINK[key])}
     try:   # 시황 글의 종목 이름 — 공개 파일이 첫 칸 굵게 고를 때 씀(공개 단계엔 종목 목록 파일이 없음)
         base["names"] = D4.names_in(key)
     except Exception:
         base["names"] = []
-    st["lines"][mkt] = ([x for x in st["lines"][mkt] if x[0] != key] + [[key, lines_in(text)]])[-KEEP_LINES:]   # 다시 쓰는 편은 한 줄만
     if dry:
         return dict(base, status="dry", prompt_chars=len(p), prompt=p, names=D4.names_in(key))
     orig = D4.prompt
@@ -873,7 +845,7 @@ def run_keys(keys, state_dir, col_dir=None, src_text=None, dry=False, strict=Fal
         if filled:
             e["bars_note"] = "야후 일봉 없음 → 시황 묶음 종가로 메움(고가 · 저가 없음)"
         e["at"] = dt.datetime.now(KST).isoformat(timespec="seconds")
-        print(f"{key} → {e['status']} · 장면 {e.get('scene')} · {e.get('streak')} · 고지 {e.get('hill') or '없음'} · 카드 {e.get('cands', {}).get('slots')}"
+        print(f"{key} → {e['status']} · 장면 {e.get('scene')} · {e.get('streak')} · 카드 {e.get('cands', {}).get('slots')}"
               + (f" · 쓰기 {e.get('writes')} · 걸림 {len(e.get('fails') or [])}" if not dry else "")
               + (f" · {e['note']}" if e.get("note") else ""), flush=True)
         if e["status"] == MISMATCH and not dry:   # 운영 현황 발행 탭 `전장 일지` 줄이 이 줄을 읽는다
