@@ -123,9 +123,11 @@
 
   // ---------------------------------------------------------------- 자료 읽기 (board.newfact.app, 늘 ?o=w)
   var cache = {};
+  // 받기 시간 한도(12-23) — 휴대폰 망에서 멈춘 요청이 도는 표시를 끝없이 붙잡지 않게: 15초면 실패로(다시 열면 새로 받음)
+  function timed(p, ms) { return new Promise(function (ok, no) { var t = setTimeout(function () { no(new Error('timeout')); }, ms); p.then(function (v) { clearTimeout(t); ok(v); }, function (e) { clearTimeout(t); no(e); }); }); }
   function getJSON(path) {
     if (cache[path]) return cache[path];
-    var p = (W.NF_BOARD_FETCH || fetch)(DATA + path + '?o=w', { credentials: 'omit' }).then(function (r) {
+    var p = timed((W.NF_BOARD_FETCH || fetch)(DATA + path + '?o=w', { credentials: 'omit' }), 15e3).then(function (r) {
       if (r.status === 404 || r.status === 403) return null;   // 아직 댓글이 없는 자리 = 파일 없음
       if (!r.ok) throw new Error('HTTP ' + r.status);
       return r.json();
@@ -879,7 +881,7 @@
     return auth().token(!!again).then(function (tok) {
       var o = { method: method, credentials: 'omit', headers: { Authorization: 'Bearer ' + tok } };
       if (body) { o.headers['Content-Type'] = 'application/json'; o.body = JSON.stringify(body); }
-      return fetch(API + path, o);
+      return timed(fetch(API + path, o), 15e3);
     }).then(function (r) {
       return r.text().then(function (t) {
         var j = {}; try { j = t ? JSON.parse(t) : {}; } catch (e) {}
@@ -1087,7 +1089,8 @@
     var where = edit ? (ctx.title ? ctx.title + '에 쓴 댓글' : '') : (ctx.title ? ctx.title + '에 쓰는 댓글' : '');
     D.body.appendChild(html('<div class="cv-full" data-win="write"><div class="cv-bar cv-bar-b"><button class="cv-bar-x cv-bar-back" type="button" aria-label="뒤로" data-win-close>' + PR_BACK + '</button>'
       + '<div class="cv-bar-t">' + (edit ? '글 수정' : '글쓰기') + '</div><button class="cv-bar-ok" type="button" data-wsend>' + (edit ? '수정하기' : '등록하기') + '</button></div><div class="cv-full-body">'
-      + (where ? '<p class="cv-where">' + esc(where) + '</p>' : '')
+      + (ctx.pick && !edit ? '<button class="bd-wroom" type="button" data-wroom aria-haspopup="dialog" aria-label="쓸 곳 바꾸기"><span class="bd-ico" data-wroom-ico></span><span class="bd-wroom-t" data-wroom-t></span>' + WROOM_CHEV + '</button><p class="cv-where" data-wroom-link hidden></p>'
+        : where ? '<p class="cv-where">' + esc(where) + '</p>' : '')
       + '<input class="cv-in cv-title-in" data-wtitle maxlength="40" placeholder="제목을 입력해 주세요" aria-label="제목"><p class="cv-err cv-terr" data-wterr hidden></p>'
       + '<div class="cv-edbox"><div class="cv-stk-row" data-stk-top></div><div class="cv-ed" data-wta contenteditable="true" role="textbox" aria-multiline="true" aria-label="내용" data-ph="' + PH + '"></div><div class="cv-stk-row" data-stk-bot></div>'
       + '<div class="cv-rbar cv-wbar"><div class="cv-rquick" data-wquick>' + recent().map(function (k) { return quickBtn('wq', k); }).join('') + '</div>'
@@ -1101,6 +1104,14 @@
       + (hasSym ? '<div class="cv-panel" data-panel="sym" hidden><input class="cv-in" data-symq placeholder="종목 이름 · 코드" aria-label="종목 찾기" style="margin:0 0 4px;"><div data-symlist></div><p class="cv-hint" data-symnone hidden>찾는 종목이 없습니다.</p></div>' : '')
       + '</div></div>'));
     var w = q('[data-win="write"]'); wireWin(w);
+    if (ctx.pick && !edit) {   // 쓸 곳 칸(토론방 글쓰기) = 방 아이콘 + 방 이름, 다른 곳이면 아래 한 줄에 그 글 이름
+      var wr = q('[data-wroom]', w), paint = function () {
+        var r = ctx.room || 'board', nm = r === 'board' ? '토론방' : (ROOM_LIST.filter(function (x) { return x[0] === r; })[0] || [0, ''])[1];
+        q('[data-wroom-ico]', w).innerHTML = ROOM_ICO[r] || ''; q('[data-wroom-t]', w).textContent = nm;
+        var l = q('[data-wroom-link]', w); l.hidden = r === 'board'; l.textContent = r === 'board' ? '' : ctx.title + '에 쓰는 댓글';
+      };
+      paint(); wr.addEventListener('click', function () { pickPlace(ctx, paint); });
+    }
     var wt = q('[data-wtitle]', w), wa = q('[data-wta]', w), ws = q('[data-wsend]', w), we = q('[data-werr]', w), wte = q('[data-wterr]', w);
     var stop = q('[data-stk-top]', w), sbot = q('[data-stk-bot]', w), box = q('.cv-edbox', w), wm = q('[data-wmore]', w), wrange = null, sym = edit ? edit.sym || null : null;
     function keep() { var s = W.getSelection(); if (s.rangeCount && wa.contains(s.getRangeAt(0).startContainer)) wrange = s.getRangeAt(0).cloneRange(); }
@@ -1750,10 +1761,10 @@
   // ---------------------------------------------------------------- 4) 토론방 (/p/board.html · 목업 experiments/comments/mock_board.py) — 여러 자리의 댓글을 한 화면에서
   // 읽기 = v1/feed/{방}.json(서버가 글 · 반응이 바뀔 때 다시 씀): 그 방 최신 100개 · 방마다 글 수. 글이 없는 방 = 탭 없음.
   // 탭 아래 카드 3개 = 반응(좋아요 + 답글) 많은 순, 같으면 최신(반응이 없으면 최신 글). 라벨 = 쓴 곳 이름(한국 · 미국 증시 글은 전체 방에서만 방 이름)
-  var ROOM_ICO = {"kr": "<svg width=\"24\" height=\"24\" viewBox=\"0 0 22 22\" aria-hidden=\"true\"><g transform=\"rotate(33.7 11 11)\"><circle cx=\"11\" cy=\"11\" r=\"11\" fill=\"#0047A0\"/><path d=\"M0 11a11 11 0 0 1 22 0z\" fill=\"#CD2E3A\"/><circle cx=\"5.5\" cy=\"11\" r=\"5.5\" fill=\"#CD2E3A\"/><circle cx=\"16.5\" cy=\"11\" r=\"5.5\" fill=\"#0047A0\"/></g></svg>", "us": "<svg width=\"24\" height=\"24\" viewBox=\"0 0 22 22\" aria-hidden=\"true\"><defs><clipPath id=\"bd-us\"><circle cx=\"11\" cy=\"11\" r=\"11\"/></clipPath></defs><g clip-path=\"url(#bd-us)\"><rect width=\"22\" height=\"22\" fill=\"#fff\"/><rect y=\"0.00\" width=\"22\" height=\"1.69\" fill=\"#B22234\"/><rect y=\"3.38\" width=\"22\" height=\"1.69\" fill=\"#B22234\"/><rect y=\"6.77\" width=\"22\" height=\"1.69\" fill=\"#B22234\"/><rect y=\"10.15\" width=\"22\" height=\"1.69\" fill=\"#B22234\"/><rect y=\"13.54\" width=\"22\" height=\"1.69\" fill=\"#B22234\"/><rect y=\"16.92\" width=\"22\" height=\"1.69\" fill=\"#B22234\"/><rect y=\"20.31\" width=\"22\" height=\"1.69\" fill=\"#B22234\"/><rect width=\"11\" height=\"11.85\" fill=\"#3C3B6E\"/></g><circle cx=\"11\" cy=\"11\" r=\"10.5\" fill=\"none\" stroke=\"rgba(0,0,0,.12)\"/></svg>", "stock": "<span class=\"bd-box\" style=\"background:#6D28D9;\"><svg viewBox=\"0 0 24 24\" width=\"15\" height=\"15\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d='M4 20h16'/><path d='M7.5 16v-5M12 16V6M16.5 16v-8'/></svg></span>", "issue": "<span class=\"bd-box\" style=\"background:#E8710A;\"><svg viewBox=\"0 0 24 24\" width=\"15\" height=\"15\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d='M12 21c-3.9 0-6.5-2.6-6.5-6.2 0-3.4 2.4-5.5 3.6-8.3.5 1.7 1.4 2.8 2.6 3.4.3-2.6 1.6-4.9 3.6-6.4-.4 2.6.3 4.4 1.6 6.1 1 1.4 1.6 3 1.6 5.2 0 3.6-2.6 6.2-6.5 6.2z'/></svg></span>", "forecast": "<span class=\"bd-box\" style=\"background:#0E7490;\"><svg viewBox=\"0 0 16 16\" width=\"15\" height=\"15\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M8 2v12M4.5 14h7\"/><path d=\"M2.5 5h11\"/><path d=\"M4 5 2 9.5h4L4 5zM12 5l-2 4.5h4L12 5z\"/></svg></span>", "news": "<span class=\"bd-box\" style=\"background:#475569;\"><svg viewBox=\"0 0 16 16\" width=\"15\" height=\"15\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M3 3h8v10H4a1 1 0 0 1-1-1V3z\"/><path d=\"M11 6h2v6a1 1 0 0 1-1 1\"/><path d=\"M5 6h4M5 9h4\"/></svg></span>", "study": "<span class=\"bd-box\" style=\"background:#48427F;\"><svg viewBox=\"0 0 24 24\" width=\"15\" height=\"15\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d='M2.5 9.5L12 5l9.5 4.5L12 14z'/><path d='M6.5 11.5v4.5c0 1.3 2.5 2.5 5.5 2.5s5.5-1.2 5.5-2.5v-4.5'/><path d='M21.5 9.5v5'/></svg></span>"};   // @ROOM_ICO — build_board.py 가 목업 mock_board.ROOMS 아이콘으로 채운다
-  var ROOM_LIST = [['all', '전체'], ['kr', '한국증시'], ['us', '미국증시'], ['stock', '종목'], ['issue', '핫이슈'], ['forecast', '증시전망'], ['news', '뉴스'], ['study', '주식공부']];
-  function roomOf(key) {   // = 서버 infra/board roomOf
-    return /^(kr-report|market-kr)/.test(key) ? 'kr' : /^(market-us|post-us-stock-market-report-)/.test(key) ? 'us' : /^stock-/.test(key) ? 'stock'
+  var ROOM_ICO = {"board": "<span class=\"bd-box\" style=\"background:#1F2937;\"><svg viewBox=\"0 0 24 24\" width=\"15\" height=\"15\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d='M4 5.5h11a1.5 1.5 0 0 1 1.5 1.5v6A1.5 1.5 0 0 1 15 14.5H9l-3.5 3v-3H4A1.5 1.5 0 0 1 2.5 13V7A1.5 1.5 0 0 1 4 5.5z'/><path d='M19.5 9.5h.5a1.5 1.5 0 0 1 1.5 1.5v6a1.5 1.5 0 0 1-1.5 1.5h-1v2.5L16 18.5h-4.5'/></svg></span>", "kr": "<svg width=\"24\" height=\"24\" viewBox=\"0 0 22 22\" aria-hidden=\"true\"><g transform=\"rotate(33.7 11 11)\"><circle cx=\"11\" cy=\"11\" r=\"11\" fill=\"#0047A0\"/><path d=\"M0 11a11 11 0 0 1 22 0z\" fill=\"#CD2E3A\"/><circle cx=\"5.5\" cy=\"11\" r=\"5.5\" fill=\"#CD2E3A\"/><circle cx=\"16.5\" cy=\"11\" r=\"5.5\" fill=\"#0047A0\"/></g></svg>", "us": "<svg width=\"24\" height=\"24\" viewBox=\"0 0 22 22\" aria-hidden=\"true\"><defs><clipPath id=\"bd-us\"><circle cx=\"11\" cy=\"11\" r=\"11\"/></clipPath></defs><g clip-path=\"url(#bd-us)\"><rect width=\"22\" height=\"22\" fill=\"#fff\"/><rect y=\"0.00\" width=\"22\" height=\"1.69\" fill=\"#B22234\"/><rect y=\"3.38\" width=\"22\" height=\"1.69\" fill=\"#B22234\"/><rect y=\"6.77\" width=\"22\" height=\"1.69\" fill=\"#B22234\"/><rect y=\"10.15\" width=\"22\" height=\"1.69\" fill=\"#B22234\"/><rect y=\"13.54\" width=\"22\" height=\"1.69\" fill=\"#B22234\"/><rect y=\"16.92\" width=\"22\" height=\"1.69\" fill=\"#B22234\"/><rect y=\"20.31\" width=\"22\" height=\"1.69\" fill=\"#B22234\"/><rect width=\"11\" height=\"11.85\" fill=\"#3C3B6E\"/></g><circle cx=\"11\" cy=\"11\" r=\"10.5\" fill=\"none\" stroke=\"rgba(0,0,0,.12)\"/></svg>", "stock": "<span class=\"bd-box\" style=\"background:#6D28D9;\"><svg viewBox=\"0 0 24 24\" width=\"15\" height=\"15\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d='M4 20h16'/><path d='M7.5 16v-5M12 16V6M16.5 16v-8'/></svg></span>", "issue": "<span class=\"bd-box\" style=\"background:#E8710A;\"><svg viewBox=\"0 0 24 24\" width=\"15\" height=\"15\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d='M12 21c-3.9 0-6.5-2.6-6.5-6.2 0-3.4 2.4-5.5 3.6-8.3.5 1.7 1.4 2.8 2.6 3.4.3-2.6 1.6-4.9 3.6-6.4-.4 2.6.3 4.4 1.6 6.1 1 1.4 1.6 3 1.6 5.2 0 3.6-2.6 6.2-6.5 6.2z'/></svg></span>", "forecast": "<span class=\"bd-box\" style=\"background:#0E7490;\"><svg viewBox=\"0 0 16 16\" width=\"15\" height=\"15\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M8 2v12M4.5 14h7\"/><path d=\"M2.5 5h11\"/><path d=\"M4 5 2 9.5h4L4 5zM12 5l-2 4.5h4L12 5z\"/></svg></span>", "news": "<span class=\"bd-box\" style=\"background:#475569;\"><svg viewBox=\"0 0 16 16\" width=\"15\" height=\"15\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M3 3h8v10H4a1 1 0 0 1-1-1V3z\"/><path d=\"M11 6h2v6a1 1 0 0 1-1 1\"/><path d=\"M5 6h4M5 9h4\"/></svg></span>", "study": "<span class=\"bd-box\" style=\"background:#48427F;\"><svg viewBox=\"0 0 24 24\" width=\"15\" height=\"15\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d='M2.5 9.5L12 5l9.5 4.5L12 14z'/><path d='M6.5 11.5v4.5c0 1.3 2.5 2.5 5.5 2.5s5.5-1.2 5.5-2.5v-4.5'/><path d='M21.5 9.5v5'/></svg></span>"};   // @ROOM_ICO — build_board.py 가 목업 mock_board.ROOMS 아이콘으로 채운다
+  var ROOM_LIST = [['all', '전체'], ['board', '자유'], ['kr', '한국증시'], ['us', '미국증시'], ['stock', '종목'], ['issue', '핫이슈'], ['forecast', '증시전망'], ['news', '뉴스'], ['study', '주식공부']];
+  function roomOf(key) {   // = 서버 infra/board roomOf · p-board = 토론방에서 바로 쓴 글(12-23)
+    return key === 'p-board' ? 'board' : /^(kr-report|market-kr)/.test(key) ? 'kr' : /^(market-us|post-us-stock-market-report-)/.test(key) ? 'us' : /^stock-/.test(key) ? 'stock'
       : /^p-issue-/.test(key) ? 'issue' : /^p-forecast-/.test(key) ? 'forecast' : /^post-stock-(basics|myths)-/.test(key) ? 'study' : /^post-/.test(key) ? 'news' : '';
   }
   function feedTitle(it) {   // 그 자리 댓글 보기의 제목 줄(t) · 큰 제목(h) — 이슈 · 전망은 종류 이름 + 큰 제목
@@ -1763,7 +1774,7 @@
   function feedPath(it) { var u = (it.where && it.where.url) || ''; return safePath(u.replace(/^https:\/\/(www\.)?newfact\.app/, '')); }
   function feedLink(it, thread) { var ft = feedTitle(it); return pageUrl({ k: it.key, c: thread ? it.id : '', t: ft.t, u: feedPath(it), h: ft.h }); }
   function feedTag(it) {
-    var day = it.room === 'kr' || it.room === 'us', t = day ? (it.room === 'kr' ? '한국증시' : '미국증시') : it.label;
+    var day = it.room === 'kr' || it.room === 'us' || it.room === 'board', t = day ? ({ kr: '한국증시', us: '미국증시', board: '토론방' })[it.room] : it.label;   // 방 이름 라벨 = 전체 방에서만
     var go = day ? '' : postHref(it.key, it.where, '');
     return t ? '<a class="bd-tag' + (day ? ' bd-tag-room' : '') + '" href="' + esc(go || feedLink(it, false)) + '" aria-label="' + esc(it.label || t) + (go ? ' 글 보기' : ' 댓글 보기') + '">' + esc(t) + '</a>' : '';
   }
@@ -1868,55 +1879,115 @@
           each(function (f) { f.items = f.items.filter(function (x) { return x.id !== id; }); });
           items = items.filter(function (x) { return x.id !== id; }); paint();
         });
-        // 연필 = 어디에 쓸까요? → 글쓰기. 글은 늘 한 자리에 붙는다(자리 = 토론방에 글이 있는 곳 + 종목 찾기)
+        // 연필 = 글쓰기 바로(12-23 사용자) — 쓸 곳 = 토론방(p-board). 제목 위 칸을 누르면 다른 곳(방 → 그 글)을 고를 수 있다(필수 아님)
         var old = q('.cv-fab'); if (old) old.parentNode.removeChild(old);
         var fab = D.createElement('button');
         fab.className = 'cv-fab'; fab.type = 'button'; fab.setAttribute('aria-label', '글쓰기'); if (!ME) fab.setAttribute('data-guest', ''); fab.innerHTML = PENCIL;
-        fab.addEventListener('click', function () { var go = function () { openWhere(); }; if (needMember(go, true)) go(); });
+        fab.addEventListener('click', function () { var go = function () { write(boardCtx()); }; if (needMember(go, true)) go(); });
         D.body.appendChild(fab);
         moveFss();
       }, function () { unspin(); host.innerHTML = '<div class="comments is-open cc-page">' + status('댓글을 불러오지 못했습니다.') + '</div>'; });
     });
-    function write(ctx) { pending = ctx; var w = q('[data-win="where"]'); if (w) w.remove(); openWrite(ctx); }
-    function openWhere() {
-      var old = q('[data-win="where"]'); if (old) old.remove();
-      var seen = {}, places = allItems.filter(function (x) { if (seen[x.key]) return false; seen[x.key] = 1; return true; });
-      var name = {}; ROOM_LIST.forEach(function (r) { name[r[0]] = r[1]; });
-      var rows = places.map(function (x, i) { return '<button class="cv-sym-row" type="button" data-wi="' + i + '">' + esc(x.label || name[x.room] || '') + '<small>' + esc(name[x.room] || '') + '</small></button>'; }).join('');
-      D.body.appendChild(html('<div class="rt-pop cv-win bd-where" data-win="where"><div class="rt-pop-box" role="dialog" aria-modal="true" aria-label="어디에 쓸까요?">'
-        + '<div class="rt-pop-head"><div class="rt-pop-title">어디에 쓸까요?</div><button type="button" class="rt-pop-close" aria-label="닫기" data-win-close>×</button></div>'
-        + '<div class="cv-win-body">' + rows + '<div class="bd-where-h">종목</div><input class="cv-in" data-bdq placeholder="종목 이름 · 코드" aria-label="종목 찾기" style="margin:0 0 4px;"><div data-bdres></div></div></div></div>'));
-      var w = q('[data-win="where"]'); wireWin(w);
-      qa('[data-wi]', w).forEach(function (b) {
-        b.addEventListener('click', function () {
-          var x = places[+b.getAttribute('data-wi')];
-          write({ key: x.key, title: x.label || feedTitle(x).t, where: { url: (x.where && x.where.url) || 'https://www.newfact.app' + backOf(x.key), label: (x.label || '').slice(0, 40) } });
+    function write(ctx) { pending = ctx; openWrite(ctx); }
+  }
+  var WROOM_CHEV = '<svg class="bd-chev" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3.5L10.5 8 6 12.5"/></svg>';
+  function boardCtx() { return { key: 'p-board', title: '토론방', room: 'board', pick: true, where: { url: 'https://www.newfact.app/p/board.html', label: '토론방' } }; }
+
+  // ---------------------------------------------------------------- 쓸 곳 고르기(토론방 글쓰기 · 12-23, 목업 mock_board room_pick · sub_wins)
+  // 방 → 한국 · 미국 증시 = 오늘 리포트 · 시황 / 핫이슈 · 증시 전망 · 주식 공부 = 그 글 목록 / 종목 = 종목 찾기 / 뉴스 = 가장 최근 뉴스 글.
+  // 목록 = 이미 공개한 파일(리포트 카드 · issues.json · hypo.json · news-posts.json) + 블로그 라벨 피드(시황 · 주식 공부). 못 받으면 그 줄을 뺀다
+  function blogFeed(label, n) {
+    return timed(fetch('/feeds/posts/summary/-/' + encodeURIComponent(label) + '?alt=json&max-results=' + n), 15e3).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
+      return ((j && j.feed && j.feed.entry) || []).map(function (e) {
+        var u = ((e.link || []).filter(function (l) { return l.rel === 'alternate'; })[0] || {}).href || '';
+        return { title: (e.title && e.title.$t) || '', url: u, cats: (e.category || []).map(function (c) { return c.term; }) };
+      });
+    }).catch(function () { return []; });
+  }
+  function placeOf(o) { return { key: o.key, title: o.title, where: { url: o.url, label: String(o.title).slice(0, 40) } }; }
+  function subList(room) {
+    var slug = function (u) { return ((/\/([a-z0-9-]+)\.html/.exec(u || '') || [])[1]) || ''; };
+    var abs = function (u) { return /^https?:/.test(u) ? u : 'https://www.newfact.app' + u; };
+    if (room === 'kr' || room === 'us') {
+      var card = getAny([GHP + 'cards/' + (room === 'kr' ? 'kr-report' : 'report') + '.json?v=' + Math.floor(Date.now() / 6e5)]).catch(function () { return null; });
+      return Promise.all([card, blogFeed('증시 시황', 8)]).then(function (r) {
+        var out = [], c = r[0], m;
+        if (c && c.url && (m = /(\d{4})-(\d{2})-(\d{2})\.html/.exec(c.url))) out.push({ key: (room === 'kr' ? 'kr-report-' : 'post-us-stock-market-report-') + m[1] + '-' + m[2] + '-' + m[3], title: m[2] + '.' + m[3] + ' ' + (room === 'kr' ? '한국' : '미국') + ' 증시 리포트', url: c.url, sub: '리포트' });
+        var st = r[1].filter(function (e) { return e.cats.indexOf(room === 'kr' ? '한국 증시' : '미국 증시') >= 0; })[0], d, y;
+        if (st && (d = /^(\d{2})\.(\d{2})/.exec(st.title)) && (y = /\/(\d{4})\//.exec(st.url))) out.push({ key: 'market-' + room + '-' + y[1] + '-' + d[1] + '-' + d[2], title: d[1] + '.' + d[2] + ' ' + (room === 'kr' ? '한국' : '미국') + ' 증시 시황', url: st.url, sub: '시황' });
+        return out;
+      });
+    }
+    if (room === 'issue') return getAny([GHP + 'issues.json']).then(function (j) { return ((j && j.issues) || []).filter(function (i) { return slug(i.url); }).map(function (i) { return { key: 'p-' + slug(i.url), title: i.q || i.name, url: abs(i.url), sub: '진행 중' }; }); }).catch(function () { return []; });
+    if (room === 'forecast') return getAny([GHP + 'hypo.json']).then(function (j) { return ((j && j.open) || []).filter(function (h) { return slug(h.url) && h.title; }).map(function (h) { return { key: 'p-' + slug(h.url), title: h.title, url: abs(h.url), sub: '진행 중' }; }); }).catch(function () { return []; });
+    if (room === 'study') return blogFeed('주식 공부', 50).then(function (a) { return a.filter(function (e) { return slug(e.url); }).map(function (e) { return { key: 'post-' + slug(e.url), title: e.title, url: e.url, sub: '' }; }); });
+    if (room === 'news') return getAny([GHP + 'news-posts.json']).then(function (j) { var n = ((j && j.recent) || [])[0]; return n && n.slug ? [{ key: 'post-' + n.slug, title: n.title, url: n.url, sub: '' }] : []; }).catch(function () { return []; });
+    return Promise.resolve([]);
+  }
+  function listWin(title, rows, pick) {   // 고르기 목록 창 = 테마 팝업 틀(어느 종목인가요? 와 같은 꼴)
+    var old = q('[data-win="where"]'); if (old) old.remove();
+    D.body.appendChild(html('<div class="rt-pop cv-win bd-where" data-win="where"><div class="rt-pop-box" role="dialog" aria-modal="true" aria-label="' + esc(title) + '">'
+      + '<div class="rt-pop-head"><div class="rt-pop-title">' + esc(title) + '</div><button type="button" class="rt-pop-close" aria-label="닫기" data-win-close>×</button></div>'
+      + '<div class="cv-win-body">' + rows + '</div></div></div>'));
+    var w = q('[data-win="where"]'); wireWin(w); w.hidden = false;
+    return w;
+  }
+  function pickPlace(ctx, done) {
+    var old = q('[data-win="room"]'); if (old) old.remove();
+    var btns = ROOM_LIST.filter(function (r) { return r[0] !== 'all'; }).map(function (r) {
+      var nm = r[0] === 'board' ? '토론방' : r[1];
+      return '<button class="bd-room" type="button" data-pick="' + r[0] + '" aria-pressed="' + (ctx.room === r[0]) + '"><span class="bd-ico">' + (ROOM_ICO[r[0]] || '') + '</span><span class="bd-nm">' + esc(nm) + '</span></button>';
+    }).join('');
+    D.body.appendChild(html('<div class="cv-tdlg-wrap" data-win="room"><div class="cv-toast cv-tdlg tdv-mid tbA is-in ta-c" role="dialog" aria-modal="true" aria-label="토론방 선택">'
+      + '<span class="tc"><img src="' + IMG + 'stickers/c_up_tablet.webp" alt="" width="80" height="80" style="width:80px;height:80px;"></span>'
+      + '<span class="tt">글을 쓸 토론방을<br>선택해 주세요.</span><div class="bd-pick">' + btns + '</div></div></div>'));
+    var rw = q('[data-win="room"]');
+    var set = function (room, o) { Object.assign(ctx, placeOf(o), { room: room }); done(); };
+    rw.addEventListener('click', function (e) { if (e.target === rw) rw.remove(); });
+    qa('[data-pick]', rw).forEach(function (b) {
+      b.addEventListener('click', function () {
+        var room = b.getAttribute('data-pick'); rw.remove();
+        if (room === 'board') { Object.assign(ctx, boardCtx()); done(); return; }
+        if (room === 'stock') { pickStock(function (o) { set('stock', o); }); return; }
+        var un = null;
+        subList(room).then(function (arr) {
+          if (!arr.length) { say('지금 고를 수 있는 글이 없습니다.', 'info'); return; }
+          if (room === 'news') { set(room, arr[0]); return; }   // 뉴스 = 가장 최근 뉴스 글(고르지 않음)
+          var nm = ({ kr: '한국증시', us: '미국증시', issue: '핫이슈', forecast: '증시전망', study: '주식공부' })[room];
+          var w = listWin(nm, arr.map(function (o, i) { return '<button class="cv-sym-row" type="button" data-wi="' + i + '">' + esc(o.title) + (o.sub ? '<small>' + esc(o.sub) + '</small>' : '') + '</button>'; }).join(''));
+          qa('[data-wi]', w).forEach(function (x) { x.addEventListener('click', function () { w.remove(); set(room, arr[+x.getAttribute('data-wi')]); }); });
         });
       });
-      var inp = q('[data-bdq]', w), res = q('[data-bdres]', w), seq = 0;
-      inp.addEventListener('input', function () {
-        var my = ++seq;
-        Promise.resolve(hooks.stockSearch(inp.value)).then(function (arr) {
-          if (my !== seq) return;
-          arr = arr || [];
-          res.innerHTML = arr.map(function (r, i) { return '<button class="cv-sym-row" type="button" data-si="' + i + '">' + (r.logo ? '<span class="bd-logo"><img src="' + esc(r.logo) + '" alt="" width="24" height="24" style="border-radius:50%;"></span>' : '') + esc(r.name) + '<small>' + esc(r.sub || '') + '</small></button>'; }).join('');
-          qa('[data-si]', res).forEach(function (b) {
-            b.addEventListener('click', function () {
-              var r = arr[+b.getAttribute('data-si')], sym = String(r.sym);
-              write({ key: 'stock-' + sym.toLowerCase(), title: r.name, where: { url: 'https://www.newfact.app/p/stock.html?s=' + encodeURIComponent(sym), label: String(r.name).slice(0, 40) } });
-            });
+    });
+  }
+  function pickStock(cb) {
+    var w = listWin('어느 종목인가요?', '<input class="cv-in" data-bdq placeholder="종목 이름 · 코드" aria-label="종목 찾기" style="margin:0 0 4px;"><div data-bdres></div>');
+    var inp = q('[data-bdq]', w), res = q('[data-bdres]', w), seq = 0;
+    inp.addEventListener('input', function () {
+      var my = ++seq;
+      Promise.resolve(hooks.stockSearch(inp.value)).then(function (arr) {
+        if (my !== seq) return;
+        arr = arr || [];
+        res.innerHTML = arr.map(function (r, i) { return '<button class="cv-sym-row" type="button" data-si="' + i + '">' + (r.logo ? '<span class="bd-logo"><img src="' + esc(r.logo) + '" alt="" width="24" height="24" style="border-radius:50%;"></span>' : '') + esc(r.name) + '<small>' + esc(r.sub || '') + '</small></button>'; }).join('');
+        qa('[data-si]', res).forEach(function (b) {
+          b.addEventListener('click', function () {
+            var r = arr[+b.getAttribute('data-si')], sym = String(r.sym);
+            w.remove(); cb({ key: 'stock-' + sym.toLowerCase(), title: r.name, url: 'https://www.newfact.app/p/stock.html?s=' + encodeURIComponent(sym) });
           });
         });
       });
-      w.hidden = false;
-    }
+    });
+    setTimeout(function () { inp.focus(); }, 0);
   }
 
   // 로그인해 둔 기기(표시 as-signed) · 테마가 로그인을 줄 때만 로그인 도구를 깨운다 — 처음 온 방문자는 요청 0
   function boot(key, then) {
     var a = auth();
     if (!W.NFAuth && !flag('as-signed')) { then(); return; }
-    Promise.resolve(a.ready ? a.ready() : null).then(function () { return loadMe(key); }).catch(function () {}).then(then);   // 테마 메뉴의 로그인 · 로그아웃은 위 signedIn 아래에서 듣는다
+    // 로그인 확인 · 내 정보가 8초 안에 오지 않으면 = 로그인 전처럼 먼저 그린다(늦게 오면 그때 다시 그림)
+    var done = false, go = function () { if (!done) { done = true; then(); } else if (VIEW && VIEW.render) VIEW.render(); };
+    var t = setTimeout(function () { if (!done) { done = true; then(); } }, 8e3);
+    Promise.resolve(a.ready ? a.ready() : null).then(function () { return loadMe(key); }).catch(function () {}).then(function () { clearTimeout(t); go(); });   // 테마 메뉴의 로그인 · 로그아웃은 위 signedIn 아래에서 듣는다
   }
 
   function renderPage(root) {

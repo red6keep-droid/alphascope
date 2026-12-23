@@ -50,7 +50,7 @@ def room_icons(b):
 
 
 def css(m, b=None):
-    raw = m.CSS + m.CC_CSS + m.PAGE_CSS + (b.CSS if b else "")   # stk_css() 는 CSS 안에 이미 들어 있다 · b = 토론방 목업
+    raw = m.CSS + m.CC_CSS + m.PAGE_CSS + (b.CSS + b.PICK_CSS if b else "")   # PICK_CSS = 글쓰기 쓸 곳 칸 · 고르기 창(12-23)   # stk_css() 는 CSS 안에 이미 들어 있다 · b = 토론방 목업
     raw = re.sub(r"</?style>", "", raw)
     extra = os.path.join(OUT, "board-extra.css")   # 목업이 페이지 안 <style> 로 둔 두 줄(board.js 쪽에서 씀)
     if os.path.exists(extra):

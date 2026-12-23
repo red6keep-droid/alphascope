@@ -449,6 +449,8 @@ await T("지운 글 = 모음에서 빠짐", "false", async () => {
   return String((await file("v1/feed/us.json")).body.items.some((x) => x.id === fMu.id));
 });
 await T("주식 공부 글 = 주식공부 방 · 뉴스 방에 없음", "true/false", async () => `${(await file("v1/feed/study.json")).body.items.some((x) => x.id === fSt.id)}/${(await file("v1/feed/news.json")).body.items.some((x) => x.id === fSt.id)}`);
+const fBd = await fp("p-board", "토론방 글"); await wait();
+await T("토론방 글 = 토론방 방 · 라벨 토론방 · 다른 방에 없음", "true/토론방/false", async () => { const b = (await file("v1/feed/board.json")).body.items.find((x) => x.id === fBd.id); return `${!!b}/${b && b.label}/${(await file("v1/feed/news.json")).body.items.some((x) => x.id === fBd.id)}`; });
 await T("운영 = 모음 전부 다시", "true", async () => String(typeof (await call("POST", "/v1/admin/feed", { admin: true })).body.counts.all === "number"));
 await T("내 정보 feed = 자리 없이 내 표", "up", async () => (await call("GET", "/v1/me?feed=1", { uid: "fd2" })).body.reacts[fKr.id]);
 await T("내 정보 feed = 내 글", "true", async () => String((await call("GET", "/v1/me?feed=1", { uid: "fd1" })).body.mine.includes(fNw.id)));

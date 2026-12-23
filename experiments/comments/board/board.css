@@ -557,6 +557,15 @@ body:has(.bd-rooms) .pr-sticky{border-bottom:0;}   /* 제목 줄 아래 구분�
 .bd-where .cv-sym-row .bd-logo{flex:none;margin-right:8px;}
 .bd-where-h{margin:14px 0 6px;font-size:13px;line-height:19px;font-weight:700;color:#6B7280;}
 
+.bd-wroom{display:flex;align-items:center;gap:8px;width:100%;box-sizing:border-box;height:50px;margin:0 0 8px;padding:0 10px 0 12px;background:#fff;border:1px solid #E2E8F0;border-radius:8px;font:inherit;font-size:16px;line-height:26px;color:#111;font-weight:700;text-align:left;cursor:pointer;}
+.bd-wroom .bd-wroom-t{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.bd-wroom svg.bd-chev{flex:none;width:16px;height:16px;color:#9CA3AF;}
+.bd-wroom + .cv-where{margin:-2px 0 10px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}   /* 붙을 글 = 칸 바로 아래 한 줄 · 길면 … (토론방이면 없음) */
+.cv-tdlg .bd-pick{flex:0 0 100%;display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:28px;}   /* 방 = 2열, 탭과 같은 아이콘 · 이름 */
+.bd-pick .bd-room{width:100%;min-width:0;padding:10px;justify-content:flex-start;}
+.bd-pick .bd-room[aria-pressed="true"]{border-color:#111;}
+.bd-pick .bd-nm{font-size:15px;}
+
 /* Newfact 댓글 — board.css(목업에서 뽑은 것)에 없는 것만. 목업 build_cc 가 글 안 <style> 로 넣던 값을 옮김 */
 /* 글 끝 카드 칸 = 버튼 줄(`댓글 n` · 목록 · TOP) 아래 구분선 없이 · 카드 위 11 */
 .post-shell .post-nav:has(+ [data-nf-cards]){border-bottom:0 !important;padding-bottom:0 !important;}
