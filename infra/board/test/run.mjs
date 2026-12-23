@@ -436,6 +436,8 @@ await T("미국 리포트 글은 뉴스 방에 없음", "false", async () => Str
 await T("한국 방 = 한국 리포트", "true", async () => String((await file("v1/feed/kr.json")).body.items.some((x) => x.id === fKr.id)));
 await T("라벨 = 쓴 곳 이름", "젠슨 황 사임, 엔비디아는 수습되나?", async () => (await file("v1/feed/issue.json")).body.items.find((x) => x.id === fIs.id).label);
 await T("라벨 없음 = 방 이름(뉴스)", "뉴스", async () => (await file("v1/feed/news.json")).body.items.find((x) => x.id === fNw.id).label);
+await T("라벨 없음 = 날짜 + 이름(한국 리포트)", "11.21 한국 증시 리포트", async () => (await file("v1/feed/kr.json")).body.items.find((x) => x.id === fKr.id).label);
+await T("라벨 없음 = 날짜 + 이름(미국 리포트)", "11.21 미국 증시 리포트", async () => (await file("v1/feed/us.json")).body.items.find((x) => x.id === fUs.id).label);
 await T("방마다 글 수 = 전체는 방 합 이상 · 미국 2 이상", "true/true", async () => { const c = (await file("v1/feed/all.json")).body.counts; return `${c.all >= c.kr + c.us + c.stock + c.issue + c.forecast + c.news}/${c.us >= 2}`; });
 await T("카드 = 반응 많은 순(좋아요 받은 글이 앞)", "true", async () => {
   await call("POST", "/v1/react", { uid: "fd2", body: { item: fKr.id, v: "up" } }); await wait();

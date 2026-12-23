@@ -259,17 +259,41 @@ function roomOf(key) {
   if (/^post-/.test(key)) return "news";
   return null;   // 그 밖의 고정 페이지 = 전체 방에만
 }
-// 라벨 글자 = 쓴 곳 이름(where_label, 글을 쓴 페이지가 보냄). 없으면 방 이름으로
-function feedLabel(row, room) {
+// 라벨 글자 = 쓴 곳 이름(where_label, 글을 쓴 페이지가 보냄). 없으면(캐릭터 글 · 옮긴 글) 이미 공개한 파일에서 찾는다:
+// 핫이슈 = gh-pages issues.json 질문 제목(q) · 증시 전망 = hypo.json 제목 · 종목 = Cloudflare Pages names.json 이름 · 시황 · 리포트 = 날짜 + 이름.
+// 세 파일은 이 Worker 안에 10분 기억(쓰기마다 받지 않게) — 못 받으면 방 이름으로.
+const GHP = "https://cdn.jsdelivr.net/gh/red6keep-droid/alphascope@gh-pages/";
+let titlesMemo = { at: 0, v: null };
+async function getJson(u) {
+  try { const r = await fetch(u, { cf: { cacheTtl: 600 } }); return r.ok ? await r.json() : null; } catch { return null; }
+}
+async function feedTitles(now) {
+  if (titlesMemo.v && now - titlesMemo.at < 600e3) return titlesMemo.v;
+  const [iss, hypo, names] = await Promise.all([getJson(GHP + "issues.json"), getJson(GHP + "hypo.json"), getJson("https://alpha-scope.pages.dev/names.json")]);
+  const page = {}, stock = {};
+  const slug = (u) => ((/\/p\/([a-z0-9-]+)\.html$/.exec(u || "") || [])[1] || "");
+  for (const i of (iss && iss.issues) || []) if (slug(i.url)) page["p-" + slug(i.url)] = i.q || i.name || "";
+  for (const k of ["open", "closed", "done"]) for (const h of (hypo && Array.isArray(hypo[k]) ? hypo[k] : [])) if (slug(h.url) && h.title) page["p-" + slug(h.url)] = h.title;
+  for (const r of (names && names.stocks) || []) if (r.t && r.n) stock[String(r.t).toUpperCase()] = r.n;
+  const v = { page, stock };
+  if (iss || hypo || names) titlesMemo = { at: now, v };
+  return v;
+}
+const DAY_NAME = { "kr-report": "한국 증시 리포트", "market-kr": "한국 증시 시황", "market-us": "미국 증시 시황" };
+function feedLabel(row, room, T) {
   if (row.where_label) return row.where_label;
-  if (room === "stock") return row.key.slice(6).toUpperCase();
-  return { issue: "Hot Issue", forecast: "증시 전망", news: "뉴스", kr: "한국 증시", us: "미국 증시" }[room] || "";
+  let m;
+  if ((m = DAY_KEY_RE.exec(row.key))) return `${m[2].slice(5, 7)}.${m[2].slice(8, 10)} ${DAY_NAME[m[1]]}`;
+  if ((m = /^post-us-stock-market-report-\d{4}-(\d{2})-(\d{2})$/.exec(row.key))) return `${m[1]}.${m[2]} 미국 증시 리포트`;
+  if (room === "stock") { const t = row.key.slice(6).toUpperCase(); return T.stock[t] || t; }
+  if (T.page[row.key]) return T.page[row.key];
+  return { issue: "Hot Issue", forecast: "증시 전망", news: "뉴스" }[room] || "";
 }
 const FEED_DIRTY = new Set();
-async function writeFeed(env, room, counts) {
+async function writeFeed(env, room, counts, T) {
   const cond = room === "all" ? "1 = 1" : ROOMS[room];
   const rows = (await env.DB.prepare(`${SEL} WHERE i.kind = 'post' AND i.deleted = 0 AND i.hidden = 0 AND ${cond} ORDER BY i.created DESC LIMIT ${FEED_N}`).all()).results;
-  const items = rows.map((r) => { const rm = roomOf(r.key); return Object.assign(view(r, env.OWNER_UID), { key: r.key, room: rm || "", label: feedLabel(r, rm) }); });
+  const items = rows.map((r) => { const rm = roomOf(r.key); return Object.assign(view(r, env.OWNER_UID), { key: r.key, room: rm || "", label: feedLabel(r, rm, T) }); });
   const top = items.slice().sort((a, b) => ((b.up || 0) + (b.replies || 0)) - ((a.up || 0) + (a.replies || 0)) || b.created - a.created).slice(0, FEED_TOP);
   await put(env, `v1/feed/${room}.json`, { v: 1, room, counts, items, top, updated: Date.now() });
 }
@@ -283,8 +307,8 @@ async function flushFeeds(env, all) {
   const rooms = all ? ["all", ...Object.keys(ROOMS)] : [...FEED_DIRTY];
   FEED_DIRTY.clear();
   if (!rooms.length) return null;
-  const counts = await feedCounts(env);
-  for (const r of rooms) await writeFeed(env, r, counts);
+  const [counts, T] = await Promise.all([feedCounts(env), feedTitles(Date.now())]);
+  for (const r of rooms) await writeFeed(env, r, counts, T);
   return counts;
 }
 async function postOf(env, item) {
