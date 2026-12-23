@@ -12,6 +12,9 @@
   /* 펼친 영역 — 맨 위 구분선만 길게(좌우 18) · 버튼 아래 ~ 구분선 = 19(버튼 위 · 오른쪽과 같게), 안의 글 · 근거 줄 구분선 · 그래프는 좌우 34 */
   .post-body div[style*="border-radius:10px;padding:18px 14px"] > details > div[style*="border-top"] { margin-left: -6px; padding-left: 16px; padding-right: 16px; margin-top: 19px !important; }
   .post-body div[style*="border-radius:10px;padding:18px 14px"] > details[open] > summary > span > span:first-child { font-weight: 700 !important; }   /* 펼치면 질문 제목만 굵게 */
+  /* 강조 카드 질문 = 본문 크기 작은 제목(18 · 굵게), 카드를 열면 두 단계 더(20, 12-23). 오른쪽 답 글자는 그대로 · 질문 크기는 본문 글자 키우기(JS)가 건드리지 않는다 */
+  .post-body div[style*="border-radius:10px;padding:18px 14px"] > details > summary > span > span:first-child { font-size: 18px !important; font-weight: 700 !important; }
+  .post-body div[style*="border-radius:10px;padding:18px 14px"] > details[open] > summary > span > span:first-child { font-size: 20px !important; }
   .post-body div[style*="border-radius:10px;padding:18px 14px"] li:last-child > [data-qmore-end]:last-child { padding-bottom: 20px; }   /* 카드 맨 끝 `○○ n개 더 보기` 버튼 아래 15 → 35 = 버튼 좌우 여백(뒤에 안내 줄이 오는 카드는 그대로) */
   .post-body h2[style*="line-height:28px;margin:28px 0"] { margin-top: 48px !important; }   /* 글 속 단락 제목(오늘 · 종목 · 업종 · 시장 환경 · 뉴스 …) 위 28 → 48 */
   /* 파랑 · 빨강 카드 바탕 10% 밝게(dk.lighten 0.1) */

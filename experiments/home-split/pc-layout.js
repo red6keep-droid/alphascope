@@ -67,7 +67,7 @@
   /* 본문 글자 = PC 에서 한 단계(1px) 크게(12-23). 본문 안(.post-body)만 · 그래프 안 글자(svg) 제외.
      본문 크기(16)와 같은 작은 제목(굵기 500 이상 · 그 줄에 제목 글자만 · 탭 · 버튼 · 링크 제외) = 두 단계(18) · 굵게, 나머지 글자 = 한 단계, 20 이상(가장 큰 기사 제목 22) = 그대로.
      행간은 같은 비율로. 글 속 글자 크기가 인라인 · 테마 규칙에 흩어져 있어 CSS 대신 잰 값으로 바꾸고, 본문이 바뀌면(탭 · 목록 불러오기) 되돌린 뒤 다시 잰다 */
-  var FS = [], fsT = 0, fsOn = false;
+  var FS = [], fsT = 0, fsOn = false, QSEL = '.post-body div[style*="border-radius:10px;padding:18px 14px"] > details > summary > span > span:first-child';
   function fsUndo() { FS.forEach(function (x) { var s = x[0].style; s.setProperty('font-size', x[1], x[2]); s.setProperty('line-height', x[3], x[4]); s.setProperty('font-weight', x[5], x[6]); }); FS = []; fsOn = false; }
   function blockOf(e) { while (e && e.parentElement && /^inline/.test(getComputedStyle(e).display)) e = e.parentElement; return e; }
   function fsDo() {
@@ -78,6 +78,8 @@
       if (e.closest('svg') || /^(SCRIPT|STYLE)$/.test(e.tagName)) return;
       var t = ''; for (var n = e.firstChild; n; n = n.nextSibling) if (n.nodeType === 3) t += n.textContent;
       t = t.trim(); if (!t) return;
+      var q = e.closest(QSEL);   /* 강조 카드 질문 글자(질문 크기 그대로인 것) = CSS 가 정한다(닫힘 18 · 열림 20) */
+      if (q && (e === q || getComputedStyle(e).fontSize === getComputedStyle(q).fontSize)) return;
       var cs = getComputedStyle(e), s = parseFloat(cs.fontSize), w = parseInt(cs.fontWeight, 10) || 400, lh = parseFloat(cs.lineHeight);
       if (!s || s >= 20) return;
       var to = s + 1, bold = false;
