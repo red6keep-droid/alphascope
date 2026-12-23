@@ -507,6 +507,7 @@ def render(md, links, next_href="#", piece=False, pieces=None, used=None, prev_h
                        f'<div aria-hidden="true" style="{DECO["bubble_char"]}">{char(who[1:], "bubble") or "🧐"}</div>')
         elif ln.startswith("> ") and (is_emoji(ln[2:].split(" ")[0]) or is_char(ln[2:].split(" ")[0])):
             who, _, said = ln[2:].strip().partition(" ")
+            said = re.sub(r",\s+", "<br>", said)   # 캐릭터 강조 줄: 쉼표 자리 = 줄바꿈(쉼표는 지움), 긴 문장은 낱말 단위(keep-all)로 — 12-23 사용자. 숫자 속 쉼표(1,407)는 그대로
             nm = who.strip("{}")
             box = CHAR_BOX.get(nm, CHAR_PX["line"]) if is_char(who) else None
             px_l = CHAR_BIG.get(nm, CHAR_PX["line"])
