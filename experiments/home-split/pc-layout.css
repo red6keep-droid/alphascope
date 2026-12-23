@@ -36,6 +36,8 @@
   .post-body [data-row-link] span[style="min-width:0;"]:has(> span + span) > span:first-child { min-width: 0; }
   .post-body [data-row-link] span[style="min-width:0;"]:has(> span + span) > span + span { flex: none; }
   .post-body [data-row-link] span[style^="flex:none;display:flex;flex-direction:column;align-items:flex-end;white-space:nowrap"] { flex-direction: row-reverse !important; align-items: baseline !important; gap: 8px; }   /* 인라인 스타일을 덮어야 해 !important */
+  /* 함께 보는 페이지(글 끝 [data-related] — 제목 · 줄) = 본문(17)보다 한 단계 크게 18(12-23) */
+  html body .post-shell > [data-related].is-moved > div:first-child, html body .post-shell > [data-related].is-moved > a { font-size: 18px !important; line-height: 26px !important; }
   /* 스크롤 때 제목 줄 · 탭 줄 선이 화면 끝까지 그려지던 것(폰 규칙) = PC 는 본문 폭 안에서만. 탭 줄은 붙는 자리를 20 아래로(머리 줄 아래 · 메뉴를 가리지 않게, 12-23) */
   .pr-sticky, html.nf-scrolled .pr-sticky { border-image: none !important; }
   .post-body .rt-tabs-wrap, .post-body .rt-tabs-wrap:not([data-stuck]) { border-image: none !important; background-image: linear-gradient(#eee, #eee); background-repeat: no-repeat; background-size: 100% 2px; background-position: left bottom; }
