@@ -110,8 +110,38 @@ def block(g, by, names, tag=None):
     scope = "업종" if (not subj or "업종" in subj) else f"회사 {len(subj)}곳({' · '.join(subj)})"
     if scope != "업종":   # 회사 리포트의 원인은 그 회사 것 — 업종 ETF · 다른 회사 주가와 짝짓지 않게 그 회사 주가만 남긴다
         mv = [m for m in mv if m["이름"] in subj]
+    tgt += [{"증권사": t["firm"], "날짜": md(t["day"]), "회사": t.get("name"), "의견": t.get("rating"),
+             "목표가": money(t["pt"], g["market"]), "이전 목표가": money(t.get("pt_prior"), g["market"]), "변경": t.get("change")}
+            for t in g.get("targets_more") or []]
     return {"묶음": g["group"], "까닭의 범위": scope, "우리 지표": ind, "주가 등락": mv, "증권사 까닭 풀이": why, "증권사 목표가": tgt,
-            "리포트": len(rs), "증권사": sorted({r["broker"] for r in rs}), "분석가 수": len({r.get("analyst") for r in rs})}
+            "리포트": len(rs), "증권사": sorted({r["broker"] for r in rs}), "분석가 수": len({r.get("analyst") for r in rs}),
+            "뉴스": news_of(g), "방송": broadcast_of(g)}
+
+
+# ── 뉴스 · 방송 재료 (column_context.py 가 묶음에 붙인 것) ─────────────
+# 헌법 제13조: 한국 기사 = 수집기 eligible 을 넘은 사실 문장(낸 곳이 문장 안에) · 미국 기사 = 매체 이름 · 방송 = 한국 채널은 이름 없이, 의견은 말한 곳과 함께.
+
+def money(v, market):
+    if not v:
+        return None
+    return f"{int(v):,}원" if market == "kr" else f"${v:,.0f}" if v >= 100 else f"${v:,.2f}"
+
+
+def news_of(g):
+    out = []
+    for e in g.get("news") or []:
+        if "facts" in e:   # 한국 사건
+            out.append({"날짜": md(e["day"]), "day": e["day"], "사건": e["event"], "보도": e.get("sources") or 0, "단계": e.get("stage") or "",
+                        "회사": e.get("about") or [], "사실": [{"글": f["what"], "낸 곳": f.get("by") or ""} for f in e["facts"]], "출처": ""})
+        else:              # 미국 기사
+            out.append({"날짜": md(e["day"]), "day": e["day"], "사건": "", "보도": 0, "단계": e.get("stage") or "",
+                        "회사": e.get("about") or [], "사실": [{"글": e["fact"], "낸 곳": ""}], "출처": e.get("source") or ""})
+    return out
+
+
+def broadcast_of(g):
+    return [{"날짜": md(b["day"]), "day": b["day"], "주제": b.get("topic") or "", "채널": b.get("channel") or "", "회사": b.get("about") or [],
+             "사실": b.get("facts") or [], "의견": b.get("opinions") or []} for b in g.get("broadcast") or []]
 
 
 def facts_of(mat, names_of, sectors=None):
@@ -131,10 +161,12 @@ def facts_of(mat, names_of, sectors=None):
                     blocks.append(b)
         elif n not in {b["묶음"] for b in blocks}:
             blocks.append(block(g, by, names))
-    idx = next((g["index"] for g in mat["groups"] if g.get("index")), {})
+    picked = [by[n] for n in names_of if n in by]   # 비교 지수 = 고른 묶음의 시장(미국 묶음이면 S&P 500) — 재료 전체 첫 묶음의 지수가 아니라
+    idx = next((g["index"] for g in picked + mat["groups"] if g.get("index")), {})
     index = [{"이름": names.get(s, s), "한 달 등락": pct(m["m1"]), "3개월 등락": pct(m["m3"]),
               "기간": f"한 달 = {md(m['d1'])} ~ {md(m['date'])} · 3개월 = {md(m['d3'])} ~ {md(m['date'])}" if m.get("d1") else ""} for s, m in idx.items()]
-    return {"지수": index, "묶음": blocks, "리포트 기간": f"{md(mat['since'])} ~ {md(mat['until'])}"}
+    return {"지수": index, "묶음": blocks, "리포트 기간": f"{md(mat['since'])} ~ {md(mat['until'])}",
+            "한국 채널": (mat.get("context") or {}).get("kr_channels") or []}
 
 
 def charts_of(facts):
@@ -176,13 +208,14 @@ def published_titles():
 # ── ② 후보 ───────────────────────────────────────────────
 
 CAND_PROMPT = """너는 한국 주식 칼럼의 기획자다. 아래는 지난 며칠 동안 증권사 리포트가 다룬 업종 · 주제 묶음이다.
-묶음마다 증권사가 든 원인(누가 · 어느 쪽), 우리 업종 지표(작년 같은 달 대비), 주가 등락(지수와 견줌)이 있다.
+묶음마다 증권사가 든 원인(누가 · 어느 쪽), 우리 업종 지표(작년 같은 달 대비), 주가 등락(지수와 견줌), 같은 기간 뉴스 사건 · 방송 주제가 있다.
 
 칼럼 후보를 2개 또는 3개 골라라. 좋은 후보:
 - 독자가 궁금해할 질문 하나로 묶인다(예: 지수와 반대로 간 업종은 왜 그랬나 · 같은 원인이 여러 업종에 같이 나왔나).
 - 우리 지표와 주가가 증권사 원인을 받치거나 반대로 간다 — 둘 다 칼럼거리다.
 - 반대 방향인 묶음 둘을 한 후보로 엮어도 된다(예: 국내 수요 하락 쪽 ↔ 해외 수요 상승 쪽).
 - 증권사가 여럿이거나, 같은 대상에서 증권사끼리 방향이 갈렸으면 더 좋다.
+- 같은 기간 뉴스 · 방송이 같은 일을 다뤘으면 더 좋다(뉴스 사건은 증권사 원인과 같은 업종 · 같은 회사의 것만 엮는다).
 
 각 후보:
 - title: 칼럼 제목 = 독자에게 묻는 질문 꼴 한 문장. 숫자를 넣는다면 아래 사실에 있는 값만, 소수점 없이.
@@ -238,7 +271,9 @@ def cand_input(mat):
                     "업종별": [{"업종": b["묶음"], "까닭의 범위": b["까닭의 범위"], "리포트": b["리포트"],
                               "까닭": [f"{w['증권사']} · {w['대상']} · {w['주가 쪽']} · {w['까닭']}" for w in b["증권사 까닭 풀이"]],
                               "우리 지표": [f"{i['이름']} {i['마지막 달']} 작년 같은 달 대비 {(i['작년 같은 달 대비'] or [''])[-1]}" for i in b["우리 지표"]],
-                              "주가 한 달": [f"{m['이름']} {m['한 달 등락']}" for m in b["주가 등락"]]} for b in bs]})
+                              "주가 한 달": [f"{m['이름']} {m['한 달 등락']}" for m in b["주가 등락"]],
+                              "뉴스": [f"{n['사건'] or n['사실'][0]['글']}" + (f" (보도 {n['보도']}곳)" if n["보도"] else "") for n in sorted(b.get("뉴스") or [], key=lambda x: -x["보도"])[:3]],
+                              "방송": list(dict.fromkeys(x["주제"] for x in b.get("방송") or []))[:3]} for b in bs]})
     return out, names, used
 
 
@@ -367,6 +402,13 @@ def plan_of(facts, charts):
                     if key:
                         sec["차트"].append(key)
             sections.append(sec)
+        # 뉴스 · 방송 = 회사 이름이 맞는 구획, 없으면(업종 이야기) 그 묶음 첫 구획
+        mine = sections[-len(units):] if units else []
+        for kind in ("뉴스", "방송"):
+            for item in b.get(kind) or []:
+                to = next((x for x in mine if set(item["회사"]) & set(x["회사"])), mine[0] if mine else None)
+                if to is not None:
+                    to.setdefault(kind, []).append(item)
     return {"fixed": fixed, "lead": lead, "sections": sections}
 
 
@@ -521,6 +563,19 @@ def tables(sec, facts):
         rows += ["**증권사가 든 원인**", "", "| 대상 | 증권사 | 날짜 | 주가 방향 | 원인 |", "|---|---|---|---|---|"]
         rows += [f"| {w['대상']} | {w['증권사']} | {w['날짜']} | {(w['주가 쪽'] or '').replace(' 쪽', '').replace('둘 다', '상승과 하락')} | {clean_cause(w) or tag_word(w.get('갈래'))} |" for w in sec["까닭"]]
         rows.append("")
+    cell = lambda t: str(t or "—").replace("|", "/").replace("\n", " ")   # noqa: E731
+    if sec.get("뉴스"):
+        rows += ["**기사에서 나온 사실**", "", "| 날짜 | 사실 | 근거 | 보도 |", "|---|---|---|---|"]
+        for n in sorted(sec["뉴스"], key=lambda x: x["day"]):   # 사건마다 한 줄(같은 사건의 비슷한 사실 여러 줄은 겹침)
+            f = n["사실"][0]
+            rows.append(f"| {n['날짜']} | {cell(f['글'])} | {cell(f['낸 곳'] or n['출처'])} | {str(n['보도']) + '곳' if n['보도'] else '—'} |")
+        rows.append("")
+    if sec.get("방송"):
+        rows += ["**방송에서 나온 이야기**", "", "| 날짜 | 내용 | 구분 | 말한 곳 |", "|---|---|---|---|"]
+        for b in sorted(sec["방송"], key=lambda x: x["day"]):
+            rows += [f"| {b['날짜']} | {cell(t)} | 사실 | {cell(b['채널'] or '방송')} |" for t in b["사실"]]
+            rows += [f"| {b['날짜']} | {cell(o['text'])} | 의견 | {cell(o['who'])} |" for o in b["의견"]]
+        rows.append("")
     if sec.get("지표"):
         rows += ["**우리 지표, 작년 같은 달 대비**", "", "| 지표 | 달 | 작년 같은 달 대비 |", "|---|---|---|"]
         rows += [f"| {strip_paren(i['이름'])} | {x.split()[0]} | {x.split()[-1].replace('-', '−')} |" for i in sec["지표"] for x in i["작년 같은 달 대비"][-3:]]
@@ -547,6 +602,15 @@ def sources(facts, mat):
                 out.append(f"- {strip_paren(i['이름'])} = {i['출처']}, {i['마지막 달']}까지. 작년 같은 달 대비.")
     brokers = sorted({b for blk in facts["묶음"] for b in blk["증권사"]})
     out.append(f"- 증권사 리포트 = {' · '.join(brokers)}이 {md(mat['since'])} ~ {md(mat['until'])}에 낸 리포트. 목표가 · 전망 · 원인 풀이는 각 증권사의 것이다.")
+    secs = [b for b in facts["묶음"]]
+    if any(n["사건"] for b in secs for n in b.get("뉴스") or []):
+        out.append("- 한국 기사 사실 = 같은 기간 기사에서 뽑은 사실. 두 곳 이상 보도했거나 1급 매체 · 정부 발표가 낸 것만 싣는다.")
+    if any(not n["사건"] for b in secs for n in b.get("뉴스") or []):
+        out.append("- 미국 기사 사실 = 같은 기간 보도 매체 기사에서 뽑은 사실. 매체 이름을 함께 적는다.")
+    if any(b.get("방송") for b in secs):
+        out.append("- 방송 = 같은 기간 증시 방송 요약. 의견은 말한 곳을 함께 적고, 한국 방송의 숫자는 싣지 않는다.")
+    if any(b["증권사 목표가"] for b in secs):
+        out.append("- 목표가 = 증권사 리포트와 증권사 리서치 공식 채널. 목표가는 각 증권사의 것이다.")
     return out
 
 
@@ -566,7 +630,7 @@ def assemble(d, plan, facts, mat, char):
             lines += [f"[차트:{k}]", ""]
         t = tables(p, facts)
         if t:
-            fold = ("주가가 상승한 회사" if p["업종"].endswith("주가 상승") else "주가가 하락한 회사" if p["업종"].endswith("주가 하락") else p["업종"])
+            fold = ("주가가 상승한 회사" if p["업종"].endswith("주가 상승") else "주가가 하락한 회사" if p["업종"].endswith("주가 하락") else p["업종"].removeprefix("us:"))
             lines += [f"[접기:{fold} 자세히 보기]", ""] + t + ["[/접기]", ""]
     flip = re.sub(r"^만약 결론이 다르다면[,은는]?\s*", "", put(d.get("flip", "")).strip())
     if flip:
@@ -958,6 +1022,7 @@ def py_draft(facts, plan, cand=None):
         if first:
             paras.append(" ".join(first))
         paras += [" ".join(said[k:k + 3]) for k in range(3, len(said), 3)]
+        paras += context_paras(sec, plan)
         secs.append({"id": sec["id"], "heading": heading, "body": "\n\n".join(paras)})
     # 만약 결론이 다르다면 = 증권사가 적은 `확인할 지표` + 지표가 반대로 바뀌는 경우 + 목표가 · 의견 변경
     checks = [c for c in dict.fromkeys((w.get("확인할 지표") or "").strip() for w in claims) if c and not re.search(r"\d", c) and not any(x and x in c for x in avoid_words())]
@@ -969,6 +1034,59 @@ def py_draft(facts, plan, cand=None):
         flip.append(("거나 ".join(conds)) + "면 지표 쪽 사실이 달라진다.")
     flip.append("증권사가 목표가나 의견을 바꾸면 원인 쪽 사실이 달라진다.")
     return {"title": title, "slug": (cand or {}).get("slug", ""), "lead": lead, "verdict": verdict, "highlight": highlight, "sections": secs, "flip": " ".join(flip), "causes": d_causes}
+
+
+N_NEWS, N_BC_FACT, N_BC_OP, N_US = 2, 2, 3, 3   # 본문에 넣는 줄 수 — 나머지는 접기 표에 모두 싣는다(버리지 않음)
+NO_LABEL = re.compile(r"(매수|매도|목표주가|투자의견|등급)")   # 종목 등급 · 매수 · 매도 말은 본문에 쓰지 않는다(접기 표에는 사실 그대로)
+
+
+def outside_ok(t, sentence=True):
+    """바깥 글(기사 사실 · 방송 줄)을 본문에 그대로 넣어도 되나. sentence = `~다.` 로 끝나는 문장이어야 하나."""
+    t = (t or "").strip()
+    if not t or len(t) > 140 or (sentence and not t.endswith("다.")):
+        return False
+    if any(w and w in t for w in avoid_words()) or UPDOWN.search(t) or ADVICE.search(t) or NO_LABEL.search(t):
+        return False
+    return not re.search(r"[\"'“”‘’`|\[\]⟦⟧*=!]", t)
+
+
+def _fix(plan, sec, text):
+    k = f"F{len(plan['fixed']) + 1}"
+    plan["fixed"][k] = text
+    sec["고정"].append(k)
+    return f"⟦{k}⟧"
+
+
+def context_paras(sec, plan):
+    """구획 끝 — ① 기사 사실(고정 문장) ② 방송에서 나온 사실 · 의견(목록, 말한 곳) ③ 목표가를 바꾼 증권사 수. 숫자가 든 글은 모두 고정 문장 표시로 넣어 AI 가 손대지 않는다."""
+    paras = []
+    news = sorted(sec.get("뉴스") or [], key=lambda x: (-x["보도"], x["day"]))
+    kr = [n for n in news if n["사건"]]
+    us = [n for n in news if not n["사건"]]
+    lines = []
+    for n in kr:
+        f = next((f for f in n["사실"] if outside_ok(f["글"])), None)
+        if f:
+            lines.append(_fix(plan, sec, f"{n['날짜']}, {f['글']}"))
+        if len(lines) >= N_NEWS:
+            break
+    if lines:
+        paras.append(" ".join(lines))
+    rows = [f"- {_fix(plan, sec, n['사실'][0]['글'])} — {n['출처']}, {n['날짜']}" for n in us if outside_ok(n["사실"][0]["글"], sentence=False) and n["출처"]][:N_US]
+    if rows:
+        paras.append("**기사에서 나온 사실**\n\n" + "\n".join(rows))
+    bc = sec.get("방송") or []
+    facts = [(b, t) for b in bc for t in b["사실"] if outside_ok(t)][:N_BC_FACT]
+    ops = [(b, o) for b in bc for o in b["의견"] if outside_ok(o["text"]) and o["who"]][:N_BC_OP]
+    rows = [f"- {_fix(plan, sec, t)} — " + (f"{b['채널']}, {b['날짜']}" if b["채널"] else f"{b['날짜']} 방송") for b, t in facts]
+    rows += [f"- {_fix(plan, sec, o['text'])} — {o['who']}의 의견, {b['날짜']}" + (f" {b['채널']}" if b["채널"] and b["채널"] != o["who"] else "") for b, o in ops]
+    if rows:
+        paras.append("**방송에서 나온 이야기**\n\n" + "\n".join(rows))
+    ch = [t["변경"] for t in sec["목표가"]]
+    up, down = ch.count("상향"), ch.count("하향")
+    if up or down:
+        paras.append(_fix(plan, sec, "같은 기간 목표가를 " + ", ".join(x for x in [f"높인 증권사는 {up}곳" if up else "", f"낮춘 증권사는 {down}곳" if down else ""] if x) + "이었다."))
+    return paras
 
 
 POLISH_PROMPT = """아래는 증권사 리포트가 든 원인을 틀에 끼워 만든 문장이다. `원인` 이 명사 덩어리라 읽기 딱딱하다. 번호마다 **한 문장**으로 쉽게 풀어 써라.
@@ -1165,6 +1283,9 @@ def gate(d, last, body, facts):
         why.append("`만약 결론이 다르다면` 본문이 비었음(문장을 다 뺌)")
     why += [f"사실에 없는 숫자 {n} — {ln}" for n, ln in stray_numbers(body, facts)]
     why += fact_gate(d, facts)
+    for ch in facts.get("한국 채널") or []:   # 한국 방송 = 채널 이름 없이(헌법 제13조 3항)
+        if ch and ch in body:
+            why.append(f"한국 방송 채널 이름이 글에 있음 — {ch}")
     return why
 
 
@@ -1243,6 +1364,10 @@ def cmd_candidates(a):
     now = dt.datetime.now(KST)
     until, since = now.date().isoformat(), (now.date() - dt.timedelta(days=a.days)).isoformat()
     mat = CM.build(CM.load_jsonl(a.reports), CM.load_jsonl(a.claims), json.load(open(a.flows, encoding="utf-8")), since, until)
+    if a.kr_facts or a.us_news or a.broker_tg or a.us_broker or a.media:   # 뉴스 사실 · 방송 · 목표가를 묶음에 붙임(column_context.py)
+        import column_context as CC
+        CC.attach(mat, CC.build_ctx(since, until, a.kr_facts, a.us_news, a.broker_tg, a.us_broker, a.media))
+        print(CC.log_line(mat))
     pool = LLMPool("broker", label="broker-column")
     pool.chain = [s for s in pool.chain if s in CHAIN] or CHAIN
     res = run_candidates(mat, pool)
@@ -1258,6 +1383,20 @@ def cmd_candidates(a):
     json.dump(res, open(os.path.join(folder, "candidates.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
     save_state(a.state, st)
     print(f"[column] 후보 {len(res['candidates'])}개 · 리포트 {mat['n_reports']}건 · 모델 {res['model']} · " + (f"자동으로 {n}번 대기" if n else "고를 후보 없음(제목 전제가 주가와 어긋남) — 이번 회차 쉼"))
+
+
+def cmd_material(a):
+    """시험 — 재료 묶기 + 뉴스 · 방송 · 목표가 붙이기만(AI 0). 결과 = broker-column/test/{날짜}/material.json. 대기 · 후보 · 발행은 건드리지 않는다."""
+    import column_material as CM
+    import column_context as CC
+    now = dt.datetime.now(KST)
+    until, since = now.date().isoformat(), (now.date() - dt.timedelta(days=a.days)).isoformat()
+    mat = CM.build(CM.load_jsonl(a.reports), CM.load_jsonl(a.claims), json.load(open(a.flows, encoding="utf-8")), since, until)
+    CC.attach(mat, CC.build_ctx(since, until, a.kr_facts, a.us_news, a.broker_tg, a.us_broker, a.media))
+    folder = os.path.join(a.state, "test", until)
+    os.makedirs(folder, exist_ok=True)
+    json.dump(mat, open(os.path.join(folder, "material.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+    print(CC.log_line(mat))
 
 
 DOWN_Q = re.compile(r"(하락|내렸|내린|떨어)")
@@ -1407,12 +1546,17 @@ def cmd_regate(a):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("cmd", choices=["candidates", "pick", "slot", "draft", "regate"])
+    ap.add_argument("cmd", choices=["candidates", "pick", "slot", "draft", "regate", "material"])
     ap.add_argument("--state", help="상태 저장소 columns-state 의 broker-column 폴더(candidates · pick · slot)")
     ap.add_argument("--reports", nargs="*")
     ap.add_argument("--claims", nargs="*")
     ap.add_argument("--flows")
     ap.add_argument("--days", type=int, default=14)
+    ap.add_argument("--kr-facts", help="kr-facts 날짜 파일 폴더(kr/facts)")
+    ap.add_argument("--us-news", help="news-records quick 날짜 파일 폴더(*.jsonl.gz)")
+    ap.add_argument("--broker-tg", help="kr-state broker_tg.json")
+    ap.add_argument("--us-broker", nargs="*", help="nvda-state radar/records/broker/*.jsonl")
+    ap.add_argument("--media", action="store_true", help="방송 요약(media_feed) 읽기")
     ap.add_argument("--date")
     ap.add_argument("--material")
     ap.add_argument("--candidates")
@@ -1426,6 +1570,8 @@ def main():
     sys.path.insert(0, HERE)
     if a.cmd == "candidates" and a.state:
         return cmd_candidates(a)
+    if a.cmd == "material":
+        return cmd_material(a)
     if a.cmd == "pick":
         return cmd_pick(a)
     if a.cmd == "slot":
