@@ -1042,9 +1042,9 @@ def py_draft(facts, plan, cand=None):
 
 
 N_NEWS, N_BC_FACT, N_BC_OP, N_US = 2, 2, 3, 3   # 본문에 넣는 줄 수 — 나머지는 접기 표에 모두 싣는다(버리지 않음)
-NO_LABEL = re.compile(r"(매수|매도|목표주가|투자의견|등급|비중 ?확대|비중 ?축소|선호)")
+NO_LABEL = re.compile(r"(매수|매도|목표주가|투자의견|투자 ?등급|비중 ?확대|비중 ?축소|선호(함|한다|종목|주))")   # 종목 등급 · 매수 · 매도 말 — 본문 · 접기 표 모두 싣지 않음(목표가는 목표가 표로)
 SOFT = [("급락", "큰 폭으로 하락"), ("폭락", "큰 폭으로 하락"), ("급등", "큰 폭으로 상승"), ("폭등", "큰 폭으로 상승")]
-CUT = re.compile(r"(으로|하며|하고|되며|되고|및|를|을|면서)$")
+CUTOFF = re.compile(r"(으로|하며|하고|되며|되고|및|를|을|면서)$")
 
 
 def soften(t):
@@ -1058,7 +1058,7 @@ def soften(t):
 def table_ok(t):
     """접기 표에 실어도 되나 — 끊긴 줄 · 종목 등급 말만 뺀다(그 밖은 사실 그대로 싣는다)."""
     t = (t or "").strip()
-    return bool(t) and not CUT.search(t.rstrip(".")) and not NO_LABEL.search(t)   # 종목 등급 · 매수 · 매도 말은 본문에 쓰지 않는다(접기 표에는 사실 그대로)
+    return bool(t) and not CUTOFF.search(t.rstrip(".")) and not NO_LABEL.search(t)
 
 
 def outside_ok(t, sentence=True):
@@ -1066,7 +1066,7 @@ def outside_ok(t, sentence=True):
     t = (t or "").strip()
     if not t or len(t) > 140 or (sentence and not t.endswith("다.")):
         return False
-    if CUT.search(t.rstrip(".")):   # 요약 줄이 중간에 끊긴 것(`…분기가 될 것으로`)
+    if CUTOFF.search(t.rstrip(".")):   # 요약 줄이 중간에 끊긴 것(`…분기가 될 것으로`)
         return False
     if any(w and w in t for w in avoid_words()) or UPDOWN.search(t) or ADVICE.search(t) or NO_LABEL.search(t):
         return False
