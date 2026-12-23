@@ -9122,9 +9122,9 @@ window.asTitleBack = function (ev, fallback) {
         return;
       }
       var ic = [].filter.call(t.querySelectorAll('*'), function (e) { return !e.closest('[data-tip]') && !e.textContent.trim() && (/^(svg|IMG)$/.test(e.tagName) || e.querySelector('svg, img')) && !(e.parentElement && e.parentElement.closest('svg')); });
-      var z = t.matches(ART) || secH2.indexOf(t) >= 0 || (t.tagName === 'H2' && parseFloat(getComputedStyle(t).fontSize) >= 24) ? 1.44 : 1.2;   /* 글 제목 · 26 소제목 = 아이콘 20% 더 */   /* 증시 전망 글 제목 = 글자를 24 로 키운 만큼 아이콘 · 티커 로고 20% 더 */
+      var z = t.matches('[data-head-title="Hot Issue"] > h2:first-child') ? 1.584 : t.matches(ART) || secH2.indexOf(t) >= 0 || (t.tagName === 'H2' && parseFloat(getComputedStyle(t).fontSize) >= 24) ? 1.44 : 1.2;   /* Hot Issue 맨 위 제목 아이콘 = 10% 더(12-23) */   /* 글 제목 · 26 소제목 = 아이콘 20% 더 */   /* 증시 전망 글 제목 = 글자를 24 로 키운 만큼 아이콘 · 티커 로고 20% 더 */
       ic.filter(function (e) { return !ic.some(function (o) { return o !== e && o.contains(e); }); }).forEach(function (e) {
-        pcMark(e, 'data-pcz', z === 1.2 ? '1' : '2', 'zoom: ' + z + '; margin-top: 0 !important; margin-bottom: 0 !important; top: 0 !important; vertical-align: middle !important;');
+        pcMark(e, 'data-pcz', z === 1.2 ? '1' : z === 1.44 ? '2' : '3', 'zoom: ' + z + '; margin-top: 0 !important; margin-bottom: 0 !important; top: 0 !important; vertical-align: middle !important;');
         icons.push([e, t, z]);
       });
     });
@@ -9205,6 +9205,7 @@ window.asTitleBack = function (ev, fallback) {
   var pbody = document.querySelector('.post-body');
   if (pbody) {
     fsDo(); window.addEventListener('load', fsLater);
+    if (document.fonts) { document.fonts.ready.then(fsLater); document.fonts.addEventListener('loadingdone', fsLater); }   /* 웹 글꼴(Noto 등)이 늦게 오면 글자 획 위치가 바뀌어 다시 잰다 */
     document.addEventListener('click', function () { setTimeout(openFirst, 150); });   /* 인물을 고르면(인물 상세) 그 화면의 첫 강조 카드 */
     window.addEventListener('hashchange', function () { setTimeout(openFirst, 150); });
     document.addEventListener('click', function (e) { if (pc.matches && e.target.closest && e.target.closest('.rt-tab, [role="tab"], summary')) fsLater(); });   /* 탭 · 펼침 = 숨었던 카드도 잰다 */
