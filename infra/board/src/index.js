@@ -242,13 +242,14 @@ async function refresh(env, post) {
 // 블로그 /p/board.html · 앱이 같이 읽는다. 더 지난 글은 그 자리 댓글 보기(v1/{열쇠}/…)에 전부 있다.
 const FEED_N = 100;
 const FEED_TOP = 3;
-const ROOMS = {   // 방 → 열쇠 조건. 한국 · 미국 증시 = 리포트 + 시황
+const ROOMS = {   // 방 → 열쇠 조건. 한국 · 미국 증시 = 리포트 + 시황 · 주식 공부 = 강좌 글
   kr: "(i.key LIKE 'kr-report%' OR i.key LIKE 'market-kr%')",
   us: "(i.key LIKE 'market-us%' OR i.key LIKE 'post-us-stock-market-report-%')",
   stock: "i.key LIKE 'stock-%'",
   issue: "i.key LIKE 'p-issue-%'",
   forecast: "i.key LIKE 'p-forecast-%'",
-  news: "(i.key LIKE 'post-%' AND i.key NOT LIKE 'post-us-stock-market-report-%')",
+  news: "(i.key LIKE 'post-%' AND i.key NOT LIKE 'post-us-stock-market-report-%' AND i.key NOT LIKE 'post-stock-basics-%' AND i.key NOT LIKE 'post-stock-myths-%')",
+  study: "(i.key LIKE 'post-stock-basics-%' OR i.key LIKE 'post-stock-myths-%')",   // 주식 공부 글(주소 stock-basics- · stock-myths-, experiments/course)
 };
 function roomOf(key) {
   if (/^(kr-report|market-kr)/.test(key)) return "kr";
@@ -256,6 +257,7 @@ function roomOf(key) {
   if (/^stock-/.test(key)) return "stock";
   if (/^p-issue-/.test(key)) return "issue";
   if (/^p-forecast-/.test(key)) return "forecast";
+  if (/^post-stock-(basics|myths)-/.test(key)) return "study";
   if (/^post-/.test(key)) return "news";
   return null;   // 그 밖의 고정 페이지 = 전체 방에만
 }
@@ -287,7 +289,7 @@ function feedLabel(row, room, T) {
   if ((m = /^post-us-stock-market-report-\d{4}-(\d{2})-(\d{2})$/.exec(row.key))) return `${m[1]}.${m[2]} 미국 증시 리포트`;
   if (room === "stock") { const t = row.key.slice(6).toUpperCase(); return T.stock[t] || t; }
   if (T.page[row.key]) return T.page[row.key];
-  return { issue: "Hot Issue", forecast: "증시 전망", news: "뉴스" }[room] || "";
+  return { issue: "Hot Issue", forecast: "증시 전망", news: "뉴스", study: "주식 공부" }[room] || "";
 }
 const FEED_DIRTY = new Set();
 async function writeFeed(env, room, counts, T) {
@@ -299,7 +301,7 @@ async function writeFeed(env, room, counts, T) {
 }
 async function feedCounts(env) {
   const rows = (await env.DB.prepare("SELECT key, posts FROM places WHERE posts > 0").all()).results;
-  const c = { all: 0, kr: 0, us: 0, stock: 0, issue: 0, forecast: 0, news: 0 };
+  const c = { all: 0, kr: 0, us: 0, stock: 0, issue: 0, forecast: 0, news: 0, study: 0 };
   for (const r of rows) { c.all += r.posts; const rm = roomOf(r.key); if (rm) c[rm] += r.posts; }
   return c;
 }

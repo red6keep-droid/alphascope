@@ -43,7 +43,8 @@ ROOMS = [("all", "전체", ""),
          ("stock", "종목", _box(24, 2.4, "<path d='M4 20h16'/><path d='M7.5 16v-5M12 16V6M16.5 16v-8'/>", "#6D28D9")),
          ("issue", "핫이슈", _box(24, 2.2, mi.ICON["hot"], "#E8710A")),
          ("forecast", "증시전망", _box(16, 1.6, '<path d="M8 2v12M4.5 14h7"/><path d="M2.5 5h11"/><path d="M4 5 2 9.5h4L4 5zM12 5l-2 4.5h4L12 5z"/>', "#0E7490")),   # 증시 전망 페이지 제목 아이콘 그대로
-         ("news", "뉴스", _box(16, 1.6, dk.ICON_GLYPHS["news"], "#475569"))]
+         ("news", "뉴스", _box(16, 1.6, dk.ICON_GLYPHS["news"], "#475569")),
+         ("study", "주식공부", _box(24, 2.2, "<path d='M2.5 9.5L12 5l9.5 4.5L12 14z'/><path d='M6.5 11.5v4.5c0 1.3 2.5 2.5 5.5 2.5s5.5-1.2 5.5-2.5v-4.5'/><path d='M21.5 9.5v5'/>", "#48427F"))]   # 전체 메뉴 `주식 공부` 그림 · 색 = 주식 공부 배너 바탕
 ROOM_NAME = {k: n for k, n, _ in ROOMS}
 # 댓글이 달린 곳 — (자리, 글 이름, 그 글의 댓글 보기). 라벨 = 종목 이름 · 핫이슈 제목 · 증시 전망 제목 · 뉴스 제목(길면 …), 한국 · 미국 증시 글 = 라벨 없음
 WHERE = {
@@ -54,6 +55,7 @@ WHERE = {
     "issue": ("issue", "젠슨 황 사임, 엔비디아는 수습되나?", "mock_comments_page-issue.html"),
     "forecast": ("forecast", "S&P 500 급락, 반등할까 더 빠질까?", "mock_comments_page-forecast.html"),
     "article": ("news", "크래프톤, 자체 개발 거대언어모델 정식 출시", "mock_comments_page-article.html"),
+    "study": ("study", "주식이 뭔가요? 주가는 왜 날마다 바뀌나요?", "mock_comments_page-article.html"),
 }
 
 
@@ -65,10 +67,14 @@ US_CMTS = [   # 미국 증시 리포트 댓글 예시(댓글 보기 목업은 0�
     ("새벽장지기", "11.27 07:48", "나스닥만 하락한 밤이었네요", "기술주가 빠지고 다른 업종은 버틴 날이라 지수마다 달랐습니다.", "", []),
     ("달러모으기", "11.27 07:31", "환율도 같이 봐야겠어요", "밤사이 달러가 강해져서 원화로 바꾸면 차이가 더 났습니다[:mid_think:]", "", []),
 ]
+STUDY_CMTS = [   # 주식 공부 글 댓글 예시(댓글 보기 목업에는 없어 여기서만)
+    ("새내기투자", "11.27 09:12", "주가가 왜 바뀌는지 이제 알겠어요", "사려는 사람과 팔려는 사람이 만나는 값이라는 설명이 쉬웠습니다.", "", []),
+    ("천천히가자", "11.26 21:40", "다음 편도 기다립니다", "그림으로 보니 처음 보는 말도 덜 어렵네요[:mid_think:]", "", []),
+]
 SOURCES = [("story", mc.STORY_CMTS), ("report", mc.REPORT_CMTS), ("us", US_CMTS), ("stock", mc.STOCK_CMTS),
-           ("issue", mc.ISSUE_CMTS), ("forecast", mc.FORECAST_CMTS), ("article", mc.ARTICLE_CMTS)]
+           ("issue", mc.ISSUE_CMTS), ("forecast", mc.FORECAST_CMTS), ("article", mc.ARTICLE_CMTS), ("study", STUDY_CMTS)]
 TOTAL = {"kr": mc.STORY_TOTAL + mc.REPORT_TOTAL, "us": 41, "stock": mc.STOCK_TOTAL, "issue": mc.ISSUE_TOTAL,
-         "forecast": mc.FORECAST_TOTAL, "news": mc.ARTICLE_TOTAL}   # 목업 댓글 수 — 자리마다 그 종류 글 전부의 합
+         "forecast": mc.FORECAST_TOTAL, "news": mc.ARTICLE_TOTAL, "study": 24}   # 목업 댓글 수 — 자리마다 그 종류 글 전부의 합
 TOTAL["all"] = sum(TOTAL.values())
 
 
