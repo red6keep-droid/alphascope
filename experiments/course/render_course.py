@@ -296,15 +296,23 @@ def chart(lines, links, title=""):
     head, body = rows[0], rows[1:]
     num = lambda c: float(re.sub(r"[^0-9.\-]", "", c.replace("−", "-")) or 0)
     top = max(abs(num(c)) for r in body for c in r[1:]) or 1
+    signed = any(num(c) < 0 for r in body for c in r[1:])   # 마이너스 값이 있으면 0 을 가운데 두고 왼쪽 = 내림 · 오른쪽 = 오름 (12-23 — 더 나쁜 값이 더 긴 같은 쪽 막대로 보이던 것)
     out = []
     for r in body:
         bars = ""
         for k, c in enumerate(r[1:]):
             w = max(1, round(abs(num(c)) / top * 100))
+            fill = f'<span style="display:block;width:{w}%;min-width:4px;height:10px;border-radius:3px;background:{CHART_COLORS[k % len(CHART_COLORS)]};"></span>'
+            if signed:
+                neg = num(c) < 0
+                track = ('<span style="flex:1 1 0;min-width:0;display:flex;">'
+                         f'<span style="flex:1 1 0;display:flex;justify-content:flex-end;border-right:1px solid #94A3B8;">{fill if neg else ""}</span>'
+                         f'<span style="flex:1 1 0;display:flex;">{"" if neg else fill}</span></span>')
+            else:
+                track = f'<span style="flex:1 1 0;min-width:0;display:block;">{fill}</span>'
             bars += ('<span style="display:flex;align-items:center;gap:10px;margin:6px 0 0;">'
                      f'<span style="flex:none;width:118px;font-size:{dk.TINY};line-height:{dk.LH_TINY};color:{dk.NOTE};white-space:nowrap;">{html.escape(head[k + 1])}</span>'
-                     '<span style="flex:1 1 0;min-width:0;display:block;">'
-                     f'<span style="display:block;width:{w}%;min-width:4px;height:10px;border-radius:3px;background:{CHART_COLORS[k % len(CHART_COLORS)]};"></span></span>'
+                     + track +
                      f'<span style="flex:none;width:64px;text-align:right;font-size:15px;line-height:22px;font-weight:700;white-space:nowrap;">{dk.tint(html.escape(c))}</span></span>')   # 값 글자 17 → 15
         out.append(f'<div style="padding:14px 0;{"border-top:1px solid #E2E8F0;" if out else ""}">'
                    f'<span style="display:block;font-size:17px;line-height:24px;font-weight:700;color:#111;">{inline(r[0], links)}</span>{bars}</div>')
