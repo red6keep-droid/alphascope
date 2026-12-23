@@ -28,13 +28,21 @@ SHOW, STEP = 5, 10   # 더 보기 규칙(dk.more_list) — 처음 5 · 누를 �
 _SV = '<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" stroke-width="{w}">{g}</svg>'
 _flag = lambda m: (MM.FLAG_US if m == "us" else MM.FLAG_KR).replace("mf-us", "bd-us").replace('class="mf"', 'width="24" height="24"', 1)
 # 위쪽 탭 = 토론방 — (열쇠, 이름, 아이콘). 탭 글자 = 이름 / 토론방 두 줄. 아이콘 = 국기 · 테마 하단 메뉴 아이콘 · 디자인 키트 신문
-ROOMS = [("all", "전체", _SV.format(w=2, g=mi.ICON["board"])),
+
+
+def _box(vb, w, g):
+    """증시 전망 페이지 제목 아이콘 꼴 = 청록 #0E7490 둥근 네모 + 흰 그림(그림 = 상자의 2/3) — 18 → 24 로 키움(모서리 4 → 5)."""
+    return (f'<span class="bd-box"><svg viewBox="0 0 {vb} {vb}" width="16" height="16" fill="none" stroke="currentColor" stroke-width="{w}" '
+            f'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">{g}</svg></span>')
+
+
+# 위쪽 탭 = 토론방 — (열쇠, 이름, 아이콘). 탭 글자 = 이름 / 토론방 두 줄. 전체 = 아이콘 없음 · 한국 · 미국 = 둥근 국기 · 나머지 = 증시 전망 아이콘 꼴
+ROOMS = [("all", "전체", ""),
          ("kr", "한국증시", _flag("kr")), ("us", "미국증시", _flag("us")),
-         ("stock", "종목", _SV.format(w=2.2, g="<path d='M4 20h16'/><path d='M7.5 16v-5M12 16V6M16.5 16v-8'/>")),
-         ("issue", "핫이슈", _SV.format(w=2, g=mi.ICON["hot"])),
-         ("forecast", "증시전망", _SV.format(w=1.8, g="<path d='M12 3v18M7.5 21h9'/><path d='M4 7h16'/><path d='M6 7l-3 7h6zM18 7l-3 7h6z'/>")),
-         ("news", "뉴스", '<svg viewBox="0 0 16 16" width="24" height="24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" stroke-width="1.3">'
-          + dk.ICON_GLYPHS["news"] + '</svg>')]
+         ("stock", "종목", _box(24, 2.4, "<path d='M4 20h16'/><path d='M7.5 16v-5M12 16V6M16.5 16v-8'/>")),
+         ("issue", "핫이슈", _box(24, 2.2, mi.ICON["hot"])),
+         ("forecast", "증시전망", _box(16, 1.6, '<path d="M8 2v12M4.5 14h7"/><path d="M2.5 5h11"/><path d="M4 5 2 9.5h4L4 5zM12 5l-2 4.5h4L12 5z"/>')),   # 증시 전망 페이지 제목 아이콘 그대로
+         ("news", "뉴스", _box(16, 1.6, dk.ICON_GLYPHS["news"]))]
 ROOM_NAME = {k: n for k, n, _ in ROOMS}
 # 댓글이 달린 곳 — (자리, 글 이름, 그 글의 댓글 보기). 꼬리표 = 자리 이름(짧게 · 띄어쓰기 없이), 종목은 종목 이름
 WHERE = {
@@ -86,7 +94,7 @@ def row(k, src, c, member):
     room, label, href = WHERE[src]
     link = "mock_comments_thread.html" if member else "mock_comments_thread-guest.html"
     li = mc.item(c, member, f"f{k}", link)
-    tag = f'<a class="bd-tag" href="{href}" aria-label="{esc(label)} 댓글 보기">{dk.pill(tag_text(src), bare=True)}</a>'   # 뉴스 라벨(dk.pill 14px)과 같은 꼴
+    tag = f'<a class="bd-tag" href="{href}" aria-label="{esc(label)} 댓글 보기">{esc(tag_text(src))}</a>'   # 회색 면 라벨 · 글자 = 뉴스 라벨 14px
     return li.replace('<li class="cv-item">', f'<li class="cv-item" data-room="{room}">{tag}', 1)
 
 
@@ -94,7 +102,7 @@ def rooms():
     """위쪽 탭 = 외곽선 탭(콘텐츠 탭 테두리 1.5 · 고른 칸 = 검정 테두리 굵게), 칸마다 아이콘 + 두 줄(`한국증시` / `토론방`). 넘치면 옆으로 밀림."""
     return ('<div class="bd-rooms" role="tablist" aria-label="토론방">'
             + "".join(f'<button class="bd-room" type="button" role="tab" data-room-pick="{k}" aria-selected="{str(k == "all").lower()}">'
-                      f'<span class="bd-ico">{ico}</span><span class="bd-nm">{n}<br>토론방</span></button>' for k, n, ico in ROOMS)
+                      + (f'<span class="bd-ico">{ico}</span>' if ico else "") + f'<span class="bd-nm">{n}<br>토론방</span></button>' for k, n, ico in ROOMS)
             + '</div>')
 
 
@@ -106,11 +114,13 @@ CSS = """<style>
 .bd-room[aria-selected="true"]{border-color:#111;color:#111;}
 .bd-room[aria-selected="true"] .bd-nm{font-weight:700;}
 .bd-ico{flex:none;display:flex;width:24px;height:24px;}
-.bd-ico svg{width:24px;height:24px;}
+.bd-ico>svg{width:24px;height:24px;}
+.bd-box{display:flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:5px;background:#0E7490;color:#fff;}
+.bd-room:not(:has(.bd-ico)){padding-left:14px;}
 .bd-nm{display:block;font-size:15px;line-height:20px;font-weight:400;white-space:nowrap;}
 /* 꼬리표 = 어디에 달린 댓글(뉴스 라벨 꼴) — 누르면 그 글의 댓글 보기 */
-.comments .bd-tag{display:inline-block;margin:0 0 10px;text-decoration:none;line-height:1;}
-.cc-page .cc-page-h.bd-h{margin-top:20px;}
+.comments .bd-tag{display:inline-block;margin:0 0 10px;padding:4px 6px 3px;border-radius:4px;background:#F3F4F6;font-size:14px;line-height:1;font-weight:400;color:#4B5563;text-decoration:none;white-space:nowrap;}   /* 회색 면 라벨(외곽선 없음, 내 프로필 `어느 글` 라벨 색) · 글자 = 뉴스 라벨 dk.pill 14px */
+.cc-page.bd-page{margin-top:6px;}
 .cv-item[hidden]{display:none;}
 .bd-where .cv-sym-row small{margin-left:auto;padding-left:12px;font-size:13px;line-height:19px;color:#6B7280;white-space:nowrap;}
 .bd-where .cv-sym-row .bd-logo{flex:none;margin-right:8px;}
@@ -138,7 +148,7 @@ function draw(){qa('.bd-add',list).forEach(function(x){x.remove();});
 var m=all.filter(function(li){return room==='all'||li.getAttribute('data-room')===room;}),t=TOTAL[room];
 all.forEach(function(li){li.hidden=true;});m.slice(0,shown).forEach(function(li){li.hidden=false;});
 for(var i=m.length;i<shown&&i<t;i++){var c=m[i%m.length].cloneNode(true);c.hidden=false;c.classList.add('bd-add');list.appendChild(c);}   /* 목업: 예시가 모자라면 돌려 붙임(실서비스 = 다음 10개를 받아 옴) */
-num.textContent=fmt(t);var r=t-shown;btn.querySelector('span').textContent=r>0?'댓글 '+Math.min(STEP,r)+'개 더 보기':'접기';btn.classList.toggle('is-open',r<=0);btn.hidden=t<=__SHOW__;}
+if(num)num.textContent=fmt(t);var r=t-shown;btn.querySelector('span').textContent=r>0?'댓글 '+Math.min(STEP,r)+'개 더 보기':'접기';btn.classList.toggle('is-open',r<=0);btn.hidden=t<=__SHOW__;}
 qa('[data-room-pick]').forEach(function(b){b.addEventListener('click',function(){room=b.getAttribute('data-room-pick');shown=__SHOW__;
 qa('[data-room-pick]').forEach(function(x){x.setAttribute('aria-selected',String(x===b));});draw();});});
 btn.addEventListener('click',function(){if(shown>=TOTAL[room]){shown=__SHOW__;draw();btn.scrollIntoView({block:'center'});return;}shown+=STEP;draw();});
@@ -157,8 +167,7 @@ def body(member):
     rows = "".join(row(k, src, c, member) for k, (src, c) in enumerate(feed()))
     more = (f'<button type="button" data-bdmore style="{dk.FOLD_BTN}width:100%;"><span></span> {dk.ACC_CHEV}</button>')
     return (f'<div data-design="2" style="font-family:var(--report-font);">{CSS}{rooms()}{mc.PAGE_CSS}'
-            f'<div class="comments is-open cc-page"><div class="cc-page-h bd-h">댓글 <span class="cc-n">{TOTAL["all"]:,}</span></div>'
-            f'{mc.guard()}<ol class="cv-list bd-list">{rows}</ol>{more}{mc.fss_band()}</div></div>')
+            f'<div class="comments is-open cc-page bd-page"><ol class="cv-list bd-list">{rows}</ol>{more}{mc.fss_band()}</div></div>')
 
 
 def build(name, member):
