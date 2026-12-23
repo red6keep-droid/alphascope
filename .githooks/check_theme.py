@@ -15,7 +15,8 @@ import sys
 import tempfile
 
 FILES = ["index.html", "alphaflow-home.html", "build_theme.py", "index.indie-backup.html",
-         "experiments/site-search/search.css", "experiments/site-search/search.js"]
+         "experiments/site-search/search.css", "experiments/site-search/search.js",
+         "experiments/home-split/pc-layout.css", "experiments/home-split/pc-layout.js"]
 
 
 def git(*a):

@@ -33,6 +33,9 @@ SOURCE = "alphaflow-home.html"
 # 검색 즉답 — 원본은 목업과 같은 파일. 고치면 이 스크립트를 다시 돌린다. 미리보기는 experiments/site-search/mock_search.py
 SEARCH_CSS = "experiments/site-search/search.css"
 SEARCH_JS = "experiments/site-search/search.js"
+# PC 화면(901 이상) 배치 — 오른쪽 메뉴 · 본문 840 · 홈 두 칸 · 공유 버튼 제목 줄 등. 원본은 목업(experiments/home-split/mock_pc_sidebar.py)과 같은 파일, 테마 CSS · JS 맨 끝에 붙는다
+PC_LAYOUT_CSS = "experiments/home-split/pc-layout.css"
+PC_LAYOUT_JS = "experiments/home-split/pc-layout.js"
 TARGET = "index.html"
 PREVIEW_TARGET = "preview.html"
 
@@ -798,6 +801,8 @@ html.no-disclaimer .footer-disclaimer { display: none; }   /* 사이트 안내 �
 /* 줄바꿈 = 한글은 글자 단위, 숫자 · 영문은 통째로 — normal = 한글 음절 사이에서 끊고 숫자 · 영문 낱말 안에서는 안 끊는다.
    줄보다 긴 영문 · URL 만 break-word 로 넘긴다. 위의 keep-all · 글 안 인라인 keep-all 을 모두 덮는다 (break-all 은 숫자 · 영문까지 쪼개 쓰지 않는다) */
 body, body * { word-break: normal !important; overflow-wrap: break-word !important; }
+
+__PC_LAYOUT_CSS__
 ]]></b:skin>
 
     <b:template-skin><![CDATA[
@@ -815,6 +820,7 @@ body, body * { word-break: normal !important; overflow-wrap: break-word !importa
     <b:class cond='data:view.isSingleItem and !(data:view.isPage and data:view.title == &quot;__KR_HOME_TITLE__&quot;)' name='item-view'/>
     <b:class cond='data:view.isArchive' name='archive-view'/>
     <b:class cond='data:view.isLabelSearch' name='label-view'/>
+    <b:class cond='true' name='pc-menu-right'/>
     <b:class cond='!(data:view.isHomepage or (data:view.isPage and data:view.title == &quot;__KR_HOME_TITLE__&quot;))' name='no-dashboard'/>
     <b:attr cond='data:view.isHomepage' name='data-home-mkt' value='us'/>
     <b:attr cond='data:view.isPage and data:view.title == &quot;__KR_HOME_TITLE__&quot;' name='data-home-mkt' value='kr'/>
@@ -1037,6 +1043,11 @@ __JS__
       //<![CDATA[
       window.AS_SEARCH_OPTS = { chat: false };   // 질문하기 버튼은 목업에서만
 __SEARCH_JS__
+      //]]>
+    </script>
+    <script>
+      //<![CDATA[
+__PC_LAYOUT_JS__
       //]]>
     </script>
   </body>
@@ -1295,6 +1306,12 @@ def build_theme(parts, check=False):
         sys.exit("[build_theme] 검색 CSS/JS 안에 ']]>' — CDATA 가 끊긴다")
     out = out.replace("__SEARCH_CSS__", search_css)
     out = out.replace("__SEARCH_JS__", indent(search_js, 6))
+    pc_css = io.open(PC_LAYOUT_CSS, encoding="utf-8").read().strip()
+    pc_js = io.open(PC_LAYOUT_JS, encoding="utf-8").read().strip()
+    if "]]>" in pc_css + pc_js:
+        sys.exit("[build_theme] PC 배치 CSS/JS 안에 ']]>' — CDATA 가 끊긴다")
+    out = out.replace("__PC_LAYOUT_CSS__", pc_css)
+    out = out.replace("__PC_LAYOUT_JS__", indent(pc_js, 6))
 
     out = out.replace("__NF_FIREBASE_KEY__", firebase_web_key())
     # 남은 플레이스홀더 확인
@@ -1335,7 +1352,7 @@ def check_theme(out):
             print("  > " + x.strip()[:110])
     if len(hunks) > 8:
         print(f"  … 나머지 {len(hunks) - 8}군데")
-    print("  index.html 만 고쳤으면 → 그 수정을 원본(alphaflow-home.html · build_theme.py · experiments/site-search/)에 옮기고 python build_theme.py")
+    print("  index.html 만 고쳤으면 → 그 수정을 원본(alphaflow-home.html · build_theme.py · experiments/site-search/ · experiments/home-split/pc-layout.*)에 옮기고 python build_theme.py")
     print("  원본만 고쳤으면 → python build_theme.py 로 index.html 을 다시 만들어 같이 커밋")
     sys.exit(1)
 

@@ -1,0 +1,152 @@
+/* PC 화면 배치(901 이상) — 오른쪽 메뉴 200 · 사이 50 · 본문 840(홈 1008), (본문 + 사이 + 메뉴)를 가운데에서 왼쪽 125 → 오른쪽 100. 폰 · 태블릿 서랍은 위 규칙 그대로. 원본 = 이 파일(목업 mock_pc_sidebar.py · 테마 build_theme.py 가 같이 읽음) */
+.pc-sb { display: none; }   /* 그래프 넘겨 보기 ‹ › 버튼 = PC 만. 폰 · 태블릿은 안내 글자 `‹ 넘겨 보기` 그대로 */
+@media (min-width: 901px) {
+  :root { --side-w: 200px; --side-gap: 50px; --shell: 840px; --head-h: 64px;
+    --side-x: max(12px, calc((100vw - var(--sbw, 0px) - var(--side-w) - var(--side-gap) - var(--shell)) / 2)); }   /* 메뉴 왼쪽 끝 = 메뉴 + 여백 + 본문 덩어리를 가운데에 둔 자리 */
+  body[data-home-mkt] { --shell: 1008px; --side-x: max(12px, calc((100vw - var(--sbw, 0px) - var(--side-w) - var(--side-gap) - var(--shell)) / 2)); }   /* 홈만 본문 폭 1008(배너 582 + 12 + 카드 414), 상세 화면은 840 */
+  body { -webkit-text-stroke: 0; }   /* 글자 한 단계 얇게 */
+  /* 글 속 질문 카드 — 1열(681 ~ 900 태블릿은 테마 2열 그대로) · 카드 안 좌우 여백 14 → 34 */
+  .post-body [data-grid="cards"] { grid-template-columns: minmax(0, 1fr); }
+  /* 질문 카드 안 여백 — 왼쪽 14 → 34, 오른쪽 = 접기 버튼 위 여백과 같게(테두리 1 + 18 = 19) */
+  .post-body div[style*="border-radius:10px;padding:18px 14px"] { padding-left: 24px !important; padding-right: 18px !important; }   /* 질문 제목 왼쪽 24 */
+  /* 펼친 영역 — 맨 위 구분선만 길게(좌우 18) · 버튼 아래 ~ 구분선 = 19(버튼 위 · 오른쪽과 같게), 안의 글 · 근거 줄 구분선 · 그래프는 좌우 34 */
+  .post-body div[style*="border-radius:10px;padding:18px 14px"] > details > div[style*="border-top"] { margin-left: -6px; padding-left: 16px; padding-right: 16px; margin-top: 19px !important; }
+  .post-body div[style*="border-radius:10px;padding:18px 14px"] > details[open] > summary > span > span:first-child { font-weight: 700 !important; }   /* 펼치면 질문 제목만 굵게 */
+  .post-body div[style*="border-radius:10px;padding:18px 14px"] li:last-child > [data-qmore-end]:last-child { padding-bottom: 20px; }   /* 카드 맨 끝 `○○ n개 더 보기` 버튼 아래 15 → 35 = 버튼 좌우 여백(뒤에 안내 줄이 오는 카드는 그대로) */
+  .post-body h2[style*="line-height:28px;margin:28px 0"] { margin-top: 48px !important; }   /* 글 속 단락 제목(오늘 · 종목 · 업종 · 시장 환경 · 뉴스 …) 위 28 → 48 */
+  /* 파랑 · 빨강 카드 바탕 10% 밝게(dk.lighten 0.1) */
+  .post-body [style*="background:#EFF6FF;border:1px solid #D6E8FE"] { background: #F1F7FF !important; }
+  .post-body [style*="background:#FFF7EE;border:1px solid #FEE6CA"] { background: #FFF8F0 !important; }
+  .byline.post-author { display: none; }   /* 글 머리 `글쓴이 Newfact` */
+  /* 글 목록(라벨) = 폰과 같은 한 줄 한 상자(B안) — 테마 PC 3열 카드 → 1열 · 사이 12. 적용 때: 테마 .post-grid PC 규칙(3열)을 이것으로 */
+  body.has-bar .post-grid { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+  body.has-bar .post-card-title { font-size: 18px; line-height: 26px; }   /* PC 글자 규칙의 14(3열 카드용) → 폰 · 칼럼 목록과 같은 18 */
+  body.has-bar .pc-label-list .blog-pager { padding-top: 24px; }
+  body.item-view .post-outer-container { padding-top: 40px; padding-bottom: 40px !important; }   /* 글 카드 위 · 아래 여백 = 좌우 여백 40 (테마는 아래 0 — 목록 · TOP 줄 자리, 12-23 주간 시황 끝 상자 아래가 붙어 보임) */
+  /* 아이콘 옆 글자 = 세로 가운데(12-23 결정, 모든 페이지). 17장 측정에서 어긋난 곳 = 시황 · 주간 시황 헤드라인(기분 아이콘을 11 내려 둠)뿐,
+     나머지(제목 로고 · 단락 제목 아이콘 · 인물 사진 · 업종 줄 · 강조 상자)는 이미 글 덩어리 가운데 */
+  .post-body h2[data-headline] > span { align-items: center !important; }
+  .post-body h2[data-headline] > span > span:first-child { height: auto !important; }
+  .post-body h2[data-headline] img { top: 0 !important; }
+  /* 2열 카드 줄 묶음 중 data-pc-col=1(주간 시황 `Newfact 기록으로 본 한 주`) = PC 1열 — 세로 구분선 대신 줄 사이 가로 구분선 */
+  .post-body [data-grid="2"][data-pc-col="1"] { display: block !important; }
+  .post-body [data-grid="2"][data-pc-col="1"][hidden] { display: none !important; }   /* 접힌 줄(테마 JS 가 버튼 위로 옮겨 hidden) 은 그대로 숨김 */
+  .post-body [data-grid="2"][data-pc-col="1"] > span { border-left: 0 !important; }
+  .post-body [data-grid="2"][data-pc-col="1"] > span + span { border-top: 1px solid var(--grid-line, #E2E8F0) !important; }
+  /* 메뉴 오른쪽(body.pc-menu-right — 12-23 소개 고정 페이지 시험 배치 → PC 목업 모두) — 본문(--shell 840)을 화면 가운데에 두고, 오른쪽에 사이(--side-gap 50) + 메뉴(--side-w 200)를 붙인 뒤
+     (본문 + 사이 + 메뉴) 덩어리 전체를 왼쪽으로 늘어난 폭의 절반(125) 옮긴 뒤 다시 오른쪽으로 100 → 본문 왼쪽 끝 --cx = (화면 − 840) / 2 − 25, 메뉴 왼쪽 끝 = --cx + 840 + 50 */
+  body.has-bar.pc-menu-right { --cx: max(12px, min(calc((100vw - var(--sbw, 0px) - var(--shell)) / 2 - (var(--side-w) + var(--side-gap)) / 2 + 100px),
+      calc(100vw - var(--sbw, 0px) - var(--shell) - var(--side-gap) - var(--side-w) - 12px)));   /* + 100 = 전체를 오른쪽으로 100(12-23). 좁은 화면(홈 1008 등)은 메뉴가 화면 밖으로 나가지 않게 오른쪽 끝 12 에서 멈춤 */
+    padding-left: var(--cx); padding-right: calc(100vw - var(--sbw, 0px) - var(--cx) - var(--shell)) !important; }
+  body.has-bar.pc-menu-right .navbar::before, body.has-bar.pc-menu-right .navbar::after { left: calc(-1 * var(--cx)); right: calc(-1 * (100vw - var(--sbw, 0px) - var(--cx) - var(--shell))); }   /* 흰 면 · 구분선 = 화면 끝에서 끝까지 */
+  html body.has-bar.pc-menu-right .menu-items { left: calc(var(--cx) + var(--shell) + var(--side-gap)); right: auto; }
+  body.has-bar.pc-menu-right .navbar .logo { left: var(--cx); padding-left: 0; }   /* 로고 = 본문 왼쪽 끝 */
+  body.has-bar.pc-menu-right .nav-right { margin-right: calc(-1 * (var(--side-w) + var(--side-gap))); }   /* 로그인 · 시장 · 검색 = 메뉴 오른쪽 끝까지 */
+  /* 글 속 상자 좌우 끝선 맞추기 — 그래프 상자 · 차트 읽기 버튼(양옆 −5) · 지수 칸 줄(오른쪽 −14, 폰 넘겨 보기용)을 본문 끝선에 */
+  .post-body [style*="margin:0 -5px"] { margin-left: 0 !important; margin-right: 0 !important; }
+  .post-body .ct-box { margin-left: 0 !important; margin-right: 0 !important; }
+  .post-body .ct-btn { width: 100% !important; margin-left: 0 !important; margin-right: 0 !important; }
+  .post-body [data-idx-scroll] { margin-right: 0 !important; padding-right: 0 !important; }
+  .post-body [data-idx-scroll] > span { width: 100% !important; }
+  .post-body [data-idx-cell] { flex: 1 1 0 !important; min-width: 0 !important; }
+  /* 그래프 `넘겨 보기` 앞 좌우 화살표 버튼(테두리) — 마우스로 넘긴다. 끝에 닿은 쪽은 흐리게 */
+  .pc-lt { display: none; }   /* PC 는 안내 앞 `‹` 대신 버튼 */
+  .pc-sb { display: inline-flex; gap: 4px; margin-right: 8px; vertical-align: middle; }
+  .pc-sb button { display: inline-flex; align-items: center; justify-content: center; width: 24px; height: 24px; padding: 0; border: 1px solid #D1D5DB; border-radius: 6px; background: #fff; color: #4B5563; cursor: pointer; }
+  .pc-sb button:hover { border-color: #94A3B8; background: #F8FAFC; color: #111; }
+  .pc-sb button:disabled { opacity: .35; cursor: default; background: #fff; border-color: #D1D5DB; color: #4B5563; }
+  .pc-sb svg { width: 14px; height: 14px; }
+  body.has-bar { padding-left: calc(var(--side-x) + var(--side-w) + var(--side-gap)); padding-right: var(--side-x) !important; }
+  body.has-bar .main-content, body.has-bar.item-view .main-content { max-width: var(--shell); padding-left: 0; padding-right: 0; }
+  body.has-bar .nav-toggle, body.has-bar .nav-close, body.has-bar .nav-overlay { display: none !important; }
+  /* 머리 줄 — 높이 64, 오른쪽 끝부터 로그인 · 시장 전환 · 종목 검색. 아래 구분선은 화면 끝에서 끝까지 */
+  body.has-bar .navbar { height: var(--head-h); padding: 0; gap: 8px; border-bottom: 0; }
+  body.has-bar.item-view .navbar { position: sticky; top: 0; }   /* 글 화면도 머리 줄(구분선까지) 위에 고정 — 테마는 글 화면에서 고정하지 않았다 */
+  body.has-bar .navbar::before { content: ''; position: absolute; z-index: -1; top: 0; bottom: 0; left: calc(-1 * (var(--side-x) + var(--side-w) + var(--side-gap))); right: calc(-1 * var(--side-x)); background: var(--surface); pointer-events: none; }   /* 고정 머리 줄 = 화면 끝에서 끝까지 흰 면(로고 · 메뉴 위 칸 포함) — 내려도 카드 · 회색 바탕이 비치지 않게 */
+  body.has-bar .navbar::after { content: ''; position: absolute; left: calc(-1 * (var(--side-x) + var(--side-w) + var(--side-gap))); right: calc(-1 * var(--side-x)); bottom: 0; height: 1px; background: var(--border-strong); pointer-events: none; }   /* 머리 줄 아래 구분선 = 화면 왼쪽 끝에서 오른쪽 끝까지(12-23) */
+  body.has-bar .nav-left { flex: 1 1 auto; min-width: 0; }
+  body.has-bar .menu-quick { margin-left: auto; gap: 8px; }
+  body.has-bar .nav-right { flex: none; gap: 8px; }
+  body.has-bar .nav-right .menu-me { position: static; padding: 0; }
+  body.has-bar .nav-right .menu-me-btn { width: auto; height: 36px; padding: 0 12px 0 6px; gap: 6px; border: 1px solid var(--border-strong); border-radius: 8px; background: #fff; font-size: 14px; line-height: 20px; }
+  body.has-bar .navbar .as-search-btn, body.has-bar .navbar .nav-switch, body.has-bar .nav-right .menu-me-btn { font-size: 14px; font-weight: 500; }   /* 머리 줄 버튼 글자 = 메뉴 줄 글자(14 · 500) */
+  body.has-bar .nav-right .menu-me-btn:hover { border-color: #94A3B8; background: #F8FAFC; }
+  body.has-bar .nav-right .menu-me-pic, body.has-bar .nav-right .menu-me-pic img, body.has-bar .nav-right .menu-me-pic .as-ini { width: 24px; height: 24px; }
+  body.has-bar .nav-right .menu-me-pic svg { width: 16px; height: 16px; }
+  /* 홈 = 두 칸(왼쪽 582 · 오른쪽 414, 사이 12 → 폭 1008), 카드 자리를 정해 둔다. 표 카드(시장 흐름과 종목 · 시총 TOP 10)는 그 아래 한 줄 전체.
+       1 · 2줄 = 시황 배너(그림 비율 그대로 580 × 241 + 일정 띠 48 = 290) | Hot Issue · 증시 전망(각 139 = 안쪽 위아래 여백 14 → 7 · 6)
+       3 · 4줄 = 미국(한국) 증시 카드(높이 = 오른쪽 두 장 + 사이) | Column · 주요 인물 발언
+       5 · 6줄 = 주목할 종목 | Newfact 글 · 주식 공부 배너 (미국 · 한국 홈 같음)
+     리포트 카드 묶음(.briefing → .briefing-body → .briefing-main)은 상자를 풀어(display: contents) 카드가 격자에 바로 들어간다. 머리 줄 아래 20 */
+  body.has-bar .home-cards { display: grid; grid-template-columns: minmax(0, 582fr) minmax(0, 414fr); align-items: stretch; gap: 12px; padding-top: 20px; }   /* 카드 사이 12 */
+  body.has-bar .home-cards { background: #fff; box-shadow: 0 0 0 100vmax #fff; }   /* 홈 카드 뒤 바탕 = 흰색(테마는 회색 #F3F4F6) — 카드는 테두리로 나뉜다 */
+  body.has-bar .home-cards .briefing, body.has-bar .home-cards .briefing-body, body.has-bar .home-cards .briefing-main { display: contents; }
+  body.has-bar .home-cards :is(.report-col, .rankings) { box-shadow: none; border-color: #E5E7EB; }   /* 카드 = 그림자 없음 · 테두리 = 카드 안 구분선 색(제목 줄 아래 선 #E5E7EB) */
+  body.has-bar .home-cards .study-banner a { box-shadow: none; }
+  /* 자리 — 테마는 Newfact 글 · Column · 주목할 종목을 한 줄 전체로 둔다 → 여기서 칸 · 줄을 정한다 */
+  body.has-bar .pc-hero { display: flex; flex-direction: column; min-width: 0; grid-column: 1; grid-row: 1 / span 2; align-self: start; }   /* 시황 배너 · 일정 띠 = 카드 한 장, JS 가 .pc-hero 로 감싼다(PC 에서만) */
+  body.has-bar .pc-hero:not(:has(> :not([hidden]))) { display: none; }   /* 시황 · 일정 둘 다 없는 날 = 빈칸 없이 */
+  body.has-bar #issue-col { grid-column: 2; grid-row: 1; }
+  body.has-bar #hypo-col { grid-column: 2; grid-row: 2; }
+  body.has-bar :is(#us-report-col, #kr-report-col) { grid-column: 1; grid-row: 3 / span 2; }
+  body.has-bar #column-col { grid-column: 2; grid-row: 3; }
+  body.has-bar #radar-col { grid-column: 2; grid-row: 4; }
+  /* 미국 · 한국 홈 같은 자리 — 증시 카드 = Column · 주요 인물 발언 두 장과 같은 높이(3 · 4줄), 5 · 6줄 = 주목할 종목 | Newfact 글 · 주식 공부 배너.
+     Newfact 글(그 시장 글만 · 없으면 카드 숨김)이 없는 날은 오른쪽 5줄이 비고 배너는 6줄 */
+  body.has-bar #nfpost-col { grid-column: 2; grid-row: 5; }
+  body.has-bar #notable-col { grid-column: 1; grid-row: 5 / span 2; }
+  body.has-bar .home-cards > .study-banner { grid-column: 2; grid-row: 6; align-self: start; }   /* 주식 공부 배너 = 414 폭(그림 1110 × 344 비율 그대로) */
+  body.has-bar .home-cards > .rankings { grid-column: 1 / -1; }
+  /* 아이콘 있는 제목 = 글자를 아이콘 24 의 세로 가운데에 — 줄 상자(28)는 글꼴 위아래 여백이 달라 가운데가 어긋난다 → 글자 윗선(cap) · 기준선으로 잘라 그 사이를 가운데로(JS 가 .pc-tt 로 감쌈, 지원 안 하는 브라우저는 지금 모양) */
+  body.has-bar .home-cards :is(.report-title, .section-title) > .pc-tt { display: block; text-box: trim-both cap alphabetic; }
+  /* 표 카드(시장 흐름과 종목 · 시총 TOP 10) = 한 줄 전체라 폭이 남는다 → 줄마다 정보를 한 줄로(폰 · 태블릿은 두 줄 그대로)
+       종목 = 이름 옆에 보조(티커 · 업종) · 가격 옆에 증감, 시장 흐름 = 이름 · 설명 · 상태 칸 한 줄(설명이 길면 그 칸 안에서만 줄바꿈) */
+  body.has-bar .home-cards .rankings .stock-label { flex-direction: row; align-items: baseline; gap: 8px; }
+  body.has-bar .home-cards .rankings .stock-name { white-space: nowrap; }
+  body.has-bar .home-cards .rankings .cell-price { flex-direction: row; align-items: baseline; gap: 8px; }
+  body.has-bar .home-cards .rankings .cell-price small { font-size: 16px; line-height: 24px; }
+  body.has-bar .home-cards .rankings .rank-table td { vertical-align: middle; }
+  body.has-bar .home-cards .picks-section :is(td.col-vol, td.col-turn) { width: 1%; padding-left: 24px; font-size: 15px; line-height: 24px; color: #6B7280; }   /* 테마 종목 거래량 · 거래대금 = 가격 오른쪽, 회색 15 */
+  /* 주목할 종목 — 지수 정보 = 제목 오른쪽 날짜 앞(13 회색, 숫자만 오름 빨강 · 내림 파랑), 더 보기 = 표 카드 더 보기 꼴(위 구분선 · 카드 맨 아래) */
+  body.has-bar #notable-col .nt-idx { margin-left: auto; font-family: var(--num); font-size: 13px; font-weight: 400; line-height: 19px; color: #7A7A7A; white-space: nowrap; }
+  body.has-bar #notable-col .nt-idx + .report-card-date { margin-left: 8px; }
+  body.has-bar #notable-card .nt-head[hidden] { display: none; }   /* .nt-head 의 display: flex 가 hidden 을 덮지 않게 */
+  body.has-bar #notable-card .nt-grid:has(.nt-fold) { padding-bottom: 0; }
+  body.has-bar #notable-card .nt-fold { margin-top: 7px; border: 0; border-top: 1px solid #E2E8F0; border-radius: 0; padding-top: 13px; background: transparent; }
+  body.has-bar .home-cards .theme-row { display: flex; align-items: center; gap: 16px; }
+  body.has-bar .home-cards .theme-head { display: contents; }
+  body.has-bar .home-cards .theme-name { flex: none; white-space: nowrap; }
+  body.has-bar .home-cards .theme-sub { flex: 1 1 auto; min-width: 0; margin-top: 0; }
+  body.has-bar .home-cards .theme-state { order: 1; }
+  body.has-bar :is(#issue-col, #hypo-col) .ib { padding-top: 7px; padding-bottom: 6px; }
+  /* 카드 위 테두리 → 라벨 위 = 25(Hot Issue · 증시 전망 기준): 라벨 카드(Newfact · Column)는 .ib 위 7, 제목 카드(증시 · 인물 발언 · 주목할 종목 · 표 카드)는 제목 위 8 */
+  body.has-bar .home-cards .report-col .ib { padding-top: 7px; }
+  body.has-bar .home-cards .report-col > .report-title, body.has-bar .home-cards .rankings > .section-head { padding-top: 8px; }
+  body.has-bar .cm-wide { margin: 0; border: 1px solid #E5E7EB; border-bottom: 0; border-radius: 12px 12px 0 0; overflow: hidden; }
+  body.has-bar .cm-wide:not(:has(+ .event-banner:not([hidden]))) { border-bottom: 1px solid #E5E7EB; border-radius: 12px; }
+  body.has-bar .event-banner { margin-top: 0; clip-path: none; box-shadow: none; border: 1px solid #E5E7EB; border-top: 0; border-radius: 0 0 12px 12px; }
+  body.has-bar .cm-wide[hidden] + .event-banner { border-top: 1px solid #E5E7EB; border-radius: 12px; }
+  /* 로고 = 메뉴 맨 위, 머리 줄과 같은 높이 */
+  body.has-bar .navbar .logo { position: fixed; top: 0; left: var(--side-x); z-index: 51; width: var(--side-w); height: var(--head-h); padding: 0 20px; box-sizing: border-box; overflow: hidden; }
+  body.has-bar .navbar .logo-full { width: 114px; height: 26px; }
+  /* 메뉴 틀 */
+  html body.has-bar .menu-items { position: fixed; top: 0; left: var(--side-x); right: auto; bottom: 0; z-index: 45; width: var(--side-w) !important; padding: calc(var(--head-h) + 32px) 0 0 !important; transform: none !important; transition: none; box-shadow: none !important; border: 0; background: transparent; overflow-x: hidden; overflow-y: auto; scrollbar-width: thin; }
+  /* 미국 증시 · 한국 증시 줄 · 그 아래 구분선 = PC 메뉴에서 뺌(시장 전환은 머리 줄 버튼) */
+  body.has-bar .menu-items .menu-mk { display: none; }
+  /* 줄 — 글자 14 */
+  body.has-bar .menu-items .menu-row, body.has-bar .menu-items .menu-acc { border-bottom: 0; padding: 0 8px; }
+  body.has-bar .menu-items .menu-row + .menu-row, body.has-bar .menu-items .menu-acc, body.has-bar .menu-items .menu-acc + .menu-row { margin-top: 2px; }
+  body.has-bar .menu-items .menu-past { display: none; }   /* 지난 리포트 · 지난 시황 · 지난 발언 = PC 메뉴에서 뺌(사용자 결정 12-22) */
+  body.has-bar .menu-items .menu-row .nav-item, body.has-bar .menu-items .menu-acc summary { gap: 10px; height: 38px; padding: 0 12px !important; border-radius: 8px; font-size: 14px !important; line-height: 20px !important; font-weight: 500; white-space: nowrap; }
+  body.has-bar .menu-items .menu-row .nav-item:hover, body.has-bar .menu-items .menu-acc summary:hover, body.has-bar .menu-items .menu-acc-b .nav-item:hover { background: #F1F5F9; }
+  body.has-bar .menu-items .nav-item.is-here { background: #F1F5F9; box-shadow: none; font-weight: 700; }
+  body.has-bar .menu-items .mi { width: 18px; height: 18px; }
+  body.has-bar .menu-items .menu-acc .mc { width: 16px; height: 16px; }
+  body.has-bar .menu-items .menu-acc-b { padding: 2px 0 4px; }
+  body.has-bar .menu-items .menu-acc-b .nav-item { padding: 7px 12px 7px 40px !important; border-radius: 8px; font-size: 13px !important; line-height: 20px !important; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  /* 맨 아래 = 소개 · 이용약관 · 개인정보처리방침 · 문의 */
+  body.has-bar .menu-items .menu-site { justify-content: flex-start; margin-top: auto; padding: 12px 16px 14px; border-top: 1px solid var(--border); row-gap: 2px; }
+  body.has-bar .menu-items .menu-site a { padding: 0; font-size: 12px; line-height: 18px; }
+  body.has-bar .menu-items .menu-site i { display: inline; padding: 0 4px; font-size: 12px; line-height: 18px; }
+  body.has-bar[data-home-mkt] .menu-items .menu-site { display: none; }   /* 홈 = 푸터에 같은 링크 줄(소개 · 이용약관 · 개인정보처리방침 · 문의)이 있어 메뉴에서 뺌. 상세 화면 푸터엔 그 줄이 없어 메뉴에 둔다 */
+}

@@ -151,7 +151,8 @@ def records_card(rows, show=2):
     """Newfact 기록 — 줄 = (이름, 지난 상태 | None, 지금 상태, 풀이, 주소). 앞 두 줄 + 나머지는 카드 아래 더 보기."""
     shown = "".join(trend_row(*x[:4], i == 0, x[4] if len(x) > 4 else None) for i, x in enumerate(rows[:show]))
     more = "".join(trend_row(*x[:4], i == 0, x[4] if len(x) > 4 else None) for i, x in enumerate(rows[show:]))
-    return dk.fold_card(shown, more, f"{len(rows) - show}개 더 보기") if more else SR.white_card(shown)
+    out = dk.fold_card(shown, more, f"{len(rows) - show}개 더 보기") if more else SR.white_card(shown)
+    return out.replace('data-grid="2"', 'data-grid="2" data-pc-col="1"')   # PC(901 이상) = 1열(12-23 결정) — 폰 · 태블릿은 그대로
 
 
 def cum(xs):
