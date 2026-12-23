@@ -30,19 +30,20 @@ _flag = lambda m: (MM.FLAG_US if m == "us" else MM.FLAG_KR).replace("mf-us", "bd
 # 위쪽 탭 = 토론방 — (열쇠, 이름, 아이콘). 탭 글자 = 이름 / 토론방 두 줄. 아이콘 = 국기 · 테마 하단 메뉴 아이콘 · 디자인 키트 신문
 
 
-def _box(vb, w, g):
-    """증시 전망 페이지 제목 아이콘 꼴 = 청록 #0E7490 둥근 네모 + 흰 그림(그림 = 상자의 2/3) — 18 → 24 로 키움(모서리 4 → 5)."""
-    return (f'<span class="bd-box"><svg viewBox="0 0 {vb} {vb}" width="16" height="16" fill="none" stroke="currentColor" stroke-width="{w}" '
+def _box(vb, w, g, bg):
+    """증시 전망 페이지 제목 아이콘 꼴 = 색 면 둥근 네모 + 흰 그림(그림 = 상자의 2/3) — 18 → 24 로 키움(모서리 4 → 5).
+    색 = 방마다 다르게, 테마에 이미 있는 기능 색: 종목 #6D28D9(홈 시총 TOP 10) · 핫이슈 #E8710A · 증시전망 #0E7490 · 뉴스 #475569(홈 주요 뉴스)."""
+    return (f'<span class="bd-box" style="background:{bg};"><svg viewBox="0 0 {vb} {vb}" width="16" height="16" fill="none" stroke="currentColor" stroke-width="{w}" '
             f'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">{g}</svg></span>')
 
 
 # 위쪽 탭 = 토론방 — (열쇠, 이름, 아이콘). 탭 글자 = 이름 / 토론방 두 줄. 전체 = 아이콘 없음 · 한국 · 미국 = 둥근 국기 · 나머지 = 증시 전망 아이콘 꼴
 ROOMS = [("all", "전체", ""),
          ("kr", "한국증시", _flag("kr")), ("us", "미국증시", _flag("us")),
-         ("stock", "종목", _box(24, 2.4, "<path d='M4 20h16'/><path d='M7.5 16v-5M12 16V6M16.5 16v-8'/>")),
-         ("issue", "핫이슈", _box(24, 2.2, mi.ICON["hot"])),
-         ("forecast", "증시전망", _box(16, 1.6, '<path d="M8 2v12M4.5 14h7"/><path d="M2.5 5h11"/><path d="M4 5 2 9.5h4L4 5zM12 5l-2 4.5h4L12 5z"/>')),   # 증시 전망 페이지 제목 아이콘 그대로
-         ("news", "뉴스", _box(16, 1.6, dk.ICON_GLYPHS["news"]))]
+         ("stock", "종목", _box(24, 2.4, "<path d='M4 20h16'/><path d='M7.5 16v-5M12 16V6M16.5 16v-8'/>", "#6D28D9")),
+         ("issue", "핫이슈", _box(24, 2.2, mi.ICON["hot"], "#E8710A")),
+         ("forecast", "증시전망", _box(16, 1.6, '<path d="M8 2v12M4.5 14h7"/><path d="M2.5 5h11"/><path d="M4 5 2 9.5h4L4 5zM12 5l-2 4.5h4L12 5z"/>', "#0E7490")),   # 증시 전망 페이지 제목 아이콘 그대로
+         ("news", "뉴스", _box(16, 1.6, dk.ICON_GLYPHS["news"], "#475569"))]
 ROOM_NAME = {k: n for k, n, _ in ROOMS}
 # 댓글이 달린 곳 — (자리, 글 이름, 그 글의 댓글 보기). 꼬리표 = 자리 이름(짧게 · 띄어쓰기 없이), 종목은 종목 이름
 WHERE = {
@@ -102,7 +103,7 @@ def rooms():
     """위쪽 탭 = 외곽선 탭(콘텐츠 탭 테두리 1.5 · 고른 칸 = 검정 테두리 굵게), 칸마다 아이콘 + 두 줄(`한국증시` / `토론방`). 넘치면 옆으로 밀림."""
     return ('<div class="bd-rooms" role="tablist" aria-label="토론방">'
             + "".join(f'<button class="bd-room" type="button" role="tab" data-room-pick="{k}" aria-selected="{str(k == "all").lower()}">'
-                      + (f'<span class="bd-ico">{ico}</span>' if ico else "") + f'<span class="bd-nm">{n}<br>토론방</span></button>' for k, n, ico in ROOMS)
+                      + (f'<span class="bd-ico">{ico}</span>' if ico else "") + f'<span class="bd-nm">{n}<small>토론방</small></span></button>' for k, n, ico in ROOMS)
             + '</div>')
 
 
@@ -113,11 +114,15 @@ CSS = """<style>
 .bd-room{flex:none;display:flex;align-items:center;gap:8px;margin:0;padding:8px 14px 8px 10px;border:1.5px solid #E2E8F0;border-radius:10px;background:#fff;font:inherit;color:#4B5563;text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent;}
 .bd-room[aria-selected="true"]{border-color:#111;color:#111;}
 .bd-room[aria-selected="true"] .bd-nm{font-weight:700;}
+.bd-room[aria-selected="true"] .bd-nm small{font-weight:400;}
 .bd-ico{flex:none;display:flex;width:24px;height:24px;}
 .bd-ico>svg{width:24px;height:24px;}
-.bd-box{display:flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:5px;background:#0E7490;color:#fff;}
+.bd-box{display:flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:5px;color:#fff;}
 .bd-room:not(:has(.bd-ico)){padding-left:14px;}
 .bd-nm{display:block;font-size:15px;line-height:20px;font-weight:400;white-space:nowrap;}
+.bd-nm small{display:block;font-size:12px;line-height:16px;font-weight:400;color:#6B7280;}   /* 둘째 줄 `토론방` = 작게 */
+/* 라벨 = 전체 토론방에서만, 종목 토론방은 종목 이름 라벨만 남김 — 다른 방은 다 같은 곳이라 뺌 */
+.bd-list[data-cur]:not([data-cur="all"]):not([data-cur="stock"]) .bd-tag{display:none;}
 /* 꼬리표 = 어디에 달린 댓글(뉴스 라벨 꼴) — 누르면 그 글의 댓글 보기 */
 .comments .bd-tag{display:inline-block;margin:0 0 10px;padding:4px 6px 3px;border-radius:4px;background:#F3F4F6;font-size:14px;line-height:1;font-weight:400;color:#4B5563;text-decoration:none;white-space:nowrap;}   /* 회색 면 라벨(외곽선 없음, 내 프로필 `어느 글` 라벨 색) · 글자 = 뉴스 라벨 dk.pill 14px */
 .cc-page.bd-page{margin-top:6px;}
@@ -144,7 +149,7 @@ JS = """<script>(function(){
 var q=function(s,r){return (r||document).querySelector(s);},qa=function(s,r){return [].slice.call((r||document).querySelectorAll(s));};
 var list=q('.bd-list'),all=qa('li.cv-item',list),btn=q('[data-bdmore]'),num=q('.bd-h .cc-n'),TOTAL=__TOTAL__,room='all',shown=__SHOW__,STEP=__STEP__;
 function fmt(n){return String(n).replace(/\\B(?=(\\d{3})+(?!\\d))/g,',');}
-function draw(){qa('.bd-add',list).forEach(function(x){x.remove();});
+function draw(){qa('.bd-add',list).forEach(function(x){x.remove();});list.setAttribute('data-cur',room);
 var m=all.filter(function(li){return room==='all'||li.getAttribute('data-room')===room;}),t=TOTAL[room];
 all.forEach(function(li){li.hidden=true;});m.slice(0,shown).forEach(function(li){li.hidden=false;});
 for(var i=m.length;i<shown&&i<t;i++){var c=m[i%m.length].cloneNode(true);c.hidden=false;c.classList.add('bd-add');list.appendChild(c);}   /* 목업: 예시가 모자라면 돌려 붙임(실서비스 = 다음 10개를 받아 옴) */
