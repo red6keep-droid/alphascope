@@ -31,9 +31,9 @@ _flag = lambda m: (MM.FLAG_US if m == "us" else MM.FLAG_KR).replace("mf-us", "bd
 
 
 def _box(vb, w, g, bg):
-    """증시 전망 페이지 제목 아이콘 꼴 = 색 면 둥근 네모 + 흰 그림(그림 = 상자의 2/3) — 18 → 24 로 키움(모서리 4 → 5).
+    """증시 전망 페이지 제목 아이콘 꼴 = 색 면 둥근 네모 + 흰 그림(그림 = 상자의 2/3) — 상자 23 · 그림 15(모서리 5).
     색 = 방마다 다르게, 테마에 이미 있는 기능 색: 종목 #6D28D9(홈 시총 TOP 10) · 핫이슈 #E8710A · 증시전망 #0E7490 · 뉴스 #475569(홈 주요 뉴스)."""
-    return (f'<span class="bd-box" style="background:{bg};"><svg viewBox="0 0 {vb} {vb}" width="16" height="16" fill="none" stroke="currentColor" stroke-width="{w}" '
+    return (f'<span class="bd-box" style="background:{bg};"><svg viewBox="0 0 {vb} {vb}" width="15" height="15" fill="none" stroke="currentColor" stroke-width="{w}" '
             f'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">{g}</svg></span>')
 
 
@@ -126,13 +126,12 @@ body:has(.bd-rooms) .pr-sticky{border-bottom:0;}   /* 제목 줄 아래 구분�
 .bd-line{margin:14px 0 0;border-top:1px solid #E2E8F0;}
 .bd-room{flex:none;display:flex;align-items:center;gap:8px;margin:0;padding:8px 14px 8px 10px;border:1.5px solid #E2E8F0;border-radius:10px;background:#fff;font:inherit;color:#4B5563;text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent;}
 .bd-room[aria-selected="true"]{border-color:#111;color:#111;}
-.bd-room[aria-selected="true"] .bd-nm{font-weight:700;}
 .bd-room[aria-selected="true"] .bd-nm small{font-weight:400;}
-.bd-ico{flex:none;display:flex;width:24px;height:24px;}
-.bd-ico>svg{width:24px;height:24px;}
-.bd-box{display:flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:5px;color:#fff;}
+.bd-ico{flex:none;display:flex;width:23px;height:23px;}   /* 아이콘 = 24 의 약 95% → 정수 23 */
+.bd-ico>svg{width:23px;height:23px;}
+.bd-box{display:flex;align-items:center;justify-content:center;width:23px;height:23px;border-radius:5px;color:#fff;}
 .bd-room:not(:has(.bd-ico)){padding-left:14px;}
-.bd-nm{display:block;font-size:15px;line-height:20px;font-weight:400;white-space:nowrap;}
+.bd-nm{display:block;font-size:14px;line-height:20px;font-weight:700;white-space:nowrap;}
 .bd-nm small{display:block;font-size:12px;line-height:16px;font-weight:400;color:#6B7280;}   /* 둘째 줄 `토론방` = 작게 */
 /* 라벨 = 전체 토론방에서만, 종목 토론방은 종목 이름 라벨만 남김 — 다른 방은 다 같은 곳이라 뺌 */
 .bd-list[data-cur]:not([data-cur="all"]):not([data-cur="stock"]) .bd-tag{display:none;}
