@@ -352,12 +352,12 @@
     return '<li class="cv-item" data-id="' + it.id + '"><div class="cv-head"><span class="cm-avatar is-hidden"></span><span class="cv-hidden">삭제된 댓글입니다.</span></div>'
       + (n && link ? '<div class="cv-foot">' + replyLink(n, link) + '</div>' : '') + '</li>';
   }
-  function stock(sym, tag) { return sym ? (hooks.stockCard(sym, tag) || '') : ''; }
+  function stock(sym, tag, at) { return sym ? (hooks.stockCard(sym, tag, at) || '') : ''; }   // at = 글을 쓴 때(ms) → 그때 마지막 종가
   function item(it, link) {
     if (it.hidden || it.deleted) return goneRow(it, link);
     var n = it.replies || 0;
     return '<li class="cv-item" data-id="' + it.id + '">' + head(it)
-      + '<a class="cv-main" href="' + esc(link) + '"><div class="cv-title">' + esc(it.title || '') + '</div><p class="cv-text">' + rich(it.text) + '</p>' + stock(it.sym, 'span') + '</a>'
+      + '<a class="cv-main" href="' + esc(link) + '"><div class="cv-title">' + esc(it.title || '') + '</div><p class="cv-text">' + rich(it.text) + '</p>' + stock(it.sym, 'span', it.created) + '</a>'
       + '<div class="cv-foot">' + reacts(it) + replyLink(n, link) + '</div>' + menuBox(it) + '</li>';
   }
   function guard() {
@@ -767,24 +767,41 @@
   }
   function safeImg(u) { return /^https:\/\/(cdn\.jsdelivr\.net\/gh\/red6keep-droid\/alphascope@gh-pages\/images\/|img\.newfact\.app\/)[\w.\/-]+$/.test(u || '') ? u : ''; }
   // 종목 카드(목업 stock_card) — 이름 · 시장 · 그날 종가 · ▲▼ 등락. 그리는 자리엔 표시만 두고 자료가 오면 채운다
-  function defStockCard(sym, tag) { return /^[A-Z0-9][A-Z0-9.-]{0,11}$/.test(sym || '') ? '<span data-nf-stock="' + esc(sym) + '" data-tag="' + (tag === 'a' || tag === 'div' ? tag : 'span') + '"></span>' : ''; }
+  function defStockCard(sym, tag, at) { return /^[A-Z0-9][A-Z0-9.-]{0,11}$/.test(sym || '') ? '<span data-nf-stock="' + esc(sym) + '" data-tag="' + (tag === 'a' || tag === 'div' ? tag : 'span') + '"' + (at > 0 ? ' data-at="' + Math.floor(at) + '"' : '') + '></span>' : ''; }
+  // 글을 쓴 때의 가격(12-23 사용자) = 그때 이미 끝난 마지막 거래일 종가 — 한국 = 서울 15:30 · 미국 = 뉴욕 16:00 뒤에 썼으면 그날, 앞이면 전날까지.
+  // 일봉 = 간단 종목 파일 px(d0 + dd 날 수) · ETF 일봉 px/days. 일봉 범위 밖(1년 넘은 글)이면 null → 오늘 값 대신 카드를 가격 없이 두지 않고 그대로(드묾)
+  function closeAt(px, days, at, kr) {
+    var o = {}; new Intl.DateTimeFormat('en-CA', { timeZone: kr ? 'Asia/Seoul' : 'America/New_York', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' })
+      .formatToParts(new Date(at)).forEach(function (x) { o[x.type] = x.value; });
+    var day = o.year + '-' + o.month + '-' + o.day, after = +(o.hour + o.minute) >= (kr ? 1530 : 1600), i = days.length - 1;
+    while (i >= 0 && (after ? days[i] > day : days[i] >= day)) i--;
+    if (i < 0) return null;
+    return { c: px[i], d: days[i], chg: { '1d': i > 0 && px[i - 1] ? (px[i] / px[i - 1] - 1) * 100 : null } };
+  }
+  function quickDays(j) {
+    if (!j.d0 || !Array.isArray(j.dd)) return [];
+    var t0 = Date.parse(j.d0 + 'T00:00:00Z');
+    return j.dd.map(function (n) { return new Date(t0 + n * 864e5).toISOString().slice(0, 10); });
+  }
   // 시장 이름 = 검색 목록(names.json)의 상장 거래소 ex — 뉴욕증권거래소 계열(NYSE · NYSE Arca · NYSE American)은 `뉴욕`. 모르면 나라만
   var MKT = { NASDAQ: '나스닥', NYSE: '뉴욕', ARCA: '뉴욕', AMEX: '뉴욕', CBOE: 'Cboe', KOSPI: '코스피', KOSDAQ: '코스닥' };
   function mktName(ex, kr) { return MKT[ex] || (kr ? '한국' : '미국'); }
-  function cardData(sym, nm) {   // 종목 = 간단 종목 파일 · ETF = ETF 페이지 일봉(맨 위 그래프와 같은 길) — 같은 모양 {c, d, chg}
-    if (nm.x !== 1) return quickOf(sym);
+  function cardData(sym, nm, at) {   // 종목 = 간단 종목 파일 · ETF = ETF 페이지 일봉(맨 위 그래프와 같은 길) — 같은 모양 {c, d, chg}. at 이 있으면 그때 종가
+    var kr = /^\d{6}$/.test(sym);
+    if (nm.x !== 1) return quickOf(sym).then(function (j) { var a = at && Array.isArray(j.px) ? closeAt(j.px, quickDays(j), at, kr) : null; return a ? Object.assign({}, j, a) : j; });
     return etfSeries(sym).then(function (s) {
       var px = s.px || [], n = px.length;
       if (n < 2) throw new Error('short');
-      return { c: px[n - 1], d: (s.days || [])[n - 1] || '', chg: { '1d': (px[n - 1] / px[n - 2] - 1) * 100 } };
+      var a = at ? closeAt(px, s.days || [], at, kr) : null;
+      return a || { c: px[n - 1], d: (s.days || [])[n - 1] || '', chg: { '1d': (px[n - 1] / px[n - 2] - 1) * 100 } };
     });
   }
   function fillStock(el) {
     el.setAttribute('data-busy', '');
-    var sym = el.getAttribute('data-nf-stock'), tag = el.getAttribute('data-tag'), nm = {};
+    var sym = el.getAttribute('data-nf-stock'), tag = el.getAttribute('data-tag'), at = +el.getAttribute('data-at') || 0, nm = {};
     names().catch(function () { return { by: {} }; }).then(function (d) {
       nm = d.by[sym.toUpperCase()] || {};
-      return cardData(sym, nm);
+      return cardData(sym, nm, at);
     }).then(function (j) {
       var kr = /^\d{6}$/.test(sym);
       var pct = j.chg && typeof j.chg['1d'] === 'number' ? j.chg['1d'] : null, up = (pct || 0) >= 0;
@@ -1696,11 +1713,11 @@
         var host = D.createElement('div'); root.textContent = ''; root.appendChild(host);
         var n = p.replies != null ? p.replies : reps.length;
         var top = (p.hidden || p.deleted) ? '<ol class="cv-list">' + goneRow(p, '') + '</ol>'
-          : head(p) + menuBox(p) + plab + '<h1 class="cv-ptitle">' + esc(p.title || '') + '</h1><p class="cv-ptext">' + rich(p.text) + '</p>' + stock(p.sym, 'a')
+          : head(p) + menuBox(p) + plab + '<h1 class="cv-ptitle">' + esc(p.title || '') + '</h1><p class="cv-ptext">' + rich(p.text) + '</p>' + stock(p.sym, 'a', p.created)
             + '<div class="cv-big-react">' + reacts(p) + '</div>';
         var rows = reps.map(function (r) {
           if (r.hidden || r.deleted) return goneRow(r, '');
-          return '<li class="cv-item" data-id="' + r.id + '">' + head(r) + '<p class="cv-text">' + rich(r.text) + '</p>' + stock(r.sym, 'a') + '<div class="cv-foot">' + reacts(r) + '</div>' + menuBox(r) + '</li>';
+          return '<li class="cv-item" data-id="' + r.id + '">' + head(r) + '<p class="cv-text">' + rich(r.text) + '</p>' + stock(r.sym, 'a', r.created) + '<div class="cv-foot">' + reacts(r) + '</div>' + menuBox(r) + '</li>';
         }).join('');
         var me = ME && ME.nick ? '<div class="cv-me"><a class="cv-me-av" href="' + esc(meUrl()) + '" aria-label="내 프로필">' + avatar({ ava: ME.ava, nick: ME.nick, owner: ME.owner }) + '</a>'
           + '<a class="cm-name cv-me-link" href="' + esc(meUrl()) + '" aria-label="내 프로필">' + esc(ME.nick) + '</a><button class="cv-me-set" type="button" data-go="pset" aria-label="프로필 편집">' + GEAR + '</button></div>' : '';
