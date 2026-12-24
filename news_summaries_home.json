@@ -3305,14 +3305,15 @@
  },
  "f1720422d77e": {
   "lines": [
-   "골드만삭스 주가 하락"
+   "골드만삭스 주가 반등 조건 분석"
   ],
   "tags": [
    null
   ],
   "model": "gemini-3.5-flash-lite",
-  "at": "2026-12-23T21:46:52.940039+00:00",
-  "n_src": 346
+  "at": "2026-12-24T12:46:57.265972+00:00",
+  "n_src": 346,
+  "retry": true
  },
  "26538d01f9f0": {
   "lines": [
@@ -3439,6 +3440,154 @@
   ],
   "model": "groq:qwen/qwen3.8-27b",
   "at": "2026-12-23T21:46:59.543023+00:00",
+  "n_src": 900
+ },
+ "fa1f5772f5d0": {
+  "lines": [
+   "12명의 익명 임원이 참여한 스포츠 및 미디어 산업 전망 발표",
+   "파라마운트의 워너브라더스디스커버리 인수 성사",
+   "NCAA 농구 토너먼트 참가 팀 68개에서 76개로 확대",
+   "대학 미식축구 플레이오프 본선 진출 팀 12개에서 24개로 증가"
+  ],
+  "tags": [
+   {
+    "scope": "sector",
+    "tickers": [],
+    "sector": "XLC",
+    "issue": "OTHER",
+    "dir": "neutral",
+    "stage": "done"
+   },
+   {
+    "scope": "sector",
+    "tickers": [],
+    "sector": "XLC",
+    "issue": "CORP_EVENT",
+    "dir": "positive",
+    "stage": "done"
+   },
+   {
+    "scope": "sector",
+    "tickers": [],
+    "sector": "XLC",
+    "issue": "OTHER",
+    "dir": "positive",
+    "stage": "done"
+   },
+   {
+    "scope": "sector",
+    "tickers": [],
+    "sector": "XLC",
+    "issue": "OTHER",
+    "dir": "positive",
+    "stage": "done"
+   }
+  ],
+  "model": "gemini-3.5-flash-lite",
+  "at": "2026-12-24T12:46:55.570929+00:00",
+  "n_src": 900
+ },
+ "8695fe737934": {
+  "lines": [
+   "인공지능 붐으로 인한 한국 반도체 및 엔터테인먼트 산업 재편",
+   "6월 3일 지방선거 방송에서 생성형 인공지능 그래픽 활용",
+   "2026년 인공지능 열풍으로 인한 코스피 지수 상승 랠리 발생"
+  ],
+  "tags": [
+   {
+    "scope": "sector",
+    "tickers": [],
+    "sector": "SMH",
+    "issue": "AI_CAPEX",
+    "dir": "positive",
+    "stage": "done"
+   },
+   {
+    "scope": "sector",
+    "tickers": [],
+    "sector": "XLC",
+    "issue": "AI_CAPEX",
+    "dir": "neutral",
+    "stage": "done"
+   },
+   {
+    "scope": "market",
+    "tickers": [],
+    "sector": null,
+    "issue": "MARKET_STRUCTURE",
+    "dir": "neutral",
+    "stage": "done",
+    "price": true
+   }
+  ],
+  "model": "gemini-3.5-flash-lite",
+  "at": "2026-12-24T12:46:55.570929+00:00",
+  "n_src": 900
+ },
+ "4713f1e209af": {
+  "lines": [
+   "영국 북해 로즈뱅크 유전 시추 허가 여부 결정 내년으로 연기",
+   "도널드 트럼프 미국 대통령의 영국 북해 유전 개방 촉구"
+  ],
+  "tags": [
+   {
+    "scope": "sector",
+    "tickers": [],
+    "sector": "XLE",
+    "issue": "REGULATION",
+    "dir": "uncertain",
+    "stage": "talk"
+   },
+   {
+    "scope": "sector",
+    "tickers": [],
+    "sector": "XLE",
+    "issue": "OIL_ENERGY",
+    "dir": "positive",
+    "stage": "talk"
+   }
+  ],
+  "model": "gemini-3.5-flash-lite",
+  "at": "2026-12-24T12:46:55.570929+00:00",
+  "n_src": 900
+ },
+ "6e6d2ee5b509": {
+  "lines": [
+   "프린시펄 파이낸셜 그룹 사이버 공격 12일 중단",
+   "바이낸스 암호화폐 해킹 63억 달러 기록",
+   "싱가포르 창이공항 승객 여권 정보 170만 건 유출"
+  ],
+  "tags": [
+   null,
+   null,
+   {
+    "scope": "sector",
+    "tickers": [],
+    "sector": "XLI",
+    "issue": "CORP_EVENT",
+    "dir": "negative",
+    "stage": "done"
+   }
+  ],
+  "model": "gemini-3.5-flash-lite",
+  "at": "2026-12-24T12:46:57.265972+00:00",
+  "n_src": 900
+ },
+ "417c3848475b": {
+  "lines": [
+   "비트마인 올해 주가 약 51% 하락",
+   "이더리움 가격 올해 48% 하락",
+   "톰 리 비트마인 보상 패키지 1억 8800만 달러 공시",
+   "비트마인 이더리움 미실현 손실 110억 달러 추정"
+  ],
+  "tags": [
+   null,
+   null,
+   null,
+   null
+  ],
+  "model": "gemini-3.5-flash-lite",
+  "at": "2026-12-24T12:46:57.265972+00:00",
   "n_src": 900
  }
 }
