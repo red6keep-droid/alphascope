@@ -1,284 +1,4 @@
 {
- "49687c54f018": {
-  "lines": [
-   "영국 중앙은행의 기준금리 4% 동결",
-   "금리 유지 찬성 5명 반대 4명의 투표 결과"
-  ],
-  "tags": [
-   {
-    "scope": "market",
-    "tickers": [],
-    "sector": null,
-    "issue": "RATES_FED",
-    "dir": "neutral",
-    "stage": "done"
-   },
-   {
-    "scope": "market",
-    "tickers": [],
-    "sector": null,
-    "issue": "RATES_FED",
-    "dir": "neutral",
-    "stage": "done"
-   }
-  ],
-  "model": "gemini-3.5-flash-lite",
-  "at": "2026-12-17T12:49:10.785418+00:00",
-  "n_src": 900
- },
- "8b86f33b08e3": {
-  "lines": [
-   "모더나와 머크의 방광암 백신 임상시험 진행"
-  ],
-  "tags": [
-   null
-  ],
-  "model": "gemini-3.5-flash-lite",
-  "at": "2026-12-17T12:49:10.785418+00:00",
-  "n_src": 900
- },
- "5b16ac180105": {
-  "lines": [
-   "유럽연합 집행위원회의 틱톡에 대한 20억 달러 벌금 부과"
-  ],
-  "tags": [
-   {
-    "scope": "sector",
-    "tickers": [],
-    "sector": "XLC",
-    "issue": "REGULATION",
-    "dir": "negative",
-    "stage": "done"
-   }
-  ],
-  "model": "gemini-3.5-flash-lite",
-  "at": "2026-12-17T12:49:10.785418+00:00",
-  "n_src": 900
- },
- "8df39a17b77d": {
-  "lines": [
-   "금융권 AI 기반 사이버 공격 증가로 연준 시스템 안전성 우려"
-  ],
-  "tags": [
-   {
-    "scope": "market",
-    "tickers": [],
-    "sector": null,
-    "issue": "REGULATION",
-    "dir": "negative",
-    "stage": "done"
-   }
-  ],
-  "model": "groq:qwen/qwen3.8-27b",
-  "at": "2026-12-17T12:50:09.165542+00:00",
-  "n_src": 900
- },
- "133f9732abc0": {
-  "lines": [
-   "미 공항 터미널 수십억 달러 규모 리모델링 진행",
-   "연방 데이터 기준 항공 지연 시간 20년 전 대비 개선 안 돼"
-  ],
-  "tags": [
-   {
-    "scope": "sector",
-    "tickers": [],
-    "sector": "XLI",
-    "issue": "OTHER",
-    "dir": "neutral",
-    "stage": "done"
-   },
-   {
-    "scope": "sector",
-    "tickers": [],
-    "sector": "XLI",
-    "issue": "OTHER",
-    "dir": "negative",
-    "stage": "done"
-   }
-  ],
-  "model": "groq:qwen/qwen3.8-27b",
-  "at": "2026-12-17T12:50:09.165542+00:00",
-  "n_src": 900
- },
- "da3c8056a7cf": {
-  "lines": [
-   "신생 사이버보안 기업 AI 공격 대응 솔루션 개발",
-   "크라우드스트라이크 팔로알토네트웍스 인프라 보안 집중"
-  ],
-  "tags": [
-   {
-    "scope": "sector",
-    "tickers": [],
-    "sector": "XLK",
-    "issue": "AI_CAPEX",
-    "dir": "positive",
-    "stage": "done"
-   },
-   null
-  ],
-  "model": "groq:qwen/qwen3.8-27b",
-  "at": "2026-12-17T12:50:09.165542+00:00",
-  "n_src": 900
- },
- "b36760eaca68": {
-  "lines": [
-   "스텔란티스 주가 연초 이후 72% 이상 하락",
-   "스텔란티스 시가총액 약 80억 달러 기록",
-   "르노 시가총액 약 80억 유로 기록",
-   "스텔란티스 북미 공장 일시 가동 중단 계획"
-  ],
-  "tags": [
-   null,
-   null,
-   {
-    "scope": "sector",
-    "tickers": [],
-    "sector": "XLY",
-    "issue": "MARKET_STRUCTURE",
-    "dir": "neutral",
-    "stage": "done",
-    "price": true
-   },
-   null
-  ],
-  "model": "gemini-3.5-flash-lite",
-  "at": "2026-12-17T12:50:15.000313+00:00",
-  "n_src": 900
- },
- "d98c24c54f1e": {
-  "lines": [
-   "아마존 배달 법안 표결 목요일 오전 예정",
-   "아마존 5달러 추가 요금 부과 및 운영 이전 위협",
-   "아마존 직원 5000명 일자리 상실 가능성"
-  ],
-  "tags": [
-   {
-    "scope": "stock",
-    "tickers": [
-     "AMZN"
-    ],
-    "sector": "XLY",
-    "issue": "REGULATION",
-    "dir": "neutral",
-    "stage": "talk"
-   },
-   {
-    "scope": "stock",
-    "tickers": [
-     "AMZN"
-    ],
-    "sector": "XLY",
-    "issue": "REGULATION",
-    "dir": "negative",
-    "stage": "talk"
-   },
-   {
-    "scope": "stock",
-    "tickers": [
-     "AMZN"
-    ],
-    "sector": "XLY",
-    "issue": "GROWTH_JOBS",
-    "dir": "negative",
-    "stage": "talk"
-   }
-  ],
-  "model": "gemini-3.5-flash-lite",
-  "at": "2026-12-17T12:50:15.000313+00:00",
-  "n_src": 900
- },
- "90185e009aca": {
-  "lines": [
-   "등록 유권자 80% 정부의 민간 기업 최고경영자 선정 개입 부적절 응답",
-   "등록 유권자 16% 정부 개입 적절 응답",
-   "등록 유권자 4% 응답 유보"
-  ],
-  "tags": [
-   {
-    "scope": "market",
-    "tickers": [],
-    "sector": null,
-    "issue": "REGULATION",
-    "dir": "negative",
-    "stage": "done"
-   },
-   {
-    "scope": "market",
-    "tickers": [],
-    "sector": null,
-    "issue": "REGULATION",
-    "dir": "positive",
-    "stage": "done"
-   },
-   {
-    "scope": "market",
-    "tickers": [],
-    "sector": null,
-    "issue": "REGULATION",
-    "dir": "neutral",
-    "stage": "done"
-   }
-  ],
-  "model": "gemini-3.5-flash-lite",
-  "at": "2026-12-17T12:50:15.000313+00:00",
-  "n_src": 900
- },
- "9c87a9152abe": {
-  "lines": [
-   "모건스탠리가 2026년부터 2028년까지 데이터센터 자금의 절반 이상이 부채로 조달될 것으로 예상",
-   "대출기관들이 데이터센터 구축 및 부채 증가에 따른 자금 조달 기준을 상향",
-   "S&P글로벌레이팅스가 12월 1일 보고서를 통해 기업들의 대규모 자본 지배력과 현금 창출력에 의문 제기"
-  ],
-  "tags": [
-   null,
-   {
-    "scope": "sector",
-    "tickers": [],
-    "sector": "XLF",
-    "issue": "CREDIT_BANKS",
-    "dir": "negative",
-    "stage": "done"
-   },
-   {
-    "scope": "sector",
-    "tickers": [],
-    "sector": "XLK",
-    "issue": "EARNINGS",
-    "dir": "negative",
-    "stage": "done"
-   }
-  ],
-  "model": "gemini-3.5-flash-lite",
-  "at": "2026-12-17T12:50:20.486203+00:00",
-  "n_src": 900
- },
- "b47d0df4ac6b": {
-  "lines": [
-   "인도가 미국, 유럽연합, 캐나다와 무역 협정을 체결",
-   "나렌드라 모디 인도 총리가 수요일 EU와 자유무역협정 체결"
-  ],
-  "tags": [
-   {
-    "scope": "sector",
-    "tickers": [],
-    "sector": "XLI",
-    "issue": "TARIFF_TRADE",
-    "dir": "positive",
-    "stage": "done"
-   },
-   {
-    "scope": "sector",
-    "tickers": [],
-    "sector": "XLI",
-    "issue": "TARIFF_TRADE",
-    "dir": "positive",
-    "stage": "done"
-   }
-  ],
-  "model": "gemini-3.5-flash-lite",
-  "at": "2026-12-17T12:50:20.486203+00:00",
-  "n_src": 900
- },
  "29bde826c37b": {
   "lines": [
    "나이키 2분기 순이익 5억4300만 달러, 주당순이익 37센트 기록 (예상)",
@@ -3178,21 +2898,24 @@
  },
  "2208231b491b": {
   "lines": [
-   "CNBC 진행자 짐 크레이머의 종목 5개 추천"
+   "일라이릴리·아마존·애플 등 5개 종목 추천"
   ],
   "tags": [
    {
-    "scope": "sector",
-    "tickers": [],
+    "scope": "stock",
+    "tickers": [
+     "AMZN"
+    ],
     "sector": "XLY",
-    "issue": "OTHER",
+    "issue": "CORP_EVENT",
     "dir": "positive",
-    "stage": "done"
+    "stage": "talk"
    }
   ],
   "model": "gemini-3.5-flash-lite",
-  "at": "2026-12-23T12:47:17.184174+00:00",
-  "n_src": 900
+  "at": "2026-12-24T21:46:44.378429+00:00",
+  "n_src": 900,
+  "retry": true
  },
  "f246c4a7c62b": {
   "lines": [
@@ -3588,6 +3311,90 @@
   ],
   "model": "gemini-3.5-flash-lite",
   "at": "2026-12-24T12:46:57.265972+00:00",
+  "n_src": 900
+ },
+ "29484bdb313b": {
+  "lines": [
+   "아랍에미리트 투자자들의 트럼프 가문 암호화폐 은행 지분 49% 포기",
+   "민주당의 의회 조사 착수 움직임에 따른 아랍에미리트 측의 지분 철회"
+  ],
+  "tags": [
+   null,
+   null
+  ],
+  "model": "gemini-3.5-flash-lite",
+  "at": "2026-12-24T21:46:43.008842+00:00",
+  "n_src": 900
+ },
+ "f9f132ae2a8d": {
+  "lines": [
+   "크리스마스이브 증시 랠리로 상승 기록"
+  ],
+  "tags": [
+   {
+    "scope": "market",
+    "tickers": [],
+    "sector": null,
+    "issue": "MARKET_STRUCTURE",
+    "dir": "neutral",
+    "stage": "done",
+    "price": true
+   }
+  ],
+  "model": "gemini-3.5-flash-lite",
+  "at": "2026-12-24T21:46:43.008842+00:00",
+  "n_src": 361
+ },
+ "649b25d295bd": {
+  "lines": [
+   "인공지능 기반 사이버 공격 증가",
+   "퍼스트마크 캐피털의 사이버보안 분야 투자 확대"
+  ],
+  "tags": [
+   {
+    "scope": "sector",
+    "tickers": [],
+    "sector": "XLK",
+    "issue": "AI_CAPEX",
+    "dir": "negative",
+    "stage": "done"
+   },
+   {
+    "scope": "sector",
+    "tickers": [],
+    "sector": "XLK",
+    "issue": "AI_CAPEX",
+    "dir": "positive",
+    "stage": "done"
+   }
+  ],
+  "model": "gemini-3.5-flash-lite",
+  "at": "2026-12-24T21:46:43.008842+00:00",
+  "n_src": 900
+ },
+ "e837826bda1f": {
+  "lines": [],
+  "tags": [],
+  "model": "gemini-3.5-flash-lite",
+  "at": "2026-12-24T21:46:44.378429+00:00",
+  "n_src": 900
+ },
+ "2309d8279176": {
+  "lines": [
+   "크리스마스 영화 속 캐릭터들의 부상 사고 등장"
+  ],
+  "tags": [
+   {
+    "scope": "sector",
+    "tickers": [],
+    "sector": "XLF",
+    "issue": "OTHER",
+    "dir": "neutral",
+    "stage": "done"
+   }
+  ],
+  "model": "gemini-3.5-flash-lite",
+  "at": "2026-12-24T21:46:44.378429+00:00",
   "n_src": 900
  }
 }
