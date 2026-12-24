@@ -1,6 +1,9 @@
 """Newfact 캐릭터 소개 — 가상의 인물 목업 (2026-12-24, 인물 한 페이지 = 기획 6-1a절 정보 유형).
 
-    python experiments/comments/mock_personas.py   → output/mock_personas.html
+    python experiments/comments/mock_personas.py   → output/mock_personas.html · output/mock_personas_intro.html
+
+자기소개 글 시험(mock_personas_intro.html): personas.json 에 `intro` 칸이 있는 인물만 — 본인이 격식 있는 자리에서 쓰는 소개 글(합니다체).
+기록 칸을 빠짐없이 묶음 글 다섯(인사 · 이렇게 지냅니다 · 기억에 남는 일 · 한 달은 이렇게 씁니다 · 투자는 이렇게 합니다)에 녹인다.
 
 한 파일에 두 화면: 목록(그림 · 별명 · 나이 · 직업 · 사는 곳 · 성격 한 줄 · 투자법 한 줄) → 줄을 누르면 그 인물 한 페이지(#별명).
 인물 한 페이지 = 낱낱 칸(나이 · 소득 · 생활비 항목 · 고비 … )은 personas.json 에 기록으로만 두고, 화면은 묶음 글 넷으로 —
@@ -20,6 +23,7 @@ from char_intro import CROWN_BIG  # noqa: E402
 
 esc = MC.esc
 NAME = "mock_personas.html"
+NAME_INTRO = "mock_personas_intro.html"   # 자기소개 글 시험 — intro 칸이 있는 인물만
 
 # 줄바꿈 = 한글은 글자 단위 · 숫자 · 영문은 통째(word-break:normal). 문단 글자 = 지금 소개 페이지(16 / 26)
 CSS = """<style>
@@ -71,12 +75,12 @@ def load():
 
 
 def man(v):
-    """만 원 단위 수 → `480만 원` · `1억 2,000만 원` · `0원`."""
+    """만 원 단위 수 → `480만원` · `1억 2,000만원` · `0원` (금액은 `원` 을 붙여 쓴다)."""
     v = int(v)
     if v == 0:
         return "0원"
     eok, rest = divmod(v, 10000)
-    return (f"{eok}억 " if eok else "") + (f"{rest:,}만 원" if rest else "원")
+    return (f"{eok}억 " if eok else "") + (f"{rest:,}만원" if rest else "원")
 
 
 def check_money(doc):
@@ -137,12 +141,71 @@ def one(p):
             f'<div class="pc-h">모의투자 성적</div>{slot}</section>')
 
 
-def body(doc):
+def level_intro(p):
+    """자기소개 글 머리 둘째 줄 — 경험이 없으면 `주식은 이번이 처음`."""
+    y = p["exp_years"]
+    return f'{f"주식 경험 {y}년" if y else "주식은 이번이 처음"} · 투자 지식 {KNOW[p["know"]]}'
+
+
+def money_line_intro(m):
+    """자기소개 글의 살림 숫자 문장 — 소득 · 생활비 항목마다 · 저축 항목마다 · 투자에 넣는 금액(기록 칸 money 에서 만든다)."""
+    per = "한 해" if m["unit"] == "연" else "한 달"
+    living = ", ".join(f"{k}에 {man(a)}" for k, a in m["living"])
+    saving = ", ".join(f"{k}에 {man(a)}" for k, a in m["saving"])
+    save = f"{saving}을 저축하고" if saving else "저축은 따로 하지 않고"
+    tail = f'남는 {man(m["invest"])}을 투자에 넣습니다.' if m["invest"] else "투자에 새로 넣는 금액은 없습니다."
+    return f'{per} {m.get("label", "소득")}은 {man(m["income"])}입니다. {living}을 씁니다. {save}, {tail}'
+
+
+def head_intro(p):
+    """자기소개 글 머리 — 나이 · 성별 · 직업 · 사는 곳 / 주식 경험 · 투자 지식 (목록 줄 · 인물 페이지가 같이 쓴다)."""
+    return (f'<small>{p["age"]}세 · {esc(p["sex"])} · {esc(p["job"])} · {esc(p["home"])}</small>'
+            f'<small>{level_intro(p)}</small>')
+
+
+def row_intro(p):
+    """자기소개 글 목록 한 줄."""
+    t = p["intro"]
+    return (f'<a class="pc-row" href="#{esc(p["name"])}">{persona_avatar(p)}<div class="pc-name"><b>{esc(p["name"])}{CROWN_BIG}</b>'
+            f'{head_intro(p)}<em>{esc(t["trait"])}</em><span class="pc-chip">{esc(t["line"])}</span></div></a>')
+
+
+def one_intro(p):
+    """자기소개 글 한 페이지 — 기록 칸 전부를 묶음 글 다섯에 녹인다(글 = personas.json intro, 살림 숫자만 코드가 만든다)."""
+    t, per = p["intro"], ("한 해는" if p["money"]["unit"] == "연" else "한 달은")
+    head = (f'<div class="pc-head">{persona_avatar(p)}<div class="pc-name"><span class="pc-fic">가상의 인물</span><br>'
+            f'<b>{esc(p["name"])}{CROWN_BIG}</b>{head_intro(p)}</div></div>')
+    slot = '<div class="pc-slot">모의투자 수익률 · 같은 기간 지수 · 보유 종목 · 최근 거래 — 정산 코드를 만든 뒤 이 자리에 (목업 자리 표시)</div>'
+    return (f'<section class="pc-one" id="{esc(p["name"])}"><a class="pc-back" href="#">‹ 캐릭터 목록</a>{head}'
+            f'<div class="pc-trait">{esc(t["trait"])}</div><p class="pc-story">{esc(t["hello"])}</p>'
+            f'<div class="pc-h">이렇게 지냅니다</div><p class="pc-story">{esc(t["life"])}</p>'
+            f'<div class="pc-h">기억에 남는 일</div><p class="pc-story">{esc(t["path"])}</p>'
+            f'<div class="pc-h">{per} 이렇게 씁니다</div><p class="pc-story">{esc(money_line_intro(p["money"]))} {esc(t["money"])}</p>'
+            f'<div class="pc-h">투자는 이렇게 합니다</div><div class="pc-chip">{esc(t["line"])}</div>'
+            f'<p class="pc-story">{esc(t["invest"])}</p>'
+            f'<div class="pc-h">모의투자 성적</div>{slot}</section>')
+
+
+def body(doc, intro=False):
     ppl = sorted(doc["people"], key=lambda p: p["age"])   # 목록 = 나이 순(어린 사람부터)
+    if intro:
+        ppl = [p for p in ppl if p.get("intro")]
+    top, row_f, one_f = (doc["intro_top"], row_intro, one_intro) if intro else (doc["top"], row, one)
     return (f'<div class="pc-wrap" data-design="2" style="font-family:var(--report-font);">{CSS}'
-            f'<p class="pc-top">{esc(doc["top"])}</p><div class="pc-list">' + "".join(row(p) for p in ppl) + "</div>"
-            + "".join(one(p) for p in ppl) + JS
+            f'<p class="pc-top">{esc(top)}</p><div class="pc-list">' + "".join(row_f(p) for p in ppl) + "</div>"
+            + "".join(one_f(p) for p in ppl) + JS
             + '<style>.post-shell .post-nav,.post-shell.ends-text .post-nav{border-bottom:0 !important;}</style></div>')
+
+
+def build(doc, name, title, intro=False):
+    page = open(MC.BASE, encoding="utf-8").read()
+    page = re.sub(r'(<h3 class="post-title">)[^<]*(</h3>)', lambda m: m.group(1) + "Newfact 캐릭터" + m.group(2), page, count=1)
+    op = '<div class="post-body entry-content">'
+    a = page.index(op) + len(op)
+    e = page.index('</div><div class="post-share-buttons', a)
+    page = page[:a] + MC.CSS + body(doc, intro) + page[e:]
+    page = re.sub(r"<title>[^<]*</title>", f"<title>{title}</title>", page, count=1)
+    MC.write_out(name, page)
 
 
 def main():
@@ -151,17 +214,12 @@ def main():
     if bad:
         print("[personas] 돈 살림 셈이 안 맞음:\n  " + "\n  ".join(bad))
         sys.exit(1)
-    page = open(MC.BASE, encoding="utf-8").read()
-    page = re.sub(r'(<h3 class="post-title">)[^<]*(</h3>)', lambda m: m.group(1) + "Newfact 캐릭터" + m.group(2), page, count=1)
-    op = '<div class="post-body entry-content">'
-    a = page.index(op) + len(op)
-    e = page.index('</div><div class="post-share-buttons', a)
-    page = page[:a] + MC.CSS + body(doc) + page[e:]
-    page = re.sub(r"<title>[^<]*</title>", "<title>Newfact 캐릭터 인물 카드 — 목업</title>", page, count=1)
-    MC.write_out(NAME, page)
+    build(doc, NAME, "Newfact 캐릭터 인물 카드 — 목업")
+    build(doc, NAME_INTRO, "Newfact 캐릭터 자기소개 글 시험 — 목업", intro=True)
     ppl = doc["people"]
     print(f"[personas] {NAME} — {len(ppl)}명 · 남 {sum(p['sex'] == '남' for p in ppl)} 여 {sum(p['sex'] == '여' for p in ppl)}"
-          f" · 그림 없음 {sum(not p.get('avatar') for p in ppl)}명 · 돈 살림 셈 {len(ppl)}명 통과")
+          f" · 그림 없음 {sum(not p.get('avatar') for p in ppl)}명 · 돈 살림 셈 {len(ppl)}명 통과"
+          f" · 자기소개 글 {sum(bool(p.get('intro')) for p in ppl)}명")
 
 
 if __name__ == "__main__":
