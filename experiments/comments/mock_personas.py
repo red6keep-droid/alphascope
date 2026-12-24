@@ -51,7 +51,7 @@ CSS = """<style>
 .pc-trait{margin:16px 0 0;font-size:18px;line-height:28px;font-weight:700;color:#111;}
 .pc-one p.pc-story{margin:12px 0 0;font-size:16px;line-height:26px;color:#333;}
 .pc-text{margin:14px 0 0 -6px;}
-.pc-scene{margin:0 0 16px;}
+.pc-scene{margin:16px 0 0;}
 .pc-scene img{display:none;width:100%;height:auto;border-radius:12px;}
 .pc-scene img.is-on{display:block;}
 .pc-pick{display:flex;gap:8px;margin:8px 0 0;}
@@ -203,7 +203,7 @@ def intro_md(p):
 
 
 def scene_html(p):
-    """인물 페이지 맨 위 장면 그림 — intro.scenes(output/personas/ 아래 파일). 둘 이상이면 시안 고르기 단추(A안 · B안 — 목업 전용)."""
+    """인물 머리 줄 아래 · 한 줄 소개 위 장면 그림 — intro.scenes(output/personas/ 아래 파일). 둘 이상이면 시안 고르기 단추(A안 · B안 — 목업 전용)."""
     sc = p["intro"].get("scenes") or []
     if not sc:
         return ""
@@ -213,12 +213,12 @@ def scene_html(p):
 
 
 def one_intro(p):
-    """자기소개 글 한 페이지 — 머리(그림 · 이름 · 나이 · 성별 · 직업 · 사는 곳) + 한 줄 + 강좌 글 모양 본문(기록 칸 전부를 묶음 글 넷에) + 성적 자리."""
+    """자기소개 글 한 페이지 — 머리(그림 · 이름 · 나이 · 성별 · 직업 · 사는 곳) + 장면 그림 + 한 줄 + 강좌 글 모양 본문(기록 칸 전부를 묶음 글 넷에) + 성적 자리."""
     head = (f'<div class="pc-head">{persona_avatar(p)}<div class="pc-name"><span class="pc-fic">가상의 인물</span><br>'
             f'<b>{esc(p["name"])}{CROWN_BIG}</b>{head_intro(p)}</div></div>')
     slot = '<div class="pc-slot">모의투자 수익률 · 같은 기간 지수 · 보유 종목 · 최근 거래 — 정산 코드를 만든 뒤 이 자리에 (목업 자리 표시)</div>'
     _title, text = RC.render(intro_md(p), {})
-    return (f'<section class="pc-one" id="{esc(p["name"])}"><a class="pc-back" href="#">‹ 캐릭터 목록</a>{scene_html(p)}{head}'
+    return (f'<section class="pc-one" id="{esc(p["name"])}"><a class="pc-back" href="#">‹ 캐릭터 목록</a>{head}{scene_html(p)}'
             f'<div class="pc-trait">{esc(p["intro"]["trait"])}</div><div class="pc-text">{text}</div>'
             f'<div class="pc-h">모의투자 성적</div>{slot}</section>')
 

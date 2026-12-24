@@ -57,6 +57,7 @@ WHO = {"up": "상승이", "down": "하락이", "mid": "분석이", "pair": "함�
 
 # 뜻(한글) — 파일 이름 열쇠 → 무엇을 하는 그림인지. 찾기 말로 쓴다(감정 · 행동 · 소품).
 KO = {
+    "persona_char-19": "첫주 — 자전거로 바닷가에 도착해 한 팔을 번쩍 든 장면(부드러운 동화 삽화풍 · 인물 디자인 기준 그림)",
     # 모의투자 아이콘
     "mi_money": "띠 두른 돈뭉치(노랑 지폐 · 초록 띠)", "mi_money_used": "띠 두른 돈뭉치 — 회색(쓴 장)",
     # 강좌 캐릭터 컷
@@ -215,6 +216,10 @@ def rows():
     for f in sorted(glob.glob(os.path.join(HERE, "comments", "output", "avatars", "*.webp"))):
         k = os.path.basename(f)[:-5]
         add("댓글 프로필 그림", "프로필", AVATAR.get(k[0], "") + " " + k[1:], f"프로필 id `{k}`", f"experiments/comments/output/avatars/{k}.webp", IMG + f"board/avatars/{k}.webp", f)
+    # 8-1 캐릭터 소개 장면 그림 — 인물마다 한 장(personas.json intro.scenes), 아직 발행 주소 없음
+    for f in sorted(glob.glob(os.path.join(HERE, "comments", "output", "personas", "*.webp"))):
+        k = os.path.basename(f)[:-5]
+        add("캐릭터 소개 장면 그림", "장면", KO.get("persona_" + k, ""), "캐릭터 자기소개 글 머리 줄 아래(mock_personas.scene_html)", f"experiments/comments/output/personas/{k}.webp", "", f)
     # 9 전망 등급 · 배역
     G = os.path.join(HERE, "my-forecast", "output", "grade")
     for f in sorted(glob.glob(os.path.join(G, "g[1-8].png"))) + sorted(glob.glob(os.path.join(G, "cast_[1-8].webp"))):
