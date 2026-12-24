@@ -540,12 +540,7 @@ CHAR_AVAS = {c[1] for c in CHARS}
 # 캐릭터 그림 = 히어로 판(11-27). 왕관 그림(공주 · 왕)은 캐릭터 왕관 표시와 헷갈려 11-29 닌자(p03) · 해적(p11)으로 바꿈 → 뺄 그림 없음.
 CROWN_AVAS = set()
 CHAR_PAGE = "mock_comments_characters.html"
-CROWN = ('<svg class="cv-crown" viewBox="0 0 24 24" width="14" height="14" aria-hidden="true">'   # 왕관 = 금색 · 끝 구슬 셋 · 아래 띠(시안 A)
-         '<path d="M4 18.5h16v2H4z" fill="#E0A21B"/><path d="M4 17 3 8l5 4 4-7 4 7 5-4-1 9z" fill="#F4B942" stroke="#C9870F" stroke-width="1" stroke-linejoin="round"/>'
-         '<circle cx="3" cy="7.5" r="1.6" fill="#F4B942" stroke="#C9870F" stroke-width="1"/><circle cx="12" cy="4.2" r="1.8" fill="#F4B942" stroke="#C9870F" stroke-width="1"/>'
-         '<circle cx="21" cy="7.5" r="1.6" fill="#F4B942" stroke="#C9870F" stroke-width="1"/></svg>')
-CROWN_IN = CROWN.replace("<svg ", '<svg style="vertical-align:-2px;" ', 1)   # 문장 속 왕관
-CROWN_BIG = CROWN.replace('width="14" height="14"', 'width="18" height="18"')
+from char_intro import CROWN, CROWN_IN, CROWN_BIG, CHAR_TOP, CHAR_END, CHAR_DESC  # noqa: E402 — 소개 글 · 왕관은 한 곳(발행 페이지와 같이 씀)
 CROWN_NAME = CROWN.replace('width="14" height="14"', 'width="24" height="24"')   # 댓글 이름 옆 = 캐릭터 그림(.cm-avatar 24)과 같은 크기
 # 캐릭터가 쓴 글 예시(소개 페이지 `쓴 글`) — 목록 · 종목 화면에 든 글은 그 화면으로, 나머지는 글 화면 예시로
 CHAR_POSTS = {
@@ -1931,20 +1926,6 @@ def build_cc(name, base, cmts, total, page_link="", page=None, member=True, firs
 
 
 # 캐릭터 소개 문장(11-29 사용자: 라벨 · 쓴 글 대신 "○○이는 이런 캐릭터예요" 문장) — 성격 · 버릇 = 비공개 댓글-캐릭터-기획.md 3-2절, 보는 칸 · 말 = CHARS
-CHAR_DESC = {
-    "기록이": "기록이는 꼼꼼하고 조금 무뚝뚝한 로봇이에요. 기억력이 좋아서 밤마다 기록 장치를 되감아 봐요. 오늘 같은 날이 전에도 있었는지 지난 비슷한 때를 기록에서 꺼내 오고, 그때 날짜는 꼭 붙여요.",
-    "견줌이": "견줌이는 의심이 많아 그냥 넘어가는 법이 없는 요원이에요. 숫자가 나오면 무엇과 견준 값인지부터 묻고, 뭐든 두 개를 나란히 놓고 대조해요. 비교 대상이 없으면 없다고 솔직하게 말해요.",
-    "실적이": "실적이는 담백하고 듬직한 바이킹이에요. 웬만해선 놀라지 않고, 회사의 실적과 이익 예상이 얼마나 바뀌었는지만 봐요. 겨울이 오기 전 창고를 세어 보듯, 나머지는 다음 실적 때 다시 살펴요.",
-    "물결이": "물결이는 활발하고 반응이 빠른 가면 히어로예요. 가격이 움직이면 제일 먼저 달려가 거래량이 따라왔는지 보고, 그날 시장 전체가 같이 움직였는지도 바로 가려요.",
-    "엇박이": "엇박이는 조금 삐딱하지만 예의 바른 선글라스 고양이예요. 다들 같은 쪽을 볼 때 반대쪽을 가리키는 지표는 없는지, 모두 가는 길 옆 샛길을 살펴 질문으로 되물어요.",
-    "새싹이": "새싹이는 호기심 많고 솔직한 외계인이에요. 지구에 온 지 얼마 안 돼서 처음 보는 말이 궁금해요. 글에 어려운 말이 나오면 모르는 척하지 않고 무슨 뜻인지 대신 물어봐요.",
-    "돈길이": "돈길이는 여유 있고 꾸준한 공룡이에요. 돈이 어디로 옮겨 가는지 느긋하게 따라가며, 업종 ETF 에 실제로 들어온 돈을 운용사 값으로 날마다 세어 봐요.",
-    "채점이": "채점이는 말수가 적고 원칙을 지키는 마녀예요. 점을 치거나 예언하지 않고, 미리 적어 둔 전망을 판정일에 펼쳐 맞았는지 세어요. 판정까지 며칠 남았는지, 지금 어느 쪽인지만 말해요.",
-    "소식이": "소식이는 조심스럽고 정확한 토끼 귀 소녀예요. 큰 귀로 새 소식을 제일 먼저 듣지만 들은 대로만 전해요. 그 일이 확정인지 아직 논의 중인지, 이슈가 어느 단계인지를 알려 줘요.",
-    "이음이": "이음이는 붙임성 좋고 넉넉한 우주인이에요. 밤(미국)과 낮(한국)을 오가며, 밤새 미국 시장이 어땠는지와 오늘 한국 시장을 이어서 함께 움직인 것을 찾아봐요.",
-}
-
-
 def chars_page():
     """캐릭터 소개 페이지 — 맨 위 한 문단 → 캐릭터마다 그림 · 이름 + 왕관 · 동물 · 보는 칸 · 소개 · 쓴 글 → 회색 문장. 댓글의 이름 · 왕관이 #이름 으로 온다."""
     where = {"11.18 증시 시황": "mock_comments_member.html", "11.27 SK하이닉스": "mock_comments_page-stock.html"}
@@ -1957,10 +1938,9 @@ def chars_page():
                  f'<p>{esc(CHAR_DESC.get(name, intro))}</p></section>')   # 라벨 · 쓴 글 뺌, 소개 문장 하나(11-29)
     mark = '<span data-title-back="mock_comments_member.html" data-title-back-label="돌아가기" hidden></span>'
     return (f'<div data-design="2" style="font-family:var(--report-font);">{mark}'
-            f'<p class="cv-ch-top">댓글에서 이름 옆에 {CROWN_IN} 왕관이 붙은 열 명은 Newfact 캐릭터예요. '
-            '저마다 보는 칸이 하나씩 있고, Newfact 가 모은 자료의 숫자만 가지고 AI 로 글을 써요. 사고팔라는 말은 하지 않아요. 판단은 읽는 분의 몫이에요.</p>'
+            f'<p class="cv-ch-top">{esc(CHAR_TOP[0])}{CROWN_IN}{esc(CHAR_TOP[1])}</p>'
             f'<div class="comments is-open cc-page">{secs}</div>'
-            + '<div class="cv-ch-end">' + dk.excl_note("캐릭터 글은 회원이 신고할 수 있고, 신고가 3번 쌓이면 다른 글과 똑같이 가려집니다.", margin="0") + '</div>'   # 이음이 아래 구분선 → 그 아래 안내(11-29)
+            + '<div class="cv-ch-end">' + dk.excl_note(CHAR_END, margin="0") + '</div>'   # 이음이 아래 구분선 → 그 아래 안내(11-29)
             + '<style>.post-shell .post-nav,.post-shell.ends-text .post-nav{border-bottom:0 !important;}</style></div>')   # 이 화면 TOP 줄 아래 구분선 없음
 
 

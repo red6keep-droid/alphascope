@@ -1,4 +1,4 @@
-"""사이트 기본 페이지 — 소개(/p/about.html) · 개인정보처리방침(/p/privacy.html) · 문의(/p/contact.html) · 토론 운영 원칙(/p/board-rules.html, 11-29).
+"""사이트 기본 페이지 — 소개(/p/about.html) · 개인정보처리방침(/p/privacy.html) · 문의(/p/contact.html) · 토론 운영 원칙(/p/board-rules.html, 11-29) · Newfact 캐릭터(/p/characters.html).
 애드센스 신청 전 필수 페이지.
 
     .venv/bin/python experiments/site-pages/render_site_pages.py            # output/mock_about.html · mock_privacy.html · mock_contact.html
@@ -632,6 +632,31 @@ def board_rules():
             + '<style>.post-shell .post-nav,.post-shell.ends-text .post-nav{border-bottom:0 !important;}</style></div>')
 
 
+# ── Newfact 캐릭터 소개(2026-11-27 확정 · 문장 11-29) ──────────────────────
+# 글 = comments/char_intro.py 한 곳(목업과 같이 씀). 모양 = 확정 목업 `Newfact 캐릭터 소개`(comments/mock_comments_characters.html) 값 그대로 —
+# 테마에 목업 CSS(.cv-ch · .cv-prof)가 없으므로 글 안 style 로. 맨 위 문단 16/26 → 캐릭터 사이 30 · 그림 56 · 이름 19/28 + 왕관 18 ·
+# 소개 16/26 왼쪽 68(그림 56 + 사이 12) → 구분선 · 회색 문장. 댓글의 이름 · 그림 · 왕관이 #이름 으로 온다(그 자리 옅은 노랑 면 · 고정 제목 줄만큼 띄움).
+def characters():
+    sys.path.insert(0, os.path.join(HERE, "..", "comments"))
+    from char_intro import CHAR_DESC, CHAR_END, CHAR_ORDER, CHAR_TOP, CROWN_BIG, CROWN_IN  # noqa: E402
+    esc = html.escape
+    P = "font-size:16px;line-height:26px;color:#333;"
+    secs = "".join(
+        f'<section class="nf-ch" id="{esc(name)}"><div style="display:flex;align-items:center;gap:12px;">'
+        f'<span style="flex:none;display:block;width:56px;height:56px;border-radius:50%;overflow:hidden;">'
+        f'<img src="https://img.newfact.app/board/avatars/{ava}.webp" alt="" width="56" height="56" style="display:block;width:100%;height:100%;transform:scale(1.06);"></span>'
+        f'<b style="display:inline-flex;align-items:center;gap:4px;font-size:19px;line-height:28px;color:#111;">{esc(name)}{CROWN_BIG}</b></div>'
+        f'<p style="margin:-3px 0 0 68px;{P}">{esc(CHAR_DESC[name])}</p></section>'
+        for name, ava in CHAR_ORDER)
+    # data-nf-board-off = 사이트 안내라 댓글 칸 · 글 끝 `댓글` 버튼을 끈다
+    return ('<span data-nf-board-off="1" hidden></span><div data-design="2" style="font-family:var(--report-font);">'
+            f'<p style="margin:0 0 6px;{P}">{esc(CHAR_TOP[0])}{CROWN_IN}{esc(CHAR_TOP[1])}</p>'
+            + secs
+            + '<div style="margin:30px 0 0;padding:14px 0 0;border-top:1px solid #E2E8F0;">' + dk.excl_note(CHAR_END, margin="0").replace("word-break:keep-all;", "") + '</div>'
+            + '<style>.nf-ch{margin:30px 0 0;scroll-margin-top:70px;}.nf-ch:target{background:#FFFBEA;margin:30px -16px 0;padding:12px 16px;border-radius:12px;}'
+              '.post-shell .post-nav,.post-shell.ends-text .post-nav{border-bottom:0 !important;}</style></div>')
+
+
 TERMS_CIRC = "①②③④⑤⑥⑦⑧⑨⑩⑪⑫"
 
 
@@ -698,6 +723,7 @@ PAGES = [("about", "Newfact 소개", about), ("privacy", "개인정보처리방�
 if BOARD_ON:
     PAGES.append(("comment", "댓글", comment_page))   # 주소 /p/comment.html
     PAGES.append(("board", "토론방", board_page))   # 주소 /p/board.html (12-23)
+    PAGES.append(("characters", "Newfact 캐릭터", characters))   # 주소 /p/characters.html — 댓글의 캐릭터 이름 · 그림 · 왕관이 여는 곳
 
 
 def publish(dry=False, only=None):
