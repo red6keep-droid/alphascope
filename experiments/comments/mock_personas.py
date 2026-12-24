@@ -184,11 +184,15 @@ def head_intro(p):
 def row_intro(p):
     """자기소개 글 목록 한 줄."""
     t = p["intro"]
+    chip = f'<span class="pc-chip">{esc(t["line"])}</span>' if t.get("line") else ""   # 투자법 한 줄 — 투자법이 정해진 인물만
     return (f'<a class="pc-row" href="#{esc(p["name"])}">{persona_avatar(p)}<div class="pc-name"><b>{esc(p["name"])}{CROWN_BIG}</b>'
-            f'{head_intro(p)}<em>{esc(t["trait"])}</em><span class="pc-chip">{esc(t["line"])}</span></div></a>')
+            f'{head_intro(p)}<em>{esc(t["trait"])}</em>{chip}</div></a>')
 
 
 INTRO_PARTS = [("life", "🧭", "이렇게 지냅니다"), ("money", "💰", "한 달은 이렇게 씁니다"), ("invest", "📈", "투자는 이렇게 합니다")]   # 묶음 · 기본 아이콘 · 기본 제목
+
+
+INVEST_LATER = "(목업 안내) 투자 묶음은 투자법 30가지가 정해진 뒤에 씁니다."   # intro.invest 가 없는 인물
 
 
 def intro_md(p):
@@ -201,7 +205,7 @@ def intro_md(p):
         out += ["", f"## {ic.get(key, icon)} {ti.get(key, title)}", ""]
         if key == "money":
             out += [money_line_intro(p["money"]), ""]
-        out.append(t[key])
+        out.append(t.get(key) or INVEST_LATER)
     return "\n".join(out)
 
 
