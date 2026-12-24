@@ -1,0 +1,125 @@
+"""캐릭터 모의투자 공개 파일 — 상태 폴더(bots_run.py 가 쓴 것) → 화면이 읽는 JSON.
+
+    python experiments/mock-invest/bots_public.py --state DIR --data DIR --out DIR [--rules FILE]
+
+  <out>/bots.json        순위 줄(기간마다 수익률 · 가장 크게 잃은 폭 · 가장 큰 종목 비중 · 빌린 돈 비율) + 같은 기간 지수
+  <out>/bots/<id>.json   그 지갑의 보유 종목 · 체결된 거래 · 날마다 내 돈 · 세금 · 대출
+체결된 것만 싣는다 — 아직 체결되지 않은 주문은 어디에도 넣지 않는다. 화면은 이 파일만 읽는다(열쇠 = 지갑 id · 종목 코드).
+"""
+import argparse
+import datetime as dt
+import json
+import os
+import sys
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path[:0] = [HERE, os.path.dirname(HERE)]
+import settle as S  # noqa: E402
+import strategy as T  # noqa: E402
+
+SEED = 1_000_000_000
+PERIODS = (("1m", 30), ("3m", 91), ("ytd", None), ("all", 0))
+TRADES = ("매수", "매도", "강제 매도")
+EVENTS = ("빌림", "갚음", "이자", "담보 부족", "만기 상환", "파산", "양도세", "미납 세금", "분할 고침", "입금", "출금", "재료 없음")
+BENCH = (("kr", "KOSPI"), ("us", "US"))
+
+
+def _lines(folder):
+    out = []
+    for name in sorted(os.listdir(folder)) if os.path.isdir(folder) else []:
+        with open(os.path.join(folder, name), encoding="utf-8") as f:
+            out += [json.loads(x) for x in f if x.strip()]
+    return out
+
+
+def _since(day, days):
+    """기간의 첫날 — days None = 그해 1월 1일, 0 = 처음부터."""
+    if days is None:
+        return day[:4] + "-01-01"
+    return "" if days == 0 else (dt.date.fromisoformat(day) - dt.timedelta(days=days)).isoformat()
+
+
+def _bench_ret(board, key, start, end):
+    """지수의 start 뒤 첫 값 → end 까지 수익률. 재료가 없으면 None."""
+    b = board.bench.get(key) or {}
+    if not b.get("d0"):
+        return None
+    d0 = dt.date.fromisoformat(b["d0"])
+    px = [(p, (d0 + dt.timedelta(days=d)).isoformat()) for d, p in zip(b["dd"], b["px"])]
+    win = [p for p, d in px if (start or "") <= d <= end]
+    return round(win[-1] / win[0] - 1, 4) if len(win) > 1 else None
+
+
+def build(state, data, rules):
+    wallets = T._load(os.path.join(state, "wallets.json")) or {}
+    records = _lines(os.path.join(state, "records"))
+    daily = _lines(os.path.join(state, "daily"))
+    boards = {m: T.Board(data, m) for m in ("kr", "us")}
+    names = {r["id"]: r.get("name", "") for r in rules}
+    last = max((x["day"] for x in daily), default=None)
+    rows, files = [], {}
+    for wid, w in wallets.items():
+        mine = [x for x in daily if x["id"] == wid]
+        if not mine:
+            continue
+        fx = mine[-1]["fx"]
+        per = {}
+        for key, days in PERIODS:
+            start = max(_since(last, days), w["start"])
+            win = [x for x in mine if x["day"] >= start]
+            before = [x for x in mine if x["day"] < start]
+            base = before[-1]["equity"] if before else SEED
+            st = S.stats(win, base)
+            per[key] = {"from": start, "ret": round(st["ret"], 4), "worst": round(st["worst"], 4),
+                        "top_w": round(st["top_w"], 4), "lev": round(st["lev"], 4)}
+        rows.append({"id": wid, "name": names.get(wid, ""), "start": w["start"], "end": w["end"],
+                     "equity": mine[-1]["equity"], **per})
+        pos = [{"t": c, "m": p["mkt"], "qty": p["qty"], "avg": round(p["avg"], 2), "last": p["last"], "day": p["last_day"],
+                "since": p.get("day0"), "ret": round(p["last"] / p["avg"] - 1, 4),
+                "krw": round(p["qty"] * p["last"] * (fx if p["mkt"] == "us" else 1))} for c, p in w["pos"].items()]
+        rec = [x for x in records if x["id"] == wid]
+        days_eq = {}
+        for x in mine:
+            days_eq[x["day"]] = x["equity"]
+        files[wid] = {
+            "id": wid, "name": names.get(wid, ""), "start": w["start"], "end": w["end"], "seed": SEED, "fx": fx,
+            "now": {k: mine[-1][k] for k in ("equity", "krw", "usd", "kr", "us", "loan")},
+            "periods": per,
+            "pos": sorted(pos, key=lambda p: -p["krw"]),
+            "trades": [{k: v for k, v in x.items() if k not in ("id", "memo", "part") and v not in ("", None)}
+                       for x in rec if x["kind"] in TRADES],
+            "events": [{k: v for k, v in x.items() if k != "id"} for x in rec if x["kind"] in EVENTS],
+            "equity": [[d, e] for d, e in sorted(days_eq.items())],
+            "tax": {"gain": w["tax"]["gain"], "paid": w["tax"]["paid"], "unpaid": w["tax"]["unpaid"]},
+            "cost": {"fee": round(sum(x.get("fee", 0) * (fx if x["mkt"] == "us" else 1) for x in rec if x["kind"] in TRADES)),
+                     "tax": sum(x.get("tax", 0) for x in rec if x["kind"] in TRADES),
+                     "fx": sum(x.get("cost", 0) for x in rec if x["kind"] == "환전"),
+                     "interest": sum(x.get("amt", 0) for x in rec if x["kind"] == "이자")},
+        }
+    bench = {}
+    for key, days in PERIODS:
+        start = _since(last, days) if last else ""
+        first = min((r["start"] for r in rows), default="")
+        bench[key] = {name: _bench_ret(boards[m], name, max(start, first), last) for m, name in BENCH} if last else {}
+    rows.sort(key=lambda r: -r["all"]["ret"])
+    return {"day": {m: boards[m].day for m in boards}, "last": last, "seed": SEED, "bench": bench, "rows": rows}, files
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--state", required=True)
+    ap.add_argument("--data", required=True)
+    ap.add_argument("--out", required=True)
+    ap.add_argument("--rules", default=os.path.join(HERE, "rules_sample.json"))
+    a = ap.parse_args()
+    top, files = build(a.state, a.data, (T._load(a.rules) or {}).get("rules") or [])
+    os.makedirs(os.path.join(a.out, "bots"), exist_ok=True)
+    for name, obj in [("bots.json", top)] + [(f"bots/{k}.json", v) for k, v in files.items()]:
+        with open(os.path.join(a.out, name), "w", encoding="utf-8") as f:
+            json.dump(obj, f, ensure_ascii=False, separators=(",", ":"))
+    print(f"[bots] 공개 파일 {1 + len(files)}개 · 기준 {top['last']}")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

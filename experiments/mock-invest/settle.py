@@ -132,7 +132,8 @@ def stats(dailies, seed):
 def settle(wallet, market, day, closes, fx, orders=(), flows=(), same_day=None, fx_hist=None, cal=None):
     """한 시장의 하루 정산.
 
-    closes = {종목 코드: 그날 종가}(그 시장 종목만) · fx = 그날 원/달러 · orders = 오늘 새로 내는 주문(다음 거래일 종가에 체결)
+    closes = {종목 코드: 그날 종가}(그 시장 종목만) · fx = 그날 원/달러 · orders = 오늘 새로 내는 주문(다음 거래일 종가에 체결,
+    매도 주문에 "mark" 를 달면 일부만 판 뒤 그 종목에 표시를 남긴다 — 같은 조건으로 두 번 팔지 않게)
     flows = [{"kind": "입금" | "출금", "amt": 원, "memo": …}] · same_day = {코드: 새 종가 줄에서 본, 지갑이 마지막으로 평가한 날의 종가}(분할 확인)
     fx_hist = {날짜: 원/달러}(결제일 환율 찾기). 돌려주는 값 = (새 지갑, 기록 줄 목록).
     """
@@ -158,7 +159,7 @@ def settle(wallet, market, day, closes, fx, orders=(), flows=(), same_day=None, 
 
     def repay(amount, code=None):
         """원화 amount 까지 빚을 갚는다(이자 먼저 · 오래된 것부터, code 를 주면 그 종목 빚부터). 쓴 금액을 돌려준다."""
-        used = 0
+        used, amount = 0, int(amount)
         order = sorted(w["loans"], key=lambda l: (l["code"] != code, l["day"]))
         for l in order:
             left = amount - used
@@ -257,7 +258,7 @@ def settle(wallet, market, day, closes, fx, orders=(), flows=(), same_day=None, 
             w["usd"] = round(w["usd"] - need, 2)
             stl = cal.add_sessions("us", day, US_SETTLE_SESSIONS)
             lot = {"qty": q, "qty0": q, "px": px, "fee": fee, "day": day, "settle": stl, "fx": None}
-        p = w["pos"].setdefault(code, {"mkt": m, "qty": 0, "avg": 0.0, "lots": [], "last": px, "last_day": day})
+        p = w["pos"].setdefault(code, {"mkt": m, "qty": 0, "avg": 0.0, "lots": [], "last": px, "last_day": day, "day0": day})
         p["avg"] = (p["avg"] * p["qty"] + q * px) / (p["qty"] + q)
         p["qty"] += q
         if lot:
@@ -377,6 +378,8 @@ def settle(wallet, market, day, closes, fx, orders=(), flows=(), same_day=None, 
     for o in [o for o in todo if o["side"] == "sell"]:
         if o["code"] in w["pos"]:
             sell(o["code"], o["qty"], closes[o["code"]], o.get("why", ""), o.get("memo", ""))
+            if o.get("mark") and o["code"] in w["pos"]:
+                w["pos"][o["code"]][o["mark"]] = True
         else:
             log("취소", code=o["code"], qty=o["qty"], why="가진 수량이 없음")
     for o in [o for o in todo if o["side"] == "fx"]:

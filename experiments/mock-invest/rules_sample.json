@@ -1,0 +1,13 @@
+{
+  "note": "견본 규칙 — 틀과 실행이 끝까지 이어지는지 보는 용도. 인물의 투자법이 아니다.",
+  "rules": [
+    {"id": "sample-big", "name": "큰 회사 다섯을 같은 금액으로, 달마다", "markets": ["kr", "us"], "when": "monthly",
+     "pick": {"sort": "cap", "top": 5}, "size": {"kind": "equal"}, "exit": [{"kind": "dropped"}]},
+    {"id": "sample-trend", "name": "50일 평균 위에서 거래가 붙은 종목", "markets": ["kr", "us"], "when": "daily",
+     "pick": {"where": [["above:50", ">", 0], ["chg", ">", 0], ["vol", ">=", 1.5]], "sort": "vol", "top": 3},
+     "size": {"kind": "pct", "pct": 5}, "exit": [{"kind": "where", "name": "above:50", "op": "<", "value": 0}], "max": 15},
+    {"id": "sample-credit", "name": "빌려서, 크게 움직이는 종목", "markets": ["kr"], "when": "monthly", "credit": true,
+     "pick": {"where": [["above:50", ">", 0]], "sort": "move", "top": 5}, "size": {"kind": "equal"}, "over20": true,
+     "exit": [{"kind": "dropped"}, {"kind": "stop", "pct": 15}]}
+  ]
+}
