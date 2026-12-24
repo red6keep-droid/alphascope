@@ -38,7 +38,7 @@ const RESERVED = ["newfact", "뉴팩트", "운영자", "관리자", "admin", "ow
 // 11-29: 시황 · 코스피 리포트 = 글마다 따로(`market-kr-2026-11-27`) — 날짜 목록 v1/{종류}/days.json 으로 지난날을 이어 본다
 const KEY_RE = /^(stock-[a-z0-9.-]{1,20}|p-[a-z0-9-]{1,70}|post-[a-z0-9-]{1,70}|(market-kr|market-us|kr-report)(-20[0-9]{2}-[01][0-9]-[0-3][0-9])?)$/;
 const DAY_KEY_RE = /^(market-kr|market-us|kr-report)-(20[0-9]{2}-[01][0-9]-[0-3][0-9])$/;
-const AVA_RE = /^[apfg](0[1-9]|1[0-2])$/;   // 프로필 그림 48종 = 동물 a · 히어로 p · 음식 f · 식물 g × 01~12
+const AVA_RE = /^[apfgj](0[1-9]|1[0-2])$/;   // 프로필 그림 60종 = 동물 a · 히어로 p · 음식 f · 식물 g · 직업 j × 01~12
 const STK_MAX = 3;                          // 글 · 답글 하나에 스티커 3개까지(문장 속 [:키:])
 const STK_RE = /\[:[a-z]+_[a-z]+:\]/g;
 const NICK_RE = /^[가-힣A-Za-z0-9]{2,12}$/;

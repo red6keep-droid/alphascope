@@ -35,7 +35,7 @@
   var FIRST = 5, STEP = 10, CARD_N = 3, CHUNK = 50, INDEX_N = 20;
   var KEY_RE = /^(stock-[a-z0-9.-]{1,20}|p-[a-z0-9-]{1,70}|post-[a-z0-9-]{1,70}|(market-kr|market-us|kr-report)(-20[0-9]{2}-[01][0-9]-[0-3][0-9])?)$/;   // = 서버 infra/board KEY_RE
   var DAY_RE = /^(market-kr|market-us|kr-report)-(\d{4})-(\d{2})-(\d{2})$/;
-  var AVA_RE = /^[apfg](0[1-9]|1[0-2])$/;
+  var AVA_RE = /^[apfgj](0[1-9]|1[0-2])$/;
   var STK_RE = /\[:([a-z]+_[a-z]+):\]/g;
   // 프로필 그림이 없는 회원 = 별명으로 고정 배정(목업 ava_of 와 같은 값: 동물 · 히어로 24종 − 캐릭터 그림 10 − a12)
   var AVA_POOL = ['a01', 'a02', 'a03', 'a04', 'a05', 'a06', 'a07', 'a08', 'a09', 'a10', 'a11', 'p03', 'p11'];
@@ -954,7 +954,7 @@
   ];
   var RQUICK = ['up_hello', 'down_hello', 'mid_hello', 'up_surprised', 'down_happy', 'mid_thanks', 'mid_clap', 'up_cry'];
   var NICK_A = ['느긋한', '꾸준한', '침착한', '용감한', '성실한', '든든한', '신중한', '씩씩한'], NICK_B = ['개미', '장기투자자', '배당수집가', '분할매수러', '차트탐험가', '적립왕', '가계부장', '공부벌레'];
-  var AVA_TABS = [['히어로', 'p'], ['동물', 'a'], ['식물', 'g'], ['음식', 'f']];   // 탭 순서 = 목업(11-29 밤)
+  var AVA_TABS = [['히어로', 'p'], ['동물', 'a'], ['식물', 'g'], ['음식', 'f'], ['직업', 'j']];   // 탭 순서 = 목업(11-29 밤)
   // 자주 쓴 스티커 줄 = 최근 쓴 순(이 기기에 저장) — 없으면 기본 줄
   function recent() { try { var a = JSON.parse(localStorage.getItem('nf-stk-recent') || 'null'); if (Array.isArray(a) && a.length) return a.filter(function (k) { return /^[a-z]+_[a-z]+$/.test(k); }).slice(0, 8); } catch (e) {} return RQUICK.slice(); }
   function pushRecent(k) { var a = recent().filter(function (x) { return x !== k; }); a.unshift(k); try { localStorage.setItem('nf-stk-recent', JSON.stringify(a.slice(0, 8))); } catch (e) {} }
