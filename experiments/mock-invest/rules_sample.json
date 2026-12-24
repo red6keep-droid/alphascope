@@ -8,6 +8,14 @@
      "size": {"kind": "pct", "pct": 5}, "exit": [{"kind": "where", "name": "above:50", "op": "<", "value": 0}], "max": 15},
     {"id": "sample-credit", "name": "빌려서, 크게 움직이는 종목", "markets": ["kr"], "when": "monthly", "credit": true,
      "pick": {"where": [["above:50", ">", 0]], "sort": "move", "top": 5}, "size": {"kind": "equal"}, "over20": true,
-     "exit": [{"kind": "dropped"}, {"kind": "stop", "pct": 15}]}
+     "exit": [{"kind": "dropped"}, {"kind": "stop", "pct": 15}]},
+    {"id": "sample-add", "name": "큰 회사를 조금 사고, 하락하면 더", "markets": ["kr", "us"], "when": "yearly",
+     "pick": {"sort": "cap", "top": 5}, "size": {"kind": "pct", "pct": 2}, "add": {"drop": 5, "pct": 2, "times": 4},
+     "exit": [{"kind": "gain", "pct": 10, "part": 0.5}], "tax": ["loss", "fill"]},
+    {"id": "sample-gate", "name": "지수가 20거래일 전보다 위일 때만, 금요일마다", "markets": ["kr", "us"], "when": {"every": "weekly", "weekday": 4},
+     "gate": {"name": "ret:20", "op": ">", "value": 0},
+     "pick": {"pool": 30, "where": [["ma:20,60", ">", 0], ["off_lo", ">=", 30]], "sort": "lo:20", "top": 5}, "size": {"kind": "equal"},
+     "exit": [{"kind": "gate"}, {"kind": "fails", "where": [["above:50", ">", 0], ["ma:20,60", ">", 0], ["off_hi", ">=", -25]], "min": 2}],
+     "tax": ["fill"]}
   ]
 }
