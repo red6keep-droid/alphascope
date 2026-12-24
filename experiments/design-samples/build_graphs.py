@@ -420,7 +420,92 @@ def samples():
     col = R._chart_card(groups, [R._sign_bg, R._gray], [R._sign_fg, R._note_fg], [("애플 올림", R._PASTEL_UP), ("애플 내림", R._PASTEL_DN), ("S&P 500", R._GRAY_BAR)],
                         fmt=lambda v: f"{v:+.1f}".replace("-", "−"))
     out = {"col": col, "sparse": sparse, "dense": dense, "tabs": tabs, "rowbar": rowbar, "thinbar": thinbar, "band": band}
-    return {k: dk.fix_colons(v) for k, v in out.items()}   # 리포트 마지막 공용 마무리 — 증감 삼각형 = 글자 80% (5절) 등, 실제 페이지와 같게
+    out = {k: dk.fix_colons(v) for k, v in out.items()}
+    out.update(more_samples(dk))
+    return out   # 리포트 마지막 공용 마무리 — 증감 삼각형 = 글자 80% (5절) 등, 실제 페이지와 같게
+
+
+def _js_part(src, names):
+    """JS 파일에서 `var 이름 …;` 줄과 `function 이름(…) {…}` 덩어리만 떼어 온다 — 화면이 열린 뒤 그리는 그래프(히트맵 · 검색 매출 선)를 운영 코드 그대로 그리려고."""
+    out = []
+    for nm in names:
+        m = re.search(r"^[ \t]*function " + re.escape(nm) + r"\s*\(", src, re.M)
+        if m:
+            i = src.index("{", m.end())
+            depth, j = 0, i
+            while True:
+                depth += {"{": 1, "}": -1}.get(src[j], 0)
+                j += 1
+                if depth == 0:
+                    break
+            out.append(src[m.start():j])
+            continue
+        m = re.search(r"^[ \t]*var " + re.escape(nm) + r"\b[^\n]*", src, re.M)
+        if m:
+            out.append(m.group(0))
+    return "\n".join(out)
+
+
+def _css_part(src, rx):
+    """CSS · 파이썬 문자열 안에서 선택자가 rx 로 시작하는 규칙만."""
+    return "".join(m.group(0) for m in re.finditer(r"(?:" + rx + r")[^{}\"\n]*\{[^{}]*\}", src))
+
+
+def more_samples(dk):
+    """발행 화면에 있지만 흰 카드 막대 · 선이 아닌 다섯 유형 — 운영 코드를 그대로 불러 가짜 값으로 그린다(12-24)."""
+    import ast
+    import json
+    import math
+    import random
+    import candle_chart
+    import chart_talk
+    read = lambda *a: open(os.path.join(*a), encoding="utf-8").read()   # noqa: E731
+    rnd = random.Random(11)
+    # ① 봉차트 — candle_chart.card + candle_chart.js (종목 · ETF · 간단 종목 · 증시 리포트 맨 위)
+    bars, px = [], 100.0
+    import datetime
+    day = datetime.date(2025, 11, 20)
+    while len(bars) < 300:
+        day += datetime.timedelta(days=1)
+        if day.weekday() >= 5:
+            continue
+        o = px * (1 + rnd.gauss(0, 0.006))
+        c = o * (1 + rnd.gauss(0.0008, 0.016))
+        bars.append({"day": day.isoformat(), "open": o, "high": max(o, c) * (1 + abs(rnd.gauss(0, 0.006))), "low": min(o, c) * (1 - abs(rnd.gauss(0, 0.006))),
+                     "close": c, "volume": int(8e6 * (1 + abs(rnd.gauss(0, 0.5))))})
+        px = c
+    candle = candle_chart.card("예시 종목", bars, 2, title="") + candle_chart.SCRIPT
+    # ② 홈 하루 선 — 테마 fillDayChart 와 같은 셈인 mock_comments.day_chart 를 함수만 떼어 실행 (모듈을 통째로 읽으면 목업 자료까지 따라온다)
+    import warnings
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore", SyntaxWarning)
+        tree = ast.parse(read(EXP, "comments", "mock_comments.py"))
+    ns = {}
+    exec(compile(ast.Module(body=[n for n in tree.body if isinstance(n, ast.FunctionDef) and n.name == "day_chart"], type_ignores=[]), "day-chart-part", "exec"), ns)
+    m = list(range(0, 391, 10))
+    c = [round(2650 + 14 * math.sin(i / 5) - i * 0.5 + rnd.gauss(0, 2.5), 2) for i in range(len(m))]
+    day_html = ns["day_chart"]({"prev": 2650.0, "m": m, "c": c, "h": max(c), "l": min(c)})
+    day_css = _css_part(read(EXP, "..", "index.html"), r"\.day-chart|\.day-mark").replace("var(--num)", "inherit")
+    day_line = f"<style>{day_css}</style>{day_html}"
+    # ③ 히트맵 — stock_lists.js heatmap 을 그대로 (종목 모아보기 업종 · 테마 묶음)
+    js = read(EXP, "stock-lists", "stock_lists.js")
+    hm_css = _css_part(read(EXP, "stock-lists", "publish_stock_lists_page.py"), r"\.hm").replace('\\"', '"')
+    groups = [[n, [{"c": cap * 1e9, "r": r}]] for n, cap, r in (("기술", 900, 1.4), ("금융", 420, 0.6), ("헬스케어", 380, -0.8), ("경기소비재", 330, 2.3), ("커뮤니케이션", 300, -1.6),
+                                                             ("산업재", 260, 0.2), ("필수소비재", 180, -0.05), ("에너지", 120, -3.4), ("유틸리티", 80, 0.9), ("소재", 70, -2.2), ("부동산", 60, 3.2))]
+    heat = (f'<style>{hm_css}</style><div id="g-heat"></div><script>(function(){{var C_UP="#d93025",C_DOWN="#1a73e8";\n'
+            + _js_part(js, ["esc", "HEAT_W", "HEAT_UP", "HEAT_FG_UP", "heatColor", "squarify", "heatmap"])
+            + f'\ndocument.getElementById("g-heat").innerHTML=heatmap("g",{json.dumps(groups, ensure_ascii=False)}).board;}})();</script>')
+    # ④ 차트 읽기 그림 — chart_talk.pic_rsi · pic_vol (종목 페이지 `차트 읽기`)
+    talk = (f'<style>{_css_part(read(EXP, "chart_talk.py"), r"\.ct-pic")}</style><span style="{dk.MULTI}padding:12px 12px 4px;">'
+            f'{chart_talk.pic_rsi(63.4, "up")}<span style="display:block;height:10px;"></span>{chart_talk.pic_vol(1.6, "up")}</span>')
+    # ⑤ 검색 창 매출 선 — search.js revChart 를 그대로 (검색 결과 종목 카드)
+    sj = read(EXP, "site-search", "search.js")
+    s_css = _css_part(read(EXP, "site-search", "search.css"), r"\.as-line|\.as-dot|\.as-val").replace("var(--num)", "inherit")
+    rev = {"m": "kr", "rev": [["2025Q4", 71.2e12], ["2026Q1", 74.9e12], ["2026Q2", 72.6e12], ["2026Q3", 79.1e12], ["2026Q4", 83.4e12]]}
+    search = (f'<style>{s_css}</style><span style="{dk.MULTI}padding:4px 12px 8px;"><span id="g-rev" style="display:block;"></span></span><script>(function(){{\n'
+              + _js_part(sj, ["esc", "cur", "CHART_MAIN", "niceStep", "revChart"])
+              + f'\ndocument.getElementById("g-rev").innerHTML=revChart({json.dumps(rev)});}})();</script>')
+    return {"candle": candle, "dayline": day_line, "heat": heat, "talk": talk, "search": search}
 
 
 # (키, 묶음, 이름, 왜 따로인가, 어디서, 샘플 = ("call", 키) | ("pick", 종류, 제목에 든 글자))
@@ -469,6 +554,26 @@ TYPES = [
      "여러 지표를 하나의 판정(강한 하락 ~ 강한 상승)으로 모은 바늘. 큰 것(칸 이름 있음)과 나란히 놓는 작은 것은 같은 함수의 크기 차이.",
      "tech_signals.gauge_svg — 기술 지표 · 이동평균 · 이슈 뉴스 방향",
      ("pick", "arc", "큰 반원")),
+    ("candle", "가격 차트", "봉차트 (일봉)",
+     "하루의 시가 · 고가 · 저가 · 종가와 거래량 · 이동평균을 한 그림에 — 페이지 안에서 스크립트가 그리는 실제 차트라 넘기기 · 전체 화면 · 누른 날 정보 창이 있다.",
+     "candle_chart.card · candle_chart.js — 종목 · ETF · 간단 종목 맨 위, 미국 · 한국 증시 리포트, 주간 시황",
+     ("call", "candle")),
+    ("dayline", "가격 차트", "홈 하루 선 그래프",
+     "하루 안의 움직임 한 줄 — 전날 종가 점선 위는 빨강 · 아래는 파랑, 최고 · 최저만 점과 숫자. 축 · 눈금 숫자가 없다(카드 제목 줄이 종가 · 등락을 보여 준다).",
+     "테마 fillDayChart(같은 셈 = mock_comments.day_chart) — 홈 미국 · 한국 증시 카드",
+     ("call", "dayline")),
+    ("heat", "기타", "히트맵",
+     "묶음(업종 · 테마)마다 한 칸 — 칸 크기 = 시가총액(또는 종목 수), 색 = 등락률(상승 주황빛 빨강 · 하락 파랑 네 단계). 누르면 그 묶음 목록.",
+     "stock_lists.js heatmap — 종목 모아보기 업종 · 테마",
+     ("call", "heat")),
+    ("talk", "기타", "차트 읽기 그림 (눈금 막대 · 막대 둘)",
+     "대화체 설명 옆에 붙는 작은 그림 — 상대강도지수 자리(0 ~ 100 눈금 막대 + 점) · 거래량(평소 대 마지막 거래일 막대 둘). 축 · 범례 없이 글자를 그림 안에.",
+     "chart_talk.pic_rsi · pic_vol — 종목 페이지 `차트 읽기`",
+     ("call", "talk")),
+    ("search", "선 그래프", "검색 창 매출 선 (스크립트로 그리는 점 있는 선)",
+     "꼴은 점 있는 선과 같다(주황 선 2 · 끝 값 점 오른쪽 · 세로축 오른쪽) — 검색 창은 화면이 열린 뒤 그려서 같은 규칙을 스크립트로 한 벌 더 갖고 있다.",
+     "search.js revChart — 검색 결과 종목 카드 분기 매출",
+     ("call", "search")),
 ]
 
 DONE = [
@@ -520,8 +625,8 @@ h3{font-size:16px;line-height:24px;margin:0 0 4px;} .why{margin:0 0 10px;font-si
 """
     n = len(TYPES)
     head = (f'<header><h1>그래프 유형</h1><p>비슷한 그래프는 하나로 맞추고, 정보의 꼴 때문에 더 합칠 수 없는 유형만 하나씩 남겼습니다 — {n}종. '
-            f'봉차트와 확대 보기 그림 파일(PNG, 삭제 예정)은 뺐습니다. 규칙 원본 = 디자인-가이드라인.md 9절.</p>'
-            f'<p>선 · 줄 막대 샘플은 지금 코드를 바로 불러 그렸고, 나머지는 목업 결과에서 떼어 왔습니다.</p>'
+            f'발행된 화면 기준이고, 확대 보기 그림 파일(PNG, 삭제 예정)은 뺐습니다. 규칙 원본 = 디자인-가이드라인.md 9절.</p>'
+            f'<p>선 · 줄 막대 · 봉차트 · 하루 선 · 히트맵 · 차트 읽기 그림 · 검색 매출 선 샘플은 지금 코드를 바로 불러 가짜 값으로 그렸고, 나머지는 목업 결과에서 떼어 왔습니다.</p>'
             f'<p><b>이번에 맞춘 것</b></p><ul>{done}</ul></header>')
     return (f'<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
             f'<title>그래프 유형</title><style>{css}</style></head><body>{head}{body}</body></html>')
