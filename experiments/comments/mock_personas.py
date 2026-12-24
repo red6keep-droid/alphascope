@@ -3,7 +3,7 @@
     python experiments/comments/mock_personas.py   → output/mock_personas.html · output/mock_personas_intro.html
 
 자기소개 글 시험(mock_personas_intro.html): personas.json 에 `intro` 칸이 있는 인물만 — 본인이 격식 있는 자리에서 쓰는 소개 글(합니다체).
-기록 칸을 빠짐없이 묶음 글 다섯(인사 · 이렇게 지냅니다 · 기억에 남는 일 · 한 달은 이렇게 씁니다 · 투자는 이렇게 합니다)에 녹인다.
+기록 칸을 빠짐없이 묶음 글 다섯(인사 · 지내는 모습 · 기억에 남는 일 · 살림 · 투자)에 녹인다. 묶음 제목은 인물마다 다르고(intro.titles), 기억에 남는 일에는 주식 이야기를 넣지 않는다.
 
 한 파일에 두 화면: 목록(그림 · 별명 · 나이 · 직업 · 사는 곳 · 성격 한 줄 · 투자법 한 줄) → 줄을 누르면 그 인물 한 페이지(#별명).
 인물 한 페이지 = 낱낱 칸(나이 · 소득 · 생활비 항목 · 고비 … )은 personas.json 에 기록으로만 두고, 화면은 묶음 글 넷으로 —
@@ -172,15 +172,16 @@ def row_intro(p):
 
 def one_intro(p):
     """자기소개 글 한 페이지 — 기록 칸 전부를 묶음 글 다섯에 녹인다(글 = personas.json intro, 살림 숫자만 코드가 만든다)."""
-    t, per = p["intro"], ("한 해는" if p["money"]["unit"] == "연" else "한 달은")
+    t = p["intro"]
+    ti = t.get("titles", {})   # 묶음 제목 = 인물마다 다르게(없으면 기본), 투자 묶음 제목만 모두 같다
     head = (f'<div class="pc-head">{persona_avatar(p)}<div class="pc-name"><span class="pc-fic">가상의 인물</span><br>'
             f'<b>{esc(p["name"])}{CROWN_BIG}</b>{head_intro(p)}</div></div>')
     slot = '<div class="pc-slot">모의투자 수익률 · 같은 기간 지수 · 보유 종목 · 최근 거래 — 정산 코드를 만든 뒤 이 자리에 (목업 자리 표시)</div>'
     return (f'<section class="pc-one" id="{esc(p["name"])}"><a class="pc-back" href="#">‹ 캐릭터 목록</a>{head}'
             f'<div class="pc-trait">{esc(t["trait"])}</div><p class="pc-story">{esc(t["hello"])}</p>'
-            f'<div class="pc-h">이렇게 지냅니다</div><p class="pc-story">{esc(t["life"])}</p>'
-            f'<div class="pc-h">기억에 남는 일</div><p class="pc-story">{esc(t["path"])}</p>'
-            f'<div class="pc-h">{per} 이렇게 씁니다</div><p class="pc-story">{esc(money_line_intro(p["money"]))} {esc(t["money"])}</p>'
+            f'<div class="pc-h">{esc(ti.get("life", "이렇게 지냅니다"))}</div><p class="pc-story">{esc(t["life"])}</p>'
+            f'<div class="pc-h">{esc(ti.get("path", "기억에 남는 일"))}</div><p class="pc-story">{esc(t["path"])}</p>'
+            f'<div class="pc-h">{esc(ti.get("money", "한 달은 이렇게 씁니다"))}</div><p class="pc-story">{esc(money_line_intro(p["money"]))} {esc(t["money"])}</p>'
             f'<div class="pc-h">투자는 이렇게 합니다</div><div class="pc-chip">{esc(t["line"])}</div>'
             f'<p class="pc-story">{esc(t["invest"])}</p>'
             f'<div class="pc-h">모의투자 성적</div>{slot}</section>')
