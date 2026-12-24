@@ -333,6 +333,18 @@ def chart(lines, links, title=""):
     return f'<div data-course-chart="1" style="margin:24px 0 28px;">{_chart_title(title)}{_chart_white(_chart_col(head, body, by_sign, pct))}</div>'
 
 
+def line_chart(lines, title=""):
+    """`[선] 제목` 줄 바로 아래 표 → 선 그래프(공용 `dk.trend_card`, 가이드라인 9절 `기준선 두 개가 있는 선`). 첫 칸 = 가로축 이름(빈 칸 가능), 둘째 칸 = 주인공 선,
+    그 뒤 칸 = 기준선 — 머리 이름에 `상승` 이 있으면 연빨강 · `하락` 이 있으면 연파랑 · 그 밖은 비교 회색. 점이 24개를 넘으면 촘촘한 선(끝 값만). 예시 그림은 제목에 `(예시)` 를 적는다."""
+    rows = [[c.strip() for c in ln.strip().strip("|").split("|")] for ln in lines if not re.match(r"^\s*\|?\s*-{3}", ln)]
+    head, body = rows[0], rows[1:]
+    num = lambda c: float(re.sub(r"[^0-9.\-]", "", c.replace("−", "-"))) if re.search(r"\d", c) else None
+    tone = lambda nm: "#FCA5A5" if "상승" in nm else "#93C5FD" if "하락" in nm else dk.CHART_CMP
+    series = [(head[k], [num(r[k]) if k < len(r) else None for r in body], dk.CHART_MAIN if k == 1 else tone(head[k]), "solid" if k == 1 else "dash") for k in range(1, len(head))]
+    inner = dk.trend_card("", [r[0] for r in body], series, lambda v: f"{v:,.0f}", bare=True, legend_plain=True)
+    return f'<div data-course-chart="1" style="margin:24px 0 28px;">{_chart_title(title)}{_chart_white(inner)}</div>'
+
+
 VS_TONES = [("#FFF4DC", "#92400E"), ("#ECFDF5", "#134E4A")]   # 말풍선 바탕 · 글자 — 그래프 계열 색(주황 · 청록)과 같은 순서
 
 
@@ -483,7 +495,7 @@ def render(md, links, next_href="#", piece=False, pieces=None, used=None, prev_h
     mk = lambda h: mark_pieces(re.sub(r"(?<![\w-])Newfact(?!\w)", '<span class="brand-word">Newfact</span>', h), pieces, used)   # noqa: E731
     table_title = ""   # 표 바로 위 굵은 한 줄(**…**) = 표 제목 — 표가 받아 넘겨 보기 안내와 한 줄로
     intro = md.lstrip().startswith("# 주식 처음 시작하기")   # 입문 과정 글만
-    note_mode, chart_next, take_mode = False, None, False   # take_mode: `## 🔍` 정리 구획 안(체크 목록 바탕 노랑)
+    note_mode, chart_next, take_mode, line_next = False, None, False, None   # take_mode: `## 🔍` 정리 구획 안(체크 목록 바탕 노랑)
     gray = lambda h: h.replace('color:#111;', f'color:{dk.NOTE};')   # 안내 구획 안 굵은 글씨도 회색
     while i < len(lines):
         ln = lines[i].rstrip()
@@ -549,6 +561,8 @@ def render(md, links, next_href="#", piece=False, pieces=None, used=None, prev_h
             continue
         elif ln.startswith("[그래프]"):
             chart_next = ln[5:].strip()   # 뒤 글자 = 그래프 제목 (없으면 빈 글자)
+        elif ln.startswith("[선]"):
+            line_next = ln[3:].strip()   # 선 그래프 제목 — 바로 아래 표를 선으로
         elif ln.startswith("[컷]"):
             who, _, said = ln[3:].strip().partition("|")
             name = who.strip().strip("{}")
@@ -595,9 +609,9 @@ def render(md, links, next_href="#", piece=False, pieces=None, used=None, prev_h
                 blk.append(lines[i])
                 i += 1
             top = -4 if intro and not table_title and out and out[-1].startswith("<h2") else 30   # 입문: 소제목 바로 아래 표 = 제목 ↔ 표 30 → 12 (P628)
-            out.append(chart(blk, links, chart_next) if chart_next is not None else table(blk, links, top, table_title, intro))
+            out.append(line_chart(blk, line_next) if line_next is not None else chart(blk, links, chart_next) if chart_next is not None else table(blk, links, top, table_title, intro))
             table_title = ""
-            chart_next = None
+            chart_next = line_next = None
             continue
         elif re.match(r"^(- |\d+\. )", ln):
             ordered = bool(re.match(r"^\d+\. ", ln))
@@ -644,7 +658,7 @@ def render(md, links, next_href="#", piece=False, pieces=None, used=None, prev_h
                 txt = mk(txt)
             nxt_ln = next((x for x in lines[i + 1:] if x.strip()), "")
             cap = re.fullmatch(r"\*\*(.+)\*\*", " ".join(para).strip())
-            if cap and not note_mode and nxt_ln.startswith("|") and chart_next is None:   # 표 제목 = ※ + 작은 굵은 글씨, 위 30 · 표와 8
+            if cap and not note_mode and nxt_ln.startswith("|") and chart_next is None and line_next is None:   # 표 제목 = ※ + 작은 굵은 글씨, 위 30 · 표와 8
                 table_title = cap.group(1)   # 표가 제목 줄을 그린다
             elif note_mode:
                 out.append(f'<p style="{DECO["note_p"]}">{gray(inline(" ".join(para), links))}</p>')
