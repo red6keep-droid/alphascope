@@ -1553,7 +1553,7 @@ def _kr_headlines(n=8):
 def _lead_ok(line, up):
     """한 문장 · 숫자 없음 · 방향이 코스피와 같음 · 평가 말 없음 — 아니면 None (파이썬 문장으로)."""
     line = " ".join(str(line or "").split())
-    if not (20 <= len(line) <= 110) or not line.endswith("다.") or re.search(r"\d|%", line):
+    if not (20 <= len(line) <= 110) or not line.endswith("다.") or re.search(r"\d|%", line.replace("2차전지", "")):   # 업종 이름 `2차전지` 의 숫자는 수치가 아니다
         return None
     if re.search(r"호재|악재|기대감|우려 해소|매수 기회|추천|유망|전망", line):
         return None

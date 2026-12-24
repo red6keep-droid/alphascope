@@ -36,6 +36,7 @@ import price_source  # noqa: E402  야후에 빠진 장날 종가의 예비 출�
 import universe_kr  # noqa: E402,F401
 sys.path.append(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "news-posts"))
 import fact_rule as FR  # noqa: E402  한국 사실 싣는 규칙 = 수집기 eligible(67 · 68절)
+import kr_day_kind  # noqa: E402  날 가름 · 몰린 업종 · 그 업종의 재료 — 한국 증시 리포트 머리 문장과 같은 함수
 
 
 def kr_open_time(d):
@@ -282,7 +283,22 @@ def sectors_from_lists(doc, day):
     return [{"name": k, "chg_pct": _r(sum(v) / len(v)), "n": len(v)} for k, v in by.items()] or None
 
 
-def build_pm(day_kst, kr_path):
+def _day_kind(trade_day, indices, kr_record, raw_facts, until="23:59"):
+    """pm 묶음 day_kind = 그날 움직임이 시장 전체였나 어느 업종에 몰렸나 + 몰린 업종의 재료(그날 + 앞 5거래일 사건 줄, 보도 2곳 이상).
+    업종 = 한국 증시 리포트의 업종 ETF 12개(리포트가 방금 쓴 그날 시장 기록에서 읽음 — close.sectors 의 큰 묶음 평균과 다른 값이다).
+    코스피가 선(±2%) 안이면 kind = `해당 없음`. 기록 · 원본을 못 읽으면 None 또는 빈 칸 — 묶음은 그대로 나간다. 원인을 정한 것이 아니다."""
+    try:
+        with open(os.path.join(kr_record, trade_day[:4], f"{trade_day}.json"), encoding="utf-8") as f:
+            rec = json.load(f)
+        kospi = next(i["chg_pct"] for i in indices if i.get("name") == "코스피" and i.get("chg_pct") is not None)
+        sectors = {x["theme"]: x["ret_1d"] for x in rec.get("sectors") or [] if x.get("ret_1d") is not None}
+        return kr_day_kind.evening(trade_day, kospi, sectors, raw_dir=raw_facts, until=until)
+    except Exception as e:  # noqa: BLE001
+        print(f"[묶음] 날 가름 못 만듦 — 칸을 비움: {str(e)[:100]}")
+        return None
+
+
+def build_pm(day_kst, kr_path, kr_record=None, raw_facts=None):
     kr = _load(kr_path, "kr.json") or {}
     hypo = _load(None, "hypo.json")
     session = "open" if kr.get("day") == day_kst else "closed"
@@ -306,15 +322,18 @@ def build_pm(day_kst, kr_path):
                for f in kr.get("flows") or []]
 
     am = _get_json(f"{RAW}/briefing/{day_kst}-am.json") or {}
+    indices = [{"name": i.get("name"), "close": _r(i.get("close")), "chg_pct": _r(i.get("chg_pct"))}
+               for i in kr.get("indices") or [] if i.get("day") == kr.get("day")]
     return {
         "v": V, "date": day_kst, "slot": "pm", "market": "KR", "session": session, "trade_date": kr.get("day"),
         # 코스피 · 코스닥 종가 = kr.json indices(2026-11-17, 수집기 14절 장 날짜 첫 줄) — 봉 날짜가 장 날짜와 같은 것만. 옛 kr.json 이면 빈 칸
-        "close": {"indices": [{"name": i.get("name"), "close": _r(i.get("close")), "chg_pct": _r(i.get("chg_pct"))}
-                              for i in kr.get("indices") or [] if i.get("day") == kr.get("day")],
+        "close": {"indices": indices,
                   "sectors": sectors, "sectors_basis": sectors_basis, "movers": movers,
                   # 외국인 순매수(코스피 · 코스닥 · 20일 누적 · 연속) · 원/달러 · 국고채 3년 — kr.json figures 그대로, 칸마다 day(ECOS 는 하루 늦는 날이 있어 거르지 않고 날짜로 알림, 수집기 Q20)
                   "figures": kr.get("figures") or []},
         "signals": signals,
+        # 날 가름(2026-12-25) — 장이 선 날만. 수집기가 이 칸을 읽기 전까지 글은 달라지지 않는다
+        "day_kind": _day_kind(kr.get("day"), indices, kr_record, raw_facts) if session == "open" and kr_record else None,
         "hypotheses": _hypotheses(hypo, "kr"),
         "hypotheses_closed": _hypo_closed(hypo, "kr"),
         "news": _kr_news(day_kst, _get_json(f"{RAW}/kr-facts.json")),   # 16:10 판 = 12:40 받기분, 16:15 받기(장 마감 기사, 1차 16:40 재료) · 18:20 받기(2차)에 kr-facts.yml 이 이 칸만 다시 씀
@@ -390,6 +409,8 @@ def main():
     ap.add_argument("--report-input", help="am: 데일리 리포트 report_input.json (일정 · VIX)")
     ap.add_argument("--kr", help="pm: 방금 만든 kr.json (없으면 공개 주소)")
     ap.add_argument("--out-dir", default="deploy-briefing")
+    ap.add_argument("--kr-record", help="pm: 한국 증시 리포트가 쓴 그날 시장 기록 폴더(kr-stocks/data/records/market) — 날 가름의 업종 ETF 등락")
+    ap.add_argument("--raw-facts", help="pm: 수집기 원본 사건 폴더(kr/raw/facts) — 몰린 업종의 재료. 없으면 그 칸만 비움")
     ap.add_argument("--refresh-news", metavar="KR_FACTS_JSON",
                     help="pm: 이미 올라간 그날 묶음의 news 칸만 이 kr-facts 파일로 다시 씀(kr-facts.yml 18:20 — 저녁 2차 재료). 묶음이 없거나 사건이 늘지 않으면 파일을 만들지 않는다")
     a = ap.parse_args()
@@ -402,10 +423,17 @@ def main():
             return 0
         with open(a.refresh_news, encoding="utf-8") as f:
             news = _kr_news(day, json.load(f))
-        if news == (old.get("news") or []):
+        if news == (old.get("news") or []) and not (a.raw_facts and (old.get("day_kind") or {}).get("crowd")):
             print(f"[묶음] {day}-pm news 그대로({len(news)}건) — 올리지 않음")
             return 0
         old["news"], old["news_at"] = news, datetime.datetime.now(KST).isoformat(timespec="seconds")   # generated 는 그대로(묶음 숫자는 16:10 판)
+        dk = old.get("day_kind") or {}
+        if a.raw_facts and dk.get("crowd"):   # 몰린 업종의 재료도 방금 받은 회차까지로 다시(날 가름 · 몰린 업종은 16:10 판 그대로)
+            try:
+                dk["materials"] = kr_day_kind.crowd_materials(kr_day_kind.raw_events(a.raw_facts), old.get("trade_date") or day,
+                                                              [c["name"] for c in dk["crowd"]], kr_day_kind.kr_groups())
+            except Exception as e:  # noqa: BLE001
+                print(f"[묶음] 몰린 업종의 재료 다시 못 읽음 — 16:10 판 그대로: {str(e)[:100]}")
         path = os.path.join(a.out_dir, "briefing", f"{day}-pm.json")
         os.makedirs(os.path.dirname(path), exist_ok=True)
         with open(path, "w", encoding="utf-8") as f:
@@ -424,7 +452,7 @@ def main():
             monday = (datetime.date.fromisoformat(day) + datetime.timedelta(days=2)).isoformat()
             outs.append(dict(build_am(monday, ri, data, hypo, news), ahead=True))
     else:
-        outs.append(build_pm(day, a.kr))
+        outs.append(build_pm(day, a.kr, a.kr_record, a.raw_facts))
     bad = close_problem(outs[0])
     if bad:   # 파일을 만들지 않는다 — 발행기는 `묶음 파일 없음` 으로 그 편을 내지 않고, 마감 뒤 실행이 만든 묶음으로 다음 실행이 낸다
         print(f"::error::[묶음] 종가 기준이 아님 — {bad}. 묶음을 만들지 않습니다.")

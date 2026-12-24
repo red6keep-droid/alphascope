@@ -7,7 +7,7 @@
 
 하는 일
  1 적을 날 = 기록부의 마지막 한국 날 다음(없으면 START) ~ 어제까지 끝난 한국 장. 다음 날 아침에 적는다 — 그날 저녁 회차의 사건 줄 · 증권사 까닭까지 들어온 뒤.
- 2 날 줄(`day`) = 코스피 · 코스닥 등락, 날 가름: 코스피가 MARKET_PCT 넘게 움직인 날만 `전체 날`(업종 ETF 가 모두 지수와 같은 쪽) / `몰린 날`(아니면).
+ 2 날 줄(`day`) = 코스피 · 코스닥 등락, 날 가름: 코스피가 kr_day_kind.MARKET_PCT 넘게 움직인 날만 `전체 날`(업종 ETF 가 모두 지수와 같은 쪽) / `몰린 날`(아니면).
    그 밖은 `해당 없음`. 대상이 없는 날도 날 줄은 남긴다.
  3 원인을 적는 줄 = 전체 날은 시장 줄 · 몰린 날은 몰린 업종(지수보다 더 크게 같은 쪽으로 움직인 업종 ETF) 줄. 판정 칸은 `대기` — 원인 이름은 파이썬이 적지 않는다.
    `us_price` = 바로 앞 미국 장의 판정 기록부 줄(같은 쪽 대상만 · 방향이 다르면 떨어뜨리고 남김 · 없으면 줄 없음). 표시만.
@@ -29,24 +29,20 @@ import sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(HERE))
 sys.path.insert(0, os.path.join(ROOT, "experiments"))
-sys.path.insert(0, os.path.join(ROOT, "experiments", "kr-stocks"))
-import crash_watch
 import design_kit
+import kr_day_kind
 import kr_filing_times
 import market_calendar
 import state_git
-import universe_kr
 
 RULE = "kr-v0.1"   # v0(12-14 ~ 12-23 줄) = 제목의 재료 줄을 처음 잡힌 회차 값으로 읽음 · v0.1 = 마지막 회차 값(재료 판과 같음)
 START = "2026-12-14"                  # 제목에 재료 줄이 붙기 시작한 회차(12-13) 다음 장
-MARKET_PCT = crash_watch.CRASH_PCT    # 홈 급락일 카드와 같은 선 — 상승 쪽에도 같은 값
 STOCK_PCT = 7.0                       # 종목을 고르는 선(임시) — 상승 · 하락 같은 값
 MK = "experiments/kr-stocks/data/records/market"
-# 한국 줄 ↔ 같은 쪽 미국 대상 — 널리 알려진 것만(시장 = 지수 셋 · 업종 = 같은 업종 ETF). 없는 업종은 us_price 를 비운다
-US_OF = {"시장": ["^GSPC", "QQQ", "IWM"], "반도체": ["SMH", "XLK"], "IT": ["XLK", "SMH"], "은행": ["KBE", "KRE", "XLF"]}
+US_OF = kr_day_kind.US_OF   # 손 판정 표 스크립트(kr_units.py)가 이 이름으로 부른다
 PRICE = re.compile(r"급락|급등|폭락|폭등|약세|강세|특징주|종목NOW|신저가|신고가|붕괴|주가.{0,12}(하락|상승|반토막)|%대\s?[↓↑]|(하락|상승) (마감|출발)")
 JOSA = r"(?=[^가-힣]|[은는이가의을를와과도에로만]|$)"   # 두 글자 이하 이름은 다른 낱말의 앞머리에 걸린다 — 뒤에 한글이 오면 조사일 때만
-DIR = {"up": "▲", "down": "▼", "mixed": "갈림", "neutral": "–", "positive": "▲", "negative": "▼"}
+DIR = kr_day_kind.DIR
 
 
 def js(ref, p): return state_git.json_of(f"state/{ref}:{p}", ROOT)
@@ -54,16 +50,7 @@ def jl(ref, p): return state_git.jsonl(f"state/{ref}:{p}", ROOT)
 def ls(ref, p): return state_git.ls(f"state/{ref}", p, ROOT)
 
 
-def kst(t):
-    """수집기 createdAt(UTC) → 한국 시각 글."""
-    try: return (dt.datetime.strptime((t or "")[:19], "%Y-%m-%dT%H:%M:%S") + dt.timedelta(hours=9)).strftime("%Y-%m-%d %H:%M")
-    except ValueError: return ""
-
-
-def kr_groups():
-    """{종목 코드: 업계 묶음} — 정식 종목(universe_kr.BIZ_OF) + 간단 종목(ref/kr_industry_fix.json 의 card). 둘 다 우리 기록."""
-    fix = json.load(open(os.path.join(ROOT, "experiments", "ref", "kr_industry_fix.json"), encoding="utf-8"))
-    return {**{c: v["group"] for c, v in fix["card"].items()}, **dict(universe_kr.BIZ_OF)}
+kr_groups = kr_day_kind.kr_groups   # 손 판정 표 스크립트(kr_units.py)가 이 이름으로 부른다
 
 
 class Book:
@@ -82,7 +69,7 @@ class Book:
         self.ev = []
         for f in ls("kr-facts", "kr/raw/facts"):
             o = js("kr-facts", f) or {}
-            t = kst(o.get("createdAt"))
+            t = kr_day_kind.run_time(o.get("createdAt"))
             if t: self.ev += [(t, e) for e in o.get("events") or []]
         self.ev.sort(key=lambda x: x[0])
         self.sources["기사 제목"] = len(self.hl) or "기록 없음"
@@ -134,18 +121,9 @@ def rets_of(rec, bars, day):
     return out
 
 
-def us_price(book, day, unit, ret):
-    """원인을 적는 줄의 다른 시장 가격 후보 — 바로 앞 미국 장의 판정 기록부 줄. 미국 장 마감은 한국 06:00 무렵이라 가 급 · 앞(장 전)."""
-    if unit not in US_OF: return None
+def us_price(book, day, unit, ret):   # 공용과 다른 일: 책(Book)에서 그 달 미국 줄을 꺼내 공용 kr_day_kind.us_prev 에 넘긴다
     ud = market_calendar.add_sessions("us", day, -1)
-    by = book.us_rows(ud)
-    out = {"us_day": ud, "same": [], "diff": [], "none": []}
-    for s in US_OF[unit]:
-        r = by.get(s)
-        if not r or r.get("move") is None: out["none"].append(s); continue
-        c = {"sym": s, "name": r.get("name"), "move": r["move"], "verdict": r.get("verdict"), "cause": r.get("cause") or ""}
-        out["same" if (r["move"] < 0) == (ret < 0) else "diff"].append(c)
-    return out
+    return kr_day_kind.us_prev(list(book.us_rows(ud).values()), day, unit, ret)
 
 
 def wide_cands(book, day, prev, ses):
@@ -245,18 +223,12 @@ def kr_day_rows(book, day, run):
             for r in jl(ref, p.format(m)):
                 if r.get("adj"): bars[r["id"]][r["date"]] = r["adj"]
     k, q = rec["idx"]["^KS11"], rec["idx"]["^KQ11"]
-    side = "하락" if k["ret"] <= -MARKET_PCT else "상승" if k["ret"] >= MARKET_PCT else ""
-    sgn = -1 if side == "하락" else 1
     sectors = {x["theme"]: x["ret_1d"] for x in rec["sectors"]}
+    dk = kr_day_kind.day_kind(k["ret"], sectors)
+    kind, side, crowd = dk["kind"], dk["side"], dk["crowd"]
+    sgn = -1 if side == "하락" else 1
     base = {"src": "자동", "day": day, "market": "kr", "rule": RULE}
     rows, tops = [], []
-    if side:
-        with_idx = [t for t, v in sectors.items() if v * sgn > 0]
-        kind = "전체 날" if len(with_idx) == len(sectors) else "몰린 날"
-        crowd = [t for t, v in sorted(sectors.items(), key=lambda x: x[1] * sgn, reverse=True) if v * sgn > k["ret"] * sgn]   # 지수보다 더 크게 같은 쪽으로 — 크게 움직인 순
-        if kind == "몰린 날" and not crowd: crowd = [max(sectors, key=lambda t: sectors[t] * sgn)]
-    else:
-        kind, crowd = "해당 없음", []
     idx_row = lambda sym, nm, v: {"type": "verdict", **base, "day_kind": kind, "layer": "시장", "unit": "시장", "sym": sym, "name": nm, "ret": round(v["ret"], 2),
                                   "gap": round(v["gap"], 2), "intra": round(v["intra"], 2)}
     if kind == "전체 날":

@@ -264,7 +264,9 @@ jobs:
         continue-on-error: true
         run: |
           python "$KR_DIR/home_feed_kr.py"
-          python experiments/market-commentary/build_briefing.py --slot pm --kr "$KR_DIR/output/home/kr.json" --out-dir deploy-brief
+          # 날 가름 칸(day_kind)의 재료 = 수집기 원본 사건(상태 저장소 kr-facts 의 kr/raw/facts). 못 받으면 그 칸의 재료만 비고 묶음은 그대로 나간다
+          mkdir -p /tmp/kr-raw && git fetch -q --depth 1 state kr-facts:refs/remotes/state/kr-facts 2>/dev/null && git archive refs/remotes/state/kr-facts kr/raw/facts | tar -x -C /tmp/kr-raw || echo "::warning::기사 원본 못 받음 — 날 가름의 재료 칸은 비움"
+          python experiments/market-commentary/build_briefing.py --slot pm --kr "$KR_DIR/output/home/kr.json" --out-dir deploy-brief --kr-record "$KR_DIR/data/records/market" --raw-facts /tmp/kr-raw/kr/raw/facts
       # 주간 시황 외국인 보강 — 토요일 주간 묶음(토 pm · 일 pm)이 1차에 못 담은 날(금요일 · ECOS 가 늦은 날, week.foreign_pending)을
       # 이 실행이 받은 ECOS 일별(data/flows.json)로 채워 같은 푸시에 얹는다. 채울 것이 없으면 파일을 안 쓴다(푸시 추가 없음). 이미 낸 글은 고치지 않는다
       - name: Weekly foreign fill
@@ -358,7 +360,7 @@ jobs:
       - name: Market briefing (pm)
         if: steps.gate.outputs.go == 'true' && hashFiles('deploy-home/kr.json') != '' && steps.brief_push.outcome != 'success'
         continue-on-error: true
-        run: python experiments/market-commentary/build_briefing.py --slot pm --kr deploy-home/kr.json --out-dir deploy-home
+        run: python experiments/market-commentary/build_briefing.py --slot pm --kr deploy-home/kr.json --out-dir deploy-home --kr-record "$KR_DIR/data/records/market" --raw-facts /tmp/kr-raw/kr/raw/facts
 
       # 홈 한국 증시 카드 재료 cards/kr-report.json (H31, 2026-11-05) — 아래 kr.json 푸시에 같이 얹는다(푸시 추가 없음).
       # 글 주소는 publish_report.py 가 output/post_meta.json 에 남긴다(게시한 날 · 이미 게시된 날 모두). 실패해도 홈은 피드로 돈다
