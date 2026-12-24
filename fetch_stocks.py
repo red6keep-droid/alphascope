@@ -160,7 +160,7 @@ def fetch_data():
     print(f"[{datetime.datetime.now()}] {len(TICKERS)}개 종목 15분봉 수집 시작...")
     tickers_str = " ".join(TICKERS)
     data = yf.Tickers(tickers_str)
-    PREV.update(price_source.yahoo_prev_closes(TICKERS + [s for s, _ in INDICES] + [s for s, _ in SECTORS]))
+    PREV.update(price_source.yahoo_prev_closes(TICKERS + [s for s, _ in INDICES] + [s for s, _ in SECTORS], skip=FREQUENT_SKIP))
 
     stock_list = []
     failed = []

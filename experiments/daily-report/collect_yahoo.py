@@ -11,6 +11,7 @@
 일봉 기록(price_source.yahoo_prev_closes) — fast_info.previous_close 가 실제 전날 종가와 어긋나는 날이 있다.
 """
 
+import bisect
 import datetime
 import os
 import sys
@@ -267,6 +268,17 @@ def collect_history():
                     series[symbol][key] = [None if v != v else round(float(v), 4) for v in o.values]
                 except Exception:
                     pass
+    # 마지막 봉 바로 앞 장날이 야후에 빠진 심볼은 예비 출처 종가로 끼운다 — 1D 등락이 이틀치가 되지 않게(시 · 고 · 저는 빈 값)
+    by_day = {sym: dict(zip(v["dates"], v["close"])) for sym, v in series.items()}
+    for sym, days in price_source.fill_closes(by_day).items():
+        v = series[sym]
+        for d in days:
+            i = bisect.bisect_left(v["dates"], d)
+            v["dates"].insert(i, d)
+            v["close"].insert(i, round(by_day[sym][d], 4))
+            for key in ("open", "high", "low"):
+                if key in v:
+                    v[key].insert(i, None)
     if missing:
         print(f"시계열 결측 심볼: {missing}")
     print(f"시계열 수집 완료: {len(series)}/{len(symbols)} 심볼, 기준일 {as_of.date()}")

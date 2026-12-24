@@ -355,13 +355,16 @@ def quote(symbol, skip=()):
     return None
 
 
-def daily_bars(symbol, start=None, after=None, why=None):
+def daily_bars(symbol, start=None, after=None, why=None, skip=()):
     """일봉 [{"day","open","high","low","close","volume"}] 오래된 날이 앞. FRED 는 종가만(OHL = 종가).
+    skip: 건너뛸 공급자 이름(quote 와 같은 뜻 — 자주 도는 수집이 하루 한도가 작은 키를 쓰지 않게).
     after: 이 날보다 늦은 봉이 있는 답만 받는다 — 늦은 봉 채우기에서 앞 공급자가 같은 날까지만 주면 다음 공급자로 (2026-11-22).
     why: 리스트를 주면 공급자마다 왜 못 받았는지 적어 준다 (`키 없음` · `빈 값` · `늦음` · 오류)."""
     if start is None:
         start = (datetime.date.today() - datetime.timedelta(days=45)).isoformat()
     for name, fn in _BARS_CHAIN:
+        if name in skip:
+            continue
         if name != "FRED" and not KEYS[name.lower()]():
             if why is not None:
                 why.append(f"{name} 키 없음")
@@ -427,11 +430,73 @@ def available():
     return [k for k, f in KEYS.items() if f()]
 
 
-def yahoo_prev_closes(symbols):
+OFF_CALENDAR = ("^TNX", "^FVX", "^IRX", "^TYX")   # 금리 — 채권 시장 휴일이 주식 장 달력과 달라 빠진 날을 가리지 않는다
+GAP_CHAIN_MAX = 10   # 빠진 날 메우기 — FRED · 네이버에 없는 심볼은 한 번에 이만큼까지만 사슬로(Polygon 분당 5회). 넘으면 부르는 쪽 값 그대로
+
+
+def market_of(symbol):
+    """주식 장 달력을 따르는 심볼이면 "kr" · "us", 아니면(환율 · 선물 · 코인 · 금리) None."""
+    if naver_code(symbol):
+        return "kr"
+    if "=" in symbol or symbol.endswith("-USD") or symbol in OFF_CALENDAR:
+        return None
+    return "us"
+
+
+def missing_days(symbol, days, tail=1):
+    """야후 일봉 날짜 목록(`2026-12-23` 글자, 오래된 날이 앞)에서 빠진 장날 — 마지막 봉 앞 장날 tail 개를 장 달력과 대조한다. 외부 요청 0.
+    12-24: 야후 미국 지수에 12-22 봉이 없어 12-23 등락을 12-21 종가와 견줌(S&P 500 +0.82% 를 +0.40% 로) → 리포트 · 시황 묶음이 틀린 값으로 나감."""
+    import market_calendar as mc
+    mkt = market_of(symbol)
+    if not mkt or not days:
+        return []
+    have, d, out = set(days), days[-1], []
+    for _ in range(tail):
+        d = mc.prev_session(mkt, d)
+        if d < days[0]:
+            break
+        if d not in have:
+            out.append(d)
+    return sorted(out)
+
+
+def close_on(symbol, day, skip=()):
+    """예비 출처의 그날 종가 — 한국 지수 · 종목 = 네이버, 그 밖 = 일봉 사슬. 못 받으면 None."""
+    day = str(day)[:10]
+    if naver_code(symbol):
+        b = naver_bars(symbol, day, day).get(day)
+        return float(b["close"]) if b and b.get("close") else None
+    return next((float(r["close"]) for r in daily_bars(symbol, start=day, skip=skip) if r["day"] == day and r.get("close")), None)
+
+
+def fill_closes(closes, skip=()):
+    """{심볼: {날짜: 종가}} 에서 마지막 봉 바로 앞 장날이 빠진 심볼을 예비 출처로 메운다 → 메운 {심볼: [날짜]}. closes 를 고쳐 쓴다.
+    FRED · 네이버가 주는 심볼은 늘, 나머지는 빠진 심볼이 GAP_CHAIN_MAX 개 이하일 때만 사슬로(넘으면 로그 한 줄 · 그대로 둠)."""
+    gaps = {s: g for s, c in closes.items() if (g := missing_days(s, sorted(c)))}
+    if not gaps:
+        return {}
+    chain = len([s for s in gaps if s not in FRED_MAP and not naver_code(s)]) <= GAP_CHAIN_MAX
+    done = {}
+    for s, days in gaps.items():
+        if not (chain or s in FRED_MAP or naver_code(s)):
+            continue
+        for d in days:
+            v = close_on(s, d, skip=skip)
+            if v:
+                closes[s][d] = v
+                done.setdefault(s, []).append(d)
+    left = sorted(set(gaps) - set(done))
+    print(f"[price_source] 야후 일봉에 빠진 장날 {len(gaps)}개 심볼 · 예비로 메움 {', '.join(f'{s} {d[0][5:]}' for s, d in done.items()) or '없음'}"
+          + (f" · 못 메움 {', '.join(left)}" if left else ""), flush=True)
+    return done
+
+
+def yahoo_prev_closes(symbols, skip=()):
     """야후 일봉 기록의 전날 종가 {심볼: 값} — 마지막 봉(장중이면 오늘 봉, 장 뒤 · 장 전이면 마지막 장날 봉) 바로 앞 봉의 종가.
     등락률의 바닥은 이것을 먼저 쓴다. yfinance fast_info.previous_close 는 실제 전날 종가와 어긋나는 날이 있다
     (12-04 XLY 120.25 ↔ 일봉 12-03 종가 120.77 → −0.25% ↔ −0.68%, NVDA 149.82 ↔ 150.57). 한 번에 묶어 받는다(야후 호출 1회).
-    마지막 봉이 다른 심볼보다 이른(오늘 봉이 아직 없는) 심볼은 빼고 — 그 심볼은 부르는 쪽이 받은 값 그대로. 못 받으면 {}."""
+    마지막 봉이 다른 심볼보다 이른(오늘 봉이 아직 없는) 심볼은 빼고 — 그 심볼은 부르는 쪽이 받은 값 그대로. 못 받으면 {}.
+    바로 앞 장날 봉이 야후에 없으면(missing_days) 예비 출처 종가로 메워 쓰고(fill_closes), 못 메운 심볼은 뺀다 — 이틀치 등락을 내지 않는다."""
     import yfinance as yf
     try:
         df = yf.download(list(symbols), period="10d", interval="1d", auto_adjust=False, progress=False, threads=False)["Close"]
@@ -444,12 +509,20 @@ def yahoo_prev_closes(symbols):
     if df.empty:
         return {}
     last = df.index[-1]
-    out = {}
+    closes = {}
     for s in symbols:
         if s not in df.columns:
             continue
         c = df[s].dropna()
         if len(c) >= 2 and c.index[-1] == last:
-            out[s] = float(c.iloc[-2])
-    print(f"[price_source] 일봉 전날 종가 {len(out)}/{len(symbols)}개")
+            closes[s] = {t.strftime("%Y-%m-%d"): float(v) for t, v in c.items()}
+    return prev_closes(closes, skip=skip)
+
+
+def prev_closes(closes, skip=()):
+    """{심볼: {날짜: 종가}} → {심볼: 마지막 봉 바로 앞 장날의 종가}. 빠진 장날은 예비로 메우고, 못 메운 심볼은 뺀다."""
+    gaps = {s for s, c in closes.items() if missing_days(s, sorted(c))}
+    done = fill_closes(closes, skip=skip) if gaps else {}
+    out = {s: c[sorted(c)[-2]] for s, c in closes.items() if s not in gaps or s in done}
+    print(f"[price_source] 일봉 전날 종가 {len(out)}/{len(closes)}개")
     return out

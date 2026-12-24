@@ -32,6 +32,7 @@ from zoneinfo import ZoneInfo
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "kr-stocks"))
 sys.path.append(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))   # experiments/ — 공용 장 달력. 뒤에 붙여 같은 이름 파일을 가리지 않게
 import market_calendar as MC  # noqa: E402  장 시각 원본 = 공용 장 달력
+import price_source  # noqa: E402  야후에 빠진 장날 종가의 예비 출처
 import universe_kr  # noqa: E402,F401
 sys.path.append(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "news-posts"))
 import fact_rule as FR  # noqa: E402  한국 사실 싣는 규칙 = 수집기 eligible(67 · 68절)
@@ -335,10 +336,11 @@ def _yahoo_chart(sym):
         return json.loads(r.read().decode("utf-8"))["chart"]["result"][0]
 
 
-def close_problem(out, chart=None, now=None):
+def close_problem(out, chart=None, now=None, fallback=None):
     """묶음의 대표 지수 등락률이 그 장 종가 기준인가 — 아니면 까닭 한 줄, 맞거나 가릴 수 없으면 None.
     늦게 돈 실행이 장중 값으로 묶음을 만들면 시황 글 · 전장 일지까지 장중 값이 된다. 야후 지수의 마지막 거래 시각 · 종가와 대조한다.
-    못 받음 · 앞 장 종가 없음 · 그 장 봉 없음은 가릴 수 없는 것으로 보고 넘긴다(묶음이 빠지면 시황이 안 나간다)."""
+    앞 장 봉이 야후에 없으면 예비 출처(price_source.close_on, 시험은 fallback)의 종가로 대조한다.
+    못 받음 · 예비 출처에도 앞 장 종가 없음 · 그 장 봉 없음은 가릴 수 없는 것으로 보고 넘긴다(묶음이 빠지면 시황이 안 나간다)."""
     if out.get("session") != "open" or not out.get("trade_date") or out.get("market") not in CLOSE_INDEX:
         return None
     sym, key, mkt = CLOSE_INDEX[out["market"]]
@@ -361,7 +363,15 @@ def close_problem(out, chart=None, now=None):
             return f"{key} 마지막 거래 {last_t:%H:%M} — 그 장 마감({ses.close:%H:%M}) 전"
         print(f"[묶음] 종가 대조 못 함 — 야후 {sym} 마지막 거래 {last_t:%H:%M}(지연 시세가 아직 마감 전)")
         return None
-    prev = bars.get(MC.prev_session(mkt, day))
+    prev_day = MC.prev_session(mkt, day)
+    prev = bars.get(prev_day)
+    if not prev:   # 야후에 앞 장 봉이 빠진 날(12-24: 12-22 없음 → 이틀치 등락이 그대로 나감) — 예비 출처 종가로 대조
+        try:
+            prev = (fallback or price_source.close_on)(sym, prev_day)
+        except Exception as e:  # noqa: BLE001
+            print(f"[묶음] 앞 장 종가 예비 출처 실패({str(e)[:80]})")
+        if prev:
+            print(f"[묶음] 야후 {sym} 에 {prev_day} 봉 없음 — 예비 출처 종가 {prev:,.2f} 로 대조")
     last = bars.get(day) or (m.get("regularMarketPrice") if last_t.date().isoformat() == day else None)
     if not prev or not last:
         print(f"[묶음] 종가 대조 못 함 — 야후 {sym} {day} 봉 또는 앞 장 종가 없음")

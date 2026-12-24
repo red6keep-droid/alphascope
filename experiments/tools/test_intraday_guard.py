@@ -16,6 +16,7 @@ for p in ("", "daily-report", "market-commentary"):
 import build_briefing as BB  # noqa: E402
 import check_session_closed as CS  # noqa: E402
 import day_records as DR  # noqa: E402
+import price_source as PS  # noqa: E402
 
 U = dt.timezone.utc
 BAD = []
@@ -84,6 +85,25 @@ def main():
     expect("묶음 · 마감 뒤인데 숫자만 장중 값", bool(BB.close_problem(brief(-0.52), done, now=t(2026, 12, 15, 21, 41))), True)
     expect("묶음 · 종가와 맞으면 냄", BB.close_problem(brief(-1.30), done, now=t(2026, 12, 15, 21, 41)), None)
     expect("묶음 · 지연 시세라 가릴 수 없으면 냄", BB.close_problem(brief(-1.30), slow, now=t(2026, 12, 15, 21, 41)), None)
+    # ④ 야후 일봉에 앞 장날이 빠진 날(12-24 사고: 12-22 봉 없음 → 12-23 등락을 12-21 종가와 견줘 +0.82% 가 +0.40% 로 나감)
+    gdays = [t(2026, 12, 21, 14, 30), t(2026, 12, 23, 14, 30)]
+    gap = chart(gdays, t(2026, 12, 23, 21, 0), [7348.93, 7378.44], 7378.44)
+    def gbrief(pct):
+        return dict(brief(pct), trade_date="2026-12-23")
+    fb = lambda sym, day: {"2026-12-22": 7318.07}.get(day)  # noqa: E731
+    expect("묶음 · 앞 장 봉이 빠져 이틀치 등락(+0.40%)", bool(BB.close_problem(gbrief(0.40), gap, now=t(2026, 12, 23, 21, 44), fallback=fb)), True)
+    expect("묶음 · 앞 장 봉이 빠져도 하루 등락(+0.82%)이면 냄", BB.close_problem(gbrief(0.82), gap, now=t(2026, 12, 23, 21, 44), fallback=fb), None)
+    expect("묶음 · 예비 출처도 못 주면 가릴 수 없어 냄", BB.close_problem(gbrief(0.40), gap, now=t(2026, 12, 23, 21, 44), fallback=lambda s, d: None), None)
+    expect("빠진 날 · 미국 지수 12-22", PS.missing_days("^GSPC", ["2026-12-18", "2026-12-21", "2026-12-23"]), ["2026-12-22"])
+    expect("빠진 날 · 주말 · 휴장(12-25)은 빠진 날이 아님", PS.missing_days("AAPL", ["2026-12-23", "2026-12-24", "2026-12-28"]), [])
+    expect("빠진 날 · 환율 · 금리는 가리지 않음", PS.missing_days("KRW=X", ["2026-12-21", "2026-12-23"]) + PS.missing_days("^TNX", ["2026-12-21", "2026-12-23"]), [])
+    real, PS.close_on = PS.close_on, lambda sym, day, skip=(): {"^GSPC": 7318.07}.get(sym)
+    try:
+        got = PS.prev_closes({"^GSPC": {"2026-12-21": 7348.93, "2026-12-23": 7378.44}, "^RUT": {"2026-12-21": 2695.8, "2026-12-23": 2688.78},
+                              "AAPL": {"2026-12-22": 300.0, "2026-12-23": 303.0}})
+    finally:
+        PS.close_on = real
+    expect("전날 종가 · 메운 심볼은 메운 값 · 못 메운 심볼은 뺌 · 멀쩡한 심볼은 그대로", got, {"^GSPC": 7318.07, "AAPL": 300.0})
     expect("묶음 · 휴장 날(지난 장 묶음)은 대조 안 함", BB.close_problem(dict(brief(-0.52), session="closed"), live), None)
     kdays = [t(2026, 12, 15, 0, 0), t(2026, 12, 16, 0, 0)]
     kb = {"session": "open", "market": "KR", "trade_date": "2026-12-16", "close": {"indices": [{"name": "코스피", "chg_pct": 0.4}]}}
