@@ -11,6 +11,10 @@ DART OpenAPI 목록에는 접수 날짜만 있고 시각이 없다. 날짜별 �
 
     python experiments/kr_filing_times.py --rec /tmp/qrec            오늘 포함 4일(KST)
     python experiments/kr_filing_times.py --rec /tmp/qrec --day 2026-12-17
+
+GitHub 실행기에서 이 화면이 연결 시간 초과로 안 받히는 날이 있어 집 IP 길을 함께 둔다:
+    python experiments/kr_filing_times.py --out FILE                 집 IP 실행(home-ip.yml)이 오늘 포함 4일 줄을 작업 파일 하나로
+    python experiments/kr_filing_times.py --rec /tmp/qrec --merge FILE   그 작업 파일의 줄을 기록에 덧붙임(quick-data 가 바로 받기 앞에)
 """
 
 import argparse
@@ -49,10 +53,17 @@ def fetch(day, page):
                                    "pageGrouping": "", "mdayCnt": 0, "selectDate": day.strftime("%Y.%m.%d"),
                                    "textCrpCik": ""}).encode()
     req = urllib.request.Request(URL, data=body, headers={"User-Agent": ua()})
+    home = os.environ.get("HOME_SOURCE_ADDRESS", "").strip()   # 집 IP 실행에서만 있음 — 있으면 그 주소로 나간다
     err = None
     for wait in (0, 5, 20):
         time.sleep(wait)
         try:
+            if home:
+                import home_ip
+                r = home_ip.session({"User-Agent": ua()}).post(URL, data=body, timeout=30,
+                                                               headers={"Content-Type": "application/x-www-form-urlencoded"})
+                r.raise_for_status()
+                return r.content.decode("utf-8", "replace")
             return urllib.request.urlopen(req, timeout=30).read().decode("utf-8", "replace")
         except Exception as e:  # noqa: BLE001 — 세 번 안 되면 멈춘다
             err = e
@@ -114,26 +125,90 @@ def record(rec, days=None):
     # 월요일 회차가 채우게(어제 · 오늘만이면 금요일 저녁 줄이 빠진다). 이미 받은 날은 이미 적은 번호가 나온 쪽에서 멈춰 1쪽 남짓.
     days = days or [today - dt.timedelta(days=k) for k in (3, 2, 1, 0)]
     known = {no for _, no in times_of(rec)}
-    rows, fail = [], 0
-    for d in days:
-        try:
-            rows += day_rows(d, known)
-        except Exception as e:  # noqa: BLE001 — 시각이 없어도 공시 기록 · 사슬은 그대로 돈다
-            fail += 1
-            print(f"::warning::[접수 시각] {d} 못 받음 — {type(e).__name__}: {e}")
+    rows, fail = fetch_days(days, known)
     n = DR.append_new(rec, "filing_times/kr", rows)
     print(f"[접수 시각] 받은 줄 {len(rows)} · 새로 적음 {n} · 못 받은 날 {fail}")
     return n
 
 
-def main():
-    """명령줄 진입점. --day 로 준 날(없으면 어제 · 오늘)의 접수 시각을 기록한다."""
-    ap = argparse.ArgumentParser()
-    ap.add_argument("--rec", required=True)
-    ap.add_argument("--day", action="append", default=[], help="YYYY-MM-DD (없으면 어제 · 오늘)")
-    a = ap.parse_args()
+def fetch_days(days, known=()):
+    """여러 날의 줄을 받아 (줄 목록, 못 받은 날 수)를 돌려준다. 한 날이 세 번 다 실패하면 남은 날은 받지 않는다 —
+    접속이 막힌 것이라 더 두드리지 않는다(남은 날은 못 받은 날로 센다)."""
+    rows, fail = [], 0
+    for i, d in enumerate(days):
+        try:
+            rows += day_rows(d, known)
+        except Exception as e:  # noqa: BLE001 — 시각이 없어도 공시 기록 · 사슬은 그대로 돈다
+            fail = len(days) - i
+            print(f"::warning::[접수 시각] {d} 못 받음 · 남은 날 {fail - 1}일은 받지 않음 — {type(e).__name__}: {e}")
+            break
+    return rows, fail
+
+
+def _read(path):
+    """작업 파일(줄마다 JSON) → 줄 목록. 없거나 깨진 줄은 건너뛴다."""
+    out = []
     try:
-        record(a.rec, [dt.date.fromisoformat(x) for x in a.day] or None)
+        with open(path, encoding="utf-8") as f:
+            for line in f:
+                try:
+                    out.append(json.loads(line))
+                except ValueError:
+                    continue
+    except OSError:
+        pass
+    return out
+
+
+def to_file(path, days=None):
+    """집 IP 실행용 — 오늘 포함 4일(또는 주어진 날)의 줄을 작업 파일 하나에 둔다(기록이 아니라 넘기는 파일 · 그 날들 것만 남김).
+    파일에 이미 있는 접수 번호가 나온 쪽에서 멈추므로 날마다 새로 올라온 공시만 받는다. 못 받은 날의 지난 줄은 그대로 둔다."""
+    today = dt.datetime.now(KST).date()
+    days = days or [today - dt.timedelta(days=k) for k in (3, 2, 1, 0)]
+    keep = {d.isoformat() for d in days}
+    old = [r for r in _read(path) if r.get("date") in keep and r.get("no")]
+    rows, fail = fetch_days(days, {r["no"] for r in old})
+    seen, out = set(), []
+    for r in old + rows:
+        k = (r["date"], r["no"])
+        if k not in seen:
+            seen.add(k)
+            out.append(r)
+    out.sort(key=lambda r: (r["date"], r["no"]))
+    os.makedirs(os.path.dirname(os.path.abspath(path)), exist_ok=True)
+    with open(path, "w", encoding="utf-8") as f:
+        for r in out:
+            f.write(json.dumps(r, ensure_ascii=False) + "\n")
+    print(f"[접수 시각 · 집 IP] 받은 줄 {len(rows)} · 파일 {len(out)}줄({len(out) - len(old)}줄 새로) · 못 받은 날 {fail}")
+    return len(out) - len(old)
+
+
+def merge(rec, path):
+    """집 IP 실행이 넘긴 작업 파일의 줄을 filing_times 기록에 덧붙이고(이미 적은 줄은 건너뜀) 새로 적은 줄 수를 돌려준다."""
+    rows = [r for r in _read(path) if r.get("date") and r.get("no") and r.get("time")]
+    n = DR.append_new(rec, "filing_times/kr", rows)
+    print(f"[접수 시각 · 집 IP] 넘겨받은 줄 {len(rows)} · 새로 적음 {n}")
+    return n
+
+
+def main():
+    """명령줄 진입점. --day 로 준 날(없으면 오늘 포함 4일)의 접수 시각을 기록한다. --out = 집 IP 작업 파일로 · --merge = 그 파일을 기록에."""
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--rec")
+    ap.add_argument("--day", action="append", default=[], help="YYYY-MM-DD (없으면 오늘 포함 4일)")
+    ap.add_argument("--out", help="집 IP 실행 — 기록 대신 이 작업 파일에 둔다")
+    ap.add_argument("--merge", help="집 IP 작업 파일 — 줄을 --rec 기록에 덧붙이고 끝낸다(바로 받기 안 함)")
+    a = ap.parse_args()
+    days = [dt.date.fromisoformat(x) for x in a.day] or None
+    try:
+        if a.out:
+            to_file(a.out, days)
+        elif not a.rec:
+            ap.error("--rec 또는 --out 이 필요합니다")
+        elif a.merge:
+            merge(a.rec, a.merge)
+        else:
+            record(a.rec, days)
     except Exception as e:  # noqa: BLE001
         print(f"::warning::접수 시각 기록 실패 — {type(e).__name__}: {e}")
 

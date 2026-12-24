@@ -151,6 +151,19 @@ jobs:
           git commit -q -m "broker reports (home ip) $(date -u +%FT%H:%MZ) [skip ci]"
           git push -q origin HEAD:broker-reports && echo "올림" || echo "::warning::[broker] 증권사 리포트 실행이 같은 때 올림 — 이번 것은 버리고 다음 실행에 다시 받음"
 
+      # 한국 공시 접수 시각 — GitHub 실행 주소에서 DART 날짜별 화면이 연결 시간 초과라 집 IP 로도 받는다. 오늘 포함 4일 줄을
+      # 작업 파일 kr_filing_times.jsonl(homeip-state)에 두고, quick-data 가 그 파일을 기록(quick-records)에 덧붙인다 — 기록 브랜치에는 quick-data 만 쓴다.
+      # 이미 받은 번호가 나온 쪽에서 멈춰 하루 약 10 ~ 30요청(쪽 사이 1초) · AI 0
+      - name: 한국 공시 접수 시각 (집 IP)
+        if: always() && steps.vpn.outputs.ok == 'true' && steps.load.outputs.done != 'true'
+        continue-on-error: true
+        timeout-minutes: 6
+        env:
+          HOME_SOURCE_ADDRESS: ${{ steps.vpn.outputs.ip }}
+          EDGAR_USER_AGENT: ${{ secrets.EDGAR_USER_AGENT }}   # 우리를 밝히는 이름의 연락처
+          PYTHONUNBUFFERED: '1'
+        run: python experiments/kr_filing_times.py --out "$HOMEIP_DIR/kr_filing_times.jsonl"
+
       # 한국 휴장일 자동 대조 (2026-11-30) — 거래소 달력(한국투자증권 국내휴장일조회) vs 공용 장 달력, 앞으로 두 달.
       # 임시공휴일은 1~3주 전 공지 → 주 1회(월요일 · 사람이 손으로 돌릴 때)면 미리 잡힌다. 어긋나면 Slack 운영 알림. 실패해도 잡은 그대로.
       - name: 휴장일 대조 (월요일)

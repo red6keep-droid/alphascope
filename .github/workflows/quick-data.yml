@@ -376,7 +376,10 @@ jobs:
           EDGAR_USER_AGENT: ${{ secrets.EDGAR_USER_AGENT }}   # 접수 시각 · 8-K 원문 받을 때 우리를 밝히는 이름의 연락처 — kr_filing_times · edgar_docs
           FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}   # 기사 사슬 읽기(블로그 Firestore chains — 읽기만) — news_chain_pairs
         run: |
-          # 한국 접수 시각 — DART 날짜별 화면에서 어제 · 오늘의 접수 번호별 시각(아래 공시 기록이 줄에 붙인다). 쪽 사이 1초 · AI 0
+          # 한국 접수 시각 ① 집 IP 실행(home-ip.yml 14:30)이 받아 둔 작업 파일(homeip-state)의 줄을 기록에 덧붙임 — 이 실행 주소에서 화면이 안 받히는 날의 길. 요청 0
+          { git fetch -q state homeip-state && git show FETCH_HEAD:experiments/home-ip/data/kr_filing_times.jsonl > /tmp/kr_filing_times.jsonl; } 2>/dev/null || rm -f /tmp/kr_filing_times.jsonl
+          [ -s /tmp/kr_filing_times.jsonl ] && { python experiments/kr_filing_times.py --rec "${{ steps.state.outputs.rec }}" --merge /tmp/kr_filing_times.jsonl || echo "::warning::집 IP 접수 시각 덧붙이기 실패"; }
+          # ② DART 날짜별 화면에서 바로 — 오늘 포함 4일의 접수 번호별 시각(아래 공시 기록이 줄에 붙인다). 쪽 사이 1초 · 한 날이 막히면 남은 날은 안 받음 · AI 0
           python experiments/kr_filing_times.py --rec "${{ steps.state.outputs.rec }}" || echo "::warning::접수 시각 못 받음 — 공시 기록은 시각 없이 그대로"
           python experiments/disclosure_records.py --rec "${{ steps.state.outputs.rec }}" \
             --kr /tmp/qcache/dart_list.json --kr experiments/kr-stocks/data/dart_list.json --us /tmp/qcache/edgar_us.json \
