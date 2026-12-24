@@ -1,4 +1,5 @@
 # 가격 원인 판정 기록부(미국) — 끝난 정규장 날의 큰 움직임을 같은 규칙(v3)으로 판정해 한 줄씩 쌓는다.
+# 한국 = 같은 실행의 `Korea rows` 단계가 앞 한국 장을 적는다(records/cause/kr — 상태 저장소 기록만 읽음).
 #
 # 실행: 화 ~ 토 00:00 UTC = KST 09:00(미국 장 마감 뒤 · quick-data 08:20 과 안 겹침). 빠진 날(휴장 · 실패)은 다음 실행이 이어서 판정.
 # 읽기: 야후 일봉 · 1시간, 야후 등급 변경 · 실적 일정(아시아 서버, 판정할 종목만 하루 약 16개), SEC 접수 목록(종목 줄마다 1회), FRED 발표 일정, 국채 입찰 · 연준 일정, 뉴스 분류 기록(news-records, 읽기만).
@@ -54,6 +55,10 @@ jobs:
           git clone -q --depth 1 -b cause-records "$REPO" "$STORE"
           git remote add state "$REPO"
           git fetch -q --depth 30 state news-records:refs/remotes/state/news-records || echo "::warning::news-records 못 받음 — 기사 칸은 기록 없음"
+          # 한국 단계가 읽는 기록(한국 시세 · 기사 원본 · 공시 · 증권사 까닭 · 미국 기록부). 못 받으면 한국 단계만 실패한다
+          for b in kr-state kr-facts quick-records broker-reports cause-records; do
+            git fetch -q --depth 1 state "$b:refs/remotes/state/$b" || echo "::warning::$b 못 받음 — 한국 단계가 읽지 못함"
+          done
 
       # 연준 일정(data/store/calendar/fomc.csv)은 저장소에 없다 — 실행마다 지난해부터만 받는다(연준 페이지 3쪽 · FRED 2회).
       # 못 받으면 층 줄의 sources 에 `연준 일정: 못 받음`
@@ -84,6 +89,14 @@ jobs:
           EDGAR_USER_AGENT: ${{ secrets.EDGAR_USER_AGENT }}
         run: |
           python experiments/cause-records/cause_mat_fill.py --store "$STORE" --limit 80
+
+      # 한국 — 어제까지 끝난 한국 장을 파이썬으로 정할 수 있는 칸만 적는다(날 가름 · 원인을 적는 줄의 후보 · 따라감 · 종목 자신의 재료 후보).
+      # 원인 이름은 적지 않는다(판정 칸 `대기`). 상태 저장소 기록만 읽음 — 새로 받는 것 · AI 0. 실패해도 미국 판정 기록은 올림
+      - name: Korea rows
+        continue-on-error: true
+        run: |
+          pip install -q exchange_calendars || true
+          python experiments/cause-records/cause_kr_daily.py --store "$STORE"
 
       - name: Save records (alphascope-state cause-records)
         if: github.event_name == 'schedule' || inputs.deploy
