@@ -15,7 +15,6 @@ import base64
 import glob
 import html
 import os
-import math
 import re
 import sys
 
@@ -290,60 +289,48 @@ def table(lines, links, top=30, title="", intro=False):
 CHART_COLORS = [dk.CHART_MAIN, dk.CHART_CMP, dk.CHART_SERIES[1]]   # 2026-11-14 그래프 통일: 그래프 색 표 — 신호 쪽 주황 · 비교 기준(아무 날) 회색 · 셋째 청록 (옛 #F59E0B · #0F766E · #9AD1C8). 빨강 · 파랑은 안 씀(오름 · 내림 색)
 
 
-def _nice_scale(top, per_side):
-    """눈금 간격 · 끝값 — 한쪽에 눈금이 per_side 칸 이하가 되는 가장 작은 깔끔한 간격(1 · 2 · 2.5 · 5 × 10^k)."""
-    k = 10 ** math.floor(math.log10(top)) if top > 0 else 1
-    for m in (0.1, 0.2, 0.25, 0.4, 0.5, 1, 2, 2.5, 4, 5, 10):
-        step = m * k
-        if math.ceil(top / step - 1e-9) <= per_side:
-            return step, math.ceil(top / step - 1e-9) * step
-    return top, top
+def _chart_title(title):
+    """그래프 제목 = 가이드라인 9절 꼴(`※` + 16/24 굵게 · 괄호는 작게), 흰 카드 밖."""
+    return f'{dk.CHART_TITLE_M}{dk.paren(html.escape(title))}</span>' if title else ""
 
 
-def _tick_txt(v, pct):
-    t = f"{abs(v):.1f}".rstrip("0").rstrip(".")
-    return ("−" if v < 0 else "") + t + ("%" if pct else "")
+def _chart_white(inner):
+    """그래프 흰 카드 — 강좌는 내밈 없이 본문 폭 안(가이드라인 7-3)."""
+    return f'<div style="{dk.MULTI}margin:0;"><div style="padding:{dk.CHART_CARD_PAD}px 12px 0;">{inner}</div></div>'
+
+
+def _cards():
+    """세로 막대 · 범례 공용 모듈(daily-report/cards) — 쓸 때만 읽는다."""
+    d = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "daily-report")
+    if d not in sys.path:
+        sys.path.insert(0, d)
+    import cards
+    return cards
+
+
+def _chart_col(head, body, by_sign, pct):
+    """세로 막대 — 공용 `cards.col_chart`(가로 눈금선이 그림 칸 전체를 지남). 첫 계열 = 부호 색(없으면 주황), 나머지 = 비교 대상 회색."""
+    C = _cards()
+    num = lambda c: float(re.sub(r"[^0-9.\-]", "", c.replace("−", "-")) or 0)
+    groups = [(r[0], [num(c) for c in r[1:]]) for r in body]
+    ns = len(head) - 1
+    colors = [(C.sign_bg if by_sign else C.amber) if k == 0 else C.gray for k in range(ns)]
+    labels = [(C.sign_fg if by_sign else (lambda v: "#111")) if k == 0 else C.note_fg for k in range(ns)]
+    fmt = lambda v: (f"{v:+.1f}" if by_sign else f"{v:.1f}").replace("-", "−")   # 단위는 범례 옆(9절) — 숫자 칸이 좁아 폰에서 넘치지 않게
+    chart_html = C.col_chart(groups, colors, labels, fmt=fmt)
+    legend = C.legend_chips([(nm, dk.CHART_CMP) for nm in head[2:]])
+    return dk.legend_top(chart_html, dk.legend_unit(legend, "%") if pct else legend)
 
 
 def chart(lines, links, title=""):
-    """`[그래프] 제목` 줄 바로 아래 표 → 묶음 가로 막대.
-    첫 칸 = 묶음 이름(기간), 나머지 칸 = 계열(머리 줄 이름). 막대 길이는 표 전체에서 가장 큰 값 기준 — 묶음끼리도 길이를 견줄 수 있다. 값은 막대 오른쪽에 그대로.
-    12-23 사용자: 값에 +/− 부호가 있으면(증감 값) 막대 색 = 블로그 상승 · 하락 색(design_kit CHART_UP · CHART_DN), 없으면 계열 색.
-    마이너스가 있으면 0 을 가운데 두고 왼쪽 = 하락 · 오른쪽 = 상승. 눈금선 · 아래 눈금 숫자를 넣는다(0 선은 진하게)."""
+    """`[그래프] 제목` 줄 바로 아래 표 → 세로 막대 그래프(12-24 사용자 고름). 첫 칸 = 묶음 이름(기간), 나머지 칸 = 계열(머리 줄 이름).
+    제목 = 그래프 제목 규칙(※ · 흰 카드 밖), 그래프 = 흰 카드. 값에 +/− 부호가 있으면(증감 값) 첫 계열 막대 색 = 상승 · 하락 색."""
     rows = [[c.strip() for c in ln.strip().strip("|").split("|")] for ln in lines if not re.match(r"^\s*\|?\s*-{3}", ln)]
     head, body = rows[0], rows[1:]
-    num = lambda c: float(re.sub(r"[^0-9.\-]", "", c.replace("−", "-")) or 0)
     cells = [c for r in body for c in r[1:]]
-    signed = any(num(c) < 0 for c in cells)
     by_sign = any(re.match(r"^[+−\-]\s*\d", c) for c in cells)
     pct = any("%" in c for c in cells)
-    step, top = _nice_scale(max(abs(num(c)) for c in cells) or 1, 2 if signed else 4)
-    lo = -top if signed else 0
-    ticks = [lo + i * step for i in range(int(round((top - lo) / step)) + 1)]
-    pos = lambda v: (v - lo) / (top - lo) * 100
-    grid = "".join(f'<span aria-hidden="true" style="position:absolute;left:calc({pos(t):.2f}% - 0.5px);top:-4px;bottom:-4px;width:1px;'
-                   f'background:{"#94A3B8" if abs(t) < 1e-9 else dk.GRID_LINE};"></span>' for t in ticks)   # 0 선 = 진한 회색 · 나머지 = 연한 눈금선
-    LABEL_W, VAL_W = 118, 64
-    out = []
-    for r in body:
-        bars = ""
-        for k, c in enumerate(r[1:]):
-            v = num(c)
-            col = (dk.CHART_UP if v > 0 else dk.CHART_DN if v < 0 else dk.CHART_CMP) if by_sign else CHART_COLORS[k % len(CHART_COLORS)]
-            left, w = pos(min(0, v)), abs(v) / (top - lo) * 100
-            fill = f'<span style="position:absolute;left:{left:.2f}%;top:0;width:{w:.2f}%;min-width:3px;height:10px;border-radius:2px;background:{col};"></span>'
-            bars += ('<span style="display:flex;align-items:center;gap:10px;margin:6px 0 0;">'
-                     f'<span style="flex:none;width:{LABEL_W}px;font-size:{dk.TINY};line-height:{dk.LH_TINY};color:{dk.NOTE};white-space:nowrap;">{html.escape(head[k + 1])}</span>'
-                     f'<span style="flex:1 1 0;min-width:0;position:relative;height:10px;">{grid}{fill}</span>'
-                     f'<span style="flex:none;width:{VAL_W}px;text-align:right;font-size:15px;line-height:22px;font-weight:700;white-space:nowrap;">{dk.tint(html.escape(c))}</span></span>')   # 값 글자 17 → 15
-        out.append(f'<div style="padding:14px 0;{"border-top:1px solid #E2E8F0;" if out else ""}">'
-                   f'<span style="display:block;font-size:17px;line-height:24px;font-weight:700;color:#111;">{inline(r[0], links)}</span>{bars}</div>')
-    axis = ('<div aria-hidden="true" style="display:flex;gap:10px;padding:0 0 12px;">'
-            f'<span style="flex:none;width:{LABEL_W}px;"></span><span style="flex:1 1 0;min-width:0;position:relative;height:16px;">'
-            + "".join(f'<span style="position:absolute;left:{pos(t):.2f}%;transform:translateX(-50%);top:0;font-size:11px;line-height:16px;color:{dk.NOTE};white-space:nowrap;">{_tick_txt(t, pct)}</span>' for t in ticks)
-            + f'</span><span style="flex:none;width:{VAL_W}px;"></span></div>')
-    head_html = (f'<span style="display:block;padding:12px 0 0;font-size:15px;line-height:22px;font-weight:700;color:#134E4A;">{html.escape(title)}</span>' if title else "")
-    return f'<div data-course-chart="1" style="margin:24px 0 28px;padding:4px 16px;background:#F8FAFC;border-radius:12px;">{head_html}{"".join(out)}{axis}</div>'
+    return f'<div data-course-chart="1" style="margin:24px 0 28px;">{_chart_title(title)}{_chart_white(_chart_col(head, body, by_sign, pct))}</div>'
 
 
 VS_TONES = [("#FFF4DC", "#92400E"), ("#ECFDF5", "#134E4A")]   # 말풍선 바탕 · 글자 — 그래프 계열 색(주황 · 청록)과 같은 순서

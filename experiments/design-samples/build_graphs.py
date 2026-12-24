@@ -33,7 +33,6 @@ TRACK = re.compile(r'<span style="display:flex;(?:width:[^;"]*;)?height:24px;bor
 HBAR = re.compile(r'<span style="[^"]*height:10px;background:#F1F5F9;border-radius:3px;overflow:hidden;')         # dk.hbar 줄 막대
 PEOPLE = re.compile(r'<span style="display:flex;(?:width:[^;"]*;)?height:6px;border-radius:3px;overflow:hidden;flex:0 0 auto;background:#F1F5F9;')
 ETFW = re.compile(r'<span style="display:block;width:[\d.]+%;height:8px;background:#')
-COURSE = re.compile(r'<span style="display:block;width:[\d.]+%;min-width:4px;height:16px;border-radius:4px;')
 
 
 def block(s, i):
@@ -79,7 +78,7 @@ GUESS = [("시가 갭 장중 종가", "하루 조각 (시가 · 갭 · 장중 ·
          ("우리 63종목 순위", "12개월 모멘텀 순위"), ("한 달 범위", "한 달간 변화 범위"), ("중앙", "애널리스트 목표가 범위"), ("전체요약", "기술 지표 큰 반원"),
          ("기술지표", "기술 지표 · 이동평균 작은 반원"), ("이동평균", "기술 지표 · 이동평균 작은 반원"), ("뉴스는 어느 쪽", "이슈 뉴스 방향 반원 (바늘)"), ("애널리스트", "애널리스트 의견 비율"), ("오늘 소식", "이슈 소식 방향 비율"), ("건", "뉴스 방향 비율"),
          ("다음 실적 발표", "다음 실적 발표 막대"), ("비교 대상", "비교 막대 (제목 못 찾음)")]
-KIND_GUESS = {"etfw": "ETF 구성 비중", "hbar": "업종별 등락 줄 막대", "course": "강좌 비교 막대", "people": "인물 발언 작은 막대"}
+KIND_GUESS = {"etfw": "ETF 구성 비중", "hbar": "업종별 등락 줄 막대", "people": "인물 발언 작은 막대"}
 
 
 def guess(k, t):
@@ -152,7 +151,7 @@ def specs(kind, b):
         h = re.search(r'<svg [^>]*viewBox="0 0 [\d.]+ ([\d.]+)"', b)
         out["그림 높이"] = h.group(1) if h else ""
         out["눈금선"] = " · ".join(sorted({c.upper() for c in re.findall(r'<line [^>]*stroke="(#[0-9A-Fa-f]{6})" stroke-width="1"/>', b)} - {"#F5B971", "#CBD5E1"}))
-    elif kind in ("hgauge", "track", "hbar", "people", "etfw", "course"):
+    elif kind in ("hgauge", "track", "hbar", "people", "etfw"):
         hs = re.findall(r"height:(\d+)px;[^\"]*?border-radius:(\d+)px", b)
         out["막대 높이/모서리"] = " · ".join(sorted({f"{h}/{r}" for h, r in hs if int(h) <= 30}, key=lambda x: int(x.split('/')[0])))
         out["색"] = " · ".join(sorted({c.upper() for c in re.findall(r"background:(#[0-9A-Fa-f]{6})", b)} - {"#FFFFFF"}))[:120]
@@ -184,7 +183,7 @@ def collect():
                 continue
             pos = m.start() + len(b)
             found.append((k, m.start(), b))
-        for rx, k in ((TRACK, "track"), (HBAR, "hbar"), (PEOPLE, "people"), (ETFW, "etfw"), (COURSE, "course")):
+        for rx, k in ((TRACK, "track"), (HBAR, "hbar"), (PEOPLE, "people"), (ETFW, "etfw")):
             last = -1
             for m in rx.finditer(s):
                 if m.start() < last:
@@ -196,7 +195,7 @@ def collect():
                 last = j + len(b)
                 found.append((k, j, b))
         for k, at, b in found:
-            t = "" if k in ("arc", "etfw", "hbar", "course", "people") else title_before(s, at)   # 제목이 그래프 안에 있거나 없는 꼴
+            t = "" if k in ("arc", "etfw", "hbar", "people") else title_before(s, at)   # 제목이 그래프 안에 있거나 없는 꼴
             if not t:
                 t = "(제목 없음) " + guess(k, text(b))
             if t.startswith("(제목 없음)"):
@@ -224,14 +223,13 @@ def collect():
 
 
 SECTIONS = [
-    ("col", "세로 막대", "R._col_chart · daily-report/cards.col_chart · kr-market-report _bars · kr-stocks _yoy_chart → dk.col_frame"),
+    ("col", "세로 막대", "R._col_chart · daily-report/cards.col_chart(강좌 render_course.chart 포함) · kr-market-report _bars · kr-stocks _yoy_chart → dk.col_frame"),
     ("line", "선 그래프", "R.line_chart · dk.trend_card · R.line_tabs · 이슈 · 전망 페이지 자체 선"),
     ("hgauge", "가로 막대 — 범위 · 말풍선 (게이지)", "R._zone_gauge · year_range_in · month_range_in · target_gauge · flow_gauge"),
     ("track", "가로 막대 — 비율 막대 (100% 쌓기)", "dk.legend_bar · dk.direction_bars (뉴스 방향 · 애널리스트 의견)"),
     ("hbar", "가로 막대 — 줄 막대 (이름 · 막대 · 값)", "dk.hbar · dk.bar_row"),
     ("people", "가로 막대 — 인물 발언 작은 막대", "people-radar 자체"),
     ("etfw", "가로 막대 — ETF 구성 비중", "stock-etf 자체"),
-    ("course", "가로 막대 — 강좌", "course 자체"),
     ("arc", "기타 — 반원 게이지", "tech_signals.gauge_svg (기술 지표 판정)"),
     ("img", "기타 — 그림 파일 그래프", "matplotlib PNG (data-zoom 확대)"),
 ]

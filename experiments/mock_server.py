@@ -206,7 +206,7 @@ LIVE = [
     ("디자인 기준표 (그래프 · 팝업 · 아이콘)", ["design-samples/*"]),
     ("운영 현황 (관리자)", ["ops-dashboard/*"]),
 ]
-PINNED = ["asset-catalog/mock_asset_catalog.html"]   # 늘 진행 중 목록 맨 아래(휴지통 · 보관 버튼 위) — 보관 · 휴지통 · 개수에서 뺀다
+PINNED = ["asset-catalog/mock_asset_catalog.html", "design-samples/mock_graphs.html", "design-samples/mock_graphs_all.html"]   # 늘 진행 중 목록 맨 아래(휴지통 · 보관 버튼 위) — 보관 · 휴지통 · 개수에서 뺀다
 STALE_H = 24   # 같은 묶음의 가장 최근 파일보다 이만큼(시간) 먼저 만든 파일 = 지난 버전 → 자동 보관
 
 
@@ -837,7 +837,7 @@ def index_page(mode="main"):
             parts.append('<div class="meta">진행 중인 목업이 없습니다</div>')
         pin = [every_key[k] for k in PINNED if k in every_key]
         if mode == "main" and pin:   # 그림 자산 대장 = 목록 맨 아래 고정(그림을 등록하면 열 때 저절로 다시 만든다)
-            parts += ['<h2 class="zone">그림 자산</h2>', *(row(*x, names=names, ref=ref, when_t=W(x)) for x in pin)]
+            parts += ['<h2 class="zone">그림 · 그래프 자산</h2>', *(row(*x, names=names, ref=ref, when_t=W(x)) for x in pin)]
         parts.append('<div class="foot">')
         parts.append(nav_week if mode == "main" else nav_main)
         parts.append(nav_trash)
@@ -1487,6 +1487,11 @@ class Handler(SimpleHTTPRequestHandler):
                 subprocess.run([py if os.path.exists(py) else sys.executable, os.path.join(BASE, "asset_catalog.py"), "--if-stale", "--no-md"], timeout=120, capture_output=True, **NOWIN)
             except Exception as e:   # noqa: BLE001
                 print(f"[자산 대장] 다시 만들기 실패 — 있는 파일로: {e}", flush=True)
+        if f"{seg[0]}/{seg[-1]}" in PINNED and seg[0] == "design-samples":   # 그래프 모음 = 열 때 지금 목업 결과에서 다시 모은다(build_graphs --all, 4초쯤)
+            try:
+                subprocess.run([sys.executable, os.path.join(BASE, "design-samples", "build_graphs.py"), "--all"], timeout=120, capture_output=True, **NOWIN)
+            except Exception as e:   # noqa: BLE001
+                print(f"[그래프 모음] 다시 만들기 실패 — 있는 파일로: {e}", flush=True)
         if len(seg) == 3 and fp.endswith(".html") and os.path.isfile(fp):
             with open(fp, encoding="utf-8", errors="replace") as fh:
                 page = fh.read()
