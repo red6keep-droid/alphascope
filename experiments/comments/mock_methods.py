@@ -1,12 +1,12 @@
-"""Newfact 캐릭터 투자법 30가지 소개 — 목업 (2026-12-24).
+"""Newfact 가상 회원 투자법 30가지 소개 — 목업 (2026-12-24).
 
     python experiments/comments/mock_methods.py   → output/mock_methods.html
 
-한 파일에 두 화면: 목록(묶음 일곱 · 투자법 30줄 — 이름 · 한 줄 규칙 · 그 투자법을 쓰는 캐릭터) → 줄을 누르면 투자법 한 페이지(#캐릭터 id).
+한 파일에 두 화면: 목록(묶음 일곱 · 투자법 30줄 — 이름 · 한 줄 규칙 · 그 투자법을 쓰는 가상 회원) → 줄을 누르면 투자법 한 페이지(#가상 회원 id).
 투자법 한 페이지 = 30개 모두 같은 칸 · 같은 차례: 무엇인가 → 누가 만들었나 → 근거 → 내세우는 점 → 약한 점 → 안 통했던 시기(확인한 자료가 있을 때만)
-→ 더 공부하기(주식 공부 편) → 접기 둘(캐릭터는 이렇게 합니다 · 출처 자세히 보기). 캐릭터의 성적은 싣지 않는다(성적은 캐릭터 페이지 · 순위표).
-글 = methods.json 한 곳(바깥 책 · 논문이 적은 사실만), 캐릭터 이름 · 그림 = personas.json, 공부 편 주소 = course/published.json.
-틀 · 줄 모양 = 캐릭터 인물 목업(mock_personas)과 같은 부품, 본문 = 강좌 글 모양(render_course). 인터넷 · AI 0.
+→ 더 공부하기(주식 공부 편) → 접기 둘(가상 회원은 이렇게 합니다 · 출처 자세히 보기). 가상 회원의 성적은 싣지 않는다(성적은 가상 회원 페이지 · 순위표).
+글 = methods.json 한 곳(바깥 책 · 논문이 적은 사실만), 가상 회원 이름 · 그림 = personas.json, 공부 편 주소 = course/published.json.
+틀 · 줄 모양 = 가상 회원 인물 목업(mock_personas)과 같은 부품, 본문 = 강좌 글 모양(render_course). 인터넷 · AI 0.
 """
 import json
 import os
@@ -25,7 +25,7 @@ esc = MC.esc
 NAME = "mock_methods.html"
 PERSONA_PAGE = "mock_personas.html"
 
-# 목록 묶음 머리 · 캐릭터 줄 · 접기 안 표 — 나머지(줄 · 그림 · 목록 ↔ 한 페이지 바꾸기)는 mock_personas 의 pc- 부품 그대로
+# 목록 묶음 머리 · 가상 회원 줄 · 접기 안 표 — 나머지(줄 · 그림 · 목록 ↔ 한 페이지 바꾸기)는 mock_personas 의 pc- 부품 그대로
 CSS = """<style>
 .pm-g{margin:36px 0 0;font-size:19px;line-height:28px;font-weight:700;color:#111;}
 .pm-g:first-of-type{margin-top:24px;}
@@ -67,7 +67,7 @@ def study_urls():
 
 
 def row(m, p):
-    """목록 한 줄 — 캐릭터 그림 · 투자법 이름 · 한 줄 규칙 · 캐릭터 이름. 줄 전체가 그 투자법 한 페이지로."""
+    """목록 한 줄 — 가상 회원 그림 · 투자법 이름 · 한 줄 규칙 · 가상 회원 이름. 줄 전체가 그 투자법 한 페이지로."""
     return (f'<a class="pc-row" href="#{esc(m["id"])}">{MP.persona_avatar(p)}<div class="pc-name"><b>{esc(m["name"])}</b>'
             f'<em>{esc(m["one"])}</em><small>{esc(p["name"])}의 투자법</small></div></a>')
 
@@ -92,7 +92,7 @@ def rule_html(m, p):
 def one(m, p, group, doc, urls):
     """투자법 한 페이지."""
     who = (f'<a class="pm-who" href="{PERSONA_PAGE}#{esc(p["name"])}">{MP.persona_avatar(p)}'
-           f'<span><b>{esc(p["name"])}</b>의 투자법입니다<br>{p["age"]}세 · {esc(p["job"])}</span><i>캐릭터 보기 ›</i></a>')
+           f'<span><b>{esc(p["name"])}</b>의 투자법입니다<br>{p["age"]}세 · {esc(p["job"])}</span><i>가상 회원 보기 ›</i></a>')
     _title, text = RC.render(body_md(m, group["key"] == "habit"), {})
     text = re.sub(r"<h[12][^>]*>.*?</h[12]>", "", text, count=1, flags=re.S) if text.lstrip().startswith("<h") else text   # 제목은 머리 칸이 맡는다
     study = "".join(f'<a class="pm-study" href="{esc(urls.get(doc["study"][k][1], "#"))}">{esc(doc["study"][k][0])}</a>' for k in m["study"])
@@ -101,7 +101,7 @@ def one(m, p, group, doc, urls):
     return (f'<section class="pc-one" data-pc="{esc(m["id"])}"><a class="pc-back" href="#">‹ 투자법 목록</a>'
             f'<span class="pm-kind">{esc(group["name"])}</span><div class="pm-title">{esc(m["name"])}</div><p class="pm-one">{esc(m["one"])}</p>{who}'
             f'<div class="pc-text">{text}</div>{study}'
-            f'<div class="pm-fold">{dk.fold("캐릭터는 이렇게 합니다", rule_html(m, p))}</div>'
+            f'<div class="pm-fold">{dk.fold("가상 회원은 이렇게 합니다", rule_html(m, p))}</div>'
             f'<div class="pm-fold">{dk.fold("출처 자세히 보기", refs)}</div></section>')
 
 
@@ -110,7 +110,7 @@ def body(doc, people, urls):
     groups = {g["key"]: g for g in doc["groups"]}
     lst = []
     for g in doc["groups"]:
-        ms = sorted((m for m in doc["methods"] if m["group"] == g["key"]), key=lambda m: by_id[m["id"]]["age"])   # 묶음 안 = 캐릭터 나이 순
+        ms = sorted((m for m in doc["methods"] if m["group"] == g["key"]), key=lambda m: by_id[m["id"]]["age"])   # 묶음 안 = 가상 회원 나이 순
         lst.append(f'<div class="pm-g">{esc(g["name"])}</div><p class="pm-gs">{esc(g["say"])}</p>' + "".join(row(m, by_id[m["id"]]) for m in ms))
     ones = "".join(one(m, by_id[m["id"]], groups[m["group"]], doc, urls) for m in doc["methods"])
     return (f'<div class="pc-wrap" data-design="2" style="font-family:var(--report-font);">{MP.CSS}{CSS}'
@@ -140,12 +140,12 @@ def main():
         print("[methods] 칸이 안 맞음:\n  " + "\n  ".join(bad))
         sys.exit(1)
     page = open(MC.BASE, encoding="utf-8").read()
-    page = re.sub(r'(<h3 class="post-title">)[^<]*(</h3>)', lambda m: m.group(1) + "캐릭터 투자법 30가지" + m.group(2), page, count=1)
+    page = re.sub(r'(<h3 class="post-title">)[^<]*(</h3>)', lambda m: m.group(1) + "가상 회원 투자법 30가지" + m.group(2), page, count=1)
     op = '<div class="post-body entry-content">'
     a = page.index(op) + len(op)
     e = page.index('</div><div class="post-share-buttons', a)
     page = page[:a] + MC.CSS + body(doc, people, urls) + page[e:]
-    page = re.sub(r"<title>[^<]*</title>", "<title>캐릭터 투자법 30가지 — 목업</title>", page, count=1)
+    page = re.sub(r"<title>[^<]*</title>", "<title>가상 회원 투자법 30가지 — 목업</title>", page, count=1)
     MC.write_out(NAME, page)
     print(f'[methods] {NAME} — 투자법 {len(doc["methods"])} · 묶음 {len(doc["groups"])}')
 
