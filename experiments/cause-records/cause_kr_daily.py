@@ -37,7 +37,7 @@ import market_calendar
 import state_git
 import universe_kr
 
-RULE = "kr-v0"
+RULE = "kr-v0.1"   # v0(12-14 ~ 12-23 줄) = 제목의 재료 줄을 처음 잡힌 회차 값으로 읽음 · v0.1 = 마지막 회차 값(재료 판과 같음)
 START = "2026-12-14"                  # 제목에 재료 줄이 붙기 시작한 회차(12-13) 다음 장
 MARKET_PCT = crash_watch.CRASH_PCT    # 홈 급락일 카드와 같은 선 — 상승 쪽에도 같은 값
 STOCK_PCT = 7.0                       # 종목을 고르는 선(임시) — 상승 · 하락 같은 값
@@ -60,15 +60,24 @@ def kst(t):
     except ValueError: return ""
 
 
+def kr_groups():
+    """{종목 코드: 업계 묶음} — 정식 종목(universe_kr.BIZ_OF) + 간단 종목(ref/kr_industry_fix.json 의 card). 둘 다 우리 기록."""
+    fix = json.load(open(os.path.join(ROOT, "experiments", "ref", "kr_industry_fix.json"), encoding="utf-8"))
+    return {**{c: v["group"] for c, v in fix["card"].items()}, **dict(universe_kr.BIZ_OF)}
+
+
 class Book:
     """여러 날을 이어 적을 때 한 번만 읽는 기록 — 제목 · 종목 없는 사건(수집기 원본 모든 회차) · 공시 · 증권사 까닭 · 업계 묶음."""
 
     def __init__(self, months):
         self.sources = {}
-        hl = {}
+        hl, line = {}, {}
         for f in ls("kr-facts", "kr/raw/headlines"):
             for h in (js("kr-facts", f) or {}).get("items") or []:
                 if h.get("url") and h.get("publishedAt"): hl.setdefault(h["url"], h)   # 같은 주소는 처음 잡힌 줄(제목 글은 잡힌 때의 것)
+                if h.get("url") and h.get("map_line"): line[h["url"]] = h["map_line"]   # 재료 줄은 뒤 회차에 붙거나 바뀐다 — 마지막 값
+        for u, h in hl.items():
+            if u in line: h["map_line"] = line[u]
         self.hl = sorted(hl.values(), key=lambda h: h["publishedAt"])
         self.ev = []
         for f in ls("kr-facts", "kr/raw/facts"):
@@ -90,8 +99,7 @@ class Book:
         self.claims = [r for m in months for r in jl("broker-reports", f"claims/{m}.jsonl") if r.get("market") == "kr"]
         self.sources["공시"] = len(self.dis) or "기록 없음"
         self.sources["증권사 까닭"] = len(self.claims) or "기록 없음"
-        fix = json.load(open(os.path.join(ROOT, "experiments", "ref", "kr_industry_fix.json"), encoding="utf-8"))
-        self.group = {**{c: v["group"] for c, v in fix["card"].items()}, **dict(universe_kr.BIZ_OF)}
+        self.group = kr_groups()
         self.us = {}
 
     def us_rows(self, day):
