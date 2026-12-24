@@ -20,6 +20,8 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import mock_comments as MC  # noqa: E402
 from char_intro import CROWN_BIG  # noqa: E402
+sys.path.insert(0, os.path.join(HERE, "..", "course"))
+import render_course as RC  # noqa: E402  자기소개 글 = 강좌 · 칼럼 글 모양(소제목 아이콘 · 형광펜 · 본문 글자)
 
 esc = MC.esc
 NAME = "mock_personas.html"
@@ -48,6 +50,7 @@ CSS = """<style>
 .pc-fic{display:inline-block;margin:0 0 2px;padding:1px 8px;border:1px solid #CBD5E1;border-radius:10px;font-size:12px;line-height:18px;color:#475569;}
 .pc-trait{margin:16px 0 0;font-size:18px;line-height:28px;font-weight:700;color:#111;}
 .pc-one p.pc-story{margin:12px 0 0;font-size:16px;line-height:26px;color:#333;}
+.pc-text{margin:14px 0 0 -6px;}
 .pc-h{margin:28px 0 0;font-size:16px;line-height:24px;font-weight:700;color:#111;}
 .pc-slot{margin:8px 0 0;padding:14px;border:1px dashed #94A3B8;border-radius:10px;font-size:14px;line-height:20px;color:#6B7280;}
 </style>"""
@@ -170,20 +173,31 @@ def row_intro(p):
             f'{head_intro(p)}<em>{esc(t["trait"])}</em><span class="pc-chip">{esc(t["line"])}</span></div></a>')
 
 
-def one_intro(p):
-    """자기소개 글 한 페이지 — 기록 칸 전부를 묶음 글 다섯에 녹인다(글 = personas.json intro, 살림 숫자만 코드가 만든다)."""
+INTRO_PARTS = [("life", "🧭", "이렇게 지냅니다"), ("path", "🎬", "기억에 남는 일"), ("money", "💰", "한 달은 이렇게 씁니다"), ("invest", "📈", "투자는 이렇게 합니다")]   # 묶음 · 기본 아이콘 · 기본 제목
+
+
+def intro_md(p):
+    """자기소개 글 → 강좌 초안 문법(## 아이콘 제목 · 문단 · ==형광펜==). 제목 · 아이콘은 인물마다(intro.titles · intro.icons), 투자 묶음 제목만 모두 같다.
+    글 안 빈 줄(\n\n) = 문단 나눔. 살림 숫자 문장은 money 기록에서 만들어 살림 묶음 첫 문단으로."""
     t = p["intro"]
-    ti = t.get("titles", {})   # 묶음 제목 = 인물마다 다르게(없으면 기본), 투자 묶음 제목만 모두 같다
+    ti, ic = t.get("titles", {}), t.get("icons", {})
+    out = [f'# {p["name"]}', "", t["hello"]]
+    for key, icon, title in INTRO_PARTS:
+        out += ["", f"## {ic.get(key, icon)} {ti.get(key, title)}", ""]
+        if key == "money":
+            out += [money_line_intro(p["money"]), ""]
+        out.append(t[key])
+    return "\n".join(out)
+
+
+def one_intro(p):
+    """자기소개 글 한 페이지 — 머리(그림 · 이름 · 나이 · 성별 · 직업 · 사는 곳) + 한 줄 + 강좌 글 모양 본문(기록 칸 전부를 묶음 글 다섯에) + 성적 자리."""
     head = (f'<div class="pc-head">{persona_avatar(p)}<div class="pc-name"><span class="pc-fic">가상의 인물</span><br>'
             f'<b>{esc(p["name"])}{CROWN_BIG}</b>{head_intro(p)}</div></div>')
     slot = '<div class="pc-slot">모의투자 수익률 · 같은 기간 지수 · 보유 종목 · 최근 거래 — 정산 코드를 만든 뒤 이 자리에 (목업 자리 표시)</div>'
+    _title, text = RC.render(intro_md(p), {})
     return (f'<section class="pc-one" id="{esc(p["name"])}"><a class="pc-back" href="#">‹ 캐릭터 목록</a>{head}'
-            f'<div class="pc-trait">{esc(t["trait"])}</div><p class="pc-story">{esc(t["hello"])}</p>'
-            f'<div class="pc-h">{esc(ti.get("life", "이렇게 지냅니다"))}</div><p class="pc-story">{esc(t["life"])}</p>'
-            f'<div class="pc-h">{esc(ti.get("path", "기억에 남는 일"))}</div><p class="pc-story">{esc(t["path"])}</p>'
-            f'<div class="pc-h">{esc(ti.get("money", "한 달은 이렇게 씁니다"))}</div><p class="pc-story">{esc(money_line_intro(p["money"]))} {esc(t["money"])}</p>'
-            f'<div class="pc-h">투자는 이렇게 합니다</div><div class="pc-chip">{esc(t["line"])}</div>'
-            f'<p class="pc-story">{esc(t["invest"])}</p>'
+            f'<div class="pc-trait">{esc(p["intro"]["trait"])}</div><div class="pc-text">{text}</div>'
             f'<div class="pc-h">모의투자 성적</div>{slot}</section>')
 
 

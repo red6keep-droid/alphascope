@@ -164,6 +164,7 @@ def is_char(tok):
 ICONS = {
     "🎬": "theater", "🤔": "question", "📏": "ruler", "📉": "chart", "📈": "chart", "📊": "chart",
     "⚖": "scale", "🔍": "magnifier", "💡": "bulb", "🗺": "map", "✅": "check", "🎣": "hook", "✌": "calendars", "📅": "calendars", "📝": "memo", "⏳": "hourglass", "⌛": "hourglass",
+    "🏁": "p_flag", "💰": "p_money", "🎮": "p_gamepad", "🧭": "p_compass",   # 캐릭터 자기소개 글 소제목(mock_personas)
 }
 CHECK_TAKE = "#FEF9E7"   # `## 🔍` 정리 구획의 체크 목록 바탕 = 캐릭터 강조 줄과 같은 노랑
 ICON_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "icons")
