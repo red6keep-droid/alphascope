@@ -3,7 +3,7 @@
     python experiments/comments/mock_personas.py   → output/mock_personas.html · output/mock_personas_intro.html
 
 자기소개 글 시험(mock_personas_intro.html): personas.json 에 `intro` 칸이 있는 인물만 — 본인이 격식 있는 자리에서 쓰는 소개 글(합니다체).
-기록 칸을 빠짐없이 묶음 글 다섯(인사 · 지내는 모습 · 기억에 남는 일 · 살림 · 투자)에 녹인다. 묶음 제목은 인물마다 다르고(intro.titles), 기억에 남는 일에는 주식 이야기를 넣지 않는다.
+기록 칸을 빠짐없이 묶음 글 넷(인사 · 지내는 모습 · 살림 · 투자)에 녹인다. 묶음 제목은 인물마다 다르고(intro.titles), 인생의 고비 · 즐거웠던 순간은 따로 묶지 않고 인사 · 지내는 모습 글 안에 넣는다.
 
 한 파일에 두 화면: 목록(그림 · 별명 · 나이 · 직업 · 사는 곳 · 성격 한 줄 · 투자법 한 줄) → 줄을 누르면 그 인물 한 페이지(#별명).
 인물 한 페이지 = 낱낱 칸(나이 · 소득 · 생활비 항목 · 고비 … )은 personas.json 에 기록으로만 두고, 화면은 묶음 글 넷으로 —
@@ -21,7 +21,7 @@ sys.path.insert(0, HERE)
 import mock_comments as MC  # noqa: E402
 from char_intro import CROWN_BIG  # noqa: E402
 sys.path.insert(0, os.path.join(HERE, "..", "course"))
-import render_course as RC  # noqa: E402  자기소개 글 = 강좌 · 칼럼 글 모양(소제목 아이콘 · 형광펜 · 본문 글자)
+import render_course as RC  # noqa: E402  자기소개 글 = 강좌 · 칼럼 글 모양(소제목 아이콘 · 본문 글자)
 
 esc = MC.esc
 NAME = "mock_personas.html"
@@ -173,11 +173,11 @@ def row_intro(p):
             f'{head_intro(p)}<em>{esc(t["trait"])}</em><span class="pc-chip">{esc(t["line"])}</span></div></a>')
 
 
-INTRO_PARTS = [("life", "🧭", "이렇게 지냅니다"), ("path", "🎬", "기억에 남는 일"), ("money", "💰", "한 달은 이렇게 씁니다"), ("invest", "📈", "투자는 이렇게 합니다")]   # 묶음 · 기본 아이콘 · 기본 제목
+INTRO_PARTS = [("life", "🧭", "이렇게 지냅니다"), ("money", "💰", "한 달은 이렇게 씁니다"), ("invest", "📈", "투자는 이렇게 합니다")]   # 묶음 · 기본 아이콘 · 기본 제목
 
 
 def intro_md(p):
-    """자기소개 글 → 강좌 초안 문법(## 아이콘 제목 · 문단 · ==형광펜==). 제목 · 아이콘은 인물마다(intro.titles · intro.icons), 투자 묶음 제목만 모두 같다.
+    """자기소개 글 → 강좌 초안 문법(## 아이콘 제목 · 문단, 형광펜은 쓰지 않는다). 제목 · 아이콘은 인물마다(intro.titles · intro.icons), 투자 묶음 제목만 모두 같다.
     글 안 빈 줄(\n\n) = 문단 나눔. 살림 숫자 문장은 money 기록에서 만들어 살림 묶음 첫 문단으로."""
     t = p["intro"]
     ti, ic = t.get("titles", {}), t.get("icons", {})
@@ -191,7 +191,7 @@ def intro_md(p):
 
 
 def one_intro(p):
-    """자기소개 글 한 페이지 — 머리(그림 · 이름 · 나이 · 성별 · 직업 · 사는 곳) + 한 줄 + 강좌 글 모양 본문(기록 칸 전부를 묶음 글 다섯에) + 성적 자리."""
+    """자기소개 글 한 페이지 — 머리(그림 · 이름 · 나이 · 성별 · 직업 · 사는 곳) + 한 줄 + 강좌 글 모양 본문(기록 칸 전부를 묶음 글 넷에) + 성적 자리."""
     head = (f'<div class="pc-head">{persona_avatar(p)}<div class="pc-name"><span class="pc-fic">가상의 인물</span><br>'
             f'<b>{esc(p["name"])}{CROWN_BIG}</b>{head_intro(p)}</div></div>')
     slot = '<div class="pc-slot">모의투자 수익률 · 같은 기간 지수 · 보유 종목 · 최근 거래 — 정산 코드를 만든 뒤 이 자리에 (목업 자리 표시)</div>'
