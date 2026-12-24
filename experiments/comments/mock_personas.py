@@ -51,8 +51,10 @@ CSS = """<style>
 .pc-trait{margin:16px 0 0;font-size:18px;line-height:28px;font-weight:700;color:#111;}
 .pc-one p.pc-story{margin:12px 0 0;font-size:16px;line-height:26px;color:#333;}
 .pc-text{margin:14px 0 0 -6px;}
-.pc-scene{margin:16px 0 0;}
-.pc-scene img{display:none;width:100%;height:auto;border-radius:12px;}
+.pc-scene{margin:0 -14px 16px;}   /* 맨 위 · 좌우 화면 끝까지(시황 글 배너와 같은 꼴) */
+.pc-scene img{display:none;width:100%;height:auto;border-radius:0 !important;}
+.pc-scene .pc-pick{padding:0 14px;}
+body.pc-hero .pr-sticky,body.pc-hero .post-title{border-bottom:0 !important;box-shadow:none !important;}
 .pc-scene img.is-on{display:block;}
 .pc-pick{display:flex;gap:8px;margin:8px 0 0;}
 .pc-pick button{min-height:44px;padding:0 16px;border:1px solid #CBD5E1;border-radius:8px;background:#fff;font:inherit;font-size:14px;line-height:20px;color:#111;cursor:pointer;}
@@ -65,12 +67,13 @@ JS = """<script>
 (function(){
   function show(){
     var id=decodeURIComponent((location.hash||'').slice(1));
-    var one=id&&document.getElementById(id);
-    var ones=document.querySelectorAll('.pc-one');
-    for(var i=0;i<ones.length;i++)ones[i].classList.toggle('is-on',ones[i]===one);
+    var ones=document.querySelectorAll('.pc-one'),one=null;   /* id 대신 data-pc — 브라우저가 #별명 자리로 스스로 내려가 고정 머리 줄에 맨 위가 가리지 않게 */
+    for(var i=0;i<ones.length;i++){if(id&&ones[i].getAttribute('data-pc')===id)one=ones[i];}
+    for(i=0;i<ones.length;i++)ones[i].classList.toggle('is-on',ones[i]===one);
     var on=!!(one&&one.classList.contains('pc-one'));
     document.querySelector('.pc-list').classList.toggle('is-off',on);
     document.querySelector('.pc-top').classList.toggle('is-off',on);
+    document.body.classList.toggle('pc-hero',!!(on&&one.querySelector('.pc-scene')));   /* 장면 그림이 맨 위에 오는 인물 페이지 = 머리 줄 구분선 없음 */
     if(on||!id)window.scrollTo(0,0);
   }
   window.addEventListener('hashchange',show);show();
@@ -147,7 +150,7 @@ def one(p):
     head = (f'<div class="pc-head">{persona_avatar(p)}<div class="pc-name"><span class="pc-fic">가상의 인물</span><br><b>{esc(p["name"])}{CROWN_BIG}</b>'
             f'<small>{p["age"]}세 · {esc(p["job"])} · {esc(p["home"])}</small><small>{level(p)}</small></div></div>')
     slot = '<div class="pc-slot">모의투자 수익률 · 같은 기간 지수 · 보유 종목 · 최근 거래 — 정산 코드를 만든 뒤 이 자리에 (목업 자리 표시)</div>'
-    return (f'<section class="pc-one" id="{esc(p["name"])}"><a class="pc-back" href="#">‹ 캐릭터 목록</a>{head}'
+    return (f'<section class="pc-one" data-pc="{esc(p["name"])}"><a class="pc-back" href="#">‹ 캐릭터 목록</a>{head}'
             f'<div class="pc-trait">{esc(p["trait"])}</div><p class="pc-story">{esc(p["story"])}</p>'
             f'<div class="pc-h">살아온 길</div><p class="pc-story">{esc(p["path_story"])}</p>'
             f'<div class="pc-h">살림</div><p class="pc-story">{esc(money_line(p["money"]))} {esc(p["money_story"])}</p>'
@@ -203,7 +206,7 @@ def intro_md(p):
 
 
 def scene_html(p):
-    """인물 머리 줄 아래 · 한 줄 소개 위 장면 그림 — intro.scenes(output/personas/ 아래 파일). 둘 이상이면 시안 고르기 단추(A안 · B안 — 목업 전용)."""
+    """인물 페이지 맨 위 장면 그림(좌우 화면 끝까지) — intro.scenes(output/personas/ 아래 파일). 둘 이상이면 시안 고르기 단추(A안 · B안 — 목업 전용)."""
     sc = p["intro"].get("scenes") or []
     if not sc:
         return ""
@@ -213,12 +216,12 @@ def scene_html(p):
 
 
 def one_intro(p):
-    """자기소개 글 한 페이지 — 머리(그림 · 이름 · 나이 · 성별 · 직업 · 사는 곳) + 장면 그림 + 한 줄 + 강좌 글 모양 본문(기록 칸 전부를 묶음 글 넷에) + 성적 자리."""
+    """자기소개 글 한 페이지 — 맨 위 장면 그림 + 머리(그림 · 이름 · 나이 · 성별 · 직업 · 사는 곳) + 한 줄 + 강좌 글 모양 본문(기록 칸 전부를 묶음 글 넷에) + 성적 자리."""
     head = (f'<div class="pc-head">{persona_avatar(p)}<div class="pc-name"><span class="pc-fic">가상의 인물</span><br>'
             f'<b>{esc(p["name"])}{CROWN_BIG}</b>{head_intro(p)}</div></div>')
     slot = '<div class="pc-slot">모의투자 수익률 · 같은 기간 지수 · 보유 종목 · 최근 거래 — 정산 코드를 만든 뒤 이 자리에 (목업 자리 표시)</div>'
     _title, text = RC.render(intro_md(p), {})
-    return (f'<section class="pc-one" id="{esc(p["name"])}"><a class="pc-back" href="#">‹ 캐릭터 목록</a>{head}{scene_html(p)}'
+    return (f'<section class="pc-one" data-pc="{esc(p["name"])}">{scene_html(p)}{head}'
             f'<div class="pc-trait">{esc(p["intro"]["trait"])}</div><div class="pc-text">{text}</div>'
             f'<div class="pc-h">모의투자 성적</div>{slot}</section>')
 
