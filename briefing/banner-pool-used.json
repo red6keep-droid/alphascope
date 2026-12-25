@@ -26,5 +26,12 @@
 "mood": "flat",
 "subject_tag": "industry",
 "file": "kr-flat-06-overcast-logistics.webp"
+},
+{
+"date": "2026-12-26",
+"slot": "pm",
+"mood": "strong_up",
+"subject_tag": "consumer",
+"file": "kr-strong_up-02-bright-finance.webp"
 }
 ]
