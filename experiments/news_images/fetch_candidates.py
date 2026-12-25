@@ -18,6 +18,7 @@ AI 호출 0 · 블로그 · gh-pages 쓰기 0. 위키미디어 조회만(한 번
 
 import argparse
 import csv
+import hashlib
 import html
 import json
 import os
@@ -676,6 +677,125 @@ def write_sheet():
     open(os.path.join(OUT, "검수표.html"), "w", encoding="utf-8").write("".join(parts))
 
 
+OUT_LIST = os.path.join(OUT, "건물-후보", "제외.json")   # 후보에서 뺀 사진: {"종목|원본 주소": {why, title}} — 진행.json 의 후보 줄은 지우지 않는다
+
+
+def row_key(r):
+    """후보 줄 → (시장, 종목)."""
+    return r["file"].split("/")[1], r["file"].split("/")[2].split("_")[0]
+
+
+def out_key(r):
+    """제외 목록 열쇠 = 종목 + 원본 주소(같은 사진이 두 종목 후보에 있으면 따로 뺀다)."""
+    return ":".join(row_key(r)) + "|" + r["source"]
+
+
+def load_out():
+    return json.load(open(OUT_LIST, encoding="utf-8"))["out"] if os.path.exists(OUT_LIST) else {}
+
+
+def save_out(out):
+    tmp = OUT_LIST + ".tmp"
+    json.dump({"out": out}, open(tmp, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+    os.replace(tmp, OUT_LIST)
+
+
+def drop_picks(path):
+    """--drop: 후보 화면에서 내려받은 건물-제외.json 을 제외.json 에 `사용자 제외` 로 더한다. 후보에 없는 줄은 세어 알린다."""
+    prog = load_prog()
+    have = {out_key(r) for v in prog["stocks"].values() for r in v["rows"]}
+    out, add, miss = load_out(), 0, 0
+    for x in json.load(open(path, encoding="utf-8"))["picks"]:
+        k = x["k"] + "|" + x["source"]
+        if k not in have:
+            miss += 1
+        elif k not in out:
+            out[k] = {"why": "사용자 제외", "title": x["title"]}
+            add += 1
+    save_out(out)
+    print(f"사용자 제외 {add}장 더함 · 후보에 없는 줄 {miss} · 제외 합계 {len(out)}", flush=True)
+    write_find_list(prog)
+
+
+def title_stem(t):
+    """제목에서 번호 · 괄호 번호 · 확장자를 뗀 줄기 — 같은 줄기 = 한 자리에서 이어 찍은 연속 사진."""
+    t = re.sub(r"\.[A-Za-z]{3,4}$", "", t[5:])
+    t = re.sub(r"\([^)]*\d[^)]*\)", "", t)
+    return re.sub(r"[\W_]+", " ", re.sub(r"\d+", "", t)).strip().lower()
+
+
+def small_thumb(r, fetch=True):
+    """중복 비교용 작은 그림(가로 330) — 건물-후보/작은그림/ 에 한 번만 받아 둔다(끊어도 이어서). 못 받으면(fetch=False 면 안 받아 둔 것도) None."""
+    path = os.path.join(OUT, "건물-후보", "작은그림", hashlib.sha1(r["source"].encode()).hexdigest()[:16] + ".jpg")
+    if not os.path.exists(path):
+        if not fetch:
+            return None
+        os.makedirs(os.path.dirname(path), exist_ok=True)
+        try:
+            data = get(re.sub(r"/\d+px-", "/330px-", r["thumb"]), tries=3)
+        except Exception as e:
+            print(f"    작은 그림 못 받음 {r['title'][:50]}: {e}", flush=True)
+            return None
+        with open(path, "wb") as f:
+            f.write(data)
+        time.sleep(1.5)
+    return path
+
+
+def dhash(path):
+    """가로로 이웃한 밝기 차이 64비트 — 같은 사진의 크기 · 압축만 다른 판은 거의 같은 값."""
+    from PIL import Image
+    px = list(Image.open(path).convert("L").resize((9, 8)).getdata())
+    return sum(1 << (y * 8 + x) for y in range(8) for x in range(8) if px[y * 9 + x] > px[y * 9 + x + 1])
+
+
+def find_dupes(bits=4, fetch=True):
+    """--dupes: 같은 종목 후보 안에서 ① 제목 줄기가 같은 연속 사진 ② 같은 사진(작은 그림 dhash 차이 bits 이하)을 묶어,
+    이미 올린 사진 → 큰 사진 하나만 남기고 제외.json 에 `연속 사진` · `중복` 으로 적는다. fetch=False(--series) = 작은 그림을 새로 받지 않는다."""
+    prog = load_prog()
+    pi = json.load(open(os.path.join(BASE, "news_images", "photo_index.json"), encoding="utf-8"))
+    used = {x.get("title") for x in pi.get("photos", [])}
+    out, add, n = load_out(), 0, 0
+    total = sum(len(v["rows"]) for v in prog["stocks"].values())
+    try:
+        for k, v in prog["stocks"].items():
+            first = {}   # ① 제목 줄기 → 남길 사진
+            for r in sorted(v["rows"], key=lambda r: (r["title"] not in used, -(r["width"] or 0) * (r["height"] or 0))):
+                same = first.setdefault(title_stem(r["title"]), r)
+                if same is not r and out_key(r) not in out and r["title"] not in used:
+                    out[out_key(r)] = {"why": "연속 사진 — 남긴 것: " + same["title"], "title": r["title"]}
+                    add += 1
+            hs = []
+            for r in v["rows"]:
+                n += 1
+                if out_key(r) in out:
+                    continue
+                p = small_thumb(r, fetch)
+                if p:
+                    try:
+                        hs.append((dhash(p), r))
+                    except Exception as e:
+                        print(f"    그림 못 읽음 {r['title'][:50]}: {e}", flush=True)
+            if n % 100 < len(v["rows"]):
+                print(f"  [{n}/{total}] 작은 그림 비교", flush=True)
+            hs.sort(key=lambda x: (x[1]["title"] not in used, -(x[1]["width"] or 0) * (x[1]["height"] or 0)))   # 남길 것 먼저
+            keep = []
+            for h, r in hs:
+                same = next((kr for kh, kr in keep if bin(h ^ kh).count("1") <= bits), None)
+                if same is None:
+                    keep.append((h, r))
+                elif out_key(r) not in out and r["title"] not in used:
+                    out[out_key(r)] = {"why": "중복 — 남긴 것: " + same["title"], "title": r["title"]}
+                    add += 1
+                    print(f"  중복 {k} {r['title'][:60]}  =  {same['title'][:60]}", flush=True)
+    except KeyboardInterrupt:
+        print("\n중간에 멈춤 — 받은 작은 그림은 남아 있어 다시 돌리면 이어서 합니다.", flush=True)
+    finally:
+        save_out(out)
+        print(f"연속 사진 · 중복 {add}장 더함 · 제외 합계 {len(out)}", flush=True)
+        write_find_list(prog)
+
+
 def write_find_list(prog):
     """--find-only 결과 = 건물-후보/회사-건물-후보.csv · .html(지금까지 기록한 종목 전부). 사이트에 이미 올린 사진(photo_index.json)은 `이미 씀`."""
     ROWS[:] = [r for v in prog["stocks"].values() for r in v["rows"]]
@@ -689,17 +809,20 @@ def write_find_list(prog):
     qr = json.load(open(os.path.join(BASE, "ref", "quick_ref.json"), encoding="utf-8"))
     names = {("KR", x["code"]): (qr["kr"].get(x["sym"], {}).get("ko") or x["name"]) for x in u["kr"]}
     names.update({("US", x["sym"].replace("-", ".")): x["name"] for x in u["us"]})
-    by = {}
+    out = load_out()
+    n_dup = sum(1 for v in out.values() if v["why"].startswith(("중복", "연속 사진")))
+    by, cut = {}, {}   # by = 화면에 보이는 후보, cut = 뺀 후보(csv 에만 out 칸으로 남김)
     for r in ROWS:
         if r["file"].startswith("1_기업-사진/"):
-            mk, t = r["file"].split("/")[1], r["file"].split("/")[2].split("_")[0]
+            mk, t = row_key(r)
             r["used"] = "이미 씀" if r["title"] in used else ""
-            by.setdefault((mk, t), []).append(r)
-    keys = ["market", "sym", "name", "used", "title", "license", "artist", "restrictions", "source", "width", "height", "note"]
+            r["out"] = out.get(out_key(r), {}).get("why", "")
+            (cut if r["out"] else by).setdefault((mk, t), []).append(r)
+    keys = ["market", "sym", "name", "used", "out", "title", "license", "artist", "restrictions", "source", "width", "height", "note"]
     with open(os.path.join(d, "회사-건물-후보.csv"), "w", encoding="utf-8-sig", newline="") as f:
         w = csv.DictWriter(f, fieldnames=keys)
         w.writeheader()
-        for (mk, t), rs in by.items():
+        for (mk, t), rs in list(by.items()) + list(cut.items()):
             for r in rs:
                 w.writerow(dict({k: r.get(k, "") for k in keys}, market=mk, sym=t, name=names.get((mk, t), "")))
     new = {k: [r for r in rs if not r["used"]] for k, rs in by.items()}
@@ -713,16 +836,16 @@ def write_find_list(prog):
              ".g{display:flex;flex-wrap:wrap;gap:10px}.c{width:240px;background:#fff;border:1px solid #ddd;border-radius:8px;overflow:hidden;font-size:12px}"
              ".c img{width:240px;height:160px;object-fit:cover;display:block;background:#eee}.c div{padding:6px 8px;color:#555;word-break:break-all}"
              ".u{opacity:.45}.r{color:#b45309}details{margin-top:8px}summary{cursor:pointer;color:#2563eb}"
-             ".c img{cursor:pointer}.u img{cursor:default}.c.on{border:4px solid #16a34a;margin:-3px}.c.on b:before{content:'✓ 고름 · ';color:#16a34a}"
+             ".c img{cursor:pointer}.u img{cursor:default}.c.on{border:4px solid #dc2626;margin:-3px}.c.on img{opacity:.3}.c.on b:before{content:'✕ 제외 · ';color:#dc2626}"
              "body{padding-bottom:72px}#bar{position:fixed;left:0;right:0;bottom:0;background:#111;color:#fff;padding:12px 16px;display:flex;gap:16px;align-items:center;font-size:15px}"
-             "#bar button{font-size:15px;padding:8px 16px;border-radius:8px;border:0;background:#16a34a;color:#fff;cursor:pointer}#bar label{cursor:pointer}body.only .c:not(.on){display:none}</style>"
+             "#bar button{font-size:15px;padding:8px 16px;border-radius:8px;border:0;background:#dc2626;color:#fff;cursor:pointer}#bar label{cursor:pointer}body.only .c:not(.on){display:none}</style>"
              f"<h1>회사 건물 사진 후보 — {len(names)}종목 중 {n_done}종목 끝</h1>"
              f"<p>새 후보가 있는 종목 {n_new} · 새 후보 없음 {len(none)} · 검색 혼잡으로 다시 찾을 종목 {len(fail)} · 아직 안 찾은 종목 {len(todo)}. 흐린 카드 = 사이트에 이미 올린 사진. "
-             "그림은 위키미디어 공용에서 바로 보여 주며 받지 않았습니다. 사진을 누르면 고름(초록 테두리) · 다시 누르면 풂. `원본 보기` = 원본 · 이용 조건 페이지. "
-             "고른 것은 이 브라우저에 남고, 아래 `고른 것 저장` 을 누르면 건물-고르기.json 으로 내려받습니다.</p>"]
+             "그림은 위키미디어 공용에서 바로 보여 주며 받지 않았습니다. 사진을 누르면 제외(빨간 테두리) · 다시 누르면 풂. `원본 보기` = 원본 · 이용 조건 페이지. "
+             f"제외한 것은 이 브라우저에 남고, 아래 `제외한 것 저장` 을 누르면 건물-제외.json 으로 내려받습니다. 이미 뺀 사진 {len(out)}장(연속 사진 · 중복 {n_dup} · 사용자 제외 {len(out) - n_dup})은 종목 줄에 보이지 않고, 연속 사진 · 중복은 맨 아래 접기에 있습니다.</p>"]
 
     def card(r):
-        mk, t = r["file"].split("/")[1], r["file"].split("/")[2].split("_")[0]
+        mk, t = row_key(r)
         return (f"<div class='c{' u' if r['used'] else ''}' data-k='{mk}:{html.escape(t)}' data-t='{html.escape(r['title'], quote=True)}' data-s='{html.escape(r['source'], quote=True)}'>"
                 f"<img loading=lazy src='{html.escape(r['thumb'])}'><div><b>{html.escape(r['title'][5:70])}</b><br>"
                 f"<a href='{html.escape(r['source'])}' target=_blank>원본 보기</a><br>"
@@ -738,20 +861,23 @@ def write_find_list(prog):
                          + "".join(card(r) for r in rs[:5]) + "</div>")
             if len(rs) > 5:
                 parts.append(f"<details><summary>{len(rs) - 5}장 더 보기</summary><div class=g>" + "".join(card(r) for r in rs[5:]) + "</div></details>")
+    auto = [(k, r) for k, rs in cut.items() for r in rs if r["out"].startswith(("중복", "연속 사진"))]
+    parts.append(f"<h1>연속 사진 · 중복으로 뺀 사진 — {len(auto)}장</h1><details><summary>펼쳐 보기(눌러도 제외 표시는 안 됩니다 — 살릴 사진은 말로)</summary><div class=g>"
+                 + "".join(card(dict(r, used="뺌", note=names.get(k, "") + " · " + r["out"])) for k, r in auto) + "</div></details>")
     parts.append(f"<h1>검색 혼잡으로 다시 찾을 종목 — {len(fail)}종목</h1><p>아직 안 찾은 종목을 다 한 뒤에 다시 찾습니다. 찾은 후보는 위에 함께 보입니다.<br>"
                  + " · ".join(html.escape(f"{names[k]}({k[1]})") for k in fail) + "</p>")
     parts.append(f"<h1>새 후보 없음 — {len(none)}종목</h1><p>" + " · ".join(html.escape(f"{names[k]}({k[1]})") for k in none) + "</p>")
-    # 고르기: 사진을 누르면 고름 · 브라우저(localStorage)에 남김 · `고른 것 저장` = 건물-고르기.json(종목 · 제목 · 원본 주소)
-    parts.append("<div id=bar><span id=cnt></span><button id=save>고른 것 저장</button><label><input type=checkbox id=only> 고른 것만 보기</label></div><script>"
-                 "var K='building-pick',P={};try{P=JSON.parse(localStorage.getItem(K)||'{}')}catch(e){}"
+    # 제외: 사진을 누르면 제외 · 브라우저(localStorage)에 남김 · `제외한 것 저장` = 건물-제외.json(종목 · 제목 · 원본 주소) → --drop 으로 제외.json 에 적용
+    parts.append("<div id=bar><span id=cnt></span><button id=save>제외한 것 저장</button><label><input type=checkbox id=only> 제외한 것만 보기</label></div><script>"
+                 "var K='building-drop',P={};try{P=JSON.parse(localStorage.getItem(K)||'{}')}catch(e){}"
                  "function show(){var n=0,s={};document.querySelectorAll('.c').forEach(function(c){var on=!!P[c.dataset.s];c.classList.toggle('on',on);if(on){n++;s[c.dataset.k]=1}});"
-                 "document.getElementById('cnt').textContent='고른 사진 '+n+'장 · 종목 '+Object.keys(s).length+'곳'}"
+                 "document.getElementById('cnt').textContent='제외한 사진 '+n+'장 · 종목 '+Object.keys(s).length+'곳 (남는 사진 '+(document.querySelectorAll('.c:not(.u)').length-n)+'장)'}"
                  "document.addEventListener('click',function(e){var c=e.target.closest('.c');if(!c||e.target.tagName!='IMG'||c.classList.contains('u'))return;"
                  "if(P[c.dataset.s])delete P[c.dataset.s];else P[c.dataset.s]={k:c.dataset.k,title:c.dataset.t,source:c.dataset.s};"
                  "try{localStorage.setItem(K,JSON.stringify(P))}catch(e){}show()});"
                  "document.getElementById('only').onchange=function(){document.body.classList.toggle('only',this.checked);if(this.checked)document.querySelectorAll('details').forEach(function(d){d.open=true})};"
                  "document.getElementById('save').onclick=function(){var a=document.createElement('a');"
-                 "a.href=URL.createObjectURL(new Blob([JSON.stringify({picks:Object.values(P)},null,1)],{type:'application/json'}));a.download='건물-고르기.json';a.click()};show()</script>")
+                 "a.href=URL.createObjectURL(new Blob([JSON.stringify({picks:Object.values(P)},null,1)],{type:'application/json'}));a.download='건물-제외.json';a.click()};show()</script>")
     open(os.path.join(d, "회사-건물-후보.html"), "w", encoding="utf-8").write("".join(parts))
     print(f"후보 목록: {d} — {len(names)}종목 중 {n_done} 끝 · 새 후보 있는 종목 {n_new} · 검색 혼잡 {len(fail)} · 남음 {len(todo)}", flush=True)
 
@@ -765,7 +891,14 @@ def main():
     ap.add_argument("--batch", choices=["1129", "1129b"], help="정해 둔 받기 묶음(공용 + 플리커)만")
     ap.add_argument("--find-only", action="store_true", help="회사 건물 사진 후보를 받지 않고 목록만(건물-후보/), 진행.json 에 기록하며 이어서")
     ap.add_argument("--count", type=int, default=0, help="--find-only 이번에 찾을 종목 수(기본 0 = 남은 것 전부, 끊고 싶을 때 Ctrl+C)")
+    ap.add_argument("--dupes", action="store_true", help="회사 건물 후보에서 같은 종목 안 같은 사진을 찾아 제외.json 에 적고 후보 화면을 다시 만든다")
+    ap.add_argument("--series", action="store_true", help="--dupes 와 같되 작은 그림을 새로 받지 않는다(제목 줄기 같은 연속 사진 + 받아 둔 작은 그림만)")
+    ap.add_argument("--drop", help="후보 화면에서 내려받은 건물-제외.json 경로 — 제외.json 에 더하고 후보 화면을 다시 만든다")
     a = ap.parse_args()
+    if a.dupes or a.series:
+        return find_dupes(fetch=a.dupes)
+    if a.drop:
+        return drop_picks(a.drop)
     if a.find_only:
         global FIND
         FIND = True
