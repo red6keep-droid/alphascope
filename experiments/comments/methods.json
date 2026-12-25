@@ -120,8 +120,8 @@
     "Graham, B. & Dodd, D. (1934). Security Analysis. McGraw-Hill. (한국어판 『벤저민 그레이엄의 증권분석』)",
     "Fama, E. F. & French, K. R. (1992). The Cross-Section of Expected Stock Returns. Journal of Finance 47(2), 427–465.",
     "Lakonishok, J., Shleifer, A., Vishny, R. W. (1994). Contrarian Investment, Extrapolation, and Risk. Journal of Finance 49(5), 1541–1578.",
-    "Arnott, R. D., Harvey, C. R., Kalesnik, V., Linnainmaa, J. T. (2021). Reports of Value's Death May Be Greatly Exaggerated. Financial Analysts Journal 77(1), 44–67.",
-    "Basu, S. (1977). Investment Performance of Common Stocks in Relation to Their Price-Earnings Ratios. Journal of Finance 32(3), 663–682."
+    "Basu, S. (1977). Investment Performance of Common Stocks in Relation to Their Price-Earnings Ratios. Journal of Finance 32(3), 663–682.",
+    "Arnott, R. D., Harvey, C. R., Kalesnik, V., Linnainmaa, J. T. (2021). Reports of Value's Death May Be Greatly Exaggerated. Financial Analysts Journal 77(1), 44–67. (초록 읽음)"
    ],
    "spec": [
     "한국과 미국에서 적자가 아닌 회사 가운데 주가수익비율 순위와 주가순자산비율 순위를 더한 값이 가장 낮은 5종목씩",
@@ -691,7 +691,8 @@
     "Faith, C. (2007). Way of the Turtle. McGraw-Hill. (한국어판 『터틀의 방식』)",
     "Brock, W., Lakonishok, J., LeBaron, B. (1992). Journal of Finance 47(5), 1731–1764.",
     "Hurst, B., Ooi, Y. H., Pedersen, L. H. (2017). A Century of Evidence on Trend-Following Investing. Journal of Portfolio Management 44(1), 15–29.",
-    "Kaminski, K. M., Lo, A. W. (2014). When Do Stop-Loss Rules Stop Losses? Journal of Financial Markets 18, 234–254. (초록 읽음)"
+    "Kaminski, K. M., Lo, A. W. (2014). When Do Stop-Loss Rules Stop Losses? Journal of Financial Markets 18, 234–254. (초록 읽음)",
+    "Faith, C. The Original Turtle Trading Rules. (터틀 참가자가 공개한 규칙서)"
    ],
    "spec": [
     "종가가 지난 20거래일 최고가를 넘어선 종목, 시가총액이 큰 순",

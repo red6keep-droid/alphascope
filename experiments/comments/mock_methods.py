@@ -52,6 +52,9 @@ CSS = """<style>
 .pm-refs li{margin:0 0 10px;font-size:14px;line-height:22px;color:#333;word-break:break-word;}
 .pm-study{display:block;padding:14px 0;border-bottom:1px solid #E2E8F0;font-size:16px;line-height:24px;color:#111 !important;text-decoration:none !important;-webkit-tap-highlight-color:transparent;}
 .pm-study:first-of-type{border-top:1px solid #E2E8F0;margin-top:10px;}
+.pm-tabs{display:flex;gap:8px;margin:14px 0 18px;}
+.pm-tabs button{flex:1;min-height:44px;padding:0 6px;border:1px solid #CBD5E1;border-radius:8px;background:#fff;font:inherit;font-size:14px;color:#333;}
+.pm-tabs .is-on{background:#111827;border-color:#111827;color:#fff;font-weight:700;}
 .pm-fold{margin:28px 0 0;}
 .pm-fold + .pm-fold{margin-top:12px;}
 </style>"""
@@ -71,7 +74,7 @@ def study_urls():
 
 def by_html(m):
     """투자법 이름 옆 작은 회색 글씨 — 만든 사람(처음 내놓았거나 그 이름으로 알려진 사람). 오래된 관행이면 없음."""
-    return f' <span class="pm-by">{esc(m["by"])}</span>' if m.get("by") else ""
+    return f'&nbsp; <span class="pm-by">{esc(m["by"])}</span>' if m.get("by") else ""
 
 
 def row(m, p):
@@ -89,6 +92,27 @@ def body_md(m):
     if m["bad"]:
         out += ["", "## ⏳ 안 통했던 시기", "", m["bad"]]
     return "\n".join(out)
+
+
+def draft_html(m, spec):
+    """글 구성 시안(methods_sample/<id>-A.md · -B.md) — 있는 투자법만 A안 · B안 · 지금 단추로 바꿔 본다. `[[규칙]]` 자리에 여덟 칸 표. 고른 뒤에는 이 함수와 폴더를 지운다."""
+    out = {}
+    for k in "AB":
+        path = os.path.join(HERE, "methods_sample", f'{m["id"]}-{k}.md')
+        if not os.path.exists(path):
+            return {}
+        with open(path, encoding="utf-8") as f:
+            parts = f.read().split("[[규칙]]")
+        out[k] = f'<div class="pc-h">한눈에 보는 규칙</div>{spec}'.join(
+            f'<div class="pc-text">{RC.render("# 시안" + chr(10) + chr(10) + x.strip(), {})[1]}</div>' if x.strip() else "" for x in parts)
+    return out
+
+
+DRAFT_JS = """<script>
+document.querySelectorAll('.pm-tabs').forEach(function(t){t.addEventListener('click',function(e){var k=e.target.getAttribute('data-k');if(!k)return;
+  t.querySelectorAll('button').forEach(function(b){b.classList.toggle('is-on',b===e.target);});
+  t.parentNode.querySelectorAll('.pm-ver').forEach(function(v){v.hidden=v.getAttribute('data-k')!==k;});});});
+</script>"""
 
 
 def spec_html(m, heads):
@@ -109,10 +133,17 @@ def one(m, p, group, doc, urls):
     study = "".join(f'<a class="pm-study" href="{esc(urls.get(doc["study"][k][1], "#"))}">{esc(doc["study"][k][0])}</a>' for k in m["study"])
     study = f'<div class="pc-h">더 공부하기</div>{study}' if study else ""
     refs = '<ul class="pm-refs">' + "".join(f"<li>{esc(r)}</li>" for r in m["refs"]) + "</ul>"
-    return (f'<section class="pc-one" data-pc="{esc(m["id"])}"><a class="pc-back" href="#">‹ 투자법 목록</a>'
+    spec = spec_html(m, doc["spec_heads"])
+    main, tabs = f'<div class="pc-h">한눈에 보기</div>{spec}<div class="pc-text">{text}</div>', ""
+    draft = draft_html(m, spec)
+    if draft:
+        note = f'<p class="pm-note">원래 방법과 다른 점 : {esc(m["diff"])}</p>'   # 시안은 본문에서 풀어 쓰므로 `지금`에만
+        who, main = who.replace(note, ""), main + note
+        tabs = '<div class="pm-tabs"><button type="button" class="is-on" data-k="A">A안 (추천)</button><button type="button" data-k="B">B안</button><button type="button" data-k="now">지금</button></div>'
+        main = "".join(f'<div class="pm-ver" data-k="{k}"{"" if k == "A" else " hidden"}>{h}</div>' for k, h in (("A", draft["A"]), ("B", draft["B"]), ("now", main)))
+    return (f'<section class="pc-one" data-pc="{esc(m["id"])}"><a class="pc-back" href="#">‹ 투자법 목록</a>{tabs}'
             f'<span class="pm-kind">{esc(group["name"])}</span><div class="pm-title">{esc(m["name"])}{by_html(m)}</div><p class="pm-one">{esc(m["one"])}</p>'
-            f'<div class="pc-h">한눈에 보기</div>{spec_html(m, doc["spec_heads"])}'
-            f'<div class="pc-text">{text}</div>{who}{study}'
+            f'{main}{who}{study}'
             f'<div class="pm-fold">{dk.fold("출처 자세히 보기", refs)}</div></section>')
 
 
@@ -125,7 +156,7 @@ def body(doc, people, urls):
         lst.append(f'<div class="pm-g">{esc(g["name"])}</div><p class="pm-gs">{esc(g["say"])}</p>' + "".join(row(m, by_id[m["id"]]) for m in ms))
     ones = "".join(one(m, by_id[m["id"]], groups[m["group"]], doc, urls) for m in doc["methods"])
     return (f'<div class="pc-wrap" data-design="2" style="font-family:var(--report-font);">{MP.CSS}{CSS}'
-            f'<p class="pc-top">{esc(doc["top"])}</p><div class="pc-list">{"".join(lst)}</div>{ones}{MP.JS}'
+            f'<p class="pc-top">{esc(doc["top"])}</p><div class="pc-list">{"".join(lst)}</div>{ones}{MP.JS}{DRAFT_JS}'
             '<style>.post-shell .post-nav,.post-shell.ends-text .post-nav{border-bottom:0 !important;}</style></div>')
 
 
