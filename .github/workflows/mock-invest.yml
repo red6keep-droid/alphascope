@@ -1,0 +1,93 @@
+name: Mock Invest (모의투자 정산 · 견본)
+
+# 가상 회원 모의투자 하루 정산 — 지금은 견본 규칙(rules_sample.json)으로만, 결과는 비공개. 공개 파일은 만들지 않는다.
+# 간단 종목 실행이 끝나면 이어서 돈다(정기 시각 없음 · 그 실행 안에 끼우지 않아 실패해도 발행에 영향 없음).
+# 재료 = 공개 브랜치 quick-kr · quick-us 의 종목 파일(읽기만). 원/달러 = 우리 kr.json. AI 0 · 바깥 수집 0 · Blogger 0 · gh-pages 0.
+# 결과 = 비공개 상태 저장소 bots-state 브랜치의 trial/ (견본 기록) — 덧붙이기, 이력 남김(force 없음).
+# 시장마다 재료 날짜가 이미 정산한 날이면 재료를 받지 않고 끝난다. 시장을 시각으로 가리지 않는다 — 두 시장 다 보고 새 날짜만 정산.
+
+on:
+  workflow_run:
+    workflows: ["Quick stock data (간단 정보 853종목)"]
+    types: [completed]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: mock-invest
+  cancel-in-progress: false
+
+env:
+  PYTHONUNBUFFERED: '1'
+  STATE: /tmp/bots/trial
+
+jobs:
+  settle:
+    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Load state (bots-state)
+        env:
+          STATE_DEPLOY_KEY: ${{ secrets.STATE_DEPLOY_KEY }}
+        run: |
+          [ -z "$STATE_DEPLOY_KEY" ] && { echo "::error::STATE_DEPLOY_KEY 없음"; exit 1; }
+          mkdir -p ~/.ssh && printf '%s\n' "$STATE_DEPLOY_KEY" > ~/.ssh/state_key && chmod 600 ~/.ssh/state_key
+          ssh-keyscan -t ed25519 github.com >> ~/.ssh/known_hosts 2>/dev/null
+          printf 'Host state-repo\n  HostName github.com\n  User git\n  IdentityFile ~/.ssh/state_key\n  IdentitiesOnly yes\n' >> ~/.ssh/config
+          URL=state-repo:red6keep-droid/alphascope-state.git
+          # 브랜치가 없을 때(2)만 새로 시작한다 — 받기에 실패했을 때 빈 지갑으로 시작하지 않게
+          rc=0; git ls-remote --exit-code --heads "$URL" bots-state >/dev/null || rc=$?
+          if [ "$rc" = 0 ]; then git clone -q --depth 1 --branch bots-state "$URL" /tmp/bots
+          elif [ "$rc" = 2 ]; then echo "첫 실행 — 새 브랜치"; git init -q /tmp/bots && git -C /tmp/bots checkout -q --orphan bots-state && git -C /tmp/bots remote add origin "$URL"
+          else echo "::error::상태 저장소 확인 실패 ($rc)"; exit 1; fi
+          mkdir -p "$STATE"
+
+      - name: New day?
+        id: day
+        run: |
+          for m in kr us; do git fetch -q --depth 1 --filter=blob:none origin "quick-$m:refs/q/$m"; git show "refs/q/$m:version.json" > "/tmp/v-$m.json"; done
+          python3 - <<'PY' >> "$GITHUB_OUTPUT"
+          import json, os, sys
+          p = os.path.join(os.environ["STATE"], "wallets.json")
+          wallets = json.load(open(p, encoding="utf-8")) if os.path.exists(p) else {}
+          rules = json.load(open("experiments/mock-invest/rules_sample.json", encoding="utf-8"))["rules"]
+          new = []
+          for m, key in (("kr", "KOSPI"), ("us", "US")):
+              day = json.load(open(f"/tmp/v-{m}.json", encoding="utf-8"))["date"][key]
+              done = [((wallets.get(r["id"]) or {}).get("done") or {}).get(m, "") for r in rules]
+              print(f"{m} 재료 {day} · 정산한 날 {min(done) or '없음'}", file=sys.stderr)
+              if min(done) < day:
+                  new.append((day, m))
+          print("markets=" + " ".join(m for _, m in sorted(new)))
+          PY
+
+      - uses: actions/setup-python@v6
+        if: steps.day.outputs.markets != ''
+        with:
+          python-version: '3.12'
+
+      - name: Settle
+        if: steps.day.outputs.markets != ''
+        run: |
+          pip install -q requests   # 원/달러(build_names.usd_krw)가 우리 kr.json 을 읽을 때
+          mkdir -p /tmp/qd
+          for m in kr us; do git fetch -q --depth 1 origin "quick-$m" && git archive FETCH_HEAD "$m" | tar -x -C /tmp/qd; done
+          for m in ${{ steps.day.outputs.markets }}; do
+            python experiments/mock-invest/bots_run.py --data /tmp/qd --state "$STATE" --market "$m"
+          done
+
+      - name: Save state (bots-state, 이력 남김)
+        if: steps.day.outputs.markets != ''
+        run: |
+          cd /tmp/bots
+          git config user.name "alphascope-bot" && git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          if git diff --cached --quiet; then echo "바뀐 것 없음"; exit 0; fi
+          git commit -q -m "bots trial ${{ steps.day.outputs.markets }} $(TZ=Asia/Seoul date '+%F %H:%M')"
+          git push -q origin HEAD:bots-state
+          echo "올림: bots-state · $(du -sh trial | cut -f1)"

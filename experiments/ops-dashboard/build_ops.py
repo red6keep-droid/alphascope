@@ -75,6 +75,7 @@ WORKFLOWS = [
     ("소송 조사", "court-survey.yml", "", ()),
     ("Gemini 모델 점검", "gemini-model-check.yml", "", ()),
     ("캐릭터 댓글 (비공개 관찰)", "characters.yml", "", ()),   # 2026-11-30 — 간단 종목 자료 · 저녁 시황이 끝나면 이어서(정해진 시각 없음), 올리지 않음
+    ("모의투자 정산 (견본 · 비공개)", "mock-invest.yml", "", ()),   # 간단 종목 자료가 끝나면 이어서(정해진 시각 없음) — 새 거래일이 있을 때만 정산
 ]
 COMMENT_WF = "comment-reply.yml"
 
@@ -127,6 +128,7 @@ BRANCHES = [
     # 비공개 상태 저장소의 기록 브랜치 — 워크플로가 --state-heads 로 넘긴다
     ("한국 기사 사실", "kr-facts", 30), ("Newfact 뉴스 기록", "news-posts", 30), ("뉴스 분류 기록", "news-records", 30),
     ("캐릭터 댓글", "characters-state", 30),
+    ("모의투자 정산", "bots-state", 30),
     ("간단 종목 판정", "quick-records", 30),
     ("칼럼 기록", "columns-state", 0),   # 칼럼 발행 · 리포트 칼럼 후보 · 초안 — 쓰는 날만 커밋
     ("증권사 리포트", "broker-reports", 0),   # 새 리포트가 있는 날만 커밋(주말 · 휴일은 없음) — 늦음 판정 없이 마지막 커밋 시각만   # 바뀐 판정만 커밋 — 평일 하루 두 번 실행이라 30시간(주말 +48) 안에 늘 바뀐 줄이 있다
