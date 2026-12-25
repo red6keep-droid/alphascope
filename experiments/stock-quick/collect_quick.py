@@ -436,6 +436,10 @@ def main():
                     f["cb"] = cb
                     for k in ("ob", "hb", "lb", "vs", "vu"):
                         f.pop(k, None)
+            if m["m"] == "US":   # 배당 [[배당락일, 1주당 달러]] — 최근 1년, 모의투자 정산이 읽는다(한국은 배당 공시 기록)
+                dv = [[b["day"], round(b["div"], 6)] for b in bars_all.get(m["sym"]) or [] if b.get("div") and b["day"] >= dates[0]]
+                if dv:
+                    f["dv"] = dv
             fresh += 1
         elif prev and os.path.exists(os.path.join(prev, m["dir"], m["file"] + ".json")):
             f = json.load(open(os.path.join(prev, m["dir"], m["file"] + ".json"), encoding="utf-8"))

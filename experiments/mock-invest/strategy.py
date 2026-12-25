@@ -162,15 +162,15 @@ def fact(name, v):
 
 
 def universe(boards, fx):
-    """거래 대상 {시장: [코드]} — 시가총액(원)이 코스피 100위 종목 이상. 미국 시가총액은 달러라 환율을 곱한다."""
+    """거래 대상 {시장: [코드]} — 오늘 종가가 있고 시가총액(원)이 코스피 100위 종목 이상. 미국 시가총액은 달러라 환율을 곱한다."""
     kr = boards["kr"]
     kospi = sorted((r["c"] for t, r in kr.rows.items() if r.get("c") and (kr.file(t) or {}).get("mk") == "KOSPI"), reverse=True)
     if len(kospi) < TOP_RANK:
         return None
     line = kospi[TOP_RANK - 1]
-    out = {"line": line, "kr": sorted(t for t, r in kr.rows.items() if (r.get("c") or 0) >= line)}
+    out = {"line": line, "kr": sorted(t for t, r in kr.rows.items() if (r.get("c") or 0) >= line and kr.fresh(t))}
     if "us" in boards:
-        out["us"] = sorted(t for t, r in boards["us"].rows.items() if (r.get("c") or 0) * fx >= line)
+        out["us"] = sorted(t for t, r in boards["us"].rows.items() if (r.get("c") or 0) * fx >= line and boards["us"].fresh(t))
     return out
 
 

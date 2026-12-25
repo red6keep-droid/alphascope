@@ -31,7 +31,8 @@ NY = ZoneInfo("America/New_York")
 
 
 def _bars(symbols):
-    df = yf.download(symbols, period="2y", interval="1d", auto_adjust=False, group_by="ticker", progress=False, threads=True)
+    """2년 일봉 {심볼: [{day, open, high, low, close, adj, volume}]}. 배당락일 줄에만 "div"(1주당 달러)가 더 붙는다 — 같은 요청에 함께 온다."""
+    df = yf.download(symbols, period="2y", interval="1d", auto_adjust=False, actions=True, group_by="ticker", progress=False, threads=True)
     out = {}
     for s in symbols:
         try:
@@ -47,7 +48,8 @@ def _bars(symbols):
             out[s] = [{"day": b["day"], "open": b["open"], "high": b["high"], "low": b["low"], "close": b["close"], "adj": b["close"], "volume": float(b["volume"] or 0)} for b in fb]
             continue
         out[s] = [{"day": i.strftime("%Y-%m-%d"), "open": float(r["Open"]) if r["Open"] == r["Open"] else None, "high": float(r["High"]), "low": float(r["Low"]), "close": float(r["Close"]),
-                   "adj": float(r["Adj Close"]), "volume": float(r["Volume"] or 0)} for i, r in sub.iterrows()]
+                   "adj": float(r["Adj Close"]), "volume": float(r["Volume"] or 0),
+                   **({"div": float(r["Dividends"])} if r.get("Dividends", 0) > 0 else {})} for i, r in sub.iterrows()]
     # 늦은 봉도 예비로 — 야후는 막을 때 빈 표만이 아니라 마지막 날이 빠진 표도 준다.
     # 다수결 마지막 날보다 늦은 종목은 예비 사슬에서 빠진 날만 받아 붙인다 (조정 종가 adj 는 예비에 없어 종가로)
     from collections import Counter

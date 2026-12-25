@@ -14,6 +14,8 @@
   거슬러 적용(1 ~ 7일 5.4% · 8 ~ 15일 7.7% · 16 ~ 90일 8.5% · 그 뒤 9.1%), 매달 첫 거래일과 갚을 때 뗀다.
   담보 비율(원화 현금 + 한국 주식 평가 ÷ 빌린 돈)이 140% 아래면 담보 부족, 다음 거래일에도 아래면 강제 매도
   (수량은 종가의 70% 로 셈해 넉넉히 판다). 360일이 지나면 만기 상환. 다 팔고도 빚이 남으면 파산.
+- 배당: 배당락일 전날 갖고 있던 수량 × 1주당 배당금에서 한국 15.4% · 미국 15% 를 떼고, 배당락일 30일 뒤 그 시장 첫 거래일에 입금(미국은 달러로).
+- 상장폐지 · 명단에서 빠짐: 새 종가가 10거래일 이어서 없으면 마지막 종가로 현금 정산(수수료 · 거래세 없음, 미국 양도 손익은 매도와 같이 셈).
 """
 import copy
 import datetime as dt
@@ -35,6 +37,11 @@ LOAN_DAYS = 360
 LOAN_RATES = ((7, 0.054), (15, 0.077), (90, 0.085), (None, 0.091))
 FORCED_PRICE = 0.70
 SPLIT_GAP = 0.2
+DIV_TAX = {"kr": 0.154, "us": 0.15}
+DIV_PAY_DAYS = 30
+DIV_KEEP_DAYS = 400     # 입금이 끝난 배당을 지갑에 두는 날수(같은 배당을 두 번 받지 않게)
+GONE_SESSIONS = 10
+GONE = ("상장폐지", "명단에서 빠짐")
 
 
 def _calendar():
@@ -59,7 +66,7 @@ def new_wallet(wid, day, krw=1_000_000_000, credit=False):
     """빈 지갑. credit = 대출을 쓰는 지갑인지."""
     return {"id": wid, "start": day, "in": krw, "out": 0, "krw": krw, "usd": 0.0, "pos": {}, "orders": [],
             "loans": [], "tax": {"wait": [], "gain": {}, "paid": {}, "unpaid": 0, "unpaid_day": None},
-            "call": None, "end": None, "done": {}, "seq": 0, "credit": credit}
+            "divs": [], "call": None, "end": None, "done": {}, "seq": 0, "credit": credit}
 
 
 def loan_total(w):
@@ -129,14 +136,30 @@ def stats(dailies, seed):
     return {"ret": last / seed - 1, "worst": worst, "top_w": top, "lev": lev}
 
 
-def settle(wallet, market, day, closes, fx, orders=(), flows=(), same_day=None, fx_hist=None, cal=None):
+def held_on(records, code, ex):
+    """배당락일 ex 의 전날 마감 뒤 갖고 있던 수량 — 한 지갑의 기록 줄(날짜 순)로 다시 센다. 배당이 늦게 공시돼도 그날 수량이 나온다."""
+    q = 0
+    for x in records:
+        if x.get("code") != code or x["day"] >= ex:
+            continue
+        if x["kind"] == "매수":
+            q += x["qty"]
+        elif x["kind"] in ("매도", "강제 매도") + GONE:
+            q -= x["qty"]
+        elif x["kind"] == "분할 고침":
+            q = x["qty"]
+    return q
+
+
+def settle(wallet, market, day, closes, fx, orders=(), flows=(), same_day=None, fx_hist=None, cal=None, divs=(), gone=None):
     """한 시장의 하루 정산.
 
     closes = {종목 코드: 그날 종가}(그 시장 종목만) · fx = 그날 원/달러 · orders = 오늘 새로 내는 주문(다음 거래일 종가에 체결,
     매도 주문에 "mark" 를 달면 일부만 판 뒤 그 종목에 표시를 남긴다 — 같은 조건으로 두 번 팔지 않게,
     매수 주문에 "count" 를 달면 체결될 때마다 그 종목의 그 이름 숫자가 1 는다 — 추가 매수 횟수)
     flows = [{"kind": "입금" | "출금", "amt": 원, "memo": …}] · same_day = {코드: 새 종가 줄에서 본, 지갑이 마지막으로 평가한 날의 종가}(분할 확인)
-    fx_hist = {날짜: 원/달러}(결제일 환율 찾기). 돌려주는 값 = (새 지갑, 기록 줄 목록).
+    fx_hist = {날짜: 원/달러}(결제일 환율 찾기) · divs = [{"key", "code", "ex": 배당락일, "per": 1주당, "qty": held_on 수량}](이미 아는 key 는 건너뜀)
+    gone = {코드: GONE 가운데 하나}(새 종가가 GONE_SESSIONS 거래일 이어서 없는 종목). 돌려주는 값 = (새 지갑, 기록 줄 목록).
     """
     cal = cal or _calendar()
     w = copy.deepcopy(wallet)
@@ -181,7 +204,7 @@ def settle(wallet, market, day, closes, fx, orders=(), flows=(), same_day=None, 
         w["loans"] = [l for l in w["loans"] if l["amt"] > 0]
         return used
 
-    def sell(code, qty, px, why="", memo="", forced=False):
+    def sell(code, qty, px, why="", memo="", forced=False, gone=None):
         p = w["pos"][code]
         qty = min(qty, p["qty"])
         if qty <= 0:
@@ -189,15 +212,15 @@ def settle(wallet, market, day, closes, fx, orders=(), flows=(), same_day=None, 
         m = p["mkt"]
         gross = qty * px
         if m == "kr":
-            fee, tax = _won(gross * FEE["kr"]), _won(gross * KR_SELL_TAX)
+            fee, tax = (0, 0) if gone else (_won(gross * FEE["kr"]), _won(gross * KR_SELL_TAX))
             net = gross - fee - tax
             w["krw"] += net
             back = repay(min(net, w["krw"]), code) if any(l["code"] == code for l in w["loans"]) or forced else 0
             w["krw"] -= back
-            log("강제 매도" if forced else "매도", code=code, qty=qty, px=px, fee=fee, tax=tax, net=net,
+            log(gone or ("강제 매도" if forced else "매도"), code=code, qty=qty, px=px, fee=fee, tax=tax, net=net,
                 gain=round(net - qty * p["avg"]), why=why, memo=memo)
         else:
-            fee = _cent(gross * FEE["us"])
+            fee = 0 if gone else _cent(gross * FEE["us"])
             net = round(gross - fee, 2)
             w["usd"] = round(w["usd"] + net, 2)
             cost, need = [], qty
@@ -211,7 +234,7 @@ def settle(wallet, market, day, closes, fx, orders=(), flows=(), same_day=None, 
             p["lots"] = [l for l in p["lots"] if l["qty"] > 0]
             stl = cal.add_sessions("us", day, US_SETTLE_SESSIONS)
             w["tax"]["wait"].append({"day": day, "settle": stl, "code": code, "qty": qty, "usd": net, "cost": cost})
-            log("매도", code=code, qty=qty, px=px, fee=fee, net=net, settle=stl,
+            log(gone or "매도", code=code, qty=qty, px=px, fee=fee, net=net, settle=stl,
                 gain=round(net - qty * p["avg"], 2), why=why, memo=memo)
         p["qty"] -= qty
         if p["qty"] == 0:
@@ -308,6 +331,35 @@ def settle(wallet, market, day, closes, fx, orders=(), flows=(), same_day=None, 
             log("분할 고침", code=code, ratio=round(r, 4), qty_from=p["qty"], qty=q, odd=round(odd, 2))
             p["qty"], p["last"] = q, old
 
+    # 1-1. 배당 — 처음 본 배당을 적어 두고(정정 공시로 금액이 바뀌면 입금 전까지 고침), 입금할 날이 된 것을 세금을 떼고 넣는다
+    book = w.setdefault("divs", [])
+    for d in divs:
+        old = next((b for b in book if b["key"] == d["key"]), None)
+        if old is None and d["ex"] <= day and d["qty"] > 0:
+            pay = (dt.date.fromisoformat(d["ex"]) + dt.timedelta(days=DIV_PAY_DAYS)).isoformat()
+            book.append({**d, "mkt": market, "pay": pay, "paid": None})
+            log("배당 예정", code=d["code"], ex=d["ex"], qty=d["qty"], per=d["per"], pay=pay)
+        elif old and not old["paid"] and old["per"] != d["per"]:
+            log("배당 고침", code=d["code"], ex=d["ex"], per_from=old["per"], per=d["per"])
+            old["per"] = d["per"]
+    for b in book:
+        if b["mkt"] != market or b["paid"] or b["pay"] > day:
+            continue
+        gross = b["qty"] * b["per"]
+        if market == "kr":
+            gross = int(gross + 1e-9)
+            tax = _won(gross * DIV_TAX["kr"])
+            net = gross - tax
+            w["krw"] += net
+        else:
+            gross = int(gross * 100 + 1e-6) / 100
+            tax = _cent(gross * DIV_TAX["us"])
+            net = round(gross - tax, 2)
+            w["usd"] = round(w["usd"] + net, 2)
+        b["paid"] = day
+        log("배당", code=b["code"], ex=b["ex"], qty=b["qty"], per=b["per"], gross=gross, tax=tax, net=net)
+    w["divs"] = [b for b in book if not b["paid"] or _days(b["ex"], day) <= DIV_KEEP_DAYS]
+
     # 2. 결제 환율 — 결제일이 온 미국 매수 묶음 · 매도에 그날 환율을 찍고, 매도는 그해 이익으로 모은다
     for p in w["pos"].values():
         for l in p.get("lots", []):
@@ -367,6 +419,15 @@ def settle(wallet, market, day, closes, fx, orders=(), flows=(), same_day=None, 
                 l["paid"] += i
                 l["amt"] += i - cash
                 log("이자", code=l["code"], amt=i, added=i - cash)
+
+    # 5-1. 상장폐지 · 명단에서 빠짐 — 기다리던 주문을 없애고 마지막 종가로 현금 정산
+    for code, kind in (gone or {}).items():
+        for o in [o for o in w["orders"] if o.get("code") == code]:
+            log("취소", code=code, qty=o["qty"], why=kind)
+        w["orders"] = [o for o in w["orders"] if o.get("code") != code]
+        p = w["pos"].get(code)
+        if p and p["mkt"] == market:
+            sell(code, p["qty"], p["last"], why=f"새 종가가 {GONE_SESSIONS}거래일 이어서 없음 · 마지막 종가 {p['last_day']}", gone=kind)
 
     # 6. 체결 — 앞선 거래일까지 낸 주문을 오늘 종가로. 매도 먼저, 그다음 금액이 큰 매수부터
     wait, todo = [], []

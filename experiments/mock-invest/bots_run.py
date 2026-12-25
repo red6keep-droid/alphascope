@@ -1,10 +1,11 @@
 """캐릭터 모의투자 하루 실행 — 한 시장의 오늘 재료로 체결 · 새 주문 · 기록.
 
-    python experiments/mock-invest/bots_run.py --data DIR --state DIR --market kr|us [--rules FILE] [--fx 1400]
+    python experiments/mock-invest/bots_run.py --data DIR --state DIR --market kr|us [--rules FILE] [--fx 1400] [--divs DIR]
 
 --data  = 간단 종목 실행 결과 폴더(<DIR>/kr · <DIR>/us — _lists.json · bench.json · <코드>.json)
 --state = 상태 폴더: wallets.json(지갑 · 대기 주문 — 고쳐 씀) · universe.json(거래 대상 — 달마다) · fx.json(날짜별 원/달러)
           records/<연>-<월>.jsonl(주문 · 체결 · 환전 · 세금 · 이자 … 덧붙임) · daily/<연>.jsonl(날마다 평가 줄, 덧붙임)
+--divs  = 한국 배당결정 공시 기록 폴더(quick-records 의 records/disclosure_docs/kr — dart_docs 가 쓴 <연>-<월>.jsonl). 미국 배당은 종목 파일의 dv 칸
 새 수집 · AI 호출이 없다. 재료의 기준일이 그 시장 거래일이 아니거나 이미 정산한 날이면 아무것도 쓰지 않는다.
 """
 import argparse
@@ -42,7 +43,44 @@ def _append(path, lines):
             f.write(json.dumps(line, ensure_ascii=False, separators=(",", ":")) + "\n")
 
 
-def run(data, state, market, rules, fx, cal=market_calendar, board_of=T.Board):
+def _lines(folder):
+    out = []
+    for name in sorted(os.listdir(folder)) if folder and os.path.isdir(folder) else []:
+        if name.endswith(".jsonl"):
+            with open(os.path.join(folder, name), encoding="utf-8") as f:
+                out += [json.loads(x) for x in f if x.strip()]
+    return out
+
+
+def dividends(market, board, day, codes, folder, cal):
+    """오늘까지 배당락이 지난 배당 [{key, code, ex, per}] — codes 종목만.
+    미국 = 종목 파일의 dv 칸. 한국 = 배당결정 공시 기록: 배당기준일(쉬는 날이면 그 전 거래일)의 1거래일 앞이 배당락일,
+    정정 공시는 접수 번호가 가장 늦은 것, 제목이 `자회사의 주요경영사항`인 것은 그 회사 주주가 받는 배당이 아니라 뺀다."""
+    if market == "us":
+        return [{"key": f"{c}|{ex}", "code": c, "ex": ex, "per": per} for c in sorted(codes)
+                for ex, per in (board.file(c) or {}).get("dv") or [] if ex <= day]
+    last = {}
+    for r in sorted(_lines(folder), key=lambda r: r["id"]):
+        if r.get("code") not in codes or not r.get("base_day") or r.get("dps") is None or r["date"] > day:
+            continue
+        if r.get("sub") or "자회사" in r["title"] or "배당결정" not in r["title"]:
+            continue
+        ex = cal.prev_session("kr", cal.on_or_before("kr", r["base_day"]))
+        if ex <= day:
+            key = f"{r['code']}|{r['base_day']}|{r.get('div_kind') or ''}"
+            last[key] = {"key": key, "code": r["code"], "ex": ex, "per": r["dps"]}
+    return list(last.values())
+
+
+def gone_codes(w, market, board, day, cal):
+    """새 종가가 GONE_SESSIONS 거래일 이어서 없는 종목 {코드: 까닭} — 가진 종목은 마지막 평가일부터, 기다리는 주문은 낸 날부터 센다."""
+    since = {o["code"]: o["day"] for o in w["orders"] if o.get("mkt") == market and o.get("code")}
+    since.update({c: p["last_day"] for c, p in w["pos"].items() if p["mkt"] == market})
+    return {c: S.GONE[0] if c in board.rows else S.GONE[1] for c, d in since.items()
+            if not board.fresh(c) and cal.add_sessions(market, d, S.GONE_SESSIONS) <= day}
+
+
+def run(data, state, market, rules, fx, cal=market_calendar, board_of=T.Board, divs=""):
     """돌려주는 값 = 요약 {"day", "skip" 또는 "wallets": n, "lines": n, …}."""
     board = board_of(data, market)
     day = board.day
@@ -62,7 +100,10 @@ def run(data, state, market, rules, fx, cal=market_calendar, board_of=T.Board):
             _write(os.path.join(state, "universe.json"), uni)
     codes = uni.get(market) or []
 
-    records, daily, summary = [], [], {"day": day, "market": market, "wallets": 0, "orders": 0, "fills": 0, "no_material": []}
+    past = _lines(os.path.join(state, "records"))
+    traded = {x["code"] for x in past if x["kind"] == "매수" and x["mkt"] == market}
+    paid = dividends(market, board, day, traded, divs, cal)
+    records, daily, summary = [], [], {"day": day, "market": market, "wallets": 0, "orders": 0, "fills": 0, "divs": 0, "gone": 0, "no_material": []}
     for rule in rules:
         w = wallets.get(rule["id"]) or S.new_wallet(rule["id"], day, credit=bool(rule.get("credit")))
         if w["done"].get(market, "") >= day or w.get("end"):
@@ -75,12 +116,17 @@ def run(data, state, market, rules, fx, cal=market_calendar, board_of=T.Board):
             orders = T.make_orders(rule, w, board, day, fx, codes, cal)
         need = {c for c, p in w["pos"].items() if p["mkt"] == market} | {o["code"] for o in w["orders"] if o.get("mkt") == market}
         same = {c: board.close_on(c, p["last_day"]) for c, p in w["pos"].items() if p["mkt"] == market and p["last_day"] < day}
-        w, lines = S.settle(w, market, day, board.closes(need), fx, orders=orders, same_day=same, fx_hist=hist, cal=cal)
+        mine = [x for x in past if x["id"] == w["id"] and x["mkt"] == market]
+        got = [{**d, "qty": S.held_on(mine, d["code"], d["ex"])} for d in paid]
+        w, lines = S.settle(w, market, day, board.closes(need), fx, orders=orders, same_day=same, fx_hist=hist, cal=cal,
+                            divs=got, gone=gone_codes(w, market, board, day, cal))
         wallets[w["id"]] = w
         daily += [x for x in lines if x["kind"] == "평가"]
         records += [x for x in lines if x["kind"] != "평가"]
         summary["wallets"] += 1
         summary["orders"] += sum(x["kind"] == "주문" for x in lines)
+        summary["divs"] += sum(x["kind"] == "배당" for x in lines)
+        summary["gone"] += sum(x["kind"] in S.GONE for x in lines)
         summary["fills"] += sum(x["kind"] in ("매수", "매도", "강제 매도") for x in lines)
     if summary["wallets"]:
         _append(os.path.join(state, "records", f"{day[:7]}.jsonl"), records)
@@ -97,6 +143,7 @@ def main():
     ap.add_argument("--market", required=True, choices=["kr", "us"])
     ap.add_argument("--rules", default=os.path.join(HERE, "rules_sample.json"))
     ap.add_argument("--fx", type=float)
+    ap.add_argument("--divs", default="")
     a = ap.parse_args()
     fx = a.fx
     if not fx:
@@ -105,7 +152,7 @@ def main():
     if not fx:
         print("::error::[bots] 원/달러를 읽지 못해 오늘은 정산하지 않음")
         return 0
-    out = run(a.data, a.state, a.market, _read(a.rules, {}).get("rules") or [], fx)
+    out = run(a.data, a.state, a.market, _read(a.rules, {}).get("rules") or [], fx, divs=a.divs)
     print("[bots]", json.dumps(out, ensure_ascii=False))
     return 0
 
