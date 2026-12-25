@@ -20,6 +20,7 @@ import mock_comments as MC  # noqa: E402
 import mock_personas as MP  # noqa: E402
 sys.path.insert(0, os.path.join(HERE, ".."))
 import design_kit as dk  # noqa: E402
+import method_charts as MCH  # noqa: E402
 RC = MP.RC
 
 esc = MC.esc
@@ -55,6 +56,14 @@ CSS = """<style>
 .pm-tabs{display:flex;gap:8px;margin:14px 0 18px;}
 .pm-tabs button{flex:1;min-height:44px;padding:0 6px;border:1px solid #CBD5E1;border-radius:8px;background:#fff;font:inherit;font-size:14px;color:#333;}
 .pm-tabs .is-on{background:#111827;border-color:#111827;color:#fff;font-weight:700;}
+.pm-card{margin:12px 0 0;padding:18px 16px 6px;background:#F8FAFC;border:1px solid #E2E8F0;border-radius:12px;}
+.pm-card.is-orange{background:#FFF7EE;border-color:#FEE6CA;}
+.pm-ct{margin:0 0 6px;font-size:18px;line-height:28px;font-weight:700;color:#111;}
+.pm-cr{display:flex;gap:10px;padding:12px 0;border-top:1px solid #E2E8F0;}
+.is-orange .pm-cr{border-color:#FEE6CA;}
+.pm-cr > div{flex:1;min-width:0;}
+.pm-cr b{display:block;font-size:14px;line-height:22px;font-weight:400;color:#6B7280;}
+.pm-cr p{margin:2px 0 0;font-size:16px;line-height:25px;color:#111;word-break:keep-all;}
 .pm-fold{margin:28px 0 0;}
 .pm-fold + .pm-fold{margin-top:12px;}
 </style>"""
@@ -95,23 +104,35 @@ def body_md(m):
 
 
 def draft_html(m, spec):
-    """글 구성 시안(methods_sample/<id>-A.md · -B.md) — 있는 투자법만 A안 · B안 · 지금 단추로 바꿔 본다. `[[규칙]]` 자리에 여덟 칸 표. 고른 뒤에는 이 함수와 폴더를 지운다."""
-    out = {}
-    for k in "AB":
-        path = os.path.join(HERE, "methods_sample", f'{m["id"]}-{k}.md')
-        if not os.path.exists(path):
-            return {}
-        with open(path, encoding="utf-8") as f:
-            parts = f.read().split("[[규칙]]")
-        out[k] = f'<div class="pc-h">한눈에 보는 규칙</div>{spec}'.join(
-            f'<div class="pc-text">{RC.render("# 시안" + chr(10) + chr(10) + x.strip(), {})[1]}</div>' if x.strip() else "" for x in parts)
-    return out
+    """이어 읽는 글(methods_sample/<id>.md) — 있는 투자법만. `[[그림:이름]]` = method_charts 의 예시 그래프, `[[규칙]]` = 여덟 칸 표 카드."""
+    path = os.path.join(HERE, "methods_sample", f'{m["id"]}.md')
+    if not os.path.exists(path):
+        return ""
+    with open(path, encoding="utf-8") as f:
+        parts = re.split(r"\[\[(.+?)\]\]", f.read())
+    out = []
+    for i, x in enumerate(parts):
+        if i % 2:
+            out.append(spec if x == "규칙" else MCH.SCENES[x.split(":", 1)[1]]())
+        elif x.strip():
+            out.append(f'<div class="pc-text">{RC.render("# 글" + chr(10) + chr(10) + x.strip(), {})[1]}</div>')
+    return "".join(out)
+
+
+# 여덟 칸 앞 회색 원형 아이콘(design_kit.ICON_GLYPHS) — 칸 차례대로
+SPEC_ICONS = ("building", "calendar", "pie", "target", "trend_down", "clock", "won", "pulse")
+
+
+def spec_card(m, heads):
+    """`한눈에 보는 규칙` 카드 — 기본 회색 강조 카드, .is-orange 면 주황."""
+    rows = "".join(f'<div class="pm-cr">{dk.soft_icon(ic)}<div><b>{esc(h)}</b><p>{esc(v)}</p></div></div>' for ic, h, v in zip(SPEC_ICONS, heads, m["spec"]))
+    return f'<div class="pm-card"><div class="pm-ct">한눈에 보는 규칙</div>{rows}</div>'
 
 
 DRAFT_JS = """<script>
 document.querySelectorAll('.pm-tabs').forEach(function(t){t.addEventListener('click',function(e){var k=e.target.getAttribute('data-k');if(!k)return;
   t.querySelectorAll('button').forEach(function(b){b.classList.toggle('is-on',b===e.target);});
-  t.parentNode.querySelectorAll('.pm-ver').forEach(function(v){v.hidden=v.getAttribute('data-k')!==k;});});});
+  t.parentNode.querySelector('.pm-card').classList.toggle('is-orange',k==='orange');});});
 </script>"""
 
 
@@ -134,14 +155,12 @@ def one(m, p, group, doc, urls):
     study = f'<div class="pc-h">더 공부하기</div>{study}' if study else ""
     refs = '<ul class="pm-refs">' + "".join(f"<li>{esc(r)}</li>" for r in m["refs"]) + "</ul>"
     spec = spec_html(m, doc["spec_heads"])
-    main, tabs = f'<div class="pc-h">한눈에 보기</div>{spec}<div class="pc-text">{text}</div>', ""
-    draft = draft_html(m, spec)
+    main = f'<div class="pc-h">한눈에 보기</div>{spec}<div class="pc-text">{text}</div>'
+    draft = draft_html(m, spec_card(m, doc["spec_heads"]))
     if draft:
-        note = f'<p class="pm-note">원래 방법과 다른 점 : {esc(m["diff"])}</p>'   # 시안은 본문에서 풀어 쓰므로 `지금`에만
-        who, main = who.replace(note, ""), main + note
-        tabs = '<div class="pm-tabs"><button type="button" class="is-on" data-k="A">A안 (추천)</button><button type="button" data-k="B">B안</button><button type="button" data-k="now">지금</button></div>'
-        main = "".join(f'<div class="pm-ver" data-k="{k}"{"" if k == "A" else " hidden"}>{h}</div>' for k, h in (("A", draft["A"]), ("B", draft["B"]), ("now", main)))
-    return (f'<section class="pc-one" data-pc="{esc(m["id"])}"><a class="pc-back" href="#">‹ 투자법 목록</a>{tabs}'
+        who = who.replace(f'<p class="pm-note">원래 방법과 다른 점 : {esc(m["diff"])}</p>', "")   # 본문에서 풀어 쓴다
+        main = draft.replace('<div class="pm-card">', '<div class="pm-tabs"><button type="button" class="is-on" data-k="gray">회색 카드 (추천)</button><button type="button" data-k="orange">주황 카드</button></div><div class="pm-card">')
+    return (f'<section class="pc-one" data-pc="{esc(m["id"])}"><a class="pc-back" href="#">‹ 투자법 목록</a>'
             f'<span class="pm-kind">{esc(group["name"])}</span><div class="pm-title">{esc(m["name"])}{by_html(m)}</div><p class="pm-one">{esc(m["one"])}</p>'
             f'{main}{who}{study}'
             f'<div class="pm-fold">{dk.fold("출처 자세히 보기", refs)}</div></section>')
@@ -155,7 +174,7 @@ def body(doc, people, urls):
         ms = [m for m in doc["methods"] if m["group"] == g["key"]]   # 묶음 안 = 글 원본에 적은 차례(가까운 투자법끼리 이웃)
         lst.append(f'<div class="pm-g">{esc(g["name"])}</div><p class="pm-gs">{esc(g["say"])}</p>' + "".join(row(m, by_id[m["id"]]) for m in ms))
     ones = "".join(one(m, by_id[m["id"]], groups[m["group"]], doc, urls) for m in doc["methods"])
-    return (f'<div class="pc-wrap" data-design="2" style="font-family:var(--report-font);">{MP.CSS}{CSS}'
+    return (f'<div class="pc-wrap" data-design="2" style="font-family:var(--report-font);">{MP.CSS}{CSS}<style>{MCH.CSS}</style>'
             f'<p class="pc-top">{esc(doc["top"])}</p><div class="pc-list">{"".join(lst)}</div>{ones}{MP.JS}{DRAFT_JS}'
             '<style>.post-shell .post-nav,.post-shell.ends-text .post-nav{border-bottom:0 !important;}</style></div>')
 
