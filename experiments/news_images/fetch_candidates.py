@@ -712,14 +712,20 @@ def write_find_list(prog):
              "body{font-family:sans-serif;margin:16px;background:#fafafa}h2{margin:24px 0 6px;font-size:16px}"
              ".g{display:flex;flex-wrap:wrap;gap:10px}.c{width:240px;background:#fff;border:1px solid #ddd;border-radius:8px;overflow:hidden;font-size:12px}"
              ".c img{width:240px;height:160px;object-fit:cover;display:block;background:#eee}.c div{padding:6px 8px;color:#555;word-break:break-all}"
-             ".u{opacity:.45}.r{color:#b45309}details{margin-top:8px}summary{cursor:pointer;color:#2563eb}</style>"
+             ".u{opacity:.45}.r{color:#b45309}details{margin-top:8px}summary{cursor:pointer;color:#2563eb}"
+             ".c img{cursor:pointer}.u img{cursor:default}.c.on{border:4px solid #16a34a;margin:-3px}.c.on b:before{content:'✓ 고름 · ';color:#16a34a}"
+             "body{padding-bottom:72px}#bar{position:fixed;left:0;right:0;bottom:0;background:#111;color:#fff;padding:12px 16px;display:flex;gap:16px;align-items:center;font-size:15px}"
+             "#bar button{font-size:15px;padding:8px 16px;border-radius:8px;border:0;background:#16a34a;color:#fff;cursor:pointer}#bar label{cursor:pointer}body.only .c:not(.on){display:none}</style>"
              f"<h1>회사 건물 사진 후보 — {len(names)}종목 중 {n_done}종목 끝</h1>"
              f"<p>새 후보가 있는 종목 {n_new} · 새 후보 없음 {len(none)} · 검색 혼잡으로 다시 찾을 종목 {len(fail)} · 아직 안 찾은 종목 {len(todo)}. 흐린 카드 = 사이트에 이미 올린 사진. "
-             "그림은 위키미디어 공용에서 바로 보여 주며 받지 않았습니다. 카드를 누르면 원본 · 이용 조건 페이지.</p>"]
+             "그림은 위키미디어 공용에서 바로 보여 주며 받지 않았습니다. 사진을 누르면 고름(초록 테두리) · 다시 누르면 풂. `원본 보기` = 원본 · 이용 조건 페이지. "
+             "고른 것은 이 브라우저에 남고, 아래 `고른 것 저장` 을 누르면 건물-고르기.json 으로 내려받습니다.</p>"]
 
     def card(r):
-        return (f"<div class='c{' u' if r['used'] else ''}'><a href='{html.escape(r['source'])}' target=_blank>"
-                f"<img loading=lazy src='{html.escape(r['thumb'])}'></a><div><b>{html.escape(r['title'][5:70])}</b><br>"
+        mk, t = r["file"].split("/")[1], r["file"].split("/")[2].split("_")[0]
+        return (f"<div class='c{' u' if r['used'] else ''}' data-k='{mk}:{html.escape(t)}' data-t='{html.escape(r['title'], quote=True)}' data-s='{html.escape(r['source'], quote=True)}'>"
+                f"<img loading=lazy src='{html.escape(r['thumb'])}'><div><b>{html.escape(r['title'][5:70])}</b><br>"
+                f"<a href='{html.escape(r['source'])}' target=_blank>원본 보기</a><br>"
                 f"{html.escape(r['license'])} · {html.escape(r['artist'][:50])} · {r['width']}×{r['height']}<br>{html.escape(r['note'].split(' · ', 1)[-1])}"
                 + (f"<br><span class=r>제한: {html.escape(r['restrictions'][:80])}</span>" if r.get("restrictions") else "") + "</div></div>")
 
@@ -735,6 +741,17 @@ def write_find_list(prog):
     parts.append(f"<h1>검색 혼잡으로 다시 찾을 종목 — {len(fail)}종목</h1><p>아직 안 찾은 종목을 다 한 뒤에 다시 찾습니다. 찾은 후보는 위에 함께 보입니다.<br>"
                  + " · ".join(html.escape(f"{names[k]}({k[1]})") for k in fail) + "</p>")
     parts.append(f"<h1>새 후보 없음 — {len(none)}종목</h1><p>" + " · ".join(html.escape(f"{names[k]}({k[1]})") for k in none) + "</p>")
+    # 고르기: 사진을 누르면 고름 · 브라우저(localStorage)에 남김 · `고른 것 저장` = 건물-고르기.json(종목 · 제목 · 원본 주소)
+    parts.append("<div id=bar><span id=cnt></span><button id=save>고른 것 저장</button><label><input type=checkbox id=only> 고른 것만 보기</label></div><script>"
+                 "var K='building-pick',P={};try{P=JSON.parse(localStorage.getItem(K)||'{}')}catch(e){}"
+                 "function show(){var n=0,s={};document.querySelectorAll('.c').forEach(function(c){var on=!!P[c.dataset.s];c.classList.toggle('on',on);if(on){n++;s[c.dataset.k]=1}});"
+                 "document.getElementById('cnt').textContent='고른 사진 '+n+'장 · 종목 '+Object.keys(s).length+'곳'}"
+                 "document.addEventListener('click',function(e){var c=e.target.closest('.c');if(!c||e.target.tagName!='IMG'||c.classList.contains('u'))return;"
+                 "if(P[c.dataset.s])delete P[c.dataset.s];else P[c.dataset.s]={k:c.dataset.k,title:c.dataset.t,source:c.dataset.s};"
+                 "try{localStorage.setItem(K,JSON.stringify(P))}catch(e){}show()});"
+                 "document.getElementById('only').onchange=function(){document.body.classList.toggle('only',this.checked);if(this.checked)document.querySelectorAll('details').forEach(function(d){d.open=true})};"
+                 "document.getElementById('save').onclick=function(){var a=document.createElement('a');"
+                 "a.href=URL.createObjectURL(new Blob([JSON.stringify({picks:Object.values(P)},null,1)],{type:'application/json'}));a.download='건물-고르기.json';a.click()};show()</script>")
     open(os.path.join(d, "회사-건물-후보.html"), "w", encoding="utf-8").write("".join(parts))
     print(f"후보 목록: {d} — {len(names)}종목 중 {n_done} 끝 · 새 후보 있는 종목 {n_new} · 검색 혼잡 {len(fail)} · 남음 {len(todo)}", flush=True)
 
