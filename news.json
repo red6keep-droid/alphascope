@@ -1,6 +1,68 @@
 {
-  "updated_at": "2026-12-25 12:46:40 UTC",
+  "updated_at": "2026-12-25 21:46:43 UTC",
   "items": [
+    {
+      "title": "크리스마스 장식 지출 감소",
+      "title_ko": "크리스마스 장식 지출 감소",
+      "summary_ko": "인플레이션과 가처분 소득 부족으로 소비자들이 크리스마스 장식 지출을 줄이고 있음",
+      "source": "폭스",
+      "link": "https://www.youtube.com/watch?v=VutuqzzF8xw",
+      "published": "2026-12-25 17:00:09",
+      "kind": "media",
+      "tag": "물가",
+      "direction": "negative",
+      "n_channels": 1,
+      "lines": [
+        "설문조사 결과 소비자 30%가 크리스마스 장식에 지출하지 않겠다고 응답",
+        "설문조사 결과 소비자 40%가 장식 지출을 줄이겠다고 응답",
+        "내셔널 트리 컴퍼니 크리스 버틀러 발언 : 소비자들의 가처분 소득 부족으로 필수 지출과 장식 구매 중 선택을 강요받는 중"
+      ]
+    },
+    {
+      "title": "크리스마스 장식 관세 영향",
+      "title_ko": "크리스마스 장식 관세 영향",
+      "summary_ko": "관세와 불확실성이 비즈니스에 타격을 주어 행정부와 면제 협의를 진행 중임",
+      "source": "폭스",
+      "link": "https://www.youtube.com/watch?v=VutuqzzF8xw",
+      "published": "2026-12-25 17:00:09",
+      "kind": "media",
+      "tag": "관세 · 무역",
+      "direction": "negative",
+      "n_channels": 1,
+      "lines": [
+        "지난해 관세와 불확실성으로 비즈니스가 타격을 받음",
+        "내셔널 트리 컴퍼니 크리스 버틀러 발언 : 크리스마스 트리는 미국의 전략적 우위 산업이 아니므로 관세 대상에서 면제되기를"
+      ]
+    },
+    {
+      "title": "AI is accelerating cyberattacks. The playbook looks familiar",
+      "source": "CNBC",
+      "link": "https://www.cnbc.com/2026/12/25/ai-cyberattacks-stolen-credentials-phishing.html",
+      "published": "2026-12-25 12:00:01",
+      "title_ko": "인공지능이 사이버 공격을 가속화하고 있다",
+      "summary_ko": "해커들이 익숙한 침투 전술을 계속 사용 중",
+      "lines": [
+        "인공지능 도입으로 증가한 매일의 기업 대상 사이버 공격",
+        "취약한 비밀번호와 피싱 이메일을 악용한 해커들의 시스템 침입",
+        "옥타의 팹리스 및 언론사 대상 도난 인증 정보 활용 해킹 확인"
+      ]
+    },
+    {
+      "title": "신축 주택 가격 하락과 건설사 인센티브",
+      "title_ko": "신축 주택 가격 하락과 건설사 인센티브",
+      "summary_ko": "신축 주택 가격이 전년 대비 하락한 가운데 건설사들은 판매를 위해 금리 인하 지원 등 큰 인센티브를 제공 중",
+      "source": "CNBC",
+      "link": "https://www.youtube.com/watch?v=Zwg7ylUnxuw",
+      "published": "2026-12-25 08:00:29",
+      "kind": "media",
+      "tag": "부동산 · 주택",
+      "direction": "negative",
+      "n_channels": 1,
+      "lines": [
+        "10월 신축 주택 중간 판매 가격 전년 대비 3.2% 하락",
+        "CNBC 다이애나 올릭 발언 : 높은 토지와 목재 및 노동력 비용 부담으로 건설사들이 가격 인하와 인센티브 제공 중"
+      ]
+    },
     {
       "title": "Copper faces a $332 billion mining investment gap even as prices slide",
       "source": "CNBC",
@@ -12,23 +74,6 @@
         "구리 가격의 12월 1년 만의 최저점 기록",
         "비에이치피와 룬딘 마이닝의 아르헨티나 비쿠냐 프로젝트 87억 달러 1단계 승인",
         "메리디안 마이닝의 브라질 카바살 프로젝트 3090만 달러 투자 집행"
-      ]
-    },
-    {
-      "title": "대중국 반도체 수출 통제 법안",
-      "title_ko": "대중국 반도체 수출 통제 법안",
-      "summary_ko": "의회가 대중국 반도체 수출 통제 법안을 초당적으로 추진하면서 트럼프의 거부권 가능성에도 불구하고 법제화될 전망",
-      "source": "폭스",
-      "link": "https://www.youtube.com/watch?v=aJyH1eEk4lM",
-      "published": "2026-12-25 02:00:22",
-      "kind": "media",
-      "tag": "규제 · 산업정책",
-      "direction": "neutral",
-      "n_channels": 3,
-      "lines": [
-        "하원 331대 0 및 상원 만장일치로 대중국 반도체 수출 통제 법안 통과 (예상)",
-        "폭스 앤드 프렌즈 그리프 젠킨스 발언 : 의회가 트럼프의 거부권을 무력화하고 법안을 통과시킬 것으로 봄",
-        "폭스 비즈니스 게리 칼트바움 발언 : 첨단 반도체 제한 조치가 시장에 미치는 충격은 제한적일 것으로 봄"
       ]
     },
     {
@@ -123,18 +168,6 @@
         "인공지능 붐으로 인한 한국 반도체 및 엔터테인먼트 산업 재편",
         "6월 3일 지방선거 방송에서 생성형 인공지능 그래픽 활용",
         "2026년 인공지능 열풍으로 인한 코스피 지수 상승 랠리 발생"
-      ]
-    },
-    {
-      "title": "The controversial Rosebank oil field in Britain highlights a global energy tension",
-      "source": "CNBC",
-      "link": "https://www.cnbc.com/2026/12/24/rosebank-oil-field-uk-approval-north-sea.html",
-      "published": "2026-12-24 06:07:43",
-      "title_ko": "영국의 논란이 되는 로즈뱅크 유전, 글로벌 에너지 긴장 부각",
-      "summary_ko": "북해의 로즈뱅크 유전은 정부가 경제와 기후 변화의 균형을 맞추는 시험대가 됨",
-      "lines": [
-        "영국 북해 로즈뱅크 유전 시추 허가 여부 결정 내년으로 연기",
-        "도널드 트럼프 미국 대통령의 영국 북해 유전 개방 촉구"
       ]
     }
   ]
