@@ -1,11 +1,41 @@
 {
-  "updated_at": "2026-12-24 21:46:44 UTC",
+  "updated_at": "2026-12-25 12:46:40 UTC",
   "items": [
+    {
+      "title": "Copper faces a $332 billion mining investment gap even as prices slide",
+      "source": "CNBC",
+      "link": "https://www.cnbc.com/2026/12/25/copper-prices-supply-mining.html",
+      "published": "2026-12-25 02:26:05",
+      "title_ko": "구리 가격 하락에도 3,320억 달러의 광산 투자 공백 직면",
+      "summary_ko": "구리 가격의 12월 1년 만의 최저점 기록",
+      "lines": [
+        "구리 가격의 12월 1년 만의 최저점 기록",
+        "비에이치피와 룬딘 마이닝의 아르헨티나 비쿠냐 프로젝트 87억 달러 1단계 승인",
+        "메리디안 마이닝의 브라질 카바살 프로젝트 3090만 달러 투자 집행"
+      ]
+    },
+    {
+      "title": "대중국 반도체 수출 통제 법안",
+      "title_ko": "대중국 반도체 수출 통제 법안",
+      "summary_ko": "의회가 대중국 반도체 수출 통제 법안을 초당적으로 추진하면서 트럼프의 거부권 가능성에도 불구하고 법제화될 전망",
+      "source": "폭스",
+      "link": "https://www.youtube.com/watch?v=aJyH1eEk4lM",
+      "published": "2026-12-25 02:00:22",
+      "kind": "media",
+      "tag": "규제 · 산업정책",
+      "direction": "neutral",
+      "n_channels": 3,
+      "lines": [
+        "하원 331대 0 및 상원 만장일치로 대중국 반도체 수출 통제 법안 통과 (예상)",
+        "폭스 앤드 프렌즈 그리프 젠킨스 발언 : 의회가 트럼프의 거부권을 무력화하고 법안을 통과시킬 것으로 봄",
+        "폭스 비즈니스 게리 칼트바움 발언 : 첨단 반도체 제한 조치가 시장에 미치는 충격은 제한적일 것으로 봄"
+      ]
+    },
     {
       "title": "UAE ‘Spy Sheikh’ gives up 49% stake in Trump family’s proposed crypto bank, source says",
       "source": "CNBC",
       "link": "https://www.cnbc.com/2026/12/24/uae-spy-sheikh-trump-world-liberty-crypto-bank.html",
-      "published": "2026-12-24 21:23:37",
+      "published": "2026-12-25 00:22:25",
       "title_ko": "U.A.E. 스파이 셰이크, 트럼프 가족이 제안한 암호화폐 은행 지분 49% 포기, 소식통 전해",
       "summary_ko": "민주당의 U.A.E. 투자 및 미국 정책 결정 조사 준비 속 지분 매각 진행",
       "lines": [
@@ -14,37 +44,19 @@
       ]
     },
     {
-      "title": "미국 반도체 수출 통제 법안 서명",
-      "title_ko": "미국 반도체 수출 통제 법안 서명",
-      "summary_ko": "트럼프 대통령이 의회를 통과한 첨단 AI 반도체 수출 통제 법안에 서명할 예정임",
-      "source": "블룸버그",
-      "link": "https://www.youtube.com/watch?v=_uxkXe05C20",
-      "published": "2026-12-24 19:52:35",
-      "kind": "media",
-      "tag": "규제 · 산업정책",
-      "direction": "negative",
-      "n_channels": 7,
+      "title": "Business is booming in the year-round Christmas town",
+      "title_ko": "연중 크리스마스 마을에서 호황을 누리는 사업",
+      "summary_ko": "크리스마스 이브 랠리로 상승한 주가, 그리고 메타의 안경 차질에 걱정하지 않는 이유",
+      "source": "CNBC",
+      "link": "https://www.cnbc.com/2026/12/24/frankenmuth-michigan-christmas-tourism.html",
+      "published": "2026-12-24 22:35:24",
+      "tag": "그 밖",
+      "bundle": 4,
       "lines": [
-        "트럼프 대통령 의회 통과한 반도체 수출 통제 법안 서명 예정 발표",
-        "반도체 수출 통제 법안 소식에 필라델피아 반도체 지수 0.9% 하락 마감",
-        "블룸버그 이코노믹스 아담 파라 발언 : 법안 시행 시점과 규칙 조정을 통해 미중 관계 및 국내 정치적 파장을 최소화하려 할"
-      ]
-    },
-    {
-      "title": "미중 무역 휴전 6개월 연장",
-      "title_ko": "미중 무역 휴전 6개월 연장",
-      "summary_ko": "미국과 중국이 무역 휴전을 6개월 연장했으나 반도체 수출 통제 법안과 맞물려 긴장이 지속되고 있음",
-      "source": "블룸버그",
-      "link": "https://www.youtube.com/watch?v=_uxkXe05C20",
-      "published": "2026-12-24 19:52:35",
-      "kind": "media",
-      "tag": "관세 · 무역",
-      "direction": "positive",
-      "n_channels": 6,
-      "lines": [
-        "중국 상무부 미중 무역 휴전 2027년 7월 10일까지 6개월 연장 확인",
-        "블룸버그 이코노믹스 아담 파라 발언 : 미중 무역 휴전 연장으로 시간은 벌었으나 양국 관계의 구조적 문제 해결 진전은 없음",
-        "블룸버그 닉 와담스 발언 : 반도체 입법이 시행될 경우 중국의 희토류 통제로 이어져 관세 인상과 갈등 고조 가능성 존재"
+        "연중 크리스마스 마을에서 호황을 누리는 사업",
+        "크리스마스 이브 랠리로 상승한 주가, 그리고 메타의 안경 차질에 걱정하지 않는 이유",
+        "짐 크레이머는 자녀들을 위한 크리스마스 선물로 이 5개 주식이 훌륭할 것이라고 말합니다",
+        "홈 얼론부터 산타 클로스까지, 크리스마스 영화가 드러내는 보험 공백"
       ]
     },
     {
@@ -58,22 +70,6 @@
         "버크셔 해서웨이의 델타항공 지분 10% 돌파",
         "500만 주 이상 추가 매입으로 총 6,960만 주 보유",
         "지분 가치 약 57억 달러 기록"
-      ]
-    },
-    {
-      "title": "Christmas Eve rally lifts our stocks — and why we’re not sweating Meta’s glasses setback",
-      "title_ko": "크리스마스 이브 랠리로 상승한 주가, 그리고 메타의 안경 차질에 걱정하지 않는 이유",
-      "summary_ko": "짐 크레이머는 자녀들을 위한 크리스마스 선물로 이 5개 주식이 훌륭할 것이라고 말합니다",
-      "source": "CNBC",
-      "link": "https://www.cnbc.com/investingclub/2026/12/24/christmas-eve-rally-lifts-our-stocks-and-why-were-not-sweating-metas-glasses-setback.html",
-      "published": "2026-12-24 16:44:04",
-      "tag": "그 밖",
-      "bundle": 4,
-      "lines": [
-        "크리스마스 이브 랠리로 상승한 주가, 그리고 메타의 안경 차질에 걱정하지 않는 이유",
-        "짐 크레이머는 자녀들을 위한 크리스마스 선물로 이 5개 주식이 훌륭할 것이라고 말합니다",
-        "연중 크리스마스 마을에서 호황을 누리는 사업",
-        "홈 얼론부터 산타 클로스까지, 크리스마스 영화가 드러내는 보험 공백"
       ]
     },
     {
@@ -117,22 +113,6 @@
       ]
     },
     {
-      "title": "미국 11월 근원 PCE 물가 상승률",
-      "title_ko": "미국 11월 근원 PCE 물가 상승률",
-      "summary_ko": "미국의 11월 연간 근원 PCE 물가 상승률이 전망치를 웃돌며 연준의 긴축 기조를 지지함",
-      "source": "블룸버그",
-      "link": "https://www.youtube.com/watch?v=cemXFWre8NQ",
-      "published": "2026-12-24 09:50:06",
-      "kind": "media",
-      "tag": "물가",
-      "direction": "negative",
-      "n_channels": 5,
-      "lines": [
-        "11월 미국 연간 근원 PCE 인플레이션 3.4% 기록",
-        "블룸버그 인텔리전스 데이비드 발언 : 이번 데이터로 연준이 긴축 기조를 거두거나 금리 인하 피벗을 단행할 것으로 보지 않음"
-      ]
-    },
-    {
       "title": "From a KOSPI boom to K-pop AI: How the technology reshaped South Korea in 2026",
       "source": "CNBC",
       "link": "https://www.cnbc.com/2026/12/24/south-korea-ai-boom-2026.html",
@@ -155,19 +135,6 @@
       "lines": [
         "영국 북해 로즈뱅크 유전 시추 허가 여부 결정 내년으로 연기",
         "도널드 트럼프 미국 대통령의 영국 북해 유전 개방 촉구"
-      ]
-    },
-    {
-      "title": "AI is accelerating cyberattacks — experts warn of even more damage in 2027",
-      "source": "CNBC",
-      "link": "https://www.cnbc.com/2026/12/24/ai-cyberattacks-hackers-defense-2027-outlook.html",
-      "published": "2026-12-24 06:00:02",
-      "title_ko": "인공지능이 사이버 공격 가속화, 전문가들 2027년 더 큰 피해 경고",
-      "summary_ko": "인공지능이 2026년 공격자들의 빠른 이동 지원",
-      "lines": [
-        "프린시펄 파이낸셜 그룹 사이버 공격 12일 중단",
-        "바이낸스 암호화폐 해킹 63억 달러 기록",
-        "싱가포르 창이공항 승객 여권 정보 170만 건 유출"
       ]
     }
   ]
