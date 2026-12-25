@@ -810,7 +810,7 @@ def write_find_list(prog):
     names = {("KR", x["code"]): (qr["kr"].get(x["sym"], {}).get("ko") or x["name"]) for x in u["kr"]}
     names.update({("US", x["sym"].replace("-", ".")): x["name"] for x in u["us"]})
     out = load_out()
-    n_dup = sum(1 for v in out.values() if v["why"].startswith(("중복", "연속 사진")))
+    n_dup = sum(1 for v in out.values() if v["why"] != "사용자 제외")   # 연속 사진 · 중복 · 제목 대조(회사와 안 맞음)
     by, cut = {}, {}   # by = 화면에 보이는 후보, cut = 뺀 후보(csv 에만 out 칸으로 남김)
     for r in ROWS:
         if r["file"].startswith("1_기업-사진/"):
@@ -842,7 +842,7 @@ def write_find_list(prog):
              f"<h1>회사 건물 사진 후보 — {len(names)}종목 중 {n_done}종목 끝</h1>"
              f"<p>새 후보가 있는 종목 {n_new} · 새 후보 없음 {len(none)} · 검색 혼잡으로 다시 찾을 종목 {len(fail)} · 아직 안 찾은 종목 {len(todo)}. 흐린 카드 = 사이트에 이미 올린 사진. "
              "그림은 위키미디어 공용에서 바로 보여 주며 받지 않았습니다. 사진을 누르면 제외(빨간 테두리) · 다시 누르면 풂. `원본 보기` = 원본 · 이용 조건 페이지. "
-             f"제외한 것은 이 브라우저에 남고, 아래 `제외한 것 저장` 을 누르면 건물-제외.json 으로 내려받습니다. 이미 뺀 사진 {len(out)}장(연속 사진 · 중복 {n_dup} · 사용자 제외 {len(out) - n_dup})은 종목 줄에 보이지 않고, 연속 사진 · 중복은 맨 아래 접기에 있습니다.</p>"]
+             f"제외한 것은 이 브라우저에 남고, 아래 `제외한 것 저장` 을 누르면 건물-제외.json 으로 내려받습니다. 이미 뺀 사진 {len(out)}장(연속 사진 · 중복 · 회사와 안 맞음 {n_dup} · 사용자 제외 {len(out) - n_dup})은 종목 줄에 보이지 않고, 사용자 제외가 아닌 것은 맨 아래 접기에 있습니다.</p>"]
 
     def card(r):
         mk, t = row_key(r)
@@ -861,8 +861,8 @@ def write_find_list(prog):
                          + "".join(card(r) for r in rs[:5]) + "</div>")
             if len(rs) > 5:
                 parts.append(f"<details><summary>{len(rs) - 5}장 더 보기</summary><div class=g>" + "".join(card(r) for r in rs[5:]) + "</div></details>")
-    auto = [(k, r) for k, rs in cut.items() for r in rs if r["out"].startswith(("중복", "연속 사진"))]
-    parts.append(f"<h1>연속 사진 · 중복으로 뺀 사진 — {len(auto)}장</h1><details><summary>펼쳐 보기(눌러도 제외 표시는 안 됩니다 — 살릴 사진은 말로)</summary><div class=g>"
+    auto = [(k, r) for k, rs in cut.items() for r in rs if r["out"] != "사용자 제외"]
+    parts.append(f"<h1>연속 사진 · 중복 · 회사와 안 맞아 뺀 사진 — {len(auto)}장</h1><details><summary>펼쳐 보기(눌러도 제외 표시는 안 됩니다 — 살릴 사진은 말로)</summary><div class=g>"
                  + "".join(card(dict(r, used="뺌", note=names.get(k, "") + " · " + r["out"])) for k, r in auto) + "</div></details>")
     parts.append(f"<h1>검색 혼잡으로 다시 찾을 종목 — {len(fail)}종목</h1><p>아직 안 찾은 종목을 다 한 뒤에 다시 찾습니다. 찾은 후보는 위에 함께 보입니다.<br>"
                  + " · ".join(html.escape(f"{names[k]}({k[1]})") for k in fail) + "</p>")
