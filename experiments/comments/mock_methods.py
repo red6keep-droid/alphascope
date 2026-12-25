@@ -2,7 +2,7 @@
 
     python experiments/comments/mock_methods.py   → output/mock_methods.html
 
-한 파일에 두 화면: 목록(묶음 넷 · 투자법 30줄 — 이름 · 한 줄 규칙 · 꼬리표(매매 횟수 · 손절 기준) · 그 투자법을 쓰는 가상 회원) → 줄을 누르면 투자법 한 페이지(#가상 회원 id).
+한 파일에 두 화면: 목록(묶음 넷 · 투자법 30줄 — 이름(옆에 작은 회색으로 만든 사람) · 한 줄 규칙 · 꼬리표(매매 횟수 · 손절 기준) · 그 투자법을 쓰는 가상 회원) → 줄을 누르면 투자법 한 페이지(#가상 회원 id).
 투자법 한 페이지 = 30개 모두 같은 칸 · 같은 차례: 한눈에 표 여덟 칸(종목 고르기 · 매수 시점 · 한 종목 비중 · 매도 기준 · 손절 기준 · 보유 기간과 매매 횟수 · 자금 넣는 방식 · 하락할 때 하는 일)
 → 무엇인가 → 누가 만들었나 → 근거 → 내세우는 점 → 약한 점 → 안 통했던 시기(확인한 자료가 있을 때만) → 이 투자법을 쓰는 가상 회원(원래 방법과 다른 점) → 더 공부하기 → 접기(출처 자세히 보기).
 가상 회원의 성적은 싣지 않는다(성적은 가상 회원 페이지 · 순위표).
@@ -40,6 +40,8 @@ CSS = """<style>
 .pm-who i{flex:none;font-style:normal;font-size:14px;line-height:20px;color:#6B7280;}
 .pm-kind{display:block;font-size:14px;line-height:20px;color:#6B7280;}
 .pm-title{margin:2px 0 0;font-size:22px;line-height:30px;font-weight:700;color:#111;}
+.pc-list .pc-name b{display:block;word-break:keep-all;}
+.pm-by{display:inline-block;margin-right:8px;white-space:nowrap;font-size:13px;line-height:18px;font-weight:400;color:#6B7280;}
 .pm-one{margin:8px 0 0;font-size:17px;line-height:27px;color:#111;}
 .pm-rule{width:100%;border-collapse:collapse;margin:4px 0 0;}
 .pm-rule th,.pm-rule td{padding:10px 0;border-bottom:1px solid #E2E8F0;font-size:15px;line-height:23px;text-align:left;vertical-align:top;}
@@ -67,9 +69,14 @@ def study_urls():
         return json.load(f)
 
 
+def by_html(m):
+    """투자법 이름 옆 작은 회색 글씨 — 만든 사람(처음 내놓았거나 그 이름으로 알려진 사람). 오래된 관행이면 없음."""
+    return f' <span class="pm-by">{esc(m["by"])}</span>' if m.get("by") else ""
+
+
 def row(m, p):
     """목록 한 줄 — 가상 회원 그림 · 투자법 이름 · 한 줄 규칙 · 가상 회원 이름. 줄 전체가 그 투자법 한 페이지로."""
-    return (f'<a class="pc-row" href="#{esc(m["id"])}">{MP.persona_avatar(p)}<div class="pc-name"><b>{esc(m["name"])}</b>'
+    return (f'<a class="pc-row" href="#{esc(m["id"])}">{MP.persona_avatar(p)}<div class="pc-name"><b>{esc(m["name"])}{by_html(m)}</b>'
             f'<em>{esc(m["one"])}</em><small>매매 {esc(m["freq"])} · {STOP_TAG[m["stop"]]} · {esc(p["name"])}</small></div></a>')
 
 
@@ -103,7 +110,7 @@ def one(m, p, group, doc, urls):
     study = f'<div class="pc-h">더 공부하기</div>{study}' if study else ""
     refs = '<ul class="pm-refs">' + "".join(f"<li>{esc(r)}</li>" for r in m["refs"]) + "</ul>"
     return (f'<section class="pc-one" data-pc="{esc(m["id"])}"><a class="pc-back" href="#">‹ 투자법 목록</a>'
-            f'<span class="pm-kind">{esc(group["name"])}</span><div class="pm-title">{esc(m["name"])}</div><p class="pm-one">{esc(m["one"])}</p>'
+            f'<span class="pm-kind">{esc(group["name"])}</span><div class="pm-title">{esc(m["name"])}{by_html(m)}</div><p class="pm-one">{esc(m["one"])}</p>'
             f'<div class="pc-h">한눈에 보기</div>{spec_html(m, doc["spec_heads"])}'
             f'<div class="pc-text">{text}</div>{who}{study}'
             f'<div class="pm-fold">{dk.fold("출처 자세히 보기", refs)}</div></section>')
