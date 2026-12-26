@@ -56,6 +56,7 @@ CSS = """<style>
 .pc-scene img{display:none;width:100%;height:auto;border-radius:0 !important;}
 .pc-scene .pc-pick{padding:0 14px;}
 body.pc-hero .pr-sticky,body.pc-hero .post-title{border-bottom:0 !important;box-shadow:none !important;}
+body.pc-hero .pr-sticky{margin-left:-14px;margin-right:-14px;padding-left:14px;padding-right:14px;}   /* 스크롤할 때 고정 머리 줄의 흰 바탕이 장면 그림 너비(.pc-scene)까지 덮게 */
 .pc-scene img.is-on{display:block;}
 .pc-pick{display:flex;gap:8px;margin:8px 0 0;}
 .pc-pick button{min-height:44px;padding:0 16px;border:1px solid #CBD5E1;border-radius:8px;background:#fff;font:inherit;font-size:14px;line-height:20px;color:#111;cursor:pointer;}
