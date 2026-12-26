@@ -3,7 +3,6 @@
   "name": "S&P 500",
   "title": "미국 증시 리포트",
   "url": "https://www.newfact.app/2026/12/us-stock-market-report-2026-12-26.html",
-  "before": "종목 &#183; 업종",
   "days": [
    {
     "day": "2026-12-24",
@@ -508,7 +507,6 @@
   "name": "엔비디아",
   "title": "엔비디아",
   "url": "https://www.newfact.app/p/nvidia-nvda-stock.html",
-  "before": "중요 이슈",
   "days": [
    {
     "day": "2026-12-24",
@@ -1004,7 +1002,6 @@
   "name": "미국 반도체",
   "title": "반도체 업종 (SMH)",
   "url": "https://www.newfact.app/p/smh-etf.html",
-  "before": "업계상황",
   "days": [
    {
     "day": "2026-12-24",
@@ -1454,6 +1451,73 @@
       "옴디아, 범용 D램 가격이 2028년부터 하락한다고 전망",
       {
        "src": [
+        "뉴스"
+       ]
+      }
+     ]
+    ]
+   }
+  ]
+ },
+ "len": {
+  "name": "레너",
+  "title": "레너 (원인이 명확한 날 · 하락)",
+  "url": "https://www.newfact.app/p/lennar-len-stock.html",
+  "days": [
+   {
+    "day": "2026-12-17",
+    "label": "12.18 새벽",
+    "ret": -5.49,
+    "clear": [
+     "실적 부진",
+     "down"
+    ],
+    "rows": [
+     [
+      "down",
+      "12-17 06:00",
+      "4분기 주당순이익 0.79달러, 시장 예상 1.43달러에 못 미침",
+      {
+       "src": [
+        "뉴스"
+       ]
+      }
+     ],
+     [
+      "down",
+      "12-17 06:00",
+      "주문 20% 감소, 다음 분기 이익률 전망 11%로 하향",
+      {
+       "src": [
+        "뉴스"
+       ]
+      }
+     ]
+    ]
+   }
+  ]
+ },
+ "jbl": {
+  "name": "자빌",
+  "title": "자빌 (원인이 명확한 날 · 상승)",
+  "url": "https://www.newfact.app/p/jabil-jbl-stock.html",
+  "days": [
+   {
+    "day": "2026-12-16",
+    "label": "12.17 새벽",
+    "ret": 20.99,
+    "clear": [
+     "실적 호조",
+     "up"
+    ],
+    "rows": [
+     [
+      "up",
+      "12-16 21:33",
+      "1분기 주당순이익 4.96달러, 시장 예상 4.05달러를 웃돎",
+      {
+       "src": [
+        "공시",
         "뉴스"
        ]
       }
