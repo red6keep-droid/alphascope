@@ -33,6 +33,7 @@ PERSONA_PAGE = "mock_personas_intro.html"   # 자기소개 글 페이지
 CSS = """<style>
 .pm-sum,.pm-sum *,[data-course-char],[data-course-char] *{word-break:keep-all !important;}   /* 강조 카드 = 낱말 단위 줄바꿈 */
 .pc-text h2,.pc-text h2 span{word-break:keep-all !important;}   /* 소제목도 낱말 단위 */
+.pc-text h2 img[width="43"]{position:relative;top:-3px;}   /* 막대 그래프 소제목 아이콘(43px)만 3px 위로 — 글자보다 내려가 보임 */
 .pc-one [data-course-char]{flex-direction:row-reverse;}   /* 캐릭터 = 오른쪽 */
 .pc-one [data-course-char] > span:last-child{padding-left:8px;}
 .pc-text p,.pm-cr p,.mc-c span{word-break:normal !important;}   /* 본문 · 규칙 카드 · 그래프 설명 = 글자 단위 줄바꿈 */
@@ -104,13 +105,12 @@ def dress_text(htm):
 
 
 SUM_CHAR = {"하락이": "상승이", "상승이": "분석이", "분석이": "하락이"}   # 글 안 캐릭터 카드가 하락이면 요약 카드는 상승이 — 한 페이지에 같은 캐릭터가 두 번 나오지 않게 번갈아
-# 요약 카드 포즈 = 묶음이 하는 일: 회사를 견줘 고름 = 견주기(분석이는 공책) · 가격 흐름을 따름 = 위 가리킴(분석이는 깃발) · 나누고 맞춤 = 바구니(분석이는 블록). 하락이 새 포즈는 아직 없음. 돋보기 포즈는 쓰지 않는다(눈이 어긋나 보임)
-SUM_POSE = {"value": {"상승이": "견주기", "하락이": "말하기", "분석이": "공책"}, "price": {"상승이": "위가리킴", "하락이": "그래프판", "분석이": "깃발"},
-            "alloc": {"상승이": "바구니", "하락이": "점검표", "분석이": "블록"}}
+# 요약 카드 포즈 = 묶음이 하는 일: 회사를 견줘 고름 = 견주기 · 상자 · 공책 / 가격 흐름을 따름 = 달려감 · 멈춤 · 깃발 / 나누고 맞춤 = 물 주기 · 방패 · 블록. 돋보기 포즈는 쓰지 않는다(눈이 어긋나 보임)
+SUM_POSE = {"value": {"상승이": "견주기", "하락이": "상자", "분석이": "공책"}, "price": {"상승이": "달려감", "하락이": "멈춤", "분석이": "깃발"},
+            "alloc": {"상승이": "물주기", "하락이": "방패", "분석이": "블록"}}
 # 글 안 한마디 카드 포즈 — 30편이 모두 같지 않게 투자법 차례대로 돌려 쓴다(글 파일은 안 고침)
-BODY_POSE = {"상승이": ("말하기", "엄지", "지시봉", "달력"), "하락이": ("말하기", "지시봉"), "분석이": ("설명", "책", "퍼즐")}
+BODY_POSE = {"상승이": ("말하기", "달력", "올려다봄", "지시봉"), "하락이": ("말하기", "팔짱", "기다림", "지시봉"), "분석이": ("설명", "책", "퍼즐")}
 CHAR_FIT = {"상승이": 0.85, "하락이": 0.95}   # 카드 속 캐릭터 크기 — 상승이 15% · 하락이 5% 작게(강좌 기본 113 → 96 · 107)
-FULL_POSE = ("상승이-견주기", "상승이-달력", "상승이-바구니", "상승이-위가리킴", "상승이-엄지")   # 새 포즈는 몸이 길쭉해 줄이지 않고 기본 크기 그대로
 # 요약 문장에서 색을 넣는 곳(진한 주황 `!!`) — 무엇을 고르는지. 문장은 methods.json `one` 그대로
 SUM_KEY = {
     "char-25": "주가가 낮은 회사 열 곳", "char-11": "이익을 많이 남기는 회사", "char-13": "자본을 잘 굴리면서 가격이 낮은 회사 열 곳", "char-04": "매출총이익이 큰 회사",
@@ -125,8 +125,8 @@ SUM_KEY = {
 
 
 def fit_char(htm, name):
-    """캐릭터 카드 그림을 CHAR_FIT 만큼 줄인다(정수 px). name = `상승이-말하기` 꼴 — FULL_POSE 는 그대로."""
-    base, px = RC.CHAR_PX["line"], round(RC.CHAR_PX["line"] * (1 if name in FULL_POSE else CHAR_FIT.get(name.split("-")[0], 1)))
+    """캐릭터 카드 그림을 CHAR_FIT 만큼 줄인다(정수 px). name = `상승이-말하기` 꼴."""
+    base, px = RC.CHAR_PX["line"], round(RC.CHAR_PX["line"] * CHAR_FIT.get(name.split("-")[0], 1))
     return htm.replace(f'width="{base}" height="{base}" style="display:block;width:{base}px;height:{base}px;', f'width="{px}" height="{px}" style="display:block;width:{px}px;height:{px}px;')
 
 

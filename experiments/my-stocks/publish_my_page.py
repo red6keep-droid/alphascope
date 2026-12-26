@@ -136,21 +136,13 @@ def kit(mock):
 
 def css(sheet_css):
     pop = "".join(l for l in re.findall(r"[^\n]*\n", MY.mc.CSS) if re.search(r"cv-tdlg|cv-tbtns|cv-tno|cv-tyes", l) and not re.search(r"cv-toast|tdv-|\.tc|\.tt", l)).replace("<style>", "")
-    return (SL.CSS + SL.WATCH_CSS + MY.CONTENT_CSS + MY.HOLD_CSS + MS.WEIGHT_CSS + sheet_css
+    return (SL.CSS + SL.WATCH_CSS + MY.CONTENT_CSS + MY.HOLD_CSS + MS.WEIGHT_CSS + MS.SWIPE_CSS + MS.SWIPE_JS + sheet_css   # 보유 종목 줄 넘겨보기 = 목업과 같은 CSS · 스크립트
             + f"<style>{MS.WHY_RULES}{pop}[data-mi-pop][hidden]{{display:none !important;}}"
               ".mv-lab{font-size:16px;line-height:24px;font-weight:400;color:#333;}details[open]>summary .mv-lab{font-weight:700;color:#111;}"
               "#nf-my .sl-title-day,.sl-title-day[hidden]{display:none !important;}#nf-my details>summary::-webkit-details-marker{display:none;}"
               "#nf-my details[open]>summary .acc-chev{transform:rotate(180deg);}#nf-my details[data-fold]>summary .acc-chev{transform:none;}"
               "#my-posts .comments,html.no-comments body>.comments:not([hidden]){display:block !important;}"   # 테마가 댓글 없는 화면의 .comments 를 숨긴다 — 내가 쓴 글 · 프로필 창은 보이게
               "[data-my-who] img,[data-my-who] span{vertical-align:middle;}.ms-sheet input::placeholder{color:#9CA3AF;}</style>")
-
-
-def safe_js(html):
-    """<script> 안의 한글 아닌 특수 글자(· − … ▲ 등) → \\uXXXX. Blogger 가 저장할 때 &#183; 꼴로 바꿔 화면에 그대로 보인다."""
-    def u(m):
-        c = ord(m.group(0))
-        return f"\\u{c:04x}" if c < 0x10000 else f"\\u{0xD800 + (c - 0x10000 >> 10):04x}\\u{0xDC00 + (c - 0x10000 & 0x3FF):04x}"
-    return re.sub(r"(<script>)(.*?)(</script>)", lambda m: m.group(1) + re.sub(r"[^\x00-\x7f\uac00-\ud7a3\u3131-\u318e]", u, m.group(2)) + m.group(3), html, flags=re.S)
 
 
 def body(mock=False):
@@ -181,7 +173,7 @@ def main():
         open(path, "w", encoding="utf-8").write(pg)
         print("[MY] 목업", path)
         return
-    b = safe_js(body())
+    b = dk.safe_js(body())
     left = re.findall(r'(?:\.\./\.\./|["\'(]img/|["\'(]say/)[^"\')\s]{0,60}', b)
     if left:
         sys.exit(f"목업 그림 주소가 남음: {sorted(set(left))[:5]}")

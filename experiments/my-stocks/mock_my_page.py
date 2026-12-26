@@ -1696,16 +1696,16 @@ def invest_new():
             + '<style>.post-shell .post-nav,.post-shell.ends-text .post-nav{border-bottom:0 !important;}</style>')   # 글 끝 목록 · TOP 줄 아래 구분선 빼기 (12-18 사용자)
 
 
-def page(held, by_name, signed, has_watch, mode="view", swipe=False):
+def page(held, by_name, signed, has_watch, mode="view", swipe=True):
     if mode == "edit":   # `보유 종목 편집` = 따로 한 화면 — MY 탭(보유 · 관심 · 글 · 전망) 없이
         WG_TAIL[:] = []
         return hold_edit(held)
     # 빈 머리 표시 — 테마 탭 장치는 `첫 data-cards/data-lead 부터 첫 h2 전까지`를 첫 탭 머리로 옮긴다(종목 모아보기와 같은 까닭).
     # 없으면 보유 종목이 빈 화면일 때 관심 탭의 숨은 목록 칸이 첫 data-cards 로 잡혀 관심 탭 내용이 보유 종목 탭으로 끌려갔다
     return (mc.CSS + '<span data-lead="1" hidden></span>'
-            + dk.section("보유 종목", hold_tab(held, swipe), tab="보유 종목", one_line=True)
-            + dk.section("투자 분석", analysis_tab(held), tab="투자 분석", one_line=True)   # 보유 종목 매수 · 매도 기록에서 센 거래 습관 = 모의투자 성적표와 같은 부품 (12-19 사용자)
-            + dk.section("관심 종목", watch_tab(has_watch), tab="관심 종목", one_line=True)
+            + dk.section("보유종목", hold_tab(held, swipe), tab="보유종목", one_line=True)
+            + dk.section("투자분석", analysis_tab(held), tab="투자분석", one_line=True)   # 보유 종목 매수 · 매도 기록에서 센 거래 습관 = 모의투자 성적표와 같은 부품 (12-19 사용자)
+            + dk.section("관심종목", watch_tab(has_watch), tab="관심종목", one_line=True)
             + dk.section("내가 쓴 글", posts_tab(signed), tab="내가 쓴 글", one_line=True))   # 내 전망 · 모의투자 · 뉴스 = 따로 페이지, 하단 MY 메뉴로 (12-16 사용자)
 
 
@@ -1762,7 +1762,8 @@ ADD_JS = ("<script>(function(){function sheet(){return document.querySelector('[
 # 두 칸 보기 · 전체 화면 = 종목 페이지 봉차트(candle_chart.js, 관심 탭이 이미 붙임)
 HOLD_CSS = ("<style>[data-hc-note][hidden],[data-hc-basis][hidden],[data-alert][hidden]{display:none !important;}"
             ".wg-swl{display:inline-flex;align-items:center;gap:10px;min-width:0;}"
-            ".hc-bell{position:relative;padding:0;font:inherit;}.hc-bell b{position:absolute;top:-7px;right:-7px;min-width:18px;height:18px;padding:0 5px;box-sizing:border-box;border-radius:9px;"
+            ".hc-bell{position:relative;padding:0;font:inherit;}.hc-bell[aria-pressed=\"true\"]{border-color:#111 !important;box-shadow:inset 0 0 0 1px #111;}"   # 알림을 펼친 동안 = 테두리 진하게
+            ".hc-bell b{position:absolute;top:-7px;right:-7px;min-width:18px;height:18px;padding:0 5px;box-sizing:border-box;border-radius:9px;"
             "background:var(--accent,#FF3333);color:#fff;font:700 12px/18px var(--num,inherit);text-align:center;}.hc-hold{position:absolute;left:-9999px;top:0;width:360px;height:0;overflow:hidden;}"
             "[data-hc-grid][hidden],[data-hc-list][hidden]{display:none !important;}"
             ".wg-big [data-hc]>div:not(:has(>canvas)){display:none !important;}"

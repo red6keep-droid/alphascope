@@ -292,7 +292,8 @@ def main():
     if a.mock:
         return mock()
     links = all_links(load_lists(a.lists or os.path.join(OUT, "lists"))) if SHOW_ALL_LINKS else ""
-    open(BODY, "w", encoding="utf-8").write(body(links=links))
+    import design_kit as dk
+    open(BODY, "w", encoding="utf-8").write(dk.safe_js(body(links=links)))   # Blogger 가 스크립트 안 특수 글자를 &#183; 꼴로 바꿔 저장하지 않게
     import publish_pages as PP
     import universe as U
     PP.targets = lambda only=None: [(KEY, TITLE, KEY, f"{U.BLOG}/p/{KEY}.html", BODY)]

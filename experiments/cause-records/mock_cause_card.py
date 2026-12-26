@@ -2,7 +2,7 @@
 
     python experiments/cause-records/mock_cause_card.py            # → output/mock_cause_{us,nvda,smh,len,jbl}.html
 답 = 원인이 명확한 날(`clear`)은 그 원인(카드 색 = 방향), 아니면 `상승 n · 하락 n`(회색 카드). 명확 여부는 판정 기록부(records/cause/us)와 기사를 맞대어 손으로 적는다.
-재료 = 쌓인 기록(뉴스 · 방송 · 발언 · 증권사 · 공시 · 지표)에서 상승 · 하락 방향이 붙은 것을 손으로 고름(mock_cause_card.json) — 줄 = [방향, 가장 먼저 나온 때, 문장, {출처, 단계}].
+재료 = 쌓인 기록(뉴스 · 방송 · 발언 · 증권사 · 공시 · 경제 지표 · 수급 · 증시 데이터)에서 상승 · 하락 방향이 붙은 것을 손으로 고름(mock_cause_card.json) — 줄 = [방향, 가장 먼저 나온 때, 문장, {출처, 단계}].
 그날 미국 장 마감 전에 알려진 것만, 시간순. 같은 사건은 한 줄로 합치고 출처만 나란히.
 카드 틀 = cards.question_card(안쪽은 연한 실선 줄), 팝업 = 증시 전망(issue_store/hypo_pages) 부품. 등락 = 야후 일봉. 결과 파일은 커밋하지 않는다(발행 페이지 사본).
 """
@@ -21,7 +21,6 @@ import hypo_pages as H  # noqa: E402
 
 NAME = "왜 이런 움직임일까?"
 SIDES = (("up", "상승 요인"), ("down", "하락 요인"))
-STATE = "당시 상황"   # 기록 말 `놓인 자리` — 독자 화면 이름(확정 전)
 SEP = H.POP_SEP.replace(f"margin:{H.POP_SEP_GAP}px 0 {H.POP_SEP_BELOW}px", f"margin:{H.POP_SEP_BELOW}px 0")   # 두 묶음 사이 점선 — 위아래 여백 같게(증시 전망 팝업의 공용 값은 그대로)
 
 
@@ -37,7 +36,7 @@ def steps_line(steps):
 
 
 def item(when, text, ext):
-    """재료 한 줄 — 문장 + 나온 때 + 출처 라벨(뉴스 · 방송 · 발언 · 증권사 · 공시 · 지표), 단계가 있으면 아래 한 줄."""
+    """재료 한 줄 — 문장 + 나온 때 + 출처 라벨(뉴스 · 방송 · 발언 · 증권사 · 공시 · 경제 지표 · 수급 · 증시 데이터), 단계가 있으면 아래 한 줄."""
     tags = dk.pill_row("".join(dk.pill(x, "neutral", bare=True) for x in ext["src"]))
     tail = f'<span style="display:inline-block;white-space:nowrap;font-size:{dk.TINY};color:{dk.SUB};">{when.replace("-", ".")} {tags}</span>'
     return H._pop_li(dk.esc(text) + '\u2060<span style="display:inline-block;width:8px;"></span><wbr>' + tail + (steps_line(ext["steps"]) if ext.get("steps") else ""), html=True)
@@ -52,24 +51,6 @@ def side_groups(rows, first_top=False):
         out += "".join(H.art_gap(item(when, t, ext), i) for i, (_, when, t, ext) in enumerate(rs)) if rs else (
             f'<span style="display:block;margin:{dk.POP_ITEM_GAP}px 0;font-size:{dk.NAME};line-height:{dk.LH_CARD};color:{dk.SUB};">찾은 요인 없음</span>')
     return out
-
-
-def state_rows(d):
-    """놓인 자리 — 그날 장 시작 전에 이미 이어지던 상태(내부 판정 기록의 방향)를 방향마다 한 줄로. 요인 수에는 더하지 않는다."""
-    out = ""
-    for k, name in SIDES:
-        ws = [w for s, w in d.get("state") or [] if s == k]
-        if ws:
-            body = " · ".join(f'<span style="white-space:nowrap;">{dk.esc(w)}</span>' for w in ws)
-            out += (f'<span style="display:flex;align-items:flex-start;margin-top:{8 if out else 0}px;"><span style="flex:none;display:inline-flex;align-items:center;height:{dk.LH_CARD};">{H._side_pill(name[:2], k)}</span>'
-                    f'<span style="min-width:0;font-size:{dk.NAME};line-height:{dk.LH_CARD};color:#111;word-break:keep-all;">{body}</span></span>')
-    return out
-
-
-def state_pop(d):
-    """팝업의 놓인 자리 묶음 — 요인 묶음과 같은 점선 · 소제목."""
-    rows = state_rows(d)
-    return (H.pop_group_head(STATE, "flat", first=False).replace(H.POP_SEP, SEP) + f'<span style="display:block;margin:{dk.POP_ITEM_GAP}px 0;">{rows}</span>') if rows else ""
 
 
 def chg(v):
@@ -111,10 +92,6 @@ def factor_groups(d, line):
         out += (f'<span style="display:flex;align-items:center;gap:6px;padding:{CD.FLAT_PAD}px 0;margin-top:{CD.ROW_GROUP_GAP if out else 0}px;'
                 f'font-size:{dk.EMPH_Q};line-height:{dk.LH_EMPH_Q};font-weight:700;color:{col};">{H.pop_icon(k)}{name}</span>')
         out += "".join(factor(r, line) for r in rs)
-    st = state_rows(d)
-    if st:
-        out += (f'<span style="display:flex;align-items:center;gap:6px;padding:{CD.FLAT_PAD}px 0;margin-top:{CD.ROW_GROUP_GAP}px;'
-                f'font-size:{dk.EMPH_Q};line-height:{dk.LH_EMPH_Q};font-weight:700;color:#111;">{H.pop_icon("flat")}{STATE}</span>') + row(st, line)
     return out
 
 
@@ -130,7 +107,7 @@ def day_row(key, d, line):
     head = (f'<span style="display:flex;justify-content:space-between;align-items:center;gap:12px;font-size:{CD.FLAT_FS}px;line-height:{CD.FLAT_LH}px;color:#111;">'
             f'<span style="white-space:nowrap;">{dk.esc(d["label"])} {chg(d["ret"])}</span>'
             f'{chev}</span>')
-    body = f'<div data-news-pop-body="{dk.esc(pid)}" data-news-pop-title="{dk.esc(d["label"])} 상승 · 하락 요인" hidden>{side_groups(d["rows"])}{state_pop(d)}</div>'
+    body = f'<div data-news-pop-body="{dk.esc(pid)}" data-news-pop-title="{dk.esc(d["label"])} 상승 · 하락 요인" hidden>{side_groups(d["rows"])}</div>'
     return f'<div data-news-pop="{dk.esc(pid)}" role="button" tabindex="0" style="cursor:pointer;padding:{CD.FLAT_PAD}px 0;border-top:1px solid {line};">{head}{lines}{body}</div>'
 
 
