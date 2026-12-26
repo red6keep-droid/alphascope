@@ -5,7 +5,7 @@
 
 비용 · 세금은 실제 조건 그대로, 확인하지 못한 값은 비용이 더 드는 쪽으로 둔다.
 - 수수료: 한국 0.015% · 미국 0.25%(매수 · 매도 모두), 원 · 센트 단위 올림
-- 증권거래세: 한국 매도 0.20%
+- 증권거래세: 한국 매도 0.20%(상장지수펀드는 없음 — 매수 주문의 "etf" 표시를 보유 종목이 이어받는다)
 - 환전: 기준 환율에 1% 를 얹는다(양쪽 모두)
 - 미국 주식 양도세: 결제일(체결 뒤 미국 2거래일째)이 든 해로 모으고, 결제일 환율로 원화 환산, 선입선출,
   한 해 이익 − 250만 원의 22% 를 다음 해 5월 31일(쉬는 날이면 다음 거래일)에 원화로 낸다. 손실은 다음 해로 넘어가지 않는다.
@@ -212,7 +212,7 @@ def settle(wallet, market, day, closes, fx, orders=(), flows=(), same_day=None, 
         m = p["mkt"]
         gross = qty * px
         if m == "kr":
-            fee, tax = (0, 0) if gone else (_won(gross * FEE["kr"]), _won(gross * KR_SELL_TAX))
+            fee, tax = (0, 0) if gone else (_won(gross * FEE["kr"]), 0 if p.get("etf") else _won(gross * KR_SELL_TAX))
             net = gross - fee - tax
             w["krw"] += net
             back = repay(min(net, w["krw"]), code) if any(l["code"] == code for l in w["loans"]) or forced else 0
@@ -287,6 +287,8 @@ def settle(wallet, market, day, closes, fx, orders=(), flows=(), same_day=None, 
         p["qty"] += q
         if lot:
             p["lots"].append(lot)
+        if o.get("etf"):
+            p["etf"] = True
         if o.get("count"):
             p[o["count"]] = p.get(o["count"], 0) + 1
         log("매수", code=code, qty=q, px=px, fee=fee, loan=loan, why=o.get("why", ""), memo=o.get("memo", ""),

@@ -13,7 +13,8 @@
   grow 4분기 순이익이 그 앞 4분기보다 몇 %(앞이 적자면 없음) · peg per ÷ grow(grow 가 0 이하면 없음)
   score 재무 건전성 여덟 항목 점수(아래 SCORE) · dy 지난 1년 배당 ÷ 시가총액 %
   eps 올해 또는 다음 해 이익 전망 평균이 30일 전보다 몇 %(30일 전이 적자면 없음)
-  newq 영업이익이 든 새 분기 실적을 오늘 처음 보았으면 1, 아니면 0 · good · bad 앞선 정산 뒤 확정된 좋은 · 나쁜 소식의 수
+  buy 4분기 자사주 매입 금액 ÷ 시가총액 % · dup 4분기 배당 지급액이 한 해 전보다 이어서 늘어난 햇수(3년 치 자료라 0 ~ 2)
+  newq 영업이익이 든 새 분기 실적을 처음 본 지 며칠(처음 만든 날보다 앞선 실적이면 없음) · good · bad 앞선 정산 뒤 확정된 좋은 · 나쁜 소식의 수
     (미국 = 그 회사가 중심인 기사, 한국 = 사건. 가격 · 수급 이야기와 의견 글은 뺀다. 좋은 것과 나쁜 것이 함께 있으면 둘 다 0)
 """
 import datetime as dt
@@ -37,7 +38,7 @@ EPS_DAYS = 14                       # 이익 전망을 받은 지 이보다 오�
 ENOUGH = 0.5                        # 거래 대상 가운데 이 비율 넘게 재료가 있어야 고른다(재료가 통째로 빠진 날 목록이 흔들리지 않게)
 FIN = {"per": "주가수익비율", "pbr": "주가순자산비율", "opm": "영업이익률", "black": "흑자 분기", "roc": "자본수익률", "ey": "이익수익률",
        "rev_yoy": "분기 매출 증감", "op_yoy": "분기 영업이익 증감", "ni_yoy": "분기 순이익 증감", "grow": "순이익 성장률",
-       "peg": "주가수익비율 ÷ 성장률", "score": "재무 건전성 점수", "dy": "배당수익률", "newq": "새 실적"}
+       "peg": "주가수익비율 ÷ 성장률", "score": "재무 건전성 점수", "dy": "배당수익률", "newq": "새 실적 나온 지", "buy": "자사주 매입 비율", "dup": "배당이 늘어난 햇수"}
 WORDS = {**FIN, "eps": "이익 전망 한 달 변화", "good": "확정된 좋은 소식", "bad": "확정된 나쁜 소식"}
 ABOUT = 3                           # 기사 관련도 — 3 = 그 회사가 기사의 중심
 PRICE_NEWS = ("MARKET_STRUCTURE",)  # 가격 · 수급 이야기 — 사건이 아니다
@@ -60,6 +61,24 @@ def _days(a, b):
 def _pct(new, old):
     """old 대비 % — old 가 적자여도 늘었으면 +. 0 이면 None."""
     return None if new is None or not old else (new - old) / abs(old) * 100
+
+
+def etf_files(root, market, day, codes):
+    """상장지수펀드 종가 — 날마다 쌓는 일봉 기록(정식 종목 실행)에서 day 까지 {코드: 종목 파일 꼴}. 한국 코드는 뒤의 .KS 를 뗀다."""
+    base = ("nvda-state", RADAR) if market == "us" else ("kr-state", KR)
+    got = {c: {} for c in codes}
+    for path in sorted(glob.glob(os.path.join(root, *base, "records", "bars", "*.jsonl"))):
+        with open(path, encoding="utf-8") as f:
+            for x in map(json.loads, f):
+                c = x["id"].split(".")[0] if market == "kr" else x["id"]
+                if c in got and x["date"] <= day and x.get("close"):
+                    got[c][x["date"]] = x["close"]
+    out = {}
+    for c, by in got.items():
+        if by:
+            ds = sorted(by)
+            out[c] = {"d": ds[-1], "c": by[ds[-1]], "px": [by[d] for d in ds], "d0": ds[0], "dd": [_days(ds[0], d) for d in ds], "mk": "ETF"}
+    return out
 
 
 class Facts:
@@ -243,7 +262,8 @@ class Facts:
             q = self._quarter(code, {"rev_yoy": "rev", "op_yoy": "opinc", "ni_yoy": "ni"}[name])
             return _pct(q[1], q[2]) if q and (name != "rev_yoy" or (q[2] or 0) > 0) else None
         if name == "newq":
-            return int(self.seen.get(code, ["", ""])[1] == self.day) if code in self.seen else None
+            d = self.seen.get(code, ["", ""])[1]
+            return _days(d, self.day) if d else None
         cap = self.cap(code)
         s4, at = self._sum4, self._at
         if name == "score":
@@ -263,8 +283,16 @@ class Facts:
         if name == "peg":
             per, g = self.value(code, "per"), self.value(code, "grow")
             return per / g if per and g and g > 0 else None
+        if name == "dup":
+            d = [s4(code, "div", back, zero=True) for back in (0, 4, 8)]
+            if None in d or not all(d):
+                return 0
+            return int(d[0] > d[1]) + int(d[0] > d[1] > d[2])
         if not cap:
             return None
+        if name == "buy":
+            v = s4(code, "buyback", zero=True)
+            return v / cap * 100 if v is not None else None
         if name == "per":
             ni = s4(code, "ni")
             return cap / ni if ni and ni > 0 else None

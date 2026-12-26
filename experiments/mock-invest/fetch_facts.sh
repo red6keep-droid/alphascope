@@ -6,6 +6,7 @@ set -u
 REPO="$1"; OUT="$2"
 N=experiments/nvda-report/output/state/radar
 K=experiments/kr-stocks/data
+M1="$(date -u -d '40 days ago' +%Y-%m 2>/dev/null || date -u -v-40d +%Y-%m)"; M2="$(date -u -d '10 days ago' +%Y-%m 2>/dev/null || date -u -v-10d +%Y-%m)"; M3="$(date -u +%Y-%m)"
 Y1="$(date -u -d '10 days ago' +%Y 2>/dev/null || date -u -v-10d +%Y)"; Y2="$(date -u +%Y)"
 get() {
   local b="$1"; shift
@@ -17,8 +18,8 @@ get() {
 }
 mkdir -p "$OUT"
 get quick-state /sec_us.json /detail_cache.json /earn_us.json /kr/dart_corp.json /kr/dart_fin_all.json /kr/dart_prelim.json /kr/detail_cache.json &
-get kr-state "/$K/dart_corp.json" "/$K/dart_fin_all.json" "/$K/dart_prelim.json" "/$K/detail_cache.json" &
-get nvda-state "/$N/capex.json" "/$N/detail_cache.json" "/$N/records/flows/$Y1.jsonl" "/$N/records/flows/$Y2.jsonl" &
+get kr-state "/$K/dart_corp.json" "/$K/dart_fin_all.json" "/$K/dart_prelim.json" "/$K/detail_cache.json" "/$K/records/bars/$M1.jsonl" "/$K/records/bars/$M2.jsonl" "/$K/records/bars/$M3.jsonl" &
+get nvda-state "/$N/capex.json" "/$N/detail_cache.json" "/$N/records/flows/$Y1.jsonl" "/$N/records/flows/$Y2.jsonl" "/$N/records/bars/$M1.jsonl" "/$N/records/bars/$M2.jsonl" "/$N/records/bars/$M3.jsonl" &
 get nvda-work "/$N/peer_fin.json" &
 get news-records "/records/quick/$Y1/" "/records/quick/$Y2/" &
 get kr-facts /kr/facts/ &

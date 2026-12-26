@@ -83,7 +83,7 @@ def gone_codes(w, market, board, day, cal):
             if not board.fresh(c) and cal.add_sessions(market, d, S.GONE_SESSIONS) <= day}
 
 
-def run(data, state, market, rules, fx, cal=market_calendar, board_of=T.Board, divs="", facts="", facts_of=bot_facts.Facts):
+def run(data, state, market, rules, fx, cal=market_calendar, board_of=T.Board, divs="", facts="", facts_of=bot_facts.Facts, etf_of=bot_facts.etf_files):
     """돌려주는 값 = 요약 {"day", "skip" 또는 "wallets": n, "lines": n, …}."""
     board = board_of(data, market)
     day = board.day
@@ -102,6 +102,9 @@ def run(data, state, market, rules, fx, cal=market_calendar, board_of=T.Board, d
             uni.update({"line": new["line"], market: new[market]})
             _write(os.path.join(state, "universe.json"), uni)
     codes = uni.get(market) or []
+    etfs = {c for r in rules for c in (r["pick"].get("etf") or {}).get(market) or []}
+    if facts and etfs:
+        board.etf = etf_of(facts, market, day, etfs)
     seen = _read(os.path.join(state, "seen.json"), {})
     if facts and any(T.needs_facts(r) for r in rules):
         board.facts = facts_of(facts, board)

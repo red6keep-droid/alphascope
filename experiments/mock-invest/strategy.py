@@ -19,6 +19,9 @@
    pick 에 "sector": ["기술"] 을 적으면 그 업종만 · "not_sector" 는 그 업종을 빼고
    pick 에 "rank": [["per", "low"], ["pbr", "low"]] 를 적으면 값마다 순위를 매겨 더한 값이 작은 순(sort 대신)
    pick 에 "sector_top": {"by": "flow20", "n": 2, "each": 3} 을 적으면 미국 업종 펀드 값이 큰 n개 업종(0 보다 큰 것만)에서 업종마다 시가총액이 큰 each 종목
+   pick 에 "etf": {"kr": ["069500"], "us": ["SPY"]} 을 적으면 그 상장지수펀드를 먼저 담는다("top" 이 있으면 그 뒤에 종목도, 없으면 펀드만)
+   size {"kind": "mix", "etf": 35, "stock": 5} = 펀드 하나마다 내 돈의 35%, 종목 하나마다 5%
+   exit 줄에 "due": true 를 적으면 고르는 날에만 본다(한 달에 한 번 보는 규칙은 매도도 한 달에 한 번)
    each = 나라마다 이 종목 수까지(max 는 두 나라를 합친 수)
    lead = "us" 이면 미국 정산 때 그날 미국 업종을 보고 markets 의 한국 종목을 주문한다(다음 한국 거래일 종가에 체결)
    size 더: {"kind": "goal", "step": 원} 종목마다 목표 평가 금액이 처음 매수한 달부터 달마다 step 씩 늘어남 — 모자라면 매수, 넘치면 매도(trim)
@@ -81,9 +84,12 @@ class Board:
         self.rows = {r["t"]: r for r in lists.get("rows") or [] if r.get("p")}
         self.bench = _load(os.path.join(self.dir, "bench.json")) or {}
         self._files = {}
+        self.etf = {}           # {코드: 종목 파일 꼴} — 상장지수펀드 종가(bot_facts.etf_files), 펀드를 담는 규칙이 있을 때 실행이 붙인다
         self.facts = None       # bot_facts.Facts — 재무 · 전망 · 소식 값을 쓰는 규칙이 있을 때 실행이 붙인다
 
     def file(self, code):
+        if code in self.etf:
+            return self.etf[code]
         if code not in self._files:
             self._files[code] = _load(os.path.join(self.dir, f"{code}.json"))
         return self._files[code]
@@ -298,6 +304,8 @@ def needs_facts(rule):
 
 def lacks(rule, board, codes, lead=None):
     """고를 재료가 빠졌나 — 까닭 한 줄 또는 None. 빠진 날은 새로 고르지도, 목록에서 빠졌다고 매도하지도 않는다."""
+    if any(not board.fresh(c) for c in (rule["pick"].get("etf") or {}).get(board.m) or []):
+        return "상장지수펀드 종가 없음"
     if not needs_facts(rule):
         return None
     if "sector_top" in rule["pick"]:
@@ -311,6 +319,9 @@ def lacks(rule, board, codes, lead=None):
 def pick(rule, board, codes, lead=None):
     """고르기 → [(코드, 사실 한 줄)]. 같은 값이면 시가총액이 큰 종목이 앞. lead = 업종을 보는 다른 시장의 재료."""
     p = rule["pick"]
+    if "etf" in p:
+        out = [(c, "상장지수펀드") for c in p["etf"].get(board.m) or [] if board.fresh(c)]
+        return out + (pick({"pick": {k: v for k, v in p.items() if k != "etf"}}, board, codes) if p.get("top") else [])
     if "sector_top" in p:
         t = p["sector_top"]
         unit = (lambda v: f"{v:+.1f}%") if t["by"] == "day_pct" else (lambda v: f"20거래일 순유입 {v / 1e8:.1f}억 달러")
@@ -378,13 +389,14 @@ def make_orders(rule, wallet, board, day, fx, codes, cal, lead=None):
 
     equity = S.value(wallet, fx)["equity"]
     is_open = gate(rule, board)
+    today = not lead and due(rule, m, day, wallet["start"], cal, first=m not in wallet["done"])
     for code, p in held.items() if not lead else ():
         if not board.fresh(code):
             continue
         c = board.file(code)["c"]
         chg = round((c / p["avg"] - 1) * 100, 6)
         for ex in rule.get("exit") or []:
-            if ex.get("if") and not p.get(ex["if"]):
+            if (ex.get("if") and not p.get(ex["if"])) or (ex.get("due") and not today):
                 continue
             if ex["kind"] == "gate" and is_open is False:
                 sell(code, p["qty"], "지수가 조건 아래")
@@ -424,7 +436,7 @@ def make_orders(rule, wallet, board, day, fx, codes, cal, lead=None):
         return orders
     if bool(rule.get("lead")) != bool(lead):
         return orders
-    if not lead and not due(rule, m, day, wallet["start"], cal, first=m not in wallet["done"]):
+    if not lead and not today:
         return orders
     if lacks(rule, board, codes, lead):
         return orders
@@ -459,6 +471,8 @@ def make_orders(rule, wallet, board, day, fx, codes, cal, lead=None):
             target = equity * share * (board.value(code, "cap") or 0) / caps
         elif size["kind"] == "fixed":
             target = have + size["amount"]
+        elif size["kind"] == "mix":
+            target = equity * size["etf" if code in board.etf else "stock"] / 100
         elif size["kind"] == "calm":
             target, memo = equity * level / max(1, len(picks)), f"지수 움직임이 1년 평균의 {v:.2f}배 · 자산의 {level * 100:.0f}%"
         elif size["kind"] == "goal":
@@ -478,6 +492,7 @@ def make_orders(rule, wallet, board, day, fx, codes, cal, lead=None):
         elif qty > 0 and (code in held or room > 0):
             room -= code not in held
             orders.append({"mkt": m, "code": code, "side": "buy", "qty": qty, "why": memo,
+                           **({"etf": True} if code in board.etf else {}),
                            **({"credit": True} if rule.get("credit") and m == "kr" and level is None else {})})
     if level is not None and level > 1 and rule.get("credit"):      # 현금과 오늘 매도할 금액으로 모자란 만큼만 빌린다 — 금액이 큰 매수부터 대출로
         amt = lambda o: o["qty"] * board.file(o["code"])["c"] * rate  # noqa: E731
