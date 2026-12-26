@@ -2472,9 +2472,10 @@ window.NF_MY_K={"move":true,"up":"#d93025","down":"#1a73e8","here":"mock_my-live
       this.root.parentNode.insertBefore(this.ph, this.root);
       this.ov = el('div', 'position:fixed;inset:0;z-index:2147483000;background:#fff;display:flex;flex-direction:column;padding:12px 12px max(12px,env(safe-area-inset-bottom));box-sizing:border-box;overflow:auto;');
       var head = el('div', 'display:flex;align-items:center;gap:8px;margin:0 0 16px;'), self = this;   // 아래 여백 6 → 16
-      // 종목 로고 = 페이지 제목의 로고(테마가 만든 .title-logo — 사진 또는 글자 원)를 그대로, 없으면 이름 첫 글자 원
-      var src = document.querySelector('.post-title .title-logo'), lg;
-      if (src) {
+      // 종목 로고 = 자료에 실어 온 것(d.logo — 관심 탭 · MY 처럼 페이지 제목이 그 종목이 아닌 화면) → 페이지 제목의 로고(테마가 만든 .title-logo — 사진 또는 글자 원)를 그대로 → 없으면 이름 첫 글자 원
+      var src = this.d.logo ? null : document.querySelector('.post-title .title-logo'), lg;
+      if (this.d.logo) lg = el('span', 'flex:none;display:inline-flex;width:24px;height:24px;', this.d.logo);
+      else if (src) {
         var cs = getComputedStyle(src); lg = src.cloneNode(true);
         lg.style.cssText = 'flex:none;width:24px;height:24px;border-radius:50%;margin:0;vertical-align:0;display:inline-flex;align-items:center;justify-content:center;overflow:hidden;object-fit:cover;' +
           'background:' + cs.backgroundColor + ';color:' + cs.color + ';font-size:11px;line-height:24px;font-weight:700;';
@@ -2891,13 +2892,13 @@ window.NF_MY_K={"move":true,"up":"#d93025","down":"#1a73e8","here":"mock_my-live
     return { svg: '<svg viewBox="0 0 ' + w + ' ' + H + '" width="' + w + '" height="' + H + '" aria-hidden="true">' + o + '</svg>', pan: pan };
   }
   /* 봉차트 한 벌을 화면 밖 보관 칸에 만들어 둔다(두 칸씩 보기 · 전체 화면) — 쓸 자리로 옮겨 넣고, 화면을 다시 그리기 전에 park 로 되돌린다.
-     attr = 그 칸을 찾을 표시(data-…), key = 종목. 한 번 만든 칸은 다시 만들지 않는다. 봉이 20개보다 적으면 null */
+     attr = 그 칸을 찾을 표시(data-…), key = 종목, logo = 전체 화면 머리에 놓을 24px 로고 HTML. 한 번 만든 칸은 다시 만들지 않는다. 봉이 20개보다 적으면 null */
   var HOLD = null, ROOTS = {};
-  function mount(attr, key, name, dec, bars) {
+  function mount(attr, key, name, dec, bars, logo) {
     var id = attr + '|' + key; if (ROOTS[id]) return ROOTS[id];
     if (!bars || bars.length < 20) return null;
     if (!HOLD) { HOLD = el('div', 'position:absolute;left:-9999px;top:0;width:360px;height:0;overflow:hidden;'); HOLD.setAttribute('aria-hidden', 'true'); document.body.appendChild(HOLD); }
-    var r = el('div', 'min-height:300px;'); r.setAttribute(attr, key); r.setAttribute('data-candle', JSON.stringify({ name: name, dec: dec, bars: bars }));
+    var r = el('div', 'min-height:300px;'); r.setAttribute(attr, key); r.setAttribute('data-candle', JSON.stringify({ name: name, dec: dec, bars: bars, logo: logo || '' }));
     HOLD.appendChild(r); init(); return (ROOTS[id] = r);
   }
   function park(r) { if (HOLD && r.parentNode !== HOLD) HOLD.appendChild(r); }
@@ -3375,7 +3376,7 @@ window.NF_MY_K={"move":true,"up":"#d93025","down":"#1a73e8","here":"mock_my-live
   /* 차트 보기의 그림 = 봉차트 파일(candle_chart.js)의 NFCandle — 관심 탭과 같은 함수 */
   function bars(k) { var b = (F[k] || {}).bars || []; if (UNIT !== 'W' || !b.length) return b; return WK[k] || (WK[k] = NC.week(b)); }
   function thumb(k, w, HH) { var o = NC.mini(bars(k), w, HH, UNIT, PAN[k]); if (!o) return ''; PAN[k] = o.pan; return o.svg; }
-  function candle(x) { var k = x.m + x.t, b = (F[k] || {}).bars; return b ? NC.mount('data-hc', k, name(x), x.m === 'us' ? 2 : 0, b) : null; }   // 종목 페이지 봉차트 한 벌 — 화면 밖 칸에 만들어 두고 옮겨 쓴다
+  function candle(x) { var k = x.m + x.t, b = (F[k] || {}).bars; return b ? NC.mount('data-hc', k, name(x), x.m === 'us' ? 2 : 0, b, logo(x, 24, 0)) : null; }   // 종목 페이지 봉차트 한 벌 — 화면 밖 칸에 만들어 두고 옮겨 쓴다
   function home() { $$('[data-hc-grid] [data-hc]').forEach(NC.park); }
   function grid(box) {
     var g = $('[data-hc-grid]', box); if (!g || !g.clientWidth) return; var m = box.getAttribute('data-hc-box'), bw = g.clientWidth, cw = ((COLS === 1 ? bw : Math.floor((bw - 8) / 2)) - 14) & ~1, sh = 164;
@@ -4262,13 +4263,14 @@ window.NF_MY_K={"move":true,"up":"#d93025","down":"#1a73e8","here":"mock_my-live
     var PAN = {};   // 종목마다 옆으로 민 봉 수(0 = 최신)
     function thumb(t, w, H) { var o = NC.mini(srcOf(t), w, H, UNIT, PAN[t]); if (!o) return ''; PAN[t] = o.pan; return o.svg; }
     /* 종목 페이지 봉차트 한 벌(전체 화면 · 두 칸씩) — 화면 밖 보관 칸에 만들어 두고 필요한 자리로 옮긴다(NFCandle.mount · park) */
-    function chartRoot(t) { var r = by[t]; return BAR[t] ? NC.mount('data-wg-c', t, (r && r.n) || t, m === 'us' ? 2 : 0, BAR[t]) : null; }
+    function chartRoot(t) { var r = by[t]; return BAR[t] ? NC.mount('data-wg-c', t, (r && r.n) || t, m === 'us' ? 2 : 0, BAR[t], lgT(t, 24)) : null; }
     function home() { if (CANDLE) [].forEach.call(W.querySelectorAll('[data-wg-c]'), NC.park); }   // 다시 그리기 전에 봉차트 칸을 제자리로
     function full(t) { loadBars(t, function () { var r = chartRoot(t); if (r && r.__c) r.__c.toggleFull(); }); }
-    function lgOf(x, z) {   // 줄의 로고를 크기만 바꿔 다시 쓴다
-      var r = by[symOf(x)]; if (!r) return '';
+    function lgOf(x, z) { return lgT(symOf(x), z); }
+    function lgT(t, z) {   // 줄의 로고를 크기만 바꿔 다시 쓴다
+      var r = by[t]; if (!r) return '';
       return logo(r).replace(/width="35" height="35"/, 'width="' + z + '" height="' + z + '"').replace(/width:35px;height:35px/g, 'width:' + z + 'px;height:' + z + 'px').replace(/line-height:35px/, 'line-height:' + z + 'px')
-        .replace(/margin-right:\d+px;/, 'margin-right:0;').replace(/font-size:15px;/, 'font-size:' + (z < 28 ? 9 : 12) + 'px;');
+        .replace(/margin-right:\d+px;/, 'margin-right:0;').replace(/font-size:15px;/, 'font-size:' + (z < 24 ? 9 : z < 28 ? 11 : 12) + 'px;');   // 24 = 봉차트 전체 화면 머리(글자 11 — 종목 페이지와 같게)
     }
     var PG = 0;
     function grid() {

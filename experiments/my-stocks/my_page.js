@@ -238,7 +238,7 @@
   /* 차트 보기의 그림 = 봉차트 파일(candle_chart.js)의 NFCandle — 관심 탭과 같은 함수 */
   function bars(k) { var b = (F[k] || {}).bars || []; if (UNIT !== 'W' || !b.length) return b; return WK[k] || (WK[k] = NC.week(b)); }
   function thumb(k, w, HH) { var o = NC.mini(bars(k), w, HH, UNIT, PAN[k]); if (!o) return ''; PAN[k] = o.pan; return o.svg; }
-  function candle(x) { var k = x.m + x.t, b = (F[k] || {}).bars; return b ? NC.mount('data-hc', k, name(x), x.m === 'us' ? 2 : 0, b) : null; }   // 종목 페이지 봉차트 한 벌 — 화면 밖 칸에 만들어 두고 옮겨 쓴다
+  function candle(x) { var k = x.m + x.t, b = (F[k] || {}).bars; return b ? NC.mount('data-hc', k, name(x), x.m === 'us' ? 2 : 0, b, logo(x, 24, 0)) : null; }   // 종목 페이지 봉차트 한 벌 — 화면 밖 칸에 만들어 두고 옮겨 쓴다
   function home() { $$('[data-hc-grid] [data-hc]').forEach(NC.park); }
   function grid(box) {
     var g = $('[data-hc-grid]', box); if (!g || !g.clientWidth) return; var m = box.getAttribute('data-hc-box'), bw = g.clientWidth, cw = ((COLS === 1 ? bw : Math.floor((bw - 8) / 2)) - 14) & ~1, sh = 164;

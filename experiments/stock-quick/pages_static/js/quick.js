@@ -288,9 +288,10 @@
       this.root.parentNode.insertBefore(this.ph, this.root);
       this.ov = el('div', 'position:fixed;inset:0;z-index:2147483000;background:#fff;display:flex;flex-direction:column;padding:12px 12px max(12px,env(safe-area-inset-bottom));box-sizing:border-box;overflow:auto;');
       var head = el('div', 'display:flex;align-items:center;gap:8px;margin:0 0 16px;'), self = this;   // 아래 여백 6 → 16
-      // 종목 로고 = 페이지 제목의 로고(테마가 만든 .title-logo — 사진 또는 글자 원)를 그대로, 없으면 이름 첫 글자 원
-      var src = document.querySelector('.post-title .title-logo'), lg;
-      if (src) {
+      // 종목 로고 = 자료에 실어 온 것(d.logo — 관심 탭 · MY 처럼 페이지 제목이 그 종목이 아닌 화면) → 페이지 제목의 로고(테마가 만든 .title-logo — 사진 또는 글자 원)를 그대로 → 없으면 이름 첫 글자 원
+      var src = this.d.logo ? null : document.querySelector('.post-title .title-logo'), lg;
+      if (this.d.logo) lg = el('span', 'flex:none;display:inline-flex;width:24px;height:24px;', this.d.logo);
+      else if (src) {
         var cs = getComputedStyle(src); lg = src.cloneNode(true);
         lg.style.cssText = 'flex:none;width:24px;height:24px;border-radius:50%;margin:0;vertical-align:0;display:inline-flex;align-items:center;justify-content:center;overflow:hidden;object-fit:cover;' +
           'background:' + cs.backgroundColor + ';color:' + cs.color + ';font-size:11px;line-height:24px;font-weight:700;';
@@ -707,13 +708,13 @@
     return { svg: '<svg viewBox="0 0 ' + w + ' ' + H + '" width="' + w + '" height="' + H + '" aria-hidden="true">' + o + '</svg>', pan: pan };
   }
   /* 봉차트 한 벌을 화면 밖 보관 칸에 만들어 둔다(두 칸씩 보기 · 전체 화면) — 쓸 자리로 옮겨 넣고, 화면을 다시 그리기 전에 park 로 되돌린다.
-     attr = 그 칸을 찾을 표시(data-…), key = 종목. 한 번 만든 칸은 다시 만들지 않는다. 봉이 20개보다 적으면 null */
+     attr = 그 칸을 찾을 표시(data-…), key = 종목, logo = 전체 화면 머리에 놓을 24px 로고 HTML. 한 번 만든 칸은 다시 만들지 않는다. 봉이 20개보다 적으면 null */
   var HOLD = null, ROOTS = {};
-  function mount(attr, key, name, dec, bars) {
+  function mount(attr, key, name, dec, bars, logo) {
     var id = attr + '|' + key; if (ROOTS[id]) return ROOTS[id];
     if (!bars || bars.length < 20) return null;
     if (!HOLD) { HOLD = el('div', 'position:absolute;left:-9999px;top:0;width:360px;height:0;overflow:hidden;'); HOLD.setAttribute('aria-hidden', 'true'); document.body.appendChild(HOLD); }
-    var r = el('div', 'min-height:300px;'); r.setAttribute(attr, key); r.setAttribute('data-candle', JSON.stringify({ name: name, dec: dec, bars: bars }));
+    var r = el('div', 'min-height:300px;'); r.setAttribute(attr, key); r.setAttribute('data-candle', JSON.stringify({ name: name, dec: dec, bars: bars, logo: logo || '' }));
     HOLD.appendChild(r); init(); return (ROOTS[id] = r);
   }
   function park(r) { if (HOLD && r.parentNode !== HOLD) HOLD.appendChild(r); }

@@ -406,13 +406,14 @@
     var PAN = {};   // 종목마다 옆으로 민 봉 수(0 = 최신)
     function thumb(t, w, H) { var o = NC.mini(srcOf(t), w, H, UNIT, PAN[t]); if (!o) return ''; PAN[t] = o.pan; return o.svg; }
     /* 종목 페이지 봉차트 한 벌(전체 화면 · 두 칸씩) — 화면 밖 보관 칸에 만들어 두고 필요한 자리로 옮긴다(NFCandle.mount · park) */
-    function chartRoot(t) { var r = by[t]; return BAR[t] ? NC.mount('data-wg-c', t, (r && r.n) || t, m === 'us' ? 2 : 0, BAR[t]) : null; }
+    function chartRoot(t) { var r = by[t]; return BAR[t] ? NC.mount('data-wg-c', t, (r && r.n) || t, m === 'us' ? 2 : 0, BAR[t], lgT(t, 24)) : null; }
     function home() { if (CANDLE) [].forEach.call(W.querySelectorAll('[data-wg-c]'), NC.park); }   // 다시 그리기 전에 봉차트 칸을 제자리로
     function full(t) { loadBars(t, function () { var r = chartRoot(t); if (r && r.__c) r.__c.toggleFull(); }); }
-    function lgOf(x, z) {   // 줄의 로고를 크기만 바꿔 다시 쓴다
-      var r = by[symOf(x)]; if (!r) return '';
+    function lgOf(x, z) { return lgT(symOf(x), z); }
+    function lgT(t, z) {   // 줄의 로고를 크기만 바꿔 다시 쓴다
+      var r = by[t]; if (!r) return '';
       return logo(r).replace(/width="35" height="35"/, 'width="' + z + '" height="' + z + '"').replace(/width:35px;height:35px/g, 'width:' + z + 'px;height:' + z + 'px').replace(/line-height:35px/, 'line-height:' + z + 'px')
-        .replace(/margin-right:\d+px;/, 'margin-right:0;').replace(/font-size:15px;/, 'font-size:' + (z < 28 ? 9 : 12) + 'px;');
+        .replace(/margin-right:\d+px;/, 'margin-right:0;').replace(/font-size:15px;/, 'font-size:' + (z < 24 ? 9 : z < 28 ? 11 : 12) + 'px;');   // 24 = 봉차트 전체 화면 머리(글자 11 — 종목 페이지와 같게)
     }
     var PG = 0;
     function grid() {
