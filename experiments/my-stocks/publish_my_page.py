@@ -101,6 +101,9 @@ def kit(mock):
         "보유 종목 · 관심 종목 · 홈 첫 화면 · 매수 · 매도 기록이 지워집니다.", "지운 내용은 되돌릴 수 없습니다.", "댓글은 계정에 남습니다."], "모두 지우기", True)
     pops["logout"] = MY.confirm_pop("logout", "로그아웃할까요?", "up_walk", [
         "이 브라우저에 적어 둔 보유 종목 · 관심 종목은 그대로 남습니다.", "댓글은 다시 로그인하면 이어집니다."], "로그아웃")
+    # 저장 알림창 — 확인 창과 같은 꼴에 버튼 하나(`확인`). %T% = 알릴 말(my_page.js say)
+    pops["saved"], n = re.subn(r'<button class="cv-tno"[^>]*>취소</button>|<ul [^>]*></ul>', "", MY.confirm_pop("saved", "%T%", "down_thumb", [], "확인"))
+    assert n == 2 and pops["saved"].count("%T%") == 1, "저장 알림창이 어긋남"
     bell = re.search(r"BELL='(.*?)';", MY.HOLD_JS, re.S).group(1).replace("\\'", "'")
     gray = "border:1px solid #D5DAE0;color:#111;background:#fff;"
     s0 = dk.CHART_SERIES[0]
