@@ -3782,7 +3782,7 @@ window.NF_MY_K={"move":true,"up":"#d93025","down":"#1a73e8","here":"mock_my-live
   function settings() {
     var b = $('#my-set'); if (!b) return; var h = '';
     if (USER) h += scard(['<span style="display:flex;align-items:center;gap:12px;min-width:0;">' + face(48) + '<b style="font-size:17px;line-height:26px;color:#111;overflow:hidden;text-overflow:ellipsis;">' + esc(nick()) + '</b></span>' + (ME && !ME.owner ? btn('편집', 'data-act="prof"', 'flex:none;font-size:14px;padding:6px 12px;') : '')]);
-    h += hd('홈 화면') + scard([sname('홈 첫 화면', '홈을 열면 먼저 보이는 시장입니다. 보유 종목의 미국 · 한국 순서도 이 시장이 먼저입니다.') + sw('data-set-home', [['us', '미국'], ['kr', '한국']], homeM(), '홈 첫 화면').replace('class="mkt-tabs', 'style="flex:none;" class="mkt-tabs')]);
+    h += '<div style="height:16px;"></div>' + scard([sname('홈 첫 화면', '홈을 열면 먼저 보이는 시장입니다. 보유 종목의 미국 · 한국 순서도 이 시장이 먼저입니다.') + sw('data-set-home', [['us', '미국'], ['kr', '한국']], homeM(), '홈 첫 화면').replace('class="mkt-tabs', 'style="flex:none;" class="mkt-tabs')]);
     var mv = K.move ? [golink('다른 기기로 옮기기', url('move'))] : [];
     h += hd('계정') + scard(USER ? mv.concat([act('로그아웃', 'logout'), act('이 브라우저에서 모두 지우기', 'wipe', 1)], ME && !ME.owner ? [act('탈퇴하고 모든 내용 지우기', 'leave', 1)] : [], ME && ME.owner ? [act('운영 현황', 'ops')] : []) : [act('로그인', 'login')].concat(mv, act('이 브라우저에서 모두 지우기', 'wipe', 1)));
     b.innerHTML = h;
@@ -3848,7 +3848,7 @@ window.NF_MY_K={"move":true,"up":"#d93025","down":"#1a73e8","here":"mock_my-live
     if ((b = t.closest('[data-nf]'))) { NS = b.getAttribute('data-nf'); NN = 5; news(); return; }
     if (t.closest('[data-nmore]')) { NN += 10; news(); return; }
     if ((b = t.closest('[data-act]'))) { doAct(b.getAttribute('data-act')); return; }
-    if ((b = t.closest('[data-set-home]'))) { try { localStorage.setItem('as-home-mkt', b.getAttribute('data-set-home')); } catch (x) {} settings(); return; }
+    if ((b = t.closest('[data-set-home]'))) { try { localStorage.setItem('as-home-mkt', b.getAttribute('data-set-home')); } catch (x) {} settings(); location.reload(); return; }   // 누르면 바로 저장 — 아래 메뉴 · 로고의 홈 주소는 테마가 페이지를 열 때 정하므로 다시 읽어 맞춘다
     if (t.closest('[data-my-login]')) { signIn().catch(function () {}); return; }
     if ((b = t.closest('[data-mi-close],[data-mi-pop]'))) { var p = b.closest('[data-mi-pop]'); if (b !== p || t === p) { p.hidden = true; lock(false); if (p.getAttribute('data-mi-pop') === 'saved') { var af = AFTER; AFTER = null; p.remove(); if (af) af(); return; } if (b.classList.contains('cv-tyes')) { var w = p.getAttribute('data-mi-pop'); if (w === 'wipe') wipe(); if (w === 'logout') until(function () { return W.firebase && W.firebase.auth; }).then(function () { return W.firebase.auth().signOut(); }).then(function () { location.replace(url('')); }); } } return; }
     if ((b = t.closest('#nf-my details[data-fold] > summary'))) { e.preventDefault(); var dt = b.parentNode, mo = dt.previousElementSibling; if (!mo || !mo.hasAttribute('data-my-more')) { mo = b.nextElementSibling; mo.setAttribute('data-my-more', ''); mo.hidden = true; mo.style.display = 'none'; dt.parentNode.insertBefore(mo, dt); } var sh = mo.hidden; mo.hidden = !sh; mo.style.display = sh ? 'block' : 'none'; b.querySelector('span').textContent = sh ? '접기' : dt.getAttribute('data-label'); var cv = b.querySelector('.acc-chev'); if (cv) cv.style.transform = sh ? 'rotate(180deg)' : ''; return; }

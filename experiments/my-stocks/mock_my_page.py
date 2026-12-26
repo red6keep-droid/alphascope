@@ -1179,7 +1179,7 @@ def settings_page(signed):
     seg = ('<div class="mkt-tabs seg-row" role="tablist" aria-label="홈 첫 화면" style="flex:none;">'
            '<button class="seg" type="button" data-set-home aria-selected="true">미국</button>'
            '<button class="seg" type="button" data-set-home aria-selected="false">한국</button></div>')
-    home = dk.section("홈 화면", set_card([set_name("홈 첫 화면", "홈을 열면 먼저 보이는 시장입니다. 보유 종목 · 모의투자의 미국 · 한국 순서도 이 시장이 먼저입니다.") + seg]), one_line=True)
+    home = '<div style="height:16px;"></div>' + "".join([set_card([set_name("홈 첫 화면", "홈을 열면 먼저 보이는 시장입니다. 보유 종목 · 모의투자의 미국 · 한국 순서도 이 시장이 먼저입니다.") + seg])])   # 제목 `홈 화면` 없음 — 줄 이름 `홈 첫 화면` 과 겹침 (12-27 사용자)
     if not signed:
         return ('<span data-lead="1" hidden></span>'
                 + dk.section("보유 종목", set_card([band]), one_line=True) + home
