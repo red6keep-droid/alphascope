@@ -21,6 +21,8 @@ import design_kit as dk  # noqa: E402
 import mock_invest_report as IR  # noqa: E402
 import mock_my_page as MY  # noqa: E402
 import publish_stock_lists_page as SL  # noqa: E402
+sys.path.append(os.path.join(EXP, "news-posts"))
+import mock_kr_facts_page as KP  # noqa: E402  내 보유 종목 뉴스 팝업 = Newfact 브리핑(날짜별 페이지) 팝업과 같은 꼴(POP_CSS · 줄 행간)
 
 MS, MI = MY.MS, MY.MI
 KEY, TITLE = "my", "MY"   # 주소 /p/my.html
@@ -114,7 +116,7 @@ def kit(mock):
         "card": dk.CARD_DIR, "dcard": {d: dk.dcard("%T%", d) for d in ("positive", "negative", "neutral")},
         "efold": {d: dk.emph_fold_btn(dk.lighten(dk.CARD_DIR[d][0]), dk.CARD_DIR[d][1]) for d in ("positive", "negative", "neutral")},
         "wcol": MS.WEIGHT_COL, "pastel": dk.BAR_PASTEL, "dir": dk.DIR_FACT, "multi": dk.MULTI, "row": dk.MULTI_ROW, "sep": dk.MULTI_SEP, "lead": dk.SEO_LEAD,
-        "dot": dk.dot_li("%T%", margin="0 0 8px"), "tip": tip(), "plus": dk.plus_btn(), "excl": dk.excl_note("%T%", margin="8px 0 0"), "fold": dk.fold_btn(),
+        "dot": dk.dot_li("%T%", margin="0 0 8px"), "tip": tip(), "plus": dk.plus_btn(), "popFix": POP_FIX, "excl": dk.excl_note("%T%", margin="8px 0 0"), "fold": dk.fold_btn(),
         "pill": {p: dk.pill("%T%", p, bare=True) for p in ("area", "positive", "negative", "uncertain", "neutral")},
         "foldCard": dk.fold_card("%A%", "%B%", "%L%"), "bell": bell, "iconBtn": MS.ICON_BTN, "whiteBtn": MS.WHITE_BTN,
         "icon": {"edit": MS.icon_svg(MS.EDIT_GLYPH), "trash": MS.icon_svg(MS.TRASH_GLYPH), "close": MS.icon_svg(MS.CLOSE_GLYPH), "cal": MY.CAL_ICON, "chev": MY.CHEV, "gear": MY.GEAR, "my": MY.ICON_MY},
@@ -134,6 +136,13 @@ def kit(mock):
     return k, css_sheet
 
 
+# 내 보유 종목 뉴스 팝업 = Newfact 브리핑 팝업 꼴 — 머리 · 제목 CSS 는 그 페이지 것을 이 페이지 선택자로, 글머리 줄은 종목 페이지 팝업 글(dk.news_pop_body)을 브리핑과 같은 값으로 바꾼다(my_page.js 가 K.popFix 로)
+POP_CSS = "".join(r + "}" for r in KP.POP_CSS.split("}") if r and ".news-pop" in r).replace("body:has([data-krfacts])", "body:has(#nf-my)")
+POP_FIX = [[f"padding-left:{dk.POP_LI_PAD}px;", f"padding-left:{dk.POP_LI_PAD + 5}px;"], [f"line-height:{dk.POP_LH}px;color:#333;", f"line-height:{KP.POP_LH}px;color:#333;"],
+           ["margin-top:12px;border-radius:50%", "margin-top:13px;border-radius:50%"]]
+assert POP_CSS.count(".news-pop") == 6, "브리핑 팝업 CSS 가 바뀜"
+
+
 def css(sheet_css):
     pop = "".join(l for l in re.findall(r"[^\n]*\n", MY.mc.CSS) if re.search(r"cv-tdlg|cv-tbtns|cv-tno|cv-tyes", l) and not re.search(r"cv-toast|tdv-|\.tc|\.tt", l)).replace("<style>", "")
     return (SL.CSS + SL.WATCH_CSS + MY.CONTENT_CSS + MY.HOLD_CSS + MS.WEIGHT_CSS + MS.SWIPE_CSS + MS.SWIPE_JS + sheet_css   # 보유 종목 줄 넘겨보기 = 목업과 같은 CSS · 스크립트
@@ -142,6 +151,7 @@ def css(sheet_css):
               "#nf-my .sl-title-day,.sl-title-day[hidden]{display:none !important;}#nf-my details>summary::-webkit-details-marker{display:none;}"
               "#nf-my details[open]>summary .acc-chev{transform:rotate(180deg);}#nf-my details[data-fold]>summary .acc-chev{transform:none;}"
               "#my-posts .comments,html.no-comments body>.comments:not([hidden]){display:block !important;}"   # 테마가 댓글 없는 화면의 .comments 를 숨긴다 — 내가 쓴 글 · 프로필 창은 보이게
+              + POP_CSS +
               "[data-my-who] img,[data-my-who] span{vertical-align:middle;}.ms-sheet input::placeholder{color:#9CA3AF;}</style>")
 
 
