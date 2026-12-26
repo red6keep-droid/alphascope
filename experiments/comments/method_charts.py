@@ -77,6 +77,15 @@ def cols(title, vals, cap="", names=None, unit="%"):
     return fig(title, dk.legend_top(chart, unit_html), cap)
 
 
+def vbars(title, rows, cap="", unit="원"):
+    """항목 셋을 견주는 세로 막대. rows = [(이름, 값, 주인공인지)] — 주인공 주황 · 나머지 비교 회색."""
+    C = RC._cards()
+    main = {v for _, v, m in rows if m}
+    chart = C.col_chart([(nm, [v]) for nm, v, _ in rows], [lambda v: C.amber(v) if v in main else C.gray(v)], [lambda v: "#111"], fmt=lambda v: f"{v:,.0f}")
+    chart = re.sub(r">(\d{4,})<", lambda m: f">{int(m.group(1)):,}<", chart)   # 세로축 숫자 쉼표
+    return fig(title, dk.legend_top(chart, f'<span style="display:block;"><span style="white-space:nowrap;">단위 : {unit}</span></span>'), cap)
+
+
 def hbars(title, rows, cap=""):
     """가로 막대 줄. rows = [(이름, 보조 글, 값, 값 글, 주인공인지)]."""
     top, widths = max(r[2] for r in rows), dk.bar_widths([r[0] for r in rows], [r[3] for r in rows])
@@ -151,8 +160,7 @@ SCENES = {
     "ctr_rsi": lambda: line("같은 기간의 상대강도지수", [58, 64, 68, 55, 57, 46, 39, 44, 36, 32, 38, 31, 26, 34, 32, 41, 39, 46, 53], {12: "매수", 18: "매도"},
                             refs=[("매수 기준", 30, "#FCA5A5"), ("매도 기준", 50, STOP_LINE)], unit="점", vrange=(0, 100),
                             cap="30 아래로 내려온 날 매수하고, 50 위로 돌아온 날 매도했습니다."),
-    "ctr_gap": lambda: hbars("소식보다 더 하락한 가격", [("소식 전 가격", "", 10000, "10,000원", False), ("줄어든 값어치", "소식을 반영한 값어치", 8500, "8,500원", False), ("지금 가격", "", 6800, "6,800원", True)],
-                             cap="나쁜 소식으로 값어치는 1,500원 줄었는데 가격은 3,200원 하락했습니다. 지나치게 하락한 1,700원이 되돌아오기를 기다립니다."),
+    "ctr_gap": lambda: _ctr_gap_pick(),
     "ctr_fail": _ctr_fail,
     "dca_buy": _dca_buy,
     "dca_shares": lambda: cols("같은 12만원으로 매수한 주식 수", DCA_N, names=DCA_MONTHS, unit="주",
@@ -172,7 +180,7 @@ SCENES = {
     "turtle_side": _sideways,
     "value_per": lambda: hbars("주가는 똑같이 10,000원", [("이익 2,000원", "", 5, "5배", True), ("이익 500원", "", 20, "20배", False)],
                                cap="한 주가 한 해에 버는 이익을 견줬습니다. 주가가 한 해 이익의 몇 배인지 잰 값이 주가수익비율(PER)입니다. 5배인 회사가 이익에 견줘 가격이 낮습니다."),
-    "value_margin": lambda: hbars("값어치를 잘못 계산했더라도", [("계산한 값어치", "", 10000, "10,000원", False), ("실제 값어치", "나중에 알게 된 값어치", 8000, "8,000원", False), ("매수 가격", "", 6000, "6,000원", True)],
+    "value_margin": lambda: vbars("값어치를 잘못 계산했더라도", [("계산한\n값어치", 10000, False), ("실제\n값어치", 8000, False), ("매수\n가격", 6000, True)],
                                   cap="계산이 2,000원이나 틀렸는데도, 매수 가격은 실제 값어치보다 2,000원 낮습니다."),
     "value_flow": lambda: line("낮은 가격에 매수해 제자리에서 매도", [9600, 9900, 9300, 8600, 8800, 7900, 7100, 6400, 6000, 6300, 5700, 5900, 6600, 6400, 7200, 7800, 7600, 8500, 9000, 9500],
                                {8: "매수", 19: "매도"}, refs=[("회사의 값어치", 10000, dk.CHART_CMP)],
@@ -189,3 +197,40 @@ def _gap():
     labels = ["처음"] + [""] * (len(a) - 2) + ["10년 뒤"]
     inner = dk.trend_card("", labels, [("가치주", a, dk.CHART_MAIN, "solid"), ("성장주", b, dk.CHART_SERIES[1], "solid")], lambda v: f"{v:,.0f}", bare=True, emph=EMPH)
     return fig("가격 차이가 더 벌어질 때", inner, "처음 가격을 100으로 두고 견줬습니다. 가치주가 크게 하락하지 않아도, 성장주가 훨씬 빨리 상승하면 차이는 벌어집니다.")
+
+
+GAP_CAP = "나쁜 소식으로 값어치는 1,500원 줄었는데 가격은 3,200원 하락했습니다. 지나치게 하락한 1,700원이 되돌아오기를 기다립니다."
+
+
+def _ctr_gap_cols():
+    return vbars("소식보다 더 하락한 가격", [("소식 전\n가격", 10000, False), ("소식만큼\n하락한 가격", 8500, False), ("지금\n가격", 6800, True)], cap=GAP_CAP)
+
+
+def _ctr_gap_line():
+    price = [9900, 10050, 9950, 10000, 10050, 10000, 9200, 8900, 8100, 7600, 7700, 7100, 6900, 6950, 6800]
+    worth = [10000] * 6 + [8500] * 9
+    k = 2
+    fill = lambda p: [p[i // k] + (p[min(i // k + 1, len(p) - 1)] - p[i // k]) * (i % k) / k for i in range((len(p) - 1) * k + 1)]   # noqa: E731
+    a = fill(price)
+    labels = [""] * len(a)
+    labels[5 * k], labels[-1] = "나쁜 소식", "지금"
+    inner = dk.trend_card("", labels, [("가격", a, dk.CHART_MAIN, "solid"), ("회사의 값어치", fill(worth), dk.CHART_SERIES[1], "solid")], lambda v: f"{v:,.0f}",
+                          legend_note="단위 : 원", bare=True, emph={**EMPH, "가격": "#111", "나쁜 소식": "#111", "지금": "#111"})
+    return fig("소식보다 더 하락한 가격", inner, GAP_CAP)
+
+
+def _ctr_gap_pick():
+    """세로 막대 · 선 견줌(사용자가 고르면 하나만 남긴다)."""
+    return ('<div class="mc-pick"><div class="mc-tabs"><button type="button" class="is-on">선 그래프 (추천)</button><button type="button">세로 막대</button></div>'
+            f'<div>{_ctr_gap_line()}</div><div hidden>{_ctr_gap_cols()}</div></div>')
+
+
+PICK_CSS = """.mc-tabs{display:flex;gap:8px;margin:20px 0 -8px;}
+.mc-tabs button{flex:1;min-height:44px;border:1px solid #E2E8F0;border-radius:8px;background:#fff;font:inherit;font-size:14px;color:#6B7280;cursor:pointer;}
+.mc-tabs .is-on{border-color:#111;color:#111;font-weight:700;}
+"""
+PICK_JS = """<script>
+document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('.mc-tabs button');if(!b)return;
+  var t=b.parentNode,k=[].indexOf.call(t.children,b),box=t.parentNode;
+  [].forEach.call(t.children,function(x,i){x.classList.toggle('is-on',i===k);box.children[i+1].hidden=i!==k;});});
+</script>"""
