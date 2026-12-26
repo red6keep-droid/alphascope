@@ -23,7 +23,7 @@ NAME = "왜 이런 움직임일까?"
 SIDES = (("up", "상승 요인"), ("down", "하락 요인"))
 
 
-def steps_line(steps, fs=14, lh=20):
+def steps_line(steps):
     """이어지는 단계 한 줄 — 지난 단계(날짜) → 이번 단계(진하게) → 아직 안 온 절차(날짜 없음 · 연하게 `다음 절차`). 단계 이름은 가운데서 줄을 바꾸지 않는다."""
     out, nxt = [], False
     for name, day, on in steps:
@@ -31,7 +31,7 @@ def steps_line(steps, fs=14, lh=20):
         if not day and not nxt:
             word, nxt = "다음 절차: " + word, True
         out.append(f'<span style="white-space:nowrap;{"color:#111;font-weight:700;" if on else ""}">{word}</span>')
-    return f'<span style="display:block;margin:4px 0 0;font-size:{fs}px;line-height:{lh}px;color:{dk.SUB};">{" → ".join(out)}</span>'
+    return f'<span style="display:block;margin:4px 0 0;font-size:14px;line-height:20px;color:{dk.SUB};">{" → ".join(out)}</span>'
 
 
 def item(when, text, ext):
@@ -72,12 +72,12 @@ def row(inner, line):
 
 
 def factor(r, line):
-    """카드 안 요인 한 줄 — 문장 15/23, 아래 나온 때 + 출처 라벨 13/19, 단계가 있으면 한 줄 더."""
+    """카드 안 요인 한 줄 — 문장 = 다른 질문 카드의 본문 크기(18/32), 아래 나온 때 + 출처 라벨 14/20, 단계가 있으면 한 줄 더."""
     _, when, text, ext = r
     tags = dk.pill_row("".join(dk.pill(x, "neutral", bare=True) for x in ext["src"]))
-    return row(f'<span style="display:block;font-size:{CD.FLAT_FS}px;line-height:{CD.FLAT_LH}px;color:#111;word-break:keep-all;">{dk.esc(text)}</span>'
-               f'<span style="display:block;margin-top:4px;font-size:{CD.FLAT_SUB_FS}px;line-height:{CD.FLAT_SUB_LH}px;color:{dk.SUB};">{when.replace("-", ".")} {tags}</span>'
-               + (steps_line(ext["steps"], CD.FLAT_SUB_FS, CD.FLAT_SUB_LH) if ext.get("steps") else ""), line)
+    return row(f'<span style="display:block;font-size:{dk.STATE_SENT_FS};line-height:{dk.LH_EMPH};color:#111;word-break:keep-all;">{dk.esc(text)}</span>'
+               f'<span style="display:block;margin-top:4px;font-size:{dk.TINY};line-height:{dk.LH_TINY};color:{dk.SUB};">{when.replace("-", ".")} {tags}</span>'
+               + (steps_line(ext["steps"]) if ext.get("steps") else ""), line)
 
 
 def factor_groups(d, line):
