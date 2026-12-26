@@ -83,7 +83,7 @@ def by_html(m):
 def row(m, p):
     """목록 한 줄 — 가상 회원 그림 · 투자법 이름 · 한 줄 규칙 · 가상 회원 이름. 줄 전체가 그 투자법 한 페이지로."""
     return (f'<a class="pc-row" href="#{esc(m["id"])}">{MP.persona_avatar(p)}<div class="pc-name"><b>{esc(m["name"])}{by_html(m)}</b>'
-            f'<em>{esc(m["one"])}</em><small>매매 {esc(m["freq"])} · {STOP_TAG[m["stop"]]} · {esc(p["name"])}</small></div></a>')
+            f'<em>{MCH.updown(esc(m["one"]), 15)}</em><small>매매 {esc(m["freq"])} · {STOP_TAG[m["stop"]]} · {esc(p["name"])}</small></div></a>')
 
 
 def body_md(m):
@@ -109,7 +109,7 @@ def draft_html(m, spec, summary):
         if i % 2:
             out.append(spec if x == "규칙" else summary if x == "요약" else MCH.SCENES[x.split(":", 1)[1]]())
         elif x.strip():
-            out.append(f'<div class="pc-text">{RC.render("# 글" + chr(10) + chr(10) + x.strip(), {})[1]}</div>')
+            out.append(f'<div class="pc-text">{MCH.updown(RC.render("# 글" + chr(10) + chr(10) + x.strip(), {})[1])}</div>')
     return "".join(out)
 
 
@@ -120,7 +120,7 @@ ICON_BG, ICON_INK = "#FED7AA", "#C2410C"
 
 def spec_card(m, heads):
     """`한눈에 보는 규칙` 카드 — 주황 강조 카드."""
-    rows = "".join(f'<div class="pm-cr">{dk.soft_icon(ic, bg=ICON_BG, ink=ICON_INK)}<div><b>{esc(h)}</b><p>{esc(v)}</p></div></div>' for ic, h, v in zip(SPEC_ICONS, heads, m["spec"]))
+    rows = "".join(f'<div class="pm-cr">{dk.soft_icon(ic, bg=ICON_BG, ink=ICON_INK)}<div><b>{esc(h)}</b><p>{MCH.updown(esc(v), 16)}</p></div></div>' for ic, h, v in zip(SPEC_ICONS, heads, m["spec"]))
     return f'<div class="pm-card"><div class="pm-ct">한눈에 보는 규칙</div>{rows}</div>'
 
 
@@ -133,7 +133,7 @@ document.addEventListener('click',function(e){   /* 머리 줄 화살표 = 투�
 
 def spec_html(m, heads):
     """한눈에 표 — 30개 모두 같은 여덟 칸 · 같은 차례."""
-    return '<table class="pm-rule">' + "".join(f"<tr><th>{esc(h)}</th><td>{esc(v)}</td></tr>" for h, v in zip(heads, m["spec"])) + "</table>"
+    return '<table class="pm-rule">' + "".join(f"<tr><th>{esc(h)}</th><td>{MCH.updown(esc(v), 15)}</td></tr>" for h, v in zip(heads, m["spec"])) + "</table>"
 
 
 def one(m, p, doc, urls):
@@ -143,18 +143,18 @@ def one(m, p, doc, urls):
     who = (f'<div class="pc-h">이 투자법을 쓰는 가상 회원</div><a class="pm-who" href="{PERSONA_PAGE}#{esc(p["name"])}">{MP.persona_avatar(p)}'
            f'<span><b>{esc(p["name"])}</b><br>{p["age"]}세 · {esc(p["job"])}</span><i>가상 회원 보기 ›</i></a>'
            + (f'<p class="pm-note">{esc(money)}</p>' if money else "")
-           + (f'<p class="pm-note">원래 방법과 다른 점 : {esc(m["diff"])}</p>' if m["diff"] else ""))
+           + (f'<p class="pm-note">원래 방법과 다른 점 : {MCH.updown(esc(m["diff"]), 14)}</p>' if m["diff"] else ""))
     _title, text = RC.render(body_md(m), {})
     text = re.sub(r"<h[12][^>]*>.*?</h[12]>", "", text, count=1, flags=re.S) if text.lstrip().startswith("<h") else text   # 제목은 머리 칸이 맡는다
     study = "".join(f'<a class="pm-study" href="{esc(urls.get(doc["study"][k][1], "#"))}">{esc(doc["study"][k][0])}</a>' for k in m["study"])
     study = f'<div class="pc-h">더 공부하기</div>{study}' if study else ""
     refs = '<ul class="pm-refs">' + "".join(f"<li>{esc(r)}</li>" for r in m["refs"]) + "</ul>"
     spec = spec_html(m, doc["spec_heads"])
-    summary = f'<div class="pm-sum">{esc(m["one"])}</div>'   # 한 줄 요약 = 정의 문단 뒤 · 첫 소제목 앞
-    main = f'{summary}<div class="pc-h">한눈에 보기</div>{spec}<div class="pc-text">{text}</div>'
+    summary = f'<div class="pm-sum">{MCH.updown(esc(m["one"]))}</div>'   # 한 줄 요약 = 정의 문단 뒤 · 첫 소제목 앞
+    main = f'{summary}<div class="pc-h">한눈에 보기</div>{spec}<div class="pc-text">{MCH.updown(text)}</div>'
     draft = draft_html(m, spec_card(m, doc["spec_heads"]), summary)
     if draft:
-        who = who.replace(f'<p class="pm-note">원래 방법과 다른 점 : {esc(m["diff"])}</p>', "")   # 본문에서 풀어 쓴다
+        who = who.replace(f'<p class="pm-note">원래 방법과 다른 점 : {MCH.updown(esc(m["diff"]), 14)}</p>', "")   # 본문에서 풀어 쓴다
         main = draft
     return (f'<section class="pc-one" data-pc="{esc(m["id"])}"><div class="pm-title">{esc(m["name"])}{by_html(m)}</div>'
             f'{main}{who}{study}'

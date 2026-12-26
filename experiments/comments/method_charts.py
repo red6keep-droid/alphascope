@@ -6,6 +6,7 @@
 """
 import html
 import os
+import re
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -21,13 +22,22 @@ EMPH = {"매수": dk.UP, "손절": dk.DOWN, "손절 가격": dk.DOWN, "매도": 
 DENSE = 25   # trend_card 는 점이 24개를 넘어야 촘촘한 선(끝 값 · 고른 점만 숫자)
 
 
+_MOVE = re.compile(r"(?<![\d.,~])(?<!~ )(\d[\d,]*(?:\.\d+)?%)(?=(?:씩|까지)?(?: 넘게)? (?:(상승|이익)|하락|손실|잃))")
+
+
+def updown(htm, px=19):
+    """문장 속 `15% 상승` · `5% 하락` · `25% 이익` · `5%씩 잃` → 숫자 앞 ▲ · ▼ + 증감 색 + 굵게(가이드라인 5절 — 숫자만, 말은 그대로). 범위(`7 ~ 8% 하락`)는 그대로. px = 그 자리 글자 크기."""
+    rep = lambda m: (f'<span style="color:{dk.UP if m.group(2) else dk.DOWN};font-weight:700;white-space:nowrap;">{dk.tri_span(bool(m.group(2)), px)}{m.group(1)}</span>')   # noqa: E731
+    return "".join(t if t.startswith("<") else _MOVE.sub(rep, t) for t in re.split(r"(<[^>]+>)", htm))
+
+
 def note(cap):
     """그래프 아래 설명 — 느낌표 아이콘 + 글."""
-    return f'<div class="mc-c"><i>{dk.EXCL_ICON}</i><span>{html.escape(cap)}</span></div>' if cap else ""
+    return f'<div class="mc-c"><i>{dk.EXCL_ICON}</i><span>{updown(html.escape(cap), 15)}</span></div>' if cap else ""
 
 
 def fig(title, inner, cap=""):
-    return (f'<div data-course-chart="1" style="margin:24px 0 28px;">{RC._chart_title(title)}{RC._chart_white(inner)}'
+    return (f'<div data-course-chart="1" style="margin:24px 0 28px;">{updown(RC._chart_title(title), 16)}{RC._chart_white(inner)}'
             + note(cap) + "</div>")
 
 
@@ -68,7 +78,7 @@ def hbars(title, rows, cap=""):
     """가로 막대 줄. rows = [(이름, 보조 글, 값, 값 글, 주인공인지)]."""
     top, widths = max(r[2] for r in rows), dk.bar_widths([r[0] for r in rows], [r[3] for r in rows])
     out = "".join(dk.bar_row(nm, v / top, dk.CHART_MAIN if main else dk.CHART_CMP, t, widths, sub=sub, first=i == 0) for i, (nm, sub, v, t, main) in enumerate(rows))
-    return (f'<div data-course-chart="1" style="margin:24px 0 28px;">{RC._chart_title(title)}<div style="{dk.MULTI}margin:0;">{out}</div>'
+    return (f'<div data-course-chart="1" style="margin:24px 0 28px;">{updown(RC._chart_title(title), 16)}<div style="{dk.MULTI}margin:0;">{out}</div>'
             + note(cap) + "</div>")
 
 
@@ -108,7 +118,7 @@ SCENES = {
                                 refs=[("손절 가격", 9690, STOP_LINE)], cap="매수할 때 손절 가격을 함께 정합니다. 가격이 내려오면 이유를 따지지 않고 매도합니다."),
     "turtle_win": _turtle_win,
     "turtle_why": _breakouts,
-    "turtle_ten": lambda: cols("열 번 매수했다면", [-5, -5, 20, -5, -5, -5, 20, -5, -5, 20], cap="일곱 번 잃은 것을 더하면 35%, 세 번 번 것을 더하면 60%입니다. 자주 틀리고도 25%가 남습니다."),
+    "turtle_ten": lambda: cols("열 번 매수했다면", [-5, -5, 20, -5, -5, -5, 20, -5, -5, 20], cap="일곱 번을 더하면 35% 손실, 세 번을 더하면 60% 이익입니다. 자주 틀리고도 25% 이익이 남습니다."),
     "turtle_side": _sideways,
     "value_per": lambda: hbars("주가는 똑같이 10,000원", [("이익 2,000원", "", 5, "5배", True), ("이익 500원", "", 20, "20배", False)],
                                cap="한 주가 한 해에 버는 이익을 견줬습니다. 주가가 한 해 이익의 몇 배인지 잰 값이 주가수익비율(PER)입니다. 5배인 회사가 이익에 견줘 가격이 낮습니다."),
