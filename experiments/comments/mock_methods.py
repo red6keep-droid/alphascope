@@ -30,7 +30,8 @@ PERSONA_PAGE = "mock_personas.html"
 
 # 목록 묶음 머리 · 가상 회원 줄 · 접기 안 표 — 나머지(줄 · 그림 · 목록 ↔ 한 페이지 바꾸기)는 mock_personas 의 pc- 부품 그대로
 CSS = """<style>
-.pc-wrap *{word-break:keep-all !important;overflow-wrap:break-word;}   /* 줄바꿈 = 띄어쓰기에서만 — 테마가 본문을 글자 단위로 자른다 */
+.pm-sum,.pm-sum *,[data-course-char],[data-course-char] *{word-break:keep-all !important;}   /* 강조 카드 = 낱말 단위 줄바꿈 */
+.pc-text p,.pm-cr p,.mc-c span,.pm-note span{word-break:normal !important;}   /* 본문 · 규칙 카드 · 그래프 설명 = 글자 단위 줄바꿈 */
 .pm-g{margin:36px 0 0;font-size:19px;line-height:28px;font-weight:700;color:#111;}
 .pm-g:first-of-type{margin-top:24px;}
 .pm-gs{margin:4px 0 0;font-size:15px;line-height:22px;color:#6B7280;}
@@ -103,8 +104,7 @@ def body_md(m):
 
 
 def dress_text(htm):
-    """글 모양 둘 — 말풍선 문장은 쉼표에서 줄바꿈, `[v] **제목.** 설명` 문단은 체크 아이콘 + 제목 줄 + 설명 줄."""
-    htm = re.sub(r'(<div style="' + re.escape(RC.DECO["bubble"]) + r'">)(.*?)(</div>)', lambda m: m.group(1) + phrases(m.group(2)) + m.group(3), htm)
+    """`[v] **제목.** 설명` 문단은 체크 아이콘 + 제목 줄 + 설명 줄."""
     icon = RC.icon_html("✅", "check").replace("vertical-align:-5px;margin-right:4px;", "")
     return re.sub(r"(<p [^>]*>)\[v\] (.*?</(?:strong|b)>)\s*(.*?</p>)", lambda m: f'<div class="pm-ck">{icon}{m.group(1)}{m.group(2)}<br>{m.group(3)}</div>', htm)
 
@@ -133,7 +133,7 @@ ICON_BG, ICON_INK = "#FED7AA", "#C2410C"
 def spec_card(m, heads):
     """`한눈에 보는 규칙` 카드 — 주황 강조 카드."""
     split = lambda xs: [y for i, x in enumerate(xs) for y in (x.split(" · ") if i == 5 else [x])]   # noqa: E731  # `보유 기간 · 매매 횟수` 는 두 줄로 나눠 한 줄에 하나씩
-    rows = "".join(f'<div class="pm-cr">{dk.soft_icon(ic, bg=ICON_BG, ink=ICON_INK)}<div><b>{esc(h)}</b><p>{phrases(MCH.updown(esc(v), 16))}</p></div></div>' for ic, h, v in zip(SPEC_ICONS, split(heads), split(m["spec"])))
+    rows = "".join(f'<div class="pm-cr">{dk.soft_icon(ic, bg=ICON_BG, ink=ICON_INK)}<div><b>{esc(h)}</b><p>{MCH.updown(esc(v), 16)}</p></div></div>' for ic, h, v in zip(SPEC_ICONS, split(heads), split(m["spec"])))
     return f'<div class="pm-card"><div class="pm-ct">한눈에 보는 규칙</div>{rows}</div>'
 
 

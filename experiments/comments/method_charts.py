@@ -42,12 +42,21 @@ def fig(title, inner, cap=""):
             + note(cap) + "</div>")
 
 
+def room(*vals):
+    """세로축 범위 — 가장 높은 값이 맨 위 눈금에 붙으면(반 칸 안) 눈금을 한 칸 더 둔다."""
+    lo, hi = min(vals), max(vals)
+    t = dk._trend_ticks(lo, hi)
+    step = t[1] - t[0]
+    return (lo, t[-1] + step * 0.01) if hi > t[-1] - step / 2 else (lo, hi)
+
+
 def line(title, p, days, cap="", refs=(), name="가격", unit="원", vrange=None):
     """가격 선 하나 + 기준선. days = {순번: 가로축 이름} · refs = [(이름, 값 또는 값 목록, 색)]. 점 사이를 고르게 채워 촘촘한 선으로 그린다."""
     k = -(-(DENSE - 1) // (len(p) - 1))
     n = (len(p) - 1) * k + 1
     fill = [p[i // k] + (p[min(i // k + 1, len(p) - 1)] - p[i // k]) * (i % k) / k for i in range(n)]
     labels = [days.get(i // k, "") if i % k == 0 else "" for i in range(n)]
+    vrange = vrange or room(*p, *(x for _, v, _ in refs for x in (v if isinstance(v, list) else [v]) if x is not None))
     series = [(name, fill, dk.CHART_MAIN, "solid")]
     for nm, v, c in refs:
         series.append((nm, [v[i // k] for i in range(n)] if isinstance(v, list) else [v] * n, c, "stepdash" if isinstance(v, list) else "guide"))
@@ -178,13 +187,13 @@ SCENES = {
     "turtle_why": _breakouts,
     "turtle_ten": lambda: cols("열 번 매수했다면", [-5, -5, 20, -5, -5, -5, 20, -5, -5, 20], cap="일곱 번을 더하면 35% 손실, 세 번을 더하면 60% 이익입니다. 자주 틀리고도 25% 이익이 남습니다."),
     "turtle_side": _sideways,
-    "value_per": lambda: hbars("주가는 똑같이 10,000원", [("이익 2,000원", "", 5, "5배", True), ("이익 500원", "", 20, "20배", False)],
-                               cap="한 주가 한 해에 버는 이익을 견줬습니다. 주가가 한 해 이익의 몇 배인지 잰 값이 주가수익비율(PER)입니다. 5배인 회사가 이익에 견줘 가격이 낮습니다."),
+    "value_per": lambda: hbars("주가가 똑같이 10,000원일 때, 한 해에 버는 이익", [("A 회사", "주가 = 5년 치 이익 → 5배", 2000, "2,000원", True), ("B 회사", "주가 = 20년 치 이익 → 20배", 500, "500원", False)],
+                               cap="한 주가 버는 이익입니다. 이익이 큰 A 회사는 5년이면 주가만큼 벌고, B 회사는 20년이 걸립니다. 주가가 한 해 이익의 몇 배인지 잰 값이 주가수익비율(PER)입니다. 이익이 클수록 배수는 작아지고, 배수가 작을수록 이익에 견줘 주가가 낮습니다."),
     "value_margin": lambda: vbars("값어치를 잘못 계산했더라도", [("계산한\n값어치", 10000, False), ("실제\n값어치", 8000, False), ("매수\n가격", 6000, True)],
                                   cap="계산이 2,000원이나 틀렸는데도, 매수 가격은 실제 값어치보다 2,000원 낮습니다."),
-    "value_flow": lambda: line("낮은 가격에 매수해 제자리에서 매도", [9600, 9900, 9300, 8600, 8800, 7900, 7100, 6400, 6000, 6300, 5700, 5900, 6600, 6400, 7200, 7800, 7600, 8500, 9000, 9500],
+    "value_flow": lambda: line("낮은 가격에 매수해 제자리일 때 매도", [9600, 9900, 9300, 8600, 8800, 7900, 7100, 6400, 6000, 6300, 5700, 5900, 6600, 6400, 7200, 7800, 7600, 8500, 9000, 9500],
                                {8: "매수", 19: "매도"}, refs=[("회사의 값어치", 10000, dk.CHART_CMP)],
-                               cap="여섯 달마다 다시 골라, 가격이 상승해 낮은 회사 목록에서 빠지면 매도합니다. 매수한 뒤 더 하락해도 손절하지 않습니다."),
+                               cap="회사의 값어치가 10,000원일 때입니다. 여섯 달마다 다시 골라, 가격이 상승해 낮은 회사 목록에서 빠지면 매도합니다. 매수한 뒤 더 하락해도 손절하지 않습니다."),
     "value_gap": lambda: _gap(),
 }
 
@@ -195,7 +204,7 @@ def _gap():
     fill = lambda p: [p[i // k] + (p[min(i // k + 1, len(p) - 1)] - p[i // k]) * (i % k) / k for i in range((len(p) - 1) * k + 1)]   # noqa: E731
     a, b = fill(val), fill(grow)
     labels = ["처음"] + [""] * (len(a) - 2) + ["10년 뒤"]
-    inner = dk.trend_card("", labels, [("가치주", a, dk.CHART_MAIN, "solid"), ("성장주", b, dk.CHART_SERIES[1], "solid")], lambda v: f"{v:,.0f}", bare=True, emph=EMPH)
+    inner = dk.trend_card("", labels, [("가치주", a, dk.CHART_MAIN, "solid"), ("성장주", b, dk.CHART_SERIES[1], "solid")], lambda v: f"{v:,.0f}", bare=True, emph=EMPH, vrange=room(*a, *b))
     return fig("가격 차이가 더 벌어질 때", inner, "처음 가격을 100으로 두고 견줬습니다. 가치주가 크게 하락하지 않아도, 성장주가 훨씬 빨리 상승하면 차이는 벌어집니다.")
 
 
@@ -212,5 +221,5 @@ def _ctr_gap_line():
     labels[5 * k], labels[-1] = "나쁜 소식", "지금"
     inner = dk.trend_card("", labels, [("가격", a, dk.DOWN, "solid"), ("회사의 값어치", fill(worth), dk.CHART_SERIES[1], "solid")], lambda v: f"{v:,.0f}",
                           legend_note="단위 : 원", bare=True, emph={**EMPH, "가격": dk.DOWN, "나쁜 소식": "#111", "지금": dk.DOWN},
-                          spans=[(0, 5 * k, dk.CHART_MAIN)], mark_tone={len(a) - 1: dk.DOWN})   # 소식 뒤 하락 구간 · 끝 점 · 값 = 파랑
+                          spans=[(0, 5 * k, dk.CHART_MAIN)], mark_tone={len(a) - 1: dk.DOWN}, vrange=room(*price, *worth))   # 소식 뒤 하락 구간 · 끝 점 · 값 = 파랑
     return fig("소식보다 더 하락한 가격", inner, GAP_CAP)
