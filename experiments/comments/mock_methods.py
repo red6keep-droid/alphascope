@@ -1,13 +1,13 @@
-"""Newfact 투자법 도감(가상 회원 30명이 쓰는 투자법 30가지 소개) — 목업 (2026-12-24).
+"""Newfact 투자법 도감(Newfact 캐릭터 30명이 쓰는 투자법 30가지 소개) — 목업 (2026-12-24).
 
     python experiments/comments/mock_methods.py   → output/mock_methods.html
 
-한 파일에 두 화면: 목록(묶음 넷 · 투자법 30줄 — 이름(옆에 작은 회색으로 만든 사람) · 한 줄 규칙 · 꼬리표(매매 횟수 · 손절 기준) · 그 투자법을 쓰는 가상 회원) → 줄을 누르면 투자법 한 페이지(#가상 회원 id).
+한 파일에 두 화면: 목록(묶음 넷 · 투자법 30줄 — 이름(옆에 작은 회색으로 만든 사람) · 한 줄 규칙 · 꼬리표(매매 횟수 · 손절 기준) · 그 투자법을 쓰는 Newfact 캐릭터) → 줄을 누르면 투자법 한 페이지(#Newfact 캐릭터 id).
 투자법 한 페이지 = 30개 모두 같은 칸 · 같은 차례: `한눈에 보는 규칙` 카드 아홉 칸(종목 고르기 · 매수 시점 · 한 종목 비중 · 매도 기준 · 손절 기준 · 보유 기간 · 매매 횟수 · 자금 넣는 방식 · 하락할 때 하는 일)
-→ 무엇인가 → 누가 만들었나 → 근거 → 내세우는 점 → 약한 점 → 안 통했던 시기(확인한 자료가 있을 때만) → 이 투자법을 쓰는 가상 회원(원래 방법과 다른 점) → 더 공부하기 → 자료 및 출처(강좌 `자료 및 한계` 꼴).
-가상 회원의 성적은 싣지 않는다(성적은 가상 회원 페이지 · 순위표).
-글 = methods.json 한 곳(바깥 책 · 논문이 적은 사실만), 가상 회원 이름 · 그림 = personas.json, 공부 편 주소 = course/published.json.
-틀 · 줄 모양 = 가상 회원 인물 목업(mock_personas)과 같은 부품, 본문 = 강좌 글 모양(render_course). 인터넷 · AI 0.
+→ 무엇인가 → 누가 만들었나 → 근거 → 내세우는 점 → 약한 점 → 안 통했던 시기(확인한 자료가 있을 때만) → 이 투자법을 쓰는 Newfact 캐릭터(원래 방법과 다른 점) → 더 공부하기 → 자료 및 출처(강좌 `자료 및 한계` 꼴).
+Newfact 캐릭터의 성적은 싣지 않는다(성적은 Newfact 캐릭터 페이지 · 순위표).
+글 = methods.json 한 곳(바깥 책 · 논문이 적은 사실만), Newfact 캐릭터 이름 · 그림 = personas.json, 공부 편 주소 = course/published.json.
+틀 · 줄 모양 = Newfact 캐릭터 인물 목업(mock_personas)과 같은 부품, 본문 = 강좌 글 모양(render_course). 인터넷 · AI 0.
 """
 import json
 import os
@@ -28,9 +28,11 @@ NAME = "mock_methods.html"
 TITLE = "투자법 도감"
 PERSONA_PAGE = "mock_personas.html"
 
-# 목록 묶음 머리 · 가상 회원 줄 · 접기 안 표 — 나머지(줄 · 그림 · 목록 ↔ 한 페이지 바꾸기)는 mock_personas 의 pc- 부품 그대로
+# 목록 묶음 머리 · Newfact 캐릭터 줄 · 접기 안 표 — 나머지(줄 · 그림 · 목록 ↔ 한 페이지 바꾸기)는 mock_personas 의 pc- 부품 그대로
 CSS = """<style>
 .pm-sum,.pm-sum *,[data-course-char],[data-course-char] *{word-break:keep-all !important;}   /* 강조 카드 = 낱말 단위 줄바꿈 */
+.pc-one [data-course-char]{flex-direction:row-reverse;}   /* 캐릭터 = 오른쪽 */
+.pc-one [data-course-char] > span:last-child{padding-left:8px;}
 .pc-text p,.pm-cr p,.mc-c span,.pm-note span{word-break:normal !important;}   /* 본문 · 규칙 카드 · 그래프 설명 = 글자 단위 줄바꿈 */
 .pm-g{margin:36px 0 0;font-size:19px;line-height:28px;font-weight:700;color:#111;}
 .pm-g:first-of-type{margin-top:24px;}
@@ -87,7 +89,7 @@ def by_html(m):
 
 
 def row(m, p):
-    """목록 한 줄 — 가상 회원 그림 · 투자법 이름 · 한 줄 규칙 · 가상 회원 이름. 줄 전체가 그 투자법 한 페이지로."""
+    """목록 한 줄 — Newfact 캐릭터 그림 · 투자법 이름 · 한 줄 규칙 · Newfact 캐릭터 이름. 줄 전체가 그 투자법 한 페이지로."""
     return (f'<a class="pc-row" href="#{esc(m["id"])}">{MP.persona_avatar(p)}<div class="pc-name"><b>{esc(m["name"])}{by_html(m)}</b>'
             f'<em>{phrases(MCH.updown(esc(m["one"]), 15))}</em><small>매매 {esc(m["freq"])} · {STOP_TAG[m["stop"]]} · {esc(p["name"])}</small></div></a>')
 
@@ -130,6 +132,12 @@ SPEC_ICONS = ("building", "calendar", "pie", "target", "trend_down", "clock", "v
 ICON_BG, ICON_INK = "#FED7AA", "#C2410C"
 
 
+def study_name(t):
+    """`과정 N편 — 제목` → 제목만 굵게."""
+    no, dash, name = t.partition(" — ")
+    return f"{esc(no)}{dash}<b>{esc(name)}</b>" if dash else esc(t)
+
+
 def spec_card(m, heads):
     """`한눈에 보는 규칙` 카드 — 주황 강조 카드."""
     split = lambda xs: [y for i, x in enumerate(xs) for y in (x.split(" · ") if i == 5 else [x])]   # noqa: E731  # `보유 기간 · 매매 횟수` 는 두 줄로 나눠 한 줄에 하나씩
@@ -159,13 +167,13 @@ def one(m, p, doc, urls):
     hold = p.get("hold") or {}
     money = " · ".join(x for x in (f'보유 종목은 {hold["start"]}으로 시작' if hold.get("start") else "", hold.get("monthly", "")) if x)
     diff = note(f'원래 방법과 다른 점 : {MCH.updown(esc(m["diff"]), 14)}')
-    who = (f'{tail_h("person", "이 투자법을 쓰는 가상 회원")}<a class="pm-who" href="{PERSONA_PAGE}#{esc(p["name"])}">{MP.persona_avatar(p)}'
-           f'<span><b>{esc(p["name"])}</b><br>{p["age"]}세 · {esc(p["job"])}</span><i>회원 보기 ›</i></a>'
+    who = (f'{tail_h("person", "이 투자법을 쓰는 Newfact 캐릭터")}<a class="pm-who" href="{PERSONA_PAGE}#{esc(p["name"])}">{MP.persona_avatar(p)}'
+           f'<span><b>{esc(p["name"])}</b><br>{p["age"]}세 · {esc(p["job"])}</span><i>캐릭터 보기 ›</i></a>'
            + (note(esc(money)) if money else "")
            + (diff if m["diff"] else ""))
     _title, text = RC.render(body_md(m), {})
     text = re.sub(r"<h[12][^>]*>.*?</h[12]>", "", text, count=1, flags=re.S) if text.lstrip().startswith("<h") else text   # 제목은 머리 칸이 맡는다
-    study = "".join(f'<a class="pm-study" href="{esc(urls.get(doc["study"][k][1], "#"))}">{esc(doc["study"][k][0])}</a>' for k in m["study"])
+    study = "".join(f'<a class="pm-study" href="{esc(urls.get(doc["study"][k][1], "#"))}">{study_name(doc["study"][k][0])}</a>' for k in m["study"])
     study = f'{tail_h("news", "더 공부하기")}{study}' if study else ""
     refs = f'<div class="pc-text">{RC.render("# 글" + chr(10) + chr(10) + "## 📌 자료 및 출처" + chr(10) + chr(10) + chr(10).join("- " + r for r in m["refs"]), {})[1].replace("border-top:1px dashed #CBD5E1;", "")}</div>'   # 강좌 `자료 및 한계` 와 같은 꼴(점선 없음) — 접지 않음
     spec = spec_card(m, doc["spec_heads"])

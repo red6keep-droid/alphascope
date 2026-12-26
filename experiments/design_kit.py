@@ -1554,7 +1554,7 @@ def bar_row(name_html, frac, color, value_html, widths, sub="", first=False, sep
     else:
         lv = [small_chg(x) for x in lv]
         name_cell = f'<span style="font-weight:700;color:#111;font-size:{NAME};display:flex;">{_sized(paren(name_html), [paren(x) for x in ln])}</span>'
-        val_cell = f'<span style="margin-left:{val_gap}px;font-weight:700;display:flex;">{_sized(value_html, lv, "right")}</span>'
+        val_cell = f'<span style="margin-left:{val_gap}px;font-weight:700;{f"font-size:{val_px}px;" if val_px else ""}display:flex;">{_sized(value_html, lv, "right")}</span>'
     cell = f"flex:1 1 0;min-width:24px;margin-left:{BAR_GAP};"   # 막대 칸 = 이름 · 값 사이 남은 폭
     if bar_frac < 1:   # 막대는 칸의 뒤(값 쪽) 몫만 — 앞(이름 쪽)은 빈 칸
         track_open, track, track_close = f'<span style="{cell}display:flex;justify-content:flex-end;">', f"display:block;width:{bar_frac * 100:.0f}%;", "</span>"
