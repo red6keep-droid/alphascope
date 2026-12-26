@@ -4,7 +4,7 @@
 
 한 파일에 두 화면: 목록(묶음 넷 · 투자법 30줄 — 이름(옆에 작은 회색으로 만든 사람) · 한 줄 규칙 · 꼬리표(매매 횟수 · 손절 기준) · 그 투자법을 쓰는 가상 회원) → 줄을 누르면 투자법 한 페이지(#가상 회원 id).
 투자법 한 페이지 = 30개 모두 같은 칸 · 같은 차례: 한눈에 표 여덟 칸(종목 고르기 · 매수 시점 · 한 종목 비중 · 매도 기준 · 손절 기준 · 보유 기간과 매매 횟수 · 자금 넣는 방식 · 하락할 때 하는 일)
-→ 무엇인가 → 누가 만들었나 → 근거 → 내세우는 점 → 약한 점 → 안 통했던 시기(확인한 자료가 있을 때만) → 이 투자법을 쓰는 가상 회원(원래 방법과 다른 점) → 더 공부하기 → 접기(출처 자세히 보기).
+→ 무엇인가 → 누가 만들었나 → 근거 → 내세우는 점 → 약한 점 → 안 통했던 시기(확인한 자료가 있을 때만) → 이 투자법을 쓰는 가상 회원(원래 방법과 다른 점) → 더 공부하기 → 자료 및 출처(강좌 `자료 및 한계` 꼴).
 가상 회원의 성적은 싣지 않는다(성적은 가상 회원 페이지 · 순위표).
 글 = methods.json 한 곳(바깥 책 · 논문이 적은 사실만), 가상 회원 이름 · 그림 = personas.json, 공부 편 주소 = course/published.json.
 틀 · 줄 모양 = 가상 회원 인물 목업(mock_personas)과 같은 부품, 본문 = 강좌 글 모양(render_course). 인터넷 · AI 0.
@@ -47,19 +47,17 @@ CSS = """<style>
 .pm-rule th,.pm-rule td{padding:10px 0;border-bottom:1px solid #E2E8F0;font-size:15px;line-height:23px;text-align:left;vertical-align:top;}
 .pm-rule th{width:108px;padding-right:12px !important;font-weight:400;color:#6B7280;word-break:keep-all;}
 .pm-rule td{color:#111;}
-.pm-note{margin:12px 0 0;font-size:14px;line-height:22px;color:#6B7280;}
-.pm-refs{margin:4px 0 0;padding:0;list-style:none;}
-.pm-refs li{margin:0 0 10px;font-size:14px;line-height:22px;color:#333;word-break:break-word;}
+.pm-note{display:flex;align-items:flex-start;gap:4px;margin:12px 0 0;font-size:14px;line-height:22px;color:#6B7280;word-break:keep-all;}
+.pm-note i{flex:none;display:flex;align-items:center;height:22px;}
+.pm-h{display:flex;align-items:center;gap:8px;margin:44px 0 0;font-size:18px;line-height:28px;font-weight:700;color:#111;}
 .pm-study{display:block;padding:14px 0;border-bottom:1px solid #E2E8F0;font-size:16px;line-height:24px;color:#111 !important;text-decoration:none !important;-webkit-tap-highlight-color:transparent;}
-.pm-study:first-of-type{border-top:1px solid #E2E8F0;margin-top:10px;}
+.pm-h + .pm-study{border-top:1px solid #E2E8F0;margin-top:10px;}
 .pm-card{margin:12px 0 0;padding:18px 16px 6px;background:#FFF7EE;border:1px solid #FEE6CA;border-radius:10px;}
 .pm-ct{margin:0 0 6px;font-size:18px;line-height:28px;font-weight:700;color:#111;}
 .pm-cr{display:flex;gap:10px;padding:12px 0;border-top:1px solid #FEE6CA;}
 .pm-cr > div{flex:1;min-width:0;}
 .pm-cr b{display:block;font-size:14px;line-height:22px;font-weight:700;color:#111;}
 .pm-cr p{margin:2px 0 0;font-size:16px;line-height:25px;color:#111;word-break:keep-all;}
-.pm-fold{margin:28px 0 0;}
-.pm-fold + .pm-fold{margin-top:12px;}
 </style>"""
 
 STOP_TAG = {"있음": "손절 기준 있음", "없음": "손절 기준 없음", "다른 기준": "가격이 아닌 기준으로 매도"}
@@ -131,6 +129,16 @@ document.addEventListener('click',function(e){   /* 머리 줄 화살표 = 투�
 </script>"""
 
 
+def tail_h(icon, text):
+    """글 끝 구획 제목 — 주간 시황 회색 구획과 같은 강조형 아이콘(회색 네모 · 흰 그림)."""
+    return f'<div class="pm-h">{dk.solid_icon(icon, "#6B7280")}<span>{text}</span></div>'
+
+
+def note(htm):
+    """작은 회색 안내 — 느낌표 아이콘 + 글."""
+    return f'<div class="pm-note"><i>{dk.EXCL_ICON}</i><span>{htm}</span></div>'
+
+
 def spec_html(m, heads):
     """한눈에 표 — 30개 모두 같은 여덟 칸 · 같은 차례."""
     return '<table class="pm-rule">' + "".join(f"<tr><th>{esc(h)}</th><td>{MCH.updown(esc(v), 15)}</td></tr>" for h, v in zip(heads, m["spec"])) + "</table>"
@@ -140,25 +148,26 @@ def one(m, p, doc, urls):
     """투자법 한 페이지."""
     hold = p.get("hold") or {}
     money = " · ".join(x for x in (f'보유 종목은 {hold["start"]}으로 시작' if hold.get("start") else "", hold.get("monthly", "")) if x)
-    who = (f'<div class="pc-h">이 투자법을 쓰는 가상 회원</div><a class="pm-who" href="{PERSONA_PAGE}#{esc(p["name"])}">{MP.persona_avatar(p)}'
+    diff = note(f'원래 방법과 다른 점 : {MCH.updown(esc(m["diff"]), 14)}')
+    who = (f'{tail_h("person", "이 투자법을 쓰는 가상 회원")}<a class="pm-who" href="{PERSONA_PAGE}#{esc(p["name"])}">{MP.persona_avatar(p)}'
            f'<span><b>{esc(p["name"])}</b><br>{p["age"]}세 · {esc(p["job"])}</span><i>가상 회원 보기 ›</i></a>'
-           + (f'<p class="pm-note">{esc(money)}</p>' if money else "")
-           + (f'<p class="pm-note">원래 방법과 다른 점 : {MCH.updown(esc(m["diff"]), 14)}</p>' if m["diff"] else ""))
+           + (note(esc(money)) if money else "")
+           + (diff if m["diff"] else ""))
     _title, text = RC.render(body_md(m), {})
     text = re.sub(r"<h[12][^>]*>.*?</h[12]>", "", text, count=1, flags=re.S) if text.lstrip().startswith("<h") else text   # 제목은 머리 칸이 맡는다
     study = "".join(f'<a class="pm-study" href="{esc(urls.get(doc["study"][k][1], "#"))}">{esc(doc["study"][k][0])}</a>' for k in m["study"])
-    study = f'<div class="pc-h">더 공부하기</div>{study}' if study else ""
-    refs = '<ul class="pm-refs">' + "".join(f"<li>{esc(r)}</li>" for r in m["refs"]) + "</ul>"
+    study = f'{tail_h("news", "더 공부하기")}{study}' if study else ""
+    refs = f'<div class="pc-text">{RC.render("# 글" + chr(10) + chr(10) + "## 📌 자료 및 출처" + chr(10) + chr(10) + chr(10).join("- " + r for r in m["refs"]), {})[1]}</div>'   # 강좌 `자료 및 한계` 와 같은 꼴 — 접지 않음
     spec = spec_html(m, doc["spec_heads"])
     summary = f'<div class="pm-sum">{MCH.updown(esc(m["one"]))}</div>'   # 한 줄 요약 = 정의 문단 뒤 · 첫 소제목 앞
     main = f'{summary}<div class="pc-h">한눈에 보기</div>{spec}<div class="pc-text">{MCH.updown(text)}</div>'
     draft = draft_html(m, spec_card(m, doc["spec_heads"]), summary)
     if draft:
-        who = who.replace(f'<p class="pm-note">원래 방법과 다른 점 : {MCH.updown(esc(m["diff"]), 14)}</p>', "")   # 본문에서 풀어 쓴다
+        who = who.replace(diff, "")   # 본문에서 풀어 쓴다
         main = draft
     return (f'<section class="pc-one" data-pc="{esc(m["id"])}"><div class="pm-title">{esc(m["name"])}{by_html(m)}</div>'
             f'{main}{who}{study}'
-            f'<div class="pm-fold">{dk.fold("출처 자세히 보기", refs)}</div></section>')
+            f'{refs}</section>')
 
 
 def body(doc, people, urls):
