@@ -141,6 +141,14 @@ def css(sheet_css):
               "[data-my-who] img,[data-my-who] span{vertical-align:middle;}.ms-sheet input::placeholder{color:#9CA3AF;}</style>")
 
 
+def safe_js(html):
+    """<script> 안의 한글 아닌 특수 글자(· − … ▲ 등) → \\uXXXX. Blogger 가 저장할 때 &#183; 꼴로 바꿔 화면에 그대로 보인다."""
+    def u(m):
+        c = ord(m.group(0))
+        return f"\\u{c:04x}" if c < 0x10000 else f"\\u{0xD800 + (c - 0x10000 >> 10):04x}\\u{0xDC00 + (c - 0x10000 & 0x3FF):04x}"
+    return re.sub(r"(<script>)(.*?)(</script>)", lambda m: m.group(1) + re.sub(r"[^\x00-\x7f\uac00-\ud7a3\u3131-\u318e]", u, m.group(2)) + m.group(3), html, flags=re.S)
+
+
 def body(mock=False):
     k, sheet_css = kit(mock)
     js = {f: open(os.path.join(d, f), encoding="utf-8").read() for f, d in (("my_report.js", HERE), ("my_page.js", HERE), ("candle_chart.js", EXP), ("stock_lists.js", os.path.join(EXP, "stock-lists")))}
@@ -169,7 +177,7 @@ def main():
         open(path, "w", encoding="utf-8").write(pg)
         print("[MY] 목업", path)
         return
-    b = body()
+    b = safe_js(body())
     left = re.findall(r'(?:\.\./\.\./|["\'(]img/|["\'(]say/)[^"\')\s]{0,60}', b)
     if left:
         sys.exit(f"목업 그림 주소가 남음: {sorted(set(left))[:5]}")
