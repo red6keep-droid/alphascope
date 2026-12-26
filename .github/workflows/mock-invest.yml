@@ -1,9 +1,9 @@
-name: Mock Invest (모의투자 정산 · 견본)
+name: Mock Invest (모의투자 정산 · 비공개)
 
-# 가상 회원 모의투자 하루 정산 — 지금은 견본 규칙(rules_sample.json)으로만, 결과는 비공개. 공개 파일은 만들지 않는다.
+# Newfact 캐릭터 30명 모의투자 하루 정산 — 규칙 = rules_members.json, 결과는 비공개. 공개 파일은 만들지 않는다.
 # 간단 종목 실행이 끝나면 이어서 돈다(정기 시각 없음 · 그 실행 안에 끼우지 않아 실패해도 발행에 영향 없음).
-# 재료 = 공개 브랜치 quick-kr · quick-us 의 종목 파일 · 비공개 quick-records 의 한국 배당결정 공시 기록(읽기만). 원/달러 = 우리 kr.json. AI 0 · 바깥 수집 0 · Blogger 0 · gh-pages 0.
-# 결과 = 비공개 상태 저장소 bots-state 브랜치의 trial/ (견본 기록) — 덧붙이기, 이력 남김(force 없음).
+# 재료 = 공개 브랜치 quick-kr · quick-us 의 종목 파일 · 비공개 quick-records 의 한국 배당결정 공시 기록 · 재무와 이익 전망 등 저장값(fetch_facts.sh)(읽기만). 원/달러 = 우리 kr.json. AI 0 · 바깥 수집 0 · Blogger 0 · gh-pages 0.
+# 결과 = 비공개 상태 저장소 bots-state 브랜치의 trial30/ (공개 전 시험 기록) — 덧붙이기, 이력 남김(force 없음).
 # 시장마다 재료 날짜가 이미 정산한 날이면 재료를 받지 않고 끝난다. 시장을 시각으로 가리지 않는다 — 두 시장 다 보고 새 날짜만 정산.
 
 on:
@@ -21,7 +21,8 @@ concurrency:
 
 env:
   PYTHONUNBUFFERED: '1'
-  STATE: /tmp/bots/trial
+  STATE: /tmp/bots/trial30
+  RULES: experiments/mock-invest/rules_members.json
 
 jobs:
   settle:
@@ -55,7 +56,7 @@ jobs:
           import json, os, sys
           p = os.path.join(os.environ["STATE"], "wallets.json")
           wallets = json.load(open(p, encoding="utf-8")) if os.path.exists(p) else {}
-          rules = json.load(open("experiments/mock-invest/rules_sample.json", encoding="utf-8"))["rules"]
+          rules = json.load(open(os.environ["RULES"], encoding="utf-8"))["rules"]
           new = []
           for m, key in (("kr", "KOSPI"), ("us", "US")):
               day = json.load(open(f"/tmp/v-{m}.json", encoding="utf-8"))["date"][key]
@@ -82,8 +83,9 @@ jobs:
           { git clone -q --depth 1 --filter=blob:none --no-checkout --branch quick-records state-repo:red6keep-droid/alphascope-state.git /tmp/qrec \
             && git -C /tmp/qrec sparse-checkout set "$D" && git -C /tmp/qrec checkout -q; } || echo "::warning::배당 공시 기록 못 받음"
           echo "배당 공시 기록 파일 $(ls "/tmp/qrec/$D" 2>/dev/null | wc -l)개"
+          bash experiments/mock-invest/fetch_facts.sh state-repo:red6keep-droid/alphascope-state.git /tmp/facts
           for m in ${{ steps.day.outputs.markets }}; do
-            python experiments/mock-invest/bots_run.py --data /tmp/qd --state "$STATE" --market "$m" --divs "/tmp/qrec/$D"
+            python experiments/mock-invest/bots_run.py --data /tmp/qd --state "$STATE" --market "$m" --divs "/tmp/qrec/$D" --rules "$RULES" --facts /tmp/facts
           done
 
       - name: Save state (bots-state, 이력 남김)
@@ -93,6 +95,6 @@ jobs:
           git config user.name "alphascope-bot" && git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -A
           if git diff --cached --quiet; then echo "바뀐 것 없음"; exit 0; fi
-          git commit -q -m "bots trial ${{ steps.day.outputs.markets }} $(TZ=Asia/Seoul date '+%F %H:%M')"
+          git commit -q -m "bots trial30 ${{ steps.day.outputs.markets }} $(TZ=Asia/Seoul date '+%F %H:%M')"
           git push -q origin HEAD:bots-state
-          echo "올림: bots-state · $(du -sh trial | cut -f1)"
+          echo "올림: bots-state · $(du -sh trial30 | cut -f1)"
