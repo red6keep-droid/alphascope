@@ -47,6 +47,7 @@ def _analysts(t):
 
 
 BROKER_DAYS = 30   # 증권사 등급 · 목표가 변경은 최근 30일
+BROKER_STALE = 7   # 모든 종목을 통틀어 가장 늦은 변경이 이보다 오래되면 옛 표로 본다
 
 
 def _changes(t, days=BROKER_DAYS):
@@ -66,6 +67,15 @@ def _changes(t, days=BROKER_DAYS):
                     "action": str(r.get("Action") or "").strip(), "pt_action": str(r.get("priceTargetAction") or "").strip(),
                     "pt": num(r.get("currentPriceTarget")), "pt_prior": num(r.get("priorPriceTarget"))})
     return out
+
+
+def broker_stale(cache, day):
+    """저장된 증권사 변경 가운데 가장 늦은 날이 day 보다 BROKER_STALE 일 넘게 앞이면 그 날짜, 아니면 None — 옛 표를 받은 채 같은 거래일 동안 다시 안 받는 것을 막는다."""
+    ats = [c["at"][:10] for sym, *_ in U.CANDIDATES for c in (cache.get(sym, "analysts") or {}).get("changes") or [] if c.get("at")]
+    if not ats:
+        return None
+    last = max(ats)
+    return last if (datetime.date.fromisoformat(day) - datetime.date.fromisoformat(last)).days > BROKER_STALE else None
 
 
 def broker_history(sym):
@@ -329,6 +339,11 @@ def run(snap):
     import detail_cache as DC
     cache = DC.shared(os.path.join(BASE, "data"))   # 칸마다 바뀌는 주기에만 새로 받는다 — 옵션 · 의견 · 이익 예상 = 새 거래일(11-16), 공매도 14일, 기업 정보 90일
     out = {"day": day, "revenue": have.get("revenue")}
+    import yahoo_asia
+    yahoo_asia.use_for_yfinance()   # 앞의 일봉 받기(yf.download)가 세션을 기본 서버로 되돌려 놓는다 — 증권사 변경 표를 받기 전에 다시
+    stale = broker_stale(cache, day)
+    if stale:
+        print(f"::warning::[extra] 증권사 변경 표가 오래됨 — 가장 늦은 변경 {stale} · 모든 종목 의견을 다시 받음")
     jobs, plan = [], {}
     for sym, *_ in U.CANDIDATES:
         bars = snap["bars"].get(sym) or []
@@ -336,7 +351,7 @@ def run(snap):
             continue
         past = [e["day"] for e in snap["earnings"].get(sym) or [] if e["day"] <= day]
         nxt = next((e["day"] for e in snap["earnings"].get(sym) or [] if e["day"] >= day), None)
-        due = tuple(f for f in FIELDS if cache.due(sym, f, bar=day, earn_days=past, next_earn=nxt, daily=DAILY))
+        due = tuple(f for f in FIELDS if cache.due(sym, f, bar=day, earn_days=past, next_earn=nxt, daily=DAILY) or (stale and f == "analysts"))
         plan[sym] = due
         if due:
             jobs.append(((sym, bars[-1]["close"], day, nxt), due))
