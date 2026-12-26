@@ -67,6 +67,7 @@ CHARS = {
     # 댓글 스티커(c_*.webp 만 있음 → 강조 줄 `> {이름} 글` 에서만) — 입문 과정 이야기 꼴 대사 줄
     # Newfact 칼럼 그림(chars/column_*.webp) — 칼럼 결론 카드 `> {이름} 결론` (2026-12-05)
     "상승이-산타": "column_santa", "상승이-산타모자": "column_santa_hat", "하락이-빈자루산타": "column_santa_no",
+    "상승이-말하기": "c_up_say_finger", "하락이-말하기": "c_down_say_finger",   # 댓글 스티커 말하기 — 투자법 글 말풍선 아래(분석이 = 분석이-설명)
     "상승이-환호": "up_cheer", "상승이-축하": "up_flowers", "상승이-당황": "up_panic", "하락이-으쓱": "down_shrug", "하락이-저금통": "down_piggy", "분석이-칠판": "mid_chalk", "둘-갸웃": "pair_wonder",
 }
 # 가로 컷 — 여럿이 나오는 그림(네모 칸에 안 들어감). 초안 `[컷] {이름} | 한 줄 글` → 노란 상자에 그림(가로 280) + 아래 굵은 한 줄

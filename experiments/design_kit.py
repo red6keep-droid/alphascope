@@ -2153,7 +2153,7 @@ TC_FIT_JS = ("<script>(function(){if(window.__tcfit)return;window.__tcfit=1;"
              "if(document.readyState!=='loading')setTimeout(fit,0);else document.addEventListener('DOMContentLoaded',fit);})();</script>")
 
 
-def trend_card(title, labels, series, fmt, legend_note="", height=TREND_H, bare=False, ends_only=False, end_right=True, small_end=False, legend_plain=False, scroll_px=0, point_ticks=False, dots_all=False, step=46, label_last=None, pops=None, pop_dates=None, end_updown=False, fit=False, marks=(), marks_below=()):   # point_ticks = 넘겨 보기에서 점(날 · 주)마다 연한 회색 세로 기준선   # 선 굵기 · 점선 · 끝 값 = 종목 페이지 line_chart 와 같게(2 · 1 · 6 5 · 13/17 · 점 3/2 · 최신 점 5/4 — 정수 px, 2026-11-07 0-5)
+def trend_card(title, labels, series, fmt, legend_note="", height=TREND_H, bare=False, ends_only=False, end_right=True, small_end=False, legend_plain=False, scroll_px=0, point_ticks=False, dots_all=False, step=46, label_last=None, pops=None, pop_dates=None, end_updown=False, fit=False, marks=(), marks_below=(), emph=None):   # point_ticks = 넘겨 보기에서 점(날 · 주)마다 연한 회색 세로 기준선   # 선 굵기 · 점선 · 끝 값 = 종목 페이지 line_chart 와 같게(2 · 1 · 6 5 · 13/17 · 점 3/2 · 최신 점 5/4 — 정수 px, 2026-11-07 0-5)
     """흐름을 보는 선 그래프 흰 카드.
     labels = 가로축 이름(오래된 것 → 최신, 최신 오른쪽 P164). series = [(이름, 값 목록(None 허용), 색, 모양)] 모양 = "solid" · "dash"(비교 대상 · 기준선) · "step" · "stepdash"(계단 점선 — 기준금리).
     첫 계열이 주인공. 점선 계열은 범례에서 `비교 대상 : 이름`.
@@ -2166,8 +2166,10 @@ def trend_card(title, labels, series, fmt, legend_note="", height=TREND_H, bare=
       end_updown = 마지막 값 숫자를 증감 색으로(오름 빨강 · 내림 파랑 · 0 검정, 12-15 MY 자산 흐름).
       pop_dates = 점마다 날짜 글 — 누르면 세로 가이드선 + 가로축 자리에 검은 날짜 꼬리표(봉차트 십자선과 같은 꼴, 12-15).
       marks = 촘촘한 선에서 이 점 번호들에도 작은 점 + 값(12 보통 · 검정) — 위쪽 선은 점 위, 아래쪽 선은 점 아래 (12-19 MY 투자 분석 `1달 뒤 · 2달 뒤`). marks_below = marks 가운데 값을 늘 점 아래에 둘 번호(하락해 내려온 점 — 위에 두면 선과 겹침).
+      emph = {이름: 색} — 촘촘한 선의 가로축 이름과 범례 이름 가운데 이 이름만 굵게 그 색으로(매수 빨강 · 손절 파랑 · 기준 가격 검정, 투자법 글).
       fit = 점이 적어 그림이 카드보다 좁으면 카드 폭에 꽉 차게 — 화면에 놓인 뒤 TC_FIT_JS 가 점 간격을 넓힌다(점 · 숫자 · 말풍선 · 날짜 함께). 넓으면 그대로 넘겨 보기 (12-16 MY 자산 흐름 월별)."""
     n = len(labels)
+    tone = lambda nm: f"font-weight:700;color:{emph[nm]};" if emph and nm in emph else f"color:{NOTE};"   # noqa: E731
     vals = [v for _, xs, _, _ in series for v in xs if v is not None]
     if n < 2 or not vals:
         return ""
@@ -2307,7 +2309,7 @@ def trend_card(title, labels, series, fmt, legend_note="", height=TREND_H, bare=
             if not lb:
                 continue
             tr = "translateX(0)" if P(i) < 6 else "translateX(-100%)" if P(i) > 94 else "translateX(-50%)"
-            xl += f'<span style="position:absolute;left:{P(i):.2f}%;top:0;transform:{tr};white-space:nowrap;font-size:{TINY};line-height:20px;color:{NOTE};">{esc(lb)}</span>'
+            xl += f'<span style="position:absolute;left:{P(i):.2f}%;top:0;transform:{tr};white-space:nowrap;font-size:{TINY};line-height:20px;{tone(lb)}">{esc(lb)}</span>'
         long_grid = ""
         if end_right:   # 눈금선을 오른쪽 세로축 숫자 앞까지 — 끝 값 숫자 칸 아래로도 이어진다
             grid = ""
@@ -2345,7 +2347,8 @@ def trend_card(title, labels, series, fmt, legend_note="", height=TREND_H, bare=
         dot = "" if cmp(kind) or not sparse else f'<circle cx="9" cy="5" r="3" fill="#fff" stroke="{col}" stroke-width="2"/>'
         line = (f'<svg width="18" height="10" aria-hidden="true"><line x1="1" x2="17" y1="5" y2="5" stroke="{col}" stroke-width="{1 if cmp(kind) else 2}"'
                 + (' stroke-dasharray="4 3"' if dashed(kind) else "") + f' stroke-linecap="round"/>{dot}</svg>')
-        chips += f'<span style="display:inline-flex;align-items:center;gap:5px;white-space:nowrap;">{line}<span>{esc(name)}</span></span>'   # 이름은 한 덩어리 — 숫자 앞 − 가 그린 줄(MINUS_BAR)로 바뀌어도 flex 칸 사이 5px 가 끼지 않게'
+        st = f' style="{tone(nm)}"' if emph and nm in emph else ""
+        chips += f'<span style="display:inline-flex;align-items:center;gap:5px;white-space:nowrap;">{line}<span{st}>{esc(name)}</span></span>'   # 이름은 한 덩어리 — 숫자 앞 − 가 그린 줄(MINUS_BAR)로 바뀌어도 flex 칸 사이 5px 가 끼지 않게'
     if legend_note:
         chips += f'<span style="white-space:nowrap;">{esc(legend_note)}</span>'
     top_row = (f'<span data-chart-top="1" style="display:flex;flex-wrap:{"nowrap" if legend_plain else "wrap"};justify-content:space-between;align-items:center;column-gap:12px;font-size:{LEGEND_FS};line-height:{LH_CARD};color:{NOTE};'

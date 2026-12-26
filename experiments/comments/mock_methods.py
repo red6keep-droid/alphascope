@@ -39,11 +39,10 @@ CSS = """<style>
 .pm-who span{flex:1;min-width:0;font-size:15px;line-height:22px;color:#333;}
 .pm-who b{color:#111;}
 .pm-who i{flex:none;font-style:normal;font-size:14px;line-height:20px;color:#6B7280;}
-.pm-kind{display:block;font-size:14px;line-height:20px;color:#6B7280;}
-.pm-title{margin:2px 0 0;font-size:22px;line-height:30px;font-weight:700;color:#111;}
+.pm-title{margin:0 0 18px;padding:24px 0 0;font-size:26px;line-height:36px;font-weight:800;color:#111;word-break:keep-all;}   /* 강좌 글 제목(render_course.title_block)과 같은 값 */
 .pc-list .pc-name b{display:block;word-break:keep-all;}
 .pm-by{display:inline-block;margin-right:8px;white-space:nowrap;font-size:13px;line-height:18px;font-weight:400;color:#6B7280;}
-.pm-one{margin:8px 0 0;font-size:17px;line-height:27px;color:#111;}
+.pm-sum{margin:20px 0 26px;padding:21px 19px;background:#F5F3FF;border-radius:10px;font-size:19px;line-height:34px;font-weight:700;color:#111;word-break:keep-all;}   /* 주요 기사 글 요약 상자와 같은 꼴 */
 .pm-rule{width:100%;border-collapse:collapse;margin:4px 0 0;}
 .pm-rule th,.pm-rule td{padding:10px 0;border-bottom:1px solid #E2E8F0;font-size:15px;line-height:23px;text-align:left;vertical-align:top;}
 .pm-rule th{width:108px;padding-right:12px !important;font-weight:400;color:#6B7280;word-break:keep-all;}
@@ -98,17 +97,17 @@ def body_md(m):
     return "\n".join(out)
 
 
-def draft_html(m, spec):
+def draft_html(m, spec, summary):
     """이어 읽는 글(methods_sample/<id>.md) — 있는 투자법만. `[[그림:이름]]` = method_charts 의 그래프, `[[규칙]]` = 여덟 칸 표 카드."""
     path = os.path.join(HERE, "methods_sample", f'{m["id"]}.md')
     if not os.path.exists(path):
         return ""
     with open(path, encoding="utf-8") as f:
-        parts = re.split(r"\[\[(.+?)\]\]", f.read())
+        parts = re.split(r"\[\[(.+?)\]\]", f.read().replace("\n## ", "\n[[요약]]\n\n## ", 1))
     out = []
     for i, x in enumerate(parts):
         if i % 2:
-            out.append(spec if x == "규칙" else MCH.SCENES[x.split(":", 1)[1]]())
+            out.append(spec if x == "규칙" else summary if x == "요약" else MCH.SCENES[x.split(":", 1)[1]]())
         elif x.strip():
             out.append(f'<div class="pc-text">{RC.render("# 글" + chr(10) + chr(10) + x.strip(), {})[1]}</div>')
     return "".join(out)
@@ -125,12 +124,19 @@ def spec_card(m, heads):
     return f'<div class="pm-card"><div class="pm-ct">한눈에 보는 규칙</div>{rows}</div>'
 
 
+BACK_JS = """<script>
+document.addEventListener('click',function(e){   /* 머리 줄 화살표 = 투자법 페이지에서는 목록으로 */
+  if(e.target.closest&&e.target.closest('.pr-back')&&document.querySelector('.pc-one.is-on')){e.preventDefault();e.stopImmediatePropagation();location.hash='';}
+},true);
+</script>"""
+
+
 def spec_html(m, heads):
     """한눈에 표 — 30개 모두 같은 여덟 칸 · 같은 차례."""
     return '<table class="pm-rule">' + "".join(f"<tr><th>{esc(h)}</th><td>{esc(v)}</td></tr>" for h, v in zip(heads, m["spec"])) + "</table>"
 
 
-def one(m, p, group, doc, urls):
+def one(m, p, doc, urls):
     """투자법 한 페이지."""
     hold = p.get("hold") or {}
     money = " · ".join(x for x in (f'보유 종목은 {hold["start"]}으로 시작' if hold.get("start") else "", hold.get("monthly", "")) if x)
@@ -144,27 +150,26 @@ def one(m, p, group, doc, urls):
     study = f'<div class="pc-h">더 공부하기</div>{study}' if study else ""
     refs = '<ul class="pm-refs">' + "".join(f"<li>{esc(r)}</li>" for r in m["refs"]) + "</ul>"
     spec = spec_html(m, doc["spec_heads"])
-    main = f'<div class="pc-h">한눈에 보기</div>{spec}<div class="pc-text">{text}</div>'
-    draft = draft_html(m, spec_card(m, doc["spec_heads"]))
+    summary = f'<div class="pm-sum">{esc(m["one"])}</div>'   # 한 줄 요약 = 정의 문단 뒤 · 첫 소제목 앞
+    main = f'{summary}<div class="pc-h">한눈에 보기</div>{spec}<div class="pc-text">{text}</div>'
+    draft = draft_html(m, spec_card(m, doc["spec_heads"]), summary)
     if draft:
         who = who.replace(f'<p class="pm-note">원래 방법과 다른 점 : {esc(m["diff"])}</p>', "")   # 본문에서 풀어 쓴다
         main = draft
-    return (f'<section class="pc-one" data-pc="{esc(m["id"])}"><a class="pc-back" href="#">‹ 투자법 목록</a>'
-            f'<span class="pm-kind">{esc(group["name"])}</span><div class="pm-title">{esc(m["name"])}{by_html(m)}</div><p class="pm-one">{esc(m["one"])}</p>'
+    return (f'<section class="pc-one" data-pc="{esc(m["id"])}"><div class="pm-title">{esc(m["name"])}{by_html(m)}</div>'
             f'{main}{who}{study}'
             f'<div class="pm-fold">{dk.fold("출처 자세히 보기", refs)}</div></section>')
 
 
 def body(doc, people, urls):
     by_id = {p["id"]: p for p in people}
-    groups = {g["key"]: g for g in doc["groups"]}
     lst = []
     for g in doc["groups"]:
         ms = [m for m in doc["methods"] if m["group"] == g["key"]]   # 묶음 안 = 글 원본에 적은 차례(가까운 투자법끼리 이웃)
         lst.append(f'<div class="pm-g">{esc(g["name"])}</div><p class="pm-gs">{esc(g["say"])}</p>' + "".join(row(m, by_id[m["id"]]) for m in ms))
-    ones = "".join(one(m, by_id[m["id"]], groups[m["group"]], doc, urls) for m in doc["methods"])
+    ones = "".join(one(m, by_id[m["id"]], doc, urls) for m in doc["methods"])
     return (f'<div class="pc-wrap" data-design="2" style="font-family:var(--report-font);">{MP.CSS}{CSS}<style>{MCH.CSS}</style>'
-            f'<p class="pc-top">{esc(doc["top"])}</p><div class="pc-list">{"".join(lst)}</div>{ones}{MP.JS}'
+            f'<p class="pc-top">{esc(doc["top"])}</p><div class="pc-list">{"".join(lst)}</div>{ones}{MP.JS}{BACK_JS}'
             '<style>.post-shell .post-nav,.post-shell.ends-text .post-nav{border-bottom:0 !important;}</style></div>')
 
 

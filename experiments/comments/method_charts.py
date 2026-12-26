@@ -14,14 +14,21 @@ sys.path.insert(0, os.path.join(HERE, "..", "course"))
 import design_kit as dk  # noqa: E402
 import render_course as RC  # noqa: E402
 
-CSS = ".mc-c{margin:10px 0 0;padding:0 6px;font-size:15px;line-height:23px;color:#4B5563;word-break:keep-all;}\n"
+CSS = ".mc-c{display:flex;align-items:flex-start;gap:5px;margin:10px 0 0;padding:0 6px;font-size:15px;line-height:23px;color:#4B5563;word-break:keep-all;}\n.mc-c i{flex:none;display:flex;align-items:center;height:23px;color:#6B7280;}\n"
 STOP_LINE = "#93C5FD"   # 하락 기준선 연파랑(가이드라인 9절 기준선 두 개 선)
+EMPH = {"매수": dk.UP, "손절": dk.DOWN, "손절 가격": dk.DOWN, "매도": dk.DOWN, "절반 매도": dk.DOWN, "나머지 매도": dk.DOWN,
+        "20일 최고가": "#111", "지난 20일 최저가": "#111", "회사의 값어치": "#111", "가치주": "#111", "성장주": "#111"}   # 가로축 · 범례에서 굵게 — 매수 빨강 · 손절과 매도 파랑 · 기준 가격 검정
 DENSE = 25   # trend_card 는 점이 24개를 넘어야 촘촘한 선(끝 값 · 고른 점만 숫자)
+
+
+def note(cap):
+    """그래프 아래 설명 — 느낌표 아이콘 + 글."""
+    return f'<div class="mc-c"><i>{dk.EXCL_ICON}</i><span>{html.escape(cap)}</span></div>' if cap else ""
 
 
 def fig(title, inner, cap=""):
     return (f'<div data-course-chart="1" style="margin:24px 0 28px;">{RC._chart_title(title)}{RC._chart_white(inner)}'
-            + (f'<p class="mc-c">{html.escape(cap)}</p>' if cap else "") + "</div>")
+            + note(cap) + "</div>")
 
 
 def line(title, p, days, cap="", refs=(), name="가격", unit="원"):
@@ -34,7 +41,7 @@ def line(title, p, days, cap="", refs=(), name="가격", unit="원"):
     for nm, v, c in refs:
         series.append((nm, [v[i // k] for i in range(n)] if isinstance(v, list) else [v] * n, c, "stepdash" if isinstance(v, list) else "guide"))
     marks = [i * k for i in days if i != len(p) - 1]
-    return fig(title, dk.trend_card("", labels, series, lambda v: f"{v:,.0f}", legend_note=f"단위 : {unit}", bare=True, legend_plain=True, marks=marks,
+    return fig(title, dk.trend_card("", labels, series, lambda v: f"{v:,.0f}", legend_note=f"단위 : {unit}", bare=True, legend_plain=True, marks=marks, emph=EMPH,
                                     marks_below=[i * k for i in days if 0 < i < len(p) - 1 and p[i] < p[i - 1]]), cap)
 
 
@@ -51,7 +58,7 @@ def hbars(title, rows, cap=""):
     top, widths = max(r[2] for r in rows), dk.bar_widths([r[0] for r in rows], [r[3] for r in rows])
     out = "".join(dk.bar_row(nm, v / top, dk.CHART_MAIN if main else dk.CHART_CMP, t, widths, sub=sub, first=i == 0) for i, (nm, sub, v, t, main) in enumerate(rows))
     return (f'<div data-course-chart="1" style="margin:24px 0 28px;">{RC._chart_title(title)}<div style="{dk.MULTI}margin:0;">{out}</div>'
-            + (f'<p class="mc-c">{html.escape(cap)}</p>' if cap else "") + "</div>")
+            + note(cap) + "</div>")
 
 
 def _turtle_win():
@@ -109,5 +116,5 @@ def _gap():
     fill = lambda p: [p[i // k] + (p[min(i // k + 1, len(p) - 1)] - p[i // k]) * (i % k) / k for i in range((len(p) - 1) * k + 1)]   # noqa: E731
     a, b = fill(val), fill(grow)
     labels = ["처음"] + [""] * (len(a) - 2) + ["10년 뒤"]
-    inner = dk.trend_card("", labels, [("가치주", a, dk.CHART_MAIN, "solid"), ("성장주", b, dk.CHART_SERIES[1], "solid")], lambda v: f"{v:,.0f}", bare=True)
+    inner = dk.trend_card("", labels, [("가치주", a, dk.CHART_MAIN, "solid"), ("성장주", b, dk.CHART_SERIES[1], "solid")], lambda v: f"{v:,.0f}", bare=True, emph=EMPH)
     return fig("가격 차이가 더 벌어질 때", inner, "처음 가격을 100으로 두고 견줬습니다. 가치주가 크게 하락하지 않아도, 성장주가 훨씬 빨리 상승하면 차이는 벌어집니다.")
