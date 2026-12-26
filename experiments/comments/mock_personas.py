@@ -45,6 +45,7 @@ CSS = """<style>
 .pc-list.is-off,.pc-top.is-off{display:none;}
 .pc-back{display:inline-block;margin:0 0 14px;padding:6px 12px;border:1px solid #CBD5E1;border-radius:8px;background:#fff;font:inherit;font-size:14px;line-height:20px;color:#111 !important;text-decoration:none !important;}
 .pc-head{display:flex;align-items:center;gap:17px;}
+.pc-head-in{padding:10px 0 20px;}   /* 자기소개 글 — 얼굴 위 10 · 아래 20 더함 */
 .pc-head .pc-av{width:72px;height:72px;font-size:28px;}
 .pc-head .pc-av img{width:72px;height:72px;}
 .pc-fic{display:inline-block;margin:0 0 2px;padding:1px 8px;border:1px solid #CBD5E1;border-radius:10px;font-size:12px;line-height:18px;color:#475569;}
@@ -196,7 +197,7 @@ INVEST_LATER = "(목업 안내) 투자 묶음은 투자법 30가지가 정해진
 
 
 def intro_md(p):
-    """자기소개 글 → 강좌 초안 문법(## 아이콘 제목 · 문단, 형광펜은 쓰지 않는다). 제목 · 아이콘은 인물마다(intro.titles · intro.icons), 투자 묶음 제목만 모두 같다.
+    """자기소개 글 → 강좌 초안 문법(## 아이콘 제목 · 문단 · 중요한 문장 굵게 intro.bold, 형광펜은 쓰지 않는다). 제목 · 아이콘은 인물마다(intro.titles · intro.icons), 투자 묶음 제목만 모두 같다.
     글 안 빈 줄(\n\n) = 문단 나눔. 살림 숫자 문장은 money 기록에서 만들어 살림 묶음 첫 문단으로."""
     t = p["intro"]
     ti, ic = t.get("titles", {}), t.get("icons", {})
@@ -206,7 +207,12 @@ def intro_md(p):
         if key == "money":
             out += [money_line_intro(p["money"]), ""]
         out.append(t.get(key) or INVEST_LATER)
-    return "\n".join(out)
+    text = "\n".join(out)
+    for x in t.get("bold", []):   # 중요한 문장 = 굵게
+        if text.count(x) != 1:
+            sys.exit(f'[personas] {p["name"]} 굵게 할 문장이 글에 {text.count(x)}번: {x}')
+        text = text.replace(x, f"**{x}**")
+    return text
 
 
 def scene_html(p):
@@ -221,7 +227,7 @@ def scene_html(p):
 
 def one_intro(p):
     """자기소개 글 한 페이지 — 맨 위 장면 그림 + 머리(그림 · 이름 · 나이 · 성별 · 직업 · 사는 곳) + 강좌 글 모양 본문(기록 칸 전부를 묶음 글 넷에) + 성적 자리."""
-    head = (f'<div class="pc-head">{persona_avatar(p)}<div class="pc-name">'
+    head = (f'<div class="pc-head pc-head-in">{persona_avatar(p)}<div class="pc-name">'
             f'<b>{esc(p["name"])}{CROWN_BIG}</b>{head_intro(p)}</div></div>')
     slot = '<div class="pc-slot">모의투자 수익률 · 같은 기간 지수 · 보유 종목 · 최근 거래 — 정산 코드를 만든 뒤 이 자리에 (목업 자리 표시)</div>'
     _title, text = RC.render(intro_md(p), {})
