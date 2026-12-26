@@ -127,6 +127,9 @@ def _env(name):
 
 
 # ---------------------------------------------------------------- 시세
+THIN = 0.2   # 그날 봉이 빠진 종목이 이 몫을 넘으면 그날은 판정하지 않는다
+
+
 def daily(syms, d0, d1):
     px = yf.download(sorted(syms), start=(d0 - pd.Timedelta(days=160)).strftime("%Y-%m-%d"),
                      end=(d1 + pd.Timedelta(days=20)).strftime("%Y-%m-%d"), interval="1d",
@@ -794,6 +797,17 @@ def main():
     dif = adj.diff()
     cal = list(adj.index)
     days = [d for d in cal if d0 <= d <= d1 and (only is None or d.strftime("%Y-%m-%d") in only)]
+    # 그날 봉이 빠진 종목이 많으면(야후가 옛 표를 준 날) 그날과 그 뒤 날은 판정하지 않는다 — 줄이 거의 안 나온 채 판정한 날로 남지 않게
+    stocks = [r["ysym"] for r in u if r["ysym"] in adj]
+    thin = []
+    for d in days:
+        miss = int(adj.loc[d, stocks].isna().sum())
+        if miss > len(stocks) * THIN:
+            thin.append({"type": "thin", "day": d.strftime("%Y-%m-%d"), "miss": miss, "of": len(stocks)})
+            print(f"::warning::[판정 기록부] {d.date()} 일봉이 빠진 종목 {miss}/{len(stocks)} — 그날부터 판정하지 않음(다음 실행이 이어서)")
+            break
+    if thin:
+        days = [d for d in days if d.strftime("%Y-%m-%d") < thin[0]["day"]]
 
     # 줄(시계열) — 대상 · 위층 뺀 값 · 자기 등락
     lines = {}
@@ -1015,9 +1029,9 @@ def main():
     with open(a.out, "w", encoding="utf-8") as f:
         for r in rows:
             f.write(json.dumps({"type": "verdict", **r}, ensure_ascii=False, default=str) + "\n")
-        for x in after:
+        for x in after + thin:
             f.write(json.dumps(x, ensure_ascii=False) + "\n")
-    c = pd.Series([r["verdict"] for r in rows]).value_counts()
+    c = pd.Series([r["verdict"] for r in rows], dtype=object).value_counts()
     print(c.to_string())
     print("저장", a.out, len(rows), "줄 + 뒤 값", len(after))
 
