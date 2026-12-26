@@ -1,11 +1,13 @@
 """캐릭터 모의투자 하루 실행 — 한 시장의 오늘 재료로 체결 · 새 주문 · 기록.
 
-    python experiments/mock-invest/bots_run.py --data DIR --state DIR --market kr|us [--rules FILE] [--fx 1400] [--divs DIR]
+    python experiments/mock-invest/bots_run.py --data DIR --state DIR --market kr|us [--rules FILE] [--fx 1400] [--divs DIR] [--facts DIR]
 
 --data  = 간단 종목 실행 결과 폴더(<DIR>/kr · <DIR>/us — _lists.json · bench.json · <코드>.json)
 --state = 상태 폴더: wallets.json(지갑 · 대기 주문 — 고쳐 씀) · universe.json(거래 대상 — 달마다) · fx.json(날짜별 원/달러)
           records/<연>-<월>.jsonl(주문 · 체결 · 환전 · 세금 · 이자 … 덧붙임) · daily/<연>.jsonl(날마다 평가 줄, 덧붙임)
 --divs  = 한국 배당결정 공시 기록 폴더(quick-records 의 records/disclosure_docs/kr — dart_docs 가 쓴 <연>-<월>.jsonl). 미국 배당은 종목 파일의 dv 칸
+--facts = 재무 · 이익 전망 · 소식 · 업종 자금 저장값 폴더(bot_facts.py). 그 값을 쓰는 규칙이 있을 때만 읽는다
+          상태 폴더의 seen.json = 종목마다 마지막으로 본 실적 분기와 처음 본 날(새 실적을 알아보는 데 씀)
 새 수집 · AI 호출이 없다. 재료의 기준일이 그 시장 거래일이 아니거나 이미 정산한 날이면 아무것도 쓰지 않는다.
 """
 import argparse
@@ -16,6 +18,7 @@ import sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 EXP = os.path.dirname(HERE)
 sys.path[:0] = [HERE, EXP, os.path.join(EXP, "site-search")]
+import bot_facts  # noqa: E402
 import market_calendar  # noqa: E402
 import settle as S  # noqa: E402
 import strategy as T  # noqa: E402
@@ -80,7 +83,7 @@ def gone_codes(w, market, board, day, cal):
             if not board.fresh(c) and cal.add_sessions(market, d, S.GONE_SESSIONS) <= day}
 
 
-def run(data, state, market, rules, fx, cal=market_calendar, board_of=T.Board, divs=""):
+def run(data, state, market, rules, fx, cal=market_calendar, board_of=T.Board, divs="", facts="", facts_of=bot_facts.Facts):
     """돌려주는 값 = 요약 {"day", "skip" 또는 "wallets": n, "lines": n, …}."""
     board = board_of(data, market)
     day = board.day
@@ -99,6 +102,14 @@ def run(data, state, market, rules, fx, cal=market_calendar, board_of=T.Board, d
             uni.update({"line": new["line"], market: new[market]})
             _write(os.path.join(state, "universe.json"), uni)
     codes = uni.get(market) or []
+    seen = _read(os.path.join(state, "seen.json"), {})
+    if facts and any(T.needs_facts(r) for r in rules):
+        board.facts = facts_of(facts, board)
+        seen[market] = board.facts.track(seen.get(market) or {})
+    other, other_codes = None, []       # 이 시장을 보고 다른 시장 종목을 주문하는 규칙(lead)이 있을 때만
+    if any(r.get("lead") == market for r in rules):
+        other = board_of(data, "kr")
+        other_codes = uni.get("kr") or (T.universe({"kr": other}, fx) or {}).get("kr") or []
 
     past = _lines(os.path.join(state, "records"))
     traded = {x["code"] for x in past if x["kind"] == "매수" and x["mkt"] == market}
@@ -113,7 +124,13 @@ def run(data, state, market, rules, fx, cal=market_calendar, board_of=T.Board, d
             records.append({"day": day, "mkt": market, "id": w["id"], "kind": "재료 없음", "why": "거래 대상 목록을 만들지 못함"})
             summary["no_material"].append(w["id"])
         else:
-            orders = T.make_orders(rule, w, board, day, fx, codes, cal)
+            led = rule.get("lead") == market
+            b, cs, lead = (other, other_codes, board) if led else (board, codes, None)
+            orders = T.make_orders(rule, w, b, day, fx, cs, cal, lead)
+            why = T.lacks(rule, b, cs, lead) if led or (market in rule["markets"] and not rule.get("lead")) else None
+            if why and (led or T.due(rule, market, day, w["start"], cal, first=market not in w["done"])):
+                records.append({"day": day, "mkt": market, "id": w["id"], "kind": "재료 없음", "why": why})
+                summary["no_material"].append(w["id"])
         need = {c for c, p in w["pos"].items() if p["mkt"] == market} | {o["code"] for o in w["orders"] if o.get("mkt") == market}
         same = {c: board.close_on(c, p["last_day"]) for c, p in w["pos"].items() if p["mkt"] == market and p["last_day"] < day}
         mine = [x for x in past if x["id"] == w["id"] and x["mkt"] == market]
@@ -133,6 +150,8 @@ def run(data, state, market, rules, fx, cal=market_calendar, board_of=T.Board, d
         _append(os.path.join(state, "daily", f"{day[:4]}.jsonl"), daily)
         _write(os.path.join(state, "wallets.json"), wallets)
         _write(os.path.join(state, "fx.json"), hist)
+        if board.facts:
+            _write(os.path.join(state, "seen.json"), seen)
     return summary
 
 
@@ -144,6 +163,7 @@ def main():
     ap.add_argument("--rules", default=os.path.join(HERE, "rules_sample.json"))
     ap.add_argument("--fx", type=float)
     ap.add_argument("--divs", default="")
+    ap.add_argument("--facts", default="")
     a = ap.parse_args()
     fx = a.fx
     if not fx:
@@ -152,7 +172,7 @@ def main():
     if not fx:
         print("::error::[bots] 원/달러를 읽지 못해 오늘은 정산하지 않음")
         return 0
-    out = run(a.data, a.state, a.market, _read(a.rules, {}).get("rules") or [], fx, divs=a.divs)
+    out = run(a.data, a.state, a.market, _read(a.rules, {}).get("rules") or [], fx, divs=a.divs, facts=a.facts)
     print("[bots]", json.dumps(out, ensure_ascii=False))
     return 0
 

@@ -538,7 +538,7 @@ def settle(wallet, market, day, closes, fx, orders=(), flows=(), same_day=None, 
         for o in orders:
             w["seq"] += 1
             w["orders"].append({**o, "day": day, "no": w["seq"]})
-            log("주문", no=w["seq"], **{k: v for k, v in o.items() if k != "mkt"})
+            log("주문", no=w["seq"], **o)       # mkt = 그 주문의 시장(미국을 보고 한국 종목을 주문하면 kr)
 
     w["done"][market] = day
     log("평가", **value(w, fx))
