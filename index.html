@@ -8,6 +8,9 @@
     <!-- 내린 화면 표시(html.nf-scrolled) = 고정 제목 줄 아래 선을 내렸을 때만 화면 끝까지 그린다(CSS). 맨 앞 독립 스크립트 — 뒤 스크립트가 멈춰도 돈다.
          홈 화면 앱 · 뒤로 가기로 돌아온 화면(pageshow)에서도 다시 잰다. 스크롤 값 = 창 · 문서 둘 중 큰 것 -->
     <script>(function () { var h = document.documentElement; function m() { var y = Math.max(window.pageYOffset || 0, h.scrollTop || 0, document.body ? document.body.scrollTop : 0); h.classList.toggle('nf-scrolled', y > 0); } m(); window.addEventListener('scroll', m, { passive: true }); document.addEventListener('scroll', m, { passive: true, capture: true }); window.addEventListener('pageshow', m); window.addEventListener('load', m); document.addEventListener('DOMContentLoaded', m); })();</script>
+    <!-- 홈 화면 아이콘으로 열 때 = 고른 홈(MY 설정 `홈 첫 화면` · 미국 | 한국 스위치, as-home-mkt)으로 넘긴다. 아이콘의 시작 주소는 하나라 고른 홈과 다를 수 있다.
+         앱을 켠 첫 화면 한 번만(sessionStorage), 그 화면이 미국 홈 · 한국 홈일 때만. 브라우저로 연 주소는 넘기지 않는다. 고른 적이 없으면 그대로 -->
+    <script>(function () { try { var sa = navigator.standalone === true || (window.matchMedia ? window.matchMedia('(display-mode: standalone)').matches : false); if (!sa || sessionStorage.getItem('as-home-go')) return; sessionStorage.setItem('as-home-go', '1'); var p = localStorage.getItem('as-home-mkt'), at = location.pathname, to = p === 'kr' ? '/p/korea.html' : p === 'us' ? '/' : ''; if (!to || at === to) return; if (at === '/' || at === '/p/korea.html') location.replace(to); } catch (e) {} })();</script>
     <title><data:view.title.escaped/></title>
     <!-- 홈 · 목록 페이지는 Blogger 가 목록 속 글 그림을 og:image 로 먼저 단다 → 로고를 그보다 앞에 -->
     <b:if cond='data:view.isMultipleItems'>
@@ -5215,14 +5218,14 @@ body, body * { word-break: normal !important; overflow-wrap: break-word !importa
         if (hasBar) {
           /* 스위치: 지금 화면(aria-current)이 아닌 쪽 하나만, 국기 + 이름. 지금 화면 표시가 없으면(글 보기 등) 첫째(미국 = 홈)를 지금으로 본다 */
           /* 고른 홈 기억.
-             한국 홈을 열거나 미국 · 한국 버튼(스위치 · 서랍)을 누르면 그 시장을 브라우저에 적는다. 미국 홈(/)을 그냥 여는 것만으로는 바꾸지 않는다.
+             미국 · 한국 버튼(스위치 · 서랍)을 누르거나 MY 설정의 `홈 첫 화면` 을 고르면 그 시장을 브라우저에 적는다. 홈을 그냥 여는 것만으로는 바꾸지 않는다 — 고른 것이 열 때마다 덮어쓰이지 않게.
+             홈 화면 아이콘으로 열 때는 고른 홈으로 넘긴다(머리의 스크립트, build_theme.py).
              시장 화면이 아닌 곳(글 · 종목 · 전망)에서는 기억이 한국이면 홈으로 가는 링크(로고 · 홈으로 버튼)를 한국 홈으로, 스위치는 미국으로.
              기억을 못 읽으면(사생활 보호 창 등) 미국 홈 */
           var HOME_KEY = 'as-home-mkt';
           var homePref = ''; try { homePref = localStorage.getItem(HOME_KEY) || ''; } catch (e) {}
           function setHomePref(m) { try { localStorage.setItem(HOME_KEY, m); } catch (e) {} }
           var onBar = barLinks.filter(function (a) { return a.getAttribute('aria-current') === 'page'; })[0];
-          if (onBar && onBar.getAttribute('data-flag') === 'kr') setHomePref('kr');
           var prefBar = barLinks.filter(function (a) { return a.getAttribute('data-flag') === homePref; })[0];
           var curBar = onBar || prefBar || barLinks[0];
           if (!onBar && prefBar && prefBar !== barLinks[0]) {
