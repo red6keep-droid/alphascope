@@ -2482,7 +2482,8 @@ body, body * { word-break: normal !important; overflow-wrap: break-word !importa
       this.full = true; this.on.ma[200] = this.on.ma[200] || false; this.n = Math.min(this.unit === 'D' ? 120 : VIEW[this.unit] * 2, this.bars.length); this.fresh = true;
     } else {
       this.ph.parentNode.insertBefore(this.root, this.ph); this.root.style.minHeight = this.minH || ''; this.ph.remove(); this.ov.remove(); document.documentElement.style.overflow = '';
-      this.full = false; this.menu = false; if (this.small) { this.on = this.small.on; this.maOn = this.small.maOn; } this.on.boll = false; this.on.ma[200] = false; this.on.lower = 'vol';   // 닫으면 지표 = 기본 this.n = Math.min(VIEW[this.unit], this.bars.length); this.end = this.bars.length;
+      this.full = false; this.menu = false; if (this.small) { this.on = this.small.on; this.maOn = this.small.maOn; } this.on.boll = false; this.on.ma[200] = false; this.on.lower = 'vol';   // 닫으면 지표 = 기본
+      this.n = Math.min(VIEW[this.unit], this.bars.length); this.end = this.bars.length; this.fresh = true;   // 전체 화면에서 줄이거나 넘겨 본 것을 작은 화면에 남기지 않는다 — 처음 크기 · 최신 봉으로
     }
     this.cross = null; this.topBar(); this.draw();
   };
