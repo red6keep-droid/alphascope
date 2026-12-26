@@ -2153,7 +2153,7 @@ TC_FIT_JS = ("<script>(function(){if(window.__tcfit)return;window.__tcfit=1;"
              "if(document.readyState!=='loading')setTimeout(fit,0);else document.addEventListener('DOMContentLoaded',fit);})();</script>")
 
 
-def trend_card(title, labels, series, fmt, legend_note="", height=TREND_H, bare=False, ends_only=False, end_right=True, small_end=False, legend_plain=False, scroll_px=0, point_ticks=False, dots_all=False, step=46, label_last=None, pops=None, pop_dates=None, end_updown=False, fit=False, marks=()):   # point_ticks = 넘겨 보기에서 점(날 · 주)마다 연한 회색 세로 기준선   # 선 굵기 · 점선 · 끝 값 = 종목 페이지 line_chart 와 같게(2 · 1 · 6 5 · 13/17 · 점 3/2 · 최신 점 5/4 — 정수 px, 2026-11-07 0-5)
+def trend_card(title, labels, series, fmt, legend_note="", height=TREND_H, bare=False, ends_only=False, end_right=True, small_end=False, legend_plain=False, scroll_px=0, point_ticks=False, dots_all=False, step=46, label_last=None, pops=None, pop_dates=None, end_updown=False, fit=False, marks=(), marks_below=()):   # point_ticks = 넘겨 보기에서 점(날 · 주)마다 연한 회색 세로 기준선   # 선 굵기 · 점선 · 끝 값 = 종목 페이지 line_chart 와 같게(2 · 1 · 6 5 · 13/17 · 점 3/2 · 최신 점 5/4 — 정수 px, 2026-11-07 0-5)
     """흐름을 보는 선 그래프 흰 카드.
     labels = 가로축 이름(오래된 것 → 최신, 최신 오른쪽 P164). series = [(이름, 값 목록(None 허용), 색, 모양)] 모양 = "solid" · "dash"(비교 대상 · 기준선) · "step" · "stepdash"(계단 점선 — 기준금리).
     첫 계열이 주인공. 점선 계열은 범례에서 `비교 대상 : 이름`.
@@ -2165,7 +2165,7 @@ def trend_card(title, labels, series, fmt, legend_note="", height=TREND_H, bare=
       pops = 점마다 말풍선 글(누르면 그 점 위에 뜸 · 다른 곳 누르면 닫힘). 말풍선 = 흰 바탕 · 외곽선 #E2E8F0 · 옅은 그림자 · 숫자 14 · 높이 26 · 모서리 8(봉차트 정보 창과 같은 꼴, 12-15).
       end_updown = 마지막 값 숫자를 증감 색으로(오름 빨강 · 내림 파랑 · 0 검정, 12-15 MY 자산 흐름).
       pop_dates = 점마다 날짜 글 — 누르면 세로 가이드선 + 가로축 자리에 검은 날짜 꼬리표(봉차트 십자선과 같은 꼴, 12-15).
-      marks = 촘촘한 선에서 이 점 번호들에도 작은 점 + 값(12 보통 · 검정) — 위쪽 선은 점 위, 아래쪽 선은 점 아래 (12-19 MY 투자 분석 `1달 뒤 · 2달 뒤`).
+      marks = 촘촘한 선에서 이 점 번호들에도 작은 점 + 값(12 보통 · 검정) — 위쪽 선은 점 위, 아래쪽 선은 점 아래 (12-19 MY 투자 분석 `1달 뒤 · 2달 뒤`). marks_below = marks 가운데 값을 늘 점 아래에 둘 번호(하락해 내려온 점 — 위에 두면 선과 겹침).
       fit = 점이 적어 그림이 카드보다 좁으면 카드 폭에 꽉 차게 — 화면에 놓인 뒤 TC_FIT_JS 가 점 간격을 넓힌다(점 · 숫자 · 말풍선 · 날짜 함께). 넓으면 그대로 넘겨 보기 (12-16 MY 자산 흐름 월별)."""
     n = len(labels)
     vals = [v for _, xs, _, _ in series for v in xs if v is not None]
@@ -2287,7 +2287,7 @@ def trend_card(title, labels, series, fmt, legend_note="", height=TREND_H, bare=
             for j, (yy, v, col) in enumerate(its):
                 dots += (f'<span style="position:absolute;left:calc({P(i):.2f}% - 3px);top:{yy - 3:.1f}px;width:6px;height:6px;box-sizing:border-box;border-radius:50%;'
                          f'background:#fff;border:2px solid {col};"></span>')
-                labs += (f'<span style="position:absolute;left:calc({P(i):.2f}% - 40px);width:80px;text-align:center;top:{yy - 22 if j == 0 else yy + 5:.1f}px;'
+                labs += (f'<span style="position:absolute;left:calc({P(i):.2f}% - 40px);width:80px;text-align:center;top:{yy - 22 if j == 0 and i not in marks_below else yy + 5:.1f}px;'
                          f'font-size:12px;line-height:17px;font-weight:400;white-space:nowrap;color:#111;">{esc(fmt(v))}</span>')
         end_w = max([text_px(fmt(e[2]), 13) for e in ends] + [0]) + 13 if end_right else 0   # 큰 끝 점 반지름 5 + 점 ~ 숫자 8   # 끝 점 오른쪽 숫자 칸 (점 ~ 숫자 8)
         for k, i, v, col in sorted(ends, key=lambda e: y(e[2])):   # 끝 값 숫자 — 위에서부터, 겹치면 아래로
