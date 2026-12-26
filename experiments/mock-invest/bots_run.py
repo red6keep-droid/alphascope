@@ -83,8 +83,9 @@ def gone_codes(w, market, board, day, cal):
             if not board.fresh(c) and cal.add_sessions(market, d, S.GONE_SESSIONS) <= day}
 
 
-def run(data, state, market, rules, fx, cal=market_calendar, board_of=T.Board, divs="", facts="", facts_of=bot_facts.Facts, etf_of=bot_facts.etf_files):
-    """돌려주는 값 = 요약 {"day", "skip" 또는 "wallets": n, "lines": n, …}."""
+def run(data, state, market, rules, fx, cal=market_calendar, board_of=T.Board, divs="", facts="", facts_of=bot_facts.Facts, etf_of=bot_facts.etf_files, hold=None):
+    """돌려주는 값 = 요약 {"day", "skip" 또는 "wallets": n, "lines": n, …}.
+    hold = 보유 종목 지갑(hold_run.Hold) — 지갑마다 시작 금액이 다르고 그날 입금 · 출금이 있다. 없으면 모의투자(모두 10억 원)."""
     board = board_of(data, market)
     day = board.day
     if not day or not cal.is_session(market, day):
@@ -122,7 +123,7 @@ def run(data, state, market, rules, fx, cal=market_calendar, board_of=T.Board, d
     paid = dividends(market, board, day, traded, divs, cal)
     records, daily, summary = [], [], {"day": day, "market": market, "wallets": 0, "orders": 0, "fills": 0, "divs": 0, "gone": 0, "no_material": []}
     for rule in rules:
-        w = wallets.get(rule["id"]) or S.new_wallet(rule["id"], day, credit=bool(rule.get("credit")))
+        w = wallets.get(rule["id"]) or S.new_wallet(rule["id"], day, credit=bool(rule.get("credit")), **({"krw": hold.start(rule)} if hold else {}))
         if w["done"].get(market, "") >= day or w.get("end"):
             continue
         if not codes:
@@ -142,7 +143,9 @@ def run(data, state, market, rules, fx, cal=market_calendar, board_of=T.Board, d
         mine = [x for x in past if x["id"] == w["id"] and x["mkt"] == market]
         got = [{**d, "qty": S.held_on(mine, d["code"], d["ex"])} for d in paid]
         w, lines = S.settle(w, market, day, board.closes(need), fx, orders=orders, same_day=same, fx_hist=hist, cal=cal,
-                            divs=got, gone=gone_codes(w, market, board, day, cal))
+                            divs=got, gone=gone_codes(w, market, board, day, cal), flows=hold.flows(w, rule, market, day, fx) if hold else ())
+        if hold:
+            hold.after(w, rule, lines, fx)
         wallets[w["id"]] = w
         daily += [x for x in lines if x["kind"] == "평가"]
         records += [x for x in lines if x["kind"] != "평가"]

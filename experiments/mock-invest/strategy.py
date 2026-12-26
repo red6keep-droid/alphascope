@@ -274,7 +274,11 @@ def best_orders(rule, wallet, board, equity, fx, cal, waiting):
     top, got = found
     memo = " · ".join(f"{'한국' if k == 'kr' else '미국'} 지수 {rule['pick']['best']}거래일 {v:+.1f}%" for k, v in got.items())
     if code in wallet["pos"]:
-        return [] if top == m else [{"mkt": m, "code": code, "side": "sell", "qty": wallet["pos"][code]["qty"], "why": memo}]
+        if top != m:
+            return [{"mkt": m, "code": code, "side": "sell", "qty": wallet["pos"][code]["qty"], "why": memo}]
+        rate = fx if m == "us" else 1
+        more = int((wallet["krw"] + wallet["usd"] * fx) * (1 - (S.FX_COST if m == "us" else 0)) / (1 + S.FEE[m]) // (board.file(code)["c"] * rate))
+        return [{"mkt": m, "code": code, "side": "buy", "qty": more, "why": "넣은 금액으로 추가 매수", "etf": True}] if rule.get("topup") and more > 0 and due({"when": "monthly"}, m, board.day, wallet["start"], cal) else []
     if top != m or wallet["pos"]:       # 다른 나라 펀드가 아직 매도되지 않았으면 다음 정산 날로
         return []
     qty = int(equity * rule["size"]["etf"] / 100 // (board.file(code)["c"] * (fx if m == "us" else 1)))
@@ -411,6 +415,57 @@ def pick(rule, board, codes, lead=None):
     return [(c, f) for _, _, c, f in out[:p.get("top") or len(out)]]
 
 
+def markets_now(rule, wallet, equity):
+    """지금 매수하는 시장 — rule["us_from"] 금액에 못 미치고 미국 종목이 없으면 한국만(작은 지갑)."""
+    ms = rule["markets"]
+    if rule.get("us_from") and equity < rule["us_from"] and not any(p["mkt"] == "us" for p in wallet["pos"].values()):
+        return [x for x in ms if x != "us"]
+    return ms
+
+
+def grown(rule, equity):
+    """rule["grow"] = [[금액, 종목 수]] — 내 돈이 그 금액을 넘으면 고르는 종목 수를 늘린다."""
+    for amount, top in rule.get("grow") or []:
+        if equity >= amount:
+            rule = {**rule, "pick": {**rule["pick"], "top": top}}
+    return rule
+
+
+def affordable(rule, board, codes, held, equity, share, rate):
+    """rule["afford"] — 한 종목 몫으로 1주를 살 수 있는 종목만 남긴다(가진 종목은 그대로). 몫을 미리 알 수 없는 규칙은 그대로."""
+    size, n = rule["size"], rule["pick"].get("top")
+    per = {"equal": equity * share / n if n else None, "cash": equity * share / n if n else None,
+           "pct": equity * size.get("pct", 0) / 100, "fixed": size.get("amount"),
+           "mix": equity * size.get("stock", 0) / 100}.get(size["kind"])
+    if not rule.get("afford") or not per:
+        return codes
+    return [c for c in codes if c in held or (board.fresh(c) and board.file(c)["c"] * rate <= per)]
+
+
+def cash_orders(rule, wallet, board, day, fx, picks, held, ms, room, busy):
+    """들어와 있는 현금으로 매수(size "cash") — 고른 종목 가운데 가장 적게 가진 종목부터 size["n"]개, 1주 가격이 몫보다 크면 다음 종목.
+    rule["turn"] 이 있으면 시작한 달부터 달마다 시장을 번갈아 매수한다."""
+    m, n = board.m, rule["size"].get("n", 1)
+    if rule.get("turn") and len(ms) > 1:
+        k = (int(day[:4]) - int(wallet["start"][:4])) * 12 + int(day[5:7]) - int(wallet["start"][5:7])
+        if ms[k % len(ms)] != m:
+            return []
+    rate = fx if m == "us" else 1
+    cash = wallet["krw"] + wallet["usd"] * fx
+    per = cash * (1 - (S.FX_COST if m == "us" else 0)) / (1 + S.FEE[m]) / n
+    have = lambda c: held[c]["qty"] * board.file(c)["c"] if c in held else 0  # noqa: E731
+    out = []
+    for code, memo in sorted(picks, key=lambda x: have(x[0])):
+        qty = int(per // (board.file(code)["c"] * rate))
+        if code in busy or qty <= 0 or (code not in held and room <= 0):
+            continue
+        room -= code not in held
+        out.append({"mkt": m, "code": code, "side": "buy", "qty": qty, "why": memo})
+        if len(out) == n:
+            break
+    return out
+
+
 def make_orders(rule, wallet, board, day, fx, codes, cal, lead=None):
     """이 규칙이 오늘 이 시장에 내는 주문 목록. 재료가 없으면 빈 목록.
     lead = 방금 마감한 다른 시장의 재료(rule["lead"]) — 그 값을 보고 board 시장의 종목을 매수하는 주문만 낸다. 매도는 board 시장 정산 때."""
@@ -428,10 +483,14 @@ def make_orders(rule, wallet, board, day, fx, codes, cal, lead=None):
             orders.append({"mkt": m, "code": code, "side": "sell", "qty": qty, "why": memo, **({"mark": mark} if mark else {})})
 
     equity = S.value(wallet, fx)["equity"]
+    rule, ms = grown(rule, equity), markets_now(rule, wallet, equity)
+    if m not in ms and not held:
+        return []
     if rule["pick"].get("best"):
         return best_orders(rule, wallet, board, equity, fx, cal, wallet["orders"])
     is_open = gate(rule, board)
-    today = not lead and due(rule, m, day, wallet["start"], cal, first=m not in wallet["done"])
+    today = not lead and (due(rule, m, day, wallet["start"], cal, first=m not in wallet["done"])
+                          or bool(rule.get("start_pick")) and m not in wallet["done"])
     for code, p in held.items() if not lead else ():
         if not board.fresh(code):
             continue
@@ -481,19 +540,21 @@ def make_orders(rule, wallet, board, day, fx, codes, cal, lead=None):
         return orders
     if bool(rule.get("lead")) != bool(lead):
         return orders
-    if not lead and not today:
+    top = bool(not lead and not today and rule.get("topup") and due({"when": "monthly"}, m, day, wallet["start"], cal))
+    if not lead and not today and not top:      # top = 고르는 날이 아닌 달의 첫 거래일 — 넣은 금액으로 지금 가진 종목만 추가 매수
         return orders
-    if lacks(rule, board, codes, lead):
+    if not top and lacks(rule, board, codes, lead):
         return orders
-    picks = pick(rule, board, codes, lead)
+    share = (rule.get("alloc") or {}).get(m, 1 / len(ms))
+    picks = ([(c, "넣은 금액으로 추가 매수") for c in held if board.fresh(c)] if top
+             else pick(rule, board, affordable(rule, board, codes, held, equity, share, rate), lead))
     names = {c for c, _ in picks}
-    if any(ex["kind"] == "dropped" for ex in rule.get("exit") or []):
+    if not top and any(ex["kind"] == "dropped" for ex in rule.get("exit") or []):
         for code, p in held.items():
             if code not in names:
                 sell(code, p["qty"], "고른 목록에서 빠짐")
 
     size = rule["size"]
-    share = (rule.get("alloc") or {}).get(m, 1 / len(rule["markets"]))
     room = (rule.get("max") or 10 ** 6) - len((set(wallet["pos"]) | waiting) - freed)
     if rule.get("each"):
         here = (set(held) | {o["code"] for o in wallet["orders"] if o.get("mkt") == m}) - freed
@@ -504,13 +565,15 @@ def make_orders(rule, wallet, board, day, fx, codes, cal, lead=None):
         if v is None:
             return orders
         level = next(k for top, k in size["levels"] if top is None or v <= top)
+    if size["kind"] == "cash" and m in wallet["done"]:      # 첫 정산 날에는 같은 금액으로 나눠 담고, 그 뒤로는 들어온 현금으로
+        return orders + cash_orders(rule, wallet, board, day, fx, picks, held, ms, room, waiting | selling)
     caps = sum(board.value(c, "cap") or 0 for c, _ in picks) or 1
     for code, memo in picks:
         if code in waiting or code in selling:
             continue
         price = board.file(code)["c"] * rate
         have = held[code]["qty"] * price if code in held else 0
-        if size["kind"] == "equal":
+        if size["kind"] in ("equal", "cash"):
             target = equity * share / max(1, len(picks))
         elif size["kind"] == "cap":
             target = equity * share * (board.value(code, "cap") or 0) / caps
@@ -522,7 +585,7 @@ def make_orders(rule, wallet, board, day, fx, codes, cal, lead=None):
             target, memo = equity * level / max(1, len(picks)), f"지수 움직임이 1년 평균의 {v:.2f}배 · 자산의 {level * 100:.0f}%"
         elif size["kind"] == "goal":
             d0 = held[code]["day0"] if code in held else day
-            target = size["step"] * ((int(day[:4]) - int(d0[:4])) * 12 + int(day[5:7]) - int(d0[5:7]) + 1)
+            target = size.get("base", 0) + size["step"] * ((int(day[:4]) - int(d0[:4])) * 12 + int(day[5:7]) - int(d0[5:7]) + 1)
         else:
             if code in held and not size.get("add"):
                 continue
@@ -532,7 +595,7 @@ def make_orders(rule, wallet, board, day, fx, codes, cal, lead=None):
         if not rule.get("over20"):
             target = min(target, equity * ONE_STOCK_MAX)
         qty = int((target - have) // price)
-        if qty < 0 and rule.get("trim"):
+        if qty < 0 and rule.get("trim") and not top:
             sell(code, -qty, "비율 맞추기")
         elif qty > 0 and (code in held or room > 0):
             room -= code not in held
