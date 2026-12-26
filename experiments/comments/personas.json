@@ -1312,7 +1312,7 @@
   {
    "id": "char-13",
    "name": "새벽수산시장",
-   "avatar": "p11",
+   "avatar": "m13",
    "sex": "남",
    "age": 55,
    "job": "식자재 유통회사 대표",
@@ -1422,7 +1422,7 @@
   {
    "id": "char-14",
    "name": "보리차한잔",
-   "avatar": null,
+   "avatar": "m14",
    "sex": "여",
    "age": 39,
    "job": "전업주부 (전 은행 창구 직원)",
@@ -1532,7 +1532,7 @@
   {
    "id": "char-15",
    "name": "춘천수채화",
-   "avatar": "j12",
+   "avatar": "m15",
    "sex": "여",
    "age": 68,
    "job": "은퇴한 초등학교 교사",
@@ -1642,7 +1642,7 @@
   {
    "id": "char-16",
    "name": "새벽코딩",
-   "avatar": null,
+   "avatar": "m16",
    "sex": "남",
    "age": 31,
    "job": "스타트업 백엔드 개발자",
@@ -1754,7 +1754,7 @@
   {
    "id": "char-17",
    "name": "밤배달라이더",
-   "avatar": null,
+   "avatar": "m17",
    "sex": "남",
    "age": 27,
    "job": "배달 기사",
@@ -1862,7 +1862,7 @@
   {
    "id": "char-18",
    "name": "청송사과밭",
-   "avatar": null,
+   "avatar": "m18",
    "sex": "여",
    "age": 58,
    "job": "사과 과수원 농부",
@@ -1968,7 +1968,7 @@
   {
    "id": "char-19",
    "name": "페달밟는고2",
-   "avatar": null,
+   "avatar": "m19",
    "sex": "남",
    "age": 17,
    "job": "고등학교 2학년",
@@ -2069,7 +2069,7 @@
   {
    "id": "char-20",
    "name": "일정표장인",
-   "avatar": null,
+   "avatar": "m20",
    "sex": "여",
    "age": 42,
    "job": "대기업 마케팅 차장",
@@ -2179,7 +2179,7 @@
   {
    "id": "char-21",
    "name": "동탄영업맨",
-   "avatar": null,
+   "avatar": "m21",
    "sex": "남",
    "age": 34,
    "job": "중견기업 영업 대리",
@@ -2289,7 +2289,7 @@
   {
    "id": "char-22",
    "name": "부천분식집",
-   "avatar": null,
+   "avatar": "m22",
    "sex": "여",
    "age": 49,
    "job": "분식집 사장",
@@ -2395,7 +2395,7 @@
   {
    "id": "char-23",
    "name": "붓글씨아저씨",
-   "avatar": null,
+   "avatar": "m23",
    "sex": "남",
    "age": 57,
    "job": "아파트 경비원 (전 인쇄소 사장)",
@@ -2501,7 +2501,7 @@
   {
    "id": "char-24",
    "name": "가위손원장",
-   "avatar": null,
+   "avatar": "m24",
    "sex": "여",
    "age": 46,
    "job": "미용실 원장",

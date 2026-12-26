@@ -6,7 +6,8 @@
   avatars_src/sheet_food.webp    → output/avatars/f01~f12.webp  (음식 — 주먹밥 · 식빵 · 만두 · 아보카도 · 딸기 · 포도 · 푸딩 · 도넛 · 고구마 · 버섯 · 브로콜리 · 우유, 11-29)
   avatars_src/sheet_plant.webp   → output/avatars/g01~g12.webp  (식물 — 해바라기 · 튤립 · 선인장 · 네잎클로버 · 벚꽃 · 다육이 · 단풍잎 · 도토리 · 솔방울 · 연꽃 · 장미 · 새싹 화분, 11-29)
   avatars_src/sheet_job.webp     → output/avatars/j01~j12.webp  (직업 — 군인 · 농부 · 의사 · 투자자 · 기사 · 요리사 · 소방관 · 경찰 · 조종사 · 과학자 · 건설 노동자 · 화가, 12-24)
-  avatars_src/sheet_member1.webp → output/avatars/m01~m12.webp  (가상 회원 — 번호 = personas.json 의 char-01 ~ 12, 회원이 고르는 그림이 아님, 12-26)
+  avatars_src/sheet_member1.webp → output/avatars/m01~m12.webp  (가상 회원 — 번호 = personas.json 의 char 번호, 회원이 고르는 그림이 아님, 12-26)
+  avatars_src/sheet_member2.webp → output/avatars/m13~m24.webp
 
 순서 = 왼쪽 위부터 줄마다 왼쪽 → 오른쪽. 원 지름은 가로 폭으로 잡는다(귀 · 뿔 · 왕관이 원 위로 나온 그림이 있어 세로 폭은 믿지 않음).
 (수정 모음 P631).
@@ -72,13 +73,13 @@ def cut(sheet, prefix):
         sq.resize((SIZE, SIZE), Image.LANCZOS).save(os.path.join(OUT, f"{prefix}{i:02d}.webp"), quality=90)
 
 
-def cut_oval(sheet, prefix, start=1):
-    """가상 회원 판 — 원이 가로로 조금 넓게 그려진 그림. 칸마다 가로 · 세로를 따로 재서 정사각으로 맞춘다. 번호는 start 부터."""
+def cut_oval(sheet, prefix, start=1, cols=4, lines=3):
+    """가상 회원 판 — 원이 가로로 조금 넓게 그려진 그림. 칸마다 가로 · 세로를 따로 재서 정사각으로 맞춘다. 번호는 start 부터, cols × lines 칸."""
     im = Image.open(os.path.join(SRC, sheet)).convert("RGB")
     rows = {}
     for b in blobs(im):
-        row = rows.setdefault(int((b[1] + b[3]) / 2 * 3 // im.height), {})
-        k = int((b[0] + b[2]) / 2 * 4 // im.width)
+        row = rows.setdefault(int((b[1] + b[3]) / 2 * lines // im.height), {})
+        k = int((b[0] + b[2]) / 2 * cols // im.width)
         o = row.get(k)
         row[k] = b if o is None else [min(o[0], b[0]), min(o[1], b[1]), max(o[2], b[2]), max(o[3], b[3])]
     n = start
@@ -124,7 +125,8 @@ def main():
     cut("sheet_plant.webp", "g")
     cut("sheet_job.webp", "j")
     assert cut_oval("sheet_member1.webp", "m") == 12
-    print("72개 →", OUT)
+    assert cut_oval("sheet_member2.webp", "m", 13) == 12
+    print("84개 →", OUT)
 
 
 if __name__ == "__main__":
