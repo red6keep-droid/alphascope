@@ -126,7 +126,7 @@ def tabbar(here="my", signed=True):
     my_page = "mock_my-page.html" if signed else EMPTY_PAGE
     a = lambda k, h, ic, n, s, vb="0 0 24 24": (f"<a data-set='{s}' data-tab='{k}' href='{h}'><svg xmlns='http://www.w3.org/2000/svg' viewBox='{vb}' fill='none' stroke='currentColor' "
                                                  f"stroke-linecap='round' stroke-linejoin='round' aria-hidden='true' stroke-width='2'>{ic}</svg><span>{n}</span></a>")
-    nav = re.sub(r"<a data-tab='people'.*?</a>", a("my", my_page, ICON_MY, "MY", "a"), nav, flags=re.S)
+    nav = re.sub(r"<a data-tab='(?:people|my)'.*?</a>", a("my", my_page, ICON_MY, "MY", "a"), nav, flags=re.S)
     nav = re.sub(r"<a data-tab='(report|stock|forecast)'", r"<a data-set='a' data-tab='\1'", nav)
     b = (a("my", my_page, ICON_MY, "MY", "b") + a("invest", INVEST_PAGE if signed else INVEST_START, ICON_INVEST, "모의투자", "b", "0 0 16 16")
          + a("myfc", FC_PAGE if signed else FC_PAGE_EMPTY, dk.ICON_GLYPHS["target"], "내 전망", "b", "0 0 16 16")
