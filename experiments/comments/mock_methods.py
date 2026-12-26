@@ -148,6 +148,13 @@ def tail_h(icon, text):
     return f'<div class="pm-h">{dk.solid_icon(icon, "#6B7280")}<span>{text}</span></div>'
 
 
+def scene_html(m):
+    """투자법 페이지 맨 위 그림(좌우 화면 끝까지 · 인물 페이지 장면 그림과 같은 틀) — output/methods/<id>.webp 가 있는 투자법만."""
+    if not os.path.exists(os.path.join(HERE, "output", "methods", f'{m["id"]}.webp')):
+        return ""
+    return f'<div class="pc-scene"><img src="methods/{esc(m["id"])}.webp" alt="" class="is-on"></div>'
+
+
 def one(m, p, doc, urls):
     """투자법 한 페이지."""
     hold = p["hold"]
@@ -160,7 +167,7 @@ def one(m, p, doc, urls):
     refs = f'<div class="pc-text">{RC.render("# 글" + chr(10) + chr(10) + "## 📌 자료 및 출처" + chr(10) + chr(10) + chr(10).join("- " + r for r in m["refs"]), {})[1].replace("border-top:1px dashed #CBD5E1;", "")}</div>'   # 강좌 `자료 및 한계` 와 같은 꼴(점선 없음) — 접지 않음
     spec = spec_card(m, doc["spec_heads"])
     summary = f'<div class="pm-sum">{phrases(MCH.updown(esc(m["one"])))}</div>'   # 한 줄 요약 = 정의 문단 뒤 · 첫 소제목 앞
-    return (f'<section class="pc-one" data-pc="{esc(m["id"])}"><div class="pm-title">{esc(m["name"])}{by_html(m)}</div>'
+    return (f'<section class="pc-one" data-pc="{esc(m["id"])}">{scene_html(m)}<div class="pm-title">{esc(m["name"])}{by_html(m)}</div>'
             f'{draft_html(m, spec, summary)}{who}{study}'
             f'{refs}</section>')
 

@@ -85,6 +85,7 @@ KO = {
     "persona_char-23": "붓글씨아저씨 — 방에서 붓으로 가로획을 긋는 장면",
     "persona_char-25": "텃밭상추 — 방의 커튼을 양쪽으로 열며 돌아보고 미소 짓는 장면",
     "persona_char-07": "새벽택시 — 새벽 거리에서 흰 천으로 자기 택시를 닦으며 미소 짓는 장면",
+    "method_char-25": "가치 투자 — 놋쇠 양팔 저울에서 작고 낡은 나무 상자가 큰 선물 상자보다 무겁게 내려간 정물(사람 없음)",
     "persona_char-15": "춘천수채화 — 창가 책상에서 손 편지를 쓰다 창밖을 보며 웃는 장면(창밖에서 들여다보는 구도)",
     "persona_char-19": "페달밟는고2 — 자전거로 바닷가에 도착해 한 팔을 번쩍 든 장면(부드러운 동화 삽화풍 · 인물 디자인 기준 그림)",
     # 모의투자 아이콘
@@ -249,6 +250,10 @@ def rows():
     for f in sorted(glob.glob(os.path.join(HERE, "comments", "output", "personas", "*.webp"))):
         k = os.path.basename(f)[:-5]
         add("캐릭터 소개 장면 그림", "장면", KO.get("persona_" + k, ""), "캐릭터 자기소개 글 머리 줄 아래(mock_personas.scene_html)", f"experiments/comments/output/personas/{k}.webp", "", f)
+    # 8-2 투자법 상단 그림 — 투자법마다 한 장(사람 없는 상징 물건), 아직 발행 주소 없음
+    for f in sorted(glob.glob(os.path.join(HERE, "comments", "output", "methods", "*.webp"))):
+        k = os.path.basename(f)[:-5]
+        add("투자법 상단 그림", "장면", KO.get("method_" + k, ""), "시장의 투자법들 한 페이지 맨 위(mock_methods.scene_html)", f"experiments/comments/output/methods/{k}.webp", "", f)
     # 9 전망 등급 · 배역
     G = os.path.join(HERE, "my-forecast", "output", "grade")
     for f in sorted(glob.glob(os.path.join(G, "g[1-8].png"))) + sorted(glob.glob(os.path.join(G, "cast_[1-8].webp"))):
