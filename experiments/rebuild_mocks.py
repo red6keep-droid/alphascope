@@ -62,6 +62,7 @@ JOBS = [
     ("디자인 샘플 · 아이콘 라벨", ["experiments/design-samples/build_samples.py"]),
     ("디자인 샘플 · 브랜드", ["experiments/design-samples/build_brand.py"]),
     ("내 종목", ["experiments/my-stocks/mock_my_stocks.py"]),
+    ("MY 페이지 · 실제 화면", ["experiments/my-stocks/publish_my_page.py", "--mock"]),   # 발행 코드 그대로 + 테마 하단 메뉴(index.html)
     ("검색 · 질문하기", ["experiments/site-search/mock_search.py"]),
     ("Newfact 소개 · 안내 페이지", ["experiments/site-pages/render_site_pages.py"]),   # 소개 · 개인정보처리방침 · 문의 (11-27 LIVE)
     ("주식 공부", ["experiments/course/render_course.py"]),

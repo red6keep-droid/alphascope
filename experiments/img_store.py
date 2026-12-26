@@ -31,6 +31,9 @@ SOURCES = [
     ("about", ["site-pages/output/about/*.webp"]),   # 소개 페이지 삽화 · 캐릭터 · 아이콘(render_site_pages.ABOUT_IMG)
     ("board/avatars", ["comments/output/avatars/*.webp"]),
     ("diary", ["war-map/web/*.webp", "war-map/output/img/float_*_b.gif", "war-map/output/img/banner_jjeon.webp", "war-map/output/img/idle_*.webp"]),   # 만화로 보는 증시시황(전장 일지): 바탕 그림(cells/bases.json valid, 폭 1000 webp — diary_public.py web) · 떠 있는 원 루프 · 머리 배너 · 한마디 얼굴 원(가끔 행동하는 루프 + 멈춘 그림, mock_diary_motion.build_idle)        # 댓글 프로필 그림 60종(a · p · f · g · j × 01~12)   # 종목 페이지 `차트 읽기` 캐릭터 컷 9장(chars/unused 는 올리지 않음) — chart_talk.IMG_BASE
+    ("my", ["my-stocks/output/img/my_hero_farm.webp", "my-stocks/output/img/my_good_*.webp", "my-stocks/output/img/my_empty_*.webp",
+            "mock-invest/output/img/p_report.webp", "mock-invest/output/img/scale.webp", "mock-invest/output/img/mi_empty_news.webp",
+            "my-stocks/output/say/c_*_say_*.webp"]),   # MY 페이지(my-stocks/publish_my_page.py) · 말풍선 캐릭터는 투자 분석
 ]
 HEADERS = "/*\n  Cache-Control: public, max-age=604800\n"   # 댓글 코드(board.js · css)는 여기 말고 board.newfact.app/ui/ — 도메인 브라우저 캐시 4시간이 짧은 값을 덮어씀(11-29 실측)   # 일주일 — 같은 이름으로 그림을 바꿔도 길어야 일주일 뒤 반영
 

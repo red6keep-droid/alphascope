@@ -126,9 +126,9 @@ function clean(s) {
 const keyOk = (k) => (typeof k === "string" && KEY_RE.test(k) ? k : fail(400, "key", "쓸 수 없는 자리입니다."));
 const idOk = (v) => (typeof v === "string" && ID_RE.test(v) ? v : fail(400, "id", "없는 글입니다."));
 
-async function body(req) {
+async function body(req, max = 20000) {
   const t = await req.text();
-  if (t.length > 20000) fail(413, "big", "너무 깁니다.");
+  if (t.length > max) fail(413, "big", "너무 깁니다.");
   try { return t ? JSON.parse(t) : {}; } catch { return fail(400, "json", "형식이 틀렸습니다."); }
 }
 
@@ -487,9 +487,28 @@ async function leave(env, uid) {
     env.DB.prepare("DELETE FROM reports WHERE uid = ?1 OR item IN (SELECT id FROM items WHERE uid = ?1)").bind(uid),
     env.DB.prepare("UPDATE items SET uid = '' WHERE uid = ?").bind(uid),
     env.DB.prepare("DELETE FROM users WHERE uid = ?").bind(uid),
+    env.DB.prepare("DELETE FROM transfers WHERE uid = ?").bind(uid),
   ]);
   return { left: true, pending: await drain(env, DRAIN) };
 }
+// ---------------------------------------------------------------- 다른 기기로 옮기기 (MY 페이지, 2026-12-26)
+// 회원마다 사본 하나 — 다시 보내면 덮어쓰고, 받으면 화면이 DELETE 로 지운다. 10일이 지나면 읽기를 막고 하루 한 번 실행이 지운다.
+// 댓글 회원이 아니어도 쓴다(보내기 전에 옮기기 동의를 따로 받는다). 내용은 풀어 보지 않고 크기만 잰다 · 운영 주소로 보는 길 없음.
+const KEEP_MOVE = 10 * 86400e3, MOVE_MAX = 500000;
+async function moveSend(env, uid, now, b) {
+  if (b.agree !== true) fail(403, "agree", "옮기기 동의가 필요합니다.");
+  if (typeof b.data !== "string" || !b.data || b.data.length > MOVE_MAX) fail(400, "data", "보낼 내용이 없거나 너무 큽니다.");
+  try { if (!JSON.parse(b.data).v) throw 0; } catch { fail(400, "data", "보낼 내용의 형식이 틀렸습니다."); }
+  await env.DB.prepare("INSERT INTO transfers (uid, data, sent) VALUES (?1, ?2, ?3) ON CONFLICT(uid) DO UPDATE SET data = ?2, sent = ?3").bind(uid, b.data, now).run();
+  return { sent: now, until: now + KEEP_MOVE };
+}
+async function moveGet(env, uid, now) {
+  const r = await env.DB.prepare("SELECT data, sent FROM transfers WHERE uid = ? AND sent > ?").bind(uid, now - KEEP_MOVE).first();
+  return r ? { data: r.data, sent: r.sent, until: r.sent + KEEP_MOVE } : { data: null };
+}
+const moveDrop = (env, uid) => env.DB.prepare("DELETE FROM transfers WHERE uid = ?").bind(uid).run().then(() => ({ gone: true }));
+const moveSweep = (env, now) => env.DB.prepare("DELETE FROM transfers WHERE sent <= ?").bind(now - KEEP_MOVE).run().then((r) => ({ swept: r.meta.changes }));
+
 // stale 표의 글 파일을 다시 만든다 — 같은 자리 목록 · 같은 묶음은 한 번만
 async function drain(env, max) {
   const rows = (await env.DB.prepare("SELECT post, key, seq FROM stale LIMIT ?").bind(max).all()).results;
@@ -765,6 +784,7 @@ async function admin(env, req, path, now) {
     const reports = (await env.DB.prepare("SELECT uid, why, created FROM reports WHERE item = ? ORDER BY created").bind(id).all()).results;
     return { item, edits, reports };
   }
+  if (path === "/v1/admin/sweep" && req.method === "POST") return moveSweep(env, now);   // 옮기기 사본 가운데 10일 지난 것 지우기(시험 · 손으로) — 내용은 돌려주지 않는다
   if (path === "/v1/admin/flush") return { pending: await drain(env, DRAIN) };
   if (path === "/v1/admin/feed") return { counts: await flushFeeds(env, true) };   // 토론방 모음 파일 전부 다시(처음 한 번 · 손으로)
   // 옛 댓글 옮기기(Firestore → D1) — 제목이 없던 옛 글은 내용 앞 40자를 제목으로
@@ -805,6 +825,11 @@ async function route(req, env) {
   const uid = await whoami(req, env);
   if (req.method === "GET" && path === "/v1/me") return json(await me(env, uid, now, url.searchParams.get("key"), url.searchParams.get("feed") === "1"));
   if (req.method === "GET" && path === "/v1/me/items") return json(await myItems(env, uid, Number(url.searchParams.get("before")) || 0, url.searchParams.get("kind")));
+  if (path === "/v1/transfer") {
+    if (req.method === "PUT") return json(await moveSend(env, uid, now, await body(req, MOVE_MAX * 2)));
+    if (req.method === "GET") return json(await moveGet(env, uid, now));
+    if (req.method === "DELETE") return json(await moveDrop(env, uid));
+  }
   if (req.method === "POST" && path === "/v1/agree") return json(await agree(env, uid, now, await body(req)));
   if (req.method === "PUT" && path === "/v1/profile") return json(await setProfile(env, uid, now, await body(req)));
   if (req.method === "POST" && path === "/v1/post") return json(await createPost(env, uid, now, await body(req)), 201);
@@ -820,6 +845,7 @@ async function route(req, env) {
 
 export default {
   async scheduled(event, env, ctx) {   // wrangler.toml [triggers] — 한국 0시 10분, 전체 회원 세기 · 토론방 모음 파일 전부 다시(NEW 표시 · 빠진 것 맞춤)
+    ctx.waitUntil(moveSweep(env, Date.now()).catch((e) => console.error("sweep", e && e.stack || e)));   // 옮기기 사본 10일 지난 것 지우기
     ctx.waitUntil(countMembers(env, Date.now()).then(() => flushFeeds(env, true)));
   },
   async fetch(req, env, ctx) {

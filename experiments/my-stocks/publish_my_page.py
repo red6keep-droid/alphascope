@@ -1,0 +1,194 @@
+"""MY 고정 페이지 /p/my.html 하나 만들기 · 고치기 (한 페이지가 주소 끝 ?v= 로 MY · 편집 · 설정 · 옮기기 · 뉴스 다섯 화면).
+
+    python experiments/my-stocks/publish_my_page.py --mock    # 로컬 목업 output/mock_my-live.html (실제 스크립트 + 공개 종가 파일)
+    python experiments/my-stocks/publish_my_page.py --dry     # 본문만 만들어 보기 (output/my_page.html)
+    python experiments/my-stocks/publish_my_page.py           # Blogger 에 올리기 (처음 한 번 + 스크립트 · 디자인을 고칠 때만)
+
+본문 = my_page.js(화면 · 저장 · 계산) + my_report.js(투자 분석) + 종목 모아보기의 stock_lists.js(관심 종목 탭) + candle_chart.js(봉차트).
+디자인 조각(카드 · 버튼 · 빈 화면 · 추가 창 · 확인 창)은 확정 목업의 함수로 그려 window.NF_MY_K 로 넣는다 — 목업과 화면이 갈라지지 않게.
+그림은 img.newfact.app/my/ (img_store.py 가 올림). 이 페이지는 AI · 서버 호출이 없고, Blogger 쓰기는 고칠 때 한 번뿐이다.
+"""
+import argparse
+import json
+import os
+import re
+import sys
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+EXP = os.path.dirname(HERE)
+sys.path[:0] = [HERE, EXP, os.path.join(EXP, "stock-lists"), os.path.join(EXP, "stock-radar")]
+import design_kit as dk  # noqa: E402
+import mock_invest_report as IR  # noqa: E402
+import mock_my_page as MY  # noqa: E402
+import publish_stock_lists_page as SL  # noqa: E402
+
+MS, MI = MY.MS, MY.MI
+KEY, TITLE = "my", "MY"   # 주소 /p/my.html
+OUT = os.path.join(HERE, "output")
+BODY = os.path.join(OUT, "my_page.html")
+MOCK = "mock_my-live.html"
+IMG = "https://img.newfact.app/"
+MOVE_ON = False   # 다른 기기로 옮기기 — 개인정보처리방침에 받는 항목이 늘어 30일 전 공지가 먼저다. 여는 날 True(방침 render_site_pages.MOVE_ON 과 같이)
+GH = "https://cdn.jsdelivr.net/gh/red6keep-droid/alphascope@gh-pages/"
+
+
+def assets(html, mock):
+    """목업 그림 주소 → 실제 주소. 목업은 로컬 그림 그대로."""
+    if mock:
+        return html
+    for a, b in (("../../mock-invest/output/img/", IMG + "my/"), ("../../comments/output/stickers/", IMG + "board/stickers/"),
+                 ('"img/', f'"{IMG}my/'), ("say/c_", IMG + "my/c_"), ("url('fonts/", "url('" + font_uri() + "#")):
+        html = html.replace(a, b)
+    return html
+
+
+def font_uri():
+    """제목 글꼴(3KB)은 본문에 바로 넣는다 — 글꼴 파일은 다른 도메인에서 부르면 허락 머리말이 따로 있어야 한다."""
+    import base64
+    return "data:font/woff;base64," + base64.b64encode(open(os.path.join(OUT, "fonts", "my_title.woff"), "rb").read()).decode()
+
+
+def tip():
+    return dk.tip("%T%").replace(f"margin:0 {dk.TIP_GAP}px;", "margin:0 4px 0 0;")
+
+
+def sheet():
+    """보유 종목 추가 창 — 목업 add_form 의 창에 스크립트가 잡을 표시만 더한다."""
+    h = MS.add_form([])[1]
+    n0 = h.count('<div style="display:grid;grid-template-columns:minmax(0,2fr)')
+    h = re.sub(r'<div (style="display:grid;grid-template-columns:minmax\(0,2fr\)[^"]*"><span style="position:relative)', r"<div data-line \1", h)
+    h = h.replace('<input data-mock="1" style="', '<input data-ms-q="1" aria-label="수량" autocomplete="off" style="').replace('inputmode="numeric" placeholder="주"', 'inputmode="decimal" placeholder="주"')
+    h = h.replace('data-ms-stock="1"', 'data-ms-stock="1" aria-label="종목"').replace('data-ms-price="1"', 'data-ms-price="1" aria-label="평균 매수가" autocomplete="off"')
+    h = h.replace('<a data-mock="1" style="display:inline-flex;align-items:center;gap:8px;', '<a data-ms-more="1" role="button" tabindex="0" style="display:inline-flex;align-items:center;gap:8px;')
+    h = h.replace(f'<a data-mock="1" style="{dk.BTN_GO}', f'<a data-ms-go="1" role="button" tabindex="0" style="{dk.BTN_GO}')
+    assert (n0, h.count("data-line"), h.count("data-ms-q="), h.count("data-ms-more"), h.count("data-ms-go"), h.count("data-mock")) == (6, 5, 5, 1, 1, 0), "추가 창 표시가 어긋남"
+    i = h.index("</style>") + 8
+    return h[:i], h[i:]
+
+
+def question_shells():
+    """투자 분석 질문 카드 껍데기 — 색 셋(좋은 쪽 · 나쁜 쪽 · 방향 없음), %T% 질문 · %A% 답 · %G% 아이콘 · %L% 펼친 내용."""
+    q = IR._cards(IR.view(IR.pick()), None, None, spec=True)["Q"]
+    t = "수익은 몇 종목에서 나왔나?"
+    out = {}
+    for name, tone in (("up", "up"), ("down", "down"), ("flat", "neutral")):
+        h = q(t, "%A%", [("@@L@@", "html")], opened=True, tone=tone)
+        h = h.replace(dk.ICON_GLYPHS[IR.Q_ICON[t]], "%G%")
+        h = re.sub(r"<span>수익은 몇 종목에서 <span[^>]*>나왔나\?</span></span>", "<span>%T%</span>", h)
+        h, n = re.subn(r"<li [^>]*>@@L@@</li>", "%L%", h)
+        assert n == 1 and all(h.count(x) == 1 for x in ("%T%", "%A%", "%G%", "%L%")), "질문 카드 껍데기가 어긋남"
+        out[name] = h
+    return out
+
+
+Q_TITLES = ("지수에 넣었다면 어땠나?", "수익은 몇 종목에서 나왔나?", "수익 난 거래와 손실 난 거래,¶횟수와 크기는?", "미국과 한국, 어느 쪽에서¶더 벌었나?",
+            "미국 종목 수익 중¶환율의 수익은 얼마인가?", "주로 어떤 이유로 매수했나?", "상승한 뒤에 매수하나,¶하락한 뒤에 매수하나?",
+            "하락한 종목을 추가 매수하나,¶상승한 종목을 추가 매수하나?", "수익 난 종목과 손실 난 종목,¶어느 쪽을 먼저 매도했나?", "매도한 종목은¶뒤에 어떻게 됐나?",
+            "매도한 종목을 재매수하나?¶더 비싸게 재매수하나?", "손실 난 종목을¶얼마나 오래 들고 있나?", "얼마나 자주 매수 · 매도했나?",
+            "한 종목 · 한 업종에¶얼마나 몰려 있나?", "지수가 크게 하락한 날,¶내 종목은 얼마나 하락했나?")
+
+
+def kit(mock):
+    """스크립트에 넘기는 디자인 조각."""
+    here = MOCK if mock else "/p/my.html"
+    css_sheet, sheet_html = sheet()
+    MY.RECV_PAGE = here + "?v=move&r=1"
+    google = lambda: (f'<button type="button" data-my-login style="{MS.WHITE_BTN}width:calc(52% + 30px);margin:14px auto 0;gap:8px;font-family:inherit;">{MS.G_LOGO}<span>Google 계정으로 로그인</span></button>')   # noqa: E731
+    add = lambda: MY.orange_btn("보유 종목 추가", '<path d="M12 5v14M5 12h14"/>', 'data-ms-add="1"')   # noqa: E731
+    pops = {}
+    # 확인 창 — 1단계에 있는 것만 적는다(모의투자 · 전망 시나리오는 아직 없음)
+    pops["wipe"] = MY.confirm_pop("wipe", "이 브라우저의 내용을<br>모두 지울까요?", "down_noear", [
+        "보유 종목 · 관심 종목 · 홈 첫 화면 · 매수 · 매도 기록이 지워집니다.", "지운 내용은 되돌릴 수 없습니다.", "댓글은 계정에 남습니다."], "모두 지우기", True)
+    pops["logout"] = MY.confirm_pop("logout", "로그아웃할까요?", "up_walk", [
+        "이 브라우저에 적어 둔 보유 종목 · 관심 종목은 그대로 남습니다.", "댓글은 다시 로그인하면 이어집니다."], "로그아웃")
+    bell = re.search(r"BELL='(.*?)';", MY.HOLD_JS, re.S).group(1).replace("\\'", "'")
+    gray = "border:1px solid #D5DAE0;color:#111;background:#fff;"
+    s0 = dk.CHART_SERIES[0]
+    say = IR.says("%T%", img="@").replace(IR.UP_IMG.format("@"), "%I%").replace("margin:24px 0 0;", "margin:0;")
+    k = {
+        "move": mock or MOVE_ON,   # 목업은 화면 확인용으로 켬
+        "up": dk.UP, "down": dk.DOWN, "here": here, "logo": dk.LOGO_BASE, "logoVer": dk.LOGO_VER, "badge": dk.BADGE_COLORS, "stk": MS.STK.format("@").replace("c_@.webp", ""),
+        "card": dk.CARD_DIR, "dcard": {d: dk.dcard("%T%", d) for d in ("positive", "negative", "neutral")},
+        "efold": {d: dk.emph_fold_btn(dk.lighten(dk.CARD_DIR[d][0]), dk.CARD_DIR[d][1]) for d in ("positive", "negative", "neutral")},
+        "wcol": MS.WEIGHT_COL, "pastel": dk.BAR_PASTEL, "dir": dk.DIR_FACT, "multi": dk.MULTI, "row": dk.MULTI_ROW, "sep": dk.MULTI_SEP, "lead": dk.SEO_LEAD,
+        "dot": dk.dot_li("%T%", margin="0 0 8px"), "tip": tip(), "excl": dk.excl_note("%T%", margin="8px 0 0"), "fold": dk.fold_btn(),
+        "pill": {p: dk.pill("%T%", p, bare=True) for p in ("area", "positive", "negative", "uncertain", "neutral")},
+        "foldCard": dk.fold_card("%A%", "%B%", "%L%"), "bell": bell, "iconBtn": MS.ICON_BTN, "whiteBtn": MS.WHITE_BTN,
+        "icon": {"edit": MS.icon_svg(MS.EDIT_GLYPH), "trash": MS.icon_svg(MS.TRASH_GLYPH), "close": MS.icon_svg(MS.CLOSE_GLYPH), "cal": MY.CAL_ICON, "chev": MY.CHEV, "gear": MY.GEAR, "my": MY.ICON_MY},
+        "addLink": re.search(r"<a data-ms-add.*?</a>", MY.hold_foot(), re.S).group(0), "why": {"buy": MS.BUY_WHY, "sell": MS.SELL_WHY},
+        "main": dk.CHART_MAIN, "mainInk": dk.CHART_MAIN_TEXT, "cmp": dk.CHART_CMP, "series": [*dk.CHART_SERIES, "#94A3B8", "#F9A8D4", "#CBD5E1"],
+        "barUp": MY.MF.cards.PASTEL_UP, "barDn": MY.MF.cards.PASTEL_DN, "chartTitle": dk.CHART_TITLE_M,
+        "fee": MY.FEE, "tax": MI.TAX_KR_SELL, "feeTip": MY.FEE_TIP.rstrip("\n"), "sheet": sheet_html, "pops": pops, "hero": MY.hold_hero("" if not (mock or MOVE_ON) else MY.foot_note(
+            f'다른 기기에서 쓰던 내용이 있나요? <a href="{here}?v=move&amp;r=1" style="{MY.WG.M.A2HS_BTN}text-decoration:none;">받아 오기</a>', center=True, margin="30px 0 0")).replace("data-my-hero=", "data-my-hero data-x="),
+        "noWatch": MY.empty_screen("아직 담은 종목이 없네요.<br>눈여겨보는 종목을 담아 보세요!", "my_empty_watch", MY.orange_btn("종목 검색해서 담기", '<circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/>', "data-sl-add")),
+        "noPosts": MY.empty_screen("아직 쓴 글이 없네요.<br>생각을 한 줄 남겨 보세요!", "my_empty_posts", google(), center=True),
+        "noReport": MY.empty_screen("아직 투자 분석이 없네요.<br>보유 종목을 사고팔면 쌓여요!", "my_empty_report", add(), center=True),
+        "noNews": MS.empty_card("보유 종목을 다룬 뉴스가 없습니다", "최근 7일 기준입니다"), "noSched": MS.empty_card("다가오는 실적 발표가 없습니다", ""),
+        "q": question_shells(), "qi": {t: dk.ICON_GLYPHS[IR.Q_ICON[t.replace("¶", " ")]] for t in Q_TITLES}, "say": say, "sayImg": "say/c_%D%_say_%K%.webp",
+        "mkBtn": IR.MK_BTN, "mkOn": f"border:1px solid {s0};box-shadow:0 0 0 1px {s0}33;color:{dk.tone_text(s0)};background:#fff;", "mkOff": gray,
+    }
+    k = json.loads(assets(json.dumps(k, ensure_ascii=False).replace('\\"img/', '\\"@IMG@'), mock).replace("@IMG@", "img/" if mock else IMG + "my/"))
+    return k, css_sheet
+
+
+def css(sheet_css):
+    pop = "".join(l for l in re.findall(r"[^\n]*\n", MY.mc.CSS) if re.search(r"cv-tdlg|cv-tbtns|cv-tno|cv-tyes", l) and not re.search(r"cv-toast|tdv-|\.tc|\.tt", l)).replace("<style>", "")
+    return (SL.CSS + SL.WATCH_CSS + MY.CONTENT_CSS + MY.HOLD_CSS + MS.WEIGHT_CSS + sheet_css
+            + f"<style>{MS.WHY_RULES}{pop}[data-mi-pop][hidden]{{display:none !important;}}"
+              ".mv-lab{font-size:16px;line-height:24px;font-weight:400;color:#333;}details[open]>summary .mv-lab{font-weight:700;color:#111;}"
+              "#nf-my .sl-title-day,.sl-title-day[hidden]{display:none !important;}#nf-my details>summary::-webkit-details-marker{display:none;}"
+              "#nf-my details[open]>summary .acc-chev{transform:rotate(180deg);}#nf-my details[data-fold]>summary .acc-chev{transform:none;}"
+              "[data-my-who] img,[data-my-who] span{vertical-align:middle;}.ms-sheet input::placeholder{color:#9CA3AF;}</style>")
+
+
+def body(mock=False):
+    k, sheet_css = kit(mock)
+    js = {f: open(os.path.join(d, f), encoding="utf-8").read() for f, d in (("my_report.js", HERE), ("my_page.js", HERE), ("candle_chart.js", EXP), ("stock_lists.js", os.path.join(EXP, "stock-lists")))}
+    data = json.dumps(k, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
+    for f, t in js.items():
+        if "</script" in t:
+            sys.exit(f"{f} 안에 </script — 본문이 끊긴다")
+    # 목록 · 공유 줄 없이(내 것만 보이는 화면) · 본문 뼈대는 my_page.js 가 넣는다 — 테마 탭 장치(글 끝)보다 먼저 돈다
+    return (css(sheet_css) + '<span data-no-share="1" hidden></span><div id="nf-my"></div>'
+            + f"\n<script>\nwindow.NF_MY_K={data};\n</script>\n<script>\n{js['candle_chart.js']}\n</script>\n<script>\n{js['my_report.js']}\n</script>\n<script>\n{js['my_page.js']}\n</script>\n"
+              f"<script>\n{js['stock_lists.js']}\n</script>\n{dk.TC_POP_JS}")
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--dry", action="store_true")
+    ap.add_argument("--mock", action="store_true")
+    a = ap.parse_args()
+    os.makedirs(OUT, exist_ok=True)
+    if a.mock:
+        path = dk.write_mock(body(True), os.path.join(OUT, MOCK), TITLE)
+        # 하단 메뉴 = 테마 것 그대로(목업 틀에는 없음). MY 주소만 이 목업으로
+        pg, idx = open(path, encoding="utf-8").read(), open(os.path.join(EXP, "..", "index.html"), encoding="utf-8").read()
+        nav = re.search(r"<nav aria-label='주요 페이지' class='as-tabbar'>.*?</nav>", idx, re.S).group(0)
+        pg = pg.replace("</div></main>", "</div></main>" + nav, 1).replace("path === '/p/my.html'", f"/{MOCK}$/.test(path)").replace("'/p/my.html", f"'{MOCK}")
+        open(path, "w", encoding="utf-8").write(pg)
+        print("[MY] 목업", path)
+        return
+    b = body()
+    left = re.findall(r'(?:\.\./\.\./|["\'(]img/|["\'(]say/)[^"\')\s]{0,60}', b)
+    if left:
+        sys.exit(f"목업 그림 주소가 남음: {sorted(set(left))[:5]}")
+    open(BODY, "w", encoding="utf-8").write(b)
+    print(f"[MY] 본문 {len(b.encode()) / 1024:.0f}KB")
+    if a.dry:
+        return
+    import publish_pages as PP
+    import universe as U
+    PP.targets = lambda only=None: [(KEY, TITLE, KEY, f"{U.BLOG}/p/{KEY}.html", BODY)]
+    PP.HASHES = os.path.join(HERE, "data", "page_hashes.json")
+    PP.PAGES_LIVE = os.path.join(HERE, "data", "pages_live.json")
+    PP._body = lambda path: open(path, encoding="utf-8").read()
+    os.makedirs(os.path.join(HERE, "data"), exist_ok=True)
+    sys.exit(0 if PP.publish() else 1)
+
+
+if __name__ == "__main__":
+    sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+    from dotenv import load_dotenv
+    load_dotenv(os.path.join(EXP, "..", ".env"))
+    main()

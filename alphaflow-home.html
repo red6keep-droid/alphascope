@@ -3297,10 +3297,11 @@ function newsStrip(box, track, dotBox) {
       paint(); pop.hidden = false; pop.querySelector('.as-acct-x').focus();
       if (!au) ready().then(function () { if (!pop.hidden) paint(); }, function () {});
     }
-    if (btn) btn.addEventListener('click', function () { from = btn; open(); });
+    if (btn) btn.addEventListener('click', function () { location.href = '/p/my.html'; });   /* 메뉴 맨 위 내 줄 = MY 화면(로그인 · 로그아웃 · 운영 현황은 그 안 설정에) */
     /* 댓글(board.js)에 로그인을 빌려준다 — Firebase 앱 · 로그인 상태는 이 한 곳. 메뉴에서 로그인 · 로그아웃해도 댓글이 따라 바뀐다 */
     window.NFAuth = {
       ready: ready,
+      ops: goOps,
       user: function () { return user; },
       login: function () { return ready().then(function () { return au.signInWithPopup(gProvider(fb)); }).then(function (r) { setUser(r.user); return r.user; }); },
       token: function (force) { return user ? user.getIdToken(!!force) : Promise.reject({ status: 401 }); },
@@ -4660,8 +4661,7 @@ function newsStrip(box, track, dotBox) {
    닫기: × · 바깥 누르기 · Esc. 닫으면 포커스를 아이콘으로 돌려준다. */
 (function () {
   'use strict';
-  var tips = document.querySelectorAll('.post-body [data-tip]');
-  if (!tips.length) return;
+  if (!document.querySelector('.post-body')) return;   /* 나중에 그려지는 ? 아이콘(MY 페이지)도 열리게 누를 때 문서에서 받는다 */
   var pop = document.createElement('div'); pop.className = 'rt-pop'; pop.hidden = true;
   pop.innerHTML = '<div class="rt-pop-box" role="dialog" aria-modal="true" aria-labelledby="rt-pop-title">' +
     '<div class="rt-pop-head"><div class="rt-pop-title" id="rt-pop-title"></div><button type="button" class="rt-pop-close" aria-label="닫기">×</button></div>' +   /* 제목 · 닫기 고정, 내용만 스크롤 */
@@ -4709,11 +4709,9 @@ function newsStrip(box, track, dotBox) {
     pop.querySelector('.rt-pop-close').focus();
   }
   function close() { pop.hidden = true; if (last) last.focus(); }
-  [].slice.call(tips).forEach(function (icon) {
-    icon.setAttribute('aria-haspopup', 'dialog');
-    icon.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); open(icon); });
-    icon.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(icon); } });
-  });
+  function hit(e) { return e.target.closest && e.target.closest('.post-body [data-tip]'); }
+  document.addEventListener('click', function (e) { var i = hit(e); if (i) { e.preventDefault(); e.stopPropagation(); open(i); } }, true);
+  document.addEventListener('keydown', function (e) { var i = (e.key === 'Enter' || e.key === ' ') && hit(e); if (i) { e.preventDefault(); open(i); } });
   pop.addEventListener('click', function (e) { if (e.target === pop) close(); });
   pop.querySelector('.rt-pop-close').addEventListener('click', close);
   document.addEventListener('keydown', function (e) { if (!pop.hidden && e.key === 'Escape') close(); });
@@ -5492,17 +5490,29 @@ window.asTitleBack = function (ev, fallback) {
   var isUs = path === '/' || (/-stock\.html$/.test(path) && !isKr) || path === '/p/us-market-cap-top10.html' || lab === LBL.us || (lists && qm === 'us') || (quick && qs && !isKr);
   var mk = isKr ? 'kr' : isUs ? 'us' : (pref === 'kr' ? 'kr' : 'us');
   var href = {home: mk === 'kr' ? '/p/korea.html' : '/', report: '/search/label/' + encodeURIComponent(LBL[mk]),
-              stock: '/p/stock-lists.html?m=' + mk, forecast: '/p/forecast-list.html' + (mk === 'kr' ? '#tab-1' : ''), people: '/search/label/' + encodeURIComponent(PEOPLE)};
+              stock: '/p/stock-lists.html?m=' + mk, forecast: '/p/forecast-list.html' + (mk === 'kr' ? '#tab-1' : ''), my: '/p/my.html', mynews: '/p/my.html?v=news'};
   var cur = (path === '/' || path === '/p/korea.html') ? 'home' : (lab === LBL.us || lab === LBL.kr) ? 'report'
-          : (/-stock\.html$/.test(path) || /market-cap-top10\.html$/.test(path) || lists || quick || /-etf\.html$/.test(path)) ? 'stock' : /^\/p\/forecast-/.test(path) ? 'forecast' : lab === PEOPLE ? 'people' : '';
+          : (/-stock\.html$/.test(path) || /market-cap-top10\.html$/.test(path) || lists || quick || /-etf\.html$/.test(path)) ? 'stock' : /^\/p\/forecast-/.test(path) ? 'forecast' : lab === PEOPLE ? 'people' : path === '/p/my.html' ? (/[?&]v=news\b/.test(location.search) ? 'mynews' : 'my') : '';
   var bar = document.querySelector('.as-tabbar');
   if (bar) [].forEach.call(bar.querySelectorAll('a[data-tab]'), function (a) {
     var k = a.getAttribute('data-tab');
     a.setAttribute('href', href[k]);
     if (k === 'report') a.setAttribute('data-latest', LBL[mk]);
-    if (k === 'people') a.setAttribute('data-latest', PEOPLE);
     if (k === cur) { a.classList.add('on'); a.setAttribute('aria-current', 'page'); }
   });
+  /* MY 화면 = MY 메뉴(홈 · MY · 뉴스)로 시작하고, 오른쪽 스위치로 기본 다섯 칸과 바꾼다. 홈 · MY 칸은 두 메뉴가 같이 쓴다. 뉴스 화면에서 기본 메뉴를 보면 MY 칸이 지금 칸 */
+  if (bar && (cur === 'my' || cur === 'mynews')) {
+    var tog = document.createElement('button'); tog.type = 'button'; tog.className = 'my-tog'; tog.setAttribute('aria-label', '하단 메뉴 바꾸기'); tog.innerHTML = '<i></i>'; bar.appendChild(tog); bar.classList.add('my-two');
+    var setMenu = function (b, move) {
+      bar.setAttribute('data-set', b ? 'b' : 'a');
+      var up = 0; [].forEach.call(bar.querySelectorAll('a[data-tab]'), function (a) {
+        var k = a.getAttribute('data-tab'), was = a.hidden; a.hidden = b ? !/^(home|my|mynews)$/.test(k) : k === 'mynews';
+        var on = b ? k === cur : k === 'my'; a.classList.toggle('on', on); if (on) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
+        a.classList.remove('my-up'); if (move && was && !a.hidden) { void a.offsetWidth; a.style.animationDelay = (up++ * 50) + 'ms'; a.classList.add('my-up'); }
+      });
+    };
+    tog.addEventListener('click', function () { setMenu(bar.getAttribute('data-set') === 'a', true); }); setMenu(true);
+  }
   /* 서랍 — 지금 보는 메뉴 표시 */
   var here = cur === 'report' ? lab : cur === 'people' ? PEOPLE : '';
   [].forEach.call(document.querySelectorAll('.menu-items .menu-row .nav-item, .menu-items .menu-acc-b .nav-item'), function (a) {

@@ -455,6 +455,24 @@ await T("운영 = 모음 전부 다시", "true", async () => String(typeof (awai
 await T("내 정보 feed = 자리 없이 내 표", "up", async () => (await call("GET", "/v1/me?feed=1", { uid: "fd2" })).body.reacts[fKr.id]);
 await T("내 정보 feed = 내 글", "true", async () => String((await call("GET", "/v1/me?feed=1", { uid: "fd1" })).body.mine.includes(fNw.id)));
 
+// ── 다른 기기로 옮기기(12-26) ─────────────────────────
+group = "옮기기";
+const mv = (uid, data, over = {}) => call("PUT", "/v1/transfer", { uid, raw: true, body: { agree: true, data, ...over } });
+const D1V = JSON.stringify({ v: 1, h: "가" });
+await T("로그인 없이 보내기", 401, async () => st(await call("PUT", "/v1/transfer", { body: { agree: true, data: D1V } })));
+await T("동의 없이 보내기", 403, async () => st(await mv("mv1", D1V, { agree: false })));
+await T("형식 틀린 내용", 400, async () => st(await mv("mv1", "글자")));
+await T("너무 큰 내용", 400, async () => st(await mv("mv1", JSON.stringify({ v: 1, h: "a".repeat(500001) }))));
+await T("큰 내용(30만 자)", 200, async () => st(await mv("mv1", JSON.stringify({ v: 1, h: "a".repeat(300000) }))));
+await T("댓글 가입 동의 없이도 보냄 · 덮어씀", D1V, async () => { await mv("mv1", D1V); return (await call("GET", "/v1/transfer", { uid: "mv1" })).body.data; });
+await T("남의 것은 안 보임", "null", async () => String((await call("GET", "/v1/transfer", { uid: "mv2" })).body.data));
+await T("받은 뒤 지움", "null", async () => { await call("DELETE", "/v1/transfer", { uid: "mv1", raw: true }); return String((await call("GET", "/v1/transfer", { uid: "mv1" })).body.data); });
+await T("10일 지나면 못 읽음", "null", async () => { await mv("mv3", D1V); return String((await call("GET", "/v1/transfer", { uid: "mv3", now: clock + 10 * DAY + 1000 })).body.data); });
+await T("9일째는 안 지움 · 10일 지나면 지움", "0/1", async () => {
+  const a = await call("POST", "/v1/admin/sweep", { admin: true, now: clock + 9 * DAY }), b = await call("POST", "/v1/admin/sweep", { admin: true, now: clock + 10 * DAY + 1000 });
+  return `${a.body.swept}/${b.body.swept}`; });
+await T("탈퇴하면 사본도 지움", "null", async () => { await call("POST", "/v1/agree", { uid: "mv4", raw: true, body: { terms: true, privacy: true, age14: true } }); await mv("mv4", D1V); await call("DELETE", "/v1/me", { uid: "mv4" }); return String((await call("GET", "/v1/transfer", { uid: "mv4" })).body.data); });
+
 let fail = 0, last = "";
 for (const r of rows) {
   if (r.group !== last) { console.log(`\n[${r.group}]`); last = r.group; }

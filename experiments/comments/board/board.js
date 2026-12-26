@@ -1362,14 +1362,9 @@
     });
   }
 
-  // ---------------------------------------------------------------- 내 프로필 (/p/comment.html?me=1 · 본인만)
-  function renderProfile(root) {
-    setTitle('내 프로필', '');
-    root.setAttribute('data-nf-page', '');
-    VIEW = { key: '', render: function () { draw(); } };
-    function back(e) { if (W.asTitleBack) W.asTitleBack(e, '/'); }
-    var page0 = root, box = D.createElement('div'); D.body.appendChild(box);   // 화면 전체 창 = 본문 밖(본문 링크 색이 버튼에 묻지 않게, 목업과 같음)
-    root = box;
+  // 내가 쓴 글 · 댓글 목록 — 내 프로필(renderProfile)과 MY 페이지(my-stocks/my_page.js, NFBoard.mine)가 같이 쓴다.
+  // seg = MY 의 하위 탭 꼴(.seg-row.sl-joined), 없으면 프로필 화면 탭 꼴
+  function mineList(root, seg) {
     function stat(it, reply) {
       return '<div class="cv-mine-foot"><span class="cv-react">' + UP_ICON + '<span>' + (it.up || 0) + '</span></span><span class="cv-react">' + DOWN_ICON + '<span>' + (it.down || 0) + '</span></span>'
         + (reply ? '' : '<span class="cv-reply">' + BUBBLE + '<span>' + (it.replies || 0) + '</span></span>') + '</div>';
@@ -1387,6 +1382,44 @@
           + '<span class="cv-mine-ptitle">' + (it.post_title ? esc(it.post_title) : '삭제된 글') + '</span><span class="cv-mine-text">' + esc(plain(it.text)) + '</span>' + stat(it, true) + '</a>';
       } }
     };
+    root.innerHTML = (seg ? '<div class="seg-row sl-joined" role="tablist" style="margin:16px 0 12px;"><button class="seg" type="button" role="tab" data-ptab="post" aria-selected="true">내가 쓴 글</button><button class="seg" type="button" role="tab" data-ptab="reply" aria-selected="false">댓글</button></div>'
+      : '<div class="cv-stk-tabs cv-prof-tabs" role="tablist"><button class="cv-stk-tab" type="button" role="tab" data-ptab="post" aria-selected="true">내가 쓴 글</button><button class="cv-stk-tab" type="button" role="tab" data-ptab="reply" aria-selected="false">댓글</button></div>')
+      + '<div data-ppanel="post"></div><div data-ppanel="reply" hidden></div><div data-more></div>';
+    var st = { post: { before: 0, done: false, busy: false, n: 0 }, reply: { before: 0, done: false, busy: false, n: 0 } }, cur = 'post';
+    function page(k) {
+      var s0 = st[k], panel = q('[data-ppanel="' + k + '"]', root), t = TABS[k];
+      if (s0.done || s0.busy) return; s0.busy = true;
+      var spin = !s0.n ? setTimeout(function () { panel.innerHTML = LOADING; }, 300) : null;   // 처음 받는 동안 = 도는 표시
+      api('GET', '/v1/me/items' + (t.q || s0.before ? '?' + [t.q, s0.before ? 'before=' + s0.before : ''].filter(Boolean).join('&') : '')).then(function (j) {
+        clearTimeout(spin); if (!s0.n) panel.innerHTML = '';
+        var its = j.items || [];
+        s0.n += its.length;
+        if (!s0.n) panel.innerHTML = emptyGuide(t.empty[0], t.empty[1]);
+        else panel.appendChild(html(its.map(t.row).join('')));
+        if (its.length) s0.before = its[its.length - 1].created;
+        s0.done = its.length < 20; s0.busy = false;
+      }, function (e) { clearTimeout(spin); if (!s0.n) panel.innerHTML = ''; s0.busy = false; s0.done = true; fail(e); });
+    }
+    qa('[data-ptab]', root).forEach(function (b) {
+      b.addEventListener('click', function () {
+        cur = b.getAttribute('data-ptab');
+        qa('[data-ptab]', root).forEach(function (x) { x.setAttribute('aria-selected', String(x === b)); });
+        qa('[data-ppanel]', root).forEach(function (x) { x.hidden = x.getAttribute('data-ppanel') !== cur; });
+        if (!st[cur].n && !st[cur].done) page(cur);   // 댓글 탭 = 처음 열 때 받는다
+      });
+    });
+    page('post');
+    if (W.IntersectionObserver) new IntersectionObserver(function (es) { if (es[0].isIntersecting && st[cur].n) page(cur); }).observe(q('[data-more]', root));   // 20개씩 — 끝에 닿으면 다음
+  }
+
+  // ---------------------------------------------------------------- 내 프로필 (/p/comment.html?me=1 · 본인만)
+  function renderProfile(root) {
+    setTitle('내 프로필', '');
+    root.setAttribute('data-nf-page', '');
+    VIEW = { key: '', render: function () { draw(); } };
+    function back(e) { if (W.asTitleBack) W.asTitleBack(e, '/'); }
+    var page0 = root, box = D.createElement('div'); D.body.appendChild(box);   // 화면 전체 창 = 본문 밖(본문 링크 색이 버튼에 묻지 않게, 목업과 같음)
+    root = box;
     function draw() {
       page0.innerHTML = '';
       if (!ME) { root.innerHTML = ''; after.login = null; openWin('login'); return; }
@@ -1395,36 +1428,10 @@
         + '<div class="cv-bar-t">내 프로필</div><button class="cv-bar-ok cv-bar-edit" type="button" data-pedit>프로필 편집</button></div><div class="cv-full-body">'
         + '<div class="cv-prof-box"><div class="cv-prof">' + av + '<div class="cv-prof-nm"><div class="cv-prof-name">' + esc(ME.nick || '') + '</div>'
         + (ME.intro ? '<p class="cv-prof-intro">' + esc(ME.intro) + '</p>' : '') + '</div></div></div>'
-        + '<div class="cv-stk-tabs cv-prof-tabs" role="tablist"><button class="cv-stk-tab" type="button" role="tab" data-ptab="post" aria-selected="true">내가 쓴 글</button>'
-        + '<button class="cv-stk-tab" type="button" role="tab" data-ptab="reply" aria-selected="false">댓글</button></div>'
-        + '<div data-ppanel="post"></div><div data-ppanel="reply" hidden></div><div data-more></div></div></div>';
+        + '<div data-mine-box></div></div></div>';
       q('[data-back]', root).addEventListener('click', back);
       q('[data-pedit]', root).addEventListener('click', function () { openPset(false); });
-      var st = { post: { before: 0, done: false, busy: false, n: 0 }, reply: { before: 0, done: false, busy: false, n: 0 } }, cur = 'post';
-      function page(k) {
-        var s0 = st[k], panel = q('[data-ppanel="' + k + '"]', root), t = TABS[k];
-        if (s0.done || s0.busy) return; s0.busy = true;
-        var spin = !s0.n ? setTimeout(function () { panel.innerHTML = LOADING; }, 300) : null;   // 처음 받는 동안 = 도는 표시
-        api('GET', '/v1/me/items' + (t.q || s0.before ? '?' + [t.q, s0.before ? 'before=' + s0.before : ''].filter(Boolean).join('&') : '')).then(function (j) {
-          clearTimeout(spin); if (!s0.n) panel.innerHTML = '';
-          var its = j.items || [];
-          s0.n += its.length;
-          if (!s0.n) panel.innerHTML = emptyGuide(t.empty[0], t.empty[1]);
-          else panel.appendChild(html(its.map(t.row).join('')));
-          if (its.length) s0.before = its[its.length - 1].created;
-          s0.done = its.length < 20; s0.busy = false;
-        }, function (e) { clearTimeout(spin); if (!s0.n) panel.innerHTML = ''; s0.busy = false; s0.done = true; fail(e); });
-      }
-      qa('[data-ptab]', root).forEach(function (b) {
-        b.addEventListener('click', function () {
-          cur = b.getAttribute('data-ptab');
-          qa('[data-ptab]', root).forEach(function (x) { x.setAttribute('aria-selected', String(x === b)); });
-          qa('[data-ppanel]', root).forEach(function (x) { x.hidden = x.getAttribute('data-ppanel') !== cur; });
-          if (!st[cur].n && !st[cur].done) page(cur);   // 댓글 탭 = 처음 열 때 받는다
-        });
-      });
-      page('post');
-      if (W.IntersectionObserver) new IntersectionObserver(function (es) { if (es[0].isIntersecting && st[cur].n) page(cur); }).observe(q('[data-more]', root));   // 20개씩 — 끝에 닿으면 다음
+      mineList(q('[data-mine-box]', root));
     }
     draw();
   }
@@ -2041,6 +2048,10 @@
     if (D.visibilityState === 'visible' && jload().some(function (x) { return x.lt > drawnAt; })) refresh();
   });
 
-  W.NFBoard = { keyOf: keyOf, hooks: hooks, titleOf: titleOf, pageUrl: pageUrl, say: say, version: '2026-12-23' };
+  W.NFBoard = { keyOf: keyOf, hooks: hooks, titleOf: titleOf, pageUrl: pageUrl, say: say, version: '2026-12-26',
+    /* MY 페이지(my-stocks/my_page.js)가 부른다 — 내 정보(별명 · 그림) · 내가 쓴 글 · 프로필 편집 · 탈퇴 */
+    me: function () { return ME ? Promise.resolve(ME) : loadMe('').then(function () { return ME; }); },
+    avatar: function (me) { return IMG + 'avatars/' + avaOf({ ava: me.ava, nick: me.nick }) + '.webp'; },
+    mine: function (box) { mineList(box, true); }, editProfile: function () { openPset(false); }, leave: openLeave };
   if (D.readyState === 'loading') D.addEventListener('DOMContentLoaded', start); else start();
 })();
