@@ -1,6 +1,20 @@
 {
-  "updated_at": "2026-12-25 21:46:43 UTC",
+  "updated_at": "2026-12-26 12:46:41 UTC",
   "items": [
+    {
+      "title": "An AI attack on a central bank and UBS in Miami? One bank’s 10 wild predictions for 2027",
+      "source": "CNBC",
+      "link": "https://www.cnbc.com/2026/12/26/syz-group-2027-market-surprises.html",
+      "published": "2026-12-26 06:00:01",
+      "title_ko": "중앙은행과 마이애미의 UBS를 겨냥한 AI 공격? 어느 은행의 2027년 10가지 파격적인 전망",
+      "summary_ko": "중앙은행 사이버 공격과 체중 감량 약물의 가공식품 수요 감소 포함",
+      "lines": [
+        "스위스 사이지 그룹의 2027년 시장 시나리오 발표",
+        "중앙은행 대상 인공지능 사이버 공격 포함",
+        "UBS의 마이애미 이전 시나리오 포함",
+        "체중 감량 약물의 가공식품 수요 감소 전망"
+      ]
+    },
     {
       "title": "크리스마스 장식 지출 감소",
       "title_ko": "크리스마스 장식 지출 감소",
@@ -35,35 +49,6 @@
       ]
     },
     {
-      "title": "AI is accelerating cyberattacks. The playbook looks familiar",
-      "source": "CNBC",
-      "link": "https://www.cnbc.com/2026/12/25/ai-cyberattacks-stolen-credentials-phishing.html",
-      "published": "2026-12-25 12:00:01",
-      "title_ko": "인공지능이 사이버 공격을 가속화하고 있다",
-      "summary_ko": "해커들이 익숙한 침투 전술을 계속 사용 중",
-      "lines": [
-        "인공지능 도입으로 증가한 매일의 기업 대상 사이버 공격",
-        "취약한 비밀번호와 피싱 이메일을 악용한 해커들의 시스템 침입",
-        "옥타의 팹리스 및 언론사 대상 도난 인증 정보 활용 해킹 확인"
-      ]
-    },
-    {
-      "title": "신축 주택 가격 하락과 건설사 인센티브",
-      "title_ko": "신축 주택 가격 하락과 건설사 인센티브",
-      "summary_ko": "신축 주택 가격이 전년 대비 하락한 가운데 건설사들은 판매를 위해 금리 인하 지원 등 큰 인센티브를 제공 중",
-      "source": "CNBC",
-      "link": "https://www.youtube.com/watch?v=Zwg7ylUnxuw",
-      "published": "2026-12-25 08:00:29",
-      "kind": "media",
-      "tag": "부동산 · 주택",
-      "direction": "negative",
-      "n_channels": 1,
-      "lines": [
-        "10월 신축 주택 중간 판매 가격 전년 대비 3.2% 하락",
-        "CNBC 다이애나 올릭 발언 : 높은 토지와 목재 및 노동력 비용 부담으로 건설사들이 가격 인하와 인센티브 제공 중"
-      ]
-    },
-    {
       "title": "Copper faces a $332 billion mining investment gap even as prices slide",
       "source": "CNBC",
       "link": "https://www.cnbc.com/2026/12/25/copper-prices-supply-mining.html",
@@ -74,6 +59,17 @@
         "구리 가격의 12월 1년 만의 최저점 기록",
         "비에이치피와 룬딘 마이닝의 아르헨티나 비쿠냐 프로젝트 87억 달러 1단계 승인",
         "메리디안 마이닝의 브라질 카바살 프로젝트 3090만 달러 투자 집행"
+      ]
+    },
+    {
+      "title": "Tech CEO’s top interview tip: Be ready to explain how you caught AI mistakes",
+      "source": "CNBC",
+      "link": "https://www.cnbc.com/2026/12/24/job-interview-ai-skills-2027.html",
+      "published": "2026-12-25 01:00:01",
+      "summary_ko": "인공지능 오류 포착 능력의 구직자 평가 중요성 강조",
+      "lines": [
+        "인공지능 오류 포착 능력의 구직자 평가 중요성 강조",
+        "프리발런트 AI 공동 창업자의 면접 평가 기준 언급"
       ]
     },
     {
@@ -115,18 +111,6 @@
         "버크셔 해서웨이의 델타항공 지분 10% 돌파",
         "500만 주 이상 추가 매입으로 총 6,960만 주 보유",
         "지분 가치 약 57억 달러 기록"
-      ]
-    },
-    {
-      "title": "Weaponized AI makes cybersecurity my top play in 2027, says early Airbnb investor Rick Heitzmann",
-      "source": "CNBC",
-      "link": "https://www.cnbc.com/2026/12/24/ai-thats-weaponized-makes-cybersecurity-2027s-top-play-heitzmann-.html",
-      "published": "2026-12-24 16:34:28",
-      "title_ko": "무기화된 AI로 인해 2027년 최고의 투자처는 사이버 보안, 초기 에어비앤비 투자자 릭 하이츠먼의 발언",
-      "summary_ko": "AI 기반 공격 급증으로 사이버 보안주 투자 확대",
-      "lines": [
-        "인공지능 기반 사이버 공격 증가",
-        "퍼스트마크 캐피털의 사이버보안 분야 투자 확대"
       ]
     },
     {

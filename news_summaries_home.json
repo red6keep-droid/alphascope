@@ -1,77 +1,4 @@
 {
- "3f6d47e6f2b9": {
-  "lines": [
-   "앤스로픽 주가 12% 상승 기록",
-   "시가총액 2조 달러 최초 돌파",
-   "11월 기업공개 단행",
-   "나스닥 100 지수 편입 예정"
-  ],
-  "tags": [
-   {
-    "scope": "sector",
-    "tickers": [],
-    "sector": "XLK",
-    "issue": "MARKET_STRUCTURE",
-    "dir": "neutral",
-    "stage": "done",
-    "price": true
-   },
-   {
-    "scope": "sector",
-    "tickers": [],
-    "sector": "XLK",
-    "issue": "MARKET_STRUCTURE",
-    "dir": "neutral",
-    "stage": "done"
-   },
-   {
-    "scope": "sector",
-    "tickers": [],
-    "sector": "XLK",
-    "issue": "CORP_EVENT",
-    "dir": "neutral",
-    "stage": "done"
-   },
-   {
-    "scope": "sector",
-    "tickers": [],
-    "sector": "XLK",
-    "issue": "CORP_EVENT",
-    "dir": "positive",
-    "stage": "talk"
-   }
-  ],
-  "model": "gemini-3.5-flash-lite",
-  "at": "2026-12-18T21:46:50.969626+00:00",
-  "n_src": 900
- },
- "ef99be9b5147": {
-  "lines": [
-   "상무부, 메가스피드 인도네시아 등 47개 기업 블랙리스트 추가",
-   "하워드 루트닉 상무장관 상원 은행위원회 청문회 증언"
-  ],
-  "tags": [
-   {
-    "scope": "market",
-    "tickers": [],
-    "sector": null,
-    "issue": "TARIFF_TRADE",
-    "dir": "negative",
-    "stage": "done"
-   },
-   {
-    "scope": "market",
-    "tickers": [],
-    "sector": null,
-    "issue": "REGULATION",
-    "dir": "neutral",
-    "stage": "done"
-   }
-  ],
-  "model": "gemini-3.5-flash-lite",
-  "at": "2026-12-18T21:46:50.969626+00:00",
-  "n_src": 900
- },
  "c7662c6f74b8": {
   "lines": [
    "2003년 폐쇄된 뉴욕주 네슬레 공장 부지의 철거 작업 진행"
@@ -90,338 +17,6 @@
   "at": "2026-12-19T12:46:45.580473+00:00",
   "n_src": 900,
   "retry": true
- },
- "2414218535d5": {
-  "lines": [
-   "NSA, AI 발전으로 양자 내성 암호화 도입 가속화 권고",
-   "마이크로소프트, 양자 안전 제품 목표 2027년으로 앞당김",
-   "마이크로소프트, 기존 2033년 목표에서 2029년으로 단축 후 재조정"
-  ],
-  "tags": [
-   {
-    "scope": "sector",
-    "tickers": [],
-    "sector": "XLK",
-    "issue": "REGULATION",
-    "dir": "negative",
-    "stage": "done"
-   },
-   {
-    "scope": "stock",
-    "tickers": [
-     "MSFT"
-    ],
-    "sector": "XLK",
-    "issue": "CORP_EVENT",
-    "dir": "negative",
-    "stage": "done"
-   },
-   {
-    "scope": "stock",
-    "tickers": [
-     "MSFT"
-    ],
-    "sector": "XLK",
-    "issue": "CORP_EVENT",
-    "dir": "negative",
-    "stage": "done"
-   }
-  ],
-  "model": "groq:qwen/qwen3.8-27b",
-  "at": "2026-12-18T21:47:10.830281+00:00",
-  "n_src": 900
- },
- "04b07362e56e": {
-  "lines": [
-   "뉴욕 연준 윌리엄스, AI 수요로 물가 상승 및 금리 인상 필요 언급",
-   "윌리엄스, AI 투자로 소비자 및 기업 가격 상승 지속 전망"
-  ],
-  "tags": [
-   {
-    "scope": "market",
-    "tickers": [],
-    "sector": null,
-    "issue": "RATES_FED",
-    "dir": "negative",
-    "stage": "done"
-   },
-   {
-    "scope": "market",
-    "tickers": [],
-    "sector": null,
-    "issue": "INFLATION",
-    "dir": "negative",
-    "stage": "done"
-   }
-  ],
-  "model": "groq:qwen/qwen3.8-27b",
-  "at": "2026-12-18T21:47:10.830281+00:00",
-  "n_src": 900
- },
- "dad5af343a19": {
-  "lines": [
-   "마이크론, AI 공급망 내 위치 상향 조정"
-  ],
-  "tags": [
-   {
-    "scope": "stock",
-    "tickers": [
-     "MU"
-    ],
-    "sector": "SMH",
-    "issue": "AI_CAPEX",
-    "dir": "positive",
-    "stage": "done"
-   }
-  ],
-  "model": "groq:qwen/qwen3.8-27b",
-  "at": "2026-12-18T21:47:10.830281+00:00",
-  "n_src": 361
- },
- "ea35ae01875e": {
-  "lines": [
-   "아마존, 라이벌 지플라인과 드론 배송 계약 체결",
-   "지플라인, 내년 일부 지역 초고속 및 당일 배송 개시",
-   "아마존, 자사 드론 서비스 프라임에어 의존도 축소"
-  ],
-  "tags": [
-   {
-    "scope": "stock",
-    "tickers": [
-     "AMZN"
-    ],
-    "sector": "XLY",
-    "issue": "CORP_EVENT",
-    "dir": "positive",
-    "stage": "done"
-   },
-   {
-    "scope": "stock",
-    "tickers": [
-     "AMZN"
-    ],
-    "sector": "XLY",
-    "issue": "CORP_EVENT",
-    "dir": "positive",
-    "stage": "done"
-   },
-   {
-    "scope": "stock",
-    "tickers": [
-     "AMZN"
-    ],
-    "sector": "XLY",
-    "issue": "CORP_EVENT",
-    "dir": "neutral",
-    "stage": "done"
-   }
-  ],
-  "model": "groq:qwen/qwen3.8-27b",
-  "at": "2026-12-18T21:48:12.645086+00:00",
-  "n_src": 900
- },
- "c82034aacc23": {
-  "lines": [
-   "구글, 코딩 비용 최대 30% 절감 AI 모델 제미나이 헬륨 출시",
-   "제미나이 헬륨, 기존 모델 대비 코딩 처리 속도 2배 향상",
-   "구글, 오픈AI 및 앤트로픽과 개발자 시장 경쟁 심화"
-  ],
-  "tags": [
-   {
-    "scope": "stock",
-    "tickers": [
-     "GOOGL"
-    ],
-    "sector": "XLC",
-    "issue": "AI_CAPEX",
-    "dir": "positive",
-    "stage": "done"
-   },
-   {
-    "scope": "stock",
-    "tickers": [
-     "GOOGL"
-    ],
-    "sector": "XLC",
-    "issue": "AI_CAPEX",
-    "dir": "positive",
-    "stage": "done"
-   },
-   {
-    "scope": "stock",
-    "tickers": [
-     "GOOGL"
-    ],
-    "sector": "XLC",
-    "issue": "AI_CAPEX",
-    "dir": "neutral",
-    "stage": "done"
-   }
-  ],
-  "model": "groq:qwen/qwen3.8-27b",
-  "at": "2026-12-18T21:48:12.645086+00:00",
-  "n_src": 900
- },
- "c8d402093352": {
-  "lines": [
-   "로체스터 시, 온타리오호 명칭 변경 무효화 소송 제기",
-   "트럼프, 온타리오호를 '레이크 아메리카'로 개명 행정명령 발동",
-   "캐나다와의 무역 전쟁 격화 속 명칭 변경 조치 시행"
-  ],
-  "tags": [
-   {
-    "scope": "sector",
-    "tickers": [],
-    "sector": "XLK",
-    "issue": "REGULATION",
-    "dir": "neutral",
-    "stage": "done"
-   },
-   {
-    "scope": "sector",
-    "tickers": [],
-    "sector": "XLK",
-    "issue": "TARIFF_TRADE",
-    "dir": "neutral",
-    "stage": "done"
-   },
-   {
-    "scope": "sector",
-    "tickers": [],
-    "sector": "XLK",
-    "issue": "TARIFF_TRADE",
-    "dir": "negative",
-    "stage": "done"
-   }
-  ],
-  "model": "groq:qwen/qwen3.8-27b",
-  "at": "2026-12-18T21:48:12.645086+00:00",
-  "n_src": 900
- },
- "739554a912b1": {
-  "lines": [
-   "마블 시네마틱 유니버스 39번째 작품 어벤져스: 둠스데이 평론가 로튼 토마토 지수 42%",
-   "어벤져스: 둠스데이 목요일 북미 시사회 판매액 7500만 달러 기록",
-   "어벤져스: 둠스데이 해외 시장 확보 금액 2억 5000만 달러 육박",
-   "어벤져스: 둠스데이 관객 점수 84퍼센트 기록 (예상)"
-  ],
-  "tags": [
-   {
-    "scope": "stock",
-    "tickers": [
-     "DIS"
-    ],
-    "sector": "XLC",
-    "issue": "MARKET_STRUCTURE",
-    "dir": "neutral",
-    "stage": "done",
-    "price": true
-   },
-   {
-    "scope": "stock",
-    "tickers": [
-     "DIS"
-    ],
-    "sector": "XLC",
-    "issue": "EARNINGS",
-    "dir": "positive",
-    "stage": "done"
-   },
-   {
-    "scope": "stock",
-    "tickers": [
-     "DIS"
-    ],
-    "sector": "XLC",
-    "issue": "EARNINGS",
-    "dir": "positive",
-    "stage": "done"
-   },
-   {
-    "scope": "stock",
-    "tickers": [
-     "DIS"
-    ],
-    "sector": "XLC",
-    "issue": "EARNINGS",
-    "dir": "positive",
-    "stage": "done"
-   }
-  ],
-  "model": "gemini-3.5-flash-lite",
-  "at": "2026-12-18T21:48:16.764778+00:00",
-  "n_src": 900
- },
- "63fd4f17ae0c": {
-  "lines": [
-   "조시 다마로 CEO의 취임",
-   "3월 첫 주주총회 개최"
-  ],
-  "tags": [
-   {
-    "scope": "stock",
-    "tickers": [
-     "DIS"
-    ],
-    "sector": "XLC",
-    "issue": "CORP_EVENT",
-    "dir": "positive",
-    "stage": "done"
-   },
-   {
-    "scope": "stock",
-    "tickers": [
-     "DIS"
-    ],
-    "sector": "XLC",
-    "issue": "CORP_EVENT",
-    "dir": "neutral",
-    "stage": "done"
-   }
-  ],
-  "model": "gemini-3.5-flash-lite",
-  "at": "2026-12-19T12:46:39.034650+00:00",
-  "n_src": 900
- },
- "cebcd543758a": {
-  "lines": [
-   "11월 19일 플레이스테이션과 엑스박스로 출시",
-   "첫날 소매 판매액 37억 9000만 달러 기록"
-  ],
-  "tags": [
-   null,
-   null
-  ],
-  "model": "gemini-3.5-flash-lite",
-  "at": "2026-12-19T12:46:39.034650+00:00",
-  "n_src": 900
- },
- "4385865ddb04": {
-  "lines": [
-   "국제에너지기구의 원자로 76기 건설 집계",
-   "약 80기가와트 규모의 발전 용량 기록"
-  ],
-  "tags": [
-   {
-    "scope": "sector",
-    "tickers": [],
-    "sector": "XLE",
-    "issue": "OIL_ENERGY",
-    "dir": "neutral",
-    "stage": "done"
-   },
-   {
-    "scope": "sector",
-    "tickers": [],
-    "sector": "XLE",
-    "issue": "OIL_ENERGY",
-    "dir": "positive",
-    "stage": "done"
-   }
-  ],
-  "model": "gemini-3.5-flash-lite",
-  "at": "2026-12-19T12:46:39.034650+00:00",
-  "n_src": 900
  },
  "65afb7f0bacb": {
   "lines": [
@@ -2809,6 +2404,78 @@
   ],
   "model": "gemini-3.5-flash-lite",
   "at": "2026-12-25T21:46:43.990819+00:00",
+  "n_src": 900
+ },
+ "ebabcee65895": {
+  "lines": [
+   "스위스 사이지 그룹의 2027년 시장 시나리오 발표",
+   "중앙은행 대상 인공지능 사이버 공격 포함",
+   "UBS의 마이애미 이전 시나리오 포함",
+   "체중 감량 약물의 가공식품 수요 감소 전망"
+  ],
+  "tags": [
+   {
+    "scope": "market",
+    "tickers": [],
+    "sector": null,
+    "issue": "MARKET_STRUCTURE",
+    "dir": "neutral",
+    "stage": "done"
+   },
+   {
+    "scope": "market",
+    "tickers": [],
+    "sector": null,
+    "issue": "REGULATION",
+    "dir": "negative",
+    "stage": "talk"
+   },
+   {
+    "scope": "sector",
+    "tickers": [],
+    "sector": "XLF",
+    "issue": "CORP_EVENT",
+    "dir": "neutral",
+    "stage": "talk"
+   },
+   {
+    "scope": "sector",
+    "tickers": [],
+    "sector": "XLP",
+    "issue": "GROWTH_JOBS",
+    "dir": "negative",
+    "stage": "talk"
+   }
+  ],
+  "model": "gemini-3.5-flash-lite",
+  "at": "2026-12-26T12:46:41.155968+00:00",
+  "n_src": 900
+ },
+ "55d504604f6d": {
+  "lines": [
+   "인공지능 오류 포착 능력의 구직자 평가 중요성 강조",
+   "프리발런트 AI 공동 창업자의 면접 평가 기준 언급"
+  ],
+  "tags": [
+   {
+    "scope": "sector",
+    "tickers": [],
+    "sector": "XLK",
+    "issue": "GROWTH_JOBS",
+    "dir": "positive",
+    "stage": "done"
+   },
+   {
+    "scope": "sector",
+    "tickers": [],
+    "sector": "XLK",
+    "issue": "GROWTH_JOBS",
+    "dir": "positive",
+    "stage": "done"
+   }
+  ],
+  "model": "gemini-3.5-flash-lite",
+  "at": "2026-12-26T12:46:41.155968+00:00",
   "n_src": 900
  }
 }
