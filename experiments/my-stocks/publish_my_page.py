@@ -138,6 +138,7 @@ def css(sheet_css):
               ".mv-lab{font-size:16px;line-height:24px;font-weight:400;color:#333;}details[open]>summary .mv-lab{font-weight:700;color:#111;}"
               "#nf-my .sl-title-day,.sl-title-day[hidden]{display:none !important;}#nf-my details>summary::-webkit-details-marker{display:none;}"
               "#nf-my details[open]>summary .acc-chev{transform:rotate(180deg);}#nf-my details[data-fold]>summary .acc-chev{transform:none;}"
+              "#my-posts .comments,html.no-comments body>.comments:not([hidden]){display:block !important;}"   # 테마가 댓글 없는 화면의 .comments 를 숨긴다 — 내가 쓴 글 · 프로필 창은 보이게
               "[data-my-who] img,[data-my-who] span{vertical-align:middle;}.ms-sheet input::placeholder{color:#9CA3AF;}</style>")
 
 
