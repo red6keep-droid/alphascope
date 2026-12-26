@@ -27,7 +27,7 @@ RC = MP.RC
 esc = MC.esc
 NAME = "mock_methods.html"
 TITLE = "시장의 투자법들"
-PERSONA_PAGE = "mock_personas.html"
+PERSONA_PAGE = "mock_personas_intro.html"   # 자기소개 글 페이지
 
 # 목록 묶음 머리 · Newfact 캐릭터 줄 · 접기 안 표 — 나머지(줄 · 그림 · 목록 ↔ 한 페이지 바꾸기)는 mock_personas 의 pc- 부품 그대로
 CSS = """<style>
@@ -35,16 +35,20 @@ CSS = """<style>
 .pc-text h2,.pc-text h2 span{word-break:keep-all !important;}   /* 소제목도 낱말 단위 */
 .pc-one [data-course-char]{flex-direction:row-reverse;}   /* 캐릭터 = 오른쪽 */
 .pc-one [data-course-char] > span:last-child{padding-left:8px;}
-.pc-text p,.pm-cr p,.mc-c span,.pm-note span{word-break:normal !important;}   /* 본문 · 규칙 카드 · 그래프 설명 = 글자 단위 줄바꿈 */
+.pc-text p,.pm-cr p,.mc-c span{word-break:normal !important;}   /* 본문 · 규칙 카드 · 그래프 설명 = 글자 단위 줄바꿈 */
 .pm-g{margin:36px 0 0;font-size:19px;line-height:28px;font-weight:700;color:#111;}
 .pm-g:first-of-type{margin-top:24px;}
 .pm-gs{margin:4px 0 0;font-size:15px;line-height:22px;color:#6B7280;}
 .pm-g + .pm-gs + .pc-row{border-top:1px solid #E2E8F0;margin-top:12px;}
-.pm-who{display:flex;align-items:center;gap:10px;margin:16px 0 0;padding:10px 12px;border:1px solid #E2E8F0;border-radius:10px;color:inherit !important;text-decoration:none !important;-webkit-tap-highlight-color:transparent;}
+.pm-who{display:block;margin:16px 0 0;padding:0 14px;border:1px solid #E2E8F0;border-radius:10px;color:inherit !important;text-decoration:none !important;-webkit-tap-highlight-color:transparent;}
+.pm-wt{display:flex;align-items:center;gap:10px;padding:12px 0;}
 .pm-who .pc-av{width:44px;height:44px;font-size:18px;}
 .pm-who .pc-av img{width:44px;height:44px;}
 .pm-who span{flex:1;min-width:0;font-size:15px;line-height:22px;color:#333;}
 .pm-who b{color:#111;}
+.pm-wr{display:flex;justify-content:space-between;align-items:center;column-gap:12px;padding:11px 0;border-top:1px solid #E2E8F0;font-size:15px;line-height:22px;}   /* 계좌 정보 — 칸 이름 왼쪽 · 값 오른쪽 한 줄 */
+.pm-wr em{flex:none;font-style:normal;color:#6B7280;}
+.pm-wr b{text-align:right;font-weight:700;}
 .pm-who i{flex:none;font-style:normal;font-size:14px;line-height:20px;color:#6B7280;}
 .pm-title{margin:0 0 18px;padding:24px 0 0;font-size:26px;line-height:36px;font-weight:800;color:#111;word-break:keep-all;}   /* 강좌 글 제목(render_course.title_block)과 같은 값 */
 .pc-list .pc-name b{display:block;word-break:keep-all;}
@@ -54,8 +58,6 @@ CSS = """<style>
 .pm-ck{display:flex;align-items:flex-start;gap:8px;padding-left:6px;}
 .pm-ck > img{flex:none;margin-top:7px !important;}
 .pm-ck > p{flex:1;min-width:0;padding-left:0 !important;}
-.pm-note{display:flex;align-items:flex-start;gap:4px;margin:12px 0 0;font-size:14px;line-height:22px;color:#6B7280;word-break:keep-all;}
-.pm-note i{flex:none;display:flex;align-items:center;height:22px;}
 .pm-h{display:flex;align-items:center;gap:8px;margin:44px 0 0;font-size:18px;line-height:28px;font-weight:700;color:#111;}
 .pm-study{display:block;padding:14px 0;border-bottom:1px solid #E2E8F0;font-size:16px;line-height:24px;color:#111 !important;text-decoration:none !important;-webkit-tap-highlight-color:transparent;}
 .pm-h + .pm-study{border-top:1px solid #E2E8F0;margin-top:10px;}
@@ -146,18 +148,13 @@ def tail_h(icon, text):
     return f'<div class="pm-h">{dk.solid_icon(icon, "#6B7280")}<span>{text}</span></div>'
 
 
-def note(htm):
-    """작은 회색 안내 — 느낌표 아이콘 + 글."""
-    return f'<div class="pm-note"><i>{dk.EXCL_ICON}</i><span>{htm}</span></div>'
-
-
 def one(m, p, doc, urls):
     """투자법 한 페이지."""
-    hold = p.get("hold") or {}
-    money = " · ".join(x for x in (f'보유 종목은 {hold["start"]}으로 시작' if hold.get("start") else "", hold.get("monthly", "")) if x)
-    who = (f'{tail_h("person", "이 투자법을 쓰는 Newfact 캐릭터")}<a class="pm-who" href="{PERSONA_PAGE}#{esc(p["name"])}">{MP.persona_avatar(p)}'
-           f'<span><b>{esc(p["name"])}</b><br>{p["age"]}세 · {esc(p["job"])}</span><i>캐릭터 보기 ›</i></a>'
-           + (note(esc(money)) if money else ""))
+    hold = p["hold"]
+    won = lambda t: t.replace("만 원", "만원").replace("억 원", "억원")   # noqa: E731
+    rows = "".join(f'<div class="pm-wr"><em>{k}</em><b>{esc(won(v))}</b></div>' for k, v in (("계좌 시작 금액", hold["start"]), ("추가로 넣는 금액", hold["monthly"])))
+    who = (f'{tail_h("person", "이 투자법을 쓰는 Newfact 캐릭터")}<a class="pm-who" href="{PERSONA_PAGE}#{esc(p["name"])}"><div class="pm-wt">{MP.persona_avatar(p)}'
+           f'<span><b>{esc(p["name"])}</b><br>{p["age"]}세 · {esc(p["job"])}</span><i>캐릭터 보기 ›</i></div>{rows}</a>')
     study = "".join(f'<a class="pm-study" href="{esc(urls.get(doc["study"][k][1], "#"))}">{study_name(doc["study"][k][0])}</a>' for k in m["study"])
     study = f'{tail_h("news", "더 공부하기")}{study}' if study else ""
     refs = f'<div class="pc-text">{RC.render("# 글" + chr(10) + chr(10) + "## 📌 자료 및 출처" + chr(10) + chr(10) + chr(10).join("- " + r for r in m["refs"]), {})[1].replace("border-top:1px dashed #CBD5E1;", "")}</div>'   # 강좌 `자료 및 한계` 와 같은 꼴(점선 없음) — 접지 않음
