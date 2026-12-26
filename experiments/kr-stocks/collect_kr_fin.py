@@ -67,7 +67,7 @@ SUMS = {
     "liquid": ({"ifrs-full_CashAndCashEquivalents", "ifrs-full_ShorttermDepositsNotClassifiedAsCashEquivalents", "dart_ShortTermDepositsNotClassifiedAsCashEquivalents",
                 "ifrs-full_CurrentFinancialAssetsAtFairValueThroughProfitOrLoss"}, r"^(현금및현금성자산|단기금융상품|단기예금)$"),
 }
-FIN_VER = 3   # 2 = 재무상태표 줄(SUMS · liab ~ recv)까지 · 3 = 지배주주 몫(ni_own · eq_own · nci)까지 — 옛 보고서는 한 번 다시 받는다 (한 번에 BACKFILL 회사 상한)
+FIN_VER = 4   # 2 = 재무상태표 줄(SUMS · liab ~ recv)까지 · 3 = 지배주주 몫(ni_own · eq_own · nci)까지 · 4 = 회사가 자기 주주에게 준 배당 총액(dv)까지 — 옛 보고서는 한 번 다시 받는다 (한 번에 BACKFILL 회사 상한)
 BACKFILL = 5   # 회사마다 보고서 15개 안팎 — 실행이 길어지지 않게 며칠에 나눠
 ABS_KEYS = {"capex", "div", "buyback", "stock_in", "lease"}   # 유출 · 유입 금액 — 부호 없이
 ZERO_IF_REPORTED = {"div", "buyback", "stock_in", "lease", "debt_in", "debt_out"}   # 보고서는 있는데 줄이 없으면 0 (미국 ZERO_WHEN_ABSENT 와 같은 뜻)
@@ -145,6 +145,17 @@ def _sums(rows):
     return out
 
 
+DV_YEARS = 2   # 배당 총액은 올해 · 지난해 보고서만 — 한 줄에 세 해 치가 들어 있다
+
+
+def _dividend(key, corp, year, rc):
+    """보고서 `배당에 관한 사항` 의 현금배당금총액(원) [올해 연초부터 이 보고서까지, 지난해 1년, 그 앞 해 1년]. 배당이 없으면 0, 줄이 없으면 None.
+    현금흐름표의 배당금 지급은 자회사가 다른 주주에게 준 것까지 섞여 지주회사가 크게 보인다."""
+    r = requests.get(f"{D.API}/alotMatter.json", params={"crtfc_key": key, "corp_code": corp, "bsns_year": str(year), "reprt_code": rc}, timeout=30).json()
+    x = next((x for x in r.get("list") or [] if _norm(x.get("se")).startswith("현금배당금총액")), None)
+    return [(D._amount(x.get(k)) or 0.0) * 1e6 for k in ("thstrm", "frmtrm", "lwfr")] if x else None
+
+
 def _report(key, corp, year, rc):
     """보고서 하나 → {"v": {항목: [thstrm, add]}, "debt": {...}, "rcept": 접수번호, "fs": CFS|OFS} 또는 {"none": 오늘, "status": 코드}."""
     last = None
@@ -161,7 +172,10 @@ def _report(key, corp, year, rc):
             for k, x in _sums(rows).items():
                 v[k] = [x, None]
             if v:
-                return {"v": v, "debt": _debt(rows), "rcept": rows[0].get("rcept_no"), "fs": fs, "ver": FIN_VER}
+                rep = {"v": v, "debt": _debt(rows), "rcept": rows[0].get("rcept_no"), "fs": fs, "ver": FIN_VER}
+                if year > datetime.date.today().year - DV_YEARS:
+                    rep["dv"] = _dividend(key, corp, year, rc)
+                return rep
         if last not in ("013", "000"):   # 013 = 자료 없음 → 별도 재무제표로. 그 밖(키 · 한도 오류)은 바로 멈춘다
             break
         time.sleep(0.2)
@@ -231,6 +245,7 @@ def _rows(mine, today):
             else:
                 row["debt_in"] = row["debt_out"] = None
             row["rnd"] = row["debt"] = None   # 주요 재무제표 줄이 아니다 — 카드에서 줄을 뺀다
+            row["dv"] = rep.get("dv")   # 회사가 자기 주주에게 준 배당 총액 [올해 누적, 지난해, 그 앞 해]
             row["form"] = FORM[rc]
             row["src"] = f"https://dart.fss.or.kr/dsaf001/main.do?rcpNo={rep['rcept']}" if rep.get("rcept") else None
             if any(row.get(k) is not None for k in ("ocf", "capex", "gp", "opinc", "ni")):

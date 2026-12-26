@@ -12,9 +12,9 @@
   rev_yoy · op_yoy · ni_yoy 최근 분기가 한 해 전 같은 분기보다 몇 % — op_yoy · ni_yoy 는 한 해 전이 적자여도 늘었으면 + 줄었으면 −
   grow 4분기 순이익(한국은 지배주주 몫)이 그 앞 4분기보다 몇 %(앞이 적자면 없음, GROW_MAX 까지만 — 거의 0 이던 이익에서 뛴 회사가 끝없이 커지지 않게) · peg per ÷ grow(grow 가 0 이하면 없음)
   gpa 4분기 매출총이익 ÷ 자산총계 % — 매출총이익을 따로 적는 회사만(금융 회사 등은 없음)
-  score 재무 건전성 여덟 항목 점수(아래 SCORE) · dy 지난 1년 배당 ÷ 시가총액 %
+  score 재무 건전성 여덟 항목 점수(아래 SCORE) · dy 지난 1년 배당 ÷ 시가총액 %(한국 = 그 회사가 자기 주주에게 준 총액, 자회사가 다른 주주에게 준 것은 뺌)
   eps 올해 또는 다음 해 이익 전망 평균이 30일 전보다 몇 %(30일 전이 적자면 없음)
-  buy 4분기 자사주 매입 금액 ÷ 시가총액 % · dup 4분기 배당 지급액이 한 해 전보다 이어서 늘어난 햇수(3년 치 자료라 0 ~ 2)
+  buy 4분기 자사주 매입 금액 ÷ 시가총액 % · dup 4분기 배당 지급액(한국은 사업보고서의 한 해 총액)이 한 해 전보다 이어서 늘어난 햇수(3년 치 자료라 0 ~ 2)
   newq 영업이익이 든 새 분기 실적을 처음 본 지 며칠(처음 만든 날보다 앞선 실적이면 없음) · good · bad 앞선 정산 뒤 확정된 좋은 · 나쁜 소식의 수
     (미국 = 그 회사가 중심인 기사, 한국 = 사건. 가격 · 수급 이야기와 의견 글은 뺀다. 좋은 것과 나쁜 것이 함께 있으면 둘 다 0)
 """
@@ -228,6 +228,20 @@ class Facts:
             return rows[-1][1] if rows else None
         return next((v for e, v in rows if abs(_days(e, rows[-1][0]) - 364) <= 20), None)
 
+    def _paid(self, code):
+        """한국 회사가 자기 주주에게 준 배당 총액 — (지난 1년, [가장 최근 1년치, 그 앞 해, 그 앞 해]). 지난 1년 = 올해 누적 + 지난해 1년 − 지난해 같은 때까지 누적. 모르면 None."""
+        by = {r["cq"]: r["dv"] for r in self.rows.get(code) or [] if r.get("dv")}
+        if not by or _days(self.rows[code][-1]["end"], self.day) > LIMIT["kr"]:
+            return None, None
+        full = next((by[q] for q in sorted(by, reverse=True) if q.endswith("Q4")), None)
+        q = max(by)
+        if q.endswith("Q4"):
+            return by[q][0], full
+        now, before = by[q], by.get(f"{int(q[:4]) - 1}{q[4:]}")
+        if not now[0] and not (before and before[0]):   # 올해도 지난해도 중간에 준 것이 없다(지난해 보고서가 없으면 올해 없음으로 본다)
+            return now[1], full
+        return (now[0] + now[1] - before[0] if before else None), full
+
     def _quarter(self, code, k):
         """(분기 끝, 그 분기 값, 한 해 전 값) — 한국은 보고서보다 먼저 나온 잠정실적이 있으면 그것."""
         rows = self._series(code, k)
@@ -290,7 +304,7 @@ class Facts:
             per, g = self.value(code, "per"), self.value(code, "grow")
             return per / g if per and g and g > 0 else None
         if name == "dup":
-            d = [s4(code, "div", back, zero=True) for back in (0, 4, 8)]
+            d = (self._paid(code)[1] or [None]) if self.m == "kr" else [s4(code, "div", back, zero=True) for back in (0, 4, 8)]
             if None in d or not all(d):
                 return 0
             return int(d[0] > d[1]) + int(d[0] > d[1] > d[2])
@@ -313,7 +327,7 @@ class Facts:
                 f = self.board.file(code) or {}
                 got = [per for ex, per in f.get("dv") or [] if 0 <= _days(ex, self.day) < 365]
                 return sum(got) / f["c"] * 100 if f.get("c") else None
-            div = s4(code, "div", zero=True)
+            div = self._paid(code)[0]
             return div / cap * 100 if div is not None else None
         raise ValueError(f"모르는 값 이름: {name}")
 
