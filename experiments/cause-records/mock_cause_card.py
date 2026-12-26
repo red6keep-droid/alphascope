@@ -1,7 +1,8 @@
 """주식 원인 분석 카드(가칭) 목업 셋 — 발행 중인 페이지에 카드 한 칸을 끼운다: 미국 증시 리포트 · 엔비디아 · 반도체 ETF(SMH).
 
     python experiments/cause-records/mock_cause_card.py            # → output/mock_cause_us.html · _nvda.html · _smh.html
-재료 = 손으로 고른 사실(mock_cause_card.json) — 그날 미국 장 마감 전에 알려진 것만, 시간순. 순위 · 크기 · 원인 한 줄은 적지 않는다.
+재료 = 쌓인 기록(뉴스 · 방송 · 발언 · 증권사 · 공시)에서 상승 · 하락 방향이 붙은 것을 손으로 고름(mock_cause_card.json) — 줄 = [방향, 가장 먼저 나온 때, 문장, {출처, 단계}].
+그날 미국 장 마감 전에 알려진 것만, 시간순. 같은 사건은 한 줄로 합치고 출처만 나란히. 순위 · 크기 · 원인 한 줄은 적지 않는다.
 팝업 · 타임라인 모양 = 증시 전망(issue_store/hypo_pages)의 부품 그대로. 등락 = 야후 일봉. 결과 파일은 커밋하지 않는다(발행 페이지 사본).
 """
 import json
@@ -21,13 +22,31 @@ SIDES = (("up", "상승 재료"), ("down", "하락 재료"))
 LH = int(dk.LH_CARD.rstrip("px"))
 
 
+def steps_line(steps):
+    """이어지는 단계 한 줄 — 지난 단계(날짜) → 이번 단계(진하게) → 아직 안 온 절차(날짜 없음 · 연하게 `다음 절차`). 단계 이름은 가운데서 줄을 바꾸지 않는다."""
+    out, nxt = [], False
+    for name, day, on in steps:
+        word = dk.esc(f"{name} {day}".strip())
+        if not day and not nxt:
+            word, nxt = "다음 절차: " + word, True
+        out.append(f'<span style="white-space:nowrap;{"color:#111;font-weight:700;" if on else ""}">{word}</span>')
+    return f'<span style="display:block;margin:4px 0 0;font-size:14px;line-height:20px;color:{dk.SUB};">{" → ".join(out)}</span>'
+
+
+def item(when, text, ext):
+    """재료 한 줄 — 문장 + 나온 때 + 출처 라벨(뉴스 · 방송 · 발언 · 증권사 · 공시), 단계가 있으면 아래 한 줄."""
+    tags = dk.pill_row("".join(dk.pill(x, "neutral", bare=True) for x in ext["src"]))
+    tail = f'<span style="display:inline-block;white-space:nowrap;font-size:{dk.TINY};color:{dk.SUB};">{when.replace("-", ".")} {tags}</span>'
+    return H._pop_li(dk.esc(text) + '\u2060<span style="display:inline-block;width:8px;"></span><wbr>' + tail + (steps_line(ext["steps"]) if ext.get("steps") else ""), html=True)
+
+
 def side_groups(rows, first_top=False):
     """상승 재료 · 하락 재료 두 묶음 — 증시 전망 팝업과 같은 소제목 · 줄 · 점선."""
     out = ""
     for k, name in SIDES:
         rs = sorted((r for r in rows if r[0] == k), key=lambda r: r[1])
         out += H.pop_group_head(name, k, first=not out)
-        out += "".join(H.art_gap(H._pop_li(t, when.replace("-", ".")), i) for i, (_, when, t) in enumerate(rs)) if rs else (
+        out += "".join(H.art_gap(item(when, t, ext), i) for i, (_, when, t, ext) in enumerate(rs)) if rs else (
             f'<span style="display:block;margin:{dk.POP_ITEM_GAP}px 0;font-size:{dk.NAME};line-height:{dk.LH_CARD};color:{dk.SUB};">찾은 재료 없음</span>')
     return out
 
