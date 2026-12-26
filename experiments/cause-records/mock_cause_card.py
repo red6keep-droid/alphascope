@@ -2,7 +2,7 @@
 
     python experiments/cause-records/mock_cause_card.py            # → output/mock_cause_{us,nvda,smh,len,jbl}.html
 답 = 원인이 명확한 날(`clear`)은 그 원인(카드 색 = 방향), 아니면 `상승 n · 하락 n`(회색 카드). 명확 여부는 판정 기록부(records/cause/us)와 기사를 맞대어 손으로 적는다.
-재료 = 쌓인 기록(뉴스 · 방송 · 발언 · 증권사 · 공시)에서 상승 · 하락 방향이 붙은 것을 손으로 고름(mock_cause_card.json) — 줄 = [방향, 가장 먼저 나온 때, 문장, {출처, 단계}].
+재료 = 쌓인 기록(뉴스 · 방송 · 발언 · 증권사 · 공시 · 지표)에서 상승 · 하락 방향이 붙은 것을 손으로 고름(mock_cause_card.json) — 줄 = [방향, 가장 먼저 나온 때, 문장, {출처, 단계}].
 그날 미국 장 마감 전에 알려진 것만, 시간순. 같은 사건은 한 줄로 합치고 출처만 나란히.
 카드 틀 = cards.question_card(안쪽은 연한 실선 줄), 팝업 = 증시 전망(issue_store/hypo_pages) 부품. 등락 = 야후 일봉. 결과 파일은 커밋하지 않는다(발행 페이지 사본).
 """
@@ -21,6 +21,7 @@ import hypo_pages as H  # noqa: E402
 
 NAME = "왜 이런 움직임일까?"
 SIDES = (("up", "상승 요인"), ("down", "하락 요인"))
+SEP = H.POP_SEP.replace(f"margin:{H.POP_SEP_GAP}px 0 {H.POP_SEP_BELOW}px", f"margin:{H.POP_SEP_BELOW}px 0")   # 두 묶음 사이 점선 — 위아래 여백 같게(증시 전망 팝업의 공용 값은 그대로)
 
 
 def steps_line(steps):
@@ -35,7 +36,7 @@ def steps_line(steps):
 
 
 def item(when, text, ext):
-    """재료 한 줄 — 문장 + 나온 때 + 출처 라벨(뉴스 · 방송 · 발언 · 증권사 · 공시), 단계가 있으면 아래 한 줄."""
+    """재료 한 줄 — 문장 + 나온 때 + 출처 라벨(뉴스 · 방송 · 발언 · 증권사 · 공시 · 지표), 단계가 있으면 아래 한 줄."""
     tags = dk.pill_row("".join(dk.pill(x, "neutral", bare=True) for x in ext["src"]))
     tail = f'<span style="display:inline-block;white-space:nowrap;font-size:{dk.TINY};color:{dk.SUB};">{when.replace("-", ".")} {tags}</span>'
     return H._pop_li(dk.esc(text) + '\u2060<span style="display:inline-block;width:8px;"></span><wbr>' + tail + (steps_line(ext["steps"]) if ext.get("steps") else ""), html=True)
@@ -46,7 +47,7 @@ def side_groups(rows, first_top=False):
     out = ""
     for k, name in SIDES:
         rs = sorted((r for r in rows if r[0] == k), key=lambda r: r[1])
-        out += H.pop_group_head(name, k, first=not out)
+        out += H.pop_group_head(name, k, first=not out).replace(H.POP_SEP, SEP)
         out += "".join(H.art_gap(item(when, t, ext), i) for i, (_, when, t, ext) in enumerate(rs)) if rs else (
             f'<span style="display:block;margin:{dk.POP_ITEM_GAP}px 0;font-size:{dk.NAME};line-height:{dk.LH_CARD};color:{dk.SUB};">찾은 요인 없음</span>')
     return out
