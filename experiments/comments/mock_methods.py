@@ -110,6 +110,7 @@ SUM_POSE = {"value": {"상승이": "견주기", "하락이": "말하기", "분�
 # 글 안 한마디 카드 포즈 — 30편이 모두 같지 않게 투자법 차례대로 돌려 쓴다(글 파일은 안 고침)
 BODY_POSE = {"상승이": ("말하기", "엄지", "지시봉", "달력"), "하락이": ("말하기", "지시봉"), "분석이": ("설명", "책", "퍼즐")}
 CHAR_FIT = {"상승이": 0.85, "하락이": 0.95}   # 카드 속 캐릭터 크기 — 상승이 15% · 하락이 5% 작게(강좌 기본 113 → 96 · 107)
+FULL_POSE = ("상승이-견주기", "상승이-달력", "상승이-바구니", "상승이-위가리킴", "상승이-엄지")   # 새 포즈는 몸이 길쭉해 줄이지 않고 기본 크기 그대로
 # 요약 문장에서 색을 넣는 곳(진한 주황 `!!`) — 무엇을 고르는지. 문장은 methods.json `one` 그대로
 SUM_KEY = {
     "char-25": "주가가 낮은 회사 열 곳", "char-11": "이익을 많이 남기는 회사", "char-13": "자본을 잘 굴리면서 가격이 낮은 회사 열 곳", "char-04": "매출총이익이 큰 회사",
@@ -123,9 +124,9 @@ SUM_KEY = {
 }
 
 
-def fit_char(htm, who):
-    """캐릭터 카드 그림을 CHAR_FIT 만큼 줄인다(정수 px)."""
-    base, px = RC.CHAR_PX["line"], round(RC.CHAR_PX["line"] * CHAR_FIT.get(who, 1))
+def fit_char(htm, name):
+    """캐릭터 카드 그림을 CHAR_FIT 만큼 줄인다(정수 px). name = `상승이-말하기` 꼴 — FULL_POSE 는 그대로."""
+    base, px = RC.CHAR_PX["line"], round(RC.CHAR_PX["line"] * (1 if name in FULL_POSE else CHAR_FIT.get(name.split("-")[0], 1)))
     return htm.replace(f'width="{base}" height="{base}" style="display:block;width:{base}px;height:{base}px;', f'width="{px}" height="{px}" style="display:block;width:{px}px;height:{px}px;')
 
 
@@ -141,7 +142,8 @@ def sum_card(m):
     who = SUM_CHAR.get(body_char(m), "상승이")
     key = SUM_KEY[m["id"]]
     text = m["one"].replace(key, f"!!{key}!!", 1)
-    return f'<div class="pc-text pm-sum">{fit_char(MCH.updown(RC.render("# 글" + chr(10) + chr(10) + "> {" + who + "-" + SUM_POSE[m["group"]][who] + "} " + text, {})[1]), who)}</div>'
+    name = who + "-" + SUM_POSE[m["group"]][who]
+    return f'<div class="pc-text pm-sum">{fit_char(MCH.updown(RC.render("# 글" + chr(10) + chr(10) + "> {" + name + "} " + text, {})[1]), name)}</div>'
 
 
 def draft_html(m, spec, summary, turn=0):
@@ -154,8 +156,10 @@ def draft_html(m, spec, summary, turn=0):
         if i % 2:
             out.append(spec if x == "규칙" else summary if x == "요약" else MCH.SCENES[x.split(":", 1)[1]]())
         elif x.strip():
-            x = re.sub(r"^> \{(상승이|하락이|분석이)-[^}]+\}", lambda mm: "> {" + mm.group(1) + "-" + BODY_POSE[mm.group(1)][turn % len(BODY_POSE[mm.group(1)])] + "}", x, flags=re.M)   # 한마디 카드 포즈를 차례대로 돌려 씀
-            out.append(f'<div class="pc-text">{fit_char(MCH.updown(dress_text(RC.render("# 글" + chr(10) + chr(10) + x.strip(), {})[1])), body_char(m))}</div>')
+            who = body_char(m)
+            name = who + "-" + BODY_POSE[who][turn % len(BODY_POSE[who])] if who else ""
+            x = re.sub(r"^> \{(상승이|하락이|분석이)-[^}]+\}", "> {" + name + "}", x, flags=re.M)   # 한마디 카드 포즈를 차례대로 돌려 씀
+            out.append(f'<div class="pc-text">{fit_char(MCH.updown(dress_text(RC.render("# 글" + chr(10) + chr(10) + x.strip(), {})[1])), name)}</div>')
     return "".join(out)
 
 
