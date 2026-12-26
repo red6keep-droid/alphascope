@@ -47,6 +47,11 @@ ITEMS = {
     # 재무상태표 잔액 — `회사 살림은 튼튼한가?`. 같은 응답이라 호출 0
     "liab": (("BS",), ("ifrs-full_Liabilities",), r"^부채총계$", "inst"),
     "equity": (("BS",), ("ifrs-full_Equity",), r"^자본총계$", "inst"),
+    # 지배주주 몫 — 자회사 다른 주주 몫을 뺀 순이익 · 자본(지주회사는 전체의 절반이 안 되기도 한다). 화면은 전체(ni · equity)를 그대로 쓰고, 모의투자의 주가수익비율 · 주가순자산비율이 읽는다.
+    # 포괄손익에도 같은 이름의 줄이 있어 순이익은 이름에 `순이익 · 순손익` 이 든 것만
+    "ni_own": (("IS", "CIS"), ("ifrs-full_ProfitLossAttributableToOwnersOfParent",), r"^지배.*순(이익|손익)", "flow3"),
+    "eq_own": (("BS",), ("ifrs-full_EquityAttributableToOwnersOfParent",), r"^지배(기업|회사|주주).*(자본|지분)", "inst"),
+    "nci": (("BS",), ("ifrs-full_NoncontrollingInterests",), r"^비지배", "inst"),
     "inv": (("BS",), ("ifrs-full_Inventories",), r"^재고자산$", "inst"),
     "recv": (("BS",), ("ifrs-full_CurrentTradeReceivables", "dart_ShortTermTradeReceivable", "ifrs-full_TradeAndOtherCurrentReceivables"), r"^(매출채권|매출채권및기타(유동)?채권)", "inst"),
 }
@@ -62,8 +67,8 @@ SUMS = {
     "liquid": ({"ifrs-full_CashAndCashEquivalents", "ifrs-full_ShorttermDepositsNotClassifiedAsCashEquivalents", "dart_ShortTermDepositsNotClassifiedAsCashEquivalents",
                 "ifrs-full_CurrentFinancialAssetsAtFairValueThroughProfitOrLoss"}, r"^(현금및현금성자산|단기금융상품|단기예금)$"),
 }
-FIN_VER = 2   # 2 = 재무상태표 줄(SUMS · liab ~ recv)까지 — 옛 보고서(1)는 한 번 다시 받는다 (하루 BACKFILL 회사 상한)
-BACKFILL = 40
+FIN_VER = 3   # 2 = 재무상태표 줄(SUMS · liab ~ recv)까지 · 3 = 지배주주 몫(ni_own · eq_own · nci)까지 — 옛 보고서는 한 번 다시 받는다 (한 번에 BACKFILL 회사 상한)
+BACKFILL = 5   # 회사마다 보고서 15개 안팎 — 실행이 길어지지 않게 며칠에 나눠
 ABS_KEYS = {"capex", "div", "buyback", "stock_in", "lease"}   # 유출 · 유입 금액 — 부호 없이
 ZERO_IF_REPORTED = {"div", "buyback", "stock_in", "lease", "debt_in", "debt_out"}   # 보고서는 있는데 줄이 없으면 0 (미국 ZERO_WHEN_ABSENT 와 같은 뜻)
 # 차입 · 사채 줄 (현금흐름표 재무활동) — 이름으로만. 이자 · 리스 · 재무활동 합계 줄은 뺀다
@@ -163,6 +168,17 @@ def _report(key, corp, year, rc):
     return {"none": datetime.date.today().isoformat(), "status": last}
 
 
+def _own(rep):
+    """보고서의 지배주주 몫 {ni_own, eq_own} — 줄이 없으면 비지배지분이 없는 회사 · 별도 재무제표는 전체와 같다. 아직 다시 받지 않은 옛 연결 보고서 · 가를 수 없으면 None."""
+    v, out = rep["v"], {}
+    nci = (v.get("nci") or [None])[0]
+    whole = rep.get("fs") == "OFS" or (rep.get("ver", 1) >= 3 and not nci)
+    out["ni_own"] = v.get("ni_own") or (v.get("ni") if whole else None)
+    eq = (v.get("equity") or [None])[0]
+    out["eq_own"] = v.get("eq_own") or (v.get("equity") if whole else [eq - nci, None] if nci and eq is not None else None)
+    return out
+
+
 def _rows(mine, today):
     """한 회사의 캐시(보고서별) → 분기 줄 목록(오래된 순). 값이 하나도 없는 분기는 뺀다."""
     rows = []
@@ -174,7 +190,10 @@ def _rows(mine, today):
             if "v" not in rep:
                 prev_rc = rc
                 continue
-            v, prev = rep["v"], (reps.get(prev_rc) if prev_rc else None)
+            prev = reps.get(prev_rc) if prev_rc else None
+            v = {**rep["v"], **_own(rep)}
+            if prev and "v" in prev:
+                prev = {**prev, "v": {**prev["v"], **_own(prev)}}
             prev_ok = i == 0 or (prev is not None and "v" in prev)   # 1분기는 앞 보고서가 필요 없다
             row = {"start": f"{year}-{('01-01', '04-01', '07-01', '10-01')[i]}", "end": f"{year}-{mmdd}", "cq": f"{year}Q{i + 1}"}
             for k in SUMS:   # 잔액 — 그 분기 끝 값 그대로
@@ -249,7 +268,9 @@ def run():
                     if got and ("v" in got and (got.get("ver", 1) >= FIN_VER or not old)
                                 or "v" not in got and got["none"] >= ((today if near else today - datetime.timedelta(days=RETRY_DAYS))).isoformat()):
                         continue
-                    mine[k] = _report(key, corp, year, rc)
+                    new = _report(key, corp, year, rc)
+                    if "v" in new or not (got and "v" in got):   # 다시 받기가 실패하면 받아 둔 보고서를 지우지 않는다
+                        mine[k] = new
                     calls += 1
                     time.sleep(0.2)
             D._save(CACHE, cache)

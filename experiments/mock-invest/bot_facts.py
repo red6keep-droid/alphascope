@@ -7,10 +7,10 @@
 같은 종목이 두 자리에 있으면 정식 종목 것을 쓴다. 분기 줄이 LIMIT 일보다 오래됐으면 없는 것으로 둔다.
 
 값 이름(strategy 의 pick · where · exit 에서 씀) — 4분기 = 가장 최근 네 분기 합, 재료가 모자라면 None:
-  per 시가총액 ÷ 4분기 순이익(적자면 없음) · pbr 시가총액 ÷ 자본총계(0 이하면 없음) · opm 4분기 영업이익률 %(100% 를 넘으면 매출이 다 잡히지 않은 것이라 없음)
+  per 시가총액 ÷ 4분기 순이익(적자면 없음) · pbr 시가총액 ÷ 자본총계(0 이하면 없음) — 한국은 둘 다 지배주주 몫(자회사 다른 주주 몫을 뺀 것) · opm 4분기 영업이익률 %(100% 를 넘으면 매출이 다 잡히지 않은 것이라 없음)
   black 최근 네 분기 가운데 순이익 흑자인 분기 수 · roc 4분기 영업이익 ÷ (자본총계 + 차입금) % · ey 4분기 영업이익 ÷ (시가총액 + 차입금 − 현금) %
   rev_yoy · op_yoy · ni_yoy 최근 분기가 한 해 전 같은 분기보다 몇 % — op_yoy · ni_yoy 는 한 해 전이 적자여도 늘었으면 + 줄었으면 −
-  grow 4분기 순이익이 그 앞 4분기보다 몇 %(앞이 적자면 없음) · peg per ÷ grow(grow 가 0 이하면 없음)
+  grow 4분기 순이익(한국은 지배주주 몫)이 그 앞 4분기보다 몇 %(앞이 적자면 없음, GROW_MAX 까지만 — 거의 0 이던 이익에서 뛴 회사가 끝없이 커지지 않게) · peg per ÷ grow(grow 가 0 이하면 없음)
   gpa 4분기 매출총이익 ÷ 자산총계 % — 매출총이익을 따로 적는 회사만(금융 회사 등은 없음)
   score 재무 건전성 여덟 항목 점수(아래 SCORE) · dy 지난 1년 배당 ÷ 시가총액 %
   eps 올해 또는 다음 해 이익 전망 평균이 30일 전보다 몇 %(30일 전이 적자면 없음)
@@ -36,6 +36,7 @@ RADAR = "experiments/nvda-report/output/state/radar"
 KR = "experiments/kr-stocks/data"
 LIMIT = {"us": 170, "kr": 190}      # 가장 최근 분기 끝이 이보다 오래되면 쓰지 않는다(다음 분기 보고서가 나오는 데 걸리는 날수 + 여유)
 EPS_DAYS = 14                       # 이익 전망을 받은 지 이보다 오래되면 쓰지 않는다
+GROW_MAX = 100                      # 순이익 성장률은 여기까지만 인정(%)
 ENOUGH = 0.5                        # 거래 대상 가운데 이 비율 넘게 재료가 있어야 고른다(재료가 통째로 빠진 날 목록이 흔들리지 않게)
 FIN = {"per": "주가수익비율", "pbr": "주가순자산비율", "opm": "영업이익률", "black": "흑자 분기", "roc": "자본수익률", "ey": "이익수익률",
        "rev_yoy": "분기 매출 증감", "op_yoy": "분기 영업이익 증감", "ni_yoy": "분기 순이익 증감", "grow": "순이익 성장률",
@@ -281,9 +282,10 @@ class Facts:
         if name == "gpa":
             gp, a = s4(code, "gp"), at(code, "assets")
             return gp / a * 100 if gp is not None and a and a > 0 else None
+        own, book = ("ni_own", "eq_own") if self.m == "kr" else ("ni", "equity")   # 주주 한 사람이 견주는 이익 · 자본
         if name == "grow":
-            a, b = s4(code, "ni"), s4(code, "ni", 4)
-            return (a / b - 1) * 100 if a is not None and b and b > 0 else None
+            a, b = s4(code, own), s4(code, own, 4)
+            return min((a / b - 1) * 100, GROW_MAX) if a is not None and b and b > 0 else None
         if name == "peg":
             per, g = self.value(code, "per"), self.value(code, "grow")
             return per / g if per and g and g > 0 else None
@@ -298,10 +300,10 @@ class Facts:
             v = s4(code, "buyback", zero=True)
             return v / cap * 100 if v is not None else None
         if name == "per":
-            ni = s4(code, "ni")
+            ni = s4(code, own)
             return cap / ni if ni and ni > 0 else None
         if name == "pbr":
-            eq = at(code, "equity")
+            eq = at(code, book)
             return cap / eq if eq and eq > 0 else None
         if name == "ey":
             op, debt, cash = s4(code, "opinc"), at(code, "debt"), at(code, "cash")
