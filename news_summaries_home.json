@@ -1,114 +1,4 @@
 {
- "c7662c6f74b8": {
-  "lines": [
-   "2003년 폐쇄된 뉴욕주 네슬레 공장 부지의 철거 작업 진행"
-  ],
-  "tags": [
-   {
-    "scope": "sector",
-    "tickers": [],
-    "sector": "XLB",
-    "issue": "CORP_EVENT",
-    "dir": "neutral",
-    "stage": "done"
-   }
-  ],
-  "model": "gemini-3.5-flash-lite",
-  "at": "2026-12-19T12:46:45.580473+00:00",
-  "n_src": 900,
-  "retry": true
- },
- "65afb7f0bacb": {
-  "lines": [
-   "미국 육군 특수부대원 개넌 켄 밴 다이크 유선사기 유죄 선고",
-   "폴리마켓 베팅 관련 4건의 혐의 무죄 판결",
-   "베팅을 통해 40만 달러 이상의 수익 창출"
-  ],
-  "tags": [
-   {
-    "scope": "sector",
-    "tickers": [],
-    "sector": "XLI",
-    "issue": "REGULATION",
-    "dir": "negative",
-    "stage": "done"
-   },
-   {
-    "scope": "sector",
-    "tickers": [],
-    "sector": "XLI",
-    "issue": "REGULATION",
-    "dir": "positive",
-    "stage": "done"
-   },
-   {
-    "scope": "sector",
-    "tickers": [],
-    "sector": "XLI",
-    "issue": "MARKET_STRUCTURE",
-    "dir": "neutral",
-    "stage": "done"
-   }
-  ],
-  "model": "gemini-3.5-flash-lite",
-  "at": "2026-12-19T12:46:44.602760+00:00",
-  "n_src": 900
- },
- "3946dec56fcd": {
-  "lines": [
-   "짐 크레이머의 월스트리트 투자 교훈 2가지 공개",
-   "실적 시즌 헤드라인만 보고 매매하는 투자자의 실태"
-  ],
-  "tags": [
-   {
-    "scope": "market",
-    "tickers": [],
-    "sector": null,
-    "issue": "MARKET_STRUCTURE",
-    "dir": "neutral",
-    "stage": "done"
-   },
-   {
-    "scope": "market",
-    "tickers": [],
-    "sector": null,
-    "issue": "INVESTOR_CALLS",
-    "dir": "neutral",
-    "stage": "done"
-   }
-  ],
-  "model": "gemini-3.5-flash-lite",
-  "at": "2026-12-19T21:46:37.459493+00:00",
-  "n_src": 900,
-  "retry": true
- },
- "f9e77a10ff05": {
-  "lines": [
-   "상원 청문회 이후 하워드 러트닉 장관 사임 예측 확률 하락",
-   "칼시 예측 시장 2027년 3월 1일 이전 퇴임 확률 41% 기록"
-  ],
-  "tags": [
-   {
-    "scope": "sector",
-    "tickers": [],
-    "sector": "XLI",
-    "issue": "TARIFF_TRADE",
-    "dir": "positive",
-    "stage": "done"
-   },
-   {
-    "scope": "sector",
-    "tickers": [],
-    "sector": "XLI",
-    "issue": "TARIFF_TRADE",
-    "dir": "positive",
-    "stage": "done"
-   }
-  ],
-  "model": "gemini-3.5-flash-lite",
-  "at": "2026-12-19T12:46:44.602760+00:00",
-  "n_src": 900
- },
  "d57ec31f1f5f": {
   "lines": [],
   "tags": [],
@@ -124,33 +14,6 @@
   "at": "2026-12-20T12:46:46.390468+00:00",
   "n_src": 900,
   "retry": true
- },
- "7b0a5bf4cf0c": {
-  "lines": [
-   "의회 차기 회기 은퇴 자금 저축 제도 개선 추진 예정",
-   "민주당 하원 및 상원 통제 예정"
-  ],
-  "tags": [
-   {
-    "scope": "market",
-    "tickers": [],
-    "sector": null,
-    "issue": "REGULATION",
-    "dir": "positive",
-    "stage": "talk"
-   },
-   {
-    "scope": "market",
-    "tickers": [],
-    "sector": null,
-    "issue": "FISCAL_POLITICS",
-    "dir": "neutral",
-    "stage": "talk"
-   }
-  ],
-  "model": "gemini-3.5-flash-lite",
-  "at": "2026-12-19T21:46:35.530059+00:00",
-  "n_src": 900
  },
  "146c98eb1850": {
   "lines": [
@@ -2476,6 +2339,64 @@
   ],
   "model": "gemini-3.5-flash-lite",
   "at": "2026-12-26T12:46:41.155968+00:00",
+  "n_src": 900
+ },
+ "219f7678c64e": {
+  "lines": [
+   "크리스마스 이브 쿠바 해안 미 해군 전함 목격",
+   "트럼프 행정부 쿠바 군사 행동 가능성 검토",
+   "12대 이상 공군 공중급유기 플로리다 착륙"
+  ],
+  "tags": [
+   {
+    "scope": "market",
+    "tickers": [],
+    "sector": null,
+    "issue": "GEOPOLITICS",
+    "dir": "neutral",
+    "stage": "done"
+   },
+   {
+    "scope": "market",
+    "tickers": [],
+    "sector": null,
+    "issue": "GEOPOLITICS",
+    "dir": "negative",
+    "stage": "talk"
+   },
+   {
+    "scope": "market",
+    "tickers": [],
+    "sector": null,
+    "issue": "GEOPOLITICS",
+    "dir": "neutral",
+    "stage": "done"
+   }
+  ],
+  "model": "groq:qwen/qwen3.8-27b",
+  "at": "2026-12-26T21:46:42.370851+00:00",
+  "n_src": 900
+ },
+ "85bafdc843b4": {
+  "lines": [],
+  "tags": [],
+  "model": "groq:qwen/qwen3.8-27b",
+  "at": "2026-12-26T21:46:42.370851+00:00",
+  "n_src": 900
+ },
+ "2a643b6bc63a": {
+  "lines": [
+   "버핏 유산 A주 182,140주 보유 공식 공개",
+   "버핏 유산 주주 투표권 약 30% 확보",
+   "A주 발행 주식 대비 38.4% 비중"
+  ],
+  "tags": [
+   null,
+   null,
+   null
+  ],
+  "model": "groq:qwen/qwen3.8-27b",
+  "at": "2026-12-26T21:46:42.370851+00:00",
   "n_src": 900
  }
 }

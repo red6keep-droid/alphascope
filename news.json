@@ -1,6 +1,99 @@
 {
-  "updated_at": "2026-12-26 12:46:41 UTC",
+  "updated_at": "2026-12-26 21:46:42 UTC",
   "items": [
+    {
+      "title": "U.S. Navy warship spotted off Cuba as fears of a strike grow",
+      "source": "CNBC",
+      "link": "https://www.cnbc.com/2026/12/26/us-cuba-navy-warship.html",
+      "published": "2026-12-26 21:04:40",
+      "title_ko": "쿠바 인근에서 목격된 미 해군 군함, 타격 우려 고조",
+      "summary_ko": "미국 관료들이 가능한 군사적 옵션을 저울질하는 가운데 크루즈 승객들이 크리스마스이브에 쿠바 인근에서 미 해군 함정을 목격",
+      "lines": [
+        "크리스마스 이브 쿠바 해안 미 해군 전함 목격",
+        "트럼프 행정부 쿠바 군사 행동 가능성 검토",
+        "12대 이상 공군 공중급유기 플로리다 착륙"
+      ]
+    },
+    {
+      "title": "장난감 가격 상승과 원인",
+      "title_ko": "장난감 가격 상승과 원인",
+      "summary_ko": "장난감 가격이 올해 약 13% 상승하며 인플레이션율을 크게 웃돎",
+      "source": "폭스",
+      "link": "https://www.youtube.com/watch?v=KOFehHWESt0",
+      "published": "2026-12-26 19:00:09",
+      "kind": "media",
+      "tag": "물가",
+      "direction": "negative",
+      "n_channels": 1,
+      "lines": [
+        "미국 홀리데이 소매 판매 전년 대비 5% 증가",
+        "장난감 가격 올해 약 13% 상승으로 전체 인플레이션의 약 3배 기록",
+        "MGA 엔터테인먼트 아이작 라리안 발언 : 중동 전쟁으로 수지 가격 상승과 해상 컨테이너 운임 3배에서 4배 급등",
+        "MGA 엔터테인먼트 아이작 라리안 발언 : 첫 번째 관세 환급으로 1,800만 달러에서 2,000만 달러를 받아 소비자에"
+      ]
+    },
+    {
+      "title": "대만 및 동맹국 포함 첨단 AI 칩 수출 통제",
+      "title_ko": "대만 및 동맹국 포함 첨단 AI 칩 수출 통제",
+      "summary_ko": "트럼프 대통령이 중국의 첨단 AI 칩 접근을 금지하는 법안에 서명할 예정이며, 이는 미국 동맹국의 장비까지 통제를 확대",
+      "source": "블룸버그",
+      "link": "https://www.youtube.com/watch?v=lSjVBA8tn2U",
+      "published": "2026-12-26 17:52:51",
+      "kind": "media",
+      "tag": "규제 · 산업정책",
+      "direction": "negative",
+      "n_channels": 1,
+      "lines": [
+        "도널드 트럼프 대통령이 중국의 첨단 AI 칩 접근을 금지하는 법안에 서명할 예정임",
+        "해당 법안은 의회를 만장일치로 통과했으며 미국 동맹국이 제조하는 반도체 장비까지 수출 통제를 확장함"
+      ]
+    },
+    {
+      "title": "AI 붐과 자본 집약적 데이터센터 투자",
+      "title_ko": "AI 붐과 자본 집약적 데이터센터 투자",
+      "summary_ko": "노벨상 수상 경제학자 폴 크루그먼은 AI 붐이 극도로 자본 집약적이며 노동 소득 분배율을 낮추고 있다고 진단",
+      "source": "블룸버그",
+      "link": "https://www.youtube.com/watch?v=lSjVBA8tn2U",
+      "published": "2026-12-26 17:52:51",
+      "kind": "media",
+      "tag": "AI 투자 · 반도체 수요",
+      "direction": "neutral",
+      "n_channels": 1,
+      "lines": [
+        "폴 크루그먼 발언 : AI 붐은 극도로 자본 집약적이며 대규모 데이터 센터 건설에 막대한 비용이 소요됨",
+        "폴 크루그먼 발언 : AI가 노동 시장에 미치는 영향으로 인해 노동 소득 분배율이 역사적 최저 수준에 머물러 있음",
+        "지난 1년간의 생산성 성장률은 지난 20년간의 평균치와 거의 유사한 수준을 기록함"
+      ]
+    },
+    {
+      "title": "Decide this for me! Should we ditch NYC with our 2 young kids for life in the countryside?",
+      "title_ko": "이것 좀 결정해 주세요! 2명의 어린 자녀와 함께 뉴욕을 떠나 시골 생활을 시작해야 할까요?",
+      "summary_ko": "연중 크리스마스 마을에서 호황을 누리는 사업",
+      "source": "CNBC",
+      "link": "https://www.cnbc.com/make-it/2026/12/26/should-we-leave-nyc-and-raise-our-kids-in-the-countryside.html",
+      "published": "2026-12-26 14:06:01",
+      "tag": "그 밖",
+      "bundle": 4,
+      "lines": [
+        "이것 좀 결정해 주세요! 2명의 어린 자녀와 함께 뉴욕을 떠나 시골 생활을 시작해야 할까요?",
+        "연중 크리스마스 마을에서 호황을 누리는 사업",
+        "크리스마스 이브 랠리로 상승한 주가, 그리고 메타의 안경 차질에 걱정하지 않는 이유",
+        "짐 크레이머는 자녀들을 위한 크리스마스 선물로 이 5개 주식이 훌륭할 것이라고 말합니다"
+      ]
+    },
+    {
+      "title": "Buffett's children remain in control at Berkshire... for now",
+      "source": "CNBC",
+      "link": "https://www.cnbc.com/2026/12/26/buffetts-children-remain-in-control-at-berkshire-for-now.html",
+      "published": "2026-12-26 13:52:10",
+      "title_ko": "버핏 자녀들, 당분간 버크셔 통제 유지",
+      "summary_ko": "워런 E. 버핏 재단이 주주 의결권의 거의 30%를 대표하는 버크셔 해서웨이 주식의 공식 소유주로 등극",
+      "lines": [
+        "버핏 유산 A주 182,140주 보유 공식 공개",
+        "버핏 유산 주주 투표권 약 30% 확보",
+        "A주 발행 주식 대비 38.4% 비중"
+      ]
+    },
     {
       "title": "An AI attack on a central bank and UBS in Miami? One bank’s 10 wild predictions for 2027",
       "source": "CNBC",
@@ -13,39 +106,6 @@
         "중앙은행 대상 인공지능 사이버 공격 포함",
         "UBS의 마이애미 이전 시나리오 포함",
         "체중 감량 약물의 가공식품 수요 감소 전망"
-      ]
-    },
-    {
-      "title": "크리스마스 장식 지출 감소",
-      "title_ko": "크리스마스 장식 지출 감소",
-      "summary_ko": "인플레이션과 가처분 소득 부족으로 소비자들이 크리스마스 장식 지출을 줄이고 있음",
-      "source": "폭스",
-      "link": "https://www.youtube.com/watch?v=VutuqzzF8xw",
-      "published": "2026-12-25 17:00:09",
-      "kind": "media",
-      "tag": "물가",
-      "direction": "negative",
-      "n_channels": 1,
-      "lines": [
-        "설문조사 결과 소비자 30%가 크리스마스 장식에 지출하지 않겠다고 응답",
-        "설문조사 결과 소비자 40%가 장식 지출을 줄이겠다고 응답",
-        "내셔널 트리 컴퍼니 크리스 버틀러 발언 : 소비자들의 가처분 소득 부족으로 필수 지출과 장식 구매 중 선택을 강요받는 중"
-      ]
-    },
-    {
-      "title": "크리스마스 장식 관세 영향",
-      "title_ko": "크리스마스 장식 관세 영향",
-      "summary_ko": "관세와 불확실성이 비즈니스에 타격을 주어 행정부와 면제 협의를 진행 중임",
-      "source": "폭스",
-      "link": "https://www.youtube.com/watch?v=VutuqzzF8xw",
-      "published": "2026-12-25 17:00:09",
-      "kind": "media",
-      "tag": "관세 · 무역",
-      "direction": "negative",
-      "n_channels": 1,
-      "lines": [
-        "지난해 관세와 불확실성으로 비즈니스가 타격을 받음",
-        "내셔널 트리 컴퍼니 크리스 버틀러 발언 : 크리스마스 트리는 미국의 전략적 우위 산업이 아니므로 관세 대상에서 면제되기를"
       ]
     },
     {
@@ -85,22 +145,6 @@
       ]
     },
     {
-      "title": "Business is booming in the year-round Christmas town",
-      "title_ko": "연중 크리스마스 마을에서 호황을 누리는 사업",
-      "summary_ko": "크리스마스 이브 랠리로 상승한 주가, 그리고 메타의 안경 차질에 걱정하지 않는 이유",
-      "source": "CNBC",
-      "link": "https://www.cnbc.com/2026/12/24/frankenmuth-michigan-christmas-tourism.html",
-      "published": "2026-12-24 22:35:24",
-      "tag": "그 밖",
-      "bundle": 4,
-      "lines": [
-        "연중 크리스마스 마을에서 호황을 누리는 사업",
-        "크리스마스 이브 랠리로 상승한 주가, 그리고 메타의 안경 차질에 걱정하지 않는 이유",
-        "짐 크레이머는 자녀들을 위한 크리스마스 선물로 이 5개 주식이 훌륭할 것이라고 말합니다",
-        "홈 얼론부터 산타 클로스까지, 크리스마스 영화가 드러내는 보험 공백"
-      ]
-    },
-    {
       "title": "New Berkshire buys push its Delta stake above 10%",
       "source": "CNBC",
       "link": "https://www.cnbc.com/2026/12/20/new-berkshire-buys-push-its-delta-stake-above-10percent.html",
@@ -125,33 +169,6 @@
         "파라마운트의 워너브라더스디스커버리 인수 성사",
         "NCAA 농구 토너먼트 참가 팀 68개에서 76개로 확대",
         "대학 미식축구 플레이오프 본선 진출 팀 12개에서 24개로 증가"
-      ]
-    },
-    {
-      "title": "Tom Lee defends $188 million Bitmine pay package as shares and ether suffer steep losses",
-      "source": "CNBC",
-      "link": "https://www.cnbc.com/2026/12/23/tom-lee-bitmine-pay-package.html",
-      "published": "2026-12-24 13:43:10",
-      "title_ko": "톰 리, 주가와 이더 하락 속에서 1억 8,800만 달러 규모의 비트마인 보수 패키지 옹호",
-      "summary_ko": "비트마인 주가 올해 약 51% 하락 및 이더 48% 하락",
-      "lines": [
-        "비트마인 올해 주가 약 51% 하락",
-        "이더리움 가격 올해 48% 하락",
-        "톰 리 비트마인 보상 패키지 1억 8800만 달러 공시",
-        "비트마인 이더리움 미실현 손실 110억 달러 추정"
-      ]
-    },
-    {
-      "title": "From a KOSPI boom to K-pop AI: How the technology reshaped South Korea in 2026",
-      "source": "CNBC",
-      "link": "https://www.cnbc.com/2026/12/24/south-korea-ai-boom-2026.html",
-      "published": "2026-12-24 06:41:17",
-      "title_ko": "코스피 호황에서 K-팝 AI까지: 기술이 2026년 한국을 재편한 방식",
-      "summary_ko": "한국의 인공지능 호황이 반도체 학과로 학생 유치 및 공공 서비스와 대중문화로 확산",
-      "lines": [
-        "인공지능 붐으로 인한 한국 반도체 및 엔터테인먼트 산업 재편",
-        "6월 3일 지방선거 방송에서 생성형 인공지능 그래픽 활용",
-        "2026년 인공지능 열풍으로 인한 코스피 지수 상승 랠리 발생"
       ]
     }
   ]
