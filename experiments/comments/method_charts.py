@@ -55,7 +55,7 @@ def line(title, p, days, cap="", refs=(), name="가격", unit="원"):
     spans, buy = [], None   # 보유 구간 = 한 색: 손절로 끝나면 파랑, 상승해서 매도하거나 보유 중이면 빨강
     for i, nm in sorted(days.items()):
         if nm == "매수":
-            buy = i
+            buy = i if buy is None else buy   # 여러 번 나눠 매수하면 첫 매수부터
         elif buy is not None and nm in ("손절", "매도", "나머지 매도"):
             spans.append((buy * k, i * k, dk.DOWN if nm == "손절" else dk.UP))
             buy = None
@@ -66,12 +66,14 @@ def line(title, p, days, cap="", refs=(), name="가격", unit="원"):
                                     marks_below=[i * k for i in days if 0 < i < len(p) - 1 and p[i] < p[i - 1]]), cap)
 
 
-def cols(title, vals, cap=""):
-    """거래 한 번에 막대 하나 — 부호 색."""
+def cols(title, vals, cap="", names=None, unit="%"):
+    """세로 막대. 단위가 % 면 거래 한 번에 막대 하나(부호 색), 다른 단위면 크기(주황)."""
     C = RC._cards()
-    chart = C.col_chart([(str(i + 1), [v]) for i, v in enumerate(vals)], [C.sign_bg], [C.sign_fg], fmt=lambda v: f"{v:+d}".replace("-", "−"))
-    note = '<span style="display:block;"><span style="white-space:nowrap;">단위 : %</span></span>'
-    return fig(title, dk.legend_top(chart, note), cap)
+    sign = unit == "%"
+    chart = C.col_chart([(names[i] if names else str(i + 1), [v]) for i, v in enumerate(vals)], [C.sign_bg if sign else C.amber], [C.sign_fg if sign else (lambda v: "#111")],
+                        fmt=lambda v: (f"{v:+d}" if sign else f"{v:,d}").replace("-", "−"))
+    unit_html = f'<span style="display:block;"><span style="white-space:nowrap;">단위 : {unit}</span></span>'
+    return fig(title, dk.legend_top(chart, unit_html), cap)
 
 
 def hbars(title, rows, cap=""):
@@ -110,7 +112,39 @@ def _sideways():
                 cap="세 번 매수해 세 번 모두 5%씩 잃었습니다. 손실을 메워 줄 큰 상승이 없습니다.")
 
 
+DCA_P, DCA_WON = (10000, 8000, 6000, 8000, 10000), 120000   # 정액 분할 매수: 다섯 달 가격 · 달마다 넣는 금액
+DCA_N = [DCA_WON // x for x in DCA_P]
+DCA_MONTHS = ["첫 달", "둘째 달", "셋째 달", "넷째 달", "다섯째 달"]
+
+
+def _dca_buy():
+    p = [9600, 9800, 10000, 9900, 9500, 8800, 8500, 8000, 8150, 8050, 7400, 6700, 6000, 6050, 5950, 6600, 7300, 8000, 7900, 8200, 8700, 9500, 10000]
+    assert tuple(p[2::5]) == DCA_P
+    return line("매수 : 매달 첫 거래일, 가격을 보지 않고", p, {i: "매수" for i in range(2, 23, 5)})
+
+
+def _dca_avg():
+    n, paid = sum(DCA_N), DCA_WON * len(DCA_P)
+    avg, gain = round(paid / n), round((DCA_P[-1] * n / paid - 1) * 100)
+    return hbars("가격은 처음과 같은데 이익이 납니다", [("마지막 주가", "", DCA_P[-1], f"{DCA_P[-1]:,}원", False), ("평균 매수 가격", "", avg, f"{avg:,}원", True)],
+                 cap=f"다섯 달 동안 {paid // 10000}만원으로 {n}주를 매수했습니다. 낮은 가격에서 많이 매수해 평균이 낮아졌고, 가격이 처음으로 되돌아왔을 뿐인데 {gain}% 이익입니다.")
+
+
+def _dca_rise():
+    p = (10000, 11000, 12000)
+    once, split = p[-1] / p[0] - 1, sum(p[-1] / x for x in p) / len(p) - 1
+    return hbars("가격이 상승하기만 했다면", [("한 번에 매수", "", once, f"{once * 100:.0f}%", False), ("나눠서 매수", "", split, f"{split * 100:.0f}%", True)],
+                 cap=f"가격이 10,000원에서 11,000원, 12,000원으로 상승한 석 달입니다. 첫 달에 모두 매수하면 {once * 100:.0f}% 이익, 석 달에 나눠 매수하면 {split * 100:.0f}% 이익입니다.")
+
+
 SCENES = {
+    "dca_buy": _dca_buy,
+    "dca_shares": lambda: cols("같은 12만원으로 매수한 주식 수", DCA_N, names=DCA_MONTHS, unit="주",
+                               cap="가격이 10,000원인 첫 달에는 12주, 6,000원으로 내려온 셋째 달에는 20주를 매수했습니다."),
+    "dca_avg": _dca_avg,
+    "dca_lump": lambda: hbars("10년 뒤 더 많이 불어난 쪽", [("한 번에 넣기", "", 67, "67%", False), ("나눠 넣기", "", 33, "33%", True)],
+                              cap="1926 ~ 2011년 미국에서 주식 60%, 채권 40%로 담은 결과입니다. 시작한 달을 바꿔 가며 견주면 세 번에 두 번꼴로 한 번에 넣은 쪽이 앞섰습니다."),
+    "dca_rise": _dca_rise,
     "turtle_buy": lambda: line("매수 : 지난 20일 최고가를 넘어선 날",
                                [9500, 9620, 9550, 9700, 9820, 9730, 9900, 10000, 9860, 9700, 9780, 9620, 9550, 9680, 9600, 9750, 9870, 9800, 9900, 9850, 9940, 10200],
                                {7: "20일 최고가", 21: "매수"}, refs=[("20일 최고가", 10000, dk.CHART_CMP)]),
