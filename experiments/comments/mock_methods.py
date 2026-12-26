@@ -1,13 +1,13 @@
-"""Newfact 시장의 투자법들(Newfact 캐릭터 30명이 쓰는 투자법 30가지 소개) — 목업 (2026-12-24).
+"""Newfact 시장의 투자법들(Newfact 가상 투자자 30명이 쓰는 투자법 30가지 소개) — 목업 (2026-12-24).
 
     python experiments/comments/mock_methods.py   → output/mock_methods.html
 
-한 파일에 두 화면: 목록(묶음 넷 · 투자법 30줄 — 이름(옆에 작은 회색으로 만든 사람) · 한 줄 규칙 · 꼬리표(매매 횟수 · 손절 기준) · 그 투자법을 쓰는 Newfact 캐릭터) → 줄을 누르면 투자법 한 페이지(#Newfact 캐릭터 id).
+한 파일에 두 화면: 목록(묶음 넷 · 투자법 30줄 — 이름(옆에 작은 회색으로 만든 사람) · 한 줄 규칙 · 꼬리표(매매 횟수 · 손절 기준) · 그 투자법을 쓰는 Newfact 가상 투자자) → 줄을 누르면 투자법 한 페이지(#Newfact 가상 투자자 id).
 투자법 한 페이지 = 30개 모두 이어 읽는 글: 정의 문단 → 한 줄 요약 → 어떻게 시작됐을까 → (재는 법) → 어떻게 매수하고 매도할까 → 왜 → 캐릭터 한마디 → 견주어 볼 질문 → 언제, 왜 힘들어질까 → 모의투자에는 이렇게 적용합니다
-→ `한눈에 보는 규칙` 카드 아홉 칸 → 이 투자법을 쓰는 Newfact 캐릭터 → 더 공부하기 → 자료 및 출처(강좌 `자료 및 한계` 꼴).
-Newfact 캐릭터의 성적은 싣지 않는다(성적은 Newfact 캐릭터 페이지 · 순위표).
-글 = methods_sample/<id>.md, 이름 · 한 줄 요약 · 규칙 칸 · 출처 = methods.json, 그래프 = method_charts · method_scenes, Newfact 캐릭터 이름 · 그림 = personas.json, 공부 편 주소 = course/published.json.
-틀 · 줄 모양 = Newfact 캐릭터 인물 목업(mock_personas)과 같은 부품, 본문 = 강좌 글 모양(render_course). 인터넷 · AI 0.
+→ `한눈에 보는 모의투자 규칙` 카드 아홉 칸 → 이 투자법을 쓰는 Newfact 가상 투자자 → 더 공부하기 → 자료 및 출처(강좌 `자료 및 한계` 꼴).
+Newfact 가상 투자자의 성적은 싣지 않는다(성적은 Newfact 가상 투자자 페이지 · 순위표).
+글 = methods_sample/<id>.md, 이름 · 한 줄 요약 · 규칙 칸 · 출처 = methods.json, 그래프 = method_charts · method_scenes, Newfact 가상 투자자 이름 · 그림 = personas.json, 공부 편 주소 = course/published.json.
+틀 · 줄 모양 = Newfact 가상 투자자 인물 목업(mock_personas)과 같은 부품, 본문 = 강좌 글 모양(render_course). 인터넷 · AI 0.
 """
 import json
 import os
@@ -29,7 +29,7 @@ NAME = "mock_methods.html"
 TITLE = "시장의 투자법들"
 PERSONA_PAGE = "mock_personas_intro.html"   # 자기소개 글 페이지
 
-# 목록 묶음 머리 · Newfact 캐릭터 줄 · 접기 안 표 — 나머지(줄 · 그림 · 목록 ↔ 한 페이지 바꾸기)는 mock_personas 의 pc- 부품 그대로
+# 목록 묶음 머리 · Newfact 가상 투자자 줄 · 접기 안 표 — 나머지(줄 · 그림 · 목록 ↔ 한 페이지 바꾸기)는 mock_personas 의 pc- 부품 그대로
 CSS = """<style>
 .pm-sum,.pm-sum *,[data-course-char],[data-course-char] *{word-break:keep-all !important;}   /* 강조 카드 = 낱말 단위 줄바꿈 */
 .pc-text h2,.pc-text h2 span{word-break:keep-all !important;}   /* 소제목도 낱말 단위 */
@@ -93,7 +93,7 @@ def by_html(m):
 
 
 def row(m, p):
-    """목록 한 줄 — Newfact 캐릭터 그림 · 투자법 이름 · 한 줄 규칙 · Newfact 캐릭터 이름. 줄 전체가 그 투자법 한 페이지로."""
+    """목록 한 줄 — Newfact 가상 투자자 그림 · 투자법 이름 · 한 줄 규칙 · Newfact 가상 투자자 이름. 줄 전체가 그 투자법 한 페이지로."""
     return (f'<a class="pc-row" href="#{esc(m["id"])}">{MP.persona_avatar(p)}<div class="pc-name"><b>{esc(m["name"])}{by_html(m)}</b>'
             f'<em>{phrases(MCH.updown(esc(m["one"]), 15))}</em><small>매매 {esc(m["freq"])} · {STOP_TAG[m["stop"]]} · {esc(p["name"])}</small></div></a>')
 
@@ -130,10 +130,10 @@ def study_name(t):
 
 
 def spec_card(m, heads):
-    """`한눈에 보는 규칙` 카드 — 주황 강조 카드."""
+    """`한눈에 보는 모의투자 규칙` 카드 — 주황 강조 카드."""
     split = lambda xs: [y for i, x in enumerate(xs) for y in (x.split(" · ") if i == 5 else [x])]   # noqa: E731  # `보유 기간 · 매매 횟수` 는 두 줄로 나눠 한 줄에 하나씩
     rows = "".join(f'<div class="pm-cr">{dk.soft_icon(ic, bg=ICON_BG, ink=ICON_INK)}<div><b>{esc(h)}</b><p>{MCH.updown(esc(v), 16)}</p></div></div>' for ic, h, v in zip(SPEC_ICONS, split(heads), split(m["spec"])))
-    return f'<div class="pm-card"><div class="pm-ct">한눈에 보는 규칙</div>{rows}</div>'
+    return f'<div class="pm-card"><div class="pm-ct">한눈에 보는 모의투자 규칙</div>{rows}</div>'
 
 
 BACK_JS = """<script>
@@ -152,9 +152,9 @@ def one(m, p, doc, urls):
     """투자법 한 페이지."""
     hold = p["hold"]
     won = lambda t: t.replace("만 원", "만원").replace("억 원", "억원")   # noqa: E731
-    rows = "".join(f'<div class="pm-wr"><em>{k}</em><b>{esc(won(v))}</b></div>' for k, v in (("계좌 시작 금액", hold["start"]), ("추가로 넣는 금액", hold["monthly"])))
-    who = (f'{tail_h("person", "이 투자법을 쓰는 Newfact 캐릭터")}<a class="pm-who" href="{PERSONA_PAGE}#{esc(p["name"])}"><div class="pm-wt">{MP.persona_avatar(p)}'
-           f'<span><b>{esc(p["name"])}</b><br>{p["age"]}세 · {esc(p["job"])}</span><i>캐릭터 보기 ›</i></div>{rows}</a>')
+    rows = "".join(f'<div class="pm-wr"><em>{k}</em><b>{esc(won(v))}</b></div>' for k, v in (("개인 계좌 시작 금액", hold["start"]), ("추가로 넣는 금액", hold["monthly"])))
+    who = (f'{tail_h("person", "이 투자법을 쓰는 Newfact 가상 투자자")}<a class="pm-who" href="{PERSONA_PAGE}#{esc(p["name"])}"><div class="pm-wt">{MP.persona_avatar(p)}'
+           f'<span><b>{esc(p["name"])}</b><br>{p["age"]}세 · {esc(p["job"])}</span><i>투자자 보기 ›</i></div>{rows}</a>')
     study = "".join(f'<a class="pm-study" href="{esc(urls.get(doc["study"][k][1], "#"))}">{study_name(doc["study"][k][0])}</a>' for k in m["study"])
     study = f'{tail_h("news", "더 공부하기")}{study}' if study else ""
     refs = f'<div class="pc-text">{RC.render("# 글" + chr(10) + chr(10) + "## 📌 자료 및 출처" + chr(10) + chr(10) + chr(10).join("- " + r for r in m["refs"]), {})[1].replace("border-top:1px dashed #CBD5E1;", "")}</div>'   # 강좌 `자료 및 한계` 와 같은 꼴(점선 없음) — 접지 않음

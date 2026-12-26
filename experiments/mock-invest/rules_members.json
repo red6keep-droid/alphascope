@@ -1,5 +1,5 @@
 {
-  "note": "Newfact 캐릭터 30명의 투자법 규칙 — 글은 experiments/comments/methods.json 의 spec, 여기는 그 글을 strategy.py 가 읽는 꼴로 옮긴 것. id 가 같다. 나라가 둘이면 내 돈을 절반씩, 종목 수 상한(max)도 나라마다 절반(each).",
+  "note": "Newfact 가상 투자자 30명의 투자법 규칙 — 글은 experiments/comments/methods.json 의 spec, 여기는 그 글을 strategy.py 가 읽는 꼴로 옮긴 것. id 가 같다. 나라가 둘이면 내 돈을 절반씩, 종목 수 상한(max)도 나라마다 절반(each).",
   "rules": [
     {"id": "char-01", "name": "정액 분할 매수", "markets": ["kr", "us"], "when": "monthly",
      "pick": {"top": 5}, "size": {"kind": "fixed", "amount": 5000000}, "max": 12, "each": 6, "exit": []},

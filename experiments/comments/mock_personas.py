@@ -1,4 +1,4 @@
-"""Newfact 캐릭터 소개 — 가상의 인물 목업 (2026-12-24, 인물 한 페이지 = 기획 6-1a절 정보 유형).
+"""Newfact 가상 투자자 소개 — 가상의 인물 목업 (2026-12-24, 인물 한 페이지 = 기획 6-1a절 정보 유형).
 
     python experiments/comments/mock_personas.py   → output/mock_personas.html · output/mock_personas_intro.html
 
@@ -152,7 +152,7 @@ def one(p):
     head = (f'<div class="pc-head">{persona_avatar(p)}<div class="pc-name"><span class="pc-fic">가상의 인물</span><br><b>{esc(p["name"])}{CROWN_BIG}</b>'
             f'<small>{p["age"]}세 · {esc(p["job"])} · {esc(p["home"])}</small><small>{level(p)}</small></div></div>')
     slot = '<div class="pc-slot">모의투자 수익률 · 같은 기간 지수 · 보유 종목 · 최근 거래 — 정산 코드를 만든 뒤 이 자리에 (목업 자리 표시)</div>'
-    return (f'<section class="pc-one" data-pc="{esc(p["name"])}"><a class="pc-back" href="#">‹ 캐릭터 목록</a>{head}'
+    return (f'<section class="pc-one" data-pc="{esc(p["name"])}"><a class="pc-back" href="#">‹ 가상 투자자 목록</a>{head}'
             f'<div class="pc-trait">{esc(p["trait"])}</div><p class="pc-story">{esc(p["story"])}</p>'
             f'<div class="pc-h">살아온 길</div><p class="pc-story">{esc(p["path_story"])}</p>'
             f'<div class="pc-h">살림</div><p class="pc-story">{esc(money_line(p["money"]))} {esc(p["money_story"])}</p>'
@@ -250,7 +250,7 @@ def body(doc, intro=False):
 
 def build(doc, name, title, intro=False):
     page = open(MC.BASE, encoding="utf-8").read()
-    page = re.sub(r'(<h3 class="post-title">)[^<]*(</h3>)', lambda m: m.group(1) + "Newfact 캐릭터" + m.group(2), page, count=1)
+    page = re.sub(r'(<h3 class="post-title">)[^<]*(</h3>)', lambda m: m.group(1) + "Newfact 가상 투자자" + m.group(2), page, count=1)
     op = '<div class="post-body entry-content">'
     a = page.index(op) + len(op)
     e = page.index('</div><div class="post-share-buttons', a)
@@ -265,8 +265,8 @@ def main():
     if bad:
         print("[personas] 돈 살림 셈이 안 맞음:\n  " + "\n  ".join(bad))
         sys.exit(1)
-    build(doc, NAME, "Newfact 캐릭터 인물 카드 — 목업")
-    build(doc, NAME_INTRO, "Newfact 캐릭터 자기소개 글 시험 — 목업", intro=True)
+    build(doc, NAME, "Newfact 가상 투자자 인물 카드 — 목업")
+    build(doc, NAME_INTRO, "Newfact 가상 투자자 자기소개 글 시험 — 목업", intro=True)
     ppl = doc["people"]
     print(f"[personas] {NAME} — {len(ppl)}명 · 남 {sum(p['sex'] == '남' for p in ppl)} 여 {sum(p['sex'] == '여' for p in ppl)}"
           f" · 그림 없음 {sum(not p.get('avatar') for p in ppl)}명 · 돈 살림 셈 {len(ppl)}명 통과"

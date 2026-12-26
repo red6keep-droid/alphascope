@@ -149,7 +149,7 @@ KO_WAR = {   # 전장 일지 컷(군모 · 배낭 차림) — 강좌 컷과 열�
     "up_bandage": "붕대 · 다침", "up_doze": "졸음", "up_flag": "깃발 들고 전진", "up_go": "돌격 가리킴", "up_head": "머리 쥠", "up_hurray": "만세", "up_jump": "깜짝 뜀",
     "up_listen": "귀 기울임", "up_lookback": "뒤돌아봄 · 식은땀", "up_pant": "헐떡임", "up_sit": "주저앉아 한숨", "up_sweat": "식은땀", "up_tilt": "갸웃", "up_tiptoe": "살금살금",
 }
-AVATAR = {"a": "동물", "p": "히어로", "f": "음식", "g": "식물", "j": "직업", "m": "Newfact 캐릭터"}
+AVATAR = {"a": "동물", "p": "히어로", "f": "음식", "g": "식물", "j": "직업", "m": "Newfact 가상 투자자"}
 GLYPH_KO = {"calendar": "달력", "news": "뉴스", "trend": "오름 추세", "trend_down": "내림 추세", "pulse": "맥박 · 변동", "bars": "막대", "volume": "거래량", "target": "과녁 · 목표가",
             "gauge": "계기판", "range": "범위", "pie": "원그래프 · 비중", "building": "건물 · 기업", "scale": "저울 · 비교", "clock": "시계", "person": "사람 · 인물",
             "t_air": "항공", "t_travel": "여행", "t_chem": "화학", "t_build": "건설", "t_defense": "방산", "t_oil": "원유", "t_refine": "정유", "t_ship": "조선 · 해운", "t_car": "자동차",
@@ -244,7 +244,7 @@ def rows():
     # 8 댓글 프로필
     for f in sorted(glob.glob(os.path.join(HERE, "comments", "output", "avatars", "*.webp"))):
         k = os.path.basename(f)[:-5]
-        add("댓글 프로필 그림", "프로필", AVATAR.get(k[0], "") + " " + k[1:], f"프로필 id `{k}`", f"experiments/comments/output/avatars/{k}.webp", "" if k[0] == "m" else IMG + f"board/avatars/{k}.webp", f)   # m = Newfact 캐릭터(목업만, 아직 그림 저장소에 안 올림)
+        add("댓글 프로필 그림", "프로필", AVATAR.get(k[0], "") + " " + k[1:], f"프로필 id `{k}`", f"experiments/comments/output/avatars/{k}.webp", "" if k[0] == "m" else IMG + f"board/avatars/{k}.webp", f)   # m = Newfact 가상 투자자(목업만, 아직 그림 저장소에 안 올림)
     # 8-1 캐릭터 소개 장면 그림 — 인물마다 한 장(personas.json intro.scenes), 아직 발행 주소 없음
     for f in sorted(glob.glob(os.path.join(HERE, "comments", "output", "personas", "*.webp"))):
         k = os.path.basename(f)[:-5]
