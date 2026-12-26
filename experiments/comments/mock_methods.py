@@ -104,10 +104,13 @@ def dress_text(htm):
 
 
 SUM_CHAR = {"하락이": "상승이", "상승이": "분석이", "분석이": "하락이"}   # 글 안 캐릭터 카드가 하락이면 요약 카드는 상승이 — 한 페이지에 같은 캐릭터가 두 번 나오지 않게 번갈아
-# 요약 카드 포즈 = 묶음이 하는 일: 회사를 살핌 = 말하기(새 포즈를 받으면 바꿈) · 가격 흐름 = 그래프 판(분석이는 지시봉) · 나누고 맞춤 = 점검표. 돋보기 포즈는 쓰지 않는다(눈이 어긋나 보임)
-SUM_POSE = {"value": {"상승이": "말하기", "하락이": "말하기", "분석이": "칠판"}, "price": {"상승이": "그래프판", "하락이": "그래프판", "분석이": "설명"},
-            "alloc": {"상승이": "점검표", "하락이": "점검표", "분석이": "설명"}}
+# 요약 카드 포즈 = 묶음이 하는 일: 회사를 견줘 고름 = 견주기(분석이는 공책) · 가격 흐름을 따름 = 위 가리킴(분석이는 깃발) · 나누고 맞춤 = 바구니(분석이는 블록). 하락이 새 포즈는 아직 없음. 돋보기 포즈는 쓰지 않는다(눈이 어긋나 보임)
+SUM_POSE = {"value": {"상승이": "견주기", "하락이": "말하기", "분석이": "공책"}, "price": {"상승이": "위가리킴", "하락이": "그래프판", "분석이": "깃발"},
+            "alloc": {"상승이": "바구니", "하락이": "점검표", "분석이": "블록"}}
+# 글 안 한마디 카드 포즈 — 30편이 모두 같지 않게 투자법 차례대로 돌려 쓴다(글 파일은 안 고침)
+BODY_POSE = {"상승이": ("말하기", "엄지", "지시봉", "달력"), "하락이": ("말하기", "지시봉"), "분석이": ("설명", "책", "퍼즐")}
 CHAR_FIT = {"상승이": 0.85, "하락이": 0.95}   # 카드 속 캐릭터 크기 — 상승이 15% · 하락이 5% 작게(강좌 기본 113 → 96 · 107)
+FULL_POSE = ("상승이-견주기", "상승이-달력", "상승이-바구니", "상승이-위가리킴", "상승이-엄지")   # 새 포즈는 몸이 길쭉해 줄이지 않고 기본 크기 그대로
 # 요약 문장에서 색을 넣는 곳(진한 주황 `!!`) — 무엇을 고르는지. 문장은 methods.json `one` 그대로
 SUM_KEY = {
     "char-25": "주가가 낮은 회사 열 곳", "char-11": "이익을 많이 남기는 회사", "char-13": "자본을 잘 굴리면서 가격이 낮은 회사 열 곳", "char-04": "매출총이익이 큰 회사",
@@ -121,9 +124,9 @@ SUM_KEY = {
 }
 
 
-def fit_char(htm, who):
-    """캐릭터 카드 그림을 CHAR_FIT 만큼 줄인다(정수 px)."""
-    base, px = RC.CHAR_PX["line"], round(RC.CHAR_PX["line"] * CHAR_FIT.get(who, 1))
+def fit_char(htm, name):
+    """캐릭터 카드 그림을 CHAR_FIT 만큼 줄인다(정수 px). name = `상승이-말하기` 꼴 — FULL_POSE 는 그대로."""
+    base, px = RC.CHAR_PX["line"], round(RC.CHAR_PX["line"] * (1 if name in FULL_POSE else CHAR_FIT.get(name.split("-")[0], 1)))
     return htm.replace(f'width="{base}" height="{base}" style="display:block;width:{base}px;height:{base}px;', f'width="{px}" height="{px}" style="display:block;width:{px}px;height:{px}px;')
 
 
@@ -139,10 +142,11 @@ def sum_card(m):
     who = SUM_CHAR.get(body_char(m), "상승이")
     key = SUM_KEY[m["id"]]
     text = m["one"].replace(key, f"!!{key}!!", 1)
-    return f'<div class="pc-text pm-sum">{fit_char(MCH.updown(RC.render("# 글" + chr(10) + chr(10) + "> {" + who + "-" + SUM_POSE[m["group"]][who] + "} " + text, {})[1]), who)}</div>'
+    name = who + "-" + SUM_POSE[m["group"]][who]
+    return f'<div class="pc-text pm-sum">{fit_char(MCH.updown(RC.render("# 글" + chr(10) + chr(10) + "> {" + name + "} " + text, {})[1]), name)}</div>'
 
 
-def draft_html(m, spec, summary, odd=False):
+def draft_html(m, spec, summary, turn=0):
     """이어 읽는 글(methods_sample/<id>.md) — 30개 모두. `[[그림:이름]]` = method_charts 의 그래프, `[[규칙]]` = 여덟 칸 표 카드."""
     path = os.path.join(HERE, "methods_sample", f'{m["id"]}.md')
     with open(path, encoding="utf-8") as f:
@@ -152,9 +156,10 @@ def draft_html(m, spec, summary, odd=False):
         if i % 2:
             out.append(spec if x == "규칙" else summary if x == "요약" else MCH.SCENES[x.split(":", 1)[1]]())
         elif x.strip():
-            if odd:
-                x = re.sub(r"^> \{(상승이|하락이)-말하기\}", r"> {\1-지시봉}", x, flags=re.M)   # 말하기 포즈가 30편 모두 같지 않게 — 한 편 걸러 지시봉 포즈
-            out.append(f'<div class="pc-text">{fit_char(MCH.updown(dress_text(RC.render("# 글" + chr(10) + chr(10) + x.strip(), {})[1])), body_char(m))}</div>')
+            who = body_char(m)
+            name = who + "-" + BODY_POSE[who][turn % len(BODY_POSE[who])] if who else ""
+            x = re.sub(r"^> \{(상승이|하락이|분석이)-[^}]+\}", "> {" + name + "}", x, flags=re.M)   # 한마디 카드 포즈를 차례대로 돌려 씀
+            out.append(f'<div class="pc-text">{fit_char(MCH.updown(dress_text(RC.render("# 글" + chr(10) + chr(10) + x.strip(), {})[1])), name)}</div>')
     return "".join(out)
 
 
@@ -195,8 +200,8 @@ def scene_html(m):
     return f'<div class="pc-scene"><img src="methods/{esc(m["id"])}.webp" alt="" class="is-on"></div>'
 
 
-def one(m, p, doc, urls, odd=False):
-    """투자법 한 페이지. odd = 글 안 말하기 카드를 지시봉 포즈로(한 편 걸러)."""
+def one(m, p, doc, urls, turn=0):
+    """투자법 한 페이지. turn = 같은 캐릭터의 한마디 카드 가운데 몇 번째인지(BODY_POSE 를 돌려 쓰는 차례)."""
     hold = p["hold"]
     won = lambda t: t.replace("만 원", "만원").replace("억 원", "억원")   # noqa: E731
     rows = "".join(f'<div class="pm-wr"><em>{k}</em><b>{esc(won(v))}</b></div>' for k, v in (("개인 계좌 시작 금액", hold["start"]), ("추가로 넣는 금액", hold["monthly"])))
@@ -208,7 +213,7 @@ def one(m, p, doc, urls, odd=False):
     spec = spec_card(m, doc["spec_heads"])
     summary = sum_card(m)   # 한 줄 요약 = 정의 문단 뒤 · 첫 소제목 앞
     return (f'<section class="pc-one" data-pc="{esc(m["id"])}">{scene_html(m)}<div class="pm-title">{esc(m["name"])}{by_html(m)}</div>'
-            f'{draft_html(m, spec, summary, odd)}{who}{study}'
+            f'{draft_html(m, spec, summary, turn)}{who}{study}'
             f'{refs}</section>')
 
 
@@ -218,7 +223,12 @@ def body(doc, people, urls):
     for g in doc["groups"]:
         ms = [m for m in doc["methods"] if m["group"] == g["key"]]   # 묶음 안 = 글 원본에 적은 차례(가까운 투자법끼리 이웃)
         lst.append(f'<div class="pm-g">{esc(g["name"])}</div><p class="pm-gs">{esc(g["say"])}</p>' + "".join(row(m, by_id[m["id"]]) for m in ms))
-    ones = "".join(one(m, by_id[m["id"]], doc, urls, k % 2 == 1) for k, m in enumerate(doc["methods"]))
+    seen, ones = {}, []
+    for m in doc["methods"]:
+        who = body_char(m)
+        ones.append(one(m, by_id[m["id"]], doc, urls, seen.get(who, 0)))
+        seen[who] = seen.get(who, 0) + 1
+    ones = "".join(ones)
     return (f'<div class="pc-wrap" data-design="2" style="font-family:var(--report-font);">{MP.CSS}{CSS}<style>{MCH.CSS}</style>'
             f'<p class="pc-top">{esc(doc["top"])}</p><div class="pc-list">{"".join(lst)}</div>{ones}{MP.JS}{BACK_JS}'
             '<style>.post-shell .post-nav,.post-shell.ends-text .post-nav{border-bottom:0 !important;}</style></div>')

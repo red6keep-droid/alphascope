@@ -23,7 +23,7 @@ NAME = "왜 이런 움직임일까?"
 SIDES = (("up", "상승 요인"), ("down", "하락 요인"))
 
 
-def steps_line(steps, fs=14, lh=20):
+def steps_line(steps):
     """이어지는 단계 한 줄 — 지난 단계(날짜) → 이번 단계(진하게) → 아직 안 온 절차(날짜 없음 · 연하게 `다음 절차`). 단계 이름은 가운데서 줄을 바꾸지 않는다."""
     out, nxt = [], False
     for name, day, on in steps:
@@ -31,7 +31,7 @@ def steps_line(steps, fs=14, lh=20):
         if not day and not nxt:
             word, nxt = "다음 절차: " + word, True
         out.append(f'<span style="white-space:nowrap;{"color:#111;font-weight:700;" if on else ""}">{word}</span>')
-    return f'<span style="display:block;margin:4px 0 0;font-size:{fs}px;line-height:{lh}px;color:{dk.SUB};">{" → ".join(out)}</span>'
+    return f'<span style="display:block;margin:4px 0 0;font-size:14px;line-height:20px;color:{dk.SUB};">{" → ".join(out)}</span>'
 
 
 def item(when, text, ext):
@@ -72,32 +72,31 @@ def row(inner, line):
 
 
 def factor(r, line):
-    """카드 안 요인 한 줄 — 문장 15/23, 아래 나온 때 + 출처 라벨 13/19, 단계가 있으면 한 줄 더."""
+    """카드 안 요인 한 줄 — 문장 = 다른 질문 카드의 본문 크기(18/32), 아래 나온 때 + 출처 라벨 14/20, 단계가 있으면 한 줄 더."""
     _, when, text, ext = r
     tags = dk.pill_row("".join(dk.pill(x, "neutral", bare=True) for x in ext["src"]))
-    return row(f'<span style="display:block;font-size:{CD.FLAT_FS}px;line-height:{CD.FLAT_LH}px;color:#111;word-break:keep-all;">{dk.esc(text)}</span>'
-               f'<span style="display:block;margin-top:4px;font-size:{CD.FLAT_SUB_FS}px;line-height:{CD.FLAT_SUB_LH}px;color:{dk.SUB};">{when.replace("-", ".")} {tags}</span>'
-               + (steps_line(ext["steps"], CD.FLAT_SUB_FS, CD.FLAT_SUB_LH) if ext.get("steps") else ""), line)
+    return row(f'<span style="display:block;font-size:{dk.STATE_SENT_FS};line-height:{dk.LH_EMPH};color:#111;word-break:keep-all;">{dk.esc(text)}</span>'
+               f'<span style="display:block;margin-top:4px;font-size:{dk.TINY};line-height:{dk.LH_TINY};color:{dk.SUB};">{when.replace("-", ".")} {tags}</span>'
+               + (steps_line(ext["steps"]) if ext.get("steps") else ""), line)
 
 
 def factor_groups(d, line):
-    """묶음 제목 줄(굵게 · 오른쪽 건수) + 요인 줄. 명확한 날은 요인이 있는 쪽만."""
+    """묶음 제목 줄(방향 아이콘 + 굵게, 증시 분위기 카드의 `오늘 움직임`과 같은 크기) + 요인 줄. 명확한 날은 요인이 있는 쪽만."""
     out = ""
     for k, name in SIDES:
         rs = sorted((r for r in d["rows"] if r[0] == k), key=lambda r: r[1])
         if not rs and d.get("clear"):
             continue
         col = dk.UP if k == "up" else dk.DOWN
-        out += (f'<span style="display:flex;justify-content:space-between;gap:12px;padding:{CD.FLAT_PAD}px 0;margin-top:{CD.ROW_GROUP_GAP if out else 0}px;'
-                f'font-size:16px;line-height:24px;font-weight:700;color:{col};"><span>{name}</span><span>{len(rs)}건</span></span>')
+        out += (f'<span style="display:flex;align-items:center;gap:6px;padding:{CD.FLAT_PAD}px 0;margin-top:{CD.ROW_GROUP_GAP if out else 0}px;'
+                f'font-size:{dk.EMPH_Q};line-height:{dk.LH_EMPH_Q};font-weight:700;color:{col};">{H.pop_icon(k)}{name}</span>')
         out += "".join(factor(r, line) for r in rs)
     return out
 
 
 def day_row(key, d, line):
-    """지난 날 한 줄 — 날짜 · 등락 · 오른쪽 답, 아래 방향마다 가장 늦게 나온 요인 한 줄. 누르면 그날 요인 팝업."""
+    """지난 날 한 줄 — 날짜 · 등락, 아래 방향마다 가장 늦게 나온 요인 한 줄. 누르면 그날 요인 팝업."""
     pid = dk.news_pop_id("cause", f'{key}-{d["day"]}')
-    ans, _, col = card_answer(d)
     lines = ""
     for k, name in SIDES:
         rs = sorted((r for r in d["rows"] if r[0] == k), key=lambda r: r[1])
@@ -106,7 +105,7 @@ def day_row(key, d, line):
     chev = f'<span aria-hidden="true" style="flex:none;display:inline-flex;margin-left:4px;transform:rotate(-90deg);color:#333;">{H.CHEV14}</span>'
     head = (f'<span style="display:flex;justify-content:space-between;align-items:center;gap:12px;font-size:{CD.FLAT_FS}px;line-height:{CD.FLAT_LH}px;color:#111;">'
             f'<span style="white-space:nowrap;">{dk.esc(d["label"])} {chg(d["ret"])}</span>'
-            f'<span style="display:inline-flex;align-items:center;white-space:nowrap;font-weight:{dk.STATE_VAL_W};color:{col};">{ans}{chev}</span></span>')
+            f'{chev}</span>')
     body = f'<div data-news-pop-body="{dk.esc(pid)}" data-news-pop-title="{dk.esc(d["label"])} 상승 · 하락 요인" hidden>{side_groups(d["rows"])}</div>'
     return f'<div data-news-pop="{dk.esc(pid)}" role="button" tabindex="0" style="cursor:pointer;padding:{CD.FLAT_PAD}px 0;border-top:1px solid {line};">{head}{lines}{body}</div>'
 
@@ -117,7 +116,7 @@ def card(key, c):
     line = CD.line_col(theme)
     body = factor_groups(t, line)
     if past:
-        more = CD.more_details(f"지난 {len(past)}거래일 보기", f'<div><div style="margin-top:{CD.ROW_GROUP_GAP}px;padding:{CD.FLAT_PAD}px 0;font-size:16px;line-height:24px;font-weight:700;color:#111;">지난 {len(past)}거래일</div>' + "".join(day_row(key, d, line) for d in past) + "</div>", theme)   # 테마 JS 가 묶음 하나를 버튼 위로 옮긴다
+        more = CD.more_details(f"지난 {len(past)}거래일 보기", f'<div><div style="margin-top:{CD.ROW_GROUP_GAP}px;padding:{CD.FLAT_PAD}px 0;font-size:{dk.EMPH_Q};line-height:{dk.LH_EMPH_Q};font-weight:700;color:#111;">지난 {len(past)}거래일</div>' + "".join(day_row(key, d, line) for d in past) + "</div>", theme)   # 테마 JS 가 묶음 하나를 버튼 위로 옮긴다
         body = f'<span data-qmore-end="1" style="display:block;">{body}{more}</span>'
     html = CD.question_card(NAME, ans, theme, col, [(body, "html")])
     return CD.end_fix(html).replace('<div style="', '<div data-cause-card="1" style="', 1)

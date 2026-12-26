@@ -1949,6 +1949,17 @@ html.as-lock, html.as-lock body { overflow: hidden; }
   .as-tabbar a:active { background: #F1F5F9; }
   .as-tabbar svg { width: 22px; height: 22px; display: block; }
   .as-tabbar svg * { vector-effect: non-scaling-stroke; }
+  /* MY 화면(/p/my.html)의 하단 메뉴 = 두 벌 — MY 메뉴(홈 · MY · 뉴스)와 기본 다섯 칸을 오른쪽 스위치로 바꾼다. 칸을 더할 땐 data-set='b' 로 */
+  .as-tabbar a[hidden] { display: none; }
+  .as-tabbar.my-two { grid-template-columns: repeat(5, 1fr) 52px; }
+  .as-tabbar.my-two[data-set=b] { grid-template-columns: repeat(3, 1fr) 52px; }
+  .my-tog { position: relative; display: flex; align-items: center; justify-content: center; margin: 12px 0; padding: 0; border: 0; border-left: 1px solid #E2E8F0; background: none; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+  .my-tog i { position: relative; display: block; width: 18px; height: 30px; box-sizing: border-box; border: 1px solid #111; border-radius: 9px; }
+  .my-tog i::after { content: ''; position: absolute; left: 3px; top: 3px; width: 10px; height: 10px; border-radius: 5px; background: #111; transition: top .2s cubic-bezier(.2,.8,.2,1); }
+  .as-tabbar[data-set=b] .my-tog i::after { top: 15px; }
+  .as-tabbar.my-two a.my-up { animation: myUp .34s cubic-bezier(.2,.8,.2,1) both; }
+  @keyframes myUp { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+  @media (prefers-reduced-motion: reduce) { .as-tabbar.my-two a.my-up { animation: none; } }
   body { padding-bottom: calc(56px + max(15px, calc(env(safe-area-inset-bottom) - 19px))); }
   .a2hs { bottom: calc(66px + max(15px, calc(env(safe-area-inset-bottom) - 19px))); }   /* 홈 화면 추가 안내 = 하단 메뉴 위 10 */
 }
@@ -2228,7 +2239,6 @@ body, body * { word-break: normal !important; overflow-wrap: break-word !importa
 .wg-pg{display:flex;align-items:center;justify-content:center;gap:14px;height:44px;margin:8px 0 0;}
 .wg-pg span{min-width:56px;font-size:15px;line-height:22px;color:#111;text-align:center;}
 .wg-pg small{position:absolute;left:22px;font-size:13px;line-height:19px;color:#6B7280;}
-.wg-hold{position:absolute;left:-9999px;top:0;width:360px;height:0;overflow:hidden;}
 /* 편집 화면 — 전체 화면, 탭 셋 */
 .wg-ed{position:fixed;left:0;right:0;top:0;bottom:0;z-index:900;display:flex;flex-direction:column;background:#fff;font-size:16px;line-height:24px;color:#111;}
 .wg-eh{flex:none;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 16px 4px;}
@@ -2810,6 +2820,76 @@ body, body * { word-break: normal !important; overflow-wrap: break-word !importa
   }
   function init() { document.querySelectorAll('[data-candle]').forEach(function (r) { if (!r.__c) r.__c = new Chart(r); }); krLive(); }
   window.__asCandleInit = init;   // 나중에 끼운 [data-candle](종목 모아보기 관심 탭 차트 보기)을 그리게 — 이미 그린 칸은 건너뛴다
+
+  /* ── 다른 화면이 함께 쓰는 것 (window.NFCandle) — 관심 탭(stock_lists.js) · MY 보유 종목(my_page.js).
+     봉 자료 읽기 · 주봉 묶기 · 작은 봉차트 · 봉차트 한 벌을 화면 밖에 만들어 두기. 색 · 이동평균 계산 · 주봉 규칙은 위 봉차트의 것을 그대로 쓴다. ── */
+  /* 종목 파일(<시장>/<코드>.json) → [[날짜, 시, 고, 저, 종, 거래량]]. cb = 2년 정확한 값(candle_pack.py 와 같은 규칙), 옛 파일 = 종가 px + 종가 대비 십만분율 ob · hb · lb */
+  function unpack(d) {
+    var cb = d && d.cb;
+    if (cb && cb.dd && cb.dd.length >= 5) {
+      var k = Math.pow(10, cb.u), t1 = Date.parse(cb.d0 + 'T00:00:00Z'), vm = Math.pow(10, cb.vk || 0), cc = 0;
+      return cb.dd.map(function (x, j) { cc += cb.c[j]; var oo = cc + cb.o[j]; return [new Date(t1 + x * 864e5).toISOString().slice(0, 10), oo / k, (Math.max(oo, cc) + cb.h[j]) / k, (Math.min(oo, cc) - cb.l[j]) / k, cc / k, cb.v[j] * vm]; });
+    }
+    var px = d && d.px, dd = d && d.dd; if (!px || !dd || px.length < 5 || !d.d0) return null;
+    var t0 = Date.parse(d.d0 + 'T00:00:00Z'), ob = d.ob || [], hb = d.hb || [], lb = d.lb || [], vs = d.vs || [], vu = d.vu || 0;
+    function at(c, b) { return Number((c * (1 + b / 1e5)).toPrecision(5)); }   // 유효 숫자 5자리로 되읽는다
+    return px.map(function (c, i) {
+      var o = ob[i] != null ? at(c, ob[i]) : (i ? px[i - 1] : c);   // 종가만 있는 파일 = 시가를 전날 종가로
+      return [new Date(t0 + dd[i] * 864e5).toISOString().slice(0, 10), o, Math.max(o, c, hb[i] != null ? at(c, hb[i]) : c), Math.min(o, c, lb[i] != null ? at(c, lb[i]) : c), c, Math.round((vs[i] || 0) * vu)];
+    });
+  }
+  /* 종목 페이지 본문(HTML 글자)의 봉차트 자료 — 종목 파일이 없는 종목 · ETF */
+  function fromPage(html) {
+    var x = /data-candle="([^"]+)"/.exec(html); if (!x) return null;
+    var ta = document.createElement('textarea'); ta.innerHTML = x[1];
+    try { var d = JSON.parse(ta.value); return d && d.bars && d.bars.length >= 5 ? d.bars : null; } catch (e) { return null; }
+  }
+  /* 작은 봉차트(SVG 글자) — 봉(몸통 3 · 칸 4px) + 이동평균 둘(일봉 20 · 60, 주봉 13 · 26) + 뒤 격자(가로 셋 · 세로 = 봉 13개마다) + 아래 날짜 줄(해가 바뀐 자리만 연도).
+     pan = 옆으로 민 봉 수(0 = 최신). 돌려주는 값 {svg, pan} — pan 은 끝에서 멈춘 값. 봉이 5개보다 적으면 null */
+  function mini(src, w, H, unit, pan) {
+    if (!src || src.length < 5) return null;
+    var SLOT = 4, BW = 3, STEP = 13, h = H - 16, n = Math.min(Math.floor(w / SLOT), src.length), lo = Infinity, hi = -Infinity;
+    pan = Math.max(0, Math.min(pan || 0, src.length - n));
+    var off = src.length - n - pan, v = src.slice(off, off + n);
+    v.forEach(function (b) { if (b[3] < lo) lo = b[3]; if (b[2] > hi) hi = b[2]; });
+    var rg = hi - lo || 1, g = '', tx = '', o = '';
+    function Y(p) { return Math.round((5 + (h - 10) * (1 - (p - lo) / rg)) * 10) / 10; }
+    function X(i) { return i * SLOT + 2; }
+    for (var q = 1; q <= 3; q++) g += 'M0 ' + (Math.round(h * q / 4) + .5) + 'H' + w;
+    v.forEach(function (b, i) {
+      if ((off + i) % STEP) return; var x = X(i) + .5; g += 'M' + x + ' 0V' + h;
+      var pv = src[off + i - STEP], ny = pv && pv[0].slice(0, 4) !== b[0].slice(0, 4), ed = ny ? 26 : 16;
+      if (x > ed && x < w - ed) tx += '<text x="' + x + '" y="' + (h + 13) + '" text-anchor="middle" font-size="12" fill="' + NOTE + '"' + (ny ? ' font-weight="700"' : '') + '>' + (ny ? b[0].slice(2, 4) + '/' : '') + b[0].slice(5, 7) + '/' + b[0].slice(8, 10) + '</text>';
+    });
+    o += '<path d="' + g + 'M0 ' + (h + .5) + 'H' + w + '" stroke="' + GRID + '" stroke-width="1" fill="none"/>' + tx;
+    var cl = src.map(function (b) { return b[4]; });
+    (unit === 'W' ? [13, 26] : [20, 60]).forEach(function (pn, mi) {
+      var a = sma(cl, pn), d = '';
+      for (var i = 0; i < n; i++) { var mv = a[off + i]; if (mv === null) continue; var y = Y(mv); if (y < 0 || y > h) continue; d += (d ? 'L' : 'M') + X(i) + ' ' + y; }
+      if (d) o += '<path d="' + d + '" fill="none" stroke="' + MA_COL[mi ? 60 : 20] + '" stroke-width="1" opacity=".8"/>';
+    });
+    var wu = '', wd = '', wf = '', bu = '', bd = '';
+    v.forEach(function (b, i) {
+      var x = X(i) + .5, t1 = 'M' + x + ' ' + Y(b[2]) + 'V' + Y(b[3]), y1 = Y(Math.max(b[1], b[4])), y2 = Y(Math.min(b[1], b[4])); if (y2 - y1 < 1) y2 = y1 + 1;
+      var r = 'M' + (x - BW / 2) + ' ' + y1 + 'h' + BW + 'V' + y2 + 'h-' + BW + 'z';
+      if (b[4] > b[1]) { wu += t1; bu += r; } else if (b[4] < b[1]) { wd += t1; bd += r; } else wf += t1 + 'M' + (x - BW / 2) + ' ' + (y1 + .5) + 'h' + BW;
+    });
+    o += '<path d="' + wu + '" stroke="' + UP + '" stroke-width="1"/><path d="' + wd + '" stroke="' + DN + '" stroke-width="1"/><path d="' + wf + '" stroke="' + FLAT + '" stroke-width="1"/><path d="' + bu + '" fill="' + UP + '"/><path d="' + bd + '" fill="' + DN + '"/>';
+    return { svg: '<svg viewBox="0 0 ' + w + ' ' + H + '" width="' + w + '" height="' + H + '" aria-hidden="true">' + o + '</svg>', pan: pan };
+  }
+  /* 봉차트 한 벌을 화면 밖 보관 칸에 만들어 둔다(두 칸씩 보기 · 전체 화면) — 쓸 자리로 옮겨 넣고, 화면을 다시 그리기 전에 park 로 되돌린다.
+     attr = 그 칸을 찾을 표시(data-…), key = 종목. 한 번 만든 칸은 다시 만들지 않는다. 봉이 20개보다 적으면 null */
+  var HOLD = null, ROOTS = {};
+  function mount(attr, key, name, dec, bars) {
+    var id = attr + '|' + key; if (ROOTS[id]) return ROOTS[id];
+    if (!bars || bars.length < 20) return null;
+    if (!HOLD) { HOLD = el('div', 'position:absolute;left:-9999px;top:0;width:360px;height:0;overflow:hidden;'); HOLD.setAttribute('aria-hidden', 'true'); document.body.appendChild(HOLD); }
+    var r = el('div', 'min-height:300px;'); r.setAttribute(attr, key); r.setAttribute('data-candle', JSON.stringify({ name: name, dec: dec, bars: bars }));
+    HOLD.appendChild(r); init(); return (ROOTS[id] = r);
+  }
+  function park(r) { if (HOLD && r.parentNode !== HOLD) HOLD.appendChild(r); }
+  function show(r, unit) { var c = r && r.__c; if (!c) return; if (c.unit !== unit) { c.unit = unit; c.build(); } c.topBar(); c.draw(); }   // 옮겨 넣은 뒤 그 자리 폭 · 봉 단위로 다시 그린다
+  window.NFCandle = { unpack: unpack, fromPage: fromPage, week: function (b) { return agg(b, 'W'); }, mini: mini, mount: mount, park: park, show: show };
   setInterval(krLive, 60000);
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
 })();
@@ -3092,7 +3172,7 @@ body, body * { word-break: normal !important; overflow-wrap: break-word !importa
              저절로 생긴 그룹은 비면 사라지고, 내가 만든 그룹은 남는다. 한 종목을 여러 그룹에 넣을 수 있다.
        보기: 차트(기본) | 가격, 차트일 때 네 칸씩 | 두 칸씩 · 일봉 | 주봉. 한 쪽 = 네 칸씩 10개 · 두 칸씩 5개, 넘으면 아래 화살표.
      차트 자료 = 간단 종목 파일 <시장>/<코드>.json 의 px · ob · hb · lb · vs(1년 일봉) — 화면에 그릴 종목만 받는다. 파일이 없는 정식 종목은 그 종목 페이지의 봉차트 자료.
-     네 칸씩 = 여기서 그리는 작은 봉차트(봉 · 이동평균 둘 · 격자 · 날짜), 두 칸씩 · 전체 화면 = 종목 페이지 봉차트(candle_chart.js, 본문에 같이 실림).
+     네 칸씩 = 작은 봉차트(봉 · 이동평균 둘 · 격자 · 날짜), 두 칸씩 · 전체 화면 = 종목 페이지 봉차트 — 둘 다 candle_chart.js(본문에 같이 실림)의 NFCandle 이 그린다.
      이 화면 = 들어온 나라(m) 종목만. 담은 것이 없으면 빈 화면 + 이 기기에서 최근 본 종목(as-recent). 서버 · 로그인 · AI 0. */
   var WKEY = 'as-watch', GKEY = 'as-watch-g', WMAX = 100, GMAX = 20, NMAX = 12;
   var INAPP = /KAKAOTALK|NAVER\(inapp|Instagram|FBAN|FBAV|Line\/|DaumApps|everytimeApp|; wv\)/i.test(navigator.userAgent);
@@ -3166,8 +3246,8 @@ body, body * { word-break: normal !important; overflow-wrap: break-word !importa
     var L = W.querySelector('[data-sl-list]'), body = document.body, cur = '', ED = null;
     var ST = gLoad(), S = ST[m], G = S.g, GM = S.of;
     var VIEW = ST.view === 'price' ? 'price' : 'chart', COLS = ST.cols === 1 ? 1 : 2, UNIT = ST.unit === 'W' ? 'W' : 'D';
-    var CANDLE = typeof window.__asCandleInit === 'function';   // 종목 페이지 봉차트 스크립트가 같이 실렸나 — 없으면 두 칸씩 · 전체 화면 없이
-    if (!CANDLE) COLS = 2;
+    var NC = window.NFCandle, CANDLE = !!NC;   // 봉차트 스크립트(candle_chart.js)가 같이 실렸나 — 차트 보기의 그림은 모두 거기서 온다. 없으면 가격 보기만(차트 스위치 없음)
+    if (!CANDLE) VIEW = 'price';
     function rowsEl() { return [].slice.call(L.children); }
     function symOf(x) { return x.getAttribute('data-sym'); }
     function save() {   // 이 나라 줄 순서대로 + 다른 나라 것은 그대로 뒤에
@@ -3219,36 +3299,13 @@ body, body * { word-break: normal !important; overflow-wrap: break-word !importa
       if (cur && !gname(cur)) cur = '';
       if (!rowsEl().length) { bx.innerHTML = ''; return; }
       bx.innerHTML = '<div class="seg-row sl-joined">' + pill('', '전체', 'data-comp', cur) + G.map(function (g) { return pill(g.id, g.n, 'data-comp', cur); }).join('') + '</div>' +
-        '<div class="wg-sw">' + sw2('data-view', [['chart', '차트'], ['price', '가격']], VIEW, '종목 표시') +
-        (VIEW === 'chart' ? '<span class="wg-swr">' + (CANDLE ? sw2('data-cols', [[2, ICO4], [1, ICO2]], COLS, '한 화면에 보이는 수') : '') + sw2('data-unit', [['D', '일봉'], ['W', '주봉']], UNIT, '차트 봉') + '</span>' : '') + '</div>';
+        (CANDLE ? '<div class="wg-sw">' + sw2('data-view', [['chart', '차트'], ['price', '가격']], VIEW, '종목 표시') +
+        (VIEW === 'chart' ? '<span class="wg-swr">' + sw2('data-cols', [[2, ICO4], [1, ICO2]], COLS, '한 화면에 보이는 수') + sw2('data-unit', [['D', '일봉'], ['W', '주봉']], UNIT, '차트 봉') + '</span>' : '') + '</div>' : '');
     }
     function shown(x) { return !cur || inG(symOf(x), cur); }
 
-    /* ── 차트 자료: 종목 파일(cb = 2년 정확한 값, 옛 파일 = 1년 ob · hb · lb) → [[날짜, 시, 고, 저, 종, 거래량]]. 한 번 받은 것은 다시 받지 않는다 ── */
+    /* ── 차트 자료: 종목 파일 → [[날짜, 시, 고, 저, 종, 거래량]](읽기 = 봉차트 NFCandle.unpack). 한 번 받은 것은 다시 받지 않는다 ── */
     var BAR = {}, WAIT = {}, WK = {};
-    function fileBars(d) {
-      if (d && d.cb && d.cb.dd && d.cb.dd.length >= 5) {   // 새 파일(2026-12-02) = 2년 정확한 값 한 칸 — candle_pack.py · quick_page.js unpackCb 와 같은 규칙
-        var cb = d.cb, k = Math.pow(10, cb.u), t1 = Date.parse(cb.d0 + 'T00:00:00Z'), vm = Math.pow(10, cb.vk || 0), cc = 0, rows = [];
-        for (var j = 0; j < cb.dd.length; j++) {
-          cc += cb.c[j]; var oo = cc + cb.o[j];
-          rows.push([new Date(t1 + cb.dd[j] * 864e5).toISOString().slice(0, 10), oo / k, (Math.max(oo, cc) + cb.h[j]) / k, (Math.min(oo, cc) - cb.l[j]) / k, cc / k, cb.v[j] * vm]);
-        }
-        return rows;
-      }
-      var px = d && d.px, dd = d && d.dd; if (!px || !dd || px.length < 5 || !d.d0) return null;
-      /* ob · hb · lb = 그날 종가 대비 십만분율(collect_quick.candle_fields) — 유효 숫자 5자리로 되읽는다. vs = 거래량 0 ~ 999 × vu */
-      var t0 = Date.parse(d.d0 + 'T00:00:00Z'), ob = d.ob || [], hb = d.hb || [], lb = d.lb || [], vs = d.vs || [], vu = d.vu || 0;
-      function at(c, b) { return Number((c * (1 + b / 1e5)).toPrecision(5)); }
-      return px.map(function (c, i) {
-        var o = ob[i] != null ? at(c, ob[i]) : (i ? px[i - 1] : c);   // 옛 파일(종가만) = 시가를 전날 종가로
-        return [new Date(t0 + dd[i] * 864e5).toISOString().slice(0, 10), o, Math.max(o, c, hb[i] != null ? at(c, hb[i]) : c), Math.min(o, c, lb[i] != null ? at(c, lb[i]) : c), c, Math.round((vs[i] || 0) * vu)];
-      });
-    }
-    function pageBars(html) {   // 종목 페이지 본문의 봉차트 자료(data-candle) — 간단 종목 파일이 없는 정식 종목 · ETF
-      var x = /data-candle="([^"]+)"/.exec(html); if (!x) return null;
-      var ta = document.createElement('textarea'); ta.innerHTML = x[1];
-      try { var d = JSON.parse(ta.value); return d && d.bars && d.bars.length >= 5 ? d.bars : null; } catch (e) { return null; }
-    }
     function loadBars(t, cb) {
       if (t in BAR) { cb(BAR[t]); return; }
       if (WAIT[t]) { WAIT[t].push(cb); return; }
@@ -3259,65 +3316,19 @@ body, body * { word-break: normal !important; overflow-wrap: break-word !importa
       (function next(i) {
         if (i >= us.length) {
           if (!r || !r.u || local) return done(null);
-          fetch(r.u, { cache: 'default' }).then(function (x) { if (!x.ok) throw 0; return x.text(); }).then(function (h) { done(pageBars(h)); }).catch(function () { done(null); });
+          fetch(r.u, { cache: 'default' }).then(function (x) { if (!x.ok) throw 0; return x.text(); }).then(function (h) { done(NC.fromPage(h)); }).catch(function () { done(null); });
           return;
         }
-        fetch(us[i], { cache: 'default' }).then(function (x) { if (!x.ok) throw 0; return x.json(); }).then(function (d) { var b = fileBars(d); if (!b) throw 0; done(b); }).catch(function () { next(i + 1); });
+        fetch(us[i], { cache: 'default' }).then(function (x) { if (!x.ok) throw 0; return x.json(); }).then(function (d) { var b = NC.unpack(d); if (!b) throw 0; done(b); }).catch(function () { next(i + 1); });
       })(0);
     }
-    function weekly(b) {
-      var out = [], k0 = '';
-      b.forEach(function (x) {
-        var d = new Date(x[0] + 'T00:00:00Z'); d.setUTCDate(d.getUTCDate() - (d.getUTCDay() + 6) % 7); var k = d.toISOString().slice(0, 10);
-        if (k !== k0) { k0 = k; out.push(x.slice()); } else { var c = out[out.length - 1]; c[0] = x[0]; c[2] = Math.max(c[2], x[2]); c[3] = Math.min(c[3], x[3]); c[4] = x[4]; c[5] += x[5]; }
-      });
-      return out;
-    }
-    function srcOf(t) { var b = BAR[t]; if (!b) return []; if (UNIT !== 'W') return b; if (!WK[t]) WK[t] = weekly(b); return WK[t]; }
-    /* 작은 봉차트 = 봉(몸통 3 + 사이 1, 칸 4px — 한 칸에 약 40봉) + 이동평균 둘 + 뒤 격자(가로 셋 · 세로 = 봉 13개마다, 자료 자리에 붙어 밀면 같이 움직임) + 아래 날짜 줄(해가 바뀐 자리만 연도) */
+    function srcOf(t) { var b = BAR[t]; if (!b) return []; if (UNIT !== 'W') return b; if (!WK[t]) WK[t] = NC.week(b); return WK[t]; }
+    /* 작은 봉차트 = 봉차트 파일의 NFCandle.mini(종목 페이지 봉차트와 같은 색 · 이동평균 계산). 자료 자리에 붙어 밀면 같이 움직인다 */
     var PAN = {};   // 종목마다 옆으로 민 봉 수(0 = 최신)
-    function thumb(t, w, H) {
-      var src = srcOf(t); if (src.length < 5) return '';
-      var SLOT = 4, BW = 3, AX = 16, h = H - AX, n = Math.min(Math.floor(w / SLOT), src.length), mx = src.length - n, pan = Math.max(0, Math.min(PAN[t] || 0, mx)); PAN[t] = pan;
-      var off = src.length - n - pan, v = src.slice(off, off + n), ma = UNIT === 'W' ? [13, 26] : [20, 60], MC = ['#E5534B', '#F08C2E'];
-      var lo = Infinity, hi = -Infinity; v.forEach(function (b) { if (b[3] < lo) lo = b[3]; if (b[2] > hi) hi = b[2]; }); var rg = hi - lo || 1;
-      function Y(p) { return Math.round((5 + (h - 10) * (1 - (p - lo) / rg)) * 10) / 10; }
-      function X(i) { return i * SLOT + (SLOT - 1) / 2 + .5; }
-      var o = '', g = '', tx = '', STEP = 13;
-      for (var q = 1; q <= 3; q++) { var gy = Math.round(h * q / 4) + .5; g += 'M0 ' + gy + 'H' + w; }
-      v.forEach(function (b, i) {
-        if ((off + i) % STEP) return; var x = Math.round(X(i)) + .5; g += 'M' + x + ' 0V' + h;
-        var pv = src[off + i - STEP], ny = pv && pv[0].slice(0, 4) !== b[0].slice(0, 4), lab = (ny ? b[0].slice(2, 4) + '/' : '') + b[0].slice(5, 7) + '/' + b[0].slice(8, 10), ed = ny ? 26 : 16;
-        if (x > ed && x < w - ed) tx += '<text x="' + x + '" y="' + (h + 13) + '" text-anchor="middle" font-size="12" fill="#6B7280"' + (ny ? ' font-weight="700"' : '') + '>' + lab + '</text>';
-      });
-      g += 'M0 ' + (h + .5) + 'H' + w;
-      o += '<path d="' + g + '" stroke="#ECF0F5" stroke-width="1" fill="none"/>' + tx;
-      ma.forEach(function (pn, mi) {
-        var d = ''; for (var i = 0; i < n; i++) { var j = off + i; if (j < pn - 1) continue; var sum = 0; for (var k = j - pn + 1; k <= j; k++) sum += src[k][4];
-          var y = Y(sum / pn); if (y < 0 || y > h) continue; d += (d ? 'L' : 'M') + X(i) + ' ' + y; }
-        if (d) o += '<path d="' + d + '" fill="none" stroke="' + MC[mi] + '" stroke-width="1" opacity=".8"/>';
-      });
-      var wu = '', wd = '', wf = '', bu = '', bd = '';
-      v.forEach(function (b, i) {
-        var x = Math.round(X(i)) + .5, t1 = 'M' + x + ' ' + Y(b[2]) + 'V' + Y(b[3]);
-        var y1 = Y(Math.max(b[1], b[4])), y2 = Y(Math.min(b[1], b[4])); if (y2 - y1 < 1) y2 = y1 + 1; var r = 'M' + (x - BW / 2) + ' ' + y1 + 'h' + BW + 'V' + y2 + 'h-' + BW + 'z';
-        if (b[4] > b[1]) { wu += t1; bu += r; } else if (b[4] < b[1]) { wd += t1; bd += r; } else wf += t1 + 'M' + (x - BW / 2) + ' ' + (y1 + .5) + 'h' + BW;
-      });
-      o += '<path d="' + wu + '" stroke="' + C_UP + '" stroke-width="1"/><path d="' + wd + '" stroke="' + C_DOWN + '" stroke-width="1"/><path d="' + wf + '" stroke="#9CA3AF" stroke-width="1"/>' +
-        '<path d="' + bu + '" fill="' + C_UP + '"/><path d="' + bd + '" fill="' + C_DOWN + '"/>';
-      return '<svg viewBox="0 0 ' + w + ' ' + H + '" width="' + w + '" height="' + H + '" aria-hidden="true">' + o + '</svg>';
-    }
-    /* 종목 페이지 봉차트 한 벌(전체 화면 · 두 칸씩) — 화면 밖 보관 칸에 만들어 두고 필요한 자리로 옮긴다 */
-    var HOLD = null, ROOT = {};
-    function chartRoot(t) {
-      if (ROOT[t]) return ROOT[t];
-      var b = BAR[t], r = by[t]; if (!CANDLE || !b || b.length < 20) return null;
-      if (!HOLD) { HOLD = document.createElement('div'); HOLD.className = 'wg-hold'; HOLD.setAttribute('aria-hidden', 'true'); body.appendChild(HOLD); }
-      var el = document.createElement('div'); el.setAttribute('data-wg-c', t); el.style.minHeight = '300px';
-      el.setAttribute('data-candle', JSON.stringify({ name: (r && r.n) || t, dec: m === 'us' ? 2 : 0, bars: b }));
-      HOLD.appendChild(el); window.__asCandleInit(); ROOT[t] = el; return el;
-    }
-    function home() { if (HOLD) [].forEach.call(W.querySelectorAll('[data-wg-c]'), function (r) { HOLD.appendChild(r); }); }   // 다시 그리기 전에 봉차트 칸을 제자리로
+    function thumb(t, w, H) { var o = NC.mini(srcOf(t), w, H, UNIT, PAN[t]); if (!o) return ''; PAN[t] = o.pan; return o.svg; }
+    /* 종목 페이지 봉차트 한 벌(전체 화면 · 두 칸씩) — 화면 밖 보관 칸에 만들어 두고 필요한 자리로 옮긴다(NFCandle.mount · park) */
+    function chartRoot(t) { var r = by[t]; return BAR[t] ? NC.mount('data-wg-c', t, (r && r.n) || t, m === 'us' ? 2 : 0, BAR[t]) : null; }
+    function home() { if (CANDLE) [].forEach.call(W.querySelectorAll('[data-wg-c]'), NC.park); }   // 다시 그리기 전에 봉차트 칸을 제자리로
     function full(t) { loadBars(t, function () { var r = chartRoot(t); if (r && r.__c) r.__c.toggleFull(); }); }
     function lgOf(x, z) {   // 줄의 로고를 크기만 바꿔 다시 쓴다
       var r = by[symOf(x)]; if (!r) return '';
@@ -3334,7 +3345,7 @@ body, body * { word-break: normal !important; overflow-wrap: break-word !importa
       function arrow(k, d, off) { return '<button type="button" class="wg-ib" data-pg="' + k + '" aria-label="' + (k < 0 ? '이전 종목' : '다음 종목') + '"' + (off ? ' disabled' : '') + '>' + ic(d) + '</button>'; }
       var now = v.slice(PG * PER, PG * PER + PER);
       box.innerHTML = '<div class="wg-grid"' + (COLS === 1 ? ' style="grid-template-columns:1fr;"' : '') + '>' + now.map(function (x) {
-        var t = symOf(x), r = by[t] || {}, fs = CANDLE ? '<button type="button" class="wg-fs" data-full="' + esc(t) + '" aria-label="' + esc(r.n || t) + ' 전체 화면">' + FSI + '</button>' : '';
+        var t = symOf(x), r = by[t] || {}, fs = '<button type="button" class="wg-fs" data-full="' + esc(t) + '" aria-label="' + esc(r.n || t) + ' 전체 화면">' + FSI + '</button>';
         if (COLS === 1) {   // 두 칸씩 = 종목 페이지 봉차트의 그림만. 머리 = 로고 · 이름 · 오늘 등락률 · 현재가 / 거래량 평소의 n배 · 1년 고점보다 n%
           var l2 = [r.v ? '<i>거래량 평소의 ' + Number(r.v).toFixed(1) + '배</i>' : '', r.h != null ? '<i>1년 고점보다 ' + (r.h >= 0 ? '+' : '−') + Math.abs(r.h).toFixed(1) + '%</i>' : ''].filter(Boolean).join('<i class="wg-dot">·</i>');
           return '<div class="wg-cell wg-big" data-cell="' + esc(t) + '"><span class="wg-ch"><span class="wg-lg">' + lgOf(x, 32) + '</span><span class="wg-nm"><span class="wg-l1"><b>' + esc(r.n || t) + '</b><span class="wg-pc">' + pct(r.r) + '</span><span class="wg-x1">' + esc(price(r)) + '</span></span>' +
@@ -3350,7 +3361,7 @@ body, body * { word-break: normal !important; overflow-wrap: break-word !importa
         loadBars(t, function () {
           var c = box.querySelector('[data-cell="' + t + '"]'); if (!c) return;
           if (COLS === 1) { var sl = c.querySelector('[data-slot]'), r = chartRoot(t); if (!sl || !r || r.parentNode === sl) return; sl.appendChild(r);
-            if (r.__c) { if (r.__c.unit !== UNIT) { r.__c.unit = UNIT; r.__c.build(); } r.__c.topBar(); r.__c.draw(); } }
+            NC.show(r, UNIT); }
           else { var th = c.querySelector('[data-th]'); if (th && !th.firstChild) th.innerHTML = thumb(t, +c.getAttribute('data-w'), +c.getAttribute('data-h')); }
         });
       });
@@ -5598,10 +5609,11 @@ body, body * { word-break: normal !important; overflow-wrap: break-word !importa
             paint(); pop.hidden = false; pop.querySelector('.as-acct-x').focus();
             if (!au) ready().then(function () { if (!pop.hidden) paint(); }, function () {});
           }
-          if (btn) btn.addEventListener('click', function () { from = btn; open(); });
+          if (btn) btn.addEventListener('click', function () { location.href = '/p/my.html'; });   /* 메뉴 맨 위 내 줄 = MY 화면(로그인 · 로그아웃 · 운영 현황은 그 안 설정에) */
           /* 댓글(board.js)에 로그인을 빌려준다 — Firebase 앱 · 로그인 상태는 이 한 곳. 메뉴에서 로그인 · 로그아웃해도 댓글이 따라 바뀐다 */
           window.NFAuth = {
             ready: ready,
+            ops: goOps,
             user: function () { return user; },
             login: function () { return ready().then(function () { return au.signInWithPopup(gProvider(fb)); }).then(function (r) { setUser(r.user); return r.user; }); },
             token: function (force) { return user ? user.getIdToken(!!force) : Promise.reject({ status: 401 }); },
@@ -6961,8 +6973,7 @@ body, body * { word-break: normal !important; overflow-wrap: break-word !importa
          닫기: × · 바깥 누르기 · Esc. 닫으면 포커스를 아이콘으로 돌려준다. */
       (function () {
         'use strict';
-        var tips = document.querySelectorAll('.post-body [data-tip]');
-        if (!tips.length) return;
+        if (!document.querySelector('.post-body')) return;   /* 나중에 그려지는 ? 아이콘(MY 페이지)도 열리게 누를 때 문서에서 받는다 */
         var pop = document.createElement('div'); pop.className = 'rt-pop'; pop.hidden = true;
         pop.innerHTML = '<div class="rt-pop-box" role="dialog" aria-modal="true" aria-labelledby="rt-pop-title">' +
           '<div class="rt-pop-head"><div class="rt-pop-title" id="rt-pop-title"></div><button type="button" class="rt-pop-close" aria-label="닫기">×</button></div>' +   /* 제목 · 닫기 고정, 내용만 스크롤 */
@@ -7010,11 +7021,9 @@ body, body * { word-break: normal !important; overflow-wrap: break-word !importa
           pop.querySelector('.rt-pop-close').focus();
         }
         function close() { pop.hidden = true; if (last) last.focus(); }
-        [].slice.call(tips).forEach(function (icon) {
-          icon.setAttribute('aria-haspopup', 'dialog');
-          icon.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); open(icon); });
-          icon.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(icon); } });
-        });
+        function hit(e) { return e.target.closest && e.target.closest('.post-body [data-tip]'); }
+        document.addEventListener('click', function (e) { var i = hit(e); if (i) { e.preventDefault(); e.stopPropagation(); open(i); } }, true);
+        document.addEventListener('keydown', function (e) { var i = (e.key === 'Enter' || e.key === ' ') && hit(e); if (i) { e.preventDefault(); open(i); } });
         pop.addEventListener('click', function (e) { if (e.target === pop) close(); });
         pop.querySelector('.rt-pop-close').addEventListener('click', close);
         document.addEventListener('keydown', function (e) { if (!pop.hidden && e.key === 'Escape') close(); });
@@ -7793,17 +7802,29 @@ body, body * { word-break: normal !important; overflow-wrap: break-word !importa
         var isUs = path === '/' || (/-stock\.html$/.test(path) && !isKr) || path === '/p/us-market-cap-top10.html' || lab === LBL.us || (lists && qm === 'us') || (quick && qs && !isKr);
         var mk = isKr ? 'kr' : isUs ? 'us' : (pref === 'kr' ? 'kr' : 'us');
         var href = {home: mk === 'kr' ? '/p/korea.html' : '/', report: '/search/label/' + encodeURIComponent(LBL[mk]),
-                    stock: '/p/stock-lists.html?m=' + mk, forecast: '/p/forecast-list.html' + (mk === 'kr' ? '#tab-1' : ''), people: '/search/label/' + encodeURIComponent(PEOPLE)};
+                    stock: '/p/stock-lists.html?m=' + mk, forecast: '/p/forecast-list.html' + (mk === 'kr' ? '#tab-1' : ''), my: '/p/my.html', mynews: '/p/my.html?v=news'};
         var cur = (path === '/' || path === '/p/korea.html') ? 'home' : (lab === LBL.us || lab === LBL.kr) ? 'report'
-                : (/-stock\.html$/.test(path) || /market-cap-top10\.html$/.test(path) || lists || quick || /-etf\.html$/.test(path)) ? 'stock' : /^\/p\/forecast-/.test(path) ? 'forecast' : lab === PEOPLE ? 'people' : '';
+                : (/-stock\.html$/.test(path) || /market-cap-top10\.html$/.test(path) || lists || quick || /-etf\.html$/.test(path)) ? 'stock' : /^\/p\/forecast-/.test(path) ? 'forecast' : lab === PEOPLE ? 'people' : path === '/p/my.html' ? (/[?&]v=news\b/.test(location.search) ? 'mynews' : 'my') : '';
         var bar = document.querySelector('.as-tabbar');
         if (bar) [].forEach.call(bar.querySelectorAll('a[data-tab]'), function (a) {
           var k = a.getAttribute('data-tab');
           a.setAttribute('href', href[k]);
           if (k === 'report') a.setAttribute('data-latest', LBL[mk]);
-          if (k === 'people') a.setAttribute('data-latest', PEOPLE);
           if (k === cur) { a.classList.add('on'); a.setAttribute('aria-current', 'page'); }
         });
+        /* MY 화면 = MY 메뉴(홈 · MY · 뉴스)로 시작하고, 오른쪽 스위치로 기본 다섯 칸과 바꾼다. 홈 · MY 칸은 두 메뉴가 같이 쓴다. 뉴스 화면에서 기본 메뉴를 보면 MY 칸이 지금 칸 */
+        if (bar && (cur === 'my' || cur === 'mynews')) {
+          var tog = document.createElement('button'); tog.type = 'button'; tog.className = 'my-tog'; tog.setAttribute('aria-label', '하단 메뉴 바꾸기'); tog.innerHTML = '<i></i>'; bar.appendChild(tog); bar.classList.add('my-two');
+          var setMenu = function (b, move) {
+            bar.setAttribute('data-set', b ? 'b' : 'a');
+            var up = 0; [].forEach.call(bar.querySelectorAll('a[data-tab]'), function (a) {
+              var k = a.getAttribute('data-tab'), was = a.hidden; a.hidden = b ? !/^(home|my|mynews)$/.test(k) : k === 'mynews';
+              var on = b ? k === cur : k === 'my'; a.classList.toggle('on', on); if (on) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
+              a.classList.remove('my-up'); if (move && was && !a.hidden) { void a.offsetWidth; a.style.animationDelay = (up++ * 50) + 'ms'; a.classList.add('my-up'); }
+            });
+          };
+          tog.addEventListener('click', function () { setMenu(bar.getAttribute('data-set') === 'a', true); }); setMenu(true);
+        }
         /* 서랍 — 지금 보는 메뉴 표시 */
         var here = cur === 'report' ? lab : cur === 'people' ? PEOPLE : '';
         [].forEach.call(document.querySelectorAll('.menu-items .menu-row .nav-item, .menu-items .menu-acc-b .nav-item'), function (a) {

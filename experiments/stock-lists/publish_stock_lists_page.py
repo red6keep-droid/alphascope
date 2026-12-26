@@ -181,7 +181,6 @@ WATCH_CSS = """<style>.wg-grid{display:grid;grid-template-columns:1fr 1fr;gap:8p
 .wg-pg{display:flex;align-items:center;justify-content:center;gap:14px;height:44px;margin:8px 0 0;}
 .wg-pg span{min-width:56px;font-size:15px;line-height:22px;color:#111;text-align:center;}
 .wg-pg small{position:absolute;left:22px;font-size:13px;line-height:19px;color:#6B7280;}
-.wg-hold{position:absolute;left:-9999px;top:0;width:360px;height:0;overflow:hidden;}
 /* 편집 화면 — 전체 화면, 탭 셋 */
 .wg-ed{position:fixed;left:0;right:0;top:0;bottom:0;z-index:900;display:flex;flex-direction:column;background:#fff;font-size:16px;line-height:24px;color:#111;}
 .wg-eh{flex:none;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 16px 4px;}

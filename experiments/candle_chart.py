@@ -1,4 +1,4 @@
-"""봉차트 카드 — 페이지 안에서 직접 그리는 실제 차트(candle_chart.js) 의 Python 쪽.
+"""봉차트 카드 — 페이지 안에서 직접 그리는 실제 차트(candle_chart.js) 의 Python 쪽. 브라우저 공용 = window.NFCandle(종목 파일 봉 자료 읽기 unpack · fromPage, 주봉 week, 작은 봉차트 mini, 봉차트 한 벌 mount · park · show — 관심 탭 · MY 가 함께 씀).
 
     card(name, bars, dec=0, avg=None) → 제목 + 흰 카드 + [data-candle] (자료 = 최근 2년 일봉, 주봉 · 월봉 · 지표는 브라우저 계산)
     SCRIPT → <script>…</script> (한 페이지에 한 번 — 스크립트가 스스로 한 번만 돈다). 나중에 테마(index.html)로 옮기면 SCRIPT 는 빼도 된다.
