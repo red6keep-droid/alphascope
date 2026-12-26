@@ -2153,7 +2153,7 @@ TC_FIT_JS = ("<script>(function(){if(window.__tcfit)return;window.__tcfit=1;"
              "if(document.readyState!=='loading')setTimeout(fit,0);else document.addEventListener('DOMContentLoaded',fit);})();</script>")
 
 
-def trend_card(title, labels, series, fmt, legend_note="", height=TREND_H, bare=False, ends_only=False, end_right=True, small_end=False, legend_plain=False, scroll_px=0, point_ticks=False, dots_all=False, step=46, label_last=None, pops=None, pop_dates=None, end_updown=False, fit=False, marks=(), marks_below=(), emph=None):   # point_ticks = 넘겨 보기에서 점(날 · 주)마다 연한 회색 세로 기준선   # 선 굵기 · 점선 · 끝 값 = 종목 페이지 line_chart 와 같게(2 · 1 · 6 5 · 13/17 · 점 3/2 · 최신 점 5/4 — 정수 px, 2026-11-07 0-5)
+def trend_card(title, labels, series, fmt, legend_note="", height=TREND_H, bare=False, ends_only=False, end_right=True, small_end=False, legend_plain=False, scroll_px=0, point_ticks=False, dots_all=False, step=46, label_last=None, pops=None, pop_dates=None, end_updown=False, fit=False, marks=(), marks_below=(), emph=None, spans=(), mark_tone=None):   # point_ticks = 넘겨 보기에서 점(날 · 주)마다 연한 회색 세로 기준선   # 선 굵기 · 점선 · 끝 값 = 종목 페이지 line_chart 와 같게(2 · 1 · 6 5 · 13/17 · 점 3/2 · 최신 점 5/4 — 정수 px, 2026-11-07 0-5)
     """흐름을 보는 선 그래프 흰 카드.
     labels = 가로축 이름(오래된 것 → 최신, 최신 오른쪽 P164). series = [(이름, 값 목록(None 허용), 색, 모양)] 모양 = "solid" · "dash"(비교 대상 · 기준선) · "step" · "stepdash"(계단 점선 — 기준금리).
     첫 계열이 주인공. 점선 계열은 범례에서 `비교 대상 : 이름`.
@@ -2167,6 +2167,8 @@ def trend_card(title, labels, series, fmt, legend_note="", height=TREND_H, bare=
       pop_dates = 점마다 날짜 글 — 누르면 세로 가이드선 + 가로축 자리에 검은 날짜 꼬리표(봉차트 십자선과 같은 꼴, 12-15).
       marks = 촘촘한 선에서 이 점 번호들에도 작은 점 + 값(12 보통 · 검정) — 위쪽 선은 점 위, 아래쪽 선은 점 아래 (12-19 MY 투자 분석 `1달 뒤 · 2달 뒤`). marks_below = marks 가운데 값을 늘 점 아래에 둘 번호(하락해 내려온 점 — 위에 두면 선과 겹침).
       emph = {이름: 색} — 촘촘한 선의 가로축 이름과 범례 이름 가운데 이 이름만 굵게 그 색으로(매수 빨강 · 손절 파랑 · 기준 가격 검정, 투자법 글).
+      spans = [(시작 번호, 끝 번호, 색)] — 촘촘한 선의 주인공 선을 그 구간만 다른 색으로(매수 ~ 매도 보유 구간).
+      mark_tone = {점 번호: 색} — 그 점(끝 점 포함)을 끝 점과 같은 크기(지름 14 · 테두리 4)의 그 색으로, 값도 13 굵게 그 색(주황 점은 값 검정).
       fit = 점이 적어 그림이 카드보다 좁으면 카드 폭에 꽉 차게 — 화면에 놓인 뒤 TC_FIT_JS 가 점 간격을 넓힌다(점 · 숫자 · 말풍선 · 날짜 함께). 넓으면 그대로 넘겨 보기 (12-16 MY 자산 흐름 월별)."""
     n = len(labels)
     tone = lambda nm: f"font-weight:700;color:{emph[nm]};" if emph and nm in emph else f"color:{NOTE};"   # noqa: E731
@@ -2271,11 +2273,18 @@ def trend_card(title, labels, series, fmt, legend_note="", height=TREND_H, bare=
                 flats += f'<span aria-hidden="true" style="position:absolute;left:0;right:{axis_w - 4 if end_right else axis_w + 10}px;top:{y(pts[0][1]) - 0.5:.1f}px;height:1px;background:{col};"></span>'
                 continue
             dash = ' stroke-dasharray="6 5"' if dashed(kind) else ""
-            paths += (f'<path d="{path_d(pts, X, kind)}" fill="none" stroke="{col}" stroke-width="{2 if k == 0 or not cmp(kind) else 1}" stroke-linejoin="round" stroke-linecap="round"{dash} '
-                      f'vector-effect="non-scaling-stroke"/>')
+            parts = [(pts, col)]
+            if k == 0 and spans:   # 구간마다 따로 긋는다 — 겹쳐 그리면 밑 색이 가장자리로 비친다
+                cuts = sorted({pts[0][0], pts[-1][0], *(i for a, b, _ in spans for i in (a, b))})
+                parts = [([q for q in pts if a <= q[0] <= b], next((c for s, e, c in spans if s <= a and b <= e), col)) for a, b in zip(cuts, cuts[1:])]
+            for seg, c in parts:
+                paths += (f'<path d="{path_d(seg, X, kind)}" fill="none" stroke="{c}" stroke-width="{2 if k == 0 or not cmp(kind) else 1}" stroke-linejoin="round" stroke-linecap="round"{dash} '
+                          f'vector-effect="non-scaling-stroke"/>')
             if not cmp(kind) or (ends_only and kind != "guide"):   # ends_only = 비교 대상(점선)도 끝 값 (증시 전망 비교 그래프 S&P 500)
                 ends.append((k, pts[-1][0], pts[-1][1], col))
         dots, labs, used = "", "", []
+        mark_tone = mark_tone or {}
+        ink = lambda i: "#111" if mark_tone.get(i, CHART_MAIN) == CHART_MAIN else mark_tone[i]   # noqa: E731
         if ends_only:   # 날마다 작은 동그라미 — 실선 계열만, 끝 점은 아래에서 크게. 점 = 6 · 테두리 2 (sparse 의 r 3 · 선 2 와 같은 크기)
             for k, (nm, xs, col, kind) in enumerate(series):
                 if cmp(kind):
@@ -2287,6 +2296,12 @@ def trend_card(title, labels, series, fmt, legend_note="", height=TREND_H, bare=
         for i in marks:   # 중간 점 값 — 끝 값보다 한 단계 작게(12 보통), 선이 둘이면 위 선은 위 · 아래 선은 아래
             its = sorted((y(xs[i]), xs[i], col) for _, xs, col, kind in series if not cmp(kind) and i < len(xs) and xs[i] is not None)
             for j, (yy, v, col) in enumerate(its):
+                if i in mark_tone:
+                    dots += (f'<span style="position:absolute;left:calc({P(i):.2f}% - 7px);top:{yy - 7:.1f}px;width:14px;height:14px;box-sizing:border-box;border-radius:50%;'
+                             f'background:#fff;border:4px solid {mark_tone[i]};"></span>')
+                    labs += (f'<span style="position:absolute;left:calc({P(i):.2f}% - 40px);width:80px;text-align:center;top:{yy - 26 if i not in marks_below else yy + 9:.1f}px;'
+                             f'font-size:13px;line-height:17px;font-weight:700;white-space:nowrap;color:{ink(i)};">{esc(fmt(v))}</span>')
+                    continue
                 dots += (f'<span style="position:absolute;left:calc({P(i):.2f}% - 3px);top:{yy - 3:.1f}px;width:6px;height:6px;box-sizing:border-box;border-radius:50%;'
                          f'background:#fff;border:2px solid {col};"></span>')
                 labs += (f'<span style="position:absolute;left:calc({P(i):.2f}% - 40px);width:80px;text-align:center;top:{yy - 22 if j == 0 and i not in marks_below else yy + 5:.1f}px;'
@@ -2300,10 +2315,10 @@ def trend_card(title, labels, series, fmt, legend_note="", height=TREND_H, bare=
             used.append(ly)
             er, eb = (4, 2) if small_end else (7, 4)   # small_end = 옛 작은 끝 점(8 · 2) — 지그재그가 심한 1년 그래프(브렌트유)에서 큰 점이 선을 가린다
             dots += (f'<span style="position:absolute;left:calc({P(i):.2f}% - {er}px);top:{yy - er:.1f}px;width:{2 * er}px;height:{2 * er}px;box-sizing:border-box;border-radius:50%;'
-                     f'background:#fff;border:{eb}px solid {col};"></span>')   # 끝 점 = 점 있는 선 최신 점과 같은 크기(r 5 · 테두리 4)
+                     f'background:#fff;border:{eb}px solid {mark_tone.get(i, col)};"></span>')   # 끝 점 = 점 있는 선 최신 점과 같은 크기(r 5 · 테두리 4)
             pos = f"left:calc({P(i):.2f}% + {9 if small_end else 13}px);" if end_right else f"right:calc({100 - P(i):.2f}% + 6px);"
             labs += (f'<span style="position:absolute;{pos}top:{ly:.1f}px;font-size:13px;line-height:17px;font-weight:700;white-space:nowrap;'
-                     f'color:#111;">{esc(fmt(v))}</span>')   # 값 글자 = 모두 검정
+                     f'color:{ink(i)};">{esc(fmt(v))}</span>')   # 값 글자 = 모두 검정(mark_tone 만 그 색)
         xl = ""
         for i, lb in enumerate(labels):
             if not lb:

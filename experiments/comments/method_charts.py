@@ -41,7 +41,18 @@ def line(title, p, days, cap="", refs=(), name="가격", unit="원"):
     for nm, v, c in refs:
         series.append((nm, [v[i // k] for i in range(n)] if isinstance(v, list) else [v] * n, c, "stepdash" if isinstance(v, list) else "guide"))
     marks = [i * k for i in days if i != len(p) - 1]
-    return fig(title, dk.trend_card("", labels, series, lambda v: f"{v:,.0f}", legend_note=f"단위 : {unit}", bare=True, legend_plain=True, marks=marks, emph=EMPH,
+    tone = {i * k: EMPH[nm] if EMPH[nm] != "#111" else dk.CHART_MAIN for i, nm in days.items()}   # 점 · 값 = 매수 빨강 · 손절과 매도 파랑
+    spans, buy = [], None   # 보유 구간 = 한 색: 손절로 끝나면 파랑, 상승해서 매도하거나 보유 중이면 빨강
+    for i, nm in sorted(days.items()):
+        if nm == "매수":
+            buy = i
+        elif buy is not None and nm in ("손절", "매도", "나머지 매도"):
+            spans.append((buy * k, i * k, dk.DOWN if nm == "손절" else dk.UP))
+            buy = None
+    if buy is not None and buy < len(p) - 1:
+        spans.append((buy * k, n - 1, dk.UP))
+        tone[n - 1] = dk.UP
+    return fig(title, dk.trend_card("", labels, series, lambda v: f"{v:,.0f}", legend_note=f"단위 : {unit}", bare=True, legend_plain=True, marks=marks, emph=EMPH, spans=spans, mark_tone=tone,
                                     marks_below=[i * k for i in days if 0 < i < len(p) - 1 and p[i] < p[i - 1]]), cap)
 
 
@@ -78,7 +89,7 @@ def _stops(p, buys, stops):
 
 
 def _breakouts():
-    p = [9900, 9750, 9850, 9700, 10150, 9950, 10020, 9800, 9643, 9720, 9800, 9900, 10250, 10000, 10080, 9850, 9738, 9820, 9900, 10050, 10400, 10700, 10550, 11000, 11400, 11250, 11800, 12300, 12100, 12700, 13200]
+    p = [9900, 9750, 9850, 9700, 10150, 9950, 10020, 9800, 9643, 9720, 9800, 9900, 10250, 10000, 10080, 9850, 9738, 9820, 9900, 10050, 10400, 10330, 10450, 10900, 11400, 11250, 11800, 12300, 12100, 12700, 13200]
     return line("큰 상승은 반드시 최고가를 넘습니다", p, _stops(p, (4, 12, 20), (8, 16)),
                 cap="앞의 두 번은 최고가를 넘었다가 되돌아와 작게 잃었습니다. 세 번째도 매수할 때는 앞의 둘과 똑같아 보입니다. 미리 가려낼 수 없어서 넘을 때마다 매수합니다.")
 
