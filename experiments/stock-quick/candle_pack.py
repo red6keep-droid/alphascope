@@ -6,7 +6,7 @@ quick-us 브랜치 한 묶음이 jsDelivr 150MB 안에 들게, 종목 파일 하
 cb = {"d0": 첫 날, "dd": [첫 날부터 날 수], "u": 소수 자리, "c": [첫 종가, 그 뒤 전날과의 차이 …], "o": [시가 − 종가], "h": [고가 − max(시, 종)],
       "l": [min(시, 종) − 저가], "vk": 거래량 자리 줄임(10^vk), "v": [거래량 / 10^vk]}
 값은 모두 10^-u 단위 정수 — 되읽으면 candle_chart.rows 의 값과 똑같다(정수 ÷ 10^u 는 같은 소수를 글자로 읽은 값과 같은 부동소수).
-읽는 쪽: quick_page.js unpackCb(종목 화면) · stock_lists.js fileBars(관심 탭). 같은 규칙 — 한쪽을 고치면 둘 다.
+읽는 쪽: quick_page.js unpackCb(종목 화면) · candle_chart.js NFCandle.unpack(관심 탭 · MY 보유 종목이 함께 씀). 같은 규칙 — 한쪽을 고치면 둘 다.
 """
 
 import datetime

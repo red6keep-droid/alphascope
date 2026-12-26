@@ -532,6 +532,76 @@
   }
   function init() { document.querySelectorAll('[data-candle]').forEach(function (r) { if (!r.__c) r.__c = new Chart(r); }); krLive(); }
   window.__asCandleInit = init;   // 나중에 끼운 [data-candle](종목 모아보기 관심 탭 차트 보기)을 그리게 — 이미 그린 칸은 건너뛴다
+
+  /* ── 다른 화면이 함께 쓰는 것 (window.NFCandle) — 관심 탭(stock_lists.js) · MY 보유 종목(my_page.js).
+     봉 자료 읽기 · 주봉 묶기 · 작은 봉차트 · 봉차트 한 벌을 화면 밖에 만들어 두기. 색 · 이동평균 계산 · 주봉 규칙은 위 봉차트의 것을 그대로 쓴다. ── */
+  /* 종목 파일(<시장>/<코드>.json) → [[날짜, 시, 고, 저, 종, 거래량]]. cb = 2년 정확한 값(candle_pack.py 와 같은 규칙), 옛 파일 = 종가 px + 종가 대비 십만분율 ob · hb · lb */
+  function unpack(d) {
+    var cb = d && d.cb;
+    if (cb && cb.dd && cb.dd.length >= 5) {
+      var k = Math.pow(10, cb.u), t1 = Date.parse(cb.d0 + 'T00:00:00Z'), vm = Math.pow(10, cb.vk || 0), cc = 0;
+      return cb.dd.map(function (x, j) { cc += cb.c[j]; var oo = cc + cb.o[j]; return [new Date(t1 + x * 864e5).toISOString().slice(0, 10), oo / k, (Math.max(oo, cc) + cb.h[j]) / k, (Math.min(oo, cc) - cb.l[j]) / k, cc / k, cb.v[j] * vm]; });
+    }
+    var px = d && d.px, dd = d && d.dd; if (!px || !dd || px.length < 5 || !d.d0) return null;
+    var t0 = Date.parse(d.d0 + 'T00:00:00Z'), ob = d.ob || [], hb = d.hb || [], lb = d.lb || [], vs = d.vs || [], vu = d.vu || 0;
+    function at(c, b) { return Number((c * (1 + b / 1e5)).toPrecision(5)); }   // 유효 숫자 5자리로 되읽는다
+    return px.map(function (c, i) {
+      var o = ob[i] != null ? at(c, ob[i]) : (i ? px[i - 1] : c);   // 종가만 있는 파일 = 시가를 전날 종가로
+      return [new Date(t0 + dd[i] * 864e5).toISOString().slice(0, 10), o, Math.max(o, c, hb[i] != null ? at(c, hb[i]) : c), Math.min(o, c, lb[i] != null ? at(c, lb[i]) : c), c, Math.round((vs[i] || 0) * vu)];
+    });
+  }
+  /* 종목 페이지 본문(HTML 글자)의 봉차트 자료 — 종목 파일이 없는 종목 · ETF */
+  function fromPage(html) {
+    var x = /data-candle="([^"]+)"/.exec(html); if (!x) return null;
+    var ta = document.createElement('textarea'); ta.innerHTML = x[1];
+    try { var d = JSON.parse(ta.value); return d && d.bars && d.bars.length >= 5 ? d.bars : null; } catch (e) { return null; }
+  }
+  /* 작은 봉차트(SVG 글자) — 봉(몸통 3 · 칸 4px) + 이동평균 둘(일봉 20 · 60, 주봉 13 · 26) + 뒤 격자(가로 셋 · 세로 = 봉 13개마다) + 아래 날짜 줄(해가 바뀐 자리만 연도).
+     pan = 옆으로 민 봉 수(0 = 최신). 돌려주는 값 {svg, pan} — pan 은 끝에서 멈춘 값. 봉이 5개보다 적으면 null */
+  function mini(src, w, H, unit, pan) {
+    if (!src || src.length < 5) return null;
+    var SLOT = 4, BW = 3, STEP = 13, h = H - 16, n = Math.min(Math.floor(w / SLOT), src.length), lo = Infinity, hi = -Infinity;
+    pan = Math.max(0, Math.min(pan || 0, src.length - n));
+    var off = src.length - n - pan, v = src.slice(off, off + n);
+    v.forEach(function (b) { if (b[3] < lo) lo = b[3]; if (b[2] > hi) hi = b[2]; });
+    var rg = hi - lo || 1, g = '', tx = '', o = '';
+    function Y(p) { return Math.round((5 + (h - 10) * (1 - (p - lo) / rg)) * 10) / 10; }
+    function X(i) { return i * SLOT + 2; }
+    for (var q = 1; q <= 3; q++) g += 'M0 ' + (Math.round(h * q / 4) + .5) + 'H' + w;
+    v.forEach(function (b, i) {
+      if ((off + i) % STEP) return; var x = X(i) + .5; g += 'M' + x + ' 0V' + h;
+      var pv = src[off + i - STEP], ny = pv && pv[0].slice(0, 4) !== b[0].slice(0, 4), ed = ny ? 26 : 16;
+      if (x > ed && x < w - ed) tx += '<text x="' + x + '" y="' + (h + 13) + '" text-anchor="middle" font-size="12" fill="' + NOTE + '"' + (ny ? ' font-weight="700"' : '') + '>' + (ny ? b[0].slice(2, 4) + '/' : '') + b[0].slice(5, 7) + '/' + b[0].slice(8, 10) + '</text>';
+    });
+    o += '<path d="' + g + 'M0 ' + (h + .5) + 'H' + w + '" stroke="' + GRID + '" stroke-width="1" fill="none"/>' + tx;
+    var cl = src.map(function (b) { return b[4]; });
+    (unit === 'W' ? [13, 26] : [20, 60]).forEach(function (pn, mi) {
+      var a = sma(cl, pn), d = '';
+      for (var i = 0; i < n; i++) { var mv = a[off + i]; if (mv === null) continue; var y = Y(mv); if (y < 0 || y > h) continue; d += (d ? 'L' : 'M') + X(i) + ' ' + y; }
+      if (d) o += '<path d="' + d + '" fill="none" stroke="' + MA_COL[mi ? 60 : 20] + '" stroke-width="1" opacity=".8"/>';
+    });
+    var wu = '', wd = '', wf = '', bu = '', bd = '';
+    v.forEach(function (b, i) {
+      var x = X(i) + .5, t1 = 'M' + x + ' ' + Y(b[2]) + 'V' + Y(b[3]), y1 = Y(Math.max(b[1], b[4])), y2 = Y(Math.min(b[1], b[4])); if (y2 - y1 < 1) y2 = y1 + 1;
+      var r = 'M' + (x - BW / 2) + ' ' + y1 + 'h' + BW + 'V' + y2 + 'h-' + BW + 'z';
+      if (b[4] > b[1]) { wu += t1; bu += r; } else if (b[4] < b[1]) { wd += t1; bd += r; } else wf += t1 + 'M' + (x - BW / 2) + ' ' + (y1 + .5) + 'h' + BW;
+    });
+    o += '<path d="' + wu + '" stroke="' + UP + '" stroke-width="1"/><path d="' + wd + '" stroke="' + DN + '" stroke-width="1"/><path d="' + wf + '" stroke="' + FLAT + '" stroke-width="1"/><path d="' + bu + '" fill="' + UP + '"/><path d="' + bd + '" fill="' + DN + '"/>';
+    return { svg: '<svg viewBox="0 0 ' + w + ' ' + H + '" width="' + w + '" height="' + H + '" aria-hidden="true">' + o + '</svg>', pan: pan };
+  }
+  /* 봉차트 한 벌을 화면 밖 보관 칸에 만들어 둔다(두 칸씩 보기 · 전체 화면) — 쓸 자리로 옮겨 넣고, 화면을 다시 그리기 전에 park 로 되돌린다.
+     attr = 그 칸을 찾을 표시(data-…), key = 종목. 한 번 만든 칸은 다시 만들지 않는다. 봉이 20개보다 적으면 null */
+  var HOLD = null, ROOTS = {};
+  function mount(attr, key, name, dec, bars) {
+    var id = attr + '|' + key; if (ROOTS[id]) return ROOTS[id];
+    if (!bars || bars.length < 20) return null;
+    if (!HOLD) { HOLD = el('div', 'position:absolute;left:-9999px;top:0;width:360px;height:0;overflow:hidden;'); HOLD.setAttribute('aria-hidden', 'true'); document.body.appendChild(HOLD); }
+    var r = el('div', 'min-height:300px;'); r.setAttribute(attr, key); r.setAttribute('data-candle', JSON.stringify({ name: name, dec: dec, bars: bars }));
+    HOLD.appendChild(r); init(); return (ROOTS[id] = r);
+  }
+  function park(r) { if (HOLD && r.parentNode !== HOLD) HOLD.appendChild(r); }
+  function show(r, unit) { var c = r && r.__c; if (!c) return; if (c.unit !== unit) { c.unit = unit; c.build(); } c.topBar(); c.draw(); }   // 옮겨 넣은 뒤 그 자리 폭 · 봉 단위로 다시 그린다
+  window.NFCandle = { unpack: unpack, fromPage: fromPage, week: function (b) { return agg(b, 'W'); }, mini: mini, mount: mount, park: park, show: show };
   setInterval(krLive, 60000);
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
 })();

@@ -7,8 +7,8 @@
    자료 = 이미 공개한 파일만: <시장>/_lists.json(종가) · <시장>/<코드>.json(일봉 · 200일선 · 실적일 · 배당) · bench.json(지수) · gh-pages kr.json(환율). */
 (function () {
   'use strict';
-  var R = document.getElementById('nf-my'), K = window.NF_MY_K;
-  if (!R || !K) return;
+  var R = document.getElementById('nf-my'), K = window.NF_MY_K, NC = window.NFCandle;   // NC = 봉차트 파일(candle_chart.js)이 내놓는 봉 자료 · 작은 봉차트 함수
+  if (!R || !K || !NC) return;
   var D = document, W = window, UP = K.up, DN = K.down, NOTE = '#6B7280', HERE = '/p/my.html';
   var sp = new URLSearchParams(location.search), V = sp.get('v') || '';
   if (!/^(edit|set|move|news)$/.test(V) || (V === 'move' && !K.move)) V = '';
@@ -103,23 +103,11 @@
       return FX;
     }); }).catch(function () { FX = lastFx(); return FX; });
   }
-  function unpack(d) {   // 일봉 [[날짜,시,고,저,종]] — stock_lists.js fileBars 와 같은 규칙
-    var c = d && d.cb;
-    if (c && c.dd && c.dd.length >= 5) {
-      var k = Math.pow(10, c.u), t1 = Date.parse(c.d0 + 'T00:00:00Z'), vm = Math.pow(10, c.vk || 0), cc = 0;
-      return c.dd.map(function (x, j) { cc += c.c[j]; var oo = cc + c.o[j]; return [new Date(t1 + x * 864e5).toISOString().slice(0, 10), oo / k, (Math.max(oo, cc) + c.h[j]) / k, (Math.min(oo, cc) - c.l[j]) / k, cc / k, c.v[j] * vm]; });
-    }
-    if (!d || !d.px || !d.dd || !d.d0) return null;
-    var t0 = Date.parse(d.d0 + 'T00:00:00Z'), at = function (p, b) { return Number((p * (1 + b / 1e5)).toPrecision(5)); }, ob = d.ob || [], hb = d.hb || [], lb = d.lb || [], vs = d.vs || [];
-    return d.px.map(function (p, i) { var o = ob[i] != null ? at(p, ob[i]) : i ? d.px[i - 1] : p;
-      return [new Date(t0 + d.dd[i] * 864e5).toISOString().slice(0, 10), o, Math.max(o, p, hb[i] != null ? at(p, hb[i]) : p), Math.min(o, p, lb[i] != null ? at(p, lb[i]) : p), p, Math.round((vs[i] || 0) * (d.vu || 0))]; });
-  }
-  function pageBars(h) { var x = /data-candle="([^"]+)"/.exec(h); if (!x) return null; var a = D.createElement('textarea'); a.innerHTML = x[1]; try { var d = JSON.parse(a.value); return d.bars && d.bars.length >= 5 ? d.bars : null; } catch (e) { return null; } }
   function stock(m, t) {   // {bars, ma200, earn, dv} — 파일이 없는 종목(ETF 등)은 종목 페이지의 봉차트 자료, 200일선은 일봉에서 계산
     return once('F' + m + t, function () {
-      return file(m, encodeURIComponent(t) + '.json').then(function (d) { return { bars: unpack(d), ma: d.ma200, earn: d.earn && d.earn.date, dv: d.dv || [], news: d.news || [] }; }).catch(function () {
+      return file(m, encodeURIComponent(t) + '.json').then(function (d) { return { bars: NC.unpack(d), ma: d.ma200, earn: d.earn && d.earn.date, dv: d.dv || [], news: d.news || [] }; }).catch(function () {
         var r = L[m] && L[m].by[t]; if (!r || !r.u || K.local) return {};
-        return fetch(r.u).then(function (x) { if (!x.ok) throw 0; return x.text(); }).then(function (h) { return { bars: pageBars(h), dv: [] }; });
+        return fetch(r.u).then(function (x) { if (!x.ok) throw 0; return x.text(); }).then(function (h) { return { bars: NC.fromPage(h), dv: [] }; });
       }).then(function (o) {
         if (o.bars && !(o.ma > 0) && o.bars.length >= 200) o.ma = o.bars.slice(-200).reduce(function (a, b) { return a + b[4]; }, 0) / 200;
         F[m + t] = o; return o;
@@ -223,7 +211,7 @@
   }
 
   /* ───────── 가격 | 차트 ───────── */
-  var VIEW = 'price', COLS = 2, UNIT = 'D', PAN = {}, BELL = {}, WK = {}, HOLD = null, ROOT = {};
+  var VIEW = 'price', COLS = 2, UNIT = 'D', PAN = {}, BELL = {}, WK = {};
   function akey(m) { return H.h.filter(function (x) { return x.m === m; }).map(function (x) { return alerts(x).map(function (a) { return x.t + a[0]; }).join('+'); }).filter(Boolean).join(','); }
   function bell(m) {
     var k = akey(m); if (!k) return '';
@@ -247,42 +235,20 @@
       K.move ? '· 다른 기기로 옮기기 : 보낸 내용만 10일 동안 보관하고, 받으면 바로 지웁니다. 운영자는 열람하지 않습니다.' : '', '· 추천 없음 : 공개 페이지의 정보를 보유 종목만 모아 보여 드립니다. 종목 추천이나 매매 판단을 드리지 않습니다.'].filter(Boolean).join('\n')) +
       '<span style="white-space:nowrap;">종가 기준 ·</span> <span style="white-space:nowrap;">추세 200일 평균선</span>';
   }
-  function bars(k) {
-    var b = (F[k] || {}).bars || []; if (UNIT !== 'W') return b;
-    if (!WK[k]) { var o = [], k0 = ''; b.forEach(function (x) { var t = new Date(x[0] + 'T00:00:00Z'); t.setUTCDate(t.getUTCDate() - (t.getUTCDay() + 6) % 7); var w = t.toISOString().slice(0, 10); if (w !== k0) { k0 = w; o.push(x.slice()); } else { var c = o[o.length - 1]; c[0] = x[0]; c[2] = Math.max(c[2], x[2]); c[3] = Math.min(c[3], x[3]); c[4] = x[4]; } }); if (b.length) WK[k] = o; return o; }
-    return WK[k];
-  }
-  function thumb(k, w, HH) {   // 관심 탭 thumb() 와 같은 그림
-    var s = bars(k); if (s.length < 5) return '';
-    var h = HH - 16, n = Math.min(Math.floor(w / 4), s.length), pan = Math.max(0, Math.min(PAN[k] || 0, s.length - n)), off, v, lo = Infinity, hi = -Infinity; PAN[k] = pan; off = s.length - n - pan; v = s.slice(off, off + n);
-    v.forEach(function (b) { lo = Math.min(lo, b[3]); hi = Math.max(hi, b[2]); });
-    function Y(p) { return Math.round((5 + (h - 10) * (1 - (p - lo) / (hi - lo || 1))) * 10) / 10; } function X(i) { return i * 4 + 2; }
-    var g = '', tx = '', o = '', p = { wu: '', wd: '', wf: '', bu: '', bd: '' };
-    for (var q = 1; q <= 3; q++) g += 'M0 ' + (Math.round(h * q / 4) + .5) + 'H' + w;
-    v.forEach(function (b, i) { if ((off + i) % 13) return; var x = X(i) + .5; g += 'M' + x + ' 0V' + h; var pv = s[off + i - 13], ny = pv && pv[0].slice(0, 4) !== b[0].slice(0, 4), e = ny ? 26 : 16;
-      if (x > e && x < w - e) tx += '<text x="' + x + '" y="' + (h + 13) + '" text-anchor="middle" font-size="12" fill="#6B7280"' + (ny ? ' font-weight="700"' : '') + '>' + (ny ? b[0].slice(2, 4) + '/' : '') + b[0].slice(5, 7) + '/' + b[0].slice(8, 10) + '</text>'; });
-    o = '<path d="' + g + 'M0 ' + (h + .5) + 'H' + w + '" stroke="#ECF0F5" fill="none"/>' + tx;
-    (UNIT === 'W' ? [13, 26] : [20, 60]).forEach(function (pn, mi) { var d = ''; for (var i = 0; i < n; i++) { var j = off + i; if (j < pn - 1) continue; var sum = 0; for (var z = j - pn + 1; z <= j; z++) sum += s[z][4]; var y = Y(sum / pn); if (y >= 0 && y <= h) d += (d ? 'L' : 'M') + X(i) + ' ' + y; } if (d) o += '<path d="' + d + '" fill="none" stroke="' + ['#E5534B', '#F08C2E'][mi] + '" opacity=".8"/>'; });
-    v.forEach(function (b, i) { var x = X(i) + .5, t = 'M' + x + ' ' + Y(b[2]) + 'V' + Y(b[3]), a = Y(Math.max(b[1], b[4])), z = Math.max(a + 1, Y(Math.min(b[1], b[4]))), r = 'M' + (x - 1.5) + ' ' + a + 'h3V' + z + 'h-3z';
-      if (b[4] > b[1]) { p.wu += t; p.bu += r; } else if (b[4] < b[1]) { p.wd += t; p.bd += r; } else p.wf += t + 'M' + (x - 1.5) + ' ' + (a + .5) + 'h3'; });
-    return '<svg viewBox="0 0 ' + w + ' ' + HH + '" width="' + w + '" height="' + HH + '" aria-hidden="true">' + o + '<path d="' + p.wu + '" stroke="' + UP + '"/><path d="' + p.wd + '" stroke="' + DN + '"/><path d="' + p.wf + '" stroke="#9CA3AF"/><path d="' + p.bu + '" fill="' + UP + '"/><path d="' + p.bd + '" fill="' + DN + '"/></svg>';
-  }
-  function candle(x) {   // 종목 페이지 봉차트 한 벌 — 화면 밖 칸에 만들어 두고 옮겨 쓴다
-    var k = x.m + x.t, b = (F[k] || {}).bars; if (ROOT[k]) return ROOT[k]; if (!b || b.length < 20 || !W.__asCandleInit) return null;
-    if (!HOLD) { HOLD = D.createElement('div'); HOLD.className = 'hc-hold'; HOLD.setAttribute('aria-hidden', 'true'); D.body.appendChild(HOLD); }
-    var e = D.createElement('div'); e.setAttribute('data-hc', k); e.style.minHeight = '300px'; e.setAttribute('data-candle', JSON.stringify({ name: name(x), dec: x.m === 'us' ? 2 : 0, bars: b }));
-    HOLD.appendChild(e); W.__asCandleInit(); return (ROOT[k] = e);
-  }
-  function home() { $$('[data-hc-grid] [data-hc]').forEach(function (e) { HOLD.appendChild(e); }); }
+  /* 차트 보기의 그림 = 봉차트 파일(candle_chart.js)의 NFCandle — 관심 탭과 같은 함수 */
+  function bars(k) { var b = (F[k] || {}).bars || []; if (UNIT !== 'W' || !b.length) return b; return WK[k] || (WK[k] = NC.week(b)); }
+  function thumb(k, w, HH) { var o = NC.mini(bars(k), w, HH, UNIT, PAN[k]); if (!o) return ''; PAN[k] = o.pan; return o.svg; }
+  function candle(x) { var k = x.m + x.t, b = (F[k] || {}).bars; return b ? NC.mount('data-hc', k, name(x), x.m === 'us' ? 2 : 0, b) : null; }   // 종목 페이지 봉차트 한 벌 — 화면 밖 칸에 만들어 두고 옮겨 쓴다
+  function home() { $$('[data-hc-grid] [data-hc]').forEach(NC.park); }
   function grid(box) {
     var g = $('[data-hc-grid]', box); if (!g || !g.clientWidth) return; var m = box.getAttribute('data-hc-box'), bw = g.clientWidth, cw = ((COLS === 1 ? bw : Math.floor((bw - 8) / 2)) - 14) & ~1, sh = 164;
     var xs = H.h.filter(function (x) { return x.m === m; });
     g.innerHTML = '<div class="wg-grid"' + (COLS === 1 ? ' style="grid-template-columns:1fr;"' : '') + '>' + xs.map(function (x) {
-      var k = x.m + x.t, r = row(x) || {}, pc = r.r == null ? '' : ud(r1(r.r), Math.abs(r.r).toFixed(1) + '%', 14), p = r.p ? money(m, r.p) : '', n = esc(name(x)), fs = W.__asCandleInit ? '<button type="button" class="wg-fs" data-hfull="' + k + '" aria-label="' + n + ' 전체 화면">' + FSI + '</button>' : '';
+      var k = x.m + x.t, r = row(x) || {}, pc = r.r == null ? '' : ud(r1(r.r), Math.abs(r.r).toFixed(1) + '%', 14), p = r.p ? money(m, r.p) : '', n = esc(name(x)), fs = '<button type="button" class="wg-fs" data-hfull="' + k + '" aria-label="' + n + ' 전체 화면">' + FSI + '</button>';
       if (COLS === 1) return '<div class="wg-cell wg-big"><span class="wg-ch"><span class="wg-lg">' + logo(x, 32, 0) + '</span><span class="wg-nm"><span class="wg-l1"><b>' + n + '</b><span class="wg-pc">' + pc + '</span><span class="wg-x1">' + p + '</span></span></span>' + fs + '</span><div data-hslot="' + k + '"></div></div>';
       return '<div class="wg-cell" data-hcell="' + k + '" data-w="' + cw + '" style="height:230px;"><span class="wg-ch wg-ch4"><span class="wg-nm"><span class="wg-l1"><span class="wg-lg wg-lg4">' + logo(x, 20, 0) + '</span><b>' + n + '</b></span><span class="wg-l2">' + pc + '<span class="wg-x1">' + p + '</span></span></span>' + fs + '</span><span data-th>' + thumb(k, cw, sh) + '</span></div>';
     }).join('') + '</div>';
-    if (COLS === 1) xs.forEach(function (x) { var s = $('[data-hslot="' + x.m + x.t + '"]', g), e = candle(x); if (!s || !e) return; s.appendChild(e); if (e.__c) { if (e.__c.unit !== UNIT) { e.__c.unit = UNIT; e.__c.build(); } e.__c.topBar(); e.__c.draw(); } });
+    if (COLS === 1) xs.forEach(function (x) { var s = $('[data-hslot="' + x.m + x.t + '"]', g), e = candle(x); if (!s || !e) return; s.appendChild(e); NC.show(e, UNIT); });
   }
 
   /* ───────── 자산 흐름 ───────── */
