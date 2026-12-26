@@ -1845,5 +1845,27 @@
     ]
    }
   ]
+ },
+ "mu": {
+  "name": "마이크론",
+  "sym": "MU",
+  "title": "마이크론 (요인을 장부에서만 읽은 시안)",
+  "url": "https://www.newfact.app/p/micron-mu-stock.html",
+  "ledger": [
+   "2026-12-16",
+   "2026-12-24"
+  ],
+  "days": []
+ },
+ "jbl7": {
+  "name": "자빌",
+  "sym": "JBL",
+  "title": "자빌 7일 (요인을 장부에서만 읽은 시안)",
+  "url": "https://www.newfact.app/p/jabil-jbl-stock.html",
+  "ledger": [
+   "2026-12-16",
+   "2026-12-24"
+  ],
+  "days": []
  }
 }
