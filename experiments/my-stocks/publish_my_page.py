@@ -114,7 +114,7 @@ def kit(mock):
         "card": dk.CARD_DIR, "dcard": {d: dk.dcard("%T%", d) for d in ("positive", "negative", "neutral")},
         "efold": {d: dk.emph_fold_btn(dk.lighten(dk.CARD_DIR[d][0]), dk.CARD_DIR[d][1]) for d in ("positive", "negative", "neutral")},
         "wcol": MS.WEIGHT_COL, "pastel": dk.BAR_PASTEL, "dir": dk.DIR_FACT, "multi": dk.MULTI, "row": dk.MULTI_ROW, "sep": dk.MULTI_SEP, "lead": dk.SEO_LEAD,
-        "dot": dk.dot_li("%T%", margin="0 0 8px"), "tip": tip(), "excl": dk.excl_note("%T%", margin="8px 0 0"), "fold": dk.fold_btn(),
+        "dot": dk.dot_li("%T%", margin="0 0 8px"), "tip": tip(), "plus": dk.plus_btn(), "excl": dk.excl_note("%T%", margin="8px 0 0"), "fold": dk.fold_btn(),
         "pill": {p: dk.pill("%T%", p, bare=True) for p in ("area", "positive", "negative", "uncertain", "neutral")},
         "foldCard": dk.fold_card("%A%", "%B%", "%L%"), "bell": bell, "iconBtn": MS.ICON_BTN, "whiteBtn": MS.WHITE_BTN,
         "icon": {"edit": MS.icon_svg(MS.EDIT_GLYPH), "trash": MS.icon_svg(MS.TRASH_GLYPH), "close": MS.icon_svg(MS.CLOSE_GLYPH), "cal": MY.CAL_ICON, "chev": MY.CHEV, "gear": MY.GEAR, "my": MY.ICON_MY},

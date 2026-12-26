@@ -1423,6 +1423,17 @@ def dir_cells(cells, themes, radius=8):
 FOLD_BOX, FOLD_RADIUS, FOLD_ICON, FOLD_LEFT = 31, 7, 14, 4   # 화살표 18 → 14   # 공식 접기 버튼: 엔비디아 평균 등급 네모 28 → 10% 크게 31, 화살표 16 → 18, 왼쪽 여백 4
 
 
+PLUS_BOX, PLUS_RADIUS, PLUS_ICON, PLUS_BD = 22, 6, 10, "#E2E8F0"   # 펼침 + · − = 외곽선 상자 22 · 모서리 6 · 테두리 #E2E8F0 + 그림 10 · 선 1.5px(viewBox 12 의 1.8)
+
+
+def plus_btn():
+    """펼침 + 버튼(증시 전망 지난 날 줄 · MY 알림 칸 뉴스 줄). 펼치면 세로획(.fc-plus-v)을 CSS 로 숨겨 − 로 — 숨기는 규칙은 쓰는 쪽 CSS(`[open]>summary .fc-plus-v{display:none}`). 누르는 곳 = summary 줄."""
+    return (f'<span aria-hidden="true" style="display:inline-flex;flex:none;align-items:center;justify-content:center;width:{PLUS_BOX}px;height:{PLUS_BOX}px;'
+            f'box-sizing:border-box;border:1px solid {PLUS_BD};border-radius:{PLUS_RADIUS}px;background:#fff;color:#111;align-self:center;">'
+            f'<svg viewBox="0 0 12 12" width="{PLUS_ICON}" height="{PLUS_ICON}" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">'
+            f'<path d="M2 6h8"/><path class="fc-plus-v" d="M6 2v8"/></svg></span>')
+
+
 def fold_btn(bg="#fff", bd="#E2E8F0", ink="#111"):
     """공식 접기 버튼 — 줄 오른쪽 끝 네모 안 화살표 (가이드라인 10-6). 흰 카드 위에선 흰 바탕, 색 배경 카드 위에선 bg = 그 배경을 20% 밝게(lighten), bd = 카드 테두리.
     바깥 details[data-acc][open] 이면 테마 CSS가 화살표를 위로 돌린다."""

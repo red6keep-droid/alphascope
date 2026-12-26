@@ -1762,7 +1762,7 @@ ADD_JS = ("<script>(function(){function sheet(){return document.querySelector('[
 # 두 칸 보기 · 전체 화면 = 종목 페이지 봉차트(candle_chart.js, 관심 탭이 이미 붙임)
 HOLD_CSS = ("<style>[data-hc-note][hidden],[data-hc-basis][hidden],[data-alert][hidden]{display:none !important;}"
             ".wg-swl{display:inline-flex;align-items:center;gap:10px;min-width:0;}"
-            ".hc-bell{position:relative;padding:0;font:inherit;}.hc-bell[aria-pressed=\"true\"]{border-color:#111 !important;box-shadow:inset 0 0 0 1px #111;}"   # 알림을 펼친 동안 = 테두리 진하게
+            ".hc-bell{position:relative;padding:0;font:inherit;}.hc-bell[aria-pressed=\"true\"]{border-color:#111 !important;}[data-alert] details[open]>summary .fc-plus-v{display:none;}"   # 알림을 펼친 동안 = 테두리 1px #111(고른 탭 테두리와 같게) · 뉴스 줄 + 는 펼치면 −
             ".hc-bell b{position:absolute;top:-7px;right:-7px;min-width:18px;height:18px;padding:0 5px;box-sizing:border-box;border-radius:9px;"
             "background:var(--accent,#FF3333);color:#fff;font:700 12px/18px var(--num,inherit);text-align:center;}.hc-hold{position:absolute;left:-9999px;top:0;width:360px;height:0;overflow:hidden;}"
             "[data-hc-grid][hidden],[data-hc-list][hidden]{display:none !important;}"

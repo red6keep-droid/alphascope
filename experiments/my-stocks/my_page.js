@@ -209,7 +209,7 @@
     if (r && x.s > 0 && r.p < x.s) lv('s', 'negative', '손절가 아래', x.s);
     if (r && x.g > 0 && r.p > x.g) lv('g', 'positive', '목표가 위', x.g);
     var bad = n ? n.items.filter(function (i) { return i.k === 'negative'; }) : [];
-    if (bad.length) o.push(['n' + bad[0].tm, '<details data-acc="1"><summary style="' + RW + 'justify-content:space-between;list-style:none;cursor:pointer;"><span style="display:flex;align-items:center;gap:8px;min-width:0;">' + pill('negative', '하락 요인 ' + bad.length + '건') + '<span style="' + T + '">최근 7일 뉴스</span></span>' + K.fold + '</summary><span style="display:block;margin:2px 0 0;">' +
+    if (bad.length) o.push(['n' + bad[0].tm, '<details data-acc="1"><summary style="' + RW + 'list-style:none;cursor:pointer;"><span style="display:flex;align-items:center;gap:8px;min-width:0;">' + pill('negative', '하락 요인 ' + bad.length + '건') + '<span style="' + T + '">최근 7일 뉴스</span></span>' + K.plus + '</summary><span style="display:block;margin:2px 0 0;">' +
       bad.map(function (i, j) { return '<span style="display:block;padding:8px 0;' + (j ? 'border-top:1px solid #E2E8F0;' : '') + '"><span style="display:block;font-size:15px;line-height:22px;color:#111;white-space:normal;word-break:keep-all;">' + esc(i.t) + '</span><span style="display:block;margin-top:2px;font-size:13px;line-height:19px;color:' + NOTE + ';">' + esc(i.w) + '</span></span>'; }).join('') + '</span></details>']);
     if (e && dday(e) <= 10) o.push(['e' + e, '<span style="' + RW + '">' + pill('area', '실적 발표') + '<span style="' + T + '">' + md(e) + '(' + '일월화수목금토'.charAt(new Date(e + 'T00:00:00Z').getUTCDay()) + ')</span></span>']);
     return o;
@@ -230,7 +230,7 @@
         (al.length ? '<span data-alert="1"' + (BELL[m] ? '' : ' hidden') + ' style="display:block;margin:12px 0 5px 0;padding:9px;background:#F8FAFC;border:1px solid #E2E8F0;border-radius:8px;white-space:normal;"><span style="display:flex;flex-direction:column;gap:10px;">' + al.map(function (a) { return a[1]; }).join('') + '</span></span>' : '') + '</span>';
     }).join('') + '</span></div>';
   }
-  function closeDay(m) { var d = (L[m] || {}).d; if (!d) return ''; var t = new Date(d + 'T00:00:00Z'); if (m === 'us') t.setUTCDate(t.getUTCDate() + 1); return (t.getUTCMonth() + 1) + '월 ' + t.getUTCDate() + '일 종가'; }   // 한국 날짜 — 미국 장은 다음 날 새벽에 끝남(design_kit.kst_close_day)
+  function closeDay(m) { var d = (L[m] || {}).d; if (!d) return ''; var t = new Date(d + 'T00:00:00Z'); if (m === 'us') t.setUTCDate(t.getUTCDate() + 1); return md(t.toISOString().slice(0, 10)) + ' 종가'; }   // 한국 날짜 — 미국 장은 다음 날 새벽에 끝남(design_kit.kst_close_day)
 
   /* ───────── 가격 | 차트 ───────── */
   var VIEW = 'price', COLS = 2, UNIT = 'D', PAN = {}, BELL = {}, WK = {};
