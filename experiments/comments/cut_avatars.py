@@ -8,6 +8,7 @@
   avatars_src/sheet_job.webp     → output/avatars/j01~j12.webp  (직업 — 군인 · 농부 · 의사 · 투자자 · 기사 · 요리사 · 소방관 · 경찰 · 조종사 · 과학자 · 건설 노동자 · 화가, 12-24)
   avatars_src/sheet_member1.webp → output/avatars/m01~m12.webp  (가상 회원 — 번호 = personas.json 의 char 번호, 회원이 고르는 그림이 아님, 12-26)
   avatars_src/sheet_member2.webp → output/avatars/m13~m24.webp
+  avatars_src/sheet_member3.webp → output/avatars/m25~m30.webp  (가로 3 × 세로 2)
 
 순서 = 왼쪽 위부터 줄마다 왼쪽 → 오른쪽. 원 지름은 가로 폭으로 잡는다(귀 · 뿔 · 왕관이 원 위로 나온 그림이 있어 세로 폭은 믿지 않음).
 (수정 모음 P631).
@@ -126,7 +127,8 @@ def main():
     cut("sheet_job.webp", "j")
     assert cut_oval("sheet_member1.webp", "m") == 12
     assert cut_oval("sheet_member2.webp", "m", 13) == 12
-    print("84개 →", OUT)
+    assert cut_oval("sheet_member3.webp", "m", 25, cols=3, lines=2) == 6
+    print("90개 →", OUT)
 
 
 if __name__ == "__main__":

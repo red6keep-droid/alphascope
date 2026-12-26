@@ -2611,7 +2611,7 @@
   {
    "id": "char-25",
    "name": "텃밭상추",
-   "avatar": null,
+   "avatar": "m25",
    "sex": "여",
    "age": 62,
    "job": "요양보호사",
@@ -2717,7 +2717,7 @@
   {
    "id": "char-26",
    "name": "도서관4층",
-   "avatar": null,
+   "avatar": "m26",
    "sex": "남",
    "age": 24,
    "job": "지방 국립대 공대 4학년 (군대 다녀온 복학생)",
@@ -2821,7 +2821,7 @@
   {
    "id": "char-27",
    "name": "낮잠시간",
-   "avatar": null,
+   "avatar": "m27",
    "sex": "여",
    "age": 26,
    "job": "어린이집 교사",
@@ -2933,7 +2933,7 @@
   {
    "id": "char-28",
    "name": "픽셀한칸",
-   "avatar": null,
+   "avatar": "m28",
    "sex": "남",
    "age": 32,
    "job": "게임회사 화면 디자이너",
@@ -3045,7 +3045,7 @@
   {
    "id": "char-29",
    "name": "삼대오백",
-   "avatar": null,
+   "avatar": "m29",
    "sex": "남",
    "age": 30,
    "job": "헬스 트레이너",
@@ -3153,7 +3153,7 @@
   {
    "id": "char-30",
    "name": "새벽회의",
-   "avatar": null,
+   "avatar": "m30",
    "sex": "여",
    "age": 51,
    "job": "전자회사 상무 (대기업 임원)",
