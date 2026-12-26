@@ -62,6 +62,10 @@ def line(title, p, days, cap="", refs=(), name="가격", unit="원", vrange=None
     fill = [p[i // k] + (p[min(i // k + 1, len(p) - 1)] - p[i // k]) * (i % k) / k for i in range(n)]
     labels = [days.get(i // k, "") if i % k == 0 else "" for i in range(n)]
     vrange = vrange or room(*p, *(x for _, v, _ in refs for x in (v if isinstance(v, list) else [v]) if x is not None))
+    low = [p[i] for i in days if 0 < i < len(p) - 1 and p[i] < p[i - 1]]   # 값을 점 아래에 적는 표시
+    t = dk._trend_ticks(*vrange)
+    if low and min(low) - t[0] < (t[1] - t[0]) * 0.3:   # 맨 아래 눈금에 붙으면 값이 가로축 이름과 겹치므로 눈금을 한 칸 더 둔다
+        vrange = (t[0] - (t[1] - t[0]) * 0.01, vrange[1])
     series = [(name, fill, dk.CHART_MAIN, "solid")]
     for nm, v, c in refs:
         if isinstance(v, list) and nm.endswith("평균"):   # 평균선은 계단이 아니라 이어진 선
