@@ -136,7 +136,7 @@ def kit(mock):
 
 def css(sheet_css):
     pop = "".join(l for l in re.findall(r"[^\n]*\n", MY.mc.CSS) if re.search(r"cv-tdlg|cv-tbtns|cv-tno|cv-tyes", l) and not re.search(r"cv-toast|tdv-|\.tc|\.tt", l)).replace("<style>", "")
-    return (SL.CSS + SL.WATCH_CSS + MY.CONTENT_CSS + MY.HOLD_CSS + MS.WEIGHT_CSS + sheet_css
+    return (SL.CSS + SL.WATCH_CSS + MY.CONTENT_CSS + MY.HOLD_CSS + MS.WEIGHT_CSS + MS.SWIPE_CSS + MS.SWIPE_JS + sheet_css   # 보유 종목 줄 넘겨보기 = 목업과 같은 CSS · 스크립트
             + f"<style>{MS.WHY_RULES}{pop}[data-mi-pop][hidden]{{display:none !important;}}"
               ".mv-lab{font-size:16px;line-height:24px;font-weight:400;color:#333;}details[open]>summary .mv-lab{font-weight:700;color:#111;}"
               "#nf-my .sl-title-day,.sl-title-day[hidden]{display:none !important;}#nf-my details>summary::-webkit-details-marker{display:none;}"

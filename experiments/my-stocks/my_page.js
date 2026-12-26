@@ -201,11 +201,6 @@
   }
 
   /* ───────── 종목 줄 · 알림 ───────── */
-  function trend(x) {
-    var f = F[x.m + x.t], r = row(x); if (!f || !(f.ma > 0) || !r) return '';
-    var up = r.p > f.ma, t = up ? '상승추세' : '하락추세';
-    return '<span role="img" aria-label="' + t + '" title="' + t + '" style="font-size:14px;line-height:20px;color:' + (up ? UP : DN) + ';white-space:nowrap;"><span style="font-size:10px;vertical-align:1px;margin-right:2px;">' + (up ? '▲' : '▼') + '</span>추세</span>';
-  }
   function dday(d) { return Math.round((Date.parse(d) - Date.parse(today())) / 864e5); }
   function earn(x) { var e = (F[x.m + x.t] || {}).earn; return e && dday(e) >= 0 ? e : ''; }
   function alerts(x) {
@@ -214,22 +209,28 @@
     if (r && x.s > 0 && r.p < x.s) lv('s', 'negative', '손절가 아래', x.s);
     if (r && x.g > 0 && r.p > x.g) lv('g', 'positive', '목표가 위', x.g);
     var bad = n ? n.items.filter(function (i) { return i.k === 'negative'; }) : [];
-    if (bad.length) o.push(['n' + bad[0].tm, '<details data-acc="1"><summary style="' + RW + 'justify-content:space-between;list-style:none;cursor:pointer;"><span style="display:flex;align-items:center;gap:8px;min-width:0;">' + pill('negative', K.dir.negative + ' ' + bad.length + '건') + '<span style="' + T + '">최근 7일 뉴스</span></span>' + K.fold + '</summary><span style="display:block;margin:2px 0 0;">' +
+    if (bad.length) o.push(['n' + bad[0].tm, '<details data-acc="1"><summary style="' + RW + 'justify-content:space-between;list-style:none;cursor:pointer;"><span style="display:flex;align-items:center;gap:8px;min-width:0;">' + pill('negative', '하락 요인 ' + bad.length + '건') + '<span style="' + T + '">최근 7일 뉴스</span></span>' + K.fold + '</summary><span style="display:block;margin:2px 0 0;">' +
       bad.map(function (i, j) { return '<span style="display:block;padding:8px 0;' + (j ? 'border-top:1px solid #E2E8F0;' : '') + '"><span style="display:block;font-size:15px;line-height:22px;color:#111;white-space:normal;word-break:keep-all;">' + esc(i.t) + '</span><span style="display:block;margin-top:2px;font-size:13px;line-height:19px;color:' + NOTE + ';">' + esc(i.w) + '</span></span>'; }).join('') + '</span></details>']);
     if (e && dday(e) <= 10) o.push(['e' + e, '<span style="' + RW + '">' + pill('area', '실적 발표') + '<span style="' + T + '">' + md(e) + '(' + '일월화수목금토'.charAt(new Date(e + 'T00:00:00Z').getUTCDay()) + ')</span></span>']);
     return o;
   }
+  /* 종목 줄 = 넘겨보기(mock_my_stocks.stock_rows swipe · SWIPE_CSS) — 왼쪽 칸 고정, 오른쪽은 지금 가격(추세 · 오늘 등락 / 종가) → 밀면 내 수익(수익률 / 수익금) */
+  function usdS(v, px, ratio) { return '<span style="font-size:' + Math.round(px * (ratio || .8)) + 'px;vertical-align:1px;">$</span>' + n2(v); }
   function rows(m) {
-    return cards(H.h.filter(function (x) { return x.m === m; }).map(function (x, i) {
-      var r = row(x), right = '', sep = i ? K.sep : '', al = alerts(x);
-      if (r) { var g = (r.p - x.a) * x.q;
-        right = '<span style="flex:none;display:flex;flex-direction:column;align-items:flex-end;white-space:nowrap;"><span style="display:flex;align-items:center;gap:8px;font-size:15px;line-height:22px;">' + trend(x) + (r.r == null ? '' : ud(r1(r.r), Math.abs(r.r).toFixed(1) + '%', 15)) + ud(g, Math.abs((r.p - x.a) / x.a * 100).toFixed(1) + '%', 15) + '</span>' +
+    var TOP = 'display:flex;align-items:center;gap:8px;font-size:14px;line-height:22px;';
+    return '<div data-cards="1" class="ms-swc" style="margin:0;" aria-label="옆으로 밀면 내 수익"><span data-grid="2" style="' + K.multi + '">' + H.h.filter(function (x) { return x.m === m; }).map(function (x, i) {
+      var r = row(x), right, sep = i ? K.sep : '', al = alerts(x), f = F[x.m + x.t];
+      if (r) { var g = (r.p - x.a) * x.q, up = f && f.ma > 0 ? r.p > f.ma : null, c = r.r > 0 ? UP : r.r < 0 ? DN : '#111';
+        right = '<span class="ms-swg now"><span style="' + TOP + '">' + (up == null ? '' : ud(up ? 1 : -1, up ? '상승추세' : '하락추세', 14)) + (r.r == null ? '' : ud(r1(r.r), Math.abs(r.r).toFixed(1) + '%', 14)) + '</span>' +
+          '<span style="font-size:16px;line-height:24px;color:' + c + ';font-family:var(--num);">' + (m === 'us' ? usdS(r.p, 16) : wonH(r.p, 16)) + '</span></span>' +
+          '<span class="ms-swg mine"><span style="' + TOP + '">' + ud(g, Math.abs((r.p - x.a) / x.a * 100).toFixed(1) + '%', 14) + '</span>' +
           '<span style="font-size:16px;line-height:24px;">' + (m === 'us' && !FX ? '' : ud(g, wonH(krw(m, g), 16), 16, true)) + '</span></span>';
-      } else right = '<span style="flex:none;font-size:14px;line-height:20px;color:' + NOTE + ';">종가 없음</span>';
-      return '<span style="display:block;padding:19px 12px;' + sep + '"><span data-row-link="1" data-href="' + esc(href(x)) + '" style="' + K.row.replace(/padding:[^;]+;/, '') + '">' + left(x, qty(x.q) + '주 · ' + moneyH(m, x.a, 14)) + right + '</span>' +
-        (al.length ? '<span data-alert="1"' + (BELL[m] ? '' : ' hidden') + ' style="display:block;margin:12px 0 5px 36px;padding:9px;background:#F8FAFC;border:1px solid #E2E8F0;border-radius:8px;white-space:normal;"><span style="display:flex;flex-direction:column;gap:10px;">' + al.map(function (a) { return a[1]; }).join('') + '</span></span>' : '') + '</span>';
-    }).join('')).replace('margin:0 0 8px;', 'margin:0;');
+      } else right = '<span class="ms-swg now"><span style="font-size:14px;line-height:20px;color:' + NOTE + ';">종가 없음</span></span><span class="ms-swg mine"></span>';
+      return '<span style="display:block;padding:19px 12px;' + sep + '"><span data-row-link="1" data-href="' + esc(href(x)) + '" style="' + K.row.replace(/padding:[^;]+;/, '').replace('gap:12px;', 'gap:0;') + '">' + left(x, qty(x.q) + '주 · ' + (m === 'us' ? usdS(x.a, 14, .86) : wonH(x.a, 14)), ' class="ms-swl"') + right + '</span>' +
+        (al.length ? '<span data-alert="1"' + (BELL[m] ? '' : ' hidden') + ' style="display:block;margin:12px 0 5px 0;padding:9px;background:#F8FAFC;border:1px solid #E2E8F0;border-radius:8px;white-space:normal;"><span style="display:flex;flex-direction:column;gap:10px;">' + al.map(function (a) { return a[1]; }).join('') + '</span></span>' : '') + '</span>';
+    }).join('') + '</span></div>';
   }
+  function closeDay(m) { var d = (L[m] || {}).d; if (!d) return ''; var t = new Date(d + 'T00:00:00Z'); if (m === 'us') t.setUTCDate(t.getUTCDate() + 1); return (t.getUTCMonth() + 1) + '월 ' + t.getUTCDate() + '일 종가'; }   // 한국 날짜 — 미국 장은 다음 날 새벽에 끝남(design_kit.kst_close_day)
 
   /* ───────── 가격 | 차트 ───────── */
   var VIEW = 'price', COLS = 2, UNIT = 'D', PAN = {}, BELL = {}, WK = {};
@@ -246,7 +247,7 @@
   function viewBox(m) {
     return '<div data-hc-box="' + m + '"><div class="wg-sw"><span class="wg-swl">' + sw('data-hv', [['price', '가격'], ['chart', '차트']], VIEW, '종목 표시') + (VIEW === 'chart' ? '' : bell(m)) + '</span>' +
       (VIEW === 'chart' ? '<span class="wg-swr">' + sw('data-hcols', [[2, ic4('M2.5 2.5h4.5v4.5h-4.5zM9 2.5h4.5v4.5H9zM2.5 9h4.5v4.5h-4.5zM9 9h4.5v4.5H9z', '네 칸씩 보기')], [1, ic4('M2.5 2.5h11v4.5h-11zM2.5 9h11v4.5h-11z', '두 칸씩 보기')]], COLS, '한 화면에 보이는 수') + sw('data-hunit', [['D', '일봉'], ['W', '주봉']], UNIT, '차트 봉') + '</span>'
-        : '<a href="' + url('edit') + '" aria-label="보유 종목 편집" title="보유 종목 편집" style="' + K.iconBtn + 'text-decoration:none;">' + K.icon.edit + '</a>') + '</div>' +
+        : '<span style="display:inline-flex;align-items:center;gap:8px;min-width:0;"><span style="font-size:14px;line-height:20px;color:#6B7280;white-space:nowrap;">' + closeDay(m) + '</span><a href="' + url('edit') + '" aria-label="보유 종목 편집" title="보유 종목 편집" style="' + K.iconBtn + 'text-decoration:none;">' + K.icon.edit + '</a></span>') + '</div>' +
       (VIEW === 'chart' ? '<div data-hc-grid style="position:relative;"></div>' : rows(m)) + '</div>' +
       '<div style="display:flex;align-items:center;justify-content:space-between;gap:12px;padding:6px 6px 4px;"><span style="min-width:0;font-size:14px;line-height:20px;color:' + NOTE + ';word-break:keep-all;">' + (VIEW === 'chart' ? '' : basis()) + '</span>' + K.addLink + '</div>';
   }
@@ -410,7 +411,7 @@
   function pane() {
     var p = $('[data-cp]'); if (!p) return; home();
     p.innerHTML = CT === 'us' || CT === 'kr' ? viewBox(CT) : CT === 'flow' ? flowTab() : CT === 'trade' ? tradeTab() : profitTab();
-    $$('[data-hc-box]', p).forEach(grid); toEnd(p); if (CT === 'flow' && W.nfGraphMotion) W.nfGraphMotion(p);
+    $$('[data-hc-box]', p).forEach(grid); toEnd(p); if (W.__msswFit) W.__msswFit(); if (CT === 'flow' && W.nfGraphMotion) W.nfGraphMotion(p);
   }
 
   /* ───────── 보유 종목 추가 창 ───────── */

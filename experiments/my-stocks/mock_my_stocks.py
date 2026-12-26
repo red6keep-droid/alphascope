@@ -238,19 +238,19 @@ def alert_items(s, m):
                          f'<span style="display:block;font-size:15px;line-height:22px;color:#111;white-space:normal;word-break:keep-all;">{esc(t)}</span>'
                          f'<span style="display:block;margin-top:2px;font-size:13px;line-height:19px;color:{dk.NOTE};">{esc(w)}</span></span>' for i, (t, w) in enumerate(news))
             out.append(f'<details data-acc="1"><summary style="{ROW}justify-content:space-between;list-style:none;cursor:pointer;">'
-                       f'<span style="display:flex;align-items:center;gap:8px;min-width:0;">{dk.pill(f"하락Fact {len(news)}건", "negative", bare=True)}<span style="{TXT}">최근 7일 뉴스</span></span>'
+                       f'<span style="display:flex;align-items:center;gap:8px;min-width:0;">{dk.pill(f"하락 요인 {len(news)}건", "negative", bare=True)}<span style="{TXT}">최근 7일 뉴스</span></span>'
                        f'{dk.fold_btn(dk.lighten(ALERT_BG), ALERT_BD)}</summary><span style="display:block;margin:2px 0 0;">{li}</span></details>')
     return out
 
 
 def alert_box(s, m):
     """종목 칸 안, 줄 아래 둥근 회색 면 — 처음엔 숨김(data-alert hidden), 종 버튼이 펼친다. 이름 글자(`알림`) 없음.
-    라벨 왼쪽 = 종목 이름 글자 선(로고 + 11). 없으면 빈칸."""
+    면 왼쪽 = 로고 왼쪽 끝 선 · 오른쪽 = 줄 오른쪽 끝(콘텐츠 영역). 없으면 빈칸."""
     items = alert_items(s, m)
     if not items:
         return ""
     name_x = LOGO_BIG + 11
-    return (f'<span data-alert="1" hidden style="display:block;margin:12px 0 {ALERT_EXTRA}px {name_x - ALERT_IN}px;padding:9px 9px 9px {ALERT_IN - 1}px;'
+    return (f'<span data-alert="1" hidden style="display:block;margin:12px 0 {ALERT_EXTRA}px 0;padding:9px 9px 9px {ALERT_IN - 1}px;'
             f'background:{ALERT_BG};border:1px solid {ALERT_BD};border-radius:8px;white-space:normal;">'
             f'<span style="display:flex;flex-direction:column;gap:10px;">{"".join(items)}</span></span>')
 
@@ -345,7 +345,7 @@ LOGO_BIG = 35   # 큰 로고 = 시총 목록(종목 모아보기)과 같은 지�
 #   둘째 짝(밀면 보임) = 내 수익: 윗줄 수익률 `▲1.6%` · 아랫줄 수익금 `98,000원` — 둘 다 오른쪽 정렬
 SWIPE_NW, SWIPE_W, SWIPE_GAP = 158, 116, 32   # 첫 짝 칸 폭(앞 띄움 포함) · 둘째 짝 칸 폭(앞 띄움 28 포함) · 첫 짝 앞 띄움 = 사라지는 선(22 → 32, 12-22 사용자: 왼쪽으로 10 더)
 SWIPE_PEEK = 64   # 처음 화면 오른쪽 끝에 보이는 둘째 짝 폭 — 수익금 앞 두 자리(`98,877원` 의 98)가 보여 밀 수 있다는 걸 알게 (12-22 사용자)
-SWIPE_CSS = ("<style>.ms-swc{display:flex;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;overscroll-behavior-x:contain;"
+SWIPE_CSS = ("<style>.ms-swc{display:flex;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;overscroll-behavior-x:none;"
              "margin-right:calc(-1 * var(--gr,0px)) !important;border-left:1px solid #E2E8F0;border-radius:8px 0 0 8px;}"   # 바깥 칸 = 화면 오른쪽 끝까지, 왼쪽 테두리는 바깥 칸이(밀어도 남음)
              ".ms-swc::-webkit-scrollbar{display:none;}.ms-swc::after{content:'';flex:none;width:var(--gr,0px);}"   # 다 밀었을 때 카드 끝 = 원래 오른쪽 선
              f".ms-swc>[data-grid]{{flex:none;margin:0 !important;border-left:0 !important;border-radius:0 8px 8px 0 !important;width:calc(100% + {SWIPE_W + 12 - SWIPE_PEEK}px);}}"
@@ -354,11 +354,15 @@ SWIPE_CSS = ("<style>.ms-swc{display:flex;overflow-x:auto;-webkit-overflow-scrol
              f".ms-swl::after{{content:'';position:absolute;right:0;top:-{dk.SEP_GAP - dk.VP - 1}px;bottom:-{dk.SEP_GAP - dk.VP - 1}px;width:1px;background:#F3F5F8;box-shadow:3px 0 8px rgba(15,23,42,.08);opacity:0;transition:opacity .15s;}}"
              ".ms-swc.is-moved .ms-swl::after{opacity:1;}"   # 밀기 시작하면 고정 칸 오른쪽에 세로 구분선(줄 위아래 여백까지 이어 한 줄로), 처음 자리로 돌아오면 사라짐 (12-22 사용자)
              f".ms-swg{{flex:none;display:flex;flex-direction:column;align-items:flex-end;white-space:nowrap;box-sizing:border-box;}}.ms-swg.now{{width:{SWIPE_NW}px;padding-left:{SWIPE_GAP}px;}}.ms-swg.mine{{width:{SWIPE_W}px;padding-left:28px;}}"
-             f".ms-swc [data-alert]{{position:sticky;left:{12 + LOGO_BIG + 11 - ALERT_IN}px;box-sizing:border-box;width:calc(100% - var(--gr,0px) - {LOGO_BIG + 11 - ALERT_IN + 24}px - {SWIPE_W + 12 - SWIPE_PEEK}px - var(--gr,0px));}}</style>")   # 알림 면 = 보이는 카드 폭 안에 고정
+             f".ms-swc [data-alert]{{position:sticky;left:12px;box-sizing:border-box;width:calc(100% - var(--gr,0px) - {SWIPE_W + 12 - SWIPE_PEEK}px);}}</style>")   # 알림 면 = 밀어도 제자리, 왼쪽 = 로고 왼쪽 끝 선 · 오른쪽 = 콘텐츠 영역 안쪽 선(카드 안 여백 12)
 SWIPE_JS = ("<script>if(!window.__mssw){window.__mssw=1;"
             "document.addEventListener('scroll',function(e){var c=e.target;if(c.classList&&c.classList.contains('ms-swc'))c.classList.toggle('is-moved',c.scrollLeft>2);},true);"   # 밀었는지 = 구분선 표시
             "var f=function(){var W=document.documentElement.clientWidth;document.querySelectorAll('.ms-swc').forEach(function(c){var p=c.parentElement.getBoundingClientRect();"
-            "if(p.width)c.style.setProperty('--gr',Math.round(W-p.right)+'px');});};"   # 화면 오른쪽 여백을 재서 카드를 화면 끝까지
+            "var g=Math.round(W-p.right);if(p.width)c.style.setProperty('--gr',(g>0&&g<=40?g:0)+'px');});};window.__msswFit=f;"   # 화면 오른쪽 여백을 재서 카드를 화면 끝까지(넓은 화면 = 여백이 커서 그대로 둠). 스크립트로 줄을 다시 그린 뒤에는 __msswFit 을 부른다
+            # 끝에서 더 밀리지 않게 — 처음 자리에서 오른쪽으로, 끝 자리에서 왼쪽으로 미는 손가락은 받지 않는다(카드 · 화면이 따라 움직이던 것)
+            "var T=null;document.addEventListener('touchstart',function(e){var c=e.target.closest&&e.target.closest('.ms-swc');T=c&&e.touches.length===1?{c:c,x:e.touches[0].clientX,y:e.touches[0].clientY,d:0}:null;},{passive:true});"
+            "document.addEventListener('touchmove',function(e){if(!T)return;var dx=e.touches[0].clientX-T.x,dy=e.touches[0].clientY-T.y;if(!T.d){if(Math.abs(dx)<4&&Math.abs(dy)<4)return;T.d=Math.abs(dx)>Math.abs(dy)?1:2;}"
+            "if(T.d!==1)return;var c=T.c,mx=c.scrollWidth-c.clientWidth;if(((dx>0&&c.scrollLeft<=0)||(dx<0&&c.scrollLeft>=mx-1))&&e.cancelable)e.preventDefault();},{passive:false});"
             "window.addEventListener('load',function(){f();setTimeout(f,300);setTimeout(f,1000);});window.addEventListener('resize',f);document.addEventListener('click',function(){setTimeout(f,0);});}</script>")
 
 def usd_small(v, px, ratio=0.8, up=1):

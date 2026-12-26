@@ -1696,7 +1696,7 @@ def invest_new():
             + '<style>.post-shell .post-nav,.post-shell.ends-text .post-nav{border-bottom:0 !important;}</style>')   # 글 끝 목록 · TOP 줄 아래 구분선 빼기 (12-18 사용자)
 
 
-def page(held, by_name, signed, has_watch, mode="view", swipe=False):
+def page(held, by_name, signed, has_watch, mode="view", swipe=True):
     if mode == "edit":   # `보유 종목 편집` = 따로 한 화면 — MY 탭(보유 · 관심 · 글 · 전망) 없이
         WG_TAIL[:] = []
         return hold_edit(held)
@@ -1762,7 +1762,8 @@ ADD_JS = ("<script>(function(){function sheet(){return document.querySelector('[
 # 두 칸 보기 · 전체 화면 = 종목 페이지 봉차트(candle_chart.js, 관심 탭이 이미 붙임)
 HOLD_CSS = ("<style>[data-hc-note][hidden],[data-hc-basis][hidden],[data-alert][hidden]{display:none !important;}"
             ".wg-swl{display:inline-flex;align-items:center;gap:10px;min-width:0;}"
-            ".hc-bell{position:relative;padding:0;font:inherit;}.hc-bell b{position:absolute;top:-7px;right:-7px;min-width:18px;height:18px;padding:0 5px;box-sizing:border-box;border-radius:9px;"
+            ".hc-bell{position:relative;padding:0;font:inherit;}.hc-bell[aria-pressed=\"true\"]{border-color:#111 !important;box-shadow:inset 0 0 0 1px #111;}"   # 알림을 펼친 동안 = 테두리 진하게
+            ".hc-bell b{position:absolute;top:-7px;right:-7px;min-width:18px;height:18px;padding:0 5px;box-sizing:border-box;border-radius:9px;"
             "background:var(--accent,#FF3333);color:#fff;font:700 12px/18px var(--num,inherit);text-align:center;}.hc-hold{position:absolute;left:-9999px;top:0;width:360px;height:0;overflow:hidden;}"
             "[data-hc-grid][hidden],[data-hc-list][hidden]{display:none !important;}"
             ".wg-big [data-hc]>div:not(:has(>canvas)){display:none !important;}"
