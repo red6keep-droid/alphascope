@@ -598,7 +598,8 @@
     if (!bars || bars.length < 20) return null;
     if (!HOLD) { HOLD = el('div', 'position:absolute;left:-9999px;top:0;width:360px;height:0;overflow:hidden;'); HOLD.setAttribute('aria-hidden', 'true'); document.body.appendChild(HOLD); }
     var r = el('div', 'min-height:300px;'); r.setAttribute(attr, key); r.setAttribute('data-candle', JSON.stringify({ name: name, dec: dec, bars: bars, logo: logo || '' }));
-    HOLD.appendChild(r); init(); return (ROOTS[id] = r);
+    HOLD.appendChild(r); init(); if (r.__c) r.__c.draw();   // 한 번 그려 둔다 — 가격 눈금 폭을 재 두어야 바로 전체 화면을 열어도 종목 페이지와 같은 봉 수로 열린다
+    return (ROOTS[id] = r);
   }
   function park(r) { if (HOLD && r.parentNode !== HOLD) HOLD.appendChild(r); }
   function show(r, unit) { var c = r && r.__c; if (!c) return; if (c.unit !== unit) { c.unit = unit; c.build(); } c.topBar(); c.draw(); }   // 옮겨 넣은 뒤 그 자리 폭 · 봉 단위로 다시 그린다

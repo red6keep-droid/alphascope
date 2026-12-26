@@ -2673,6 +2673,14 @@ def related_rows(links):
                    f'<span style="flex:none;display:inline-flex;margin-left:8px;color:{NOTE};">{OUT_ICON}</span></a>' for t, u in links)
 
 
+def safe_js(html):
+    """<script> 안의 한글 아닌 특수 글자(· − … ▲ 등) → \\uXXXX. Blogger 가 저장할 때 &#183; 꼴로 바꿔 화면에 그대로 보인다."""
+    def u(m):
+        c = ord(m.group(0))
+        return f"\\u{c:04x}" if c < 0x10000 else f"\\u{0xD800 + (c - 0x10000 >> 10):04x}\\u{0xDC00 + (c - 0x10000 & 0x3FF):04x}"
+    return re.sub(r"(<script>)(.*?)(</script>)", lambda m: m.group(1) + re.sub(r"[^\x00-\x7f\uac00-\ud7a3\u3131-\u318e]", u, m.group(2)) + m.group(3), html, flags=re.S)
+
+
 def related_title(text):
     """관련 글 제목 줄 html 을 만든다(굵게 · 본문 글씨 크기 · 아래 선)."""
     # 제목 = 줄 글씨와 같은 크기 · 굵게
