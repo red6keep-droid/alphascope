@@ -1,5 +1,5 @@
 {
-  "note": "가상 회원 30명의 투자법 규칙 — 글은 experiments/comments/methods.json 의 spec, 여기는 그 글을 strategy.py 가 읽는 꼴로 옮긴 것. id 가 같다. 나라가 둘이면 내 돈을 절반씩, 종목 수 상한(max)도 나라마다 절반(each).",
+  "note": "Newfact 캐릭터 30명의 투자법 규칙 — 글은 experiments/comments/methods.json 의 spec, 여기는 그 글을 strategy.py 가 읽는 꼴로 옮긴 것. id 가 같다. 나라가 둘이면 내 돈을 절반씩, 종목 수 상한(max)도 나라마다 절반(each).",
   "rules": [
     {"id": "char-01", "name": "정액 분할 매수", "markets": ["kr", "us"], "when": "monthly",
      "pick": {"top": 5}, "size": {"kind": "fixed", "amount": 5000000}, "max": 12, "each": 6, "exit": []},
@@ -55,7 +55,7 @@
      "pick": {"where": [["cross:20,60", "<=", 21]]}, "size": {"kind": "pct", "pct": 8}, "max": 12, "each": 6, "exit": [{"kind": "where", "name": "ma:20,60", "op": "<", "value": 0, "due": true}]},
     {"id": "char-27", "name": "성장주 투자", "markets": ["kr", "us"], "when": {"every": "monthly", "from_day": 25},
      "pick": {"where": [["opm", ">", 0]], "sort": "rev_yoy", "top": 2}, "size": {"kind": "fixed", "amount": 12500000}, "max": 12, "each": 6, "exit": [{"kind": "where", "name": "rev_yoy", "op": "<", "value": 0}]},
-    {"id": "char-28", "name": "추세 형판 투자", "markets": ["kr", "us"], "when": "monthly",
+    {"id": "char-28", "name": "추세 점검표 투자", "markets": ["kr", "us"], "when": "monthly",
      "pick": {"where": [["above:200", ">", 0], ["above:50", ">", 0], ["rel:60", ">", 0], ["off_hi", ">=", -25], ["off_lo", ">", 30]], "top": 4}, "size": {"kind": "pct", "pct": 12.5}, "max": 8, "each": 4, "exit": [{"kind": "fails", "where": [["above:200", ">", 0], ["above:50", ">", 0], ["rel:60", ">", 0], ["off_hi", ">=", -25], ["off_lo", ">", 30]], "min": 3, "due": true}]},
     {"id": "char-29", "name": "듀얼 모멘텀 투자", "markets": ["kr", "us"], "when": "monthly",
      "pick": {"etf": {"kr": ["069500"], "us": ["SPY"]}, "best": 230}, "size": {"kind": "mix", "etf": 100}, "exit": [], "over20": true},

@@ -6,7 +6,7 @@
   avatars_src/sheet_food.webp    → output/avatars/f01~f12.webp  (음식 — 주먹밥 · 식빵 · 만두 · 아보카도 · 딸기 · 포도 · 푸딩 · 도넛 · 고구마 · 버섯 · 브로콜리 · 우유, 11-29)
   avatars_src/sheet_plant.webp   → output/avatars/g01~g12.webp  (식물 — 해바라기 · 튤립 · 선인장 · 네잎클로버 · 벚꽃 · 다육이 · 단풍잎 · 도토리 · 솔방울 · 연꽃 · 장미 · 새싹 화분, 11-29)
   avatars_src/sheet_job.webp     → output/avatars/j01~j12.webp  (직업 — 군인 · 농부 · 의사 · 투자자 · 기사 · 요리사 · 소방관 · 경찰 · 조종사 · 과학자 · 건설 노동자 · 화가, 12-24)
-  avatars_src/sheet_member1.webp → output/avatars/m01~m12.webp  (가상 회원 — 번호 = personas.json 의 char 번호, 회원이 고르는 그림이 아님, 12-26)
+  avatars_src/sheet_member1.webp → output/avatars/m01~m12.webp  (Newfact 캐릭터 — 번호 = personas.json 의 char 번호, 회원이 고르는 그림이 아님, 12-26)
   avatars_src/sheet_member2.webp → output/avatars/m13~m24.webp
   avatars_src/sheet_member3.webp → output/avatars/m25~m30.webp  (가로 3 × 세로 2)
 
@@ -75,7 +75,7 @@ def cut(sheet, prefix):
 
 
 def cut_oval(sheet, prefix, start=1, cols=4, lines=3):
-    """가상 회원 판 — 원이 가로로 조금 넓게 그려진 그림. 칸마다 가로 · 세로를 따로 재서 정사각으로 맞춘다. 번호는 start 부터, cols × lines 칸."""
+    """Newfact 캐릭터 판 — 원이 가로로 조금 넓게 그려진 그림. 칸마다 가로 · 세로를 따로 재서 정사각으로 맞춘다. 번호는 start 부터, cols × lines 칸."""
     im = Image.open(os.path.join(SRC, sheet)).convert("RGB")
     rows = {}
     for b in blobs(im):
