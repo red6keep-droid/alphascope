@@ -183,14 +183,14 @@
   function say(t, tone) { return '<li style="list-style:none;margin:6px 0 12px;">' + K.say.replace('%I%', K.sayImg.replace('%D%', tone === 'down' ? 'down' : 'up').replace('%K%', SAY[TAB])).replace('%T%', function () { return t; }) + '</li>'; }
   function draw() {
     if (!ROOT) return; var H = N.H(); if (!H.h.length && !H.log.length) { ROOT.innerHTML = K.noReport; return; }
-    var D = data(), n = 0, body = CARDS[TAB].map(function (c) {
+    var D = data(), n = 0, MIN = 3, cnt = { '매수': D.buys.length, '매도': D.sells.length }, low = cnt[TAB] != null && cnt[TAB] < MIN, body = low ? '' : CARDS[TAB].map(function (c) {   // 매수 · 매도 탭 = 그 거래를 3번 이상 적은 뒤에만 카드(한두 번으로는 분석이 안 됨)
       var o = null; try { o = c[1](D); } catch (e) { console.error('[MY 분석]', c[0], e); } if (!o) return ''; n++;
       var id = TAB + c[0], op = OPEN[id] === undefined ? n === 1 : OPEN[id], ms = o.ms || ['all'];
       var li = say(o.s, o.t) + o.g.map(function (f, i) { var key = c[0] + '|' + i, on = ms.indexOf(MK[key]) >= 0 ? MK[key] : ms[0]; try { return f(on, btns(key, ms, on)); } catch (e) { console.error('[MY 분석 그림]', c[0], e); return ''; } }).join('');   // 그림 하나가 틀려도 탭 전체가 멈추지 않게
       return K.q[o.t || 'flat'].replace('%T%', c[0].replace(/,?¶/g, '\n').split('\n').map(function (l) { return l.split(' ').map(function (w) { return '<span style="white-space:nowrap;">' + w + '</span>'; }).join(' '); }).join('<br>')).replace('%A%', esc(o.a)).replace('%G%', K.qi[c[0]]).replace('<details', '<details data-rq="' + esc(id) + '"').replace('%L%', function () { return li; }).replace(/<details([^>]*?) open/, '<details$1').replace('<details', op ? '<details open' : '<details');
     }).join('');
     ROOT.innerHTML = '<div class="seg-row sl-joined" role="tablist" aria-label="투자 분석" style="margin:16px 0 12px;">' + TABS.map(function (t) { return '<button class="seg" type="button" role="tab" data-rt="' + t + '" aria-selected="' + (t === TAB) + '">' + t + '</button>'; }).join('') + '</div>' +   // 목업(mock_invest_report)과 같은 이어 붙은 탭
-      (body || '<p style="font-size:14px;line-height:22px;color:' + NOTE + ';text-align:center;padding:24px 6px;word-break:keep-all;">' + { '수익': '적은 다음 거래일부터 나옵니다.', '매수': '추가 매수를 적으면 나옵니다.', '매도': '매도를 적으면 나옵니다.', '거래 방식': '추가 매수 · 매도를 적으면 나옵니다.' }[TAB] + '</p>');
+      (body || '<p style="font-size:14px;line-height:22px;color:' + NOTE + ';text-align:center;padding:24px 6px;word-break:keep-all;">' + (low ? (TAB === '매수' ? '추가 매수를 3번 이상 적으면 매수 분석이 나옵니다.' : '매도를 3번 이상 적으면 매도 분석이 나옵니다.') + ' (지금 ' + cnt[TAB] + '번)' : { '수익': '적은 다음 거래일부터 나옵니다.', '매수': '추가 매수를 적으면 나옵니다.', '매도': '매도를 적으면 나옵니다.', '거래 방식': '추가 매수 · 매도를 적으면 나옵니다.' }[TAB]) + '</p>');
     N.toEnd(ROOT);
   }
   document.addEventListener('click', function (e) {
