@@ -30,6 +30,7 @@
     return out.length > 2 ? fit(out[0]) + '\n' + fit(out[1] + ' ' + out.slice(2).join(' ')) : out.map(fit).join('\n');
   }
   function bars(t, sw, items, fmt, sign, leg) {
+    if (!items.length) return '';   // 그릴 막대가 없으면 빈칸(멈추지 않게)
     var W = Math.max(260, (ROOT.clientWidth || 358) - 26 - 28), n = items.length, all = [], H = 150; items.forEach(function (x) { all = all.concat(x[1]); });
     var hi = Math.max.apply(0, all.concat([0])), lo = Math.min.apply(0, all.concat([0])), rg = hi - lo || 1, top = 22, bot = lo < 0 ? 20 : 4, Y = function (v) { return top + (hi - v) / rg * (H - top - bot); };
     var S = Math.max(W / n, 44, Math.max.apply(0, items.map(function (x) { return Math.max.apply(0, x[0].split('\n').map(wide)) + 2; }))), TW = S * n, k = items[0][1].length, bw = Math.min(34, Math.floor((S - 14) / k)), g = '', lines = 1;
@@ -120,7 +121,7 @@
     }]],
   '매수': [
     ['주로 어떤 이유로 매수했나?', function (D) {
-      var a = D.buys.filter(function (x) { return x.w; }); if (!a.length) return null; var W = K.why.buy, c = W.map(function (w) { return a.filter(function (x) { return x.w === w; }); }), i = 0; c.forEach(function (x, j) { if (x.length > c[i].length) i = j; });
+      var W = K.why.buy, a = D.buys.filter(function (x) { return W.indexOf(x.w) >= 0; }); if (!a.length) return null; var c = W.map(function (w) { return a.filter(function (x) { return x.w === w; }); }), i = 0; c.forEach(function (x, j) { if (x.length > c[i].length) i = j; });
       return { a: W[i], t: '', ms: both(a), s: '가장 자주 고른 이유는 ' + b(W[i]) + '(' + c[i].length + '건)이에요.', g: [function (m, sw) { return g(bars('이유 유형 (단위 : 건)', sw, W.map(function (w, j) { return [w.replace(' ', '\n'), [pick(c[j], m).length], [K.main]]; }), function (v) { return v + '건'; })); },
         function (m, sw) { return g(bars('이유 유형별 수익 난 비율 (단위 : %)', sw, W.map(function (w, j) { var z = pick(c[j], m); return [w.replace(' ', '\n'), [pc(z.filter(function (l) { var r = lotR(l); return r && r[1] > r[0]; }).length, z.length)], [K.main]]; }).filter(function (x, j) { return pick(c[j], m).length; }), function (v) { return v + '%'; })); }] };
     }],
@@ -184,10 +185,11 @@
     var D = data(), n = 0, body = CARDS[TAB].map(function (c) {
       var o = null; try { o = c[1](D); } catch (e) { console.error('[MY 분석]', c[0], e); } if (!o) return ''; n++;
       var id = TAB + c[0], op = OPEN[id] === undefined ? n === 1 : OPEN[id], ms = o.ms || ['all'];
-      var li = say(o.s, o.t) + o.g.map(function (f, i) { var key = c[0] + '|' + i, on = ms.indexOf(MK[key]) >= 0 ? MK[key] : ms[0]; return f(on, btns(key, ms, on)); }).join('');
+      var li = say(o.s, o.t) + o.g.map(function (f, i) { var key = c[0] + '|' + i, on = ms.indexOf(MK[key]) >= 0 ? MK[key] : ms[0]; try { return f(on, btns(key, ms, on)); } catch (e) { console.error('[MY 분석 그림]', c[0], e); return ''; } }).join('');   // 그림 하나가 틀려도 탭 전체가 멈추지 않게
       return K.q[o.t || 'flat'].replace('%T%', c[0].replace(/,?¶/g, '\n').split('\n').map(function (l) { return l.split(' ').map(function (w) { return '<span style="white-space:nowrap;">' + w + '</span>'; }).join(' '); }).join('<br>')).replace('%A%', esc(o.a)).replace('%G%', K.qi[c[0]]).replace('<details', '<details data-rq="' + esc(id) + '"').replace('%L%', function () { return li; }).replace(/<details([^>]*?) open/, '<details$1').replace('<details', op ? '<details open' : '<details');
     }).join('');
-    ROOT.innerHTML = N.sw('data-rt', TABS.map(function (t) { return [t, t]; }), TAB, '투자 분석').replace('class="mkt-tabs', 'style="margin:16px 0 12px;" class="mkt-tabs') + (body || '<p style="font-size:14px;line-height:22px;color:' + NOTE + ';text-align:center;padding:24px 6px;word-break:keep-all;">' + { '수익': '적은 다음 거래일부터 나옵니다.', '매수': '추가 매수를 적으면 나옵니다.', '매도': '매도를 적으면 나옵니다.', '거래 방식': '추가 매수 · 매도를 적으면 나옵니다.' }[TAB] + '</p>');
+    ROOT.innerHTML = '<div class="seg-row sl-joined" role="tablist" aria-label="투자 분석" style="margin:16px 0 12px;">' + TABS.map(function (t) { return '<button class="seg" type="button" role="tab" data-rt="' + t + '" aria-selected="' + (t === TAB) + '">' + t + '</button>'; }).join('') + '</div>' +   // 목업(mock_invest_report)과 같은 이어 붙은 탭
+      (body || '<p style="font-size:14px;line-height:22px;color:' + NOTE + ';text-align:center;padding:24px 6px;word-break:keep-all;">' + { '수익': '적은 다음 거래일부터 나옵니다.', '매수': '추가 매수를 적으면 나옵니다.', '매도': '매도를 적으면 나옵니다.', '거래 방식': '추가 매수 · 매도를 적으면 나옵니다.' }[TAB] + '</p>');
     N.toEnd(ROOT);
   }
   document.addEventListener('click', function (e) {
