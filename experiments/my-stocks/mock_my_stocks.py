@@ -351,7 +351,7 @@ SWIPE_PEEK = 64   # 처음 화면 오른쪽 끝에 보이는 둘째 짝 폭 — 
 SWIPE_CSS = ("<style>.ms-sw{display:grid !important;position:relative;font-size:{FS};line-height:{LH};grid-template-columns:calc(100% + var(--gr,0px) - {L}px) minmax(0,1fr);}"
              ".ms-swc{grid-column:1/-1;display:grid;grid-template-rows:subgrid;grid-template-columns:100%;overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;scrollbar-width:none;overscroll-behavior-x:contain;"   # 넘기기 = 표 · 그래프 넘겨 보기와 같은 브라우저 기본 밀기(가속 · 끝 탄력)
              "margin-right:calc(-1 * var(--gr,0px));border-left:1px solid #E2E8F0;border-radius:8px 0 0 8px;}.ms-swc::-webkit-scrollbar{display:none;}"   # 상자 = 화면 오른쪽 끝까지, 왼쪽 테두리는 상자가(밀어도 남음)
-             ".ms-swk{grid-row:1/-1;display:grid;grid-template-rows:subgrid;grid-template-columns:minmax(0,1fr) {NW}px {W}px 12px;box-sizing:border-box;width:calc(100% + {X}px + var(--gr,0px));padding-right:var(--gr,0px);}"   # 다 밀었을 때 카드 끝 = 원래 오른쪽 선
+             ".ms-swk{grid-row:1/-1;display:grid;grid-template-rows:subgrid;grid-template-columns:minmax(0,1fr) {NW}px calc({W}px + var(--mx,0px)) 12px;box-sizing:border-box;width:calc(100% + {X}px + var(--gr,0px) + var(--mx,0px));padding-right:var(--gr,0px);}"   # 다 밀었을 때 카드 끝 = 원래 오른쪽 선
              ".ms-swb{grid-column:1/-1;grid-row:1/-1;background:#fff;border:1px solid #E2E8F0;border-left:0;border-radius:0 8px 8px 0;}.ms-sws{grid-column:1/-1;align-self:start;height:0;margin-right:1px;border-top:1px solid #E2E8F0;}"
              ".ms-swg{display:flex;flex-direction:column;justify-content:center;align-items:flex-end;white-space:nowrap;box-sizing:border-box;padding-top:{PAD}px;padding-bottom:{PAD}px;}.ms-swg.now{grid-column:2;padding-left:{GAP}px;}.ms-swg.mine{grid-column:3;padding-left:28px;}"
              ".ms-swl{grid-column:1;position:relative;z-index:1;box-sizing:border-box;margin:1px 0 0 1px;padding:{PAD1}px 0 {PAD}px 12px;background:#fff;}"   # 왼쪽 칸 = 흰 바탕으로 밀리는 칸을 가림 — 가로선(카드 위아래 선 · 줄 구분선) 1px 은 비켜서 아래 카드의 선이 보인다
@@ -361,7 +361,7 @@ SWIPE_CSS = ("<style>.ms-sw{display:grid !important;position:relative;font-size:
              # 알림 = 내용(.ms-swa)은 제자리 · 회색 바탕 오른쪽 끝 조각(.ms-swt)만 카드 오른쪽 끝을 따라 줄어든다. 왼쪽 = 로고 왼쪽 끝 선
              ".ms-swa,.ms-swt{box-sizing:border-box;margin:-{UPA}px 0 {DNA}px;background:{BG};border:1px solid {BD};}"
              ".ms-swa{grid-column:1/-1;position:relative;z-index:1;margin-left:13px;margin-right:21px;padding:9px 0 9px 9px;border-right:0;border-radius:8px 0 0 8px;white-space:normal;}"
-             ".ms-swt{grid-column:1/4;justify-self:end;width:calc(var(--gr,0px) + {X} px + 20px);border-left:0;border-radius:0 8px 8px 0;}</style>")
+             ".ms-swt{grid-column:1/4;justify-self:end;width:calc(var(--gr,0px) + var(--mx,0px) + {X} px + 20px);border-left:0;border-radius:0 8px 8px 0;}</style>")
 SWIPE_CSS = (SWIPE_CSS.replace("{FS}", dk.SMALL).replace("{LH}", str(dk.LH_CARD)).replace("{L}", str(SWIPE_NW + SWIPE_W + 12 + 1 - (SWIPE_W + 12 - SWIPE_PEEK))).replace("{NW}", str(SWIPE_NW)).replace("{W}", str(SWIPE_W)).replace("{X} px", f"{SWIPE_W + 12 - SWIPE_PEEK}px").replace("{X}", str(SWIPE_W + 12 - SWIPE_PEEK))
              .replace("{PAD1}", str(dk.SEP_GAP - dk.VP - 2)).replace("{PAD}", str(dk.SEP_GAP - dk.VP - 1)).replace("{GAP}", str(SWIPE_GAP)).replace("{UPA}", str(dk.SEP_GAP - dk.VP - 1 - 12)).replace("{DNA}", str(dk.SEP_GAP - dk.VP - 1 + ALERT_EXTRA))
              .replace("{BG}", ALERT_BG).replace("{BD}", ALERT_BD))
@@ -387,7 +387,8 @@ SWIPE_JS = ("<script>if(!window.__mssw){window.__mssw=1;"
             "document.addEventListener('scroll',function(e){var c=e.target;if(!c.classList||!c.classList.contains('ms-swc'))return;c.classList.toggle('is-moved',c.scrollLeft>2);},true);"   # 밀었는지 = 구분선 표시
 
             "var f=function(){var W=document.documentElement.clientWidth;document.querySelectorAll('.ms-sw').forEach(function(c){var p=c.parentElement.getBoundingClientRect();"
-            "var g=Math.round(W-p.right);if(p.width)c.style.setProperty('--gr',(g>0&&g<=40?g:0)+'px');});};window.__msswFit=f;"   # 화면 오른쪽 여백을 재서 카드를 화면 끝까지(넓은 화면 = 여백이 커서 그대로 둠). 스크립트로 줄을 다시 그린 뒤에는 __msswFit 을 부른다
+            "var g=Math.round(W-p.right);if(p.width)c.style.setProperty('--gr',(g>0&&g<=40?g:0)+'px');"
+            f"var mx=0;[].forEach.call(c.querySelectorAll('.ms-swg.mine>*'),function(x){{mx=Math.max(mx,Math.ceil(x.getBoundingClientRect().width)-{SWIPE_W - 28});}});c.style.setProperty('--mx',mx+'px');}});}};window.__msswFit=f;"   # 평가 금액이 길면(억 단위) 둘째 짝 칸을 그만큼 넓힌다 — 밀리는 폭도 같이 늘어남   # 화면 오른쪽 여백을 재서 카드를 화면 끝까지(넓은 화면 = 여백이 커서 그대로 둠). 스크립트로 줄을 다시 그린 뒤에는 __msswFit 을 부른다
             # 처음 자리에서 오른쪽으로 미는 손가락만 받지 않는다(넘길 것이 없는 쪽으로 카드 · 화면이 따라 움직이던 것). 왼쪽으로 넘기는 쪽은 브라우저 기본 그대로
             "var T=null;document.addEventListener('touchstart',function(e){var c=e.target.closest&&e.target.closest('.ms-swc');T=c&&e.touches.length===1?{c:c,x:e.touches[0].clientX,y:e.touches[0].clientY,d:0}:null;},{passive:true});"
             "document.addEventListener('touchmove',function(e){if(!T)return;var dx=e.touches[0].clientX-T.x,dy=e.touches[0].clientY-T.y;if(!T.d){if(Math.abs(dx)<4&&Math.abs(dy)<4)return;T.d=Math.abs(dx)>Math.abs(dy)?1:2;}"
