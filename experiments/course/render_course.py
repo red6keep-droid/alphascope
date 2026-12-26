@@ -170,12 +170,12 @@ def is_char(tok):
 ICONS = {
     "🎬": "theater", "🤔": "question", "📏": "ruler", "📉": "chart", "📈": "chart", "📊": "chart",
     "⚖": "scale", "🔍": "magnifier", "💡": "bulb", "🗺": "map", "✅": "check", "🎣": "hook", "✌": "calendars", "📅": "calendars", "📝": "memo", "⏳": "hourglass", "⌛": "hourglass",
-    "🏁": "p_flag", "💰": "p_money", "🎮": "p_gamepad", "🧭": "p_compass",   # 캐릭터 자기소개 글 소제목(mock_personas)
+    "📋": "p_clipboard", "🏁": "p_flag", "💰": "p_money", "🎮": "p_gamepad", "🧭": "p_compass",   # 캐릭터 자기소개 글 소제목(mock_personas)
 }
 CHECK_TAKE = "#FEF9E7"   # `## 🔍` 정리 구획의 체크 목록 바탕 = 캐릭터 강조 줄과 같은 노랑
 ICON_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "icons")
 ICON_PX = {"h2": 36, "check": 22}
-ICON_H2_BIG = {"chart": 43, "scale": 44}   # 저울 40 → 44 (P597)
+ICON_H2_BIG = {"chart": 43, "scale": 44, "p_clipboard": 42}   # 저울 40 → 44 (P597)
 ICON_H2_GAP = {"chart": 13}   # 소제목 아이콘 ↔ 글자 사이 (기본 10) — 그래프 +3 (P598)   # 소제목 아이콘 그림마다 — 그래프 20% · 저울 10% 크게. ICON_PX 소제목 = 바탕 없이 네모 36 (2026-11-15)
 
 
