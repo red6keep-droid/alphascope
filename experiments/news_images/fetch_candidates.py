@@ -680,6 +680,20 @@ def write_sheet():
 OUT_LIST = os.path.join(OUT, "건물-후보", "제외.json")   # 후보에서 뺀 사진: {"종목|원본 주소": {why, title}} — 진행.json 의 후보 줄은 지우지 않는다
 
 
+SEEN_LIST = os.path.join(OUT, "건물-후보", "본것.json")   # 사용자가 보고 남긴 사진(제외 목록과 같은 열쇠) — 후보 화면에서 다시 묻지 않고 접어 둔다
+
+
+OK_LIST = os.path.join(OUT, "건물-후보", "빌딩확인.json")   # 눈 확인에서 빌딩이 분명한 미국 사진(같은 열쇠) — 사용자에게 묻지 않고 접어 둔다(펼쳐서 뺄 수 있음)
+
+
+def load_ok():
+    return set(json.load(open(OK_LIST, encoding="utf-8"))["ok"]) if os.path.exists(OK_LIST) else set()
+
+
+def load_seen():
+    return set(json.load(open(SEEN_LIST, encoding="utf-8"))["seen"]) if os.path.exists(SEEN_LIST) else set()
+
+
 def row_key(r):
     """후보 줄 → (시장, 종목)."""
     return r["file"].split("/")[1], r["file"].split("/")[2].split("_")[0]
@@ -701,11 +715,12 @@ def save_out(out):
 
 
 def drop_picks(path):
-    """--drop: 후보 화면에서 내려받은 건물-제외.json 을 제외.json 에 `사용자 제외` 로 더한다. 후보에 없는 줄은 세어 알린다."""
+    """--drop: 후보 화면에서 내려받은 건물-제외.json 을 제외.json 에 `사용자 제외` 로, `여기까지 봤음` 으로 남긴 사진(seen)을 본것.json 에 더한다. 후보에 없는 줄은 세어 알린다."""
     prog = load_prog()
     have = {out_key(r) for v in prog["stocks"].values() for r in v["rows"]}
     out, add, miss = load_out(), 0, 0
-    for x in json.load(open(path, encoding="utf-8"))["picks"]:
+    got = json.load(open(path, encoding="utf-8"))
+    for x in got["picks"]:
         k = x["k"] + "|" + x["source"]
         if k not in have:
             miss += 1
@@ -713,6 +728,11 @@ def drop_picks(path):
             out[k] = {"why": "사용자 제외", "title": x["title"]}
             add += 1
     save_out(out)
+    seen = load_seen() | {k for k in got.get("seen", []) if k in have and k not in out}
+    tmp = SEEN_LIST + ".tmp"
+    json.dump({"seen": sorted(seen)}, open(tmp, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+    os.replace(tmp, SEEN_LIST)
+    print(f"보고 남긴 사진 합계 {len(seen)}", flush=True)
     print(f"사용자 제외 {add}장 더함 · 후보에 없는 줄 {miss} · 제외 합계 {len(out)}", flush=True)
     write_find_list(prog)
 
@@ -809,8 +829,8 @@ def write_find_list(prog):
     qr = json.load(open(os.path.join(BASE, "ref", "quick_ref.json"), encoding="utf-8"))
     names = {("KR", x["code"]): (qr["kr"].get(x["sym"], {}).get("ko") or x["name"]) for x in u["kr"]}
     names.update({("US", x["sym"].replace("-", ".")): x["name"] for x in u["us"]})
-    out = load_out()
-    n_dup = sum(1 for v in out.values() if v["why"] != "사용자 제외")   # 연속 사진 · 중복 · 제목 대조(회사와 안 맞음) · 눈 확인(흑백 · 야간 · 그림 · 풍경 · 거리)
+    out, seen, ok = load_out(), load_seen(), load_ok()
+    n_dup = sum(1 for v in out.values() if v["why"] != "사용자 제외")   # 연속 사진 · 중복 · 제목 대조(회사와 안 맞음) · 눈 확인(흑백 · 야간 · 그림 · 풍경 · 거리 · 빌딩 아님)
     by, cut = {}, {}   # by = 화면에 보이는 후보, cut = 뺀 후보(csv 에만 out 칸으로 남김)
     for r in ROWS:
         if r["file"].startswith("1_기업-사진/"):
@@ -826,6 +846,7 @@ def write_find_list(prog):
             for r in rs:
                 w.writerow(dict({k: r.get(k, "") for k in keys}, market=mk, sym=t, name=names.get((mk, t), "")))
     new = {k: [r for r in rs if not r["used"]] for k, rs in by.items()}
+    ask = {k: [r for r in rs if out_key(r) not in seen | ok] for k, rs in new.items()}   # 아직 사용자가 안 본 후보
     n_new = sum(1 for v in new.values() if v)
     none = [k for k in names if not new.get(k) and k in tried and k not in fail_set]
     fail = [k for k in names if k in fail_set]
@@ -838,11 +859,12 @@ def write_find_list(prog):
              ".u{opacity:.45}.r{color:#b45309}details{margin-top:8px}summary{cursor:pointer;color:#2563eb}"
              ".c img{cursor:pointer}.u img{cursor:default}.c.on{border:4px solid #dc2626;margin:-3px}.c.on img{opacity:.3}.c.on b:before{content:'✕ 제외 · ';color:#dc2626}"
              "body{padding-bottom:72px}#bar{position:fixed;left:0;right:0;bottom:0;background:#111;color:#fff;padding:12px 16px;display:flex;gap:16px;align-items:center;font-size:15px}"
-             "#bar button{font-size:15px;padding:8px 16px;border-radius:8px;border:0;background:#dc2626;color:#fff;cursor:pointer}#bar label{cursor:pointer}body.only .c:not(.on){display:none}</style>"
+             "#bar button{font-size:15px;padding:8px 16px;border-radius:8px;border:0;background:#dc2626;color:#fff;cursor:pointer}#bar label{cursor:pointer}body.only .c:not(.on){display:none}h2 button{font-size:13px;margin-left:8px;padding:4px 10px;cursor:pointer}.done .g{display:none}.done h2{color:#999}</style>"
              f"<h1>회사 건물 사진 후보 — {len(names)}종목 중 {n_done}종목 끝</h1>"
              f"<p>새 후보가 있는 종목 {n_new} · 새 후보 없음 {len(none)} · 검색 혼잡으로 다시 찾을 종목 {len(fail)} · 아직 안 찾은 종목 {len(todo)}. 흐린 카드 = 사이트에 이미 올린 사진. "
              "그림은 위키미디어 공용에서 바로 보여 주며 받지 않았습니다. 사진을 누르면 제외(빨간 테두리) · 다시 누르면 풂. `원본 보기` = 원본 · 이용 조건 페이지. "
-             f"제외한 것은 이 브라우저에 남고, 아래 `제외한 것 저장` 을 누르면 건물-제외.json 으로 내려받습니다. 이미 뺀 사진 {len(out)}장(연속 사진 · 중복 · 회사와 안 맞음 · 흑백 · 야간 · 그림 · 풍경 · 거리 {n_dup} · 사용자 제외 {len(out) - n_dup})은 종목 줄에 보이지 않고, 사용자 제외가 아닌 것은 맨 아래 접기에 있습니다.</p>"]
+             "종목 옆 `여기까지 봤음` 을 누르면 그 종목까지 접히고, 다음에 열면 그다음 종목부터 이어집니다. "
+             f"누른 것은 바로 이 브라우저에 남고, 맨 아래 검은 줄의 `지금까지 한 것 저장` 을 누르면 건물-제외.json 으로 내려받습니다. 이미 뺀 사진 {len(out)}장(연속 사진 · 중복 · 회사와 안 맞음 · 흑백 · 야간 · 그림 · 풍경 · 거리 · 빌딩 아님 {n_dup} · 사용자 제외 {len(out) - n_dup})은 종목 줄에 보이지 않고, 사용자 제외가 아닌 것은 맨 아래 접기에 있습니다.</p>"]
 
     def card(r):
         mk, t = row_key(r)
@@ -853,31 +875,45 @@ def write_find_list(prog):
                 + (f"<br><span class=r>제한: {html.escape(r['restrictions'][:80])}</span>" if r.get("restrictions") else "") + "</div></div>")
 
     for mk in ("KR", "US"):
-        ks = [k for k in names if k[0] == mk and new.get(k)]
-        parts.append(f"<h1>{'한국' if mk == 'KR' else '미국'} — 새 후보 있는 종목 {len(ks)}</h1>")
+        ks = [k for k in names if k[0] == mk and ask.get(k)]
+        parts.append(f"<h1>{'한국' if mk == 'KR' else '미국'} — 볼 종목 {len(ks)}</h1>")
         for k in ks:
-            rs = sorted(by[k], key=lambda r: bool(r["used"]))
-            parts.append(f"<h2>{html.escape(names[k])} <small>{k[1]} · 새 후보 {len(new[k])}</small></h2><div class=g>"
-                         + "".join(card(r) for r in rs[:5]) + "</div>")
-            if len(rs) > 5:
-                parts.append(f"<details><summary>{len(rs) - 5}장 더 보기</summary><div class=g>" + "".join(card(r) for r in rs[5:]) + "</div></details>")
+            parts.append(f"<section><h2>{html.escape(names[k])} <small>{k[1]} · 볼 사진 {len(ask[k])}</small><button>여기까지 봤음</button></h2><div class=g>"
+                         + "".join(card(r) for r in ask[k] + [r for r in by[k] if r["used"]]) + "</div></section>")
+    kept = [(k, r) for k, rs in new.items() for r in rs if out_key(r) in seen]
+    sure = [(k, r) for k, rs in new.items() for r in rs if out_key(r) in ok - seen]
+    parts.append(f"<h1>빌딩이 분명해 남긴 미국 사진 — {len(sure)}장</h1><details><summary>펼쳐 보기(안 보셔도 됩니다 · 뺄 사진이 있으면 누르면 됩니다)</summary><div class=g>"
+                 + "".join(card(dict(r, note=names.get(k, ""))) for k, r in sure) + "</div></details>")
+    parts.append(f"<h1>이미 보고 남긴 사진 — {len(kept)}장</h1><details><summary>펼쳐 보기</summary><div class=g>"
+                 + "".join(card(dict(r, used="봄", note=names.get(k, ""))) for k, r in kept) + "</div></details>")
     auto = [(k, r) for k, rs in cut.items() for r in rs if r["out"] != "사용자 제외"]
-    parts.append(f"<h1>내가 뺀 사진(연속 사진 · 중복 · 회사와 안 맞음 · 흑백 · 야간 · 그림 · 풍경 · 거리) — {len(auto)}장</h1><details><summary>펼쳐 보기(눌러도 제외 표시는 안 됩니다 — 살릴 사진은 말로)</summary><div class=g>"
+    parts.append(f"<h1>내가 뺀 사진(연속 사진 · 중복 · 회사와 안 맞음 · 흑백 · 야간 · 그림 · 풍경 · 거리 · 빌딩 아님) — {len(auto)}장</h1><details><summary>펼쳐 보기(눌러도 제외 표시는 안 됩니다 — 살릴 사진은 말로)</summary><div class=g>"
                  + "".join(card(dict(r, used="뺌", note=names.get(k, "") + " · " + r["out"])) for k, r in auto) + "</div></details>")
     parts.append(f"<h1>검색 혼잡으로 다시 찾을 종목 — {len(fail)}종목</h1><p>아직 안 찾은 종목을 다 한 뒤에 다시 찾습니다. 찾은 후보는 위에 함께 보입니다.<br>"
                  + " · ".join(html.escape(f"{names[k]}({k[1]})") for k in fail) + "</p>")
     parts.append(f"<h1>새 후보 없음 — {len(none)}종목</h1><p>" + " · ".join(html.escape(f"{names[k]}({k[1]})") for k in none) + "</p>")
-    # 제외: 사진을 누르면 제외 · 브라우저(localStorage)에 남김 · `제외한 것 저장` = 건물-제외.json(종목 · 제목 · 원본 주소) → --drop 으로 제외.json 에 적용
-    parts.append("<div id=bar><span id=cnt></span><button id=save>제외한 것 저장</button><label><input type=checkbox id=only> 제외한 것만 보기</label></div><script>"
-                 "var K='building-drop',P={};try{P=JSON.parse(localStorage.getItem(K)||'{}')}catch(e){}"
-                 "function show(){var n=0,s={};document.querySelectorAll('.c').forEach(function(c){var on=!!P[c.dataset.s];c.classList.toggle('on',on);if(on){n++;s[c.dataset.k]=1}});"
-                 "document.getElementById('cnt').textContent='제외한 사진 '+n+'장 · 종목 '+Object.keys(s).length+'곳 (남는 사진 '+(document.querySelectorAll('.c:not(.u)').length-n)+'장)'}"
-                 "document.addEventListener('click',function(e){var c=e.target.closest('.c');if(!c||e.target.tagName!='IMG'||c.classList.contains('u'))return;"
-                 "if(P[c.dataset.s])delete P[c.dataset.s];else P[c.dataset.s]={k:c.dataset.k,title:c.dataset.t,source:c.dataset.s};"
-                 "try{localStorage.setItem(K,JSON.stringify(P))}catch(e){}show()});"
-                 "document.getElementById('only').onchange=function(){document.body.classList.toggle('only',this.checked);if(this.checked)document.querySelectorAll('details').forEach(function(d){d.open=true})};"
-                 "document.getElementById('save').onclick=function(){var a=document.createElement('a');"
-                 "a.href=URL.createObjectURL(new Blob([JSON.stringify({picks:Object.values(P)},null,1)],{type:'application/json'}));a.download='건물-제외.json';a.click()};show()</script>")
+    # 누른 제외(building-drop) · 본 사진(building-seen)은 바로 브라우저(localStorage)에 남김 · 저장 = 건물-제외.json({picks, seen}) → --drop 으로 적용
+    parts.append("<div id=bar><span id=cnt></span><button id=save>지금까지 한 것 저장</button><label><input type=checkbox id=only> 제외한 것만 보기</label></div>" + """<script>
+function load(k){try{return JSON.parse(localStorage.getItem(k)||'{}')}catch(e){return {}}}
+var P=load('building-drop'),S=load('building-seen'),secs=[].slice.call(document.querySelectorAll('section'));
+Object.keys(P).forEach(function(s){var p=P[s],k=p.k+'|'+p.source;if(s!==k){delete P[s];P[k]=p}});
+function key(c){return c.dataset.k+'|'+c.dataset.s}
+function cards(e){return [].slice.call(e.querySelectorAll('.c:not(.u)'))}
+function keep(){try{localStorage.setItem('building-drop',JSON.stringify(P));localStorage.setItem('building-seen',JSON.stringify(S))}catch(e){}}
+function show(){var n=0,left=0,d=0;cards(document).forEach(function(c){var on=!!P[key(c)];c.classList.toggle('on',on);if(on)n++});secs.forEach(function(x){var done=true;cards(x).forEach(function(c){if(!S[key(c)])done=false});
+x.classList.toggle('done',done);x.querySelector('button').textContent=done?'다시 보기':'여기까지 봤음';if(done)d++;else left+=cards(x).length});
+document.getElementById('cnt').textContent='제외한 사진 '+n+'장 · 본 종목 '+d+' / '+secs.length+' · 남은 사진 '+left+'장'}
+document.addEventListener('click',function(e){
+if(e.target.matches('h2 button')){var x=e.target.closest('section'),i=secs.indexOf(x);
+if(x.classList.contains('done'))cards(x).forEach(function(c){delete S[key(c)]});
+else secs.slice(0,i+1).forEach(function(y){cards(y).forEach(function(c){S[key(c)]=1})});
+keep();show();x.scrollIntoView();return}
+var c=e.target.closest('.c');if(!c||e.target.tagName!='IMG'||c.classList.contains('u'))return;var k=key(c);
+if(P[k])delete P[k];else P[k]={k:c.dataset.k,title:c.dataset.t,source:c.dataset.s};keep();show()});
+document.getElementById('only').onchange=function(){document.body.classList.toggle('only',this.checked)};
+document.getElementById('save').onclick=function(){var a=document.createElement('a');
+a.href=URL.createObjectURL(new Blob([JSON.stringify({picks:Object.values(P),seen:Object.keys(S)},null,1)],{type:'application/json'}));a.download='건물-제외.json';a.click()};
+show();var f=secs.find(function(x){return !x.classList.contains('done')});if(f&&f!==secs[0])f.scrollIntoView()</script>""")
     open(os.path.join(d, "회사-건물-후보.html"), "w", encoding="utf-8").write("".join(parts))
     print(f"후보 목록: {d} — {len(names)}종목 중 {n_done} 끝 · 새 후보 있는 종목 {n_new} · 검색 혼잡 {len(fail)} · 남음 {len(todo)}", flush=True)
 
