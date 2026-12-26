@@ -110,7 +110,6 @@ SUM_POSE = {"value": {"상승이": "견주기", "하락이": "상자", "분석�
 # 글 안 한마디 카드 포즈 — 30편이 모두 같지 않게 투자법 차례대로 돌려 쓴다(글 파일은 안 고침)
 BODY_POSE = {"상승이": ("말하기", "달력", "올려다봄", "지시봉"), "하락이": ("말하기", "팔짱", "기다림", "지시봉"), "분석이": ("설명", "책", "퍼즐")}
 CHAR_FIT = {"상승이": 0.85, "하락이": 0.95}   # 카드 속 캐릭터 크기 — 상승이 15% · 하락이 5% 작게(강좌 기본 113 → 96 · 107)
-FULL_POSE = ("상승이-견주기", "상승이-물주기", "상승이-달려감", "상승이-달력", "상승이-올려다봄")   # 새 포즈는 줄이지 않고 기본 크기 그대로(사용자 12-26)
 # 요약 문장에서 색을 넣는 곳(진한 주황 `!!`) — 무엇을 고르는지. 문장은 methods.json `one` 그대로
 SUM_KEY = {
     "char-25": "주가가 낮은 회사 열 곳", "char-11": "이익을 많이 남기는 회사", "char-13": "자본을 잘 굴리면서 가격이 낮은 회사 열 곳", "char-04": "매출총이익이 큰 회사",
@@ -125,8 +124,8 @@ SUM_KEY = {
 
 
 def fit_char(htm, name):
-    """캐릭터 카드 그림을 CHAR_FIT 만큼 줄인다(정수 px). name = `상승이-말하기` 꼴 — FULL_POSE 는 그대로."""
-    base, px = RC.CHAR_PX["line"], round(RC.CHAR_PX["line"] * (1 if name in FULL_POSE else CHAR_FIT.get(name.split("-")[0], 1)))
+    """캐릭터 카드 그림을 CHAR_FIT 만큼 줄인다(정수 px). name = `상승이-말하기` 꼴."""
+    base, px = RC.CHAR_PX["line"], round(RC.CHAR_PX["line"] * CHAR_FIT.get(name.split("-")[0], 1))
     return htm.replace(f'width="{base}" height="{base}" style="display:block;width:{base}px;height:{base}px;', f'width="{px}" height="{px}" style="display:block;width:{px}px;height:{px}px;')
 
 
