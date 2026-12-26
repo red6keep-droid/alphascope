@@ -160,7 +160,7 @@ SCENES = {
     "ctr_rsi": lambda: line("같은 기간의 상대강도지수", [58, 64, 68, 55, 57, 46, 39, 44, 36, 32, 38, 31, 26, 34, 32, 41, 39, 46, 53], {12: "매수", 18: "매도"},
                             refs=[("매수 기준", 30, "#FCA5A5"), ("매도 기준", 50, STOP_LINE)], unit="점", vrange=(0, 100),
                             cap="30 아래로 내려온 날 매수하고, 50 위로 돌아온 날 매도했습니다."),
-    "ctr_gap": lambda: _ctr_gap_pick(),
+    "ctr_gap": lambda: _ctr_gap_line(),
     "ctr_fail": _ctr_fail,
     "dca_buy": _dca_buy,
     "dca_shares": lambda: cols("같은 12만원으로 매수한 주식 수", DCA_N, names=DCA_MONTHS, unit="주",
@@ -202,10 +202,6 @@ def _gap():
 GAP_CAP = "나쁜 소식으로 값어치는 1,500원 줄었는데 가격은 3,200원 하락했습니다. 지나치게 하락한 1,700원이 되돌아오기를 기다립니다."
 
 
-def _ctr_gap_cols():
-    return vbars("소식보다 더 하락한 가격", [("소식 전\n가격", 10000, False), ("소식만큼\n하락한 가격", 8500, False), ("지금\n가격", 6800, True)], cap=GAP_CAP)
-
-
 def _ctr_gap_line():
     price = [9900, 10050, 9950, 10000, 10050, 10000, 9200, 8900, 8100, 7600, 7700, 7100, 6900, 6950, 6800]
     worth = [10000] * 6 + [8500] * 9
@@ -214,23 +210,7 @@ def _ctr_gap_line():
     a = fill(price)
     labels = [""] * len(a)
     labels[5 * k], labels[-1] = "나쁜 소식", "지금"
-    inner = dk.trend_card("", labels, [("가격", a, dk.CHART_MAIN, "solid"), ("회사의 값어치", fill(worth), dk.CHART_SERIES[1], "solid")], lambda v: f"{v:,.0f}",
-                          legend_note="단위 : 원", bare=True, emph={**EMPH, "가격": "#111", "나쁜 소식": "#111", "지금": "#111"})
+    inner = dk.trend_card("", labels, [("가격", a, dk.DOWN, "solid"), ("회사의 값어치", fill(worth), dk.CHART_SERIES[1], "solid")], lambda v: f"{v:,.0f}",
+                          legend_note="단위 : 원", bare=True, emph={**EMPH, "가격": dk.DOWN, "나쁜 소식": "#111", "지금": dk.DOWN},
+                          spans=[(0, 5 * k, dk.CHART_MAIN)], mark_tone={len(a) - 1: dk.DOWN})   # 소식 뒤 하락 구간 · 끝 점 · 값 = 파랑
     return fig("소식보다 더 하락한 가격", inner, GAP_CAP)
-
-
-def _ctr_gap_pick():
-    """세로 막대 · 선 견줌(사용자가 고르면 하나만 남긴다)."""
-    return ('<div class="mc-pick"><div class="mc-tabs"><button type="button" class="is-on">선 그래프 (추천)</button><button type="button">세로 막대</button></div>'
-            f'<div>{_ctr_gap_line()}</div><div hidden>{_ctr_gap_cols()}</div></div>')
-
-
-PICK_CSS = """.mc-tabs{display:flex;gap:8px;margin:20px 0 -8px;}
-.mc-tabs button{flex:1;min-height:44px;border:1px solid #E2E8F0;border-radius:8px;background:#fff;font:inherit;font-size:14px;color:#6B7280;cursor:pointer;}
-.mc-tabs .is-on{border-color:#111;color:#111;font-weight:700;}
-"""
-PICK_JS = """<script>
-document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('.mc-tabs button');if(!b)return;
-  var t=b.parentNode,k=[].indexOf.call(t.children,b),box=t.parentNode;
-  [].forEach.call(t.children,function(x,i){x.classList.toggle('is-on',i===k);box.children[i+1].hidden=i!==k;});});
-</script>"""

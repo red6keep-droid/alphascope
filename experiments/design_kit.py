@@ -2316,10 +2316,10 @@ def trend_card(title, labels, series, fmt, legend_note="", height=TREND_H, bare=
             used.append(ly)
             er, eb = (4, 2) if small_end else (7, 4)   # small_end = 옛 작은 끝 점(8 · 2) — 지그재그가 심한 1년 그래프(브렌트유)에서 큰 점이 선을 가린다
             dots += (f'<span style="position:absolute;left:calc({P(i):.2f}% - {er}px);top:{yy - er:.1f}px;width:{2 * er}px;height:{2 * er}px;box-sizing:border-box;border-radius:50%;'
-                     f'background:#fff;border:{eb}px solid {mark_tone.get(i, col)};"></span>')   # 끝 점 = 점 있는 선 최신 점과 같은 크기(r 5 · 테두리 4)
+                     f'background:#fff;border:{eb}px solid {mark_tone.get(i, col) if k == 0 else col};"></span>')   # 끝 점 = 점 있는 선 최신 점과 같은 크기(r 5 · 테두리 4)
             pos = f"left:calc({P(i):.2f}% + {9 if small_end else 13}px);" if end_right else f"right:calc({100 - P(i):.2f}% + 6px);"
             labs += (f'<span style="position:absolute;{pos}top:{ly:.1f}px;font-size:13px;line-height:17px;font-weight:700;white-space:nowrap;'
-                     f'color:{ink(i)};">{esc(fmt(v))}</span>')   # 값 글자 = 모두 검정(mark_tone 만 그 색)
+                     f'color:{ink(i) if k == 0 else "#111"};">{esc(fmt(v))}</span>')   # 값 글자 = 모두 검정(주인공 선의 mark_tone 만 그 색)
         xl = ""
         for i, lb in enumerate(labels):
             if not lb:
