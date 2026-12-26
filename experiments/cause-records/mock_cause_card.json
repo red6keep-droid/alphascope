@@ -1,6 +1,7 @@
 {
  "us": {
   "name": "S&P 500",
+  "sym": "^GSPC",
   "title": "미국 증시 리포트",
   "url": "https://www.newfact.app/2026/12/us-stock-market-report-2026-12-26.html",
   "days": [
@@ -667,6 +668,7 @@
  },
  "nvda": {
   "name": "엔비디아",
+  "sym": "NVDA",
   "title": "엔비디아",
   "url": "https://www.newfact.app/p/nvidia-nvda-stock.html",
   "days": [
@@ -1183,6 +1185,7 @@
  },
  "smh": {
   "name": "미국 반도체",
+  "sym": "SMH",
   "title": "반도체 업종 (SMH)",
   "url": "https://www.newfact.app/p/smh-etf.html",
   "days": [
@@ -1784,6 +1787,7 @@
  },
  "len": {
   "name": "레너",
+  "sym": "LEN",
   "title": "레너 (원인이 명확한 날 · 하락)",
   "url": "https://www.newfact.app/p/lennar-len-stock.html",
   "days": [
@@ -1791,10 +1795,6 @@
     "day": "2026-12-17",
     "label": "12.18",
     "ret": -5.49,
-    "clear": [
-     "실적 부진",
-     "down"
-    ],
     "rows": [
      [
       "down",
@@ -1822,6 +1822,7 @@
  },
  "jbl": {
   "name": "자빌",
+  "sym": "JBL",
   "title": "자빌 (원인이 명확한 날 · 상승)",
   "url": "https://www.newfact.app/p/jabil-jbl-stock.html",
   "days": [
@@ -1829,10 +1830,6 @@
     "day": "2026-12-16",
     "label": "12.17",
     "ret": 20.99,
-    "clear": [
-     "실적 호조",
-     "up"
-    ],
     "rows": [
      [
       "up",
