@@ -3690,7 +3690,7 @@ window.NF_MY_K={"move":true,"up":"#d93025","down":"#1a73e8","here":"mock_my-live
 
   /* ───────── 뉴스 · 일정 ─────────
      종목 페이지에 이미 있는 `뉴스` 구획을 읽어 보유 종목 것만 모은다. 같은 날 다시 열면 이 탭에 담아 둔 것을 쓴다(sessionStorage). */
-  var NK = 'my-news-', NS = 'all', NN = 5, DKO = { '긍정': 'positive', '부정': 'negative', '불확실': 'uncertain', '중립': 'neutral', '상승': 'positive', '하락': 'negative' };
+  var NK = 'my-news2-', NS = 'all', NN = 5, DKO = { '긍정': 'positive', '부정': 'negative', '불확실': 'uncertain', '중립': 'neutral', '상승': 'positive', '하락': 'negative' };
   function newsGet(x) { try { var o = JSON.parse(sessionStorage.getItem(NK + x.m + x.t) || 'null'); return o && o.d === today() ? o : null; } catch (e) { return null; } }
   function newsLoad(x) {
     var o = newsGet(x), r = row(x); if (o) return Promise.resolve(o);
@@ -3704,7 +3704,8 @@ window.NF_MY_K={"move":true,"up":"#d93025","down":"#1a73e8","here":"mock_my-live
         if (ul) [].forEach.call(ul.children, function (li) {
           var p = li.querySelector('[data-news-pop]') || li, a = p.querySelector('a[href^="https://"]'), ps = [].slice.call(p.children), when = /(\d\d\.\d\d \d\d:\d\d)([^<]*)/.exec(p.textContent), k = '', area = '';
           [].forEach.call(p.querySelectorAll('span'), function (s) { if (s.children.length) return; var t = s.textContent.trim(); if (DKO[t]) k = DKO[t]; else if (!area && /border-radius:\s?4px/.test(s.getAttribute('style') || '')) area = t; });
-          if (ps[0]) o.items.push({ t: ps[0].textContent.trim(), s: ps[1] && !/\d\d\.\d\d \d\d:\d\d/.test(ps[1].textContent) ? ps[1].textContent.trim() : '', k: k, a: area, tm: when ? when[1] : '', w: when ? (when[1] + when[2]).trim() : '', u: a ? a.href : '' });
+          var pid = p.getAttribute('data-news-pop'), bd = pid ? doc.querySelector('[data-news-pop-body="' + pid + '"]') : null;   // 종목 페이지의 뉴스 팝업 글(우리 요약) — 줄을 누르면 MY 에서도 같은 팝업
+          if (ps[0]) o.items.push({ pt: bd ? bd.getAttribute('data-news-pop-title') || '' : '', pb: bd ? bd.innerHTML : '', t: ps[0].textContent.trim(), s: ps[1] && !/\d\d\.\d\d \d\d:\d\d/.test(ps[1].textContent) ? ps[1].textContent.trim() : '', k: k, a: area, tm: when ? when[1] : '', w: when ? (when[1] + when[2]).trim() : '', u: a ? a.href : '' });
         });
       }
       return put(o);
@@ -3728,8 +3729,9 @@ window.NF_MY_K={"move":true,"up":"#d93025","down":"#1a73e8","here":"mock_my-live
     it.sort(function (a, c) { return ord(a[0].tm) < ord(c[0].tm) ? 1 : -1; });
     var sc = $('[data-nbar]', b), sx = sc ? sc.scrollLeft : 0, KN = K.dir;
     b.innerHTML = newsBars(td, wk, NS === 'all' ? '오늘은 보유 종목을 다룬 뉴스가 없습니다.' : '오늘은 이 종목을 다룬 뉴스가 없습니다.') + '<div class="seg-row sl-joined sl-content" data-nbar role="tablist" aria-label="뉴스 종목" style="margin:12px 0 4px;">' + [['all', '전체']].concat(xs.map(function (x) { return [x.m + x.t, name(x)]; })).map(function (p) { return '<button class="seg" type="button" data-nf="' + esc(p[0]) + '" aria-selected="' + (p[0] === NS) + '" style="flex:none;">' + esc(p[1]) + '</button>'; }).join('') + '</div>' +
-      '<ul style="margin:0 0 8px;padding:0;list-style:none;">' + it.slice(0, NN).map(function (p, j) { var i = p[0]; return '<li style="margin:0;padding:18px 6px;' + (j ? 'border-top:1px solid #E2E8F0;' : '') + '">' + (i.u ? '<a href="' + esc(i.u) + '" target="_blank" rel="noopener"' : '<span') + ' style="display:block;color:#111;font-weight:700;text-decoration:none;font-size:17px;line-height:27px;word-break:keep-all;">' + esc(i.t) + (i.u ? '</a>' : '</span>') + (i.s && i.s !== i.t ? '<span style="display:block;color:#333;font-size:16px;line-height:26px;margin-top:4px;word-break:keep-all;">' + esc(i.s) + '</span>' : '') +
-        '<span style="display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin:8px 0 0;">' + (i.k ? '<span style="display:inline-flex;gap:2px;">' + (i.a ? pill('area', i.a) : '') + pill(i.k, KN[i.k]) + '</span>' : '') + '<span style="color:' + NOTE + ';font-size:14px;line-height:20px;">' + (NS === 'all' ? esc(name(p[1])) + ' · ' : '') + esc(i.w) + '</span></span></li>'; }).join('') + '</ul>' +
+      '<ul style="margin:0 0 8px;padding:0;list-style:none;">' + it.slice(0, NN).map(function (p, j) { var i = p[0]; var ln = !i.pb && i.u && !('pb' in i);   // 팝업 글이 없는 간단 종목 기사만 원문 링크. 종목 페이지 기사는 줄을 누르면 뉴스 팝업(원문은 팝업 안 작은 링크)
+        return '<li' + (i.pb ? ' data-news-pop="mynp-' + j + '" aria-haspopup="dialog"' : '') + ' style="margin:0;padding:18px 6px;' + (i.pb ? 'cursor:pointer;' : '') + (j ? 'border-top:1px solid #E2E8F0;' : '') + '">' + (ln ? '<a href="' + esc(i.u) + '" target="_blank" rel="noopener"' : '<span') + ' style="display:block;color:#111;font-weight:700;text-decoration:none;font-size:17px;line-height:27px;word-break:keep-all;">' + esc(i.t) + (ln ? '</a>' : '</span>') + (i.s && i.s !== i.t ? '<span style="display:block;color:#333;font-size:16px;line-height:26px;margin-top:4px;word-break:keep-all;">' + esc(i.s) + '</span>' : '') +
+        '<span style="display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin:8px 0 0;">' + (i.k ? '<span style="display:inline-flex;gap:2px;">' + (i.a ? pill('area', i.a) : '') + pill(i.k, KN[i.k]) + '</span>' : '') + '<span style="color:' + NOTE + ';font-size:14px;line-height:20px;">' + (NS === 'all' ? esc(name(p[1])) + ' · ' : '') + esc(i.w) + '</span></span></li>'; }).join('') + '</ul>' + it.slice(0, NN).map(function (p, j) { return p[0].pb ? '<div data-news-pop-body="mynp-' + j + '" data-news-pop-title="' + esc(p[0].pt) + '" hidden>' + p[0].pb + '</div>' : ''; }).join('') +
       (it.length > NN ? '<button type="button" data-nmore style="cursor:pointer;display:flex;width:100%;justify-content:center;align-items:center;gap:6px;padding:12px;border:1px solid #E2E8F0;border-radius:8px;background:#fff;color:#111;font:inherit;font-size:14px;line-height:20px;font-weight:700;">뉴스 ' + Math.min(10, it.length - NN) + '건 더 보기</button>' : '') + (NLEFT ? WAIT : '');
     if ((sc = $('[data-nbar]', b))) sc.scrollLeft = sx;
   }
