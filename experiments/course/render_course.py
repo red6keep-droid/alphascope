@@ -69,7 +69,8 @@ CHARS = {
     "상승이-산타": "column_santa", "상승이-산타모자": "column_santa_hat", "하락이-빈자루산타": "column_santa_no",
     "상승이-말하기": "c_up_say_finger", "하락이-말하기": "c_down_say_finger",   # 댓글 스티커 말하기 — 투자법 글 말풍선 아래(분석이 = 분석이-설명)
     "상승이-그래프판": "c_up_say_bars", "상승이-점검표": "c_up_say_clip", "상승이-지시봉": "c_up_say_point", "상승이-망원경": "c_up_say_scope",   # 말하기 스티커의 다른 포즈 — 투자법 글 카드(mock_methods.SUM_POSE)
-    "상승이-견주기": "c_up_weigh", "상승이-달력": "c_up_calendar", "상승이-바구니": "c_up_basket", "상승이-위가리킴": "c_up_pointup", "상승이-엄지": "c_up_thumb",   # 투자법 글 카드 새 포즈(2026-12-26 묶음 그림을 sheet_to_webp 로 자름)
+    "상승이-견주기": "c_up_weigh", "상승이-물주기": "c_up_water", "상승이-달려감": "c_up_run", "상승이-달력": "c_up_calendar", "상승이-올려다봄": "c_up_lookup",   # 투자법 글 카드 새 포즈(2026-12-26 묶음 그림을 sheet_to_webp 로 자름)
+    "하락이-멈춤": "c_down_stop", "하락이-방패": "c_down_shield", "하락이-기다림": "c_down_wait", "하락이-상자": "c_down_chest", "하락이-팔짱": "c_down_arms",
     "분석이-공책": "c_mid_note", "분석이-퍼즐": "c_mid_puzzle", "분석이-블록": "c_mid_blocks", "분석이-책": "c_mid_book", "분석이-깃발": "c_mid_flags",
     "하락이-그래프판": "c_down_say_bars", "하락이-점검표": "c_down_say_clip", "하락이-지시봉": "c_down_say_point", "하락이-망원경": "c_down_say_scope",
     "상승이-환호": "up_cheer", "상승이-축하": "up_flowers", "상승이-당황": "up_panic", "하락이-으쓱": "down_shrug", "하락이-저금통": "down_piggy", "분석이-칠판": "mid_chalk", "둘-갸웃": "pair_wonder",
