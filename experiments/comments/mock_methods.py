@@ -1,4 +1,4 @@
-"""Newfact 투자법 알아보기(Newfact 캐릭터 30명이 쓰는 투자법 30가지 소개) — 목업 (2026-12-24).
+"""Newfact 시장의 투자법들(Newfact 캐릭터 30명이 쓰는 투자법 30가지 소개) — 목업 (2026-12-24).
 
     python experiments/comments/mock_methods.py   → output/mock_methods.html
 
@@ -25,7 +25,7 @@ RC = MP.RC
 
 esc = MC.esc
 NAME = "mock_methods.html"
-TITLE = "투자법 알아보기"
+TITLE = "시장의 투자법들"
 PERSONA_PAGE = "mock_personas.html"
 
 # 목록 묶음 머리 · Newfact 캐릭터 줄 · 접기 안 표 — 나머지(줄 · 그림 · 목록 ↔ 한 페이지 바꾸기)는 mock_personas 의 pc- 부품 그대로
