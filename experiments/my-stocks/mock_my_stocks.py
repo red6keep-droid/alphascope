@@ -345,22 +345,23 @@ LOGO_BIG = 35   # 큰 로고 = 시총 목록(종목 모아보기)과 같은 지�
 #   둘째 짝(밀면 보임) = 내 수익: 윗줄 수익률 `▲1.6%` · 아랫줄 수익금 `98,000원` — 둘 다 오른쪽 정렬
 SWIPE_NW, SWIPE_W, SWIPE_GAP = 158, 116, 32   # 첫 짝 칸 폭(앞 띄움 포함) · 둘째 짝 칸 폭(앞 띄움 28 포함) · 첫 짝 앞 띄움 = 사라지는 선(22 → 32, 12-22 사용자: 왼쪽으로 10 더)
 SWIPE_PEEK = 64   # 처음 화면 오른쪽 끝에 보이는 둘째 짝 폭 — 수익금 앞 두 자리(`98,877원` 의 98)가 보여 밀 수 있다는 걸 알게 (12-22 사용자)
-SWIPE_CSS = ("<style>.ms-swc{display:flex;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;overscroll-behavior-x:none;scroll-snap-type:x mandatory;"   # 손을 떼면 처음 자리 · 끝 자리 중 가까운 쪽에 붙는다
+SWIPE_CSS = ("<style>.ms-swc{display:flex;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;overscroll-behavior-x:none;"   # 넘기기 = 표 · 그래프 넘겨 보기와 같은 브라우저 기본 밀기(손을 떼면 가속이 붙어 흘러감)
              "margin-right:calc(-1 * var(--gr,0px)) !important;border-left:1px solid #E2E8F0;border-radius:8px 0 0 8px;}"   # 바깥 칸 = 화면 오른쪽 끝까지, 왼쪽 테두리는 바깥 칸이(밀어도 남음)
-             ".ms-swc::-webkit-scrollbar{display:none;}.ms-swc::before{content:'';flex:none;width:1px;margin-right:-1px;scroll-snap-align:start;}.ms-swc::after{content:'';flex:none;width:var(--gr,0px);scroll-snap-align:end;}"   # 다 밀었을 때 카드 끝 = 원래 오른쪽 선
+             ".ms-swc::-webkit-scrollbar{display:none;}.ms-swc::after{content:'';flex:none;width:var(--gr,0px);}"   # 다 밀었을 때 카드 끝 = 원래 오른쪽 선
              f".ms-swc>[data-grid]{{flex:none;margin:0 !important;border-left:0 !important;border-radius:0 8px 8px 0 !important;width:calc(100% + {SWIPE_W + 12 - SWIPE_PEEK}px);}}"
              ".ms-swl{position:sticky;left:0;z-index:1;background:#fff;margin-left:-12px;padding-left:12px;align-self:stretch;transition:background-color .15s ease;}"   # 왼쪽 칸 고정 — 줄 왼쪽 여백까지 덮음
              ".ms-swc .is-pressed>.ms-swl{background-color:inherit;}"   # 줄을 누르면 고정 칸도 줄과 같은 누름 색(테마 .is-pressed 색을 물려받음) — 흰 상자로 남던 것 (12-22 사용자)
              f".ms-swl::after{{content:'';position:absolute;right:0;top:-{dk.SEP_GAP - dk.VP - 1}px;bottom:-{dk.SEP_GAP - dk.VP - 1}px;width:1px;background:#F3F5F8;box-shadow:3px 0 8px rgba(15,23,42,.08);opacity:0;transition:opacity .15s;}}"
              ".ms-swc.is-moved .ms-swl::after{opacity:1;}"   # 밀기 시작하면 고정 칸 오른쪽에 세로 구분선(줄 위아래 여백까지 이어 한 줄로), 처음 자리로 돌아오면 사라짐 (12-22 사용자)
              f".ms-swg{{flex:none;display:flex;flex-direction:column;align-items:flex-end;white-space:nowrap;box-sizing:border-box;}}.ms-swg.now{{width:{SWIPE_NW}px;padding-left:{SWIPE_GAP}px;}}.ms-swg.mine{{width:{SWIPE_W}px;padding-left:28px;}}"
-             f".ms-swc [data-alert]>span{{max-width:calc(100% - var(--gr,0px) - {SWIPE_W + 12 - SWIPE_PEEK}px);}}</style>")   # 알림 면 = 로고 왼쪽 끝 선부터 넘겨보기 오른쪽 끝까지, 밀면 같이 움직임. 안 글은 처음 화면에 보이는 폭 안에서 줄바꿈(오른쪽이 잘리지 않게)
+             # 알림 면 = 바탕(회색 상자)은 넘겨보기 오른쪽 끝까지 이어져 밀면 오른쪽 끝만 줄어들고, 안 내용은 제자리(로고 왼쪽 끝 선에 고정) — 안 칸이 같은 바탕 · 테두리로 상자 왼쪽을 덮는다
+             f".ms-swc [data-alert]{{position:relative;padding:0 !important;background:none !important;border-color:transparent !important;}}"
+             f".ms-swc [data-alert]::after{{content:'';position:absolute;right:-1px;top:-1px;bottom:-1px;width:calc(var(--gr,0px) + {SWIPE_W + 12 - SWIPE_PEEK + 20}px);box-sizing:border-box;background:{ALERT_BG};border:1px solid {ALERT_BD};border-left:0;border-radius:0 8px 8px 0;}}"   # 밀리는 오른쪽 끝 조각(왼쪽은 안 칸 뒤에 숨음)
+             f".ms-swc [data-alert]>span{{position:sticky;left:12px;z-index:1;box-sizing:border-box;width:calc(100% - var(--gr,0px) - {SWIPE_W + 12 - SWIPE_PEEK + 6}px);"
+             f"margin:-1px 0 -1px -1px;padding:9px 0 9px 9px;background:{ALERT_BG};border:1px solid {ALERT_BD};border-right:0;border-radius:8px 0 0 8px;}}</style>")
 SWIPE_JS = ("<script>if(!window.__mssw){window.__mssw=1;"
-            "document.addEventListener('scroll',function(e){var c=e.target;if(!c.classList||!c.classList.contains('ms-swc'))return;c.classList.toggle('is-moved',c.scrollLeft>2);"   # 밀었는지 = 구분선 표시
-            # 반동 — 끝 자리 · 처음 자리에 닿으면 밀리는 칸 · 알림 면이 가던 쪽으로 9px 더 갔다가 돌아온다
-            "clearTimeout(c.__t);c.__t=setTimeout(function(){var mx=c.scrollWidth-c.clientWidth,at=c.scrollLeft>=mx-1?1:c.scrollLeft<=1?0:-1;if(at<0||at===(c.__at||0))return;c.__at=at;"
-            "if(!c.animate||(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches))return;var d=at?-1:1;"
-            "[].forEach.call(c.querySelectorAll('.ms-swg,[data-alert]'),function(x){x.animate([{transform:'translateX(0)'},{transform:'translateX('+d*9+'px)',offset:.35},{transform:'translateX('+(-d*3)+'px)',offset:.7},{transform:'translateX(0)'}],{duration:360,easing:'ease-out'});});},90);},true);"
+            "document.addEventListener('scroll',function(e){var c=e.target;if(!c.classList||!c.classList.contains('ms-swc'))return;c.classList.toggle('is-moved',c.scrollLeft>2);},true);"   # 밀었는지 = 구분선 표시
+
             "var f=function(){var W=document.documentElement.clientWidth;document.querySelectorAll('.ms-swc').forEach(function(c){var p=c.parentElement.getBoundingClientRect();"
             "var g=Math.round(W-p.right);if(p.width)c.style.setProperty('--gr',(g>0&&g<=40?g:0)+'px');});};window.__msswFit=f;"   # 화면 오른쪽 여백을 재서 카드를 화면 끝까지(넓은 화면 = 여백이 커서 그대로 둠). 스크립트로 줄을 다시 그린 뒤에는 __msswFit 을 부른다
             # 끝에서 더 밀리지 않게 — 처음 자리에서 오른쪽으로, 끝 자리에서 왼쪽으로 미는 손가락은 받지 않는다(카드 · 화면이 따라 움직이던 것)
