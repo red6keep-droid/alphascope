@@ -1,4 +1,4 @@
-"""주식 원인 분석 카드(가칭) 목업 셋 — 발행 중인 페이지에 카드 한 칸을 끼운다: 미국 증시 리포트 · 엔비디아 · 반도체 ETF(SMH).
+"""`주가, 왜 움직였을까?` 카드 목업 셋 — 발행 중인 페이지에 카드 한 칸을 끼운다: 미국 증시 리포트 · 엔비디아 · 반도체 ETF(SMH).
 
     python experiments/cause-records/mock_cause_card.py            # → output/mock_cause_us.html · _nvda.html · _smh.html
 재료 = 쌓인 기록(뉴스 · 방송 · 발언 · 증권사 · 공시)에서 상승 · 하락 방향이 붙은 것을 손으로 고름(mock_cause_card.json) — 줄 = [방향, 가장 먼저 나온 때, 문장, {출처, 단계}].
@@ -17,8 +17,8 @@ sys.path[:0] = [EXP, os.path.join(EXP, "issue_store")]
 import design_kit as dk  # noqa: E402
 import hypo_pages as H  # noqa: E402
 
-NAME = "주식 원인 분석"
-SIDES = (("up", "상승 재료"), ("down", "하락 재료"))
+NAME = "주가, 왜 움직였을까?"
+SIDES = (("up", "상승 요인"), ("down", "하락 요인"))
 LH = int(dk.LH_CARD.rstrip("px"))
 
 
@@ -47,7 +47,7 @@ def side_groups(rows, first_top=False):
         rs = sorted((r for r in rows if r[0] == k), key=lambda r: r[1])
         out += H.pop_group_head(name, k, first=not out)
         out += "".join(H.art_gap(item(when, t, ext), i) for i, (_, when, t, ext) in enumerate(rs)) if rs else (
-            f'<span style="display:block;margin:{dk.POP_ITEM_GAP}px 0;font-size:{dk.NAME};line-height:{dk.LH_CARD};color:{dk.SUB};">찾은 재료 없음</span>')
+            f'<span style="display:block;margin:{dk.POP_ITEM_GAP}px 0;font-size:{dk.NAME};line-height:{dk.LH_CARD};color:{dk.SUB};">찾은 요인 없음</span>')
     return out
 
 
@@ -64,7 +64,7 @@ def day_row(key, d, last):
         if rs:
             lines += f'<span style="display:flex;align-items:center;min-width:0;margin-top:4px;">{H._side_pill(name[:2], k)}{H._one_line(dk.esc(rs[-1][2]), grow=False, color=H.TL_WHY_INK)}</span>'
     chev = f'<span aria-hidden="true" style="flex:none;display:inline-flex;transform:rotate(-90deg);color:#333;">{H.CHEV14}</span>'
-    body = (f'<div data-news-pop-body="{dk.esc(pid)}" data-news-pop-title="{dk.esc(d["label"])} {NAME}" hidden>{side_groups(d["rows"])}</div>')
+    body = (f'<div data-news-pop-body="{dk.esc(pid)}" data-news-pop-title="{dk.esc(d["label"])} 상승 · 하락 요인" hidden>{side_groups(d["rows"])}</div>')
     html = (f'<div data-news-pop="{dk.esc(pid)}" role="button" tabindex="0" style="display:flex;align-items:center;gap:4px;cursor:pointer;padding:0 0 {0 if last else 25}px;">'
             f'<span style="flex:1 1 auto;min-width:0;"><span style="display:flex;gap:8px;font-size:{dk.NAME};line-height:{dk.LH_CARD};color:#111;">{dk.esc(d["label"])} {chg(d["ret"])}</span>{lines}</span>{chev}{body}</div>')
     dot = f'<span style="display:block;width:{H.TL_DOT}px;height:{H.TL_DOT}px;box-sizing:border-box;border:2px solid {H.TL_LINE};border-radius:50%;background:#fff;"></span>'

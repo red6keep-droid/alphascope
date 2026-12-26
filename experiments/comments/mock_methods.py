@@ -50,7 +50,7 @@ CSS = """<style>
 .pm-wr em{flex:none;font-style:normal;color:#6B7280;}
 .pm-wr b{text-align:right;font-weight:700;}
 .pm-who i{flex:none;font-style:normal;font-size:14px;line-height:20px;color:#6B7280;}
-.pm-title{margin:0 0 18px;padding:24px 0 0;font-family:var(--sans);font-size:26px;line-height:36px;font-weight:800;color:#111;word-break:keep-all;}   /* 강좌 글 제목(render_course.title_block)과 같은 값 — 글꼴도 강좌 제목과 같은 것(리포트 글꼴은 800 이 덜 굵게 나온다) */
+.pm-title{margin:0 0 18px;padding:24px 0 0;font-family:var(--sans);font-size:30px;line-height:40px;font-weight:800;color:#111;word-break:keep-all;}   /* 강좌 글 제목(render_course.title_block)과 같은 글꼴 · 굵기 — 크기만 26 → 30(리포트 글꼴은 800 이 덜 굵게 나온다) */
 .pc-list .pc-name b{display:block;word-break:keep-all;}
 .pm-by{display:inline-block;margin-right:8px;white-space:nowrap;font-size:13px;line-height:18px;font-weight:400;color:#6B7280;}
 .pm-ph{display:inline-block;}   /* 쉼표까지 한 덩이 — 한 줄에 다 들어가면 그대로, 길면 쉼표 뒤에서 줄바꿈 */
@@ -103,18 +103,46 @@ def dress_text(htm):
     return re.sub(r"(<p [^>]*>)\[v\] (.*?</(?:strong|b)>)\s*(.*?</p>)", lambda m: f'<div class="pm-ck">{icon}{m.group(1)}{m.group(2)}<br>{m.group(3)}</div>', htm)
 
 
-SUM_CHAR = {"하락이": "상승이-말하기", "상승이": "분석이-설명", "분석이": "하락이-말하기"}   # 글 안 캐릭터 카드가 하락이면 요약 카드는 상승이 — 한 페이지에 같은 캐릭터가 두 번 나오지 않게 번갈아
+SUM_CHAR = {"하락이": "상승이", "상승이": "분석이", "분석이": "하락이"}   # 글 안 캐릭터 카드가 하락이면 요약 카드는 상승이 — 한 페이지에 같은 캐릭터가 두 번 나오지 않게 번갈아
+# 요약 카드 포즈 = 묶음이 하는 일: 회사를 살핌 = 돋보기 · 가격 흐름 = 그래프 판(분석이는 지시봉) · 나누고 맞춤 = 점검표(분석이는 칠판)
+SUM_POSE = {"value": {"상승이": "돋보기", "하락이": "돋보기", "분석이": "돋보기"}, "price": {"상승이": "그래프판", "하락이": "그래프판", "분석이": "설명"},
+            "alloc": {"상승이": "점검표", "하락이": "점검표", "분석이": "칠판"}}
+CHAR_FIT = {"상승이": 0.85, "하락이": 0.95}   # 카드 속 캐릭터 크기 — 상승이 15% · 하락이 5% 작게(강좌 기본 113 → 96 · 107)
+# 요약 문장에서 색을 넣는 곳(진한 주황 `!!`) — 무엇을 고르는지. 문장은 methods.json `one` 그대로
+SUM_KEY = {
+    "char-25": "주가가 낮은 회사 열 곳", "char-11": "이익을 많이 남기는 회사", "char-13": "자본을 잘 굴리면서 가격이 낮은 회사 열 곳", "char-04": "매출총이익이 큰 회사",
+    "char-27": "매출이 가장 빠르게 느는 회사", "char-19": "이익이 느는 속도에 견줘 주가가 낮은 회사 열 곳", "char-18": "점수를 매겨 높은 회사 열 곳", "char-22": "배당을 많이 주는 회사 열 곳",
+    "char-17": "배당을 2년 이어서 늘린 회사", "char-09": "자기 회사 주식을 많이 매수한 회사 열 곳", "char-03": "영업이익이 한 해 전보다 늘어난 회사", "char-12": "5% 넘게 올라간 종목",
+    "char-16": "미국 기술 업종의 큰 회사 다섯 곳만", "char-02": "지수보다 가장 많이 앞선", "char-08": "200일 평균 위면 주식을 보유", "char-29": "더 많이 상승한 나라의 지수",
+    "char-26": "20일 평균이 60일 평균 위로 가면 매수", "char-24": "1년 최고가 바로 아래", "char-28": "다섯 칸을 모두 통과한 종목만", "char-06": "최고가 근처에서 거래량이 붙은 종목",
+    "char-07": "자금이 가장 많이 들어온 두 업종", "char-05": "과매도인 종목", "char-15": "주식은 자산의 30%", "char-23": "펀드 둘에 절반",
+    "char-30": "한국과 미국의 지수를 절반씩", "char-10": "70%는 지수에", "char-01": "같은 금액을 매수", "char-20": "모자라면 매수하고 넘치면 매도",
+    "char-14": "하루 움직임이 가장 작은 열 종목", "char-21": "크게 흔들릴 때는 절반만",
+}
+
+
+def fit_char(htm, who):
+    """캐릭터 카드 그림을 CHAR_FIT 만큼 줄인다(정수 px)."""
+    base, px = RC.CHAR_PX["line"], round(RC.CHAR_PX["line"] * CHAR_FIT.get(who, 1))
+    return htm.replace(f'width="{base}" height="{base}" style="display:block;width:{base}px;height:{base}px;', f'width="{px}" height="{px}" style="display:block;width:{px}px;height:{px}px;')
+
+
+def body_char(m):
+    """글 안 캐릭터 카드의 캐릭터 이름(상승이 · 하락이 · 분석이). 없으면 빈 글."""
+    with open(os.path.join(HERE, "methods_sample", f'{m["id"]}.md'), encoding="utf-8") as f:
+        used = re.search(r"^> \{(상승이|하락이|분석이)", f.read(), re.M)
+    return used.group(1) if used else ""
 
 
 def sum_card(m):
-    """한 줄 요약 카드 — 글 안 캐릭터 카드(`> {캐릭터}`)와 같은 꼴. 캐릭터는 그 글의 카드와 다른 것으로(SUM_CHAR)."""
-    with open(os.path.join(HERE, "methods_sample", f'{m["id"]}.md'), encoding="utf-8") as f:
-        used = re.search(r"^> \{(상승이|하락이|분석이)", f.read(), re.M)
-    who = SUM_CHAR[used.group(1)] if used else "상승이-말하기"
-    return f'<div class="pc-text pm-sum">{MCH.updown(RC.render("# 글" + chr(10) + chr(10) + "> {" + who + "} " + m["one"], {})[1])}</div>'
+    """한 줄 요약 카드 — 글 안 캐릭터 카드(`> {캐릭터}`)와 같은 꼴. 캐릭터는 그 글의 카드와 다른 것(SUM_CHAR) · 포즈는 묶음대로(SUM_POSE) · 색 넣는 곳 = SUM_KEY."""
+    who = SUM_CHAR.get(body_char(m), "상승이")
+    key = SUM_KEY[m["id"]]
+    text = m["one"].replace(key, f"!!{key}!!", 1)
+    return f'<div class="pc-text pm-sum">{fit_char(MCH.updown(RC.render("# 글" + chr(10) + chr(10) + "> {" + who + "-" + SUM_POSE[m["group"]][who] + "} " + text, {})[1]), who)}</div>'
 
 
-def draft_html(m, spec, summary):
+def draft_html(m, spec, summary, odd=False):
     """이어 읽는 글(methods_sample/<id>.md) — 30개 모두. `[[그림:이름]]` = method_charts 의 그래프, `[[규칙]]` = 여덟 칸 표 카드."""
     path = os.path.join(HERE, "methods_sample", f'{m["id"]}.md')
     with open(path, encoding="utf-8") as f:
@@ -124,7 +152,9 @@ def draft_html(m, spec, summary):
         if i % 2:
             out.append(spec if x == "규칙" else summary if x == "요약" else MCH.SCENES[x.split(":", 1)[1]]())
         elif x.strip():
-            out.append(f'<div class="pc-text">{MCH.updown(dress_text(RC.render("# 글" + chr(10) + chr(10) + x.strip(), {})[1]))}</div>')
+            if odd:
+                x = re.sub(r"^> \{(상승이|하락이)-말하기\}", r"> {\1-지시봉}", x, flags=re.M)   # 말하기 포즈가 30편 모두 같지 않게 — 한 편 걸러 지시봉 포즈
+            out.append(f'<div class="pc-text">{fit_char(MCH.updown(dress_text(RC.render("# 글" + chr(10) + chr(10) + x.strip(), {})[1])), body_char(m))}</div>')
     return "".join(out)
 
 
@@ -165,8 +195,8 @@ def scene_html(m):
     return f'<div class="pc-scene"><img src="methods/{esc(m["id"])}.webp" alt="" class="is-on"></div>'
 
 
-def one(m, p, doc, urls):
-    """투자법 한 페이지."""
+def one(m, p, doc, urls, odd=False):
+    """투자법 한 페이지. odd = 글 안 말하기 카드를 지시봉 포즈로(한 편 걸러)."""
     hold = p["hold"]
     won = lambda t: t.replace("만 원", "만원").replace("억 원", "억원")   # noqa: E731
     rows = "".join(f'<div class="pm-wr"><em>{k}</em><b>{esc(won(v))}</b></div>' for k, v in (("개인 계좌 시작 금액", hold["start"]), ("추가로 넣는 금액", hold["monthly"])))
@@ -178,7 +208,7 @@ def one(m, p, doc, urls):
     spec = spec_card(m, doc["spec_heads"])
     summary = sum_card(m)   # 한 줄 요약 = 정의 문단 뒤 · 첫 소제목 앞
     return (f'<section class="pc-one" data-pc="{esc(m["id"])}">{scene_html(m)}<div class="pm-title">{esc(m["name"])}{by_html(m)}</div>'
-            f'{draft_html(m, spec, summary)}{who}{study}'
+            f'{draft_html(m, spec, summary, odd)}{who}{study}'
             f'{refs}</section>')
 
 
@@ -188,7 +218,7 @@ def body(doc, people, urls):
     for g in doc["groups"]:
         ms = [m for m in doc["methods"] if m["group"] == g["key"]]   # 묶음 안 = 글 원본에 적은 차례(가까운 투자법끼리 이웃)
         lst.append(f'<div class="pm-g">{esc(g["name"])}</div><p class="pm-gs">{esc(g["say"])}</p>' + "".join(row(m, by_id[m["id"]]) for m in ms))
-    ones = "".join(one(m, by_id[m["id"]], doc, urls) for m in doc["methods"])
+    ones = "".join(one(m, by_id[m["id"]], doc, urls, k % 2 == 1) for k, m in enumerate(doc["methods"]))
     return (f'<div class="pc-wrap" data-design="2" style="font-family:var(--report-font);">{MP.CSS}{CSS}<style>{MCH.CSS}</style>'
             f'<p class="pc-top">{esc(doc["top"])}</p><div class="pc-list">{"".join(lst)}</div>{ones}{MP.JS}{BACK_JS}'
             '<style>.post-shell .post-nav,.post-shell.ends-text .post-nav{border-bottom:0 !important;}</style></div>')
