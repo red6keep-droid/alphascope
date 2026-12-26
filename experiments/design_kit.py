@@ -2153,7 +2153,7 @@ TC_FIT_JS = ("<script>(function(){if(window.__tcfit)return;window.__tcfit=1;"
              "if(document.readyState!=='loading')setTimeout(fit,0);else document.addEventListener('DOMContentLoaded',fit);})();</script>")
 
 
-def trend_card(title, labels, series, fmt, legend_note="", height=TREND_H, bare=False, ends_only=False, end_right=True, small_end=False, legend_plain=False, scroll_px=0, point_ticks=False, dots_all=False, step=46, label_last=None, pops=None, pop_dates=None, end_updown=False, fit=False, marks=(), marks_below=(), emph=None, spans=(), mark_tone=None):   # point_ticks = 넘겨 보기에서 점(날 · 주)마다 연한 회색 세로 기준선   # 선 굵기 · 점선 · 끝 값 = 종목 페이지 line_chart 와 같게(2 · 1 · 6 5 · 13/17 · 점 3/2 · 최신 점 5/4 — 정수 px, 2026-11-07 0-5)
+def trend_card(title, labels, series, fmt, legend_note="", height=TREND_H, bare=False, ends_only=False, end_right=True, small_end=False, legend_plain=False, scroll_px=0, point_ticks=False, dots_all=False, step=46, label_last=None, pops=None, pop_dates=None, end_updown=False, fit=False, marks=(), marks_below=(), emph=None, spans=(), mark_tone=None, vrange=None):   # point_ticks = 넘겨 보기에서 점(날 · 주)마다 연한 회색 세로 기준선   # 선 굵기 · 점선 · 끝 값 = 종목 페이지 line_chart 와 같게(2 · 1 · 6 5 · 13/17 · 점 3/2 · 최신 점 5/4 — 정수 px, 2026-11-07 0-5)
     """흐름을 보는 선 그래프 흰 카드.
     labels = 가로축 이름(오래된 것 → 최신, 최신 오른쪽 P164). series = [(이름, 값 목록(None 허용), 색, 모양)] 모양 = "solid" · "dash"(비교 대상 · 기준선) · "step" · "stepdash"(계단 점선 — 기준금리).
     첫 계열이 주인공. 점선 계열은 범례에서 `비교 대상 : 이름`.
@@ -2169,13 +2169,14 @@ def trend_card(title, labels, series, fmt, legend_note="", height=TREND_H, bare=
       emph = {이름: 색} — 촘촘한 선의 가로축 이름과 범례 이름 가운데 이 이름만 굵게 그 색으로(매수 빨강 · 손절 파랑 · 기준 가격 검정, 투자법 글).
       spans = [(시작 번호, 끝 번호, 색)] — 촘촘한 선의 주인공 선을 그 구간만 다른 색으로(매수 ~ 매도 보유 구간).
       mark_tone = {점 번호: 색} — 그 점(끝 점 포함)을 끝 점과 같은 크기(지름 14 · 테두리 4)의 그 색으로, 값도 13 굵게 그 색(주황 점은 값 검정).
+      vrange = (아래, 위) — 세로축 범위를 값 대신 이것으로(0 ~ 100 처럼 끝이 정해진 지수).
       fit = 점이 적어 그림이 카드보다 좁으면 카드 폭에 꽉 차게 — 화면에 놓인 뒤 TC_FIT_JS 가 점 간격을 넓힌다(점 · 숫자 · 말풍선 · 날짜 함께). 넓으면 그대로 넘겨 보기 (12-16 MY 자산 흐름 월별)."""
     n = len(labels)
     tone = lambda nm: f"font-weight:700;color:{emph[nm]};" if emph and nm in emph else f"color:{NOTE};"   # noqa: E731
     vals = [v for _, xs, _, _ in series for v in xs if v is not None]
     if n < 2 or not vals:
         return ""
-    ticks = _trend_ticks(min(vals), max(vals))
+    ticks = _trend_ticks(*(vrange or (min(vals), max(vals))))
     t0, t1 = ticks[0], ticks[-1]
     sparse = (n <= 24 or dots_all) and not ends_only   # ends_only = 점이 적어도 카드 폭에 다 넣고 숫자는 계열마다 끝 값만
     top, bot = (26, 8) if sparse else (14, 6)

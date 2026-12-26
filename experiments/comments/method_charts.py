@@ -18,7 +18,8 @@ import render_course as RC  # noqa: E402
 CSS = ".mc-c{display:flex;align-items:flex-start;gap:5px;margin:10px 0 0;padding:0 6px;font-size:15px;line-height:23px;color:#4B5563;word-break:keep-all;}\n.mc-c i{flex:none;display:flex;align-items:center;height:23px;color:#6B7280;}\n"
 STOP_LINE = "#93C5FD"   # 하락 기준선 연파랑(가이드라인 9절 기준선 두 개 선)
 EMPH = {"매수": dk.UP, "손절": dk.DOWN, "손절 가격": dk.DOWN, "매도": dk.DOWN, "절반 매도": dk.DOWN, "나머지 매도": dk.DOWN,
-        "20일 최고가": "#111", "지난 20일 최저가": "#111", "회사의 값어치": "#111", "가치주": "#111", "성장주": "#111"}   # 가로축 · 범례에서 굵게 — 매수 빨강 · 손절과 매도 파랑 · 기준 가격 검정
+        "20일 최고가": "#111", "지난 20일 최저가": "#111", "회사의 값어치": "#111", "1년 최고가": "#111", "30% 하락한 가격": "#111", "매수 기준": dk.UP, "매도 기준": dk.DOWN,
+        "60거래일 뒤 매도": dk.DOWN, "가치주": "#111", "성장주": "#111"}   # 가로축 · 범례에서 굵게 — 매수 빨강 · 손절과 매도 파랑 · 기준 가격 검정
 DENSE = 25   # trend_card 는 점이 24개를 넘어야 촘촘한 선(끝 값 · 고른 점만 숫자)
 
 
@@ -41,7 +42,7 @@ def fig(title, inner, cap=""):
             + note(cap) + "</div>")
 
 
-def line(title, p, days, cap="", refs=(), name="가격", unit="원"):
+def line(title, p, days, cap="", refs=(), name="가격", unit="원", vrange=None):
     """가격 선 하나 + 기준선. days = {순번: 가로축 이름} · refs = [(이름, 값 또는 값 목록, 색)]. 점 사이를 고르게 채워 촘촘한 선으로 그린다."""
     k = -(-(DENSE - 1) // (len(p) - 1))
     n = (len(p) - 1) * k + 1
@@ -52,17 +53,17 @@ def line(title, p, days, cap="", refs=(), name="가격", unit="원"):
         series.append((nm, [v[i // k] for i in range(n)] if isinstance(v, list) else [v] * n, c, "stepdash" if isinstance(v, list) else "guide"))
     marks = [i * k for i in days if i != len(p) - 1]
     tone = {i * k: EMPH[nm] if EMPH[nm] != "#111" else dk.CHART_MAIN for i, nm in days.items()}   # 점 · 값 = 매수 빨강 · 손절과 매도 파랑
-    spans, buy = [], None   # 보유 구간 = 한 색: 손절로 끝나면 파랑, 상승해서 매도하거나 보유 중이면 빨강
+    spans, buy = [], None   # 보유 구간 = 한 색: 매수보다 낮은 가격에 매도하면 파랑, 상승해서 매도하거나 보유 중이면 빨강
     for i, nm in sorted(days.items()):
         if nm == "매수":
             buy = i if buy is None else buy   # 여러 번 나눠 매수하면 첫 매수부터
-        elif buy is not None and nm in ("손절", "매도", "나머지 매도"):
-            spans.append((buy * k, i * k, dk.DOWN if nm == "손절" else dk.UP))
+        elif buy is not None and nm in ("손절", "매도", "나머지 매도", "60거래일 뒤 매도"):
+            spans.append((buy * k, i * k, dk.DOWN if p[i] < p[buy] else dk.UP))
             buy = None
     if buy is not None and buy < len(p) - 1:
         spans.append((buy * k, n - 1, dk.UP))
         tone[n - 1] = dk.UP
-    return fig(title, dk.trend_card("", labels, series, lambda v: f"{v:,.0f}", legend_note=f"단위 : {unit}", bare=True, legend_plain=True, marks=marks, emph=EMPH, spans=spans, mark_tone=tone,
+    return fig(title, dk.trend_card("", labels, series, lambda v: f"{v:,.0f}", legend_note=f"단위 : {unit}", bare=True, legend_plain=True, marks=marks, emph=EMPH, spans=spans, mark_tone=tone, vrange=vrange,
                                     marks_below=[i * k for i in days if 0 < i < len(p) - 1 and p[i] < p[i - 1]]), cap)
 
 
@@ -137,7 +138,22 @@ def _dca_rise():
                  cap=f"가격이 10,000원에서 11,000원, 12,000원으로 상승한 석 달입니다. 첫 달에 모두 매수하면 {once * 100:.0f}% 이익, 석 달에 나눠 매수하면 {split * 100:.0f}% 이익입니다.")
 
 
+def _ctr_fail():
+    p = [10000, 9700, 9800, 9200, 8600, 8800, 8000, 7300, 7500, 6800, 7000, 6900, 6600, 6700, 6300, 6400, 6000, 6100, 5800, 5600, 5440]
+    return line("되돌아오지 않을 때 : 60거래일 뒤 매도", p, {9: "매수", 20: "60거래일 뒤 매도"}, refs=[("30% 하락한 가격", 7000, dk.CHART_CMP)],
+                cap=f"매수한 뒤에도 하락이 이어져 {round((1 - p[20] / p[9]) * 100)}% 손실로 끝났습니다. 매수할 때의 모습은 되돌아온 경우와 똑같습니다.")
+
+
 SCENES = {
+    "ctr_price": lambda: line("매수 : 1년 최고가보다 30% 넘게 하락한 날", [9500, 9800, 10000, 9700, 9800, 9300, 8700, 8900, 8200, 7600, 7800, 7200, 6800, 7000, 6900, 7300, 7200, 7600, 7900],
+                              {2: "1년 최고가", 12: "매수", 18: "매도"}, refs=[("30% 하락한 가격", 7000, dk.CHART_CMP)],
+                              cap="1년 최고가 10,000원에서 30% 하락한 가격은 7,000원입니다. 가격이 6,800원으로 내려온 날 매수했습니다."),
+    "ctr_rsi": lambda: line("같은 기간의 상대강도지수", [58, 64, 68, 55, 57, 46, 39, 44, 36, 32, 38, 31, 26, 34, 32, 41, 39, 46, 53], {12: "매수", 18: "매도"},
+                            refs=[("매수 기준", 30, "#FCA5A5"), ("매도 기준", 50, STOP_LINE)], unit="점", vrange=(0, 100),
+                            cap="30 아래로 내려온 날 매수하고, 50 위로 돌아온 날 매도했습니다."),
+    "ctr_gap": lambda: hbars("소식보다 더 하락한 가격", [("소식 전 가격", "", 10000, "10,000원", False), ("줄어든 값어치", "소식을 반영한 값어치", 8500, "8,500원", False), ("지금 가격", "", 6800, "6,800원", True)],
+                             cap="나쁜 소식으로 값어치는 1,500원 줄었는데 가격은 3,200원 하락했습니다. 지나치게 하락한 1,700원이 되돌아오기를 기다립니다."),
+    "ctr_fail": _ctr_fail,
     "dca_buy": _dca_buy,
     "dca_shares": lambda: cols("같은 12만원으로 매수한 주식 수", DCA_N, names=DCA_MONTHS, unit="주",
                                cap="가격이 10,000원인 첫 달에는 12주, 6,000원으로 내려온 셋째 달에는 20주를 매수했습니다."),
