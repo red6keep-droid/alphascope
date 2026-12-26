@@ -50,10 +50,9 @@ CSS = """<style>
 .pm-wr em{flex:none;font-style:normal;color:#6B7280;}
 .pm-wr b{text-align:right;font-weight:700;}
 .pm-who i{flex:none;font-style:normal;font-size:14px;line-height:20px;color:#6B7280;}
-.pm-title{margin:0 0 18px;padding:24px 0 0;font-size:26px;line-height:36px;font-weight:800;color:#111;word-break:keep-all;}   /* 강좌 글 제목(render_course.title_block)과 같은 값 */
+.pm-title{margin:0 0 18px;padding:24px 0 0;font-family:var(--sans);font-size:26px;line-height:36px;font-weight:800;color:#111;word-break:keep-all;}   /* 강좌 글 제목(render_course.title_block)과 같은 값 — 글꼴도 강좌 제목과 같은 것(리포트 글꼴은 800 이 덜 굵게 나온다) */
 .pc-list .pc-name b{display:block;word-break:keep-all;}
 .pm-by{display:inline-block;margin-right:8px;white-space:nowrap;font-size:13px;line-height:18px;font-weight:400;color:#6B7280;}
-.pm-sum{margin:20px 0 26px;padding:20px 18px;background:#FFF7EE;border:1px solid #FEE6CA;border-radius:10px;font-size:19px;line-height:34px;font-weight:700;color:#111;word-break:keep-all;}   /* 규칙 카드와 같은 주황 */
 .pm-ph{display:inline-block;}   /* 쉼표까지 한 덩이 — 한 줄에 다 들어가면 그대로, 길면 쉼표 뒤에서 줄바꿈 */
 .pm-ck{display:flex;align-items:flex-start;gap:8px;padding-left:6px;}
 .pm-ck > img{flex:none;margin-top:7px !important;}
@@ -104,6 +103,17 @@ def dress_text(htm):
     return re.sub(r"(<p [^>]*>)\[v\] (.*?</(?:strong|b)>)\s*(.*?</p>)", lambda m: f'<div class="pm-ck">{icon}{m.group(1)}{m.group(2)}<br>{m.group(3)}</div>', htm)
 
 
+SUM_CHAR = {"하락이": "상승이-말하기", "상승이": "분석이-설명", "분석이": "하락이-말하기"}   # 글 안 캐릭터 카드가 하락이면 요약 카드는 상승이 — 한 페이지에 같은 캐릭터가 두 번 나오지 않게 번갈아
+
+
+def sum_card(m):
+    """한 줄 요약 카드 — 글 안 캐릭터 카드(`> {캐릭터}`)와 같은 꼴. 캐릭터는 그 글의 카드와 다른 것으로(SUM_CHAR)."""
+    with open(os.path.join(HERE, "methods_sample", f'{m["id"]}.md'), encoding="utf-8") as f:
+        used = re.search(r"^> \{(상승이|하락이|분석이)", f.read(), re.M)
+    who = SUM_CHAR[used.group(1)] if used else "상승이-말하기"
+    return f'<div class="pc-text pm-sum">{MCH.updown(RC.render("# 글" + chr(10) + chr(10) + "> {" + who + "} " + m["one"], {})[1])}</div>'
+
+
 def draft_html(m, spec, summary):
     """이어 읽는 글(methods_sample/<id>.md) — 30개 모두. `[[그림:이름]]` = method_charts 의 그래프, `[[규칙]]` = 여덟 칸 표 카드."""
     path = os.path.join(HERE, "methods_sample", f'{m["id"]}.md')
@@ -148,6 +158,13 @@ def tail_h(icon, text):
     return f'<div class="pm-h">{dk.solid_icon(icon, "#6B7280")}<span>{text}</span></div>'
 
 
+def scene_html(m):
+    """투자법 페이지 맨 위 그림(좌우 화면 끝까지 · 인물 페이지 장면 그림과 같은 틀) — output/methods/<id>.webp 가 있는 투자법만."""
+    if not os.path.exists(os.path.join(HERE, "output", "methods", f'{m["id"]}.webp')):
+        return ""
+    return f'<div class="pc-scene"><img src="methods/{esc(m["id"])}.webp" alt="" class="is-on"></div>'
+
+
 def one(m, p, doc, urls):
     """투자법 한 페이지."""
     hold = p["hold"]
@@ -159,8 +176,8 @@ def one(m, p, doc, urls):
     study = f'{tail_h("news", "더 공부하기")}{study}' if study else ""
     refs = f'<div class="pc-text">{RC.render("# 글" + chr(10) + chr(10) + "## 📌 자료 및 출처" + chr(10) + chr(10) + chr(10).join("- " + r for r in m["refs"]), {})[1].replace("border-top:1px dashed #CBD5E1;", "")}</div>'   # 강좌 `자료 및 한계` 와 같은 꼴(점선 없음) — 접지 않음
     spec = spec_card(m, doc["spec_heads"])
-    summary = f'<div class="pm-sum">{phrases(MCH.updown(esc(m["one"])))}</div>'   # 한 줄 요약 = 정의 문단 뒤 · 첫 소제목 앞
-    return (f'<section class="pc-one" data-pc="{esc(m["id"])}"><div class="pm-title">{esc(m["name"])}{by_html(m)}</div>'
+    summary = sum_card(m)   # 한 줄 요약 = 정의 문단 뒤 · 첫 소제목 앞
+    return (f'<section class="pc-one" data-pc="{esc(m["id"])}">{scene_html(m)}<div class="pm-title">{esc(m["name"])}{by_html(m)}</div>'
             f'{draft_html(m, spec, summary)}{who}{study}'
             f'{refs}</section>')
 
