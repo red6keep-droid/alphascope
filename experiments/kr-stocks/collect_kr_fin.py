@@ -150,10 +150,14 @@ DV_YEARS = 2   # 배당 총액은 올해 · 지난해 보고서만 — 한 줄�
 
 def _dividend(key, corp, year, rc):
     """보고서 `배당에 관한 사항` 의 현금배당금총액(원) [올해 연초부터 이 보고서까지, 지난해 1년, 그 앞 해 1년]. 배당이 없으면 0, 줄이 없으면 None.
+    분기 · 반기 보고서는 배당을 주고도 이 칸을 모두 비워 두는 회사가 있다(2026년 3분기 SK하이닉스 · SK텔레콤 · 기업은행) — 세 칸이 다 비면 0 이 아니라 None(모름).
     현금흐름표의 배당금 지급은 자회사가 다른 주주에게 준 것까지 섞여 지주회사가 크게 보인다."""
     r = requests.get(f"{D.API}/alotMatter.json", params={"crtfc_key": key, "corp_code": corp, "bsns_year": str(year), "reprt_code": rc}, timeout=30).json()
     x = next((x for x in r.get("list") or [] if _norm(x.get("se")).startswith("현금배당금총액")), None)
-    return [(D._amount(x.get(k)) or 0.0) * 1e6 for k in ("thstrm", "frmtrm", "lwfr")] if x else None
+    v = [D._amount(x.get(k)) for k in ("thstrm", "frmtrm", "lwfr")] if x else [None]
+    if rc != "11011" and not any(a is not None for a in v) or not x:
+        return None
+    return [(a or 0.0) * 1e6 for a in v]
 
 
 def _report(key, corp, year, rc):

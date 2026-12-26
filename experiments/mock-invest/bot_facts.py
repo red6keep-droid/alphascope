@@ -3,6 +3,7 @@
 재료 폴더 = 비공개 상태 저장소의 브랜치 이름 그대로 <폴더>/<브랜치>/<파일>(fetch_facts.sh 가 받는다).
   quick-state  간단 종목: sec_us · detail_cache · kr/dart_*           kr-state   정식 한국 종목: dart_* · detail_cache
   nvda-state   정식 미국 종목: capex · detail_cache · records/flows   nvda-work  peer_fin(S&P 500 재무 — 자본총계 · 자산총계가 여기에만 있다)
+  bots-state   kr_own.json — 거래 대상 한국 종목의 지배주주 몫 · 배당 총액(2026-12-27 한 번 받음). 위 저장값의 보고서가 옛 판이면 이것으로 채운다
   news-records 미국 기사 records/quick                                kr-facts   한국 기사 사건 kr/facts
 같은 종목이 두 자리에 있으면 정식 종목 것을 쓴다. 분기 줄이 LIMIT 일보다 오래됐으면 없는 것으로 둔다.
 
@@ -120,10 +121,11 @@ class Facts:
     def _read_kr(self):
         import collect_kr_fin as F      # 보고서별 저장값 → 분기 줄(4분기 = 1년치 − 3분기 누적)은 종목 페이지와 같은 함수
         today = dt.date.fromisoformat(self.day)
+        extra = _load(self._p("bots-state", "kr_own.json"))
         for where in (("quick-state", "kr"), ("kr-state", KR)):
             fin = _load(self._p(*where, "dart_fin_all.json"))
             for code, corp in (_load(self._p(*where, "dart_corp.json")).get("map") or {}).items():
-                mine = fin.get(corp) or {}
+                mine = {k: self._fill(r, (extra.get(corp) or {}).get(k)) for k, r in (fin.get(corp) or {}).items()}
                 if self.asof:
                     mine = {k: v for k, v in mine.items() if (v.get("rcept") or "9")[:8] <= self.asof.replace("-", "")}
                 rows = F._rows(mine, today) if mine else []
@@ -136,6 +138,13 @@ class Facts:
                 r["debt"] = r.get("borrow")
                 r["assets"] = r["liab"] + r["equity"] if r.get("liab") is not None and r.get("equity") is not None else None
         self._read_eps(("quick-state", "kr", "detail_cache.json"), ("kr-state", KR, "detail_cache.json"))
+
+    @staticmethod
+    def _fill(rep, more):
+        """옛 판 보고서에 미리 받아 둔 지배주주 몫 · 배당 총액을 더한다. 새 판은 그대로."""
+        if not more or "v" not in rep or rep.get("ver", 1) >= 4:
+            return rep
+        return {**rep, "v": {**rep["v"], **more["v"]}, "dv": more["dv"], "ver": 4}
 
     def _read_eps(self, *paths):
         for p in paths:
@@ -229,18 +238,18 @@ class Facts:
         return next((v for e, v in rows if abs(_days(e, rows[-1][0]) - 364) <= 20), None)
 
     def _paid(self, code):
-        """한국 회사가 자기 주주에게 준 배당 총액 — (지난 1년, [가장 최근 1년치, 그 앞 해, 그 앞 해]). 지난 1년 = 올해 누적 + 지난해 1년 − 지난해 같은 때까지 누적. 모르면 None."""
-        by = {r["cq"]: r["dv"] for r in self.rows.get(code) or [] if r.get("dv")}
-        if not by or _days(self.rows[code][-1]["end"], self.day) > LIMIT["kr"]:
+        """한국 회사가 자기 주주에게 준 배당 총액 — (지난 1년, [가장 최근 1년치, 그 앞 해, 그 앞 해]). 지난 1년 = 올해 누적 + 지난해 1년 − 지난해 같은 때까지 누적.
+        올해나 지난해 같은 때의 칸이 비어 셈할 수 없으면 가장 최근 사업보고서의 1년치. 사업보고서도 없으면 None."""
+        rows = self.rows.get(code) or []
+        if not rows or _days(rows[-1]["end"], self.day) > LIMIT["kr"]:
             return None, None
-        full = next((by[q] for q in sorted(by, reverse=True) if q.endswith("Q4")), None)
-        q = max(by)
-        if q.endswith("Q4"):
-            return by[q][0], full
+        by = {r["cq"]: r.get("dv") for r in rows}
+        full = next((by[q] for q in sorted(by, reverse=True) if q.endswith("Q4") and by[q]), None)
+        q = rows[-1]["cq"]
         now, before = by[q], by.get(f"{int(q[:4]) - 1}{q[4:]}")
-        if not now[0] and not (before and before[0]):   # 올해도 지난해도 중간에 준 것이 없다(지난해 보고서가 없으면 올해 없음으로 본다)
-            return now[1], full
-        return (now[0] + now[1] - before[0] if before else None), full
+        if not q.endswith("Q4") and now and before:
+            return now[0] + now[1] - before[0], full
+        return full[0] if full else None, full
 
     def _quarter(self, code, k):
         """(분기 끝, 그 분기 값, 한 해 전 값) — 한국은 보고서보다 먼저 나온 잠정실적이 있으면 그것."""
