@@ -89,7 +89,7 @@ def vbars(title, rows, cap="", unit="원"):
 def hbars(title, rows, cap=""):
     """가로 막대 줄. rows = [(이름, 보조 글, 값, 값 글, 주인공인지)]."""
     top, widths = max(r[2] for r in rows), dk.bar_widths([r[0] for r in rows], [r[3] for r in rows])
-    out = "".join(dk.bar_row(nm, v / top, dk.CHART_MAIN if main else dk.CHART_CMP, t, widths, sub=sub, first=i == 0) for i, (nm, sub, v, t, main) in enumerate(rows))
+    out = "".join(dk.bar_row(nm, v / top, dk.CHART_MAIN if main else dk.CHART_CMP, t, widths, sub=sub, first=i == 0, side=22, val_gap=20) for i, (nm, sub, v, t, main) in enumerate(rows))
     return (f'<div data-course-chart="1" style="margin:24px 0 28px;">{updown(RC._chart_title(title), 16)}<div style="{dk.MULTI}margin:0;">{out}</div>'
             + note(cap) + "</div>")
 

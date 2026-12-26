@@ -1,9 +1,9 @@
-"""Newfact 가상 회원 투자법 30가지 소개 — 목업 (2026-12-24).
+"""Newfact 투자법 도감(가상 회원 30명이 쓰는 투자법 30가지 소개) — 목업 (2026-12-24).
 
     python experiments/comments/mock_methods.py   → output/mock_methods.html
 
 한 파일에 두 화면: 목록(묶음 넷 · 투자법 30줄 — 이름(옆에 작은 회색으로 만든 사람) · 한 줄 규칙 · 꼬리표(매매 횟수 · 손절 기준) · 그 투자법을 쓰는 가상 회원) → 줄을 누르면 투자법 한 페이지(#가상 회원 id).
-투자법 한 페이지 = 30개 모두 같은 칸 · 같은 차례: 한눈에 표 여덟 칸(종목 고르기 · 매수 시점 · 한 종목 비중 · 매도 기준 · 손절 기준 · 보유 기간과 매매 횟수 · 자금 넣는 방식 · 하락할 때 하는 일)
+투자법 한 페이지 = 30개 모두 같은 칸 · 같은 차례: `한눈에 보는 규칙` 카드 아홉 칸(종목 고르기 · 매수 시점 · 한 종목 비중 · 매도 기준 · 손절 기준 · 보유 기간 · 매매 횟수 · 자금 넣는 방식 · 하락할 때 하는 일)
 → 무엇인가 → 누가 만들었나 → 근거 → 내세우는 점 → 약한 점 → 안 통했던 시기(확인한 자료가 있을 때만) → 이 투자법을 쓰는 가상 회원(원래 방법과 다른 점) → 더 공부하기 → 자료 및 출처(강좌 `자료 및 한계` 꼴).
 가상 회원의 성적은 싣지 않는다(성적은 가상 회원 페이지 · 순위표).
 글 = methods.json 한 곳(바깥 책 · 논문이 적은 사실만), 가상 회원 이름 · 그림 = personas.json, 공부 편 주소 = course/published.json.
@@ -25,10 +25,12 @@ RC = MP.RC
 
 esc = MC.esc
 NAME = "mock_methods.html"
+TITLE = "투자법 도감"
 PERSONA_PAGE = "mock_personas.html"
 
 # 목록 묶음 머리 · 가상 회원 줄 · 접기 안 표 — 나머지(줄 · 그림 · 목록 ↔ 한 페이지 바꾸기)는 mock_personas 의 pc- 부품 그대로
 CSS = """<style>
+.pc-wrap *{word-break:keep-all !important;overflow-wrap:break-word;}   /* 줄바꿈 = 띄어쓰기에서만 — 테마가 본문을 글자 단위로 자른다 */
 .pm-g{margin:36px 0 0;font-size:19px;line-height:28px;font-weight:700;color:#111;}
 .pm-g:first-of-type{margin-top:24px;}
 .pm-gs{margin:4px 0 0;font-size:15px;line-height:22px;color:#6B7280;}
@@ -42,11 +44,11 @@ CSS = """<style>
 .pm-title{margin:0 0 18px;padding:24px 0 0;font-size:26px;line-height:36px;font-weight:800;color:#111;word-break:keep-all;}   /* 강좌 글 제목(render_course.title_block)과 같은 값 */
 .pc-list .pc-name b{display:block;word-break:keep-all;}
 .pm-by{display:inline-block;margin-right:8px;white-space:nowrap;font-size:13px;line-height:18px;font-weight:400;color:#6B7280;}
-.pm-sum{margin:20px 0 26px;padding:21px 19px;background:#F5F3FF;border-radius:10px;font-size:19px;line-height:34px;font-weight:700;color:#111;word-break:keep-all;}   /* 주요 기사 글 요약 상자와 같은 꼴 */
-.pm-rule{width:100%;border-collapse:collapse;margin:4px 0 0;}
-.pm-rule th,.pm-rule td{padding:10px 0;border-bottom:1px solid #E2E8F0;font-size:15px;line-height:23px;text-align:left;vertical-align:top;}
-.pm-rule th{width:108px;padding-right:12px !important;font-weight:400;color:#6B7280;word-break:keep-all;}
-.pm-rule td{color:#111;}
+.pm-sum{margin:20px 0 26px;padding:20px 18px;background:#FFF7EE;border:1px solid #FEE6CA;border-radius:10px;font-size:19px;line-height:34px;font-weight:700;color:#111;word-break:keep-all;}   /* 규칙 카드와 같은 주황 */
+.pm-ph{display:inline-block;}   /* 쉼표까지 한 덩이 — 한 줄에 다 들어가면 그대로, 길면 쉼표 뒤에서 줄바꿈 */
+.pm-ck{display:flex;align-items:flex-start;gap:8px;padding-left:6px;}
+.pm-ck > img{flex:none;margin-top:7px !important;}
+.pm-ck > p{flex:1;min-width:0;padding-left:0 !important;}
 .pm-note{display:flex;align-items:flex-start;gap:4px;margin:12px 0 0;font-size:14px;line-height:22px;color:#6B7280;word-break:keep-all;}
 .pm-note i{flex:none;display:flex;align-items:center;height:22px;}
 .pm-h{display:flex;align-items:center;gap:8px;margin:44px 0 0;font-size:18px;line-height:28px;font-weight:700;color:#111;}
@@ -55,9 +57,9 @@ CSS = """<style>
 .pm-card{margin:12px 0 0;padding:18px 16px 6px;background:#FFF7EE;border:1px solid #FEE6CA;border-radius:10px;}
 .pm-ct{margin:0 0 6px;font-size:18px;line-height:28px;font-weight:700;color:#111;}
 .pm-cr{display:flex;gap:10px;padding:12px 0;border-top:1px solid #FEE6CA;}
-.pm-cr > div{flex:1;min-width:0;}
-.pm-cr b{display:block;font-size:14px;line-height:22px;font-weight:700;color:#111;}
-.pm-cr p{margin:2px 0 0;font-size:16px;line-height:25px;color:#111;word-break:keep-all;}
+.pm-cr > div{flex:1;min-width:0;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;column-gap:12px;}   /* 값이 짧으면 칸 이름과 한 줄, 길면 아래 줄 */
+.pm-cr b{flex:none;font-size:15px;line-height:25px;font-weight:700;color:#111;}
+.pm-cr p{margin:0;font-size:16px;line-height:25px;color:#111;word-break:keep-all;}
 </style>"""
 
 STOP_TAG = {"있음": "손절 기준 있음", "없음": "손절 기준 없음", "다른 기준": "가격이 아닌 기준으로 매도"}
@@ -66,6 +68,11 @@ STOP_TAG = {"있음": "손절 기준 있음", "없음": "손절 기준 없음", 
 def load(name):
     with open(os.path.join(HERE, name), encoding="utf-8") as f:
         return json.load(f)
+
+
+def phrases(htm):
+    """짧은 강조 문장 — 쉼표까지를 한 덩이로 묶는다(`.pm-ph`). 숫자 속 쉼표(1,250)는 그대로."""
+    return " ".join(f'<span class="pm-ph">{x}</span>' for x in re.sub(r", ", ",\n", htm).split("\n")) if ", " in htm else htm
 
 
 def study_urls():
@@ -81,7 +88,7 @@ def by_html(m):
 def row(m, p):
     """목록 한 줄 — 가상 회원 그림 · 투자법 이름 · 한 줄 규칙 · 가상 회원 이름. 줄 전체가 그 투자법 한 페이지로."""
     return (f'<a class="pc-row" href="#{esc(m["id"])}">{MP.persona_avatar(p)}<div class="pc-name"><b>{esc(m["name"])}{by_html(m)}</b>'
-            f'<em>{MCH.updown(esc(m["one"]), 15)}</em><small>매매 {esc(m["freq"])} · {STOP_TAG[m["stop"]]} · {esc(p["name"])}</small></div></a>')
+            f'<em>{phrases(MCH.updown(esc(m["one"]), 15))}</em><small>매매 {esc(m["freq"])} · {STOP_TAG[m["stop"]]} · {esc(p["name"])}</small></div></a>')
 
 
 def body_md(m):
@@ -93,6 +100,13 @@ def body_md(m):
     if m["bad"]:
         out += ["", "## ⏳ 안 통했던 시기", "", m["bad"]]
     return "\n".join(out)
+
+
+def dress_text(htm):
+    """글 모양 둘 — 말풍선 문장은 쉼표에서 줄바꿈, `[v] **제목.** 설명` 문단은 체크 아이콘 + 제목 줄 + 설명 줄."""
+    htm = re.sub(r'(<div style="' + re.escape(RC.DECO["bubble"]) + r'">)(.*?)(</div>)', lambda m: m.group(1) + phrases(m.group(2)) + m.group(3), htm)
+    icon = RC.icon_html("✅", "check").replace("vertical-align:-5px;margin-right:4px;", "")
+    return re.sub(r"(<p [^>]*>)\[v\] (.*?</(?:strong|b)>)\s*(.*?</p>)", lambda m: f'<div class="pm-ck">{icon}{m.group(1)}{m.group(2)}<br>{m.group(3)}</div>', htm)
 
 
 def draft_html(m, spec, summary):
@@ -107,18 +121,19 @@ def draft_html(m, spec, summary):
         if i % 2:
             out.append(spec if x == "규칙" else summary if x == "요약" else MCH.SCENES[x.split(":", 1)[1]]())
         elif x.strip():
-            out.append(f'<div class="pc-text">{MCH.updown(RC.render("# 글" + chr(10) + chr(10) + x.strip(), {})[1])}</div>')
+            out.append(f'<div class="pc-text">{MCH.updown(dress_text(RC.render("# 글" + chr(10) + chr(10) + x.strip(), {})[1]))}</div>')
     return "".join(out)
 
 
-# 여덟 칸 앞 원형 아이콘(design_kit.ICON_GLYPHS) — 칸 차례대로. 바탕 · 그림 색 = 시황 해설 주황 카드 아이콘과 같은 값
-SPEC_ICONS = ("building", "calendar", "pie", "target", "trend_down", "clock", "won", "pulse")
+# 아홉 칸 앞 원형 아이콘(design_kit.ICON_GLYPHS) — 칸 차례대로. 바탕 · 그림 색 = 시황 해설 주황 카드 아이콘과 같은 값
+SPEC_ICONS = ("building", "calendar", "pie", "target", "trend_down", "clock", "volume", "won", "pulse")
 ICON_BG, ICON_INK = "#FED7AA", "#C2410C"
 
 
 def spec_card(m, heads):
     """`한눈에 보는 규칙` 카드 — 주황 강조 카드."""
-    rows = "".join(f'<div class="pm-cr">{dk.soft_icon(ic, bg=ICON_BG, ink=ICON_INK)}<div><b>{esc(h)}</b><p>{MCH.updown(esc(v), 16)}</p></div></div>' for ic, h, v in zip(SPEC_ICONS, heads, m["spec"]))
+    split = lambda xs: [y for i, x in enumerate(xs) for y in (x.split(" · ") if i == 5 else [x])]   # noqa: E731  # `보유 기간 · 매매 횟수` 는 두 줄로 나눠 한 줄에 하나씩
+    rows = "".join(f'<div class="pm-cr">{dk.soft_icon(ic, bg=ICON_BG, ink=ICON_INK)}<div><b>{esc(h)}</b><p>{phrases(MCH.updown(esc(v), 16))}</p></div></div>' for ic, h, v in zip(SPEC_ICONS, split(heads), split(m["spec"])))
     return f'<div class="pm-card"><div class="pm-ct">한눈에 보는 규칙</div>{rows}</div>'
 
 
@@ -139,29 +154,24 @@ def note(htm):
     return f'<div class="pm-note"><i>{dk.EXCL_ICON}</i><span>{htm}</span></div>'
 
 
-def spec_html(m, heads):
-    """한눈에 표 — 30개 모두 같은 여덟 칸 · 같은 차례."""
-    return '<table class="pm-rule">' + "".join(f"<tr><th>{esc(h)}</th><td>{MCH.updown(esc(v), 15)}</td></tr>" for h, v in zip(heads, m["spec"])) + "</table>"
-
-
 def one(m, p, doc, urls):
     """투자법 한 페이지."""
     hold = p.get("hold") or {}
     money = " · ".join(x for x in (f'보유 종목은 {hold["start"]}으로 시작' if hold.get("start") else "", hold.get("monthly", "")) if x)
     diff = note(f'원래 방법과 다른 점 : {MCH.updown(esc(m["diff"]), 14)}')
     who = (f'{tail_h("person", "이 투자법을 쓰는 가상 회원")}<a class="pm-who" href="{PERSONA_PAGE}#{esc(p["name"])}">{MP.persona_avatar(p)}'
-           f'<span><b>{esc(p["name"])}</b><br>{p["age"]}세 · {esc(p["job"])}</span><i>가상 회원 보기 ›</i></a>'
+           f'<span><b>{esc(p["name"])}</b><br>{p["age"]}세 · {esc(p["job"])}</span><i>회원 보기 ›</i></a>'
            + (note(esc(money)) if money else "")
            + (diff if m["diff"] else ""))
     _title, text = RC.render(body_md(m), {})
     text = re.sub(r"<h[12][^>]*>.*?</h[12]>", "", text, count=1, flags=re.S) if text.lstrip().startswith("<h") else text   # 제목은 머리 칸이 맡는다
     study = "".join(f'<a class="pm-study" href="{esc(urls.get(doc["study"][k][1], "#"))}">{esc(doc["study"][k][0])}</a>' for k in m["study"])
     study = f'{tail_h("news", "더 공부하기")}{study}' if study else ""
-    refs = f'<div class="pc-text">{RC.render("# 글" + chr(10) + chr(10) + "## 📌 자료 및 출처" + chr(10) + chr(10) + chr(10).join("- " + r for r in m["refs"]), {})[1]}</div>'   # 강좌 `자료 및 한계` 와 같은 꼴 — 접지 않음
-    spec = spec_html(m, doc["spec_heads"])
-    summary = f'<div class="pm-sum">{MCH.updown(esc(m["one"]))}</div>'   # 한 줄 요약 = 정의 문단 뒤 · 첫 소제목 앞
-    main = f'{summary}<div class="pc-h">한눈에 보기</div>{spec}<div class="pc-text">{MCH.updown(text)}</div>'
-    draft = draft_html(m, spec_card(m, doc["spec_heads"]), summary)
+    refs = f'<div class="pc-text">{RC.render("# 글" + chr(10) + chr(10) + "## 📌 자료 및 출처" + chr(10) + chr(10) + chr(10).join("- " + r for r in m["refs"]), {})[1].replace("border-top:1px dashed #CBD5E1;", "")}</div>'   # 강좌 `자료 및 한계` 와 같은 꼴(점선 없음) — 접지 않음
+    spec = spec_card(m, doc["spec_heads"])
+    summary = f'<div class="pm-sum">{phrases(MCH.updown(esc(m["one"])))}</div>'   # 한 줄 요약 = 정의 문단 뒤 · 첫 소제목 앞
+    main = f'{summary}{spec}<div class="pc-text">{MCH.updown(text)}</div>'
+    draft = draft_html(m, spec, summary)
     if draft:
         who = who.replace(diff, "")   # 본문에서 풀어 쓴다
         main = draft
@@ -204,12 +214,12 @@ def main():
         print("[methods] 칸이 안 맞음:\n  " + "\n  ".join(bad))
         sys.exit(1)
     page = open(MC.BASE, encoding="utf-8").read()
-    page = re.sub(r'(<h3 class="post-title">)[^<]*(</h3>)', lambda m: m.group(1) + "가상 회원 투자법 30가지" + m.group(2), page, count=1)
+    page = re.sub(r'(<h3 class="post-title">)[^<]*(</h3>)', lambda m: m.group(1) + TITLE + m.group(2), page, count=1)
     op = '<div class="post-body entry-content">'
     a = page.index(op) + len(op)
     e = page.index('</div><div class="post-share-buttons', a)
     page = page[:a] + MC.CSS + body(doc, people, urls) + page[e:]
-    page = re.sub(r"<title>[^<]*</title>", "<title>가상 회원 투자법 30가지 — 목업</title>", page, count=1)
+    page = re.sub(r"<title>[^<]*</title>", f"<title>{TITLE} — 목업</title>", page, count=1)
     MC.write_out(NAME, page)
     print(f'[methods] {NAME} — 투자법 {len(doc["methods"])} · 묶음 {len(doc["groups"])}')
 
