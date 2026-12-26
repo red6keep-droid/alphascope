@@ -400,7 +400,7 @@ def usd_small(v, px, ratio=0.8, up=1):
 
 
 def swipe_right(s, m, gain, gk, c, a, chg):
-    """넘겨보기 칸 — 첫 짝 = 추세 · 오늘 등락 / 종가, 둘째 짝 = 수익률 / 수익금."""
+    """넘겨보기 칸 — 첫 짝 = 추세 · 오늘 등락 / 종가, 둘째 짝 = 수익률 / 평가 금액(수량 × 종가, 원화)."""
     last = next((x for x in ((s.get("t") or {}).get("ma") or []) if x[0] == 200), None)
     tr = updown(1 if last[2] else -1, "상승추세" if last[2] else "하락추세", 14) if last else ""   # 넘겨보기라 자리가 있어 `상승추세 · 하락추세` 글자까지
     top = "display:flex;align-items:center;gap:8px;font-size:14px;line-height:22px;"
@@ -408,8 +408,9 @@ def swipe_right(s, m, gain, gk, c, a, chg):
     price = (usd_small(c, 16) if m == "us" else won_html(c, 16))
     now = (f'<span class="ms-swg now"><span style="{top}">{tr}{updown(chg, f"{abs(chg):.1f}%", 14)}</span>'
            f'<span style="font-size:16px;line-height:24px;color:{col};font-family:var(--num);">{price}</span></span>')
+    val = gk * c / (c - a) if c != a else 0   # 지금 평가 금액(수량 × 종가, 원화) — 수익금이 아니라 원금에서 수익 · 손실을 더한 금액 (12-27 사용자)
     mine = (f'<span class="ms-swg mine"><span style="{top}">{updown(gain, f"{abs((c - a) / a * 100):.1f}%", 14)}</span>'
-            f'<span style="font-size:16px;line-height:24px;">{updown(gain, won_html(gk, 16), 16, tri=False)}</span></span>')
+            f'<span style="font-size:16px;line-height:24px;">{updown(gain, won_html(val, 16), 16, tri=False)}</span></span>')
     return now + mine
 
 

@@ -225,7 +225,7 @@
         inner += cell('now', '<span style="' + TOP + '">' + (up == null ? '' : ud(up ? 1 : -1, up ? '상승추세' : '하락추세', 14)) + (r.r == null ? '' : ud(r1(r.r), Math.abs(r.r).toFixed(1) + '%', 14)) + '</span>' +
           '<span style="font-size:16px;line-height:24px;color:' + c + ';font-family:var(--num);">' + (m === 'us' ? usdS(r.p, 16) : wonH(r.p, 16)) + '</span>') +
           cell('mine', '<span style="' + TOP + '">' + ud(g, Math.abs((r.p - x.a) / x.a * 100).toFixed(1) + '%', 14) + '</span>' +
-          '<span style="font-size:16px;line-height:24px;">' + (m === 'us' && !FX ? '' : ud(g, wonH(krw(m, g), 16), 16, true)) + '</span>');
+          '<span style="font-size:16px;line-height:24px;">' + (m === 'us' && !FX ? '' : ud(g, wonH(krw(m, r.p * x.q), 16), 16, true)) + '</span>');   // 아랫줄 = 지금 평가 금액(수량 × 종가, 원화) — 수익금이 아님(12-27 사용자), 색은 수익률과 같게
       } else inner += cell('now', '<span style="font-size:14px;line-height:20px;color:' + NOTE + ';">종가 없음</span>') + cell('mine', '');
       over += left(x, qty(x.q) + '주 · ' + (m === 'us' ? usdS(x.a, 14, .86) : wonH(x.a, 14)), ' class="ms-swl' + (i ? '' : ' first') + (i === xs.length - 1 ? ' last' : '') + '"').replace(' style="', at);
       if (al.length) { var hid = BELL[m] ? '' : ' hidden';
