@@ -11,6 +11,7 @@
   black 최근 네 분기 가운데 순이익 흑자인 분기 수 · roc 4분기 영업이익 ÷ (자본총계 + 차입금) % · ey 4분기 영업이익 ÷ (시가총액 + 차입금 − 현금) %
   rev_yoy · op_yoy · ni_yoy 최근 분기가 한 해 전 같은 분기보다 몇 % — op_yoy · ni_yoy 는 한 해 전이 적자여도 늘었으면 + 줄었으면 −
   grow 4분기 순이익이 그 앞 4분기보다 몇 %(앞이 적자면 없음) · peg per ÷ grow(grow 가 0 이하면 없음)
+  gpa 4분기 매출총이익 ÷ 자산총계 % — 매출총이익을 따로 적는 회사만(금융 회사 등은 없음)
   score 재무 건전성 여덟 항목 점수(아래 SCORE) · dy 지난 1년 배당 ÷ 시가총액 %
   eps 올해 또는 다음 해 이익 전망 평균이 30일 전보다 몇 %(30일 전이 적자면 없음)
   buy 4분기 자사주 매입 금액 ÷ 시가총액 % · dup 4분기 배당 지급액이 한 해 전보다 이어서 늘어난 햇수(3년 치 자료라 0 ~ 2)
@@ -38,7 +39,7 @@ EPS_DAYS = 14                       # 이익 전망을 받은 지 이보다 오�
 ENOUGH = 0.5                        # 거래 대상 가운데 이 비율 넘게 재료가 있어야 고른다(재료가 통째로 빠진 날 목록이 흔들리지 않게)
 FIN = {"per": "주가수익비율", "pbr": "주가순자산비율", "opm": "영업이익률", "black": "흑자 분기", "roc": "자본수익률", "ey": "이익수익률",
        "rev_yoy": "분기 매출 증감", "op_yoy": "분기 영업이익 증감", "ni_yoy": "분기 순이익 증감", "grow": "순이익 성장률",
-       "peg": "주가수익비율 ÷ 성장률", "score": "재무 건전성 점수", "dy": "배당수익률", "newq": "새 실적 나온 지", "buy": "자사주 매입 비율", "dup": "배당이 늘어난 햇수"}
+       "peg": "주가수익비율 ÷ 성장률", "score": "재무 건전성 점수", "dy": "배당수익률", "newq": "새 실적 나온 지", "buy": "자사주 매입 비율", "dup": "배당이 늘어난 햇수", "gpa": "매출총이익 ÷ 자산"}
 WORDS = {**FIN, "eps": "이익 전망 한 달 변화", "good": "확정된 좋은 소식", "bad": "확정된 나쁜 소식"}
 ABOUT = 3                           # 기사 관련도 — 3 = 그 회사가 기사의 중심
 PRICE_NEWS = ("MARKET_STRUCTURE",)  # 가격 · 수급 이야기 — 사건이 아니다
@@ -277,6 +278,9 @@ class Facts:
         if name == "roc":
             op, eq, debt = s4(code, "opinc"), at(code, "equity"), at(code, "debt")
             return op / (eq + debt) * 100 if None not in (op, eq, debt) and eq + debt > 0 else None
+        if name == "gpa":
+            gp, a = s4(code, "gp"), at(code, "assets")
+            return gp / a * 100 if gp is not None and a and a > 0 else None
         if name == "grow":
             a, b = s4(code, "ni"), s4(code, "ni", 4)
             return (a / b - 1) * 100 if a is not None and b and b > 0 else None

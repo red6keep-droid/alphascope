@@ -114,6 +114,9 @@ def run(data, state, market, rules, fx, cal=market_calendar, board_of=T.Board, d
         other = board_of(data, "kr")
         other_codes = uni.get("kr") or (T.universe({"kr": other}, fx) or {}).get("kr") or []
 
+    if any(r["pick"].get("best") for r in rules):       # 두 나라 지수를 견주는 규칙이 있을 때만
+        board.others = {m: board_of(data, m) for m in ("kr", "us") if m != market}
+
     past = _lines(os.path.join(state, "records"))
     traded = {x["code"] for x in past if x["kind"] == "매수" and x["mkt"] == market}
     paid = dividends(market, board, day, traded, divs, cal)

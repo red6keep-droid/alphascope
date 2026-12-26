@@ -20,8 +20,10 @@
    pick 에 "rank": [["per", "low"], ["pbr", "low"]] 를 적으면 값마다 순위를 매겨 더한 값이 작은 순(sort 대신)
    pick 에 "sector_top": {"by": "flow20", "n": 2, "each": 3} 을 적으면 미국 업종 펀드 값이 큰 n개 업종(0 보다 큰 것만)에서 업종마다 시가총액이 큰 each 종목
    pick 에 "etf": {"kr": ["069500"], "us": ["SPY"]} 을 적으면 그 상장지수펀드를 먼저 담는다("top" 이 있으면 그 뒤에 종목도, 없으면 펀드만)
-   size {"kind": "mix", "etf": 35, "stock": 5} = 펀드 하나마다 내 돈의 35%, 종목 하나마다 5%
-   exit 줄에 "due": true 를 적으면 고르는 날에만 본다(한 달에 한 번 보는 규칙은 매도도 한 달에 한 번)
+   pick 의 "etf" 에 "best": 230 을 같이 적으면 두 나라 지수의 230거래일 수익률(지난달 마지막 거래일까지)을 견줘 높은 쪽 펀드 하나만 — 둘 다 0 이하면 현금.
+     고른 나라는 한 달 동안 그대로다. 갈아탈 때는 앞의 펀드가 매도된 다음 정산 날에 매수 주문을 낸다(달러는 원화로 바꾸는 주문을 같이)
+  size {"kind": "mix", "etf": 35, "stock": 5} = 펀드 하나마다 내 돈의 35%, 종목 하나마다 5%
+   exit 줄에 "due": true 를 적으면 고르는 날에만 본다(한 달에 한 번 보는 규칙은 매도도 한 달에 한 번). 이렇게 전부 매도한 자리는 그날 고른 종목으로 채운다
    each = 나라마다 이 종목 수까지(max 는 두 나라를 합친 수)
    lead = "us" 이면 미국 정산 때 그날 미국 업종을 보고 markets 의 한국 종목을 주문한다(다음 한국 거래일 종가에 체결)
    size 더: {"kind": "goal", "step": 원} 종목마다 목표 평가 금액이 처음 매수한 달부터 달마다 step 씩 늘어남 — 모자라면 매수, 넘치면 매도(trim)
@@ -85,6 +87,7 @@ class Board:
         self.bench = _load(os.path.join(self.dir, "bench.json")) or {}
         self._files = {}
         self.etf = {}           # {코드: 종목 파일 꼴} — 상장지수펀드 종가(bot_facts.etf_files), 펀드를 담는 규칙이 있을 때 실행이 붙인다
+        self.others = {}        # {다른 시장: Board} — 두 나라 지수를 견주는 규칙(best)이 있을 때 실행이 붙인다
         self.facts = None       # bot_facts.Facts — 재무 · 전망 · 소식 값을 쓰는 규칙이 있을 때 실행이 붙인다
 
     def file(self, code):
@@ -244,6 +247,41 @@ def gate(rule, board):
     return None if v is None else OPS[g["op"]](v, g["value"])
 
 
+def best_market(rule, board, cal):
+    """두 나라 지수의 N거래일 수익률(지난달 마지막 거래일 종가까지) → (높은 나라 — 둘 다 0 이하면 None, {나라: %}). 종가 줄이 모자라거나 늦으면 None."""
+    n, first, got = rule["pick"]["best"], f"{board.day[:7]}-01", {}
+    end = (dt.date.fromisoformat(first) - dt.timedelta(days=1)).isoformat()
+    for m in rule["markets"]:
+        b = board if m == board.m else board.others.get(m)
+        f = (b.bench.get(BENCH.get(m, "KOSPI")) if b else None) or {}
+        if not f.get("d0"):
+            return None
+        off = (dt.date.fromisoformat(cal.on_or_before(m, end)) - dt.date.fromisoformat(f["d0"])).days
+        if off not in f["dd"] or f["dd"].index(off) < n:
+            return None
+        i = f["dd"].index(off)
+        got[m] = (f["px"][i] / f["px"][i - n] - 1) * 100
+    top = max(got, key=got.get)
+    return (top if got[top] > 0 else None), got
+
+
+def best_orders(rule, wallet, board, equity, fx, cal, waiting):
+    """두 나라 가운데 한 펀드만 담는 규칙의 주문."""
+    m, etf = board.m, rule["pick"]["etf"]
+    code, found = etf[m][0], best_market(rule, board, cal)
+    if not found or not board.fresh(code) or waiting:
+        return []
+    top, got = found
+    memo = " · ".join(f"{'한국' if k == 'kr' else '미국'} 지수 {rule['pick']['best']}거래일 {v:+.1f}%" for k, v in got.items())
+    if code in wallet["pos"]:
+        return [] if top == m else [{"mkt": m, "code": code, "side": "sell", "qty": wallet["pos"][code]["qty"], "why": memo}]
+    if top != m or wallet["pos"]:       # 다른 나라 펀드가 아직 매도되지 않았으면 다음 정산 날로
+        return []
+    qty = int(equity * rule["size"]["etf"] / 100 // (board.file(code)["c"] * (fx if m == "us" else 1)))
+    swap = [{"side": "fx", "from": "usd", "amt": wallet["usd"], "why": memo}] if m == "kr" and wallet["usd"] > 0 else []
+    return swap + [{"mkt": m, "code": code, "side": "buy", "qty": qty, "why": memo, "etf": True}] if qty > 0 else []
+
+
 def tax_day(day, cal):
     """세금 전략을 보는 날 — 12월 셋째 월요일부터 첫 미국 거래일(다음 거래일 체결 · 그 뒤 2거래일 결제가 그해 안에 든다)."""
     d = dt.date(int(day[:4]), 12, 1)
@@ -306,6 +344,8 @@ def lacks(rule, board, codes, lead=None):
     """고를 재료가 빠졌나 — 까닭 한 줄 또는 None. 빠진 날은 새로 고르지도, 목록에서 빠졌다고 매도하지도 않는다."""
     if any(not board.fresh(c) for c in (rule["pick"].get("etf") or {}).get(board.m) or []):
         return "상장지수펀드 종가 없음"
+    if rule["pick"].get("best") and not best_market(rule, board, S._calendar()):
+        return "두 나라 지수 종가 줄이 모자람"
     if not needs_facts(rule):
         return None
     if "sector_top" in rule["pick"]:
@@ -380,7 +420,7 @@ def make_orders(rule, wallet, board, day, fx, codes, cal, lead=None):
     rate = fx if m == "us" else 1
     held = {c: p for c, p in wallet["pos"].items() if p["mkt"] == m}
     waiting = {o["code"] for o in wallet["orders"] if o.get("code")}
-    orders, selling = [], set()
+    orders, selling, freed = [], set(), set()       # freed = 고르는 날에 전부 매도하는 종목 — 그 자리에 오늘 고른 종목을 넣는다
 
     def sell(code, qty, memo, mark=None):
         if code not in waiting and code not in selling and qty > 0:
@@ -388,6 +428,8 @@ def make_orders(rule, wallet, board, day, fx, codes, cal, lead=None):
             orders.append({"mkt": m, "code": code, "side": "sell", "qty": qty, "why": memo, **({"mark": mark} if mark else {})})
 
     equity = S.value(wallet, fx)["equity"]
+    if rule["pick"].get("best"):
+        return best_orders(rule, wallet, board, equity, fx, cal, wallet["orders"])
     is_open = gate(rule, board)
     today = not lead and due(rule, m, day, wallet["start"], cal, first=m not in wallet["done"])
     for code, p in held.items() if not lead else ():
@@ -398,6 +440,7 @@ def make_orders(rule, wallet, board, day, fx, codes, cal, lead=None):
         for ex in rule.get("exit") or []:
             if (ex.get("if") and not p.get(ex["if"])) or (ex.get("due") and not today):
                 continue
+            before = code in selling
             if ex["kind"] == "gate" and is_open is False:
                 sell(code, p["qty"], "지수가 조건 아래")
             elif ex["kind"] == "fails":
@@ -415,6 +458,8 @@ def make_orders(rule, wallet, board, day, fx, codes, cal, lead=None):
                 v = board.value(code, ex["name"])
                 if v is not None and OPS[ex["op"]](v, ex["value"]):
                     sell(code, p["qty"], fact(ex["name"], v))
+            if ex.get("due") and not before and code in selling and orders[-1]["qty"] == p["qty"]:
+                freed.add(code)
         add = rule.get("add")
         if add and is_open and chg <= -add["drop"] and p.get("adds", 0) < add["times"] and code not in waiting | selling:
             price = c * rate
@@ -449,9 +494,9 @@ def make_orders(rule, wallet, board, day, fx, codes, cal, lead=None):
 
     size = rule["size"]
     share = (rule.get("alloc") or {}).get(m, 1 / len(rule["markets"]))
-    room = (rule.get("max") or 10 ** 6) - len(set(wallet["pos"]) | waiting)
+    room = (rule.get("max") or 10 ** 6) - len((set(wallet["pos"]) | waiting) - freed)
     if rule.get("each"):
-        here = set(held) | {o["code"] for o in wallet["orders"] if o.get("mkt") == m}
+        here = (set(held) | {o["code"] for o in wallet["orders"] if o.get("mkt") == m}) - freed
         room = min(room, rule["each"] - len(here))
     level = None
     if size["kind"] == "calm":
