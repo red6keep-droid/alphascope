@@ -214,21 +214,25 @@
     if (e && dday(e) <= 10) o.push(['e' + e, '<span style="' + RW + '">' + pill('area', '실적 발표') + '<span style="' + T + '">' + md(e) + '(' + '일월화수목금토'.charAt(new Date(e + 'T00:00:00Z').getUTCDay()) + ')</span></span>']);
     return o;
   }
-  /* 종목 줄 = 넘겨보기(mock_my_stocks.stock_rows swipe · SWIPE_CSS) — 왼쪽 칸 고정, 오른쪽은 지금 가격(추세 · 오늘 등락 / 종가) → 밀면 내 수익(수익률 / 수익금) */
+  /* 종목 줄 = 넘겨보기(mock_my_stocks.swipe_card · SWIPE_CSS 와 같은 꼴) — 왼쪽 칸 · 알림 내용은 밀리는 상자 밖(고정), 오른쪽은 지금 가격(추세 · 오늘 등락 / 종가) → 밀면 내 수익(수익률 / 수익금) */
   function usdS(v, px, ratio) { return '<span style="font-size:' + Math.round(px * (ratio || .8)) + 'px;vertical-align:1px;">$</span>' + n2(v); }
   function rows(m) {
-    var TOP = 'display:flex;align-items:center;gap:8px;font-size:14px;line-height:22px;';
-    return '<div data-cards="1" class="ms-swc" style="margin:0;" aria-label="옆으로 밀면 내 수익"><span data-grid="2" style="' + K.multi + '">' + H.h.filter(function (x) { return x.m === m; }).map(function (x, i) {
-      var r = row(x), right, sep = i ? K.sep : '', al = alerts(x), f = F[x.m + x.t];
+    var TOP = 'display:flex;align-items:center;gap:8px;font-size:14px;line-height:22px;', xs = H.h.filter(function (x) { return x.m === m; }), inner = '<span class="ms-swb"></span>', over = '';
+    xs.forEach(function (x, i) {
+      var r = row(x), al = alerts(x), f = F[x.m + x.t], gr = 2 * i + 1, at = ' data-row-link="1" data-href="' + esc(href(x)) + '" style="grid-row:' + gr + ';', cell = function (k, h) { return '<span' + at + '" class="ms-swg ' + k + '">' + h + '</span>'; };
+      if (i) inner += '<span class="ms-sws" style="grid-row:' + gr + ';"></span>';
       if (r) { var g = (r.p - x.a) * x.q, up = f && f.ma > 0 ? r.p > f.ma : null, c = r.r > 0 ? UP : r.r < 0 ? DN : '#111';
-        right = '<span class="ms-swg now"><span style="' + TOP + '">' + (up == null ? '' : ud(up ? 1 : -1, up ? '상승추세' : '하락추세', 14)) + (r.r == null ? '' : ud(r1(r.r), Math.abs(r.r).toFixed(1) + '%', 14)) + '</span>' +
-          '<span style="font-size:16px;line-height:24px;color:' + c + ';font-family:var(--num);">' + (m === 'us' ? usdS(r.p, 16) : wonH(r.p, 16)) + '</span></span>' +
-          '<span class="ms-swg mine"><span style="' + TOP + '">' + ud(g, Math.abs((r.p - x.a) / x.a * 100).toFixed(1) + '%', 14) + '</span>' +
-          '<span style="font-size:16px;line-height:24px;">' + (m === 'us' && !FX ? '' : ud(g, wonH(krw(m, g), 16), 16, true)) + '</span></span>';
-      } else right = '<span class="ms-swg now"><span style="font-size:14px;line-height:20px;color:' + NOTE + ';">종가 없음</span></span><span class="ms-swg mine"></span>';
-      return '<span style="display:block;padding:19px 12px;' + sep + '"><span data-row-link="1" data-href="' + esc(href(x)) + '" style="' + K.row.replace(/padding:[^;]+;/, '').replace('gap:12px;', 'gap:0;') + '">' + left(x, qty(x.q) + '주 · ' + (m === 'us' ? usdS(x.a, 14, .86) : wonH(x.a, 14)), ' class="ms-swl"') + right + '</span>' +
-        (al.length ? '<span data-alert="1"' + (BELL[m] ? '' : ' hidden') + ' style="display:block;margin:12px 0 5px 0;padding:9px;background:#F8FAFC;border:1px solid #E2E8F0;border-radius:8px;white-space:normal;"><span style="display:flex;flex-direction:column;gap:10px;">' + al.map(function (a) { return a[1]; }).join('') + '</span></span>' : '') + '</span>';
-    }).join('') + '</span></div>';
+        inner += cell('now', '<span style="' + TOP + '">' + (up == null ? '' : ud(up ? 1 : -1, up ? '상승추세' : '하락추세', 14)) + (r.r == null ? '' : ud(r1(r.r), Math.abs(r.r).toFixed(1) + '%', 14)) + '</span>' +
+          '<span style="font-size:16px;line-height:24px;color:' + c + ';font-family:var(--num);">' + (m === 'us' ? usdS(r.p, 16) : wonH(r.p, 16)) + '</span>') +
+          cell('mine', '<span style="' + TOP + '">' + ud(g, Math.abs((r.p - x.a) / x.a * 100).toFixed(1) + '%', 14) + '</span>' +
+          '<span style="font-size:16px;line-height:24px;">' + (m === 'us' && !FX ? '' : ud(g, wonH(krw(m, g), 16), 16, true)) + '</span>');
+      } else inner += cell('now', '<span style="font-size:14px;line-height:20px;color:' + NOTE + ';">종가 없음</span>') + cell('mine', '');
+      over += left(x, qty(x.q) + '주 · ' + (m === 'us' ? usdS(x.a, 14, .86) : wonH(x.a, 14)), ' class="ms-swl' + (i ? '' : ' first') + (i === xs.length - 1 ? ' last' : '') + '"').replace(' style="', at);
+      if (al.length) { var hid = BELL[m] ? '' : ' hidden';
+        inner += '<span data-alert="1"' + hid + ' class="ms-swt" style="grid-row:' + (gr + 1) + ';"></span>';
+        over += '<span data-alert="1"' + hid + ' class="ms-swa" style="grid-row:' + (gr + 1) + ';"><span style="display:flex;flex-direction:column;gap:10px;">' + al.map(function (a) { return a[1]; }).join('') + '</span></span>'; }
+    });
+    return '<div data-cards="1" class="ms-sw" style="margin:0;" aria-label="옆으로 밀면 내 수익"><div class="ms-swc" style="grid-row:1/span ' + (2 * xs.length) + ';"><div class="ms-swk">' + inner + '</div></div>' + over + '</div>';
   }
   function closeDay(m) { var d = (L[m] || {}).d; if (!d) return ''; var t = new Date(d + 'T00:00:00Z'); if (m === 'us') t.setUTCDate(t.getUTCDate() + 1); return md(t.toISOString().slice(0, 10)) + ' 종가'; }   // 한국 날짜 — 미국 장은 다음 날 새벽에 끝남(design_kit.kst_close_day)
 
