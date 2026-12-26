@@ -169,7 +169,7 @@
     if (V === 'edit') return lead + order().filter(function (m) { return H.h.some(function (x) { return x.m === m; }); }).map(function (m) { return tab(m === 'us' ? '미국 종목' : '한국 종목', 'my-ed-' + m); }).join('') + tab('보유 현금', 'my-cash');
     if (V === 'news') return lead + tab('뉴스', 'my-news') + tab('일정', 'my-sched');
     if (V) return lead + '<div id="my-' + V + '"></div>';
-    return lead + tab('보유 종목', 'my-hold', H.h.length ? null : K.hero) + tab('투자 분석', 'my-report') + '<div id="as-lists"></div><span class="sl-title-day" hidden></span>' + tab('관심 종목', 'sl-watch') + tab('내가 쓴 글', 'my-posts');
+    return lead + tab('보유종목', 'my-hold', H.h.length ? null : K.hero) + tab('투자분석', 'my-report') + '<div id="as-lists"></div><span class="sl-title-day" hidden></span>' + tab('관심종목', 'sl-watch') + tab('내가 쓴 글', 'my-posts');
   }
   R.innerHTML = skeleton();
 

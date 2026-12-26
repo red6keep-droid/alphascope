@@ -1703,9 +1703,9 @@ def page(held, by_name, signed, has_watch, mode="view", swipe=False):
     # 빈 머리 표시 — 테마 탭 장치는 `첫 data-cards/data-lead 부터 첫 h2 전까지`를 첫 탭 머리로 옮긴다(종목 모아보기와 같은 까닭).
     # 없으면 보유 종목이 빈 화면일 때 관심 탭의 숨은 목록 칸이 첫 data-cards 로 잡혀 관심 탭 내용이 보유 종목 탭으로 끌려갔다
     return (mc.CSS + '<span data-lead="1" hidden></span>'
-            + dk.section("보유 종목", hold_tab(held, swipe), tab="보유 종목", one_line=True)
-            + dk.section("투자 분석", analysis_tab(held), tab="투자 분석", one_line=True)   # 보유 종목 매수 · 매도 기록에서 센 거래 습관 = 모의투자 성적표와 같은 부품 (12-19 사용자)
-            + dk.section("관심 종목", watch_tab(has_watch), tab="관심 종목", one_line=True)
+            + dk.section("보유종목", hold_tab(held, swipe), tab="보유종목", one_line=True)
+            + dk.section("투자분석", analysis_tab(held), tab="투자분석", one_line=True)   # 보유 종목 매수 · 매도 기록에서 센 거래 습관 = 모의투자 성적표와 같은 부품 (12-19 사용자)
+            + dk.section("관심종목", watch_tab(has_watch), tab="관심종목", one_line=True)
             + dk.section("내가 쓴 글", posts_tab(signed), tab="내가 쓴 글", one_line=True))   # 내 전망 · 모의투자 · 뉴스 = 따로 페이지, 하단 MY 메뉴로 (12-16 사용자)
 
 
