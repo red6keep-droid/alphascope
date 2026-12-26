@@ -141,7 +141,7 @@
    "group": "value",
    "name": "우량주 장기 투자",
    "by": "워런 버핏",
-   "one": "이익을 꾸준히 많이 남기는 회사를 달마다 매수하고 매도하지 않습니다.",
+   "one": "이익을 꾸준히 많이 남기는 회사를 달마다 매수하고, 적자가 나기 전에는 매도하지 않습니다.",
    "what": "이익을 꾸준히 많이 남기는 회사를 적당한 가격에 매수해 오래 보유하는 방법입니다. 가격이 싼 회사를 찾는 가치 투자에서 나왔지만, 싼 가격보다 회사의 질을 먼저 봅니다.",
    "who": "워런 버핏이 버크셔 해서웨이 주주 서한에서 여러 해에 걸쳐 설명한 방식으로 알려져 있습니다. 버핏은 벤저민 그레이엄의 제자입니다.",
    "basis": [
@@ -196,7 +196,7 @@
    "pro": "숫자 두 개와 순위만으로 정해져 판단이 끼어들 틈이 없습니다. 한 해에 한 번만 매매합니다.",
    "con": "회계 숫자는 지난 일입니다. 일회성 이익으로 순위가 높아진 회사가 섞입니다. 책이 내놓은 수익률은 지은이가 직접 계산한 것이고, 뒤에 다른 사람이 다시 계산한 수익률은 그보다 낮았다고 알려져 있습니다.",
    "bad": "",
-   "diff": "책은 금융 회사와 전기 · 가스 회사를 빼고 20 ~ 30종목을 담는 것으로 알려져 있고, Newfact 캐릭터는 시가총액이 큰 회사 가운데 나라마다 다섯 곳을 담습니다.",
+   "diff": "책은 20 ~ 30종목을 담는 것으로 알려져 있고, Newfact 캐릭터는 시가총액이 큰 회사 가운데 나라마다 다섯 곳을 담습니다.",
    "study": [
     "b10"
    ],
@@ -204,7 +204,7 @@
     "Greenblatt, J. (2005). The Little Book That Beats the Market. John Wiley & Sons. (한국어판 『주식시장을 이기는 작은 책』 · 책 본문은 읽지 못했고 2차 자료로 확인)"
    ],
    "spec": [
-    "한국과 미국에서 자본수익률 순위와 이익수익률 순위를 더한 값이 가장 좋은 5종목씩",
+    "금융 회사와 전기 · 가스 회사를 뺀 한국과 미국 회사 가운데 자본수익률 순위와 이익수익률 순위를 더한 값이 가장 좋은 5종목씩",
     "해마다 1월 첫 거래일",
     "종목마다 자산의 10%",
     "1년 뒤 다음 고르기에서 빠지면 매도",
@@ -297,7 +297,7 @@
    "group": "value",
    "name": "재무 건전성 점수 투자",
    "by": "조지프 피오트로스키",
-   "one": "재무제표 아홉 항목에 점수를 매겨 높은 회사 열 곳을 한 해 동안 보유합니다.",
+   "one": "재무제표 여덟 항목에 점수를 매겨 높은 회사 열 곳을 한 해 동안 보유합니다.",
    "what": "회사의 재무제표에서 아홉 가지를 확인해 하나에 1점씩 주고, 점수가 높은 회사를 매수하는 방법입니다. 이익이 나는지, 빚이 줄었는지, 이익률이 나아졌는지 같은 항목입니다.",
    "who": "미국의 회계학자 조지프 피오트로스키가 2000년 논문에서 내놓았습니다.",
    "basis": [
@@ -309,7 +309,7 @@
    "pro": "공개된 재무제표만으로 누구나 같은 점수를 낼 수 있습니다. 싼 주식 가운데 사정이 나빠서 싼 회사를 걸러 냅니다.",
    "con": "재무제표는 석 달에 한 번 나오고 지난 일을 적습니다. 논문은 효과가 작은 회사, 거래가 적은 회사, 증권사 분석가가 다루지 않는 회사에 몰려 있었다고 적었습니다. 큰 회사에서는 차이가 작을 수 있습니다.",
    "bad": "",
-   "diff": "논문은 가격이 낮게 매겨진 회사 안에서 점수를 매겼고, Newfact 캐릭터는 시가총액이 큰 회사 전체에서 점수를 매깁니다.",
+   "diff": "논문은 가격이 낮게 매겨진 회사 안에서 아홉 항목을 매겼고, Newfact 캐릭터는 시가총액이 큰 회사 전체에서 여덟 항목을 매깁니다.",
    "study": [
     "b10",
     "b8"
@@ -318,7 +318,7 @@
     "Piotroski, J. D. (2000). Value Investing: The Use of Historical Financial Statement Information to Separate Winners from Losers. Journal of Accounting Research 38(Supplement), 1–41. (초록 읽음 · 아홉 항목은 2차 자료로 확인)"
    ],
    "spec": [
-    "한국과 미국에서 재무제표 아홉 항목 점수가 가장 높은 5종목씩(점수가 같으면 시가총액이 큰 순)",
+    "한국과 미국에서 재무제표 여덟 항목 점수가 가장 높은 5종목씩(점수가 같으면 시가총액이 큰 순)",
     "해마다 11월 첫 거래일",
     "종목마다 자산의 10%",
     "다음 해 고르기에서 빠지면 매도",
@@ -418,8 +418,8 @@
    "group": "value",
    "name": "이익 전망 상향 투자",
    "by": "",
-   "one": "증권사 평균 목표가가 한 달 전보다 5% 넘게 올라간 종목을 매수합니다.",
-   "what": "스스로 분석하지 않고 증권사 분석가의 판단을 따르는 방법입니다. 분석가들이 목표가를 올린 종목을 매수하고, 내리면 매도합니다.",
+   "one": "증권사 이익 전망 평균이 한 달 전보다 5% 넘게 올라간 종목을 매수합니다.",
+   "what": "스스로 분석하지 않고 증권사 분석가의 판단을 따르는 방법입니다. 분석가들이 이익 전망을 올린 종목을 매수하고, 내리면 매도합니다.",
    "who": "따로 만든 사람은 없습니다. 분석가 의견을 따르면 수익이 나는지는 1996년 켄트 워맥, 2003년 알론 브라브와 루번 레하비의 논문이 다뤘습니다.",
    "basis": [
     [
@@ -432,7 +432,7 @@
     ]
    ],
    "pro": "브라브와 레하비의 기록대로 목표가가 바뀔 때 주가가 움직였습니다. 회사를 직접 분석할 시간이 없어도 됩니다.",
-   "con": "바버와 동료들의 기록대로라면 거래 비용을 빼고 남는 것이 없습니다. 목표가는 평균적으로 주가보다 높게 잡혀 있습니다.",
+   "con": "바버와 동료들의 기록대로라면 거래 비용을 빼고 남는 것이 없습니다. 분석가의 목표가는 평균적으로 주가보다 높게 잡혀 있었습니다.",
    "bad": "",
    "diff": "",
    "study": [
@@ -441,17 +441,18 @@
    "refs": [
     "Brav, A. & Lehavy, R. (2003). An Empirical Analysis of Analysts' Target Prices: Short-term Informativeness and Long-term Dynamics. Journal of Finance 58(5), 1933–1967.",
     "Barber, B., Lehavy, R., McNichols, M., Trueman, B. (2001). Can Investors Profit from the Prophets? Journal of Finance 56(2), 531–563.",
-    "Womack, K. L. (1996). Do Brokerage Analysts' Recommendations Have Investment Value? Journal of Finance 51(1), 137–167."
+    "Womack, K. L. (1996). Do Brokerage Analysts' Recommendations Have Investment Value? Journal of Finance 51(1), 137–167.",
+    "Chan, L. K. C., Jegadeesh, N., Lakonishok, J. (1996). Momentum Strategies. Journal of Finance 51(5), 1681–1713."
    ],
    "spec": [
-    "증권사 평균 목표가가 한 달 전보다 5% 넘게 올라간 종목",
+    "증권사 이익 전망 평균이 한 달 전보다 5% 넘게 올라간 종목",
     "날마다 확인",
     "종목마다 자산의 5%, 20종목까지",
-    "평균 목표가가 한 달 전보다 내려가면 매도",
+    "이익 전망이 한 달 전보다 내려가면 매도",
     "가격 기준 없음",
     "한 달 ~ 몇 달 · 한 달에 몇 번",
     "조건이 맞을 때마다 나눠 넣음",
-    "가격이 하락해도 목표가가 내려갈 때까지 보유합니다"
+    "가격이 하락해도 이익 전망이 내려갈 때까지 보유합니다"
    ],
    "freq": "보통",
    "stop": "다른 기준"
@@ -525,7 +526,7 @@
     "Tetlock, P. C. (2007). Giving Content to Investor Sentiment: The Role of Media in the Stock Market. Journal of Finance 62(3), 1139–1168."
    ],
    "spec": [
-    "그날 확정된 좋은 사실이 나온 종목",
+    "그날 확정된 좋은 사실이 나온 종목(가격 · 수급 기사와 의견 글은 뺌)",
     "소식이 나온 다음 거래일",
     "종목마다 자산의 3%, 20종목까지",
     "10거래일 뒤 매도",
@@ -623,7 +624,7 @@
    "group": "price",
    "name": "이동평균 교차 매매",
    "by": "",
-   "one": "20일 평균이 60일 평균 위로 올라가면 매수, 아래로 내려가면 매도합니다.",
+   "one": "20일 평균이 60일 평균 위로 가면 매수, 아래로 가면 매도합니다.",
    "what": "짧은 기간의 평균 가격이 긴 기간의 평균 가격을 아래에서 위로 넘어서면 매수하고, 위에서 아래로 내려가면 매도하는 방법입니다. 위로 넘어서는 것을 골든크로스라고 부릅니다.",
    "who": "차트 책에 빠지지 않고 나오는 오래된 방법입니다. 1992년 윌리엄 브록과 동료들이 약 90년 자료로 시험한 논문이 널리 인용됩니다.",
    "basis": [
@@ -974,7 +975,7 @@
    "refs": [
     "De Bondt, W. F. M. & Thaler, R. (1985). Does the Stock Market Overreact? Journal of Finance 40(3), 793–805.",
     "Loughran, T. & Ritter, J. R. (1996). Long-Term Market Overreaction: The Effect of Low-Priced Stocks. Journal of Finance 51(5). (드 본트 · 세일러 논문의 24.6%와 1월 쏠림을 인용한 후속 논문)",
-        "Dreman, D. (1979). Contrarian Investment Strategy. Random House.",
+    "Dreman, D. (1979). Contrarian Investment Strategy. Random House.",
     "Wilder, J. W. (1978). New Concepts in Technical Trading Systems. Trend Research."
    ],
    "spec": [
@@ -1017,7 +1018,8 @@
    ],
    "refs": [
     "Lehmann, B. N. (1990). Fads, Martingales, and Market Efficiency. Quarterly Journal of Economics 105(1), 1–28.",
-    "Avramov, D., Chordia, T., Goyal, A. (2006). Journal of Finance 61(5), 2365–2394."
+    "Avramov, D., Chordia, T., Goyal, A. (2006). Liquidity and Autocorrelations in Individual Stock Returns. Journal of Finance 61(5), 2365–2394.",
+    "Chan, W. S. (2003). Stock price reaction to news and no-news: drift and reversal after headlines. Journal of Financial Economics 70(2), 223–260."
    ],
    "spec": [
     "그날 5% 넘게 하락한 종목 가운데 한국과 미국에서 가장 크게 하락한 2종목씩",
@@ -1134,7 +1136,8 @@
    ],
    "refs": [
     "Sharpe, W. F. (1991). The Arithmetic of Active Management. Financial Analysts Journal 47(1), 7–9.",
-    "Bogle, J. C. (2007). The Little Book of Common Sense Investing. Wiley. (한국어판 『모든 주식을 소유하라』)"
+    "Bogle, J. C. (2007). The Little Book of Common Sense Investing. Wiley. (한국어판 『모든 주식을 소유하라』)",
+    "Bessembinder, H. (2018). Do Stocks Outperform Treasury Bills? Journal of Financial Economics 129(3), 440–457."
    ],
    "spec": [
     "한국과 미국에서 시가총액이 가장 큰 20종목씩",
@@ -1297,7 +1300,8 @@
     "b2"
    ],
    "refs": [
-    "Moreira, A., Muir, T. (2017). Volatility-Managed Portfolios. Journal of Finance 72(4), 1611–1644. (초록 읽음)"
+    "Moreira, A., Muir, T. (2017). Volatility-Managed Portfolios. Journal of Finance 72(4), 1611–1644. (초록 읽음)",
+    "김민기 (2022). 개인투자자 신용융자거래 현황과 특징 분석 및 시사점. 자본시장연구원 이슈보고서 22-01."
    ],
    "spec": [
     "한국에서 시가총액이 가장 큰 10종목",

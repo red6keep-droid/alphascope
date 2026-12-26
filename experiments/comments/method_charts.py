@@ -64,9 +64,12 @@ def line(title, p, days, cap="", refs=(), name="가격", unit="원", vrange=None
     vrange = vrange or room(*p, *(x for _, v, _ in refs for x in (v if isinstance(v, list) else [v]) if x is not None))
     series = [(name, fill, dk.CHART_MAIN, "solid")]
     for nm, v, c in refs:
+        if isinstance(v, list) and nm.endswith("평균"):   # 평균선은 계단이 아니라 이어진 선
+            series.append((nm, [v[i // k] + (v[min(i // k + 1, len(v) - 1)] - v[i // k]) * (i % k) / k for i in range(n)], c, "guide"))
+            continue
         series.append((nm, [v[i // k] for i in range(n)] if isinstance(v, list) else [v] * n, c, "stepdash" if isinstance(v, list) else "guide"))
     marks = [i * k for i in days if i != len(p) - 1]
-    tone = {i * k: EMPH[nm] if EMPH[nm] != "#111" else dk.CHART_MAIN for i, nm in days.items()}   # 점 · 값 = 매수 빨강 · 손절과 매도 파랑
+    tone = {i * k: EMPH[nm] if EMPH.get(nm, "#111") != "#111" else dk.CHART_MAIN for i, nm in days.items()}   # 점 · 값 = 매수 빨강 · 손절과 매도 파랑
     spans, buy = [], None   # 보유 구간 = 한 색: 매수보다 낮은 가격에 매도하면 파랑, 상승해서 매도하거나 보유 중이면 빨강
     for i, nm in sorted(days.items()):
         if nm == "매수":
@@ -77,7 +80,7 @@ def line(title, p, days, cap="", refs=(), name="가격", unit="원", vrange=None
     if buy is not None and buy < len(p) - 1:
         spans.append((buy * k, n - 1, dk.UP))
         tone[n - 1] = dk.UP
-    return fig(title, dk.trend_card("", labels, series, lambda v: f"{v:,.0f}", legend_note=f"단위 : {unit}", bare=True, legend_plain=True, marks=marks, emph=EMPH, spans=spans, mark_tone=tone, vrange=vrange,
+    return fig(title, dk.trend_card("", labels, series, lambda v: f"{v:,.0f}", legend_note=f"단위 : {unit}", bare=True, legend_plain=True, marks=marks, emph={**EMPH, **{nm: "#111" for nm in [*days.values(), *(x[0] for x in refs)] if nm not in EMPH}}, spans=spans, mark_tone=tone, vrange=vrange,
                                     marks_below=[i * k for i in days if 0 < i < len(p) - 1 and p[i] < p[i - 1]]), cap)
 
 
@@ -86,7 +89,8 @@ def cols(title, vals, cap="", names=None, unit="%"):
     C = RC._cards()
     sign = unit == "%"
     chart = C.col_chart([(names[i] if names else str(i + 1), [v]) for i, v in enumerate(vals)], [C.sign_bg if sign else C.amber], [C.sign_fg if sign else (lambda v: "#111")],
-                        fmt=lambda v: (f"{v:+d}" if sign else f"{v:,d}").replace("-", "−"))
+                        fmt=lambda v: (f"{v:+g}" if sign else f"{v:,g}").replace("-", "−"))
+    chart = re.sub(r">(−?\d{4,})<", lambda m: f">{int(m.group(1).replace('−', '-')):,}<".replace("-", "−"), chart)   # 세로축 숫자 쉼표
     unit_html = f'<span style="display:block;"><span style="white-space:nowrap;">단위 : {unit}</span></span>'
     return fig(title, dk.legend_top(chart, unit_html), cap)
 
@@ -98,6 +102,19 @@ def vbars(title, rows, cap="", unit="원"):
     chart = C.col_chart([(nm, [v]) for nm, v, _ in rows], [lambda v: C.amber(v) if v in main else C.gray(v)], [lambda v: "#111"], fmt=lambda v: f"{v:,.0f}")
     chart = re.sub(r">(\d{4,})<", lambda m: f">{int(m.group(1)):,}<", chart)   # 세로축 숫자 쉼표
     return fig(title, dk.legend_top(chart, f'<span style="display:block;"><span style="white-space:nowrap;">단위 : {unit}</span></span>'), cap)
+
+
+def pair(title, names, a, b, cap="", ends=("처음", "지금"), unit="", mids=None):
+    """두 선 견주기 — 첫 선이 주인공(주황), 둘째는 청록. a · b = 같은 개수의 값, ends = 가로축 양 끝 이름, mids = {순번: 가로축 이름}."""
+    assert len(a) == len(b)
+    k = -(-(DENSE - 1) // (len(a) - 1))
+    fill = lambda p: [p[i // k] + (p[min(i // k + 1, len(p) - 1)] - p[i // k]) * (i % k) / k for i in range((len(p) - 1) * k + 1)]   # noqa: E731
+    labels = [""] * ((len(a) - 1) * k + 1)
+    for i, nm in {0: ends[0], len(a) - 1: ends[1], **(mids or {})}.items():
+        labels[i * k] = nm
+    inner = dk.trend_card("", labels, [(names[0], fill(a), dk.CHART_MAIN, "solid"), (names[1], fill(b), dk.CHART_SERIES[1], "solid")], lambda v: f"{v:,.0f}",
+                          legend_note=f"단위 : {unit}" if unit else "", bare=True, emph={n: "#111" for n in (*names, *(mids or {}).values())}, vrange=room(*a, *b))
+    return fig(title, inner, cap)
 
 
 def hbars(title, rows, cap=""):
@@ -204,13 +221,8 @@ SCENES = {
 
 
 def _gap():
-    grow, val = [100, 106, 112, 110, 122, 131, 128, 145, 160, 172, 190], [100, 103, 101, 105, 102, 104, 98, 103, 101, 104, 102]
-    k = 3
-    fill = lambda p: [p[i // k] + (p[min(i // k + 1, len(p) - 1)] - p[i // k]) * (i % k) / k for i in range((len(p) - 1) * k + 1)]   # noqa: E731
-    a, b = fill(val), fill(grow)
-    labels = ["처음"] + [""] * (len(a) - 2) + ["10년 뒤"]
-    inner = dk.trend_card("", labels, [("가치주", a, dk.CHART_MAIN, "solid"), ("성장주", b, dk.CHART_SERIES[1], "solid")], lambda v: f"{v:,.0f}", bare=True, emph=EMPH, vrange=room(*a, *b))
-    return fig("가격 차이가 더 벌어질 때", inner, "처음 가격을 100으로 두고 견줬습니다. 가치주가 크게 하락하지 않아도, 성장주가 훨씬 빨리 상승하면 차이는 벌어집니다.")
+    return pair("가격 차이가 더 벌어질 때", ("가치주", "성장주"), [100, 103, 101, 105, 102, 104, 98, 103, 101, 104, 102], [100, 106, 112, 110, 122, 131, 128, 145, 160, 172, 190],
+                "처음 가격을 100으로 두고 견줬습니다. 가치주가 크게 하락하지 않아도, 성장주가 훨씬 빨리 상승하면 차이는 벌어집니다.", ends=("처음", "10년 뒤"))
 
 
 GAP_CAP = "나쁜 소식으로 값어치는 1,500원 줄었는데 가격은 3,200원 하락했습니다. 지나치게 하락한 1,700원이 되돌아오기를 기다립니다."

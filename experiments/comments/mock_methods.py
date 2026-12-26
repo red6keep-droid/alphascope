@@ -3,10 +3,10 @@
     python experiments/comments/mock_methods.py   → output/mock_methods.html
 
 한 파일에 두 화면: 목록(묶음 넷 · 투자법 30줄 — 이름(옆에 작은 회색으로 만든 사람) · 한 줄 규칙 · 꼬리표(매매 횟수 · 손절 기준) · 그 투자법을 쓰는 Newfact 캐릭터) → 줄을 누르면 투자법 한 페이지(#Newfact 캐릭터 id).
-투자법 한 페이지 = 30개 모두 같은 칸 · 같은 차례: `한눈에 보는 규칙` 카드 아홉 칸(종목 고르기 · 매수 시점 · 한 종목 비중 · 매도 기준 · 손절 기준 · 보유 기간 · 매매 횟수 · 자금 넣는 방식 · 하락할 때 하는 일)
-→ 무엇인가 → 누가 만들었나 → 근거 → 내세우는 점 → 약한 점 → 안 통했던 시기(확인한 자료가 있을 때만) → 이 투자법을 쓰는 Newfact 캐릭터(원래 방법과 다른 점) → 더 공부하기 → 자료 및 출처(강좌 `자료 및 한계` 꼴).
+투자법 한 페이지 = 30개 모두 이어 읽는 글: 정의 문단 → 한 줄 요약 → 어떻게 시작됐을까 → (재는 법) → 어떻게 매수하고 매도할까 → 왜 → 캐릭터 한마디 → 견주어 볼 질문 → 언제, 왜 힘들어질까 → 모의투자에는 이렇게 적용합니다
+→ `한눈에 보는 규칙` 카드 아홉 칸 → 이 투자법을 쓰는 Newfact 캐릭터 → 더 공부하기 → 자료 및 출처(강좌 `자료 및 한계` 꼴).
 Newfact 캐릭터의 성적은 싣지 않는다(성적은 Newfact 캐릭터 페이지 · 순위표).
-글 = methods.json 한 곳(바깥 책 · 논문이 적은 사실만), Newfact 캐릭터 이름 · 그림 = personas.json, 공부 편 주소 = course/published.json.
+글 = methods_sample/<id>.md, 이름 · 한 줄 요약 · 규칙 칸 · 출처 = methods.json, 그래프 = method_charts · method_scenes, Newfact 캐릭터 이름 · 그림 = personas.json, 공부 편 주소 = course/published.json.
 틀 · 줄 모양 = Newfact 캐릭터 인물 목업(mock_personas)과 같은 부품, 본문 = 강좌 글 모양(render_course). 인터넷 · AI 0.
 """
 import json
@@ -21,6 +21,7 @@ import mock_personas as MP  # noqa: E402
 sys.path.insert(0, os.path.join(HERE, ".."))
 import design_kit as dk  # noqa: E402
 import method_charts as MCH  # noqa: E402
+import method_scenes  # noqa: E402,F401  (그래프 자료를 MCH.SCENES 에 더한다)
 RC = MP.RC
 
 esc = MC.esc
@@ -31,6 +32,7 @@ PERSONA_PAGE = "mock_personas.html"
 # 목록 묶음 머리 · Newfact 캐릭터 줄 · 접기 안 표 — 나머지(줄 · 그림 · 목록 ↔ 한 페이지 바꾸기)는 mock_personas 의 pc- 부품 그대로
 CSS = """<style>
 .pm-sum,.pm-sum *,[data-course-char],[data-course-char] *{word-break:keep-all !important;}   /* 강조 카드 = 낱말 단위 줄바꿈 */
+.pc-text h2,.pc-text h2 span{word-break:keep-all !important;}   /* 소제목도 낱말 단위 */
 .pc-one [data-course-char]{flex-direction:row-reverse;}   /* 캐릭터 = 오른쪽 */
 .pc-one [data-course-char] > span:last-child{padding-left:8px;}
 .pc-text p,.pm-cr p,.mc-c span,.pm-note span{word-break:normal !important;}   /* 본문 · 규칙 카드 · 그래프 설명 = 글자 단위 줄바꿈 */
@@ -94,17 +96,6 @@ def row(m, p):
             f'<em>{phrases(MCH.updown(esc(m["one"]), 15))}</em><small>매매 {esc(m["freq"])} · {STOP_TAG[m["stop"]]} · {esc(p["name"])}</small></div></a>')
 
 
-def body_md(m):
-    """투자법 글 → 강좌 초안 문법."""
-    out = [f'# {m["name"]}', "", m["what"], "", "## 🤔 누가 만들었나", "", m["who"], "", "## 📏 근거", ""]
-    for src, said in m["basis"]:
-        out += [f"**{src}**", "", said, ""]
-    out += ['## 💡 내세우는 점', "", m["pro"], "", "## ⚖ 약한 점", "", m["con"]]
-    if m["bad"]:
-        out += ["", "## ⏳ 안 통했던 시기", "", m["bad"]]
-    return "\n".join(out)
-
-
 def dress_text(htm):
     """`[v] **제목.** 설명` 문단은 체크 아이콘 + 제목 줄 + 설명 줄."""
     icon = RC.icon_html("✅", "check").replace("vertical-align:-5px;margin-right:4px;", "")
@@ -112,10 +103,8 @@ def dress_text(htm):
 
 
 def draft_html(m, spec, summary):
-    """이어 읽는 글(methods_sample/<id>.md) — 있는 투자법만. `[[그림:이름]]` = method_charts 의 그래프, `[[규칙]]` = 여덟 칸 표 카드."""
+    """이어 읽는 글(methods_sample/<id>.md) — 30개 모두. `[[그림:이름]]` = method_charts 의 그래프, `[[규칙]]` = 여덟 칸 표 카드."""
     path = os.path.join(HERE, "methods_sample", f'{m["id"]}.md')
-    if not os.path.exists(path):
-        return ""
     with open(path, encoding="utf-8") as f:
         parts = re.split(r"\[\[(.+?)\]\]", f.read().replace("\n## ", "\n[[요약]]\n\n## ", 1))
     out = []
@@ -166,25 +155,16 @@ def one(m, p, doc, urls):
     """투자법 한 페이지."""
     hold = p.get("hold") or {}
     money = " · ".join(x for x in (f'보유 종목은 {hold["start"]}으로 시작' if hold.get("start") else "", hold.get("monthly", "")) if x)
-    diff = note(f'원래 방법과 다른 점 : {MCH.updown(esc(m["diff"]), 14)}')
     who = (f'{tail_h("person", "이 투자법을 쓰는 Newfact 캐릭터")}<a class="pm-who" href="{PERSONA_PAGE}#{esc(p["name"])}">{MP.persona_avatar(p)}'
            f'<span><b>{esc(p["name"])}</b><br>{p["age"]}세 · {esc(p["job"])}</span><i>캐릭터 보기 ›</i></a>'
-           + (note(esc(money)) if money else "")
-           + (diff if m["diff"] else ""))
-    _title, text = RC.render(body_md(m), {})
-    text = re.sub(r"<h[12][^>]*>.*?</h[12]>", "", text, count=1, flags=re.S) if text.lstrip().startswith("<h") else text   # 제목은 머리 칸이 맡는다
+           + (note(esc(money)) if money else ""))
     study = "".join(f'<a class="pm-study" href="{esc(urls.get(doc["study"][k][1], "#"))}">{study_name(doc["study"][k][0])}</a>' for k in m["study"])
     study = f'{tail_h("news", "더 공부하기")}{study}' if study else ""
     refs = f'<div class="pc-text">{RC.render("# 글" + chr(10) + chr(10) + "## 📌 자료 및 출처" + chr(10) + chr(10) + chr(10).join("- " + r for r in m["refs"]), {})[1].replace("border-top:1px dashed #CBD5E1;", "")}</div>'   # 강좌 `자료 및 한계` 와 같은 꼴(점선 없음) — 접지 않음
     spec = spec_card(m, doc["spec_heads"])
     summary = f'<div class="pm-sum">{phrases(MCH.updown(esc(m["one"])))}</div>'   # 한 줄 요약 = 정의 문단 뒤 · 첫 소제목 앞
-    main = f'{summary}{spec}<div class="pc-text">{MCH.updown(text)}</div>'
-    draft = draft_html(m, spec, summary)
-    if draft:
-        who = who.replace(diff, "")   # 본문에서 풀어 쓴다
-        main = draft
     return (f'<section class="pc-one" data-pc="{esc(m["id"])}"><div class="pm-title">{esc(m["name"])}{by_html(m)}</div>'
-            f'{main}{who}{study}'
+            f'{draft_html(m, spec, summary)}{who}{study}'
             f'{refs}</section>')
 
 
@@ -207,11 +187,11 @@ def check_pairs(doc, people):
     if sorted(got) != sorted(ids):
         bad.append(f"짝이 안 맞음: 투자법 {len(got)} · 인물 {len(ids)} · 다른 것 {sorted(set(got) ^ ids)}")
     for m in doc["methods"]:
-        for k in ("name", "one", "what", "who", "pro", "con"):
+        for k in ("name", "one"):
             if not m.get(k):
                 bad.append(f'{m["id"]}: {k} 빔')
-        if not m["basis"] or not m["refs"] or len(m["spec"]) != len(doc["spec_heads"]) or not all(m["spec"]):
-            bad.append(f'{m["id"]}: 근거 · 출처 · 규칙 칸')
+        if not os.path.exists(os.path.join(HERE, "methods_sample", f'{m["id"]}.md')) or not m["refs"] or len(m["spec"]) != len(doc["spec_heads"]) or not all(m["spec"]):
+            bad.append(f'{m["id"]}: 글 · 출처 · 규칙 칸')
     return bad
 
 
