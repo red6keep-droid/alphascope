@@ -50,7 +50,7 @@ CSS = """<style>
 .pm-wr em{flex:none;font-style:normal;color:#6B7280;}
 .pm-wr b{text-align:right;font-weight:700;}
 .pm-who i{flex:none;font-style:normal;font-size:14px;line-height:20px;color:#6B7280;}
-.pm-title{margin:0 0 18px;padding:24px 0 0;font-family:var(--sans);font-size:30px;line-height:40px;font-weight:800;color:#111;word-break:keep-all;}   /* 강좌 글 제목(render_course.title_block)과 같은 글꼴 · 굵기 — 크기만 26 → 30(리포트 글꼴은 800 이 덜 굵게 나온다) */
+.pm-title{margin:0 0 18px;padding:24px 0 0;font-family:var(--sans);font-size:32px;line-height:42px;font-weight:800;color:#111;word-break:keep-all;}   /* 강좌 글 제목(render_course.title_block)과 같은 글꼴 · 굵기 — 크기만 26 → 32(리포트 글꼴은 800 이 덜 굵게 나온다) */
 .pc-list .pc-name b{display:block;word-break:keep-all;}
 .pm-by{display:inline-block;margin-right:8px;white-space:nowrap;font-size:13px;line-height:18px;font-weight:400;color:#6B7280;}
 .pm-ph{display:inline-block;}   /* 쉼표까지 한 덩이 — 한 줄에 다 들어가면 그대로, 길면 쉼표 뒤에서 줄바꿈 */
@@ -104,9 +104,9 @@ def dress_text(htm):
 
 
 SUM_CHAR = {"하락이": "상승이", "상승이": "분석이", "분석이": "하락이"}   # 글 안 캐릭터 카드가 하락이면 요약 카드는 상승이 — 한 페이지에 같은 캐릭터가 두 번 나오지 않게 번갈아
-# 요약 카드 포즈 = 묶음이 하는 일: 회사를 살핌 = 돋보기 · 가격 흐름 = 그래프 판(분석이는 지시봉) · 나누고 맞춤 = 점검표(분석이는 칠판)
-SUM_POSE = {"value": {"상승이": "돋보기", "하락이": "돋보기", "분석이": "돋보기"}, "price": {"상승이": "그래프판", "하락이": "그래프판", "분석이": "설명"},
-            "alloc": {"상승이": "점검표", "하락이": "점검표", "분석이": "칠판"}}
+# 요약 카드 포즈 = 묶음이 하는 일: 회사를 살핌 = 말하기(새 포즈를 받으면 바꿈) · 가격 흐름 = 그래프 판(분석이는 지시봉) · 나누고 맞춤 = 점검표. 돋보기 포즈는 쓰지 않는다(눈이 어긋나 보임)
+SUM_POSE = {"value": {"상승이": "말하기", "하락이": "말하기", "분석이": "칠판"}, "price": {"상승이": "그래프판", "하락이": "그래프판", "분석이": "설명"},
+            "alloc": {"상승이": "점검표", "하락이": "점검표", "분석이": "설명"}}
 CHAR_FIT = {"상승이": 0.85, "하락이": 0.95}   # 카드 속 캐릭터 크기 — 상승이 15% · 하락이 5% 작게(강좌 기본 113 → 96 · 107)
 # 요약 문장에서 색을 넣는 곳(진한 주황 `!!`) — 무엇을 고르는지. 문장은 methods.json `one` 그대로
 SUM_KEY = {
