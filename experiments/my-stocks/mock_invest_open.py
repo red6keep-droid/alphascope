@@ -27,6 +27,9 @@ BENCH = (("KOSPI", "코스피"), ("US", "S&P 500"))
 UNIT = [("일 평균 대비", "%"), ("거래일 지수 대비", "%p"), ("이익 전망 한 달 변화", "%"), ("분기 영업이익 증감", "%"), ("분기 순이익 증감", "%"), ("매출총이익 ÷ 자산", "%"),
         ("최고가 대비", "%"), ("최저가 대비", "%"), ("거래량 배수", "배"), ("그날 등락", "%"), ("자사주 매입 비율", "%"), ("흑자 분기", "번"), ("영업이익률", "%"), ("평소 하루 움직임", "%"),
         ("배당이 늘어난 햇수", "년"), ("배당수익률", "%"), ("순이익 성장률", "%"), ("주가수익비율", "배"), ("주가순자산비율", "배"), ("새 실적 나온 지", "거래일"), ("평균선 엇갈린 지", "거래일")]
+WHO_TIP = "· Newfact 가상 투자자 : 가상의 인물입니다. 정해 둔 투자법대로 가상의 10억원으로 매매하며, 실제 계좌나 거래가 아닙니다."
+RANK_TIP = (WHO_TIP + "\n· 순위 : 처음 10억원에서 늘거나 줄어든 비율 순서입니다. 매일 장 마감 뒤 다시 매깁니다.\n· 최대 손실 : 그 기간 가장 높았던 날에서 가장 크게 하락한 폭입니다.\n"
+            "· 한 종목 : 가장 큰 종목이 자산에서 차지한 비중입니다.")
 PCT = lambda v: MS.updown(round(v * 100, 1), f"{abs(v) * 100:.1f}%", 16)  # noqa: E731
 
 
@@ -115,12 +118,10 @@ def rank_page(D):
     panes = [(LABEL[k], rank_list(top, who, ppl, methods, k)) for k in ks]
     start, last = min(r["start"] for r in top["rows"]), top["last"]
     md = lambda d: f"{int(d[5:7])}.{int(d[8:]):02d}"  # noqa: E731
-    title = (f'<div style="display:flex;align-items:center;justify-content:space-between;margin:20px 0 8px;padding:0 {dk.ALIGN_PX}px;">{dk.CHART_TITLE}전체 순위</span>'
+    title = (f'<div style="display:flex;align-items:center;justify-content:space-between;margin:20px 0 8px;padding:0 {dk.ALIGN_PX}px;">{dk.CHART_TITLE}Newfact 가상 투자자 순위</span>'
              f'<span style="font-size:{dk.TINY};line-height:{dk.LH_TINY};color:{dk.NOTE};">{start[:4]}.{md(start)} ~ {md(last)}</span></div>')
-    tip = ("· 순위 : 처음 10억원에서 늘거나 줄어든 비율 순서입니다. 매일 장 마감 뒤 다시 매깁니다.\n· 최대 손실 : 그 기간 가장 높았던 날에서 가장 크게 하락한 폭입니다.\n"
-           "· 한 종목 : 가장 큰 종목이 자산에서 차지한 비중입니다.")
     return ('<span data-lead="1" hidden></span><style>[data-rk-g][hidden]{display:none !important;}</style>' + MP.RANK_JS + title
-            + (panes[0][1] if len(panes) == 1 else MP.subtabs("rk", panes, switch=True)) + MP.foot_tip("매일 장 마감 뒤 갱신", tip))
+            + (panes[0][1] if len(panes) == 1 else MP.subtabs("rk", panes, switch=True)) + MP.foot_tip("매일 장 마감 뒤 갱신", RANK_TIP))
 
 
 def idx_line(data, days):
@@ -145,7 +146,7 @@ def who_parts(i, D, data):
     note = f"font-size:{dk.TINY};line-height:{dk.LH_TINY};color:{dk.NOTE};"
     head = (f'<div style="display:flex;align-items:center;gap:12px;padding:0 {dk.ALIGN_PX}px;margin:16px 0 14px;">{face(p, 48)}<span style="min-width:0;">'
             f'<span style="display:flex;align-items:center;gap:4px;font-size:17px;line-height:24px;font-weight:700;color:#111;">{esc(p["name"])}{CROWN_BIG}</span>'
-            f'<span style="display:block;font-size:15px;line-height:22px;color:#333;">{esc(m["name"])}</span></span></div>')
+            f'<span style="display:block;font-size:15px;line-height:22px;color:#333;">Newfact 가상 투자자 · {esc(m["name"])}</span></span></div>')
     row = lambda k, v: f'<div style="display:flex;justify-content:space-between;align-items:baseline;gap:12px;font-size:16px;line-height:28px;color:#333;"><span>{k}</span><span>{v}</span></div>'  # noqa: E731
     gain = now["equity"] - w["seed"]
     card = ('<div data-cards="1" style="margin:0 0 14px;"><div style="background:#F8FAFC;border:1px solid #E2E8F0;border-radius:10px;padding:16px 14px;">'
@@ -174,7 +175,7 @@ def who_parts(i, D, data):
         labs = [f"{int(d[5:7])}.{int(d[8:])}" if j in (0, len(days) // 2, len(days) - 1) else "" for j, d in enumerate(days)]
         flow = title("처음 10억원 대비 수익률 (%)") + dk.trend_card("", labs, [(p["name"], me, dk.CHART_MAIN, "solid"), (k1, a, dk.CHART_CMP, "dash"), (k2, b, "#94A3B8", "dash")],
                                                        lambda v: f"{v:+.1f}%".replace("-", "−"), ends_only=True)
-    asset = head + card + title("보유 종목") + box("".join(lis)) + flow
+    asset = head + card + title("보유 종목") + box("".join(lis)) + flow + MP.foot_tip("매일 장 마감 뒤 갱신", WHO_TIP)
     tr = []
     for x in reversed(w["trades"]):
         st, buy = stock(x["code"], x["mkt"]), x["kind"] == "매수"

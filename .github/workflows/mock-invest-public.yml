@@ -1,0 +1,55 @@
+name: Mock Invest Public (모의투자 순위 공개 파일)
+
+# Newfact 가상 투자자 30명의 순위 · 보유 종목 · 체결된 거래 → 공개 브랜치 quick-bots (화면 = /p/invest.html).
+# 30명 정산(mock-invest.yml)이 끝나면 이어서 돈다. 지갑(trial30)이 지난번 올린 것과 같으면 재료를 받지 않고 끝난다.
+# 읽기만 = 비공개 bots-state · 공개 quick-kr · quick-us. 쓰기 = quick-bots 하나(이력 없이 통째로). AI 0 · 바깥 수집 0 · Blogger 0 · gh-pages 0.
+
+on:
+  workflow_run:
+    workflows: ["Mock Invest (모의투자 정산 · 비공개)"]
+    types: [completed]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: mock-invest-public
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+        with:   # 저장소 전체는 커서 필요한 폴더만(바로 위 experiments/*.py 는 함께 온다)
+          filter: blob:none
+          sparse-checkout: experiments/mock-invest
+
+      - name: Load state (bots-state)
+        id: state
+        env:
+          STATE_DEPLOY_KEY: ${{ secrets.STATE_DEPLOY_KEY }}
+        run: |
+          [ -z "$STATE_DEPLOY_KEY" ] && { echo "::error::STATE_DEPLOY_KEY 없음"; exit 1; }
+          mkdir -p ~/.ssh && printf '%s\n' "$STATE_DEPLOY_KEY" > ~/.ssh/state_key && chmod 600 ~/.ssh/state_key
+          ssh-keyscan -t ed25519 github.com >> ~/.ssh/known_hosts 2>/dev/null
+          printf 'Host state-repo\n  HostName github.com\n  User git\n  IdentityFile ~/.ssh/state_key\n  IdentitiesOnly yes\n' >> ~/.ssh/config
+          git clone -q --depth 1 --branch bots-state state-repo:red6keep-droid/alphascope-state.git /tmp/bots
+          MARK=$(git -C /tmp/bots rev-parse HEAD:trial30)
+          OLD=$(git fetch -q --depth 1 origin quick-bots 2>/dev/null && git show FETCH_HEAD:version.json | python3 -c "import json,sys;print(json.load(sys.stdin).get('mark',''))" || true)
+          echo "지갑 $MARK · 올린 것 ${OLD:-없음}"
+          echo "mark=$MARK" >> "$GITHUB_OUTPUT"
+          [ "$MARK" = "$OLD" ] && echo "new=" >> "$GITHUB_OUTPUT" || echo "new=1" >> "$GITHUB_OUTPUT"
+
+      - name: Publish quick-bots (no history)
+        if: steps.state.outputs.new != ''
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          mkdir -p /tmp/qd
+          for m in kr us; do git fetch -q --depth 1 origin "quick-$m" && git archive FETCH_HEAD "$m" | tar -x -C /tmp/qd; done
+          bash experiments/mock-invest/publish_bots.sh /tmp/bots/trial30 /tmp/qd experiments/mock-invest/rules_members.json \
+            "https://x-access-token:${GH_TOKEN}@github.com/${{ github.repository }}.git" "${{ steps.state.outputs.mark }}"

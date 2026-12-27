@@ -1,0 +1,31 @@
+#!/usr/bin/env bash
+# 가상 투자자 공개 파일 → 공개 브랜치 quick-bots (이력 없이 통째로 바꿈 — 기록 원본은 비공개 bots-state).
+#   bash experiments/mock-invest/publish_bots.sh <지갑 폴더> <종목 재료 폴더> <규칙 파일> <저장소 주소> <지갑 표식>
+# 커밋 둘: ① 파일 ② version.json 에 ①의 커밋 번호 — 브라우저는 @quick-bots/version.json → @<커밋>/bots.json 으로 읽는다(quick-kr · quick-us 와 같은 방식).
+set -euo pipefail
+STATE=$1 DATA=$2 RULES=$3 REMOTE=$4 MARK=$5
+HERE=$(cd "$(dirname "$0")" && pwd)
+OUT=$(mktemp -d)
+trap 'rm -rf "$OUT"' EXIT
+python3 "$HERE/bots_public.py" --state "$STATE" --data "$DATA" --out "$OUT" --rules "$RULES"
+# 30명이 다 있고 날짜가 있을 때만 올린다 — 아니면 앞 파일을 그대로 둔다
+python3 - "$OUT" "$RULES" <<'PY'
+import json, os, sys
+out, rules = sys.argv[1:]
+top = json.load(open(os.path.join(out, "bots.json"), encoding="utf-8"))
+want = {r["id"] for r in json.load(open(rules, encoding="utf-8"))["rules"]}
+have = {r["id"] for r in top["rows"]}
+files = {f[:-5] for f in os.listdir(os.path.join(out, "bots"))}
+if not top["last"] or want != have or want != files or not top["idx"].get("KOSPI") or not top["idx"].get("US"):
+    sys.exit(f"공개 파일이 모자람 — 올리지 않음 (규칙 {len(want)} · 순위 {len(have)} · 파일 {len(files)} · 기준 {top['last']})")
+PY
+cd "$OUT"
+git init -q && git checkout -q --orphan quick-bots
+git config user.name "github-actions[bot]" && git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+git add -A && git commit -q -m "quick bots $(date -u +%F)"
+SHA=$(git rev-parse HEAD)
+python3 -c "import json,sys;json.dump({'day':json.load(open('bots.json',encoding='utf-8'))['last'],'mark':sys.argv[2],'commit':sys.argv[1]},open('version.json','w'))" "$SHA" "$MARK"
+git add version.json && git commit -q -m "version $SHA"
+git push -q -f "$REMOTE" HEAD:quick-bots
+echo "올림: quick-bots 데이터 $SHA · $(du -sh --exclude=.git . 2>/dev/null | cut -f1)"
+curl -sS -f -m 30 "https://purge.jsdelivr.net/gh/red6keep-droid/alphascope@quick-bots/version.json" >/dev/null || echo "purge 실패 — 최대 12시간 뒤 갱신"
