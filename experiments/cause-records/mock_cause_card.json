@@ -1969,5 +1969,49 @@
    "현대차",
    "현대차그룹"
   ]
+ },
+ "us_r": {
+  "name": "S&P 500",
+  "sym": "^GSPC",
+  "key": "us",
+  "title": "미국 증시 리포트 (요인을 기록에서만 읽은 시안)",
+  "url": "https://www.newfact.app/2026/12/us-stock-market-report-2026-12-26.html",
+  "records": [
+   "2026-12-16",
+   "2026-12-24"
+  ],
+  "en": "",
+  "down": true,
+  "open": true,
+  "days": []
+ },
+ "smh_r": {
+  "name": "반도체",
+  "sym": "SMH",
+  "key": "SMH",
+  "title": "반도체 업종 (요인을 기록에서만 읽은 시안)",
+  "url": "https://www.newfact.app/p/smh-etf.html",
+  "records": [
+   "2026-12-16",
+   "2026-12-24"
+  ],
+  "en": "SMH",
+  "down": true,
+  "open": true,
+  "days": []
+ },
+ "nvda_r": {
+  "name": "엔비디아",
+  "sym": "NVDA",
+  "key": "NVDA",
+  "title": "엔비디아 (요인을 기록에서만 읽은 시안)",
+  "url": "https://www.newfact.app/p/nvidia-nvda-stock.html",
+  "records": [
+   "2026-12-16",
+   "2026-12-24"
+  ],
+  "en": "Nvidia",
+  "open": true,
+  "days": []
  }
 }
