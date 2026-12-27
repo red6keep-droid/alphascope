@@ -5496,7 +5496,7 @@ window.asTitleBack = function (ev, fallback) {
   var isUs = path === '/' || (/-stock\.html$/.test(path) && !isKr) || path === '/p/us-market-cap-top10.html' || lab === LBL.us || (lists && qm === 'us') || (quick && qs && !isKr);
   var mk = isKr ? 'kr' : isUs ? 'us' : (pref === 'kr' ? 'kr' : 'us');
   var href = {home: mk === 'kr' ? '/p/korea.html' : '/', report: '/search/label/' + encodeURIComponent(LBL[mk]),
-              stock: '/p/stock-lists.html?m=' + mk, forecast: '/p/forecast-list.html' + (mk === 'kr' ? '#tab-1' : ''), my: '/p/my.html', invest: '/p/invest.html', methods: '/p/methods.html', mynews: '/p/my.html?v=news'};
+              stock: '/p/stock-lists.html?m=' + mk, forecast: '/p/forecast-list.html' + (mk === 'kr' ? '#tab-1' : ''), my: '/p/my.html', invest: '/p/invest.html?v=me', methods: '/p/methods.html', mynews: '/p/my.html?v=news'};
   var cur = (path === '/' || path === '/p/korea.html') ? 'home' : (lab === LBL.us || lab === LBL.kr) ? 'report'
           : (/-stock\.html$/.test(path) || /market-cap-top10\.html$/.test(path) || lists || quick || /-etf\.html$/.test(path)) ? 'stock' : /^\/p\/forecast-/.test(path) ? 'forecast' : lab === PEOPLE ? 'people' : path === '/p/my.html' ? (/[?&]v=news\b/.test(location.search) ? 'mynews' : 'my') : path === '/p/invest.html' ? 'invest' : path === '/p/methods.html' ? 'methods' : '';
   var bar = document.querySelector('.as-tabbar');
@@ -5523,7 +5523,7 @@ window.asTitleBack = function (ev, fallback) {
   var here = cur === 'report' ? lab : cur === 'people' ? PEOPLE : '';
   [].forEach.call(document.querySelectorAll('.menu-items .menu-row .nav-item, .menu-items .menu-acc-b .nav-item'), function (a) {
     var h = a.getAttribute('href') || '';
-    if ((here && a.getAttribute('data-latest') === here) || (!a.hasAttribute('data-latest') && h === path)) a.classList.add('is-here');
+    if ((here && a.getAttribute('data-latest') === here) || (!a.hasAttribute('data-latest') && h.split('?')[0] === path)) a.classList.add('is-here');
   });
   /* 최신 글 찾기 = 손가락이 닿는 순간 시작(누를 때 기다림을 줄인다), 찾는 동안 맨 위 진행 막대 · 0.4초 넘으면 가운데 돌기(startNav).
      6초 안에 못 찾으면 목록 주소로 — 폰 통신에서는 피드가 2.5초를 넘기기도 한다 */

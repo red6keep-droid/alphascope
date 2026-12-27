@@ -614,14 +614,15 @@ def fold_rows(rules):
     줄 = (아이콘, 이름, 점 줄) 또는 (아이콘, 이름, 짧은 말, 점 줄) — 보유 종목 빈 화면 · 모의투자 시작 전 · 내 전망 빈 화면이 같이 쓴다."""
     def row(i, k, name, *rest):
         short, lines = (rest[0], rest[1]) if len(rest) == 2 else ("", rest[0])
-        right = (f'<span style="display:flex;align-items:center;gap:10px;"><span style="font-size:15px;line-height:22px;color:#333;white-space:nowrap;">{esc(short)}</span>{dk.fold_btn()}</span>'
+        words = " ".join(f'<span style="white-space:nowrap;">{esc(w)}</span>' for w in short.split())   # 좁은 폰 = 띄어쓰기에서만 줄 바꿈(테마가 word-break 를 덮음)
+        right = (f'<span style="display:flex;align-items:center;gap:10px;min-width:0;"><span style="min-width:0;font-size:15px;line-height:22px;color:#333;white-space:normal;text-align:right;">{words}</span>{dk.fold_btn()}</span>'
                  if short else dk.fold_btn())
         dots = "".join(f'<span style="display:flex;align-items:flex-start;gap:7px;{"" if j == 0 else "margin-top:6px;"}">'
                        f'<span aria-hidden="true" style="flex:none;width:3px;height:3px;border-radius:50%;background:#333;margin-top:10px;"></span>'
                        f'<span style="min-width:0;">{esc(x)}</span></span>' for j, x in enumerate(lines))
         return (f'<details data-acc="1" style="display:block;{"" if i == 0 else dk.MULTI_SEP}">'
                 f'<summary style="list-style:none;cursor:pointer;{dk.MULTI_ROW.replace("padding:19px 12px;", "padding:10px 0 10px 7px;")}">'
-                f'<span style="display:flex;align-items:center;gap:6px;font-size:16px;line-height:24px;font-weight:700;color:#111;">{dk.soft_icon(k)}{esc(name)}</span>'
+                f'<span style="display:flex;flex:none;align-items:center;gap:6px;font-size:16px;line-height:24px;font-weight:700;color:#111;">{dk.soft_icon(k)}{esc(name)}</span>'
                 f'{right}</summary>'
                 f'<div style="padding:5px 12px 19px 17px;font-size:15px;line-height:22px;color:#333;white-space:normal;word-break:keep-all;">{dots}</div></details>')
     return ('<div style="margin:0 0 8px;border-top:1px solid #E2E8F0;border-bottom:1px solid #E2E8F0;">'
@@ -1346,7 +1347,7 @@ def invest_start(live=False):
 
     return (hero
             + cards_part("실전처럼 투자해 보세요", "p_flag", steps, MI_IMG, "mi_how")   # 제목 앞 = 출발 깃발 소품 — 위 점선은 하늘색 판이 흰색으로 끝나는 자리
-            + folds_part("실전과 같은 규칙", rules[:3] if live else rules)   # 아래 시작 버튼은 뺌 (12-18 사용자)
+            + folds_part("실전과 같은 규칙", rules if MI.RANK_OPEN or not live else rules[:3])   # 아래 시작 버튼은 뺌 (12-18 사용자)
             + start_motion())
 
 
