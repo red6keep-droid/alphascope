@@ -29,7 +29,7 @@ BODY = os.path.join(OUT, "investors_page.html")
 MOCK = "mock_investors-live.html"
 IMG = "https://img.newfact.app/"
 INVEST = f"/p/{INV.KEY}.html"
-INVEST_OPEN = False   # 모의투자 페이지(/p/invest.html)를 발행한 날 True 로 바꾸고 다시 올린다 — 단추 · 뒤로 가기 주소가 그쪽으로 이어진다
+INVEST_OPEN = True   # 모의투자 페이지(/p/invest.html)가 열려 있는 동안 True — False 면 단추를 빼고 뒤로 가기는 홈으로
 BACK = INVEST if INVEST_OPEN else "/"
 NOTE = ('<div class="pc-h">모의투자</div><p class="pc-story" style="margin:8px 0 0;">{tip}</p>')
 GO = ('<a href="{url}" style="display:flex;align-items:center;justify-content:center;min-height:44px;margin:14px 0 0;border:1px solid #CBD5E1;border-radius:8px;'
