@@ -1291,6 +1291,7 @@ def foot_tip(text, tip):
 
 MY_IMG = "img/{}.webp"   # MY 페이지 그림(원본 = my-stocks/src) — 목업 출력 폴더 안 img
 MI_IMG = "../../mock-invest/output/img/{}.webp"   # 모의투자 그림 · 소품 아이콘(원본 = course/icons, mock_invest.main() 이 복사)
+MI_NARROW = "<style>@media(max-width:383px){[data-mi-title]{font-size:34px !important;line-height:44px !important;}}@media(max-width:345px){[data-mi-title]{font-size:30px !important;line-height:40px !important;}}</style>"   # 시작 화면 제목 — 좁은 폰에서 `보세요` 가 두 줄로 끊기지 않게
 
 
 def prop_icon(k, px=22):
@@ -1326,7 +1327,7 @@ def invest_start(live=False):
     hero = hero_part("mi_start_full", "#EAF2FC", '가상의 <span style="color:#EA580C;">10억원</span>으로<br>실전처럼 투자해 보세요',
                      '<span style="color:#0F172A;">‘<b style="font-weight:700;color:#EA580C;">살 걸</b>, <b style="font-weight:700;color:#1a73e8;">팔 걸</b>’ 하던 내 감을<br>부담 없이 시험해 보세요.</span><br>왜 벌고 왜 잃었는지, 기록이 알려 줍니다.',
                      char + hero_btn("10억원 받고 시작하기", 'href="#" data-mi-go="1"', "13px auto 0"),
-                     img_fmt=MI_IMG, font_css=font, family="MI Title", fade=28, title_top=-6, bleed_top=0, sticky=True, key="data-mi-hero", title_attr='data-mi-title="1"')
+                     img_fmt=MI_IMG, font_css=font + MI_NARROW, family="MI Title", fade=28, title_top=-6, bleed_top=0, sticky=True, key="data-mi-hero", title_attr='data-mi-title="1"')
     steps = [("종목 페이지에서 거래해 보세요", "종목 페이지 아래 모의투자 줄에서 수량을 넣어 주문합니다."),   # 제목 = 사용자 문구 그대로 (12-20)
              ("장이 끝나면 체결됩니다", "주문한 뒤 처음 오는 장 마감 종가로 체결됩니다."),
              ("MY 페이지에서 확인해 보세요", "자산 · 수익 · 거래가 매일 쌓이고, 시장과 나란히 비교됩니다.")]
