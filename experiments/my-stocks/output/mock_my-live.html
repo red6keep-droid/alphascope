@@ -3777,13 +3777,15 @@ window.NFHold = function (K, X, NC, R, S) {
     return '<span style="display:block;padding:0 12px 16px;white-space:normal;">' + (SEG === 'set' ? '' : '<span class="seg-row sl-joined" role="tablist" style="display:flex;margin:0 0 10px;">' + [['buy', '추가 매수'], ['sell', '매도']].map(function (s) { return '<button class="seg" type="button" role="tab" data-ms-seg="' + s[0] + '" aria-selected="' + (s[0] === SEG) + '">' + s[1] + '</button>'; }).join('') + '</span>') + h + two(btn('취소', 'data-x', 'color:' + NOTE + ';font-weight:400;') + btn('저장', 'data-ok', 'border-color:#111;'), 10) + '</span>';
   }
   function ib(g, l, at) { return '<button type="button" ' + at + ' aria-label="' + l + '" title="' + l + '" style="' + K.iconBtn + 'padding:0;">' + g + '</button>'; }
+  var WAS = {}; H.h.forEach(function (x) { WAS[x.m + x.t] = { q: x.q, a: x.a }; });   // 이 화면을 열 때의 수량 · 평균 매수가 — 편집 화면에서 달라진 값은 빨간 굵은 글자
+  function diff(x, f, t) { var o = V === 'edit' && WAS[x.m + x.t]; return o && o[f] !== x[f] ? '<b data-chg style="font-weight:700;color:var(--accent);">' + t + '</b>' : t; }
   function edit(m) {
     var b = $('#my-ed-' + m); if (!b) return; var xs = H.h.filter(function (x) { return x.m === m; });
     b.innerHTML = (xs.length ? cards(xs.map(function (x, i) {
       var k = x.m + x.t, on = OPEN.slice(4) === k;
-      return '<span data-ms-row="' + esc(k) + '"' + (on ? ' class="on"' : '') + ' style="display:block;' + (i ? K.sep : '') + '"><span style="' + K.row + '">' + left(x, qty(x.q) + '주 · ' + moneyH(m, x.a, 14), ' data-open="' + (V === 'trade' ? 'trd-' : 'edt-') + esc(k) + '" data-ms-open') + '<span style="flex:none;display:flex;gap:6px;">' +
+      return '<span data-ms-row="' + esc(k) + '"' + (on ? ' class="on"' : '') + ' style="display:block;' + (i ? K.sep : '') + '"><span style="' + K.row + '">' + left(x, diff(x, 'q', qty(x.q) + '주') + ' · ' + diff(x, 'a', moneyH(m, x.a, 14)), ' data-open="' + (V === 'trade' ? 'trd-' : 'edt-') + esc(k) + '" data-ms-open') + '<span style="flex:none;display:flex;gap:6px;">' +
         (on ? (OPEN.slice(0, 3) === 'trd' ? '' : ib(K.icon.trash, '삭제', 'data-open="del-' + esc(k) + '"')) + ib(K.icon.close, '닫기', 'data-x') : V === 'trade' ? '<button type="button" data-open="trd-' + esc(k) + '" style="' + K.iconBtn + 'width:auto;padding:0 12px;font:inherit;font-size:14px;line-height:20px;font-weight:700;white-space:nowrap;">거래</button>' : ib(K.icon.edit, '수정', 'data-open="edt-' + esc(k) + '"')) + '</span></span>' + (on ? panel(x) : '') + '</span>';
-    }).join('')) : small('적어 둔 종목이 없습니다.', 'padding:20px 0;text-align:center;')) + '<div style="display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:46px;padding:6px 6px 4px;">' + (V === 'trade' ? '<span></span>' : ADD) + (DIRTY ? '<a href="' + url('') + '" style="' + K.whiteBtn + 'border-color:#111;min-width:96px;text-decoration:none;">완료</a>' : '') + '</div>';
+    }).join('')) : small('적어 둔 종목이 없습니다.', 'padding:20px 0;text-align:center;')) + (V === 'edit' && OPEN ? '' : '<div style="display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:46px;padding:6px 6px 4px;">' + (V === 'trade' ? '<span></span>' : ADD) + (DIRTY ? '<a href="' + url('') + '" style="' + K.whiteBtn + 'border-color:#111;min-width:96px;text-decoration:none;">완료</a>' : '') + '</div>');   // 편집 칸을 연 동안에는 아래 줄 없음
     units(b); preview(b);
   }
   function preview(b) {
@@ -3820,7 +3822,7 @@ window.NFHold = function (K, X, NC, R, S) {
     var of = function (m) { return H.h.filter(function (x) { return x.m === m; }); }, xs = /한국/.test(hs) ? of('kr') : /미국/.test(hs) ? of('us') : of(order()[0]).length ? of(order()[0]) : of(order()[1]);
     if (!OPEN && xs.length === 1) { OPEN = 'trd-' + xs[0].m + xs[0].t; SEG = 'buy'; }
   }
-  function done(m, t) { if (!save()) return; OPEN = ''; DIRTY = true; edit(m); cash(); say(t); }
+  function done(m, t) { if (!save()) return; OPEN = ''; DIRTY = true; edit(m); cash(); if (V !== 'edit') say(t); }   // 편집 화면은 알림창 없이 바로 목록 — 고친 값(빨강) · `완료`
   function cash() {
     var b = $('#my-cash'); if (!b) return; var c = H.cash || { k: 0, d: 0 };
     b.innerHTML = '<div data-cards="1" style="margin:0 0 8px;"><span style="' + K.multi + 'padding:14px 12px 16px;">' + two(inp('원화 (원)', 'data-ck data-u="won"', fnum('kr', c.k), '원') + inp('달러 ($)', 'data-cd data-u="usd"', fnum('us', c.d), '$')) + K.excl.replace('%T%', '추가 매수를 적으면 그 금액만큼 자동으로 차감되고, 매도를 적으면 그 금액만큼 자동으로 더해집니다.') + btn('저장', 'data-cash', 'border-color:#111;width:100%;margin:12px 0 0;') + '</span></div>';
