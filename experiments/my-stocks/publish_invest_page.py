@@ -19,8 +19,6 @@ import design_kit as dk  # noqa: E402
 import publish_my_page as MYP  # noqa: E402  — 실제 스크립트 목업 쓰기
 
 MP, MS = MYP.MY, MYP.MS
-sys.path.insert(0, os.path.join(EXP, "comments"))
-from char_intro import CROWN_BIG  # noqa: E402
 
 KEY, TITLE = "invest", "모의투자 순위"   # 주소 /p/invest.html
 OUT = os.path.join(HERE, "output")
@@ -31,8 +29,7 @@ IMG = MYP.IMG + "board/"
 UNIT = [("일 평균 대비", "%"), ("거래일 지수 대비", "%p"), ("이익 전망 한 달 변화", "%"), ("분기 영업이익 증감", "%"), ("분기 순이익 증감", "%"), ("매출총이익 ÷ 자산", "%"),
         ("최고가 대비", "%"), ("최저가 대비", "%"), ("거래량 배수", "배"), ("그날 등락", "%"), ("자사주 매입 비율", "%"), ("흑자 분기", "번"), ("영업이익률", "%"), ("평소 하루 움직임", "%"),
         ("배당이 늘어난 햇수", "년"), ("배당수익률", "%"), ("순이익 성장률", "%"), ("주가수익비율", "배"), ("주가순자산비율", "배"), ("새 실적 나온 지", "거래일"), ("평균선 엇갈린 지", "거래일")]
-WHO_TIP = "· Newfact 가상 투자자 : 가상의 인물입니다. 정해 둔 투자법대로 가상의 10억원으로 매매하며, 실제 계좌나 거래가 아닙니다."
-RANK_TIP = (WHO_TIP + "\n· 순위 : 처음 10억원에서 늘거나 줄어든 비율 순서입니다. 매일 장 마감 뒤 다시 매깁니다.\n· 최대 손실 : 그 기간 가장 높았던 날에서 가장 크게 하락한 폭입니다.\n"
+RANK_TIP = (MP.WHO_TIP + "\n· 순위 : 처음 10억원에서 늘거나 줄어든 비율 순서입니다. 매일 장 마감 뒤 다시 매깁니다.\n· 최대 손실 : 그 기간 가장 높았던 날에서 가장 크게 하락한 폭입니다.\n"
             "· 한 종목 : 가장 큰 종목이 자산에서 차지한 비중입니다.")
 
 
@@ -50,12 +47,12 @@ def kit(mock):
     more = (f'<button type="button" data-rk-more style="{dk.FOLD_IN_CARD}width:100%;border:0;border-top:1px solid #E2E8F0;background:none;font-family:inherit;">'
             f'<span>{MP.RANK_STEP}명 더 보기</span> {dk.ACC_CHEV}</button>')
     k = {"who": who, "heads": doc["spec_heads"], "unit": UNIT, "here": MOCK if mock else f"/p/{KEY}.html", "local": MOCK_PUB + "/" if mock else "",
-         "face": MP.CM + "avatars/" if mock else IMG + "avatars/", "crown": CROWN_BIG, "logo": dk.LOGO_BASE, "logoVer": dk.LOGO_VER,
+         "face": MP.CM + "avatars/" if mock else IMG + "avatars/", "crown": MP.CROWN_BIG, "logo": dk.LOGO_BASE, "logoVer": dk.LOGO_VER,
          "up": dk.UP, "down": dk.DOWN, "note": dk.NOTE, "minus": "−", "small": small,
          "multi": dk.MULTI, "row": dk.MULTI_ROW, "sep": dk.MULTI_SEP, "h": dk.CHART_TITLE, "tradePad": dk.SEP_GAP - dk.VP - 1, "first": MP.RANK_FIRST, "step": MP.RANK_STEP, "more": more,
          "main": dk.CHART_MAIN, "cmp": [dk.CHART_CMP_LINE, dk.CHART_CMP_LINE], "badge": dk.BADGE_COLORS,
          "tag": {x: MP.rec_tag(x) for x in ("매수", "매도")}, "fold": dk.fold_card("%A%", "%B%", "%L%"), "shell": shell,
-         "rankTip": MP.tips_to_front(MP.foot_tip("매일 장 마감 뒤 갱신", RANK_TIP)), "whoTip": MP.tips_to_front(MP.foot_tip("매일 장 마감 뒤 갱신", WHO_TIP)),
+         "rankTip": MP.tips_to_front(MP.foot_tip("매일 장 마감 뒤 갱신", RANK_TIP)), "whoTip": MP.tips_to_front(MP.foot_tip("매일 장 마감 뒤 갱신", MP.WHO_TIP)),
          "none": MS.empty_card("아직 거래가 없습니다", ""), "fail": MS.empty_card("지금은 불러오지 못했습니다", "")}
     k["none"], k["fail"] = (x if mock else x.replace("../../comments/output/", IMG) for x in (k["none"], k["fail"]))
     return k

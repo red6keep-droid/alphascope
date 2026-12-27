@@ -25,6 +25,7 @@
 import json
 import os
 import re
+import subprocess
 import sys
 from urllib.parse import quote
 
@@ -44,6 +45,7 @@ sys.path.insert(0, os.path.join(EXP, "mock-invest"))
 import mock_invest as MI  # noqa: E402  — 모의투자 탭 = 모의투자 목업의 지갑 · 세금 · 기록 · 알림 · 순위 · 설정 부품 그대로
 sys.path.insert(0, os.path.join(EXP, "my-forecast"))
 import mock_my_forecast as MF  # noqa: E402  — 순위 줄 별명 옆 전망 시나리오 라벨(등급 아이콘) 그대로
+from char_intro import CROWN_BIG  # noqa: E402  — 가상 투자자 이름 옆 왕관
 import mock_invest_report as IR  # noqa: E402  — 모의투자 `성적표` 탭 시안
 
 OUT = os.path.join(HERE, "output")
@@ -1164,8 +1166,7 @@ def mi_settings():
              + f'<a role="button" data-mi-open="reset" style="{dk.BTN_DANGER}display:inline-flex;align-items:center;justify-content:center;flex:none;padding:6px 12px;font-size:14px;line-height:20px;text-decoration:none;">다시 시작</a>')
     return set_card([
         set_sw("모의투자 켜기", "끄면 종목 페이지의 매수 · 매도 줄과 하단 메뉴의 모의투자 칸이 숨고, 지갑 · 기록은 남습니다.", True),
-        set_sw("내 수익 공개 (순위 참가)", "켜면 주문이 서버에 기록되고, 켠 날부터 30일이 지나면 순위에 별명과 성적이 오릅니다. "
-               "끄면 모든 기록이 이 브라우저에만 남고 순위에서 빠집니다.", True),
+        set_sw("내 수익 공개 (순위 참가)", PUB_SUB, True),
         set_sw("성적표 공개", "켜면 내 프로필과 순위에서 다른 회원이 내 성적표를 봅니다."),
         again])
 
@@ -1274,7 +1275,9 @@ INVEST_PAGE = "mock_my-page-invest.html"   # 모의투자 = 따로 한 페이지
 
 INVEST_START = "mock_my-page-invest-start.html"   # 로그인했지만 아직 시작 전
 INVEST_NEW = "mock_my-page-invest-new.html"       # `10억원 받고 시작하기` 누른 바로 뒤 = 빈 지갑(현금 10억 · 보유 0)
-INVEST_RANK = "mock_my-page-invest-rank.html"     # 참가자 100명이 넘어 순위가 열린 뒤(순위 탭으로 열림)
+INVEST_RANK = "mock_my-page-invest-rank.html"     # 순위 탭 — 독자와 가상 투자자를 한 순위에 섞은 안
+INVEST_SPLIT = "mock_my-page-invest-rank-split.html"   # 순위 탭 — 칸을 나눈 안
+INVEST_GUEST = "mock_my-page-invest-guest.html"   # 시작 전 방문자가 여는 순위
 INVEST_REPORT = "mock_my-page-invest-report.html" # 모의투자 페이지 + `성적표` 탭 시안(성적표 탭으로 열림)
 INVEST_WHO = "mock_my-page-invest-report-who.html"  # 순위 줄의 별명을 누른 뒤 = 그 회원의 성적표(공개로 켠 회원만)
 STK = "../../comments/output/stickers/c_{}.webp"  # 캐릭터 컷 = 댓글 스티커 사본(자산 대장)
@@ -1333,7 +1336,7 @@ def invest_start():
              ("pulse", "환율까지 수익에 반영", "미국 주식은 달러로", ["미국 주식은 달러로 매수하고, 매도 금액은 달러로 남습니다. 환율이 수익과 세금에 들어갑니다."]),
              ("calendar", "10억원으로 다시 시작", "1년에 2번", ["충전은 없습니다. 1년에 2번 10억원으로 다시 시작할 수 있고, 지난 회차 기록은 남습니다."]),
              ("bars", "참가자끼리 순위 겨루기", "수익 공개한 사람만",
-              ["설정에서 내 수익 공개를 켠 회원만 순위에 오릅니다(별명과 성적만 보임).", "공개한 참가자가 100명이 되면 열립니다.",
+              ["설정에서 내 수익 공개를 켠 회원만 순위에 오릅니다(별명과 성적만 보임).", "Newfact 가상 투자자 30명도 함께 겨룹니다.",
                "공개하지 않으면 모든 기록이 이 브라우저에만 남습니다."])]
 
     return (hero
@@ -1394,104 +1397,124 @@ def start_motion():
           "});});})();</script>")
     return css + js
 
-def rank_people(pi, per):
-    """기간마다 고정 씨앗으로 만든 순위 예시 — 참가자 50명 + 시장 두 줄(코스피 · S&P 500), 수익률 순.
-    (별명, 회차, 수익률, 최대 손실, 한 종목 비중) · 회차 0 = 시장 줄. 순위 화면과 성적표 화면이 같은 값을 쓴다."""
-    import random
-    rnd = random.Random(7 + pi)
-    k = {"1개월": 0.35, "3개월": 1.0, "올해": 1.6}[per]
-    people = []
-    for i, n in enumerate(RANK_NICKS):
-        r = round((rnd.uniform(-18, 26) if i else 41.3) * k, 1)
-        dd = round(rnd.uniform(4, 30) if i else 38.2, 1)
-        top = rnd.choice([18, 22, 27, 31, 35, 42, 55]) if i else 94
-        people.append((n, 2 if i in (5, 11) else 1, r, dd, top))
-    mk = {"1개월": (-1.9, 1.2), "3개월": (-8.9, -4.7), "올해": (-12.4, 6.1)}[per]
-    people += [("코스피", 0, mk[0], 0, 0), ("S&P 500", 0, mk[1], 0, 0)]
-    people.sort(key=lambda x: -x[2])
-    return people
+def rank_bots():
+    """가상 투자자 30명의 성적 = 공개 브랜치 quick-bots 의 실제 값(지어내지 않는다). 받아 둔 것이 없으면 한 번 받는다."""
+    git = lambda *a: subprocess.run(["git", "-C", os.path.dirname(os.path.abspath(__file__)), *a], capture_output=True, text=True)   # noqa: E731
+    got = git("show", "origin/quick-bots:bots.json")
+    if got.returncode:
+        git("fetch", "-q", "--depth", "1", "origin", "quick-bots:refs/remotes/origin/quick-bots")
+        got = git("show", "origin/quick-bots:bots.json")
+    if got.returncode:
+        sys.exit("순위 목업: 공개 브랜치 quick-bots 를 받지 못함")
+    return json.loads(got.stdout)
+
+
+def rank_people():
+    """막 연 직후의 순위 = 가상 투자자 30명(실제 성적) + 독자 예시 7명 + 시장 두 줄, 수익률 순. 체결이 없는 사람은 등수 없이 맨 아래.
+    줄 = {n 이름, kind bot · me · user · mk, r 수익률 %, dd 최대 손실, top 한 종목, rd 회차, id, way 투자법, ava 그림, rank 등수}"""
+    J = lambda f: json.load(open(os.path.join(os.path.dirname(os.path.abspath(mc.__file__)), f), encoding="utf-8"))   # noqa: E731
+    way, who, top = {m["id"]: m["name"] for m in J("methods.json")["methods"]}, {p["id"]: p for p in J("personas.json")["people"]}, rank_bots()
+    out = [{"n": who[b["id"]]["name"], "kind": "bot", "id": b["id"], "way": way[b["id"]], "ava": who[b["id"]]["avatar"], "r": b["all"]["ret"] * 100 if b["n"] else None,
+            "dd": abs(b["all"]["worst"]) * 100, "top": b["all"]["top_w"] * 100} for b in top["rows"]]
+    out += [{"n": n, "kind": "me" if n == ME else "user", "ava": ME_AVA if n == ME else mc.ava_of(n), "r": r, "dd": dd, "top": tp, "rd": rd} for n, r, dd, tp, rd in RANK_USERS]
+    out += [{"n": n, "kind": "mk", "r": top["bench"]["all"][k] * 100} for n, k in (("코스피", "KOSPI"), ("S&P 500", "US"))]
+    out.sort(key=lambda x: (x["r"] is None, -(x["r"] or 0)))
+    k = 0
+    for x in out:
+        if x["kind"] != "mk" and x["r"] is not None:
+            k += 1
+            x["rank"] = k
+    return out, top
 
 
 def rank_pub(n):
     """예시로 성적표를 공개로 켜 둔 회원 — 별명 글자로 고정 배정(실서비스 = 그 회원의 `성적표 공개` 스위치).
     1위 회원은 늘 공개(성적표 화면 예시)."""
-    return n == RANK_NICKS[0] or sum(map(ord, n)) % 4 != 0
+    return n == RANK_USERS[0][0] or sum(map(ord, n)) % 4 != 0
 
 
 def rank_year():
-    """올해 기준 별명 → (순위, 수익률) — 성적표 머리에 적는다."""
-    out, rank = {}, 0
-    for n, rd, r, *_ in rank_people(2, "올해"):
-        if rd == 0:
+    """독자 별명 → (순위, 수익률) — 성적표 머리에 적는다."""
+    return {x["n"]: (x["rank"], round(x["r"], 1)) for x in rank_people()[0] if x["kind"] in ("user", "me")}
+
+
+def rank_list(people, split=False):
+    """순위 목록 카드 — 5명 + `10명 더 보기`(10명씩 · 50위까지), 시장 줄은 바로 위 사람과 같이 나온다. split = 한쪽만 모은 목록(등수를 그 안에서 다시 매김)."""
+    rows, rank = [], 0
+    grp = lambda k: 0 if k <= RANK_FIRST else (k - RANK_FIRST - 1) // RANK_STEP + 1   # noqa: E731  몇 번째 `10명 더 보기`에 나오는 줄인지
+    small = f"display:block;font-size:{dk.TINY};line-height:{dk.LH_TINY};color:{dk.NOTE};white-space:normal;"
+    for x in people:
+        sep = dk.MULTI_SEP if rows else ""
+        if x["kind"] == "mk":   # 시장 줄 = 회색 바탕 · 순위 번호 없음
+            g = grp(max(rank, 1))
+            rows.append(f'<span data-rk-g="{g}" data-rk-mk{" hidden" if g else ""} style="{dk.MULTI_ROW}{sep}background:#F8FAFC;"><span style="padding-left:80px;font-size:15px;line-height:22px;font-weight:700;color:{dk.NOTE};">시장 · {esc(x["n"])}</span>'
+                        f'<span style="font-size:15px;line-height:22px;">{MS.updown(x["r"], f"{abs(x['r']):.1f}%", 15)}</span></span>')
             continue
-        rank += 1
-        if rank > RANK_MAX:
+        if rank == RANK_MAX:   # 50위까지만 (12-19 사용자)
             break
-        out[n] = (rank, r)
-    return out
+        rank += 1
+        g, bot, first = grp(rank), x["kind"] == "bot", x["r"] is None
+        # 1위 숫자 = 다른 순위 숫자(17)보다 더 크게 (12-19 사용자)
+        num = "" if first else f'{rank if split else x["rank"]}'
+        ns = f'font-size:24px;line-height:24px;color:{dk.UP};' if num == "1" else 'font-size:17px;line-height:24px;color:#111;'
+        # 얼굴 · 별명을 누르면 = 가상 투자자는 그 사람 화면, 독자는 성적표(공개로 켠 회원만 · 안 켠 회원은 알림창) (12-19 사용자)
+        st = "display:flex;align-items:flex-start;gap:10px;min-width:0;text-decoration:none;color:inherit;"
+        href = f'https://www.newfact.app/p/invest.html?n={x["id"]}' if bot else f'{INVEST_WHO}?n={quote(x["n"])}' if rank_pub(x["n"]) else ""
+        a, z = ((f'<a href="{href}" style="{st}">', "</a>") if href else
+                (f'<button type="button" data-rk-no="1" style="{st}padding:0;border:0;background:none;font:inherit;text-align:left;cursor:pointer;">', "</button>"))
+        rd = f'<span style="font-size:{dk.TINY};font-weight:400;color:{dk.NOTE};margin-left:4px;">2회차</span>' if x.get("rd") == 2 else ""
+        line2 = f'<span style="display:block;font-size:15px;line-height:22px;color:#333;white-space:normal;word-break:keep-all;">{esc(x["way"]) if split else "Newfact 가상 투자자"}</span>' if bot else ""   # 섞은 순위 = 누구인지만(투자법까지 넣으면 390 폭에서 두 줄), 투자법은 눌러 들어간 화면에
+        warn = f"color:{dk.UP};font-weight:700;" if x["top"] >= 80 else ""
+        line3 = "" if first else f'<span style="{small}">최대 손실 {x["dd"]:.1f}% · <span style="{warn}">한 종목 {x["top"]:.0f}%</span></span>'
+        val = (f'<span style="flex:none;font-size:15px;line-height:24px;color:{dk.NOTE};">첫 거래 전</span>' if first else
+               f'<span style="flex:none;font-size:16px;line-height:24px;font-weight:700;">{MS.updown(round(x["r"], 1), f"{abs(x['r']):.1f}%", 16)}</span>')
+        rows.append(f'<span data-rk-g="{g}"{" hidden" if g else ""} style="{dk.MULTI_ROW}{sep}">{a}<span style="flex:none;width:28px;{ns}font-weight:800;text-align:center;padding-top:4px;">{num}</span>'
+                    f'<img src="{CM}avatars/{x["ava"]}.webp" alt="" width="32" height="32" style="flex:none;display:block;width:32px;height:32px;border-radius:50%;">'
+                    f'<span style="min-width:0;"><span style="display:flex;align-items:center;gap:4px;font-size:16px;line-height:24px;font-weight:700;color:#111;">{esc(x["n"])}{CROWN_BIG if bot else rank_grade(x["n"])}{rd}</span>{line2}{line3}</span>{z}{val}</span>')
+    btn = "" if rank <= RANK_FIRST else (f'<button type="button" data-rk-more style="{dk.FOLD_IN_CARD}width:100%;border:0;border-top:1px solid #E2E8F0;background:none;font-family:inherit;">'
+                                         f'<span>{min(RANK_STEP, rank - RANK_FIRST)}명 더 보기</span> {dk.ACC_CHEV}</button>')
+    return f'<div data-cards="1" style="margin:0 0 8px;"><span data-rk-list style="{dk.MULTI}"><span data-grid="2" style="display:block;">{"".join(rows)}</span>{btn}</span></div>'
 
 
-def rank_open():
-    """순위가 열린 뒤 (12-15 사용자: 휴지통의 옛 순위 화면을 지금 꼴로, 사용자 관점).
-    기간 = `1개월 · 3개월 · 올해` 스위치(종목 탭 `가격 | 차트`와 같은 꼴) → 내 순위 카드(몇 위 · 상위 몇 % · 내 수익률 vs 시장) → 전체 순위(5줄 + 펼침),
-    시장(코스피 · S&P 500) 줄이 순위 사이에 끼어 시장보다 잘했는지 바로 보임. 설명은 아래 한 줄 ? 툴팁."""
-    me_by = {"1개월": (1688, -1.1), "3개월": (1204, -2.4), "올해": (941, -2.4)}   # 내 순위 · 내 %
-    total = 3812
-    panes = []
-    for pi, per in enumerate(("1개월", "3개월", "올해")):
-        people = rank_people(pi, per)
-        rows, rank = [], 0
-        grp = lambda k: 0 if k <= RANK_FIRST else (k - RANK_FIRST - 1) // RANK_STEP + 1   # 몇 번째 `10명 더 보기`에 나오는 줄인지
-        for i, (n, rd, r, dd, top) in enumerate(people):
-            sep = "" if i == 0 else dk.MULTI_SEP
-            if rd == 0:   # 시장 줄 = 회색 바탕 · 순위 번호 없음 · 바로 위 참가자와 같이 나옴
-                g = grp(max(rank, 1))
-                rows.append(f'<span data-rk-g="{g}" data-rk-mk{" hidden" if g else ""} style="{dk.MULTI_ROW}{sep}background:#F8FAFC;"><span style="display:flex;align-items:center;gap:10px;min-width:0;">'
-                            f'<span style="flex:none;width:70px;"></span><span style="font-size:15px;line-height:22px;font-weight:700;color:{dk.NOTE};">시장 · {esc(n)}</span></span>'
-                            f'<span style="font-size:15px;line-height:22px;">{MS.updown(r, f"{abs(r):.1f}%", 15)}</span></span>')
-                continue
-            if rank == RANK_MAX:   # 50위까지만 (12-19 사용자)
-                break
-            rank += 1
-            g = grp(rank)
-            warn = f"color:{dk.UP};font-weight:700;" if top >= 80 else ""
-            # 12-19 사용자: 1위 숫자 = 다른 순위 숫자(17)보다 더 크게 · 별명 앞 회원 캐릭터 얼굴(댓글 프로필 그림) · 별명 뒤 전망 시나리오 라벨(등급 아이콘)
-            num = (f'font-size:24px;line-height:24px;color:{dk.UP};' if rank == 1 else 'font-size:17px;line-height:24px;color:#111;')
-            face = f'<img src="{CM}avatars/{mc.ava_of(n)}.webp" alt="" width="32" height="32" style="flex:none;display:block;width:32px;height:32px;border-radius:50%;">'
-            grade = rank_grade(n)
-            # 12-19 사용자: 얼굴 · 별명을 누르면 그 회원 성적표 — 공개로 켠 회원만 열리고, 안 켠 회원은 그 자리에서 알림창
-            pub = rank_pub(n)
-            box = (f'<a href="{INVEST_WHO}?n={quote(n)}" style="display:flex;align-items:flex-start;gap:10px;min-width:0;text-decoration:none;color:inherit;">' if pub
-                   else '<button type="button" data-rk-no="1" style="display:flex;align-items:flex-start;gap:10px;min-width:0;padding:0;border:0;background:none;font:inherit;color:inherit;text-align:left;cursor:pointer;">')
-            rows.append(f'<span data-rk-g="{g}"{" hidden" if g else ""} style="{dk.MULTI_ROW}{sep}">{box}'
-                        f'<span style="flex:none;width:28px;{num}font-weight:800;text-align:center;padding-top:4px;">{rank}</span>{face}'
-                        f'<span style="min-width:0;"><span style="display:flex;align-items:center;font-size:16px;line-height:24px;font-weight:700;color:#111;">{esc(n)}{grade}{" <span style=" + chr(34) + f"font-size:{dk.TINY};font-weight:400;color:{dk.NOTE};margin-left:4px;" + chr(34) + ">2회차</span>" if rd == 2 else ""}</span>'
-                        f'<span style="display:block;font-size:{dk.TINY};line-height:{dk.LH_TINY};color:{dk.NOTE};white-space:normal;">최대 손실 {dd:.1f}% · <span style="{warn}">한 종목 {top}%</span></span></span>{"</a>" if pub else "</button>"}'
-                        f'<span style="font-size:16px;line-height:24px;font-weight:700;">{MS.updown(r, f"{abs(r):.1f}%", 16)}</span></span>')
-        # 5명 + `10명 더 보기` 를 눌러 10명씩, 50위까지만 · 끝까지 펴면 `접기` (12-19 사용자 — 옛 `3,806명 더 보기` 한 번에 펼침)
-        btn = (f'<button type="button" data-rk-more style="{dk.FOLD_IN_CARD}width:100%;border:0;border-top:1px solid #E2E8F0;background:none;font-family:inherit;">'
-               f'<span>{RANK_STEP}명 더 보기</span> {dk.ACC_CHEV}</button>')
-        lst = f'<div data-cards="1" style="margin:0 0 8px;"><span data-rk-list style="{dk.MULTI}"><span data-grid="2" style="display:block;">{"".join(rows)}</span>{btn}</span></div>'
-        pos, mine = me_by[per]
-        upper = round(pos / total * 100)
-        me = (f'<div data-cards="1" style="margin:0 0 8px;"><div style="background:#F8FAFC;border:1px solid #E2E8F0;border-radius:10px;padding:16px 14px;">'
+def rank_open(split=False, mode="me", bare=False):
+    """모의투자 순위 — 독자와 가상 투자자 30명이 처음부터 함께 있다(12-27 사용자: 100명을 기다리지 않음).
+    split = 독자 · 가상 투자자 칸을 나눈 안. mode = 맨 위 칸: me 내 순위 카드 · off 아직 공개를 안 켠 회원(켜는 스위치) · guest 시작 전 방문자(시작 버튼).
+    기간 스위치는 값이 달라질 때부터(발행된 순위와 같은 규칙). bare = 탭 없이 이 화면 하나."""
+    people, top = rank_people()
+    d0 = min(b["start"] for b in top["rows"])
+    span = f'{d0[:4]}.{d0[5:7]}.{d0[8:]} ~ {top["last"][5:7]}.{top["last"][8:]}'
+    head = lambda t: (f'<div style="display:flex;align-items:center;justify-content:space-between;margin:24px 0 8px;padding:0 {dk.ALIGN_PX}px;">{dk.CHART_TITLE}{t}</span>'   # noqa: E731
+                      f'<span style="font-size:{dk.TINY};line-height:{dk.LH_TINY};color:{dk.NOTE};">{span}</span></div>')
+    users, bots = ([x for x in people if x["kind"] in ks] for ks in (("user", "me", "mk"), ("bot", "mk")))
+    if mode == "off":
+        up = set_card([set_sw("내 수익 공개 (순위 참가)", PUB_SUB)])
+    elif mode == "guest":
+        up = '<div style="padding:4px 0 6px;">' + hero_btn("10억원 받고 시작하기", f'href="{INVEST_START}"', "0 auto") + "</div>"
+    else:
+        pool = [x for x in (users if split else people) if x.get("rank")]
+        pos, mine = next((i, x["r"]) for i, x in enumerate(pool, 1) if x["kind"] == "me")
+        up = (f'<div data-cards="1" style="margin:0 0 8px;"><div style="background:#F8FAFC;border:1px solid #E2E8F0;border-radius:10px;padding:16px 14px;">'
               f'<div style="display:flex;justify-content:space-between;align-items:baseline;gap:12px;"><span style="font-size:17px;line-height:24px;font-weight:700;color:#111;">내 순위</span>'
-              f'<span style="font-size:23px;line-height:32px;font-weight:800;color:#111;white-space:nowrap;">{pos:,}{MS.unit("위", 23, 7)}<span style="font-size:15px;font-weight:400;color:{dk.NOTE};"> / {total:,}명 · 상위 {upper}%</span></span></div>'   # 상위 % = 같은 줄 · 숫자 24 → 23 · `위` = 보통 굵기 · 앞에 한 칸(금액 `원` 과 같은 꼴) · 크기 16 = 뒤 `/ 3,812명`(15)보다 한 단계 위 (12-19 사용자)
+              f'<span style="font-size:23px;line-height:32px;font-weight:800;color:#111;white-space:nowrap;">{pos:,}{MS.unit("위", 23, 7)}<span style="font-size:15px;font-weight:400;color:{dk.NOTE};"> / {len(pool):,}명 · 상위 {round(pos / len(pool) * 100)}%</span></span></div>'   # 숫자 23 · `위` = 보통 굵기 · 앞에 한 칸 (12-19 사용자)
               f'<span aria-hidden="true" style="display:block;height:1px;background:#E2E8F0;margin:12px 0 8px;"></span>'
-              f'<div style="display:flex;justify-content:space-between;align-items:baseline;font-size:17px;line-height:24px;color:#333;"><span>내 수익률</span><b style="font-size:19px;">{MS.updown(mine, f"{abs(mine):.1f}%", 19)}</b></div>'   # 글씨 15 → 17, 수익률 숫자만 다시 19 (12-19 사용자)
+              f'<div style="display:flex;justify-content:space-between;align-items:baseline;font-size:17px;line-height:24px;color:#333;"><span>내 수익률</span><b style="font-size:19px;">{MS.updown(mine, f"{abs(mine):.1f}%", 19)}</b></div>'   # 글씨 17, 수익률 숫자만 19 (12-19 사용자)
               '</div></div>')
-        tip = ("· 순위 = 고른 기간의 수익률 순서, 매일 장 마감 뒤 다시 매깁니다.\n· 최대 손실 = 그 기간 가장 높았던 날에서 가장 크게 떨어진 폭입니다.\n"
-               "· 한 종목 = 가장 큰 종목이 자산에서 차지하는 비중, 80% 이상은 빨간 글씨입니다.\n· 회차가 바뀐 지 30일이 안 된 참가자는 빠집니다.\n· " + MI.DISCLAIM)
-        # `전체 순위` 제목 = 안내 기호(※) 제목 꼴 dk.CHART_TITLE (12-19 사용자 — 옛 19 소제목 `전체 순위는?`)
-        title = f'<div style="display:flex;align-items:center;margin:24px 0 8px;padding:0 {dk.ALIGN_PX}px;">{dk.CHART_TITLE}전체 순위</span></div>'
-        panes.append((per, me + title + lst + foot_tip("매일 장 마감 뒤 갱신", tip)))
+    tip = (WHO_TIP + "\n· 순위 : 처음 10억원에서 늘거나 줄어든 비율 순서입니다. 매일 장 마감 뒤 다시 매깁니다.\n· 최대 손실 : 그 기간 가장 높았던 날에서 가장 크게 하락한 폭입니다.\n"
+           "· 한 종목 : 가장 큰 종목이 자산에서 차지한 비중입니다. 80% 이상은 빨간 글씨입니다.\n· 다시 시작한 회원은 30일이 지나면 순위에 오릅니다.")
+    body = (subtabs("rk", [("회원", head("회원 순위") + rank_list(users, True)), ("Newfact 가상 투자자", head("Newfact 가상 투자자 순위") + rank_list(bots, True))], top=8, switch=True)
+            if split else head("전체 순위") + rank_list(people)) + foot_tip("매일 장 마감 뒤 갱신", tip)
     css = "<style>" + MF.GRADE_ICON_CSS + "[data-rk-g][hidden]{display:none !important;}</style>"
-    return css + RANK_JS.replace("__STK__", STK.format("mid_clap")) + dk.section("순위", subtabs("rk", panes, switch=True), tab="순위", one_line=True)
+    out = css + RANK_JS.replace("__STK__", STK.format("mid_clap"))
+    return out + '<span data-lead="1" hidden></span>' + up + body if bare else out + dk.section("순위", up + body, tab="순위", one_line=True)
 
 
+# 가상 투자자 설명 — 발행 화면(publish_invest_page.py)과 같은 문장
+WHO_TIP = "· Newfact 가상 투자자 : 가상의 인물입니다. 정해 둔 투자법대로 가상의 10억원으로 매매하며, 실제 계좌나 거래가 아닙니다."
+PUB_SUB = "켜면 주문이 서버에 기록되고, 그 뒤 첫 체결부터 순위에 별명과 성적이 오릅니다. 끄면 모든 기록이 이 브라우저에만 남고 순위에서 빠집니다."
+# 독자 예시(막 연 직후라 적음) — 별명 · 수익률 % · 최대 손실 % · 한 종목 % · 회차
+RANK_USERS = [("느긋한고래", 3.4, 7.1, 94, 1), ("용감한배당수집가", 1.2, 2.3, 22, 1), ("침착한분할매수러", 0.2, 1.4, 31, 1), ("씩씩한개미", -0.6, 2.8, 27, 1),
+              (ME, -1.1, 3.0, 35, 1), ("용감한장기투자자", -2.2, 4.9, 42, 1), ("성실한거북이", -4.8, 8.6, 55, 1)]
 RANK_FIRST, RANK_STEP, RANK_MAX = 5, 10, 50   # 처음 5명 · 10명씩 더 보기 · 50위까지만 (12-19 사용자)
-# 예시 별명 50개 = 모의투자 목업 20개 + 댓글 목업 별명 조각(앞 · 뒤)으로 30개
-RANK_NICKS = MI.NICKS + [a + b for b in mc.NICK_B for a in mc.NICK_A if a + b not in MI.NICKS][:RANK_MAX - len(MI.NICKS)]
 RANK_JS = ("""<script>(function(){document.addEventListener('click',function(e){var b=e.target.closest('[data-rk-more]');if(!b)return;
 var box=b.closest('[data-rk-list]'),rows=box.querySelectorAll('[data-rk-g]'),max=0,open=+(box.dataset.open||0);
 rows.forEach(function(r){max=Math.max(max,+r.dataset.rkG);});
@@ -1580,8 +1603,8 @@ def who_report():
             continue
         heads[n] = (f'<img src="{CM}avatars/{mc.ava_of(n)}.webp" alt="" width="48" height="48" style="flex:none;display:block;width:48px;height:48px;border-radius:50%;">'
                     f'<span style="min-width:0;"><span style="display:flex;align-items:center;font-size:17px;line-height:24px;font-weight:700;color:#111;">{esc(n)}{rank_grade(n)}</span>'
-                    f'<span style="display:block;font-size:{dk.TINY};line-height:{dk.LH_TINY};color:{dk.NOTE};">올해 순위 {pos}위 · 수익률 {MS.updown(r, f"{abs(r):.1f}%", 14)}</span></span>')
-    first = json.dumps(RANK_NICKS[0], ensure_ascii=False)   # 주소에 별명이 없을 때 = 1위 회원
+                    f'<span style="display:block;font-size:{dk.TINY};line-height:{dk.LH_TINY};color:{dk.NOTE};">순위 {pos}위 · 수익률 {MS.updown(r, f"{abs(r):.1f}%", 14)}</span></span>')
+    first = json.dumps(RANK_USERS[0][0], ensure_ascii=False)   # 주소에 별명이 없을 때 = 1위 회원
     card = ('<div data-cards="1" style="margin:0 0 14px;"><div data-who-head style="display:flex;align-items:center;gap:12px;'
             'background:#F8FAFC;border:1px solid #E2E8F0;border-radius:10px;padding:14px;"></div></div>')
     js = ("<script>(function(){var H=" + json.dumps(heads, ensure_ascii=False) + ",m=/[?&]n=([^&]*)/.exec(location.search),"
@@ -1593,7 +1616,7 @@ def who_report():
     return "<style>" + MF.GRADE_ICON_CSS + "</style><span data-lead=\"1\" hidden></span>" + IR.body(who=card, tabs=subtabs) + js
 
 
-def invest_page(rank=False, report=False):
+def invest_page(split=False, quiet=False):
     """모의투자 페이지 (12-15 사용자: 하위 탭이 많아 MY 안 탭에서 따로 한 페이지로, 탭 단계를 하나씩 올림).
       1단 탭(테마 빨간 막대) = 자산 · 거래 · 수익 · 성적표 · 뉴스 · 알림 · 세금 · 순위 · 설정
       자산 = 모의투자 금액 카드 → 콘텐츠 탭 `미국 · 한국 · 자산 · 현금`(12-16 사용자 순서) → 종목 탭 `가격 | 차트`(연필 없음 — 주문으로만 바뀜)
@@ -1617,7 +1640,7 @@ def invest_page(rank=False, report=False):
                  "t.classList.add('is-multi');t.querySelector('.tt').textContent=w.join(' ')+' '+side+' 주문을';t.querySelector('.tt').appendChild(document.createElement('br'));t.querySelector('.tt').appendChild(document.createTextNode('취소했습니다.'));document.body.appendChild(t);"
                  "setTimeout(function(){t.classList.add('is-out');setTimeout(function(){t.remove();},250);},1800);});</script>")
     fx = MI.BAR_CSS + MI.fx_sheet().replace("data-fx-sheet", f'data-fx-sheet data-stk="{STK.format("up_buy")}"', 1) + MI.FX_JS   # 현금 탭 `달러 → 원화 바꾸기` 창 (12-17 사용자)
-    return ('<span data-lead="1" hidden></span><span data-mi-page="1" hidden></span>' + ("" if report else fill_pop()) + cancel_js + fx
+    return ('<span data-lead="1" hidden></span><span data-mi-page="1" hidden></span>' + ("" if quiet else fill_pop()) + cancel_js + fx
             + dk.section("자산", asset, tab="자산", one_line=True)
             + dk.section("거래", rec_log, tab="거래", one_line=True)
             + dk.section("수익", rec_pl, tab="수익", one_line=True)
@@ -1626,7 +1649,7 @@ def invest_page(rank=False, report=False):
                                                 ("일정", sched or MS.empty_card("다가오는 실적 발표가 없습니다", ""))], top=4), tab="뉴스", one_line=True)
             + dk.section("알림", MI.alerts_body().replace('href="mock_invest-wallet.html"', 'data-mock="1" href="#"'), tab="알림", one_line=True)
             + MI.tax_tab()
-            + (rank_open() if rank else MI.rank_locked())
+            + rank_open(split)
             + dk.section("설정", mi_settings(), tab="설정", one_line=True))
 
 
@@ -1693,7 +1716,7 @@ def invest_new():
             + dk.section("뉴스", empty("모의투자 종목을 다룬 뉴스가 없습니다", "종목을 사면 그 종목 뉴스가 모입니다", "news"), tab="뉴스", one_line=True)
             + dk.section("알림", empty("아직 알림이 없습니다", "체결되면 여기에 알려 드립니다", "alert"), tab="알림", one_line=True)
             + dk.section("세금", empty("아직 낸 비용 · 세금이 없습니다", "수수료 · 세금은 체결 때 실전처럼 뗍니다", "tax"), tab="세금", one_line=True)
-            + MI.rank_locked()
+            + rank_open(mode="off")
             + dk.section("설정", mi_settings(), tab="설정", one_line=True)
             + '<style>.post-shell .post-nav,.post-shell.ends-text .post-nav{border-bottom:0 !important;}</style>')   # 글 끝 목록 · TOP 줄 아래 구분선 빼기 (12-18 사용자)
 
@@ -1869,9 +1892,12 @@ def main():
     write(invest_new(), INVEST_NEW, True, edit=True, title="모의투자", back="mock_my-page.html", here="invest", doc="모의투자 빈 지갑 첫 화면")   # 시작 버튼 누른 바로 뒤
     write(invest_start(), INVEST_START, True, edit=True, title="모의투자", back="mock_my-page.html", here="invest", doc="모의투자 시작 전")   # 로그인 · 시작 전 = 탭 없는 한 화면
     write("<script>if(!location.hash)history.replaceState(null,'',location.pathname+location.search+'#tab-'+encodeURIComponent('순위'));</script>"
-          + invest_page(rank=True), INVEST_RANK, True, edit=True, title="모의투자", back="mock_my-page.html", here="invest", doc="모의투자 순위 열린 뒤")
+          + invest_page(quiet=True), INVEST_RANK, True, edit=True, title="모의투자", back="mock_my-page.html", here="invest", doc="모의투자 순위 · 한 순위에 섞은 안")
+    write("<script>if(!location.hash)history.replaceState(null,'',location.pathname+location.search+'#tab-'+encodeURIComponent('순위'));</script>"
+          + invest_page(split=True, quiet=True), INVEST_SPLIT, True, edit=True, title="모의투자", back="mock_my-page.html", here="invest", doc="모의투자 순위 · 칸을 나눈 안")
+    write(rank_open(mode="guest", bare=True), INVEST_GUEST, True, edit=True, title="모의투자 순위", back="mock_my-page.html", here="invest", doc="모의투자 순위 · 시작 전 방문자")
     write("<script>if(!location.hash)history.replaceState(null,'',location.pathname+location.search+'#tab-'+encodeURIComponent('성적표'));</script>"
-          + invest_page(report=True), INVEST_REPORT, True, edit=True, title="모의투자", back="mock_my-page.html", here="invest", doc="모의투자 성적표 (시안)")   # 성적표 탭으로 열림
+          + invest_page(quiet=True), INVEST_REPORT, True, edit=True, title="모의투자", back="mock_my-page.html", here="invest", doc="모의투자 성적표 (시안)")   # 성적표 탭으로 열림
     write(who_report(), INVEST_WHO, True, edit=True, title="성적표", back=INVEST_RANK, here="invest", doc="모의투자 다른 회원 성적표")   # 순위 줄 별명을 누른 뒤
     write(news_page(held), NEWS_MY, True, edit=True, title="내 보유 종목 뉴스", back="mock_my-page.html", here="news", doc="내 보유 종목 뉴스")
     write(fc_page(True), FC_PAGE, True, edit=True, title="내 전망 시나리오 기록", sub=FC_GRADE, back="mock_my-page.html", here="myfc", doc="내 전망 시나리오 기록")
