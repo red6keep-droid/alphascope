@@ -2,7 +2,7 @@
 
     python experiments/comments/mock_methods.py   → output/mock_methods.html
 
-한 파일에 두 화면: 목록(맨 위 그림 · 머리 글 · 묶음 셋 · 투자법 30줄 — 이름(옆에 작은 회색으로 만든 사람) · 한 줄 규칙 · 오른쪽에 투자법 그림) → 줄을 누르면 투자법 한 페이지(#Newfact 가상 투자자 id).
+한 파일에 두 화면: 목록(맨 위 그림 · 머리 글 · 묶음 셋 · 투자법 30줄 — 왼쪽에 투자법 그림 · 이름(옆에 작은 회색으로 만든 사람) · 한 줄 규칙) → 줄을 누르면 투자법 한 페이지(#Newfact 가상 투자자 id).
 투자법 한 페이지 = 30개 모두 이어 읽는 글: 정의 문단 → 한 줄 요약 → 어떻게 시작됐을까 → (재는 법) → 어떻게 매수하고 매도할까 → 왜 → 캐릭터 한마디 → 견주어 볼 질문 → 언제, 왜 힘들어질까 → 모의투자에는 이렇게 적용합니다
 → `한눈에 보는 모의투자 규칙` 카드 아홉 칸 → 이 투자법을 쓰는 Newfact 가상 투자자 → 더 공부하기 → 자료 및 출처(강좌 `자료 및 한계` 꼴).
 Newfact 가상 투자자의 성적은 싣지 않는다(성적은 Newfact 가상 투자자 페이지 · 순위표).
@@ -55,8 +55,7 @@ CSS = """<style>
 .pc-list .pc-name b{display:block;word-break:keep-all;}
 .pm-hero{display:flex;gap:2px;height:240px;margin:0 -14px 20px;}   /* 목록 맨 위 — 묶음 셋의 그림을 나란히(좌우 화면 끝까지) */
 .pm-hero span{flex:1;min-width:0;background-size:cover;background-repeat:no-repeat;}
-.pc-top p{margin:0 0 12px;}
-.pm-th{flex:none;display:block;width:128px;height:72px;margin-top:4px;border-radius:10px;background-color:#F1F5F9;background-size:cover;background-position:50% 50%;}   /* 투자법 그림 전체(16:9) — 줄 오른쪽 */
+.pm-th{flex:none;display:block;width:128px;height:72px;margin-top:4px;border-radius:10px;background-color:#F1F5F9;background-size:cover;background-position:50% 50%;}   /* 투자법 그림 전체(16:9) — 줄 왼쪽 */
 .pm-by{display:inline-block;margin-right:8px;white-space:nowrap;font-size:13px;line-height:18px;font-weight:400;color:#6B7280;}
 .pm-ck{display:flex;align-items:flex-start;gap:8px;padding-left:6px;}
 .pm-ck > img{flex:none;margin-top:7px !important;}
@@ -98,21 +97,16 @@ def pic(m):
 
 
 def hero():
-    """목록 맨 위 — 묶음마다 투자법 그림 하나씩 나란히."""
+    """목록 맨 위 그림 — output/methods/list.webp 한 장. 아직 없으면 묶음마다 투자법 그림 하나씩 나란히."""
+    if os.path.exists(os.path.join(HERE, "output", "methods", "list.webp")):
+        return '<div class="pc-scene"><img src="methods/list.webp" alt="" class="is-on"></div>'
     return '<div class="pm-hero" aria-hidden="true">' + "".join(f'<span style="background-image:url(methods/{k}.webp);background-position:{x}% 50%;"></span>' for k, x in FOCUS.items()) + "</div>"
 
 
 def row(m):
-    """목록 한 줄 — 투자법 이름(옆에 만든 사람) · 한 줄 규칙 · 오른쪽에 투자법 그림. 줄 전체가 그 투자법 한 페이지로."""
-    return (f'<a class="pc-row" href="#{esc(m["id"])}"><div class="pc-name"><b>{esc(m["name"])}{by_html(m)}</b>'
-            f'<em>{MCH.updown(esc(m["one"]), 15)}</em></div>{pic(m)}</a>')
-
-
-def top_html(text):
-    """머리 글 — 문장은 그대로 두고 세 문단으로 나눈다."""
-    for cut in ("투자법마다 같은", "늘 통하는"):
-        text = text.replace(" " + cut, "\n" + cut, 1)
-    return "".join(f"<p>{esc(x)}</p>" for x in text.split("\n"))
+    """목록 한 줄 — 왼쪽에 투자법 그림 · 투자법 이름(옆에 만든 사람) · 한 줄 규칙. 줄 전체가 그 투자법 한 페이지로."""
+    return (f'<a class="pc-row" href="#{esc(m["id"])}">{pic(m)}<div class="pc-name"><b>{esc(m["name"])}{by_html(m)}</b>'
+            f'<em>{MCH.updown(esc(m["one"]), 15)}</em></div></a>')
 
 
 def dress_text(htm):
@@ -240,7 +234,7 @@ def one(m, p, doc, urls, turn=0):
 
 def body(doc, people, urls):
     by_id = {p["id"]: p for p in people}
-    lst = f'{hero()}<div class="pc-top">{top_html(doc["top"])}</div>'
+    lst = f'{hero()}<p class="pc-top">{esc(doc["top"])}</p>'
     for g in doc["groups"]:
         ms = [m for m in doc["methods"] if m["group"] == g["key"]]   # 묶음 안 = 글 원본에 적은 차례(가까운 투자법끼리 이웃)
         lst += f'<div class="pm-g">{esc(g["name"])}</div><p class="pm-gs">{esc(g["say"])}</p>' + "".join(row(m) for m in ms)
