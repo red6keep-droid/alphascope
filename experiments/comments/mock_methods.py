@@ -2,7 +2,7 @@
 
     python experiments/comments/mock_methods.py   → output/mock_methods.html
 
-한 파일에 두 화면: 목록(맨 위 그림 · 머리 글 · 묶음 셋 · 투자법 30개 — 시안 A = 투자법 그림 두 칸씩 · B = 네모 그림 한 줄씩 · 지금 = 가상 투자자 얼굴) → 줄을 누르면 투자법 한 페이지(#Newfact 가상 투자자 id).
+한 파일에 두 화면: 목록(맨 위 그림 · 머리 글 · 묶음 셋 · 투자법 30줄 — 이름(옆에 작은 회색으로 만든 사람) · 한 줄 규칙 · 오른쪽에 투자법 그림) → 줄을 누르면 투자법 한 페이지(#Newfact 가상 투자자 id).
 투자법 한 페이지 = 30개 모두 이어 읽는 글: 정의 문단 → 한 줄 요약 → 어떻게 시작됐을까 → (재는 법) → 어떻게 매수하고 매도할까 → 왜 → 캐릭터 한마디 → 견주어 볼 질문 → 언제, 왜 힘들어질까 → 모의투자에는 이렇게 적용합니다
 → `한눈에 보는 모의투자 규칙` 카드 아홉 칸 → 이 투자법을 쓰는 Newfact 가상 투자자 → 더 공부하기 → 자료 및 출처(강좌 `자료 및 한계` 꼴).
 Newfact 가상 투자자의 성적은 싣지 않는다(성적은 Newfact 가상 투자자 페이지 · 순위표).
@@ -56,19 +56,8 @@ CSS = """<style>
 .pm-hero{display:flex;gap:2px;height:240px;margin:0 -14px 20px;}   /* 목록 맨 위 — 묶음 셋의 그림을 나란히(좌우 화면 끝까지) */
 .pm-hero span{flex:1;min-width:0;background-size:cover;background-repeat:no-repeat;}
 .pc-top p{margin:0 0 12px;}
-.pm-th{flex:none;display:block;width:88px;height:88px;border-radius:10px;background-color:#F1F5F9;background-size:cover;background-repeat:no-repeat;}   /* 투자법 그림에서 잘라 낸 자리 */
-.pm-grid{display:grid;grid-template-columns:1fr 1fr;gap:24px 12px;margin:16px 0 0;}
-.pm-cell{display:block;min-width:0;color:inherit !important;text-decoration:none !important;-webkit-tap-highlight-color:transparent;}
-.pm-cell .pm-th{width:100%;height:auto;aspect-ratio:16/9;background-position:50% 50% !important;}
-.pm-cell b{display:block;margin:10px 0 0;font-size:17px;line-height:24px;color:#111;word-break:keep-all;}
-.pm-cell em{display:block;margin:4px 0 0;font-style:normal;font-size:15px;line-height:22px;color:#333;}
-.pm-view{display:none;}
-.pc-list[data-v="a"] .pm-va,.pc-list[data-v="b"] .pm-vb,.pc-list[data-v="now"] .pm-vn{display:block;}
-.pm-try{display:flex;gap:8px;margin:0 0 16px;}   /* 시안 고르기 단추 — 목업 전용 */
-.pm-try button{flex:1;min-height:44px;padding:0 8px;border:1px solid #CBD5E1;border-radius:8px;background:#fff;font:inherit;font-size:14px;line-height:20px;color:#111;cursor:pointer;}
-.pm-try button.is-on{border-color:#111;font-weight:700;}
+.pm-th{flex:none;display:block;width:128px;height:72px;margin-top:4px;border-radius:10px;background-color:#F1F5F9;background-size:cover;background-position:50% 50%;}   /* 투자법 그림 전체(16:9) — 줄 오른쪽 */
 .pm-by{display:inline-block;margin-right:8px;white-space:nowrap;font-size:13px;line-height:18px;font-weight:400;color:#6B7280;}
-.pm-ph{display:inline-block;}   /* 쉼표까지 한 덩이 — 한 줄에 다 들어가면 그대로, 길면 쉼표 뒤에서 줄바꿈 */
 .pm-ck{display:flex;align-items:flex-start;gap:8px;padding-left:6px;}
 .pm-ck > img{flex:none;margin-top:7px !important;}
 .pm-ck > p{flex:1;min-width:0;padding-left:0 !important;}
@@ -83,17 +72,9 @@ CSS = """<style>
 .pm-cr p{margin:0;font-size:16px;line-height:25px;color:#111;word-break:keep-all;}
 </style>"""
 
-STOP_TAG = {"있음": "손절 기준 있음", "없음": "손절 기준 없음", "다른 기준": "가격이 아닌 기준으로 매도"}
-
-
 def load(name):
     with open(os.path.join(HERE, name), encoding="utf-8") as f:
         return json.load(f)
-
-
-def phrases(htm):
-    """짧은 강조 문장 — 쉼표까지를 한 덩이로 묶는다(`.pm-ph`). 숫자 속 쉼표(1,250)는 그대로."""
-    return " ".join(f'<span class="pm-ph">{x}</span>' for x in re.sub(r", ", ",\n", htm).split("\n")) if ", " in htm else htm
 
 
 def study_urls():
@@ -106,32 +87,25 @@ def by_html(m):
     return f'&nbsp; <span class="pm-by">{esc(m["by"])}</span>' if m.get("by") else ""
 
 
-def row(m, p):
-    """목록 한 줄 — Newfact 가상 투자자 그림 · 투자법 이름 · 한 줄 규칙 · Newfact 가상 투자자 이름. 줄 전체가 그 투자법 한 페이지로."""
-    return (f'<a class="pc-row" href="#{esc(m["id"])}">{MP.persona_avatar(p)}<div class="pc-name"><b>{esc(m["name"])}{by_html(m)}</b>'
-            f'<em>{phrases(MCH.updown(esc(m["one"]), 15))}</em><small>매매 {esc(m["freq"])} · {STOP_TAG[m["stop"]]} · {esc(p["name"])}</small></div></a>')
+# 목록 맨 위의 세로로 긴 칸에서 주인공 물건이 있는 가로 자리(%)
+FOCUS = {"char-25": 82, "char-29": 71, "char-23": 50}
 
 
-# 투자법 그림에서 주인공 물건이 있는 가로 자리(%) — thumb = 목록의 네모 그림, hero = 목록 맨 위의 세로로 긴 칸
-FOCUS = {"char-25": {"thumb": 79, "hero": 82}, "char-29": {"thumb": 100, "hero": 71}, "char-23": {"thumb": 41, "hero": 50}}
+def pic(m):
+    """목록 한 줄의 투자법 그림(output/methods/<id>.webp). 그림이 아직 없으면 빈 회색 칸."""
+    bg = f' style="background-image:url(methods/{esc(m["id"])}.webp);"' if scene_html(m) else ""
+    return f'<span class="pm-th"{bg}></span>'
 
 
-def thumb(m, kind="thumb", cls="pm-th"):
-    """투자법 상단 그림(output/methods/<id>.webp)을 잘라 쓴 칸. 그림이 아직 없으면 빈 회색 칸."""
-    if not scene_html(m):
-        return f'<span class="{cls}"></span>'
-    return f'<span class="{cls}" style="background-image:url(methods/{esc(m["id"])}.webp);background-position:{FOCUS.get(m["id"], {}).get(kind, 50)}% 50%;"></span>'
+def hero():
+    """목록 맨 위 — 묶음마다 투자법 그림 하나씩 나란히."""
+    return '<div class="pm-hero" aria-hidden="true">' + "".join(f'<span style="background-image:url(methods/{k}.webp);background-position:{x}% 50%;"></span>' for k, x in FOCUS.items()) + "</div>"
 
 
-def row_pic(m):
-    """B안 한 줄 — 투자법 그림(네모) · 이름 · 한 줄 규칙 · 꼬리표. 가상 투자자 얼굴과 별명은 넣지 않는다."""
-    return (f'<a class="pc-row" href="#{esc(m["id"])}">{thumb(m)}<div class="pc-name"><b>{esc(m["name"])}{by_html(m)}</b>'
-            f'<em>{MCH.updown(esc(m["one"]), 15)}</em><small>매매 {esc(m["freq"])} · {STOP_TAG[m["stop"]]}</small></div></a>')
-
-
-def cell_pic(m):
-    """A안 한 칸(두 줄로 나란히) — 투자법 그림 전체(16:9) · 이름 · 한 줄 규칙."""
-    return f'<a class="pm-cell" href="#{esc(m["id"])}">{thumb(m)}<b>{esc(m["name"])}</b><em>{MCH.updown(esc(m["one"]), 15)}</em></a>'
+def row(m):
+    """목록 한 줄 — 투자법 이름(옆에 만든 사람) · 한 줄 규칙 · 오른쪽에 투자법 그림. 줄 전체가 그 투자법 한 페이지로."""
+    return (f'<a class="pc-row" href="#{esc(m["id"])}"><div class="pc-name"><b>{esc(m["name"])}{by_html(m)}</b>'
+            f'<em>{MCH.updown(esc(m["one"]), 15)}</em></div>{pic(m)}</a>')
 
 
 def top_html(text):
@@ -231,11 +205,6 @@ document.addEventListener('click',function(e){   /* 머리 줄 화살표 = 투�
 (function(){   /* 목록도 그림이 맨 위 — 머리 줄 구분선 없음 */
   function hero(){if(!document.querySelector('.pc-one.is-on'))document.body.classList.add('pc-hero');}
   window.addEventListener('hashchange',hero);hero();
-  document.addEventListener('click',function(e){   /* 시안 고르기 — 목업 전용 */
-    var b=e.target.closest&&e.target.closest('.pm-try button');if(!b)return;
-    document.querySelector('.pc-list').setAttribute('data-v',b.getAttribute('data-v'));
-    var bs=document.querySelectorAll('.pm-try button');for(var i=0;i<bs.length;i++)bs[i].classList.toggle('is-on',bs[i]===b);
-  });
 })();
 </script>"""
 
@@ -271,17 +240,10 @@ def one(m, p, doc, urls, turn=0):
 
 def body(doc, people, urls):
     by_id = {p["id"]: p for p in people}
-    views = {"va": "", "vb": "", "vn": ""}
+    lst = f'{hero()}<div class="pc-top">{top_html(doc["top"])}</div>'
     for g in doc["groups"]:
         ms = [m for m in doc["methods"] if m["group"] == g["key"]]   # 묶음 안 = 글 원본에 적은 차례(가까운 투자법끼리 이웃)
-        head = f'<div class="pm-g">{esc(g["name"])}</div><p class="pm-gs">{esc(g["say"])}</p>'
-        views["vb"] += head + "".join(row_pic(m) for m in ms)
-        views["va"] += head + f'<div class="pm-grid">{"".join(cell_pic(m) for m in ms)}</div>'
-        views["vn"] += head + "".join(row(m, by_id[m["id"]]) for m in ms)
-    hero = "".join(thumb(m, "hero", "") for k in ("char-25", "char-29", "char-23") for m in doc["methods"] if m["id"] == k)   # 묶음마다 하나
-    pick = "".join(f'<button type="button" data-v="{k}"{" class=is-on" if k == "a" else ""}>{t}</button>' for k, t in (("a", "A안 (추천)"), ("b", "B안"), ("now", "지금")))
-    lst = (f'<div class="pm-hero" aria-hidden="true">{hero}</div><div class="pm-try">{pick}</div><div class="pc-top">{top_html(doc["top"])}</div>'
-           + "".join(f'<div class="pm-view pm-{k}">{v}</div>' for k, v in views.items()))
+        lst += f'<div class="pm-g">{esc(g["name"])}</div><p class="pm-gs">{esc(g["say"])}</p>' + "".join(row(m) for m in ms)
     seen, ones = {}, []
     for m in doc["methods"]:
         who = body_char(m)
@@ -289,7 +251,7 @@ def body(doc, people, urls):
         seen[who] = seen.get(who, 0) + 1
     ones = "".join(ones)
     return (f'<div class="pc-wrap" data-design="2" style="font-family:var(--report-font);">{MP.CSS}{CSS}<style>{MCH.CSS}</style>'
-            f'<div class="pc-list" data-v="a">{lst}</div>{ones}{MP.JS}{BACK_JS}'
+            f'<div class="pc-list">{lst}</div>{ones}{MP.JS}{BACK_JS}'
             '<style>.post-shell .post-nav,.post-shell.ends-text .post-nav{border-bottom:0 !important;}</style></div>')
 
 
