@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # jsDelivr 캐시를 지우고, CDN 이 내주는 파일이 방금 올린 파일과 같은지 확인한다.
 #
-#   jsd_purge.sh <gh-pages 안 경로> <로컬 파일>
+#   jsd_purge.sh <브랜치 안 경로> <로컬 파일> [브랜치=gh-pages]
 #   예) jsd_purge.sh cards/report.json deploy-cards/cards/report.json
 #
 # 왜: gh-pages 푸시 직후 바로 퍼지하면 jsDelivr 가 아직 옛 커밋을 보고 옛 파일을 다시 붙잡는다
@@ -13,8 +13,9 @@ set -u
 
 REPO_PATH="$1"
 LOCAL="$2"
-CDN="https://cdn.jsdelivr.net/gh/red6keep-droid/alphascope@gh-pages/${REPO_PATH}"
-PURGE="https://purge.jsdelivr.net/gh/red6keep-droid/alphascope@gh-pages/${REPO_PATH}"
+BRANCH="${3:-gh-pages}"
+CDN="https://cdn.jsdelivr.net/gh/red6keep-droid/alphascope@${BRANCH}/${REPO_PATH}"
+PURGE="https://purge.jsdelivr.net/gh/red6keep-droid/alphascope@${BRANCH}/${REPO_PATH}"
 TRIES=5
 
 if [ ! -f "$LOCAL" ]; then

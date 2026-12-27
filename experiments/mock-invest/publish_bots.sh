@@ -31,4 +31,4 @@ python3 -c "import json,sys;json.dump({'day':json.load(open('bots.json',encoding
 git add version.json && git commit -q -m "version $SHA"
 git push -q -f "$REMOTE" HEAD:quick-bots
 echo "올림: quick-bots 데이터 $SHA · $(du -sh --exclude=.git . 2>/dev/null | cut -f1)"
-curl -sS -f -m 30 "https://purge.jsdelivr.net/gh/red6keep-droid/alphascope@quick-bots/version.json" >/dev/null || echo "purge 실패 — 최대 12시간 뒤 갱신"
+bash "$HERE/../../.github/scripts/jsd_purge.sh" version.json "$OUT/version.json" quick-bots || echo "::warning::배달망이 옛 자료를 들고 있음 — 최대 12시간 뒤 갱신"
