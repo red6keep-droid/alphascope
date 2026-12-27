@@ -2453,9 +2453,6 @@ body.pc-hero .pr-sticky{margin-left:-14px;margin-right:-14px;padding-left:14px;p
   });
 })();
 </script><script>
-document.addEventListener('click',function(e){   /* 머리 줄 화살표 = 투자법 페이지에서는 목록으로 */
-  if(e.target.closest&&e.target.closest('.pr-back')&&document.querySelector('.pc-one.is-on')){e.preventDefault();e.stopImmediatePropagation();location.hash='';}
-},true);
 (function(){   /* 목록도 그림이 맨 위 — 머리 줄 구분선 없음 */
   function hero(){if(!document.querySelector('.pc-one.is-on'))document.body.classList.add('pc-hero');}
   window.addEventListener('hashchange',hero);hero();
@@ -2469,6 +2466,10 @@ document.addEventListener('click',function(e){   /* 머리 줄 화살표 = 투�
     var t=top();if(wrap.getBoundingClientRect().top<=t+1)window.scrollTo(0,Math.max(0,ps[i].getBoundingClientRect().top+window.pageYOffset-t-wrap.offsetHeight-14));
   });});
 })();
+</script><script>
+document.addEventListener('click',function(e){   /* 머리 줄 화살표 = 투자법 페이지에서는 목록으로 — 목업에만(발행 화면은 publish_methods_page.BACK_JS) */
+  if(e.target.closest&&e.target.closest('.pr-back')&&document.querySelector('.pc-one.is-on')){e.preventDefault();e.stopImmediatePropagation();location.hash='';}
+},true);
 </script><style>.post-shell .post-nav,.post-shell.ends-text .post-nav{border-bottom:0 !important;}</style></div></div><div class="post-share-buttons post-share-buttons-bottom"><div class="byline post-share-buttons goog-inline-block"><div class="sharing"><button class="sharing-button touch-icon-button"></button><div class="share-buttons-container"><ul class="share-buttons hidden"><li><span class="sharing-platform-button"><span class="platform-sharing-text">링크 가져오기</span></span></li><li><span class="sharing-platform-button"><span class="platform-sharing-text">Facebook</span></span></li><li><span class="sharing-platform-button"><span class="platform-sharing-text">X</span></span></li><li><span class="sharing-platform-button"><span class="platform-sharing-text">Pinterest</span></span></li><li><span class="sharing-platform-button"><span class="platform-sharing-text">이메일</span></span></li><li><span class="sharing-platform-button"><span class="platform-sharing-text">다른 앱</span></span></li></ul></div></div></div></div></div></article><p class="post-nav"><a class="post-nav-list" href="#">목록</a><button aria-label="맨 위로" class="post-nav-top" type="button">TOP<svg aria-hidden="true" fill="none" height="22" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6" viewBox="0 0 22 22" width="22"><circle cx="11" cy="11" r="10"/><path d="M11 15.5V7M7.5 10.5 11 7l3.5 3.5"/></svg></button></p></div></main><script>
       (function () {
         'use strict';
