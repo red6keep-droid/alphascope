@@ -159,7 +159,7 @@
   function textView(bases) {
     var p = K.who[id], how = HOLD ? p.hold : p.how, el = R.querySelector('[data-inv="4"]'), put = function (k) { piece(bases, el.querySelector('[data-inv-how]'), 'how/' + how[k][1]); };
     R.querySelector('[data-inv="3"]').innerHTML = '<div class="pc-wrap" data-inv-intro></div>'; piece(bases, R.querySelector('[data-inv-intro]'), 'intro/' + id);
-    el.innerHTML = '<div data-inv-sw></div>' + (how.length > 1 ? X.tabs('data-inv-m', how.map(function (x, i) { return [i, x[0]]; }), 0) : '') + '<div class="pc-wrap" data-inv-how></div>'; put(0);
+    el.innerHTML = '<div data-inv-sw></div>' + (how.length > 1 ? X.tabs('data-inv-m', how.map(function (x, i) { return [i, x[0]]; }), 0) : '') + '<div class="pc-wrap" data-inv-how></div>' + K.ways; put(0);
     el.addEventListener('click', function (e) { var b = e.target.closest('[data-inv-m]'); if (!b) return; [].forEach.call(el.querySelectorAll('[data-inv-m]'), function (x) { x.setAttribute('aria-selected', String(x === b)); }); put(+b.getAttribute('data-inv-m')); });
   }
   function fetchT(us) { return us.reduce(function (p, u) { return p.catch(function () { return fetch(u).then(function (r) { if (!r.ok) throw new Error(r.status); return r.text(); }); }); }, Promise.reject()); }

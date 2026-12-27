@@ -118,7 +118,7 @@ if(sp.get('fixture')){window.NF_BOARD_DATA='/comments-board/output/fixtures/';ke
 if(sp.get('mocknow')){var T=Date.UTC(2026,10,27,6,40);Date.now=function(){return T;};keep.push('mocknow=1');}
 if(sp.get('fakeapi')){keep.push('fakeapi='+sp.get('fakeapi'));document.write('<script src="fakeapi.js"><\\/script>');}
 window.NF_BOARD_IMG='/comments/output/';
-window.NF_BOARD_CHAR_PAGE='/comments/output/mock_comments_characters.html';
+window.NF_BOARD_CHAR_PAGE='/comments/output/mock_investors-live.html';
 window.NF_BOARD_PAGE_URL='board_comment.html'+(keep.length?'?'+keep.join('&'):'');
 if(sp.get('key'))window.NF_BOARD_KEY=sp.get('key');
 })();</script>"""

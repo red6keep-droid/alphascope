@@ -14,9 +14,9 @@ on:
   workflow_dispatch:
     inputs:
       slot:
-        description: '때 — us(미국 아침) · kr(한국 마감 뒤) · evening(저녁 시황 뒤)'
+        description: '때 — us(미국 아침) · kr(한국 마감 뒤) · evening(저녁 시황 뒤) · profiles(이름 · 그림만 서버에 맞춤)'
         type: choice
-        options: [us, kr, evening]
+        options: [us, kr, evening, profiles]
         required: true
 
 permissions:
@@ -68,9 +68,13 @@ jobs:
         if: steps.slot.outputs.slot != ''
         run: pip install -r experiments/daily-report/requirements.txt
 
+      - name: Profiles (이름 · 그림을 서버에 맞춤)
+        if: steps.slot.outputs.slot == 'profiles'
+        run: python experiments/comments/board_post.py
+
       # 상태 · 기록 = 비공개 저장소 alphascope-state 의 characters-state 브랜치. 쓰기 배포 키 = Secret STATE_DEPLOY_KEY
       - name: Load state (characters-state)
-        if: steps.slot.outputs.slot != ''
+        if: steps.slot.outputs.slot != '' && steps.slot.outputs.slot != 'profiles'
         env:
           STATE_DEPLOY_KEY: ${{ secrets.STATE_DEPLOY_KEY }}
         run: |
@@ -90,14 +94,14 @@ jobs:
           true
 
       - name: Write · 올림
-        if: steps.slot.outputs.slot != ''
+        if: steps.slot.outputs.slot != '' && steps.slot.outputs.slot != 'profiles'
         run: |
           D=$(TZ=Asia/Seoul date +%F)
           mkdir -p /tmp/cs/dryrun
           python experiments/comments/characters.py --slot "${{ steps.slot.outputs.slot }}" --send --out "/tmp/cs/dryrun/$D.md"
 
       - name: Save state (characters-state, 이력 남김)
-        if: always() && steps.slot.outputs.slot != ''
+        if: always() && steps.slot.outputs.slot != '' && steps.slot.outputs.slot != 'profiles'
         run: |
           for f in characters_log.jsonl characters_state.json; do [ -f "experiments/comments/output/$f" ] && cp "experiments/comments/output/$f" /tmp/cs/; done
           cd /tmp/cs

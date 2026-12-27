@@ -789,10 +789,9 @@ __SEARCH_CSS__
   .as-tabbar a:active { background: #F1F5F9; }
   .as-tabbar svg { width: 22px; height: 22px; display: block; }
   .as-tabbar svg * { vector-effect: non-scaling-stroke; }
-  /* MY · 모의투자 화면(/p/my.html · /p/invest.html)의 하단 메뉴 = 두 벌 — MY 메뉴(홈 · MY · 모의투자 · 뉴스)와 기본 다섯 칸을 오른쪽 스위치로 바꾼다. 칸을 더할 땐 data-set='b' 로 */
+  /* 하단 메뉴 = 두 벌(모든 화면 같음, 스위치는 테마 JS 가 붙임) — MY 메뉴(홈 · MY · 모의투자 · 투자법 · 뉴스)와 기본 다섯 칸을 오른쪽 스위치로 바꾼다. 칸을 더할 땐 data-set='b' 로 */
   .as-tabbar a[hidden] { display: none; }
   .as-tabbar.my-two { grid-template-columns: repeat(5, 1fr) 52px; }
-  .as-tabbar.my-two[data-set=b] { grid-template-columns: repeat(4, 1fr) 52px; }
   .my-tog { position: relative; display: flex; align-items: center; justify-content: center; margin: 12px 0; padding: 0; border: 0; border-left: 1px solid #E2E8F0; background: none; cursor: pointer; -webkit-tap-highlight-color: transparent; }
   .my-tog i { position: relative; display: block; width: 18px; height: 30px; box-sizing: border-box; border: 1px solid #111; border-radius: 9px; }
   .my-tog i::after { content: ''; position: absolute; left: 3px; top: 3px; width: 10px; height: 10px; border-radius: 5px; background: #111; transition: top .2s cubic-bezier(.2,.8,.2,1); }
@@ -1017,6 +1016,7 @@ __FOOTER_BLOCK__
       <a data-tab='forecast' href='/p/forecast-list.html'><svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true' stroke-width='1.8'><path d='M12 3v18M7.5 21h9'/><path d='M4 7h16'/><path d='M6 7l-3 7h6zM18 7l-3 7h6z'/></svg><span>증시 전망</span></a>
       <a data-tab='my' href='/p/my.html'><svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true' stroke-width='2'><circle cx='12' cy='8.5' r='3.5'/><path d='M5 19.5c.9-3.3 3.6-5 7-5s6.1 1.7 7 5'/></svg><span>MY</span></a>
       <a data-set='b' data-tab='invest' hidden='hidden' href='/p/invest.html?v=me'><svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='currentColor' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true' stroke-width='2'><path d='M2 11.5l4-4 3 3 5-6'/><path d='M10.5 4.5H14v3.5'/></svg><span>모의투자</span></a>
+      <a data-set='b' data-tab='methods' hidden='hidden' href='/p/methods.html'><svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='currentColor' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true' stroke-width='2'><circle cx='8' cy='8' r='5.5'/><circle cx='8' cy='8' r='2.5'/></svg><span>투자법</span></a>
       <a data-set='b' data-tab='mynews' hidden='hidden' href='/p/my.html?v=news'><svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true' stroke-width='2'><path d='M4 5h12v14H6.5A2.5 2.5 0 0 1 4 16.5z'/><path d='M16 9h4v7.5a2.5 2.5 0 0 1-5 0'/><path d='M7.5 9h5M7.5 12.5h5M7.5 16h3'/></svg><span>뉴스</span></a>
     </nav>
 
@@ -1126,6 +1126,7 @@ def nav_items():
           <div class='menu-row'><a class='nav-item' href='/p/board.html'><svg class="mi" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d='M4.5 4.5h13a2 2 0 0 1 2 2v7.5a2 2 0 0 1-2 2H10l-4 3.5v-3.5H4.5a2 2 0 0 1-2-2V6.5a2 2 0 0 1 2-2z'/><path d='M8.5 10.25h.01M13.5 10.25h.01' stroke-width='2.4'/></svg><span>토론방</span></a></div>
           <div class='menu-row'><a class='nav-item' href='/p/my.html'><svg class="mi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx='12' cy='8.5' r='3.5'/><path d='M5 19.5c.9-3.3 3.6-5 7-5s6.1 1.7 7 5'/></svg><span>MY</span></a></div>
           <div class='menu-row'><a class='nav-item' href='/p/invest.html?v=me'><svg class="mi" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d='M2 11.5l4-4 3 3 5-6'/><path d='M10.5 4.5H14v3.5'/></svg><span>모의투자</span></a></div>
+          <div class='menu-row'><a class='nav-item' href='/p/methods.html'><svg class="mi" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx='8' cy='8' r='5.5'/><circle cx='8' cy='8' r='2.5'/></svg><span>시장의 투자법들</span></a></div>
           <b:comment>관리자 줄 — 블로그 주인이 구글 로그인한 기기에서만 보인다(localStorage as-admin, 방문자 요청 0). 누르면 Firebase ID 토큰을 운영 Worker 로 POST</b:comment>
           <div class='menu-row menu-admin' hidden='hidden'><a class='nav-item' href='https://ops.newfact.app/' rel='nofollow'>운영 현황</a></div>
           <div class='menu-site'><a href='/p/about.html'>소개</a><i>·</i><a href='/p/terms.html'>이용약관</a><i>·</i><a class='fl-privacy' href='/p/privacy.html'>개인정보처리방침</a><i>·</i><a href='/p/contact.html'>문의</a></div>"""
