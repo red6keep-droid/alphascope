@@ -53,8 +53,6 @@ CSS = """<style>
 .pm-who i{flex:none;font-style:normal;font-size:14px;line-height:20px;color:#6B7280;}
 .pm-title{margin:0 0 18px;padding:24px 0 0;font-family:var(--sans);font-size:32px;line-height:42px;font-weight:800;color:#111;word-break:keep-all;}   /* 강좌 글 제목(render_course.title_block)과 같은 글꼴 · 굵기 — 크기만 26 → 32(리포트 글꼴은 800 이 덜 굵게 나온다) */
 .pc-list .pc-name b{display:block;word-break:keep-all;}
-.pm-hero{display:flex;gap:2px;height:240px;margin:0 -14px 20px;}   /* 목록 맨 위 — 묶음 셋의 그림을 나란히(좌우 화면 끝까지) */
-.pm-hero span{flex:1;min-width:0;background-size:cover;background-repeat:no-repeat;}
 .pm-th{flex:none;display:block;width:128px;height:72px;margin-top:4px;border-radius:10px;background-color:#F1F5F9;background-size:cover;background-position:50% 50%;}   /* 투자법 그림 전체(16:9) — 줄 왼쪽 */
 .pm-by{display:inline-block;margin-right:8px;white-space:nowrap;font-size:13px;line-height:18px;font-weight:400;color:#6B7280;}
 .pm-ck{display:flex;align-items:flex-start;gap:8px;padding-left:6px;}
@@ -86,10 +84,6 @@ def by_html(m):
     return f'&nbsp; <span class="pm-by">{esc(m["by"])}</span>' if m.get("by") else ""
 
 
-# 목록 맨 위의 세로로 긴 칸에서 주인공 물건이 있는 가로 자리(%)
-FOCUS = {"char-25": 82, "char-29": 71, "char-23": 50}
-
-
 def pic(m):
     """목록 한 줄의 투자법 그림(output/methods/<id>.webp). 그림이 아직 없으면 빈 회색 칸."""
     bg = f' style="background-image:url(methods/{esc(m["id"])}.webp);"' if scene_html(m) else ""
@@ -97,10 +91,8 @@ def pic(m):
 
 
 def hero():
-    """목록 맨 위 그림 — output/methods/list.webp 한 장. 아직 없으면 묶음마다 투자법 그림 하나씩 나란히."""
-    if os.path.exists(os.path.join(HERE, "output", "methods", "list.webp")):
-        return '<div class="pc-scene"><img src="methods/list.webp" alt="" class="is-on"></div>'
-    return '<div class="pm-hero" aria-hidden="true">' + "".join(f'<span style="background-image:url(methods/{k}.webp);background-position:{x}% 50%;"></span>' for k, x in FOCUS.items()) + "</div>"
+    """목록 맨 위 그림(output/methods/list.webp) — 투자법 페이지의 그림과 같은 틀."""
+    return '<div class="pc-scene"><img src="methods/list.webp" alt="" class="is-on"></div>'
 
 
 def row(m):
