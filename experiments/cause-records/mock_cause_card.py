@@ -175,7 +175,7 @@ PEOPLE_DIR = "experiments/people-radar/output/state/"
 
 
 def headlines_ko(since):
-    """{기사 주소: 한국어 헤드라인} — 인물 발언 실행이 만든 헤드라인(narrative.json)은 실행마다 덮어써 기록 줄에 없다. 상태 브랜치의 지난 커밋에서 꺼낸다."""
+    """{기사 주소: 한국어 헤드라인} — 인물 발언 실행이 만든 헤드라인(narrative.json)은 실행마다 덮어쓴다. 기록 줄에 headline_ko 칸이 생기기 전(2026-12-27 앞) 줄은 상태 브랜치의 지난 커밋에서 꺼낸다."""
     import subprocess
     ref = "state/radar-state"
     hs = subprocess.run(["git", "-C", os.path.dirname(EXP), "log", f"--since={since}", "--format=%H", ref, "--", PEOPLE_DIR + "narrative.json"], capture_output=True, text=True).stdout.split()
@@ -203,7 +203,7 @@ def people_rows(rs, name, en, ko):
     같은 사람 · 같은 날 · 같은 쪽은 가장 먼저 나온 한 줄."""
     out, seen = [], set()
     for r in sorted((r for r in rs if r["kind"] == "발언" and r["dir"]), key=lambda r: r["at"]):
-        h = ko.get(r["url"], "").replace("Nvidia", "엔비디아")
+        h = (r.get("headline_ko") or ko.get(r["url"], "")).replace("Nvidia", "엔비디아")
         if not h or "주가" in h or not (name in h or (r["n_sym"] == 1 and en.lower() in r["text"].lower())) or (r["speaker"], r["dir"]) in seen:
             continue
         seen.add((r["speaker"], r["dir"]))
