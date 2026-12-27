@@ -27,19 +27,24 @@ def post_as(char_id, key, title, text, sym=None):
     return _post("/v1/admin/post", body)
 
 
+def _flush():
+    """이름이 바뀐 지난 댓글 파일을 15개씩 다시 만든다 — 남은 목록은 서버 stale 표에 있어 끊겨도 다시 돌리면 이어 간다."""
+    n = None
+    for _ in range(200):
+        n = _post("/v1/admin/flush", {"max": 15})["pending"]
+        if not n:
+            return
+    raise RuntimeError(f"지난 댓글 파일 {n}개 남음")
+
+
 def sync_profiles(chars):
     """캐릭터 카드의 이름 · 그림 · 소개를 서버 프로필에 맞춘다 — 서버가 지난 댓글 파일도 새 이름 · 그림으로 다시 만든다."""
     for c in chars:
         r = _post("/v1/admin/char", {"uid": c["id"], "nick": c["name"], "ava": c["avatar"], "intro": c["intro"]})
-        n = r.get("pending", 0)
-        for _ in range(100):   # 지난 댓글 파일을 60개씩 다시 만든다
-            if not n:
-                break
-            n = _post("/v1/admin/flush", {})["pending"]
-        if n:
-            raise RuntimeError(f"{c['id']} 지난 댓글 파일 {n}개 남음")
-        print(f"  {r['uid']} = {r['nick']} · {r['ava']}")
+        print(f"  {r['uid']} = {r['nick']} · {r['ava']} · 남은 파일 {r.get('pending', 0)}", flush=True)
+    _flush()
     _post("/v1/admin/feed", {})   # 토론방 모음 파일도 새 이름으로
+    print("  지난 댓글 파일 · 모음 파일 끝")
 
 
 if __name__ == "__main__":   # python board_post.py = 프로필 맞추기(characters.yml 의 profiles)

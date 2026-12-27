@@ -760,7 +760,7 @@ async function setChar(env, now, b) {
   if (u.nick && (u.nick !== nick || (u.ava || null) !== ava)) {   // 이미 쓴 글이 있으면 새 이름 · 그림으로 파일 다시
     // 캐릭터는 글이 많아 stale 표에 적고 DRAIN 개씩 — 남은 수(pending)가 0 이 될 때까지 /v1/admin/flush, 끝에 /v1/admin/feed(토론방 모음 파일)
     await env.DB.prepare("INSERT OR REPLACE INTO stale (post, key, seq) SELECT DISTINCT p.id, p.key, p.seq FROM items i JOIN items p ON p.id = CASE WHEN i.kind = 'post' THEN i.id ELSE i.parent END WHERE i.uid = ? AND i.deleted = 0").bind(b.uid).run();
-    pending = await drain(env, DRAIN);
+    pending = await drain(env, 15);   // 60개는 한 요청이 60초를 넘겼다(12-27)
   }
   const r = await userRow(env, b.uid);
   return { uid: r.uid, nick: r.nick, intro: r.intro, ava: r.ava, char: true, banned: !!r.banned, pending };
@@ -910,7 +910,7 @@ async function admin(env, req, path, now) {
     return { item, edits, reports };
   }
   if (path === "/v1/admin/sweep" && req.method === "POST") return moveSweep(env, now);   // 옮기기 사본 가운데 10일 지난 것 지우기(시험 · 손으로) — 내용은 돌려주지 않는다
-  if (path === "/v1/admin/flush") return { pending: await drain(env, DRAIN) };
+  if (path === "/v1/admin/flush") return { pending: await drain(env, Math.min(DRAIN, Math.max(1, Math.floor(Number(b.max)) || DRAIN))) };
   if (path === "/v1/admin/feed") return { counts: await flushFeeds(env, true) };   // 토론방 모음 파일 전부 다시(처음 한 번 · 손으로)
   // 옛 댓글 옮기기(Firestore → D1) — 제목이 없던 옛 글은 내용 앞 40자를 제목으로
   if (path === "/v1/admin/import") {
