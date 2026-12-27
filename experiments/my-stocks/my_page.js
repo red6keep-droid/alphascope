@@ -164,7 +164,9 @@
     var first = true;
     order().forEach(function (m) { if (!T[m][2]) return; h += (first ? rule : '') + gl((m === 'us' ? '미국 ' : '한국 ') + T[m][2] + '종목', T[m][1] - T[m][0], T[m][0]); first = false; });
     var cash = H.cash ? H.cash.k + H.cash.d * FX : 0;
-    if (cash > 0) h += rule + cell('현금', wonH(cash, 15), '<span style="font-size:14px;color:' + NOTE + ';">비중 ' + (cash / (val + cash) * 100).toFixed(1) + '%</span>');
+    var has = H.cash && (H.cash.k > 0 || H.cash.d > 0), go = '<svg viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-1px;margin-left:3px;"><path d="M6 3l5 5-5 5"/></svg>';   // 현금 줄은 늘 보인다 — 적기 전 = `입력` 버튼, 적은 뒤 = 비중 · 금액. 줄을 누르면 편집 화면 `보유 현금` 탭
+    h += rule + '<a href="' + url('edit') + '#tab-' + encodeURIComponent('보유 현금') + '" data-my-cash aria-label="보유 현금 ' + (has ? '고치기' : '입력') + '" style="grid-column:1/-1;display:grid;grid-template-columns:subgrid;align-items:' + (has ? 'baseline' : 'center') + ';margin:-6px 0;padding:6px 0;color:inherit;text-decoration:none;">' +
+      (has ? cell('현금' + go, wonH(cash, 15), '<span style="font-size:14px;color:' + NOTE + ';">비중 ' + (cash / (val + cash) * 100).toFixed(1) + '%</span>') : cell('현금', '<span style="display:inline-block;box-sizing:border-box;padding:4px 12px;border:1px solid #111;border-radius:8px;background:#fff;color:#111;font-size:14px;line-height:20px;font-weight:700;">입력</span>')) + '</a>';
     var top = '<div style="display:flex;justify-content:space-between;align-items:baseline;gap:12px;"><span style="font-size:17px;line-height:24px;font-weight:700;color:#111;white-space:nowrap;padding-left:3px;">총 평가 금액</span><span style="display:inline-flex;align-items:center;white-space:nowrap;"><span style="font-size:21px;line-height:28px;font-weight:800;color:' + (g > 0 ? UP : g < 0 ? DN : '#111') + ';">' + wonH(val, 21, 4) + '</span>' + K.efold[kind] + '</span></div>';
     var card = '<div data-cards="1">' + K.dcard[kind].replace('%T%', function () { return '<details data-acc="1" data-grand="1"' + (flag(GK) ? '' : ' open') + '><summary style="list-style:none;cursor:pointer;display:block;">' + top + '</summary><div style="' + RG + 'margin:6px 0 0;">' + h + '</div></details>'; }) + '</div>';
     return card + weight(T.us[1], T.kr[1], cash);
@@ -708,7 +710,7 @@
   var fail = false;
   function draw() { hold(); if (W.nfMyReport) W.nfMyReport($('#my-report')); ['us', 'kr'].forEach(edit); cash(); sched(); }
   function all() {
-    var ms = mkts(), us = ms.indexOf('us') >= 0; fail = false; draw();
+    var ms = mkts(), us = ms.indexOf('us') >= 0 || !!(H.cash && H.cash.d > 0); fail = false; draw();
     return Promise.all(ms.map(list).concat(us ? [fxLoad()] : [])).then(draw, function () { fail = true; draw(); throw 0; }).then(function () {
       if (V === 'news') newsAll(); if (V === 'set' || V === 'move') return;
       return Promise.all(allStocks().map(function (x) { return stock(x.m, x.t); }).concat(V ? [] : ms.map(bench))).then(function () { if (!OPEN) draw(); });
