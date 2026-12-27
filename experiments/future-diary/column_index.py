@@ -34,5 +34,5 @@ def auto():
 
 
 def all_published():
-    """손 편 다음에 자동 편(같은 날이면 뒤에 적힌 편이 먼저 — columns_json · rows_of 규칙)."""
-    return {**manual(), **auto()}
+    """손 편 다음에 자동 편(같은 날이면 뒤에 적힌 편이 먼저 — columns_json · rows_of 규칙). `gone`(내린 날)이 있는 편은 뺀다 — 기록 줄은 남긴다."""
+    return {k: v for k, v in {**manual(), **auto()}.items() if not v.get("gone")}
