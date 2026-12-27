@@ -30,7 +30,7 @@ GROUPS = [   # (묶음 이름, 무엇, 모듈들) — 찾는 순서대로
     ("기록", "날마다 쌓는 기록 · 실행 기록 · 캐시", "record_store day_records stock_records chain_records feed_records feed_log ops_log detail_cache "
                                       "data_guard etf_flows kr_short_records us_short_records state_git cause_ledger"),
     ("분류 · 명단", "종목 명단 · 업종 · 이슈 코드 · 재료 지도", "universe universe_kr etf_universe kr_etf_list issue_codes taxonomy signal_groups "
-                                            "material_map famous_names op_change"),
+                                            "material_map famous_names broker_names op_change"),
     ("발행 · 알림 · 바깥 연결", "Blogger 발행 · Slack 알림 · 수집기 자료 · 집 IP", "publish_blogger notify media_feed news_store news_stories home_ip cf_usage"),
     ("검증 계산", "4분위 차이 · 플라시보 p · 여러 번 시험 보정", "placebo_stats"),
     ("화면 그리기", "색 · 글자 · 카드 · 봉차트 · 숫자 꼴", "design_kit number_style candle_chart chart_talk people_section article_lead"),

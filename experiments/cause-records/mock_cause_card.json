@@ -1855,7 +1855,8 @@
    "2026-12-16",
    "2026-12-24"
   ],
-  "days": []
+  "days": [],
+  "en": "Micron"
  },
  "jbl7": {
   "name": "자빌",
@@ -1866,6 +1867,31 @@
    "2026-12-16",
    "2026-12-24"
   ],
-  "days": []
+  "days": [],
+  "en": "Jabil"
+ },
+ "nvda7": {
+  "name": "엔비디아",
+  "sym": "NVDA",
+  "title": "엔비디아 7일 (요인을 장부에서만 읽은 시안)",
+  "url": "https://www.newfact.app/p/nvidia-nvda-stock.html",
+  "ledger": [
+   "2026-12-16",
+   "2026-12-24"
+  ],
+  "days": [],
+  "en": "Nvidia"
+ },
+ "crwd7": {
+  "name": "크라우드스트라이크",
+  "sym": "CRWD",
+  "title": "크라우드스트라이크 7일 (요인을 장부에서만 읽은 시안)",
+  "url": "https://www.newfact.app/p/crowdstrike-crwd-stock.html",
+  "ledger": [
+   "2026-11-16",
+   "2026-11-24"
+  ],
+  "days": [],
+  "en": "CrowdStrike"
  }
 }

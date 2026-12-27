@@ -91,7 +91,7 @@ def disclosures(sym, d0, d1, root=None):
         lab = mm.disclosure_label(r)
         dirs = [{"item": it, "dir": dr, "how": how} for it, dr, how in lab["dirs"]]
         for it, v in ((docs.get(r["id"]) or {}).get("items") or {}).items():
-            dirs = [x for x in dirs if x["item"] != it] + [{"item": it, "dir": v.get("dir"), "how": v.get("how") or v.get("kind"), "by": "원문"}]
+            dirs = [x for x in dirs if x["item"] != it] + [{"item": it, "dir": v.get("dir"), "how": v.get("how") or v.get("kind"), "by": "원문", "doc": v}]
         f = free.get(r["id"])
         if f and f.get("line") not in (None, "other"):
             dirs.append({"item": "자유 문장", "dir": f.get("dir"), "how": f.get("why"), "by": f.get("by"), "line": f.get("line")})
@@ -120,16 +120,17 @@ def brokers(sym, d0, d1, root=None):
 
 
 def people(sym, d0, d1, root=None):
-    """인물 발언 기록 가운데 그 종목이 붙은 줄 — 나온 때는 기록의 날짜뿐(날짜만)."""
+    """인물 발언 기록 가운데 그 종목이 붙은 줄 — 나온 때 = 기사가 나온 시각(published), 없으면 기록 날짜. n_sym = 그 글에 붙은 종목 수."""
     out = []
     for y in sorted({d0[:4], d1[:4]}):
         for r in state_git.jsonl(PEOPLE.format(y=y), root):
             if sym not in (r.get("symbols") or []) or not r.get("date"):
                 continue
-            day = trade_day(r["date"])
+            at = r.get("published") or r["date"]
+            day = trade_day(at)
             if d0 <= day <= d1:
-                out.append({"kind": "발언", "sym": sym, "at": r["date"], "day": day, "text": f"{r.get('speaker_ko')} · {r.get('title')}", "dir": DIR.get(r.get("direction")),
-                            "how": r.get("subtopic") or r.get("topic"), "id": f"people/{r['date']}/{r.get('id')}", "speaker": r.get("speaker_ko"), "url": r.get("url")})
+                out.append({"kind": "발언", "sym": sym, "at": at, "day": day, "text": f"{r.get('speaker_ko')} · {r.get('title')}", "dir": DIR.get(r.get("direction")),
+                            "how": r.get("subtopic") or r.get("topic"), "id": f"people/{r['date']}/{r.get('id')}", "speaker": r.get("speaker_ko"), "n_sym": len(r["symbols"]), "url": r.get("url")})
     return out
 
 

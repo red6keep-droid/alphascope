@@ -1,9 +1,9 @@
 """`왜 이런 움직임일까?` 질문 카드 목업 — 발행 중인 페이지의 첫 질문 카드 앞에 끼운다: 미국 증시 리포트 · 엔비디아 · 반도체 ETF(SMH) + 원인이 명확한 날의 예 둘(레너 · 자빌).
 
-    python experiments/cause-records/mock_cause_card.py            # → output/mock_cause_{us,nvda,smh,len,jbl}.html
+    python experiments/cause-records/mock_cause_card.py [카드 이름 …]   # → output/mock_cause_{us,nvda,smh,len,jbl,mu,jbl7,nvda7,crwd7}.html
 답 = 원인이 명확한 날은 그 원인(카드 색 = 방향), 아니면 `상승 n · 하락 n`(회색 카드). 명확 여부는 판정 기록부(records/cause/us)에서 읽는다(ledger_clear — 재료 장부 읽기 cause_ledger).
 지금 읽는 꼴 = 종목 줄의 `명확 · 실적` + 예상 대비 방향. 지수의 발표 일정 `명확`은 기사 확인이 붙기 전이라 답으로 쓰지 않는다.
-`ledger: [첫날, 끝날]` 이 있는 카드(마이크론 · 자빌 7일)는 요인 줄도 장부에서만 만든다(ledger_rows — 공시 · 증권사 줄의 문장 틀 시안). 나머지 카드의
+`ledger: [첫날, 끝날]` 이 있는 카드(마이크론 · 자빌 · 엔비디아 · 크라우드스트라이크 7일)는 요인 줄도 장부에서만 만든다(ledger_rows — 공시 · 증권사 · 발언 줄의 문장 틀 시안). 나머지 카드의
 재료 = 쌓인 기록(뉴스 · 방송 · 발언 · 증권사 · 공시 · 경제 지표 · 수급 · 증시 데이터)에서 상승 · 하락 방향이 붙은 것을 손으로 고름(mock_cause_card.json) — 줄 = [방향, 가장 먼저 나온 때, 문장, {출처, 단계}].
 그날 미국 장 마감 전에 알려진 것만, 시간순. 같은 사건은 한 줄로 합치고 출처만 나란히.
 카드 틀 = cards.question_card(안쪽은 연한 실선 줄), 팝업 = 증시 전망(issue_store/hypo_pages) 부품. 등락 = 야후 일봉. 결과 파일은 커밋하지 않는다(발행 페이지 사본).
@@ -19,10 +19,12 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 EXP = os.path.dirname(HERE)
 sys.path[:0] = [EXP, os.path.join(EXP, "issue_store"), os.path.join(EXP, "daily-report")]
 import cards as CD  # noqa: E402
+import broker_names as BN  # noqa: E402
 import cause_ledger as LG  # noqa: E402
 import design_kit as dk  # noqa: E402
 import hypo_pages as H  # noqa: E402
 import market_calendar as MC  # noqa: E402
+import state_git  # noqa: E402
 
 sys.path.insert(0, os.path.join(EXP, "nvda-report"))
 import render_html as R  # noqa: E402 — 증권사 등급 세 가지(_grade_ko)
@@ -119,7 +121,7 @@ def insider_text(rs):
 
 
 def broker_text(r):
-    """증권사 변경 한 줄 → `웰스파고, 목표가 250달러 → 200달러로 하향` · 등급이 바뀌면 `투자의견 보유 → 매수로 상향`. 증권사 이름은 기록 그대로."""
+    """증권사 변경 한 줄 → `웰스파고, 목표가 250달러 → 200달러로 하향` · 등급이 바뀌면 `투자의견 보유 → 매수로 상향`. 증권사 이름 = 한글 이름표(broker_names)."""
     num = lambda v: f"{v:,.2f}".rstrip("0").rstrip(".")   # noqa: E731
     word = "상향" if r["dir"] == "▲" else "하향"
     g0, g1 = R._grade_ko(r.get("from")), R._grade_ko(r.get("to"))
@@ -128,16 +130,94 @@ def broker_text(r):
         parts.append(f"투자의견 {g0} → {g1}로 {'상향' if GRADE[g1] > GRADE[g0] else '하향'}")
     if r.get("pt") and r.get("pt_prior") and r["pt"] != r["pt_prior"]:
         parts.append(f"목표가 {num(r['pt_prior'])}달러 → {num(r['pt'])}달러로 {'상향' if r['pt'] > r['pt_prior'] else '하향'}")
-    return f"{r['firm']}, " + (" · ".join(parts) if parts else f"투자의견 {word}")
+    return f"{BN.ko(r['firm'])}, " + (" · ".join(parts) if parts else f"투자의견 {word}")
+
+
+NEW_NOTES = re.compile(r"indenture|\bnotes\b|debt securities|public offering|underwriting agreement|underwritten offering|Officers’ Certificate|Junior", re.I)
+NEW_LOAN = re.compile(r"credit agreement|loan agreement|facilit(?:y|ies)|commercial paper", re.I)
+NOT_NEW = re.compile(r"\bAmend|\bExten|Commitment Increase|Increase Agreement|Assumption|guarantee agreement|Consent Solicitation", re.I)
+CORP_TAIL = re.compile(r",? (?:Inc|Incorporated|Corp|Corporation|LLC|Ltd|Limited|LP|L\.P|plc|S\.A|N\.V|Holdings)\b\.?")
+
+
+def filing_text(items):
+    """8-K 원문 읽기 항목들(한 공시) → [(방향, 문장)]. 문장은 고정 틀 — 읽은 칸(종류 · 상대 · 쪽)만 쓴다.
+    빚 계약은 새로 빌리거나 회사채를 낸 것만(만기 연장 · 조건 변경 · 보증 · 넘겨받은 빚은 새 빚이 아니라 싣지 않음). 전환사채가 있으면 같은 공시의 빚 · 주식 발행 줄은 같은 일이라 뺀다."""
+    out, conv = [], any(x["doc"].get("use") == "전환사채" for x in items)
+    for x in items:
+        v, dr = x["doc"], x["dir"]
+        if dr not in ("▲", "▼"):
+            continue
+        kind, agr = v.get("kind"), v.get("agreement") or ""
+        who = CORP_TAIL.sub("", v.get("party") or "").strip()
+        if v.get("use") == "전환사채":
+            t = "전환사채(주식으로 바꿀 수 있는 회사채) 발행"
+        elif kind == "합병 · 인수" and v.get("side") == "당하는 쪽":
+            t = f"{who}에 인수되는 계약 체결" if who else "다른 회사에 인수되는 계약 체결"
+        elif kind == "합병 · 인수":
+            t = f"{who} 인수 " .lstrip() + ("추진 계약 체결" if "proposed acquisition" in agr else "계약 체결")
+        elif kind == "자사주":
+            t = "자사주 매입 계약 체결"
+        elif conv:
+            continue
+        elif kind == "주식 발행":
+            t = "새 주식 발행 계약 체결"
+        elif kind == "빚" and not NOT_NEW.search(agr) and (NEW_NOTES.search(agr) or NEW_LOAN.search(agr)):
+            t = "회사채 발행" if NEW_NOTES.search(agr) else "새 대출 계약 체결"
+        elif v.get("ceo_leave"):
+            t = "최고경영자 물러남"
+        else:
+            continue
+        out.append((dr, t))
+    return out
+
+
+PEOPLE_DIR = "experiments/people-radar/output/state/"
+
+
+def headlines_ko(since):
+    """{기사 주소: 한국어 헤드라인} — 인물 발언 실행이 만든 헤드라인(narrative.json)은 실행마다 덮어써 기록 줄에 없다. 상태 브랜치의 지난 커밋에서 꺼낸다."""
+    import subprocess
+    ref = "state/radar-state"
+    hs = subprocess.run(["git", "-C", os.path.dirname(EXP), "log", f"--since={since}", "--format=%H", ref, "--", PEOPLE_DIR + "narrative.json"], capture_output=True, text=True).stdout.split()
+    state_git.show_many([f"{h}:{PEOPLE_DIR}{f}.json" for h in hs for f in ("narrative", "radar")])
+    out = {}
+
+    def walk(o, cards):
+        if isinstance(o, dict):
+            if o.get("url") and o.get("id") in cards:
+                out.setdefault(o["url"], cards[o["id"]]["headline"])
+            for v in o.values():
+                walk(v, cards)
+        elif isinstance(o, list):
+            for v in o:
+                walk(v, cards)
+    for h in hs:
+        n, r = (state_git.json_of(f"{h}:{PEOPLE_DIR}{f}.json") for f in ("narrative", "radar"))
+        if n and r:
+            walk(r, n.get("cards") or {})
+    return out
+
+
+def people_rows(rs, name, en, ko):
+    """발언 줄 → 요인 줄. 싣는 것 = 방향이 있고 · 한국어 헤드라인이 있고 · 그 종목 이야기인 것(헤드라인에 회사 이름, 또는 붙은 종목이 하나이고 영어 제목에 회사 이름) · 주가를 말하는 글이 아닌 것.
+    같은 사람 · 같은 날 · 같은 쪽은 가장 먼저 나온 한 줄."""
+    out, seen = [], set()
+    for r in sorted((r for r in rs if r["kind"] == "발언" and r["dir"]), key=lambda r: r["at"]):
+        h = ko.get(r["url"], "").replace("Nvidia", "엔비디아")
+        if not h or "주가" in h or not (name in h or (r["n_sym"] == 1 and en.lower() in r["text"].lower())) or (r["speaker"], r["dir"]) in seen:
+            continue
+        seen.add((r["speaker"], r["dir"]))
+        out.append(["up" if r["dir"] == "▲" else "down", kst(r["at"]), h, {"src": ["발언"]}])
+    return out
 
 
 EPS = re.compile(r"주당순이익 ([\d.\-]+) · 예상 ([\d.\-]+)")
 
 
-def ledger_rows(sym, day):
-    """재료 장부(cause_ledger)의 그 종목 · 그 거래일 줄 가운데 방향이 붙은 공시 · 증권사 줄 → 카드 요인 줄 [방향, 나온 때, 문장, {src}].
-    실적 = 판정 기록부의 예상 대비(나온 때는 그날 실적 공시 접수 시각) · 임원 거래 = 같은 쪽을 한 줄로 · 자유 문장 공시 = 기록의 한 줄 까닭 · 증권사 = 목표가 · 등급 변경.
-    틀이 없는 줄(원문 읽기 항목 · 발언)은 싣지 않는다."""
+def ledger_rows(sym, day, name, en, ko):
+    """재료 장부(cause_ledger)의 그 종목 · 그 거래일 줄 가운데 방향이 붙은 공시 · 증권사 · 발언 줄 → 카드 요인 줄 [방향, 나온 때, 문장, {src}].
+    실적 = 판정 기록부의 예상 대비(나온 때는 그날 실적 공시 접수 시각) · 임원 거래 = 같은 쪽을 한 줄로 · 자유 문장 공시 = 기록의 한 줄 까닭 · 8-K 원문 읽기 항목 = filing_text ·
+    증권사 = 목표가 · 등급 변경 · 발언 = people_rows."""
     rs = LG.rows(sym, day, day)
     side = {"▲": "up", "▼": "down"}
     out = []
@@ -155,20 +235,22 @@ def ledger_rows(sym, day):
     for r in rs:
         if r["kind"] == "공시" and r.get("form") != "4":
             out += [[side[x["dir"]], kst(r["at"]), x["how"], {"src": ["공시"]}] for x in r["dirs"] if x["item"] == "자유 문장" and x["dir"] in side]
+            out += [[side[dr], kst(r["at"]), t, {"src": ["공시"]}] for dr, t in filing_text([x for x in r["dirs"] if x.get("doc")])]
         if r["kind"] == "증권사" and r["dir"] in side:
             out.append([side[r["dir"]], kst(r["at"]), broker_text(r), {"src": ["증권사"]}])
-    return out
+    return out + people_rows(rs, name, en, ko)
 
 
-def ledger_days(sym, d0, d1):
+def ledger_days(sym, d0, d1, name, en):
     """장부에서만 만드는 카드의 날 목록(최신 먼저) — 거래일마다 등락(야후 일봉 종가) · 장부 요인 줄. 라벨 = 한국 시간 마감일(다음 날)."""
     import yfinance as yf
     px = yf.download(sym, start=MC.add_sessions("us", d0, -3), end=(dt.date.fromisoformat(d1) + dt.timedelta(days=3)).isoformat(), progress=False, auto_adjust=False)["Close"].squeeze()
     ret = (px.pct_change() * 100).round(2)
+    ko = headlines_ko((dt.date.fromisoformat(d0) - dt.timedelta(days=2)).isoformat())
     days, d = [], MC.on_or_before("us", d1)
     while d >= d0:
         lab = dt.date.fromisoformat(d) + dt.timedelta(days=1)
-        days.append({"day": d, "label": f"{lab.month}.{lab.day:02d}", "ret": float(ret.loc[d]), "rows": ledger_rows(sym, d)})
+        days.append({"day": d, "label": f"{lab.month}.{lab.day:02d}", "ret": float(ret.loc[d]), "rows": ledger_rows(sym, d, name, en, ko)})
         d = MC.prev_session("us", d)
     return days
 
@@ -255,9 +337,10 @@ def put(page, html):
 def main():
     data = json.load(open(os.path.join(HERE, "mock_cause_card.json"), encoding="utf-8"))
     os.makedirs(os.path.join(HERE, "output"), exist_ok=True)
-    for key, c in data.items():
+    for key in sys.argv[1:] or data:   # 카드 이름을 주면 그것만 — 나눠서 동시에 돌릴 수 있게
+        c = data[key]
         if c.get("ledger"):   # 요인 줄까지 장부에서만 — 손으로 적은 줄 없음
-            c["days"] = ledger_days(c["sym"], *c["ledger"])
+            c["days"] = ledger_days(c["sym"], *c["ledger"], c["name"], c["en"])
         for d in c["days"]:
             d["clear"] = ledger_clear(c["sym"], d["day"])
         req = urllib.request.Request(c["url"], headers={"User-Agent": "Mozilla/5.0"})
