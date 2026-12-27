@@ -92,9 +92,10 @@ window.NFHold = function (K, X, NC, R, S) {
     function main(n, amt, rate) { return cell('<b style="font-size:15px;font-weight:700;color:#111;">' + n + '</b>', '<b style="font-weight:700;color:#111;">' + amt + '</b>', rate && '<b style="font-weight:700;color:#111;">' + rate + '</b>'); }   // 큰 갈래 줄 = 진한 글씨
     function part(n, v) { return main(n, wonH(v, 15), '<span style="font-size:14px;font-weight:400;color:' + NOTE + ';">비중 ' + +(v / all * 100).toFixed(1) + '%</span>'); }
     var h = o ? '<span style="grid-column:1/-1;text-align:right;white-space:nowrap;font-size:14px;color:' + NOTE + ';">' + wonH(cost, 14) + '</span>' + gl('수익 금액', g, cost) :
-      part('주식', val) + part('현금', cash) + (P.length ? rule + main('평가 손익', ud(g, wonH(g, 15), 15, true), ud(g, Math.abs(g / cost * 100).toFixed(1) + '%', 15)) + cell('매수 금액', '<span style="font-size:14px;color:' + NOTE + ';">' + wonH(cost, 14) + '</span>') : '');
+      (P.length ? main('평가 손익', ud(g, wonH(g, 15), 15, true), ud(g, Math.abs(g / cost * 100).toFixed(1) + '%', 15)) + cell('매수 금액', '<span style="font-size:14px;color:' + NOTE + ';">' + wonH(cost, 14) + '</span>') : '');
     var first = true;
     order().forEach(function (m) { if (!T[m][2]) return; h += (first ? rule : '') + gl((m === 'us' ? '미국 ' : '한국 ') + T[m][2] + '종목', T[m][1] - T[m][0], T[m][0]); first = false; });
+    if (!o) h += (P.length ? rule : '') + part('현금', cash);   // 현금 = 맨 아래
     if (o && o.loan) h += rule + cell('빌린 금액', wonH(o.loan, 15));
     var top = '<div style="display:flex;justify-content:space-between;align-items:baseline;gap:12px;"><span style="font-size:17px;line-height:24px;font-weight:700;color:#111;white-space:nowrap;padding-left:3px;">' + (o ? o.title : '총 자산') + '</span><span style="display:inline-flex;align-items:center;white-space:nowrap;"><span style="font-size:21px;line-height:28px;font-weight:800;color:' + (g > 0 ? UP : g < 0 ? DN : '#111') + ';">' + wonH(all, 21, 4) + '</span>' + K.efold[kind] + '</span></div>';
     var card = '<div data-cards="1">' + K.dcard[kind].replace('%T%', function () { return '<details data-acc="1" data-grand="1"' + (flag(GK) ? '' : ' open') + '><summary style="list-style:none;cursor:pointer;display:block;">' + top + '</summary><div style="' + RG + (o ? '' : 'column-gap:5px;') + 'margin:6px 0 0;">' + h + '</div></details>'; }) + '</div>';
