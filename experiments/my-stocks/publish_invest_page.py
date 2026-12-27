@@ -29,6 +29,7 @@ MP, MS, MI = MYP.MY, MYP.MS, MYP.MI
 KEY, TITLE = "invest", "모의투자 순위"   # 주소 /p/invest.html
 OUT = os.path.join(HERE, "output")
 BODY = os.path.join(OUT, "invest_page.html")
+WAYS = "/p/methods.html"   # 시장의 투자법들(comments/publish_methods_page.py)
 MOCK, MOCK_PUB = "mock_invest-live.html", "invest-pub"
 MOCK_TWO, TWO = "mock_invest-live-two.html", {"char-19": [["한국 종목", "char-25"], ["미국 종목", "char-19"]]}   # 목업에만 있는 예시 — 지금은 두 시장의 투자법이 다른 사람이 없다
 IMG = MYP.IMG + "board/"
@@ -106,6 +107,7 @@ def kit(mock, two=None):
          "multi": dk.MULTI, "row": dk.MULTI_ROW, "sep": dk.MULTI_SEP, "h": dk.CHART_TITLE, "first": MP.RANK_FIRST, "step": MP.RANK_STEP, "max": MP.RANK_MAX, "more": more,
          "main": dk.CHART_MAIN, "badge": dk.BADGE_COLORS,
          "shell": shell,
+         "ways": f'<a href="{"../../comments/output/mock_methods-live.html" if mock else WAYS}" style="{MS.WHITE_BTN}display:flex;margin:28px 0 8px;text-decoration:none;">{WAY.TITLE} 모두 보기</a>',   # 투자법 탭 끝 → 투자법 30편 목록
          "rankTip": MP.tips_to_front(MP.foot_tip("매일 장 마감 뒤 갱신", RANK_TIP + (AGAIN_TIP if mock or MI.RANK_OPEN else ""))), "whoTip": MP.tips_to_front(MP.foot_tip("매일 장 마감 뒤 갱신", MP.WHO_TIP)), "holdTip": MP.tips_to_front(MP.foot_tip("매일 장 마감 뒤 갱신", HOLD_TIP)),
          "none": MS.empty_card("아직 거래가 없습니다", ""), "fail": MS.empty_card("지금은 불러오지 못했습니다", "")}
     k["none"], k["fail"] = (x if mock else x.replace("../../comments/output/", IMG) for x in (k["none"], k["fail"]))

@@ -5496,9 +5496,9 @@ window.asTitleBack = function (ev, fallback) {
   var isUs = path === '/' || (/-stock\.html$/.test(path) && !isKr) || path === '/p/us-market-cap-top10.html' || lab === LBL.us || (lists && qm === 'us') || (quick && qs && !isKr);
   var mk = isKr ? 'kr' : isUs ? 'us' : (pref === 'kr' ? 'kr' : 'us');
   var href = {home: mk === 'kr' ? '/p/korea.html' : '/', report: '/search/label/' + encodeURIComponent(LBL[mk]),
-              stock: '/p/stock-lists.html?m=' + mk, forecast: '/p/forecast-list.html' + (mk === 'kr' ? '#tab-1' : ''), my: '/p/my.html', invest: '/p/invest.html', mynews: '/p/my.html?v=news'};
+              stock: '/p/stock-lists.html?m=' + mk, forecast: '/p/forecast-list.html' + (mk === 'kr' ? '#tab-1' : ''), my: '/p/my.html', invest: '/p/invest.html', methods: '/p/methods.html', mynews: '/p/my.html?v=news'};
   var cur = (path === '/' || path === '/p/korea.html') ? 'home' : (lab === LBL.us || lab === LBL.kr) ? 'report'
-          : (/-stock\.html$/.test(path) || /market-cap-top10\.html$/.test(path) || lists || quick || /-etf\.html$/.test(path)) ? 'stock' : /^\/p\/forecast-/.test(path) ? 'forecast' : lab === PEOPLE ? 'people' : path === '/p/my.html' ? (/[?&]v=news\b/.test(location.search) ? 'mynews' : 'my') : path === '/p/invest.html' ? 'invest' : '';
+          : (/-stock\.html$/.test(path) || /market-cap-top10\.html$/.test(path) || lists || quick || /-etf\.html$/.test(path)) ? 'stock' : /^\/p\/forecast-/.test(path) ? 'forecast' : lab === PEOPLE ? 'people' : path === '/p/my.html' ? (/[?&]v=news\b/.test(location.search) ? 'mynews' : 'my') : path === '/p/invest.html' ? 'invest' : path === '/p/methods.html' ? 'methods' : '';
   var bar = document.querySelector('.as-tabbar');
   if (bar) [].forEach.call(bar.querySelectorAll('a[data-tab]'), function (a) {
     var k = a.getAttribute('data-tab');
@@ -5506,13 +5506,13 @@ window.asTitleBack = function (ev, fallback) {
     if (k === 'report') a.setAttribute('data-latest', LBL[mk]);
     if (k === cur) { a.classList.add('on'); a.setAttribute('aria-current', 'page'); }
   });
-  /* MY · 모의투자 화면 = MY 메뉴(홈 · MY · 모의투자 · 뉴스)로 시작하고, 오른쪽 스위치로 기본 다섯 칸과 바꾼다. 홈 · MY 칸은 두 메뉴가 같이 쓴다. 뉴스 · 모의투자 화면에서 기본 메뉴를 보면 MY 칸이 지금 칸 */
-  if (bar && /^(my|invest|mynews)$/.test(cur)) {
+  /* MY · 모의투자 · 투자법 화면 = MY 메뉴(홈 · MY · 모의투자 · 투자법 · 뉴스)로 시작하고, 오른쪽 스위치로 기본 다섯 칸과 바꾼다. 홈 · MY 칸은 두 메뉴가 같이 쓴다. 뉴스 · 모의투자 · 투자법 화면에서 기본 메뉴를 보면 MY 칸이 지금 칸 */
+  if (bar && /^(my|invest|methods|mynews)$/.test(cur)) {
     var tog = document.createElement('button'); tog.type = 'button'; tog.className = 'my-tog'; tog.setAttribute('aria-label', '하단 메뉴 바꾸기'); tog.innerHTML = '<i></i>'; bar.appendChild(tog); bar.classList.add('my-two');
     var setMenu = function (b, move) {
       bar.setAttribute('data-set', b ? 'b' : 'a');
       var up = 0; [].forEach.call(bar.querySelectorAll('a[data-tab]'), function (a) {
-        var k = a.getAttribute('data-tab'), was = a.hidden; a.hidden = b ? !/^(home|my|invest|mynews)$/.test(k) : /^(invest|mynews)$/.test(k);
+        var k = a.getAttribute('data-tab'), was = a.hidden; a.hidden = b ? !/^(home|my|invest|methods|mynews)$/.test(k) : /^(invest|methods|mynews)$/.test(k);
         var on = b ? k === cur : k === 'my'; a.classList.toggle('on', on); if (on) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
         a.classList.remove('my-up'); if (move && was && !a.hidden) { void a.offsetWidth; a.style.animationDelay = (up++ * 50) + 'ms'; a.classList.add('my-up'); }
       });
