@@ -1,5 +1,5 @@
 /* MY 페이지 /p/my.html — 화면 확정본 = mock_my_page.py · mock_my_stocks.py, 게시 = publish_my_page.py(디자인 조각을 window.NF_MY_K 로 넣어 줌).
-   한 페이지가 주소 끝 ?v= 로 여섯 화면: (없음) MY · edit 보유 종목 편집 · trade 매매(추가 매수 · 매도) · set 설정 · move 다른 기기로 옮기기 · news 보유 종목 뉴스.
+   한 페이지가 주소 끝 ?v= 로 여섯 화면: (없음) MY · edit 보유 종목 편집 · trade 거래(추가 매수 · 매도) · set 설정 · move 다른 기기로 옮기기 · news 보유 종목 뉴스.
    저장 = 이 브라우저 localStorage `as-holdings` 하나(서버 0). 옮길 때만 api.newfact.app /v1/transfer 에 사본 하나(10일).
      { v:1, h:[{m,t,q,a,g,s,u}], log:[{i,d,k,m,t,q,p,rq,ra,fx,w,n}], cash:{k,d}|null, fx:{날짜:원/달러} }
        h   = 지금 보유(시장 · 코드 · 수량 · 평균 매수가 · 목표가 · 손절가 · 고친 때)
@@ -82,8 +82,9 @@
   }
 
   /* ───────── 보유 종목 화면 한 벌 = hold_kit.js (모의투자와 함께 씀). 이 화면에만 있는 것(알림 · 편집 · 저장)을 넘긴다 ───────── */
-  var HD = W.NFHold(K, X, NC, R, { gk: 'as-my-grand', redraw: function () { pane(); }, alerts: function (x) { return alerts(x); }, bell: function (m) { return bell(m); }, bellOn: function (m) { return BELL[m]; }, basis: basis, addLink: K.addLink, cashHref: url('edit') + '#tab-' + encodeURIComponent('보유 현금'),
-    edit: function (m) { return '<a href="' + url('trade') + '#tab-' + encodeURIComponent(m === 'us' ? '미국 종목' : '한국 종목') + '" data-my-trade style="' + K.iconBtn + 'width:auto;padding:0 12px;font:inherit;font-size:14px;line-height:20px;font-weight:700;white-space:nowrap;text-decoration:none;">매매</a><a href="' + url('edit') + '" aria-label="보유 종목 편집" title="보유 종목 편집" style="' + K.iconBtn + 'text-decoration:none;">' + K.icon.edit + '</a>'; },   // 종가 날짜 뒤 = 매매(보던 시장 탭으로) · 연필
+  var LINKS = '<span style="display:inline-flex;flex-wrap:wrap;justify-content:flex-end;gap:0 18px;margin-left:auto;">' + K.addLink + K.addLink.replace('data-ms-add', 'data-ms-cash').replace('보유 종목 추가', '현금 추가') + '</span>';   // 종목 목록 아래 `보유 종목 추가 · 현금 추가`
+  var HD = W.NFHold(K, X, NC, R, { gk: 'as-my-grand', redraw: function () { pane(); }, alerts: function (x) { return alerts(x); }, bell: function (m) { return bell(m); }, bellOn: function (m) { return BELL[m]; }, basis: basis, addLink: LINKS,
+    edit: function (m) { return '<a href="' + url('trade') + '#tab-' + encodeURIComponent(m === 'us' ? '미국 종목' : '한국 종목') + '" data-my-trade style="' + K.iconBtn + 'width:auto;padding:0 12px;font:inherit;font-size:14px;line-height:20px;font-weight:700;white-space:nowrap;text-decoration:none;">거래</a><a href="' + url('edit') + '" aria-label="보유 종목 편집" title="보유 종목 편집" style="' + K.iconBtn + 'text-decoration:none;">' + K.icon.edit + '</a>'; },   // 종가 날짜 뒤 = 거래(보던 시장 탭으로) · 연필
     fxDay: function (d, v) { if (H.h.length && H.fx[d] !== v) { H.fx[d] = v; save(); } } });
   HD.use(H);
   var L = HD.L, F = HD.F, B = HD.B, list = HD.list, stock = HD.stock, bench = HD.bench, fxLoad = HD.fxLoad, lastFx = HD.lastFx, fxAt = HD.fxAt, posAt = HD.posAt, mkts = HD.mkts, homeM = HD.homeM, order = HD.order, row = HD.row, name = HD.name, href = HD.href, krw = HD.krw,
@@ -92,13 +93,13 @@
     return tip(['· 상승추세 : 종가가 200일 평균선보다 위에 있습니다.', '· 하락추세 : 종가가 200일 평균선보다 아래에 있습니다.', '· 수수료 · 세금 : 반영하지 않습니다.',
       '· 미국 종목 : 금액은 현재 환율(1달러 ' + n0(FX) + '원)로 원화로 바꾸고, 수익률은 달러 그대로 계산합니다.', '· 저장 위치 : 이 브라우저에만 저장합니다. 방문 기록을 지우면 함께 지워집니다.',
       K.move ? '· 다른 기기로 옮기기 : 보낸 내용만 10일 동안 보관하고, 받으면 바로 지웁니다. 운영자는 열람하지 않습니다.' : '', '· 추천 없음 : 공개 페이지의 정보를 보유 종목만 모아 보여 드립니다. 종목 추천이나 매매 판단을 드리지 않습니다.'].filter(Boolean).join('\n')) +
-      '<span style="white-space:nowrap;">종가 기준 ·</span> <span style="white-space:nowrap;">추세 200일 평균선</span>';
+      '<span style="white-space:nowrap;">추세 200일 평균선</span>';
   }
 
   /* ───────── 뼈대 — 테마 탭 장치보다 먼저 넣는다(탭은 테마가 h2 로 만든다) ───────── */
   var WAIT = '<p style="font-size:15px;line-height:24px;color:' + NOTE + ';margin:12px 0;padding-left:6px;">불러오는 중…</p>';
   function tab(n, id, h) { return '<h2 data-tab="' + n + '">' + n + '</h2><div id="' + id + '">' + (h == null ? WAIT : h) + '</div>'; }
-  var HEADS = { edit: '보유 종목 편집', trade: '매매', set: '설정', move: '다른 기기로 옮기기', news: '내 보유 종목 뉴스' };
+  var HEADS = { edit: '보유 종목 편집', trade: '거래', set: '설정', move: '다른 기기로 옮기기', news: '내 보유 종목 뉴스' };
   function skeleton() {
     var lead = '<span data-lead="1" hidden></span>' + (V ? '<span data-head-title="' + HEADS[V] + '" data-title-back="' + url(V === 'move' ? 'set' : '') + '" hidden></span>' : '');
     if (V === 'trade' && !H.h.length) return lead + small('적어 둔 종목이 없습니다.', 'padding:20px 0;text-align:center;');
@@ -142,7 +143,7 @@
     if (mkts().some(function (m) { return !L[m]; })) { b.innerHTML = fail ? small('종가를 불러오지 못했습니다. 잠시 뒤 다시 열어 주세요.', 'padding:20px 6px;') : WAIT; return; }
     var T = order().filter(function (m) { return H.h.some(function (x) { return x.m === m; }); }).map(function (m) { return [m, m === 'us' ? '미국' : '한국']; }).concat([['flow', '자산'], ['trade', '거래'], ['profit', '수익']]);
     if (!T.some(function (t) { return t[0] === CT; })) CT = T[0][0];
-    b.innerHTML = HD.grand() + X.tabs('data-ct', T, CT, true) + '<div data-cp></div>' + (H.h.length ? '' : '<div style="text-align:right;padding:6px;">' + K.addLink + '</div>');
+    b.innerHTML = HD.grand() + X.tabs('data-ct', T, CT, true) + '<div data-cp></div>' + (H.h.length ? '' : '<div style="text-align:right;padding:6px;">' + LINKS + '</div>');
     pane();
   }
   function pane() { var p = $('[data-cp]'); if (!p) return; HD.home(); p.innerHTML = HD.view(CT); HD.after(p); }
@@ -151,32 +152,36 @@
   function sheet() {
     var s = $('[data-ms-sheet]'); if (s) return s;
     var d = D.createElement('div'); d.innerHTML = K.sheet; s = $('[data-ms-sheet]', d); $$('[data-ms-q]', s).forEach(function (i) { i.setAttribute('data-u', 'qty'); }); $$('[data-ms-price]', s).forEach(function (i) { i.setAttribute('data-u', 'px'); });
-    var box = $('.ms-sheet-box', s), one = D.createElement('div'), two = D.createElement('div'); one.setAttribute('data-step', 'stock'); two.setAttribute('data-step', 'cash');   // 창 하나에 두 단계 : 종목 → 보유 현금
+    var box = $('.ms-sheet-box', s), one = D.createElement('div'), two = D.createElement('div'); one.setAttribute('data-step', 'stock'); two.setAttribute('data-step', 'cash');   // 창 하나에 두 단계 : 종목 → 현금 추가
     [].slice.call(box.children, 1).forEach(function (c) { one.appendChild(c); }); box.appendChild(one); box.appendChild(two);
     D.body.appendChild(s); wireSheet(s); return s;
   }
-  var ADDED = 0;   // 방금 저장한 종목 수 — 0 이 아니면 창이 `보유 현금` 단계
+  var ADDED = 0;   // 창의 단계 : 0 = 종목 추가 · n = 종목 n개를 저장한 뒤 현금 추가 · -1 = `현금 추가` 만 눌러 연 것
   function step(s, n) {
-    var t = n ? '보유 현금' : '보유 종목 추가', c = H.cash || { k: 0, d: 0 }, b = $('[data-step="cash"]', s); ADDED = n;
+    var t = n ? '현금 추가' : '보유 종목 추가', b = $('[data-step="cash"]', s); ADDED = n;
     $('.ms-sheet-head b', s).textContent = t; $('.ms-sheet-box', s).setAttribute('aria-label', t); $('[data-step="stock"]', s).hidden = !!n; b.hidden = !n;
-    b.innerHTML = n ? two(inp('원화 (원)', 'data-sk data-u="won"', fnum('kr', c.k), '원') + inp('달러 ($)', 'data-sd data-u="usd"', fnum('us', c.d), '$')) + two(btn('건너뛰기', 'data-cash-skip', 'color:' + NOTE + ';font-weight:400;') + btn('저장', 'data-cash-ok', 'border-color:#111;'), 12) : '';
-    units(b); $('.ms-sheet-box', s).scrollTop = 0;
+    b.innerHTML = n ? two(inp('원화 (원)', 'data-sk data-u="won"', '', '원') + inp('달러 ($)', 'data-sd data-u="usd"', '', '$')) + hint('', ' data-cpv').replace('margin:8px 0 0;', 'margin:8px 0 0;text-align:right;') + two(btn(n > 0 ? '건너뛰기' : '취소', 'data-cash-skip', 'color:' + NOTE + ';font-weight:400;') + btn('저장', 'data-cash-ok', 'border-color:#111;'), 12) : '';
+    if (n) cashPv(s); $('.ms-sheet-box', s).scrollTop = 0;
+  }
+  function cashPv(s) {   // 지금 현금 → 적는 동안 `저장하면` 금액. 지금 현금도 적은 것도 없으면 빈 줄 없이
+    var c = H.cash || { k: 0, d: 0 }, k = num($('[data-sk]', s).value), d = num($('[data-sd]', s).value), pv = $('[data-cpv]', s);
+    pv.textContent = (k || d ? '저장하면 ' : '지금 ') + money('kr', c.k + k) + ' · ' + money('us', c.d + d); pv.style.display = c.k || c.d || k || d ? 'block' : 'none';
   }
   function added(t) {   // 추가 창을 마침 — 종목은 앞 단계에서 이미 저장했다(건너뛰기 · 닫기도 여기로)
     ADDED = 0; closeSheet(); if (V !== 'edit') { CT = ''; all(); scrollTo(0, 0); }
     say(t, V === 'edit' ? function () { location.reload(); } : null);
   }
-  function openSheet() {
-    var s = sheet(); step(s, 0); $$('[data-line]', s).forEach(function (l, i) { if (i > 4) l.remove(); else clearLine(l); });
+  function openSheet(cash) {
+    var s = sheet(); step(s, cash ? -1 : 0); $$('[data-line]', s).forEach(function (l, i) { if (i > 4) l.remove(); else clearLine(l); });
     s.hidden = false; D.body.classList.add('menu-open'); lock(true); requestAnimationFrame(function () { requestAnimationFrame(function () { s.classList.add('on'); }); });
     ['us', 'kr'].forEach(function (m) { list(m).catch(function () {}); }); fxLoad(); W.ASSearch && W.ASSearch.loadNames && W.ASSearch.loadNames().then(function (r) { NAMES = r; }).catch(function () {});
   }
-  function closeSheet() { if (ADDED) return added(ADDED + '종목을 저장했습니다'); var s = sheet(); if (!s.classList.contains('on')) return; s.classList.remove('on'); D.body.classList.remove('menu-open'); lock(false); setTimeout(function () { if (!s.classList.contains('on')) s.hidden = true; }, 300); }
+  function closeSheet() { if (ADDED > 0) return added(ADDED + '종목을 저장했습니다'); var s = sheet(); if (!s.classList.contains('on')) return; s.classList.remove('on'); D.body.classList.remove('menu-open'); lock(false); setTimeout(function () { if (!s.classList.contains('on')) s.hidden = true; }, 300); }
   function clearLine(l) { l._x = null; $$('input', l).forEach(function (i) { i.value = ''; i.style.borderColor = ''; }); $('[data-ms-price]', l).placeholder = '$ · 원'; }
   var NAMES = null;
   function wireSheet(s) {
     s.addEventListener('input', function (e) {
-      var i = e.target, l = i.closest('[data-line]'); if (!l) return; i.style.borderColor = '';
+      var i = e.target, l = i.closest('[data-line]'); if (i.matches('[data-sk],[data-sd]')) cashPv(s); if (!l) return; i.style.borderColor = '';
       if (!i.hasAttribute('data-ms-stock')) return; l._x = null; sugg(i, l);
     });
     s.addEventListener('focusin', function (e) { if (e.target.hasAttribute('data-ms-stock') && e.target.value && !e.target.closest('[data-line]')._x) sugg(e.target, e.target.closest('[data-line]')); });
@@ -189,8 +194,8 @@
       if (e.target.closest('[data-ms-more]')) { var ls = $$('[data-line]', s), n = ls[ls.length - 1].cloneNode(true); ls[ls.length - 1].after(n); clearLine(n); $('[data-ms-stock]', n).placeholder = ''; $('[data-ms-stock]', n).focus(); return; }
       if (e.target.closest('[data-cash-skip]')) return closeSheet();
       if (e.target.closest('[data-cash-ok]')) {
-        var ki = $('[data-sk]', s), di = $('[data-sd]', s); if (!H.cash && !ki.value.trim() && !di.value.trim()) { toast('금액을 적어 주세요'); ki.focus(); return; }
-        H.cash = { k: num(ki.value), d: num(di.value) }; if (save()) added(ADDED + '종목과 보유 현금을 저장했습니다'); return;
+        var ki = $('[data-sk]', s), di = $('[data-sd]', s); if (!(num(ki.value) > 0) && !(num(di.value) > 0)) { toast('금액을 적어 주세요'); ki.focus(); return; }
+        cashMove('kr', num(ki.value)); cashMove('us', num(di.value)); if (save()) added(ADDED > 0 ? ADDED + '종목과 현금을 저장했습니다' : '현금을 추가했습니다'); return;
       }
       if (e.target.closest('[data-ms-go]')) addAll(s);
     });
@@ -220,7 +225,7 @@
   }
 
   /* ───────── 보유 종목 편집 ───────── */
-  var OPEN = '', SEG = 'set', DIRTY = false;   // OPEN = 연 칸(edt 직접 수정 · trd 매매 · del 삭제 확인)-시장코드. 매매 화면 = 추가 매수 · 매도, 편집 화면 = 직접 수정(지금 수량 · 평균 매수가)
+  var OPEN = '', SEG = 'set', DIRTY = false;   // OPEN = 연 칸(edt 직접 수정 · trd 거래 · del 삭제 확인)-시장코드. 거래 화면 = 추가 매수 · 매도, 편집 화면 = 직접 수정(지금 수량 · 평균 매수가)
   function inp(l, at, v, ph) { return '<span><span style="display:block;margin:0 0 4px;font-size:14px;line-height:20px;color:' + NOTE + ';">' + l + '</span><input ' + at + ' autocomplete="off" inputmode="decimal" value="' + (v || '') + '" placeholder="' + (ph || '') + '" style="display:block;width:100%;box-sizing:border-box;height:52px;padding:0 12px;border:1px solid #6B7280;border-radius:8px;font:inherit;font-size:18px;line-height:26px;color:#111;background:#fff;min-width:0;"></span>'; }
   function two(h, mt) { return '<span style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:' + (mt || 0) + 'px 0 0;">' + h + '</span>'; }
   function hint(t, at) { return '<span' + (at || '') + ' style="display:block;margin:8px 0 0;font-size:14px;line-height:20px;color:' + NOTE + ';word-break:keep-all;">' + t + '</span>'; }
@@ -245,7 +250,7 @@
     b.innerHTML = (xs.length ? cards(xs.map(function (x, i) {
       var k = x.m + x.t, on = OPEN.slice(4) === k;
       return '<span data-ms-row="' + esc(k) + '"' + (on ? ' class="on"' : '') + ' style="display:block;' + (i ? K.sep : '') + '"><span style="' + K.row + '">' + left(x, qty(x.q) + '주 · ' + moneyH(m, x.a, 14), ' data-open="' + (V === 'trade' ? 'trd-' : 'edt-') + esc(k) + '" data-ms-open') + '<span style="flex:none;display:flex;gap:6px;">' +
-        (on ? (OPEN.slice(0, 3) === 'trd' ? '' : ib(K.icon.trash, '삭제', 'data-open="del-' + esc(k) + '"')) + ib(K.icon.close, '닫기', 'data-x') : V === 'trade' ? '<button type="button" data-open="trd-' + esc(k) + '" style="' + K.iconBtn + 'width:auto;padding:0 12px;font:inherit;font-size:14px;line-height:20px;font-weight:700;white-space:nowrap;">매매</button>' : ib(K.icon.edit, '수정', 'data-open="edt-' + esc(k) + '"')) + '</span></span>' + (on ? panel(x) : '') + '</span>';
+        (on ? (OPEN.slice(0, 3) === 'trd' ? '' : ib(K.icon.trash, '삭제', 'data-open="del-' + esc(k) + '"')) + ib(K.icon.close, '닫기', 'data-x') : V === 'trade' ? '<button type="button" data-open="trd-' + esc(k) + '" style="' + K.iconBtn + 'width:auto;padding:0 12px;font:inherit;font-size:14px;line-height:20px;font-weight:700;white-space:nowrap;">거래</button>' : ib(K.icon.edit, '수정', 'data-open="edt-' + esc(k) + '"')) + '</span></span>' + (on ? panel(x) : '') + '</span>';
     }).join('')) : small('적어 둔 종목이 없습니다.', 'padding:20px 0;text-align:center;')) + '<div style="display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:46px;padding:6px 6px 4px;">' + (V === 'trade' ? '<span></span>' : K.addLink) + (DIRTY ? '<a href="' + url('') + '" style="' + K.whiteBtn + 'border-color:#111;min-width:96px;text-decoration:none;">완료</a>' : '') + '</div>';
     units(b); preview(b);
   }
@@ -278,7 +283,7 @@
     }
   }
   var ONE = V !== 'trade';
-  function one() {   // 매매 화면에서 연 시장의 종목이 하나뿐이면 그 칸을 바로 연다(처음 한 번, 종가를 읽은 뒤)
+  function one() {   // 거래 화면에서 연 시장의 종목이 하나뿐이면 그 칸을 바로 연다(처음 한 번, 종가를 읽은 뒤)
     if (ONE) return; ONE = true; var hs = ''; try { hs = decodeURIComponent(location.hash); } catch (e) {}
     var of = function (m) { return H.h.filter(function (x) { return x.m === m; }); }, xs = /한국/.test(hs) ? of('kr') : /미국/.test(hs) ? of('us') : of(order()[0]).length ? of(order()[0]) : of(order()[1]);
     if (!OPEN && xs.length === 1) { OPEN = 'trd-' + xs[0].m + xs[0].t; SEG = 'buy'; }
@@ -437,6 +442,7 @@
   D.addEventListener('click', function (e) {
     var t = e.target, b; if (!t.closest) return;
     if (t.closest('[data-ms-add]')) { e.preventDefault(); openSheet(); return; }
+    if (t.closest('[data-ms-cash]')) { e.preventDefault(); openSheet(true); return; }
     if ((b = t.closest('[data-ct]'))) { CT = b.getAttribute('data-ct'); $$('[data-ct]').forEach(function (x) { x.setAttribute('aria-selected', x === b); }); pane(); return; }
     if ((b = t.closest('[data-hbell]'))) { BELL[CT] = !BELL[CT]; try { localStorage.setItem('as-alert-seen-' + CT, akey(CT)); } catch (x) {} pane(); return; }
     if ((b = t.closest('[data-nf]'))) { NS = b.getAttribute('data-nf'); NN = 5; news(); return; }

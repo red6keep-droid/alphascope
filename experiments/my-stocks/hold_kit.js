@@ -3,7 +3,7 @@
    K 디자인 값 · X = NFKit(K) · NC = 봉차트(candle_chart.js) · R = 화면이 들어가는 자리(id 있음).
    자료 = use({h 보유, log 기록, cash, fx}) — 꼴은 my_page.js 맨 위 설명과 같다. log 에 fe 수수료 · tx 세금이 적혀 있으면 요율로 세지 않고 그 값을 쓴다.
    S = 화면마다 다른 것: redraw() 다시 그리기(꼭) · basis(환율) 종목 줄 아래 안내(꼭) · gk 카드 접힘을 적는 이름(꼭)
-       · MY: alerts bell bellOn edit addLink cashHref fxDay · 모의투자: until {us,kr} 평가한 날 · row(x, 목록 줄, 종목 파일) 종가 바꿔 넣기 · flowAll per flow* 전체 그래프 · divs divTip paid noBuy noSell */
+       · MY: alerts bell bellOn edit addLink fxDay · 모의투자: until {us,kr} 평가한 날 · row(x, 목록 줄, 종목 파일) 종가 바꿔 넣기 · flowAll per flow* 전체 그래프 · divs divTip paid noBuy noSell */
 window.NFHold = function (K, X, NC, R, S) {
   'use strict';
   var D = document, W = window, UP = K.up, DN = K.down, NOTE = '#6B7280', H = { h: [], log: [], cash: null, fx: {} }, FX = 0;
@@ -93,11 +93,7 @@ window.NFHold = function (K, X, NC, R, S) {
     order().forEach(function (m) { if (!T[m][2]) return; h += (first ? rule : '') + gl((m === 'us' ? '미국 ' : '한국 ') + T[m][2] + '종목', T[m][1] - T[m][0], T[m][0]); first = false; });
     if (o && o.loan) h += rule + cell('빌린 금액', wonH(o.loan, 15));
     var cash = o ? o.cash : H.cash ? H.cash.k + H.cash.d * FX : 0;
-    if (!o) {   // 모의투자는 `현금` 탭이 따로 있다
-      var has = H.cash && (H.cash.k > 0 || H.cash.d > 0), go = '<svg viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-1px;margin-left:3px;"><path d="M6 3l5 5-5 5"/></svg>';   // 현금 줄은 늘 보인다 — 적기 전 = `입력` 버튼, 적은 뒤 = 비중 · 금액. 줄을 누르면 편집 화면 `보유 현금` 탭
-      h += rule + '<a href="' + S.cashHref + '" data-my-cash aria-label="보유 현금 ' + (has ? '고치기' : '입력') + '" style="grid-column:1/-1;display:grid;grid-template-columns:subgrid;align-items:' + (has ? 'baseline' : 'center') + ';margin:-6px 0;padding:6px 0;color:inherit;text-decoration:none;">' +
-        (has ? cell('현금' + go, wonH(cash, 15), '<span style="font-size:14px;color:' + NOTE + ';">비중 ' + (cash / (val + cash) * 100).toFixed(1) + '%</span>') : cell('현금', '<span style="display:inline-block;box-sizing:border-box;padding:4px 12px;border:1px solid #111;border-radius:8px;background:#fff;color:#111;font-size:14px;line-height:20px;font-weight:700;">입력</span>')) + '</a>';
-    }
+    if (!o && cash > 0) h += rule + cell('현금', wonH(cash, 15), '<span style="font-size:14px;color:' + NOTE + ';">비중 ' + (cash / (val + cash) * 100).toFixed(1) + '%</span>');   // 모의투자는 `현금` 탭이 따로 있다
     var top = '<div style="display:flex;justify-content:space-between;align-items:baseline;gap:12px;"><span style="font-size:17px;line-height:24px;font-weight:700;color:#111;white-space:nowrap;padding-left:3px;">' + (o ? o.title : '총 평가 금액') + '</span><span style="display:inline-flex;align-items:center;white-space:nowrap;"><span style="font-size:21px;line-height:28px;font-weight:800;color:' + (g > 0 ? UP : g < 0 ? DN : '#111') + ';">' + wonH(val, 21, 4) + '</span>' + K.efold[kind] + '</span></div>';
     var card = '<div data-cards="1">' + K.dcard[kind].replace('%T%', function () { return '<details data-acc="1" data-grand="1"' + (flag(GK) ? '' : ' open') + '><summary style="list-style:none;cursor:pointer;display:block;">' + top + '</summary><div style="' + RG + 'margin:6px 0 0;">' + h + '</div></details>'; }) + '</div>';
     return card + weight(T.us[1], T.kr[1], cash);
@@ -143,7 +139,7 @@ window.NFHold = function (K, X, NC, R, S) {
       (VIEW === 'chart' ? '<span class="wg-swr">' + sw('data-hcols', [[2, ic4('M2.5 2.5h4.5v4.5h-4.5zM9 2.5h4.5v4.5H9zM2.5 9h4.5v4.5h-4.5zM9 9h4.5v4.5H9z', '네 칸씩 보기')], [1, ic4('M2.5 2.5h11v4.5h-11zM2.5 9h11v4.5h-11z', '두 칸씩 보기')]], COLS, '한 화면에 보이는 수') + sw('data-hunit', [['D', '일봉'], ['W', '주봉']], UNIT, '차트 봉') + '</span>'
         : '<span style="display:inline-flex;align-items:center;gap:8px;min-width:0;"><span style="font-size:14px;line-height:20px;color:#6B7280;white-space:nowrap;">' + closeDay(m) + '</span>' + (S.edit ? S.edit(m) : '') + '</span>') + '</div>' +
       (VIEW === 'chart' ? '<div data-hc-grid style="position:relative;"></div>' : rows(m)) + '</div>' +
-      '<div style="display:flex;align-items:center;justify-content:space-between;gap:12px;padding:6px 6px 4px;"><span style="min-width:0;font-size:14px;line-height:20px;color:' + NOTE + ';word-break:keep-all;">' + (VIEW === 'chart' ? '' : S.basis(FX)) + '</span>' + (S.addLink || '') + '</div>';
+      '<div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0 12px;padding:6px 6px 4px;"><span style="min-width:0;font-size:14px;line-height:20px;color:' + NOTE + ';word-break:keep-all;">' + (VIEW === 'chart' ? '' : S.basis(FX)) + '</span>' + (S.addLink || '') + '</div>';
   }
   /* 차트 보기의 그림 = 봉차트 파일(candle_chart.js)의 NFCandle — 관심 탭과 같은 함수 */
   function bars(k) { var b = (F[k] || {}).bars || []; if (UNIT !== 'W' || !b.length) return b; return WK[k] || (WK[k] = NC.week(b)); }
