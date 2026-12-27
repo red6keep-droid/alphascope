@@ -396,6 +396,17 @@ def gap_fields(r, main_full, tested):
     return out
 
 
+def eps_check(r, sec):
+    """실적 판정 줄의 실제 주당순이익을 회사 보도자료와 맞춘 칸(eps_doc.read) — 못 읽으면 까닭만. 판정은 바꾸지 않는다."""
+    import re
+    import eps_doc
+    m = re.search(r"주당순이익 (-?[\d.]+)", (r.get("mat") or {}).get("how") or "")
+    try:
+        return (eps_doc.read(sec, float(m.group(1))) if m else None) or {"kind": None, "why": "실적 공시 없음"}
+    except Exception as e:  # noqa: BLE001
+        return {"kind": None, "why": f"원문 못 읽음({type(e).__name__})"}
+
+
 _EARN = {}
 
 
@@ -933,6 +944,8 @@ def main():
                   "main": jr["main"], "side": jr["side"], "dropped": jr["dropped"], "n_cand": jr["n_cand"]})
         if r["kind_layer"] == "종목":
             r.update(gap_fields(r, jr["_main"], jr["_tested"]))
+            if r["verdict"] == "명확" and r["cause"] == "실적" and r.get("agree") == "맞음":
+                r["eps"] = eps_check(r, c1)
         if jr.get("note"):
             r["note"] = jr["note"]
         if sh.get("split"):
