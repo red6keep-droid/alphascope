@@ -43,7 +43,8 @@ def kit(mock):
     who = {p["id"]: {"n": p["name"], "a": p["avatar"], "m": way[p["id"]]["name"], "one": way[p["id"]]["one"], "spec": way[p["id"]]["spec"]} for p in J("personas.json")["people"]}
     small = f"font-size:{dk.TINY};line-height:{dk.LH_TINY};color:{dk.NOTE};"
     pane = lambda i: f'<div data-inv="{i}"></div>'  # noqa: E731
-    shell = ('<span data-title-back="%BACK%" data-title-back-label="순위" data-head-title="%NAME%" hidden></span>'
+    # data-lead = 테마 탭이 첫 탭으로 옮기는 머리의 시작(my_page.js 와 같음) — 없으면 성적 파일이 탭보다 먼저 올 때 카드가 이름 줄 앞으로 간다
+    shell = ('<span data-lead="1" hidden></span><span data-title-back="%BACK%" data-title-back-label="순위" data-head-title="%NAME%" hidden></span>'
              + dk.section("자산", "%HEAD%" + pane(0), tab="자산", one_line=True) + dk.section("거래", pane(1), tab="거래", one_line=True)
              + dk.section("투자법", "%HOW%", tab="투자법", one_line=True))
     more = (f'<button type="button" data-rk-more style="{dk.FOLD_IN_CARD}width:100%;border:0;border-top:1px solid #E2E8F0;background:none;font-family:inherit;">'
