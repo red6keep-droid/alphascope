@@ -122,18 +122,31 @@ def tax_view(w, year, fx):
     return {"gain": w["tax"]["gain"].get(year, 0), "wait": round(wait), "held": held, "free": US_TAX_FREE}
 
 
-def stats(dailies, seed):
-    """날마다 평가 줄 → 수익률 · 가장 크게 잃은 폭 · 가장 큰 종목 비중 · 빌린 돈 비율(모두 그 기간의 값)."""
+def stats(dailies, seed, records=()):
+    """날마다 평가 줄 → 수익률 · 가장 크게 잃은 폭 · 가장 큰 종목 비중 · 빌린 돈 비율(모두 그 기간의 값).
+    records = 그 지갑의 기록 줄(입금이 있는 보유 종목 지갑) — 넣고 뺀 금액이 수익으로 잡히지 않게 기준가로 센다: 줄마다
+    (그날 내 돈 − 그날 넣은 금액 + 뺀 금액) ÷ 앞 줄의 내 돈을 이어 곱함(입금은 체결 뒤에 들어와 그날 수익에 섞이지 않는다).
+    put = 기간 첫 금액 + 넣은 금액 − 뺀 금액 · gain = 지금 내 돈 − put."""
+    moved = {}
+    for x in records:
+        if x["kind"] in ("입금", "출금"):
+            k = (x["day"], x["mkt"])
+            moved[k] = moved.get(k, 0) + (x["amt"] if x["kind"] == "입금" else -x["amt"])
     peak, worst, top, lev = None, 0.0, 0.0, 0.0
+    unit, before, put = seed, seed, seed        # unit = 기준가(넣은 금액이 없으면 내 돈과 같다)
     for d in dailies:
-        e = d["equity"]
+        flow = moved.get((d["day"], d["mkt"]), 0) if moved else 0
+        put += flow
+        unit = d["equity"] if not moved else unit * (d["equity"] - flow) / before if before > 0 else unit
+        before = d["equity"]
+        e = unit
         peak = e if peak is None else max(peak, e)
         if peak > 0:
             worst = min(worst, e / peak - 1)
         top = max(top, d.get("top_w") or 0)
         lev = max(lev, d.get("lev") or 0)
     last = dailies[-1]["equity"] if dailies else seed
-    return {"ret": last / seed - 1, "worst": worst, "top_w": top, "lev": lev}
+    return {"ret": unit / seed - 1, "worst": worst, "top_w": top, "lev": lev, "put": put, "gain": last - put}
 
 
 def held_on(records, code, ex):
