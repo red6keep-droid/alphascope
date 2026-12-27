@@ -103,7 +103,7 @@ def kit(mock, two=None):
          "who": who, "unit": UNIT, "here": MOCK if mock else f"/p/{KEY}.html", "local": MOCK_PUB + "/" if mock else "",
          "face": MP.CM + "avatars/" if mock else IMG + "avatars/", "crown": MP.CROWN_BIG, "logo": dk.LOGO_BASE, "logoVer": dk.LOGO_VER,
          "up": dk.UP, "down": dk.DOWN, "note": dk.NOTE, "minus": "−", "small": small,
-         "multi": dk.MULTI, "row": dk.MULTI_ROW, "sep": dk.MULTI_SEP, "h": dk.CHART_TITLE, "first": MP.RANK_FIRST, "step": MP.RANK_STEP, "more": more,
+         "multi": dk.MULTI, "row": dk.MULTI_ROW, "sep": dk.MULTI_SEP, "h": dk.CHART_TITLE, "first": MP.RANK_FIRST, "step": MP.RANK_STEP, "max": MP.RANK_MAX, "more": more,
          "main": dk.CHART_MAIN, "badge": dk.BADGE_COLORS,
          "shell": shell,
          "rankTip": MP.tips_to_front(MP.foot_tip("매일 장 마감 뒤 갱신", RANK_TIP + (AGAIN_TIP if mock or MI.RANK_OPEN else ""))), "whoTip": MP.tips_to_front(MP.foot_tip("매일 장 마감 뒤 갱신", MP.WHO_TIP)), "holdTip": MP.tips_to_front(MP.foot_tip("매일 장 마감 뒤 갱신", HOLD_TIP)),
@@ -118,7 +118,7 @@ def pub_kit(mock):
         return {"pub": ""}
     sw = lambda on: MP.set_card([MP.set_sw("내 수익 공개 (순위 참가)", MP.PUB_SUB, on).replace("data-set-sw", "data-iv-pub")])  # noqa: E731
     card = MP.rank_card("%P%", "%N%", "%Q%", "%V%")
-    return {"pub": MOCK_PUB + "/rank.json" if mock else "https://board.newfact.app/v1/invest/rank.json", "max": MP.RANK_MAX, "ava": MP.CM + "avatars/" if mock else IMG + "avatars/",
+    return {"pub": MOCK_PUB + "/rank.json" if mock else "https://board.newfact.app/v1/invest/rank.json", "ava": MP.CM + "avatars/" if mock else IMG + "avatars/",
             "swOn": sw(True), "swOff": sw(False), "rankCard": card,
             "rankWait": MP.set_card([f'<span style="font-size:17px;line-height:24px;font-weight:700;color:#111;">내 순위</span><span style="font-size:15px;line-height:22px;color:#333;text-align:right;">%T%</span>']),
             "pubLines": {"used": "순위는 모두 10억원에서 시작합니다. 지금 보유 종목 · 현금 · 미체결 주문은 지워지고 10억원으로 새로 시작합니다.",
