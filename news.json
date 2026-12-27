@@ -1,20 +1,77 @@
 {
-  "updated_at": "2026-12-27 12:46:42 UTC",
+  "updated_at": "2026-12-27 21:46:32 UTC",
   "items": [
     {
-      "title": "China's lookalike cars are forcing Western automakers into a fight on two fronts",
-      "title_ko": "중국 모조 차가 서구 자동차 제조업체들을 양쪽 전선에서 싸우게 만든다",
-      "summary_ko": "이것 좀 결정해 주세요! 2명의 어린 자녀와 함께 뉴욕을 떠나 시골 생활을 시작해야 할까요?",
+      "title": "AI 기술 투자와 수익화 의문",
+      "title_ko": "AI 기술 투자와 수익화 의문",
+      "summary_ko": "AI 기술에 대한 막대한 투자가 이어지고 있으나 실제 수익화와 향후 방향성에 대한 의문이 커지고 있음",
+      "source": "블룸버그",
+      "link": "https://www.youtube.com/watch?v=s_t9kQyUKfM",
+      "published": "2026-12-27 16:40:52",
+      "kind": "media",
+      "tag": "AI 투자 · 반도체 수요",
+      "direction": "neutral",
+      "n_channels": 1,
+      "lines": [
+        "블룸버그 톰 킨 발언 : AI 투자와 관련해 어디로 향하고 있는지에 대한 미스터리가 커짐",
+        "블룸버그 스칼렛 푸 발언 : 기술의 수익화 방안과 끝없는 투자 수요에 의문이 제기됨"
+      ]
+    },
+    {
+      "title": "Santa Claus rally hopes collide with chip export concerns. How we're positioning our portfolio",
+      "title_ko": "산타 랠리 기대감과 반도체 수출 우려의 충돌, 포트폴리오 포지셔닝 방법",
+      "summary_ko": "아이들이 긴장할 때 도울 수 있는 최고의 방법",
       "source": "CNBC",
-      "link": "https://www.cnbc.com/2026/12/27/autos-china-copycat-cars-byd-jlr-evs.html",
-      "published": "2026-12-27 06:00:01",
+      "link": "https://www.cnbc.com/investingclub/2026/12/27/santa-claus-rally-hopes-collide-with-chip-export-concerns-how-were-positioning-our-portfolio.html",
+      "published": "2026-12-27 14:17:41",
       "tag": "그 밖",
       "bundle": 4,
       "lines": [
-        "중국 모조 차가 서구 자동차 제조업체들을 양쪽 전선에서 싸우게 만든다",
+        "산타 랠리 기대감과 반도체 수출 우려의 충돌, 포트폴리오 포지셔닝 방법",
+        "아이들이 긴장할 때 도울 수 있는 최고의 방법",
         "이것 좀 결정해 주세요! 2명의 어린 자녀와 함께 뉴욕을 떠나 시골 생활을 시작해야 할까요?",
-        "연중 크리스마스 마을에서 호황을 누리는 사업",
-        "크리스마스 이브 랠리로 상승한 주가, 그리고 메타의 안경 차질에 걱정하지 않는 이유"
+        "연중 크리스마스 마을에서 호황을 누리는 사업"
+      ]
+    },
+    {
+      "title": "Iran's nuclear activities are 'stronger than before,' atomic energy chief says",
+      "source": "CNBC",
+      "link": "https://www.cnbc.com/2026/12/27/irans-nuclear-activities-stronger-than-before-atomic-energy-chief.html",
+      "published": "2026-12-27 13:42:06",
+      "title_ko": "이란 원자력 책임자, 이란 핵 활동 이전보다 강력하다고 밝혀",
+      "summary_ko": "이란 원자력기구 수장, 국제 사찰단 허용 계획 없다고 언급",
+      "lines": [
+        "이란 원자력청장의 핵 활동 강화 발언",
+        "국제 사찰단 허용 계획 부인"
+      ]
+    },
+    {
+      "title": "China's lookalike cars are forcing Western automakers into a fight on two fronts",
+      "source": "CNBC",
+      "link": "https://www.cnbc.com/2026/12/27/autos-china-copycat-cars-byd-jlr-evs.html",
+      "published": "2026-12-27 06:00:01",
+      "title_ko": "중국 모조 차가 서구 자동차 제조업체들을 양쪽 전선에서 싸우게 만든다",
+      "summary_ko": "BYD, 영국에서 랜드로버 디펜더 디자인 권리 도전",
+      "lines": [
+        "중국 자동차 업체들의 디자인 모방과 지식재산권 분쟁 발생",
+        "비야디의 랜드로버 디펜더 디자인권 무효화 소송 제기"
+      ]
+    },
+    {
+      "title": "오바마케어 보조금과 재정 적자 논란",
+      "title_ko": "오바마케어 보조금과 재정 적자 논란",
+      "summary_ko": "오바마케어 보조금 연장 시도가 심각한 부정수급과 재정 낭비를 초래한다는 지적",
+      "source": "폭스",
+      "link": "https://www.youtube.com/watch?v=F-J38Sse2G0",
+      "published": "2026-12-27 01:00:00",
+      "kind": "media",
+      "tag": "재정 · 정치",
+      "direction": "negative",
+      "n_channels": 1,
+      "lines": [
+        "오바마케어 보험료 지난 10년간 70% 이상 급등",
+        "2023년 세금 환급 미조정 보조금 약 210억 달러 지급",
+        "폭스 비즈니스 출연자 발언 : 부실한 시스템에 지속적인 재정 투입이 이뤄지고 있음"
       ]
     },
     {
@@ -28,56 +85,6 @@
         "크리스마스 이브 쿠바 해안 미 해군 전함 목격",
         "트럼프 행정부 쿠바 군사 행동 가능성 검토",
         "12대 이상 공군 공중급유기 플로리다 착륙"
-      ]
-    },
-    {
-      "title": "공화당 청년층 소통 및 정치 전망",
-      "title_ko": "공화당 청년층 소통 및 정치 전망",
-      "summary_ko": "공화당이 청년층 지지 회복을 위해 소통을 강화하고 2028년 대선 경선을 준비하고 있음",
-      "source": "폭스",
-      "link": "https://www.youtube.com/watch?v=uUd6CFGg8go",
-      "published": "2026-12-26 21:00:33",
-      "kind": "media",
-      "tag": "재정 · 정치",
-      "direction": "neutral",
-      "n_channels": 1,
-      "lines": [
-        "JD 밴스 부통령 연설 전 젊은 공화당원들과 비공개 회의 진행",
-        "캐시 스메들리 발언 : 청년층과의 소통 부족으로 공화당이 지난 11월 선거에서 큰 어려움을 겪음"
-      ]
-    },
-    {
-      "title": "장난감 가격 상승과 원인",
-      "title_ko": "장난감 가격 상승과 원인",
-      "summary_ko": "장난감 가격이 올해 약 13% 상승하며 인플레이션율을 크게 웃돎",
-      "source": "폭스",
-      "link": "https://www.youtube.com/watch?v=KOFehHWESt0",
-      "published": "2026-12-26 19:00:09",
-      "kind": "media",
-      "tag": "물가",
-      "direction": "negative",
-      "n_channels": 1,
-      "lines": [
-        "미국 홀리데이 소매 판매 전년 대비 5% 증가",
-        "장난감 가격 올해 약 13% 상승으로 전체 인플레이션의 약 3배 기록",
-        "MGA 엔터테인먼트 아이작 라리안 발언 : 중동 전쟁으로 수지 가격 상승과 해상 컨테이너 운임 3배에서 4배 급등",
-        "MGA 엔터테인먼트 아이작 라리안 발언 : 첫 번째 관세 환급으로 1,800만 달러에서 2,000만 달러를 받아 소비자에"
-      ]
-    },
-    {
-      "title": "대만 및 동맹국 포함 첨단 AI 칩 수출 통제",
-      "title_ko": "대만 및 동맹국 포함 첨단 AI 칩 수출 통제",
-      "summary_ko": "트럼프 대통령이 중국의 첨단 AI 칩 접근을 금지하는 법안에 서명할 예정이며, 이는 미국 동맹국의 장비까지 통제를 확대",
-      "source": "블룸버그",
-      "link": "https://www.youtube.com/watch?v=lSjVBA8tn2U",
-      "published": "2026-12-26 17:52:51",
-      "kind": "media",
-      "tag": "규제 · 산업정책",
-      "direction": "negative",
-      "n_channels": 1,
-      "lines": [
-        "도널드 트럼프 대통령이 중국의 첨단 AI 칩 접근을 금지하는 법안에 서명할 예정임",
-        "해당 법안은 의회를 만장일치로 통과했으며 미국 동맹국이 제조하는 반도체 장비까지 수출 통제를 확장함"
       ]
     },
     {
@@ -141,33 +148,6 @@
       "lines": [
         "아랍에미리트 투자자들의 트럼프 가문 암호화폐 은행 지분 49% 포기",
         "민주당의 의회 조사 착수 움직임에 따른 아랍에미리트 측의 지분 철회"
-      ]
-    },
-    {
-      "title": "New Berkshire buys push its Delta stake above 10%",
-      "source": "CNBC",
-      "link": "https://www.cnbc.com/2026/12/20/new-berkshire-buys-push-its-delta-stake-above-10percent.html",
-      "published": "2026-12-24 17:34:08",
-      "title_ko": "새로운 버크셔의 매수로 델타항공 지분율 10% 상회",
-      "summary_ko": "9월 30일 3분기 말 이후 지분 확대",
-      "lines": [
-        "버크셔 해서웨이의 델타항공 지분 10% 돌파",
-        "500만 주 이상 추가 매입으로 총 6,960만 주 보유",
-        "지분 가치 약 57억 달러 기록"
-      ]
-    },
-    {
-      "title": "12 anonymous executives predict the events that will shake up sports and media in 2027",
-      "source": "CNBC",
-      "link": "https://www.cnbc.com/2026/12/24/12-executives-predict-events-that-will-shake-up-sports-media-in-2027.html",
-      "published": "2026-12-24 14:18:35",
-      "title_ko": "익명의 임원 12명, 2027년 스포츠와 미디어 뒤흔들 이벤트 예측",
-      "summary_ko": "12명의 익명 미디어 및 스포츠 임원 각각 새해를 위한 대담한 산업 전망 제시",
-      "lines": [
-        "12명의 익명 임원이 참여한 스포츠 및 미디어 산업 전망 발표",
-        "파라마운트의 워너브라더스디스커버리 인수 성사",
-        "NCAA 농구 토너먼트 참가 팀 68개에서 76개로 확대",
-        "대학 미식축구 플레이오프 본선 진출 팀 12개에서 24개로 증가"
       ]
     }
   ]

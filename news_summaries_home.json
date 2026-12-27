@@ -1,101 +1,4 @@
 {
- "d57ec31f1f5f": {
-  "lines": [],
-  "tags": [],
-  "model": "gemini-3.5-flash-lite",
-  "at": "2026-12-20T12:46:46.390468+00:00",
-  "n_src": 361,
-  "retry": true
- },
- "1a42bb5a1bec": {
-  "lines": [],
-  "tags": [],
-  "model": "gemini-3.5-flash-lite",
-  "at": "2026-12-20T12:46:46.390468+00:00",
-  "n_src": 900,
-  "retry": true
- },
- "146c98eb1850": {
-  "lines": [
-   "500명 이상의 Z세대를 대상으로 한 성인기 인식 설문조사 진행"
-  ],
-  "tags": [
-   {
-    "scope": "sector",
-    "tickers": [],
-    "sector": "XLY",
-    "issue": "GROWTH_JOBS",
-    "dir": "neutral",
-    "stage": "done"
-   }
-  ],
-  "model": "gemini-3.5-flash-lite",
-  "at": "2026-12-20T12:46:49.233086+00:00",
-  "n_src": 132,
-  "retry": true
- },
- "5bb7ffc06084": {
-  "lines": [
-   "CNBC 전미 경제 조사를 통해 드러난 민주당원 간 정책 우선순위 시각차",
-   "하킴 제프리스 하원의장의 1월 3일 취임 예정"
-  ],
-  "tags": [
-   {
-    "scope": "market",
-    "tickers": [],
-    "sector": null,
-    "issue": "FISCAL_POLITICS",
-    "dir": "uncertain",
-    "stage": "done"
-   },
-   {
-    "scope": "market",
-    "tickers": [],
-    "sector": null,
-    "issue": "FISCAL_POLITICS",
-    "dir": "neutral",
-    "stage": "talk"
-   }
-  ],
-  "model": "gemini-3.5-flash-lite",
-  "at": "2026-12-20T12:46:49.233086+00:00",
-  "n_src": 900,
-  "retry": true
- },
- "c88bc980dd46": {
-  "lines": [
-   "우체국 우편 배달부로 연간 4만 4000달러를 버는 카트리나 리처드슨"
-  ],
-  "tags": [
-   {
-    "scope": "sector",
-    "tickers": [],
-    "sector": "XLI",
-    "issue": "GROWTH_JOBS",
-    "dir": "neutral",
-    "stage": "done"
-   }
-  ],
-  "model": "gemini-3.5-flash-lite",
-  "at": "2026-12-20T12:46:49.233086+00:00",
-  "n_src": 900,
-  "retry": true
- },
- "2cdb2b3ca3ad": {
-  "lines": [
-   "버크셔 해서웨이의 델타항공 지분 10% 돌파",
-   "500만 주 이상 추가 매입으로 총 6,960만 주 보유",
-   "지분 가치 약 57억 달러 기록"
-  ],
-  "tags": [
-   null,
-   null,
-   null
-  ],
-  "model": "gemini-3.5-flash-lite",
-  "at": "2026-12-20T12:46:46.390468+00:00",
-  "n_src": 900
- },
  "9de37dbeb218": {
   "lines": [
    "스페이스엑스의 스타십 16번째 시험 비행 취소",
@@ -2413,20 +2316,82 @@
  },
  "c1edbd998b7d": {
   "lines": [
-   "BYD의 영국 랜드로버 디펜더 디자인권 무효 소송 제기"
+   "중국 자동차 업체들의 디자인 모방과 지식재산권 분쟁 발생",
+   "비야디의 랜드로버 디펜더 디자인권 무효화 소송 제기"
   ],
   "tags": [
    {
     "scope": "sector",
     "tickers": [],
     "sector": "XLY",
-    "issue": "CORP_EVENT",
-    "dir": "neutral",
+    "issue": "REGULATION",
+    "dir": "negative",
+    "stage": "done"
+   },
+   {
+    "scope": "sector",
+    "tickers": [],
+    "sector": "XLY",
+    "issue": "REGULATION",
+    "dir": "negative",
     "stage": "done"
    }
   ],
   "model": "gemini-3.5-flash-lite",
-  "at": "2026-12-27T12:46:42.321356+00:00",
+  "at": "2026-12-27T21:46:32.495933+00:00",
+  "n_src": 900,
+  "retry": true
+ },
+ "35981368a6eb": {
+  "lines": [
+   "월스트리트의 연말 랠리 기대감 형성"
+  ],
+  "tags": [
+   {
+    "scope": "market",
+    "tickers": [],
+    "sector": null,
+    "issue": "MARKET_STRUCTURE",
+    "dir": "positive",
+    "stage": "talk"
+   }
+  ],
+  "model": "gemini-3.5-flash-lite",
+  "at": "2026-12-27T21:46:31.811733+00:00",
+  "n_src": 335
+ },
+ "682aa9c32bde": {
+  "lines": [],
+  "tags": [],
+  "model": "gemini-3.5-flash-lite",
+  "at": "2026-12-27T21:46:31.811733+00:00",
+  "n_src": 900
+ },
+ "58f47530f3e0": {
+  "lines": [
+   "이란 원자력청장의 핵 활동 강화 발언",
+   "국제 사찰단 허용 계획 부인"
+  ],
+  "tags": [
+   {
+    "scope": "sector",
+    "tickers": [],
+    "sector": "XLE",
+    "issue": "GEOPOLITICS",
+    "dir": "negative",
+    "stage": "done"
+   },
+   {
+    "scope": "sector",
+    "tickers": [],
+    "sector": "XLE",
+    "issue": "GEOPOLITICS",
+    "dir": "negative",
+    "stage": "talk"
+   }
+  ],
+  "model": "gemini-3.5-flash-lite",
+  "at": "2026-12-27T21:46:31.811733+00:00",
   "n_src": 900
  }
 }
