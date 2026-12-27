@@ -154,7 +154,7 @@ def css(sheet_css):
               + POP_CSS +
               "[data-my-who] img,[data-my-who] span{vertical-align:middle;}.ms-sheet input::placeholder{color:#9CA3AF;}"
               # 보유 자산 추가 창의 제목 자리 탭 = 테마 1단 탭(.rt-tab)과 같은 값 — 창은 본문 밖이라 따로 적는다
-              ".ms-sheet-head.ms-tabs{padding:10px 14px 0;border-bottom:2px solid #eee;}.ms-tabs>span{display:flex;gap:7px;min-width:0;margin-bottom:-2px;}.ms-tabs .ms-sheet-x{margin-bottom:8px;}"
+              ".ms-sheet-head.ms-tabs{align-items:flex-start;margin:0 0 17px;padding:10px 0 0;border-bottom:2px solid #eee;}.ms-tabs>span{display:flex;gap:7px;min-width:0;margin:15px 0 -2px;}"
               ".ms-tabs [data-as]{position:relative;padding:8px 13px 12px;border:0;background:none;font:inherit;font-size:18px;line-height:24px;font-weight:700;color:#6B7280;white-space:nowrap;cursor:pointer;}"
               ".ms-tabs [data-as][aria-selected=\"true\"]{color:var(--accent);}.ms-tabs [data-as][aria-selected=\"true\"]::after{content:\"\";position:absolute;left:5%;right:5%;bottom:0;height:4px;background:var(--accent);}"
               "@media (max-width:359px){.ms-tabs>span{gap:0;}.ms-tabs [data-as]{padding-left:9px;padding-right:9px;font-size:17px;}}</style>")
