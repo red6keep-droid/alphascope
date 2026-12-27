@@ -79,11 +79,11 @@
     w.trades.map(function (x, i) { return { d: x.day, i: i + 1, x: x }; }).concat(w.events.filter(function (e) { return e.kind === '분할 고침'; }).map(function (e) { return { d: e.day, i: 0, e: e }; }))
       .sort(function (a, b) { return a.d < b.d ? -1 : a.d > b.d ? 1 : a.i - b.i; }).forEach(function (r) {
         if (r.e) {   // 주식 분할 — 봉 자료는 지난날까지 고쳐져 오므로 앞 기록의 보유 수량 · 평균도 같은 비율로
-          var k = r.e.qty / r.e.qty_from; log.forEach(function (l) { if (l.t === r.e.code) { l.rq *= k; l.ra /= k; } }); ['kr', 'us'].forEach(function (m) { var c = at[m + r.e.code]; if (c) { c.q *= k; c.a /= k; } }); return;
+          var k = r.e.qty / r.e.qty_from; log.forEach(function (l) { if (l.t === r.e.code) { l.rq *= k; l.ra /= k; l.sk = (l.sk || 1) * k; } }); ['kr', 'us'].forEach(function (m) { var c = at[m + r.e.code]; if (c) { c.q *= k; c.a /= k; } }); return;
         }
         var x = r.x, c = at[x.mkt + x.code] || (at[x.mkt + x.code] = { q: 0, a: 0 }), pa = c.a, buy = x.kind === '매수', gone = !buy && x.kind !== '매도' && x.kind !== '강제 매도';
         if (buy) { c.a = (c.q * c.a + x.qty * x.px) / (c.q + x.qty); c.q += x.qty; } else c.q = Math.max(0, c.q - x.qty);
-        log.push({ d: x.day, k: buy ? 'buy' : 'sell', m: x.mkt, t: x.code, q: x.qty, p: x.px, pa: pa, rq: c.q, ra: c.a, fe: x.fee || 0, tx: x.tax || 0, n: gone ? GONE : (x.kind === '강제 매도' ? '강제 매도 · ' : '') + why(x.why) });
+        log.push({ d: x.day, k: buy ? 'buy' : 'sell', m: x.mkt, t: x.code, q: x.qty, p: x.px, pa: pa, rq: c.q, ra: c.a, fe: x.fee || 0, tx: x.tax || 0, w: x.why || '', n: gone ? GONE : (x.kind === '강제 매도' ? '강제 매도 · ' : '') + why(x.why) });
       });
     var fx = {}; fx[w.equity.length ? w.equity[w.equity.length - 1][0] : w.start] = w.fx;
     return { h: w.pos.map(function (x) { return { m: x.m, t: x.t, q: x.qty, a: x.avg }; }), log: log, cash: null, fx: fx };
@@ -122,6 +122,7 @@
     }
     var CARD = { title: HOLD ? '총 평가 금액' : '모의투자 금액', base: HOLD ? w.put : w.seed, total: n.equity, cash: n.krw + n.usd * w.fx, loan: n.loan };
     function draw() {
+      report();
       if (me) { box(3).innerHTML = me.setting(); }
       if (me && !H.h.length) {   // 아직 보유 종목이 없을 때
         var pd = me.pending(); HD.home(); box(0).innerHTML = HD.grand(CARD) + (pd ? pd + K.orderBtn : K.first) + '<div style="margin:24px 0 8px;padding:0 6px;">' + K.h + '현금</span></div>' + cashTab() + (IV.pub() ? K.meTipPub : K.meTip);
@@ -133,6 +134,12 @@
       pane();
       box(1).innerHTML = SW + (me ? me.pending() : '') + (w.trades.length ? HD.view('trade') : K.none); box(2).innerHTML = SW + (w.trades.length ? HD.view('profit') : K.none);
     }
+    /* 성적표 = MY `투자 분석`과 같은 카드(my_report.js) — 분할 앞 기록은 봉 자료에 맞춰 수량 · 가격을 고치고, 환율은 매수 · 매도한 날 것 */
+    var FD = Object.keys(top.fx || {}).sort(), fxDay = function (d) { var v = 0; FD.forEach(function (x) { if (x <= d || !v) v = top.fx[x].us; }); return v || w.fx; };
+    var RB = { h: H.h, log: H.log.map(function (l) { var k = l.sk || 1, o = {}; Object.keys(l).forEach(function (z) { o[z] = l[z]; }); o.q *= k; o.p /= k; o.pa /= k; if (l.m === 'us') o.fx = fxDay(l.d); return o; }) };
+    var RN = { K: K, price: function (x) { return (info[x.m + x.t] || {}).p || 0; }, H: function () { return RB; }, F: HD.F, B: HD.B, fxAt: fxDay, name: HD.name, line: HD.line, krw: HD.krw, order: HD.order, dayMove: HD.dayMove, toEnd: HD.toEnd, ud: X.ud, r1: X.r1, pctS: X.pctS, wonH: wonH,
+      today: function () { return me ? X.today() : top.last; }, sector: function (x) { var l = HD.L[x.m] || { by: {}, etf: {} }, r = l.by[x.t]; return (r && r.s) || (l.etf[x.t] ? 'ETF' : '기타'); }, words: K.repWords.concat(me ? [] : K.repWordsWho) };
+    function report() { var b = box('r'); b.innerHTML = SW + (w.trades.length ? '<div data-inv-rep></div>' : K.none); if (w.trades.length) window.nfMyReport(b.querySelector('[data-inv-rep]'), RN); }
     if (me) me.use(HD, draw);
     R.addEventListener('click', function (e) {
       var b = e.target.closest('[data-inv-t]'); if (!b) return; IT = b.getAttribute('data-inv-t');

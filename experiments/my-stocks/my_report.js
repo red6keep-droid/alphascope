@@ -1,4 +1,4 @@
-/* MY `투자 분석` 탭 — 보유 종목 편집에 적은 기록(as-holdings 의 log)에서만 센다. 화면 확정본 = mock_invest_report.py, my_page.js 가 window.NFMy 로 자료 · 그리기 부품을 넘겨 준다.
+/* MY `투자 분석` 탭 = 모의투자 `성적표` 탭 — 매수 · 매도 기록(log)에서만 센다. 화면 확정본 = mock_invest_report.py. 자료 · 그리기 부품은 my_page.js 가 window.NFMy 로, invest_open.js 가 둘째 인자로 넘겨 준다(words = 모의투자 쪽 말로 바꿀 글 [[앞, 뒤], …]).
    셀 기록이 없는 카드는 그리지 않는다(빈 카드 · 0% 를 보이지 않음). 목업에 있으나 아직 없는 카드 = 회원 평균이 있어야 하는 `나는 어떤 방식으로 거래하나?`,
    재료 방향 자료가 있어야 하는 `재료 방향대로 매수했나`, 올해 첫날 기록이 있어야 하는 `가만히 있었다면`.
    셈: 매수 한 건 = 한 묶음(lot). 매도하면 그때 남은 묶음이 모두 같은 비율로 준다(평균 매수가 방식과 같은 결과). 처음 적은 종목은 산 날을 모르므로 수익률 비교는 적은 날 종가부터. */
@@ -80,12 +80,13 @@
     });
     return { pos: pos, lots: lots, buys: buys, sells: sells };
   }
-  function now(x) { var bs = bars_(x); return bs.length ? bs[bs.length - 1][4] : 0; }
+  function now(x) { var bs = bars_(x); return bs.length ? bs[bs.length - 1][4] : N.price ? N.price(x) : 0; }
   function ix(m, d) { var B = N.B[m], v = 0; if (!B) return 0; for (var i = 0; i < B.length && B[i][0] <= d; i++) v = B[i][1]; return v || B[0][1]; }
   function lotR(L) {   // [넣은 금액, 내 값, 같은 날 지수에 넣은 값] — 그 나라 돈
     var q = L.q + sum(L.out, function (o) { return o[0]; }), i0 = ix(L.m, L.d), last = '9999', p = now(L); if (!q || !L.p || !p || !i0) return null;
     return [q * L.p, L.q * p + sum(L.out, function (o) { return o[0] * o[1]; }), L.p * (L.q * ix(L.m, last) + sum(L.out, function (o) { return o[0] * ix(L.m, o[2]); })) / i0];
   }
+  function say_(t) { (N.words || []).forEach(function (w) { t = t.split(w[0]).join(w[1]); }); return t; }
   function pick(a, m) { return m === 'all' ? a : a.filter(function (x) { return x.m === m; }); }
 
   /* ───────── 카드 — f(D) → {a 답, t 방향, s 한마디, g [[칸 이름, function (나라) → HTML]]} 또는 null ───────── */
@@ -187,10 +188,10 @@
       var o = null; try { o = c[1](D); } catch (e) { console.error('[MY 분석]', c[0], e); } if (!o) return ''; n++;
       var id = TAB + c[0], op = OPEN[id] === undefined ? n === 1 : OPEN[id], ms = o.ms || ['all'];
       var li = say(o.s, o.t) + o.g.map(function (f, i) { var key = c[0] + '|' + i, on = ms.indexOf(MK[key]) >= 0 ? MK[key] : ms[0]; try { return f(on, btns(key, ms, on)); } catch (e) { console.error('[MY 분석 그림]', c[0], e); return ''; } }).join('');   // 그림 하나가 틀려도 탭 전체가 멈추지 않게
-      return K.q[o.t || 'flat'].replace('%T%', c[0].replace(/,?¶/g, '\n').split('\n').map(function (l) { return l.split(' ').map(function (w) { return '<span style="white-space:nowrap;">' + w + '</span>'; }).join(' '); }).join('<br>')).replace('%A%', esc(o.a)).replace('%G%', K.qi[c[0]]).replace('<details', '<details data-rq="' + esc(id) + '"').replace('%L%', function () { return li; }).replace(/<details([^>]*?) open/, '<details$1').replace('<details', op ? '<details open' : '<details');
+      return K.q[o.t || 'flat'].replace('%T%', say_(c[0]).replace(/,?¶/g, '\n').split('\n').map(function (l) { return l.split(' ').map(function (w) { return '<span style="white-space:nowrap;">' + w + '</span>'; }).join(' '); }).join('<br>')).replace('%A%', esc(o.a)).replace('%G%', K.qi[c[0]]).replace('<details', '<details data-rq="' + esc(id) + '"').replace('%L%', function () { return li; }).replace(/<details([^>]*?) open/, '<details$1').replace('<details', op ? '<details open' : '<details');
     }).join('');
-    ROOT.innerHTML = '<div class="seg-row sl-joined" role="tablist" aria-label="투자 분석" style="margin:16px 0 12px;">' + TABS.map(function (t) { return '<button class="seg" type="button" role="tab" data-rt="' + t + '" aria-selected="' + (t === TAB) + '">' + t + '</button>'; }).join('') + '</div>' +   // 목업(mock_invest_report)과 같은 이어 붙은 탭
-      (body || '<p style="font-size:14px;line-height:22px;color:' + NOTE + ';text-align:center;padding:24px 6px;word-break:keep-all;">' + (low ? (TAB === '매수' ? '추가 매수를 3번 이상 적으면 매수 분석이 나옵니다.' : '매도를 3번 이상 적으면 매도 분석이 나옵니다.') + ' (지금 ' + cnt[TAB] + '번)' : { '수익': '적은 다음 거래일부터 나옵니다.', '매수': '추가 매수를 적으면 나옵니다.', '매도': '매도를 적으면 나옵니다.', '거래 방식': '추가 매수 · 매도를 적으면 나옵니다.' }[TAB]) + '</p>');
+    ROOT.innerHTML = say_('<div class="seg-row sl-joined" role="tablist" aria-label="투자 분석" style="margin:16px 0 12px;">' + TABS.map(function (t) { return '<button class="seg" type="button" role="tab" data-rt="' + t + '" aria-selected="' + (t === TAB) + '">' + t + '</button>'; }).join('') + '</div>' +   // 목업(mock_invest_report)과 같은 이어 붙은 탭
+      (body || '<p style="font-size:14px;line-height:22px;color:' + NOTE + ';text-align:center;padding:24px 6px;word-break:keep-all;">' + (low ? (TAB === '매수' ? '추가 매수를 3번 이상 적으면 매수 분석이 나옵니다.' : '매도를 3번 이상 적으면 매도 분석이 나옵니다.') + ' (지금 ' + cnt[TAB] + '번)' : { '수익': '적은 다음 거래일부터 나옵니다.', '매수': '추가 매수를 적으면 나옵니다.', '매도': '매도를 적으면 나옵니다.', '거래 방식': '추가 매수 · 매도를 적으면 나옵니다.' }[TAB]) + '</p>'));
     N.toEnd(ROOT);
   }
   document.addEventListener('click', function (e) {
@@ -199,5 +200,5 @@
     if ((t = e.target.closest('[data-rk]'))) { e.preventDefault(); MK[t.getAttribute('data-rk')] = t.getAttribute('data-m'); draw(); }
   });
   document.addEventListener('toggle', function (e) { var d = e.target; if (d.getAttribute && d.getAttribute('data-rq') && d.isConnected) OPEN[d.getAttribute('data-rq')] = d.open; }, true);
-  window.nfMyReport = function (el) { N = window.NFMy; K = N && N.K; if (!el || !N) return; ROOT = el; TEAL = K.series[1]; draw(); };
+  window.nfMyReport = function (el, n) { N = n || window.NFMy; K = N && N.K; if (!el || !N) return; ROOT = el; TEAL = K.series[1]; draw(); };
 })();
