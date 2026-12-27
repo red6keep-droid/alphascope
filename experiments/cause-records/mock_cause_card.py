@@ -330,8 +330,12 @@ def value_text(r, name):
 
 def threads(key):
     """며칠 잇기 시험 답(output/threads_{key}.json — AI 가 줄마다 붙인 일 번호 · 거름을 지난 단계). 없으면 빈 것. 시험 파일이라 커밋하지 않는다."""
-    p = os.path.join(HERE, "output", f"threads_{key.lower()}.json")
-    return json.load(open(p, encoding="utf-8")) if os.path.exists(p) else {}
+    out = {}
+    for k in dict.fromkeys(("us", key.lower())):   # 시장 층 줄은 시장 카드의 답을 함께 쓴다
+        p = os.path.join(HERE, "output", f"threads_{k}.json")
+        if os.path.exists(p):
+            out.update(json.load(open(p, encoding="utf-8")))
+    return out
 
 
 def record_rows(rs, key, name, en, ko, names, th=None):
