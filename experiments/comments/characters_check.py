@@ -141,8 +141,8 @@ def selftest():
     avas = os.path.join(HERE, "output", "avatars")
     stk = os.path.join(HERE, "..", "course", "chars")
     for c in cs:
-        if c["avatar"] in CROWN_AVAS or not c["avatar"].startswith("p"):
-            bad.append(f"{c['name']}: 그림 {c['avatar']} (히어로 판 · 왕관 그림 제외)")
+        if c["avatar"] != "m" + c["id"][-2:]:
+            bad.append(f"{c['name']}: 그림 {c['avatar']} (가상 투자자 얼굴 = m + 인물 번호)")
         if not os.path.exists(os.path.join(avas, c["avatar"] + ".webp")):
             bad.append(f"{c['name']}: 그림 파일 없음")
         if not 1 <= len(c["stickers"]) <= 2:
@@ -168,8 +168,8 @@ def selftest():
                 continue
             if all(not _style(o, e) for e in c["examples"][1:]):
                 bad.append(f"{c['name']} 예시가 {o['name']} 말투 규칙도 전부 통과(규칙이 못 가름)")
-    t = problems(card, others["물결이"], "제목", "오늘 3.2% 상승! 거래량은 평소의 2.1배예요!", allowed={"3.2", "2.1"})
-    t2 = problems(card, others["물결이"], "제목", "오늘 3.2% 상승! 지금 사세요! 거래량은 평소의 9.9배예요!", allowed={"3.2", "2.1"})
+    t = problems(card, others["해운대파도"], "제목", "오늘 3.2% 상승! 거래량은 평소의 2.1배예요!", allowed={"3.2", "2.1"})
+    t2 = problems(card, others["해운대파도"], "제목", "오늘 3.2% 상승! 지금 사세요! 거래량은 평소의 9.9배예요!", allowed={"3.2", "2.1"})
     if t or len(t2) < 2:
         bad.append(f"검사 자체 시험 실패: {t} / {t2}")
     return bad

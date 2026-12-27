@@ -32,13 +32,18 @@ const OWNER_NICK = "Newfact";
 const TERMS_V = "2026-12-01";
 const RESERVED = ["newfact", "뉴팩트", "운영자", "관리자", "admin", "owner", "운영진",
   // 캐릭터 10명 이름(11-30) — 캐릭터를 만들기 전에도 회원이 먼저 쓰지 못하게. 캐릭터 자신은 /v1/admin/char 로 이 검사를 거치지 않는다
-  "기록이", "견줌이", "실적이", "물결이", "엇박이", "새싹이", "돈길이", "채점이", "소식이", "이음이"];
+  "기록이", "견줌이", "실적이", "물결이", "엇박이", "새싹이", "돈길이", "채점이", "소식이", "이음이",
+  // Newfact 가상 투자자 30명 별명(12-27, experiments/comments/personas.json) — 회원이 같은 이름을 못 쓰게. 댓글을 쓰는 이는 char-01 ~ char-10
+  "둘레길가계부", "암벽타는집사", "창원낚시꾼", "해운대파도", "애월헌책방", "마라탕수혈", "새벽택시", "연필깎는쌤", "나이트근무끝", "송도아빠",
+  "편지쓰는하사", "일요일수영", "새벽수산시장", "보리차한잔", "춘천수채화", "새벽코딩", "밤배달라이더", "청송사과밭", "페달밟는고2", "일정표장인",
+  "동탄영업맨", "부천분식집", "붓글씨아저씨", "가위손원장", "텃밭상추", "도서관4층", "낮잠시간", "픽셀한칸", "삼대오백", "새벽회의"];
 
 // 열쇠 = Blogger 글 번호가 아닌, 블로그 · 앱 어디서나 통하는 영문 이름
 // 11-29: 시황 · 코스피 리포트 = 글마다 따로(`market-kr-2026-11-27`) — 날짜 목록 v1/{종류}/days.json 으로 지난날을 이어 본다
 const KEY_RE = /^(stock-[a-z0-9.-]{1,20}|p-[a-z0-9-]{1,70}|post-[a-z0-9-]{1,70}|(market-kr|market-us|kr-report)(-20[0-9]{2}-[01][0-9]-[0-3][0-9])?)$/;
 const DAY_KEY_RE = /^(market-kr|market-us|kr-report)-(20[0-9]{2}-[01][0-9]-[0-3][0-9])$/;
 const AVA_RE = /^[apfgj](0[1-9]|1[0-2])$/;   // 프로필 그림 60종 = 동물 a · 히어로 p · 음식 f · 식물 g · 직업 j × 01~12
+const CHAR_AVA_RE = /^m(0[1-9]|[12]\d|30)$/;   // Newfact 가상 투자자 얼굴 — 캐릭터 프로필(setChar)만, 회원은 못 고른다
 const STK_MAX = 3;                          // 글 · 답글 하나에 스티커 3개까지(문장 속 [:키:])
 const STK_RE = /\[:[a-z]+_[a-z]+:\]/g;
 const NICK_RE = /^[가-힣A-Za-z0-9]{2,12}$/;
@@ -740,7 +745,7 @@ async function setChar(env, now, b) {
   if (typeof b.uid !== "string" || !CHAR_RE.test(b.uid)) fail(400, "uid", "uid = char-01 ~ char-10");
   const nick = typeof b.nick === "string" ? b.nick.trim() : "";
   if (!NICK_RE.test(nick)) fail(400, "nick", "별명은 한글 · 영문 · 숫자 2~12자입니다.");
-  const ava = b.ava == null ? null : (AVA_RE.test(b.ava) ? b.ava : fail(400, "ava", "고를 수 없는 그림입니다."));
+  const ava = b.ava == null ? null : (AVA_RE.test(b.ava) || CHAR_AVA_RE.test(b.ava) ? b.ava : fail(400, "ava", "고를 수 없는 그림입니다."));
   const intro = b.intro == null ? "" : str(b.intro, "소개", 0, 100);
   const taken = await env.DB.prepare("SELECT uid FROM nicks WHERE nick = ?").bind(nick.toLowerCase()).first();
   if (taken && taken.uid !== b.uid) fail(409, "taken", "이미 쓰는 분이 있는 별명입니다.");
@@ -751,14 +756,14 @@ async function setChar(env, now, b) {
     env.DB.prepare("INSERT INTO nicks (nick, uid) VALUES (?, ?)").bind(nick.toLowerCase(), b.uid),
     env.DB.prepare("UPDATE users SET role = 'char', nick = ?, nick_at = ?, intro = ?, ava = ? WHERE uid = ?").bind(nick, now, intro, ava, b.uid),
   ]);
+  let pending = 0;
   if (u.nick && (u.nick !== nick || (u.ava || null) !== ava)) {   // 이미 쓴 글이 있으면 새 이름 · 그림으로 파일 다시
-    const posts = (await env.DB.prepare(
-      "SELECT DISTINCT p.id, p.key, p.seq, p.kind FROM items i JOIN items p ON p.id = CASE WHEN i.kind = 'post' THEN i.id ELSE i.parent END WHERE i.uid = ? AND i.deleted = 0 ORDER BY i.created DESC LIMIT 200"
-    ).bind(b.uid).all()).results;
-    for (const p of posts) await refresh(env, p);
+    // 캐릭터는 글이 많아 stale 표에 적고 DRAIN 개씩 — 남은 수(pending)가 0 이 될 때까지 /v1/admin/flush, 끝에 /v1/admin/feed(토론방 모음 파일)
+    await env.DB.prepare("INSERT OR REPLACE INTO stale (post, key, seq) SELECT DISTINCT p.id, p.key, p.seq FROM items i JOIN items p ON p.id = CASE WHEN i.kind = 'post' THEN i.id ELSE i.parent END WHERE i.uid = ? AND i.deleted = 0").bind(b.uid).run();
+    pending = await drain(env, DRAIN);
   }
   const r = await userRow(env, b.uid);
-  return { uid: r.uid, nick: r.nick, intro: r.intro, ava: r.ava, char: true, banned: !!r.banned };
+  return { uid: r.uid, nick: r.nick, intro: r.intro, ava: r.ava, char: true, banned: !!r.banned, pending };
 }
 
 // 회원으로 세는 줄 = 별명 있음(탈퇴 · 옮긴 글 빼고) · 캐릭터 아님 · 운영자 아님(?1 = OWNER_UID)

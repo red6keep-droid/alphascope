@@ -35,7 +35,7 @@
   var FIRST = 5, STEP = 10, CARD_N = 3, CHUNK = 50, INDEX_N = 20;
   var KEY_RE = /^(stock-[a-z0-9.-]{1,20}|p-[a-z0-9-]{1,70}|post-[a-z0-9-]{1,70}|(market-kr|market-us|kr-report)(-20[0-9]{2}-[01][0-9]-[0-3][0-9])?)$/;   // = 서버 infra/board KEY_RE
   var DAY_RE = /^(market-kr|market-us|kr-report)-(\d{4})-(\d{2})-(\d{2})$/;
-  var AVA_RE = /^[apfgj](0[1-9]|1[0-2])$/;
+  var AVA_RE = /^(?:[apfgj](?:0[1-9]|1[0-2])|m(?:0[1-9]|[12]\d|30))$/;   // m = Newfact 가상 투자자 얼굴(회원은 못 고름 — 서버가 막음)
   var STK_RE = /\[:([a-z]+_[a-z]+):\]/g;
   // 프로필 그림이 없는 회원 = 별명으로 고정 배정(목업 ava_of 와 같은 값: 동물 · 히어로 24종 − 캐릭터 그림 10 − a12)
   var AVA_POOL = ['a01', 'a02', 'a03', 'a04', 'a05', 'a06', 'a07', 'a08', 'a09', 'a10', 'a11', 'p03', 'p11'];
@@ -59,7 +59,7 @@
   var BUBBLE_NAV = '<svg viewBox="0 0 22 22" width="22" height="22" ' + SV + ' stroke-width="1.6">' + BUB_PATH;
   // 캐릭터 왕관(11-30) = 목업 CROWN(시안 A · 금색 · 끝 구슬 셋 · 아래 띠), 이름 옆 24 = 캐릭터 그림과 같은 크기
   var CROWN = '<svg class="cv-crown" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M4 18.5h16v2H4z" fill="#E0A21B"/><path d="M4 17 3 8l5 4 4-7 4 7 5-4-1 9z" fill="#F4B942" stroke="#C9870F" stroke-width="1" stroke-linejoin="round"/><circle cx="3" cy="7.5" r="1.6" fill="#F4B942" stroke="#C9870F" stroke-width="1"/><circle cx="12" cy="4.2" r="1.8" fill="#F4B942" stroke="#C9870F" stroke-width="1"/><circle cx="21" cy="7.5" r="1.6" fill="#F4B942" stroke="#C9870F" stroke-width="1"/></svg>';
-  var CHAR_PAGE = W.NF_BOARD_CHAR_PAGE || '/p/characters.html';   // 캐릭터 소개 페이지(10명 한 번에, #이름 = 그 자리)
+  var CHAR_PAGE = W.NF_BOARD_CHAR_PAGE || '/p/investors.html';   // 가상 투자자 자기소개 페이지(#별명 = 그 사람)
   var DOTS = '<svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" fill="currentColor"><circle cx="8" cy="3" r="1.3"/><circle cx="8" cy="8" r="1.3"/><circle cx="8" cy="13" r="1.3"/></svg>';
   var TH = '<svg viewBox="0 0 24 24" width="20" height="20" ' + SV + ' stroke-width="1.7">';
   var UP_ICON = TH + '<path d="M15 5.88 14 10h5.83a2 2 0 0 1 1.92 2.56l-2.33 8A2 2 0 0 1 17.5 22H4a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2h2.76a2 2 0 0 0 1.79-1.11L12 2a3.13 3.13 0 0 1 3 3.88Z"/><path d="M7 10v12"/></svg>';

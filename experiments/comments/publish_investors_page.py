@@ -32,6 +32,7 @@ INVEST = f"/p/{INV.KEY}.html"
 INVEST_OPEN = True   # 모의투자 페이지(/p/invest.html)가 열려 있는 동안 True — False 면 단추를 빼고 뒤로 가기는 홈으로
 BACK = INVEST if INVEST_OPEN else "/"
 NOTE = ('<div class="pc-h">모의투자</div><p class="pc-story" style="margin:8px 0 0;">{tip}</p>')
+TALK = ('<div class="pc-h">댓글</div><p class="pc-story" style="margin:8px 0 0;">이 이름으로 올라오는 댓글은 Newfact가 모은 자료를 바탕으로 AI가 씁니다. 매매를 권하지 않으며, 판단은 읽는 분의 몫입니다.</p>')   # 댓글을 쓰는 10명(characters.json)에게만
 GO = ('<a href="{url}" style="display:flex;align-items:center;justify-content:center;min-height:44px;margin:14px 0 0;border:1px solid #CBD5E1;border-radius:8px;'
       'font-size:16px;line-height:24px;font-weight:700;color:#111;text-decoration:none;">{text}</a>')
 # 제목 왼쪽 화살표 = 한 사람 화면에서는 목록으로, 목록에서는 모의투자 순위(열기 전 = 홈)로 (밖에서 바로 들어왔을 때)
@@ -43,12 +44,14 @@ def body(doc, mock=False):
     MP.RC.IMG_BASE = None if mock else IMG + "study/"
     h = MP.body(doc, intro=True)
     ids = {MP.esc(p["name"]): p["id"] for p in doc["people"]}
+    talk = {c["id"] for c in json.load(open(os.path.join(HERE, "characters.json"), encoding="utf-8"))["chars"]}
     tip = INV.MP.WHO_TIP.split(" : ", 1)[1]
 
     def person(m):   # 성적 자리(목업 표시) → 모의투자 그 사람 화면
         s, n = re.subn(r'<div class="pc-h">모의투자 성적</div><div class="pc-slot">.*?</div>',
                        lambda _: NOTE.format(tip=tip) + (GO.format(url=f"{INVEST}?n={ids[m.group(1)]}", text="모의투자 자산 · 거래 보기") if INVEST_OPEN else "")
-                       + GO.format(url=f"{INV.WAYS}#{ids[m.group(1)]}", text="모의투자 투자법 보기"), m.group(0), flags=re.S)
+                       + GO.format(url=f"{INV.WAYS}#{ids[m.group(1)]}", text="모의투자 투자법 보기")
+                       + (TALK if ids[m.group(1)] in talk else ""), m.group(0), flags=re.S)
         if n != 1:
             sys.exit(f"[가상 투자자] {m.group(1)} 성적 자리를 못 찾음")
         return s
