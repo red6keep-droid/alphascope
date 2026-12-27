@@ -3,7 +3,8 @@ name: Mock Invest (모의투자 정산 · 비공개)
 # Newfact 캐릭터 30명 모의투자 하루 정산 — 규칙 = rules_members.json, 결과는 비공개. 공개 파일은 만들지 않는다.
 # 간단 종목 실행이 끝나면 이어서 돈다(정기 시각 없음 · 그 실행 안에 끼우지 않아 실패해도 발행에 영향 없음).
 # 재료 = 공개 브랜치 quick-kr · quick-us 의 종목 파일 · 비공개 quick-records 의 한국 배당결정 공시 기록 · 재무와 이익 전망 등 저장값(fetch_facts.sh)(읽기만). 원/달러 = 우리 kr.json. AI 0 · 바깥 수집 0 · Blogger 0 · gh-pages 0.
-# 결과 = 비공개 상태 저장소 bots-state 브랜치의 trial30/ (공개 전 시험 기록) — 덧붙이기, 이력 남김(force 없음).
+# 같은 30명의 보유 종목 지갑도 함께(hold_run.py — 시작 금액 · 투자법이 다르고 입금이 있음).
+# 결과 = 비공개 상태 저장소 bots-state 브랜치의 trial30/(모의투자) · hold30/(보유 종목) — 덧붙이기, 이력 남김(force 없음).
 # 시장마다 재료 날짜가 이미 정산한 날이면 재료를 받지 않고 끝난다. 시장을 시각으로 가리지 않는다 — 두 시장 다 보고 새 날짜만 정산.
 
 on:
@@ -22,6 +23,7 @@ concurrency:
 env:
   PYTHONUNBUFFERED: '1'
   STATE: /tmp/bots/trial30
+  HOLD: /tmp/bots/hold30
   RULES: experiments/mock-invest/rules_members.json
 
 jobs:
@@ -54,13 +56,12 @@ jobs:
           for m in kr us; do git fetch -q --depth 1 --filter=blob:none origin "quick-$m:refs/q/$m"; git show "refs/q/$m:version.json" > "/tmp/v-$m.json"; done
           python3 - <<'PY' >> "$GITHUB_OUTPUT"
           import json, os, sys
-          p = os.path.join(os.environ["STATE"], "wallets.json")
-          wallets = json.load(open(p, encoding="utf-8")) if os.path.exists(p) else {}
+          books = [json.load(open(p, encoding="utf-8")) if os.path.exists(p) else {} for p in (os.path.join(os.environ[k], "wallets.json") for k in ("STATE", "HOLD"))]
           rules = json.load(open(os.environ["RULES"], encoding="utf-8"))["rules"]
           new = []
           for m, key in (("kr", "KOSPI"), ("us", "US")):
               day = json.load(open(f"/tmp/v-{m}.json", encoding="utf-8"))["date"][key]
-              done = [((wallets.get(r["id"]) or {}).get("done") or {}).get(m, "") for r in rules]
+              done = [((b.get(r["id"]) or {}).get("done") or {}).get(m, "") for b in books for r in rules]   # 한쪽만 끝난 날도 다시 돈다 — 이미 정산한 지갑은 건너뜀
               print(f"{m} 재료 {day} · 정산한 날 {min(done) or '없음'}", file=sys.stderr)
               if min(done) < day:
                   new.append((day, m))
@@ -86,6 +87,7 @@ jobs:
           bash experiments/mock-invest/fetch_facts.sh state-repo:red6keep-droid/alphascope-state.git /tmp/facts
           for m in ${{ steps.day.outputs.markets }}; do
             python experiments/mock-invest/bots_run.py --data /tmp/qd --state "$STATE" --market "$m" --divs "/tmp/qrec/$D" --rules "$RULES" --facts /tmp/facts
+            python experiments/mock-invest/hold_run.py --data /tmp/qd --state "$HOLD" --market "$m" --divs "/tmp/qrec/$D" --facts /tmp/facts || { echo "::error::보유 종목 지갑 $m 정산 실패"; echo 1 > /tmp/hold-bad; }
           done
 
       - name: Save state (bots-state, 이력 남김)
@@ -95,6 +97,9 @@ jobs:
           git config user.name "alphascope-bot" && git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -A
           if git diff --cached --quiet; then echo "바뀐 것 없음"; exit 0; fi
-          git commit -q -m "bots trial30 ${{ steps.day.outputs.markets }} $(TZ=Asia/Seoul date '+%F %H:%M')"
+          git commit -q -m "bots trial30 hold30 ${{ steps.day.outputs.markets }} $(TZ=Asia/Seoul date '+%F %H:%M')"
           git push -q origin HEAD:bots-state
-          echo "올림: bots-state · $(du -sh trial30 | cut -f1)"
+          echo "올림: bots-state · $(du -sh trial30 hold30 | tr '\n' ' ')"
+      - name: 보유 종목 지갑이 실패했으면 빨간 표시(모의투자 기록은 위에서 저장됨)
+        if: steps.day.outputs.markets != ''
+        run: "[ ! -e /tmp/hold-bad ]"
