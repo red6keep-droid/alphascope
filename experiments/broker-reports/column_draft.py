@@ -938,14 +938,14 @@ def py_draft(facts, plan, cand=None):
     def side(d):
         return [w for w in claims if w["주가 쪽"] == f"{d} 쪽"] or claims
 
-    def of(names):   # 그 회사들에 나온 원인(주가가 실제로 간 방향으로 나눌 때)
-        return [w for w in claims if w["대상"] in names]
+    def of(names, d):   # 그 회사들에 나온 원인 가운데 주가가 실제로 간 방향으로 든 것만(상승한 회사의 하락 원인을 섞지 않는다)
+        return [w for w in claims if w["대상"] in names and w["주가 쪽"] == f"{d} 쪽"]
 
     def tags_obj(ts):
         t = join_names(ts)
         return t + dk.josa_tail(ts[-1], "을")
     if ups and downs:
-        tu, td = _top_tags(of(ups), 1), _top_tags(of(downs), 1)
+        tu, td = _top_tags(of(ups, "상승"), 1), _top_tags(of(downs, "하락"), 1)
         if tu and td and tu == td:
             verdict = f"주가가 상승한 곳과 하락한 곳 모두 증권사 원인으로 {tu[0]}{dk.josa_tail(tu[0], '이')} 가장 많이 나왔다."
         elif tu and td:
