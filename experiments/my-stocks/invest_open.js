@@ -7,24 +7,10 @@
   var CDN = 'https://cdn.jsdelivr.net/gh/red6keep-droid/alphascope@', LABEL = { '1m': '1개월', '3m': '3개월', ytd: '올해', all: '처음부터' }, BENCH = [['KOSPI', '코스피'], ['US', 'S&P 500']];
   var id = (/[?&]n=([\w-]+)/.exec(location.search) || [])[1]; if (!Object.prototype.hasOwnProperty.call(K.who, id || '')) id = '';
 
-  function esc(t) { return String(t == null ? '' : t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
-  function n0(v) { return Math.round(Math.abs(v)).toLocaleString('en-US'); }
-  function wonH(v, px, s) { return n0(v) + '<span style="font-weight:400;font-size:' + (px - (s || 2)) + 'px;"> 원</span>'; }
-  function money(m, v) { return m === 'us' ? '$' + (+v).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : n0(v) + '원'; }
-  function ud(v, html, px, notri) {
-    var t = notri ? '' : v > 0 ? '▲' : v < 0 ? '▼' : '';
-    return '<span style="color:' + (v > 0 ? K.up : v < 0 ? K.down : K.muted) + ';white-space:nowrap;">' + (t ? '<span data-tri="1" style="font-size:' + K.tri[px] + 'px;vertical-align:1px;margin-right:2px;">' + t + '</span>' : '') + html + '</span>';
-  }
+  var X = window.NFKit(K), esc = X.esc, n0 = X.n0, wonH = X.wonH, money = X.money, ud = X.ud, md = X.md, box = X.cards;   // 공용 = page_kit.js
   function pct(v, px) { return ud(Math.round(v * 1000), Math.abs(v * 100).toFixed(1) + '%', px || 16); }
-  function md(d) { return +d.slice(5, 7) + '.' + d.slice(8, 10); }
   function face(p, z) { return '<img src="' + K.face + p.a + '.webp" alt="" width="' + z + '" height="' + z + '" style="flex:none;display:block;width:' + z + 'px;height:' + z + 'px;border-radius:50%;">'; }
   function title(t) { return '<div style="margin:24px 0 8px;padding:0 6px;">' + K.h + t + '</span></div>'; }
-  function box(h) { return '<div data-cards="1" style="margin:0 0 8px;"><span style="' + K.multi + '">' + h + '</span></div>'; }
-  function logo(x) {
-    var st = 'flex:none;width:35px;height:35px;border-radius:50%;margin-right:11px;';
-    return x.lg ? '<img src="' + K.logo + esc(x.lg) + '?v=' + K.logoVer + '" alt="" width="35" height="35" loading="lazy" style="' + st + 'background:#fff;object-fit:cover;outline:1px solid #E2E8F0;outline-offset:-1px;">'
-      : '<span aria-hidden="true" style="' + st + 'background:#F1F5F9;color:#475569;font-size:14px;line-height:35px;font-weight:700;text-align:center;">' + esc((x.n || x.t).slice(0, x.m === 'us' ? 2 : 1)) + '</span>';
-  }
 
   /* 순위 — 체결이 1건이라도 있는 사람만 등수, 지수 줄은 수익률 자리에, 첫 거래 전인 사람은 끝에 */
   function group(k) { return k <= K.first ? 0 : Math.floor((k - K.first - 1) / K.step) + 1; }
@@ -68,40 +54,6 @@
     });
   }
 
-  /* 수익률 선 그래프 — design_kit.trend_card(ends_only) 와 같은 그림. 주인공 선만 굵게, 끝 값은 점 오른쪽에 겹치지 않게 */
-  function ticks(lo, hi) {
-    if (hi <= lo) { lo--; hi++; }
-    var raw = (hi - lo) / 4, mag = Math.pow(10, Math.floor(Math.log(raw) / Math.LN10 + 1e-9)), step = [1, 2, 2.5, 5, 10].map(function (m) { return m * mag; }).filter(function (m) { return raw <= m * (1 + 1e-9); })[0], t = Math.floor(lo / step) * step, out = [];
-    while (t <= hi + step * 0.999) { out.push(+t.toFixed(6)); t += step; }
-    return out;
-  }
-  function sign(v) { return (v < 0 ? '−' : '+') + Math.abs(v).toFixed(1) + '%'; }
-  function chart(days, series) {
-    var H = 150, n = days.length, all = [], ends = [], used = [], paths = '', dots = '', labs = '', grid = '', axis = '', xl = '', chips = '';
-    series.forEach(function (s) { all = all.concat(s.v); });
-    var tk = ticks(Math.min.apply(0, all), Math.max.apply(0, all)), t0 = tk[0], t1 = tk[tk.length - 1], aw = Math.max.apply(0, tk.map(function (t) { return String(t).length * 7; })) + 10, ew = 58;
-    function y(v) { return 14 + (t1 - v) / (t1 - t0) * (H - 20); }
-    function P(i) { return (i / (n - 1) * 100).toFixed(2); }
-    tk.forEach(function (t) {
-      grid += '<span aria-hidden="true" style="position:absolute;left:0;right:' + (aw - 4) + 'px;top:' + (y(t) - 0.5).toFixed(1) + 'px;height:1px;background:' + K.grid + ';"></span>';
-      axis += '<span style="position:absolute;right:0;top:' + (y(t) - 9).toFixed(0) + 'px;white-space:nowrap;font-size:12px;line-height:18px;color:' + K.note + ';">' + String(t).replace('-', K.minus) + '</span>';
-    });
-    series.slice().reverse().forEach(function (s) {
-      paths += '<path d="' + s.v.map(function (v, i) { return (i ? 'L' : 'M') + (i / (n - 1) * 1000).toFixed(1) + ',' + y(v).toFixed(1); }).join('') + '" fill="none" stroke="' + s.c + '" stroke-width="' + (s.main ? 2 : 1) + '" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"/>';
-      if (s.main && n <= 60) s.v.slice(0, -1).forEach(function (v, i) { dots += '<span style="position:absolute;left:calc(' + P(i) + '% - 3px);top:' + (y(v) - 3).toFixed(1) + 'px;width:6px;height:6px;box-sizing:border-box;border-radius:50%;background:#fff;border:2px solid ' + s.c + ';"></span>'; });
-    });
-    series.map(function (s) { return [y(s.v[n - 1]), s]; }).sort(function (a, b) { return a[0] - b[0]; }).forEach(function (e) {
-      var ly = e[0] - 8.5; while (used.some(function (u) { return Math.abs(ly - u) < 17; })) ly += 17; used.push(ly);
-      dots += '<span style="position:absolute;left:calc(100% - 7px);top:' + (e[0] - 7).toFixed(1) + 'px;width:14px;height:14px;box-sizing:border-box;border-radius:50%;background:#fff;border:4px solid ' + e[1].c + ';"></span>';
-      labs += '<span style="position:absolute;left:calc(100% + 13px);top:' + ly.toFixed(1) + 'px;font-size:13px;line-height:17px;font-weight:700;white-space:nowrap;color:#111;">' + sign(e[1].v[n - 1]) + '</span>';
-    });
-    [0, Math.floor(n / 2), n - 1].forEach(function (i, j) { if (n < 3 && j === 1) return; xl += '<span style="position:absolute;left:' + P(i) + '%;top:0;transform:translateX(' + [0, -50, -100][j] + '%);white-space:nowrap;' + K.small + 'line-height:20px;">' + md(days[i]).replace('.0', '.') + '</span>'; });
-    series.forEach(function (s) { chips += '<span style="display:inline-flex;align-items:center;gap:5px;white-space:nowrap;"><svg width="18" height="10" aria-hidden="true"><line x1="1" x2="17" y1="5" y2="5" stroke="' + s.c + '" stroke-width="' + (s.main ? 2 : 1) + '" stroke-linecap="round"/></svg><span>' + (s.main ? '' : '비교 대상 : ') + esc(s.n) + '</span></span>'; });
-    return '<span style="' + K.multi + 'margin:0 ' + K.cardX + 'px;"><span style="display:block;padding:' + K.cardPad + 'px 12px 0;"><span data-chart-top="1" style="display:flex;flex-wrap:wrap;justify-content:flex-end;column-gap:12px;' + K.legend + '">' + chips + '</span>' +
-      '<span style="display:block;position:relative;padding-right:' + (aw + 10 + ew) + 'px;">' + grid + '<span style="display:block;position:relative;height:' + H + 'px;"><svg viewBox="0 0 1000 ' + H + '" preserveAspectRatio="none" width="100%" height="' + H + '" aria-hidden="true" style="display:block;overflow:visible;">' + paths + '</svg>' + dots + labs + '</span>' + axis +
-      '<span style="display:block;position:relative;height:26px;margin-top:2px;">' + xl + '</span></span></span></span>';
-  }
-
   /* 거래 이유 — 기록의 숫자에 단위를 붙인다. `순위 합` 은 고르는 계산 값이라 뺀다 */
   function why(t) {
     return String(t || '').split(' · ').filter(function (p) { return p.indexOf('순위 합') !== 0; }).map(function (p) {
@@ -118,16 +70,15 @@
       BENCH.map(function (b) { var v = top.bench.all[b[0]]; return v == null ? '' : row('같은 기간 ' + esc(b[1]), pct(v)); }).join('') + '</div></div>';
     w.pos.forEach(function (x) {
       var g = (x.last - x.avg) * x.qty * (x.m === 'us' ? w.fx : 1);
-      li.push('<span style="' + K.row + (li.length ? K.sep : '') + '"><span style="display:flex;align-items:center;min-width:0;flex:1 1 auto;">' + logo(x) + '<span style="min-width:0;padding-right:8px;"><span style="display:block;font-size:16px;line-height:24px;font-weight:700;color:#111;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">' + esc(x.n || x.t) + '</span>' +
-        '<span style="display:block;margin-top:3px;' + K.small + 'white-space:nowrap;">' + n0(x.qty) + '주 · ' + money(x.m, x.avg) + '</span></span></span><span style="flex:none;display:flex;flex-direction:column;align-items:flex-end;"><span style="font-size:15px;line-height:22px;">' + pct(x.ret, 15) + '</span><span style="font-size:16px;line-height:24px;">' + ud(g, wonH(g, 16), 16, true) + '</span></span></span>');
+      li.push('<span style="' + K.row + (li.length ? K.sep : '') + '">' + X.left(X.logo(x.t, x.lg, 35, 11), x.n || x.t, n0(x.qty) + '주 · ' + money(x.m, x.avg)) + '<span style="flex:none;display:flex;flex-direction:column;align-items:flex-end;"><span style="font-size:15px;line-height:22px;">' + pct(x.ret, 15) + '</span><span style="font-size:16px;line-height:24px;">' + ud(g, wonH(g, 16), 16, true) + '</span></span></span>');
     });
     li.push('<span style="' + K.row + (li.length ? K.sep : '') + '"><span style="font-size:16px;line-height:24px;font-weight:700;color:#111;">현금</span><span style="font-size:16px;line-height:24px;">' + wonH(cash, 16) + '</span></span>');
     h += title('보유 종목') + box(li.join(''));
     var days = w.equity.map(function (e) { return e[0]; });
-    if (w.trades.length && days.length > 1) h += title('처음 10억원 대비 수익률 (%)') + chart(days, [{ n: p.n, c: K.main, main: 1, v: w.equity.map(function (e) { return (e[1] / w.seed - 1) * 100; }) }].concat(BENCH.map(function (b, i) {
+    if (w.trades.length && days.length > 1) h += title('처음 10억원 대비 수익률 (%)') + X.trendEnds(days, [{ n: p.n, c: K.main, main: 1, v: w.equity.map(function (e) { return (e[1] / w.seed - 1) * 100; }) }].concat(BENCH.map(function (b, i) {
       var xs = top.idx[b[0]], a = xs && xs[top.idx.d.indexOf(days[0])], v = a && days.map(function (d) { return (xs[top.idx.d.indexOf(d)] / a - 1) * 100; });
       return v && v.every(isFinite) ? { n: b[1], c: K.cmp[i], v: v } : null;
-    }).filter(Boolean)));
+    }).filter(Boolean)), X.pctS);
     R.querySelector('[data-inv="0"]').innerHTML = h + K.whoTip;
     R.querySelector('[data-inv="1"]').innerHTML = !w.trades.length ? K.none : tradeBox(w.trades.slice().reverse().map(function (x) {
       var kind = x.kind === '매수' ? '매수' : '매도', gone = ['매수', '매도', '강제 매도'].indexOf(x.kind) < 0;
@@ -150,9 +101,8 @@
   }) : '<div style="min-height:60vh;"></div>';
   if (id) D.title = K.who[id].n + ' 모의투자 - Newfact';
 
-  function get(u) { return fetch(u).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }); }
-  function load(base) { return Promise.all([get(base + 'bots.json'), id ? get(base + 'bots/' + id + '.json') : null]); }
-  (K.local ? load(K.local) : get(CDN + 'quick-bots/version.json').then(function (v) { return load(CDN + v.commit + '/'); }).catch(function () { return load(CDN + 'quick-bots/'); }))
+  function load(bases) { return Promise.all(['bots.json'].concat(id ? 'bots/' + id + '.json' : []).map(function (f) { return X.getJ(bases.map(function (b) { return b + f; })); })); }
+  (K.local ? load([K.local]) : X.getJ([CDN + 'quick-bots/version.json']).then(function (v) { return load([CDN + v.commit + '/', CDN + 'quick-bots/']); }, function () { return load([CDN + 'quick-bots/']); }))
     .then(function (x) { if (id) whoView(x[0], x[1]); else rankView(x[0]); })
     .catch(function () { (R.querySelector('[data-inv="0"]') || R).innerHTML = K.fail; });
 })();

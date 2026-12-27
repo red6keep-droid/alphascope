@@ -7,7 +7,7 @@
   var N, K, TAB = '수익', MK = {}, OPEN = {}, ROOT = null;
   var TABS = ['수익', '매수', '매도', '거래 방식'], SAY = { '수익': 'bars', '매수': 'clip', '매도': 'scope', '거래 방식': 'look' }, NM = { all: '전체', us: '미국', kr: '한국' };
   var NOTE = '#6B7280', C2 = '#94A3B8', TEAL, AF = 60;
-  function esc(t) { return String(t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  var esc = window.NFKit({}).esc;
   function b(t) { return '<b>' + t + '</b>'; }
   function pc(a, c) { return c ? Math.round(a / c * 100) : 0; }
   function avg(a) { return a.length ? a.reduce(function (x, y) { return x + y; }, 0) / a.length : 0; }

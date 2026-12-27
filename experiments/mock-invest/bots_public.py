@@ -39,14 +39,16 @@ def _since(day, days):
     return "" if days == 0 else (dt.date.fromisoformat(day) - dt.timedelta(days=days)).isoformat()
 
 
+def _bench_px(board, key):
+    """지수 종가 줄 [(날짜, 종가)] — 재료가 없으면 빈 목록."""
+    b = board.bench.get(key) or {}
+    d0 = b.get("d0") and dt.date.fromisoformat(b["d0"])
+    return [((d0 + dt.timedelta(days=d)).isoformat(), p) for d, p in zip(b["dd"], b["px"])] if d0 else []
+
+
 def _bench_ret(board, key, start, end):
     """지수의 start 뒤 첫 값 → end 까지 수익률. 재료가 없으면 None."""
-    b = board.bench.get(key) or {}
-    if not b.get("d0"):
-        return None
-    d0 = dt.date.fromisoformat(b["d0"])
-    px = [(p, (d0 + dt.timedelta(days=d)).isoformat()) for d, p in zip(b["dd"], b["px"])]
-    win = [p for p, d in px if (start or "") <= d <= end]
+    win = [p for d, p in _bench_px(board, key) if (start or "") <= d <= end]
     return round(win[-1] / win[0] - 1, 4) if len(win) > 1 else None
 
 
@@ -64,11 +66,9 @@ def _idx(boards, days):
     """평가한 날마다 지수 종가 {"d": 날짜들, 지수: 종가들} — 그 지수가 쉰 날은 앞 종가 그대로."""
     out = {"d": days}
     for m, name in BENCH:
-        b = boards[m].bench.get(name) or {}
-        if not b.get("d0"):
+        px = _bench_px(boards[m], name)
+        if not px:
             continue
-        d0 = dt.date.fromisoformat(b["d0"])
-        px = [((d0 + dt.timedelta(days=x)).isoformat(), p) for x, p in zip(b["dd"], b["px"])]
         out[name] = [next((p for d, p in reversed(px) if d <= day), None) for day in days]
     return out
 

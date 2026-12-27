@@ -90,6 +90,17 @@ def scan():
     return mods
 
 
+def scan_js():
+    """화면용 자바스크립트 공용(experiments 바로 아래 .js) — [{path, callers, doc, funcs}]. 함수 = `X.이름 = function (인자) {` 줄, 설명 = 그 줄이나 바로 위 줄의 주석."""
+    src = "\n".join(f"@@{f}\n" + open(os.path.join(ROOT, f), encoding="utf-8", errors="ignore").read() for f in _files() if f != "experiments/code_catalog.py").split("@@experiments/")
+    out = []
+    for f in sorted(glob.glob(os.path.join(HERE, "*.js"))):
+        s, name = open(f, encoding="utf-8").read(), os.path.basename(f)
+        found = re.findall(r"(?:^  /\* (.+?) \*/\n)?^  X\.(\w+) = function \(([^)]*)\) \{(?: +(?://|/\*) (.+?)(?: \*/.*)?)?$", s, re.M) if "X.esc" in s else []
+        out.append({"path": f"experiments/{name}", "callers": sum(name in x for x in src), "doc": _first(s.lstrip("/* ")), "funcs": [(n, a, _first(d or up)) for up, n, a, d in found]})
+    return out
+
+
 def elsewhere(words):
     """모든 파일의 함수(밑줄로 시작하는 것 포함) 중 이름 · 설명에 낱말이 모두 든 줄 — 대장에 없는 같은 기능을 찾는다."""
     out, common = [], {m["path"] for m in scan()}
@@ -130,7 +141,13 @@ def render(mods):
         L += [f"### {g} — {what}", "", "| 모듈 | 자리 | 부르는 파일 | 무엇 |", "|---|---|---|---|"]
         L += [f"| `{m['name']}` | `{m['path']}` | {m['callers']} | {m['doc']} |" for m in ms]
         L.append("")
+    js = scan_js()
+    L += ["### 화면용 자바스크립트 — 브라우저에서 그리는 페이지가 함께 쓰는 것", "", "| 파일 | 자리 | 부르는 파일 | 무엇 |", "|---|---|---|---|"]
+    L += [f"| `{os.path.basename(m['path'])}` | `{m['path']}` | {m['callers']} | {m['doc']} |" for m in js] + [""]
     L += ["## 2. 함수", ""]
+    for m in js:
+        if m["funcs"]:
+            L += [f"### `{os.path.basename(m['path'])}` (화면용 자바스크립트)", ""] + [f"- `{os.path.basename(m['path'])} {n}({a})` — {d}" for n, a, d in m["funcs"]] + [""]
     for g, _, ms in groups:
         for m in ms:
             L += [f"### `{m['name']}` ({g})", ""]

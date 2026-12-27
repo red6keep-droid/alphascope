@@ -18,25 +18,13 @@
   var HKEY = 'as-holdings', HMAX = 30, API = 'https://api.newfact.app';
 
   /* ───────── 공용 ───────── */
+  var X = W.NFKit(K), esc = X.esc, md = X.md, n0 = X.n0, n2 = X.n2, money = X.money, wonU = X.wonU, wonH = X.wonH, ud = X.ud, pctS = X.pctS, cards = X.cards, getJ = X.getJ, ticks = X.ticks, tw = X.tw, axisT = X.axisT;   // page_kit.js
   function $(s, r) { return (r || D).querySelector(s); }
   function $$(s, r) { return [].slice.call((r || D).querySelectorAll(s)); }
-  function esc(t) { return String(t == null ? '' : t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
   function today() { return new Date(Date.now() + 324e5).toISOString().slice(0, 10); }   // 한국 날짜
-  function md(d) { return +d.slice(5, 7) + '.' + d.slice(8, 10); }
   function num(v) { var x = parseFloat(String(v || '').replace(/[,\s$원주]/g, '')); return isFinite(x) ? x : 0; }
-  function n0(v) { return Math.round(Math.abs(v)).toLocaleString('en-US'); }
-  function n2(v) { return Math.abs(v).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
   function qty(q) { return (+q).toLocaleString('en-US', { maximumFractionDigits: 6 }); }
-  function money(m, v) { return m === 'us' ? '$' + n2(v) : n0(v) + '원'; }
-  function wonU(px, s) { return '<span style="font-weight:400;font-size:' + (px - (s || 2)) + 'px;"> 원</span>'; }
-  function wonH(v, px, s) { return n0(v) + wonU(px, s); }
   function moneyH(m, v, px) { return m === 'us' ? '$' + n2(v) : wonH(v, px); }
-  function tri(px) { return Math.round(px * 0.714); }
-  function ud(v, html, px, notri) {
-    var c = v > 0 ? UP : v < 0 ? DN : '#9CA3AF', t = notri ? '' : v > 0 ? '▲' : v < 0 ? '▼' : '';
-    return '<span style="color:' + c + ';white-space:nowrap;">' + (t ? '<span data-tri="1" style="font-size:' + tri(px) + 'px;vertical-align:1px;margin-right:2px;">' + t + '</span>' : '') + html + '</span>';
-  }
-  function pctS(v) { return Math.abs(v) < 0.05 ? '0.0%' : (v > 0 ? '+' : '−') + Math.abs(v).toFixed(1) + '%'; }
   function r1(v) { return Math.round(v * 10) / 10; }
   function toast(t) { var o = $('.sl-toast'); if (o) o.remove(); var d = D.createElement('div'); d.className = 'sl-toast'; d.setAttribute('role', 'status'); d.innerHTML = '<span>' + esc(t) + '</span>'; D.body.appendChild(d); setTimeout(function () { d.remove(); }, 2600); }
   function flag(k) { try { return localStorage.getItem(k) === '1'; } catch (e) { return false; } }
@@ -64,7 +52,6 @@
     try { i.setSelectionRange(p, p); } catch (e) {}
   }
   function units(r) { $$('input[data-u]', r).forEach(function (i) { if (i !== D.activeElement) unitOn(i); }); }
-  function cards(h, attr) { return '<div data-cards="1"' + (attr || '') + ' style="margin:0 0 8px;"><span data-grid="2" style="' + K.multi + '">' + h + '</span></div>'; }
   function small(t, st) { return '<p style="font-size:14px;line-height:22px;color:' + NOTE + ';margin:0 0 6px;padding-left:6px;word-break:keep-all;' + (st || '') + '">' + t + '</p>'; }
   function dots(xs) { return xs.map(function (t) { return K.dot.replace('%T%', t); }).join(''); }
 
@@ -109,9 +96,6 @@
 
   /* ───────── 자료 ───────── */
   var L = { us: null, kr: null }, F = {}, B = {}, busy = {};
-  function getJ(us) {
-    return us.reduce(function (p, u) { return p.catch(function () { return fetch(u, { cache: 'default' }).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }); }); }, Promise.reject());
-  }
   function once(k, f) { return busy[k] || (busy[k] = f().catch(function (e) { delete busy[k]; throw e; })); }
   function file(m, f) { return getJ([PAGES + m + '/' + f].concat(K.local ? [] : [CDN + 'quick-' + m + '/' + m + '/' + f])); }
   function list(m) {
@@ -148,17 +132,8 @@
   function priced() { return H.h.filter(function (x) { return row(x) && row(x).p > 0 && (x.m !== 'us' || FX); }); }
   function allStocks() { var o = {}; H.h.concat(H.log).forEach(function (x) { o[x.m + x.t] = x; }); return Object.keys(o).map(function (k) { return o[k]; }); }
 
-  function logo(x, z, gap) {
-    var r = row(x) || {}, st = 'display:inline-block;flex:none;width:' + z + 'px;height:' + z + 'px;border-radius:50%;vertical-align:0;margin-right:' + gap + 'px;';
-    if (r.lg) return '<img src="' + K.logo + esc(r.lg) + '?v=' + K.logoVer + '" alt="" width="' + z + '" height="' + z + '" loading="lazy" style="' + st + 'background:#fff;object-fit:cover;outline:1px solid #E2E8F0;outline-offset:-1px;">';
-    var n = 0; String(x.t).split('').forEach(function (c) { n += c.charCodeAt(0); }); var c = K.badge[n % K.badge.length];
-    return '<span aria-hidden="true" style="' + st + 'line-height:' + z + 'px;background:' + c[0] + ';color:' + c[1] + ';font-size:' + Math.max(8, Math.round(z * .42)) + 'px;font-weight:700;text-align:center;overflow:hidden;">' + esc(x.t.replace(/[-.]/g, '').slice(0, 2)) + '</span>';
-  }
-  function left(x, sub, attr) {
-    return '<span' + (attr || '') + ' style="display:flex;align-items:center;min-width:0;flex:1 1 auto;"><span style="flex:none;display:flex;align-items:center;">' + logo(x, 35, 11) + '</span><span style="min-width:0;padding-right:8px;">' +
-      '<span style="display:block;font-size:16px;line-height:24px;font-weight:700;color:#111;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">' + esc(name(x)) + '</span>' +
-      '<span style="display:block;margin-top:3px;font-size:14px;line-height:20px;color:' + NOTE + ';white-space:nowrap;">' + sub + '</span></span></span>';
-  }
+  function logo(x, z, gap) { return X.logo(x.t, (row(x) || {}).lg, z, gap); }
+  function left(x, sub, attr) { return X.left(logo(x, 35, 11), name(x), sub, attr); }
 
   /* ───────── 뼈대 — 테마 탭 장치보다 먼저 넣는다(탭은 테마가 h2 로 만든다) ───────── */
   var WAIT = '<p style="font-size:15px;line-height:24px;color:' + NOTE + ';margin:12px 0;padding-left:6px;">불러오는 중…</p>';
@@ -309,16 +284,11 @@
     var o = {}; ix.forEach(function (i) { var d = new Date(f.days[i] + 'T00:00:00Z'), k = f.days[i].slice(0, 7); if (per === '주별') { d.setUTCDate(d.getUTCDate() - (d.getUTCDay() + 6) % 7); k = d.toISOString().slice(0, 10); } o[k] = i; });
     return Object.keys(o).map(function (k) { return o[k]; });
   }
-  function ticks(lo, hi) {
-    if (hi <= lo) { lo -= 1; hi += 1; } var raw = (hi - lo) / 4, mag = Math.pow(10, Math.floor(Math.log(raw) / Math.LN10)), st = [1, 2, 2.5, 5, 10].map(function (x) { return x * mag; }).filter(function (x) { return raw <= x * 1.0000001; })[0], o = [];
-    for (var t = Math.floor(lo / st) * st; t <= hi + st * .999; t += st) o.push(Math.round(t * 1e6) / 1e6); return o;
-  }
-  function tw(t, px) { return String(t).length * px * .62; }
   /* 점 있는 선 그래프 = design_kit.trend_card(dots_all · fit) 와 같은 그림. ser = [[이름, 값들, 색, 비교?]] */
   function line(labels, ser, fmt, o) {
     o = o || {}; var n = labels.length, vs = []; ser.forEach(function (s) { s[1].forEach(function (v) { if (v != null) vs.push(v); }); }); if (!n || !vs.length) return '';
     var T = ticks(Math.min.apply(0, vs), Math.max.apply(0, vs)), t0 = T[0], t1 = T[T.length - 1], HH = 164, Y = function (v) { return 26 + (t1 - v) / (t1 - t0) * (HH - 34); };
-    var tf = function (t) { return (t < 0 ? '−' : '') + String(Math.abs(t)); }, ax = Math.ceil(Math.max.apply(0, T.map(function (t) { return tw(tf(t), 12); })) + 10);
+    var tf = axisT, ax = Math.ceil(Math.max.apply(0, T.map(function (t) { return tw(tf(t), 12); })) + 10);
     var lw = tw(fmt(ser[0][1][n - 1] || 0), 13), pad = Math.max(14, lw + 14), av = (R.clientWidth || 358) - 26 - ax, S = Math.max(o.step || 46, o.fit === false ? 0 : (av - pad) / n), wd = Math.round(n * S + pad), X = function (i) { return +(S / 2 + i * S).toFixed(1); };
     var g = T.map(function (t) { return '<line x1="0" x2="' + wd + '" y1="' + Y(t).toFixed(1) + '" y2="' + Y(t).toFixed(1) + '" stroke="#ECF0F5"/>'; }).join(''), dotsH = '', labs = '';
     ser.slice().reverse().forEach(function (s) {

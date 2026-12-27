@@ -122,6 +122,16 @@ def _call(requests, method, url, **kw):
     return r
 
 
+def publish_one(key, title, path, data_dir, name=""):
+    """고정 페이지 한 장(/p/<key>.html)만 만들거나 고친다 — 본문 파일 그대로. 해시 · 발행 기록은 data_dir 의 <name>page_hashes.json · <name>pages_live.json. 실패가 없으면 True."""
+    global targets, HASHES, PAGES_LIVE, _body
+    os.makedirs(data_dir, exist_ok=True)
+    targets = lambda only=None: [(key, title, key, f"{U.BLOG}/p/{key}.html", path)]  # noqa: E731
+    HASHES, PAGES_LIVE = (os.path.join(data_dir, name + f) for f in ("page_hashes.json", "pages_live.json"))
+    _body = lambda p: open(p, encoding="utf-8").read()  # noqa: E731
+    return publish()
+
+
 def publish(only=None, dry=False):
     """고정 페이지를 블로그에 만들거나 고친다. 바뀐 것만 쓰고, dry 면 할 일만 출력한다. 실패가 없으면 True."""
     import requests
