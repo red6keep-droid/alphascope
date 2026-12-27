@@ -183,9 +183,11 @@ def spec_card(m, heads):
 
 
 BACK_JS = """<script>
-document.addEventListener('click',function(e){   /* 머리 줄 화살표 = 투자법 페이지에서는 목록으로 */
+document.addEventListener('click',function(e){   /* 머리 줄 화살표 = 투자법 페이지에서는 목록으로 — 목업에만(발행 화면은 publish_methods_page.BACK_JS) */
   if(e.target.closest&&e.target.closest('.pr-back')&&document.querySelector('.pc-one.is-on')){e.preventDefault();e.stopImmediatePropagation();location.hash='';}
 },true);
+</script>"""
+LIST_JS = """<script>
 (function(){   /* 목록도 그림이 맨 위 — 머리 줄 구분선 없음 */
   function hero(){if(!document.querySelector('.pc-one.is-on'))document.body.classList.add('pc-hero');}
   window.addEventListener('hashchange',hero);hero();
@@ -246,7 +248,7 @@ def body(doc, people, urls):
         seen[who] = seen.get(who, 0) + 1
     ones = "".join(ones)
     return (f'<div class="pc-wrap" data-design="2" style="font-family:var(--report-font);">{MP.CSS}{CSS}<style>{MCH.CSS}</style>'
-            f'<div class="pc-list">{lst}</div>{ones}{MP.JS}{BACK_JS}'
+            f'<div class="pc-list">{lst}</div>{ones}{MP.JS}{LIST_JS}{BACK_JS}'
             '<style>.post-shell .post-nav,.post-shell.ends-text .post-nav{border-bottom:0 !important;}</style></div>')
 
 

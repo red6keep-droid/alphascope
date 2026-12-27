@@ -123,3 +123,5 @@ experiments/war-map/output/mock_script_day*.html
 experiments/my-stocks/output/my_page.html
 experiments/comments/output/investors_page.html
 experiments/comments/output/mock_investors-live.html
+experiments/comments/output/methods_page.html
+experiments/comments/output/mock_methods-live.html
