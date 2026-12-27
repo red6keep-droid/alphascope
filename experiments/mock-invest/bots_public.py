@@ -1,10 +1,11 @@
 """캐릭터 모의투자 공개 파일 — 상태 폴더(bots_run.py 가 쓴 것) → 화면이 읽는 JSON.
 
-    python experiments/mock-invest/bots_public.py --state DIR --data DIR --out DIR [--rules FILE]
+    python experiments/mock-invest/bots_public.py --state DIR --data DIR --out DIR [--rules FILE] [--hold DIR]
 
   <out>/bots.json        순위 줄(기간마다 수익률 · 가장 크게 잃은 폭 · 가장 큰 종목 비중 · 빌린 돈 비율 · 체결 수 n) + 같은 기간 지수 + 날마다 지수 종가(idx)
   bots.json 에는 독자 모의투자(브라우저 정산)의 재료도 있다 — fx = {날짜: {시장: 그 정산에 쓴 원/달러}} · div = 한국 배당 [열쇠, 코드, 배당락일, 1주당](배당결정 공시, --divs 폴더가 있을 때)
   <out>/bots/<id>.json   그 지갑의 보유 종목 · 체결된 거래(종목 이름 n · 로고 파일 lg 를 함께) · 날마다 내 돈 · 세금 · 대출
+  <out>/hold/<id>.json   그 사람의 보유 종목 지갑(--hold = hold_run.py 의 상태 폴더) — 같은 꼴 + put 넣은 금액 · unit 날마다 수익률(입금은 수익으로 세지 않음). bots.json 의 hold = 이 파일이 있다는 표시
   <out>/how/<투자법>.html · intro/<사람>.html  투자법 · 투자자 소개 글 조각 — texts/ 폴더 그대로(만드는 곳 = my-stocks/publish_invest_page.py --texts)
 체결된 것만 싣는다 — 아직 체결되지 않은 주문은 어디에도 넣지 않는다. 화면은 이 파일만 읽는다(열쇠 = 지갑 id · 종목 코드).
 """
@@ -19,6 +20,7 @@ import sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path[:0] = [HERE, os.path.dirname(HERE)]
 import bots_run  # noqa: E402
+import hold_run  # noqa: E402
 import settle as S  # noqa: E402
 import strategy as T  # noqa: E402
 
@@ -86,12 +88,14 @@ def _kr_divs(folder, board, last):
     return [[d["key"], d["code"], d["ex"], d["per"]] for d in bots_run.dividends("kr", board, last, set(board.rows), folder, bots_run.market_calendar) if d["ex"] >= old]
 
 
-def build(state, data, rules, divs=""):
+def build(state, data, rules, divs="", hold=False):
+    """→ (순위 파일, 지갑 파일들). hold = 보유 종목 지갑 — 시작 금액이 규칙마다 다르고(start) 입금이 있다."""
     wallets = T._load(os.path.join(state, "wallets.json")) or {}
     records = _lines(os.path.join(state, "records"))
     daily = _lines(os.path.join(state, "daily"))
     boards = {m: T.Board(data, m) for m in ("kr", "us")}
     names = {r["id"]: r.get("name", "") for r in rules}
+    seeds = {r["id"]: r["start"] for r in rules} if hold else {}
     stocks = _stocks(data)
     last = max((x["day"] for x in daily), default=None)
     rows, files = [], {}
@@ -99,28 +103,27 @@ def build(state, data, rules, divs=""):
         mine = [x for x in daily if x["id"] == wid]
         if not mine:
             continue
-        fx = mine[-1]["fx"]
-        per = {}
+        fx, seed, rec = mine[-1]["fx"], seeds.get(wid, SEED), [x for x in records if x["id"] == wid]
+        moved, per = rec if hold else (), {}
         for key, days in PERIODS:
             start = max(_since(last, days), w["start"])
             win = [x for x in mine if x["day"] >= start]
             before = [x for x in mine if x["day"] < start]
-            base = before[-1]["equity"] if before else SEED
-            st = S.stats(win, base)
+            base = before[-1]["equity"] if before else seed
+            st = S.stats(win, base, moved)
             per[key] = {"from": start, "ret": round(st["ret"], 6), "worst": round(st["worst"], 4),
                         "top_w": round(st["top_w"], 4), "lev": round(st["lev"], 4)}
         rows.append({"id": wid, "name": names.get(wid, ""), "start": w["start"], "end": w["end"],
                      "equity": mine[-1]["equity"],
-                     "n": sum(1 for x in records if x["id"] == wid and x["kind"] in TRADES), **per})
+                     "n": sum(1 for x in rec if x["kind"] in TRADES), **per})
         pos = [{"t": c, "m": p["mkt"], **stocks.get((p["mkt"], c), {}), "qty": p["qty"], "avg": round(p["avg"], 2), "last": p["last"], "day": p["last_day"],
                 "since": p.get("day0"), "ret": round(p["last"] / p["avg"] - 1, 6),
                 "krw": round(p["qty"] * p["last"] * (fx if p["mkt"] == "us" else 1))} for c, p in w["pos"].items()]
-        rec = [x for x in records if x["id"] == wid]
         days_eq = {}
         for x in mine:
             days_eq[x["day"]] = x["equity"]
         files[wid] = {
-            "id": wid, "name": names.get(wid, ""), "start": w["start"], "end": w["end"], "seed": SEED, "fx": fx,
+            "id": wid, "name": names.get(wid, ""), "start": w["start"], "end": w["end"], "seed": seed, "fx": fx,
             "now": {k: mine[-1][k] for k in ("equity", "krw", "usd", "kr", "us", "loan")},
             "periods": per,
             "pos": sorted(pos, key=lambda p: -p["krw"]),
@@ -134,6 +137,9 @@ def build(state, data, rules, divs=""):
                      "fx": sum(x.get("cost", 0) for x in rec if x["kind"] == "환전"),
                      "interest": sum(x.get("amt", 0) for x in rec if x["kind"] == "이자")},
         }
+        if hold:
+            unit = {x["day"]: round(S.stats(mine[:i], seed, rec)["ret"], 6) for i, x in enumerate(mine, 1)}
+            files[wid] |= {"put": w["in"], "unit": sorted(unit.items())}
     bench = {}
     for key, days in PERIODS:
         start = _since(last, days) if last else ""
@@ -154,14 +160,19 @@ def main():
     ap.add_argument("--out", required=True)
     ap.add_argument("--rules", default=os.path.join(HERE, "rules_sample.json"))
     ap.add_argument("--divs", default="")
+    ap.add_argument("--hold", default="", help="보유 종목 지갑의 상태 폴더")
     a = ap.parse_args()
     top, files = build(a.state, a.data, (T._load(a.rules) or {}).get("rules") or [], a.divs)
-    os.makedirs(os.path.join(a.out, "bots"), exist_ok=True)
-    for name, obj in [("bots.json", top)] + [(f"bots/{k}.json", v) for k, v in files.items()]:
+    mine = build(a.hold, a.data, hold_run.rules(), hold=True)[1] if a.hold else {}
+    if mine:
+        top["hold"] = 1
+    for d in ("bots", "hold"):
+        os.makedirs(os.path.join(a.out, d), exist_ok=True)
+    for name, obj in [("bots.json", top)] + [(f"bots/{k}.json", v) for k, v in files.items()] + [(f"hold/{k}.json", v) for k, v in mine.items()]:
         with open(os.path.join(a.out, name), "w", encoding="utf-8") as f:
             json.dump(obj, f, ensure_ascii=False, separators=(",", ":"))
     shutil.copytree(os.path.join(HERE, "texts"), a.out, dirs_exist_ok=True)
-    print(f"[bots] 공개 파일 {1 + len(files)}개 · 기준 {top['last']}")
+    print(f"[bots] 공개 파일 {1 + len(files) + len(mine)}개 · 기준 {top['last']}")
     return 0
 
 

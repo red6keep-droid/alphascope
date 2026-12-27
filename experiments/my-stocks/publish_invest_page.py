@@ -17,8 +17,9 @@ import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 EXP = os.path.dirname(HERE)
-sys.path[:0] = [HERE, EXP, os.path.join(EXP, "stock-radar"), os.path.join(EXP, "comments")]
+sys.path[:0] = [HERE, EXP, os.path.join(EXP, "stock-radar"), os.path.join(EXP, "comments"), os.path.join(EXP, "mock-invest")]
 import design_kit as dk  # noqa: E402
+import hold_run  # noqa: E402  — 보유 종목 지갑의 투자법
 import market_calendar as MC  # noqa: E402
 import mock_methods as WAY  # noqa: E402  — 투자법 소개 글
 import publish_my_page as MYP  # noqa: E402  — MY 와 같은 디자인 조각 · 실제 스크립트 목업 쓰기
@@ -41,6 +42,7 @@ RANK_TIP = (MP.WHO_TIP + "\n· 순위 : 처음 10억원에서 늘거나 줄어�
 
 BASIS_TIP = ("· 상승추세 : 종가가 200일 평균선보다 위에 있습니다.\n· 하락추세 : 종가가 200일 평균선보다 아래에 있습니다.\n· 수익률 : 평균 매수가 대비입니다. 수수료 · 세금은 `수익`에 따로 적습니다.\n"
              "· 미국 종목 : 금액은 환율로 원화로 바꾸고, 수익률은 달러 그대로 계산합니다.")
+HOLD_TIP = ("· Newfact 가상 투자자 : 가상의 인물입니다. 인물의 형편에 맞춘 가상의 금액으로 매매하며, 실제 계좌나 거래가 아닙니다.\n· 수익 금액 : 지금 금액에서 넣은 금액을 뺀 값입니다.\n· 수익률 그래프 : 새로 넣은 금액은 수익으로 세지 않습니다.")
 PAID_TIP = ("· 매매 수수료 : 매수 · 매도 금액의 한국 0.015% · 미국 0.25%\n· 환전 비용 : 바꾼 금액의 1%\n· 증권거래세 : 한국 주식 매도 금액의 0.20%\n"
             "· 미국 주식 양도세 : 한 해 동안 매도로 난 이익 · 손실을 원화로 더해 250만원을 뺀 뒤 22%(양도소득세 20% + 지방소득세 2%), 다음 해에 냅니다.")
 DIV_TIP = "· 받은 배당 : 고른 기간에 받은 배당입니다. 한국 주식은 세금 15.4%, 미국 주식은 15%를 떼고 받습니다."
@@ -85,7 +87,8 @@ def kit(mock, two=None):
     J = lambda f: json.load(open(os.path.join(EXP, "comments", f), encoding="utf-8"))  # noqa: E731
     doc = J("methods.json")
     way = {m["id"]: m for m in doc["methods"]}
-    who = {p["id"]: {"n": p["name"], "a": p["avatar"], "m": way[p["id"]]["name"], "how": (two or {}).get(p["id"]) or [["", p["id"]]]} for p in J("personas.json")["people"]}
+    hold = hold_run.froms()
+    who = {p["id"]: {"n": p["name"], "a": p["avatar"], "m": way[p["id"]]["name"], "how": (two or {}).get(p["id"]) or [["", p["id"]]], "hold": [["", hold[p["id"]]]]} for p in J("personas.json")["people"]}
     small = f"font-size:{dk.TINY};line-height:{dk.LH_TINY};color:{dk.NOTE};"
     pane = lambda i: f'<div data-inv="{i}"></div>'  # noqa: E731
     # data-lead = 테마 탭이 첫 탭으로 옮기는 머리의 시작(my_page.js 와 같음) — 없으면 성적 파일이 탭보다 먼저 올 때 카드가 탭 줄 위로 간다
@@ -102,7 +105,7 @@ def kit(mock, two=None):
          "multi": dk.MULTI, "row": dk.MULTI_ROW, "sep": dk.MULTI_SEP, "h": dk.CHART_TITLE, "first": MP.RANK_FIRST, "step": MP.RANK_STEP, "more": more,
          "main": dk.CHART_MAIN, "badge": dk.BADGE_COLORS,
          "shell": shell,
-         "rankTip": MP.tips_to_front(MP.foot_tip("매일 장 마감 뒤 갱신", RANK_TIP)), "whoTip": MP.tips_to_front(MP.foot_tip("매일 장 마감 뒤 갱신", MP.WHO_TIP)),
+         "rankTip": MP.tips_to_front(MP.foot_tip("매일 장 마감 뒤 갱신", RANK_TIP)), "whoTip": MP.tips_to_front(MP.foot_tip("매일 장 마감 뒤 갱신", MP.WHO_TIP)), "holdTip": MP.tips_to_front(MP.foot_tip("매일 장 마감 뒤 갱신", HOLD_TIP)),
          "none": MS.empty_card("아직 거래가 없습니다", ""), "fail": MS.empty_card("지금은 불러오지 못했습니다", "")}
     k["none"], k["fail"] = (x if mock else x.replace("../../comments/output/", IMG) for x in (k["none"], k["fail"]))
     return k

@@ -38,6 +38,11 @@ def rules(members=os.path.join(HERE, "rules_members.json"), hold=os.path.join(HE
     return out
 
 
+def froms(hold=os.path.join(HERE, "rules_hold.json")):
+    """{id: 보유 종목 지갑이 따르는 투자법의 id} — 화면의 투자법 소개 글을 고를 때."""
+    return {r["id"]: r.get("from", r["id"]) for r in bots_run._read(hold, {}).get("rules") or []}
+
+
 class Hold:
     """bots_run.run 의 hold — 지갑마다 시작 금액, 그날 넣는 금액. 보유 종목 지갑에서는 금액을 빼지 않는다."""
 
