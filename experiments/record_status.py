@@ -39,7 +39,7 @@ REGISTRY = [
     ("한국 업종 · 테마 ETF 순자산 (110개)", "테마 상태", "kr-state", r"/data/records/kr_flows(_hist)?/\d{4}-\d{2}\.jsonl$", "line"),   # 2026-12-13 대장 줄 — 12-02 ~ · 지난 값 2020-01 ~
     ("미국 이익 예상", "종목", "nvda-state", r"/radar/est_history\.json$", "keys"),   # 2026-12-13 대장 줄 — 10-30 ~
     ("엔비디아 원천 자료 — 공시 · 임원 거래 · 증권사 · 소송 · 분기 표", "종목 · 이슈", "nvda-state", r"/output/state/(items|cases|quarterly)\.jsonl$", "line"),   # 2026-12-13 대장 줄
-    ("모의투자 거래 기록부 · 날마다 평가 (견본)", "전망 · 결과", "bots-state", r"^trial/(records/\d{4}-\d{2}|daily/\d{4})\.jsonl$", "line"),
+    ("모의투자 거래 기록부 · 날마다 평가 (30명 · 공개 전)", "전망 · 결과", "bots-state", r"^trial30/(records/\d{4}-\d{2}|daily/\d{4})\.jsonl$", "line"),
     ("간단 종목 카드 판정 — 바뀐 날만 (한국 · 미국)", "종목", "quick-records", r"^records/verdicts/\d{4}-\d{2}\.jsonl$", "line"),   # 2026-12-01 — 마지막 날 = 마지막으로 바뀐 날
     ("공시 기록 — 한국 DART 목록 · 미국 8-K · Form 4", "이슈", "quick-records", r"^records/disclosures/(kr|us)/\d{4}-\d{2}\.jsonl$", "line"),   # 2026-12-13 — 8일 창 작업 파일이 지우기 전에 덧붙임
     ("그날 일봉 — 미국 시장 · 원자재 · 지수", "시장 상태", "report-state", r"/records/bars/\d{4}-\d{2}\.jsonl$", "line"),   # 2026-12-13 — 최근 5봉, 처음 본 날만
