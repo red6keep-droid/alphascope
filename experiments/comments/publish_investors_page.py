@@ -5,8 +5,8 @@
     python experiments/comments/publish_investors_page.py --publish   # Blogger 에 올리기
     (--data FILE = 다른 personas.json 으로 만들기 — 목업 · 본문 확인용, 발행에는 못 씀)
 
-글 · 모양 = personas.json + mock_personas.py(확정 목업) 그대로. 목업과 다른 것 = 성적 자리 대신 모의투자 화면으로 가는 단추 · 그림 주소 · 그림은 보일 때만 받기.
-올리기 전 검사(preflight): 인물 글 판 · 모의투자 페이지가 열려 있는지 · 그림이 모두 올라가 있는지. 하나라도 어긋나면 올리지 않는다.
+글 · 모양 = personas.json + mock_personas.py(확정 목업) 그대로. 목업과 다른 것 = 성적 자리 대신 가상의 인물 안내와 모의투자 화면으로 가는 단추(INVEST_OPEN) · 그림 주소 · 그림은 보일 때만 받기.
+올리기 전 검사(preflight): 인물 글 판 · 단추가 가리키는 모의투자 페이지 · 그림이 모두 올라가 있는지. 하나라도 어긋나면 올리지 않는다.
 """
 import argparse
 import concurrent.futures as cf
@@ -29,10 +29,12 @@ BODY = os.path.join(OUT, "investors_page.html")
 MOCK = "mock_investors-live.html"
 IMG = "https://img.newfact.app/"
 INVEST = f"/p/{INV.KEY}.html"
-GO = ('<div class="pc-h">모의투자</div><p class="pc-story" style="margin:8px 0 0;">{tip}</p>'
-      '<a href="{url}" style="display:flex;align-items:center;justify-content:center;min-height:44px;margin:14px 0 0;border:1px solid #CBD5E1;border-radius:8px;'
+INVEST_OPEN = False   # 모의투자 페이지(/p/invest.html)를 발행한 날 True 로 바꾸고 다시 올린다 — 단추 · 뒤로 가기 주소가 그쪽으로 이어진다
+BACK = INVEST if INVEST_OPEN else "/"
+NOTE = ('<div class="pc-h">모의투자</div><p class="pc-story" style="margin:8px 0 0;">{tip}</p>')
+GO = ('<a href="{url}" style="display:flex;align-items:center;justify-content:center;min-height:44px;margin:14px 0 0;border:1px solid #CBD5E1;border-radius:8px;'
       'font-size:16px;line-height:24px;font-weight:700;color:#111;text-decoration:none;">모의투자 자산 · 거래 보기</a>')
-# 제목 왼쪽 화살표 = 한 사람 화면에서는 목록으로, 목록에서는 모의투자 순위로 (밖에서 바로 들어왔을 때)
+# 제목 왼쪽 화살표 = 한 사람 화면에서는 목록으로, 목록에서는 모의투자 순위(열기 전 = 홈)로 (밖에서 바로 들어왔을 때)
 BACK_JS = """<script>(function(){var m=document.querySelector('[data-title-back]');function f(){m.setAttribute('data-title-back',document.querySelector('.pc-one.is-on')?'%s':'%s');}
 window.addEventListener('hashchange',f);f();})();</script>"""
 
@@ -45,7 +47,7 @@ def body(doc, mock=False):
 
     def person(m):   # 성적 자리(목업 표시) → 모의투자 그 사람 화면
         s, n = re.subn(r'<div class="pc-h">모의투자 성적</div><div class="pc-slot">.*?</div>',
-                       lambda _: GO.format(tip=tip, url=f"{INVEST}?n={ids[m.group(1)]}"), m.group(0), flags=re.S)
+                       lambda _: NOTE.format(tip=tip) + (GO.format(url=f"{INVEST}?n={ids[m.group(1)]}") if INVEST_OPEN else ""), m.group(0), flags=re.S)
         if n != 1:
             sys.exit(f"[가상 투자자] {m.group(1)} 성적 자리를 못 찾음")
         return s
@@ -56,8 +58,8 @@ def body(doc, mock=False):
         h = h.replace('src="personas/', f'src="{IMG}board/personas/').replace('src="avatars/', f'src="{IMG}board/avatars/')
     h = h.replace("<img ", '<img loading="lazy" ')   # 숨은 사람의 그림은 열 때 받는다
     here = MOCK if mock else f"/p/{KEY}.html"
-    return (f'<span data-title-back="{INVEST}" data-title-back-label="뒤로" hidden></span><span data-nf-board-off="1" hidden></span>'
-            + h + BACK_JS % (here, INVEST))
+    return (f'<span data-title-back="{BACK}" data-title-back-label="뒤로" hidden></span><span data-nf-board-off="1" hidden></span>'
+            + h + BACK_JS % (here, BACK))
 
 
 def check_body(b):
@@ -74,7 +76,7 @@ def preflight(doc, b):
     bad = []
     if doc["version"] < MIN_VERSION:
         bad.append(f'인물 글이 {doc["version"]}판 — {MIN_VERSION}판부터 올림')
-    urls = sorted(set(re.findall(r'src="(https://[^"]+)"', b))) + ["https://www.newfact.app" + INVEST]
+    urls = sorted(set(re.findall(r'src="(https://[^"]+)"', b))) + (["https://www.newfact.app" + INVEST] if INVEST_OPEN else [])
 
     def code(u):
         try:
