@@ -1245,6 +1245,7 @@
     function done(j) {
       var keep = ME ? { reacts: ME.reacts, mine: ME.mine } : {}; ME = Object.assign(j, keep); ME.reacts = ME.reacts || {};
       w.remove();
+      W.dispatchEvent(new Event('nf-me'));   // 별명 · 그림이 바뀜 — MY 페이지가 듣고 제목 줄 · 설정을 다시 그린다
       if (VIEW) VIEW.render();
       var go = after.nick; after.nick = null; if (go) go();
     }
