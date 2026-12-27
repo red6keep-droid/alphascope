@@ -23,4 +23,5 @@ get nvda-state "/$N/capex.json" "/$N/detail_cache.json" "/$N/records/flows/$Y1.j
 get nvda-work "/$N/peer_fin.json" &
 get news-records "/records/quick/$Y1/" "/records/quick/$Y2/" &
 get kr-facts /kr/facts/ &
+get bots-state /kr_own.json &
 wait

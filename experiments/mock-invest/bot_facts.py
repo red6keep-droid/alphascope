@@ -3,6 +3,7 @@
 재료 폴더 = 비공개 상태 저장소의 브랜치 이름 그대로 <폴더>/<브랜치>/<파일>(fetch_facts.sh 가 받는다).
   quick-state  간단 종목: sec_us · detail_cache · kr/dart_*           kr-state   정식 한국 종목: dart_* · detail_cache
   nvda-state   정식 미국 종목: capex · detail_cache · records/flows   nvda-work  peer_fin(S&P 500 재무 — 자본총계 · 자산총계가 여기에만 있다)
+  bots-state   kr_own.json — 거래 대상 한국 종목의 지배주주 몫 · 배당 총액(2026-12-27 한 번 받음). 위 저장값의 보고서가 옛 판이면 이것으로 채운다
   news-records 미국 기사 records/quick                                kr-facts   한국 기사 사건 kr/facts
 같은 종목이 두 자리에 있으면 정식 종목 것을 쓴다. 분기 줄이 LIMIT 일보다 오래됐으면 없는 것으로 둔다.
 
@@ -12,9 +13,9 @@
   rev_yoy · op_yoy · ni_yoy 최근 분기가 한 해 전 같은 분기보다 몇 % — op_yoy · ni_yoy 는 한 해 전이 적자여도 늘었으면 + 줄었으면 −
   grow 4분기 순이익(한국은 지배주주 몫)이 그 앞 4분기보다 몇 %(앞이 적자면 없음, GROW_MAX 까지만 — 거의 0 이던 이익에서 뛴 회사가 끝없이 커지지 않게) · peg per ÷ grow(grow 가 0 이하면 없음)
   gpa 4분기 매출총이익 ÷ 자산총계 % — 매출총이익을 따로 적는 회사만(금융 회사 등은 없음)
-  score 재무 건전성 여덟 항목 점수(아래 SCORE) · dy 지난 1년 배당 ÷ 시가총액 %
+  score 재무 건전성 여덟 항목 점수(아래 SCORE) · dy 지난 1년 배당 ÷ 시가총액 %(한국 = 그 회사가 자기 주주에게 준 총액, 자회사가 다른 주주에게 준 것은 뺌)
   eps 올해 또는 다음 해 이익 전망 평균이 30일 전보다 몇 %(30일 전이 적자면 없음)
-  buy 4분기 자사주 매입 금액 ÷ 시가총액 % · dup 4분기 배당 지급액이 한 해 전보다 이어서 늘어난 햇수(3년 치 자료라 0 ~ 2)
+  buy 4분기 자사주 매입 금액 ÷ 시가총액 % · dup 4분기 배당 지급액(한국은 사업보고서의 한 해 총액)이 한 해 전보다 이어서 늘어난 햇수(3년 치 자료라 0 ~ 2)
   newq 영업이익이 든 새 분기 실적을 처음 본 지 며칠(처음 만든 날보다 앞선 실적이면 없음) · good · bad 앞선 정산 뒤 확정된 좋은 · 나쁜 소식의 수
     (미국 = 그 회사가 중심인 기사, 한국 = 사건. 가격 · 수급 이야기와 의견 글은 뺀다. 좋은 것과 나쁜 것이 함께 있으면 둘 다 0)
 """
@@ -120,10 +121,11 @@ class Facts:
     def _read_kr(self):
         import collect_kr_fin as F      # 보고서별 저장값 → 분기 줄(4분기 = 1년치 − 3분기 누적)은 종목 페이지와 같은 함수
         today = dt.date.fromisoformat(self.day)
+        extra = _load(self._p("bots-state", "kr_own.json"))
         for where in (("quick-state", "kr"), ("kr-state", KR)):
             fin = _load(self._p(*where, "dart_fin_all.json"))
             for code, corp in (_load(self._p(*where, "dart_corp.json")).get("map") or {}).items():
-                mine = fin.get(corp) or {}
+                mine = {k: self._fill(r, (extra.get(corp) or {}).get(k)) for k, r in (fin.get(corp) or {}).items()}
                 if self.asof:
                     mine = {k: v for k, v in mine.items() if (v.get("rcept") or "9")[:8] <= self.asof.replace("-", "")}
                 rows = F._rows(mine, today) if mine else []
@@ -136,6 +138,13 @@ class Facts:
                 r["debt"] = r.get("borrow")
                 r["assets"] = r["liab"] + r["equity"] if r.get("liab") is not None and r.get("equity") is not None else None
         self._read_eps(("quick-state", "kr", "detail_cache.json"), ("kr-state", KR, "detail_cache.json"))
+
+    @staticmethod
+    def _fill(rep, more):
+        """옛 판 보고서에 미리 받아 둔 지배주주 몫 · 배당 총액을 더한다. 새 판은 그대로."""
+        if not more or "v" not in rep or rep.get("ver", 1) >= 4:
+            return rep
+        return {**rep, "v": {**rep["v"], **more["v"]}, "dv": more["dv"], "ver": 4}
 
     def _read_eps(self, *paths):
         for p in paths:
@@ -228,6 +237,20 @@ class Facts:
             return rows[-1][1] if rows else None
         return next((v for e, v in rows if abs(_days(e, rows[-1][0]) - 364) <= 20), None)
 
+    def _paid(self, code):
+        """한국 회사가 자기 주주에게 준 배당 총액 — (지난 1년, [가장 최근 1년치, 그 앞 해, 그 앞 해]). 지난 1년 = 올해 누적 + 지난해 1년 − 지난해 같은 때까지 누적.
+        올해나 지난해 같은 때의 칸이 비어 셈할 수 없으면 가장 최근 사업보고서의 1년치. 사업보고서도 없으면 None."""
+        rows = self.rows.get(code) or []
+        if not rows or _days(rows[-1]["end"], self.day) > LIMIT["kr"]:
+            return None, None
+        by = {r["cq"]: r.get("dv") for r in rows}
+        full = next((by[q] for q in sorted(by, reverse=True) if q.endswith("Q4") and by[q]), None)
+        q = rows[-1]["cq"]
+        now, before = by[q], by.get(f"{int(q[:4]) - 1}{q[4:]}")
+        if not q.endswith("Q4") and now and before:
+            return now[0] + now[1] - before[0], full
+        return full[0] if full else None, full
+
     def _quarter(self, code, k):
         """(분기 끝, 그 분기 값, 한 해 전 값) — 한국은 보고서보다 먼저 나온 잠정실적이 있으면 그것."""
         rows = self._series(code, k)
@@ -290,7 +313,7 @@ class Facts:
             per, g = self.value(code, "per"), self.value(code, "grow")
             return per / g if per and g and g > 0 else None
         if name == "dup":
-            d = [s4(code, "div", back, zero=True) for back in (0, 4, 8)]
+            d = (self._paid(code)[1] or [None]) if self.m == "kr" else [s4(code, "div", back, zero=True) for back in (0, 4, 8)]
             if None in d or not all(d):
                 return 0
             return int(d[0] > d[1]) + int(d[0] > d[1] > d[2])
@@ -313,7 +336,7 @@ class Facts:
                 f = self.board.file(code) or {}
                 got = [per for ex, per in f.get("dv") or [] if 0 <= _days(ex, self.day) < 365]
                 return sum(got) / f["c"] * 100 if f.get("c") else None
-            div = s4(code, "div", zero=True)
+            div = self._paid(code)[0]
             return div / cap * 100 if div is not None else None
         raise ValueError(f"모르는 값 이름: {name}")
 

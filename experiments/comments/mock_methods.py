@@ -2,7 +2,7 @@
 
     python experiments/comments/mock_methods.py   → output/mock_methods.html
 
-한 파일에 두 화면: 목록(묶음 넷 · 투자법 30줄 — 이름(옆에 작은 회색으로 만든 사람) · 한 줄 규칙 · 꼬리표(매매 횟수 · 손절 기준) · 그 투자법을 쓰는 Newfact 가상 투자자) → 줄을 누르면 투자법 한 페이지(#Newfact 가상 투자자 id).
+한 파일에 두 화면: 목록(맨 위 그림 · 머리 글 · 묶음 셋(탭) · 투자법 30줄 — 왼쪽에 투자법 그림 · 이름(옆에 작은 회색으로 만든 사람) · 한 줄 규칙) → 줄을 누르면 투자법 한 페이지(#Newfact 가상 투자자 id).
 투자법 한 페이지 = 30개 모두 이어 읽는 글: 정의 문단 → 한 줄 요약 → 어떻게 시작됐을까 → (재는 법) → 어떻게 매수하고 매도할까 → 왜 → 캐릭터 한마디 → 견주어 볼 질문 → 언제, 왜 힘들어질까 → 모의투자에는 이렇게 적용합니다
 → `한눈에 보는 모의투자 규칙` 카드 아홉 칸 → 이 투자법을 쓰는 Newfact 가상 투자자 → 더 공부하기 → 자료 및 출처(강좌 `자료 및 한계` 꼴).
 Newfact 가상 투자자의 성적은 싣지 않는다(성적은 Newfact 가상 투자자 페이지 · 순위표).
@@ -33,13 +33,12 @@ PERSONA_PAGE = "mock_personas_intro.html"   # 자기소개 글 페이지
 CSS = """<style>
 .pm-sum,.pm-sum *,[data-course-char],[data-course-char] *{word-break:keep-all !important;}   /* 강조 카드 = 낱말 단위 줄바꿈 */
 .pc-text h2,.pc-text h2 span{word-break:keep-all !important;}   /* 소제목도 낱말 단위 */
+.pc-text h2 img[width="43"]{position:relative;top:-3px;}   /* 막대 그래프 소제목 아이콘(43px)만 3px 위로 — 글자보다 내려가 보임 */
 .pc-one [data-course-char]{flex-direction:row-reverse;}   /* 캐릭터 = 오른쪽 */
 .pc-one [data-course-char] > span:last-child{padding-left:8px;}
 .pc-text p,.pm-cr p,.mc-c span{word-break:normal !important;}   /* 본문 · 규칙 카드 · 그래프 설명 = 글자 단위 줄바꿈 */
-.pm-g{margin:36px 0 0;font-size:19px;line-height:28px;font-weight:700;color:#111;}
-.pm-g:first-of-type{margin-top:24px;}
-.pm-gs{margin:4px 0 0;font-size:15px;line-height:22px;color:#6B7280;}
-.pm-g + .pm-gs + .pc-row{border-top:1px solid #E2E8F0;margin-top:12px;}
+.pm-gs{margin:0;font-size:15px;line-height:22px;color:#6B7280;}
+.pm-gs + .pc-row{border-top:1px solid #E2E8F0;margin-top:12px;}
 .pm-who{display:block;margin:16px 0 0;padding:0 14px;border:1px solid #E2E8F0;border-radius:10px;color:inherit !important;text-decoration:none !important;-webkit-tap-highlight-color:transparent;}
 .pm-wt{display:flex;align-items:center;gap:10px;padding:12px 0;}
 .pm-who .pc-av{width:44px;height:44px;font-size:18px;}
@@ -52,8 +51,8 @@ CSS = """<style>
 .pm-who i{flex:none;font-style:normal;font-size:14px;line-height:20px;color:#6B7280;}
 .pm-title{margin:0 0 18px;padding:24px 0 0;font-family:var(--sans);font-size:32px;line-height:42px;font-weight:800;color:#111;word-break:keep-all;}   /* 강좌 글 제목(render_course.title_block)과 같은 글꼴 · 굵기 — 크기만 26 → 32(리포트 글꼴은 800 이 덜 굵게 나온다) */
 .pc-list .pc-name b{display:block;word-break:keep-all;}
+.pm-th{flex:none;display:block;width:128px;height:72px;margin-top:4px;border-radius:10px;background-color:#F1F5F9;background-size:cover;background-position:50% 50%;}   /* 투자법 그림 전체(16:9) — 줄 왼쪽 */
 .pm-by{display:inline-block;margin-right:8px;white-space:nowrap;font-size:13px;line-height:18px;font-weight:400;color:#6B7280;}
-.pm-ph{display:inline-block;}   /* 쉼표까지 한 덩이 — 한 줄에 다 들어가면 그대로, 길면 쉼표 뒤에서 줄바꿈 */
 .pm-ck{display:flex;align-items:flex-start;gap:8px;padding-left:6px;}
 .pm-ck > img{flex:none;margin-top:7px !important;}
 .pm-ck > p{flex:1;min-width:0;padding-left:0 !important;}
@@ -68,17 +67,9 @@ CSS = """<style>
 .pm-cr p{margin:0;font-size:16px;line-height:25px;color:#111;word-break:keep-all;}
 </style>"""
 
-STOP_TAG = {"있음": "손절 기준 있음", "없음": "손절 기준 없음", "다른 기준": "가격이 아닌 기준으로 매도"}
-
-
 def load(name):
     with open(os.path.join(HERE, name), encoding="utf-8") as f:
         return json.load(f)
-
-
-def phrases(htm):
-    """짧은 강조 문장 — 쉼표까지를 한 덩이로 묶는다(`.pm-ph`). 숫자 속 쉼표(1,250)는 그대로."""
-    return " ".join(f'<span class="pm-ph">{x}</span>' for x in re.sub(r", ", ",\n", htm).split("\n")) if ", " in htm else htm
 
 
 def study_urls():
@@ -91,10 +82,21 @@ def by_html(m):
     return f'&nbsp; <span class="pm-by">{esc(m["by"])}</span>' if m.get("by") else ""
 
 
-def row(m, p):
-    """목록 한 줄 — Newfact 가상 투자자 그림 · 투자법 이름 · 한 줄 규칙 · Newfact 가상 투자자 이름. 줄 전체가 그 투자법 한 페이지로."""
-    return (f'<a class="pc-row" href="#{esc(m["id"])}">{MP.persona_avatar(p)}<div class="pc-name"><b>{esc(m["name"])}{by_html(m)}</b>'
-            f'<em>{phrases(MCH.updown(esc(m["one"]), 15))}</em><small>매매 {esc(m["freq"])} · {STOP_TAG[m["stop"]]} · {esc(p["name"])}</small></div></a>')
+def pic(m):
+    """목록 한 줄의 투자법 그림(output/methods/<id>.webp). 그림이 아직 없으면 빈 회색 칸."""
+    bg = f' style="background-image:url(methods/{esc(m["id"])}.webp);"' if scene_html(m) else ""
+    return f'<span class="pm-th"{bg}></span>'
+
+
+def hero():
+    """목록 맨 위 그림(output/methods/list.webp) — 투자법 페이지의 그림과 같은 틀."""
+    return '<div class="pc-scene"><img src="methods/list.webp" alt="" class="is-on"></div>'
+
+
+def row(m):
+    """목록 한 줄 — 왼쪽에 투자법 그림 · 투자법 이름(옆에 만든 사람) · 한 줄 규칙. 줄 전체가 그 투자법 한 페이지로."""
+    return (f'<a class="pc-row" href="#{esc(m["id"])}">{pic(m)}<div class="pc-name"><b>{esc(m["name"])}{by_html(m)}</b>'
+            f'<em>{MCH.updown(esc(m["one"]), 15)}</em></div></a>')
 
 
 def dress_text(htm):
@@ -104,19 +106,18 @@ def dress_text(htm):
 
 
 SUM_CHAR = {"하락이": "상승이", "상승이": "분석이", "분석이": "하락이"}   # 글 안 캐릭터 카드가 하락이면 요약 카드는 상승이 — 한 페이지에 같은 캐릭터가 두 번 나오지 않게 번갈아
-# 요약 카드 포즈 = 묶음이 하는 일: 회사를 견줘 고름 = 견주기(분석이는 공책) · 가격 흐름을 따름 = 위 가리킴(분석이는 깃발) · 나누고 맞춤 = 바구니(분석이는 블록). 하락이 새 포즈는 아직 없음. 돋보기 포즈는 쓰지 않는다(눈이 어긋나 보임)
-SUM_POSE = {"value": {"상승이": "견주기", "하락이": "말하기", "분석이": "공책"}, "price": {"상승이": "위가리킴", "하락이": "그래프판", "분석이": "깃발"},
-            "alloc": {"상승이": "바구니", "하락이": "점검표", "분석이": "블록"}}
+# 요약 카드 포즈 = 묶음이 하는 일: 회사를 견줘 고름 = 견주기 · 상자 · 공책 / 가격 흐름을 따름 = 달려감 · 멈춤 · 깃발 / 나누고 맞춤 = 물 주기 · 방패 · 블록. 돋보기 포즈는 쓰지 않는다(눈이 어긋나 보임)
+SUM_POSE = {"value": {"상승이": "견주기", "하락이": "상자", "분석이": "공책"}, "price": {"상승이": "달려감", "하락이": "멈춤", "분석이": "깃발"},
+            "alloc": {"상승이": "물주기", "하락이": "방패", "분석이": "블록"}}
 # 글 안 한마디 카드 포즈 — 30편이 모두 같지 않게 투자법 차례대로 돌려 쓴다(글 파일은 안 고침)
-BODY_POSE = {"상승이": ("말하기", "엄지", "지시봉", "달력"), "하락이": ("말하기", "지시봉"), "분석이": ("설명", "책", "퍼즐")}
+BODY_POSE = {"상승이": ("말하기", "달력", "올려다봄", "지시봉"), "하락이": ("말하기", "팔짱", "기다림", "지시봉"), "분석이": ("설명", "책", "퍼즐")}
 CHAR_FIT = {"상승이": 0.85, "하락이": 0.95}   # 카드 속 캐릭터 크기 — 상승이 15% · 하락이 5% 작게(강좌 기본 113 → 96 · 107)
-FULL_POSE = ("상승이-견주기", "상승이-달력", "상승이-바구니", "상승이-위가리킴", "상승이-엄지")   # 새 포즈는 몸이 길쭉해 줄이지 않고 기본 크기 그대로
 # 요약 문장에서 색을 넣는 곳(진한 주황 `!!`) — 무엇을 고르는지. 문장은 methods.json `one` 그대로
 SUM_KEY = {
     "char-25": "주가가 낮은 회사 열 곳", "char-11": "이익을 많이 남기는 회사", "char-13": "자본을 잘 굴리면서 가격이 낮은 회사 열 곳", "char-04": "매출총이익이 큰 회사",
     "char-27": "매출이 가장 빠르게 느는 회사", "char-19": "이익이 느는 속도에 견줘 주가가 낮은 회사 열 곳", "char-18": "점수를 매겨 높은 회사 열 곳", "char-22": "배당을 많이 주는 회사 열 곳",
     "char-17": "배당을 2년 이어서 늘린 회사", "char-09": "자기 회사 주식을 많이 매수한 회사 열 곳", "char-03": "영업이익이 한 해 전보다 늘어난 회사", "char-12": "5% 넘게 올라간 종목",
-    "char-16": "미국 기술 업종의 큰 회사 다섯 곳만", "char-02": "지수보다 가장 많이 앞선", "char-08": "200일 평균 위면 주식을 보유", "char-29": "더 많이 상승한 나라의 지수",
+    "char-16": "미국 기술 업종의 큰 회사 다섯 곳만", "char-02": "지수보다 가장 많이 앞선 한국 · 미국 다섯 종목씩", "char-08": "200일 평균 위면 주식을 보유", "char-29": "더 많이 상승한 나라의 지수",
     "char-26": "20일 평균이 60일 평균 위로 가면 매수", "char-24": "1년 최고가 바로 아래", "char-28": "다섯 칸을 모두 통과한 종목만", "char-06": "최고가 근처에서 거래량이 붙은 종목",
     "char-07": "자금이 가장 많이 들어온 두 업종", "char-05": "과매도인 종목", "char-15": "주식은 자산의 30%", "char-23": "펀드 둘에 절반",
     "char-30": "한국과 미국의 지수를 절반씩", "char-10": "70%는 지수에", "char-01": "같은 금액을 매수", "char-20": "모자라면 매수하고 넘치면 매도",
@@ -125,8 +126,8 @@ SUM_KEY = {
 
 
 def fit_char(htm, name):
-    """캐릭터 카드 그림을 CHAR_FIT 만큼 줄인다(정수 px). name = `상승이-말하기` 꼴 — FULL_POSE 는 그대로."""
-    base, px = RC.CHAR_PX["line"], round(RC.CHAR_PX["line"] * (1 if name in FULL_POSE else CHAR_FIT.get(name.split("-")[0], 1)))
+    """캐릭터 카드 그림을 CHAR_FIT 만큼 줄인다(정수 px). name = `상승이-말하기` 꼴."""
+    base, px = RC.CHAR_PX["line"], round(RC.CHAR_PX["line"] * CHAR_FIT.get(name.split("-")[0], 1))
     return htm.replace(f'width="{base}" height="{base}" style="display:block;width:{base}px;height:{base}px;', f'width="{px}" height="{px}" style="display:block;width:{px}px;height:{px}px;')
 
 
@@ -185,6 +186,19 @@ BACK_JS = """<script>
 document.addEventListener('click',function(e){   /* 머리 줄 화살표 = 투자법 페이지에서는 목록으로 */
   if(e.target.closest&&e.target.closest('.pr-back')&&document.querySelector('.pc-one.is-on')){e.preventDefault();e.stopImmediatePropagation();location.hash='';}
 },true);
+(function(){   /* 목록도 그림이 맨 위 — 머리 줄 구분선 없음 */
+  function hero(){if(!document.querySelector('.pc-one.is-on'))document.body.classList.add('pc-hero');}
+  window.addEventListener('hashchange',hero);hero();
+  /* 묶음 탭 — 테마 표준 탭과 같은 모양 · 고정 자리. 테마 코드는 본문 h2 를 모두 탭으로 옮겨 투자법 글이 섞이므로 여기서 따로 바꾼다 */
+  var list=document.querySelector('.pc-list'),wrap=list.querySelector('.rt-tabs-wrap'),bs=[].slice.call(wrap.querySelectorAll('.rt-tab')),ps=[].slice.call(list.querySelectorAll('.rt-panel'));
+  function top(){var h=document.querySelector('.pr-sticky'),t=h?Math.round(h.getBoundingClientRect().height):0;wrap.style.top=t+'px';return t;}
+  function stuck(){wrap.toggleAttribute('data-stuck',window.scrollY>0&&wrap.getBoundingClientRect().top<=(parseFloat(wrap.style.top)||0)+0.5);}
+  setTimeout(top,0);window.addEventListener('load',top);window.addEventListener('resize',top);window.addEventListener('scroll',stuck,{passive:true});
+  bs.forEach(function(b,i){b.addEventListener('click',function(){
+    bs.forEach(function(x,j){x.setAttribute('aria-selected',String(i===j));ps[j].hidden=i!==j;});
+    var t=top();if(wrap.getBoundingClientRect().top<=t+1)window.scrollTo(0,Math.max(0,ps[i].getBoundingClientRect().top+window.pageYOffset-t-wrap.offsetHeight-14));
+  });});
+})();
 </script>"""
 
 
@@ -219,10 +233,12 @@ def one(m, p, doc, urls, turn=0):
 
 def body(doc, people, urls):
     by_id = {p["id"]: p for p in people}
-    lst = []
-    for g in doc["groups"]:
-        ms = [m for m in doc["methods"] if m["group"] == g["key"]]   # 묶음 안 = 글 원본에 적은 차례(가까운 투자법끼리 이웃)
-        lst.append(f'<div class="pm-g">{esc(g["name"])}</div><p class="pm-gs">{esc(g["say"])}</p>' + "".join(row(m, by_id[m["id"]]) for m in ms))
+    tabs = panels = ""   # 묶음 셋 = 탭(테마 표준 탭 모양 .rt-tab). 묶음 안 = 글 원본에 적은 차례(가까운 투자법끼리 이웃)
+    for i, g in enumerate(doc["groups"]):
+        tabs += f'<button class="rt-tab" type="button" role="tab" aria-selected="{str(i == 0).lower()}">{esc(g["tab"])}</button>'
+        rows = "".join(row(m) for m in doc["methods"] if m["group"] == g["key"])
+        panels += f'<div class="rt-panel" role="tabpanel"{" hidden" if i else ""}><p class="pm-gs">{esc(g["say"])}</p>{rows}</div>'
+    lst = f'{hero()}<p class="pc-top">{esc(doc["top"])}</p><div class="rt-tabs-wrap"><div class="rt-tabs" role="tablist">{tabs}</div></div>{panels}'
     seen, ones = {}, []
     for m in doc["methods"]:
         who = body_char(m)
@@ -230,7 +246,7 @@ def body(doc, people, urls):
         seen[who] = seen.get(who, 0) + 1
     ones = "".join(ones)
     return (f'<div class="pc-wrap" data-design="2" style="font-family:var(--report-font);">{MP.CSS}{CSS}<style>{MCH.CSS}</style>'
-            f'<p class="pc-top">{esc(doc["top"])}</p><div class="pc-list">{"".join(lst)}</div>{ones}{MP.JS}{BACK_JS}'
+            f'<div class="pc-list">{lst}</div>{ones}{MP.JS}{BACK_JS}'
             '<style>.post-shell .post-nav,.post-shell.ends-text .post-nav{border-bottom:0 !important;}</style></div>')
 
 

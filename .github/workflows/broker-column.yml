@@ -1,5 +1,7 @@
 # 증권사 리포트 칼럼 — 후보 · 자동 고르기 · 초안 · 발행 (사람 손질 없음, 12-12)
 #
+# 예약 발행 멈춤 — 예약 실행은 재료 묶기(material)만 한다. 후보 · 초안 · 발행은 손 실행(scheduled = false)에서만.
+#
 # 세 가지 실행(mode):
 #   candidates — 화 · 금 07:00 KST(Worker) · 지난 14일 리포트로 재료 묶기 → 후보 2 ~ 3개(Gemini 3.1 lite 1회) → 재료 점수가 가장 큰 후보를 자동으로 `대기`
 #   pick       — 자동으로 고른 번호를 사람이 바꿀 때만(AI 0)
@@ -98,7 +100,12 @@ jobs:
           CTX="--kr-facts $SRC/kf/kr/facts --us-news $SRC/nr/records/quick --broker-tg $SRC/kr/experiments/kr-stocks/data/broker_tg.json --media"
           UB=$(ls $SRC/nv/experiments/nvda-report/output/state/radar/records/broker/*.jsonl 2>/dev/null | tr '\n' ' ')
           [ -n "$UB" ] && CTX="$CTX --us-broker $UB"
-          case "${{ inputs.mode }}" in
+          MODE="${{ inputs.mode }}"
+          # 예약 실행은 초안 · 발행을 하지 않는다 — 화 · 금 07:00 은 재료만 남기고(AI 0), 초안 시도 칸은 바로 끝난다. 손 실행은 모두 그대로
+          if [ "${{ inputs.scheduled }}" = true ]; then
+            case "$MODE" in candidates) MODE=material ;; slot) echo "예약 초안 · 발행 멈춤"; exit 0 ;; esac
+          fi
+          case "$MODE" in
             candidates) python $D candidates --state "$STATE/broker-column" --reports $SRC/br/reports/*.jsonl --claims $SRC/br/claims/*.jsonl \
                           --flows $SRC/kr/experiments/kr-stocks/data/flows.json $CTX ;;
             material)   python $D material --state "$STATE/broker-column" --reports $SRC/br/reports/*.jsonl --claims $SRC/br/claims/*.jsonl \

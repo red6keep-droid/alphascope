@@ -186,7 +186,9 @@ def details(cache_dir, syms, bar_day, earn):
     plan.sort()   # 아직 아무것도 없는 종목부터
     jobs = plan[:BUDGET["detail"]]
     import expect as EX
+    import yahoo_asia
     import yfinance as yf
+    yahoo_asia.use_for_yfinance()   # 앞의 일봉 받기(yf.download)가 세션을 기본 서버로 되돌려 놓는다 — 증권사 변경 표는 아시아 서버만 최신
 
     def one(j):
         """정식 collect_extra._one 과 같은 함수들 — 기업 정보에는 주식 수(시총 = 주식 수 × 종가, 시총 호출 0)를 덧붙인다."""

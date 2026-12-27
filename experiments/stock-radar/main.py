@@ -46,6 +46,9 @@ def record_broker(a, today):
     except (OSError, ValueError):
         done = set()
     rows, filled = [], []
+    if any(s["sym"] not in done for s in a["stocks"]):   # 첫 담기가 있을 때만 야후를 부른다
+        import yahoo_asia
+        yahoo_asia.use_for_yfinance()
     for s in a["stocks"]:
         sym, name = s["sym"], s.get("name")
         rows += stock_records.broker_rows(sym, name, s.get("broker"), today)

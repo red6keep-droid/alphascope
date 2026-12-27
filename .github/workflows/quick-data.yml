@@ -213,6 +213,7 @@ jobs:
           FINNHUB_API_KEY: ${{ secrets.FINNHUB_API_KEY }}
           DART_API_KEY: ${{ secrets.DART_API_KEY }}
           FRED_API_KEY: ${{ secrets.FRED_API_KEY }}
+          EDGAR_USER_AGENT: ${{ secrets.EDGAR_USER_AGENT }}   # SEC 공시 목록 · 분기 매출(full_us.edgar · sec_tables) — 없으면 SEC 가 403 으로 거절해 지난 값만 남는다
           YTB_FIRESTORE_KEY: ${{ secrets.YTB_FIRESTORE_KEY }}   # 방송 줄 · 방송 의견 (media_feed, 정식과 같은 읽기 전용 키) — 없으면 그 칸 없이
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}   # 기업 소개(company_intro) — Gemini lite 하루 25회까지, 한도면 다음 날
           KIS_NEED_OUT: /tmp/kis_need.json   # 한국 마지막 봉 대조 = 네이버, 네이버도 못 받은 종목만 → 잡 끝 한국투자증권 확인

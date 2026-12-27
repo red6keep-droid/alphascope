@@ -29,6 +29,12 @@ import ops_log  # noqa: E402,F401  — 운영 기록 (experiments/ops_log.py, 20
 import record_store  # noqa: E402  — 신호 누적 (experiments/record_store.py, 2026-10-22). statements.jsonl 은 30일만 남아 신호는 따로 쌓는다
 
 
+def _record_headlines(state_dir, radar, narrative):
+    """서술 뒤 — 같은 발언 기록 줄을 한국어 헤드라인(headline_ko)까지 넣어 다시 쓴다((date, id) 가 같으면 바뀐다). 서술이 없으면 앞서 쓴 줄 그대로."""
+    if state_dir and (narrative or {}).get("cards"):
+        record_store.append(state_dir, "issues", record_store.radar_rows(radar, render_html.today_kst(), narrative["cards"])[1])
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--state", help="상태 폴더 (statements.jsonl)")
@@ -64,7 +70,7 @@ def main():
     print("[5/7] 서술")
     if radar["event_count"] and not a.no_llm:
         import narrate
-        narrate.narrate()
+        _record_headlines(a.state, radar, narrate.narrate())
     print("[6/7] 렌더"); render_html.render()
     print("[7/7] 게시" + ("" if a.publish else " — dry-run")); publish.publish(do_publish=a.publish)
     import stock_mentions   # 종목 페이지 · 미국 증시 리포트용 발언 — 게시 뒤(그 글 주소를 `○○ 발언 더 보기` 에 쓴다, P371). 상태 폴더 → radar-state
@@ -127,20 +133,20 @@ def madmoney_update(conn, a, state_file):
             json.dump(morning, f, ensure_ascii=False, indent=1)   # 상태 저장 단계가 아침 것을 그대로 다시 쓰게
         return
     print(f"[madmoney-only] 새 매드머니 신호 {len(new_ids)}개")
-    if a.state:
-        _v, _i = record_store.radar_rows(radar, render_html.today_kst())
-        record_store.append(a.state, "verdicts", _v)
-        record_store.append(a.state, "issues", _i)
     narrative_path = os.path.join(config.OUTPUT_DIR, "narrative.json")
     try:
         with open(os.path.join(sd, "narrative.json"), encoding="utf-8") as f:
             reuse = json.load(f)
     except (OSError, ValueError):
         reuse = None
+    if a.state:
+        _v, _i = record_store.radar_rows(radar, render_html.today_kst(), (reuse or {}).get("cards"))   # 아침 카드의 헤드라인은 그대로
+        record_store.append(a.state, "verdicts", _v)
+        record_store.append(a.state, "issues", _i)
     print("[3/5] 서술 (새 카드만)")
     if not a.no_llm:
         import narrate
-        narrate.narrate(reuse=reuse)
+        _record_headlines(a.state, radar, narrate.narrate(reuse=reuse) or reuse)
     elif reuse:
         with open(narrative_path, "w", encoding="utf-8") as f:
             json.dump(reuse, f, ensure_ascii=False, indent=1)

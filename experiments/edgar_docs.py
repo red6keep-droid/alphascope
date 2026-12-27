@@ -97,13 +97,19 @@ def short_name(s):
     return re.sub(r"[\s,.]+", "", s)
 
 
+OWN_SUB = re.compile(r"^[^“”]{0,120}wholly[- ]owned subsidiary of", re.I)
+BUYER_IS_OTHER = re.compile(r"\bwith [^“”]{3,200}\(\s*(?:the )?“\s*(?:Buyer|Purchaser)\s*”")   # 계약 상대가 사는 쪽 = 우리 회사는 파는 쪽(DTE 11-05)
+
+
 def party_of(text, commas=False):
-    """`with X` · `and X`(commas = 계약 당사자 나열의 `, X` 도) 꼴 이름 중 합병용 자회사 · 회사 자신 · 대주단이 아닌 첫 이름."""
+    """`with X` · `and X`(commas = 계약 당사자 나열의 `, X` 도) 꼴 이름 중 합병용 자회사 · 회사 자신 · 대주단이 아닌 첫 이름.
+    이름 바로 뒤가 `… wholly owned subsidiary of` 면 합병하려고 세운 자회사라 상대로 보지 않는다(TPL 11-23)."""
     pat = r"(?:\b(?:with|and) (?:(?:each of|among) )?" + (r"|, " if commas else "") + r")" + NAME
     for m in re.finditer(pat, text):
         n = m.group(1).strip(" ,")
         role = text[m.end(1): m.end(1) + 60]
-        if not SUB.search(n) and not BAD.search(n) and len(short_name(n)) > 2 and not re.search(r"“\s*(?:Purchaser|Buyer|Parent|Seller)", role):
+        if not SUB.search(n) and not BAD.search(n) and len(short_name(n)) > 2 and not re.search(r"“\s*(?:Purchaser|Buyer|Parent|Seller)", role) \
+                and not OWN_SUB.search(text[m.end(1): m.end(1) + 200]):
             return n
     return None
 
@@ -115,6 +121,12 @@ def self_names(body):
     if not m or re.match(r"\s*(?:Merger|Purchase|Credit|Agreement)", m.group(1)) or m.group(1).strip() in ("Purchaser", "Buyer"):
         return {"company"}
     return {short_name(x).lower() for x in m.groups() if x} - {""}
+
+
+def is_self(party, body):
+    """찾은 상대 이름이 공시를 낸 회사 자신인가 — 이름 바로 뒤 정의(`Texas Pacific Land Corporation … (“TPL”)`)가 회사 자신을 가리키는 이름이면 참."""
+    m = re.search(re.escape(party) + r"[^“”]{0,60}\(\s*(?:the )?“\s*([^”]{1,40}?)\s*”", body[:600])
+    return bool(m) and short_name(m.group(1)).lower() in self_names(body)
 
 
 def target_side(body, key):
@@ -155,10 +167,12 @@ def item_101(sec):
     f = {"kind": kind, "agreement": agr[:160]}
     if kind == "합병 · 인수":
         f["party"] = party_of(agr) or party_of(agr, commas=True) or party_of(body[:1500])
+        if f["party"] and is_self(f["party"], body):
+            f["party"] = None
         f["key"] = short_name(f["party"]) or None
         sale = re.search(r"\b(?:sell|sale of|divest\w*|dispose)\b", agr + body[:1200], re.I) and not re.search(r"\b(?:acquire|acquisition of|purchase from)\b", agr, re.I)
         target = target_side(body[:6000], f["key"])
-        if sale and not target:
+        if (sale or BUYER_IS_OTHER.search(agr)) and not target:
             f["kind"] = "매각"
             return f, None, "원문:매각 대가 · 쓰임", ("A8-3 자산 매각",)
         f["side"] = "당하는 쪽" if target else "하는 쪽"

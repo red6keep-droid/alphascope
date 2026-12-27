@@ -4,7 +4,7 @@
     python experiments/my-stocks/publish_my_page.py --dry     # 본문만 만들어 보기 (output/my_page.html)
     python experiments/my-stocks/publish_my_page.py           # Blogger 에 올리기 (처음 한 번 + 스크립트 · 디자인을 고칠 때만)
 
-본문 = my_page.js(화면 · 저장 · 계산) + my_report.js(투자 분석) + 종목 모아보기의 stock_lists.js(관심 종목 탭) + candle_chart.js(봉차트).
+본문 = page_kit.js(공용 조각) + my_page.js(화면 · 저장 · 계산) + my_report.js(투자 분석) + 종목 모아보기의 stock_lists.js(관심 종목 탭) + candle_chart.js(봉차트).
 디자인 조각(카드 · 버튼 · 빈 화면 · 추가 창 · 확인 창)은 확정 목업의 함수로 그려 window.NF_MY_K 로 넣는다 — 목업과 화면이 갈라지지 않게.
 그림은 img.newfact.app/my/ (img_store.py 가 올림). 이 페이지는 AI · 서버 호출이 없고, Blogger 쓰기는 고칠 때 한 번뿐이다.
 """
@@ -21,6 +21,8 @@ import design_kit as dk  # noqa: E402
 import mock_invest_report as IR  # noqa: E402
 import mock_my_page as MY  # noqa: E402
 import publish_stock_lists_page as SL  # noqa: E402
+sys.path.append(os.path.join(EXP, "news-posts"))
+import mock_kr_facts_page as KP  # noqa: E402  내 보유 종목 뉴스 팝업 = Newfact 브리핑(날짜별 페이지) 팝업과 같은 꼴(POP_CSS · 줄 행간)
 
 MS, MI = MY.MS, MY.MI
 KEY, TITLE = "my", "MY"   # 주소 /p/my.html
@@ -101,6 +103,9 @@ def kit(mock):
         "보유 종목 · 관심 종목 · 홈 첫 화면 · 매수 · 매도 기록이 지워집니다.", "지운 내용은 되돌릴 수 없습니다.", "댓글은 계정에 남습니다."], "모두 지우기", True)
     pops["logout"] = MY.confirm_pop("logout", "로그아웃할까요?", "up_walk", [
         "이 브라우저에 적어 둔 보유 종목 · 관심 종목은 그대로 남습니다.", "댓글은 다시 로그인하면 이어집니다."], "로그아웃")
+    # 저장 알림창 — 확인 창과 같은 꼴에 버튼 하나(`확인`). %T% = 알릴 말(my_page.js say)
+    pops["saved"], n = re.subn(r'<button class="cv-tno"[^>]*>취소</button>|<ul [^>]*></ul>', "", MY.confirm_pop("saved", "%T%", "down_thumb", [], "확인"))
+    assert n == 2 and pops["saved"].count("%T%") == 1, "저장 알림창이 어긋남"
     bell = re.search(r"BELL='(.*?)';", MY.HOLD_JS, re.S).group(1).replace("\\'", "'")
     gray = "border:1px solid #D5DAE0;color:#111;background:#fff;"
     s0 = dk.CHART_SERIES[0]
@@ -111,7 +116,7 @@ def kit(mock):
         "card": dk.CARD_DIR, "dcard": {d: dk.dcard("%T%", d) for d in ("positive", "negative", "neutral")},
         "efold": {d: dk.emph_fold_btn(dk.lighten(dk.CARD_DIR[d][0]), dk.CARD_DIR[d][1]) for d in ("positive", "negative", "neutral")},
         "wcol": MS.WEIGHT_COL, "pastel": dk.BAR_PASTEL, "dir": dk.DIR_FACT, "multi": dk.MULTI, "row": dk.MULTI_ROW, "sep": dk.MULTI_SEP, "lead": dk.SEO_LEAD,
-        "dot": dk.dot_li("%T%", margin="0 0 8px"), "tip": tip(), "excl": dk.excl_note("%T%", margin="8px 0 0"), "fold": dk.fold_btn(),
+        "dot": dk.dot_li("%T%", margin="0 0 8px"), "tip": tip(), "plus": dk.plus_btn(), "popFix": POP_FIX, "excl": dk.excl_note("%T%", margin="8px 0 0"), "fold": dk.fold_btn(),
         "pill": {p: dk.pill("%T%", p, bare=True) for p in ("area", "positive", "negative", "uncertain", "neutral")},
         "foldCard": dk.fold_card("%A%", "%B%", "%L%"), "bell": bell, "iconBtn": MS.ICON_BTN, "whiteBtn": MS.WHITE_BTN,
         "icon": {"edit": MS.icon_svg(MS.EDIT_GLYPH), "trash": MS.icon_svg(MS.TRASH_GLYPH), "close": MS.icon_svg(MS.CLOSE_GLYPH), "cal": MY.CAL_ICON, "chev": MY.CHEV, "gear": MY.GEAR, "my": MY.ICON_MY},
@@ -131,36 +136,45 @@ def kit(mock):
     return k, css_sheet
 
 
+# 내 보유 종목 뉴스 팝업 = Newfact 브리핑 팝업 꼴 — 머리 · 제목 CSS 는 그 페이지 것을 이 페이지 선택자로, 글머리 줄은 종목 페이지 팝업 글(dk.news_pop_body)을 브리핑과 같은 값으로 바꾼다(my_page.js 가 K.popFix 로)
+POP_CSS = "".join(r + "}" for r in KP.POP_CSS.split("}") if r and ".news-pop" in r).replace("body:has([data-krfacts])", "body:has(#nf-my)")
+POP_FIX = [[f"padding-left:{dk.POP_LI_PAD}px;", f"padding-left:{dk.POP_LI_PAD + 5}px;"], [f"line-height:{dk.POP_LH}px;color:#333;", f"line-height:{KP.POP_LH}px;color:#333;"],
+           ["margin-top:12px;border-radius:50%", "margin-top:13px;border-radius:50%"]]
+assert POP_CSS.count(".news-pop") == 6, "브리핑 팝업 CSS 가 바뀜"
+
+
 def css(sheet_css):
     pop = "".join(l for l in re.findall(r"[^\n]*\n", MY.mc.CSS) if re.search(r"cv-tdlg|cv-tbtns|cv-tno|cv-tyes", l) and not re.search(r"cv-toast|tdv-|\.tc|\.tt", l)).replace("<style>", "")
-    return (SL.CSS + SL.WATCH_CSS + MY.CONTENT_CSS + MY.HOLD_CSS + MS.WEIGHT_CSS + sheet_css
+    return (SL.CSS + SL.WATCH_CSS + MY.CONTENT_CSS + MY.HOLD_CSS + MS.WEIGHT_CSS + MS.SWIPE_CSS + MS.SWIPE_JS + sheet_css   # 보유 종목 줄 넘겨보기 = 목업과 같은 CSS · 스크립트
             + f"<style>{MS.WHY_RULES}{pop}[data-mi-pop][hidden]{{display:none !important;}}"
               ".mv-lab{font-size:16px;line-height:24px;font-weight:400;color:#333;}details[open]>summary .mv-lab{font-weight:700;color:#111;}"
               "#nf-my .sl-title-day,.sl-title-day[hidden]{display:none !important;}#nf-my details>summary::-webkit-details-marker{display:none;}"
               "#nf-my details[open]>summary .acc-chev{transform:rotate(180deg);}#nf-my details[data-fold]>summary .acc-chev{transform:none;}"
               "#my-posts .comments,html.no-comments body>.comments:not([hidden]){display:block !important;}"   # 테마가 댓글 없는 화면의 .comments 를 숨긴다 — 내가 쓴 글 · 프로필 창은 보이게
+              + POP_CSS +
               "[data-my-who] img,[data-my-who] span{vertical-align:middle;}.ms-sheet input::placeholder{color:#9CA3AF;}</style>")
-
-
-def safe_js(html):
-    """<script> 안의 한글 아닌 특수 글자(· − … ▲ 등) → \\uXXXX. Blogger 가 저장할 때 &#183; 꼴로 바꿔 화면에 그대로 보인다."""
-    def u(m):
-        c = ord(m.group(0))
-        return f"\\u{c:04x}" if c < 0x10000 else f"\\u{0xD800 + (c - 0x10000 >> 10):04x}\\u{0xDC00 + (c - 0x10000 & 0x3FF):04x}"
-    return re.sub(r"(<script>)(.*?)(</script>)", lambda m: m.group(1) + re.sub(r"[^\x00-\x7f\uac00-\ud7a3\u3131-\u318e]", u, m.group(2)) + m.group(3), html, flags=re.S)
 
 
 def body(mock=False):
     k, sheet_css = kit(mock)
-    js = {f: open(os.path.join(d, f), encoding="utf-8").read() for f, d in (("my_report.js", HERE), ("my_page.js", HERE), ("candle_chart.js", EXP), ("stock_lists.js", os.path.join(EXP, "stock-lists")))}
+    js = {f: open(os.path.join(d, f), encoding="utf-8").read() for f, d in (("page_kit.js", EXP), ("my_report.js", HERE), ("my_page.js", HERE), ("candle_chart.js", EXP), ("stock_lists.js", os.path.join(EXP, "stock-lists")))}
     data = json.dumps(k, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
     for f, t in js.items():
         if "</script" in t:
             sys.exit(f"{f} 안에 </script — 본문이 끊긴다")
     # 목록 · 공유 줄 없이(내 것만 보이는 화면) · 본문 뼈대는 my_page.js 가 넣는다 — 테마 탭 장치(글 끝)보다 먼저 돈다
     return (css(sheet_css) + '<span data-no-share="1" hidden></span><div id="nf-my"></div>'
-            + f"\n<script>\nwindow.NF_MY_K={data};\n</script>\n<script>\n{js['candle_chart.js']}\n</script>\n<script>\n{js['my_report.js']}\n</script>\n<script>\n{js['my_page.js']}\n</script>\n"
+            + f"\n<script>\nwindow.NF_MY_K={data};\n</script>\n<script>\n{js['page_kit.js']}\n</script>\n<script>\n{js['candle_chart.js']}\n</script>\n<script>\n{js['my_report.js']}\n</script>\n<script>\n{js['my_page.js']}\n</script>\n"
               f"<script>\n{js['stock_lists.js']}\n</script>\n{dk.TC_POP_JS}")
+
+
+def live_mock(html, path, title):
+    """실제 스크립트로 그리는 목업 — 목업 틀에 테마의 하단 메뉴를 그대로 더해 쓴다. (경로, 쓴 글)."""
+    path = dk.write_mock(html, path, title)
+    pg, idx = open(path, encoding="utf-8").read(), open(os.path.join(EXP, "..", "index.html"), encoding="utf-8").read()
+    pg = pg.replace("</div></main>", "</div></main>" + re.search(r"<nav aria-label='주요 페이지' class='as-tabbar'>.*?</nav>", idx, re.S).group(0), 1)
+    open(path, "w", encoding="utf-8").write(pg)
+    return path, pg
 
 
 def main():
@@ -170,15 +184,12 @@ def main():
     a = ap.parse_args()
     os.makedirs(OUT, exist_ok=True)
     if a.mock:
-        path = dk.write_mock(body(True), os.path.join(OUT, MOCK), TITLE)
-        # 하단 메뉴 = 테마 것 그대로(목업 틀에는 없음). MY 주소만 이 목업으로
-        pg, idx = open(path, encoding="utf-8").read(), open(os.path.join(EXP, "..", "index.html"), encoding="utf-8").read()
-        nav = re.search(r"<nav aria-label='주요 페이지' class='as-tabbar'>.*?</nav>", idx, re.S).group(0)
-        pg = pg.replace("</div></main>", "</div></main>" + nav, 1).replace("path === '/p/my.html'", f"/{MOCK}$/.test(path)").replace("'/p/my.html", f"'{MOCK}")
+        path, pg = live_mock(body(True), os.path.join(OUT, MOCK), TITLE)
+        pg = pg.replace("path === '/p/my.html'", f"/{MOCK}$/.test(path)").replace("'/p/my.html", f"'{MOCK}")
         open(path, "w", encoding="utf-8").write(pg)
         print("[MY] 목업", path)
         return
-    b = safe_js(body())
+    b = dk.safe_js(body())
     left = re.findall(r'(?:\.\./\.\./|["\'(]img/|["\'(]say/)[^"\')\s]{0,60}', b)
     if left:
         sys.exit(f"목업 그림 주소가 남음: {sorted(set(left))[:5]}")
@@ -187,13 +198,7 @@ def main():
     if a.dry:
         return
     import publish_pages as PP
-    import universe as U
-    PP.targets = lambda only=None: [(KEY, TITLE, KEY, f"{U.BLOG}/p/{KEY}.html", BODY)]
-    PP.HASHES = os.path.join(HERE, "data", "page_hashes.json")
-    PP.PAGES_LIVE = os.path.join(HERE, "data", "pages_live.json")
-    PP._body = lambda path: open(path, encoding="utf-8").read()
-    os.makedirs(os.path.join(HERE, "data"), exist_ok=True)
-    sys.exit(0 if PP.publish() else 1)
+    sys.exit(0 if PP.publish_one(KEY, TITLE, BODY, os.path.join(HERE, "data")) else 1)
 
 
 if __name__ == "__main__":

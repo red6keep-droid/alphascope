@@ -7,7 +7,7 @@
   var N, K, TAB = '수익', MK = {}, OPEN = {}, ROOT = null;
   var TABS = ['수익', '매수', '매도', '거래 방식'], SAY = { '수익': 'bars', '매수': 'clip', '매도': 'scope', '거래 방식': 'look' }, NM = { all: '전체', us: '미국', kr: '한국' };
   var NOTE = '#6B7280', C2 = '#94A3B8', TEAL, AF = 60;
-  function esc(t) { return String(t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  var esc = window.NFKit({}).esc;
   function b(t) { return '<b>' + t + '</b>'; }
   function pc(a, c) { return c ? Math.round(a / c * 100) : 0; }
   function avg(a) { return a.length ? a.reduce(function (x, y) { return x + y; }, 0) / a.length : 0; }
@@ -30,6 +30,7 @@
     return out.length > 2 ? fit(out[0]) + '\n' + fit(out[1] + ' ' + out.slice(2).join(' ')) : out.map(fit).join('\n');
   }
   function bars(t, sw, items, fmt, sign, leg) {
+    if (!items.length) return '';   // 그릴 막대가 없으면 빈칸(멈추지 않게)
     var W = Math.max(260, (ROOT.clientWidth || 358) - 26 - 28), n = items.length, all = [], H = 150; items.forEach(function (x) { all = all.concat(x[1]); });
     var hi = Math.max.apply(0, all.concat([0])), lo = Math.min.apply(0, all.concat([0])), rg = hi - lo || 1, top = 22, bot = lo < 0 ? 20 : 4, Y = function (v) { return top + (hi - v) / rg * (H - top - bot); };
     var S = Math.max(W / n, 44, Math.max.apply(0, items.map(function (x) { return Math.max.apply(0, x[0].split('\n').map(wide)) + 2; }))), TW = S * n, k = items[0][1].length, bw = Math.min(34, Math.floor((S - 14) / k)), g = '', lines = 1;
@@ -90,7 +91,7 @@
   /* ───────── 카드 — f(D) → {a 답, t 방향, s 한마디, g [[칸 이름, function (나라) → HTML]]} 또는 null ───────── */
   var CARDS = { '수익': [
     ['지수에 넣었다면 어땠나?', function (D) {
-      var r = {}; ['us', 'kr'].forEach(function (m) { var a = pick(D.lots, m).filter(function (l) { return l.d < N.today(); }).map(lotR).filter(Boolean), s = sum(a, function (x) { return x[0]; }); if (s) r[m] = [(sum(a, function (x) { return x[1]; }) / s - 1) * 100, (sum(a, function (x) { return x[2]; }) / s - 1) * 100, a.length]; });
+      var r = {}; ['us', 'kr'].forEach(function (m) { var a = pick(D.lots, m).filter(function (l) { var bs = bars_(l); return l.d < N.today() && bs.length && bs[bs.length - 1][0] > l.d; }).map(lotR).filter(Boolean), s = sum(a, function (x) { return x[0]; }); if (s) r[m] = [(sum(a, function (x) { return x[1]; }) / s - 1) * 100, (sum(a, function (x) { return x[2]; }) / s - 1) * 100, a.length]; });
       var ms = N.order().filter(function (m) { return r[m]; }); if (!ms.length) return null;
       var hi = ms.filter(function (m) { return r[m][0] >= r[m][1]; }).length, I = { us: 'S&P 500', kr: '코스피' };
       return { a: ms.length > 1 ? ms.map(function (m) { return NM[m] + ' ' + (r[m][0] >= r[m][1] ? '높음' : '낮음'); }).join(' · ') : Math.abs(r[ms[0]][0] - r[ms[0]][1]).toFixed(1) + '%p ' + (hi ? '높음' : '낮음'), t: hi === ms.length ? 'up' : hi ? '' : 'down',
@@ -120,7 +121,7 @@
     }]],
   '매수': [
     ['주로 어떤 이유로 매수했나?', function (D) {
-      var a = D.buys.filter(function (x) { return x.w; }); if (!a.length) return null; var W = K.why.buy, c = W.map(function (w) { return a.filter(function (x) { return x.w === w; }); }), i = 0; c.forEach(function (x, j) { if (x.length > c[i].length) i = j; });
+      var W = K.why.buy, a = D.buys.filter(function (x) { return W.indexOf(x.w) >= 0; }); if (!a.length) return null; var c = W.map(function (w) { return a.filter(function (x) { return x.w === w; }); }), i = 0; c.forEach(function (x, j) { if (x.length > c[i].length) i = j; });
       return { a: W[i], t: '', ms: both(a), s: '가장 자주 고른 이유는 ' + b(W[i]) + '(' + c[i].length + '건)이에요.', g: [function (m, sw) { return g(bars('이유 유형 (단위 : 건)', sw, W.map(function (w, j) { return [w.replace(' ', '\n'), [pick(c[j], m).length], [K.main]]; }), function (v) { return v + '건'; })); },
         function (m, sw) { return g(bars('이유 유형별 수익 난 비율 (단위 : %)', sw, W.map(function (w, j) { var z = pick(c[j], m); return [w.replace(' ', '\n'), [pc(z.filter(function (l) { var r = lotR(l); return r && r[1] > r[0]; }).length, z.length)], [K.main]]; }).filter(function (x, j) { return pick(c[j], m).length; }), function (v) { return v + '%'; })); }] };
     }],
@@ -149,7 +150,8 @@
       return { a: a.length + '번 재매수', t: '', ms: both(a), s: '매도한 종목 가운데 ' + b(a.length + '건') + '을 재매수했어요. 그중 ' + b(d + '건') + '은 매도가보다 비싸게 재매수했어요.', g: [function (m, sw) { var z = pick(a, m), n = function (lo, hi) { return z.filter(function (x) { return x.v >= lo && x.v < hi; }).length; }; return g(bars('재매수 가격, 매도가 대비 (단위 : 건)', sw, [['10% 넘게\n싸게', [n(-1e9, -10)], [K.barDn]], ['0 ~ 10%\n싸게', [n(-10, 0)], [K.barDn]], ['0 ~ 10%\n비싸게', [n(0, 10)], [K.barUp]], ['10% 넘게\n비싸게', [n(10, 1e9)], [K.barUp]]], function (v) { return v + '건'; })) + row('재매수까지', '평균 ' + Math.round(avg(z.map(function (x) { return x.n; }))) + '일', ''); }] };
     }],
     ['손실 난 종목을¶얼마나 오래 들고 있나?', function (D) {
-      var a = N.H().h.map(function (x) { var bs = bars_(x), i = bs.length - 1, p = D.pos[x.m + x.t]; if (i < 1 || !p) return null; var un = bs[i][4] < x.a, k = i; if (un) while (k > 0 && bs[k - 1][4] < x.a) k--; return { m: x.m, un: un, n: un ? days(bs[k][0], bs[i][0]) : 0, held: days(p.d0, N.today()), r: (bs[i][4] / x.a - 1) * 100, max: un && k === 0 }; }).filter(Boolean); if (!a.length) return null;
+      var a = N.H().h.map(function (x) { var bs = bars_(x), i = bs.length - 1, p = D.pos[x.m + x.t]; if (i < 1 || !p || bs[i][0] <= p.d0) return null; var un = bs[i][4] < x.a, k = i; if (un) while (k > 0 && bs[k - 1][0] >= p.d0 && bs[k - 1][4] < x.a) k--;   // 적은 날부터만 센다 · 적은 뒤 새 종가가 없으면 뺀다
+        return { m: x.m, un: un, n: un ? days(bs[k][0], bs[i][0]) : 0, held: days(p.d0, N.today()), r: (bs[i][4] / x.a - 1) * 100, max: un && k === 0 }; }).filter(Boolean); if (!a.length) return null;
       var u = a.filter(function (x) { return x.un; }), n = Math.round(avg(u.map(function (x) { return x.n; })));
       return { a: u.length ? '평균 ' + n + '일째 손실' : '손실 종목 없음', t: u.length ? 'down' : '', ms: u.length ? both(u) : ['all'], s: u.length ? '지금 가진 ' + a.length + '종목 중 ' + b(u.length + '개') + '가 손실 중이에요. 손실 중인 종목은 평균 ' + b(n + '일') + '째 종가가 평균 매수가 아래에 있어요.' : '지금 가진 ' + a.length + '종목은 모두 평균 매수가 위에 있어요.',
         g: u.length ? [function (m, sw) { var z = pick(u, m), all = pick(a, m); return g(bars('종가가 평균 매수가 아래인 날 수 (단위 : 일)', sw, [['가장 짧은\n종목', [Math.min.apply(0, z.map(function (x) { return x.n; }))], [K.cmp]], ['평균', [Math.round(avg(z.map(function (x) { return x.n; })))], [K.barDn]], ['가장 긴\n종목', [Math.max.apply(0, z.map(function (x) { return x.n; }))], [K.cmp]]], function (v) { return v + '일'; })) + row('지금 손실 중인 종목', z.length + '개', '평균 수익률 ' + sgn(avg(z.map(R)))) + row('지금 수익 중인 종목', (all.length - z.length) + '개', '') + note('종가가 지금 평균 매수가 아래로 내려간 뒤 이어진 날입니다. 이 페이지에 적기 전의 날도 들어갑니다.'); }] : [] };
@@ -181,13 +183,14 @@
   function say(t, tone) { return '<li style="list-style:none;margin:6px 0 12px;">' + K.say.replace('%I%', K.sayImg.replace('%D%', tone === 'down' ? 'down' : 'up').replace('%K%', SAY[TAB])).replace('%T%', function () { return t; }) + '</li>'; }
   function draw() {
     if (!ROOT) return; var H = N.H(); if (!H.h.length && !H.log.length) { ROOT.innerHTML = K.noReport; return; }
-    var D = data(), n = 0, body = CARDS[TAB].map(function (c) {
+    var D = data(), n = 0, MIN = 3, cnt = { '매수': D.buys.length, '매도': D.sells.length }, low = cnt[TAB] != null && cnt[TAB] < MIN, body = low ? '' : CARDS[TAB].map(function (c) {   // 매수 · 매도 탭 = 그 거래를 3번 이상 적은 뒤에만 카드(한두 번으로는 분석이 안 됨)
       var o = null; try { o = c[1](D); } catch (e) { console.error('[MY 분석]', c[0], e); } if (!o) return ''; n++;
       var id = TAB + c[0], op = OPEN[id] === undefined ? n === 1 : OPEN[id], ms = o.ms || ['all'];
-      var li = say(o.s, o.t) + o.g.map(function (f, i) { var key = c[0] + '|' + i, on = ms.indexOf(MK[key]) >= 0 ? MK[key] : ms[0]; return f(on, btns(key, ms, on)); }).join('');
+      var li = say(o.s, o.t) + o.g.map(function (f, i) { var key = c[0] + '|' + i, on = ms.indexOf(MK[key]) >= 0 ? MK[key] : ms[0]; try { return f(on, btns(key, ms, on)); } catch (e) { console.error('[MY 분석 그림]', c[0], e); return ''; } }).join('');   // 그림 하나가 틀려도 탭 전체가 멈추지 않게
       return K.q[o.t || 'flat'].replace('%T%', c[0].replace(/,?¶/g, '\n').split('\n').map(function (l) { return l.split(' ').map(function (w) { return '<span style="white-space:nowrap;">' + w + '</span>'; }).join(' '); }).join('<br>')).replace('%A%', esc(o.a)).replace('%G%', K.qi[c[0]]).replace('<details', '<details data-rq="' + esc(id) + '"').replace('%L%', function () { return li; }).replace(/<details([^>]*?) open/, '<details$1').replace('<details', op ? '<details open' : '<details');
     }).join('');
-    ROOT.innerHTML = N.sw('data-rt', TABS.map(function (t) { return [t, t]; }), TAB, '투자 분석').replace('class="mkt-tabs', 'style="margin:16px 0 12px;" class="mkt-tabs') + (body || '<p style="font-size:14px;line-height:22px;color:' + NOTE + ';text-align:center;padding:24px 6px;word-break:keep-all;">' + { '수익': '적은 다음 거래일부터 나옵니다.', '매수': '추가 매수를 적으면 나옵니다.', '매도': '매도를 적으면 나옵니다.', '거래 방식': '추가 매수 · 매도를 적으면 나옵니다.' }[TAB] + '</p>');
+    ROOT.innerHTML = '<div class="seg-row sl-joined" role="tablist" aria-label="투자 분석" style="margin:16px 0 12px;">' + TABS.map(function (t) { return '<button class="seg" type="button" role="tab" data-rt="' + t + '" aria-selected="' + (t === TAB) + '">' + t + '</button>'; }).join('') + '</div>' +   // 목업(mock_invest_report)과 같은 이어 붙은 탭
+      (body || '<p style="font-size:14px;line-height:22px;color:' + NOTE + ';text-align:center;padding:24px 6px;word-break:keep-all;">' + (low ? (TAB === '매수' ? '추가 매수를 3번 이상 적으면 매수 분석이 나옵니다.' : '매도를 3번 이상 적으면 매도 분석이 나옵니다.') + ' (지금 ' + cnt[TAB] + '번)' : { '수익': '적은 다음 거래일부터 나옵니다.', '매수': '추가 매수를 적으면 나옵니다.', '매도': '매도를 적으면 나옵니다.', '거래 방식': '추가 매수 · 매도를 적으면 나옵니다.' }[TAB]) + '</p>');
     N.toEnd(ROOT);
   }
   document.addEventListener('click', function (e) {

@@ -668,7 +668,7 @@ def characters():
             f'<p style="margin:0 0 6px;{P}">{esc(CHAR_TOP[0])}{CROWN_IN}{esc(CHAR_TOP[1])}</p>'
             + secs
             + '<div style="margin:30px 0 0;padding:14px 0 0;border-top:1px solid #E2E8F0;">' + dk.excl_note(CHAR_END, margin="0").replace("word-break:keep-all;", "") + '</div>'
-            + '<style>.nf-ch{margin:30px 0 0;scroll-margin-top:70px;}.nf-ch:target{background:#FFFBEA;margin:30px -16px 0;padding:12px 16px;border-radius:12px;}'
+            + '<style>.nf-ch{margin:30px 0 0;scroll-margin-top:70px;}.nf-ch:target{background:#FFFBEA;margin:30px -14px 0;padding:12px 14px;border-radius:12px;}'
               '.post-shell .post-nav,.post-shell.ends-text .post-nav{border-bottom:0 !important;}</style></div>')
 
 
