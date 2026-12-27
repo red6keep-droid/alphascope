@@ -789,10 +789,9 @@ __SEARCH_CSS__
   .as-tabbar a:active { background: #F1F5F9; }
   .as-tabbar svg { width: 22px; height: 22px; display: block; }
   .as-tabbar svg * { vector-effect: non-scaling-stroke; }
-  /* MY · 모의투자 · 투자법 화면(/p/my.html · /p/invest.html · /p/methods.html)의 하단 메뉴 = 두 벌 — MY 메뉴(홈 · MY · 모의투자 · 투자법 · 뉴스)와 기본 다섯 칸을 오른쪽 스위치로 바꾼다. 칸을 더할 땐 data-set='b' 로 */
+  /* 하단 메뉴 = 두 벌(모든 화면 같음, 스위치는 테마 JS 가 붙임) — MY 메뉴(홈 · MY · 모의투자 · 투자법 · 뉴스)와 기본 다섯 칸을 오른쪽 스위치로 바꾼다. 칸을 더할 땐 data-set='b' 로 */
   .as-tabbar a[hidden] { display: none; }
   .as-tabbar.my-two { grid-template-columns: repeat(5, 1fr) 52px; }
-  .as-tabbar.my-two[data-set=b] { grid-template-columns: repeat(5, 1fr) 52px; }
   .my-tog { position: relative; display: flex; align-items: center; justify-content: center; margin: 12px 0; padding: 0; border: 0; border-left: 1px solid #E2E8F0; background: none; cursor: pointer; -webkit-tap-highlight-color: transparent; }
   .my-tog i { position: relative; display: block; width: 18px; height: 30px; box-sizing: border-box; border: 1px solid #111; border-radius: 9px; }
   .my-tog i::after { content: ''; position: absolute; left: 3px; top: 3px; width: 10px; height: 10px; border-radius: 5px; background: #111; transition: top .2s cubic-bezier(.2,.8,.2,1); }
