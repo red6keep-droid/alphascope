@@ -158,7 +158,8 @@
     if (D.readyState === 'complete') top(); else window.addEventListener('load', function () { setTimeout(top, 0); });
   }
 
-  var AT = K.local ? Promise.resolve([K.local]) : X.getJ([CDN + 'quick-bots/version.json']).then(function (v) { return [CDN + v.commit + '/', CDN + 'quick-bots/']; }, function () { return [CDN + 'quick-bots/']; });
+  // 자료 번호는 원본(GitHub, 5분 캐시)에서 먼저 — 배달망(jsDelivr)은 비운 뒤에도 옛 번호를 다시 붙잡는 일이 있다. 큰 파일은 번호가 붙은 배달망 주소로
+  var AT = K.local ? Promise.resolve([K.local]) : X.getJ(['https://raw.githubusercontent.com/red6keep-droid/alphascope/quick-bots/version.json', CDN + 'quick-bots/version.json']).then(function (v) { return [CDN + v.commit + '/', CDN + 'quick-bots/']; }, function () { return [CDN + 'quick-bots/']; });
   if (id) AT.then(textView);
   if (!ME || MINE) AT.then(function (bases) { return Promise.all(['bots.json'].concat(id ? (HOLD ? 'hold/' : 'bots/') + id + '.json' : []).map(function (f) { return X.getJ(bases.map(function (b) { return b + f; })); })); })
     .then(function (x) {
