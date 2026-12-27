@@ -24,6 +24,9 @@ jobs:
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v5
+        with:   # 저장소 전체는 커서 필요한 폴더만(바로 위 experiments/*.py 는 함께 온다)
+          filter: blob:none
+          sparse-checkout: experiments/mock-invest
 
       - name: Load state (bots-state)
         id: state
