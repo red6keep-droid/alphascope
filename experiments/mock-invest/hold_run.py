@@ -2,8 +2,8 @@
 
     python experiments/mock-invest/hold_run.py --data DIR --state DIR --market kr|us [--fx 1400] [--divs DIR] [--facts DIR]
 
-규칙 = rules_members.json(모의투자 투자법)에 rules_hold.json 의 같은 id 줄을 덮어쓴 것 — 종목을 고르는 기준은 그대로 두고
-시작 금액(start) · 종목 수 · 금액 나누는 법만 형편에 맞춘다. 입금 = hold_flows.json(hold_calendar.py 가 미리 만든 달력 — 실행 때 뽑지 않는다).
+규칙 = rules_members.json(모의투자 투자법)에 rules_hold.json 의 같은 id 줄을 덮어쓴 것 — 시작 금액(start) · 종목 수 · 금액 나누는 법을
+형편에 맞춘다. "from": "char-29" 이 있으면 자기 줄 대신 그 줄의 투자법을 바탕으로 쓴다(모의투자와 투자법이 다른 인물). 입금 = hold_flows.json(hold_calendar.py 가 미리 만든 달력 — 실행 때 뽑지 않는다).
 --state 는 모의투자와 다른 폴더를 준다. 지갑에 더 적는 칸: flow_i(달력에서 처리한 줄 수).
 """
 import argparse
@@ -22,10 +22,13 @@ MERGE = ("pick", "size")        # 이 칸은 통째로 바꾸지 않고 적은 �
 def rules(members=os.path.join(HERE, "rules_members.json"), hold=os.path.join(HERE, "rules_hold.json")):
     """모의투자 규칙에 보유 종목 지갑의 줄을 덮어쓴 규칙 목록. 값이 null 인 칸은 지운다."""
     over = {r["id"]: r for r in bots_run._read(hold, {}).get("rules") or []}
+    rows = {r["id"]: r for r in bots_run._read(members, {}).get("rules") or []}
     out = []
-    for base in bots_run._read(members, {}).get("rules") or []:
-        r = dict(base)
-        for k, v in (over.get(base["id"]) or {}).items():
+    for wid in rows:
+        mine = {k: v for k, v in (over.get(wid) or {}).items() if k != "from"}
+        base = rows[(over.get(wid) or {}).get("from", wid)]
+        r = {**base, "id": wid}
+        for k, v in mine.items():
             if v is None:
                 r.pop(k, None)
             else:

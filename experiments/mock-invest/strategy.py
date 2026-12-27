@@ -23,6 +23,7 @@
    pick 의 "etf" 에 "best": 230 을 같이 적으면 두 나라 지수의 230거래일 수익률(지난달 마지막 거래일까지)을 견줘 높은 쪽 펀드 하나만 — 둘 다 0 이하면 현금.
      고른 나라는 한 달 동안 그대로다. 갈아탈 때는 앞의 펀드가 매도된 다음 정산 날에 매수 주문을 낸다(달러는 원화로 바꾸는 주문을 같이)
   size {"kind": "mix", "etf": 35, "stock": 5} = 펀드 하나마다 내 돈의 35%, 종목 하나마다 5%
+  size {"kind": "cash", "n": 1} = 들어와 있는 현금으로 가장 적게 가진 종목부터 n개 · "wait": 0.5 를 적으면 살 금액이 모일 때까지 기다린다(cash_orders)
    exit 줄에 "due": true 를 적으면 고르는 날에만 본다(한 달에 한 번 보는 규칙은 매도도 한 달에 한 번). 이렇게 전부 매도한 자리는 그날 고른 종목으로 채운다
    each = 나라마다 이 종목 수까지(max 는 두 나라를 합친 수)
    lead = "us" 이면 미국 정산 때 그날 미국 업종을 보고 markets 의 한국 종목을 주문한다(다음 한국 거래일 종가에 체결)
@@ -442,8 +443,9 @@ def affordable(rule, board, codes, held, equity, share, rate):
     return [c for c in codes if c in held or (board.fresh(c) and board.file(c)["c"] * rate <= per)]
 
 
-def cash_orders(rule, wallet, board, day, fx, picks, held, ms, room, busy):
+def cash_orders(rule, wallet, board, day, fx, picks, held, ms, room, busy, equity):
     """들어와 있는 현금으로 매수(size "cash") — 고른 종목 가운데 가장 적게 가진 종목부터 size["n"]개, 1주 가격이 몫보다 크면 다음 종목.
+    size["wait"] = 0.5 이면 1주 가격이 내 돈의 절반을 넘지 않는 종목만 놓고 가장 적게 가진 종목을 1주씩 — 현금이 모자라면 건너뛰지 않고 다음 달까지 모은다.
     rule["turn"] 이 있으면 시작한 달부터 달마다 시장을 번갈아 매수한다."""
     m, n = board.m, rule["size"].get("n", 1)
     if rule.get("turn") and len(ms) > 1:
@@ -455,12 +457,23 @@ def cash_orders(rule, wallet, board, day, fx, picks, held, ms, room, busy):
     per = cash * (1 - (S.FX_COST if m == "us" else 0)) / (1 + S.FEE[m]) / n
     have = lambda c: held[c]["qty"] * board.file(c)["c"] if c in held else 0  # noqa: E731
     out = []
+    if rule["size"].get("wait"):
+        price = {c: board.file(c)["c"] * rate for c, _ in picks if c not in busy and board.file(c)["c"] * rate <= equity * rule["size"]["wait"]}
+        mine, qty, left = {c: have(c) * rate for c in price}, {}, per * n
+        while price:
+            can = [c for c in price if c in held or c in qty or room > 0]
+            code = min(can, key=mine.get, default=None)
+            if code is None or price[code] > left:
+                break
+            room -= code not in held and code not in qty
+            qty[code], left, mine[code] = qty.get(code, 0) + 1, left - price[code], mine[code] + price[code]
+        return [{"mkt": m, "code": c, "side": "buy", "qty": qty[c], "why": memo} for c, memo in picks if c in qty]
     for code, memo in sorted(picks, key=lambda x: have(x[0])):
         qty = int(per // (board.file(code)["c"] * rate))
         if code in busy or qty <= 0 or (code not in held and room <= 0):
             continue
         room -= code not in held
-        out.append({"mkt": m, "code": code, "side": "buy", "qty": qty, "why": memo})
+        out.append({"mkt": m, "code": code, "side": "buy", "qty": qty, "why": memo, **({"etf": True} if code in board.etf else {})})
         if len(out) == n:
             break
     return out
@@ -545,6 +558,8 @@ def make_orders(rule, wallet, board, day, fx, codes, cal, lead=None):
         return orders
     if not top and lacks(rule, board, codes, lead):
         return orders
+    if top and rule.get("us_from"):     # 미국 종목은 고르는 날에 시작한다 — 그 전까지 추가 매수는 한국 몫을 줄이지 않는다
+        ms = markets_now(rule, wallet, 0)
     share = (rule.get("alloc") or {}).get(m, 1 / len(ms))
     picks = ([(c, "넣은 금액으로 추가 매수") for c in held if board.fresh(c)] if top
              else pick(rule, board, affordable(rule, board, codes, held, equity, share, rate), lead))
@@ -565,8 +580,8 @@ def make_orders(rule, wallet, board, day, fx, codes, cal, lead=None):
         if v is None:
             return orders
         level = next(k for top, k in size["levels"] if top is None or v <= top)
-    if size["kind"] == "cash" and m in wallet["done"]:      # 첫 정산 날에는 같은 금액으로 나눠 담고, 그 뒤로는 들어온 현금으로
-        return orders + cash_orders(rule, wallet, board, day, fx, picks, held, ms, room, waiting | selling)
+    if size["kind"] == "cash" and (m in wallet["done"] or size.get("wait")):      # 첫 정산 날에는 같은 금액으로 나눠 담고, 그 뒤로는 들어온 현금으로
+        return orders + cash_orders(rule, wallet, board, day, fx, picks, held, ms, room, waiting | selling, equity)
     caps = sum(board.value(c, "cap") or 0 for c, _ in picks) or 1
     for code, memo in picks:
         if code in waiting or code in selling:
@@ -581,6 +596,8 @@ def make_orders(rule, wallet, board, day, fx, codes, cal, lead=None):
             target = have + size["amount"]
         elif size["kind"] == "mix":
             target = equity * size["etf" if code in board.etf else "stock"] / 100
+            if code in board.etf and len(ms) < len(rule["markets"]):       # 아직 한국만 매수하는 작은 지갑 — 미국 몫까지 한국 펀드로
+                target *= len(rule["markets"]) / len(ms)
         elif size["kind"] == "calm":
             target, memo = equity * level / max(1, len(picks)), f"지수 움직임이 1년 평균의 {v:.2f}배 · 자산의 {level * 100:.0f}%"
         elif size["kind"] == "goal":
