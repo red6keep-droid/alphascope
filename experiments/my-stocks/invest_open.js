@@ -1,6 +1,6 @@
 /* 모의투자 순위 /p/invest.html — Newfact 가상 투자자 30명. 게시 = publish_invest_page.py(인물 · 투자법 · 디자인 값을 window.NF_INV_K 로 넣어 줌).
    한 페이지가 주소 끝으로 세 화면: (없음) 순위 · ?v=me 이 브라우저의 독자 모의투자(저장 · 정산 · 주문 = invest_me.js) · ?n=char-01 그 사람의 자산 · 거래 · 수익 · 투자자 소개 · 투자법(앞의 셋 = MY 와 같은 hold_kit.js) — 뒤에 &w=hold 가 붙으면 10억원 모의투자 대신 그 사람의 보유 종목 지갑(시작 금액 · 투자법이 다르고 입금이 있다).
-   자료 = 공개 브랜치 quick-bots 의 bots.json · bots/<id>.json · hold/<id>.json · how/<투자법>.html · intro/<사람>.html(mock-invest/bots_public.py) + 종목 파일 quick-kr · quick-us(추세 · 등락 · 차트). 서버 · 로그인 · 저장 없음. */
+   자료 = 공개 브랜치 quick-bots 의 bots.json · bots/<id>.json · hold/<id>.json · how/<투자법>.html · intro/<사람>.html(mock-invest/bots_public.py) + 종목 파일 quick-kr · quick-us(추세 · 등락 · 차트). 독자 순위(K.pub) = board.newfact.app/v1/invest/rank.json(참가를 켠 회원의 별명 · 성적, infra/board writeRank) — 같은 줄에 섞는다. */
 (function () {
   'use strict';
   var D = document, ME = /[?&]v=me\b/.test(location.search), R = D.getElementById('nf-inv'), K = window.NF_INV_K; if (!R || !K) return;
@@ -11,48 +11,59 @@
   var X = window.NFKit(K), esc = X.esc, n0 = X.n0, wonH = X.wonH, money = X.money, ud = X.ud, md = X.md;   // 공용 = page_kit.js
   var IV = window.NFInvest(K, X), MINE = IV.load();
   function pct(v, px) { return ud(Math.round(v * 1000), Math.abs(v * 100).toFixed(1) + '%', px || 16); }
-  function face(p, z) { return '<img src="' + K.face + p.a + '.webp" alt="" width="' + z + '" height="' + z + '" style="flex:none;display:block;width:' + z + 'px;height:' + z + 'px;border-radius:50%;">'; }
+  function face(p, z) { return '<img src="' + (p.src || K.face + p.a + '.webp') + '" alt="" width="' + z + '" height="' + z + '" style="flex:none;display:block;width:' + z + 'px;height:' + z + 'px;border-radius:50%;">'; }
 
   /* 순위 — 체결이 1건이라도 있는 사람만 등수, 지수 줄은 수익률 자리에, 첫 거래 전인 사람은 끝에 */
   function group(k) { return k <= K.first ? 0 : Math.floor((k - K.first - 1) / K.step) + 1; }
-  function rankList(top, key) {
-    var on = top.rows.filter(function (r) { return r.n; }), rank = 0, out = [];
+  function rankList(top, key) {   // 독자 줄 = nick 이 있는 줄. 50위(K.max)까지만
+    var on = top.rows.concat(top.people).filter(function (r) { return r.n; }), rank = 0, out = [], pub = IV.pub();
     var line = on.map(function (r) { return [r[key].ret, r]; });
     BENCH.forEach(function (b) { var v = top.bench[key][b[0]]; if (v != null) line.push([v, null, b[1]]); });
     line.sort(function (a, b) { return b[0] - a[0]; });
     function attr(g, bg) { return ' data-rk-g="' + g + '"' + (g ? ' hidden' : '') + ' style="' + K.row + (out.length ? K.sep : '') + (bg || '') + '"'; }
     function person(r, num, right, sub) {
-      var p = K.who[r.id];
-      out.push('<span' + attr(group(rank)) + '><a href="' + K.here + '?n=' + r.id + '" style="display:flex;align-items:flex-start;gap:10px;min-width:0;text-decoration:none;color:inherit;">' + num + face(p, 32) +
-        '<span style="min-width:0;"><span style="display:flex;align-items:center;gap:4px;font-size:16px;line-height:24px;font-weight:700;color:#111;">' + esc(p.n) + K.crown + '</span>' +
-        '<span style="display:block;font-size:15px;line-height:22px;color:#333;white-space:normal;">' + esc(p.m) + '</span>' + sub + '</span></a><span style="flex:none;font-size:16px;line-height:24px;font-weight:700;">' + right + '</span></span>');
+      var p = r.nick ? { n: r.nick, src: r.ava ? K.ava + r.ava + '.webp' : window.NFBoard ? window.NFBoard.avatar(r) : K.ava + 'a01.webp' } : K.who[r.id], mine = pub && r.pid === pub.pid, box = 'style="display:flex;align-items:flex-start;gap:10px;min-width:0;text-decoration:none;color:inherit;">';
+      out.push('<span' + attr(group(rank), mine ? 'background:#FFF7ED;' : '') + '>' + (r.nick ? '<span ' + box : '<a href="' + (mine ? K.here + '?v=me' : K.here + '?n=' + r.id) + '" ' + box) + num + face(p, 32) +
+        '<span style="min-width:0;"><span style="display:flex;align-items:center;gap:4px;font-size:16px;line-height:24px;font-weight:700;color:#111;">' + esc(p.n) + (r.nick ? r.run > 1 ? '<span style="font-size:14px;font-weight:400;color:' + K.note + ';">' + r.run + '회차</span>' : '' : K.crown) + '</span>' +
+        (p.m ? '<span style="display:block;font-size:15px;line-height:22px;color:#333;white-space:normal;">' + esc(p.m) + '</span>' : '') + sub + '</span>' + (r.nick ? '</span>' : '</a>') + '<span style="flex:none;font-size:16px;line-height:24px;font-weight:700;">' + right + '</span></span>');
     }
     line.forEach(function (x) {
       var r = x[1], s;
       if (!r) {
+        if (rank > K.max) return;
         out.push('<span data-rk-mk' + attr(group(Math.max(rank, 1)), 'background:#F8FAFC;') + '><span style="padding-left:80px;font-size:15px;line-height:22px;font-weight:700;color:' + K.note + ';">시장 · ' + esc(x[2]) + '</span><span style="font-size:15px;line-height:22px;">' + pct(x[0], 15) + '</span></span>');
         return;
       }
-      rank++; s = r[key];
+      rank++; if (rank > K.max) return; s = r[key];
       person(r, '<span style="flex:none;width:28px;' + (rank === 1 ? 'font-size:24px;color:' + K.up + ';' : 'font-size:17px;color:#111;') + 'line-height:24px;font-weight:800;text-align:center;padding-top:4px;">' + rank + '</span>', pct(s.ret),
         '<span style="display:block;' + K.small + 'white-space:normal;">최대 손실 ' + Math.abs(s.worst * 100).toFixed(1) + '% · <span style="' + (s.top_w >= 0.8 ? 'color:' + K.up + ';font-weight:700;' : '') + '">한 종목 ' + (s.top_w * 100).toFixed(0) + '%</span>' + (s.lev ? ' · 빌린 금액 ' + (s.lev * 100).toFixed(0) + '%' : '') + '</span>');
     });
-    top.rows.forEach(function (r) { if (!r.n) { rank++; person(r, '<span style="flex:none;width:28px;"></span>', '<span style="font-size:15px;font-weight:400;color:' + K.note + ';">첫 거래 전</span>', ''); } });
+    top.rows.forEach(function (r) { if (!r.n && rank < K.max) { rank++; person(r, '<span style="flex:none;width:28px;"></span>', '<span style="font-size:15px;font-weight:400;color:' + K.note + ';">첫 거래 전</span>', ''); } });
     return '<div data-cards="1" style="margin:0 0 8px;"><span data-rk-list style="' + K.multi + '"><span data-grid="2" style="display:block;">' + out.join('') + '</span>' + K.more + '</span></div>';
+  }
+  /* 내 순위 카드 — 참가를 켠 브라우저만. 50위 밖이어도 참가자 모두의 수익률(rets)로 센다 */
+  function mineCard(top, key) {
+    var pub = IV.pub(); if (!pub) return MINE ? IV.pubCard() : '';
+    var me = top.people.filter(function (r) { return r.pid === pub.pid; })[0] || (pub.stat && pub.stat.ok ? pub.stat : null), all = top.rows.filter(function (r) { return r.n; }).map(function (r) { return r[key].ret; }).concat(top.rets[key] || []);
+    if (!me) return K.rankWait.replace('%T%', pub.stat && pub.stat.n ? md(IV.waitDay()) + '부터 순위에 오릅니다.' : '첫 체결이 되면 순위에 오릅니다.');
+    var v = me[key].ret, pos = all.filter(function (x) { return x > v; }).length + 1, n = Math.max(all.length, pos);
+    return K.rankCard.replace('%P%', n0(pos)).replace('%N%', n0(n)).replace('%Q%', Math.max(1, Math.round(pos / n * 100))).replace('%V%', pct(v, 19));
   }
   function rankView(top) {
     var by = {}, ks = [], start = top.rows.reduce(function (a, r) { return !a || r.start < a ? r.start : a; }, '');
-    ['1m', '3m', 'ytd', 'all'].forEach(function (k) { by[top.rows.map(function (r) { return r[k].from; }).join()] = k; });   // 시작일이 같아 값이 같은 기간은 하나로(긴 쪽 이름)
+    ['1m', '3m', 'ytd', 'all'].forEach(function (k) { by[top.rows.concat(top.people).map(function (r) { return r[k].from; }).join()] = k; });   // 시작일이 같아 값이 같은 기간은 하나로(긴 쪽 이름)
     ['1m', '3m', 'ytd', 'all'].forEach(function (k) { for (var x in by) if (by[x] === k) ks.push(k); });
     var same = top.last.slice(0, 4) === start.slice(0, 4), span = same ? start.slice(0, 4) + '.' + md(start) + ' ~ ' + md(top.last) : start.slice(2, 4) + '.' + md(start) + ' ~ ' + top.last.slice(2, 4) + '.' + md(top.last);   // 해가 다르면 두 자리 해로 — 한 줄에 들어가게
-    R.innerHTML = (MINE ? K.mineBtn : K.startBtn) + '<div style="display:flex;align-items:center;justify-content:space-between;margin:20px 0 8px;padding:0 6px;">' + K.h + 'Newfact 가상 투자자 순위</span><span style="' + K.small + '">' + span + '</span></div>' +
+    R.innerHTML = (MINE ? K.mineBtn : K.startBtn) + '<div data-inv-mine style="margin-top:10px;">' + mineCard(top, ks[0]) + '</div><div style="display:flex;align-items:center;justify-content:space-between;margin:20px 0 8px;padding:0 6px;">' + K.h + (K.pub ? '전체 순위' : 'Newfact 가상 투자자 순위') + '</span><span style="' + K.small + '">' + span + '</span></div>' +
       (ks.length < 2 ? '' : '<div class="wg-sw" style="margin-bottom:8px;"><div class="mkt-tabs seg-row" role="tablist">' + ks.map(function (k, i) { return '<button class="seg" type="button" role="tab" data-inv-k="' + k + '" aria-selected="' + !i + '">' + LABEL[k] + '</button>'; }).join('') + '</div></div>') +
       '<div data-inv-list>' + rankList(top, ks[0]) + '</div>' + K.rankTip;
     R.addEventListener('click', function (e) {
       var b = e.target.closest('[data-inv-k]'); if (!b) return;
       [].forEach.call(R.querySelectorAll('[data-inv-k]'), function (x) { x.setAttribute('aria-selected', String(x === b)); });
-      R.querySelector('[data-inv-list]').innerHTML = rankList(top, b.getAttribute('data-inv-k'));
+      draw(b.getAttribute('data-inv-k'));
     });
+    function draw(k) { R.querySelector('[data-inv-list]').innerHTML = rankList(top, k); R.querySelector('[data-inv-mine]').innerHTML = mineCard(top, k); }
+    if (top.people.some(function (r) { return !r.ava; })) X.until(function () { return window.NFBoard; }).then(function () { var b = R.querySelector('[data-inv-k][aria-selected="true"]'); draw(b ? b.getAttribute('data-inv-k') : ks[0]); }, function () {});   // 그림을 고르지 않은 회원 = 댓글과 같은 그림(별명으로 정함)
   }
 
   /* 거래 이유 — 기록의 숫자에 단위를 붙인다. `순위 합` 은 고르는 계산 값이라 뺀다 */
@@ -113,12 +124,12 @@
     function draw() {
       if (me) { box(3).innerHTML = me.setting(); }
       if (me && !H.h.length) {   // 아직 보유 종목이 없을 때
-        var pd = me.pending(); HD.home(); box(0).innerHTML = HD.grand(CARD) + (pd ? pd + K.orderBtn : K.first) + '<div style="margin:24px 0 8px;padding:0 6px;">' + K.h + '현금</span></div>' + cashTab() + K.meTip;
+        var pd = me.pending(); HD.home(); box(0).innerHTML = HD.grand(CARD) + (pd ? pd + K.orderBtn : K.first) + '<div style="margin:24px 0 8px;padding:0 6px;">' + K.h + '현금</span></div>' + cashTab() + (IV.pub() ? K.meTipPub : K.meTip);
         box(1).innerHTML = pd + (w.trades.length ? HD.view('trade') : pd ? '' : K.none); box(2).innerHTML = w.trades.length ? HD.view('profit') : K.none; return;
       }
       var T = HD.order().filter(function (m) { return H.h.some(function (x) { return x.m === m; }); }).map(function (m) { return [m, m === 'us' ? '미국' : '한국']; }).concat([['flow', '자산'], ['cash', '현금']]);
       IT = IT || T[0][0]; HD.home();
-      box(0).innerHTML = SW + HD.grand(CARD) + (me ? K.orderBtn : '') + X.tabs('data-inv-t', T, IT, true) + '<div data-inv-p></div>' + (me ? K.meTip : HOLD ? K.holdTip : K.whoTip);
+      box(0).innerHTML = SW + HD.grand(CARD) + (me ? K.orderBtn : '') + X.tabs('data-inv-t', T, IT, true) + '<div data-inv-p></div>' + (me ? IV.pub() ? K.meTipPub : K.meTip : HOLD ? K.holdTip : K.whoTip);
       pane();
       box(1).innerHTML = SW + (me ? me.pending() : '') + (w.trades.length ? HD.view('trade') : K.none); box(2).innerHTML = SW + (w.trades.length ? HD.view('profit') : K.none);
     }
@@ -168,9 +179,11 @@
           SW = '<div class="wg-sw" style="margin:4px 0 12px;">' + X.sw('data-inv-w', [['', '모의투자'], ['hold', '보유 종목']], HOLD ? 'hold' : '', '지갑') + '</div>'; (R.querySelector('[data-inv-sw]') || {}).innerHTML = SW;
           R.addEventListener('click', function (e) { var b = e.target.closest('[data-inv-w]'); if (!b || b.getAttribute('aria-selected') === 'true') return; var t = R.querySelector('.rt-tab[aria-selected="true"]') || D.querySelector('.rt-tab[aria-selected="true"]'); location.replace(K.here + '?n=' + id + (HOLD ? '' : '&w=hold') + (t ? '#tab-' + encodeURIComponent(t.textContent.trim()) : '')); });
         }
-        if (id) whoView(x[0], x[1]); else rankView(x[0]); return;
+        if (id) return void whoView(x[0], x[1]);
+        var none = { rows: [], rets: {} }, mine = IV.pub();   // 독자 순위를 못 받아도 가상 투자자 순위는 그대로
+        return Promise.all([K.pub ? X.getJ([K.pub]).catch(function () { return none; }) : none, mine ? IV.sync() : null]).then(function (y) { x[0].people = y[0].rows; x[0].rets = y[0].rets; IV.rate(x[0]); rankView(x[0]); });
       }
-      return IV.settle(x[0]).then(function (ls) {
+      return IV.sync().then(function (a) { return IV.settle(x[0]).then(function (b) { return a.concat(b); }); }).then(function (ls) {
         var HD = whoView(x[0], IV.file(), IV); if (ls.length) Promise.all(['us', 'kr'].map(function (m) { return HD.list(m).catch(function () {}); })).then(function () { IV.filled(ls); });
       });
     })

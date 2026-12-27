@@ -1480,6 +1480,16 @@ def rank_list(people, split=False):
     return f'<div data-cards="1" style="margin:0 0 8px;"><span data-rk-list style="{dk.MULTI}"><span data-grid="2" style="display:block;">{"".join(rows)}</span>{btn}</span></div>'
 
 
+def rank_card(pos, total, pct, ret):
+    """내 순위 카드 — `순위 / 참가자 · 상위 %` 와 내 수익률. 목업과 발행 화면(publish_invest_page.py)이 같이 쓴다."""
+    return (f'<div data-cards="1" style="margin:0 0 8px;"><div style="background:#F8FAFC;border:1px solid #E2E8F0;border-radius:10px;padding:16px 14px;">'
+            f'<div style="display:flex;justify-content:space-between;align-items:baseline;gap:12px;"><span style="font-size:17px;line-height:24px;font-weight:700;color:#111;">내 순위</span>'
+            f'<span style="font-size:23px;line-height:32px;font-weight:800;color:#111;white-space:nowrap;">{pos}{MS.unit("위", 23, 7)}<span style="font-size:15px;font-weight:400;color:{dk.NOTE};"> / {total}명 · 상위 {pct}%</span></span></div>'   # 숫자 23 · `위` = 보통 굵기 · 앞에 한 칸 (12-19 사용자)
+            f'<span aria-hidden="true" style="display:block;height:1px;background:#E2E8F0;margin:12px 0 8px;"></span>'
+            f'<div style="display:flex;justify-content:space-between;align-items:baseline;font-size:17px;line-height:24px;color:#333;"><span>내 수익률</span><b style="font-size:19px;">{ret}</b></div>'   # 글씨 17, 수익률 숫자만 19 (12-19 사용자)
+            '</div></div>')
+
+
 def rank_open(split=False, mode="me", bare=False):
     """모의투자 순위 — 독자와 가상 투자자 30명이 처음부터 함께 있다(12-27 사용자: 100명을 기다리지 않음).
     split = 독자 · 가상 투자자 칸을 나눈 안. mode = 맨 위 칸: me 내 순위 카드 · off 아직 공개를 안 켠 회원(켜는 스위치) · guest 시작 전 방문자(시작 버튼).
@@ -1497,12 +1507,7 @@ def rank_open(split=False, mode="me", bare=False):
     else:
         pool = [x for x in (users if split else people) if x.get("rank")]
         pos, mine = next((i, x["r"]) for i, x in enumerate(pool, 1) if x["kind"] == "me")
-        up = (f'<div data-cards="1" style="margin:0 0 8px;"><div style="background:#F8FAFC;border:1px solid #E2E8F0;border-radius:10px;padding:16px 14px;">'
-              f'<div style="display:flex;justify-content:space-between;align-items:baseline;gap:12px;"><span style="font-size:17px;line-height:24px;font-weight:700;color:#111;">내 순위</span>'
-              f'<span style="font-size:23px;line-height:32px;font-weight:800;color:#111;white-space:nowrap;">{pos:,}{MS.unit("위", 23, 7)}<span style="font-size:15px;font-weight:400;color:{dk.NOTE};"> / {len(pool):,}명 · 상위 {round(pos / len(pool) * 100)}%</span></span></div>'   # 숫자 23 · `위` = 보통 굵기 · 앞에 한 칸 (12-19 사용자)
-              f'<span aria-hidden="true" style="display:block;height:1px;background:#E2E8F0;margin:12px 0 8px;"></span>'
-              f'<div style="display:flex;justify-content:space-between;align-items:baseline;font-size:17px;line-height:24px;color:#333;"><span>내 수익률</span><b style="font-size:19px;">{MS.updown(mine, f"{abs(mine):.1f}%", 19)}</b></div>'   # 글씨 17, 수익률 숫자만 19 (12-19 사용자)
-              '</div></div>')
+        up = rank_card(f"{pos:,}", f"{len(pool):,}", round(pos / len(pool) * 100), MS.updown(mine, f"{abs(mine):.1f}%", 19))
     tip = (WHO_TIP + "\n· 순위 : 처음 10억원에서 늘거나 줄어든 비율 순서입니다. 매일 장 마감 뒤 다시 매깁니다.\n· 최대 손실 : 그 기간 가장 높았던 날에서 가장 크게 하락한 폭입니다.\n"
            "· 한 종목 : 가장 큰 종목이 자산에서 차지한 비중입니다. 80% 이상은 빨간 글씨입니다.\n· 다시 시작한 회원은 30일이 지나면 순위에 오릅니다.")
     body = (subtabs("rk", [("회원", head("회원 순위") + rank_list(users, True)), ("Newfact 가상 투자자", head("Newfact 가상 투자자 순위") + rank_list(bots, True))], top=8, switch=True)

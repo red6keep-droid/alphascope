@@ -38,6 +38,7 @@ UNIT = [("일 평균 대비", "%"), ("거래일 지수 대비", "%p"), ("이익 
         ("배당이 늘어난 햇수", "년"), ("배당수익률", "%"), ("순이익 성장률", "%"), ("주가수익비율", "배"), ("주가순자산비율", "배"), ("새 실적 나온 지", "거래일"), ("평균선 엇갈린 지", "거래일")]
 RANK_TIP = (MP.WHO_TIP + "\n· 순위 : 처음 10억원에서 늘거나 줄어든 비율 순서입니다. 매일 장 마감 뒤 다시 매깁니다.\n· 최대 손실 : 그 기간 가장 높았던 날에서 가장 크게 하락한 폭입니다.\n"
             "· 한 종목 : 가장 큰 종목이 자산에서 차지한 비중입니다.")
+AGAIN_TIP = "\n· 회원 : 내 모의투자 설정에서 내 수익 공개를 켠 회원입니다. 다시 시작한 회원은 30일이 지나면 순위에 오릅니다."
 
 
 BASIS_TIP = ("· 상승추세 : 종가가 200일 평균선보다 위에 있습니다.\n· 하락추세 : 종가가 200일 평균선보다 아래에 있습니다.\n· 수익률 : 평균 매수가 대비입니다. 수수료 · 세금은 `수익`에 따로 적습니다.\n"
@@ -105,15 +106,56 @@ def kit(mock, two=None):
          "multi": dk.MULTI, "row": dk.MULTI_ROW, "sep": dk.MULTI_SEP, "h": dk.CHART_TITLE, "first": MP.RANK_FIRST, "step": MP.RANK_STEP, "more": more,
          "main": dk.CHART_MAIN, "badge": dk.BADGE_COLORS,
          "shell": shell,
-         "rankTip": MP.tips_to_front(MP.foot_tip("매일 장 마감 뒤 갱신", RANK_TIP)), "whoTip": MP.tips_to_front(MP.foot_tip("매일 장 마감 뒤 갱신", MP.WHO_TIP)), "holdTip": MP.tips_to_front(MP.foot_tip("매일 장 마감 뒤 갱신", HOLD_TIP)),
+         "rankTip": MP.tips_to_front(MP.foot_tip("매일 장 마감 뒤 갱신", RANK_TIP + (AGAIN_TIP if mock or MI.RANK_OPEN else ""))), "whoTip": MP.tips_to_front(MP.foot_tip("매일 장 마감 뒤 갱신", MP.WHO_TIP)), "holdTip": MP.tips_to_front(MP.foot_tip("매일 장 마감 뒤 갱신", HOLD_TIP)),
          "none": MS.empty_card("아직 거래가 없습니다", ""), "fail": MS.empty_card("지금은 불러오지 못했습니다", "")}
     k["none"], k["fail"] = (x if mock else x.replace("../../comments/output/", IMG) for x in (k["none"], k["fail"]))
     return k
 
 
+def pub_kit(mock):
+    """순위 참가(내 수익 공개) 조각 — 스위치 · 내 순위 카드 · 확인 창. 순위를 여는 날(MI.RANK_OPEN)까지는 목업에만, 발행 화면에는 pub 이 비어 아무것도 안 보인다."""
+    if not (mock or MI.RANK_OPEN):
+        return {"pub": ""}
+    sw = lambda on: MP.set_card([MP.set_sw("내 수익 공개 (순위 참가)", MP.PUB_SUB, on).replace("data-set-sw", "data-iv-pub")])  # noqa: E731
+    card = MP.rank_card("%P%", "%N%", "%Q%", "%V%")
+    return {"pub": MOCK_PUB + "/rank.json" if mock else "https://board.newfact.app/v1/invest/rank.json", "max": MP.RANK_MAX, "ava": MP.CM + "avatars/" if mock else IMG + "avatars/",
+            "swOn": sw(True), "swOff": sw(False), "rankCard": card,
+            "rankWait": MP.set_card([f'<span style="font-size:17px;line-height:24px;font-weight:700;color:#111;">내 순위</span><span style="font-size:15px;line-height:22px;color:#333;text-align:right;">%T%</span>']),
+            "pubLines": {"used": "순위는 모두 10억원에서 시작합니다. 지금 보유 종목 · 현금 · 미체결 주문은 지워지고 10억원으로 새로 시작합니다.",
+                         "fresh": "순위는 모두 10억원에서 시작합니다.",
+                         "send": "참가하는 동안 주문한 종목 · 수량 · 시각을 서버에 보관하고, 순위를 계산하는 데만 씁니다. 매매 이유와 메모는 보내지 않습니다.",
+                         "show": "순위에는 별명 · 프로필 그림 · 수익률 · 최대 손실 · 가장 큰 종목의 비중이 보입니다.",
+                         "again": "다시 참가하는 것은 다시 시작 1번으로 세고, 30일이 지나야 순위에 오릅니다.",
+                         "off": "스위치를 끄거나 탈퇴하면 서버의 주문과 성적은 바로 지워집니다. 동의하지 않아도 모의투자는 그대로 할 수 있습니다."}}
+
+
+def pub_pops():
+    """순위 참가 확인 창 셋 — 켜기(줄은 화면이 상황에 맞게 넣음) · 끄기 · 다른 기기에서 하던 것 이어서."""
+    return {"pubOn": re.sub(r"(<ul [^>]*>)</ul>", r"\1%L%</ul>", MP.confirm_pop("pubOn", "순위에 참가할까요?", "up_walk", [], "동의하고 참가")),
+            "pubOff": MP.confirm_pop("pubOff", "순위에서 빠질까요?", "mid_explain", ["순위에서 별명과 성적이 빠지고, 서버의 주문과 성적이 지워집니다.", "지갑과 기록은 이 브라우저에 그대로 남습니다.", "다시 참가하면 10억원으로 새로 시작하고, 30일이 지나야 순위에 오릅니다."], "순위에서 빼기", True),
+            "carry": MP.confirm_pop("carry", "다른 기기에서 하던<br>모의투자가 있어요", "mid_explain", ["이어서 하면 이 브라우저의 모의투자가 그 내용으로 바뀝니다.", "매매 이유와 메모는 옮겨지지 않습니다."], "이어서 하기")}
+
+
 FONT = "../../mock-invest/output/fonts/mi_title.woff"   # 시작 화면 제목 글꼴 — 발행 본문에는 바로 넣는다(MYP.font_uri 와 같은 까닭)
 ME_TIP = ("· 체결 : 주문한 뒤 처음 오는 장 마감 종가로 체결됩니다.\n· 비용 : 매매 수수료(한국 0.015% · 미국 0.25%) · 환전 비용 1% · 증권거래세(한국 매도 0.20%) · 배당 세금 · 미국 주식 양도세를 뗍니다.\n"
           "· 저장 : 모든 기록은 이 브라우저에만 저장됩니다. 브라우저 자료를 지우면 함께 지워집니다.\n· " + MI.DISCLAIM)
+ME_TIP_PUB = re.sub(r"· 저장 : [^\n]*", "· 저장 : 순위에 참가하는 동안 주문은 서버에도 보관됩니다. 매매 이유와 메모는 이 브라우저에만 저장됩니다.", ME_TIP)
+
+
+def mock_rank(pub, last):
+    """목업의 독자 순위 — 예시 회원(MP.RANK_USERS). 서버가 만드는 rank.json 과 같은 꼴."""
+    rows = [{"pid": f"ex{i}", "nick": n, "run": run, "n": 3, **{k: {"from": last, "ret": r / 100, "worst": -w / 100, "top_w": t / 100} for k in ("1m", "3m", "ytd", "all")}}
+            for i, (n, r, w, t, run) in enumerate(MP.RANK_USERS) if n != MP.ME]
+    with open(os.path.join(pub, "rank.json"), "w", encoding="utf-8") as f:
+        json.dump({"v": 1, "n": len(rows), "rets": {k: [r[k]["ret"] for r in rows] for k in ("1m", "3m", "ytd", "all")}, "rows": rows}, f, ensure_ascii=False)
+
+
+def mock_board():
+    """목업 = 실제 댓글 코드(board.js)와 가짜 로그인 · 가짜 서버(fakeapi.js)를 그대로 넣음 — 스위치 · 로그인 · 별명 창까지 눌러 볼 수 있다."""
+    css, js, fake = (open(os.path.join(EXP, "comments", "board", f), encoding="utf-8").read().replace("</script", "<\\/script") for f in ("board.css", "board.js", "test/fakeapi.js"))
+    first = 'if(!/fakeapi=/.test(location.search))history.replaceState(null,"",location.pathname+(location.search?location.search+"&":"?")+"fakeapi=member"+location.hash);window.NF_BOARD_OFF=true;'
+    lock = '(function(a){Object.defineProperty(window,"NFAuth",{get:function(){return a;},set:function(){}});})(window.NFAuth);'   # 목업 틀의 테마 코드가 진짜 로그인으로 덮어쓰지 않게
+    return f"<style>{css}</style><script>{first}\n{fake}\n{lock}</script><script>{js}</script>"
 
 
 def me_kit(mock, here):
@@ -122,7 +164,7 @@ def me_kit(mock, here):
     motion = motion.replace(json.dumps(MP.INVEST_NEW), json.dumps(here + "?v=me"))
     btn = lambda t: f'<div style="padding:20px 0 6px;">{MP.hero_btn(t, f'href="{here}?v=me"', "0 auto")}</div>'  # noqa: E731
     pops = {"reset": MP.confirm_pop("reset", "다시 시작할까요?", "mid_explain", ["보유 종목 · 현금 · 미체결 주문이 지워지고 10억원으로 시작합니다.", "지금 회차의 기간과 수익률은 설정에 남습니다.", "되돌릴 수 없습니다."], "다시 시작", True),
-            "fill": re.sub(r'c_up_buy\.webp', "c_%C%.webp", re.sub(r"(<ul [^>]*>)</ul>", r"\1%L%</ul>", MP.confirm_pop("fill", "%T%", "up_buy", [], "거래 보기").replace(">취소<", ">닫기<")))}
+            **pub_pops(), "fill": re.sub(r'c_up_buy\.webp', "c_%C%.webp", re.sub(r"(<ul [^>]*>)</ul>", r"\1%L%</ul>", MP.confirm_pop("fill", "%T%", "up_buy", [], "거래 보기").replace(">취소<", ">닫기<")))}
     assert pops["fill"].count("%C%") == pops["fill"].count("%L%") == pops["fill"].count("%T%") == 1, "체결 안내 창이 어긋남"
     fxb = lambda k, lab: f'<button type="button" data-iv-fx="{k}" style="{MS.WHITE_BTN}width:100%;font-family:inherit;margin:0 0 8px;">{lab}</button>'  # noqa: E731
     tabs = "".join(dk.section(n, f'<div data-inv="{i}"></div>', tab=n, one_line=True) for i, n in enumerate(("자산", "거래", "수익", "설정")))
@@ -131,7 +173,7 @@ def me_kit(mock, here):
          "first": MP.invest_first(["종목 찾아보기를 누르고 이름을 검색해 보세요.", "수량을 넣고 주문하면 장 마감 종가로 체결돼요."], 'data-iv-open="1" tabindex="0"'),
          "orderBtn": f'<button type="button" data-iv-open style="{dk.BTN_GO}display:flex;align-items:center;justify-content:center;width:100%;box-sizing:border-box;margin:0 0 8px;font-family:inherit;font-size:16px;line-height:24px;padding:11px 12px;background:#F97316;border-color:#F97316;color:#fff;">종목 찾아 주문하기</button>',
          "fxBtns": '<span style="display:block;padding:0 12px 6px;">' + fxb("krw", MI.kx_label(18)) + fxb("usd", MI.fx_label(18).replace("바꾸기", "환전")) + "</span>", "fxLab": {"krw": MI.kx_label(20, 1), "usd": MI.fx_label(20, 1).replace("바꾸기", "환전")},
-         "meTip": MP.tips_to_front(MP.foot_tip("매일 장 마감 뒤 갱신", ME_TIP)), "pops": pops, "x": MI.X_SVG, "clock": MI.CLOCK, "why": {"buy": MS.BUY_WHY, "sell": MS.SELL_WHY},
+         "meTip": MP.tips_to_front(MP.foot_tip("매일 장 마감 뒤 갱신", ME_TIP)), "meTipPub": MP.tips_to_front(MP.foot_tip("매일 장 마감 뒤 갱신", ME_TIP_PUB)), **pub_kit(mock), "pops": pops, "x": MI.X_SVG, "clock": MI.CLOCK, "why": {"buy": MS.BUY_WHY, "sell": MS.SELL_WHY},
          "whiteBtn": MS.WHITE_BTN, "danger": dk.BTN_DANGER, "dot": dk.dot_li("%T%", margin="0 0 8px"), "stk": MP.STK.format("@").replace("c_@.webp", ""),
          "rate": {"fee": MI.FEE, "lock": MI.LOCK, "fx": MI.FX_COST, "tax": MI.TAX_KR_SELL}, "cal": {"off": {"kr": MC.KR_HOLIDAYS, "us": MC.US_HOLIDAYS}, "half": MC.US_HALF_DAYS, "exam": MC.KR_EXAM_DAYS}}
     out = MYP.assets(json.dumps([k, motion], ensure_ascii=False), mock)
@@ -172,7 +214,8 @@ def main():
         shutil.rmtree(dst, ignore_errors=True)
         shutil.copytree(a.mock, dst)
         text_files(dst)
-        path, _ = MYP.live_mock(body(True), os.path.join(a.out, MOCK), TITLE)
+        mock_rank(dst, json.load(open(os.path.join(dst, "bots.json"), encoding="utf-8"))["last"])
+        path, _ = MYP.live_mock(mock_board() + body(True), os.path.join(a.out, MOCK), TITLE)
         MYP.live_mock(body(True, TWO), os.path.join(a.out, MOCK_TWO), TITLE)
         print("[모의투자] 목업", path)
         return

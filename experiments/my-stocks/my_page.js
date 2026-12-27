@@ -17,7 +17,7 @@
   var HKEY = 'as-holdings', HMAX = 30, API = 'https://api.newfact.app';
 
   /* ───────── 공용 ───────── */
-  var X = W.NFKit(K), esc = X.esc, md = X.md, n0 = X.n0, n2 = X.n2, money = X.money, wonH = X.wonH, ud = X.ud, pctS = X.pctS, cards = X.cards, today = X.today, qty = X.qty, r1 = X.r1, flag = X.flag, tip = X.tip, small = X.small, sw = X.sw;   // page_kit.js
+  var X = W.NFKit(K), esc = X.esc, md = X.md, n0 = X.n0, n2 = X.n2, money = X.money, wonH = X.wonH, ud = X.ud, pctS = X.pctS, cards = X.cards, today = X.today, until = X.until, qty = X.qty, r1 = X.r1, flag = X.flag, tip = X.tip, small = X.small, sw = X.sw;   // page_kit.js
   function $(s, r) { return (r || D).querySelector(s); }
   function $$(s, r) { return [].slice.call((r || D).querySelectorAll(s)); }
   function num(v) { var x = parseFloat(String(v || '').replace(/[,\s$원주]/g, '')); return isFinite(x) ? x : 0; }
@@ -362,7 +362,6 @@
 
   /* ───────── 로그인 · 제목 줄 · 내가 쓴 글 ───────── */
   var ME = null, USER = null;
-  function until(f, n) { return new Promise(function (ok, no) { (function go(i) { if (f()) return ok(f()); if (i <= 0) return no(new Error('late')); setTimeout(function () { go(i - 1); }, 200); })(n || 50); }); }
   function signIn() { return until(function () { return W.NFAuth; }).then(function (a) { return a.login(); }).then(function (u) { return who(u); }).catch(function (e) { var m = String((e && (e.code || e.message)) || ''); if (!/popup-closed|cancelled-popup/.test(m)) toast(/popup-blocked/.test(m) ? '로그인 창이 막혔습니다. 팝업 차단을 풀고 다시 눌러 주세요' : '로그인하지 못했습니다. 잠시 뒤 다시 눌러 주세요'); throw e; }); }
   function who(u) { USER = u || null; ME = null; if (!u) { signed(); return Promise.resolve(); } title(); settings();   // 로그인한 것은 바로 보인다 — 별명 · 그림은 내 정보가 오면
     return until(function () { return W.NFBoard && W.NFBoard.me && W.NFBoard; }).then(function (b) { return b.me(); }).then(function (m) { if (USER === u) ME = m; }).catch(function () {}).then(function () { if (USER === u) signed(); }); }

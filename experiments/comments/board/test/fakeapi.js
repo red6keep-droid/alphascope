@@ -43,9 +43,14 @@
   window.fetch = function (url, opt) {
     url = String(url);
     var wait = sp.get('slow') ? 3000 : 120;   // ?slow=1 = 모든 자료를 3초 늦게(불러오는 중 표시 보기)
+    if (/\/rank\.json$/.test(url) && invStat()) return real(url, opt).then(function (r) { return r.json(); }).then(function (j) { var s = invStat(); s.pid = 'pid-me'; s.nick = st.me.nick; s.ava = st.me.ava; s.run = st.inv.run; j.rows.push(s); ['1m', '3m', 'ytd', 'all'].forEach(function (k) { j.rets[k].push(s[k].ret); }); return res(200, j); });
     if (url.indexOf('https://api.newfact.app/') !== 0) return sp.get('slow') ? new Promise(function (r) { setTimeout(r, wait); }).then(function () { return real(url, opt); }) : real(url, opt);
     return new Promise(function (r) { setTimeout(r, wait); }).then(function () { return handle(url, opt || {}); });
   };
+  function invStat() {   // 순위 참가 뒤 주문이 있으면 예시 성적(정산은 없으므로)
+    if (!st.inv || !st.inv.on || !st.inv.orders.length) return null; var p = { from: st.inv.start, ret: -0.011, worst: -0.03, top_w: 0.35 };
+    return { ok: 1, n: 1, '1m': p, '3m': p, ytd: p, all: p };
+  }
   function res(status, j) { return new Response(JSON.stringify(j), { status: status, headers: { 'Content-Type': 'application/json' } }); }
   function no(status, code, msg) { return res(status, { error: code, message: msg }); }
   function id() { var s = ''; for (var i = 0; i < 12; i++) s += 'abcdefghijklmnopqrstuvwxyz0123456789'.charAt(Math.floor(Math.random() * 36)); return s; }
@@ -87,6 +92,18 @@
       if (b.intro !== undefined) st.me.intro = b.intro;
       if (b.ava !== undefined) st.me.ava = b.ava;
       save(); return res(200, meOut());
+    }
+    if (path.indexOf('/v1/invest') === 0) {   // 모의투자 순위 참가 — 서버(infra/board)의 답과 같은 꼴, 정산은 없음
+      var v = st.inv = st.inv || { on: false, run: 0, rev: 0, left: 2, orders: [], start: null }, day = new Date(now + 324e5).toISOString().slice(0, 10);
+      var out = function () { save(); return v.on ? { on: true, pid: 'pid-me', run: v.run, start: v.start, rev: v.rev, left: v.left, stat: invStat(), book: null, orders: v.orders } : { on: false, left: v.left, before: v.run > 0 }; };
+      if (path === '/v1/invest' && m === 'GET') return res(200, out());
+      if (path === '/v1/invest' && m === 'DELETE') { v.on = false; v.orders = []; return res(200, out()); }
+      if ((path === '/v1/invest' && m === 'PUT') || path === '/v1/invest/again') {
+        if (v.run) { if (v.left < 1) return no(429, 'again', '다시 시작은 해마다 2번입니다.'); v.left--; }
+        v.on = true; v.run++; v.rev++; v.start = day; v.orders = []; return res(200, out());
+      }
+      if (m === 'POST') { st.seq++; v.rev++; v.orders.push({ id: st.seq, side: b.side, mkt: b.mkt, code: b.code, qty: b.qty, amt: b.amt, frm: b.from, lk: b.lk, at: now }); save(); return res(201, { no: st.seq, at: now, rev: v.rev }); }
+      v.rev++; v.orders = v.orders.filter(function (x) { return x.id !== b.no; }); save(); return res(200, { no: b.no, at: now, rev: v.rev });
     }
     if (m === 'POST' && path === '/v1/post') {
       if ((e = check(b.title, '제목', 40) || check(b.text, '내용', 2000) || writer())) return e;

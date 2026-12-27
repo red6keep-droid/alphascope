@@ -841,7 +841,7 @@ def link_rows(rows):
     return f'<div data-cards="1" style="margin:0 0 8px;"><span data-grid="2" style="{dk.MULTI}">{"".join(out)}</span></div>'
 
 
-RANK_OPEN = False   # 순위 공개 전(12-17 사용자) — `내 수익 공개 (순위 참가)` 스위치 · 다시 시작의 순위 문장은 순위가 열리면 보인다
+RANK_OPEN = False   # 회원 순위를 여는 날 True(발행 화면 publish_invest_page.py 의 순위 참가도 이 값) · 순위 공개 전(12-17 사용자) — `내 수익 공개 (순위 참가)` 스위치 · 다시 시작의 순위 문장은 순위가 열리면 보인다
 STK = "../../comments/output/stickers/c_{}.webp"   # 캐릭터 컷 = 댓글 스티커 사본(자산 대장)
 PROP_ICON = "../../mock-invest/output/img/{}.webp"   # 소품 아이콘 — 원본 = course/icons(자산 대장), 목업 서버는 */output 만 열어 main() 이 여기로 복사 · 그림 저장소에 올린 뒤엔 그 주소
 

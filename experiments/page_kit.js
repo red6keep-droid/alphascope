@@ -31,6 +31,9 @@ window.NFKit = function (K) {
       '<span style="display:block;font-size:16px;line-height:24px;font-weight:700;color:#111;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">' + X.esc(name) + '</span>' +
       '<span style="display:block;margin-top:3px;font-size:14px;line-height:20px;color:' + NOTE + ';white-space:nowrap;">' + sub + '</span></span></span>';
   };
+  X.until = function (f, n) {   /* f() 가 값을 줄 때까지 0.2초마다 n 번(기본 10초) — 테마 · 댓글 코드가 늦게 뜨는 것을 기다릴 때 */
+    return new Promise(function (ok, no) { (function go(i) { var v = f(); if (v) return ok(v); if (i <= 0) return no(new Error('late')); setTimeout(function () { go(i - 1); }, 200); })(n || 50); });
+  };
   X.today = function () {   /* 한국 날짜 */ return new Date(Date.now() + 324e5).toISOString().slice(0, 10); };
   X.qty = function (q) {   /* 수량 — 소수 여섯 자리까지 */ return (+q).toLocaleString('en-US', { maximumFractionDigits: 6 }); };
   X.r1 = function (v) {   /* 소수 한 자리로 */ return Math.round(v * 10) / 10; };

@@ -1,7 +1,8 @@
 /* 모의투자 정산 엔진(브라우저) — settle.py 와 같은 계산. 규칙 설명 · 근거는 settle.py 맨 위에 있고, 둘 중 하나를 고치면 다른 쪽도 고친 뒤
    `python3 experiments/mock-invest/test_settle_js.py` 로 대조한다(같은 입력 → 기록 줄 · 지갑이 모두 같아야 한다).
    여기 없는 것 = 대출(신용융자) · 입금 · 출금 — 독자 모의투자는 쓰지 않는다.
-   window.NFSettle(cal) → {newWallet, value, heldOn, settle}. cal = {kr: [쉬는 날], us: [쉬는 날]}(토 · 일은 적지 않는다) */
+   window.NFSettle(cal, clock) → {newWallet, value, heldOn, settle, …}. cal = {kr: [쉬는 날], us: [쉬는 날]}(토 · 일은 적지 않는다) · clock = {half: 미국 단축일, exam: 한국 수능일}
+   맨 아래 tag · canCancel · replay · stats = 독자 모의투자(브라우저 my-stocks/invest_me.js)와 독자 순위 정산(readers.js)이 같이 쓰는 것 — 주문 시각 → 체결 날, 밀린 날 차례로 정산, 성적 */
 (function (W) {
   'use strict';
   var FEE = { kr: 0.00015, us: 0.0025 }, KR_SELL_TAX = 0.0020, FX_COST = 0.01, US_TAX_FREE = 2500000, US_TAX_RATE = 0.22, US_SETTLE_SESSIONS = 2,
@@ -19,7 +20,7 @@
   function days(a, b) { return Math.round((ms(b) - ms(a)) / 864e5); }
   function vals(o) { return Object.keys(o).map(function (k) { return o[k]; }); }
 
-  W.NFSettle = function (cal) {
+  W.NFSettle = function (cal, clock) {
     function open(m, d) { var w = new Date(ms(d)).getUTCDay(); return w > 0 && w < 6 && cal[m].indexOf(d) < 0; }
     function addSessions(m, d, n) { var s = n < 0 ? -1 : 1; n = Math.abs(n); while (n) { d = plus(d, s); if (open(m, d)) n--; } return d; }
     function onOrAfter(m, d) { while (!open(m, d)) d = plus(d, 1); return d; }
@@ -172,6 +173,67 @@
       w.done[market] = day; log('평가', value(w, fx));
       return { w: w, lines: lines };
     }
-    return { newWallet: newWallet, value: value, heldOn: heldOn, settle: settle, addSessions: addSessions, isOpen: open, GONE_SESSIONS: GONE_SESSIONS };
+
+    /* ───────── 장 시각 ───────── */
+    var TZ = { kr: 'Asia/Seoul', us: 'America/New_York' }, FMT = {};
+    function local(m, t) {   // 그 시장의 지금 {d 날짜, t 시각}
+      var o = {}, f = FMT[m] = FMT[m] || new Intl.DateTimeFormat('en-CA', { timeZone: TZ[m], hourCycle: 'h23', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' });
+      f.formatToParts(t).forEach(function (p) { o[p.type] = p.value; }); return { d: o.year + '-' + o.month + '-' + o.day, t: o.hour + ':' + o.minute };
+    }
+    function closeAt(m, d) { return m === 'us' ? (clock.half.indexOf(d) >= 0 ? '13:00' : '16:00') : clock.exam.indexOf(d) >= 0 ? '16:30' : '15:30'; }
+    function tag(m, at) {   // 주문에 적는 날 = 이미 마감한 마지막 날 → settle 은 그 뒤 첫 거래일 종가에 체결한다
+      var n = local(m, at || new Date()); return open(m, n.d) && n.t < closeAt(m, n.d) ? plus(n.d, -1) : n.d;
+    }
+    function canCancel(o, at) {   // 체결할 종가가 정해지기 전까지만. 환전은 두 시장 가운데 먼저 마감하는 쪽
+      return (o.side === 'fx' ? ['kr', 'us'] : [o.mkt]).every(function (m) { return tag(m, at) < addSessions(m, o.day, 1); });
+    }
+    function orderOf(r) {   // 서버의 주문 줄(infra/board invest_orders) → 지갑의 주문. 체결 날은 서버 시각으로, memo 자리 = 주문 번호(이유 · 메모는 서버에 없음)
+      var o = { side: r.side, mkt: r.mkt, day: tag(r.side === 'fx' ? 'kr' : r.mkt, new Date(r.at)), no: r.id, at: r.at };
+      if (r.side === 'fx') { o.from = r.frm; o.amt = r.amt; } else { o.code = r.code; o.qty = r.qty; o.why = ''; o.memo = '#' + r.id; if (r.lk) o.lk = r.lk; } return o;
+    }
+    function bars(d) {   // 간단 종목 파일 → {px: {날: 종가}, dv}. px 는 정산과 같은 값(차트 봉은 반올림된 값)
+      var px = {}; d.dd.forEach(function (n, i) { px[plus(d.d0, n)] = d.px[i]; }); return { px: px, dv: d.dv || [] };
+    }
+
+    /* 밀린 날을 차례로 정산 — s = {w, rec, eq}, top = bots.json(fx 날마다 원/달러 · div 한국 배당), load(시장, 코드) → bars 또는 null(파일이 아예 없는 종목).
+       → {w, rec, eq, fresh 새 기록 줄, daily 새 평가 줄} */
+    function replay(s, top, load) {
+      var fx = top.fx || {}, all = Object.keys(fx).sort(), w = s.w, rec = s.rec.slice(), eq = s.eq.slice(), fresh = [], daily = [], codes = {}, todo = [];
+      all.forEach(function (d) { ['kr', 'us'].forEach(function (m) { if (fx[d][m] && d >= w.start && d > (w.done[m] || '')) todo.push([d, m]); }); });
+      if (!todo.length) return Promise.resolve({ w: w, rec: rec, eq: eq, fresh: fresh, daily: daily });
+      Object.keys(w.pos).forEach(function (c) { codes[w.pos[c].mkt + c] = [w.pos[c].mkt, c]; }); w.orders.forEach(function (o) { if (o.code) codes[o.mkt + o.code] = [o.mkt, o.code]; });
+      rec.forEach(function (x) { if (x.kind === '매수') codes[x.mkt + x.code] = [x.mkt, x.code]; });   // 매도한 뒤에도 배당락 전에 갖고 있던 몫은 받는다
+      var ks = Object.keys(codes), got = {};
+      return Promise.all(ks.map(function (k) { return Promise.resolve(load(codes[k][0], codes[k][1])).then(function (f) { got[k] = f; }); })).then(function () {
+        todo.forEach(function (x) {
+          var d = x[0], m = x[1], closes = {}, same = {}, gone = {}, divs = [], mine = rec.filter(function (r) { return r.mkt === m; }), h = {}; if (!open(m, d)) return;
+          all.forEach(function (k) { if (k < d) h[k] = fx[k].us || fx[k].kr; });
+          ks.forEach(function (k) {
+            var c = codes[k][1], f = got[k], p = w.pos[c], since; if (codes[k][0] !== m) return;
+            if (f && f.px[d] > 0) closes[c] = f.px[d]; if (p && p.last_day < d && f) same[c] = f.px[p.last_day];
+            since = p ? p.last_day : (w.orders.filter(function (o) { return o.code === c; })[0] || {}).day;
+            if (!(c in closes) && since && addSessions(m, since, GONE_SESSIONS) <= d) gone[c] = f ? GONE[0] : GONE[1];
+            if (m === 'us' && f) f.dv.forEach(function (v) { if (v[0] <= d && v[0] > w.start) divs.push({ key: c + '|' + v[0], code: c, ex: v[0], per: v[1] }); });
+          });
+          if (m === 'kr') (top.div || []).forEach(function (v) { if (codes['kr' + v[1]] && v[2] <= d && v[2] > w.start) divs.push({ key: v[0], code: v[1], ex: v[2], per: v[3] }); });
+          var r = settle(w, m, d, { closes: closes, fx: fx[d][m], sameDay: same, fxHist: h, gone: gone, divs: divs.map(function (v) { v.qty = heldOn(mine, v.code, v.ex); return v; }) });
+          w = r.w; r.lines.forEach(function (l) { if (l.kind === '평가') { daily.push(l); if (eq.length && eq[eq.length - 1][0] === d) eq.pop(); eq.push([d, l.equity]); } else { rec.push(l); fresh.push(l); } });
+        });
+        return { w: w, rec: rec, eq: eq, fresh: fresh, daily: daily };
+      });
+    }
+    /* 기간마다 성적 — bots_public.py build · settle.py stats 와 같은 셈. daily = [[날, 내 돈, 가장 큰 종목 비중]](날짜 순) */
+    function stats(daily, seed, start, last) {
+      var out = {};
+      [['1m', plus(last, -30)], ['3m', plus(last, -91)], ['ytd', last.slice(0, 4) + '-01-01'], ['all', '']].forEach(function (p) {
+        var from = p[1] > start ? p[1] : start, base = seed, end, peak = null, worst = 0, top = 0;
+        daily.forEach(function (x) { if (x[0] < from) base = x[1]; }); end = base;
+        daily.forEach(function (x) { if (x[0] < from) return; end = x[1]; peak = peak === null ? end : Math.max(peak, end); if (peak > 0) worst = Math.min(worst, end / peak - 1); top = Math.max(top, x[2] || 0); });
+        out[p[0]] = { from: from, ret: rd(end / base - 1, 6), worst: rd(worst, 4), top_w: rd(top, 4) };
+      });
+      return out;
+    }
+    return { newWallet: newWallet, value: value, heldOn: heldOn, settle: settle, addSessions: addSessions, isOpen: open, GONE_SESSIONS: GONE_SESSIONS, TRADES: ['매수', '매도'].concat(GONE),
+      local: local, closeAt: closeAt, tag: tag, canCancel: canCancel, orderOf: orderOf, bars: bars, replay: replay, stats: stats, days: days, plus: plus };
   };
 })(typeof window === 'undefined' ? globalThis : window);

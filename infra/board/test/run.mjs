@@ -473,6 +473,53 @@ await T("9일째는 안 지움 · 10일 지나면 지움", "0/1", async () => {
   return `${a.body.swept}/${b.body.swept}`; });
 await T("탈퇴하면 사본도 지움", "null", async () => { await call("POST", "/v1/agree", { uid: "mv4", raw: true, body: { terms: true, privacy: true, age14: true } }); await mv("mv4", D1V); await call("DELETE", "/v1/me", { uid: "mv4" }); return String((await call("GET", "/v1/transfer", { uid: "mv4" })).body.data); });
 
+// ── 모의투자 순위 참가(12-27) ─────────────────────────
+group = "모의투자 순위";
+const iv = (m, p, uid, body, o = {}) => call(m, "/v1/invest" + p, { uid, body, ...o });
+const buyA = { side: "buy", mkt: "us", code: "AAPL", qty: 3, lk: 900 };
+const rankF = async () => (await file("v1/invest/rank.json")).body;
+const mk = (ret) => ({ from: "2026-12-28", ret, worst: -0.01, top_w: 0.3 });
+const stat = (ret, ok = 1) => JSON.stringify({ ok, n: 1, last: "2026-12-29", "1m": mk(ret), "3m": mk(ret), ytd: mk(ret), all: mk(ret) });
+const store = (rows, end) => call("POST", "/v1/admin/invest", { admin: true, body: { rows, end } });
+const dump = async () => { const out = []; for (let a = ""; ;) { const r = (await call("GET", "/v1/admin/invest?after=" + a, { admin: true })).body.rows; if (!r.length) return out; out.push(...r); a = r.at(-1).pid; } };
+await T("로그인 없이", 401, async () => st(await iv("GET", "")));
+await T("별명 없이 켜기", 403, async () => st(await iv("PUT", "", "iv0", { agree: true })));
+await nick("iv1", "순위하나"); await nick("iv2", "순위둘");
+await T("안내 동의 없이 켜기", 403, async () => st(await iv("PUT", "", "iv1", {})));
+await T("켜기 전 주문", 409, async () => st(await iv("POST", "/order", "iv1", buyA)));
+await T("켜기 = 1회차 · 다시 시작 2번 남음", "true/1/2", async () => { const b = (await iv("PUT", "", "iv1", { agree: true })).body; return `${b.on}/${b.run}/${b.left}`; });
+await T("두 번 켜기", 409, async () => st(await iv("PUT", "", "iv1", { agree: true })));
+await iv("PUT", "", "iv2", { agree: true });
+let o1;
+await T("주문 = 번호 · 서버 시각", "true", async () => { clock += 60e3; const r = await iv("POST", "/order", "iv1", buyA); o1 = r.body; return String(r.status === 201 && o1.no > 0 && o1.at === clock); });
+await T("20초 안 또 주문", 429, async () => st(await iv("POST", "/order", "iv1", buyA, { now: clock + 5e3 })));
+for (const [n, b] of [["수량 소수", { ...buyA, qty: 1.5 }], ["수량 0", { ...buyA, qty: 0 }], ["종목 코드 틀림", { ...buyA, code: "a b" }], ["모르는 주문", { ...buyA, side: "x" }], ["환전 통화 틀림", { side: "fx", mkt: "kr", from: "usd", amt: 5 }]])
+  await T(n, 400, async () => { clock += 30e3; return st(await iv("POST", "/order", "iv1", b)); });
+await T("환전 주문", 201, async () => st(await iv("POST", "/order", "iv1", { side: "fx", mkt: "kr", from: "krw", amt: 1e6 })));
+await T("남의 주문 취소", 404, async () => st(await iv("DELETE", "/order", "iv2", { no: o1.no })));
+await T("취소 · 두 번째는 없음", "200/404", async () => `${(await iv("DELETE", "/order", "iv1", { no: o1.no })).status}/${(await iv("DELETE", "/order", "iv1", { no: o1.no })).status}`);
+await T("번호 rev = 켜기 1 + 주문 2 + 취소 1", 4, async () => (await iv("GET", "", "iv1")).body.rev);
+await T("내 것 = 남은 주문만", "null/fx", async () => { const b = (await iv("GET", "?book=1", "iv1")).body; return `${b.book}/${b.orders.map((x) => x.side)}`; });
+await T("하루 20건", "429", async () => { for (let i = 0; i < 18; i++) await iv("POST", "/order", "iv1", buyA); return String((await iv("POST", "/order", "iv1", buyA)).status); });
+await T("운영 목록 = 키 없이 막힘", 403, async () => st(await call("GET", "/v1/admin/invest", { uid: "iv1" })));
+let rowsD = [];
+await T("운영 목록 = uid 없음 · 취소한 주문도", "false/20", async () => { rowsD = await dump(); const r = rowsD.find((x) => x.orders.length); return `${JSON.stringify(rowsD).includes("iv1")}/${r.orders.length}`; });
+const PID1 = (await iv("GET", "", "iv1")).body.pid, PID2 = (await iv("GET", "", "iv2")).body.pid;
+await T("정산 받기 = 순위 파일 · 끝난 주문 지움", "2/순위둘,순위하나/18", async () => {
+  await store([{ pid: PID1, run: 1, book: JSON.stringify({ w: {} }), stat: stat(0.01), done: [o1.no, o1.no + 1] }, { pid: PID2, run: 1, book: "{}", stat: stat(0.05), done: [] }]); await store([], true);
+  const r = await rankF(); return `${r.n}/${r.rows.sort((a, b) => b.all.ret - a.all.ret).map((x) => x.nick)}/${(await dump()).find((x) => x.pid === PID1).orders.length}`; });
+await T("순위 파일에 uid 없음 · 수익률 줄", "false/0.05,0.01", async () => { const r = await rankF(); return `${/iv1|iv2/.test(JSON.stringify(r))}/${r.rets.all}`; });
+await T("남의 주문은 못 지움", "18", async () => { const ids = (await dump()).find((x) => x.pid === PID1).orders.map((x) => x.id); await store([{ pid: PID2, run: 1, book: "{}", stat: stat(0.05), done: ids }]); return String((await dump()).find((x) => x.pid === PID1).orders.length); });
+await T("회차가 다르면 안 받음", "0.05", async () => { await store([{ pid: PID2, run: 9, book: "{}", stat: stat(0.9), done: [] }], true); return String((await rankF()).rets.all[0]); });
+await T("오를 때가 안 된 사람 = 빠짐", 1, async () => { await store([{ pid: PID2, run: 1, book: "{}", stat: stat(0.05, 0), done: [] }], true); return (await rankF()).n; });
+await T("정지하면 순위에서 바로 빠짐 · 풀면 돌아옴", "0/1", async () => { await call("POST", "/v1/admin/ban", { admin: true, body: { uid: "iv1", level: "perm" } }); const a = (await rankF()).n; await call("POST", "/v1/admin/ban", { admin: true, body: { uid: "iv1", level: "off" } }); return `${a}/${(await rankF()).n}`; });
+await T("별명 바꾸면 순위도", "새이름", async () => { await call("PUT", "/v1/profile", { uid: "iv1", body: { nick: "새이름" }, now: clock + 31 * DAY }); return (await rankF()).rows[0].nick; });
+await T("다시 시작 = 2회차 · 1번 남음 · 주문 없음 · 순위에서 빠짐", "2/1/0/0", async () => { const b = (await iv("POST", "/again", "iv1", {})).body; return `${b.run}/${b.left}/${(await iv("GET", "?book=1", "iv1")).body.orders.length}/${(await rankF()).n}`; });
+await T("끄면 다 지움 · 다시 켜면 3회차", "false/0/3/0", async () => { const a = (await iv("DELETE", "", "iv1", {})).body; const n = (await dump()).filter((x) => x.pid === PID1).length; const b = (await iv("PUT", "", "iv1", { agree: true })).body; return `${a.on}/${n}/${b.run}/${b.left}`; });
+await T("해마다 2번 넘으면 막힘", 429, async () => st(await iv("POST", "/again", "iv1", {})));
+await T("해가 바뀌면 다시 2번", "4/1", async () => { const b = (await iv("POST", "/again", "iv1", {}, { now: clock + 400 * DAY })).body; return `${b.run}/${b.left}`; });
+await T("탈퇴하면 줄까지 지움", "0/false", async () => { await store([{ pid: PID2, run: 1, book: "{}", stat: stat(0.05), done: [] }], true); await call("DELETE", "/v1/me", { uid: "iv2" }); return `${(await rankF()).n}/${(await dump()).some((x) => x.pid === PID2)}`; });
+
 let fail = 0, last = "";
 for (const r of rows) {
   if (r.group !== last) { console.log(`\n[${r.group}]`); last = r.group; }

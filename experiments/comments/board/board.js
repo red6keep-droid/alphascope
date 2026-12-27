@@ -1336,7 +1336,7 @@
 
   // ---------------------------------------------------------------- 회원 탈퇴 (11-30 밤 사용자: 탈퇴하면 전부 지움 · 보관 없음)
   // 서버 DELETE /v1/me = 글 · 답글 · 별명 · 표 · 신고 · 제재까지 지움. 고칠 파일이 남으면(pending) 0 이 될 때까지 다시 부른다. 끝나면 로그아웃.
-  var LEAVE_GONE = ['내가 쓴 댓글과 답글', '별명 · 소개 · 프로필 그림', '좋아요 · 싫어요 · 신고 기록'];
+  var LEAVE_GONE = ['내가 쓴 댓글과 답글', '별명 · 소개 · 프로필 그림', '좋아요 · 싫어요 · 신고 기록', '모의투자 순위 · 서버의 주문 기록'];
   function openLeave() {
     D.body.appendChild(html('<div class="cv-full" data-win="leave"><div class="cv-bar cv-bar-b"><button class="cv-bar-x cv-bar-back" type="button" aria-label="뒤로" data-win-close>' + PR_BACK + '</button>'
       + '<div class="cv-bar-t">회원 탈퇴</div></div><div class="cv-full-body">'
@@ -2050,6 +2050,9 @@
   });
 
   W.NFBoard = { keyOf: keyOf, hooks: hooks, titleOf: titleOf, pageUrl: pageUrl, say: say, version: '2026-12-26',
+    /* 다른 화면이 회원 일을 할 때(모의투자 순위 my-stocks/invest_me.js) — api = 로그인을 되살린 뒤 쓰기 API(실패 = 서버 message 를 가진 오류) · need = 로그인 · 약관 동의 · 별명까지 갖춘 뒤 go */
+    api: function (method, path, body) { var a = auth(); return Promise.resolve(a.ready ? a.ready() : null).then(function () { return api(method, path, body); }); },
+    need: function (go) { boot('', function () { if (needMember(go, true)) go(); }); },
     /* MY 페이지(my-stocks/my_page.js)가 부른다 — 내 정보(별명 · 그림) · 내가 쓴 글 · 프로필 편집 · 탈퇴 */
     me: function () { var u = auth().user(); return ME && u && ME.uid === u.uid ? Promise.resolve(ME) : loadMe('').then(function () { return ME; }); },
     avatar: function (me) { return IMG + 'avatars/' + avaOf({ ava: me.ava, nick: me.nick }) + '.webp'; },
