@@ -454,7 +454,7 @@
   }
 
   /* ───────── 보유 종목 편집 ───────── */
-  var OPEN = '', SEG = 'set', DIRTY = false;   // 종목 줄을 열면 `직접 수정`(지금 수량 · 평균 매수가가 적힌 칸)부터
+  var OPEN = '', SEG = 'set', DIRTY = false;   // OPEN = 연 칸(edt 직접 수정 · trd 매매 · del 삭제 확인)-시장코드. `매매` 버튼 = 추가 매수 · 매도, 연필 · 종목 줄 = 직접 수정(지금 수량 · 평균 매수가)
   function inp(l, at, v, ph) { return '<span><span style="display:block;margin:0 0 4px;font-size:14px;line-height:20px;color:' + NOTE + ';">' + l + '</span><input ' + at + ' autocomplete="off" inputmode="decimal" value="' + (v || '') + '" placeholder="' + (ph || '') + '" style="display:block;width:100%;box-sizing:border-box;height:52px;padding:0 12px;border:1px solid #6B7280;border-radius:8px;font:inherit;font-size:18px;line-height:26px;color:#111;background:#fff;min-width:0;"></span>'; }
   function two(h, mt) { return '<span style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:' + (mt || 0) + 'px 0 0;">' + h + '</span>'; }
   function hint(t, at) { return '<span' + (at || '') + ' style="display:block;margin:8px 0 0;font-size:14px;line-height:20px;color:' + NOTE + ';word-break:keep-all;">' + t + '</span>'; }
@@ -469,9 +469,9 @@
     var c = x.m === 'us' ? '$' : '원', U = ' data-u="' + (x.m === 'us' ? 'usd' : 'won') + '"', Q = ' data-u="qty"', g = function () { return two(inp('목표가 (' + c + ') (선택)', 'data-g' + U, fnum(x.m, x.g), c) + inp('예상 손절가 (' + c + ') (선택)', 'data-s' + U, fnum(x.m, x.s), c), 10); }, h;
     if (OPEN.slice(0, 3) === 'del') return '<span style="display:block;padding:0 12px 16px;"><span style="display:block;font-size:15px;line-height:22px;color:#333;margin:0 0 8px;white-space:normal;">' + esc(name(x)) + '을(를) 보유 종목에서 삭제할까요?</span>' + two(btn('취소', 'data-x', 'color:' + NOTE + ';font-weight:400;') + btn('삭제', 'data-del', 'border-color:var(--accent);color:var(--accent);')) + '</span>';
     if (SEG === 'buy') h = two(inp('매수 수량 (주)', 'data-q' + Q, '', '주') + inp('매수 가격 (' + c + ')', 'data-p' + U, '', c)) + hint('', ' data-pv').replace('margin:8px 0 0;', 'margin:8px 0 0;text-align:right;') + g() + memo('buy');
-    else if (SEG === 'sell') h = two(inp('매도 수량 (주)', 'data-q' + Q, '', '주') + inp('매도 가격 (' + c + ')', 'data-p' + U, '', c)) + hint('수량만 줄고 평균 매수가는 그대로입니다.') + memo('sell');
+    else if (SEG === 'sell') h = two(inp('매도 수량 (주)', 'data-q' + Q, '', '주') + inp('매도 가격 (' + c + ')', 'data-p' + U, fnum(x.m, (row(x) || {}).p), c)) + hint('수량만 줄고 평균 매수가는 그대로입니다.') + memo('sell');   // 매도 가격 = 마지막 종가가 먼저 적혀 있고 고칠 수 있다
     else h = two(inp('수량 (주)', 'data-q' + Q, qty(x.q)) + inp('평균 매수가 (' + c + ')', 'data-p' + U, fnum(x.m, x.a))) + g() + hint('증권사 앱에 보이는 숫자를 그대로 적으면 됩니다.');
-    return '<span style="display:block;padding:0 12px 16px;white-space:normal;"><span class="seg-row sl-joined" role="tablist" style="display:flex;margin:0 0 10px;">' + [['buy', '추가 매수'], ['sell', '매도'], ['set', '직접 수정']].map(function (s) { return '<button class="seg" type="button" role="tab" data-ms-seg="' + s[0] + '" aria-selected="' + (s[0] === SEG) + '">' + s[1] + '</button>'; }).join('') + '</span>' + h + two(btn('취소', 'data-x', 'color:' + NOTE + ';font-weight:400;') + btn('저장', 'data-ok', 'border-color:#111;'), 10) + '</span>';
+    return '<span style="display:block;padding:0 12px 16px;white-space:normal;">' + (SEG === 'set' ? '' : '<span class="seg-row sl-joined" role="tablist" style="display:flex;margin:0 0 10px;">' + [['buy', '추가 매수'], ['sell', '매도']].map(function (s) { return '<button class="seg" type="button" role="tab" data-ms-seg="' + s[0] + '" aria-selected="' + (s[0] === SEG) + '">' + s[1] + '</button>'; }).join('') + '</span>') + h + two(btn('취소', 'data-x', 'color:' + NOTE + ';font-weight:400;') + btn('저장', 'data-ok', 'border-color:#111;'), 10) + '</span>';
   }
   function ib(g, l, at) { return '<button type="button" ' + at + ' aria-label="' + l + '" title="' + l + '" style="' + K.iconBtn + 'padding:0;">' + g + '</button>'; }
   function edit(m) {
@@ -479,7 +479,7 @@
     b.innerHTML = (xs.length ? cards(xs.map(function (x, i) {
       var k = x.m + x.t, on = OPEN.slice(4) === k;
       return '<span data-ms-row="' + esc(k) + '"' + (on ? ' class="on"' : '') + ' style="display:block;' + (i ? K.sep : '') + '"><span style="' + K.row + '">' + left(x, qty(x.q) + '주 · ' + moneyH(m, x.a, 14), ' data-open="edt-' + esc(k) + '" data-ms-open') + '<span style="flex:none;display:flex;gap:6px;">' +
-        (on ? ib(K.icon.trash, '삭제', 'data-open="del-' + esc(k) + '"') + ib(K.icon.close, '닫기', 'data-x') : ib(K.icon.edit, '수정', 'data-open="edt-' + esc(k) + '"')) + '</span></span>' + (on ? panel(x) : '') + '</span>';
+        (on ? (OPEN.slice(0, 3) === 'trd' ? '' : ib(K.icon.trash, '삭제', 'data-open="del-' + esc(k) + '"')) + ib(K.icon.close, '닫기', 'data-x') : '<button type="button" data-open="trd-' + esc(k) + '" style="' + K.iconBtn + 'width:auto;padding:0 12px;font:inherit;font-size:14px;line-height:20px;font-weight:700;white-space:nowrap;">매매</button>' + ib(K.icon.edit, '수정', 'data-open="edt-' + esc(k) + '"')) + '</span></span>' + (on ? panel(x) : '') + '</span>';
     }).join('')) : small('적어 둔 종목이 없습니다.', 'padding:20px 0;text-align:center;')) + '<div style="display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:46px;padding:6px 6px 4px;">' + K.addLink + (DIRTY ? '<a href="' + url('') + '" style="' + K.whiteBtn + 'border-color:#111;min-width:96px;text-decoration:none;">완료</a>' : '') + '</div>';
     units(b); preview(b);
   }
@@ -489,7 +489,7 @@
   }
   function editClick(e) {
     var b = e.target.closest('#my-ed-us,#my-ed-kr'); if (!b) return; var m = b.id.slice(-2), t, x = OPEN && find(OPEN.slice(4, 6), OPEN.slice(6));
-    if ((t = e.target.closest('[data-open]'))) { var k = t.getAttribute('data-open'); OPEN = OPEN === k ? '' : k; SEG = 'set'; ['us', 'kr'].forEach(edit); return; }
+    if ((t = e.target.closest('[data-open]'))) { var k = t.getAttribute('data-open'); OPEN = OPEN === k ? '' : k; SEG = OPEN.slice(0, 3) === 'trd' ? 'buy' : 'set'; ['us', 'kr'].forEach(edit); return; }
     if (e.target.closest('[data-x]')) { OPEN = ''; edit(m); return; }
     if ((t = e.target.closest('[data-ms-seg]'))) { SEG = t.getAttribute('data-ms-seg'); edit(m); return; }
     if ((t = e.target.closest('[data-ms-why]'))) { var on = t.getAttribute('aria-pressed') === 'true'; $$('[data-ms-why]', b).forEach(function (a) { a.setAttribute('aria-pressed', 'false'); }); t.setAttribute('aria-pressed', !on); return; }
