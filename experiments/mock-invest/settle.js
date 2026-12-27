@@ -29,8 +29,9 @@
         divs: [], call: null, end: null, done: {}, seq: 0, credit: false };
     }
     function value(w, fx) {
-      var kr = 0, us = 0, top = 0; vals(w.pos).forEach(function (p) { var v = p.qty * p.last; if (p.mkt === 'kr') kr += v; else us += v; top = Math.max(top, v * (p.mkt === 'us' ? fx : 1)); });
-      var gross = kr + us * fx + w.krw + w.usd * fx, eq = gross - w.tax.unpaid;
+      var kr = 0, us = 0, lost = 0, top = 0;   // lost = 더하며 버려진 끝자리 — 서버(파이썬 3.12 sum)와 같은 덧셈이라야 반올림이 1원도 다르지 않다
+      vals(w.pos).forEach(function (p) { var v = p.qty * p.last, s; if (p.mkt === 'kr') kr += v; else { s = us + v; lost += Math.abs(us) >= Math.abs(v) ? us - s + v : v - s + us; us = s; } top = Math.max(top, v * (p.mkt === 'us' ? fx : 1)); });
+      us += lost; var gross = kr + us * fx + w.krw + w.usd * fx, eq = gross - w.tax.unpaid;
       return { equity: rd(eq), kr: rd(kr), us: rd(us, 2), krw: rd(w.krw), usd: rd(w.usd, 2), loan: 0, fx: fx, top_w: top && gross > 0 ? rd(top / gross, 4) : 0, lev: eq > 0 ? 0 : null };
     }
     function heldOn(records, code, ex) {   // 배당락일 전날 마감 뒤 갖고 있던 수량

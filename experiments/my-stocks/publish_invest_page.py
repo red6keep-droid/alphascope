@@ -1,13 +1,14 @@
-"""모의투자 순위 고정 페이지 /p/invest.html 하나 만들기 · 고치기 (주소 끝 ?n=char-01 = 그 가상 투자자 한 명).
+"""모의투자 순위 고정 페이지 /p/invest.html 하나 만들기 · 고치기 (주소 끝 ?n=char-01 = 그 가상 투자자 한 명 · ?v=me = 이 브라우저의 독자 모의투자).
 
     python experiments/my-stocks/publish_invest_page.py --mock PUB   # 로컬 목업 output/mock_invest-live.html (PUB = bots_public.py 가 만든 폴더)
     python experiments/my-stocks/publish_invest_page.py --texts      # 투자법 · 투자자 소개 글을 고친 뒤 — 조각(mock-invest/texts/) 다시 만들기
     python experiments/my-stocks/publish_invest_page.py --dry        # 본문만 만들어 보기 (output/invest_page.html)
     python experiments/my-stocks/publish_invest_page.py              # Blogger 에 올리기 (처음 한 번 + 스크립트 · 디자인 · 인물 · 투자법 글을 고칠 때만)
 
-본문 = page_kit.js(공용 조각) + candle_chart.js + hold_kit.js(보유 종목 화면 한 벌, MY 와 같은 것) + invest_open.js + 인물 이름 · 얼굴 · 디자인 값(window.NF_INV_K). 성적 · 투자자 소개 · 투자법 글은 본문에 없다 — 브라우저가 공개 브랜치 quick-bots 에서 읽는다.
+본문 = page_kit.js(공용 조각) + candle_chart.js + hold_kit.js(보유 종목 화면 한 벌, MY 와 같은 것) + invest_me.js(독자 모의투자의 저장 · 정산 · 주문) + mock-invest/settle.js(정산 엔진) + invest_open.js + 인물 이름 · 얼굴 · 디자인 값(window.NF_INV_K). 성적 · 투자자 소개 · 투자법 글은 본문에 없다 — 브라우저가 공개 브랜치 quick-bots 에서 읽는다.
 """
 import argparse
+import base64
 import json
 import os
 import re
@@ -18,10 +19,11 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 EXP = os.path.dirname(HERE)
 sys.path[:0] = [HERE, EXP, os.path.join(EXP, "stock-radar"), os.path.join(EXP, "comments")]
 import design_kit as dk  # noqa: E402
+import market_calendar as MC  # noqa: E402
 import mock_methods as WAY  # noqa: E402  — 투자법 소개 글
 import publish_my_page as MYP  # noqa: E402  — MY 와 같은 디자인 조각 · 실제 스크립트 목업 쓰기
 
-MP, MS = MYP.MY, MYP.MS
+MP, MS, MI = MYP.MY, MYP.MS, MYP.MI
 
 KEY, TITLE = "invest", "모의투자 순위"   # 주소 /p/invest.html
 OUT = os.path.join(HERE, "output")
@@ -106,14 +108,48 @@ def kit(mock, two=None):
     return k
 
 
+FONT = "../../mock-invest/output/fonts/mi_title.woff"   # 시작 화면 제목 글꼴 — 발행 본문에는 바로 넣는다(MYP.font_uri 와 같은 까닭)
+ME_TIP = ("· 체결 : 주문한 뒤 처음 오는 장 마감 종가로 체결됩니다.\n· 비용 : 매매 수수료(한국 0.015% · 미국 0.25%) · 환전 비용 1% · 증권거래세(한국 매도 0.20%) · 배당 세금 · 미국 주식 양도세를 뗍니다.\n"
+          "· 저장 : 모든 기록은 이 브라우저에만 저장됩니다. 브라우저 자료를 지우면 함께 지워집니다.\n· " + MI.DISCLAIM)
+
+
+def me_kit(mock, here):
+    """독자 모의투자(?v=me) 디자인 조각 — 시작 화면 · 빈 지갑 · 주문 창은 확정 목업(mock_my_page.py · mock_invest.py)의 부품 그대로. (조각, 시작 단추 움직임 스크립트)."""
+    start, motion = re.fullmatch(r"(.*?)(<script>.*</script>)", MP.invest_start(live=True), re.S).groups()
+    motion = motion.replace(json.dumps(MP.INVEST_NEW), json.dumps(here + "?v=me"))
+    btn = lambda t: f'<div style="padding:20px 0 6px;">{MP.hero_btn(t, f'href="{here}?v=me"', "0 auto")}</div>'  # noqa: E731
+    pops = {"reset": MP.confirm_pop("reset", "다시 시작할까요?", "mid_explain", ["보유 종목 · 현금 · 미체결 주문이 지워지고 10억원으로 시작합니다.", "지금 회차의 기간과 수익률은 설정에 남습니다.", "되돌릴 수 없습니다."], "다시 시작", True),
+            "fill": re.sub(r'c_up_buy\.webp', "c_%C%.webp", re.sub(r"(<ul [^>]*>)</ul>", r"\1%L%</ul>", MP.confirm_pop("fill", "%T%", "up_buy", [], "거래 보기").replace(">취소<", ">닫기<")))}
+    assert pops["fill"].count("%C%") == pops["fill"].count("%L%") == pops["fill"].count("%T%") == 1, "체결 안내 창이 어긋남"
+    fxb = lambda k, lab: f'<button type="button" data-iv-fx="{k}" style="{MS.WHITE_BTN}width:100%;font-family:inherit;margin:0 0 8px;">{lab}</button>'  # noqa: E731
+    tabs = "".join(dk.section(n, f'<div data-inv="{i}"></div>', tab=n, one_line=True) for i, n in enumerate(("자산", "거래", "수익", "설정")))
+    k = {"start": '<span data-title-back="%s" data-title-back-label="순위" data-head-title="모의투자" hidden></span>' % here + start, "startBtn": btn("10억원 받고 시작하기"), "mineBtn": btn("내 모의투자"),
+         "shellMe": f'<span data-lead="1" hidden></span><span data-title-back="{here}" data-title-back-label="순위" data-head-title="모의투자" hidden></span>' + tabs,
+         "first": MP.invest_first(["종목 찾아보기를 누르고 이름을 검색해 보세요.", "수량을 넣고 주문하면 장 마감 종가로 체결돼요."], 'data-iv-open="1" tabindex="0"'),
+         "orderBtn": f'<button type="button" data-iv-open style="{dk.BTN_GO}display:flex;align-items:center;justify-content:center;width:100%;box-sizing:border-box;margin:0 0 8px;font-family:inherit;font-size:16px;line-height:24px;padding:11px 12px;background:#F97316;border-color:#F97316;color:#fff;">종목 찾아 주문하기</button>',
+         "fxBtns": '<span style="display:block;padding:0 12px 6px;">' + fxb("krw", MI.kx_label(18)) + fxb("usd", MI.fx_label(18).replace("바꾸기", "환전")) + "</span>", "fxLab": {"krw": MI.kx_label(20, 1), "usd": MI.fx_label(20, 1).replace("바꾸기", "환전")},
+         "meTip": MP.tips_to_front(MP.foot_tip("매일 장 마감 뒤 갱신", ME_TIP)), "pops": pops, "x": MI.X_SVG, "clock": MI.CLOCK, "why": {"buy": MS.BUY_WHY, "sell": MS.SELL_WHY},
+         "whiteBtn": MS.WHITE_BTN, "danger": dk.BTN_DANGER, "dot": dk.dot_li("%T%", margin="0 0 8px"), "stk": MP.STK.format("@").replace("c_@.webp", ""),
+         "rate": {"fee": MI.FEE, "lock": MI.LOCK, "fx": MI.FX_COST, "tax": MI.TAX_KR_SELL}, "cal": {"off": {"kr": MC.KR_HOLIDAYS, "us": MC.US_HOLIDAYS}, "half": MC.US_HALF_DAYS, "exam": MC.KR_EXAM_DAYS}}
+    out = MYP.assets(json.dumps([k, motion], ensure_ascii=False), mock)
+    if not mock:
+        with open(os.path.join(OUT, FONT), "rb") as f:
+            out = out.replace(FONT, "data:font/woff;base64," + base64.b64encode(f.read()).decode())
+    return json.loads(out)
+
+
 def body(mock=False, two=None):
-    js = {f: open(os.path.join(d, f), encoding="utf-8").read() for f, d in (("page_kit.js", EXP), ("candle_chart.js", EXP), ("hold_kit.js", HERE), ("invest_open.js", HERE))}
-    data = json.dumps(kit(mock, two), ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
+    js = {f: open(os.path.join(d, f), encoding="utf-8").read() for f, d in (("page_kit.js", EXP), ("candle_chart.js", EXP), ("hold_kit.js", HERE), ("settle.js", os.path.join(EXP, "mock-invest")), ("invest_me.js", HERE), ("invest_open.js", HERE))}
+    k = kit(mock, two)
+    mine, motion = me_kit(mock, k["here"])
+    data = json.dumps({**k, **mine}, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
     rank_js = MP.RANK_JS.split("</script>")[0] + "</script>"   # `10명 더 보기` 장치만 — 뒤의 둘은 회원 순위(라벨 · 성적표 공개)용
     css = (MYP.SL.CSS + MYP.SL.WATCH_CSS + MP.CONTENT_CSS + MP.HOLD_CSS + MS.WEIGHT_CSS + MS.SWIPE_CSS + MS.SWIPE_JS   # MY 보유 종목과 같은 CSS
            + f"<style>[data-rk-g][hidden]{{display:none !important;}}#nf-inv details>summary::-webkit-details-marker{{display:none;}}#nf-inv details[open]>summary .acc-chev{{transform:rotate(180deg);}}#nf-inv details[data-fold]>summary .acc-chev{{transform:none;}}[data-my-who] img,[data-my-who] span{{vertical-align:middle;}}{TEXT_CSS}</style>")
+    pop = "".join(l for l in re.findall(r"[^\n]*\n", MP.mc.CSS) if re.search(r"cv-toast|cv-tdlg|cv-tbtns|cv-tno|cv-tyes|@keyframes t", l)).replace("<style>", "")   # 알림창 = 댓글 화면과 같은 CSS
+    css += MI.BAR_CSS + f"<style>{pop}[data-mi-pop][hidden]{{display:none !important;}}[data-iv-sheet] .mi-calc .mi-row>span:last-child{{flex:none;white-space:nowrap;}}[data-iv-sheet] .mi-chips a,[data-iv-sheet] .mi-seg a{{user-select:none;}}</style>" + MI.LOCK_JS
     run = "\n".join(f"<script>\n{js[f]}\n</script>" for f in js)
-    return f'{css}<span data-no-share="1" hidden></span>{dk.WRAP_OPEN}<div id="nf-inv"></div>{dk.WRAP_CLOSE}\n<script>\nwindow.NF_INV_K={data};\n</script>\n{run}\n{rank_js}{dk.TC_POP_JS}{WAY.RC.TABLE_JS}'
+    return f'{css}<span data-no-share="1" hidden></span>{dk.WRAP_OPEN}<div id="nf-inv"></div>{dk.WRAP_CLOSE}\n<script>\nwindow.NF_INV_K={data};\n</script>\n{run}\n{motion}{rank_js}{dk.TC_POP_JS}{WAY.RC.TABLE_JS}'
 
 
 def main():

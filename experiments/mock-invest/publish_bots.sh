@@ -1,13 +1,13 @@
 #!/usr/bin/env bash
 # 가상 투자자 공개 파일 → 공개 브랜치 quick-bots (이력 없이 통째로 바꿈 — 기록 원본은 비공개 bots-state).
-#   bash experiments/mock-invest/publish_bots.sh <지갑 폴더> <종목 재료 폴더> <규칙 파일> <저장소 주소> <지갑 표식>
+#   bash experiments/mock-invest/publish_bots.sh <지갑 폴더> <종목 재료 폴더> <규칙 파일> <저장소 주소> <지갑 표식> [한국 배당 공시 폴더]
 # 커밋 둘: ① 파일 ② version.json 에 ①의 커밋 번호 — 브라우저는 @quick-bots/version.json → @<커밋>/bots.json 으로 읽는다(quick-kr · quick-us 와 같은 방식).
 set -euo pipefail
 STATE=$1 DATA=$2 RULES=$3 REMOTE=$4 MARK=$5
 HERE=$(cd "$(dirname "$0")" && pwd)
 OUT=$(mktemp -d)
 trap 'rm -rf "$OUT"' EXIT
-python3 "$HERE/bots_public.py" --state "$STATE" --data "$DATA" --out "$OUT" --rules "$RULES"
+python3 "$HERE/bots_public.py" --state "$STATE" --data "$DATA" --out "$OUT" --rules "$RULES" --divs "${6:-}"
 # 30명이 다 있고 날짜가 있을 때만 올린다 — 아니면 앞 파일을 그대로 둔다
 python3 - "$OUT" "$RULES" <<'PY'
 import json, os, sys

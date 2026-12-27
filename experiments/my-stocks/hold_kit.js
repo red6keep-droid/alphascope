@@ -69,6 +69,16 @@ window.NFHold = function (K, X, NC, R, S) {
   /* ───────── 맨 위 카드 ───────── */
   var RG = 'display:grid;grid-template-columns:auto 1fr auto auto;column-gap:10px;align-items:baseline;font-size:15px;line-height:22px;color:#333;font-weight:400;';
   var GK = S.gk;   // 맨 위 카드를 접어 둔 표시(이 브라우저) — 다음에 열어도 접힌 그대로
+  function norm(t) { return String(t || '').toLowerCase().replace(/[\s·.,\-()]/g, ''); }
+  function search(q, NAMES) {   // 종가가 있는 종목 안에서 — 별명 · 영문 이름은 검색 창의 이름 파일(names.json)
+    q = norm(q); if (!q) return []; var al = {}, o = [];
+    (NAMES || []).forEach(function (r) { al[r.m + r.t] = (r._k || []).slice(1); });
+    ['us', 'kr'].forEach(function (m) { var by = L[m] && L[m].by; for (var t in by) { var r = by[t], n = norm(r.n), i = n.indexOf(q); if (i >= 0 || norm(t).indexOf(q) === 0 || (al[m + t] || []).some(function (k) { return k.indexOf(q) === 0; })) o.push([i === 0 ? 0 : 1, -(r.c || 0) * (m === 'us' ? 1400 : 1), { m: m, t: t }]); } });
+    return o.sort(function (a, b) { return a[0] - b[0] || a[1] - b[1]; }).map(function (x) { return x[2]; });
+  }
+  function hit(x, j) {   // 찾은 종목 한 줄(누르면 data-pick = 시장 + 코드)
+    return '<button type="button" data-pick="' + x.m + esc(x.t) + '" style="display:flex;align-items:center;width:100%;padding:10px 12px;background:#fff;border:0;' + (j ? 'border-top:1px solid #F1F5F9;' : '') + 'text-align:left;cursor:pointer;font:inherit;font-size:16px;line-height:24px;color:#111;">' + logo(x, 22, 6) + '<b style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">' + esc(name(x)) + '</b><span style="flex:none;margin-left:auto;padding-left:10px;font-size:14px;color:' + NOTE + ';">' + (x.m === 'us' ? '미국' : '한국') + ' · ' + esc(x.t) + '</span></button>';
+  }
   /* 맨 위 카드 + 비중 막대 — o 없음 = 보유 종목(매수 금액 대비, 현금 줄) · o {title, base 처음 금액, total 지금 금액, cash, loan} = 모의투자(처음 금액 대비, mock_invest.wallet_head) */
   function grand(o) {
     var P = priced(), T = { us: [0, 0, 0], kr: [0, 0, 0] };
@@ -122,7 +132,7 @@ window.NFHold = function (K, X, NC, R, S) {
     });
     return '<div data-cards="1" class="ms-sw" style="margin:0;" aria-label="옆으로 밀면 내 수익"><div class="ms-swc" style="grid-row:1/span ' + (2 * xs.length) + ';"><div class="ms-swk">' + inner + '</div></div>' + over + '</div>';
   }
-  function closeDay(m) { var d = S.until ? S.until[m] : (L[m] || {}).d; if (!d) return ''; var t = new Date(d + 'T00:00:00Z'); if (m === 'us') t.setUTCDate(t.getUTCDate() + 1); return md(t.toISOString().slice(0, 10)) + ' 종가'; }   // 한국 날짜 — 미국 장은 다음 날 새벽에 끝남(design_kit.kst_close_day)
+  function closeDay(m, at) { var d = at || (S.until ? S.until[m] : (L[m] || {}).d); if (!d) return ''; var t = new Date(d + 'T00:00:00Z'); if (m === 'us') t.setUTCDate(t.getUTCDate() + 1); return md(t.toISOString().slice(0, 10)) + ' 종가'; }   // 한국 날짜 — 미국 장은 다음 날 새벽에 끝남(design_kit.kst_close_day)
 
   /* ───────── 가격 | 차트 ───────── */
   var VIEW = 'price', COLS = 2, UNIT = 'D', PAN = {}, WK = {};
@@ -297,7 +307,7 @@ window.NFHold = function (K, X, NC, R, S) {
   /* c = us · kr 종목 줄 | flow 자산 | trade 거래 | profit 수익 */
   function view(c) { return c === 'us' || c === 'kr' ? viewBox(c) : c === 'flow' ? flowTab() : c === 'trade' ? tradeTab() : profitTab(); }
   function after(p) { $$('[data-hc-box]', p).forEach(grid); toEnd(p); if (W.__msswFit) W.__msswFit(); if ($('[data-flow]', p) && W.nfGraphMotion) W.nfGraphMotion(p); }   // 넣은 뒤 — 차트 · 넘겨 보기 자리
-  return { use: function (h) { return (H = h); }, setFx: function (v) { FX = v; }, fx: function () { return FX; }, L: L, F: F, B: B, list: list, stock: stock, bench: bench, fxLoad: fxLoad, lastFx: lastFx, fxAt: fxAt, posAt: posAt, firstDay: firstDay,
+  return { closeDay: closeDay, use: function (h) { return (H = h); }, setFx: function (v) { FX = v; }, fx: function () { return FX; }, L: L, F: F, B: B, list: list, stock: stock, bench: bench, fxLoad: fxLoad, lastFx: lastFx, fxAt: fxAt, posAt: posAt, firstDay: firstDay,
     mkts: mkts, homeM: homeM, order: order, row: row, name: name, href: href, krw: krw, allStocks: allStocks, logo: logo, left: left, sells: sells, dayMove: dayMove, line: line, toEnd: toEnd, dshow: dshow,
-    grand: grand, view: view, home: home, after: after };
+    norm: norm, search: search, hit: hit, grand: grand, view: view, home: home, after: after };
 };

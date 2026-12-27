@@ -1,13 +1,14 @@
 /* 모의투자 순위 /p/invest.html — Newfact 가상 투자자 30명. 게시 = publish_invest_page.py(인물 · 투자법 · 디자인 값을 window.NF_INV_K 로 넣어 줌).
-   한 페이지가 주소 끝으로 두 화면: (없음) 순위 · ?n=char-01 그 사람의 자산 · 거래 · 수익 · 투자자 소개 · 투자법(앞의 셋 = MY 와 같은 hold_kit.js).
+   한 페이지가 주소 끝으로 세 화면: (없음) 순위 · ?v=me 이 브라우저의 독자 모의투자(저장 · 정산 · 주문 = invest_me.js) · ?n=char-01 그 사람의 자산 · 거래 · 수익 · 투자자 소개 · 투자법(앞의 셋 = MY 와 같은 hold_kit.js).
    자료 = 공개 브랜치 quick-bots 의 bots.json · bots/<id>.json · how/<투자법>.html · intro/<사람>.html(mock-invest/bots_public.py) + 종목 파일 quick-kr · quick-us(추세 · 등락 · 차트). 서버 · 로그인 · 저장 없음. */
 (function () {
   'use strict';
-  var D = document, R = D.getElementById('nf-inv'), K = window.NF_INV_K; if (!R || !K) return;
+  var D = document, ME = /[?&]v=me\b/.test(location.search), R = D.getElementById('nf-inv'), K = window.NF_INV_K; if (!R || !K) return;
   var CDN = 'https://cdn.jsdelivr.net/gh/red6keep-droid/alphascope@', LABEL = { '1m': '1개월', '3m': '3개월', ytd: '올해', all: '처음부터' }, BENCH = [['KOSPI', '코스피'], ['US', 'S&P 500']];
-  var id = (/[?&]n=([\w-]+)/.exec(location.search) || [])[1]; if (!Object.prototype.hasOwnProperty.call(K.who, id || '')) id = '';
+  var id = (/[?&]n=([\w-]+)/.exec(location.search) || [])[1]; if (!Object.prototype.hasOwnProperty.call(K.who, id || '')) id = ''; if (id) ME = false;
 
   var X = window.NFKit(K), esc = X.esc, n0 = X.n0, wonH = X.wonH, money = X.money, ud = X.ud, md = X.md;   // 공용 = page_kit.js
+  var IV = window.NFInvest(K, X), MINE = IV.load();
   function pct(v, px) { return ud(Math.round(v * 1000), Math.abs(v * 100).toFixed(1) + '%', px || 16); }
   function face(p, z) { return '<img src="' + K.face + p.a + '.webp" alt="" width="' + z + '" height="' + z + '" style="flex:none;display:block;width:' + z + 'px;height:' + z + 'px;border-radius:50%;">'; }
 
@@ -43,7 +44,7 @@
     ['1m', '3m', 'ytd', 'all'].forEach(function (k) { by[top.rows.map(function (r) { return r[k].from; }).join()] = k; });   // 시작일이 같아 값이 같은 기간은 하나로(긴 쪽 이름)
     ['1m', '3m', 'ytd', 'all'].forEach(function (k) { for (var x in by) if (by[x] === k) ks.push(k); });
     var same = top.last.slice(0, 4) === start.slice(0, 4), span = same ? start.slice(0, 4) + '.' + md(start) + ' ~ ' + md(top.last) : start.slice(2, 4) + '.' + md(start) + ' ~ ' + top.last.slice(2, 4) + '.' + md(top.last);   // 해가 다르면 두 자리 해로 — 한 줄에 들어가게
-    R.innerHTML = '<div style="display:flex;align-items:center;justify-content:space-between;margin:20px 0 8px;padding:0 6px;">' + K.h + 'Newfact 가상 투자자 순위</span><span style="' + K.small + '">' + span + '</span></div>' +
+    R.innerHTML = (MINE ? K.mineBtn : K.startBtn) + '<div style="display:flex;align-items:center;justify-content:space-between;margin:20px 0 8px;padding:0 6px;">' + K.h + 'Newfact 가상 투자자 순위</span><span style="' + K.small + '">' + span + '</span></div>' +
       (ks.length < 2 ? '' : '<div class="wg-sw" style="margin-bottom:8px;"><div class="mkt-tabs seg-row" role="tablist">' + ks.map(function (k, i) { return '<button class="seg" type="button" role="tab" data-inv-k="' + k + '" aria-selected="' + !i + '">' + LABEL[k] + '</button>'; }).join('') + '</div></div>') +
       '<div data-inv-list>' + rankList(top, ks[0]) + '</div>' + K.rankTip;
     R.addEventListener('click', function (e) {
@@ -75,15 +76,16 @@
     var fx = {}; fx[w.equity.length ? w.equity[w.equity.length - 1][0] : w.start] = w.fx;
     return { h: w.pos.map(function (x) { return { m: x.m, t: x.t, q: x.qty, a: x.avg }; }), log: log, cash: null, fx: fx };
   }
-  function whoView(top, w) {
+  /* me = 독자 모의투자(IV) — 주문 단추 · 미체결 · 환전 · 설정이 더 있다. 없으면 가상 투자자 */
+  function whoView(top, w, me) {
     var info = {}, IT = '', n = w.now, days = w.equity.map(function (e) { return e[0]; }), box = function (i) { return R.querySelector('[data-inv="' + i + '"]'); }, H = book(w);
-    w.trades.forEach(function (x) { info[x.mkt + x.code] = { n: x.n || x.code, lg: x.lg }; });
-    w.pos.forEach(function (x) { info[x.m + x.t] = { n: x.n || x.t, lg: x.lg, p: x.last, day: x.day }; });
+    w.trades.forEach(function (x) { info[x.mkt + x.code] = { n: x.n, lg: x.lg }; });
+    w.pos.forEach(function (x) { info[x.m + x.t] = { n: x.n, lg: x.lg, p: x.last, day: x.day }; });
     var HD = window.NFHold(K, X, window.NFCandle, R, {
       gk: 'as-inv-grand', redraw: function () { draw(); }, until: top.day, per: days.length < 63 ? '일별' : '월별',
       row: function (x, r, f) {   // 종가 = 이 기록이 평가한 값 그대로, 오늘 등락 = 같은 날 봉이 있을 때만
         var o = info[x.m + x.t] || {}, b = f && f.bars, z = b && b.length > 1 && b[b.length - 1];
-        return { n: o.n || x.t, lg: o.lg, u: r && r.u, p: o.p, r: z && z[0] === o.day ? (z[4] / b[b.length - 2][4] - 1) * 100 : null };
+        return { n: o.n || (r && r.n) || x.t, lg: o.lg || (r && r.lg), u: r && r.u, p: o.p, r: z && z[0] === o.day ? (z[4] / b[b.length - 2][4] - 1) * 100 : null };
       },
       basis: function (fx) { return X.tip(K.basisTip) + '<span style="white-space:nowrap;">종가 기준 · 1달러 ' + n0(fx) + '원 ·</span> <span style="white-space:nowrap;">추세 200일 평균선</span>'; },
       flowAll: w.trades.length ? { days: days, me: w.equity.map(function (e) { return X.r1((e[1] / w.seed - 1) * 100); }), mk: null } : null,
@@ -97,23 +99,30 @@
     HD.use(H); HD.setFx(w.fx);
     function cashTab() {
       var r = function (k, v, sub) { return '<span style="' + K.row + '%S%"><span><span style="display:block;font-size:16px;line-height:24px;color:#111;">' + k + '</span>' + (sub ? '<span style="display:block;' + K.small + '">' + sub + '</span>' : '') + '</span><span style="font-size:16px;line-height:24px;">' + v + '</span></span>'; };
-      return X.cards([r('원화', wonH(n.krw, 16)), r('달러', money('us', n.usd), n.usd ? '원화로 약 ' + wonH(n.usd * w.fx, 14, 1) : '')].concat(n.loan ? [r('빌린 금액', wonH(n.loan, 16))] : []).map(function (h, i) { return h.replace('%S%', i ? K.sep : ''); }).join(''));
+      return X.cards([r('원화', wonH(n.krw, 16)), r('달러', money('us', n.usd), n.usd ? '원화로 약 ' + wonH(n.usd * w.fx, 14, 1) : '')].concat(n.loan ? [r('빌린 금액', wonH(n.loan, 16))] : []).map(function (h, i) { return h.replace('%S%', i ? K.sep : ''); }).join('') + (me ? K.fxBtns : ''));
     }
     function pane() { HD.home(); var p = box(0).querySelector('[data-inv-p]'); p.innerHTML = IT === 'cash' ? cashTab() : HD.view(IT); HD.after(p); }
     function draw() {
+      if (me) { box(3).innerHTML = me.setting(); }
+      if (me && !H.h.length) {   // 아직 보유 종목이 없을 때
+        var pd = me.pending(); HD.home(); box(0).innerHTML = HD.grand({ title: '모의투자 금액', base: w.seed, total: n.equity, cash: n.krw + n.usd * w.fx }) + (pd ? pd + K.orderBtn : K.first) + '<div style="margin:24px 0 8px;padding:0 6px;">' + K.h + '현금</span></div>' + cashTab() + K.meTip;
+        box(1).innerHTML = pd + (w.trades.length ? HD.view('trade') : pd ? '' : K.none); box(2).innerHTML = w.trades.length ? HD.view('profit') : K.none; return;
+      }
       var T = HD.order().filter(function (m) { return H.h.some(function (x) { return x.m === m; }); }).map(function (m) { return [m, m === 'us' ? '미국' : '한국']; }).concat([['flow', '자산'], ['cash', '현금']]);
       IT = IT || T[0][0]; HD.home();
-      box(0).innerHTML = HD.grand({ title: '모의투자 금액', base: w.seed, total: n.equity, cash: n.krw + n.usd * w.fx, loan: n.loan }) + X.tabs('data-inv-t', T, IT, true) + '<div data-inv-p></div>' + K.whoTip;
+      box(0).innerHTML = HD.grand({ title: '모의투자 금액', base: w.seed, total: n.equity, cash: n.krw + n.usd * w.fx, loan: n.loan }) + (me ? K.orderBtn : '') + X.tabs('data-inv-t', T, IT, true) + '<div data-inv-p></div>' + (me ? K.meTip : K.whoTip);
       pane();
-      box(1).innerHTML = w.trades.length ? HD.view('trade') : K.none; box(2).innerHTML = w.trades.length ? HD.view('profit') : K.none;
+      box(1).innerHTML = (me ? me.pending() : '') + (w.trades.length ? HD.view('trade') : K.none); box(2).innerHTML = w.trades.length ? HD.view('profit') : K.none;
     }
+    if (me) me.use(HD, draw);
     R.addEventListener('click', function (e) {
       var b = e.target.closest('[data-inv-t]'); if (!b) return; IT = b.getAttribute('data-inv-t');
       [].forEach.call(R.querySelectorAll('[data-inv-t]'), function (x) { x.setAttribute('aria-selected', String(x === b)); }); pane();
     });
     draw();
-    var ms = HD.mkts(), quiet = function (p) { return p.catch(function () {}); };   // 종목 주소 · 추세 · 등락 · 차트는 뒤에 — 못 받아도 성적은 그대로 보인다
+    var ms = me ? ['us', 'kr'] : HD.mkts(), quiet = function (p) { return p.catch(function () {}); };   // 종목 주소 · 추세 · 등락 · 차트는 뒤에 — 못 받아도 성적은 그대로 보인다
     Promise.all(ms.map(HD.list).map(quiet)).then(function () { return Promise.all(HD.allStocks().map(function (x) { return HD.stock(x.m, x.t); }).concat(ms.map(HD.bench)).map(quiet)); }).then(draw);
+    return HD;
   }
 
   /* 투자자 소개 · 투자법 탭 = 자기소개 페이지 · 투자법 소개 글 그대로 — 글은 intro/<사람>.html · how/<투자법>.html 에서. 한국 · 미국 투자법이 다르면 투자법 아래 하위 탭 둘 */
@@ -130,7 +139,11 @@
   function fetchT(us) { return us.reduce(function (p, u) { return p.catch(function () { return fetch(u).then(function (r) { if (!r.ok) throw new Error(r.status); return r.text(); }); }); }, Promise.reject()); }
 
   /* 뼈대는 바로 — 테마의 탭 · 제목 장치(글 끝)보다 먼저 돈다 */
-  R.innerHTML = id ? K.shell.replace('%BACK%', K.here).replace('%NAME%', esc(K.who[id].n)) : '<div style="min-height:60vh;"></div>';
+  R.innerHTML = ME ? (MINE ? K.shellMe : K.start) : id ? K.shell.replace('%BACK%', K.here).replace('%NAME%', esc(K.who[id].n)) : '<div style="min-height:60vh;"></div>';
+  if (ME) {
+    D.title = '모의투자 - Newfact';
+    D.addEventListener('click', function (e) { if (e.target.closest && e.target.closest('[data-mi-go]') && !IV.load()) IV.begin(); }, true);   // 시작 단추 — 움직임이 끝나면 이 주소를 다시 연다
+  }
   if (id) {
     D.title = K.who[id].n + ' 모의투자 - Newfact';
     var top = function () { X.titleWho('span', face(K.who[id], 32), K.who[id].n); };   // 제목 줄 = MY 와 같은 꼴(얼굴 + 이름) — 테마가 제목 줄을 만든 뒤
@@ -139,7 +152,12 @@
 
   var AT = K.local ? Promise.resolve([K.local]) : X.getJ([CDN + 'quick-bots/version.json']).then(function (v) { return [CDN + v.commit + '/', CDN + 'quick-bots/']; }, function () { return [CDN + 'quick-bots/']; });
   if (id) AT.then(textView);
-  AT.then(function (bases) { return Promise.all(['bots.json'].concat(id ? 'bots/' + id + '.json' : []).map(function (f) { return X.getJ(bases.map(function (b) { return b + f; })); })); })
-    .then(function (x) { if (id) whoView(x[0], x[1]); else rankView(x[0]); })
-    .catch(function (e) { if (window.console) console.error('[모의투자]', e); (R.querySelector('[data-inv="0"]') || R).innerHTML = K.fail; });
+  if (!ME || MINE) AT.then(function (bases) { return Promise.all(['bots.json'].concat(id ? 'bots/' + id + '.json' : []).map(function (f) { return X.getJ(bases.map(function (b) { return b + f; })); })); })
+    .then(function (x) {
+      if (!ME) { if (id) whoView(x[0], x[1]); else rankView(x[0]); return; }
+      return IV.settle(x[0]).then(function (ls) {
+        var HD = whoView(x[0], IV.file(), IV); if (ls.length) Promise.all(['us', 'kr'].map(function (m) { return HD.list(m).catch(function () {}); })).then(function () { IV.filled(ls); });
+      });
+    })
+    .catch(function (e) { if (window.console) console.error('[모의투자]', e); var bs = R.querySelectorAll(ME ? '[data-inv]' : '[data-inv="0"]'); [].forEach.call(bs.length ? bs : [R], function (b) { b.innerHTML = K.fail; }); });
 })();

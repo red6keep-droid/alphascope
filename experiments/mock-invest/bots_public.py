@@ -3,11 +3,13 @@
     python experiments/mock-invest/bots_public.py --state DIR --data DIR --out DIR [--rules FILE]
 
   <out>/bots.json        순위 줄(기간마다 수익률 · 가장 크게 잃은 폭 · 가장 큰 종목 비중 · 빌린 돈 비율 · 체결 수 n) + 같은 기간 지수 + 날마다 지수 종가(idx)
+  bots.json 에는 독자 모의투자(브라우저 정산)의 재료도 있다 — fx = {날짜: {시장: 그 정산에 쓴 원/달러}} · div = 한국 배당 [열쇠, 코드, 배당락일, 1주당](배당결정 공시, --divs 폴더가 있을 때)
   <out>/bots/<id>.json   그 지갑의 보유 종목 · 체결된 거래(종목 이름 n · 로고 파일 lg 를 함께) · 날마다 내 돈 · 세금 · 대출
   <out>/how/<투자법>.html · intro/<사람>.html  투자법 · 투자자 소개 글 조각 — texts/ 폴더 그대로(만드는 곳 = my-stocks/publish_invest_page.py --texts)
 체결된 것만 싣는다 — 아직 체결되지 않은 주문은 어디에도 넣지 않는다. 화면은 이 파일만 읽는다(열쇠 = 지갑 id · 종목 코드).
 """
 import argparse
+import collections
 import datetime as dt
 import json
 import os
@@ -16,6 +18,7 @@ import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path[:0] = [HERE, os.path.dirname(HERE)]
+import bots_run  # noqa: E402
 import settle as S  # noqa: E402
 import strategy as T  # noqa: E402
 
@@ -75,7 +78,15 @@ def _idx(boards, days):
     return out
 
 
-def build(state, data, rules):
+def _kr_divs(folder, board, last):
+    """최근 400일 한국 배당 — 정산이 같은 배당을 기억하는 날수(S.DIV_KEEP_DAYS)까지."""
+    if not folder or not last:
+        return []
+    old = (dt.date.fromisoformat(last) - dt.timedelta(days=S.DIV_KEEP_DAYS)).isoformat()
+    return [[d["key"], d["code"], d["ex"], d["per"]] for d in bots_run.dividends("kr", board, last, set(board.rows), folder, bots_run.market_calendar) if d["ex"] >= old]
+
+
+def build(state, data, rules, divs=""):
     wallets = T._load(os.path.join(state, "wallets.json")) or {}
     records = _lines(os.path.join(state, "records"))
     daily = _lines(os.path.join(state, "daily"))
@@ -129,7 +140,10 @@ def build(state, data, rules):
         first = min((r["start"] for r in rows), default="")
         bench[key] = {name: _bench_ret(boards[m], name, max(start, first), last) for m, name in BENCH} if last else {}
     rows.sort(key=lambda r: -r["all"]["ret"])
-    return {"day": {m: boards[m].day for m in boards}, "last": last, "seed": SEED, "bench": bench,
+    fx = collections.defaultdict(dict)
+    for x in daily:
+        fx[x["day"]][x["mkt"]] = x["fx"]
+    return {"day": {m: boards[m].day for m in boards}, "last": last, "seed": SEED, "bench": bench, "fx": fx, "div": _kr_divs(divs, boards["kr"], last),
             "idx": _idx(boards, sorted({x["day"] for x in daily})), "rows": rows}, files
 
 
@@ -139,8 +153,9 @@ def main():
     ap.add_argument("--data", required=True)
     ap.add_argument("--out", required=True)
     ap.add_argument("--rules", default=os.path.join(HERE, "rules_sample.json"))
+    ap.add_argument("--divs", default="")
     a = ap.parse_args()
-    top, files = build(a.state, a.data, (T._load(a.rules) or {}).get("rules") or [])
+    top, files = build(a.state, a.data, (T._load(a.rules) or {}).get("rules") or [], a.divs)
     os.makedirs(os.path.join(a.out, "bots"), exist_ok=True)
     for name, obj in [("bots.json", top)] + [(f"bots/{k}.json", v) for k, v in files.items()]:
         with open(os.path.join(a.out, name), "w", encoding="utf-8") as f:

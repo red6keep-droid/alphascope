@@ -1306,8 +1306,9 @@ def big_head(title, icon_key, margin, icon=None):
             .replace("margin:24px 0 10px;", margin, 1))
 
 
-def invest_start():
-    """모의투자 시작 전 (12-15 사용자: 휴지통의 옛 시작 화면을 지금 MY 모의투자 페이지 꼴로, 사용자 관점).
+def invest_start(live=False):
+    """live = 발행 페이지(publish_invest_page.py) — 주문하는 곳이 모의투자 페이지 안이고, 독자 순위 줄은 순위 참가를 열 때까지 뺀다.
+    모의투자 시작 전 (12-15 사용자: 휴지통의 옛 시작 화면을 지금 MY 모의투자 페이지 꼴로, 사용자 관점).
     읽는 순서 = 맨 위 덩어리(그림 → 하늘색 판: 제목 34 · 900 · 기사 제목 글꼴 → 보조 문장 → 상승이 → 시작 버튼)
     → 어떻게 하나(제목 앞 아이콘 · 체크 목록, 카드 아님) → 실전과 같은 규칙(제목 앞 저울 · 위 여백 +15 · 줄마다 오른쪽 접기 버튼, 누르면 자세한 내용) (아래 시작 버튼 없음).
     시작 버튼 = 주황 · 가로 60% · 가운데 · 짧은 말 ↔ 접기 버튼 사이 +10 · 어떻게 하나요 아래 +10 · 위 점선 · 규칙 줄 위아래 10 (12-18 사용자). 구글 계정 안내 · `가상의 금액입니다` 줄은 뺌(모의투자라 따로 말하지 않음, 12-18 사용자).
@@ -1329,6 +1330,9 @@ def invest_start():
     steps = [("종목 페이지에서 거래해 보세요", "종목 페이지 아래 모의투자 줄에서 수량을 넣어 주문합니다."),   # 제목 = 사용자 문구 그대로 (12-20)
              ("장이 끝나면 체결됩니다", "주문한 뒤 처음 오는 장 마감 종가로 체결됩니다."),
              ("MY 페이지에서 확인해 보세요", "자산 · 수익 · 거래가 매일 쌓이고, 시장과 나란히 비교됩니다.")]
+    if live:
+        steps[0] = ("종목을 찾아 거래해 보세요", "종목 이름을 검색하고 수량을 넣어 주문합니다.")
+        steps[2] = ("매일 확인해 보세요", "자산 · 거래 · 수익이 매일 쌓입니다.")
     # 줄마다 = 앞 아이콘 · 이름 · 오른쪽 짧은 말 + 공식 접기 버튼, 누르면 옛 ? 툴팁 내용이 줄 아래로 펼쳐짐 (12-18 사용자)
     rules = [("pie", "수수료 · 세금 내기", "실전처럼 뗍니다",
               ["매매 수수료 : 키움증권 앱 기본, 한국 0.015% · 미국 0.25%", "환전 비용 : 1%", "증권거래세 : 한국 주식 매도 금액의 0.20%",
@@ -1341,7 +1345,7 @@ def invest_start():
 
     return (hero
             + cards_part("실전처럼 투자해 보세요", "p_flag", steps, MI_IMG, "mi_how")   # 제목 앞 = 출발 깃발 소품 — 위 점선은 하늘색 판이 흰색으로 끝나는 자리
-            + folds_part("실전과 같은 규칙", rules)   # 아래 시작 버튼은 뺌 (12-18 사용자)
+            + folds_part("실전과 같은 규칙", rules[:3] if live else rules)   # 아래 시작 버튼은 뺌 (12-18 사용자)
             + start_motion())
 
 
@@ -1653,6 +1657,24 @@ def invest_page(split=False, quiet=False):
             + dk.section("설정", mi_settings(), tab="설정", one_line=True))
 
 
+def invest_first(dots, go):
+    """빈 지갑 가운데 묶음 — 제목 두 줄 → 캐릭터 그림 → 주황 단추(go = 단추의 속성) → 회색 카드(점 줄). 목업과 발행 페이지(publish_invest_page.py)가 함께 쓴다."""
+    mag = ('<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true" style="flex:none;display:block;">'
+           '<circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>')   # 사이트 검색 창 돋보기와 같은 그림(site-search/search.js)
+    btn = (f'<a {go} role="button" style="{dk.BTN_GO}display:flex;align-items:center;justify-content:center;gap:6px;width:52%;'
+          f'margin:14px auto 0;font-size:16px;line-height:24px;padding:11px 12px;text-decoration:none;background:#F97316;border-color:#F97316;color:#fff;">{mag}<span>종목 찾아보기</span></a>')
+    dot_rows = "".join(f'<span style="display:flex;align-items:flex-start;gap:7px;{"" if j == 0 else "margin-top:6px;"}">'
+                       f'<span aria-hidden="true" style="flex:none;width:3px;height:3px;border-radius:50%;background:#333;margin-top:10px;"></span>'
+                       f'<span style="min-width:0;">{esc(x)}</span></span>' for j, x in enumerate(dots))
+    return (f'<div style="margin:52px 0 8px;text-align:center;">'   # 모의투자 금액 카드 아래 22 → 52 (12-18 사용자 +30)
+             f'<div style="font-size:18px;line-height:27px;font-weight:400;color:#111;word-break:keep-all;">'   # 제목 = 캐릭터 위 · 굵기 없음 (12-18 사용자)
+             f'아직 산 종목이 없네요.<br>이제 투자할 때가 왔어요!</div>'
+             f'<img src="{MI_IMG.format("mi_new_shop")}" alt="" width="720" height="320" style="display:block;margin:27px auto 0;width:min(50%,200px);height:auto;aspect-ratio:720/320;border-radius:0;">'
+             f'{btn}'
+             f'<div style="margin-top:20px;text-align:left;background:#F1F5F9;border-radius:12px;padding:14px 14px;font-size:15px;line-height:22px;color:#333;white-space:normal;word-break:keep-all;">{dot_rows}</div>'
+             f'<div style="height:12px;"></div></div>')
+
+
 def invest_new():
     """빈 지갑 첫 화면 (12-18 사용자) — `10억원 받고 시작하기` 바로 뒤. 탭은 모의투자 페이지와 같은 9개(자산 · 거래 · 수익 · 성적표 · 뉴스 · 알림 · 세금 · 순위 · 설정).
       자산 = 모의투자 금액 카드(주황 · 금액 빨강 · 10억 · 수익 0) → 30 더 띄우고 가운데 제목(보통 굵기) → 캐릭터 그림 → 가운데 `종목 찾아보기`(돋보기) → 회색 카드(안내 세 줄) → 주문 가능 금액(원화 10억 · 달러 0).
@@ -1665,23 +1687,10 @@ def invest_new():
     head = head.replace("font-size:21px;line-height:28px;font-weight:800;color:#111;", f"font-size:21px;line-height:28px;font-weight:800;color:{dk.UP};", 1)   # 금액 = 오른 가격 색(빨강) (12-18 사용자)   # 카드 색 = 상승 · 이익 테마 카드(주황) — 숫자 색은 수익 0 그대로 (12-18 사용자)
     # 가운데 제목(두 줄) → 캐릭터 그림 → `종목 찾아보기`(가운데, 앞에 검색 돋보기) → 20 띄우고 회색 카드(점 세 줄) (12-18 사용자)
     # 그림 = 카트(mi_new_shop) — 사용자 그림 한 장(mock-invest/src/mi_new_ab.png)의 아래 장면
-    mag = ('<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true" style="flex:none;display:block;">'
-           '<circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>')   # 사이트 검색 창 돋보기와 같은 그림(site-search/search.js)
-    go = (f'<a href="../../stock-lists/output/mock_stock-lists-live-kr.html" role="button" style="{dk.BTN_GO}display:flex;align-items:center;justify-content:center;gap:6px;width:52%;'
-          f'margin:14px auto 0;font-size:16px;line-height:24px;padding:11px 12px;text-decoration:none;background:#F97316;border-color:#F97316;color:#fff;">{mag}<span>종목 찾아보기</span></a>')
     dots = ["종목 찾아보기를 누르면 종목 모아보기로 가요.",   # 점 세 줄 (12-18 사용자)
             "마음에 드는 종목을 골라 Newfact 의 뉴스 · 실적 · 차트를 살펴보세요.",
             "종목 페이지 맨 아래 모의투자 줄에서 수량을 넣으면 첫 매수가 돼요."]
-    dot_rows = "".join(f'<span style="display:flex;align-items:flex-start;gap:7px;{"" if j == 0 else "margin-top:6px;"}">'
-                       f'<span aria-hidden="true" style="flex:none;width:3px;height:3px;border-radius:50%;background:#333;margin-top:10px;"></span>'
-                       f'<span style="min-width:0;">{esc(x)}</span></span>' for j, x in enumerate(dots))
-    first = (f'<div style="margin:52px 0 8px;text-align:center;">'   # 모의투자 금액 카드 아래 22 → 52 (12-18 사용자 +30)
-             f'<div style="font-size:18px;line-height:27px;font-weight:400;color:#111;word-break:keep-all;">'   # 제목 = 캐릭터 위 · 굵기 없음 (12-18 사용자)
-             f'아직 산 종목이 없네요.<br>이제 투자할 때가 왔어요!</div>'
-             f'<img src="{MI_IMG.format("mi_new_shop")}" alt="" width="720" height="320" style="display:block;margin:27px auto 0;width:min(50%,200px);height:auto;aspect-ratio:720/320;border-radius:0;">'
-             f'{go}'
-             f'<div style="margin-top:20px;text-align:left;background:#F1F5F9;border-radius:12px;padding:14px 14px;font-size:15px;line-height:22px;color:#333;white-space:normal;word-break:keep-all;">{dot_rows}</div>'
-             f'<div style="height:12px;"></div></div>')
+    first = invest_first(dots, 'href="../../stock-lists/output/mock_stock-lists-live-kr.html"')
     # 주문 가능 금액 = 줄 앞 기본형 회색 원 아이콘(₩ · $) · 이름 아래 설명 · 오른쪽 금액 (12-18 사용자)
     cash_rows = [("won", "원화", MS.won_html(MI.START, 16), ""),   # 원화 설명 줄 = 뺌(누구나 아는 말) (12-19 사용자)
                  ("dollar", "달러", MI.usd(0), "미국 주식을 매수할 때 부족한 달러만큼 원화에서 자동으로 환전됩니다")]

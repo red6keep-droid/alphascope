@@ -157,14 +157,7 @@
   }
   function closeSheet() { var s = sheet(); if (!s.classList.contains('on')) return; s.classList.remove('on'); D.body.classList.remove('menu-open'); lock(false); setTimeout(function () { if (!s.classList.contains('on')) s.hidden = true; }, 300); }
   function clearLine(l) { l._x = null; $$('input', l).forEach(function (i) { i.value = ''; i.style.borderColor = ''; }); $('[data-ms-price]', l).placeholder = '$ · 원'; }
-  function norm(t) { return String(t || '').toLowerCase().replace(/[\s·.,\-()]/g, ''); }
   var NAMES = null;
-  function search(q) {   // 종가가 있는 종목 안에서 — 별명 · 영문 이름은 검색 창의 이름 파일(names.json)
-    q = norm(q); if (!q) return []; var al = {}, o = [];
-    (NAMES || []).forEach(function (r) { al[r.m + r.t] = (r._k || []).slice(1); });
-    ['us', 'kr'].forEach(function (m) { var by = L[m] && L[m].by; for (var t in by) { var r = by[t], n = norm(r.n), i = n.indexOf(q); if (i >= 0 || norm(t).indexOf(q) === 0 || (al[m + t] || []).some(function (k) { return k.indexOf(q) === 0; })) o.push([i === 0 ? 0 : 1, -(r.c || 0) * (m === 'us' ? 1400 : 1), { m: m, t: t }]); } });
-    return o.sort(function (a, b) { return a[0] - b[0] || a[1] - b[1]; }).map(function (x) { return x[2]; });
-  }
   function wireSheet(s) {
     s.addEventListener('input', function (e) {
       var i = e.target, l = i.closest('[data-line]'); if (!l) return; i.style.borderColor = '';
@@ -184,9 +177,9 @@
   function setX(l, x) { l._x = x; $('[data-ms-stock]', l).value = name(x); $('[data-ms-stock]', l).style.borderColor = ''; $('[data-ms-price]', l).placeholder = x.m === 'us' ? '$' : '원'; units(l); }
   function sugg(i, l) {
     var q = i.value; Promise.all(['us', 'kr'].map(function (m) { return list(m).catch(function () {}); })).then(function () {
-      if (i.value !== q || l._x || D.activeElement !== i) return; var b = $('[data-sg]', i.parentNode); if (b) b.remove(); var r = search(q); if (!r.length) return;
+      if (i.value !== q || l._x || D.activeElement !== i) return; var b = $('[data-sg]', i.parentNode); if (b) b.remove(); var r = HD.search(q, NAMES); if (!r.length) return;
       b = D.createElement('div'); b.setAttribute('data-sg', ''); var up = i.getBoundingClientRect().top > 230; b.style.cssText = 'position:absolute;left:0;' + (up ? 'bottom' : 'top') + ':calc(100% + 4px);z-index:5;min-width:260px;max-height:' + (up ? Math.min(320, Math.floor(i.getBoundingClientRect().top - 20)) : 220) + 'px;overflow-y:auto;background:#fff;border:1px solid #E2E8F0;border-radius:10px;box-shadow:0 6px 20px rgba(15,23,42,.12);';
-      b.innerHTML = r.map(function (x, j) { return '<button type="button" data-pick="' + x.m + esc(x.t) + '" style="display:flex;align-items:center;width:100%;padding:10px 12px;background:#fff;border:0;' + (j ? 'border-top:1px solid #F1F5F9;' : '') + 'text-align:left;cursor:pointer;font:inherit;font-size:16px;line-height:24px;color:#111;">' + logo(x, 22, 6) + '<b style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">' + esc(name(x)) + '</b><span style="flex:none;margin-left:auto;padding-left:10px;font-size:14px;color:' + NOTE + ';">' + (x.m === 'us' ? '미국' : '한국') + ' · ' + esc(x.t) + '</span></button>'; }).join('');
+      b.innerHTML = r.map(HD.hit).join('');
       i.parentNode.appendChild(b);
     });
   }
@@ -194,7 +187,7 @@
     var xs = [], bad = null, msg = '', nw = {};
     $$('[data-line]', s).forEach(function (l) {
       var a = $('[data-ms-stock]', l), q = $('[data-ms-q]', l), p = $('[data-ms-price]', l); if (!a.value.trim() && !q.value.trim() && !p.value.trim()) return;
-      if (!l._x) { var r = search(a.value).filter(function (x) { return norm(name(x)) === norm(a.value) || norm(x.t) === norm(a.value); }); if (r.length === 1) setX(l, r[0]); }
+      if (!l._x) { var r = HD.search(a.value, NAMES).filter(function (x) { return HD.norm(name(x)) === HD.norm(a.value) || HD.norm(x.t) === HD.norm(a.value); }); if (r.length === 1) setX(l, r[0]); }
       [[a, l._x, '종목을 목록에서 골라 주세요'], [q, num(q.value) > 0, '수량을 적어 주세요'], [p, num(p.value) > 0, '평균 매수가를 적어 주세요']].forEach(function (c) { if (c[1]) return; c[0].style.borderColor = UP; if (!bad) { bad = c[0]; msg = c[2]; } });
       if (l._x) { xs.push([l._x, num(q.value), num(p.value)]); if (!find(l._x.m, l._x.t)) nw[l._x.m + l._x.t] = 1; }
     });

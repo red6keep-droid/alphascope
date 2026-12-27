@@ -2,7 +2,7 @@ name: Mock Invest Public (모의투자 순위 공개 파일)
 
 # Newfact 가상 투자자 30명의 순위 · 보유 종목 · 체결된 거래 → 공개 브랜치 quick-bots (화면 = /p/invest.html).
 # 30명 정산(mock-invest.yml)이 끝나면 이어서 돈다. 지갑(trial30)이 지난번 올린 것과 같으면 재료를 받지 않고 끝난다(손으로 돌리면 늘 새로 올린다).
-# 읽기만 = 비공개 bots-state · 공개 quick-kr · quick-us. 쓰기 = quick-bots 하나(이력 없이 통째로). AI 0 · 바깥 수집 0 · Blogger 0 · gh-pages 0.
+# 읽기만 = 비공개 bots-state · quick-records(한국 배당결정 공시) · 공개 quick-kr · quick-us. 쓰기 = quick-bots 하나(이력 없이 통째로). AI 0 · 바깥 수집 0 · Blogger 0 · gh-pages 0.
 
 on:
   workflow_run:
@@ -51,5 +51,9 @@ jobs:
         run: |
           mkdir -p /tmp/qd
           for m in kr us; do git fetch -q --depth 1 origin "quick-$m" && git archive FETCH_HEAD "$m" | tar -x -C /tmp/qd; done
+          # 한국 배당결정 공시(독자 모의투자의 배당) — 못 받으면 이번 회차만 배당 칸이 빈다
+          D=records/disclosure_docs/kr
+          { git clone -q --depth 1 --filter=blob:none --no-checkout --branch quick-records state-repo:red6keep-droid/alphascope-state.git /tmp/qrec \
+            && git -C /tmp/qrec sparse-checkout set "$D" && git -C /tmp/qrec checkout -q; } || echo "::warning::배당 공시 기록 못 받음"
           bash experiments/mock-invest/publish_bots.sh /tmp/bots/trial30 /tmp/qd experiments/mock-invest/rules_members.json \
-            "https://x-access-token:${GH_TOKEN}@github.com/${{ github.repository }}.git" "${{ steps.state.outputs.mark }}"
+            "https://x-access-token:${GH_TOKEN}@github.com/${{ github.repository }}.git" "${{ steps.state.outputs.mark }}" "/tmp/qrec/$D"
