@@ -47,6 +47,12 @@ HOLD_TIP = ("· Newfact 가상 투자자 : 가상의 인물입니다. 인물의 
 PAID_TIP = ("· 매매 수수료 : 매수 · 매도 금액의 한국 0.015% · 미국 0.25%\n· 환전 비용 : 바꾼 금액의 1%\n· 증권거래세 : 한국 주식 매도 금액의 0.20%\n"
             "· 미국 주식 양도세 : 한 해 동안 매도로 난 이익 · 손실을 원화로 더해 250만원을 뺀 뒤 22%(양도소득세 20% + 지방소득세 2%), 다음 해에 냅니다.")
 DIV_TIP = "· 받은 배당 : 고른 기간에 받은 배당입니다. 한국 주식은 세금 15.4%, 미국 주식은 15%를 떼고 받습니다."
+# 성적표 = MY 투자 분석의 글을 모의투자 말로 — MY 는 `적은 날`부터, 모의투자는 매수한 날부터 센다. 차례대로 바꾼다
+REP_WORDS = [["투자 분석", "성적표"], ["추가 매수를 3번 이상 적으면 매수 분석이 나옵니다.", "매수를 3번 이상 하면 나옵니다."], ["매도를 3번 이상 적으면 매도 분석이 나옵니다.", "매도를 3번 이상 하면 나옵니다."],
+             ["추가 매수 · 매도를 적으면", "매수 · 매도를 하면"], ["추가 매수를 적으면", "매수를 하면"], ["매도를 적으면", "매도를 하면"], ["적은 다음 거래일부터", "매수한 다음 거래일부터"],
+             ["처음 적은 종목은 적은 날 종가부터, 추가 매수는 매수 가격부터 셉니다.", "매수 가격부터 셉니다."], ["보유 기간은 이 페이지에 적은 날부터", "보유 기간은 처음 매수한 날부터"], [" 이 페이지에 적기 전의 날도 들어갑니다.", ""],
+             ["적은 날 환율 평균", "매수한 날 환율 평균"], ["적은 매수 · 매도를", "매수 · 매도를"], ["적은 뒤 지수가", "첫 매수 뒤 지수가"], ["적은 뒤 ", "매수한 뒤 "]]
+REP_WORDS_WHO = [["오늘 ", "지금 "], ["내 평균 매수가", "평균 매수가"], ["내 종목", "보유 종목"]]
 TEXTS = os.path.join(EXP, "mock-invest", "texts")   # 투자법 · 투자자 소개 글 조각(how/ · intro/) — 정산 뒤 공개 파일(bots_public.py)이 함께 싣는다
 TEXT_CSS = re.sub(r"\.pc-text h2", ".pc-text [data-h2]", "".join(re.findall(r"^\.pc-(?:wrap|text|head|av|name|scene)[^\n]*\n", WAY.MP.CSS, re.M)) + WAY.CSS.replace("<style>", "").replace("</style>", "") + WAY.MCH.CSS)
 
@@ -94,11 +100,12 @@ def kit(mock, two=None):
     pane = lambda i: f'<div data-inv="{i}"></div>'  # noqa: E731
     # data-lead = 테마 탭이 첫 탭으로 옮기는 머리의 시작(my_page.js 와 같음) — 없으면 성적 파일이 탭보다 먼저 올 때 카드가 탭 줄 위로 간다
     shell = ('<span data-lead="1" hidden></span><span data-title-back="%BACK%" data-title-back-label="순위" data-head-title="%NAME%" hidden></span>'
-             + "".join(dk.section(n, pane(i), tab=n, one_line=True) for i, n in enumerate(("자산", "거래", "수익", "투자자 소개", "투자법"))))
+             + "".join(dk.section(n, pane(i), tab=n, one_line=True) for i, n in ((0, "자산"), (1, "거래"), (2, "수익"), ("r", "성적표"), (3, "투자자 소개"), (4, "투자법"))))
     my, _ = MYP.kit(mock)
     more = (f'<button type="button" data-rk-more style="{dk.FOLD_IN_CARD}width:100%;border:0;border-top:1px solid #E2E8F0;background:none;font-family:inherit;">'
             f'<span>{MP.RANK_STEP}명 더 보기</span> {dk.ACC_CHEV}</button>')
     k = {**{x: my[x] for x in ("card", "dcard", "efold", "wcol", "tip", "foldCard", "fold", "fee", "tax", "feeTip", "mainInk")}, "icon": {"cal": my["icon"]["cal"]},   # hold_kit.js 가 쓰는 것 = MY 와 같은 값
+         **{x: my[x] for x in ("cmp", "barUp", "barDn", "series", "chartTitle", "say", "sayImg", "q", "qi", "mkBtn", "mkOn", "mkOff")}, "repWords": REP_WORDS, "repWordsWho": REP_WORDS_WHO,   # my_report.js(성적표 = MY 투자 분석)가 쓰는 것
          "basisTip": BASIS_TIP, "paidTip": PAID_TIP, "divTip": DIV_TIP, 
          "who": who, "unit": UNIT, "here": MOCK if mock else f"/p/{KEY}.html", "local": MOCK_PUB + "/" if mock else "",
          "face": MP.CM + "avatars/" if mock else IMG + "avatars/", "crown": MP.CROWN_BIG, "logo": dk.LOGO_BASE, "logoVer": dk.LOGO_VER,
@@ -167,7 +174,7 @@ def me_kit(mock, here):
             **pub_pops(), "fill": re.sub(r'c_up_buy\.webp', "c_%C%.webp", re.sub(r"(<ul [^>]*>)</ul>", r"\1%L%</ul>", MP.confirm_pop("fill", "%T%", "up_buy", [], "거래 보기").replace(">취소<", ">닫기<")))}
     assert pops["fill"].count("%C%") == pops["fill"].count("%L%") == pops["fill"].count("%T%") == 1, "체결 안내 창이 어긋남"
     fxb = lambda k, lab: f'<button type="button" data-iv-fx="{k}" style="{MS.WHITE_BTN}width:100%;font-family:inherit;margin:0 0 8px;">{lab}</button>'  # noqa: E731
-    tabs = "".join(dk.section(n, f'<div data-inv="{i}"></div>', tab=n, one_line=True) for i, n in enumerate(("자산", "거래", "수익", "설정")))
+    tabs = "".join(dk.section(n, f'<div data-inv="{i}"></div>', tab=n, one_line=True) for i, n in ((0, "자산"), (1, "거래"), (2, "수익"), ("r", "성적표"), (3, "설정")))
     k = {"start": '<span data-title-back="%s" data-title-back-label="순위" data-head-title="모의투자" hidden></span>' % here + start, "startBtn": btn("10억원 받고 시작하기"), "mineBtn": btn("내 모의투자"),
          "shellMe": f'<span data-lead="1" hidden></span><span data-title-back="{here}" data-title-back-label="순위" data-head-title="모의투자" hidden></span>' + tabs,
          "first": MP.invest_first(["종목 찾아보기를 누르고 이름을 검색해 보세요.", "수량을 넣고 주문하면 장 마감 종가로 체결돼요."], 'data-iv-open="1" tabindex="0"'),
@@ -184,7 +191,7 @@ def me_kit(mock, here):
 
 
 def body(mock=False, two=None):
-    js = {f: open(os.path.join(d, f), encoding="utf-8").read() for f, d in (("page_kit.js", EXP), ("candle_chart.js", EXP), ("hold_kit.js", HERE), ("settle.js", os.path.join(EXP, "mock-invest")), ("invest_me.js", HERE), ("invest_open.js", HERE))}
+    js = {f: open(os.path.join(d, f), encoding="utf-8").read() for f, d in (("page_kit.js", EXP), ("candle_chart.js", EXP), ("hold_kit.js", HERE), ("my_report.js", HERE), ("settle.js", os.path.join(EXP, "mock-invest")), ("invest_me.js", HERE), ("invest_open.js", HERE))}
     k = kit(mock, two)
     mine, motion = me_kit(mock, k["here"])
     data = json.dumps({**k, **mine}, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
