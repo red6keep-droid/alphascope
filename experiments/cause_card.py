@@ -33,13 +33,13 @@ _FETCHED = []
 
 
 def steps_line(steps):
-    """이어지는 단계 한 줄 — 지난 단계(날짜) → 이번 단계(진하게) → 아직 안 온 절차(날짜 없음 · 연하게 `다음 절차`). 단계 이름은 가운데서 줄을 바꾸지 않는다."""
+    """이어지는 단계 한 줄 — 지난 단계(날짜) → 이번 단계(진하게) → 아직 안 온 절차(날짜 없음 · 연하게 `다음 절차`) 또는 날짜가 잡힌 일정(세 번째 값 2 · `다음 일정`). 단계 이름은 가운데서 줄을 바꾸지 않는다."""
     out, nxt = [], False
     for name, day, on in steps:
         word = dk.esc(f"{name} {day}".strip())
-        if not day and not nxt:
-            word, nxt = "다음 절차: " + word, True
-        out.append(f'<span style="white-space:nowrap;{"color:#111;font-weight:700;" if on else ""}">{word}</span>')
+        if (not day or on == 2) and not nxt:
+            word, nxt = ("다음 일정: " if day else "다음 절차: ") + word, True
+        out.append(f'<span style="white-space:nowrap;{"color:#111;font-weight:700;" if on == 1 else ""}">{word}</span>')
     return f'<span style="display:block;margin:4px 0 0;font-size:14px;line-height:20px;color:{dk.SUB};">{" → ".join(out)}</span>'
 
 

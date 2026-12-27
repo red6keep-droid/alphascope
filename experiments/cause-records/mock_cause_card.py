@@ -4,7 +4,7 @@
 답 = 원인이 명확한 날은 그 원인(카드 색 = 방향), 아니면 `상승 n · 하락 n`(회색 카드). 명확 여부는 판정 기록부(records/cause/us)에서 읽는다(ledger_clear — 재료 장부 읽기 cause_ledger).
 지금 읽는 꼴 = 종목 줄의 `명확 · 실적` + 예상 대비 방향. 지수의 발표 일정 `명확`은 기사 확인이 붙기 전이라 답으로 쓰지 않는다.
 `ledger: [첫날, 끝날]` 이 있는 카드(마이크론 · 자빌 · 엔비디아 · 크라우드스트라이크 7일)는 요인 줄도 장부에서만 만든다(ledger_rows — 공시 · 증권사 · 발언 줄의 문장 틀 시안).
-`records: [첫날, 끝날]` · `key` 가 있는 카드(미국 증시 · 반도체 · 엔비디아 `기록에서만`)는 층 합친 장부 줄(cause_ledger.layered)에서 요인 줄을 만든다(record_rows — 쪽마다 5줄만 펼치고 나머지는 팝업).
+`records: [첫날, 끝날]` · `key` 가 있는 카드(미국 증시 · 반도체 · 엔비디아 `기록에서만`)는 층 합친 장부 줄(cause_ledger.layered)에서 요인 줄을 만든다(record_rows — 쪽마다 5줄만 펼치고 나머지는 팝업). 단계 줄 = cause_ledger.with_steps(법안 절차 · 뒤에 오는 가장 가까운 일정).
 `members` 가 있는 카드(반도체 7일)는 소속 종목들의 공시 · 증권사 줄을 모은다(member_rows). `kr` 이 있는 카드(삼성전자 · 현대차 7일)는 한국 기사 제목 기록에서 읽는다(kr_card_rows). 나머지 카드의
 재료 = 쌓인 기록(뉴스 · 방송 · 발언 · 증권사 · 공시 · 경제 지표 · 수급 · 증시 데이터)에서 상승 · 하락 방향이 붙은 것을 손으로 고름(mock_cause_card.json) — 줄 = [방향, 가장 먼저 나온 때, 문장, {출처, 단계}].
 그날 미국 장 마감 전에 알려진 것만, 시간순. 같은 사건은 한 줄로 합치고 출처만 나란히.
@@ -364,7 +364,7 @@ def record_rows(rs, key, name, en, ko, names):
         elif kind in ("수급", "경제 지표", "증시 데이터", "실적"):
             k, text, n = k or "flat", value_text(r, who(r) if r.get("rec") in ("short", "eps") else {"us": "S&P 500"}.get(r.get("from") or r["sym"], who(r))), 1
         if k and text:
-            cands.append({"k": k, "at": LG._utc(r["at"]), "when": kst(r["at"]), "text": text, "lab": lab, "own": own(r), "layer": r.get("layer"), "n": n, "talk": kind in TALK_KINDS})
+            cands.append({"k": k, "at": LG._utc(r["at"]), "when": kst(r["at"]), "text": text, "lab": lab, "own": own(r), "layer": r.get("layer"), "n": n, "talk": kind in TALK_KINDS, "steps": r.get("steps")})
     for sym in dict.fromkeys(r.get("from") or r["sym"] for r in rs if r["kind"] in ("공시", "판정")):   # 공시 · 실적 = 종목마다 ledger_rows 의 틀
         mine = [r for r in rs if (r.get("from") or r["sym"]) == sym and r["kind"] in ("공시", "판정")]
         layer = next((r.get("layer") for r in mine), None)
@@ -379,8 +379,10 @@ def record_rows(rs, key, name, en, ko, names):
             groups.append(g := {**c, "w": w, "lab": []})
         g["lab"] = [x for x in LABELS if x in g["lab"] + c["lab"]]
         g["own"], g["n"] = g["own"] or c["own"], g["n"] + (c["n"] if g is not c else 0)
+        if c.get("steps") and len(c["steps"]) >= len(g.get("steps") or []):   # 합친 줄의 단계 = 가장 멀리 간 것
+            g["steps"] = c["steps"]
     groups.sort(key=lambda g: (not g["own"], -len(g["lab"]), -g["n"], g["when"]), reverse=False)
-    return [[g["k"], g["when"], g["text"], {"src": g["lab"] + ([LAYER_PILL[g["layer"]]] if not g["own"] and g["layer"] in LAYER_PILL else []), "n": g["n"]}] for g in groups]
+    return [[g["k"], g["when"], g["text"], {"src": g["lab"] + ([LAYER_PILL[g["layer"]]] if not g["own"] and g["layer"] in LAYER_PILL else []), "n": g["n"], **({"steps": g["steps"]} if g.get("steps") else {})}] for g in groups]
 
 
 def record_days(key, sym, d0, d1, name, en, down=False):
@@ -391,7 +393,7 @@ def record_days(key, sym, d0, d1, name, en, down=False):
     us = json.load(open(os.path.join(EXP, "ref", "quick_ref.json"), encoding="utf-8"))["us"]
     names = {**{s: v.get("ko") or s for s, v in us.items()}, **NAME_MORE, "us": "S&P 500", key: name}
     ko = headlines_ko((dt.date.fromisoformat(d0) - dt.timedelta(days=2)).isoformat())
-    rs = LG.layered(key, d0, d1, down=down)
+    rs = LG.with_steps(LG.layered(key, d0, d1, down=down))
     days, d = [], MC.on_or_before("us", d1)
     while d >= d0:
         lab = dt.date.fromisoformat(d) + dt.timedelta(days=1)

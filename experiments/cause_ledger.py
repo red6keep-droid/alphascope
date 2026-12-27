@@ -541,16 +541,141 @@ def layered(key, d0, d1, root=None, down=False):
     return sorted(out, key=lambda r: (r["day"], _utc(r["at"])))
 
 
+CALENDAR = "state/nvda-state:experiments/nvda-report/output/state/calendar.jsonl"
+KST = ZoneInfo("Asia/Seoul")
+PLAN = {   # 일정 기록의 종류 → (독자 이름, 같은 일을 말하는 낱말, 뉴욕 발표 시각)
+    "CPI": ("미국 소비자물가 발표", r"소비자물가|CPI", (8, 30)),
+    "PCE": ("미국 개인소비지출 물가 발표", r"PCE|개인소비지출", (8, 30)),
+    "NFP": ("미국 고용 보고서 발표", r"고용 ?보고서|비농업|고용 지표|일자리 수", (8, 30)),
+    "GDP": ("미국 국내총생산 발표", r"GDP|국내총생산", (8, 30)),
+    "FOMC": ("연준 기준금리 결정", r"연준|FOMC|기준금리|금리 ?(?:인하|인상|동결)", (14, 0)),
+    "OPEX": ("월간 옵션 만기", r"옵션 ?만기", (16, 0)),
+}
+PLAN_ELSE = re.compile(r"한국|국내|한은|중국|일본|BOJ|유럽|ECB|유로|영국|독일|인도|정부")   # 다른 나라 · 우리 정부 이야기면 미국 일정을 붙이지 않는다
+EARN_WORDS = re.compile(r"실적|가이던스|주당순이익")
+COURT_WORDS = re.compile(r"소송|법원|재판|심리")
+PLAN_NAME_MORE = {"TSM": "TSMC"}   # 이름표에 없는 해외 회사
+COURT_SYM = "NVDA"   # 일정 기록의 소송 줄은 엔비디아 리포트가 쌓는 것뿐
+BILL = {   # 절차표 — 미국 법안. 단계 이름 · 그 단계가 일어났다는 말
+    "is": re.compile(r"법안|통제법|규제법|보안법|수출 ?통제 ?패키지"),
+    "not": re.compile(r"함구|거부|보류|여부|촉구|검토|저지|반대|요청|전망|가능성|앞두|예정|추진|발의"),   # 일어난 것이 아니라 일어날지를 말하는 줄
+    "stages": (("상원 통과", re.compile(r"상원.{0,30}(?:통과|승인|가결)")), ("하원 통과", re.compile(r"하원.{0,30}(?:통과|승인|가결)")), ("의회 통과", re.compile(r"의회.{0,30}(?:통과|가결)")),
+               ("대통령 서명", re.compile(r"서명")), ("시행", re.compile(r"시행|발효"))),
+    "passed": re.compile(r"통과|가결"),
+    "skip": {"상원", "하원", "의회", "통과", "승인", "가결", "법안", "서명", "시행", "발효", "미국", "중국", "대통령", "트럼프", "강화", "패키지", "초당적", "규제", "금지"},   # 어느 법안에나 나오는 말 — 같은 법안인지 견줄 때 세지 않는다
+}
+
+
+def _when(at):
+    """나온 때 → 시간대가 붙은 시각(날짜만이면 그날 낮 12시 UTC)."""
+    if len(at) <= 10:
+        return dt.datetime.fromisoformat(at[:10] + "T12:00:00+00:00")
+    t = dt.datetime.fromisoformat(at.replace("Z", "+00:00"))
+    return t if t.tzinfo else t.replace(tzinfo=dt.timezone.utc)
+
+
+def _md(t):
+    """시각 → 한국 날짜 `12.21`."""
+    k = t.astimezone(KST)
+    return f"{k.month}.{k.day:02d}"
+
+
+def plans(root=None):
+    """일정 기록(엔비디아 리포트가 쌓는 calendar) → [{kind, sym, at(뉴욕 발표 시각), name}] 시간순. 지표 · 연준 · 옵션 만기 = PLAN 의 이름, 실적 = 종목 기호, 소송 = 사건 이름 뒤의 절차 이름.
+    실적 · 소송은 시각 기록이 없어 그 날짜 뉴욕 09:00 로 둔다(한국 날짜가 같은 날로 나온다)."""
+    out = []
+    for r in state_git.jsonl(CALENDAR, root):
+        kind, d = r.get("kind"), dt.date.fromisoformat(r["day"])
+        at = lambda h, m: dt.datetime(d.year, d.month, d.day, h, m, tzinfo=ET)   # noqa: E731
+        if kind in PLAN:
+            out.append({"kind": kind, "sym": None, "at": at(*PLAN[kind][2]), "name": PLAN[kind][0]})
+        elif kind in ("EARNINGS", "EARNINGS_PEER") and r.get("symbol"):
+            out.append({"kind": "EARNINGS", "sym": r["symbol"], "at": at(9, 0), "name": "실적 발표"})
+        elif kind == "COURT":
+            head, _, step = r["label"].partition(" · ")
+            head = re.sub(r"\s*\(.*?\)", "", head)
+            out.append({"kind": "COURT", "sym": COURT_SYM, "at": at(9, 0), "name": f'{head if re.search("[가-힣]", head) else "소송"} {step}'.strip()})
+    return sorted(out, key=lambda p: p["at"])
+
+
+def next_plan(r, cal, names):
+    """재료 줄 하나 뒤에 오는 가장 가까운 일정 → [이름, 한국 날짜, 2] 또는 None. names = {종목 기호: 한국어 이름}.
+    지표 · 연준 = 글 줄(뉴스 · 방송 · 발언)이 그 낱말을 말하고 다른 나라 이야기가 아닐 때. 실적 = 실적 낱말이 있을 때 문장에 이름이 나온 종목(없으면 줄의 종목). 소송 = 엔비디아 줄에 소송 낱말이 있을 때."""
+    text, t = r["text"], _when(r["at"] or r["day"])
+    sym, want = r.get("from") or r["sym"], []
+    if r["kind"] in ("뉴스", "방송", "발언") and not PLAN_ELSE.search(text):
+        want += [(k, None) for k, (_, pat, _) in PLAN.items() if re.search(pat, text)]
+    if EARN_WORDS.search(text):
+        named = [s for s, n in names.items() if len(n) > 1 and n in text]   # 문장이 다른 회사를 말하면 그 회사의 일정
+        want += [("EARNINGS", s) for s in named or [sym]]
+    if sym == COURT_SYM and COURT_WORDS.search(text):
+        want.append(("COURT", COURT_SYM))
+    hit = next((p for p in cal if p["at"] > t and (p["kind"], p["sym"]) in want), None)
+    if not hit:
+        return None
+    return [f'{names.get(hit["sym"], hit["sym"])} {hit["name"]}' if hit["kind"] == "EARNINGS" else hit["name"], _md(hit["at"]), 2]
+
+
+def bill_steps(rs):
+    """미국 법안 절차 — 기간 안 글 줄(뉴스 · 방송) 가운데 법안이 통과 · 서명 · 시행됐다는 줄을 같은 법안끼리(낱말 둘 이상 겹침) 잇고, 줄마다 그날까지의 단계 [[이름, 한국 날짜, 0 · 1(그날까지 가장 늦은 단계)], …, [다음 절차, "", 0]] 를 돌려준다 → {줄 id: 단계}.
+    다음 절차 = 한 원만 통과면 다른 원 통과 · 두 원 통과면 대통령 서명 · 서명 뒤면 시행. 단계가 하나뿐이고 다음 절차도 모르면 붙이지 않는다. 기간 앞에 지난 단계는 모른다."""
+    threads = []
+    for r in sorted((r for r in rs if r["kind"] in ("뉴스", "방송")), key=lambda r: _utc(r["at"])):
+        text = r["text"]
+        if not BILL["is"].search(text) or BILL["not"].search(text):
+            continue
+        stage = next((n for n, pat in BILL["stages"] if pat.search(text)), None)
+        if not stage and not BILL["passed"].search(text):
+            continue
+        w = words(text) - BILL["skip"]
+        th = next((th for th in threads if len(w & th["w"]) >= 2), None)
+        if th is None:
+            threads.append(th := {"w": set(), "rows": []})
+        th["w"] |= w
+        th["rows"].append((r, stage))
+    out = {}
+    for th in threads:
+        first = {}
+        for r, stage in th["rows"]:
+            if stage and stage not in first:
+                first[stage] = r
+        if not first:
+            continue
+        for r, _ in th["rows"]:
+            seen = sorted((n for n, f in first.items() if _utc(f["at"]) <= _utc(r["at"]) or f["day"] <= r["day"]), key=lambda n: _utc(first[n]["at"]))
+            if not seen:
+                continue
+            both = {"상원 통과", "하원 통과"} <= set(seen)   # `의회 통과`만으로는 어느 원인지 몰라 다음 절차를 붙이지 않는다
+            nxt = "시행" if "대통령 서명" in seen else "대통령 서명" if both else "하원 통과" if "상원 통과" in seen else "상원 통과" if "하원 통과" in seen else None
+            steps = [[n, _md(_when(first[n]["at"])), int(n == seen[-1])] for n in seen] + ([[nxt, "", 0]] if nxt and nxt not in seen else [])
+            if len(steps) > 1:
+                out[r["id"]] = steps
+    return out
+
+
+def with_steps(rs, root=None):
+    """줄마다 단계(steps)를 붙인다 — 법안 절차(bill_steps)가 있으면 그것, 없으면 뒤에 오는 가장 가까운 일정 하나(next_plan). 카드의 단계 줄과 같은 꼴 [[이름, 날짜, 0 · 1 · 2(다음 일정)], …]."""
+    cal = plans(root)
+    us = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "ref", "quick_ref.json"), encoding="utf-8"))["us"]
+    names = {p["sym"]: (us.get(p["sym"]) or {}).get("ko") or PLAN_NAME_MORE.get(p["sym"], p["sym"]) for p in cal if p["kind"] == "EARNINGS"}
+    bills = bill_steps(rs)
+    for r in rs:
+        st = bills.get(r["id"]) or [p for p in [next_plan(r, cal, names)] if p]
+        if st:
+            r["steps"] = st
+    return rs
+
+
 def main():
     """종목 · 기간을 받아 재료 줄을 한 줄씩 보여 준다(--json 이면 JSON 줄)."""
     sys.stdout.reconfigure(encoding="utf-8")
     args = [a for a in sys.argv[1:] if not a.startswith("--")]
     sym, d0, d1 = args[0], args[1], args[2] if len(args) > 2 else args[1]
-    for r in (layered(sym, d0, d1, down="--down" in sys.argv) if "--layers" in sys.argv else rows(sym, d0, d1)):
+    for r in with_steps(layered(sym, d0, d1, down="--down" in sys.argv) if "--layers" in sys.argv else rows(sym, d0, d1)):
         if "--json" in sys.argv:
             print(json.dumps(r, ensure_ascii=False))
         else:
-            print(r["day"], (r.get("layer") or "") + r["kind"], r["dir"] or "·", (r["at"] or "")[:16], r["text"][:90], "|", (r.get("how") or "")[:60])
+            print(r["day"], (r.get("layer") or "") + r["kind"], r["dir"] or "·", (r["at"] or "")[:16], r["text"][:90], "|", (r.get("how") or "")[:60], *([" → ".join(f"{n} {d}".strip() for n, d, _ in r["steps"])] if r.get("steps") else []))
 
 
 if __name__ == "__main__":
