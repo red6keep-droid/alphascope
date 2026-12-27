@@ -201,8 +201,10 @@ def nvda_rows(analysis):
     return [verdict], issues
 
 
-def radar_rows(radar, date):
-    """인물 발언 레이더 → issues(신호마다 1줄) + verdicts 1줄(그날 신호 수 · 1순위 인물 · 시장 맥락)."""
+def radar_rows(radar, date, cards=None):
+    """인물 발언 레이더 → issues(신호마다 1줄) + verdicts 1줄(그날 신호 수 · 1순위 인물 · 시장 맥락).
+    cards = narrative.json 의 cards {대표 발언 id: {headline, …}} — 한국어 헤드라인을 headline_ko 칸에 남긴다(narrative.json 은 실행마다 덮어쓴다). 없으면 None."""
+    cards = cards or {}
     issues = []
     people = radar.get("people") or []
     for p in people:
@@ -214,7 +216,8 @@ def radar_rows(radar, date):
                 "symbols": s.get("companies") or [], "sectors": s.get("sectors") or [], "countries": s.get("countries") or [],
                 "direction": s.get("direction"), "intensity": s.get("intensity"), "relevance": s.get("relevance"), "score": s.get("score"),
                 "source_kind": s.get("source_kind"), "n_reports": s.get("n_reports"),
-                "title": lead.get("title"), "quote": lead.get("quote"), "publisher": lead.get("publisher"), "url": lead.get("url"), "published": s.get("first_at"),
+                "title": lead.get("title"), "headline_ko": (cards.get(lead.get("id")) or {}).get("headline"),
+                "quote": lead.get("quote"), "publisher": lead.get("publisher"), "url": lead.get("url"), "published": s.get("first_at"),
                 # 닿는 곳 · 그날 반응 (2026-10-25) — 화면에는 안 보이고, 90일 뒤 "같은 종류의 발언이 있던 날" 통계 재료
                 "path": s.get("path"), "reaction": s.get("reaction"), "novelty": s.get("novelty"),
             })

@@ -20,6 +20,7 @@ import render_report as rr
 import report_title
 import cal_cards
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
+import broker_names  # noqa: E402  — 증권사 한글 이름
 import design_kit as _dk  # noqa: E402  — 공통 마무리 처리 (fix_colons)
 
 _dk.TIP_SRC = "Yahoo Finance"   # 툴팁 기본 데이터 출처 — 가격 · 거래량 · 옵션 · 예상치 · 공매도 잔고. 다른 데이터는 툴팁마다 with_src
@@ -1538,7 +1539,7 @@ def _broker_row(i, c, close, money):
     g0, g1 = _grade_ko(c.get("from")), _grade_ko(c.get("to"))
     grade = (f"{g1} 의견 새로 냄" if c.get("action") == "init" and g1 else f"{g0} → {g1}" if g0 and g1 and g0 != g1 else f"{g1} 유지" if g1 else "")
     head = (f'<span style="display:inline-flex;vertical-align:1px;margin-right:8px;">{TS.box(MOVE_BOX.get(mv, "flat"), mv, _esc, fit=True)}</span>'
-            f'<span style="font-weight:700;font-size:17px;">{_esc(c.get("firm") or "증권사")}</span>'   # 증권사 이름 = 옆 `매수 유지` 와 같은 17px · 굵게
+            f'<span style="font-weight:700;font-size:17px;">{_esc(broker_names.ko(c.get("firm")) or "증권사")}</span>'   # 증권사 이름 = 옆 `매수 유지` 와 같은 17px · 굵게
             + (f'{PICK_VBAR}<span style="font-weight:400;font-size:17px;">{_esc(grade)}</span>' if grade else ""))
     pt, pp = c.get("pt"), c.get("pt_prior")
     money0 = lambda v: re.sub(r"\.00\b", "", money(v))   # noqa: E731 — 목표가는 대개 정수 ($420.00 → $420)

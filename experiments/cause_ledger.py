@@ -130,7 +130,7 @@ def people(sym, d0, d1, root=None):
             day = trade_day(at)
             if d0 <= day <= d1:
                 out.append({"kind": "발언", "sym": sym, "at": at, "day": day, "text": f"{r.get('speaker_ko')} · {r.get('title')}", "dir": DIR.get(r.get("direction")),
-                            "how": r.get("subtopic") or r.get("topic"), "id": f"people/{r['date']}/{r.get('id')}", "speaker": r.get("speaker_ko"), "n_sym": len(r["symbols"]), "url": r.get("url")})
+                            "how": r.get("subtopic") or r.get("topic"), "id": f"people/{r['date']}/{r.get('id')}", "speaker": r.get("speaker_ko"), "n_sym": len(r["symbols"]), "url": r.get("url"), "headline_ko": r.get("headline_ko")})
     return out
 
 
