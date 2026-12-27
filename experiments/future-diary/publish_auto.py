@@ -57,7 +57,7 @@ def charts_html(MFD, fx):
     return {k: v.replace("text-align:right;font-size:10px;", "text-align:right;white-space:nowrap;font-size:10px;") for k, v in out.items()}
 
 
-def links_of(mat, md):
+def links_of(mat, md, codes=None):
     """종목 이름 링크 — 재료 리포트의 회사 가운데 글에 실제로 나온 것만(종목 페이지가 없으면 link_names 가 건너뜀)."""
     out = {}
     for g in mat.get("groups", []):
@@ -65,6 +65,9 @@ def links_of(mat, md):
             code, nm = str(r.get("stock_code") or "")[:6], r.get("stock_name")
             if code.isdigit() and nm and nm in md:
                 out.setdefault(code, [nm])
+    for code, nm in (codes or {}).items():   # 새 방식 — 리포트가 없는 업종 대표 회사
+        if nm in md:
+            out.setdefault(code, [nm])
     return out
 
 
@@ -78,12 +81,12 @@ def render(MFD, md, fx, mat):
     body = re.sub(r"<p[^>]*>\s*\[차트:(\w+)\]\s*</p>", lambda m: f'<div data-col-chart="{m.group(1)}" style="margin:24px 0;">{cs.get(m.group(1), "")}</div>', body)
     body = MFD.put_folds(body)
     scope = {s["id"]: s["업종"] for s in fx["plan"]["sections"]}
-    heads = [(sec.get("heading", "").strip().rstrip("."), next((v for e, v in ICON.items() if scope.get(sec.get("id"), "").endswith(e)), "bars"))
+    heads = [(sec.get("heading", "").strip().rstrip("."), sec.get("icon") or next((v for e, v in ICON.items() if scope.get(sec.get("id"), "").endswith(e)), "bars"))
              for sec in fx["ai"].get("sections", [])] + [("만약 결론이 다르다면", "range")]
     for text, icon in heads:
         for t in dict.fromkeys([text, html.escape(text, quote=False)]):
             body = body.replace(f"<span>{t}</span></h2>", f"{dk.soft_icon(icon, 30)}<span>{t}</span></h2>", 1)
-    body = MFD.soft_links(dk.link_names(MFD.column_polish(body, slots), links_of(mat, md)))
+    body = MFD.soft_links(dk.link_names(MFD.column_polish(body, slots), links_of(mat, md, fx.get("codes"))))
     body = re.sub(r'<span style="flex:none;width:10px;height:10px;border-radius:5px;background:[^"]*;"></span>', "", body)
     body = ('<span data-head-label="칼럼" data-head-logo="칼럼" hidden></span>' + MFD.COL_PAGE + MFD.title_with_art(title, "broker-auto") + body)
     assert "data:image" not in body, "목업 그림(data URI)이 남았다"
@@ -122,7 +125,8 @@ def record(run, url, fx, mat, today):
             "url": url, "char": run["char"], "groups": run["groups"],
             "materials": {"주가": [m for b in f["묶음"] for m in b["주가 등락"]], "지수": f.get("지수", []),
                           "지표": [{k: i[k] for k in ("이름", "마지막 달", "작년 같은 달 대비")} for b in f["묶음"] for i in b["우리 지표"]]},
-            "reports": sorted({r["key"] for g in mat["groups"] for r in g["reports"] if r.get("key")}), "since": mat["since"], "until": mat["until"]}
+            "reports": sorted({r["key"] for g in mat["groups"] for r in g["reports"] if r.get("key")}), "since": mat["since"], "until": mat["until"],
+            **({"method": "essay", "causes": fx["causes"], "flip": fx["flip"]} if fx.get("method") == "essay" else {})}
 
 
 def push_state(state_root, msg):

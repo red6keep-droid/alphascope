@@ -1,15 +1,12 @@
-# 증권사 리포트 칼럼 — 후보 · 자동 고르기 · 초안 · 발행 (사람 손질 없음, 12-12)
-#
-# 예약 발행 멈춤 — 예약 실행은 재료 묶기(material)만 한다. 후보 · 초안 · 발행은 손 실행(scheduled = false)에서만.
+# 증권사 리포트 칼럼 — 재료 묶기 · 쓰기 · 검사 · 발행 (사람 손질 없음)
 #
 # 세 가지 실행(mode):
-#   candidates — 화 · 금 07:00 KST(Worker) · 지난 14일 리포트로 재료 묶기 → 후보 2 ~ 3개(Gemini 3.1 lite 1회) → 재료 점수가 가장 큰 후보를 자동으로 `대기`
-#   pick       — 자동으로 고른 번호를 사람이 바꿀 때만(AI 0)
-#   material   — 시험: 재료 묶기 + 뉴스 · 방송 · 목표가 붙이기만(AI 0), broker-column/test/{날짜}/material.json 에. 대기 · 발행은 안 건드림
-#   slot       — 매일 09 · 10 · 12 · 14시 KST(Worker) · 대기가 있으면 초안(고급 모델 3.8 Flash → 4 Hydrogen, 재시도 없음).
-#                503(과부하)이면 다음 칸에서 다시 · 하루 한도에 걸린 모델은 그날 쉼 · 고급 요청 하루 6회 상한. 09시 = Gemini 503 이 가장 적은 시각
-#                초안이 검사(gate · column_check)를 통과하면 바로 발행(future-diary/publish_auto.py) — 걸리면 내지 않고 까닭만 남김
-# 쓰기: 비공개 상태 저장소 alphascope-state 의 columns-state 브랜치 broker-column/ · records/future/ — state.json · {날짜}/material · candidates · draft
+#   candidates — 화 · 금 07:00 KST(Worker) · 지난 14일 리포트 + 뉴스 · 방송 · 목표가 + 주가 · 지표 → 번호 붙은 사실(dossier.json) → `대기` (AI 0)
+#   material   — 시험: 같은 일을 broker-column/test/{날짜}/ 에만. 대기 · 발행은 안 건드림
+#   slot       — 매일 09 · 10 · 12 · 14시 KST(Worker) · 대기가 있으면 고급 모델(4 Hydrogen → 3.8 Flash, 재시도 없음)이 질문을 골라 쓰고
+#                파이썬 + lite 가 숫자 · 누가 한 말 · 소식 날짜를 사실과 맞댐, 걸린 곳만 고쳐 쓰기 2번까지. 고급 요청 하루 6회 상한.
+#                걸린 곳이 하나도 없을 때만 바로 발행(future-diary/publish_auto.py). 남으면 내지 않고 다음 칸에서 다른 업종으로, 답할 재료가 없으면 그 회차는 쉼
+# 쓰기: 비공개 상태 저장소 alphascope-state 의 columns-state 브랜치 broker-column/ · records/future/ — state.json · {날짜}/material · dossier · essay · draft
 #       · published.json(자동 편 목록) · 판정 기록. 초안 · 후보 · 리포트 논리는 공개 저장소 · artifact · 로그에 올리지 않는다(로그 = 개수 · 모델 · 결과만).
 #       발행 뒤: Blogger 글 1편 · gh-pages columns.json(홈 카드) · 칼럼 목록 페이지.
 # 읽기: 같은 저장소 broker-reports(reports · claims) · kr-state(flows.json · broker_tg.json) · kr-facts(kr/facts) · news-records(records/quick)
@@ -20,13 +17,10 @@ on:
   workflow_dispatch:
     inputs:
       mode:
-        description: 'candidates = 후보 뽑기 · pick = 후보 번호 고르기 · slot = 대기 중인 초안 쓰기 · material = 재료만(시험)'
+        description: 'candidates = 재료 묶어 대기에 · slot = 대기 중인 글 쓰기 · 발행 · material = 재료만(시험)'
         type: choice
-        options: [candidates, slot, pick, material]
+        options: [candidates, slot, material]
         default: candidates
-      pick:
-        description: '고른 후보 번호 (mode = pick)'
-        default: '1'
       scheduled:
         description: 'Worker 예약 실행 표시'
         default: 'false'
@@ -41,7 +35,7 @@ concurrency:
 jobs:
   run:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 45   # 고급 요청 한 번이 300초까지, 많으면 6번
     env:
       STATE: /tmp/columns-state
       SRC: /tmp/state-src
@@ -53,7 +47,6 @@ jobs:
           python-version: '3.12'
 
       - name: Install
-        if: inputs.mode != 'pick'
         run: pip install requests yfinance pandas -r experiments/daily-report/requirements.txt
 
       - name: State (alphascope-state columns-state · broker-reports · kr-state)
@@ -89,28 +82,20 @@ jobs:
           PYTHONIOENCODING: utf-8
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           YTB_FIRESTORE_KEY: ${{ secrets.YTB_FIRESTORE_KEY }}   # 방송 요약 읽기 전용(candidates · material)
-          COLUMN_FRAME: py   # 제목 · 첫 문단 · 결론 · 소제목 · 본문 · 만약 칸 = 파이썬 틀, AI(lite 1회)는 원인 문장 풀어 쓰기만 — 검사에 걸리면 틀 문장 그대로
           COLUMN_AVOID: /tmp/columns-state/broker-column/문장-고침-기록.md   # 비공개 문서의 쓰지 않는 표현 표 사본
           COLUMN_AUTO_PJ: /tmp/columns-state/broker-column/published.json   # 자동으로 낸 편 목록(홈 카드 · 목록 · 다음 캐릭터)
           BLOGGER_CLIENT_ID: ${{ secrets.BLOGGER_CLIENT_ID }}
           BLOGGER_CLIENT_SECRET: ${{ secrets.BLOGGER_CLIENT_SECRET }}
           BLOGGER_REFRESH_TOKEN: ${{ secrets.BLOGGER_REFRESH_TOKEN }}
         run: |
-          D=experiments/broker-reports/column_draft.py
-          CTX="--kr-facts $SRC/kf/kr/facts --us-news $SRC/nr/records/quick --broker-tg $SRC/kr/experiments/kr-stocks/data/broker_tg.json --media"
+          D=experiments/broker-reports/column_essay.py
           UB=$(ls $SRC/nv/experiments/nvda-report/output/state/radar/records/broker/*.jsonl 2>/dev/null | tr '\n' ' ')
-          [ -n "$UB" ] && CTX="$CTX --us-broker $UB"
-          MODE="${{ inputs.mode }}"
-          # 예약 실행은 초안 · 발행을 하지 않는다 — 화 · 금 07:00 은 재료만 남기고(AI 0), 초안 시도 칸은 바로 끝난다. 손 실행은 모두 그대로
-          if [ "${{ inputs.scheduled }}" = true ]; then
-            case "$MODE" in candidates) MODE=material ;; slot) echo "예약 초안 · 발행 멈춤"; exit 0 ;; esac
-          fi
-          case "$MODE" in
-            candidates) python $D candidates --state "$STATE/broker-column" --reports $SRC/br/reports/*.jsonl --claims $SRC/br/claims/*.jsonl \
-                          --flows $SRC/kr/experiments/kr-stocks/data/flows.json $CTX ;;
-            material)   python $D material --state "$STATE/broker-column" --reports $SRC/br/reports/*.jsonl --claims $SRC/br/claims/*.jsonl \
-                          --flows $SRC/kr/experiments/kr-stocks/data/flows.json $CTX ;;
-            pick)       python $D pick --state "$STATE/broker-column" --pick "${{ inputs.pick }}" ;;
+          gather() { python $D gather --state "$STATE/broker-column" --reports $SRC/br/reports/*.jsonl --claims $SRC/br/claims/*.jsonl \
+                       --flows $SRC/kr/experiments/kr-stocks/data/flows.json --kr-facts $SRC/kf/kr/facts --us-news $SRC/nr/records/quick \
+                       --broker-tg $SRC/kr/experiments/kr-stocks/data/broker_tg.json --media ${UB:+--us-broker $UB} "$@"; }
+          case "${{ inputs.mode }}" in
+            candidates) gather ;;
+            material)   gather --test ;;
             slot)       python $D slot --state "$STATE/broker-column"
                         python experiments/future-diary/publish_auto.py --state "$STATE/broker-column" ;;
           esac

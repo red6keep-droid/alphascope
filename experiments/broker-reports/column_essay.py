@@ -2,7 +2,11 @@
 
     python experiments/broker-reports/column_essay.py prompt --material material.json --flows flows.json --out DIR [--group 반도체]
     python experiments/broker-reports/column_essay.py check  --out DIR --answer answer.json      # AI 0 — 받은 답을 검사만
-    python experiments/broker-reports/column_essay.py write  --out DIR                            # 고급 모델 1 ~ 2회 + lite 1 ~ 2회
+    python experiments/broker-reports/column_essay.py write  --out DIR                            # 고급 모델 1 ~ 3회 + lite 1 ~ 3회
+    python experiments/broker-reports/column_essay.py gather --state broker-column --reports … --claims … --flows …   # 예약 화 · 금 07시 — 재료 · 사실, AI 0
+    python experiments/broker-reports/column_essay.py slot   --state broker-column                # 예약 시도 칸 — 대기가 있으면 쓰고 검사
+
+- 발행 기준 = 검사에 걸린 곳이 하나도 없을 때만(12-27). 남으면 그 업종을 빼고 다음 칸에서 다른 업종으로. 고급 요청은 하루 column_draft.CAP_DAY 회까지.
 
 - 비공개 기획: alphascope-docs doc/기획/시장-전망-리포트-기획.md 16-0-1.
 - 사실 번호 = P 주가 · I 우리 지표 · C 증권사가 든 원인 · T 목표가 · N 기사 사실 · B 방송 의견. 문단마다 쓴 번호(refs)를 달고, 숫자는 그 번호의 사실에 있는 것만 통과한다.
@@ -100,7 +104,7 @@ def price_facts(names, px, idx):
         w = [c[:last - dt.timedelta(days=7 * k)] for k in range(4, -1, -1)]   # 주마다 등락 — 원인으로 든 일의 날짜와 주가가 움직인 때를 맞대려고
         if all(len(x) for x in w):
             txt += " · 주별: " + ", ".join(f"{d(a.index[-1])}~{d(b.index[-1])} {signed(float(b.iloc[-1] / a.iloc[-1] * 100 - 100))}" for a, b in zip(w, w[1:]))
-        rows[nm] = {"text": txt, "m1": round(m1), "from": d(at(30).index[-1]), "to": d(last), "index": s == idx}
+        rows[nm] = {"text": txt, "m1": round(m1), "from": d(at(30).index[-1]), "to": d(last), "index": s == idx, "code": s.split(".")[0]}
     return rows
 
 
@@ -115,7 +119,7 @@ def ind_facts(g, flows):
         if (U.INDICATORS.get(i["key"]) or ("",) * 4)[3] == "pct":   # 금리 · 연체율처럼 값이 이미 % 인 지표 — 비율로 다시 바꾸지 않고 값 그대로
             v = [round(r["v"], 1) for r in w]
             txt = f"{name}: {CD.ym(w[0]['month'])} {v[0]}% → {CD.ym(w[-7]['month'])} {v[6]}% → {CD.ym(w[-1]['month'])} {v[12]}% · 월별: " + ", ".join(f"{int(r['month'][5:])}월 {x}%" for r, x in zip(w, v))
-            out.append({"text": txt, "name": name, "labels": [f"{int(r['month'][5:])}월" for r in w], "values": v, "base": "", "source": CD.source_of(i["key"])})
+            out.append({"text": txt, "name": name, "labels": [f"{int(r['month'][5:])}월" for r in w], "values": v, "base": "", "source": CD.source_of(i["key"]), "month": w[-1]["month"], "yoy": f"{v[0]}% → {v[12]}%"})
             continue
         lv = [round(r["v"] / w[0]["v"] * 100) for r in w]
         ch = lambda a, b: signed((b / a - 1) * 100).replace("상승", "높음").replace("하락", "낮음").replace("거의 제자리", "거의 같음")   # noqa: E731
@@ -125,7 +129,7 @@ def ind_facts(g, flows):
             txt += f" · {CD.ym(rows[0]['month'])} 이후 가장 높음"
         elif rows[-1]["v"] <= min(r["v"] for r in rows):
             txt += f" · {CD.ym(rows[0]['month'])} 이후 가장 낮음"
-        out.append({"text": txt, "name": name, "labels": [f"{int(r['month'][5:])}월" for r in w], "values": lv, "base": CD.ym(w[0]["month"]), "source": CD.source_of(i["key"])})
+        out.append({"text": txt, "name": name, "labels": [f"{int(r['month'][5:])}월" for r in w], "values": lv, "base": CD.ym(w[0]["month"]), "source": CD.source_of(i["key"]), "month": w[-1]["month"], "yoy": f"{lv[-1] - 100:+d}%"})
     return out
 
 
@@ -198,6 +202,7 @@ PROMPT = """너는 한국 개인 투자자가 읽는 경제 칼럼의 필자다.
 - 주가 · 가격은 `상승 · 하락`(오르다 · 내리다 · 떨어지다 · 급등 · 급락 X). 나쁨은 `약세 · 부진` 대신 사실로.
 - 횟수 · 배수는 숫자로(2배 · 3곳). `두 회사`는 회사 이름이나 `둘`로. 숫자는 사실에 있는 것만, 소수점 없이(금리 · 연체율만 소수점 한 자리), 한 문장에 1 ~ 2개까지. 나머지는 말로.
 - 쓰지 않는 말: 다만 · 까닭 · 매매 · 업황 · 모멘텀 · 선반영 · 견조 · 치솟다 · 역대급 · 제동 · 돈(→ 금액 · 자금) · 부진 · 심화 · 시사 · 하방 · 상방 · 강세 · 호조 · 주목해야 · ~할 필요가 있다. 따옴표 인용 X. 사고팔라는 말, 등급 · 투자의견 X.
+- 굳은 비유도 쓰지 않는다: 발목을 잡다 · 직격탄 · 짓누르다 · 버팀목 · 역부족 · 뒷걸음질 · 갉아먹다. 무엇이 얼마나 줄고 늘었는지 그대로 쓴다.
 - 증권사 문장을 그대로 옮기지 않는다. 뜻을 풀어 쓴다.
 - 강조: 구획마다 **굵게** 1곳, 글 전체에서 ==형광펜== 2곳까지.
 
@@ -208,7 +213,7 @@ PROMPT = """너는 한국 개인 투자자가 읽는 경제 칼럼의 필자다.
  "sections": [{{"heading": "주장 문장, 30자 안팎", "icon": "{icons} 중 하나", "paras": [{{"text": "", "refs": []}}], "chart": "I 번호 하나 또는 빈칸"}}],
  "flip": [{{"text": "", "refs": []}}],
  "causes": [{{"ref": "주가가 움직인 원인으로 든 N · B · C 번호", "price": "그 주가 P 번호", "week": "P 의 주별 구간 글자 그대로(예: 12월 3일~12월 10일)", "side": "상승 또는 하락"}}]}}
-causes 에는 글에서 주가의 원인 · 부담 · 힘으로 적은 소식을 빠짐없이 적는다. 소식 날짜가 그 주의 끝 날보다 늦거나 그 주 주가가 반대로 움직였으면 원인으로 쓰지 말고, 글에서도 `주가가 움직인 뒤에 나온 소식`으로만 다룬다.
+causes 는 회사마다 되풀이하지 않고 소식마다 대표 회사 하나로 한 줄. 글에서 주가의 원인 · 부담 · 힘으로 적은 소식을 빠짐없이 적는다. 소식 날짜가 그 주의 끝 날보다 늦거나 그 주 주가가 반대로 움직였으면 원인으로 쓰지 말고, 글에서도 `주가가 움직인 뒤에 나온 소식`으로만 다룬다.
 
 이미 낸 칼럼(같은 질문 X): {published}
 
@@ -255,9 +260,12 @@ NUM = re.compile(r"\d[\d,]*(?:\.\d+)?")
 
 
 def nums(t):
-    return {x.replace(",", "") for x in NUM.findall(t)}
+    return {x.replace(",", "") for x in NUM.findall(re.sub(r"\d{1,2}번째", "", t))}   # `12월 3번째 주` 같은 차례는 사실의 숫자가 아니다
 
 
+CLICHE = re.compile(r"(발목을? ?잡|직격탄|짓누|짓눌|억누|억눌|주가를 (?:누르|눌)|버팀목|역부족|뒷걸음|갉아먹|치솟|역대급|제동이|제동을|찬물)")
+CAUSAL = re.compile(r"(악재|호재|우려|걱정|불안|부담|겹쳤|겹치|때문|영향|압력|덜어|심리)")
+AFTER = re.compile(r"(뒤에 (?:나온|나왔|나와|발표|전해)|(?:하락|상승|움직)[가-힣]* 뒤|이후에 나온|나중에 나온|원인(?:이|은|으로)[^.]{0,12}(?:아니|될 수 없|보기 어렵))")
 DAY = re.compile(r"(\d{1,2})월 (\d{1,2})일")
 
 
@@ -291,6 +299,17 @@ def timing(d, ds):
         out.append(("verdict", f"답의 근거 {late} 가 주가가 움직인 때와 맞대어지지 않음 — 답에서 빼거나 시점이 맞는 근거로 바꿀 것"))
     if not ok:
         out.append(("verdict", "시점이 맞는 원인이 하나도 없음"))
+    # causes 에 적지 않고 원인처럼 돌려 쓴 소식 — 주가가 움직인 주가 끝난 뒤의 기사 · 의견을 우려 · 악재로 이어 쓴 문단
+    good = [c for c in d.get("causes") or [] if str(c.get("ref")) in ok]
+    sides = [c["side"] for c in good]
+    ends = [day_of(*DAY.findall(c["week"])[-1], ds["until"]) for c in good if c["side"] == max(set(sides), key=sides.count)]   # 글이 설명하는 방향의 주만
+    for i, t, refs in essay_parts(d):
+        if i[0] != "S" or not refs or not ends or not CAUSAL.search(t) or AFTER.search(t):
+            continue
+        for x in refs:
+            m = DAY.search(F[x]["text"]) if x[0] in "NB" and x in F and x not in ok else None
+            if m and day_of(*m.groups(), ds["until"]) > max(ends):
+                out.append((i, f"{x} 소식({m.group(0)})은 주가가 움직인 뒤에 나왔는데 원인처럼 읽힘 — 빼거나 `주가가 움직인 뒤에 나온 소식`이라고 밝힐 것"))
     return out
 
 
@@ -317,9 +336,16 @@ def py_check(d, ds):
         hit += [p for rx, p, _ in banned if p not in CD.TERMS and rx.search(t)]
         if hit:
             say(i, f"쓰지 않는 말 {sorted(set(hit))}")
+        if CLICHE.search(t):
+            say(i, f"굳은 비유 `{CLICHE.search(t).group(0)}` — 무엇이 줄고 늘었는지 그대로")
         for w in number_style.problems(t):
             say(i, f"숫자 표기 {w}")
         src = " ".join(F[r]["text"] for r in refs or [] if r in F)
+        if re.search(r"\d+년 만에", t) and not re.search(r"\d+년 만에", src):   # `2023년 11월 이후 가장 낮음` 은 자료가 그때부터라는 뜻 — 그 앞은 모른다
+            say(i, "`n년 만에` — 사실에 없는 기간. `2023년 11월 이후`처럼 사실의 기간 그대로")
+        flow = re.search(r"(매도세|매수세|숏커버링|투자자[가-힣]*[^.]{0,20}(?:돌아섰|팔았|팔아|사들였|몰렸))", t)
+        if refs is not None and flow and flow.group(0)[:3] not in src:
+            say(i, f"누가 사고팔았는지는 사실에 없음 `{flow.group(0)}`")
         top = [w for w in re.findall(r"역대|사상 최|최대 실적", t) if refs is not None and w not in src]
         if top or (refs is None and re.search(r"역대|사상 최", t)):
             say(i, "사실에 없는 최고 · 최대 표현(기간을 밝힐 것)")
@@ -345,11 +371,20 @@ def py_check(d, ds):
     return bad
 
 
+CONFIRM = """칼럼 검사에서 아래 문단이 걸렸다. 걸린 이유가 정말 맞는지 [근거]만 보고 다시 판정한다.
+real = true 는 독자가 사실을 잘못 알게 될 때만이다: 근거에 없는 일 · 숫자를 사실처럼 적음, 회사 · 사람 · 방향 · 날짜가 뒤바뀜, 그 사람이 하지 않은 평가 · 비교를 그 사람 말로 적음.
+real = false: 숫자들을 범위로 묶거나 일부만 적음, 다른 기간의 값을 기간을 밝혀 나란히 적음, 표현을 풀어 씀, 상식 설명, 여러 근거를 이은 필자의 결론, 걸린 이유 자체가 근거를 잘못 읽음.
+JSON 만: {{"items": [{{"n": 1, "real": true, "fact": "판정의 바탕이 된 근거 구절"}}]}}
+
+{rows}
+"""
+
+
 LITE = """아래 문단마다 달린 [근거]와 [문단]을 견줘 틀린 문단만 골라라. 틀린 것:
 - 근거에 없는 회사의 일 · 숫자 · 날짜를 사실처럼 적음
 - 근거와 방향이 반대(상승 원인을 하락 원인으로 등)이거나 다른 회사의 일을 옮겨 적음
 - 어느 증권사 · 누구의 말인지 바꿔 적음, 전망을 이미 일어난 일로 적음
-일반 상식 수준의 설명(재고가 쌓이면 주문이 준다 등)과, 여러 근거를 이은 필자의 결론은 틀린 것이 아니다.
+일반 상식 수준의 설명(재고가 쌓이면 주문이 준다 등)과, 여러 근거를 이은 필자의 결론은 틀린 것이 아니다. 근거의 일부만 적은 것, 이름을 조금 다르게 적은 것(법 이름 · 띄어쓰기), 반올림도 틀린 것이 아니다.
 그리고 증권사 · 기관 · 사람이 말했다(봤다 · 짚었다 · 분석했다 등)고 적은 문장은 빠짐없이 said 에 하나씩 적는다. quotes = 그 말을 받쳐 주는 근거 속 구절을 글자 그대로, 근거마다 하나씩(이어 붙이지 않는다). 문장의 뜻 가운데 근거에 없는 비교 · 평가 · 결론이 하나라도 있으면 extra 에 그 부분을 적고, 없으면 빈칸.
 JSON 만: {{"wrong": [{{"id": "", "why": "어느 말이 근거와 어떻게 다른지"}}], "said": [{{"id": "", "sentence": "", "quotes": [""], "extra": ""}}]}}
 
@@ -374,7 +409,25 @@ def lite_check(d, ds, pool):
             bad.append({"id": w["id"], "why": f"그 사람이 하지 않은 말을 보탬 — {w['extra']}"})
         elif not q or not all(x in src for x in q):
             bad.append({"id": w["id"], "why": f"누가 한 말인데 받쳐 주는 사실이 없음 — {str(w.get('sentence'))[:80]}"})
-    return bad
+    return confirm(bad, d, ds, pool)
+
+
+def confirm(bad, d, ds, pool):
+    """걸린 것을 다른 lite 모델이 한 번 더 — 둘 다 틀렸다고 한 것만 남긴다(12-27: `1 ~ 8% 하락` 같은 맞는 말을 한 모델이 틀렸다고 해 글이 막힘). 답이 빠진 줄은 걸린 채로."""
+    if not bad:
+        return bad
+    T = {i: (t, refs) for i, t, refs in essay_parts(d)}
+    rows = "\n\n".join(f"## {n}\n[근거] " + " / ".join(ds["facts"][r]["text"] for r in T[b["id"]][1] if r in ds["facts"]) + f"\n[문단] {T[b['id']][0]}\n[걸린 이유] {b['why']}"
+                       for n, b in enumerate(bad, 1))
+    chain = pool.chain
+    try:
+        pool.chain = chain[::-1]   # 첫 검사와 다른 모델 먼저
+        v = pool.generate_json(CONFIRM.format(rows=rows), temperature=0.0, max_tokens=4000)
+    finally:
+        pool.chain = chain
+    no = {x.get("n") for x in v.get("items") or [] if isinstance(x, dict) and x.get("real") is False}
+    d.setdefault("_overruled", []).extend(b for n, b in enumerate(bad, 1) if n in no)   # 풀어 준 것도 기록에 남긴다
+    return [b for n, b in enumerate(bad, 1) if n not in no]
 
 
 FIX = """아래 칼럼의 몇 곳이 검사에 걸렸다. 걸린 곳만 고쳐 쓴다. 앞뒤 흐름이 이어지게, 규칙은 처음과 같다. 근거로 받칠 수 없는 말은 뺀다.
@@ -420,27 +473,37 @@ def apply_fix(d, fixes):
     return d
 
 
-def write(ds, pool, check_pool):
-    """→ (답, 남은 문제, 호출 기록). 고급 모델 = 쓰기 1회 + 걸린 곳 고쳐 쓰기 0 ~ 1회."""
+MAX_FIX = 2
+
+
+def write(ds, pool, check_pool, budget=lambda: 9, wip=None):
+    """→ (답, 남은 문제, 호출 기록). 고급 모델 = 쓰기 1회 + 걸린 곳 고쳐 쓰기 0 ~ MAX_FIX 회(budget() 이 남은 요청 수).
+    wip = 쓰다 만 글 파일 — 고쳐 쓰기에서 서버가 막히면 다음 칸이 쓰기를 다시 부르지 않고 이어서 고친다."""
     prompt, calls = prompt_of(ds), []
-    d = pool.generate_json(prompt, temperature=0.6, validate=shape, max_tokens=48000)   # 생각 토큰이 같은 한도를 쓴다 — 16000 이면 생각만 하다 답 0(12-27)
-    calls.append(["쓰기", pool.last_model])
+    if wip and os.path.exists(wip):
+        d = json.load(open(wip, encoding="utf-8"))
+        calls.append(["이어 쓰기", "앞 칸 글"])
+    else:
+        d = pool.generate_json(prompt, temperature=0.6, validate=shape, max_tokens=48000)   # 생각 토큰이 같은 한도를 쓴다 — 16000 이면 생각만 하다 답 0(12-27)
+        calls.append(["쓰기", pool.last_model])
     if d.get("write") is False:
         return d, [], calls
-    first = json.loads(json.dumps(d))
 
     def look():
-        bad = py_check(d, ds)
-        bad += lite_check(d, ds, check_pool)
+        bad = py_check(d, ds) + lite_check(d, ds, check_pool)
         calls.append(["검사", check_pool.last_model])
         return bad
+    rounds = d.setdefault("_rounds", [])
+    save = lambda: wip and json.dump(d, open(wip, "w", encoding="utf-8"), ensure_ascii=False, indent=1)   # noqa: E731
+    save()
     bad = look()
-    if bad:
+    while bad and len(rounds) < MAX_FIX and budget() > 0:
         v = pool.generate_json(fix_prompt(d, bad, prompt), temperature=0.3, max_tokens=32000)
         calls.append([f"고쳐 쓰기 {len(bad)}곳", pool.last_model])
+        rounds.append({"bad": bad, "before": [[i, t, refs] for i, t, refs in essay_parts(d)]})
         apply_fix(d, v.get("fix"))
         d["causes"] = v.get("causes") or d.get("causes")
-        d["_first"], d["_first_bad"] = first, bad
+        save()
         bad = look()
     return d, bad, calls
 
@@ -454,7 +517,7 @@ def charts(d, ds):
     base = next((n for n, f in P.items() if f["index"]), None)
     out, one = {}, P.get(base) or {}
     if names and base:
-        out["moves"] = {"kind": "bar", "title": f"한 달 등락 ({one['from']} ~ {one['to']}, %) · 비교 대상 : {base}", "rows": [[n, P[n]["m1"]] for n in names] + [[base, one["m1"]]]}
+        out["moves"] = {"kind": "bar", "title": "한 달 등락", "rows": [[n, P[n]["m1"]] for n in names] + [[base, one["m1"], True]]}
     for s in d["sections"]:
         f = F.get(s.get("chart") or "")
         if f and f.get("values") and not (not f["base"] and max(f["values"]) - min(f["values"]) < 0.3):   # % 지표가 거의 안 움직였으면 반올림이 톱니로 보여 그리지 않는다
@@ -479,6 +542,7 @@ def to_md(d, ds, char="하락이"):
     one = next((f for k, f in F.items() if k[0] == "P" and f["group"] == d["group"]), None)
     if one:
         out.append(f"- 주가 · 지수 = 야후 파이낸스 종가, {one['to']}까지. 한 달 등락 = {one['from']} 종가와 {one['to']} 종가를 견준 값.")
+    out.append("- 주가가 움직인 원인 = 소식이 나온 날과 주가가 움직인 주를 맞대어 본 Newfact의 풀이. 증권사 · 기사가 원인이라고 말한 것은 글에 누구 말인지 적음.")
     for k in dict.fromkeys(r for r in used + [s.get("chart") for s in d["sections"]] if r and r[0] == "I" and r in F):
         out.append(f"- {F[k]['name']} = {F[k]['source']}" + (f", {F[k]['base']}을 100으로 놓은 값." if F[k]["base"] else "."))
     br = sorted({F[r]["broker"] for r in used if F[r].get("broker")})
@@ -491,15 +555,130 @@ def to_md(d, ds, char="하락이"):
     return "\n".join(out) + "\n"
 
 
+# ── 예약 ─────────────────────────────────────────────────
+
+def fx_of(d, ds):
+    """발행 코드(future-diary/publish_auto)가 읽는 draft-facts.json 꼴."""
+    F = {k: f for k, f in ds["facts"].items() if f["group"] == d["group"]}
+    P = [f for k, f in F.items() if k[0] == "P"]
+    idx = [f for f in P if f["index"]]
+    heads = [(str(i), s["heading"].strip().rstrip("."), s.get("icon") if s.get("icon") in ICONS else "bars") for i, s in enumerate(d["sections"], 1)]
+    return {"method": "essay", "charts": charts(d, ds),
+            "facts": {"묶음": [{"묶음": d["group"], "주가 등락": [{"이름": f["name"], "사실": f["text"]} for f in P if not f["index"]],
+                              "우리 지표": [{"이름": f["name"], "마지막 달": f["month"], "작년 같은 달 대비": f["yoy"]} for k, f in F.items() if k[0] == "I"]}],
+                      "지수": [{"이름": f["name"], "기간": f"한 달 = {f['from']} ~ {f['to']}", "사실": f["text"]} for f in idx]},
+            "plan": {"sections": [{"id": i, "업종": h} for i, h, _ in heads]}, "ai": {"sections": [{"id": i, "heading": h, "icon": c} for i, h, c in heads]},
+            "codes": {f["code"]: f["name"] for f in P if f["code"].isdigit()},
+            "causes": [{**c, "소식": F.get(str(c.get("ref")), {}).get("text", "")} for c in d.get("causes") or []], "flip": d["flip"]}
+
+
+def cmd_gather(a):
+    """화 · 금 07시 — 재료 묶기 + 뉴스 · 방송 · 목표가 + 주가 · 사실 번호(AI 0) → 대기."""
+    import column_context as CC
+    now = dt.datetime.now(CD.KST)
+    until, since = now.date().isoformat(), (now.date() - dt.timedelta(days=a.days)).isoformat()
+    flows = json.load(open(a.flows, encoding="utf-8"))
+    mat = CM.build(CM.load_jsonl(a.reports), CM.load_jsonl(a.claims), flows, since, until)
+    CC.attach(mat, CC.build_ctx(since, until, a.kr_facts, a.us_news, a.broker_tg, a.us_broker, a.media))
+    print(CC.log_line(mat))
+    ds = dossier(mat, flows)
+    folder = os.path.join(a.state, *(["test"] if a.test else []), until)
+    os.makedirs(folder, exist_ok=True)
+    for n, v in (("material.json", mat), ("dossier.json", ds)):
+        json.dump(v, open(os.path.join(folder, n), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+    if ds["groups"] and not any(f.get("index") for f in ds["facts"].values()):
+        sys.exit("[essay] 지수 종가를 받지 못함 — 대기에 넣지 않음")
+    if a.test:
+        print(f"[essay] 시험 — 업종 {len(ds['groups'])}개 · 사실 {len(ds['facts'])}개 · 대기 안 바꿈")
+        return
+    st = CD.load_state(a.state)
+    st["last_candidates"] = until
+    st["pending"] = {"date": until, "at": now.isoformat(timespec="minutes"), "method": "essay", "tried": []} if ds["groups"] else None
+    CD.save_state(a.state, st)
+    print(f"[essay] 업종 {len(ds['groups'])}개 · 사실 {len(ds['facts'])}개 · 넘기지 않은 업종 {len(ds['left'])}개 · " + ("대기" if ds["groups"] else "쓸 업종 없음 — 이번 회차 쉼"))
+
+
+def cmd_slot(a):
+    """시도 칸 — 대기가 있으면 쓰고 검사. 과부하 = 다음 칸에서 다시, 검사에 걸림 = 그 업종을 빼고 다음 칸, 답할 재료 없음 = 회차 끝."""
+    import llm_chain as L
+    st = CD.load_state(a.state)
+    p = st.get("pending")
+    if not p or p.get("method") != "essay":
+        print("[essay] 대기 없음")
+        return
+    now = dt.datetime.now(CD.KST)
+    day = st["days"].setdefault(now.date().isoformat(), {"premium_req": 0, "day_out": [], "tries": []})
+    pool, check_pool = L.LLMPool("column-essay", label="broker-essay"), L.LLMPool("column-check", label="broker-essay-check")
+    steps = list(pool.chain)
+    pool.chain = [x for x in steps if x not in day["day_out"]]
+    before = day["premium_req"]
+    used = lambda: sum(L.USAGE[x]["req"] for x in steps)   # noqa: E731
+    left = lambda: CD.CAP_DAY - before - used()   # noqa: E731
+
+    def note(res):
+        day["premium_req"] = before + used()
+        day["tries"].append({"at": f"{now:%H:%M}", "result": res})
+        CD.save_state(a.state, st)
+        print(f"[essay] {res} · 오늘 고급 요청 {day['premium_req']}/{CD.CAP_DAY}")
+    if left() <= 0 or not pool.chain:
+        return note("건너뜀 — " + ("하루 상한" if left() <= 0 else "두 모델 모두 하루 한도"))
+    folder = os.path.join(a.state, p["date"])
+    P = lambda n: os.path.join(folder, n)   # noqa: E731
+    ds = json.load(open(P("dossier.json"), encoding="utf-8"))
+    ds["groups"] = [g for g in ds["groups"] if g["group"] not in p["tried"]]
+    keep = {g["group"] for g in ds["groups"]}
+    ds["facts"] = {k: f for k, f in ds["facts"].items() if f["group"] in keep}
+    try:
+        d, bad, calls = write(ds, pool, check_pool, budget=left, wip=P("essay-wip.json"))
+    except RuntimeError as e:
+        out = [x for x in steps if re.search(rf"{x}: [^/]*하루 한도", str(e))]
+        day["day_out"] = sorted(set(day["day_out"]) | set(out))
+        return note("서버 과부하 · 한도 — 다음 칸에서 다시" if out or re.search(r"503|과부하|네트워크|한도", str(e)) else "답 꼴이 틀림 — 다음 칸에서 다시")
+    if os.path.exists(P("essay-wip.json")):
+        os.remove(P("essay-wip.json"))
+    n = len(p["tried"]) + 1
+    json.dump({"answer": d, "bad": bad, "calls": calls}, open(P(f"essay-{n}.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+    if d.get("write") is False:   # 남은 업종을 모두 본 판단이라 회차를 끝낸다
+        st["runs"].append({"date": p["date"], "pick": n, "title": "", "done": now.isoformat(timespec="minutes"), "method": "essay", "calls": calls, "groups": sorted(keep),
+                           "ready": False, "block": ["답할 재료가 없어 쓰지 않음: " + str(d.get("why_not"))]})
+        st["pending"] = None
+        return note("쓰지 않음 — 답할 재료가 없음")
+    char = CD.next_char()
+    md = to_md(d, ds, char)
+    open(P("draft.md"), "w", encoding="utf-8").write(md)
+    json.dump(fx_of(d, ds), open(P("draft-facts.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+    plain = lambda t: t.replace("**", "").replace("==", "").strip()   # noqa: E731
+    st["runs"].append({"date": p["date"], "pick": n, "title": plain(d["title"]), "done": now.isoformat(timespec="minutes"), "method": "essay", "calls": calls,
+                       "left_issues": len(bad), "char": char, "slug": CD.slug_of(d, ds["until"]), "lead": CD.split_sents(plain(d["lead"]["text"]))[0],
+                       "groups": [d["group"]], "verdict": plain(d["verdict"]["text"]), "ready": not bad, "block": [f"{b['id']}: {b['why']}" for b in bad]})
+    if bad and d["group"] in keep and len(keep) > 1:
+        p["tried"].append(d["group"])
+    else:
+        st["pending"] = None
+    note("발행 대기" if not bad else f"발행 막음 {len(bad)}곳" + (" — 다음 칸은 다른 업종" if st["pending"] else " — 회차 끝"))
+
+
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("cmd", choices=["prompt", "check", "write"])
+    ap.add_argument("cmd", choices=["prompt", "check", "write", "gather", "slot"])
     ap.add_argument("--material")
     ap.add_argument("--flows")
     ap.add_argument("--group")
     ap.add_argument("--answer")
-    ap.add_argument("--out", required=True)
+    ap.add_argument("--out")
+    ap.add_argument("--state", help="상태 저장소 broker-column 폴더(gather · slot)")
+    ap.add_argument("--days", type=int, default=14)
+    ap.add_argument("--reports", nargs="*")
+    ap.add_argument("--claims", nargs="*")
+    ap.add_argument("--us-broker", nargs="*")
+    for x in ("--kr-facts", "--us-news", "--broker-tg"):
+        ap.add_argument(x)
+    ap.add_argument("--media", action="store_true")
+    ap.add_argument("--test", action="store_true", help="gather — broker-column/test/{날짜}/ 에만 쓰고 대기는 그대로")
     a = ap.parse_args()
+    if a.cmd in ("gather", "slot"):
+        CD._load_env(os.path.join(HERE, "..", "..", ".env"))
+        return cmd_gather(a) if a.cmd == "gather" else cmd_slot(a)
     os.makedirs(a.out, exist_ok=True)
     P = lambda n: os.path.join(a.out, n)   # noqa: E731
     dump = lambda v, n: json.dump(v, open(P(n), "w", encoding="utf-8"), ensure_ascii=False, indent=1)   # noqa: E731
