@@ -1930,5 +1930,44 @@
    "TER",
    "Q"
   ]
+ },
+ "samsung7": {
+  "name": "삼성전자",
+  "sym": "005930.KS",
+  "title": "삼성전자 7일 (요인을 기사 기록에서만 읽은 시안)",
+  "url": "https://www.newfact.app/p/samsung-electronics-005930-stock.html",
+  "kr": [
+   "2026-12-16",
+   "2026-12-24"
+  ],
+  "alias": [
+   "삼성전자",
+   "삼전"
+  ],
+  "open": true,
+  "days": [],
+  "who": [
+   "삼성전자"
+  ]
+ },
+ "hyundai7": {
+  "name": "현대차",
+  "sym": "005380.KS",
+  "title": "현대차 7일 (요인을 기사 기록에서만 읽은 시안)",
+  "url": "https://www.newfact.app/p/hyundai-motor-005380-stock.html",
+  "kr": [
+   "2026-12-16",
+   "2026-12-24"
+  ],
+  "alias": [
+   "현대차",
+   "현대자동차"
+  ],
+  "open": true,
+  "days": [],
+  "who": [
+   "현대차",
+   "현대차그룹"
+  ]
  }
 }

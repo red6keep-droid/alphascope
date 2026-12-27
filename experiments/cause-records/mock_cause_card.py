@@ -1,10 +1,10 @@
 """`왜 이런 움직임일까?` 질문 카드 목업 — 발행 중인 페이지의 첫 질문 카드 앞에 끼운다: 미국 증시 리포트 · 엔비디아 · 반도체 ETF(SMH) + 원인이 명확한 날의 예 둘(레너 · 자빌).
 
-    python experiments/cause-records/mock_cause_card.py [카드 이름 …]   # → output/mock_cause_{us,nvda,smh,len,jbl,mu,jbl7,nvda7,crwd7,smh7}.html
+    python experiments/cause-records/mock_cause_card.py [카드 이름 …]   # → output/mock_cause_{us,nvda,smh,len,jbl,mu,jbl7,nvda7,crwd7,smh7,samsung7,hyundai7}.html
 답 = 원인이 명확한 날은 그 원인(카드 색 = 방향), 아니면 `상승 n · 하락 n`(회색 카드). 명확 여부는 판정 기록부(records/cause/us)에서 읽는다(ledger_clear — 재료 장부 읽기 cause_ledger).
 지금 읽는 꼴 = 종목 줄의 `명확 · 실적` + 예상 대비 방향. 지수의 발표 일정 `명확`은 기사 확인이 붙기 전이라 답으로 쓰지 않는다.
 `ledger: [첫날, 끝날]` 이 있는 카드(마이크론 · 자빌 · 엔비디아 · 크라우드스트라이크 7일)는 요인 줄도 장부에서만 만든다(ledger_rows — 공시 · 증권사 · 발언 줄의 문장 틀 시안).
-`members` 가 있는 카드(반도체 7일)는 소속 종목들의 공시 · 증권사 줄을 모은다(member_rows). 나머지 카드의
+`members` 가 있는 카드(반도체 7일)는 소속 종목들의 공시 · 증권사 줄을 모은다(member_rows). `kr` 이 있는 카드(삼성전자 · 현대차 7일)는 한국 기사 제목 기록에서 읽는다(kr_card_rows). 나머지 카드의
 재료 = 쌓인 기록(뉴스 · 방송 · 발언 · 증권사 · 공시 · 경제 지표 · 수급 · 증시 데이터)에서 상승 · 하락 방향이 붙은 것을 손으로 고름(mock_cause_card.json) — 줄 = [방향, 가장 먼저 나온 때, 문장, {출처, 단계}].
 그날 미국 장 마감 전에 알려진 것만, 시간순. 같은 사건은 한 줄로 합치고 출처만 나란히.
 카드 틀 = cards.question_card(안쪽은 연한 실선 줄), 팝업 = 증시 전망(issue_store/hypo_pages) 부품. 등락 = 야후 일봉. 결과 파일은 커밋하지 않는다(발행 페이지 사본).
@@ -305,6 +305,21 @@ def ledger_days(sym, d0, d1, name, en, members=None):
     return days
 
 
+def kr_days(sym, d0, d1, who, alias):
+    """한국 종목 카드의 날 목록(최신 먼저) — 등락 = 야후 일봉 종가, 요인 줄 = kr_card_rows(기사 제목 기록)."""
+    import cause_kr_daily as K
+    import kr_card_rows as KR
+    import yfinance as yf
+    px = yf.download(sym, start=MC.add_sessions("kr", d0, -3), end=(dt.date.fromisoformat(d1) + dt.timedelta(days=3)).isoformat(), progress=False, auto_adjust=False)["Close"].squeeze()
+    ret = (px.pct_change() * 100).round(2)
+    got = KR.rows(K.Book(sorted({d0[:7], d1[:7]})).hl, who, alias, d0, d1)
+    days, d = [], MC.on_or_before("kr", d1)
+    while d >= d0:
+        days.append({"day": d, "label": f"{int(d[5:7])}.{d[8:]}", "ret": float(ret.loc[d]), "rows": got.get(d, [])})
+        d = MC.prev_session("kr", d)
+    return days
+
+
 def card_answer(d):
     """우측 답 — (글, 카드 테마, 글자 색). 원인이 명확하면 그 원인, 아니면 방향마다 건수."""
     if d.get("clear"):
@@ -396,8 +411,10 @@ def main():
         c = data[key]
         if c.get("ledger"):   # 요인 줄까지 장부에서만 — 손으로 적은 줄 없음
             c["days"] = ledger_days(c["sym"], *c["ledger"], c["name"], c["en"], c.get("members"))
+        if c.get("kr"):
+            c["days"] = kr_days(c["sym"], *c["kr"], c["who"], c["alias"])
         for d in c["days"]:
-            d["clear"] = ledger_clear(c["sym"], d["day"])
+            d["clear"] = None if c.get("kr") else ledger_clear(c["sym"], d["day"])
         req = urllib.request.Request(c["url"], headers={"User-Agent": "Mozilla/5.0"})
         page = urllib.request.urlopen(req, timeout=40).read().decode("utf-8")
         html = card(key, c)
