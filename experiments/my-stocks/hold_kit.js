@@ -131,7 +131,7 @@ window.NFHold = function (K, X, NC, R, S) {
   function viewBox(m) {
     return '<div data-hc-box="' + m + '"><div class="wg-sw"><span class="wg-swl">' + sw('data-hv', [['price', '가격'], ['chart', '차트']], VIEW, '종목 표시') + (VIEW === 'chart' || !S.bell ? '' : S.bell(m)) + '</span>' +
       (VIEW === 'chart' ? '<span class="wg-swr">' + sw('data-hcols', [[2, ic4('M2.5 2.5h4.5v4.5h-4.5zM9 2.5h4.5v4.5H9zM2.5 9h4.5v4.5h-4.5zM9 9h4.5v4.5H9z', '네 칸씩 보기')], [1, ic4('M2.5 2.5h11v4.5h-11zM2.5 9h11v4.5h-11z', '두 칸씩 보기')]], COLS, '한 화면에 보이는 수') + sw('data-hunit', [['D', '일봉'], ['W', '주봉']], UNIT, '차트 봉') + '</span>'
-        : '<span style="display:inline-flex;align-items:center;gap:8px;min-width:0;"><span style="font-size:14px;line-height:20px;color:#6B7280;white-space:nowrap;">' + closeDay(m) + '</span>' + (S.edit || '') + '</span>') + '</div>' +
+        : '<span style="display:inline-flex;align-items:center;gap:8px;min-width:0;"><span style="font-size:14px;line-height:20px;color:#6B7280;white-space:nowrap;">' + closeDay(m) + '</span>' + (S.edit ? S.edit(m) : '') + '</span>') + '</div>' +
       (VIEW === 'chart' ? '<div data-hc-grid style="position:relative;"></div>' : rows(m)) + '</div>' +
       '<div style="display:flex;align-items:center;justify-content:space-between;gap:12px;padding:6px 6px 4px;"><span style="min-width:0;font-size:14px;line-height:20px;color:' + NOTE + ';word-break:keep-all;">' + (VIEW === 'chart' ? '' : S.basis(FX)) + '</span>' + (S.addLink || '') + '</div>';
   }

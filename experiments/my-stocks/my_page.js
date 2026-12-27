@@ -1,5 +1,5 @@
 /* MY 페이지 /p/my.html — 화면 확정본 = mock_my_page.py · mock_my_stocks.py, 게시 = publish_my_page.py(디자인 조각을 window.NF_MY_K 로 넣어 줌).
-   한 페이지가 주소 끝 ?v= 로 다섯 화면: (없음) MY · edit 보유 종목 편집 · set 설정 · move 다른 기기로 옮기기 · news 보유 종목 뉴스.
+   한 페이지가 주소 끝 ?v= 로 여섯 화면: (없음) MY · edit 보유 종목 편집 · trade 매매(추가 매수 · 매도) · set 설정 · move 다른 기기로 옮기기 · news 보유 종목 뉴스.
    저장 = 이 브라우저 localStorage `as-holdings` 하나(서버 0). 옮길 때만 api.newfact.app /v1/transfer 에 사본 하나(10일).
      { v:1, h:[{m,t,q,a,g,s,u}], log:[{i,d,k,m,t,q,p,rq,ra,fx,w,n}], cash:{k,d}|null, fx:{날짜:원/달러} }
        h   = 지금 보유(시장 · 코드 · 수량 · 평균 매수가 · 목표가 · 손절가 · 고친 때)
@@ -11,7 +11,7 @@
   if (!R || !K || !NC) return;
   var D = document, W = window, UP = K.up, DN = K.down, NOTE = '#6B7280', HERE = '/p/my.html';
   var sp = new URLSearchParams(location.search), V = sp.get('v') || '';
-  if (!/^(edit|set|move|news)$/.test(V) || (V === 'move' && !K.move)) V = '';
+  if (!/^(edit|trade|set|move|news)$/.test(V) || (V === 'move' && !K.move)) V = '';
   if (K.here) HERE = K.here;
   function url(v, more) { return HERE + (v ? '?v=' + v + (more || '') : ''); }
   var HKEY = 'as-holdings', HMAX = 30, API = 'https://api.newfact.app';
@@ -80,7 +80,7 @@
 
   /* ───────── 보유 종목 화면 한 벌 = hold_kit.js (모의투자와 함께 씀). 이 화면에만 있는 것(알림 · 편집 · 저장)을 넘긴다 ───────── */
   var HD = W.NFHold(K, X, NC, R, { gk: 'as-my-grand', redraw: function () { pane(); }, alerts: function (x) { return alerts(x); }, bell: function (m) { return bell(m); }, bellOn: function (m) { return BELL[m]; }, basis: basis, addLink: K.addLink, cashHref: url('edit') + '#tab-' + encodeURIComponent('보유 현금'),
-    edit: '<a href="' + url('edit') + '" aria-label="보유 종목 편집" title="보유 종목 편집" style="' + K.iconBtn + 'text-decoration:none;">' + K.icon.edit + '</a>',
+    edit: function (m) { return '<a href="' + url('trade') + '#tab-' + encodeURIComponent(m === 'us' ? '미국 종목' : '한국 종목') + '" data-my-trade style="' + K.iconBtn + 'width:auto;padding:0 12px;font:inherit;font-size:14px;line-height:20px;font-weight:700;white-space:nowrap;text-decoration:none;">매매</a><a href="' + url('edit') + '" aria-label="보유 종목 편집" title="보유 종목 편집" style="' + K.iconBtn + 'text-decoration:none;">' + K.icon.edit + '</a>'; },   // 종가 날짜 뒤 = 매매(보던 시장 탭으로) · 연필
     fxDay: function (d, v) { if (H.h.length && H.fx[d] !== v) { H.fx[d] = v; save(); } } });
   HD.use(H);
   var L = HD.L, F = HD.F, B = HD.B, list = HD.list, stock = HD.stock, bench = HD.bench, fxLoad = HD.fxLoad, lastFx = HD.lastFx, fxAt = HD.fxAt, posAt = HD.posAt, mkts = HD.mkts, homeM = HD.homeM, order = HD.order, row = HD.row, name = HD.name, href = HD.href, krw = HD.krw,
@@ -95,10 +95,11 @@
   /* ───────── 뼈대 — 테마 탭 장치보다 먼저 넣는다(탭은 테마가 h2 로 만든다) ───────── */
   var WAIT = '<p style="font-size:15px;line-height:24px;color:' + NOTE + ';margin:12px 0;padding-left:6px;">불러오는 중…</p>';
   function tab(n, id, h) { return '<h2 data-tab="' + n + '">' + n + '</h2><div id="' + id + '">' + (h == null ? WAIT : h) + '</div>'; }
-  var HEADS = { edit: '보유 종목 편집', set: '설정', move: '다른 기기로 옮기기', news: '내 보유 종목 뉴스' };
+  var HEADS = { edit: '보유 종목 편집', trade: '매매', set: '설정', move: '다른 기기로 옮기기', news: '내 보유 종목 뉴스' };
   function skeleton() {
     var lead = '<span data-lead="1" hidden></span>' + (V ? '<span data-head-title="' + HEADS[V] + '" data-title-back="' + url(V === 'move' ? 'set' : '') + '" hidden></span>' : '');
-    if (V === 'edit') return lead + order().filter(function (m) { return H.h.some(function (x) { return x.m === m; }); }).map(function (m) { return tab(m === 'us' ? '미국 종목' : '한국 종목', 'my-ed-' + m); }).join('') + tab('보유 현금', 'my-cash');
+    if (V === 'trade' && !H.h.length) return lead + small('적어 둔 종목이 없습니다.', 'padding:20px 0;text-align:center;');
+    if (V === 'edit' || V === 'trade') return lead + order().filter(function (m) { return H.h.some(function (x) { return x.m === m; }); }).map(function (m) { return tab(m === 'us' ? '미국 종목' : '한국 종목', 'my-ed-' + m); }).join('') + (V === 'edit' ? tab('보유 현금', 'my-cash') : '');
     if (V === 'news') return lead + tab('뉴스', 'my-news') + tab('일정', 'my-sched');
     if (V) return lead + '<div id="my-' + V + '"></div>';
     return lead + tab('보유종목', 'my-hold', H.h.length ? null : K.hero) + (H.log.filter(function (x) { return x.k === 'buy' || x.k === 'sell'; }).length >= 3 ? tab('투자분석', 'my-report') : '') +   // 투자분석 탭 = 추가 매수 · 매도를 합쳐 3번 이상 적은 뒤에만(12-27 사용자: 조건이 안 되면 탭을 보이지 않는다)
@@ -207,7 +208,7 @@
   }
 
   /* ───────── 보유 종목 편집 ───────── */
-  var OPEN = '', SEG = 'set', DIRTY = false;   // OPEN = 연 칸(edt 직접 수정 · trd 매매 · del 삭제 확인)-시장코드. `매매` 버튼 = 추가 매수 · 매도, 연필 · 종목 줄 = 직접 수정(지금 수량 · 평균 매수가)
+  var OPEN = '', SEG = 'set', DIRTY = false;   // OPEN = 연 칸(edt 직접 수정 · trd 매매 · del 삭제 확인)-시장코드. 매매 화면 = 추가 매수 · 매도, 편집 화면 = 직접 수정(지금 수량 · 평균 매수가)
   function inp(l, at, v, ph) { return '<span><span style="display:block;margin:0 0 4px;font-size:14px;line-height:20px;color:' + NOTE + ';">' + l + '</span><input ' + at + ' autocomplete="off" inputmode="decimal" value="' + (v || '') + '" placeholder="' + (ph || '') + '" style="display:block;width:100%;box-sizing:border-box;height:52px;padding:0 12px;border:1px solid #6B7280;border-radius:8px;font:inherit;font-size:18px;line-height:26px;color:#111;background:#fff;min-width:0;"></span>'; }
   function two(h, mt) { return '<span style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:' + (mt || 0) + 'px 0 0;">' + h + '</span>'; }
   function hint(t, at) { return '<span' + (at || '') + ' style="display:block;margin:8px 0 0;font-size:14px;line-height:20px;color:' + NOTE + ';word-break:keep-all;">' + t + '</span>'; }
@@ -219,10 +220,10 @@
       '<textarea data-memo rows="2" maxlength="200" placeholder="' + (side === 'buy' ? '예: 다음 실적 발표 전까지 들고 간다' : '예: 적어 둔 이유가 더는 맞지 않는다') + '" style="display:block;width:100%;box-sizing:border-box;padding:10px 12px;border:1px solid #CBD5E1;border-radius:8px;font:inherit;font-size:16px;line-height:24px;color:#111;background:#fff;resize:vertical;"></textarea>';
   }
   function panel(x) {
-    var c = x.m === 'us' ? '$' : '원', U = ' data-u="' + (x.m === 'us' ? 'usd' : 'won') + '"', Q = ' data-u="qty"', h;
+    var c = x.m === 'us' ? '$' : '원', U = ' data-u="' + (x.m === 'us' ? 'usd' : 'won') + '"', Q = ' data-u="qty"', px = fnum(x.m, (row(x) || {}).p), h;   // px = 매수 · 매도 가격 칸에 먼저 적어 두는 마지막 종가(고칠 수 있다)
     if (OPEN.slice(0, 3) === 'del') return '<span style="display:block;padding:0 12px 16px;"><span style="display:block;font-size:15px;line-height:22px;color:#333;margin:0 0 8px;white-space:normal;">' + esc(name(x)) + '을(를) 보유 종목에서 삭제할까요?</span>' + two(btn('취소', 'data-x', 'color:' + NOTE + ';font-weight:400;') + btn('삭제', 'data-del', 'border-color:var(--accent);color:var(--accent);')) + '</span>';
-    if (SEG === 'buy') h = two(inp('매수 수량 (주)', 'data-q' + Q, '', '주') + inp('매수 가격 (' + c + ')', 'data-p' + U, '', c)) + hint('', ' data-pv').replace('margin:8px 0 0;', 'margin:8px 0 0;text-align:right;') + memo('buy');
-    else if (SEG === 'sell') h = two(inp('매도 수량 (주)', 'data-q' + Q, '', '주') + inp('매도 가격 (' + c + ')', 'data-p' + U, fnum(x.m, (row(x) || {}).p), c)) + hint('수량만 줄고 평균 매수가는 그대로입니다.') + memo('sell');   // 매도 가격 = 마지막 종가가 먼저 적혀 있고 고칠 수 있다
+    if (SEG === 'buy') h = two(inp('매수 수량 (주)', 'data-q' + Q, '', '주') + inp('매수 가격 (' + c + ')', 'data-p' + U, px, c)) + hint('', ' data-pv').replace('margin:8px 0 0;', 'margin:8px 0 0;text-align:right;') + memo('buy');
+    else if (SEG === 'sell') h = two(inp('매도 수량 (주)', 'data-q' + Q, '', '주') + inp('매도 가격 (' + c + ')', 'data-p' + U, px, c)) + hint('수량만 줄고 평균 매수가는 그대로입니다.') + memo('sell');
     else h = two(inp('지금 수량 (주)', 'data-q' + Q, qty(x.q)) + inp('지금 평균 매수가 (' + c + ')', 'data-p' + U, fnum(x.m, x.a))) + two(inp('목표가 (' + c + ') (선택)', 'data-g' + U, fnum(x.m, x.g), c) + inp('예상 손절가 (' + c + ') (선택)', 'data-s' + U, fnum(x.m, x.s), c), 10) + hint('증권사 앱에 보이는 숫자를 그대로 적으면 됩니다.');
     return '<span style="display:block;padding:0 12px 16px;white-space:normal;">' + (SEG === 'set' ? '' : '<span class="seg-row sl-joined" role="tablist" style="display:flex;margin:0 0 10px;">' + [['buy', '추가 매수'], ['sell', '매도']].map(function (s) { return '<button class="seg" type="button" role="tab" data-ms-seg="' + s[0] + '" aria-selected="' + (s[0] === SEG) + '">' + s[1] + '</button>'; }).join('') + '</span>') + h + two(btn('취소', 'data-x', 'color:' + NOTE + ';font-weight:400;') + btn('저장', 'data-ok', 'border-color:#111;'), 10) + '</span>';
   }
@@ -231,9 +232,9 @@
     var b = $('#my-ed-' + m); if (!b) return; var xs = H.h.filter(function (x) { return x.m === m; });
     b.innerHTML = (xs.length ? cards(xs.map(function (x, i) {
       var k = x.m + x.t, on = OPEN.slice(4) === k;
-      return '<span data-ms-row="' + esc(k) + '"' + (on ? ' class="on"' : '') + ' style="display:block;' + (i ? K.sep : '') + '"><span style="' + K.row + '">' + left(x, qty(x.q) + '주 · ' + moneyH(m, x.a, 14), ' data-open="edt-' + esc(k) + '" data-ms-open') + '<span style="flex:none;display:flex;gap:6px;">' +
-        (on ? (OPEN.slice(0, 3) === 'trd' ? '' : ib(K.icon.trash, '삭제', 'data-open="del-' + esc(k) + '"')) + ib(K.icon.close, '닫기', 'data-x') : '<button type="button" data-open="trd-' + esc(k) + '" style="' + K.iconBtn + 'width:auto;padding:0 12px;font:inherit;font-size:14px;line-height:20px;font-weight:700;white-space:nowrap;">매매</button>' + ib(K.icon.edit, '수정', 'data-open="edt-' + esc(k) + '"')) + '</span></span>' + (on ? panel(x) : '') + '</span>';
-    }).join('')) : small('적어 둔 종목이 없습니다.', 'padding:20px 0;text-align:center;')) + '<div style="display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:46px;padding:6px 6px 4px;">' + K.addLink + (DIRTY ? '<a href="' + url('') + '" style="' + K.whiteBtn + 'border-color:#111;min-width:96px;text-decoration:none;">완료</a>' : '') + '</div>';
+      return '<span data-ms-row="' + esc(k) + '"' + (on ? ' class="on"' : '') + ' style="display:block;' + (i ? K.sep : '') + '"><span style="' + K.row + '">' + left(x, qty(x.q) + '주 · ' + moneyH(m, x.a, 14), ' data-open="' + (V === 'trade' ? 'trd-' : 'edt-') + esc(k) + '" data-ms-open') + '<span style="flex:none;display:flex;gap:6px;">' +
+        (on ? (OPEN.slice(0, 3) === 'trd' ? '' : ib(K.icon.trash, '삭제', 'data-open="del-' + esc(k) + '"')) + ib(K.icon.close, '닫기', 'data-x') : V === 'trade' ? '<button type="button" data-open="trd-' + esc(k) + '" style="' + K.iconBtn + 'width:auto;padding:0 12px;font:inherit;font-size:14px;line-height:20px;font-weight:700;white-space:nowrap;">매매</button>' : ib(K.icon.edit, '수정', 'data-open="edt-' + esc(k) + '"')) + '</span></span>' + (on ? panel(x) : '') + '</span>';
+    }).join('')) : small('적어 둔 종목이 없습니다.', 'padding:20px 0;text-align:center;')) + '<div style="display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:46px;padding:6px 6px 4px;">' + (V === 'trade' ? '<span></span>' : K.addLink) + (DIRTY ? '<a href="' + url('') + '" style="' + K.whiteBtn + 'border-color:#111;min-width:96px;text-decoration:none;">완료</a>' : '') + '</div>';
     units(b); preview(b);
   }
   function preview(b) {
@@ -263,6 +264,12 @@
       if (gi) { x.g = num(gi.value); x.s = num(si.value); }
       done(m, '저장했습니다');
     }
+  }
+  var ONE = V !== 'trade';
+  function one() {   // 매매 화면에서 연 시장의 종목이 하나뿐이면 그 칸을 바로 연다(처음 한 번, 종가를 읽은 뒤)
+    if (ONE) return; ONE = true; var hs = ''; try { hs = decodeURIComponent(location.hash); } catch (e) {}
+    var of = function (m) { return H.h.filter(function (x) { return x.m === m; }); }, xs = /한국/.test(hs) ? of('kr') : /미국/.test(hs) ? of('us') : of(order()[0]).length ? of(order()[0]) : of(order()[1]);
+    if (!OPEN && xs.length === 1) { OPEN = 'trd-' + xs[0].m + xs[0].t; SEG = 'buy'; }
   }
   function done(m, t) { if (!save()) return; OPEN = ''; DIRTY = true; edit(m); cash(); say(t); }
   function cash() {
@@ -441,7 +448,7 @@
   function draw() { hold(); if (W.nfMyReport) W.nfMyReport($('#my-report')); ['us', 'kr'].forEach(edit); cash(); sched(); }
   function all() {
     var ms = mkts(), us = ms.indexOf('us') >= 0 || !!(H.cash && H.cash.d > 0); fail = false; draw();
-    return Promise.all(ms.map(list).concat(us ? [fxLoad()] : [])).then(draw, function () { fail = true; draw(); throw 0; }).then(function () {
+    return Promise.all(ms.map(list).concat(us ? [fxLoad()] : [])).then(function () { one(); draw(); }, function () { fail = true; draw(); throw 0; }).then(function () {
       if (V === 'news') newsAll(); if (V === 'set' || V === 'move') return;
       return Promise.all(allStocks().map(function (x) { return stock(x.m, x.t); }).concat(V ? [] : ms.map(bench))).then(function () { if (!OPEN) draw(); });
     }).catch(function (e) { if (e) console.error('[MY]', e); if (V === 'news') { news(); sched(); } });
