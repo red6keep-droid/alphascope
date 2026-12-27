@@ -1,0 +1,46 @@
+{
+ "generated": "2026-12-27T10:11:49Z",
+ "columns": [
+  {
+   "q": "KOSPI가 44% 하락하는 동안, 화장품과 라면은 왜 상승했을까?",
+   "bold": "화장품과 라면",
+   "url": "https://www.newfact.app/2026/12/kospi-drop-cosmetics-ramen-2026.html",
+   "date": "2026-12-12",
+   "img": {
+    "kr": "https://img.newfact.app/study/column_down_talk.webp",
+    "us": "https://img.newfact.app/study/column_down_talk.webp"
+   }
+  },
+  {
+   "q": "테슬라 · 스페이스X 합병 무산, 득을 본 쪽은 누구일까?",
+   "bold": "합병 무산",
+   "url": "https://www.newfact.app/2026/12/tesla-spacex-merger-off-2026.html",
+   "date": "2026-12-09",
+   "img": {
+    "kr": "https://img.newfact.app/study/column_merger_keep.webp",
+    "us": "https://img.newfact.app/study/column_merger_keep.webp"
+   }
+  },
+  {
+   "q": "양자 컴퓨터 공포, 비트코인 급락은 계속될까?",
+   "bold": "양자 컴퓨터 공포",
+   "url": "https://www.newfact.app/2026/12/quantum-computer-bitcoin-2026.html",
+   "date": "2026-12-05",
+   "img": {
+    "kr": "https://img.newfact.app/study/column_quantum_coin.webp",
+    "us": "https://img.newfact.app/study/column_quantum_coin.webp"
+   },
+   "size": 88
+  },
+  {
+   "q": "올 연말 산타 랠리, 정말 올까?",
+   "bold": "산타 랠리",
+   "url": "https://www.newfact.app/2026/12/santa-rally-2026.html",
+   "date": "2026-12-05",
+   "img": {
+    "kr": "https://img.newfact.app/study/column_santa_hat.webp",
+    "us": "https://img.newfact.app/study/column_santa_hat.webp"
+   }
+  }
+ ]
+}

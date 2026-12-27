@@ -1,0 +1,32 @@
+{
+ "id": "EH-2026-018",
+ "slug": "forecast-2026-018",
+ "title": "마이크론 급등, 조정 올까 더 오를까?",
+ "kind": "after",
+ "registered": "2026-12-09",
+ "event": "12.09 마이크론 급등",
+ "event_day": null,
+ "ruler": "마이크론 vs 업종",
+ "line": 9.0,
+ "unit": "%p",
+ "gap": 8.6,
+ "pick": null,
+ "pick_prob": null,
+ "market_prob": null,
+ "rules": "EH-2026-12-04",
+ "scenarios": [
+  {
+   "cond": "조정한다",
+   "name": "마이크론 조정",
+   "dir": -1,
+   "win": "마이크론이 급등 폭(8.6%p)의 절반을 반납한다"
+  },
+  {
+   "cond": "지속한다",
+   "name": "마이크론 상승 지속",
+   "dir": 1,
+   "win": "마이크론이 급등 뒤 9%p 더 오른다"
+  }
+ ],
+ "sha256": "c3e1c47521af6839d8b78421c619a85124fad79c6cc2b0bd47bb673a2530c196"
+}

@@ -1,0 +1,32 @@
+{
+ "id": "EH-2026-015",
+ "slug": "forecast-2026-015",
+ "title": "두산에너빌리티 급등, 조정 올까 더 오를까?",
+ "kind": "after",
+ "registered": "2026-12-03",
+ "event": "12.03 두산에너빌리티 급등",
+ "event_day": null,
+ "ruler": "두산에너빌리티 vs 시장",
+ "line": 15.0,
+ "unit": "%p",
+ "gap": 9.2,
+ "pick": null,
+ "pick_prob": null,
+ "market_prob": null,
+ "rules": "EH-2026-11-10",
+ "scenarios": [
+  {
+   "cond": "조정한다",
+   "name": "두산에너빌리티 조정",
+   "dir": -1,
+   "win": "두산에너빌리티가 급등 폭(9.2%p)의 절반을 반납한다"
+  },
+  {
+   "cond": "지속한다",
+   "name": "두산에너빌리티 상승 지속",
+   "dir": 1,
+   "win": "두산에너빌리티가 급등 뒤 15%p 더 오른다"
+  }
+ ],
+ "sha256": "0b94b43c7e97c4335169556434208c040570272f9dea5bc0e1574d9083d74e1c"
+}
