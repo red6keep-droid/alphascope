@@ -466,7 +466,7 @@ def privacy(board=None):
 
 MY_ON, MOVE_ON = True, False   # MY 페이지를 여는 날 · 다른 기기로 옮기기를 여는 날 True + 공고일자 · 시행일자 함께(9절: 보통 7일 전, 받는 항목이 늘면 30일 전 공지)
 
-RANK_ON, RANK_DAY = False, "2027년 1월 27일"   # 모의투자 순위 참가를 여는 날(공지한 날부터 30일 뒤) — 여는 날 True + mock_invest.RANK_OPEN 도 True
+RANK_ON = True   # 모의투자 순위 참가(12-27 연 날 = 공고 · 시행) — 화면 스위치는 mock_invest.RANK_OPEN
 
 
 def privacy_v2(forecast=True, my=None, move=None, rank=None):
@@ -583,12 +583,11 @@ def privacy_v2(forecast=True, my=None, move=None, rank=None):
                    "이용 목적: 이용자가 다른 기기에서 받아 볼 때까지 임시 보관",
                    "보유 기간: 다른 기기에서 받으면 즉시 파기하며, 받지 않은 내용은 10일이 지나면 열람할 수 없고 1일 이내에 파기합니다.",
                    "처리 위탁: Cloudflare, Inc.(아시아 · 태평양 지역에 저장)"]))
-          + ("" if rank else p(f"{RANK_DAY}부터 다음 내용을 추가로 시행할 예정입니다.")
-             + ul(["추가되는 기능: 모의투자 순위 참가",
-                   f"수집 항목: {RANK[0]}. 이용자가 동의하고 참가를 켤 때에만 수집합니다. 별명 · 프로필 그림 · 수익률 · 최대 손실 · 가장 큰 종목의 비중 · 회차는 누구나 볼 수 있도록 공개됩니다.",
+          + (p("2026년 12월 27일부터 새 기능 ‘모의투자 순위 참가’를 시행합니다.")
+             + ul([f"수집 항목: {RANK[0]}. 이용자가 동의하고 참가를 켤 때에만 수집합니다. 별명 · 프로필 그림 · 수익률 · 최대 손실 · 가장 큰 종목의 비중 · 회차는 누구나 볼 수 있도록 공개됩니다.",
                    f"이용 목적: {RANK[1]}",
                    "보유 기간: 참가를 끄거나 탈퇴하면 즉시 파기합니다. 참가를 끈 경우 회차와 그해 다시 시작한 횟수는 탈퇴할 때까지 보관합니다.",
-                   "처리 위탁: Cloudflare, Inc.(아시아 · 태평양 지역에 저장)"])))
+                   "처리 위탁: Cloudflare, Inc.(아시아 · 태평양 지역에 저장)"]) if rank else ""))
     out = wrap(
         lead('<b style="font-weight:700;">Newfact</b>' + "(이하 “운영자”)는 개인정보 보호법 등 관련 법령을 준수하며, 관련 법령에 따라 개인정보처리방침을 정하여 이용자의 권익 보호에 최선을 다하고 있습니다. "
              "이 개인정보처리방침은 운영자가 제공하는 Newfact 서비스(newfact.app)에 적용됩니다.", PRIV_PX, PRIV_LH)
