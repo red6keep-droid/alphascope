@@ -328,11 +328,18 @@ def value_text(r, name):
     return f"{VALUE_NAME.get(rec, rec)} {_num(prev)}{u} → {_num(now)}{u}로 {'상승' if now > prev else '하락'}"
 
 
-def record_rows(rs, key, name, en, ko, names):
+def threads(key):
+    """며칠 잇기 시험 답(output/threads_{key}.json — AI 가 줄마다 붙인 일 번호 · 거름을 지난 단계). 없으면 빈 것. 시험 파일이라 커밋하지 않는다."""
+    p = os.path.join(HERE, "output", f"threads_{key.lower()}.json")
+    return json.load(open(p, encoding="utf-8")) if os.path.exists(p) else {}
+
+
+def record_rows(rs, key, name, en, ko, names, th=None):
     """한 거래일의 층 합친 장부 줄 → 카드 요인 줄 [방향(up · down · flat), 나온 때, 문장, {src, layer, n}].
     문장 = 기록의 일 이름 · 주제 이름 · 사실 줄 · 헤드라인 그대로, 값 줄은 고정 틀(value_text), 공시 · 증권사 변경은 ledger_rows 의 틀. 주가 이야기(가격 그 자체 줄 · 주가 낱말)는 뺀다.
     같은 쪽의 글 줄(뉴스 · 방송 · 발언)끼리 문장의 낱말이 둘 이상 겹치면(흔한 낱말 GENERIC 은 세지 않음) 한 줄로 합치고 출처 라벨을 나란히(가장 먼저 나온 것의 문장 · 때). flat = 제목들의 쪽이 갈린 뉴스 · 방향 규칙이 없는 값.
-    차례 = 자기 층 먼저 → 출처 라벨이 많은 것 → 보도한 곳이 많은 것 → 늦게 나온 것. 앞 OPEN_N 줄만 카드에 펼친다."""
+    차례 = 자기 층 먼저 → (며칠 잇기 답이 있으면) 여러 날 이어진 일 → 출처 라벨이 많은 것 → 보도한 곳이 많은 것 → 늦게 나온 것. 앞 OPEN_N 줄만 카드에 펼친다.
+    th = 며칠 잇기 답(threads) — 같은 날 · 같은 쪽 · 같은 일의 글 줄을 한 줄로 합치고, 절차표 · 일정 단계가 없는 줄에 그 일의 단계를 붙인다."""
     import cause_kr_daily as K
     import kr_card_rows as KR
     side, cands, said = {"▲": "up", "▼": "down"}, [], set()
@@ -364,7 +371,8 @@ def record_rows(rs, key, name, en, ko, names):
         elif kind in ("수급", "경제 지표", "증시 데이터", "실적"):
             k, text, n = k or "flat", value_text(r, who(r) if r.get("rec") in ("short", "eps") else {"us": "S&P 500"}.get(r.get("from") or r["sym"], who(r))), 1
         if k and text:
-            cands.append({"k": k, "at": LG._utc(r["at"]), "when": kst(r["at"]), "text": text, "lab": lab, "own": own(r), "layer": r.get("layer"), "n": n, "talk": kind in TALK_KINDS, "steps": r.get("steps")})
+            t = (th or {}).get(f'{r["day"]}|{text}') or {}   # AI 가 이은 일 — 같은 날 · 같은 쪽 · 같은 일은 한 줄로, 단계는 절차표 · 일정이 없을 때만
+            cands.append({"k": k, "at": LG._utc(r["at"]), "when": kst(r["at"]), "text": text, "lab": lab, "own": own(r), "layer": r.get("layer"), "n": n, "talk": kind in TALK_KINDS, "steps": r.get("steps") or t.get("steps"), "story": t.get("story"), "span": t.get("span") or 0})
     for sym in dict.fromkeys(r.get("from") or r["sym"] for r in rs if r["kind"] in ("공시", "판정")):   # 공시 · 실적 = 종목마다 ledger_rows 의 틀
         mine = [r for r in rs if (r.get("from") or r["sym"]) == sym and r["kind"] in ("공시", "판정")]
         layer = next((r.get("layer") for r in mine), None)
@@ -374,14 +382,16 @@ def record_rows(rs, key, name, en, ko, names):
     groups = []
     for c in sorted(cands, key=lambda c: c["when"]):
         w = LG.words(c["text"], (name,)) - GENERIC
-        g = next((g for g in groups if c["talk"] and g["talk"] and g["k"] == c["k"] and len(w & g["w"]) >= 2), None)
+        g = next((g for g in groups if c["talk"] and g["talk"] and g["k"] == c["k"] and (len(w & g["w"]) >= 2 or (c.get("story") and c["story"] in g["stories"]))), None)
         if g is None:
-            groups.append(g := {**c, "w": w, "lab": []})
+            groups.append(g := {**c, "w": w, "lab": [], "stories": set()})
+        g["stories"].add(c.get("story"))
+        g["span"] = max(g.get("span") or 0, c.get("span") or 0)
         g["lab"] = [x for x in LABELS if x in g["lab"] + c["lab"]]
         g["own"], g["n"] = g["own"] or c["own"], g["n"] + (c["n"] if g is not c else 0)
         if c.get("steps") and len(c["steps"]) >= len(g.get("steps") or []):   # 합친 줄의 단계 = 가장 멀리 간 것
             g["steps"] = c["steps"]
-    groups.sort(key=lambda g: (not g["own"], -len(g["lab"]), -g["n"], g["when"]), reverse=False)
+    groups.sort(key=lambda g: (not g["own"], -(g.get("span") or 0) if th and (g.get("span") or 0) > 1 else 0, -len(g["lab"]), -g["n"], g["when"]), reverse=False)
     return [[g["k"], g["when"], g["text"], {"src": g["lab"] + ([LAYER_PILL[g["layer"]]] if not g["own"] and g["layer"] in LAYER_PILL else []), "n": g["n"], **({"steps": g["steps"]} if g.get("steps") else {})}] for g in groups]
 
 
@@ -393,11 +403,11 @@ def record_days(key, sym, d0, d1, name, en, down=False):
     us = json.load(open(os.path.join(EXP, "ref", "quick_ref.json"), encoding="utf-8"))["us"]
     names = {**{s: v.get("ko") or s for s, v in us.items()}, **NAME_MORE, "us": "S&P 500", key: name}
     ko = headlines_ko((dt.date.fromisoformat(d0) - dt.timedelta(days=2)).isoformat())
-    rs = LG.with_steps(LG.layered(key, d0, d1, down=down))
+    rs, th = LG.with_steps(LG.layered(key, d0, d1, down=down)), threads(key)
     days, d = [], MC.on_or_before("us", d1)
     while d >= d0:
         lab = dt.date.fromisoformat(d) + dt.timedelta(days=1)
-        days.append({"day": d, "label": f"{lab.month}.{lab.day:02d}", "ret": float(ret.loc[d]), "rows": record_rows([r for r in rs if r["day"] == d], key, name, en, ko, names), "fold": True})
+        days.append({"day": d, "label": f"{lab.month}.{lab.day:02d}", "ret": float(ret.loc[d]), "rows": record_rows([r for r in rs if r["day"] == d], key, name, en, ko, names, th), "fold": True})
         d = MC.prev_session("us", d)
     return days
 
