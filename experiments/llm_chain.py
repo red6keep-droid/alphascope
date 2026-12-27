@@ -69,6 +69,11 @@ STEPS = {
     # 고급 모델 두 개 — 하루 20회씩 따로 센다. 재시도 없이 한 번만 부르고, 막히면 다른 고급 모델로 (재시도도 하루 횟수에 드는 것으로 보여서)
     "gemini-38": {"kind": "gemini", "env": "GEMINI_API_KEY", "model": "gemini-3.8-flash", "timeout": 300, "attempts": 1},
     "gemini-h4": {"kind": "gemini", "env": "GEMINI_API_KEY", "model": "gemini-4-hydrogen", "timeout": 300, "attempts": 1},
+    # 같은 두 모델, 생각 단계 낮게 — 새 방식 칼럼은 지시문이 길어 그대로 두면 생각만 16,000토큰을 쓰거나 300초를 넘긴다(12-27)
+    "gemini-h4-low": {"kind": "gemini", "env": "GEMINI_API_KEY", "model": "gemini-4-hydrogen", "timeout": 300, "attempts": 1,
+                      "gen": {"thinkingConfig": {"thinkingLevel": "low"}}},
+    "gemini-38-low": {"kind": "gemini", "env": "GEMINI_API_KEY", "model": "gemini-3.8-flash", "timeout": 300, "attempts": 1,
+                      "gen": {"thinkingConfig": {"thinkingLevel": "low"}}},
     # Gemma 4 26B 하루 14,400 · 분당 토큰 1만 6천 — 생각 단계 최소 필수(없으면 255초 생각만 하고 답 없음), JSON 형식 지정 대신 답에서 뽑는다. 500 이 잦다 (7-1 · 7-2)
     "gemma-26b": {"kind": "gemini", "env": "GEMINI_API_KEY", "model": "gemma-4-26b-a4b-it", "timeout": 300, "attempts": 3,
                   "gen": {"thinkingConfig": {"thinkingLevel": "minimal"}}, "no_json_mime": True},
@@ -136,6 +141,7 @@ CHAINS = {
     "broker": ["gemini-lite31", "gemini-lite", "nvidia-nemotron"],
     # 리포트 칼럼 초안 · 걸린 문장 고쳐 쓰기(broker-reports/column_draft.py) — 고급 모델만, lite 로 내려가지 않는다. 둘 다 막히면 그날은 멈춤
     "column": ["gemini-38", "gemini-h4"],
+    "column-essay": ["gemini-h4-low", "gemini-38-low"],   # 리포트 칼럼 새 방식(broker-reports/column_essay.py)
     # 리포트 칼럼 검사(문장 ↔ 증권사 까닭 맞춰 보기) — 좁은 일이라 lite
     "column-check": ["gemini-lite31", "gemini-lite"],
     # 자유 문장 공시(투자판단 · 판결) 방향 읽기(disclosure_read.py) — 하루 2 ~ 10회. 답은 파이썬이 검사하고, 둘 다 막히면 `읽지 못함` 으로 기록 · 다음 회차 다시

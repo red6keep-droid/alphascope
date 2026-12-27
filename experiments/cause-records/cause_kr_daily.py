@@ -29,6 +29,7 @@ import sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(HERE))
 sys.path.insert(0, os.path.join(ROOT, "experiments"))
+import cause_ledger
 import design_kit
 import kr_day_kind
 import kr_filing_times
@@ -58,14 +59,7 @@ class Book:
 
     def __init__(self, months):
         self.sources = {}
-        hl, line = {}, {}
-        for f in ls("kr-facts", "kr/raw/headlines"):
-            for h in (js("kr-facts", f) or {}).get("items") or []:
-                if h.get("url") and h.get("publishedAt"): hl.setdefault(h["url"], h)   # 같은 주소는 처음 잡힌 줄(제목 글은 잡힌 때의 것)
-                if h.get("url") and h.get("map_line"): line[h["url"]] = h["map_line"]   # 재료 줄은 뒤 회차에 붙거나 바뀐다 — 마지막 값
-        for u, h in hl.items():
-            if u in line: h["map_line"] = line[u]
-        self.hl = sorted(hl.values(), key=lambda h: h["publishedAt"])
+        self.hl = cause_ledger.headlines(ROOT)
         self.ev = []
         for f in ls("kr-facts", "kr/raw/facts"):
             o = js("kr-facts", f) or {}

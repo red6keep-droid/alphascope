@@ -8,6 +8,7 @@
 import re
 
 import cause_kr_daily as K
+import cause_ledger
 import market_calendar as mc
 import material_map as mm
 
@@ -26,10 +27,6 @@ def trade_day(p):   # 공용과 다른 일: 한국 시각 제목의 거래일 �
     return mc.add_sessions("kr", d, 1) if hm and hm > ses.close.strftime("%H:%M") else d
 
 
-def _words(ev, alias):
-    return {w for w in re.findall(r"[0-9A-Za-z가-힣]+", ev) if len(w) > 1 and not any(a in w for a in alias)}
-
-
 def rows(headlines, who, alias, d0, d1):
     """{거래일: [[up · down, `12-17 01:11`, 문장, {src}]]} — who = 기록이 방향을 붙인 이름들(회사 · 그룹), alias = 제목에서 회사를 가리키는 말들.
     차례 = 일 이름마다 묶기 → 거르기 → 같은 쪽 · 같은 재료 줄에서 낱말이 둘 이상 겹치는 일끼리 합치기(시간순, 첫 일의 낱말과 견줌) → 언론사 수. `섞임`으로 적힌 기사는 쪽을 정하는 데 쓰지 않는다."""
@@ -45,7 +42,7 @@ def rows(headlines, who, alias, d0, d1):
             continue
         if not any(a in name or a in title for a in alias):
             continue
-        w = _words(name, alias)
+        w = cause_ledger.words(name, alias)
         g = next((g for g in groups if g["key"] == (side, line) and len(w & g["words"]) >= 2), None)
         if g is None:
             groups.append(g := {"key": (side, line), "words": w, "at": at, "name": name, "outlets": set()})

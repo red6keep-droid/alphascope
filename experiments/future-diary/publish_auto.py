@@ -51,6 +51,9 @@ def charts_html(MFD, fx):
             name = re.sub(r"\s*\([^)]*\)", "", c["title"].split(",")[0])
             out[k] = dk.trend_card(f"{re.sub(r'[(][^)]*[)]', '', c['title']).strip()} (%)", labels,
                                    [(name, vals, dk.CHART_MAIN, "solid"), (c.get("base") or "작년과 같음", [0] * len(vals), dk.CHART_CMP, "guide")], pct0)
+        elif c["kind"] == "level":   # 새 방식(column_essay) — 월별 값 그대로(1년 전 = 100, 또는 %)
+            one = any(isinstance(v, float) for v in c["values"])
+            out[k] = dk.trend_card(c["title"], c["labels"], [(c["name"], c["values"], dk.CHART_MAIN, "solid")], (lambda v: f"{v:.1f}") if one else (lambda v: f"{v:,.0f}"))
     return {k: v.replace("text-align:right;font-size:10px;", "text-align:right;white-space:nowrap;font-size:10px;") for k, v in out.items()}
 
 

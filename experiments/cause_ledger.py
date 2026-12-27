@@ -7,13 +7,17 @@
   공시   quick-records  records/disclosures/us      — 접수 줄 + 원문 읽기(disclosure_docs) · 자유 문장(free_text) · 사슬(chains)을 접수 번호로 이음
   증권사 nvda-state     radar/records/broker        — 등급 · 목표가 변경
   발언   radar-state    people-radar records/issues — 인물 발언(종목이 붙은 것)
+  뉴스   kr-facts       kr/raw/headlines            — 수집기 기사 제목(모든 회차) 가운데 그 종목에 방향이 붙은 것 · 같은 일은 한 줄
+  방송   media-state    media-daily records/issues  — 방송 주제 가운데 그 종목이 붙은 것 · 같은 주제는 한 줄
 줄 꼴 = {kind, sym, at(UTC), day(그 재료를 받는 거래일), text, dir(▲ · ▼ · None), how, id, …}.
 day = 뉴욕 정규장 마감(16:00) 뒤 · 휴장일에 나온 것은 다음 거래일.
-방향 · 재료 지도 줄은 대응표(material_map)가 붙인다 — 여기서 새로 정하지 않는다. 독자 문장은 만들지 않는다(text = 기록의 제목 그대로).
+방향 · 재료 지도 줄은 대응표(material_map)가 붙인다 — 여기서 새로 정하지 않는다. 독자 문장은 만들지 않는다(text = 기록의 제목 그대로 · 뉴스는 수집기가 붙인 일 이름 · 방송은 우리 분류의 주제 이름).
+뉴스 · 방송은 고르지 않고 전부 낸다 — 보도한 곳 수(outlets · channels)는 사실로만 붙이고 그것으로 빼지 않는다.
 """
 import datetime as dt
 import json
 import os
+import re
 import sys
 from zoneinfo import ZoneInfo
 
@@ -27,7 +31,10 @@ CAUSE = "state/cause-records:records/cause/us/{ym}.jsonl"
 QUICK = "state/quick-records:records/{name}/us/{ym}.jsonl"
 BROKER = "state/nvda-state:experiments/nvda-report/output/state/radar/records/broker/{ym}.jsonl"
 PEOPLE = "state/radar-state:experiments/people-radar/output/state/records/issues/{y}.jsonl"
-DIR = {"positive": "▲", "negative": "▼", "neutral": None, "up": "▲", "down": "▼"}
+MEDIA = "state/media-state:experiments/media-daily/output/state/records/issues/{y}.jsonl"
+HEADLINES = ("state/kr-facts", "kr/raw/headlines")
+DIR = {"positive": "▲", "negative": "▼", "neutral": None, "up": "▲", "down": "▼", "bullish": "▲", "bearish": "▼"}
+_HL = {}   # {저장소: 기사 제목 목록} — 회차 파일이 백 개가 넘어 한 실행에 한 번만 읽는다
 
 
 def months(d0, d1):
@@ -52,6 +59,14 @@ def trade_day(at, market="us"):
     if ses is None:
         return mc.on_or_after(market, d)
     return d if t < ses.close.astimezone(ET) else mc.add_sessions(market, d, 1)
+
+
+def _utc(at):
+    """나온 때를 UTC 로 맞춘 글 — 기록마다 시간대 표기가 달라(UTC `Z` · 한국 `+09:00` · 날짜만) 그대로는 차례를 못 견준다."""
+    if not at or len(at) <= 10:
+        return at or ""
+    t = dt.datetime.fromisoformat(at.replace("Z", "+00:00"))
+    return (t if t.tzinfo else t.replace(tzinfo=dt.timezone.utc)).astimezone(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%S")
 
 
 def _rows(tpl, d0, d1, root=None, **kw):
@@ -134,10 +149,91 @@ def people(sym, d0, d1, root=None):
     return out
 
 
+def headlines(root=None):
+    """수집기 원본 기사 제목(kr/raw/headlines 모든 회차) — 같은 주소는 처음 잡힌 줄(제목 글은 잡힌 때의 것), 재료 줄(map_line)은 뒤 회차에 붙거나 바뀌므로 마지막 값. 발행 시각순."""
+    if root not in _HL:
+        files = state_git.ls(HEADLINES[0], HEADLINES[1], root)
+        state_git.show_many([f"{HEADLINES[0]}:{f}" for f in files], root)
+        hl, line = {}, {}
+        for f in files:
+            for h in (state_git.json_of(f"{HEADLINES[0]}:{f}", root) or {}).get("items") or []:
+                if h.get("url") and h.get("publishedAt"): hl.setdefault(h["url"], h)
+                if h.get("url") and h.get("map_line"): line[h["url"]] = h["map_line"]
+        for u, h in hl.items():
+            if u in line: h["map_line"] = line[u]
+        _HL[root] = sorted(hl.values(), key=lambda h: h["publishedAt"])
+    return _HL[root]
+
+
+def words(text, skip=()):
+    """이름 한 줄의 낱말 묶음(두 글자 이상) — skip 의 말이 든 낱말은 뺀다. 같은 일인지 견줄 때 쓴다."""
+    return {w for w in re.findall(r"[0-9A-Za-z가-힣]+", text or "") if len(w) > 1 and not any(a in w for a in skip)}
+
+
+def _merge(items, skip=()):
+    """같은 거래일 · 같은 쪽에서 이름의 낱말이 둘 이상 겹치는 것끼리 한 묶음(시간순, 묶음 첫 이름의 낱말과 견줌). items = [{day, dir, name, at, …}] → [[item, …]]."""
+    groups = []
+    for it in sorted(items, key=lambda x: x["at"] or ""):
+        w = words(it["name"], skip)
+        g = next((g for g in groups if g["key"] == (it["day"], it["dir"]) and len(w & g["words"]) >= 2), None)
+        if g is None:
+            groups.append(g := {"key": (it["day"], it["dir"]), "words": w, "items": []})
+        g["items"].append(it)
+    return [g["items"] for g in groups]
+
+
+def articles(sym, d0, d1, root=None, names=None):
+    """기사 제목 가운데 그 종목에 방향이 붙은 것 — 일 이름(event)마다 한 줄, 낱말이 둘 이상 겹치는 일은 합친다. names = 기록이 그 종목을 부르는 이름들(없으면 이름표의 한글 이름).
+    text = 가장 먼저 나온 일 이름, dir = 제목들의 쪽이 갈리면 None(how 에 `갈림`). 고르지 않는다 — outlets(보도한 곳) · titles(제목 수) · line(재료 줄)은 사실로 붙인다."""
+    if names is None:
+        import design_kit
+        names = [n for n in [design_kit.names_label(sym)] if n]
+    ev = {}
+    for h in headlines(root):
+        ds = {q.get("dir") for q in h.get("dirs") or [] if (q.get("who") or "").strip() in names}
+        if not ds:
+            continue
+        at = h["publishedAt"]
+        day = trade_day(at[:10] if at[11:19] == "00:00:00" else at)   # 0시 값은 날짜만 아는 것
+        if d0 <= day <= d1:
+            ev.setdefault((day, h.get("event") or h["title"]), []).append((at, ds, h))
+    items = []
+    for (day, name), v in ev.items():
+        sides = {DIR.get(x) for _, ds, _ in v for x in ds}
+        items.append({"day": day, "name": name, "at": min(a for a, _, _ in v), "dir": next(iter(sides)) if len(sides) == 1 else None, "rows": v, "split": len(sides) > 1})
+    out = []
+    for g in _merge(items, names):
+        hs = sorted((x for it in g for x in it["rows"]), key=lambda x: x[0])
+        first = g[0]
+        out.append({"kind": "뉴스", "sym": sym, "at": first["at"], "day": first["day"], "text": first["name"], "dir": first["dir"], "how": "갈림" if first["split"] else hs[0][2].get("map_line"),
+                    "id": hs[0][2]["url"], "line": hs[0][2].get("map_line"), "title": hs[0][2]["title"], "events": [it["name"] for it in g],
+                    "outlets": sorted({h.get("outlet") for _, _, h in hs if h.get("outlet")}), "titles": len(hs)})
+    return out
+
+
+def broadcasts(sym, d0, d1, root=None):
+    """방송 주제 기록 가운데 그 종목이 붙은 줄 — 같은 거래일 · 같은 쪽에서 주제 이름의 낱말이 둘 이상 겹치면 한 줄. text = 우리 분류가 붙인 주제 이름(subtopic), 나온 때 = 영상이 올라온 시각."""
+    items = []
+    for y in sorted({d0[:4], d1[:4]}):
+        for r in state_git.jsonl(MEDIA.format(y=y), root):
+            if sym not in (r.get("symbols") or []) or not r.get("published"):
+                continue
+            day = trade_day(r["published"])
+            if d0 <= day <= d1:
+                items.append({"day": day, "name": r.get("subtopic") or r.get("title") or "", "at": r["published"], "dir": DIR.get(r.get("stance")), "r": r})
+    out = []
+    for g in _merge(items):
+        first = g[0]
+        out.append({"kind": "방송", "sym": sym, "at": first["at"], "day": first["day"], "text": first["name"], "dir": first["dir"], "how": first["r"].get("map_line"),
+                    "id": f"media/{first['r'].get('id')}", "line": first["r"].get("map_line"), "scope": first["r"].get("scope"), "topics": [it["name"] for it in g],
+                    "channels": sorted({it["r"].get("channel") for it in g if it["r"].get("channel")}), "videos": len({str(it["r"].get("id")).split("/")[0] for it in g})})
+    return out
+
+
 def rows(sym, d0, d1, root=None):
-    """그 종목 · 기간의 재료 줄 전부(판정 · 공시 · 증권사 · 발언) — 거래일 · 나온 때 순."""
-    out = verdicts(sym, d0, d1, root) + disclosures(sym, d0, d1, root) + brokers(sym, d0, d1, root) + people(sym, d0, d1, root)
-    return sorted(out, key=lambda r: (r["day"], r["at"] or ""))
+    """그 종목 · 기간의 재료 줄 전부(판정 · 공시 · 증권사 · 발언 · 뉴스 · 방송) — 거래일 · 나온 때 순."""
+    out = verdicts(sym, d0, d1, root) + disclosures(sym, d0, d1, root) + brokers(sym, d0, d1, root) + people(sym, d0, d1, root) + articles(sym, d0, d1, root) + broadcasts(sym, d0, d1, root)
+    return sorted(out, key=lambda r: (r["day"], _utc(r["at"])))
 
 
 def main():
