@@ -742,6 +742,7 @@
   if (V === 'move') { move('start'); Promise.all(['us', 'kr'].map(list)).then(function () { move(MV); }, function () {}); }
   all();
   if (V === '') { posts(); (function w(n) { if (!watchEmpty() && n) setTimeout(function () { w(n - 1); }, 200); })(100); }
+  W.addEventListener('nf-me', function () { if (USER) who(USER); });   // 프로필을 저장한 뒤(board.js) — 고른 그림 · 별명을 바로 보인다
   function late() {
     title();
     if (flag('as-signed')) until(function () { return W.NFAuth; }).then(function (a) { a.onChange(function (u) { if ((u && u.uid) !== (USER && USER.uid)) who(u); }); return a.ready().then(function () { return who(a.user()); }); }).catch(function () { signed(); });
