@@ -1,22 +1,25 @@
 """모의투자 순위 고정 페이지 /p/invest.html 하나 만들기 · 고치기 (주소 끝 ?n=char-01 = 그 가상 투자자 한 명).
 
     python experiments/my-stocks/publish_invest_page.py --mock PUB   # 로컬 목업 output/mock_invest-live.html (PUB = bots_public.py 가 만든 폴더)
+    python experiments/my-stocks/publish_invest_page.py --how        # 투자법 글을 고친 뒤 — 조각(mock-invest/how/*.html) 다시 만들기
     python experiments/my-stocks/publish_invest_page.py --dry        # 본문만 만들어 보기 (output/invest_page.html)
     python experiments/my-stocks/publish_invest_page.py              # Blogger 에 올리기 (처음 한 번 + 스크립트 · 디자인 · 인물 · 투자법 글을 고칠 때만)
 
-본문 = page_kit.js(공용 조각) + invest_open.js + 인물 이름 · 얼굴 · 투자법 글(personas.json · methods.json) · 디자인 값(window.NF_INV_K). 성적은 본문에 없다 — 브라우저가 공개 브랜치 quick-bots 에서 읽는다.
+본문 = page_kit.js(공용 조각) + candle_chart.js + hold_kit.js(보유 종목 화면 한 벌, MY 와 같은 것) + invest_open.js + 인물 이름 · 얼굴 · 디자인 값(window.NF_INV_K). 성적 · 투자법 글은 본문에 없다 — 브라우저가 공개 브랜치 quick-bots 에서 읽는다.
 """
 import argparse
 import json
 import os
+import re
 import shutil
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 EXP = os.path.dirname(HERE)
-sys.path[:0] = [HERE, EXP, os.path.join(EXP, "stock-radar")]
+sys.path[:0] = [HERE, EXP, os.path.join(EXP, "stock-radar"), os.path.join(EXP, "comments")]
 import design_kit as dk  # noqa: E402
-import publish_my_page as MYP  # noqa: E402  — 실제 스크립트 목업 쓰기
+import mock_methods as WAY  # noqa: E402  — 투자법 소개 글
+import publish_my_page as MYP  # noqa: E402  — MY 와 같은 디자인 조각 · 실제 스크립트 목업 쓰기
 
 MP, MS = MYP.MY, MYP.MS
 
@@ -24,6 +27,7 @@ KEY, TITLE = "invest", "모의투자 순위"   # 주소 /p/invest.html
 OUT = os.path.join(HERE, "output")
 BODY = os.path.join(OUT, "invest_page.html")
 MOCK, MOCK_PUB = "mock_invest-live.html", "invest-pub"
+MOCK_TWO, TWO = "mock_invest-live-two.html", {"char-19": [["한국 종목", "char-25"], ["미국 종목", "char-19"]]}   # 목업에만 있는 예시 — 지금은 두 시장의 투자법이 다른 사람이 없다
 IMG = MYP.IMG + "board/"
 # 거래 이유 줄 숫자의 단위 — 기록의 값 이름 끝 글자로 찾는다
 UNIT = [("일 평균 대비", "%"), ("거래일 지수 대비", "%p"), ("이익 전망 한 달 변화", "%"), ("분기 영업이익 증감", "%"), ("분기 순이익 증감", "%"), ("매출총이익 ÷ 자산", "%"),
@@ -33,37 +37,76 @@ RANK_TIP = (MP.WHO_TIP + "\n· 순위 : 처음 10억원에서 늘거나 줄어�
             "· 한 종목 : 가장 큰 종목이 자산에서 차지한 비중입니다.")
 
 
-def kit(mock):
+BASIS_TIP = ("· 상승추세 : 종가가 200일 평균선보다 위에 있습니다.\n· 하락추세 : 종가가 200일 평균선보다 아래에 있습니다.\n· 수익률 : 평균 매수가 대비입니다. 수수료 · 세금은 `수익`에 따로 적습니다.\n"
+             "· 미국 종목 : 금액은 환율로 원화로 바꾸고, 수익률은 달러 그대로 계산합니다.")
+PAID_TIP = ("· 매매 수수료 : 매수 · 매도 금액의 한국 0.015% · 미국 0.25%\n· 환전 비용 : 바꾼 금액의 1%\n· 증권거래세 : 한국 주식 매도 금액의 0.20%\n"
+            "· 미국 주식 양도세 : 한 해 동안 매도로 난 이익 · 손실을 원화로 더해 250만원을 뺀 뒤 22%(양도소득세 20% + 지방소득세 2%), 다음 해에 냅니다.")
+DIV_TIP = "· 받은 배당 : 고른 기간에 받은 배당입니다. 한국 주식은 세금 15.4%, 미국 주식은 15%를 떼고 받습니다."
+HOW = os.path.join(EXP, "mock-invest", "how")   # 투자법 글 조각 — 정산 뒤 공개 파일(bots_public.py)이 함께 싣는다
+HOW_CSS = re.sub(r"\.pc-text h2", ".pc-text [data-h2]", "".join(re.findall(r"^\.pc-(?:wrap|text)[^\n]*\n", WAY.MP.CSS, re.M)) + WAY.CSS.replace("<style>", "").replace("</style>", "") + WAY.MCH.CSS)
+
+
+def how_files(dst):
+    """투자법 소개 글(시장의 투자법들) 30편을 한 편씩 조각으로 — 탭 안에 넣는 꼴이라 맨 위 그림 · 이 사람 자신을 소개하는 카드는 빼고, h2 는 테마가 탭으로 옮기지 않게 다른 태그로."""
+    doc, people, urls = WAY.load("methods.json"), {p["id"]: p for p in WAY.load("personas.json")["people"]}, WAY.study_urls()
+    bad = WAY.check_pairs(doc, list(people.values()))
+    if bad:
+        sys.exit("[모의투자] 투자법 글: " + " / ".join(bad))
+    shutil.rmtree(dst, ignore_errors=True)
+    os.makedirs(dst)
+    was, WAY.RC.IMG_BASE, seen = WAY.RC.IMG_BASE, MYP.IMG + "study/", {}
+    for m in doc["methods"]:
+        c = WAY.body_char(m)
+        h = WAY.one(m, people[m["id"]], doc, urls, seen.get(c, 0))
+        seen[c] = seen.get(c, 0) + 1
+        h, n = re.subn(r'<div class="pm-h">(?:(?!<div class="pm-h">).)*?이 투자법을 쓰는 Newfact 가상 투자자</span></div><a class="pm-who".*?</a>', "", h, flags=re.S)
+        h = re.sub(r'<div class="pc-scene">.*?</div>', "", h, flags=re.S)
+        h = h.replace(WAY.RC.TABLE_JS, "")   # 표 넘겨 보기 장치는 페이지에 한 번(body)
+        h = re.sub(r"^<section[^>]*>|</section>$", "", h).replace("<h2 ", '<div role="heading" aria-level="2" data-h2 ').replace("</h2>", "</div>").replace("<img ", '<img loading="lazy" ')
+        left = re.findall(r'(?:src|href)="(?!https://)[^"]{0,60}', h) + re.findall(r"<h[1-6]|<script|data:image", h)
+        if n != 1 or left:
+            sys.exit(f'[모의투자] 투자법 글 {m["id"]}: 카드 {n} · 남은 것 {left[:3]}')
+        with open(os.path.join(dst, m["id"] + ".html"), "w", encoding="utf-8") as f:
+            f.write(h)
+    WAY.RC.IMG_BASE = was
+
+
+def kit(mock, two=None):
+    """화면 스크립트에 넘기는 값. two = 목업에서만: {사람 id: [(탭 이름, 투자법 id), …]} — 한국 · 미국 투자법이 다른 사람의 예시."""
     J = lambda f: json.load(open(os.path.join(EXP, "comments", f), encoding="utf-8"))  # noqa: E731
     doc = J("methods.json")
     way = {m["id"]: m for m in doc["methods"]}
-    who = {p["id"]: {"n": p["name"], "a": p["avatar"], "m": way[p["id"]]["name"], "one": way[p["id"]]["one"], "spec": way[p["id"]]["spec"]} for p in J("personas.json")["people"]}
+    who = {p["id"]: {"n": p["name"], "a": p["avatar"], "m": way[p["id"]]["name"], "how": (two or {}).get(p["id"]) or [["", p["id"]]]} for p in J("personas.json")["people"]}
     small = f"font-size:{dk.TINY};line-height:{dk.LH_TINY};color:{dk.NOTE};"
     pane = lambda i: f'<div data-inv="{i}"></div>'  # noqa: E731
     # data-lead = 테마 탭이 첫 탭으로 옮기는 머리의 시작(my_page.js 와 같음) — 없으면 성적 파일이 탭보다 먼저 올 때 카드가 이름 줄 앞으로 간다
     shell = ('<span data-lead="1" hidden></span><span data-title-back="%BACK%" data-title-back-label="순위" data-head-title="%NAME%" hidden></span>'
-             + dk.section("자산", "%HEAD%" + pane(0), tab="자산", one_line=True) + dk.section("거래", pane(1), tab="거래", one_line=True)
-             + dk.section("투자법", "%HOW%", tab="투자법", one_line=True))
+             + "".join(dk.section(n, ("%HEAD%" if i == 0 else "") + pane(i), tab=n, one_line=True) for i, n in enumerate(("자산", "거래", "수익", "투자법"))))
+    my, _ = MYP.kit(mock)
     more = (f'<button type="button" data-rk-more style="{dk.FOLD_IN_CARD}width:100%;border:0;border-top:1px solid #E2E8F0;background:none;font-family:inherit;">'
             f'<span>{MP.RANK_STEP}명 더 보기</span> {dk.ACC_CHEV}</button>')
-    k = {"who": who, "heads": doc["spec_heads"], "unit": UNIT, "here": MOCK if mock else f"/p/{KEY}.html", "local": MOCK_PUB + "/" if mock else "",
+    k = {**{x: my[x] for x in ("card", "dcard", "efold", "wcol", "tip", "foldCard", "fold", "fee", "tax", "feeTip", "mainInk")}, "icon": {"cal": my["icon"]["cal"]},   # hold_kit.js 가 쓰는 것 = MY 와 같은 값
+         "basisTip": BASIS_TIP, "paidTip": PAID_TIP, "divTip": DIV_TIP, "intro": "../../comments/output/mock_investors-live.html" if mock else "/p/investors.html",
+         "who": who, "unit": UNIT, "here": MOCK if mock else f"/p/{KEY}.html", "local": MOCK_PUB + "/" if mock else "",
          "face": MP.CM + "avatars/" if mock else IMG + "avatars/", "crown": MP.CROWN_BIG, "logo": dk.LOGO_BASE, "logoVer": dk.LOGO_VER,
          "up": dk.UP, "down": dk.DOWN, "note": dk.NOTE, "minus": "−", "small": small,
-         "multi": dk.MULTI, "row": dk.MULTI_ROW, "sep": dk.MULTI_SEP, "h": dk.CHART_TITLE, "tradePad": dk.SEP_GAP - dk.VP - 1, "first": MP.RANK_FIRST, "step": MP.RANK_STEP, "more": more,
-         "main": dk.CHART_MAIN, "cmp": [dk.CHART_CMP_LINE, dk.CHART_CMP_LINE], "badge": dk.BADGE_COLORS,
-         "tag": {x: MP.rec_tag(x) for x in ("매수", "매도")}, "fold": dk.fold_card("%A%", "%B%", "%L%"), "shell": shell,
+         "multi": dk.MULTI, "row": dk.MULTI_ROW, "sep": dk.MULTI_SEP, "h": dk.CHART_TITLE, "first": MP.RANK_FIRST, "step": MP.RANK_STEP, "more": more,
+         "main": dk.CHART_MAIN, "badge": dk.BADGE_COLORS,
+         "shell": shell,
          "rankTip": MP.tips_to_front(MP.foot_tip("매일 장 마감 뒤 갱신", RANK_TIP)), "whoTip": MP.tips_to_front(MP.foot_tip("매일 장 마감 뒤 갱신", MP.WHO_TIP)),
          "none": MS.empty_card("아직 거래가 없습니다", ""), "fail": MS.empty_card("지금은 불러오지 못했습니다", "")}
     k["none"], k["fail"] = (x if mock else x.replace("../../comments/output/", IMG) for x in (k["none"], k["fail"]))
     return k
 
 
-def body(mock=False):
-    js, kit_js = (open(os.path.join(d, f), encoding="utf-8").read() for d, f in ((HERE, "invest_open.js"), (EXP, "page_kit.js")))
-    data = json.dumps(kit(mock), ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
+def body(mock=False, two=None):
+    js = {f: open(os.path.join(d, f), encoding="utf-8").read() for f, d in (("page_kit.js", EXP), ("candle_chart.js", EXP), ("hold_kit.js", HERE), ("invest_open.js", HERE))}
+    data = json.dumps(kit(mock, two), ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
     rank_js = MP.RANK_JS.split("</script>")[0] + "</script>"   # `10명 더 보기` 장치만 — 뒤의 둘은 회원 순위(라벨 · 성적표 공개)용
-    css = "<style>[data-rk-g][hidden]{display:none !important;}#nf-inv details[data-fold]>summary::-webkit-details-marker{display:none;}</style>"
-    return f'{css}<span data-no-share="1" hidden></span>{dk.WRAP_OPEN}<div id="nf-inv"></div>{dk.WRAP_CLOSE}\n<script>\nwindow.NF_INV_K={data};\n</script>\n<script>\n{kit_js}\n</script>\n<script>\n{js}\n</script>\n{rank_js}'
+    css = (MYP.SL.CSS + MYP.SL.WATCH_CSS + MP.CONTENT_CSS + MP.HOLD_CSS + MS.WEIGHT_CSS + MS.SWIPE_CSS + MS.SWIPE_JS   # MY 보유 종목과 같은 CSS
+           + f"<style>[data-rk-g][hidden]{{display:none !important;}}#nf-inv details>summary::-webkit-details-marker{{display:none;}}#nf-inv details[open]>summary .acc-chev{{transform:rotate(180deg);}}#nf-inv details[data-fold]>summary .acc-chev{{transform:none;}}{HOW_CSS}</style>")
+    run = "\n".join(f"<script>\n{js[f]}\n</script>" for f in js)
+    return f'{css}<span data-no-share="1" hidden></span>{dk.WRAP_OPEN}<div id="nf-inv"></div>{dk.WRAP_CLOSE}\n<script>\nwindow.NF_INV_K={data};\n</script>\n{run}\n{rank_js}{dk.TC_POP_JS}{WAY.RC.TABLE_JS}'
 
 
 def main():
@@ -71,13 +114,20 @@ def main():
     ap.add_argument("--dry", action="store_true")
     ap.add_argument("--mock", metavar="PUB")
     ap.add_argument("--out", default=OUT, help="목업을 쓸 폴더")
+    ap.add_argument("--how", action="store_true", help="투자법 글 조각(mock-invest/how)만 다시 만들기 — 투자법 글을 고친 뒤")
     a = ap.parse_args()
     os.makedirs(OUT, exist_ok=True)
+    if a.how:
+        how_files(HOW)
+        print("[모의투자] 투자법 글 조각", len(os.listdir(HOW)))
+        return
     if a.mock:
         dst = os.path.join(a.out, MOCK_PUB)
         shutil.rmtree(dst, ignore_errors=True)
         shutil.copytree(a.mock, dst)
+        how_files(os.path.join(dst, "how"))
         path, _ = MYP.live_mock(body(True), os.path.join(a.out, MOCK), TITLE)
+        MYP.live_mock(body(True, TWO), os.path.join(a.out, MOCK_TWO), TITLE)
         print("[모의투자] 목업", path)
         return
     b = dk.safe_js(body())

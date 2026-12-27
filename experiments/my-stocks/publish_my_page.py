@@ -4,7 +4,7 @@
     python experiments/my-stocks/publish_my_page.py --dry     # 본문만 만들어 보기 (output/my_page.html)
     python experiments/my-stocks/publish_my_page.py           # Blogger 에 올리기 (처음 한 번 + 스크립트 · 디자인을 고칠 때만)
 
-본문 = page_kit.js(공용 조각) + my_page.js(화면 · 저장 · 계산) + my_report.js(투자 분석) + 종목 모아보기의 stock_lists.js(관심 종목 탭) + candle_chart.js(봉차트).
+본문 = page_kit.js(공용 조각) + hold_kit.js(보유 종목 화면 한 벌, 모의투자와 함께 씀) + my_page.js(화면 · 저장 · 계산) + my_report.js(투자 분석) + 종목 모아보기의 stock_lists.js(관심 종목 탭) + candle_chart.js(봉차트).
 디자인 조각(카드 · 버튼 · 빈 화면 · 추가 창 · 확인 창)은 확정 목업의 함수로 그려 window.NF_MY_K 로 넣는다 — 목업과 화면이 갈라지지 않게.
 그림은 img.newfact.app/my/ (img_store.py 가 올림). 이 페이지는 AI · 서버 호출이 없고, Blogger 쓰기는 고칠 때 한 번뿐이다.
 """
@@ -157,14 +157,14 @@ def css(sheet_css):
 
 def body(mock=False):
     k, sheet_css = kit(mock)
-    js = {f: open(os.path.join(d, f), encoding="utf-8").read() for f, d in (("page_kit.js", EXP), ("my_report.js", HERE), ("my_page.js", HERE), ("candle_chart.js", EXP), ("stock_lists.js", os.path.join(EXP, "stock-lists")))}
+    js = {f: open(os.path.join(d, f), encoding="utf-8").read() for f, d in (("page_kit.js", EXP), ("hold_kit.js", HERE), ("my_report.js", HERE), ("my_page.js", HERE), ("candle_chart.js", EXP), ("stock_lists.js", os.path.join(EXP, "stock-lists")))}
     data = json.dumps(k, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
     for f, t in js.items():
         if "</script" in t:
             sys.exit(f"{f} 안에 </script — 본문이 끊긴다")
     # 목록 · 공유 줄 없이(내 것만 보이는 화면) · 본문 뼈대는 my_page.js 가 넣는다 — 테마 탭 장치(글 끝)보다 먼저 돈다
     return (css(sheet_css) + '<span data-no-share="1" hidden></span><div id="nf-my"></div>'
-            + f"\n<script>\nwindow.NF_MY_K={data};\n</script>\n<script>\n{js['page_kit.js']}\n</script>\n<script>\n{js['candle_chart.js']}\n</script>\n<script>\n{js['my_report.js']}\n</script>\n<script>\n{js['my_page.js']}\n</script>\n"
+            + f"\n<script>\nwindow.NF_MY_K={data};\n</script>\n<script>\n{js['page_kit.js']}\n</script>\n<script>\n{js['candle_chart.js']}\n</script>\n<script>\n{js['hold_kit.js']}\n</script>\n<script>\n{js['my_report.js']}\n</script>\n<script>\n{js['my_page.js']}\n</script>\n"
               f"<script>\n{js['stock_lists.js']}\n</script>\n{dk.TC_POP_JS}")
 
 

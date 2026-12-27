@@ -1,4 +1,4 @@
-/* 브라우저가 그리는 고정 페이지의 공용 조각 — window.NFKit(K). 쓰는 곳 = MY(my_page.js · my_report.js) · 모의투자 순위(invest_open.js).
+/* 브라우저가 그리는 고정 페이지의 공용 조각 — window.NFKit(K). 쓰는 곳 = MY(my_page.js · my_report.js) · 모의투자 순위(invest_open.js) · 보유 종목 화면 한 벌(hold_kit.js).
    K = 게시 스크립트가 넣는 디자인 값(up · down · multi · logo · logoVer · badge). 새 페이지는 여기 것을 부르고, 없는 것만 여기에 더한다. */
 window.NFKit = function (K) {
   'use strict';
@@ -31,6 +31,17 @@ window.NFKit = function (K) {
       '<span style="display:block;font-size:16px;line-height:24px;font-weight:700;color:#111;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">' + X.esc(name) + '</span>' +
       '<span style="display:block;margin-top:3px;font-size:14px;line-height:20px;color:' + NOTE + ';white-space:nowrap;">' + sub + '</span></span></span>';
   };
+  X.today = function () {   /* 한국 날짜 */ return new Date(Date.now() + 324e5).toISOString().slice(0, 10); };
+  X.qty = function (q) {   /* 수량 — 소수 여섯 자리까지 */ return (+q).toLocaleString('en-US', { maximumFractionDigits: 6 }); };
+  X.r1 = function (v) {   /* 소수 한 자리로 */ return Math.round(v * 10) / 10; };
+  X.flag = function (k) {   /* 이 브라우저에 켜 둔 표시인가 */ try { return localStorage.getItem(k) === '1'; } catch (e) { return false; } };
+  X.tip = function (t) {   /* ? 안내 */ return K.tip.split('%T%').join(X.esc(t)); };
+  X.small = function (t, st) {   /* 작은 회색 안내 줄 */ return '<p style="font-size:14px;line-height:22px;color:' + NOTE + ';margin:0 0 6px;padding-left:6px;word-break:keep-all;' + (st || '') + '">' + t + '</p>'; };
+  X.sw = function (at, xs, on, lab) {   /* 알약 스위치 — xs = [[값, 이름]], at = 누르기에 쓰는 속성 */ return '<div class="mkt-tabs seg-row" role="tablist" aria-label="' + lab + '">' + xs.map(function (x) { return '<button class="seg" type="button" ' + at + '="' + x[0] + '" aria-selected="' + (String(on) === String(x[0])) + '">' + x[1] + '</button>'; }).join('') + '</div>'; };
+  X.tabs = function (at, xs, on, content) {   /* 붙은 알약 탭 줄 — content = 위에 카드가 낀 콘텐츠 탭(크게) */
+    return '<div class="seg-row sl-joined' + (content ? ' sl-content' : '') + '" role="tablist" style="margin:12px 0 12px;">' + xs.map(function (x) { return '<button class="seg" type="button" role="tab" ' + at + '="' + x[0] + '" aria-selected="' + (String(x[0]) === String(on)) + '">' + x[1] + '</button>'; }).join('') + '</div>';
+  };
+  X.rtag = function (k) {   /* 거래 꼬리표 */ var c = { '매수': K.up, '매도': K.down }[k] || NOTE; return '<span style="display:inline-block;flex:none;white-space:nowrap;margin-right:6px;padding:0 6px;border:1px solid ' + c + ';border-radius:4px;color:' + c + ';font-size:13px;line-height:20px;font-weight:700;">' + k + '</span>'; };
   /* 선 그래프 셈 — 세로축 눈금 · 글자 폭 · 축 숫자 */
   X.ticks = function (lo, hi) {   /* 세로축 눈금 */
     if (hi <= lo) { lo -= 1; hi += 1; } var raw = (hi - lo) / 4, mag = Math.pow(10, Math.floor(Math.log(raw) / Math.LN10)), st = [1, 2, 2.5, 5, 10].map(function (x) { return x * mag; }).filter(function (x) { return raw <= x * 1.0000001; })[0], o = [];
@@ -38,31 +49,5 @@ window.NFKit = function (K) {
   };
   X.tw = function (t, px) {   /* 글자 폭 어림 */ return String(t).length * px * .62; };
   X.axisT = function (t) {   /* 세로축 숫자 */ return (t < 0 ? '−' : '') + String(Math.abs(t)); };
-  /* 카드 폭에 다 넣는 선 그래프 = design_kit.trend_card(ends_only) 와 같은 그림. days = 날짜들, series = [{n 이름, c 색, v 값들, main 주인공}] — 숫자는 끝 값만, 60점까지는 날마다 점 */
-  X.trendEnds = function (days, series, fmt) {
-    var H = 150, n = days.length, all = [], ends = [], used = [], paths = '', dots = '', labs = '', grid = '', axis = '', xl = '', chips = '';
-    series.forEach(function (s) { all = all.concat(s.v); });
-    var tk = X.ticks(Math.min.apply(0, all), Math.max.apply(0, all)), t0 = tk[0], t1 = tk[tk.length - 1], aw = Math.ceil(Math.max.apply(0, tk.map(function (t) { return X.tw(X.axisT(t), 12); })) + 10), ew = Math.ceil(Math.max.apply(0, series.map(function (s) { return X.tw(fmt(s.v[n - 1]), 13); })) + 13);
-    function y(v) { return 14 + (t1 - v) / (t1 - t0) * (H - 20); }
-    function P(i) { return (i / (n - 1) * 100).toFixed(2); }
-    tk.forEach(function (t) {
-      grid += '<span aria-hidden="true" style="position:absolute;left:0;right:' + (aw - 4) + 'px;top:' + (y(t) - 0.5).toFixed(1) + 'px;height:1px;background:' + '#ECF0F5' + ';"></span>';
-      axis += '<span style="position:absolute;right:0;top:' + (y(t) - 9).toFixed(0) + 'px;white-space:nowrap;font-size:12px;line-height:18px;color:' + NOTE + ';">' + X.axisT(t) + '</span>';
-    });
-    series.slice().reverse().forEach(function (s) {
-      paths += '<path d="' + s.v.map(function (v, i) { return (i ? 'L' : 'M') + (i / (n - 1) * 1000).toFixed(1) + ',' + y(v).toFixed(1); }).join('') + '" fill="none" stroke="' + s.c + '" stroke-width="' + (s.main ? 2 : 1) + '" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"/>';
-      if (s.main && n <= 60) s.v.slice(0, -1).forEach(function (v, i) { dots += '<span style="position:absolute;left:calc(' + P(i) + '% - 3px);top:' + (y(v) - 3).toFixed(1) + 'px;width:6px;height:6px;box-sizing:border-box;border-radius:50%;background:#fff;border:2px solid ' + s.c + ';"></span>'; });
-    });
-    series.map(function (s) { return [y(s.v[n - 1]), s]; }).sort(function (a, b) { return a[0] - b[0]; }).forEach(function (e) {
-      var ly = e[0] - 8.5; while (used.some(function (u) { return Math.abs(ly - u) < 17; })) ly += 17; used.push(ly);
-      dots += '<span style="position:absolute;left:calc(100% - 7px);top:' + (e[0] - 7).toFixed(1) + 'px;width:14px;height:14px;box-sizing:border-box;border-radius:50%;background:#fff;border:4px solid ' + e[1].c + ';"></span>';
-      labs += '<span style="position:absolute;left:calc(100% + 13px);top:' + ly.toFixed(1) + 'px;font-size:13px;line-height:17px;font-weight:700;white-space:nowrap;color:#111;">' + fmt(e[1].v[n - 1]) + '</span>';
-    });
-    [0, Math.floor(n / 2), n - 1].forEach(function (i, j) { if (n < 3 && j === 1) return; xl += '<span style="position:absolute;left:' + P(i) + '%;top:0;transform:translateX(' + [0, -50, -100][j] + '%);white-space:nowrap;font-size:14px;line-height:20px;color:' + NOTE + ';">' + X.md(days[i]).replace('.0', '.') + '</span>'; });
-    series.forEach(function (s) { chips += '<span style="display:inline-flex;align-items:center;gap:5px;white-space:nowrap;"><svg width="18" height="10" aria-hidden="true"><line x1="1" x2="17" y1="5" y2="5" stroke="' + s.c + '" stroke-width="' + (s.main ? 2 : 1) + '" stroke-linecap="round"/></svg><span>' + (s.main ? '' : '비교 대상 : ') + X.esc(s.n) + '</span></span>'; });
-    return '<span style="' + K.multi + 'margin:0 -5px;"><span style="display:block;padding:10px 12px 0;"><span data-chart-top="1" style="display:flex;flex-wrap:wrap;justify-content:flex-end;column-gap:12px;font-size:13px;line-height:24px;color:' + NOTE + ';margin:5px 0 4px;">' + chips + '</span>' +
-      '<span style="display:block;position:relative;padding-right:' + (aw + 10 + ew) + 'px;">' + grid + '<span style="display:block;position:relative;height:' + H + 'px;"><svg viewBox="0 0 1000 ' + H + '" preserveAspectRatio="none" width="100%" height="' + H + '" aria-hidden="true" style="display:block;overflow:visible;">' + paths + '</svg>' + dots + labs + '</span>' + axis +
-      '<span style="display:block;position:relative;height:26px;margin-top:2px;">' + xl + '</span></span></span></span>';
-  };
   return X;
 };

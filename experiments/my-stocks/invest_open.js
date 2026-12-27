@@ -1,16 +1,15 @@
 /* 모의투자 순위 /p/invest.html — Newfact 가상 투자자 30명. 게시 = publish_invest_page.py(인물 · 투자법 · 디자인 값을 window.NF_INV_K 로 넣어 줌).
-   한 페이지가 주소 끝으로 두 화면: (없음) 순위 · ?n=char-01 그 사람의 자산 · 거래 · 투자법.
-   자료 = 공개 브랜치 quick-bots 의 bots.json · bots/<id>.json 만(mock-invest/bots_public.py). 서버 · 로그인 · 저장 없음. */
+   한 페이지가 주소 끝으로 두 화면: (없음) 순위 · ?n=char-01 그 사람의 자산 · 거래 · 수익 · 투자법(앞의 셋 = MY 와 같은 hold_kit.js).
+   자료 = 공개 브랜치 quick-bots 의 bots.json · bots/<id>.json · how/<투자법>.html(mock-invest/bots_public.py) + 종목 파일 quick-kr · quick-us(추세 · 등락 · 차트). 서버 · 로그인 · 저장 없음. */
 (function () {
   'use strict';
   var D = document, R = D.getElementById('nf-inv'), K = window.NF_INV_K; if (!R || !K) return;
   var CDN = 'https://cdn.jsdelivr.net/gh/red6keep-droid/alphascope@', LABEL = { '1m': '1개월', '3m': '3개월', ytd: '올해', all: '처음부터' }, BENCH = [['KOSPI', '코스피'], ['US', 'S&P 500']];
   var id = (/[?&]n=([\w-]+)/.exec(location.search) || [])[1]; if (!Object.prototype.hasOwnProperty.call(K.who, id || '')) id = '';
 
-  var X = window.NFKit(K), esc = X.esc, n0 = X.n0, wonH = X.wonH, money = X.money, ud = X.ud, md = X.md, box = X.cards;   // 공용 = page_kit.js
+  var X = window.NFKit(K), esc = X.esc, n0 = X.n0, wonH = X.wonH, money = X.money, ud = X.ud, md = X.md;   // 공용 = page_kit.js
   function pct(v, px) { return ud(Math.round(v * 1000), Math.abs(v * 100).toFixed(1) + '%', px || 16); }
   function face(p, z) { return '<img src="' + K.face + p.a + '.webp" alt="" width="' + z + '" height="' + z + '" style="flex:none;display:block;width:' + z + 'px;height:' + z + 'px;border-radius:50%;">'; }
-  function title(t) { return '<div style="margin:24px 0 8px;padding:0 6px;">' + K.h + t + '</span></div>'; }
 
   /* 순위 — 체결이 1건이라도 있는 사람만 등수, 지수 줄은 수익률 자리에, 첫 거래 전인 사람은 끝에 */
   function group(k) { return k <= K.first ? 0 : Math.floor((k - K.first - 1) / K.step) + 1; }
@@ -61,48 +60,83 @@
       return (u ? m[1] + ' ' + m[2].replace(/\.0$/, '') + u[1] : p).replace(m ? /-/g : /$^/, K.minus);
     }).join(' · ');
   }
+  /* 한 사람의 자산 · 거래 · 수익 = MY 와 같은 화면 한 벌(hold_kit.js). 공개 기록을 MY 의 저장 꼴({h, log, fx})로 바꿔 넘긴다 */
+  function book(w) {
+    var at = {}, log = [], GONE = '거래가 멈춰 마지막 종가로 정리';
+    w.trades.map(function (x, i) { return { d: x.day, i: i + 1, x: x }; }).concat(w.events.filter(function (e) { return e.kind === '분할 고침'; }).map(function (e) { return { d: e.day, i: 0, e: e }; }))
+      .sort(function (a, b) { return a.d < b.d ? -1 : a.d > b.d ? 1 : a.i - b.i; }).forEach(function (r) {
+        if (r.e) {   // 주식 분할 — 봉 자료는 지난날까지 고쳐져 오므로 앞 기록의 보유 수량 · 평균도 같은 비율로
+          var k = r.e.qty / r.e.qty_from; log.forEach(function (l) { if (l.t === r.e.code) { l.rq *= k; l.ra /= k; } }); ['kr', 'us'].forEach(function (m) { var c = at[m + r.e.code]; if (c) { c.q *= k; c.a /= k; } }); return;
+        }
+        var x = r.x, c = at[x.mkt + x.code] || (at[x.mkt + x.code] = { q: 0, a: 0 }), pa = c.a, buy = x.kind === '매수', gone = !buy && x.kind !== '매도' && x.kind !== '강제 매도';
+        if (buy) { c.a = (c.q * c.a + x.qty * x.px) / (c.q + x.qty); c.q += x.qty; } else c.q = Math.max(0, c.q - x.qty);
+        log.push({ d: x.day, k: buy ? 'buy' : 'sell', m: x.mkt, t: x.code, q: x.qty, p: x.px, pa: pa, rq: c.q, ra: c.a, fe: x.fee || 0, tx: x.tax || 0, n: gone ? GONE : (x.kind === '강제 매도' ? '강제 매도 · ' : '') + why(x.why) });
+      });
+    var fx = {}; fx[w.equity.length ? w.equity[w.equity.length - 1][0] : w.start] = w.fx;
+    return { h: w.pos.map(function (x) { return { m: x.m, t: x.t, q: x.qty, a: x.avg }; }), log: log, cash: null, fx: fx };
+  }
   function whoView(top, w) {
-    var p = K.who[id], s = w.periods.all, gain = w.now.equity - w.seed, cash = w.now.krw + w.now.usd * w.fx, h, li = [];
-    function row(k, v) { return '<div style="display:flex;justify-content:space-between;align-items:baseline;gap:12px;font-size:16px;line-height:28px;color:#333;"><span>' + k + '</span><span>' + v + '</span></div>'; }
-    h = '<div data-cards="1" style="margin:0 0 14px;"><div style="background:#F8FAFC;border:1px solid #E2E8F0;border-radius:10px;padding:16px 14px;"><div style="display:flex;justify-content:space-between;align-items:baseline;gap:12px;"><span style="font-size:17px;line-height:24px;font-weight:700;color:#111;">모의투자 금액</span>' +
-      '<span style="font-size:23px;line-height:32px;font-weight:800;color:#111;white-space:nowrap;">' + wonH(w.now.equity, 23, 7) + '</span></div><span aria-hidden="true" style="display:block;height:1px;background:#E2E8F0;margin:12px 0 8px;"></span>' +
-      row('수익률', '<b>' + pct(s.ret) + '</b>') + row('수익금', ud(gain, wonH(gain, 16), 16, true)) + (w.now.loan ? row('빌린 금액', wonH(w.now.loan, 16)) : '') +
-      BENCH.map(function (b) { var v = top.bench.all[b[0]]; return v == null ? '' : row('같은 기간 ' + esc(b[1]), pct(v)); }).join('') + '</div></div>';
-    w.pos.forEach(function (x) {
-      var g = (x.last - x.avg) * x.qty * (x.m === 'us' ? w.fx : 1);
-      li.push('<span style="' + K.row + (li.length ? K.sep : '') + '">' + X.left(X.logo(x.t, x.lg, 35, 11), x.n || x.t, n0(x.qty) + '주 · ' + money(x.m, x.avg)) + '<span style="flex:none;display:flex;flex-direction:column;align-items:flex-end;"><span style="font-size:15px;line-height:22px;">' + pct(x.ret, 15) + '</span><span style="font-size:16px;line-height:24px;">' + ud(g, wonH(g, 16), 16, true) + '</span></span></span>');
+    var info = {}, IT = '', n = w.now, days = w.equity.map(function (e) { return e[0]; }), box = function (i) { return R.querySelector('[data-inv="' + i + '"]'); }, H = book(w);
+    w.trades.forEach(function (x) { info[x.mkt + x.code] = { n: x.n || x.code, lg: x.lg }; });
+    w.pos.forEach(function (x) { info[x.m + x.t] = { n: x.n || x.t, lg: x.lg, p: x.last, day: x.day }; });
+    var HD = window.NFHold(K, X, window.NFCandle, R, {
+      gk: 'as-inv-grand', redraw: function () { draw(); }, until: top.day, per: days.length < 63 ? '일별' : '월별',
+      row: function (x, r, f) {   // 종가 = 이 기록이 평가한 값 그대로, 오늘 등락 = 같은 날 봉이 있을 때만
+        var o = info[x.m + x.t] || {}, b = f && f.bars, z = b && b.length > 1 && b[b.length - 1];
+        return { n: o.n || x.t, lg: o.lg, u: r && r.u, p: o.p, r: z && z[0] === o.day ? (z[4] / b[b.length - 2][4] - 1) * 100 : null };
+      },
+      basis: function (fx) { return X.tip(K.basisTip) + '<span style="white-space:nowrap;">종가 기준 · 1달러 ' + n0(fx) + '원 ·</span> <span style="white-space:nowrap;">추세 200일 평균선</span>'; },
+      flowAll: w.trades.length ? { days: days, me: w.equity.map(function (e) { return X.r1((e[1] / w.seed - 1) * 100); }), mk: null } : null,
+      flowNames: { all: '자산', us: '미국 종목', kr: '한국 종목' }, flowAllName: '처음 10억원 대비 수익률(%)', flowAllTip: '전체에는 현금이 들어갑니다.', flowFrom: '모의투자를 시작한 날', flowNone: w.trades.length ? '종가를 불러오지 못했습니다. 잠시 뒤 다시 열어 주세요.' : '첫 거래 다음 날부터 그래프가 그려집니다.',
+      noBuy: '매수 기록이 없습니다.', noSell: '매도 기록이 없습니다.', divTip: K.divTip,
+      divs: function (f, t) { return w.events.filter(function (e) { return e.kind === '배당' && e.day >= f && e.day <= t; }).map(function (e) { return { x: { m: e.mkt || (/^\d/.test(e.code) ? 'kr' : 'us'), t: e.code }, d: e.day, q: e.qty, v: e.per, net: e.net }; }).reverse(); },
+      paid: function (card) {
+        var y = top.last.slice(0, 4), rs = [['매매 수수료', w.cost.fee], ['환전 비용', w.cost.fx], ['증권거래세', w.cost.tax], ['미국 주식 양도세 (예상)', Math.max(0, (w.tax.gain[y] || 0) - 25e5) * .22]].concat(w.cost.interest ? [['빌린 금액의 이자', w.cost.interest]] : []);
+        return w.trades.length ? card('낸 수수료 · 세금', K.paidTip, rs) : '';
+      } });
+    HD.use(H); HD.setFx(w.fx);
+    function cashTab() {
+      var r = function (k, v, sub) { return '<span style="' + K.row + '%S%"><span><span style="display:block;font-size:16px;line-height:24px;color:#111;">' + k + '</span>' + (sub ? '<span style="display:block;' + K.small + '">' + sub + '</span>' : '') + '</span><span style="font-size:16px;line-height:24px;">' + v + '</span></span>'; };
+      return X.cards([r('원화', wonH(n.krw, 16)), r('달러', money('us', n.usd), n.usd ? '원화로 약 ' + wonH(n.usd * w.fx, 14, 1) : '')].concat(n.loan ? [r('빌린 금액', wonH(n.loan, 16))] : []).map(function (h, i) { return h.replace('%S%', i ? K.sep : ''); }).join(''));
+    }
+    function pane() { HD.home(); var p = box(0).querySelector('[data-inv-p]'); p.innerHTML = IT === 'cash' ? cashTab() : HD.view(IT); HD.after(p); }
+    function draw() {
+      var T = HD.order().filter(function (m) { return H.h.some(function (x) { return x.m === m; }); }).map(function (m) { return [m, m === 'us' ? '미국' : '한국']; }).concat([['flow', '자산'], ['cash', '현금']]);
+      IT = IT || T[0][0]; HD.home();
+      box(0).innerHTML = HD.grand({ title: '모의투자 금액', base: w.seed, total: n.equity, cash: n.krw + n.usd * w.fx, loan: n.loan }) + X.tabs('data-inv-t', T, IT, true) + '<div data-inv-p></div>' + K.whoTip;
+      pane();
+      box(1).innerHTML = w.trades.length ? HD.view('trade') : K.none; box(2).innerHTML = w.trades.length ? HD.view('profit') : K.none;
+    }
+    R.addEventListener('click', function (e) {
+      var b = e.target.closest('[data-inv-t]'); if (!b) return; IT = b.getAttribute('data-inv-t');
+      [].forEach.call(R.querySelectorAll('[data-inv-t]'), function (x) { x.setAttribute('aria-selected', String(x === b)); }); pane();
     });
-    li.push('<span style="' + K.row + (li.length ? K.sep : '') + '"><span style="font-size:16px;line-height:24px;font-weight:700;color:#111;">현금</span><span style="font-size:16px;line-height:24px;">' + wonH(cash, 16) + '</span></span>');
-    h += title('보유 종목') + box(li.join(''));
-    var days = w.equity.map(function (e) { return e[0]; });
-    if (w.trades.length && days.length > 1) h += title('처음 10억원 대비 수익률 (%)') + X.trendEnds(days, [{ n: p.n, c: K.main, main: 1, v: w.equity.map(function (e) { return (e[1] / w.seed - 1) * 100; }) }].concat(BENCH.map(function (b, i) {
-      var xs = top.idx[b[0]], a = xs && xs[top.idx.d.indexOf(days[0])], v = a && days.map(function (d) { return (xs[top.idx.d.indexOf(d)] / a - 1) * 100; });
-      return v && v.every(isFinite) ? { n: b[1], c: K.cmp[i], v: v } : null;
-    }).filter(Boolean)), X.pctS);
-    R.querySelector('[data-inv="0"]').innerHTML = h + K.whoTip;
-    R.querySelector('[data-inv="1"]').innerHTML = !w.trades.length ? K.none : tradeBox(w.trades.slice().reverse().map(function (x) {
-      var kind = x.kind === '매수' ? '매수' : '매도', gone = ['매수', '매도', '강제 매도'].indexOf(x.kind) < 0;
-      return '<span style="display:block;padding:' + K.tradePad + 'px 12px;%SEP%"><span style="display:flex;justify-content:space-between;gap:12px;"><span style="display:flex;align-items:center;font-size:16px;line-height:24px;font-weight:700;color:#111;">' + K.tag[kind] + esc(x.n || x.code) + '</span><span style="' + K.small + 'white-space:nowrap;">' + md(x.day) + '</span></span>' +
-        '<span style="display:block;font-size:15px;line-height:22px;color:#333;margin-top:6px;">' + n0(x.qty) + '주 × ' + money(x.mkt, x.px) + '</span><span style="display:block;margin-top:4px;' + K.small + 'white-space:normal;word-break:keep-all;">' + esc(gone ? '거래가 멈춰 마지막 종가로 정리' : (x.kind === '강제 매도' ? '강제 매도 · ' : '') + why(x.why)) + '</span></span>';
-    }));
+    draw();
+    var ms = HD.mkts(), quiet = function (p) { return p.catch(function () {}); };   // 종목 주소 · 추세 · 등락 · 차트는 뒤에 — 못 받아도 성적은 그대로 보인다
+    Promise.all(ms.map(HD.list).map(quiet)).then(function () { return Promise.all(HD.allStocks().map(function (x) { return HD.stock(x.m, x.t); }).concat(ms.map(HD.bench)).map(quiet)); }).then(draw);
   }
-  function tradeBox(xs) {
-    xs = xs.map(function (x, i) { return x.replace('%SEP%', i ? K.sep : ''); });
-    return xs.length <= 20 ? box(xs.join('')) : K.fold.split('%L%').join('거래 ' + (xs.length - 20) + '건 더 보기').replace('%A%', function () { return xs.slice(0, 20).join(''); }).replace('%B%', function () { return xs.slice(20).join(''); });
+
+  /* 투자법 탭 = 투자법 소개 글(시장의 투자법들) 그대로 — 글은 how/<투자법 id>.html 에서. 한국 · 미국 투자법이 다르면 하위 탭 둘 */
+  function howView(bases) {
+    var p = K.who[id], el = R.querySelector('[data-inv="3"]'), put = function (k) {
+      var b = el.querySelector('[data-inv-how]');
+      fetchT(bases.map(function (x) { return x + 'how/' + p.how[k][1] + '.html'; })).then(function (h) { if (b.getAttribute('data-k') === String(k)) { b.innerHTML = h; window.dispatchEvent(new Event('resize')); } }, function () { b.innerHTML = K.fail; }); b.setAttribute('data-k', k);
+    };
+    el.innerHTML = (p.how.length > 1 ? X.tabs('data-inv-m', p.how.map(function (x, i) { return [i, x[0]]; }), 0) : '') + '<div class="pc-wrap" data-inv-how></div>'; put(0);
+    el.addEventListener('click', function (e) { var b = e.target.closest('[data-inv-m]'); if (!b) return; [].forEach.call(el.querySelectorAll('[data-inv-m]'), function (x) { x.setAttribute('aria-selected', String(x === b)); }); put(+b.getAttribute('data-inv-m')); });
   }
+  function fetchT(us) { return us.reduce(function (p, u) { return p.catch(function () { return fetch(u).then(function (r) { if (!r.ok) throw new Error(r.status); return r.text(); }); }); }, Promise.reject()); }
 
   /* 뼈대는 바로 — 테마의 탭 · 제목 장치(글 끝)보다 먼저 돈다 */
   R.innerHTML = id ? K.shell.replace('%BACK%', K.here).replace('%NAME%', esc(K.who[id].n)).replace(/%HEAD%/g, function () {
     var p = K.who[id];
-    return '<div style="display:flex;align-items:center;gap:12px;padding:0 6px;margin:16px 0 14px;">' + face(p, 48) + '<span style="min-width:0;"><span style="display:flex;align-items:center;gap:4px;font-size:17px;line-height:24px;font-weight:700;color:#111;">' + esc(p.n) + K.crown + '</span><span style="display:block;font-size:15px;line-height:22px;color:#333;">Newfact 가상 투자자 · ' + esc(p.m) + '</span></span></div>';
-  }).replace('%HOW%', function () {
-    var p = K.who[id];
-    return '<p style="margin:20px 0 12px;padding:0 6px;font-size:17px;line-height:28px;color:#111;word-break:keep-all;">' + esc(p.one) + '</p>' + box(p.spec.map(function (v, j) { return '<span style="display:block;padding:12px;' + (j ? K.sep : '') + '"><span style="display:block;' + K.small + '">' + esc(K.heads[j]) + '</span><span style="display:block;font-size:16px;line-height:24px;color:#111;white-space:normal;word-break:keep-all;">' + esc(v) + '</span></span>'; }).join(''));
+    return '<a href="' + K.intro + '#' + encodeURIComponent(p.n) + '" style="display:flex;align-items:center;gap:12px;padding:0 6px;margin:16px 0 14px;color:inherit;text-decoration:none;">' + face(p, 48) + '<span style="flex:1 1 auto;min-width:0;"><span style="display:flex;align-items:center;gap:4px;font-size:17px;line-height:24px;font-weight:700;color:#111;">' + esc(p.n) + K.crown + '</span><span style="display:block;font-size:15px;line-height:22px;color:#333;">' + esc(p.m) + '</span></span><span style="flex:none;' + K.small + 'white-space:nowrap;">자기소개 ›</span></a>';
   }) : '<div style="min-height:60vh;"></div>';
   if (id) D.title = K.who[id].n + ' 모의투자 - Newfact';
 
-  function load(bases) { return Promise.all(['bots.json'].concat(id ? 'bots/' + id + '.json' : []).map(function (f) { return X.getJ(bases.map(function (b) { return b + f; })); })); }
-  (K.local ? load([K.local]) : X.getJ([CDN + 'quick-bots/version.json']).then(function (v) { return load([CDN + v.commit + '/', CDN + 'quick-bots/']); }, function () { return load([CDN + 'quick-bots/']); }))
+  var AT = K.local ? Promise.resolve([K.local]) : X.getJ([CDN + 'quick-bots/version.json']).then(function (v) { return [CDN + v.commit + '/', CDN + 'quick-bots/']; }, function () { return [CDN + 'quick-bots/']; });
+  if (id) AT.then(howView);
+  AT.then(function (bases) { return Promise.all(['bots.json'].concat(id ? 'bots/' + id + '.json' : []).map(function (f) { return X.getJ(bases.map(function (b) { return b + f; })); })); })
     .then(function (x) { if (id) whoView(x[0], x[1]); else rankView(x[0]); })
-    .catch(function () { (R.querySelector('[data-inv="0"]') || R).innerHTML = K.fail; });
+    .catch(function (e) { if (window.console) console.error('[모의투자]', e); (R.querySelector('[data-inv="0"]') || R).innerHTML = K.fail; });
 })();

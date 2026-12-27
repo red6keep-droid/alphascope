@@ -43,7 +43,7 @@ def body(doc, mock=False):
     MP.RC.IMG_BASE = None if mock else IMG + "study/"
     h = MP.body(doc, intro=True)
     ids = {MP.esc(p["name"]): p["id"] for p in doc["people"]}
-    tip = INV.WHO_TIP.split(" : ", 1)[1]
+    tip = INV.MP.WHO_TIP.split(" : ", 1)[1]
 
     def person(m):   # 성적 자리(목업 표시) → 모의투자 그 사람 화면
         s, n = re.subn(r'<div class="pc-h">모의투자 성적</div><div class="pc-slot">.*?</div>',

@@ -4,12 +4,14 @@
 
   <out>/bots.json        순위 줄(기간마다 수익률 · 가장 크게 잃은 폭 · 가장 큰 종목 비중 · 빌린 돈 비율 · 체결 수 n) + 같은 기간 지수 + 날마다 지수 종가(idx)
   <out>/bots/<id>.json   그 지갑의 보유 종목 · 체결된 거래(종목 이름 n · 로고 파일 lg 를 함께) · 날마다 내 돈 · 세금 · 대출
+  <out>/how/<투자법>.html  투자법 소개 글 조각 — how/ 폴더 그대로(만드는 곳 = my-stocks/publish_invest_page.py --how)
 체결된 것만 싣는다 — 아직 체결되지 않은 주문은 어디에도 넣지 않는다. 화면은 이 파일만 읽는다(열쇠 = 지갑 id · 종목 코드).
 """
 import argparse
 import datetime as dt
 import json
 import os
+import shutil
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -143,6 +145,7 @@ def main():
     for name, obj in [("bots.json", top)] + [(f"bots/{k}.json", v) for k, v in files.items()]:
         with open(os.path.join(a.out, name), "w", encoding="utf-8") as f:
             json.dump(obj, f, ensure_ascii=False, separators=(",", ":"))
+    shutil.copytree(os.path.join(HERE, "how"), os.path.join(a.out, "how"), dirs_exist_ok=True)
     print(f"[bots] 공개 파일 {1 + len(files)}개 · 기준 {top['last']}")
     return 0
 
