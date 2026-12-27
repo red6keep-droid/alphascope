@@ -750,7 +750,7 @@ __SEARCH_CSS__
 .menu-items .menu-site a:active, .menu-items .menu-acc summary:active, .menu-items .menu-acc-b .nav-item:active { background: #F1F5F9; }
 .menu-items .menu-row .nav-item:active, .menu-items .menu-past:active { background: #F1F5F9; }
 .menu-items .nav-item.is-here { background: #F8FAFC; box-shadow: inset 3px 0 0 #111; font-weight: 700; }   /* 지금 보는 메뉴 — 빨강은 ▲상승과 겹쳐 안 씀 */
-.menu-items .menu-admin[hidden] { display: none; }   /* 관리자 줄 — .menu-row 의 flex 가 hidden 을 이기지 않게 */
+.menu-items .menu-admin[hidden], .menu-items .menu-out[hidden] { display: none; }   /* 관리자 · 로그아웃 줄 — .menu-row 의 flex 가 hidden 을 이기지 않게 */
 /* 로그인 · 계정 = 전체 메뉴 맨 위 왼쪽, 닫기 버튼(위 18 · 높이 32)과 같은 줄. 로그인 뒤 = 내 사진 32 원 + 별명 */
 .menu-items .menu-me { position: absolute; top: 18px; left: 20px; right: 64px; }
 .menu-me-btn { display: flex; align-items: center; gap: 10px; max-width: 100%; height: 32px; padding: 0; border: 0; background: none; font: inherit; font-size: 15px; line-height: 22px; font-weight: 700; color: #111; cursor: pointer; -webkit-tap-highlight-color: transparent; }
@@ -1118,6 +1118,8 @@ def nav_items():
           <div class='menu-row'><a class='nav-item' href='/p/my.html'><svg class="mi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx='12' cy='8.5' r='3.5'/><path d='M5 19.5c.9-3.3 3.6-5 7-5s6.1 1.7 7 5'/></svg><span>MY</span></a></div>
           <b:comment>관리자 줄 — 블로그 주인이 구글 로그인한 기기에서만 보인다(localStorage as-admin, 방문자 요청 0). 누르면 Firebase ID 토큰을 운영 Worker 로 POST</b:comment>
           <div class='menu-row menu-admin' hidden='hidden'><a class='nav-item' href='https://ops.newfact.app/' rel='nofollow'>운영 현황</a></div>
+          <b:comment>로그아웃 = 메뉴 줄의 맨 마지막. 로그인해 둔 기기(localStorage as-signed)에서만 보인다</b:comment>
+          <div class='menu-row menu-out' hidden='hidden'><a class='nav-item' href='/p/my.html?v=set' rel='nofollow' role='button'><svg class="mi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d='M10 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h4'/><path d='M15 8l4 4-4 4M19 12H9.5'/></svg><span>로그아웃</span></a></div>
           <div class='menu-site'><a href='/p/about.html'>소개</a><i>·</i><a href='/p/terms.html'>이용약관</a><i>·</i><a class='fl-privacy' href='/p/privacy.html'>개인정보처리방침</a><i>·</i><a href='/p/contact.html'>문의</a></div>"""
 
 
