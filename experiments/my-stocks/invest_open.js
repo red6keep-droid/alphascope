@@ -1,6 +1,6 @@
 /* 모의투자 순위 /p/invest.html — Newfact 가상 투자자 30명. 게시 = publish_invest_page.py(인물 · 투자법 · 디자인 값을 window.NF_INV_K 로 넣어 줌).
-   한 페이지가 주소 끝으로 두 화면: (없음) 순위 · ?n=char-01 그 사람의 자산 · 거래 · 수익 · 투자법(앞의 셋 = MY 와 같은 hold_kit.js).
-   자료 = 공개 브랜치 quick-bots 의 bots.json · bots/<id>.json · how/<투자법>.html(mock-invest/bots_public.py) + 종목 파일 quick-kr · quick-us(추세 · 등락 · 차트). 서버 · 로그인 · 저장 없음. */
+   한 페이지가 주소 끝으로 두 화면: (없음) 순위 · ?n=char-01 그 사람의 자산 · 거래 · 수익 · 투자자 소개 · 투자법(앞의 셋 = MY 와 같은 hold_kit.js).
+   자료 = 공개 브랜치 quick-bots 의 bots.json · bots/<id>.json · how/<투자법>.html · intro/<사람>.html(mock-invest/bots_public.py) + 종목 파일 quick-kr · quick-us(추세 · 등락 · 차트). 서버 · 로그인 · 저장 없음. */
 (function () {
   'use strict';
   var D = document, R = D.getElementById('nf-inv'), K = window.NF_INV_K; if (!R || !K) return;
@@ -116,26 +116,29 @@
     Promise.all(ms.map(HD.list).map(quiet)).then(function () { return Promise.all(HD.allStocks().map(function (x) { return HD.stock(x.m, x.t); }).concat(ms.map(HD.bench)).map(quiet)); }).then(draw);
   }
 
-  /* 투자법 탭 = 투자법 소개 글(시장의 투자법들) 그대로 — 글은 how/<투자법 id>.html 에서. 한국 · 미국 투자법이 다르면 하위 탭 둘 */
-  function howView(bases) {
-    var p = K.who[id], el = R.querySelector('[data-inv="3"]'), put = function (k) {
-      var b = el.querySelector('[data-inv-how]');
-      fetchT(bases.map(function (x) { return x + 'how/' + p.how[k][1] + '.html'; })).then(function (h) { if (b.getAttribute('data-k') === String(k)) { b.innerHTML = h; window.dispatchEvent(new Event('resize')); } }, function () { b.innerHTML = K.fail; }); b.setAttribute('data-k', k);
-    };
+  /* 투자자 소개 · 투자법 탭 = 자기소개 페이지 · 투자법 소개 글 그대로 — 글은 intro/<사람>.html · how/<투자법>.html 에서. 한국 · 미국 투자법이 다르면 투자법 아래 하위 탭 둘 */
+  function piece(bases, el, f) {
+    el.setAttribute('data-f', f);
+    fetchT(bases.map(function (x) { return x + f + '.html'; })).then(function (h) { if (el.getAttribute('data-f') === f) { el.innerHTML = h; window.dispatchEvent(new Event('resize')); } }, function () { el.innerHTML = K.fail; });
+  }
+  function textView(bases) {
+    var p = K.who[id], el = R.querySelector('[data-inv="4"]'), put = function (k) { piece(bases, el.querySelector('[data-inv-how]'), 'how/' + p.how[k][1]); };
+    R.querySelector('[data-inv="3"]').innerHTML = '<div class="pc-wrap" data-inv-intro></div>'; piece(bases, R.querySelector('[data-inv-intro]'), 'intro/' + id);
     el.innerHTML = (p.how.length > 1 ? X.tabs('data-inv-m', p.how.map(function (x, i) { return [i, x[0]]; }), 0) : '') + '<div class="pc-wrap" data-inv-how></div>'; put(0);
     el.addEventListener('click', function (e) { var b = e.target.closest('[data-inv-m]'); if (!b) return; [].forEach.call(el.querySelectorAll('[data-inv-m]'), function (x) { x.setAttribute('aria-selected', String(x === b)); }); put(+b.getAttribute('data-inv-m')); });
   }
   function fetchT(us) { return us.reduce(function (p, u) { return p.catch(function () { return fetch(u).then(function (r) { if (!r.ok) throw new Error(r.status); return r.text(); }); }); }, Promise.reject()); }
 
   /* 뼈대는 바로 — 테마의 탭 · 제목 장치(글 끝)보다 먼저 돈다 */
-  R.innerHTML = id ? K.shell.replace('%BACK%', K.here).replace('%NAME%', esc(K.who[id].n)).replace(/%HEAD%/g, function () {
-    var p = K.who[id];
-    return '<a href="' + K.intro + '#' + encodeURIComponent(p.n) + '" style="display:flex;align-items:center;gap:12px;padding:0 6px;margin:16px 0 14px;color:inherit;text-decoration:none;">' + face(p, 48) + '<span style="flex:1 1 auto;min-width:0;"><span style="display:flex;align-items:center;gap:4px;font-size:17px;line-height:24px;font-weight:700;color:#111;">' + esc(p.n) + K.crown + '</span><span style="display:block;font-size:15px;line-height:22px;color:#333;">' + esc(p.m) + '</span></span><span style="flex:none;' + K.small + 'white-space:nowrap;">자기소개 ›</span></a>';
-  }) : '<div style="min-height:60vh;"></div>';
-  if (id) D.title = K.who[id].n + ' 모의투자 - Newfact';
+  R.innerHTML = id ? K.shell.replace('%BACK%', K.here).replace('%NAME%', esc(K.who[id].n)) : '<div style="min-height:60vh;"></div>';
+  if (id) {
+    D.title = K.who[id].n + ' 모의투자 - Newfact';
+    var top = function () { X.titleWho('span', face(K.who[id], 32), K.who[id].n); };   // 제목 줄 = MY 와 같은 꼴(얼굴 + 이름) — 테마가 제목 줄을 만든 뒤
+    if (D.readyState === 'complete') top(); else window.addEventListener('load', function () { setTimeout(top, 0); });
+  }
 
   var AT = K.local ? Promise.resolve([K.local]) : X.getJ([CDN + 'quick-bots/version.json']).then(function (v) { return [CDN + v.commit + '/', CDN + 'quick-bots/']; }, function () { return [CDN + 'quick-bots/']; });
-  if (id) AT.then(howView);
+  if (id) AT.then(textView);
   AT.then(function (bases) { return Promise.all(['bots.json'].concat(id ? 'bots/' + id + '.json' : []).map(function (f) { return X.getJ(bases.map(function (b) { return b + f; })); })); })
     .then(function (x) { if (id) whoView(x[0], x[1]); else rankView(x[0]); })
     .catch(function (e) { if (window.console) console.error('[모의투자]', e); (R.querySelector('[data-inv="0"]') || R).innerHTML = K.fail; });

@@ -344,13 +344,9 @@
   }
   function title() {
     if (V === 'set') outBtn();
-    if (V) return; var h = $('.pr-sticky'), l = h && ($('.post-title-label', h) || $('.post-title', h)); if (!l) return;
-    var w = $('[data-my-who]', h); if (!w) {
-      [].slice.call(l.childNodes).forEach(function (n) { if (n.nodeType === 3) n.nodeValue = ''; }); w = D.createElement('button'); w.type = 'button'; w.setAttribute('data-my-who', ''); w.style.cssText = 'display:inline-flex;align-items:center;gap:10px;min-width:0;max-width:100%;vertical-align:middle;border:0;background:none;padding:0;font:inherit;color:inherit;cursor:pointer;'; l.insertBefore(w, l.firstChild);
-      var g = D.createElement('a'); g.className = 'pr-back'; g.href = url('set'); g.setAttribute('aria-label', '설정'); g.style.marginRight = '6px'; g.innerHTML = K.icon.gear; var tg = $('.nav-toggle', h); if (tg && tg.parentNode) tg.parentNode.insertBefore(g, tg); else ($('.post-title-meta', h) || l).appendChild(g);
-      w.onclick = function () { if (!USER) signIn().catch(function () {}); else location.href = url('set'); };
-    }
-    w.innerHTML = face(32) + '<span style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">' + esc(USER ? nick() : '로그인') + '</span>';
+    if (V) return; var h = $('.pr-sticky'), old = h && $('[data-my-who]', h), w = X.titleWho('button', face(32), USER ? nick() : '로그인'); if (!w || old) return;
+    var g = D.createElement('a'); g.className = 'pr-back'; g.href = url('set'); g.setAttribute('aria-label', '설정'); g.style.marginRight = '6px'; g.innerHTML = K.icon.gear; var tg = $('.nav-toggle', h); if (tg && tg.parentNode) tg.parentNode.insertBefore(g, tg); else ($('.post-title-meta', h) || w.parentNode).appendChild(g);
+    w.onclick = function () { if (!USER) signIn().catch(function () {}); else location.href = url('set'); };
   }
   function signed() { title(); posts(); settings(); if (V === 'move') move(MV); }
   function posts() {

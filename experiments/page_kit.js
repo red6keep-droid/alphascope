@@ -41,6 +41,15 @@ window.NFKit = function (K) {
   X.tabs = function (at, xs, on, content) {   /* 붙은 알약 탭 줄 — content = 위에 카드가 낀 콘텐츠 탭(크게) */
     return '<div class="seg-row sl-joined' + (content ? ' sl-content' : '') + '" role="tablist" style="margin:12px 0 12px;">' + xs.map(function (x) { return '<button class="seg" type="button" role="tab" ' + at + '="' + x[0] + '" aria-selected="' + (String(x[0]) === String(on)) + '">' + x[1] + '</button>'; }).join('') + '</div>';
   };
+  X.titleWho = function (tag, face, name) {   /* 고정 제목 줄 글자 자리 = 얼굴 그림(32) + 이름. 처음 부를 때 칸을 만들고 그 칸을 돌려준다(제목 줄이 없으면 null) */
+    var D = document, h = D.querySelector('.pr-sticky'), l = h && (h.querySelector('.post-title-label') || h.querySelector('.post-title')); if (!l) return null;
+    var w = h.querySelector('[data-my-who]');
+    if (!w) {
+      [].slice.call(l.childNodes).forEach(function (n) { if (n.nodeType === 3) n.nodeValue = ''; }); w = D.createElement(tag); if (tag === 'button') w.type = 'button'; w.setAttribute('data-my-who', '');
+      w.style.cssText = 'display:inline-flex;align-items:center;gap:10px;min-width:0;max-width:100%;vertical-align:middle;border:0;background:none;padding:0;font:inherit;color:inherit;' + (tag === 'button' ? 'cursor:pointer;' : ''); l.insertBefore(w, l.firstChild);
+    }
+    w.innerHTML = face + '<span style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">' + X.esc(name) + '</span>'; return w;
+  };
   X.rtag = function (k) {   /* 거래 꼬리표 */ var c = { '매수': K.up, '매도': K.down }[k] || NOTE; return '<span style="display:inline-block;flex:none;white-space:nowrap;margin-right:6px;padding:0 6px;border:1px solid ' + c + ';border-radius:4px;color:' + c + ';font-size:13px;line-height:20px;font-weight:700;">' + k + '</span>'; };
   /* 선 그래프 셈 — 세로축 눈금 · 글자 폭 · 축 숫자 */
   X.ticks = function (lo, hi) {   /* 세로축 눈금 */
