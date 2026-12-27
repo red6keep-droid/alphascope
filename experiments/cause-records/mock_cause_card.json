@@ -1893,5 +1893,42 @@
   ],
   "days": [],
   "en": "CrowdStrike"
+ },
+ "smh7": {
+  "name": "미국 반도체",
+  "sym": "SMH",
+  "title": "반도체 7일 (소속 종목의 공시 · 증권사 줄을 장부에서만 읽은 시안)",
+  "url": "https://www.newfact.app/p/smh-etf.html",
+  "ledger": [
+   "2026-12-16",
+   "2026-12-24"
+  ],
+  "days": [],
+  "en": "SMH",
+  "open": true,
+  "note": "반도체 종목 21곳에서 나온 공시와 증권사 의견입니다. 업종 전체가 움직인 원인으로 확인한 것은 아닙니다.",
+  "members": [
+   "NVDA",
+   "TSM",
+   "AVGO",
+   "TXN",
+   "AMD",
+   "QCOM",
+   "ADI",
+   "KLAC",
+   "ASML",
+   "MU",
+   "INTC",
+   "AMAT",
+   "LRCX",
+   "MRVL",
+   "MCHP",
+   "MPWR",
+   "NXPI",
+   "ON",
+   "SWKS",
+   "TER",
+   "Q"
+  ]
  }
 }
