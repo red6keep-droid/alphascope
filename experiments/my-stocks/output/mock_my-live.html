@@ -3371,6 +3371,7 @@ window.NFKit = function (K) {
 
   /* ───────── 보유 종목 : 맨 위 카드 ───────── */
   var RG = 'display:grid;grid-template-columns:auto 1fr auto auto;column-gap:10px;align-items:baseline;font-size:15px;line-height:22px;color:#333;font-weight:400;';
+  var GK = 'as-my-grand';   // 총 평가 금액 카드를 접어 둔 표시(이 브라우저) — 다음에 열어도 접힌 그대로
   function grand() {
     var P = priced(), T = { us: [0, 0, 0], kr: [0, 0, 0] };
     P.forEach(function (x) { var t = T[x.m]; t[0] += krw(x.m, x.q * x.a); t[1] += krw(x.m, x.q * row(x).p); t[2]++; });
@@ -3385,14 +3386,14 @@ window.NFKit = function (K) {
     var cash = H.cash ? H.cash.k + H.cash.d * FX : 0;
     if (cash > 0) h += rule + cell('현금', wonH(cash, 15), '<span style="font-size:14px;color:' + NOTE + ';">비중 ' + (cash / (val + cash) * 100).toFixed(1) + '%</span>');
     var top = '<div style="display:flex;justify-content:space-between;align-items:baseline;gap:12px;"><span style="font-size:17px;line-height:24px;font-weight:700;color:#111;white-space:nowrap;padding-left:3px;">총 평가 금액</span><span style="display:inline-flex;align-items:center;white-space:nowrap;"><span style="font-size:21px;line-height:28px;font-weight:800;color:' + (g > 0 ? UP : g < 0 ? DN : '#111') + ';">' + wonH(val, 21, 4) + '</span>' + K.efold[kind] + '</span></div>';
-    var card = '<div data-cards="1">' + K.dcard[kind].replace('%T%', function () { return '<details data-acc="1" data-grand="1" open><summary style="list-style:none;cursor:pointer;display:block;">' + top + '</summary><div style="' + RG + 'margin:6px 0 0;">' + h + '</div></details>'; }) + '</div>';
+    var card = '<div data-cards="1">' + K.dcard[kind].replace('%T%', function () { return '<details data-acc="1" data-grand="1"' + (flag(GK) ? '' : ' open') + '><summary style="list-style:none;cursor:pointer;display:block;">' + top + '</summary><div style="' + RG + 'margin:6px 0 0;">' + h + '</div></details>'; }) + '</div>';
     return card + weight(T.us[1], T.kr[1], cash);
   }
   function weight(us, kr, cash) {
     var all = us + kr + cash, seg = [['미국 주식', us, K.wcol.us], ['한국 주식', kr, K.wcol.kr], ['현금', cash, K.wcol.cash]].filter(function (x) { return x[1] > 0; });
     var bar = seg.map(function (x) { var w = x[1] / all * 100; return '<span style="display:block;width:' + w.toFixed(1) + '%;background:' + x[2][0] + ';color:' + x[2][1] + ';font-size:14px;font-weight:700;text-align:center;line-height:24px;overflow:hidden;white-space:nowrap;">' + (w >= 8 ? Math.round(w) + '%' : '') + '</span>'; }).join('');
     var leg = seg.map(function (x) { return '<span style="display:inline-flex;align-items:center;gap:5px;margin:0 12px 0 0;white-space:nowrap;"><span style="display:inline-block;width:9px;height:9px;border-radius:2px;background:' + x[2][0] + ';"></span>' + x[0] + ' ' + Math.round(x[1] / all * 100) + '%</span>'; }).join('');
-    return '<div class="ms-wt"><div><div style="margin:0 0 8px;background:#fff;border:1px solid #E2E8F0;border-radius:8px;padding:12px 12px 9px;"><span style="font-size:14px;line-height:20px;color:#111;font-weight:700;display:block;">주식 비중 ' + Math.round((us + kr) / all * 100) + '%</span>' +
+    return '<div class="ms-wt' + (flag(GK) ? ' off' : '') + '"><div><div style="margin:0 0 8px;background:#fff;border:1px solid #E2E8F0;border-radius:8px;padding:12px 12px 9px;"><span style="font-size:14px;line-height:20px;color:#111;font-weight:700;display:block;">주식 비중 ' + Math.round((us + kr) / all * 100) + '%</span>' +
       '<span style="display:flex;width:100%;height:24px;border-radius:6px;overflow:hidden;background:#F1F5F9;margin:5px 0 8px;">' + bar + '</span><span style="display:block;padding-left:10px;font-size:13px;line-height:24px;color:' + NOTE + ';margin:0 0 5px;">' + leg + '</span></div></div></div>';
   }
 
@@ -3847,7 +3848,7 @@ window.NFKit = function (K) {
     if (k === 'login') signIn().catch(function () {});
     else if (k === 'prof') W.NFBoard.editProfile(); else if (k === 'leave') W.NFBoard.leave(); else if (k === 'ops') { if (W.NFAuth.ops) W.NFAuth.ops(); } else pop(k);
   }
-  function wipe() { ['as-holdings', 'as-watch', 'as-watch-g', 'as-recent', 'as-home-mkt', 'as-alert-seen-us', 'as-alert-seen-kr'].forEach(function (k) { try { localStorage.removeItem(k); } catch (e) {} }); try { Object.keys(sessionStorage).forEach(function (k) { if (!k.indexOf(NK)) sessionStorage.removeItem(k); }); } catch (e) {} location.replace(url('')); }
+  function wipe() { ['as-holdings', 'as-watch', 'as-watch-g', 'as-recent', 'as-home-mkt', 'as-alert-seen-us', 'as-alert-seen-kr', GK].forEach(function (k) { try { localStorage.removeItem(k); } catch (e) {} }); try { Object.keys(sessionStorage).forEach(function (k) { if (!k.indexOf(NK)) sessionStorage.removeItem(k); }); } catch (e) {} location.replace(url('')); }
 
   /* ───────── 다른 기기로 옮기기 ───────── */
   var MV = 'start', GOT = null, UNTIL = 0;
@@ -3917,7 +3918,7 @@ window.NFKit = function (K) {
   D.addEventListener('focusout', function (e) { var i = e.target; if (i.getAttribute && i.getAttribute('data-u')) unitOn(i); });
   D.addEventListener('change', function (e) { var k = e.target.getAttribute && e.target.getAttribute('data-rd'); if (k) { RP[k] = e.target.value; pane(); } });
   D.addEventListener('keydown', function (e) { if (e.key === 'Escape' && $('[data-ms-sheet].on')) closeSheet(); if ((e.key === 'Enter' || e.key === ' ') && e.target.matches && e.target.matches('a[role=button][tabindex]')) { e.preventDefault(); e.target.click(); } });
-  D.addEventListener('toggle', function (e) { var d = e.target; if (d.matches && d.matches('[data-grand]')) { var w = $('.ms-wt'); if (w) w.classList.toggle('off', !d.open); } }, true);
+  D.addEventListener('toggle', function (e) { var d = e.target; if (d.matches && d.matches('[data-grand]')) { var w = $('.ms-wt'); if (w) w.classList.toggle('off', !d.open); try { if (d.open) localStorage.removeItem(GK); else localStorage.setItem(GK, '1'); } catch (x) {} } }, true);
   var DR = null;
   D.addEventListener('pointerdown', function (e) { var c = e.target.closest && e.target.closest('[data-hcell]'); if (!c || e.target.closest('[data-hfull]')) return; var k = c.getAttribute('data-hcell'); DR = { c: c, k: k, x: e.clientX, p: PAN[k] || 0 }; try { c.setPointerCapture(e.pointerId); } catch (x) {} });
   D.addEventListener('pointermove', function (e) { if (!DR) return; var dx = e.clientX - DR.x; if (!DR.mv && Math.abs(dx) < 6) return; DR.mv = 1; PAN[DR.k] = DR.p + Math.round(dx / 4); $('[data-th]', DR.c).innerHTML = thumb(DR.k, +DR.c.getAttribute('data-w'), 164); });
