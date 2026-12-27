@@ -1197,7 +1197,7 @@ def settings_page(signed):
             + dk.section("모의투자", mi_settings(), one_line=True)
             + dk.section("전망 시나리오", set_card([set_sw("성적표 공개", "켜면 내 프로필에서 다른 회원이 내 전망 성적표를 봅니다.")]), one_line=True)
             + home
-            + dk.section("계정", set_card([set_link("다른 기기로 옮기기", "", SEND_PAGE), set_act("로그아웃", "logout"),
+            + dk.section("계정", set_card([set_link("다른 기기로 옮기기", "", SEND_PAGE),   # 로그아웃 = 제목 줄 오른쪽(title_js out)
                                           set_act("이 브라우저에서 모두 지우기", "wipe", True), set_act("탈퇴하고 모든 내용 지우기", "leave", True)]), line=False, one_line=True))
 
 
@@ -1208,7 +1208,7 @@ SET_JS = ("<script>document.addEventListener('click',function(e){var s=e.target.
           "if(h)h.parentNode.querySelectorAll('[data-set-home]').forEach(function(x){x.setAttribute('aria-selected',x===h);});});</script>")
 
 
-def title_js(signed, edit=False, title=None, back=None, sub=""):
+def title_js(signed, edit=False, title=None, back=None, sub="", out=False):
     """제목 줄: 뒤로 가기(테마 그대로) 뒤 `MY` 자리에 캐릭터 그림 + 별명 · 오른쪽 톱니바퀴(전체 메뉴 앞). 테마가 제목 줄을 만든 뒤(load) 고친다."""
     who = (f'<img src="{CM}avatars/{ME_AVA}.webp" alt="" width="32" height="32" style="flex:none;width:32px;height:32px;border-radius:50%;object-fit:cover;background:#F1F5F9;">'
            f'<span>{esc(ME)}</span>') if signed else (
@@ -1226,6 +1226,8 @@ def title_js(signed, edit=False, title=None, back=None, sub=""):
             "var g=document.createElement('span');g.innerHTML=" + json.dumps(gear) + ";g=g.firstChild;"
             "if(tg&&tg.parentNode)tg.parentNode.insertBefore(g,tg);else meta.appendChild(g);"
             "g.addEventListener('click',function(){location.href=" + json.dumps(SET_PAGE if signed else SET_GUEST) + ";});")
+            + ("var tg=h.querySelector('.nav-toggle'),o=document.createElement('button');o.type='button';o.className='pr-back';o.setAttribute('data-mi-open','logout');o.textContent='로그아웃';"   # 설정 제목 줄 오른쪽 `로그아웃` = my_page.js outBtn 과 같은 꼴
+               "o.style.cssText='width:auto;padding:0 12px;font:inherit;font-size:14px;line-height:20px;font-weight:700;letter-spacing:0;white-space:nowrap;';if(tg)tg.parentNode.insertBefore(o,tg);else h.appendChild(o);" if out else "")
             + ("var bk=h.querySelector('.pr-back');if(bk)bk.addEventListener('click',function(e){e.preventDefault();e.stopImmediatePropagation();location.href=" + json.dumps(back) + ";},true);" if back else "")
             + ("" if edit or not signed else "document.addEventListener('click',function(e){var t=e.target.closest('.rt-tab');if(t&&t.textContent.trim()==='모의투자'){e.preventDefault();e.stopImmediatePropagation();location.href=" + json.dumps(INVEST_PAGE) + ";}},true);")   # MY `모의투자` 탭 = 새 페이지로
             + "},50);});"
@@ -1736,7 +1738,7 @@ def write(body, name, signed, edit=False, title=None, back=None, here="my", sub=
     if path:
         pg = open(path, encoding="utf-8").read()
         pg = re.sub(r"(<body[^>]*>)", lambda m: m.group(1) + header(signed, here), pg, count=1)
-        pg = pg.replace("</body>", "".join(WG_TAIL) + MS.MOCK_JS + PICKER[0] + ADD_JS + FLOW_JS + REC_JS + HOLD_CSS + HOLD_JS + SET_JS + title_js(signed, edit, title, back, sub) + tabbar(here, signed)
+        pg = pg.replace("</body>", "".join(WG_TAIL) + MS.MOCK_JS + PICKER[0] + ADD_JS + FLOW_JS + REC_JS + HOLD_CSS + HOLD_JS + SET_JS + title_js(signed, edit, title, back, sub, out=here == SET_PAGE) + tabbar(here, signed)
                              + ("" if edit and not title else confirm_pops(signed) + MI.POP_JS) + "</body>", 1)
         open(path, "w", encoding="utf-8").write(dates_short(tips_to_front(pg)))
     print(f"[MY] {name}")

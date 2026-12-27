@@ -584,14 +584,21 @@
     return until(function () { return W.NFBoard && W.NFBoard.me && W.NFBoard; }).then(function (b) { return b.me(); }).then(function (m) { if (USER === u) ME = m; }).catch(function () {}).then(function () { if (USER === u) signed(); }); }
   function face(z) { return ME && !ME.owner && ME.nick && W.NFBoard ? '<img src="' + esc(W.NFBoard.avatar(ME)) + '" alt="" width="' + z + '" height="' + z + '" style="flex:none;width:' + z + 'px;height:' + z + 'px;border-radius:50%;object-fit:cover;background:#F1F5F9;">' : '<span style="flex:none;display:flex;align-items:center;justify-content:center;width:' + z + 'px;height:' + z + 'px;border-radius:50%;background:#F1F5F9;color:' + NOTE + ';"><svg viewBox="0 0 24 24" width="' + Math.round(z * .62) + '" height="' + Math.round(z * .62) + '" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + K.icon.my + '</svg></span>'; }
   function nick() { return ME && ME.owner ? 'Newfact 운영자' : (ME && ME.nick) || '내 계정'; }
+  function outBtn() {   // 설정 제목 줄 오른쪽 `로그아웃` — 전체 메뉴 버튼 앞, 같은 테두리 · 같은 높이 36
+    var h = $('.pr-sticky'), o = $('[data-my-out]'); if (!h || !USER) { if (o) o.remove(); return; } if (o) return;
+    o = D.createElement('button'); o.type = 'button'; o.className = 'pr-back'; o.setAttribute('data-my-out', ''); o.setAttribute('data-act', 'logout'); o.textContent = '로그아웃';
+    o.style.cssText = 'width:auto;padding:0 12px;font:inherit;font-size:14px;line-height:20px;font-weight:700;letter-spacing:0;white-space:nowrap;';
+    var tg = $('.nav-toggle', h); if (tg && tg.parentNode) tg.parentNode.insertBefore(o, tg); else ($('.post-title-meta', h) || h).appendChild(o);
+  }
   function title() {
+    if (V === 'set') outBtn();
     if (V) return; var h = $('.pr-sticky'), l = h && ($('.post-title-label', h) || $('.post-title', h)); if (!l) return;
     var w = $('[data-my-who]', h); if (!w) {
-      [].slice.call(l.childNodes).forEach(function (n) { if (n.nodeType === 3) n.nodeValue = ''; }); w = D.createElement('button'); w.type = 'button'; w.setAttribute('data-my-who', ''); w.style.cssText = 'display:inline-flex;align-items:center;gap:10px;min-width:0;border:0;background:none;padding:0;font:inherit;color:inherit;cursor:pointer;'; l.insertBefore(w, l.firstChild);
+      [].slice.call(l.childNodes).forEach(function (n) { if (n.nodeType === 3) n.nodeValue = ''; }); w = D.createElement('button'); w.type = 'button'; w.setAttribute('data-my-who', ''); w.style.cssText = 'display:inline-flex;align-items:center;gap:10px;min-width:0;max-width:100%;vertical-align:middle;border:0;background:none;padding:0;font:inherit;color:inherit;cursor:pointer;'; l.insertBefore(w, l.firstChild);
       var g = D.createElement('a'); g.className = 'pr-back'; g.href = url('set'); g.setAttribute('aria-label', '설정'); g.style.marginRight = '6px'; g.innerHTML = K.icon.gear; var tg = $('.nav-toggle', h); if (tg && tg.parentNode) tg.parentNode.insertBefore(g, tg); else ($('.post-title-meta', h) || l).appendChild(g);
       w.onclick = function () { if (!USER) signIn().catch(function () {}); else location.href = url('set'); };
     }
-    w.innerHTML = face(32) + '<span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">' + esc(USER ? nick() : '로그인') + '</span>';
+    w.innerHTML = face(32) + '<span style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">' + esc(USER ? nick() : '로그인') + '</span>';
   }
   function signed() { title(); posts(); settings(); if (V === 'move') move(MV); }
   function posts() {
@@ -609,10 +616,10 @@
   function hd(t) { return '<div role="heading" aria-level="2" style="margin:28px 0 11px;padding-left:6px;font-size:20px;line-height:28px;font-weight:700;color:#111;">' + t + '</div>'; }
   function settings() {
     var b = $('#my-set'); if (!b) return; var h = '';
-    if (USER) h += scard(['<span style="display:flex;align-items:center;gap:12px;min-width:0;">' + face(48) + '<b style="font-size:17px;line-height:26px;color:#111;overflow:hidden;text-overflow:ellipsis;">' + esc(nick()) + '</b></span>' + (ME && !ME.owner ? btn('편집', 'data-act="prof"', 'flex:none;font-size:14px;padding:6px 12px;') : '')]);
+    if (USER) h += scard(['<span style="display:flex;align-items:center;gap:12px;min-width:0;">' + face(48) + '<b style="min-width:0;font-size:17px;line-height:26px;color:#111;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">' + esc(nick()) + '</b></span>' + (ME && !ME.owner ? btn('편집', 'data-act="prof"', 'flex:none;font-size:14px;padding:6px 12px;') : '')]);
     h += '<div style="height:16px;"></div>' + scard([sname('홈 첫 화면', '홈을 열면 먼저 보이는 시장입니다. 보유 종목의 미국 · 한국 순서도 이 시장이 먼저입니다.') + sw('data-set-home', [['us', '미국'], ['kr', '한국']], homeM(), '홈 첫 화면').replace('class="mkt-tabs', 'style="flex:none;" class="mkt-tabs')]);
     var mv = K.move ? [golink('다른 기기로 옮기기', url('move'))] : [];
-    h += hd('계정') + scard(USER ? mv.concat([act('로그아웃', 'logout'), act('이 브라우저에서 모두 지우기', 'wipe', 1)], ME && !ME.owner ? [act('탈퇴하고 모든 내용 지우기', 'leave', 1)] : [], ME && ME.owner ? [act('운영 현황', 'ops')] : []) : [act('로그인', 'login')].concat(mv, act('이 브라우저에서 모두 지우기', 'wipe', 1)));
+    h += hd('계정') + scard(USER ? mv.concat([act('이 브라우저에서 모두 지우기', 'wipe', 1)], ME && !ME.owner ? [act('탈퇴하고 모든 내용 지우기', 'leave', 1)] : [], ME && ME.owner ? [act('운영 현황', 'ops')] : []) : [act('로그인', 'login')].concat(mv, act('이 브라우저에서 모두 지우기', 'wipe', 1)));
     b.innerHTML = h;
   }
   function pop(k) { var p = $('[data-mi-pop="' + k + '"]'); if (!p) { var d = D.createElement('div'); d.innerHTML = K.pops[k]; p = $('[data-mi-pop]', d); D.body.appendChild(p); } p.hidden = false; lock(true); }

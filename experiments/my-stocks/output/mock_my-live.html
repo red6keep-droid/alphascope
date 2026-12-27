@@ -1916,9 +1916,15 @@ html.as-lock, html.as-lock body { overflow: hidden; }
 .menu-items .menu-site a:active, .menu-items .menu-acc summary:active, .menu-items .menu-acc-b .nav-item:active { background: #F1F5F9; }
 .menu-items .menu-row .nav-item:active, .menu-items .menu-past:active { background: #F1F5F9; }
 .menu-items .nav-item.is-here { background: #F8FAFC; box-shadow: inset 3px 0 0 #111; font-weight: 700; }   /* 지금 보는 메뉴 — 빨강은 ▲상승과 겹쳐 안 씀 */
-.menu-items .menu-admin[hidden], .menu-items .menu-out[hidden] { display: none; }   /* 관리자 · 로그아웃 줄 — .menu-row 의 flex 가 hidden 을 이기지 않게 */
+.menu-items .menu-admin[hidden] { display: none; }   /* 관리자 줄 — .menu-row 의 flex 가 hidden 을 이기지 않게 */
 /* 로그인 · 계정 = 전체 메뉴 맨 위 왼쪽, 닫기 버튼(위 18 · 높이 32)과 같은 줄. 로그인 뒤 = 내 사진 32 원 + 별명 */
 .menu-items .menu-me { position: absolute; top: 18px; left: 20px; right: 64px; }
+.menu-items .menu-out { position: absolute; top: 18px; right: 58px; display: flex; align-items: center; justify-content: center; width: 32px; height: 32px; padding: 0; border: 1px solid #E2E8F0; border-radius: 8px; background: #fff; color: #111; cursor: pointer; }   /* 로그아웃 아이콘 = 닫기 버튼과 같은 네모 32, 그 앞 8 */
+.menu-items .menu-out[hidden] { display: none; }
+.menu-items .menu-out:hover { border-color: #111; }
+.menu-items .menu-out svg { width: 18px; height: 18px; display: block; }
+.menu-items:has(.menu-out:not([hidden])) .menu-me { right: 104px; }   /* 긴 이름이 로그아웃 아이콘에 닿지 않게 */
+@media (min-width: 1420px) { body.has-bar .menu-items .menu-out { right: 18px; } }   /* 늘 펼친 메뉴 = 닫기 버튼 없음 */
 .menu-me-btn { display: flex; align-items: center; gap: 10px; max-width: 100%; height: 32px; padding: 0; border: 0; background: none; font: inherit; font-size: 15px; line-height: 22px; font-weight: 700; color: #111; cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .menu-me-n { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .menu-me-pic { display: flex; align-items: center; justify-content: center; width: 32px; height: 32px; flex: none; border-radius: 50%; background: #F1F5F9; color: #6B7280; overflow: hidden; }
@@ -3798,14 +3804,21 @@ window.NFKit = function (K) {
     return until(function () { return W.NFBoard && W.NFBoard.me && W.NFBoard; }).then(function (b) { return b.me(); }).then(function (m) { if (USER === u) ME = m; }).catch(function () {}).then(function () { if (USER === u) signed(); }); }
   function face(z) { return ME && !ME.owner && ME.nick && W.NFBoard ? '<img src="' + esc(W.NFBoard.avatar(ME)) + '" alt="" width="' + z + '" height="' + z + '" style="flex:none;width:' + z + 'px;height:' + z + 'px;border-radius:50%;object-fit:cover;background:#F1F5F9;">' : '<span style="flex:none;display:flex;align-items:center;justify-content:center;width:' + z + 'px;height:' + z + 'px;border-radius:50%;background:#F1F5F9;color:' + NOTE + ';"><svg viewBox="0 0 24 24" width="' + Math.round(z * .62) + '" height="' + Math.round(z * .62) + '" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + K.icon.my + '</svg></span>'; }
   function nick() { return ME && ME.owner ? 'Newfact 운영자' : (ME && ME.nick) || '내 계정'; }
+  function outBtn() {   // 설정 제목 줄 오른쪽 `로그아웃` — 전체 메뉴 버튼 앞, 같은 테두리 · 같은 높이 36
+    var h = $('.pr-sticky'), o = $('[data-my-out]'); if (!h || !USER) { if (o) o.remove(); return; } if (o) return;
+    o = D.createElement('button'); o.type = 'button'; o.className = 'pr-back'; o.setAttribute('data-my-out', ''); o.setAttribute('data-act', 'logout'); o.textContent = '로그아웃';
+    o.style.cssText = 'width:auto;padding:0 12px;font:inherit;font-size:14px;line-height:20px;font-weight:700;letter-spacing:0;white-space:nowrap;';
+    var tg = $('.nav-toggle', h); if (tg && tg.parentNode) tg.parentNode.insertBefore(o, tg); else ($('.post-title-meta', h) || h).appendChild(o);
+  }
   function title() {
+    if (V === 'set') outBtn();
     if (V) return; var h = $('.pr-sticky'), l = h && ($('.post-title-label', h) || $('.post-title', h)); if (!l) return;
     var w = $('[data-my-who]', h); if (!w) {
-      [].slice.call(l.childNodes).forEach(function (n) { if (n.nodeType === 3) n.nodeValue = ''; }); w = D.createElement('button'); w.type = 'button'; w.setAttribute('data-my-who', ''); w.style.cssText = 'display:inline-flex;align-items:center;gap:10px;min-width:0;border:0;background:none;padding:0;font:inherit;color:inherit;cursor:pointer;'; l.insertBefore(w, l.firstChild);
+      [].slice.call(l.childNodes).forEach(function (n) { if (n.nodeType === 3) n.nodeValue = ''; }); w = D.createElement('button'); w.type = 'button'; w.setAttribute('data-my-who', ''); w.style.cssText = 'display:inline-flex;align-items:center;gap:10px;min-width:0;max-width:100%;vertical-align:middle;border:0;background:none;padding:0;font:inherit;color:inherit;cursor:pointer;'; l.insertBefore(w, l.firstChild);
       var g = D.createElement('a'); g.className = 'pr-back'; g.href = url('set'); g.setAttribute('aria-label', '설정'); g.style.marginRight = '6px'; g.innerHTML = K.icon.gear; var tg = $('.nav-toggle', h); if (tg && tg.parentNode) tg.parentNode.insertBefore(g, tg); else ($('.post-title-meta', h) || l).appendChild(g);
       w.onclick = function () { if (!USER) signIn().catch(function () {}); else location.href = url('set'); };
     }
-    w.innerHTML = face(32) + '<span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">' + esc(USER ? nick() : '로그인') + '</span>';
+    w.innerHTML = face(32) + '<span style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">' + esc(USER ? nick() : '로그인') + '</span>';
   }
   function signed() { title(); posts(); settings(); if (V === 'move') move(MV); }
   function posts() {
@@ -3823,10 +3836,10 @@ window.NFKit = function (K) {
   function hd(t) { return '<div role="heading" aria-level="2" style="margin:28px 0 11px;padding-left:6px;font-size:20px;line-height:28px;font-weight:700;color:#111;">' + t + '</div>'; }
   function settings() {
     var b = $('#my-set'); if (!b) return; var h = '';
-    if (USER) h += scard(['<span style="display:flex;align-items:center;gap:12px;min-width:0;">' + face(48) + '<b style="font-size:17px;line-height:26px;color:#111;overflow:hidden;text-overflow:ellipsis;">' + esc(nick()) + '</b></span>' + (ME && !ME.owner ? btn('편집', 'data-act="prof"', 'flex:none;font-size:14px;padding:6px 12px;') : '')]);
+    if (USER) h += scard(['<span style="display:flex;align-items:center;gap:12px;min-width:0;">' + face(48) + '<b style="min-width:0;font-size:17px;line-height:26px;color:#111;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">' + esc(nick()) + '</b></span>' + (ME && !ME.owner ? btn('편집', 'data-act="prof"', 'flex:none;font-size:14px;padding:6px 12px;') : '')]);
     h += '<div style="height:16px;"></div>' + scard([sname('홈 첫 화면', '홈을 열면 먼저 보이는 시장입니다. 보유 종목의 미국 · 한국 순서도 이 시장이 먼저입니다.') + sw('data-set-home', [['us', '미국'], ['kr', '한국']], homeM(), '홈 첫 화면').replace('class="mkt-tabs', 'style="flex:none;" class="mkt-tabs')]);
     var mv = K.move ? [golink('다른 기기로 옮기기', url('move'))] : [];
-    h += hd('계정') + scard(USER ? mv.concat([act('로그아웃', 'logout'), act('이 브라우저에서 모두 지우기', 'wipe', 1)], ME && !ME.owner ? [act('탈퇴하고 모든 내용 지우기', 'leave', 1)] : [], ME && ME.owner ? [act('운영 현황', 'ops')] : []) : [act('로그인', 'login')].concat(mv, act('이 브라우저에서 모두 지우기', 'wipe', 1)));
+    h += hd('계정') + scard(USER ? mv.concat([act('이 브라우저에서 모두 지우기', 'wipe', 1)], ME && !ME.owner ? [act('탈퇴하고 모든 내용 지우기', 'leave', 1)] : [], ME && ME.owner ? [act('운영 현황', 'ops')] : []) : [act('로그인', 'login')].concat(mv, act('이 브라우저에서 모두 지우기', 'wipe', 1)));
     b.innerHTML = h;
   }
   function pop(k) { var p = $('[data-mi-pop="' + k + '"]'); if (!p) { var d = D.createElement('div'); d.innerHTML = K.pops[k]; p = $('[data-mi-pop]', d); D.body.appendChild(p); } p.hidden = false; lock(true); }
@@ -6537,14 +6550,14 @@ window.NFKit = function (K) {
            블로그 주인(UID)이면 as-admin 표시 → 메뉴 맨 아래 `운영 현황` 줄 + 계정 창 버튼. 누르면 ID 토큰을 운영 Worker /fb-login 으로 POST(주소에 넣지 않음).
            주소 끝 #ops 도 표시를 남긴다(예비 입구). 로그아웃하면 두 표시를 지운다. */
         (function () {
-          var btn = document.querySelector('.menu-me-btn'), row = document.querySelector('#primary-menu .menu-admin'), outRow = document.querySelector('#primary-menu .menu-out');
+          var btn = document.querySelector('.menu-me-btn'), row = document.querySelector('#primary-menu .menu-admin'), outBtn = document.querySelector('#primary-menu .menu-out');
           var pic = btn && btn.querySelector('.menu-me-pic'), nm = btn && btn.querySelector('.menu-me-n');
           var OPS = 'https://ops.newfact.app';
           var SDK = 'https://www.gstatic.com/firebasejs/10.14.1/';
           var CFG = { apiKey: '__NF_FIREBASE_KEY__', authDomain: 'alphascope-352e9.firebaseapp.com', projectId: 'alphascope-352e9', appId: '1:143644264576:web:96972235fa5e8ac58c3e65', owner: 'u1vln4bbDgSgWQDe2F2FaNs81D43' };   /* 댓글 CFG 와 같은 공개 값 */
           function flag(k, v) { try { if (v === undefined) return localStorage.getItem(k) === '1'; if (v) localStorage.setItem(k, '1'); else localStorage.removeItem(k); } catch (e) {} return false; }
           try { if (location.hash === '#ops') { flag('as-admin', true); history.replaceState(null, '', location.pathname + location.search); } } catch (e) {}
-          function showRow() { if (row) row.hidden = !flag('as-admin'); if (outRow) outRow.hidden = !flag('as-signed'); }
+          function showRow() { if (row) row.hidden = !flag('as-admin'); if (outBtn) outBtn.hidden = !flag('as-signed'); }
           showRow();
           var fb = null, au = null, user = null, readyP = null, pop = null, from = null, hear = [];
           var ICON = pic ? pic.innerHTML : '';
@@ -6659,10 +6672,10 @@ window.NFKit = function (K) {
           })();
           /* 로그인해 둔 기기 · 관리자 표시가 있으면 미리 불러 사진 · 상태를 맞춘다 (방문자는 표시가 없어 불러오지 않는다) */
           if (flag('as-signed') || flag('as-admin')) ready().catch(function () {});
-          /* 메뉴 맨 마지막 `로그아웃` 줄 — 로그아웃한 뒤 보던 페이지를 새로 연다 */
+          /* 메뉴 닫기 버튼 앞 로그아웃 아이콘 — 로그아웃한 뒤 보던 페이지를 새로 연다 */
           var outing = false;
-          if (outRow) outRow.querySelector('a').addEventListener('click', function (ev) {
-            ev.preventDefault(); if (outing) return; outing = true;
+          if (outBtn) outBtn.addEventListener('click', function () {
+            if (outing) return; outing = true;
             ready().then(function () { return au.signOut(); }).then(function () { setUser(null); location.reload(); }).catch(function () { outing = false; });
           });
           /* 메뉴 `운영 현황` 줄 — 로그인돼 있으면 바로, 아니면 계정 창(로그인 버튼) */

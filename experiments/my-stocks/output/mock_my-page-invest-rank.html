@@ -1919,6 +1919,12 @@ html.as-lock, html.as-lock body { overflow: hidden; }
 .menu-items .menu-admin[hidden] { display: none; }   /* 관리자 줄 — .menu-row 의 flex 가 hidden 을 이기지 않게 */
 /* 로그인 · 계정 = 전체 메뉴 맨 위 왼쪽, 닫기 버튼(위 18 · 높이 32)과 같은 줄. 로그인 뒤 = 내 사진 32 원 + 별명 */
 .menu-items .menu-me { position: absolute; top: 18px; left: 20px; right: 64px; }
+.menu-items .menu-out { position: absolute; top: 18px; right: 58px; display: flex; align-items: center; justify-content: center; width: 32px; height: 32px; padding: 0; border: 1px solid #E2E8F0; border-radius: 8px; background: #fff; color: #111; cursor: pointer; }   /* 로그아웃 아이콘 = 닫기 버튼과 같은 네모 32, 그 앞 8 */
+.menu-items .menu-out[hidden] { display: none; }
+.menu-items .menu-out:hover { border-color: #111; }
+.menu-items .menu-out svg { width: 18px; height: 18px; display: block; }
+.menu-items:has(.menu-out:not([hidden])) .menu-me { right: 104px; }   /* 긴 이름이 로그아웃 아이콘에 닿지 않게 */
+@media (min-width: 1420px) { body.has-bar .menu-items .menu-out { right: 18px; } }   /* 늘 펼친 메뉴 = 닫기 버튼 없음 */
 .menu-me-btn { display: flex; align-items: center; gap: 10px; max-width: 100%; height: 32px; padding: 0; border: 0; background: none; font: inherit; font-size: 15px; line-height: 22px; font-weight: 700; color: #111; cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .menu-me-n { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .menu-me-pic { display: flex; align-items: center; justify-content: center; width: 32px; height: 32px; flex: none; border-radius: 50%; background: #F1F5F9; color: #6B7280; overflow: hidden; }
@@ -4281,14 +4287,14 @@ if(!open)box.scrollIntoView({block:'start',behavior:'smooth'});});})();</script>
            블로그 주인(UID)이면 as-admin 표시 → 메뉴 맨 아래 `운영 현황` 줄 + 계정 창 버튼. 누르면 ID 토큰을 운영 Worker /fb-login 으로 POST(주소에 넣지 않음).
            주소 끝 #ops 도 표시를 남긴다(예비 입구). 로그아웃하면 두 표시를 지운다. */
         (function () {
-          var btn = document.querySelector('.menu-me-btn'), row = document.querySelector('#primary-menu .menu-admin');
+          var btn = document.querySelector('.menu-me-btn'), row = document.querySelector('#primary-menu .menu-admin'), outBtn = document.querySelector('#primary-menu .menu-out');
           var pic = btn && btn.querySelector('.menu-me-pic'), nm = btn && btn.querySelector('.menu-me-n');
           var OPS = 'https://ops.newfact.app';
           var SDK = 'https://www.gstatic.com/firebasejs/10.14.1/';
           var CFG = { apiKey: '__NF_FIREBASE_KEY__', authDomain: 'alphascope-352e9.firebaseapp.com', projectId: 'alphascope-352e9', appId: '1:143644264576:web:96972235fa5e8ac58c3e65', owner: 'u1vln4bbDgSgWQDe2F2FaNs81D43' };   /* 댓글 CFG 와 같은 공개 값 */
           function flag(k, v) { try { if (v === undefined) return localStorage.getItem(k) === '1'; if (v) localStorage.setItem(k, '1'); else localStorage.removeItem(k); } catch (e) {} return false; }
           try { if (location.hash === '#ops') { flag('as-admin', true); history.replaceState(null, '', location.pathname + location.search); } } catch (e) {}
-          function showRow() { if (row) row.hidden = !flag('as-admin'); }
+          function showRow() { if (row) row.hidden = !flag('as-admin'); if (outBtn) outBtn.hidden = !flag('as-signed'); }
           showRow();
           var fb = null, au = null, user = null, readyP = null, pop = null, from = null, hear = [];
           var ICON = pic ? pic.innerHTML : '';
@@ -4403,6 +4409,12 @@ if(!open)box.scrollIntoView({block:'start',behavior:'smooth'});});})();</script>
           })();
           /* 로그인해 둔 기기 · 관리자 표시가 있으면 미리 불러 사진 · 상태를 맞춘다 (방문자는 표시가 없어 불러오지 않는다) */
           if (flag('as-signed') || flag('as-admin')) ready().catch(function () {});
+          /* 메뉴 닫기 버튼 앞 로그아웃 아이콘 — 로그아웃한 뒤 보던 페이지를 새로 연다 */
+          var outing = false;
+          if (outBtn) outBtn.addEventListener('click', function () {
+            if (outing) return; outing = true;
+            ready().then(function () { return au.signOut(); }).then(function () { setUser(null); location.reload(); }).catch(function () { outing = false; });
+          });
           /* 메뉴 `운영 현황` 줄 — 로그인돼 있으면 바로, 아니면 계정 창(로그인 버튼) */
           if (row) row.querySelector('a').addEventListener('click', function (ev) {
             ev.preventDefault();
@@ -4437,14 +4449,14 @@ if(!open)box.scrollIntoView({block:'start',behavior:'smooth'});});})();</script>
         if (hasBar) {
           /* 스위치: 지금 화면(aria-current)이 아닌 쪽 하나만, 국기 + 이름. 지금 화면 표시가 없으면(글 보기 등) 첫째(미국 = 홈)를 지금으로 본다 */
           /* 고른 홈 기억.
-             한국 홈을 열거나 미국 · 한국 버튼(스위치 · 서랍)을 누르면 그 시장을 브라우저에 적는다. 미국 홈(/)을 그냥 여는 것만으로는 바꾸지 않는다.
+             미국 · 한국 버튼(스위치 · 서랍)을 누르거나 MY 설정의 `홈 첫 화면` 을 고르면 그 시장을 브라우저에 적는다. 홈을 그냥 여는 것만으로는 바꾸지 않는다 — 고른 것이 열 때마다 덮어쓰이지 않게.
+             홈 화면 아이콘으로 열 때는 고른 홈으로 넘긴다(머리의 스크립트, build_theme.py).
              시장 화면이 아닌 곳(글 · 종목 · 전망)에서는 기억이 한국이면 홈으로 가는 링크(로고 · 홈으로 버튼)를 한국 홈으로, 스위치는 미국으로.
              기억을 못 읽으면(사생활 보호 창 등) 미국 홈 */
           var HOME_KEY = 'as-home-mkt';
           var homePref = ''; try { homePref = localStorage.getItem(HOME_KEY) || ''; } catch (e) {}
           function setHomePref(m) { try { localStorage.setItem(HOME_KEY, m); } catch (e) {} }
           var onBar = barLinks.filter(function (a) { return a.getAttribute('aria-current') === 'page'; })[0];
-          if (onBar && onBar.getAttribute('data-flag') === 'kr') setHomePref('kr');
           var prefBar = barLinks.filter(function (a) { return a.getAttribute('data-flag') === homePref; })[0];
           var curBar = onBar || prefBar || barLinks[0];
           if (!onBar && prefBar && prefBar !== barLinks[0]) {
