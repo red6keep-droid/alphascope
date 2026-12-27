@@ -349,6 +349,8 @@ def settle(wallet, market, day, closes, fx, orders=(), flows=(), same_day=None, 
     # 1-1. 배당 — 처음 본 배당을 적어 두고(정정 공시로 금액이 바뀌면 입금 전까지 고침), 입금할 날이 된 것을 세금을 떼고 넣는다
     book = w.setdefault("divs", [])
     for d in divs:
+        if _days(d["ex"], day) > DIV_KEEP_DAYS:     # 받은 기록을 지운 뒤 같은 배당을 다시 받지 않게
+            continue
         old = next((b for b in book if b["key"] == d["key"]), None)
         if old is None and d["ex"] <= day and d["qty"] > 0:
             pay = (dt.date.fromisoformat(d["ex"]) + dt.timedelta(days=DIV_PAY_DAYS)).isoformat()
