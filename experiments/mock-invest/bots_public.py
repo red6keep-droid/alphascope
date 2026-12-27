@@ -6,6 +6,7 @@
   bots.json 에는 독자 모의투자(브라우저 정산)의 재료도 있다 — fx = {날짜: {시장: 그 정산에 쓴 원/달러}} · div = 한국 배당 [열쇠, 코드, 배당락일, 1주당](배당결정 공시, --divs 폴더가 있을 때)
   <out>/bots/<id>.json   그 지갑의 보유 종목 · 체결된 거래(종목 이름 n · 로고 파일 lg 를 함께) · 날마다 내 돈 · 세금 · 대출
   <out>/hold/<id>.json   그 사람의 보유 종목 지갑(--hold = hold_run.py 의 상태 폴더) — 같은 꼴 + put 넣은 금액 · unit 날마다 수익률(입금은 수익으로 세지 않음). bots.json 의 hold = 이 파일이 있다는 표시
+  <out>/home.json        홈 `모의투자 순위` 카드 — 순위 화면이 처음 보이는 기간(1m)의 상위 3명 {id, n 이름, a 얼굴, m 투자법, ret}. 이름표 = texts/people.json
   <out>/how/<투자법>.html · intro/<사람>.html  투자법 · 투자자 소개 글 조각 — texts/ 폴더 그대로(만드는 곳 = my-stocks/publish_invest_page.py --texts)
 체결된 것만 싣는다 — 아직 체결되지 않은 주문은 어디에도 넣지 않는다. 화면은 이 파일만 읽는다(열쇠 = 지갑 id · 종목 코드).
 """
@@ -153,6 +154,12 @@ def build(state, data, rules, divs="", hold=False):
             "idx": _idx(boards, sorted({x["day"] for x in daily})), "rows": rows}, files
 
 
+def home(top, people):
+    """홈 카드 자료 — 체결이 있는 사람만, 순위 화면과 같은 순서."""
+    on = sorted((r for r in top["rows"] if r["n"]), key=lambda r: -r["1m"]["ret"])[:3]
+    return {"last": top["last"], "rows": [{"id": r["id"], **people[r["id"]], "ret": r["1m"]["ret"]} for r in on]}
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--state", required=True)
@@ -168,11 +175,11 @@ def main():
         top["hold"] = 1
     for d in ("bots", "hold"):
         os.makedirs(os.path.join(a.out, d), exist_ok=True)
-    for name, obj in [("bots.json", top)] + [(f"bots/{k}.json", v) for k, v in files.items()] + [(f"hold/{k}.json", v) for k, v in mine.items()]:
+    for name, obj in [("bots.json", top), ("home.json", home(top, T._load(os.path.join(HERE, "texts", "people.json"))))] + [(f"bots/{k}.json", v) for k, v in files.items()] + [(f"hold/{k}.json", v) for k, v in mine.items()]:
         with open(os.path.join(a.out, name), "w", encoding="utf-8") as f:
             json.dump(obj, f, ensure_ascii=False, separators=(",", ":"))
     shutil.copytree(os.path.join(HERE, "texts"), a.out, dirs_exist_ok=True)
-    print(f"[bots] 공개 파일 {1 + len(files) + len(mine)}개 · 기준 {top['last']}")
+    print(f"[bots] 공개 파일 {2 + len(files) + len(mine)}개 · 기준 {top['last']}")
     return 0
 
 

@@ -68,6 +68,9 @@ def text_files(dst):
     for d in ("how", "intro"):
         shutil.rmtree(os.path.join(dst, d), ignore_errors=True)
         os.makedirs(os.path.join(dst, d))
+    way = {m["id"]: m["name"] for m in doc["methods"]}
+    with open(os.path.join(dst, "people.json"), "w", encoding="utf-8") as f:   # 홈 카드(home.json) 줄의 이름 n · 얼굴 a · 투자법 m
+        json.dump({i: {"n": p["name"], "a": p["avatar"], "m": way[i]} for i, p in people.items()}, f, ensure_ascii=False, indent=0)
 
     def save(name, h, cut):
         h, n = re.subn(cut, "", h, flags=re.S)
@@ -177,7 +180,7 @@ def me_kit(mock, here):
     assert pops["fill"].count("%C%") == pops["fill"].count("%L%") == pops["fill"].count("%T%") == 1, "체결 안내 창이 어긋남"
     fxb = lambda k, lab: f'<button type="button" data-iv-fx="{k}" style="{MS.WHITE_BTN}width:100%;font-family:inherit;margin:0 0 8px;">{lab}</button>'  # noqa: E731
     tabs = "".join(dk.section(n, f'<div data-inv="{i}"></div>', tab=n, one_line=True) for i, n in ((0, "자산"), (1, "거래"), (2, "수익"), ("r", "성적표"), (3, "설정")))
-    k = {"start": '<span data-title-back="%s" data-title-back-label="순위" data-head-title="모의투자" hidden></span>' % here + start, "startBtn": btn("10억원 받고 시작하기"), "mineBtn": btn("내 모의투자"),
+    k = {"start": '<span data-title-back="%s" data-title-back-label="순위" data-head-title="모의투자" hidden></span>' % here + start, "mineBtn": btn("내 모의투자"),
          "shellMe": f'<span data-lead="1" hidden></span><span data-title-back="{here}" data-title-back-label="순위" data-head-title="모의투자" hidden></span>' + tabs,
          "first": MP.invest_first(["종목 찾아보기를 누르고 이름을 검색해 보세요.", "수량을 넣고 주문하면 장 마감 종가로 체결돼요."], 'data-iv-open="1" tabindex="0"'),
          "orderBtn": f'<button type="button" data-iv-open style="{dk.BTN_GO}display:flex;align-items:center;justify-content:center;width:100%;box-sizing:border-box;margin:0 0 8px;font-family:inherit;font-size:16px;line-height:24px;padding:11px 12px;background:#F97316;border-color:#F97316;color:#fff;">종목 찾아 주문하기</button>',
