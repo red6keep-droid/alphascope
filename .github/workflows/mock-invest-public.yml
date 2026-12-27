@@ -1,7 +1,7 @@
 name: Mock Invest Public (모의투자 순위 공개 파일)
 
 # Newfact 가상 투자자 30명의 순위 · 보유 종목 · 체결된 거래 → 공개 브랜치 quick-bots (화면 = /p/invest.html).
-# 30명 정산(mock-invest.yml)이 끝나면 이어서 돈다. 지갑(trial30)이 지난번 올린 것과 같으면 재료를 받지 않고 끝난다.
+# 30명 정산(mock-invest.yml)이 끝나면 이어서 돈다. 지갑(trial30)이 지난번 올린 것과 같으면 재료를 받지 않고 끝난다(손으로 돌리면 늘 새로 올린다).
 # 읽기만 = 비공개 bots-state · 공개 quick-kr · quick-us. 쓰기 = quick-bots 하나(이력 없이 통째로). AI 0 · 바깥 수집 0 · Blogger 0 · gh-pages 0.
 
 on:
@@ -42,7 +42,7 @@ jobs:
           OLD=$(git fetch -q --depth 1 origin quick-bots 2>/dev/null && git show FETCH_HEAD:version.json | python3 -c "import json,sys;print(json.load(sys.stdin).get('mark',''))" || true)
           echo "지갑 $MARK · 올린 것 ${OLD:-없음}"
           echo "mark=$MARK" >> "$GITHUB_OUTPUT"
-          [ "$MARK" = "$OLD" ] && echo "new=" >> "$GITHUB_OUTPUT" || echo "new=1" >> "$GITHUB_OUTPUT"
+          [ "$MARK" = "$OLD" ] && [ "$GITHUB_EVENT_NAME" != workflow_dispatch ] && echo "new=" >> "$GITHUB_OUTPUT" || echo "new=1" >> "$GITHUB_OUTPUT"
 
       - name: Publish quick-bots (no history)
         if: steps.state.outputs.new != ''

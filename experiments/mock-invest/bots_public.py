@@ -49,7 +49,7 @@ def _bench_px(board, key):
 def _bench_ret(board, key, start, end):
     """지수의 start 뒤 첫 값 → end 까지 수익률. 재료가 없으면 None."""
     win = [p for d, p in _bench_px(board, key) if (start or "") <= d <= end]
-    return round(win[-1] / win[0] - 1, 4) if len(win) > 1 else None
+    return round(win[-1] / win[0] - 1, 6) if len(win) > 1 else None
 
 
 def _stocks(data):
@@ -94,13 +94,13 @@ def build(state, data, rules):
             before = [x for x in mine if x["day"] < start]
             base = before[-1]["equity"] if before else SEED
             st = S.stats(win, base)
-            per[key] = {"from": start, "ret": round(st["ret"], 4), "worst": round(st["worst"], 4),
+            per[key] = {"from": start, "ret": round(st["ret"], 6), "worst": round(st["worst"], 4),
                         "top_w": round(st["top_w"], 4), "lev": round(st["lev"], 4)}
         rows.append({"id": wid, "name": names.get(wid, ""), "start": w["start"], "end": w["end"],
                      "equity": mine[-1]["equity"],
                      "n": sum(1 for x in records if x["id"] == wid and x["kind"] in TRADES), **per})
         pos = [{"t": c, "m": p["mkt"], **stocks.get((p["mkt"], c), {}), "qty": p["qty"], "avg": round(p["avg"], 2), "last": p["last"], "day": p["last_day"],
-                "since": p.get("day0"), "ret": round(p["last"] / p["avg"] - 1, 4),
+                "since": p.get("day0"), "ret": round(p["last"] / p["avg"] - 1, 6),
                 "krw": round(p["qty"] * p["last"] * (fx if p["mkt"] == "us" else 1))} for c, p in w["pos"].items()]
         rec = [x for x in records if x["id"] == wid]
         days_eq = {}
