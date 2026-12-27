@@ -1,6 +1,8 @@
 """재료 장부 읽기 — 대상(종목) · 날짜로 우리 기록에서 재료 줄을 꺼낸다. 읽기만 · AI 0 · 새 수집 0.
 
-    python experiments/cause_ledger.py NVDA 2026-12-16 2026-12-24
+    python experiments/cause_ledger.py NVDA 2026-12-16 2026-12-24     # 종목
+    python experiments/cause_ledger.py SMH 2026-12-16 2026-12-24      # 업종(분류표의 업종 · 세부 업종 코드)
+    python experiments/cause_ledger.py us 2026-12-16 2026-12-24       # 미국 시장
 
 읽는 기록(상태 저장소 브랜치, state_git 으로 체크아웃 없이):
   판정   cause-records  records/cause/us            — 가격 원인 판정 기록부 줄(판정 · 원인 · 재료 방향 · 떨어진 후보)
@@ -135,18 +137,63 @@ def brokers(sym, d0, d1, root=None):
 
 
 def people(sym, d0, d1, root=None):
-    """인물 발언 기록 가운데 그 종목이 붙은 줄 — 나온 때 = 기사가 나온 시각(published), 없으면 기록 날짜. n_sym = 그 글에 붙은 종목 수."""
+    """인물 발언 기록 가운데 그 대상의 줄 — 종목 = 종목 칸에 있음 · 업종 = 업종 칸에 그 업종 · 시장(미국) = 종목도 업종도 붙지 않은 줄.
+    나온 때 = 기사가 나온 시각(published), 없으면 기록 날짜. n_sym = 그 글에 붙은 종목 수."""
+    tg = target(sym)
+    hit = {"종목": lambda r: sym in (r.get("symbols") or []),
+           "업종": lambda r: any(x in (r.get("sectors") or []) for x in PEOPLE_SECTOR.get(sym, ())),
+           "시장": lambda r: tg["key"] == "us" and not r.get("symbols") and not [x for x in r.get("sectors") or [] if x != "Broad Market"]}[tg["kind"]]
     out = []
     for y in sorted({d0[:4], d1[:4]}):
         for r in state_git.jsonl(PEOPLE.format(y=y), root):
-            if sym not in (r.get("symbols") or []) or not r.get("date"):
+            if not r.get("date") or not hit(r):
                 continue
             at = r.get("published") or r["date"]
             day = trade_day(at)
             if d0 <= day <= d1:
                 out.append({"kind": "발언", "sym": sym, "at": at, "day": day, "text": f"{r.get('speaker_ko')} · {r.get('title')}", "dir": DIR.get(r.get("direction")),
-                            "how": r.get("subtopic") or r.get("topic"), "id": f"people/{r['date']}/{r.get('id')}", "speaker": r.get("speaker_ko"), "n_sym": len(r["symbols"]), "url": r.get("url"), "headline_ko": r.get("headline_ko")})
+                            "how": r.get("subtopic") or r.get("topic"), "id": f"people/{r['date']}/{r.get('id')}", "speaker": r.get("speaker_ko"), "n_sym": len(r.get("symbols") or []), "url": r.get("url"), "headline_ko": r.get("headline_ko")})
     return out
+
+
+# 대상 열쇠 표 — 기록마다 대상을 적는 꼴이 다르다(기사 제목 = 자유 글 `who` · 방송 = 범위 + 종목 + 주제 이름 · 발언 = 범위 + 업종 이름 + 종목).
+MARKET_WHO = {"us": ("미국 증시", "뉴욕증시", "뉴욕 증시", "미국 경제", "미국 시장", "월가", "나스닥", "S&P500", "S&P 500", "다우", "미국 국채")}   # 이 이름이면 그 시장
+WIDE_WHO = ("시장", "증시", "금융시장", "무역", "경제", "글로벌 증시", "세계 경제", "투자자")   # 어느 나라인지 이름만으로는 모르는 넓은 대상 — 제목에 그 나라 말이 있을 때만
+MARKET_HINT = {"us": re.compile(r"美|미국|트럼프|연준|Fed|FOMC|뉴욕|월가|미·중|미중|백악관|나스닥|S&P")}
+PEOPLE_SECTOR = {"SMH": ("Semiconductor",)}   # 인물 발언 기록의 업종 이름(영어) → 우리 업종
+
+
+def target(key, names=None):
+    """대상 열쇠 → 읽는 표 {kind: 시장 · 업종 · 종목, key, names, words}. `us` = 미국 시장 · 분류표(taxonomy)의 업종 · 세부 업종 코드 = 업종 · 그 밖 = 종목.
+    names = 기록이 그 종목을 부르는 이름들(없으면 이름표의 한글 이름) · words = 업종을 가리키는 낱말(분류표 이름 + 방송 업종 낱말표에서 같은 이름으로 가는 낱말)."""
+    import taxonomy
+    if key in MARKET_WHO:
+        return {"kind": "시장", "key": key, "names": MARKET_WHO[key], "words": ()}
+    sub = {**{k: v for k, v in taxonomy.SECTORS.items()}, **{k: v[0] for k, v in taxonomy.RECORD_SUBS.items()}}
+    if key in sub:
+        import media_feed
+        name = sub[key]
+        return {"kind": "업종", "key": key, "names": (name,), "words": tuple(dict.fromkeys([name] + [w for w, g in media_feed.SECTOR_WORDS if g == name]))}
+    if names is None:
+        import design_kit
+        names = [n for n in [design_kit.names_label(key)] if n]
+    return {"kind": "종목", "key": key, "names": tuple(names), "words": ()}
+
+
+def _stock_names():
+    """이름표의 모든 종목 이름 — 업종 낱말이 든 회사 이름(한미반도체)을 업종 대상으로 읽지 않으려고."""
+    import design_kit
+    return {design_kit.names_label(k) for k in design_kit.names_keys()} - {None}
+
+
+def who_hits(tg, who, title="", stocks=()):
+    """기사 제목의 대상 글(who)이 그 대상을 가리키는가. 종목 = 이름이 같음 · 업종 = 업종 낱말이 들었고 회사 이름이 아님 · 시장 = 그 시장 이름이거나, 넓은 대상이면서 제목에 그 나라 말이 있음."""
+    who = (who or "").strip()
+    if tg["kind"] == "종목":
+        return who in tg["names"]
+    if tg["kind"] == "업종":
+        return any(w in who for w in tg["words"]) and who not in stocks
+    return who in tg["names"] or (who in WIDE_WHO and bool(MARKET_HINT[tg["key"]].search(title or "")))
 
 
 def headlines(root=None):
@@ -183,14 +230,13 @@ def _merge(items, skip=()):
 
 
 def articles(sym, d0, d1, root=None, names=None):
-    """기사 제목 가운데 그 종목에 방향이 붙은 것 — 일 이름(event)마다 한 줄, 낱말이 둘 이상 겹치는 일은 합친다. names = 기록이 그 종목을 부르는 이름들(없으면 이름표의 한글 이름).
+    """기사 제목 가운데 그 대상(종목 · 업종 코드 · `us`)에 방향이 붙은 것 — 일 이름(event)마다 한 줄, 낱말이 둘 이상 겹치는 일은 합친다. 대상을 가리는 법 = who_hits.
     text = 가장 먼저 나온 일 이름, dir = 제목들의 쪽이 갈리면 None(how 에 `갈림`). 고르지 않는다 — outlets(보도한 곳) · titles(제목 수) · line(재료 줄)은 사실로 붙인다."""
-    if names is None:
-        import design_kit
-        names = [n for n in [design_kit.names_label(sym)] if n]
+    tg = target(sym, names)
+    names, stocks = tg["names"] + tg["words"], _stock_names() if tg["kind"] == "업종" else ()
     ev = {}
     for h in headlines(root):
-        ds = {q.get("dir") for q in h.get("dirs") or [] if (q.get("who") or "").strip() in names}
+        ds = {q.get("dir") for q in h.get("dirs") or [] if who_hits(tg, q.get("who"), h.get("title"), stocks)}
         if not ds:
             continue
         at = h["publishedAt"]
@@ -212,11 +258,16 @@ def articles(sym, d0, d1, root=None, names=None):
 
 
 def broadcasts(sym, d0, d1, root=None):
-    """방송 주제 기록 가운데 그 종목이 붙은 줄 — 같은 거래일 · 같은 쪽에서 주제 이름의 낱말이 둘 이상 겹치면 한 줄. text = 우리 분류가 붙인 주제 이름(subtopic), 나온 때 = 영상이 올라온 시각."""
+    """방송 주제 기록 가운데 그 대상의 줄 — 종목 = 종목 칸에 있음 · 업종 = 범위가 업종이고 주제 이름에 업종 낱말이 있음 · 시장 = 범위가 시장이고 그 나라.
+    같은 거래일 · 같은 쪽에서 주제 이름의 낱말이 둘 이상 겹치면 한 줄. text = 우리 분류가 붙인 주제 이름(subtopic), 나온 때 = 영상이 올라온 시각."""
+    tg = target(sym)
+    hit = {"종목": lambda r: sym in (r.get("symbols") or []),
+           "업종": lambda r: r.get("scope") == "sector" and any(w in (r.get("subtopic") or "") for w in tg["words"]),
+           "시장": lambda r: r.get("scope") == "market" and (r.get("country") or "").lower() == tg["key"]}[tg["kind"]]
     items = []
     for y in sorted({d0[:4], d1[:4]}):
         for r in state_git.jsonl(MEDIA.format(y=y), root):
-            if sym not in (r.get("symbols") or []) or not r.get("published"):
+            if not r.get("published") or not hit(r):
                 continue
             day = trade_day(r["published"])
             if d0 <= day <= d1:
