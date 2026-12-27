@@ -3686,11 +3686,11 @@ window.NFKit = function (K) {
       '<textarea data-memo rows="2" maxlength="200" placeholder="' + (side === 'buy' ? '예: 다음 실적 발표 전까지 들고 간다' : '예: 적어 둔 이유가 더는 맞지 않는다') + '" style="display:block;width:100%;box-sizing:border-box;padding:10px 12px;border:1px solid #CBD5E1;border-radius:8px;font:inherit;font-size:16px;line-height:24px;color:#111;background:#fff;resize:vertical;"></textarea>';
   }
   function panel(x) {
-    var c = x.m === 'us' ? '$' : '원', U = ' data-u="' + (x.m === 'us' ? 'usd' : 'won') + '"', Q = ' data-u="qty"', g = function () { return two(inp('목표가 (' + c + ') (선택)', 'data-g' + U, fnum(x.m, x.g), c) + inp('예상 손절가 (' + c + ') (선택)', 'data-s' + U, fnum(x.m, x.s), c), 10); }, h;
+    var c = x.m === 'us' ? '$' : '원', U = ' data-u="' + (x.m === 'us' ? 'usd' : 'won') + '"', Q = ' data-u="qty"', h;
     if (OPEN.slice(0, 3) === 'del') return '<span style="display:block;padding:0 12px 16px;"><span style="display:block;font-size:15px;line-height:22px;color:#333;margin:0 0 8px;white-space:normal;">' + esc(name(x)) + '을(를) 보유 종목에서 삭제할까요?</span>' + two(btn('취소', 'data-x', 'color:' + NOTE + ';font-weight:400;') + btn('삭제', 'data-del', 'border-color:var(--accent);color:var(--accent);')) + '</span>';
-    if (SEG === 'buy') h = two(inp('매수 수량 (주)', 'data-q' + Q, '', '주') + inp('매수 가격 (' + c + ')', 'data-p' + U, '', c)) + hint('', ' data-pv').replace('margin:8px 0 0;', 'margin:8px 0 0;text-align:right;') + g() + memo('buy');
+    if (SEG === 'buy') h = two(inp('매수 수량 (주)', 'data-q' + Q, '', '주') + inp('매수 가격 (' + c + ')', 'data-p' + U, '', c)) + hint('', ' data-pv').replace('margin:8px 0 0;', 'margin:8px 0 0;text-align:right;') + memo('buy');
     else if (SEG === 'sell') h = two(inp('매도 수량 (주)', 'data-q' + Q, '', '주') + inp('매도 가격 (' + c + ')', 'data-p' + U, fnum(x.m, (row(x) || {}).p), c)) + hint('수량만 줄고 평균 매수가는 그대로입니다.') + memo('sell');   // 매도 가격 = 마지막 종가가 먼저 적혀 있고 고칠 수 있다
-    else h = two(inp('수량 (주)', 'data-q' + Q, qty(x.q)) + inp('평균 매수가 (' + c + ')', 'data-p' + U, fnum(x.m, x.a))) + g() + hint('증권사 앱에 보이는 숫자를 그대로 적으면 됩니다.');
+    else h = two(inp('지금 수량 (주)', 'data-q' + Q, qty(x.q)) + inp('지금 평균 매수가 (' + c + ')', 'data-p' + U, fnum(x.m, x.a))) + two(inp('목표가 (' + c + ') (선택)', 'data-g' + U, fnum(x.m, x.g), c) + inp('예상 손절가 (' + c + ') (선택)', 'data-s' + U, fnum(x.m, x.s), c), 10) + hint('증권사 앱에 보이는 숫자를 그대로 적으면 됩니다.');
     return '<span style="display:block;padding:0 12px 16px;white-space:normal;">' + (SEG === 'set' ? '' : '<span class="seg-row sl-joined" role="tablist" style="display:flex;margin:0 0 10px;">' + [['buy', '추가 매수'], ['sell', '매도']].map(function (s) { return '<button class="seg" type="button" role="tab" data-ms-seg="' + s[0] + '" aria-selected="' + (s[0] === SEG) + '">' + s[1] + '</button>'; }).join('') + '</span>') + h + two(btn('취소', 'data-x', 'color:' + NOTE + ';font-weight:400;') + btn('저장', 'data-ok', 'border-color:#111;'), 10) + '</span>';
   }
   function ib(g, l, at) { return '<button type="button" ' + at + ' aria-label="' + l + '" title="' + l + '" style="' + K.iconBtn + 'padding:0;">' + g + '</button>'; }
@@ -3719,16 +3719,14 @@ window.NFKit = function (K) {
       H.h = H.h.filter(function (h) { return h !== x; }); done(m, '삭제했습니다'); return;
     }
     if (e.target.closest('[data-ok]') && x) {
-      var qi = $('[data-q]', b), pi = $('[data-p]', b), q = num(qi.value), p = num(pi.value), w = $('[data-ms-why][aria-pressed="true"]', b), n = $('[data-memo]', b), gi = $('[data-g]', b), si = $('[data-s]', b), goal = SEG === 'buy' && !qi.value.trim() && !pi.value.trim() && gi && (num(gi.value) !== num(fnum(m, x.g)) || num(si.value) !== num(fnum(m, x.s)));
+      var qi = $('[data-q]', b), pi = $('[data-p]', b), q = num(qi.value), p = num(pi.value), w = $('[data-ms-why][aria-pressed="true"]', b), n = $('[data-memo]', b), gi = $('[data-g]', b), si = $('[data-s]', b);
       w = w ? w.getAttribute('data-ms-why') : ''; n = n ? n.value.trim() : '';
-      if (!goal) {
-        if (!(q > 0)) { qi.style.borderColor = UP; qi.focus(); toast('수량을 적어 주세요'); return; }
-        if (!(p > 0)) { pi.style.borderColor = UP; pi.focus(); toast('가격을 적어 주세요'); return; }
-        if (SEG === 'sell' && q > x.q + 1e-9) { qi.style.borderColor = UP; qi.focus(); toast('가진 수량은 ' + qty(x.q) + '주입니다'); return; }
-        if (SEG === 'buy') buyMore(x, q, p, w, n);
-        else if (SEG === 'sell') { var rq = Math.round((x.q - q) * 1e6) / 1e6; note('sell', x, { q: q, p: p, pa: x.a, rq: rq, ra: x.a, w: w, n: n }); cashMove(m, q * p); x.q = rq; x.u = Date.now(); if (rq <= 0) H.h = H.h.filter(function (h) { return h !== x; }); }
-        else { var avg = num(fnum(m, x.a)) === p ? x.a : p; if (q !== x.q || avg !== x.a) { x.q = q; x.a = avg; x.u = Date.now(); note('set', x, { rq: q, ra: avg }); } }
-      }
+      if (!(q > 0)) { qi.style.borderColor = UP; qi.focus(); toast('수량을 적어 주세요'); return; }
+      if (!(p > 0)) { pi.style.borderColor = UP; pi.focus(); toast('가격을 적어 주세요'); return; }
+      if (SEG === 'sell' && q > x.q + 1e-9) { qi.style.borderColor = UP; qi.focus(); toast('가진 수량은 ' + qty(x.q) + '주입니다'); return; }
+      if (SEG === 'buy') buyMore(x, q, p, w, n);
+      else if (SEG === 'sell') { var rq = Math.round((x.q - q) * 1e6) / 1e6; note('sell', x, { q: q, p: p, pa: x.a, rq: rq, ra: x.a, w: w, n: n }); cashMove(m, q * p); x.q = rq; x.u = Date.now(); if (rq <= 0) H.h = H.h.filter(function (h) { return h !== x; }); }
+      else { var avg = num(fnum(m, x.a)) === p ? x.a : p; if (q !== x.q || avg !== x.a) { x.q = q; x.a = avg; x.u = Date.now(); note('set', x, { rq: q, ra: avg }); } }
       if (gi) { x.g = num(gi.value); x.s = num(si.value); }
       done(m, '저장했습니다');
     }
