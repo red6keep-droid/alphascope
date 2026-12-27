@@ -35,6 +35,10 @@ BROKER = "state/nvda-state:experiments/nvda-report/output/state/radar/records/br
 PEOPLE = "state/radar-state:experiments/people-radar/output/state/records/issues/{y}.jsonl"
 MEDIA = "state/media-state:experiments/media-daily/output/state/records/issues/{y}.jsonl"
 HEADLINES = ("state/kr-facts", "kr/raw/headlines")
+RADAR = "state/nvda-state:experiments/nvda-report/output/state/radar/records/"
+VALUES = "state/report-state:experiments/daily-report/output/state/records/values/daily/{ym}.jsonl"
+US_NEWS = ("state/news-records", "records/{kind}/{y}")
+KR_BROKER = "state/broker-reports:claims/{ym}.jsonl"
 DIR = {"positive": "▲", "negative": "▼", "neutral": None, "up": "▲", "down": "▼", "bullish": "▲", "bearish": "▼"}
 _HL = {}   # {저장소: 기사 제목 목록} — 회차 파일이 백 개가 넘어 한 실행에 한 번만 읽는다
 
@@ -253,7 +257,7 @@ def articles(sym, d0, d1, root=None, names=None):
         first = g[0]
         out.append({"kind": "뉴스", "sym": sym, "at": first["at"], "day": first["day"], "text": first["name"], "dir": first["dir"], "how": "갈림" if first["split"] else hs[0][2].get("map_line"),
                     "id": hs[0][2]["url"], "line": hs[0][2].get("map_line"), "title": hs[0][2]["title"], "events": [it["name"] for it in g],
-                    "outlets": sorted({h.get("outlet") for _, _, h in hs if h.get("outlet")}), "titles": len(hs)})
+                    "outlets": sorted({h.get("outlet") for _, _, h in hs if h.get("outlet")}), "titles": len(hs), "ats": [a for a, _, _ in hs]})
     return out
 
 
@@ -277,13 +281,263 @@ def broadcasts(sym, d0, d1, root=None):
         first = g[0]
         out.append({"kind": "방송", "sym": sym, "at": first["at"], "day": first["day"], "text": first["name"], "dir": first["dir"], "how": first["r"].get("map_line"),
                     "id": f"media/{first['r'].get('id')}", "line": first["r"].get("map_line"), "scope": first["r"].get("scope"), "topics": [it["name"] for it in g],
-                    "channels": sorted({it["r"].get("channel") for it in g if it["r"].get("channel")}), "videos": len({str(it["r"].get("id")).split("/")[0] for it in g})})
+                    "channels": sorted({it["r"].get("channel") for it in g if it["r"].get("channel")}), "videos": len({str(it["r"].get("id")).split("/")[0] for it in g}), "ats": [it["at"] for it in g]})
     return out
 
 
+def _seen(date):
+    """우리 실행이 그 값을 적은 날(한국 날짜) → 나온 때. 값 기록은 한국 아침 실행이 적는다 — 미국으로는 앞날 장 마감 뒤라 그날(한국 날짜와 같은 날) 거래일이 받는다."""
+    return f"{date}T07:00:00+09:00"
+
+
+NOT_MEMBER = {"SMH": ("FSLR",)}   # 분류는 그 업종이지만 하는 일이 달라 빼는 종목(퍼스트솔라 = 태양광)
+MORE_MEMBER = {"SMH": {"subs": ("반도체 소재",), "syms": ("TSM", "ASML")}}   # 그 업종 ETF 가 함께 담는 세부 업종 · 이름표에 없는 해외 회사
+
+
+def members(key):
+    """업종 열쇠 → 소속 종목 기호들(종목 이름표 ref/quick_ref.json 의 업종 · 세부 업종 이름이 같은 것). 업종이 아니면 빈 목록."""
+    tg = target(key)
+    if tg["kind"] != "업종":
+        return []
+    us = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "ref", "quick_ref.json"), encoding="utf-8"))["us"]
+    more = MORE_MEMBER.get(key, {})
+    names = (tg["names"][0],) + tuple(more.get("subs", ()))
+    return sorted({s for s, v in us.items() if (v.get("sub") in names or v.get("sector") in names) and s not in NOT_MEMBER.get(key, ())} | set(more.get("syms", ())))
+
+
+def sector_of(sym):
+    """종목 → 그 종목이 든 업종 열쇠들(세부 업종 먼저). 분류표에 열쇠가 있는 것만."""
+    import taxonomy
+    us = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "ref", "quick_ref.json"), encoding="utf-8"))["us"]
+    v = us.get(sym) or {}
+    sub = {name[0]: k for k, name in taxonomy.RECORD_SUBS.items()}
+    sec = {name: k for k, name in taxonomy.SECTORS.items()}
+    return [k for k in (sub.get(v.get("sub")), sec.get(v.get("sector"))) if k]
+
+
+# 그날 값(시장) — 기록 이름 → (카드 라벨, 재료 줄, 값이 오르면 어느 쪽, 받는 날 읽는 법). 방향 = 재료 지도 8절의 상식 규칙. 없는 이름(지수 · 변동성 = 가격 그 자체, 분기 자금 순환)은 읽지 않는다.
+#   받는 날: seen = 우리가 적은 날 · before = 적은 날의 앞날(미국 아침에 발표되는 달 지표) · own = 값이 가리키는 날(날마다 나오는 시세)
+VALUE_RULE = {
+    "cftc/sp500": ("수급", "C⑨-1", "▲", "seen"), "cftc/nasdaq": ("수급", "C⑨-1", "▲", "seen"),
+    "fred/hy_spread": ("증시 데이터", "C⑫", "▼", "own"), "fred/ig_spread": ("증시 데이터", "C⑫", "▼", "own"), "fred/baa_10y": ("증시 데이터", "C⑫", "▼", "own"),
+    "fred/philly_mfg": ("경제 지표", "B3-2a", "▲", "before"), "fred/ny_mfg": ("경제 지표", "B3-2a", "▲", "before"),
+    "fred/dallas_mfg": ("경제 지표", "B3-2a", "▲", "before"), "fred/dallas_svc": ("경제 지표", "B3-2a", "▲", "before"),
+    "fred/cfnai": ("경제 지표", "B2-1", None, "before"), "macro/claims": ("경제 지표", "B2-1", None, "before"), "macro/claims_cont": ("경제 지표", "B2-1", None, "before"),
+    "macro/cpi": ("경제 지표", "B2-1", None, "before"), "macro/unemployment_rate": ("경제 지표", "B2-1", None, "before"),
+    "macro/us10y": ("증시 데이터", "B2-4", None, "own"), "macro/us2y": ("증시 데이터", "B2-4", None, "own"), "macro/fed_funds": ("증시 데이터", "B2-2", None, "own"),
+}
+VALUE_WHY = {"B2-1": "함께 정함(시장의 걱정 기록 없음)", "B2-4": "대상마다 반대", "B2-2": "예상 대비 기록 없음"}
+
+
+def values(key, d0, d1, root=None):
+    """미국 시장의 그날 값 기록(선물 잔고 · 가산금리 · 지역 제조업 조사 · 달 지표 · 금리) 가운데 값이 바뀐 줄 — 기록이 바뀐 것만 적으므로 줄 하나가 바뀜 하나.
+    kind = 카드 라벨(수급 · 경제 지표 · 증시 데이터) · rec = 기록 이름 · now · prev = 값. 방향은 VALUE_RULE(지도 8절) — 규칙이 없는 줄은 dir None, how 에 까닭."""
+    if target(key)["kind"] != "시장":
+        return []
+    out, seen = [], set()
+    for r in _rows(VALUES, d0, d1, root):
+        rule, v = VALUE_RULE.get(r.get("id")), r.get("v") or {}
+        now, prev = (v.get("net"), v.get("prev")) if "net" in v else (v.get("value"), v.get("prev"))
+        if not rule or now is None or prev is None or now == prev or (r["id"], v.get("date")) in seen:
+            continue
+        seen.add((r["id"], v.get("date")))
+        label, line, up, when = rule
+        at = _seen(r["date"]) if when == "seen" else (dt.date.fromisoformat(r["date"]) - dt.timedelta(days=1)).isoformat() if when == "before" else v.get("date")
+        day = trade_day(at)
+        if not (d0 <= day <= d1):
+            continue
+        dr = None if up is None else up if now > prev else ("▼" if up == "▲" else "▲")
+        out.append({"kind": label, "sym": key, "at": at, "day": day, "text": f"{v.get('name') or r['id']} {prev} → {now}", "dir": dr, "how": "값 변화" if dr else VALUE_WHY.get(line),
+                    "id": f"{r['id']}/{v.get('date')}", "line": line, "rec": r["id"], "now": now, "prev": prev, "asof": v.get("date"), "prev_asof": v.get("prev_date")})
+    return out
+
+
+def flows(key, d0, d1, root=None):   # 공용과 다른 일: 우리 기록(돈의 흐름)에서 ETF 순유입 부호가 바뀐 날만 읽는다 — 공용은 한국 투자자 매매를 새로 받아 계산한다
+    """돈의 흐름 기록(ETF 순유입) 가운데 5거래일 순유입의 부호가 바뀐 날 — 시장 = SPY · 업종 = 그 업종 ETF(발행 좌수를 받는 것만). 들어옴 ▲ · 빠짐 ▼(지도 C⑩-2)."""
+    tg = target(key)
+    etf = {"시장": "SPY" if key == "us" else None, "업종": key}.get(tg["kind"])
+    if not etf:
+        return []
+    out, last = [], None
+    for y in sorted({d0[:4], d1[:4]}):
+        for r in state_git.jsonl(RADAR + f"flows/{y}.jsonl", root):
+            f = r.get("fund") or {}
+            if r.get("target") != etf or f.get("flow5_pct") is None or (last and f.get("as_of") == last[0]):
+                continue
+            prev, last = last, (f.get("as_of"), f["flow5_pct"])
+            day = trade_day(_seen(r["date"]))
+            if prev and (prev[1] > 0) != (f["flow5_pct"] > 0) and d0 <= day <= d1:
+                out.append({"kind": "수급", "sym": key, "at": _seen(r["date"]), "day": day, "text": f"{etf} 5거래일 순유입 {prev[1]}% → {f['flow5_pct']}%", "dir": "▲" if f["flow5_pct"] > 0 else "▼",
+                            "how": "순유입 부호 바뀜", "id": f"flow/{etf}/{f.get('as_of')}", "line": "C⑩-2", "rec": f"flow/{etf}", "now": f["flow5_pct"], "prev": prev[1], "asof": f.get("as_of")})
+    return out
+
+
+def _stock_value_rows(sym, d0, d1, root=None):
+    """종목 값 기록의 공매도 잔고 · 이익 예상 줄 가운데 값이 바뀐 것(앞 달 d0 앞 줄과도 견준다)."""
+    out, eps, shorts = [], None, set()
+    for r in _rows(RADAR + "values/radar/{ym}.jsonl", (dt.date.fromisoformat(d0) - dt.timedelta(days=25)).isoformat(), d1, root):
+        if r.get("id") not in (f"detail/{sym}/short", f"detail/{sym}/eps"):
+            continue
+        v = (r.get("v") or {}).get("v") or {}
+        day = trade_day(_seen(r["date"]))
+        if r["id"].endswith("/short"):
+            if v.get("asof") in shorts or not v.get("shares") or not v.get("prior"):
+                continue
+            shorts.add(v["asof"])
+            if d0 <= day <= d1 and v["shares"] != v["prior"]:
+                out.append({"kind": "수급", "sym": sym, "at": _seen(r["date"]), "day": day, "text": f"공매도 잔고 {v['prior']:,}주 → {v['shares']:,}주", "dir": "▼" if v["shares"] > v["prior"] else "▲", "how": "값 변화",
+                            "id": f"short/{sym}/{v['asof']}", "line": "C⑨", "rec": "short", "now": v["shares"], "prev": v["prior"], "asof": v["asof"], "prev_asof": v.get("prior_asof")})
+        elif v.get("current") is not None:
+            if eps is not None and v["current"] != eps and d0 <= day <= d1:
+                out.append({"kind": "증권사", "sym": sym, "at": _seen(r["date"]), "day": day, "text": f"올해 주당순이익 예상 평균 {eps} → {v['current']}", "dir": "▲" if v["current"] > eps else "▼", "how": "값 변화",
+                            "id": f"eps/{sym}/{r['date']}", "line": "A1-2", "rec": "eps", "now": v["current"], "prev": eps})
+            eps = v["current"]
+    return out
+
+
+STATE_KEYS = {"sector_flow": ("수급", "C⑩-2", "업종"), "biz_work": ("경제 지표", "B3-2b", "업종"), "biz_work2": ("경제 지표", "B3-2b", "업종"), "biz_money": ("경제 지표", "B3-2c", "업종"),
+              "revenue": ("실적", "A1-4", "종목")}   # 종목 카드 판정 가운데 일어난 일로 읽을 것 — (카드 라벨, 재료 줄, 어느 층의 값인가). 공매도 · 이익 예상은 값 기록에서 읽는다
+
+
+def states(key, d0, d1, root=None):
+    """종목 카드 판정 기록에서 판정 낱말이 바뀐 날 — 종목 = 그 종목의 줄(업계 줄은 layer `업종`) · 업종 = 소속 종목 하나의 업계 줄(업계 줄은 소속 종목이 모두 같다). 방향 = 판정 방향(지도 8절 다섯째 갈래)."""
+    tg = target(key)
+    recs = [r for y in sorted({d0[:4], d1[:4]}) for r in state_git.jsonl(RADAR + f"verdicts/{y}.jsonl", root)]
+    have = {r.get("sym") for r in recs}
+    sym = key if tg["kind"] == "종목" else next((m for m in members(key) if m in have), None) if tg["kind"] == "업종" else None
+    if not sym:
+        return []
+    out, last = [], {}
+    for _ in (1,):
+        for r in recs:
+            k = str(r.get("id", "")).split("/")[-1]
+            if r.get("sym") != sym or k not in STATE_KEYS or str(r.get("id")).count("/") != 1:
+                continue
+            label, line, layer = STATE_KEYS[k]
+            prev, last[k] = last.get(k), r.get("state")
+            if tg["kind"] == "업종" and layer != "업종":
+                continue
+            day = trade_day(_seen(r["date"]))
+            if prev is not None and prev != r.get("state") and d0 <= day <= d1:
+                dr, how = mm.verdict_dir(r)
+                out.append({"kind": label, "sym": key, "at": _seen(r["date"]), "day": day, "text": f"{r.get('card')} {prev} → {r.get('state')}", "dir": dr, "how": "판정 방향", "id": f"state/{sym}/{k}/{r['date']}",
+                            "line": line, "rec": k, "card": r.get("card"), "now": r.get("state"), "prev": prev, "layer": layer if layer != tg["kind"] else None, "value": r.get("value")})
+    return out
+
+
+def stock_values(key, d0, d1, root=None):
+    """공매도 잔고 · 이익 예상이 바뀐 줄 — 종목 = 그 종목 · 업종 = 소속 종목들의 공매도 잔고를 발표일마다 한 줄로 센다(늘어난 종목 수 / 새 값이 나온 종목 수)."""
+    tg = target(key)
+    if tg["kind"] == "종목":
+        return _stock_value_rows(key, d0, d1, root)
+    if tg["kind"] != "업종":
+        return []
+    by = {}
+    for m in members(key):
+        for r in _stock_value_rows(m, d0, d1, root):
+            if r["rec"] == "short":
+                by.setdefault((r["day"], r["at"]), []).append(r)
+    out = []
+    for (day, at), rs in sorted(by.items()):
+        up = sum(r["dir"] == "▼" for r in rs)
+        out.append({"kind": "수급", "sym": key, "at": at, "day": day, "text": f"공매도 잔고 — 소속 {len(rs)}종목 가운데 {up}종목 늘어남", "dir": "▼" if up * 2 > len(rs) else "▲" if up * 2 < len(rs) else None,
+                    "how": "소속 종목 셈", "id": f"short/{key}/{day}", "line": "C⑨", "rec": "short", "now": up, "of": len(rs), "syms": sorted(r["sym"] for r in rs if r["dir"] == "▼")})
+    return out
+
+
+def us_news(key, d0, d1, root=None):
+    """미국 뉴스 분류 기록(빠른 분류 · 홈) 가운데 그 대상의 줄 — 종목 = 그 종목에 방향이 붙은 글 · 업종 = 범위가 업종이고 소속 종목에 방향이 붙은 글 · 시장 = 시장 방향이 붙은 글(범위가 종목 · 업종이어도).
+    같은 거래일 · 같은 쪽에서 사실 줄의 낱말이 둘 이상 겹치면 한 줄. text = 우리 분류가 적은 사실 줄(fact)."""
+    tg = target(key)
+    mem = set(members(key)) if tg["kind"] == "업종" else set()
+    def side(r):
+        sc = [x for x in r.get("scores") or [] if DIR.get(x.get("direction"))]
+        if tg["kind"] == "종목":
+            return next((DIR[x["direction"]] for x in sc if x.get("ticker") == key), None)
+        if tg["kind"] == "업종":
+            ds = {DIR[x["direction"]] for x in sc if x.get("ticker") in mem}
+            return next(iter(ds)) if r.get("scope") == "sector" and len(ds) == 1 else None
+        return DIR.get(r.get("market_dir"))
+    items, seen = [], set()
+    a, b = dt.date.fromisoformat(d0) - dt.timedelta(days=4), dt.date.fromisoformat(d1) + dt.timedelta(days=1)
+    for kind in ("quick", "home"):
+        for y in sorted({d0[:4], d1[:4]}):
+            files = [f for f in state_git.ls(US_NEWS[0], US_NEWS[1].format(kind=kind, y=y), root) if a.isoformat() <= f"{y}-{f.split('/')[-1][:5]}" <= b.isoformat()]
+            state_git.show_many([f"{US_NEWS[0]}:{f}" for f in files], root)
+            for f in files:
+                for r in state_git.jsonl(f"{US_NEWS[0]}:{f}", root):
+                    dr = side(r)
+                    if not dr or not r.get("fact") or not r.get("published_at") or r.get("url") in seen:
+                        continue
+                    seen.add(r.get("url"))
+                    day = trade_day(r["published_at"])
+                    if d0 <= day <= d1:
+                        items.append({"day": day, "name": r["fact"], "at": r["published_at"], "dir": dr, "r": r})
+    out = []
+    for g in _merge(items, tg["names"]):
+        first = g[0]
+        out.append({"kind": "뉴스", "sym": key, "at": first["at"], "day": first["day"], "text": first["name"], "dir": first["dir"], "how": first["r"].get("issue"), "id": first["r"].get("url"), "rec": "미국 뉴스 분류",
+                    "scope": first["r"].get("scope"), "outlets": sorted({it["r"].get("source") for it in g if it["r"].get("source")}), "titles": len(g), "tickers": sorted({x.get("ticker") for it in g for x in it["r"].get("scores") or [] if x.get("ticker")}), "ats": [it["at"] for it in g]})
+    return out
+
+
+KR_DIR = {"상승 쪽": "▲", "하락 쪽": "▼"}
+
+
+def kr_brokers(key, d0, d1, root=None):
+    """한국 증권사 리포트의 주장 기록 가운데 미국 종목을 짚은 줄(종목 칸이 그 종목) — 리포트 날짜만 안다. 업종 · 시장은 종목 칸이 없어 못 가린다."""
+    if target(key)["kind"] != "종목":
+        return []
+    out = []
+    for i, r in enumerate(_rows(KR_BROKER, d0, d1, root)):
+        day = trade_day(r.get("date"))
+        if r.get("market") == "us" and r.get("stock_code") == key and day and d0 <= day <= d1 and r.get("point"):
+            out.append({"kind": "증권사", "sym": key, "at": r["date"], "day": day, "text": f"{r.get('broker')} · {r['point']}", "dir": KR_DIR.get(r.get("dir")), "how": r.get("tag"), "id": f"claim/{r.get('key')}/{i}",
+                        "rec": "한국 증권사 리포트", "firm": r.get("broker")})
+    return out
+
+
+
+READERS = ("verdicts", "disclosures", "brokers", "people", "articles", "broadcasts", "us_news", "values", "flows", "stock_values", "states", "kr_brokers")
+
+
 def rows(sym, d0, d1, root=None):
-    """그 종목 · 기간의 재료 줄 전부(판정 · 공시 · 증권사 · 발언 · 뉴스 · 방송) — 거래일 · 나온 때 순."""
-    out = verdicts(sym, d0, d1, root) + disclosures(sym, d0, d1, root) + brokers(sym, d0, d1, root) + people(sym, d0, d1, root) + articles(sym, d0, d1, root) + broadcasts(sym, d0, d1, root)
+    """그 대상 · 기간의 재료 줄 전부(판정 · 공시 · 증권사 · 발언 · 뉴스 · 방송 · 미국 뉴스 분류 · 그날 값 · 돈의 흐름 · 종목 값 · 종목 판정 · 한국 증권사 리포트) — 거래일 · 나온 때 순."""
+    out = []
+    for name in READERS:
+        out += globals()[name](sym, d0, d1, root)
+    return sorted(out, key=lambda r: (r["day"], _utc(r["at"])))
+
+
+LAYER_KINDS = {"시장": None, "업종": None, "소속 종목": ("공시", "증권사", "뉴스", "방송", "발언"), "대형주": ("공시", "증권사")}   # 다른 층에서 가져오는 줄의 종류(None = 전부). 소속 종목의 값 줄 · 판정 줄은 업종 줄이 이미 센다
+
+
+def big(d1, root=None):
+    """시가총액 상위 종목 — 종목 값 기록의 `rank/top`(d1 까지 가장 늦은 줄). 시장 카드가 싣는 대형주."""
+    top = []
+    for r in _rows(RADAR + "values/radar/{ym}.jsonl", (dt.date.fromisoformat(d1) - dt.timedelta(days=40)).isoformat(), d1, root):
+        if r.get("id") == "rank/top" and r["date"] <= d1:
+            top = r.get("v") or top
+    return list(top)
+
+
+def layered(key, d0, d1, root=None, down=False):
+    """카드 한 장에 실을 줄 — 자기 층 줄 + 위층 줄(종목 = 업종 · 시장 / 업종 = 시장). 가져온 줄에는 layer(업종 · 시장)와 from(어느 대상의 줄인가)을 붙인다.
+    down = 아래층 줄도: 업종 카드에 소속 종목의 줄(layer `소속 종목`) · 시장 카드에 시가총액 상위 종목의 공시 · 증권사 줄(layer `대형주`). 자기 층 줄 가운데 이미 layer 가 붙은 것(종목 판정의 업계 줄)은 그대로."""
+    tg = target(key)
+    out = rows(key, d0, d1, root)
+    ups = [(k, "업종") for k in sector_of(key)[:1]] + [("us", "시장")] if tg["kind"] == "종목" else [("us", "시장")] if tg["kind"] == "업종" else []
+    if down and tg["kind"] == "업종":
+        ups += [(m, "소속 종목") for m in members(key)]
+    if down and tg["kind"] == "시장":
+        ups += [(m, "대형주") for m in big(d1, root)]
+    have = {r["id"] for r in out}
+    for k, layer in ups:
+        for r in rows(k, d0, d1, root):
+            if r["kind"] == "판정" or r["id"] in have or (LAYER_KINDS[layer] and r["kind"] not in LAYER_KINDS[layer]):
+                continue
+            have.add(r["id"])
+            out.append({**r, "layer": r.get("layer") or layer, "from": k})
     return sorted(out, key=lambda r: (r["day"], _utc(r["at"])))
 
 
@@ -292,11 +546,11 @@ def main():
     sys.stdout.reconfigure(encoding="utf-8")
     args = [a for a in sys.argv[1:] if not a.startswith("--")]
     sym, d0, d1 = args[0], args[1], args[2] if len(args) > 2 else args[1]
-    for r in rows(sym, d0, d1):
+    for r in (layered(sym, d0, d1, down="--down" in sys.argv) if "--layers" in sys.argv else rows(sym, d0, d1)):
         if "--json" in sys.argv:
             print(json.dumps(r, ensure_ascii=False))
         else:
-            print(r["day"], r["kind"], r["dir"] or "·", (r["at"] or "")[:16], r["text"][:90], "|", (r.get("how") or "")[:60])
+            print(r["day"], (r.get("layer") or "") + r["kind"], r["dir"] or "·", (r["at"] or "")[:16], r["text"][:90], "|", (r.get("how") or "")[:60])
 
 
 if __name__ == "__main__":
