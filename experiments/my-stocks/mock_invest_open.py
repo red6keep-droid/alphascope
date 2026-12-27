@@ -28,6 +28,8 @@ UNIT = [("일 평균 대비", "%"), ("거래일 지수 대비", "%p"), ("이익 
         ("최고가 대비", "%"), ("최저가 대비", "%"), ("거래량 배수", "배"), ("그날 등락", "%"), ("자사주 매입 비율", "%"), ("흑자 분기", "번"), ("영업이익률", "%"), ("평소 하루 움직임", "%"),
         ("배당이 늘어난 햇수", "년"), ("배당수익률", "%"), ("순이익 성장률", "%"), ("주가수익비율", "배"), ("주가순자산비율", "배"), ("새 실적 나온 지", "거래일"), ("평균선 엇갈린 지", "거래일")]
 WHO_TIP = "· Newfact 가상 투자자 : 가상의 인물입니다. 정해 둔 투자법대로 가상의 10억원으로 매매하며, 실제 계좌나 거래가 아닙니다."
+RANK_TIP = (WHO_TIP + "\n· 순위 : 처음 10억원에서 늘거나 줄어든 비율 순서입니다. 매일 장 마감 뒤 다시 매깁니다.\n· 최대 손실 : 그 기간 가장 높았던 날에서 가장 크게 하락한 폭입니다.\n"
+            "· 한 종목 : 가장 큰 종목이 자산에서 차지한 비중입니다.")
 PCT = lambda v: MS.updown(round(v * 100, 1), f"{abs(v) * 100:.1f}%", 16)  # noqa: E731
 
 
@@ -118,10 +120,8 @@ def rank_page(D):
     md = lambda d: f"{int(d[5:7])}.{int(d[8:]):02d}"  # noqa: E731
     title = (f'<div style="display:flex;align-items:center;justify-content:space-between;margin:20px 0 8px;padding:0 {dk.ALIGN_PX}px;">{dk.CHART_TITLE}Newfact 가상 투자자 순위</span>'
              f'<span style="font-size:{dk.TINY};line-height:{dk.LH_TINY};color:{dk.NOTE};">{start[:4]}.{md(start)} ~ {md(last)}</span></div>')
-    tip = (WHO_TIP + "\n· 순위 : 처음 10억원에서 늘거나 줄어든 비율 순서입니다. 매일 장 마감 뒤 다시 매깁니다.\n· 최대 손실 : 그 기간 가장 높았던 날에서 가장 크게 하락한 폭입니다.\n"
-           "· 한 종목 : 가장 큰 종목이 자산에서 차지한 비중입니다.")
     return ('<span data-lead="1" hidden></span><style>[data-rk-g][hidden]{display:none !important;}</style>' + MP.RANK_JS + title
-            + (panes[0][1] if len(panes) == 1 else MP.subtabs("rk", panes, switch=True)) + MP.foot_tip("매일 장 마감 뒤 갱신", tip))
+            + (panes[0][1] if len(panes) == 1 else MP.subtabs("rk", panes, switch=True)) + MP.foot_tip("매일 장 마감 뒤 갱신", RANK_TIP))
 
 
 def idx_line(data, days):

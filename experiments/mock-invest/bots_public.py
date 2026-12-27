@@ -2,8 +2,8 @@
 
     python experiments/mock-invest/bots_public.py --state DIR --data DIR --out DIR [--rules FILE]
 
-  <out>/bots.json        순위 줄(기간마다 수익률 · 가장 크게 잃은 폭 · 가장 큰 종목 비중 · 빌린 돈 비율) + 같은 기간 지수
-  <out>/bots/<id>.json   그 지갑의 보유 종목 · 체결된 거래 · 날마다 내 돈 · 세금 · 대출
+  <out>/bots.json        순위 줄(기간마다 수익률 · 가장 크게 잃은 폭 · 가장 큰 종목 비중 · 빌린 돈 비율 · 체결 수 n) + 같은 기간 지수 + 날마다 지수 종가(idx)
+  <out>/bots/<id>.json   그 지갑의 보유 종목 · 체결된 거래(종목 이름 n · 로고 파일 lg 를 함께) · 날마다 내 돈 · 세금 · 대출
 체결된 것만 싣는다 — 아직 체결되지 않은 주문은 어디에도 넣지 않는다. 화면은 이 파일만 읽는다(열쇠 = 지갑 id · 종목 코드).
 """
 import argparse
@@ -50,12 +50,36 @@ def _bench_ret(board, key, start, end):
     return round(win[-1] / win[0] - 1, 4) if len(win) > 1 else None
 
 
+def _stocks(data):
+    """{(시장, 코드): {n 이름, lg 로고 파일}} — 간단 종목 목록 파일(_lists.json)에서."""
+    out = {}
+    for m in ("kr", "us"):
+        d = T._load(os.path.join(data, m, "_lists.json")) or {}
+        for r in (d.get("rows") or []) + (d.get("etf") or []):
+            out[(m, r["t"])] = {k: r[k] for k in ("n", "lg") if r.get(k)}
+    return out
+
+
+def _idx(boards, days):
+    """평가한 날마다 지수 종가 {"d": 날짜들, 지수: 종가들} — 그 지수가 쉰 날은 앞 종가 그대로."""
+    out = {"d": days}
+    for m, name in BENCH:
+        b = boards[m].bench.get(name) or {}
+        if not b.get("d0"):
+            continue
+        d0 = dt.date.fromisoformat(b["d0"])
+        px = [((d0 + dt.timedelta(days=x)).isoformat(), p) for x, p in zip(b["dd"], b["px"])]
+        out[name] = [next((p for d, p in reversed(px) if d <= day), None) for day in days]
+    return out
+
+
 def build(state, data, rules):
     wallets = T._load(os.path.join(state, "wallets.json")) or {}
     records = _lines(os.path.join(state, "records"))
     daily = _lines(os.path.join(state, "daily"))
     boards = {m: T.Board(data, m) for m in ("kr", "us")}
     names = {r["id"]: r.get("name", "") for r in rules}
+    stocks = _stocks(data)
     last = max((x["day"] for x in daily), default=None)
     rows, files = [], {}
     for wid, w in wallets.items():
@@ -73,8 +97,9 @@ def build(state, data, rules):
             per[key] = {"from": start, "ret": round(st["ret"], 4), "worst": round(st["worst"], 4),
                         "top_w": round(st["top_w"], 4), "lev": round(st["lev"], 4)}
         rows.append({"id": wid, "name": names.get(wid, ""), "start": w["start"], "end": w["end"],
-                     "equity": mine[-1]["equity"], **per})
-        pos = [{"t": c, "m": p["mkt"], "qty": p["qty"], "avg": round(p["avg"], 2), "last": p["last"], "day": p["last_day"],
+                     "equity": mine[-1]["equity"],
+                     "n": sum(1 for x in records if x["id"] == wid and x["kind"] in TRADES), **per})
+        pos = [{"t": c, "m": p["mkt"], **stocks.get((p["mkt"], c), {}), "qty": p["qty"], "avg": round(p["avg"], 2), "last": p["last"], "day": p["last_day"],
                 "since": p.get("day0"), "ret": round(p["last"] / p["avg"] - 1, 4),
                 "krw": round(p["qty"] * p["last"] * (fx if p["mkt"] == "us" else 1))} for c, p in w["pos"].items()]
         rec = [x for x in records if x["id"] == wid]
@@ -86,7 +111,7 @@ def build(state, data, rules):
             "now": {k: mine[-1][k] for k in ("equity", "krw", "usd", "kr", "us", "loan")},
             "periods": per,
             "pos": sorted(pos, key=lambda p: -p["krw"]),
-            "trades": [{k: v for k, v in x.items() if k not in ("id", "memo", "part") and v not in ("", None)}
+            "trades": [{k: v for k, v in x.items() if k not in ("id", "memo", "part") and v not in ("", None)} | stocks.get((x["mkt"], x["code"]), {})
                        for x in rec if x["kind"] in TRADES],
             "events": [{k: v for k, v in x.items() if k != "id"} for x in rec if x["kind"] in EVENTS],
             "equity": [[d, e] for d, e in sorted(days_eq.items())],
@@ -102,7 +127,8 @@ def build(state, data, rules):
         first = min((r["start"] for r in rows), default="")
         bench[key] = {name: _bench_ret(boards[m], name, max(start, first), last) for m, name in BENCH} if last else {}
     rows.sort(key=lambda r: -r["all"]["ret"])
-    return {"day": {m: boards[m].day for m in boards}, "last": last, "seed": SEED, "bench": bench, "rows": rows}, files
+    return {"day": {m: boards[m].day for m in boards}, "last": last, "seed": SEED, "bench": bench,
+            "idx": _idx(boards, sorted({x["day"] for x in daily})), "rows": rows}, files
 
 
 def main():
