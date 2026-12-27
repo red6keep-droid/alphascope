@@ -79,26 +79,25 @@ window.NFHold = function (K, X, NC, R, S) {
   function hit(x, j) {   // 찾은 종목 한 줄(누르면 data-pick = 시장 + 코드)
     return '<button type="button" data-pick="' + x.m + esc(x.t) + '" style="display:flex;align-items:center;width:100%;padding:10px 12px;background:#fff;border:0;' + (j ? 'border-top:1px solid #F1F5F9;' : '') + 'text-align:left;cursor:pointer;font:inherit;font-size:16px;line-height:24px;color:#111;">' + logo(x, 22, 6) + '<b style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">' + esc(name(x)) + '</b><span style="flex:none;margin-left:auto;padding-left:10px;font-size:14px;color:' + NOTE + ';">' + (x.m === 'us' ? '미국' : '한국') + ' · ' + esc(x.t) + '</span></button>';
   }
-  /* 맨 위 카드 + 비중 막대 — o 없음 = 보유 종목 : 총 자산(주식 + 현금) → 주식 · 현금 → 평가 손익(매수 금액 대비, 수익 · 손실 모두 이 이름) → 나라별 · o {title, base 처음 금액, total 지금 금액, cash, loan} = 모의투자(처음 금액 대비, mock_invest.wallet_head) */
+  /* 맨 위 카드 + 비중 막대 — 총 자산(주식 + 현금) → 평가 손익(보유 종목의 매수 금액 대비) · 매수 금액 → 나라별 → 현금. MY · 모의투자 · 가상 투자자의 두 지갑이 모두 같은 꼴 · o {total 지금 금액, cash, loan} = 모의투자 쪽(현금이 지갑에서 옴) */
   function grand(o) {
     var P = priced(), T = { us: [0, 0, 0], kr: [0, 0, 0] };
     P.forEach(function (x) { var t = T[x.m]; t[0] += krw(x.m, x.q * x.a); t[1] += krw(x.m, x.q * row(x).p); t[2]++; });
-    var cost = o ? o.base : T.us[0] + T.kr[0], val = o ? o.total : T.us[1] + T.kr[1], g = val - cost, kind = g > 0 ? 'positive' : g < 0 ? 'negative' : 'neutral', c = K.card[kind];
-    var cash = o ? o.cash : H.cash ? H.cash.k + H.cash.d * FX : 0, all = o ? val : val + cash;
+    var cost = T.us[0] + T.kr[0], val = T.us[1] + T.kr[1], g = val - cost, kind = g > 0 ? 'positive' : g < 0 ? 'negative' : 'neutral', c = K.card[kind];
+    var cash = o ? o.cash : H.cash ? H.cash.k + H.cash.d * FX : 0, all = o ? o.total : val + cash;
     if (!P.length && !o && !(cash > 0)) return '';
     function cell(n, amt, rate) { return '<span style="white-space:nowrap;font-size:14px;color:' + NOTE + ';padding-left:3px;">' + n + '</span><span></span><span style="white-space:nowrap;text-align:right;">' + (rate || '') + '</span><span style="white-space:nowrap;text-align:right;">' + amt + '</span>'; }
     function gl(n, g, base) { return cell(n, ud(g, wonH(g, 15), 15, true), ud(g, Math.abs(g / base * 100).toFixed(1) + '%', 15)); }
     var rule = '<span aria-hidden="true" style="grid-column:1/-1;height:1px;background:' + c[1] + ';margin:8px 0;"></span>';
     function main(n, amt, rate) { return cell('<b style="font-size:15px;font-weight:700;color:#111;">' + n + '</b>', '<b style="font-weight:700;color:#111;">' + amt + '</b>', rate && '<b style="font-weight:700;color:#111;">' + rate + '</b>'); }   // 큰 갈래 줄 = 진한 글씨
-    function part(n, v) { return main(n, wonH(v, 15), '<span style="font-size:14px;font-weight:400;color:' + NOTE + ';">비중 ' + +(v / all * 100).toFixed(1) + '%</span>'); }
-    var h = o ? '<span style="grid-column:1/-1;text-align:right;white-space:nowrap;font-size:14px;color:' + NOTE + ';">' + wonH(cost, 14) + '</span>' + gl('수익 금액', g, cost) :
-      (P.length ? main('평가 손익', ud(g, wonH(g, 15), 15, true), ud(g, Math.abs(g / cost * 100).toFixed(1) + '%', 15)) + cell('매수 금액', '<span style="font-size:14px;color:' + NOTE + ';">' + wonH(cost, 14) + '</span>') : '');
+    function part(n, v) { return main(n, wonH(v, 15), '<span style="font-size:14px;font-weight:400;color:' + NOTE + ';">비중 ' + +(val + cash > 0 ? v / (val + cash) * 100 : 0).toFixed(1) + '%</span>'); }
+    var h = (P.length ? main('평가 손익', ud(g, wonH(g, 15), 15, true), ud(g, Math.abs(g / cost * 100).toFixed(1) + '%', 15)) + cell('매수 금액', '<span style="font-size:14px;color:' + NOTE + ';">' + wonH(cost, 14) + '</span>') : '');
     var first = true;
     order().forEach(function (m) { if (!T[m][2]) return; h += (first ? rule : '') + gl((m === 'us' ? '미국 ' : '한국 ') + T[m][2] + '종목', T[m][1] - T[m][0], T[m][0]); first = false; });
-    if (!o) h += (P.length ? rule : '') + part('현금', cash);   // 현금 = 맨 아래
-    if (o && o.loan) h += rule + cell('빌린 금액', wonH(o.loan, 15));
-    var top = '<div style="display:flex;justify-content:space-between;align-items:baseline;gap:12px;"><span style="font-size:17px;line-height:24px;font-weight:700;color:#111;white-space:nowrap;padding-left:3px;">' + (o ? o.title : '총 자산') + '</span><span style="display:inline-flex;align-items:center;white-space:nowrap;"><span style="font-size:21px;line-height:28px;font-weight:800;color:' + (g > 0 ? UP : g < 0 ? DN : '#111') + ';">' + wonH(all, 21, 4) + '</span>' + K.efold[kind] + '</span></div>';
-    var card = '<div data-cards="1">' + K.dcard[kind].replace('%T%', function () { return '<details data-acc="1" data-grand="1"' + (flag(GK) ? '' : ' open') + '><summary style="list-style:none;cursor:pointer;display:block;">' + top + '</summary><div style="' + RG + (o ? '' : 'column-gap:5px;') + 'margin:6px 0 0;">' + h + '</div></details>'; }) + '</div>';
+    h += (P.length ? rule : '') + part('현금', cash);   // 현금 = 맨 아래
+    if (o && o.loan) h += cell('빌린 금액', wonH(o.loan, 15));
+    var top = '<div style="display:flex;justify-content:space-between;align-items:baseline;gap:12px;"><span style="font-size:17px;line-height:24px;font-weight:700;color:#111;white-space:nowrap;padding-left:3px;">총 자산</span><span style="display:inline-flex;align-items:center;white-space:nowrap;"><span style="font-size:21px;line-height:28px;font-weight:800;color:' + (g > 0 ? UP : g < 0 ? DN : '#111') + ';">' + wonH(all, 21, 4) + '</span>' + K.efold[kind] + '</span></div>';
+    var card = '<div data-cards="1">' + K.dcard[kind].replace('%T%', function () { return '<details data-acc="1" data-grand="1"' + (flag(GK) ? '' : ' open') + '><summary style="list-style:none;cursor:pointer;display:block;">' + top + '</summary><div style="' + RG + 'column-gap:5px;margin:6px 0 0;">' + h + '</div></details>'; }) + '</div>';
     return card + weight(T.us[1], T.kr[1], cash);
   }
   function weight(us, kr, cash) {

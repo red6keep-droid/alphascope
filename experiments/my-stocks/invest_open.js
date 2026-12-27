@@ -6,7 +6,7 @@
   var D = document, ME = /[?&]v=me\b/.test(location.search), R = D.getElementById('nf-inv'), K = window.NF_INV_K; if (!R || !K) return;
   var CDN = 'https://cdn.jsdelivr.net/gh/red6keep-droid/alphascope@', LABEL = { '1m': '1개월', '3m': '3개월', ytd: '올해', all: '처음부터' }, BENCH = [['KOSPI', '코스피'], ['US', 'S&P 500']];
   var id = (/[?&]n=([\w-]+)/.exec(location.search) || [])[1]; if (!Object.prototype.hasOwnProperty.call(K.who, id || '')) id = ''; if (id) ME = false;
-  var HOLD = !!id && /[?&]w=hold\b/.test(location.search), SW = '';   // SW = `모의투자 | 보유 종목` 스위치(보유 종목 파일이 있을 때만)
+  var HOLD = !!id && /[?&]w=hold\b/.test(location.search);
 
   var X = window.NFKit(K), esc = X.esc, n0 = X.n0, wonH = X.wonH, money = X.money, ud = X.ud, md = X.md;   // 공용 = page_kit.js
   var IV = window.NFInvest(K, X), MINE = IV.load();
@@ -120,7 +120,7 @@
         return '<span style="' + K.row + (i ? K.sep : '') + '"><span><span style="display:block;font-size:16px;line-height:24px;color:#111;">' + esc(x[1]) + '</span><span style="display:block;' + K.small + '">' + x[0].replace(/-/g, '.') + '</span></span><span style="font-size:16px;line-height:24px;">' + wonH(x[2], 16) + '</span></span>';
       }).join(''));
     }
-    var CARD = { title: HOLD ? '총 평가 금액' : '모의투자 금액', base: HOLD ? w.put : w.seed, total: n.equity, cash: n.krw + n.usd * w.fx, loan: n.loan };
+    var CARD = { total: n.equity, cash: n.krw + n.usd * w.fx, loan: n.loan };
     function draw() {
       report();
       if (me) { box(3).innerHTML = me.setting(); }
@@ -130,16 +130,16 @@
       }
       var T = HD.order().filter(function (m) { return H.h.some(function (x) { return x.m === m; }); }).map(function (m) { return [m, m === 'us' ? '미국' : '한국']; }).concat([['flow', '자산'], ['cash', '현금']]);
       IT = IT || T[0][0]; HD.home();
-      box(0).innerHTML = SW + HD.grand(CARD) + (me ? K.orderBtn : '') + X.tabs('data-inv-t', T, IT, true) + '<div data-inv-p></div>' + (me ? IV.pub() ? K.meTipPub : K.meTip : HOLD ? K.holdTip : K.whoTip);
+      box(0).innerHTML = HD.grand(CARD) + (me ? K.orderBtn : '') + X.tabs('data-inv-t', T, IT, true) + '<div data-inv-p></div>' + (me ? IV.pub() ? K.meTipPub : K.meTip : HOLD ? K.holdTip : K.whoTip);
       pane();
-      box(1).innerHTML = SW + (me ? me.pending() : '') + (w.trades.length ? HD.view('trade') : K.none); box(2).innerHTML = SW + (w.trades.length ? HD.view('profit') : K.none);
+      box(1).innerHTML = (me ? me.pending() : '') + (w.trades.length ? HD.view('trade') : K.none); box(2).innerHTML = (w.trades.length ? HD.view('profit') : K.none);
     }
     /* 성적표 = MY `투자 분석`과 같은 카드(my_report.js) — 분할 앞 기록은 봉 자료에 맞춰 수량 · 가격을 고치고, 환율은 매수 · 매도한 날 것 */
     var FD = Object.keys(top.fx || {}).sort(), fxDay = function (d) { var v = 0; FD.forEach(function (x) { if (x <= d || !v) v = top.fx[x].us; }); return v || w.fx; };
     var RB = { h: H.h, log: H.log.map(function (l) { var k = l.sk || 1, o = {}; Object.keys(l).forEach(function (z) { o[z] = l[z]; }); o.q *= k; o.p /= k; o.pa /= k; if (l.m === 'us') o.fx = fxDay(l.d); return o; }) };
     var RN = { K: K, price: function (x) { return (info[x.m + x.t] || {}).p || 0; }, H: function () { return RB; }, F: HD.F, B: HD.B, fxAt: fxDay, name: HD.name, line: HD.line, krw: HD.krw, order: HD.order, dayMove: HD.dayMove, toEnd: HD.toEnd, ud: X.ud, r1: X.r1, pctS: X.pctS, wonH: wonH,
       today: function () { return me ? X.today() : top.last; }, sector: function (x) { var l = HD.L[x.m] || { by: {}, etf: {} }, r = l.by[x.t]; return (r && r.s) || (l.etf[x.t] ? 'ETF' : '기타'); }, words: K.repWords.concat(me ? [] : K.repWordsWho) };
-    function report() { var b = box('r'); b.innerHTML = SW + (w.trades.length ? '<div data-inv-rep></div>' : K.none); if (w.trades.length) window.nfMyReport(b.querySelector('[data-inv-rep]'), RN); }
+    function report() { var b = box('r'); b.innerHTML = (w.trades.length ? '<div data-inv-rep></div>' : K.none); if (w.trades.length) window.nfMyReport(b.querySelector('[data-inv-rep]'), RN); }
     if (me) me.use(HD, draw);
     R.addEventListener('click', function (e) {
       var b = e.target.closest('[data-inv-t]'); if (!b) return; IT = b.getAttribute('data-inv-t');
@@ -159,11 +159,12 @@
   function textView(bases) {
     var p = K.who[id], how = HOLD ? p.hold : p.how, el = R.querySelector('[data-inv="4"]'), put = function (k) { piece(bases, el.querySelector('[data-inv-how]'), 'how/' + how[k][1]); };
     R.querySelector('[data-inv="3"]').innerHTML = '<div class="pc-wrap" data-inv-intro></div>'; piece(bases, R.querySelector('[data-inv-intro]'), 'intro/' + id);
-    el.innerHTML = '<div data-inv-sw></div>' + (how.length > 1 ? X.tabs('data-inv-m', how.map(function (x, i) { return [i, x[0]]; }), 0) : '') + '<div class="pc-wrap" data-inv-how></div>' + K.ways; put(0);
+    el.innerHTML = (how.length > 1 ? X.tabs('data-inv-m', how.map(function (x, i) { return [i, x[0]]; }), 0) : '') + '<div class="pc-wrap" data-inv-how></div>' + K.ways; put(0);
     el.addEventListener('click', function (e) { var b = e.target.closest('[data-inv-m]'); if (!b) return; [].forEach.call(el.querySelectorAll('[data-inv-m]'), function (x) { x.setAttribute('aria-selected', String(x === b)); }); put(+b.getAttribute('data-inv-m')); });
   }
   function fetchT(us) { return us.reduce(function (p, u) { return p.catch(function () { return fetch(u).then(function (r) { if (!r.ok) throw new Error(r.status); return r.text(); }); }); }, Promise.reject()); }
 
+  function ready(f) { if (D.readyState === 'complete') f(); else window.addEventListener('load', function () { setTimeout(f, 0); }); }   // 테마가 제목 줄을 만든 뒤
   /* 뼈대는 바로 — 테마의 탭 · 제목 장치(글 끝)보다 먼저 돈다 */
   R.innerHTML = ME ? (MINE ? K.shellMe : K.start) : id ? K.shell.replace('%BACK%', K.here).replace('%NAME%', esc(K.who[id].n)) : '<div style="min-height:60vh;"></div>';
   if (ME) {
@@ -172,8 +173,7 @@
   }
   if (id) {
     D.title = K.who[id].n + ' 모의투자 - Newfact';
-    var top = function () { X.titleWho('span', face(K.who[id], 32), K.who[id].n); };   // 제목 줄 = MY 와 같은 꼴(얼굴 + 이름) — 테마가 제목 줄을 만든 뒤
-    if (D.readyState === 'complete') top(); else window.addEventListener('load', function () { setTimeout(top, 0); });
+    ready(function () { X.titleWho('span', face(K.who[id], 32), K.who[id].n); });   // 제목 줄 = MY 와 같은 꼴(얼굴 + 이름)
   }
 
   // 자료 번호는 원본(GitHub, 5분 캐시)에서 먼저 — 배달망(jsDelivr)은 비운 뒤에도 옛 번호를 다시 붙잡는 일이 있다. 큰 파일은 번호가 붙은 배달망 주소로
@@ -182,10 +182,9 @@
   if (!ME || MINE) AT.then(function (bases) { return Promise.all(['bots.json'].concat(id ? (HOLD ? 'hold/' : 'bots/') + id + '.json' : []).map(function (f) { return X.getJ(bases.map(function (b) { return b + f; })); })); })
     .then(function (x) {
       if (!ME) {
-        if (id && x[0].hold) {   // 두 지갑 — 고르면 그 주소를 연다(보던 탭 그대로)
-          SW = '<div class="wg-sw" style="margin:4px 0 12px;">' + X.sw('data-inv-w', [['', '모의투자'], ['hold', '보유 종목']], HOLD ? 'hold' : '', '지갑') + '</div>'; (R.querySelector('[data-inv-sw]') || {}).innerHTML = SW;
-          R.addEventListener('click', function (e) { var b = e.target.closest('[data-inv-w]'); if (!b || b.getAttribute('aria-selected') === 'true') return; var t = R.querySelector('.rt-tab[aria-selected="true"]') || D.querySelector('.rt-tab[aria-selected="true"]'); location.replace(K.here + '?n=' + id + (HOLD ? '' : '&w=hold') + (t ? '#tab-' + encodeURIComponent(t.textContent.trim()) : '')); });
-        }
+        if (id && x[0].hold) ready(function () {   // 두 지갑 — 제목 줄 전체 메뉴 앞 버튼이 다른 지갑을 연다(보던 탭 그대로)
+          var b = X.titleBtn(X.textBtn(HOLD ? '모의투자' : '보유종목')); if (b) b.onclick = function () { var t = R.querySelector('.rt-tab[aria-selected="true"]') || D.querySelector('.rt-tab[aria-selected="true"]'); location.replace(K.here + '?n=' + id + (HOLD ? '' : '&w=hold') + (t ? '#tab-' + encodeURIComponent(t.textContent.trim()) : '')); };
+        });
         if (id) return void whoView(x[0], x[1]);
         var none = { rows: [], rets: {} }, mine = IV.pub();   // 독자 순위를 못 받아도 가상 투자자 순위는 그대로
         return Promise.all([K.pub ? X.getJ([K.pub]).catch(function () { return none; }) : none, mine ? IV.sync() : null]).then(function (y) { x[0].people = y[0].rows; x[0].rets = y[0].rets; IV.rate(x[0]); rankView(x[0]); });

@@ -369,14 +369,12 @@
   function nick() { return ME && ME.owner ? 'Newfact 운영자' : (ME && ME.nick) || '내 계정'; }
   function outBtn() {   // 설정 제목 줄 오른쪽 `로그아웃` — 전체 메뉴 버튼 앞, 같은 테두리 · 같은 높이 36
     var h = $('.pr-sticky'), o = $('[data-my-out]'); if (!h || !USER) { if (o) o.remove(); return; } if (o) return;
-    o = D.createElement('button'); o.type = 'button'; o.className = 'pr-back'; o.setAttribute('data-my-out', ''); o.setAttribute('data-act', 'logout'); o.textContent = '로그아웃';
-    o.style.cssText = 'width:auto;padding:0 12px;font:inherit;font-size:14px;line-height:20px;font-weight:700;letter-spacing:0;white-space:nowrap;';
-    var tg = $('.nav-toggle', h); if (tg && tg.parentNode) tg.parentNode.insertBefore(o, tg); else ($('.post-title-meta', h) || h).appendChild(o);
+    o = X.textBtn('로그아웃'); o.setAttribute('data-my-out', ''); o.setAttribute('data-act', 'logout'); X.titleBtn(o);
   }
   function title() {
     if (V === 'set') outBtn();
     if (V) return; var h = $('.pr-sticky'), old = h && $('[data-my-who]', h), w = X.titleWho('button', face(32), USER ? nick() : '로그인'); if (!w || old) return;
-    var g = D.createElement('a'); g.className = 'pr-back'; g.href = url('set'); g.setAttribute('aria-label', '설정'); g.style.marginRight = '6px'; g.innerHTML = K.icon.gear; var tg = $('.nav-toggle', h); if (tg && tg.parentNode) tg.parentNode.insertBefore(g, tg); else ($('.post-title-meta', h) || w.parentNode).appendChild(g);
+    var g = D.createElement('a'); g.className = 'pr-back'; g.href = url('set'); g.setAttribute('aria-label', '설정'); g.style.marginRight = '6px'; g.innerHTML = K.icon.gear; X.titleBtn(g);
     w.onclick = function () { if (!USER) signIn().catch(function () {}); else location.href = url('set'); };
   }
   function signed() { title(); posts(); settings(); if (V === 'move') move(MV); }

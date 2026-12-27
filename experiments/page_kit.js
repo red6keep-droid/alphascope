@@ -53,6 +53,14 @@ window.NFKit = function (K) {
     }
     w.innerHTML = face + '<span style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">' + X.esc(name) + '</span>'; return w;
   };
+  X.titleBtn = function (el) {   /* 고정 제목 줄 오른쪽, 전체 메뉴 버튼 바로 앞에 버튼을 넣고 돌려준다(제목 줄이 없으면 null) */
+    var h = document.querySelector('.pr-sticky'), g = h && h.querySelector('.nav-toggle'); if (!h) return null;
+    if (g && g.parentNode) g.parentNode.insertBefore(el, g); else (h.querySelector('.post-title-meta') || h).appendChild(el); return el;
+  };
+  X.textBtn = function (t) {   /* 제목 줄 글자 버튼 — 메뉴 버튼과 같은 테두리 · 높이 */
+    var o = document.createElement('button'); o.type = 'button'; o.className = 'pr-back'; o.textContent = t;
+    o.style.cssText = 'width:auto;padding:0 12px;font:inherit;font-size:14px;line-height:20px;font-weight:700;letter-spacing:0;white-space:nowrap;'; return o;
+  };
   X.rtag = function (k) {   /* 거래 꼬리표 */ var c = { '매수': K.up, '매도': K.down }[k] || NOTE; return '<span style="display:inline-block;flex:none;white-space:nowrap;margin-right:6px;padding:0 6px;border:1px solid ' + c + ';border-radius:4px;color:' + c + ';font-size:13px;line-height:20px;font-weight:700;">' + k + '</span>'; };
   /* 선 그래프 셈 — 세로축 눈금 · 글자 폭 · 축 숫자 */
   X.ticks = function (lo, hi) {   /* 세로축 눈금 */

@@ -44,7 +44,7 @@ AGAIN_TIP = "\n· 회원 : 내 모의투자 설정에서 내 수익 공개를 �
 
 BASIS_TIP = ("· 상승추세 : 종가가 200일 평균선보다 위에 있습니다.\n· 하락추세 : 종가가 200일 평균선보다 아래에 있습니다.\n· 수익률 : 평균 매수가 대비입니다. 수수료 · 세금은 `수익`에 따로 적습니다.\n"
              "· 미국 종목 : 금액은 환율로 원화로 바꾸고, 수익률은 달러 그대로 계산합니다.")
-HOLD_TIP = ("· Newfact 가상 투자자 : 가상의 인물입니다. 인물의 형편에 맞춘 가상의 금액으로 매매하며, 실제 계좌나 거래가 아닙니다.\n· 수익 금액 : 지금 금액에서 넣은 금액을 뺀 값입니다.\n· 수익률 그래프 : 새로 넣은 금액은 수익으로 세지 않습니다.")
+HOLD_TIP = ("· Newfact 가상 투자자 : 가상의 인물입니다. 인물의 형편에 맞춘 가상의 금액으로 매매하며, 실제 계좌나 거래가 아닙니다.\n· 평가 손익 : 보유 종목의 지금 금액에서 매수 금액을 뺀 값입니다.\n· 수익률 그래프 : 새로 넣은 금액은 수익으로 세지 않습니다.")
 PAID_TIP = ("· 매매 수수료 : 매수 · 매도 금액의 한국 0.015% · 미국 0.25%\n· 환전 비용 : 바꾼 금액의 1%\n· 증권거래세 : 한국 주식 매도 금액의 0.20%\n"
             "· 미국 주식 양도세 : 한 해 동안 매도로 난 이익 · 손실을 원화로 더해 250만원을 뺀 뒤 22%(양도소득세 20% + 지방소득세 2%), 다음 해에 냅니다.")
 DIV_TIP = "· 받은 배당 : 고른 기간에 받은 배당입니다. 한국 주식은 세금 15.4%, 미국 주식은 15%를 떼고 받습니다."
@@ -202,7 +202,7 @@ def body(mock=False, two=None):
     data = json.dumps({**k, **mine}, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
     rank_js = MP.RANK_JS.split("</script>")[0] + "</script>"   # `10명 더 보기` 장치만 — 뒤의 둘은 회원 순위(라벨 · 성적표 공개)용
     css = (MYP.SL.CSS + MYP.SL.WATCH_CSS + MP.CONTENT_CSS + MP.HOLD_CSS + MS.WEIGHT_CSS + MS.SWIPE_CSS + MS.SWIPE_JS   # MY 보유 종목과 같은 CSS
-           + f"<style>[data-rk-g][hidden]{{display:none !important;}}#nf-inv details>summary::-webkit-details-marker{{display:none;}}#nf-inv details[open]>summary .acc-chev{{transform:rotate(180deg);}}#nf-inv details[data-fold]>summary .acc-chev{{transform:none;}}[data-my-who] img,[data-my-who] span{{vertical-align:middle;}}{TEXT_CSS}</style>")
+           + f"<style>[data-rk-g][hidden]{{display:none !important;}}#nf-inv details>summary::-webkit-details-marker{{display:none;}}#nf-inv details[open]>summary .acc-chev{{transform:rotate(180deg);}}#nf-inv details[data-fold]>summary .acc-chev{{transform:none;}}[data-my-who] img,[data-my-who] span{{vertical-align:middle;}}@media(max-width:383px){{[data-my-who]{{gap:8px !important;font-size:17px !important;}}}}{TEXT_CSS}</style>")
     pop = "".join(l for l in re.findall(r"[^\n]*\n", MP.mc.CSS) if re.search(r"cv-toast|cv-tdlg|cv-tbtns|cv-tno|cv-tyes|@keyframes t", l)).replace("<style>", "")   # 알림창 = 댓글 화면과 같은 CSS
     css += MI.BAR_CSS + f"<style>{pop}[data-mi-pop][hidden]{{display:none !important;}}[data-iv-sheet] .mi-calc .mi-row>span:last-child{{flex:none;white-space:nowrap;}}[data-iv-sheet] .mi-chips a,[data-iv-sheet] .mi-seg a{{user-select:none;}}</style>" + MI.LOCK_JS
     run = "\n".join(f"<script>\n{js[f]}\n</script>" for f in js)
