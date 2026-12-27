@@ -154,8 +154,8 @@
     var d = D.createElement('div'); d.innerHTML = K.sheet; s = $('[data-ms-sheet]', d); $$('[data-ms-q]', s).forEach(function (i) { i.setAttribute('data-u', 'qty'); }); $$('[data-ms-price]', s).forEach(function (i) { i.setAttribute('data-u', 'px'); });
     var box = $('.ms-sheet-box', s), w = D.createElement('div'), one = D.createElement('div'), two = D.createElement('div');   // 두 탭을 한 칸에 겹쳐 둔다 — 창 크기가 늘 같다
     [].slice.call(box.children, 1).forEach(function (c) { one.appendChild(c); }); one.setAttribute('data-step', 'stock'); two.setAttribute('data-step', 'cash'); w.style.cssText = 'display:grid;grid-template-columns:minmax(0,1fr);'; one.style.cssText = two.style.cssText = 'grid-area:1/1;min-width:0;'; two.style.cssText += 'display:flex;flex-direction:column;';
-    $('.ms-sheet-head b', s).textContent = '보유 자산 추가'; box.setAttribute('aria-label', '보유 자산 추가');
-    box.insertAdjacentHTML('beforeend', '<div class="seg-row sl-joined" role="tablist" style="display:flex;margin:0 0 12px;">' + [['stock', '보유 종목 추가'], ['cash', '현금 추가']].map(function (t) { return '<button class="seg" type="button" role="tab" data-as="' + t[0] + '" style="flex:1 1 0;">' + t[1] + '</button>'; }).join('') + '</div>');
+    box.setAttribute('aria-label', '보유 자산 추가');   // 창 제목 자리 = 탭 둘(1단 탭과 같은 빨간 막대, `.ms-tabs`)
+    $('.ms-sheet-head', s).classList.add('ms-tabs'); $('.ms-sheet-head b', s).outerHTML = '<span role="tablist">' + [['stock', '보유 종목 추가'], ['cash', '현금 추가']].map(function (t) { return '<button type="button" role="tab" data-as="' + t[0] + '">' + t[1] + '</button>'; }).join('') + '</span>';
     w.appendChild(one); w.appendChild(two); box.appendChild(w);
     D.body.appendChild(s); wireSheet(s); return s;
   }
@@ -163,7 +163,7 @@
   function step(s, k) {   // 탭 바꾸기 — 적던 값은 두 탭 모두 그대로
     $$('[data-as]', s).forEach(function (b) { b.setAttribute('aria-selected', b.getAttribute('data-as') === k); });
     $$('[data-step]', s).forEach(function (p) { p.style.visibility = p.getAttribute('data-step') === k ? '' : 'hidden'; });
-    $('[data-cash-skip]', s).textContent = ADDED ? '건너뛰기' : '취소'; cashPv(s); $('.ms-sheet-box', s).scrollTop = 0;
+    var sk = $('[data-cash-skip]', s); sk.style.display = ADDED ? '' : 'none'; sk.parentNode.style.gridTemplateColumns = ADDED ? '1fr 1fr' : '1fr'; cashPv(s);   // `건너뛰기` = 종목을 저장하고 이어서 온 때만 $('.ms-sheet-box', s).scrollTop = 0;
   }
   function cashPv(s) {   // 지금 현금 → 적는 동안 `저장하면` 금액. 지금 현금도 적은 것도 없으면 빈 줄 없이
     var c = H.cash || { k: 0, d: 0 }, k = num($('[data-sk]', s).value), d = num($('[data-sd]', s).value), pv = $('[data-cpv]', s);
@@ -175,7 +175,7 @@
   }
   function openSheet() {
     var s = sheet(), b = $('[data-step="cash"]', s); ADDED = 0;
-    b.innerHTML = two(inp('원화 (원)', 'data-sk data-u="won"', '', '원') + inp('달러 ($)', 'data-sd data-u="usd"', '', '$')) + hint('', ' data-cpv').replace('margin:8px 0 0;', 'margin:8px 0 0;text-align:right;') + two(btn('취소', 'data-cash-skip', 'color:' + NOTE + ';font-weight:400;') + btn('저장', 'data-cash-ok', 'border-color:#111;')).replace('margin:0px 0 0;', 'margin:auto 0 0;padding-top:12px;');
+    b.innerHTML = two(inp('원화 (원)', 'data-sk data-u="won"', '', '원') + inp('달러 ($)', 'data-sd data-u="usd"', '', '$')) + hint('', ' data-cpv').replace('margin:8px 0 0;', 'margin:8px 0 0;text-align:right;') + two(btn('건너뛰기', 'data-cash-skip', 'color:' + NOTE + ';font-weight:400;') + btn('보유 현금 저장', 'data-cash-ok', 'border-color:#111;')).replace('margin:0px 0 0;', 'margin:auto 0 0;padding-top:12px;');
     step(s, 'stock'); $$('[data-line]', s).forEach(function (l, i) { if (i > 4) l.remove(); else clearLine(l); });
     s.hidden = false; D.body.classList.add('menu-open'); lock(true); requestAnimationFrame(function () { requestAnimationFrame(function () { s.classList.add('on'); }); });
     ['us', 'kr'].forEach(function (m) { list(m).catch(function () {}); }); fxLoad(); W.ASSearch && W.ASSearch.loadNames && W.ASSearch.loadNames().then(function (r) { NAMES = r; }).catch(function () {});
