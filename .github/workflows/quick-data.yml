@@ -54,6 +54,7 @@ env:
   OPS_CF_ACCOUNT_ID: ${{ secrets.OPS_CF_ACCOUNT_ID }}   # 운영 기록 — 대시보드 AI 칸에 잡히게 (2026-11-15)
   OPS_CF_KV_NAMESPACE_ID: ${{ secrets.OPS_CF_KV_NAMESPACE_ID }}
   OPS_CF_API_TOKEN: ${{ secrets.OPS_CF_API_TOKEN }}
+  CAUSE_CARD: ${{ vars.CAUSE_CARD }}   # `왜 이런 움직임일까?` 카드(실적 날만, experiments/cause_card.py) — 저장소 변수가 true 일 때만
   DO_PUBLISH: ${{ ((github.event_name == 'schedule' || github.event_name == 'workflow_run' || inputs.scheduled == 'true') && vars.QUICK_PUBLISH == 'true') || (github.event_name == 'workflow_dispatch' && inputs.publish) }}
 
 jobs:

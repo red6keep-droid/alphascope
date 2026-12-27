@@ -22,6 +22,7 @@ sys.path[:0] = [EXP, os.path.join(EXP, "issue_store"), os.path.join(EXP, "daily-
 import cards as CD  # noqa: E402
 import broker_names as BN  # noqa: E402
 import cause_ledger as LG  # noqa: E402
+from cause_card import NAME, SIDES, card_answer, factor_groups, kst, row, steps_line  # noqa: E402 — 발행 카드와 같은 부품
 import design_kit as dk  # noqa: E402
 import hypo_pages as H  # noqa: E402
 import market_calendar as MC  # noqa: E402
@@ -30,22 +31,7 @@ import state_git  # noqa: E402
 sys.path.insert(0, os.path.join(EXP, "nvda-report"))
 import render_html as R  # noqa: E402 — 증권사 등급 세 가지(_grade_ko)
 
-KST = dt.timezone(dt.timedelta(hours=9))
-
-NAME = "왜 이런 움직임일까?"
-SIDES = (("up", "상승 요인"), ("down", "하락 요인"))
 SEP = H.POP_SEP.replace(f"margin:{H.POP_SEP_GAP}px 0 {H.POP_SEP_BELOW}px", f"margin:{H.POP_SEP_BELOW}px 0")   # 두 묶음 사이 점선 — 위아래 여백 같게(증시 전망 팝업의 공용 값은 그대로)
-
-
-def steps_line(steps):
-    """이어지는 단계 한 줄 — 지난 단계(날짜) → 이번 단계(진하게) → 아직 안 온 절차(날짜 없음 · 연하게 `다음 절차`). 단계 이름은 가운데서 줄을 바꾸지 않는다."""
-    out, nxt = [], False
-    for name, day, on in steps:
-        word = dk.esc(f"{name} {day}".strip())
-        if not day and not nxt:
-            word, nxt = "다음 절차: " + word, True
-        out.append(f'<span style="white-space:nowrap;{"color:#111;font-weight:700;" if on else ""}">{word}</span>')
-    return f'<span style="display:block;margin:4px 0 0;font-size:14px;line-height:20px;color:{dk.SUB};">{" → ".join(out)}</span>'
 
 
 def item(when, text, ext):
@@ -77,13 +63,6 @@ def ledger_clear(sym, day):
         if r["verdict"] == "명확" and r["cause"] == "실적" and r["dir"] in ("▲", "▼") and r["agree"] == "맞음":
             return ("실적 호조", "up") if r["dir"] == "▲" else ("실적 부진", "down")
     return None
-
-
-def kst(at):
-    """기록의 나온 때(UTC) → 카드의 `12-17 06:34`(한국 시간). 날짜만이면 `12-17`."""
-    if len(at) <= 10:
-        return at[5:10]
-    return dt.datetime.fromisoformat(at.replace("Z", "+00:00")).astimezone(KST).strftime("%m-%d %H:%M")
 
 
 def usd(v):
@@ -318,44 +297,6 @@ def kr_days(sym, d0, d1, who, alias):
         days.append({"day": d, "label": f"{int(d[5:7])}.{d[8:]}", "ret": float(ret.loc[d]), "rows": got.get(d, [])})
         d = MC.prev_session("kr", d)
     return days
-
-
-def card_answer(d):
-    """우측 답 — (글, 카드 테마, 글자 색). 원인이 명확하면 그 원인, 아니면 방향마다 건수."""
-    if d.get("clear"):
-        word, k = d["clear"]
-        up = k == "up"
-        return f'{"▲" if up else "▼"} {word}', "positive" if up else "negative", dk.UP if up else dk.DOWN
-    n = {k: sum(r[0] == k for r in d["rows"]) for k, _ in SIDES}
-    num = lambda word, v, col, ml: f'<span style="margin-left:{ml}px;color:{col};">{word}<span style="margin-left:2px;">{v}</span></span>'  # noqa: E731
-    return f'<span>{num("상승", n["up"], dk.UP, 0)}{num("하락", n["down"], dk.DOWN, 6)}</span>', "neutral", "#111"   # 360 폭에서 질문과 한 줄에 놓이는 폭
-
-
-def row(inner, line):
-    return f'<span style="display:block;padding:{CD.FLAT_PAD}px 0;{f"border-top:1px solid {line};" if line else ""}">{inner}</span>'
-
-
-def factor(r, line):
-    """카드 안 요인 한 줄 — 문장 = 다른 질문 카드의 본문 크기(18/32), 아래 나온 때 + 출처 라벨 14/20, 단계가 있으면 한 줄 더."""
-    _, when, text, ext = r
-    tags = dk.pill_row("".join(dk.pill(x, "neutral", bare=True) for x in ext["src"]))
-    return row(f'<span style="display:block;font-size:{dk.STATE_SENT_FS};line-height:{dk.LH_EMPH};color:#111;word-break:keep-all;">{dk.esc(text)}</span>'
-               f'<span style="display:block;margin-top:4px;font-size:{dk.TINY};line-height:{dk.LH_TINY};color:{dk.SUB};">{when.replace("-", ".")} {tags}</span>'
-               + (steps_line(ext["steps"]) if ext.get("steps") else ""), line)
-
-
-def factor_groups(d, line):
-    """묶음 제목 줄(방향 아이콘 + 굵게, 증시 분위기 카드의 `오늘 움직임`과 같은 크기) + 요인 줄. 명확한 날은 요인이 있는 쪽만."""
-    out = ""
-    for k, name in SIDES:
-        rs = sorted((r for r in d["rows"] if r[0] == k), key=lambda r: r[1])
-        if not rs and d.get("clear"):
-            continue
-        col = dk.UP if k == "up" else dk.DOWN
-        out += (f'<span style="display:flex;align-items:center;gap:6px;padding:{CD.FLAT_PAD}px 0;margin-top:{CD.ROW_GROUP_GAP if out else 0}px;'
-                f'font-size:{dk.EMPH_Q};line-height:{dk.LH_EMPH_Q};font-weight:700;color:{col};">{H.pop_icon(k)}{name}</span>')
-        out += "".join(factor(r, line) for r in rs) or row(f'<span style="display:block;font-size:{dk.STATE_SENT_FS};line-height:{dk.LH_EMPH};color:{dk.SUB};">찾은 요인 없음</span>', line)
-    return out
 
 
 def day_row(key, d, line):
