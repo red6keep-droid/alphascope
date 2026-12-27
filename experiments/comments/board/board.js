@@ -2051,7 +2051,7 @@
 
   W.NFBoard = { keyOf: keyOf, hooks: hooks, titleOf: titleOf, pageUrl: pageUrl, say: say, version: '2026-12-26',
     /* MY 페이지(my-stocks/my_page.js)가 부른다 — 내 정보(별명 · 그림) · 내가 쓴 글 · 프로필 편집 · 탈퇴 */
-    me: function () { return ME ? Promise.resolve(ME) : loadMe('').then(function () { return ME; }); },
+    me: function () { var u = auth().user(); return ME && u && ME.uid === u.uid ? Promise.resolve(ME) : loadMe('').then(function () { return ME; }); },
     avatar: function (me) { return IMG + 'avatars/' + avaOf({ ava: me.ava, nick: me.nick }) + '.webp'; },
     mine: function (box) { mineList(box, true); }, editProfile: function () { openPset(false); }, leave: openLeave };
   if (D.readyState === 'loading') D.addEventListener('DOMContentLoaded', start); else start();

@@ -1916,7 +1916,7 @@ html.as-lock, html.as-lock body { overflow: hidden; }
 .menu-items .menu-site a:active, .menu-items .menu-acc summary:active, .menu-items .menu-acc-b .nav-item:active { background: #F1F5F9; }
 .menu-items .menu-row .nav-item:active, .menu-items .menu-past:active { background: #F1F5F9; }
 .menu-items .nav-item.is-here { background: #F8FAFC; box-shadow: inset 3px 0 0 #111; font-weight: 700; }   /* 지금 보는 메뉴 — 빨강은 ▲상승과 겹쳐 안 씀 */
-.menu-items .menu-admin[hidden] { display: none; }   /* 관리자 줄 — .menu-row 의 flex 가 hidden 을 이기지 않게 */
+.menu-items .menu-admin[hidden], .menu-items .menu-out[hidden] { display: none; }   /* 관리자 · 로그아웃 줄 — .menu-row 의 flex 가 hidden 을 이기지 않게 */
 /* 로그인 · 계정 = 전체 메뉴 맨 위 왼쪽, 닫기 버튼(위 18 · 높이 32)과 같은 줄. 로그인 뒤 = 내 사진 32 원 + 별명 */
 .menu-items .menu-me { position: absolute; top: 18px; left: 20px; right: 64px; }
 .menu-me-btn { display: flex; align-items: center; gap: 10px; max-width: 100%; height: 32px; padding: 0; border: 0; background: none; font: inherit; font-size: 15px; line-height: 22px; font-weight: 700; color: #111; cursor: pointer; -webkit-tap-highlight-color: transparent; }
@@ -3753,7 +3753,8 @@ window.NF_MY_K={"move":true,"up":"#d93025","down":"#1a73e8","here":"mock_my-live
   var ME = null, USER = null;
   function until(f, n) { return new Promise(function (ok, no) { (function go(i) { if (f()) return ok(f()); if (i <= 0) return no(new Error('late')); setTimeout(function () { go(i - 1); }, 200); })(n || 50); }); }
   function signIn() { return until(function () { return W.NFAuth; }).then(function (a) { return a.login(); }).then(function (u) { return who(u); }).catch(function (e) { var m = String((e && (e.code || e.message)) || ''); if (!/popup-closed|cancelled-popup/.test(m)) toast(/popup-blocked/.test(m) ? '로그인 창이 막혔습니다. 팝업 차단을 풀고 다시 눌러 주세요' : '로그인하지 못했습니다. 잠시 뒤 다시 눌러 주세요'); throw e; }); }
-  function who(u) { USER = u || null; ME = null; if (!u) { signed(); return Promise.resolve(); } return until(function () { return W.NFBoard && W.NFBoard.me && W.NFBoard; }).then(function (b) { return b.me(); }).then(function (m) { ME = m; }).catch(function () {}).then(signed); }
+  function who(u) { USER = u || null; ME = null; if (!u) { signed(); return Promise.resolve(); } title(); settings();   // 로그인한 것은 바로 보인다 — 별명 · 그림은 내 정보가 오면
+    return until(function () { return W.NFBoard && W.NFBoard.me && W.NFBoard; }).then(function (b) { return b.me(); }).then(function (m) { if (USER === u) ME = m; }).catch(function () {}).then(function () { if (USER === u) signed(); }); }
   function face(z) { return ME && !ME.owner && ME.nick && W.NFBoard ? '<img src="' + esc(W.NFBoard.avatar(ME)) + '" alt="" width="' + z + '" height="' + z + '" style="flex:none;width:' + z + 'px;height:' + z + 'px;border-radius:50%;object-fit:cover;background:#F1F5F9;">' : '<span style="flex:none;display:flex;align-items:center;justify-content:center;width:' + z + 'px;height:' + z + 'px;border-radius:50%;background:#F1F5F9;color:' + NOTE + ';"><svg viewBox="0 0 24 24" width="' + Math.round(z * .62) + '" height="' + Math.round(z * .62) + '" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + K.icon.my + '</svg></span>'; }
   function nick() { return ME && ME.owner ? 'Newfact 운영자' : (ME && ME.nick) || '내 계정'; }
   function title() {
@@ -3888,7 +3889,8 @@ window.NF_MY_K={"move":true,"up":"#d93025","down":"#1a73e8","here":"mock_my-live
   W.addEventListener('nf-me', function () { if (USER) who(USER); });   // 프로필을 저장한 뒤(board.js) — 고른 그림 · 별명을 바로 보인다
   function late() {
     title();
-    if (flag('as-signed')) until(function () { return W.NFAuth; }).then(function (a) { a.onChange(function (u) { if ((u && u.uid) !== (USER && USER.uid)) who(u); }); return a.ready().then(function () { return who(a.user()); }); }).catch(function () { signed(); });
+    var was = flag('as-signed');   // 로그인 신호는 늘 듣는다(다른 곳에서 로그인해도 따라 바뀌게) · 로그인 도구는 로그인해 둔 기기에서만 부른다
+    until(function () { return W.NFAuth; }).then(function (a) { a.onChange(function (u) { if ((u && u.uid) !== (USER && USER.uid)) who(u); }); if (was) return a.ready().then(function () { return who(a.user()); }); }).catch(function () { signed(); });
     if (V === 'move' && sp.get('r') === '1') $('[data-mv-recv]').focus();
   }
   if (D.readyState === 'complete') late(); else W.addEventListener('load', function () { setTimeout(late, 0); });
@@ -6494,14 +6496,14 @@ window.NF_MY_K={"move":true,"up":"#d93025","down":"#1a73e8","here":"mock_my-live
            블로그 주인(UID)이면 as-admin 표시 → 메뉴 맨 아래 `운영 현황` 줄 + 계정 창 버튼. 누르면 ID 토큰을 운영 Worker /fb-login 으로 POST(주소에 넣지 않음).
            주소 끝 #ops 도 표시를 남긴다(예비 입구). 로그아웃하면 두 표시를 지운다. */
         (function () {
-          var btn = document.querySelector('.menu-me-btn'), row = document.querySelector('#primary-menu .menu-admin');
+          var btn = document.querySelector('.menu-me-btn'), row = document.querySelector('#primary-menu .menu-admin'), outRow = document.querySelector('#primary-menu .menu-out');
           var pic = btn && btn.querySelector('.menu-me-pic'), nm = btn && btn.querySelector('.menu-me-n');
           var OPS = 'https://ops.newfact.app';
           var SDK = 'https://www.gstatic.com/firebasejs/10.14.1/';
           var CFG = { apiKey: '__NF_FIREBASE_KEY__', authDomain: 'alphascope-352e9.firebaseapp.com', projectId: 'alphascope-352e9', appId: '1:143644264576:web:96972235fa5e8ac58c3e65', owner: 'u1vln4bbDgSgWQDe2F2FaNs81D43' };   /* 댓글 CFG 와 같은 공개 값 */
           function flag(k, v) { try { if (v === undefined) return localStorage.getItem(k) === '1'; if (v) localStorage.setItem(k, '1'); else localStorage.removeItem(k); } catch (e) {} return false; }
           try { if (location.hash === '#ops') { flag('as-admin', true); history.replaceState(null, '', location.pathname + location.search); } } catch (e) {}
-          function showRow() { if (row) row.hidden = !flag('as-admin'); }
+          function showRow() { if (row) row.hidden = !flag('as-admin'); if (outRow) outRow.hidden = !flag('as-signed'); }
           showRow();
           var fb = null, au = null, user = null, readyP = null, pop = null, from = null, hear = [];
           var ICON = pic ? pic.innerHTML : '';
@@ -6616,6 +6618,12 @@ window.NF_MY_K={"move":true,"up":"#d93025","down":"#1a73e8","here":"mock_my-live
           })();
           /* 로그인해 둔 기기 · 관리자 표시가 있으면 미리 불러 사진 · 상태를 맞춘다 (방문자는 표시가 없어 불러오지 않는다) */
           if (flag('as-signed') || flag('as-admin')) ready().catch(function () {});
+          /* 메뉴 맨 마지막 `로그아웃` 줄 — 로그아웃한 뒤 보던 페이지를 새로 연다 */
+          var outing = false;
+          if (outRow) outRow.querySelector('a').addEventListener('click', function (ev) {
+            ev.preventDefault(); if (outing) return; outing = true;
+            ready().then(function () { return au.signOut(); }).then(function () { setUser(null); location.reload(); }).catch(function () { outing = false; });
+          });
           /* 메뉴 `운영 현황` 줄 — 로그인돼 있으면 바로, 아니면 계정 창(로그인 버튼) */
           if (row) row.querySelector('a').addEventListener('click', function (ev) {
             ev.preventDefault();

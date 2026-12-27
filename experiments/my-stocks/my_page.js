@@ -610,7 +610,8 @@
   var ME = null, USER = null;
   function until(f, n) { return new Promise(function (ok, no) { (function go(i) { if (f()) return ok(f()); if (i <= 0) return no(new Error('late')); setTimeout(function () { go(i - 1); }, 200); })(n || 50); }); }
   function signIn() { return until(function () { return W.NFAuth; }).then(function (a) { return a.login(); }).then(function (u) { return who(u); }).catch(function (e) { var m = String((e && (e.code || e.message)) || ''); if (!/popup-closed|cancelled-popup/.test(m)) toast(/popup-blocked/.test(m) ? '로그인 창이 막혔습니다. 팝업 차단을 풀고 다시 눌러 주세요' : '로그인하지 못했습니다. 잠시 뒤 다시 눌러 주세요'); throw e; }); }
-  function who(u) { USER = u || null; ME = null; if (!u) { signed(); return Promise.resolve(); } return until(function () { return W.NFBoard && W.NFBoard.me && W.NFBoard; }).then(function (b) { return b.me(); }).then(function (m) { ME = m; }).catch(function () {}).then(signed); }
+  function who(u) { USER = u || null; ME = null; if (!u) { signed(); return Promise.resolve(); } title(); settings();   // 로그인한 것은 바로 보인다 — 별명 · 그림은 내 정보가 오면
+    return until(function () { return W.NFBoard && W.NFBoard.me && W.NFBoard; }).then(function (b) { return b.me(); }).then(function (m) { if (USER === u) ME = m; }).catch(function () {}).then(function () { if (USER === u) signed(); }); }
   function face(z) { return ME && !ME.owner && ME.nick && W.NFBoard ? '<img src="' + esc(W.NFBoard.avatar(ME)) + '" alt="" width="' + z + '" height="' + z + '" style="flex:none;width:' + z + 'px;height:' + z + 'px;border-radius:50%;object-fit:cover;background:#F1F5F9;">' : '<span style="flex:none;display:flex;align-items:center;justify-content:center;width:' + z + 'px;height:' + z + 'px;border-radius:50%;background:#F1F5F9;color:' + NOTE + ';"><svg viewBox="0 0 24 24" width="' + Math.round(z * .62) + '" height="' + Math.round(z * .62) + '" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + K.icon.my + '</svg></span>'; }
   function nick() { return ME && ME.owner ? 'Newfact 운영자' : (ME && ME.nick) || '내 계정'; }
   function title() {
@@ -745,7 +746,8 @@
   W.addEventListener('nf-me', function () { if (USER) who(USER); });   // 프로필을 저장한 뒤(board.js) — 고른 그림 · 별명을 바로 보인다
   function late() {
     title();
-    if (flag('as-signed')) until(function () { return W.NFAuth; }).then(function (a) { a.onChange(function (u) { if ((u && u.uid) !== (USER && USER.uid)) who(u); }); return a.ready().then(function () { return who(a.user()); }); }).catch(function () { signed(); });
+    var was = flag('as-signed');   // 로그인 신호는 늘 듣는다(다른 곳에서 로그인해도 따라 바뀌게) · 로그인 도구는 로그인해 둔 기기에서만 부른다
+    until(function () { return W.NFAuth; }).then(function (a) { a.onChange(function (u) { if ((u && u.uid) !== (USER && USER.uid)) who(u); }); if (was) return a.ready().then(function () { return who(a.user()); }); }).catch(function () { signed(); });
     if (V === 'move' && sp.get('r') === '1') $('[data-mv-recv]').focus();
   }
   if (D.readyState === 'complete') late(); else W.addEventListener('load', function () { setTimeout(late, 0); });
