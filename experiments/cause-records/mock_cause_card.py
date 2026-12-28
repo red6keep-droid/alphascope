@@ -11,6 +11,7 @@
 카드 틀 = cards.question_card(안쪽은 연한 실선 줄), 팝업 = 증시 전망(issue_store/hypo_pages) 부품. 등락 = 야후 일봉. 결과 파일은 커밋하지 않는다(발행 페이지 사본).
 """
 import datetime as dt
+import html
 import json
 import os
 import re
@@ -427,18 +428,20 @@ def record_days(key, sym, d0, d1, name, en, down=False):
     return days
 
 
-def more_pop(key, d, k, rs, title):
-    """접어 둔 요인 줄 — `나머지 n건 보기` 한 줄, 누르면 팝업에 그 쪽 요인 전부."""
+def more_pop(key, d, k, rs, title, theme):
+    """접어 둔 요인 줄 — `상승 요인 n건 모두 보기` 버튼(카드 안 접기 버튼과 같은 꼴 · 오른쪽 화살표), 누르면 팝업에 그 쪽 요인 전부.
+    팝업 제목 = 방향 아이콘 + 그 쪽 색 글씨(`상승 요인` · `하락 요인`), 날짜는 닫기 버튼 앞 작은 글씨 — 제목 꼴 · 날짜는 POP_JS 가 얹는다(테마 팝업은 제목을 글자로만 받는다)."""
     pid = dk.news_pop_id("cause", f'{key}-{d["day"]}-{k}')
-    chev = f'<span aria-hidden="true" style="flex:none;display:inline-flex;margin-left:4px;transform:rotate(-90deg);color:#333;">{H.CHEV14}</span>'
+    chev = f'<span aria-hidden="true" style="flex:none;display:inline-flex;transform:rotate(-90deg);">{H.CHEV14}</span>'
+    head = f'<span style="display:inline-flex;align-items:center;gap:6px;color:{dk.UP if k == "up" else dk.DOWN};">{H.pop_icon(k)}{dk.esc(title)}</span>'
     lis = "".join(H.art_gap(item(when, t, ext), i) for i, (_, when, t, ext) in enumerate(rs))
-    body = f'<div data-news-pop-body="{dk.esc(pid)}" data-news-pop-title="{dk.esc(d["label"])} {dk.esc(title)}" hidden>{lis}</div>'
-    return (f'<div data-news-pop="{dk.esc(pid)}" role="button" tabindex="0" style="cursor:pointer;padding:{CD.FLAT_PAD}px 0;">'
-            f'<span style="display:flex;justify-content:space-between;align-items:center;font-size:{CD.FLAT_FS}px;line-height:{CD.FLAT_LH}px;color:#111;"><span>{dk.esc(title)} {len(rs)}건 모두 보기</span>{chev}</span>{body}</div>')
+    body = f'<div data-news-pop-body="{dk.esc(pid)}" data-news-pop-title="{dk.esc(title)}" data-pop-head="{html.escape(head, quote=True)}" data-pop-date="{dk.esc(d["label"])}" hidden>{lis}</div>'
+    return (f'<div data-news-pop="{dk.esc(pid)}" role="button" tabindex="0" style="cursor:pointer;padding-top:{CD.MORE_GAP_TOP}px;">'
+            f'<span style="{dk.emph_more_style(theme)}"><span>{dk.esc(title)} {len(rs)}건 모두 보기</span>{chev}</span>{body}</div>')
 
 
-def factor_fold(key, d, line):
-    """기록에서 만든 날의 요인 묶음 — 쪽마다 앞 OPEN_N 줄만 펼치고 나머지는 팝업(more_pop). 방향이 갈리거나 정해지지 않은 재료는 맨 아래 한 줄(팝업)."""
+def factor_fold(key, d, line, theme):
+    """기록에서 만든 날의 요인 묶음 — 쪽마다 앞 OPEN_N 줄만 펼치고 나머지는 팝업(more_pop). 방향이 갈리거나 정해지지 않은 재료(flat)는 싣지 않는다."""
     from cause_card import factor
     out = ""
     for k, name in SIDES:
@@ -448,11 +451,19 @@ def factor_fold(key, d, line):
                 f'font-size:{dk.EMPH_Q};line-height:{dk.LH_EMPH_Q};font-weight:700;color:{col};">{H.pop_icon(k)}{name}</span>')
         out += "".join(factor(r, line) for r in rs[:OPEN_N]) or row(f'<span style="display:block;font-size:{dk.STATE_SENT_FS};line-height:{dk.LH_EMPH};color:{dk.SUB};">찾은 요인 없음</span>', line)
         if len(rs) > OPEN_N:
-            out += more_pop(key, d, k, rs, name)
-    flat = [r for r in d["rows"] if r[0] == "flat"]
-    if flat:
-        out += f'<span style="display:block;margin-top:{CD.ROW_GROUP_GAP}px;">{more_pop(key, d, "flat", flat, "방향이 갈리거나 정해지지 않은 재료")}</span>'
+            out += more_pop(key, d, k, rs, name, theme)
     return out
+
+
+# 팝업 머리 얹기 — 여는 줄의 내용 상자에 data-pop-head(제목 html) · data-pop-date(날짜)가 있으면 제목을 그 꼴로 바꾸고 날짜를 닫기 버튼 앞 작은 글씨로. 없는 팝업은 테마 그대로(앞 팝업의 날짜를 지운다).
+POP_JS = ("<script>document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('[data-news-pop]');if(!a)return;"
+          "var src=document.querySelector('[data-news-pop-body=\"'+a.getAttribute('data-news-pop')+'\"]');if(!src)return;"
+          "setTimeout(function(){var ps=[].slice.call(document.querySelectorAll('.news-pop')).filter(function(p){return !p.hidden;}),p=ps[ps.length-1];if(!p)return;"
+          "var h=p.querySelector('.rt-pop-head'),t=p.querySelector('.rt-pop-title'),o=h.querySelector('[data-pop-date-el]');if(o)o.remove();h.style.paddingRight='';"
+          "if(src.getAttribute('data-pop-head'))t.innerHTML=src.getAttribute('data-pop-head');"
+          "var d=src.getAttribute('data-pop-date');if(d){var s=document.createElement('span');s.setAttribute('data-pop-date-el','1');s.textContent=d;"
+          f"s.style.cssText='position:absolute;top:12px;right:52px;height:32px;line-height:32px;font-size:{dk.TINY};color:{dk.SUB};white-space:nowrap;';"
+          "h.appendChild(s);h.style.paddingRight='104px';}},0);},true);</script>")
 
 
 def kr_days(sym, d0, d1, who, alias):
@@ -490,7 +501,7 @@ def card(key, c):
     t, past = c["days"][0], c["days"][1:]
     ans, theme, col = card_answer(t)
     line = CD.line_col(theme)
-    body = factor_fold(key, t, line) if t.get("fold") else factor_groups(t, line)
+    body = factor_fold(key, t, line, theme) if t.get("fold") else factor_groups(t, line)
     if c.get("note"):   # 무엇을 모은 줄인지 — 업종 카드
         body = row(f'<span style="display:block;font-size:{dk.STATE_SENT_FS};line-height:{dk.LH_EMPH};color:#111;word-break:keep-all;">{dk.esc(c["note"])}</span>', "") + body
     if past:
@@ -534,6 +545,8 @@ def main():
         html = card(key, c)
         if c.get("open"):   # 목업에서만 — 펼친 채로, 화면이 카드 자리에서 시작
             html = html.replace('<details data-acc="1">', '<details data-acc="1" open>', 1) + OPEN_JS
+        if c.get("records"):
+            html += POP_JS
         page = put(page, html)
         page = re.sub(r"AIza[0-9A-Za-z_\-]{35}", "__NF_FIREBASE_KEY__", page)   # 목업 서버가 보낼 때 다시 끼운다(dk.write_mock 과 같음)
         page = re.sub(r"<title>.*?</title>", f'<title>{NAME} · {dk.esc(c["title"])} — 목업</title>', page, count=1, flags=re.S)
