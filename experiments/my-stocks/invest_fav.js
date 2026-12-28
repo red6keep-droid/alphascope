@@ -134,7 +134,7 @@ window.NFFav = function (C) {
   function keys(m) { return todays(m).map(function (t) { return t.k; }); }
   function alerts(m) {
     var its = todays(m); if (!its.length) return ''; pops(its);
-    return '<div data-fav-alerts style="margin:0 0 10px;' + C.card + 'padding-top:6px;padding-bottom:6px;">' + its.map(function (t) { return line(t); }).join('') + '</div>';
+    return its.map(function (t) { return line(t); }).join('');   // 카드는 my_page.js 가 일정 줄과 함께 하나로 씌운다
   }
 
   /* ───────── MY `관심투자자` 탭 — 담아 둔 사람 줄(알림 스위치 · 삭제) + 추가 ───────── */
