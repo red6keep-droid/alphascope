@@ -8728,7 +8728,7 @@ body, body * { word-break: normal !important; overflow-wrap: break-word !importa
         function draw() {
           var w = wallet(), p = w && w.pos[T.t], b = w ? waits(w, 'buy') : 0, s = w ? waits(w, 'sell') : 0, g = p ? (p.last / p.avg - 1) * 100 : 0, r = Math.round(g * 10) / 10, t;
           if (!w) t = '10억원으로 시작';
-          else if (b || s) t = (b ? '매수' : '매도') + ' 대기 ' + n0(b || s) + '주';
+          else if (b || s) t = (b ? '매수예정 ' : '매도예정 ') + n0(b || s) + '주';
           else if (p) t = '보유 ' + n0(p.qty) + '주 · <span style="color:' + (r > 0 ? UP : r < 0 ? DN : '#6B7280') + ';">' + (r ? '<span style="font-size:11px;vertical-align:1px;margin-right:2px;">' + (r > 0 ? '▲' : '▼') + '</span>' : '') + Math.abs(r).toFixed(1) + '%</span>';
           else t = '보유 없음';
           bar.innerHTML = '<div>' + btn('buy') + btn('sell') + '<a class="nv-txt" href="' + (w ? PAGE + '?v=me' : start()) + '"><b>모의투자</b><span class="l">' + t + '</span></a>' +
@@ -8736,7 +8736,7 @@ body, body * { word-break: normal !important; overflow-wrap: break-word !importa
         }
         function start() { return PAGE + '?v=me&from=' + encodeURIComponent(location.pathname); }
         function order() {   // 주문 창 코드 — 한 번만
-          return busy = busy || new Promise(function (ok, no) { var s = D.createElement('script'); s.src = SRC; s.onload = function () { ok(W.NFOrder(draw)); }; s.onerror = function () { busy = null; s.remove(); no(new Error('order')); }; D.head.appendChild(s); });
+          return busy = busy || new Promise(function (ok, no) { var s = D.createElement('script'); s.src = SRC; s.onload = function () { ok(W.NFOrder(draw, function () { location.href = PAGE + '?v=me'; })); }; s.onerror = function () { busy = null; s.remove(); no(new Error('order')); }; D.head.appendChild(s); });
         }
         function fail() { W.alert('연결하지 못했습니다. 잠시 뒤 다시 눌러 주세요.'); }
         function open(side) {

@@ -8,7 +8,7 @@ window.NFInvest = function (K, X) {
   'use strict';
   var D = document, W = window, KEY = 'as-invest', E = W.NFSettle(K.cal.off, K.cal), FEE = K.rate.fee, LOCK = K.rate.lock, SWAP = 1 + K.rate.fx, CDN = 'https://cdn.jsdelivr.net/gh/red6keep-droid/alphascope@';
   var TRADES = E.TRADES, EVENTS = ['분할 고침', '배당', '양도세', '미납 세금'], esc = X.esc, n0 = X.n0, money = X.money, wonH = X.wonH;
-  var S = null, FX = 0, HD = null, REDRAW = null;
+  var S = null, FX = 0, HD = null, REDRAW = null, DONE = null;
   function $(s, r) { return (r || D).querySelector(s); }
   function load() { try { var o = JSON.parse(localStorage.getItem(KEY) || 'null'); S = o && o.v === 1 && o.w && o.w.pos && Array.isArray(o.rec) ? o : null; } catch (e) { S = null; } return S; }
   function save(o) { try { localStorage.setItem(KEY, JSON.stringify(o)); S = o; return true; } catch (e) { return false; } }
@@ -135,6 +135,8 @@ window.NFInvest = function (K, X) {
   function whenLine(t) { return '<div class="mi-when">' + K.clock + '<span>' + t + ' 그 전까지 ' + (K.cancelAt || '거래 탭') + '에서 취소할 수 있습니다.</span></div>'; }
   function toast(t, c) { var d = D.createElement('div'); d.className = 'cv-toast is-in ta-c is-multi'; d.setAttribute('role', 'status'); d.innerHTML = '<span class="tc"><img src="' + K.stk + 'c_' + (c || 'up_buy') + '.webp" alt="" width="80" height="80" style="width:80px;height:80px;"></span><span class="tt">' + t + '</span>'; D.body.appendChild(d); setTimeout(function () { d.remove(); }, 2000); }
 
+  function said() { try { var t = sessionStorage.getItem('nf-iv-said'); sessionStorage.removeItem('nf-iv-said'); if (t) toast(t); } catch (e) {} }
+
   function find() {   // 종목 고르기 — 빈칸이면 보유 종목, 그다음 시가총액 큰 순
     var o = sheet('종목 찾기', '', '<input class="mi-inp" data-iv-find aria-label="종목 이름 · 코드" autocomplete="off" placeholder="종목 이름 · 코드"><div data-iv-hits style="margin:8px 0;min-height:46vh;"></div>'), i = $('[data-iv-find]', o), box = $('[data-iv-hits]', o);
     function show() {
@@ -155,7 +157,7 @@ window.NFInvest = function (K, X) {
       var buy = side === 'buy', wait = p ? p.qty - max.sell : 0;
       form.innerHTML = '<div class="mi-rows mi-card"><div class="mi-row mi-price"><span class="nm">' + X.logo(t, r.lg, 22, 0) + '<b>' + esc(r.n) + '</b><span style="font-size:14px;color:#111;">' + (buy ? '매수가' : '매도가') + '</span></span><span><b style="color:#111;">' + px + '</b></span></div><div class="mi-grp">' +
         (buy ? row('주문 가능', m === 'us' ? (f.usd ? money('us', f.usd) + ' + ' : '') + '원화 ' + wonH(f.krw, 15, 1) : wonH(f.krw, 15, 1)) + row('구매 가능 수량', '최대 ' + n0(max.buy) + '주')
-          : row('보유', p ? n0(p.qty) + '주 · 평균 ' + (m === 'us' ? money('us', p.avg) : wonH(p.avg, 15, 1)) : '없음') + (wait ? row('매도 대기', n0(wait) + '주') : '') + row('판매 가능 수량', n0(max.sell) + '주')) + '</div></div>' +
+          : row('보유', p ? n0(p.qty) + '주 · 평균 ' + (m === 'us' ? money('us', p.avg) : wonH(p.avg, 15, 1)) : '없음') + (wait ? row('매도예정', n0(wait) + '주') : '') + row('판매 가능 수량', n0(max.sell) + '주')) + '</div></div>' +
         '<label class="mi-lab" for="iv-q">수량 (주)</label><input class="mi-inp" id="iv-q" data-iv-q inputmode="numeric" autocomplete="off">' + chips() + '<div class="mi-rows mi-calc"><div data-iv-calc></div>' + whenLine(fillText(m, day) + ', ' + (m === 'us' ? '미국 ' : '') + '장 마감 종가로 체결됩니다.') + '</div>' +
         (!buy && bought ? '<div class="mi-why"><b>' + X.md(bought.day) + ' 매수할 때 적은 이유</b><br>“' + esc(bought.memo) + '”</div>' : '') +
         '<span class="mi-lab">' + (buy ? '매수' : '매도') + ' 이유 (선택)</span><div class="mi-whys">' + K.why[side].map(function (x) { return '<a role="button" tabindex="0" aria-pressed="false" data-iv-why>' + esc(x) + '</a>'; }).join('') + '</div>' +
@@ -179,7 +181,10 @@ window.NFInvest = function (K, X) {
       if (b.hasAttribute('data-iv-why')) { var on = b.getAttribute('aria-pressed') !== 'true'; [].forEach.call(o.querySelectorAll('[data-iv-why]'), function (x) { x.setAttribute('aria-pressed', String(on && x === b)); }); why = on ? b.textContent : ''; return; }
       var q = qn(); load(); max = { buy: canBuy(m, c), sell: canSell(t) }; if (!(q > 0) || q > max[side]) { calc(); return; }
       var x = { side: side, mkt: m, code: t, qty: q, day: E.tag(m), why: why, memo: $('[data-iv-memo]', o).value.trim() }; if (side === 'buy') x.lk = Math.ceil(q * c * LOCK[m] * (1 + FEE[m]) * 100) / 100;
-      go.disabled = true; send(x).then(function (ok) { shut(); toast(ok ? esc(r.n) + ' ' + n0(q) + '주<br>' + (x.side === 'buy' ? '매수' : '매도') + ' 주문을 접수했습니다.' : '저장 공간이 모자라<br>주문하지 못했습니다.'); REDRAW(); }).catch(function (e) { go.disabled = false; oops(e); });
+      go.disabled = true; send(x).then(function (ok) {
+        var t = ok ? esc(r.n) + ' ' + n0(q) + '주<br>' + (x.side === 'buy' ? '매수' : '매도') + ' 주문을 접수했습니다.' : '저장 공간이 모자라<br>주문하지 못했습니다.'; shut(); REDRAW();
+        if (ok && DONE) { try { sessionStorage.setItem('nf-iv-said', t); } catch (e) {} DONE(); } else toast(t);   // 종목 페이지에서 한 주문 = 모의투자 화면으로 가서 알림(said)
+      }).catch(function (e) { go.disabled = false; oops(e); });
     });
     draw();
   }
@@ -200,8 +205,8 @@ window.NFInvest = function (K, X) {
     var xs = S.w.orders; if (!xs.length) return '';
     return '<div style="margin:16px 0 8px;padding:0 6px;">' + K.h + '미체결 ' + xs.length + '건</span></div>' + X.cards(xs.map(function (o, i) {
       var fx = o.side === 'fx', col = fx ? K.note : o.side === 'buy' ? K.up : K.down, r = !fx && HD.L[o.mkt] && HD.L[o.mkt].by[o.code] || {};
-      return '<span style="' + K.row + (i ? K.sep : '') + '"><span style="display:block;min-width:0;flex:1 1 auto;"><span style="display:flex;align-items:center;gap:6px;margin-bottom:8px;' + K.small + 'white-space:nowrap;"><span style="flex:none;padding:0 6px;border:1px solid ' + col + ';border-radius:4px;color:' + col + ';font-size:13px;line-height:20px;font-weight:700;">' + (fx ? '환전' : o.side === 'buy' ? '매수' : '매도') + '</span>' + (fx ? '다음 장 마감 뒤' : n0(o.qty) + '주 · ' + fillText(o.mkt, o.day)) + '</span>' +
-        '<span style="display:flex;align-items:center;gap:8px;font-size:16px;line-height:24px;font-weight:700;color:#111;">' + (fx ? (o.from === 'krw' ? wonH(o.amt, 16) + ' → 달러' : money('us', o.amt) + ' → 원화') : X.logo(o.code, r.lg, 24, 0) + '<span style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">' + esc(r.n || o.code) + '</span>') + '</span></span>' + (E.canCancel(o, new Date()) ? '<button type="button" data-iv-cancel="' + o.no + '" style="' + K.whiteBtn + 'flex:none;font-family:inherit;font-size:14px;padding:6px 12px;">취소</button>' : '') + '</span>';
+      return '<span style="' + K.row + (i ? K.sep : '') + '"><span style="display:block;min-width:0;flex:1 1 auto;"><span style="display:flex;align-items:center;gap:6px;margin-bottom:8px;' + K.small + 'white-space:nowrap;"><span style="flex:none;padding:0 6px;border:1px solid ' + col + ';border-radius:4px;color:' + col + ';font-size:13px;line-height:20px;font-weight:700;">' + (fx ? '환전' : o.side === 'buy' ? '매수예정' : '매도예정') + '</span>' + '<span style="min-width:0;white-space:normal;word-break:keep-all;">' + (fx ? '다음 장 마감 뒤' : n0(o.qty) + '주 · ' + fillText(o.mkt, o.day)) + '</span></span>' +
+        '<span style="display:flex;align-items:center;gap:8px;font-size:16px;line-height:24px;font-weight:700;color:#111;">' + (fx ? (o.from === 'krw' ? wonH(o.amt, 16) + ' → 달러' : money('us', o.amt) + ' → 원화') : X.logo(o.code, r.lg, 24, 0) + '<span style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">' + esc(r.n || o.code) + '</span>') + '</span></span>' + (E.canCancel(o, new Date()) ? '<button type="button" data-iv-cancel="' + o.no + '" style="' + K.whiteBtn + 'flex:none;margin-left:8px;font-family:inherit;font-size:14px;padding:6px 12px;">취소</button>' : '') + '</span>';
     }).join(''));
   }
   function pubCard() { return K.pub ? (S.pub ? K.swOn : K.swOff) : ''; }
@@ -241,5 +246,5 @@ window.NFInvest = function (K, X) {
     drop(+b.getAttribute('data-iv-cancel')); REDRAW();
   });
   D.addEventListener('keydown', function (e) { if (e.key === 'Escape') shut(); });
-  return { load: load, begin: begin, sync: sync, rate: rate, pub: function () { return S && S.pub; }, pubCard: pubCard, waitDay: function () { return E.plus(S.pub.start, 30); }, settle: settle, later: later, told: told, from: from, order: order, canSell: canSell, oops: oops, file: file, pending: pending, setting: setting, filled: filled, use: function (h, f) { HD = h; REDRAW = f; }, fillText: fillText };
+  return { load: load, begin: begin, sync: sync, rate: rate, pub: function () { return S && S.pub; }, pubCard: pubCard, waitDay: function () { return E.plus(S.pub.start, 30); }, settle: settle, later: later, told: told, from: from, order: order, canSell: canSell, oops: oops, file: file, pending: pending, setting: setting, filled: filled, said: said, use: function (h, f, done) { HD = h; REDRAW = f; DONE = done; }, fillText: fillText };
 };
