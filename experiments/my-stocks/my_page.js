@@ -120,18 +120,21 @@
   function dn(d) { var n = dday(d); return n ? 'D-' + n : 'D-DAY'; }
   function mdw(d) { return md(d) + ' (' + '일월화수목금토'.charAt(new Date(d + 'T00:00:00Z').getUTCDay()) + ')'; }
   function alerts(x) {
-    var r = row(x), o = [], e = earn(x), f = (HD.F[x.m + x.t] || {}).bad, n = newsGet(x), T = 'font-size:14px;line-height:20px;color:#333;white-space:normal;word-break:keep-all;min-width:0;', RW = 'display:flex;align-items:center;gap:8px;min-height:31px;';
+    var r = row(x), o = [], e = earn(x), n = newsGet(x), T = 'font-size:14px;line-height:20px;color:#333;white-space:normal;word-break:keep-all;min-width:0;', RW = 'display:flex;align-items:center;gap:8px;min-height:31px;';
     function lv(k, kind, nm, v) { o.push([k + v, '<span style="display:block;">' + pill(kind, nm) + '<span style="display:block;margin-top:4px;' + T + '">종가 ' + money(x.m, r.p) + ' · 적어 둔 ' + nm.slice(0, 3) + ' ' + money(x.m, v) + '</span></span>']); }
     if (r && x.s > 0 && r.p < x.s) lv('s', 'negative', '손절가 아래', x.s);
     if (r && x.g > 0 && r.p > x.g) lv('g', 'positive', '목표가 위', x.g);
-    /* 하락 요인 = 종목 파일의 `bad`(최근 7일 하락 뉴스 건수 + 많아야 5건, stock-quick/down_news.py). 파일에 없거나 7일 넘게 묵었으면 그날 뉴스 화면에서 받아 둔 것 */
-    if (f && !(Date.parse(today()) - Date.parse(f.d) < 7 * 864e5)) f = null;
-    var bad = f ? f.i.map(function (i) { return { t: i.t, tm: i.tm, w: i.w, pt: i.t, pb: i.p }; }) : n ? n.items.filter(function (i) { return i.k === 'negative'; }) : [];
-    var nBad = Math.max(bad.length, f ? f.n : (n && n.wk && n.wk.negative) || 0), bp = pill('negative', '하락 요인 ' + nBad + '건');   // 건수 = 최근 7일 전체, 펼치면 그 가운데 주요 기사
-    if (nBad && !bad.length) o.push(['n7', '<span style="' + RW + '">' + bp + '<span style="' + T + '">최근 7일 뉴스</span></span>']);
-    if (bad.length) o.push(['n' + bad[0].tm, '<details data-acc="1"><summary style="' + RW + 'list-style:none;cursor:pointer;"><span style="display:flex;align-items:center;gap:8px;min-width:0;">' + bp + '<span style="' + T + '">최근 7일' + (nBad > bad.length ? ' · 주요 ' + bad.length + '건' : ' 뉴스') + '</span></span>' + K.plus + '</summary><span style="display:block;margin:2px 0 0;">' +
-      bad.map(function (i, j) { var id = 'myal-' + x.m + esc(x.t) + '-' + j, ln = !i.pb && i.u && !('pb' in i);   // 누르면 뉴스 화면과 같은 팝업, 팝업 글이 없는 기사만 원문 링크
-        return '<span' + (i.pb ? ' data-news-pop="' + id + '" role="button" tabindex="0" aria-haspopup="dialog"' : '') + ' style="display:block;padding:8px 0;' + (i.pb ? 'cursor:pointer;' : '') + (j ? 'border-top:1px solid #E2E8F0;' : '') + '"><' + (ln ? 'a href="' + esc(i.u) + '" target="_blank" rel="noopener"' : 'span') + ' style="display:block;font-size:15px;line-height:22px;color:#111;text-decoration:none;white-space:normal;word-break:keep-all;">' + esc(i.t) + (ln ? '</a>' : '</span>') + '<span style="display:block;margin-top:2px;font-size:13px;line-height:19px;color:' + NOTE + ';">' + esc(i.w) + '</span></span>' + popBody(i, id); }).join('') + '</span></details>']);
+    /* 상승 · 하락 요인 = 종목 파일의 `good` · `bad`(최근 7일 그 방향 뉴스 건수 + 많아야 5건, stock-quick/down_news.py). 파일에 없거나 7일 넘게 묵었으면 그날 뉴스 화면에서 받아 둔 것 */
+    [['good', 'positive', '상승 요인', 'p'], ['bad', 'negative', '하락 요인', 'n']].forEach(function (g) {
+      var f = (HD.F[x.m + x.t] || {})[g[0]];
+      if (f && !(Date.parse(today()) - Date.parse(f.d) < 7 * 864e5)) f = null;
+      var its = f ? f.i.map(function (i) { return { t: i.t, tm: i.tm, w: i.w, pt: i.t, pb: i.p }; }) : n ? n.items.filter(function (i) { return i.k === g[1]; }) : [];
+      var num = Math.max(its.length, f ? f.n : (n && n.wk && n.wk[g[1]]) || 0), bp = pill(g[1], g[2] + ' ' + num + '건');   // 건수 = 최근 7일 전체, 펼치면 그 가운데 주요 기사
+      if (num && !its.length) o.push([g[3] + '7', '<span style="' + RW + '">' + bp + '<span style="' + T + '">최근 7일 뉴스</span></span>']);
+      if (its.length) o.push([g[3] + its[0].tm, '<details data-acc="1"><summary style="' + RW + 'list-style:none;cursor:pointer;"><span style="display:flex;align-items:center;gap:8px;min-width:0;">' + bp + '<span style="' + T + '">최근 7일' + (num > its.length ? ' · 주요 ' + its.length + '건' : ' 뉴스') + '</span></span>' + K.plus + '</summary><span style="display:block;margin:2px 0 0;">' +
+        its.map(function (i, j) { var id = 'myal-' + g[3] + x.m + esc(x.t) + '-' + j, ln = !i.pb && i.u && !('pb' in i);   // 누르면 뉴스 화면과 같은 팝업, 팝업 글이 없는 기사만 원문 링크
+          return '<span' + (i.pb ? ' data-news-pop="' + id + '" role="button" tabindex="0" aria-haspopup="dialog"' : '') + ' style="display:block;padding:8px 0;' + (i.pb ? 'cursor:pointer;' : '') + (j ? 'border-top:1px solid #E2E8F0;' : '') + '"><' + (ln ? 'a href="' + esc(i.u) + '" target="_blank" rel="noopener"' : 'span') + ' style="display:block;font-size:15px;line-height:22px;color:#111;text-decoration:none;white-space:normal;word-break:keep-all;">' + esc(i.t) + (ln ? '</a>' : '</span>') + '<span style="display:block;margin-top:2px;font-size:13px;line-height:19px;color:' + NOTE + ';">' + esc(i.w) + '</span></span>' + popBody(i, id); }).join('') + '</span></details>']);
+    });
     if (e && dday(e) <= SOON) o.push(['e' + e, '<span style="' + RW + '">' + pill('area', dn(e)) + '<span style="' + T + '">실적 발표 ' + mdw(e) + '</span></span>', 1]);   // 셋째 칸 1 = 종을 누르지 않아도 펼쳐 둔다
     return o;
   }
@@ -344,8 +347,9 @@
       var doc = new DOMParser().parseFromString(h, 'text/html'), h2 = [].filter.call(doc.querySelectorAll('h2'), function (e) { return e.textContent.trim() === '뉴스'; })[0], o = { td: {}, wk: {}, items: [] }, e = h2 && h2.nextElementSibling;
       for (; e && e.tagName !== 'H2'; e = e.nextElementSibling) {
         if (e.querySelector('[data-bars]')) { var tx = e.textContent.replace(/\s+/g, ' '), m, re = /(오늘|최근 7일) ?(\d+)건(.*?)(?=(?:오늘|최근 7일) ?\d+건|$)/g; while ((m = re.exec(tx))) { var box = m[1] === '오늘' ? o.td : o.wk, c; var r2 = /(긍정|부정|불확실|중립|상승|하락)\S* (\d+)%/g; while ((c = r2.exec(m[3]))) box[DKO[c[1]]] = Math.round(m[2] * c[2] / 100); box.n = +m[2]; }
-          var nb = [].filter.call(e.querySelectorAll('span'), function (s) { return /width:[\d.]+%;background:#BCD3F5/.test(s.getAttribute('style') || ''); }).pop();   // 하락 막대의 폭(소수 한 자리)으로 정확한 건수 — 마지막 막대 = 최근 7일
-          if (nb && o.wk.negative) o.wk.negative = Math.round(o.wk.n * parseFloat(/width:([\d.]+)%/.exec(nb.getAttribute('style'))[1]) / 100); }
+          [['positive', '#F8C4BF'], ['negative', '#BCD3F5']].forEach(function (c) {   // 막대의 폭(소수 한 자리)으로 정확한 건수 — 그 색의 마지막 막대 = 최근 7일
+            var nb = [].filter.call(e.querySelectorAll('span'), function (s) { return /width:[\d.]+%/.test(s.getAttribute('style') || '') && s.getAttribute('style').indexOf('background:' + c[1]) > 0; }).pop();
+            if (nb && o.wk[c[0]]) o.wk[c[0]] = Math.round(o.wk.n * parseFloat(/width:([\d.]+)%/.exec(nb.getAttribute('style'))[1]) / 100); }); }
         var ul = e.matches('ul[data-more-list]') ? e : e.querySelector('ul[data-more-list]');
         if (ul) [].forEach.call(ul.children, function (li) {
           var p = li.querySelector('[data-news-pop]') || li, a = p.querySelector('a[href^="https://"]'), ps = [].slice.call(p.children), when = /(\d\d\.\d\d \d\d:\d\d)([^<]*)/.exec(p.textContent), k = '', area = '';

@@ -36,14 +36,11 @@ MOCK_MY = MYP.MOCK   # 목업에서 `관심 투자자 보기` 가 가는 MY 목�
 MOCK_TWO, TWO = "mock_invest-live-two.html", {"char-19": [["한국 종목", "char-25"], ["미국 종목", "char-19"]]}   # 목업에만 있는 예시 — 지금은 두 시장의 투자법이 다른 사람이 없다
 IMG = MYP.IMG + "board/"
 # 거래 이유 줄 숫자의 단위 — 기록의 값 이름 끝 글자로 찾는다
-RANK_TIP = (MP.WHO_TIP + "\n· 순위 : 처음 10억원에서 늘거나 줄어든 비율 순서입니다. 매일 장 마감 뒤 다시 매깁니다.\n· 최대 손실 : 그 기간 가장 높았던 날에서 가장 크게 하락한 폭입니다.\n"
-            "· 한 종목 : 가장 큰 종목이 자산에서 차지한 비중입니다.")
-AGAIN_TIP = "\n· 회원 : 내 모의투자 설정에서 내 수익 공개를 켠 회원입니다. 다시 시작한 회원은 30일이 지나면 순위에 오릅니다."
-
-
+# 가상의 인물 · 가상의 금액이라는 안내 — 순위 = 목록 아래 한 줄, 자산 = `종가 기준` 툴팁 첫 줄(모의투자 · 보유종목). 이 페이지에 꼭 있어야 하는 말(모의투자 기획 법 검토)
+WHO_SAY = [MP.WHO_TIP, "· Newfact 가상 투자자 : 가상의 인물입니다. 인물의 형편에 맞춘 가상의 금액으로 매매하며, 실제 계좌나 거래가 아닙니다."]
+RANK_SAY = f'<div style="padding:6px {dk.ALIGN_PX}px 4px;font-size:{dk.TINY};line-height:{dk.LH_TINY};color:{dk.NOTE};">가상의 인물이 가상의 금액으로 매매한 성적입니다.</div>'
 BASIS_TIP = ("· 상승추세 : 종가가 200일 평균선보다 위에 있습니다.\n· 하락추세 : 종가가 200일 평균선보다 아래에 있습니다.\n· 수익률 : 평균 매수가 대비입니다. 수수료 · 세금은 `수익`에 따로 적습니다.\n"
              "· 미국 종목 : 금액은 환율로 원화로 바꾸고, 수익률은 달러 그대로 계산합니다.")
-HOLD_TIP = ("· Newfact 가상 투자자 : 가상의 인물입니다. 인물의 형편에 맞춘 가상의 금액으로 매매하며, 실제 계좌나 거래가 아닙니다.\n· 평가 손익 : 보유 종목의 지금 금액에서 매수 금액을 뺀 값입니다.\n· 수익률 그래프 : 새로 넣은 금액은 수익으로 세지 않습니다.")
 PAID_TIP = ("· 매매 수수료 : 매수 · 매도 금액의 한국 0.015% · 미국 0.25%\n· 환전 비용 : 바꾼 금액의 1%\n· 증권거래세 : 한국 주식 매도 금액의 0.20%\n"
             "· 미국 주식 양도세 : 한 해 동안 매도로 난 이익 · 손실을 원화로 더해 250만원을 뺀 뒤 22%(양도소득세 20% + 지방소득세 2%), 다음 해에 냅니다.")
 DIV_TIP = "· 받은 배당 : 고른 기간에 받은 배당입니다. 한국 주식은 세금 15.4%, 미국 주식은 15%를 떼고 받습니다."
@@ -112,7 +109,7 @@ def kit(mock, two=None):
     my, _ = MYP.kit(mock)
     k = {**{x: my[x] for x in ("card", "dcard", "efold", "wcol", "tip", "foldCard", "fold", "fee", "tax", "feeTip", "mainInk")}, "icon": {"cal": my["icon"]["cal"]},   # hold_kit.js 가 쓰는 것 = MY 와 같은 값
          **{x: my[x] for x in ("cmp", "barUp", "barDn", "series", "chartTitle", "say", "sayImg", "q", "qi", "mkBtn", "mkOn", "mkOff")}, "repWords": REP_WORDS, "repWordsWho": REP_WORDS_WHO,   # my_report.js(성적표 = MY 투자 분석)가 쓰는 것
-         "basisTip": BASIS_TIP, "paidTip": PAID_TIP, "divTip": DIV_TIP, 
+         "whoSay": WHO_SAY, "rankSay": RANK_SAY, "basisTip": BASIS_TIP, "paidTip": PAID_TIP, "divTip": DIV_TIP, 
          "who": who, "here": MOCK if mock else f"/p/{KEY}.html", "local": MOCK_PUB + "/" if mock else "",
          "face": MP.CM + "avatars/" if mock else IMG + "avatars/", "crown": MP.CROWN_BIG, "logo": dk.LOGO_BASE, "logoVer": dk.LOGO_VER,
          "up": dk.UP, "down": dk.DOWN, "note": dk.NOTE, "minus": "−", "small": small,
@@ -120,7 +117,6 @@ def kit(mock, two=None):
          "main": dk.CHART_MAIN, "badge": dk.BADGE_COLORS,
          "shell": shell,
          "ways": f'<a href="{"../../comments/output/mock_methods-live.html" if mock else WAYS}" style="{MS.WHITE_BTN}display:flex;margin:28px 0 8px;text-decoration:none;">{WAY.TITLE} 모두 보기</a>',   # 투자법 탭 끝 → 투자법 30편 목록
-         "rankTip": MP.tips_to_front(MP.foot_tip("매일 장 마감 뒤 갱신", RANK_TIP + (AGAIN_TIP if mock or MI.RANK_OPEN else ""))), "whoTip": MP.tips_to_front(MP.foot_tip("매일 장 마감 뒤 갱신", MP.WHO_TIP)), "holdTip": MP.tips_to_front(MP.foot_tip("매일 장 마감 뒤 갱신", HOLD_TIP)),
          "none": MS.empty_card("아직 거래가 없습니다", ""), "fail": MS.empty_card("지금은 불러오지 못했습니다", ""),}
     for x in ("none", "fail"):
         k[x] = k[x] if mock else k[x].replace("../../comments/output/", IMG)
@@ -167,9 +163,6 @@ html.inv-who .post-body .rt-tabs-wrap:has(~ .rt-panel:not([hidden]) [data-inv-in
 @media (max-width:374px){html.inv-who .post-body .rt-tabs-wrap .rt-tab{padding-left:2px;padding-right:2px;font-size:16px;}}
 """
 FONT = "../../mock-invest/output/fonts/mi_title.woff"   # 시작 화면 제목 글꼴 — 발행 본문에는 바로 넣는다(MYP.font_uri 와 같은 까닭)
-ME_TIP = ("· 체결 : 주문한 뒤 처음 오는 장 마감 종가로 체결됩니다.\n· 비용 : 매매 수수료(한국 0.015% · 미국 0.25%) · 환전 비용 1% · 증권거래세(한국 매도 0.20%) · 배당 세금 · 미국 주식 양도세를 뗍니다.\n"
-          "· 저장 : 모든 기록은 이 브라우저에만 저장됩니다. 브라우저 자료를 지우면 함께 지워집니다.\n· " + MI.DISCLAIM)
-ME_TIP_PUB = re.sub(r"· 저장 : [^\n]*", "· 저장 : 순위에 참가하는 동안 주문은 서버에도 보관됩니다. 매매 이유와 메모는 이 브라우저에만 저장됩니다.", ME_TIP)
 
 
 def mock_rank(pub, last):
@@ -203,7 +196,7 @@ def me_kit(mock, here):
          "first": MP.invest_first(["종목 찾아보기를 누르고 이름을 검색해 보세요.", "수량을 넣고 주문하면 장 마감 종가로 체결돼요."], 'data-iv-open="1" tabindex="0"'),
          "orderBtn": f'<button type="button" data-iv-open style="{dk.BTN_GO}display:flex;align-items:center;justify-content:center;width:52%;margin:16px auto;font-family:inherit;font-size:16px;line-height:24px;padding:11px 12px;">종목 찾아 주문하기</button>',
          "fxBtns": '<span style="display:block;padding:0 12px 6px;">' + fxb("krw", MI.kx_label(18)) + fxb("usd", MI.fx_label(18).replace("바꾸기", "환전")) + "</span>", "fxLab": {"krw": MI.kx_label(20, 1), "usd": MI.fx_label(20, 1).replace("바꾸기", "환전")},
-         "meTip": MP.tips_to_front(MP.foot_tip("매일 장 마감 뒤 갱신", ME_TIP)), "meTipPub": MP.tips_to_front(MP.foot_tip("매일 장 마감 뒤 갱신", ME_TIP_PUB)), "swYes": on_sw(True), "swNo": on_sw(False), "orderTip": dk.tip("수수료 · 환전 비용 = 키움증권 영웅문S# 기본 요율(이벤트 우대 없음).\n" + MI.DISCLAIM).replace("margin:0 3px", "margin:0 0 0 4px", 1), **pub_kit(mock), "pops": pops, "x": MI.X_SVG, "clock": MI.CLOCK, "why": {"buy": MS.BUY_WHY, "sell": MS.SELL_WHY},
+         "swYes": on_sw(True), "swNo": on_sw(False), "orderTip": dk.tip("수수료 · 환전 비용 = 키움증권 영웅문S# 기본 요율(이벤트 우대 없음).\n" + MI.DISCLAIM).replace("margin:0 3px", "margin:0 0 0 4px", 1), **pub_kit(mock), "pops": pops, "x": MI.X_SVG, "clock": MI.CLOCK, "why": {"buy": MS.BUY_WHY, "sell": MS.SELL_WHY},
          "whiteBtn": MS.WHITE_BTN, "danger": dk.BTN_DANGER, "dot": dk.dot_li("%T%", margin="0 0 8px"), "stk": MP.STK.format("@").replace("c_@.webp", ""),
          "rate": {"fee": MI.FEE, "lock": MI.LOCK, "fx": MI.FX_COST, "tax": MI.TAX_KR_SELL}, "cal": {"off": {"kr": MC.KR_HOLIDAYS, "us": MC.US_HOLIDAYS}, "half": MC.US_HALF_DAYS, "exam": MC.KR_EXAM_DAYS}}
     out = MYP.assets(json.dumps([k, motion], ensure_ascii=False), mock)
