@@ -280,6 +280,79 @@ def articles(sym, d0, d1, root=None, names=None):
     return out
 
 
+_FACTS = {}   # {저장소: 사건 목록} — 회차 파일이 백 개가 넘어 한 실행에 한 번만 읽는다
+
+
+def fact_events(root=None):
+    """기사 사건 기록(kr/raw/facts 모든 회차) — 독자에게 싣는 규칙(kr_facts_store.clean_event: 두 곳 이상 보도 · 1차 자료, 이름과 사실이 맞는 것)을 넘은 사건만. 같은 이름의 사건은 하나로 —
+    at = 가장 먼저 나온 때(기사 시각 first_at, 없으면 처음 잡힌 회차), 사실 문장 · 방향은 가장 늦은 회차의 것. → [{event, at, us, facts: [{line, by, outlets}], map_dirs, stocks, …}]"""
+    if root not in _FACTS:
+        import sys
+        p = os.path.join(os.path.dirname(os.path.abspath(__file__)), "news-posts")
+        if p not in sys.path:
+            sys.path.append(p)
+        import kr_facts_store as FS
+        files = state_git.ls(HEADLINES[0], "kr/raw/facts", root)
+        state_git.show_many([f"{HEADLINES[0]}:{f}" for f in files], root)
+        docs = sorted((d for d in (state_git.json_of(f"{HEADLINES[0]}:{f}", root) for f in files) if d and d.get("createdAt")), key=lambda d: d["createdAt"])
+        got = {}
+        for d in docs:
+            for e in d.get("events") or []:
+                c = FS.clean_event(e, d["createdAt"])
+                if not c:
+                    continue
+                old = got.get(c["event"])
+                at = min((x for x in (e.get("first_at"), d["createdAt"], old and old["at"]) if x), key=_utc)
+                got[c["event"]] = {**c, "at": at, "us": d.get("market") == "us", "outlets": sorted({o for f in e.get("facts") or [] for o in f.get("outlets") or []})}
+        _FACTS[root] = sorted(got.values(), key=lambda e: _utc(e["at"]))
+    return _FACTS[root]
+
+
+def facts(sym, d0, d1, root=None):
+    """기사 사건 가운데 그 대상에 방향이 붙은 것 — 대상별 방향 칸(map_dirs: 종목 · 업종 · 시장)에 그 대상이 상승 · 하락으로 적힌 줄. 칸이 없는 옛 회차는 종목만 사건 방향으로.
+    text = 사건 이름, facts = 사실 문장 [(글, 출처)] — 카드에서 누르면 뜨는 설명 글. 같은 거래일 · 같은 쪽에서 이름의 낱말이 둘 이상 겹치면 한 줄."""
+    tg = target(sym)
+    code = sym.split(".")[0]
+    def side(e):
+        ds = set()
+        for o in e.get("map_dirs") or []:
+            hit = (o.get("code") == code or o.get("target") in tg["names"]) if tg["kind"] == "종목" else any(w in (o.get("target") or "") for w in tg["words"]) if tg["kind"] == "업종" else bool(MARKET_HINT[tg["market"]].search(e["event"] + " " + " ".join(f["line"] for f in e["facts"])))   # 시장 = 글에 그 나라 말이 있을 때만(유럽 · 일본 소식이 한국 카드에 들지 않게)
+            if o.get("kind") == tg["kind"] and hit and (tg["kind"] == "종목" or e["us"] == (tg["market"] == "us")):
+                ds.add(DIR.get(o.get("dir")))
+        if "map_dirs" not in e and tg["kind"] == "종목" and any(s.get("code") == code for s in e.get("stocks") or []):
+            ds.add(DIR.get(e.get("direction")))
+        ds -= {None}
+        return next(iter(ds)) if len(ds) == 1 else None
+    items = []
+    for e in fact_events(root):
+        dr = side(e)
+        day = trade_day(e["at"], tg["market"]) if dr else None
+        if dr and d0 <= day <= d1:
+            items.append({"day": day, "name": e["event"].rstrip("."), "at": e["at"], "dir": dr, "e": e})
+    out = []
+    for g in _merge(items, tg["names"]):
+        first = g[0]
+        out.append({"kind": "뉴스", "sym": sym, "at": first["at"], "day": first["day"], "text": first["name"], "dir": first["dir"], "how": first["e"].get("map_line"), "id": f"facts/{first['name']}", "line": first["e"].get("map_line"),
+                    "rec": "기사 사건", "outlets": sorted({o for it in g for o in it["e"]["outlets"]}), "titles": len(g), "ats": [it["at"] for it in g], "parts": [],
+                    "facts": list(dict.fromkeys((f["line"], f.get("by") or "") for it in g for f in it["e"]["facts"]))})
+    return out
+
+
+def with_facts(rs, root=None):
+    """뉴스 · 방송 줄에 사실 문장을 붙인다 — 기사 제목 기록과 사건 기록은 같은 사건 이름을 쓰므로 이름이 같은 사건(띄어쓰기 · 기호만 다른 것 포함)의 문장. 못 찾으면 그대로.
+    낱말이 비슷한 사건까지 이으면 다른 일의 문장이 붙어(12-28 눈으로 본 표본의 절반 가까이) 쓰지 않는다."""
+    key = lambda n: re.sub(r"[^0-9A-Za-z가-힣]", "", n or "")   # noqa: E731
+    by = {key(e["event"]): e for e in fact_events(root)}
+    out = []
+    for r in rs:
+        if r["kind"] in ("뉴스", "방송") and not r.get("facts"):
+            es = [by[k] for k in dict.fromkeys(map(key, [r["text"]] + (r.get("events") or r.get("topics") or []))) if k in by]
+            if es:
+                r = {**r, "facts": list(dict.fromkeys((f["line"], f.get("by") or "") for e in es for f in e["facts"]))}
+        out.append(r)
+    return out
+
+
 def broadcasts(sym, d0, d1, root=None):
     """방송 주제 기록 가운데 그 대상의 줄 — 종목 = 종목 칸에 있음 · 업종 = 범위가 업종이고 주제 이름에 업종 낱말이 있음 · 시장 = 범위가 시장이고 그 나라.
     같은 거래일 · 같은 쪽에서 주제 이름의 낱말이 둘 이상 겹치면 한 줄. text = 우리 분류가 붙인 주제 이름(subtopic), 나온 때 = 영상이 올라온 시각."""
@@ -594,8 +667,8 @@ def kr_values(key, d0, d1, root=None):
     return out
 
 
-KR_READERS = ("articles", "broadcasts", "kr_brokers", "kr_disclosures", "kr_values", "states")
-READERS = ("verdicts", "disclosures", "brokers", "people", "articles", "broadcasts", "us_news", "values", "flows", "stock_values", "states", "kr_brokers")
+KR_READERS = ("facts", "articles", "broadcasts", "kr_brokers", "kr_disclosures", "kr_values", "states")
+READERS = ("verdicts", "disclosures", "brokers", "people", "facts", "articles", "broadcasts", "us_news", "values", "flows", "stock_values", "states", "kr_brokers")
 
 
 def rows(sym, d0, d1, root=None):
