@@ -120,8 +120,11 @@
     if (r && x.s > 0 && r.p < x.s) lv('s', 'negative', '손절가 아래', x.s);
     if (r && x.g > 0 && r.p > x.g) lv('g', 'positive', '목표가 위', x.g);
     var bad = n ? n.items.filter(function (i) { return i.k === 'negative'; }) : [];
-    if (bad.length) o.push(['n' + bad[0].tm, '<details data-acc="1"><summary style="' + RW + 'list-style:none;cursor:pointer;"><span style="display:flex;align-items:center;gap:8px;min-width:0;">' + pill('negative', '하락 요인 ' + bad.length + '건') + '<span style="' + T + '">최근 7일 뉴스</span></span>' + K.plus + '</summary><span style="display:block;margin:2px 0 0;">' +
-      bad.map(function (i, j) { return '<span style="display:block;padding:8px 0;' + (j ? 'border-top:1px solid #E2E8F0;' : '') + '"><span style="display:block;font-size:15px;line-height:22px;color:#111;white-space:normal;word-break:keep-all;">' + esc(i.t) + '</span><span style="display:block;margin-top:2px;font-size:13px;line-height:19px;color:' + NOTE + ';">' + esc(i.w) + '</span></span>'; }).join('') + '</span></details>']);
+    var nBad = Math.max(bad.length, (n && n.wk && n.wk.negative) || 0), bp = pill('negative', '하락 요인 ' + nBad + '건');   // 건수 = 최근 7일 전체, 펼치면 종목 페이지에 실린 최신 기사만
+    if (nBad && !bad.length) o.push(['n7', '<span style="' + RW + '">' + bp + '<span style="' + T + '">최근 7일 뉴스</span></span>']);
+    if (bad.length) o.push(['n' + bad[0].tm, '<details data-acc="1"><summary style="' + RW + 'list-style:none;cursor:pointer;"><span style="display:flex;align-items:center;gap:8px;min-width:0;">' + bp + '<span style="' + T + '">최근 7일' + (nBad > bad.length ? ' · 최신 ' + bad.length + '건' : ' 뉴스') + '</span></span>' + K.plus + '</summary><span style="display:block;margin:2px 0 0;">' +
+      bad.map(function (i, j) { var id = 'myal-' + x.m + esc(x.t) + '-' + j, ln = !i.pb && i.u && !('pb' in i);   // 누르면 뉴스 화면과 같은 팝업, 팝업 글이 없는 기사만 원문 링크
+        return '<span' + (i.pb ? ' data-news-pop="' + id + '" role="button" tabindex="0" aria-haspopup="dialog"' : '') + ' style="display:block;padding:8px 0;' + (i.pb ? 'cursor:pointer;' : '') + (j ? 'border-top:1px solid #E2E8F0;' : '') + '"><' + (ln ? 'a href="' + esc(i.u) + '" target="_blank" rel="noopener"' : 'span') + ' style="display:block;font-size:15px;line-height:22px;color:#111;text-decoration:none;white-space:normal;word-break:keep-all;">' + esc(i.t) + (ln ? '</a>' : '</span>') + '<span style="display:block;margin-top:2px;font-size:13px;line-height:19px;color:' + NOTE + ';">' + esc(i.w) + '</span></span>' + popBody(i, id); }).join('') + '</span></details>']);
     if (e && dday(e) <= 10) o.push(['e' + e, '<span style="' + RW + '">' + pill('area', '실적 발표') + '<span style="' + T + '">' + md(e) + '(' + '일월화수목금토'.charAt(new Date(e + 'T00:00:00Z').getUTCDay()) + ')</span></span>']);
     return o;
   }
@@ -305,8 +308,9 @@
 
   /* ───────── 뉴스 · 일정 ─────────
      종목 페이지에 이미 있는 `뉴스` 구획을 읽어 보유 종목 것만 모은다. 같은 날 다시 열면 이 탭에 담아 둔 것을 쓴다(sessionStorage). */
-  var NK = 'my-news2-', NS = 'all', NN = 5, DKO = { '긍정': 'positive', '부정': 'negative', '불확실': 'uncertain', '중립': 'neutral', '상승': 'positive', '하락': 'negative' };
+  var NK = 'my-news3-', NS = 'all', NN = 5, DKO = { '긍정': 'positive', '부정': 'negative', '불확실': 'uncertain', '중립': 'neutral', '상승': 'positive', '하락': 'negative' };
   function newsGet(x) { try { var o = JSON.parse(sessionStorage.getItem(NK + x.m + x.t) || 'null'); return o && o.d === today() ? o : null; } catch (e) { return null; } }
+  function popBody(i, id) { return i.pb ? '<div data-news-pop-body="' + id + '" data-news-pop-title="' + esc(i.pt) + '" hidden>' + (K.popFix || []).reduce(function (h, f) { return h.split(f[0]).join(f[1]); }, i.pb) + '</div>' : ''; }   // 뉴스 팝업 글 — 뉴스 화면 · 하락 요인 줄이 같이 씀
   function newsLoad(x) {
     var o = newsGet(x), r = row(x); if (o) return Promise.resolve(o);
     var put = function (o) { o.d = today(); try { sessionStorage.setItem(NK + x.m + x.t, JSON.stringify(o)); } catch (e) {} return o; };
@@ -314,7 +318,9 @@
     return fetch(r.u).then(function (q) { if (!q.ok) throw 0; return q.text(); }).then(function (h) {
       var doc = new DOMParser().parseFromString(h, 'text/html'), h2 = [].filter.call(doc.querySelectorAll('h2'), function (e) { return e.textContent.trim() === '뉴스'; })[0], o = { td: {}, wk: {}, items: [] }, e = h2 && h2.nextElementSibling;
       for (; e && e.tagName !== 'H2'; e = e.nextElementSibling) {
-        if (e.querySelector('[data-bars]')) { var tx = e.textContent.replace(/\s+/g, ' '), m, re = /(오늘|최근 7일) ?(\d+)건(.*?)(?=(?:오늘|최근 7일) ?\d+건|$)/g; while ((m = re.exec(tx))) { var box = m[1] === '오늘' ? o.td : o.wk, c; var r2 = /(긍정|부정|불확실|중립|상승|하락)\S* (\d+)%/g; while ((c = r2.exec(m[3]))) box[DKO[c[1]]] = Math.round(m[2] * c[2] / 100); box.n = +m[2]; } }
+        if (e.querySelector('[data-bars]')) { var tx = e.textContent.replace(/\s+/g, ' '), m, re = /(오늘|최근 7일) ?(\d+)건(.*?)(?=(?:오늘|최근 7일) ?\d+건|$)/g; while ((m = re.exec(tx))) { var box = m[1] === '오늘' ? o.td : o.wk, c; var r2 = /(긍정|부정|불확실|중립|상승|하락)\S* (\d+)%/g; while ((c = r2.exec(m[3]))) box[DKO[c[1]]] = Math.round(m[2] * c[2] / 100); box.n = +m[2]; }
+          var nb = [].filter.call(e.querySelectorAll('span'), function (s) { return /width:[\d.]+%;background:#BCD3F5/.test(s.getAttribute('style') || ''); }).pop();   // 하락 막대의 폭(소수 한 자리)으로 정확한 건수 — 마지막 막대 = 최근 7일
+          if (nb && o.wk.negative) o.wk.negative = Math.round(o.wk.n * parseFloat(/width:([\d.]+)%/.exec(nb.getAttribute('style'))[1]) / 100); }
         var ul = e.matches('ul[data-more-list]') ? e : e.querySelector('ul[data-more-list]');
         if (ul) [].forEach.call(ul.children, function (li) {
           var p = li.querySelector('[data-news-pop]') || li, a = p.querySelector('a[href^="https://"]'), ps = [].slice.call(p.children), when = /(\d\d\.\d\d \d\d:\d\d)([^<]*)/.exec(p.textContent), k = '', area = '';
@@ -346,7 +352,7 @@
     b.innerHTML = newsBars(td, wk, NS === 'all' ? '오늘은 보유 종목을 다룬 뉴스가 없습니다.' : '오늘은 이 종목을 다룬 뉴스가 없습니다.') + '<div class="seg-row sl-joined sl-content" data-nbar role="tablist" aria-label="뉴스 종목" style="margin:12px 0 4px;">' + [['all', '전체']].concat(xs.map(function (x) { return [x.m + x.t, name(x)]; })).map(function (p) { return '<button class="seg" type="button" data-nf="' + esc(p[0]) + '" aria-selected="' + (p[0] === NS) + '" style="flex:none;">' + esc(p[1]) + '</button>'; }).join('') + '</div>' +
       '<ul style="margin:0 0 8px;padding:0;list-style:none;">' + it.slice(0, NN).map(function (p, j) { var i = p[0]; var ln = !i.pb && i.u && !('pb' in i);   // 팝업 글이 없는 간단 종목 기사만 원문 링크. 종목 페이지 기사는 줄을 누르면 뉴스 팝업(원문은 팝업 안 작은 링크)
         return '<li' + (i.pb ? ' data-news-pop="mynp-' + j + '" aria-haspopup="dialog"' : '') + ' style="margin:0;padding:18px 6px;' + (i.pb ? 'cursor:pointer;' : '') + (j ? 'border-top:1px solid #E2E8F0;' : '') + '">' + (ln ? '<a href="' + esc(i.u) + '" target="_blank" rel="noopener"' : '<span') + ' style="display:block;color:#111;font-weight:700;text-decoration:none;font-size:17px;line-height:27px;word-break:keep-all;">' + esc(i.t) + (ln ? '</a>' : '</span>') + (i.s && i.s !== i.t ? '<span style="display:block;color:#333;font-size:16px;line-height:26px;margin-top:4px;word-break:keep-all;">' + esc(i.s) + '</span>' : '') +
-        '<span style="display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin:8px 0 0;">' + (i.k ? '<span style="display:inline-flex;gap:2px;">' + (i.a ? pill('area', i.a) : '') + pill(i.k, KN[i.k]) + '</span>' : '') + '<span style="color:' + NOTE + ';font-size:14px;line-height:20px;">' + (NS === 'all' ? esc(name(p[1])) + ' · ' : '') + esc(i.w) + '</span></span></li>'; }).join('') + '</ul>' + it.slice(0, NN).map(function (p, j) { return p[0].pb ? '<div data-news-pop-body="mynp-' + j + '" data-news-pop-title="' + esc(p[0].pt) + '" hidden>' + (K.popFix || []).reduce(function (h, f) { return h.split(f[0]).join(f[1]); }, p[0].pb) + '</div>' : ''; }).join('') +   // 팝업 글머리 줄 = Newfact 브리핑 팝업과 같은 행간 · 들여쓰기
+        '<span style="display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin:8px 0 0;">' + (i.k ? '<span style="display:inline-flex;gap:2px;">' + (i.a ? pill('area', i.a) : '') + pill(i.k, KN[i.k]) + '</span>' : '') + '<span style="color:' + NOTE + ';font-size:14px;line-height:20px;">' + (NS === 'all' ? esc(name(p[1])) + ' · ' : '') + esc(i.w) + '</span></span></li>'; }).join('') + '</ul>' + it.slice(0, NN).map(function (p, j) { return popBody(p[0], 'mynp-' + j); }).join('') +   // 팝업 글머리 줄 = Newfact 브리핑 팝업과 같은 행간 · 들여쓰기
       (it.length > NN ? '<button type="button" data-nmore style="cursor:pointer;display:flex;width:100%;justify-content:center;align-items:center;gap:6px;padding:12px;border:1px solid #E2E8F0;border-radius:8px;background:#fff;color:#111;font:inherit;font-size:14px;line-height:20px;font-weight:700;">뉴스 ' + Math.min(10, it.length - NN) + '건 더 보기</button>' : '') + (NLEFT ? WAIT : '');
     if ((sc = $('[data-nbar]', b))) sc.scrollLeft = sx;
   }
