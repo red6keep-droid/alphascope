@@ -5540,13 +5540,21 @@ body, body * { word-break: normal !important; overflow-wrap: break-word !importa
               function send() {
                 try {
                   if (!window.Kakao.isInitialized()) window.Kakao.init(KAKAO_JS_KEY);
-                  /* 썸네일 카드: 본문의 data-share-img(주식 공부 = 전용 썸네일) → 없으면 공통 로고. 1200×600 */
-                  var si = document.querySelector('img[data-share-img]');
+                  /* 썸네일 카드: 본문의 data-share-img(주식 공부 = 전용 썸네일) → 글(/p/ 고정 페이지는 화면에서 그림을 넣어 뺌)의 본문 첫 그림이 큰 그림(width 속성 600 이상)이면 그 그림 → 없으면 공통 로고.
+                     첫 그림은 Blogger 가 og:image 로 달아 둔 판을 JPG(-rj)로 받는다(1200×630 으로 자름, 그보다 작은 그림은 원래 크기). 작은 그림(회사 로고 · 얼굴 · 캐릭터)은 쓰지 않는다 */
+                  var si = document.querySelector('img[data-share-img]'), shareW = 1200, shareH = 600;
                   var shareImg = si ? si.getAttribute('src') : 'https://cdn.jsdelivr.net/gh/red6keep-droid/alphascope@gh-pages/images/share/share_logo.png';
+                  if (!si && !/^\/p\//.test(location.pathname)) {
+                    var fi = document.querySelector('.post-body img'), og = (document.querySelector('meta[property="og:image"]') || {}).content || '';
+                    if (fi && +fi.getAttribute('width') >= 600 && /googleusercontent\.com\/.*=w1200-h630-/.test(og)) {
+                      var fw = +fi.getAttribute('width'), fh = +fi.getAttribute('height'), small = fw < 1200 && fh > 0 && fh < 630;
+                      shareImg = og + '-rj'; shareW = small ? fw : 1200; shareH = small ? fh : 630;
+                    }
+                  }
                   var shareDesc = ((document.querySelector('meta[name="description"]') || {}).content || '').slice(0, 80);
                   var lk = { mobileWebUrl: shareUrl, webUrl: shareUrl };
                   window.Kakao.Share.sendDefault({ objectType: 'feed',
-                    content: { title: shareTitle, description: shareDesc, imageUrl: shareImg, imageWidth: 1200, imageHeight: 600, link: lk },
+                    content: { title: shareTitle, description: shareDesc, imageUrl: shareImg, imageWidth: shareW, imageHeight: shareH, link: lk },
                     buttons: [{ title: '자세히 보기', link: lk }] });
                 } catch (err) { fallback(); }
               }
