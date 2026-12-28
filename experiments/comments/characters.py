@@ -6,6 +6,7 @@
     python experiments/comments/characters.py --slot kr                       # dry-run: 글을 만들고 검사만, 올리지 않음
     python experiments/comments/characters.py --slot us --out 파일.md          # dry-run 결과를 마크다운으로
     python experiments/comments/characters.py --slot kr --send                # 올림 — BOARD_ADMIN_KEY 필요(GitHub 실행에서만)
+    python experiments/comments/characters.py --slot answers --send           # 자기 글에 달린 독자 답글에 답하기만(10분마다)
 
 글 하나 = 그날 변화 하나(매수 · 매도 체결 · 거래 계획 · 가진 종목이 크게 움직임 · 손실 · 수익 · 부러움 · 관망 · 위로) + 사연 한 조각 + 그날 시장 분위기.
 누가 · 어떤 상황으로 쓸지는 코드가 고른다(그날 변화가 있는 사람 먼저 · 쓴 사람은 며칠 쉼 · 같은 상황은 하루 2번까지 · 쓴 조각은 돌려 씀).
@@ -452,10 +453,15 @@ def new_replies(since):
     return BoardClient().list_new(since)
 
 
-def answers(card, I, log, state, today, slot, send):
-    """가상 투자자 글 아래에 독자가 단 답글에 그 글을 쓴 사람이 답한다(다음 실행 때 · 하루 세 때).
+RETRY_MAX = 6            # 답을 못 쓴 답글(AI 실패 · 검사에 걸림 · 올리기 실패)은 다음 실행에서 다시 — 6번까지
+WAIT_MAX = 86400e3       # 하루 상한에 걸려 미룬 답글은 하루까지 기다린다
+
+
+def answers(card, invest, log, state, today, slot, send):
+    """가상 투자자 글 아래에 독자가 단 답글에 그 글을 쓴 사람이 답한다(10분마다 도는 답글 실행 + 하루 세 때).
     답 = 그 사람의 투자 방식 · 기록(가진 종목 · 거래 이유 · 대기 주문 · 수익률)으로만. 욕설 · 지시가 섞인 글은 건너뛴다.
-    상한 = 하루 전체 · 한 사람 하루 · 한 글에서 독자 한 명에게."""
+    상한 = 하루 전체 · 한 사람 하루 · 한 글에서 독자 한 명에게. invest = 투자 기록을 돌려주는 함수(답할 글이 있을 때만 받는다).
+    못 답한 글은 state["answer_pending"] 에 남겨 다음 실행이 다시 쓴다(RETRY_MAX 번 · 상한에 걸린 글은 WAIT_MAX 까지)."""
     lim = card["limits"]
     now = datetime.datetime.now(KST).timestamp() * 1000
     since = state.get("answer_since") or now - FIRST_LOOK
@@ -463,20 +469,33 @@ def answers(card, I, log, state, today, slot, send):
     if items is None:
         print("[characters] 답글: 운영 키 없음 — 건너뜀")
         return []
+    if any((it.get("post") or {}).get("char") and not (it.get("post") or {}).get("uid") for it in items):
+        print("::warning::[characters] 답글: 댓글 서버가 글쓴 가상 투자자 번호를 주지 않음(옛 판) — 건너뜀, 다음 실행이 같은 답글부터 다시 봄")
+        return []
     by_id = {c["id"]: c for c in card["chars"]}
     done = [x for x in log if x.get("kind") == "answer" and x.get("ok")]
-    out = []
-    for it in sorted(items, key=lambda i: i.get("created") or 0):
+    waiting, keep, out, I = state.get("answer_pending") or [], [], [], None
+    # 글쓴 가상 투자자가 그 글 아래에 이미 단 답글의 시각 — 앞 실행이 올리고 기록을 못 남겼어도 같은 답글에 두 번 답하지 않게
+    answered = {}
+    for it in items:
+        if it.get("kind") == "reply" and it.get("char") and it.get("uid") == (it.get("post") or {}).get("uid"):
+            answered[it["parent"]] = max(answered.get(it["parent"], 0), it.get("created") or 0)
+    for it in sorted(waiting + items, key=lambda i: i.get("created") or 0):
         post = it.get("post") or {}
         c = by_id.get(post.get("uid"))
         state["answer_since"] = max(state.get("answer_since") or 0, it.get("created") or 0)
         if it.get("kind") != "reply" or not c or it.get("char") or it.get("owner") or post.get("deleted") or not it.get("text"):
             continue
+        if answered.get(it["parent"], 0) > (it.get("created") or 0):
+            continue
         q, nick = it["text"].strip(), it.get("nick") or "회원"
         mine = [x for x in done + out if x.get("ok")]
         today_n = [x for x in mine if x["day"] == today]
-        if (len(today_n) >= lim["answers_per_day"] or sum(x["char"] == c["id"] for x in today_n) >= lim["answers_per_char_day"]
-                or sum(x["parent"] == it["parent"] and x["reader"] == it.get("uid") for x in mine) >= lim["answers_per_reader_thread"]):
+        if sum(x["parent"] == it["parent"] and x["reader"] == it.get("uid") for x in mine) >= lim["answers_per_reader_thread"]:
+            continue
+        if len(today_n) >= lim["answers_per_day"] or sum(x["char"] == c["id"] for x in today_n) >= lim["answers_per_char_day"]:
+            if send and now - (it.get("created") or now) < WAIT_MAX:   # 하루 상한 — 내일 다시
+                keep.append(it)
             continue
         rec = {"kind": "answer", "day": today, "slot": slot, "char": c["id"], "name": c["name"], "key": it.get("key"), "parent": it["parent"],
                "reader": it.get("uid"), "reader_nick": nick, "q": q, "text": None, "ok": False, "why": [], "model": None, "sent": False}
@@ -484,6 +503,7 @@ def answers(card, I, log, state, today, slot, send):
             rec["why"] = ["건너뜀: 욕설 · 지시가 섞였거나 너무 짧은 글"]
             out.append(rec)
             continue
+        I = I or invest()
         before = [x["text"] for x in mine if x["parent"] == it["parent"]]
         base = CC.answer_prompt(c, CI.who_line(c["p"]), c["p"]["intro"]["invest"], I.brief(c["id"]),
                                 f"{post.get('title') or ''}\n{post.get('text') or ''}".strip(), before, nick, q)
@@ -496,15 +516,41 @@ def answers(card, I, log, state, today, slot, send):
                 rec["sent"] = True
             except Exception as e:  # noqa: BLE001
                 rec["why"], rec["ok"] = [f"올리기 실패: {str(e)[:80]}"], False
+        tries = (it.get("tries") or 0) + 1
+        if not rec["ok"] and send and why != ["답하지 않음"] and tries < RETRY_MAX:   # 못 쓴 답글은 다음 실행에서 다시
+            keep.append({**it, "tries": tries})
+            rec["why"] = rec["why"] + [f"다음 실행에서 다시({tries}/{RETRY_MAX})"]
         out.append(rec)
         print(f"  답글 {'통과' if rec['ok'] else '버림'} {c['name']} → {nick}: {q[:30]}" + (f" — {' · '.join(rec['why'])}" if rec["why"] else ""))
+    state["answer_pending"] = keep
     return out
+
+
+def run_answers(card, a):
+    """답글만 — 10분마다 도는 실행. 새 답글 · 미뤄 둔 답글이 없으면 투자 기록도 받지 않고 끝난다."""
+    today = kst_today()
+    log = read_log()
+    state = json.load(open(STATE, encoding="utf-8")) if os.path.exists(STATE) else {}
+    replies = answers(card, CI.Invest, log, state, today, "answers", a.send)
+    json.dump(state, open(STATE, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+    with open(LOG, "a", encoding="utf-8") as f:
+        for r in replies:
+            f.write(json.dumps(r, ensure_ascii=False) + "\n")
+    print(f"[characters] 답글 {len(replies)} · 통과 {sum(r['ok'] for r in replies)} · 미룬 것 {len(state.get('answer_pending') or [])}")
+    if a.out and replies:
+        now = datetime.datetime.now(KST)
+        lines = [f"## {now:%m-%d %H:%M} · 답글 — {len(replies)} · 통과 {sum(r['ok'] for r in replies)}"]
+        for r in replies:
+            lines += ["", f"### {'✅' if r['ok'] else '❌'} 답글 {r['name']} → {r['reader_nick']}" + (f" · {' · '.join(r['why'])}" if r["why"] else ""), f"> {r['q']}", "", r["text"] or ""]
+        os.makedirs(os.path.dirname(os.path.abspath(a.out)), exist_ok=True)
+        with open(a.out, "a", encoding="utf-8") as f:
+            f.write("\n".join(lines) + "\n\n")
 
 
 def main():
     sys.stdout.reconfigure(encoding="utf-8", errors="replace")
     ap = argparse.ArgumentParser()
-    ap.add_argument("--slot", choices=("us", "kr", "evening"), required=True)
+    ap.add_argument("--slot", choices=("us", "kr", "evening", "answers"), required=True, help="answers = 독자 답글에 답하기만")
     ap.add_argument("--send", action="store_true", help="통과한 글을 올림(BOARD_ADMIN_KEY) — 없으면 dry-run")
     ap.add_argument("--out", default="", help="dry-run 결과 마크다운 파일")
     ap.add_argument("--max", type=int, default=0, help="이번에 쓸 글 수 상한(0 = 자리 상한)")
@@ -512,6 +558,8 @@ def main():
     load_env()
     card = CC.load()
     os.makedirs(OUT, exist_ok=True)
+    if a.slot == "answers":
+        return run_answers(card, a)
     D = Day(SLOT_MARKET[a.slot])
     for e in D.err:
         print(f"::warning::[characters] 재료 못 받음 {e}")
@@ -553,7 +601,7 @@ def main():
             today_texts.append(post["text"])
         results.append(rec)
         print(f"  {'통과' if ok else '버림'} {x['char']['name']} · {x['key']} · {(post or {}).get('title') or ''}" + (f" — {' · '.join(why)}" if why else ""))
-    replies = answers(card, I, log, state, today, a.slot, a.send)
+    replies = answers(card, lambda: I, log, state, today, a.slot, a.send)
     json.dump(state, open(STATE, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
     with open(LOG, "a", encoding="utf-8") as f:
         for r in results + replies:
