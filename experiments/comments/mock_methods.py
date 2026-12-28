@@ -33,6 +33,8 @@ PERSONA_PAGE = "mock_personas_intro.html"   # 자기소개 글 페이지
 CSS = """<style>
 .pm-sum,.pm-sum *,[data-course-char],[data-course-char] *{word-break:keep-all !important;}   /* 강조 카드 = 낱말 단위 줄바꿈 */
 .pc-text h2,.pc-text h2 span{word-break:keep-all !important;}   /* 소제목도 낱말 단위 */
+.pc-one .pc-text h2{align-items:flex-start !important;}   /* 소제목이 두 줄이면 아이콘은 첫 줄 가운데 — 아이콘 칸 36 에 첫 줄을 맞춤(한 줄일 때 높이는 그대로) */
+.pc-one .pc-text h2 > span[aria-hidden] + span{margin-top:calc((36px - 1lh) / 2);}
 .pc-text h2 img[width="43"]{position:relative;top:-3px;}   /* 막대 그래프 소제목 아이콘(43px)만 3px 위로 — 글자보다 내려가 보임 */
 .pc-one [data-course-char]{flex-direction:row-reverse;}   /* 캐릭터 = 오른쪽 */
 .pc-one [data-course-char] > span:last-child{padding-left:8px;}
@@ -53,9 +55,9 @@ CSS = """<style>
 .pc-list .pc-name b{display:block;word-break:keep-all;}
 .pm-th{flex:none;display:block;width:128px;height:72px;margin-top:4px;border-radius:10px;background-color:#F1F5F9;background-size:cover;background-position:50% 50%;}   /* 투자법 그림 전체(16:9) — 줄 왼쪽 */
 .pm-by{display:inline-block;margin-right:8px;white-space:nowrap;font-size:13px;line-height:18px;font-weight:400;color:#6B7280;}
-.pm-ck{display:flex;align-items:flex-start;gap:8px;padding-left:6px;}
+.pm-ck{display:flex;align-items:flex-start;gap:8px;padding-left:14px;}   /* 체크 = 본문보다 8 안쪽, 설명은 아래 본문 자리에서 */
 .pm-ck > img{flex:none;margin-top:7px !important;}
-.pm-ck > p{flex:1;min-width:0;padding-left:0 !important;}
+.pm-ck > p{flex:1;min-width:0;margin-bottom:0 !important;padding-left:0 !important;}
 .pm-h{display:flex;align-items:center;gap:8px;margin:44px 0 0;font-size:18px;line-height:28px;font-weight:700;color:#111;}
 .pm-study{display:block;padding:14px 0;border-bottom:1px solid #E2E8F0;font-size:16px;line-height:24px;color:#111 !important;text-decoration:none !important;-webkit-tap-highlight-color:transparent;}
 .pm-h + .pm-study{border-top:1px solid #E2E8F0;margin-top:10px;}
@@ -100,9 +102,9 @@ def row(m):
 
 
 def dress_text(htm):
-    """`[v] **제목.** 설명` 문단은 체크 아이콘 + 제목 줄 + 설명 줄."""
+    """`[v] **제목.** 설명` 문단은 체크 아이콘 + 제목 줄, 그 아래 설명 문단(다른 본문과 같은 왼쪽 자리)."""
     icon = RC.icon_html("✅", "check").replace("vertical-align:-5px;margin-right:4px;", "")
-    return re.sub(r"(<p [^>]*>)\[v\] (.*?</(?:strong|b)>)\s*(.*?</p>)", lambda m: f'<div class="pm-ck">{icon}{m.group(1)}{m.group(2)}<br>{m.group(3)}</div>', htm)
+    return re.sub(r"(<p [^>]*>)\[v\] (.*?</(?:strong|b)>)\s*(.*?</p>)", lambda m: f'<div class="pm-ck">{icon}{m.group(1)}{m.group(2)}</p></div>{m.group(1)}{m.group(3)}', htm)
 
 
 SUM_CHAR = {"하락이": "상승이", "상승이": "분석이", "분석이": "하락이"}   # 글 안 캐릭터 카드가 하락이면 요약 카드는 상승이 — 한 페이지에 같은 캐릭터가 두 번 나오지 않게 번갈아
