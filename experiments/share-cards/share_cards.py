@@ -16,6 +16,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import zlib
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 EXP = os.path.dirname(HERE)
@@ -44,10 +45,13 @@ COMMON = [
     ("list_market", "목록 화면", ["증시 시황"], "c_mid_explain", GRAY, None),
     ("list_news", "목록 화면", ["Newfact 뉴스"], "column_mid_talk", MINT, None),
 ]
-UP, DOWN = "c_up_surprised", "c_down_arms"
+UP, DOWNS = "c_up_surprised", ("c_down_say_look", "c_down_say_scope", "c_down_thumb")
+def down(slug):
+    """급락 전망의 하락이 = 셋 중 무작위. 글 이름으로 뽑아 같은 글은 다시 그려도 같은 그림."""
+    return DOWNS[zlib.crc32(slug.encode()) % len(DOWNS)]
 def _fc(n, name, up, logo=None, icon=None):
     q = "조정 올까 더 오를까?" if up else "반등할까 더 빠질까?"
-    return (n, "증시 전망", [f"{name} {'급등' if up else '급락'},", q], UP if up else DOWN, WARM if up else COOL, ("logo", logo) if logo else ("icon", icon))
+    return (n, "증시 전망", [f"{name} {'급등' if up else '급락'},", q], UP if up else down(n), WARM if up else COOL, ("logo", logo) if logo else ("icon", icon))
 ARTICLES = [
     ("santa-rally-2026", "칼럼", ["올 연말 산타 랠리,", "정말 올까?"], "column_santa_hat", WARM, None),
     ("quantum-computer-bitcoin-2026", "칼럼", ["양자 컴퓨터 공포,", "비트코인 급락은", "계속될까?"], "column_quantum_coin", COOL, None),
@@ -133,7 +137,7 @@ def uri(path, mime):
 
 
 def card(c):
-    _, _, lines, char, bg, extra = c
+    _, group, lines, char, bg, extra = c
     long = max(sum(1 if ord(x) > 255 else .56 for x in s) for s in lines)
     size = int(min(116 if len(lines) < 4 else 80, (600 if extra else 640) / (long * .9)))
     t = "".join(f"<div>{html.escape(s)}</div>" for s in lines)
@@ -145,7 +149,10 @@ def card(c):
         box = "right:36px;top:64px;width:360px;height:360px"
         src = LOGOS + extra[1] + ".svg" if extra[0] == "logo" else uri(os.path.join(EXP, "course", "icons", extra[1] + ".webp"), "image/webp")
         fit = "width:100%;height:100%;object-fit:cover" if extra[0] == "logo" else "width:76%;height:76%;object-fit:contain"
-        x = f'<div class="g" style="right:282px;top:314px;width:220px;height:220px"><img src="{src}" style="{fit}"></div>'
+        at = "right:282px;top:314px;width:220px;height:220px"
+        if group == "증시 전망":   # 15% 작게(306 : 187) · 로고를 캐릭터 쪽으로 더 겹침
+            box, at = "right:72px;top:108px;width:306px;height:306px", "right:248px;top:296px;width:187px;height:187px;box-shadow:0 0 0 9px #fff"
+        x = f'<div class="g" style="{at}"><img src="{src}" style="{fit}"></div>'
     return (f'<div class="c" style="background:{bg}"><div class="t" style="font-size:{size}px">{t}</div><img class="l" src="{uri(os.path.join(EXP, "..", "pwa", "logo_newfact.svg"), "image/svg+xml")}">'
             f'<img class="h" src="{h}" style="{box}">{x}</div>')
 
@@ -178,10 +185,10 @@ def auto_card(slug, title, kind, logo=None, char=None):
         if not os.path.exists(os.path.join(EXP, "course", "chars", cut + ".webp")):
             cut = CUT["mid"]
         return slug, "칼럼", lines_of(title), cut, COOL if "down" in cut else WARM if "up" in cut else SUN, None
-    up, down = "급등" in title, "급락" in title
+    up, fall = "급등" in title, "급락" in title
     icon = next((i for w, i in ICONS if w in title), None)
     extra = ("logo", logo) if logo else ("icon", icon) if icon else None
-    return slug, "증시 전망", lines_of(title), UP if up else DOWN if down else "c_mid_think", WARM if up else COOL if down else GRAY, extra
+    return slug, "증시 전망", lines_of(title), UP if up else down(slug) if fall else "c_mid_think", WARM if up else COOL if fall else GRAY, extra
 
 
 def draw_one(c, folder):
