@@ -49,7 +49,7 @@
     var same = top.last.slice(0, 4) === start.slice(0, 4), span = same ? start.slice(0, 4) + '.' + md(start) + ' ~ ' + md(top.last) : start.slice(2, 4) + '.' + md(start) + ' ~ ' + top.last.slice(2, 4) + '.' + md(top.last);   // 해가 다르면 두 자리 해로 — 한 줄에 들어가게
     R.innerHTML = '<div data-inv-mine style="margin-top:10px;">' + mineCard(top, ks[0]) + '</div><div style="display:flex;align-items:center;justify-content:space-between;margin:20px 0 8px;padding:0 6px;">' + K.h + (K.pub ? '전체 순위' : 'Newfact 가상 투자자 순위') + '</span><span style="' + K.small + '">' + span + '</span></div>' +
       (ks.length < 2 ? '' : '<div class="wg-sw" style="margin-bottom:8px;"><div class="mkt-tabs seg-row" role="tablist">' + ks.map(function (k, i) { return '<button class="seg" type="button" role="tab" data-inv-k="' + k + '" aria-selected="' + !i + '">' + LABEL[k] + '</button>'; }).join('') + '</div></div>') +
-      '<div data-inv-list>' + rankList(top, ks[0]) + '</div>' + K.rankTip;
+      '<div data-inv-list>' + rankList(top, ks[0]) + '</div>' + K.rankSay;
     R.addEventListener('click', function (e) {
       var b = e.target.closest('[data-inv-k]'); if (!b) return;
       [].forEach.call(R.querySelectorAll('[data-inv-k]'), function (x) { x.setAttribute('aria-selected', String(x === b)); });
@@ -87,7 +87,7 @@
         var o = info[x.m + x.t] || {}, b = f && f.bars, z = b && b.length > 1 && b[b.length - 1];
         return { n: o.n || (r && r.n) || x.t, lg: o.lg || (r && r.lg), u: r && r.u, p: o.p, r: r && r.r != null && (HD.L[x.m] || {}).d === o.day ? r.r : z && z[0] === o.day ? (z[4] / b[b.length - 2][4] - 1) * 100 : null };
       },
-      basis: function (fx) { return X.tip(K.basisTip) + '<span style="white-space:nowrap;">종가 기준 · 1달러 ' + n0(fx) + '원 ·</span> <span style="white-space:nowrap;">추세 200일 평균선</span>'; },
+      basis: function (fx) { return X.tip((me ? '' : K.whoSay[HOLD ? 1 : 0] + '\n') + K.basisTip) + '<span style="white-space:nowrap;">종가 기준 · 1달러 ' + n0(fx) + '원 ·</span> <span style="white-space:nowrap;">추세 200일 평균선</span>'; },
       flowAll: w.trades.length ? { days: days, me: w.unit ? w.unit.map(function (e) { return X.r1(e[1] * 100); }) : w.equity.map(function (e) { return X.r1((e[1] / w.seed - 1) * 100); }), mk: null } : null,
       flowNames: { all: '자산', us: '미국 종목', kr: '한국 종목' }, flowAllName: HOLD ? '수익률(%)' : '처음 10억원 대비 수익률(%)', flowAllTip: '전체에는 현금이 들어갑니다.' + (HOLD ? ' 새로 넣은 금액은 수익으로 세지 않습니다.' : ''), flowFrom: HOLD ? '투자를 시작한 날' : '모의투자를 시작한 날', flowNone: w.trades.length ? '종가를 불러오지 못했습니다. 잠시 뒤 다시 열어 주세요.' : '첫 거래 다음 날부터 그래프가 그려집니다.',
       noBuy: '매수 기록이 없습니다.', noSell: '매도 기록이 없습니다.', divTip: K.divTip,
@@ -113,12 +113,12 @@
       report();
       if (me) { box(3).innerHTML = me.setting(); }
       if (me && !H.h.length) {   // 아직 보유 종목이 없을 때
-        var pd = me.pending(); HD.home(); box(0).innerHTML = HD.grand(CARD) + (pd ? pd + K.orderBtn : K.first) + '<div style="margin:24px 0 8px;padding:0 6px;">' + K.h + '현금</span></div>' + cashTab() + (IV.pub() ? K.meTipPub : K.meTip);
+        var pd = me.pending(); HD.home(); box(0).innerHTML = HD.grand(CARD) + (pd ? pd + K.orderBtn : K.first) + '<div style="margin:24px 0 8px;padding:0 6px;">' + K.h + '현금</span></div>' + cashTab();
         box(1).innerHTML = pd + (w.trades.length ? HD.view('trade') : pd ? '' : K.none); box(2).innerHTML = w.trades.length ? HD.view('profit') : K.none; return;
       }
       var T = HD.order().filter(function (m) { return H.h.some(function (x) { return x.m === m; }); }).map(function (m) { return [m, m === 'us' ? '미국' : '한국']; }).concat([['flow', '자산'], ['cash', '현금']]);
       IT = IT || T[0][0]; HD.home();
-      box(0).innerHTML = HD.grand(CARD) + (me ? me.pending() + K.orderBtn : '') + X.tabs('data-inv-t', T, IT, true) + '<div data-inv-p></div>' + (me ? IV.pub() ? K.meTipPub : K.meTip : HOLD ? K.holdTip : K.whoTip);
+      box(0).innerHTML = HD.grand(CARD) + (me ? me.pending() + K.orderBtn : '') + X.tabs('data-inv-t', T, IT, true) + '<div data-inv-p></div>';
       pane();
       box(1).innerHTML = (me ? me.pending() : '') + (w.trades.length ? HD.view('trade') : K.none); box(2).innerHTML = (w.trades.length ? HD.view('profit') : K.none);
     }
