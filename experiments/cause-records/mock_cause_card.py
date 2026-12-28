@@ -51,6 +51,10 @@ def side_groups(rows, first_top=False):
         out += H.pop_group_head(name, k, first=not out).replace(H.POP_SEP, SEP)
         out += "".join(H.art_gap(item(when, t, ext), i) for i, (_, when, t, ext) in enumerate(rs)) if rs else (
             f'<span style="display:block;margin:{dk.POP_ITEM_GAP}px 0;font-size:{dk.NAME};line-height:{dk.LH_CARD};color:{dk.SUB};">찾은 요인 없음</span>')
+    vals = [r for r in rows if r[3].get("val")]
+    if vals:   # 시장 카드의 방향 없는 값 — 숫자만
+        out += SEP + f'<span style="display:block;font-size:{dk.BODY};line-height:{dk.POP_LH}px;font-weight:700;color:#111;">{VAL_HEAD}</span>'
+        out += "".join(H.art_gap(item(when, t, ext), i) for i, (_, when, t, ext) in enumerate(vals))
     return out
 
 
@@ -290,8 +294,11 @@ def ledger_days(sym, d0, d1, name, en, members=None):
 VALUE_NAME = {"fred/hy_spread": "고수익 회사채와 국채의 금리 차이", "fred/ig_spread": "투자등급 회사채와 국채의 금리 차이", "fred/baa_10y": "Baa 등급 회사채와 10년 국채의 금리 차이",
               "fred/philly_mfg": "필라델피아 제조업지수", "fred/ny_mfg": "뉴욕 제조업지수", "fred/dallas_mfg": "댈러스 제조업지수", "fred/dallas_svc": "댈러스 서비스업지수",
               "fred/cfnai": "시카고 연준 전미활동지수", "macro/claims": "신규 실업수당 청구", "macro/claims_cont": "계속 실업수당 청구", "macro/cpi": "소비자물가지수", "macro/unemployment_rate": "실업률",
-              "macro/us10y": "미국 10년 국채 금리", "macro/us2y": "미국 2년 국채 금리", "macro/fed_funds": "미국 기준금리"}
-UNIT = {"fred/hy_spread": "%p", "fred/ig_spread": "%p", "fred/baa_10y": "%p", "macro/us10y": "%", "macro/us2y": "%", "macro/fed_funds": "%", "macro/unemployment_rate": "%"}
+              "macro/us10y": "미국 10년 국채 금리", "macro/us2y": "미국 2년 국채 금리", "macro/fed_funds": "미국 기준금리",
+              **{rec: name for rec, _, name in LG.KR_PRICE.values()}}
+UNIT = {"fred/hy_spread": "%p", "fred/ig_spread": "%p", "fred/baa_10y": "%p", "macro/us10y": "%", "macro/us2y": "%", "macro/fed_funds": "%", "macro/unemployment_rate": "%", "macro/claims": "건", "macro/claims_cont": "건",
+        "kr/usdkrw": "원", "kr/ktb3": "%", "kr/ktb10": "%"}
+VAL_HEAD = "함께 바뀐 값"   # 시장 카드에서 상승 · 하락 어느 쪽으로도 정하지 못하는 값(금리 · 환율 · 실업수당 …)의 묶음 — 숫자만
 BROKER_WORDS = tuple(sorted(set(BN.KO.values()) | {"JP모건", "시티", "씨티", "모건스탠리", "골드만삭스", "시포트", "웰스파고", "뱅크오브아메리카", "UBS", "바클레이즈", "도이체방크", "제프리스", "에버코어", "번스타인"}, key=len, reverse=True))
 LABELS = ["공시", "뉴스", "방송", "발언", "증권사", "수급", "경제 지표", "증시 데이터", "실적"]
 OPEN_N = 5
@@ -333,7 +340,9 @@ def value_text(r, name):
     if rec in LG.STATE_KEYS or rec in LG.KR_STATE_MORE:
         return f"{(r.get('card') or '').rstrip('?')}: {prev} → {now}"
     u = UNIT.get(rec, "")
-    return f"{VALUE_NAME.get(rec, rec)} {_num(prev)}{u} → {_num(now)}{u}로 {'상승' if now > prev else '하락'}"
+    num = (lambda v: f"{v:.3f}") if rec.startswith("kr/ktb") else _num   # 국고채 금리는 소수 셋째 자리까지 — 두 자리면 달라진 날도 같아 보인다
+    line = f"{VALUE_NAME.get(rec, rec)} {num(prev)}{u} → {num(now)}{u}"
+    return line + (f"{'으로' if u in ('원', '건') else '로'} {'상승' if now > prev else '하락'}" if r.get("dir") else "")
 
 
 def threads(key):
@@ -356,6 +365,7 @@ def record_rows(rs, key, name, en, ko, names, th=None):
     import kr_card_rows as KR
     side, cands, said = {"▲": "up", "▼": "down"}, [], set()
     own = lambda r: not r.get("layer")   # noqa: E731
+    market = LG.target(key)["kind"] == "시장"
     who = lambda r: names.get(r.get("from") or r["sym"], r.get("from") or r["sym"])   # noqa: E731
     for r in rs:
         k, kind, lab = side.get(r["dir"]), r["kind"], [r["kind"]]
@@ -388,7 +398,7 @@ def record_rows(rs, key, name, en, ko, names, th=None):
             k, text, n = k or "flat", value_text(r, who(r) if r.get("rec") in ("short", "eps") else {"us": "S&P 500"}.get(r.get("from") or r["sym"], who(r))), 1
         if k and text:
             t = (th or {}).get(f'{r["day"]}|{text}') or {}   # AI 가 이은 일 — 같은 날 · 같은 쪽 · 같은 일은 한 줄로, 단계는 절차표 · 일정이 없을 때만
-            cands.append({"k": k, "at": LG._utc(r["at"]), "when": kst(r["at"]), "text": text, "lab": lab, "own": own(r), "layer": r.get("layer"), "n": n, "talk": kind in TALK_KINDS, "steps": r.get("steps") or t.get("steps"), "story": t.get("story"), "span": t.get("span") or 0})
+            cands.append({"k": k, "at": LG._utc(r["at"]), "when": kst(r["at"]), "text": text, "lab": lab, "own": own(r), "layer": r.get("layer"), "n": n, "val": k == "flat" and own(r) and market and kind in ("경제 지표", "증시 데이터"), "talk": kind in TALK_KINDS, "steps": r.get("steps") or t.get("steps"), "story": t.get("story"), "span": t.get("span") or 0})
     us_rs = [r for r in rs if r["kind"] in ("공시", "판정") and r.get("rec") != "kr"]
     for sym in dict.fromkeys(r.get("from") or r["sym"] for r in us_rs):   # 미국 공시 · 실적 = 종목마다 ledger_rows 의 틀
         mine = [r for r in us_rs if (r.get("from") or r["sym"]) == sym]
@@ -409,7 +419,7 @@ def record_rows(rs, key, name, en, ko, names, th=None):
         if c.get("steps") and len(c["steps"]) >= len(g.get("steps") or []):   # 합친 줄의 단계 = 가장 멀리 간 것
             g["steps"] = c["steps"]
     groups.sort(key=lambda g: (not g["own"], -(g.get("span") or 0) if th and (g.get("span") or 0) > 1 else 0, -len(g["lab"]), -g["n"], g["when"]), reverse=False)
-    return [[g["k"], g["when"], g["text"], {"src": g["lab"] + ([LAYER_PILL[g["layer"]]] if not g["own"] and g["layer"] in LAYER_PILL else []), "n": g["n"], "own": g["own"], **({"steps": g["steps"]} if g.get("steps") else {})}] for g in groups]
+    return [[g["k"], g["when"], g["text"], {"src": g["lab"] + ([LAYER_PILL[g["layer"]]] if not g["own"] and g["layer"] in LAYER_PILL else []), "n": g["n"], "own": g["own"], "val": bool(g.get("val")), **({"steps": g["steps"]} if g.get("steps") else {})}] for g in groups]
 
 
 def record_days(key, sym, d0, d1, name, en, down=False):
@@ -476,7 +486,7 @@ def more_pop(key, d, k, rs, title, theme):
 
 
 def factor_fold(key, d, line, theme):
-    """기록에서 만든 날의 요인 묶음 — 쪽마다 앞 OPEN_N 줄만 펼치고 나머지는 팝업(more_pop). 방향이 갈리거나 정해지지 않은 재료(flat)는 싣지 않는다."""
+    """기록에서 만든 날의 요인 묶음 — 쪽마다 앞 OPEN_N 줄만 펼치고 나머지는 팝업(more_pop). 방향이 갈린 글 줄은 싣지 않고, 시장 카드의 방향 없는 값은 맨 아래 VAL_HEAD 묶음에 숫자만."""
     from cause_card import factor
     out = ""
     for k, name in SIDES:
@@ -487,6 +497,10 @@ def factor_fold(key, d, line, theme):
         out += "".join(factor(r, line) for r in rs[:OPEN_N]) or row(f'<span style="display:block;font-size:{dk.STATE_SENT_FS};line-height:{dk.LH_EMPH};color:{dk.SUB};">찾은 요인 없음</span>', line)
         if len(rs) > OPEN_N:
             out += more_pop(key, d, k, rs, name, theme)
+    vals = [r for r in d["rows"] if r[3].get("val")]
+    if vals:
+        out += (f'<span style="display:block;padding:{CD.FLAT_PAD}px 0;margin-top:{CD.ROW_GROUP_GAP}px;font-size:{dk.EMPH_Q};line-height:{dk.LH_EMPH_Q};font-weight:700;color:#111;">{VAL_HEAD}</span>'
+                + "".join(factor(r, line) for r in vals))
     return out
 
 

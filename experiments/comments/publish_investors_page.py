@@ -79,7 +79,7 @@ def body(doc, mock=False):
 def check_body(b):
     """본문에 목업 흔적 · 상대 주소 그림이 남았는지."""
     bad = [x for x in ("목업", "pc-slot\">", 'class="pc-pick"', "data:image", "../") if x in b]
-    bad += re.findall(r'<img [^>]*src="(?!https://)[^"]{0,60}', b)
+    bad += re.findall(r'<img [^>]*src="(?!https://|\x27 \+)[^"]{0,60}', b)   # src="' + … = 스크립트가 주소를 붙이는 자리
     if bad:
         sys.exit(f"[가상 투자자] 본문에 남으면 안 되는 것: {bad[:5]}")
 

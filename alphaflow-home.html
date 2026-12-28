@@ -4435,6 +4435,7 @@ function newsStrip(box, track, dotBox) {
     if (h.classList.contains('post-title') && document.body.classList.contains('item-view') && !/^\/\d{4}\/\d{2}\//.test(location.pathname) && !h.querySelector('.as-star')) {
       (function () {
         var wk = { m: kr ? 'kr' : 'us', t: kr ? kr[1] : sym.split('.')[0] };
+        if (/-stock\.html$/.test(location.pathname)) window.NF_STOCK = wk;   /* 모의투자 줄(experiments/my-stocks/invest_bar.js)이 읽는 이 페이지의 종목 */
         function load() { try { var a = JSON.parse(localStorage.getItem('as-watch') || '[]'); return Array.isArray(a) ? a : []; } catch (e) { return []; } }
         function has() { return load().some(function (x) { return x && x.m === wk.m && x.t === wk.t; }); }
         var P = 'M12 3.2l2.7 5.6 6.1.8-4.5 4.2 1.1 6.1L12 17l-5.4 2.9 1.1-6.1-4.5-4.2 6.1-.8z';
@@ -5574,10 +5575,11 @@ window.asTitleBack = function (ev, fallback) {
   /* 하단 메뉴는 모든 화면이 같다 — 기본 다섯 칸과 MY 메뉴(홈 · MY · 모의투자 · 투자법 · 뉴스)를 오른쪽 스위치로 바꾼다. 스위치로 고른 메뉴는 이 브라우저에 저장해(as-menu-set) 다음 접속 · 모든 화면에서 그대로. 고른 적이 없으면 MY · 모의투자 · 투자법 화면은 MY 메뉴로, 나머지는 기본 다섯 칸으로 시작. 홈 · MY 칸은 두 메뉴가 같이 쓴다. 뉴스 · 모의투자 · 투자법 화면에서 기본 메뉴를 보면 MY 칸이 지금 칸 */
   if (bar) {
     var mine = /^(my|invest|methods|mynews)$/.test(cur), tog = document.createElement('button'); tog.type = 'button'; tog.className = 'my-tog'; tog.setAttribute('aria-label', '하단 메뉴 바꾸기'); tog.innerHTML = '<i></i>'; bar.appendChild(tog); bar.classList.add('my-two');
+    var noInv = function () { try { return localStorage.getItem('as-invest-off') === '1'; } catch (e) { return false; } };   /* 모의투자 설정에서 껐으면 모의투자 칸을 숨긴다 */
     var setMenu = function (b, move) {
-      bar.setAttribute('data-set', b ? 'b' : 'a');
+      bar.setAttribute('data-set', b ? 'b' : 'a'); bar.style.gridTemplateColumns = b && noInv() ? 'repeat(4,1fr) 52px' : '';
       var up = 0; [].forEach.call(bar.querySelectorAll('a[data-tab]'), function (a) {
-        var k = a.getAttribute('data-tab'), was = a.hidden; a.hidden = b ? !/^(home|my|invest|methods|mynews)$/.test(k) : /^(invest|methods|mynews)$/.test(k);
+        var k = a.getAttribute('data-tab'), was = a.hidden; a.hidden = b ? !/^(home|my|invest|methods|mynews)$/.test(k) || (k === 'invest' && noInv()) : /^(invest|methods|mynews)$/.test(k);
         var on = k === (mine && !b ? 'my' : cur); a.classList.toggle('on', on); if (on) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
         a.classList.remove('my-up'); if (move && was && !a.hidden) { void a.offsetWidth; a.style.animationDelay = (up++ * 50) + 'ms'; a.classList.add('my-up'); }
       });
@@ -5585,6 +5587,7 @@ window.asTitleBack = function (ev, fallback) {
     var saved = function () { var v = ''; try { v = localStorage.getItem('as-menu-set') || ''; } catch (e) {} return v ? v === 'b' : mine; };
     tog.addEventListener('click', function () { var b = bar.getAttribute('data-set') === 'a'; setMenu(b, true); try { localStorage.setItem('as-menu-set', b ? 'b' : 'a'); } catch (e) {} });
     window.addEventListener('pageshow', function (e) { if (e.persisted) setMenu(saved()); });   /* 뒤로 가기로 되살아난 화면도 지금 고른 메뉴로 */
+    window.addEventListener('nf-invest-off', function () { setMenu(bar.getAttribute('data-set') === 'b'); });
     setMenu(saved());
   }
   /* 서랍 — 지금 보는 메뉴 표시. /p/invest.html 은 두 줄(모의투자 = ?v=me · 모의투자 순위 = 그 밖) */

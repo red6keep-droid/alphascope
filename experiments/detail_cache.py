@@ -20,6 +20,32 @@ import os
 import zlib
 
 WEEKLY, SPREAD_MIN = 7, 3
+PICK_RANK, PICK_MARGIN = 100, 0.8   # 모의투자 거래 대상 = 시가총액이 코스피 100위 종목 이상(mock-invest/strategy.TOP_RANK). 달마다 정해 두는 명단이라 그 금액의 80% 까지 넉넉히
+
+
+def kr_pick_day(today):
+    """오늘이 모의투자가 주마다 한국 종목을 고르는 날인가 — 금요일, 금요일이 쉬는 날이면 그 뒤 첫 거래일 (mock-invest/strategy.due 의 weekly 와 같은 셈).
+    그날은 이익 예상을 그날 값으로 받는다 — 고르는 규칙이 며칠 지난 값을 읽지 않게 (2026-12-28)."""
+    try:
+        import market_calendar as MC
+        fri = today - datetime.timedelta(days=(today.weekday() - 4) % 7)
+        return MC.on_or_after("kr", fri.isoformat()) == today.isoformat()
+    except Exception:  # noqa: BLE001 — 달력을 못 읽으면 금요일만
+        return today.weekday() == 4
+
+
+def kr_pick_syms(cap_rank_path):
+    """모의투자 한국 거래 대상에 들 만한 종목 — 지난 실행이 남긴 시가총액 파일(kr/cap_rank.json)에서. 파일이 없거나 코스피가 100종목이 안 되면 빈 집합."""
+    try:
+        with open(cap_rank_path, encoding="utf-8") as f:
+            caps = {s: (x or {}).get("cap") or 0 for s, x in (json.load(f).get("caps") or {}).items()}
+    except (OSError, ValueError):
+        return set()
+    kospi = sorted((v for s, v in caps.items() if s.endswith(".KS")), reverse=True)
+    if len(kospi) < PICK_RANK:
+        return set()
+    line = kospi[PICK_RANK - 1] * PICK_MARGIN
+    return {s for s, v in caps.items() if v >= line}
 
 
 def _empty(v):
@@ -72,10 +98,11 @@ class DetailCache:
         self.stocks.setdefault(sym, {})[field] = {"v": value, "day": self.today.isoformat(), "bar": bar}
         return True
 
-    def due(self, sym, field, bar=None, earn_days=(), next_earn=None, daily=()):
+    def due(self, sym, field, bar=None, earn_days=(), next_earn=None, daily=(), fresh=()):
         """이번 실행에 새로 받아야 하나. bar = 이번 마지막 거래일, earn_days = 지난 실적 발표일들, next_earn = 다음 실적일.
         daily = 이 실행에서 새 거래일마다 받을 칸 — 미국 정식의 의견 · 이익 예상.
-        간단 종목 · 한국 정식은 넘기지 않아 옛 주기 그대로(야후 호출 수 — 정식 빈 값 비율을 본 뒤 정한다)."""
+        간단 종목 · 한국 정식은 넘기지 않아 옛 주기 그대로(야후 호출 수 — 정식 빈 값 비율을 본 뒤 정한다).
+        fresh = 받은 날이 오늘이 아니면 받을 칸 — 한국 종목을 고르는 날(kr_pick_day)의 이익 예상."""
         x = (self.stocks.get(sym) or {}).get(field)
         if not x:
             return True
@@ -83,6 +110,8 @@ class DetailCache:
         after_earn = any(x["day"] < d <= self.today.isoformat() for d in earn_days or ())   # 받은 뒤에 실적 발표가 있었다
         if field in ("options", "caps") or field in daily:
             return bar is not None and x.get("bar") != bar
+        if field in fresh:
+            return age >= 1
         if field in ("analysts", "eps"):
             spread = zlib.crc32(sym.encode()) % 5 == self.today.weekday()   # 종목마다 정해진 요일 — 한 날에 몰리지 않게
             return age >= WEEKLY or (spread and age >= SPREAD_MIN) or after_earn

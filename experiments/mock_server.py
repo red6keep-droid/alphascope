@@ -124,6 +124,7 @@ ARCHIVE_SEED = [
 # 발행 여부는 블로그 실제 페이지(www.newfact.app 글자 · 피드)와 origin/main 코드로 확인해 옮긴다 — 발행된 기능은 LIVE 로, 대표가 아닌 지난 시안은 표에서 빼 휴지통으로.
 # 11-26 대조: 업계상황 탭 · Newfact 뉴스(글 · 홈 카드 · 사실) · 종목 새 카드 넷 · 회사 소개 안내 줄 · 늦은 날 상자 · 푸터 링크 = 블로그에 있음 → 발행 예정에서 뺌.
 PLAN = [   # (기능 이름, 남은 일 — 한 줄, 파일 패턴 "폴더/파일")
+    ("MY 일정 알림 D-3 · 알림 화면 (전체 메뉴에 알림 · 설정 아이콘 · 보유 종목 위 시장 일정 · 종목 줄 실적 발표)", "목업 확인 대기 (12-28) · 코드는 브랜치 my-alert", ["my-stocks/mock_my-alert.html"]),
     ("공유 썸네일 — 공용 그림 16장 · 글마다 다른 카드 30장(칼럼 · 이슈 · 증시 전망) · 개별 화면 84장(투자자 · 투자법 · 강좌)", "확정(12-28) · 그림과 글 발행 끝 → 테마 붙여넣기(사용자) 뒤 개별 투자자 · 투자법 공유 확인", ["share-cards/mock_share_cards.html"]),
     ("관심 투자자 (가상 투자자 제목 줄의 별 · MY 관심투자자 탭 · MY 알림 칸의 거래 글 줄)", "목업 확인 대기 (12-28) · 코드는 브랜치 invest-fav", ["my-stocks/mock_my-fav.html", "my-stocks/mock_invest-fav.html", "comments/mock_investors-fav.html"]),
     ("왜 이런 움직임일까? 기록에서만 만든 여섯 장 — 미국 증시 · 반도체 업종 · 엔비디아 · 한국 증시 · 한국 반도체 업종 · 삼성전자 (단계 줄 · 다음 일정 · 같은 일 한 줄)", "목업 확인(사용자) → 날마다 AI 잇기를 운영할지 결정", ["cause-records/mock_cause_us_r.html", "cause-records/mock_cause_smh_r.html", "cause-records/mock_cause_nvda_r.html", "cause-records/mock_cause_kr_r.html", "cause-records/mock_cause_krsemi_r.html", "cause-records/mock_cause_samsung_r.html"]),

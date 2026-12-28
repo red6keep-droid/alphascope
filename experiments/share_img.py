@@ -8,6 +8,7 @@
 - 그리기 · 올리기가 실패하면 그 종류의 공용 그림으로 — 발행은 막지 않는다. 다음 발행 때 다시 해 본다.
 - 이 파일은 맨 위에서 다른 모듈을 부르지 않는다(가벼운 실행에서도 with_share 를 쓰게).
 """
+import hashlib
 import os
 import re
 import subprocess
@@ -39,8 +40,8 @@ def with_card(body, slug, title, kind, logo=None, char=None, make=True):
     if "data-share-img" in body:
         return body
     f = f"share_{slug}.jpg"
-    if os.path.exists(os.path.join(CARDS, f)):
-        return tag(BASE + f) + body
+    if os.path.exists(os.path.join(CARDS, f)):   # ?v = 그림 내용 — 같은 이름으로 다시 그려도 옛 그림(캐시 일주일)이 나가지 않게
+        return f'{tag(BASE + f + "?v=" + hashlib.md5(open(os.path.join(CARDS, f), "rb").read()).hexdigest()[:10])}{body}'
     try:
         if _exists(GH_RAW + f):
             return tag(GH_CDN + f) + body

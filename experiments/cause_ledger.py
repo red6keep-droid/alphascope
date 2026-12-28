@@ -346,22 +346,29 @@ VALUE_RULE = {
     "macro/cpi": ("경제 지표", "B2-1", None, "before"), "macro/unemployment_rate": ("경제 지표", "B2-1", None, "before"),
     "macro/us10y": ("증시 데이터", "B2-4", None, "own"), "macro/us2y": ("증시 데이터", "B2-4", None, "own"), "macro/fed_funds": ("증시 데이터", "B2-2", None, "own"),
 }
+# 시장 전체로는 방향이 없는 금리 · 환율이 오를 때 그 업종에는 어느 쪽인가(지도 B2-4 — 금리 오름 = 금리에 민감한 업종 ▼ · 환율 오름 = 수출 업종 ▲ · 달러로 사 오는 업종 ▼). 표에 없는 업종은 방향 없음.
+#   금융 · 은행은 뺀다 — 이자 이익은 늘고 가진 채권 값은 내려 한쪽으로 못 정한다. 환율의 까닭 = kr-stocks/universe_kr.RELATED(반도체 수출 대금 · 항공 연료와 항공기 값 · 발전 연료 수입)
+SECTOR_RULE = {"rate": {"XLRE": "▼", "XLU": "▼", "ITB": "▼", "KR:XLRE": "▼", "KR:XLU": "▼"}, "fx": {"KR:SMH": "▲", "KR:JETS": "▼", "KR:XLU": "▼"}}
+RATE_IDS = ("macro/us10y", "macro/us2y")
 VALUE_WHY = {"B2-1": "함께 정함(시장의 걱정 기록 없음)", "B2-4": "대상마다 반대", "B2-2": "예상 대비 기록 없음"}
 
 
 def values(key, d0, d1, root=None):
     """미국 시장의 그날 값 기록(선물 잔고 · 가산금리 · 지역 제조업 조사 · 달 지표 · 금리) 가운데 값이 바뀐 줄 — 기록이 바뀐 것만 적으므로 줄 하나가 바뀜 하나.
-    kind = 카드 라벨(수급 · 경제 지표 · 증시 데이터) · rec = 기록 이름 · now · prev = 값. 방향은 VALUE_RULE(지도 8절) — 규칙이 없는 줄은 dir None, how 에 까닭."""
-    if target(key)["kind"] != "시장":
+    kind = 카드 라벨(수급 · 경제 지표 · 증시 데이터) · rec = 기록 이름 · now · prev = 값. 방향은 VALUE_RULE(지도 8절) — 규칙이 없는 줄은 dir None, how 에 까닭.
+    업종은 금리에 민감한 업종(SECTOR_RULE)의 국채 금리 줄만."""
+    sector = SECTOR_RULE["rate"].get(key)
+    if target(key)["kind"] != "시장" and not sector:
         return []
     out, seen = [], set()
     for r in _rows(VALUES, d0, d1, root):
         rule, v = VALUE_RULE.get(r.get("id")), r.get("v") or {}
         now, prev = (v.get("net"), v.get("prev")) if "net" in v else (v.get("value"), v.get("prev"))
-        if not rule or now is None or prev is None or now == prev or (r["id"], v.get("date")) in seen:
+        if not rule or (sector and r["id"] not in RATE_IDS) or now is None or prev is None or now == prev or (r["id"], v.get("date")) in seen:
             continue
         seen.add((r["id"], v.get("date")))
         label, line, up, when = rule
+        up = sector or up
         at = _seen(r["date"]) if when == "seen" else (dt.date.fromisoformat(r["date"]) - dt.timedelta(days=1)).isoformat() if when == "before" else v.get("date")
         day = trade_day(at)
         if not (d0 <= day <= d1):
@@ -547,20 +554,33 @@ def kr_disclosures(key, d0, d1, root=None):
 
 
 KR_FLOW = {"flows/daily/foreign_kospi": "코스피", "flows/daily/foreign_kosdaq": "코스닥"}
+KR_PRICE = {"flows/more_d/usdkrw": ("kr/usdkrw", "fx", "원/달러 환율"), "flows/more_d/ktb3": ("kr/ktb3", "rate", "국고채 3년 금리"), "flows/more_d/ktb10": ("kr/ktb10", "rate", "국고채 10년 금리")}   # 날마다 나오는 시세 → (값 이름, SECTOR_RULE 갈래, 이름)
 
 
 def kr_values(key, d0, d1, root=None):
     """한국 시장의 그날 값 기록 — 외국인 순매수(코스피 · 코스닥)의 부호가 바뀐 날 · 기준금리가 바뀐 날. 날마다의 값 목록을 통째로 적는 기록이라 가장 늦게 적은 줄 하나를 읽는다.
-    방향 = 외국인이 순매수로 돌면 ▲ · 순매도로 돌면 ▼(시안 — 지도의 순유입 규칙 C⑩-2 를 빌림). 기준금리는 예상 대비 기록이 없어 방향 없음."""
-    if target(key) != target("kr"):
+    방향 = 외국인이 순매수로 돌면 ▲ · 순매도로 돌면 ▼(시안 — 지도의 순유입 규칙 C⑩-2 를 빌림). 기준금리는 예상 대비 기록이 없어 방향 없음.
+    원/달러 환율 · 국고채 3년 · 10년 금리 = 앞 거래일과 값이 달라진 날마다. 시장은 방향 없음, 업종은 SECTOR_RULE 에 있는 것만 방향을 붙여 낸다. 환율은 매매기준율이라 그날 아침에 나온 값(앞날 거래의 평균)이다."""
+    whole = target(key) == target("kr")
+    if not whole and not any(key in x for x in SECTOR_RULE.values()):
         return []
     last = {}
     for r in _rows(KR_RECORDS + "values/kr/{ym}.jsonl", d0, d1, root):
-        if r.get("id") in KR_FLOW or r.get("id") == "flows/more_d/base_rate":
+        if r.get("id") in KR_PRICE or (whole and (r.get("id") in KR_FLOW or r.get("id") == "flows/more_d/base_rate")):
             last[r["id"]] = r
     out = []
     for rid, r in last.items():
         vs = [x for x in r.get("v") or [] if x.get("v") is not None]
+        if rid in KR_PRICE:
+            rec, group, name = KR_PRICE[rid]
+            up = SECTOR_RULE[group].get(key)
+            vs = [x for x in vs if x["day"] >= mc.add_sessions("kr", d0, -3) and mc.session("kr", x["day"])] if whole or up else []
+            for a, b in zip(vs, vs[1:]):
+                if d0 <= b["day"] <= d1 and a["v"] != b["v"]:
+                    dr = None if not up else up if b["v"] > a["v"] else ("▼" if up == "▲" else "▲")
+                    out.append({"kind": "증시 데이터", "sym": key, "at": b["day"], "day": b["day"], "text": f'{name} {a["v"]} → {b["v"]}', "dir": dr, "how": "값 변화" if dr else VALUE_WHY["B2-4"],
+                                "id": f'{rid}/{b["day"]}', "line": "B2-4", "rec": rec, "now": b["v"], "prev": a["v"]})
+            continue
         for a, b in zip(vs, vs[1:]):
             if not (d0 <= b["day"] <= d1) or mc.session("kr", b["day"]) is None:
                 continue

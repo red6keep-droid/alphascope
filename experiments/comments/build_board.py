@@ -70,19 +70,24 @@ def main():
         deploy()
 
 
-def deploy():
+def put(f, name, ctype):
+    """파일 하나를 board.newfact.app/ui/<name> 으로 올린다(브라우저 캐시 5분) — 댓글 코드 · 종목 페이지의 모의투자 주문 창이 함께 씀."""
     infra = os.path.join(HERE, "..", "..", "infra", "board")   # wrangler.toml(red6 계정) 자리에서 돌린다
+    cmd = [shutil.which("npx") or "npx", "wrangler", "r2", "object", "put", f"newfact-board/ui/{name}", "--remote", "--file", os.path.abspath(f),
+           "--content-type", ctype, "--cache-control", "public, max-age=300"]
+    r = subprocess.run(cmd, cwd=infra, capture_output=True, text=True, encoding="utf-8", errors="replace")
+    if r.returncode:
+        raise SystemExit(f"[board] {name} 올리기 실패\n{r.stderr[-800:]}")
+    print(f"[board] 올림 → https://board.newfact.app/ui/{name}")
+
+
+def deploy():
     for name, ctype in (("board.css", "text/css; charset=utf-8"), ("board.js", "application/javascript; charset=utf-8")):
         f = os.path.join(OUT, name)
         if not os.path.exists(f):
             print(f"[board] {name} 없음 — 건너뜀")
             continue
-        cmd = [shutil.which("npx") or "npx", "wrangler", "r2", "object", "put", f"newfact-board/ui/{name}", "--remote", "--file", f,
-               "--content-type", ctype, "--cache-control", "public, max-age=300"]
-        r = subprocess.run(cmd, cwd=infra, capture_output=True, text=True, encoding="utf-8", errors="replace")
-        if r.returncode:
-            raise SystemExit(f"[board] {name} 올리기 실패\n{r.stderr[-800:]}")
-        print(f"[board] 올림 → https://board.newfact.app/ui/{name}")
+        put(f, name, ctype)
 
 
 if __name__ == "__main__":

@@ -362,8 +362,7 @@ def lacks(rule, board, codes, lead=None):
 
 
 def pick(rule, board, codes, lead=None):
-    """고르기 → [(코드, 사실 한 줄)]. 같은 값이면 시가총액이 큰 종목이 앞. lead = 업종을 보는 다른 시장의 재료.
-    사실 한 줄 끝 조각 = 몇 종목 가운데 몇 번째로 골랐는지(`후보 109종목 중 통과 12종목, 3번째` · 조건이 없으면 `후보 109종목 중 3번째`) — 펀드 · 업종 고르기에는 없다."""
+    """고르기 → [(코드, 사실 한 줄)]. 같은 값이면 시가총액이 큰 종목이 앞. lead = 업종을 보는 다른 시장의 재료."""
     p = rule["pick"]
     if "etf" in p:
         out = [(c, "상장지수펀드") for c in p["etf"].get(board.m) or [] if board.fresh(c)]
@@ -414,8 +413,7 @@ def pick(rule, board, codes, lead=None):
                 tot[x[2]] += order.index(x[0][i]) + 1
         out = [(-tot[c], k, c, f"{f} · 순위 합 {tot[c]}") for _, k, c, f in out]
     out.sort(key=lambda x: (x[0] if p.get("desc", True) else -x[0], x[1]), reverse=True)
-    among = f"후보 {len(pool)}종목 중 " + (f"통과 {len(out)}종목, " if len(out) < len(pool) else "")
-    return [(c, f"{f} · {among}{i}번째") for i, (_, _, c, f) in enumerate(out[:p.get("top") or len(out)], 1)]
+    return [(c, f) for _, _, c, f in out[:p.get("top") or len(out)]]
 
 
 def markets_now(rule, wallet, equity):
@@ -601,7 +599,7 @@ def make_orders(rule, wallet, board, day, fx, codes, cal, lead=None):
             if code in board.etf and len(ms) < len(rule["markets"]):       # 아직 한국만 매수하는 작은 지갑 — 미국 몫까지 한국 펀드로
                 target *= len(rule["markets"]) / len(ms)
         elif size["kind"] == "calm":
-            target, memo = equity * level / max(1, len(picks)), f"지수 움직임이 1년 평균의 {v:.2f}배 · 자산의 {level * 100:.0f}%" + "".join(" · " + x for x in memo.split(" · ") if x.startswith("후보 "))
+            target, memo = equity * level / max(1, len(picks)), f"지수 움직임이 1년 평균의 {v:.2f}배 · 자산의 {level * 100:.0f}%"
         elif size["kind"] == "goal":
             d0 = held[code]["day0"] if code in held else day
             target = size.get("base", 0) + size["step"] * ((int(day[:4]) - int(d0[:4])) * 12 + int(day[5:7]) - int(d0[5:7]) + 1)

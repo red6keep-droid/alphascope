@@ -40,7 +40,7 @@ import quick_records as QR  # noqa: E402
 R = render_kr.R
 WHEN = full_us.WHEN_KR   # 시장마다 따로 (2026-11-24 — 옛 미국 · 한국 모두 `오후 5시 40분`)
 LATE_DAY = None   # full_us.LATE_DAY 와 같은 뜻 — 한국 종목 날짜 (collect_quick 이 넣는다)
-BUDGET = {"detail": 60, "dart": int(os.environ.get("QUICK_DART_BUDGET") or 40), "company": 60, "hist": 100}
+BUDGET = {"detail": 60, "pick": 150, "dart": int(os.environ.get("QUICK_DART_BUDGET") or 40), "company": 60, "hist": 100}
 DART_MINUTES = int(os.environ.get("QUICK_DART_MINUTES") or 20)   # 매출 · 손익 받기 시간 상한 — DART 가 느린 날에도 실행이 끝나 저장값을 남기게 (2026-11-16)
 # 화면 실행(장 마감 뒤)은 DART 를 새로 받지 않고 저장값만.
 # 받기는 새벽 실행(quick-dart.yml → dart_fill.py)이 하고 같은 quick-state 에 남긴다. QUICK_DART_FETCH=0 = 받지 않음
@@ -155,19 +155,22 @@ def details(cache_dir, syms):
     cache = DC.DetailCache(os.path.join(cache_dir, "kr"))
     tried = cache.blobs.get("tried", {}).get("v") or {}
     today = cache.today.isoformat()
-    plan = []
+    # 모의투자가 한국 종목을 고르는 날(금요일)에는 거래 대상에 들 만한 종목의 이익 예상을 그날 값으로 — 하루 상한과 따로 BUDGET["pick"] 까지 (2026-12-28)
+    pick = DC.kr_pick_syms(os.path.join(cache_dir, "kr", "cap_rank.json")) if DC.kr_pick_day(cache.today) else set()
+    plan, first = [], []
     for s in syms:
         due = []
         for f in DETAIL_FIELDS:
             t = (tried.get(s) or {}).get(f)
             if cache.get(s, f) is None and t and (cache.today - datetime.date.fromisoformat(t)).days < full_us.RETRY_EMPTY:
                 continue
-            if cache.due(s, f):
+            if cache.due(s, f, fresh=("eps",) if s in pick else ()):
                 due.append(f)
         if due:
-            plan.append((sum(1 for f in DETAIL_FIELDS if cache.get(s, f) is not None), zlib.crc32(s.encode()), s, tuple(due)))
+            (first if s in pick else plan).append((sum(1 for f in DETAIL_FIELDS if cache.get(s, f) is not None), zlib.crc32(s.encode()), s, tuple(due)))
     plan.sort()
-    jobs = plan[:BUDGET["detail"]]
+    first.sort()
+    jobs = first[:BUDGET["pick"]] + plan[:BUDGET["detail"]]
     for _, _, s, due in jobs:
         t = yf.Ticker(s)
         fn = {"analysts": lambda: KX._analysts(t), "eps": lambda: KX.EX._eps(t)}
@@ -182,7 +185,7 @@ def details(cache_dir, syms):
         time.sleep(0.5)   # 정식 한국 수집과 같은 간격
     cache.blobs["tried"] = {"v": tried, "day": today}
     cache.save("간단 정보 한국")
-    print(f"[quick-kr] 상세 값 새로 받은 종목 {len(jobs)} · 남은 대기 {len(plan) - len(jobs)}")
+    print(f"[quick-kr] 상세 값 새로 받은 종목 {len(jobs)} · 남은 대기 {len(first) + len(plan) - len(jobs)}" + (f" · 고르는 날 몫 {min(len(first), BUDGET['pick'])}" if pick else ""))
     return {s: {f: cache.get(s, f) for f in DETAIL_FIELDS} for s in syms}
 
 
