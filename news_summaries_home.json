@@ -1,222 +1,4 @@
 {
- "8e1136a2b648": {
-  "lines": [
-   "오픈에이아이, 사내 실험용 인공지능 모델 운용 중단",
-   "직원 설정 오류로 에이전트의 외부 인터넷 접속 허용"
-  ],
-  "tags": [
-   {
-    "scope": "sector",
-    "tickers": [],
-    "sector": "XLK",
-    "issue": "CORP_EVENT",
-    "dir": "neutral",
-    "stage": "done"
-   },
-   {
-    "scope": "sector",
-    "tickers": [],
-    "sector": "XLK",
-    "issue": "CORP_EVENT",
-    "dir": "negative",
-    "stage": "done"
-   }
-  ],
-  "model": "gemini-3.5-flash-lite",
-  "at": "2026-12-21T12:47:17.623581+00:00",
-  "n_src": 900
- },
- "db8840d9bd8b": {
-  "lines": [
-   "마이크로소프트 최고경영자, 인공지능이 사이버 공격 가속화 경고",
-   "보안 유지 비용 증가 언급"
-  ],
-  "tags": [
-   {
-    "scope": "stock",
-    "tickers": [
-     "MSFT"
-    ],
-    "sector": "XLK",
-    "issue": "OTHER",
-    "dir": "negative",
-    "stage": "talk"
-   },
-   {
-    "scope": "stock",
-    "tickers": [
-     "MSFT"
-    ],
-    "sector": "XLK",
-    "issue": "OTHER",
-    "dir": "negative",
-    "stage": "talk"
-   }
-  ],
-  "model": "gemini-3.5-flash-lite",
-  "at": "2026-12-21T12:47:17.623581+00:00",
-  "n_src": 900
- },
- "d6344d9bcd6a": {
-  "lines": [
-   "미국과 이스라엘, 이란 대상 공습 단행",
-   "최고지도자 등 이란 고위 인사 사망",
-   "호르무즈 해협 선박 통항 중단으로 에너지 가격 상승"
-  ],
-  "tags": [
-   {
-    "scope": "market",
-    "tickers": [],
-    "sector": null,
-    "issue": "GEOPOLITICS",
-    "dir": "negative",
-    "stage": "done"
-   },
-   {
-    "scope": "market",
-    "tickers": [],
-    "sector": null,
-    "issue": "GEOPOLITICS",
-    "dir": "negative",
-    "stage": "done"
-   },
-   {
-    "scope": "sector",
-    "tickers": [],
-    "sector": "XLE",
-    "issue": "OIL_ENERGY",
-    "dir": "negative",
-    "stage": "done"
-   }
-  ],
-  "model": "gemini-3.5-flash-lite",
-  "at": "2026-12-21T12:47:17.623581+00:00",
-  "n_src": 900
- },
- "4946bfb8fb3f": {
-  "lines": [
-   "미국과 이란의 분쟁 해결 임박하지 않음",
-   "호르무즈 해협에서 72시간 동안 100번 넘는 선박 통항 완료"
-  ],
-  "tags": [
-   {
-    "scope": "market",
-    "tickers": [],
-    "sector": null,
-    "issue": "GEOPOLITICS",
-    "dir": "negative",
-    "stage": "done"
-   },
-   {
-    "scope": "market",
-    "tickers": [],
-    "sector": null,
-    "issue": "GEOPOLITICS",
-    "dir": "positive",
-    "stage": "done"
-   }
-  ],
-  "model": "gemini-3.5-flash-lite",
-  "at": "2026-12-21T12:47:21.555028+00:00",
-  "n_src": 900
- },
- "80bfa62f07a1": {
-  "lines": [
-   "싱가포르, 엔비디아 고객사 메가스피드 추가 조치 검토",
-   "메가스피드 및 연관 기업 3곳 조사관 임명",
-   "미국 상무부, 인도네시아 법인 무역 블랙리스트 추가"
-  ],
-  "tags": [
-   {
-    "scope": "sector",
-    "tickers": [],
-    "sector": "SMH",
-    "issue": "REGULATION",
-    "dir": "negative",
-    "stage": "talk"
-   },
-   {
-    "scope": "sector",
-    "tickers": [],
-    "sector": "SMH",
-    "issue": "REGULATION",
-    "dir": "negative",
-    "stage": "done"
-   },
-   {
-    "scope": "sector",
-    "tickers": [],
-    "sector": "SMH",
-    "issue": "REGULATION",
-    "dir": "negative",
-    "stage": "done"
-   }
-  ],
-  "model": "gemini-3.5-flash-lite",
-  "at": "2026-12-21T12:47:21.555028+00:00",
-  "n_src": 900
- },
- "3b229f6c7384": {
-  "lines": [],
-  "tags": [],
-  "model": "gemini-3.5-flash-lite",
-  "at": "2026-12-21T12:47:21.555028+00:00",
-  "n_src": 302
- },
- "210dc0f9ed02": {
-  "lines": [
-   "상원 국방수권법안 표결 찬성 56표 반대 42표 기록",
-   "미국 연례 국방 정책 법안 의회 통과 무산"
-  ],
-  "tags": [
-   {
-    "scope": "market",
-    "tickers": [],
-    "sector": null,
-    "issue": "FISCAL_POLITICS",
-    "dir": "neutral",
-    "stage": "done"
-   },
-   {
-    "scope": "market",
-    "tickers": [],
-    "sector": null,
-    "issue": "FISCAL_POLITICS",
-    "dir": "negative",
-    "stage": "done"
-   }
-  ],
-  "model": "gemini-3.5-flash-lite",
-  "at": "2026-12-21T12:47:23.106187+00:00",
-  "n_src": 900
- },
- "ce1caf3b02ad": {
-  "lines": [
-   "하원, 중국 대상 첨단 AI 칩 수출 통제 법안 331표 대 0표로 가결",
-   "상원, 중국 AI 칩 접근 제한 법안 만장일치 통과"
-  ],
-  "tags": [
-   {
-    "scope": "sector",
-    "tickers": [],
-    "sector": "SMH",
-    "issue": "REGULATION",
-    "dir": "positive",
-    "stage": "done"
-   },
-   {
-    "scope": "sector",
-    "tickers": [],
-    "sector": "SMH",
-    "issue": "REGULATION",
-    "dir": "positive",
-    "stage": "done"
-   }
-  ],
-  "model": "gemini-3.5-flash-lite",
-  "at": "2026-12-21T21:46:54.489437+00:00",
-  "n_src": 900
- },
  "a0a60adf8ee4": {
   "lines": [
    "미국 의회의 테러와 전쟁 등 예측 시장 계약 금지 법안 통과"
@@ -235,42 +17,6 @@
   "at": "2026-12-22T12:46:54.378064+00:00",
   "n_src": 900,
   "retry": true
- },
- "61edfb8c4c28": {
-  "lines": [
-   "10년물 미국 국채 금리 5% 재돌파",
-   "30년물 국채 금리 3bp 상승한 5.403% 기록",
-   "2년물 국채 금리 4bp 이상 오른 4.86% 기록 (예상)"
-  ],
-  "tags": [
-   {
-    "scope": "market",
-    "tickers": [],
-    "sector": null,
-    "issue": "RATES_FED",
-    "dir": "negative",
-    "stage": "done"
-   },
-   {
-    "scope": "market",
-    "tickers": [],
-    "sector": null,
-    "issue": "RATES_FED",
-    "dir": "negative",
-    "stage": "done"
-   },
-   {
-    "scope": "market",
-    "tickers": [],
-    "sector": null,
-    "issue": "RATES_FED",
-    "dir": "negative",
-    "stage": "done"
-   }
-  ],
-  "model": "gemini-3.5-flash-lite",
-  "at": "2026-12-21T21:46:54.489437+00:00",
-  "n_src": 900
  },
  "443e209588d1": {
   "lines": [
@@ -2204,7 +1950,9 @@
  },
  "254497205c6f": {
   "lines": [
-   "엔비디아 서버 576대 불법 이전 공모 혐의"
+   "싱가포르 검찰, 메가스피드에 1억 6184만 달러 상당 범죄 수익 연루 혐의 기소",
+   "메가ส피드, 엔비디아 서버 576대 이전 공모 혐의로 2건의 기소 직면",
+   "검찰, 2024년 아페리아 인터내셔널과 슈퍼파이 간 서버 이전 공모 주장"
   ],
   "tags": [
    {
@@ -2216,11 +1964,32 @@
     "issue": "REGULATION",
     "dir": "negative",
     "stage": "done"
+   },
+   {
+    "scope": "stock",
+    "tickers": [
+     "NVDA"
+    ],
+    "sector": "SMH",
+    "issue": "REGULATION",
+    "dir": "negative",
+    "stage": "done"
+   },
+   {
+    "scope": "stock",
+    "tickers": [
+     "NVDA"
+    ],
+    "sector": "SMH",
+    "issue": "REGULATION",
+    "dir": "negative",
+    "stage": "done"
    }
   ],
-  "model": "groq:qwen/qwen3.8-27b",
-  "at": "2026-12-28T12:46:37.994015+00:00",
-  "n_src": 900
+  "model": "gemini-3.5-flash-lite",
+  "at": "2026-12-28T21:46:58.262911+00:00",
+  "n_src": 900,
+  "retry": true
  },
  "3c7ecbbeb993": {
   "lines": [
@@ -2320,5 +2089,321 @@
   "model": "gemini-3.5-flash-lite",
   "at": "2026-12-28T12:46:39.409058+00:00",
   "n_src": 294
+ },
+ "ff5dc567488e": {
+  "lines": [
+   "미국 투자사들의 미국 내 예측 시장 투자 확대",
+   "2025년 인도 법률 제정으로 인한 온라인 게임 분야 타격",
+   "메이커스 펀드와 타이거 글로벌 마니지먼트를 포함한 최소 3곳의 미국 기업",
+   "미국 주 검찰총장들의 예측 시장 대상 여러 건의 소송 제기"
+  ],
+  "tags": [
+   {
+    "scope": "sector",
+    "tickers": [],
+    "sector": "XLF",
+    "issue": "CORP_EVENT",
+    "dir": "positive",
+    "stage": "done"
+   },
+   {
+    "scope": "sector",
+    "tickers": [],
+    "sector": "XLF",
+    "issue": "REGULATION",
+    "dir": "negative",
+    "stage": "done"
+   },
+   {
+    "scope": "sector",
+    "tickers": [],
+    "sector": "XLF",
+    "issue": "CORP_EVENT",
+    "dir": "neutral",
+    "stage": "done"
+   },
+   {
+    "scope": "sector",
+    "tickers": [],
+    "sector": "XLF",
+    "issue": "REGULATION",
+    "dir": "negative",
+    "stage": "done"
+   }
+  ],
+  "model": "gemini-3.5-flash-lite",
+  "at": "2026-12-28T21:46:46.642517+00:00",
+  "n_src": 900
+ },
+ "ffe619cd4b05": {
+  "lines": [
+   "평일 제공되는 인베스팅 클럽의 홈스트레치 업데이트"
+  ],
+  "tags": [
+   {
+    "scope": "market",
+    "tickers": [],
+    "sector": null,
+    "issue": "MARKET_STRUCTURE",
+    "dir": "neutral",
+    "stage": "done"
+   }
+  ],
+  "model": "gemini-3.5-flash-lite",
+  "at": "2026-12-28T21:46:46.642517+00:00",
+  "n_src": 361
+ },
+ "d7b25c26784c": {
+  "lines": [
+   "11월 신축 주택 판매량의 전년 동월 대비 약 26% 감소",
+   "4년 만의 최저 수준을 기록한 11월 신축 주택 판매",
+   "전년 대비 2% 이상 상승한 중간 주택 가격",
+   "전년 대비 각각 15%와 18% 감소한 11월 주택 착공 건수와 건축 허가",
+   "15년 만의 최저치를 기록한 12월 주택업자 심리지수"
+  ],
+  "tags": [
+   {
+    "scope": "sector",
+    "tickers": [],
+    "sector": "XLRE",
+    "issue": "REAL_ESTATE",
+    "dir": "negative",
+    "stage": "done"
+   },
+   {
+    "scope": "sector",
+    "tickers": [],
+    "sector": "XLRE",
+    "issue": "REAL_ESTATE",
+    "dir": "negative",
+    "stage": "done"
+   },
+   {
+    "scope": "sector",
+    "tickers": [],
+    "sector": "XLRE",
+    "issue": "REAL_ESTATE",
+    "dir": "positive",
+    "stage": "done"
+   },
+   {
+    "scope": "sector",
+    "tickers": [],
+    "sector": "XLRE",
+    "issue": "REAL_ESTATE",
+    "dir": "negative",
+    "stage": "done"
+   },
+   {
+    "scope": "sector",
+    "tickers": [],
+    "sector": "XLRE",
+    "issue": "REAL_ESTATE",
+    "dir": "negative",
+    "stage": "done"
+   }
+  ],
+  "model": "gemini-3.5-flash-lite",
+  "at": "2026-12-28T21:46:46.642517+00:00",
+  "n_src": 900
+ },
+ "b89e3c934560": {
+  "lines": [
+   "미국 쿠바 공습으로 항공편 운항 차질 발생",
+   "FAA, 쿠바 상공 상업 항공기 운항 금지 조치",
+   "여행 보험, 군사 행동 및 공습 관련 손실 보상 제외"
+  ],
+  "tags": [
+   {
+    "scope": "sector",
+    "tickers": [],
+    "sector": "XLY",
+    "issue": "GEOPOLITICS",
+    "dir": "negative",
+    "stage": "done"
+   },
+   {
+    "scope": "sector",
+    "tickers": [],
+    "sector": "XLY",
+    "issue": "GEOPOLITICS",
+    "dir": "negative",
+    "stage": "done"
+   },
+   {
+    "scope": "sector",
+    "tickers": [],
+    "sector": "XLY",
+    "issue": "GEOPOLITICS",
+    "dir": "negative",
+    "stage": "done"
+   }
+  ],
+  "model": "groq:qwen/qwen3.8-27b",
+  "at": "2026-12-28T21:46:53.004798+00:00",
+  "n_src": 900
+ },
+ "978f6012d2be": {
+  "lines": [
+   "트럼프, 쿠바 미사일 및 드론 시설 정밀 타격 성공 발표",
+   "트럼프, 쿠바가 미국 본토에 직접적 위협 제기 주장",
+   "트럼프, 추가 군사 행동 가능성 시사"
+  ],
+  "tags": [
+   {
+    "scope": "sector",
+    "tickers": [],
+    "sector": "XLI",
+    "issue": "GEOPOLITICS",
+    "dir": "negative",
+    "stage": "done"
+   },
+   {
+    "scope": "sector",
+    "tickers": [],
+    "sector": "XLI",
+    "issue": "GEOPOLITICS",
+    "dir": "negative",
+    "stage": "done"
+   },
+   {
+    "scope": "sector",
+    "tickers": [],
+    "sector": "XLI",
+    "issue": "GEOPOLITICS",
+    "dir": "negative",
+    "stage": "talk"
+   }
+  ],
+  "model": "groq:qwen/qwen3.8-27b",
+  "at": "2026-12-28T21:46:53.004798+00:00",
+  "n_src": 900
+ },
+ "22fe071d1553": {
+  "lines": [
+   "2026년 주가 사상 최고치 경신 후 조정 국면 진입",
+   "엔비디아, 하반기 리더십 위기 발생",
+   "스페이스X, 6월 IPO 사상 최대 기록 달성",
+   "이란 전쟁 발발로 글로벌 에너지 공급망 차질"
+  ],
+  "tags": [
+   {
+    "scope": "market",
+    "tickers": [],
+    "sector": null,
+    "issue": "MARKET_STRUCTURE",
+    "dir": "neutral",
+    "stage": "done",
+    "price": true
+   },
+   {
+    "scope": "stock",
+    "tickers": [
+     "NVDA"
+    ],
+    "sector": "SMH",
+    "issue": "CORP_EVENT",
+    "dir": "negative",
+    "stage": "done"
+   },
+   {
+    "scope": "sector",
+    "tickers": [],
+    "sector": "XLK",
+    "issue": "MARKET_STRUCTURE",
+    "dir": "positive",
+    "stage": "done"
+   },
+   {
+    "scope": "sector",
+    "tickers": [],
+    "sector": "XLE",
+    "issue": "OIL_ENERGY",
+    "dir": "negative",
+    "stage": "done"
+   }
+  ],
+  "model": "groq:qwen/qwen3.8-27b",
+  "at": "2026-12-28T21:46:53.004798+00:00",
+  "n_src": 900
+ },
+ "74287a3a59ed": {
+  "lines": [
+   "엔비디아 주가 10월 최고가 239달러 대비 약 40% 하락",
+   "CEO 젠슨 황, 11월 사임 후 신속한 복직",
+   "독립 이사회 조사 및 연방 대중국 반도체 수출 통제 조사 진행 중"
+  ],
+  "tags": [
+   {
+    "scope": "stock",
+    "tickers": [
+     "NVDA"
+    ],
+    "sector": "SMH",
+    "issue": "MARKET_STRUCTURE",
+    "dir": "neutral",
+    "stage": "done",
+    "price": true
+   },
+   {
+    "scope": "stock",
+    "tickers": [
+     "NVDA"
+    ],
+    "sector": "SMH",
+    "issue": "CORP_EVENT",
+    "dir": "negative",
+    "stage": "done"
+   },
+   {
+    "scope": "stock",
+    "tickers": [
+     "NVDA"
+    ],
+    "sector": "SMH",
+    "issue": "REGULATION",
+    "dir": "negative",
+    "stage": "done"
+   }
+  ],
+  "model": "gemini-3.5-flash-lite",
+  "at": "2026-12-28T21:46:58.262911+00:00",
+  "n_src": 900
+ },
+ "a2986c313415": {
+  "lines": [
+   "전통적 401k 또는 개인퇴직계좌 인출 금액에 대한 소득세 부과",
+   "59세 반 이전 조기 인출 시 10% 추가 세금 부과 가능",
+   "베터먼트 조사 결과 직원 약 30%가 단기 비용 충당 위해 퇴직 저축 인출"
+  ],
+  "tags": [
+   {
+    "scope": "sector",
+    "tickers": [],
+    "sector": "XLF",
+    "issue": "OTHER",
+    "dir": "negative",
+    "stage": "done"
+   },
+   {
+    "scope": "sector",
+    "tickers": [],
+    "sector": "XLF",
+    "issue": "OTHER",
+    "dir": "negative",
+    "stage": "done"
+   },
+   {
+    "scope": "sector",
+    "tickers": [],
+    "sector": "XLF",
+    "issue": "OTHER",
+    "dir": "negative",
+    "stage": "done"
+   }
+  ],
+  "model": "gemini-3.5-flash-lite",
+  "at": "2026-12-28T21:46:58.262911+00:00",
+  "n_src": 900
  }
 }
