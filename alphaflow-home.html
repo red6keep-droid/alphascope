@@ -5567,11 +5567,11 @@ window.asTitleBack = function (ev, fallback) {
     window.addEventListener('pageshow', function (e) { if (e.persisted) setMenu(saved()); });   /* 뒤로 가기로 되살아난 화면도 지금 고른 메뉴로 */
     setMenu(saved());
   }
-  /* 서랍 — 지금 보는 메뉴 표시 */
+  /* 서랍 — 지금 보는 메뉴 표시. /p/invest.html 은 두 줄(모의투자 = ?v=me · 모의투자 순위 = 그 밖) */
   var here = cur === 'report' ? lab : cur === 'people' ? PEOPLE : '';
   [].forEach.call(document.querySelectorAll('.menu-items .menu-row .nav-item, .menu-items .menu-acc-b .nav-item'), function (a) {
     var h = a.getAttribute('href') || '';
-    if ((here && a.getAttribute('data-latest') === here) || (!a.hasAttribute('data-latest') && h.split('?')[0] === path)) a.classList.add('is-here');
+    if ((here && a.getAttribute('data-latest') === here) || (!a.hasAttribute('data-latest') && h.split('?')[0] === path && (path !== '/p/invest.html' || /[?&]v=me\b/.test(h) === /[?&]v=me\b/.test(location.search)))) a.classList.add('is-here');
   });
   /* 최신 글 찾기 = 손가락이 닿는 순간 시작(누를 때 기다림을 줄인다), 찾는 동안 맨 위 진행 막대 · 0.4초 넘으면 가운데 돌기(startNav).
      6초 안에 못 찾으면 목록 주소로 — 폰 통신에서는 피드가 2.5초를 넘기기도 한다 */
