@@ -5,7 +5,7 @@
 (function () {
   'use strict';
   var N, K, TAB = '수익', MK = {}, OPEN = {}, ROOT = null;
-  var TABS = ['수익', '매수', '매도', '거래 방식'], SAY = { '수익': 'bars', '매수': 'clip', '매도': 'scope', '거래 방식': 'look' }, NM = { all: '전체', us: '미국', kr: '한국' };
+  var TABS = ['수익', '매수', '매도', '거래 방식'], SAY = { '수익': 'bars', '매수': 'clip', '매도': 'scope', '거래 방식': 'finger' }, NM = { all: '전체', us: '미국', kr: '한국' };
   var NOTE = '#6B7280', C2 = '#94A3B8', TEAL, AF = 60;
   var esc = window.NFKit({}).esc;
   function b(t) { return '<b>' + t + '</b>'; }
@@ -181,7 +181,7 @@
     return Object.keys(o).map(function (k) { return o[k]; }).sort(function (a, c) { return a[1] - c[1]; });
   }
   function btns(key, ms, on) { return ms.length < 2 ? '' : ms.map(function (m) { return '<button type="button" data-rk="' + esc(key) + '" data-m="' + m + '" aria-pressed="' + (m === on) + '" style="' + K.mkBtn + (m === on ? K.mkOn : K.mkOff) + '">' + NM[m] + '</button>'; }).join(''); }
-  function say(t, tone) { return '<li style="list-style:none;margin:6px 0 12px;">' + K.say.replace('%I%', K.sayImg.replace('%D%', tone === 'down' ? 'down' : 'up').replace('%K%', SAY[TAB])).replace('%T%', function () { return t; }) + '</li>'; }
+  function say(t, tone) { return '<li style="list-style:none;margin:6px 0 12px;">' + K.say.replace('%I%', K.sayImg.replace('%D%', tone === 'down' ? 'down' : 'up').replace('%K%', tone === 'down' && TAB === '거래 방식' ? 'look' : SAY[TAB])).replace('%T%', function () { return t; }) + '</li>'; }
   function draw() {
     if (!ROOT) return; var H = N.H(); if (!H.h.length && !H.log.length) { ROOT.innerHTML = K.noReport; return; }
     var D = data(), n = 0, MIN = 3, cnt = { '매수': D.buys.length, '매도': D.sells.length }, low = cnt[TAB] != null && cnt[TAB] < MIN, body = low ? '' : CARDS[TAB].map(function (c) {   // 매수 · 매도 탭 = 그 거래를 3번 이상 적은 뒤에만 카드(한두 번으로는 분석이 안 됨)

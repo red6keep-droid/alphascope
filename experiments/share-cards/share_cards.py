@@ -45,13 +45,14 @@ COMMON = [
     ("list_market", "목록 화면", ["증시 시황"], "c_mid_explain", GRAY, None),
     ("list_news", "목록 화면", ["Newfact 뉴스"], "column_mid_talk", MINT, None),
 ]
-UP, DOWNS = "c_up_surprised", ("c_down_say_look", "c_down_say_scope", "c_down_thumb")
-def down(slug):
-    """급락 전망의 하락이 = 셋 중 무작위. 글 이름으로 뽑아 같은 글은 다시 그려도 같은 그림."""
-    return DOWNS[zlib.crc32(slug.encode()) % len(DOWNS)]
+UPS, DOWNS = ("c_up_surprised", "c_up_lookup", "c_up_ponder", "c_up_say_finger"), ("c_down_say_look", "c_down_say_scope", "c_down_thumb")
+def cut_of(slug, up):
+    """급등 전망의 상승이 = 넷 중, 급락 전망의 하락이 = 셋 중 무작위. 글 이름으로 뽑아 같은 글은 다시 그려도 같은 그림."""
+    cuts = UPS if up else DOWNS
+    return cuts[zlib.crc32(slug.encode()) // (5 if up else 1) % len(cuts)]   # 5 = 지금 있는 급등 글 여덟 편에 네 컷이 다 나오는 값
 def _fc(n, name, up, logo=None, icon=None):
     q = "조정 올까 더 오를까?" if up else "반등할까 더 빠질까?"
-    return (n, "증시 전망", [f"{name} {'급등' if up else '급락'},", q], UP if up else down(n), WARM if up else COOL, ("logo", logo) if logo else ("icon", icon))
+    return (n, "증시 전망", [f"{name} {'급등' if up else '급락'},", q], cut_of(n, up), WARM if up else COOL, ("logo", logo) if logo else ("icon", icon))
 ARTICLES = [
     ("santa-rally-2026", "칼럼", ["올 연말 산타 랠리,", "정말 올까?"], "column_santa_hat", WARM, None),
     ("quantum-computer-bitcoin-2026", "칼럼", ["양자 컴퓨터 공포,", "비트코인 급락은", "계속될까?"], "column_quantum_coin", COOL, None),
@@ -188,7 +189,7 @@ def auto_card(slug, title, kind, logo=None, char=None):
     up, fall = "급등" in title, "급락" in title
     icon = next((i for w, i in ICONS if w in title), None)
     extra = ("logo", logo) if logo else ("icon", icon) if icon else None
-    return slug, "증시 전망", lines_of(title), UP if up else down(slug) if fall else "c_mid_think", WARM if up else COOL if fall else GRAY, extra
+    return slug, "증시 전망", lines_of(title), cut_of(slug, up) if up or fall else "c_mid_think", WARM if up else COOL if fall else GRAY, extra
 
 
 def draw_one(c, folder):

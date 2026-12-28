@@ -186,9 +186,10 @@ def won(v):
     return f"{a:,}억원" if a else f"{b:,}만원"
 
 
-UP_IMG = "say/c_up_say_{}.webp"   # 말풍선 상승이 여섯 컷 — 원본 = course/chars, 목업 사본 = output/say(목업 서버가 course 를 열지 않음)(12-19 사용자 그림, 자산 대장 `말풍선 상승이`) — 책 그림(c_up_book) 대신
-# 어디에 = 맨 위 말풍선 손가락(알려 줌) · `가만히 있었다면` 맨 위 말풍선 지시봉(말풍선 쪽을 가리킴) · 하위 탭마다 하나(수익 막대그래프 팻말 · 매수 클립보드 · 매도 망원경 · 거래 방식 돋보기)
-SAY_IMG = {"top": "finger", "c1": "point", "수익": "bars", "매수": "clip", "매도": "scope", "거래 방식": "look"}
+UP_IMG = "say/c_up_say_{}.webp"   # 말풍선 상승이 다섯 컷 — 원본 = course/chars, 목업 사본 = output/say(목업 서버가 course 를 열지 않음)(12-19 사용자 그림, 자산 대장 `말풍선 상승이`) — 책 그림(c_up_book) 대신
+# 어디에 = 맨 위 말풍선 손가락(알려 줌) · `가만히 있었다면` 맨 위 말풍선 지시봉(말풍선 쪽을 가리킴) · 하위 탭마다 하나(수익 막대그래프 팻말 · 매수 클립보드 · 매도 망원경 · 거래 방식 손가락 · 하락이는 돋보기)
+SAY_IMG = {"top": "finger", "c1": "point", "수익": "bars", "매수": "clip", "매도": "scope", "거래 방식": "finger"}
+SAY_DN = {**SAY_IMG, "거래 방식": "look"}   # 하락이만 돋보기 — 상승이 돋보기 컷은 눈이 어긋나 지움(12-28)
 SAY_DEF = "@@SAY_IMG@@"
 SAY_DEF_DN = "@@SAY_DN@@"   # 파란 카드 말풍선 자리 — 탭으로 묶을 때 하락이 그림으로
 DN_IMG = "say/c_down_say_{}.webp"   # 말풍선 하락이 여섯 컷(상승이와 같은 소품) — 사용자 그림 대기(12-19)
@@ -798,7 +799,7 @@ def _cards(S, tabs, mkinds, spec=False):
               ("매수", [c5, c10, c12, c6]),
               ("매도", [c3, c4, c16, c13]),
               ("거래 방식", [c11, c2, c17, c18])]
-    tab_html = lambda nm, cs: tri("".join(cs)).replace(SAY_DEF, UP_IMG.format(SAY_IMG[nm])).replace(SAY_DEF_DN, DN_IMG.format(SAY_IMG[nm]))   # noqa: E731
+    tab_html = lambda nm, cs: tri("".join(cs)).replace(SAY_DEF, UP_IMG.format(SAY_IMG[nm])).replace(SAY_DEF_DN, DN_IMG.format(SAY_DN[nm]))   # noqa: E731
     if spec:
         return {"spec": SPEC, "nums": NUMS, "Q": Q, "groups": [(nm, [H2T[c] for c in cs]) for nm, cs in GROUPS]}
     if not tabs:
@@ -930,7 +931,7 @@ def merged_cards(VW, kinds, tabs):
         return h
 
     tri = dk.fix_colons
-    out = [(nm, tri("".join(card(t) for t in ts)).replace(SAY_DEF, UP_IMG.format(SAY_IMG[nm])).replace(SAY_DEF_DN, DN_IMG.format(SAY_IMG[nm]))) for nm, ts in R["all"]["groups"]]
+    out = [(nm, tri("".join(card(t) for t in ts)).replace(SAY_DEF, UP_IMG.format(SAY_IMG[nm])).replace(SAY_DEF_DN, DN_IMG.format(SAY_DN[nm]))) for nm, ts in R["all"]["groups"]]
     return MK_JS + MORE_JS + tabs("ira", out, top=16)
 
 
