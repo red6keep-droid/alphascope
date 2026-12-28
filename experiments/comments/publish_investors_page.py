@@ -35,6 +35,10 @@ INVEST_OPEN = True   # 모의투자 페이지(/p/invest.html)가 열려 있는 �
 BACK = INVEST if INVEST_OPEN else "/"
 # 글 맨 아래 버튼 둘(왼쪽 자산 · 오른쪽 순위) — `모의투자` 자리를 통째로 대신한다(12-28 사용자).
 MOCK_INVEST = "../../my-stocks/output/" + INV.MOCK
+MOCK_MY = "../../my-stocks/output/" + INV.MOCK_MY
+# 한 사람 화면의 제목 줄 = 얼굴 + 이름 + 관심 투자자 별, 목록에서는 처음 제목(invest_fav.js) — 인물 화면 바꾸기(mock_personas.JS)가 끝난 뒤에 돈다
+FAV_JS = """<script>(function(){var F=window.NFFav(window.NF_FAV_K),ids=%s;function f(){var o=document.querySelector('.pc-one.is-on');F.title(o?ids[o.getAttribute('data-pc')]||'':'');}
+window.addEventListener('hashchange',f);if(document.readyState==='complete')f();else window.addEventListener('load',f);f();})();</script>"""
 TWO_CSS = ("<style>.pc-two{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:28px 0 0;}.pc-two a{white-space:nowrap;}"
            "@media(max-width:359px){.pc-two a{font-size:14px !important;padding-left:4px !important;padding-right:4px !important;}}</style>")
 ICO = '<svg viewBox="0 0 {b} {b}" width="18" height="18" fill="none" stroke="currentColor" stroke-width="{w}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none;margin-right:6px;">{p}</svg>'
@@ -67,7 +71,9 @@ def body(doc, mock=False):
     h = h.replace("<img ", '<img loading="lazy" ')   # 숨은 사람의 그림은 열 때 받는다
     here = MOCK if mock else f"/p/{KEY}.html"
     return MP.RC.share_tag(SHARE) + (f'<span data-title-back="{BACK}" data-title-back-label="뒤로" hidden></span><span data-nf-board-off="1" hidden></span>'
-            + h + BACK_JS % (here, BACK))
+            + h + BACK_JS % (here, BACK)
+            + INV.FK.tag(MOCK_INVEST if mock else INVEST, MOCK_MY if mock else f"/p/{INV.MYP.KEY}.html", "avatars/" if mock else IMG + "board/avatars/", full=False)
+            + FAV_JS % json.dumps({p["name"]: p["id"] for p in doc["people"]}, ensure_ascii=False).replace("</", "<\\/"))
 
 
 def check_body(b):

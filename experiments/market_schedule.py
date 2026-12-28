@@ -65,11 +65,11 @@ def _minutes(mon):
 
 
 def week(mon, calendar=None):
-    """월요일 → {name, from, to, days: [{day, wd, items: [{w, t}]}]}. calendar = 데일리 리포트의 14일 일정(없으면 미국 지표 · 실적만 빠진다)."""
+    """월요일 → {name, from, to, days: [{day, wd, items: [{w, t, m}]}]}. m = MY 보유 종목 위에 알릴 시장(kr · us, 일본 · 홍콩만의 일정은 빈 목록). calendar = 데일리 리포트의 14일 일정(없으면 미국 지표 · 실적만 빠진다)."""
     sys.path.append(os.path.join(HERE, "market-commentary"))
     import build_briefing as BB
     import build_weekly as BW
-    off, rows = {}, []   # off = {날짜: 쉬는 시장}, rows = (날짜, 차례, 시각, 무엇)
+    off, rows = {}, []   # off = {날짜: 쉬는 시장}, rows = (날짜, 차례, 시각, 무엇, 알릴 시장)
     for r in BW._kr_events(mon) + BW._us_events(calendar, mon):
         d = dt.date.fromisoformat(r["day"])
         if r["kind"] == "holiday":
@@ -78,27 +78,28 @@ def week(mon, calendar=None):
         t = r["time"]
         if t.endswith(" (다음 날)"):   # 새벽 발표 = 한국 날짜로
             d, t = d + dt.timedelta(days=1), t[:5]
-        rows.append((d, 2, t, ("한국 " if r["kind"] in ("expiry", "trade") else "") + r["what"]))   # 나라 이름이 없는 줄(옵션 만기 · 수출입)에만 붙인다
+        ms = ["kr", "us"] if "FOMC" in r["what"] else [r["market"].lower()]   # 금리 결정은 두 시장 모두
+        rows.append((d, 2, t, ("한국 " if r["kind"] in ("expiry", "trade") else "") + r["what"], ms))   # 나라 이름이 없는 줄(옵션 만기 · 수출입)에만 붙인다
     for name, code in (("일본", "XTKS"), ("홍콩", "XHKG")):
         for d, k, t in _other(code, mon):
             if k == "off":
                 off.setdefault(d, set()).add(name)
             else:
-                rows.append((d, 1, t, f"{name} 증시 조기 폐장"))
+                rows.append((d, 1, t, f"{name} 증시 조기 폐장", []))
     for i in range(5):
         d = mon + dt.timedelta(days=i)
         s = MC.session("us", d)
         if s and s.note == "단축 장":
-            rows.append((d, 1, "다음 날 " + s.close.astimezone(KST).strftime("%H:%M"), "미국 증시 조기 폐장"))
+            rows.append((d, 1, "다음 날 " + s.close.astimezone(KST).strftime("%H:%M"), "미국 증시 조기 폐장", ["us"]))
         if d.isoformat() in US_BOND_EARLY:
-            rows.append((d, 1, "다음 날 " + _ny(d, 14).strftime("%H:%M"), "미국 채권시장 조기 폐장"))
+            rows.append((d, 1, "다음 날 " + _ny(d, 14).strftime("%H:%M"), "미국 채권시장 조기 폐장", ["us"]))
         if MC.is_session("kr", d) and MC.add_sessions("kr", d, 1)[:4] != str(d.year):
-            rows.append((d, 0, "", "한국 증시 올해 마지막 거래일"))
-    rows += [(k.date(), 2, k.strftime("%H:%M"), "FOMC 의사록 공개") for k in _minutes(mon)]
-    rows += [(d, 0, "", " · ".join(m for m in MARKETS if m in ms) + " 증시 휴장") for d, ms in off.items()]
+            rows.append((d, 0, "", "한국 증시 올해 마지막 거래일", ["kr"]))
+    rows += [(k.date(), 2, k.strftime("%H:%M"), "FOMC 의사록 공개", ["kr", "us"]) for k in _minutes(mon)]
+    rows += [(d, 0, "", " · ".join(m for m in MARKETS if m in ms) + " 증시 휴장", [k for k, n in (("kr", "한국"), ("us", "미국")) if n in ms]) for d, ms in off.items()]
     days = {}
-    for d, _, t, w in sorted(rows, key=lambda r: (r[0], r[2].startswith("다음 날"), r[1], r[2])):   # 휴장 → 조기 폐장 → 발표 시각순, 다음 날 새벽 것은 맨 끝
-        days.setdefault(d, []).append({"w": w, "t": t})
+    for d, _, t, w, ms in sorted(rows, key=lambda r: (r[0], r[2].startswith("다음 날"), r[1], r[2])):   # 휴장 → 조기 폐장 → 발표 시각순, 다음 날 새벽 것은 맨 끝
+        days.setdefault(d, []).append({"w": w, "t": t, "m": ms})
     return {"name": week_name(mon), "from": mon.isoformat(), "to": (mon + dt.timedelta(days=4)).isoformat(),
             "days": [{"day": d.isoformat(), "wd": WD[d.weekday()], "items": x} for d, x in days.items()]}
 

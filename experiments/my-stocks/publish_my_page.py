@@ -21,6 +21,7 @@ EXP = os.path.dirname(HERE)
 sys.path[:0] = [HERE, EXP, os.path.join(EXP, "stock-lists"), os.path.join(EXP, "stock-radar")]
 import design_kit as dk  # noqa: E402
 import market_schedule  # noqa: E402  알림 화면의 주요 일정
+import fav_kit as FK  # noqa: E402  — 관심 투자자(`관심투자자` 탭 · 알림 칸의 글 줄)
 import mock_invest_report as IR  # noqa: E402
 import mock_my_page as MY  # noqa: E402
 import publish_stock_lists_page as SL  # noqa: E402
@@ -32,6 +33,7 @@ KEY, TITLE = "my", "MY"   # 주소 /p/my.html
 OUT = os.path.join(HERE, "output")
 BODY = os.path.join(OUT, "my_page.html")
 MOCK = "mock_my-live.html"
+MOCK_INVEST, MOCK_PUB = "mock_invest-live.html", "invest-pub/"   # 목업에서 관심 투자자가 읽는 모의투자 목업 · 공개 파일 폴더
 IMG = "https://img.newfact.app/"
 MOVE_ON = False   # 다른 기기로 옮기기 — 개인정보처리방침에 받는 항목이 늘어 30일 전 공지가 먼저다. 여는 날 True(방침 render_site_pages.MOVE_ON 과 같이)
 GH = "https://cdn.jsdelivr.net/gh/red6keep-droid/alphascope@gh-pages/"
@@ -133,7 +135,7 @@ def kit(mock):
         "wcol": MS.WEIGHT_COL, "pastel": dk.BAR_PASTEL, "dir": dk.DIR_FACT, "multi": dk.MULTI, "row": dk.MULTI_ROW, "sep": dk.MULTI_SEP, "lead": dk.SEO_LEAD,
         "dot": dk.dot_li("%T%", margin="0 0 8px"), "tip": tip(), "plus": dk.plus_btn(), "popFix": POP_FIX, "excl": dk.excl_note("%T%", margin="8px 0 0"), "fold": dk.fold_btn(),
         "pill": {p: dk.pill("%T%", p, bare=True) for p in ("area", "positive", "negative", "uncertain", "neutral")},
-        "foldCard": dk.fold_card("%A%", "%B%", "%L%"), "bell": bell, "iconBtn": MS.ICON_BTN, "whiteBtn": MS.WHITE_BTN,
+        "box": dk.CARD, "foldCard": dk.fold_card("%A%", "%B%", "%L%"), "bell": bell, "iconBtn": MS.ICON_BTN, "whiteBtn": MS.WHITE_BTN,
         "icon": {"edit": MS.icon_svg(MS.EDIT_GLYPH), "trash": MS.icon_svg(MS.TRASH_GLYPH), "close": MS.icon_svg(MS.CLOSE_GLYPH), "cal": MY.CAL_ICON, "chev": MY.CHEV, "bell": MY.BELL, "my": MY.ICON_MY},
         "addLink": re.search(r"<a data-ms-add.*?</a>", MY.hold_foot(), re.S).group(0), "why": {"buy": MS.BUY_WHY, "sell": MS.SELL_WHY},
         "main": dk.CHART_MAIN, "mainInk": dk.CHART_MAIN_TEXT, "cmp": dk.CHART_CMP, "series": [*dk.CHART_SERIES, "#94A3B8", "#F9A8D4", "#CBD5E1"],
@@ -184,12 +186,13 @@ def body(mock=False):
     k, sheet_css = kit(mock)
     js = {f: open(os.path.join(d, f), encoding="utf-8").read() for f, d in (("page_kit.js", EXP), ("hold_kit.js", HERE), ("my_report.js", HERE), ("my_page.js", HERE), ("candle_chart.js", EXP), ("stock_lists.js", os.path.join(EXP, "stock-lists")))}
     data = json.dumps(k, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
+    fav = FK.tag(MOCK_INVEST, MOCK, MY.CM + "avatars/", MOCK_PUB) if mock else FK.tag("/p/invest.html", f"/p/{KEY}.html", IMG + "board/avatars/", fix=lambda h: assets(h, False))
     for f, t in js.items():
         if "</script" in t:
             sys.exit(f"{f} 안에 </script — 본문이 끊긴다")
     # 목록 · 공유 줄 없이(내 것만 보이는 화면) · 본문 뼈대는 my_page.js 가 넣는다 — 테마 탭 장치(글 끝)보다 먼저 돈다
     return (css(sheet_css) + '<span data-no-share="1" hidden></span>' + dk.WRAP_OPEN + '<div id="nf-my"></div>' + dk.WRAP_CLOSE   # 본문 글꼴 틀 — 모의투자 · 다른 페이지와 같게
-            + f"\n<script>\nwindow.NF_MY_K={data};\n</script>\n<script>\n{js['page_kit.js']}\n</script>\n<script>\n{js['candle_chart.js']}\n</script>\n<script>\n{js['hold_kit.js']}\n</script>\n<script>\n{js['my_report.js']}\n</script>\n<script>\n{js['my_page.js']}\n</script>\n"
+            + f"\n<script>\nwindow.NF_MY_K={data};\n</script>\n<script>\n{js['page_kit.js']}\n</script>\n<script>\n{js['candle_chart.js']}\n</script>\n<script>\n{js['hold_kit.js']}\n</script>\n<script>\n{js['my_report.js']}\n</script>\n{fav}<script>\n{js['my_page.js']}\n</script>\n"
               f"<script>\n{js['stock_lists.js']}\n</script>\n{dk.TC_POP_JS}")
 
 

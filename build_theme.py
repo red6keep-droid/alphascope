@@ -766,14 +766,16 @@ __SEARCH_CSS__
 .menu-items .nav-item.is-here { background: #F8FAFC; box-shadow: inset 3px 0 0 #111; font-weight: 700; }   /* 지금 보는 메뉴 — 빨강은 ▲상승과 겹쳐 안 씀 */
 .menu-items .menu-admin[hidden] { display: none; }   /* 관리자 줄 — .menu-row 의 flex 가 hidden 을 이기지 않게 */
 /* 로그인 · 계정 = 전체 메뉴 맨 위 왼쪽, 닫기 버튼(위 18 · 높이 32)과 같은 줄. 로그인 뒤 = 내 사진 32 원 + 별명 */
-.menu-items .menu-me { position: absolute; top: 18px; left: 20px; right: 104px; }
-.menu-items .menu-out, .menu-items .menu-set { position: absolute; top: 18px; right: 58px; display: flex; align-items: center; justify-content: center; width: 32px; height: 32px; padding: 0; border: 1px solid #E2E8F0; border-radius: 8px; background: #fff; color: #111; cursor: pointer; }   /* 설정 · 로그아웃 아이콘 = 닫기 버튼과 같은 네모 32, 사이 8. 차례 = 설정 · 로그아웃 · 닫기 */
+.menu-items .menu-me { position: absolute; top: 18px; left: 20px; right: 144px; }
+.menu-items .menu-out, .menu-items .menu-set, .menu-items .menu-alert { position: absolute; top: 18px; right: 58px; display: flex; align-items: center; justify-content: center; width: 32px; height: 32px; padding: 0; border: 1px solid #E2E8F0; border-radius: 8px; background: #fff; color: #111; cursor: pointer; }   /* 알림 · 설정 · 로그아웃 아이콘 = 닫기 버튼과 같은 네모 32, 사이 8. 차례 = 알림 · 설정 · 로그아웃 · 닫기 */
+.menu-items .menu-alert { right: 98px; }
 .menu-items .menu-out[hidden] { display: none; }
-.menu-items .menu-out:hover, .menu-items .menu-set:hover { border-color: #111; }
-.menu-items .menu-out svg, .menu-items .menu-set svg { width: 18px; height: 18px; display: block; }
+.menu-items .menu-out:hover, .menu-items .menu-set:hover, .menu-items .menu-alert:hover { border-color: #111; }
+.menu-items .menu-out svg, .menu-items .menu-set svg, .menu-items .menu-alert svg { width: 18px; height: 18px; display: block; }
 .menu-items:has(.menu-out:not([hidden])) .menu-set { right: 98px; }   /* 로그인한 기기 = 로그아웃 앞, 아니면 그 자리 */
-.menu-items:has(.menu-out:not([hidden])) .menu-me { right: 144px; }   /* 긴 이름이 설정 아이콘에 닿지 않게 */
-@media (min-width: 1420px) { body.has-bar .menu-items .menu-out, body.has-bar .menu-items .menu-set { right: 18px; } body.has-bar .menu-items:has(.menu-out:not([hidden])) .menu-set { right: 58px; } }   /* 늘 펼친 메뉴 = 닫기 버튼 없음 */
+.menu-items:has(.menu-out:not([hidden])) .menu-alert { right: 138px; }
+.menu-items:has(.menu-out:not([hidden])) .menu-me { right: 184px; }   /* 긴 이름이 알림 아이콘에 닿지 않게 */
+@media (min-width: 1420px) { body.has-bar .menu-items .menu-out, body.has-bar .menu-items .menu-set { right: 18px; } body.has-bar .menu-items:has(.menu-out:not([hidden])) .menu-set, body.has-bar .menu-items .menu-alert { right: 58px; } body.has-bar .menu-items:has(.menu-out:not([hidden])) .menu-alert { right: 98px; } }   /* 늘 펼친 메뉴 = 닫기 버튼 없음 */
 .menu-me-btn { display: flex; align-items: center; gap: 10px; max-width: 100%; height: 32px; padding: 0; border: 0; background: none; font: inherit; font-size: 15px; line-height: 22px; font-weight: 700; color: #111; cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .menu-me-n { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .menu-me-pic { display: flex; align-items: center; justify-content: center; width: 32px; height: 32px; flex: none; border-radius: 50%; background: #F1F5F9; color: #6B7280; overflow: hidden; }
@@ -881,6 +883,7 @@ __PC_LAYOUT_CSS__
             순서 = 리포트 둘 · 증시 시황 · 증시 전망 · Hot Issue · 종목 목록 · Newfact 뉴스 · 주요 인물 발언 · 주식 공부</b:comment>
           <div class='menu-me'><button aria-label='로그인' class='menu-me-btn' type='button'><span class='menu-me-pic'><svg aria-hidden='true' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><circle cx='12' cy='8.5' r='3.5'/><path d='M5 19.5c.9-3.3 3.6-5 7-5s6.1 1.7 7 5'/></svg></span><span class='menu-me-n'>로그인</span></button></div>
           <b:comment>설정 아이콘 = 로그아웃 앞. 로그인하지 않아도 보인다(홈 첫 화면 · 모두 지우기는 로그인 없이 쓴다)</b:comment>
+          <a aria-label='알림' class='menu-alert' href='/p/my.html?v=alert'><svg viewBox='0 0 24 24' width='20' height='20' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'><path d='M6.5 16.5V11a5.5 5.5 0 0 1 11 0v5.5l1.5 1.5H5z'/><path d='M10 20.5a2.2 2.2 0 0 0 4 0'/></svg></a>
           <a aria-label='설정' class='menu-set' href='/p/my.html?v=set'><svg viewBox='0 0 24 24' width='20' height='20' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'><circle cx='12' cy='12' r='3'/><path d='M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z'/></svg></a>
           <b:comment>로그아웃 아이콘 = 닫기 버튼 바로 앞. 로그인해 둔 기기(localStorage as-signed)에서만 보인다</b:comment>
           <button aria-label='로그아웃' class='menu-out' hidden='hidden' type='button'><svg aria-hidden='true' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M10 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h4'/><path d='M15 8l4 4-4 4M19 12H9.5'/></svg></button>

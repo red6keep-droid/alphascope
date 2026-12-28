@@ -1,15 +1,15 @@
 /* 모의투자 순위 /p/invest.html — Newfact 가상 투자자 30명. 게시 = publish_invest_page.py(인물 · 투자법 · 디자인 값을 window.NF_INV_K 로 넣어 줌).
-   한 페이지가 주소 끝으로 세 화면: (없음) 순위 · ?v=me 이 브라우저의 독자 모의투자(저장 · 정산 · 주문 = invest_me.js) · ?n=char-01 그 사람의 자산 · 거래 · 수익 · 투자자 소개 · 투자법(앞의 셋 = MY 와 같은 hold_kit.js) — 뒤에 &w=hold 가 붙으면 10억원 모의투자 대신 그 사람의 보유 종목 지갑(시작 금액 · 투자법이 다르고 입금이 있다).
+   한 페이지가 주소 끝으로 네 화면: (없음) 순위 · ?v=me 이 브라우저의 독자 모의투자(저장 · 정산 · 주문 = invest_me.js) · ?v=fav 관심 투자법(등록한 가상 투자자의 새 거래 = invest_fav.js) · ?n=char-01 그 사람의 자산 · 거래 · 수익 · 투자자 소개 · 투자법(앞의 셋 = MY 와 같은 hold_kit.js) — 뒤에 &w=hold 가 붙으면 10억원 모의투자 대신 그 사람의 보유 종목 지갑(시작 금액 · 투자법이 다르고 입금이 있다).
    자료 = 공개 브랜치 quick-bots 의 bots.json · bots/<id>.json · hold/<id>.json · how/<투자법>.html · intro/<사람>.html(mock-invest/bots_public.py) + 종목 파일 quick-kr · quick-us(추세 · 등락 · 차트). 독자 순위(K.pub) = board.newfact.app/v1/invest/rank.json(참가를 켠 회원의 별명 · 성적, infra/board writeRank) — 같은 줄에 섞는다. */
 (function () {
   'use strict';
   var D = document, ME = /[?&]v=me\b/.test(location.search), R = D.getElementById('nf-inv'), K = window.NF_INV_K; if (!R || !K) return;
-  var CDN = 'https://cdn.jsdelivr.net/gh/red6keep-droid/alphascope@', LABEL = { '1m': '1개월', '3m': '3개월', ytd: '올해', all: '처음부터' }, BENCH = [['KOSPI', '코스피'], ['US', 'S&P 500']];
+  var LABEL = { '1m': '1개월', '3m': '3개월', ytd: '올해', all: '처음부터' }, BENCH = [['KOSPI', '코스피'], ['US', 'S&P 500']];
   var id = (/[?&]n=([\w-]+)/.exec(location.search) || [])[1]; if (!Object.prototype.hasOwnProperty.call(K.who, id || '')) id = ''; if (id) ME = false;
   var HOLD = !!id && /[?&]w=hold\b/.test(location.search);
 
   var X = window.NFKit(K), esc = X.esc, n0 = X.n0, wonH = X.wonH, money = X.money, ud = X.ud, md = X.md;   // 공용 = page_kit.js
-  var IV = window.NFInvest(K, X), MINE = IV.load();
+  var IV = window.NFInvest(K, X), MINE = IV.load(), FAV = window.NFFav(window.NF_FAV_K);   // FAV = 관심 투자자(invest_fav.js) — 한 사람 화면 제목 줄의 별
   function pct(v, px) { return ud(Math.round(v * 1000), Math.abs(v * 100).toFixed(1) + '%', px || 16); }
   function face(p, z) { return '<img src="' + (p.src || K.face + p.a + '.webp') + '" alt="" width="' + z + '" height="' + z + '" style="flex:none;display:block;width:' + z + 'px;height:' + z + 'px;border-radius:50%;">'; }
 
@@ -66,13 +66,8 @@
     if (top.people.some(function (r) { return !r.ava; })) X.until(function () { return window.NFBoard; }).then(function () { var b = R.querySelector('[data-inv-k][aria-selected="true"]'); draw(b ? b.getAttribute('data-inv-k') : ks[0]); }, function () {});   // 그림을 고르지 않은 회원 = 댓글과 같은 그림(별명으로 정함)
   }
 
-  /* 거래 이유 — 기록의 숫자에 단위를 붙인다. `순위 합` 은 고르는 계산 값이라 뺀다 */
-  function why(t) {
-    return String(t || '').split(' · ').filter(function (p) { return p.indexOf('순위 합') !== 0; }).map(function (p) {
-      var m = /^(.*?) (-?[\d,.]+)$/.exec(p), u = m && K.unit.filter(function (x) { return m[1].slice(-x[0].length) === x[0]; })[0];
-      return (u ? m[1] + ' ' + m[2].replace(/\.0$/, '') + u[1] : p).replace(m ? /-/g : /$^/, K.minus);
-    }).join(' · ');
-  }
+  /* 거래 이유 — 기록의 숫자에 단위를 붙인다(invest_fav.js 와 같은 함수) */
+  function why(t) { return FAV.why(t); }
   /* 한 사람의 자산 · 거래 · 수익 = MY 와 같은 화면 한 벌(hold_kit.js). 공개 기록을 MY 의 저장 꼴({h, log, fx})로 바꿔 넘긴다 */
   function book(w) {
     var at = {}, log = [], GONE = '거래가 멈춰 마지막 종가로 정리';
@@ -174,11 +169,11 @@
   if (id) {
     D.documentElement.classList.add('inv-who');   // 한 사람 화면만의 제목 줄 · 탭 줄 모양(publish_invest_page.WHO_CSS)
     D.title = K.who[id].n + ' 모의투자 - Newfact';
-    ready(function () { X.titleWho('span', face(K.who[id], 32), K.who[id].n); });   // 제목 줄 = MY 와 같은 꼴(얼굴 + 이름)
+    ready(function () { X.titleWho('span', face(K.who[id], 32), K.who[id].n); FAV.title(id); });   // 제목 줄 = MY 와 같은 꼴(얼굴 + 이름)
   }
 
   // 자료 번호는 원본(GitHub, 5분 캐시)에서 먼저 — 배달망(jsDelivr)은 비운 뒤에도 옛 번호를 다시 붙잡는 일이 있다. 큰 파일은 번호가 붙은 배달망 주소로
-  var AT = K.local ? Promise.resolve([K.local]) : X.getJ(['https://raw.githubusercontent.com/red6keep-droid/alphascope/quick-bots/version.json', CDN + 'quick-bots/version.json']).then(function (v) { return [CDN + v.commit + '/', CDN + 'quick-bots/']; }, function () { return [CDN + 'quick-bots/']; });
+  var AT = FAV.bases();   // 공개 파일 자리(새 판 주소 먼저)
   if (id) AT.then(textView);
   if (!ME || MINE) AT.then(function (bases) { return Promise.all(['bots.json'].concat(id ? (HOLD ? 'hold/' : 'bots/') + id + '.json' : []).map(function (f) { return X.getJ(bases.map(function (b) { return b + f; })); })); })
     .then(function (x) {
