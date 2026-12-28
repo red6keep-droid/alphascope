@@ -9,7 +9,7 @@ window.NFHold = function (K, X, NC, R, S) {
   var D = document, W = window, UP = K.up, DN = K.down, NOTE = '#6B7280', H = { h: [], log: [], cash: null, fx: {} }, FX = 0;
   var esc = X.esc, md = X.md, n0 = X.n0, n2 = X.n2, money = X.money, wonU = X.wonU, wonH = X.wonH, ud = X.ud, pctS = X.pctS, cards = X.cards, getJ = X.getJ, ticks = X.ticks, tw = X.tw, axisT = X.axisT;
   var today = X.today, qty = X.qty, r1 = X.r1, flag = X.flag, tip = X.tip, small = X.small, sw = X.sw, rtag = X.rtag;
-  var PAGES = K.pages || 'https://alpha-scope.pages.dev/', CDN = 'https://cdn.jsdelivr.net/gh/red6keep-droid/alphascope@';
+  var CDN = 'https://cdn.jsdelivr.net/gh/red6keep-droid/alphascope@';
   function $(s, r) { return (r || D).querySelector(s); }
   function $$(s, r) { return [].slice.call((r || D).querySelectorAll(s)); }
 
@@ -25,12 +25,7 @@ window.NFHold = function (K, X, NC, R, S) {
   function firstDay() { return H.log.reduce(function (a, x) { return !a || x.d < a ? x.d : a; }, ''); }
 
   /* ───────── 자료 ───────── */
-  var L = { us: null, kr: null }, F = {}, B = {}, busy = {};
-  function once(k, f) { return busy[k] || (busy[k] = f().catch(function (e) { delete busy[k]; throw e; })); }
-  function file(m, f) { return getJ([PAGES + m + '/' + f].concat(K.pages ? [] : [CDN + 'quick-' + m + '/' + m + '/' + f])); }
-  function list(m) {
-    return once('L' + m, function () { return file(m, '_lists.json').then(function (d) { var by = {}, etf = {}; (d.etf || []).forEach(function (r) { etf[r.t] = 1; }); (d.rows || []).concat(d.etf || []).forEach(function (r) { by[r.t] = r; }); L[m] = { d: d.d, by: by, etf: etf }; return L[m]; }); });
-  }
+  var Q = X.quotes(), L = Q.L, once = Q.once, file = Q.file, list = Q.list, F = {}, B = {};
   function fxLoad() {
     return once('fx', function () { return getJ([K.kr || CDN + 'gh-pages/kr.json']).then(function (d) {
       var f = (d.figures || []).filter(function (x) { return x.name === '원/달러 환율'; })[0];
@@ -130,7 +125,7 @@ window.NFHold = function (K, X, NC, R, S) {
     });
     return '<div data-cards="1" class="ms-sw" style="margin:0;" aria-label="옆으로 밀면 내 수익"><div class="ms-swc" style="grid-row:1/span ' + (2 * xs.length) + ';"><div class="ms-swk">' + inner + '</div></div>' + over + '</div>';
   }
-  function closeDay(m, at) { var d = at || (S.until ? S.until[m] : (L[m] || {}).d); if (!d) return ''; var t = new Date(d + 'T00:00:00Z'); if (m === 'us') t.setUTCDate(t.getUTCDate() + 1); return md(t.toISOString().slice(0, 10)) + ' 종가'; }   // 한국 날짜 — 미국 장은 다음 날 새벽에 끝남(design_kit.kst_close_day)
+  function closeDay(m, at) { return Q.closeDay(m, at || (S.until ? S.until[m] : '')); }
 
   /* ───────── 가격 | 차트 ───────── */
   var VIEW = 'price', COLS = 2, UNIT = 'D', PAN = {}, WK = {};

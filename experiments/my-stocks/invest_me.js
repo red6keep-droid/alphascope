@@ -69,6 +69,17 @@ window.NFInvest = function (K, X) {
     });
   }
 
+  /* 종목 페이지(invest_order.js)에서 정산했으면 체결 안내는 모의투자 화면을 열 때 — 새 기록 줄을 tell 에 두었다가 한 번 꺼낸다 */
+  function later(ls) { if (!ls.length) return; load(); var n = JSON.parse(JSON.stringify(S)); n.tell = (n.tell || []).concat(ls); save(n); }
+  function told() { load(); var ls = S.tell || []; if (ls.length) { delete S.tell; save(S); } return ls; }
+  /* 시작 화면 주소의 from = 보던 종목 페이지 — from(true) 시작할 때 적어 두고, from() 다시 열린 화면에서 그 종목의 매수 창으로 돌아간다(돌아가면 true) */
+  function from(put) {
+    try {
+      if (put) { var u = decodeURIComponent((/[?&]from=([^&]+)/.exec(location.search) || [])[1] || ''); if (/^\/\w[\w\/.-]*\.html$/.test(u)) sessionStorage.setItem('nf-iv-from', u); return; }
+      var b = sessionStorage.getItem('nf-iv-from'); if (!b) return false; sessionStorage.removeItem('nf-iv-from'); sessionStorage.setItem('nf-iv-open', 'buy'); location.replace(b); return true;
+    } catch (e) { return false; }
+  }
+
   /* 가상 투자자의 공개 파일(bots_public.py)과 같은 꼴 — 화면이 두 쪽을 똑같이 그린다 */
   function file() {
     var w = S.w, v = E.value(w, FX), T = function (x) { return TRADES.indexOf(x.kind) >= 0; }, info = function (m, c) { var r = HD && HD.L[m] && HD.L[m].by[c]; return r ? { n: r.n, lg: r.lg } : {}; };
@@ -117,7 +128,7 @@ window.NFInvest = function (K, X) {
   }
   function shut() { var o = $('[data-iv-sheet]'); if (o) { o.remove(); lock(false); } }
   function chips() { return '<div class="mi-chips">' + [[.1, '10%'], [.25, '25%'], [.5, '50%'], [1, '최대']].map(function (x) { return '<a role="button" tabindex="0" data-iv-chip="' + x[0] + '">' + x[1] + '</a>'; }).join('') + '</div>'; }
-  function whenLine(t) { return '<div class="mi-when">' + K.clock + '<span>' + t + ' 그 전까지 거래 탭에서 취소할 수 있습니다.</span></div>'; }
+  function whenLine(t) { return '<div class="mi-when">' + K.clock + '<span>' + t + ' 그 전까지 ' + (K.cancelAt || '거래 탭') + '에서 취소할 수 있습니다.</span></div>'; }
   function toast(t, c) { var d = D.createElement('div'); d.className = 'cv-toast is-in ta-c is-multi'; d.setAttribute('role', 'status'); d.innerHTML = '<span class="tc"><img src="' + K.stk + 'c_' + (c || 'up_buy') + '.webp" alt="" width="80" height="80" style="width:80px;height:80px;"></span><span class="tt">' + t + '</span>'; D.body.appendChild(d); setTimeout(function () { d.remove(); }, 2000); }
 
   function find() {   // 종목 고르기 — 빈칸이면 보유 종목, 그다음 시가총액 큰 순
@@ -189,9 +200,10 @@ window.NFInvest = function (K, X) {
     }).join(''));
   }
   function pubCard() { return K.pub ? (S.pub ? K.swOn : K.swOff) : ''; }
+  function barOff() { try { return localStorage.getItem('as-invest-bar') === '0'; } catch (e) { return false; } }   // 종목 페이지의 매수 · 매도 줄(invest_bar.js)을 껐나
   function again() { var y = X.today().slice(0, 4), left = S.pub ? S.pub.left : 2 - (S.re[y] || 0); return { y: y, left: left }; }
   function setting() {
-    var a = again(); return pubCard() + X.cards('<span style="' + K.row + 'white-space:normal;"><span style="min-width:0;"><span style="display:block;font-size:16px;line-height:24px;color:#111;">다시 시작</span><span style="display:block;' + K.small + '">10억원으로 돌아가고, 지금 회차 기록은 남습니다. 해마다 2번 · 올해 ' + a.left + '번 남았습니다.</span></span>' +
+    var a = again(); return pubCard() + (K.barOn ? barOff() ? K.barOff : K.barOn : '') + X.cards('<span style="' + K.row + 'white-space:normal;"><span style="min-width:0;"><span style="display:block;font-size:16px;line-height:24px;color:#111;">다시 시작</span><span style="display:block;' + K.small + '">10억원으로 돌아가고, 지금 회차 기록은 남습니다. 해마다 2번 · 올해 ' + a.left + '번 남았습니다.</span></span>' +
       (a.left > 0 ? '<button type="button" data-iv-reset style="' + K.danger + 'flex:none;font-family:inherit;padding:6px 12px;font-size:14px;line-height:20px;">다시 시작</button>' : '') + '</span>' +
       S.past.map(function (p) { return '<span style="' + K.row + K.sep + '"><span style="font-size:16px;line-height:24px;color:#111;">' + p.run + '회차<span style="display:block;' + K.small + '">' + p.from.replace(/-/g, '.') + ' ~ ' + p.to.replace(/-/g, '.') + '</span></span><span style="font-size:16px;line-height:24px;">' + X.ud(p.ret, Math.abs(p.ret).toFixed(1) + '%', 16) + '</span></span>'; }).reverse().join(''));
   }
@@ -212,8 +224,9 @@ window.NFInvest = function (K, X) {
     pop('fill', function (h) { return h.replace('%T%', ok ? '모의투자 주문 ' + ok + '건이<br>체결됐어요' : '주문이<br>체결되지 않았어요').replace('%C%', ok ? 'up_buy' : 'down_noear').replace('%L%', function () { return li; }); });
   }
   D.addEventListener('click', function (e) {
-    var b = e.target.closest && e.target.closest('[data-iv-open],[data-iv-x],[data-pick],[data-iv-cancel],[data-iv-reset],[data-iv-fx],[data-iv-pub],[data-iv-sheet]'); if (!b || !S) return;
+    var b = e.target.closest && e.target.closest('[data-iv-open],[data-iv-x],[data-pick],[data-iv-cancel],[data-iv-reset],[data-iv-fx],[data-iv-pub],[data-iv-bar],[data-iv-sheet]'); if (!b || !S) return;
     if (b.hasAttribute('data-iv-pub')) return press(); if (!HD) return;
+    if (b.hasAttribute('data-iv-bar')) { try { if (barOff()) localStorage.removeItem('as-invest-bar'); else localStorage.setItem('as-invest-bar', '0'); } catch (x) {} REDRAW(); return; }
     if (b.hasAttribute('data-iv-sheet')) { if (e.target === b) shut(); return; }
     if (b.hasAttribute('data-iv-x')) return shut();
     if (b.hasAttribute('data-iv-open')) return find();
@@ -223,5 +236,5 @@ window.NFInvest = function (K, X) {
     drop(+b.getAttribute('data-iv-cancel')); REDRAW();
   });
   D.addEventListener('keydown', function (e) { if (e.key === 'Escape') shut(); });
-  return { load: load, begin: begin, sync: sync, rate: rate, pub: function () { return S && S.pub; }, pubCard: pubCard, waitDay: function () { return E.plus(S.pub.start, 30); }, settle: settle, file: file, pending: pending, setting: setting, filled: filled, use: function (h, f) { HD = h; REDRAW = f; }, fillText: fillText };
+  return { load: load, begin: begin, sync: sync, rate: rate, pub: function () { return S && S.pub; }, pubCard: pubCard, waitDay: function () { return E.plus(S.pub.start, 30); }, settle: settle, later: later, told: told, from: from, order: order, canSell: canSell, oops: oops, file: file, pending: pending, setting: setting, filled: filled, use: function (h, f) { HD = h; REDRAW = f; }, fillText: fillText };
 };

@@ -57,6 +57,9 @@ REP_WORDS_WHO = [["오늘 ", "지금 "], ["내 평균 매수가", "평균 매수
 TEXTS = os.path.join(EXP, "mock-invest", "texts")   # 투자법 · 투자자 소개 글 조각(how/ · intro/) — 정산 뒤 공개 파일(bots_public.py)이 함께 싣는다
 TEXT_CSS = re.sub(r"\.pc-text h2", ".pc-text [data-h2]", "".join(re.findall(r"^\.pc-(?:wrap|text|head|av|name|scene)[^\n]*\n", WAY.MP.CSS, re.M)) + WAY.CSS.replace("<style>", "").replace("</style>", "") + WAY.MCH.CSS)
 
+POP_CSS = "".join(l for l in re.findall(r"[^\n]*\n", MP.mc.CSS) if re.search(r"cv-toast|cv-tdlg|cv-tbtns|cv-tno|cv-tyes|@keyframes t", l)).replace("<style>", "")   # 알림창 = 댓글 화면과 같은 CSS
+SHEET_CSS = "[data-iv-sheet] .mi-calc .mi-row>span:last-child{flex:none;white-space:nowrap;}[data-iv-sheet] .mi-chips a,[data-iv-sheet] .mi-seg a{user-select:none;}"
+
 
 def text_files(dst):
     """탭 안에 넣는 글 조각 — how/<투자법>.html = 투자법 소개(시장의 투자법들), intro/<사람>.html = 자기소개 페이지 글. h2 는 테마가 탭으로 옮기지 않게 다른 태그로.
@@ -129,9 +132,10 @@ def pub_kit(mock):
     if not (mock or MI.RANK_OPEN):
         return {"pub": ""}
     sw = lambda on: MP.set_card([MP.set_sw("내 수익 공개 (순위 참가)", MP.PUB_SUB, on).replace("data-set-sw", "data-iv-pub")])  # noqa: E731
+    bar = lambda on: MP.set_card([MP.set_sw("종목 페이지에 매수 · 매도 버튼", "", on).replace("data-set-sw", "data-iv-bar")])  # noqa: E731
     card = MP.rank_card("%P%", "%N%", "%Q%", "%V%")
     return {"pub": MOCK_PUB + "/rank.json" if mock else "https://board.newfact.app/v1/invest/rank.json", "ava": MP.CM + "avatars/" if mock else IMG + "avatars/",
-            "swOn": sw(True), "swOff": sw(False), "rankCard": card,
+            "barOn": bar(True), "barOff": bar(False), "swOn": sw(True), "swOff": sw(False), "rankCard": card,
             "rankWait": MP.set_card([f'<span style="font-size:17px;line-height:24px;font-weight:700;color:#111;">내 순위</span><span style="font-size:15px;line-height:22px;color:#333;text-align:right;">%T%</span>']),
             "pubLines": {"used": "순위는 모두 10억원에서 시작합니다. 지금 보유 종목 · 현금 · 미체결 주문은 지워지고 10억원으로 새로 시작합니다.",
                          "fresh": "순위는 모두 10억원에서 시작합니다.",
@@ -215,8 +219,7 @@ def body(mock=False, two=None):
     rank_js = MP.RANK_JS.split("</script>")[0] + "</script>"   # `10명 더 보기` 장치만 — 뒤의 둘은 회원 순위(라벨 · 성적표 공개)용
     css = (MYP.SL.CSS + MYP.SL.WATCH_CSS + MP.CONTENT_CSS + MP.HOLD_CSS + MS.WEIGHT_CSS + MS.SWIPE_CSS + MS.SWIPE_JS   # MY 보유 종목과 같은 CSS
            + f"<style>[data-rk-g][hidden]{{display:none !important;}}#nf-inv details>summary::-webkit-details-marker{{display:none;}}#nf-inv details[open]>summary .acc-chev{{transform:rotate(180deg);}}#nf-inv details[data-fold]>summary .acc-chev{{transform:none;}}[data-my-who] img,[data-my-who] span{{vertical-align:middle;}}@media(max-width:383px){{[data-my-who]{{gap:8px !important;font-size:17px !important;}}}}{TEXT_CSS}{WHO_CSS}</style>")
-    pop = "".join(l for l in re.findall(r"[^\n]*\n", MP.mc.CSS) if re.search(r"cv-toast|cv-tdlg|cv-tbtns|cv-tno|cv-tyes|@keyframes t", l)).replace("<style>", "")   # 알림창 = 댓글 화면과 같은 CSS
-    css += MI.BAR_CSS + f"<style>{pop}[data-mi-pop][hidden]{{display:none !important;}}[data-iv-sheet] .mi-calc .mi-row>span:last-child{{flex:none;white-space:nowrap;}}[data-iv-sheet] .mi-chips a,[data-iv-sheet] .mi-seg a{{user-select:none;}}</style>" + MI.LOCK_JS
+    css += MI.BAR_CSS + f"<style>{POP_CSS}[data-mi-pop][hidden]{{display:none !important;}}{SHEET_CSS}</style>" + MI.LOCK_JS
     run = "\n".join(f"<script>\n{js[f]}\n</script>" for f in js)
     return f'{css}<span data-no-share="1" hidden></span>{dk.WRAP_OPEN}<div id="nf-inv"></div>{dk.WRAP_CLOSE}\n<script>\nwindow.NF_INV_K={data};\n</script>\n{run}\n{motion}{rank_js}{dk.TC_POP_JS}{WAY.RC.TABLE_JS}'
 
