@@ -40,6 +40,7 @@ CSS = """<style>
 .pc-one .pc-text h2 img{flex:none;max-width:none !important;position:relative;top:-1px;}   /* 칸이 아니라 보이는 그림을 첫 줄 글자의 가운데에 */
 .pc-one .pc-text h2 img[width="42"]{top:-5px;}   /* 클립보드 = 그림 위쪽이 비어 처져 보임 */
 .pc-one .pc-text h2 img[width="43"]{top:-2px;}   /* 막대 그래프 */
+@media (min-width:901px){.pc-one .pc-text h2 img,.pc-one .pc-text h2 img[width="43"]{top:0;}.pc-one .pc-text h2 img[width="42"]{top:-3px;}}   /* PC = 테마(pc-layout.js)가 아이콘을 글자 가운데로 옮기므로 그림 여백만 */
 .pc-one [data-course-char]{flex-direction:row-reverse;}   /* 캐릭터 = 오른쪽 */
 .pc-one [data-course-char] > span:last-child{padding-left:8px;}
 .pc-text p,.pm-cr p,.mc-c span{word-break:normal !important;}   /* 본문 · 규칙 카드 · 그래프 설명 = 글자 단위 줄바꿈 */
