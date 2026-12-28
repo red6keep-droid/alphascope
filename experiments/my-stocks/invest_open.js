@@ -14,15 +14,14 @@
   function face(p, z) { return '<img src="' + (p.src || K.face + p.a + '.webp') + '" alt="" width="' + z + '" height="' + z + '" style="flex:none;display:block;width:' + z + 'px;height:' + z + 'px;border-radius:50%;">'; }
 
   /* 순위 — 체결이 1건이라도 있는 사람만 등수, 첫 거래 전인 사람은 끝에 */
-  function group(k) { return k <= K.first ? 0 : Math.floor((k - K.first - 1) / K.step) + 1; }
-  function rankList(top, key) {   // 독자 줄 = nick 이 있는 줄. 50위(K.max)까지만
+  function rankList(top, key) {   // 독자 줄 = nick 이 있는 줄. 50위(K.max)까지 처음부터 모두 보인다(접지 않음)
     var on = top.rows.concat(top.people).filter(function (r) { return r.n; }), rank = 0, out = [], pub = IV.pub();
     var line = on.map(function (r) { return [r[key].ret, r]; });
     line.sort(function (a, b) { return b[0] - a[0]; });
-    function attr(g, bg) { return ' data-rk-g="' + g + '"' + (g ? ' hidden' : '') + ' style="' + K.row + (out.length ? K.sep : '') + (bg || '') + '"'; }
+    function attr(bg) { return ' data-rk-row style="' + K.row + (out.length ? K.sep : '') + (bg || '') + '"'; }
     function person(r, num, right, sub) {
       var p = r.nick ? { n: r.nick, src: r.ava ? K.ava + r.ava + '.webp' : window.NFBoard ? window.NFBoard.avatar(r) : K.ava + 'a01.webp' } : K.who[r.id], mine = pub && r.pid === pub.pid, box = 'style="display:flex;align-items:flex-start;gap:10px;min-width:0;text-decoration:none;color:inherit;">';
-      out.push('<span' + attr(group(rank), mine ? 'background:#FFF7ED;' : '') + '>' + (r.nick ? '<span ' + box : '<a href="' + (mine ? K.here + '?v=me' : K.here + '?n=' + r.id) + '" ' + box) + num + face(p, 32) +
+      out.push('<span' + attr(mine ? 'background:#FFF7ED;' : '') + '>' + (r.nick ? '<span ' + box : '<a href="' + (mine ? K.here + '?v=me' : K.here + '?n=' + r.id) + '" ' + box) + num + face(p, 32) +
         '<span style="min-width:0;"><span style="display:flex;align-items:center;gap:4px;font-size:16px;line-height:24px;font-weight:700;color:#111;">' + esc(p.n) + (r.nick ? r.run > 1 ? '<span style="font-size:14px;font-weight:400;color:' + K.note + ';">' + r.run + '회차</span>' : '' : K.crown) + '</span>' +
         (p.m ? '<span style="display:block;font-size:15px;line-height:22px;color:#333;white-space:normal;">' + esc(p.m) + '</span>' : '') + sub + '</span>' + (r.nick ? '</span>' : '</a>') + '<span style="flex:none;font-size:16px;line-height:24px;font-weight:700;">' + right + '</span></span>');
     }
@@ -33,7 +32,7 @@
         '<span style="display:block;' + K.small + 'white-space:normal;">최대 손실 ' + Math.abs(s.worst * 100).toFixed(1) + '% · <span style="' + (s.top_w >= 0.8 ? 'color:' + K.up + ';font-weight:700;' : '') + '">한 종목 ' + (s.top_w * 100).toFixed(0) + '%</span>' + (s.lev ? ' · 빌린 금액 ' + (s.lev * 100).toFixed(0) + '%' : '') + '</span>');
     });
     top.rows.forEach(function (r) { if (!r.n && rank < K.max) { rank++; person(r, '<span style="flex:none;width:28px;"></span>', '<span style="font-size:15px;font-weight:400;color:' + K.note + ';">첫 거래 전</span>', ''); } });
-    return '<div data-cards="1" style="margin:0 0 8px;"><span data-rk-list style="' + K.multi + '"><span data-grid="2" style="display:block;">' + out.join('') + '</span>' + K.more + '</span></div>';
+    return '<div data-cards="1" style="margin:0 0 8px;"><span data-rk-list style="' + K.multi + '"><span data-grid="2" style="display:block;">' + out.join('') + '</span></span></div>';
   }
   /* 내 순위 카드 — 참가를 켠 브라우저만. 50위 밖이어도 참가자 모두의 수익률(rets)로 센다 */
   function mineCard(top, key) {
