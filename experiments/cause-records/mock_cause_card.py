@@ -412,6 +412,8 @@ def record_rows(rs, key, name, en, ko, names, th=None):
         g = next((g for g in groups if c["talk"] and g["talk"] and g["k"] == c["k"] and (len(w & g["w"]) >= 2 or (c.get("story") and c["story"] in g["stories"]))), None)
         if g is None:
             groups.append(g := {**c, "w": w, "lab": [], "stories": set(), "info": []})
+        if any(x.get("facts") for x in c["info"]) and not any(x.get("facts") for x in g["info"]):
+            g["text"] = c["text"]   # 사실 문장이 있는 사건의 이름을 앞세운다 — 누르면 뜨는 설명 글의 제목이 된다
         g["info"] = g["info"] + c["info"]
         g["stories"].add(c.get("story"))
         g["span"] = max(g.get("span") or 0, c.get("span") or 0)
@@ -432,7 +434,7 @@ def record_days(key, sym, d0, d1, name, en, down=False):
     us = json.load(open(os.path.join(EXP, "ref", "quick_ref.json"), encoding="utf-8"))[mk]
     names = {**{s: v.get("ko") or s for s, v in us.items()}, **NAME_MORE, "us": "S&P 500", "kr": "코스피", **{k: LG.target(k)["names"][0] for k in LG.sector_of(key)[:1]}, key: name}
     ko = headlines_ko((dt.date.fromisoformat(d0) - dt.timedelta(days=2)).isoformat())
-    rs, th = LG.with_steps(LG.layered(key, d0, d1, down=down)), threads(key)
+    rs, th = LG.with_facts(LG.with_steps(LG.layered(key, d0, d1, down=down))), threads(key)
     days, d = [], MC.on_or_before(mk, d1)
     while d >= d0:
         lab = dt.date.fromisoformat(d) + dt.timedelta(days=1 if mk == "us" else 0)   # 미국 거래일은 한국 날짜로 다음 날 새벽 마감
@@ -446,10 +448,10 @@ def _labs(r):
 
 
 def by_label(rs):
-    """한 쪽의 줄 차례 — 데이터 줄(글 라벨 뉴스 · 방송 · 발언이 없는 줄)은 자기 층 먼저 → LABEL_RANK 차례, 글 줄은 record_rows 의 차례 그대로.
+    """한 쪽의 줄 차례 — 데이터 줄(글 라벨 뉴스 · 방송 · 발언이 없는 줄)은 자기 층 먼저 → LABEL_RANK 차례, 글 줄은 사실 문장이 있는 것 먼저 → record_rows 의 차례.
     앞 OPEN_N 줄 = 데이터 줄 DATA_N + 글 줄(한쪽이 모자라면 다른 쪽으로 채움), 데이터 줄이 앞. 나머지도 데이터 줄 → 글 줄."""
     data = sorted((r for r in rs if not set(r[3]["src"]) & set(TALK_KINDS)), key=lambda r: (not r[3].get("own", True), LABEL_RANK.index(_labs(r)[0]) if _labs(r) else 99))
-    talk = [r for r in rs if set(r[3]["src"]) & set(TALK_KINDS)]
+    talk = sorted((r for r in rs if set(r[3]["src"]) & set(TALK_KINDS)), key=lambda r: not said_of(r))   # 사실 문장이 있는 줄(누르면 설명 글) 먼저, 그 안은 record_rows 차례
     nd = min(len(data), max(DATA_N, OPEN_N - len(talk)))
     nt = min(len(talk), OPEN_N - nd)
     return data[:nd] + talk[:nt] + data[nd:] + talk[nt:]
@@ -564,6 +566,13 @@ def value_rows(r):
     return [(f"이전{day(r.get('prev_asof'))}", num(r["prev"]) + unit), (f"이번{day(r.get('asof'))}", num(r["now"]) + unit)]
 
 
+def said_of(r):
+    """요인 줄의 사실 문장 [(글, 출처)] — 기사 사건 기록의 문장(cause_ledger.with_facts), 없으면 미국 기사 분류가 적은 사실 줄 · 자세한 줄. 없으면 빈 것."""
+    info = r[3].get("info") or []
+    said = list(dict.fromkeys(tuple(f) for x in info for f in x.get("facts") or []))
+    return said or [(t, "") for t in dict.fromkeys(t for x in info for q in x.get("parts") or [] if q.get("more") for t in (q["text"], q["more"])) if t != r[2]]
+
+
 def explain_pop(d, k, r):
     """요인 한 줄의 설명 팝업 글 — 기록에 있는 것만(AI 0): 요인 문장 → 값의 뜻 · 앞뒤 값 → 이어진 과정 → 같은 일을 다룬 기사 · 방송 줄(누르면 원문). 더 보여 줄 것이 없으면 ""."""
     _, when, text, ext = r
@@ -571,6 +580,7 @@ def explain_pop(d, k, r):
     head = lambda t: SEP + f'<span style="display:block;font-size:15px;line-height:22px;font-weight:700;color:#111;">{t}</span>'   # noqa: E731
     pair = lambda a, b: f'<span style="display:flex;justify-content:space-between;gap:12px;margin:{dk.POP_ITEM_GAP}px 0;font-size:{dk.BODY};line-height:{dk.POP_LH}px;color:#333;"><span style="color:{dk.SUB};">{dk.esc(a)}</span><span style="text-align:right;">{dk.esc(b)}</span></span>'   # noqa: E731
     out, seen = "", {text}
+    said = said_of(r)
     for x in ext["info"]:
         rec = x.get("rec") or ""
         note = VALUE_NOTE.get(rec) or VALUE_NOTE.get(rec.split("/")[0])
@@ -582,7 +592,7 @@ def explain_pop(d, k, r):
     if ext.get("steps"):
         out += head("이어진 과정") + "".join(pair(name, day or "아직") for name, day, _ in ext["steps"])
     lis = ""
-    for x in sorted((dict(q, kind=x["kind"]) for x in ext["info"] for q in x.get("parts") or [{"at": x["at"], "text": x.get("headline_ko") or "", "url": x.get("url")}] if x["kind"] in TALK_KINDS), key=lambda q: LG._utc(q["at"])):
+    for x in [] if said else sorted((dict(q, kind=x["kind"]) for x in ext["info"] for q in x.get("parts") or [{"at": x["at"], "text": x.get("headline_ko") or "", "url": x.get("url")}] if x["kind"] in TALK_KINDS), key=lambda q: LG._utc(q["at"])):
         t, more = x["text"], x.get("more") or ""
         if not re.search("[가-힣]", t) or (t in seen and not more and not x.get("url")) or (t, x.get("url")) in seen:
             continue
@@ -592,10 +602,14 @@ def explain_pop(d, k, r):
                                    + f'<span style="display:block;font-size:{dk.TINY};line-height:{dk.LH_TINY};color:{dk.SUB};">{kst(x["at"]).replace("-", ".")} {dk.pill(x["kind"], "neutral", bare=True)} {tag}</span>', html=True), 1 if lis else 0)
     if lis:
         out += head("이 일을 다룬 소식") + lis
+    if said:   # 사실 문장이 있는 사건 — 종목 페이지 뉴스 팝업과 같은 글(문장 + 작은 회색 출처)
+        body = dk.formal(dk.news_pop_body("x", text, said))   # 문장 끝 = 합니다체(종목 페이지와 같은 공용 바꾸기)
+        out = body[body.index(">") + 1:-len("</div>")] + out
     if not out:
         return ""
     tags = dk.pill_row("".join(dk.pill(x, "neutral", bare=True) for x in ext["src"]))
-    return p(f'<b>{dk.esc(text)}</b>', "#111") + f'<span style="display:block;font-size:{dk.TINY};line-height:{dk.LH_TINY};color:{dk.SUB};">{when.replace("-", ".")} {tags}</span>' + out
+    mark = "" if r[0] == "flat" else f'<span style="display:inline-flex;align-items:center;gap:4px;margin-right:6px;font-weight:700;color:{dk.UP if r[0] == "up" else dk.DOWN};">{H.pop_icon(r[0])}{dict(SIDES)[r[0]]}</span>'
+    return f'<span style="display:flex;flex-wrap:wrap;align-items:center;margin:4px 0 12px;font-size:{dk.TINY};line-height:{dk.LH_TINY};color:{dk.SUB};">{mark}<span>{when.replace("-", ".")} {tags}</span></span>' + out
 
 
 def explain_bodies(key, days):
@@ -603,12 +617,10 @@ def explain_bodies(key, days):
     out = ""
     for d in days:
         for i, r in enumerate(d["rows"]):
-            name = dict(SIDES).get(r[0], VAL_HEAD)
             if (r[0] == "flat" and not r[3].get("val")) or not (body := explain_pop(d, r[0], r)):
                 continue
             r[3]["pid"] = pid = dk.news_pop_id("cause-why", f'{key}-{d["day"]}-{i}')
-            head = f'<span style="display:inline-flex;align-items:center;gap:6px;color:{dk.UP if r[0] == "up" else dk.DOWN if r[0] == "down" else "#111"};">{H.pop_icon(r[0]) if r[0] in ("up", "down") else ""}{name}</span>'
-            out += f'<div data-news-pop-body="{dk.esc(pid)}" data-news-pop-title="{dk.esc(name)}" data-pop-head="{html.escape(head, quote=True)}" data-pop-date="{dk.esc(d["label"])}" hidden>{body}</div>'
+            out += f'<div data-news-pop-body="{dk.esc(pid)}" data-news-pop-title="{dk.esc(r[2])}" hidden>{body}</div>'   # 팝업 제목 = 요인 문장(뉴스 팝업과 같은 꼴)
     return out
 
 
