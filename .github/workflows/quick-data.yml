@@ -172,7 +172,7 @@ jobs:
             { git fetch -q --no-tags state nvda-work:refs/remotes/state/nvda-work 2>/dev/null && git show refs/remotes/state/nvda-work:$P/radar/news.json > /tmp/news/radar.json 2>/dev/null; } \
               || git show $S:$P/radar/news.json > /tmp/news/radar.json || echo "::warning::미국 모은 기사(radar/news.json) 못 읽음"
             git show $S:$P/radar/detail_cache.json > /tmp/radar/detail_cache.json || rm -f /tmp/radar/detail_cache.json
-            git show $S:$P/radar/news_summaries.json > /tmp/radar/news_summaries.json || rm -f /tmp/radar/news_summaries.json   # 팝업 요약 줄 — 종목 파일 하락 뉴스(down_news.py)
+            git show $S:$P/radar/news_summaries.json > /tmp/radar/news_summaries.json || rm -f /tmp/radar/news_summaries.json   # 팝업 요약 줄 — 종목 파일 상승 · 하락 뉴스(down_news.py)
             git show $S:$P/calendar.jsonl > /tmp/calendar.jsonl || true
             # 미국 증권사 변경 기록(77종목) — 다른 종류 사슬 X4(실적 → 증권사)가 읽기만
             mkdir -p /tmp/usbroker && { git archive $S $P/radar/records/broker | tar -x -C /tmp/usbroker || echo "::warning::미국 증권사 기록 못 읽음 — X4 미국 건너뜀"; }
