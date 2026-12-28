@@ -19,6 +19,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 EXP = os.path.dirname(HERE)
 sys.path[:0] = [HERE, EXP, os.path.join(EXP, "stock-radar"), os.path.join(EXP, "comments"), os.path.join(EXP, "mock-invest")]
 import design_kit as dk  # noqa: E402
+import fav_kit as FK  # noqa: E402  — 관심 투자자(제목 줄의 별)
 import hold_run  # noqa: E402  — 보유 종목 지갑의 투자법
 import market_calendar as MC  # noqa: E402
 import mock_methods as WAY  # noqa: E402  — 투자법 소개 글
@@ -31,12 +32,10 @@ OUT = os.path.join(HERE, "output")
 BODY = os.path.join(OUT, "invest_page.html")
 WAYS = "/p/methods.html"   # 시장의 투자법들(comments/publish_methods_page.py)
 MOCK, MOCK_PUB = "mock_invest-live.html", "invest-pub"
+MOCK_MY = MYP.MOCK   # 목업에서 `관심 투자자 보기` 가 가는 MY 목업
 MOCK_TWO, TWO = "mock_invest-live-two.html", {"char-19": [["한국 종목", "char-25"], ["미국 종목", "char-19"]]}   # 목업에만 있는 예시 — 지금은 두 시장의 투자법이 다른 사람이 없다
 IMG = MYP.IMG + "board/"
 # 거래 이유 줄 숫자의 단위 — 기록의 값 이름 끝 글자로 찾는다
-UNIT = [("일 평균 대비", "%"), ("거래일 지수 대비", "%p"), ("이익 전망 한 달 변화", "%"), ("분기 영업이익 증감", "%"), ("분기 순이익 증감", "%"), ("매출총이익 ÷ 자산", "%"),
-        ("최고가 대비", "%"), ("최저가 대비", "%"), ("거래량 배수", "배"), ("그날 등락", "%"), ("자사주 매입 비율", "%"), ("흑자 분기", "번"), ("영업이익률", "%"), ("평소 하루 움직임", "%"),
-        ("배당이 늘어난 햇수", "년"), ("배당수익률", "%"), ("순이익 성장률", "%"), ("주가수익비율", "배"), ("주가순자산비율", "배"), ("새 실적 나온 지", "거래일"), ("평균선 엇갈린 지", "거래일")]
 RANK_TIP = (MP.WHO_TIP + "\n· 순위 : 처음 10억원에서 늘거나 줄어든 비율 순서입니다. 매일 장 마감 뒤 다시 매깁니다.\n· 최대 손실 : 그 기간 가장 높았던 날에서 가장 크게 하락한 폭입니다.\n"
             "· 한 종목 : 가장 큰 종목이 자산에서 차지한 비중입니다.")
 AGAIN_TIP = "\n· 회원 : 내 모의투자 설정에서 내 수익 공개를 켠 회원입니다. 다시 시작한 회원은 30일이 지나면 순위에 오릅니다."
@@ -111,7 +110,7 @@ def kit(mock, two=None):
     k = {**{x: my[x] for x in ("card", "dcard", "efold", "wcol", "tip", "foldCard", "fold", "fee", "tax", "feeTip", "mainInk")}, "icon": {"cal": my["icon"]["cal"]},   # hold_kit.js 가 쓰는 것 = MY 와 같은 값
          **{x: my[x] for x in ("cmp", "barUp", "barDn", "series", "chartTitle", "say", "sayImg", "q", "qi", "mkBtn", "mkOn", "mkOff")}, "repWords": REP_WORDS, "repWordsWho": REP_WORDS_WHO,   # my_report.js(성적표 = MY 투자 분석)가 쓰는 것
          "basisTip": BASIS_TIP, "paidTip": PAID_TIP, "divTip": DIV_TIP, 
-         "who": who, "unit": UNIT, "here": MOCK if mock else f"/p/{KEY}.html", "local": MOCK_PUB + "/" if mock else "",
+         "who": who, "here": MOCK if mock else f"/p/{KEY}.html", "local": MOCK_PUB + "/" if mock else "",
          "face": MP.CM + "avatars/" if mock else IMG + "avatars/", "crown": MP.CROWN_BIG, "logo": dk.LOGO_BASE, "logoVer": dk.LOGO_VER,
          "up": dk.UP, "down": dk.DOWN, "note": dk.NOTE, "minus": "−", "small": small,
          "multi": dk.MULTI, "row": dk.MULTI_ROW, "sep": dk.MULTI_SEP, "h": dk.CHART_TITLE, "first": MP.RANK_FIRST, "step": MP.RANK_STEP, "max": MP.RANK_MAX, "more": more,
@@ -119,13 +118,8 @@ def kit(mock, two=None):
          "shell": shell,
          "ways": f'<a href="{"../../comments/output/mock_methods-live.html" if mock else WAYS}" style="{MS.WHITE_BTN}display:flex;margin:28px 0 8px;text-decoration:none;">{WAY.TITLE} 모두 보기</a>',   # 투자법 탭 끝 → 투자법 30편 목록
          "rankTip": MP.tips_to_front(MP.foot_tip("매일 장 마감 뒤 갱신", RANK_TIP + (AGAIN_TIP if mock or MI.RANK_OPEN else ""))), "whoTip": MP.tips_to_front(MP.foot_tip("매일 장 마감 뒤 갱신", MP.WHO_TIP)), "holdTip": MP.tips_to_front(MP.foot_tip("매일 장 마감 뒤 갱신", HOLD_TIP)),
-         "none": MS.empty_card("아직 거래가 없습니다", ""), "fail": MS.empty_card("지금은 불러오지 못했습니다", ""),
-         # 관심 투자법(invest_fav.js) — 투자법 여덟 칸 · 새 거래 표시 · 알림 스위치 · 빈 화면
-         "spec": {m["id"]: m["spec"] for m in doc["methods"]}, "specHeads": doc["spec_heads"], "newMark": MI.NEW_MARK, "back": dk.BTN_BACK,
-         "favSw": {x: re.search(r"<button.*</button>", MP.set_sw("알림", "", x == "on")).group(0).replace("data-set-sw", 'data-fav-sw="%ID%"') for x in ("on", "off")},
-         "favShell": f'<span data-title-back="{MOCK if mock else f"/p/{KEY}.html"}" data-title-back-label="순위" data-head-title="관심 투자법" hidden></span><div data-inv-fav style="min-height:60vh;"></div>',
-         "favNone": MS.empty_card("관심 투자법이 없습니다", ""), "favQuiet": MS.empty_card("최근 30일 거래가 없습니다", "")}
-    for x in ("none", "fail", "favNone", "favQuiet"):
+         "none": MS.empty_card("아직 거래가 없습니다", ""), "fail": MS.empty_card("지금은 불러오지 못했습니다", ""),}
+    for x in ("none", "fail"):
         k[x] = k[x] if mock else k[x].replace("../../comments/output/", IMG)
     return k
 
@@ -197,7 +191,7 @@ def me_kit(mock, here):
             **pub_pops(), "fill": re.sub(r'c_up_buy\.webp', "c_%C%.webp", re.sub(r"(<ul [^>]*>)</ul>", r"\1%L%</ul>", MP.confirm_pop("fill", "%T%", "up_buy", [], "거래 보기").replace(">취소<", ">닫기<")))}
     assert pops["fill"].count("%C%") == pops["fill"].count("%L%") == pops["fill"].count("%T%") == 1, "체결 안내 창이 어긋남"
     fxb = lambda k, lab: f'<button type="button" data-iv-fx="{k}" style="{MS.WHITE_BTN}width:100%;font-family:inherit;margin:0 0 8px;">{lab}</button>'  # noqa: E731
-    tabs = "".join(dk.section(n, f'<div data-inv="{i}"></div>', tab=n, one_line=True) for i, n in ((0, "자산"), (1, "거래"), (2, "수익"), ("r", "성적표"), ("f", "관심 투자법"), (3, "설정")))
+    tabs = "".join(dk.section(n, f'<div data-inv="{i}"></div>', tab=n, one_line=True) for i, n in ((0, "자산"), (1, "거래"), (2, "수익"), ("r", "성적표"), (3, "설정")))
     k = {"start": '<span data-title-back="%s" data-title-back-label="순위" data-head-title="모의투자" hidden></span>' % here + start, "mineBtn": btn("내 모의투자"),
          "shellMe": f'<span data-lead="1" hidden></span><span data-title-back="{here}" data-title-back-label="순위" data-head-title="모의투자" hidden></span>' + tabs,
          "first": MP.invest_first(["종목 찾아보기를 누르고 이름을 검색해 보세요.", "수량을 넣고 주문하면 장 마감 종가로 체결돼요."], 'data-iv-open="1" tabindex="0"'),
@@ -214,7 +208,7 @@ def me_kit(mock, here):
 
 
 def body(mock=False, two=None):
-    js = {f: open(os.path.join(d, f), encoding="utf-8").read() for f, d in (("page_kit.js", EXP), ("candle_chart.js", EXP), ("hold_kit.js", HERE), ("my_report.js", HERE), ("settle.js", os.path.join(EXP, "mock-invest")), ("invest_me.js", HERE), ("invest_fav.js", HERE), ("invest_open.js", HERE))}
+    js = {f: open(os.path.join(d, f), encoding="utf-8").read() for f, d in (("page_kit.js", EXP), ("candle_chart.js", EXP), ("hold_kit.js", HERE), ("my_report.js", HERE), ("settle.js", os.path.join(EXP, "mock-invest")), ("invest_me.js", HERE), ("invest_open.js", HERE))}
     k = kit(mock, two)
     mine, motion = me_kit(mock, k["here"])
     data = json.dumps({**k, **mine}, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
@@ -222,9 +216,8 @@ def body(mock=False, two=None):
     css = (MYP.SL.CSS + MYP.SL.WATCH_CSS + MP.CONTENT_CSS + MP.HOLD_CSS + MS.WEIGHT_CSS + MS.SWIPE_CSS + MS.SWIPE_JS   # MY 보유 종목과 같은 CSS
            + f"<style>[data-rk-g][hidden]{{display:none !important;}}#nf-inv details>summary::-webkit-details-marker{{display:none;}}#nf-inv details[open]>summary .acc-chev{{transform:rotate(180deg);}}#nf-inv details[data-fold]>summary .acc-chev{{transform:none;}}[data-my-who] img,[data-my-who] span{{vertical-align:middle;}}@media(max-width:383px){{[data-my-who]{{gap:8px !important;font-size:17px !important;}}}}{TEXT_CSS}{WHO_CSS}</style>")
     pop = "".join(l for l in re.findall(r"[^\n]*\n", MP.mc.CSS) if re.search(r"cv-toast|cv-tdlg|cv-tbtns|cv-tno|cv-tyes|@keyframes t", l)).replace("<style>", "")   # 알림창 = 댓글 화면과 같은 CSS
-    css += "<style>" + MYP.POP_CSS.replace("body:has(#nf-my)", "body:has(#nf-inv)") + "</style>"   # 거래 이유 팝업 = Newfact 브리핑 팝업과 같은 꼴
     css += MI.BAR_CSS + f"<style>{pop}[data-mi-pop][hidden]{{display:none !important;}}[data-iv-sheet] .mi-calc .mi-row>span:last-child{{flex:none;white-space:nowrap;}}[data-iv-sheet] .mi-chips a,[data-iv-sheet] .mi-seg a{{user-select:none;}}</style>" + MI.LOCK_JS
-    run = "\n".join(f"<script>\n{js[f]}\n</script>" for f in js)
+    run = "\n".join(f"<script>\n{js[f]}\n</script>" for f in js if f != "invest_open.js") + "\n" + FK.tag(k["here"], MOCK_MY if mock else f"/p/{MYP.KEY}.html", k["face"], k["local"], full=False) + f"<script>\n{js['invest_open.js']}\n</script>"
     return f'{css}<span data-no-share="1" hidden></span>{dk.WRAP_OPEN}<div id="nf-inv"></div>{dk.WRAP_CLOSE}\n<script>\nwindow.NF_INV_K={data};\n</script>\n{run}\n{motion}{rank_js}{dk.TC_POP_JS}{WAY.RC.TABLE_JS}'
 
 

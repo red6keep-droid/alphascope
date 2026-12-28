@@ -18,6 +18,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 EXP = os.path.dirname(HERE)
 sys.path[:0] = [HERE, EXP, os.path.join(EXP, "stock-lists"), os.path.join(EXP, "stock-radar")]
 import design_kit as dk  # noqa: E402
+import fav_kit as FK  # noqa: E402  — 관심 투자자(`관심투자자` 탭 · 알림 칸의 글 줄)
 import mock_invest_report as IR  # noqa: E402
 import mock_my_page as MY  # noqa: E402
 import publish_stock_lists_page as SL  # noqa: E402
@@ -29,6 +30,7 @@ KEY, TITLE = "my", "MY"   # 주소 /p/my.html
 OUT = os.path.join(HERE, "output")
 BODY = os.path.join(OUT, "my_page.html")
 MOCK = "mock_my-live.html"
+MOCK_INVEST, MOCK_PUB = "mock_invest-live.html", "invest-pub/"   # 목업에서 관심 투자자가 읽는 모의투자 목업 · 공개 파일 폴더
 IMG = "https://img.newfact.app/"
 MOVE_ON = False   # 다른 기기로 옮기기 — 개인정보처리방침에 받는 항목이 늘어 30일 전 공지가 먼저다. 여는 날 True(방침 render_site_pages.MOVE_ON 과 같이)
 GH = "https://cdn.jsdelivr.net/gh/red6keep-droid/alphascope@gh-pages/"
@@ -165,12 +167,13 @@ def body(mock=False):
     k, sheet_css = kit(mock)
     js = {f: open(os.path.join(d, f), encoding="utf-8").read() for f, d in (("page_kit.js", EXP), ("hold_kit.js", HERE), ("my_report.js", HERE), ("my_page.js", HERE), ("candle_chart.js", EXP), ("stock_lists.js", os.path.join(EXP, "stock-lists")))}
     data = json.dumps(k, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
+    fav = FK.tag(MOCK_INVEST, MOCK, MY.CM + "avatars/", MOCK_PUB) if mock else FK.tag("/p/invest.html", f"/p/{KEY}.html", IMG + "board/avatars/", fix=lambda h: assets(h, False))
     for f, t in js.items():
         if "</script" in t:
             sys.exit(f"{f} 안에 </script — 본문이 끊긴다")
     # 목록 · 공유 줄 없이(내 것만 보이는 화면) · 본문 뼈대는 my_page.js 가 넣는다 — 테마 탭 장치(글 끝)보다 먼저 돈다
     return (css(sheet_css) + '<span data-no-share="1" hidden></span><div id="nf-my"></div>'
-            + f"\n<script>\nwindow.NF_MY_K={data};\n</script>\n<script>\n{js['page_kit.js']}\n</script>\n<script>\n{js['candle_chart.js']}\n</script>\n<script>\n{js['hold_kit.js']}\n</script>\n<script>\n{js['my_report.js']}\n</script>\n<script>\n{js['my_page.js']}\n</script>\n"
+            + f"\n<script>\nwindow.NF_MY_K={data};\n</script>\n<script>\n{js['page_kit.js']}\n</script>\n<script>\n{js['candle_chart.js']}\n</script>\n<script>\n{js['hold_kit.js']}\n</script>\n<script>\n{js['my_report.js']}\n</script>\n{fav}<script>\n{js['my_page.js']}\n</script>\n"
               f"<script>\n{js['stock_lists.js']}\n</script>\n{dk.TC_POP_JS}")
 
 

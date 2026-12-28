@@ -83,7 +83,7 @@
 
   /* ───────── 보유 종목 화면 한 벌 = hold_kit.js (모의투자와 함께 씀). 이 화면에만 있는 것(알림 · 편집 · 저장)을 넘긴다 ───────── */
   var ADD = K.addLink.replace('보유 종목 추가', '보유 자산 추가');   // 누르면 올라오는 창 = `보유 종목 추가 | 현금 추가` 탭
-  var HD = W.NFHold(K, X, NC, R, { gk: 'as-my-grand', redraw: function () { pane(); }, alerts: function (x) { return alerts(x); }, bell: function (m) { return bell(m); }, bellOn: function (m) { return BELL[m]; }, basis: basis, addLink: ADD,
+  var HD = W.NFHold(K, X, NC, R, { gk: 'as-my-grand', redraw: function () { pane(); }, alerts: function (x) { return alerts(x); }, bell: function (m) { return bell(m); }, bellOn: function (m) { return BELL[m]; }, more: function (m) { return FAV ? FAV.alerts(favMs(m)) : ''; }, basis: basis, addLink: ADD,
     edit: function (m) { return '<a href="' + url('trade') + '#tab-' + encodeURIComponent(m === 'us' ? '미국 종목' : '한국 종목') + '" data-my-trade style="' + K.iconBtn + 'width:auto;padding:0 12px;font:inherit;font-size:14px;line-height:20px;font-weight:700;white-space:nowrap;text-decoration:none;">거래</a><a href="' + url('edit') + '" aria-label="보유 종목 편집" title="보유 종목 편집" style="' + K.iconBtn + 'text-decoration:none;">' + K.icon.edit + '</a>'; },   // 종가 날짜 뒤 = 거래(보던 시장 탭으로) · 연필
     fxDay: function (d, v) { if (H.h.length && H.fx[d] !== v) { H.fx[d] = v; save(); } } });
   HD.use(H);
@@ -98,6 +98,7 @@
 
   /* ───────── 뼈대 — 테마 탭 장치보다 먼저 넣는다(탭은 테마가 h2 로 만든다) ───────── */
   var WAIT = '<p style="font-size:15px;line-height:24px;color:' + NOTE + ';margin:12px 0;padding-left:6px;">불러오는 중…</p>';
+  var FAV = W.NFFav && W.NF_FAV_K ? W.NFFav(W.NF_FAV_K) : null;   // 관심 투자자(invest_fav.js) — `관심투자자` 탭 · 알림 칸의 글 줄
   function tab(n, id, h) { return '<h2 data-tab="' + n + '">' + n + '</h2><div id="' + id + '">' + (h == null ? WAIT : h) + '</div>'; }
   var HEADS = { edit: '보유 종목 편집', trade: '거래', set: '설정', move: '다른 기기로 옮기기', news: '내 보유 종목 뉴스' };
   function skeleton() {
@@ -106,10 +107,11 @@
     if (V === 'edit' || V === 'trade') return lead + order().filter(function (m) { return H.h.some(function (x) { return x.m === m; }); }).map(function (m) { return tab(m === 'us' ? '미국 종목' : '한국 종목', 'my-ed-' + m); }).join('') + (V === 'edit' ? tab('보유 현금', 'my-cash') : '');
     if (V === 'news') return lead + tab('뉴스', 'my-news') + tab('일정', 'my-sched');
     if (V) return lead + '<div id="my-' + V + '"></div>';
-    return lead + tab('보유종목', 'my-hold', H.h.length ? null : K.hero) + (H.log.filter(function (x) { return x.k === 'buy' || x.k === 'sell'; }).length >= 3 ? tab('투자분석', 'my-report') : '') +   // 투자분석 탭 = 추가 매수 · 매도를 합쳐 3번 이상 적은 뒤에만(12-27 사용자: 조건이 안 되면 탭을 보이지 않는다)
-       '<div id="as-lists"></div><span class="sl-title-day" hidden></span>' + tab('관심종목', 'sl-watch') + tab('내가 쓴 글', 'my-posts');
+    return lead + tab('보유종목', 'my-hold', H.h.length ? null : K.hero) + '<div id="as-lists"></div><span class="sl-title-day" hidden></span>' + tab('관심종목', 'sl-watch') + (FAV ? tab('관심투자자', 'my-fav', '') : '') +   // 탭 차례 = 보유종목 · 관심종목 · 관심투자자 · 투자분석 · 내가 쓴 글
+      (H.log.filter(function (x) { return x.k === 'buy' || x.k === 'sell'; }).length >= 3 ? tab('투자분석', 'my-report') : '') + tab('내가 쓴 글', 'my-posts');   // 투자분석 탭 = 추가 매수 · 매도를 합쳐 3번 이상 적은 뒤에만(12-27 사용자: 조건이 안 되면 탭을 보이지 않는다)
   }
   R.innerHTML = skeleton();
+  if (FAV && !V) { FAV.hold = K; FAV.changed = function () { pane(); }; FAV.list($('#my-fav')); FAV.prime().then(function () { pane(); }); }   // 담아 둔 사람의 거래를 받은 뒤 종 · 알림 칸을 다시 그린다
 
   /* ───────── 종목 줄 · 알림 ───────── */
   function dday(d) { return Math.round((Date.parse(d) - Date.parse(today())) / 864e5); }
@@ -128,7 +130,8 @@
 
   /* ───────── 가격 | 차트 ───────── */
   var BELL = {};
-  function akey(m) { return H.h.filter(function (x) { return x.m === m; }).map(function (x) { return alerts(x).map(function (a) { return x.t + a[0]; }).join('+'); }).filter(Boolean).join(','); }
+  function favMs(m) { var ms = order().filter(function (o) { return H.h.some(function (x) { return x.m === o; }); }); return [m].concat(m === ms[0] ? ['kr', 'us'].filter(function (o) { return ms.indexOf(o) < 0; }) : []); }   // 관심 투자자 거래를 싣는 탭 = 그 시장 탭, 보유 종목이 없는 시장의 거래는 첫 탭에
+  function akey(m) { return H.h.filter(function (x) { return x.m === m; }).map(function (x) { return alerts(x).map(function (a) { return x.t + a[0]; }).join('+'); }).filter(Boolean).concat(FAV ? FAV.keys(favMs(m)) : []).join(','); }
   function bell(m) {
     var k = akey(m); if (!k) return '';
     var seen = ''; try { seen = localStorage.getItem('as-alert-seen-' + m); } catch (e) {}
