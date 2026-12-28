@@ -97,9 +97,10 @@ def run():
     cache = DC.shared(os.path.join(BASE, "data"))   # 칸마다 바뀌는 주기에만 — 매출 30일 · 실적 뒤, 이익 예상 · 의견 주 1회(종목별 요일) · 실적 뒤, 실적일 주 1회 · 14일 안이면 매일
     out = {"day": datetime.date.today().isoformat(), "stocks": {}, "revenue": {"series": {}}, "earnings": {}, "pair_earnings": {}, "beat": {}}
     n_new = 0
+    fresh = ("eps",) if DC.kr_pick_day(cache.today) else ()   # 모의투자가 한국 종목을 고르는 날(금요일) = 이익 예상을 그날 값으로 (2026-12-28)
     for sym, *_ in U.CANDIDATES:
         past, nxt = DC.earn_info(cache, sym)
-        due = [k for k in KEYS if cache.due(sym, k, earn_days=past, next_earn=nxt)]
+        due = [k for k in KEYS if cache.due(sym, k, earn_days=past, next_earn=nxt, fresh=fresh)]
         cache.reused += len(KEYS) - len(due)
         if due:
             n_new += 1
