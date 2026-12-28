@@ -2013,5 +2013,49 @@
   "en": "Nvidia",
   "open": true,
   "days": []
+ },
+ "kr_r": {
+  "name": "코스피",
+  "sym": "^KS11",
+  "key": "kr",
+  "title": "한국 증시 (요인을 기록에서만 읽은 시안)",
+  "url": "https://www.newfact.app/p/samsung-electronics-005930-stock.html",
+  "records": [
+   "2026-12-16",
+   "2026-12-24"
+  ],
+  "en": "",
+  "down": true,
+  "open": true,
+  "days": []
+ },
+ "krsemi_r": {
+  "name": "반도체",
+  "sym": "091160.KS",
+  "key": "KR:SMH",
+  "title": "한국 반도체 업종 (요인을 기록에서만 읽은 시안)",
+  "url": "https://www.newfact.app/p/samsung-electronics-005930-stock.html",
+  "records": [
+   "2026-12-16",
+   "2026-12-24"
+  ],
+  "en": "",
+  "down": true,
+  "open": true,
+  "days": []
+ },
+ "samsung_r": {
+  "name": "삼성전자",
+  "sym": "005930.KS",
+  "key": "005930.KS",
+  "title": "삼성전자 (요인을 기록에서만 읽은 시안)",
+  "url": "https://www.newfact.app/p/samsung-electronics-005930-stock.html",
+  "records": [
+   "2026-12-16",
+   "2026-12-24"
+  ],
+  "en": "",
+  "open": true,
+  "days": []
  }
 }

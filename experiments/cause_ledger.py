@@ -29,6 +29,9 @@ import material_map as mm  # noqa: E402
 import state_git  # noqa: E402
 
 ET = ZoneInfo("America/New_York")
+KST = ZoneInfo("Asia/Seoul")
+KR_RECORDS = "state/kr-state:experiments/kr-stocks/data/records/"
+KR_FILINGS = "state/quick-records:records/{name}/kr/{ym}.jsonl"
 CAUSE = "state/cause-records:records/cause/us/{ym}.jsonl"
 QUICK = "state/quick-records:records/{name}/us/{ym}.jsonl"
 BROKER = "state/nvda-state:experiments/nvda-report/output/state/radar/records/broker/{ym}.jsonl"
@@ -53,18 +56,25 @@ def months(d0, d1):
     return out
 
 
+def market_of(key):   # 공용과 다른 일: 장부의 대상 열쇠(`kr` · `KR:업종 코드` · 종목)의 시장 — 공용은 시세 심볼만 보고 환율 · 선물은 None 을 준다
+    """대상 열쇠 → 시장. `kr` · `KR:업종 코드` · `005930.KS` 꼴이면 한국, 그 밖은 미국."""
+    return "kr" if key == "kr" or key.startswith("KR:") or key.endswith((".KS", ".KQ")) else "us"
+
+
 def trade_day(at, market="us"):
     """나온 때(UTC ISO 또는 날짜만) → 그 재료를 받는 거래일. 정규장 마감 뒤 · 휴장일이면 다음 거래일. 날짜만이면 그날(휴장이면 다음 거래일)."""
     if not at:
         return None
     if len(at) <= 10:
         return mc.on_or_after(market, at[:10])
-    t = dt.datetime.fromisoformat(at.replace("Z", "+00:00")).astimezone(ET)
+    tz = ET if market == "us" else KST
+    t = dt.datetime.fromisoformat(at.replace("Z", "+00:00"))
+    t = (t if t.tzinfo else t.replace(tzinfo=tz)).astimezone(tz)
     d = t.date().isoformat()
     ses = mc.session(market, d)
     if ses is None:
         return mc.on_or_after(market, d)
-    return d if t < ses.close.astimezone(ET) else mc.add_sessions(market, d, 1)
+    return d if t < ses.close.astimezone(tz) else mc.add_sessions(market, d, 1)
 
 
 def _utc(at):
@@ -161,27 +171,36 @@ def people(sym, d0, d1, root=None):
 
 
 # 대상 열쇠 표 — 기록마다 대상을 적는 꼴이 다르다(기사 제목 = 자유 글 `who` · 방송 = 범위 + 종목 + 주제 이름 · 발언 = 범위 + 업종 이름 + 종목).
-MARKET_WHO = {"us": ("미국 증시", "뉴욕증시", "뉴욕 증시", "미국 경제", "미국 시장", "월가", "나스닥", "S&P500", "S&P 500", "다우", "미국 국채")}   # 이 이름이면 그 시장
+MARKET_WHO = {"kr": ("코스피", "코스닥", "국내 증시", "한국 증시", "국내 주식시장", "한국 주식시장", "한국 경제", "국내 경제"), "us": ("미국 증시", "뉴욕증시", "뉴욕 증시", "미국 경제", "미국 시장", "월가", "나스닥", "S&P500", "S&P 500", "다우", "미국 국채")}   # 이 이름이면 그 시장
 WIDE_WHO = ("시장", "증시", "금융시장", "무역", "경제", "글로벌 증시", "세계 경제", "투자자")   # 어느 나라인지 이름만으로는 모르는 넓은 대상 — 제목에 그 나라 말이 있을 때만
-MARKET_HINT = {"us": re.compile(r"美|미국|트럼프|연준|Fed|FOMC|뉴욕|월가|미·중|미중|백악관|나스닥|S&P")}
+MARKET_HINT = {"kr": re.compile(r"코스피|코스닥|국내|한국|한은|원화|원·달러|원/달러|외국인|개인 투자자|금융위|금감원|밸류업"), "us": re.compile(r"美|미국|트럼프|연준|Fed|FOMC|뉴욕|월가|미·중|미중|백악관|나스닥|S&P")}
 PEOPLE_SECTOR = {"SMH": ("Semiconductor",)}   # 인물 발언 기록의 업종 이름(영어) → 우리 업종
 
 
 def target(key, names=None):
-    """대상 열쇠 → 읽는 표 {kind: 시장 · 업종 · 종목, key, names, words}. `us` = 미국 시장 · 분류표(taxonomy)의 업종 · 세부 업종 코드 = 업종 · 그 밖 = 종목.
+    """대상 열쇠 → 읽는 표 {kind: 시장 · 업종 · 종목, key, names, words}. `us` · `kr` = 시장 · 분류표(taxonomy)의 업종 · 세부 업종 코드(한국은 앞에 `KR:`) = 업종 · 그 밖 = 종목(한국은 `005930.KS` 꼴).
     names = 기록이 그 종목을 부르는 이름들(없으면 이름표의 한글 이름) · words = 업종을 가리키는 낱말(분류표 이름 + 방송 업종 낱말표에서 같은 이름으로 가는 낱말)."""
     import taxonomy
+    mk = market_of(key)
     if key in MARKET_WHO:
-        return {"kind": "시장", "key": key, "names": MARKET_WHO[key], "words": ()}
+        return {"kind": "시장", "key": key, "market": mk, "names": MARKET_WHO[key], "words": ()}
     sub = {**{k: v for k, v in taxonomy.SECTORS.items()}, **{k: v[0] for k, v in taxonomy.RECORD_SUBS.items()}}
-    if key in sub:
+    code = key[3:] if key.startswith("KR:") else key
+    if code in sub:
         import media_feed
-        name = sub[key]
-        return {"kind": "업종", "key": key, "names": (name,), "words": tuple(dict.fromkeys([name] + [w for w, g in media_feed.SECTOR_WORDS if g == name]))}
+        name = sub[code]
+        return {"kind": "업종", "key": key, "market": mk, "names": (name,), "words": tuple(dict.fromkeys([name] + [w for w, g in media_feed.SECTOR_WORDS if g == name]))}
+    if names is None and mk == "kr":
+        names = [n for n in [(_ref("kr").get(key) or {}).get("ko")] if n]
     if names is None:
         import design_kit
         names = [n for n in [design_kit.names_label(key)] if n]
-    return {"kind": "종목", "key": key, "names": tuple(names), "words": ()}
+    return {"kind": "종목", "key": key, "market": mk, "names": tuple(names), "words": ()}
+
+
+def _ref(market):
+    """종목 이름표(ref/quick_ref.json)의 그 시장 칸 — {기호: {ko, sector, sub, …}}."""
+    return json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "ref", "quick_ref.json"), encoding="utf-8"))[market]
 
 
 def _stock_names():
@@ -244,7 +263,7 @@ def articles(sym, d0, d1, root=None, names=None):
         if not ds:
             continue
         at = h["publishedAt"]
-        day = trade_day(at[:10] if at[11:19] == "00:00:00" else at)   # 0시 값은 날짜만 아는 것
+        day = trade_day(at[:10] if at[11:19] == "00:00:00" else at, tg["market"])   # 0시 값은 날짜만 아는 것
         if d0 <= day <= d1:
             ev.setdefault((day, h.get("event") or h["title"]), []).append((at, ds, h))
     items = []
@@ -265,15 +284,16 @@ def broadcasts(sym, d0, d1, root=None):
     """방송 주제 기록 가운데 그 대상의 줄 — 종목 = 종목 칸에 있음 · 업종 = 범위가 업종이고 주제 이름에 업종 낱말이 있음 · 시장 = 범위가 시장이고 그 나라.
     같은 거래일 · 같은 쪽에서 주제 이름의 낱말이 둘 이상 겹치면 한 줄. text = 우리 분류가 붙인 주제 이름(subtopic), 나온 때 = 영상이 올라온 시각."""
     tg = target(sym)
-    hit = {"종목": lambda r: sym in (r.get("symbols") or []),
-           "업종": lambda r: r.get("scope") == "sector" and any(w in (r.get("subtopic") or "") for w in tg["words"]),
+    kr = tg["market"] == "kr"
+    hit = {"종목": lambda r: sym.split(".")[0] in (r.get("symbols") or []) if kr else sym in (r.get("symbols") or []),
+           "업종": lambda r: r.get("scope") == "sector" and any(w in (r.get("subtopic") or "") for w in tg["words"]) and (not kr or (r.get("country") or "").lower() == "kr"),
            "시장": lambda r: r.get("scope") == "market" and (r.get("country") or "").lower() == tg["key"]}[tg["kind"]]
     items = []
     for y in sorted({d0[:4], d1[:4]}):
         for r in state_git.jsonl(MEDIA.format(y=y), root):
             if not r.get("published") or not hit(r):
                 continue
-            day = trade_day(r["published"])
+            day = trade_day(r["published"], tg["market"])
             if d0 <= day <= d1:
                 items.append({"day": day, "name": r.get("subtopic") or r.get("title") or "", "at": r["published"], "dir": DIR.get(r.get("stance")), "r": r})
     out = []
@@ -299,7 +319,7 @@ def members(key):
     tg = target(key)
     if tg["kind"] != "업종":
         return []
-    us = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "ref", "quick_ref.json"), encoding="utf-8"))["us"]
+    us = _ref(tg["market"])
     more = MORE_MEMBER.get(key, {})
     names = (tg["names"][0],) + tuple(more.get("subs", ()))
     return sorted({s for s, v in us.items() if (v.get("sub") in names or v.get("sector") in names) and s not in NOT_MEMBER.get(key, ())} | set(more.get("syms", ())))
@@ -308,11 +328,11 @@ def members(key):
 def sector_of(sym):
     """종목 → 그 종목이 든 업종 열쇠들(세부 업종 먼저). 분류표에 열쇠가 있는 것만."""
     import taxonomy
-    us = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "ref", "quick_ref.json"), encoding="utf-8"))["us"]
-    v = us.get(sym) or {}
+    mk = market_of(sym)
+    v = _ref(mk).get(sym) or {}
     sub = {name[0]: k for k, name in taxonomy.RECORD_SUBS.items()}
     sec = {name: k for k, name in taxonomy.SECTORS.items()}
-    return [k for k in (sub.get(v.get("sub")), sec.get(v.get("sector"))) if k]
+    return [("KR:" if mk == "kr" else "") + k for k in (sub.get(v.get("sub")), sec.get(v.get("sector"))) if k]
 
 
 # 그날 값(시장) — 기록 이름 → (카드 라벨, 재료 줄, 값이 오르면 어느 쪽, 받는 날 읽는 법). 방향 = 재료 지도 8절의 상식 규칙. 없는 이름(지수 · 변동성 = 가격 그 자체, 분기 자금 순환)은 읽지 않는다.
@@ -399,10 +419,15 @@ STATE_KEYS = {"sector_flow": ("수급", "C⑩-2", "업종"), "biz_work": ("경�
               "revenue": ("실적", "A1-4", "종목")}   # 종목 카드 판정 가운데 일어난 일로 읽을 것 — (카드 라벨, 재료 줄, 어느 층의 값인가). 공매도 · 이익 예상은 값 기록에서 읽는다
 
 
+KR_STATE_MORE = {"bsi": ("경제 지표", "B3-2a", "업종"), "eps": ("증권사", "C④", "종목")}   # 한국 종목 판정에서 더 읽는 줄(업계 경기 · 이익 예상 변화) — 미국은 이익 예상을 값 기록에서 읽는다
+
+
 def states(key, d0, d1, root=None):
     """종목 카드 판정 기록에서 판정 낱말이 바뀐 날 — 종목 = 그 종목의 줄(업계 줄은 layer `업종`) · 업종 = 소속 종목 하나의 업계 줄(업계 줄은 소속 종목이 모두 같다). 방향 = 판정 방향(지도 8절 다섯째 갈래)."""
     tg = target(key)
-    recs = [r for y in sorted({d0[:4], d1[:4]}) for r in state_git.jsonl(RADAR + f"verdicts/{y}.jsonl", root)]
+    kr = tg["market"] == "kr"
+    keys = {**STATE_KEYS, **KR_STATE_MORE} if kr else STATE_KEYS
+    recs = [r for y in sorted({d0[:4], d1[:4]}) for r in state_git.jsonl((KR_RECORDS if kr else RADAR) + f"verdicts/{y}.jsonl", root)]
     have = {r.get("sym") for r in recs}
     sym = key if tg["kind"] == "종목" else next((m for m in members(key) if m in have), None) if tg["kind"] == "업종" else None
     if not sym:
@@ -411,16 +436,17 @@ def states(key, d0, d1, root=None):
     for _ in (1,):
         for r in recs:
             k = str(r.get("id", "")).split("/")[-1]
-            if r.get("sym") != sym or k not in STATE_KEYS or str(r.get("id")).count("/") != 1:
+            if r.get("sym") != sym or k not in keys or str(r.get("id")).count("/") != 1:
                 continue
-            label, line, layer = STATE_KEYS[k]
+            label, line, layer = keys[k]
             prev, last[k] = last.get(k), r.get("state")
             if tg["kind"] == "업종" and layer != "업종":
                 continue
-            day = trade_day(_seen(r["date"]))
+            at = (r.get("as_of") or r["date"]) if kr else _seen(r["date"])   # 한국 판정 = 장 마감 뒤 그날 값으로 적는다(as_of) · 미국 = 우리가 적은 아침
+            day = trade_day(at, tg["market"])
             if prev is not None and prev != r.get("state") and d0 <= day <= d1:
                 dr, how = mm.verdict_dir(r)
-                out.append({"kind": label, "sym": key, "at": _seen(r["date"]), "day": day, "text": f"{r.get('card')} {prev} → {r.get('state')}", "dir": dr, "how": "판정 방향", "id": f"state/{sym}/{k}/{r['date']}",
+                out.append({"kind": label, "sym": key, "at": at, "day": day, "text": f"{r.get('card')} {prev} → {r.get('state')}", "dir": dr, "how": "판정 방향", "id": f"state/{sym}/{k}/{r['date']}",
                             "line": line, "rec": k, "card": r.get("card"), "now": r.get("state"), "prev": prev, "layer": layer if layer != tg["kind"] else None, "value": r.get("value")})
     return out
 
@@ -485,26 +511,76 @@ KR_DIR = {"상승 쪽": "▲", "하락 쪽": "▼"}
 
 
 def kr_brokers(key, d0, d1, root=None):
-    """한국 증권사 리포트의 주장 기록 가운데 미국 종목을 짚은 줄(종목 칸이 그 종목) — 리포트 날짜만 안다. 업종 · 시장은 종목 칸이 없어 못 가린다."""
-    if target(key)["kind"] != "종목":
+    """한국 증권사 리포트의 주장 기록 가운데 그 종목을 짚은 줄(종목 칸이 그 종목 — 미국 · 한국) · 한국 업종은 종목 칸이 없는 산업 리포트 가운데 업종 칸에 업종 낱말이 든 줄. 리포트 날짜만 안다. 시장 · 미국 업종은 못 가린다."""
+    tg = target(key)
+    mk, code = tg["market"], key.split(".")[0]
+    if tg["kind"] == "시장" or (tg["kind"] == "업종" and mk == "us"):
         return []
+    mine = (lambda r: r.get("stock_code") == code) if tg["kind"] == "종목" else (lambda r: not r.get("stock_code") and any(w in (r.get("sector") or "") for w in tg["words"]))
     out = []
     for i, r in enumerate(_rows(KR_BROKER, d0, d1, root)):
-        day = trade_day(r.get("date"))
-        if r.get("market") == "us" and r.get("stock_code") == key and day and d0 <= day <= d1 and r.get("point"):
+        day = trade_day(r.get("date"), mk)
+        if r.get("market") == mk and mine(r) and day and d0 <= day <= d1 and r.get("point"):
             out.append({"kind": "증권사", "sym": key, "at": r["date"], "day": day, "text": f"{r.get('broker')} · {r['point']}", "dir": KR_DIR.get(r.get("dir")), "how": r.get("tag"), "id": f"claim/{r.get('key')}/{i}",
                         "rec": "한국 증권사 리포트", "firm": r.get("broker")})
     return out
 
 
 
+def kr_disclosures(key, d0, d1, root=None):
+    """한국 공시(접수 줄 + 원문 읽기) 가운데 그 종목의 줄 — 방향 = 원문 읽기의 방향, 없으면 공시 이름 대응표(material_map.kr_title_dir). 접수 날짜만 안다."""
+    tg = target(key)
+    if tg["kind"] != "종목" or tg["market"] != "kr":
+        return []
+    code, docs, out, seen = key.split(".")[0], {}, [], set()
+    for r in _rows(KR_FILINGS, d0, d1, root, name="disclosure_docs"):
+        if r.get("code") == code and r.get("dir") in ("▲", "▼"):
+            docs[r["id"]] = r["dir"]
+    for r in _rows(KR_FILINGS, d0, d1, root, name="disclosures"):
+        day = trade_day(r.get("date"), "kr")
+        if r.get("code") != code or r["id"] in seen or not day or not (d0 <= day <= d1):
+            continue
+        seen.add(r["id"])
+        dr, how = (docs[r["id"]], "원문 읽기") if r["id"] in docs else mm.kr_title_dir(r.get("title") or "")
+        out.append({"kind": "공시", "sym": key, "at": r["date"], "day": day, "text": r.get("title") or "", "dir": dr if dr in ("▲", "▼") else None, "how": how, "id": r["id"], "rec": "kr", "filer": r.get("filer")})
+    return out
+
+
+KR_FLOW = {"flows/daily/foreign_kospi": "코스피", "flows/daily/foreign_kosdaq": "코스닥"}
+
+
+def kr_values(key, d0, d1, root=None):
+    """한국 시장의 그날 값 기록 — 외국인 순매수(코스피 · 코스닥)의 부호가 바뀐 날 · 기준금리가 바뀐 날. 날마다의 값 목록을 통째로 적는 기록이라 가장 늦게 적은 줄 하나를 읽는다.
+    방향 = 외국인이 순매수로 돌면 ▲ · 순매도로 돌면 ▼(시안 — 지도의 순유입 규칙 C⑩-2 를 빌림). 기준금리는 예상 대비 기록이 없어 방향 없음."""
+    if target(key) != target("kr"):
+        return []
+    last = {}
+    for r in _rows(KR_RECORDS + "values/kr/{ym}.jsonl", d0, d1, root):
+        if r.get("id") in KR_FLOW or r.get("id") == "flows/more_d/base_rate":
+            last[r["id"]] = r
+    out = []
+    for rid, r in last.items():
+        vs = [x for x in r.get("v") or [] if x.get("v") is not None]
+        for a, b in zip(vs, vs[1:]):
+            if not (d0 <= b["day"] <= d1) or mc.session("kr", b["day"]) is None:
+                continue
+            if rid in KR_FLOW and (a["v"] > 0) != (b["v"] > 0):
+                out.append({"kind": "수급", "sym": key, "at": b["day"], "day": b["day"], "text": f'외국인 {KR_FLOW[rid]} 순매수 {a["v"]} → {b["v"]}', "dir": "▲" if b["v"] > 0 else "▼", "how": "값 변화", "id": f'{rid}/{b["day"]}',
+                            "line": "C⑧", "rec": "kr/foreign", "where": KR_FLOW[rid], "now": b["v"], "prev": a["v"]})
+            elif rid not in KR_FLOW and a["v"] != b["v"]:
+                out.append({"kind": "증시 데이터", "sym": key, "at": b["day"], "day": b["day"], "text": f'한국 기준금리 {a["v"]} → {b["v"]}', "dir": None, "how": VALUE_WHY["B2-2"], "id": f'{rid}/{b["day"]}',
+                            "line": "B2-2", "rec": "kr/base_rate", "now": b["v"], "prev": a["v"]})
+    return out
+
+
+KR_READERS = ("articles", "broadcasts", "kr_brokers", "kr_disclosures", "kr_values", "states")
 READERS = ("verdicts", "disclosures", "brokers", "people", "articles", "broadcasts", "us_news", "values", "flows", "stock_values", "states", "kr_brokers")
 
 
 def rows(sym, d0, d1, root=None):
     """그 대상 · 기간의 재료 줄 전부(판정 · 공시 · 증권사 · 발언 · 뉴스 · 방송 · 미국 뉴스 분류 · 그날 값 · 돈의 흐름 · 종목 값 · 종목 판정 · 한국 증권사 리포트) — 거래일 · 나온 때 순."""
     out = []
-    for name in READERS:
+    for name in (KR_READERS if market_of(sym) == "kr" else READERS):
         out += globals()[name](sym, d0, d1, root)
     return sorted(out, key=lambda r: (r["day"], _utc(r["at"])))
 
@@ -526,15 +602,17 @@ def layered(key, d0, d1, root=None, down=False):
     down = 아래층 줄도: 업종 카드에 소속 종목의 줄(layer `소속 종목`) · 시장 카드에 시가총액 상위 종목의 공시 · 증권사 줄(layer `대형주`). 자기 층 줄 가운데 이미 layer 가 붙은 것(종목 판정의 업계 줄)은 그대로."""
     tg = target(key)
     out = rows(key, d0, d1, root)
-    ups = [(k, "업종") for k in sector_of(key)[:1]] + [("us", "시장")] if tg["kind"] == "종목" else [("us", "시장")] if tg["kind"] == "업종" else []
+    mk = tg["market"]
+    ups = [(k, "업종") for k in sector_of(key)[:1]] + [(mk, "시장")] if tg["kind"] == "종목" else [(mk, "시장")] if tg["kind"] == "업종" else []
     if down and tg["kind"] == "업종":
         ups += [(m, "소속 종목") for m in members(key)]
-    if down and tg["kind"] == "시장":
+    if down and tg["kind"] == "시장" and mk == "us":   # 한국은 시가총액 상위 기록을 아직 읽지 않는다
         ups += [(m, "대형주") for m in big(d1, root)]
     have = {r["id"] for r in out}
+    mine = {(r.get("rec"), r["day"]) for r in out if r.get("layer")}   # 자기 줄에 이미 실린 업계 판정(종목 판정의 업계 줄) — 업종 층에서 같은 것을 또 싣지 않는다
     for k, layer in ups:
         for r in rows(k, d0, d1, root):
-            if r["kind"] == "판정" or r["id"] in have or (LAYER_KINDS[layer] and r["kind"] not in LAYER_KINDS[layer]):
+            if r["kind"] == "판정" or r["id"] in have or (r.get("rec"), r["day"]) in mine or (LAYER_KINDS[layer] and r["kind"] not in LAYER_KINDS[layer]):
                 continue
             have.add(r["id"])
             out.append({**r, "layer": r.get("layer") or layer, "from": k})
@@ -542,7 +620,6 @@ def layered(key, d0, d1, root=None, down=False):
 
 
 CALENDAR = "state/nvda-state:experiments/nvda-report/output/state/calendar.jsonl"
-KST = ZoneInfo("Asia/Seoul")
 PLAN = {   # 일정 기록의 종류 → (독자 이름, 같은 일을 말하는 낱말, 뉴욕 발표 시각)
     "CPI": ("미국 소비자물가 발표", r"소비자물가|CPI", (8, 30)),
     "PCE": ("미국 개인소비지출 물가 발표", r"PCE|개인소비지출", (8, 30)),
@@ -616,11 +693,13 @@ def next_plan(r, cal, names):
     return [f'{names.get(hit["sym"], hit["sym"])} {hit["name"]}' if hit["kind"] == "EARNINGS" else hit["name"], _md(hit["at"]), 2]
 
 
-def bill_steps(rs):
+def bill_steps(rs, more=()):
     """미국 법안 절차 — 기간 안 글 줄(뉴스 · 방송) 가운데 법안이 통과 · 서명 · 시행됐다는 줄을 같은 법안끼리(낱말 둘 이상 겹침) 잇고, 줄마다 그날까지의 단계 [[이름, 한국 날짜, 0 · 1(그날까지 가장 늦은 단계)], …, [다음 절차, "", 0]] 를 돌려준다 → {줄 id: 단계}.
-    다음 절차 = 한 원만 통과면 다른 원 통과 · 두 원 통과면 대통령 서명 · 서명 뒤면 시행. 단계가 하나뿐이고 다음 절차도 모르면 붙이지 않는다. 기간 앞에 지난 단계는 모른다."""
+    다음 절차 = 한 원만 통과면 다른 원 통과 · 두 원 통과면 대통령 서명 · 서명 뒤면 시행. 단계가 하나뿐이고 다음 절차도 모르면 붙이지 않는다. 기간 앞에 지난 단계는 모른다.
+    more = 단계를 세는 데만 쓰는 다른 대상의 줄(한국 카드가 미국 법안의 뒤 단계를 놓치지 않게) — 답은 rs 의 줄에만 붙인다."""
     threads = []
-    for r in sorted((r for r in rs if r["kind"] in ("뉴스", "방송")), key=lambda r: _utc(r["at"])):
+    mine = {r["id"] for r in rs}
+    for r in sorted((r for r in list(rs) + list(more) if r["kind"] in ("뉴스", "방송")), key=lambda r: _utc(r["at"])):
         text = r["text"]
         if not BILL["is"].search(text) or BILL["not"].search(text):
             continue
@@ -642,6 +721,8 @@ def bill_steps(rs):
         if not first:
             continue
         for r, _ in th["rows"]:
+            if r["id"] not in mine:
+                continue
             seen = sorted((n for n, f in first.items() if _utc(f["at"]) <= _utc(r["at"]) or f["day"] <= r["day"]), key=lambda n: _utc(first[n]["at"]))
             if not seen:
                 continue
@@ -658,7 +739,9 @@ def with_steps(rs, root=None):
     cal = plans(root)
     us = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "ref", "quick_ref.json"), encoding="utf-8"))["us"]
     names = {p["sym"]: (us.get(p["sym"]) or {}).get("ko") or PLAN_NAME_MORE.get(p["sym"], p["sym"]) for p in cal if p["kind"] == "EARNINGS"}
-    bills = bill_steps(rs)
+    keys = {market_of(r.get("from") or r["sym"]) for r in rs}
+    more = [r for k in ("us", "SMH") for f in (articles, broadcasts, us_news) for r in f(k, min(r["day"] for r in rs), max(r["day"] for r in rs), root)] if rs and "kr" in keys else []   # 미국 법안의 단계는 미국 줄에서 센다
+    bills = bill_steps(rs, more)
     for r in rs:
         st = bills.get(r["id"]) or [p for p in [next_plan(r, cal, names)] if p]
         if st:

@@ -4,7 +4,7 @@
 답 = 원인이 명확한 날은 그 원인(카드 색 = 방향), 아니면 `상승 n · 하락 n`(회색 카드). 명확 여부는 판정 기록부(records/cause/us)에서 읽는다(ledger_clear — 재료 장부 읽기 cause_ledger).
 지금 읽는 꼴 = 종목 줄의 `명확 · 실적` + 예상 대비 방향. 지수의 발표 일정 `명확`은 기사 확인이 붙기 전이라 답으로 쓰지 않는다.
 `ledger: [첫날, 끝날]` 이 있는 카드(마이크론 · 자빌 · 엔비디아 · 크라우드스트라이크 7일)는 요인 줄도 장부에서만 만든다(ledger_rows — 공시 · 증권사 · 발언 줄의 문장 틀 시안).
-`records: [첫날, 끝날]` · `key` 가 있는 카드(미국 증시 · 반도체 · 엔비디아 `기록에서만`)는 층 합친 장부 줄(cause_ledger.layered)에서 요인 줄을 만든다(record_rows — 쪽마다 5줄만 펼치고 나머지는 팝업). 단계 줄 = cause_ledger.with_steps(법안 절차 · 뒤에 오는 가장 가까운 일정).
+`records: [첫날, 끝날]` · `key` 가 있는 카드(미국 증시 · 반도체 · 엔비디아 · 코스피 · 한국 반도체 · 삼성전자 `기록에서만`)는 층 합친 장부 줄(cause_ledger.layered)에서 요인 줄을 만든다(record_rows — 쪽마다 5줄만 펼치고 나머지는 팝업). 단계 줄 = cause_ledger.with_steps(법안 절차 · 뒤에 오는 가장 가까운 일정).
 `members` 가 있는 카드(반도체 7일)는 소속 종목들의 공시 · 증권사 줄을 모은다(member_rows). `kr` 이 있는 카드(삼성전자 · 현대차 7일)는 한국 기사 제목 기록에서 읽는다(kr_card_rows). 나머지 카드의
 재료 = 쌓인 기록(뉴스 · 방송 · 발언 · 증권사 · 공시 · 경제 지표 · 수급 · 증시 데이터)에서 상승 · 하락 방향이 붙은 것을 손으로 고름(mock_cause_card.json) — 줄 = [방향, 가장 먼저 나온 때, 문장, {출처, 단계}].
 그날 미국 장 마감 전에 알려진 것만, 시간순. 같은 사건은 한 줄로 합치고 출처만 나란히.
@@ -297,6 +297,7 @@ OPEN_N = 5
 TALK_KINDS = ("뉴스", "방송", "발언")   # 서로 다른 기록의 줄을 한 줄로 합치는 것은 글 줄끼리만 — 값 · 공시 · 증권사 줄은 합치지 않는다
 GENERIC = {"AI", "반도체", "미국", "중국", "한국", "전망", "발표", "시장", "증시", "투자", "기업", "우려", "확대", "상승", "하락", "관련", "영향", "가능성", "분석", "글로벌", "경제", "성장", "실적", "주식", "업계", "기대", "강화", "지속", "내년", "올해", "정부", "트럼프"}   # 어느 일에나 나오는 낱말 — 같은 일인지 견줄 때 세지 않는다
 LAYER_PILL = {"시장": "시장", "업종": "업종"}
+KR_MARKET_TALK = re.compile(r"핫스탁|프리마켓|장 초반|상승 출발|하락 출발|시총|마감|개장|\d+선|시황|(하락|상승|반등|약세|강세|강보합|약보합)$")   # 한국 시장 카드 — 지수 이름은 대상 그 자체라 빼지 않고, 장 모습을 적은 줄만 뺀다
 
 
 def _num(v):
@@ -322,7 +323,11 @@ def value_text(r, name):
     if rec == "eps":
         pct = now / prev * 100 - 100
         return f"{name} 이익 예상 {abs(pct):.1f}% {'상향' if pct > 0 else '하향'}"
-    if rec in LG.STATE_KEYS:
+    if rec == "kr/foreign":
+        return f"외국인, {r['where']}에서 {'순매도에서 순매수로' if now > 0 else '순매수에서 순매도로'} 전환"
+    if rec == "kr/base_rate":
+        return f"한국 기준금리 {_num(prev)}% → {_num(now)}%로 {'인상' if now > prev else '인하'}"
+    if rec in LG.STATE_KEYS or rec in LG.KR_STATE_MORE:
         return f"{(r.get('card') or '').rstrip('?')}: {prev} → {now}"
     u = UNIT.get(rec, "")
     return f"{VALUE_NAME.get(rec, rec)} {_num(prev)}{u} → {_num(now)}{u}로 {'상승' if now > prev else '하락'}"
@@ -355,7 +360,7 @@ def record_rows(rs, key, name, en, ko, names, th=None):
         if kind in ("뉴스", "방송"):
             if not k and r.get("how") == "갈림":
                 k = "flat"
-            if r.get("line") in ("B1", "N6", "재료 아님") or K.PRICE.search(r["text"]) or KR.TALK.search(r["text"]):
+            if r.get("line") in ("B1", "N6", "재료 아님") or K.PRICE.search(r["text"]) or (KR_MARKET_TALK if key == "kr" else KR.TALK).search(r["text"]):
                 continue
             text, n = r["text"], len(r.get("outlets") or r.get("channels") or [])
             if kind == "방송" and any(w in text for w in BROKER_WORDS):
@@ -366,6 +371,10 @@ def record_rows(rs, key, name, en, ko, names, th=None):
                 continue
             said.add((r["speaker"], k))
             text, n = h, 1
+        elif kind == "공시" and r.get("rec") == "kr":   # 한국 공시 = 공시 이름 그대로, 방향이 붙은 것만
+            text, n = (r["text"] if own(r) else f"{who(r)} · {r['text']}") if k else None, 1
+        elif kind == "증권사" and r.get("rec") in LG.KR_STATE_MORE:
+            k, text, n = k or "flat", value_text(r, who(r)), 1
         elif kind == "증권사" and r.get("rec") == "eps":
             text, n = value_text(r, who(r)), 1
         elif kind == "증권사" and r.get("rec"):
@@ -377,8 +386,9 @@ def record_rows(rs, key, name, en, ko, names, th=None):
         if k and text:
             t = (th or {}).get(f'{r["day"]}|{text}') or {}   # AI 가 이은 일 — 같은 날 · 같은 쪽 · 같은 일은 한 줄로, 단계는 절차표 · 일정이 없을 때만
             cands.append({"k": k, "at": LG._utc(r["at"]), "when": kst(r["at"]), "text": text, "lab": lab, "own": own(r), "layer": r.get("layer"), "n": n, "talk": kind in TALK_KINDS, "steps": r.get("steps") or t.get("steps"), "story": t.get("story"), "span": t.get("span") or 0})
-    for sym in dict.fromkeys(r.get("from") or r["sym"] for r in rs if r["kind"] in ("공시", "판정")):   # 공시 · 실적 = 종목마다 ledger_rows 의 틀
-        mine = [r for r in rs if (r.get("from") or r["sym"]) == sym and r["kind"] in ("공시", "판정")]
+    us_rs = [r for r in rs if r["kind"] in ("공시", "판정") and r.get("rec") != "kr"]
+    for sym in dict.fromkeys(r.get("from") or r["sym"] for r in us_rs):   # 미국 공시 · 실적 = 종목마다 ledger_rows 의 틀
+        mine = [r for r in us_rs if (r.get("from") or r["sym"]) == sym]
         layer = next((r.get("layer") for r in mine), None)
         for k, when, t, ext in ledger_rows(sym, None, names.get(sym, sym), "", {}, rs=mine):
             if "(약 0만 달러)" not in t:
@@ -402,17 +412,18 @@ def record_rows(rs, key, name, en, ko, names, th=None):
 def record_days(key, sym, d0, d1, name, en, down=False):
     """기록에서만 만드는 카드의 날 목록(최신 먼저) — key = 장부의 대상 열쇠(us · 업종 코드 · 종목), sym = 등락을 읽는 야후 기호."""
     import yfinance as yf
-    px = yf.download(sym, start=MC.add_sessions("us", d0, -3), end=(dt.date.fromisoformat(d1) + dt.timedelta(days=3)).isoformat(), progress=False, auto_adjust=False)["Close"].squeeze()
+    mk = LG.market_of(key)
+    px = yf.download(sym, start=MC.add_sessions(mk, d0, -3), end=(dt.date.fromisoformat(d1) + dt.timedelta(days=3)).isoformat(), progress=False, auto_adjust=False)["Close"].squeeze()
     ret = (px.pct_change() * 100).round(2)
-    us = json.load(open(os.path.join(EXP, "ref", "quick_ref.json"), encoding="utf-8"))["us"]
-    names = {**{s: v.get("ko") or s for s, v in us.items()}, **NAME_MORE, "us": "S&P 500", key: name}
+    us = json.load(open(os.path.join(EXP, "ref", "quick_ref.json"), encoding="utf-8"))[mk]
+    names = {**{s: v.get("ko") or s for s, v in us.items()}, **NAME_MORE, "us": "S&P 500", "kr": "코스피", **{k: LG.target(k)["names"][0] for k in LG.sector_of(key)[:1]}, key: name}
     ko = headlines_ko((dt.date.fromisoformat(d0) - dt.timedelta(days=2)).isoformat())
     rs, th = LG.with_steps(LG.layered(key, d0, d1, down=down)), threads(key)
-    days, d = [], MC.on_or_before("us", d1)
+    days, d = [], MC.on_or_before(mk, d1)
     while d >= d0:
-        lab = dt.date.fromisoformat(d) + dt.timedelta(days=1)
+        lab = dt.date.fromisoformat(d) + dt.timedelta(days=1 if mk == "us" else 0)   # 미국 거래일은 한국 날짜로 다음 날 새벽 마감
         days.append({"day": d, "label": f"{lab.month}.{lab.day:02d}", "ret": float(ret.loc[d]), "rows": record_rows([r for r in rs if r["day"] == d], key, name, en, ko, names, th), "fold": True})
-        d = MC.prev_session("us", d)
+        d = MC.prev_session(mk, d)
     return days
 
 
