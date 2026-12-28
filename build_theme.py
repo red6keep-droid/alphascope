@@ -36,6 +36,7 @@ SEARCH_JS = "experiments/site-search/search.js"
 # PC 화면(901 이상) 배치 — 오른쪽 메뉴 · 본문 840 · 홈 두 칸 · 공유 버튼 제목 줄 등. 원본은 목업(experiments/home-split/mock_pc_sidebar.py)과 같은 파일, 테마 CSS · JS 맨 끝에 붙는다
 PC_LAYOUT_CSS = "experiments/home-split/pc-layout.css"
 PC_LAYOUT_JS = "experiments/home-split/pc-layout.js"
+INVEST_BAR_JS = "experiments/my-stocks/invest_bar.js"   # 종목 페이지 아래 모의투자 줄
 TARGET = "index.html"
 PREVIEW_TARGET = "preview.html"
 
@@ -1086,6 +1087,7 @@ __SEARCH_JS__
     <script>
       //<![CDATA[
 __PC_LAYOUT_JS__
+__INVEST_BAR_JS__
       //]]>
     </script>
   </body>
@@ -1356,6 +1358,7 @@ def build_theme(parts, check=False):
         sys.exit("[build_theme] PC 배치 CSS/JS 안에 ']]>' — CDATA 가 끊긴다")
     out = out.replace("__PC_LAYOUT_CSS__", pc_css)
     out = out.replace("__PC_LAYOUT_JS__", indent(pc_js, 6))
+    out = out.replace("__INVEST_BAR_JS__", indent(io.open(INVEST_BAR_JS, encoding="utf-8").read().strip(), 6))
 
     out = out.replace("__NF_FIREBASE_KEY__", firebase_web_key())
     # 남은 플레이스홀더 확인

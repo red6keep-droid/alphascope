@@ -15,7 +15,7 @@ import sys
 import publish_invest_page as P
 
 NAME = "invest-order.js"
-KEYS = ("x", "clock", "why", "rate", "cal", "dot")
+KEYS = ("x", "clock", "why", "rate", "cal", "dot", "orderTip")
 
 
 def bundle(mock=False):
