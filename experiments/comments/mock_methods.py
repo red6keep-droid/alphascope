@@ -35,7 +35,11 @@ CSS = """<style>
 .pc-text h2,.pc-text h2 span{word-break:keep-all !important;}   /* 소제목도 낱말 단위 */
 .pc-one .pc-text h2{align-items:flex-start !important;}   /* 소제목이 두 줄이면 아이콘은 첫 줄 가운데 — 아이콘 칸 36 에 첫 줄을 맞춤(한 줄일 때 높이는 그대로) */
 .pc-one .pc-text h2 > span[aria-hidden] + span{margin-top:calc((36px - 1lh) / 2);}
-.pc-text h2 img[width="43"]{position:relative;top:-3px;}   /* 막대 그래프 소제목 아이콘(43px)만 3px 위로 — 글자보다 내려가 보임 */
+.pc-one .pc-text h2{gap:10px !important;}   /* 아이콘 크기(36 ~ 44)와 상관없이 칸 36 + 사이 10 — 소제목 첫 글자가 모두 같은 세로선 */
+.pc-one .pc-text h2 > span[aria-hidden]{width:36px !important;}
+.pc-one .pc-text h2 img{flex:none;max-width:none !important;position:relative;top:-1px;}   /* 칸이 아니라 보이는 그림을 첫 줄 글자의 가운데에 */
+.pc-one .pc-text h2 img[width="42"]{top:-5px;}   /* 클립보드 = 그림 위쪽이 비어 처져 보임 */
+.pc-one .pc-text h2 img[width="43"]{top:-2px;}   /* 막대 그래프 */
 .pc-one [data-course-char]{flex-direction:row-reverse;}   /* 캐릭터 = 오른쪽 */
 .pc-one [data-course-char] > span:last-child{padding-left:8px;}
 .pc-text p,.pm-cr p,.mc-c span{word-break:normal !important;}   /* 본문 · 규칙 카드 · 그래프 설명 = 글자 단위 줄바꿈 */
