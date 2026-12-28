@@ -295,6 +295,8 @@ UNIT = {"fred/hy_spread": "%p", "fred/ig_spread": "%p", "fred/baa_10y": "%p", "m
 BROKER_WORDS = tuple(sorted(set(BN.KO.values()) | {"JP모건", "시티", "씨티", "모건스탠리", "골드만삭스", "시포트", "웰스파고", "뱅크오브아메리카", "UBS", "바클레이즈", "도이체방크", "제프리스", "에버코어", "번스타인"}, key=len, reverse=True))
 LABELS = ["공시", "뉴스", "방송", "발언", "증권사", "수급", "경제 지표", "증시 데이터", "실적"]
 OPEN_N = 5
+DATA_N = 2   # 펼친 OPEN_N 줄 가운데 데이터 줄(글 줄이 아닌 것) 몫 — 한 곳에서만 나오는 값 줄이 뉴스 줄에 밀려 `모두 보기` 안에만 남지 않게
+LABEL_RANK = ["실적", "공시", "경제 지표", "수급", "증권사", "증시 데이터", "뉴스", "발언", "방송"]   # 라벨의 앞뒤(시안 · 상식 기준 — 가격으로 잰 힘이 아니다): 회사 · 나라가 낸 숫자와 문서 → 돈의 움직임 → 전문가 의견 → 시장 값 → 보도 · 말. 데이터 줄의 차례 · 팝업 탭의 차례
 TALK_KINDS = ("뉴스", "방송", "발언")   # 서로 다른 기록의 줄을 한 줄로 합치는 것은 글 줄끼리만 — 값 · 공시 · 증권사 줄은 합치지 않는다
 GENERIC = {"AI", "반도체", "미국", "중국", "한국", "전망", "발표", "시장", "증시", "투자", "기업", "우려", "확대", "상승", "하락", "관련", "영향", "가능성", "분석", "글로벌", "경제", "성장", "실적", "주식", "업계", "기대", "강화", "지속", "내년", "올해", "정부", "트럼프"}   # 어느 일에나 나오는 낱말 — 같은 일인지 견줄 때 세지 않는다
 LAYER_PILL = {"시장": "시장", "업종": "업종"}
@@ -407,7 +409,7 @@ def record_rows(rs, key, name, en, ko, names, th=None):
         if c.get("steps") and len(c["steps"]) >= len(g.get("steps") or []):   # 합친 줄의 단계 = 가장 멀리 간 것
             g["steps"] = c["steps"]
     groups.sort(key=lambda g: (not g["own"], -(g.get("span") or 0) if th and (g.get("span") or 0) > 1 else 0, -len(g["lab"]), -g["n"], g["when"]), reverse=False)
-    return [[g["k"], g["when"], g["text"], {"src": g["lab"] + ([LAYER_PILL[g["layer"]]] if not g["own"] and g["layer"] in LAYER_PILL else []), "n": g["n"], **({"steps": g["steps"]} if g.get("steps") else {})}] for g in groups]
+    return [[g["k"], g["when"], g["text"], {"src": g["lab"] + ([LAYER_PILL[g["layer"]]] if not g["own"] and g["layer"] in LAYER_PILL else []), "n": g["n"], "own": g["own"], **({"steps": g["steps"]} if g.get("steps") else {})}] for g in groups]
 
 
 def record_days(key, sym, d0, d1, name, en, down=False):
@@ -428,14 +430,42 @@ def record_days(key, sym, d0, d1, name, en, down=False):
     return days
 
 
+def _labs(r):
+    return [x for x in LABEL_RANK if x in r[3]["src"]]
+
+
+def by_label(rs):
+    """한 쪽의 줄 차례 — 데이터 줄(글 라벨 뉴스 · 방송 · 발언이 없는 줄)은 자기 층 먼저 → LABEL_RANK 차례, 글 줄은 record_rows 의 차례 그대로.
+    앞 OPEN_N 줄 = 데이터 줄 DATA_N + 글 줄(한쪽이 모자라면 다른 쪽으로 채움), 데이터 줄이 앞. 나머지도 데이터 줄 → 글 줄."""
+    data = sorted((r for r in rs if not set(r[3]["src"]) & set(TALK_KINDS)), key=lambda r: (not r[3].get("own", True), LABEL_RANK.index(_labs(r)[0]) if _labs(r) else 99))
+    talk = [r for r in rs if set(r[3]["src"]) & set(TALK_KINDS)]
+    nd = min(len(data), max(DATA_N, OPEN_N - len(talk)))
+    nt = min(len(talk), OPEN_N - nd)
+    return data[:nd] + talk[:nt] + data[nd:] + talk[nt:]
+
+
+def pop_tabs(rs):
+    """팝업 맨 위 라벨 탭 — `전체` + 그 쪽 줄에 있는 라벨(LABEL_RANK 차례 · 건수). 뉴스 탭 분야 칩과 같은 꼴(하나로 이은 둥근 박스 · 선택 = 굵은 검정 + 1px 검정 외곽선). 라벨이 하나뿐이면 탭 없음.
+    여러 라벨이 붙은 줄은 그 라벨 탭마다 나온다. 누르기 = POP_JS."""
+    tabs = [("전체", len(rs))] + [(x, n) for x in LABEL_RANK if (n := sum(x in r[3]["src"] for r in rs))]
+    if len(tabs) < 3:
+        return ""
+    last = len(tabs) - 1
+    css = lambda i: (f"flex:1 0 auto;padding:6px 14px;margin:0;background:#fff;font:inherit;font-size:{dk.TINY};line-height:{dk.LH_TINY};cursor:pointer;white-space:nowrap;"   # noqa: E731
+                     f"border:1px solid #E2E8F0;{'border-left:0;' if i else ''}border-radius:{'7px' if i == 0 else '0'} {'7px' if i == last else '0'} {'7px' if i == last else '0'} {'7px' if i == 0 else '0'};"
+                     + ("color:#111;font-weight:700;box-shadow:inset 0 0 0 1px #111;" if i == 0 else "color:#333;font-weight:400;"))
+    return (f'<div data-cause-tabs="1" style="position:sticky;top:0;z-index:1;display:flex;overflow-x:auto;margin:0;padding:0 0 {dk.POP_ITEM_GAP}px;background:#fff;-webkit-overflow-scrolling:touch;scrollbar-width:none;">'
+            + "".join(f'<button type="button" data-cause-tab="{dk.esc(x)}" aria-pressed="{"true" if i == 0 else "false"}" style="{css(i)}">{dk.esc(x)} <span style="color:{dk.SUB};font-weight:400;">{n}</span></button>' for i, (x, n) in enumerate(tabs)) + "</div>")
+
+
 def more_pop(key, d, k, rs, title, theme):
     """접어 둔 요인 줄 — `상승 요인 n건 모두 보기` 버튼(카드 안 접기 버튼과 같은 꼴 · 오른쪽 화살표), 누르면 팝업에 그 쪽 요인 전부.
     팝업 제목 = 방향 아이콘 + 그 쪽 색 글씨(`상승 요인` · `하락 요인`), 날짜는 닫기 버튼 앞 작은 글씨 — 제목 꼴 · 날짜는 POP_JS 가 얹는다(테마 팝업은 제목을 글자로만 받는다)."""
     pid = dk.news_pop_id("cause", f'{key}-{d["day"]}-{k}')
     chev = f'<span aria-hidden="true" style="flex:none;display:inline-flex;transform:rotate(-90deg);">{H.CHEV14}</span>'
     head = f'<span style="display:inline-flex;align-items:center;gap:6px;color:{dk.UP if k == "up" else dk.DOWN};">{H.pop_icon(k)}{dk.esc(title)}</span>'
-    lis = "".join(H.art_gap(item(when, t, ext), i) for i, (_, when, t, ext) in enumerate(rs))
-    body = f'<div data-news-pop-body="{dk.esc(pid)}" data-news-pop-title="{dk.esc(title)}" data-pop-head="{html.escape(head, quote=True)}" data-pop-date="{dk.esc(d["label"])}" hidden>{lis}</div>'
+    lis = "".join(f'<div data-labs="|{"|".join(_labs(r))}|">{H.art_gap(item(r[1], r[2], r[3]), 1)}</div>' for r in rs)
+    body = f'<div data-news-pop-body="{dk.esc(pid)}" data-news-pop-title="{dk.esc(title)}" data-pop-head="{html.escape(head, quote=True)}" data-pop-date="{dk.esc(d["label"])}" hidden>{pop_tabs(rs)}{lis}</div>'
     return (f'<div data-news-pop="{dk.esc(pid)}" role="button" tabindex="0" style="cursor:pointer;padding-top:{CD.MORE_GAP_TOP}px;">'
             f'<span style="{dk.emph_more_style(theme)}"><span>{dk.esc(title)} {len(rs)}건 모두 보기</span>{chev}</span>{body}</div>')
 
@@ -445,7 +475,7 @@ def factor_fold(key, d, line, theme):
     from cause_card import factor
     out = ""
     for k, name in SIDES:
-        rs = [r for r in d["rows"] if r[0] == k]
+        rs = by_label([r for r in d["rows"] if r[0] == k])
         col = dk.UP if k == "up" else dk.DOWN
         out += (f'<span style="display:flex;align-items:center;gap:6px;padding:{CD.FLAT_PAD}px 0;margin-top:{CD.ROW_GROUP_GAP if out else 0}px;'
                 f'font-size:{dk.EMPH_Q};line-height:{dk.LH_EMPH_Q};font-weight:700;color:{col};">{H.pop_icon(k)}{name}</span>')
@@ -463,7 +493,12 @@ POP_JS = ("<script>document.addEventListener('click',function(e){var a=e.target.
           "if(src.getAttribute('data-pop-head'))t.innerHTML=src.getAttribute('data-pop-head');"
           "var d=src.getAttribute('data-pop-date');if(d){var s=document.createElement('span');s.setAttribute('data-pop-date-el','1');s.textContent=d;"
           f"s.style.cssText='position:absolute;top:12px;right:52px;height:32px;line-height:32px;font-size:{dk.TINY};color:{dk.SUB};white-space:nowrap;';"
-          "h.appendChild(s);h.style.paddingRight='104px';}},0);},true);</script>")
+          "h.appendChild(s);h.style.paddingRight='104px';}},0);},true);"
+          # 라벨 탭 — 누른 탭의 라벨이 붙은 줄만 보이고(`전체` = 모두), 선택 꼴(굵은 검정 + 1px 검정 외곽선)을 옮기고 맨 위로 올린다
+          "document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-cause-tab]');if(!b)return;e.preventDefault();e.stopPropagation();"
+          "var bar=b.parentNode,box=bar.parentNode,x=b.getAttribute('data-cause-tab');"
+          "[].slice.call(bar.children).forEach(function(c){var on=c===b;c.setAttribute('aria-pressed',on?'true':'false');c.style.color=on?'#111':'#333';c.style.fontWeight=on?'700':'400';c.style.boxShadow=on?'inset 0 0 0 1px #111':'none';});"
+          "[].slice.call(box.querySelectorAll('[data-labs]')).forEach(function(r){r.hidden=x!=='전체'&&r.getAttribute('data-labs').indexOf('|'+x+'|')<0;});box.scrollTop=0;},true);</script>")
 
 
 def kr_days(sym, d0, d1, who, alias):
