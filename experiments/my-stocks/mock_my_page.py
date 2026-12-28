@@ -742,6 +742,9 @@ def hero_part(img, sky, title, sub, btn, note="", img_fmt=None, font_css=None, f
     r, g, b = (int(sky[i:i + 2], 16) for i in (1, 3, 5))
     if font_css is None:
         font_css = title_font(family, re.sub(r"<[^>]+>", "", title))
+    # PC 테마는 글 속 글꼴을 모두 본문 글꼴로 바꾼다(!important, build_theme.py) — 큰 제목만 제목 글꼴 그대로
+    fk = f'[style*="{family}"]'
+    font_css += f"<style>html .post-body {fk * 4}{{font-family:'{family}','Noto Sans KR',sans-serif !important;}}</style>"
     cover = (f'<style>body:has([{key}]) .pr-sticky{{border-bottom:0;margin-bottom:0;box-shadow:-{side}px 0 0 var(--surface,#fff),{side}px 0 0 var(--surface,#fff);}}</style>'
              if sticky else "")
     return (font_css + cover + f'<div {key}="1" data-bleed="1" style="margin:{f"-{bleed_top}px" if bleed_top else "0"} -{side}px{" 0" if bleed_top else ""};">'
