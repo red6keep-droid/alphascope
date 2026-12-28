@@ -4,7 +4,7 @@
 (function () {
   'use strict';
   var D = document, ME = /[?&]v=me\b/.test(location.search), R = D.getElementById('nf-inv'), K = window.NF_INV_K; if (!R || !K) return;
-  var LABEL = { '1m': '1개월', '3m': '3개월', ytd: '올해', all: '처음부터' }, BENCH = [['KOSPI', '코스피'], ['US', 'S&P 500']];
+  var LABEL = { '1m': '1개월', '3m': '3개월', ytd: '올해', all: '처음부터' };
   var id = (/[?&]n=([\w-]+)/.exec(location.search) || [])[1]; if (!Object.prototype.hasOwnProperty.call(K.who, id || '')) id = ''; if (id) ME = false;
   var HOLD = !!id && /[?&]w=hold\b/.test(location.search);
 
@@ -13,12 +13,11 @@
   function pct(v, px) { return ud(Math.round(v * 1000), Math.abs(v * 100).toFixed(1) + '%', px || 16); }
   function face(p, z) { return '<img src="' + (p.src || K.face + p.a + '.webp') + '" alt="" width="' + z + '" height="' + z + '" style="flex:none;display:block;width:' + z + 'px;height:' + z + 'px;border-radius:50%;">'; }
 
-  /* 순위 — 체결이 1건이라도 있는 사람만 등수, 지수 줄은 수익률 자리에, 첫 거래 전인 사람은 끝에 */
+  /* 순위 — 체결이 1건이라도 있는 사람만 등수, 첫 거래 전인 사람은 끝에 */
   function group(k) { return k <= K.first ? 0 : Math.floor((k - K.first - 1) / K.step) + 1; }
   function rankList(top, key) {   // 독자 줄 = nick 이 있는 줄. 50위(K.max)까지만
     var on = top.rows.concat(top.people).filter(function (r) { return r.n; }), rank = 0, out = [], pub = IV.pub();
     var line = on.map(function (r) { return [r[key].ret, r]; });
-    BENCH.forEach(function (b) { var v = top.bench[key][b[0]]; if (v != null) line.push([v, null, b[1]]); });
     line.sort(function (a, b) { return b[0] - a[0]; });
     function attr(g, bg) { return ' data-rk-g="' + g + '"' + (g ? ' hidden' : '') + ' style="' + K.row + (out.length ? K.sep : '') + (bg || '') + '"'; }
     function person(r, num, right, sub) {
@@ -29,11 +28,6 @@
     }
     line.forEach(function (x) {
       var r = x[1], s;
-      if (!r) {
-        if (rank > K.max) return;
-        out.push('<span data-rk-mk' + attr(group(Math.max(rank, 1)), 'background:#F8FAFC;') + '><span style="padding-left:80px;font-size:15px;line-height:22px;font-weight:700;color:' + K.note + ';">시장 · ' + esc(x[2]) + '</span><span style="font-size:15px;line-height:22px;">' + pct(x[0], 15) + '</span></span>');
-        return;
-      }
       rank++; if (rank > K.max) return; s = r[key];
       person(r, '<span style="flex:none;width:28px;' + (rank === 1 ? 'font-size:24px;color:' + K.up + ';' : 'font-size:17px;color:#111;') + 'line-height:24px;font-weight:800;text-align:center;padding-top:4px;">' + rank + '</span>', pct(s.ret),
         '<span style="display:block;' + K.small + 'white-space:normal;">최대 손실 ' + Math.abs(s.worst * 100).toFixed(1) + '% · <span style="' + (s.top_w >= 0.8 ? 'color:' + K.up + ';font-weight:700;' : '') + '">한 종목 ' + (s.top_w * 100).toFixed(0) + '%</span>' + (s.lev ? ' · 빌린 금액 ' + (s.lev * 100).toFixed(0) + '%' : '') + '</span>');
@@ -43,7 +37,7 @@
   }
   /* 내 순위 카드 — 참가를 켠 브라우저만. 50위 밖이어도 참가자 모두의 수익률(rets)로 센다 */
   function mineCard(top, key) {
-    var pub = IV.pub(); if (!pub) return MINE ? IV.pubCard() : '';
+    var pub = IV.pub(); if (!pub) return '';
     var me = top.people.filter(function (r) { return r.pid === pub.pid; })[0] || (pub.stat && pub.stat.ok ? pub.stat : null), all = top.rows.filter(function (r) { return r.n; }).map(function (r) { return r[key].ret; }).concat(top.rets[key] || []);
     if (!me) return K.rankWait.replace('%T%', pub.stat && pub.stat.n ? md(IV.waitDay()) + '부터 순위에 오릅니다.' : '첫 체결이 되면 순위에 오릅니다.');
     var v = me[key].ret, pos = all.filter(function (x) { return x > v; }).length + 1, n = Math.max(all.length, pos);
@@ -54,7 +48,7 @@
     ['1m', '3m', 'ytd', 'all'].forEach(function (k) { by[top.rows.concat(top.people).map(function (r) { return r[k].from; }).join()] = k; });   // 시작일이 같아 값이 같은 기간은 하나로(긴 쪽 이름)
     ['1m', '3m', 'ytd', 'all'].forEach(function (k) { for (var x in by) if (by[x] === k) ks.push(k); });
     var same = top.last.slice(0, 4) === start.slice(0, 4), span = same ? start.slice(0, 4) + '.' + md(start) + ' ~ ' + md(top.last) : start.slice(2, 4) + '.' + md(start) + ' ~ ' + top.last.slice(2, 4) + '.' + md(top.last);   // 해가 다르면 두 자리 해로 — 한 줄에 들어가게
-    R.innerHTML = (MINE ? K.mineBtn : '') + '<div data-inv-mine style="margin-top:10px;">' + mineCard(top, ks[0]) + '</div><div style="display:flex;align-items:center;justify-content:space-between;margin:20px 0 8px;padding:0 6px;">' + K.h + (K.pub ? '전체 순위' : 'Newfact 가상 투자자 순위') + '</span><span style="' + K.small + '">' + span + '</span></div>' +
+    R.innerHTML = '<div data-inv-mine style="margin-top:10px;">' + mineCard(top, ks[0]) + '</div><div style="display:flex;align-items:center;justify-content:space-between;margin:20px 0 8px;padding:0 6px;">' + K.h + (K.pub ? '전체 순위' : 'Newfact 가상 투자자 순위') + '</span><span style="' + K.small + '">' + span + '</span></div>' +
       (ks.length < 2 ? '' : '<div class="wg-sw" style="margin-bottom:8px;"><div class="mkt-tabs seg-row" role="tablist">' + ks.map(function (k, i) { return '<button class="seg" type="button" role="tab" data-inv-k="' + k + '" aria-selected="' + !i + '">' + LABEL[k] + '</button>'; }).join('') + '</div></div>') +
       '<div data-inv-list>' + rankList(top, ks[0]) + '</div>' + K.rankTip;
     R.addEventListener('click', function (e) {
