@@ -5,7 +5,7 @@
    자료 = 공개 파일 bots.json(마지막 정산일) · bots/<id>.json 의 체결된 거래(why = 규칙이 그날 본 값) + 투자법 여덟 칸(C.spec). 팝업 = 테마의 뉴스 팝업([data-news-pop]), 그래프 = 봉차트(NFCandle)에 체결 가격 선. */
 window.NFFav = function (C) {
   'use strict';
-  var D = document, KEY = 'as-inv-fav', DAYS = 30, HN = 10, TAB = 'list', DAY = {}, NC = window.NFCandle, HOLD = null, DRAW = null, LAST = '', WS = {}, BASES = null;
+  var D = document, KEY = 'as-inv-fav', DAYS = 30, HN = 10, PN = {}, TAB = 'list', BY = 'day', DAY = {}, NC = window.NFCandle, HOLD = null, DRAW = null, LAST = '', WS = {}, BASES = null;
   var CDN = 'https://cdn.jsdelivr.net/gh/red6keep-droid/alphascope@', STAR = 'M12 3.2l2.7 5.6 6.1.8-4.5 4.2 1.1 6.1L12 17l-5.4 2.9 1.1-6.1-4.5-4.2 6.1-.8z';
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return '&#' + c.charCodeAt(0) + ';'; }); }
   function n0(v) { return Math.round(v).toLocaleString('en-US'); }
@@ -91,7 +91,7 @@ window.NFFav = function (C) {
   function chart() {
     var hd = D.querySelector('.news-pop:not([hidden]) [data-fav-head]'), tt = hd && hd.closest('.news-pop').querySelector('.rt-pop-title'); if (tt && hd.innerHTML) { tt.innerHTML = hd.innerHTML; hd.innerHTML = ''; }   // 제목 줄 = 종목 로고 + 이름 + 가격
     var s = D.querySelector('.news-pop:not([hidden]) [data-fav-chart]'); if (!s || s.firstChild || !NC || !window.NFHold || !window.NFKit || !api.hold) return;
-    var a = s.getAttribute('data-fav-chart').split('|'), m = a[0], t = a[1], H = HOLD || (HOLD = window.NFHold(api.hold, window.NFKit(api.hold), NC, D.createElement('div'), { gk: 'as-inv-fav-g', redraw: function () {}, basis: function () { return ''; } }));
+    var a = s.getAttribute('data-fav-chart').split('|'), m = a[0], t = a[1], H = HOLD || (HOLD = window.NFHold(api.hold, window.NFKit(api.hold), NC, Object.assign(D.createElement('div'), { id: 'nf-fav-hold' }), { gk: 'as-inv-fav-g', redraw: function () {}, basis: function () { return ''; } }));
     H.list(m).catch(function () {}).then(function () { return H.stock(m, t); }).then(function (f) {
       if (!f || !f.bars || !s.isConnected) return;
       var b = f.bars, pxEl = s.closest('.news-pop').querySelector('.rt-pop-title [data-fav-px]'), X = window.NFKit(api.hold), di = -1; b.forEach(function (z, i) { if (z[0] <= a[5]) di = i; });
@@ -125,9 +125,9 @@ window.NFFav = function (C) {
   function kind(x) { return C.pill[x.kind.indexOf('매수') === 0 ? 'positive' : 'negative'].replace('%T%', esc(x.kind)); }   // 라벨 — 매수예정 · 매도예정 · 매수 · 매도
 
   /* ───────── 글 줄 — 날짜 · 사람 · 매수/매도 · 종목 · 수량. 누르면 거래 이유 팝업 ───────── */
-  function line(t) {   // 왼쪽 끝 = 라벨 + 날짜 · 사람, 오른쪽 끝 = 종목 · 수량. 줄 사이 선 없음
+  function line(t, solo) {   // solo = 투자자별 묶음 안(이름은 묶음 제목에 있어 뺀다).   // 왼쪽 끝 = 라벨 + 날짜 · 사람, 오른쪽 끝 = 종목 · 수량. 줄 사이 선 없음
     return '<a role="button" tabindex="0" data-news-pop="' + esc(t.k) + '" data-fav-open style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:6px 0;font-size:15px;line-height:22px;color:#111;text-decoration:none;cursor:pointer;">' +
-      '<span style="flex:none;display:inline-flex;align-items:center;gap:8px;white-space:nowrap;">' + kind(t.x) + '<span><span style="color:#6B7280;">' + md(t.x.day) + '</span> ' + esc(C.who[t.id].n) + '</span></span>' +
+      '<span style="flex:none;display:inline-flex;align-items:center;gap:8px;white-space:nowrap;">' + kind(t.x) + '<span><span style="color:#6B7280;">' + md(t.x.day) + '</span>' + (solo ? '' : ' ' + esc(C.who[t.id].n)) + '</span></span>' +
       '<span style="min-width:0;text-align:right;word-break:keep-all;white-space:normal;">' + esc(t.x.n || t.x.code) + ' <span style="white-space:nowrap;">' + n0(t.x.qty) + '주</span></span></a>';
   }
   /* MY 보유 종목의 알림 칸 — 매수예정 · 매도예정만, 종목 줄 위에 글 줄로 */
@@ -149,7 +149,7 @@ window.NFFav = function (C) {
     var o = load(), pick = '<div data-news-pop-body="fav-add" data-news-pop-title="관심 투자자 추가" hidden>' + Object.keys(C.who).map(pickRow).join('') + '</div>', add = '<div style="display:flex;justify-content:flex-end;padding:6px 6px 4px;">' + C.addLink + '</div>' + pick;
     if (!o.l.length) { el.innerHTML = C.none + pick; return; }
     var draw = function () {
-      var its = trades(''), X = window.NFKit && api.hold ? window.NFKit(api.hold) : null; pops(its.slice(0, HN));
+      var its = trades(''), X = window.NFKit && api.hold ? window.NFKit(api.hold) : null; pops(BY === 'who' ? its : its.slice(0, HN));
       var who = '<div data-cards="1" style="margin:0;"><span style="' + C.multi + '">' + load().l.map(function (f, j) {
         var p = C.who[f.id];
         return '<span style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 12px;' + (j ? C.sep : '') + '"><span style="display:flex;align-items:center;gap:10px;min-width:0;flex:1 1 auto;">' +
@@ -158,19 +158,26 @@ window.NFFav = function (C) {
           '<span style="display:block;' + C.small + 'overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">' + esc(p.m) + '</span></span></span>' +
           '<span style="flex:none;display:inline-flex;align-items:center;gap:8px;"><span style="' + C.small + '">알림</span>' + C.sw[f.on ? 'on' : 'off'].split('%ID%').join(f.id) + '<button type="button" data-fav-del="' + f.id + '" aria-label="' + esc(p.n) + ' 삭제" style="' + C.back + 'font-family:inherit;padding:6px 10px;font-size:14px;line-height:20px;">삭제</button></span></span>';
       }).join('') + '</span></div>' + add;
-      /* 거래 내역 — 알림을 켜 둔 사람의 최근 30일, 새것부터 10건씩. 예정은 라벨, 체결된 것은 글자 */
-      var log = '<div data-fav-log>' + (its.length ? '<div style="' + C.card + 'padding-top:6px;padding-bottom:6px;">' + its.slice(0, HN).map(function (t) { return line(t); }).join('') + '</div>' +
-          (its.length > HN ? '<button type="button" data-fav-more style="' + C.whiteBtn + 'width:100%;margin:8px 0 0;font-family:inherit;cursor:pointer;">' + Math.min(10, its.length - HN) + '건 더 보기</button>' : '')
-          : '<div style="' + C.card + C.small + '">최근 ' + DAYS + '일 동안 거래가 없습니다</div>') + '<span style="display:block;padding:6px 6px 4px;' + C.small + '">최근 ' + DAYS + '일</span></div>';
+      /* 거래 내역 — 알림을 켜 둔 사람의 최근 30일, 카드 없이 선으로 가른 목록. 날짜별 = 새것부터 10건씩, 투자자별 = 목록에 담긴 차례로 묶고 한 사람 5건씩 */
+      var rows = function (xs, solo) { return xs.map(function (t, j) { return '<div style="padding:5px 6px;' + (j ? 'border-top:1px solid #E2E8F0;' : '') + '">' + line(t, solo) + '</div>'; }).join(''); };
+      var more = function (left, n, id) { return left > 0 ? '<button type="button" data-fav-more="' + id + '" style="' + C.whiteBtn + 'width:100%;margin:8px 0 0;font-family:inherit;cursor:pointer;">' + Math.min(n, left) + '건 더 보기</button>' : ''; };
+      var log = '<div data-fav-log>' + (its.length ? (X ? '<div style="margin:0 0 10px;">' + X.sw('data-fav-by', [['day', '날짜별'], ['who', '투자자별']], BY, '정렬') + '</div>' : '') +
+        (BY === 'who' ? load().l.map(function (f) {
+          var xs = its.filter(function (t) { return t.id === f.id; }), n = PN[f.id] || 5, p = C.who[f.id]; if (!xs.length) return '';
+          return '<section data-fav-group style="margin:0 0 28px;"><div role="heading" aria-level="3" style="display:flex;align-items:center;gap:8px;padding:6px 6px 8px;font-size:16px;line-height:24px;font-weight:700;color:#111;">' + face(p, 28) + '<span style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">' + esc(p.n) + '</span><span style="flex:none;font-weight:400;' + C.small + '">' + xs.length + '건</span></div>' +
+            rows(xs.slice(0, n), 1) + more(xs.length - n, 5, f.id) + '</section>';
+        }).join('') : rows(its.slice(0, HN)) + more(its.length - HN, 10, ''))
+        : '<div style="padding:12px 6px;' + C.small + '">최근 ' + DAYS + '일 동안 거래가 없습니다</div>') + (its.length ? '<span style="display:block;padding:6px 6px 4px;' + C.small + '">최근 ' + DAYS + '일</span>' : '') + '</div>';
       el.innerHTML = (X ? X.tabs('data-fav-tab', [['list', '관심 투자자 목록'], ['log', '거래 내역']], TAB, true) : '') + (TAB === 'log' && X ? log : who + (X ? '' : log));
     };
     draw(); prime().then(function () { if (el.isConnected) draw(); });
   }
 
   D.addEventListener('click', function (e) {
-    var t = e.target.closest && e.target.closest('[data-fav-star],[data-fav-sw],[data-fav-del],[data-fav-pick],[data-fav-open],[data-fav-more],[data-fav-tab]'), o, id; if (!t) return;
+    var t = e.target.closest && e.target.closest('[data-fav-star],[data-fav-sw],[data-fav-del],[data-fav-pick],[data-fav-open],[data-fav-more],[data-fav-tab],[data-fav-by]'), o, id; if (!t) return;
     if (t.hasAttribute('data-fav-tab')) { TAB = t.getAttribute('data-fav-tab'); if (DRAW) DRAW(); return; }
-    if (t.hasAttribute('data-fav-more')) { HN += 10; if (DRAW) DRAW(); return; }
+    if (t.hasAttribute('data-fav-by')) { BY = t.getAttribute('data-fav-by'); if (DRAW) DRAW(); return; }
+    if (t.hasAttribute('data-fav-more')) { id = t.getAttribute('data-fav-more'); if (id) PN[id] = (PN[id] || 5) + 5; else HN += 10; if (DRAW) DRAW(); return; }
     if (t.hasAttribute('data-fav-open')) { setTimeout(chart, 0); return; }   // 팝업은 테마가 연다 — 그 뒤 그래프를 넣는다
     if ((id = t.getAttribute('data-fav-star'))) { e.preventDefault(); e.stopPropagation(); toggle(id); return; }
     if ((id = t.getAttribute('data-fav-pick'))) {   // 추가 창의 줄 = 누르면 담기 ↔ 빼기
