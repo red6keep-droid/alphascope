@@ -173,7 +173,7 @@ def body(mock=False):
         if "</script" in t:
             sys.exit(f"{f} 안에 </script — 본문이 끊긴다")
     # 목록 · 공유 줄 없이(내 것만 보이는 화면) · 본문 뼈대는 my_page.js 가 넣는다 — 테마 탭 장치(글 끝)보다 먼저 돈다
-    return (css(sheet_css) + '<span data-no-share="1" hidden></span><div id="nf-my"></div>'
+    return (css(sheet_css) + '<span data-no-share="1" hidden></span>' + dk.WRAP_OPEN + '<div id="nf-my"></div>' + dk.WRAP_CLOSE   # 본문 글꼴 틀 — 모의투자 · 다른 페이지와 같게
             + f"\n<script>\nwindow.NF_MY_K={data};\n</script>\n<script>\n{js['page_kit.js']}\n</script>\n<script>\n{js['candle_chart.js']}\n</script>\n<script>\n{js['hold_kit.js']}\n</script>\n<script>\n{js['my_report.js']}\n</script>\n<script>\n{js['my_page.js']}\n</script>\n"
               f"<script>\n{js['stock_lists.js']}\n</script>\n{dk.TC_POP_JS}")
 

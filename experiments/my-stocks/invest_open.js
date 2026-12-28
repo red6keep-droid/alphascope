@@ -95,9 +95,9 @@
     w.pos.forEach(function (x) { info[x.m + x.t] = { n: x.n, lg: x.lg, p: x.last, day: x.day }; });
     var HD = window.NFHold(K, X, window.NFCandle, R, {
       gk: 'as-inv-grand', redraw: function () { draw(); }, until: top.day, per: days.length < 63 ? '일별' : '월별',
-      row: function (x, r, f) {   // 종가 = 이 기록이 평가한 값 그대로, 오늘 등락 = 같은 날 봉이 있을 때만
+      row: function (x, r, f) {   // 종가 = 이 기록이 평가한 값 그대로, 오늘 등락 = 같은 날의 종목 목록 값(MY 와 같은 값), 없으면 같은 날 봉
         var o = info[x.m + x.t] || {}, b = f && f.bars, z = b && b.length > 1 && b[b.length - 1];
-        return { n: o.n || (r && r.n) || x.t, lg: o.lg || (r && r.lg), u: r && r.u, p: o.p, r: z && z[0] === o.day ? (z[4] / b[b.length - 2][4] - 1) * 100 : null };
+        return { n: o.n || (r && r.n) || x.t, lg: o.lg || (r && r.lg), u: r && r.u, p: o.p, r: r && r.r != null && (HD.L[x.m] || {}).d === o.day ? r.r : z && z[0] === o.day ? (z[4] / b[b.length - 2][4] - 1) * 100 : null };
       },
       basis: function (fx) { return X.tip(K.basisTip) + '<span style="white-space:nowrap;">종가 기준 · 1달러 ' + n0(fx) + '원 ·</span> <span style="white-space:nowrap;">추세 200일 평균선</span>'; },
       flowAll: w.trades.length ? { days: days, me: w.unit ? w.unit.map(function (e) { return X.r1(e[1] * 100); }) : w.equity.map(function (e) { return X.r1((e[1] / w.seed - 1) * 100); }), mk: null } : null,
