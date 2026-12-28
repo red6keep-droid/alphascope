@@ -208,16 +208,18 @@ def draw_one(c, folder):
 NOBOX = ["--no-sandbox"] if sys.platform.startswith("linux") else []
 
 
-def shoot(batch, folder=os.path.join(OUT, "cards")):
+def shoot(batch, folder=os.path.join(OUT, "cards"), draw=card, width=1200):
+    """카드 묶음을 한 화면에 세워 찍고 한 장씩 자른다. draw = 카드 한 장 그리는 함수(종목 카드 = stock_cards.card), width = 저장할 폭."""
     from PIL import Image
     with tempfile.TemporaryDirectory() as d:
         p, png = os.path.join(d, "a.html"), os.path.join(d, "a.png")
-        open(p, "w", encoding="utf-8").write(f"<!doctype html><meta charset=utf-8><style>{CSS}</style>" + "".join(map(card, batch)))
+        open(p, "w", encoding="utf-8").write(f"<!doctype html><meta charset=utf-8><style>{CSS}</style>" + "".join(map(draw, batch)))
         subprocess.run([CHROME, "--headless=new", *NOBOX, "--hide-scrollbars", f"--user-data-dir={d}/u", f"--window-size=1200,{600 * len(batch)}", "--virtual-time-budget=8000", f"--screenshot={png}", "file://" + p],
                        check=True, timeout=60, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
         im = Image.open(png).convert("RGB")
         for i, c in enumerate(batch):
-            im.crop((0, 600 * i, 1200, 600 * i + 600)).save(os.path.join(folder, f"share_{c[0]}.jpg"), quality=88)
+            one = im.crop((0, 600 * i, 1200, 600 * i + 600))
+            (one if width == 1200 else one.resize((width, width // 2), Image.LANCZOS)).save(os.path.join(folder, f"share_{c[0]}.jpg"), quality=88)
 
 
 def mock(single):

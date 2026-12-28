@@ -29,6 +29,8 @@ COMMIT = "0f4bf995d9c90d752461ebb7f7604da3290f97a1"   # 2026-10-22 고정
 RAW = f"https://raw.githubusercontent.com/{REPO}/{COMMIT}/logos/us/{{sym}}.{{ext}}"   # 대부분 svg, 일부(META · JPM …)는 png 만 있다
 RAW_KR = f"https://raw.githubusercontent.com/{REPO}/{COMMIT}/logos/korea/{{sym}}.{{ext}}"   # 한국: 6자리 종목 코드 (2026-10-25)
 
+# 위 묶음의 그림이 틀린 종목 — 다른 곳의 모양으로 {종목: (주소, 색)}. 현대차 자리에 현대코퍼레이션 로고가 들어 있었다(12-28)
+FIXED = {"005380.KS": ("https://cdn.jsdelivr.net/npm/simple-icons@13.21.0/icons/hyundai.svg", "#002C5E")}
 REMOVED = set()   # 삭제 요청 · 잘못된 로고 — 배지로 돌린다
 
 EXTRA = ["SPY", "QQQ", "SMH", "SOXX", "XLK", "XLY", "XLF", "XLC", "XLE", "XLV", "XLI", "XLP", "XLU", "XLB", "XLRE",
@@ -79,6 +81,12 @@ def get(url):
     return urllib.request.urlopen(req, timeout=30).read()
 
 
+def fixed_logo(url, color):
+    """한 색 모양(24×24) → 다른 로고와 같은 56×56 흰 바탕."""
+    d = re.search(r'<path d="([^"]+)"', get(url).decode("utf-8")).group(1)
+    return f'<svg width="56" height="56" viewBox="0 0 56 56" xmlns="http://www.w3.org/2000/svg"><path fill="#FFFFFF" d="M0 0h56v56H0z"/><path fill="{color}" transform="translate(9.4 9.4) scale(1.55)" d="{d}"/></svg>'
+
+
 def main():
     os.makedirs(OUT, exist_ok=True)
     meta, missing = {}, []
@@ -89,6 +97,11 @@ def main():
         if sym in REMOVED:
             continue
         data = ext = None
+        if sym in FIXED:
+            with open(os.path.join(OUT, f"{fname}.svg"), "w", encoding="utf-8") as f:
+                f.write(fixed_logo(*FIXED[sym]))
+            meta[sym] = {"file": f"{fname}.svg", "source": "simple-icons@13.21.0", "fetched": today}
+            continue
         for cand in dict.fromkeys(cands):
             for e in ("svg", "png"):
                 try:
