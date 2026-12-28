@@ -1,11 +1,11 @@
-/* 관심 투자자 — window.NFFav(C). Newfact 가상 투자자를 관심 투자자로 담아 두면 MY 에서 목록을 보고, 그 사람의 체결된 매수 · 매도를 MY 보유 종목의 알림 칸에 글로 본다.
-   쓰는 곳 = 모의투자 페이지(한 사람 화면 제목 줄의 별) · 가상 투자자 소개 페이지(한 사람 화면 제목 줄 = 얼굴 + 이름 + 별) · MY(`관심투자자` 탭 · 알림 칸의 글 줄 · 거래 이유 팝업).
+/* 관심 투자자 — window.NFFav(C). Newfact 가상 투자자를 관심 투자자로 담아 두면 MY 에서 목록과 알림 내역(최근 30일)을 보고, 그 사람이 그날 체결한 매수 · 매도를 MY 보유 종목의 종목 줄 위에 글 줄로 본다.
+   쓰는 곳 = 모의투자 페이지(한 사람 화면 제목 줄의 별) · 가상 투자자 소개 페이지(한 사람 화면 제목 줄 = 얼굴 + 이름 + 별) · MY(`관심투자자` 탭 = 목록 + 알림 내역 · 보유 종목 위 그날 거래 글 줄 · 거래 이유 팝업).
    C = fav_kit.py 가 넣는 값(window.NF_FAV_K). 이 파일만으로 돈다(page_kit.js 없이 — 소개 페이지에는 없다).
    저장 = 이 브라우저 as-inv-fav {v, l: [{id, on 알림, at 담은 날}]} — 서버로 보내는 것 없음. 별 = 종목 제목 옆 관심 종목 별과 같은 그림 · 같은 모양(테마 .as-star · .as-toast).
    자료 = 공개 파일 bots.json(마지막 정산일) · bots/<id>.json 의 체결된 거래(why = 규칙이 그날 본 값) + 투자법 여덟 칸(C.spec). 팝업 = 테마의 뉴스 팝업([data-news-pop]), 그래프 = 봉차트(NFCandle)에 체결 가격 선. */
 window.NFFav = function (C) {
   'use strict';
-  var D = document, KEY = 'as-inv-fav', DAYS = 7, NC = window.NFCandle, HOLD = null, DRAW = null, LAST = '', WS = {}, BASES = null;
+  var D = document, KEY = 'as-inv-fav', DAYS = 30, HN = 10, DAY = {}, NC = window.NFCandle, HOLD = null, DRAW = null, LAST = '', WS = {}, BASES = null;
   var CDN = 'https://cdn.jsdelivr.net/gh/red6keep-droid/alphascope@', STAR = 'M12 3.2l2.7 5.6 6.1.8-4.5 4.2 1.1 6.1L12 17l-5.4 2.9 1.1-6.1-4.5-4.2 6.1-.8z';
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return '&#' + c.charCodeAt(0) + ';'; }); }
   function n0(v) { return Math.round(v).toLocaleString('en-US'); }
@@ -95,30 +95,32 @@ window.NFFav = function (C) {
   /* ───────── 자료 — 담아 둔 사람의 지갑 ───────── */
   function prime() {   // 마지막 정산일 + 담아 둔 사람 지갑을 받아 둔다(받은 것은 다시 안 받음)
     var o = load(); if (!o.l.length) return Promise.resolve();
-    return Promise.all([LAST ? null : file('bots.json').then(function (b) { LAST = b.last; }).catch(function () {})].concat(o.l.map(function (f) {
+    return Promise.all([LAST ? null : file('bots.json').then(function (b) { LAST = b.last; DAY = b.day || {}; }).catch(function () {})].concat(o.l.map(function (f) {
       return WS[f.id] ? null : file('bots/' + f.id + '.json').then(function (w) { WS[f.id] = w; }).catch(function () {});
     })));
   }
-  function trades(m, all) {   // 최근 7일 체결 — m = 시장('kr' · ['kr', 'us'] · 없으면 모두), 알림을 켠 사람만(all = 꺼 둔 사람도), 새것부터
-    var from = back(LAST || today(), DAYS), its = [];
-    load().l.forEach(function (f) { var w = WS[f.id]; if (!w || !w.trades || (!f.on && !all)) return; w.trades.forEach(function (x, i) { if (x.day >= from && (!m || m.indexOf(x.mkt) >= 0)) its.push({ id: f.id, x: x, i: i, k: [f.id, x.day, x.mkt, x.code, i].join('|') }); }); });
+  function trades(m, all, from) {   // 체결된 거래 — m = 시장('kr' · ['kr', 'us'] · 없으면 모두), 알림을 켠 사람만(all = 꺼 둔 사람도), from = 그날부터(없으면 최근 30일), 새것부터
+    var f0 = from || back(LAST || today(), DAYS), its = [];
+    load().l.forEach(function (f) { var w = WS[f.id]; if (!w || !w.trades || (!f.on && !all)) return; w.trades.forEach(function (x, i) { if (x.day >= f0 && (!m || m.indexOf(x.mkt) >= 0)) its.push({ id: f.id, x: x, i: i, k: [f.id, x.day, x.mkt, x.code, i].join('|') }); }); });
     return its.sort(function (a, b) { return a.x.day < b.x.day ? 1 : a.x.day > b.x.day ? -1 : b.i - a.i; });
   }
+  function todays(m) { return trades(m).filter(function (t) { return t.x.day === (DAY[t.x.mkt] || LAST); }); }   // 그날 = 그 시장의 마지막 정산일 하루
   function pops(its) {   // 거래 이유 팝업 글 — 화면 밖 한 칸에 모아 둔다
     var box = D.getElementById('nf-fav-pops'); if (!box) { box = D.createElement('div'); box.id = 'nf-fav-pops'; box.hidden = true; D.body.appendChild(box); }
     its.forEach(function (t) { if (box.querySelector('[data-news-pop-body="' + t.k + '"]')) return; var d = D.createElement('div'); d.setAttribute('data-news-pop-body', t.k); d.setAttribute('data-news-pop-title', (t.x.n || t.x.code) + ' ' + t.x.kind); d.hidden = true; d.innerHTML = popBody(t.id, t.x); box.appendChild(d); });
   }
   function kind(x) { return '<span style="font-weight:700;color:' + (x.kind === '매수' ? C.up : x.kind === '매도' ? C.down : '#111') + ';">' + esc(x.kind) + '</span>'; }
 
-  /* ───────── MY 알림 칸 — 글 줄만 ───────── */
-  function keys(m) { return trades(m).map(function (t) { return t.k; }); }
-  function alerts(m) {   // 줄을 누르면 거래 이유 팝업
-    var its = trades(m); if (!its.length) return ''; pops(its);
-    return '<div data-fav-alerts style="margin:10px 0 0;' + C.card + '"><span style="display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin:0 0 6px;"><span style="font-size:15px;line-height:22px;font-weight:700;color:#111;">관심 투자자</span><span style="' + C.small + '">최근 7일 거래 ' + its.length + '건</span></span>' +
-      its.map(function (t, j) {
-        return '<a role="button" tabindex="0" data-news-pop="' + esc(t.k) + '" data-fav-open style="display:block;padding:9px 0;' + (j ? 'border-top:1px solid #E2E8F0;' : '') + 'font-size:15px;line-height:22px;color:#111;text-decoration:none;cursor:pointer;word-break:keep-all;white-space:normal;">' +
-          '<span style="color:#6B7280;">' + md(t.x.day) + '</span> ' + esc(C.who[t.id].n) + ' · ' + kind(t.x) + ' ' + esc(t.x.n || t.x.code) + ' ' + n0(t.x.qty) + '주</a>';
-      }).join('') + '</div>';
+  /* ───────── 글 줄 — 날짜 · 사람 · 매수/매도 · 종목 · 수량. 누르면 거래 이유 팝업 ───────── */
+  function line(t, j) {
+    return '<a role="button" tabindex="0" data-news-pop="' + esc(t.k) + '" data-fav-open style="display:block;padding:9px 0;' + (j ? 'border-top:1px solid #E2E8F0;' : '') + 'font-size:15px;line-height:22px;color:#111;text-decoration:none;cursor:pointer;word-break:keep-all;white-space:normal;">' +
+      '<span style="color:#6B7280;">' + md(t.x.day) + '</span> ' + esc(C.who[t.id].n) + ' · ' + kind(t.x) + ' ' + esc(t.x.n || t.x.code) + ' ' + n0(t.x.qty) + '주</a>';
+  }
+  /* MY 보유 종목의 알림 칸 — 그날 거래만, 종목 줄 위에 글 줄로 */
+  function keys(m) { return todays(m).map(function (t) { return t.k; }); }
+  function alerts(m) {
+    var its = todays(m); if (!its.length) return ''; pops(its);
+    return '<div data-fav-alerts style="margin:0 0 10px;' + C.card + 'padding-top:3px;padding-bottom:3px;">' + its.map(line).join('') + '</div>';
   }
 
   /* ───────── MY `관심투자자` 탭 — 담아 둔 사람 줄(알림 스위치 · 삭제) + 추가 ───────── */
@@ -133,22 +135,27 @@ window.NFFav = function (C) {
     var o = load(), pick = '<div data-news-pop-body="fav-add" data-news-pop-title="관심 투자자 추가" hidden>' + Object.keys(C.who).map(pickRow).join('') + '</div>', add = '<div style="display:flex;justify-content:flex-end;padding:6px 6px 4px;">' + C.addLink + '</div>' + pick;
     if (!o.l.length) { el.innerHTML = C.none + pick; return; }
     var draw = function () {
-      var its = trades('', 1), lastOf = {}; its.forEach(function (t) { if (!lastOf[t.id]) lastOf[t.id] = t; }); pops(Object.keys(lastOf).map(function (k) { return lastOf[k]; }));
+      var its = trades(''); pops(its.slice(0, HN));
       el.innerHTML = '<div data-cards="1" style="margin:0;"><span style="' + C.multi + '">' + load().l.map(function (f, j) {
-        var p = C.who[f.id], t = lastOf[f.id];
+        var p = C.who[f.id];
         return '<span style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 12px;' + (j ? C.sep : '') + '"><span style="display:flex;align-items:center;gap:10px;min-width:0;flex:1 1 auto;">' +
           '<a href="' + C.invest + '?n=' + f.id + '" aria-label="' + esc(p.n) + ' 자산 보기" style="flex:none;display:block;">' + face(p, 40) + '</a><span style="min-width:0;">' +
           '<a href="' + C.invest + '?n=' + f.id + '" style="display:block;font-size:16px;line-height:24px;font-weight:700;color:#111;text-decoration:none;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">' + esc(p.n) + '</a>' +
-          '<span style="display:block;' + C.small + 'overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">' + esc(p.m) + '</span>' +
-          (t ? '<a role="button" tabindex="0" data-news-pop="' + esc(t.k) + '" data-fav-open style="display:block;margin:2px 0 0;font-size:14px;line-height:20px;color:#333;text-decoration:none;cursor:pointer;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">' + md(t.x.day) + ' ' + kind(t.x) + ' ' + esc(t.x.n || t.x.code) + '</a>' : '') + '</span></span>' +
+          '<span style="display:block;' + C.small + 'overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">' + esc(p.m) + '</span></span></span>' +
           '<span style="flex:none;display:inline-flex;align-items:center;gap:8px;"><span style="' + C.small + '">알림</span>' + C.sw[f.on ? 'on' : 'off'].split('%ID%').join(f.id) + '<button type="button" data-fav-del="' + f.id + '" aria-label="' + esc(p.n) + ' 삭제" style="' + C.back + 'font-family:inherit;padding:6px 10px;font-size:14px;line-height:20px;">삭제</button></span></span>';
-      }).join('') + '</span></div>' + add;
+      }).join('') + '</span></div>' + add +
+        /* 알림 내역 — 알림을 켜 둔 사람의 최근 30일 거래, 새것부터 10건씩 */
+        '<div data-fav-log style="margin:14px 0 0;"><span style="display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin:0 6px 8px;"><span style="font-size:16px;line-height:24px;font-weight:700;color:#111;">알림 내역</span><span style="' + C.small + '">최근 ' + DAYS + '일</span></span>' +
+        (its.length ? '<div style="' + C.card + 'padding-top:3px;padding-bottom:3px;">' + its.slice(0, HN).map(line).join('') + '</div>' +
+          (its.length > HN ? '<button type="button" data-fav-more style="' + C.whiteBtn + 'width:100%;margin:8px 0 0;font-family:inherit;cursor:pointer;">' + Math.min(10, its.length - HN) + '건 더 보기</button>' : '')
+          : '<div style="' + C.card + C.small + '">최근 ' + DAYS + '일 동안 체결된 거래가 없습니다</div>') + '</div>';
     };
     draw(); prime().then(function () { if (el.isConnected) draw(); });
   }
 
   D.addEventListener('click', function (e) {
-    var t = e.target.closest && e.target.closest('[data-fav-star],[data-fav-sw],[data-fav-del],[data-fav-pick],[data-fav-open]'), o, id; if (!t) return;
+    var t = e.target.closest && e.target.closest('[data-fav-star],[data-fav-sw],[data-fav-del],[data-fav-pick],[data-fav-open],[data-fav-more]'), o, id; if (!t) return;
+    if (t.hasAttribute('data-fav-more')) { HN += 10; if (DRAW) DRAW(); return; }
     if (t.hasAttribute('data-fav-open')) { setTimeout(chart, 0); return; }   // 팝업은 테마가 연다 — 그 뒤 그래프를 넣는다
     if ((id = t.getAttribute('data-fav-star'))) { e.preventDefault(); e.stopPropagation(); toggle(id); return; }
     if ((id = t.getAttribute('data-fav-pick'))) {   // 추가 창의 줄 = 누르면 담기 ↔ 빼기

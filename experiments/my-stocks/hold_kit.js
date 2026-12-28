@@ -3,7 +3,7 @@
    K 디자인 값 · X = NFKit(K) · NC = 봉차트(candle_chart.js) · R = 화면이 들어가는 자리(id 있음).
    자료 = use({h 보유, log 기록, cash, fx}) — 꼴은 my_page.js 맨 위 설명과 같다. log 에 fe 수수료 · tx 세금이 적혀 있으면 요율로 세지 않고 그 값을 쓴다.
    S = 화면마다 다른 것: redraw() 다시 그리기(꼭) · basis(환율) 종목 줄 아래 안내(꼭) · gk 카드 접힘을 적는 이름(꼭)
-       · MY: alerts bell bellOn edit addLink fxDay · 모의투자: until {us,kr} 평가한 날 · row(x, 목록 줄, 종목 파일) 종가 바꿔 넣기 · flowAll per flow* 전체 그래프 · divs divTip paid noBuy noSell */
+       · MY: alerts bell bellOn top edit addLink fxDay · 모의투자: until {us,kr} 평가한 날 · row(x, 목록 줄, 종목 파일) 종가 바꿔 넣기 · flowAll per flow* 전체 그래프 · divs divTip paid noBuy noSell */
 window.NFHold = function (K, X, NC, R, S) {
   'use strict';
   var D = document, W = window, UP = K.up, DN = K.down, NOTE = '#6B7280', H = { h: [], log: [], cash: null, fx: {} }, FX = 0;
@@ -136,11 +136,19 @@ window.NFHold = function (K, X, NC, R, S) {
   var VIEW = 'price', COLS = 2, UNIT = 'D', PAN = {}, WK = {};
   function ic4(a, l) { return '<svg viewBox="0 0 16 16" width="16" height="16" role="img" aria-label="' + l + '"><path d="' + a + '" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg>'; }
   var FSI = '<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="#111" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 2h4v4M14 2l-4 4M6 2H2v4M2 2l4 4M10 14h4v-4M14 14l-4-4M6 14H2v-4M2 14l4-4"/></svg>';
+  /* 차트 보기에서 종을 켰을 때 — 종목 줄이 없으니 종목 알림을 차트 위 한 칸에 종목 이름과 함께 */
+  function alertFlat(m) {
+    if (!S.alerts || !S.bellOn(m)) return '';
+    var h = H.h.filter(function (x) { return x.m === m; }).map(function (x) { var al = S.alerts(x); return al.length ? [x, al] : null; }).filter(Boolean).map(function (o, j) {
+      return '<span style="display:block;padding:10px 0;' + (j ? 'border-top:1px solid #E2E8F0;' : '') + '"><span style="display:block;margin:0 0 6px;font-size:15px;line-height:22px;font-weight:700;color:#111;">' + esc(name(o[0])) + '</span><span style="display:flex;flex-direction:column;gap:10px;">' + o[1].map(function (a) { return a[1]; }).join('') + '</span></span>';
+    }).join('');
+    return h ? '<div data-alert-flat style="margin:0 0 10px;padding:2px 12px;background:#F8FAFC;border:1px solid #E2E8F0;border-radius:8px;">' + h + '</div>' : '';
+  }
   function viewBox(m) {
-    return '<div data-hc-box="' + m + '"><div class="wg-sw"><span class="wg-swl">' + sw('data-hv', [['price', '가격'], ['chart', '차트']], VIEW, '종목 표시') + (VIEW === 'chart' || !S.bell ? '' : S.bell(m)) + '</span>' +
+    return '<div data-hc-box="' + m + '"><div class="wg-sw"><span class="wg-swl">' + sw('data-hv', [['price', '가격'], ['chart', '차트']], VIEW, '종목 표시') + (S.bell ? S.bell(m) : '') + '</span>' +
       (VIEW === 'chart' ? '<span class="wg-swr">' + sw('data-hcols', [[2, ic4('M2.5 2.5h4.5v4.5h-4.5zM9 2.5h4.5v4.5H9zM2.5 9h4.5v4.5h-4.5zM9 9h4.5v4.5H9z', '네 칸씩 보기')], [1, ic4('M2.5 2.5h11v4.5h-11zM2.5 9h11v4.5h-11z', '두 칸씩 보기')]], COLS, '한 화면에 보이는 수') + sw('data-hunit', [['D', '일봉'], ['W', '주봉']], UNIT, '차트 봉') + '</span>'
         : '<span style="display:inline-flex;align-items:center;gap:8px;min-width:0;"><span style="font-size:14px;line-height:20px;color:#6B7280;white-space:nowrap;">' + closeDay(m) + '</span>' + (S.edit ? S.edit(m) : '') + '</span>') + '</div>' +
-      (VIEW === 'chart' ? '<div data-hc-grid style="position:relative;"></div>' : rows(m) + (S.more && S.bellOn(m) ? S.more(m) : '')) + '</div>' +   // S.more = 종 을 켰을 때 종목 줄 아래에 더 싣는 알림(MY 의 관심 투자자 거래)
+      (S.top ? S.top(m) : '') + (VIEW === 'chart' ? alertFlat(m) + '<div data-hc-grid style="position:relative;"></div>' : rows(m)) + '</div>' +   // S.top = 종목 줄 · 차트 위에 싣는 알림(MY 의 관심 투자자 그날 거래)
       '<div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0 12px;padding:6px 6px 4px;"><span style="min-width:0;font-size:14px;line-height:20px;color:' + NOTE + ';word-break:keep-all;">' + (VIEW === 'chart' ? '' : S.basis(FX)) + '</span>' + (S.addLink || '') + '</div>';
   }
   /* 차트 보기의 그림 = 봉차트 파일(candle_chart.js)의 NFCandle — 관심 탭과 같은 함수 */
