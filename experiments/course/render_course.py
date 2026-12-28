@@ -686,11 +686,11 @@ def render(md, links, next_href="#", piece=False, pieces=None, used=None, prev_h
 SHARE_IMG = "share_study.jpg"   # 공유 썸네일 1200×600
 
 
-def share_tag():
-    """본문 맨 앞 숨은 그림 — Blogger 가 첫 그림을 og:image(주소 붙여넣기 미리보기)로 쓰고, 테마 카카오톡 버튼이 data-share-img 를 썸네일로 쓴다. 발행 때만(IMG_BASE 있을 때)."""
+def share_tag(src=None):
+    """본문 맨 앞 숨은 그림(src = 1200×600 그림 주소, 없으면 강좌 그림) — Blogger 가 첫 그림을 og:image(주소 붙여넣기 미리보기)로 쓰고, 테마 카카오톡 버튼이 data-share-img 를 썸네일로 쓴다. 발행 때만(IMG_BASE 있을 때)."""
     if not IMG_BASE:
         return ""
-    return f'<img data-share-img="1" src="{IMG_BASE}{SHARE_IMG}" alt="" width="1200" height="600" hidden style="display:none">'
+    return f'<img data-share-img="1" src="{src or IMG_BASE + SHARE_IMG}" alt="" width="1200" height="600" hidden style="display:none">'
 
 
 HEAD_SUB = "주식공부"   # 머리 줄 옆 아주 작은 글씨 — 검색어

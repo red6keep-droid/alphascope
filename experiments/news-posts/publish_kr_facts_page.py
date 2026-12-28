@@ -21,6 +21,7 @@ import sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 sys.path.insert(0, os.path.join(HERE, "..", "daily-report"))
+sys.path.append(os.path.join(HERE, ".."))
 import mock_kr_facts_page as KP  # noqa: E402
 
 LABEL = "오늘의 Newfact"   # Blogger 라벨 = 그날 페이지를 다시 찾는 열쇠(find) · 지난 페이지도 이 라벨 — 화면 이름(Newfact 브리핑)과 따로 둔다
@@ -70,6 +71,8 @@ def main():
         print(f"[Newfact 브리핑] 홈 자료 {a.home_out} · 줄 {len(j['rows'])} · {os.path.getsize(a.home_out) // 1024}KB")
         return
     body, n = KP.build(d, a.past)
+    import share_img
+    body = share_img.with_share(body, "briefing")   # 공유 썸네일
     day = n["day"]
     print(f"[Newfact 브리핑] {day} · 줄 {n['rows']} (사건 {n['events']} · 방송 {n['media']} · 글 {n['posts']})")
     if not n["events"]:

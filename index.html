@@ -12,9 +12,23 @@
          앱을 켠 첫 화면 한 번만(sessionStorage), 그 화면이 미국 홈 · 한국 홈일 때만. 브라우저로 연 주소는 넘기지 않는다. 고른 적이 없으면 그대로 -->
     <script>(function () { try { var sa = navigator.standalone === true || (window.matchMedia ? window.matchMedia('(display-mode: standalone)').matches : false); if (!sa || sessionStorage.getItem('as-home-go')) return; sessionStorage.setItem('as-home-go', '1'); var p = localStorage.getItem('as-home-mkt'), at = location.pathname, to = p === 'kr' ? '/p/korea.html' : p === 'us' ? '/' : ''; if (!to || at === to) return; if (at === '/' || at === '/p/korea.html') location.replace(to); } catch (e) {} })();</script>
     <title><data:view.title.escaped/></title>
-    <!-- 홈 · 목록 페이지는 Blogger 가 목록 속 글 그림을 og:image 로 먼저 단다 → 로고를 그보다 앞에 -->
+    <!-- 홈 · 목록 페이지는 Blogger 가 목록 속 글 그림을 og:image 로 먼저 단다 → 그 목록의 공유 그림(share-cards), 없는 목록 · 홈은 로고를 그보다 앞에 -->
     <b:if cond='data:view.isMultipleItems'>
-      <meta content='https://cdn.jsdelivr.net/gh/red6keep-droid/alphascope@gh-pages/images/share/share_logo.png' property='og:image'/>
+      <b:if cond='data:view.isLabelSearch and data:view.search.label == &quot;데일리 브리핑&quot;'>
+        <meta content='https://img.newfact.app/board/share/share_report_us.jpg' property='og:image'/>
+      <b:elseif cond='data:view.isLabelSearch and data:view.search.label == &quot;인물 발언&quot;'/>
+        <meta content='https://img.newfact.app/board/share/share_remarks.jpg' property='og:image'/>
+      <b:elseif cond='data:view.isLabelSearch and data:view.search.label == &quot;오늘의 Newfact&quot;'/>
+        <meta content='https://img.newfact.app/board/share/share_briefing.jpg' property='og:image'/>
+      <b:elseif cond='data:view.isLabelSearch and data:view.search.label == &quot;증시 시황&quot;'/>
+        <meta content='https://img.newfact.app/board/share/share_list_market.jpg' property='og:image'/>
+      <b:elseif cond='data:view.isLabelSearch and data:view.search.label == &quot;Newfact 뉴스&quot;'/>
+        <meta content='https://img.newfact.app/board/share/share_list_news.jpg' property='og:image'/>
+      <b:elseif cond='data:view.isLabelSearch and data:view.search.label == &quot;Newfact 칼럼&quot;'/>
+        <meta content='https://img.newfact.app/board/share/share_list_column.jpg' property='og:image'/>
+      <b:else/>
+        <meta content='https://cdn.jsdelivr.net/gh/red6keep-droid/alphascope@gh-pages/images/share/share_logo.png' property='og:image'/>
+      </b:if>
       <meta content='1200' property='og:image:width'/>
       <meta content='600' property='og:image:height'/>
     </b:if>
@@ -5483,7 +5497,15 @@ body, body * { word-break: normal !important; overflow-wrap: break-word !importa
             if (DROP.test(t) || /pinterest|email|other/i.test(c)) { li.parentNode.removeChild(li); return; }
           });
           var shareUrl = (document.querySelector('link[rel="canonical"]') || {}).href || location.href.split('#')[0];
-          var shareTitle = document.title;
+          var shareTitle = document.title, pageUrl = shareUrl, pageTitle = shareTitle, oneImg = '';
+          /* 한 페이지 안의 개별 화면(가상 투자자 한 사람 · 투자법 한 편, .pc-one)이 켜져 있으면 그 화면의 주소(#…) · 제목 · 그림으로 공유한다 */
+          function pickOne() {
+            var one = document.querySelector('.post-body .pc-one.is-on[data-share-src]');
+            oneImg = one ? one.getAttribute('data-share-src') : '';
+            shareTitle = one ? one.getAttribute('data-share-title') : pageTitle;
+            shareUrl = one ? pageUrl.split('#')[0] + location.hash : pageUrl;
+          }
+          btn.addEventListener('click', pickOne);
           function mkItem(name, svg, act) {
             var li = document.createElement('li'), b = document.createElement('span');
             b.className = 'sharing-platform-button'; b.setAttribute('role', 'button'); b.setAttribute('tabindex', '0');
@@ -5540,11 +5562,15 @@ body, body * { word-break: normal !important; overflow-wrap: break-word !importa
               function send() {
                 try {
                   if (!window.Kakao.isInitialized()) window.Kakao.init(KAKAO_JS_KEY);
-                  /* 썸네일 카드: 본문의 data-share-img(주식 공부 = 전용 썸네일) → 글(/p/ 고정 페이지는 화면에서 그림을 넣어 뺌)의 본문 첫 그림이 큰 그림(width 속성 600 이상)이면 그 그림 → 없으면 공통 로고.
+                  /* 썸네일 카드: 켜진 개별 화면의 그림(data-share-src) → 본문의 data-share-img(주식 공부 = 전용 썸네일) → 글(/p/ 고정 페이지는 화면에서 그림을 넣어 뺌)의 본문 첫 그림이 큰 그림(width 속성 600 이상)이면 그 그림 → 없으면 공통 로고.
                      첫 그림은 Blogger 가 og:image 로 달아 둔 판을 JPG(-rj)로 받는다(1200×630 으로 자름, 그보다 작은 그림은 원래 크기). 작은 그림(회사 로고 · 얼굴 · 캐릭터)은 쓰지 않는다 */
                   var si = document.querySelector('img[data-share-img]'), shareW = 1200, shareH = 600;
                   var shareImg = si ? si.getAttribute('src') : 'https://cdn.jsdelivr.net/gh/red6keep-droid/alphascope@gh-pages/images/share/share_logo.png';
-                  if (!si && !/^\/p\//.test(location.pathname)) {
+                  /* 날마다 나가는 글 = 주소 이름으로 종류마다 한 장(지난 글 본문에는 그림이 없거나 로고라서) */
+                  var DAY = [['market-moving-remarks-', 'remarks'], ['kr-market-news-', 'briefing'], ['us-stock-market-report-', 'report_us'], ['korea-stock-market-report-', 'report_kr']].filter(function (d) { return location.pathname.indexOf('/' + d[0]) > 0; })[0];
+                  if (oneImg) shareImg = oneImg;
+                  else if (DAY) shareImg = 'https://img.newfact.app/board/share/share_' + DAY[1] + '.jpg';
+                  else if (!si && !/^\/p\//.test(location.pathname)) {
                     var fi = document.querySelector('.post-body img'), og = (document.querySelector('meta[property="og:image"]') || {}).content || '';
                     if (fi && +fi.getAttribute('width') >= 600 && /googleusercontent\.com\/.*=w1200-h630-/.test(og)) {
                       var fw = +fi.getAttribute('width'), fh = +fi.getAttribute('height'), small = fw < 1200 && fh > 0 && fh < 630;

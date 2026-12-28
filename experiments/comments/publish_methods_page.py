@@ -15,15 +15,17 @@ import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 EXP = os.path.dirname(HERE)
-sys.path[:0] = [HERE, EXP, os.path.join(EXP, "stock-radar"), os.path.join(EXP, "my-stocks")]
+sys.path[:0] = [HERE, EXP, os.path.join(EXP, "stock-radar"), os.path.join(EXP, "my-stocks"), os.path.join(EXP, "share-cards")]
 import design_kit as dk  # noqa: E402
 import mock_methods as WAY  # noqa: E402
+import share_cards as SC  # noqa: E402  — 개별 화면의 공유 그림 주소
 import publish_my_page as MYP  # noqa: E402  — 실제 테마 스크립트로 그리는 목업(live_mock) · 그림 저장소 주소
 
 KEY = "methods"   # 주소 /p/methods.html
 OUT = os.path.join(HERE, "output")
 BODY = os.path.join(OUT, "methods_page.html")
 MOCK = "mock_methods-live.html"
+SHARE = MYP.IMG + "board/share/share_methods.jpg"   # 공유 썸네일 — 목록 맨 위 그림을 1200×600 으로 자른 것
 INVESTORS = "/p/investors.html"   # 투자자 보기 = 가상 투자자 자기소개 페이지(publish_investors_page.py)
 SITE = "https://www.newfact.app"
 # 제목 왼쪽 화살표 = 투자법 한 편에서는 목록으로, 목록에서는 홈으로
@@ -40,12 +42,13 @@ def body(mock=False):
     h = WAY.body(doc, people, WAY.study_urls()).replace(WAY.BACK_JS, "")
     if h.count('<section class="pc-one"') != len(doc["methods"]) or h.count('<div class="pc-scene">') != len(doc["methods"]) + 1:
         sys.exit("[투자법] 투자법 수나 맨 위 그림 수가 안 맞음")
+    h = SC.tag_sections(h, "method", {m["id"]: f'{m["name"]} · {WAY.TITLE}' for m in doc["methods"]})
     if not mock:
         h = h.replace(f'href="{WAY.PERSONA_PAGE}', f'href="{INVESTORS}')
         h = h.replace('src="methods/', f'src="{MYP.IMG}board/methods/').replace("url(methods/", f"url({MYP.IMG}board/methods/").replace('src="avatars/', f'src="{MYP.IMG}board/avatars/')
     h = h.replace("<img ", '<img loading="lazy" ')   # 숨은 투자법의 그림은 열 때 받는다
     here = MOCK if mock else f"/p/{KEY}.html"
-    return ('<span data-title-back="/" data-title-back-label="뒤로" hidden></span><span data-nf-board-off="1" hidden></span>' + h + BACK_JS % here)
+    return WAY.RC.share_tag(SHARE) + ('<span data-title-back="/" data-title-back-label="뒤로" hidden></span><span data-nf-board-off="1" hidden></span>' + h + BACK_JS % here)
 
 
 def check_body(b):

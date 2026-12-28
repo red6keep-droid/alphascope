@@ -25,7 +25,9 @@ sys.path.insert(0, HERE)
 sys.path.insert(0, os.path.join(ROOT, "experiments", "daily-report"))
 sys.path.insert(0, os.path.join(ROOT, "experiments", "nvda-report"))
 
+sys.path.insert(0, os.path.join(ROOT, "experiments", "share-cards"))
 import render_course as RC  # noqa: E402
+import share_cards as SC  # noqa: E402  — 편마다 다른 공유 그림
 
 BRANCH = "gh-pages"
 IMG_DIR = "images/study"
@@ -129,7 +131,7 @@ def build(files, urls):
         used = set()
         title, body = RC.render(open(f, encoding="utf-8").read(), links, nxt, pieces=None if is_basis else pieces, used=used)
         body += RC.piece_bodies(pieces, used, links)
-        body = (RC.share_tag() + f'<span data-head-label="{RC.HEAD_LABEL}" data-head-sub="{RC.HEAD_SUB}" hidden></span><span data-list-url="{RC.LIST_URL}" data-nav="back" hidden></span>'
+        body = (RC.share_tag(SC.study_share(name)) + f'<span data-head-label="{RC.HEAD_LABEL}" data-head-sub="{RC.HEAD_SUB}" hidden></span><span data-list-url="{RC.LIST_URL}" data-nav="back" hidden></span>'
                 + RC.title_block(title) + body)
         series, _, ep = title.partition(" — ")
         post_title = ep if " — " in title and not ep.startswith("들어가며") else series.split(" #")[0]
@@ -200,6 +202,9 @@ def main(dry, published_only=False):
 
 if __name__ == "__main__":
     sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+    unknown = set(sys.argv[1:]) - {"--images", "--dry", "--intro", "--published-only"}
+    if unknown:   # 모르는 명령(--help 등)으로 실제 발행이 돌지 않게
+        sys.exit(f"모르는 명령: {' '.join(sorted(unknown))}\n{__doc__}")
     if "--images" in sys.argv:
         sys.exit(0 if upload_images() else 1)
     if "--intro" in sys.argv:

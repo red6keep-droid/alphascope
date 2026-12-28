@@ -16,6 +16,8 @@ import render_html
 
 sys.path.append(os.path.abspath(os.path.join(config.BASE_DIR, "..", "daily-report")))   # 뒤에 붙인다 — 이쪽 모듈 이름을 가리지 않게
 import publish_blogger  # noqa: E402
+sys.path.append(os.path.abspath(os.path.join(config.BASE_DIR, "..")))
+import share_img  # noqa: E402
 
 
 def event_count(output_dir=None):
@@ -53,7 +55,7 @@ def publish(output_dir=None, do_publish=False):
         print("[publish] 최근 24시간 신호 0개 — 오늘은 게시하지 않는다")
         return None
     with open(os.path.join(output_dir, "radar_body.html"), encoding="utf-8") as f:
-        body = f.read()
+        body = share_img.with_share(f.read(), "remarks")   # 공유 썸네일
     day = render_html.today_kst()
     title = render_html.post_title(day)
     if not do_publish:

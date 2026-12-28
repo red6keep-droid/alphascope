@@ -151,7 +151,7 @@ def main():
     ap.add_argument("--dry", action="store_true", help="그리기 · 검사만(Blogger · 상태 그대로)")
     ap.add_argument("--date", help="이 회차만(시험 — ready 아니어도 그린다, --dry 와 같이)")
     a = ap.parse_args()
-    sys.path[:0] = [HERE, os.path.join(ROOT, "experiments", "broker-reports"), os.path.join(ROOT, "experiments", "daily-report")]
+    sys.path[:0] = [HERE, os.path.join(ROOT, "experiments"), os.path.join(ROOT, "experiments", "broker-reports"), os.path.join(ROOT, "experiments", "daily-report")]
     os.environ.setdefault("COLUMN_AUTO_PJ", os.path.join(a.state, "published.json"))
     import mock_future_diary as MFD   # sys.argv 를 줄이므로 인자를 먼저 읽은 뒤에
     import column_check as CC
@@ -202,6 +202,8 @@ def main():
         push_state(os.path.dirname(a.state), f"broker column publish try {run['date']}")
         PCOL._env()
         import publish_blogger as PB
+        import share_img
+        body = share_img.with_card(body, run["slug"].replace(" ", "-"), title, "column", char=run.get("char"))   # 공유 썸네일
         url = PB.publish(title, body, labels=LABELS, slug_title=run["slug"])
         print(f"[auto] 새 글 → {url}")
         run["url"], run["published"] = url, today

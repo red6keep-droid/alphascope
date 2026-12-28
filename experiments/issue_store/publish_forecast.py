@@ -22,12 +22,26 @@ sys.path.insert(0, HERE)
 sys.path.insert(0, os.path.join(HERE, ".."))
 sys.path.insert(0, os.path.join(HERE, "..", "daily-report"))
 import hypo_pages as H  # noqa: E402
+import share_img as SI  # noqa: E402  — 공유 썸네일
 
 assert "forecast_cases" not in sys.modules, "목업 모듈을 읽으면 안 된다 (가상 숫자 차단)"
 
 OUT = os.path.join(HERE, "output", "forecast")
 HASHES = os.path.join(HERE, "output", "forecast_page_hashes.json")   # 워크플로가 nvda-state 의 forecast/ 에서 꺼내고 넣는다
 LIST_TITLE = "증시 전망"   # 목록 페이지 한글 제목 = 홈 카드 이름
+
+
+LOGO = {}   # slug → 종목(공유 카드 로고) — targets 가 채운다
+
+
+def _content(slug, title, path, make=True):
+    """본문 + 공유 썸네일. 목록 = 공용 그림, 전망 · 이슈 = 글마다 다른 카드(없으면 그려서 올림)."""
+    body = open(path, encoding="utf-8").read()
+    if slug == H.LIST_SLUG:
+        return SI.with_share(body, "list_forecast")
+    sym = LOGO.get(slug, "")
+    logo = "KR_" + sym.split(".")[0] if sym.endswith((".KS", ".KQ")) else sym
+    return SI.with_card(body, slug, title, "issue" if slug.startswith("issue-") else "forecast", logo=logo or None, make=make)
 
 
 def _norm(u):
@@ -51,6 +65,7 @@ def _load(path, default):
 def targets():
     """(키 = slug, 한글 제목, 영문 제목, 주소, 본문 파일) — 본문이 없는 것은 건너뛴다(그날 판정 실패 등)."""
     regs = H.load_regs(os.environ.get("STATE_DIR"))   # 손으로 만든 hypotheses/ + 자동 등록(상태 저장소 records/hypotheses, 워크플로 STATE_DIR) (2026-11-11)
+    LOGO.update({fc["slug"]: str((fc.get("series") or {}).get("sub") or "") for r in regs for fc in H.forecasts(r, public=True) if H.is_stock_fc(fc)})
     rows = [(fc["slug"], fc["title"]) for r in regs for fc in H.forecasts(r, public=True)] + [(H.LIST_SLUG, LIST_TITLE)]
     out = []
     for slug, title in rows:
@@ -80,7 +95,7 @@ def publish(dry=False):
     if dry:
         hashes = _load(HASHES, {})
         for key, title, slug, url, path in rows:
-            content = open(path, encoding="utf-8").read()
+            content = _content(key, title, path, make=False)
             print(f"[forecast-pages] {'변경 없음' if hashes.get(key) == _digest(title, content) else '게시'} {key}: {title} → {url}")
         return True
     import requests
@@ -105,7 +120,7 @@ def publish(dry=False):
     hashes = _load(HASHES, {})
     made = updated = unchanged = failed = 0
     for key, title, slug, url, path in rows:
-        content = open(path, encoding="utf-8").read()
+        content = _content(key, title, path)
         digest = _digest(title, content)
         page = by_url.get(_norm(url))
         if page and hashes.get(key) == digest:

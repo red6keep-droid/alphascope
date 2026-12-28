@@ -3600,7 +3600,15 @@ function newsStrip(box, track, dotBox) {
       if (DROP.test(t) || /pinterest|email|other/i.test(c)) { li.parentNode.removeChild(li); return; }
     });
     var shareUrl = (document.querySelector('link[rel="canonical"]') || {}).href || location.href.split('#')[0];
-    var shareTitle = document.title;
+    var shareTitle = document.title, pageUrl = shareUrl, pageTitle = shareTitle, oneImg = '';
+    /* 한 페이지 안의 개별 화면(가상 투자자 한 사람 · 투자법 한 편, .pc-one)이 켜져 있으면 그 화면의 주소(#…) · 제목 · 그림으로 공유한다 */
+    function pickOne() {
+      var one = document.querySelector('.post-body .pc-one.is-on[data-share-src]');
+      oneImg = one ? one.getAttribute('data-share-src') : '';
+      shareTitle = one ? one.getAttribute('data-share-title') : pageTitle;
+      shareUrl = one ? pageUrl.split('#')[0] + location.hash : pageUrl;
+    }
+    btn.addEventListener('click', pickOne);
     function mkItem(name, svg, act) {
       var li = document.createElement('li'), b = document.createElement('span');
       b.className = 'sharing-platform-button'; b.setAttribute('role', 'button'); b.setAttribute('tabindex', '0');
@@ -3657,11 +3665,15 @@ function newsStrip(box, track, dotBox) {
         function send() {
           try {
             if (!window.Kakao.isInitialized()) window.Kakao.init(KAKAO_JS_KEY);
-            /* 썸네일 카드: 본문의 data-share-img(주식 공부 = 전용 썸네일) → 글(/p/ 고정 페이지는 화면에서 그림을 넣어 뺌)의 본문 첫 그림이 큰 그림(width 속성 600 이상)이면 그 그림 → 없으면 공통 로고.
+            /* 썸네일 카드: 켜진 개별 화면의 그림(data-share-src) → 본문의 data-share-img(주식 공부 = 전용 썸네일) → 글(/p/ 고정 페이지는 화면에서 그림을 넣어 뺌)의 본문 첫 그림이 큰 그림(width 속성 600 이상)이면 그 그림 → 없으면 공통 로고.
                첫 그림은 Blogger 가 og:image 로 달아 둔 판을 JPG(-rj)로 받는다(1200×630 으로 자름, 그보다 작은 그림은 원래 크기). 작은 그림(회사 로고 · 얼굴 · 캐릭터)은 쓰지 않는다 */
             var si = document.querySelector('img[data-share-img]'), shareW = 1200, shareH = 600;
             var shareImg = si ? si.getAttribute('src') : 'https://cdn.jsdelivr.net/gh/red6keep-droid/alphascope@gh-pages/images/share/share_logo.png';
-            if (!si && !/^\/p\//.test(location.pathname)) {
+            /* 날마다 나가는 글 = 주소 이름으로 종류마다 한 장(지난 글 본문에는 그림이 없거나 로고라서) */
+            var DAY = [['market-moving-remarks-', 'remarks'], ['kr-market-news-', 'briefing'], ['us-stock-market-report-', 'report_us'], ['korea-stock-market-report-', 'report_kr']].filter(function (d) { return location.pathname.indexOf('/' + d[0]) > 0; })[0];
+            if (oneImg) shareImg = oneImg;
+            else if (DAY) shareImg = 'https://img.newfact.app/board/share/share_' + DAY[1] + '.jpg';
+            else if (!si && !/^\/p\//.test(location.pathname)) {
               var fi = document.querySelector('.post-body img'), og = (document.querySelector('meta[property="og:image"]') || {}).content || '';
               if (fi && +fi.getAttribute('width') >= 600 && /googleusercontent\.com\/.*=w1200-h630-/.test(og)) {
                 var fw = +fi.getAttribute('width'), fh = +fi.getAttribute('height'), small = fw < 1200 && fh > 0 && fh < 630;

@@ -23,6 +23,7 @@ import publish_blogger  # noqa: E402
 import publish_pages as PP  # noqa: E402
 import themes as T  # noqa: E402
 import notify  # noqa: E402
+import share_img  # noqa: E402
 
 OUT = os.path.join(_HERE, "output")
 HASHES = os.path.join(_HERE, "data", "page_hashes.json")     # nvda-state 의 themes/ 에 보관 (워크플로)
@@ -68,7 +69,7 @@ def publish(dry=False):
             print(f"[theme-pages] {t['key']}: 본문 없음 — 건너뜀")
             continue
         with open(path, encoding="utf-8") as f:
-            content = f.read()
+            content = share_img.with_share(f.read(), "theme_" + t["key"])   # 공유 썸네일
         title = TR.page_title(t, analysis["day"])
         url = T.page_url(t)
         page = by_url.get(PP._norm(url))

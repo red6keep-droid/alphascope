@@ -753,6 +753,9 @@ if BOARD_ON:
     # 옛 `Newfact 캐릭터`(/p/characters.html) = 12-28 내림(블로그 초안) — 지금은 Newfact 가상 투자자(/p/investors.html)
 
 
+SHARE = {"about": "about", "board": "list_board"}   # 공유 썸네일(share_img) — 나머지 안내 페이지는 공통 로고
+
+
 def publish(dry=False, only=None):
     """고정 페이지 게시 — 주식 공부 목록(course/render_list.publish)과 같은 게시기(429 백오프 · 해시가 같으면 건너뜀)."""
     if not CONTACT_EMAIL:
@@ -769,7 +772,11 @@ def publish(dry=False, only=None):
     tg = []
     for key, title, fn in PAGES:
         body = os.path.join(OUT, f"{key}_page.html")
-        open(body, "w", encoding="utf-8").write(fn())
+        text = fn()
+        if key in SHARE:
+            import share_img
+            text = share_img.with_share(text, SHARE[key])
+        open(body, "w", encoding="utf-8").write(text)
         tg.append((key, title, key, f"{U.BLOG}/p/{key}.html", body))
     PP.targets = lambda only=None: [t for t in tg if not only or t[0] in only]
     PP.HASHES = os.path.join(OUT, "page_hashes.json")

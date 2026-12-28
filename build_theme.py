@@ -654,9 +654,23 @@ TEMPLATE = """<?xml version="1.0" encoding="UTF-8" ?>
          앱을 켠 첫 화면 한 번만(sessionStorage), 그 화면이 미국 홈 · 한국 홈일 때만. 브라우저로 연 주소는 넘기지 않는다. 고른 적이 없으면 그대로 -->
     <script>(function () { try { var sa = navigator.standalone === true || (window.matchMedia ? window.matchMedia('(display-mode: standalone)').matches : false); if (!sa || sessionStorage.getItem('as-home-go')) return; sessionStorage.setItem('as-home-go', '1'); var p = localStorage.getItem('as-home-mkt'), at = location.pathname, to = p === 'kr' ? '/p/korea.html' : p === 'us' ? '/' : ''; if (!to || at === to) return; if (at === '/' || at === '/p/korea.html') location.replace(to); } catch (e) {} })();</script>
     <title><data:view.title.escaped/></title>
-    <!-- 홈 · 목록 페이지는 Blogger 가 목록 속 글 그림을 og:image 로 먼저 단다 → 로고를 그보다 앞에 -->
+    <!-- 홈 · 목록 페이지는 Blogger 가 목록 속 글 그림을 og:image 로 먼저 단다 → 그 목록의 공유 그림(share-cards), 없는 목록 · 홈은 로고를 그보다 앞에 -->
     <b:if cond='data:view.isMultipleItems'>
-      <meta content='https://cdn.jsdelivr.net/gh/red6keep-droid/alphascope@gh-pages/images/share/share_logo.png' property='og:image'/>
+      <b:if cond='data:view.isLabelSearch and data:view.search.label == &quot;데일리 브리핑&quot;'>
+        <meta content='https://img.newfact.app/board/share/share_report_us.jpg' property='og:image'/>
+      <b:elseif cond='data:view.isLabelSearch and data:view.search.label == &quot;__PEOPLE_LABEL__&quot;'/>
+        <meta content='https://img.newfact.app/board/share/share_remarks.jpg' property='og:image'/>
+      <b:elseif cond='data:view.isLabelSearch and data:view.search.label == &quot;오늘의 Newfact&quot;'/>
+        <meta content='https://img.newfact.app/board/share/share_briefing.jpg' property='og:image'/>
+      <b:elseif cond='data:view.isLabelSearch and data:view.search.label == &quot;증시 시황&quot;'/>
+        <meta content='https://img.newfact.app/board/share/share_list_market.jpg' property='og:image'/>
+      <b:elseif cond='data:view.isLabelSearch and data:view.search.label == &quot;Newfact 뉴스&quot;'/>
+        <meta content='https://img.newfact.app/board/share/share_list_news.jpg' property='og:image'/>
+      <b:elseif cond='data:view.isLabelSearch and data:view.search.label == &quot;Newfact 칼럼&quot;'/>
+        <meta content='https://img.newfact.app/board/share/share_list_column.jpg' property='og:image'/>
+      <b:else/>
+        <meta content='https://cdn.jsdelivr.net/gh/red6keep-droid/alphascope@gh-pages/images/share/share_logo.png' property='og:image'/>
+      </b:if>
       <meta content='1200' property='og:image:width'/>
       <meta content='600' property='og:image:height'/>
     </b:if>

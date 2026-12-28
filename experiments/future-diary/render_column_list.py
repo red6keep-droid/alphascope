@@ -15,7 +15,7 @@ import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(HERE))
-sys.path.insert(0, os.path.join(ROOT, "experiments", "course"))
+sys.path[:0] = [os.path.join(ROOT, "experiments", "course"), os.path.join(ROOT, "experiments")]
 import render_course as RC  # noqa: E402
 
 dk = RC.dk
@@ -75,8 +75,9 @@ def page(rows):
             '<div data-col-pager="1" hidden style="display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:20px 0 0;"></div>')
     # 머리 줄 = 칼럼 글 화면과 같은 `로고 | 칼럼`(테마 data-head-logo) — 큰 제목 없음
     # data-nf-board-off = 목록 화면이라 댓글 칸 · 글 끝 `댓글` 버튼을 끈다(테마 푸터 앞 스크립트가 읽음)
-    return ('<span data-head-label="칼럼" data-head-logo="칼럼" data-nf-board-off="1" hidden></span>'
-            + dk.WRAP_OPEN + body + dk.WRAP_CLOSE + PAGER_JS)
+    import share_img
+    return share_img.with_share('<span data-head-label="칼럼" data-head-logo="칼럼" data-nf-board-off="1" hidden></span>'
+            + dk.WRAP_OPEN + body + dk.WRAP_CLOSE + PAGER_JS, "list_column")
 
 
 def publish(dry=False):

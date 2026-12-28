@@ -27,7 +27,7 @@ CI_NAMES = _ci_names()
 OUT = os.path.join(HERE, "asset-catalog", "output", "mock_asset_catalog.html")
 WATCH = [   # 그림이 들어오는 폴더 · 파일 — 새 그림 폴더를 rows() 에 더하면 여기에도 한 줄
     "course/chars", "course/icons", "course/banner", "chart-talk/chars", "chart-talk/chars/unused", "war-map/cells", "war-map/cells/src", "war-map/cells/bases.json",
-    "site-pages/output/about", "comments/output/avatars", "comments/output/stickers", "my-forecast/output/grade", "market-commentary/static/mood",
+    "site-pages/output/about", "comments/output/avatars", "comments/output/stickers", "comments/output/share", "my-forecast/output/grade", "market-commentary/static/mood",
     "market-commentary/static/default", "../pwa", "design_kit.py", "../alphaflow-home.html", "design-samples/build_samples.py", "asset_catalog.py",
 ]
 
@@ -161,7 +161,7 @@ KO = {
     # 전망 등급
     "g1": "1단계 구겨진 원고", "g2": "2단계 첫 책", "g3": "3단계 돋보기 캠코더", "g4": "4단계 잠수 헬멧", "g5": "5단계 박수", "g6": "6단계 극장 간판", "g7": "7단계 서치라이트", "g8": "8단계 거장",
     # 배너
-    "home_banner": "홈 주식 공부 배너", "top_banner": "글 위 주식 공부 띠 배너", "study_head": "강좌 목록 머리 그림", "share_study": "강좌 공유 썸네일(1200×600)",
+    "home_banner": "홈 주식 공부 배너", "top_banner": "글 위 주식 공부 띠 배너", "study_head": "강좌 목록 머리 그림", "share_study": "강좌 공유 썸네일(1200×600)", "share_investors": "Newfact 가상 투자자 공유 썸네일 — 장면 그림 여섯 장 묶음(1200×600)", "share_methods": "시장의 투자법들 공유 썸네일 — 목록 맨 위 그림(1200×600)",
     "market-up": "시황 분위기 — 오름", "market-flat": "시황 분위기 — 보합", "market-down": "시황 분위기 — 내림",
     "strong_up": "시황 기본 배너 — 크게 오름", "up": "시황 기본 배너 — 오름", "flat": "시황 기본 배너 — 보합", "down": "시황 기본 배너 — 내림", "plunge": "시황 기본 배너 — 급락",
     "logo": "Newfact 로고 표시(SVG)", "logo_newfact": "Newfact 공식 로고(표시 + 글자, SVG 원본)", "share_logo": "공유 썸네일(로고 + Newfact, 1200×600)", "icon-192": "앱 아이콘 192", "icon-512": "앱 아이콘 512", "apple-touch-icon": "애플 홈 화면 아이콘", "favicon-48": "파비콘",
@@ -296,10 +296,10 @@ def rows():
         k = os.path.splitext(os.path.basename(f))[0]
         add("전망 등급 아이콘 · 배역 그림", "소품" if k.startswith("g") else "장면", KO.get(k, "등급 " + k[-1] + "단계 배역 그림"), "내가 생각한 전망 시나리오(grade_icons.py · cast)", f"experiments/my-forecast/output/grade/{os.path.basename(f)}", "", f)
     # 10 배너
-    for pat, where in (("course/banner/*.webp", "study/"), ("course/banner/share_*.jpg", "study/"), ("market-commentary/static/mood/*.webp", ""), ("market-commentary/static/default/*.webp", "")):
+    for pat, where in (("course/banner/*.webp", "study/"), ("course/banner/share_*.jpg", "study/"), ("comments/output/share/share_*.jpg", "board/share/"), ("market-commentary/static/mood/*.webp", ""), ("market-commentary/static/default/*.webp", "")):
         for f in sorted(glob.glob(os.path.join(HERE, pat))):
             k = os.path.splitext(os.path.basename(f))[0]
-            add("배너", "배너", KO.get(k, ""), "강좌 · 홈 배너" if "course" in pat else "시황 해설 배너(banner.py)", "experiments/" + pat.rsplit("/", 1)[0] + "/" + os.path.basename(f), (IMG + where + os.path.basename(f)) if where else "", f)
+            add("배너", "배너", KO.get(k, ""), "강좌 · 홈 배너" if "course" in pat else "카카오톡 공유 · og:image(publish_investors_page · publish_methods_page)" if "share" in pat else "시황 해설 배너(banner.py)", "experiments/" + pat.rsplit("/", 1)[0] + "/" + os.path.basename(f), (IMG + where + os.path.basename(f)) if where else "", f)
     for f in sorted(glob.glob(os.path.join(HERE, "..", "pwa", "*.png")) + glob.glob(os.path.join(HERE, "..", "pwa", "logo_newfact.svg"))):
         k = os.path.splitext(os.path.basename(f))[0]
         src = f'<img src="data:image/svg+xml;base64,{base64.b64encode(open(f, "rb").read()).decode()}" alt="" style="max-width:100%;max-height:60px">' if f.endswith(".svg") else f

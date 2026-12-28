@@ -21,7 +21,7 @@ import urllib.parse
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(HERE))
-sys.path.insert(0, HERE)
+sys.path[:0] = [HERE, os.path.join(ROOT, "experiments")]
 sys.path.insert(0, os.path.join(ROOT, "experiments", "daily-report"))
 sys.path.insert(0, os.path.join(ROOT, "experiments", "nvda-report"))
 
@@ -147,7 +147,9 @@ def main(names, dry):
         for x in notes:
             print("  ·", x)
         bad |= bool(errs)
-        jobs.append((name, _title(md), body))
+        import share_img
+        char = ((done.get(name) or CARD.get(name) or {}).get("img") or {}).get("us", "").removesuffix(".webp")
+        jobs.append((name, _title(md), share_img.with_card(body, SLUGS[name].replace(" ", "-"), _title(md), "column", char=char, make=not dry)))   # 공유 썸네일
     if bad:
         sys.exit("규칙 검사에 걸려 발행하지 않음 — 초안을 고친 뒤 다시")
     if dry:

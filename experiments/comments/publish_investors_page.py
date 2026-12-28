@@ -17,10 +17,11 @@ import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 EXP = os.path.dirname(HERE)
-sys.path[:0] = [HERE, EXP, os.path.join(EXP, "stock-radar"), os.path.join(EXP, "my-stocks")]
+sys.path[:0] = [HERE, EXP, os.path.join(EXP, "stock-radar"), os.path.join(EXP, "my-stocks"), os.path.join(EXP, "share-cards")]
 import mock_personas as MP  # noqa: E402
 import design_kit as dk  # noqa: E402
 import publish_invest_page as INV  # noqa: E402  — 모의투자 주소 · 안내 문장
+import share_cards as SC  # noqa: E402  — 개별 화면의 공유 그림 주소
 
 KEY, TITLE = "investors", "Newfact 가상 투자자"   # 주소 /p/investors.html
 MIN_VERSION = 17   # 보유 종목 투자법을 나눠 쓴 판 — 이보다 옛 글은 올리지 않는다
@@ -28,6 +29,7 @@ OUT = os.path.join(HERE, "output")
 BODY = os.path.join(OUT, "investors_page.html")
 MOCK = "mock_investors-live.html"
 IMG = "https://img.newfact.app/"
+SHARE = IMG + "board/share/share_investors.jpg"   # 공유 썸네일 — 장면 그림 여섯 장을 묶은 1200×600
 INVEST = f"/p/{INV.KEY}.html"
 INVEST_OPEN = True   # 모의투자 페이지(/p/invest.html)가 열려 있는 동안 True — False 면 단추를 빼고 뒤로 가기는 홈으로
 BACK = INVEST if INVEST_OPEN else "/"
@@ -59,12 +61,12 @@ def body(doc, mock=False):
     h, n = re.subn(r'<section class="pc-one" data-pc="([^"]+)">.*?</section>', person, h, flags=re.S)
     if n != len(ids):
         sys.exit(f"[가상 투자자] 자기소개 {n}명 — {len(ids)}명이어야 함")
-    h = TWO_CSS + h
+    h = TWO_CSS + SC.tag_sections(h, "investor", {p["name"]: f'{p["name"]} · {TITLE}' for p in doc["people"]})
     if not mock:
         h = h.replace('src="personas/', f'src="{IMG}board/personas/').replace('src="avatars/', f'src="{IMG}board/avatars/')
     h = h.replace("<img ", '<img loading="lazy" ')   # 숨은 사람의 그림은 열 때 받는다
     here = MOCK if mock else f"/p/{KEY}.html"
-    return (f'<span data-title-back="{BACK}" data-title-back-label="뒤로" hidden></span><span data-nf-board-off="1" hidden></span>'
+    return MP.RC.share_tag(SHARE) + (f'<span data-title-back="{BACK}" data-title-back-label="뒤로" hidden></span><span data-nf-board-off="1" hidden></span>'
             + h + BACK_JS % (here, BACK))
 
 

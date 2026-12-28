@@ -41,7 +41,8 @@ def main():
     a = ap.parse_args()
     os.makedirs(os.path.dirname(BODY), exist_ok=True)
     os.makedirs(DATA, exist_ok=True)
-    open(BODY, "w", encoding="utf-8").write(body())
+    import share_img
+    open(BODY, "w", encoding="utf-8").write(share_img.with_share(body(), "list_stock"))
     PP.targets = lambda only=None: [(KEY, TITLE, "stock", URL, BODY)]
     PP.HASHES = os.path.join(DATA, "page_hashes.json")
     PP.PAGES_LIVE = os.path.join(DATA, "pages_live.json")
