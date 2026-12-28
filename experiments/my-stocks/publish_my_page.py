@@ -147,6 +147,10 @@ def css(sheet_css):
     pop = "".join(l for l in re.findall(r"[^\n]*\n", MY.mc.CSS) if re.search(r"cv-tdlg|cv-tbtns|cv-tno|cv-tyes", l) and not re.search(r"cv-toast|tdv-|\.tc|\.tt", l)).replace("<style>", "")
     return (SL.CSS + SL.WATCH_CSS + MY.CONTENT_CSS + MY.HOLD_CSS + MS.WEIGHT_CSS + MS.SWIPE_CSS + MS.SWIPE_JS + sheet_css   # 보유 종목 줄 넘겨보기 = 목업과 같은 CSS · 스크립트
             + "<style>html.nf-scrolled .pr-sticky{border-image:linear-gradient(var(--bg,#fff),var(--bg,#fff)) fill 0 / 0 / 0 100vmax;}</style>"   # 스크롤할 때 제목 줄 아래 선 없음(가상 투자자 화면과 같음)
+            # 제목 줄 · 탭 줄의 흰 바탕을 시작 화면 그림 너비(좌우 14 더 넓음)까지 — 스크롤할 때 옆으로 그림이 비치지 않게. 선 길이는 그대로
+            + "<style>.post:has(#nf-my) .pr-sticky,.post-body:has(#nf-my) .rt-tabs-wrap{margin-left:-14px;margin-right:-14px;padding-left:14px;padding-right:14px;}"
+              "html .post-body:has(#nf-my) .rt-tabs-wrap:not([data-stuck]){background-size:calc(100% - 28px) 2px;background-position:center bottom;}"
+              ".post-body:has(#nf-my) .rt-tabs-wrap::before{left:14px;}.post-body:has(#nf-my) .rt-tabs-wrap::after{right:14px;}</style>"
             + f"<style>{MS.WHY_RULES}{pop}[data-mi-pop][hidden]{{display:none !important;}}"
               ".mv-lab{font-size:16px;line-height:24px;font-weight:400;color:#333;}details[open]>summary .mv-lab{font-weight:700;color:#111;}"
               "#nf-my .sl-title-day,.sl-title-day[hidden]{display:none !important;}#nf-my details>summary::-webkit-details-marker{display:none;}"
