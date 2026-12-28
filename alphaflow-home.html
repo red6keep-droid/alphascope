@@ -3448,8 +3448,27 @@ function newsStrip(box, track, dotBox) {
     overlay.hidden = !open;
     document.body.classList.toggle('menu-open', open);
     window.nfSheetLock(open);
-    if (open) closeBtn.focus(); else toggle.focus();
+    if (open) { closeBtn.focus(); bell(); } else toggle.focus();
   }
+  /* 전체 메뉴 알림 종의 빨간 숫자 = 이번 주 주요 일정(gh-pages schedule.json) 가운데 사흘 앞까지 온 것 중 알림 화면에서 아직 안 본 것. 본 것 = 이 브라우저 as-alert-read(my_page.js alertPage 가 적음).
+     일정 파일은 메뉴를 열 때만(종이 머리 줄에 늘 보이는 PC 는 페이지를 연 뒤) 받고 3시간 동안 다시 받지 않는다 */
+  function bell() {
+    var a = document.querySelector('.menu-alert'), G = 'red6keep-droid/alphascope', c = null; if (!a) return;
+    function paint(s) {
+      var t = new Date(Date.now() + 324e5).toISOString().slice(0, 10), w = s.weeks.filter(function (x) { return x.to >= t; })[0], read = [], n = 0;
+      try { read = JSON.parse(localStorage.getItem('as-alert-read') || '[]'); } catch (e) {}
+      (w ? w.days : []).forEach(function (d) { var k = (Date.parse(d.day) - Date.parse(t)) / 864e5; if (k >= 0 && k <= 3) d.items.forEach(function (i) { if (i.m && i.m.length && read.indexOf(d.day + i.w) < 0) n++; }); });
+      var b = a.querySelector('b'); if (b) b.remove();
+      if (n) { b = document.createElement('b'); b.textContent = n; a.appendChild(b); }
+      a.setAttribute('aria-label', n ? '알림 ' + n + '건' : '알림');
+    }
+    try { c = JSON.parse(localStorage.getItem('as-sched') || 'null'); if (c && c.s && Array.isArray(c.s.weeks)) paint(c.s); else c = null; } catch (e) { c = null; }
+    if (c && Date.now() - c.at < 108e5) return;
+    function get(u) { return fetch(u).then(function (r) { if (!r.ok) throw 0; return r.json(); }); }
+    get('https://raw.githubusercontent.com/' + G + '/gh-pages/schedule.json').catch(function () { return get('https://cdn.jsdelivr.net/gh/' + G + '@gh-pages/schedule.json'); }).then(function (s) { paint(s); try { localStorage.setItem('as-sched', JSON.stringify({ at: Date.now(), s: s })); } catch (e) {} }).catch(function () {});
+  }
+  window.nfBell = bell;
+  if (!narrow()) window.addEventListener('load', bell);   /* PC = 종이 머리 줄에 늘 보인다 */
   toggle.addEventListener('click', function () { setMenu(toggle.getAttribute('aria-expanded') !== 'true'); });
   closeBtn.addEventListener('click', function () { setMenu(false); });
   overlay.addEventListener('click', function () { setMenu(false); });

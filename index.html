@@ -2013,6 +2013,7 @@ html.as-lock, html.as-lock body { overflow: hidden; }
 .menu-items .menu-me { position: absolute; top: 18px; left: 20px; right: 144px; }
 .menu-items .menu-out, .menu-items .menu-set, .menu-items .menu-alert { position: absolute; top: 18px; right: 58px; display: flex; align-items: center; justify-content: center; width: 32px; height: 32px; padding: 0; border: 1px solid #E2E8F0; border-radius: 8px; background: #fff; color: #111; cursor: pointer; }   /* 알림 · 설정 · 로그아웃 아이콘 = 닫기 버튼과 같은 네모 32, 사이 8. 차례 = 알림 · 설정 · 로그아웃 · 닫기 */
 .menu-items .menu-alert { right: 98px; }
+.menu-alert b { position: absolute; top: -7px; right: -7px; min-width: 18px; height: 18px; padding: 0 5px; box-sizing: border-box; border-radius: 9px; background: var(--accent,#FF3333); color: #fff; font: 700 12px/18px var(--num,inherit); text-align: center; }   /* 안 본 알림 수 — MY 보유 종목 종(.hc-bell)과 같은 꼴 */
 .menu-items .menu-out[hidden] { display: none; }
 .menu-items .menu-out:hover, .menu-items .menu-set:hover, .menu-items .menu-alert:hover { border-color: #111; }
 .menu-items .menu-out svg, .menu-items .menu-set svg, .menu-items .menu-alert svg { width: 18px; height: 18px; display: block; }
@@ -2218,6 +2219,12 @@ body, body * { word-break: normal !important; overflow-wrap: break-word !importa
   body.has-bar .nav-right .menu-me-btn:hover { border-color: #94A3B8; background: #F8FAFC; }
   body.has-bar .nav-right .menu-me-pic, body.has-bar .nav-right .menu-me-pic img, body.has-bar .nav-right .menu-me-pic .as-ini { width: 24px; height: 24px; }
   body.has-bar .nav-right .menu-me-pic svg { width: 16px; height: 16px; }
+  body.has-bar .nav-right .menu-me-n { max-width: 110px; }   /* 긴 이름 = … */
+  /* 알림 · 설정 · 로그아웃 = 로그인 버튼 오른쪽에 같은 높이 네모 36. 알림 숫자 모양은 테마(.menu-alert b) 그대로 */
+  body.has-bar .nav-right :is(.menu-alert, .menu-set, .menu-out) { position: relative; display: flex; align-items: center; justify-content: center; flex: none; box-sizing: border-box; width: 36px; height: 36px; padding: 0; border: 1px solid var(--border-strong); border-radius: 8px; background: #fff; color: #111; cursor: pointer; }
+  body.has-bar .nav-right .menu-out[hidden] { display: none; }
+  body.has-bar .nav-right :is(.menu-alert, .menu-set, .menu-out):hover { border-color: #94A3B8; background: #F8FAFC; }
+  body.has-bar .nav-right :is(.menu-alert, .menu-set, .menu-out) svg { width: 18px; height: 18px; display: block; }
   /* 홈 = 두 칸(왼쪽 582 · 오른쪽 414, 사이 12 → 폭 1008), 카드 자리를 정해 둔다. 표 카드(시장 흐름과 종목 · 시총 TOP 10)는 그 아래 한 줄 전체.
        1 · 2줄 = 시황 배너(그림 비율 그대로 580 × 241 + 일정 띠 48 = 290) | Hot Issue · 증시 전망(각 139 = 안쪽 위아래 여백 14 → 7 · 6)
        3 · 4줄 = 미국(한국) 증시 카드(높이 = 오른쪽 두 장 + 사이) | Column · 주요 인물 발언
@@ -5351,8 +5358,27 @@ body, body * { word-break: normal !important; overflow-wrap: break-word !importa
           overlay.hidden = !open;
           document.body.classList.toggle('menu-open', open);
           window.nfSheetLock(open);
-          if (open) closeBtn.focus(); else toggle.focus();
+          if (open) { closeBtn.focus(); bell(); } else toggle.focus();
         }
+        /* 전체 메뉴 알림 종의 빨간 숫자 = 이번 주 주요 일정(gh-pages schedule.json) 가운데 사흘 앞까지 온 것 중 알림 화면에서 아직 안 본 것. 본 것 = 이 브라우저 as-alert-read(my_page.js alertPage 가 적음).
+           일정 파일은 메뉴를 열 때만(종이 머리 줄에 늘 보이는 PC 는 페이지를 연 뒤) 받고 3시간 동안 다시 받지 않는다 */
+        function bell() {
+          var a = document.querySelector('.menu-alert'), G = 'red6keep-droid/alphascope', c = null; if (!a) return;
+          function paint(s) {
+            var t = new Date(Date.now() + 324e5).toISOString().slice(0, 10), w = s.weeks.filter(function (x) { return x.to >= t; })[0], read = [], n = 0;
+            try { read = JSON.parse(localStorage.getItem('as-alert-read') || '[]'); } catch (e) {}
+            (w ? w.days : []).forEach(function (d) { var k = (Date.parse(d.day) - Date.parse(t)) / 864e5; if (k >= 0 && k <= 3) d.items.forEach(function (i) { if (i.m && i.m.length && read.indexOf(d.day + i.w) < 0) n++; }); });
+            var b = a.querySelector('b'); if (b) b.remove();
+            if (n) { b = document.createElement('b'); b.textContent = n; a.appendChild(b); }
+            a.setAttribute('aria-label', n ? '알림 ' + n + '건' : '알림');
+          }
+          try { c = JSON.parse(localStorage.getItem('as-sched') || 'null'); if (c && c.s && Array.isArray(c.s.weeks)) paint(c.s); else c = null; } catch (e) { c = null; }
+          if (c && Date.now() - c.at < 108e5) return;
+          function get(u) { return fetch(u).then(function (r) { if (!r.ok) throw 0; return r.json(); }); }
+          get('https://raw.githubusercontent.com/' + G + '/gh-pages/schedule.json').catch(function () { return get('https://cdn.jsdelivr.net/gh/' + G + '@gh-pages/schedule.json'); }).then(function (s) { paint(s); try { localStorage.setItem('as-sched', JSON.stringify({ at: Date.now(), s: s })); } catch (e) {} }).catch(function () {});
+        }
+        window.nfBell = bell;
+        if (!narrow()) window.addEventListener('load', bell);   /* PC = 종이 머리 줄에 늘 보인다 */
         toggle.addEventListener('click', function () { setMenu(toggle.getAttribute('aria-expanded') !== 'true'); });
         closeBtn.addEventListener('click', function () { setMenu(false); });
         overlay.addEventListener('click', function () { setMenu(false); });
@@ -8669,6 +8695,7 @@ body, body * { word-break: normal !important; overflow-wrap: break-word !importa
         }
         if (!menu || !document.body.classList.contains('has-bar')) return;
         var me = menu.querySelector('.menu-me'), right = document.querySelector('.navbar .nav-right'), mark = document.createComment('menu-me');
+        var meIcons = ['.menu-alert', '.menu-set', '.menu-out'].map(function (s) { return menu.querySelector(s); }).filter(Boolean);   /* 알림 · 설정 · 로그아웃 */
         if (me) me.parentNode.insertBefore(mark, me);
         /* 홈 시황 배너 + 뉴스 띠 = PC 격자에서 한 칸 — 감싸기(.pc-hero), 900 이하로 돌아오면 풀어 원래 자리(폰 · 태블릿 규칙이 `.home-cards > .cm-wide` 를 쓴다) */
         var hc = document.querySelector('.home-cards'), cw = document.getElementById('cm-banner'), eb = document.getElementById('event-banner'), hero = null;
@@ -8691,8 +8718,8 @@ body, body * { word-break: normal !important; overflow-wrap: break-word !importa
         function place() {
           heroPlace();
           sharePlace();
-          /* 로그인 = PC 는 머리 줄 맨 오른쪽, 폰 · 태블릿은 서랍 맨 위(원래 자리) */
-          if (me && right) { if (pc.matches) right.appendChild(me); else if (mark.parentNode) mark.parentNode.insertBefore(me, mark.nextSibling); }
+          /* 로그인 · 알림 · 설정 · 로그아웃 = PC 는 머리 줄 맨 오른쪽, 폰 · 태블릿은 서랍 맨 위(원래 자리) */
+          if (me && right) [me].concat(meIcons).reduce(function (prev, el) { if (pc.matches) right.appendChild(el); else if (mark.parentNode) mark.parentNode.insertBefore(el, prev.nextSibling); return el; }, mark);
           /* 폰 · 태블릿에서 연 서랍을 연 채로 PC 폭으로 넓히면 닫는다(화면 잠금이 남지 않게) */
           if (pc.matches && menu.classList.contains('is-open')) { var c = menu.querySelector('.nav-close'); if (c) c.click(); }
         }

@@ -136,7 +136,7 @@ def kit(mock):
         "dot": dk.dot_li("%T%", margin="0 0 8px"), "tip": tip(), "plus": dk.plus_btn(), "popFix": POP_FIX, "excl": dk.excl_note("%T%", margin="8px 0 0"), "fold": dk.fold_btn(),
         "pill": {p: dk.pill("%T%", p, bare=True) for p in ("area", "positive", "negative", "uncertain", "neutral")},
         "box": dk.CARD, "foldCard": dk.fold_card("%A%", "%B%", "%L%"), "bell": bell, "iconBtn": MS.ICON_BTN, "whiteBtn": MS.WHITE_BTN,
-        "icon": {"edit": MS.icon_svg(MS.EDIT_GLYPH), "trash": MS.icon_svg(MS.TRASH_GLYPH), "close": MS.icon_svg(MS.CLOSE_GLYPH), "cal": MY.CAL_ICON, "chev": MY.CHEV, "bell": MY.BELL, "gear": MY.GEAR, "my": MY.ICON_MY},
+        "icon": {"edit": MS.icon_svg(MS.EDIT_GLYPH), "trash": MS.icon_svg(MS.TRASH_GLYPH), "close": MS.icon_svg(MS.CLOSE_GLYPH), "cal": MY.CAL_ICON, "chev": MY.CHEV, "gear": MY.GEAR, "my": MY.ICON_MY},
         "addLink": re.search(r"<a data-ms-add.*?</a>", MY.hold_foot(), re.S).group(0), "why": {"buy": MS.BUY_WHY, "sell": MS.SELL_WHY},
         "main": dk.CHART_MAIN, "mainInk": dk.CHART_MAIN_TEXT, "cmp": dk.CHART_CMP, "series": [*dk.CHART_SERIES, "#94A3B8", "#F9A8D4", "#CBD5E1"],
         "barUp": MY.MF.cards.PASTEL_UP, "barDn": MY.MF.cards.PASTEL_DN, "chartTitle": dk.CHART_TITLE_M,

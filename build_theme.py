@@ -770,6 +770,7 @@ __SEARCH_CSS__
 .menu-items .menu-me { position: absolute; top: 18px; left: 20px; right: 144px; }
 .menu-items .menu-out, .menu-items .menu-set, .menu-items .menu-alert { position: absolute; top: 18px; right: 58px; display: flex; align-items: center; justify-content: center; width: 32px; height: 32px; padding: 0; border: 1px solid #E2E8F0; border-radius: 8px; background: #fff; color: #111; cursor: pointer; }   /* 알림 · 설정 · 로그아웃 아이콘 = 닫기 버튼과 같은 네모 32, 사이 8. 차례 = 알림 · 설정 · 로그아웃 · 닫기 */
 .menu-items .menu-alert { right: 98px; }
+.menu-alert b { position: absolute; top: -7px; right: -7px; min-width: 18px; height: 18px; padding: 0 5px; box-sizing: border-box; border-radius: 9px; background: var(--accent,#FF3333); color: #fff; font: 700 12px/18px var(--num,inherit); text-align: center; }   /* 안 본 알림 수 — MY 보유 종목 종(.hc-bell)과 같은 꼴 */
 .menu-items .menu-out[hidden] { display: none; }
 .menu-items .menu-out:hover, .menu-items .menu-set:hover, .menu-items .menu-alert:hover { border-color: #111; }
 .menu-items .menu-out svg, .menu-items .menu-set svg, .menu-items .menu-alert svg { width: 18px; height: 18px; display: block; }

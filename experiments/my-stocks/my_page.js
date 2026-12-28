@@ -405,8 +405,7 @@
   function title() {
     if (V === 'set') outBtn();
     if (V) return; var h = $('.pr-sticky'), old = h && $('[data-my-who]', h), w = X.titleWho('button', face(32), USER ? nick() : '로그인'); if (!w || old) return;
-    [['alert', '알림', 'bell'], ['set', '설정', 'gear']].forEach(function (x) { if (x[0] === 'set' && $('.menu-set')) return;   // 설정은 전체 메뉴에 있다 — 메뉴에 아직 없는 테마에서만 여기에도 둔다
-      var g = D.createElement('a'); g.className = 'pr-back'; g.href = url(x[0]); g.setAttribute('aria-label', x[1]); g.style.marginRight = '6px'; g.innerHTML = K.icon[x[2]]; X.titleBtn(g); });
+    if (!$('.menu-set')) { var g = D.createElement('a'); g.className = 'pr-back'; g.href = url('set'); g.setAttribute('aria-label', '설정'); g.style.marginRight = '6px'; g.innerHTML = K.icon.gear; X.titleBtn(g); }   // 알림 · 설정은 전체 메뉴에 있다 — 메뉴에 아직 없는 테마에서만 설정을 여기에 둔다
     w.onclick = function () { if (!USER) signIn().catch(function () {}); else location.href = url('set'); };
   }
   function signed() { title(); posts(); settings(); if (V === 'move') move(MV); }
@@ -444,6 +443,8 @@
     var b = $('#my-alert'); if (!b) return; b.innerHTML = WAIT;
     schedule().then(function (s) {
       var t = today(), w = s.weeks.filter(function (x) { return x.to >= t; })[0]; if (!w) throw 0;
+      var read = []; w.days.forEach(function (d) { var n = dday(d.day); if (n >= 0 && n <= SOON) d.items.forEach(function (i) { if ((i.m || []).length) read.push(d.day + i.w); }); });
+      try { localStorage.setItem('as-alert-read', JSON.stringify(read)); } catch (e) {} if (W.nfBell) W.nfBell();   // 본 것으로 적으면 전체 메뉴 종의 빨간 숫자가 사라진다(테마 bell). 새로 사흘 앞에 든 일정은 다시 센다
       b.innerHTML = '<div role="heading" aria-level="2" style="margin:16px 0 4px;padding-left:6px;font-size:20px;line-height:28px;font-weight:700;color:#111;">' + esc(w.name) + ' 주요 일정</div>' +
         (w.days.length ? w.days.map(function (d) {
           return '<div style="margin:20px 0 8px;padding-left:6px;font-size:16px;line-height:24px;font-weight:700;color:#111;">' + (+d.day.slice(5, 7)) + '월 ' + (+d.day.slice(8)) + '일 (' + esc(d.wd) + ')</div>' +

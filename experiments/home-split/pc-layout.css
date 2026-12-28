@@ -134,6 +134,12 @@
   body.has-bar .nav-right .menu-me-btn:hover { border-color: #94A3B8; background: #F8FAFC; }
   body.has-bar .nav-right .menu-me-pic, body.has-bar .nav-right .menu-me-pic img, body.has-bar .nav-right .menu-me-pic .as-ini { width: 24px; height: 24px; }
   body.has-bar .nav-right .menu-me-pic svg { width: 16px; height: 16px; }
+  body.has-bar .nav-right .menu-me-n { max-width: 110px; }   /* 긴 이름 = … */
+  /* 알림 · 설정 · 로그아웃 = 로그인 버튼 오른쪽에 같은 높이 네모 36. 알림 숫자 모양은 테마(.menu-alert b) 그대로 */
+  body.has-bar .nav-right :is(.menu-alert, .menu-set, .menu-out) { position: relative; display: flex; align-items: center; justify-content: center; flex: none; box-sizing: border-box; width: 36px; height: 36px; padding: 0; border: 1px solid var(--border-strong); border-radius: 8px; background: #fff; color: #111; cursor: pointer; }
+  body.has-bar .nav-right .menu-out[hidden] { display: none; }
+  body.has-bar .nav-right :is(.menu-alert, .menu-set, .menu-out):hover { border-color: #94A3B8; background: #F8FAFC; }
+  body.has-bar .nav-right :is(.menu-alert, .menu-set, .menu-out) svg { width: 18px; height: 18px; display: block; }
   /* 홈 = 두 칸(왼쪽 582 · 오른쪽 414, 사이 12 → 폭 1008), 카드 자리를 정해 둔다. 표 카드(시장 흐름과 종목 · 시총 TOP 10)는 그 아래 한 줄 전체.
        1 · 2줄 = 시황 배너(그림 비율 그대로 580 × 241 + 일정 띠 48 = 290) | Hot Issue · 증시 전망(각 139 = 안쪽 위아래 여백 14 → 7 · 6)
        3 · 4줄 = 미국(한국) 증시 카드(높이 = 오른쪽 두 장 + 사이) | Column · 주요 인물 발언

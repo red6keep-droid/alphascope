@@ -309,6 +309,7 @@
   }
   if (!menu || !document.body.classList.contains('has-bar')) return;
   var me = menu.querySelector('.menu-me'), right = document.querySelector('.navbar .nav-right'), mark = document.createComment('menu-me');
+  var meIcons = ['.menu-alert', '.menu-set', '.menu-out'].map(function (s) { return menu.querySelector(s); }).filter(Boolean);   /* 알림 · 설정 · 로그아웃 */
   if (me) me.parentNode.insertBefore(mark, me);
   /* 홈 시황 배너 + 뉴스 띠 = PC 격자에서 한 칸 — 감싸기(.pc-hero), 900 이하로 돌아오면 풀어 원래 자리(폰 · 태블릿 규칙이 `.home-cards > .cm-wide` 를 쓴다) */
   var hc = document.querySelector('.home-cards'), cw = document.getElementById('cm-banner'), eb = document.getElementById('event-banner'), hero = null;
@@ -331,8 +332,8 @@
   function place() {
     heroPlace();
     sharePlace();
-    /* 로그인 = PC 는 머리 줄 맨 오른쪽, 폰 · 태블릿은 서랍 맨 위(원래 자리) */
-    if (me && right) { if (pc.matches) right.appendChild(me); else if (mark.parentNode) mark.parentNode.insertBefore(me, mark.nextSibling); }
+    /* 로그인 · 알림 · 설정 · 로그아웃 = PC 는 머리 줄 맨 오른쪽, 폰 · 태블릿은 서랍 맨 위(원래 자리) */
+    if (me && right) [me].concat(meIcons).reduce(function (prev, el) { if (pc.matches) right.appendChild(el); else if (mark.parentNode) mark.parentNode.insertBefore(el, prev.nextSibling); return el; }, mark);
     /* 폰 · 태블릿에서 연 서랍을 연 채로 PC 폭으로 넓히면 닫는다(화면 잠금이 남지 않게) */
     if (pc.matches && menu.classList.contains('is-open')) { var c = menu.querySelector('.nav-close'); if (c) c.click(); }
   }
