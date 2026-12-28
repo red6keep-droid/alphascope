@@ -260,9 +260,18 @@ def git_changes():
     return _GIT
 
 
+def synced_times():
+    """{"폴더/파일": 만든 시각} — mock_sync.py 가 비공개 저장소로 맞춘 목업. 아직 맞춘 적 없으면 빈 것."""
+    try:
+        with open(os.path.join(BASE, ".mock_times.json"), encoding="utf-8") as fh:
+            return json.load(fh)
+    except (OSError, ValueError):
+        return {}
+
+
 def last_change(items, prefs):
     """{"폴더/파일": (고친 시각, 메모)} — --new 기록(changed · new) · git 실제 커밋 중 늦은 것. git 에 없는 파일은 만든 시각도."""
-    g = git_changes()
+    g, times = git_changes(), synced_times()
     rec = dict(prefs.get("changed", {}))
     for k, v in prefs["new"].items():   # 예전 N 기록(changed 생기기 전)도 고친 기록으로
         if v.get("t", 0) > rec.get(k, {}).get("t", 0):
@@ -275,7 +284,7 @@ def last_change(items, prefs):
         if k not in g["tracked"]:   # git 에 없는 목업(.gitignore 폴더 · 새 파일) = 만든 시각. 수정 시각은 rebuild_mocks 가 매번 바꾼다
             try:
                 st = os.stat(os.path.join(BASE, d, "output", f))
-                t = max(t, getattr(st, "st_birthtime", 0) or st.st_ctime)
+                t = max(t, times.get(k) or getattr(st, "st_birthtime", 0) or st.st_ctime)   # PC 끼리 맞춘 목업 = 맞춘 시각(mock_sync)
             except OSError:
                 pass
         out[k] = (t, r.get("note", "") if r.get("t", 0) >= g["t"].get(k, 0) - 3600 else "")
@@ -472,7 +481,7 @@ def check_repo(fetch=True):
         if len(cnt) == 2:
             _CHECK["ahead"], _CHECK["behind"] = int(cnt[0]), int(cnt[1])
         st = _rgit("-c", "core.quotepath=false", "status", "--porcelain", "--untracked-files=all", "--", "experiments").stdout
-        shown = {f"{d}/{f}" for d, f, _ in mockups()}
+        shown = {f"{d}/{f}" for d, f, _ in mockups()} - set(synced_times())   # 비공개 저장소로 맞춘 목업은 다른 PC 에도 보인다
         files, gone = [], []
         for line in st.splitlines():
             p = line[3:].strip().strip('"')
@@ -596,12 +605,28 @@ def sync_later(delay=3):
     t.start()
 
 
+def sync_files():
+    """저장소에 없는 목업 파일을 다른 PC 와 맞춘다(mock_sync.py). 실패하면 목록 맨 위에 알리고 다음 번에 다시."""
+    try:
+        r = subprocess.run([sys.executable, os.path.join(BASE, "mock_sync.py")], capture_output=True, text=True, encoding="utf-8", errors="replace",
+                           timeout=900, env=dict(os.environ, PYTHONIOENCODING="utf-8"), **NOWIN)
+        if r.returncode:
+            _sync_fail("목업 파일 맞추기 실패", (r.stderr.strip().splitlines() or ["?"])[-1])
+        else:
+            print(r.stdout.strip(), flush=True)
+    except (OSError, subprocess.SubprocessError) as e:
+        _sync_fail("목업 파일 맞추기 실패", e)
+
+
 def sync_loop(every=600):
     """서버를 켜 둔 동안 10분마다 다른 PC 기록을 받고, 어긋날 원인을 다시 점검한다(첫 번 = 켤 때)."""
     import time
-    first = True
+    first, n = True, 0
     while True:
         sync_now()
+        if n % 6 == 0:   # 저장소에 없는 목업 파일은 한 시간마다(첫 번 = 켤 때)
+            sync_files()
+        n += 1
         check_repo()
         if first or warnings():
             print_warnings()

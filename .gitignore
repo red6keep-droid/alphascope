@@ -50,6 +50,9 @@ experiments/kr-market-report/output/
 experiments/kr-stocks/data/
 experiments/kr-stocks/output/
 experiments/.mock_prefs.json
+experiments/.mock_times.json
+experiments/.mock_times.json.tmp
+experiments/.mock_old/
 experiments/competitiveness/output/
 
 # 남의 자료 · 재배포 금지 (2026-11-04, 공개 저장소 점검)
