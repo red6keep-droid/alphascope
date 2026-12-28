@@ -3,15 +3,15 @@
  "about": "Newfact 가상 투자자 30명 댓글 카드 3판(2026-12-28). 사람 = personas.json 30명 전부(이 파일에 사람 목록은 없다 — characters_check.load 가 붙인다). 문체는 모두 공손하고 무난하게, 사람을 가르는 것은 말투가 아니라 직업 · 형편 · 살아온 이야기 · 지금 투자 상황이다. 손익 · 거래 · 거래 계획은 그 사람의 기록(공개 브랜치 quick-bots · 대기 주문)에 있는 것만 쓴다. 독자에게 사라 · 팔라는 말 · 앞날 단정 · AI 를 드러내는 말은 없다. 이름 옆 왕관으로 회원과 갈린다.",
  "purpose": "가상 투자자가 자기 형편과 지금 투자 상황에서 나오는 속상함 · 부러움 · 위로 · 다짐을 댓글로 쓴다. 글 하나 = 그날 변화 하나 + 사연 한 조각 + 그날 시장 분위기.",
  "limits": {
-  "per_day": 8,
+  "per_day": 12,
   "per_char_day": 1,
   "per_key_day": 3,
   "slots": {
-   "us": 3,
-   "kr": 3,
-   "evening": 2
+   "us": 4,
+   "kr": 4,
+   "evening": 4
   },
-  "rest_days": 3,
+  "rest_days": 2,
   "answers_per_day": 10,
   "answers_per_char_day": 2,
   "answers_per_reader_thread": 2,
@@ -20,7 +20,8 @@
   "sentences": [
    2,
    4
-  ]
+  ],
+  "same_sit_day": 2
  },
  "similarity": {
   "trigram_overlap_max": 0.45,
