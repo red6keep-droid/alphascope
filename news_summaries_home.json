@@ -1,299 +1,4 @@
 {
- "9de37dbeb218": {
-  "lines": [
-   "스페이스엑스의 스타십 16번째 시험 비행 취소",
-   "지상측 추진제 시스템 누출 발생",
-   "향후 발사 시도 12월 21일과 12월 22일 예정"
-  ],
-  "tags": [
-   {
-    "scope": "sector",
-    "tickers": [],
-    "sector": "XLI",
-    "issue": "CORP_EVENT",
-    "dir": "negative",
-    "stage": "done"
-   },
-   {
-    "scope": "sector",
-    "tickers": [],
-    "sector": "XLI",
-    "issue": "CORP_EVENT",
-    "dir": "negative",
-    "stage": "done"
-   },
-   {
-    "scope": "sector",
-    "tickers": [],
-    "sector": "XLI",
-    "issue": "CORP_EVENT",
-    "dir": "neutral",
-    "stage": "talk"
-   }
-  ],
-  "model": "gemini-3.5-flash-lite",
-  "at": "2026-12-20T21:47:00.967583+00:00",
-  "n_src": 900
- },
- "4c2dbfcacf0b": {
-  "lines": [
-   "미국 상원 AI 칩 수출 통제 법안 만장일치 가결",
-   "하원으로 법안 이송"
-  ],
-  "tags": [
-   {
-    "scope": "market",
-    "tickers": [],
-    "sector": null,
-    "issue": "REGULATION",
-    "dir": "positive",
-    "stage": "done"
-   },
-   {
-    "scope": "market",
-    "tickers": [],
-    "sector": null,
-    "issue": "REGULATION",
-    "dir": "neutral",
-    "stage": "done"
-   }
-  ],
-  "model": "gemini-3.5-flash-lite",
-  "at": "2026-12-20T21:47:00.967583+00:00",
-  "n_src": 900
- },
- "eeec5d9c8556": {
-  "lines": [
-   "앤스로픽의 클로드 신규 AI 모델 사전 훈련 차단 결정",
-   "차기 오푸스 모델에서 대형언어모델 사전 훈련 데이터 등 차단"
-  ],
-  "tags": [
-   {
-    "scope": "sector",
-    "tickers": [],
-    "sector": "XLK",
-    "issue": "AI_CAPEX",
-    "dir": "negative",
-    "stage": "done"
-   },
-   {
-    "scope": "sector",
-    "tickers": [],
-    "sector": "XLK",
-    "issue": "AI_CAPEX",
-    "dir": "negative",
-    "stage": "done"
-   }
-  ],
-  "model": "gemini-3.5-flash-lite",
-  "at": "2026-12-20T21:47:00.967583+00:00",
-  "n_src": 900
- },
- "2d9a1920e183": {
-  "lines": [
-   "연방준비제도의 물가 지표 발표 예정",
-   "주택 및 노동 시장 지표 공개 예정"
-  ],
-  "tags": [
-   {
-    "scope": "market",
-    "tickers": [],
-    "sector": null,
-    "issue": "INFLATION",
-    "dir": "neutral",
-    "stage": "talk"
-   },
-   {
-    "scope": "market",
-    "tickers": [],
-    "sector": null,
-    "issue": "GROWTH_JOBS",
-    "dir": "neutral",
-    "stage": "talk"
-   }
-  ],
-  "model": "gemini-3.5-flash-lite",
-  "at": "2026-12-20T21:47:02.880971+00:00",
-  "n_src": 333
- },
- "060f879c6ad7": {
-  "lines": [
-   "주말 박스오피스 매출 4억 6020만 달러 기록",
-   "영화 흥행으로 역대 최고 북미 주말 기록 경신"
-  ],
-  "tags": [
-   {
-    "scope": "sector",
-    "tickers": [],
-    "sector": "XLC",
-    "issue": "MARKET_STRUCTURE",
-    "dir": "neutral",
-    "stage": "done"
-   },
-   {
-    "scope": "sector",
-    "tickers": [],
-    "sector": "XLC",
-    "issue": "MARKET_STRUCTURE",
-    "dir": "positive",
-    "stage": "done"
-   }
-  ],
-  "model": "gemini-3.5-flash-lite",
-  "at": "2026-12-20T21:47:02.880971+00:00",
-  "n_src": 900
- },
- "42e8b23bae4e": {
-  "lines": [
-   "3년 만에 부채 30만 달러 상환",
-   "40세에 조기 은퇴 달성"
-  ],
-  "tags": [
-   {
-    "scope": "sector",
-    "tickers": [],
-    "sector": "XLF",
-    "issue": "CORP_EVENT",
-    "dir": "positive",
-    "stage": "done"
-   },
-   {
-    "scope": "sector",
-    "tickers": [],
-    "sector": "XLF",
-    "issue": "CORP_EVENT",
-    "dir": "positive",
-    "stage": "done"
-   }
-  ],
-  "model": "gemini-3.5-flash-lite",
-  "at": "2026-12-20T21:47:02.880971+00:00",
-  "n_src": 900
- },
- "75a0d446ac0c": {
-  "lines": [
-   "연방 학자금 대출 자동이체 금리 할인 마감일 12월 31일",
-   "금리 할인 혜택 2028년 6월 30일까지 제공"
-  ],
-  "tags": [
-   {
-    "scope": "market",
-    "tickers": [],
-    "sector": null,
-    "issue": "REGULATION",
-    "dir": "positive",
-    "stage": "talk"
-   },
-   {
-    "scope": "market",
-    "tickers": [],
-    "sector": null,
-    "issue": "REGULATION",
-    "dir": "positive",
-    "stage": "talk"
-   }
-  ],
-  "model": "gemini-3.5-flash-lite",
-  "at": "2026-12-20T21:47:05.113666+00:00",
-  "n_src": 900
- },
- "a464eaa643af": {
-  "lines": [
-   "미국 근로자 23% 한 달 생활비 비축 불가"
-  ],
-  "tags": [
-   {
-    "scope": "market",
-    "tickers": [],
-    "sector": null,
-    "issue": "GROWTH_JOBS",
-    "dir": "negative",
-    "stage": "done"
-   }
-  ],
-  "model": "gemini-3.5-flash-lite",
-  "at": "2026-12-20T21:47:05.113666+00:00",
-  "n_src": 900
- },
- "637404de12c4": {
-  "lines": [
-   "예멘 후티 반군 드론 사우디 제다 가스회사 타격",
-   "미국 주도 이란 전쟁 2월 28일 시작"
-  ],
-  "tags": [
-   {
-    "scope": "sector",
-    "tickers": [],
-    "sector": "XLE",
-    "issue": "GEOPOLITICS",
-    "dir": "negative",
-    "stage": "done"
-   },
-   {
-    "scope": "market",
-    "tickers": [],
-    "sector": null,
-    "issue": "GEOPOLITICS",
-    "dir": "negative",
-    "stage": "done"
-   }
-  ],
-  "model": "gemini-3.5-flash-lite",
-  "at": "2026-12-20T21:47:05.113666+00:00",
-  "n_src": 900
- },
- "49d728415bd9": {
-  "lines": [],
-  "tags": [],
-  "model": "groq:qwen/qwen3.8-27b",
-  "at": "2026-12-20T21:47:07.335755+00:00",
-  "n_src": 900
- },
- "ddaeca45e242": {
-  "lines": [
-   "러닝화 매출이 2026년 9월 기준 12개월간 미국 신발 산업 성장의 약 60% 차지",
-   "러닝화 시장 점유율 11%로 전체 신발 매출의 일부에 그침",
-   "온, 호카, 브룩스가 나이키, 아디다스 대비 고가 제품군에서 성공",
-   "러닝화 성장에도 관련 기업 주가는 올해 부진한 흐름 지속"
-  ],
-  "tags": [
-   {
-    "scope": "sector",
-    "tickers": [],
-    "sector": "XLY",
-    "issue": "GROWTH_JOBS",
-    "dir": "positive",
-    "stage": "done"
-   },
-   {
-    "scope": "sector",
-    "tickers": [],
-    "sector": "XLY",
-    "issue": "MARKET_STRUCTURE",
-    "dir": "neutral",
-    "stage": "done"
-   },
-   {
-    "scope": "sector",
-    "tickers": [],
-    "sector": "XLY",
-    "issue": "EARNINGS",
-    "dir": "positive",
-    "stage": "done"
-   },
-   {
-    "scope": "sector",
-    "tickers": [],
-    "sector": "XLY",
-    "issue": "MARKET_STRUCTURE",
-    "dir": "negative",
-    "stage": "done"
-   }
-  ],
-  "model": "groq:qwen/qwen3.8-27b",
-  "at": "2026-12-20T21:47:07.335755+00:00",
-  "n_src": 900
- },
  "8e1136a2b648": {
   "lines": [
    "오픈에이아이, 사내 실험용 인공지능 모델 운용 중단",
@@ -2393,5 +2098,227 @@
   "model": "gemini-3.5-flash-lite",
   "at": "2026-12-27T21:46:31.811733+00:00",
   "n_src": 900
+ },
+ "a3c8aaea9a04": {
+  "lines": [
+   "연방항공청의 쿠바 영공 폐쇄",
+   "아메리칸항공의 월요일 항공편 24개 취소"
+  ],
+  "tags": [
+   {
+    "scope": "sector",
+    "tickers": [],
+    "sector": "XLI",
+    "issue": "GEOPOLITICS",
+    "dir": "negative",
+    "stage": "done"
+   },
+   null
+  ],
+  "model": "gemini-3.5-flash-lite",
+  "at": "2026-12-28T12:46:34.712739+00:00",
+  "n_src": 900
+ },
+ "a0e11766ee6f": {
+  "lines": [
+   "미군의 쿠바 군사시설 정밀 타격",
+   "F-35 전투기를 동원한 공격"
+  ],
+  "tags": [
+   {
+    "scope": "market",
+    "tickers": [],
+    "sector": null,
+    "issue": "GEOPOLITICS",
+    "dir": "negative",
+    "stage": "done"
+   },
+   null
+  ],
+  "model": "gemini-3.5-flash-lite",
+  "at": "2026-12-28T12:46:34.712739+00:00",
+  "n_src": 900
+ },
+ "5e30fd6b8f0e": {
+  "lines": [
+   "버지니아주의 홍역 사망 사례 발생",
+   "오하이오주의 17세 환자 사망 기록"
+  ],
+  "tags": [
+   {
+    "scope": "sector",
+    "tickers": [],
+    "sector": "XLV",
+    "issue": "GROWTH_JOBS",
+    "dir": "negative",
+    "stage": "done"
+   },
+   {
+    "scope": "sector",
+    "tickers": [],
+    "sector": "XLV",
+    "issue": "GROWTH_JOBS",
+    "dir": "negative",
+    "stage": "done"
+   }
+  ],
+  "model": "gemini-3.5-flash-lite",
+  "at": "2026-12-28T12:46:34.712739+00:00",
+  "n_src": 900
+ },
+ "5abde78ceaa6": {
+  "lines": [
+   "UBS 12월 3일 억만장자 설문조사 발표",
+   "개발국 주식 포트폴리오 확대 최우선 선택",
+   "프라이빗 크레딧 비중 축소 최다 응답"
+  ],
+  "tags": [
+   {
+    "scope": "market",
+    "tickers": [],
+    "sector": null,
+    "issue": "INVESTOR_CALLS",
+    "dir": "neutral",
+    "stage": "done"
+   },
+   {
+    "scope": "market",
+    "tickers": [],
+    "sector": null,
+    "issue": "INVESTOR_CALLS",
+    "dir": "positive",
+    "stage": "done"
+   },
+   {
+    "scope": "market",
+    "tickers": [],
+    "sector": null,
+    "issue": "INVESTOR_CALLS",
+    "dir": "negative",
+    "stage": "done"
+   }
+  ],
+  "model": "groq:qwen/qwen3.8-27b",
+  "at": "2026-12-28T12:46:37.994015+00:00",
+  "n_src": 900
+ },
+ "254497205c6f": {
+  "lines": [
+   "엔비디아 서버 576대 불법 이전 공모 혐의"
+  ],
+  "tags": [
+   {
+    "scope": "stock",
+    "tickers": [
+     "NVDA"
+    ],
+    "sector": "SMH",
+    "issue": "REGULATION",
+    "dir": "negative",
+    "stage": "done"
+   }
+  ],
+  "model": "groq:qwen/qwen3.8-27b",
+  "at": "2026-12-28T12:46:37.994015+00:00",
+  "n_src": 900
+ },
+ "3c7ecbbeb993": {
+  "lines": [
+   "트럼프 연준을 미국 최대 위험한 적으로 지목",
+   "트럼프 금리 인하 지속 요구"
+  ],
+  "tags": [
+   {
+    "scope": "market",
+    "tickers": [],
+    "sector": null,
+    "issue": "RATES_FED",
+    "dir": "negative",
+    "stage": "done"
+   },
+   {
+    "scope": "market",
+    "tickers": [],
+    "sector": null,
+    "issue": "RATES_FED",
+    "dir": "positive",
+    "stage": "done"
+   }
+  ],
+  "model": "groq:qwen/qwen3.8-27b",
+  "at": "2026-12-28T12:46:37.994015+00:00",
+  "n_src": 900
+ },
+ "288d91610a8a": {
+  "lines": [
+   "2026년 방탄소년단 동남아시아 콘서트 투어 개최",
+   "2026년 베트남 및 필리핀 세계은행 상위중소득국 지위 승격"
+  ],
+  "tags": [
+   {
+    "scope": "sector",
+    "tickers": [],
+    "sector": "XLC",
+    "issue": "CORP_EVENT",
+    "dir": "positive",
+    "stage": "done"
+   },
+   {
+    "scope": "market",
+    "tickers": [],
+    "sector": null,
+    "issue": "GROWTH_JOBS",
+    "dir": "positive",
+    "stage": "done"
+   }
+  ],
+  "model": "gemini-3.5-flash-lite",
+  "at": "2026-12-28T12:46:39.409058+00:00",
+  "n_src": 900
+ },
+ "10510f02a618": {
+  "lines": [
+   "도널드 트럼프 미국 대통령 첨단 인공지능 칩 수출 통제 법안 서명 거부",
+   "수출 통제 현대화법 2026년 대통령 서명 없이 법안 발효 예정"
+  ],
+  "tags": [
+   {
+    "scope": "sector",
+    "tickers": [],
+    "sector": "SMH",
+    "issue": "REGULATION",
+    "dir": "negative",
+    "stage": "talk"
+   },
+   {
+    "scope": "sector",
+    "tickers": [],
+    "sector": "SMH",
+    "issue": "REGULATION",
+    "dir": "negative",
+    "stage": "talk"
+   }
+  ],
+  "model": "gemini-3.5-flash-lite",
+  "at": "2026-12-28T12:46:39.409058+00:00",
+  "n_src": 900
+ },
+ "7af0d8aceee6": {
+  "lines": [
+   "미국 연방준비제도 12월 회의록 공개 예정"
+  ],
+  "tags": [
+   {
+    "scope": "market",
+    "tickers": [],
+    "sector": null,
+    "issue": "RATES_FED",
+    "dir": "neutral",
+    "stage": "talk"
+   }
+  ],
+  "model": "gemini-3.5-flash-lite",
+  "at": "2026-12-28T12:46:39.409058+00:00",
+  "n_src": 294
  }
 }
