@@ -423,13 +423,38 @@ VALUE_RULE = {
 #   금융 · 은행은 뺀다 — 이자 이익은 늘고 가진 채권 값은 내려 한쪽으로 못 정한다. 환율의 까닭 = kr-stocks/universe_kr.RELATED(반도체 수출 대금 · 항공 연료와 항공기 값 · 발전 연료 수입)
 SECTOR_RULE = {"rate": {"XLRE": "▼", "XLU": "▼", "ITB": "▼", "KR:XLRE": "▼", "KR:XLU": "▼"}, "fx": {"KR:SMH": "▲", "KR:JETS": "▼", "KR:XLU": "▼"}}
 RATE_IDS = ("macro/us10y", "macro/us2y")
+RATE_HISTORY = {"macro/us10y": "us10y_fred", "macro/us2y": "us2y"}   # 미국 국채 금리의 지난 값 = 매일 리포트 그날 기록(history)의 rates 칸
+BIG_MOVE, MOVE_DAYS = 2, 60   # 환율 · 국채 금리는 바뀐 폭이 앞 60거래일 하루 평균 변화의 2배 이상인 날만 싣는다 — 날마다 있는 작은 변화는 요인이 아니다
 VALUE_WHY = {"B2-1": "함께 정함(시장의 걱정 기록 없음)", "B2-4": "대상마다 반대", "B2-2": "예상 대비 기록 없음"}
+
+
+def big_move(vals, now, prev):
+    """평소보다 크게 바뀌었나 — vals = 그날 앞 날들의 값(오래된 것부터). 크면 평소 하루 변화(평균), 아니면 None. 견줄 앞 값이 없으면 None."""
+    vals = vals[-(MOVE_DAYS + 1):]
+    past = [abs(b - a) for a, b in zip(vals, vals[1:])]
+    usual = sum(past) / len(past) if past else 0
+    return usual if usual and abs(now - prev) >= BIG_MOVE * usual - 1e-9 else None
+
+
+def us_rate_past(rid, day, root=None):
+    """미국 국채 금리의 day 앞 값들(오래된 것부터) — 매일 리포트 그날 기록에서. 기준일(as_of)이 같은 기록은 가장 늦은 것 하나."""
+    ref, path = "state/report-state", "experiments/daily-report/output/state/history"
+    names = [n for n in sorted(state_git.ls(ref, path, root, names=True)) if n.endswith(".json") and n[:10] <= day][-(MOVE_DAYS * 2):]
+    refs = [f"{ref}:{path}/{n}" for n in names]
+    state_git.show_many(refs, root)
+    by = {}
+    for f in refs:
+        h = state_git.json_of(f, root, {}) or {}
+        v = (h.get("rates") or {}).get(RATE_HISTORY[rid])
+        if v is not None and h.get("as_of"):
+            by[h["as_of"]] = v
+    return [by[k] for k in sorted(by) if k <= day]
 
 
 def values(key, d0, d1, root=None):
     """미국 시장의 그날 값 기록(선물 잔고 · 가산금리 · 지역 제조업 조사 · 달 지표 · 금리) 가운데 값이 바뀐 줄 — 기록이 바뀐 것만 적으므로 줄 하나가 바뀜 하나.
     kind = 카드 라벨(수급 · 경제 지표 · 증시 데이터) · rec = 기록 이름 · now · prev = 값. 방향은 VALUE_RULE(지도 8절) — 규칙이 없는 줄은 dir None, how 에 까닭.
-    업종은 금리에 민감한 업종(SECTOR_RULE)의 국채 금리 줄만."""
+    업종은 금리에 민감한 업종(SECTOR_RULE)의 국채 금리 줄만. 국채 금리는 평소보다 크게 바뀐 날만(big_move) — 평소 변화는 usual 칸."""
     sector = SECTOR_RULE["rate"].get(key)
     if target(key)["kind"] != "시장" and not sector:
         return []
@@ -446,9 +471,15 @@ def values(key, d0, d1, root=None):
         day = trade_day(at)
         if not (d0 <= day <= d1):
             continue
+        more = {}
+        if r["id"] in RATE_IDS:
+            usual = big_move(us_rate_past(r["id"], v["date"], root), now, prev)
+            if usual is None:
+                continue
+            more = {"usual": usual}
         dr = None if up is None else up if now > prev else ("▼" if up == "▲" else "▲")
         out.append({"kind": label, "sym": key, "at": at, "day": day, "text": f"{v.get('name') or r['id']} {prev} → {now}", "dir": dr, "how": "값 변화" if dr else VALUE_WHY.get(line),
-                    "id": f"{r['id']}/{v.get('date')}", "line": line, "rec": r["id"], "now": now, "prev": prev, "asof": v.get("date"), "prev_asof": v.get("prev_date")})
+                    "id": f"{r['id']}/{v.get('date')}", "line": line, "rec": r["id"], "now": now, "prev": prev, "asof": v.get("date"), "prev_asof": v.get("prev_date"), **more})
     return out
 
 
@@ -630,14 +661,11 @@ def kr_disclosures(key, d0, d1, root=None):
 KR_FLOW = {"flows/daily/foreign_kospi": "코스피", "flows/daily/foreign_kosdaq": "코스닥"}
 KR_PRICE = {"flows/more_d/usdkrw": ("kr/usdkrw", "fx", "원/달러 환율"), "flows/more_d/ktb3": ("kr/ktb3", "rate", "국고채 3년 금리"), "flows/more_d/ktb10": ("kr/ktb10", "rate", "국고채 10년 금리")}   # 날마다 나오는 시세 → (값 이름, SECTOR_RULE 갈래, 이름)
 
-BIG_FX, FX_DAYS = 1.5, 60   # 원/달러 환율은 바뀐 폭이 앞 60거래일 하루 평균 변화의 1.5배 이상인 날만 싣는다 — 몇 원짜리 흔한 변화는 요인이 아니다
-
 
 def kr_values(key, d0, d1, root=None):
     """한국 시장의 그날 값 기록 — 외국인 순매수(코스피 · 코스닥)의 부호가 바뀐 날 · 기준금리가 바뀐 날. 날마다의 값 목록을 통째로 적는 기록이라 가장 늦게 적은 줄 하나를 읽는다.
     방향 = 외국인이 순매수로 돌면 ▲ · 순매도로 돌면 ▼(시안 — 지도의 순유입 규칙 C⑩-2 를 빌림). 기준금리는 예상 대비 기록이 없어 방향 없음.
-    원/달러 환율 · 국고채 3년 · 10년 금리 = 앞 거래일과 값이 달라진 날마다. 시장은 방향 없음, 업종은 SECTOR_RULE 에 있는 것만 방향을 붙여 낸다. 환율은 매매기준율이라 그날 아침에 나온 값(앞날 거래의 평균)이다.
-    환율은 평소보다 크게 바뀐 날만(BIG_FX · 견주는 평균은 그날 앞 날들만으로) — 평소 변화는 usual 칸."""
+    원/달러 환율 · 국고채 3년 · 10년 금리 = 평소보다 크게 바뀐 날만(big_move) — 평소 변화는 usual 칸. 시장은 방향 없음, 업종은 SECTOR_RULE 에 있는 것만 방향을 붙여 낸다. 환율은 매매기준율이라 그날 아침에 나온 값(앞날 거래의 평균)이다."""
     whole = target(key) == target("kr")
     if not whole and not any(key in x for x in SECTOR_RULE.values()):
         return []
@@ -651,19 +679,15 @@ def kr_values(key, d0, d1, root=None):
         if rid in KR_PRICE:
             rec, group, name = KR_PRICE[rid]
             up = SECTOR_RULE[group].get(key)
-            vs = [x for x in vs if x["day"] >= mc.add_sessions("kr", d0, -3 - (FX_DAYS if group == "fx" else 0)) and mc.session("kr", x["day"])] if whole or up else []
+            vs = [x for x in vs if x["day"] >= mc.add_sessions("kr", d0, -3 - MOVE_DAYS) and mc.session("kr", x["day"])] if whole or up else []
             for i, (a, b) in enumerate(zip(vs, vs[1:])):
                 if d0 <= b["day"] <= d1 and a["v"] != b["v"]:
-                    more = {}
-                    if group == "fx":
-                        past = [abs(y["v"] - x["v"]) for x, y in zip(vs[max(0, i - FX_DAYS):i], vs[max(0, i - FX_DAYS) + 1:i + 1])]
-                        usual = sum(past) / len(past) if past else 0
-                        if abs(b["v"] - a["v"]) < BIG_FX * usual:
-                            continue
-                        more = {"usual": round(usual, 1)}
+                    usual = big_move([x["v"] for x in vs[:i + 1]], b["v"], a["v"])
+                    if usual is None:
+                        continue
                     dr = None if not up else up if b["v"] > a["v"] else ("▼" if up == "▲" else "▲")
                     out.append({"kind": "증시 데이터", "sym": key, "at": b["day"], "day": b["day"], "text": f'{name} {a["v"]} → {b["v"]}', "dir": dr, "how": "값 변화" if dr else VALUE_WHY["B2-4"],
-                                "id": f'{rid}/{b["day"]}', "line": "B2-4", "rec": rec, "now": b["v"], "prev": a["v"], **more})
+                                "id": f'{rid}/{b["day"]}', "line": "B2-4", "rec": rec, "now": b["v"], "prev": a["v"], "usual": usual})
             continue
         for a, b in zip(vs, vs[1:]):
             if not (d0 <= b["day"] <= d1) or mc.session("kr", b["day"]) is None:
