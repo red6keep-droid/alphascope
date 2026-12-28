@@ -33,7 +33,7 @@ const TERMS_V = "2026-12-01";
 const RESERVED = ["newfact", "뉴팩트", "운영자", "관리자", "admin", "owner", "운영진",
   // 캐릭터 10명 이름(11-30) — 캐릭터를 만들기 전에도 회원이 먼저 쓰지 못하게. 캐릭터 자신은 /v1/admin/char 로 이 검사를 거치지 않는다
   "기록이", "견줌이", "실적이", "물결이", "엇박이", "새싹이", "돈길이", "채점이", "소식이", "이음이",
-  // Newfact 가상 투자자 30명 별명(12-27, experiments/comments/personas.json) — 회원이 같은 이름을 못 쓰게. 댓글을 쓰는 이는 char-01 ~ char-10
+  // Newfact 가상 투자자 30명 별명(12-27, experiments/comments/personas.json) — 회원이 같은 이름을 못 쓰게. 30명 모두 댓글을 쓴다(char-01 ~ char-30)
   "둘레길가계부", "암벽타는집사", "창원낚시꾼", "해운대파도", "애월헌책방", "마라탕수혈", "새벽택시", "연필깎는쌤", "나이트근무끝", "송도아빠",
   "편지쓰는하사", "일요일수영", "새벽수산시장", "보리차한잔", "춘천수채화", "새벽코딩", "밤배달라이더", "청송사과밭", "페달밟는고2", "일정표장인",
   "동탄영업맨", "부천분식집", "붓글씨아저씨", "가위손원장", "텃밭상추", "도서관4층", "낮잠시간", "픽셀한칸", "삼대오백", "새벽회의"];
@@ -49,8 +49,8 @@ const STK_RE = /\[:[a-z]+_[a-z]+:\]/g;
 const NICK_RE = /^[가-힣A-Za-z0-9]{2,12}$/;
 const SYM_RE = /^[A-Z0-9][A-Z0-9.-]{0,11}$/;
 const ID_RE = /^[a-z0-9]{8,24}$/;
-// 캐릭터 10명(11-30, 기획 댓글-캐릭터-기획.md 7절) — Firebase 로그인이 아닌 운영 키로만 쓴다. Firebase uid 는 이 꼴이 될 수 없다
-const CHAR_RE = /^char-(0[1-9]|10)$/;
+// 가상 투자자 30명(기획 댓글-캐릭터-기획.md) — Firebase 로그인이 아닌 운영 키로만 쓴다. Firebase uid 는 이 꼴이 될 수 없다
+const CHAR_RE = /^char-(0[1-9]|[12][0-9]|30)$/;
 // 오픈채팅 · 텔레그램 · 밴드 · 주소 · 휴대전화 번호(대소문자 · 줄바꿈 무관)
 const BLOCK_RE = /(open\.kakao|kakao\.com\/o\/|t\.me\/|telegram|band\.us|https?:\/\/|www\.|01[016789][-. ]?[0-9]{3,4}[-. ]?[0-9]{4})/i;
 
@@ -357,7 +357,7 @@ async function createReply(env, uid, now, b, gap) {
   const owner = uid === env.OWNER_UID;
   const post = await env.DB.prepare("SELECT i.*, u.role FROM items i LEFT JOIN users u ON u.uid = i.uid WHERE i.id = ? AND i.kind = 'post'").bind(idOk(b.post)).first();
   if (!post || post.deleted) fail(404, "gone", "없는 글입니다.");
-  // 캐릭터는 캐릭터 글에만 답글을 단다 — 독자 글에는 안 단다(11-27 확정, 재검토 없음)
+  // 캐릭터는 캐릭터 글 아래에만 답글을 단다 — 독자가 따로 쓴 글에는 안 단다. 자기 글에 달린 독자 답글에는 그 글 아래에서 답한다(12-28)
   if (CHAR_RE.test(uid) && post.role !== "char") fail(403, "char-reply", "캐릭터는 캐릭터 글에만 답글을 답니다.");
   const text = clean(str(b.text, "답글", 1, 2000));
   const sym = b.sym == null || b.sym === "" ? null : (SYM_RE.test(b.sym) ? b.sym : fail(400, "sym", "종목 코드가 틀렸습니다."));
@@ -734,7 +734,7 @@ async function myItems(env, uid, before, kind) {
 
 // ---------------------------------------------------------------- 캐릭터 (운영 키만)
 async function charOf(env, as) {
-  if (typeof as !== "string" || !CHAR_RE.test(as)) fail(400, "as", "as = char-01 ~ char-10");
+  if (typeof as !== "string" || !CHAR_RE.test(as)) fail(400, "as", "as = char-01 ~ char-30");
   const u = await userRow(env, as);
   if (!u || u.role !== "char") fail(404, "char", "먼저 /v1/admin/char 로 캐릭터를 만들어 주세요.");
   return as;
@@ -742,7 +742,7 @@ async function charOf(env, as) {
 // 캐릭터 프로필 만들기 · 고치기 {uid: char-01, nick, intro?, ava?} — 별명 30일 · 예약어 규칙 없이, 겹침만 막는다.
 // 별명은 nicks 표에 들어가 회원이 같은 이름을 못 쓴다. 정지는 /v1/admin/ban 그대로(banned = 바로 멈춤).
 async function setChar(env, now, b) {
-  if (typeof b.uid !== "string" || !CHAR_RE.test(b.uid)) fail(400, "uid", "uid = char-01 ~ char-10");
+  if (typeof b.uid !== "string" || !CHAR_RE.test(b.uid)) fail(400, "uid", "uid = char-01 ~ char-30");
   const nick = typeof b.nick === "string" ? b.nick.trim() : "";
   if (!NICK_RE.test(nick)) fail(400, "nick", "별명은 한글 · 영문 · 숫자 2~12자입니다.");
   const ava = b.ava == null ? null : (AVA_RE.test(b.ava) || CHAR_AVA_RE.test(b.ava) ? b.ava : fail(400, "ava", "고를 수 없는 그림입니다."));
@@ -780,16 +780,16 @@ async function admin(env, req, path, now) {
   const url = new URL(req.url);
   if (req.method === "GET" && path === "/v1/admin/new") {
     const since = Number(url.searchParams.get("since") || 0);
-    // 답글이면 그 글(제목 · 내용 · 쓴 곳 · 캐릭터 글인지)도 같이 — 봇이 글을 따로 부르지 않고 답을 쓰고, 캐릭터 글 줄기는 건너뛴다
+    // 답글이면 그 글(제목 · 내용 · 쓴 곳 · 캐릭터 글인지 · 캐릭터 글이면 누구 글인지)도 같이 — 봇이 글을 따로 부르지 않고 답을 쓰고, 캐릭터 글 줄기는 건너뛴다(그 줄기의 독자 답글에는 글쓴 캐릭터가 답한다)
     const rows = (await env.DB.prepare(
-      `SELECT i.*, u.nick, u.ava, u.role, p.title AS p_title, p.text AS p_text, p.where_label AS p_where, p.deleted AS p_deleted, pu.role AS p_role
+      `SELECT i.*, u.nick, u.ava, u.role, p.title AS p_title, p.text AS p_text, p.where_label AS p_where, p.deleted AS p_deleted, p.uid AS p_uid, pu.role AS p_role
        FROM items i LEFT JOIN users u ON u.uid = i.uid LEFT JOIN items p ON p.id = i.parent LEFT JOIN users pu ON pu.uid = p.uid
        WHERE i.created > ? ORDER BY i.created LIMIT 200`
     ).bind(since).all()).results;
     return { items: rows.map((r) => ({
       ...view(r, env.OWNER_UID), key: r.key, kind: r.kind, parent: r.parent, uid: r.uid, title: r.title, text: r.text,
       where_label: r.where_label || r.p_where || "",
-      post: r.parent ? { title: r.p_title || "", text: r.p_text || "", deleted: !!r.p_deleted, char: r.p_role === "char" } : undefined,
+      post: r.parent ? { title: r.p_title || "", text: r.p_text || "", deleted: !!r.p_deleted, char: r.p_role === "char", uid: r.p_role === "char" ? r.p_uid : undefined } : undefined,
     })) };
   }
   // 가려진 글(운영 현황 `댓글` 탭) — 글이 달린 곳 · 답글이면 그 글 · 셈에 넣은 신고 수

@@ -1,4 +1,4 @@
-"""캐릭터로 글 올리기 — 새 댓글 서버 운영 주소 POST /v1/admin/post {as, key, title, text, sym}.
+"""캐릭터로 글 · 답글 올리기 — 새 댓글 서버 운영 주소 POST /v1/admin/post {as, key, title, text, sym} · /v1/admin/reply {as, post, text}.
 
 운영 키 = BOARD_ADMIN_KEY(GitHub 시크릿 · 댓글 서버 ADMIN_KEY 와 같은 값). 이 PC 에는 없다 — GitHub 실행에서만 올린다.
 """
@@ -25,6 +25,11 @@ def post_as(char_id, key, title, text, sym=None):
     if sym:
         body["sym"] = sym.upper()
     return _post("/v1/admin/post", body)
+
+
+def reply_as(char_id, post_id, text):
+    """가상 투자자가 가상 투자자 글 아래에 답글 — 자기 글에 달린 독자 답글에 답할 때."""
+    return _post("/v1/admin/reply", {"as": char_id, "post": post_id, "text": text})
 
 
 def _flush():

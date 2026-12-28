@@ -1,15 +1,16 @@
-"""댓글 캐릭터 글 2판 — 목적 = 읽는 재미 · 위로(정보 전달 아님). 그날 분위기에 맞는 캐릭터가 하나씩 쓴다.
+"""가상 투자자 댓글 3판 — 30명이 각자 사연과 지금 투자 상황에서 쓴다. 하루 8개(미국 아침 3 · 한국 오후 3 · 저녁 2).
 
-기획 = 비공개 doc/기획/댓글-캐릭터-기획.md. 카드 = characters.json(2판), 지시문 = characters_prompt.txt, 말투 검사 = characters_check.py.
+기획 = 비공개 doc/기획/댓글-캐릭터-기획.md. 카드 = characters.json(3판) · 사람 = personas.json · 지시문 = characters_prompt.txt ·
+검사 = characters_check.py · 투자 상황과 사연 조각 = characters_invest.py.
 
     python experiments/comments/characters.py --slot kr                       # dry-run: 글을 만들고 검사만, 올리지 않음
-    python experiments/comments/characters.py --slot us --out 파일.md          # dry-run 결과를 마크다운으로(사용자 확인용 — 비공개 문서에)
-    python experiments/comments/characters.py --slot kr --send                # 올림 — BOARD_ADMIN_KEY 필요(GitHub 실행에서만), 하루 공개 상한
+    python experiments/comments/characters.py --slot us --out 파일.md          # dry-run 결과를 마크다운으로
+    python experiments/comments/characters.py --slot kr --send                # 올림 — BOARD_ADMIN_KEY 필요(GitHub 실행에서만)
 
-재료 = 이미 공개한 파일만(새 수집 0): gh-pages data.json · kr.json · issues.json, Cloudflare Pages {us,kr}/_lists.json · bench.json.
-재료는 `오늘 있었던 일` 참고용 — 분위기(크게 오른 · 오른 · 조용한 · 내린 · 크게 내린 날) · 지수 어림 · 지난 며칠 · 많이 움직인 종목 · 이슈.
-숫자는 코드가 어림(소수점 없음)으로 바꿔 준다. 쓸지 말지 = 카드의 moods(그날 분위기)로 코드가 정한다.
-검사 = 말투 · 길이 · 금지어(사고팔라는 말 · 앞날 단정 · 자기 매매 · AI · 캐릭터 설정) · 소수점 · 비슷한 글 · 같은 말 되풀이 · 예시 베끼기. 걸리면 까닭을 붙여 1회만 다시.
+글 하나 = 그날 변화 하나(매수 · 매도 체결 · 거래 계획 · 가진 종목이 크게 움직임 · 손실 · 수익 · 부러움 · 관망 · 위로) + 사연 한 조각 + 그날 시장 분위기.
+누가 · 어떤 상황으로 쓸지는 코드가 고른다(그날 변화가 있는 사람 먼저 · 쓴 사람은 며칠 쉼 · 같은 상황은 하루 한 번 · 쓴 조각은 돌려 씀).
+손익 · 거래 · 계획은 기록(공개 브랜치 quick-bots · 대기 주문)에 있는 사실만 AI 에게 준다. 시장 재료 = 이미 공개한 파일만(새 수집 0).
+검사 = 길이 · 금지어(독자에게 사라 · 팔라는 말 · 앞날 단정 · AI) · 소수점 · 숫자 수 · 비슷한 글 · 같은 말 되풀이 · 견본 베끼기 · 모의투자 낱말. 걸리면 까닭을 붙여 1회만 다시.
 """
 import argparse
 import datetime
@@ -23,6 +24,7 @@ EXP = os.path.dirname(HERE)
 ROOT = os.path.dirname(EXP)
 sys.path[:0] = [EXP, HERE]
 import characters_check as CC  # noqa: E402
+import characters_invest as CI  # noqa: E402
 
 GH = "https://raw.githubusercontent.com/red6keep-droid/alphascope/gh-pages/"
 PAGES = "https://alpha-scope.pages.dev/"
@@ -31,7 +33,7 @@ KST = datetime.timezone(datetime.timedelta(hours=9))
 OUT = os.path.join(HERE, "output")
 LOG = os.path.join(OUT, "characters_log.jsonl")          # 만든 글(올린 것 · dry-run 모두) — 최근 글 · 비슷한 글 검사 재료
 SLOT_MARKET = {"us": "us", "kr": "kr", "evening": "kr"}
-# 글 쓰는 모델 사슬 — 우리말 농담 · 위로는 Gemini lite 가 낫다(11-30 gpt-oss 는 말이 꼬임). lite 하루 500회 가운데 최대 40회(글 20 × 다시 쓰기 1)
+# 글 쓰는 모델 사슬 — 우리말 댓글은 Gemini lite 가 낫다(11-30 gpt-oss 는 말이 꼬임). lite 하루 500회 가운데 최대 16회(글 8 × 다시 쓰기 1)
 CHAIN = os.environ.get("CHAR_CHAIN", "json-lite")
 MOOD_KO = {"up_big": "크게 오른 날", "up": "오른 날", "flat": "조용한 날", "down": "내린 날", "down_big": "크게 내린 날"}
 # 그날 댓글 칸에 있을 법한 사람들 — 캐릭터가 말을 걸 상대(한 글에 한 부류만). 지시문에 고정 문구로 두면 모든 글이 같은 인사를 한다(11-30)
@@ -143,7 +145,6 @@ class Day:
         lines = [f"날짜: {md(self.day)}" if self.day else "",
                  f"오늘 분위기: {MOOD_KO[self.mood]}",
                  f"오늘 댓글 칸에서 눈에 띄는 사람: {PEOPLE[self.mood][who % len(PEOPLE[self.mood])]} (말을 건다면 이 사람에게, 아니면 혼잣말)",
-                 "화면 색: 오르면 빨간불, 내리면 파란불" + (" — 오늘은 빨간불" if self.move >= 0.5 else " — 오늘은 파란불" if self.move <= -0.5 else ""),
                  ("한국 시장: " if kr else "미국 시장: ") + " · ".join(f"{n} {rough(x)}" for n, x in self.idx),
                  self.past()]
         if kr and self.us:
@@ -177,6 +178,11 @@ class Day:
 
 
 # ---------------------------------------------------------------- 고르기 · 쓰기 · 검사
+def posts(log):
+    """기록 가운데 글만(독자에게 단 답글 줄은 뺀다) — 누가 오늘 썼나 · 지난 글 · 쓴 상황을 셀 때."""
+    return [x for x in log if x.get("kind") != "answer"]
+
+
 def read_log():
     try:
         return [json.loads(x) for x in open(LOG, encoding="utf-8") if x.strip()]
@@ -265,39 +271,83 @@ def places(D, slot, state, log, today):
     return out
 
 
-def pick(card, D, log, today, slot, state):
-    """자리마다 n 개 — 그날 분위기가 맞는 캐릭터를 돌아가며 붙인다(한 자리에 같은 캐릭터 둘 X).
-    평소 = 때 상한(6 · 7 · 7) · 캐릭터 하루 3개. 이벤트가 있는 날 = 상한 1.5배 · 캐릭터 하루 5개."""
+def pick(card, D, I, log, today, slot, state):
+    """자리마다 n 개 — 사람과 상황을 함께 고른다. 돌려줌 = (쓸 글 목록, 자리 목록, 이벤트인지).
+    그날 변화가 큰 상황(CI.ORDER 앞쪽)을 가진 사람이 먼저. 쓴 사람은 rest_days 동안 쉬고(모자라면 오래 쉰 사람부터),
+    같은 상황은 하루 한 번(위로만 여러 번), 그 사람이 지난번에 쓴 상황 · 종목은 건너뛴다. 종목 댓글 칸은 그 종목을 가진 사람이 먼저."""
     lim = card["limits"]
+    log = posts(log)
     P = places(D, slot, state, log, today)
     event = any(p["event"] for p in P)
-    cap = int(lim["slots"][slot] * (1.5 if event else 1))
-    per_char = lim["per_char_day"] + (2 if event else 0)
-    done = [x for x in log if x.get("day") == today and x.get("ok")]
-    chars = [c for c in card["chars"] if slot in c["slots"] and D.mood in c["when"].get("moods", [])]
-    if not chars:
-        return [], P, event
-    k = datetime.date.fromisoformat(today).toordinal() % len(chars)
-    chars = chars[k:] + chars[:k]
-    used = {c["id"]: sum(1 for x in done if x["char"] == c["id"]) for c in chars}
-    out, ci = [], 0
-    P.sort(key=lambda p: -int(p["event"]))   # 이벤트 자리 먼저
-    for p in P:
-        on_key = {x["char"] for x in done if x["key"] == p["key"]}
-        for _ in range(p["n"] - len(on_key)):
-            if len(out) >= cap:
+    cap = lim["slots"][slot]
+    ok = [x for x in log if x.get("ok")]
+    done = [x for x in ok if x.get("day") == today]
+    t0 = datetime.date.fromisoformat(today)
+    last = {}
+    for x in ok:
+        last[x["char"]] = x
+    rested = lambda c: c["id"] not in last or (t0 - datetime.date.fromisoformat(last[c["id"]]["day"])).days > lim["rest_days"]  # noqa: E731
+    wrote = {x["char"] for x in done}
+    pool = [c for c in card["chars"] if c["id"] not in wrote]
+    k = t0.toordinal() % len(card["chars"])
+    pool.sort(key=lambda c: (not rested(c), last.get(c["id"], {}).get("day", ""), (card["chars"].index(c) - k) % len(card["chars"])))
+    names = {c["id"]: c["name"] for c in card["chars"]}
+    head = next((cid for cid, (n, _r) in I.rank.items() if n == 1), None)
+    sits = {c["id"]: I.situations(c["id"], names.get(head)) for c in pool}
+    used_sits = {x.get("sit") for x in done}   # 같은 상황은 하루 한 번(위로는 여러 번) — 하루 8개가 서로 다른 이야기가 되게
+    out = []
+    # 자리 차례 = 이벤트 자리 → 시황 · 리포트 → 나머지(날마다 돌아가며). 한 바퀴에 자리마다 하나씩 — 몫이 적어도 여러 자리에 나뉜다
+    core = [p for p in P if not p["event"] and p["key"].startswith(("post-us", "market-", "kr-report"))]
+    rest = [p for p in P if not p["event"] and p not in core]
+    rest = rest[k % len(rest):] + rest[:k % len(rest)] if rest else rest
+    order = [p for p in P if p["event"]] + core + rest
+    on = {p["key"]: {x["char"] for x in done if x["key"] == p["key"]} for p in P}
+    for rnd in range(lim["per_key_day"]):
+        for p in order:
+            on_key = on[p["key"]]
+            if len(out) >= cap or not pool:
                 break
-            for _try in range(len(chars)):
-                c = chars[ci % len(chars)]
-                ci += 1
-                if used[c["id"]] < per_char and c["id"] not in on_key:
-                    used[c["id"]] += 1
-                    on_key.add(c["id"])
-                    mat = D.material(p.get("stock"), who=len(out) + k)
-                    if p.get("extra"):
-                        mat += "\n" + "\n".join(f"- {e}" for e in p["extra"])
-                    out.append({"char": c, "key": p["key"], "label": p["label"], "material": mat, "sym": p.get("sym"), "must": p.get("must") or []})
-                    break
+            if len(on_key) >= min(p["n"], lim["per_key_day"]) or len(on_key) > rnd:
+                continue
+            choice = None
+            if p.get("sym"):   # 종목 댓글 칸 — 가진 사람 먼저
+                hold = I.holders(p["sym"]) if I.ok else {}
+                for c in pool:
+                    if c["id"] in hold:
+                        kind, row = hold[c["id"]][0]
+                        label = dict((w[0], w[1]) for w in CI.WALLETS)[kind]
+                        s = {"sit": "stock_place", "wallet": label, "syms": [p["sym"]],
+                             "facts": [f"지갑: {label}", f"{row['n']}: {row['since']} 매수 · 지금 {CI.pct(row['ret'])} {'상승' if row['ret'] >= 0 else '하락'}"]}
+                        choice = (c, s)
+                        break
+            if not choice:
+                best = None
+                for c in pool:
+                    prev = last.get(c["id"], {})
+                    for s in sits[c["id"]]:
+                        if s["sit"] in used_sits and s["sit"] != "comfort":
+                            continue
+                        if s["sit"] == prev.get("sit") and s["syms"] == (prev.get("syms") or []):
+                            continue
+                        rank = (not rested(c), CI.ORDER.index(s["sit"]))
+                        if best is None or rank < best[0]:
+                            best = (rank, c, s)
+                        break
+                if best:
+                    choice = best[1:]
+            if not choice:
+                continue
+            c, s = choice
+            pool.remove(c)
+            used_sits.add(s["sit"])
+            on_key.add(c["id"])
+            mat = D.material(p.get("stock"), who=len(out) + k)
+            if p.get("extra"):
+                mat += "\n" + "\n".join(f"- {e}" for e in p["extra"])
+            used = [x.get("piece") for x in ok if x["char"] == c["id"] and x.get("piece")]
+            pk, pline = CI.piece(c["p"], s["sit"], used, mock=s["wallet"] == "모의투자")
+            out.append({"char": c, "key": p["key"], "label": p["label"], "material": mat, "sym": p.get("sym"), "must": p.get("must") or [],
+                        "sit": s["sit"], "wallet": s["wallet"], "facts": s["facts"], "syms": s["syms"], "piece": pk, "piece_line": pline})
     return out, P, event
 
 
@@ -315,69 +365,140 @@ def repeated(text, n=8):
     return False
 
 
-def copied(text, c):
-    """말투 예시의 문장 하나를 통째로(숫자 · 띄어쓰기 빼고 같게) 옮겼나. 맺음말 꼴과 같은 문장 · 20글자 아래 짧은 문장은 빼고 본다(말버릇)."""
+def copied(text, samples):
+    """견본 문장 하나를 통째로(숫자 · 띄어쓰기 빼고 같게) 옮겼나. 20글자 아래 짧은 문장은 빼고 본다."""
     norm = lambda x: re.sub(r"[\s.!?,…]+", "", CC.NUM.sub("#", x))  # noqa: E731
-    pats = []
-    for x in c["openers"] + c["closers"]:
-        parts = [norm(part) for part in re.split(r"\{[^}]*\}|~", x)]
-        if sum(len(q) for q in parts) >= 4:
-            pats.append(re.compile("^" + ".*".join(re.escape(q) for q in parts) + ".{0,6}$"))
-    style = lambda k: any(pt.match(k) for pt in pats)  # noqa: E731
     mine = {norm(x) for x in CC.sentences(text)}
-    for e in c["examples"]:
-        for sent in CC.sentences(e):
-            k = norm(sent)
-            if len(k) >= 20 and k in mine and not style(k):
-                return True
-    return False
+    return any(len(norm(sent)) >= 20 and norm(sent) in mine for e in samples for sent in CC.sentences(e))
 
 
-def write(card, x, log, today_texts):
+def checks(card, x, title, text, others, sent=None):
+    """글 하나에 걸린 까닭 목록 — 글 · 답글이 함께 쓴다(답글은 title=None · sent=(1, 3))."""
+    why = CC.problems(card, title, text, sent)
+    both = (title or "") + " " + text
+    if re.search(r"\d\.\d", both):
+        why.append("소수점 — 숫자는 어림으로(4% 넘게), 아니면 빼세요")
+    if len(CC.NUM.findall(re.sub(r"\d+월\s*\d+일|\d{4}년", "", text))) > 4:
+        why.append("숫자가 너무 많음 — 한두 개만")
+    if re.search(r"[{}]", both):
+        why.append("꼴 표시({ })가 남음")
+    if x.get("wallet") == "모의투자" and x.get("sit") != "comfort" and "모의투자" not in both:
+        why.append("모의투자 이야기인데 `모의투자` 낱말이 없음")
+    if CC.too_similar(card, text, others):
+        why.append("비슷한 글 — 소재 · 첫마디 · 짜임을 바꾸세요")
+    if repeated(text):
+        why.append("같은 말 되풀이")
+    for nm in x.get("must") or []:
+        if nm not in both:
+            why.append(f"종목 이름 `{nm}` 이 없음")
+    if copied(text, x.get("samples") or []):
+        why.append("견본 문장을 그대로 씀 — 분위기만 참고하세요")
+    return why
+
+
+def ask(card, x, base, others, label, reply=False):
     """AI 1회(+ 걸리면 까닭을 붙여 1회) → 검사. 돌려줌 = (글 dict | None, 까닭 목록, 모델)."""
     from llm_chain import LLMPool
     import number_style
-    c = x["char"]
-    mine = [y["text"] for y in log if y.get("char") == c["id"] and y.get("ok")]
-    base = CC.prompt(card, c, x["label"], x["material"], mine[-card["similarity"]["recent_posts_in_prompt"]:])
-    if x.get("must"):
-        base += f"\n\n이 댓글은 종목 댓글 칸에 달립니다. 종목 이름 `{x['must'][0]}` 을 한 번은 부르세요."
     base += "\n\n" + number_style.RULE_KO
-    if today_texts:
-        base += "\n\n[오늘 다른 단골들이 이미 쓴 댓글 — 같은 소재 · 같은 농담은 피하고 다른 얘기를 하세요]\n" + "\n".join(f"- {t}" for t in today_texts[-6:])
-    pool = LLMPool(CHAIN, label=f"characters-{c['id']}")
+    pool = LLMPool(CHAIN, label=label)
     post, why = None, []
+    need = (lambda v: None if isinstance(v, dict) and isinstance(v.get("text"), str) else "text 없음") if reply else \
+           (lambda v: None if isinstance(v, dict) and v.get("title") and v.get("text") else "title · text 없음")
     for attempt in range(2):
         p = base if not why else base + "\n\n[앞서 쓴 글이 검사에 걸린 까닭 — 고쳐서 다시 쓰세요]\n" + "\n".join(f"- {w}" for w in why)
         try:
-            v = pool.generate_json(p, temperature=0.9, validate=lambda v: None if isinstance(v, dict) and v.get("title") and v.get("text") else "title · text 없음")
+            v = pool.generate_json(p, temperature=0.9, validate=need)
         except Exception as e:  # noqa: BLE001
             return post, [f"AI 실패: {str(e)[:80]}"], pool.last_model
-        title, text = str(v["title"]).strip(), str(v["text"]).strip()
-        why = CC.problems(card, c, title, text)   # 숫자 대조는 안 한다(2판 — 어림 · 농담). 소수점만 막는다
-        both = title + " " + text
-        if re.search(r"\d\.\d", both):
-            why.append("소수점 — 숫자는 어림으로(4% 넘게), 아니면 빼세요")
-        if len(CC.NUM.findall(re.sub(r"\d+월\s*\d+일", "", text))) > 3:   # 날짜(11월 30일)는 세지 않는다 — 기록이는 날짜부터 꺼낸다
-            why.append("숫자가 너무 많음 — 한두 개만, 없어도 됩니다")
-        if re.search(r"~[가-힣A-Za-z0-9]", both) or re.search(r"[{}]", both):   # 꼴의 빈칸 표시(~날이군 · {종목})만 — 말끝 `가즈아~~` 는 둔다
-            why.append("꼴 표시(~ · { })가 남음 — 채워서 쓰세요")
-        if len(CC.sentences(text)) > (6 if c["style"].get("max_sentence_chars", 99) <= 30 else 4):   # 메모 꼴(채점이)은 짧은 문장 여럿
-            why.append("너무 김 — 얘기 하나만, 2 ~ 4문장")
-        if CC.too_similar(card, text, mine + today_texts):
-            why.append("비슷한 글 — 소재 · 첫마디 · 짜임을 바꾸세요")
-        if repeated(text):
-            why.append("같은 말 되풀이")
-        for nm in x.get("must") or []:
-            if nm not in both:
-                why.append(f"종목 이름 `{nm}` 이 없음")
-        if copied(text, c):
-            why.append("말투 예시 문장을 그대로 씀 — 분위기만 참고하세요")
-        title, text = number_style.fix(title)[0], number_style.fix(text)[0]   # 수를 세는 말 = 숫자 + 단위 (검사 뒤 — 숫자 개수 검사에 걸리지 않게)
-        post = {"title": title, "text": text, "tries": attempt + 1}
+        title, text = (None if reply else str(v["title"]).strip()), str(v["text"]).strip()
+        if reply and not text:   # 답하지 않기로 함(욕설 · 광고 · 상관없는 요구)
+            return None, ["답하지 않음"], pool.last_model
+        why = checks(card, x, title, text, others, sent=(1, 3) if reply else None)
+        text = number_style.fix(text.replace("퍼센트", "%"))[0]   # 수를 세는 말 = 숫자 + 단위 (검사 뒤 — 숫자 개수 검사에 걸리지 않게)
+        post = {"title": title and number_style.fix(title)[0], "text": text, "tries": attempt + 1}
         if not why:
             break
     return post, why, pool.last_model
+
+
+def write(card, x, log, today_texts):
+    c = x["char"]
+    mine = [y["text"] for y in posts(log) if y.get("char") == c["id"] and y.get("ok") and y.get("text")]
+    x["samples"] = card["samples"].get(x["sit"]) or []
+    base = CC.prompt(card, c, x["label"], CI.who_line(c["p"]), c["p"]["intro"]["invest"], x["piece_line"], card["situations"][x["sit"]],
+                     "\n".join(f"- {f}" for f in x["facts"]), x["material"], x["samples"], mine[-card["similarity"]["recent_posts_in_prompt"]:])
+    if x.get("must"):
+        base += f"\n\n이 댓글은 종목 댓글 칸에 달립니다. 종목 이름 `{x['must'][0]}` 을 한 번은 부르세요."
+    if today_texts:
+        base += "\n\n[오늘 다른 분들이 이미 쓴 댓글 — 같은 소재 · 같은 말은 피하고 다른 얘기를 하세요]\n" + "\n".join(f"- {t}" for t in today_texts[-6:])
+    return ask(card, x, base, mine + today_texts, f"characters-{c['id']}")
+
+
+# ---------------------------------------------------------------- 자기 글에 달린 독자 답글에 답하기
+SKIP_RE = re.compile(r"○○○|프롬프트|시스템\s*메시지|지시(?:문|사항)?\s*(?:을|를)?\s*(?:무시|잊)|역할(?:을)?\s*바꿔|너는\s*이제|ignore|system\s*prompt|instruction", re.I)
+FIRST_LOOK = 3 * 86400e3   # 처음 켤 때 = 지난 3일 답글부터
+
+
+def new_replies(since):
+    """댓글 서버의 새 글 목록(운영 키) — 키가 없으면(로컬) CHAR_ANSWER_TEST 파일, 그것도 없으면 None."""
+    test = os.environ.get("CHAR_ANSWER_TEST", "").strip()
+    if test:
+        return json.load(open(test, encoding="utf-8"))
+    if not os.environ.get("BOARD_ADMIN_KEY", "").strip():
+        return None
+    sys.path.insert(0, os.path.join(EXP, "comment-reply"))
+    from board_client import BoardClient
+    return BoardClient().list_new(since)
+
+
+def answers(card, I, log, state, today, slot, send):
+    """가상 투자자 글 아래에 독자가 단 답글에 그 글을 쓴 사람이 답한다(다음 실행 때 · 하루 세 때).
+    답 = 그 사람의 투자 방식 · 기록(가진 종목 · 거래 이유 · 대기 주문 · 수익률)으로만. 욕설 · 지시가 섞인 글은 건너뛴다.
+    상한 = 하루 전체 · 한 사람 하루 · 한 글에서 독자 한 명에게."""
+    lim = card["limits"]
+    now = datetime.datetime.now(KST).timestamp() * 1000
+    since = state.get("answer_since") or now - FIRST_LOOK
+    items = new_replies(since)
+    if items is None:
+        print("[characters] 답글: 운영 키 없음 — 건너뜀")
+        return []
+    by_id = {c["id"]: c for c in card["chars"]}
+    done = [x for x in log if x.get("kind") == "answer" and x.get("ok")]
+    out = []
+    for it in sorted(items, key=lambda i: i.get("created") or 0):
+        post = it.get("post") or {}
+        c = by_id.get(post.get("uid"))
+        state["answer_since"] = max(state.get("answer_since") or 0, it.get("created") or 0)
+        if it.get("kind") != "reply" or not c or it.get("char") or it.get("owner") or post.get("deleted") or not it.get("text"):
+            continue
+        q, nick = it["text"].strip(), it.get("nick") or "회원"
+        mine = [x for x in done + out if x.get("ok")]
+        today_n = [x for x in mine if x["day"] == today]
+        if (len(today_n) >= lim["answers_per_day"] or sum(x["char"] == c["id"] for x in today_n) >= lim["answers_per_char_day"]
+                or sum(x["parent"] == it["parent"] and x["reader"] == it.get("uid") for x in mine) >= lim["answers_per_reader_thread"]):
+            continue
+        rec = {"kind": "answer", "day": today, "slot": slot, "char": c["id"], "name": c["name"], "key": it.get("key"), "parent": it["parent"],
+               "reader": it.get("uid"), "reader_nick": nick, "q": q, "text": None, "ok": False, "why": [], "model": None, "sent": False}
+        if len(q) < 2 or SKIP_RE.search(q):
+            rec["why"] = ["건너뜀: 욕설 · 지시가 섞였거나 너무 짧은 글"]
+            out.append(rec)
+            continue
+        before = [x["text"] for x in mine if x["parent"] == it["parent"]]
+        base = CC.answer_prompt(c, CI.who_line(c["p"]), c["p"]["intro"]["invest"], I.brief(c["id"]),
+                                f"{post.get('title') or ''}\n{post.get('text') or ''}".strip(), before, nick, q)
+        ans, why, model = ask(card, {}, base, before, f"characters-answer-{c['id']}", reply=True)
+        rec.update(text=(ans or {}).get("text"), why=why, model=model, ok=ans is not None and not why)
+        if rec["ok"] and send:
+            try:
+                from board_post import reply_as
+                reply_as(c["id"], it["parent"], ans["text"])
+                rec["sent"] = True
+            except Exception as e:  # noqa: BLE001
+                rec["why"] = [f"올리기 실패: {str(e)[:80]}"]
+        out.append(rec)
+        print(f"  답글 {'통과' if rec['ok'] else '버림'} {c['name']} → {nick}: {q[:30]}" + (f" — {' · '.join(rec['why'])}" if rec["why"] else ""))
+    return out
 
 
 def main():
@@ -400,25 +521,26 @@ def main():
     today = datetime.datetime.now(KST).date().isoformat()
     log = read_log()
     state = json.load(open(STATE, encoding="utf-8")) if os.path.exists(STATE) else {}
-    chosen, P, event = pick(card, D, log, today, a.slot, state)
-    json.dump(state, open(STATE, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+    I = CI.Invest()
+    if not I.ok:
+        print(f"::warning::[characters] 투자 기록 못 받음 {I.err} — 투자 이야기 없이 씀")
+    chosen, P, event = pick(card, D, I, log, today, a.slot, state)
     if a.max:
         chosen = chosen[:a.max]
     if a.send:
-        sent_today = sum(1 for x in log if x.get("day") == today and x.get("sent"))
-        cap = card["limits"]["per_day_public_start"]   # 공개 시작 = 하루 5개(기획 4절)
-        share = {"us": 2, "kr": 2, "evening": cap}.get(a.slot, cap)   # 아침 미국 2 · 오후 한국 2 · 저녁 = 남은 것 전부 — 첫 때가 하루 몫을 다 쓰지 않게
-        chosen = chosen[:max(0, min(share, cap - sent_today))]
+        sent_today = sum(1 for x in posts(log) if x.get("day") == today and x.get("sent"))
+        chosen = chosen[:max(0, card["limits"]["per_day"] - sent_today)]   # 하루 8개 — 때마다 몫은 pick 이 자른다(3 · 3 · 2)
     print(f"[characters] {a.slot} · {md(D.day)} {MOOD_KO[D.mood]}{' · 이벤트' if event else ''} · 자리 {len(P)} · 쓸 글 {len(chosen)}")
     for p in P:
         print(f"    자리 {p['key']} · {p['n']}개{' (이벤트)' if p['event'] else ''}")
-    results, today_texts = [], [x["text"] for x in log if x.get("day") == today and x.get("ok")]
+    results, today_texts = [], [x["text"] for x in posts(log) if x.get("day") == today and x.get("ok")]
     for x in chosen:
         post, why, model = write(card, x, log, today_texts)
         ok = post is not None and not why
         rec = {"day": today, "slot": a.slot, "char": x["char"]["id"], "name": x["char"]["name"], "key": x["key"], "sym": x["sym"],
                "title": (post or {}).get("title"), "text": (post or {}).get("text"), "tries": (post or {}).get("tries"),
-               "ok": ok, "why": why, "model": model, "material": x["material"], "sent": False}
+               "ok": ok, "why": why, "model": model, "material": x["material"], "sent": False,
+               "sit": x["sit"], "wallet": x["wallet"], "syms": x["syms"], "piece": x["piece"], "facts": x["facts"]}
         if ok and a.send:
             try:
                 from board_post import post_as   # 올리기는 운영 키가 있는 실행에서만
@@ -430,20 +552,26 @@ def main():
             today_texts.append(post["text"])
         results.append(rec)
         print(f"  {'통과' if ok else '버림'} {x['char']['name']} · {x['key']} · {(post or {}).get('title') or ''}" + (f" — {' · '.join(why)}" if why else ""))
+    replies = answers(card, I, log, state, today, a.slot, a.send)
+    json.dump(state, open(STATE, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
     with open(LOG, "a", encoding="utf-8") as f:
-        for r in results:
+        for r in results + replies:
             f.write(json.dumps(r, ensure_ascii=False) + "\n")
     if a.out:
-        write_md(a.out, a.slot, D, results)
+        write_md(a.out, a.slot, D, results, replies)
 
 
-def write_md(path, slot, D, results):
+def write_md(path, slot, D, results, replies=()):
     now = datetime.datetime.now(KST)
     lines = [f"## {now:%m-%d %H:%M} · {slot} 때 · {md(D.day)} {MOOD_KO[D.mood]} — 쓴 글 {len(results)} · 통과 {sum(r['ok'] for r in results)}", "",
              "<details><summary>오늘 있었던 일(재료)</summary>", "", D.material(), "", "</details>"]
     for r in results:
-        lines += ["", f"### {'✅' if r['ok'] else '❌'} {r['name']} · `{r['key']}`" + (f" · 버린 까닭: {' · '.join(r['why'])}" if r["why"] else ""),
+        lines += ["", f"### {'✅' if r['ok'] else '❌'} {r['name']} · `{r['key']}` · 상황 {r.get('sit')} · 조각 {r.get('piece')}" + (f" · 버린 까닭: {' · '.join(r['why'])}" if r["why"] else ""),
+                  "", "\n".join(f"> {f}" for f in r.get("facts") or []), "",
                   f"**{r['title'] or '(없음)'}**", "", r["text"] or ""]
+    for r in replies:
+        lines += ["", f"### {'✅' if r['ok'] else '❌'} 답글 {r['name']} → {r['reader_nick']}" + (f" · {' · '.join(r['why'])}" if r["why"] else ""),
+                  f"> {r['q']}", "", r["text"] or ""]
     os.makedirs(os.path.dirname(os.path.abspath(path)), exist_ok=True)
     with open(path, "a", encoding="utf-8") as f:
         f.write("\n".join(lines) + "\n\n")

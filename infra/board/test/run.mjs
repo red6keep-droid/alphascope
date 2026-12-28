@@ -305,7 +305,8 @@ await T("캐릭터 그림 = 가상 투자자 얼굴", "m06", async () => (await 
 await T("없는 가상 투자자 얼굴", 400, async () => st(await mkChar({ uid: "char-06", nick: "마라탕수혈", ava: "m31" })));
 await T("회원은 가상 투자자 얼굴 못 고름", 400, async () => st(await call("PUT", "/v1/profile", { uid: "alice", body: { ava: "m01" } })));
 await T("회원이 가상 투자자 별명 쓰기", 409, async () => st(await nick("mia", "춘천수채화")));
-await T("틀린 캐릭터 번호", 400, async () => st(await mkChar({ uid: "char-11", nick: "열한째" })));
+await T("틀린 캐릭터 번호", 400, async () => st(await mkChar({ uid: "char-31", nick: "서른한째" })));
+await T("서른 번째 캐릭터", "m30", async () => (await mkChar({ uid: "char-30", nick: "새벽회의", ava: "m30" })).body.ava);
 await T("회원 uid 를 캐릭터로", 400, async () => st(await mkChar({ uid: "bob", nick: "밥캐릭" })));
 await T("회원이 쓰는 별명을 캐릭터에", 409, async () => st(await mkChar({ uid: "char-02", nick: "밥돌이" })));
 await T("만들지 않은 캐릭터로 글", 404, async () => st(await cpost("char-03")));

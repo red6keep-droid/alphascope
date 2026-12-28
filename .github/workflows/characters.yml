@@ -1,15 +1,17 @@
-name: Character Comments (올림 · 하루 5개)
+name: Character Comments (올림 · 하루 8개)
 
-# 댓글 캐릭터 글 — 12-01: 올림(--send) · 하루 5개(characters.json limits.per_day_public_start, 때마다 나눔). 관찰 파일(dryrun/날짜.md)도 그대로 남긴다.
+# 가상 투자자 30명 댓글 — 올림(--send) · 하루 8개(characters.json limits: 미국 아침 3 · 한국 오후 3 · 저녁 2) + 자기 글에 달린 독자 답글에 답하기. 관찰 파일(dryrun/날짜.md)도 그대로 남긴다.
 # 기존 실행이 끝나면 이어서 돈다(새 정기 시각 0, 리포트 · 시황 실행 안에 끼우지 않아 실패해도 발행에 영향 없음):
-#   간단 종목 자료(미국 아침 · 한국 오후) 끝 → us · kr 때, 증시 시황 해설 저녁 편(20시 이후 끝) → evening 때.
+#   모의투자 순위 공개 파일(간단 종목 자료 → 모의투자 정산 → 공개 파일, 미국 아침 · 한국 오후) 끝 → us · kr 때 — 그날 체결된 거래를 댓글이 읽을 수 있게 정산 뒤에 돈다.
+#   증시 시황 해설 저녁 편(20시 이후 끝) → evening 때.
+# 읽기만 = 공개 브랜치 quick-bots(순위 · 보유 종목 · 체결된 거래) · 비공개 bots-state 의 대기 주문(거래 계획).
 # 결과 = 비공개 상태 저장소 alphascope-state 의 characters-state 브랜치(기록 jsonl · 상태 json · dryrun/날짜.md), 덧붙이기(이력 남김).
 # 기획 = 비공개 doc/기획/댓글-캐릭터-기획.md 10절 6.
 run-name: "Character Comments · ${{ github.event_name == 'workflow_run' && github.event.workflow_run.name || 'manual' }} ${{ inputs.slot }}"
 
 on:
   workflow_run:
-    workflows: ["Quick stock data (간단 정보 853종목)", "Market Commentary"]
+    workflows: ["Mock Invest Public (모의투자 순위 공개 파일)", "Market Commentary"]
     types: [completed]
   workflow_dispatch:
     inputs:
@@ -35,7 +37,8 @@ env:
 
 jobs:
   characters:
-    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
+    # 모의투자 쪽이 실패 · 건너뜀이어도 댓글은 쓴다(앞날 공개 파일로) — 시황 해설은 성공했을 때만
+    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success' || startsWith(github.event.workflow_run.name, 'Mock Invest')
     runs-on: ubuntu-latest
     timeout-minutes: 40
     steps:
@@ -48,7 +51,7 @@ jobs:
           H=$(TZ=Asia/Seoul date +%-H)
           S=""
           case "$WF" in
-            Quick*)  if [ "$H" -ge 5 ] && [ "$H" -le 12 ]; then S=us; elif [ "$H" -ge 13 ] && [ "$H" -le 20 ]; then S=kr; fi ;;
+            Mock*)   if [ "$H" -ge 5 ] && [ "$H" -le 12 ]; then S=us; elif [ "$H" -ge 13 ] && [ "$H" -le 20 ]; then S=kr; fi ;;
             Market*) if [ "$H" -ge 20 ] || [ "$H" -le 1 ]; then S=evening; fi ;;
           esac
           echo "끝난 실행 = $WF · KST ${H}시 → 때 = ${S:-없음(건너뜀)}"
@@ -91,10 +94,14 @@ jobs:
           fi
           mkdir -p experiments/comments/output
           for f in characters_log.jsonl characters_state.json; do [ -f "/tmp/cs/$f" ] && cp "/tmp/cs/$f" experiments/comments/output/; done
+          # 대기 주문(거래 계획) — 못 받으면 계획 이야기 없이 쓴다
+          git clone -q --depth 1 --branch bots-state state-repo:red6keep-droid/alphascope-state.git /tmp/bots 2>/dev/null || echo "::warning::bots-state 못 받음 — 거래 계획 없이 씀"
           true
 
       - name: Write · 올림
         if: steps.slot.outputs.slot != '' && steps.slot.outputs.slot != 'profiles'
+        env:
+          CHAR_ORDERS_DIR: /tmp/bots
         run: |
           D=$(TZ=Asia/Seoul date +%F)
           mkdir -p /tmp/cs/dryrun
