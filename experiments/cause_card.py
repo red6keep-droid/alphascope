@@ -65,14 +65,15 @@ def row(inner, line):
     return f'<span style="display:block;padding:{CD.FLAT_PAD}px 0;{f"border-top:1px solid {line};" if line else ""}">{inner}</span>'
 
 
-def factor(r, line):
-    """카드 안 요인 한 줄 — 문장 = 다른 질문 카드의 본문 크기(18/32), 아래 나온 때 + 출처 라벨 14/20, 단계가 있으면 한 줄 더."""
+def factor(r, line, end=""):
+    """카드 안 요인 한 줄 — 문장 = 다른 질문 카드의 본문 크기(18/32), 아래 나온 때 + 출처 라벨 14/20, 단계가 있으면 한 줄 더. end = 줄 오른쪽 끝에 붙일 것(누르는 줄의 화살표)."""
     _, when, text, ext = r
     tags = dk.pill_row("".join(dk.pill(x, "neutral", bare=True) for x in ext["src"]))
-    return row(f'<span style="display:block;font-size:{dk.STATE_SENT_FS};line-height:{dk.LH_EMPH};color:#111;word-break:keep-all;">{dk.esc(text)}</span>'
+    body = (f'<span style="display:block;font-size:{dk.STATE_SENT_FS};line-height:{dk.LH_EMPH};color:#111;word-break:keep-all;">{dk.esc(text)}</span>'
                f'<span style="display:block;margin-top:4px;font-size:{dk.TINY};line-height:{dk.LH_TINY};color:{dk.SUB};">{when.replace("-", ".")} {tags}</span>'
                + (f'<span style="display:block;margin-top:4px;font-size:{dk.TINY};line-height:{dk.LH_TINY};color:{dk.SUB};word-break:keep-all;">{dk.esc(ext["note"])}</span>' if ext.get("note") else "")
-               + (steps_line(ext["steps"]) if ext.get("steps") else ""), line)
+            + (steps_line(ext["steps"]) if ext.get("steps") else ""))
+    return row(f'<span style="display:flex;align-items:center;gap:8px;"><span style="flex:1;min-width:0;">{body}</span>{end}</span>' if end else body, line)
 
 
 def factor_groups(d, line):

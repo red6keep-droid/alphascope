@@ -146,7 +146,7 @@ def brokers(sym, d0, d1, root=None):
         dr = "▲" if pa == "Raises" or act == "up" else "▼" if pa == "Lowers" or act == "down" else None
         out.append({"kind": "증권사", "sym": sym, "at": r.get("at"), "day": day, "dir": dr, "how": f"{act} · {pa}".strip(" ·"), "id": r["id"],
                     "text": f"{r.get('firm')} · {r.get('from') or ''} → {r.get('to') or ''} · 목표가 {r.get('pt_prior')} → {r.get('pt')}",
-                    "firm": r.get("firm"), "pt": r.get("pt"), "pt_prior": r.get("pt_prior"), "to": r.get("to"), "from": r.get("from")})
+                    "firm": r.get("firm"), "pt": r.get("pt"), "pt_prior": r.get("pt_prior"), "to": r.get("to"), "grade_from": r.get("from")})   # 앞 투자의견 — `from` 은 layered 가 가져온 대상을 적는 칸이라 쓰지 않는다
     return out
 
 
@@ -276,7 +276,7 @@ def articles(sym, d0, d1, root=None, names=None):
         first = g[0]
         out.append({"kind": "뉴스", "sym": sym, "at": first["at"], "day": first["day"], "text": first["name"], "dir": first["dir"], "how": "갈림" if first["split"] else hs[0][2].get("map_line"),
                     "id": hs[0][2]["url"], "line": hs[0][2].get("map_line"), "title": hs[0][2]["title"], "events": [it["name"] for it in g],
-                    "outlets": sorted({h.get("outlet") for _, _, h in hs if h.get("outlet")}), "titles": len(hs), "ats": [a for a, _, _ in hs]})
+                    "outlets": sorted({h.get("outlet") for _, _, h in hs if h.get("outlet")}), "titles": len(hs), "ats": [a for a, _, _ in hs], "parts": [{"at": a, "text": h["title"], "url": h["url"]} for a, _, h in hs]})
     return out
 
 
@@ -301,7 +301,7 @@ def broadcasts(sym, d0, d1, root=None):
         first = g[0]
         out.append({"kind": "방송", "sym": sym, "at": first["at"], "day": first["day"], "text": first["name"], "dir": first["dir"], "how": first["r"].get("map_line"),
                     "id": f"media/{first['r'].get('id')}", "line": first["r"].get("map_line"), "scope": first["r"].get("scope"), "topics": [it["name"] for it in g],
-                    "channels": sorted({it["r"].get("channel") for it in g if it["r"].get("channel")}), "videos": len({str(it["r"].get("id")).split("/")[0] for it in g}), "ats": [it["at"] for it in g]})
+                    "channels": sorted({it["r"].get("channel") for it in g if it["r"].get("channel")}), "videos": len({str(it["r"].get("id")).split("/")[0] for it in g}), "ats": [it["at"] for it in g], "parts": [{"at": it["at"], "text": it["name"], "url": it["r"].get("url")} for it in g]})
     return out
 
 
@@ -510,7 +510,8 @@ def us_news(key, d0, d1, root=None):
     for g in _merge(items, tg["names"]):
         first = g[0]
         out.append({"kind": "뉴스", "sym": key, "at": first["at"], "day": first["day"], "text": first["name"], "dir": first["dir"], "how": first["r"].get("issue"), "id": first["r"].get("url"), "rec": "미국 뉴스 분류",
-                    "scope": first["r"].get("scope"), "outlets": sorted({it["r"].get("source") for it in g if it["r"].get("source")}), "titles": len(g), "tickers": sorted({x.get("ticker") for it in g for x in it["r"].get("scores") or [] if x.get("ticker")}), "ats": [it["at"] for it in g]})
+                    "scope": first["r"].get("scope"), "outlets": sorted({it["r"].get("source") for it in g if it["r"].get("source")}), "titles": len(g), "tickers": sorted({x.get("ticker") for it in g for x in it["r"].get("scores") or [] if x.get("ticker")}), "ats": [it["at"] for it in g],
+                    "parts": [{"at": it["at"], "text": it["name"], "more": it["r"].get("detail"), "url": it["r"].get("url")} for it in g]})
     return out
 
 

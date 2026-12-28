@@ -24,7 +24,7 @@ sys.path[:0] = [EXP, os.path.join(EXP, "issue_store"), os.path.join(EXP, "daily-
 import cards as CD  # noqa: E402
 import broker_names as BN  # noqa: E402
 import cause_ledger as LG  # noqa: E402
-from cause_card import NAME, SIDES, card_answer, factor_groups, kst, row, steps_line  # noqa: E402 — 발행 카드와 같은 부품
+from cause_card import NAME, SIDES, card_answer, factor, factor_groups, kst, row, steps_line  # noqa: E402 — 발행 카드와 같은 부품
 import design_kit as dk  # noqa: E402
 import hypo_pages as H  # noqa: E402
 import market_calendar as MC  # noqa: E402
@@ -36,11 +36,15 @@ import render_html as R  # noqa: E402 — 증권사 등급 세 가지(_grade_ko)
 SEP = H.POP_SEP.replace(f"margin:{H.POP_SEP_GAP}px 0 {H.POP_SEP_BELOW}px", f"margin:{H.POP_SEP_BELOW}px 0")   # 두 묶음 사이 점선 — 위아래 여백 같게(증시 전망 팝업의 공용 값은 그대로)
 
 
+GO = f'<span aria-hidden="true" style="flex:none;display:inline-flex;transform:rotate(-90deg);color:{dk.SUB};">{H.CHEV14}</span>'   # 누르면 설명 팝업이 뜨는 줄의 끝 화살표
+
+
 def item(when, text, ext):
     """재료 한 줄 — 문장 + 나온 때 + 출처 라벨(뉴스 · 방송 · 발언 · 증권사 · 공시 · 경제 지표 · 수급 · 증시 데이터), 단계가 있으면 아래 한 줄."""
     tags = dk.pill_row("".join(dk.pill(x, "neutral", bare=True) for x in ext["src"]))
     tail = f'<span style="display:inline-block;white-space:nowrap;font-size:{dk.TINY};color:{dk.SUB};">{when.replace("-", ".")} {tags}</span>'
-    return H._pop_li(dk.esc(text) + '\u2060<span style="display:inline-block;width:8px;"></span><wbr>' + tail + (steps_line(ext["steps"]) if ext.get("steps") else ""), html=True)
+    li = H._pop_li(dk.esc(text) + '\u2060<span style="display:inline-block;width:8px;"></span><wbr>' + tail + (steps_line(ext["steps"]) if ext.get("steps") else ""), html=True)
+    return f'<div data-news-pop="{dk.esc(ext["pid"])}" role="button" tabindex="0" style="display:flex;align-items:center;gap:8px;cursor:pointer;"><div style="flex:1;min-width:0;">{li}</div>{GO}</div>' if ext.get("pid") else li
 
 
 def side_groups(rows, first_top=False):
@@ -51,10 +55,6 @@ def side_groups(rows, first_top=False):
         out += H.pop_group_head(name, k, first=not out).replace(H.POP_SEP, SEP)
         out += "".join(H.art_gap(item(when, t, ext), i) for i, (_, when, t, ext) in enumerate(rs)) if rs else (
             f'<span style="display:block;margin:{dk.POP_ITEM_GAP}px 0;font-size:{dk.NAME};line-height:{dk.LH_CARD};color:{dk.SUB};">찾은 요인 없음</span>')
-    vals = [r for r in rows if r[3].get("val")]
-    if vals:   # 시장 카드의 방향 없는 값 — 숫자만
-        out += SEP + f'<span style="display:block;font-size:{dk.BODY};line-height:{dk.POP_LH}px;font-weight:700;color:#111;">{VAL_HEAD}</span>'
-        out += "".join(H.art_gap(item(when, t, ext), i) for i, (_, when, t, ext) in enumerate(vals))
     return out
 
 
@@ -110,7 +110,7 @@ def broker_text(r):
     """증권사 변경 한 줄 → `웰스파고, 목표가 250달러 → 200달러로 하향` · 등급이 바뀌면 `투자의견 보유 → 매수로 상향`. 증권사 이름 = 한글 이름표(broker_names)."""
     num = lambda v: f"{v:,.2f}".rstrip("0").rstrip(".")   # noqa: E731
     word = "상향" if r["dir"] == "▲" else "하향"
-    g0, g1 = R._grade_ko(r.get("from")), R._grade_ko(r.get("to"))
+    g0, g1 = R._grade_ko(r.get("grade_from")), R._grade_ko(r.get("to"))
     parts = []
     if g0 and g1 and g0 != g1:
         parts.append(f"투자의견 {g0} → {g1}로 {'상향' if GRADE[g1] > GRADE[g0] else '하향'}")
@@ -229,7 +229,7 @@ def ledger_rows(sym, day, name, en, ko, rs=None):
 
 def _pt_only(r):
     """투자의견은 그대로 두고 목표가만 바꾼 증권사 줄인가 — 여러 종목 · 여러 증권사로 묶을 수 있는 것."""
-    g0, g1 = R._grade_ko(r.get("from")), R._grade_ko(r.get("to"))
+    g0, g1 = R._grade_ko(r.get("grade_from")), R._grade_ko(r.get("to"))
     return bool(r.get("pt") and r.get("pt_prior") and r["pt"] != r["pt_prior"]) and (not g0 or not g1 or g0 == g1)
 
 
@@ -330,7 +330,7 @@ def value_text(r, name):
     if rec == "short":
         pct = now / prev * 100 - 100
         return f"{name} 공매도 잔고, 한 달 새 {abs(pct):.1f}% {'증가' if pct > 0 else '감소'}"
-    if rec == "eps":
+    if rec == "eps" and not isinstance(now, str):   # 한국 종목 판정의 이익 예상은 낱말 — 아래 판정 틀로
         pct = now / prev * 100 - 100
         return f"{name} 이익 예상 {abs(pct):.1f}% {'상향' if pct > 0 else '하향'}"
     if rec == "kr/foreign":
@@ -398,20 +398,21 @@ def record_rows(rs, key, name, en, ko, names, th=None):
             k, text, n = k or "flat", value_text(r, who(r) if r.get("rec") in ("short", "eps") else {"us": "S&P 500"}.get(r.get("from") or r["sym"], who(r))), 1
         if k and text:
             t = (th or {}).get(f'{r["day"]}|{text}') or {}   # AI 가 이은 일 — 같은 날 · 같은 쪽 · 같은 일은 한 줄로, 단계는 절차표 · 일정이 없을 때만
-            cands.append({"k": k, "at": LG._utc(r["at"]), "when": kst(r["at"]), "text": text, "lab": lab, "own": own(r), "layer": r.get("layer"), "n": n, "val": k == "flat" and own(r) and market and kind in ("경제 지표", "증시 데이터"), "talk": kind in TALK_KINDS, "steps": r.get("steps") or t.get("steps"), "story": t.get("story"), "span": t.get("span") or 0})
+            cands.append({"k": k, "at": LG._utc(r["at"]), "when": kst(r["at"]), "text": text, "lab": lab, "own": own(r), "layer": r.get("layer"), "n": n, "val": k == "flat" and own(r) and market and kind in ("경제 지표", "증시 데이터"), "info": [r], "talk": kind in TALK_KINDS, "steps": r.get("steps") or t.get("steps"), "story": t.get("story"), "span": t.get("span") or 0})
     us_rs = [r for r in rs if r["kind"] in ("공시", "판정") and r.get("rec") != "kr"]
     for sym in dict.fromkeys(r.get("from") or r["sym"] for r in us_rs):   # 미국 공시 · 실적 = 종목마다 ledger_rows 의 틀
         mine = [r for r in us_rs if (r.get("from") or r["sym"]) == sym]
         layer = next((r.get("layer") for r in mine), None)
         for k, when, t, ext in ledger_rows(sym, None, names.get(sym, sym), "", {}, rs=mine):
             if "(약 0만 달러)" not in t:
-                cands.append({"k": k, "at": when, "when": when, "text": t if not layer else f"{names.get(sym, sym)} · {t}", "lab": ext["src"], "own": not layer, "layer": layer, "n": 1, "talk": False})
+                cands.append({"k": k, "at": when, "when": when, "text": t if not layer else f"{names.get(sym, sym)} · {t}", "lab": ext["src"], "own": not layer, "layer": layer, "n": 1, "talk": False, "info": []})
     groups = []
     for c in sorted(cands, key=lambda c: c["when"]):
         w = LG.words(c["text"], (name,)) - GENERIC
         g = next((g for g in groups if c["talk"] and g["talk"] and g["k"] == c["k"] and (len(w & g["w"]) >= 2 or (c.get("story") and c["story"] in g["stories"]))), None)
         if g is None:
-            groups.append(g := {**c, "w": w, "lab": [], "stories": set()})
+            groups.append(g := {**c, "w": w, "lab": [], "stories": set(), "info": []})
+        g["info"] = g["info"] + c["info"]
         g["stories"].add(c.get("story"))
         g["span"] = max(g.get("span") or 0, c.get("span") or 0)
         g["lab"] = [x for x in LABELS if x in g["lab"] + c["lab"]]
@@ -419,7 +420,7 @@ def record_rows(rs, key, name, en, ko, names, th=None):
         if c.get("steps") and len(c["steps"]) >= len(g.get("steps") or []):   # 합친 줄의 단계 = 가장 멀리 간 것
             g["steps"] = c["steps"]
     groups.sort(key=lambda g: (not g["own"], -(g.get("span") or 0) if th and (g.get("span") or 0) > 1 else 0, -len(g["lab"]), -g["n"], g["when"]), reverse=False)
-    return [[g["k"], g["when"], g["text"], {"src": g["lab"] + ([LAYER_PILL[g["layer"]]] if not g["own"] and g["layer"] in LAYER_PILL else []), "n": g["n"], "own": g["own"], "val": bool(g.get("val")), **({"steps": g["steps"]} if g.get("steps") else {})}] for g in groups]
+    return [[g["k"], g["when"], g["text"], {"src": g["lab"] + ([LAYER_PILL[g["layer"]]] if not g["own"] and g["layer"] in LAYER_PILL else []), "n": g["n"], "own": g["own"], "val": bool(g.get("val")), "info": g["info"], **({"steps": g["steps"]} if g.get("steps") else {})}] for g in groups]
 
 
 def record_days(key, sym, d0, d1, name, en, down=False):
@@ -482,26 +483,148 @@ def more_pop(key, d, k, rs, title, theme):
     lis = "".join(f'<div data-labs="|{"|".join(_labs(r))}|"{" hidden" if first and first not in r[3]["src"] else ""}>{H.art_gap(item(r[1], r[2], r[3]), 1)}</div>' for r in rs)
     body = f'<div data-news-pop-body="{dk.esc(pid)}" data-news-pop-title="{dk.esc(title)}" data-pop-head="{html.escape(head, quote=True)}" data-pop-date="{dk.esc(d["label"])}" hidden>{tabs}{lis}</div>'
     return (f'<div data-news-pop="{dk.esc(pid)}" role="button" tabindex="0" style="cursor:pointer;padding-top:{CD.MORE_GAP_TOP}px;">'
-            f'<span style="{dk.emph_more_style(theme)}"><span>{dk.esc(title)} {len(rs)}건 모두 보기</span>{chev}</span>{body}</div>')
+            f'<span style="{dk.emph_more_style(theme)}border-color:{(col := dk.UP if k == "up" else dk.DOWN)};color:{col};"><span>{dk.esc(title)} {len(rs)}건 모두 보기</span>{chev}</span>{body}</div>')   # 외곽선 · 글자 · 화살표 = 그 쪽 색
+
+
+def side_tabs(up, down, n_up, n_down):
+    """상승 요인 · 하락 요인을 나란한 두 탭으로 — 콘텐츠 탭 꼴(높이 44 · 글자 15 · 테두리 1.5), 고른 탭 = 그 쪽 색 굵은 글자 + 그 쪽 색 외곽선. 처음엔 상승 요인. 누르기 = POP_JS."""
+    def btn(k, name, n, i):
+        col, on = dk.UP if k == "up" else dk.DOWN, i == 0
+        return (f'<button type="button" data-cause-side="{k}" data-col="{col}" aria-pressed="{"true" if on else "false"}" style="flex:1 1 0;display:flex;align-items:center;justify-content:center;gap:6px;height:44px;margin:0;padding:0 8px;box-sizing:border-box;'
+                f'background:#fff;border:1.5px solid {col if on else "#E2E8F0"};border-radius:{"8px 0 0 8px" if i == 0 else "0 8px 8px 0"};font:inherit;font-size:15px;line-height:22px;font-weight:{700 if on else 400};color:{col if on else "#333"};cursor:pointer;white-space:nowrap;">'
+                f'{H.pop_icon(k)}{name} {n}</button>')
+    return (f'<div data-cause-sides="1"><div style="display:flex;margin:12px 0;">{btn("up", "상승 요인", n_up, 0)}{btn("down", "하락 요인", n_down, 1)}</div>'
+            f'<div data-side="up">{up}</div><div data-side="down" hidden>{down}</div></div>')
+
+
+def none_row():
+    return row(f'<span style="display:block;font-size:{dk.STATE_SENT_FS};line-height:{dk.LH_EMPH};color:{dk.SUB};">찾은 요인 없음</span>', "")
+
+
+def factor_go(r, line):
+    """카드 안 요인 줄 — 설명 팝업이 있으면 줄 전체가 눌리고 끝에 화살표."""
+    pid = r[3].get("pid")
+    return f'<div data-news-pop="{dk.esc(pid)}" role="button" tabindex="0" style="cursor:pointer;">{factor(r, line, GO)}</div>' if pid else factor(r, line)
 
 
 def factor_fold(key, d, line, theme):
-    """기록에서 만든 날의 요인 묶음 — 쪽마다 앞 OPEN_N 줄만 펼치고 나머지는 팝업(more_pop). 방향이 갈린 글 줄은 싣지 않고, 시장 카드의 방향 없는 값은 맨 아래 VAL_HEAD 묶음에 숫자만."""
-    from cause_card import factor
-    out = ""
+    """기록에서 만든 날의 요인 묶음 — 상승 · 하락 두 탭, 쪽마다 앞 OPEN_N 줄만 펼치고 나머지는 팝업(more_pop). 방향이 갈린 글 줄은 싣지 않고, 시장 카드의 방향 없는 값은 탭 아래 VAL_HEAD 묶음에 숫자만."""
+    side, n = {}, {}
     for k, name in SIDES:
         rs = by_label([r for r in d["rows"] if r[0] == k])
-        col = dk.UP if k == "up" else dk.DOWN
-        out += (f'<span style="display:flex;align-items:center;gap:6px;padding:{CD.FLAT_PAD}px 0;margin-top:{CD.ROW_GROUP_GAP if out else 0}px;'
-                f'font-size:{dk.EMPH_Q};line-height:{dk.LH_EMPH_Q};font-weight:700;color:{col};">{H.pop_icon(k)}{name}</span>')
-        out += "".join(factor(r, line) for r in rs[:OPEN_N]) or row(f'<span style="display:block;font-size:{dk.STATE_SENT_FS};line-height:{dk.LH_EMPH};color:{dk.SUB};">찾은 요인 없음</span>', line)
+        n[k] = len(rs)
+        side[k] = "".join(factor_go(r, line if i else "") for i, r in enumerate(rs[:OPEN_N])) or none_row()
         if len(rs) > OPEN_N:
-            out += more_pop(key, d, k, rs, name, theme)
+            side[k] += more_pop(key, d, k, rs, name, theme)
+    out = side_tabs(side["up"], side["down"], n["up"], n["down"])
     vals = [r for r in d["rows"] if r[3].get("val")]
     if vals:
         out += (f'<span style="display:block;padding:{CD.FLAT_PAD}px 0;margin-top:{CD.ROW_GROUP_GAP}px;font-size:{dk.EMPH_Q};line-height:{dk.LH_EMPH_Q};font-weight:700;color:#111;">{VAL_HEAD}</span>'
-                + "".join(factor(r, line) for r in vals))
+                + "".join(factor_go(r, line) for r in vals))
     return out
+
+
+def day_tabs(rows):
+    """지난 날 팝업 글 — 카드와 같은 두 탭 + 방향 없는 값."""
+    lis = lambda rs: "".join(H.art_gap(item(r[1], r[2], r[3]), i) for i, r in enumerate(rs))   # noqa: E731
+    by = {k: by_label([r for r in rows if r[0] == k]) for k, _ in SIDES}
+    out = side_tabs(lis(by["up"]) or none_row(), lis(by["down"]) or none_row(), len(by["up"]), len(by["down"]))
+    vals = [r for r in rows if r[3].get("val")]
+    return out + (SEP + f'<span style="display:block;font-size:{dk.BODY};line-height:{dk.POP_LH}px;font-weight:700;color:#111;">{VAL_HEAD}</span>' + lis(vals) if vals else "")
+
+
+# 값 줄의 설명 — (무엇을 잰 값인가, 어느 쪽 요인으로 나누는 규칙). 규칙 = 재료 지도 8절(cause_ledger.VALUE_RULE · SECTOR_RULE) 그대로, 가격으로 잰 힘이 아니다.
+SPREAD = ("회사채 금리에서 국채 금리를 뺀 값입니다. 회사에 돈을 빌려줄 때 더 받는 이자입니다.", "차이가 줄면 상승 요인, 벌어지면 하락 요인으로 나눕니다.")
+SURVEY = ("그 지역 기업에 경기를 물어 만든 지수입니다. 0보다 크면 좋아졌다는 답이 더 많습니다.", "지수가 오르면 상승 요인, 내리면 하락 요인으로 나눕니다.")
+JOBLESS = "실업수당을 받겠다고 {}한 건수입니다."
+NO_SIDE = "시장 전체로는 상승 · 하락 어느 쪽인지 정해지지 않아 숫자만 싣습니다."
+VALUE_NOTE = {
+    "cftc": ("헤지펀드가 산 선물에서 판 선물을 뺀 계약 수입니다. 0보다 작으면 판 쪽이 더 많습니다.", "산 쪽으로 움직이면 상승 요인, 판 쪽으로 움직이면 하락 요인으로 나눕니다."),
+    "flow": ("최근 5거래일 동안 ETF로 들어온 금액에서 나간 금액을 뺀 값입니다. ETF 크기와 견준 비율입니다.", "들어오는 쪽으로 바뀌면 상승 요인, 나가는 쪽으로 바뀌면 하락 요인으로 나눕니다."),
+    "short": ("주식을 빌려서 판 뒤 아직 갚지 않은 수량입니다.", "늘면 하락 요인, 줄면 상승 요인으로 나눕니다."),
+    "eps": ("증권사들이 예상한 올해 주당순이익의 평균입니다.", "올라가면 상승 요인, 내려가면 하락 요인으로 나눕니다."),
+    "kr/foreign": ("외국인이 하루 동안 산 금액에서 판 금액을 뺀 값입니다.", "순매수로 바뀌면 상승 요인, 순매도로 바뀌면 하락 요인으로 나눕니다."),
+    "kr/usdkrw": ("1달러를 사는 데 드는 원화입니다. 그날 아침에 나온 매매기준율입니다.", "환율이 오르면 수출 대금을 원화로 바꾼 금액이 늘어 반도체에는 상승 요인으로 나눕니다."),
+    "kr/ktb3": ("한국 정부가 3년 동안 빌리는 돈의 금리입니다.", ""), "kr/ktb10": ("한국 정부가 10년 동안 빌리는 돈의 금리입니다.", ""),
+    "macro/us10y": ("미국 정부가 10년 동안 빌리는 돈의 금리입니다.", ""), "macro/us2y": ("미국 정부가 2년 동안 빌리는 돈의 금리입니다.", ""),
+    "macro/claims": (JOBLESS.format("새로 신청"), ""), "macro/claims_cont": (JOBLESS.format("이어서 신청"), ""),
+    "fred/hy_spread": SPREAD, "fred/ig_spread": SPREAD, "fred/baa_10y": SPREAD,
+    "fred/philly_mfg": SURVEY, "fred/ny_mfg": SURVEY, "fred/dallas_mfg": SURVEY, "fred/dallas_svc": SURVEY,
+}
+
+
+def value_rows(r):
+    """값 줄의 앞 값 → 이번 값 표 줄 [(이름, 값)] — 기록에 날짜가 있으면 함께."""
+    rec = r.get("rec") or ""
+    if "of" in r or not isinstance(r.get("now"), (int, float)) or not isinstance(r.get("prev"), (int, float)):
+        return []
+    unit = "계약" if rec.startswith("cftc/") else "%" if rec.startswith("flow/") else "주" if rec == "short" else "억원" if rec == "kr/foreign" else "달러" if rec == "eps" and LG.market_of(r["sym"]) == "us" else UNIT.get(rec, "")
+    num = (lambda v: f"{v:.3f}") if rec.startswith("kr/ktb") else (lambda v: f"{v:,.4f}".rstrip("0").rstrip(".")) if rec == "eps" else (lambda v: _num(int(v) if isinstance(v, float) and v.is_integer() else v))
+    day = lambda x: f" ({int(x[5:7])}.{x[8:10]})" if x else ""   # noqa: E731
+    return [(f"이전{day(r.get('prev_asof'))}", num(r["prev"]) + unit), (f"이번{day(r.get('asof'))}", num(r["now"]) + unit)]
+
+
+def explain_pop(d, k, r):
+    """요인 한 줄의 설명 팝업 글 — 기록에 있는 것만(AI 0): 요인 문장 → 값의 뜻 · 앞뒤 값 → 이어진 과정 → 같은 일을 다룬 기사 · 방송 줄(누르면 원문). 더 보여 줄 것이 없으면 ""."""
+    _, when, text, ext = r
+    p = lambda t, c="#333": f'<span style="display:block;margin:{dk.POP_ITEM_GAP}px 0;font-size:{dk.BODY};line-height:{dk.POP_LH}px;color:{c};word-break:keep-all;">{t}</span>'   # noqa: E731
+    head = lambda t: SEP + f'<span style="display:block;font-size:15px;line-height:22px;font-weight:700;color:#111;">{t}</span>'   # noqa: E731
+    pair = lambda a, b: f'<span style="display:flex;justify-content:space-between;gap:12px;margin:{dk.POP_ITEM_GAP}px 0;font-size:{dk.BODY};line-height:{dk.POP_LH}px;color:#333;"><span style="color:{dk.SUB};">{dk.esc(a)}</span><span style="text-align:right;">{dk.esc(b)}</span></span>'   # noqa: E731
+    out, seen = "", {text}
+    for x in ext["info"]:
+        rec = x.get("rec") or ""
+        note = VALUE_NOTE.get(rec) or VALUE_NOTE.get(rec.split("/")[0])
+        rows = value_rows(x) if x["kind"] not in TALK_KINDS else []
+        if note and x["kind"] not in TALK_KINDS and not isinstance(x.get("now"), str):
+            out += head("어떤 값인가") + p(note[0]) + "".join(pair(*v) for v in rows) + p(NO_SIDE if r[0] == "flat" else note[1])
+        elif x["kind"] == "증권사" and x.get("firm") and x.get("pt") and x.get("pt_prior") and x["pt"] != x["pt_prior"]:
+            out += head("목표가") + pair("이전", f"{x['pt_prior']:,.0f}달러") + pair("이번", f"{x['pt']:,.0f}달러") + pair("바뀐 폭", f"{(x['pt'] / x['pt_prior'] - 1) * 100:+.1f}%")
+    if ext.get("steps"):
+        out += head("이어진 과정") + "".join(pair(name, day or "아직") for name, day, _ in ext["steps"])
+    lis = ""
+    for x in sorted((dict(q, kind=x["kind"]) for x in ext["info"] for q in x.get("parts") or [{"at": x["at"], "text": x.get("headline_ko") or "", "url": x.get("url")}] if x["kind"] in TALK_KINDS), key=lambda q: LG._utc(q["at"])):
+        t, more = x["text"], x.get("more") or ""
+        if not re.search("[가-힣]", t) or (t in seen and not more and not x.get("url")) or (t, x.get("url")) in seen:
+            continue
+        seen.add((t, x.get("url")))
+        tag = f'<a href="{dk.esc(x["url"])}" target="_blank" rel="noopener" data-trhelp="skip" style="color:{dk.SUB};text-decoration:underline;text-underline-offset:3px;">원문</a>' if x.get("url") else ""
+        lis += H.art_gap(H._pop_li(dk.esc(t) + (f'<span style="display:block;color:{dk.SUB};">{dk.esc(more)}</span>' if more and more != t else "")
+                                   + f'<span style="display:block;font-size:{dk.TINY};line-height:{dk.LH_TINY};color:{dk.SUB};">{kst(x["at"]).replace("-", ".")} {dk.pill(x["kind"], "neutral", bare=True)} {tag}</span>', html=True), 1 if lis else 0)
+    if lis:
+        out += head("이 일을 다룬 소식") + lis
+    if not out:
+        return ""
+    tags = dk.pill_row("".join(dk.pill(x, "neutral", bare=True) for x in ext["src"]))
+    return p(f'<b>{dk.esc(text)}</b>', "#111") + f'<span style="display:block;font-size:{dk.TINY};line-height:{dk.LH_TINY};color:{dk.SUB};">{when.replace("-", ".")} {tags}</span>' + out
+
+
+def explain_bodies(key, days):
+    """날마다 요인 줄의 설명 팝업을 만들고 줄에 팝업 번호(pid)를 단다 → 숨긴 글 모음(카드 뒤에 한 번만). 목록 팝업 · 지난 날 팝업의 줄도 같은 글을 연다."""
+    out = ""
+    for d in days:
+        for i, r in enumerate(d["rows"]):
+            name = dict(SIDES).get(r[0], VAL_HEAD)
+            if (r[0] == "flat" and not r[3].get("val")) or not (body := explain_pop(d, r[0], r)):
+                continue
+            r[3]["pid"] = pid = dk.news_pop_id("cause-why", f'{key}-{d["day"]}-{i}')
+            head = f'<span style="display:inline-flex;align-items:center;gap:6px;color:{dk.UP if r[0] == "up" else dk.DOWN if r[0] == "down" else "#111"};">{H.pop_icon(r[0]) if r[0] in ("up", "down") else ""}{name}</span>'
+            out += f'<div data-news-pop-body="{dk.esc(pid)}" data-news-pop-title="{dk.esc(name)}" data-pop-head="{html.escape(head, quote=True)}" data-pop-date="{dk.esc(d["label"])}" hidden>{body}</div>'
+    return out
+
+
+WEEK_N = 5   # 지난 기간 버튼이 한 번에 여는 거래일 수
+PAST_H = 40   # 지난 기간 버튼 높이
+
+
+def past_fold(key, past, line, theme):
+    """지난 거래일 — 버튼 하나가 누를 때마다 한 주(WEEK_N 거래일)씩 더 연다: `지난 1주일 전 거래일 보기` → `지난 2주일 전 거래일 보기` → `접기`. 앞 아이콘 = 공용 시계(타임라인과 같은 그림). 누르기 = POP_JS."""
+    weeks = [past[i:i + WEEK_N] for i in range(0, len(past), WEEK_N)]
+    out = "".join(f'<div data-past="{i}" hidden><div style="margin-top:{CD.ROW_GROUP_GAP}px;padding:{CD.FLAT_PAD}px 0;font-size:{dk.EMPH_Q};line-height:{dk.LH_EMPH_Q};font-weight:700;color:#111;">지난 {i}주일</div>'
+                  + "".join(day_row(key, d, line) for d in w) + "</div>" for i, w in enumerate(weeks, 1))
+    icon = f'<svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none;margin-right:2px;">{dk.ICON_GLYPHS["clock"]}</svg>'
+    style = dk.emph_more_style(theme).replace(f"height:{dk.FOLD_BOX}px", f"height:{PAST_H}px")
+    return (f'<div data-cause-weeks="{len(weeks)}">{out}<div style="padding-top:{CD.MORE_GAP_TOP}px;"><button type="button" data-cause-past="0" style="{style}font-family:inherit;margin:0;padding:0;cursor:pointer;">'
+            f'{icon}<span data-past-label="1">지난 1주일 전 거래일 보기</span><span data-past-chev="1" aria-hidden="true" style="display:inline-flex;">{H.CHEV14}</span></button></div></div>')
 
 
 # 팝업 머리 얹기 — 여는 줄의 내용 상자에 data-pop-head(제목 html) · data-pop-date(날짜)가 있으면 제목을 그 꼴로 바꾸고 날짜를 닫기 버튼 앞 작은 글씨로. 없는 팝업은 테마 그대로(앞 팝업의 날짜를 지운다).
@@ -518,7 +641,17 @@ POP_JS = ("<style>.rt-pop-head.cause-nohr::after,.news-pop.is-scrolled .rt-pop-h
           "document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-cause-tab]');if(!b)return;e.preventDefault();e.stopPropagation();"
           "var bar=b.parentNode,box=bar.parentNode,x=b.getAttribute('data-cause-tab');"
           "[].slice.call(bar.children).forEach(function(c){var on=c===b;c.setAttribute('aria-pressed',on?'true':'false');c.style.color=on?'#111':'#333';c.style.fontWeight=on?'700':'400';c.style.boxShadow=on?'inset 0 0 0 1px #111':'none';});"
-          "[].slice.call(box.querySelectorAll('[data-labs]')).forEach(function(r){r.hidden=r.getAttribute('data-labs').indexOf('|'+x+'|')<0;});box.scrollTop=0;},true);</script>")
+          "[].slice.call(box.querySelectorAll('[data-labs]')).forEach(function(r){r.hidden=r.getAttribute('data-labs').indexOf('|'+x+'|')<0;});box.scrollTop=0;},true);"
+          # 상승 · 하락 탭 — 누른 쪽만 보이고 고른 탭을 그 쪽 색으로
+          "document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-cause-side]');if(!b)return;e.preventDefault();e.stopPropagation();"
+          "var box=b.closest('[data-cause-sides]'),x=b.getAttribute('data-cause-side');"
+          "[].slice.call(b.parentNode.children).forEach(function(c){var on=c===b;c.setAttribute('aria-pressed',on?'true':'false');c.style.borderColor=on?c.getAttribute('data-col'):'#E2E8F0';c.style.color=on?c.getAttribute('data-col'):'#333';c.style.fontWeight=on?'700':'400';});"
+          "[].slice.call(box.querySelectorAll('[data-side]')).forEach(function(p){p.hidden=p.getAttribute('data-side')!==x;});},true);"
+          # 지난 기간 버튼 — 누를 때마다 한 주씩 더, 다 열면 접기
+          "document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-cause-past]');if(!b)return;e.preventDefault();e.stopPropagation();"
+          "var box=b.closest('[data-cause-weeks]'),max=+box.getAttribute('data-cause-weeks'),n=+b.getAttribute('data-cause-past');n=n>=max?0:n+1;b.setAttribute('data-cause-past',n);"
+          "[].slice.call(box.querySelectorAll('[data-past]')).forEach(function(w){w.hidden=+w.getAttribute('data-past')>n;});"
+          "b.querySelector('[data-past-label]').textContent=n>=max?'접기':'지난 '+(n+1)+'주일 전 거래일 보기';b.querySelector('[data-past-chev]').style.transform=n>=max?'rotate(180deg)':'';},true);</script>")
 
 
 def kr_days(sym, d0, d1, who, alias):
@@ -548,7 +681,7 @@ def day_row(key, d, line):
     head = (f'<span style="display:flex;justify-content:space-between;align-items:center;gap:12px;font-size:{CD.FLAT_FS}px;line-height:{CD.FLAT_LH}px;color:#111;">'
             f'<span style="white-space:nowrap;">{dk.esc(d["label"])} {chg(d["ret"])}</span>'
             f'{chev}</span>')
-    body = f'<div data-news-pop-body="{dk.esc(pid)}" data-news-pop-title="{dk.esc(d["label"])} 상승 · 하락 요인" hidden>{side_groups(d["rows"])}</div>'
+    body = f'<div data-news-pop-body="{dk.esc(pid)}" data-news-pop-title="{dk.esc(d["label"])} 상승 · 하락 요인" hidden>{day_tabs(d["rows"]) if d.get("fold") else side_groups(d["rows"])}</div>'
     return f'<div data-news-pop="{dk.esc(pid)}" role="button" tabindex="0" style="cursor:pointer;padding:{CD.FLAT_PAD}px 0;border-top:1px solid {line};">{head}{lines}{body}</div>'
 
 
@@ -556,14 +689,17 @@ def card(key, c):
     t, past = c["days"][0], c["days"][1:]
     ans, theme, col = card_answer(t)
     line = CD.line_col(theme)
+    why = explain_bodies(key, c["days"]) if t.get("fold") else ""   # 줄을 그리기 앞에 — 팝업 번호를 줄에 단다
     body = factor_fold(key, t, line, theme) if t.get("fold") else factor_groups(t, line)
     if c.get("note"):   # 무엇을 모은 줄인지 — 업종 카드
         body = row(f'<span style="display:block;font-size:{dk.STATE_SENT_FS};line-height:{dk.LH_EMPH};color:#111;word-break:keep-all;">{dk.esc(c["note"])}</span>', "") + body
-    if past:
+    if past and t.get("fold"):
+        body = f'<span data-qmore-end="1" style="display:block;">{body}{past_fold(key, past, line, theme)}</span>'
+    elif past:
         more = CD.more_details(f"지난 {len(past)}거래일 보기", f'<div><div style="margin-top:{CD.ROW_GROUP_GAP}px;padding:{CD.FLAT_PAD}px 0;font-size:{dk.EMPH_Q};line-height:{dk.LH_EMPH_Q};font-weight:700;color:#111;">지난 {len(past)}거래일</div>' + "".join(day_row(key, d, line) for d in past) + "</div>", theme)   # 테마 JS 가 묶음 하나를 버튼 위로 옮긴다
         body = f'<span data-qmore-end="1" style="display:block;">{body}{more}</span>'
-    html = CD.question_card(NAME, ans, theme, col, [(body, "html")])
-    return CD.end_fix(html).replace('<div style="', '<div data-cause-card="1" style="', 1)
+    out = CD.question_card(NAME, ans, theme, col, [(body, "html")])
+    return CD.end_fix(out).replace('<div style="', '<div data-cause-card="1" style="', 1) + why
 
 
 GRID = '<div data-cards="1" data-grid="cards" style="margin:0 0 8px;">'
