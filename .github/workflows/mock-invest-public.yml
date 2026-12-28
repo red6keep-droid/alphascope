@@ -1,6 +1,6 @@
 name: Mock Invest Public (모의투자 순위 공개 파일)
 
-# Newfact 가상 투자자 30명의 순위 · 보유 종목 · 체결된 거래 → 공개 브랜치 quick-bots (화면 = /p/invest.html).
+# Newfact 가상 투자자 30명의 순위 · 보유 종목 · 체결된 거래 · 예정 주문 → 공개 브랜치 quick-bots (화면 = /p/invest.html).
 # 30명 정산(mock-invest.yml)이 끝나면 이어서 돈다. 지갑(trial30 · hold30)이 지난번 올린 것과 같으면 재료를 받지 않고 끝난다(손으로 돌리면 늘 새로 올린다).
 # 읽기만 = 비공개 bots-state · quick-records(한국 배당결정 공시) · 공개 quick-kr · quick-us. 쓰기 = quick-bots 하나(이력 없이 통째로) + 회원 순위(저장소 변수 INVEST_RANK 가 1 일 때만 — readers.js 가 api.newfact.app 의 주문을 셈해 돌려줌). AI 0 · 바깥 수집 0 · Blogger 0 · gh-pages 0.
 

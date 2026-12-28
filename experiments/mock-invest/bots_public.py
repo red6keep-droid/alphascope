@@ -8,7 +8,8 @@
   <out>/hold/<id>.json   그 사람의 보유 종목 지갑(--hold = hold_run.py 의 상태 폴더) — 같은 꼴 + put 넣은 금액 · unit 날마다 수익률(입금은 수익으로 세지 않음). bots.json 의 hold = 이 파일이 있다는 표시
   <out>/home.json        홈 `모의투자 순위` 카드 — 순위 화면이 처음 보이는 기간(1m)의 상위 3명 {id, n 이름, a 얼굴, m 투자법, ret}. 이름표 = texts/people.json
   <out>/how/<투자법>.html · intro/<사람>.html  투자법 · 투자자 소개 글 조각 — texts/ 폴더 그대로(만드는 곳 = my-stocks/publish_invest_page.py --texts)
-체결된 것만 싣는다 — 아직 체결되지 않은 주문은 어디에도 넣지 않는다. 화면은 이 파일만 읽는다(열쇠 = 지갑 id · 종목 코드).
+  두 지갑 파일의 orders = 다음 거래일 종가에 체결될 예정 주문 [{day 주문일, mkt, code, side buy | sell, qty, why, ref 주문일 종가, n, lg}] — 화면의 `매수예정` · `매도예정`. 환전 주문은 넣지 않는다.
+화면은 이 파일만 읽는다(열쇠 = 지갑 id · 종목 코드).
 """
 import argparse
 import collections
@@ -81,6 +82,12 @@ def _idx(boards, days):
     return out
 
 
+def _order(o, boards, stocks):
+    """예정 주문 한 줄 — 안에서만 쓰는 표시(tax · etf · mark · no …)는 뺀다."""
+    ref = boards[o["mkt"]].close_on(o["code"], o["day"])
+    return {k: o[k] for k in ("day", "mkt", "code", "side", "qty", "why") if o.get(k)} | ({"ref": ref} if ref else {}) | stocks.get((o["mkt"], o["code"]), {})
+
+
 def _kr_divs(folder, board, last):
     """최근 400일 한국 배당 — 정산이 같은 배당을 기억하는 날수(S.DIV_KEEP_DAYS)까지."""
     if not folder or not last:
@@ -130,6 +137,7 @@ def build(state, data, rules, divs="", hold=False):
             "pos": sorted(pos, key=lambda p: -p["krw"]),
             "trades": [{k: v for k, v in x.items() if k not in ("id", "memo", "part") and v not in ("", None)} | stocks.get((x["mkt"], x["code"]), {})
                        for x in rec if x["kind"] in TRADES],
+            "orders": [] if w["end"] else [_order(o, boards, stocks) for o in w["orders"] if o.get("code") and o["side"] in ("buy", "sell")],
             "events": [{k: v for k, v in x.items() if k != "id"} for x in rec if x["kind"] in EVENTS],
             "equity": [[d, e] for d, e in sorted(days_eq.items())],
             "tax": {"gain": w["tax"]["gain"], "paid": w["tax"]["paid"], "unpaid": w["tax"]["unpaid"]},
