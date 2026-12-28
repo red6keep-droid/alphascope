@@ -151,7 +151,7 @@
     return HD;
   }
 
-  /* 투자자 소개 · 투자법 탭 = 자기소개 페이지 · 투자법 소개 글 그대로 — 글은 intro/<사람>.html · how/<투자법>.html 에서. 한국 · 미국 투자법이 다르면 투자법 아래 하위 탭 둘 */
+  /* 투자자 · 투자법 탭 = 자기소개 페이지 · 투자법 소개 글 그대로 — 글은 intro/<사람>.html · how/<투자법>.html 에서. 한국 · 미국 투자법이 다르면 투자법 아래 하위 탭 둘 */
   function piece(bases, el, f) {
     el.setAttribute('data-f', f);
     fetchT(bases.map(function (x) { return x + f + '.html'; })).then(function (h) { if (el.getAttribute('data-f') === f) { el.innerHTML = h; window.dispatchEvent(new Event('resize')); } }, function () { el.innerHTML = K.fail; });
@@ -172,6 +172,7 @@
     D.addEventListener('click', function (e) { if (e.target.closest && e.target.closest('[data-mi-go]') && !IV.load()) IV.begin(); }, true);   // 시작 단추 — 움직임이 끝나면 이 주소를 다시 연다
   }
   if (id) {
+    D.documentElement.classList.add('inv-who');   // 한 사람 화면만의 제목 줄 · 탭 줄 모양(publish_invest_page.WHO_CSS)
     D.title = K.who[id].n + ' 모의투자 - Newfact';
     ready(function () { X.titleWho('span', face(K.who[id], 32), K.who[id].n); });   // 제목 줄 = MY 와 같은 꼴(얼굴 + 이름)
   }

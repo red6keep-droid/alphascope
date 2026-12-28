@@ -104,7 +104,7 @@ def kit(mock, two=None):
     pane = lambda i: f'<div data-inv="{i}"></div>'  # noqa: E731
     # data-lead = 테마 탭이 첫 탭으로 옮기는 머리의 시작(my_page.js 와 같음) — 없으면 성적 파일이 탭보다 먼저 올 때 카드가 탭 줄 위로 간다
     shell = ('<span data-lead="1" hidden></span><span data-title-back="%BACK%" data-title-back-label="순위" data-head-title="%NAME%" hidden></span>'
-             + "".join(dk.section(n, pane(i), tab=n, one_line=True) for i, n in ((0, "자산"), (1, "거래"), (2, "수익"), ("r", "성적표"), (3, "투자자 소개"), (4, "투자법"))))
+             + "".join(dk.section(n, pane(i), tab=n, one_line=True) for i, n in ((0, "자산"), (1, "거래"), (2, "수익"), ("r", "성적표"), (3, "투자자"), (4, "투자법"))))
     my, _ = MYP.kit(mock)
     more = (f'<button type="button" data-rk-more style="{dk.FOLD_IN_CARD}width:100%;border:0;border-top:1px solid #E2E8F0;background:none;font-family:inherit;">'
             f'<span>{MP.RANK_STEP}명 더 보기</span> {dk.ACC_CHEV}</button>')
@@ -148,6 +148,18 @@ def pub_pops():
             "carry": MP.confirm_pop("carry", "다른 기기에서 하던<br>모의투자가 있어요", "mid_explain", ["이어서 하면 이 브라우저의 모의투자가 그 내용으로 바뀝니다.", "매매 이유와 메모는 옮겨지지 않습니다."], "이어서 하기")}
 
 
+# 한 사람 화면(html.inv-who = invest_open.js)만 — 제목 줄 · 탭 줄의 흰 바탕을 실제 칸으로 화면 끝까지(테마의 border-image 는 아이폰에서 옆을 못 덮는 때가 있다),
+# 스크롤할 때 제목 줄 아래 선 없음, 투자자 탭은 장면 그림이 탭 줄 선에 바로 붙음(선도 그림 너비)
+WHO_CSS = """
+html.inv-who .pr-sticky,html.inv-who .post-body .rt-tabs-wrap{margin-left:-14px;margin-right:-14px;padding-left:14px;padding-right:14px;}
+html.inv-who.nf-scrolled .pr-sticky{border-image:linear-gradient(var(--bg,#fff),var(--bg,#fff)) fill 0 / 0 / 0 100vmax;}
+html.inv-who .post-body .rt-tabs-wrap:not([data-stuck]){background-size:calc(100% - 28px) 2px;background-position:center bottom;}
+html.inv-who .post-body .rt-tabs-wrap::before{left:14px;}
+html.inv-who .post-body .rt-tabs-wrap::after{right:14px;}
+html.inv-who .post-body .rt-tabs-wrap:has(~ .rt-panel:not([hidden]) [data-inv-intro]){margin-bottom:0;background-size:100% 2px;}
+@media (max-width:680px){html.inv-who .post-body .rt-tabs-wrap>.rt-tabs{gap:0;justify-content:space-between;}html.inv-who .post-body .rt-tabs-wrap .rt-tab{padding-left:6px;padding-right:6px;}}
+@media (max-width:374px){html.inv-who .post-body .rt-tabs-wrap .rt-tab{padding-left:2px;padding-right:2px;font-size:16px;}}
+"""
 FONT = "../../mock-invest/output/fonts/mi_title.woff"   # 시작 화면 제목 글꼴 — 발행 본문에는 바로 넣는다(MYP.font_uri 와 같은 까닭)
 ME_TIP = ("· 체결 : 주문한 뒤 처음 오는 장 마감 종가로 체결됩니다.\n· 비용 : 매매 수수료(한국 0.015% · 미국 0.25%) · 환전 비용 1% · 증권거래세(한국 매도 0.20%) · 배당 세금 · 미국 주식 양도세를 뗍니다.\n"
           "· 저장 : 모든 기록은 이 브라우저에만 저장됩니다. 브라우저 자료를 지우면 함께 지워집니다.\n· " + MI.DISCLAIM)
@@ -202,7 +214,7 @@ def body(mock=False, two=None):
     data = json.dumps({**k, **mine}, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
     rank_js = MP.RANK_JS.split("</script>")[0] + "</script>"   # `10명 더 보기` 장치만 — 뒤의 둘은 회원 순위(라벨 · 성적표 공개)용
     css = (MYP.SL.CSS + MYP.SL.WATCH_CSS + MP.CONTENT_CSS + MP.HOLD_CSS + MS.WEIGHT_CSS + MS.SWIPE_CSS + MS.SWIPE_JS   # MY 보유 종목과 같은 CSS
-           + f"<style>[data-rk-g][hidden]{{display:none !important;}}#nf-inv details>summary::-webkit-details-marker{{display:none;}}#nf-inv details[open]>summary .acc-chev{{transform:rotate(180deg);}}#nf-inv details[data-fold]>summary .acc-chev{{transform:none;}}[data-my-who] img,[data-my-who] span{{vertical-align:middle;}}@media(max-width:383px){{[data-my-who]{{gap:8px !important;font-size:17px !important;}}}}{TEXT_CSS}</style>")
+           + f"<style>[data-rk-g][hidden]{{display:none !important;}}#nf-inv details>summary::-webkit-details-marker{{display:none;}}#nf-inv details[open]>summary .acc-chev{{transform:rotate(180deg);}}#nf-inv details[data-fold]>summary .acc-chev{{transform:none;}}[data-my-who] img,[data-my-who] span{{vertical-align:middle;}}@media(max-width:383px){{[data-my-who]{{gap:8px !important;font-size:17px !important;}}}}{TEXT_CSS}{WHO_CSS}</style>")
     pop = "".join(l for l in re.findall(r"[^\n]*\n", MP.mc.CSS) if re.search(r"cv-toast|cv-tdlg|cv-tbtns|cv-tno|cv-tyes|@keyframes t", l)).replace("<style>", "")   # 알림창 = 댓글 화면과 같은 CSS
     css += MI.BAR_CSS + f"<style>{pop}[data-mi-pop][hidden]{{display:none !important;}}[data-iv-sheet] .mi-calc .mi-row>span:last-child{{flex:none;white-space:nowrap;}}[data-iv-sheet] .mi-chips a,[data-iv-sheet] .mi-seg a{{user-select:none;}}</style>" + MI.LOCK_JS
     run = "\n".join(f"<script>\n{js[f]}\n</script>" for f in js)
